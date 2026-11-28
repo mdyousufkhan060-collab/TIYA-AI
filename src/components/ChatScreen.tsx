@@ -192,7 +192,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-[#020714] text-slate-100">
       {/* Same ROSE picture as HOME, blurred and darkened behind the chat */}
       <img
-        src="/tiya-home.jpg?v=3"
+        src="/tiya-home.jpg?v=4"
         alt=""
         aria-hidden="true"
         draggable={false}
@@ -263,7 +263,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
               {msg.role === 'user' ? (
                 <MiniFace src={userAvatar} name={settings.yourName || 'You'} />
               ) : (
-                <MiniFace src="/agents/rose.png?v=3" name="ROSE" rose />
+                <MiniFace src="/agents/rose.png?v=4" name="ROSE" rose />
               )}
               {!(msg.pendingAction && phoneStepTitle(msg.pendingAction) && /খোলা হচ্ছে…?$/.test(msg.text.trim())) && <div
                 className={`max-w-[80vw] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed backdrop-blur-sm sm:max-w-[320px] ${

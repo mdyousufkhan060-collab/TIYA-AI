@@ -8,6 +8,6 @@ export const ROSE_CONTACT = {
   phones: ['01719188777', '01777885978'],
   emails: ['md.yousuf.khan060@gmail.com', 'info@myrosebd.com'],
   address: '373/2 Modhubag, Moghbazar, Dhaka',
-  photo: '/tiya-home.jpg?v=3',
+  photo: '/tiya-home.jpg?v=4',
 };
 export const bdIntl = (n: string) => '880' + n.replace(/^0/, '');

@@ -224,7 +224,7 @@ export const DesktopSideNav: React.FC<{ active: DesktopNav; isAdmin: boolean; op
         <button type="button" aria-label="Menu" onClick={onToggle} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] text-slate-200 hover:bg-white/[0.06]">
           <Menu className="h-5 w-5" />
         </button>
-        <img src="/agents/rose.png?v=3" alt="ROSE" className="h-11 w-11 shrink-0 rounded-full border-2 border-sky-400/60 object-cover shadow-[0_0_18px_-4px_#38bdf8]" />
+        <img src="/agents/rose.png?v=4" alt="ROSE" className="h-11 w-11 shrink-0 rounded-full border-2 border-sky-400/60 object-cover shadow-[0_0_18px_-4px_#38bdf8]" />
         {open && (
           <div className="min-w-0 leading-tight">
             <p className="text-[19px] font-extrabold text-white">ROSE AI</p>
@@ -621,7 +621,7 @@ export const DesktopDashboard: React.FC<{
     <div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {/* banner */}
       <section className={`${panel} relative flex min-h-[190px] shrink-0 overflow-hidden`}>
-        <img src="/tiya-home.jpg?v=3" alt="ROSE" className="absolute inset-y-0 left-0 h-full w-[46%] object-cover object-[center_28%]" />
+        <img src="/tiya-home.jpg?v=4" alt="ROSE" className="absolute inset-y-0 left-0 h-full w-[46%] object-cover object-[center_28%]" />
         <span className="pointer-events-none absolute inset-y-0 left-[30%] w-[22%] bg-gradient-to-r from-transparent to-[#081233]" />
         <p className="absolute bottom-5 left-6 text-[26px] italic leading-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]" style={{ fontFamily: 'cursive' }}>Smarter AI.<br />Better Tomorrow.</p>
         <div className="relative ml-auto flex w-[50%] flex-col justify-center gap-1.5 p-6">
@@ -795,11 +795,11 @@ export const DesktopRosePanel: React.FC<{
   return (
     <aside className="relative flex min-h-0 w-full flex-col overflow-hidden rounded-[10px] border border-white/[0.08] bg-[#120F22]">
       {/* ROSE as a soft watermark behind the whole chat */}
-      <img src="/tiya-home.jpg?v=3" alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover object-[center_38%] opacity-35 blur-[3px]" />
+      <img src="/tiya-home.jpg?v=4" alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover object-[center_38%] opacity-35 blur-[3px]" />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#120F22]/70 via-[#120F22]/55 to-[#120F22]/90" />
 
       <div className="relative flex shrink-0 items-center gap-3 border-b border-white/[0.08] px-3 py-2.5 backdrop-blur-sm">
-        <img src="/agents/rose.png?v=3" alt="ROSE" className="h-10 w-10 rounded-full border-2 border-fuchsia-400 object-cover" />
+        <img src="/agents/rose.png?v=4" alt="ROSE" className="h-10 w-10 rounded-full border-2 border-fuchsia-400 object-cover" />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-extrabold tracking-[0.25em] text-white">ROSE</p>
           <p className="flex items-center gap-1.5 text-[11px] text-emerald-300">
@@ -831,7 +831,7 @@ export const DesktopRosePanel: React.FC<{
               {m.role === 'user' ? (
                 <MiniFace src={userAvatar} name={userName} />
               ) : (
-                <MiniFace src="/agents/rose.png?v=3" name="ROSE" rose />
+                <MiniFace src="/agents/rose.png?v=4" name="ROSE" rose />
               )}
               <div className="max-w-[82%]">
                 <p

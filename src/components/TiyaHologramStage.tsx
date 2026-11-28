@@ -332,7 +332,7 @@ export const TiyaHologramStage: React.FC<TiyaHologramStageProps> = ({
 
       {/* Base Hologram Hero Image */}
       <img
-        src="/tiya-home.jpg?v=3"
+        src="/tiya-home.jpg?v=4"
         alt="ROSE Hologram"
         draggable={false}
         className="h-full w-full select-none object-cover object-[50%_42%]"
@@ -353,7 +353,7 @@ export const TiyaHologramStage: React.FC<TiyaHologramStageProps> = ({
           }}
         >
           <img
-            src="/tiya-home.jpg?v=3"
+            src="/tiya-home.jpg?v=4"
             alt=""
             draggable={false}
             className="h-full w-full select-none object-cover object-[50%_42%]"

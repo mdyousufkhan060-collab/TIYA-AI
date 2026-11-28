@@ -1635,7 +1635,7 @@ const AskRosePanel: React.FC<{ store: Store; onClose: () => void }> = ({ store, 
   return (
     <div className="fixed inset-0 z-[80] flex flex-col bg-[#05070B]">
       <div className="flex shrink-0 items-center gap-2 bg-emerald-600 px-2 pb-2 pt-[max(8px,env(safe-area-inset-top))] text-white">
-        <img src="/agents/rose.png?v=3" alt="ROSE" className="h-9 w-9 rounded-full border-2 border-white/70 object-cover" />
+        <img src="/agents/rose.png?v=4" alt="ROSE" className="h-9 w-9 rounded-full border-2 border-white/70 object-cover" />
         <div className="min-w-0 flex-1 leading-tight">
           <p className="truncate text-[14px] font-extrabold">ROSE · {store.name}</p>
           <p className="truncate text-[10.5px] text-emerald-50/90">Changes only this website's look</p>
@@ -1688,7 +1688,7 @@ const AdminFrame: React.FC<{
   // ☰ menu top: ROSE button in ROSE's colour, opens Ask ROSE (changes only this shop's look)
   const askRose = (
     <button type="button" onClick={() => { setOpen(false); setRoseOpen(true); }} data-testid="ask-rose" className="mr-1 flex min-w-0 flex-1 items-center gap-2 rounded-xl bg-emerald-600 px-2 py-1.5 text-left text-white">
-      <img src="/agents/rose.png?v=3" alt="ROSE" className="h-9 w-9 shrink-0 rounded-full border-2 border-white/70 object-cover" />
+      <img src="/agents/rose.png?v=4" alt="ROSE" className="h-9 w-9 shrink-0 rounded-full border-2 border-white/70 object-cover" />
       <span className="min-w-0 leading-tight">
         <span className="block truncate text-[14px] font-extrabold">Ask ROSE</span>
         <span className="block truncate text-[10.5px] text-emerald-50/90">Change my website design</span>

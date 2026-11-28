@@ -337,7 +337,7 @@ export const LoginScreen: React.FC = () => {
       {/* ---------- PC: picture left, card right ---------- */}
       <div className="hidden min-h-full lg:grid lg:grid-cols-2">
         <div className="relative min-h-screen overflow-hidden">
-          <img src="/tiya-home.jpg?v=3" alt="ROSE" className="absolute inset-0 h-full w-full object-cover object-[center_32%]" />
+          <img src="/tiya-home.jpg?v=4" alt="ROSE" className="absolute inset-0 h-full w-full object-cover object-[center_32%]" />
           <div className="absolute inset-y-0 right-0 w-40 bg-gradient-to-r from-transparent to-[#030814]" />
         </div>
         <div className="relative flex min-h-screen items-center justify-center px-10 py-10">

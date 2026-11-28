@@ -103,7 +103,7 @@ const DevSection: React.FC<{ d: Developer; accent: string }> = ({ d, accent }) =
       <div className="relative flex items-center gap-4 border-b border-white/[0.08] p-4 sm:gap-5 sm:p-5" style={{ background: `linear-gradient(90deg, ${accent}22, transparent 70%)` }}>
         <span className="absolute inset-y-0 left-0 w-1" style={{ background: accent }} />
         <img
-          src={d.photo_url || '/tiya-avatar.png?v=3'}
+          src={d.photo_url || '/tiya-avatar.png?v=4'}
           alt={d.full_name}
           className="h-20 w-20 shrink-0 rounded-[6px] border-2 object-cover object-top sm:h-24 sm:w-24"
           style={{ borderColor: accent }}
@@ -185,7 +185,7 @@ export const DevelopersPage: React.FC = () => {
       <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-black/70 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1760px] items-center justify-between px-5 lg:px-10">
           <a href="/" className="flex items-center gap-2">
-            <img src="/icons/icon-192.png" alt="" className="h-8 w-8 rounded-[6px]" />
+            <img src="/icons/icon-192.png?v=4" alt="" className="h-8 w-8 rounded-[6px]" />
             <span className="text-lg font-extrabold tracking-[0.25em]">ROSE</span>
           </a>
           <a href="/app" className="inline-flex h-10 items-center rounded-[4px] bg-white px-4 text-xs font-bold text-black">
