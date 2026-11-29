@@ -39,9 +39,12 @@ async function loadCfg(service: any) {
   return cfgCache;
 }
 const keyList = (name: string) => {
-  const fromAdmin = name === "GEMINI_API_KEY" ? dbKeys.gemini : name === "GROQ_API_KEY" ? dbKeys.groq : "";
-  const fromEnv = (Deno.env.get(name) || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
-  return [...new Set([...(fromAdmin ? [fromAdmin] : []), ...fromEnv])];
+  const kind = name === "GEMINI_API_KEY" ? "gemini" : name === "GROQ_API_KEY" ? "groq" : "";
+  // LOCKED (owner, Nov 29 2026): many keys — the main one, the extra ones added in Admin (kind "<x>_more"), then secrets
+  const split = (v?: string) => String(v || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
+  const fromAdmin = kind ? [...split(dbKeys[kind]), ...split(dbKeys[kind + "_more"])] : [];
+  const fromEnv = split(Deno.env.get(name));
+  return [...new Set([...fromAdmin, ...fromEnv])];
 };
 
 // one request with a time limit, so a slow model never leaves ROSE waiting without an answer
@@ -232,13 +235,26 @@ async function geminiStt(audio: string, language: string, ms: number): Promise<s
   throw new Error(last);
 }
 
+// LOCKED (owner, Nov 29 2026): AUTO SWITCH. Every (key, voice model) pair that can answer now, best model first across
+// ALL keys: when a model is out of quota on one key the same model on the next key is tried, then the next model, and so
+// on. Out-of-quota / broken pairs are skipped by ttsGuard.ts until they work again.
+async function ttsPairs(model: string, noPreview = false): Promise<Array<{ key: string; m: string }>> {
+  const keys = keyList("GEMINI_API_KEY").filter((k) => ttsUsable(k, "*"));
+  const lists = await Promise.all(keys.map((k) => ttsModelsFor(k, model).catch(() => [] as string[])));
+  const rank: string[] = [];
+  for (const l of lists) for (const m of l) if (!rank.includes(m)) rank.push(m);
+  const ordered = [...rank.filter((m) => !/preview/.test(m)), ...(noPreview ? [] : rank.filter((m) => /preview/.test(m)))];
+  const out: Array<{ key: string; m: string }> = [];
+  for (const m of ordered) keys.forEach((k, i) => { if (lists[i].includes(m)) out.push({ key: k, m }); });
+  return out;
+}
+
 async function callTts(model: string, text: string, voiceName: string, languageCode: string) {
   const voice = FEMALE.has(voiceName) ? voiceName : "Leda";
   let last = "Gemini key missing";
-  for (const key of keyList("GEMINI_API_KEY")) {
-    if (!ttsUsable(key, "*")) continue;
-    // every voice model this key can use now, best first (ttsGuard.ts skips the ones out of quota)
-    for (const m of await ttsModelsFor(key, model)) {
+  {
+    for (const { key, m } of await ttsPairs(model)) {
+      if (!ttsUsable(key, "*") || !ttsUsable(key, m)) continue;
       const r = await post(`${GEMINI}/models/${encodeURIComponent(m)}:generateContent`, { "Content-Type": "application/json", "x-goog-api-key": key }, {
         contents: [{ parts: [{ text }] }],
         generationConfig: {
@@ -249,14 +265,13 @@ async function callTts(model: string, text: string, voiceName: string, languageC
             ...(languageCode ? { languageCode } : {}),
           },
         },
-      }, /preview/.test(m) ? 12000 : 20000);
+      }, /preview/.test(m) ? 9000 : 15000);
       const raw = r.d?.candidates?.[0]?.content?.parts?.find((p: any) => p?.inlineData)?.inlineData?.data;
       const audio = raw ? wavToPcm(String(raw)) || raw : raw;
       if (r.ok && audio) return { audio, model: m, voice };
       last = `TTS ${m} ${r.status}: ${r.d?.error?.message || "no audio"}`;
       console.error(last);
       ttsFailed(key, m, r.status, String(r.d?.error?.message || ""));
-      if (r.status === 401 || r.status === 403) break;
     }
   }
   throw new Error(last);
@@ -265,9 +280,9 @@ async function callTts(model: string, text: string, voiceName: string, languageC
 // streamed TTS: the first piece of sound comes before the whole sentence is ready
 async function ttsStream(model: string, text: string, voiceName: string, languageCode: string, onChunk: (pcmB64: string) => void) {
   const voice = FEMALE.has(voiceName) ? voiceName : "Leda";
-  for (const key of keyList("GEMINI_API_KEY")) {
-    if (!ttsUsable(key, "*")) continue;
-    for (const m of (await ttsModelsFor(key, model)).filter((x) => !/preview/.test(x))) {
+  {
+    for (const { key, m } of await ttsPairs(model, true)) {
+      if (!ttsUsable(key, "*") || !ttsUsable(key, m)) continue;
       const r = await fetch(`${GEMINI}/models/${encodeURIComponent(m)}:streamGenerateContent?alt=sse`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
@@ -281,7 +296,6 @@ async function ttsStream(model: string, text: string, voiceName: string, languag
         const msg = r ? await r.text().catch(() => "") : "";
         console.error(`tts stream ${m} ${r?.status}`);
         ttsFailed(key, m, r?.status || 0, msg);
-        if (r?.status === 401 || r?.status === 403) break;
         continue;
       }
       const reader = r.body.getReader();
@@ -387,7 +401,7 @@ serve(async (req) => {
       const { data: c } = await service.rpc("premium_consume", { p_user: userId, p_kind: "tts" });
       if (!c?.ok) return denied(c);
       if (c.gemini === false) return denied({ reason: "ai_paused" });
-      const lang = String(body?.languageCode || (/[ঀ-৿]/.test(text) ? "bn-BD" : ""));
+      const lang = String(body?.languageCode || (/[\u0980-\u09ff]/.test(text) ? "bn-BD" : ""));
       const out = await callTts(settings.tts_model, text, String(body?.voiceName || "Leda"), lang);
       console.log(`tts ${Date.now() - t0}ms ${text.length} chars ${out.model}`);
       return json({ ok: true, audio: out.audio, modelUsed: out.model, voiceUsed: out.voice });
