@@ -109,7 +109,7 @@ async function work(db: any, task: any) {
     await log(ag.name, "NAIRA", "কাজ শেষ, দেখে দাও।");
     const chk = await ask("gemini", c,
       "You are NAIRA, the strict checker in ROSE's team. Check the helper's work for the task: correct, complete, polite, no invented numbers or facts, good Bengali, nothing unsafe. " +
-      "Any product, price, offer or business fact that is NOT in the BUSINESS DATA (or in the task) is invented: then score 5 or less and fix it by removing or correcting it. MY ROSE BD is an AI assistant app company (not a shop). " +
+      "Any product, price, offer or business fact that is NOT in the BUSINESS DATA (or in the task) is invented: then score 5 or less and fix it by removing or correcting it. These MY ROSE BD facts are TRUE and allowed (never remove them): MY ROSE BD is the company behind ROSE, an AI voice and chat assistant app made in Bangladesh; website myrosebd.com; founder MD YOUSUF KHAN; Facebook page MY ROSE BD. " +
       'Return ONLY JSON: {"score":1-10,"note":"one short Bengali line","fixed":"the whole corrected work, only if score is below 7, else empty"}',
       `TASK: ${task.title}\n\nBUSINESS DATA:\n${String(task.context || "(none)").slice(0, 4000)}\n\nWORK:\n${result}`, 1500);
     const m = String(chk || "").match(/\{[\s\S]*\}/);
