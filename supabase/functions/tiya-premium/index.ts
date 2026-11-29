@@ -6,6 +6,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { ttsFailed, ttsModelsFor, ttsUsable } from "./ttsGuard.ts";
+import { joinPcm, liveReadAny } from "./liveTts.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -278,6 +279,12 @@ async function cloudTtsAny(text: string, voice: string, languageCode: string): P
 
 async function callTts(model: string, text: string, voiceName: string, languageCode: string, skipFast = false) {
   const voice = FEMALE.has(voiceName) ? voiceName : "Leda";
+  // LOCKED (Nov 29 1:00 PM): Gemini Live first (no daily limit), the TTS models are the backup (liveTts.ts)
+  {
+    const parts: string[] = [];
+    const used = await liveReadAny(keyList("GEMINI_API_KEY").filter((k) => ttsUsable(k, "*")), text, voice, (c) => parts.push(c));
+    if (used && parts.length) return { audio: joinPcm(parts), model: used, voice };
+  }
   let last = "Gemini key missing";
   const pairs = await ttsPairs(model);
   let cloudTried = false;
@@ -324,6 +331,12 @@ async function callTts(model: string, text: string, voiceName: string, languageC
 // streamed TTS: the first piece of sound comes before the whole sentence is ready
 async function ttsStream(model: string, text: string, voiceName: string, languageCode: string, onChunk: (pcmB64: string) => void) {
   const voice = FEMALE.has(voiceName) ? voiceName : "Leda";
+  // LOCKED (Nov 29 1:00 PM): Gemini Live first — its sound streams to the phone piece by piece (no daily limit)
+  {
+    let n = 0;
+    const used = await liveReadAny(keyList("GEMINI_API_KEY").filter((k) => ttsUsable(k, "*")), text, voice, (c) => { n++; onChunk(c); });
+    if (used && n) return { model: used, voice, chunks: n };
+  }
   {
     for (const { key, m } of await ttsPairs(model, true)) {
       if (!ttsUsable(key, "*") || !ttsUsable(key, m)) continue;
