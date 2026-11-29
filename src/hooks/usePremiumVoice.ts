@@ -25,7 +25,9 @@ const SHOW_LIVE_WORDS = true;
 // LOCKED (owner, Nov 29 11:25 AM): Google's voice is sometimes out of quota and the backup voice takes 5-27 s, so her
 // words showed whole and she said nothing. Now the backup gets at most 6 s; later than that the phone's own voice
 // says it at once, typing along — she is never silent and never late.
-const VOICE_WAIT_MS = 6000;
+// LOCKED (owner, Nov 29 12:50 PM): ROSE speaks ONLY in her own woman's voice. The phone's voice (a man's on his
+// Samsung) is used only when the server gives no voice at all; she waits up to 15 s for her own voice.
+const VOICE_WAIT_MS = 15000;
 // Google's streamed voice failed a moment ago (limit): skip it for 90 s and go straight to the sentence voices (saves ~1 s)
 let streamBadUntil = 0;
 function inTime<T>(p: Promise<T>, ms: number): Promise<T | null> {
@@ -402,7 +404,7 @@ export function usePremiumVoice(opts: Options) {
         }
         // the first part late (no Google voice now): the phone's voice says the whole reply at once; a later part gets
         // 4 s more (it was being made while the earlier ones played), else the phone's voice says the rest
-        const tts = await inTime(jobs[i], i === 0 ? VOICE_WAIT_MS : 4000);
+        const tts = await inTime(jobs[i], i === 0 ? VOICE_WAIT_MS : 12000);
         if (!activeRef.current) return;
         if (!tts || !tts.ok || !tts.audio) {
           if (i === 0) voiceCaptions.startTyping(reply, Math.round((reply.length * 75) / Math.max(0.75, o.speechSpeed || 1)));

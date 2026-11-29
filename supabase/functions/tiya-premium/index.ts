@@ -291,8 +291,10 @@ async function callTts(model: string, text: string, voiceName: string, languageC
         const pcm = await cloudTtsAny(text, voice, languageCode);
         if (pcm) return { audio: pcm, model: "cloud-chirp3-hd", voice };
       }
-      const r = await post(`${GEMINI}/models/${encodeURIComponent(m)}:generateContent`, { "Content-Type": "application/json", "x-goog-api-key": key }, {
-        contents: [{ parts: [{ text }] }],
+      // LOCKED (Nov 29 12:50 PM): a preview voice model sometimes "answers" a question instead of reading it (400
+      // "tried to generate text"); then it is asked again with "Say:" in front (Google's own way, "Say:" is not spoken)
+      const once = (t: string) => post(`${GEMINI}/models/${encodeURIComponent(m)}:generateContent`, { "Content-Type": "application/json", "x-goog-api-key": key }, {
+        contents: [{ parts: [{ text: t }] }],
         generationConfig: {
           temperature: 0,
           responseModalities: ["AUDIO"],
@@ -301,7 +303,9 @@ async function callTts(model: string, text: string, voiceName: string, languageC
             ...(languageCode ? { languageCode } : {}),
           },
         },
-      }, /preview/.test(m) ? 9000 : 15000);
+      }, /preview/.test(m) ? 12000 : 15000);
+      let r = await once(text);
+      if (r.status === 400 && /generate text/i.test(String(r.d?.error?.message || ""))) r = await once(`Say: ${text}`);
       const raw = r.d?.candidates?.[0]?.content?.parts?.find((p: any) => p?.inlineData)?.inlineData?.data;
       const audio = raw ? wavToPcm(String(raw)) || raw : raw;
       if (r.ok && audio) return { audio, model: m, voice };

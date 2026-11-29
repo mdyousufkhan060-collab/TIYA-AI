@@ -27,6 +27,8 @@
  *     unchanged); ROSE chat discount = one-time coupon ROSE-XXXX (_rose_coupon, store_answer_discount, rose-chat v12 disc.ts),
  *     filled at checkout by itself (store.html keepCode), shown in the invoice and ADMIN › ORDERS (+ today's totals). Do not change.
  *   LOCKED (Nov 29 8:20 AM, owner): SITE TOUR (roseFiles/siteTour.ts): open a shop / myrosebd.com, scroll, read, tap, explain. Do not change.
+ *   LOCKED (Nov 29 12:50 PM, owner): ROSE speaks only in her own woman's voice — she waits up to 15 s for it; the phone voice
+ *     only if the server gives no voice at all. tiya-premium v29: 'Say:' retry for preview models, 12 s preview timeout.
  *   LOCKED (Nov 29 12:40 PM, owner): Settings → VOICE ▶ previews play through ROSE PREMIUM (voicePreview.ts) when there is no own key.
  *   LOCKED (Nov 29 12:15 PM, owner): voiceOwner.ts — one talking ROSE page at a time (starting stops other pages, STOP stops
  *     all); Android MainActivity.onDestroy destroys the page. Fixes two answers / two voices / talking after STOP.
