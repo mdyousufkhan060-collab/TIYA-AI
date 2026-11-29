@@ -276,7 +276,7 @@ async function cloudTtsAny(text: string, voice: string, languageCode: string): P
   return null;
 }
 
-async function callTts(model: string, text: string, voiceName: string, languageCode: string) {
+async function callTts(model: string, text: string, voiceName: string, languageCode: string, skipFast = false) {
   const voice = FEMALE.has(voiceName) ? voiceName : "Leda";
   let last = "Gemini key missing";
   const pairs = await ttsPairs(model);
@@ -284,6 +284,8 @@ async function callTts(model: string, text: string, voiceName: string, languageC
   {
     for (const { key, m } of pairs) {
       if (!ttsUsable(key, "*") || !ttsUsable(key, m)) continue;
+      // LOCKED (Nov 29): the app says the fast models are at their per-minute limit: do not ask them again now
+      if (skipFast && !/preview/.test(m)) continue;
       if (/preview/.test(m) && !cloudTried) {
         cloudTried = true;
         const pcm = await cloudTtsAny(text, voice, languageCode);
@@ -447,7 +449,7 @@ serve(async (req) => {
       if (!c?.ok) return denied(c);
       if (c.gemini === false) return denied({ reason: "ai_paused" });
       const lang = String(body?.languageCode || (/[\u0980-\u09ff]/.test(text) ? "bn-BD" : ""));
-      const out = await callTts(settings.tts_model, text, String(body?.voiceName || "Leda"), lang);
+      const out = await callTts(settings.tts_model, text, String(body?.voiceName || "Leda"), lang, Boolean(body?.skipFast));
       console.log(`tts ${Date.now() - t0}ms ${text.length} chars ${out.model}`);
       return json({ ok: true, audio: out.audio, modelUsed: out.model, voiceUsed: out.voice });
     }

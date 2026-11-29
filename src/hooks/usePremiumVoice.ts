@@ -376,7 +376,7 @@ export function usePremiumVoice(opts: Options) {
       // stream did not work: the first sentence is made into voice on its own (short = quick) while the rest is
       // made at the same time, then they play one after the other
       const parts = splitAll(reply);
-      const jobs = parts.map((p) => premiumTts(p, o.voiceName));
+      const jobs = parts.map((p) => premiumTts(p, o.voiceName, Date.now() < streamBadUntil));
       const sayRest = async (from: number) => {
         // LOCKED (owner, Nov 29 11:45 AM): a later sentence late or failed → the phone's voice says ALL the rest at once
         const rest = parts.slice(from).join(' ');
@@ -506,7 +506,7 @@ export function usePremiumVoice(opts: Options) {
       return;
     }
     try {
-      const tts = await inTime(premiumTts(line, o.voiceName), VOICE_WAIT_MS);
+      const tts = await inTime(premiumTts(line, o.voiceName, Date.now() < streamBadUntil), VOICE_WAIT_MS);
       if (!activeRef.current) {
         voiceCaptions.finishTyping();
         return;

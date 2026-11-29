@@ -118,10 +118,13 @@ export async function loadPremiumPayments(userId: string): Promise<PremiumPaymen
 export async function premiumTts(
   text: string,
   voiceName: string,
+  skipFast = false,
 ): Promise<{ ok: boolean; audio?: string; message?: string; reason?: string }> {
   try {
+    // skipFast (Nov 29, LOCKED): the fast voice models are at their per-minute limit — go straight to the backup ones,
+    // so the limit is not used up again by every sentence and comes back sooner
     const { data, error } = await supabase.functions.invoke('tiya-premium', {
-      body: { action: 'tts', text: text.slice(0, 3000), voiceName },
+      body: { action: 'tts', text: text.slice(0, 3000), voiceName, skipFast },
     });
     if (error) {
       let body: any = null;
