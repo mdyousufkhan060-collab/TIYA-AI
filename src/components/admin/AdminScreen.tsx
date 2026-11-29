@@ -25,7 +25,6 @@ import { calculateAge, computePaidUntilIso } from '../../utils/authErrors';
 import { DeveloperToolsPage } from '../settings/DeveloperPrivacyPages';
 import { PremiumGrantCard } from './PremiumGrantCard';
 import { AdminGiftCodesPage, AdminIncomePage, AdminPaymentsPage, AdminPlansPage } from './AdminSalesPages';
-import { SettingsBar } from '../settings/SettingsShell';
 import { AdminGivePremiumPage, AdminLoginActivityPage, ForceLogoutButton } from './AdminUserControl';
 import { AdminDeveloperProfilePage } from './AdminDeveloperProfilePage';
 import { AdminBusinessesPage, AdminTeamActivityPage } from './AdminBusinessPages';
@@ -41,6 +40,7 @@ import { AdminAutoPilot } from './AdminAutoPilot';
 import { AdminSiteReviews } from './AdminSiteReviews';
 import { AdminDeletionRequestsPage, AdminOverviewTiles } from './AdminSystemPages';
 import { AdminAiKeyPage } from './AdminAiKeyPage';
+import { AdminHubGroup, HUB_ICONS, type HubRow } from './AdminHubList';
 import { AdminSupportOpen } from '../workspace/StorePanel';
 import { UserAiAccess } from './UserAiAccess';
 
@@ -722,50 +722,54 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
   const hubBars = (
           <div className="space-y-1.5">
             <AdminBrandCard onOpen={() => go('brand')} />
-            <SettingsBar badge="00" title="ADMIN GUIDE" value="WHAT IS WHERE" tone={activeView === 'guide' ? 'accent' : 'default'} onClick={() => go('guide')} testId="admin-bar-guide" />
-            <SettingsBar badge="01" title="DASHBOARD" tone={activeView === 'dashboard' ? 'accent' : 'default'} onClick={() => go('dashboard')} testId="admin-bar-dashboard" />
-            <SettingsBar badge="02" title="AI KEY & BILLING" value="GEMINI · GROQ" tone={activeView === 'ai_key' ? 'accent' : 'default'} onClick={() => go('ai_key')} testId="admin-bar-ai-key" />
-            <SettingsBar badge="03" title="USERS" value="GMAIL · PREMIUM" tone={activeView === 'users' ? 'accent' : 'default'} onClick={() => go('users')} testId="admin-bar-users" />
-            <SettingsBar
-              badge="04"
-              title="PAYMENTS"
-              value={pendingPayments > 0 ? `${pendingPayments} NEW` : undefined}
-              tone={pendingPayments > 0 || activeView === 'payments' ? 'accent' : 'default'}
-              onClick={() => go('payments')}
-              testId="admin-bar-payments"
-            />
-            <SettingsBar badge="05" title="PLANS & PRICES" tone={activeView === 'plans' ? 'accent' : 'default'} onClick={() => go('plans')} testId="admin-bar-plans" />
-            <SettingsBar badge="06" title="GIFT CODES" tone={activeView === 'gifts' ? 'accent' : 'default'} onClick={() => go('gifts')} testId="admin-bar-gifts" />
-            <SettingsBar badge="07" title="INCOME" tone={activeView === 'income' ? 'accent' : 'default'} onClick={() => go('income')} testId="admin-bar-income" />
-            <SettingsBar badge="08" title="LOGIN ACTIVITY" tone={activeView === 'logins' ? 'accent' : 'default'} onClick={() => go('logins')} testId="admin-bar-logins" />
-            <SettingsBar badge="09" title="NOTIFY ALL" tone={activeView === 'notify_all' ? 'accent' : 'default'} onClick={() => go('notify_all')} testId="admin-bar-notify" />
-            {onOpenMotivation && (
-              <SettingsBar badge="10" title="MOTIVATION" onClick={onOpenMotivation} testId="admin-motivation-btn" />
-            )}
-            <SettingsBar
-              badge="11"
-              title="DEVELOPER TOOLS"
-              onClick={() => {
-                setDevSubpage(null);
-                go('developer_tools');
-              }}
-              testId="admin-developer-tools-btn"
-            />
-            <SettingsBar badge="12" title="DELETE REQUESTS" tone={activeView === 'deletions' ? 'accent' : 'default'} onClick={() => go('deletions')} testId="admin-bar-deletions" />
-            <SettingsBar badge="13" title="DEVELOPERS" value="PUBLIC" tone={activeView === 'dev_profile' ? 'accent' : 'default'} onClick={() => go('dev_profile')} testId="admin-bar-dev-profile" />
-            <SettingsBar badge="14" title="BUSINESSES" tone={activeView === 'businesses' ? 'accent' : 'default'} onClick={() => go('businesses')} testId="admin-bar-businesses" />
-            <SettingsBar badge="15" title="TEAM ACTIVITY" tone={activeView === 'team_activity' ? 'accent' : 'default'} onClick={() => go('team_activity')} testId="admin-bar-team" />
-            <SettingsBar badge="16" title="REPORTS & FEEDBACK" value={openReports > 0 ? `${openReports} NEW` : undefined} tone={openReports > 0 || activeView === 'reports' ? 'accent' : 'default'} onClick={() => go('reports')} testId="admin-bar-reports" />
-            <SettingsBar badge="17" title="IMTIAZ LIST" value="PC & APP" tone={activeView === 'team_list' ? 'accent' : 'default'} onClick={() => go('team_list')} testId="admin-bar-team-list" />
-            <SettingsBar badge="18" title="STORE READINESS" value="ROSE APP · PLAY · MS" tone={activeView === 'store' ? 'accent' : 'default'} onClick={() => go('store')} testId="admin-bar-store" />
-            <SettingsBar badge="19" title="TUTORIAL VIDEOS" value="YOUTUBE" tone={activeView === 'videos' ? 'accent' : 'default'} onClick={() => go('videos')} testId="admin-bar-videos" />
-            <SettingsBar badge="20" title="WEBSITE BUILDER" value="STORES · LIVE" tone={activeView === 'website_builder' ? 'accent' : 'default'} onClick={() => go('website_builder')} testId="admin-bar-website-builder" />
-            <SettingsBar badge="21" title="WEBSITE ACCESS" value="GMAIL" tone={activeView === 'website_access' ? 'accent' : 'default'} onClick={() => go('website_access')} testId="admin-bar-website-access" />
-            <SettingsBar badge="22" title="SITE SWITCHES" value="ROSE BRANDING" tone={activeView === 'site_switches' ? 'accent' : 'default'} onClick={() => go('site_switches')} testId="admin-bar-site-switches" />
-            <SettingsBar badge="23" title="SUPPORT ID" value="OPEN A SHOP" tone={activeView === 'support_id' ? 'accent' : 'default'} onClick={() => go('support_id')} testId="admin-bar-support-id" />
-            <SettingsBar badge="24" title="SITE REVIEWS" value="MYROSEBD.COM" tone={activeView === 'site_reviews' ? 'accent' : 'default'} onClick={() => go('site_reviews')} testId="admin-bar-site-reviews" />
-            <SettingsBar badge="25" title="ADMIN SMS" value="MY OWN SMS" tone={activeView === 'admin_sms' ? 'accent' : 'default'} onClick={() => go('admin_sms')} testId="admin-bar-admin-sms" />
-            <SettingsBar badge="26" title="AUTO-PILOT" value="ALL BUSINESSES" tone={activeView === 'autopilot' ? 'accent' : 'default'} onClick={() => go('autopilot')} testId="admin-bar-autopilot" />
+            {/* LOCKED (owner, Nov 29 2:00 PM): square list in 5 groups (AdminHubList.tsx) */}
+            {(() => {
+              const H = HUB_ICONS;
+              const row = (no: string, title: string, v: AdminView, icon: HubRow['icon'], color: string, note?: string, testId?: string): HubRow => ({
+                no, title, note, icon, color, active: activeView === v, onClick: () => go(v), testId,
+              });
+              return (
+                <>
+                  <AdminHubGroup title="OVERVIEW" color="#22d3ee" rows={[
+                    row('00', 'ADMIN GUIDE', 'guide', H.BookOpen, '#38bdf8', 'WHAT IS WHERE', 'admin-bar-guide'),
+                    row('01', 'DASHBOARD', 'dashboard', H.LayoutGrid, '#a78bfa', undefined, 'admin-bar-dashboard'),
+                    row('07', 'INCOME', 'income', H.LineChart, '#34d399', undefined, 'admin-bar-income'),
+                  ]} />
+                  <AdminHubGroup title="USERS & MONEY" color="#fbbf24" rows={[
+                    row('03', 'USERS', 'users', H.Users, '#60a5fa', 'GMAIL · PREMIUM', 'admin-bar-users'),
+                    row('02', 'AI KEY & BILLING', 'ai_key', H.KeyRound, '#fbbf24', 'GEMINI · GROQ', 'admin-bar-ai-key'),
+                    { ...row('04', 'PAYMENTS', 'payments', H.Wallet, '#34d399', pendingPayments > 0 ? `${pendingPayments} NEW` : undefined, 'admin-bar-payments'), alert: pendingPayments > 0 },
+                    row('05', 'PLANS & PRICES', 'plans', H.Crown, '#facc15', undefined, 'admin-bar-plans'),
+                    row('06', 'GIFT CODES', 'gifts', H.Gift, '#f472b6', undefined, 'admin-bar-gifts'),
+                    row('08', 'LOGIN ACTIVITY', 'logins', H.LogIn, '#93c5fd', undefined, 'admin-bar-logins'),
+                  ]} />
+                  <AdminHubGroup title="WEBSITES & STORES" color="#34d399" rows={[
+                    row('20', 'WEBSITE BUILDER', 'website_builder', H.Globe, '#22d3ee', 'STORES · LIVE', 'admin-bar-website-builder'),
+                    row('21', 'WEBSITE ACCESS', 'website_access', H.AtSign, '#818cf8', 'GMAIL', 'admin-bar-website-access'),
+                    row('22', 'SITE SWITCHES', 'site_switches', H.Eye, '#4ade80', 'ROSE BRANDING', 'admin-bar-site-switches'),
+                    row('23', 'SUPPORT ID', 'support_id', H.CircleCheck, '#2dd4bf', 'OPEN A SHOP', 'admin-bar-support-id'),
+                    row('24', 'SITE REVIEWS', 'site_reviews', H.Star, '#fbbf24', 'MYROSEBD.COM', 'admin-bar-site-reviews'),
+                    row('14', 'BUSINESSES', 'businesses', H.Store, '#fb923c', undefined, 'admin-bar-businesses'),
+                  ]} />
+                  <AdminHubGroup title="MESSAGES & AUTO" color="#f472b6" rows={[
+                    row('09', 'NOTIFY ALL', 'notify_all', H.Bell, '#facc15', undefined, 'admin-bar-notify'),
+                    row('25', 'ADMIN SMS', 'admin_sms', H.MessageSquareText, '#38bdf8', 'MY OWN SMS', 'admin-bar-admin-sms'),
+                    ...(onOpenMotivation ? [{ no: '10', title: 'MOTIVATION', icon: H.Quote, color: '#f0abfc', onClick: onOpenMotivation, testId: 'admin-motivation-btn' } as HubRow] : []),
+                    { ...row('16', 'REPORTS & FEEDBACK', 'reports', H.Flag, '#fb7185', openReports > 0 ? `${openReports} NEW` : undefined, 'admin-bar-reports'), alert: openReports > 0 },
+                    row('26', 'AUTO-PILOT', 'autopilot', H.Bot, '#f472b6', 'ALL BUSINESSES', 'admin-bar-autopilot'),
+                    row('19', 'TUTORIAL VIDEOS', 'videos', H.PlaySquare, '#f87171', 'YOUTUBE', 'admin-bar-videos'),
+                  ]} />
+                  <AdminHubGroup title="TEAM & APP" color="#a78bfa" rows={[
+                    row('13', 'DEVELOPERS', 'dev_profile', H.User, '#c4b5fd', 'PUBLIC', 'admin-bar-dev-profile'),
+                    row('15', 'TEAM ACTIVITY', 'team_activity', H.Users, '#60a5fa', undefined, 'admin-bar-team'),
+                    row('17', 'IMTIAZ LIST', 'team_list', H.ClipboardCheck, '#5eead4', 'PC & APP', 'admin-bar-team-list'),
+                    row('18', 'STORE READINESS', 'store', H.CircleCheck, '#4ade80', 'ROSE APP · PLAY · MS', 'admin-bar-store'),
+                    { no: '11', title: 'DEVELOPER TOOLS', icon: H.Wrench, color: '#94a3b8', onClick: () => { setDevSubpage(null); go('developer_tools'); }, testId: 'admin-developer-tools-btn' },
+                    row('12', 'DELETE REQUESTS', 'deletions', H.Trash2, '#f87171', undefined, 'admin-bar-deletions'),
+                  ]} />
+                </>
+              );
+            })()}
           </div>
   );
 
