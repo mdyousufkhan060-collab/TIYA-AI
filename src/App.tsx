@@ -75,7 +75,7 @@ import { ChatsMemoryPage } from './components/settings/ChatsMemoryPage';
 import { PremiumPage, isProfilePremium } from './components/settings/PremiumPage';
 import { premiumUse, PREMIUM_CHANGED } from './lib/premiumSwitch';
 import { setOwnKeys } from './lib/ownKeyVoice';
-import { premiumChat } from './lib/premium';
+import { premiumChat, setServerAllowed } from './lib/premium';
 import { MyAccountPage } from './components/settings/MyAccountPage';
 import {
   AboutGuidePage,
@@ -549,6 +549,7 @@ export default function App() {
   const premium = premiumUse(profile, isAdmin);
   // LOCKED (owner, Nov 29 1:20 PM): free users with their own Gemini key run the SAME ROSE engine as Premium (all
   // Facebook jobs, same voice reading), on their own keys (ownKeyVoice.ts). Premium ON = the server, never own keys.
+  setServerAllowed(premium.on); // LOCKED Nov 29 5:05 PM: Premium OFF = own free keys only (premium.ts)
   setOwnKeys(premium.voice ? null : { gemini: ownGeminiVoice ? settings.apiKey : '', groq: (settings.providerConnections?.groq?.apiKey || '') });
   const premiumVoiceMode = premium.voice || ownGeminiVoice;
   const premiumVoice = usePremiumVoice({
