@@ -17,6 +17,7 @@ import { phoneActionToolDeclaration } from '../lib/clientApi';
 import { extractActionFromText, validatePhoneAction } from '../utils/phoneActions';
 import type { PhoneAction } from '../types/tiya';
 import { catchTalkStyle } from '../lib/talkStyle';
+import { isTimeAsk, timeLine } from '../lib/timeAsk';
 
 /**
  * ROSE PREMIUM voice (no API key on the phone).
@@ -554,6 +555,12 @@ export function usePremiumVoice(opts: Options) {
             await speakLine(`শুনেছি${nmB ? ' ' + nmB : ''}। হাতের কাজটা শেষ করেই তোমার কথার উত্তর দিচ্ছি।`);
           }
         }
+        if (activeRef.current) listen();
+        return;
+      }
+      // LOCKED (owner, Nov 29 7:55 AM): "কয়টা বাজে" in any district form -> the phone clock, never a phone job
+      if (isTimeAsk(heard)) {
+        await speakLine(timeLine(callNameOf(optsRef.current.yourName)));
         if (activeRef.current) listen();
         return;
       }
