@@ -187,7 +187,7 @@ export const PageInbox: React.FC<{ userId: string; onOpenRules?: () => void }> =
           ))}
         </div>
       </div>
-      {pagesCard}
+      <div className="hidden 2xl:block">{pagesCard}</div>
     </div>
   );
 
@@ -311,11 +311,13 @@ export const PageInbox: React.FC<{ userId: string; onOpenRules?: () => void }> =
         </div>
       )}
       {note && <p className="rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-[12.5px] text-amber-100">{note}</p>}
-      <div className="space-y-3 lg:grid lg:grid-cols-[250px_1fr_430px] lg:gap-3.5 lg:space-y-0">
-        <div className="hidden lg:block">{leftCol}</div>
-        <div className="lg:hidden">{pagesCard}</div>
+      {/* three columns only on a wide screen; in the PC Settings panel and on the phone everything stacks */}
+      <div className="space-y-3 2xl:grid 2xl:grid-cols-[250px_1fr_430px] 2xl:gap-3.5 2xl:space-y-0">
+        <div className="hidden 2xl:block">{leftCol}</div>
+        <div className="2xl:hidden">{pagesCard}</div>
         <div>{list}</div>
         <div className="space-y-3">{thread}{owner}{rulesCard}</div>
+        <div className="2xl:hidden">{leftCol}</div>
       </div>
     </div>
   );
