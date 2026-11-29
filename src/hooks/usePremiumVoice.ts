@@ -25,6 +25,8 @@ const SHOW_LIVE_WORDS = true;
 // words showed whole and she said nothing. Now the backup gets at most 6 s; later than that the phone's own voice
 // says it at once, typing along — she is never silent and never late.
 const VOICE_WAIT_MS = 6000;
+// Google's streamed voice failed a moment ago (limit): skip it for 90 s and go straight to the sentence voices (saves ~1 s)
+let streamBadUntil = 0;
 function inTime<T>(p: Promise<T>, ms: number): Promise<T | null> {
   return Promise.race([p, new Promise<null>((r) => window.setTimeout(() => r(null), ms))]);
 }
@@ -98,11 +100,20 @@ export function wantsWebAnswer(t: string): boolean {
   return info && !phone;
 }
 
-/** Splits a reply into its first sentence and the rest (the first one is spoken while the rest is still being made) */
-function splitFirst(text: string): string[] {
-  const m = text.match(/^([\s\S]{12,160}?[।!?.](?:\s|$))([\s\S]{8,})$/);
-  return m ? [m[1].trim(), m[2].trim()] : [text];
+/** LOCKED (owner, Nov 29 11:45 AM): the whole reply cut into short sentences (each made into voice at the same time,
+ * short = quick), so the backup voice never stops after the first sentence */
+function splitAll(text: string): string[] {
+  const bits = text.match(/[^।!?.,\n]+[।!?.,]*\s*/g) || [text];
+  const out: string[] = [];
+  for (const b of bits) {
+    const t = b.trim();
+    if (!t) continue;
+    if (out.length && (out[out.length - 1].length < 25 || out[out.length - 1].length + t.length < 60)) out[out.length - 1] += ' ' + t;
+    else out.push(t);
+  }
+  return out.length ? out : [text];
 }
+
 
 
 /** the end line of a reply job on a known video (LOCKED wording, owner Nov 28) */
@@ -329,7 +340,7 @@ export function usePremiumVoice(opts: Options) {
       // the reply types itself in the chat in step with her voice (voiceCaptions)
       voiceCaptions.waitTyping(reply);
       let typingOn = false;
-      const streamed = (await player.canPlay())
+      const streamed = Date.now() > streamBadUntil && (await player.canPlay())
         ? await premiumTtsStream(reply, o.voiceName, (c) => {
             player.push(c);
             if (!typingOn) {
@@ -352,10 +363,16 @@ export function usePremiumVoice(opts: Options) {
       }
       player.pause();
       audioRef.current = null;
+      if (!streamed.got) streamBadUntil = Date.now() + 90000;
       // stream did not work: the first sentence is made into voice on its own (short = quick) while the rest is
       // made at the same time, then they play one after the other
-      const parts = splitFirst(reply);
+      const parts = splitAll(reply);
       const jobs = parts.map((p) => premiumTts(p, o.voiceName));
+      const sayRest = async (from: number) => {
+        // LOCKED (owner, Nov 29 11:45 AM): a later sentence late or failed → the phone's voice says ALL the rest at once
+        const rest = parts.slice(from).join(' ');
+        if (rest) await phoneSpeak(rest, LANG_CODE[o.language] || 'bn-BD', o.speechSpeed || 1, o.volume ?? 1);
+      };
       const next = () => {
         audioRef.current = null;
         // an action is running: its result restarts the talk; otherwise listen for him
@@ -374,18 +391,15 @@ export function usePremiumVoice(opts: Options) {
           next();
           return;
         }
-        // the first part late (no Google voice now): the phone's voice says the whole reply at once
-        const tts = i === 0 ? await inTime(jobs[i], VOICE_WAIT_MS) : await jobs[i];
+        // the first part late (no Google voice now): the phone's voice says the whole reply at once; a later part gets
+        // 4 s more (it was being made while the earlier ones played), else the phone's voice says the rest
+        const tts = await inTime(jobs[i], i === 0 ? VOICE_WAIT_MS : 4000);
         if (!activeRef.current) return;
-        if (i === 0 && !tts) {
-          voiceCaptions.startTyping(reply, Math.round((reply.length * 75) / Math.max(0.75, o.speechSpeed || 1)));
-          await phoneSpeak(reply, LANG_CODE[o.language] || 'bn-BD', o.speechSpeed || 1, o.volume ?? 1);
+        if (!tts || !tts.ok || !tts.audio) {
+          if (i === 0) voiceCaptions.startTyping(reply, Math.round((reply.length * 75) / Math.max(0.75, o.speechSpeed || 1)));
+          await sayRest(i);
           voiceCaptions.finishTyping();
           next();
-          return;
-        }
-        if (!tts || !tts.ok || !tts.audio) {
-          await play(i + 1);
           return;
         }
         const url = pcmToWavUrl(tts.audio);
@@ -455,7 +469,7 @@ export function usePremiumVoice(opts: Options) {
         }
         let typingOn = false;
         const got: string[] = [];
-        const st = await premiumTtsStream(line, o.voiceName, (c) => {
+        const st = Date.now() < streamBadUntil ? { ok: false, got: 0 } : await premiumTtsStream(line, o.voiceName, (c) => {
           got.push(c);
           player.push(c);
           if (!typingOn) {
@@ -463,6 +477,7 @@ export function usePremiumVoice(opts: Options) {
             voiceCaptions.startTyping(line, player.totalMs());
           } else voiceCaptions.setTotal(player.totalMs());
         });
+        if (!st.got) streamBadUntil = Math.max(streamBadUntil, Date.now() + 90000);
         if (st.got > 0) {
           if (st.ok) rememberTts(line, o.voiceName, got);
           voiceCaptions.setTotal(player.totalMs());
