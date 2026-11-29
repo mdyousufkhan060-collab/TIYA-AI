@@ -678,6 +678,23 @@ export function usePremiumVoice(opts: Options) {
         const wantPage = asksEnterPage(t) && /পেজ|পেইজ|page|আইডি|id|প্রোফাইল|profile|লগইন|login|সুইচ|switch/.test(t) && !/ভিডিও|বিডিও|পোস্ট|কমেন্ট|রিপ্লাই/.test(t);
         const named = known.length ? matchProfile(t, known) : null;
         const justAsked = Date.now() - pageAskAt.current < 5 * 60 * 1000;
+        // LOCKED (owner, Nov 29 2026 9:55 AM): ID or PAGE, for every user. A video / post / comment order that says
+        // "আইডি / প্রোফাইল" works on his own profile; "<page name> পেজ" works on that Page. If Facebook is logged in as the
+        // other one, ROSE switches first, then does the same order by itself (laterRef).
+        if (known.length && /ভিডিও|বিডিও|পোস্ট|কমেন্ট|রিপ্লাই/.test(t)) {
+          const onPage = activePageRef.current; // null = his own ID
+          const saysId = /আইডি|আইডির|আইডিতে|\bid\b|প্রোফাইল|profile/.test(t) && !/পেজ|পেইজ|page/.test(t);
+          const pageNamed = /পেজ|পেইজ|page/.test(t) && named && named !== known[0] ? named : null;
+          const target = pageNamed && onPage !== plainName(pageNamed) ? pageNamed : saysId && onPage ? known[0] : null;
+          if (target) {
+            laterRef.current = t;
+            recipeRef.current = { steps: [`switch profile ${plainName(target)}`], at: 0, page: { want: target } };
+            await speakLine(`${okWithName(nm)}আগে ${target === known[0] ? 'তোমার আইডিতে' : plainName(target) + ' পেজে'} ঢুকছি, তারপর কাজটা করছি।`);
+            if (!activeRef.current) return;
+            runRecipeStep();
+            return;
+          }
+        }
         // "বেরিয়ে হোমে আসো" while the Pages list is open
         if (justAsked && asksFacebookHome(t)) {
           pageAskAt.current = 0;
@@ -1009,7 +1026,7 @@ export function usePremiumVoice(opts: Options) {
             // Facebook needs a few seconds to open that page: wait without touching anything, then say it
             window.setTimeout(() => {
               if (!activeRef.current) return;
-              void speakLine(`${nm ? nm + ', ' : ''}${plainName(sw)} ${activePageRef.current ? 'পেজে' : 'আইডিতে'} লগইন হয়েছে। এখন কী করবো বলো?`).then(() => {
+              void speakLine(`${nm ? nm + ', ' : ''}${plainName(sw)} ${activePageRef.current ? 'পেজে' : 'আইডিতে'} লগইন হয়েছে। ${laterRef.current ? 'এখন তোমার কাজটা করছি।' : 'এখন কী করবো বলো?'}`).then(() => {
                 if (activeRef.current) window.setTimeout(resumeAfterJob, 300);
               });
             }, 7000);

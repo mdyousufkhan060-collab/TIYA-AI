@@ -8,4 +8,5 @@ export const COMMENT_SAFETY = [
   '- WHEN COMMENTS ARE OPEN: use app "check comments" to read them, then app "reply all comments" (or "reply to comment <name>: <text>" when he gives the words). Never move around the comments by tapping yourself.',
   '- NEVER tap a person\'s name, profile picture, "See profile", "Follow", "Add friend" or a link inside a comment: it leaves the video and opens their profile. If you ever land on someone\'s profile, use app "go back" once and say where you are.',
   '- After every step say one short line to him (where you are, what you found). Never stay silent for long.',
+  '- ID OR PAGE (everyone): "আইডি / প্রোফাইল" = the person\'s own profile; "<name> পেজ" = that Page. Their videos, posts and comments are done there. If Facebook is in the other one, ROSE switches first (it says so), then does the same order by itself.',
 ].join('\n');
