@@ -19,6 +19,8 @@ import type { PhoneAction } from '../types/tiya';
 import { catchTalkStyle } from '../lib/talkStyle';
 import { isTimeAsk, timeLine } from '../lib/timeAsk';
 
+const SHOW_LIVE_WORDS = false;
+
 /**
  * ROSE PREMIUM voice (no API key on the phone).
  * Listen with the browser's speech recognition -> reply from the ROSE server
@@ -1217,13 +1219,15 @@ export function usePremiumVoice(opts: Options) {
       else listen();
     }, (lv) => bargeIn(lv), true, {
       endMs: 1000,
-      onPartial: (wav) => {
+      // LOCKED (owner, Nov 29 2026 10:00 AM): no half-sentence bubble while he talks; his words show ONCE when he
+      // finishes, then ROSE's answer (before: a live bubble, then his words again, then ROSE). Kept off; the code stays.
+      onPartial: SHOW_LIVE_WORDS ? (wav) => {
         const asked = Date.now();
         void premiumStt(wav, optsRef.current.language, true).then((r) => {
           // a late partial must not come back after the final words
           if (activeRef.current && r.ok && r.text && asked > finalAt) voiceCaptions.setUserLive(r.text);
         });
-      },
+      } : undefined,
     })
       .then((mic) => {
         if (!activeRef.current) {
