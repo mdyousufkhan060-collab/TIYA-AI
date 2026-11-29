@@ -283,6 +283,8 @@ export function usePremiumVoice(opts: Options) {
       if (action) {
         stepsRef.current += 1;
         clearWatch();
+        // a new step starts: an old stuck step's late answer must not drop this one's result (Nov 29, LOCKED)
+        dropNextResultRef.current = false;
         watchRef.current = window.setTimeout(() => {
           watchRef.current = null;
           if (!activeRef.current) return;
@@ -550,6 +552,7 @@ export function usePremiumVoice(opts: Options) {
       // LOCKED (owner, Nov 28 11:05 PM): "নোয়াখালীর ভাষায় বলো" etc. is kept for every reply until he changes it
       const style = catchTalkStyle(heard);
       // a phone job is running (Facebook replies…): never start a second job; answer him short and keep working
+      let goOn = false;
       if (watchRef.current !== null || pendingRef.current) {
         const nmB = callNameOf(optsRef.current.yourName);
         const tb = heard.toLowerCase();
@@ -557,6 +560,17 @@ export function usePremiumVoice(opts: Options) {
           await speakLine(`ঠিক আছে${nmB ? ' ' + nmB : ''}, এখন থেকে ${style} কথা বলবো।`);
         } else if (/থামো|থামাও|থাম|বন্ধ করো|স্টপ|stop|কেটে দাও|রাখো/.test(tb)) {
           await speakLine(`${nmB ? nmB + ', ' : ''}এখনই থামাতে ভাসমান রোজ বলটায় একবার চাপ দাও, সাথে সাথে থেমে যাবে।`);
+        } else if (heard.trim().length >= 4 && !recipeRef.current && /খোল|খুল|দেখাও|যাও|চাপ|ঢোক|ঢুক|পাঠাও|কল দাও|কল করো|স্ক্রল|নিচে|উপরে|সরাও|রিপ্লাই|কমেন্ট|বের|থাম|open|show|scroll|tap|send|reply/i.test(tb)) {
+          // LOCKED (owner, Nov 29 9:30 AM): a step-by-step phone job (not a native recipe like reply-all) gives way at once
+          // to his new order: its late answer is dropped and his words are done NOW (before: "হাতের কাজটা শেষ করেই…"
+          // and then the old job got stuck)
+          dropNextResultRef.current = true;
+          clearWatch();
+          pendingRef.current = false;
+          stepsRef.current = 0;
+          laterRef.current = '';
+          toldLaterRef.current = false;
+          goOn = true;
         } else if (heard.trim().length >= 4 && /খোল|খুল|দেখাও|যাও|চাপ|ঢোক|ঢুক|পাঠাও|কল দাও|কল করো|স্ক্রল|নিচে|উপরে|সরাও|রিপ্লাই|কমেন্ট|open|show|scroll|tap|send|reply/i.test(tb)) {
           // another phone task: done right after this one
           laterRef.current = heard;
@@ -585,8 +599,10 @@ export function usePremiumVoice(opts: Options) {
             /* the job goes on */
           }
         }
-        if (activeRef.current) listen();
-        return;
+        if (!goOn) {
+          if (activeRef.current) listen();
+          return;
+        }
       }
       // LOCKED (owner, Nov 29 7:55 AM): "কয়টা বাজে" in any district form -> the phone clock, never a phone job
       if (isTimeAsk(heard)) {

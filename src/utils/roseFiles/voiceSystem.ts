@@ -27,6 +27,8 @@
  *     unchanged); ROSE chat discount = one-time coupon ROSE-XXXX (_rose_coupon, store_answer_discount, rose-chat v12 disc.ts),
  *     filled at checkout by itself (store.html keepCode), shown in the invoice and ADMIN › ORDERS (+ today's totals). Do not change.
  *   LOCKED (Nov 29 8:20 AM, owner): SITE TOUR (roseFiles/siteTour.ts): open a shop / myrosebd.com, scroll, read, tap, explain. Do not change.
+ *   LOCKED (Nov 29 9:30 AM, owner): COMMENT SAFETY file (no comments -> tell him, never type; never tap names/profiles;
+ *     check comments + reply all); his new phone order during a step-by-step job is done at once (old step dropped). Do not change.
  *   LOCKED (Nov 29 9:20 AM, owner): empty answer -> a short ask back (never silent); never mention his spelling; shop asks
  *     open OUR designs at once (no "which one"). Android (rose repo): renderer priority, wake lock, mic freed on close.
  *   LOCKED (Nov 29 8:50 AM, owner): while a phone job runs, talk / questions are answered at once (short, no tools);

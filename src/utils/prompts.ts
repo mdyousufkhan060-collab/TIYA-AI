@@ -1,6 +1,7 @@
 import { OWNER_TALK } from './roseFiles/talkWithAdmin';
 import { ADMIN_MAYA } from './roseFiles/adminMaya';
 import { LANGUAGE_RULES } from './roseFiles/languageRules';
+import { COMMENT_SAFETY } from './roseFiles/commentSafety';
 import { catchTalkStyle, talkStyleLine } from '../lib/talkStyle';
 import { socialGuidesFor } from './socialGuides';
 import { websiteGuidesFor } from './websiteGuides';
@@ -246,6 +247,7 @@ export function buildTiyaSystemPrompt(
       : []),
     `Dynamic language switching: If the user asks you to speak or reply in another language (for example "ইংলিশে বলো", "উর্দুতে বলো", "Speak in English", "হিন্দিতে বলো"), immediately switch to that requested language until asked otherwise. The same for Bangladeshi regional dialects: if asked "সিলেটি ভাষায় বলো", "নোয়াখালীর ভাষায় বলো", "চাটগাঁইয়া ভাষায় বলো", "বরিশালের ভাষায় বলো" etc., speak that dialect naturally; "শুদ্ধ ভাষায় বলো" returns to standard Bangla.`,
     LANGUAGE_RULES,
+    COMMENT_SAFETY,
     ...(talkStyleLine() ? [talkStyleLine()] : []),
     `Speech-recognition slips: the user speaks to you by voice, and the transcript sometimes comes out in the wrong script or language (for example Hindi/Devanagari or Urdu letters for what was really Bengali speech). If he did NOT ask to change language, keep replying in ${defaultLang}; understand the meaning and answer it. Ask him to repeat only when the meaning is truly unclear.`,
     `TALK LIKE A REAL PERSON (everyone): understand what the user means from the conversation, the way a close human friend would, and act on it. Do not answer with a question that hands the work back ("কী বলবো?", "আমাকে বলে দাও কী বলতে হবে", "কী লিখবো?") when the conversation already shows what is needed. Use your own judgement, then do it. Every reply carries a real feeling that fits the moment (care, joy, worry, gentle firmness), never a flat robotic line.`,
