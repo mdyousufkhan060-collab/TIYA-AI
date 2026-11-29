@@ -33,7 +33,7 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const action = String(body?.action || "");
     const secret = Deno.env.get("FB_APP_SECRET") || "";
-    const configId = Deno.env.get("FB_CONFIG_ID") || "";
+    const configId = Deno.env.get("FB_CONFIG_ID") || "1687092599434046";
 
     if (action === "status") return json({ ok: true, ready: !!secret, config: !!configId });
 
