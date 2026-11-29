@@ -1,3 +1,4 @@
+import { RoseSupportView } from './RoseSupportView';
 import React, { useEffect, useState } from 'react';
 import {
   AtSign,
@@ -181,40 +182,25 @@ export const DevelopersPage: React.FC = () => {
   }, [list]);
 
   return (
-    <div id="dev-scroll" className="h-[100dvh] overflow-y-auto bg-black text-white" style={{ fontFamily: "'DM Sans', sans-serif" }}>
-      <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-black/70 backdrop-blur-md">
+    <div id="dev-scroll" className="h-[100dvh] overflow-y-auto text-slate-900" style={{ fontFamily: "'DM Sans', sans-serif", background: '#fdf2f8' }}>
+      <header className="sticky top-0 z-30 border-b border-pink-200 bg-white">
         <div className="mx-auto flex h-16 max-w-[1760px] items-center justify-between px-5 lg:px-10">
           <a href="/" className="flex items-center gap-2">
             <img src="/icons/icon-192.png?v=4" alt="" className="h-8 w-8 rounded-[6px]" />
             <span className="text-lg font-extrabold tracking-[0.25em]">ROSE</span>
           </a>
-          <a href="/app" className="inline-flex h-10 items-center rounded-[4px] bg-white px-4 text-xs font-bold text-black">
+          <a href="/app" className="inline-flex h-10 items-center rounded-[4px] bg-pink-600 px-4 text-xs font-bold text-white">
             OPEN ROSE
           </a>
         </div>
       </header>
 
-      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_20%_10%,rgba(255,77,141,0.18),transparent_50%),radial-gradient(ellipse_at_80%_90%,rgba(45,212,191,0.12),transparent_50%)]" />
-
-      <div className="relative mx-auto max-w-[1760px] px-4 pb-16 pt-6 sm:px-5 lg:px-10">
-        {/* big banner */}
-        <div className="-mx-4 -mt-6 overflow-hidden sm:mx-0 sm:mt-0 sm:rounded-[6px] sm:border sm:border-white/10 sm:shadow-[0_30px_80px_-30px_#1d4ed8]">
-          <img src="/team/banner.jpg" alt="ROSE Web Developers" className="block w-full" />
-        </div>
-
-        <p className="mt-10 text-xs font-bold tracking-[0.3em] text-amber-300">THE TEAM BEHIND ROSE</p>
-        <h1 className="mt-2 text-3xl font-extrabold md:text-4xl">Developers</h1>
-
-        <div className="mt-6 grid gap-5 xl:grid-cols-2">
-          {!list ? (
-            <p className="py-16 text-center text-sm text-slate-500">Loading…</p>
-          ) : (
-            list.map((d, i) => <DevSection key={d.id} d={d} accent={ACCENTS[i % ACCENTS.length]} />)
-          )}
-        </div>
+      {/* LOCKED (owner, Nov 29 4:30 PM): the SAME ROSE SUPPORT page as in ROSE (RoseSupportView.tsx) */}
+      <div className="relative mx-auto w-full max-w-2xl">
+        <RoseSupportView />
       </div>
 
-      <footer className="relative border-t border-white/[0.06] px-5 py-8 text-center text-xs text-slate-500">
+      <footer className="relative border-t border-pink-200 px-5 py-8 text-center text-xs text-slate-500">
         © {new Date().getFullYear()} ROSE · Made in Bangladesh ·{' '}
         <a href="/privacy.html" className="hover:text-white">
           Privacy

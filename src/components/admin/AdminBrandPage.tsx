@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Copy, Globe, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { ROSE_CONTACT as C, bdIntl } from '../../utils/roseContact';
 import { supabase } from '../../lib/supabase';
+import { RoseSupportView } from '../site/RoseSupportView';
 
 /** Top card of the admin panel: ROSE photo + myrosebd.com. Tap opens the contact page. */
 export const AdminBrandCard: React.FC<{ onOpen: () => void }> = ({ onOpen }) => (
@@ -44,34 +45,8 @@ const Row: React.FC<{ icon: React.ReactNode; label: string; value: string; href?
 };
 
 /** myrosebd.com page: admin details and the numbers/emails people use to contact ROSE. */
-export const AdminBrandPage: React.FC = () => (
-  <div className="space-y-2">
-    {/* the developers' banner (full picture, nothing cut), then the site link */}
-    <div className="overflow-hidden border border-teal-500/30">
-      <img src="/team/banner.jpg" alt="ROSE web developers" className="block h-auto w-full" />
-      <a href={C.url} target="_blank" rel="noreferrer" className="block py-2 text-center text-[13px] text-teal-300 underline">{C.site}</a>
-    </div>
-    <p className="px-1 pt-1 text-[11px] font-bold tracking-wider text-slate-400">ADMIN</p>
-    <Row icon={<span className="text-sm font-bold">MY</span>} label="NAME" value={C.admin} extra={<span className="text-[10px] text-slate-400">{C.role}</span>} />
-    <p className="px-1 pt-1 text-[11px] font-bold tracking-wider text-slate-400">CONTACT NUMBERS</p>
-    {C.phones.map((p, i) => (
-      <Row
-        key={p}
-        icon={<Phone className="h-4 w-4" />}
-        label={`PHONE ${i + 1}`}
-        value={p}
-        href={`tel:${p}`}
-        extra={<a href={`https://wa.me/${bdIntl(p)}`} target="_blank" rel="noreferrer" aria-label="WhatsApp" className="flex h-9 w-9 items-center justify-center bg-emerald-600 text-white"><MessageCircle className="h-4 w-4" /></a>}
-      />
-    ))}
-    <p className="px-1 pt-1 text-[11px] font-bold tracking-wider text-slate-400">EMAIL</p>
-    {C.emails.map((e) => <Row key={e} icon={<Mail className="h-4 w-4" />} label={e.endsWith('gmail.com') ? 'GMAIL' : 'ROSE MAIL'} value={e} href={`mailto:${e}`} />)}
-    <p className="px-1 pt-1 text-[11px] font-bold tracking-wider text-slate-400">WEBSITE & ADDRESS</p>
-    <Row icon={<Globe className="h-4 w-4" />} label="WEBSITE" value={C.site} href={C.url} />
-    <Row icon={<MapPin className="h-4 w-4" />} label="ADDRESS" value={C.address} />
-    <p className="px-1 pt-2 text-[11px] text-slate-400">Call or WhatsApp for help with ROSE, your store, plans or payments.</p>
-  </div>
-);
+// LOCKED (owner, Nov 29 4:30 PM): the ONE ROSE SUPPORT page, the same in ROSE and on the website (site/RoseSupportView.tsx)
+export const AdminBrandPage: React.FC = () => <RoseSupportView />;
 
 /** 11 SITE SWITCHES: the admin turns ROSE branding on stores on or off. */
 const SWITCHES: Array<[string, string, string]> = [

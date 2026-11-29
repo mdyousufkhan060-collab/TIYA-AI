@@ -27,6 +27,8 @@
  *     unchanged); ROSE chat discount = one-time coupon ROSE-XXXX (_rose_coupon, store_answer_discount, rose-chat v12 disc.ts),
  *     filled at checkout by itself (store.html keepCode), shown in the invoice and ADMIN › ORDERS (+ today's totals). Do not change.
  *   LOCKED (Nov 29 8:20 AM, owner): SITE TOUR (roseFiles/siteTour.ts): open a shop / myrosebd.com, scroll, read, tap, explain. Do not change.
+ *   LOCKED (Nov 29 4:30 PM, owner): ONE ROSE SUPPORT page (site/RoseSupportView.tsx) in ROSE, Admin MYROSEBD.COM, /rose-support and
+ *     /developers: CALL US = 01719188777 (call only), WHATSAPP US = 01777885978 (WhatsApp only); devs from Admin 22. Do not change.
  *   LOCKED (Nov 29 4:15 PM, owner): website buttons side by side on phones (home hero 2×2, builder 2); demos page bottom = the
  *     ROSE SUPPORT card → /rose-support (RoseSupportPage = same AdminBrandPage as in ROSE, data from roseContact.ts). Do not change.
  *   LOCKED (Nov 29 3:45 PM, owner): WEBSITE ADMIN ☰ menu = WHITE square bars (workspace/AdminMenuBars.tsx) in every shop admin
