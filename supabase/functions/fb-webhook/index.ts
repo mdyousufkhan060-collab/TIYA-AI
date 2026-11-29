@@ -5,6 +5,7 @@
 //   delivery, rules). Big discount, complaint, refund, angry, or anything not in the data -> MIRA does NOT decide: she
 //   writes a short "a little later" reply, ROSE asks the owner (business_approvals + e-mail with YES / NO + app voice).
 // {action:"followup"} (cron, every minute): when the owner decided, MIRA writes the final reply under the comment.
+// {action:"inbox_reply"} (signed-in owner, PAGE INBOX › MY ANSWER): his own words go under the comment.
 // Uses the admin's AI keys (ai_server_keys) and each owner's ROSE Premium (premium_consume). Never spends money.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
@@ -277,7 +278,32 @@ async function followup() {
   return n;
 }
 
+const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
+const out = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
+
+// ---------- the owner writes his own answer ----------
+async function ownerReply(req: Request, body: any) {
+  const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  const { data: u } = await db.auth.getUser(token);
+  if (!u?.user) return out({ ok: false, message: "লগইন করা নেই।" }, 401);
+  const text = String(body?.text || "").trim().slice(0, 1500);
+  if (!text) return out({ ok: false, message: "উত্তর খালি।" }, 400);
+  const { data: m } = await db.from("business_messages").select("*").eq("id", String(body?.message_id || "")).maybeSingle();
+  if (!m?.ext_id || !m.page_id) return out({ ok: false, message: "কমেন্টটা পাওয়া যায়নি।" }, 404);
+  const { data: biz } = await db.from("businesses").select("owner_id").eq("id", m.business_id).maybeSingle();
+  if (biz?.owner_id !== u.user.id) return out({ ok: false, message: "এটা আপনার পেজের কমেন্ট না।" }, 403);
+  const { data: page } = await db.from("fb_pages").select("token").eq("user_id", u.user.id).eq("page_id", m.page_id).maybeSingle();
+  if (!page) return out({ ok: false, message: "পেজটা ROSE-এ যুক্ত নেই। RECONNECT FACEBOOK চাপুন।" }, 400);
+  const r = await gpost(`${m.ext_id}/comments`, { message: text, access_token: page.token });
+  await db.from("business_messages").insert({ business_id: m.business_id, channel: m.channel, direction: "out", body: text, ai_generated: false, customer_name: m.customer_name, page_id: m.page_id, post_id: m.post_id, sender_id: m.page_id, status: r.ok ? "sent" : "failed", handled: true });
+  if (!r.ok) return out({ ok: false, message: "Facebook উত্তরটা নেয়নি: " + String(r.d?.error?.message || "").slice(0, 160) }, 400);
+  await db.from("business_messages").update({ status: "owner_replied", handled: true, needs_human: false }).eq("id", m.id);
+  await db.from("business_approvals").update({ answered_at: new Date().toISOString(), status: "approved", decided_via: "app" }).eq("source_message_id", m.id).eq("status", "pending");
+  return out({ ok: true });
+}
+
 Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const u = new URL(req.url);
   if (req.method === "GET") {
     if (u.searchParams.get("hub.mode") === "subscribe" && u.searchParams.get("hub.verify_token") === VERIFY) return new Response(u.searchParams.get("hub.challenge") || "", { status: 200 });
@@ -287,6 +313,7 @@ Deno.serve(async (req) => {
   const raw = await req.text();
   let body: any = null;
   try { body = JSON.parse(raw); } catch { /* bad body */ }
+  if (body?.action === "inbox_reply") return await ownerReply(req, body).catch((e) => out({ ok: false, message: String((e as Error)?.message || e).slice(0, 200) }, 500));
   if (body?.action === "followup") {
     const n = await followup().catch(() => 0);
     return new Response(JSON.stringify({ ok: true, answered: n }), { headers: { "Content-Type": "application/json" } });

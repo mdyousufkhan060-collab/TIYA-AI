@@ -79,7 +79,8 @@ import { premiumChat, setServerAllowed } from './lib/premium';
 import { asksVideoUpload } from './lib/videoUpload';
 import { fixHeard } from './lib/sttFix';
 import { asksStory } from './lib/storyTeam';
-import { FB_RETURN_PATH, finishFbConnect } from './components/team/PageVideo';
+import { FB_RETURN_PATH, finishFbConnect } from './lib/fbConnect';
+import { useOwnerAlerts } from './hooks/useOwnerAlerts';
 import { MyAccountPage } from './components/settings/MyAccountPage';
 import {
   AboutGuidePage,
@@ -595,7 +596,11 @@ export default function App() {
   premiumFeedbackRef.current = premiumVoice.feedback;
   const premiumVoiceRef = useRef(premiumVoice);
   premiumVoiceRef.current = premiumVoice;
-  // LOCKED (Nov 29 10:10 PM): back from Facebook's permission page → save the Pages on the server, open PAGE VIDEO
+  // LOCKED (Nov 29 11:45 PM): PAGE INBOX — ROSE says the owner's alerts out loud (useOwnerAlerts.ts), never over her own talk
+  const voiceStateRef = useRef(voiceState);
+  voiceStateRef.current = voiceState;
+  useOwnerAlerts({ userId: session?.user?.id, voiceName: settings.voiceName, apiKey: settings.apiKey, busy: () => voiceStateRef.current !== 'idle' });
+  // LOCKED (Nov 29 10:10 PM, Nov 29 11:45 PM): back from Facebook's permission page → save the Pages on the server, open PAGE INBOX
   const fbDoneRef = useRef(false);
   useEffect(() => {
     if (fbDoneRef.current || !session?.user?.id || !window.location.pathname.startsWith(FB_RETURN_PATH)) return;
@@ -608,7 +613,7 @@ export default function App() {
         /* only for now */
       }
       window.dispatchEvent(new Event('rose-pc-show-app'));
-      navigateTo('settings', 'workspace', 'page_video');
+      navigateTo('settings', 'workspace', 'page_inbox');
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session?.user?.id]);
