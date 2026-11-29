@@ -617,7 +617,7 @@ async function videoCommand(app: string, bridge: NativeBridge): Promise<ActionEx
       success: true,
       via: 'android_native',
       messageBn:
-        `ZAYAN ভিডিও ${index} দেখেছে: ${j.summary || ''}\nTitle: ${videoPack.title}\nCaption: ${videoPack.caption}\nHashtags: ${hashtags.join(' ')}`,
+        `জায়ান ভিডিও ${index} দেখে কাজ শেষ করেছে: ${j.summary || ''}\nTitle: ${videoPack.title}\nCaption: ${videoPack.caption}\nHashtags: ${hashtags.join(' ')}`,
     };
   }
   const edit = a.match(/^video words:\s*(.*?)\s*\|\|\s*(.*)$/i);

@@ -11,6 +11,7 @@ import { knowledgeFor, refreshKnowledge } from './roseFiles/liveKnowledge';
 void refreshKnowledge();
 import { getTiyaMode, getTiyaModeContext, getTiyaParcelsContext, ROSE_SKILLS_BLOCK } from './modeContext';
 import { TEAM_PROMPT_BLOCK } from '../lib/agents';
+import { TEAM_REPORT } from './roseFiles/teamReport';
 import { getRoseGuide } from './roseGuides';
 import {
   ADULT_ONLY_PERSONALITIES,
@@ -291,6 +292,7 @@ export function buildTiyaSystemPrompt(
   }
   if (isOwner || getTiyaMode() === 'business') {
     lines.push(`\n${TEAM_PROMPT_BLOCK}`);
+    lines.push(`\n${TEAM_REPORT}`);
   }
   const parcelsContext = getTiyaParcelsContext();
   if (parcelsContext) {

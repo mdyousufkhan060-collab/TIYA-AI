@@ -27,6 +27,7 @@
  *     unchanged); ROSE chat discount = one-time coupon ROSE-XXXX (_rose_coupon, store_answer_discount, rose-chat v12 disc.ts),
  *     filled at checkout by itself (store.html keepCode), shown in the invoice and ADMIN › ORDERS (+ today's totals). Do not change.
  *   LOCKED (Nov 29 8:20 AM, owner): SITE TOUR (roseFiles/siteTour.ts): open a shop / myrosebd.com, scroll, read, tap, explain. Do not change.
+ *   LOCKED (Nov 29 5:10 PM, owner): teamReport.ts — ROSE tells the owner each job she gives MIRA/ARIN/ZAYAN/NAIRA and the result, with dignity.
  *   LOCKED (Nov 29 5:05 PM, owner): Premium ON/OFF is ONLY the owner's switch (Admin → 03 USERS). OFF = own free keys only;
  *     a failing free key no longer asks the server (premium.ts setServerAllowed). Nothing switches Premium by itself.
  *   LOCKED (Nov 29 5:00 PM, owner): ZAYAN video upload — 'prepare video' falls back to edge function rose-vision (admin keys);
