@@ -102,5 +102,8 @@ export function asksFeedScroll(t: string): boolean {
 
 /** "হোম স্ক্রিনে চলে আসো" (Whisper: "হুমিস্কিনে") = the PHONE's home screen, not Facebook's Home */
 export function asksPhoneHome(t: string): boolean {
-  return /(হো|হু)মি?\s?স্?ক্?র?ি?ন|home\s?screen|ফোনের হোম/.test(t.toLowerCase());
+  // LOCKED (owner, Nov 29 1:50 PM): "মোবাইলের হোমে আসো" (Whisper: "মোবাইলের হুম পেদে") = the PHONE's home, always
+  const s = t.toLowerCase();
+  return /(হো|হু)মি?\s?স্?ক্?র?ি?ন|home\s?screen/.test(s) ||
+    /(মোবাই?ল|মবাইল|মোবাইলের|ফোন|ফনে|phone|mobile)[^।?!]{0,12}(হো|হু|হ)ম|(মোবাই?ল|ফোন|phone|mobile)[^।?!]{0,12}home/.test(s);
 }
