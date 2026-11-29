@@ -270,7 +270,7 @@ async function callTts(model: string, text: string, voiceName: string, languageC
       const audio = raw ? wavToPcm(String(raw)) || raw : raw;
       if (r.ok && audio) return { audio, model: m, voice };
       last = `TTS ${m} ${r.status}: ${r.d?.error?.message || "no audio"}`;
-      console.error(last);
+      console.error(`${last.slice(0, 260)} key..${key.slice(-4)}`);
       ttsFailed(key, m, r.status, String(r.d?.error?.message || ""));
     }
   }
@@ -294,7 +294,8 @@ async function ttsStream(model: string, text: string, voiceName: string, languag
       }).catch(() => null);
       if (!r || !r.ok || !r.body) {
         const msg = r ? await r.text().catch(() => "") : "";
-        console.error(`tts stream ${m} ${r?.status}`);
+        // which key (last 4 only) and Google's own reason, so a 429/401 can be understood from the logs
+        console.error(`tts stream ${m} ${r?.status} key..${key.slice(-4)} ${msg.replace(/AIza[0-9A-Za-z\-_]+/g, "[KEY]").replace(/\s+/g, " ").slice(0, 220)}`);
         ttsFailed(key, m, r?.status || 0, msg);
         continue;
       }
