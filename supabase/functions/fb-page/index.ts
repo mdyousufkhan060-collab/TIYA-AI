@@ -54,6 +54,18 @@ Deno.serve(async (req) => {
       const userToken = t2.d?.access_token || t1.d.access_token;
       const pages = await gget("me/accounts", { fields: "id,name,access_token,picture{url}", limit: "100", access_token: userToken });
       const list = (pages.d?.data || []).filter((p: any) => p?.id && p?.access_token);
+      // Pages kept in a Business portfolio may not come in me/accounts: read the Page IDs he granted from the
+      // token's granular scopes and fetch each one directly with his token.
+      const dbg = await gget("debug_token", { input_token: userToken, access_token: `${APP_ID}|${secret}` });
+      const granted = new Set<string>();
+      for (const g of dbg.d?.data?.granular_scopes || []) {
+        if (/^pages_/.test(String(g?.scope || ""))) for (const id of g?.target_ids || []) granted.add(String(id));
+      }
+      for (const id of granted) {
+        if (list.some((p: any) => String(p.id) === id)) continue;
+        const one = await gget(id, { fields: "id,name,access_token,picture{url}", access_token: userToken });
+        if (one.d?.id && one.d?.access_token) list.push(one.d);
+      }
       if (!list.length) return json({ ok: false, message: "কোনো পেজ পাওয়া যায়নি। অনুমতির পাতায় পেজগুলো বেছে নিয়েছিলেন তো?" }, 400);
       await db.from("fb_pages").delete().eq("user_id", uid);
       await db.from("fb_pages").insert(list.map((p: any) => ({ user_id: uid, page_id: p.id, name: p.name, picture: p.picture?.data?.url || null, token: p.access_token })));
