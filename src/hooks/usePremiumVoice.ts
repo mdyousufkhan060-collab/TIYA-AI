@@ -581,6 +581,9 @@ export function usePremiumVoice(opts: Options) {
     const r = recipeRef.current;
     if (!r || r.at >= r.steps.length) return false;
     const app = r.steps[r.at];
+    // LOCKED (Nov 29 1:35 PM): a new step of a job he just gave must never be thrown away by an OLD "drop the late answer"
+    // mark (he came back to ROSE earlier): before, "৪ দিন আগের ভিডিও" was found and then ROSE went silent
+    dropNextResultRef.current = false;
     // Nov 28 (timing): the line she will say at the end is made now, so it plays the moment the job ends
     if (app === 'reply all comments' && r.label) prefetchTts(endLineFor(r.label, callNameOf(optsRef.current.yourName)), optsRef.current.voiceName);
     r.at += 1;

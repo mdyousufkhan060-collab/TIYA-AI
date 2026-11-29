@@ -27,6 +27,7 @@
  *     unchanged); ROSE chat discount = one-time coupon ROSE-XXXX (_rose_coupon, store_answer_discount, rose-chat v12 disc.ts),
  *     filled at checkout by itself (store.html keepCode), shown in the invoice and ADMIN › ORDERS (+ today's totals). Do not change.
  *   LOCKED (Nov 29 8:20 AM, owner): SITE TOUR (roseFiles/siteTour.ts): open a shop / myrosebd.com, scroll, read, tap, explain. Do not change.
+ *   LOCKED (Nov 29 1:35 PM, owner): every new job step clears the old 'drop the late answer' mark (found video → silence fixed).
  *   LOCKED (Nov 29 1:20 PM, owner): ownKeyVoice.ts — FREE users (own keys, Premium off) run the SAME engine as Premium
  *     (all Facebook jobs, Live voice reading) on their own keys; premium.ts routes there while own keys are set.
  *   LOCKED (Nov 29 1:15 PM, owner): number words like "তুই নম্মার" = 2 (replyRequest NUM_WORD); after "নিচের ভিডিওতে যেতে পারি" a
