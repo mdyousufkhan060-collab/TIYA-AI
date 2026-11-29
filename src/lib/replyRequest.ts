@@ -22,13 +22,18 @@ export function postNumber(t: string): number | null {
     [new RegExp(`চতুর্থ|fourth|4th|চার\\s*${NUM_WORD}`), 4],
     [new RegExp(`পঞ্চম|fifth|5th|পাঁচ\\s*${NUM_WORD}`), 5],
     [new RegExp(`ষষ্ঠ|sixth|6th|ছয়\\s*${NUM_WORD}`), 6],
+    // Nov 29 1:55 PM (LOCKED): Whisper writes ৯ নম্বর as "নাই নম্বার", "নয় নামবার", "নই নম্বর"
+    [new RegExp(`সাত\\s*${NUM_WORD}`), 7],
+    [new RegExp(`আট\\s*${NUM_WORD}`), 8],
+    [new RegExp(`(?:^|\\s)(?:নয়|নয়|নাই|নই|নো|নও)\\s*${NUM_WORD}`), 9],
+    [new RegExp(`দশ\\s*${NUM_WORD}`), 10],
   ];
   for (const [re, n] of words) if (re.test(s)) return n;
   // a bent number word right before নম্বর/নাম্বার, by its first sound ("চান নম্বর" = 4, "পাস নাম্বার" = 5)
   const bent = s.match(new RegExp(`(\\S{1,4})\\s*${NUM_WORD}`));
   if (bent) {
     const w = bent[1];
-    const byStart: [RegExp, number][] = [[/^দু|^দো/, 2], [/^তি/, 3], [/^চা/, 4], [/^পা/, 5], [/^ছ|^সাই|^সয়|^সয়|^চয়|^চয়/, 6], [/^সাত|^সাদ|^সাথ/, 7], [/^আট/, 8], [/^ন[য়ও]/, 9], [/^দশ/, 10]];
+    const byStart: [RegExp, number][] = [[/^দু|^দো/, 2], [/^তি/, 3], [/^চা/, 4], [/^পা/, 5], [/^ছ|^সাই|^সয়|^সয়|^চয়|^চয়/, 6], [/^সাত|^সাদ|^সাথ/, 7], [/^আট/, 8], [/^ন[য়ওাই]|^নয়|^নো/, 9], [/^দশ/, 10]];
     for (const [re, n] of byStart) if (re.test(w)) return n;
   }
   // Nov 28: the number glued into নম্বর ("পাস্তম্বার" = পাঁচ নম্বর, "চান্নাম্বার" = চার নম্বর): by its first sound

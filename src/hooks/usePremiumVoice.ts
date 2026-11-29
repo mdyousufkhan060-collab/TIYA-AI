@@ -561,7 +561,23 @@ export function usePremiumVoice(opts: Options) {
   const feedAt = useRef(0);
   /** his profile + Pages, as Facebook showed them (PageSwitch.kt) */
   /** the Page ROSE is in now (null = his own profile); ROSE then says 'পেজের', not 'প্রোফাইলের' */
-  const activePageRef = useRef<string | null>(null);
+  // LOCKED (owner, Nov 29 1:55 PM): which Facebook profile is logged in is kept on the phone (survives a restart);
+  // undefined = not known yet → an "আইডিতে যাও" order switches to be sure, never works on the Page by mistake
+  const activePageRef = useRef<string | null | undefined>((() => {
+    try {
+      const v = localStorage.getItem('rose_fb_active');
+      return v === null ? undefined : v || null;
+    } catch {
+      return undefined;
+    }
+  })());
+  const saveActivePage = () => {
+    try {
+      localStorage.setItem('rose_fb_active', activePageRef.current || '');
+    } catch {
+      /* only for now */
+    }
+  };
   /** ROSE just read the Pages and asked 'কোনটাতে ঢুকবো?' */
   const pageAskAt = useRef(0);
   const profilesRef = useRef<{ names: string[]; at: number }>(
@@ -776,7 +792,7 @@ export function usePremiumVoice(opts: Options) {
           const onPage = activePageRef.current; // null = his own ID
           const saysId = /আইডি|আইডির|আইডিতে|\bid\b|প্রোফাইল|profile/.test(t) && !/পেজ|পেইজ|page/.test(t);
           const pageNamed = /পেজ|পেইজ|page/.test(t) && named && named !== known[0] ? named : null;
-          const target = pageNamed && onPage !== plainName(pageNamed) ? pageNamed : saysId && onPage ? known[0] : null;
+          const target = pageNamed && onPage !== plainName(pageNamed) ? pageNamed : saysId && onPage !== null ? known[0] : null;
           if (target) {
             laterRef.current = t;
             recipeRef.current = { steps: [`switch profile ${plainName(target)}`], at: 0, page: { want: target } };
@@ -1083,6 +1099,7 @@ export function usePremiumVoice(opts: Options) {
             }
             const nowIn = names[0];
             activePageRef.current = nowIn && nowIn !== mainName ? plainName(nowIn) : null;
+            saveActivePage();
             names.sort((a, b) => (a === mainName ? -1 : b === mainName ? 1 : 0));
             profilesRef.current = { names, at: Date.now() };
             try {
@@ -1115,6 +1132,7 @@ export function usePremiumVoice(opts: Options) {
             recipeRef.current = null;
             const main = profilesRef.current.names[0];
             activePageRef.current = main && plainName(sw) === plainName(main) ? null : plainName(sw);
+            saveActivePage();
             // Facebook needs a few seconds to open that page: wait without touching anything, then say it
             window.setTimeout(() => {
               if (!activeRef.current) return;

@@ -27,6 +27,8 @@
  *     unchanged); ROSE chat discount = one-time coupon ROSE-XXXX (_rose_coupon, store_answer_discount, rose-chat v12 disc.ts),
  *     filled at checkout by itself (store.html keepCode), shown in the invoice and ADMIN › ORDERS (+ today's totals). Do not change.
  *   LOCKED (Nov 29 8:20 AM, owner): SITE TOUR (roseFiles/siteTour.ts): open a shop / myrosebd.com, scroll, read, tap, explain. Do not change.
+ *   LOCKED (Nov 29 1:55 PM, owner): 'নাই/নয়/নই নম্বর' = video 9 (also সাত/আট/দশ নম্বর); the logged-in Facebook profile is kept
+ *     on the phone, and when it is not known an 'আইডিতে' order switches to his ID first (never works on the Page). Do not change.
  *   LOCKED (Nov 29 1:50 PM, owner): 'মোবাইলের/ফোনের হোমে আসো' (even misheard 'হুম') = the PHONE's home screen. Do not change.
  *   LOCKED (Nov 29 1:45 PM, owner): admin/Premium never drops to free keys mid-job (admin check kept on a failed reload;
  *     own key slow/failing → ROSE server asked once; own-key voice talk waits 9 s, not 25 s). Do not change.
