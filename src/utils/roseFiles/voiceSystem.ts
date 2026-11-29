@@ -27,6 +27,9 @@
  *     unchanged); ROSE chat discount = one-time coupon ROSE-XXXX (_rose_coupon, store_answer_discount, rose-chat v12 disc.ts),
  *     filled at checkout by itself (store.html keepCode), shown in the invoice and ADMIN › ORDERS (+ today's totals). Do not change.
  *   LOCKED (Nov 29 8:20 AM, owner): SITE TOUR (roseFiles/siteTour.ts): open a shop / myrosebd.com, scroll, read, tap, explain. Do not change.
+ *   LOCKED (Nov 29 12:00 PM, owner): talkRef — every START/STOP is a new talk; an old mic is closed and an answer from an
+ *     older talk is never said (before: STOP→START left old mics open = 2-3 answers, two voices, talking after STOP).
+ *     Android RoseSpeak.pickWoman: the phone fallback voice is always a woman's.
  *   LOCKED (Nov 29 11:55 AM, owner): tiya-premium v27 — when the Gemini voice models are at their limit, Google Cloud
  *     Text-to-Speech (Chirp 3 HD, same voice name, bn-IN) answers in about 1 s, before the slow preview models.
  *   LOCKED (Nov 29 11:45 AM, owner): backup voice = every sentence made at once (splitAll); a sentence late (>4 s) or

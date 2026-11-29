@@ -132,7 +132,12 @@ export function usePremiumVoice(opts: Options) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const micRef = useRef<QuietMic | null>(null);
+  // LOCKED (owner, Nov 29 12:00 PM): every start/stop is a new "talk"; a microphone or answer from an older talk is
+  // closed/dropped. Before, STOP then START quickly left the old mic open: it kept hearing him and answering
+  // (two or three answers at once, two voices, talking after STOP).
+  const talkRef = useRef(0);
   const stop = useCallback(() => {
+    talkRef.current += 1;
     activeRef.current = false;
     stopPhoneSpeak();
     micRef.current?.close();
@@ -239,6 +244,8 @@ export function usePremiumVoice(opts: Options) {
   const runTurn = useCallback(
     async (input: string, note: boolean, forceWeb = false): Promise<void> => {
       const o = optsRef.current;
+      // LOCKED (Nov 29 12:00 PM): an answer that comes back after STOP (or after a new talk began) is never said
+      const talkAtAsk = talkRef.current;
       setState('thinking');
       const history: PremiumChatMessage[] = o
         .getHistory()
@@ -279,6 +286,7 @@ export function usePremiumVoice(opts: Options) {
         fail(res.message || 'উত্তর পাওয়া যায়নি।');
         return;
       }
+      if (talkAtAsk !== talkRef.current || !activeRef.current) return;
       // the action: a real tool call first, else a JSON written in the words
       let action: PhoneAction | null = null;
       for (const c of res.calls || []) {
@@ -1261,19 +1269,29 @@ export function usePremiumVoice(opts: Options) {
     if (activeRef.current) return;
     setErrorText('');
     activeRef.current = true;
+    talkRef.current += 1;
+    const talk = talkRef.current;
+    const mine = () => activeRef.current && talkRef.current === talk;
+    // an old mic still open (should never be): close it first
+    try {
+      micRef.current?.close();
+    } catch {
+      /* ignore */
+    }
+    micRef.current = null;
     setState('connecting');
     // open the mic once for the whole talk; if the phone does not allow it, use the speech recognizer
     // his words show live while he talks; ROSE waits 1.2 s of quiet so she never cuts him off mid-sentence
     let finalAt = 0;
     void openQuietMic(async (wav) => {
-      if (!activeRef.current) return;
+      if (!mine()) return;
       finalAt = Date.now();
       micRef.current?.setListening(false);
       micOnRef.current = false;
       setState('thinking');
       const r = await premiumStt(wav, optsRef.current.language);
       voiceCaptions.clearUserLive();
-      if (!activeRef.current) return;
+      if (!mine()) return;
       if (r.ok && r.text) void answer(r.text);
       else listen();
     }, (lv) => bargeIn(lv), true, {
@@ -1284,19 +1302,22 @@ export function usePremiumVoice(opts: Options) {
         const asked = Date.now();
         void premiumStt(wav, optsRef.current.language, true).then((r) => {
           // a late partial must not come back after the final words
-          if (activeRef.current && r.ok && r.text && asked > finalAt) voiceCaptions.setUserLive(r.text);
+          if (mine() && r.ok && r.text && asked > finalAt) voiceCaptions.setUserLive(r.text);
         });
       } : undefined,
     })
       .then((mic) => {
-        if (!activeRef.current) {
+        // STOP was pressed (or a newer talk started) while the mic was opening: this mic is closed at once
+        if (!mine()) {
           mic.close();
           return;
         }
         micRef.current = mic;
         listen();
       })
-      .catch(() => listen());
+      .catch(() => {
+        if (mine()) listen();
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [listen]);
 
