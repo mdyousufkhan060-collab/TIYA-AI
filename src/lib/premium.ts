@@ -22,7 +22,12 @@ export async function premiumChat(
   messages: PremiumChatMessage[],
   opts: { forVoice?: boolean; maxTokens?: number; tools?: Array<Record<string, unknown>>; live?: boolean } = {},
 ): Promise<PremiumChatResult> {
-  if (ownKeys()) return ownChat(messages, opts);
+  // LOCKED (owner, Nov 29 1:45 PM): own free key slow or failing → the ROSE server is asked once (it lets in only
+  // Premium / admin Gmails), so a Premium user is never left stuck on a free key
+  if (ownKeys()) {
+    const own = await ownChat(messages, opts);
+    if (own.ok) return own;
+  }
   try {
     const { data, error } = await supabase.functions.invoke('tiya-premium', {
       body: {
@@ -123,7 +128,10 @@ export async function premiumTts(
   voiceName: string,
   skipFast = false,
 ): Promise<{ ok: boolean; audio?: string; message?: string; reason?: string }> {
-  if (ownKeys()) return ownTts(text, voiceName);
+  if (ownKeys()) {
+    const own = await ownTts(text, voiceName);
+    if (own.ok) return own; // own key failed → the ROSE server once (Premium / admin only), Nov 29 1:45 PM LOCKED
+  }
   try {
     // skipFast (Nov 29, LOCKED): the fast voice models are at their per-minute limit — go straight to the backup ones,
     // so the limit is not used up again by every sentence and comes back sooner
@@ -195,7 +203,10 @@ export async function premiumTtsStream(text: string, voiceName: string, onChunk:
 
 /** ROSE PREMIUM listening: his words (16 kHz WAV, base64) to text on the server. No credit is used for this. */
 export async function premiumStt(wavB64: string, language: string, partial = false): Promise<{ ok: boolean; text?: string; message?: string }> {
-  if (ownKeys()) return ownStt(wavB64, language, partial);
+  if (ownKeys()) {
+    const own = await ownStt(wavB64, language, partial);
+    if (own.ok || partial) return own; // own key failed → the ROSE server once (Premium / admin only), Nov 29 1:45 PM LOCKED
+  }
   try {
     const { data, error } = await supabase.functions.invoke('tiya-premium', { body: { action: 'stt', audio: wavB64, language, partial } });
     if (error) return { ok: false, message: 'শুনতে সমস্যা হলো।' };

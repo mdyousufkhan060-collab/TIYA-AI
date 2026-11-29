@@ -51,11 +51,11 @@ export async function ownChat(
         ...(opts.live ? { tools: [{ google_search: {} }] } : opts.tools?.length ? { tools: [{ functionDeclarations: opts.tools }] } : {}),
         generationConfig: { maxOutputTokens: opts.maxTokens || 1024, temperature: 0.7, ...(opts.forVoice ? { thinkingConfig: { thinkingBudget: 0 } } : {}) },
       };
-      let r = await postJson(`${GEMINI}/models/${model}:generateContent`, { 'x-goog-api-key': k.gemini }, body, 25000);
+      let r = await postJson(`${GEMINI}/models/${model}:generateContent`, { 'x-goog-api-key': k.gemini }, body, opts.forVoice ? 9000 : 25000);
       // a model that refuses the "no thinking" setting: ask again without it
       if (r.status === 400 && /think/i.test(String(r.d?.error?.message || ''))) {
         (body.generationConfig as Record<string, unknown>).thinkingConfig = undefined;
-        r = await postJson(`${GEMINI}/models/${model}:generateContent`, { 'x-goog-api-key': k.gemini }, body, 25000);
+        r = await postJson(`${GEMINI}/models/${model}:generateContent`, { 'x-goog-api-key': k.gemini }, body, opts.forVoice ? 9000 : 25000);
       }
       const parts = r.d?.candidates?.[0]?.content?.parts || [];
       const text = parts.filter((p: any) => !p?.thought).map((p: any) => p?.text || '').join('').trim();
@@ -70,7 +70,7 @@ export async function ownChat(
       'https://api.groq.com/openai/v1/chat/completions',
       { Authorization: `Bearer ${k.groq}` },
       { model: 'llama-3.3-70b-versatile', messages, max_tokens: opts.maxTokens || 1024, temperature: 0.7 },
-      25000,
+      opts.forVoice ? 9000 : 25000,
     );
     const text = String(r.d?.choices?.[0]?.message?.content || '').replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
     if (r.ok && text) return { ok: true, text, calls: [], voiceLeft: null, textLeft: null };

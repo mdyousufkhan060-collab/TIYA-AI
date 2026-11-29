@@ -210,6 +210,7 @@ export default function App() {
 
   const loadAccountData = useCallback(async (userId: string) => {
     setProfileLoaded(false);
+    try { if (localStorage.getItem('rose_is_admin_' + userId) === '1') setIsAdmin(true); } catch { /* */ }
     try {
       const [profileRes, adminRes, notifRes] = await Promise.all([
         supabase.from('profiles').select('*').eq('id', userId).maybeSingle(),
@@ -230,10 +231,11 @@ export default function App() {
         }
       }
 
+      // LOCKED (owner, Nov 29 1:45 PM): a slow or failed admin check (coming back from Facebook, token refresh) keeps
+      // the last answer — it never drops an admin to the free keys in the middle of a job
       if (!adminRes.error) {
         setIsAdmin(adminRes.data === true);
-      } else {
-        setIsAdmin(false);
+        try { localStorage.setItem('rose_is_admin_' + userId, adminRes.data === true ? '1' : '0'); } catch { /* */ }
       }
 
       if (!notifRes.error && Array.isArray(notifRes.data)) {
