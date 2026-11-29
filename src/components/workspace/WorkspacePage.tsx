@@ -1,3 +1,4 @@
+import { PageVideo } from '../team/PageVideo';
 import { TeamLive } from '../team/TeamLive';
 import React, { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, Circle, Loader2 } from 'lucide-react';
@@ -424,7 +425,8 @@ type View =
   | 'biz_guide'
   | 'rose_info'
   | 'grp_biz'
-  | 'team';
+  | 'team'
+  | 'page_video';
 
 const TITLES: Record<View, string> = {
   hub: 'WORKSPACE',
@@ -442,6 +444,7 @@ const TITLES: Record<View, string> = {
   rose_info: 'ROSE · BUSINESS INFO',
   grp_biz: 'BUSINESS',
   team: 'TEAM LIVE',
+  page_video: 'PAGE VIDEO · REELS',
   tasks: TASKS.title,
   content: CONTENT.title,
   notes: NOTES.title,
@@ -1092,6 +1095,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
               ['channels', 'KEYS'],
               ['grp_biz', businessId ? 'PROFILE · PRODUCTS · DOMAIN' : 'SET UP FIRST'],
               ['team', 'MIRA · ZAYAN · ARIN · NAIRA'],
+              ['page_video', 'FACEBOOK · REELS · SCHEDULE'],
             ] as Array<[View, string?]>
           ).map(([v, extra], i) => bar(String(i + 1).padStart(2, '0'), v, extra)),
         ]
@@ -1114,6 +1118,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
               ['channels', 'KEYS'],
               ['rose_info', 'WHAT ROSE KNOWS'],
               ['team', 'MIRA · ZAYAN · ARIN · NAIRA'],
+              ['page_video', 'FACEBOOK · REELS · SCHEDULE'],
             ] as Array<[View, string?]>
           ).map(([v, extra], i) => bar(String(i + 1).padStart(2, '0'), v, extra)),
         ];
@@ -1157,6 +1162,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
                 ['expenses'],
                 ['channels', 'KEYS'],
                 ['team', 'MIRA · ZAYAN · ARIN · NAIRA'],
+              ['page_video', 'FACEBOOK · REELS · SCHEDULE'],
               ] as Array<[View, string?]>
             ).map(([v, extra], i) => bar(String(i + 1).padStart(2, '0'), v, extra))}
           </div>
@@ -1226,6 +1232,8 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
   } else if (view === 'social') body = <SocialPostPanel />;
   // LOCKED (Nov 29 9:15 PM): TEAM LIVE on the phone (TeamLive.tsx, compact)
   else if (view === 'team') body = <TeamLive userId={userId} compact />;
+  // LOCKED (Nov 29 10:10 PM): PAGE VIDEO · REELS (PageVideo.tsx, official Meta API)
+  else if (view === 'page_video') body = <PageVideo userId={userId} />;
   else if (view === 'store') body = <StorePanel userId={userId} />;
   else if (view === 'rose_support') body = <AdminBrandPage />;
   else if (view === 'profile') body = <SiteProfile userId={userId} />;

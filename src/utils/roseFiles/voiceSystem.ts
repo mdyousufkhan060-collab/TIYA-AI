@@ -27,6 +27,8 @@
  *     unchanged); ROSE chat discount = one-time coupon ROSE-XXXX (_rose_coupon, store_answer_discount, rose-chat v12 disc.ts),
  *     filled at checkout by itself (store.html keepCode), shown in the invoice and ADMIN › ORDERS (+ today's totals). Do not change.
  *   LOCKED (Nov 29 8:20 AM, owner): SITE TOUR (roseFiles/siteTour.ts): open a shop / myrosebd.com, scroll, read, tap, explain. Do not change.
+ *   LOCKED (Nov 29 10:10 PM, owner): PAGE VIDEO · REELS — PageVideo.tsx (WORKSPACE bar) + edge function fb-page (official Meta API,
+ *     tokens only on the server, fb_pages / fb_reels, storage reel-uploads); return path /app/fb-connect. Do not change.
  *   LOCKED (Nov 29 9:15 PM, owner): TEAM LIVE — team works on the server (edge function rose-team + cron, agent_tasks queue,
  *     team_log); NAIRA checks every job (score/10); TeamLive.tsx = PC Team tab + phone WORKSPACE bar. Do not change.
  *   LOCKED (Nov 29 6:00 PM, owner): storyTeam.ts — stories: kind asked → MIRA writes → NAIRA checks → ROSE reads part by part;

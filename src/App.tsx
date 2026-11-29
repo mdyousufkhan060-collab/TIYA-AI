@@ -79,6 +79,7 @@ import { premiumChat, setServerAllowed } from './lib/premium';
 import { asksVideoUpload } from './lib/videoUpload';
 import { fixHeard } from './lib/sttFix';
 import { asksStory } from './lib/storyTeam';
+import { FB_RETURN_PATH, finishFbConnect } from './components/team/PageVideo';
 import { MyAccountPage } from './components/settings/MyAccountPage';
 import {
   AboutGuidePage,
@@ -594,6 +595,23 @@ export default function App() {
   premiumFeedbackRef.current = premiumVoice.feedback;
   const premiumVoiceRef = useRef(premiumVoice);
   premiumVoiceRef.current = premiumVoice;
+  // LOCKED (Nov 29 10:10 PM): back from Facebook's permission page → save the Pages on the server, open PAGE VIDEO
+  const fbDoneRef = useRef(false);
+  useEffect(() => {
+    if (fbDoneRef.current || !session?.user?.id || !window.location.pathname.startsWith(FB_RETURN_PATH)) return;
+    fbDoneRef.current = true;
+    void finishFbConnect().then((m) => {
+      if (!m) return;
+      try {
+        sessionStorage.setItem('rose_fb_msg', m);
+      } catch {
+        /* only for now */
+      }
+      window.dispatchEvent(new Event('rose-pc-show-app'));
+      navigateTo('settings', 'workspace', 'page_video');
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session?.user?.id]);
   const sendActionFeedback = useCallback(
     (text: string) => {
       if (premiumVoiceModeRef.current) premiumFeedbackRef.current(text);
@@ -2039,6 +2057,12 @@ export default function App() {
     return () => mq.removeEventListener?.('change', on);
   }, []);
   const [desktopTab, setDesktopTab] = useState<DesktopTab>('dashboard');
+  // PC: a page opened from outside (Facebook connect) shows in the app area
+  useEffect(() => {
+    const show = () => setDesktopTab('app');
+    window.addEventListener('rose-pc-show-app', show);
+    return () => window.removeEventListener('rose-pc-show-app', show);
+  }, []);
   // PC left menu: ☰ shows / hides it
   const [pcMenu, setPcMenu] = useState(true);
   const [writerInbox, setWriterInbox] = useState<string | null>(null);
