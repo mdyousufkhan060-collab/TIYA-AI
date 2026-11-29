@@ -69,7 +69,14 @@ Deno.serve(async (req) => {
       if (!list.length) return json({ ok: false, message: "কোনো পেজ পাওয়া যায়নি। অনুমতির পাতায় পেজগুলো বেছে নিয়েছিলেন তো?" }, 400);
       await db.from("fb_pages").delete().eq("user_id", uid);
       await db.from("fb_pages").insert(list.map((p: any) => ({ user_id: uid, page_id: p.id, name: p.name, picture: p.picture?.data?.url || null, token: p.access_token })));
-      // PAGE INBOX: ask Facebook to tell ROSE (fb-webhook) about new posts and comments on these Pages
+      // PAGE INBOX: the app's webhook (set here with the app token, so nobody has to fill it in Meta's dashboard),
+      // then ask Facebook to tell ROSE (fb-webhook) about new posts and comments on these Pages
+      await gpost(`${APP_ID}/subscriptions`, {
+        object: "page", fields: "feed", include_values: "true",
+        callback_url: `${Deno.env.get("SUPABASE_URL")}/functions/v1/fb-webhook`,
+        verify_token: Deno.env.get("FB_VERIFY_TOKEN") || "rose_myrosebd_inbox",
+        access_token: `${APP_ID}|${secret}`,
+      });
       const subs = await Promise.all(list.map((p: any) => gpost(`${p.id}/subscribed_apps`, { subscribed_fields: "feed", access_token: p.access_token })));
       const listening = subs.filter((s) => s.ok && s.d?.success).length;
       return json({ ok: true, pages: list.map((p: any) => ({ page_id: p.id, name: p.name })), listening });
