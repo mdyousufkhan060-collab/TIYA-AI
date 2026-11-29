@@ -660,7 +660,7 @@ export async function executePhoneAction(
 ): Promise<ActionExecutionResult> {
   // LOCKED (owner, Nov 29 2026 8:40 AM): ROSE TOUR — myrosebd.com, our demo shops and customers' shops open INSIDE ROSE
   // (src/lib/roseTour.ts); while it is open, scroll / read screen / tap / back work on it with no Android permission.
-  if (action.action === 'close_opened' && tourOpen()) return { success: true, via: 'web_fallback', messageBn: tourClose() };
+  if ((action.action === 'close_opened' || action.action === 'go_home') && tourOpen()) return { success: true, via: 'web_fallback', messageBn: tourClose() };
   if (action.action === 'open_app') {
     try {
       const tc = await tourCommand(action.app);

@@ -219,6 +219,6 @@ export async function tourCommand(app: string): Promise<string | null> {
   if (ti) return tourTapItem(Number(ti[1]));
   const tp = a.match(/^(?:tap|press|click|চাপ দাও|চাপো)\s+(.+)$/i);
   if (tp) return tourTap(tp[1]);
-  if (/^(close tour|close|go home|close opened)$/.test(l)) return tourClose();
+  if (/^(close tour|close|go home|home|close opened)$|হোম|ফিরে এসো|বন্ধ করো/.test(l)) return tourClose();
   return null;
 }

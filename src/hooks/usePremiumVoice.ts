@@ -551,11 +551,32 @@ export function usePremiumVoice(opts: Options) {
           await speakLine(`ঠিক আছে${nmB ? ' ' + nmB : ''}, এখন থেকে ${style} কথা বলবো।`);
         } else if (/থামো|থামাও|থাম|বন্ধ করো|স্টপ|stop|কেটে দাও|রাখো/.test(tb)) {
           await speakLine(`${nmB ? nmB + ', ' : ''}এখনই থামাতে ভাসমান রোজ বলটায় একবার চাপ দাও, সাথে সাথে থেমে যাবে।`);
-        } else if (heard.trim().length >= 4) {
+        } else if (heard.trim().length >= 4 && /খোল|খুল|দেখাও|যাও|চাপ|ঢোক|ঢুক|পাঠাও|কল দাও|কল করো|স্ক্রল|নিচে|উপরে|সরাও|রিপ্লাই|কমেন্ট|open|show|scroll|tap|send|reply/i.test(tb)) {
+          // another phone task: done right after this one
           laterRef.current = heard;
           if (!toldLaterRef.current) {
             toldLaterRef.current = true;
-            await speakLine(`শুনেছি${nmB ? ' ' + nmB : ''}। হাতের কাজটা শেষ করেই তোমার কথার উত্তর দিচ্ছি।`);
+            await speakLine(`শুনেছি${nmB ? ' ' + nmB : ''}। হাতের কাজটা শেষ করেই এটা করছি।`);
+          }
+        } else if (heard.trim().length >= 2) {
+          // LOCKED (owner, Nov 29 2026 8:50 AM): talk or a question while the phone works is answered NOW, short, with no
+          // phone tool (before, every word waited for the job to end and the answers came very late)
+          try {
+            const o = optsRef.current;
+            const hist: PremiumChatMessage[] = o.getHistory().slice(-8).map((h) => ({ role: h.role, content: h.text }));
+            const r = await premiumChat(
+              [
+                { role: 'system', content: o.buildSystemPrompt() + '\n\nVOICE MODE, A PHONE JOB IS RUNNING: answer him at once in 1-2 short, warm spoken sentences. Do not start any phone task now; if he asks for one, say you will do it right after this job.' },
+                ...hist,
+                { role: 'system', content: localTimeLine() },
+                { role: 'user', content: heard },
+              ],
+              { forVoice: true, maxTokens: 160 },
+            );
+            const line = r.ok ? String(r.text || '').replace(/\{[\s\S]*\}\s*$/, '').trim() : '';
+            if (line && activeRef.current) await speakLine(line);
+          } catch {
+            /* the job goes on */
           }
         }
         if (activeRef.current) listen();

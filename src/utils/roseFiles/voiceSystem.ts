@@ -27,6 +27,8 @@
  *     unchanged); ROSE chat discount = one-time coupon ROSE-XXXX (_rose_coupon, store_answer_discount, rose-chat v12 disc.ts),
  *     filled at checkout by itself (store.html keepCode), shown in the invoice and ADMIN › ORDERS (+ today's totals). Do not change.
  *   LOCKED (Nov 29 8:20 AM, owner): SITE TOUR (roseFiles/siteTour.ts): open a shop / myrosebd.com, scroll, read, tap, explain. Do not change.
+ *   LOCKED (Nov 29 8:50 AM, owner): while a phone job runs, talk / questions are answered at once (short, no tools);
+ *     only new phone tasks wait for the job. Tour closes on home words / go_home. MORE MAYA lines. Do not change.
  *   LOCKED (Nov 29 8:40 AM, owner): ROSE TOUR inside ROSE (src/lib/roseTour.ts, wired at the top of executePhoneAction;
  *     main.tsx ?tour=1 shows the website): open / scroll / read / tap / back / close, results carry the screen text;
  *     stuck-job watchdog answers his waiting words (resumeRef). Do not change.
