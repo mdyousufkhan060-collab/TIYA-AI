@@ -11,6 +11,7 @@ const Landing = lazy(() => import('./components/site/Landing'));
 const DevelopersPage = lazy(() => import('./components/site/DevelopersPage'));
 const StartStorePage = lazy(() => import('./components/site/StartStorePage'));
 const DemoAdminPage = lazy(() => import('./components/site/DemoAdminPage'));
+const RoseSupportPage = lazy(() => import('./components/site/RoseSupportPage'));
 
 /**
  * myrosebd.com shows the public website; the app lives at /app.
@@ -34,6 +35,8 @@ function shouldOpenApp(): boolean {
 }
 
 const isDevelopersPage = window.location.pathname.startsWith('/developers');
+/** LOCKED (Nov 29 4:15 PM): the same ROSE SUPPORT page as in ROSE (from the demos page card) */
+const isSupportPage = window.location.pathname.startsWith('/rose-support');
 /** The demo shops' admin: the same WEBSITE ADMIN as real shops, on sample data */
 const isDemoAdmin = window.location.pathname.startsWith('/demo-admin');
 /** Store sign-up from a demo: /start, or a Google login coming back while a store sign-up is open. */
@@ -57,6 +60,10 @@ createRoot(document.getElementById('root')!).render(
   ) : isStartPage ? (
     <Suspense fallback={<div style={{ background: '#07090D', height: '100dvh' }} />}>
       <StartStorePage />
+    </Suspense>
+  ) : isSupportPage ? (
+    <Suspense fallback={<div style={{ background: '#05070B', height: '100dvh' }} />}>
+      <RoseSupportPage />
     </Suspense>
   ) : isDevelopersPage ? (
     <Suspense fallback={<div style={{ background: '#000', height: '100dvh' }} />}>

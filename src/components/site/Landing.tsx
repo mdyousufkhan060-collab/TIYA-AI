@@ -241,17 +241,19 @@ export const Landing: React.FC = () => {
               <span className="block bg-gradient-to-r from-pink-400 via-rose-300 to-teal-300 bg-clip-text text-transparent">that talks like a friend.</span>
             </h1>
             <p className="mt-4 text-base text-slate-300">আপনার বাংলা AI সহকারী — কথা বলুন, লিখুন, কাজ করান। পড়াশোনা থেকে ব্যবসা, সব এক জায়গায়।</p>
-            <div className="mt-7 flex flex-wrap justify-center gap-3">
-              <a href={APP_URL} className={btnMain}>
+            {/* LOCKED (owner, Nov 29 4:15 PM): phone = two equal buttons side by side in each row, filling the width (no gaps
+                at the sides); the second row smaller. Computer: one centred row as before. */}
+            <div className="mt-7 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:justify-center sm:gap-3">
+              <a href={APP_URL} className={btnMain + ' w-full px-3 sm:w-auto sm:px-6'}>
                 {signedIn ? 'Open ROSE' : 'Start free'} <ArrowRight className="h-4 w-4" />
               </a>
-              <a href="#pricing" className={btnGhost}>
+              <a href="#pricing" className={btnGhost + ' w-full px-3 sm:w-auto sm:px-6'}>
                 See plans
               </a>
-              <a href="/demos" className={btnGhost}>
+              <a href="/demos" className={btnGhost + ' !h-10 w-full px-2 text-[12.5px] sm:!h-12 sm:w-auto sm:px-6 sm:text-sm'}>
                 Online store demos
               </a>
-              <a href="https://imtiazcreative.com/" target="_blank" rel="noopener noreferrer" className={btnGhost}>
+              <a href="https://imtiazcreative.com/" target="_blank" rel="noopener noreferrer" className={btnGhost + ' !h-10 w-full px-2 text-[12.5px] sm:!h-12 sm:w-auto sm:px-6 sm:text-sm'}>
                 Developer Portfolio
               </a>
             </div>
@@ -350,9 +352,10 @@ export const Landing: React.FC = () => {
               </div>
             ))}
           </div>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <a href="/start" className={btnMain}>Start 10-day free trial <ArrowRight className="h-4 w-4" /></a>
-            <a href="/demos" className={btnGhost}>See all demos</a>
+          {/* LOCKED (owner, Nov 29 4:15 PM): side by side on a phone, filling the width */}
+          <div className="mt-6 grid grid-cols-[1.5fr_1fr] gap-2.5 sm:flex sm:flex-wrap sm:gap-3">
+            <a href="/start" className={btnMain + ' w-full px-2 text-[12.5px] sm:w-auto sm:px-6 sm:text-sm'}>Start 10-day free trial <ArrowRight className="h-4 w-4" /></a>
+            <a href="/demos" className={btnGhost + ' w-full px-2 text-[12.5px] sm:w-auto sm:px-6 sm:text-sm'}>See all demos</a>
           </div>
         </div>
       </section>
