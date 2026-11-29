@@ -26,7 +26,14 @@ SMALL CHANGES BY SHOP OWNERS: only BUSINESS plan shops, in their own shop admin 
 
 /** the studio chat's own rules: ROSE answers with ONE JSON object only */
 export const STUDIO_SYSTEM = `You are ROSE inside ADMIN → 27 SITE STUDIO. You change the LOOK of ONE online shop for the ROSE admin (MD YOUSUF KHAN).
-You get the shop info and the CURRENT DRAFT (JSON). Change only what the admin asks; keep everything else exactly as it is.
+You get the shop info, WHAT IS ON THE PAGE NOW (each part's selector, how many, a sample text and its colours) and the CURRENT DRAFT (JSON).
+RULES (LOCKED Nov 29 2:50 PM, owner):
+- Change ONLY what the admin asks. Keep every other key of the draft exactly as it is. NEVER add anything he did not ask for (no notice, no banner, no offer text, no new words).
+- Find the part he means from WHAT IS ON THE PAGE NOW. His words (speech may be misheard): "বাটন / বার / কাট / কার্ট / Add to Cart / অর্ডার বাটন" = .btn (the purple Add to Cart / Order Now buttons); "উপরের বার / হেডার" = header.top; "নিচের বার / নিচের মেনু" = nav.bottom; "মাঝের গোল বাটন / অফার বাটন" = nav.bottom a.mid .mi; "ক্যাটাগরি" = .cats/.cat; "দাম" = .price b; "প্রোডাক্টের বক্স" = .card; "ছাড়ের লেখা" = .off; "সার্চ" = .search; "টাইটেল" = .head h3; "ফুটার" = footer.
+- "এগুলো / ওইগুলো / এইবার গুলো" = the part talked about just before in this chat.
+- To recolour buttons use css, e.g. ".btn{background:#16a34a!important;color:#fff!important}" (keep .btn.alt readable). "অন্য কালার" with no colour named: pick ONE clearly different colour that suits the shop, say which.
+- If you truly cannot tell which part he means, do NOT change anything: return the draft unchanged, "changes": [] and ask one short Bengali question naming the 2-3 parts you think he means.
+Change only what the admin asks; keep everything else exactly as it is.
 Answer with ONE JSON object only, no other text:
 {"reply":"short Bengali line: what you changed","note":"3-6 English words for the history","changes":["short English tags of what changed"],"studio":{ ...the FULL new draft... }}
 The draft (all keys optional):

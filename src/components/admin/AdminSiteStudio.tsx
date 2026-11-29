@@ -38,7 +38,7 @@ function Label({ color, children }: { color: string; children: React.ReactNode }
 }
 
 /** the shop's site in a frame; PC view is drawn 1280 px wide and shrunk to fit */
-function SiteFrame({ src, data, pc, label }: { src: string; data: Studio | null; pc: boolean; label?: string }) {
+function SiteFrame({ src, data, pc, label, mark }: { src: string; data: Studio | null; pc: boolean; label?: string; mark?: string }) {
   const wrap = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [w, setW] = useState(600);
@@ -76,6 +76,7 @@ function SiteFrame({ src, data, pc, label }: { src: string; data: Studio | null;
         <iframe
           ref={frame}
           title="shop"
+          data-studio={mark}
           src={src}
           onLoad={() => {
             send();
@@ -87,6 +88,27 @@ function SiteFrame({ src, data, pc, label }: { src: string; data: Studio | null;
       </div>
     </div>
   );
+}
+
+/** LOCKED (Nov 29 2:50 PM): ask the draft page what parts it has (name, sample text, colours), so ROSE knows what he means */
+function scanDraft(): Promise<string> {
+  return new Promise((resolve) => {
+    const f = document.querySelector('iframe[data-studio="draft"]') as HTMLIFrameElement | null;
+    if (!f?.contentWindow) return resolve('');
+    const t = window.setTimeout(() => {
+      window.removeEventListener('message', on);
+      resolve('');
+    }, 1500);
+    function on(e: MessageEvent) {
+      if (e.source !== f!.contentWindow || e.data?.type !== 'rose-studio-parts') return;
+      window.clearTimeout(t);
+      window.removeEventListener('message', on);
+      const parts = (e.data.parts || []) as Array<{ sel: string; what: string; count: number; text: string; bg: string; color: string; radius: string }>;
+      resolve(parts.map((p) => `${p.sel} = ${p.what} ×${p.count} · "${p.text}" · bg ${p.bg} · text ${p.color} · corners ${p.radius}`).join('\n'));
+    }
+    window.addEventListener('message', on);
+    f.contentWindow.postMessage({ type: 'rose-studio-scan' }, '*');
+  });
 }
 
 export const AdminSiteStudio: React.FC = () => {
@@ -137,7 +159,9 @@ export const AdminSiteStudio: React.FC = () => {
     setText('');
     setMsgs((m) => [...m, { me: true, text: q }]);
     setBusy('ROSE is working…');
-    const info = `SHOP: ${shop.name} · design ${shop.template} · main colour ${shop.color || ''} · ${publicUrl}\nCURRENT DRAFT:\n${JSON.stringify(draft)}`;
+    if (tab !== 'draft') setTab('draft');
+    const parts = await scanDraft();
+    const info = `SHOP: ${shop.name} · design ${shop.template} · main colour ${shop.color || ''} · ${publicUrl}\nWHAT IS ON THE PAGE NOW (selector = part ×count · sample text · colours):\n${parts || '(page not read)'}\nCURRENT DRAFT:\n${JSON.stringify(draft)}`;
     const history = msgs.slice(-6).map((m) => ({ role: (m.me ? 'user' : 'assistant') as 'user' | 'assistant', content: m.text }));
     const r = await premiumChat([{ role: 'system', content: STUDIO_SYSTEM + '\n\n' + info }, ...history, { role: 'user', content: q }], { maxTokens: 4096 });
     setBusy('');
@@ -157,11 +181,12 @@ export const AdminSiteStudio: React.FC = () => {
       return;
     }
     const next = j.studio as Studio;
+    const unchanged = same(next, draft);
     setDraft(next);
     if (j.note) setNote(String(j.note).slice(0, 80));
-    setMsgs((m) => [...m, { me: false, text: String(j!.reply || 'করে দিয়েছি।').slice(0, 400), changes: Array.isArray(j!.changes) ? j!.changes.slice(0, 6).map(String) : [] }]);
+    setMsgs((m) => [...m, { me: false, text: String(j!.reply || 'করে দিয়েছি।').slice(0, 400), changes: same(next, draft) ? [] : Array.isArray(j!.changes) ? j!.changes.slice(0, 6).map(String).filter((c) => c && !/^none$/i.test(c)) : [] }]);
     setTab('draft');
-    await supabase.rpc('studio_set_draft', { p_store: shop.id, p_draft: next });
+    if (!unchanged) await supabase.rpc('studio_set_draft', { p_store: shop.id, p_draft: next });
   };
 
   const toggleMic = async () => {
@@ -322,13 +347,31 @@ export const AdminSiteStudio: React.FC = () => {
         </div>
       </div>
       {tab === 'live' && <SiteFrame key={`l${pc}${hist[0]?.version ?? 0}`} src={liveUrl} data={null} pc={pc} label="LIVE NOW" />}
-      {tab === 'draft' && <SiteFrame key={`d${pc}`} src={`${liveUrl}?studio=preview`} data={draft} pc={pc} label={changed ? 'DRAFT · NOT SAVED' : 'NO CHANGES YET'} />}
+      {tab === 'draft' && <SiteFrame key={`d${pc}`} src={`${liveUrl}?studio=preview`} data={draft} pc={pc} label={changed ? 'DRAFT · NOT SAVED' : 'NO CHANGES YET'} mark="draft" />}
       {tab === 'both' && (
         <div className="grid grid-cols-2 gap-2">
           <SiteFrame key={`bl${pc}`} src={liveUrl} data={null} pc={pc} label="LIVE" />
-          <SiteFrame key={`bd${pc}`} src={`${liveUrl}?studio=preview`} data={draft} pc={pc} label="DRAFT" />
+          <SiteFrame key={`bd${pc}`} src={`${liveUrl}?studio=preview`} data={draft} pc={pc} label="DRAFT" mark="draft" />
         </div>
       )}
+    </div>
+  );
+  const inputRow = (
+    <div className="flex gap-1.5 border-t border-[#172033] p-2.5">
+          <input
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && void ask()}
+            placeholder={listening ? 'Listening… বলুন' : 'Tell ROSE what to change…'}
+            className="min-w-0 flex-1 rounded-none border border-[#243049] bg-[#080d16] px-3 py-2.5 text-[12px] text-slate-100 outline-none placeholder:text-slate-500"
+            data-testid="studio-input"
+          />
+          <button type="button" onClick={() => void toggleMic()} aria-label="Mic" className={`flex w-11 items-center justify-center ${listening ? 'animate-pulse bg-rose-600' : 'bg-blue-600'}`}>
+            {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+          </button>
+          <button type="button" onClick={() => void ask()} aria-label="Send" className="flex w-11 items-center justify-center bg-[#1e293b] text-slate-300">
+            <Send className="h-4 w-4" />
+          </button>
     </div>
   );
   const chat = shop && (
@@ -361,22 +404,7 @@ export const AdminSiteStudio: React.FC = () => {
             <button key={s} type="button" onClick={() => setText(s)} className="border border-[#1f2a3d] px-2 py-1 text-[10px] text-slate-400">{s}</button>
           ))}
         </div>
-        <div className="flex gap-1.5 border-t border-[#172033] p-2.5">
-          <input
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && void ask()}
-            placeholder={listening ? 'Listening… বলুন' : 'Tell ROSE what to change…'}
-            className="min-w-0 flex-1 rounded-none border border-[#243049] bg-[#080d16] px-3 py-2.5 text-[12px] text-slate-100 outline-none placeholder:text-slate-500"
-            data-testid="studio-input"
-          />
-          <button type="button" onClick={() => void toggleMic()} aria-label="Mic" className={`flex w-11 items-center justify-center ${listening ? 'animate-pulse bg-rose-600' : 'bg-blue-600'}`}>
-            {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-          </button>
-          <button type="button" onClick={() => void ask()} aria-label="Send" className="flex w-11 items-center justify-center bg-[#1e293b] text-slate-300">
-            <Send className="h-4 w-4" />
-          </button>
-        </div>
+        <div className="hidden lg:block">{inputRow}</div>
       </div>
     </div>
   );
@@ -425,7 +453,10 @@ export const AdminSiteStudio: React.FC = () => {
             <div className="hidden lg:block">{actions}</div>
           </div>
           <div className="lg:hidden">{history}</div>
-          <div className="sticky bottom-0 z-10 lg:hidden">{actions}</div>
+          <div className="sticky bottom-0 z-10 -mx-4 bg-[#080c15] lg:hidden">
+            <div className="px-4">{inputRow}</div>
+            {actions}
+          </div>
         </div>
       )}
     </div>

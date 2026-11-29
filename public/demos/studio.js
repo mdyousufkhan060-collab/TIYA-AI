@@ -95,8 +95,24 @@
     window.addEventListener('message', function (e) {
       if (!/^https:\/\/([a-z0-9-]+\.)?myrosebd\.com$|^https:\/\/[a-z0-9-]+\.vercel\.app$|^http:\/\/localhost(:\d+)?$/.test(e.origin)) return;
       if (e.data && e.data.type === 'rose-studio') { gotPreview = true; apply(e.data.data); }
+      if (e.data && e.data.type === 'rose-studio-scan') { try { e.source.postMessage({ type: 'rose-studio-parts', parts: scan() }, e.origin); } catch (x) {} }
     });
     try { parent.postMessage({ type: 'rose-studio-ready' }, '*'); } catch (e) {}
+  }
+  // what is on the page now, so ROSE knows which part the admin means (name, how many, a sample text, colours)
+  var PARTS = [
+    ['header.top', 'top bar (logo, shop name, icons)'], ['.search', 'search box'], ['.slider', 'big slides at the top'], ['.trust', 'row of 4 promises'],
+    ['.cats', 'categories row'], ['.cat', 'one category box'], ['.head h3', 'section titles'], ['.grid', 'product list'], ['.card', 'product card'],
+    ['.card .t', 'product name'], ['.price b', 'price'], ['.btn', 'buttons (Add to Cart / Order Now)'], ['.btn.alt', 'second buttons'], ['.promos', 'offer boxes'],
+    ['.off', 'discount badge (-30%)'], ['.heart', 'wishlist heart'], ['nav.bottom', 'bottom menu (Home, Categories, Offers, Cart, Account)'],
+    ['nav.bottom a.mid .mi', 'round middle button of the bottom menu (Offers)'], ['footer', 'footer'], ['#roseStudioNotice', 'studio notice line'], ['#roseStudioBanner', 'studio banner'],
+  ];
+  function scan() {
+    return PARTS.map(function (p) {
+      var all = document.querySelectorAll(p[0]); if (!all.length) return null;
+      var el = all[0], cs = getComputedStyle(el);
+      return { sel: p[0], what: p[1], count: all.length, text: txt((el.innerText || '').replace(/\s+/g, ' '), 50), bg: cs.backgroundColor, color: cs.color, radius: cs.borderRadius };
+    }).filter(Boolean);
   }
   window.ROSE_STUDIO = { apply: apply, fromStore: function (d) { if (!gotPreview) apply(d); }, get: function () { return current; } };
 })();
