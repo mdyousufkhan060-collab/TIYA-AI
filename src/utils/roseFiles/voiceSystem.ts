@@ -27,6 +27,8 @@
  *     unchanged); ROSE chat discount = one-time coupon ROSE-XXXX (_rose_coupon, store_answer_discount, rose-chat v12 disc.ts),
  *     filled at checkout by itself (store.html keepCode), shown in the invoice and ADMIN › ORDERS (+ today's totals). Do not change.
  *   LOCKED (Nov 29 8:20 AM, owner): SITE TOUR (roseFiles/siteTour.ts): open a shop / myrosebd.com, scroll, read, tap, explain. Do not change.
+ *   LOCKED (Nov 29 12:15 PM, owner): voiceOwner.ts — one talking ROSE page at a time (starting stops other pages, STOP stops
+ *     all); Android MainActivity.onDestroy destroys the page. Fixes two answers / two voices / talking after STOP.
  *   LOCKED (Nov 29 12:05 PM, owner): premiumSwitch.ts — Premium (admin Gmails too) follows the GEMINI / GROQ / PAUSE switches
  *     in 03 USERS; Premium ON = the phone's free keys are not used; OFF = own free keys work again by themselves.
  *   LOCKED (Nov 29 12:00 PM, owner): talkRef — every START/STOP is a new talk; an old mic is closed and an answer from an

@@ -17,6 +17,7 @@ import { phoneActionToolDeclaration } from '../lib/clientApi';
 import { extractActionFromText, validatePhoneAction } from '../utils/phoneActions';
 import type { PhoneAction } from '../types/tiya';
 import { catchTalkStyle } from '../lib/talkStyle';
+import { onOtherVoice, sayVoiceStarted, sayVoiceStopAll } from '../lib/voiceOwner';
 import { isTimeAsk, timeLine } from '../lib/timeAsk';
 
 // LOCKED (owner, Nov 29 10:10 AM): his words type themselves live while he talks (he wants this)
@@ -1321,10 +1322,25 @@ export function usePremiumVoice(opts: Options) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [listen]);
 
+  // LOCKED (Nov 29 12:15 PM): STOP stops ROSE in every page; starting here stops any other page's voice
   const toggle = useCallback(() => {
-    if (activeRef.current) stop();
-    else start();
+    if (activeRef.current) {
+      stop();
+      sayVoiceStopAll();
+    } else {
+      sayVoiceStarted();
+      start();
+    }
   }, [start, stop]);
+
+  useEffect(() => onOtherVoice(() => {
+    if (activeRef.current) stop();
+  }), [stop]);
+  useEffect(() => {
+    const closing = () => stop();
+    window.addEventListener('rose-page-closing', closing);
+    return () => window.removeEventListener('rose-page-closing', closing);
+  }, [stop]);
 
   useEffect(() => () => stop(), [stop]);
 
