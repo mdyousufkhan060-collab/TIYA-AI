@@ -27,6 +27,7 @@
  *     unchanged); ROSE chat discount = one-time coupon ROSE-XXXX (_rose_coupon, store_answer_discount, rose-chat v12 disc.ts),
  *     filled at checkout by itself (store.html keepCode), shown in the invoice and ADMIN › ORDERS (+ today's totals). Do not change.
  *   LOCKED (Nov 29 8:20 AM, owner): SITE TOUR (roseFiles/siteTour.ts): open a shop / myrosebd.com, scroll, read, tap, explain. Do not change.
+ *   LOCKED (Nov 29 3:30 PM, owner): 'এক নম্মার / এক নম্বর / প্রথম ভিডিও' = video 1 (the newest). Do not change.
  *   LOCKED (Nov 29 3:10 PM, owner): video age with Bangla number words 11–60 ('তেতাল্লিশ মিনিট আগে', bent 'তল্লিস'/'তাতালেশ' = 43)
  *     (replyRequest.ts bnWordNumber; one letter off at most, never a guess). Do not change.
  *   LOCKED (Nov 29 3:05 PM, owner): 15 SITE STUDIO → ADMIN PANEL: full admin of that shop (OPEN FULL ADMIN / tap a bar),

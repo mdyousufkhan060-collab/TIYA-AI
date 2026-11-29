@@ -17,6 +17,8 @@ export function postNumber(t: string): number | null {
     if (n >= 1 && n <= 30) return n;
   }
   const words: [RegExp, number][] = [
+    // Nov 29 3:30 PM (LOCKED): "এক নম্মার ভিডিও", "প্রথম ভিডিও" = video 1 (the newest)
+    [new RegExp(`(?:^|\\s)(?:এক|এ্যক|একটা)\\s*${NUM_WORD}|প্রথম\\s*(?:ভিডিও|বিডিও|পোস্ট)|first (?:video|post)|1st`), 1],
     [new RegExp(`দ্বিতীয়|second|2nd|(?:দু|তু|দো)(?:ই|টা|ইটা)?\\s*${NUM_WORD}`), 2],
     [new RegExp(`তৃতীয়|third|3rd|তিন\\s*${NUM_WORD}`), 3],
     [new RegExp(`চতুর্থ|fourth|4th|চার\\s*${NUM_WORD}`), 4],
