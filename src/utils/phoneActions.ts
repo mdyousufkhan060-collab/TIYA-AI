@@ -591,6 +591,25 @@ async function videoCommand(app: string, bridge: NativeBridge): Promise<ActionEx
     } catch {
       j = null;
     }
+    // LOCKED (owner, Nov 29 5:00 PM): ZAYAN — no own Gemini key (ROSE Premium / admin): the video is understood on the
+    // ROSE server (edge function rose-vision) with the admin's keys. Words are made for the widest public reach.
+    if (!j?.ok) {
+      try {
+        const prompt =
+          `This is the owner's own ${d.video ? 'video' : 'video, shown as pictures taken from it'} (${d.seconds || '?'} seconds). ${prep[3] ? `The owner says: ${prep[3]}. ` : ''}` +
+          'Describe in one Bengali line what happens and what is said. Then write ready-to-post words in Bengali (keep brand or English words as they are) made to reach as many people as possible: ' +
+          'a strong first-line hook, short and clear, 1-2 fitting emojis, a soft call to like/share/follow. youtube: title under 60 characters, main keyword first, and a description whose first 2 lines carry the keywords. ' +
+          'facebook (posted as a Reel) / tiktok / instagram: one caption with the hook. 5-8 fitting, popular hashtags (Bangla and English). Never promise views, never mislead. ' +
+          'Return ONLY JSON: {"summary":"...","title":"...","description":"...","caption":"...","hashtags":["#..."]}';
+        const { data: v } = await supabase.functions.invoke('rose-vision', { body: { video: d.video, mime: d.mime, frames: d.frames, prompt } });
+        const m = String((v as { text?: string } | null)?.text || '').match(/\{[\s\S]*\}/);
+        const jj = m ? JSON.parse(m[0]) : null;
+        if (jj && (jj.title || jj.caption)) j = { ok: true, ...jj };
+        else if ((v as { message?: string } | null)?.message) j = { ok: false, detail: (v as { message?: string }).message };
+      } catch {
+        /* keep the first answer */
+      }
+    }
     if (!j?.ok) return { success: false, via: 'android_native', messageBn: String(j?.detail || j?.error || 'ভিডিওটা বুঝতে পারলাম না। ভিডিওতে কী আছে মুখে বলে দিন।') };
     const hashtags: string[] = Array.isArray(j.hashtags) ? j.hashtags.map(String).slice(0, 8) : [];
     videoPack = { index, title: String(j.title || ''), description: String(j.description || j.caption || ''), caption: String(j.caption || j.description || ''), hashtags };
@@ -598,7 +617,7 @@ async function videoCommand(app: string, bridge: NativeBridge): Promise<ActionEx
       success: true,
       via: 'android_native',
       messageBn:
-        `ভিডিও ${index}: ${j.summary || ''}\nTitle: ${videoPack.title}\nCaption: ${videoPack.caption}\nHashtags: ${hashtags.join(' ')}`,
+        `ZAYAN ভিডিও ${index} দেখেছে: ${j.summary || ''}\nTitle: ${videoPack.title}\nCaption: ${videoPack.caption}\nHashtags: ${hashtags.join(' ')}`,
     };
   }
   const edit = a.match(/^video words:\s*(.*?)\s*\|\|\s*(.*)$/i);
@@ -608,7 +627,9 @@ async function videoCommand(app: string, bridge: NativeBridge): Promise<ActionEx
     if (edit[2]) videoPack.caption = videoPack.description = edit[2];
     return { success: true, via: 'android_native', messageBn: `ঠিক আছে। Title: ${videoPack.title}\nCaption: ${videoPack.caption}` };
   }
-  const pub = a.match(/^publish video (\d+) (?:to|on) (.+?)(?:\s+(?:schedule|at)\s+(\d{4}-\d{2}-\d{2} \d{1,2}:\d{2}))?$/i);
+  // LOCKED (Nov 29 5:00 PM): " ai" at the end = he said it is an AI-made video → Facebook's AI label is switched on
+  const aiMade = /\s+(ai|ai video|ai-made)\s*$/i.test(a);
+  const pub = a.replace(/\s+(ai|ai video|ai-made)\s*$/i, '').match(/^publish video (\d+) (?:to|on) (.+?)(?:\s+(?:schedule|at)\s+(\d{4}-\d{2}-\d{2} \d{1,2}:\d{2}))?$/i);
   if (pub) {
     const index = Number(pub[1]);
     if (!videoPack || videoPack.index !== index) return { success: false, via: 'android_native', messageBn: `আগে ${index} নম্বর ভিডিওটা দেখে লেখা বানাতে হবে।` };
@@ -626,6 +647,7 @@ async function videoCommand(app: string, bridge: NativeBridge): Promise<ActionEx
           title: platform === 'youtube' ? videoPack.title : '',
           caption: `${platform === 'youtube' ? videoPack.description : videoPack.caption}${tags ? `\n\n${tags}` : ''}`,
           schedule: platform === 'youtube' && pub[3] ? pub[3].replace(/ (\d):/, ' 0$1:') : '',
+          ai: aiMade,
         },
         90000,
       );

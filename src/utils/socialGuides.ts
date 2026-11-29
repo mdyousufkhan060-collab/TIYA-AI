@@ -62,7 +62,7 @@ NEWEST POST / VIDEO COMMENTS:
 - Shortcut for his ID: "open latest post comments" opens Facebook and the newest post comments.
 - A specific post ("দুই নম্বর পোস্ট", "কালকের ভিডিও"): count posts from the top of the Posts tab while scrolling; open the one he means.
 - In comments, sort may say "Most relevant"; if he wants all, tap it and choose "All comments" / "সব মন্তব্য".
-UPLOAD VIDEO: use "list videos" → "prepare video <n>" → his yes → "publish video <n> to facebook". ROSE fills the caption and presses Post. Facebook posts at once (no schedule from ROSE). To post on a Page, first switch to that Page as above, then publish.
+UPLOAD VIDEO (ZAYAN, LOCKED Nov 29): use "list videos" → "prepare video <n>" → ask "AI ভিডিও না ন্যাচারাল?" → his yes → "publish video <n> to facebook" (+ " ai" when he said AI: Facebook's AI label is switched on). Posted as a Reel. ROSE fills the caption and presses Share. Facebook posts at once (no schedule from ROSE). To post on a Page, first switch to that Page as above, then publish.
 CAPTION / EDIT: on a post tap the three dots (… ) → "Edit post" / "পোস্ট এডিট" → change the text → Save. Only when he asks.`;
 
 export const YOUTUBE_GUIDE = `YOUTUBE GUIDE (app: YouTube, com.google.android.youtube)
