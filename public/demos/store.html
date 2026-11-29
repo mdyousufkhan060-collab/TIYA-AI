@@ -391,6 +391,7 @@
 
 <script src="/demos/stores.js"></script>
 <script src="/demos/print.js"></script>
+<script src="/demos/studio.js"></script>
 <script>
 var SB_URL = 'https://ukgwipazzjstjkdfaozg.supabase.co', SB_KEY = 'sb_publishable_CRMgURG899vqIqUIsADWgw_p90ZliES';
 function sb(path, body, tok) {
@@ -537,7 +538,7 @@ if (liveSlug || ownDomain) {
         city: r.city || 'Dhaka', phone: r.phone, email: r.email, address: r.address, licence: r.licence, nameBn: r.name_bn || '', email2: r.email2 || '', whatsapp: r.whatsapp || '', phone2: r.phone2 || '',
         pharmacy: r.template === 'medicare' && prods.some(function (p) { return p.rx; }), banners: banners,
         trust: r.trust && r.trust.length ? r.trust : ['🚚 Home delivery', '✅ Quality products', '💬 Live chat', '💳 Easy payment'],
-        design: r.design || {},
+        design: r.design || {}, studio: r.studio || null,
         categories: tops.map(function (c) { return [c.name, c.icon || '🏷️', c.banner_url || '', c.logo_url || '']; }), subs: subs, catDesc: cdesc, sectionTitle: 'Popular Products',
         note: r.note || ('Delivery: ' + r.delivery_inside + ' Tk inside Dhaka, ' + r.delivery_outside + ' Tk outside.'),
         delIn: r.delivery_inside, delOut: r.delivery_outside, delKgIn: r.delivery_kg_inside, delKgOut: r.delivery_kg_outside, payNumbers: r.pay_numbers || {}, pixels: r.pixels || {}, hideRose: !!r.hide_rose, offerBanners: (r.offer_banners || []).filter(function (b) { return b && b.img; }),
@@ -611,6 +612,8 @@ function start(S, P, liveId) {
   var dz = S.design || {};
   try { var dq = qs.get('design'); if (dq) dz = JSON.parse(decodeURIComponent(escape(atob(dq)))); } catch (e) {}
   applyDesign(dz, !!qs.get('design'));
+  // LOCKED (Nov 29 2026): the admin's big changes for this one shop (27 SITE STUDIO, studio.js)
+  if (window.ROSE_STUDIO) window.ROSE_STUDIO.fromStore(S.studio);
   document.title = S.live ? ((S.seo && S.seo.title) || (S.name + (S.tagline ? ' · ' + S.tagline : ''))) : S.name + ' · ' + S.tagline + ' (Demo)';
   (function () { var md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute('content', S.live ? ((S.seo && S.seo.description) || (S.name + ': ' + (S.tagline || 'online shop') + '. Home delivery, ' + (S.city || 'Bangladesh') + '.')) : 'Demo online store made with ROSE Store Builder.'); })();
 

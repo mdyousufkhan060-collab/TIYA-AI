@@ -41,6 +41,7 @@ import { AdminSiteReviews } from './AdminSiteReviews';
 import { AdminDeletionRequestsPage, AdminOverviewTiles } from './AdminSystemPages';
 import { AdminAiKeyPage } from './AdminAiKeyPage';
 import { AdminHubGroup, HUB_ICONS, type HubRow } from './AdminHubList';
+import { AdminSiteStudio } from './AdminSiteStudio';
 import { AdminSupportOpen } from '../workspace/StorePanel';
 import { UserAiAccess } from './UserAiAccess';
 
@@ -73,6 +74,7 @@ type AdminView =
   | 'brand'
   | 'site_switches'
   | 'autopilot'
+  | 'site_studio'
   | 'ai_key'
   | 'support_id'
   | 'site_reviews'
@@ -709,6 +711,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
               site_reviews: '24 Site Reviews',
               admin_sms: '25 Admin SMS',
               autopilot: '26 Auto-pilot',
+              site_studio: '27 Site Studio',
               guide: '00 Admin Guide',
             } as Record<string, string>
           )[view] || 'Admin';
@@ -750,6 +753,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
                     row('23', 'SUPPORT ID', 'support_id', H.CircleCheck, '#2dd4bf', 'OPEN A SHOP', 'admin-bar-support-id'),
                     row('24', 'SITE REVIEWS', 'site_reviews', H.Star, '#fbbf24', 'MYROSEBD.COM', 'admin-bar-site-reviews'),
                     row('14', 'BUSINESSES', 'businesses', H.Store, '#fb923c', undefined, 'admin-bar-businesses'),
+                    row('27', 'SITE STUDIO', 'site_studio', H.Palette, '#e879f9', 'ROSE · BIG CHANGES', 'admin-bar-site-studio'),
                   ]} />
                   <AdminHubGroup title="MESSAGES & AUTO" color="#f472b6" rows={[
                     row('09', 'NOTIFY ALL', 'notify_all', H.Bell, '#facc15', undefined, 'admin-bar-notify'),
@@ -879,6 +883,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         {view === 'brand' && <AdminBrandPage />}
         {view === 'site_switches' && <AdminSiteSwitchesPage />}
         {view === 'autopilot' && <AdminAutoPilot />}
+        {view === 'site_studio' && <AdminSiteStudio />}
         {view === 'ai_key' && <AdminAiKeyPage />}
         {view === 'support_id' && <AdminSupportOpen />}
         {view === 'site_reviews' && <AdminSiteReviews />}

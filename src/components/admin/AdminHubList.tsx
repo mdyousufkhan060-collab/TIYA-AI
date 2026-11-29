@@ -1,13 +1,14 @@
 /**
  * LOCKED (owner, Nov 29 2026 2:00 PM): the Admin home list — square (no round corners), in 5 coloured groups:
- * OVERVIEW · USERS & MONEY · WEBSITES & STORES · MESSAGES & AUTO · TEAM & APP. Each row: coloured left edge, its
+ * OVERVIEW · USERS & MONEY · WEBSITES & STORES · MESSAGES & AUTO · TEAM & APP. Every NEW bar is made the same way
+ * (same row, same colours style, its own icon) inside the group it belongs to — never the old plain bar. Each row: coloured left edge, its
  * number (00–26), a square icon, the name, the small note on the right, ›. The approved mockup (ROSE-Admin-mockup-3).
  * Only the look lives here; what each row opens stays in AdminScreen.tsx. Its own file, so nothing else changes it.
  */
 import React from 'react';
 import {
   BookOpen, LayoutGrid, LineChart, Users, KeyRound, Wallet, Crown, Gift, LogIn, Globe, AtSign, Eye, CircleCheck, Star,
-  Store, Bell, MessageSquareText, Quote, Flag, Bot, PlaySquare, User, ClipboardCheck, Wrench, Trash2, ChevronRight,
+  Store, Bell, MessageSquareText, Quote, Flag, Bot, PlaySquare, User, ClipboardCheck, Wrench, Trash2, ChevronRight, Palette,
 } from 'lucide-react';
 
 export type HubRow = {
@@ -24,7 +25,7 @@ export type HubRow = {
 
 export const HUB_ICONS = {
   BookOpen, LayoutGrid, LineChart, Users, KeyRound, Wallet, Crown, Gift, LogIn, Globe, AtSign, Eye, CircleCheck, Star,
-  Store, Bell, MessageSquareText, Quote, Flag, Bot, PlaySquare, User, ClipboardCheck, Wrench, Trash2,
+  Store, Bell, MessageSquareText, Quote, Flag, Bot, PlaySquare, User, ClipboardCheck, Wrench, Trash2, Palette,
 };
 
 function Row({ r }: { r: HubRow }) {

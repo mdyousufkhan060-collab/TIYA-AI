@@ -77,6 +77,7 @@ const GUIDE: Array<[string, string, string, string]> = [
   ['21', 'website_access', 'WEBSITE ACCESS', 'Every Gmail in one list: tap one to see its plan, give or extend a plan, Made with ROSE switch, its stores and payments.'],
   ['22', 'site_switches', 'SITE SWITCHES', 'Made with ROSE master switch, ROSE support cards, APK / Play / Microsoft Store download links.'],
   ['26', 'autopilot', 'AUTO-PILOT', 'Every BUSINESS PREMIUM shop: discount rules, discount asks waiting, OPEN the shop admin as the owner sees it, discounts ON / OFF.'],
+  ['27', 'site_studio', 'SITE STUDIO', 'ADMIN ONLY: open a shop by its SUPPORT ID, see its site (LIVE / ROSE DRAFT / SIDE BY SIDE, PC / MOBILE), tell ROSE big design changes by mic or typing; SAVE TO SHOP changes only that shop, REVERT goes back one version, DISCARD drops the draft, HISTORY → RESTORE.'],
 ];
 
 /** Admin > 00 ADMIN GUIDE: what every admin bar is for. */
