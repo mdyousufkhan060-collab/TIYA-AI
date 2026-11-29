@@ -19,7 +19,8 @@ import type { PhoneAction } from '../types/tiya';
 import { catchTalkStyle } from '../lib/talkStyle';
 import { isTimeAsk, timeLine } from '../lib/timeAsk';
 
-const SHOW_LIVE_WORDS = false;
+// LOCKED (owner, Nov 29 10:10 AM): his words type themselves live while he talks (he wants this)
+const SHOW_LIVE_WORDS = true;
 
 /**
  * ROSE PREMIUM voice (no API key on the phone).
@@ -140,11 +141,13 @@ export function usePremiumVoice(opts: Options) {
     if (speakToChat) optsRef.current.onAppend('assistant', msg);
   }, []);
 
+  const micOnRef = useRef(false);
   // quiet mic open: just start waiting for his words (no phone beep); otherwise the speech recognizer
   const listen = useCallback(() => {
     if (!activeRef.current) return;
     if (micRef.current) {
       micRef.current.setListening(true);
+      micOnRef.current = true;
       setState('listening');
       return;
     }
@@ -392,6 +395,28 @@ export function usePremiumVoice(opts: Options) {
 
   /** A short line said aloud while a phone job runs (it does not start listening afterwards) */
   const speakLine = useCallback(async (line: string) => {
+    // LOCKED (owner, Nov 29 10:10 AM): while a phone job ran the mic stayed open, so ROSE heard her OWN lines and they
+    // came into the chat as his words (a second text under his), then a late extra answer. Now her ears close while
+    // she says a line and open again just after, only if they were open before.
+    const earsWere = micOnRef.current;
+    if (earsWere) {
+      micRef.current?.setListening(false);
+      micOnRef.current = false;
+    }
+    try {
+      await speakLineInner(line);
+    } finally {
+      if (earsWere && activeRef.current) {
+        await new Promise((r) => window.setTimeout(r, 400));
+        if (activeRef.current && !micOnRef.current) {
+          micRef.current?.setListening(true);
+          micOnRef.current = true;
+        }
+      }
+    }
+  }, []);
+
+  const speakLineInner = async (line: string) => {
     const o = optsRef.current;
     // LOCKED (owner, Nov 28): her words type themselves in the chat together with her voice, never all at once first
     voiceCaptions.waitTyping(line);
@@ -473,7 +498,7 @@ export function usePremiumVoice(opts: Options) {
       /* the job goes on without the voice */
     }
     voiceCaptions.finishTyping();
-  }, []);
+  };
 
   const pendingRef = useRef(false);
   // FIXED RECIPES: jobs that always go the same way run step by step inside the phone, without asking the AI
@@ -550,6 +575,7 @@ export function usePremiumVoice(opts: Options) {
   const answer = useCallback(
     async (heard: string) => {
       micRef.current?.setListening(false);
+      micOnRef.current = false;
       optsRef.current.onAppend('user', heard);
       // LOCKED (owner, Nov 28 11:05 PM): "নোয়াখালীর ভাষায় বলো" etc. is kept for every reply until he changes it
       const style = catchTalkStyle(heard);
@@ -1139,6 +1165,7 @@ export function usePremiumVoice(opts: Options) {
       }
       pendingRef.current = true;
       micRef.current?.setListening(false);
+      micOnRef.current = false;
       try {
         recRef.current?.abort?.();
       } catch {
@@ -1196,6 +1223,7 @@ export function usePremiumVoice(opts: Options) {
     voiceCaptions.finishTyping();
     audioRef.current = null;
     micRef.current?.setListening(true);
+    micOnRef.current = true;
     setState('listening');
   };
 
@@ -1211,6 +1239,7 @@ export function usePremiumVoice(opts: Options) {
       if (!activeRef.current) return;
       finalAt = Date.now();
       micRef.current?.setListening(false);
+      micOnRef.current = false;
       setState('thinking');
       const r = await premiumStt(wav, optsRef.current.language);
       voiceCaptions.clearUserLive();
@@ -1219,8 +1248,8 @@ export function usePremiumVoice(opts: Options) {
       else listen();
     }, (lv) => bargeIn(lv), true, {
       endMs: 1000,
-      // LOCKED (owner, Nov 29 2026 10:00 AM): no half-sentence bubble while he talks; his words show ONCE when he
-      // finishes, then ROSE's answer (before: a live bubble, then his words again, then ROSE). Kept off; the code stays.
+      // LOCKED (owner, Nov 29 10:10 AM): his words show live while he talks (typing in the chat), then the same bubble
+      // becomes his message — never twice
       onPartial: SHOW_LIVE_WORDS ? (wav) => {
         const asked = Date.now();
         void premiumStt(wav, optsRef.current.language, true).then((r) => {

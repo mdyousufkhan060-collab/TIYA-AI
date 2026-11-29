@@ -311,7 +311,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           <div className="flex flex-col items-end" data-testid="voice-live-caption">
             <div className="mb-1 text-[10px] font-medium text-cyan-100/60">{settings.yourName.trim() || 'You'} · Voice · LIVE</div>
             <div className="max-w-[80vw] rounded-2xl bg-gradient-to-br from-sky-500/60 to-blue-700/60 px-3.5 py-2.5 text-sm italic leading-relaxed text-white/90 sm:max-w-[320px]">
-              {captions.userLive}…
+              <LiveWords text={captions.userLive} />…
             </div>
           </div>
         )}
@@ -414,3 +414,30 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     </div>
   );
 };
+
+/**
+ * LOCKED (owner, Nov 29 10:10 AM): his live words TYPE themselves word by word (not all at once with a jump);
+ * each new piece the server hears is typed on from where the bubble already is.
+ */
+function LiveWords({ text }: { text: string }) {
+  const [shown, setShown] = useState('');
+  useEffect(() => {
+    // the new text starts the same as what is shown: keep it and type the rest; otherwise start from the shared part
+    let i = 0;
+    while (i < shown.length && i < text.length && shown[i] === text[i]) i++;
+    let at = i;
+    if (at >= text.length) {
+      setShown(text);
+      return;
+    }
+    const iv = window.setInterval(() => {
+      const sp = text.indexOf(' ', at + 1);
+      at = sp === -1 ? text.length : sp;
+      setShown(text.slice(0, at));
+      if (at >= text.length) window.clearInterval(iv);
+    }, 110);
+    return () => window.clearInterval(iv);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text]);
+  return <>{shown}</>;
+}

@@ -27,8 +27,9 @@
  *     unchanged); ROSE chat discount = one-time coupon ROSE-XXXX (_rose_coupon, store_answer_discount, rose-chat v12 disc.ts),
  *     filled at checkout by itself (store.html keepCode), shown in the invoice and ADMIN › ORDERS (+ today's totals). Do not change.
  *   LOCKED (Nov 29 8:20 AM, owner): SITE TOUR (roseFiles/siteTour.ts): open a shop / myrosebd.com, scroll, read, tap, explain. Do not change.
- *   LOCKED (Nov 29 10:00 AM, owner): voice chat shows his words once (no live half-sentence bubble, SHOW_LIVE_WORDS=false),
- *     then ROSE's answer. Do not change.
+ *   LOCKED (Nov 29 10:10 AM, owner): his words type live while he talks (SHOW_LIVE_WORDS=true, LiveWords in ChatScreen,
+ *     partials every 1.4 s), the live bubble becomes his one message; ROSE's ears close while she says a job line
+ *     (speakLine, micOnRef) so her own voice never comes in as his text; her words type with her voice. Do not change.
  *   LOCKED (Nov 29 9:55 AM, owner): ID or PAGE for every user — a video/post/comment order saying আইডি/প্রোফাইল or
  *     "<name> পেজ" switches Facebook to that one first (activePageRef), then does the order (laterRef). Do not change.
  *   LOCKED (Nov 29 9:30 AM, owner): COMMENT SAFETY file (no comments -> tell him, never type; never tap names/profiles;

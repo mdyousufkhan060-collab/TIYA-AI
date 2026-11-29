@@ -74,7 +74,8 @@ export async function openQuietMic(
     spokeFor += ms;
     quietFor = loud ? 0 : quietFor + ms;
     // live caption: his words so far, while he is still talking
-    if (opts.onPartial && spokeFor > 1200 && spokeFor - partialAt >= 2000 && quietFor < 300) {
+    // Nov 29 10:10 AM (owner): sooner and more often, so his words keep coming while he talks
+    if (opts.onPartial && spokeFor > 900 && spokeFor - partialAt >= 1400 && quietFor < 300) {
       partialAt = spokeFor;
       opts.onPartial(toWav16k(chunks, rate));
     }
