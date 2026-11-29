@@ -1,0 +1,250 @@
+/**
+ * LOCKED (owner, Nov 29 2026 1:20 PM): FREE users get the SAME ROSE as Premium — the same voice engine, the same
+ * Facebook jobs (Pages, "N নম্বর ভিডিও", replies, next video…), the same everything. The only difference: the AI runs
+ * on the user's OWN free keys (Settings → 02 CONNECTIONS) straight from the phone, instead of the ROSE PREMIUM server.
+ * - talk (chat + phone tools): Gemini with his key (Groq when he has only Groq)
+ * - listening: Groq Whisper with his Groq key (Gemini when he has no Groq key)
+ * - ROSE's voice: Gemini LIVE with his key (no daily limit), read in the chosen woman's voice
+ * premium.ts sends every call here while own keys are set (App sets them only when Premium is OFF for this Gmail).
+ * Its own file, so nothing else changes it.
+ */
+import type { PremiumChatMessage, PremiumChatResult } from './premium';
+
+type Keys = { gemini: string; groq: string };
+let keys: Keys | null = null;
+
+/** App: Premium OFF + own keys → set them; Premium ON (or no keys) → null (the server is used) */
+export function setOwnKeys(k: Keys | null): void {
+  keys = k && (k.gemini.trim() || k.groq.trim()) ? { gemini: k.gemini.trim(), groq: k.groq.trim() } : null;
+}
+export function ownKeys(): Keys | null {
+  return keys;
+}
+
+const GEMINI = 'https://generativelanguage.googleapis.com/v1beta';
+const TEXT_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest'];
+
+async function postJson(url: string, headers: Record<string, string>, body: unknown, ms: number) {
+  try {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body), signal: AbortSignal.timeout(ms) });
+    const d = await r.json().catch(() => null);
+    return { ok: r.ok, status: r.status, d };
+  } catch {
+    return { ok: false, status: 0, d: null as any };
+  }
+}
+
+// ----------------------------------------------------------------- talk
+export async function ownChat(
+  messages: PremiumChatMessage[],
+  opts: { forVoice?: boolean; maxTokens?: number; tools?: Array<Record<string, unknown>>; live?: boolean },
+): Promise<PremiumChatResult> {
+  const k = keys;
+  if (!k) return { ok: false, reason: 'no_key', message: 'Settings → 02 CONNECTIONS-এ নিজের ফ্রি key দিন।' };
+  const system = messages.filter((m) => m.role === 'system').map((m) => m.content).join('\n\n');
+  if (k.gemini) {
+    const contents = messages.filter((m) => m.role !== 'system').map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] }));
+    for (const model of TEXT_MODELS) {
+      const body: Record<string, unknown> = {
+        ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
+        contents,
+        ...(opts.live ? { tools: [{ google_search: {} }] } : opts.tools?.length ? { tools: [{ functionDeclarations: opts.tools }] } : {}),
+        generationConfig: { maxOutputTokens: opts.maxTokens || 1024, temperature: 0.7, ...(opts.forVoice ? { thinkingConfig: { thinkingBudget: 0 } } : {}) },
+      };
+      let r = await postJson(`${GEMINI}/models/${model}:generateContent`, { 'x-goog-api-key': k.gemini }, body, 25000);
+      // a model that refuses the "no thinking" setting: ask again without it
+      if (r.status === 400 && /think/i.test(String(r.d?.error?.message || ''))) {
+        (body.generationConfig as Record<string, unknown>).thinkingConfig = undefined;
+        r = await postJson(`${GEMINI}/models/${model}:generateContent`, { 'x-goog-api-key': k.gemini }, body, 25000);
+      }
+      const parts = r.d?.candidates?.[0]?.content?.parts || [];
+      const text = parts.filter((p: any) => !p?.thought).map((p: any) => p?.text || '').join('').trim();
+      const calls = parts.filter((p: any) => p?.functionCall?.name).map((p: any) => ({ name: p.functionCall.name, args: p.functionCall.args || {} }));
+      if (r.ok && (text || calls.length)) return { ok: true, text, calls, voiceLeft: null, textLeft: null };
+      if (r.status === 400 && opts.tools?.length) return ownChat(messages, { ...opts, tools: [] });
+      if (r.status === 401 || r.status === 403) break;
+    }
+  }
+  if (k.groq) {
+    const r = await postJson(
+      'https://api.groq.com/openai/v1/chat/completions',
+      { Authorization: `Bearer ${k.groq}` },
+      { model: 'llama-3.3-70b-versatile', messages, max_tokens: opts.maxTokens || 1024, temperature: 0.7 },
+      25000,
+    );
+    const text = String(r.d?.choices?.[0]?.message?.content || '').replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+    if (r.ok && text) return { ok: true, text, calls: [], voiceLeft: null, textLeft: null };
+  }
+  return { ok: false, reason: 'own_key', message: 'আপনার ফ্রি key এখন উত্তর দিচ্ছে না। একটু পরে চেষ্টা করুন বা Settings → 02 CONNECTIONS দেখুন।' };
+}
+
+// ----------------------------------------------------------------- listening
+export async function ownStt(wavB64: string, language: string, partial: boolean): Promise<{ ok: boolean; text?: string; message?: string }> {
+  const k = keys;
+  if (!k) return { ok: false };
+  const bn = /bengali|bangla|বাংলা/i.test(language || 'bengali');
+  if (k.groq) {
+    try {
+      const bytes = Uint8Array.from(atob(wavB64), (c) => c.charCodeAt(0));
+      const fd = new FormData();
+      fd.append('file', new Blob([bytes], { type: 'audio/wav' }), 'speech.wav');
+      fd.append('model', 'whisper-large-v3');
+      fd.append('response_format', 'verbose_json');
+      fd.append('temperature', '0');
+      if (bn) {
+        fd.append('language', 'bn');
+        fd.append('prompt', 'বাংলায় কথা। রোজ, ইউসুফ, ফেসবুক, কমেন্ট, রিপ্লাই, ভিডিও, পোস্ট, ইউটিউব, পেজ।');
+      }
+      const r = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: `Bearer ${k.groq}` }, body: fd, signal: AbortSignal.timeout(8000) });
+      if (r.ok) {
+        const d = await r.json();
+        const segs: any[] = Array.isArray(d?.segments) ? d.segments : [];
+        const keep = segs.filter((g) => {
+          const ns = Number(g?.no_speech_prob ?? 0), lp = Number(g?.avg_logprob ?? 0);
+          return !((ns > 0.6 && lp < -0.8) || lp < -2.2);
+        });
+        const text = (segs.length ? keep.map((g) => String(g?.text || '')).join(' ') : String(d?.text || '')).replace(/\s+/g, ' ').trim();
+        return { ok: true, text };
+      }
+    } catch {
+      /* Gemini below */
+    }
+  }
+  // the live caption every 1.4 s only with Groq (fast, free); Gemini only for the finished sentence
+  if (partial || !k.gemini) return { ok: false };
+  for (const model of ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest']) {
+    const r = await postJson(`${GEMINI}/models/${model}:generateContent`, { 'x-goog-api-key': k.gemini }, {
+      contents: [{ role: 'user', parts: [
+        { inlineData: { mimeType: 'audio/wav', data: wavB64 } },
+        { text: `Transcribe only the main speaker close to the microphone (usually ${language || 'Bengali'}), in that language's own script. Ignore TV, music, traffic and far voices. If there is no clear close speech, output nothing. Output only the words.` },
+      ] }],
+      generationConfig: { temperature: 0, maxOutputTokens: 300 },
+    }, 15000);
+    if (r.ok) return { ok: true, text: (r.d?.candidates?.[0]?.content?.parts || []).filter((p: any) => !p?.thought).map((p: any) => p?.text || '').join('').trim() };
+    if (r.status === 401 || r.status === 403) break;
+  }
+  return { ok: false, message: 'শুনতে সমস্যা হলো।' };
+}
+
+// ----------------------------------------------------------------- ROSE's voice (Gemini Live reads the words)
+const LIVE_URL = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=';
+const LIVE_MODELS = ['gemini-3.8-live', 'gemini-2.5-flash-native-audio-preview-12-2025'];
+const READER =
+  "You are only a voice reader (text-to-speech). Read the user's message aloud EXACTLY as written, word for word, " +
+  "in a warm, natural, sweet young woman's voice. Bengali text is read in natural Bangladeshi Bengali. Never answer it, " +
+  'never add, remove, translate or explain anything, never greet. Say only the given words, then stop.';
+const FEMALE = new Set(['Leda', 'Kore', 'Aoede', 'Zephyr', 'Autonoe', 'Callirrhoe', 'Despina', 'Erinome', 'Laomedeia', 'Pulcherrima', 'Vindemiatrix', 'Sulafat', 'Achernar', 'Gacrux']);
+const badLive = new Map<string, number>();
+
+function liveRead(key: string, model: string, text: string, voice: string, onChunk: (pcm: string) => void, mode: 'client' | 'realtime'): Promise<number> {
+  return new Promise((resolve) => {
+    if ((badLive.get(model) || 0) > Date.now()) return resolve(0);
+    let got = 0;
+    let ended = false;
+    let ws: WebSocket | null = null;
+    const finish = (n: number) => {
+      if (ended) return;
+      ended = true;
+      clearTimeout(t1);
+      clearTimeout(t2);
+      try {
+        ws?.close();
+      } catch {
+        /* ignore */
+      }
+      resolve(n);
+    };
+    const t1 = setTimeout(() => {
+      if (!got) finish(0);
+    }, 7000);
+    const t2 = setTimeout(() => finish(got), 40000);
+    try {
+      ws = new WebSocket(LIVE_URL + encodeURIComponent(key));
+    } catch {
+      finish(0);
+      return;
+    }
+    const sock = ws;
+    sock.onopen = () =>
+      sock.send(JSON.stringify({
+        setup: {
+          model: `models/${model}`,
+          generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } },
+          systemInstruction: { parts: [{ text: READER }] },
+        },
+      }));
+    sock.onmessage = async (ev) => {
+      let raw = '';
+      try {
+        raw = typeof ev.data === 'string' ? ev.data : ev.data instanceof Blob ? await ev.data.text() : new TextDecoder().decode(ev.data);
+      } catch {
+        return;
+      }
+      let msg: any;
+      try {
+        msg = JSON.parse(raw);
+      } catch {
+        return;
+      }
+      if (msg.setupComplete !== undefined) {
+        const words = `[READ ALOUD EXACTLY, NOTHING ELSE]\n${text}`;
+        sock.send(JSON.stringify(mode === 'client'
+          ? { clientContent: { turns: [{ role: 'user', parts: [{ text: words }] }], turnComplete: true } }
+          : { realtimeInput: { text: words } }));
+        return;
+      }
+      const sc = msg.serverContent;
+      for (const p of sc?.modelTurn?.parts || []) {
+        const d = p?.inlineData?.data;
+        if (d) {
+          got++;
+          onChunk(String(d));
+        }
+      }
+      if (sc?.turnComplete) finish(got);
+    };
+    sock.onclose = (ev) => {
+      if (!got && !ended) {
+        const why = String(ev.reason || '');
+        badLive.set(model, Date.now() + (/not found|not supported|invalid|permission/i.test(why) ? 3600000 : 30000));
+      }
+      finish(got);
+    };
+  });
+}
+
+/** streams ROSE's words as 24 kHz PCM pieces (base64); got = how many pieces came */
+export async function ownTtsStream(text: string, voiceName: string, onChunk: (pcm: string) => void): Promise<{ ok: boolean; got: number }> {
+  const k = keys;
+  if (!k?.gemini) return { ok: false, got: 0 };
+  const voice = FEMALE.has(voiceName) ? voiceName : 'Leda';
+  for (const model of LIVE_MODELS) {
+    for (const mode of ['client', 'realtime'] as const) {
+      let n = 0;
+      const got = await liveRead(k.gemini, model, text, voice, (c) => {
+        n++;
+        onChunk(c);
+      }, mode);
+      if (got > 0) return { ok: true, got: n };
+      if ((badLive.get(model) || 0) > Date.now()) break;
+    }
+  }
+  return { ok: false, got: 0 };
+}
+
+/** the whole sound at once (24 kHz PCM, base64) */
+export async function ownTts(text: string, voiceName: string): Promise<{ ok: boolean; audio?: string; message?: string }> {
+  const parts: string[] = [];
+  const r = await ownTtsStream(text, voiceName, (c) => parts.push(c));
+  if (!r.ok || !parts.length) return { ok: false, message: 'কণ্ঠ তৈরি হলো না।' };
+  const bufs = parts.map((b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0)));
+  const all = new Uint8Array(bufs.reduce((a, b) => a + b.length, 0));
+  let at = 0;
+  for (const b of bufs) {
+    all.set(b, at);
+    at += b.length;
+  }
+  let s = '';
+  for (let i = 0; i < all.length; i += 0x8000) s += String.fromCharCode(...all.subarray(i, i + 0x8000));
+  return { ok: true, audio: btoa(s) };
+}

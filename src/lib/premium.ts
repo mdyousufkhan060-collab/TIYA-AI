@@ -1,4 +1,6 @@
 import { supabase, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './supabase';
+// LOCKED (Nov 29 1:20 PM): free users (Premium OFF, own keys) get the same engine through their own keys
+import { ownChat, ownKeys, ownStt, ownTts, ownTtsStream } from './ownKeyVoice';
 
 export type PremiumChatMessage = { role: 'system' | 'user' | 'assistant'; content: string };
 
@@ -20,6 +22,7 @@ export async function premiumChat(
   messages: PremiumChatMessage[],
   opts: { forVoice?: boolean; maxTokens?: number; tools?: Array<Record<string, unknown>>; live?: boolean } = {},
 ): Promise<PremiumChatResult> {
+  if (ownKeys()) return ownChat(messages, opts);
   try {
     const { data, error } = await supabase.functions.invoke('tiya-premium', {
       body: {
@@ -120,6 +123,7 @@ export async function premiumTts(
   voiceName: string,
   skipFast = false,
 ): Promise<{ ok: boolean; audio?: string; message?: string; reason?: string }> {
+  if (ownKeys()) return ownTts(text, voiceName);
   try {
     // skipFast (Nov 29, LOCKED): the fast voice models are at their per-minute limit — go straight to the backup ones,
     // so the limit is not used up again by every sentence and comes back sooner
@@ -147,6 +151,7 @@ export async function premiumTts(
  * ok=false with got=0 means nothing came; the caller then uses premiumTts.
  */
 export async function premiumTtsStream(text: string, voiceName: string, onChunk: (pcmB64: string) => void): Promise<{ ok: boolean; got: number }> {
+  if (ownKeys()) return ownTtsStream(text, voiceName, onChunk);
   let got = 0;
   try {
     const { data } = await supabase.auth.getSession();
@@ -190,6 +195,7 @@ export async function premiumTtsStream(text: string, voiceName: string, onChunk:
 
 /** ROSE PREMIUM listening: his words (16 kHz WAV, base64) to text on the server. No credit is used for this. */
 export async function premiumStt(wavB64: string, language: string, partial = false): Promise<{ ok: boolean; text?: string; message?: string }> {
+  if (ownKeys()) return ownStt(wavB64, language, partial);
   try {
     const { data, error } = await supabase.functions.invoke('tiya-premium', { body: { action: 'stt', audio: wavB64, language, partial } });
     if (error) return { ok: false, message: 'শুনতে সমস্যা হলো।' };
