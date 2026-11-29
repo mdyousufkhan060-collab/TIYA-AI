@@ -290,7 +290,8 @@ export function usePremiumVoice(opts: Options) {
           pendingRef.current = false;
           stepsRef.current = 0;
           const say = speakRef.current;
-          if (say) void say('ফোনের কাজটা আটকে গেছে, আর এগোতে পারিনি। আবার বলুন, আমি শুনছি।').then(() => { if (activeRef.current) listen(); });
+          // Nov 29 (LOCKED): words he said while it was stuck are answered right after
+          if (say) void say('ফোনের কাজটা আটকে গেছে, আর এগোতে পারিনি। আবার বলুন, আমি শুনছি।').then(() => { if (activeRef.current) (resumeRef.current ? resumeRef.current() : listen()); });
           else listen();
         }, /reply all/i.test(JSON.stringify(action)) ? 930000 : /comments|go to post|post age|post date|post down|profiles|switch profile|facebook home/i.test(JSON.stringify(action)) ? 100000 : 35000);
       }
@@ -515,7 +516,7 @@ export function usePremiumVoice(opts: Options) {
       if (!activeRef.current) return;
       recipeRef.current = null;
       pendingRef.current = false;
-      void speakRef.current?.('ফোনের কাজটা আটকে গেছে, আর এগোতে পারিনি। আবার বলুন, আমি শুনছি।');
+      void speakRef.current?.('ফোনের কাজটা আটকে গেছে, আর এগোতে পারিনি। আবার বলুন, আমি শুনছি।').then(() => { if (activeRef.current) resumeRef.current?.(); });
     }, /reply all/.test(app) ? 930000 : /switch profile|facebook home|list my profiles/.test(app) ? 40000 : /comments|go to post|post age|post date|post down/.test(app) ? 100000 : 35000);
     // LOCKED (owner, Nov 28 11:05 PM): she still hears him while the job runs (answer() keeps it short then)
     if (activeRef.current) window.setTimeout(() => listen(), 200);
@@ -525,6 +526,7 @@ export function usePremiumVoice(opts: Options) {
   const laterRef = useRef('');
   const toldLaterRef = useRef(false);
   const answerRef = useRef<((h: string) => Promise<void>) | null>(null);
+  const resumeRef = useRef<(() => void) | null>(null);
   const resumeAfterJob = () => {
     toldLaterRef.current = false;
     const q = laterRef.current;
@@ -533,6 +535,7 @@ export function usePremiumVoice(opts: Options) {
     if (q) void answerRef.current?.(q);
     else listen();
   };
+  resumeRef.current = resumeAfterJob;
 
   const answer = useCallback(
     async (heard: string) => {

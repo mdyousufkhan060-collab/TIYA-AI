@@ -1,4 +1,5 @@
 import { DispatchStep, PhoneAction, TiyaNativeResult } from '../types/tiya';
+import { tourClose, tourCommand, tourGo, tourOpen, tourPath } from '../lib/roseTour';
 import { supabase } from '../lib/supabase';
 import { loadSettings } from './storage';
 
@@ -657,6 +658,23 @@ export async function executePhoneAction(
   nativeBridge?: { run: (json: string) => Promise<string | TiyaNativeResult> | string | TiyaNativeResult },
   onOpenFallbackUrl?: (url: string) => void,
 ): Promise<ActionExecutionResult> {
+  // LOCKED (owner, Nov 29 2026 8:40 AM): ROSE TOUR — myrosebd.com, our demo shops and customers' shops open INSIDE ROSE
+  // (src/lib/roseTour.ts); while it is open, scroll / read screen / tap / back work on it with no Android permission.
+  if (action.action === 'close_opened' && tourOpen()) return { success: true, via: 'web_fallback', messageBn: tourClose() };
+  if (action.action === 'open_app') {
+    try {
+      const tc = await tourCommand(action.app);
+      if (tc !== null) return { success: true, via: 'web_fallback', messageBn: tc };
+      const raw = action.app.trim();
+      const path = /^https?:\/\//i.test(raw) ? tourPath(raw) : /^(myrosebd(\.com)?|rose ?(web|site)|তোমার ওয়েবসাইট|রোজের? ?(ওয়েব|সাইট))$/i.test(raw) ? '/?tour=1' : '';
+      if (path) {
+        const now = await tourGo(path);
+        return { success: true, via: 'web_fallback', messageBn: `ROSE-এর ভেতরেই খুলে দিয়েছি (ROSE TOUR)। পর্দায় এখন: ${now}` };
+      }
+    } catch {
+      /* fall through to the old way */
+    }
+  }
   // ROSE's own camera window (in the app), never the phone's camera app
   if (action.action === 'camera') {
     try {

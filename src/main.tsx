@@ -22,6 +22,8 @@ function shouldOpenApp(): boolean {
   try {
     const { pathname, hash, search } = window.location;
     if (pathname.startsWith('/app')) return true;
+    // ROSE TOUR shows the website inside ROSE (Nov 29, LOCKED): never the app there
+    if (/[?&]tour=1/.test(search)) return false;
     if (/access_token|refresh_token|error_description|error=/.test(hash) || /[?&](code|error)=/.test(search)) return true;
     if ((window as any).TiyaNative) return true;
     if (window.matchMedia?.('(display-mode: standalone)').matches) return true;
