@@ -249,12 +249,46 @@ async function ttsPairs(model: string, noPreview = false): Promise<Array<{ key: 
   return out;
 }
 
+// LOCKED (owner, Nov 29 2026 11:55 AM): Google Cloud Text-to-Speech (Chirp 3 HD — the same voice names as Gemini's,
+// e.g. bn-IN-Chirp3-HD-Leda). Fast (about 1 s) with a high limit, billed to the same Google billing. Used the moment
+// the Gemini voice models are out of their per-minute limit, before the slow preview models.
+async function cloudTts(key: string, text: string, voice: string, languageCode: string): Promise<string> {
+  const lang = /^bn/i.test(languageCode) || /[\u0980-\u09ff]/.test(text) ? "bn-IN" : "en-US";
+  const r = await post(`https://texttospeech.googleapis.com/v1/text:synthesize`, { "Content-Type": "application/json", "x-goog-api-key": key }, {
+    input: { text },
+    voice: { languageCode: lang, name: `${lang}-Chirp3-HD-${voice}` },
+    audioConfig: { audioEncoding: "LINEAR16", sampleRateHertz: 24000 },
+  }, 8000);
+  const raw = r.d?.audioContent;
+  if (r.ok && raw) return wavToPcm(String(raw)) || String(raw);
+  const msg = String(r.d?.error?.message || "no audio");
+  console.error(`cloud tts ${r.status} key..${key.slice(-4)} ${msg.replace(/\s+/g, " ").slice(0, 200)}`);
+  ttsFailed(key, "cloud-tts", r.status === 403 || r.status === 401 ? 0 : r.status, msg);
+  throw new Error(`cloud tts ${r.status}`);
+}
+async function cloudTtsAny(text: string, voice: string, languageCode: string): Promise<string | null> {
+  for (const key of keyList("GEMINI_API_KEY")) {
+    if (!ttsUsable(key, "*") || !ttsUsable(key, "cloud-tts")) continue;
+    try {
+      return await cloudTts(key, text, voice, languageCode);
+    } catch { /* next key */ }
+  }
+  return null;
+}
+
 async function callTts(model: string, text: string, voiceName: string, languageCode: string) {
   const voice = FEMALE.has(voiceName) ? voiceName : "Leda";
   let last = "Gemini key missing";
+  const pairs = await ttsPairs(model);
+  let cloudTried = false;
   {
-    for (const { key, m } of await ttsPairs(model)) {
+    for (const { key, m } of pairs) {
       if (!ttsUsable(key, "*") || !ttsUsable(key, m)) continue;
+      if (/preview/.test(m) && !cloudTried) {
+        cloudTried = true;
+        const pcm = await cloudTtsAny(text, voice, languageCode);
+        if (pcm) return { audio: pcm, model: "cloud-chirp3-hd", voice };
+      }
       const r = await post(`${GEMINI}/models/${encodeURIComponent(m)}:generateContent`, { "Content-Type": "application/json", "x-goog-api-key": key }, {
         contents: [{ parts: [{ text }] }],
         generationConfig: {
@@ -273,6 +307,10 @@ async function callTts(model: string, text: string, voiceName: string, languageC
       console.error(`${last.slice(0, 260)} key..${key.slice(-4)}`);
       ttsFailed(key, m, r.status, String(r.d?.error?.message || ""));
     }
+  }
+  if (!cloudTried) {
+    const pcm = await cloudTtsAny(text, voice, languageCode);
+    if (pcm) return { audio: pcm, model: "cloud-chirp3-hd", voice };
   }
   throw new Error(last);
 }
@@ -323,6 +361,12 @@ async function ttsStream(model: string, text: string, voiceName: string, languag
       }
       if (got) return { model: m, voice, chunks: got };
     }
+  }
+  // the Gemini voice models are busy: Cloud Text-to-Speech gives the whole sound at once (about 1 s)
+  const pcm = await cloudTtsAny(text, voice, languageCode);
+  if (pcm) {
+    onChunk(pcm);
+    return { model: "cloud-chirp3-hd", voice, chunks: 1 };
   }
   throw new Error("tts stream failed");
 }
