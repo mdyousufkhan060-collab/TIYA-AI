@@ -139,7 +139,9 @@ export const PageInbox: React.FC<{ userId: string; onOpenRules?: () => void }> =
   const connect = async () => {
     setBusy('connect');
     const err = await startFbConnect();
-    if (err) { setBusy(''); setNote(err); }
+    if (err) { setBusy(''); setNote(err); return; }
+    // if Facebook did not open (some phone apps block it), the button comes back after 8 seconds
+    window.setTimeout(() => { setBusy(''); setNote('Facebook খোলেনি? PC-র ব্রাউজার থেকে myrosebd.com/app খুলে RECONNECT FACEBOOK চাপুন।'); }, 8000);
   };
 
   const card = 'rounded-2xl border border-[#22336e] bg-gradient-to-b from-[#0b1640] to-[#081233] p-3.5';
