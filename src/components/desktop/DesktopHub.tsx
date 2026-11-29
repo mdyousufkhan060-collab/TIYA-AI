@@ -48,7 +48,7 @@ import { supabase } from '../../lib/supabase';
 import { loadProfilesByEmail, loadProfilesById } from '../admin/UserAvatar';
 import { AGENTS, AgentTask, agentById } from '../../lib/agents';
 import { ChatMessage, VoiceState } from '../../types/tiya';
-import { TeamPanel } from '../team/TeamPanel';
+import { TeamLive } from '../team/TeamLive';
 import { MessageActions } from '../MessageActions';
 import { ReportSheet } from '../ReportSheet';
 import { MiniFace } from '../MiniFace';
@@ -747,9 +747,10 @@ export const DesktopDashboard: React.FC<{
 };
 
 // ---------- team tab ----------
-export const DesktopTeam: React.FC<{ userId: string; email?: string | null }> = ({ userId, email }) => (
-  <div className="flex h-full">
-    <TeamPanel userId={userId} ownerEmail={email} full />
+// LOCKED (owner, Nov 29 2026 9:15 PM): the Team tab is TEAM LIVE (TeamLive.tsx, approved design); email is kept in props
+export const DesktopTeam: React.FC<{ userId: string; email?: string | null }> = ({ userId }) => (
+  <div className="flex h-full min-h-0 flex-col">
+    <TeamLive userId={userId} />
   </div>
 );
 

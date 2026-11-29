@@ -1,0 +1,153 @@
+// LOCKED (owner, Nov 29 2026 9:15 PM): TEAM LIVE — ROSE's team works HERE, on the server, never on the phone.
+// The app (phone or PC) only puts a job in agent_tasks (status "queued") and calls this function; a cron also runs it
+// every minute. Each helper works with its own AI (MIRA, ARIN: Groq · ZAYAN, NAIRA: Gemini), then NAIRA checks the work
+// (score out of 10, small fixes) before it is "done". Every step is written to team_log, so ROSE can tell the owner and
+// the TEAM LIVE page shows it live. Uses the admin's keys (Admin → AI KEY & BILLING); ROSE Premium or admin only.
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
+const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
+const GEMINI = "https://generativelanguage.googleapis.com/v1beta";
+const GROQ = "https://api.groq.com/openai/v1/chat/completions";
+
+const TEAM: Record<string, { name: string; bn: string; role: string; skills: string; ai: "groq" | "gemini" }> = {
+  rose: { name: "ROSE", bn: "রোজ", role: "Chief Manager", skills: "Plans the work and reports to the owner.", ai: "gemini" },
+  mira: { name: "MIRA", bn: "মিরা", role: "Writer · Replies · Stories", skills: "Writes replies to customers and comments, follow-ups, offers, FAQ answers, stories, romantic lines and short poems. Warm, sweet, polite.", ai: "groq" },
+  arin: { name: "ARIN", bn: "আরিন", role: "Orders · Delivery · Ads", skills: "Checks orders, prices, stock and sales; prepares order summaries; plans deliveries and couriers; prepares ad plans (never spends money). Sharp, exact with numbers and dates.", ai: "groq" },
+  zayan: { name: "ZAYAN", bn: "জায়ান", role: "Video · Reels · Social", skills: "Understands videos, writes captions, titles and hashtags made to reach many people, plans posts and Reels. Energetic, knows trends.", ai: "gemini" },
+  naira: { name: "NAIRA", bn: "নাইরা", role: "Checker · Reports", skills: "Checks work, accounts, expenses and profit, finds problems, writes clear reports. Careful and strict.", ai: "gemini" },
+};
+
+let keys: Record<string, string[]> = {};
+let keysAt = 0;
+async function loadKeys(db: any) {
+  if (Date.now() - keysAt < 60000) return;
+  const { data } = await db.from("ai_server_keys").select("kind,value");
+  const split = (v?: string) => String(v || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
+  const by = (k: string) => (data || []).filter((r: any) => r.kind === k || r.kind === k + "_more").flatMap((r: any) => split(r.value));
+  keys = {
+    gemini: [...new Set([...by("gemini"), ...split(Deno.env.get("GEMINI_API_KEY"))])],
+    groq: [...new Set([...by("groq"), ...split(Deno.env.get("GROQ_API_KEY"))])],
+  };
+  keysAt = Date.now();
+}
+
+async function askGroq(system: string, user: string, max = 1200): Promise<string | null> {
+  for (const key of keys.groq || []) {
+    const r = await fetch(GROQ, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+      body: JSON.stringify({ model: "llama-3.3-70b-versatile", messages: [{ role: "system", content: system }, { role: "user", content: user }], max_tokens: max, temperature: 0.6 }),
+      signal: AbortSignal.timeout(30000),
+    }).catch(() => null);
+    const d = r ? await r.json().catch(() => null) : null;
+    const t = d?.choices?.[0]?.message?.content?.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+    if (r?.ok && t) return t;
+  }
+  return null;
+}
+async function askGemini(system: string, user: string, max = 1500): Promise<string | null> {
+  for (const key of keys.gemini || []) {
+    for (const model of ["gemini-3.5-flash", "gemini-flash-latest", "gemini-3.5-flash-lite"]) {
+      const r = await fetch(`${GEMINI}/models/${model}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: { maxOutputTokens: max, temperature: 0.6 } }),
+        signal: AbortSignal.timeout(45000),
+      }).catch(() => null);
+      const d = r ? await r.json().catch(() => null) : null;
+      const t = (d?.candidates?.[0]?.content?.parts || []).filter((p: any) => !p?.thought).map((p: any) => p?.text || "").join("").trim();
+      if (r?.ok && t) return t;
+      if (r?.status === 401 || r?.status === 403) break;
+    }
+  }
+  return null;
+}
+async function ask(ai: "groq" | "gemini", c: any, system: string, user: string, max?: number) {
+  const okGem = c?.gemini !== false, okGroq = c?.groq !== false;
+  const order = ai === "groq" ? [okGroq && "groq", okGem && "gemini"] : [okGem && "gemini", okGroq && "groq"];
+  for (const e of order.filter(Boolean)) {
+    const t = e === "groq" ? await askGroq(system, user, max) : await askGemini(system, user, max);
+    if (t) return t;
+  }
+  return null;
+}
+
+async function work(db: any, task: any) {
+  const ag = TEAM[task.agent] || TEAM.rose;
+  const log = (from: string, to: string, text: string) =>
+    db.from("team_log").insert({ user_id: task.user_id, task_id: task.id, from_who: from, to_who: to, text: text.slice(0, 500) });
+  const set = (p: Record<string, unknown>) => db.from("agent_tasks").update({ ...p, updated_at: new Date().toISOString() }).eq("id", task.id);
+  await log("ROSE", ag.name, task.title);
+  const { data: c } = await db.rpc("premium_consume", { p_user: task.user_id, p_kind: "text" });
+  if (!c?.ok) {
+    await set({ status: "failed", progress: 0, result: c?.reason === "ai_paused" ? "ROSE Premium বন্ধ রাখা আছে, তাই টিম কাজ করতে পারেনি।" : "ROSE Premium চালু নেই, তাই টিম কাজ করতে পারেনি।" });
+    await log(ag.name, "ROSE", "কাজটা করতে পারিনি: Premium চালু নেই।");
+    return;
+  }
+  await set({ progress: 20 });
+  const system = [
+    `You are ${ag.name} (${ag.bn}), ${ag.role} in ROSE's team. ${ag.skills}`,
+    "Do the task now and write the finished result, not a plan. Reply in Bengali unless the task is in English.",
+    "Use ONLY the business data below for prices, stock and policies; never invent numbers. If data is missing, say exactly what is missing.",
+    "Never spend money, never send or post anything yourself: you only prepare the work. Start with a one-line summary, then short points. Under 220 words.",
+    "If the task is about MY ROSE BD itself: MY ROSE BD is the company behind ROSE, an AI voice and chat assistant app made in Bangladesh (myrosebd.com), founder MD YOUSUF KHAN. It is NOT a flower shop.",
+    task.context ? `BUSINESS DATA:\n${String(task.context).slice(0, 6000)}` : "",
+  ].join("\n");
+  const out = await ask(ag.ai, c, system, `TASK: ${task.title}`);
+  if (!out) {
+    await set({ status: "failed", progress: 0, result: "AI এখন উত্তর দিচ্ছে না, একটু পরে আবার দিন।" });
+    await log(ag.name, "ROSE", "AI উত্তর দেয়নি, কাজটা হয়নি।");
+    return;
+  }
+  let result = out;
+  let score: number | null = null;
+  let note = "";
+  // NAIRA checks every helper's work (not her own)
+  if (task.agent !== "naira") {
+    await set({ status: "checking", progress: 75, result });
+    await log(ag.name, "NAIRA", "কাজ শেষ, দেখে দাও।");
+    const chk = await ask("gemini", c,
+      "You are NAIRA, the strict checker in ROSE's team. Check the helper's work for the task: correct, complete, polite, no invented numbers or facts, good Bengali, nothing unsafe. " +
+      "Any product, price, offer or business fact that is NOT in the BUSINESS DATA (or in the task) is invented: then score 5 or less and fix it by removing or correcting it. MY ROSE BD is an AI assistant app company (not a shop). " +
+      'Return ONLY JSON: {"score":1-10,"note":"one short Bengali line","fixed":"the whole corrected work, only if score is below 7, else empty"}',
+      `TASK: ${task.title}\n\nBUSINESS DATA:\n${String(task.context || "(none)").slice(0, 4000)}\n\nWORK:\n${result}`, 1500);
+    const m = String(chk || "").match(/\{[\s\S]*\}/);
+    try {
+      const j = m ? JSON.parse(m[0]) : null;
+      if (j) {
+        score = Math.max(1, Math.min(10, Number(j.score) || 0)) || null;
+        note = String(j.note || "");
+        if (score !== null && score < 7 && typeof j.fixed === "string" && j.fixed.trim().length > 20) { result = j.fixed.trim(); note = (note + " (ঠিক করে দিয়েছি)").trim(); }
+      }
+    } catch { /* keep the work */ }
+    await log("NAIRA", "ROSE", score ? `${score}/10 · ${note || "ঠিক আছে"}` : "যাচাই করা যায়নি, কাজটা যেমন ছিল তেমন রাখলাম।");
+  }
+  await set({ status: "done", progress: 100, result, check_score: score, check_note: note || null, email_status: "pending" });
+  await log("ROSE", "YOU", `${ag.bn} কাজটা শেষ করেছে${score ? `, নাইরা ${score}/10 দিয়েছে` : ""}।`);
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  const db = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
+  await loadKeys(db).catch(() => {});
+  const body = await req.json().catch(() => ({}));
+  // a job left half-done (the server stopped) goes back to the queue, at most 3 tries
+  await db.from("agent_tasks").update({ status: "queued" }).in("status", ["working", "checking"]).lt("updated_at", new Date(Date.now() - 4 * 60000).toISOString()).lt("tries", 3);
+  let ids: string[] = [];
+  if (typeof body?.task_id === "string") ids = [body.task_id];
+  else {
+    const { data } = await db.from("agent_tasks").select("id").eq("status", "queued").order("created_at").limit(4);
+    ids = (data || []).map((r: any) => r.id);
+  }
+  const done: string[] = [];
+  await Promise.all(ids.map(async (id) => {
+    const { data: t } = await db.from("agent_tasks").update({ status: "working", progress: 5, updated_at: new Date().toISOString() }).eq("id", id).eq("status", "queued").select().maybeSingle();
+    if (!t) return;
+    await db.from("agent_tasks").update({ tries: (t.tries || 0) + 1 }).eq("id", id);
+    try { await work(db, t); done.push(id); } catch (e) {
+      await db.from("agent_tasks").update({ status: "failed", result: String((e as Error)?.message || e).slice(0, 300) }).eq("id", id);
+    }
+  }));
+  return json({ ok: true, ran: done.length });
+});

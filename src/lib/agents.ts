@@ -21,10 +21,10 @@ export interface AgentInfo {
 
 export const AGENTS: AgentInfo[] = [
   { id: 'rose', name: 'ROSE', nameBn: 'রোজ', role: 'Chief Manager', color: '#FF4D8D', skills: 'Plans the work, gives tasks to the team and reports to the owner.', photo: '/agents/rose.png?v=4' },
-  { id: 'mira', name: 'MIRA', nameBn: 'মিরা', role: 'Customer Communication', color: '#2DD4BF', skills: 'Writes replies to customers and Facebook comments, follow-up messages, offers and FAQ answers; writes new stories, romantic lines and short poems for ROSE to read.', photo: '/agents/mira.png' },
-  { id: 'arin', name: 'ARIN', nameBn: 'আরিন', role: 'Sales & Orders', color: '#60A5FA', skills: 'Checks orders, prices, stock and sales; prepares order summaries.', photo: '/agents/arin.png' },
-  { id: 'zayan', name: 'ZAYAN', nameBn: 'জায়ান', role: 'Parcel & Delivery', color: '#FBBF24', skills: 'Plans deliveries, writes delivery notes and tracking updates; watches gallery videos, writes captions and hashtags and posts them (Facebook Reels).', photo: '/agents/zayan.png' },
-  { id: 'naira', name: 'NAIRA', nameBn: 'নাইরা', role: 'Audit & Analytics', color: '#A78BFA', skills: 'Checks accounts, expenses and profit, finds problems, writes reports; checks every story and caption before ROSE uses it.', photo: '/agents/naira.png' },
+  { id: 'mira', name: 'MIRA', nameBn: 'মিরা', role: 'Writer · Replies · Stories', color: '#2DD4BF', skills: 'Writes replies to customers and Facebook comments, follow-up messages, offers and FAQ answers; writes new stories, romantic lines and short poems for ROSE to read.', photo: '/agents/mira.png' },
+  { id: 'arin', name: 'ARIN', nameBn: 'আরিন', role: 'Orders · Delivery · Ads', color: '#60A5FA', skills: 'Checks orders, prices, stock and sales; prepares order summaries; plans deliveries and couriers; prepares ad plans (never spends money).', photo: '/agents/arin.png' },
+  { id: 'zayan', name: 'ZAYAN', nameBn: 'জায়ান', role: 'Video · Reels · Social', color: '#FBBF24', skills: 'Watches gallery videos, writes captions, titles and hashtags, plans and posts Reels and social posts.', photo: '/agents/zayan.png' },
+  { id: 'naira', name: 'NAIRA', nameBn: 'নাইরা', role: 'Checker · Reports', color: '#A78BFA', skills: 'Checks accounts, expenses and profit, finds problems, writes reports; checks every story and caption before ROSE uses it.', photo: '/agents/naira.png' },
 ];
 
 export const agentById = (id: string) => AGENTS.find((a) => a.id === id) || AGENTS[0];
@@ -34,7 +34,7 @@ export const TEAM_PROMPT_BLOCK = [
   'YOUR TEAM (AI helpers inside the ROSE app, shown on the PC "Team & Tasks" page; they are NOT people in the phone contacts):',
   ...AGENTS.filter((a) => a.id !== 'rose').map((a) => `- ${a.name} (${a.nameBn}), ${a.role}: ${a.skills}`),
   '- You, ROSE, are the Chief Manager: you plan the work, give tasks to the team and report back.',
-  'TEAM RULES: When the owner says "মিরাকে / আরিনকে / জায়ানকে / নাইরাকে বলো / প্রশ্ন করো / কাজ দাও ..." or "ask Zayan ...", the app gives that task to the helper by itself and shows the result in chat. NEVER call trigger_phone_action for these names (no WhatsApp, no call, no message): just say in one short line that you passed the task to that helper. If he asks who does what, explain the team above. If a task fits a helper better (delivery → জায়ান, orders → আরিন, customer replies → মিরা, accounts → নাইরা), suggest that helper.',
+  'TEAM RULES: When the owner says "মিরাকে / আরিনকে / জায়ানকে / নাইরাকে বলো / প্রশ্ন করো / কাজ দাও ..." or "ask Zayan ...", the app gives that task to the helper by itself and shows the result in chat. NEVER call trigger_phone_action for these names (no WhatsApp, no call, no message): just say in one short line that you passed the task to that helper. If he asks who does what, explain the team above. If a task fits a helper better (orders and delivery → আরিন, videos and posts → জায়ান, replies and stories → মিরা, checks and accounts → নাইরা), suggest that helper.',
 ].join('\n');
 
 export interface AgentTask {
@@ -42,7 +42,10 @@ export interface AgentTask {
   user_id: string;
   agent: AgentId;
   title: string;
-  status: 'queued' | 'working' | 'done' | 'failed';
+  status: 'queued' | 'working' | 'checking' | 'needs_you' | 'done' | 'failed';
+  progress?: number;
+  check_score?: number | null;
+  check_note?: string | null;
   result: string | null;
   source: string | null;
   email_status: string | null;
@@ -111,31 +114,38 @@ async function aiReply(agent: AgentInfo, task: string): Promise<string> {
   return data.text.trim();
 }
 
-/** Creates the task, lets the agent do it, saves the result. Returns the finished row. */
+/**
+ * LOCKED (owner, Nov 29 2026 9:15 PM): TEAM LIVE — the job goes to the SERVER (edge function rose-team): the phone only
+ * puts it in the queue, the helper works there with its own AI, NAIRA checks it, every step is logged (team_log).
+ * Waits (max 3 min) for the finished row so ROSE can tell the owner. No ROSE Premium but an own Gemini key: the old way
+ * (on this device) still works.
+ */
 export async function runAgentTask(userId: string, agentId: AgentId, title: string, source = 'panel'): Promise<AgentTask | null> {
-  const agent = agentById(agentId);
+  const context = [getTiyaModeContext(), getTiyaParcelsContext()].filter(Boolean).join('\n').slice(0, 8000);
   const { data: row, error } = await supabase
     .from('agent_tasks')
-    .insert({ user_id: userId, agent: agentId, title: title.slice(0, 500), status: 'working', source })
+    .insert({ user_id: userId, agent: agentId, title: title.slice(0, 500), status: 'queued', source, context })
     .select()
     .single();
   if (error || !row) return null;
-  try {
-    const result = await aiReply(agent, title);
-    const { data: done } = await supabase
-      .from('agent_tasks')
-      .update({ status: 'done', result, email_status: 'pending' })
-      .eq('id', row.id)
-      .select()
-      .single();
-    return (done as AgentTask) || null;
-  } catch (e: any) {
-    const { data: failed } = await supabase
-      .from('agent_tasks')
-      .update({ status: 'failed', result: String(e?.message || e).slice(0, 400) })
-      .eq('id', row.id)
-      .select()
-      .single();
-    return (failed as AgentTask) || null;
+  void supabase.functions.invoke('rose-team', { body: { task_id: row.id } }).catch(() => undefined);
+  const until = Date.now() + 180000;
+  let last = row as AgentTask;
+  while (Date.now() < until) {
+    await new Promise((r) => setTimeout(r, 2500));
+    const { data } = await supabase.from('agent_tasks').select('*').eq('id', row.id).maybeSingle();
+    if (data) last = data as AgentTask;
+    if (last.status === 'done' || last.status === 'failed' || last.status === 'needs_you') break;
   }
+  // no Premium on the server, but this device has its own free key: do it here, the old way
+  if (last.status === 'failed' && /Premium/.test(String(last.result || '')) && loadSettings().apiKey?.trim()) {
+    try {
+      const result = await aiReply(agentById(agentId), title);
+      const { data: done } = await supabase.from('agent_tasks').update({ status: 'done', result, email_status: 'pending' }).eq('id', row.id).select().single();
+      return (done as AgentTask) || last;
+    } catch {
+      /* keep the server's answer */
+    }
+  }
+  return last;
 }
