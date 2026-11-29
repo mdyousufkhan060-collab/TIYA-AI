@@ -1,4 +1,5 @@
-import { applyAdminStudio, ADMIN_BARS, type AdminStudio } from '../../lib/adminStudio';
+import { applyAdminStudio, type AdminStudio } from '../../lib/adminStudio';
+import { AdminMenuBar, AdminMenuShop, MENU_BG, menuBtn } from './AdminMenuBars';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ChevronRight, ExternalLink, Loader2, Menu, Moon, Plus, Sun, Trash2, X } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -369,7 +370,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
       store={store} bars={barsFor(myRole)} current={tab} userName={userName} light={light} onTheme={flipTheme}
       onPick={(k) => setTab((k === 'dashboard' ? 'home' : k) as typeof tab)}
       onExit={() => { if (tab !== 'home') { setPreviewRole(''); setTab('home'); } else if (onExit) onExit(); else window.dispatchEvent(new Event('rose-admin-exit')); }}
-      extra={can('owner') && !forceStoreId && stores.length < limit ? <button type="button" onClick={() => setTab('create')} data-testid="store-new" className="mt-1 flex items-center gap-2.5 px-2 py-2 text-left text-[13px] font-bold text-emerald-400">＋ NEW STORE</button> : null}
+      extra={can('owner') && !forceStoreId && stores.length < limit ? <button type="button" onClick={() => setTab('create')} data-testid="store-new" style={{ ...menuBtn, color: '#059669', borderLeft: '4px solid #059669' }}>＋ NEW STORE</button> : null}
     >
       {content}
     </AdminFrame>
@@ -1700,24 +1701,32 @@ const AdminFrame: React.FC<{
       <ChevronRight className="ml-auto h-4 w-4 shrink-0" />
     </button>
   );
+  // LOCKED (owner, Nov 29 3:45 PM): the ☰ menu bars in the WHITE design (AdminMenuBars.tsx), same in every admin
+  const siteA = store as Store & { custom_domain?: string | null; domain_ready?: boolean; subdomain_ready?: boolean };
   const side = (
     <>
-            <p className="mb-2 truncate px-1 text-[11px] font-bold text-emerald-400">{store.name}</p>
-            {bars.map(([, k, title, icon, color], i) => (
-              <button key={k} type="button" onClick={() => pick(k)} data-testid={`store-${k}`} style={ADMIN_BARS.some((d) => d[0] === k && d[3] !== color) ? { borderLeft: `3px solid ${color}`, color } : undefined} className={`mb-0.5 flex items-center gap-2.5 px-2 py-2 text-left text-[13px] ${current === k || (current === 'home' && k === 'dashboard') ? 'rounded-lg bg-emerald-600/15 font-bold text-emerald-400' : 'text-slate-200'}`}>
-                <span className="w-6 font-mono text-[10.5px] text-slate-500">{String(i + 1).padStart(2, '0')}</span>
-                <span className="text-[15px]">{icon}</span>
-                <span className="truncate">{title.toLowerCase().replace(/(^|\s)(\w)/g, (m) => m.toUpperCase()).replace(/\bSeo\b/, 'SEO')}</span>
-              </button>
+            <AdminMenuShop name={store.name} addr={siteA.custom_domain && siteA.domain_ready ? siteA.custom_domain : `${store.slug}.myrosebd.com`} live={!!(store as Store & { published?: boolean }).published} />
+            {bars.map(([, k, title, icon, color, value], i) => (
+              <AdminMenuBar
+                key={k}
+                n={i + 1}
+                icon={icon}
+                title={title.toLowerCase().replace(/(^|\s)(\w)/g, (m) => m.toUpperCase()).replace(/\bSeo\b/, 'SEO')}
+                color={color}
+                tag={value}
+                on={current === k || (current === 'home' && k === 'dashboard')}
+                onClick={() => pick(k)}
+                testId={`store-${k}`}
+              />
             ))}
             {extra}
-            <button type="button" onClick={() => pick('plan')} className="mt-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-center">
-              <p className="text-[18px]">👑</p>
-              <p className="text-[13px] font-extrabold text-white">Upgrade to Pro</p>
-              <p className="text-[11px] text-slate-400">Unlock more features</p>
-              <span className="mt-2 block rounded-full bg-emerald-600 py-1.5 text-[12px] font-bold text-white">Go Pro →</span>
+            <button type="button" onClick={() => pick('plan')} style={{ ...menuBtn, height: 'auto', flexDirection: 'column', padding: '10px 8px', borderLeft: '4px solid #059669' }}>
+              <span style={{ fontSize: 18 }}>👑</span>
+              <span style={{ fontSize: 13, fontWeight: 800, color: '#0f172a' }}>Upgrade to Pro</span>
+              <span style={{ fontSize: 11, color: '#64748b' }}>Unlock more features</span>
+              <span style={{ marginTop: 6, display: 'block', width: '100%', background: '#059669', color: '#fff', padding: '6px 0', fontSize: 12, fontWeight: 700 }}>Go Pro →</span>
             </button>
-            <button type="button" onClick={() => { setOpen(false); onExit(); }} data-testid="admin-exit" className="mt-2 flex h-10 items-center justify-center gap-1.5 rounded-lg border border-white/10 text-[12px] font-bold text-slate-300">‹ Exit admin</button>
+            <button type="button" onClick={() => { setOpen(false); onExit(); }} data-testid="admin-exit" style={menuBtn}>‹ Exit admin</button>
     </>
   );
   const site = (store as Store & { custom_domain?: string | null; domain_ready?: boolean; subdomain_ready?: boolean });
@@ -1747,11 +1756,11 @@ const AdminFrame: React.FC<{
       </div>
       {open && (
         <div className="fixed inset-0 z-[70] flex lg:hidden">
-          <div className="flex h-full w-[82%] max-w-[300px] flex-col overflow-y-auto border-r border-white/10 bg-[#0B0E14] p-2.5">
+          <div className="flex h-full w-[82%] max-w-[320px] flex-col overflow-y-auto border-r border-slate-200 p-2.5" style={{ background: MENU_BG }}>
             <div className="mb-2 flex items-center justify-between">
               {/* ☰ menu top: ROSE's own logo and name (the top bar keeps the shop's logo and name) */}
               {askRose}
-              <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="grid h-9 w-9 shrink-0 place-items-center text-white"><X className="h-5 w-5" /></button>
+              <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="grid h-9 w-9 shrink-0 place-items-center" style={{ color: '#0f172a' }}><X className="h-5 w-5" /></button>
             </div>
             {side}
           </div>
@@ -1761,7 +1770,7 @@ const AdminFrame: React.FC<{
       {roseOpen && <AskRosePanel store={store} onClose={() => setRoseOpen(false)} />}
       <div className="flex min-h-0 flex-1">
         {/* computer: the bars stay open on the left */}
-        <aside className={`${sideOn ? 'lg:flex' : ''} hidden w-[250px] shrink-0 flex-col overflow-y-auto border-r border-white/10 bg-[#0B0E14] p-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}><div className="mb-2 flex">{askRose}</div>{side}</aside>
+        <aside className={`${sideOn ? 'lg:flex' : ''} hidden w-[270px] shrink-0 flex-col overflow-y-auto border-r border-slate-200 p-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`} style={{ background: MENU_BG }}><div className="mb-2 flex">{askRose}</div>{side}</aside>
         <div className="adm-body min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#05070B] px-3 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:px-8 lg:py-6">
           <div className="mx-auto w-full max-w-[1200px]">{children}</div>
         </div>
