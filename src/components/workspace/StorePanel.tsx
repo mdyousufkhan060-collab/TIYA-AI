@@ -1,3 +1,4 @@
+import { applyAdminStudio, ADMIN_BARS, type AdminStudio } from '../../lib/adminStudio';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ChevronRight, ExternalLink, Loader2, Menu, Moon, Plus, Sun, Trash2, X } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -150,14 +151,14 @@ export const slugify = (t: string) =>
 /** Names that cannot become yourshop.myrosebd.com (site pages, mail, demo stores). */
 export const RESERVED_SLUGS = ['www', 'app', 'api', 'admin', 'mail', 'webmail', 'shop', 'demos', 'demo', 'autodiscover', 'autoconfig', 'ftp', 'cpanel', 'ns1', 'ns2', 'rose', 'help', 'support', 'blog', 'foodbazaar', 'fashionhub', 'sotadari', 'shopshotoi', 'homenest', 'medicare', 'printpack', 'glowbeauty', 'gadgetzone', 'noorislamic', 'boighor', 'cakehouse'];
 
-export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; startTab?: 'viewas'; onExit?: () => void }> = ({ userId, forceStoreId, startTab, onExit }) => {
+export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; startTab?: string; onExit?: () => void; adminLook?: AdminStudio | null }> = ({ userId, forceStoreId, startTab, onExit, adminLook }) => {
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
   const [access, setAccess] = useState<Access>(null);
   const [stores, setStores] = useState<Store[]>([]);
   const [store, setStore] = useState<Store | null>(null);
   const [demos, setDemos] = useState<Record<string, Demo>>({});
-  const [tab, setTab] = useState<'home' | 'dashboard' | 'orders' | 'shield' | 'products' | 'categories' | 'design' | 'customers' | 'reviews' | 'payments' | 'delivery' | 'print' | 'seo' | 'domain' | 'staff' | 'rose' | 'plan' | 'company' | 'reports' | 'expenses' | 'pixels' | 'chat' | 'autopilot' | 'offers' | 'create' | 'viewas'>(startTab || 'home');
+  const [tab, setTab] = useState<'home' | 'dashboard' | 'orders' | 'shield' | 'products' | 'categories' | 'design' | 'customers' | 'reviews' | 'payments' | 'delivery' | 'print' | 'seo' | 'domain' | 'staff' | 'rose' | 'plan' | 'company' | 'reports' | 'expenses' | 'pixels' | 'chat' | 'autopilot' | 'offers' | 'create' | 'viewas'>((startTab || 'home') as 'home');
   const [roles, setRoles] = useState<Record<string, string>>({});
   // WEBSITE ADMIN look: light by default, the ☀️/🌙 button switches (kept on this device)
   const [light, setLight] = useState(() => { try { return localStorage.getItem('rose_admin_theme') !== 'dark'; } catch { return true; } });
@@ -281,7 +282,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
   const can = (area: string) => myRole === 'owner' || (area !== 'owner' && areasOf(myRole, myMoneyOn).includes(area));
 
   // the bars a role sees in WEBSITE ADMIN (same rules as the server)
-  const barsFor = (r: string, money = false) => {
+  const barsForBase = (r: string, money = false) => {
     const c = (area: string) => r === 'owner' || (area !== 'owner' && areasOf(r, money).includes(area));
     return (
       [
@@ -308,6 +309,9 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
       ] as Array<[boolean, string, string, string, string, string]>
     ).filter((x) => x[0]);
   };
+  // LOCKED (owner, Nov 29 3:05 PM): this shop's own admin look from 15 SITE STUDIO (order, name, icon, colour, hide); the
+  // studio's preview passes its draft as adminLook. Staff rules above still decide which bars a person may open.
+  const barsFor = (r: string, money = false) => applyAdminStudio(barsForBase(r, money), adminLook !== undefined ? adminLook : ((store as Store & { admin_studio?: AdminStudio | null }).admin_studio || null));
   const url = store.custom_domain && store.domain_ready ? `https://${store.custom_domain}` : store.subdomain_ready ? `https://${store.slug}.myrosebd.com` : `${window.location.origin}/shop/${store.slug}`;
   const makeSubdomain = async () => {
     setMsg('Setting up your address…');
@@ -1699,8 +1703,8 @@ const AdminFrame: React.FC<{
   const side = (
     <>
             <p className="mb-2 truncate px-1 text-[11px] font-bold text-emerald-400">{store.name}</p>
-            {bars.map(([, k, title, icon], i) => (
-              <button key={k} type="button" onClick={() => pick(k)} data-testid={`store-${k}`} className={`mb-0.5 flex items-center gap-2.5 px-2 py-2 text-left text-[13px] ${current === k || (current === 'home' && k === 'dashboard') ? 'rounded-lg bg-emerald-600/15 font-bold text-emerald-400' : 'text-slate-200'}`}>
+            {bars.map(([, k, title, icon, color], i) => (
+              <button key={k} type="button" onClick={() => pick(k)} data-testid={`store-${k}`} style={ADMIN_BARS.some((d) => d[0] === k && d[3] !== color) ? { borderLeft: `3px solid ${color}`, color } : undefined} className={`mb-0.5 flex items-center gap-2.5 px-2 py-2 text-left text-[13px] ${current === k || (current === 'home' && k === 'dashboard') ? 'rounded-lg bg-emerald-600/15 font-bold text-emerald-400' : 'text-slate-200'}`}>
                 <span className="w-6 font-mono text-[10.5px] text-slate-500">{String(i + 1).padStart(2, '0')}</span>
                 <span className="text-[15px]">{icon}</span>
                 <span className="truncate">{title.toLowerCase().replace(/(^|\s)(\w)/g, (m) => m.toUpperCase()).replace(/\bSeo\b/, 'SEO')}</span>

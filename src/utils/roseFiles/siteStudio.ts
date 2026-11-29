@@ -12,6 +12,8 @@
  *  - src/utils/roseFiles/siteStudio.ts — this file (what ROSE knows + the rules of the studio chat).
  *  - Supabase: stores.studio (live), stores.studio_draft (draft), table store_studio_history (v1, v2 …),
  *    RPCs studio_open / studio_set_draft / studio_save / studio_restore / studio_discard — all ADMIN ONLY.
+ *  - Shop ADMIN PANEL look: stores.admin_studio / admin_studio_draft (src/lib/adminStudio.ts applies it in StorePanel),
+ *    history kind='admin', table store_feature_requests (studio_request / studio_request_status) — admin only.
  *  - Small changes by the shop owner (BUSINESS plan only): stores.design via "ASK ROSE" in the shop admin
  *    (store_set_design / store_undo_design). That stays as it is.
  */
@@ -21,6 +23,7 @@ export const SITE_STUDIO = `SITE STUDIO (Admin → 15 SITE STUDIO, ADMIN ONLY; n
 WHY: every shop of one design (e.g. 100 FashionHub shops) runs on the SAME design file (store.html); each shop's own data (name, logo, colours, banners, products) is in its own row in Supabase. So a big change for ONE shop is kept in that shop's own row (stores.studio) and only that shop changes; the other shops never change.
 HOW THE ADMIN USES IT: 1) open Admin → 15 SITE STUDIO (WEBSITES & STORES group). 2) type the shop's SUPPORT ID (RS-123456, the owner gives it from his shop admin) or the shop's address name, tap OPEN. 3) the site shows: LIVE NOW (as customers see it), ROSE DRAFT (ROSE's new look, green dashed = new), SIDE BY SIDE; PC / MOBILE switch. 4) tell ROSE in the studio box (mic or typing) what to change: banner, notice line, colours, buttons, font, product columns, hide a part, WhatsApp button, spacing, header/footer look. 5) SAVE TO SHOP = only that shop's site changes at once (nothing to download, the site reads it by itself) and a new version (v2, v3…) goes in HISTORY. REVERT = the shop goes back to the version before. DISCARD = the draft is thrown away, the live site is untouched. RESTORE on any history row = that version goes live again.
 If the admin says "সাইট স্টুডিও খোলো" / "RS-… দোকানের ডিজাইন বদলাও", tell him to open Admin → 15 SITE STUDIO and give the support ID there, then say what to change in the studio box.
+ADMIN PANEL (same studio, top switch 🌐 WEBSITE / 🗂 ADMIN PANEL): OPEN FULL ADMIN opens that shop's whole admin exactly as the owner sees it (full access: tap any bar and change anything inside — prices, products, orders, settings; leave with ☰ → Exit admin). Tapping a bar in the list opens that bar directly. ROSE can change the shop admin's bar LIST for that one shop: move a bar up/down, rename, new icon, new colour, hide/show (DASHBOARD always stays) — same LIVE / ROSE DRAFT / SIDE BY SIDE, SAVE TO SHOP, REVERT, DISCARD, HISTORY. A NEW bar or NEW job (new report, SMS every night…) is real new code: ROSE writes it in NEW FEATURE REQUESTS (WAITING / DONE) and the admin gives that list to the developer, who builds it in its own file for every shop's admin at once (demo admin, customers' admin and the admin inside ROSE).
 SAFETY: the studio changes only how the shop LOOKS. It never touches orders, payments, customers, products or prices, and never adds scripts. Nothing goes live until the admin taps SAVE.
 SMALL CHANGES BY SHOP OWNERS: only BUSINESS plan shops, in their own shop admin → ASK ROSE (button colour, round/square, font, theme like Eid or birthday), with PREVIEW, APPLY and undo. Other plans cannot.`;
 
@@ -53,3 +56,13 @@ The draft (all keys optional):
 Square corners = border-radius:0. Keep text readable (dark on light, light on dark). Bengali words are fine in titles.
 If the admin asks for something the studio cannot do (change prices, products, orders, payments, add code), say so in "reply" and return the draft unchanged.
 If he asks to undo your last change, return the draft before it.`;
+
+/** LOCKED (owner, Nov 29 2026 3:05 PM): the studio chat when ADMIN PANEL is chosen — ONE shop's admin bars */
+export const ADMIN_STUDIO_SYSTEM = `You are ROSE inside ADMIN → 15 SITE STUDIO → ADMIN PANEL. You change how ONE shop's admin panel (its bar list) looks, for the ROSE admin.
+The bars (key = name): dashboard = DASHBOARD, plan = PLAN & PAYMENT, orders = ORDERS, shield = ORDER SHIELD, products = PRODUCTS, categories = CATEGORIES, design = HOMEPAGE, BANNERS & DESIGN, customers = CUSTOMERS, offers = OFFERS & COUPONS, reviews = REVIEWS, chat = LIVE CHAT, autopilot = AUTO-PILOT, payments = PAYMENTS, delivery = DELIVERY & COURIER, print = INVOICE & STICKER, pixels = TRACKING & PIXELS, seo = SEO, staff = STAFF, domain = DOMAIN, reports = REPORTS.
+You get the CURRENT DRAFT. Answer with ONE JSON object only:
+{"reply":"short Bengali line","note":"3-6 English words","changes":["short tags"],"admin":{ ...the FULL new draft... },"request":"(only for a NEW feature) the request in Bengali"}
+Draft: {"order":["key",…] (bars from top; missing keys keep their place after these), "bars":{"<key>":{"title":"NEW NAME","icon":"one emoji","color":"#hex","hide":true|false}}}
+RULES (strict): change ONLY the bar(s) he names; keep everything else exactly as it is; never add anything he did not ask for. dashboard can never be hidden. Names in English capitals.
+You can change: order (move up / down / to the top), name, icon, colour, hide / show. You can NOT change what is inside a bar, add a new bar or a new job (a new report, SMS every night, a new setting…) — for those return the draft unchanged, put the request in "request" and say in "reply" that it is saved in NEW FEATURE REQUESTS for the developer. If he asks to change something inside a bar (a price, a product, an order, a setting), tell him to tap OPEN FULL ADMIN and change it there himself.
+If you cannot tell which bar he means, change nothing and ask one short question.`;

@@ -12,14 +12,19 @@ import { Mic, MicOff, Send, Monitor, Smartphone, Loader2, ExternalLink } from 'l
 import { supabase } from '../../lib/supabase';
 import { premiumChat, premiumStt } from '../../lib/premium';
 import { openQuietMic, type QuietMic } from '../../lib/quietMic';
-import { STUDIO_SYSTEM } from '../../utils/roseFiles/siteStudio';
+import { STUDIO_SYSTEM, ADMIN_STUDIO_SYSTEM } from '../../utils/roseFiles/siteStudio';
+import { applyAdminStudio, ADMIN_BARS, type AdminStudio, type AdminBar } from '../../lib/adminStudio';
+import { StorePanel } from '../workspace/StorePanel';
 
 type Studio = Record<string, unknown>;
 type Shop = {
   id: string; name: string; slug: string; template: string; custom_domain: string | null; support_code: string; owner_email: string | null;
   published: boolean; suspended: boolean; logo: string | null; logo_url: string | null; color: string | null; products: number;
   studio: Studio | null; draft: Studio | null; history: Array<{ version: number; note: string; at: string }>;
+  admin_studio: AdminStudio | null; admin_draft: AdminStudio | null; admin_history: Array<{ version: number; note: string; at: string }>;
+  requests: Array<{ id: number; text: string; status: string; at: string }>;
 };
+type Mode = 'site' | 'admin';
 type Msg = { me: boolean; text: string; changes?: string[] };
 type Tab = 'live' | 'draft' | 'both';
 
@@ -90,6 +95,36 @@ function SiteFrame({ src, data, pc, label, mark }: { src: string; data: Studio |
   );
 }
 
+/** LOCKED (Nov 29 3:05 PM): the shop's admin bars as its owner sees them (with this look); tap one to open it for real */
+function AdminBarsPreview({ look, label, onOpen }: { look: AdminStudio | null; label: string; onOpen: (k: string) => void }) {
+  const base: AdminBar[] = ADMIN_BARS.map(([k, t, i, c]) => [true, k, t, i, c, '']);
+  const bars = applyAdminStudio(base, look);
+  const hidden = ADMIN_BARS.filter(([k]) => !bars.some((b) => b[1] === k));
+  return (
+    <div className="border border-[#172033] bg-[#0f172a]">
+      <div className="flex items-center gap-2 border-b border-[#1e293b] px-3 py-2.5 text-[12px] font-extrabold">
+        Shop admin · bars
+        <span className="ml-auto border border-amber-800 px-1.5 py-0.5 text-[9px] text-amber-400">{label}</span>
+      </div>
+      {bars.map((b, i) => (
+        <button key={b[1]} type="button" onClick={() => onOpen(b[1])} className="flex w-full items-center gap-2.5 border-b border-[#131b2b] px-3 py-2.5 text-left text-[11.5px] font-bold" style={{ borderLeft: `3px solid ${b[4]}` }}>
+          <span className="w-5 font-mono text-[10.5px]" style={{ color: b[4] }}>{String(i + 1).padStart(2, '0')}</span>
+          <span className="text-[15px]">{b[3]}</span>
+          <span className="min-w-0 flex-1 truncate">{b[2]}</span>
+          <span className="text-[9px] font-black tracking-wider text-slate-500">OPEN ›</span>
+        </button>
+      ))}
+      {hidden.map(([k, t]) => (
+        <div key={k} className="flex items-center gap-2.5 border-b border-[#131b2b] px-3 py-2 text-[11px] text-slate-600" style={{ borderLeft: '3px solid #334155' }}>
+          <span className="w-5" />
+          <span className="min-w-0 flex-1 truncate line-through">{t}</span>
+          <span className="text-[9px] font-black tracking-wider">HIDDEN</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** LOCKED (Nov 29 2:50 PM): ask the draft page what parts it has (name, sample text, colours), so ROSE knows what he means */
 function scanDraft(): Promise<string> {
   return new Promise((resolve) => {
@@ -115,9 +150,14 @@ export const AdminSiteStudio: React.FC = () => {
   const [code, setCode] = useState('');
   const [shop, setShop] = useState<Shop | null>(null);
   const [draft, setDraft] = useState<Studio>({});
+  const [mode, setMode] = useState<Mode>('site');
+  const [adminDraft, setAdminDraft] = useState<AdminStudio>({});
+  const [fullAdmin, setFullAdmin] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>('draft');
   const [pc, setPc] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 1024);
-  const [msgs, setMsgs] = useState<Msg[]>([]);
+  const [allMsgs, setAllMsgs] = useState<Record<Mode, Msg[]>>({ site: [], admin: [] });
+  const msgs = allMsgs[mode];
+  const setMsgs = (f: (m: Msg[]) => Msg[]) => setAllMsgs((a) => ({ ...a, [mode]: f(a[mode]) }));
   const [text, setText] = useState('');
   const [busy, setBusy] = useState('');
   const [err, setErr] = useState('');
@@ -138,9 +178,13 @@ export const AdminSiteStudio: React.FC = () => {
     const s = data as Shop;
     setShop(s);
     setDraft((s.draft || s.studio || {}) as Studio);
-    setMsgs([{ me: false, text: `${s.name} খুলেছি। কী বদলাতে চান বলুন: ব্যানার, রং, বাটন, ফন্ট, কয় কলামে প্রোডাক্ট, কোনো অংশ লুকানো…` }]);
+    setAdminDraft((s.admin_draft || s.admin_studio || {}) as AdminStudio);
+    setAllMsgs((a) => ({
+      site: a.site.length && shop?.id === s.id ? a.site : [{ me: false, text: `${s.name} খুলেছি। কী বদলাতে চান বলুন: ব্যানার, রং, বাটন, ফন্ট, কয় কলামে প্রোডাক্ট, কোনো অংশ লুকানো…` }],
+      admin: a.admin.length && shop?.id === s.id ? a.admin : [{ me: false, text: `${s.name}-এর অ্যাডমিন প্যানেল। বলুন কোন বার উপরে-নিচে সরাবো, নাম, আইকন বা রং বদলাবো, লুকাবো। নতুন কাজ চাইলে লিস্টে রাখবো। ভেতরে কিছু বদলাতে বারটা চেপে খুলুন।` }],
+    }));
     setTab('draft');
-  }, []);
+  }, [shop?.id]);
 
   useEffect(() => {
     chatEnd.current?.scrollIntoView({ block: 'nearest' });
@@ -148,7 +192,8 @@ export const AdminSiteStudio: React.FC = () => {
   useEffect(() => () => micRef.current?.close(), []);
 
   const live = (shop?.studio || {}) as Studio;
-  const changed = shop ? !same(draft, live) : false;
+  const adminLive = (shop?.admin_studio || {}) as AdminStudio;
+  const changed = shop ? (mode === 'site' ? !same(draft, live) : !same(adminDraft, adminLive)) : false;
   const base = typeof window !== 'undefined' ? window.location.origin : 'https://www.myrosebd.com';
   const liveUrl = shop ? `${base}/shop/${shop.slug}` : '';
   const publicUrl = shop ? (shop.custom_domain ? `https://${shop.custom_domain}` : `https://${shop.slug}.myrosebd.com`) : '';
@@ -160,6 +205,33 @@ export const AdminSiteStudio: React.FC = () => {
     setMsgs((m) => [...m, { me: true, text: q }]);
     setBusy('ROSE is working…');
     if (tab !== 'draft') setTab('draft');
+    if (mode === 'admin') {
+      const hist2 = msgs.slice(-6).map((m) => ({ role: (m.me ? 'user' : 'assistant') as 'user' | 'assistant', content: m.text }));
+      const ra = await premiumChat([{ role: 'system', content: `${ADMIN_STUDIO_SYSTEM}\n\nSHOP: ${shop.name}\nCURRENT DRAFT:\n${JSON.stringify(adminDraft)}` }, ...hist2, { role: 'user', content: q }], { maxTokens: 2048 });
+      setBusy('');
+      let ja: { reply?: string; note?: string; changes?: string[]; admin?: AdminStudio; request?: string } | null = null;
+      try {
+        const t = String(ra.text || '').replace(/```(?:json)?/gi, '');
+        ja = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
+      } catch {
+        ja = null;
+      }
+      if (!ra.ok || !ja) {
+        setMsgs((m) => [...m, { me: false, text: (ja?.reply || ra.message || ra.text || 'ROSE উত্তর দিতে পারেনি, আবার বলুন।').slice(0, 400) }]);
+        return;
+      }
+      if (ja.request && String(ja.request).trim()) {
+        await supabase.rpc('studio_request', { p_store: shop.id, p_text: String(ja.request).trim() });
+        void load(shop.support_code || shop.slug);
+      }
+      const nextA = ja.admin && typeof ja.admin === 'object' ? ja.admin : adminDraft;
+      const sameA = same(nextA, adminDraft);
+      setAdminDraft(nextA);
+      if (ja.note) setNote(String(ja.note).slice(0, 80));
+      setMsgs((m) => [...m, { me: false, text: String(ja!.reply || 'করে দিয়েছি।').slice(0, 400), changes: sameA ? [] : (ja!.changes || []).slice(0, 6).map(String).filter((c) => c && !/^none$/i.test(c)) }]);
+      if (!sameA) await supabase.rpc('studio_set_draft', { p_store: shop.id, p_draft: nextA, p_kind: 'admin' });
+      return;
+    }
     const parts = await scanDraft();
     const info = `SHOP: ${shop.name} · design ${shop.template} · main colour ${shop.color || ''} · ${publicUrl}\nWHAT IS ON THE PAGE NOW (selector = part ×count · sample text · colours):\n${parts || '(page not read)'}\nCURRENT DRAFT:\n${JSON.stringify(draft)}`;
     const history = msgs.slice(-6).map((m) => ({ role: (m.me ? 'user' : 'assistant') as 'user' | 'assistant', content: m.text }));
@@ -223,34 +295,35 @@ export const AdminSiteStudio: React.FC = () => {
   const save = async () => {
     if (!shop || !changed || busy) return;
     setBusy('Saving…');
-    const { error } = await supabase.rpc('studio_save', { p_store: shop.id, p_note: note || 'Design change' });
+    const { error } = await supabase.rpc('studio_save', { p_store: shop.id, p_note: note || (mode === 'admin' ? 'Admin bars change' : 'Design change'), p_kind: mode });
     setBusy('');
     if (error) return setErr(error.message);
     setNote('');
-    setMsgs((m) => [...m, { me: false, text: `SAVE হয়েছে। এখন শুধু ${shop.name}-এর সাইটে নতুন ডিজাইন চালু।` }]);
+    setMsgs((m) => [...m, { me: false, text: mode === 'admin' ? `SAVE হয়েছে। এখন শুধু ${shop.name}-এর অ্যাডমিন প্যানেলে নতুন বার সাজানো চালু।` : `SAVE হয়েছে। এখন শুধু ${shop.name}-এর সাইটে নতুন ডিজাইন চালু।` }]);
     await reload();
     setTab('live');
   };
   const discard = async () => {
     if (!shop || busy) return;
     setBusy('…');
-    await supabase.rpc('studio_discard', { p_store: shop.id });
+    await supabase.rpc('studio_discard', { p_store: shop.id, p_kind: mode });
     setBusy('');
-    setDraft(live);
+    if (mode === 'admin') setAdminDraft(adminLive);
+    else setDraft(live);
     setNote('');
     setMsgs((m) => [...m, { me: false, text: 'খসড়া ফেলে দিয়েছি। লাইভ সাইট যেমন ছিল তেমনই আছে।' }]);
   };
   const restore = async (v: number) => {
     if (!shop || busy) return;
     setBusy('…');
-    const { error } = await supabase.rpc('studio_restore', { p_store: shop.id, p_version: v });
+    const { error } = await supabase.rpc('studio_restore', { p_store: shop.id, p_version: v, p_kind: mode });
     setBusy('');
     if (error) return setErr(error.message);
     setMsgs((m) => [...m, { me: false, text: `v${v} আবার লাইভ করেছি।` }]);
     await reload();
     setTab('live');
   };
-  const hist = shop?.history || [];
+  const hist = (mode === 'admin' ? shop?.admin_history : shop?.history) || [];
   const revert = () => {
     if (hist.length < 2) return setErr('ফেরত যাওয়ার মতো আগের কোনো সংস্করণ নেই।');
     void restore(hist[1].version);
@@ -332,7 +405,61 @@ export const AdminSiteStudio: React.FC = () => {
       </div>
     </div>
   );
-  const preview = shop && (
+  const modeSwitch = shop && (
+    <div className="flex border border-[#1f2a3d]">
+      {([['site', '🌐 WEBSITE', '#22d3ee'], ['admin', '🗂 ADMIN PANEL', '#e879f9']] as Array<[Mode, string, string]>).map(([m, t, c]) => (
+        <button key={m} type="button" onClick={() => { setMode(m); setTab('draft'); }} data-testid={`studio-mode-${m}`} className="flex-1 py-3 text-[11px] font-black tracking-[0.15em]" style={mode === m ? { background: c, color: '#0b0f17' } : { color: '#64748b' }}>
+          {t}
+        </button>
+      ))}
+    </div>
+  );
+  const requests = shop && mode === 'admin' && (
+    <div>
+      <Label color="#e879f9">NEW FEATURE REQUESTS · NEEDS DEVELOPER</Label>
+      <div className="border border-[#3b1d4a] bg-[#14081c]">
+        {shop.requests.length === 0 && <div className="px-3 py-3 text-[11px] text-slate-400">নতুন কাজ (নতুন বার, নতুন রিপোর্ট…) রোজকে বললে এখানে জমা হবে। লিস্টটা ডেভেলপারকে দিলে সে বানিয়ে দেবে।</div>}
+        {shop.requests.map((r) => (
+          <div key={r.id} className="flex items-start gap-2 border-b border-[#2a1236] px-3 py-2.5 text-[11.5px] last:border-b-0">
+            <div className="min-w-0 flex-1">
+              <div className={r.status === 'done' ? 'text-slate-500 line-through' : ''}>{r.text}</div>
+              <div className="text-[9.5px] text-slate-500">{when(r.at)}</div>
+            </div>
+            <button type="button" onClick={async () => { await supabase.rpc('studio_request_status', { p_id: r.id, p_status: r.status === 'done' ? 'waiting' : 'done' }); void reload(); }} className={`shrink-0 border px-1.5 py-0.5 text-[9px] font-black ${r.status === 'done' ? 'border-emerald-800 text-emerald-400' : 'border-amber-700 text-amber-400'}`}>
+              {r.status === 'done' ? 'DONE' : 'WAITING'}
+            </button>
+            <button type="button" onClick={async () => { await supabase.rpc('studio_request_status', { p_id: r.id, p_status: 'delete' }); void reload(); }} className="shrink-0 border border-[#3b1d4a] px-1.5 py-0.5 text-[9px] font-black text-slate-500">
+              ✕
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+  const adminPreview = shop && (
+    <div className="flex min-w-0 flex-col gap-2.5">
+      <div className="flex items-center gap-2">
+        <div className="flex flex-1 border border-[#1f2a3d]">
+          {seg('live', 'LIVE NOW')}
+          {seg('draft', 'ROSE DRAFT')}
+          {seg('both', 'SIDE BY SIDE')}
+        </div>
+      </div>
+      <button type="button" onClick={() => setFullAdmin('home')} data-testid="studio-full-admin" className="flex items-center justify-center gap-2 border border-fuchsia-400 bg-fuchsia-500/10 py-3 text-[11px] font-black tracking-[0.15em] text-fuchsia-300">
+        🗂 OPEN FULL ADMIN · SAME AS THE OWNER SEES
+      </button>
+      <p className="text-[10px] leading-snug text-slate-500">একটা বার চাপলে সেটা আসলেই খুলবে, ভেতরের সব কিছু দেখা আর বদলানো যাবে (দাম, প্রোডাক্ট, অর্ডার, সেটিং)। ফিরতে ☰ → Exit admin।</p>
+      {tab === 'live' && <AdminBarsPreview look={shop.admin_studio} label="LIVE NOW" onOpen={(k) => setFullAdmin(k)} />}
+      {tab === 'draft' && <AdminBarsPreview look={adminDraft} label={changed ? 'DRAFT · NOT SAVED' : 'NO CHANGES YET'} onOpen={(k) => setFullAdmin(k)} />}
+      {tab === 'both' && (
+        <div className="grid grid-cols-2 gap-2">
+          <AdminBarsPreview look={shop.admin_studio} label="LIVE" onOpen={(k) => setFullAdmin(k)} />
+          <AdminBarsPreview look={adminDraft} label="DRAFT" onOpen={(k) => setFullAdmin(k)} />
+        </div>
+      )}
+    </div>
+  );
+  const preview = shop && mode === 'admin' ? adminPreview : shop && (
     <div className="flex min-w-0 flex-col gap-2.5">
       <div className="flex items-center gap-2">
         <div className="flex flex-1 border border-[#1f2a3d] lg:max-w-[380px]">
@@ -404,7 +531,7 @@ export const AdminSiteStudio: React.FC = () => {
           <div ref={chatEnd} />
         </div>
         <div className="flex flex-wrap gap-1.5 px-3 py-2">
-          {['প্রোডাক্ট ২ কলামে', 'উপরে বড় ব্যানার দাও', 'WhatsApp বাটন দাও', 'ফন্ট বদলাও'].map((s) => (
+          {(mode === 'admin' ? ['ORDERS বার সবার উপরে আনো', 'SEO বার লুকাও', 'PRODUCTS বার সবুজ করো', 'নতুন রিপোর্ট বার চাই'] : ['প্রোডাক্ট ২ কলামে', 'উপরে বড় ব্যানার দাও', 'WhatsApp বাটন দাও', 'ফন্ট বদলাও']).map((s) => (
             <button key={s} type="button" onClick={() => setText(s)} className="border border-[#1f2a3d] px-2 py-1 text-[10px] text-slate-400">{s}</button>
           ))}
         </div>
@@ -426,7 +553,7 @@ export const AdminSiteStudio: React.FC = () => {
         </button>
       </div>
       <p className="mt-1.5 text-[9.5px] leading-snug text-slate-500">
-        SAVE: only {shop.name} changes, at once. REVERT: back to the version before. DISCARD: throw away this draft.
+        SAVE: only {shop.name}{mode === 'admin' ? "'s admin panel" : ''} changes, at once. REVERT: back to the version before. DISCARD: throw away this draft.
       </p>
     </div>
   );
@@ -442,6 +569,15 @@ export const AdminSiteStudio: React.FC = () => {
           {err}
         </button>
       )}
+      {shop && fullAdmin && (
+        <StorePanel
+          userId=""
+          forceStoreId={shop.id}
+          startTab={fullAdmin === 'dashboard' ? 'home' : fullAdmin}
+          adminLook={tab === 'live' ? shop.admin_studio || null : adminDraft}
+          onExit={() => setFullAdmin(null)}
+        />
+      )}
       {!shop ? (
         <div className="max-w-md">{search}{busy && <div className="mt-2 text-[11px] text-slate-400">{busy}</div>}</div>
       ) : (
@@ -449,13 +585,16 @@ export const AdminSiteStudio: React.FC = () => {
           <div className="flex flex-col gap-4">
             {search}
             {shopCard}
+            {modeSwitch}
             <div className="hidden lg:block">{history}</div>
+            <div className="hidden lg:block">{requests}</div>
           </div>
           {preview}
           <div className="flex flex-col gap-3 lg:sticky lg:top-0">
             {chat}
             <div className="hidden lg:block">{actions}</div>
           </div>
+          <div className="lg:hidden">{requests}</div>
           <div className="lg:hidden">{history}</div>
           <div className="sticky bottom-0 z-10 -mx-4 bg-[#080c15] lg:hidden">
             <div className="px-4">{inputRow}</div>
