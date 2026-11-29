@@ -19,6 +19,7 @@ import type { PhoneAction } from '../types/tiya';
 import { catchTalkStyle } from '../lib/talkStyle';
 import { onOtherVoice, sayVoiceStarted, sayVoiceStopAll } from '../lib/voiceOwner';
 import { isTimeAsk, timeLine } from '../lib/timeAsk';
+import { aiAnswer, asksVideoUpload, packOf, PUBLISH_MARK, uploadPlace, yesNo } from '../lib/videoUpload';
 
 // LOCKED (owner, Nov 29 10:10 AM): his words type themselves live while he talks (he wants this)
 const SHOW_LIVE_WORDS = true;
@@ -546,7 +547,9 @@ export function usePremiumVoice(opts: Options) {
   // what to tap (fast and the same for every user). Facebook comment replies: open the newest post's comments,
   // then the phone answers every comment without his reply, live, one by one.
   const lastGoAt = useRef(0);
-  const recipeRef = useRef<{ steps: string[]; at: number; doneLine?: string; age?: { min: number; reply: boolean; said: string }; next?: { reply: boolean }; label?: string; page?: { want: string }; feed?: boolean } | null>(null);
+  const recipeRef = useRef<{ steps: string[]; at: number; doneLine?: string; age?: { min: number; reply: boolean; said: string }; next?: { reply: boolean }; label?: string; page?: { want: string }; feed?: boolean; zayan?: boolean; publish?: boolean } | null>(null);
+  /** LOCKED (owner, Nov 29 5:40 PM): gallery video → Facebook, step by step (videoUpload.ts) */
+  const uploadRef = useRef<{ stage: 'number' | 'place' | 'prepare' | 'ai' | 'confirm' | 'publish'; n: number; order: string; place: 'id' | 'page' | ''; ai: boolean; at: number } | null>(null);
   /** ROSE asked "এটাতে ঢুকবো?" about the closest video: his yes opens it (reply = he asked for replies) */
   const pendingEnterRef = useRef<{ reply: boolean; at: number; label?: string } | null>(null);
   const pendingNumRef = useRef<{ reply: boolean; at: number } | null>(null);
@@ -614,7 +617,7 @@ export function usePremiumVoice(opts: Options) {
       recipeRef.current = null;
       pendingRef.current = false;
       void speakRef.current?.('ফোনের কাজটা আটকে গেছে, আর এগোতে পারিনি। আবার বলুন, আমি শুনছি।').then(() => { if (activeRef.current) resumeRef.current?.(); });
-    }, /reply all/.test(app) ? 930000 : /switch profile|facebook home|list my profiles/.test(app) ? 40000 : /comments|go to post|post age|post date|post down/.test(app) ? 100000 : 35000);
+    }, /reply all/.test(app) ? 930000 : /switch profile|facebook home|list my profiles/.test(app) ? 40000 : /prepare video|publish video/.test(app) ? 200000 : /comments|go to post|post age|post date|post down/.test(app) ? 100000 : 35000);
     // LOCKED (owner, Nov 28 11:05 PM): she still hears him while the job runs (answer() keeps it short then)
     if (activeRef.current) window.setTimeout(() => listen(), 200);
     return true;
@@ -629,10 +632,12 @@ export function usePremiumVoice(opts: Options) {
     const q = laterRef.current;
     laterRef.current = '';
     if (!activeRef.current) return;
-    if (q) void answerRef.current?.(q);
+    if (q === PUBLISH_MARK) void publishRef.current?.();
+    else if (q) void answerRef.current?.(q);
     else listen();
   };
   resumeRef.current = resumeAfterJob;
+  const publishRef = useRef<(() => Promise<void>) | null>(null);
 
   const answer = useCallback(
     async (heard: string) => {
@@ -714,6 +719,112 @@ export function usePremiumVoice(opts: Options) {
       if (/^[\d\s:.,।!?-]*$/.test(t.trim())) {
         if (activeRef.current) listen();
         return;
+      }
+      // LOCKED (owner, Nov 29 2026 5:40 PM): GALLERY VIDEO → FACEBOOK (videoUpload.ts). Fixed steps, no AI guessing and no
+      // tapping around: ROSE gives the video to ZAYAN, reads his caption, asks AI or natural, asks "পোস্ট করবো?", then
+      // switches to the Page / ID he named and posts it as a Reel. Nothing is posted without his yes.
+      {
+        const up = uploadRef.current && Date.now() - uploadRef.current.at < 15 * 60 * 1000 ? uploadRef.current : null;
+        const nmU = callNameOf(optsRef.current.yourName);
+        const startZayan = async (u: NonNullable<typeof uploadRef.current>) => {
+          u.stage = 'prepare';
+          u.at = Date.now();
+          recipeRef.current = { steps: [`prepare video ${u.n}`], at: 0, zayan: true };
+          await speakLine(`${okWithName(nmU)}${u.n} নম্বর ভিডিওটা দেখার কাজটা জায়ানকে দিয়েছি। জায়ান ক্যাপশন আর হ্যাশট্যাগ বানাচ্ছে, একটু সময় লাগবে।`);
+          if (!activeRef.current) return;
+          runRecipeStep();
+        };
+        if (asksVideoUpload(t)) {
+          const n = postNumber(t);
+          const u = { stage: 'number' as const, n: n || 0, order: t, place: uploadPlace(t), ai: false, at: Date.now() };
+          uploadRef.current = u;
+          recipeRef.current = null;
+          if (!n) {
+            await speakLine(`${okWithName(nmU)}গ্যালারির কত নম্বর ভিডিওটা দেবো? সবচেয়ে নতুনটা ১ নম্বর।`);
+            if (activeRef.current) listen();
+            return;
+          }
+          if (!u.place) {
+            uploadRef.current = { ...u, stage: 'place' };
+            await speakLine(`${okWithName(nmU)}ভিডিওটা কোথায় দেবো, তোমার আইডিতে, নাকি কোনো পেজে? পেজ হলে পেজের নামটা বলো।`);
+            if (activeRef.current) listen();
+            return;
+          }
+          await startZayan(u);
+          return;
+        }
+        if (up && up.stage === 'number') {
+          const n = postNumber(t) ?? postNumber(t + ' নম্বর');
+          if (n) {
+            up.n = n;
+            if (!up.place) {
+              up.stage = 'place';
+              up.at = Date.now();
+              await speakLine(`${nmU ? nmU + ', ' : ''}ভিডিওটা কোথায় দেবো, তোমার আইডিতে, নাকি কোনো পেজে?`);
+              if (activeRef.current) listen();
+              return;
+            }
+            await startZayan(up);
+            return;
+          }
+        }
+        if (up && up.stage === 'place') {
+          const pl = uploadPlace(t) || (matchProfile(t, profilesRef.current.names) ? 'page' : '');
+          if (pl) {
+            up.place = pl;
+            up.order = `${up.order} ${t}`;
+            await startZayan(up);
+            return;
+          }
+        }
+        if (up && up.stage === 'ai') {
+          const a = aiAnswer(t);
+          if (a) {
+            up.ai = a === 'ai';
+            up.stage = 'confirm';
+            up.at = Date.now();
+            const named = up.place === 'page' ? matchProfile(up.order, profilesRef.current.names) : null;
+            const where = up.place === 'id' ? 'তোমার আইডিতে' : named ? `${plainName(named)} পেজে` : 'তোমার পেজে';
+            await speakLine(`${nmU ? nmU + ', ' : ''}ঠিক আছে, ${up.ai ? 'AI লেবেল দিয়ে' : 'AI লেবেল ছাড়া'} ${where} Reel হিসেবে পোস্ট করবো। এখন পোস্ট করবো?`);
+            if (activeRef.current) listen();
+            return;
+          }
+        }
+        if (up && up.stage === 'confirm') {
+          const yn = yesNo(t);
+          if (yn === 'no') {
+            uploadRef.current = null;
+            await speakLine(`${nmU ? nmU + ', ' : ''}ঠিক আছে, পোস্ট করিনি। ক্যাপশন বদলাতে চাইলে বলো।`);
+            if (activeRef.current) listen();
+            return;
+          }
+          if (yn === 'yes') {
+            up.stage = 'publish';
+            up.at = Date.now();
+            const known = profilesRef.current.names;
+            const wantId = up.place === 'id';
+            const named = !wantId && known.length ? matchProfile(up.order, known) : null;
+            const target = wantId ? (known[0] || null) : named;
+            const onPage = activePageRef.current; // null = his own ID, undefined = not known
+            const there = wantId ? onPage === null : !!named && named !== known[0] && onPage === plainName(named);
+            if (there) {
+              await publishRef.current?.();
+              return;
+            }
+            laterRef.current = PUBLISH_MARK;
+            if (target) {
+              recipeRef.current = { steps: [`switch profile ${plainName(target)}`], at: 0, page: { want: target } };
+              await speakLine(`${okWithName(nmU)}আগে ${wantId ? 'তোমার আইডিতে' : plainName(target) + ' পেজে'} ঢুকছি, তারপর জায়ান ভিডিওটা পোস্ট করবে।`);
+            } else {
+              // the Page list is not known yet: read it, go into the one he named, then post
+              recipeRef.current = { steps: ['list my profiles'], at: 0, page: { want: wantId ? 'আমার আইডিতে' : up.order } };
+              await speakLine(`${okWithName(nmU)}আগে পেজটা খুঁজে ঢুকছি, তারপর জায়ান ভিডিওটা পোস্ট করবে।`);
+            }
+            if (!activeRef.current) return;
+            runRecipeStep();
+            return;
+          }
+        }
       }
       if (Date.now() - offerNextAt.current < 3 * 60 * 1000 && t.trim().length <= 30 &&
         /^(হ্যাঁ|হ্যা|হাঁ|হা|জি|ঠিক আছে|ঠিকাছে|তিকে|ঠিকে|ওকে|ok|okay|চলো|যাও|জাও|যা|জা)/.test(t.trim()) &&
@@ -984,6 +1095,29 @@ export function usePremiumVoice(opts: Options) {
     [runTurn, runRecipeStep, speakLine, listen],
   );
   answerRef.current = answer;
+  // LOCKED (Nov 29 5:40 PM): the last step: post the video where he said (checked again first), as a Reel
+  publishRef.current = async () => {
+    const up = uploadRef.current;
+    const nmP = callNameOf(optsRef.current.yourName);
+    if (!up || up.stage !== 'publish') {
+      if (activeRef.current) listen();
+      return;
+    }
+    const known = profilesRef.current.names;
+    const named = up.place === 'page' ? matchProfile(up.order, known) : null;
+    const onPage = activePageRef.current;
+    const right = up.place === 'id' ? onPage === null : !!named && named !== known[0] && onPage === plainName(named);
+    if (!right) {
+      uploadRef.current = null;
+      await speakLine(`${nmP ? nmP + ', ' : ''}${up.place === 'id' ? 'তোমার আইডিতে' : 'তুমি যে পেজের কথা বললে সেটাতে'} ঢুকতে পারিনি, তাই ভিডিওটা পোস্ট করিনি। পেজের নামটা আরেকবার বলো।`);
+      if (activeRef.current) listen();
+      return;
+    }
+    recipeRef.current = { steps: [`publish video ${up.n} to facebook${up.ai ? ' ai' : ''}`], at: 0, publish: true };
+    await speakLine(`${okWithName(nmP)}জায়ান এখন ${up.n} নম্বর ভিডিওটা ${up.place === 'id' ? 'তোমার আইডিতে' : plainName(named!) + ' পেজে'} পোস্ট করছে।`);
+    if (!activeRef.current) return;
+    runRecipeStep();
+  };
   speakRef.current = speakLine;
 
   // Nov 28 (owner): he tapped the floating ball and came back to ROSE while she was working in Facebook → stop the
@@ -1045,6 +1179,39 @@ export function usePremiumVoice(opts: Options) {
       const rc = recipeRef.current;
       if (rc) {
         const ok = /SUCCESS/.test(text) && !/খুঁজে পাইনি|পারিনি|could not/i.test(text);
+        // LOCKED (Nov 29 5:40 PM): ZAYAN finished the caption → ROSE reads it and asks AI or natural
+        if (rc.zayan) {
+          recipeRef.current = null;
+          const up = uploadRef.current;
+          const nmZ = callNameOf(optsRef.current.yourName);
+          if (ok && up) {
+            const pk = packOf(text);
+            up.stage = 'ai';
+            up.at = Date.now();
+            void speakLine(`${nmZ ? nmZ + ', ' : ''}জায়ান ভিডিওটা দেখে ক্যাপশন রেডি করেছে। ক্যাপশন: ${pk.caption}। হ্যাশট্যাগ দিয়েছে ${pk.hashtags.split(/\s+/).filter(Boolean).length}টা। এটা কি AI দিয়ে বানানো ভিডিও, নাকি ন্যাচারাল?`).then(() => {
+              if (activeRef.current) window.setTimeout(resumeAfterJob, 300);
+            });
+          } else {
+            uploadRef.current = null;
+            const why = text.replace(/^Action result:\s*\w+\s*—\s*/, '').slice(0, 200);
+            void speakLine(`${nmZ ? nmZ + ', ' : ''}জায়ান ভিডিওটা বুঝতে পারেনি: ${why}`).then(() => {
+              if (activeRef.current) window.setTimeout(resumeAfterJob, 300);
+            });
+          }
+          return;
+        }
+        if (rc.publish) {
+          recipeRef.current = null;
+          uploadRef.current = null;
+          const nmQ = callNameOf(optsRef.current.yourName);
+          const msg = text.replace(/^Action result:\s*\w+\s*—\s*/, '').split('পর্দায় আছে')[0].trim().slice(0, 220);
+          void speakLine(ok
+            ? `${nmQ ? nmQ + ', ' : ''}জায়ান ভিডিওটা পোস্ট করে দিয়েছে। Facebook-এ আপলোড শেষ হতে এক-দুই মিনিট লাগতে পারে। এখন কী করবো বলো?`
+            : `${nmQ ? nmQ + ', ' : ''}পোস্টটা শেষ হয়নি। ${msg}`).then(() => {
+            if (activeRef.current) window.setTimeout(resumeAfterJob, 300);
+          });
+          return;
+        }
         if (ok && rc.feed) {
           recipeRef.current = null;
           feedAt.current = Date.now();

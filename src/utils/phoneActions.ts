@@ -636,6 +636,7 @@ async function videoCommand(app: string, bridge: NativeBridge): Promise<ActionEx
     const want = /all|সব/i.test(pub[2]) ? PLATFORMS.map((p) => p[1]) : PLATFORMS.filter(([re]) => re.test(pub[2])).map((p) => p[1]);
     if (!want.length) return { success: false, via: 'android_native', messageBn: 'কোথায় প্রকাশ করবো বলুন: YouTube, Facebook, TikTok না Instagram?' };
     const out: string[] = [];
+    let allOk = true;
     for (const platform of want) {
       const tags = videoPack.hashtags.join(' ');
       const r = await nativeCall(
@@ -649,11 +650,13 @@ async function videoCommand(app: string, bridge: NativeBridge): Promise<ActionEx
           schedule: platform === 'youtube' && pub[3] ? pub[3].replace(/ (\d):/, ' 0$1:') : '',
           ai: aiMade,
         },
-        90000,
+        180000,
       );
+      if (!r?.success) allOk = false;
       out.push(String(r?.message || `${platform}: হয়নি।`));
     }
-    return { success: true, via: 'android_native', messageBn: out.join('\n') };
+    // LOCKED (Nov 29 5:40 PM): "done" only when the phone really pressed the last button (before, a failed upload said SUCCESS)
+    return { success: allOk, via: 'android_native', messageBn: out.join('\n') };
   }
   return null;
 }
