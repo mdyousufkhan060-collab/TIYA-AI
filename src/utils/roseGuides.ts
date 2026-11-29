@@ -18,6 +18,7 @@ import { STORE_BUILDER } from './roseFiles/storeBuilder';
 import { ORDER_SHIELD } from './roseFiles/orderShield';
 import { premiumFile } from './roseFiles/premiumPlan';
 import { refreshLivePrices } from './roseFiles/livePrices';
+import { adminShopsFile } from './roseFiles/adminShops';
 
 // load today's prices as soon as ROSE starts, so even her first answer uses them
 void refreshLivePrices();
@@ -28,7 +29,7 @@ const WANTS_STORE = /website|ওয়েবসাইট|ওয়েব|store|s
 const WANTS_NEW = /new|নতুন|update|আপডেট|added|যোগ/i;
 
 export function getRoseGuide(mode: string | null | undefined, isAdmin: boolean, recentText = ''): string {
-  if (isAdmin) return [WHATS_NEW_ADMIN, COMMON, ACTIONS, ADMIN, BUSINESS, STUDENT, PERSONAL, plansFile(), plansGuideFile(), AUTO_PILOT, premiumFile(), STORE_BUILDER, ORDER_SHIELD].join('\n\n');
+  if (isAdmin) return [WHATS_NEW_ADMIN, COMMON, ACTIONS, ADMIN, BUSINESS, STUDENT, PERSONAL, plansFile(), plansGuideFile(), AUTO_PILOT, adminShopsFile(), premiumFile(), STORE_BUILDER, ORDER_SHIELD].join('\n\n');
   const own = mode === 'business' ? BUSINESS : mode === 'student' ? STUDENT : PERSONAL;
   const t = recentText || '';
   // without any recent text (first message) keep everything, so nothing is missing
