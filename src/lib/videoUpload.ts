@@ -53,4 +53,9 @@ export function packOf(text: string): { summary: string; caption: string; hashta
   return { summary, caption: g('Caption'), hashtags: g('Hashtags') };
 }
 
+/** "আগামীকাল ১০টায়" etc.: he wants it at a set time (Facebook scheduling is not done by ROSE yet) */
+export function asksLater(t: string): boolean {
+  return /আগামী|কালকে|কালকের|কাল সকাল|কাল বিকাল|পরশু|বাজে|টায়|টায়|সময়ে|সময়ে|শিডিউল|schedule|tomorrow/.test(t.toLowerCase());
+}
+
 export const PUBLISH_MARK = '__rose_publish_video__';

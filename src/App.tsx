@@ -76,6 +76,8 @@ import { PremiumPage, isProfilePremium } from './components/settings/PremiumPage
 import { premiumUse, PREMIUM_CHANGED } from './lib/premiumSwitch';
 import { setOwnKeys } from './lib/ownKeyVoice';
 import { premiumChat, setServerAllowed } from './lib/premium';
+import { asksVideoUpload } from './lib/videoUpload';
+import { fixHeard } from './lib/sttFix';
 import { MyAccountPage } from './components/settings/MyAccountPage';
 import {
   AboutGuidePage,
@@ -589,6 +591,8 @@ export default function App() {
   // a phone action finished: tell the voice that is running (Live, or ROSE PREMIUM step by step)
   const premiumFeedbackRef = useRef(premiumVoice.feedback);
   premiumFeedbackRef.current = premiumVoice.feedback;
+  const premiumVoiceRef = useRef(premiumVoice);
+  premiumVoiceRef.current = premiumVoice;
   const sendActionFeedback = useCallback(
     (text: string) => {
       if (premiumVoiceModeRef.current) premiumFeedbackRef.current(text);
@@ -1405,6 +1409,13 @@ export default function App() {
             },
           ]);
         });
+        return;
+      }
+
+      // LOCKED (owner, Nov 29 5:35 PM): a typed gallery-video upload (and his typed answers while it runs) goes through the
+      // same fixed steps as by voice (videoUpload.ts) — ROSE answers by voice too
+      if (premiumVoiceModeRef.current && (asksVideoUpload(fixHeard(text)) || premiumVoiceRef.current.uploadActive())) {
+        premiumVoiceRef.current.typed(text);
         return;
       }
 

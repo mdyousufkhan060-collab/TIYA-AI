@@ -19,7 +19,8 @@ import type { PhoneAction } from '../types/tiya';
 import { catchTalkStyle } from '../lib/talkStyle';
 import { onOtherVoice, sayVoiceStarted, sayVoiceStopAll } from '../lib/voiceOwner';
 import { isTimeAsk, timeLine } from '../lib/timeAsk';
-import { aiAnswer, asksVideoUpload, packOf, PUBLISH_MARK, uploadPlace, yesNo } from '../lib/videoUpload';
+import { aiAnswer, asksLater, asksVideoUpload, packOf, PUBLISH_MARK, uploadPlace, yesNo } from '../lib/videoUpload';
+import { fixHeard } from '../lib/sttFix';
 
 // LOCKED (owner, Nov 29 10:10 AM): his words type themselves live while he talks (he wants this)
 const SHOW_LIVE_WORDS = true;
@@ -549,7 +550,7 @@ export function usePremiumVoice(opts: Options) {
   const lastGoAt = useRef(0);
   const recipeRef = useRef<{ steps: string[]; at: number; doneLine?: string; age?: { min: number; reply: boolean; said: string }; next?: { reply: boolean }; label?: string; page?: { want: string }; feed?: boolean; zayan?: boolean; publish?: boolean } | null>(null);
   /** LOCKED (owner, Nov 29 5:40 PM): gallery video → Facebook, step by step (videoUpload.ts) */
-  const uploadRef = useRef<{ stage: 'number' | 'place' | 'prepare' | 'ai' | 'confirm' | 'publish'; n: number; order: string; place: 'id' | 'page' | ''; ai: boolean; at: number } | null>(null);
+  const uploadRef = useRef<{ stage: 'number' | 'place' | 'prepare' | 'ai' | 'confirm' | 'publish'; n: number; order: string; place: 'id' | 'page' | ''; ai: boolean; at: number; later?: boolean } | null>(null);
   /** ROSE asked "এটাতে ঢুকবো?" about the closest video: his yes opens it (reply = he asked for replies) */
   const pendingEnterRef = useRef<{ reply: boolean; at: number; label?: string } | null>(null);
   const pendingNumRef = useRef<{ reply: boolean; at: number } | null>(null);
@@ -640,7 +641,9 @@ export function usePremiumVoice(opts: Options) {
   const publishRef = useRef<(() => Promise<void>) | null>(null);
 
   const answer = useCallback(
-    async (heard: string) => {
+    async (heard0: string) => {
+      // LOCKED (Nov 29 5:35 PM): words the speech-to-text bends are put right first (sttFix.ts)
+      const heard = fixHeard(heard0);
       micRef.current?.setListening(false);
       micOnRef.current = false;
       optsRef.current.onAppend('user', heard);
@@ -736,7 +739,11 @@ export function usePremiumVoice(opts: Options) {
         };
         if (asksVideoUpload(t)) {
           const n = postNumber(t);
-          const u = { stage: 'number' as const, n: n || 0, order: t, place: uploadPlace(t), ai: false, at: Date.now() };
+          // a Page or his ID said only by its name ("ইসলাম বলছে, এটার ভিতরে ঢুকো") counts as the place too
+          const knownU = profilesRef.current.names;
+          const byName = knownU.length ? matchProfile(t, knownU) : null;
+          const place = uploadPlace(t) || (byName ? (byName === knownU[0] ? 'id' : 'page') : '');
+          const u = { stage: 'number' as const, n: n || 0, order: t, place, ai: false, at: Date.now(), later: asksLater(t) };
           uploadRef.current = u;
           recipeRef.current = null;
           if (!n) {
@@ -785,7 +792,9 @@ export function usePremiumVoice(opts: Options) {
             up.at = Date.now();
             const named = up.place === 'page' ? matchProfile(up.order, profilesRef.current.names) : null;
             const where = up.place === 'id' ? 'তোমার আইডিতে' : named ? `${plainName(named)} পেজে` : 'তোমার পেজে';
-            await speakLine(`${nmU ? nmU + ', ' : ''}ঠিক আছে, ${up.ai ? 'AI লেবেল দিয়ে' : 'AI লেবেল ছাড়া'} ${where} Reel হিসেবে পোস্ট করবো। এখন পোস্ট করবো?`);
+            // he asked for a set time: ROSE cannot schedule on Facebook yet, and says so honestly
+            const laterNote = up.later ? 'Facebook-এ সময় ঠিক করে পোস্ট (Schedule) এখনো আমি করতে পারি না, তাই এখনই দেবো। ' : '';
+            await speakLine(`${nmU ? nmU + ', ' : ''}ঠিক আছে, ${laterNote}${up.ai ? 'AI লেবেল দিয়ে' : 'AI লেবেল ছাড়া'} ${where} Reel হিসেবে পোস্ট করবো। এখন পোস্ট করবো?`);
             if (activeRef.current) listen();
             return;
           }
@@ -1555,5 +1564,22 @@ export function usePremiumVoice(opts: Options) {
 
   useEffect(() => () => stop(), [stop]);
 
-  return { state, errorText, toggle, stop, start, feedback };
+  /** LOCKED (Nov 29 5:35 PM): a typed upload order (or his typed answer during one) runs the same fixed steps as by voice */
+  const uploadActive = useCallback(() => !!uploadRef.current && Date.now() - uploadRef.current.at < 15 * 60 * 1000, []);
+  const typed = useCallback((text: string) => {
+    if (activeRef.current) {
+      void answerRef.current?.(text);
+      return;
+    }
+    start();
+    const t0 = Date.now();
+    const go = () => {
+      if (!activeRef.current) return;
+      if (micRef.current || Date.now() - t0 > 3000) void answerRef.current?.(text);
+      else window.setTimeout(go, 150);
+    };
+    window.setTimeout(go, 150);
+  }, [start]);
+
+  return { state, errorText, toggle, stop, start, feedback, typed, uploadActive };
 }
