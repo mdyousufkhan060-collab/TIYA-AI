@@ -27,6 +27,8 @@
  *     unchanged); ROSE chat discount = one-time coupon ROSE-XXXX (_rose_coupon, store_answer_discount, rose-chat v12 disc.ts),
  *     filled at checkout by itself (store.html keepCode), shown in the invoice and ADMIN › ORDERS (+ today's totals). Do not change.
  *   LOCKED (Nov 29 8:20 AM, owner): SITE TOUR (roseFiles/siteTour.ts): open a shop / myrosebd.com, scroll, read, tap, explain. Do not change.
+ *   LOCKED (Nov 29 1:15 PM, owner): number words like "তুই নম্মার" = 2 (replyRequest NUM_WORD); after "নিচের ভিডিওতে যেতে পারি" a
+ *     plain yes goes to the next video and replies; noise "00:00" is ignored. VOICE CHAIN LOCKED — do not change.
  *   LOCKED (Nov 29 1:00 PM, owner): tiya-premium v30 liveTts.ts — ROSE PREMIUM's voice is read by Gemini LIVE first (no daily
  *     limit; the TTS models only allow 100 a day). TTS models are the backup.
  *   LOCKED (Nov 29 12:50 PM, owner): ROSE speaks only in her own woman's voice — she waits up to 15 s for it; the phone voice

@@ -5,7 +5,8 @@
  */
 
 const BN = '০১২৩৪৫৬৭৮৯';
-const NUM_WORD = '(?:নম্বর|নাম্বার|নামবার|নাম্বর|নম্বার|নমবর|নং|no\\.?|number)';
+// Nov 29 (LOCKED): Whisper also writes "নম্মার", "নাম্মার", "লম্বর", "নামার" — every "n/l-a-m-b/m-a-r" form is a number word
+const NUM_WORD = '(?:[নল]া?ম্?[বম]া?র|নং|no\\.?|number)';
 
 /** "দুই নম্বর ভিডিও", "দুনামবার", "২য় পোস্ট", "দ্বিতীয়", "second video", "post 3" → 2, 2, 2, 2, 2, 3 (null = not said) */
 export function postNumber(t: string): number | null {
@@ -16,7 +17,7 @@ export function postNumber(t: string): number | null {
     if (n >= 1 && n <= 30) return n;
   }
   const words: [RegExp, number][] = [
-    [new RegExp(`দ্বিতীয়|second|2nd|দু(?:ই|টা|ইটা)?\\s*${NUM_WORD}`), 2],
+    [new RegExp(`দ্বিতীয়|second|2nd|(?:দু|তু|দো)(?:ই|টা|ইটা)?\\s*${NUM_WORD}`), 2],
     [new RegExp(`তৃতীয়|third|3rd|তিন\\s*${NUM_WORD}`), 3],
     [new RegExp(`চতুর্থ|fourth|4th|চার\\s*${NUM_WORD}`), 4],
     [new RegExp(`পঞ্চম|fifth|5th|পাঁচ\\s*${NUM_WORD}`), 5],
@@ -46,7 +47,7 @@ export function numberUnclear(t: string): boolean {
   const s = t.toLowerCase();
   // a month ("নভেম্বর", "নাউম্বর") is not a "নম্বর" (Nov 28: "১৯ নভেম্বর" made ROSE ask for a number)
   const noMonths = s.replace(/\S*(নভে|নভম|নাউম|নবেম|নোভেম|ডিসে|সেপ্টে)\S*/g, ' ');
-  return postNumber(noMonths) === null && (new RegExp(NUM_WORD).test(noMonths) || /ম্বা?র|মবা?র/.test(noMonths));
+  return postNumber(noMonths) === null && (new RegExp(NUM_WORD).test(noMonths) || /ম্বা?র|মবা?র|ম্মা?র/.test(noMonths));
 }
 
 const REPLY = /রিপ্লাই|রিফ্লাই|রিপলাই|রিপ্লে|রিপ্লায়|রিপ্লাইয়|reply/;

@@ -574,6 +574,8 @@ export function usePremiumVoice(opts: Options) {
     })(),
   );
   const lastRecipeAt = useRef(0);
+  // LOCKED (Nov 29 1:15 PM): ROSE offered "নিচের ভিডিওতে যেতে পারি" — a plain yes ("ঠিক আছে যাও", "হ্যাঁ") goes there and replies
+  const offerNextAt = useRef(0);
   const lastPostNo = useRef(1);
   const runRecipeStep = useCallback(() => {
     const r = recipeRef.current;
@@ -689,6 +691,23 @@ export function usePremiumVoice(opts: Options) {
         return;
       }
       let t = heard.toLowerCase();
+      // LOCKED (Nov 29 1:15 PM): noise heard as "00:00" / only digits or marks is not his words: listen again
+      if (/^[\d\s:.,।!?-]*$/.test(t.trim())) {
+        if (activeRef.current) listen();
+        return;
+      }
+      if (Date.now() - offerNextAt.current < 3 * 60 * 1000 && t.trim().length <= 30 &&
+        /^(হ্যাঁ|হ্যা|হাঁ|হা|জি|ঠিক আছে|ঠিকাছে|তিকে|ঠিকে|ওকে|ok|okay|চলো|যাও|জাও|যা|জা)/.test(t.trim()) &&
+        !/না\b|নাহ|থাম|থাক|বন্ধ|না না/.test(t) && postNumber(t) === null) {
+        offerNextAt.current = 0;
+        lastRecipeAt.current = Date.now();
+        lastGoAt.current = Date.now();
+        recipeRef.current = { steps: ['next post down'], at: 0, next: { reply: true } };
+        await speakLine(okWithName(callNameOf(optsRef.current.yourName)) + 'নিচের ভিডিওতে গিয়ে রিপ্লাই দিচ্ছি।');
+        if (!activeRef.current) return;
+        runRecipeStep();
+        return;
+      }
       // Nov 28 (owner): "হোম স্ক্রিনে চলে আসো" = the phone's home screen; ROSE goes, says so, and stays (no AI, never back
       // into Facebook)
       if (asksPhoneHome(t)) {
@@ -1023,6 +1042,7 @@ export function usePremiumVoice(opts: Options) {
           recipeRef.current = null;
           lastGoAt.current = Date.now();
           const nm = callNameOf(optsRef.current.yourName);
+          offerNextAt.current = Date.now();
           void speakLine(`${nm ? nm + ', ' : ''}এই ভিডিওতে কোনো কমেন্ট নেই, তাই কিছু লিখিনি। এখন কী করবো? চাইলে নিচের ভিডিওতে যেতে পারি।`).then(() => {
             if (activeRef.current) window.setTimeout(resumeAfterJob, 300);
           });
@@ -1295,7 +1315,8 @@ export function usePremiumVoice(opts: Options) {
       const r = await premiumStt(wav, optsRef.current.language);
       voiceCaptions.clearUserLive();
       if (!mine()) return;
-      if (r.ok && r.text) void answer(r.text);
+      // noise heard as "00:00" (only digits/marks) never becomes his words (LOCKED, Nov 29)
+      if (r.ok && r.text && !/^[\d\s:.,।!?-]*$/.test(r.text.trim())) void answer(r.text);
       else listen();
     }, (lv) => bargeIn(lv), true, {
       endMs: 1000,
