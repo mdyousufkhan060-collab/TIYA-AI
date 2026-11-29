@@ -21,6 +21,8 @@ import { onOtherVoice, sayVoiceStarted, sayVoiceStopAll } from '../lib/voiceOwne
 import { isTimeAsk, timeLine } from '../lib/timeAsk';
 import { aiAnswer, asksLater, asksVideoUpload, packOf, PUBLISH_MARK, uploadPlace, yesNo } from '../lib/videoUpload';
 import { fixHeard } from '../lib/sttFix';
+/** "নতুনটা দাও" = the newest gallery video (number 1) — speech bends it to "নোতুন", "নুতুন" */
+const NEWEST = /নতুন|নোতুন|নুতুন|নুতন|লেটেস্ট|latest|newest|সবচেয়ে নতুন|সবচেয়ে নতুন|শেষ(ের|ে)? (তোলা|বানানো)/;
 
 // LOCKED (owner, Nov 29 10:10 AM): his words type themselves live while he talks (he wants this)
 const SHOW_LIVE_WORDS = true;
@@ -656,9 +658,10 @@ export function usePremiumVoice(opts: Options) {
         const tb = heard.toLowerCase();
         if (style) {
           await speakLine(`ঠিক আছে${nmB ? ' ' + nmB : ''}, এখন থেকে ${style} কথা বলবো।`);
-        } else if (/থামো|থামাও|থাম|বন্ধ করো|স্টপ|stop|কেটে দাও|রাখো/.test(tb)) {
+        // LOCKED (Nov 29 5:45 PM): "থামো" only as a short order — "সিডিউল দিয়ে রাখো" in a long order is not a stop
+        } else if (tb.trim().length <= 25 && !asksVideoUpload(tb) && /থামো|থামাও|থাম|বন্ধ করো|স্টপ|stop|কেটে দাও|রাখো/.test(tb)) {
           await speakLine(`${nmB ? nmB + ', ' : ''}এখনই থামাতে ভাসমান রোজ বলটায় একবার চাপ দাও, সাথে সাথে থেমে যাবে।`);
-        } else if (heard.trim().length >= 4 && !recipeRef.current && /খোল|খুল|দেখাও|যাও|চাপ|ঢোক|ঢুক|পাঠাও|কল দাও|কল করো|স্ক্রল|নিচে|উপরে|সরাও|রিপ্লাই|কমেন্ট|বের|থাম|open|show|scroll|tap|send|reply/i.test(tb)) {
+        } else if (heard.trim().length >= 4 && !recipeRef.current && (asksVideoUpload(tb) || uploadRef.current) || heard.trim().length >= 4 && !recipeRef.current && /খোল|খুল|দেখাও|যাও|চাপ|ঢোক|ঢুক|পাঠাও|কল দাও|কল করো|স্ক্রল|নিচে|উপরে|সরাও|রিপ্লাই|কমেন্ট|বের|থাম|open|show|scroll|tap|send|reply/i.test(tb)) {
           // LOCKED (owner, Nov 29 9:30 AM): a step-by-step phone job (not a native recipe like reply-all) gives way at once
           // to his new order: its late answer is dropped and his words are done NOW (before: "হাতের কাজটা শেষ করেই…"
           // and then the old job got stuck)
@@ -738,7 +741,7 @@ export function usePremiumVoice(opts: Options) {
           runRecipeStep();
         };
         if (asksVideoUpload(t)) {
-          const n = postNumber(t);
+          const n = postNumber(t) ?? (NEWEST.test(t) ? 1 : null);
           // a Page or his ID said only by its name ("ইসলাম বলছে, এটার ভিতরে ঢুকো") counts as the place too
           const knownU = profilesRef.current.names;
           const byName = knownU.length ? matchProfile(t, knownU) : null;
@@ -761,7 +764,7 @@ export function usePremiumVoice(opts: Options) {
           return;
         }
         if (up && up.stage === 'number') {
-          const n = postNumber(t) ?? postNumber(t + ' নম্বর');
+          const n = postNumber(t) ?? postNumber(t + ' নম্বর') ?? (NEWEST.test(t) ? 1 : null);
           if (n) {
             up.n = n;
             if (!up.place) {
