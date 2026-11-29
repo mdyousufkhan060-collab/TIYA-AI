@@ -27,6 +27,8 @@
  *     unchanged); ROSE chat discount = one-time coupon ROSE-XXXX (_rose_coupon, store_answer_discount, rose-chat v12 disc.ts),
  *     filled at checkout by itself (store.html keepCode), shown in the invoice and ADMIN › ORDERS (+ today's totals). Do not change.
  *   LOCKED (Nov 29 8:20 AM, owner): SITE TOUR (roseFiles/siteTour.ts): open a shop / myrosebd.com, scroll, read, tap, explain. Do not change.
+ *   LOCKED (Nov 29 2:55 PM, owner): SITE STUDIO one part at a time: colours only via 'paint' with exact part names
+ *     (add_to_cart, header, bottom_nav…); a colour request never changes css/--c/header/other parts. Do not change.
  *   LOCKED (Nov 29 2:50 PM, owner): SITE STUDIO reads the page's parts before ROSE answers, maps his words (বাটন/কাট=Add to Cart…),
  *     never adds things he did not ask; on a phone the ask box + SAVE/REVERT/DISCARD stay at the bottom. Do not change.
  *   LOCKED (Nov 29 2:30 PM, owner): 27 SITE STUDIO (AdminSiteStudio.tsx, roseFiles/siteStudio.ts, public/demos/studio.js,

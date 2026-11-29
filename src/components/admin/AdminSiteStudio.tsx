@@ -181,6 +181,10 @@ export const AdminSiteStudio: React.FC = () => {
       return;
     }
     const next = j.studio as Studio;
+    // LOCKED (Nov 29 2:55 PM): a colour request may only change "paint" — a css change that recolours is dropped
+    if (/রং|রঙ|কালার|colou?r|লাল|সবুজ|নীল|হলুদ|কালো|সাদা|গোলাপি|বেগুনি|কমলা|সোনালি/i.test(q) && String(next.css || '') !== String(draft.css || '') && /background|color\s*:|--[ca]\b/i.test(String(next.css || ''))) {
+      next.css = draft.css;
+    }
     const unchanged = same(next, draft);
     setDraft(next);
     if (j.note) setNote(String(j.note).slice(0, 80));

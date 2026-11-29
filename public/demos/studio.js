@@ -15,11 +15,19 @@
     rounded: '"Nunito","Varela Round",system-ui,sans-serif', serif: 'Georgia,"Times New Roman",serif',
     bold: '"Arial Black",system-ui,sans-serif', modern: 'Inter,"Segoe UI",system-ui,sans-serif', bangla: '"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif',
   };
+  // LOCKED (owner, Nov 29 2:55 PM): one name = ONE part. Colouring "add_to_cart" changes ONLY the Add to Cart buttons, nothing else.
+  var PAINT = {
+    add_to_cart: '.card .body .btn, #addBtn2', order_now: '#buyBtn2', second_buttons: '.btn.alt', all_buttons: '.btn',
+    header: 'header.top', shop_name: '.logo b', search: '.search', bottom_nav: 'nav.bottom', bottom_nav_active: 'nav.bottom a.on',
+    offers_button: 'nav.bottom a.mid .mi', chat_button: '.chatbtn', price: '.price b', old_price: '.price s', discount_badge: '.off',
+    wishlist_heart: '.heart', section_title: '.head h3', see_all: '.head a', categories: '.cat', trust_row: '.trust', product_card: '.card',
+    product_name: '.card .t', footer: 'footer', page_bg: 'html,body',
+  };
   function hex(v) { return /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(v || '') ? v : ''; }
   function txt(v, n) { return String(v == null ? '' : v).replace(/[<>{}]/g, '').slice(0, n || 120); }
   function link(v) { v = String(v || ''); return /^(https:\/\/|#|\/)/.test(v) && !/["'<>\s]/.test(v) ? v : ''; }
   function cleanCss(c) {
-    c = String(c || '').slice(0, 20000);
+    c = String(c || '').slice(0, 20000).replace(/--[ca]\s*:[^;}]*;?/g, '').replace(/:root\s*\{[^}]*\}/g, '');
     return c.replace(/<\/?[a-z][^>]*>/gi, '').replace(/@import[^;]*;?/gi, '').replace(/expression\s*\(/gi, '(').replace(/javascript:/gi, '')
       .replace(/behavio(u)?r\s*:/gi, '').replace(/-moz-binding/gi, '').replace(/url\(\s*(['"]?)(?!https:\/\/)[^)]*\)/gi, 'none');
   }
@@ -35,6 +43,17 @@
     if (cm >= 1 && cm <= 3) css.push('@media (max-width:760px){.grid{grid-template-columns:repeat(' + cm + ',minmax(0,1fr))!important}}');
     if (cp >= 2 && cp <= 6) css.push('@media (min-width:761px){.grid{grid-template-columns:repeat(' + cp + ',minmax(0,1fr))!important}}');
     if (FONTS[d.font]) css.push('body{font-family:' + FONTS[d.font] + '!important}');
+    var pt = d.paint && typeof d.paint === 'object' ? d.paint : {};
+    Object.keys(pt).forEach(function (k) {
+      var sel = PAINT[k], v = pt[k] || {}; if (!sel) return;
+      var r = [];
+      if (hex(v.bg)) r.push('background:' + v.bg + '!important');
+      if (hex(v.color)) r.push('color:' + v.color + '!important');
+      if (hex(v.border)) r.push('border-color:' + v.border + '!important');
+      if (v.radius != null && +v.radius >= 0 && +v.radius <= 40) r.push('border-radius:' + (+v.radius) + 'px!important');
+      if (r.length) css.push(sel.split(',').map(function (x) { return x.trim(); }).join(',') + '{' + r.join(';') + '}');
+      if (hex(v.color) && (k === 'add_to_cart' || k === 'order_now' || k === 'all_buttons' || k === 'offers_button' || k === 'chat_button')) css.push(sel.split(',').map(function (x) { return x.trim() + ' svg'; }).join(',') + '{color:' + v.color + '!important}');
+    });
     css.push(cleanCss(d.css));
     if (preview) css.push('#roseStudioBanner,#roseStudioNotice,#roseStudioWa{outline:2px dashed #22c55e;outline-offset:-2px}');
     var st = document.getElementById('roseStudioCss');
@@ -101,11 +120,11 @@
   }
   // what is on the page now, so ROSE knows which part the admin means (name, how many, a sample text, colours)
   var PARTS = [
-    ['header.top', 'top bar (logo, shop name, icons)'], ['.search', 'search box'], ['.slider', 'big slides at the top'], ['.trust', 'row of 4 promises'],
+    ['header.top', 'top bar (paint: header)'], ['.search', 'search box'], ['.slider', 'big slides at the top'], ['.trust', 'row of 4 promises'],
     ['.cats', 'categories row'], ['.cat', 'one category box'], ['.head h3', 'section titles'], ['.grid', 'product list'], ['.card', 'product card'],
-    ['.card .t', 'product name'], ['.price b', 'price'], ['.btn', 'buttons (Add to Cart / Order Now)'], ['.btn.alt', 'second buttons'], ['.promos', 'offer boxes'],
-    ['.off', 'discount badge (-30%)'], ['.heart', 'wishlist heart'], ['nav.bottom', 'bottom menu (Home, Categories, Offers, Cart, Account)'],
-    ['nav.bottom a.mid .mi', 'round middle button of the bottom menu (Offers)'], ['footer', 'footer'], ['#roseStudioNotice', 'studio notice line'], ['#roseStudioBanner', 'studio banner'],
+    ['.card .t', 'product name'], ['.price b', 'price (paint: price)'], ['.card .body .btn', 'Add to Cart buttons under products (paint: add_to_cart)'], ['.btn', 'all buttons (paint: all_buttons)'], ['.btn.alt', 'second buttons'], ['.promos', 'offer boxes'],
+    ['.off', 'discount badge (-30%)'], ['.heart', 'wishlist heart'], ['nav.bottom', 'bottom menu (paint: bottom_nav)'],
+    ['nav.bottom a.mid .mi', 'round Offers button (paint: offers_button)'], ['.chatbtn', 'chat button (paint: chat_button)'], ['footer', 'footer'], ['#roseStudioNotice', 'studio notice line'], ['#roseStudioBanner', 'studio banner'],
   ];
   function scan() {
     return PARTS.map(function (p) {
