@@ -21,6 +21,7 @@ import { onOtherVoice, sayVoiceStarted, sayVoiceStopAll } from '../lib/voiceOwne
 import { isTimeAsk, timeLine } from '../lib/timeAsk';
 import { aiAnswer, asksLater, asksVideoUpload, packOf, PUBLISH_MARK, uploadPlace, yesNo } from '../lib/videoUpload';
 import { fixHeard } from '../lib/sttFix';
+import { asksStory, KIND_BN, storyKind, teamStory, type StoryKind } from '../lib/storyTeam';
 /** "নতুনটা দাও" = the newest gallery video (number 1) — speech bends it to "নোতুন", "নুতুন" */
 const NEWEST = /নতুন|নোতুন|নুতুন|নুতন|লেটেস্ট|latest|newest|সবচেয়ে নতুন|সবচেয়ে নতুন|শেষ(ের|ে)? (তোলা|বানানো)/;
 
@@ -551,6 +552,8 @@ export function usePremiumVoice(opts: Options) {
   // then the phone answers every comment without his reply, live, one by one.
   const lastGoAt = useRef(0);
   const recipeRef = useRef<{ steps: string[]; at: number; doneLine?: string; age?: { min: number; reply: boolean; said: string }; next?: { reply: boolean }; label?: string; page?: { want: string }; feed?: boolean; zayan?: boolean; publish?: boolean } | null>(null);
+  /** LOCKED (owner, Nov 29 6:00 PM): ROSE asked which kind of story (storyTeam.ts) */
+  const storyAskRef = useRef(0);
   /** LOCKED (owner, Nov 29 5:40 PM): gallery video → Facebook, step by step (videoUpload.ts) */
   const uploadRef = useRef<{ stage: 'number' | 'place' | 'prepare' | 'ai' | 'confirm' | 'publish'; n: number; order: string; place: 'id' | 'page' | ''; ai: boolean; at: number; later?: boolean } | null>(null);
   /** ROSE asked "এটাতে ঢুকবো?" about the closest video: his yes opens it (reply = he asked for replies) */
@@ -836,6 +839,43 @@ export function usePremiumVoice(opts: Options) {
             runRecipeStep();
             return;
           }
+        }
+      }
+      // LOCKED (owner, Nov 29 2026 6:00 PM): STORIES (storyTeam.ts) — ROSE asks the kind, MIRA writes, NAIRA checks, ROSE
+      // says who did it and reads it slowly part by part, then asks if he wants another
+      {
+        const askedKind = Date.now() - storyAskRef.current < 3 * 60 * 1000;
+        const k = storyKind(t);
+        if (asksStory(t) || (askedKind && k)) {
+          const nmS = callNameOf(optsRef.current.yourName);
+          recipeRef.current = null;
+          if (!k) {
+            storyAskRef.current = Date.now();
+            await speakLine(`${nmS ? 'জি ' + nmS + ', ' : 'জি, '}কোন ধরনের গল্প শুনবে? রোমান্টিক, মজার, ভূতের, ইসলামিক, অনুপ্রেরণার, নাকি ছোটদের?`);
+            if (activeRef.current) listen();
+            return;
+          }
+          storyAskRef.current = 0;
+          const kind: StoryKind = k;
+          await speakLine(`আচ্ছা${nmS ? ' ' + nmS : ''}, তোমার জন্য একটা ${KIND_BN[kind]} গল্প লেখার কাজটা মিরাকে দিয়েছি, আর নাইরা সেটা দেখে দেবে। একটু অপেক্ষা করো…`);
+          if (!activeRef.current) return;
+          setState('thinking');
+          const st = await teamStory(kind, nmS).catch(() => null);
+          if (!activeRef.current) return;
+          if (!st || !st.parts.length) {
+            await speakLine(`${nmS ? nmS + ', ' : ''}মিরা এবার গল্পটা লিখতে পারেনি। একটু পরে আবার বলবে?`);
+            if (activeRef.current) listen();
+            return;
+          }
+          await speakLine(`মিরা লিখেছে, নাইরা ${st.mended ? 'একটু ঠিকঠাক করে' : ''} দেখে দিয়েছে। গল্পের নাম, "${st.title}"। শোনো…`);
+          for (const part of st.parts) {
+            if (!activeRef.current) return;
+            await speakLine(part);
+          }
+          if (!activeRef.current) return;
+          await speakLine('গল্পটা কেমন লাগলো? আরেকটা শুনবে?');
+          if (activeRef.current) listen();
+          return;
         }
       }
       if (Date.now() - offerNextAt.current < 3 * 60 * 1000 && t.trim().length <= 30 &&
