@@ -91,6 +91,42 @@ const NUM_WORDS: [RegExp, number][] = [
   [/আধা/, 0.5], [/এক|১/, 1], [/দুই|দু|দো|২/, 2], [/তিন|তিনি|তিনো|৩/, 3], [/চার|চাদ|চাইর|চাপ|চার্|৪/, 4], [/পাঁচ|পাচ|পাজ|পাছ|পাঁছ|৫/, 5], [/ছয়|ছয়|সাই|সয়|সয়|৬/, 6], [/সাত|৭/, 7],
   [/আট|৮/, 8], [/নয়|নয়|নাই|নই|নো|৯/, 9], [/দশ|১০/, 10], [/এগারো/, 11], [/বারো/, 12],
 ];
+/**
+ * LOCKED (owner, Nov 29 2026 3:10 PM): Bangla number words 11–60 ("তেতাল্লিশ মিনিট"), also when speech bends them
+ * ("তল্লিস", "তাতালেশ" = 43). Compared by their consonants (vowel signs dropped, স/ষ = শ); the nearest one wins, and on a
+ * tie the one starting with the same sound. More than one letter off = not a number (never a guess).
+ */
+const BN_11_60: Array<[string, number]> = [
+  ['এগারো', 11], ['বারো', 12], ['তেরো', 13], ['চৌদ্দ', 14], ['পনেরো', 15], ['ষোলো', 16], ['সতেরো', 17], ['আঠারো', 18], ['উনিশ', 19], ['বিশ', 20],
+  ['একুশ', 21], ['বাইশ', 22], ['তেইশ', 23], ['চব্বিশ', 24], ['পঁচিশ', 25], ['ছাব্বিশ', 26], ['সাতাশ', 27], ['আঠাশ', 28], ['উনত্রিশ', 29], ['ত্রিশ', 30],
+  ['একত্রিশ', 31], ['বত্রিশ', 32], ['তেত্রিশ', 33], ['চৌত্রিশ', 34], ['পঁয়ত্রিশ', 35], ['ছত্রিশ', 36], ['সাঁইত্রিশ', 37], ['আটত্রিশ', 38], ['উনচল্লিশ', 39], ['চল্লিশ', 40],
+  ['একচল্লিশ', 41], ['বিয়াল্লিশ', 42], ['তেতাল্লিশ', 43], ['চুয়াল্লিশ', 44], ['পঁয়তাল্লিশ', 45], ['ছেচল্লিশ', 46], ['সাতচল্লিশ', 47], ['আটচল্লিশ', 48], ['উনপঞ্চাশ', 49], ['পঞ্চাশ', 50],
+  ['একান্ন', 51], ['বাহান্ন', 52], ['তিপ্পান্ন', 53], ['চুয়ান্ন', 54], ['পঞ্চান্ন', 55], ['ছাপ্পান্ন', 56], ['সাতান্ন', 57], ['আটান্ন', 58], ['উনষাট', 59], ['ষাট', 60],
+];
+const skel = (w: string) =>
+  w.normalize('NFC').replace(/[\u09BE-\u09CC\u09CD\u0981\u0982\u09D7]/g, '').replace(/[সষ]/g, 'শ').replace(/[য়য]/g, '').replace(/ঊ/g, 'উ').replace(/ৎ/g, 'ত');
+function editDist(a: string, b: string): number {
+  const A = [...a], B = [...b];
+  const d = Array.from({ length: A.length + 1 }, (_, i) => [i, ...Array(B.length).fill(0)]);
+  for (let j = 1; j <= B.length; j++) d[0][j] = j;
+  for (let i = 1; i <= A.length; i++) for (let j = 1; j <= B.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (A[i - 1] === B[j - 1] ? 0 : 1));
+  return d[A.length][B.length];
+}
+export function bnWordNumber(w: string): number | null {
+  const k = skel(w.replace(/(টা|টি|খানা)$/, ''));
+  if ([...k].length < 2) return null;
+  let best: number | null = null, bd = 9, bScore = -1;
+  const mine = new Set([...k]);
+  for (const [word, n] of BN_11_60) {
+    const sk = skel(word);
+    const dd = editDist(k, sk);
+    // tie: same first sound first, then the most shared letters ("তাতালেশ" has ল like তেতাল্লিশ, not র like তেত্রিশ)
+    const score = ([...sk][0] === [...k][0] ? 10 : 0) + [...new Set([...sk])].filter((c) => mine.has(c)).length;
+    if (dd < bd || (dd === bd && score > bScore)) { best = n; bd = dd; bScore = score; }
+  }
+  return bd === 0 || (bd === 1 && [...k].length >= 4) ? best : null;
+}
+
 export function postAgeMinutes(t: string): number | null {
   const s = t.toLowerCase().replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d)));
   // Nov 28: "গতকাল / কালকে একটা ভিডিও ছাড়ছিলাম" = 1 day; "পরশু" = 2 days (no number needed)
@@ -113,6 +149,11 @@ export function postAgeMinutes(t: string): number | null {
       for (const [re, v] of NUM_WORDS) {
         if (new RegExp(`^(${re.source})(টা|টি|খানা)?$`).test(w)) { n = v; break outer; }
       }
+    }
+    // 11–60 said as a word ("তেতাল্লিশ", bent "তাতালেশ")
+    if (Number.isNaN(n) && words[0]) {
+      const v = bnWordNumber(words[0]);
+      if (v != null) n = v;
     }
     // still nothing: a short bent word right before the unit, by its first sound (Whisper writes পাস/পাশ/পাজ for
     // পাঁচ, চাদ/চাপ for চার, তিম for তিন …)
