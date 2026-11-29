@@ -27,6 +27,8 @@
  *     unchanged); ROSE chat discount = one-time coupon ROSE-XXXX (_rose_coupon, store_answer_discount, rose-chat v12 disc.ts),
  *     filled at checkout by itself (store.html keepCode), shown in the invoice and ADMIN › ORDERS (+ today's totals). Do not change.
  *   LOCKED (Nov 29 8:20 AM, owner): SITE TOUR (roseFiles/siteTour.ts): open a shop / myrosebd.com, scroll, read, tap, explain. Do not change.
+ *   LOCKED (Nov 29 8:45 AM, owner): tours open go.myrosebd.com (Vercel redirect to www, opens in the phone browser) and
+ *     the 12 demo subdomains (all added to Vercel); three asks A own site / B our designs / C customers' shops. Do not change.
  *   LOCKED (Nov 29 8:30 AM, owner): OUR SHOPS (roseFiles/roseShops.ts): 12 demo designs = our shops; customers' shops listed
  *     by themselves from the database, mentioned and opened only when asked. Do not change.
  *   LOCKED (Nov 29 7:55 AM, owner): time asks in any district form (src/lib/timeAsk.ts) are answered from the phone clock

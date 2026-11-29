@@ -664,7 +664,10 @@ export async function executePhoneAction(
   }
   // ROSE's own website (myrosebd.com or a store link): open it as a page, also inside the Android app
   if (action.action === 'open_app') {
-    const site = /^https?:\/\/[^\s]+$/i.test(action.app.trim()) && /myrosebd\.com/i.test(action.app) ? action.app.trim() : /myrosebd|rose ?(web|site)|রোজের? ?(ওয়েব|সাইট)|তোমার ওয়েবসাইট/i.test(action.app) ? 'https://www.myrosebd.com/' : '';
+    let site = /^https?:\/\/[^\s]+$/i.test(action.app.trim()) && /myrosebd\.com/i.test(action.app) ? action.app.trim() : /myrosebd|rose ?(web|site)|রোজের? ?(ওয়েব|সাইট)|তোমার ওয়েবসাইট/i.test(action.app) ? 'https://go.myrosebd.com/' : '';
+    // Nov 29 (owner, LOCKED): www pages would open inside ROSE itself and stop her; go.myrosebd.com opens in the phone browser
+    // only the home page and the designs page move; /start, /app and the rest stay inside ROSE (signed in)
+    if (site && /^https?:\/\/(www\.)?myrosebd\.com(\/|\/demos\/?|\/demos\/index\.html)?(#.*)?$/i.test(site)) site = site.replace(/^https?:\/\/(www\.)?myrosebd\.com/i, 'https://go.myrosebd.com');
     if (site) {
       if (onOpenFallbackUrl) onOpenFallbackUrl(site);
       return { success: true, via: 'web_fallback', fallbackUrl: site, messageBn: `${site.replace(/^https?:\/\//, '').replace(/\/$/, '')} খুলে দিয়েছি।` };
