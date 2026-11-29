@@ -96,6 +96,18 @@ export function storeDesign(q: string): string {
 const openedWindows: Window[] = [];
 
 export function openTracked(url: string): boolean {
+  // LOCKED (owner, Nov 29 2026 8:25 AM): inside the ROSE Android app a pop-up window is blocked (nothing opened).
+  // A normal page change to another site is caught by the app and opened in the phone's browser, and ROSE stays put.
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    const stays = /^(www\.)?myrosebd\.com$|\.supabase\.co$|^tiya-ai\.vercel\.app$/.test(host);
+    if (typeof window !== 'undefined' && (window as unknown as { TiyaNative?: unknown }).TiyaNative && /^https?:$/.test(new URL(url).protocol) && !stays) {
+      window.location.href = url;
+      return true;
+    }
+  } catch {
+    /* not a full link: the old way below */
+  }
   try {
     const w = window.open(url, '_blank');
     if (w) {
