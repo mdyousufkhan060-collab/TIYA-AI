@@ -21,6 +21,13 @@ import { isTimeAsk, timeLine } from '../lib/timeAsk';
 
 // LOCKED (owner, Nov 29 10:10 AM): his words type themselves live while he talks (he wants this)
 const SHOW_LIVE_WORDS = true;
+// LOCKED (owner, Nov 29 11:25 AM): Google's voice is sometimes out of quota and the backup voice takes 5-27 s, so her
+// words showed whole and she said nothing. Now the backup gets at most 6 s; later than that the phone's own voice
+// says it at once, typing along — she is never silent and never late.
+const VOICE_WAIT_MS = 6000;
+function inTime<T>(p: Promise<T>, ms: number): Promise<T | null> {
+  return Promise.race([p, new Promise<null>((r) => window.setTimeout(() => r(null), ms))]);
+}
 
 /**
  * ROSE PREMIUM voice (no API key on the phone).
@@ -367,9 +374,17 @@ export function usePremiumVoice(opts: Options) {
           next();
           return;
         }
-        const tts = await jobs[i];
+        // the first part late (no Google voice now): the phone's voice says the whole reply at once
+        const tts = i === 0 ? await inTime(jobs[i], VOICE_WAIT_MS) : await jobs[i];
         if (!activeRef.current) return;
-        if (!tts.ok || !tts.audio) {
+        if (i === 0 && !tts) {
+          voiceCaptions.startTyping(reply, Math.round((reply.length * 75) / Math.max(0.75, o.speechSpeed || 1)));
+          await phoneSpeak(reply, LANG_CODE[o.language] || 'bn-BD', o.speechSpeed || 1, o.volume ?? 1);
+          voiceCaptions.finishTyping();
+          next();
+          return;
+        }
+        if (!tts || !tts.ok || !tts.audio) {
           await play(i + 1);
           return;
         }
@@ -467,13 +482,13 @@ export function usePremiumVoice(opts: Options) {
       return;
     }
     try {
-      const tts = await premiumTts(line, o.voiceName);
+      const tts = await inTime(premiumTts(line, o.voiceName), VOICE_WAIT_MS);
       if (!activeRef.current) {
         voiceCaptions.finishTyping();
         return;
       }
-      // LOCKED: no server sound → the phone's own voice (phoneVoice.ts)
-      if (!tts.ok || !tts.audio) {
+      // LOCKED: no server sound (or later than 6 s) → the phone's own voice (phoneVoice.ts)
+      if (!tts || !tts.ok || !tts.audio) {
         voiceCaptions.startTyping(line, Math.round((line.length * 75) / rate));
         await phoneSpeak(line, LANG_CODE[o.language] || 'bn-BD', o.speechSpeed || 1, o.volume ?? 1);
         voiceCaptions.finishTyping();

@@ -27,6 +27,8 @@
  *     unchanged); ROSE chat discount = one-time coupon ROSE-XXXX (_rose_coupon, store_answer_discount, rose-chat v12 disc.ts),
  *     filled at checkout by itself (store.html keepCode), shown in the invoice and ADMIN › ORDERS (+ today's totals). Do not change.
  *   LOCKED (Nov 29 8:20 AM, owner): SITE TOUR (roseFiles/siteTour.ts): open a shop / myrosebd.com, scroll, read, tap, explain. Do not change.
+ *   LOCKED (Nov 29 11:25 AM, owner): when Google's voice is out of quota the backup voice waits at most 6 s
+ *     (VOICE_WAIT_MS), then the phone's own voice speaks with the words typing; never whole text with silence.
  *   LOCKED (Nov 29 10:10 AM, owner): his words type live while he talks (SHOW_LIVE_WORDS=true, LiveWords in ChatScreen,
  *     partials every 1.4 s), the live bubble becomes his one message; ROSE's ears close while she says a job line
  *     (speakLine, micOnRef) so her own voice never comes in as his text; her words type with her voice. Do not change.
