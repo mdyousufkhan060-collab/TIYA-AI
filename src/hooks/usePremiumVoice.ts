@@ -295,6 +295,12 @@ export function usePremiumVoice(opts: Options) {
           else listen();
         }, /reply all/i.test(JSON.stringify(action)) ? 930000 : /comments|go to post|post age|post date|post down|profiles|switch profile|facebook home/i.test(JSON.stringify(action)) ? 100000 : 35000);
       }
+      // LOCKED (owner, Nov 29 9:20 AM): an empty answer to his own words never leaves ROSE silent ("তোমারটা" got nothing)
+      if (!reply && !action && !note) {
+        await speakRef.current?.(`${callNameOf(o.yourName) ? 'জি গো ' + callNameOf(o.yourName) + ', ' : 'জি, '}একটু খুলে বলবে কোনটা চাও?`);
+        if (activeRef.current) listen();
+        return;
+      }
       if (!reply || action) {
         // a phone step is running: no voice for the in-between lines (much faster); the words stay in the
         // chat, and ROSE speaks once the job is done. Without an action: listen again.
