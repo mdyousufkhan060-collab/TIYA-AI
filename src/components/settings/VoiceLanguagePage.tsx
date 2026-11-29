@@ -16,6 +16,7 @@ import {
 import { base64Pcm16ToFloat32, computeRmsEnergy } from '../../utils/audioPcm';
 import { appendErrorLog } from '../../utils/storage';
 import { LiveModelPage } from './LiveModelPage';
+import { premiumVoiceSample } from '../../lib/voicePreview';
 import { SettingsBar, SettingsSelectBar, SettingsShell, SettingsToggleBar } from './SettingsShell';
 
 interface VoiceLanguagePageProps {
@@ -26,6 +27,8 @@ interface VoiceLanguagePageProps {
   onBack: () => void;
   /** under-18 users cannot pick GF Mode / Companion or emotion levels */
   isMinorUser?: boolean;
+  /** ROSE PREMIUM is on for this Gmail: previews play through the server when there is no own key */
+  premiumOn?: boolean;
 }
 
 const PERSONALITY_INFO: Record<Personality, string> = {
@@ -56,6 +59,7 @@ export const VoiceLanguagePage: React.FC<VoiceLanguagePageProps> = ({
   onUpdateSettings,
   onBack,
   isMinorUser = false,
+  premiumOn = false,
 }) => {
   // Voice preview state
   const [previewingVoice, setPreviewingVoice] = useState<FemaleVoiceId | null>(null);
@@ -169,7 +173,7 @@ export const VoiceLanguagePage: React.FC<VoiceLanguagePageProps> = ({
 
   const handlePreviewVoice = async (voiceId: FemaleVoiceId) => {
     const key = settings.apiKey.trim();
-    if (!key) {
+    if (!key && !premiumOn) {
       setPreviewStatus('Add your Gemini key in 02 CONNECTIONS to preview voices.');
       return;
     }
@@ -179,7 +183,12 @@ export const VoiceLanguagePage: React.FC<VoiceLanguagePageProps> = ({
     setPreviewStatus(`Loading ${voiceId} preview in ${settings.language}...`);
 
     try {
-      const res = await fetch('/api/gemini/voice-check', {
+      // LOCKED (Nov 29 12:40 PM): Premium (or no own key) → the sample comes from the ROSE PREMIUM server voice
+      const viaPremium = premiumOn || !key;
+      const pcm = viaPremium ? await premiumVoiceSample(voiceId, settings.yourName, settings.language) : null;
+      const res = viaPremium
+        ? new Response(JSON.stringify(pcm ? { ok: true, audioBase64: pcm, mimeType: 'audio/pcm' } : { ok: false }), { status: pcm ? 200 : 503 })
+        : await fetch('/api/gemini/voice-check', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -2393,6 +2393,7 @@ export default function App() {
             {activeTab === 'settings' && settingsPage === 'voice_language' && (
               <VoiceLanguagePage
                 settings={settings}
+                premiumOn={premium.voice}
                 isMinorUser={typeof userAge === 'number' && userAge < 18}
                 subpage={settingsSubpage}
                 onSelectSubpage={handleSelectSettingsSubpage}
