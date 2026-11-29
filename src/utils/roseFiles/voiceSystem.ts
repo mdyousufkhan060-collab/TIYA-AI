@@ -27,11 +27,13 @@
  *     unchanged); ROSE chat discount = one-time coupon ROSE-XXXX (_rose_coupon, store_answer_discount, rose-chat v12 disc.ts),
  *     filled at checkout by itself (store.html keepCode), shown in the invoice and ADMIN › ORDERS (+ today's totals). Do not change.
  *   LOCKED (Nov 29 8:20 AM, owner): SITE TOUR (roseFiles/siteTour.ts): open a shop / myrosebd.com, scroll, read, tap, explain. Do not change.
+ *   LOCKED (Nov 29 3:00 PM, owner): Admin bar numbers run 00–27 top to bottom in screen order (OVERVIEW 00–02, USERS & MONEY
+ *     03–08, WEBSITES & STORES 09–15, MESSAGES & AUTO 16–21, TEAM & APP 22–27); every ROSE file uses the same numbers.
  *   LOCKED (Nov 29 2:55 PM, owner): SITE STUDIO one part at a time: colours only via 'paint' with exact part names
  *     (add_to_cart, header, bottom_nav…); a colour request never changes css/--c/header/other parts. Do not change.
  *   LOCKED (Nov 29 2:50 PM, owner): SITE STUDIO reads the page's parts before ROSE answers, maps his words (বাটন/কাট=Add to Cart…),
  *     never adds things he did not ask; on a phone the ask box + SAVE/REVERT/DISCARD stay at the bottom. Do not change.
- *   LOCKED (Nov 29 2:30 PM, owner): 27 SITE STUDIO (AdminSiteStudio.tsx, roseFiles/siteStudio.ts, public/demos/studio.js,
+ *   LOCKED (Nov 29 2:30 PM, owner): 15 SITE STUDIO (AdminSiteStudio.tsx, roseFiles/siteStudio.ts, public/demos/studio.js,
  *     stores.studio / studio_draft / store_studio_history, studio_* RPCs admin only). Owner 'ASK ROSE' stays BUSINESS only. Do not change.
  *   LOCKED (Nov 29 2:00 PM, owner): ADMIN home = square list in 5 coloured groups (AdminHubList.tsx). Do not change.
  *   LOCKED (Nov 29 1:55 PM, owner): 'নাই/নয়/নই নম্বর' = video 9 (also সাত/আট/দশ নম্বর); the logged-in Facebook profile is kept
@@ -60,7 +62,7 @@
  *     Text-to-Speech (Chirp 3 HD, same voice name, bn-IN) answers in about 1 s, before the slow preview models.
  *   LOCKED (Nov 29 11:45 AM, owner): backup voice = every sentence made at once (splitAll); a sentence late (>4 s) or
  *     failed → the phone's voice says all the rest; she never stops after the first sentence.
- *   LOCKED (Nov 29 11:40 AM, owner): AUTO SWITCH — Admin → 02 AI KEY holds up to 10 Gemini/Groq keys (ADD KEY; main in
+ *   LOCKED (Nov 29 11:40 AM, owner): AUTO SWITCH — Admin → 04 AI KEY holds up to 10 Gemini/Groq keys (ADD KEY; main in
  *     'gemini', extra in 'gemini_more'); tiya-premium v25 tries the best voice model on every key, then the next model
  *     (ttsPairs + ttsGuard skip out-of-limit pairs). Last guard: the phone voice after 6 s. Do not change.
  *   LOCKED (Nov 29 11:25 AM, owner): when Google's voice is out of quota the backup voice waits at most 6 s

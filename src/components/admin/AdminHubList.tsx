@@ -1,7 +1,9 @@
 /**
  * LOCKED (owner, Nov 29 2026 2:00 PM): the Admin home list — square (no round corners), in 5 coloured groups:
  * OVERVIEW · USERS & MONEY · WEBSITES & STORES · MESSAGES & AUTO · TEAM & APP. Every NEW bar is made the same way
- * (same row, same colours style, its own icon) inside the group it belongs to — never the old plain bar. Each row: coloured left edge, its
+ * (same row, same colours style, its own icon) inside the group it belongs to — never the old plain bar.
+ * LOCKED (owner, Nov 29 3:00 PM): the numbers run 00, 01, 02 … top to bottom in screen order (no jumping). A new bar
+ * takes its place in its group and every bar below it is numbered again, in the app and in every ROSE file. Each row: coloured left edge, its
  * number (00–26), a square icon, the name, the small note on the right, ›. The approved mockup (ROSE-Admin-mockup-3).
  * Only the look lives here; what each row opens stays in AdminScreen.tsx. Its own file, so nothing else changes it.
  */

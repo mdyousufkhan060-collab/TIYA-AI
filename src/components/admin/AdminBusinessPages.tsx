@@ -4,7 +4,7 @@ import { supabase } from '../../lib/supabase';
 import { UserAvatar, UserChip, loadProfilesById, type MiniProfile } from './UserAvatar';
 import { agentById } from '../../lib/agents';
 
-/** 16 BUSINESSES: every business with full owner contact, on/off switch and quick actions. */
+/** 14 BUSINESSES: every business with full owner contact, on/off switch and quick actions. */
 interface BizRow {
   id: string;
   owner_id: string;
@@ -254,7 +254,7 @@ export const AdminBusinessesPage: React.FC = () => {
   );
 };
 
-/** 17 TEAM ACTIVITY: every ROSE team task from every user. */
+/** 23 TEAM ACTIVITY: every ROSE team task from every user. */
 export const AdminTeamActivityPage: React.FC = () => {
   const [rows, setRows] = useState<any[] | null>(null);
   const [profs, setProfs] = useState<Map<string, MiniProfile>>(new Map());

@@ -5,7 +5,7 @@ import { supabase } from '../../lib/supabase';
 /**
  * REVIEWS on myrosebd.com (own file, so nothing else breaks).
  * Anyone signed in with Google can leave ONE review (stars + a few words). It shows on the website only after
- * the ROSE admin approves it in 24 SITE REVIEWS. The writer sees their own review as "waiting" until then.
+ * the ROSE admin approves it in 13 SITE REVIEWS. The writer sees their own review as "waiting" until then.
  */
 type Review = { id: string; user_id: string; name: string; photo: string | null; stars: number; body: string; approved: boolean; reply: string | null; created_at: string };
 

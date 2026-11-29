@@ -1,5 +1,5 @@
 /**
- * LOCKED (owner, Nov 29 2026 2:30 PM): Admin → 27 SITE STUDIO (ADMIN ONLY).
+ * LOCKED (owner, Nov 29 2026 2:30 PM): Admin → 15 SITE STUDIO (ADMIN ONLY).
  * The admin opens ONE shop by its SUPPORT ID, sees its site (LIVE NOW / ROSE DRAFT / SIDE BY SIDE, PC / MOBILE),
  * tells ROSE big design changes by mic or typing, and decides: SAVE TO SHOP (only that shop changes, a new version
  * goes in HISTORY), REVERT (back one version), DISCARD (draft thrown away). HISTORY → RESTORE any version.

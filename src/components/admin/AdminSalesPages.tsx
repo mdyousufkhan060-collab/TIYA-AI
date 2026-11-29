@@ -20,7 +20,7 @@ const Status: React.FC<{ text: string; error?: boolean }> = ({ text, error }) =>
   text ? <p className={`px-1 text-[11px] ${error ? 'text-rose-400' : 'text-teal-400'}`}>{text}</p> : null;
 
 /* ------------------------------------------------------------------ */
-/* 03 PAYMENTS — approve / reject bKash, Nagad requests                */
+/* 05 PAYMENTS — approve / reject bKash, Nagad requests                */
 /* ------------------------------------------------------------------ */
 interface PayReq {
   id: string;
@@ -149,7 +149,7 @@ export const AdminPaymentsPage: React.FC<{ onCountChange?: (n: number) => void }
 };
 
 /* ------------------------------------------------------------------ */
-/* 04 PLANS & PRICES — packages + payment numbers + free limit         */
+/* 06 PLANS & PRICES — packages + payment numbers + free limit         */
 /* ------------------------------------------------------------------ */
 interface Plan {
   id: string;
@@ -376,7 +376,7 @@ export const AdminPlansPage: React.FC = () => {
 };
 
 /* ------------------------------------------------------------------ */
-/* 05 GIFT CODES                                                        */
+/* 07 GIFT CODES                                                        */
 /* ------------------------------------------------------------------ */
 interface Gift {
   code: string;
@@ -494,7 +494,7 @@ export const AdminGiftCodesPage: React.FC = () => {
 };
 
 /* ------------------------------------------------------------------ */
-/* 06 INCOME                                                            */
+/* 02 INCOME                                                            */
 /* ------------------------------------------------------------------ */
 export const AdminIncomePage: React.FC = () => {
   const [sum, setSum] = useState<any>(null);

@@ -4,7 +4,7 @@ import { supabase } from '../../lib/supabase';
 import { AdminLiveFiles } from './AdminLiveFiles';
 
 /**
- * 02 AI KEY & BILLING (admin only): the server keys every ROSE PREMIUM customer uses.
+ * 04 AI KEY & BILLING (admin only): the server keys every ROSE PREMIUM customer uses.
  * Paste the Gemini and Groq keys here like in 02 CONNECTIONS. They are saved on the server where no
  * app user can read them (not even this page: it only shows the last 4 letters), and only Gmails that
  * have ROSE PREMIUM with that AI switched ON (03 USERS) can use them.

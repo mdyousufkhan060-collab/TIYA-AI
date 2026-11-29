@@ -4,7 +4,7 @@ import { PREMIUM_CHANGED } from '../../lib/premiumSwitch';
 
 /**
  * Under each Gmail in 03 USERS: which server AI this user may use with ROSE PREMIUM
- * (Gemini / Groq, the keys from 02 AI KEY & BILLING), a pause switch and REMOVE PREMIUM.
+ * (Gemini / Groq, the keys from 04 AI KEY & BILLING), a pause switch and REMOVE PREMIUM.
  * The server (tiya-premium) checks these switches on every reply.
  */
 type P = { id: string; email?: string | null; plan?: string | null; paid_until?: string | null; ai_gemini?: boolean; ai_groq?: boolean; ai_paused?: boolean };
@@ -61,8 +61,8 @@ export const UserAiAccess: React.FC<{ user: P; onUpdated: (patch: Partial<P>) =>
         {' '}Switches ON = ROSE PREMIUM is used and the free keys on that phone are not. Both OFF or PAUSE = that phone uses its own free keys.
       </p>
       <div className="mt-1 divide-y divide-slate-100 dark:divide-white/[0.06]">
-        {row('GEMINI (voice + chat)', 'Uses the Gemini key from 02 AI KEY & BILLING', gem, () => void save({ ai_gemini: !gem }, !gem ? 'Gemini ON for this Gmail.' : 'Gemini OFF for this Gmail.'))}
-        {row('GROQ (fast chat)', 'Uses the Groq key from 02 AI KEY & BILLING', groq, () => void save({ ai_groq: !groq }, !groq ? 'Groq ON for this Gmail.' : 'Groq OFF for this Gmail.'))}
+        {row('GEMINI (voice + chat)', 'Uses the Gemini key from 04 AI KEY & BILLING', gem, () => void save({ ai_gemini: !gem }, !gem ? 'Gemini ON for this Gmail.' : 'Gemini OFF for this Gmail.'))}
+        {row('GROQ (fast chat)', 'Uses the Groq key from 04 AI KEY & BILLING', groq, () => void save({ ai_groq: !groq }, !groq ? 'Groq ON for this Gmail.' : 'Groq OFF for this Gmail.'))}
         {row('PAUSE AI', 'Stops all server AI for this Gmail now; days and credits stay', paused, () => void save({ ai_paused: !paused }, !paused ? 'Paused. This Gmail cannot use ROSE PREMIUM now.' : 'Resumed.'), true)}
       </div>
       {(active || (user.plan || '').toLowerCase() === 'premium') && (

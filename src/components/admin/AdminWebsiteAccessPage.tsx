@@ -5,7 +5,7 @@ import { livePrice, useLiveStorePrices } from '../../utils/liveStorePrices';
 import { SELL_PLANS, STORE_DURATIONS, STORE_PLANS, STORE_TOTALS, TRIAL_DAYS, tk, type StorePlanId } from '../../utils/storePlans';
 
 /**
- * Admin > 21 WEBSITE ACCESS: give the Store Builder to anyone by Gmail
+ * Admin > 10 WEBSITE ACCESS: give the Store Builder to anyone by Gmail
  * (Personal, Student or Business). Separate from ROSE text / voice credits.
  */
 type Row = {
