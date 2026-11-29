@@ -73,6 +73,7 @@ import { ConnectionsPage } from './components/settings/ConnectionsPage';
 import { VoiceLanguagePage } from './components/settings/VoiceLanguagePage';
 import { ChatsMemoryPage } from './components/settings/ChatsMemoryPage';
 import { PremiumPage, isProfilePremium } from './components/settings/PremiumPage';
+import { premiumUse, PREMIUM_CHANGED } from './lib/premiumSwitch';
 import { premiumChat } from './lib/premium';
 import { MyAccountPage } from './components/settings/MyAccountPage';
 import {
@@ -243,6 +244,27 @@ export default function App() {
       setProfileLoaded(true);
     }
   }, []);
+
+  // LOCKED (Nov 29 12:05 PM): the admin flipped this Gmail's GEMINI / GROQ / PAUSE switch, or the app came back to the
+  // front: the profile is read again so Premium / own key changes at once, without logging out
+  useEffect(() => {
+    const uid = session?.user?.id;
+    if (!uid) return;
+    const again = () => {
+      void supabase.from('profiles').select('*').eq('id', uid).maybeSingle().then(({ data }) => {
+        if (data) setProfile(data as UserProfile);
+      });
+    };
+    const vis = () => {
+      if (document.visibilityState === 'visible') again();
+    };
+    window.addEventListener(PREMIUM_CHANGED, again);
+    document.addEventListener('visibilitychange', vis);
+    return () => {
+      window.removeEventListener(PREMIUM_CHANGED, again);
+      document.removeEventListener('visibilitychange', vis);
+    };
+  }, [session?.user?.id]);
 
   useEffect(() => {
     if (session?.user?.id) {
@@ -519,7 +541,11 @@ export default function App() {
   // voice needs a Gemini key (Groq cannot speak). With no working own Gemini key, Premium customers and the
   // admin talk through the ROSE PREMIUM server, so a Groq-only or broken key never leaves ROSE silent.
   const ownGeminiVoice = Boolean(settings.apiKey.trim()) && settings.connectionStatus !== 'error';
-  const premiumVoiceMode = !ownGeminiVoice && (isAdmin || isProfilePremium(profile));
+  // LOCKED (owner, Nov 29 12:05 PM): Premium (allowed by the Gmail's switches) goes first; the phone's own free key is
+  // used only when Premium is off for this Gmail (premiumSwitch.ts)
+  const premium = premiumUse(profile, isAdmin);
+  void ownGeminiVoice;
+  const premiumVoiceMode = premium.voice;
   const premiumVoice = usePremiumVoice({
     language: settings.language,
     voiceName: settings.voiceName,
@@ -1444,7 +1470,7 @@ export default function App() {
 
       const key = settings.apiKey.trim();
       // No own key: Premium customers (and the admin) use the ROSE PREMIUM server
-      const usePremiumServer = (!key || settings.connectionStatus === 'error') && (isAdmin || isProfilePremium(profile));
+      const usePremiumServer = premiumUse(profile, isAdmin).text;
       if (!key && !usePremiumServer) {
         setChatError('No API key. Settings > Connections: add your free key, or buy ROSE Premium credits.');
         return;
@@ -2151,7 +2177,7 @@ export default function App() {
                   isAdmin={isAdmin}
                   userName={settings.yourName || profile?.full_name || (session.user.user_metadata as any)?.full_name || ''}
                   chatCount={chatSessionCount}
-                  hasAiKey={hasOwnVoiceKey || isProfilePremium(profile) || isAdmin}
+                  hasAiKey={hasOwnVoiceKey || premium.on}
                   onQuick={(k) => {
                     if (k === 'chat') window.dispatchEvent(new Event('rose-focus-chat'));
                     else if (k === 'writer') setDesktopTab('writer');
@@ -2273,7 +2299,7 @@ export default function App() {
                 actionLinks={actionLinks}
                 unreadNotifications={unreadNotifications}
                 isAdmin={isAdmin}
-                canUseWithoutKey={isAdmin || isProfilePremium(profile)}
+                canUseWithoutKey={premium.on}
                 onToggleVoice={toggleVoice}
                 onOpenConnections={openConnections}
                 onOpenNotifications={handleOpenNotifications}
@@ -2337,7 +2363,7 @@ export default function App() {
                 voiceState={voiceState}
                 hasSession={Boolean(session)}
                 isAdmin={isAdmin}
-                canUseWithoutKey={isAdmin || isProfilePremium(profile)}
+                canUseWithoutKey={premium.on}
                 subpage={settingsSubpage}
                 onSelectSubpage={handleSelectSettingsSubpage}
                 onOpenConnections={() => handleOpenSettingsPage('connections')}

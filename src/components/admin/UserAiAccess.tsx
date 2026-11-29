@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { supabase } from '../../lib/supabase';
+import { PREMIUM_CHANGED } from '../../lib/premiumSwitch';
 
 /**
  * Under each Gmail in 03 USERS: which server AI this user may use with ROSE PREMIUM
@@ -31,6 +32,8 @@ export const UserAiAccess: React.FC<{ user: P; onUpdated: (patch: Partial<P>) =>
     if (error) return setMsg(error.message);
     onUpdated(patch);
     setMsg(note);
+    // this phone's own Gmail (the admin switching himself): the app uses Premium / own key at once
+    window.dispatchEvent(new Event(PREMIUM_CHANGED));
   };
   const remove = async () => {
     if (!window.confirm(`Remove ROSE PREMIUM from ${user.email || 'this user'}? Their days and credits go to 0 at once.`)) return;
@@ -54,7 +57,8 @@ export const UserAiAccess: React.FC<{ user: P; onUpdated: (patch: Partial<P>) =>
     <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#11151E]">
       <p className="text-[11px] font-bold tracking-wider text-teal-600 dark:text-teal-300">AI ACCESS · SERVER KEYS FOR THIS GMAIL</p>
       <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-        {active ? `ROSE PREMIUM active until ${new Date(user.paid_until as string).toLocaleDateString('en-GB')}.` : 'No active ROSE PREMIUM: give days above first. Without it this Gmail cannot use the server keys.'}
+        {active ? `ROSE PREMIUM active until ${new Date(user.paid_until as string).toLocaleDateString('en-GB')}.` : 'No active ROSE PREMIUM: give days above first (admin Gmails always have it). Without it this Gmail cannot use the server keys.'}
+        {' '}Switches ON = ROSE PREMIUM is used and the free keys on that phone are not. Both OFF or PAUSE = that phone uses its own free keys.
       </p>
       <div className="mt-1 divide-y divide-slate-100 dark:divide-white/[0.06]">
         {row('GEMINI (voice + chat)', 'Uses the Gemini key from 02 AI KEY & BILLING', gem, () => void save({ ai_gemini: !gem }, !gem ? 'Gemini ON for this Gmail.' : 'Gemini OFF for this Gmail.'))}

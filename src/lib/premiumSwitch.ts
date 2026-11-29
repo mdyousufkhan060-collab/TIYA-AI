@@ -1,0 +1,26 @@
+/**
+ * LOCKED (owner, Nov 29 2026 12:05 PM): which AI a Gmail uses — its own file so nothing else changes it.
+ *
+ * - ROSE PREMIUM (server keys) is ON for a Gmail with active Premium, or an admin Gmail, as long as its switches in
+ *   Admin → 03 USERS → that Gmail allow it (GEMINI / GROQ on, PAUSE off). The admins' own Gmails follow the same switches.
+ * - While Premium is ON, the free keys on that phone (Settings → Connections) are NOT used: Premium goes first, always.
+ * - Switched OFF (both off, or PAUSE on, or Premium ended): the phone's own free keys work again, by themselves.
+ * - Voice needs the GEMINI switch (Groq cannot speak). GEMINI off + GROQ on = typed chat on Premium, voice on own key.
+ */
+import type { UserProfile } from '../types/tiya';
+import { isProfilePremium } from '../components/settings/PremiumPage';
+
+export type PremiumUse = { on: boolean; voice: boolean; text: boolean };
+
+export function premiumUse(profile: UserProfile | null, isAdmin: boolean): PremiumUse {
+  const p = (profile || {}) as UserProfile & { ai_gemini?: boolean | null; ai_groq?: boolean | null; ai_paused?: boolean | null };
+  const base = isAdmin || isProfilePremium(profile);
+  if (!base || p.ai_paused === true) return { on: false, voice: false, text: false };
+  const gem = p.ai_gemini !== false;
+  const groq = p.ai_groq !== false;
+  const on = gem || groq;
+  return { on, voice: on && gem, text: on };
+}
+
+/** the admin changed a Gmail's switches: if it is this phone's own Gmail, the app reloads its profile at once */
+export const PREMIUM_CHANGED = 'rose-premium-switch';
