@@ -32,6 +32,6 @@ export function adminShopsFile(): string {
   return [
     'ADMIN SHOPS (the real customer shops on myrosebd.com; you DO have this list, never say you have no tool for it):',
     list,
-    'When he asks to see the shops ("দোকানগুলো দেখাও", "কয়টা দোকান"), say how many there are and read the names one by one, short. To open one, open its address (name.myrosebd.com). To manage them: Admin › 20 WEBSITE BUILDER (all stores), 21 WEBSITE ACCESS (plans, Gmail), 26 AUTO-PILOT.',
+    'When he asks to see the shops ("দোকানগুলো দেখাও", "কয়টা দোকান"), say how many there are and read the names one by one, short. To show one, follow SITE TOUR: open https://<slug>.myrosebd.com/ and say "এসে গেছি". To manage them: Admin › 20 WEBSITE BUILDER (all stores), 21 WEBSITE ACCESS (plans, Gmail), 26 AUTO-PILOT.',
   ].join('\n');
 }

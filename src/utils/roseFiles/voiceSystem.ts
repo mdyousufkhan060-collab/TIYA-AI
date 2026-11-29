@@ -26,6 +26,7 @@
  *   LOCKED (Nov 28 11:30 PM, owner): invoice on screen uses the width (print.js padding 3mm phone / 6-7mm computer; print
  *     unchanged); ROSE chat discount = one-time coupon ROSE-XXXX (_rose_coupon, store_answer_discount, rose-chat v12 disc.ts),
  *     filled at checkout by itself (store.html keepCode), shown in the invoice and ADMIN › ORDERS (+ today's totals). Do not change.
+ *   LOCKED (Nov 29 8:20 AM, owner): SITE TOUR (roseFiles/siteTour.ts): open a shop / myrosebd.com, scroll, read, tap, explain. Do not change.
  *   LOCKED (Nov 29 8:05 AM, owner): admin shop list for ROSE (roseFiles/adminShops.ts, in the admin guide). Do not change.
  *   LOCKED (Nov 29 7:55 AM, owner): time asks in any district form (src/lib/timeAsk.ts) are answered from the phone clock
  *     in answer() before any phone job; LANGUAGE_RULES warns about misheard district speech; ADMIN_MAYA made deeper. Do not change.

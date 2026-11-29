@@ -667,7 +667,7 @@ export async function executePhoneAction(
     const site = /^https?:\/\/[^\s]+$/i.test(action.app.trim()) && /myrosebd\.com/i.test(action.app) ? action.app.trim() : /myrosebd|rose ?(web|site)|রোজের? ?(ওয়েব|সাইট)|তোমার ওয়েবসাইট/i.test(action.app) ? 'https://www.myrosebd.com/' : '';
     if (site) {
       if (onOpenFallbackUrl) onOpenFallbackUrl(site);
-      return { success: true, via: 'web_fallback', fallbackUrl: site, messageBn: 'myrosebd.com খুলে দিয়েছি।' };
+      return { success: true, via: 'web_fallback', fallbackUrl: site, messageBn: `${site.replace(/^https?:\/\//, '').replace(/\/$/, '')} খুলে দিয়েছি।` };
     }
   }
   // "ROSE Access চালু করো" → Android opens the accessibility setting for ROSE
