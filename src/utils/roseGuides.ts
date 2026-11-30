@@ -5,6 +5,8 @@
  */
 import { COMMON } from './roseFiles/appSettings';
 import { FEATURE_TOUR } from './roseFiles/featureTour';
+import { CAN_DO_BUSINESS, CAN_DO_INTRO, CAN_DO_PERSONAL, CAN_DO_STUDENT } from './roseFiles/canDo';
+import { ADMIN_PITCH } from './roseFiles/adminPitch';
 import { ACTIONS } from './roseFiles/phoneTools';
 import { PERSONAL } from './roseFiles/personalMode';
 import { STUDENT } from './roseFiles/studentMode';
@@ -29,10 +31,13 @@ void refreshLivePrices();
 // Users: only the files their talk needs go with each reply (smaller prompt = lower AI cost, same answers).
 const WANTS_PLANS = /option|অপশন|অপশান|ডাউনলোড|download|ট্রায়াল|ট্রায়াল|trial|ডিসকাউন্ট|discount|ছাড়|ছাড়|plan|প্ল্যান|প্লান|premium|প্রিমিয়াম|প্রিমিয়াম|price|দাম|টাকা|tk|credit|ক্রেডিট|package|প্যাকেজ|buy|কিন|subscription|mode|মোড|student|স্টুডেন্ট|business|বিজনেস|personal|পার্সোনাল|free|ফ্রি|key|কী|চাবি|lifetime|লাইফটাইম|offer|অফার|install|ইনস্টল/i;
 const WANTS_STORE = /website|ওয়েবসাইট|ওয়েব|store|shop|দোকান|শপ|অনলাইন|online|myrosebd|demo|ডেমো|order|অর্ডার|product|প্রোডাক্ট|পণ্য|courier|কুরিয়ার|chat|চ্যাট/i;
+// Nov 30 (owner): the two kinds of "what do you have" questions, said in many ways
+const ASKS_FEATURES = /কী কী|কি কি|ফিচার|feature|কী পাবো|কি পাবো|কী আছে|কি আছে|বার|bar|বাটন|button|অপশন|option|মেনু|menu/i;
+const ASKS_CAN_DO = /কী করতে পার|কি করতে পার|কী কাজ|কি কাজ|কী করবে|কি করবে|কী লাভ|কি লাভ|করানো যায়|কাজে লাগ|উপকার|সুবিধা|can you do|help me|what do you do/i;
 const WANTS_NEW = /new|নতুন|update|আপডেট|added|যোগ/i;
 
 export function getRoseGuide(mode: string | null | undefined, isAdmin: boolean, recentText = ''): string {
-  if (isAdmin) return [WHATS_NEW_ADMIN, COMMON, FEATURE_TOUR, ACTIONS, ADMIN, BUSINESS, STUDENT, PERSONAL, plansFile(), plansGuideFile(), AUTO_PILOT, roseShopsFile(true), SITE_TOUR, SITE_STUDIO, premiumFile(), STORE_BUILDER, ORDER_SHIELD].join('\n\n');
+  if (isAdmin) return [WHATS_NEW_ADMIN, COMMON, FEATURE_TOUR, CAN_DO_INTRO, CAN_DO_PERSONAL, CAN_DO_STUDENT, CAN_DO_BUSINESS, ADMIN_PITCH, ACTIONS, ADMIN, BUSINESS, STUDENT, PERSONAL, plansFile(), plansGuideFile(), AUTO_PILOT, roseShopsFile(true), SITE_TOUR, SITE_STUDIO, premiumFile(), STORE_BUILDER, ORDER_SHIELD].join('\n\n');
   const own = mode === 'business' ? BUSINESS : mode === 'student' ? STUDENT : PERSONAL;
   const t = recentText || '';
   // without any recent text (first message) keep everything, so nothing is missing
@@ -40,7 +45,12 @@ export function getRoseGuide(mode: string | null | undefined, isAdmin: boolean, 
   return [
     COMMON,
     // Nov 30 (owner): what ROSE gives, short list first then one bar in detail
-    all || /কী কী|কি কি|ফিচার|feature|কী পাবো|কি পাবো|কী আছে|কি আছে|কী কাজ|কি কাজ|বার|bar|বাটন|button|কী করতে পারো|কি করতে পারো/i.test(t) ? FEATURE_TOUR : '',
+    all || ASKS_FEATURES.test(t) ? FEATURE_TOUR : '',
+    // Nov 30 (owner): "তুমি কী করতে পারো" — own mode first; another mode only when it is named
+    all || ASKS_CAN_DO.test(t) ? [CAN_DO_INTRO, own === BUSINESS ? CAN_DO_BUSINESS : own === STUDENT ? CAN_DO_STUDENT : CAN_DO_PERSONAL].join('\n') : '',
+    ASKS_CAN_DO.test(t) && own !== PERSONAL && /পার্সোনাল|personal|ব্যক্তিগত/i.test(t) ? CAN_DO_PERSONAL : '',
+    ASKS_CAN_DO.test(t) && own !== STUDENT && /স্টুডেন্ট|student|ছাত্র|পড়াশোনা/i.test(t) ? CAN_DO_STUDENT : '',
+    ASKS_CAN_DO.test(t) && own !== BUSINESS && /বিজনেস|business|ব্যবসা/i.test(t) ? CAN_DO_BUSINESS : '',
     ACTIONS,
     own,
     all || WANTS_PLANS.test(t) ? plansFile() : 'PLANS, PREMIUM, STORE: ask ROSE about plans, prices, Premium or a website and the details come.',
