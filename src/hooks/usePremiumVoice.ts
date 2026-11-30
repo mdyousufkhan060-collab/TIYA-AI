@@ -101,6 +101,24 @@ interface Options {
   onCredits?: (voiceLeft: number | null, textLeft: number | null) => void;
 }
 
+/** Nov 30 (owner): "ইউটিউবে … গান চালাও / ছাড়ো / বাজাও / শোনাও" — a request to PLAY (mic slips like "চালো", "সারো" too) */
+export function wantsYoutubePlay(t: string): boolean {
+  const s = t.toLowerCase();
+  const yt = /ইউটিউব|ইউটুব|এউটিউব|যুটুবে|ইউ টিউব|youtube|you tube/.test(s);
+  const song = /গান|গানটা|সং|song|music|মিউজিক|ভিডিও|video/.test(s);
+  const play = /চালাও|চালো|চালান|চালিয়ে|ছাড়ো|ছাড়|ছাড়ো|ছাড়|সারো|বাজাও|বাজা|শোনাও|শুনাও|শুনতে চাই|প্লে|play|দাও|দেও|লাগাও|আরেকটা|অন্যটা|পরের/.test(s);
+  return (yt && (song || play)) || (song && /চালাও|ছাড়ো|ছাড়ো|বাজাও|শোনাও|শুনাও|প্লে|play|আরেকটা|অন্যটা|পরের/.test(s) && !/লিখে|লেখো|বানাও|কবিতা/.test(s));
+}
+/** what to search: a song in quotes in ROSE's reply, else his words without the command words, else a popular song */
+export function playQuery(input: string, reply: string): string {
+  const q = (reply.match(/["“'‘]([^"”'’]{2,60})["”'’]/) || [])[1];
+  const artist = (reply.match(/([\u0980-\u09FFA-Za-z ]{2,30})(?:-এর|এর|ের)\s+(?:জনপ্রিয়\s+)?গান/) || [])[1];
+  if (q) return `${q}${artist ? ` ${artist.replace(/ইউটিউবে|youtube|এ\s|তো|এই/gi, ' ').replace(/\s+/g, ' ').trim()}` : ''} song`.trim();
+  const DROP = /^(রোজ|রওজ|rose|আই|তুমি|তোমার|আমাকে|আমার|পছন্দের?|একটা|একটি|ইউটিউবে?|ইউটুবে|এউটিউবে|যুটুবে|youtube|এ|এর|গান|গানটা|সং|চালাও|চালো|চালিয়ে|ছাড়ো|ছাড়ো|সারো|বাজাও|শোনাও|শুনাও|দাও|প্লে|play|প্লিজ|একটু|তো|না|ভালো|লাগে|আরেকটা|অন্যটা|পরের)[,।!?]*$/i;
+  const own = input.split(/\s+/).filter((w) => w && !DROP.test(w)).join(' ').trim();
+  return own.length >= 3 ? `${own} song` : 'জনপ্রিয় বাংলা গান';
+}
+
 /** A question about the world right now (news, prices, weather, scores), not a phone job */
 export function wantsWebAnswer(t: string): boolean {
   const s = t.toLowerCase();
@@ -309,11 +327,16 @@ export function usePremiumVoice(opts: Options) {
       const parsed = extractActionFromText(res.text || '');
       if (!action) action = parsed.action;
       // a question must never become "open Google": answer it from the server's web search and say it instead
-      if (!note && !web && action && (action.action === 'web_search' || (action.action === 'open_app' && /google|chrome|browser|ব্রাউজার|গুগল/i.test(String((action as { app?: string }).app || ''))))) {
+      // Nov 30 (owner: "বলে চালাচ্ছি, কিন্তু ইউটিউবে যায় না"): a YouTube / music / Facebook-person / TikTok / Messenger
+      // search is a PHONE job (AppFinder plays it) — only a Google / news / web search becomes a spoken web answer
+      if (!note && !web && action && ((action.action === 'web_search' && !/^(youtube|youtube_next|music|fb_people|tiktok|messenger|facebook|maps|directions|demo|store)$/.test(String((action as { site?: string }).site || ''))) || (action.action === 'open_app' && /google|chrome|browser|ব্রাউজার|গুগল/i.test(String((action as { app?: string }).app || ''))))) {
         await runTurn(input, false, true);
         return;
       }
       const reply = (parsed.cleanText || '').replace(/`[^`]*`/g, '').replace(/\{[\s\S]*\}\s*$/, '').trim();
+      // Nov 30 (owner): he asked to PLAY something on YouTube / a song, the model only SAID "চালিয়ে দিচ্ছি" and called
+      // nothing → ROSE plays it herself: the song named in her reply ("…") or in his words, else a popular Bangla song
+      if (!action && !note && wantsYoutubePlay(input)) action = { action: 'web_search', site: /আরেকটা|অন্যটা|পরের|ভালো লাগে না|next|another/i.test(input) ? 'youtube_next' : 'youtube', query: playQuery(input, reply) } as PhoneAction;
       // the model wrote the phone steps as words ("facebook খোলা হচ্ছে… screen items…") instead of calling the tool:
       // ask once more, telling it to really call the tool
       if (!action && fakeRef.current < 1 && /খোলা হচ্ছে|screen items|tap item|scroll (down|up)|open latest post comments|reply all comments/i.test(res.text || '')) {
