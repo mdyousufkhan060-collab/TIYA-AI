@@ -1,5 +1,5 @@
 /**
- * LOCKED (owner MD YOUSUF KHAN, Nov 30 2026): ROSE PREMIUM · YEARLY for users, at the top of Settings → 08 PREMIUM.
+ * LOCKED (owner MD YOUSUF KHAN, Nov 30 2026): ROSE PREMIUM · YEARLY for users, at the top of Settings → 07 PREMIUM.
  * Shows what Premium gives, days left, START FREE TRIAL (once per Gmail) and BUY (bKash / Nagad / Rocket + TrxID →
  * Admin 05 › 5.1 checks it). AI is NOT included: it still runs on the user's own free key or bought credits.
  * Its own file, so nothing else changes it.

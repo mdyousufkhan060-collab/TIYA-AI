@@ -154,7 +154,7 @@ export const PremiumPage: React.FC<PremiumPageProps> = ({ profile, isAdmin = fal
   ];
 
   return (
-    <SettingsShell title="08 PREMIUM" onBack={onBack}>
+    <SettingsShell title="07 PREMIUM" onBack={onBack}>
       <div className="space-y-3 pb-3">
         {/* LOCKED (owner, Nov 30): ROSE PREMIUM · YEARLY (app features; AI still on own key / credits) */}
         <YearlyPremiumCard />

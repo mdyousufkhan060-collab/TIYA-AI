@@ -53,7 +53,7 @@ const SWITCHES: Array<[string, string, string]> = [
   ['store_footer_made_with_rose', 'MADE WITH ROSE IN STORE FOOTER', 'Master switch for ALL stores. To hide it for one store only, open 05 PREMIUM & PLANS › 5.3 WEBSITE PLANS & ACCESS and use the switch under that store.'],
   ['store_admin_rose_card', 'ROSE SUPPORT CARD IN STORE ADMIN', 'Big ROSE card at the top of every store owner’s admin, with your numbers and WhatsApp.'],
   ['app_rose_card', 'ROSE SUPPORT CARD IN THE APP', 'ROSE card at the top of Settings for every Personal, Student and Business user.'],
-  ['site_community', 'ROSE COMMUNITY ON MYROSEBD.COM', 'Real user counts and side-scrolling cards on the homepage. Photos and names only for users who switched it on in 07 MY ACCOUNT.'],
+  ['site_community', 'ROSE COMMUNITY ON MYROSEBD.COM', 'Real user counts and side-scrolling cards on the homepage. Photos and names only for users who switched it on in MY ACCOUNT.'],
 ];
 const LINKS: Array<[string, string, string]> = [
   ['apk_url', 'ANDROID APK LINK', 'https://www.myrosebd.com/rose.apk'],

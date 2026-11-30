@@ -1,7 +1,7 @@
 /**
  * LOCKED (owner MD YOUSUF KHAN, Nov 30 2026 — approved Community-mockup): ROSE COMMUNITY on myrosebd.com only.
  * Real counts (total, Personal, Student, Business, Premium, Android app) and side-scrolling cards. A photo and short
- * name show ONLY for users who switched on SHOW ME IN ROSE COMMUNITY (07 MY ACCOUNT, off by default); everyone else is
+ * name show ONLY for users who switched on SHOW ME IN ROSE COMMUNITY (MY ACCOUNT, off by default); everyone else is
  * "<city> থেকে একজন". Data: rpc rose_community (migration rose_community). On/off: Admin › 09 SITE SWITCHES.
  * Never on customers' shop sites. Its own file, so nothing else changes it.
  */
@@ -59,7 +59,7 @@ export const RoseCommunity: React.FC = () => {
           </HScroll>
         </div>
       )}
-      <p className="mt-2 text-[11px] text-slate-500">ছবি আর নাম শুধু যারা নিজে রাজি হয়েছেন (ROSE › 07 MY ACCOUNT › SHOW ME IN ROSE COMMUNITY)।</p>
+      <p className="mt-2 text-[11px] text-slate-500">ছবি আর নাম শুধু যারা নিজে রাজি হয়েছেন (ROSE › MY ACCOUNT › SHOW ME IN ROSE COMMUNITY)।</p>
     </section>
   );
 };
@@ -94,7 +94,7 @@ export function pingCommunity(): void {
     .then((j: { city?: string }) => supabase.rpc('community_ping', { p_platform: platform, p_city: j?.city || '' }));
 }
 
-/** 07 MY ACCOUNT: SHOW ME IN ROSE COMMUNITY (off by default) */
+/** MY ACCOUNT: SHOW ME IN ROSE COMMUNITY (off by default) */
 export const CommunityToggle: React.FC = () => {
   const [on, setOn] = useState<boolean | null>(null);
   useEffect(() => {

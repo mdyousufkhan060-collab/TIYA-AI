@@ -1,8 +1,8 @@
 /**
  * LOCKED (owner MD YOUSUF KHAN, Nov 30 2026 — approved Beta-mockup):
- * - HelpFeedbackPage: Settings › 10 HELP & FEEDBACK — REPORT A PROBLEM (same sheet as the chat ⚑), JOIN TESTER GROUP
+ * - HelpFeedbackPage: Settings › 08 HELP & FEEDBACK — REPORT A PROBLEM (same sheet as the chat ⚑), JOIN TESTER GROUP
  *   (Messenger, link from Admin), ROSE SUPPORT (call / WhatsApp).
- * - AppUpdatePage: Settings › 11 APP UPDATE — this phone's version, the newest one, WHAT'S NEW, UPDATE NOW / CHECK.
+ * - AppUpdatePage: Settings › 09 APP UPDATE — this phone's version, the newest one, WHAT'S NEW, UPDATE NOW / CHECK.
  * - UpdatePopup: once per new version, when ROSE opens on Android and a newer APK is set in Admin (LATER hidden if urgent).
  * - AdminBeta: Admin › BETA & UPDATE — version, APK link, notes, urgent, tester group link + numbers.
  * Its own file, so nothing else changes it.

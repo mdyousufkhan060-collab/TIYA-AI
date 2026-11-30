@@ -11,7 +11,7 @@ import { OwnerTeamCard } from '../workspace/OwnerTeamCard';
 type U = { email: string; name: string; photo: string };
 let cache: U | null = null;
 
-export const AccountCard: React.FC<{ admin?: boolean }> = ({ admin }) => {
+export const AccountCard: React.FC<{ admin?: boolean; onOpen?: () => void }> = ({ admin, onOpen }) => {
   const [u, setU] = useState<U | null>(cache);
   const [show, setShow] = useState(false);
   // Nov 30 8:10 PM (owner): a website owner's card opens TEAM ACCESS here too (who was given access, ON / OFF)
@@ -36,8 +36,8 @@ export const AccountCard: React.FC<{ admin?: boolean }> = ({ admin }) => {
   if (!u) return null;
   if (storeId) return (
     <>
-      <OwnerTeamCard storeId={storeId} onAdd={() => setGoStaff(true)} />
-      {goStaff && <p className="mt-1.5 text-[11.5px] font-bold text-pink-600 dark:text-pink-300">নতুন কাউকে যোগ করতে: 09 WORKSPACE › 06 MY STAFF</p>}
+      <OwnerTeamCard storeId={storeId} onAdd={() => setGoStaff(true)} onAccount={onOpen} />
+      {goStaff && <p className="mt-1.5 text-[11.5px] font-bold text-pink-600 dark:text-pink-300">নতুন কাউকে যোগ করতে: 08 WORKSPACE › 06 MY STAFF</p>}
     </>
   );
   return (
@@ -47,12 +47,14 @@ export const AccountCard: React.FC<{ admin?: boolean }> = ({ admin }) => {
       ) : (
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-amber-200 bg-gradient-to-br from-orange-400 to-amber-500 text-[15px] font-extrabold text-white">{(u.name || u.email)[0].toUpperCase()}</span>
       )}
-      <span className="min-w-0 flex-1 leading-tight">
+      <span className="min-w-0 flex-1 leading-tight" role={onOpen ? 'button' : undefined} onClick={onOpen} style={onOpen ? { cursor: 'pointer' } : undefined}>
         <b className="block truncate text-[13.5px] uppercase text-[#1e1b3a] dark:text-slate-100">{u.name || u.email.split('@')[0]}{admin ? ' · ADMIN' : ''}</b>
         <small className="flex items-center gap-1 truncate text-[11.5px] text-[#6b5160] dark:text-slate-400">
           G · {show ? u.email : maskEmail(u.email)}
-          <button type="button" onClick={() => setShow((v) => !v)} aria-label="Show Gmail" className="text-emerald-600">👁</button>
+          <button type="button" onClick={(e) => { e.stopPropagation(); setShow((v) => !v); }} aria-label="Show Gmail" className="text-emerald-600">👁</button>
         </small>
+        {/* LOCKED (owner OK, Nov 30 8:20 PM · Account-merge-mockup): the card opens MY ACCOUNT (password, community, delete) */}
+        {onOpen && <small className="block text-[10.5px] font-bold text-pink-600 dark:text-pink-300">চাপ দিলে: পাসওয়ার্ড · অ্যাকাউন্ট ›</small>}
       </span>
       <button type="button" onClick={() => void supabase.auth.signOut()} className="shrink-0 rounded-[10px] border-[1.5px] border-rose-200 px-2.5 py-1.5 text-[12px] font-extrabold text-rose-700 dark:border-rose-500/40 dark:text-rose-300" data-testid="account-logout">
         ⎋ লগআউট

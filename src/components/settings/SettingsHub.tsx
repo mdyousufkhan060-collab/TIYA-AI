@@ -157,7 +157,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
             ...mainItems,
             ...(myTasks.total > 0 ? [{ num: '', id: 'team_list' as SettingsPageId, title: 'MY TASK LIST', value: `${myTasks.done}/${myTasks.total}` }] : []),
             { num: '', id: 'privacy_controls' as SettingsPageId, title: 'PRIVACY CONTROLS', value: undefined as string | undefined },
-            { num: '', id: 'my_account' as SettingsPageId, title: 'MY ACCOUNT', value: userEmail || undefined },
+            // LOCKED (owner OK, Nov 30 8:20 PM): no MY ACCOUNT bar — the Gmail card at the bottom opens it
             workspaceItem,
             // LOCKED (owner, Nov 30 — approved Beta-mockup): HELP & UPDATE group (components/beta/BetaPages.tsx)
             { num: '', id: 'help_feedback' as SettingsPageId, title: 'HELP & FEEDBACK', value: 'REPORT · GROUP' as string | undefined },
@@ -192,7 +192,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                 );
               })}
               {/* LOCKED (owner, Nov 30 7:36 PM): Gmail account card under all the bars (AccountCard.tsx) */}
-              <AccountCard admin={isAdmin} />
+              {!only && <AccountCard admin={isAdmin} onOpen={() => onOpenPage('my_account')} />}
             </div>
           );
         })()}

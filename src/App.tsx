@@ -2057,6 +2057,13 @@ export default function App() {
     });
   }, [isSiteOwner, isAdmin, profileLoaded, profile, siteModeFailed]);
 
+  const [gateTimedOut, setGateTimedOut] = useState(false);
+  useEffect(() => {
+    setGateTimedOut(false);
+    if (!session?.user?.id) return;
+    const t = window.setTimeout(() => setGateTimedOut(true), 8000);
+    return () => window.clearTimeout(t);
+  }, [session?.user?.id]);
   // Admin goes straight in. Everyone else picks Personal/Student/Business (+ age) once.
   const needsOnboarding =
     Boolean(session?.user) &&
@@ -2067,6 +2074,14 @@ export default function App() {
     !(isSiteOwner && !siteModeFailed) &&
     Boolean(profile) &&
     !profile?.onboarding_done;
+  // LOCKED (owner, Nov 30 2026 8:20 PM: "Gmail দিয়ে লগইন করার সাথে সাথেই Personal/Student/Business, তারপর বয়স, তারপর
+  // ROSE"): until the account checks are back, a new user sees a short loading screen — never the app first and the
+  // mode / age questions later. At most 8 s (a slow network never blocks the app).
+  const gateWaiting =
+    Boolean(session?.user) &&
+    !isAdmin &&
+    !gateTimedOut &&
+    (!profileLoaded || isShopStaff === null || isSiteOwner === null);
   const needsAgeCheck =
     Boolean(session?.user) &&
     profileLoaded &&
@@ -2308,6 +2323,10 @@ export default function App() {
           </div>
         ) : !session ? (
           <LoginScreen />
+        ) : gateWaiting ? (
+          <div className="flex flex-1 items-center justify-center text-xs text-slate-500 dark:text-slate-400" data-testid="account-gate">
+            আপনার অ্যাকাউন্ট দেখা হচ্ছে…
+          </div>
         ) : pwResetOpen ? (
           <ForgotPasswordFlow initialStep="newpass" initialEmail={session.user.email || ''} onBack={() => undefined} />
         ) : needsOnboarding ? (

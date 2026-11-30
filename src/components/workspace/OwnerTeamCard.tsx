@@ -12,7 +12,7 @@ import { maskEmail } from '../site/GoogleAccount';
 type Staff = { email: string; role: string; suspended: boolean; money_access: boolean; name?: string; pic?: string };
 const ROLE_COL: Record<string, string> = { manager: '#2563eb', moderator: '#7c3aed', support: '#059669' };
 
-export const OwnerTeamCard: React.FC<{ storeId: string; onAdd: () => void }> = ({ storeId, onAdd }) => {
+export const OwnerTeamCard: React.FC<{ storeId: string; onAdd: () => void; onAccount?: () => void }> = ({ storeId, onAdd, onAccount }) => {
   const [me, setMe] = useState<{ email: string; name: string; photo: string } | null>(null);
   const [open, setOpen] = useState(false);
   const [list, setList] = useState<Staff[]>([]);
@@ -64,6 +64,9 @@ export const OwnerTeamCard: React.FC<{ storeId: string; onAdd: () => void }> = (
         <button type="button" onClick={() => void supabase.auth.signOut()} className="shrink-0 rounded-[10px] border-[1.5px] border-rose-200 px-2.5 py-1.5 text-[12px] font-extrabold text-rose-700 dark:border-rose-500/40 dark:text-rose-300">⎋ লগআউট</button>
       </div>
 
+      {onAccount && (
+        <button type="button" onClick={onAccount} className="mt-2 w-full rounded-[10px] bg-pink-50 py-1.5 text-[12px] font-extrabold text-pink-700 dark:bg-pink-500/10 dark:text-pink-300" data-testid="owner-account-open">🔑 পাসওয়ার্ড · অ্যাকাউন্ট ›</button>
+      )}
       {open && (
         <div className="mt-2.5 border-t border-dashed border-slate-300 pt-2.5 dark:border-slate-600">
           <div className="mb-1.5 flex justify-between text-[12px] font-extrabold text-teal-600 dark:text-teal-300">
