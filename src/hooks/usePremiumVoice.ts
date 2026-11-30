@@ -1334,9 +1334,9 @@ export function usePremiumVoice(opts: Options) {
           stepsRef.current = 0;
           // Nov 30 7:25 PM (owner: "অনেক হৃদয় আছে, না বলে একটায় ঢুকে গেছে, তারপর চুপ"): after a Facebook person search
           // ROSE says what happened and asks which one, then listens
-          if (mediaSiteRef.current === 'fb_people') {
+          if (mediaSiteRef.current === 'fb_people' || mediaSiteRef.current === 'messenger') {
             mediaSiteRef.current = '';
-            void speakLine('ফেসবুকে খুঁজে দিয়েছি। একজন থাকলে প্রোফাইল খুলে দিয়েছি; কয়েকজন থাকলে তালিকা পর্দায় আছে — কোনটা খুলবো বলুন, যেমন "দুই নম্বরটা" বা পুরো নাম।').then(() => { if (activeRef.current) listen(); });
+            void speakLine('খুঁজে দিয়েছি, নামের তালিকা পর্দায় আছে। কোনটা খুলবো বলুন — যেমন "প্রথমটা", "দুই নম্বরটা" বা পুরো নাম।').then(() => { if (activeRef.current) listen(); });
             return;
           }
           listen();
