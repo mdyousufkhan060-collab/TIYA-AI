@@ -25,7 +25,12 @@ export const preloadDenoise = () => void loadRnnoise();
 export type Denoiser = { process: (data: Float32Array) => Float32Array; vad: () => number; destroy: () => void };
 
 /** a streaming noise filter: give any length of 48 kHz sound, get the same length back (cleaned, ~10 ms later) */
+/** Nov 30 2026 7:00 PM (owner: "ভয়েস আরো খারাপ হইছে"): the AI filter cut parts of his words, so it is OFF until it is
+ * tuned and tested on his phone. true = on. Everything else works the same without it. */
+export const DENOISE_ON = false;
+
 export async function makeDenoiser(rate: number): Promise<Denoiser | null> {
+  if (!DENOISE_ON) return null;
   if (rate !== 48000) return null;
   const rn = await loadRnnoise();
   if (!rn) return null;

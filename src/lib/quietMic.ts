@@ -110,7 +110,8 @@ export async function openQuietMic(
   lp.type = 'lowpass';
   // Nov 30 2026: 7.6 kHz (was 4 kHz) — স, শ, ছ, চ live above 4 kHz; cutting them made ROSE mishear Bengali words.
   // The AI noise filter now removes the hiss, so the whole voice band can pass.
-  lp.frequency.value = 7600;
+  // Nov 30 7:00 PM: back to 4 kHz (the setting his words were heard well with) while the AI filter is off
+  lp.frequency.value = 4000;
   src.connect(hp);
   hp.connect(lp);
   lp.connect(proc);
