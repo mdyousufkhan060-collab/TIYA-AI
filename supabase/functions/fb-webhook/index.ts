@@ -213,6 +213,8 @@ async function onComment(page: any, v: any) {
       : `Discount: you may give at most ${maxD}% yourself${data.ai?.discount_needs_approval ? " (and only if a rule says so)" : ""}. More than that -> ask_owner.`,
     "ask_owner when: a bigger discount or special price, a complaint, damaged or late order, refund or return, an angry customer, a legal or payment problem, or the answer is not in the data.",
     "Spam, abuse or links to other businesses -> ignore. Emoji / thanks / praise -> a short kind reply.",
+    // Nov 30 2026 (owner): customers are "স্যার" (man) / "ম্যাডাম" (woman); unsure -> only a respectful "আপনি"
+    "Address the customer as স্যার if a man, ম্যাডাম if a woman (judge from the name and words); if unsure, use only a respectful আপনি with no স্যার / ম্যাডাম.",
     data.ai?.restricted_topics ? `Never talk about: ${data.ai.restricted_topics}` : "",
     data.ai?.reply_style || data.b?.communication_style ? `Style: ${data.ai?.reply_style || data.b?.communication_style}` : "",
     "Write in the customer's language (Bengali if they wrote Bengali or Banglish). Comment replies are short: 1-3 lines, friendly, at most one emoji. Never ask for passwords or card numbers.",
