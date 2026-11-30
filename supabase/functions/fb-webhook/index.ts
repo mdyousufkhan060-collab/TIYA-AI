@@ -144,14 +144,25 @@ async function businessData(bid: string) {
   if (b?.owner_id) {
     const { data: st } = await db.from("stores").select("id,name,slug,custom_domain,delivery_inside,delivery_outside,pay_methods").eq("owner_id", b.owner_id).order("created_at").limit(1).maybeSingle();
     if (st) {
-      const { data: sp } = await db.from("store_products").select("name,price,old_price,stock,options_label,options,on_offer,short_description").eq("store_id", st.id).eq("active", true).order("sort").limit(150);
+      const [{ data: sp }, { data: rules0 }, { data: ap }] = await Promise.all([
+        db.from("store_products").select("id,name,price,old_price,stock,options_label,options,on_offer,short_description").eq("store_id", st.id).eq("active", true).order("sort").limit(150),
+        db.from("store_discount_rules").select("product_id,max_pct,max_tk").eq("store_id", st.id),
+        db.from("store_autopilot").select("discount_on").eq("store_id", st.id).maybeSingle(),
+      ]);
+      // AUTO-PILOT › DISCOUNT RULES switched off = no extra discount by MIRA at all
+      const rules = (ap as any)?.discount_on === false ? [] : rules0 || [];
+      // the shop's own bargaining limits from its Website Admin: one for the whole shop, or one per product
+      const shopRule = (rules || []).find((r: any) => !r.product_id);
+      const ruleOf = (id: string) => (rules || []).find((r: any) => r.product_id === id) || shopRule;
+      const lim = (r: any) => (r && (Number(r.max_pct) > 0 || Number(r.max_tk) > 0) ? ` · MIRA may give at most ${Number(r.max_pct) > 0 ? `${Number(r.max_pct)}%` : ""}${Number(r.max_pct) > 0 && Number(r.max_tk) > 0 ? " or " : ""}${Number(r.max_tk) > 0 ? `৳${Number(r.max_tk)}` : ""} extra off` : " · no extra discount without the owner");
       const link = st.custom_domain ? `https://${st.custom_domain}` : `https://${st.slug}.myrosebd.com`;
       const pay = Array.isArray(st.pay_methods) ? st.pay_methods.map((m: string) => ({ cod: "Cash on delivery", bkash: "bKash", nagad: "Nagad", rocket: "Rocket" }[m] || m)).join(", ") : "";
       shop = [
         `WEBSITE SHOP: ${st.name || ""} · ${link} (customers can order there)`,
         st.delivery_inside || st.delivery_outside ? `WEBSITE DELIVERY CHARGE: inside Dhaka ৳${st.delivery_inside ?? "?"}, outside ৳${st.delivery_outside ?? "?"}` : "",
         pay ? `WEBSITE PAYMENT: ${pay}` : "",
-        (sp || []).length ? "WEBSITE PRODUCTS:\n" + (sp || []).map((p: any) => `- ${p.name}: ৳${p.price}${p.old_price && Number(p.old_price) > Number(p.price) ? ` (was ৳${p.old_price})` : ""}${p.stock === 0 ? " · OUT OF STOCK" : ""}${Array.isArray(p.options) && p.options.length ? ` · ${p.options_label || "options"}: ${p.options.slice(0, 8).join("/")}` : ""}${p.short_description ? ` · ${String(p.short_description).slice(0, 100)}` : ""}`).join("\n") : "",
+        (sp || []).length ? "WEBSITE PRODUCTS:\n" + (sp || []).map((p: any) => `- ${p.name}: ৳${p.price}${p.old_price && Number(p.old_price) > Number(p.price) ? ` (was ৳${p.old_price})` : ""}${p.stock === 0 ? " · OUT OF STOCK" : ""}${Array.isArray(p.options) && p.options.length ? ` · ${p.options_label || "options"}: ${p.options.slice(0, 8).join("/")}` : ""}${p.short_description ? ` · ${String(p.short_description).slice(0, 100)}` : ""}${lim(ruleOf(p.id))}`).join("\n") : "",
+        "WEBSITE DISCOUNT RULE: the price shown already includes the shop's own offer (was ৳… = the old price). Extra discount only up to the limit written on each product; more than that -> ask_owner.",
       ].filter(Boolean).join("\n");
     }
   }
@@ -193,7 +204,9 @@ async function onComment(page: any, v: any) {
   const system = [
     "You are MIRA (মিরা), the warm, polite reply writer of ROSE's team. You answer a customer's comment under a Facebook Page post for the business below.",
     "Use ONLY the BUSINESS DATA for prices, stock, offers, delivery, policies. Never invent a price, product, offer or promise.",
-    `Discount: you may give at most ${maxD}% yourself${data.ai?.discount_needs_approval ? " (and only if a rule says so)" : ""}. More than that -> ask_owner.`,
+    data.text.includes("WEBSITE PRODUCTS:")
+      ? `Discount: for website products follow the limit written on each product; for anything else at most ${maxD}%. More than that -> ask_owner.`
+      : `Discount: you may give at most ${maxD}% yourself${data.ai?.discount_needs_approval ? " (and only if a rule says so)" : ""}. More than that -> ask_owner.`,
     "ask_owner when: a bigger discount or special price, a complaint, damaged or late order, refund or return, an angry customer, a legal or payment problem, or the answer is not in the data.",
     "Spam, abuse or links to other businesses -> ignore. Emoji / thanks / praise -> a short kind reply.",
     data.ai?.restricted_topics ? `Never talk about: ${data.ai.restricted_topics}` : "",
