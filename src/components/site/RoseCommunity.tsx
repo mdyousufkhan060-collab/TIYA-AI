@@ -7,6 +7,7 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
+import { HScroll } from '../ui/HScroll';
 
 type Card = { name: string | null; photo: string | null; shown: boolean; city: string | null; mode: string; premium: boolean; runs: string };
 type Data = { on: boolean; stats?: Record<string, number>; cards?: Card[] };
@@ -26,7 +27,6 @@ export const RoseCommunity: React.FC = () => {
     ['TOTAL USERS', s.total, '#f472b6'], ['PERSONAL', s.personal, '#38bdf8'], ['STUDENT', s.student, '#a78bfa'],
     ['BUSINESS', s.business, '#fbbf24'], ['PREMIUM', s.premium, '#34d399'], ['ANDROID APP', s.android, '#22d3ee'],
   ];
-  const move = (dir: number) => row.current?.scrollBy({ left: dir * 360, behavior: 'smooth' });
   return (
     <section id="community" className="mx-auto max-w-6xl px-5 pb-16 lg:px-10">
       <p className="text-xs font-bold tracking-[0.3em] text-pink-300">ROSE COMMUNITY</p>
@@ -42,7 +42,7 @@ export const RoseCommunity: React.FC = () => {
       </div>
       {(d.cards || []).length > 0 && (
         <div className="relative mt-5">
-          <div ref={row} className="flex snap-x gap-3 overflow-x-auto pb-2 [scrollbar-width:none]">
+          <HScroll innerRef={row} className="flex snap-x gap-3 overflow-x-auto pb-2 [scrollbar-width:none]">
             {(d.cards || []).map((c, i) => (
               <div key={i} className="w-40 flex-none snap-start rounded-2xl border border-white/10 bg-[#111827] px-2.5 py-4 text-center">
                 <div className="relative mx-auto flex h-[72px] w-[72px] items-center justify-center rounded-full text-2xl font-extrabold text-white" style={{ background: c.shown ? BG[i % BG.length] : '#334155' }}>
@@ -56,9 +56,7 @@ export const RoseCommunity: React.FC = () => {
                 <p className="mt-1.5 text-[10.5px] text-slate-400">{c.runs}</p>
               </div>
             ))}
-          </div>
-          <button type="button" aria-label="Left" onClick={() => move(-1)} className="absolute -left-3 top-1/2 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#070b14] text-pink-300 md:flex">‹</button>
-          <button type="button" aria-label="Right" onClick={() => move(1)} className="absolute -right-3 top-1/2 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#070b14] text-pink-300 md:flex">›</button>
+          </HScroll>
         </div>
       )}
       <p className="mt-2 text-[11px] text-slate-500">ছবি আর নাম শুধু যারা নিজে রাজি হয়েছেন (ROSE › 07 MY ACCOUNT › SHOW ME IN ROSE COMMUNITY)।</p>

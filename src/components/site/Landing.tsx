@@ -23,6 +23,7 @@ import { useDevelopers } from './DevelopersPage';
 import { YouTubeCard, useTutorialVideos } from '../TutorialVideos';
 import { SiteReviews } from './SiteReviews';
 import { RoseCommunity } from './RoseCommunity';
+import { HScroll } from '../ui/HScroll';
 
 /** Public website for ROSE (myrosebd.com). The app itself lives at /app. */
 
@@ -207,7 +208,7 @@ export const Landing: React.FC = () => {
             {signedIn ? 'OPEN ROSE' : 'GET STARTED'}
           </a>
         </div>
-        <div ref={chipsRef} className="mx-auto flex max-w-[1760px] gap-2 overflow-x-auto px-5 lg:px-10 pb-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:justify-center">
+        <HScroll innerRef={chipsRef} className="mx-auto flex max-w-[1760px] gap-2 overflow-x-auto px-5 lg:px-10 pb-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:justify-center">
           {nav.map(([l, id]) => (
             <button
               key={id}
@@ -219,7 +220,7 @@ export const Landing: React.FC = () => {
               {l}
             </button>
           ))}
-        </div>
+        </HScroll>
       </header>
 
       {/* HERO */}
@@ -337,7 +338,7 @@ export const Landing: React.FC = () => {
               </div>
             ))}
           </div>
-          <div className="-mx-5 mt-6 flex gap-3 overflow-x-auto px-5 lg:-mx-10 lg:px-10 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <HScroll className="-mx-5 mt-6 flex gap-3 overflow-x-auto px-5 lg:-mx-10 lg:px-10 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {([['foodbazaar', '🍔', 'Food', 'photo-1568901346375-23c9450c58cd'], ['fashionhub', '👕', 'Fashion', 'photo-1521572163474-6864f9cf17ab'], ['sotadari', '🛒', 'Grocery', 'photo-1488459716781-31db52582fe9'], ['shopshotoi', '🛍️', 'Market', 'photo-1788458131906-d0878ba5fa4d'], ['homenest', '🛋️', 'Furniture', 'photo-1583847268964-b28dc8f51f92'], ['medicare', '💊', 'Pharmacy', 'photo-1607874963930-2edecc67a25a'], ['printpack', '📦', 'Packaging', 'photo-1621252756235-7f37e5e5125e'], ['glowbeauty', '💄', 'Beauty', 'photo-1596462502278-27bfdc403348'], ['gadgetzone', '📱', 'Electronics', 'photo-1783890848515-c0dc28b25ef2'], ['noorislamic', '🕌', 'Islamic', 'photo-1587617425953-9075d28b8c46'], ['boighor', '📚', 'Books', 'photo-1495446815901-a7297e633e8d'], ['cakehouse', '🎂', 'Cake & Gifts', 'photo-1606983340126-99ab4feaa64a']] as Array<[string, string, string, string]>).map(([k, ic, l, ph]) => (
               <div key={k} className="w-[64vw] max-w-[300px] shrink-0 overflow-hidden rounded-[10px] border border-white/[0.1] bg-[#0d1117] sm:w-72 lg:w-[300px]">
                 {/* a product photo of that demo shop, so each card shows what the website sells */}
@@ -352,7 +353,7 @@ export const Landing: React.FC = () => {
                 </div>
               </div>
             ))}
-          </div>
+          </HScroll>
           {/* LOCKED (owner, Nov 29 4:15 PM): side by side on a phone, filling the width */}
           <div className="mt-6 grid grid-cols-[1.5fr_1fr] gap-2.5 sm:flex sm:flex-wrap sm:gap-3">
             <a href="/start" className={btnMain + ' w-full px-2 text-[12.5px] sm:w-auto sm:px-6 sm:text-sm'}>Start 10-day free trial <ArrowRight className="h-4 w-4" /></a>

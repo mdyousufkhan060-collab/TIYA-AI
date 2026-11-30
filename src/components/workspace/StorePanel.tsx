@@ -1,3 +1,4 @@
+import { HScroll } from '../ui/HScroll';
 import { applyAdminStudio, type AdminStudio } from '../../lib/adminStudio';
 import { AdminMenuBar, AdminMenuShop, MENU_BG, menuBtn } from './AdminMenuBars';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -1154,7 +1155,7 @@ const OrdersTab: React.FC<{ store: Store; readOnly?: boolean }> = ({ store, read
           <div><p className="text-[15px] font-bold text-emerald-300">{tk(today.filter((o) => !/^ROSE-/i.test(o.coupon || '')).reduce((a, o) => a + Number(o.discount || 0), 0))}</p><p className="text-[10.5px] text-slate-400">COUPON DISCOUNT ({today.filter((o) => !/^ROSE-/i.test(o.coupon || '') && Number(o.discount) > 0).length})</p></div>
         </div>
       )}
-      <div className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
+      <HScroll className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
         {['all', ...STATUSES].map((s) => {
           const n = orders.filter((o) => s === 'all' || o.status === s).length;
           return (
@@ -1163,7 +1164,7 @@ const OrdersTab: React.FC<{ store: Store; readOnly?: boolean }> = ({ store, read
             </button>
           );
         })}
-      </div>
+      </HScroll>
       {openOnes.length > 0 && (
         <div className="grid grid-cols-2 gap-2">
           <button type="button" className={btn + ' bg-white/10'} onClick={() => print('sticker', openOnes)}>🏷️ STICKERS ({openOnes.length})</button>
