@@ -50,10 +50,11 @@ export function openApk(url: string, version = '') {
   const st = updateNow().state;
   if (n?.updateInstall && (st === 'need_permission' || st === 'installing' || st === 'downloaded')) { n.updateInstall(); return; }
   if (n?.updateApp) { n.updateApp(url, version); return; }
-  // older Android app (12.0.2 and before): a link to our own site stays inside ROSE and nothing happens; an intent://
-  // link is handed to the phone's browser, which downloads the APK (its % shows in the phone's notification bar)
-  if (n && /^https:\/\//.test(url)) {
-    window.location.href = `intent://${url.replace(/^https:\/\//, '')}#Intent;scheme=https;action=android.intent.action.VIEW;end`;
+  // older Android app (12.0.2 and before): a link to www.myrosebd.com stays inside ROSE, and an intent:// link to it
+  // showed "Web page not available" (Dec 1). go.myrosebd.com is NOT kept inside, so the old app hands it to the phone's
+  // browser; the browser follows its redirect to the same APK on www.myrosebd.com and downloads it (% in notifications)
+  if (n && /^https:\/\/(www\.)?myrosebd\.com\//.test(url)) {
+    window.location.href = url.replace(/^https:\/\/(www\.)?myrosebd\.com\//, 'https://go.myrosebd.com/');
     return;
   }
   window.location.href = url;
