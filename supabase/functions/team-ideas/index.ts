@@ -22,16 +22,20 @@ async function loadKeys(db: any) {
   };
 }
 async function askGroq(system: string, user: string, max = 1400): Promise<string | null> {
+  // Groq retired llama-3.3 (Nov 2026): gpt-oss-120b first, qwen as backup
   for (const key of keys.groq || []) {
-    const r = await fetch(GROQ, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify({ model: "llama-3.3-70b-versatile", messages: [{ role: "system", content: system }, { role: "user", content: user }], max_tokens: max, temperature: 0.5, response_format: { type: "json_object" } }),
-      signal: AbortSignal.timeout(35000),
-    }).catch(() => null);
-    const d = r ? await r.json().catch(() => null) : null;
-    const t = d?.choices?.[0]?.message?.content?.trim();
-    if (r?.ok && t) return t;
+    for (const model of ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"]) {
+      const r = await fetch(GROQ, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+        body: JSON.stringify({ model, messages: [{ role: "system", content: system }, { role: "user", content: user }], max_tokens: Math.max(max, 3000), temperature: 0.5, response_format: { type: "json_object" } }),
+        signal: AbortSignal.timeout(35000),
+      }).catch(() => null);
+      const d = r ? await r.json().catch(() => null) : null;
+      const t = d?.choices?.[0]?.message?.content?.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+      if (r?.ok && t) return t;
+      if (r?.status === 401) break;
+    }
   }
   return null;
 }
