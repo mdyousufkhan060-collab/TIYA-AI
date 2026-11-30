@@ -15,6 +15,8 @@ let serverAllowed = true;
 export function setServerAllowed(on: boolean) {
   serverAllowed = on;
 }
+/** Dec 1: for the NOW USING line in 02 CONNECTIONS (is the ROSE server allowed for this Gmail right now?) */
+export const isServerAllowed = () => serverAllowed;
 const FREE_KEY_FAILED = 'আপনার নিজের ফ্রি key এখন উত্তর দিচ্ছে না। Settings → 02 CONNECTIONS-এ key-টা দেখুন, বা একটু পরে আবার বলুন।';
 
 export type PremiumChatMessage = { role: 'system' | 'user' | 'assistant'; content: string };

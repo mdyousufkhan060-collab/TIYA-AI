@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { isServerAllowed } from '../../lib/premium';
 import {
   AlertCircle,
   CheckCircle2,
@@ -123,7 +124,12 @@ export const ConnectionsPage: React.FC<ConnectionsPageProps> = ({
           const prem = isProfilePremium(profile);
           const textLeft = Math.max(0, profile?.premium_text_left ?? 0);
           const voiceLeft = Math.max(0, profile?.premium_voice_left ?? 0);
-          const using = isAdmin ? 'ADMIN · UNLIMITED' : ownKey ? 'FREE · YOUR OWN KEY' : prem ? 'ROSE PREMIUM' : 'NOTHING YET';
+          // Dec 1 (owner): say what really answers. Own key + server OFF = only the free key; own key + server ON =
+          // the free key first, the server as backup; no own key = admin / Premium as before.
+          const server = isServerAllowed();
+          const using = ownKey
+            ? server ? (isAdmin ? 'YOUR KEY · ADMIN BACKUP' : prem ? 'YOUR KEY · PREMIUM BACKUP' : 'FREE · YOUR OWN KEY') : 'FREE · YOUR OWN KEY'
+            : isAdmin ? 'ADMIN · UNLIMITED' : prem ? 'ROSE PREMIUM' : 'NOTHING YET';
           return (
             <>
               <div className="flex items-center justify-between rounded-[4px] border border-white/[0.08] bg-[#11151E] px-3 py-2">
