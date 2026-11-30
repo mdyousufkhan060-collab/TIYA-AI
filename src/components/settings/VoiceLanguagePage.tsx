@@ -1,3 +1,4 @@
+import { setReplyMode, useReplyMode } from '../../lib/replyMode';
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Loader2, Lock, Mic, Play, Square } from 'lucide-react';
 import {
@@ -52,6 +53,9 @@ const STYLE_INFO: Record<TiyaSettings['responseStyle'], string> = {
   Detailed: 'Full explanation',
 };
 
+const REPLY_LABEL = { both: 'Voice + Text', voice: 'Voice only', text: 'Text only' } as const;
+const REPLY_INFO = { both: 'লেখা + ভয়েস দুটোই', voice: 'শুধু মুখে বলবে, লেখা আসবে না', text: 'শুধু লেখা, ভয়েস বন্ধ (খরচ কম)' } as const;
+
 export const VoiceLanguagePage: React.FC<VoiceLanguagePageProps> = ({
   settings,
   subpage,
@@ -61,6 +65,7 @@ export const VoiceLanguagePage: React.FC<VoiceLanguagePageProps> = ({
   isMinorUser = false,
   premiumOn = false,
 }) => {
+  const replyMode = useReplyMode();
   // Voice preview state
   const [previewingVoice, setPreviewingVoice] = useState<FemaleVoiceId | null>(null);
   const [previewStatus, setPreviewStatus] = useState('');
@@ -369,6 +374,26 @@ export const VoiceLanguagePage: React.FC<VoiceLanguagePageProps> = ({
               onSelect={() => onUpdateSettings({ responseStyle: st })}
             />
           ))}
+        </div>
+      </SettingsShell>
+    );
+  }
+
+  if (subpage === 'reply_style') {
+    return (
+      <SettingsShell title="REPLY STYLE" onBack={() => onSelectSubpage(null)}>
+        <div className="space-y-1.5">
+          {(['both', 'voice', 'text'] as const).map((m, i) => (
+            <SettingsSelectBar
+              key={m}
+              badge={String(i + 1).padStart(2, '0')}
+              title={REPLY_LABEL[m]}
+              value={REPLY_INFO[m]}
+              selected={replyMode === m}
+              onSelect={() => setReplyMode(m)}
+            />
+          ))}
+          <p className="px-1 pt-2 text-[12px] leading-relaxed text-slate-400">ROSE-কে মুখে বললেও বদলায়: "শুধু টাইপ করে বলো", "শুধু মুখে বলো", "দুটোই দাও"। শেষে যেটা বলবেন বা চাপবেন, সেটাই চলবে।</p>
         </div>
       </SettingsShell>
     );
@@ -684,7 +709,9 @@ export const VoiceLanguagePage: React.FC<VoiceLanguagePageProps> = ({
     { num: '07', id: 'voice_model', title: 'VOICE MODEL', value: activeLiveModel.replace(/^gemini-/, '') },
     { num: '08', id: 'speech_speed', title: 'SPEECH SPEED', value: `${settings.speechSpeed.toFixed(2)}x` },
     { num: '09', id: 'volume', title: 'VOLUME', value: `${Math.round(settings.volume * 100)}%` },
+    // LOCKED (owner, Nov 30 2026): REPLY STYLE by hand; ROSE also changes it when told by mouth — the latest wins (replyMode.ts)
     { num: '10', id: 'mic_listening', title: 'MIC & LISTENING', value: `Sens ${settings.micListening.sensitivity.toFixed(2)}x` },
+    { num: '11', id: 'reply_style', title: 'REPLY STYLE', value: REPLY_LABEL[replyMode] },
   ];
 
   return (

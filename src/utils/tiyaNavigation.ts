@@ -582,7 +582,7 @@ export const TIYA_SETTINGS_MAP_DESCRIPTION = [
   '- Settings Hub (page="hub"):',
   '  01 ABOUT & GUIDE (page="about", subpages: health_check, how_to_use, app_info = ABOUT ROSE with developer & help)',
   '  02 CONNECTIONS (page="connections", subpages: gemini, groq)',
-  '  03 VOICE & LANGUAGE (page="voice_language", subpages: assistant_name (locked), your_name, personality, response_style, language, voice, voice_model, custom_model, chat_model_override, speech_speed, volume, mic_listening, mic_test, mic_sensitivity)',
+  '  03 VOICE & LANGUAGE (page="voice_language", subpages: assistant_name (locked), your_name, personality, response_style, language, voice, voice_model, custom_model, chat_model_override, speech_speed, volume, mic_listening, mic_test, mic_sensitivity, reply_style = REPLY STYLE)',
   '  04 PHONE CONTROL (page="phone_control", subpages: quick_actions)',
   '  05 CHATS & MEMORY (page="chats_memory")',
   '  06 PREMIUM (page="premium")',

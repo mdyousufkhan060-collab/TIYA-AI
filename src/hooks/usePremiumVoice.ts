@@ -22,6 +22,7 @@ import { onOtherVoice, sayVoiceStarted, sayVoiceStopAll } from '../lib/voiceOwne
 import { isTimeAsk, timeLine } from '../lib/timeAsk';
 import { aiAnswer, asksLater, asksVideoUpload, packOf, PUBLISH_MARK, uploadPlace, yesNo } from '../lib/videoUpload';
 import { fixHeard } from '../lib/sttFix';
+import { catchReplyMode, getReplyMode, replyModeLine, setReplyMode } from '../lib/replyMode';
 import { asksStory, KIND_BN, storyKind, teamStory, type StoryKind } from '../lib/storyTeam';
 /** "নতুনটা দাও" = the newest gallery video (number 1) — speech bends it to "নোতুন", "নুতুন" */
 const NEWEST = /নতুন|নোতুন|নুতুন|নুতন|লেটেস্ট|latest|newest|সবচেয়ে নতুন|সবচেয়ে নতুন|শেষ(ের|ে)? (তোলা|বানানো)/;
@@ -354,6 +355,12 @@ export function usePremiumVoice(opts: Options) {
         if (activeRef.current) listen();
         return;
       }
+      // LOCKED (owner, Nov 30): REPLY STYLE "শুধু লেখা" — the words are in the chat, no voice is made (replyMode.ts)
+      if (getReplyMode() === 'text') {
+        voiceCaptions.finishTyping();
+        if (activeRef.current && !pendingRef.current) listen();
+        return;
+      }
       setState('speaking');
       // fastest: the voice is streamed and starts playing with its first piece (about 0.7 s after the server starts)
       const player = pcmStreamPlayer(o.volume ?? 1, o.speechSpeed || 1);
@@ -473,6 +480,11 @@ export function usePremiumVoice(opts: Options) {
   const speakLineInner = async (line: string) => {
     const o = optsRef.current;
     // LOCKED (owner, Nov 28): her words type themselves in the chat together with her voice, never all at once first
+    // LOCKED (owner, Nov 30): REPLY STYLE "শুধু লেখা" — the line goes to the chat only, no voice (replyMode.ts)
+    if (getReplyMode() === 'text') {
+      o.onAppend('assistant', line);
+      return;
+    }
     voiceCaptions.waitTyping(line);
     o.onAppend('assistant', line);
     const rate = Math.max(0.75, Math.min(1.35, o.speechSpeed || 1));
@@ -716,6 +728,15 @@ export function usePremiumVoice(opts: Options) {
           if (activeRef.current) listen();
           return;
         }
+      }
+      // LOCKED (owner, Nov 30): "শুধু টাইপ করে বলো" / "শুধু মুখে বলো" / "দুটোই দাও" changes REPLY STYLE (replyMode.ts);
+      // the latest order wins over the Settings button. The new style is used for this confirmation already.
+      const rm = catchReplyMode(heard);
+      if (rm) {
+        setReplyMode(rm);
+        await speakLine(replyModeLine(rm, callNameOf(optsRef.current.yourName)));
+        if (activeRef.current) listen();
+        return;
       }
       // LOCKED (owner, Nov 29 7:55 AM): "কয়টা বাজে" in any district form -> the phone clock, never a phone job
       if (isTimeAsk(heard)) {

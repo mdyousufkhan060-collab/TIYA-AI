@@ -83,6 +83,8 @@ import { asksVideoUpload } from './lib/videoUpload';
 import { fixHeard } from './lib/sttFix';
 import { asksStory } from './lib/storyTeam';
 import { FB_RETURN_PATH, finishFbConnect } from './lib/fbConnect';
+import { catchReplyMode, getReplyMode, replyModeLine, setReplyMode } from './lib/replyMode';
+import { speakText } from './lib/feedback';
 import { useOwnerAlerts } from './hooks/useOwnerAlerts';
 import { MyAccountPage } from './components/settings/MyAccountPage';
 import {
@@ -607,6 +609,18 @@ export default function App() {
   const voiceStateRef = useRef(voiceState);
   voiceStateRef.current = voiceState;
   useOwnerAlerts({ userId: session?.user?.id, voiceName: settings.voiceName, apiKey: settings.apiKey, busy: () => voiceStateRef.current !== 'idle' });
+  // LOCKED (owner, Nov 30 2026): REPLY STYLE "শুধু ভয়েস" — a typed chat answer is SAID aloud (its words are hidden in the
+  // chat). Only new answers, never old ones; never over a running voice talk (replyMode.ts).
+  const spokenUpToRef = useRef<string | null>(null);
+  useEffect(() => {
+    const last = [...messages].reverse().find((m) => m.role === 'assistant');
+    if (!last) return;
+    if (spokenUpToRef.current === null) { spokenUpToRef.current = last.id; return; }
+    if (spokenUpToRef.current === last.id) return;
+    spokenUpToRef.current = last.id;
+    if (getReplyMode() !== 'voice' || last.source === 'voice' || voiceStateRef.current !== 'idle' || !last.text.trim()) return;
+    void speakText(last.text.slice(0, 900), settings.voiceName, undefined, settings.apiKey);
+  }, [messages, settings.voiceName, settings.apiKey]);
   // LOCKED (Nov 29 10:10 PM, Nov 29 11:45 PM): back from Facebook's permission page → save the Pages on the server, open PAGE INBOX
   const fbDoneRef = useRef(false);
   useEffect(() => {
@@ -1407,6 +1421,19 @@ export default function App() {
   const handleSendChat = useCallback(
     async (text: string) => {
       setChatError('');
+
+      // LOCKED (owner, Nov 30 2026): "শুধু টাইপ করে বলো" / "শুধু মুখে বলো" / "দুটোই দাও" typed → REPLY STYLE changes at once
+      // (no AI call); the latest order wins over the Settings button (replyMode.ts)
+      const rm = catchReplyMode(text);
+      if (rm) {
+        setReplyMode(rm);
+        updateMessages((prev) => [
+          ...prev,
+          { id: makeId(), role: 'user', text, timestamp: Date.now(), source: 'chat' },
+          { id: makeId(), role: 'assistant', text: replyModeLine(rm), timestamp: Date.now() + 1, source: 'chat' },
+        ]);
+        return;
+      }
 
       const agentCmd = teamRef.current.enabled ? parseAgentCommand(text) : null;
       if (agentCmd && teamRef.current.userId) {

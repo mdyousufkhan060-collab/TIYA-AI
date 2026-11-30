@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import { speakText } from '../lib/feedback';
+import { getReplyMode } from '../lib/replyMode';
 
 /**
  * LOCKED (owner, Nov 29 2026 11:45 PM): PAGE INBOX — when the app is open (phone or PC), ROSE SAYS the owner's alerts
@@ -56,7 +57,8 @@ export function useOwnerAlerts({ userId, voiceName, apiKey, busy }: Opts) {
         let say = '';
         if (/^Approval needed/i.test(title)) say = `একজন গ্রাহকের জন্য আপনার সিদ্ধান্ত দরকার। ${body.split(' — ').slice(1).join(' — ') || body}। ROSE-এর PAGE INBOX-এ YES বা NO দিন।`;
         else if (/^ROSE ·/.test(title)) say = `${title.replace(/^ROSE ·\s*/, '')}। ${body}`;
-        if (!say || !(await allowed())) return;
+        // Nov 30 (owner): REPLY STYLE "শুধু লেখা" → the alert stays in the bell, not said aloud
+        if (!say || getReplyMode() === 'text' || !(await allowed())) return;
         queue.current.push(say.slice(0, 400));
         void run();
       })

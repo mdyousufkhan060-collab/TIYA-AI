@@ -1,3 +1,5 @@
+import { useReplyMode } from '../lib/replyMode';
+import { SpokenOnly } from './ui/SpokenOnly';
 import React, { useEffect, useRef, useState } from 'react';
 import { Flag, Home, Mic, MicOff, Send, Square, Trash2 } from 'lucide-react';
 import { ChatMessage, PhoneAction, TiyaSettings } from '../types/tiya';
@@ -80,6 +82,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   };
 
   const premMicRef = useRef<QuietMic | null>(null);
+  const replyMode = useReplyMode();
   const [muted, setMuted] = useState(isVoiceMuted());
   useEffect(() => onVoiceMuted(setMuted), []);
   // voice switched off: the mute is cleared so the next talk starts hearing him
@@ -273,7 +276,10 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                 }`}
               >
                 <p className="whitespace-pre-wrap break-words">
-                  {msg.role === 'assistant' && msg.source === 'voice'
+                  {/* LOCKED (Nov 30): REPLY STYLE "শুধু ভয়েস" hides ROSE's words (replyMode.ts · SpokenOnly.tsx) */}
+                  {msg.role === 'assistant' && replyMode === 'voice'
+                    ? <SpokenOnly text={msg.text} />
+                    : msg.role === 'assistant' && msg.source === 'voice'
                     ? typedPart(msg.text, captions) || <span className="inline-block animate-pulse tracking-widest text-cyan-200/80">•••</span>
                     : msg.text}
                 </p>

@@ -10,6 +10,7 @@ import {
 import { classifyGeminiError } from '../utils/errorClassifier';
 import { ReplyUsageDecision } from '../utils/authErrors';
 import { buildTiyaSystemPrompt } from '../utils/prompts';
+import { catchReplyMode, getReplyMode, setReplyMode } from '../lib/replyMode';
 import { appendErrorLog } from '../utils/storage';
 import { NavigationCommand, parseNavigationCommand } from '../utils/tiyaNavigation';
 
@@ -397,6 +398,9 @@ export function useTiyaLiveVoice({
           } else {
             callbacksRef.current.onUpdateLastVoiceMessage('user', currentUserTurnRef.current);
           }
+          // LOCKED (owner, Nov 30): "শুধু টাইপ করে বলো" / "শুধু মুখে বলো" / "দুটোই দাও" → REPLY STYLE (replyMode.ts)
+          const rm = catchReplyMode(currentUserTurnRef.current);
+          if (rm && rm !== getReplyMode()) setReplyMode(rm);
           const navCmd = parseNavigationCommand(currentUserTurnRef.current);
           if (navCmd && lastNavHandledRef.current !== currentUserTurnRef.current.trim()) {
             lastNavHandledRef.current = currentUserTurnRef.current.trim();
@@ -425,8 +429,11 @@ export function useTiyaLiveVoice({
             );
           }
         } else if (msg.type === 'audio' && msg.data) {
-          setVoiceState('speaking');
-          playPcmChunk(msg.data);
+          // LOCKED (owner, Nov 30): REPLY STYLE "শুধু লেখা" — her words still come in the chat, her voice is not played
+          if (getReplyMode() !== 'text') {
+            setVoiceState('speaking');
+            playPcmChunk(msg.data);
+          }
         } else if (msg.type === 'interrupted') {
           stopPlaybackQueue();
           setVoiceState('listening');

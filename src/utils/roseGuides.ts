@@ -29,6 +29,7 @@ import { refreshLivePrices } from './roseFiles/livePrices';
 import { roseShopsFile } from './roseFiles/roseShops';
 import { SITE_TOUR } from './roseFiles/siteTour';
 import { SITE_STUDIO } from './roseFiles/siteStudio';
+import { REPLY_STYLE } from './roseFiles/replyStyle';
 
 // load today's prices as soon as ROSE starts, so even her first answer uses them
 void refreshLivePrices();
@@ -42,13 +43,14 @@ const ASKS_CAN_DO = /কী করতে পার|কি করতে পার
 const WANTS_NEW = /new|নতুন|update|আপডেট|added|যোগ/i;
 
 export function getRoseGuide(mode: string | null | undefined, isAdmin: boolean, recentText = ''): string {
-  if (isAdmin) return [WHATS_NEW_ADMIN, COMMON, FEATURE_TOUR, CAN_DO_INTRO, CAN_DO_PERSONAL, CAN_DO_STUDENT, CAN_DO_BUSINESS, ADMIN_PITCH, YEARLY_PREMIUM, CONNECT_SITES, COMMUNITY, BETA_UPDATE, GMAIL_LOGIN, ACTIONS, ADMIN, BUSINESS, STUDENT, PERSONAL, plansFile(), plansGuideFile(), AUTO_PILOT, roseShopsFile(true), SITE_TOUR, SITE_STUDIO, premiumFile(), STORE_BUILDER, ORDER_SHIELD].join('\n\n');
+  if (isAdmin) return [WHATS_NEW_ADMIN, COMMON, REPLY_STYLE, FEATURE_TOUR, CAN_DO_INTRO, CAN_DO_PERSONAL, CAN_DO_STUDENT, CAN_DO_BUSINESS, ADMIN_PITCH, YEARLY_PREMIUM, CONNECT_SITES, COMMUNITY, BETA_UPDATE, GMAIL_LOGIN, ACTIONS, ADMIN, BUSINESS, STUDENT, PERSONAL, plansFile(), plansGuideFile(), AUTO_PILOT, roseShopsFile(true), SITE_TOUR, SITE_STUDIO, premiumFile(), STORE_BUILDER, ORDER_SHIELD].join('\n\n');
   const own = mode === 'business' ? BUSINESS : mode === 'student' ? STUDENT : PERSONAL;
   const t = recentText || '';
   // without any recent text (first message) keep everything, so nothing is missing
   const all = !t.trim();
   return [
     COMMON,
+    all || /টাইপ|লিখে|লেখা|ভয়েস|ভয়েজ|মুখে|দুটোই|দুইটাই|মাইক|mic|voice|text/i.test(t) ? REPLY_STYLE : '',
     // Nov 30 (owner): what ROSE gives, short list first then one bar in detail
     all || ASKS_FEATURES.test(t) ? FEATURE_TOUR : '',
     // Nov 30 (owner): "তুমি কী করতে পারো" — own mode first; another mode only when it is named

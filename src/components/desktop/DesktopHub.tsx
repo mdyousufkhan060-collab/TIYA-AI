@@ -1,3 +1,6 @@
+import { useReplyMode } from '../../lib/replyMode';
+import { setVoiceMuted, isVoiceMuted, onVoiceMuted } from '../../lib/voiceMute';
+import { SpokenOnly } from '../ui/SpokenOnly';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
@@ -140,7 +143,9 @@ export const DesktopTopBar: React.FC<{
   email?: string | null;
   avatar?: string | null;
   onSignOut: () => void;
-}> = ({ onSearch, unread, onBell, voiceOn, voiceState = 'idle', onVoice, onMicSettings, email, avatar, onSignOut }) => {
+}> = ({ onSearch, unread, onBell, voiceOn, voiceState = 'idle', onVoice, onMicSettings: _micSettings, email, avatar, onSignOut }) => {
+  const [micMuted, setMicMuted] = useState(isVoiceMuted());
+  useEffect(() => onVoiceMuted(setMicMuted), []);
   const [camOpen, setCamOpen] = useState(false);
   const [q, setQ] = useState('');
   const [online, setOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine);
@@ -176,9 +181,18 @@ export const DesktopTopBar: React.FC<{
           <span className={`h-2.5 w-2.5 rounded-full ${online ? 'bg-emerald-400' : 'bg-rose-400'}`} /> {online ? 'Online' : 'Offline'}
         </span>
         <VoiceOrb on={voiceOn} state={voiceState} onClick={onVoice} />
-        <button type="button" onClick={onMicSettings} title="Microphone" className={round}>
-          {voiceOn ? <Mic className="h-4 w-4 text-fuchsia-300" /> : <MicOff className="h-4 w-4" />}
+        {/* LOCKED (owner, Nov 30 2026): the mic button MUTES his mic (ROSE still talks, he hears her; she does not hear
+            him). Voice off → it starts the voice. Same mute switch as the phone (voiceMute.ts). No more jump to Settings. */}
+        <button
+          type="button"
+          onClick={() => (voiceOn ? setVoiceMuted(!micMuted) : onVoice())}
+          title={!voiceOn ? 'Start voice' : micMuted ? 'Mic off · tap to un-mute' : 'Mute my mic'}
+          data-testid="pc-mic"
+          className={micMuted && voiceOn ? 'flex h-10 w-10 items-center justify-center rounded-full border border-rose-400 bg-rose-700 text-white' : round}
+        >
+          {voiceOn && !micMuted ? <Mic className="h-4 w-4 text-fuchsia-300" /> : <MicOff className="h-4 w-4" />}
         </button>
+        {micMuted && voiceOn && <span className="hidden text-[11px] font-bold text-rose-300 xl:inline">MIC OFF</span>}
         <button type="button" onClick={() => setCamOpen(true)} title="Camera" className={round}>
           {camOpen ? <CameraOff className="h-4 w-4" /> : <Camera className="h-4 w-4" />}
         </button>
@@ -784,6 +798,7 @@ export const DesktopRosePanel: React.FC<{
   }, []);
   const recent = messages.slice(-60);
   const voiceOn = ['connecting', 'listening', 'thinking', 'speaking'].includes(voiceState);
+  const replyMode = useReplyMode();
 
   useEffect(() => {
     const el = listRef.current;
@@ -846,7 +861,7 @@ export const DesktopRosePanel: React.FC<{
                       : 'border border-white/10 bg-[#1A1530]/85 text-slate-100 backdrop-blur-sm'
                   }`}
                 >
-                  {m.text}
+                  {m.role !== 'user' && replyMode === 'voice' ? <SpokenOnly text={m.text} /> : m.text}
                 </p>
                 {m.role !== 'user' && m.text.trim() && (() => {
                   const i = recent.findIndex((x) => x.id === m.id);
