@@ -41,6 +41,8 @@ interface Props {
 
 export const inputCls =
   'mt-1 h-11 w-full rounded-[4px] border border-white/12 bg-[#0B0F16] px-3 text-xs text-white placeholder:text-slate-500 focus:border-teal-400 focus:outline-none';
+// LOCKED (Nov 30 8:05 AM): a numbered Bengali hint (BUSINESS PROFILE) goes away as soon as the box is tapped
+const hint = (f: CrudField) => (f.placeholder && /^[০-৯]/.test(f.placeholder) ? ' focus:placeholder:text-transparent' : '');
 export const labelCls = 'block text-[10px] font-semibold tracking-wider text-slate-400';
 
 function toInputValue(f: CrudField, v: any): any {
@@ -94,7 +96,7 @@ export const FieldInput: React.FC<{
           value={value}
           placeholder={f.placeholder}
           onChange={(e) => onChange(e.target.value)}
-          className={`${inputCls} h-auto py-2.5`}
+          className={`${inputCls} h-auto py-2.5${hint(f)}`}
         />
       ) : f.type === 'select' || f.type === 'ref' ? (
         <select value={value} onChange={(e) => onChange(e.target.value)} className={inputCls}>
@@ -112,7 +114,7 @@ export const FieldInput: React.FC<{
           value={value}
           placeholder={f.placeholder}
           onChange={(e) => onChange(e.target.value)}
-          className={inputCls}
+          className={`${inputCls}${hint(f)}`}
         />
       )}
     </label>

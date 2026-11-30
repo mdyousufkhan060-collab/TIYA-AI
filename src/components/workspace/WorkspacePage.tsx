@@ -128,30 +128,33 @@ const TESTS: CrudConfig = {
 };
 
 // ---------- Business tables ----------
+// LOCKED (owner, Nov 30 2026 8:05 AM): every box has a short numbered Bengali hint inside it (the label above stays
+// English). The hint is a placeholder, so it disappears by itself as soon as the owner types. The numbers match the
+// BUSINESS PROFILE tutorial video.
 const BUSINESS_FIELDS: CrudField[] = [
-  { key: 'name', label: 'BUSINESS NAME', type: 'text', required: true },
-  { key: 'category', label: 'CATEGORY', type: 'text', placeholder: 'e.g. Clothing shop' },
-  { key: 'description', label: 'DESCRIPTION', type: 'textarea' },
-  { key: 'owner_name', label: 'OWNER FULL NAME', type: 'text', required: true },
-  { key: 'owner_email', label: 'OWNER EMAIL (GMAIL)', type: 'text', required: true },
-  { key: 'phone', label: 'MOBILE NUMBER', type: 'text', required: true },
-  { key: 'whatsapp', label: 'WHATSAPP NUMBER', type: 'text' },
-  { key: 'address', label: 'FULL ADDRESS', type: 'textarea' },
-  { key: 'city', label: 'CITY / DISTRICT', type: 'text' },
-  { key: 'postcode', label: 'POST CODE', type: 'text' },
-  { key: 'emergency_phone', label: 'EMERGENCY PHONE (WE CALL THIS IF NEEDED)', type: 'text' },
-  { key: 'notify_email', label: 'REPORT EMAIL (GMAIL FOR TEAM REPORTS)', type: 'text' },
+  { key: 'name', label: 'BUSINESS NAME', type: 'text', required: true, placeholder: '১. আপনার দোকান বা ব্যবসার নাম' },
+  { key: 'category', label: 'CATEGORY', type: 'text', placeholder: '২. কী ধরনের ব্যবসা (যেমন: কাপড়ের দোকান)' },
+  { key: 'description', label: 'DESCRIPTION', type: 'textarea', placeholder: '৩. আপনার ব্যবসা নিয়ে ২–৩ লাইন: কী বিক্রি করেন, কাদের জন্য' },
+  { key: 'owner_name', label: 'OWNER FULL NAME', type: 'text', required: true, placeholder: '৪. মালিকের পুরো নাম' },
+  { key: 'owner_email', label: 'OWNER EMAIL (GMAIL)', type: 'text', required: true, placeholder: '৫. মালিকের Gmail (এখানে YES / NO মেইল যাবে)' },
+  { key: 'phone', label: 'MOBILE NUMBER', type: 'text', required: true, placeholder: '৬. মোবাইল নম্বর (01XXXXXXXXX)' },
+  { key: 'whatsapp', label: 'WHATSAPP NUMBER', type: 'text', placeholder: '৭. WhatsApp নম্বর' },
+  { key: 'address', label: 'FULL ADDRESS', type: 'textarea', placeholder: '৮. দোকান বা অফিসের পুরো ঠিকানা' },
+  { key: 'city', label: 'CITY / DISTRICT', type: 'text', placeholder: '৯. শহর বা জেলা (যেমন: Dhaka)' },
+  { key: 'postcode', label: 'POST CODE', type: 'text', placeholder: '১০. পোস্ট কোড (যেমন: 1236)' },
+  { key: 'emergency_phone', label: 'EMERGENCY PHONE (WE CALL THIS IF NEEDED)', type: 'text', placeholder: '১১. জরুরি দরকারে যে নম্বরে কল করা যাবে' },
+  { key: 'notify_email', label: 'REPORT EMAIL (GMAIL FOR TEAM REPORTS)', type: 'text', placeholder: '১২. রিপোর্ট পাওয়ার Gmail (মালিকেরটাও দিতে পারেন)' },
   { key: 'email_reports', label: 'EMAIL ME TEAM REPORTS', type: 'bool', defaultValue: true },
-  { key: 'website', label: 'WEBSITE', type: 'text' },
-  { key: 'facebook_page', label: 'FACEBOOK PAGE', type: 'text' },
-  { key: 'instagram', label: 'INSTAGRAM', type: 'text' },
-  { key: 'delivery_info', label: 'DELIVERY INFORMATION', type: 'textarea' },
-  { key: 'payment_methods', label: 'PAYMENT METHODS', type: 'text', placeholder: 'bKash, Nagad, Cash on delivery' },
-  { key: 'return_policy', label: 'RETURN & REFUND POLICY', type: 'textarea' },
-  { key: 'support_info', label: 'CUSTOMER SUPPORT INFO', type: 'textarea' },
-  { key: 'business_rules', label: 'BUSINESS RULES', type: 'textarea' },
-  { key: 'communication_style', label: 'REPLY STYLE WITH CUSTOMERS', type: 'text', placeholder: 'Polite, short, Bangla' },
-  { key: 'logo_url', label: 'LOGO LINK', type: 'text' },
+  { key: 'website', label: 'WEBSITE', type: 'text', placeholder: '১৩. ওয়েবসাইটের লিংক (থাকলে)' },
+  { key: 'facebook_page', label: 'FACEBOOK PAGE', type: 'text', placeholder: '১৪. ফেসবুক পেজের লিংক' },
+  { key: 'instagram', label: 'INSTAGRAM', type: 'text', placeholder: '১৫. Instagram লিংক (থাকলে)' },
+  { key: 'delivery_info', label: 'DELIVERY INFORMATION', type: 'textarea', placeholder: '১৬. ডেলিভারি: কোথায়, কত দিনে, চার্জ কত (ঢাকা / ঢাকার বাইরে)' },
+  { key: 'payment_methods', label: 'PAYMENT METHODS', type: 'text', placeholder: '১৭. টাকা নেন কীভাবে (bKash, Nagad, ক্যাশ অন ডেলিভারি)' },
+  { key: 'return_policy', label: 'RETURN & REFUND POLICY', type: 'textarea', placeholder: '১৮. ফেরত বা টাকা ফেরতের নিয়ম' },
+  { key: 'support_info', label: 'CUSTOMER SUPPORT INFO', type: 'textarea', placeholder: '১৯. গ্রাহক কোথায় যোগাযোগ করবে (নম্বর, ইমেইল, সময়)' },
+  { key: 'business_rules', label: 'BUSINESS RULES', type: 'textarea', placeholder: '২০. ROSE ও মিরা কী করবে আর কী করবে না (ছাড়, প্রতিশ্রুতি)' },
+  { key: 'communication_style', label: 'REPLY STYLE WITH CUSTOMERS', type: 'text', placeholder: '২১. গ্রাহকের সাথে কীভাবে কথা বলবে (যেমন: ভদ্র, ছোট, বাংলায়)' },
+  { key: 'logo_url', label: 'LOGO LINK', type: 'text', placeholder: '২২. লোগোর ছবির লিংক (থাকলে)' },
 ];
 
 // website owners: the shop's details come from the website; only these two are asked here
