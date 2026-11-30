@@ -12,7 +12,7 @@ export const BetaPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#05070d] text-slate-100">
       <header className="flex items-center gap-3 border-b border-white/10 px-5 py-3">
-        <a href="/" className="flex items-center gap-2"><img src="/icon-192.png" alt="ROSE" className="h-8 w-8 rounded-full" /><b className="tracking-[0.3em]">ROSE</b></a>
+        <a href="/" className="flex items-center gap-2"><img src="/icons/icon-192.png?v=4" alt="ROSE" className="h-8 w-8 rounded-full" /><b className="tracking-[0.3em]">ROSE</b></a>
         <span className="ml-auto text-[11px] font-bold tracking-[0.2em] text-pink-300">BETA</span>
       </header>
       <main className="mx-auto max-w-xl px-5 py-10">
