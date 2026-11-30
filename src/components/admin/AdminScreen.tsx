@@ -785,9 +785,9 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
                       active: ['app_yearly', 'plans', 'website_access', 'lifetime_gifts', 'payments', 'gifts'].includes(activeView as string),
                       children: [
                         { ...row('5.1', 'ROSE PREMIUM · YEARLY', 'app_yearly', H.Crown, '#facc15', yearlyPending > 0 ? `${yearlyPending} NEW` : 'APP', 'admin-bar-app-yearly'), alert: yearlyPending > 0 },
-                        row('5.2', 'AI CREDIT PACKAGES', 'plans', H.Wallet, '#fde047', 'PLANS & PRICES', 'admin-bar-plans'),
+                        row('5.2', 'AI CREDIT PACKAGES', 'plans', H.Wallet, '#fde047', undefined, 'admin-bar-plans'),
                         row('5.3', 'WEBSITE PLANS & ACCESS', 'website_access', H.AtSign, '#818cf8', 'GMAIL', 'admin-bar-website-access'),
-                        row('5.4', 'LIFETIME & FREE GIFTS', 'lifetime_gifts', H.Gift, '#34d399', 'FREE PREMIUM', 'admin-bar-lifetime-gifts'),
+                        row('5.4', 'LIFETIME & FREE GIFTS', 'lifetime_gifts', H.Gift, '#34d399', undefined, 'admin-bar-lifetime-gifts'),
                         { ...row('5.5', 'PAYMENTS', 'payments', H.Wallet, '#34d399', pendingPayments > 0 ? `${pendingPayments} NEW` : 'CREDITS', 'admin-bar-payments'), alert: pendingPayments > 0 },
                         row('5.6', 'GIFT CODES', 'gifts', H.Gift, '#f472b6', undefined, 'admin-bar-gifts'),
                       ],
@@ -801,8 +801,8 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
                       active: ['ext_sites', 'ext_code', 'ext_pixel'].includes(activeView as string),
                       children: [
                         row('8.1', 'CONNECTED SITES', 'ext_sites', H.Globe, '#2dd4bf', 'CODE OK?', 'admin-bar-ext-list'),
-                        row('8.2', 'SETUP CODE & GUIDE', 'ext_code', H.Wrench, '#38bdf8', 'WORDPRESS · ANY SITE', 'admin-bar-ext-code'),
-                        row('8.3', 'PIXEL & ANALYTICS', 'ext_pixel', H.LineChart, '#60a5fa', 'FB · GOOGLE', 'admin-bar-ext-pixel'),
+                        row('8.2', 'SETUP CODE & GUIDE', 'ext_code', H.Wrench, '#38bdf8', undefined, 'admin-bar-ext-code'),
+                        row('8.3', 'PIXEL & ANALYTICS', 'ext_pixel', H.LineChart, '#60a5fa', undefined, 'admin-bar-ext-pixel'),
                       ],
                     } as HubRow,
                     row('09', 'SITE SWITCHES', 'site_switches', H.Eye, '#4ade80', 'ROSE BRANDING', 'admin-bar-site-switches'),
