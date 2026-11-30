@@ -1649,9 +1649,11 @@ export function usePremiumVoice(opts: Options) {
     if (!echoRef.current.since) echoRef.current = { since: now, avg: lv };
     echoRef.current.avg = echoRef.current.avg * 0.9 + lv * 0.1;
     if (now - echoRef.current.since < 800) return;
-    if (lv > 0.6 && lv > echoRef.current.avg * 2.5) bargeRef.current += 1;
+    // Nov 30 8:30 PM (owner: on another phone ROSE "কথা বলতেই থাকে" when he cuts in): phones with strong echo
+    // cancelling make his voice quieter in the mic, so the bar is lower (0.35, 2.2× her own echo, ~0.4 s)
+    if (lv > 0.35 && lv > echoRef.current.avg * 2.2) bargeRef.current += 1;
     else bargeRef.current = Math.max(0, bargeRef.current - 1);
-    if (bargeRef.current < 6) return;
+    if (bargeRef.current < 5) return;
     bargeRef.current = 0;
     cutRef.current += 1;
     try {

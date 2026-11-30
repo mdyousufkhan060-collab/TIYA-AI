@@ -140,7 +140,7 @@ export async function ownStt(wavB64: string, language: string, partial: boolean)
     const g = gemini();
     const w = await whisper();
     if (w !== null && !w) return { ok: true, text: '' };
-    const gt = await Promise.race([g, new Promise<null>((r) => setTimeout(() => r(null), w !== null ? 2500 : 8000))]);
+    const gt = await Promise.race([g, new Promise<null>((r) => setTimeout(() => r(null), w !== null ? 1500 : 8000))]);
     if (gt && !(w && gt.length > w.length * 3 + 25)) return { ok: true, text: gt };
     if (w !== null) return { ok: true, text: w };
     const late = await g;
