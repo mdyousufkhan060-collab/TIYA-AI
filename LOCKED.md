@@ -18,3 +18,4 @@ Each feature lives in its own file, so changing one never breaks another.
 | AI pool | `src/lib/aiPool.ts`, `supabase/functions/rose-pool` | When the main server fails, many AIs are tried in turn; every try logged |
 | Owner name and মায়া | `src/utils/roseFiles/adminMaya.ts` | Only "ইউসুফ"; more feeling; asks before the camera (his Gmail only) |
 | Update for old apps | `src/components/beta/BetaShared.ts` (openApk) | Old apps download through go.myrosebd.com |
+| Daily self-test | `supabase/functions/rose-selftest` (cron 'rose-selftest-daily', 3:41 AM Dhaka) | 30 knowledge questions, 6 Bangla listening sentences, memory check; results in rose_selftest |
