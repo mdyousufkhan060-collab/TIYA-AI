@@ -44,6 +44,7 @@ Deno.serve(async (req) => {
   await loadKeys(db).catch(() => {});
   const body = await req.json().catch(() => ({}));
 
+  if (body?.action === "warm") return json({ ok: true });
   if (body?.action === "embed") {
     const { data: rows } = await db.from("rose_brain_files").select("slug,title,body").is("embedding", null).limit(40);
     let done = 0;
@@ -59,13 +60,15 @@ Deno.serve(async (req) => {
   if (body?.action === "search") {
     const q = String(body?.query || "").trim();
     if (!q) return json({ ok: true, files: [] });
-    // who is asking (admin files only for admins)
+    // who is asking (admin files only for admins) — checked AT THE SAME TIME as the meaning lookup (Dec 1: faster)
     const auth = req.headers.get("Authorization") || "";
-    const { data: u } = await db.auth.getUser(auth.replace(/^Bearer\s+/i, "")).catch(() => ({ data: null as any }));
-    const uid = u?.user?.id || null;
-    let admin = false;
-    if (uid) { try { const { data: a } = await db.rpc("_is_admin_uid", { p_user: uid }); admin = a === true; } catch { admin = false; } }
-    const v = await embed(q, "RETRIEVAL_QUERY");
+    const who = (async () => {
+      const { data: u } = await db.auth.getUser(auth.replace(/^Bearer\s+/i, "")).catch(() => ({ data: null as any }));
+      const uid = u?.user?.id || null;
+      if (!uid) return false;
+      try { const { data: a } = await db.rpc("_is_admin_uid", { p_user: uid }); return a === true; } catch { return false; }
+    })();
+    const [v, admin] = await Promise.all([embed(q, "RETRIEVAL_QUERY"), who]);
     if (!v) return json({ ok: false, files: [], error: "embed" });
     const k = Math.max(1, Math.min(4, Number(body?.k) || 3));
     const { data: hits, error } = await db.rpc("match_rose_brain", { p_embedding: JSON.stringify(v), p_admin: admin, p_count: k + 2 });

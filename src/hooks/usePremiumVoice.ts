@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { pickBrainFiles } from '../utils/roseBrainFiles';
+import { pickBrainFiles, warmBrainFiles } from '../utils/roseBrainFiles';
 import type { LanguageOption, VoiceState } from '../types/tiya';
 import { premiumTtsStream, premiumChat, premiumStt, premiumTts, type PremiumChatMessage } from '../lib/premium';
 import { openQuietMic, type QuietMic } from '../lib/quietMic';
@@ -388,7 +388,7 @@ export function usePremiumVoice(opts: Options) {
       // the phone never opens Google or Chrome for them (that left her scrolling pages and saying nothing)
       const web = forceWeb || (!note && wantsWebAnswer(input));
       // Dec 1 (owner OK): the 2-3 knowledge files that fit his words, picked by meaning (roseBrainFiles.ts); '' if slow
-      const kb = note || web ? '' : await pickBrainFiles(input, 1200);
+      const kb = note || web ? '' : await pickBrainFiles(input);
       const res = await premiumChat(
         [
           {
@@ -1747,6 +1747,7 @@ export function usePremiumVoice(opts: Options) {
   const start = useCallback(() => {
     if (activeRef.current) return;
     setErrorText('');
+    warmBrainFiles(); // Dec 1: wake the knowledge server now, so the first answer is not slow
     activeRef.current = true;
     talkRef.current += 1;
     const talk = talkRef.current;

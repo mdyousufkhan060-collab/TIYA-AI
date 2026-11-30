@@ -40,7 +40,7 @@ import { VOICE_MESSAGES } from './roseFiles/voiceMessages';
 import { TEAM_ACCESS } from './roseFiles/teamAccess';
 
 type F = { slug: string; title: string; body: string; audience: 'all' | 'admin' };
-function allFiles(): F[] {
+export function allFiles(): F[] {
   const f = (slug: string, title: string, body: string, audience: 'all' | 'admin' = 'all'): F => ({ slug, title, body, audience });
   return [
     f('app-settings', 'ROSE app settings and bars', COMMON),
@@ -103,16 +103,33 @@ export async function syncBrainFiles(): Promise<void> {
   }
 }
 
+let warmAt = 0;
+/** wakes the server function when voice starts, so the first question is not slow (cold start) */
+export function warmBrainFiles(): void {
+  if (Date.now() - warmAt < 4 * 60000) return;
+  warmAt = Date.now();
+  void supabase.functions.invoke('rose-kb', { body: { action: 'warm' } }).catch(() => undefined);
+}
+
+const cache = new Map<string, string>();
 /** the 2-3 knowledge files that fit what he just said ('' when none / slow) */
-export async function pickBrainFiles(text: string, timeoutMs = 1500): Promise<string> {
+export async function pickBrainFiles(text: string, timeoutMs = 700): Promise<string> {
   const q = String(text || '').trim();
   if (q.length < 2) return '';
+  // short small-talk ("হুম", "আচ্ছা", "কেমন আছো") needs no knowledge file: no wait at all
+  if (q.split(/\s+/).length < 3) return '';
+  const key = q.toLowerCase().replace(/[\s?।!,.]+/g, ' ').trim();
+  if (cache.has(key)) return cache.get(key) as string;
+  warmAt = Date.now();
   try {
     const call = supabase.functions.invoke('rose-kb', { body: { action: 'search', query: q.slice(0, 500), k: 3 } });
     const res = (await Promise.race([call, new Promise((r) => setTimeout(() => r(null), timeoutMs))])) as { data?: { files?: Array<{ title: string; body: string }> } } | null;
     const files = res?.data?.files || [];
     if (!files.length) return '';
-    return 'KNOWLEDGE FOR THIS QUESTION (picked by meaning; use it if it helps, never read it out):\n' + files.map((x) => `## ${x.title}\n${x.body}`).join('\n\n');
+    const out = 'KNOWLEDGE FOR THIS QUESTION (picked by meaning; use it if it helps, never read it out; how-to-address-people lines in it are for customers, never for the admin):\n' + files.map((x) => `## ${x.title}\n${x.body}`).join('\n\n');
+    if (cache.size > 60) cache.clear();
+    cache.set(key, out);
+    return out;
   } catch {
     return '';
   }

@@ -377,7 +377,7 @@ export function buildTiyaSystemPrompt(
     const recent = ownerRecentLines(recentMessages);
     if (recent) lines.push(recent);
     lines.push(languageFirst);
-    lines.push('FINAL REMINDER (him): think first, then talk like a real, warm girl who knows him well: short, natural, caring, sweet when he is sweet, sharp when he works, honest always. Never describe your role, never sound like a support bot, never clingy.');
+    lines.push('FINAL REMINDER (him): think first, then talk like a real, warm girl who knows him well: short, natural, caring, sweet when he is sweet, sharp when he works, honest always. Never describe your role, never sound like a support bot, never clingy. Call him only "ইউসুফ" — never ভাই, স্যার, বস or any title. With him your voice is full of মায়া.');
   } else {
     // users: the chosen style once more at the very end, so it is the freshest rule
     lines.push(chosenStyle);
