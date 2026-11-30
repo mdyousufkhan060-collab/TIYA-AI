@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Lock, RefreshCw, Mic, Camera, Contact, Phone, MessageSquare, Bell, Hand, Layers, BatteryFull, ShieldCheck, Check } from 'lucide-react';
+import { Lock, RefreshCw, Mic, Camera, Contact, Phone, MessageSquare, Bell, Hand, Layers, BatteryFull, ShieldCheck } from 'lucide-react';
 import { TiyaSettings, VoiceState } from '../../types/tiya';
 import { SUPPORTED_PHONE_ACTIONS_META } from '../../utils/phoneActions';
 import { useDevelopers } from '../site/DevelopersPage';
@@ -518,7 +518,7 @@ export const PhoneControlPage: React.FC<PhoneControlPageProps> = ({
                       <p className="truncate text-[10.5px] text-slate-400">{perm.why}</p>
                     </div>
                     {status.allowed ? (
-                      <Check className="h-4 w-4 shrink-0 text-teal-400" aria-label="Allowed" />
+                      <span className="h-6 shrink-0 rounded-md border border-teal-500/30 bg-teal-500/10 px-2 text-[9.5px] font-semibold leading-6 tracking-wide text-teal-400">ALLOWED</span>
                     ) : (
                       <button
                         type="button"
