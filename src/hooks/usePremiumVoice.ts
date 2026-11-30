@@ -8,7 +8,7 @@ import { pcmStreamPlayer } from '../lib/pcmStream';
 import { voiceCaptions } from '../lib/voiceCaptions';
 import { quickAnswer } from '../lib/quickAnswers';
 import { localTimeLine } from '../utils/prompts';
-import { phoneSpeak, stopPhoneSpeak } from '../lib/phoneVoice';
+import { phoneSpeak, phoneSpeaking, stopPhoneSpeak } from '../lib/phoneVoice';
 import { ageWithoutNumber, ageWords, asksCommentReplies, asksReplyHere, goToPostNumber, postAgeMinutes, postNumber, asksNextDown, dateWords, numberUnclear, postDate, postNumbersInOrder, saysNo, saysYes } from '../lib/replyRequest';
 import { callNameOf, greetFirst, nameCallAnswer, okWithName } from '../lib/nameCall';
 import { cachedTts, prefetchTts, rememberTts } from '../lib/ttsCache';
@@ -138,6 +138,8 @@ export function usePremiumVoice(opts: Options) {
   const activeRef = useRef(false);
   const recRef = useRef<any>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  // Nov 30 (owner): goes up each time he cuts in, so the rest of a long reply is not played after he spoke
+  const cutRef = useRef(0);
 
   const micRef = useRef<QuietMic | null>(null);
   // LOCKED (owner, Nov 29 12:00 PM): every start/stop is a new "talk"; a microphone or answer from an older talk is
@@ -382,9 +384,11 @@ export function usePremiumVoice(opts: Options) {
       if (!streamed.got) streamBadUntil = Date.now() + 90000;
       // stream did not work: the first sentence is made into voice on its own (short = quick) while the rest is
       // made at the same time, then they play one after the other
+      const cut0 = cutRef.current;
       const parts = splitAll(reply);
       const jobs = parts.map((p) => premiumTts(p, o.voiceName, Date.now() < streamBadUntil));
       const sayRest = async (from: number) => {
+        if (cutRef.current !== cut0) return;
         // LOCKED (owner, Nov 29 11:45 AM): a later sentence late or failed → the phone's voice says ALL the rest at once
         const rest = parts.slice(from).join(' ');
         if (rest) await phoneSpeak(rest, LANG_CODE[o.language] || 'bn-BD', o.speechSpeed || 1, o.volume ?? 1);
@@ -397,6 +401,8 @@ export function usePremiumVoice(opts: Options) {
       let played = false;
       const play = async (i: number): Promise<void> => {
         if (!activeRef.current) return;
+        // he cut in: the next sentences are not played (Nov 30)
+        if (cutRef.current !== cut0) return;
         if (i >= jobs.length) {
           // LOCKED: no server sound at all → the phone's own voice says it (phoneVoice.ts); she is never silent
           if (!played) {
@@ -1483,7 +1489,8 @@ export function usePremiumVoice(opts: Options) {
   const echoRef = useRef({ since: 0, avg: 0 });
   const bargeIn = (lv: number) => {
     const a = audioRef.current as unknown as { paused?: boolean; ended?: boolean; pause?: () => void; dispatchEvent?: (e: Event) => boolean } | null;
-    const playing = Boolean(a && !a.paused && !a.ended);
+    // Nov 30 (owner): inside Facebook / other apps ROSE often talks with the phone's own voice: cutting in works there too
+    const playing = Boolean(a && !a.paused && !a.ended) || phoneSpeaking();
     if (!playing || !activeRef.current) {
       bargeRef.current = 0;
       echoRef.current = { since: 0, avg: 0 };
@@ -1500,6 +1507,7 @@ export function usePremiumVoice(opts: Options) {
     else bargeRef.current = Math.max(0, bargeRef.current - 1);
     if (bargeRef.current < 6) return;
     bargeRef.current = 0;
+    cutRef.current += 1;
     try {
       a?.pause?.();
       a?.dispatchEvent?.(new Event('ended'));

@@ -68,3 +68,17 @@ export function stopPhoneSpeak(): void {
     /* ignore */
   }
 }
+
+/** NEW (owner, Nov 30): true while the phone's own voice is talking (so he can cut in on it too, e.g. inside Facebook) */
+export function phoneSpeaking(): boolean {
+  try {
+    if ((window as unknown as { TiyaNative?: Native }).TiyaNative?.speaking?.()) return true;
+  } catch {
+    /* ignore */
+  }
+  try {
+    return Boolean(window.speechSynthesis?.speaking);
+  } catch {
+    return false;
+  }
+}
