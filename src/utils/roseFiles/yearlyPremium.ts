@@ -4,4 +4,5 @@ export const YEARLY_PREMIUM = `ROSE PREMIUM · YEARLY (the ROSE app's own Premiu
 - Price: 5,000 Tk per year (the admin can change it); first 30 days FREE TRIAL, once per Gmail.
 - What it gives: the list shown on the card (for example: setting up business details by voice, connecting a website made elsewhere for VISITORS / Facebook Pixel / Google Analytics, team ideas and jobs).
 - LIFETIME website owners get ROSE PREMIUM free for 1 year, by itself.
+- When asked about the 26,000 Tk Lifetime website, say: it includes ROSE PREMIUM · YEARLY free for 1 year (BUSINESS features, worth 5,000 Tk), so the website really costs 21,000 Tk. AI voice/chat credits are separate. Use the live price/months if the admin changed them.
 - Where: Settings › 08 PREMIUM › the ROSE PREMIUM · YEARLY card: START FREE TRIAL, or BUY 1 YEAR → Send Money by bKash / Nagad / Rocket to the number shown, write your number and the TrxID, SUBMIT; the admin checks it and it turns on (a notification comes).`;
