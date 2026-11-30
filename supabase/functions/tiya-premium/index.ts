@@ -431,12 +431,12 @@ serve(async (req) => {
 
     const settings = {
       text_engine: cfg?.text_engine || "groq",
-      text_model: cfg?.text_model || "llama-3.3-70b-versatile",
+      text_model: cfg?.text_model || "openai/gpt-oss-120b",
       voice_engine: cfg?.voice_engine || "gemini",
       voice_model: cfg?.voice_model || "gemini-3.5-flash-lite",
       tts_model: cfg?.tts_model || "gemini-3.8-flash-lite-tts",
     };
-    const groqModel = settings.text_model.startsWith("gemini") ? "llama-3.3-70b-versatile" : settings.text_model;
+    const groqModel = settings.text_model.startsWith("gemini") || /^llama-3\.[13]/.test(settings.text_model) ? "openai/gpt-oss-120b" : settings.text_model; // Groq retired llama-3.3 (Nov 30)
 
     const denied = (c: any) =>
       json(

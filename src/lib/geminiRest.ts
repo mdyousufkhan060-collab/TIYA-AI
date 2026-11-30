@@ -216,7 +216,8 @@ export async function groqChat(
   history: Array<{ role: 'user' | 'assistant'; text: string }>,
   message: string,
 ): Promise<string> {
-  const models = ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'llama-3.1-8b-instant'];
+  // Groq retired llama-3.3 / 3.1 (Nov 30 2026)
+  const models = ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b'];
   let lastErr: unknown = null;
   for (const model of models) {
     try {

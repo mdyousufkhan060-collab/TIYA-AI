@@ -66,14 +66,18 @@ export async function ownChat(
     }
   }
   if (k.groq) {
-    const r = await postJson(
-      'https://api.groq.com/openai/v1/chat/completions',
-      { Authorization: `Bearer ${k.groq}` },
-      { model: 'llama-3.3-70b-versatile', messages, max_tokens: opts.maxTokens || 1024, temperature: 0.7 },
-      opts.forVoice ? 9000 : 25000,
-    );
-    const text = String(r.d?.choices?.[0]?.message?.content || '').replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
-    if (r.ok && text) return { ok: true, text, calls: [], voiceLeft: null, textLeft: null };
+    // Groq retired llama-3.3 (Nov 30 2026): gpt-oss-120b first, qwen as backup
+    for (const model of ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b']) {
+      const r = await postJson(
+        'https://api.groq.com/openai/v1/chat/completions',
+        { Authorization: `Bearer ${k.groq}` },
+        { model, messages, max_tokens: Math.max(opts.maxTokens || 1024, 1500), temperature: 0.7 },
+        opts.forVoice ? 9000 : 25000,
+      );
+      const text = String(r.d?.choices?.[0]?.message?.content || '').replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+      if (r.ok && text) return { ok: true, text, calls: [], voiceLeft: null, textLeft: null };
+      if (r.status === 401) break;
+    }
   }
   return { ok: false, reason: 'own_key', message: 'আপনার ফ্রি key এখন উত্তর দিচ্ছে না। একটু পরে চেষ্টা করুন বা Settings → 02 CONNECTIONS দেখুন।' };
 }
