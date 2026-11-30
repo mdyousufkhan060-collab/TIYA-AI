@@ -4,6 +4,7 @@
  * every reply, so its "টুং / ঠাস" start sound never plays. Each finished sentence comes out as a 16 kHz WAV
  * (base64) that the ROSE server turns into text.
  */
+import { boost, MIN_START_LEVEL, NOISE_TIMES, VOICE_TOP_HZ } from './voiceBoost';
 import { isVoiceMuted } from './voiceMute';
 import { makeDenoiser, type Denoiser } from './denoise';
 
@@ -68,7 +69,7 @@ export async function openQuietMic(
       pre = [];
       return;
     }
-    const loud = rms > Math.max(0.02, floor * 3.2);
+    const loud = rms > Math.max(MIN_START_LEVEL, floor * NOISE_TIMES); // Dec 1: far voice too (voiceBoost.ts)
     if (!talking) {
       floor = floor * 0.95 + rms * 0.05;
       pre.push(data);
@@ -111,7 +112,7 @@ export async function openQuietMic(
   // Nov 30 2026: 7.6 kHz (was 4 kHz) — স, শ, ছ, চ live above 4 kHz; cutting them made ROSE mishear Bengali words.
   // The AI noise filter now removes the hiss, so the whole voice band can pass.
   // Nov 30 7:00 PM: back to 4 kHz (the setting his words were heard well with) while the AI filter is off
-  lp.frequency.value = 4000;
+  lp.frequency.value = VOICE_TOP_HZ; // Dec 1: 7 kHz — Google's transcribe model now listens and handles noise itself
   src.connect(hp);
   hp.connect(lp);
   lp.connect(proc);
@@ -149,6 +150,8 @@ function toWav16k(parts: Float32Array[], rate: number): string {
     all.set(p, o);
     o += p.length;
   }
+  // Dec 1: the whole sentence made loud and even (far voice as clear as near) — voiceBoost.ts
+  const loudAll = boost(all);
   const step = rate / 16000;
   const n = Math.floor(total / step);
   const buf = new ArrayBuffer(44 + n * 2);
@@ -170,7 +173,7 @@ function toWav16k(parts: Float32Array[], rate: number): string {
   w(36, 'data');
   v.setUint32(40, n * 2, true);
   for (let i = 0; i < n; i++) {
-    const s = Math.max(-1, Math.min(1, all[Math.floor(i * step)]));
+    const s = Math.max(-1, Math.min(1, loudAll[Math.floor(i * step)]));
     v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
   }
   let bin = '';
