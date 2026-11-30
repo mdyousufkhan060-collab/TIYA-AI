@@ -1,11 +1,9 @@
 import React, { useState } from 'react';
 import { User } from '@supabase/supabase-js';
-import { KeyRound, Loader2, LogOut, Trash2 } from 'lucide-react';
+import { KeyRound, Loader2, Lock } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { UserProfile } from '../../types/tiya';
-import { setCachedBirthYear } from '../../utils/authErrors';
-import { SettingsShell, InfoRow } from './SettingsShell';
-import { CommunityToggle } from '../site/RoseCommunity';
+import { SettingsShell } from './SettingsShell';
 
 interface MyAccountPageProps {
   user: User;
@@ -20,7 +18,7 @@ export const MyAccountPage: React.FC<MyAccountPageProps> = ({
   profile,
   isAdmin = false,
   onBack,
-  onSignedOut,
+  onSignedOut: _onSignedOut,
 }) => {
   const [imgFailed, setImgFailed] = useState(false);
   const [newPassword, setNewPassword] = useState('');
@@ -28,9 +26,6 @@ export const MyAccountPage: React.FC<MyAccountPageProps> = ({
   const [pwLoading, setPwLoading] = useState(false);
   const [pwStatus, setPwStatus] = useState<{ ok: boolean; text: string } | null>(null);
 
-  const [deleteStep, setDeleteStep] = useState<0 | 1 | 2>(0);
-  const [deleting, setDeleting] = useState(false);
-  const [deleteError, setDeleteError] = useState('');
 
   const displayName =
     profile?.full_name ||
@@ -46,14 +41,6 @@ export const MyAccountPage: React.FC<MyAccountPageProps> = ({
 
   const initial = displayName.trim().charAt(0).toUpperCase() || 'T';
 
-  const memberSince = user.created_at
-    ? new Date(user.created_at).toLocaleDateString(undefined, {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-      })
-    : 'Unknown';
-
   const isEmailUser =
     user.app_metadata?.provider === 'email' ||
     Boolean(user.identities?.some((id) => id.provider === 'email'));
@@ -62,11 +49,11 @@ export const MyAccountPage: React.FC<MyAccountPageProps> = ({
     e.preventDefault();
     setPwStatus(null);
     if (newPassword.length < 6) {
-      setPwStatus({ ok: false, text: 'Password must be at least 6 characters.' });
+      setPwStatus({ ok: false, text: 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন।' });
       return;
     }
     if (newPassword !== confirmPassword) {
-      setPwStatus({ ok: false, text: 'Passwords do not match.' });
+      setPwStatus({ ok: false, text: 'দুইটা পাসওয়ার্ড মেলেনি।' });
       return;
     }
 
@@ -78,7 +65,7 @@ export const MyAccountPage: React.FC<MyAccountPageProps> = ({
       } else {
         setNewPassword('');
         setConfirmPassword('');
-        setPwStatus({ ok: true, text: 'Password updated successfully.' });
+        setPwStatus({ ok: true, text: 'পাসওয়ার্ড সেভ হয়েছে ✓ এখন Gmail + পাসওয়ার্ড দিয়েও লগইন করা যাবে।' });
       }
     } catch {
       setPwStatus({ ok: false, text: 'Network error while updating password.' });
@@ -87,32 +74,8 @@ export const MyAccountPage: React.FC<MyAccountPageProps> = ({
     }
   };
 
-  const handleDeleteAccount = async () => {
-    setDeleteError('');
-    setDeleting(true);
-    try {
-      const { error } = await supabase.rpc('delete_my_account');
-      if (error) {
-        setDeleteError(error.message || 'Could not delete account.');
-        setDeleting(false);
-        return;
-      }
-      setCachedBirthYear(user.id, null);
-      await supabase.auth.signOut();
-      onSignedOut();
-    } catch {
-      setDeleteError('Network error while deleting account.');
-      setDeleting(false);
-    }
-  };
-
-  const handleSignOut = async () => {
-    await supabase.auth.signOut();
-    onSignedOut();
-  };
-
   return (
-    <SettingsShell title="My Account" onBack={onBack}>
+    <SettingsShell title="MY ACCOUNT" onBack={onBack}>
       <div className="space-y-4 pb-6">
         {/* Profile Header Card */}
         <div className="flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#11151E]">
@@ -140,154 +103,57 @@ export const MyAccountPage: React.FC<MyAccountPageProps> = ({
           </div>
         </div>
 
-        {/* Account Details (Read-only) */}
-        <div className="space-y-1.5">
-          <InfoRow n={1} label="MEMBER SINCE" value={memberSince} color="#93c5fd" />
-          <InfoRow n={2} label="BIRTH YEAR" value={profile?.birth_year ?? 'Not set'} color="#c4b5fd" />
-          <InfoRow n={3} label="PLAN" value={isAdmin ? 'ADMIN · UNLIMITED' : (profile?.plan || 'Free').toUpperCase()} color="#facc15" />
-        </div>
-        {/* LOCKED (owner, Nov 30): opt-in for ROSE COMMUNITY on myrosebd.com (off by default) */}
-        <CommunityToggle />
-
-        {/* CHANGE PASSWORD (only for email users) */}
-        {isEmailUser && (
-          <form
-            onSubmit={handleChangePassword}
-            className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#11151E]"
-          >
-            <div className="flex items-center gap-2">
-              <KeyRound className="h-4 w-4 text-teal-600 dark:text-teal-400" />
-              <p className="text-xs font-semibold tracking-wide text-slate-900 dark:text-slate-100">
-                CHANGE PASSWORD
-              </p>
-            </div>
-
+        {/* LOCKED (owner, Nov 30 2026 8:35 PM: "শুধু Gmail আর পাসওয়ার্ডের দুইটা ঘর, বাড়তি কিছু না"): MY ACCOUNT for ROSE users =
+            the Gmail at the top + set a password (two boxes, lock icon, SAVE). After saving, Gmail + password login works too.
+            Moved, not removed: ROSE COMMUNITY switch and delete account → 06 PRIVACY CONTROLS; logout → the Gmail card. */}
+        <form
+          onSubmit={handleChangePassword}
+          className="space-y-3 rounded-2xl border border-pink-200 bg-white p-4 dark:border-pink-500/30 dark:bg-[#11151E]"
+          data-testid="set-password"
+        >
+          <div className="flex items-center gap-2">
+            <KeyRound className="h-4 w-4 text-pink-600 dark:text-pink-400" />
+            <p className="text-[13px] font-extrabold tracking-wide text-slate-900 dark:text-slate-100">
+              {isEmailUser ? 'CHANGE PASSWORD' : 'SET A PASSWORD'}
+            </p>
+          </div>
+          <label className="flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 dark:border-white/10 dark:bg-[#090B10]">
+            <Lock className="h-4 w-4 shrink-0 text-slate-400" />
             <input
               type="password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="New password (min 6 chars)"
+              placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)"
               autoComplete="new-password"
-              className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 focus:border-teal-500 focus:outline-none dark:border-white/10 dark:bg-[#090B10] dark:text-white"
+              className="h-full min-w-0 flex-1 bg-transparent text-[13px] text-slate-900 focus:outline-none dark:text-white"
             />
+          </label>
+          <label className="flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 dark:border-white/10 dark:bg-[#090B10]">
+            <Lock className="h-4 w-4 shrink-0 text-slate-400" />
             <input
               type="password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Confirm new password"
+              placeholder="আবার লিখুন"
               autoComplete="new-password"
-              className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 focus:border-teal-500 focus:outline-none dark:border-white/10 dark:bg-[#090B10] dark:text-white"
+              className="h-full min-w-0 flex-1 bg-transparent text-[13px] text-slate-900 focus:outline-none dark:text-white"
             />
-
-            {pwStatus && (
-              <p
-                className={`text-xs ${
-                  pwStatus.ok
-                    ? 'text-teal-600 dark:text-teal-400'
-                    : 'text-rose-600 dark:text-rose-400'
-                }`}
-              >
-                {pwStatus.text}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              disabled={pwLoading}
-              className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-100 text-xs font-semibold text-slate-800 hover:bg-slate-200 disabled:opacity-60 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-100 dark:hover:bg-white/10"
-            >
-              {pwLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              <span>Update Password</span>
-            </button>
-          </form>
-        )}
-
-        {/* DELETE ACCOUNT (confirm twice) */}
-        <div className="rounded-2xl border border-rose-500/25 bg-white p-4 dark:bg-[#11151E]">
-          <p className="text-xs font-semibold tracking-wide text-rose-600 dark:text-rose-400">
-            DELETE ACCOUNT
+          </label>
+          {pwStatus && (
+            <p className={`text-[12px] ${pwStatus.ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>{pwStatus.text}</p>
+          )}
+          <button
+            type="submit"
+            disabled={pwLoading}
+            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-pink-600 text-[13px] font-extrabold text-white hover:bg-pink-700 disabled:opacity-60"
+          >
+            {pwLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+            <span>SAVE PASSWORD</span>
+          </button>
+          <p className="text-[11.5px] leading-relaxed text-slate-500 dark:text-slate-400">
+            সেভ করার পর এই Gmail আর পাসওয়ার্ড দিয়েও লগইন করতে পারবেন। Google দিয়ে লগইন আগের মতোই চলবে।
           </p>
-          <p className="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-            Permanently removes your ROSE account and profile data.
-          </p>
-
-          {deleteError && (
-            <p className="mt-2 text-xs text-rose-600 dark:text-rose-400">{deleteError}</p>
-          )}
-
-          {deleteStep === 0 && (
-            <button
-              type="button"
-              onClick={() => setDeleteStep(1)}
-              className="mt-3 flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 text-xs font-semibold text-rose-600 dark:text-rose-400"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              <span>DELETE ACCOUNT</span>
-            </button>
-          )}
-
-          {deleteStep === 1 && (
-            <div className="mt-3 space-y-2">
-              <p className="text-xs font-medium text-rose-600 dark:text-rose-300">
-                Step 1 of 2: Are you sure you want to delete your account?
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setDeleteStep(2)}
-                  className="min-h-[42px] rounded-xl bg-rose-600 text-xs font-semibold text-white"
-                >
-                  Yes, Continue
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeleteStep(0)}
-                  className="min-h-[42px] rounded-xl border border-slate-200 text-xs font-medium text-slate-600 dark:border-white/10 dark:text-slate-300"
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          )}
-
-          {deleteStep === 2 && (
-            <div className="mt-3 space-y-2">
-              <p className="text-xs font-semibold text-rose-600 dark:text-rose-300">
-                Final Confirmation: This cannot be undone.
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  disabled={deleting}
-                  onClick={handleDeleteAccount}
-                  className="flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-rose-700 text-xs font-semibold text-white disabled:opacity-60"
-                >
-                  {deleting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                  <span>Confirm Delete</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={deleting}
-                  onClick={() => setDeleteStep(0)}
-                  className="min-h-[42px] rounded-xl border border-slate-200 text-xs font-medium text-slate-600 dark:border-white/10 dark:text-slate-300"
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* SIGN OUT at the bottom */}
-        <button
-          type="button"
-          onClick={handleSignOut}
-          data-testid="sign-out-button"
-          className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white text-xs font-semibold tracking-wide text-slate-800 transition-colors hover:bg-slate-100 dark:border-white/10 dark:bg-[#11151E] dark:text-slate-100 dark:hover:bg-white/[0.06]"
-        >
-          <LogOut className="h-4 w-4" />
-          <span>SIGN OUT</span>
-        </button>
+        </form>
       </div>
     </SettingsShell>
   );

@@ -1,3 +1,4 @@
+import { CommunityToggle } from '../site/RoseCommunity';
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Loader2, Plus, Trash2, AlertTriangle } from 'lucide-react';
 import {
@@ -520,6 +521,8 @@ export const PrivacyControlsPage: React.FC<PrivacyControlsPageProps> = ({
           tone="danger"
           onClick={() => onSelectSubpage('account_delete')}
         />
+        {/* moved here from MY ACCOUNT (owner, Nov 30 8:35 PM): ROSE COMMUNITY opt-in */}
+        <div className="pt-2"><CommunityToggle /></div>
       </div>
     </SettingsShell>
   );
