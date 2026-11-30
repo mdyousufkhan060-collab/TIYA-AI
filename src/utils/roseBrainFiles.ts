@@ -39,6 +39,7 @@ import { premiumBenefitsFile } from './roseFiles/premiumBenefits';
 import { CUSTOMER_ADDRESS } from './roseFiles/customerAddress';
 import { VOICE_MESSAGES } from './roseFiles/voiceMessages';
 import { TEAM_ACCESS } from './roseFiles/teamAccess';
+import { STUDY_FILES } from './roseFiles/study';
 
 type F = { slug: string; title: string; body: string; audience: 'all' | 'admin' };
 export function allFiles(): F[] {
@@ -75,6 +76,8 @@ export function allFiles(): F[] {
     f('customer-address', 'How to address customers (স্যার/ম্যাডাম)', CUSTOMER_ADDRESS),
     f('voice-messages', 'Voice messages on Messenger and WhatsApp', VOICE_MESSAGES),
     f('team-access', 'Website staff and team access', TEAM_ACCESS),
+    // Dec 1 (owner): one file per class, group, diploma technology, BSc subject and personal topic (roseFiles/study/)
+    ...STUDY_FILES.map((x) => f(x.slug, x.title, x.body)),
   ].filter((x) => x.body && x.body.trim());
 }
 
