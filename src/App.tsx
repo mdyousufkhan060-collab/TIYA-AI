@@ -791,7 +791,8 @@ export default function App() {
         }
         if (window.localStorage.getItem('rose_access_was_on') !== '1') return;
         setAccessOff(true);
-        if (!accessAskedRef.current && ['listening', 'thinking', 'speaking'].includes(liveVoiceStateRef.current)) {
+        // Owner Nov 30 8:50 PM: ROSE does not speak when Access goes off (bank apps); she tells him only when a job needs it
+        if (false && !accessAskedRef.current && ['listening', 'thinking', 'speaking'].includes(liveVoiceStateRef.current)) {
           accessAskedRef.current = true;
           sendActionFeedbackToLive(
             '[App note, not the user\'s words: ROSE Access (Android accessibility) was on before and is OFF now, maybe another app such as a bank app asked to turn it off. Tell the user softly in one or two sentences that ROSE Access is off so you cannot control other apps, and ask "চালু করে দেবো?". If they say yes, call trigger_phone_action with action open_app and app "rose_access"; the phone opens the setting and they switch ROSE on.]',
