@@ -1,0 +1,2 @@
+/** ROSE file: ROSE COMMUNITY (owner, Nov 30 2026). One topic per file. */
+export const COMMUNITY = `ROSE COMMUNITY: on myrosebd.com (homepage) real counts of ROSE users (total, Personal, Student, Business, Premium, Android app) and side-scrolling cards (mode, Premium, where ROSE runs). A photo and short name show ONLY if the user switched on Settings › 07 MY ACCOUNT › SHOW ME IN ROSE COMMUNITY (off by default; off again any time); others show as "<city> থেকে একজন". Not shown on customers' shop websites. Admin turns the whole part on/off in 09 SITE SWITCHES.`;

@@ -54,6 +54,7 @@ import {
   isMotivationRequest,
 } from './utils/motivation';
 import { useTiyaLiveVoice } from './hooks/useTiyaLiveVoice';
+import { pingCommunity } from './components/site/RoseCommunity';
 import { usePremiumVoice } from './hooks/usePremiumVoice';
 import { TeamChecklist } from './components/settings/TeamChecklist';
 import { SettingsShell } from './components/settings/SettingsShell';
@@ -272,6 +273,10 @@ export default function App() {
       window.removeEventListener(PREMIUM_CHANGED, again);
       document.removeEventListener('visibilitychange', vis);
     };
+  }, [session?.user?.id]);
+  // Nov 30 (owner): ROSE COMMUNITY — once a day, where ROSE runs and the city (site/RoseCommunity.tsx)
+  useEffect(() => {
+    if (session?.user?.id) pingCommunity();
   }, [session?.user?.id]);
 
   useEffect(() => {

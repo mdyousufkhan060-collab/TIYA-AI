@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase';
 import { UserProfile } from '../../types/tiya';
 import { setCachedBirthYear } from '../../utils/authErrors';
 import { SettingsShell, InfoRow } from './SettingsShell';
+import { CommunityToggle } from '../site/RoseCommunity';
 
 interface MyAccountPageProps {
   user: User;
@@ -145,6 +146,8 @@ export const MyAccountPage: React.FC<MyAccountPageProps> = ({
           <InfoRow n={2} label="BIRTH YEAR" value={profile?.birth_year ?? 'Not set'} color="#c4b5fd" />
           <InfoRow n={3} label="PLAN" value={isAdmin ? 'ADMIN · UNLIMITED' : (profile?.plan || 'Free').toUpperCase()} color="#facc15" />
         </div>
+        {/* LOCKED (owner, Nov 30): opt-in for ROSE COMMUNITY on myrosebd.com (off by default) */}
+        <CommunityToggle />
 
         {/* CHANGE PASSWORD (only for email users) */}
         {isEmailUser && (

@@ -9,6 +9,7 @@ import { CAN_DO_BUSINESS, CAN_DO_INTRO, CAN_DO_PERSONAL, CAN_DO_STUDENT } from '
 import { ADMIN_PITCH } from './roseFiles/adminPitch';
 import { YEARLY_PREMIUM } from './roseFiles/yearlyPremium';
 import { CONNECT_SITES } from './roseFiles/connectSites';
+import { COMMUNITY } from './roseFiles/community';
 import { ACTIONS } from './roseFiles/phoneTools';
 import { PERSONAL } from './roseFiles/personalMode';
 import { STUDENT } from './roseFiles/studentMode';
@@ -39,7 +40,7 @@ const ASKS_CAN_DO = /কী করতে পার|কি করতে পার
 const WANTS_NEW = /new|নতুন|update|আপডেট|added|যোগ/i;
 
 export function getRoseGuide(mode: string | null | undefined, isAdmin: boolean, recentText = ''): string {
-  if (isAdmin) return [WHATS_NEW_ADMIN, COMMON, FEATURE_TOUR, CAN_DO_INTRO, CAN_DO_PERSONAL, CAN_DO_STUDENT, CAN_DO_BUSINESS, ADMIN_PITCH, YEARLY_PREMIUM, CONNECT_SITES, ACTIONS, ADMIN, BUSINESS, STUDENT, PERSONAL, plansFile(), plansGuideFile(), AUTO_PILOT, roseShopsFile(true), SITE_TOUR, SITE_STUDIO, premiumFile(), STORE_BUILDER, ORDER_SHIELD].join('\n\n');
+  if (isAdmin) return [WHATS_NEW_ADMIN, COMMON, FEATURE_TOUR, CAN_DO_INTRO, CAN_DO_PERSONAL, CAN_DO_STUDENT, CAN_DO_BUSINESS, ADMIN_PITCH, YEARLY_PREMIUM, CONNECT_SITES, COMMUNITY, ACTIONS, ADMIN, BUSINESS, STUDENT, PERSONAL, plansFile(), plansGuideFile(), AUTO_PILOT, roseShopsFile(true), SITE_TOUR, SITE_STUDIO, premiumFile(), STORE_BUILDER, ORDER_SHIELD].join('\n\n');
   const own = mode === 'business' ? BUSINESS : mode === 'student' ? STUDENT : PERSONAL;
   const t = recentText || '';
   // without any recent text (first message) keep everything, so nothing is missing
@@ -66,6 +67,7 @@ export function getRoseGuide(mode: string | null | undefined, isAdmin: boolean, 
     all || WANTS_STORE.test(t) || /দেখাও|ঘুরিয়ে|ডিজাইন|design/i.test(t) ? roseShopsFile(false) : '',
     all || WANTS_STORE.test(t) || mode === 'business' || /ফেক|fake|ব্লক|block|shield|শিল্ড|ডুপ্লিকেট|duplicate|otp|ওটিপি/i.test(t) ? ORDER_SHIELD : '',
     all || WANTS_NEW.test(t) ? WHATS_NEW_USER : '',
+    all || /community|কমিউনিটি|ছবি দেখা|আমার নাম দেখা|কতজন/i.test(t) ? COMMUNITY : '',
     'You may explain every mode and plan to anyone, but only DO the tools of this user\'s own mode. Never describe the Admin panel to normal users.',
   ].filter(Boolean).join('\n\n');
 }

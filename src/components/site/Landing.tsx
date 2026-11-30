@@ -22,6 +22,7 @@ import { supabase } from '../../lib/supabase';
 import { useDevelopers } from './DevelopersPage';
 import { YouTubeCard, useTutorialVideos } from '../TutorialVideos';
 import { SiteReviews } from './SiteReviews';
+import { RoseCommunity } from './RoseCommunity';
 
 /** Public website for ROSE (myrosebd.com). The app itself lives at /app. */
 
@@ -516,6 +517,9 @@ export const Landing: React.FC = () => {
           </span>
         </a>
       </section>
+
+      {/* ROSE COMMUNITY (own file: RoseCommunity.tsx; LOCKED Nov 30) */}
+      <RoseCommunity />
 
       {/* REVIEWS (own file: SiteReviews.tsx) */}
       <SiteReviews />
