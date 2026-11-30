@@ -64,7 +64,7 @@ function OneRow({ r, big }: { r: HubRow; big?: 'up' | 'down' }) {
       <i className="rb-c2" />
       <span className="rb-no">{r.no}</span>
       <span className="rb-ic">
-        <Icon size={18} strokeWidth={2} color={c} />
+        <Icon size={19} strokeWidth={2.2} color="#fff" />
       </span>
       <span className="rb-t">{r.title}</span>
       {r.note && (

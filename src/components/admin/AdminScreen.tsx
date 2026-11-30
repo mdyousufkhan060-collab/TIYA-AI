@@ -1,3 +1,4 @@
+import { AccountCard } from '../ui/AccountCard';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Bell,
@@ -837,6 +838,8 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
                     row('27', 'SITE VISITORS · ALL', 'site_visitors', H.Eye, '#38bdf8', 'EVERY SHOP', 'admin-bar-site-visitors'),
                     row('28', 'TEAM IDEAS', 'team_ideas', H.Bot, '#c084fc', 'APP UPDATES TOO', 'admin-bar-team-ideas'),
                   ]} />
+                  {/* LOCKED (owner, Nov 30 7:36 PM): Gmail account card under all the bars (AccountCard.tsx) */}
+                  <AccountCard admin />
                 </>
               );
             })()}

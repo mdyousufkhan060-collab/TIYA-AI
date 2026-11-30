@@ -5,6 +5,7 @@ import { BarGroup, SettingsBar } from './SettingsShell';
 import { usePanelLight } from '../../hooks/usePanelLight';
 import { supabase } from '../../lib/supabase';
 import { AdminBrandPage, RoseSupportCard } from '../admin/AdminBrandPage';
+import { AccountCard } from '../ui/AccountCard';
 
 interface SettingsHubProps {
   settings: TiyaSettings;
@@ -190,6 +191,8 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                   </BarGroup>
                 );
               })}
+              {/* LOCKED (owner, Nov 30 7:36 PM): Gmail account card under all the bars (AccountCard.tsx) */}
+              <AccountCard admin={isAdmin} />
             </div>
           );
         })()}

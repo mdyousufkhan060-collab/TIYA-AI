@@ -1,3 +1,4 @@
+import { AccountCard } from '../ui/AccountCard';
 import React from 'react';
 import { BarInfo } from './BarInfo';
 import { helpForTitle } from '../../utils/barHelp';
@@ -210,6 +211,8 @@ export const SettingsShell: React.FC<SettingsShellProps> = ({
         {/* LOCKED (Nov 30): ℹ️ এই বারে কী করবেন (BarInfo.tsx, text in utils/barHelp.ts) */}
         <BarInfo id={`t.${title}`} help={helpForTitle(title)} />
         {children}
+        {/* LOCKED (owner, Nov 30 7:36 PM): the Gmail account card under the bars of every inner page (AccountCard.tsx) */}
+        <AccountCard />
       </div>
     </div>
   );
