@@ -1,0 +1,119 @@
+/**
+ * ROSE KB — knowledge files by meaning (owner OK, Dec 1 2026). Own file.
+ * 1) syncBrainFiles(): when an admin opens ROSE, every knowledge file (src/utils/roseFiles) is copied to Supabase
+ *    (rose_brain_files), one row per topic — only the ones that changed — and the server gives them a meaning index.
+ * 2) pickBrainFiles(text): for what the person just said, the server returns the 2-3 files whose MEANING fits;
+ *    they are added next to the words, so ROSE knows exactly what she needs and nothing gets buried.
+ * The code files stay the one source; nothing has to be written twice.
+ */
+import { supabase } from '../lib/supabase';
+import { COMMON } from './roseFiles/appSettings';
+import { FEATURE_TOUR } from './roseFiles/featureTour';
+import { CAN_DO_BUSINESS, CAN_DO_INTRO, CAN_DO_PERSONAL, CAN_DO_STUDENT } from './roseFiles/canDo';
+import { ADMIN_PITCH } from './roseFiles/adminPitch';
+import { YEARLY_PREMIUM } from './roseFiles/yearlyPremium';
+import { CONNECT_SITES } from './roseFiles/connectSites';
+import { COMMUNITY } from './roseFiles/community';
+import { BETA_UPDATE } from './roseFiles/betaUpdate';
+import { GMAIL_LOGIN } from './roseFiles/gmailLogin';
+import { ACTIONS } from './roseFiles/phoneTools';
+import { PERSONAL } from './roseFiles/personalMode';
+import { STUDENT } from './roseFiles/studentMode';
+import { BUSINESS } from './roseFiles/businessMode';
+import { ADMIN } from './roseFiles/roseAdmin';
+import { WHATS_NEW_ADMIN } from './roseFiles/whatsNew';
+import { WHATS_NEW_USER } from './roseFiles/whatsNewUser';
+import { plansFile } from './roseFiles/plansAndModes';
+import { plansGuideFile } from './roseFiles/plansGuide';
+import { AUTO_PILOT } from './roseFiles/autoPilot';
+import { STORE_BUILDER } from './roseFiles/storeBuilder';
+import { ORDER_SHIELD } from './roseFiles/orderShield';
+import { premiumFile } from './roseFiles/premiumPlan';
+import { roseShopsFile } from './roseFiles/roseShops';
+import { SITE_TOUR } from './roseFiles/siteTour';
+import { SITE_STUDIO } from './roseFiles/siteStudio';
+import { REPLY_STYLE } from './roseFiles/replyStyle';
+import { BANK_GUARD } from './roseFiles/bankGuard';
+import { premiumBenefitsFile } from './roseFiles/premiumBenefits';
+import { CUSTOMER_ADDRESS } from './roseFiles/customerAddress';
+import { VOICE_MESSAGES } from './roseFiles/voiceMessages';
+import { TEAM_ACCESS } from './roseFiles/teamAccess';
+
+type F = { slug: string; title: string; body: string; audience: 'all' | 'admin' };
+function allFiles(): F[] {
+  const f = (slug: string, title: string, body: string, audience: 'all' | 'admin' = 'all'): F => ({ slug, title, body, audience });
+  return [
+    f('app-settings', 'ROSE app settings and bars', COMMON),
+    f('feature-tour', 'What ROSE has: features and bars', FEATURE_TOUR),
+    f('can-do', 'What ROSE can do (Personal, Student, Business)', [CAN_DO_INTRO, CAN_DO_PERSONAL, CAN_DO_STUDENT, CAN_DO_BUSINESS].join('\n')),
+    f('admin-pitch', 'How to sell ROSE (admin)', ADMIN_PITCH, 'admin'),
+    f('yearly-premium', 'ROSE Premium yearly and lifetime', YEARLY_PREMIUM),
+    f('connect-sites', 'Connect your own website, pixel, analytics', CONNECT_SITES),
+    f('community', 'ROSE community on the website', COMMUNITY),
+    f('beta-update', 'App update, beta APK, help and feedback', BETA_UPDATE),
+    f('gmail-login', 'Gmail login and account', GMAIL_LOGIN),
+    f('phone-tools', 'Phone actions: apps, calls, messages, YouTube, maps', ACTIONS),
+    f('personal-mode', 'Personal mode', PERSONAL),
+    f('student-mode', 'Student mode', STUDENT),
+    f('business-mode', 'Business mode', BUSINESS),
+    f('rose-admin', 'Admin panel (admin only)', ADMIN, 'admin'),
+    f('whats-new-admin', "What's new (admin)", WHATS_NEW_ADMIN, 'admin'),
+    f('whats-new', "What's new in ROSE", WHATS_NEW_USER),
+    f('plans', 'Plans, modes and prices', plansFile()),
+    f('plans-guide', 'How to choose a plan or website', plansGuideFile()),
+    f('auto-pilot', 'Business auto-pilot and discount approvals', AUTO_PILOT),
+    f('store-builder', 'Website and store builder', STORE_BUILDER),
+    f('order-shield', 'Fake order protection', ORDER_SHIELD),
+    f('premium', 'ROSE Premium credits', premiumFile()),
+    f('rose-shops', 'ROSE demo shops and designs', roseShopsFile(false)),
+    f('site-tour', 'Showing the website (tour)', SITE_TOUR),
+    f('site-studio', 'Site studio: big design changes (admin)', SITE_STUDIO, 'admin'),
+    f('reply-style', 'Reply style: voice, text or both; mic mute', REPLY_STYLE),
+    f('bank-guard', 'Bank apps and ROSE Access', BANK_GUARD),
+    f('premium-benefits', 'What Premium gives', premiumBenefitsFile()),
+    f('customer-address', 'How to address customers (স্যার/ম্যাডাম)', CUSTOMER_ADDRESS),
+    f('voice-messages', 'Voice messages on Messenger and WhatsApp', VOICE_MESSAGES),
+    f('team-access', 'Website staff and team access', TEAM_ACCESS),
+  ].filter((x) => x.body && x.body.trim());
+}
+
+function hashOf(s: string): string {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(16) + ':' + s.length;
+}
+
+let synced = false;
+/** admin only (the database lets only admins write); safe to call often — runs once per app start */
+export async function syncBrainFiles(): Promise<void> {
+  if (synced) return;
+  synced = true;
+  try {
+    const files = allFiles();
+    const { data } = await supabase.from('rose_brain_files').select('slug,hash');
+    const have = new Map(((data as Array<{ slug: string; hash: string }>) || []).map((r) => [r.slug, r.hash]));
+    const changed = files.filter((x) => have.get(x.slug) !== hashOf(x.body));
+    if (!changed.length) return;
+    const rows = changed.map((x) => ({ slug: x.slug, title: x.title, body: x.body, audience: x.audience, hash: hashOf(x.body), embedding: null, updated_at: new Date().toISOString() }));
+    const { error } = await supabase.from('rose_brain_files').upsert(rows);
+    if (error) return;
+    void supabase.functions.invoke('rose-kb', { body: { action: 'embed' } }).catch(() => undefined);
+  } catch {
+    /* next app start tries again */
+  }
+}
+
+/** the 2-3 knowledge files that fit what he just said ('' when none / slow) */
+export async function pickBrainFiles(text: string, timeoutMs = 1500): Promise<string> {
+  const q = String(text || '').trim();
+  if (q.length < 2) return '';
+  try {
+    const call = supabase.functions.invoke('rose-kb', { body: { action: 'search', query: q.slice(0, 500), k: 3 } });
+    const res = (await Promise.race([call, new Promise((r) => setTimeout(() => r(null), timeoutMs))])) as { data?: { files?: Array<{ title: string; body: string }> } } | null;
+    const files = res?.data?.files || [];
+    if (!files.length) return '';
+    return 'KNOWLEDGE FOR THIS QUESTION (picked by meaning; use it if it helps, never read it out):\n' + files.map((x) => `## ${x.title}\n${x.body}`).join('\n\n');
+  } catch {
+    return '';
+  }
+}

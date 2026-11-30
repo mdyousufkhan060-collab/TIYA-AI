@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { pickBrainFiles } from '../utils/roseBrainFiles';
 import type { LanguageOption, VoiceState } from '../types/tiya';
 import { premiumTtsStream, premiumChat, premiumStt, premiumTts, type PremiumChatMessage } from '../lib/premium';
 import { openQuietMic, type QuietMic } from '../lib/quietMic';
@@ -386,6 +387,8 @@ export function usePremiumVoice(opts: Options) {
       // news, prices, weather, scores… are answered by the server's Google search and SAID by ROSE here;
       // the phone never opens Google or Chrome for them (that left her scrolling pages and saying nothing)
       const web = forceWeb || (!note && wantsWebAnswer(input));
+      // Dec 1 (owner OK): the 2-3 knowledge files that fit his words, picked by meaning (roseBrainFiles.ts); '' if slow
+      const kb = note || web ? '' : await pickBrainFiles(input, 1200);
       const res = await premiumChat(
         [
           {
@@ -407,6 +410,7 @@ export function usePremiumVoice(opts: Options) {
           // Nov 30 (owner): "what does ROSE give Personal / Student / Business" → the real list next to his words (canDoHint.ts)
           ...(!note && canDoHint(input) ? [{ role: 'system' as const, content: canDoHint(input) as string }] : []),
           // the real clock right next to his words, so the model never makes up a time (Nov 28: said "রাত ১টা" at 11 AM)
+          ...(kb ? [{ role: 'system' as const, content: kb }] : []),
           { role: 'system', content: localTimeLine() },
           // Nov 30 (owner): his language / dialect from Settings, right next to his words so it is never forgotten
           ...(lastLanguageLine() ? [{ role: 'system' as const, content: lastLanguageLine() }] : []),
