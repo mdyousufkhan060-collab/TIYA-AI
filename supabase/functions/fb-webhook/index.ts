@@ -138,7 +138,24 @@ async function businessData(bid: string) {
     (fq || []).length ? "FAQ:\n" + (fq || []).map((f: any) => `Q: ${f.question}\nA: ${f.answer}`).join("\n") : "",
     (dr || []).length ? "OFFERS:\n" + (dr || []).map((d: any) => `- ${d.title}: ${d.percent}%${d.min_order ? ` (min ৳${d.min_order})` : ""}`).join("\n") : "",
   ].filter(Boolean).join("\n");
-  return { b, ai, text: lines.slice(0, 7000) };
+  // LOCKED (Nov 30 8:30 AM): a shop with a ROSE website keeps its products, sizes / weights, offers, delivery charges and
+  // payment ways in its Website Admin — MIRA reads them from there, nothing has to be typed twice.
+  let shop = "";
+  if (b?.owner_id) {
+    const { data: st } = await db.from("stores").select("id,name,slug,custom_domain,delivery_inside,delivery_outside,pay_methods").eq("owner_id", b.owner_id).order("created_at").limit(1).maybeSingle();
+    if (st) {
+      const { data: sp } = await db.from("store_products").select("name,price,old_price,stock,options_label,options,on_offer,short_description").eq("store_id", st.id).eq("active", true).order("sort").limit(150);
+      const link = st.custom_domain ? `https://${st.custom_domain}` : `https://${st.slug}.myrosebd.com`;
+      const pay = Array.isArray(st.pay_methods) ? st.pay_methods.map((m: string) => ({ cod: "Cash on delivery", bkash: "bKash", nagad: "Nagad", rocket: "Rocket" }[m] || m)).join(", ") : "";
+      shop = [
+        `WEBSITE SHOP: ${st.name || ""} · ${link} (customers can order there)`,
+        st.delivery_inside || st.delivery_outside ? `WEBSITE DELIVERY CHARGE: inside Dhaka ৳${st.delivery_inside ?? "?"}, outside ৳${st.delivery_outside ?? "?"}` : "",
+        pay ? `WEBSITE PAYMENT: ${pay}` : "",
+        (sp || []).length ? "WEBSITE PRODUCTS:\n" + (sp || []).map((p: any) => `- ${p.name}: ৳${p.price}${p.old_price && Number(p.old_price) > Number(p.price) ? ` (was ৳${p.old_price})` : ""}${p.stock === 0 ? " · OUT OF STOCK" : ""}${Array.isArray(p.options) && p.options.length ? ` · ${p.options_label || "options"}: ${p.options.slice(0, 8).join("/")}` : ""}${p.short_description ? ` · ${String(p.short_description).slice(0, 100)}` : ""}`).join("\n") : "",
+      ].filter(Boolean).join("\n");
+    }
+  }
+  return { b, ai, text: (lines + (shop ? "\n" + shop : "")).slice(0, 9000) };
 }
 
 // ---------- a customer's comment ----------
