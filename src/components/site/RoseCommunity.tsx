@@ -76,6 +76,17 @@ export function pingCommunity(): void {
   const w = window as unknown as { TiyaNative?: unknown };
   const standalone = typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches;
   const platform = w.TiyaNative ? 'ANDROID' : standalone && !/android|iphone|ipad/i.test(navigator.userAgent) ? 'PC · WINDOWS' : 'WEB';
+  // Nov 30 (owner): the ROSE Android app registers this phone (platform + real app version) for ANDROID APP counts and APP UPDATE
+  if (w.TiyaNative) {
+    let id = '';
+    try {
+      id = localStorage.getItem('rose_device_id') || '';
+      if (!id) { id = 'and-' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('rose_device_id', id); }
+    } catch { /* ignore */ }
+    let ver = '';
+    try { ver = String((JSON.parse((w.TiyaNative as { info?: () => string }).info?.() || '{}') as { version?: string }).version || ''); } catch { /* ignore */ }
+    if (id) void supabase.rpc('register_tiya_device', { p_device_id: id, p_platform: 'android', p_model: navigator.userAgent.match(/;\s*([^;)]+)\s+Build/)?.[1] || null, p_app_version: ver || null });
+  }
   void fetch('/api/geo')
     .then((r) => r.json())
     .catch(() => ({ city: '' }))
