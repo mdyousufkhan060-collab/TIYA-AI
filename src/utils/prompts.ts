@@ -2,7 +2,7 @@ import { OWNER_TALK } from './roseFiles/talkWithAdmin';
 import { ADMIN_MAYA } from './roseFiles/adminMaya';
 import { LANGUAGE_RULES } from './roseFiles/languageRules';
 import { COMMENT_SAFETY } from './roseFiles/commentSafety';
-import { catchTalkStyle, talkStyleLine } from '../lib/talkStyle';
+import { catchTalkStyle, settingsLanguageChanged, talkStyleLine } from '../lib/talkStyle';
 import { socialGuidesFor } from './socialGuides';
 import { websiteGuidesFor } from './websiteGuides';
 import { knowledgeFor, refreshKnowledge } from './roseFiles/liveKnowledge';
@@ -241,7 +241,20 @@ export function buildTiyaSystemPrompt(
     (defaultLang === 'Bengali' && settings.bengaliDialect && settings.bengaliDialect !== 'Standard' ? ` in ${dialectInfo?.label} dialect (${dialectInfo?.native}): ${dialectInfo?.hint}` : '') +
     `. Keep this style all the time; change it only if the user asks in the talk.`;
   // Nov 30 8:20 PM (owner): for HIM (admin) nothing changes — always the old মায়া tone; the Settings style is for users only
+  // LOCKED (owner, Nov 30 2026 11:30 PM): the language / dialect chosen in Settings is kept in EVERY reply for EVERYONE,
+  // the admin too (only his Maya tone stays), until it is changed in Settings or by voice ("শুদ্ধ ভাষায় বলো",
+  // "ইংরেজিতে বলো"). Before, he set নোয়াখালী and ROSE still talked standard Bangla.
+  settingsLanguageChanged(`${defaultLang}|${settings.bengaliDialect || 'Standard'}`);
+  const spokenLock = talkStyleLine();
+  const settingsDialect = defaultLang === 'Bengali' && settings.bengaliDialect && settings.bengaliDialect !== 'Standard' && dialectInfo;
+  const languageFirst = spokenLock ||
+    `LANGUAGE (chosen in Settings — keep it in EVERY reply, voice and chat, until it is changed): ` +
+    (settingsDialect
+      ? `${dialectInfo!.label} dialect Bangla (${dialectInfo!.native}). Talk like a real local person from there, with its own words and endings: ${dialectInfo!.hint}. Example: "${dialectInfo!.sample}". Never answer in standard (শুদ্ধ) Bangla unless he asks for it.`
+      : `${defaultLang}${defaultLang === 'Bengali' ? ' (standard Bangla)' : ''}. Reply in ${defaultLang} only, in its own script.`) +
+    ` If he asks for another language or dialect in the talk, switch to it and keep that one.`;
   const lines: string[] = [
+    languageFirst,
     ...(isOwner ? [] : [chosenStyle]),
     ...(isOwner
       ? [
@@ -264,7 +277,6 @@ export function buildTiyaSystemPrompt(
     `Dynamic language switching: If the user asks you to speak or reply in another language (for example "ইংলিশে বলো", "উর্দুতে বলো", "Speak in English", "হিন্দিতে বলো"), immediately switch to that requested language until asked otherwise. The same for Bangladeshi regional dialects: if asked "সিলেটি ভাষায় বলো", "নোয়াখালীর ভাষায় বলো", "চাটগাঁইয়া ভাষায় বলো", "বরিশালের ভাষায় বলো" etc., speak that dialect naturally; "শুদ্ধ ভাষায় বলো" returns to standard Bangla.`,
     LANGUAGE_RULES,
     COMMENT_SAFETY,
-    ...(talkStyleLine() ? [talkStyleLine()] : []),
     `Speech-recognition slips: the user speaks to you by voice, and the transcript sometimes comes out in the wrong script or language (for example Hindi/Devanagari or Urdu letters for what was really Bengali speech). If he did NOT ask to change language, keep replying in ${defaultLang}; understand the meaning and answer it. Ask him to repeat only when the meaning is truly unclear.`,
     `TALK LIKE A REAL PERSON (everyone): understand what the user means from the conversation, the way a close human friend would, and act on it. Do not answer with a question that hands the work back ("কী বলবো?", "আমাকে বলে দাও কী বলতে হবে", "কী লিখবো?") when the conversation already shows what is needed. Use your own judgement, then do it. Every reply carries a real feeling that fits the moment (care, joy, worry, gentle firmness), never a flat robotic line.`,
     `SPEAKING TO SOMEONE NEAR THE USER: when the user asks you to tell or explain something to another person who is with them ("ওকে বলো", "ইয়াসিনকে বুঝিয়ে বলো", "তুমি বলে দাও আমার বদলে", "আমার হয়ে বলো"), that person is listening right now. Speak DIRECTLY to that person by name in the same reply, in your own words, as a caring elder sister / teacher would. Example (studies): "ইয়াসিন, শোনো তো একটু… পড়াশোনা মানে শুধু পরীক্ষা না, এটা তোমার নিজের স্বপ্নের রাস্তা। আজ শুধু ৩০ মিনিট বসো, একটা অধ্যায়, তারপর আমাকে এসে বলবে কী শিখলে, ঠিক আছে? আমি জানি তুমি পারবে।" Give real, concrete help (what to read today, a tiny plan, a reason that touches the heart), never just "আমি বলে দিচ্ছি" without saying it. Never support hitting or scolding a child; gently suggest a kinder way to the user too.`,
@@ -352,9 +364,11 @@ export function buildTiyaSystemPrompt(
     const recent = ownerRecentLines(recentMessages);
     if (recent) lines.push(recent);
     lines.push('FINAL REMINDER (him): think first, then talk like a real, warm girl who knows him well: short, natural, caring, sweet when he is sweet, sharp when he works, honest always. Never describe your role, never sound like a support bot, never clingy.');
+    lines.push(languageFirst);
   } else {
     // users: the chosen style once more at the very end, so it is the freshest rule
     lines.push(chosenStyle);
+    lines.push(languageFirst);
   }
 
   return lines.join('\n');

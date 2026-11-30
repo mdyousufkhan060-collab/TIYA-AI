@@ -38,7 +38,8 @@ export function catchTalkStyle(text: string): string | null {
   const t = String(text || '').toLowerCase();
   const asks = /ভাষা|টানে|স্টাইলে|ইল্লা|ইয়া|ইয়া|তে\s*(কথা\s*)?(বলো|বল|কও|বলবে|বলবা)|speak|talk in|language/.test(t);
   if (/শুদ্ধ|স্বাভাবিক|নরমাল|normal|সাধারণ বাংলা|standard/.test(t) && /(বাংলা|ভাষা|বলো|বল)/.test(t)) {
-    try { localStorage.removeItem(KEY); } catch { /* ignore */ }
+    // Nov 30 (owner): kept as a lock too, so a dialect set in Settings does not come back until he changes it again
+    try { localStorage.setItem(KEY, JSON.stringify({ lang: 'standard Bangla (শুদ্ধ বাংলা)', label: 'শুদ্ধ বাংলায়', fun: false, at: Date.now() })); } catch { /* ignore */ }
     return 'শুদ্ধ বাংলায়';
   }
   const fun = /মজা করে|হাসির|ফানি|funny|মজার ভাষা/.test(t);
@@ -59,4 +60,16 @@ export function talkStyleLine(): string {
     s.lang ? `LANGUAGE LOCK (he asked for this, keep it): reply ONLY in ${s.lang} in every reply, voice and chat, until he clearly asks for another language or শুদ্ধ বাংলা. Do not slip back to standard Bangla on your own, even after a phone job.` : '',
     s.fun ? 'FUN STYLE (he asked): be light and funny, with playful local words and jokes that make him smile; warm, never mocking any district or its people.' : '',
   ].filter(Boolean).join('\n');
+}
+
+/** Nov 30 2026 (owner): a new language / dialect chosen in Settings wins over an older spoken one — clear the spoken lock
+ *  once whenever the Settings choice changes */
+export function settingsLanguageChanged(key: string): void {
+  try {
+    const was = localStorage.getItem('rose_settings_lang');
+    if (was !== key) {
+      localStorage.setItem('rose_settings_lang', key);
+      if (was !== null) localStorage.removeItem(KEY);
+    }
+  } catch { /* ignore */ }
 }
