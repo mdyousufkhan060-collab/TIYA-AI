@@ -69,8 +69,10 @@ export const RoseSupportView: React.FC = () => {
         if (d.whatsapp) btns.push(['💬', '#22c55e', `https://wa.me/${digits(d.whatsapp)}`]);
         if (d.email) btns.push(['✉', '#ea4335', `mailto:${d.email}`]);
         if (!btns.length && d.website) btns.push(['🌐', '#0f172a', site(d.website)]);
+        // Nov 30 (owner): a developer with only a website (MD IMTIAZ KHAN → imtiazcreative.com): the WHOLE card opens it
+        const cardLink = !d.whatsapp && !d.email && d.website ? site(d.website) : '';
         return (
-          <div key={d.id} id={d.slug || d.id} style={{ ...card, display: 'flex', alignItems: 'center', gap: 12, padding: 12 }}>
+          <div key={d.id} id={d.slug || d.id} onClick={cardLink ? () => window.open(cardLink, '_blank', 'noopener') : undefined} role={cardLink ? 'link' : undefined} style={{ ...card, display: 'flex', alignItems: 'center', gap: 12, padding: 12, cursor: cardLink ? 'pointer' : undefined }}>
             <img src={d.photo_url || '/tiya-avatar.png'} alt={d.full_name} style={{ width: 62, height: 62, borderRadius: '50%', objectFit: 'cover', objectPosition: 'top', border: `3px solid ${c}`, flexShrink: 0 }} />
             <div style={{ minWidth: 0, flex: 1 }}>
               <div style={{ fontSize: 15, fontWeight: 900 }}>{(d.full_name || '').toUpperCase()}</div>
@@ -78,7 +80,7 @@ export const RoseSupportView: React.FC = () => {
             </div>
             <div style={{ display: 'flex', gap: 5, flexShrink: 0 }}>
               {btns.map(([ic, bg, href]) => (
-                <a key={href} href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noreferrer" style={{ width: 34, height: 34, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 14, background: bg, textDecoration: 'none' }}>
+                <a key={href} href={href} onClick={(e) => e.stopPropagation()} target={href.startsWith('http') ? '_blank' : undefined} rel="noreferrer" style={{ width: 34, height: 34, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 14, background: bg, textDecoration: 'none' }}>
                   {ic}
                 </a>
               ))}
