@@ -154,7 +154,7 @@ export const AdminWebsiteBuilderDemo: React.FC = () => {
             {stat(tk(sales), 'SALES', 'orders')}
             {stat(pending.length, 'TO CHECK', 'payments')}
           </div>
-          <p className="text-[10.5px] text-slate-400">Every Gmail and GIVE ACCESS: 05 PREMIUM & PLANS › 5.3 WEBSITE PLANS & ACCESS. ROSE branding and download links: 08 SITE SWITCHES.</p>
+          <p className="text-[10.5px] text-slate-400">Every Gmail and GIVE ACCESS: 05 PREMIUM & PLANS › 5.3 WEBSITE PLANS & ACCESS. ROSE branding and download links: 09 SITE SWITCHES.</p>
           <div className="grid grid-cols-2 gap-2">
             {ext('/demos/', 'DEMO STORES')}
             {ext('/start', 'STORE SIGN-UP PAGE')}

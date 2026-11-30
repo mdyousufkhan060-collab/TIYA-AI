@@ -6,7 +6,7 @@
  *    WHATSAPP US (line 2, WhatsApp only, green) — owner's rule
  *  - email · website · address
  *  - THE DEVELOPERS: round photo, NAME IN CAPITALS, title, small buttons (WhatsApp / email, else website)
- * Support numbers and address: utils/roseContact.ts. Developers: table developers (Admin → 19 DEVELOPERS).
+ * Support numbers and address: utils/roseContact.ts. Developers: table developers (Admin → 20 DEVELOPERS).
  * One change there shows in ROSE and on the website at once. Its own file, so nothing else changes it.
  */
 import React from 'react';

@@ -5,6 +5,10 @@
       "destination": "/api/geo"
     },
     {
+      "source": "/api/geox",
+      "destination": "/api/geox"
+    },
+    {
       "source": "/shops-sitemap.xml",
       "destination": "/api/shops-sitemap"
     },

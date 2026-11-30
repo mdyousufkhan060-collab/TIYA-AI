@@ -33,7 +33,7 @@ const STATUS_TONE: Record<string, string> = {
 
 const when = (d: string) => new Date(d).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' });
 
-/** Admin > 16 REPORTS & FEEDBACK: problems users sent, and 👍 / 👎 on ROSE replies. */
+/** Admin > 17 REPORTS & FEEDBACK: problems users sent, and 👍 / 👎 on ROSE replies. */
 export const AdminReportsPage: React.FC = () => {
   const [tab, setTab] = useState<'reports' | 'feedback'>('reports');
   const [filter, setFilter] = useState<'open' | 'all'>('open');

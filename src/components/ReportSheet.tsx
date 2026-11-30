@@ -11,7 +11,7 @@ const CATEGORIES: Array<[string, string]> = [
   ['other', 'OTHER'],
 ];
 
-/** "Report a problem" sheet. Goes to Admin > 16 REPORTS & FEEDBACK. */
+/** "Report a problem" sheet. Goes to Admin > 17 REPORTS & FEEDBACK. */
 export const ReportSheet: React.FC<{ open: boolean; onClose: () => void; page?: string }> = ({ open, onClose, page }) => {
   const [cat, setCat] = useState('bug');
   const [text, setText] = useState('');

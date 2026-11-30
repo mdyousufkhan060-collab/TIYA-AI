@@ -1,5 +1,5 @@
 /**
- * LOCKED (owner, Nov 29 2026 3:05 PM): ONE shop's ADMIN PANEL look, made by ROSE in Admin → 12 SITE STUDIO.
+ * LOCKED (owner, Nov 29 2026 3:05 PM): ONE shop's ADMIN PANEL look, made by ROSE in Admin → 13 SITE STUDIO.
  * stores.admin_studio (live) / admin_studio_draft (only the ROSE admin sees it). Only the bar list changes:
  * order, name, icon, colour, hide. What a bar does inside and who may open it (staff rules) never change here.
  * Used by StorePanel (the same WEBSITE ADMIN in ROSE, on the website and in the demos) and by the studio preview.

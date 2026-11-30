@@ -74,6 +74,7 @@ const BY_TITLE: Record<string, BarHelp> = {
   'TEAM LIVE': ['মিরা, আরিন, জায়ান আর নাইরা এখন কী কাজ করছে — লাইভ।', 'নিচে কাজ লিখে কাকে দেবেন বাছুন'],
   'PAGE INBOX · LIVE': ['Facebook পেজের কমেন্ট: মিরা নিজে উত্তর দেয়, বড় ছাড় বা সমস্যা হলে আপনাকে জিজ্ঞেস করে।', 'CONNECT FACEBOOK দিয়ে পেজ যুক্ত করুন', 'আপনার সিদ্ধান্ত লাগলে YES / NO দিন'],
   VISITORS: ['আপনার ওয়েবসাইটে কে আসছে, কোথা থেকে আসছে আর কী কিনছে — সব এখানে।', 'উপরে TODAY / 7 DAYS / 30 DAYS বাছুন', 'FROM WHERE-এ দেখুন কোথা থেকে বেশি আসে', 'Facebook Pixel ID বসিয়ে SAVE দিন'],
+  'CONNECT MY WEBSITE': ['অন্য জায়গায় বানানো ওয়েবসাইট (WordPress, Shopify, Wix…) ROSE-এর সাথে যুক্ত করুন — ROSE PREMIUM-এর সুবিধা।', 'ঠিকানা লিখে GET MY CODE চাপুন', 'COPY CODE করে সাইটের Header-এ বসান', 'Pixel / Google Analytics ID দিয়ে SAVE'],
   'TEAM IDEAS': ['দিনে ২–৩ বার টিম আপনার ব্যবসা দেখে পরামর্শ দেয়, নাইরা যাচাই করে।', 'পছন্দ হলে YES, পরে দেখতে LATER', 'সময় আর ভয়েস / Gmail SETTINGS-এ বদলান'],
   'BUSINESS PROFILE': ['দোকানের নাম, মালিক, ফোন, ঠিকানা, ডেলিভারি, পেমেন্ট — ROSE এখান থেকে কাস্টমারকে উত্তর দেয়।', 'ঘরের ভেতরের নম্বর দেওয়া হিন্ট দেখে পূরণ করুন', 'SAVE দিন'],
   'AI REPLY CONTROL': ['ROSE কাস্টমারকে কীভাবে উত্তর দেবে: সর্বোচ্চ ছাড়, ভাষার ধরন, কোন বিষয়ে কথা বলবে না।', 'সর্বোচ্চ ছাড় % দিন', 'SAVE দিন'],
@@ -148,6 +149,7 @@ const STORE: Record<string, BarHelp> = {
   staff: ['স্টাফ যোগ করুন: Manager, Moderator, Support।'],
   domain: ['নিজের ডোমেইন দোকানে লাগান।'],
   reports: ['মাসের বিক্রি, খরচ আর লাভ।'],
+  ext_site: ['অন্য জায়গায় বানানো ওয়েবসাইট (WordPress, Shopify…) ROSE-এর সাথে যুক্ত করুন — ROSE PREMIUM।', 'ঠিকানা দিয়ে GET MY CODE চাপুন', 'কোডটা সাইটের Header-এ বসান, Pixel / GA ID দিয়ে SAVE'],
   visitors: ['কে আসছে, কোথা থেকে, কী দেখছে আর কিনছে।', 'Facebook Pixel ID বসিয়ে SAVE দিন'],
 };
 

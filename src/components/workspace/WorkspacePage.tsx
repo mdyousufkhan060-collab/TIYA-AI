@@ -1,3 +1,4 @@
+import { ConnectMySite } from '../premium/ConnectSites';
 import { PageInbox } from '../team/PageInbox';
 import { TeamLive } from '../team/TeamLive';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -435,6 +436,7 @@ type View =
   | 'team'
   | 'page_inbox'
   | 'visitors'
+  | 'ext_site'
   | 'team_ideas'
   | 'grp_personal'
   | 'grp_student'
@@ -459,6 +461,7 @@ const TITLES: Record<View, string> = {
   team: 'TEAM LIVE',
   page_inbox: 'PAGE INBOX · LIVE',
   visitors: 'VISITORS',
+  ext_site: 'CONNECT MY WEBSITE',
   team_ideas: 'TEAM IDEAS',
   grp_personal: 'PERSONAL',
   grp_student: 'STUDENT',
@@ -997,7 +1000,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
   const ADMIN_GROUPS: Array<[View, Array<[View, string?]>]> = [
     ['grp_personal', [['tasks'], ['content'], ['writer']]],
     ['grp_student', [['notes'], ['routine'], ['tests']]],
-    ['grp_business', [['rose_info', 'WHAT ROSE KNOWS'], ['biz_profile', businessId ? 'READY' : 'SET UP'], ['products'], ['faqs'], ['couriers'], ['discounts'], ['biz_ai'], ['orders'], ['customers'], ['customer_check', 'COURIER HISTORY'], ['approvals'], ['biz_dashboard'], ['expenses'], ['channels', 'KEYS'], ['team', 'MIRA · ZAYAN · ARIN · NAIRA'], ['page_inbox', 'COMMENTS · MIRA · YES/NO'], ['visitors', 'WEBSITE · PIXEL'], ['team_ideas', 'NAIRA · 3 TIMES A DAY']]],
+    ['grp_business', [['rose_info', 'WHAT ROSE KNOWS'], ['biz_profile', businessId ? 'READY' : 'SET UP'], ['products'], ['faqs'], ['couriers'], ['discounts'], ['biz_ai'], ['orders'], ['customers'], ['customer_check', 'COURIER HISTORY'], ['approvals'], ['biz_dashboard'], ['expenses'], ['channels', 'KEYS'], ['team', 'MIRA · ZAYAN · ARIN · NAIRA'], ['page_inbox', 'COMMENTS · MIRA · YES/NO'], ['visitors', 'WEBSITE · PIXEL'], ['ext_site', 'OTHER WEBSITE · PREMIUM'], ['team_ideas', 'NAIRA · 3 TIMES A DAY']]],
     ['grp_website', [['store', 'WEBSITE'], ['domain', 'DNS · ROSE ACCESS']]],
   ];
   const adminGroupOf = (v: View): View | null => (allModes ? ADMIN_GROUPS.find(([, items]) => items.some(([x]) => x === v))?.[0] || null : null);
@@ -1137,7 +1140,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
               ['grp_biz', businessId ? 'PROFILE · PRODUCTS · DOMAIN' : 'SET UP FIRST'],
               ['team', 'MIRA · ZAYAN · ARIN · NAIRA'],
               ['page_inbox', 'COMMENTS · MIRA · YES/NO'],
-              ['visitors', 'WEBSITE · PIXEL'],
+              ['visitors', 'WEBSITE · PIXEL'], ['ext_site', 'OTHER WEBSITE · PREMIUM'],
               ['team_ideas', 'NAIRA · 3 TIMES A DAY'],
             ] as Array<[View, string?]>
           ).map(([v, extra], i) => bar(String(i + 1).padStart(2, '0'), v, extra)),
@@ -1162,7 +1165,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
               ['rose_info', 'WHAT ROSE KNOWS'],
               ['team', 'MIRA · ZAYAN · ARIN · NAIRA'],
               ['page_inbox', 'COMMENTS · MIRA · YES/NO'],
-              ['visitors', 'WEBSITE · PIXEL'],
+              ['visitors', 'WEBSITE · PIXEL'], ['ext_site', 'OTHER WEBSITE · PREMIUM'],
               ['team_ideas', 'NAIRA · 3 TIMES A DAY'],
             ] as Array<[View, string?]>
           ).map(([v, extra], i) => bar(String(i + 1).padStart(2, '0'), v, extra)),
@@ -1261,6 +1264,8 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
   else if (view === 'page_inbox') body = <PageInbox userId={userId} onOpenRules={() => setView('biz_ai')} />;
   // LOCKED (Nov 30): VISITORS (approved mockup) — the shop's visitor board, same page as WEBSITE ADMIN → VISITORS
   else if (view === 'visitors') body = <StorePanel userId={userId} startTab="visitors" />;
+  // Nov 30 (owner): a website made elsewhere joins ROSE with one line of code (premium/ConnectSites.tsx)
+  else if (view === 'ext_site') body = <ConnectMySite />;
   // LOCKED (Nov 30): TEAM IDEAS (approved mockup) — the team's ideas 2–3 times a day, YES / LATER / NO (TeamIdeas.tsx)
   else if (view === 'team_ideas') body = <TeamIdeas userId={userId} />;
   else if (view === 'store') body = <StorePanel userId={userId} />;

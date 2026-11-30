@@ -6,7 +6,7 @@ P2 Pages: "আইডির আন্ডারে কয়টা পেজ" list
 P3 Voice commands: "ফেসবুকে ঢুকো" only opens Facebook; "নিচে স্ক্রল করো" = one feed post down and says whose post; "হোম স্ক্রিন" = the phone's home screen; "হোমপেজ" = Facebook Home; tapping the floating ball during a Facebook job stops it and ROSE asks what to do next. Messenger and WhatsApp replies are NOT built yet (next step: notifications).
 P4 Shop Account > Store admin always opens the website owner's 6-bar WORKSPACE (MY DETAILS … MY STAFF), also in his admin mode.
 P5 Website: pink /demos page, pink square-corner /start page (full screen on phone and PC), demo preview page with PHONE + COMPUTER / PHONE / COMPUTER filling the screen, and a Developer Portfolio button on the home page (imtiazcreative.com, MD IMTIAZ KHAN).
-P8 AUTO-PILOT for BUSINESS PREMIUM: WEBSITE ADMIN bar under LIVE CHAT (CONNECTIONS, DISCOUNT RULES, APPROVALS, INBOX & TODAY) and Admin › 17 AUTO-PILOT for all businesses; discount asks above the limit go to the owner by app notice, then e-mail with YES / GIVE LIMIT / NO. Facebook and WhatsApp replies are the next steps.
+P8 AUTO-PILOT for BUSINESS PREMIUM: WEBSITE ADMIN bar under LIVE CHAT (CONNECTIONS, DISCOUNT RULES, APPROVALS, INBOX & TODAY) and Admin › 18 AUTO-PILOT for all businesses; discount asks above the limit go to the owner by app notice, then e-mail with YES / GIVE LIMIT / NO. Facebook and WhatsApp replies are the next steps.
 P7 5 new demo store designs (12 in all): GlowBeauty (beauty & cosmetics), GadgetZone (electronics & gadgets), Noor Islamic (attar, prayer mats, tasbih, Islamic books, hijab & abaya), BoiGhor (books & stationery), CakeHouse (cake, cupcakes, cookies, chocolates, flowers, gift boxes); each has its own categories, product info tabs, options, demo admin and Use this design.
 P6 Website plans with ROSE: PERSONAL · STUDENT 1m 1,500 · 3m 4,000 · 6m 5,500 · 9m 8,000 · 12m 10,500 Tk; BUSINESS PREMIUM = the same + 1,500 Tk; only Business can change the website design. Free trial 10 days. A bought plan starts on the purchase day. CONDITIONS button: 12 months = own domain free + hosting free 1 year (~47% saving); 1/3/6/9 months = hosting free, domain paid once in their name. Full details: the PLANS GUIDE file.
 26 November 2026:
@@ -30,7 +30,7 @@ M2 14 OFFERS in every store (offer banners, offer products, coupons) and a live 
 1 Store plan buying: users choose a plan and months, pay by bKash / Nagad / Rocket and send the TrxID; he approves in 05 PREMIUM & PLANS > 5.3 WEBSITE PLANS & ACCESS > PAYMENTS TO CHECK and the plan turns on by itself; he can change prices in STORE PLAN PRICES.
 2 Store owners have 08 PLAN & RENEW.
 3 ROSE SUPPORT card with his photo, numbers and WhatsApp at the top of Settings for every user and at the top of every store admin.
-4 08 SITE SWITCHES: turn MADE WITH ROSE and the ROSE cards on or off for all, and save APK / Play / Microsoft Store links.
+4 09 SITE SWITCHES: turn MADE WITH ROSE and the ROSE cards on or off for all, and save APK / Play / Microsoft Store links.
 5 Install ROSE on PC and phone from the browser (Install button); the website download section shows the APK when its link is saved.
 6 Policies pages: Terms, Privacy, Refund, Acceptable Use (myrosebd.com/policies.html), needed for Play Store and Microsoft Store.
 7 Staff: store owners add staff by Gmail in WEBSITE ADMIN → 16 STAFF with one of 3 roles (Manager, Moderator, Support); staff see only their part.

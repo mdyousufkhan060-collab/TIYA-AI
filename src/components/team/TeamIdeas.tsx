@@ -239,7 +239,7 @@ export const TeamIdeas: React.FC<{ userId: string }> = ({ userId }) => {
   );
 };
 
-/** Admin → 26 TEAM IDEAS: the admin's own TEAM IDEAS (with APP UPDATE ideas about ROSE itself). */
+/** Admin → 27 TEAM IDEAS: the admin's own TEAM IDEAS (with APP UPDATE ideas about ROSE itself). */
 export const AdminTeamIdeas: React.FC = () => {
   const [uid, setUid] = useState<string | null>(null);
   useEffect(() => {

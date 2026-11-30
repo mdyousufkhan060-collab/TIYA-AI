@@ -552,7 +552,7 @@ export const PhoneControlPage: React.FC<PhoneControlPageProps> = ({
   );
 };
 
-/** DEVELOPERS in About ROSE: same list as the website (Admin → 19 DEVELOPERS). */
+/** DEVELOPERS in About ROSE: same list as the website (Admin → 20 DEVELOPERS). */
 const AppDeveloperCard: React.FC = () => {
   const devs = useDevelopers();
   if (!devs) return null;

@@ -1,5 +1,5 @@
 /**
- * Admin › 17 AUTO-PILOT: every BUSINESS PREMIUM shop's Auto-pilot (full access for ROSE admin).
+ * Admin › 18 AUTO-PILOT: every BUSINESS PREMIUM shop's Auto-pilot (full access for ROSE admin).
  * LOCKED (owner MD YOUSUF KHAN, Nov 28 2026). Do not change unless the owner asks.
  * OPEN = that shop's WEBSITE ADMIN exactly as the owner sees it (then AUTO-PILOT bar).
  */

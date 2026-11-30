@@ -8,6 +8,7 @@ import { FEATURE_TOUR } from './roseFiles/featureTour';
 import { CAN_DO_BUSINESS, CAN_DO_INTRO, CAN_DO_PERSONAL, CAN_DO_STUDENT } from './roseFiles/canDo';
 import { ADMIN_PITCH } from './roseFiles/adminPitch';
 import { YEARLY_PREMIUM } from './roseFiles/yearlyPremium';
+import { CONNECT_SITES } from './roseFiles/connectSites';
 import { ACTIONS } from './roseFiles/phoneTools';
 import { PERSONAL } from './roseFiles/personalMode';
 import { STUDENT } from './roseFiles/studentMode';
@@ -38,7 +39,7 @@ const ASKS_CAN_DO = /কী করতে পার|কি করতে পার
 const WANTS_NEW = /new|নতুন|update|আপডেট|added|যোগ/i;
 
 export function getRoseGuide(mode: string | null | undefined, isAdmin: boolean, recentText = ''): string {
-  if (isAdmin) return [WHATS_NEW_ADMIN, COMMON, FEATURE_TOUR, CAN_DO_INTRO, CAN_DO_PERSONAL, CAN_DO_STUDENT, CAN_DO_BUSINESS, ADMIN_PITCH, YEARLY_PREMIUM, ACTIONS, ADMIN, BUSINESS, STUDENT, PERSONAL, plansFile(), plansGuideFile(), AUTO_PILOT, roseShopsFile(true), SITE_TOUR, SITE_STUDIO, premiumFile(), STORE_BUILDER, ORDER_SHIELD].join('\n\n');
+  if (isAdmin) return [WHATS_NEW_ADMIN, COMMON, FEATURE_TOUR, CAN_DO_INTRO, CAN_DO_PERSONAL, CAN_DO_STUDENT, CAN_DO_BUSINESS, ADMIN_PITCH, YEARLY_PREMIUM, CONNECT_SITES, ACTIONS, ADMIN, BUSINESS, STUDENT, PERSONAL, plansFile(), plansGuideFile(), AUTO_PILOT, roseShopsFile(true), SITE_TOUR, SITE_STUDIO, premiumFile(), STORE_BUILDER, ORDER_SHIELD].join('\n\n');
   const own = mode === 'business' ? BUSINESS : mode === 'student' ? STUDENT : PERSONAL;
   const t = recentText || '';
   // without any recent text (first message) keep everything, so nothing is missing
@@ -59,6 +60,7 @@ export function getRoseGuide(mode: string | null | undefined, isAdmin: boolean, 
     all || WANTS_PLANS.test(t) || WANTS_STORE.test(t) || mode === 'business' || /auto|অটো|ডিসকাউন্ট|discount|ছাড়|ছাড়|approval|অনুমোদন/i.test(t) ? AUTO_PILOT : '',
     all || WANTS_PLANS.test(t) ? premiumFile() : '',
     all || WANTS_PLANS.test(t) || /বছর|yearly|year/i.test(t) ? YEARLY_PREMIUM : '',
+    all || mode === 'business' || /pixel|পিক্সেল|analytics|অ্যানালিটিক্স|wordpress|ওয়ার্ডপ্রেস|shopify|wix|নিজের ওয়েবসাইট|অন্য ওয়েবসাইট|connect|কানেক্ট|যুক্ত/i.test(t) ? CONNECT_SITES : '',
     all || WANTS_STORE.test(t) || mode === 'business' ? STORE_BUILDER : '',
     all || WANTS_STORE.test(t) || /দেখাও|ঘুরিয়ে|ঘুরাই|স্ক্রল|scroll|নিচে যাও|ঢোকো|tour/i.test(t) ? SITE_TOUR : '',
     all || WANTS_STORE.test(t) || /দেখাও|ঘুরিয়ে|ডিজাইন|design/i.test(t) ? roseShopsFile(false) : '',

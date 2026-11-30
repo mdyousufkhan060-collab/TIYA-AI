@@ -46,6 +46,7 @@ import { AdminSiteReviews } from './AdminSiteReviews';
 import { AdminDeletionRequestsPage, AdminOverviewTiles } from './AdminSystemPages';
 import { AdminAiKeyPage } from './AdminAiKeyPage';
 import { AdminAppYearly } from '../premium/AdminAppYearly';
+import { AdminExtSites } from '../premium/ConnectSites';
 import { AdminHubGroup as HubGroupBase, HUB_ICONS, type HubRow } from './AdminHubList';
 import { AdminSiteStudio } from './AdminSiteStudio';
 import { AdminSupportOpen } from '../workspace/StorePanel';
@@ -76,6 +77,9 @@ type AdminView =
   | 'plans'
   | 'gifts'
   | 'app_yearly'
+  | 'ext_sites'
+  | 'ext_code'
+  | 'ext_pixel'
   | 'lifetime_gifts'
   | 'income'
   | 'developer_tools'
@@ -716,28 +720,31 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
               lifetime_gifts: '5.4 Lifetime & Free Gifts',
               income: '02 Income',
               logins: '06 Login Activity',
-              notify_all: '13 Notify All',
-              deletions: '24 Delete Requests',
-              site_visitors: '25 Site Visitors · All',
-              team_ideas: '26 Team Ideas',
-              dev_profile: '19 Developers',
-              businesses: '11 Businesses',
-              team_activity: '20 Team Activity',
-              reports: '16 Reports & Feedback',
-              team_list: '21 Imtiaz List',
-              store: '22 Store Readiness',
-              videos: '18 Tutorial Videos',
+              notify_all: '14 Notify All',
+              deletions: '25 Delete Requests',
+              site_visitors: '26 Site Visitors · All',
+              team_ideas: '27 Team Ideas',
+              dev_profile: '20 Developers',
+              businesses: '12 Businesses',
+              team_activity: '21 Team Activity',
+              reports: '17 Reports & Feedback',
+              team_list: '22 Imtiaz List',
+              store: '23 Store Readiness',
+              videos: '19 Tutorial Videos',
               website_builder: '07 Website Builder',
               website_access: '5.3 Website Plans & Access',
               brand: 'myrosebd.com',
-              site_switches: '08 Site Switches',
+              site_switches: '09 Site Switches',
               ai_key: '04 AI Key & Billing',
-              support_id: '09 Support ID',
-              site_reviews: '10 Site Reviews',
-              admin_sms: '14 Admin SMS',
-              autopilot: '17 Auto-pilot',
-              site_studio: '12 Site Studio',
+              support_id: '10 Support ID',
+              site_reviews: '11 Site Reviews',
+              admin_sms: '15 Admin SMS',
+              autopilot: '18 Auto-pilot',
+              site_studio: '13 Site Studio',
               guide: '00 Admin Guide',
+              ext_sites: '8.1 Connected Sites',
+              ext_code: '8.2 Setup Code & Guide',
+              ext_pixel: '8.3 Pixel & Analytics',
             } as Record<string, string>
           )[view] || 'Admin';
 
@@ -789,32 +796,41 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
                   ]} />
                   <AdminHubGroup title="WEBSITES & STORES" color="#34d399" rows={[
                     row('07', 'WEBSITE BUILDER', 'website_builder', H.Globe, '#22d3ee', 'STORES · LIVE', 'admin-bar-website-builder'),
-                    row('08', 'SITE SWITCHES', 'site_switches', H.Eye, '#4ade80', 'ROSE BRANDING', 'admin-bar-site-switches'),
-                    row('09', 'SUPPORT ID', 'support_id', H.CircleCheck, '#2dd4bf', 'OPEN A SHOP', 'admin-bar-support-id'),
-                    row('10', 'SITE REVIEWS', 'site_reviews', H.Star, '#fbbf24', 'MYROSEBD.COM', 'admin-bar-site-reviews'),
-                    row('11', 'BUSINESSES', 'businesses', H.Store, '#fb923c', undefined, 'admin-bar-businesses'),
-                    row('12', 'SITE STUDIO', 'site_studio', H.Palette, '#e879f9', 'ROSE · BIG CHANGES', 'admin-bar-site-studio'),
+                    {
+                      no: '08', title: 'CONNECT OTHER WEBSITES', icon: H.Globe, color: '#2dd4bf', testId: 'admin-bar-ext-sites', note: '3 INSIDE',
+                      active: ['ext_sites', 'ext_code', 'ext_pixel'].includes(activeView as string),
+                      children: [
+                        row('8.1', 'CONNECTED SITES', 'ext_sites', H.Globe, '#2dd4bf', 'CODE OK?', 'admin-bar-ext-list'),
+                        row('8.2', 'SETUP CODE & GUIDE', 'ext_code', H.Wrench, '#38bdf8', 'WORDPRESS · ANY SITE', 'admin-bar-ext-code'),
+                        row('8.3', 'PIXEL & ANALYTICS', 'ext_pixel', H.LineChart, '#60a5fa', 'FB · GOOGLE', 'admin-bar-ext-pixel'),
+                      ],
+                    } as HubRow,
+                    row('09', 'SITE SWITCHES', 'site_switches', H.Eye, '#4ade80', 'ROSE BRANDING', 'admin-bar-site-switches'),
+                    row('10', 'SUPPORT ID', 'support_id', H.CircleCheck, '#2dd4bf', 'OPEN A SHOP', 'admin-bar-support-id'),
+                    row('11', 'SITE REVIEWS', 'site_reviews', H.Star, '#fbbf24', 'MYROSEBD.COM', 'admin-bar-site-reviews'),
+                    row('12', 'BUSINESSES', 'businesses', H.Store, '#fb923c', undefined, 'admin-bar-businesses'),
+                    row('13', 'SITE STUDIO', 'site_studio', H.Palette, '#e879f9', 'ROSE · BIG CHANGES', 'admin-bar-site-studio'),
                   ]} />
                   <AdminHubGroup title="MESSAGES & AUTO" color="#f472b6" rows={[
-                    row('13', 'NOTIFY ALL', 'notify_all', H.Bell, '#facc15', undefined, 'admin-bar-notify'),
-                    row('14', 'ADMIN SMS', 'admin_sms', H.MessageSquareText, '#38bdf8', 'MY OWN SMS', 'admin-bar-admin-sms'),
-                    ...(onOpenMotivation ? [{ no: '15', title: 'MOTIVATION', icon: H.Quote, color: '#f0abfc', onClick: onOpenMotivation, testId: 'admin-motivation-btn' } as HubRow] : []),
-                    { ...row('16', 'REPORTS & FEEDBACK', 'reports', H.Flag, '#fb7185', openReports > 0 ? `${openReports} NEW` : undefined, 'admin-bar-reports'), alert: openReports > 0 },
-                    row('17', 'AUTO-PILOT', 'autopilot', H.Bot, '#f472b6', 'ALL BUSINESSES', 'admin-bar-autopilot'),
-                    row('18', 'TUTORIAL VIDEOS', 'videos', H.PlaySquare, '#f87171', 'YOUTUBE', 'admin-bar-videos'),
+                    row('14', 'NOTIFY ALL', 'notify_all', H.Bell, '#facc15', undefined, 'admin-bar-notify'),
+                    row('15', 'ADMIN SMS', 'admin_sms', H.MessageSquareText, '#38bdf8', 'MY OWN SMS', 'admin-bar-admin-sms'),
+                    ...(onOpenMotivation ? [{ no: '16', title: 'MOTIVATION', icon: H.Quote, color: '#f0abfc', onClick: onOpenMotivation, testId: 'admin-motivation-btn' } as HubRow] : []),
+                    { ...row('17', 'REPORTS & FEEDBACK', 'reports', H.Flag, '#fb7185', openReports > 0 ? `${openReports} NEW` : undefined, 'admin-bar-reports'), alert: openReports > 0 },
+                    row('18', 'AUTO-PILOT', 'autopilot', H.Bot, '#f472b6', 'ALL BUSINESSES', 'admin-bar-autopilot'),
+                    row('19', 'TUTORIAL VIDEOS', 'videos', H.PlaySquare, '#f87171', 'YOUTUBE', 'admin-bar-videos'),
                   ]} />
                   <AdminHubGroup title="TEAM & APP" color="#a78bfa" rows={[
-                    row('19', 'DEVELOPERS', 'dev_profile', H.User, '#c4b5fd', 'PUBLIC', 'admin-bar-dev-profile'),
-                    row('20', 'TEAM ACTIVITY', 'team_activity', H.Users, '#60a5fa', undefined, 'admin-bar-team'),
-                    row('21', 'IMTIAZ LIST', 'team_list', H.ClipboardCheck, '#5eead4', 'PC & APP', 'admin-bar-team-list'),
-                    row('22', 'STORE READINESS', 'store', H.CircleCheck, '#4ade80', 'ROSE APP · PLAY · MS', 'admin-bar-store'),
-                    { no: '23', title: 'DEVELOPER TOOLS', icon: H.Wrench, color: '#94a3b8', onClick: () => { setDevSubpage(null); go('developer_tools'); }, testId: 'admin-developer-tools-btn' },
-                    row('24', 'DELETE REQUESTS', 'deletions', H.Trash2, '#f87171', undefined, 'admin-bar-deletions'),
+                    row('20', 'DEVELOPERS', 'dev_profile', H.User, '#c4b5fd', 'PUBLIC', 'admin-bar-dev-profile'),
+                    row('21', 'TEAM ACTIVITY', 'team_activity', H.Users, '#60a5fa', undefined, 'admin-bar-team'),
+                    row('22', 'IMTIAZ LIST', 'team_list', H.ClipboardCheck, '#5eead4', 'PC & APP', 'admin-bar-team-list'),
+                    row('23', 'STORE READINESS', 'store', H.CircleCheck, '#4ade80', 'ROSE APP · PLAY · MS', 'admin-bar-store'),
+                    { no: '24', title: 'DEVELOPER TOOLS', icon: H.Wrench, color: '#94a3b8', onClick: () => { setDevSubpage(null); go('developer_tools'); }, testId: 'admin-developer-tools-btn' },
+                    row('25', 'DELETE REQUESTS', 'deletions', H.Trash2, '#f87171', undefined, 'admin-bar-deletions'),
                   ]} />
                   {/* LOCKED (owner, Nov 30): every shop's visitors in one list (VisitorsTab.tsx → AllSiteVisitors) */}
                   <AdminHubGroup title="LIVE · IDEAS" color="#38bdf8" rows={[
-                    row('25', 'SITE VISITORS · ALL', 'site_visitors', H.Eye, '#38bdf8', 'EVERY SHOP', 'admin-bar-site-visitors'),
-                    row('26', 'TEAM IDEAS', 'team_ideas', H.Bot, '#c084fc', 'APP UPDATES TOO', 'admin-bar-team-ideas'),
+                    row('26', 'SITE VISITORS · ALL', 'site_visitors', H.Eye, '#38bdf8', 'EVERY SHOP', 'admin-bar-site-visitors'),
+                    row('27', 'TEAM IDEAS', 'team_ideas', H.Bot, '#c084fc', 'APP UPDATES TOO', 'admin-bar-team-ideas'),
                   ]} />
                 </>
               );
@@ -918,6 +934,9 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         {view === 'gifts' && <AdminGiftCodesPage />}
         {view === 'app_yearly' && <AdminAppYearly mode="yearly" onPendingChange={setYearlyPending} />}
         {view === 'lifetime_gifts' && <AdminAppYearly mode="gifts" />}
+        {view === 'ext_sites' && <AdminExtSites mode="sites" />}
+        {view === 'ext_code' && <AdminExtSites mode="code" />}
+        {view === 'ext_pixel' && <AdminExtSites mode="pixel" />}
         {view === 'income' && <AdminIncomePage />}
         {view === 'give_premium' && <AdminGivePremiumPage />}
         {view === 'logins' && <AdminLoginActivityPage />}

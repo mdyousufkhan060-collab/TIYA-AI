@@ -34,7 +34,7 @@
  *     writes the final reply) + hooks/useOwnerAlerts.ts (ROSE says alerts) + roseFiles/pageInbox.ts. Do not change.
  *   LOCKED (Nov 30, owner): VISITORS + FACEBOOK PIXEL (approved mockup): store.html logs visits (log_store_visit, city from
  *     api/geo.js), VisitorsTab.tsx shows store_visitor_stats in WEBSITE ADMIN › VISITORS, WORKSPACE › VISITORS and Admin ›
- *     25 SITE VISITORS · ALL (admin_site_visitors); full board PREMIUM BUSINESS only; roseFiles/visitors.ts. Do not change.
+ *     26 SITE VISITORS · ALL (admin_site_visitors); full board PREMIUM BUSINESS only; roseFiles/visitors.ts. Do not change.
  *   LOCKED (Nov 30, owner): ONE BAR LOOK everywhere (approved demo AllBars-demo): SettingsBar / Toggle / Select bars and
  *     the Admin rows all use .rose-bar (index.css: coloured edge, number, square glowing icon, corners); group titles
  *     .rose-grp (Settings: ROSE · SETUP, MY DATA, PLAN & WORK; WORKSPACE groups); ☀️/🌙 switch (hooks/usePanelLight)
@@ -72,7 +72,7 @@
  *   LOCKED (Nov 29 3:30 PM, owner): 'এক নম্মার / এক নম্বর / প্রথম ভিডিও' = video 1 (the newest). Do not change.
  *   LOCKED (Nov 29 3:10 PM, owner): video age with Bangla number words 11–60 ('তেতাল্লিশ মিনিট আগে', bent 'তল্লিস'/'তাতালেশ' = 43)
  *     (replyRequest.ts bnWordNumber; one letter off at most, never a guess). Do not change.
- *   LOCKED (Nov 29 3:05 PM, owner): 12 SITE STUDIO → ADMIN PANEL: full admin of that shop (OPEN FULL ADMIN / tap a bar),
+ *   LOCKED (Nov 29 3:05 PM, owner): 13 SITE STUDIO → ADMIN PANEL: full admin of that shop (OPEN FULL ADMIN / tap a bar),
  *     ROSE changes only its bar list look (lib/adminStudio.ts, stores.admin_studio), NEW FEATURE REQUESTS list. Do not change.
  *   LOCKED (Nov 29 3:00 PM, owner): Admin bar numbers run 00–27 top to bottom in screen order (OVERVIEW 00–02, USERS & MONEY
  *     03–08, WEBSITES & STORES 09–15, MESSAGES & AUTO 16–21, TEAM & APP 22–27); every ROSE file uses the same numbers.
@@ -80,7 +80,7 @@
  *     (add_to_cart, header, bottom_nav…); a colour request never changes css/--c/header/other parts. Do not change.
  *   LOCKED (Nov 29 2:50 PM, owner): SITE STUDIO reads the page's parts before ROSE answers, maps his words (বাটন/কাট=Add to Cart…),
  *     never adds things he did not ask; on a phone the ask box + SAVE/REVERT/DISCARD stay at the bottom. Do not change.
- *   LOCKED (Nov 29 2:30 PM, owner): 12 SITE STUDIO (AdminSiteStudio.tsx, roseFiles/siteStudio.ts, public/demos/studio.js,
+ *   LOCKED (Nov 29 2:30 PM, owner): 13 SITE STUDIO (AdminSiteStudio.tsx, roseFiles/siteStudio.ts, public/demos/studio.js,
  *     stores.studio / studio_draft / store_studio_history, studio_* RPCs admin only). Owner 'ASK ROSE' stays BUSINESS only. Do not change.
  *   LOCKED (Nov 29 2:00 PM, owner): ADMIN home = square list in 5 coloured groups (AdminHubList.tsx). Do not change.
  *   LOCKED (Nov 29 1:55 PM, owner): 'নাই/নয়/নই নম্বর' = video 9 (also সাত/আট/দশ নম্বর); the logged-in Facebook profile is kept
