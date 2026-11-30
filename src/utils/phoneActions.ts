@@ -713,7 +713,7 @@ export async function executePhoneAction(
   if (action.action === 'open_app' && /^schedule current post\s+/i.test(action.app.trim())) {
     const iso = action.app.trim().replace(/^schedule current post\s+/i, '');
     const fn = (window as any).__roseScheduleCurrent as undefined | ((iso: string) => Promise<string>);
-    if (!fn) return { success: false, via: 'web_fallback', messageBn: 'আগে Workspace › SOCIAL POST পেজে পোস্টটা তৈরি করুন, তারপর বলুন শিডিউল দিতে।' };
+    if (!fn) return { success: false, via: 'web_fallback', messageBn: 'ROSE থেকে পোস্ট বা শিডিউল করার ব্যবস্থা আর নেই। পোস্টটা নিজে Facebook বা YouTube অ্যাপে দিন।' };
     const m = await fn(iso);
     return { success: !/বুঝিনি|first|প্রথমে|could not|পারেনি/i.test(m), via: 'android_native', messageBn: m };
   }

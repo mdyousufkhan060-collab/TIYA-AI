@@ -114,7 +114,7 @@ export const SCHEDULE_GUIDE = `SCHEDULED POSTS (Workspace › SOCIAL POST; the p
 
 export function socialGuidesFor(recentText: string, mode: 'voice' | 'chat'): string {
   const picked = mode === 'voice' ? GUIDES.map((g) => g[1]) : GUIDES.filter(([re]) => re.test(recentText)).map((g) => g[1]);
-  const sched = mode === 'voice' || /শিডিউল|সিডিউল|schedule|পোস্ট|post/i.test(recentText) ? `\n\n${SCHEDULE_GUIDE}` : '';
+  const sched = ''; // REMOVED (Nov 30): SOCIAL POST schedule (no video posting from ROSE)
   if (!picked.length) return sched ? `\n\nSOCIAL MEDIA:${sched}` : '';
   return `\n\nSOCIAL MEDIA GUIDE FILES (ROSE Android app with ROSE Access; follow these exactly):\n${COMMON}\n\n${picked.join('\n\n')}${sched}`;
 }

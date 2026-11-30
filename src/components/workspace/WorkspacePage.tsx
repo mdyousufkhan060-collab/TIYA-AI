@@ -10,7 +10,6 @@ import { refreshModeContext } from '../../utils/modeContext';
 import { WriterPanel } from '../desktop/WriterPanel';
 import { CustomerCheck } from './CustomerCheck';
 import { TutorialStrip } from '../TutorialVideos';
-import { SocialPostPanel } from './SocialPostPanel';
 import { SiteProfile, StorePanel } from './StorePanel';
 import { AdminBrandPage, RoseSupportCard } from '../admin/AdminBrandPage';
 import { DomainAccess } from './DomainAccess';
@@ -1081,14 +1080,14 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
         {bar('02', 'biz_ai', 'TONE · DISCOUNT')}
         {bar('03', 'faqs', 'OPTIONAL')}
         <SettingsBar key="channels" badge="04" title="FACEBOOK · WHATSAPP CHAT" value="KEYS" onClick={() => setView('channels')} testId="ws-channels" />
-        {bar('05', 'social', 'YT · FB · TT · IG')}
-        {bar('06', 'writer')}
-        {bar('07', 'approvals')}
+        {/* REMOVED (owner, Nov 30): SOCIAL POST bar — ROSE has no video upload; captions come from WRITER */}
+        {bar('05', 'writer')}
+        {bar('06', 'approvals')}
       </div>
     );
   } else if (view === 'hub' || view === 'rose_hub') {
-    const personal = [bar('01', 'tasks'), bar('02', 'content'), bar('03', 'writer'), bar('04', 'social', 'YT · FB · TT · IG'), bar('05', 'store', 'WEBSITE'), bar('06', 'domain', 'ROSE ACCESS')];
-    const student = [bar('01', 'notes'), bar('02', 'routine'), bar('03', 'tests'), bar('04', 'tasks'), bar('05', 'writer'), bar('06', 'social', 'YT · FB · TT · IG'), bar('07', 'store', 'WEBSITE'), bar('08', 'domain', 'ROSE ACCESS')];
+    const personal = [bar('01', 'tasks'), bar('02', 'content'), bar('03', 'writer'), bar('04', 'store', 'WEBSITE'), bar('05', 'domain', 'ROSE ACCESS')];
+    const student = [bar('01', 'notes'), bar('02', 'routine'), bar('03', 'tests'), bar('04', 'tasks'), bar('05', 'writer'), bar('06', 'store', 'WEBSITE'), bar('07', 'domain', 'ROSE ACCESS')];
     // one numbered list, no headings or gaps. Business mode: ROSE's bars here, the shop's bars inside 'BUSINESS'
     const business = grouped
       ? [
@@ -1096,7 +1095,6 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
             [
               ['biz_ai'],
               ['writer'],
-              ['social', 'YT · FB · TT · IG'],
               ['channels', 'KEYS'],
               ['grp_biz', businessId ? 'PROFILE · PRODUCTS · DOMAIN' : 'SET UP FIRST'],
               ['team', 'MIRA · ZAYAN · ARIN · NAIRA'],
@@ -1151,7 +1149,6 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
                 ['routine'],
                 ['tests'],
                 ['writer'],
-                ['social', 'YT · FB · TT · IG'],
                 ['store', 'WEBSITE'],
                 ['domain', 'DNS · ROSE ACCESS'],
                 ['rose_info', 'WHAT ROSE KNOWS'],
@@ -1237,7 +1234,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
         {modeMsg && <p className="pt-2 text-xs text-rose-300">{modeMsg}</p>}
       </div>
     );
-  } else if (view === 'social') body = <SocialPostPanel />;
+  } else if (view === 'social') body = <WriterPanel />; // REMOVED (Nov 30): SOCIAL POST — old links land on WRITER
   // LOCKED (Nov 29 9:15 PM): TEAM LIVE on the phone (TeamLive.tsx, compact)
   else if (view === 'team') body = <TeamLive userId={userId} compact />;
   // LOCKED (Nov 29 11:45 PM): PAGE INBOX · LIVE (PageInbox.tsx, Meta webhook fb-webhook) — replaced PAGE VIDEO · REELS
