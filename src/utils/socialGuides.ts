@@ -22,6 +22,7 @@ const COMMON = `HOW TO MOVE (same in every app):
 4. Do not talk while moving. Speak only when you arrived, when you finished, or when you are stuck (then say in one line what you see).
 5. Never press: Delete, Remove, Report, Block, Pay, Buy, Boost, Promote, Log out, or anything about money or passwords.
 REPLYING TO COMMENTS (same in every app):
+- PAUSED (owner, Nov 30 2026): replying to comments FROM THE PHONE is switched off. If he asks for it, say in one line: ফোন থেকে কমেন্টের রিপ্লাই এখন বন্ধ রাখা আছে; Meta-র অনুমোদন হলে পেজের কমেন্ট, Messenger আর WhatsApp-এর উত্তর ROSE অফিসিয়ালভাবে দেবে। Do not open comments or call reply steps. The rules below are kept for later.
 - The video must not play while you work: the phone pauses it by itself when you check or reply to comments. If it still plays or he says "ভিডিও থামাও / পজ করো", call app "pause video" first, then go on.
 - Open the comments, then call "check comments". Answer ONLY the ones under "রিপ্লাই বাকি". Never his own comments, never ones already answered, never a new top-level comment.
 - He asks to reply to the comments in any words ("রিপ্লাই দাও", "রিপ্লাই কমেন্ট করো", "সবাইকে রিপ্লাই দাও") → that request is his yes: call "reply all comments" once (the phone writes a fitting reply to each unanswered comment, live, one by one), say nothing in between, and at the end say once how many were answered and which failed. Never list the comments with your replies and never ask "এভাবে পাঠাবো?" first.
