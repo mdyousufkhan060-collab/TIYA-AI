@@ -1,6 +1,7 @@
 import { supabase, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './supabase';
 // LOCKED (Nov 29 1:20 PM): free users (Premium OFF, own keys) get the same engine through their own keys
 import { ownChat, ownKeys, ownStt, ownTts, ownTtsStream } from './ownKeyVoice';
+import { lastKeyFail } from './ownKeyErrors';
 
 /**
  * LOCKED (owner, Nov 29 2026 5:05 PM): the owner's own ON / OFF decides, nothing else.
@@ -13,7 +14,7 @@ let serverAllowed = true;
 export function setServerAllowed(on: boolean) {
   serverAllowed = on;
 }
-const FREE_KEY_FAILED = 'আপনার নিজের ফ্রি key এখন উত্তর দিচ্ছে না (আজকের সীমা শেষ বা key-তে সমস্যা)। Premium বন্ধ রাখা আছে, তাই ROSE সার্ভার ব্যবহার করা হচ্ছে না। Admin → 03 USERS-এ আপনার Gmail-এর GEMINI সুইচ অন করলে Premium দিয়ে চলবে।';
+const FREE_KEY_FAILED = 'আপনার নিজের ফ্রি key এখন উত্তর দিচ্ছে না। Settings → 02 CONNECTIONS-এ key-টা দেখুন, বা একটু পরে আবার বলুন।';
 
 export type PremiumChatMessage = { role: 'system' | 'user' | 'assistant'; content: string };
 
@@ -40,7 +41,8 @@ export async function premiumChat(
   if (ownKeys()) {
     const own = await ownChat(messages, opts);
     if (own.ok) return own;
-    if (!serverAllowed) return { ...own, ok: false, reason: 'free_key_failed', message: FREE_KEY_FAILED };
+    // Dec 1 (owner): say the REAL reason (ownKeyErrors.ts), not one general line
+    if (!serverAllowed) return { ...own, ok: false, reason: own.reason || 'free_key_failed', message: own.message || FREE_KEY_FAILED };
   }
   try {
     const { data, error } = await supabase.functions.invoke('tiya-premium', {
@@ -145,7 +147,7 @@ export async function premiumTts(
   if (ownKeys()) {
     const own = await ownTts(text, voiceName);
     if (own.ok) return own; // own key failed → the ROSE server once (Premium / admin only), Nov 29 1:45 PM LOCKED
-    if (!serverAllowed) return { ...own, ok: false, reason: 'free_key_failed', message: FREE_KEY_FAILED };
+    if (!serverAllowed) return { ...own, ok: false, reason: 'free_key_failed', message: lastKeyFail()?.bn || FREE_KEY_FAILED };
   }
   try {
     // skipFast (Nov 29, LOCKED): the fast voice models are at their per-minute limit — go straight to the backup ones,
@@ -221,7 +223,7 @@ export async function premiumStt(wavB64: string, language: string, partial = fal
   if (ownKeys()) {
     const own = await ownStt(wavB64, language, partial);
     if (own.ok || partial) return own; // own key failed → the ROSE server once (Premium / admin only), Nov 29 1:45 PM LOCKED
-    if (!serverAllowed) return { ...own, ok: false, message: FREE_KEY_FAILED };
+    if (!serverAllowed) return { ...own, ok: false, message: lastKeyFail()?.bn || FREE_KEY_FAILED };
   }
   try {
     const { data, error } = await supabase.functions.invoke('tiya-premium', { body: { action: 'stt', audio: wavB64, language, partial } });

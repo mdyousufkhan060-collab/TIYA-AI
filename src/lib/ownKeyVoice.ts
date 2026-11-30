@@ -21,6 +21,8 @@ export function ownKeys(): Keys | null {
   return keys;
 }
 
+import { explainKeyFail, worstFail, type KeyFail } from './ownKeyErrors';
+
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta';
 const TEXT_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest'];
 
@@ -42,6 +44,7 @@ export async function ownChat(
   const k = keys;
   if (!k) return { ok: false, reason: 'no_key', message: 'Settings → 02 CONNECTIONS-এ নিজের ফ্রি key দিন।' };
   const system = messages.filter((m) => m.role === 'system').map((m) => m.content).join('\n\n');
+  const fails: Array<KeyFail | null> = []; // Dec 1: the real reason of each failed try (ownKeyErrors.ts)
   if (k.gemini) {
     const contents = messages.filter((m) => m.role !== 'system').map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] }));
     for (const model of TEXT_MODELS) {
@@ -61,7 +64,9 @@ export async function ownChat(
       const text = parts.filter((p: any) => !p?.thought).map((p: any) => p?.text || '').join('').trim();
       const calls = parts.filter((p: any) => p?.functionCall?.name).map((p: any) => ({ name: p.functionCall.name, args: p.functionCall.args || {} }));
       if (r.ok && (text || calls.length)) return { ok: true, text, calls, voiceLeft: null, textLeft: null };
-      if (r.status === 400 && opts.tools?.length) return ownChat(messages, { ...opts, tools: [] });
+      fails.push(explainKeyFail('gemini', r.ok ? 500 : r.status, r.d));
+      if (r.status === 400 && opts.tools?.length && !/api_key_invalid|api key not valid/i.test(JSON.stringify(r.d || ''))) return ownChat(messages, { ...opts, tools: [] });
+      if (r.status === 400 && /api_key_invalid|api key not valid/i.test(JSON.stringify(r.d || ''))) break;
       if (r.status === 401 || r.status === 403) break;
     }
   }
@@ -76,10 +81,12 @@ export async function ownChat(
       );
       const text = String(r.d?.choices?.[0]?.message?.content || '').replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
       if (r.ok && text) return { ok: true, text, calls: [], voiceLeft: null, textLeft: null };
+      fails.push(explainKeyFail('groq', r.ok ? 500 : r.status, r.d));
       if (r.status === 401) break;
     }
   }
-  return { ok: false, reason: 'own_key', message: 'আপনার ফ্রি key এখন উত্তর দিচ্ছে না। একটু পরে চেষ্টা করুন বা Settings → 02 CONNECTIONS দেখুন।' };
+  const why = worstFail(fails);
+  return { ok: false, reason: why ? `own_key_${why.code}` : 'own_key', message: why?.bn || 'আপনার ফ্রি key এখন উত্তর দিচ্ছে না। একটু পরে চেষ্টা করুন বা Settings → 02 CONNECTIONS দেখুন।' };
 }
 
 // ----------------------------------------------------------------- listening
