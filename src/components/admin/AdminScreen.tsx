@@ -36,6 +36,8 @@ import { AdminVideosPage, AdminGuidePage } from './AdminGuideVideos';
 import { AdminWebsiteBuilderDemo } from './AdminWebsiteBuilderDemo';
 import { AllSiteVisitors } from '../workspace/VisitorsTab';
 import { AdminTeamIdeas } from '../team/TeamIdeas';
+import { AdminAiHealth, useAiHealthBadge } from './AdminAiHealth';
+import { HeartPulse } from 'lucide-react';
 import { BarInfo } from '../settings/BarInfo';
 import { helpForAdmin } from '../../utils/barHelp';
 import { usePanelLight } from '../../hooks/usePanelLight';
@@ -66,6 +68,7 @@ type AdminView =
   | 'deletions'
   | 'site_visitors'
   | 'team_ideas'
+  | 'ai_health'
   | 'dev_profile'
   | 'businesses'
   | 'team_activity'
@@ -132,6 +135,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
   onlyTestIds,
   heading,
 }) => {
+  const aiHealthBadge = useAiHealthBadge(); // Dec 1: "ALL OK" / "CHECK" next to 29 AI HEALTH
   const [view, setView] = useState<AdminView>((controlledView as AdminView) || 'hub');
   const [light, flipLight] = usePanelLight();
   const [pendingPayments, setPendingPayments] = useState(0);
@@ -727,6 +731,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
               deletions: '26 Delete Requests',
               site_visitors: '27 Site Visitors · All',
               team_ideas: '28 Team Ideas',
+              ai_health: '29 AI Health',
               beta: '24 Beta & Update',
               dev_profile: '20 Developers',
               businesses: '12 Businesses',
@@ -837,6 +842,8 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
                   <AdminHubGroup title="LIVE · IDEAS" color="#38bdf8" rows={[
                     row('27', 'SITE VISITORS · ALL', 'site_visitors', H.Eye, '#38bdf8', 'EVERY SHOP', 'admin-bar-site-visitors'),
                     row('28', 'TEAM IDEAS', 'team_ideas', H.Bot, '#c084fc', 'APP UPDATES TOO', 'admin-bar-team-ideas'),
+                    // Dec 1 (owner OK): self-tests, AI calls and syllabus check on one page (AdminAiHealth.tsx)
+                    row('29', 'AI HEALTH', 'ai_health', HeartPulse, '#34d399', aiHealthBadge || undefined, 'admin-bar-ai-health'),
                   ]} />
                   {/* LOCKED (owner, Nov 30 7:36 PM): Gmail account card under all the bars (AccountCard.tsx) */}
                   <AccountCard admin />
@@ -960,6 +967,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         {view === 'website_builder' && <AdminWebsiteBuilderDemo />}
         {view === 'site_visitors' && <AllSiteVisitors />}
         {view === 'team_ideas' && <AdminTeamIdeas />}
+        {view === 'ai_health' && <AdminAiHealth />}
         {view === 'website_access' && <AdminWebsiteAccessPage />}
         {view === 'admin_sms' && <AdminSmsPage />}
         {view === 'brand' && <AdminBrandPage />}

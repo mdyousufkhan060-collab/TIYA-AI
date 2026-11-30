@@ -21,3 +21,4 @@ Each feature lives in its own file, so changing one never breaks another.
 | Daily self-test | `supabase/functions/rose-selftest` (cron 'rose-selftest-daily', 3:41 AM Dhaka) | 30 knowledge questions, 6 Bangla listening sentences, memory check; results in rose_selftest |
 | Study and personal knowledge | `src/utils/roseFiles/study/` (44 files: class 1-2, 3-5, 6-8; SSC common/science/business/humanities; HSC common/science/business/humanities; 17 diploma technologies; 8 BSc subjects; admission; job; 6 personal topics) | One file per topic, picked by meaning |
 | Syllabus auto-update | `supabase/functions/rose-syllabus-watch` (cron every Saturday 2:23 AM Dhaka) | Google-searched syllabus/book/exam changes into one separate file "syllabus-updates"; study files never overwritten |
+| Admin 29 AI HEALTH | `src/components/admin/AdminAiHealth.tsx` | Daily self-test results (RUN NOW), AI calls 24 h, syllabus check |
