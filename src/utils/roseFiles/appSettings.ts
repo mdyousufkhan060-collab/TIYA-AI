@@ -5,7 +5,7 @@ On a PC: top bar = ROSE logo, Dashboard, Team & Tasks, Writer, Settings; right s
 SETTINGS BARS:
 01 ABOUT & GUIDE (page="about"): Health Check (health_check), How to use (how_to_use), About ROSE and developers (app_info).
 02 CONNECTIONS (page="connections"): two ways to use ROSE. 1 ROSE PREMIUM = no key, uses Text and Voice credits (shows credits left, BUY button). 2 FREE = the user's own free Gemini key (gemini) or Groq key (groq) with a daily free limit.
-03 VOICE & LANGUAGE (page="voice_language"): your_name, personality, response_style, language, voice, voice_model, speech_speed, volume, mic_test, mic_sensitivity, reply_style (11 REPLY STYLE: Voice + Text / Voice only / Text only).
+03 VOICE & LANGUAGE (page="voice_language"): your_name, personality, response_style, language, voice, voice_model, speech_speed, volume, mic_test, mic_sensitivity. REPLY STYLE buttons (Both · Voice · Text) sit at the top of the chat, right of ROSE's name.
 04 PHONE CONTROL (page="phone_control"): quick_actions; calls and app control work fully in the ROSE Android app.
 05 CHATS & MEMORY (page="chats_memory"): saved chats, what ROSE remembers, clear history.
 08 PREMIUM (page="premium"): plan, credits left, buy a package (bKash / Nagad / Rocket: pay, then send the TrxID), gift code.

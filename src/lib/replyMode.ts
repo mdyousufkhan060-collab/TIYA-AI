@@ -1,7 +1,7 @@
 /**
  * LOCKED (owner MD YOUSUF KHAN, Nov 30 2026): HOW ROSE ANSWERS — 'both' (words + voice, the default), 'voice' (voice only,
  * no words in the chat) or 'text' (words only, no voice: the cheapest). Two ways to set it, and the LATEST one wins:
- *  - by hand: Settings › Voice & Language › REPLY STYLE (three buttons);
+ *  - by hand: the three buttons at the top of the chat, right of ROSE's name (ReplyStylePill.tsx);
  *  - by mouth: "শুধু টাইপ করে বলো", "লেখা লাগবে না, শুধু মুখে বলো", "দুটোই দাও"… ROSE changes it herself and says so.
  * Kept on this phone/PC (each person's own). Its own file, so nothing else changes it.
  */

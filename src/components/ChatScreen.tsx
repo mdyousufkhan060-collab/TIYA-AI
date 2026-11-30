@@ -1,5 +1,6 @@
 import { useReplyMode } from '../lib/replyMode';
 import { SpokenOnly } from './ui/SpokenOnly';
+import { ReplyStylePill } from './ui/ReplyStylePill';
 import React, { useEffect, useRef, useState } from 'react';
 import { Flag, Home, Mic, MicOff, Send, Square, Trash2 } from 'lucide-react';
 import { ChatMessage, PhoneAction, TiyaSettings } from '../types/tiya';
@@ -204,7 +205,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[#020714]/70" />
 
       {/* Top row: HOME · ROSE · clear */}
-      <header className="relative z-20 grid shrink-0 grid-cols-3 items-center px-3 pt-[env(safe-area-inset-top)] [min-height:calc(3.5rem+env(safe-area-inset-top))]">
+      <header className="relative z-20 grid shrink-0 grid-cols-[auto_1fr_auto] items-center gap-2 px-3 pt-[env(safe-area-inset-top)] [min-height:calc(3.5rem+env(safe-area-inset-top))]">
         <div className="flex justify-start">
           <button
             type="button"
@@ -215,9 +216,13 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             <Home className="h-[18px] w-[18px]" />
           </button>
         </div>
-        <h1 className="font-display text-center text-lg font-bold tracking-[0.35em] text-white drop-shadow-[0_0_10px_rgba(56,189,248,0.75)]">
-          {assistantTitle.toUpperCase()}
-        </h1>
+        {/* LOCKED (owner, Nov 30): ROSE's name + REPLY STYLE signs right of it (ReplyStylePill.tsx) */}
+        <div className="flex min-w-0 items-center justify-center gap-2">
+          <h1 className="font-display truncate text-center text-lg font-bold tracking-[0.3em] text-white drop-shadow-[0_0_10px_rgba(56,189,248,0.75)]">
+            {assistantTitle.toUpperCase()}
+          </h1>
+          <ReplyStylePill compact />
+        </div>
         <div className="flex items-center justify-end gap-2">
           <button
             type="button"

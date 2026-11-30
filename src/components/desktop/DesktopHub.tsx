@@ -1,6 +1,7 @@
 import { useReplyMode } from '../../lib/replyMode';
 import { setVoiceMuted, isVoiceMuted, onVoiceMuted } from '../../lib/voiceMute';
 import { SpokenOnly } from '../ui/SpokenOnly';
+import { ReplyStylePill } from '../ui/ReplyStylePill';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
@@ -827,6 +828,8 @@ export const DesktopRosePanel: React.FC<{
             {voiceOn ? voiceState.toUpperCase() : 'ONLINE'}
           </p>
         </div>
+        {/* LOCKED (owner, Nov 30): REPLY STYLE buttons right of the name (ReplyStylePill.tsx) */}
+        <ReplyStylePill />
         {onClear && recent.length > 0 && (
           <button
             type="button"
