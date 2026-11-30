@@ -754,6 +754,21 @@ export default function App() {
     if (lastUser.timestamp < appOpenedAtRef.current || fromOtherDeviceRef.current.has(lastUser.id)) return; // old or synced from another device
     const t = lastUser.text.normalize('NFC').toLowerCase();
     const has = (words: string[]) => words.some((w) => t.includes(w.normalize('NFC')));
+    // Dec 1 (owner only): ROSE asked "may I see you, turn the camera on?" and he clearly said YES → front camera on.
+    // Only after his own yes; any "না"/no keeps it off. The camera window is always visible; nothing is saved.
+    if (isOwner && !has(['ক্যামেরা', 'ক্যামরা', 'camera', 'kamera'])) {
+      const i = messages.findIndex((m) => m.id === lastUser.id);
+      const asked = [...messages.slice(0, i)].reverse().find((m) => m.role !== 'user');
+      const askedCam = !!asked && /ক্যামেরা|camera/i.test(asked.text) && /[?？]/.test(asked.text);
+      const yes = /(^|\s)(হ্যাঁ|হ্যা|হা|হুম|জি|ঠিক আছে|আচ্ছা|ওকে|ok|okay|yes|চালু করো|অন করো|দেখো)(\s|[।!.,]|$)/i.test(t);
+      const no = /(^|\s)(না|নাহ|নো|no|পরে|থাক)(\s|[।!.,]|$)/i.test(t);
+      if (askedCam && yes && !no && Date.now() - asked.timestamp < 3 * 60000) {
+        cameraCmdHandledRef.current = lastUser.id;
+        setCameraFacing('user');
+        setCameraOn(true);
+      }
+      return;
+    }
     if (!has(['ক্যামেরা', 'ক্যামরা', 'camera', 'kamera'])) return;
     const wantBack = has(['পিছন', 'পেছন', 'পিছের', 'ব্যাক', 'back', 'rear']);
     const wantFront = has(['সামনে', 'সামনের', 'ফ্রন্ট', 'front', 'সেলফি', 'selfie']);
@@ -768,7 +783,7 @@ export default function App() {
       cameraCmdHandledRef.current = lastUser.id;
       setCameraOn(true);
     }
-  }, [messages]);
+  }, [messages, isOwner]);
 
   // Android: some apps (banks) make the user turn ROSE Access off. When it was on
   // before and is now off, ROSE says so and offers to open the setting again.
