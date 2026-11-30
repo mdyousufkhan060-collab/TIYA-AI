@@ -11,7 +11,7 @@ SETTINGS BARS:
 07 PREMIUM (page="premium"): plan, credits left, buy a package (bKash / Nagad / Rocket: pay, then send the TrxID), gift code.
 08 WORKSPACE (page="workspace", the last bar of Settings): the user's Personal / Student / Business tools (see the mode guide below). Open one section with subpage = its id.
 06 PRIVACY CONTROLS (page="privacy_controls"): mic permission, chat history, memory, delete account (account_delete).
-MY ACCOUNT (the Gmail card at the bottom of Settings) (page="my_account"): tap the Gmail card at the very bottom of Settings — set a password (optional, then Gmail + password login also works), ROSE COMMUNITY switch, sign out, delete account.
+MY ACCOUNT (the Gmail card at the bottom of Settings) (page="my_account"): tap the Gmail card at the very bottom of Settings — only the Gmail and SET A PASSWORD (two boxes, SAVE; then Gmail + password login also works). Logout is on the card; ROSE COMMUNITY switch and delete account are in 06 PRIVACY CONTROLS.
 HELP & UPDATE group: 09 HELP & FEEDBACK (page="help_feedback"), 10 APP UPDATE (page="app_update").
 CREDITS: 1 typed reply = 1 Text credit, 1 voice reply = 1 Voice credit. If Text runs out the user can still talk by voice, and if Voice runs out they can still type. To get more: 07 PREMIUM.
 UNDER EVERY ROSE REPLY there are buttons: speaker (listen to the reply), Copy, Download, 👍, 👎, and Ask again (new answer). Users can tap 👍 / 👎 to tell the team.
