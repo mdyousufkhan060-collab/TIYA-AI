@@ -69,6 +69,10 @@ const SEARCH_SITES: Record<string, { label: string; url: (q: string) => string }
   wikipedia: { label: 'Wikipedia', url: (q) => `https://bn.wikipedia.org/w/index.php?search=${q}` },
   images: { label: 'Google Images', url: (q) => `https://www.google.com/search?tbm=isch&q=${q}` },
   news: { label: 'Google News', url: (q) => `https://news.google.com/search?q=${q}` },
+  youtube_next: { label: 'YouTube', url: (q) => `https://www.youtube.com/results?search_query=${q}` },
+  fb_people: { label: 'Facebook', url: (q) => `https://www.facebook.com/search/people/?q=${q}` },
+  tiktok: { label: 'TikTok', url: (q) => `https://www.tiktok.com/search?q=${q}` },
+  messenger: { label: 'Messenger', url: () => 'https://www.messenger.com/' },
   directions: { label: 'Google Maps directions', url: (q) => `https://www.google.com/maps/dir/?api=1&destination=${q}` },
   flights: { label: 'Google Flights', url: (q) => `https://www.google.com/travel/flights?q=${q}` },
   hotels: { label: 'Google Hotels', url: (q) => `https://www.google.com/travel/hotels?q=${q}` },
@@ -147,6 +151,11 @@ export function normalizeSearchSite(site: unknown): string {
   if (/direction|route|navigat|যাব|যাওয়া|দিকনির্দেশ|রাস্তা দেখাও/.test(s)) return 'directions';
   if (/flight|plane|air|টিকেট|টিকিট|বিমান|ফ্লাইট/.test(s)) return 'flights';
   if (/hotel|হোটেল|resort/.test(s)) return 'hotels';
+  // NEW (Nov 30, owner): next video, a Facebook person, TikTok, Messenger search
+  if (/youtube_next|next|another|related|আরেকটা|অন্য গান|পরের/.test(s)) return 'youtube_next';
+  if (/fb_people|people|person|profile|প্রোফাইল/.test(s)) return 'fb_people';
+  if (/tik ?tok|টিকটক/.test(s)) return 'tiktok';
+  if (/messenger|মেসেঞ্জার/.test(s)) return 'messenger';
   if (/music|gaan|গান|song|spotify/.test(s)) return 'music';
   if (/you ?tube|ইউটিউব|ytb|yt/.test(s)) return 'youtube';
   if (/face ?book|ফেসবুক|fb/.test(s)) return 'facebook';
