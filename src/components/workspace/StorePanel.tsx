@@ -1,3 +1,4 @@
+import { LifetimeGift, useLifetimeGift } from '../premium/LifetimeGift';
 import { HScroll } from '../ui/HScroll';
 import { applyAdminStudio, type AdminStudio } from '../../lib/adminStudio';
 import { AdminMenuBar, AdminMenuShop, MENU_BG, menuBtn } from './AdminMenuBars';
@@ -541,11 +542,12 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
 // ---------------------------------------------------------------- buy / renew a plan (bKash · Nagad · Rocket)
 type PriceRow = { plan: StorePlanId; monthly: number; stores: number; products: number; storage_gb: number; staff: number; own_domain: boolean };
 /** Terms of the one-time LIFETIME website (also shown on myrosebd.com/start) */
-export const lifetimeTerms = (price: number) =>
-  `One payment of ${tk(price)}, the website is yours for life on myrosebd.com (1 store, PRO features). Domain and hosting are billed separately every year; the yearly amount is agreed with ROSE before payment (subject to conditions). Small problems and fixes on the website are solved free for life. Big changes or a new design are charged separately. ROSE app plans (voice and chat credits) are not included.`;
+export const lifetimeTerms = (price: number, giftMonths = 0) =>
+  `One payment of ${tk(price)}, the website is yours for life on myrosebd.com (1 store, PRO features). Domain and hosting are billed separately every year; the yearly amount is agreed with ROSE before payment (subject to conditions). Small problems and fixes on the website are solved free for life. Big changes or a new design are charged separately. ${giftMonths > 0 ? `ROSE PREMIUM · YEARLY is free for the first ${giftMonths} months. AI voice and chat credits are not included.` : 'ROSE app plans (voice and chat credits) are not included.'}`;
 export const BuyPlan: React.FC<{ current?: Access; onPaid?: () => void; startPlan?: string; startMonths?: number }> = ({ current, onPaid, startPlan, startMonths }) => {
   const [prices, setPrices] = useState<PriceRow[]>([]);
   const [lifePrice, setLifePrice] = useState(0);
+  const gift = useLifetimeGift();
   const [pay, setPay] = useState<{ bkash?: string; nagad?: string; rocket?: string }>({});
   const [plan, setPlan] = useState<StorePlanId | 'lifetime'>(startPlan === 'lifetime' || SELL_PLANS.includes(startPlan as StorePlanId) ? (startPlan as StorePlanId) : 'starter');
   const live = useLiveStorePrices();
@@ -610,9 +612,10 @@ export const BuyPlan: React.FC<{ current?: Access; onPaid?: () => void; startPla
               <span className="flex-1 text-[13px] font-bold text-white">LIFETIME WEBSITE · ONE-TIME</span>
               <span className="text-[13px] font-bold text-amber-300">{tk(lifePrice)} once</span>
             </span>
-            <span className="block text-[11px] leading-snug text-slate-400">{lifetimeTerms(lifePrice)}</span>
+            <span className="block text-[11px] leading-snug text-slate-400">{lifetimeTerms(lifePrice, gift?.months)}</span>
           </button>
         )}
+        {life && <LifetimeGift lifePrice={lifePrice} theme="dark" />}
         {!life && <p className="pt-1 text-[11px] font-bold tracking-wider text-teal-300">2 · HOW LONG</p>}
         {!life && <div className="grid grid-cols-5 gap-1">
           {STORE_DURATIONS.map((d) => (

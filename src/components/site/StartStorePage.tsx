@@ -1,4 +1,5 @@
 import { SignedInAs, SignedInCard } from './GoogleAccount';
+import { LifetimeGift, useLifetimeGift } from '../premium/LifetimeGift';
 import React, { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -47,6 +48,7 @@ export default function StartStorePage() {
   const [months, setMonths] = useState(12);
   const live = useLiveStorePrices();
   const lifePrice = live.lifetime;
+  const gift = useLifetimeGift();
   const [needPay, setNeedPay] = useState(false);
   const [cond, setCond] = useState(false);
 
@@ -258,8 +260,11 @@ export default function StartStorePage() {
       {choice === 'lifetime' && (
         <div className="border-[1.5px] border-[#e5337f] bg-[#fde3ed] p-3">
           <p className="text-[13.5px] font-extrabold text-[#6d0f3f]">Lifetime website · {tk(lifePrice)} one-time</p>
-          <p className="mt-1 text-[12px] leading-relaxed text-[#3b0a24]"><b>Terms:</b> {lifetimeTerms(lifePrice)}</p>
+          <p className="mt-1 text-[12px] leading-relaxed text-[#3b0a24]"><b>Terms:</b> {lifetimeTerms(lifePrice, gift?.months)}</p>
         </div>
+      )}
+      {choice === 'lifetime' && (
+        <LifetimeGift lifePrice={lifePrice} />
       )}
       <p className="border-l-4 border-[#e5337f] bg-[#fde3ed] px-3 py-2 text-[12px] leading-relaxed text-[#3b0a24]"><b className="text-[#6d0f3f]">Lifetime free service:</b> no more charges unless you ask for a big change. After 12 months, only the yearly hosting and domain fee is paid. BUSINESS PREMIUM can change the website's colours and layout; PERSONAL · STUDENT websites keep the chosen design.</p>
       <button type="button" onClick={() => setCond((v) => !v)} className="text-[12.5px] font-extrabold tracking-wide text-[#6d0f3f] underline">CONDITIONS {cond ? '▾' : '›'}</button>
