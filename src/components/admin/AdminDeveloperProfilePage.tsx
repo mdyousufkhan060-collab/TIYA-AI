@@ -3,7 +3,7 @@ import { Copy, Loader2, Upload } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { CrudConfig, CrudSection, labelCls } from '../workspace/CrudSection';
 
-/** 22 DEVELOPERS: people shown on myrosebd.com/developers and in About ROSE. English only, all public. */
+/** 19 DEVELOPERS: people shown on myrosebd.com/developers and in About ROSE. English only, all public. */
 const DEVELOPERS: CrudConfig = {
   table: 'developers',
   title: 'DEVELOPERS',

@@ -3,7 +3,7 @@ import { premiumTts } from './premium';
 import { fadePcm } from './pcmFade';
 import { generateContent, pickTtsModels, responseAudio } from './geminiRest';
 
-/** 👍 / 👎 on a ROSE reply (admin sees totals in 19 REPORTS & FEEDBACK). */
+/** 👍 / 👎 on a ROSE reply (admin sees totals in 16 REPORTS & FEEDBACK). */
 export async function sendFeedback(vote: 1 | -1, replyText: string, questionText?: string) {
   const { error } = await supabase.from('message_feedback').insert({
     vote,

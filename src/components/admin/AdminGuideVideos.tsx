@@ -36,7 +36,7 @@ const VIDEOS: CrudConfig = {
   ],
 };
 
-/** Admin > 21 TUTORIAL VIDEOS: YouTube links shown in the app (by mode) and on the website. */
+/** Admin > 18 TUTORIAL VIDEOS: YouTube links shown in the app (by mode) and on the website. */
 export const AdminVideosPage: React.FC = () => (
   <div className="space-y-3">
     <div className="rounded-[4px] border border-red-500/30 bg-red-500/[0.06] p-3 text-[11px] leading-relaxed text-slate-300">

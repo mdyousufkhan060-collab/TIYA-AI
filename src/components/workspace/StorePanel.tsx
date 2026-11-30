@@ -25,7 +25,7 @@ import { INVOICE_SIZES, PRINT_CSS, invoiceDims, kgText, invoicePreviewHTML, STIC
 /**
  * Workspace > MY STORE: the ROSE Store Builder for the store owner.
  * Pick a demo design, then manage Products, Categories, Orders and Homepage.
- * Access comes from Admin > 10 WEBSITE ACCESS (or the 10-day free trial).
+ * Access comes from Admin > 05 PREMIUM & PLANS > 5.2 WEBSITE PLANS & ACCESS (or the 10-day free trial).
  */
 type Access = { plan: StorePlanId; ends_at: string; stores_limit: number; products_limit: number } | null;
 type Store = {
@@ -315,7 +315,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
       ] as Array<[boolean, string, string, string, string, string]>
     ).filter((x) => x[0]);
   };
-  // LOCKED (owner, Nov 29 3:05 PM): this shop's own admin look from 15 SITE STUDIO (order, name, icon, colour, hide); the
+  // LOCKED (owner, Nov 29 3:05 PM): this shop's own admin look from 12 SITE STUDIO (order, name, icon, colour, hide); the
   // studio's preview passes its draft as adminLook. Staff rules above still decide which bars a person may open.
   const barsFor = (r: string, money = false) => applyAdminStudio(barsForBase(r, money), adminLook !== undefined ? adminLook : ((store as Store & { admin_studio?: AdminStudio | null }).admin_studio || null));
   const url = store.custom_domain && store.domain_ready ? `https://${store.custom_domain}` : store.subdomain_ready ? `https://${store.slug}.myrosebd.com` : `${window.location.origin}/shop/${store.slug}`;

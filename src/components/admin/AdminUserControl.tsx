@@ -137,7 +137,7 @@ interface LoginRow {
   created_at: string;
 }
 
-/** 08 LOGIN ACTIVITY: who logged in, signed up or was logged out. */
+/** 06 LOGIN ACTIVITY: who logged in, signed up or was logged out. */
 export const AdminLoginActivityPage: React.FC = () => {
   const [rows, setRows] = useState<LoginRow[]>([]);
   const [profs, setProfs] = useState<Map<string, MiniProfile>>(new Map());

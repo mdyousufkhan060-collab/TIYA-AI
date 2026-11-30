@@ -48,9 +48,9 @@ const Row: React.FC<{ icon: React.ReactNode; label: string; value: string; href?
 // LOCKED (owner, Nov 29 4:30 PM): the ONE ROSE SUPPORT page, the same in ROSE and on the website (site/RoseSupportView.tsx)
 export const AdminBrandPage: React.FC = () => <RoseSupportView />;
 
-/** 11 SITE SWITCHES: the admin turns ROSE branding on stores on or off. */
+/** 08 SITE SWITCHES: the admin turns ROSE branding on stores on or off. */
 const SWITCHES: Array<[string, string, string]> = [
-  ['store_footer_made_with_rose', 'MADE WITH ROSE IN STORE FOOTER', 'Master switch for ALL stores. To hide it for one store only, open 10 WEBSITE ACCESS and use the switch under that store.'],
+  ['store_footer_made_with_rose', 'MADE WITH ROSE IN STORE FOOTER', 'Master switch for ALL stores. To hide it for one store only, open 05 PREMIUM & PLANS > 5.2 WEBSITE PLANS & ACCESS and use the switch under that store.'],
   ['store_admin_rose_card', 'ROSE SUPPORT CARD IN STORE ADMIN', 'Big ROSE card at the top of every store owner’s admin, with your numbers and WhatsApp.'],
   ['app_rose_card', 'ROSE SUPPORT CARD IN THE APP', 'ROSE card at the top of Settings for every Personal, Student and Business user.'],
 ];

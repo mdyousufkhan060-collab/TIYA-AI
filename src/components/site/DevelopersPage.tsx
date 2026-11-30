@@ -18,7 +18,7 @@ import { supabase } from '../../lib/supabase';
 
 /**
  * /developers — the full "Team behind ROSE" page (separate interface).
- * Data: table developers (Admin → 22 DEVELOPERS). English only.
+ * Data: table developers (Admin → 19 DEVELOPERS). English only.
  */
 export interface Developer {
   id: string;

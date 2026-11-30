@@ -3,7 +3,7 @@ import { Check, Loader2, Star, Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 
 /**
- * 13 SITE REVIEWS (ROSE admin only, own file): reviews people wrote on myrosebd.com.
+ * 10 SITE REVIEWS (ROSE admin only, own file): reviews people wrote on myrosebd.com.
  * WAITING ones show on the website only after APPROVE. The admin can reply, hide again or delete.
  */
 type Review = { id: string; name: string; photo: string | null; stars: number; body: string; approved: boolean; reply: string | null; created_at: string };

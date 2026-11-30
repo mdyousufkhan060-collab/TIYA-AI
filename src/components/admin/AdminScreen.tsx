@@ -757,43 +757,52 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
                     row('01', 'DASHBOARD', 'dashboard', H.LayoutGrid, '#a78bfa', undefined, 'admin-bar-dashboard'),
                     row('02', 'INCOME', 'income', H.LineChart, '#34d399', undefined, 'admin-bar-income'),
                   ]} />
+                  {/* LOCKED (owner, Nov 30): PAYMENTS, PLANS & PRICES, GIFT CODES and WEBSITE ACCESS live INSIDE 05 PREMIUM & PLANS
+                      (a big bar: tap → its bars open under it, the rest move down; only one big bar open at a time) */}
                   <AdminHubGroup title="USERS & MONEY" color="#fbbf24" rows={[
                     row('03', 'USERS', 'users', H.Users, '#60a5fa', 'GMAIL · PREMIUM', 'admin-bar-users'),
                     row('04', 'AI KEY & BILLING', 'ai_key', H.KeyRound, '#fbbf24', 'GEMINI · GROQ', 'admin-bar-ai-key'),
-                    { ...row('05', 'PAYMENTS', 'payments', H.Wallet, '#34d399', pendingPayments > 0 ? `${pendingPayments} NEW` : undefined, 'admin-bar-payments'), alert: pendingPayments > 0 },
-                    row('06', 'PLANS & PRICES', 'plans', H.Crown, '#facc15', undefined, 'admin-bar-plans'),
-                    row('07', 'GIFT CODES', 'gifts', H.Gift, '#f472b6', undefined, 'admin-bar-gifts'),
-                    row('08', 'LOGIN ACTIVITY', 'logins', H.LogIn, '#93c5fd', undefined, 'admin-bar-logins'),
+                    {
+                      no: '05', title: 'PREMIUM & PLANS', icon: H.Crown, color: '#facc15', testId: 'admin-bar-premium-plans',
+                      note: pendingPayments > 0 ? `${pendingPayments} PAY NEW` : '4 INSIDE', alert: pendingPayments > 0,
+                      active: ['plans', 'website_access', 'payments', 'gifts'].includes(activeView as string),
+                      children: [
+                        row('5.1', 'AI CREDIT PACKAGES', 'plans', H.Crown, '#fde047', 'PLANS & PRICES', 'admin-bar-plans'),
+                        row('5.2', 'WEBSITE PLANS & ACCESS', 'website_access', H.AtSign, '#818cf8', 'GMAIL', 'admin-bar-website-access'),
+                        { ...row('5.3', 'PAYMENTS', 'payments', H.Wallet, '#34d399', pendingPayments > 0 ? `${pendingPayments} NEW` : undefined, 'admin-bar-payments'), alert: pendingPayments > 0 },
+                        row('5.4', 'GIFT CODES', 'gifts', H.Gift, '#f472b6', undefined, 'admin-bar-gifts'),
+                      ],
+                    } as HubRow,
+                    row('06', 'LOGIN ACTIVITY', 'logins', H.LogIn, '#93c5fd', undefined, 'admin-bar-logins'),
                   ]} />
                   <AdminHubGroup title="WEBSITES & STORES" color="#34d399" rows={[
-                    row('09', 'WEBSITE BUILDER', 'website_builder', H.Globe, '#22d3ee', 'STORES · LIVE', 'admin-bar-website-builder'),
-                    row('10', 'WEBSITE ACCESS', 'website_access', H.AtSign, '#818cf8', 'GMAIL', 'admin-bar-website-access'),
-                    row('11', 'SITE SWITCHES', 'site_switches', H.Eye, '#4ade80', 'ROSE BRANDING', 'admin-bar-site-switches'),
-                    row('12', 'SUPPORT ID', 'support_id', H.CircleCheck, '#2dd4bf', 'OPEN A SHOP', 'admin-bar-support-id'),
-                    row('13', 'SITE REVIEWS', 'site_reviews', H.Star, '#fbbf24', 'MYROSEBD.COM', 'admin-bar-site-reviews'),
-                    row('14', 'BUSINESSES', 'businesses', H.Store, '#fb923c', undefined, 'admin-bar-businesses'),
-                    row('15', 'SITE STUDIO', 'site_studio', H.Palette, '#e879f9', 'ROSE · BIG CHANGES', 'admin-bar-site-studio'),
+                    row('07', 'WEBSITE BUILDER', 'website_builder', H.Globe, '#22d3ee', 'STORES · LIVE', 'admin-bar-website-builder'),
+                    row('08', 'SITE SWITCHES', 'site_switches', H.Eye, '#4ade80', 'ROSE BRANDING', 'admin-bar-site-switches'),
+                    row('09', 'SUPPORT ID', 'support_id', H.CircleCheck, '#2dd4bf', 'OPEN A SHOP', 'admin-bar-support-id'),
+                    row('10', 'SITE REVIEWS', 'site_reviews', H.Star, '#fbbf24', 'MYROSEBD.COM', 'admin-bar-site-reviews'),
+                    row('11', 'BUSINESSES', 'businesses', H.Store, '#fb923c', undefined, 'admin-bar-businesses'),
+                    row('12', 'SITE STUDIO', 'site_studio', H.Palette, '#e879f9', 'ROSE · BIG CHANGES', 'admin-bar-site-studio'),
                   ]} />
                   <AdminHubGroup title="MESSAGES & AUTO" color="#f472b6" rows={[
-                    row('16', 'NOTIFY ALL', 'notify_all', H.Bell, '#facc15', undefined, 'admin-bar-notify'),
-                    row('17', 'ADMIN SMS', 'admin_sms', H.MessageSquareText, '#38bdf8', 'MY OWN SMS', 'admin-bar-admin-sms'),
-                    ...(onOpenMotivation ? [{ no: '18', title: 'MOTIVATION', icon: H.Quote, color: '#f0abfc', onClick: onOpenMotivation, testId: 'admin-motivation-btn' } as HubRow] : []),
-                    { ...row('19', 'REPORTS & FEEDBACK', 'reports', H.Flag, '#fb7185', openReports > 0 ? `${openReports} NEW` : undefined, 'admin-bar-reports'), alert: openReports > 0 },
-                    row('20', 'AUTO-PILOT', 'autopilot', H.Bot, '#f472b6', 'ALL BUSINESSES', 'admin-bar-autopilot'),
-                    row('21', 'TUTORIAL VIDEOS', 'videos', H.PlaySquare, '#f87171', 'YOUTUBE', 'admin-bar-videos'),
+                    row('13', 'NOTIFY ALL', 'notify_all', H.Bell, '#facc15', undefined, 'admin-bar-notify'),
+                    row('14', 'ADMIN SMS', 'admin_sms', H.MessageSquareText, '#38bdf8', 'MY OWN SMS', 'admin-bar-admin-sms'),
+                    ...(onOpenMotivation ? [{ no: '15', title: 'MOTIVATION', icon: H.Quote, color: '#f0abfc', onClick: onOpenMotivation, testId: 'admin-motivation-btn' } as HubRow] : []),
+                    { ...row('16', 'REPORTS & FEEDBACK', 'reports', H.Flag, '#fb7185', openReports > 0 ? `${openReports} NEW` : undefined, 'admin-bar-reports'), alert: openReports > 0 },
+                    row('17', 'AUTO-PILOT', 'autopilot', H.Bot, '#f472b6', 'ALL BUSINESSES', 'admin-bar-autopilot'),
+                    row('18', 'TUTORIAL VIDEOS', 'videos', H.PlaySquare, '#f87171', 'YOUTUBE', 'admin-bar-videos'),
                   ]} />
                   <AdminHubGroup title="TEAM & APP" color="#a78bfa" rows={[
-                    row('22', 'DEVELOPERS', 'dev_profile', H.User, '#c4b5fd', 'PUBLIC', 'admin-bar-dev-profile'),
-                    row('23', 'TEAM ACTIVITY', 'team_activity', H.Users, '#60a5fa', undefined, 'admin-bar-team'),
-                    row('24', 'IMTIAZ LIST', 'team_list', H.ClipboardCheck, '#5eead4', 'PC & APP', 'admin-bar-team-list'),
-                    row('25', 'STORE READINESS', 'store', H.CircleCheck, '#4ade80', 'ROSE APP · PLAY · MS', 'admin-bar-store'),
-                    { no: '26', title: 'DEVELOPER TOOLS', icon: H.Wrench, color: '#94a3b8', onClick: () => { setDevSubpage(null); go('developer_tools'); }, testId: 'admin-developer-tools-btn' },
-                    row('27', 'DELETE REQUESTS', 'deletions', H.Trash2, '#f87171', undefined, 'admin-bar-deletions'),
+                    row('19', 'DEVELOPERS', 'dev_profile', H.User, '#c4b5fd', 'PUBLIC', 'admin-bar-dev-profile'),
+                    row('20', 'TEAM ACTIVITY', 'team_activity', H.Users, '#60a5fa', undefined, 'admin-bar-team'),
+                    row('21', 'IMTIAZ LIST', 'team_list', H.ClipboardCheck, '#5eead4', 'PC & APP', 'admin-bar-team-list'),
+                    row('22', 'STORE READINESS', 'store', H.CircleCheck, '#4ade80', 'ROSE APP · PLAY · MS', 'admin-bar-store'),
+                    { no: '23', title: 'DEVELOPER TOOLS', icon: H.Wrench, color: '#94a3b8', onClick: () => { setDevSubpage(null); go('developer_tools'); }, testId: 'admin-developer-tools-btn' },
+                    row('24', 'DELETE REQUESTS', 'deletions', H.Trash2, '#f87171', undefined, 'admin-bar-deletions'),
                   ]} />
                   {/* LOCKED (owner, Nov 30): every shop's visitors in one list (VisitorsTab.tsx → AllSiteVisitors) */}
                   <AdminHubGroup title="LIVE · IDEAS" color="#38bdf8" rows={[
-                    row('28', 'SITE VISITORS · ALL', 'site_visitors', H.Eye, '#38bdf8', 'EVERY SHOP', 'admin-bar-site-visitors'),
-                    row('29', 'TEAM IDEAS', 'team_ideas', H.Bot, '#c084fc', 'APP UPDATES TOO', 'admin-bar-team-ideas'),
+                    row('25', 'SITE VISITORS · ALL', 'site_visitors', H.Eye, '#38bdf8', 'EVERY SHOP', 'admin-bar-site-visitors'),
+                    row('26', 'TEAM IDEAS', 'team_ideas', H.Bot, '#c084fc', 'APP UPDATES TOO', 'admin-bar-team-ideas'),
                   ]} />
                 </>
               );
