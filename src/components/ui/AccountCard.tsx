@@ -6,6 +6,7 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { maskEmail } from '../site/GoogleAccount';
+import { OwnerTeamCard } from '../workspace/OwnerTeamCard';
 
 type U = { email: string; name: string; photo: string };
 let cache: U | null = null;
@@ -13,6 +14,15 @@ let cache: U | null = null;
 export const AccountCard: React.FC<{ admin?: boolean }> = ({ admin }) => {
   const [u, setU] = useState<U | null>(cache);
   const [show, setShow] = useState(false);
+  // Nov 30 8:10 PM (owner): a website owner's card opens TEAM ACCESS here too (who was given access, ON / OFF)
+  const [storeId, setStoreId] = useState('');
+  const [goStaff, setGoStaff] = useState(false);
+  useEffect(() => {
+    void supabase.auth.getUser().then(({ data }) => {
+      const id = data.user?.id;
+      if (id) void supabase.from('stores').select('id').eq('owner_id', id).limit(1).then(({ data: s }) => setStoreId(((s as Array<{ id: string }>) || [])[0]?.id || ''));
+    });
+  }, []);
   useEffect(() => {
     const take = (s: any) => {
       const x = s?.user;
@@ -24,6 +34,12 @@ export const AccountCard: React.FC<{ admin?: boolean }> = ({ admin }) => {
     return () => data.subscription.unsubscribe();
   }, []);
   if (!u) return null;
+  if (storeId) return (
+    <>
+      <OwnerTeamCard storeId={storeId} onAdd={() => setGoStaff(true)} />
+      {goStaff && <p className="mt-1.5 text-[11.5px] font-bold text-pink-600 dark:text-pink-300">নতুন কাউকে যোগ করতে: 09 WORKSPACE › 06 MY STAFF</p>}
+    </>
+  );
   return (
     <div className="mt-4 mb-2 flex items-center gap-2.5 rounded-[14px] border-[1.5px] border-pink-200 bg-white p-3 shadow-[0_3px_12px_rgba(219,39,119,0.12)] dark:border-pink-500/30 dark:bg-[#111a2e]" data-testid="account-card">
       {u.photo ? (
