@@ -202,9 +202,15 @@ async function callStt(audio: string, language: string) {
   if (/^(bengali|bangla|bn)/i.test(language || "bengali")) {
     const g = geminiStt(audio, language, 6000).catch(() => null);
     const w0 = await whisperFull(audio, language);
-    const gem2 = await Promise.race([g, new Promise<null>((r) => setTimeout(() => r(null), w0 ? 2200 : 6500))]);
-    console.log(`stt bn: ${gem2 ? "gemini" : "whisper"}`);
-    if (gem2 && gem2.trim()) return gem2.trim();
+    // Nov 30 7:05 PM: Whisper heard NO speech (only noise) → nothing; Gemini sometimes invents a sentence from noise
+    // ("কোথায়", "স্নিগ্ধা, অ্যালার্ম সেট করো" with subtitle times)
+    if (w0 && !w0.text.trim()) { console.log("stt bn: none"); return ""; }
+    const raw2 = await Promise.race([g, new Promise<null>((r) => setTimeout(() => r(null), w0 ? 2200 : 6500))]);
+    const gem2 = raw2 ? raw2.replace(/\d{1,2}:\d{2}:\d{2}([.,]\d+)?(\s*(-|–|-->)\s*\d{1,2}:\d{2}:\d{2}([.,]\d+)?)?/g, " ").replace(/\s+/g, " ").trim() : "";
+    // far longer than what Whisper heard = made up
+    const madeUp = !!w0 && gem2.length > w0.text.length * 3 + 25;
+    console.log(`stt bn: ${gem2 && !madeUp ? "gemini" : "whisper"}`);
+    if (gem2 && !madeUp) return gem2;
     return w0 ? w0.text : (await g) || "";
   }
   const w = await whisperFull(audio, language);

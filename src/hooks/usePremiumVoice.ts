@@ -101,6 +101,21 @@ interface Options {
   onCredits?: (voiceLeft: number | null, textLeft: number | null) => void;
 }
 
+/** Nov 30 7:05 PM (owner): one short line said BEFORE a phone job starts */
+export function announceLine(a: PhoneAction): string {
+  const x = a as { action: string; site?: string; app?: string; query?: string };
+  if (x.action === 'web_search') {
+    if (x.site === 'youtube_next') return 'ঠিক আছে, আরেকটা চালিয়ে দিচ্ছি।';
+    if (x.site === 'youtube' || x.site === 'music') return 'ঠিক আছে, ইউটিউবে চালিয়ে দিচ্ছি।';
+    if (x.site === 'fb_people') return `ঠিক আছে, ফেসবুকে ${x.query || 'তাকে'} খুঁজে দিচ্ছি।`;
+    if (x.site === 'tiktok') return 'ঠিক আছে, টিকটকে খুঁজে দিচ্ছি।';
+    if (x.site === 'messenger') return 'ঠিক আছে, মেসেঞ্জারে খুঁজে দিচ্ছি।';
+    return 'ঠিক আছে, খুঁজে দিচ্ছি।';
+  }
+  if (x.action === 'open_app' && x.app) return `ঠিক আছে, ${x.app} খুলছি।`;
+  return 'ঠিক আছে, করে দিচ্ছি।';
+}
+
 /** Nov 30 (owner): "ইউটিউবে … গান চালাও / ছাড়ো / বাজাও / শোনাও" — a request to PLAY (mic slips like "চালো", "সারো" too) */
 export function wantsYoutubePlay(t: string): boolean {
   const s = t.toLowerCase();
@@ -351,11 +366,21 @@ export function usePremiumVoice(opts: Options) {
       if (reply && !action) voiceCaptions.waitTyping(reply);
       // Nov 30 (owner): a song / YouTube change — ROSE SAYS her line first ("ঠিক আছে, গানটা পরিবর্তন করে দিচ্ছি"),
       // THEN the song changes; after it plays she stays quiet (no talking over the music) unless it failed
-      const media = !!action && !note && action.action === 'web_search' && /^(youtube|youtube_next|music)$/.test(String((action as { site?: string }).site || ''));
-      if (media && reply) {
-        await speakLine(reply);
+      // Nov 30 7:05 PM (owner: "ইমতিয়াজের আইডি খোঁজো" opened Facebook and got stuck in its search box): a person on
+      // Facebook is found by ROSE's own Facebook-person search (AppFinder), not by typing in Facebook's search screen
+      if (action && action.action === 'web_search' && String((action as { site?: string }).site || '') === 'facebook') {
+        const q = String((action as { query?: string }).query || '').replace(/facebook|fb|ফেসবুকে?|এর|আইডি|আইডিটা|id|প্রোফাইল|profile|খোঁজো|খুঁজো|খুজো|সার্চ/gi, ' ').replace(/\s+/g, ' ').trim();
+        if (q) action = { ...(action as object), site: 'fb_people', query: q } as PhoneAction;
+      }
+      const media = !!action && !note && action.action === 'web_search' && /^(youtube|youtube_next|music|fb_people|tiktok|messenger)$/.test(String((action as { site?: string }).site || ''));
+      // Nov 30 7:05 PM (owner): ROSE says what she is going to do FIRST ("ঠিক আছে, ফেসবুকে যাচ্ছি…"), then the phone
+      // moves — never the other way round. Only the first step of his own request; later steps stay quiet.
+      const first = !!action && !note && stepsRef.current === 0;
+      const sayFirst = first ? (reply && !/খোলা হচ্ছে|screen items|tap item/i.test(reply) ? reply : announceLine(action as PhoneAction)) : '';
+      if (first && sayFirst) {
+        await speakLine(sayFirst);
         if (talkAtAsk !== talkRef.current || !activeRef.current) return;
-        mediaQuietRef.current = true;
+        if (media) mediaQuietRef.current = true;
         o.onAppend('assistant', '', action || undefined);
       } else if (reply || action) {
         if (media) mediaQuietRef.current = true;
@@ -705,7 +730,9 @@ export function usePremiumVoice(opts: Options) {
   const answer = useCallback(
     async (heard0: string) => {
       // LOCKED (Nov 29 5:35 PM): words the speech-to-text bends are put right first (sttFix.ts)
-      const heard = fixHeard(heard0);
+      // Nov 30 7:05 PM: subtitle times ("00:00:23 - 00:00:26") that the listener sometimes invents are taken out
+      const heard = fixHeard(heard0.replace(/\d{1,2}:\d{2}:\d{2}([.,]\d+)?(\s*(-|–|-->)\s*\d{1,2}:\d{2}:\d{2}([.,]\d+)?)?/g, ' ').replace(/\s+/g, ' ').trim());
+      if (!heard) { if (activeRef.current) listen(); return; }
       micRef.current?.setListening(false);
       micOnRef.current = false;
       optsRef.current.onAppend('user', heard);
