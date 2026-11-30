@@ -195,6 +195,18 @@ async function whisperFull(audio: string, language: string): Promise<{ text: str
 }
 
 async function callStt(audio: string, language: string) {
+  // Nov 30 2026 (owner: "মুখের কাছে বললেও উল্টাপাল্টা আসে"): Whisper writes wrong Bengali words even when it is "sure"
+  // ("ইউটিউবে তোমার পছন্দের গান ছাড়ো" → "এউটিউবে … পাস্তন্নের … সারো"). For Bengali, Gemini listens AT THE SAME TIME and
+  // its words are used (it hears Bengali far better); Whisper is only the fallback if Gemini is late (>2.2 s after
+  // Whisper) or fails. Other languages: unchanged.
+  if (/^(bengali|bangla|bn)/i.test(language || "bengali")) {
+    const g = geminiStt(audio, language, 6000).catch(() => null);
+    const w0 = await whisperFull(audio, language);
+    const gem2 = await Promise.race([g, new Promise<null>((r) => setTimeout(() => r(null), w0 ? 2200 : 6500))]);
+    console.log(`stt bn: ${gem2 ? "gemini" : "whisper"}`);
+    if (gem2 && gem2.trim()) return gem2.trim();
+    return w0 ? w0.text : (await g) || "";
+  }
   const w = await whisperFull(audio, language);
   const fast = w ? w.text : null;
   const lastWhisperConf = w ? w.conf : 0;
