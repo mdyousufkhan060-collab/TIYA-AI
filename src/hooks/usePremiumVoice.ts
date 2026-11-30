@@ -7,7 +7,7 @@ import { fadePcm } from '../lib/pcmFade';
 import { pcmStreamPlayer } from '../lib/pcmStream';
 import { voiceCaptions } from '../lib/voiceCaptions';
 import { quickAnswer } from '../lib/quickAnswers';
-import { localTimeLine } from '../utils/prompts';
+import { lastLanguageLine, localTimeLine } from '../utils/prompts';
 import { phoneSpeak, phoneSpeaking, stopPhoneSpeak } from '../lib/phoneVoice';
 import { canDoHint } from '../utils/roseFiles/canDoHint';
 import { ageWithoutNumber, ageWords, asksCommentReplies, asksReplyHere, goToPostNumber, postAgeMinutes, postNumber, asksNextDown, dateWords, numberUnclear, postDate, postNumbersInOrder, saysNo, saysYes } from '../lib/replyRequest';
@@ -408,6 +408,8 @@ export function usePremiumVoice(opts: Options) {
           ...(!note && canDoHint(input) ? [{ role: 'system' as const, content: canDoHint(input) as string }] : []),
           // the real clock right next to his words, so the model never makes up a time (Nov 28: said "রাত ১টা" at 11 AM)
           { role: 'system', content: localTimeLine() },
+          // Nov 30 (owner): his language / dialect from Settings, right next to his words so it is never forgotten
+          ...(lastLanguageLine() ? [{ role: 'system' as const, content: lastLanguageLine() }] : []),
           { role: 'user', content: note ? `[App result, not his words] ${input}` : input },
         ],
         web ? { forVoice: true, maxTokens: 500, live: true } : { forVoice: true, maxTokens: 300, tools: [phoneActionToolDeclaration()] },

@@ -110,6 +110,13 @@ function ownerRecentLines(recentMessages: ChatMessage[]): string {
 }
 
 /** The real local time from the user's device, with the Bangla part of the day, so ROSE never guesses. */
+let lastLanguageLineValue = '';
+/** Nov 30 2026 11:55 PM (owner): the language line once more at the very END of the voice prompt (after VOICE MODE),
+ *  because his নোয়াখালী setting was still not used in voice */
+export function lastLanguageLine(): string {
+  return lastLanguageLineValue;
+}
+
 export function localTimeLine(): string {
   let tz = 'Asia/Dhaka';
   try {
@@ -245,14 +252,18 @@ export function buildTiyaSystemPrompt(
   // the admin too (only his Maya tone stays), until it is changed in Settings or by voice ("শুদ্ধ ভাষায় বলো",
   // "ইংরেজিতে বলো"). Before, he set নোয়াখালী and ROSE still talked standard Bangla.
   settingsLanguageChanged(`${defaultLang}|${settings.bengaliDialect || 'Standard'}`);
-  const spokenLock = talkStyleLine();
+  // only a spoken LANGUAGE lock replaces the Settings language (a "fun" style alone must not drop the dialect)
+  const spokenLock = /LANGUAGE LOCK/.test(talkStyleLine()) ? talkStyleLine() : '';
   const settingsDialect = defaultLang === 'Bengali' && settings.bengaliDialect && settings.bengaliDialect !== 'Standard' && dialectInfo;
   const languageFirst = spokenLock ||
     `LANGUAGE (chosen in Settings — keep it in EVERY reply, voice and chat, until it is changed): ` +
     (settingsDialect
       ? `${dialectInfo!.label} dialect Bangla (${dialectInfo!.native}). Talk like a real local person from there, with its own words and endings: ${dialectInfo!.hint}. Example: "${dialectInfo!.sample}". Never answer in standard (শুদ্ধ) Bangla unless he asks for it.`
       : `${defaultLang}${defaultLang === 'Bengali' ? ' (standard Bangla)' : ''}. Reply in ${defaultLang} only, in its own script.`) +
-    ` If he asks for another language or dialect in the talk, switch to it and keep that one.`;
+    ` If he asks for another language or dialect in the talk, switch to it and keep that one.` +
+    (spokenLock ? '' : (/FUN STYLE/.test(talkStyleLine()) ? '\n' + talkStyleLine().split('\n').filter((l) => /FUN STYLE/.test(l)).join('') : '')) +
+    ` Earlier messages in this chat may be in another language — ignore that and use THIS language now.`;
+  lastLanguageLineValue = languageFirst;
   // Nov 30 11:35 PM (owner: "আমার Gmail-এ ইমোশনাল ভাবে কথা বলছে না"): for HIM the Maya part stays FIRST and the
   // FINAL REMINDER stays LAST; the language line sits right after the Maya part and once more just before the reminder
   const lines: string[] = [
