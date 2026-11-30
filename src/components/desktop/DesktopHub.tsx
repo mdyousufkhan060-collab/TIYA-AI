@@ -2,6 +2,7 @@ import { useReplyMode } from '../../lib/replyMode';
 import { setVoiceMuted, isVoiceMuted, onVoiceMuted } from '../../lib/voiceMute';
 import { SpokenOnly } from '../ui/SpokenOnly';
 import { ReplyStylePill } from '../ui/ReplyStylePill';
+import { maskEmail } from '../site/GoogleAccount';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
@@ -107,27 +108,30 @@ const CameraModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 };
 
 /** Round voice orb: tap to talk; dots bounce while ROSE listens or speaks */
-const VoiceOrb: React.FC<{ on: boolean; state: string; onClick: () => void }> = ({ on, state, onClick }) => (
+/** LOCKED (owner, Nov 30 2026 · Top-buttons-mockup): the big voice button — glowing orb + TALK TO ROSE / LISTENING / … */
+const VOICE_WORD: Record<string, string> = { connecting: 'CONNECTING', listening: 'LISTENING', thinking: 'THINKING', speaking: 'ROSE TALKING' };
+const VoiceOrb: React.FC<{ on: boolean; state: string; muted?: boolean; onClick: () => void }> = ({ on, state, muted, onClick }) => (
   <button
     type="button"
     onClick={onClick}
     title={on ? 'Stop voice' : 'Talk to ROSE'}
-    className={`relative flex h-10 w-10 items-center justify-center rounded-full transition-all ${
-      on
-        ? 'bg-gradient-to-br from-fuchsia-500 to-violet-700 shadow-[0_0_26px_#c026d3]'
-        : 'bg-gradient-to-br from-violet-600/70 to-fuchsia-700/70 shadow-[0_0_14px_-4px_#a855f7] hover:shadow-[0_0_20px_#a855f7]'
+    data-testid="pc-talk"
+    className={`relative flex h-[42px] shrink-0 items-center gap-2.5 rounded-full bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-600 pl-[5px] pr-4 text-[13px] font-extrabold tracking-wide text-white transition-all ${
+      on ? 'shadow-[0_0_26px_-2px_#d946ef]' : 'shadow-[0_0_18px_-6px_#d946ef] hover:shadow-[0_0_24px_-2px_#d946ef]'
     }`}
   >
-    {on && <span className="absolute inset-0 animate-ping rounded-full bg-fuchsia-500/30" />}
-    <span className="relative flex h-4 items-end gap-[3px]">
-      {[0, 1, 2, 3].map((i) => (
-        <span
-          key={i}
-          className={`w-[3px] rounded-full bg-white ${on ? 'animate-bounce' : ''}`}
-          style={{ height: on ? `${[10, 16, 12, 8][i]}px` : '5px', animationDelay: `${i * 0.12}s`, animationDuration: state === 'speaking' ? '0.6s' : '0.9s' }}
-        />
-      ))}
+    <span className="relative h-8 w-8 shrink-0 rounded-full bg-[radial-gradient(circle_at_35%_30%,#fff,#f0abfc_30%,#a21caf_75%)] shadow-[0_0_12px_#f0abfc]">
+      {on && <span className="absolute inset-0 animate-ping rounded-full bg-fuchsia-300/40" />}
     </span>
+    <span className="whitespace-nowrap">{on ? `${VOICE_WORD[state] || 'LISTENING'}${muted ? ' · MIC OFF' : ''}` : 'TALK TO ROSE'}</span>
+    {on && !muted && (
+      <span className="flex h-4 items-center gap-[3px]">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <span key={i} className="w-[3px] animate-bounce rounded-full bg-white" style={{ height: `${[8, 15, 11, 16, 7][i]}px`, animationDelay: `${i * 0.11}s`, animationDuration: state === 'speaking' ? '0.6s' : '0.9s' }} />
+        ))}
+      </span>
+    )}
+    {on && <span className="ml-0.5 inline-block h-2.5 w-2.5 rounded-[2px] bg-white/90" aria-hidden />}
   </button>
 );
 
@@ -143,8 +147,9 @@ export const DesktopTopBar: React.FC<{
   onMicSettings: () => void;
   email?: string | null;
   avatar?: string | null;
+  name?: string | null;
   onSignOut: () => void;
-}> = ({ onSearch, unread, onBell, voiceOn, voiceState = 'idle', onVoice, onMicSettings: _micSettings, email, avatar, onSignOut }) => {
+}> = ({ onSearch, unread, onBell, voiceOn, voiceState = 'idle', onVoice, onMicSettings: _micSettings, email, avatar, name, onSignOut }) => {
   const [micMuted, setMicMuted] = useState(isVoiceMuted());
   useEffect(() => onVoiceMuted(setMicMuted), []);
   const [camOpen, setCamOpen] = useState(false);
@@ -160,7 +165,7 @@ export const DesktopTopBar: React.FC<{
     window.addEventListener('keydown', key);
     return () => { window.removeEventListener('online', up); window.removeEventListener('offline', down); window.removeEventListener('keydown', key); };
   }, []);
-  const round = 'flex h-10 w-10 items-center justify-center rounded-full border border-sky-400/20 bg-[#0A1430] text-slate-200 hover:border-sky-300/60';
+  const pill = 'flex h-10 w-10 items-center justify-center rounded-full text-white shadow-[0_2px_10px_-3px_rgba(0,0,0,0.6)] transition hover:brightness-110';
   return (
     <header className="col-start-2 col-span-2 row-start-1 flex h-14 items-center gap-3">
       <label className="flex h-11 w-full max-w-[640px] items-center gap-3 rounded-[12px] border border-sky-400/30 bg-[#0A1430]/90 px-4 shadow-[0_0_24px_-12px_#38bdf8]">
@@ -177,11 +182,13 @@ export const DesktopTopBar: React.FC<{
           <kbd className="rounded-[6px] border border-white/20 px-1.5 py-0.5">Ctrl</kbd>+<kbd className="rounded-[6px] border border-white/20 px-1.5 py-0.5">K</kbd>
         </span>
       </label>
-      <div className="ml-auto flex items-center gap-2">
-        <span className={`flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold ${online ? 'border-emerald-400/50 bg-emerald-500/10 text-emerald-300' : 'border-rose-400/50 bg-rose-500/10 text-rose-300'}`}>
-          <span className={`h-2.5 w-2.5 rounded-full ${online ? 'bg-emerald-400' : 'bg-rose-400'}`} /> {online ? 'Online' : 'Offline'}
+      {/* LOCKED (owner OK, Nov 30 2026 · Top-buttons-mockup): one glass strip — Online · big voice button · mic (blue,
+          red when off) · camera (teal) · bell (orange) | account (photo, name, masked Gmail) · red logout. Same jobs as before. */}
+      <div className="ml-auto flex shrink-0 items-center gap-2 rounded-full border border-[#2a3a73] bg-gradient-to-b from-[#101a3f] to-[#0a1230] px-2 py-1.5 shadow-[0_8px_30px_-12px_#38bdf8aa]" data-testid="pc-topstrip">
+        <span className={`flex h-[38px] items-center gap-2 rounded-full border px-3.5 text-[13px] font-bold ${online ? 'border-emerald-400/40 bg-emerald-500/10 text-emerald-300' : 'border-rose-400/50 bg-rose-500/10 text-rose-300'}`}>
+          <span className={`h-2.5 w-2.5 rounded-full ${online ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-rose-400'}`} /> {online ? 'Online' : 'Offline'}
         </span>
-        <VoiceOrb on={voiceOn} state={voiceState} onClick={onVoice} />
+        <VoiceOrb on={voiceOn} state={voiceState} muted={micMuted} onClick={onVoice} />
         {/* LOCKED (owner, Nov 30 2026): the mic button MUTES his mic (ROSE still talks, he hears her; she does not hear
             him). Voice off → it starts the voice. Same mute switch as the phone (voiceMute.ts). No more jump to Settings. */}
         <button
@@ -189,28 +196,32 @@ export const DesktopTopBar: React.FC<{
           onClick={() => (voiceOn ? setVoiceMuted(!micMuted) : onVoice())}
           title={!voiceOn ? 'Start voice' : micMuted ? 'Mic off · tap to un-mute' : 'Mute my mic'}
           data-testid="pc-mic"
-          className={micMuted && voiceOn ? 'flex h-10 w-10 items-center justify-center rounded-full border border-rose-400 bg-rose-700 text-white' : round}
+          className={`${pill} ${micMuted && voiceOn ? 'bg-rose-700 shadow-[0_0_12px_#ef4444]' : 'bg-gradient-to-br from-sky-500 to-indigo-500'}`}
         >
-          {voiceOn && !micMuted ? <Mic className="h-4 w-4 text-fuchsia-300" /> : <MicOff className="h-4 w-4" />}
+          {micMuted && voiceOn ? <MicOff className="h-[18px] w-[18px]" /> : <Mic className="h-[18px] w-[18px]" />}
         </button>
-        {micMuted && voiceOn && <span className="hidden text-[11px] font-bold text-rose-300 xl:inline">MIC OFF</span>}
-        <button type="button" onClick={() => setCamOpen(true)} title="Camera" className={round}>
-          {camOpen ? <CameraOff className="h-4 w-4" /> : <Camera className="h-4 w-4" />}
+        <button type="button" onClick={() => setCamOpen(true)} title="Camera" className={`${pill} bg-gradient-to-br from-teal-500 to-sky-500`}>
+          {camOpen ? <CameraOff className="h-[18px] w-[18px]" /> : <Camera className="h-[18px] w-[18px]" />}
         </button>
-        <button type="button" onClick={onBell} title="Notifications" className={`relative ${round}`}>
-          <Bell className="h-5 w-5" />
+        <button type="button" onClick={onBell} title="Notifications" className={`relative ${pill} bg-gradient-to-br from-amber-500 to-orange-500`}>
+          <Bell className="h-[18px] w-[18px]" />
           {unread > 0 && (
-            <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">{unread}</span>
+            <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-[#0a1230] bg-rose-500 px-1 text-[10px] font-extrabold text-white">{unread}</span>
           )}
         </button>
-        <span title={email || ''} className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-sky-400/40 p-[1px]">
+        <span className="mx-0.5 h-7 w-px bg-white/15" />
+        <span title={email || ''} className="flex h-[42px] items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] pl-1 pr-1 min-[1400px]:pr-3">
           {avatar ? (
-            <img src={avatar} alt="" referrerPolicy="no-referrer" className="h-full w-full rounded-full object-cover" />
+            <img src={avatar} alt="" referrerPolicy="no-referrer" className="h-[34px] w-[34px] rounded-full border-2 border-amber-200 object-cover" />
           ) : (
-            <span className="flex h-full w-full items-center justify-center rounded-full bg-[#0A1430] text-[12px] font-bold text-white">{(email || '?')[0].toUpperCase()}</span>
+            <span className="flex h-[34px] w-[34px] items-center justify-center rounded-full border-2 border-amber-200 bg-gradient-to-br from-orange-400 to-amber-500 text-[13px] font-extrabold text-white">{(name || email || '?')[0].toUpperCase()}</span>
           )}
+          <span className="hidden min-w-0 leading-tight min-[1400px]:block">
+            <b className="block max-w-[130px] truncate text-[12.5px] uppercase text-white">{(name || (email || '').split('@')[0]).split(' ').slice(0, 2).join(' ')}</b>
+            {email && <small className="block text-[10.5px] text-slate-400">G · {maskEmail(email)}</small>}
+          </span>
         </span>
-        <button type="button" onClick={onSignOut} title="Sign out" className={`${round} hover:border-rose-400/60 hover:text-rose-300`}>
+        <button type="button" onClick={onSignOut} title="Sign out" className="flex h-10 w-10 items-center justify-center rounded-full border border-rose-400/50 bg-rose-500/10 text-rose-300 hover:bg-rose-500/25">
           <LogOut className="h-4 w-4" />
         </button>
       </div>

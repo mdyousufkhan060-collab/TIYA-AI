@@ -2207,6 +2207,7 @@ export default function App() {
             }}
             email={session.user.email}
             avatar={(session.user.user_metadata as any)?.avatar_url || null}
+            name={settings.yourName || (session.user.user_metadata as any)?.full_name || null}
             onSignOut={handleSignOut}
           />
           <DesktopSideNav
