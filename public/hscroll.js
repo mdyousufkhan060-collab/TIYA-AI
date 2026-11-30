@@ -8,7 +8,7 @@
   function make(row, dir) {
     var b = document.createElement('button');
     b.type = 'button'; b.setAttribute('aria-label', dir < 0 ? 'Left' : 'Right');
-    b.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="' + (dir < 0 ? 'M15 18l-6-6 6-6' : 'M9 6l6 6-6 6') + '"/></svg>';
+    b.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="' + (dir < 0 ? 'M15 18l-6-6 6-6' : 'M9 6l6 6-6 6') + '"/></svg>';
     b.onmouseenter = function () { b.style.transform = 'translateY(-50%) scale(1.08)'; }; b.onmouseleave = function () { b.style.transform = 'translateY(-50%)'; };
     b.style.cssText = css + (dir < 0 ? ';left:4px' : ';right:4px');
     b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); row.scrollBy({ left: dir * Math.max(200, row.clientWidth * 0.8), behavior: 'smooth' }); });
