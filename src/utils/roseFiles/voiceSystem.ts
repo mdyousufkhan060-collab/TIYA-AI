@@ -35,6 +35,10 @@
  *   LOCKED (Nov 30, owner): VISITORS + FACEBOOK PIXEL (approved mockup): store.html logs visits (log_store_visit, city from
  *     api/geo.js), VisitorsTab.tsx shows store_visitor_stats in WEBSITE ADMIN › VISITORS, WORKSPACE › VISITORS and Admin ›
  *     28 SITE VISITORS · ALL (admin_site_visitors); full board PREMIUM BUSINESS only; roseFiles/visitors.ts. Do not change.
+ *   LOCKED (Nov 30, owner): PC layout (approved demos Nav-A / Nav-B): each left-menu item shows only its own bars
+ *     (App pcSection; SettingsHub only/hide; AdminScreen onlyTestIds for ANALYTICS); WORKSPACE on PC = split (group list
+ *     left, page right, WorkspacePage pcSplit); admin WORKSPACE = 4 groups (PERSONAL, STUDENT, BUSINESS, WEBSITE);
+ *     ℹ️ "এই বারে কী করবেন" box on every bar (BarInfo.tsx + utils/barHelp.ts, also read by ROSE). Do not change.
  *   LOCKED (Nov 30, owner): TEAM IDEAS (approved mockup): edge function team-ideas (cron team-ideas-run every 5 min, his
  *     times in team_idea_settings; team_ideas_data gathers his data; ARIN/MIRA/ZAYAN(+Google)/ROSE(admin app updates) →
  *     NAIRA checks), TeamIdeas.tsx in WORKSPACE › TEAM IDEAS and Admin › 29; YES → team_idea_decide → TEAM LIVE job;

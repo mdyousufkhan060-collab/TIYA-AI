@@ -15,6 +15,7 @@ import { TEAM_REPORT } from './roseFiles/teamReport';
 import { PAGE_INBOX } from './roseFiles/pageInbox';
 import { VISITORS_INFO } from './roseFiles/visitors';
 import { TEAM_IDEAS } from './roseFiles/teamIdeas';
+import { barHelpFor } from './barHelp';
 import { getRoseGuide } from './roseGuides';
 import {
   ADULT_ONLY_PERSONALITIES,
@@ -299,6 +300,15 @@ export function buildTiyaSystemPrompt(
     lines.push(`\n${PAGE_INBOX}`);
     lines.push(`\n${VISITORS_INFO}`);
     lines.push(`\n${TEAM_IDEAS}`);
+  }
+  // LOCKED (Nov 30): "এই বারে কী কাজ?" → the same short text as the bar's ℹ️ box (utils/barHelp.ts)
+  {
+    const lastUser = [...recentMessages].reverse().find((m) => m.role === 'user');
+    const q = String((lastUser as { text?: string; content?: string } | undefined)?.text || (lastUser as { content?: string } | undefined)?.content || '');
+    if (/বার|bar|পেজ|page/i.test(q) && /কী|কি|কাজ|কেন|what|how/i.test(q)) {
+      const h = barHelpFor(q);
+      if (h) lines.push(`\nBAR HELP (say this simply if he asks what this bar is for): ${h}`);
+    }
   }
   const parcelsContext = getTiyaParcelsContext();
   if (parcelsContext) {

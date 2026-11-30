@@ -1,0 +1,130 @@
+/**
+ * LOCKED (owner, Nov 30 2026 — approved demo "InfoBox-demo"): the short Bengali "ℹ️ এই বারে কী করবেন" text for every bar.
+ * One file for all of ROSE: Settings / WORKSPACE pages (by the page title), Admin pages ('adm.<view>') and the shop's
+ * WEBSITE ADMIN bars ('store.<tab>'). ROSE reads the same text when someone asks what a bar is for. Its own file.
+ * Each entry: [what the bar is for, ...short steps].
+ */
+export type BarHelp = [string, ...string[]];
+
+/** title → help. Titles are matched without their number ("05 CHATS & MEMORY" = "CHATS & MEMORY"). */
+const BY_TITLE: Record<string, BarHelp> = {
+  // ---------- Settings
+  'ABOUT & GUIDE': ['ROSE কীভাবে চালাবেন, ROSE ঠিক আছে কিনা আর ROSE সম্পর্কে তথ্য।', 'HEALTH CHECK: সব ঠিক চলছে কিনা দেখুন', 'HOW TO USE: ধাপে ধাপে শিখুন'],
+  CONNECTIONS: ['নিজের ফ্রি Gemini (ভয়েস) আর Groq (লেখা) key এখানে বসান। Premium থাকলে key লাগে না।', 'Get Key চেপে key আনুন', 'ঘরে বসিয়ে SAVE দিন — READY দেখালে কাজ করছে'],
+  'VOICE & LANGUAGE': ['ROSE কীভাবে কথা বলবে: আপনার নাম, ভাষা, কণ্ঠ, গতি আর আওয়াজ।', 'YOUR NAME-এ আপনার নাম দিন', 'VOICE থেকে কণ্ঠ বাছুন, Test করে শুনুন'],
+  'PHONE CONTROL': ['ROSE ফোনের অ্যাপ খোলা, কল, মেসেজ পড়া — এসবের অনুমতি। শুধু ROSE Android অ্যাপে কাজ করে।', 'যে অনুমতি বন্ধ, তার পাশে ALLOW চাপুন', 'ফোনের সেটিংয়ে ROSE চালু করে ফিরে আসুন'],
+  'CHATS & MEMORY': ['আগের কথোপকথন আর ROSE আপনার সম্পর্কে যা মনে রাখে।', 'কোনো চ্যাট মুছতে পাশের 🗑 চাপুন', 'সব মুছতে CLEAR ALL (ফেরত আসে না)'],
+  PREMIUM: ['আপনার প্ল্যান, কত ভয়েস আর লেখার ক্রেডিট বাকি, আর প্ল্যান কেনা।', 'ক্রেডিট শেষ হলে এখান থেকে প্ল্যান নিন', 'টাকা পাঠানোর পর TrxID দিন'],
+  'PRIVACY CONTROLS': ['আপনার তথ্য কী রাখা হয় আর কীভাবে মুছবেন।', 'চ্যাট বা মেমোরি মুছতে পারবেন', 'অ্যাকাউন্ট মুছতে MY ACCOUNT খুলুন'],
+  'MY ACCOUNT': ['আপনার Gmail, প্ল্যান আর লগআউট / অ্যাকাউন্ট মোছা।'],
+  'MY TASK LIST': ['আপনাকে দেওয়া কাজের তালিকা। কাজ শেষ হলে টিক দিন।'],
+  // ---------- WORKSPACE
+  WORKSPACE: ['আপনার কাজ, পড়াশোনা, ব্যবসা আর ওয়েবসাইট — দল বেছে ভেতরে ঢুকুন।'],
+  MODE: ['ROSE আপনাকে কোন কাজের জন্য সাজাবে: PERSONAL, STUDENT না BUSINESS।', 'একটা বাছুন — বারগুলো সেই অনুযায়ী বদলে যাবে'],
+  PERSONAL: ['নিজের দৈনন্দিন কাজ: রিমাইন্ডার, কন্টেন্ট আর লেখা।'],
+  STUDENT: ['পড়াশোনা: নোট, পড়ার রুটিন আর অনুশীলন পরীক্ষা।'],
+  BUSINESS: ['ব্যবসার সব কিছু: প্রোফাইল, পণ্য, অর্ডার, কমেন্ট, ভিজিটর আর টিমের পরামর্শ।', 'প্রথমে BUSINESS PROFILE পূরণ করুন', 'তারপর পণ্য আর FAQ দিন — ROSE এখান থেকেই উত্তর দেয়'],
+  WEBSITE: ['আপনার ROSE ওয়েবসাইট (দোকান) আর ডোমেইন।'],
+  'TASKS & REMINDERS': ['কাজ আর রিমাইন্ডার লিখে রাখুন; সময় হলে ROSE মনে করিয়ে দেবে।', '+ চেপে কাজ লিখুন', 'সময় দিন, শেষ হলে টিক দিন'],
+  'CONTENT STUDIO': ['পোস্ট, ভিডিও বা লেখার আইডিয়া জমিয়ে রাখুন।', '+ চেপে আইডিয়া লিখুন'],
+  NOTES: ['পড়ার নোট লিখে রাখুন; ROSE পরে বুঝিয়ে দিতে পারে।', '+ চেপে নোট লিখুন'],
+  'STUDY ROUTINE': ['প্রতিদিনের পড়ার সময়সূচি।', 'বিষয় আর সময় দিন'],
+  'PRACTICE TESTS': ['নিজেকে যাচাই করতে অনুশীলন পরীক্ষা ও নম্বর।', '+ চেপে পরীক্ষা যোগ করুন'],
+  WRITER: ['ROSE দিয়ে পোস্ট, ক্যাপশন, পণ্যের বিবরণ, চিঠি বা মেসেজ লেখান।', 'কী লিখতে চান লিখুন', 'লেখা হলে কপি করে ব্যবহার করুন'],
+  'MY STORE': ['আপনার ROSE ওয়েবসাইট: পণ্য, অর্ডার, ডিজাইন আর ডেলিভারি।', 'ডিজাইন বাছুন বা দোকান খুলুন', 'পণ্য যোগ করে PUBLISH দিন'],
+  'MY DOMAIN': ['নিজের ডোমেইন (.com ইত্যাদি) দোকানে লাগানো।', '২টা DNS রেকর্ড বসান বা DNS key দিন', 'CONNECT TO MY STORE চাপুন'],
+  'CUSTOMER CHECK': ['মোবাইল নম্বর দিয়ে কাস্টমারের কুরিয়ার ইতিহাস দেখুন — ভালো না ঝুঁকিপূর্ণ।', 'নম্বর লিখে CHECK চাপুন'],
+  'START HERE · GUIDE': ['ব্যবসা চালু করতে কোন কাজ বাকি, তার তালিকা আর %।'],
+  'ROSE · BUSINESS INFO': ['ROSE আপনার ব্যবসা সম্পর্কে কতটা জানে আর কী বাকি।', 'যে লাইন অসম্পূর্ণ, চাপলে সেই বার খোলে'],
+  'TEAM LIVE': ['মিরা, আরিন, জায়ান আর নাইরা এখন কী কাজ করছে — লাইভ।', 'নিচে কাজ লিখে কাকে দেবেন বাছুন'],
+  'PAGE INBOX · LIVE': ['Facebook পেজের কমেন্ট: মিরা নিজে উত্তর দেয়, বড় ছাড় বা সমস্যা হলে আপনাকে জিজ্ঞেস করে।', 'CONNECT FACEBOOK দিয়ে পেজ যুক্ত করুন', 'আপনার সিদ্ধান্ত লাগলে YES / NO দিন'],
+  VISITORS: ['আপনার ওয়েবসাইটে কে আসছে, কোথা থেকে আসছে আর কী কিনছে — সব এখানে।', 'উপরে TODAY / 7 DAYS / 30 DAYS বাছুন', 'FROM WHERE-এ দেখুন কোথা থেকে বেশি আসে', 'Facebook Pixel ID বসিয়ে SAVE দিন'],
+  'TEAM IDEAS': ['দিনে ২–৩ বার টিম আপনার ব্যবসা দেখে পরামর্শ দেয়, নাইরা যাচাই করে।', 'পছন্দ হলে YES, পরে দেখতে LATER', 'সময় আর ভয়েস / Gmail SETTINGS-এ বদলান'],
+  'BUSINESS PROFILE': ['দোকানের নাম, মালিক, ফোন, ঠিকানা, ডেলিভারি, পেমেন্ট — ROSE এখান থেকে কাস্টমারকে উত্তর দেয়।', 'ঘরের ভেতরের নম্বর দেওয়া হিন্ট দেখে পূরণ করুন', 'SAVE দিন'],
+  'AI REPLY CONTROL': ['ROSE কাস্টমারকে কীভাবে উত্তর দেবে: সর্বোচ্চ ছাড়, ভাষার ধরন, কোন বিষয়ে কথা বলবে না।', 'সর্বোচ্চ ছাড় % দিন', 'SAVE দিন'],
+  DASHBOARD: ['আজকের অর্ডার, বিক্রি আর খরচের হিসাব এক নজরে।'],
+  'PRODUCTS & SERVICES': ['আপনার পণ্য বা সেবা, দাম আর স্টক — ROSE এখান থেকে দাম বলে।', '+ চেপে পণ্য যোগ করুন', 'স্টক কমলে ROSE জানাবে'],
+  CUSTOMERS: ['আপনার কাস্টমারদের তালিকা আর তাদের অর্ডার।'],
+  ORDERS: ['সব অর্ডার: নতুন, পাঠানো, ডেলিভারি আর বাতিল।', 'অর্ডার খুলে অবস্থা বদলান', 'কুরিয়ারে পাঠান'],
+  EXPENSES: ['ব্যবসার খরচ লিখে রাখুন; লাভ-ক্ষতির হিসাব হয়।', '+ চেপে খরচ যোগ করুন'],
+  FAQ: ['কাস্টমার প্রায়ই যা জিজ্ঞেস করে, তার উত্তর — ROSE এখান থেকে উত্তর দেয়।', '+ চেপে প্রশ্ন আর উত্তর লিখুন'],
+  'DISCOUNT RULES': ['কোন পণ্যে কত ছাড় দেওয়া যাবে; বেশি চাইলে ROSE আপনাকে জিজ্ঞেস করে।'],
+  'APPROVAL REQUESTS': ['যেসব বিষয়ে আপনার সিদ্ধান্ত লাগবে (বড় ছাড় ইত্যাদি)।', 'YES বা NO দিন — Gmail-এও আসে'],
+  COURIERS: ['Steadfast, Pathao, RedX — কুরিয়ারের key বসিয়ে অর্ডার পাঠান।', 'key বসিয়ে SAVE আর TEST দিন'],
+  'WHATSAPP · MESSENGER · WEBSITE CHAT': ['WhatsApp, Messenger আর ওয়েবসাইট চ্যাটের key — ROSE সেখানে উত্তর দেবে।'],
+  'MYROSEBD.COM BUSINESS': ['ওয়েবসাইট মালিকদের জন্য ROSE-এর ব্যবসার বার।'],
+  'MYROSEBD.COM': ['ROSE সাপোর্ট: কল, WhatsApp আর প্ল্যান সম্পর্কে সাহায্য।'],
+  'MY STAFF': ['দোকানের স্টাফ: কে কোন কাজ দেখতে পারে, তাদের চোখে দোকান কেমন।'],
+  'MY DETAILS': ['আপনার Gmail আর সাপোর্ট ID।'],
+  'WEBSITE ADMIN': ['আপনার দোকানের অ্যাডমিন: অর্ডার, পণ্য, ডিজাইন আর সব সেটিং।'],
+};
+
+/** Admin → bar (AdminView id) */
+const ADMIN: Record<string, BarHelp> = {
+  guide: ['কোন বার কোথায় আর কী কাজ করে — অ্যাডমিনের গাইড।'],
+  dashboard: ['ROSE-এর মোট ব্যবহারকারী, Premium, আজ নতুন আর সক্রিয় কতজন।'],
+  income: ['ROSE থেকে আয়ের হিসাব — দিন আর মাস অনুযায়ী।'],
+  users: ['সব ব্যবহারকারী: Gmail দিয়ে খুঁজুন, Premium দিন, বন্ধ বা লগআউট করুন।', 'Gmail-এ চাপলে বিস্তারিত খোলে'],
+  ai_key: ['Premium-এর Gemini আর Groq key, আর খরচের হিসাব।'],
+  payments: ['ব্যবহারকারীর পাঠানো টাকা — যাচাই করে APPROVE দিন।'],
+  plans: ['ROSE প্ল্যানের দাম আর ক্রেডিট বদলান।'],
+  gifts: ['ফ্রি Premium দেওয়ার গিফট কোড বানান।'],
+  logins: ['কে কখন লগইন করেছে।'],
+  website_builder: ['সব ওয়েবসাইট (দোকান) আর ডেমো।'],
+  website_access: ['Gmail দিয়ে কাউকে ওয়েবসাইট প্ল্যান দিন।'],
+  site_switches: ['প্রতি দোকানে ROSE-এর নাম / "Made with ROSE" চালু-বন্ধ।'],
+  support_id: ['দোকানের SUPPORT ID দিয়ে তার অ্যাডমিন খুলুন।'],
+  site_reviews: ['myrosebd.com-এর রিভিউ দেখুন ও সামলান।'],
+  businesses: ['সব ব্যবসার তালিকা আর তথ্য।'],
+  site_studio: ['একটা দোকানের বড় ডিজাইন বদল ROSE দিয়ে — দেখে SAVE বা REVERT।'],
+  notify_all: ['সব ব্যবহারকারীকে একসাথে নোটিফিকেশন পাঠান।'],
+  admin_sms: ['আপনার নিজের SMS অ্যাকাউন্ট (অ্যাডমিনের জন্য)।'],
+  reports: ['ব্যবহারকারীদের রিপোর্ট আর মতামত — উত্তর দিন।'],
+  autopilot: ['সব ব্যবসার AUTO-PILOT অবস্থা।'],
+  videos: ['YouTube টিউটোরিয়াল ভিডিওর লিংক।'],
+  dev_profile: ['ওয়েবসাইটে ডেভেলপারদের তথ্য (MD YOUSUF KHAN · MD IMTIAZ KHAN)।'],
+  team_activity: ['টিমের এজেন্টরা কী কাজ করেছে।'],
+  team_list: ['ইমতিয়াজের কাজের তালিকা — PC আর অ্যাপ।'],
+  store: ['Play Store আর Microsoft Store-এ দেওয়ার আগে কী কী বাকি।'],
+  deletions: ['যারা অ্যাকাউন্ট মুছতে চেয়েছে।'],
+  site_visitors: ['সব দোকানের ভিজিটর এক তালিকায় — দোকানে চাপলে পুরো বোর্ড।'],
+  team_ideas: ['টিমের পরামর্শ আর ROSE অ্যাপ আপডেটের আইডিয়া (COPY FOR CLAUDE)।'],
+  brand: ['myrosebd.com সাপোর্ট কার্ড আর ব্র্যান্ড।'],
+};
+
+/** shop WEBSITE ADMIN → bar (tab id) */
+const STORE: Record<string, BarHelp> = {
+  plan: ['আপনার ওয়েবসাইট প্ল্যান, মেয়াদ আর টাকা দেওয়া।'],
+  orders: ['দোকানের সব অর্ডার: অবস্থা বদলান, কুরিয়ারে পাঠান, প্রিন্ট করুন।'],
+  shield: ['ভুয়া অর্ডার আটকানো: একই ফোন / ডিভাইস থেকে বারবার অর্ডার ধরা।'],
+  products: ['পণ্য যোগ, দাম, স্টক, ছবি আর অফার।', '+ চেপে পণ্য দিন', 'ছবি আর দাম দিয়ে SAVE'],
+  categories: ['পণ্যের ক্যাটাগরি আর সাব-ক্যাটাগরি।'],
+  design: ['হোমপেজ, ব্যানার আর রং।'],
+  customers: ['দোকানের কাস্টমার তালিকা।'],
+  offers: ['অফার আর কুপন কোড।'],
+  reviews: ['কাস্টমারের রিভিউ দেখুন ও সামলান।'],
+  chat: ['ওয়েবসাইটের লাইভ চ্যাট — ROSE উত্তর দেয়, দরকারে আপনি।'],
+  autopilot: ['ROSE নিজে উত্তর আর ছাড়ের নিয়ম (BUSINESS প্ল্যান)।', '02 DISCOUNT RULES-এ পণ্য অনুযায়ী ছাড়ের সীমা দিন'],
+  payments: ['bKash / Nagad / Rocket নম্বর আর পেমেন্ট যাচাই।'],
+  delivery: ['ডেলিভারি চার্জ আর কুরিয়ার।'],
+  print: ['ইনভয়েস আর স্টিকারের মাপ — প্রিন্ট।'],
+  pixels: ['Facebook Pixel, Google Analytics, TikTok Pixel — ID বসান।'],
+  seo: ['Google-এ দোকান খুঁজে পাওয়ার জন্য নাম আর বিবরণ।'],
+  staff: ['স্টাফ যোগ করুন: Manager, Moderator, Support।'],
+  domain: ['নিজের ডোমেইন দোকানে লাগান।'],
+  reports: ['মাসের বিক্রি, খরচ আর লাভ।'],
+  visitors: ['কে আসছে, কোথা থেকে, কী দেখছে আর কিনছে।', 'Facebook Pixel ID বসিয়ে SAVE দিন'],
+};
+
+const norm = (t: string) => String(t || '').replace(/^\s*[0-9]+\s+/, '').trim().toUpperCase();
+export const helpForTitle = (title: string): BarHelp | null => BY_TITLE[norm(title)] || null;
+export const helpForAdmin = (view: string): BarHelp | null => ADMIN[view] || null;
+export const helpForStore = (tab: string): BarHelp | null => STORE[tab] || null;
+
+/** for ROSE: "<bar> বারে কী কাজ" → the same text */
+export function barHelpFor(question: string): string {
+  const q = question.toUpperCase();
+  const all: Array<[string, BarHelp]> = [...Object.entries(BY_TITLE)];
+  const hit = all.filter(([k]) => k.length > 3 && q.includes(k)).sort((a, b) => b[0].length - a[0].length)[0];
+  return hit ? `${hit[0]}: ${hit[1][0]}${hit[1].length > 1 ? ' ধাপ: ' + hit[1].slice(1).join('; ') : ''}` : '';
+}

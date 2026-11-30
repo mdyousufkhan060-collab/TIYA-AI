@@ -1,4 +1,6 @@
 import React from 'react';
+import { BarInfo } from './BarInfo';
+import { helpForTitle } from '../../utils/barHelp';
 import {
   Bot,
   Activity,
@@ -183,7 +185,11 @@ export const SettingsShell: React.FC<SettingsShellProps> = ({
         <div className="flex min-w-[40px] justify-end pr-1">{rightAction}</div>
       </header>
 
-      <div className="one-layer tiya-scroll flex-1 overflow-y-auto px-3.5 py-3">{children}</div>
+      <div className="one-layer tiya-scroll flex-1 overflow-y-auto px-3.5 py-3">
+        {/* LOCKED (Nov 30): ℹ️ এই বারে কী করবেন (BarInfo.tsx, text in utils/barHelp.ts) */}
+        <BarInfo id={`t.${title}`} help={helpForTitle(title)} />
+        {children}
+      </div>
     </div>
   );
 };

@@ -2072,6 +2072,9 @@ export default function App() {
   const [pcMenu, setPcMenu] = useState(true);
   const [writerInbox, setWriterInbox] = useState<string | null>(null);
   const [adminView, setAdminView] = useState<string>('dashboard');
+  // LOCKED (owner, Nov 30 — approved demos Nav-A / Nav-B): which left-menu section is open on PC (its own bars only)
+  const [pcSection, setPcSection] = useState<DesktopNav>('settings');
+  const PC_ANALYTICS = ['admin-bar-dashboard', 'admin-bar-income', 'admin-bar-site-visitors', 'admin-bar-team-ideas', 'admin-bar-logins'];
   // PC (wide window) shows the PC dashboard he designed; phones and small windows keep the mobile app (Nov 27)
   const PC_DASHBOARD = true;
   const desktopMode =
@@ -2094,16 +2097,20 @@ export default function App() {
 
   const isInSettingsSubpage = activeTab === 'settings' && settingsPage !== 'hub';
 
+  // PC (approved demo Nav-A): WORKSPACE and PREMIUM pages use the whole width (their own bars are inside them)
+  const pcWide = desktopTab === 'app' && !showAdminScreen && (settingsPage === 'workspace' || settingsPage === 'premium');
   // PC left menu → the same pages as the phone
   const pcActive: DesktopNav =
-    desktopTab === 'admin' ? 'admin' : desktopTab === 'writer' ? 'projects' : desktopTab === 'team' ? 'tools'
-      : desktopTab === 'app' ? (settingsPage === 'workspace' ? (settingsSubpage === 'rose_support' ? 'help' : settingsSubpage === 'store' ? 'website' : 'automation') : settingsPage === 'chats_memory' ? 'knowledge' : settingsPage === 'premium' ? 'subscription' : 'settings')
+    desktopTab === 'admin' ? (pcSection === 'analytics' ? 'analytics' : 'admin') : desktopTab === 'writer' ? 'projects' : desktopTab === 'team' ? 'tools'
+      : desktopTab === 'app' ? (settingsPage === 'workspace' ? (settingsSubpage === 'rose_support' ? 'help' : settingsSubpage === 'store' ? 'website' : pcSection === 'analytics' ? 'analytics' : 'automation') : pcSection === 'knowledge' && (settingsPage === 'about' || settingsPage === 'chats_memory') ? 'knowledge' : settingsPage === 'chats_memory' ? 'knowledge' : settingsPage === 'premium' ? 'subscription' : 'settings')
       : 'dashboard';
   const pickPc = (k: DesktopNav) => {
     setShowMotivationScreen(false);
+    setPcSection(k);
     if (k === 'admin' || (k === 'analytics' && isAdmin)) {
       setDesktopTab('admin');
       setShowAdminScreen(true);
+      if (k === 'analytics') setAdminView('dashboard');
       return;
     }
     setShowAdminScreen(false);
@@ -2115,7 +2122,8 @@ export default function App() {
     else if (k === 'tools') setDesktopTab('team');
     else {
       setDesktopTab('app');
-      if (k === 'website' || k === 'analytics') navigateTo('settings', 'workspace', 'store');
+      if (k === 'website') navigateTo('settings', 'workspace', 'store');
+      else if (k === 'analytics') navigateTo('settings', 'workspace', 'visitors');
       else if (k === 'automation') navigateTo('settings', 'workspace', 'hub');
       else if (k === 'help') navigateTo('settings', 'workspace', 'rose_support');
       else if (k === 'knowledge') navigateTo('settings', 'chats_memory', null);
@@ -2176,6 +2184,8 @@ export default function App() {
             <div className="col-start-2 row-start-2 flex min-h-0 w-[330px] flex-col overflow-hidden rounded-[10px] border border-amber-300/20 bg-[#0D0B1A]">
               <AdminScreen
                 navOnly
+                onlyTestIds={pcSection === 'analytics' ? PC_ANALYTICS : undefined}
+                heading={pcSection === 'analytics' ? 'ANALYTICS' : undefined}
                 activeView={showMotivationScreen ? 'motivation' : adminView}
                 onPick={(v) => {
                   setShowMotivationScreen(false);
@@ -2198,9 +2208,12 @@ export default function App() {
               />
             </div>
           )}
-          {desktopTab === 'app' && (
+          {desktopTab === 'app' && !pcWide && (
             <div className="col-start-2 row-start-2 flex min-h-0 w-[330px] flex-col overflow-hidden rounded-[10px] border border-white/[0.08] bg-[#0D0B1A]">
               <SettingsHub
+                only={pcSection === 'knowledge' ? ['chats_memory', 'about'] : undefined}
+                hide={pcSection === 'knowledge' ? undefined : ['chats_memory', 'premium', 'workspace']}
+                heading={pcSection === 'knowledge' ? 'Knowledge Base' : undefined}
                 settings={settings}
                 profile={profile}
                 chatCount={chatSessionCount}
@@ -2250,7 +2263,7 @@ export default function App() {
         </>
       )}
       {/* Portrait Phone Container */}
-      <main className={`relative flex h-[100dvh] w-full flex-col overflow-hidden bg-slate-50 text-slate-900 pc:h-[min(calc(100dvh-24px),900px)] pc:max-w-[420px] pc:lg:!max-w-[760px] pc:rounded-[28px] pc:border pc:border-white/[0.12] pc:shadow-2xl dark:bg-[#090B10] dark:text-[#F4F5F7] ${desktopMode ? (desktopTab === 'app' || desktopTab === 'admin' ? 'col-start-2 row-start-2 ml-[342px] !w-auto pc:!h-full pc:!max-w-none pc:!rounded-[10px]' : 'hidden') : ''}`}>
+      <main className={`relative flex h-[100dvh] w-full flex-col overflow-hidden bg-slate-50 text-slate-900 pc:h-[min(calc(100dvh-24px),900px)] pc:max-w-[420px] pc:lg:!max-w-[760px] pc:rounded-[28px] pc:border pc:border-white/[0.12] pc:shadow-2xl dark:bg-[#090B10] dark:text-[#F4F5F7] ${desktopMode ? (desktopTab === 'app' || desktopTab === 'admin' ? `col-start-2 row-start-2 ${pcWide ? '' : 'ml-[342px]'} !w-auto pc:!h-full pc:!max-w-none pc:!rounded-[10px]` : 'hidden') : ''}`}>
         {!authReady ? (
           <div className="flex flex-1 items-center justify-center text-xs text-slate-500 dark:text-slate-400">
             Loading ROSE...
@@ -2501,6 +2514,7 @@ export default function App() {
             )}
             {activeTab === 'settings' && settingsPage === 'workspace' && session?.user?.id && (
               <WorkspacePage
+                pcSplit={desktopMode}
                 subpage={settingsSubpage}
                 userId={session.user.id}
                 mode={isAdmin ? 'business' : profile?.account_mode ?? 'personal'}

@@ -10,6 +10,8 @@ import { SELL_PLANS, STORE_DURATIONS, STORE_PLANS, tk, type StorePlanId } from '
 import { livePrice, useLiveStorePrices } from '../../utils/liveStorePrices';
 import { AutoPilotTab } from './AutoPilot';
 import { VisitorsTab } from './VisitorsTab';
+import { BarInfo } from '../settings/BarInfo';
+import { helpForStore } from '../../utils/barHelp';
 import { PLAN_CONDITIONS } from '../../utils/planConditions';
 import { AdminBrandPage } from '../admin/AdminBrandPage';
 import { StoreChatTab } from './RoseChatInbox';
@@ -398,6 +400,8 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
     return frame(
       <div className="space-y-3">
         {back}
+        {/* LOCKED (Nov 30): ℹ️ এই বারে কী করবেন — same in every shop admin */}
+        {tab !== 'viewas' && <BarInfo id={`store.${tab}`} help={helpForStore(tab)} />}
         {tab === 'dashboard' && <AdminDashboard store={store} seeOrders={can('orders') || can('money')} onOpen={(t) => setTab(t as typeof tab)} onAdd={() => { setAddSignal((n) => n + 1); setTab('products'); }} top={null} />}
         {tab === 'customers' && <CustomersTab store={store} />}
         {tab === 'viewas' && realRole !== 'owner' && <p className="px-1 text-[12px] text-amber-300">Only the shop owner can see this.</p>}

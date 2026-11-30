@@ -16,6 +16,12 @@ interface SettingsHubProps {
   activePage?: SettingsPageId | null;
   /** website owners and their staff: top button back to their 6-bar website page */
   onBackToWebsite?: () => void;
+  /** PC (approved demo Nav-B): only these bars (a left-menu section) */
+  only?: SettingsPageId[];
+  /** PC: bars that live in the left menu are left out here (no double bars) */
+  hide?: SettingsPageId[];
+  /** PC section title in place of 'Settings' */
+  heading?: string;
 }
 
 export const SettingsHub: React.FC<SettingsHubProps> = ({
@@ -27,6 +33,9 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
   onOpenPage,
   activePage = null,
   onBackToWebsite,
+  only,
+  hide,
+  heading,
 }) => {
   const hasNativeBridge =
     typeof window !== 'undefined' && typeof window.TiyaNative?.run === 'function';
@@ -112,7 +121,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
     <div className="flex min-h-0 flex-1 flex-col">
       <header className="flex h-12 shrink-0 items-center border-b border-white/[0.08] px-4">
         <h1 className="font-display text-sm font-semibold tracking-wider text-[#F4F5F7] uppercase">
-          Settings
+          {heading || 'Settings'}
         </h1>
       </header>
 
@@ -128,7 +137,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
             <span className="text-base">‹</span> BACK TO MY WEBSITE ADMIN
           </button>
         )}
-        {roseOn && (
+        {roseOn && !only && !hide && (
           <div className="space-y-2">
             <RoseSupportCard open={roseOpen} onOpen={() => setRoseOpen((v) => !v)} />
             {roseOpen && <AdminBrandPage />}
@@ -142,7 +151,9 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
             { num: '', id: 'privacy_controls' as SettingsPageId, title: 'PRIVACY CONTROLS', value: undefined as string | undefined },
             { num: '', id: 'my_account' as SettingsPageId, title: 'MY ACCOUNT', value: userEmail || undefined },
             workspaceItem,
-          ].map((item, i) => (
+          ]
+            .filter((item) => (!only || only.includes(item.id)) && (!hide || !hide.includes(item.id)))
+            .map((item, i) => (
             <SettingsBar
               key={item.id}
               badge={String(i + 1).padStart(2, '0')}

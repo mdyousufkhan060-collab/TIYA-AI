@@ -5,6 +5,8 @@ import { CheckCircle2, Circle, Loader2 } from 'lucide-react';
 import { ChannelConnect, CourierConnect } from './BusinessConnect';
 import { supabase } from '../../lib/supabase';
 import { TeamIdeas } from '../team/TeamIdeas';
+import { BarInfo } from '../settings/BarInfo';
+import { helpForTitle } from '../../utils/barHelp';
 import { SettingsBar, SettingsSelectBar, SettingsShell } from '../settings/SettingsShell';
 import { CrudConfig, CrudSection, CrudField, SingleRowForm } from './CrudSection';
 import { refreshModeContext } from '../../utils/modeContext';
@@ -26,6 +28,8 @@ interface WorkspacePageProps {
   onModeChanged: () => void;
   /** open a section directly (ROSE voice/chat navigation), e.g. "products" */
   subpage?: string | null;
+  /** PC (approved demo Nav-A): list of the group on the left, the chosen bar's page on the right */
+  pcSplit?: boolean;
   /** admin: every Personal, Student and Business section at once */
   allModes?: boolean;
   /** website owners: 02 MYROSEBD.COM BUSINESS opens ROSE's own Settings bars */
@@ -431,7 +435,11 @@ type View =
   | 'team'
   | 'page_inbox'
   | 'visitors'
-  | 'team_ideas';
+  | 'team_ideas'
+  | 'grp_personal'
+  | 'grp_student'
+  | 'grp_business'
+  | 'grp_website';
 
 const TITLES: Record<View, string> = {
   hub: 'WORKSPACE',
@@ -452,6 +460,10 @@ const TITLES: Record<View, string> = {
   page_inbox: 'PAGE INBOX · LIVE',
   visitors: 'VISITORS',
   team_ideas: 'TEAM IDEAS',
+  grp_personal: 'PERSONAL',
+  grp_student: 'STUDENT',
+  grp_business: 'BUSINESS',
+  grp_website: 'WEBSITE',
   tasks: TASKS.title,
   content: CONTENT.title,
   notes: NOTES.title,
@@ -836,7 +848,7 @@ const BusinessDashboard: React.FC = () => {
   );
 };
 
-export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMinor, onBack, onModeChanged, subpage = null, allModes = false, onOpenRoseSettings }) => {
+export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMinor, onBack, onModeChanged, subpage = null, allModes = false, onOpenRoseSettings, pcSplit = false }) => {
   const [view, setView] = useState<View>(() => (subpage && subpage in TITLES ? (subpage as View) : 'hub'));
   useEffect(() => {
     if (subpage && subpage in TITLES) setView(subpage as View);
@@ -981,8 +993,30 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
   // business mode: ROSE's own bars stay on the main list; everything about the shop sits inside 'BUSINESS'
   const BIZ_GRP: View[] = ['biz_profile', 'products', 'faqs', 'couriers', 'discounts', 'orders', 'customers', 'customer_check', 'approvals', 'biz_dashboard', 'expenses', 'domain', 'rose_info'];
   const grouped = mode === 'business' && !allModes;
+  // LOCKED (owner, Nov 30 — approved demo): admin (MODE ADMIN · ALL) sees 4 groups instead of one long list
+  const ADMIN_GROUPS: Array<[View, Array<[View, string?]>]> = [
+    ['grp_personal', [['tasks'], ['content'], ['writer']]],
+    ['grp_student', [['notes'], ['routine'], ['tests']]],
+    ['grp_business', [['rose_info', 'WHAT ROSE KNOWS'], ['biz_profile', businessId ? 'READY' : 'SET UP'], ['products'], ['faqs'], ['couriers'], ['discounts'], ['biz_ai'], ['orders'], ['customers'], ['customer_check', 'COURIER HISTORY'], ['approvals'], ['biz_dashboard'], ['expenses'], ['channels', 'KEYS'], ['team', 'MIRA · ZAYAN · ARIN · NAIRA'], ['page_inbox', 'COMMENTS · MIRA · YES/NO'], ['visitors', 'WEBSITE · PIXEL'], ['team_ideas', 'NAIRA · 3 TIMES A DAY']]],
+    ['grp_website', [['store', 'WEBSITE'], ['domain', 'DNS · ROSE ACCESS']]],
+  ];
+  const adminGroupOf = (v: View): View | null => (allModes ? ADMIN_GROUPS.find(([, items]) => items.some(([x]) => x === v))?.[0] || null : null);
+  const isAdminGroup = (v: View) => ADMIN_GROUPS.some(([g]) => g === v);
+  /** the list a bar belongs to (PC split and back) */
+  const parentOf = (v: View): View | null => {
+    if (v === 'hub') return null;
+    if (allModes) return adminGroupOf(v) || 'hub';
+    if (grouped && (BIZ_GRP.includes(v) || v === 'store')) return 'grp_biz';
+    return 'hub';
+  };
+  const isList = (v: View) => v === 'hub' || v === 'grp_biz' || isAdminGroup(v);
   const back = () => {
     if (view === 'hub') return onBack();
+    if (allModes && !siteOwner && view !== 'rose_support' && view !== 'mode') {
+      const g = adminGroupOf(view);
+      if (g) return setView(g);
+      if (isAdminGroup(view)) return setView('hub');
+    }
     if (siteOwner) {
       // 6-bar page ⇄ its own bars; ROSE's business bars (from Settings → WORKSPACE) go back to Settings
       if (view === 'rose_hub') return onBack();
@@ -1015,9 +1049,10 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
   const modeLabel = mode ? mode.toUpperCase() : 'NOT SET';
 
   const bar = (n: string, v: View, extra?: string) => (
-    <SettingsBar key={v} badge={n} title={TITLES[v]} value={extra} onClick={() => setView(v)} testId={`ws-${v}`} />
+    <SettingsBar key={v} badge={n} title={TITLES[v]} value={extra} tone={pcSplit && v === view ? 'accent' : 'default'} onClick={() => setView(v)} testId={`ws-${v}`} />
   );
 
+  const renderBody = (view: View): React.ReactNode => {
   let body: React.ReactNode = null;
   if (view === 'hub' && siteOwner) {
     body = (
@@ -1144,38 +1179,9 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
           <SettingsBar badge="M" title="MODE" value={modeLabel} tone="accent" onClick={() => setView('mode')} testId="ws-mode" />
         )}
         {allModes && (
-          // admin: every mode in one numbered list, no headings or gaps; START HERE is left out (same as ROSE · BUSINESS INFO)
+          // LOCKED (Nov 30): admin — 4 groups (PERSONAL, STUDENT, BUSINESS, WEBSITE); a group opens its own bars
           <div className="space-y-1.5">
-            {(
-              [
-                ['tasks'],
-                ['content'],
-                ['notes'],
-                ['routine'],
-                ['tests'],
-                ['writer'],
-                ['store', 'WEBSITE'],
-                ['domain', 'DNS · ROSE ACCESS'],
-                ['rose_info', 'WHAT ROSE KNOWS'],
-                ['biz_profile', businessId ? 'READY' : 'SET UP'],
-                ['products'],
-                ['faqs'],
-                ['couriers'],
-                ['discounts'],
-                ['biz_ai'],
-                ['orders'],
-                ['customers'],
-                ['customer_check', 'COURIER HISTORY'],
-                ['approvals'],
-                ['biz_dashboard'],
-                ['expenses'],
-                ['channels', 'KEYS'],
-                ['team', 'MIRA · ZAYAN · ARIN · NAIRA'],
-              ['page_inbox', 'COMMENTS · MIRA · YES/NO'],
-              ['visitors', 'WEBSITE · PIXEL'],
-              ['team_ideas', 'NAIRA · 3 TIMES A DAY'],
-              ] as Array<[View, string?]>
-            ).map(([v, extra], i) => bar(String(i + 1).padStart(2, '0'), v, extra))}
+            {ADMIN_GROUPS.map(([g, items], i) => bar(String(i + 1).padStart(2, '0'), g, `${items.length} BARS`))}
           </div>
         )}
         {!allModes && (
@@ -1193,6 +1199,12 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
           )}
         </div>
         )}
+      </div>
+    );
+  } else if (isAdminGroup(view)) {
+    body = (
+      <div className="space-y-1.5">
+        {(ADMIN_GROUPS.find(([g]) => g === view)?.[1] || []).map(([v, extra], i) => bar(String(i + 1).padStart(2, '0'), v, extra))}
       </div>
     );
   } else if (view === 'grp_biz') {
@@ -1320,6 +1332,39 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
         </button>
       </div>
     );
+
+  return body;
+  };
+  const body = renderBody(view);
+
+  // LOCKED (owner, Nov 30 — approved demo Nav-A): PC split — the group's bars on the left (the group pinned on top,
+  // its own group hidden), the chosen bar's page on the right. Website owners and the full store admin keep one page.
+  if (pcSplit && !siteOwner && view !== 'store') {
+    const listV = isList(view) ? view : parentOf(view) || 'hub';
+    const up = listV === 'hub' ? null : parentOf(listV);
+    const path = [TITLES.hub, ...(listV !== 'hub' ? [TITLES[listV]] : []), ...(!isList(view) ? [TITLES[view]] : [])].join(' › ');
+    return (
+      <SettingsShell title={path} onBack={back}>
+        <div className="grid min-h-0 grid-cols-[300px_minmax(0,1fr)] gap-4 pb-4">
+          <div className="space-y-1.5">
+            {up && <SettingsBar badge="‹" title={TITLES[listV]} value={TITLES[up]} tone="accent" onClick={() => setView(up)} testId="ws-up" />}
+            <div className={up ? 'border-l-2 border-white/10 pl-2.5' : ''}>{renderBody(listV)}</div>
+          </div>
+          <div className="min-w-0">
+            {isList(view) ? (
+              <div className="rounded-xl border border-dashed border-white/10 p-6 text-center text-[12.5px] text-slate-400">বাম পাশ থেকে একটা বার বাছুন — তার কাজ এখানে বড় করে দেখাবে।</div>
+            ) : (
+              <>
+                <p className="mb-2 text-[12px] font-extrabold tracking-[0.14em] text-teal-300">{TITLES[view]}</p>
+                <BarInfo id={`t.${TITLES[view]}`} help={helpForTitle(TITLES[view])} />
+                {body}
+              </>
+            )}
+          </div>
+        </div>
+      </SettingsShell>
+    );
+  }
 
   const shell = (
     <SettingsShell title={view === 'hub' ? 'WORKSPACE' : view === 'store' && siteOwner ? 'WEBSITE ADMIN' : TITLES[view]} onBack={back}>

@@ -35,6 +35,8 @@ import { AdminVideosPage, AdminGuidePage } from './AdminGuideVideos';
 import { AdminWebsiteBuilderDemo } from './AdminWebsiteBuilderDemo';
 import { AllSiteVisitors } from '../workspace/VisitorsTab';
 import { AdminTeamIdeas } from '../team/TeamIdeas';
+import { BarInfo } from '../settings/BarInfo';
+import { helpForAdmin } from '../../utils/barHelp';
 import { AdminWebsiteAccessPage } from './AdminWebsiteAccessPage';
 import { AdminSmsPage } from './AdminSmsPage';
 import { AdminBrandCard, AdminBrandPage, AdminSiteSwitchesPage } from './AdminBrandPage';
@@ -42,7 +44,7 @@ import { AdminAutoPilot } from './AdminAutoPilot';
 import { AdminSiteReviews } from './AdminSiteReviews';
 import { AdminDeletionRequestsPage, AdminOverviewTiles } from './AdminSystemPages';
 import { AdminAiKeyPage } from './AdminAiKeyPage';
-import { AdminHubGroup, HUB_ICONS, type HubRow } from './AdminHubList';
+import { AdminHubGroup as HubGroupBase, HUB_ICONS, type HubRow } from './AdminHubList';
 import { AdminSiteStudio } from './AdminSiteStudio';
 import { AdminSupportOpen } from '../workspace/StorePanel';
 import { UserAiAccess } from './UserAiAccess';
@@ -99,6 +101,9 @@ interface AdminScreenProps {
   /** PC: the page chosen in the left pane (right pane follows it) */
   controlledView?: string | null;
   activeView?: string | null;
+  /** PC Analytics (approved demo Nav-B): only these admin bars, under this heading */
+  onlyTestIds?: string[];
+  heading?: string;
 }
 
 export const AdminScreen: React.FC<AdminScreenProps> = ({
@@ -113,6 +118,8 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
   onPick,
   controlledView = null,
   activeView = null,
+  onlyTestIds,
+  heading,
 }) => {
   const [view, setView] = useState<AdminView>((controlledView as AdminView) || 'hub');
   const [pendingPayments, setPendingPayments] = useState(0);
@@ -737,6 +744,10 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
               const row = (no: string, title: string, v: AdminView, icon: HubRow['icon'], color: string, note?: string, testId?: string): HubRow => ({
                 no, title, note, icon, color, active: activeView === v, onClick: () => go(v), testId,
               });
+              const AdminHubGroup = (p: { title: string; color: string; rows: HubRow[] }) => {
+                const rows = onlyTestIds ? p.rows.filter((r) => r.testId && onlyTestIds.includes(r.testId)) : p.rows;
+                return rows.length ? <HubGroupBase {...p} rows={rows} /> : null;
+              };
               return (
                 <>
                   <AdminHubGroup title="OVERVIEW" color="#22d3ee" rows={[
@@ -792,7 +803,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
     return (
       <div className="flex min-h-0 flex-1 flex-col">
         <header className="flex shrink-0 items-center gap-2 border-b border-white/[0.08] px-4 pt-[env(safe-area-inset-top)] [min-height:calc(3rem+env(safe-area-inset-top))]">
-          <span className="text-sm font-semibold tracking-wider text-amber-200">ADMIN</span>
+          <span className="text-sm font-semibold tracking-wider text-amber-200">{heading || 'ADMIN'}</span>
         </header>
         <div className="one-layer tiya-scroll flex-1 overflow-y-auto px-3.5 py-3">{hubBars}</div>
       </div>
@@ -873,6 +884,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         className="one-layer tiya-scroll flex-1 overflow-y-auto px-4 py-4"
       >
         {view === 'hub' && hubBars}
+        {view !== 'hub' && <BarInfo id={`adm.${view}`} help={helpForAdmin(view)} />}
 
         {view === 'payments' && <AdminPaymentsPage onCountChange={setPendingPayments} />}
         {view === 'plans' && <AdminPlansPage />}
