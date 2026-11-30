@@ -82,7 +82,8 @@ async function work(db: any, task: any) {
   const log = (from: string, to: string, text: string) =>
     db.from("team_log").insert({ user_id: task.user_id, task_id: task.id, from_who: from, to_who: to, text: text.slice(0, 500) });
   const set = (p: Record<string, unknown>) => db.from("agent_tasks").update({ ...p, updated_at: new Date().toISOString() }).eq("id", task.id);
-  await log("ROSE", ag.name, task.title);
+  const no = task.task_no ? `#${ag.name[0]}${task.task_no}` : "";
+  await log("ROSE", ag.name, `${no} ${task.title}`.trim());
   const { data: c } = await db.rpc("premium_consume", { p_user: task.user_id, p_kind: "text" });
   if (!c?.ok) {
     await set({ status: "failed", progress: 0, result: c?.reason === "ai_paused" ? "ROSE Premium বন্ধ রাখা আছে, তাই টিম কাজ করতে পারেনি।" : "ROSE Premium চালু নেই, তাই টিম কাজ করতে পারেনি।" });
@@ -128,7 +129,7 @@ async function work(db: any, task: any) {
     await log("NAIRA", "ROSE", score ? `${score}/10 · ${note || "ঠিক আছে"}` : "যাচাই করা যায়নি, কাজটা যেমন ছিল তেমন রাখলাম।");
   }
   await set({ status: "done", progress: 100, result, check_score: score, check_note: note || null, email_status: "pending" });
-  await log("ROSE", "YOU", `${ag.bn} কাজটা শেষ করেছে${score ? `, নাইরা ${score}/10 দিয়েছে` : ""}।`);
+  await log("ROSE", "YOU", `${ag.bn} ${no} কাজটা শেষ করেছে${score ? `, নাইরা ${score}/10 দিয়েছে` : ""}।`);
 }
 
 Deno.serve(async (req) => {
@@ -138,11 +139,21 @@ Deno.serve(async (req) => {
   const body = await req.json().catch(() => ({}));
   // a job left half-done (the server stopped) goes back to the queue, at most 3 tries
   await db.from("agent_tasks").update({ status: "queued" }).in("status", ["working", "checking"]).lt("updated_at", new Date(Date.now() - 4 * 60000).toISOString()).lt("tries", 3);
+  // Nov 30 2026 11:50 PM (owner: "৫ জনের কাজ ৫ জনকে ভাগ করে দাও, একজনের কাজ আরেকজনের সাথে যেন না মেশে"):
+  // every helper has its OWN LANE — one job at a time per helper (per user), oldest first; a helper that is busy leaves
+  // the next job waiting in the queue (the cron picks it up a minute later). Different helpers still work side by side.
+  const { data: busyRows } = await db.from("agent_tasks").select("user_id,agent").in("status", ["working", "checking"]);
+  const busy = new Set((busyRows || []).map((r: any) => `${r.user_id}|${r.agent}`));
   let ids: string[] = [];
-  if (typeof body?.task_id === "string") ids = [body.task_id];
-  else {
-    const { data } = await db.from("agent_tasks").select("id").eq("status", "queued").order("created_at").limit(4);
-    ids = (data || []).map((r: any) => r.id);
+  const { data: queued } = await db.from("agent_tasks").select("id,user_id,agent").eq("status", "queued").order("created_at").limit(40);
+  const pick = (r: any) => { const k = `${r.user_id}|${r.agent}`; if (busy.has(k)) return false; busy.add(k); return true; };
+  if (typeof body?.task_id === "string") {
+    const mine = (queued || []).find((r: any) => r.id === body.task_id);
+    // the oldest waiting job of that helper goes first, so jobs never jump the line
+    const first = mine ? (queued || []).find((r: any) => r.user_id === mine.user_id && r.agent === mine.agent) : null;
+    if (first && pick(first)) ids = [first.id];
+  } else {
+    for (const r of queued || []) if (ids.length < 8 && pick(r)) ids.push(r.id);
   }
   const done: string[] = [];
   await Promise.all(ids.map(async (id) => {

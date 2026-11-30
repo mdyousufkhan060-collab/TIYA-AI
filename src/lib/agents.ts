@@ -28,6 +28,8 @@ export const AGENTS: AgentInfo[] = [
 ];
 
 export const agentById = (id: string) => AGENTS.find((a) => a.id === id) || AGENTS[0];
+/** "MIRA · #M7" — the helper's name with her own job number */
+export const taskTag = (a: AgentInfo, t?: { task_no?: number | null } | null) => (t?.task_no ? `${a.name} · #${a.name[0]}${t.task_no}` : a.name);
 
 /** ROSE's team, for ROSE's own instructions (business users and the admin). */
 export const TEAM_PROMPT_BLOCK = [
@@ -47,6 +49,8 @@ export interface AgentTask {
   check_score?: number | null;
   check_note?: string | null;
   result: string | null;
+  /** Nov 30: each helper's own job number (MIRA #M7) so a result is never mixed up or lost */
+  task_no?: number | null;
   source: string | null;
   email_status: string | null;
   created_at: string;

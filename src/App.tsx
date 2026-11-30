@@ -95,7 +95,7 @@ import { PrivacyControlsPage } from './components/settings/DeveloperPrivacyPages
 import { WorkspacePage } from './components/workspace/WorkspacePage';
 import { DESKTOP_NAV_ITEMS, DesktopDashboard, DesktopNav, DesktopRosePanel, DesktopSideNav, DesktopTab, DesktopTeam, DesktopTopBar } from './components/desktop/DesktopHub';
 import { WriterPanel } from './components/desktop/WriterPanel';
-import { agentById, parseAgentCommand, runAgentTask } from './lib/agents';
+import { agentById, parseAgentCommand, runAgentTask, taskTag } from './lib/agents';
 import { clearModeContext, refreshModeContext, refreshParcelsContext } from './utils/modeContext';
 
 function makeId(): string {
@@ -1409,7 +1409,7 @@ export default function App() {
           {
             id: reportId,
             role: 'assistant',
-            text: done.status === 'done' ? `【${who.name}】 ${done.result || ''}` : `【${who.name}】 কাজটা করতে পারিনি: ${done.result || 'unknown error'}`,
+            text: done.status === 'done' ? `【${taskTag(who, done)}】 ${done.result || ''}` : `【${taskTag(who, done)}】 কাজটা করতে পারিনি: ${done.result || 'unknown error'}`,
             timestamp: Date.now(),
             source: 'chat',
           },
@@ -1461,8 +1461,8 @@ export default function App() {
               role: 'assistant',
               text:
                 done.status === 'done'
-                  ? `【${who.name}】 ${done.result || ''}`
-                  : `【${who.name}】 কাজটা করতে পারিনি: ${done.result || 'unknown error'}`,
+                  ? `【${taskTag(who, done)}】 ${done.result || ''}`
+                  : `【${taskTag(who, done)}】 কাজটা করতে পারিনি: ${done.result || 'unknown error'}`,
               timestamp: Date.now(),
               source: 'chat',
             },
