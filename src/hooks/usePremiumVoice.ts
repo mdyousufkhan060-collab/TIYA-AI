@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { pickBrainFiles, warmBrainFiles } from '../utils/roseBrainFiles';
 import { memoryForTurn, rememberIfAsked } from '../lib/voiceMemory';
+import { nativeSttResult, nativeSttUsable } from '../lib/nativeSttGuard';
 import type { LanguageOption, VoiceState } from '../types/tiya';
 import { premiumTtsStream, premiumChat, premiumStt, premiumTts, type PremiumChatMessage } from '../lib/premium';
 import { openQuietMic, type QuietMic } from '../lib/quietMic';
@@ -146,7 +147,7 @@ export function announceLine(a: PhoneAction): string {
 export function nativeSttOn(): boolean {
   try {
     const n = (window as unknown as { TiyaNative?: { sttStart?: unknown; sttAvailable?: () => boolean } }).TiyaNative;
-    return typeof n?.sttStart === 'function' && n.sttAvailable?.() !== false;
+    return typeof n?.sttStart === 'function' && n.sttAvailable?.() !== false && nativeSttUsable();
   } catch {
     return false;
   }
@@ -291,6 +292,8 @@ export function usePremiumVoice(opts: Options) {
         const d = ((e as CustomEvent).detail || {}) as { kind?: string; text?: string; code?: string };
         if (!activeRef.current || recRef.current !== token) { window.removeEventListener('rose-stt', onEv); return; }
         if (d.kind === 'partial') { if (d.text) voiceCaptions.setUserLive(d.text); return; }
+        nativeSttResult(String(d.kind || ''), d.code); // Dec 1: too many failures → ROSE's own listening (nativeSttGuard.ts)
+        if (!nativeSttUsable()) { window.removeEventListener('rose-stt', onEv); recRef.current = null; window.dispatchEvent(new CustomEvent('rose-stt-switch')); return; }
         window.removeEventListener('rose-stt', onEv);
         recRef.current = null;
         const text = (d.text || '').trim();
@@ -1820,6 +1823,13 @@ export function usePremiumVoice(opts: Options) {
       sayVoiceStarted();
       start();
     }
+  }, [start, stop]);
+
+  // Dec 1: the phone's recognizer gave up → the same talk goes on with ROSE's own listening (open the mic once)
+  useEffect(() => {
+    const sw = () => { if (activeRef.current) { stop(); window.setTimeout(() => start(), 300); } };
+    window.addEventListener('rose-stt-switch', sw);
+    return () => window.removeEventListener('rose-stt-switch', sw);
   }, [start, stop]);
 
   useEffect(() => onOtherVoice(() => {

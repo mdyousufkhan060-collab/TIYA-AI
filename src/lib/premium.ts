@@ -226,6 +226,10 @@ export async function premiumStt(wavB64: string, language: string, partial = fal
     if (!serverAllowed) return { ...own, ok: false, message: lastKeyFail()?.bn || FREE_KEY_FAILED };
   }
   try {
+    // Dec 1 (owner): listening has its own server function now (rose-stt: Google's transcribe model first);
+    // the old one inside tiya-premium is only the backup
+    const own = await supabase.functions.invoke('rose-stt', { body: { audio: wavB64, language, partial } }).catch(() => null);
+    if (own && !own.error && own.data?.ok) return { ok: true, text: String(own.data?.text || '').trim() };
     const { data, error } = await supabase.functions.invoke('tiya-premium', { body: { action: 'stt', audio: wavB64, language, partial } });
     if (error) return { ok: false, message: 'শুনতে সমস্যা হলো।' };
     return { ok: Boolean(data?.ok), text: String(data?.text || '').trim(), message: data?.message };

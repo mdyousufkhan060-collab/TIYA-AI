@@ -22,6 +22,7 @@ export function ownKeys(): Keys | null {
 }
 
 import { explainKeyFail, worstFail, type KeyFail } from './ownKeyErrors';
+import { cleanStt, STT_MODELS, sttPrompt } from './sttChoice';
 
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta';
 const TEXT_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest'];
@@ -121,20 +122,28 @@ export async function ownStt(wavB64: string, language: string, partial: boolean)
       return null;
     }
   };
+  // Dec 1 (owner): Google's own speech-to-text model first; Bangla in Hindi letters is thrown away (sttChoice.ts)
   const gemini = async (): Promise<string | null> => {
     if (!k.gemini) return null;
-    for (const model of ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest']) {
+    let empty: string | null = null;
+    for (const model of STT_MODELS) {
       const r = await postJson(`${GEMINI}/models/${model}:generateContent`, { 'x-goog-api-key': k.gemini }, {
         contents: [{ role: 'user', parts: [
           { inlineData: { mimeType: 'audio/wav', data: wavB64 } },
-          { text: `Transcribe only the main speaker close to the microphone (usually ${language || 'Bengali'}), in that language's own script${bn ? ' — Bangla speech MUST be written in Bangla script (বাংলা অক্ষর), never in Hindi/Devanagari letters, even for a dialect such as Noakhali' : ''}. Ignore TV, music, traffic and far voices. If there is no clear close speech, output nothing. Output only the words, with no times or numbers before them.` },
+          { text: sttPrompt(language) },
         ] }],
         generationConfig: { temperature: 0, maxOutputTokens: 300 },
       }, 15000);
-      if (r.ok) return (r.d?.candidates?.[0]?.content?.parts || []).filter((p: any) => !p?.thought).map((p: any) => p?.text || '').join('').replace(/\d{1,2}:\d{2}:\d{2}([.,]\d+)?(\s*(-|–|-->)\s*\d{1,2}:\d{2}:\d{2}([.,]\d+)?)?/g, ' ').replace(/(^|\s)\d{1,2}:\d{2}:?(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
+      if (r.ok) {
+        const raw = (r.d?.candidates?.[0]?.content?.parts || []).filter((p: any) => !p?.thought).map((p: any) => p?.text || '').join('');
+        const t = cleanStt(raw, language);
+        if (t) return t;
+        if (!raw.trim()) empty = '';
+        continue;
+      }
       if (r.status === 401 || r.status === 403) break;
     }
-    return null;
+    return empty;
   };
   // the live caption every 1.4 s only with Groq (fast, free)
   if (partial) {
@@ -148,15 +157,20 @@ export async function ownStt(wavB64: string, language: string, partial: boolean)
     const g = gemini();
     const w = await whisper();
     if (w !== null && !w) return { ok: true, text: '' };
-    const gt = await Promise.race([g, new Promise<null>((r) => setTimeout(() => r(null), w !== null ? 1500 : 8000))]);
-    if (gt && !(w && gt.length > w.length * 3 + 25)) return { ok: true, text: gt };
+    const gt = await Promise.race([g, new Promise<null>((r) => setTimeout(() => r(null), w !== null ? 3000 : 8000))]);
+    if (gt && !(w && gt.length > w.length * 4 + 40)) return { ok: true, text: gt };
     if (w !== null) return { ok: true, text: w };
     const late = await g;
     return late !== null ? { ok: true, text: late } : { ok: false, message: 'শুনতে সমস্যা হলো।' };
   }
+  // Bangla with only a Gemini key, or any language: Google's model first (Whisper is weak for Bangla)
+  if (bn && k.gemini) {
+    const g = await gemini();
+    if (g !== null) return { ok: true, text: g };
+  }
   const w = await whisper();
   if (w !== null) return { ok: true, text: w };
-  const g = await gemini();
+  const g = bn ? null : await gemini();
   return g !== null ? { ok: true, text: g } : { ok: false, message: 'শুনতে সমস্যা হলো।' };
 }
 
