@@ -5,7 +5,7 @@ then ask the owner for every shot marked ☐. Real phone screenshots, closed AND
 | # | Video | Where | Shots needed | Have |
 |---|---|---|---|---|
 | 1 | Admin: PREMIUM & PLANS | Admin › 05 | closed bar · open (6 inside) | ☑ open (admin/05-premium-plans-open.jpg) · ☐ closed |
-| 2 | Admin: ROSE PREMIUM · YEARLY | Admin › 05 › 5.1 | page top (counts) · settings + SAVE · a payment to APPROVE | ☐ |
+| 2 | Admin: ROSE PREMIUM · YEARLY | Admin › 05 › 5.1 | page top (counts) · settings + SAVE · a payment to APPROVE | ☑ counts + settings (admin/5.1-rose-premium-yearly-settings.jpg) · ☐ a payment to APPROVE (after a test payment) |
 | 3 | Admin: LIFETIME & FREE GIFTS | Admin › 05 › 5.4 | months box · GIVE BY GMAIL | ☐ |
 | 4 | Admin: CONNECT OTHER WEBSITES | Admin › 08 | closed · open (3 inside) · 8.1 list · 8.2 code page | ☐ |
 | 5 | Admin: SITE SWITCHES | Admin › 09 | ROSE COMMUNITY switch | ☐ |
