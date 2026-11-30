@@ -37,6 +37,7 @@ import { AllSiteVisitors } from '../workspace/VisitorsTab';
 import { AdminTeamIdeas } from '../team/TeamIdeas';
 import { BarInfo } from '../settings/BarInfo';
 import { helpForAdmin } from '../../utils/barHelp';
+import { usePanelLight } from '../../hooks/usePanelLight';
 import { AdminWebsiteAccessPage } from './AdminWebsiteAccessPage';
 import { AdminSmsPage } from './AdminSmsPage';
 import { AdminBrandCard, AdminBrandPage, AdminSiteSwitchesPage } from './AdminBrandPage';
@@ -122,6 +123,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
   heading,
 }) => {
   const [view, setView] = useState<AdminView>((controlledView as AdminView) || 'hub');
+  const [light, flipLight] = usePanelLight();
   const [pendingPayments, setPendingPayments] = useState(0);
   const [openReports, setOpenReports] = useState(0);
   useEffect(() => {
@@ -801,11 +803,12 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
 
   if (navOnly) {
     return (
-      <div className="flex min-h-0 flex-1 flex-col">
+      <div className={`flex min-h-0 flex-1 flex-col ${light ? 'adm-light bg-[#05070B]' : ''}`}>
         <header className="flex shrink-0 items-center gap-2 border-b border-white/[0.08] px-4 pt-[env(safe-area-inset-top)] [min-height:calc(3rem+env(safe-area-inset-top))]">
-          <span className="text-sm font-semibold tracking-wider text-amber-200">{heading || 'ADMIN'}</span>
+          <span className="flex-1 text-sm font-semibold tracking-wider text-amber-200">{heading || 'ADMIN'}</span>
+          <button type="button" onClick={flipLight} aria-label="Light or dark" className="flex h-8 w-8 items-center justify-center rounded-md text-base hover:bg-white/10">{light ? '🌙' : '☀️'}</button>
         </header>
-        <div className="one-layer tiya-scroll flex-1 overflow-y-auto px-3.5 py-3">{hubBars}</div>
+        <div className="one-layer tiya-scroll rose-grid-bg flex-1 overflow-y-auto px-3.5 py-3">{hubBars}</div>
       </div>
     );
   }
@@ -828,7 +831,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className={`flex min-h-0 flex-1 flex-col ${light ? 'adm-light bg-[#05070B]' : ''}`}>
       {/* Admin Top Header */}
       <header className="flex shrink-0 pt-[env(safe-area-inset-top)] [min-height:calc(3.25rem+env(safe-area-inset-top))] items-center justify-between border-b border-slate-200 px-2 dark:border-white/[0.08]">
         <button
@@ -845,6 +848,9 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         </h1>
 
         <div className="flex items-center gap-1 pr-1">
+          <button type="button" onClick={flipLight} aria-label="Light or dark" data-testid="admin-theme" className="flex min-h-[44px] min-w-[40px] items-center justify-center rounded-xl text-base hover:bg-slate-100 dark:hover:bg-white/[0.06]">
+            {light ? '🌙' : '☀️'}
+          </button>
           <button
             type="button"
             onClick={handleManualRefresh}
@@ -881,7 +887,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        className="one-layer tiya-scroll flex-1 overflow-y-auto px-4 py-4"
+        className="one-layer tiya-scroll rose-grid-bg flex-1 overflow-y-auto px-4 py-4"
       >
         {view === 'hub' && hubBars}
         {view !== 'hub' && <BarInfo id={`adm.${view}`} help={helpForAdmin(view)} />}

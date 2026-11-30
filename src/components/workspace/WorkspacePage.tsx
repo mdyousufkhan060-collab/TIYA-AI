@@ -7,7 +7,7 @@ import { supabase } from '../../lib/supabase';
 import { TeamIdeas } from '../team/TeamIdeas';
 import { BarInfo } from '../settings/BarInfo';
 import { helpForTitle } from '../../utils/barHelp';
-import { SettingsBar, SettingsSelectBar, SettingsShell } from '../settings/SettingsShell';
+import { BarGroup, SettingsBar, SettingsSelectBar, SettingsShell } from '../settings/SettingsShell';
 import { CrudConfig, CrudSection, CrudField, SingleRowForm } from './CrudSection';
 import { refreshModeContext } from '../../utils/modeContext';
 import { WriterPanel } from '../desktop/WriterPanel';
@@ -1180,9 +1180,9 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
         )}
         {allModes && (
           // LOCKED (Nov 30): admin — 4 groups (PERSONAL, STUDENT, BUSINESS, WEBSITE); a group opens its own bars
-          <div className="space-y-1.5">
+          <BarGroup title="GROUPS" color="#34d399" count={ADMIN_GROUPS.length}>
             {ADMIN_GROUPS.map(([g, items], i) => bar(String(i + 1).padStart(2, '0'), g, `${items.length} BARS`))}
-          </div>
+          </BarGroup>
         )}
         {!allModes && (
         <div className="space-y-1.5">
@@ -1202,10 +1202,12 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
       </div>
     );
   } else if (isAdminGroup(view)) {
+    const items = ADMIN_GROUPS.find(([g]) => g === view)?.[1] || [];
+    const GC: Record<string, string> = { grp_personal: '#60a5fa', grp_student: '#a78bfa', grp_business: '#f59e0b', grp_website: '#34d399' };
     body = (
-      <div className="space-y-1.5">
-        {(ADMIN_GROUPS.find(([g]) => g === view)?.[1] || []).map(([v, extra], i) => bar(String(i + 1).padStart(2, '0'), v, extra))}
-      </div>
+      <BarGroup title={TITLES[view]} color={GC[view] || '#2dd4bf'} count={items.length}>
+        {items.map(([v, extra], i) => bar(String(i + 1).padStart(2, '0'), v, extra))}
+      </BarGroup>
     );
   } else if (view === 'grp_biz') {
     body = (

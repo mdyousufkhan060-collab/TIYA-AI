@@ -1,6 +1,7 @@
 import React from 'react';
 import { BarInfo } from './BarInfo';
 import { helpForTitle } from '../../utils/barHelp';
+import { usePanelLight } from '../../hooks/usePanelLight';
 import {
   Bot,
   Activity,
@@ -134,6 +135,25 @@ const BAR_ICONS: Array<[RegExp, React.ElementType, string]> = [
   [/CODE/, Code2, '#94a3b8'],
 ];
 
+/** colour and icon of a bar from its title (admin-style bars) */
+export function barLook(title: string): { Icon: React.ElementType | null; color: string } {
+  const t = title.toUpperCase();
+  const hit = BAR_ICONS.find(([re]) => re.test(t));
+  return hit ? { Icon: hit[1], color: hit[2] } : { Icon: null, color: '#2dd4bf' };
+}
+
+/** LOCKED (Nov 30): a coloured group title over bars, the same as the Admin groups */
+export const BarGroup: React.FC<{ title: string; color: string; count?: number; children: React.ReactNode }> = ({ title, color, count, children }) => (
+  <section>
+    <div className="rose-grp" style={{ ['--g' as string]: color }}>
+      <span className="rg-tag">{title}</span>
+      <span className="rg-line" />
+      {count !== undefined && <span className="rg-n">{String(count).padStart(2, '0')}</span>}
+    </div>
+    <div className="flex flex-col gap-1.5">{children}</div>
+  </section>
+);
+
 export function barIcon(title: string): React.ReactNode {
   const t = title.toUpperCase();
   const hit = BAR_ICONS.find(([re]) => re.test(t));
@@ -165,8 +185,9 @@ export const SettingsShell: React.FC<SettingsShellProps> = ({
   rightAction,
   children,
 }) => {
+  const [light] = usePanelLight();
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className={`flex min-h-0 flex-1 flex-col ${light ? 'adm-light bg-[#05070B]' : ''}`}>
       <header className="flex shrink-0 items-center justify-between border-b border-slate-200 px-2 pt-[env(safe-area-inset-top)] [min-height:calc(3rem+env(safe-area-inset-top))] dark:border-white/[0.08]">
         <button
           type="button"
@@ -185,7 +206,7 @@ export const SettingsShell: React.FC<SettingsShellProps> = ({
         <div className="flex min-w-[40px] justify-end pr-1">{rightAction}</div>
       </header>
 
-      <div className="one-layer tiya-scroll flex-1 overflow-y-auto px-3.5 py-3">
+      <div className="one-layer tiya-scroll rose-grid-bg flex-1 overflow-y-auto px-3.5 py-3">
         {/* LOCKED (Nov 30): ℹ️ এই বারে কী করবেন (BarInfo.tsx, text in utils/barHelp.ts) */}
         <BarInfo id={`t.${title}`} help={helpForTitle(title)} />
         {children}
@@ -218,45 +239,25 @@ export const SettingsBar: React.FC<SettingsBarProps> = ({
   tone = 'default',
   iconSrc,
 }) => {
-  const titleColor =
-    tone === 'danger'
-      ? 'text-rose-600 dark:text-rose-400'
-      : tone === 'accent'
-        ? 'text-teal-700 dark:text-teal-300'
-        : 'text-slate-900 dark:text-slate-100';
-
+  // LOCKED (owner, Nov 30 — approved demo AllBars-demo): the Admin bar look for every ROSE bar (styles: .rose-bar)
+  const look = barLook(title);
+  const color = tone === 'danger' ? '#fb7185' : look.color;
+  const Icon = look.Icon;
   return (
     <button
       type="button"
       onClick={onClick}
       data-testid={testId}
-      className="flex h-12 w-full items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3 text-left transition-colors hover:bg-slate-50 active:bg-slate-100 dark:border-white/[0.08] dark:bg-[#11151E] dark:hover:bg-white/[0.05] dark:active:bg-white/[0.08]"
+      className={`rose-bar ${tone === 'accent' ? 'on' : ''}`}
+      style={{ ['--c' as string]: color }}
     >
-      {badge !== undefined && (
-        <span className="font-mono-code flex h-6 min-w-[26px] shrink-0 items-center justify-center rounded-md bg-[#1e293b] px-1.5 text-[10px] font-bold text-teal-300 dark:bg-white/[0.07] dark:font-semibold dark:text-teal-400">
-          {badge}
-        </span>
-      )}
-
-      {iconSrc ? <img src={iconSrc} alt="" className="h-8 w-8 shrink-0 rounded-[9px] object-cover" /> : barIcon(title)}
-
-      <span className={`min-w-0 flex-1 truncate text-[11px] font-semibold tracking-wide uppercase ${titleColor}`}>
-        {title}
-      </span>
-
-      {value && (
-        <span className="max-w-[115px] shrink-0 truncate text-[10.5px] font-semibold text-teal-700 dark:font-medium dark:text-slate-500">
-          {value}
-        </span>
-      )}
-
-      {locked ? (
-        <Lock className="h-3.5 w-3.5 shrink-0 text-amber-500/80" aria-label="Locked" />
-      ) : (
-        !hideChevron && (
-          <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500" />
-        )
-      )}
+      <i className="rb-c1" />
+      <i className="rb-c2" />
+      {badge !== undefined && <span className="rb-no">{badge}</span>}
+      <span className="rb-ic">{iconSrc ? <img src={iconSrc} alt="" /> : Icon ? <Icon size={18} strokeWidth={2} /> : <ChevronRight size={16} />}</span>
+      <span className="rb-t">{title}</span>
+      {value && <span className="rb-v">{value}</span>}
+      {locked ? <Lock className="h-3.5 w-3.5 shrink-0 text-amber-500/80" aria-label="Locked" /> : !hideChevron && <ChevronRight size={18} className="rb-ch" />}
     </button>
   );
 };
@@ -281,16 +282,11 @@ export const SettingsToggleBar: React.FC<SettingsToggleBarProps> = ({
   testId,
 }) => {
   return (
-    <div className="flex h-11 w-full items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3 dark:border-white/[0.08] dark:bg-[#11151E]">
-      {badge !== undefined && (
-        <span className="font-mono-code flex h-6 min-w-[26px] shrink-0 items-center justify-center rounded-md bg-[#1e293b] px-1.5 text-[10px] font-bold text-teal-300 dark:bg-white/[0.07] dark:font-semibold dark:text-teal-400">
-          {badge}
-        </span>
-      )}
-
-      <span className="min-w-0 flex-1 truncate text-[11px] font-semibold tracking-wide text-slate-900 uppercase dark:text-slate-100">
-        {title}
-      </span>
+    <div className="rose-bar" style={{ ['--c' as string]: barLook(title).color }}>
+      <i className="rb-c1" />
+      <i className="rb-c2" />
+      {badge !== undefined && <span className="rb-no">{badge}</span>}
+      <span className="rb-t">{title}</span>
 
       {value && (
         <span className="max-w-[90px] shrink-0 truncate text-[10px] font-medium text-slate-400 dark:text-slate-500">
@@ -346,24 +342,13 @@ export const SettingsSelectBar: React.FC<SettingsSelectBarProps> = ({
     disabled={disabled}
     aria-pressed={selected}
     data-testid={testId}
-    className={`flex h-11 w-full items-center gap-2.5 rounded-xl border px-3 text-left transition-colors disabled:opacity-40 ${
-      selected
-        ? 'border-teal-500 bg-teal-500/10'
-        : 'border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 dark:border-white/[0.08] dark:bg-[#11151E] dark:hover:bg-white/[0.05] dark:active:bg-white/[0.08]'
-    }`}
+    className={`rose-bar ${selected ? 'on' : ''}`}
+    style={{ ['--c' as string]: '#2dd4bf' }}
   >
-    {badge !== undefined && (
-      <span className="font-mono-code flex h-6 min-w-[26px] shrink-0 items-center justify-center rounded-md bg-[#1e293b] px-1.5 text-[10px] font-bold text-teal-300 dark:bg-white/[0.07] dark:font-semibold dark:text-teal-400">
-        {badge}
-      </span>
-    )}
-    <span
-      className={`min-w-0 flex-1 truncate text-[11px] font-semibold tracking-wide uppercase ${
-        selected ? 'text-teal-700 dark:text-teal-300' : 'text-slate-900 dark:text-slate-100'
-      }`}
-    >
-      {title}
-    </span>
+    <i className="rb-c1" />
+    <i className="rb-c2" />
+    {badge !== undefined && <span className="rb-no">{badge}</span>}
+    <span className="rb-t">{title}</span>
     {value && (
       <span className="max-w-[115px] shrink-0 truncate text-[10.5px] font-semibold text-teal-700 dark:font-medium dark:text-slate-500">
         {value}

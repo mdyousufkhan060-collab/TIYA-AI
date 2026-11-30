@@ -35,6 +35,10 @@
  *   LOCKED (Nov 30, owner): VISITORS + FACEBOOK PIXEL (approved mockup): store.html logs visits (log_store_visit, city from
  *     api/geo.js), VisitorsTab.tsx shows store_visitor_stats in WEBSITE ADMIN › VISITORS, WORKSPACE › VISITORS and Admin ›
  *     28 SITE VISITORS · ALL (admin_site_visitors); full board PREMIUM BUSINESS only; roseFiles/visitors.ts. Do not change.
+ *   LOCKED (Nov 30, owner): ONE BAR LOOK everywhere (approved demo AllBars-demo): SettingsBar / Toggle / Select bars and
+ *     the Admin rows all use .rose-bar (index.css: coloured edge, number, square glowing icon, corners); group titles
+ *     .rose-grp (Settings: ROSE · SETUP, MY DATA, PLAN & WORK; WORKSPACE groups); ☀️/🌙 switch (hooks/usePanelLight)
+ *     for Settings, WORKSPACE and Admin — dark by default. Do not change.
  *   LOCKED (Nov 30, owner): PC layout (approved demos Nav-A / Nav-B): each left-menu item shows only its own bars
  *     (App pcSection; SettingsHub only/hide; AdminScreen onlyTestIds for ANALYTICS); WORKSPACE on PC = split (group list
  *     left, page right, WorkspacePage pcSplit); admin WORKSPACE = 4 groups (PERSONAL, STUDENT, BUSINESS, WEBSITE);

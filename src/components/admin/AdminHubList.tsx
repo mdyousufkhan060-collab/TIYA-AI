@@ -31,38 +31,24 @@ export const HUB_ICONS = {
 };
 
 function Row({ r }: { r: HubRow }) {
+  // LOCKED (Nov 30): the same .rose-bar look as every ROSE bar (index.css) — also follows the ☀️ / 🌙 switch
   const Icon = r.icon;
   const c = r.color;
   return (
-    <button
-      type="button"
-      onClick={r.onClick}
-      data-testid={r.testId}
-      className="relative flex w-full items-center gap-3 rounded-none border border-[#1c2538] py-2.5 pl-3 pr-2.5 text-left transition active:brightness-125"
-      style={{
-        borderLeft: `3px solid ${c}`,
-        background: `linear-gradient(90deg, color-mix(in srgb, ${c} ${r.active ? 22 : 10}%, #0a0f1b), #080c16 58%)`,
-        boxShadow: r.active ? `inset 0 0 0 1px ${c}66` : undefined,
-      }}
-    >
-      <i className="pointer-events-none absolute -right-px -top-px h-2 w-2 border-r-2 border-t-2" style={{ borderColor: c }} />
-      <i className="pointer-events-none absolute -bottom-px -right-px h-2 w-2 border-b-2 border-r-2" style={{ borderColor: c }} />
-      <span className="w-6 shrink-0 font-mono text-[13px] font-black" style={{ color: c }}>
-        {r.no}
-      </span>
-      <span
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-none border"
-        style={{ borderColor: c, background: `color-mix(in srgb, ${c} 12%, transparent)`, boxShadow: `0 0 12px color-mix(in srgb, ${c} 28%, transparent)` }}
-      >
+    <button type="button" onClick={r.onClick} data-testid={r.testId} className={`rose-bar ${r.active ? 'on' : ''}`} style={{ ['--c' as string]: c }}>
+      <i className="rb-c1" />
+      <i className="rb-c2" />
+      <span className="rb-no">{r.no}</span>
+      <span className="rb-ic">
         <Icon size={18} strokeWidth={2} color={c} />
       </span>
-      <span className="min-w-0 flex-1 truncate text-[12.5px] font-extrabold tracking-[0.06em] text-slate-100">{r.title}</span>
+      <span className="rb-t">{r.title}</span>
       {r.note && (
-        <span className="shrink-0 text-[9px] font-semibold tracking-[0.08em]" style={{ color: r.alert ? c : '#64748b' }}>
+        <span className="rb-v" style={r.alert ? { color: c } : undefined}>
           {r.note}
         </span>
       )}
-      <ChevronRight size={18} color={c} className="shrink-0" />
+      <ChevronRight size={18} color={c} className="rb-ch" />
     </button>
   );
 }
@@ -70,17 +56,10 @@ function Row({ r }: { r: HubRow }) {
 export function AdminHubGroup({ title, color, rows }: { title: string; color: string; rows: HubRow[] }) {
   return (
     <section className="mt-4">
-      <div className="mb-2 flex items-center gap-2">
-        <span
-          className="py-1 pl-2.5 pr-3.5 text-[10px] font-black tracking-[0.18em] text-[#05080f]"
-          style={{ background: color, clipPath: 'polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%)' }}
-        >
-          {title}
-        </span>
-        <span className="h-px flex-1" style={{ background: `linear-gradient(90deg, ${color}, transparent)` }} />
-        <span className="font-mono text-[11px]" style={{ color }}>
-          {String(rows.length).padStart(2, '0')}
-        </span>
+      <div className="rose-grp" style={{ ['--g' as string]: color }}>
+        <span className="rg-tag">{title}</span>
+        <span className="rg-line" />
+        <span className="rg-n">{String(rows.length).padStart(2, '0')}</span>
       </div>
       <div className="flex flex-col gap-1.5">
         {rows.map((r) => (

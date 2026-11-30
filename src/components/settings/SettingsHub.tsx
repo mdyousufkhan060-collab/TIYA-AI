@@ -1,7 +1,8 @@
 import React from 'react';
 import { SettingsPageId, TiyaSettings, UserProfile } from '../../types/tiya';
 import { isProfilePremium } from './PremiumPage';
-import { SettingsBar } from './SettingsShell';
+import { BarGroup, SettingsBar } from './SettingsShell';
+import { usePanelLight } from '../../hooks/usePanelLight';
 import { supabase } from '../../lib/supabase';
 import { AdminBrandPage, RoseSupportCard } from '../admin/AdminBrandPage';
 
@@ -62,6 +63,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
     void supabase.from('site_settings').select('value').eq('key', 'app_rose_card').maybeSingle().then(({ data }) => setRoseOn((data as { value?: unknown } | null)?.value !== false));
   }, []);
 
+  const [light, flipLight] = usePanelLight();
   const premiumValue = isAdmin ? 'ADMIN' : isProfilePremium(profile) ? 'PREMIUM' : 'FREE';
 
   const mainItems: Array<{
@@ -118,14 +120,17 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className={`flex min-h-0 flex-1 flex-col ${light ? 'adm-light bg-[#05070B]' : ''}`}>
       <header className="flex h-12 shrink-0 items-center border-b border-white/[0.08] px-4">
-        <h1 className="font-display text-sm font-semibold tracking-wider text-[#F4F5F7] uppercase">
+        <h1 className="font-display flex-1 text-sm font-semibold tracking-wider text-[#F4F5F7] uppercase">
           {heading || 'Settings'}
         </h1>
+        <button type="button" onClick={flipLight} aria-label="Light or dark" data-testid="panel-theme" className="flex h-8 w-8 items-center justify-center rounded-md text-base hover:bg-white/10">
+          {light ? '🌙' : '☀️'}
+        </button>
       </header>
 
-      <div className="tiya-scroll flex-1 space-y-3 overflow-y-auto px-3.5 py-3">
+      <div className="tiya-scroll rose-grid-bg flex-1 space-y-3 overflow-y-auto px-3.5 py-3">
         {onBackToWebsite && (
           <button
             type="button"
@@ -144,27 +149,45 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
           </div>
         )}
         {/* One numbered list, no gaps: ROSE's bars, (TEAM) MY TASK LIST, PRIVACY CONTROLS, MY ACCOUNT, then WORKSPACE last */}
-        <div className="space-y-1.5 pb-2">
-          {[
+        {(() => {
+          // LOCKED (owner, Nov 30 — approved demo AllBars-demo): Admin-style bars in 3 coloured groups, numbers 01… in order
+          const all = [
             ...mainItems,
             ...(myTasks.total > 0 ? [{ num: '', id: 'team_list' as SettingsPageId, title: 'MY TASK LIST', value: `${myTasks.done}/${myTasks.total}` }] : []),
             { num: '', id: 'privacy_controls' as SettingsPageId, title: 'PRIVACY CONTROLS', value: undefined as string | undefined },
             { num: '', id: 'my_account' as SettingsPageId, title: 'MY ACCOUNT', value: userEmail || undefined },
             workspaceItem,
-          ]
-            .filter((item) => (!only || only.includes(item.id)) && (!hide || !hide.includes(item.id)))
-            .map((item, i) => (
-            <SettingsBar
-              key={item.id}
-              badge={String(i + 1).padStart(2, '0')}
-              title={item.title}
-              value={item.value}
-              onClick={() => onOpenPage(item.id)}
-              tone={activePage === item.id ? 'accent' : 'default'}
-              testId={`settings-item-${item.id}`}
-            />
-          ))}
-        </div>
+          ].filter((item) => (!only || only.includes(item.id)) && (!hide || !hide.includes(item.id)));
+          const GROUPS: Array<[string, string, SettingsPageId[]]> = [
+            ['ROSE · SETUP', '#22d3ee', ['about', 'connections', 'voice_language', 'phone_control']],
+            ['MY DATA', '#fbbf24', ['chats_memory', 'team_list', 'privacy_controls', 'my_account']],
+            ['PLAN & WORK', '#f472b6', ['premium', 'workspace']],
+          ];
+          let n = 0;
+          return (
+            <div className="pb-2">
+              {GROUPS.map(([g, color, ids]) => {
+                const items = all.filter((x) => ids.includes(x.id));
+                if (!items.length) return null;
+                return (
+                  <BarGroup key={g} title={g} color={color} count={items.length}>
+                    {items.map((item) => (
+                      <SettingsBar
+                        key={item.id}
+                        badge={String(++n).padStart(2, '0')}
+                        title={item.title}
+                        value={item.value}
+                        onClick={() => onOpenPage(item.id)}
+                        tone={activePage === item.id ? 'accent' : 'default'}
+                        testId={`settings-item-${item.id}`}
+                      />
+                    ))}
+                  </BarGroup>
+                );
+              })}
+            </div>
+          );
+        })()}
       </div>
     </div>
   );

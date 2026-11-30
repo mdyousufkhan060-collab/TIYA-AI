@@ -161,3 +161,31 @@
 
 /* a light-grey button with white letters (dark-mode style) gets dark letters in the light look */
 .adm-light .text-white[class*="bg-white/"] { color: #0f172a !important; }
+
+/* LOCKED (owner, Nov 30 2026 — approved demo AllBars-demo): every ROSE bar looks like the Admin bars — coloured left edge,
+   coloured number, square glowing icon, bold name, small note, coloured ›, corner marks, square corners. Dark by default,
+   white inside .light-zone (website owners) and .adm-light (☀️ switch). Used by SettingsBar / SettingsToggleBar /
+   SettingsSelectBar (SettingsShell.tsx). Group titles: .rose-grp. Page background: .rose-grid-bg. */
+.rose-bar{position:relative;display:flex;width:100%;min-height:3.35rem;align-items:center;gap:.7rem;padding:.5rem .6rem .5rem .7rem;text-align:left;border:1px solid #e2e8f0;border-left:3px solid var(--c,#2dd4bf);background:#fff;border-radius:0;transition:filter .15s}
+.rose-bar:active{filter:brightness(1.15)}
+.rose-bar:disabled{opacity:.45}
+.rose-bar.on{background:color-mix(in srgb,var(--c,#2dd4bf) 12%,#fff);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c,#2dd4bf) 45%,transparent)}
+.rose-bar .rb-no{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;font-weight:900;color:var(--c,#2dd4bf);min-width:1.5rem;flex:none}
+.rose-bar .rb-ic{width:2.25rem;height:2.25rem;flex:none;display:flex;align-items:center;justify-content:center;border:1px solid var(--c,#2dd4bf);background:color-mix(in srgb,var(--c,#2dd4bf) 12%,transparent);box-shadow:0 0 12px color-mix(in srgb,var(--c,#2dd4bf) 28%,transparent);color:var(--c,#2dd4bf);overflow:hidden}
+.rose-bar .rb-ic img{width:100%;height:100%;object-fit:cover}
+.rose-bar .rb-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0f172a}
+.rose-bar .rb-v{flex:none;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9.5px;font-weight:700;letter-spacing:.08em;color:#64748b;text-transform:uppercase}
+.rose-bar .rb-ch{flex:none;color:var(--c,#2dd4bf)}
+.rose-bar .rb-c1,.rose-bar .rb-c2{position:absolute;right:-1px;width:8px;height:8px;border-color:var(--c,#2dd4bf);border-style:solid;pointer-events:none}
+.rose-bar .rb-c1{top:-1px;border-width:2px 2px 0 0}
+.rose-bar .rb-c2{bottom:-1px;border-width:0 2px 2px 0}
+.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar){background:linear-gradient(90deg,color-mix(in srgb,var(--c,#2dd4bf) 10%,#0a0f1b),#080c16 58%);border-top-color:#1c2538;border-right-color:#1c2538;border-bottom-color:#1c2538}
+.dark .rose-bar.on:not(.light-zone .rose-bar):not(.adm-light .rose-bar){background:linear-gradient(90deg,color-mix(in srgb,var(--c,#2dd4bf) 24%,#0a0f1b),#080c16 58%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c,#2dd4bf) 45%,transparent)}
+.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar) .rb-t{color:#f1f5f9}
+.rose-grp{display:flex;align-items:center;gap:.5rem;margin:.9rem 0 .5rem}
+.rose-grp:first-child{margin-top:.1rem}
+.rose-grp .rg-tag{background:var(--g);color:#05080f;font-size:10px;font-weight:900;letter-spacing:.18em;padding:.25rem .9rem .25rem .6rem;clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%);text-transform:uppercase}
+.rose-grp .rg-line{flex:1;height:1px;background:linear-gradient(90deg,var(--g),transparent)}
+.rose-grp .rg-n{font-family:ui-monospace,monospace;font-size:11px;color:var(--g)}
+.dark .rose-grid-bg:not(.adm-light .rose-grid-bg):not(.light-zone .rose-grid-bg){background-color:#05080f;background-image:linear-gradient(#0d1424 1px,transparent 1px),linear-gradient(90deg,#0d1424 1px,transparent 1px);background-size:26px 26px}
+.adm-light .rose-grid-bg{background-color:#f4f6f9}
