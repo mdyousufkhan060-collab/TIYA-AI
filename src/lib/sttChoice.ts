@@ -6,7 +6,7 @@
  *  - Whisper is known to be very weak for Bangla (public tests), so it only tells "was anything said?"
  * In the Android app, Google's phone recognizer (the Gboard engine, NativeStt.kt) comes first; this is for the rest.
  */
-export const STT_MODELS = ['gemini-3.5-transcribe', 'gemini-3.5-flash-lite'];
+export const STT_MODELS = ['gemini-3.5-transcribe', 'gemini-3.5-flash', 'gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'];
 
 export function sttPrompt(language: string): string {
   const bn = isBangla(language);

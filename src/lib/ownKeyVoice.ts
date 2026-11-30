@@ -23,9 +23,10 @@ export function ownKeys(): Keys | null {
 
 import { explainKeyFail, worstFail, type KeyFail } from './ownKeyErrors';
 import { cleanStt, STT_MODELS, sttPrompt } from './sttChoice';
+import { modelFailed, modelsNow } from './ownKeyModels';
 
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta';
-const TEXT_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest'];
+// Dec 1: the free text models and their resting are in ownKeyModels.ts
 
 async function postJson(url: string, headers: Record<string, string>, body: unknown, ms: number) {
   try {
@@ -48,7 +49,7 @@ export async function ownChat(
   const fails: Array<KeyFail | null> = []; // Dec 1: the real reason of each failed try (ownKeyErrors.ts)
   if (k.gemini) {
     const contents = messages.filter((m) => m.role !== 'system').map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] }));
-    for (const model of TEXT_MODELS) {
+    for (const model of modelsNow()) {
       const body: Record<string, unknown> = {
         ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
         contents,
@@ -67,6 +68,7 @@ export async function ownChat(
       const calls = parts.filter((p: any) => p?.functionCall?.name).map((p: any) => ({ name: p.functionCall.name, args: p.functionCall.args || {} }));
       if (r.ok && (text || calls.length)) return { ok: true, text, calls, voiceLeft: null, textLeft: null };
       fails.push(explainKeyFail('gemini', r.ok ? 500 : r.status, r.d));
+      if (!r.ok) modelFailed(model, r.status, r.d); // Dec 1: rest this model, the next one answers now (ownKeyModels.ts)
       if (r.status === 400 && opts.tools?.length && !/api_key_invalid|api key not valid/i.test(JSON.stringify(r.d || ''))) return ownChat(messages, { ...opts, tools: [] });
       if (r.status === 400 && /api_key_invalid|api key not valid/i.test(JSON.stringify(r.d || ''))) break;
       if (r.status === 401 || r.status === 403) break;
@@ -126,7 +128,7 @@ export async function ownStt(wavB64: string, language: string, partial: boolean)
   const gemini = async (): Promise<string | null> => {
     if (!k.gemini) return null;
     let empty: string | null = null;
-    for (const model of STT_MODELS) {
+    for (const model of modelsNow(STT_MODELS)) {
       const r = await postJson(`${GEMINI}/models/${model}:generateContent`, { 'x-goog-api-key': k.gemini }, {
         contents: [{ role: 'user', parts: [
           { inlineData: { mimeType: 'audio/wav', data: wavB64 } },
@@ -141,6 +143,7 @@ export async function ownStt(wavB64: string, language: string, partial: boolean)
         if (!raw.trim()) empty = '';
         continue;
       }
+      modelFailed(model, r.status, r.d);
       if (r.status === 401 || r.status === 403) break;
     }
     return empty;
