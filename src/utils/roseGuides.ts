@@ -33,6 +33,7 @@ import { REPLY_STYLE } from './roseFiles/replyStyle';
 import { premiumBenefitsFile } from './roseFiles/premiumBenefits';
 import { CUSTOMER_ADDRESS } from './roseFiles/customerAddress';
 import { VOICE_MESSAGES } from './roseFiles/voiceMessages';
+import { TEAM_ACCESS } from './roseFiles/teamAccess';
 
 // load today's prices as soon as ROSE starts, so even her first answer uses them
 void refreshLivePrices();
@@ -46,7 +47,7 @@ const ASKS_CAN_DO = /কী করতে পার|কি করতে পার
 const WANTS_NEW = /new|নতুন|update|আপডেট|added|যোগ/i;
 
 export function getRoseGuide(mode: string | null | undefined, isAdmin: boolean, recentText = ''): string {
-  if (isAdmin) return [WHATS_NEW_ADMIN, COMMON, REPLY_STYLE, FEATURE_TOUR, CAN_DO_INTRO, CAN_DO_PERSONAL, CAN_DO_STUDENT, CAN_DO_BUSINESS, ADMIN_PITCH, YEARLY_PREMIUM, premiumBenefitsFile(), CUSTOMER_ADDRESS, VOICE_MESSAGES, CONNECT_SITES, COMMUNITY, BETA_UPDATE, GMAIL_LOGIN, ACTIONS, ADMIN, BUSINESS, STUDENT, PERSONAL, plansFile(), plansGuideFile(), AUTO_PILOT, roseShopsFile(true), SITE_TOUR, SITE_STUDIO, premiumFile(), STORE_BUILDER, ORDER_SHIELD].join('\n\n');
+  if (isAdmin) return [WHATS_NEW_ADMIN, COMMON, REPLY_STYLE, FEATURE_TOUR, CAN_DO_INTRO, CAN_DO_PERSONAL, CAN_DO_STUDENT, CAN_DO_BUSINESS, ADMIN_PITCH, YEARLY_PREMIUM, premiumBenefitsFile(), CUSTOMER_ADDRESS, VOICE_MESSAGES, TEAM_ACCESS, CONNECT_SITES, COMMUNITY, BETA_UPDATE, GMAIL_LOGIN, ACTIONS, ADMIN, BUSINESS, STUDENT, PERSONAL, plansFile(), plansGuideFile(), AUTO_PILOT, roseShopsFile(true), SITE_TOUR, SITE_STUDIO, premiumFile(), STORE_BUILDER, ORDER_SHIELD].join('\n\n');
   const own = mode === 'business' ? BUSINESS : mode === 'student' ? STUDENT : PERSONAL;
   const t = recentText || '';
   // without any recent text (first message) keep everything, so nothing is missing
@@ -71,6 +72,7 @@ export function getRoseGuide(mode: string | null | undefined, isAdmin: boolean, 
     // Nov 30 (owner): every "Premium নিলে কী পাবো / নিলাম, এখন কী আছে" question (live price, list, his end date)
     all || /premium|প্রিমিয়াম|প্রিমিয়াম|প্রিমিয়ার|সুবিধা|লাভ|বাড়তি|অতিরিক্ত|নিলাম|কিনলাম/i.test(t) ? premiumBenefitsFile() : '',
     all || mode === 'business' || /কাস্টমার|customer|ক্রেতা|স্যার|ম্যাডাম/i.test(t) ? CUSTOMER_ADDRESS : '',
+    all || /staff|স্টাফ|টিম|team|ম্যানেজার|manager|সাপোর্ট|support|moderator|মডারেটর|অ্যাক্সেস|access|কয়জন|কতজন/i.test(t) ? TEAM_ACCESS : '',
     all || /ভয়েস মেসেজ|ভয়েজ মেসেজ|voice message|voice note|অডিও|audio|মেসেঞ্জার|messenger|হোয়াটসঅ্যাপ|whatsapp/i.test(t) ? VOICE_MESSAGES : '',
     all || mode === 'business' || /pixel|পিক্সেল|analytics|অ্যানালিটিক্স|wordpress|ওয়ার্ডপ্রেস|shopify|wix|নিজের ওয়েবসাইট|অন্য ওয়েবসাইট|connect|কানেক্ট|যুক্ত/i.test(t) ? CONNECT_SITES : '',
     all || WANTS_STORE.test(t) || mode === 'business' ? STORE_BUILDER : '',

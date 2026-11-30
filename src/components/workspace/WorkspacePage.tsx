@@ -1,3 +1,4 @@
+import { OwnerTeamCard } from './OwnerTeamCard';
 import { ConnectMySite } from '../premium/ConnectSites';
 import { PageInbox } from '../team/PageInbox';
 import { TeamLive } from '../team/TeamLive';
@@ -869,6 +870,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
   const [supportId, setSupportId] = useState('');
   const [isOwner, setIsOwner] = useState(false);
   const [staffCount, setStaffCount] = useState(0);
+  const [ownStoreId, setOwnStoreId] = useState('');
   // LOCKED (owner, Nov 28 7:04 PM): the shop's "Store admin" button ALWAYS opens the website owner's 6-bar page
   // (01 MY DETAILS … 06 MY STAFF) — also for the ROSE admin in MODE ADMIN · ALL (before, that mode skipped the shop
   // check and showed ROSE's own workspace instead). The flag lives only while this page is open.
@@ -910,6 +912,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
       setSupportId(((own as Array<{ support_code?: string }>) || [])[0]?.support_code || '');
       setIsOwner(Boolean(own && own.length));
       const ownId = ((own as Array<{ id: string }>) || [])[0]?.id;
+      if (ownId) setOwnStoreId(ownId);
       if (ownId) {
         const { count } = await supabase.from('store_staff').select('email', { count: 'exact', head: true }).eq('store_id', ownId);
         if (!gone) setStaffCount(count || 0);
@@ -1111,6 +1114,8 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
           />
         )}
         {isOwner && <SettingsBar badge="06" title="MY STAFF" value={`${staffCount} STAFF`} onClick={() => setView('viewas')} testId="ws-my-staff" />}
+        {/* LOCKED (owner, Nov 30 8:00 PM): owner's Gmail card + TEAM ACCESS switches at the bottom (OwnerTeamCard.tsx) */}
+        {isOwner && ownStoreId && <OwnerTeamCard storeId={ownStoreId} onAdd={() => setView('viewas')} />}
       </div>
     );
   } else if (view === 'rose_hub' && siteOwner) {
