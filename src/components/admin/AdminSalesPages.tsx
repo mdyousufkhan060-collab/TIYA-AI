@@ -20,7 +20,7 @@ const Status: React.FC<{ text: string; error?: boolean }> = ({ text, error }) =>
   text ? <p className={`px-1 text-[11px] ${error ? 'text-rose-400' : 'text-teal-400'}`}>{text}</p> : null;
 
 /* ------------------------------------------------------------------ */
-/* 05 PREMIUM & PLANS › 5.3 PAYMENTS — approve / reject bKash, Nagad requests                */
+/* 05 PREMIUM & PLANS › 5.5 PAYMENTS — approve / reject bKash, Nagad requests                */
 /* ------------------------------------------------------------------ */
 interface PayReq {
   id: string;
@@ -149,7 +149,7 @@ export const AdminPaymentsPage: React.FC<{ onCountChange?: (n: number) => void }
 };
 
 /* ------------------------------------------------------------------ */
-/* 05 PREMIUM & PLANS › 5.1 AI CREDIT PACKAGES — packages + payment numbers + free limit         */
+/* 05 PREMIUM & PLANS › 5.2 AI CREDIT PACKAGES — packages + payment numbers + free limit         */
 /* ------------------------------------------------------------------ */
 interface Plan {
   id: string;
@@ -376,7 +376,7 @@ export const AdminPlansPage: React.FC = () => {
 };
 
 /* ------------------------------------------------------------------ */
-/* 05 PREMIUM & PLANS › 5.4 GIFT CODES                                                        */
+/* 05 PREMIUM & PLANS › 5.6 GIFT CODES                                                        */
 /* ------------------------------------------------------------------ */
 interface Gift {
   code: string;

@@ -1,3 +1,4 @@
+import { YearlyPremiumCard } from '../premium/YearlyPremiumCard';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Gift, Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -153,8 +154,10 @@ export const PremiumPage: React.FC<PremiumPageProps> = ({ profile, isAdmin = fal
   ];
 
   return (
-    <SettingsShell title="06 PREMIUM" onBack={onBack}>
+    <SettingsShell title="08 PREMIUM" onBack={onBack}>
       <div className="space-y-3 pb-3">
+        {/* LOCKED (owner, Nov 30): ROSE PREMIUM · YEARLY (app features; AI still on own key / credits) */}
+        <YearlyPremiumCard />
         <p className="rounded-[4px] border border-white/[0.08] bg-[#11151E] px-3 py-2 text-[10.5px] leading-relaxed text-slate-300">
           <b className="text-amber-300">How credits work:</b> 1 typed reply = 1 text credit, 1 voice reply = 1 voice credit. If text runs out you can still talk by voice, and if voice runs out you can still type.
         </p>

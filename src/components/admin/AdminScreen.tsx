@@ -45,6 +45,7 @@ import { AdminAutoPilot } from './AdminAutoPilot';
 import { AdminSiteReviews } from './AdminSiteReviews';
 import { AdminDeletionRequestsPage, AdminOverviewTiles } from './AdminSystemPages';
 import { AdminAiKeyPage } from './AdminAiKeyPage';
+import { AdminAppYearly } from '../premium/AdminAppYearly';
 import { AdminHubGroup as HubGroupBase, HUB_ICONS, type HubRow } from './AdminHubList';
 import { AdminSiteStudio } from './AdminSiteStudio';
 import { AdminSupportOpen } from '../workspace/StorePanel';
@@ -74,6 +75,8 @@ type AdminView =
   | 'payments'
   | 'plans'
   | 'gifts'
+  | 'app_yearly'
+  | 'lifetime_gifts'
   | 'income'
   | 'developer_tools'
   | 'website_builder'
@@ -125,7 +128,12 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
   const [view, setView] = useState<AdminView>((controlledView as AdminView) || 'hub');
   const [light, flipLight] = usePanelLight();
   const [pendingPayments, setPendingPayments] = useState(0);
+  const [yearlyPending, setYearlyPending] = useState(0);
   const [openReports, setOpenReports] = useState(0);
+  // Nov 30: ROSE PREMIUM · YEARLY payments waiting (shown on 05 PREMIUM & PLANS)
+  useEffect(() => {
+    void supabase.rpc('admin_app_yearly_data').then(({ data }) => setYearlyPending(Number((data as { counts?: { pending?: number } } | null)?.counts?.pending) || 0));
+  }, []);
   useEffect(() => {
     void supabase
       .from('user_reports')
@@ -701,32 +709,34 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
               dashboard: '01 Dashboard',
               users: '03 Users',
               give_premium: '03 Give Premium',
-              payments: '05 Payments',
-              plans: '06 Plans & Prices',
-              gifts: '07 Gift Codes',
+              payments: '5.5 Payments',
+              plans: '5.2 AI Credit Packages',
+              gifts: '5.6 Gift Codes',
+              app_yearly: '5.1 ROSE Premium · Yearly',
+              lifetime_gifts: '5.4 Lifetime & Free Gifts',
               income: '02 Income',
-              logins: '08 Login Activity',
-              notify_all: '16 Notify All',
-              deletions: '27 Delete Requests',
-              site_visitors: '28 Site Visitors · All',
-              team_ideas: '29 Team Ideas',
-              dev_profile: '22 Developers',
-              businesses: '14 Businesses',
-              team_activity: '23 Team Activity',
-              reports: '19 Reports & Feedback',
-              team_list: '24 Imtiaz List',
-              store: '25 Store Readiness',
-              videos: '21 Tutorial Videos',
-              website_builder: '09 Website Builder',
-              website_access: '10 Website Access',
+              logins: '06 Login Activity',
+              notify_all: '13 Notify All',
+              deletions: '24 Delete Requests',
+              site_visitors: '25 Site Visitors · All',
+              team_ideas: '26 Team Ideas',
+              dev_profile: '19 Developers',
+              businesses: '11 Businesses',
+              team_activity: '20 Team Activity',
+              reports: '16 Reports & Feedback',
+              team_list: '21 Imtiaz List',
+              store: '22 Store Readiness',
+              videos: '18 Tutorial Videos',
+              website_builder: '07 Website Builder',
+              website_access: '5.3 Website Plans & Access',
               brand: 'myrosebd.com',
-              site_switches: '11 Site Switches',
+              site_switches: '08 Site Switches',
               ai_key: '04 AI Key & Billing',
-              support_id: '12 Support ID',
-              site_reviews: '13 Site Reviews',
-              admin_sms: '17 Admin SMS',
-              autopilot: '20 Auto-pilot',
-              site_studio: '15 Site Studio',
+              support_id: '09 Support ID',
+              site_reviews: '10 Site Reviews',
+              admin_sms: '14 Admin SMS',
+              autopilot: '17 Auto-pilot',
+              site_studio: '12 Site Studio',
               guide: '00 Admin Guide',
             } as Record<string, string>
           )[view] || 'Admin';
@@ -764,13 +774,15 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
                     row('04', 'AI KEY & BILLING', 'ai_key', H.KeyRound, '#fbbf24', 'GEMINI · GROQ', 'admin-bar-ai-key'),
                     {
                       no: '05', title: 'PREMIUM & PLANS', icon: H.Crown, color: '#facc15', testId: 'admin-bar-premium-plans',
-                      note: pendingPayments > 0 ? `${pendingPayments} PAY NEW` : '4 INSIDE', alert: pendingPayments > 0,
-                      active: ['plans', 'website_access', 'payments', 'gifts'].includes(activeView as string),
+                      note: pendingPayments + yearlyPending > 0 ? `${pendingPayments + yearlyPending} PAY NEW` : '6 INSIDE', alert: pendingPayments + yearlyPending > 0,
+                      active: ['app_yearly', 'plans', 'website_access', 'lifetime_gifts', 'payments', 'gifts'].includes(activeView as string),
                       children: [
-                        row('5.1', 'AI CREDIT PACKAGES', 'plans', H.Crown, '#fde047', 'PLANS & PRICES', 'admin-bar-plans'),
-                        row('5.2', 'WEBSITE PLANS & ACCESS', 'website_access', H.AtSign, '#818cf8', 'GMAIL', 'admin-bar-website-access'),
-                        { ...row('5.3', 'PAYMENTS', 'payments', H.Wallet, '#34d399', pendingPayments > 0 ? `${pendingPayments} NEW` : undefined, 'admin-bar-payments'), alert: pendingPayments > 0 },
-                        row('5.4', 'GIFT CODES', 'gifts', H.Gift, '#f472b6', undefined, 'admin-bar-gifts'),
+                        { ...row('5.1', 'ROSE PREMIUM · YEARLY', 'app_yearly', H.Crown, '#facc15', yearlyPending > 0 ? `${yearlyPending} NEW` : 'APP', 'admin-bar-app-yearly'), alert: yearlyPending > 0 },
+                        row('5.2', 'AI CREDIT PACKAGES', 'plans', H.Wallet, '#fde047', 'PLANS & PRICES', 'admin-bar-plans'),
+                        row('5.3', 'WEBSITE PLANS & ACCESS', 'website_access', H.AtSign, '#818cf8', 'GMAIL', 'admin-bar-website-access'),
+                        row('5.4', 'LIFETIME & FREE GIFTS', 'lifetime_gifts', H.Gift, '#34d399', 'FREE PREMIUM', 'admin-bar-lifetime-gifts'),
+                        { ...row('5.5', 'PAYMENTS', 'payments', H.Wallet, '#34d399', pendingPayments > 0 ? `${pendingPayments} NEW` : 'CREDITS', 'admin-bar-payments'), alert: pendingPayments > 0 },
+                        row('5.6', 'GIFT CODES', 'gifts', H.Gift, '#f472b6', undefined, 'admin-bar-gifts'),
                       ],
                     } as HubRow,
                     row('06', 'LOGIN ACTIVITY', 'logins', H.LogIn, '#93c5fd', undefined, 'admin-bar-logins'),
@@ -904,6 +916,8 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         {view === 'payments' && <AdminPaymentsPage onCountChange={setPendingPayments} />}
         {view === 'plans' && <AdminPlansPage />}
         {view === 'gifts' && <AdminGiftCodesPage />}
+        {view === 'app_yearly' && <AdminAppYearly mode="yearly" onPendingChange={setYearlyPending} />}
+        {view === 'lifetime_gifts' && <AdminAppYearly mode="gifts" />}
         {view === 'income' && <AdminIncomePage />}
         {view === 'give_premium' && <AdminGivePremiumPage />}
         {view === 'logins' && <AdminLoginActivityPage />}
