@@ -12,6 +12,7 @@ import {
   BookOpen, LayoutGrid, LineChart, Users, KeyRound, Wallet, Crown, Gift, LogIn, Globe, AtSign, Eye, CircleCheck, Star,
   Store, Bell, MessageSquareText, Quote, Flag, Bot, PlaySquare, User, ClipboardCheck, Wrench, Trash2, ChevronRight, ChevronDown, ChevronUp, Palette,
 } from 'lucide-react';
+import { deep } from '../settings/SettingsShell';
 
 export type HubRow = {
   no: string;
@@ -57,7 +58,8 @@ function Row({ r }: { r: HubRow }) {
 function OneRow({ r, big }: { r: HubRow; big?: 'up' | 'down' }) {
   // LOCKED (Nov 30): the same .rose-bar look as every ROSE bar (index.css) — also follows the ☀️ / 🌙 switch
   const Icon = r.icon;
-  const c = r.color;
+  // Nov 30 7:45 PM: deep colour so the white icon on the tile is clear (same map as every ROSE bar)
+  const c = deep(r.color);
   return (
     <button type="button" onClick={r.onClick} data-testid={r.testId} aria-expanded={big ? big === 'up' : undefined} className={`rose-bar ${r.active ? 'on' : ''}`} style={{ ['--c' as string]: c }}>
       <i className="rb-c1" />
