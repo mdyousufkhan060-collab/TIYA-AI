@@ -264,6 +264,8 @@ export function usePremiumVoice(opts: Options) {
   // "note" turns carry an app result (e.g. the list of buttons on the screen) so ROSE can take the next step.
   const stepsRef = useRef(0);
   const fakeRef = useRef(0);
+  /** Nov 30: a song just started on YouTube — its good result is not talked about (music plays), ROSE just listens */
+  const mediaQuietRef = useRef(false);
   /** a phone step whose result never comes back must not leave ROSE silent and deaf: after 30 s she says so and listens */
   const watchRef = useRef<number | null>(null);
   const speakRef = useRef<((line: string) => Promise<void>) | null>(null);
@@ -347,7 +349,18 @@ export function usePremiumVoice(opts: Options) {
       fakeRef.current = 0;
       // set the typing before the reply enters the chat, so it never flashes there whole first
       if (reply && !action) voiceCaptions.waitTyping(reply);
-      if (reply || action) o.onAppend('assistant', reply, action || undefined);
+      // Nov 30 (owner): a song / YouTube change — ROSE SAYS her line first ("ঠিক আছে, গানটা পরিবর্তন করে দিচ্ছি"),
+      // THEN the song changes; after it plays she stays quiet (no talking over the music) unless it failed
+      const media = !!action && !note && action.action === 'web_search' && /^(youtube|youtube_next|music)$/.test(String((action as { site?: string }).site || ''));
+      if (media && reply) {
+        await speakLine(reply);
+        if (talkAtAsk !== talkRef.current || !activeRef.current) return;
+        mediaQuietRef.current = true;
+        o.onAppend('assistant', '', action || undefined);
+      } else if (reply || action) {
+        if (media) mediaQuietRef.current = true;
+        o.onAppend('assistant', reply, action || undefined);
+      }
       if (action) {
         stepsRef.current += 1;
         clearWatch();
@@ -1254,6 +1267,15 @@ export function usePremiumVoice(opts: Options) {
       if (dropNextResultRef.current) {
         dropNextResultRef.current = false;
         return;
+      }
+      if (mediaQuietRef.current) {
+        mediaQuietRef.current = false;
+        if (!/fail|error|খুঁজে পাইনি|পারিনি|could not|not found|নেই/i.test(text)) {
+          pendingRef.current = false;
+          stepsRef.current = 0;
+          listen();
+          return;
+        }
       }
       if (stepsRef.current >= 12) {
         // too many steps: stop the job, tell him, and listen again (before, ROSE went silent here)
