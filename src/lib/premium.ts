@@ -2,6 +2,7 @@ import { supabase, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './supabase';
 // LOCKED (Nov 29 1:20 PM): free users (Premium OFF, own keys) get the same engine through their own keys
 import { ownChat, ownKeys, ownStt, ownTts, ownTtsStream } from './ownKeyVoice';
 import { lastKeyFail } from './ownKeyErrors';
+import { askPool, poolShouldTry } from './aiPool';
 
 /**
  * LOCKED (owner, Nov 29 2026 5:05 PM): the owner's own ON / OFF decides, nothing else.
@@ -63,6 +64,11 @@ export async function premiumChat(
       } catch {
         body = null;
       }
+      // Dec 1 Phase 3: a server failure (not a credit / Premium refusal) → the AI pool answers (aiPool.ts)
+      if (!opts.live && poolShouldTry(body?.reason || 'server_error')) {
+        const pool = await askPool(messages, opts);
+        if (pool.ok) return { ok: true, text: pool.text || '', calls: pool.calls || [], voiceLeft: pool.voiceLeft ?? null, textLeft: pool.textLeft ?? null };
+      }
       return {
         ok: false,
         reason: body?.reason || 'server_error',
@@ -76,6 +82,10 @@ export async function premiumChat(
       return { ok: true, text: '', calls, voiceLeft: data.voice_left ?? null, textLeft: data.text_left ?? null };
     }
     if (!data?.ok || !String(data?.text || '').trim()) {
+      if (!opts.live && poolShouldTry(data?.reason || 'empty')) {
+        const pool = await askPool(messages, opts);
+        if (pool.ok) return { ok: true, text: pool.text || '', calls: pool.calls || [], voiceLeft: pool.voiceLeft ?? null, textLeft: pool.textLeft ?? null };
+      }
       return { ok: false, reason: data?.reason || 'empty', message: data?.message || 'উত্তর পাওয়া যায়নি।' };
     }
     return {
