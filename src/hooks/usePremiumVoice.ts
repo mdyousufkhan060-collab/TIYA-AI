@@ -360,6 +360,12 @@ export function usePremiumVoice(opts: Options) {
         return;
       }
       if (talkAtAsk !== talkRef.current || !activeRef.current) return;
+      // Nov 30 (owner): "এটা আমারই পোস্ট / আমার ভিডিও / আমার পেজ" → the phone trusts him for 15 minutes and replies
+      // (his Page's posts show the Page name, not his own, so the phone thought they were someone else's)
+      if (/আমার(ই|ও)?\s*(নিজের\s*)?(পোস্ট|ভিডিও|ভিডিয়ো|পেজ|পেইজ|রিল)|এটা\s*আমার|my (own )?(post|video|page)/i.test(input)) {
+        const nat = (window as unknown as { TiyaNative?: { run?: (s: string) => unknown } }).TiyaNative;
+        try { void Promise.resolve(nat?.run?.(JSON.stringify({ action: 'open_app', app: 'post is mine' }))).catch(() => undefined); } catch { /* not the Android app */ }
+      }
       // the action: a real tool call first, else a JSON written in the words
       let action: PhoneAction | null = null;
       for (const c of res.calls || []) {
