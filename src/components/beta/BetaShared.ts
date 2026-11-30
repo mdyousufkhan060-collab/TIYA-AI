@@ -38,9 +38,31 @@ export function newer(a: string, b: string): boolean {
   return false;
 }
 
-/** open the APK link (the Android app hands it to the phone's browser / downloader) */
-export function openApk(url: string) {
+type Nat = { updateApp?: (u: string, v: string) => void; updateInstall?: () => void };
+const nat = () => (window as unknown as { TiyaNative?: Nat }).TiyaNative;
+
+/** Nov 30 (owner): in the Android app (12.0.3+) ROSE downloads the APK herself with % shown, then Android's install
+ *  screen opens; older apps / the browser open the link as before */
+export function openApk(url: string, version = '') {
   if (!url) return;
-  try { void supabase.rpc('log_beta_download', { p_version: '' }); } catch { /* ignore */ }
+  try { void supabase.rpc('log_beta_download', { p_version: version }); } catch { /* ignore */ }
+  const n = nat();
+  const st = updateNow().state;
+  if (n?.updateInstall && (st === 'need_permission' || st === 'installing' || st === 'downloaded')) { n.updateInstall(); return; }
+  if (n?.updateApp) { n.updateApp(url, version); return; }
   window.location.href = url;
+}
+
+export type UpdateProgress = { state: '' | 'downloading' | 'downloaded' | 'installing' | 'need_permission' | 'error'; pct: number };
+export function updateNow(): UpdateProgress {
+  const u = (window as unknown as { __roseUpdate?: UpdateProgress }).__roseUpdate;
+  return u && typeof u.pct === 'number' ? u : { state: '', pct: 0 };
+}
+/** the words on the UPDATE NOW button / APP UPDATE bar while an update is on its way */
+export function updateLabel(p: UpdateProgress): string {
+  if (p.state === 'downloading') return `DOWNLOADING ${p.pct}%`;
+  if (p.state === 'downloaded' || p.state === 'installing') return 'TAP INSTALL';
+  if (p.state === 'need_permission') return 'ALLOW, THEN TAP AGAIN';
+  if (p.state === 'error') return 'TRY AGAIN';
+  return '';
 }

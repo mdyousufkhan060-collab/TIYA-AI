@@ -12,7 +12,8 @@ import { supabase } from '../../lib/supabase';
 import { ReportSheet } from '../ReportSheet';
 import { SettingsShell, SettingsBar } from '../settings/SettingsShell';
 import { RoseSupportView } from '../site/RoseSupportView';
-import { appVersion, BetaInfo, isAndroidApp, loadBeta, newer, openApk } from './BetaShared';
+import { appVersion, BetaInfo, isAndroidApp, loadBeta, newer, openApk, updateLabel } from './BetaShared';
+import { useUpdateProgress } from './useUpdateProgress';
 
 export const HelpFeedbackPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const [report, setReport] = useState(false);
@@ -37,6 +38,24 @@ export const HelpFeedbackPage: React.FC<{ onBack: () => void }> = ({ onBack }) =
       </div>
       <ReportSheet open={report} onClose={() => setReport(false)} page="help_feedback" />
     </SettingsShell>
+  );
+};
+
+/** Nov 30 2026 (owner): UPDATE NOW fills up with the download % (Android app 12.0.3+), then opens the installer */
+const UpdateButton: React.FC<{ apk: string; version: string }> = ({ apk, version }) => {
+  const p = useUpdateProgress();
+  const label = updateLabel(p) || 'UPDATE NOW';
+  const pct = p.state === 'downloading' ? p.pct : p.state ? 100 : 0;
+  return (
+    <button
+      type="button"
+      onClick={() => openApk(apk, version)}
+      disabled={p.state === 'downloading'}
+      className="relative h-11 w-full overflow-hidden bg-cyan-900 text-[12px] font-extrabold tracking-[0.12em] text-white"
+    >
+      <span className="absolute inset-y-0 left-0 bg-cyan-600 transition-[width] duration-300" style={{ width: p.state ? `${pct}%` : '100%' }} />
+      <span className="relative">{label}</span>
+    </button>
   );
 };
 
@@ -74,7 +93,7 @@ export const AppUpdatePage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
         {!android && <p className="text-[12px] text-slate-500">ওয়েবে ROSE সবসময় নতুন সংস্করণে চলে। ফোনের অ্যাপ নিতে myrosebd.com/beta খুলুন।</p>}
         {android && !has && b && <p className="text-[12.5px] font-bold text-emerald-500">✓ ROSE নতুন সংস্করণে আছে।</p>}
         {has && (
-          <button type="button" onClick={() => openApk(b!.apk)} className="h-11 w-full bg-cyan-700 text-[12px] font-extrabold tracking-[0.12em] text-white">UPDATE NOW</button>
+          <UpdateButton apk={b!.apk} version={b!.version} />
         )}
         <button type="button" disabled={busy} onClick={() => void check()} className="h-10 w-full border border-slate-300 text-[11.5px] font-extrabold tracking-[0.12em] text-slate-700 dark:border-white/15 dark:text-slate-200">{busy ? 'CHECKING…' : 'CHECK FOR UPDATE'}</button>
         {android && <p className="text-[11px] text-slate-500">UPDATE NOW চাপলে APK নামবে, তারপর Install চাপুন। প্রথমবার ফোন "Install unknown apps"-এর অনুমতি চাইতে পারে।</p>}
@@ -100,7 +119,7 @@ export const UpdatePopup: React.FC = () => {
       <div className="w-full max-w-sm border border-cyan-500 bg-[#0f1a2e] p-4 text-white">
         <b className="text-[12.5px] tracking-[0.14em] text-cyan-300">NEW UPDATE · {b.version}</b>
         {b.notes && <p className="mt-2 whitespace-pre-line text-[12.5px] leading-relaxed text-slate-200">{b.notes}</p>}
-        <button type="button" onClick={() => openApk(b.apk)} className="mt-3 h-11 w-full bg-cyan-700 text-[12px] font-extrabold tracking-[0.12em]">UPDATE NOW</button>
+        <div className="mt-3"><UpdateButton apk={b.apk} version={b.version} /></div>
         {!b.force && (
           <button type="button" onClick={() => { try { localStorage.setItem('rose_update_later', b.version); } catch { /* ignore */ } setGone(true); }} className="mt-1 h-9 w-full text-[11.5px] font-bold text-slate-400">LATER</button>
         )}

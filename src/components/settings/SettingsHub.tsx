@@ -1,4 +1,5 @@
 import React from 'react';
+import { useAppUpdateBadge } from '../beta/useAppUpdateBadge';
 import { SettingsPageId, TiyaSettings, UserProfile } from '../../types/tiya';
 import { isProfilePremium } from './PremiumPage';
 import { BarGroup, SettingsBar } from './SettingsShell';
@@ -46,6 +47,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
   const groqReady = settings.providerConnections.groq?.status === 'ready';
   const connectionValue = geminiReady || groqReady ? 'FREE KEY' : isAdmin || isProfilePremium(profile) ? 'PREMIUM' : 'NO KEY';
 
+  const updateBadge = useAppUpdateBadge();
   const [myTasks, setMyTasks] = React.useState<{ total: number; done: number }>({ total: 0, done: 0 });
   React.useEffect(() => {
     if (isAdmin) return;
@@ -161,7 +163,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
             workspaceItem,
             // LOCKED (owner, Nov 30 — approved Beta-mockup): HELP & UPDATE group (components/beta/BetaPages.tsx)
             { num: '', id: 'help_feedback' as SettingsPageId, title: 'HELP & FEEDBACK', value: 'REPORT · GROUP' as string | undefined },
-            { num: '', id: 'app_update' as SettingsPageId, title: 'APP UPDATE', value: undefined as string | undefined },
+            { num: '', id: 'app_update' as SettingsPageId, title: 'APP UPDATE', value: updateBadge },
           ].filter((item) => (!only || only.includes(item.id)) && (!hide || !hide.includes(item.id)));
           const GROUPS: Array<[string, string, SettingsPageId[]]> = [
             ['ROSE · SETUP', '#22d3ee', ['about', 'connections', 'voice_language', 'phone_control']],

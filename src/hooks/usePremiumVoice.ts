@@ -139,6 +139,17 @@ export function announceLine(a: PhoneAction): string {
 }
 
 /** Nov 30 (owner): "ইউটিউবে … গান চালাও / ছাড়ো / বাজাও / শোনাও" — a request to PLAY (mic slips like "চালো", "সারো" too) */
+/** Nov 30 2026 (owner): in the ROSE Android app, hear him with Google's own speech recognizer (the same one Gboard's
+ *  voice typing uses — clear even from far away) instead of recording audio for the server */
+export function nativeSttOn(): boolean {
+  try {
+    const n = (window as unknown as { TiyaNative?: { sttStart?: unknown; sttAvailable?: () => boolean } }).TiyaNative;
+    return typeof n?.sttStart === 'function' && n.sttAvailable?.() !== false;
+  } catch {
+    return false;
+  }
+}
+
 export function wantsYoutubePlay(t: string): boolean {
   const s = t.toLowerCase();
   const yt = /ইউটিউব|ইউটুব|এউটিউব|যুটুবে|ইউ টিউব|youtube|you tube/.test(s);
@@ -251,6 +262,39 @@ export function usePremiumVoice(opts: Options) {
     if (isVoiceMuted()) {
       setState('listening');
       window.setTimeout(listenSR, 800);
+      return;
+    }
+    // Android app: Google's recognizer on the phone (NativeStt.kt), events come back as 'rose-stt'
+    if (nativeSttOn()) {
+      const n = (window as any).TiyaNative;
+      const token = { abort: () => { try { n.sttStop(); } catch { /* ignore */ } window.removeEventListener('rose-stt', onEv); } };
+      function onEv(e: Event) {
+        const d = ((e as CustomEvent).detail || {}) as { kind?: string; text?: string; code?: string };
+        if (!activeRef.current || recRef.current !== token) { window.removeEventListener('rose-stt', onEv); return; }
+        if (d.kind === 'partial') { if (d.text) voiceCaptions.setUserLive(d.text); return; }
+        window.removeEventListener('rose-stt', onEv);
+        recRef.current = null;
+        const text = (d.text || '').trim();
+        if (d.kind === 'final' && text) {
+          voiceCaptions.clearUserLive();
+          setState('thinking');
+          void answer(text);
+        } else {
+          voiceCaptions.clearUserLive();
+          // nothing heard (silence / no match): listen again; no permission → slower retry
+          window.setTimeout(listen, d.code === '9' ? 2000 : 250);
+        }
+      }
+      recRef.current = token;
+      window.addEventListener('rose-stt', onEv);
+      setState('listening');
+      try {
+        n.sttStart(LANG_CODE[optsRef.current.language] || 'bn-BD');
+      } catch {
+        token.abort();
+        recRef.current = null;
+        window.setTimeout(listen, 800);
+      }
       return;
     }
     const w = window as any;
@@ -1691,6 +1735,11 @@ export function usePremiumVoice(opts: Options) {
     }
     micRef.current = null;
     setState('connecting');
+    // Android app: Google's recognizer hears him (no mic stream of our own, so the two never fight over the mic)
+    if (nativeSttOn()) {
+      listen();
+      return;
+    }
     // open the mic once for the whole talk; if the phone does not allow it, use the speech recognizer
     // his words show live while he talks; ROSE waits 1.2 s of quiet so she never cuts him off mid-sentence
     let finalAt = 0;
@@ -1766,7 +1815,7 @@ export function usePremiumVoice(opts: Options) {
     const t0 = Date.now();
     const go = () => {
       if (!activeRef.current) return;
-      if (micRef.current || Date.now() - t0 > 3000) void answerRef.current?.(text);
+      if (micRef.current || nativeSttOn() || Date.now() - t0 > 3000) void answerRef.current?.(text);
       else window.setTimeout(go, 150);
     };
     window.setTimeout(go, 150);
