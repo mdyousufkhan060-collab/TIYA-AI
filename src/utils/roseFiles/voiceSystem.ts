@@ -35,6 +35,10 @@
  *   LOCKED (Nov 30, owner): VISITORS + FACEBOOK PIXEL (approved mockup): store.html logs visits (log_store_visit, city from
  *     api/geo.js), VisitorsTab.tsx shows store_visitor_stats in WEBSITE ADMIN › VISITORS, WORKSPACE › VISITORS and Admin ›
  *     28 SITE VISITORS · ALL (admin_site_visitors); full board PREMIUM BUSINESS only; roseFiles/visitors.ts. Do not change.
+ *   LOCKED (Nov 30, owner): TEAM IDEAS (approved mockup): edge function team-ideas (cron team-ideas-run every 5 min, his
+ *     times in team_idea_settings; team_ideas_data gathers his data; ARIN/MIRA/ZAYAN(+Google)/ROSE(admin app updates) →
+ *     NAIRA checks), TeamIdeas.tsx in WORKSPACE › TEAM IDEAS and Admin › 29; YES → team_idea_decide → TEAM LIVE job;
+ *     voice via notification 'ROSE · TEAM IDEAS', Gmail via Brevo; roseFiles/teamIdeas.ts. Do not change.
  *   LOCKED (Nov 29 9:15 PM, owner): TEAM LIVE — team works on the server (edge function rose-team + cron, agent_tasks queue,
  *     team_log); NAIRA checks every job (score/10); TeamLive.tsx = PC Team tab + phone WORKSPACE bar. Do not change.
  *   LOCKED (Nov 29 6:00 PM, owner): storyTeam.ts — stories: kind asked → MIRA writes → NAIRA checks → ROSE reads part by part;

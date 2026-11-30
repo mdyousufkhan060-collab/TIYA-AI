@@ -14,6 +14,7 @@ import { TEAM_PROMPT_BLOCK } from '../lib/agents';
 import { TEAM_REPORT } from './roseFiles/teamReport';
 import { PAGE_INBOX } from './roseFiles/pageInbox';
 import { VISITORS_INFO } from './roseFiles/visitors';
+import { TEAM_IDEAS } from './roseFiles/teamIdeas';
 import { getRoseGuide } from './roseGuides';
 import {
   ADULT_ONLY_PERSONALITIES,
@@ -297,6 +298,7 @@ export function buildTiyaSystemPrompt(
     lines.push(`\n${TEAM_REPORT}`);
     lines.push(`\n${PAGE_INBOX}`);
     lines.push(`\n${VISITORS_INFO}`);
+    lines.push(`\n${TEAM_IDEAS}`);
   }
   const parcelsContext = getTiyaParcelsContext();
   if (parcelsContext) {

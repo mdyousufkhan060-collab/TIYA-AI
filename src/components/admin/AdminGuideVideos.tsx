@@ -79,6 +79,7 @@ const GUIDE: Array<[string, string, string, string]> = [
   ['26', 'developer_tools', 'DEVELOPER TOOLS', 'Error log and technical checks.'],
   ['27', 'deletions', 'DELETE REQUESTS', 'Users who asked to delete their account (store rule).'],
   ['28', 'site_visitors', 'SITE VISITORS · ALL', 'Every shop on myrosebd.com: visitors on site now, today, 7 days and orders. Tap a shop for its full VISITORS board (sources, products, Facebook Pixel, right now).'],
+  ['29', 'team_ideas', 'TEAM IDEAS', 'The team (ARIN, MIRA, ZAYAN, NAIRA) gives you ideas 2–3 times a day from your business and site data, plus APP UPDATE ideas about ROSE itself (AI errors, reports, thumbs down) with COPY FOR CLAUDE. YES / LATER / NO.'],
 ];
 
 /** Admin > 00 ADMIN GUIDE: what every admin bar is for. */

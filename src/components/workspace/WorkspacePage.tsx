@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, Circle, Loader2 } from 'lucide-react';
 import { ChannelConnect, CourierConnect } from './BusinessConnect';
 import { supabase } from '../../lib/supabase';
+import { TeamIdeas } from '../team/TeamIdeas';
 import { SettingsBar, SettingsSelectBar, SettingsShell } from '../settings/SettingsShell';
 import { CrudConfig, CrudSection, CrudField, SingleRowForm } from './CrudSection';
 import { refreshModeContext } from '../../utils/modeContext';
@@ -429,7 +430,8 @@ type View =
   | 'grp_biz'
   | 'team'
   | 'page_inbox'
-  | 'visitors';
+  | 'visitors'
+  | 'team_ideas';
 
 const TITLES: Record<View, string> = {
   hub: 'WORKSPACE',
@@ -449,6 +451,7 @@ const TITLES: Record<View, string> = {
   team: 'TEAM LIVE',
   page_inbox: 'PAGE INBOX · LIVE',
   visitors: 'VISITORS',
+  team_ideas: 'TEAM IDEAS',
   tasks: TASKS.title,
   content: CONTENT.title,
   notes: NOTES.title,
@@ -1100,6 +1103,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
               ['team', 'MIRA · ZAYAN · ARIN · NAIRA'],
               ['page_inbox', 'COMMENTS · MIRA · YES/NO'],
               ['visitors', 'WEBSITE · PIXEL'],
+              ['team_ideas', 'NAIRA · 3 TIMES A DAY'],
             ] as Array<[View, string?]>
           ).map(([v, extra], i) => bar(String(i + 1).padStart(2, '0'), v, extra)),
         ]
@@ -1124,6 +1128,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
               ['team', 'MIRA · ZAYAN · ARIN · NAIRA'],
               ['page_inbox', 'COMMENTS · MIRA · YES/NO'],
               ['visitors', 'WEBSITE · PIXEL'],
+              ['team_ideas', 'NAIRA · 3 TIMES A DAY'],
             ] as Array<[View, string?]>
           ).map(([v, extra], i) => bar(String(i + 1).padStart(2, '0'), v, extra)),
         ];
@@ -1168,6 +1173,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
                 ['team', 'MIRA · ZAYAN · ARIN · NAIRA'],
               ['page_inbox', 'COMMENTS · MIRA · YES/NO'],
               ['visitors', 'WEBSITE · PIXEL'],
+              ['team_ideas', 'NAIRA · 3 TIMES A DAY'],
               ] as Array<[View, string?]>
             ).map(([v, extra], i) => bar(String(i + 1).padStart(2, '0'), v, extra))}
           </div>
@@ -1241,6 +1247,8 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
   else if (view === 'page_inbox') body = <PageInbox userId={userId} onOpenRules={() => setView('biz_ai')} />;
   // LOCKED (Nov 30): VISITORS (approved mockup) — the shop's visitor board, same page as WEBSITE ADMIN → VISITORS
   else if (view === 'visitors') body = <StorePanel userId={userId} startTab="visitors" />;
+  // LOCKED (Nov 30): TEAM IDEAS (approved mockup) — the team's ideas 2–3 times a day, YES / LATER / NO (TeamIdeas.tsx)
+  else if (view === 'team_ideas') body = <TeamIdeas userId={userId} />;
   else if (view === 'store') body = <StorePanel userId={userId} />;
   else if (view === 'rose_support') body = <AdminBrandPage />;
   else if (view === 'profile') body = <SiteProfile userId={userId} />;

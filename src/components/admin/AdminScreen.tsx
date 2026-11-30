@@ -34,6 +34,7 @@ import { TeamChecklist } from '../settings/TeamChecklist';
 import { AdminVideosPage, AdminGuidePage } from './AdminGuideVideos';
 import { AdminWebsiteBuilderDemo } from './AdminWebsiteBuilderDemo';
 import { AllSiteVisitors } from '../workspace/VisitorsTab';
+import { AdminTeamIdeas } from '../team/TeamIdeas';
 import { AdminWebsiteAccessPage } from './AdminWebsiteAccessPage';
 import { AdminSmsPage } from './AdminSmsPage';
 import { AdminBrandCard, AdminBrandPage, AdminSiteSwitchesPage } from './AdminBrandPage';
@@ -57,6 +58,7 @@ type AdminView =
   | 'system_logs'
   | 'deletions'
   | 'site_visitors'
+  | 'team_ideas'
   | 'dev_profile'
   | 'businesses'
   | 'team_activity'
@@ -698,6 +700,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
               notify_all: '16 Notify All',
               deletions: '27 Delete Requests',
               site_visitors: '28 Site Visitors · All',
+              team_ideas: '29 Team Ideas',
               dev_profile: '22 Developers',
               businesses: '14 Businesses',
               team_activity: '23 Team Activity',
@@ -775,8 +778,9 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
                     row('27', 'DELETE REQUESTS', 'deletions', H.Trash2, '#f87171', undefined, 'admin-bar-deletions'),
                   ]} />
                   {/* LOCKED (owner, Nov 30): every shop's visitors in one list (VisitorsTab.tsx → AllSiteVisitors) */}
-                  <AdminHubGroup title="SITES · LIVE" color="#38bdf8" rows={[
+                  <AdminHubGroup title="LIVE · IDEAS" color="#38bdf8" rows={[
                     row('28', 'SITE VISITORS · ALL', 'site_visitors', H.Eye, '#38bdf8', 'EVERY SHOP', 'admin-bar-site-visitors'),
+                    row('29', 'TEAM IDEAS', 'team_ideas', H.Bot, '#c084fc', 'APP UPDATES TOO', 'admin-bar-team-ideas'),
                   ]} />
                 </>
               );
@@ -886,6 +890,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         {view === 'videos' && <AdminVideosPage />}
         {view === 'website_builder' && <AdminWebsiteBuilderDemo />}
         {view === 'site_visitors' && <AllSiteVisitors />}
+        {view === 'team_ideas' && <AdminTeamIdeas />}
         {view === 'website_access' && <AdminWebsiteAccessPage />}
         {view === 'admin_sms' && <AdminSmsPage />}
         {view === 'brand' && <AdminBrandPage />}

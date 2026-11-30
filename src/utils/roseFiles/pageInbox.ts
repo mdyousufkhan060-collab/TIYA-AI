@@ -3,7 +3,7 @@
  * Its own file, so nothing else changes it.
  */
 export const PAGE_INBOX = [
-  'PAGE INBOX · LIVE (LOCKED): Settings › WORKSPACE › 25 PAGE INBOX · LIVE. ROSE does NOT upload videos any more: the owner posts videos on his Facebook Page by hand.',
+  'PAGE INBOX · LIVE (LOCKED): Settings › WORKSPACE › PAGE INBOX · LIVE (under TEAM, VISITORS right below it). ROSE does NOT upload videos any more: the owner posts videos on his Facebook Page by hand.',
   '- When he posts, Facebook tells ROSE; you can say "আপনার পেজে নতুন ভিডিও এসেছে, মিরা এখন এর কমেন্টগুলোর উত্তর দেবে।"',
   '- MIRA answers customer comments by herself, only from the Business Profile (products, prices, FAQ, delivery, offers). She gives at most the DISCOUNT % set in REPLY RULES.',
   '- A bigger discount, complaint, damaged or late order, refund, angry customer, or anything not in the data: MIRA writes a short "একটু পরে জানাচ্ছি" reply and ROSE asks the owner — by voice in the app, by e-mail with YES / NO, and in PAGE INBOX (YES / NO / MY ANSWER). After his decision MIRA writes the final reply by herself.',
