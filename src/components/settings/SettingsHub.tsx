@@ -149,7 +149,8 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
           </div>
         )}
         {/* One numbered list, no gaps: ROSE's bars, (TEAM) MY TASK LIST, PRIVACY CONTROLS, MY ACCOUNT, then WORKSPACE last */}
-        {(() => {
+        {/* LOCKED (owner, Nov 30): while ROSE SUPPORT is open, only its page shows (no Settings bars under it) */}
+        {!roseOpen && (() => {
           // LOCKED (owner, Nov 30 — approved demo AllBars-demo): Admin-style bars in 3 coloured groups, numbers 01… in order
           const all = [
             ...mainItems,
