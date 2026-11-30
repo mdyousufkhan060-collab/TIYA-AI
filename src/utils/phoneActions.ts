@@ -738,11 +738,11 @@ export async function executePhoneAction(
     }
   }
   // "ROSE Access চালু করো" → Android opens the accessibility setting for ROSE
-  if (action.action === 'open_app' && /(rose[\s_-]*access|accessibility|এক্সেস|অ্যাক্সেস|অ্যাকসেস)/i.test(action.app)) {
+  if (action.action === 'open_app' && /(rose[\s_-]*access|accessibility|এক্সেস|অ্যাক্সেস|অ্যাকসেস|এক্সেসিবিলিটি)/i.test(action.app)) {
     if (!nativeBridge) return { success: false, via: 'unsupported', messageBn: 'ROSE Access শুধু ROSE Android অ্যাপে চালু করা যায়।' };
     try {
       await nativeBridge.run(JSON.stringify({ action: 'request_permission', permission: 'tiya_accessibility' }));
-      return { success: true, via: 'android_native', messageBn: 'ROSE Access-এর সেটিং খুলেছে। ROSE চালু করে ফিরে আসো।' };
+      return { success: true, via: 'android_native', messageBn: 'Accessibility পেজ সামনে খুলে দিয়েছি। ROSE লেখা বাটনে চাপ দিন (Installed apps বা Downloaded apps-এর নিচে), Use ROSE চালু করে Allow দিন, তারপর ফিরে আসুন।' };
     } catch {
       return { success: false, via: 'android_native', messageBn: 'ROSE Access-এর সেটিং খোলা গেল না।' };
     }
