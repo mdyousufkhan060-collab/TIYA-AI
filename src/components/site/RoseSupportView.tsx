@@ -12,12 +12,17 @@
 import React from 'react';
 import { ROSE_CONTACT as C, bdIntl } from '../../utils/roseContact';
 import { useDevelopers } from './DevelopersPage';
+import { loadBeta } from '../beta/BetaShared';
 
 const ACC = ['#db2777', '#0d9488', '#2563eb', '#d97706'];
 const digits = (s: string) => s.replace(/[^\d]/g, '');
 const site = (u: string) => (/^https?:\/\//i.test(u) ? u : `https://${u}`);
 
 export const RoseSupportView: React.FC = () => {
+  const [group, setGroup] = React.useState('');
+  React.useEffect(() => {
+    void loadBeta().then((b) => setGroup(b.group)).catch(() => null);
+  }, []);
   const devs = useDevelopers();
   const callNo = C.phones[0];
   const waNo = C.phones[1] || C.phones[0];
@@ -82,6 +87,12 @@ export const RoseSupportView: React.FC = () => {
         );
       })}
       {!devs && <p style={{ textAlign: 'center', fontSize: 12, color: '#94a3b8' }}>Loading…</p>}
+      {/* LOCKED (owner, Nov 30 — approved Beta-mockup): the Messenger tester group, only when its link is set in Admin › 24 BETA & UPDATE */}
+      {group && (
+        <a href={group} target="_blank" rel="noreferrer" style={{ display: 'block', textAlign: 'center', background: '#2563eb', color: '#fff', borderRadius: 12, padding: '13px 10px', fontWeight: 800, fontSize: 12.5, letterSpacing: '.06em', textDecoration: 'none' }}>
+          👥 JOIN ROSE BETA TESTERS (MESSENGER) ›
+        </a>
+      )}
     </div>
   );
 };

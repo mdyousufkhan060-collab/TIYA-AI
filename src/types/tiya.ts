@@ -303,7 +303,9 @@ export type SettingsPageId =
   | 'privacy_controls'
   | 'my_account'
   | 'workspace'
-  | 'team_list';
+  | 'team_list'
+  | 'help_feedback'
+  | 'app_update';
 
 export interface UserProfile {
   id: string;

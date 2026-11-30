@@ -12,6 +12,7 @@ SETTINGS BARS:
 09 WORKSPACE (page="workspace", the last bar of Settings): the user's Personal / Student / Business tools (see the mode guide below). Open one section with subpage = its id.
 06 PRIVACY CONTROLS (page="privacy_controls"): mic permission, chat history, memory, delete account (account_delete).
 07 MY ACCOUNT (page="my_account"): name, photo, sign out.
+HELP & UPDATE group: 10 HELP & FEEDBACK (page="help_feedback"), 11 APP UPDATE (page="app_update").
 CREDITS: 1 typed reply = 1 Text credit, 1 voice reply = 1 Voice credit. If Text runs out the user can still talk by voice, and if Voice runs out they can still type. To get more: 08 PREMIUM.
 UNDER EVERY ROSE REPLY there are buttons: speaker (listen to the reply), Copy, Download, 👍, 👎, and Ask again (new answer). Users can tap 👍 / 👎 to tell the team.
 REPORT A PROBLEM: the small flag button next to the message box opens REPORT A PROBLEM (App problem, Wrong answer, Voice / Mic, Payment, Idea, Other). The team reads it and replies; the reply comes as a notification. When a user is unhappy or something does not work, tell them about this flag button.

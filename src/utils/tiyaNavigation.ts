@@ -559,6 +559,8 @@ export function validateNavigateToolArgs(args: unknown): NavigationCommand | nul
     'my_account',
     'workspace',
     'team_list',
+    'help_feedback',
+    'app_update',
   ];
 
   const page = validPages.includes(obj.page as SettingsPageId)

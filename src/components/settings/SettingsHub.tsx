@@ -158,11 +158,15 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
             { num: '', id: 'privacy_controls' as SettingsPageId, title: 'PRIVACY CONTROLS', value: undefined as string | undefined },
             { num: '', id: 'my_account' as SettingsPageId, title: 'MY ACCOUNT', value: userEmail || undefined },
             workspaceItem,
+            // LOCKED (owner, Nov 30 — approved Beta-mockup): HELP & UPDATE group (components/beta/BetaPages.tsx)
+            { num: '', id: 'help_feedback' as SettingsPageId, title: 'HELP & FEEDBACK', value: 'REPORT · GROUP' as string | undefined },
+            { num: '', id: 'app_update' as SettingsPageId, title: 'APP UPDATE', value: undefined as string | undefined },
           ].filter((item) => (!only || only.includes(item.id)) && (!hide || !hide.includes(item.id)));
           const GROUPS: Array<[string, string, SettingsPageId[]]> = [
             ['ROSE · SETUP', '#22d3ee', ['about', 'connections', 'voice_language', 'phone_control']],
             ['MY DATA', '#fbbf24', ['chats_memory', 'team_list', 'privacy_controls', 'my_account']],
             ['PLAN & WORK', '#f472b6', ['premium', 'workspace']],
+            ['HELP & UPDATE', '#34d399', ['help_feedback', 'app_update']],
           ];
           let n = 0;
           return (

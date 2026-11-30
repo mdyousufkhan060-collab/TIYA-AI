@@ -47,6 +47,7 @@ import { AdminDeletionRequestsPage, AdminOverviewTiles } from './AdminSystemPage
 import { AdminAiKeyPage } from './AdminAiKeyPage';
 import { AdminAppYearly } from '../premium/AdminAppYearly';
 import { AdminExtSites } from '../premium/ConnectSites';
+import { AdminBeta } from '../beta/BetaPages';
 import { AdminHubGroup as HubGroupBase, HUB_ICONS, type HubRow } from './AdminHubList';
 import { AdminSiteStudio } from './AdminSiteStudio';
 import { AdminSupportOpen } from '../workspace/StorePanel';
@@ -77,6 +78,7 @@ type AdminView =
   | 'plans'
   | 'gifts'
   | 'app_yearly'
+  | 'beta'
   | 'ext_sites'
   | 'ext_code'
   | 'ext_pixel'
@@ -721,9 +723,10 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
               income: '02 Income',
               logins: '06 Login Activity',
               notify_all: '14 Notify All',
-              deletions: '25 Delete Requests',
-              site_visitors: '26 Site Visitors · All',
-              team_ideas: '27 Team Ideas',
+              deletions: '26 Delete Requests',
+              site_visitors: '27 Site Visitors · All',
+              team_ideas: '28 Team Ideas',
+              beta: '24 Beta & Update',
               dev_profile: '20 Developers',
               businesses: '12 Businesses',
               team_activity: '21 Team Activity',
@@ -824,13 +827,15 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
                     row('21', 'TEAM ACTIVITY', 'team_activity', H.Users, '#60a5fa', undefined, 'admin-bar-team'),
                     row('22', 'IMTIAZ LIST', 'team_list', H.ClipboardCheck, '#5eead4', 'PC & APP', 'admin-bar-team-list'),
                     row('23', 'STORE READINESS', 'store', H.CircleCheck, '#4ade80', 'ROSE APP · PLAY · MS', 'admin-bar-store'),
-                    { no: '24', title: 'DEVELOPER TOOLS', icon: H.Wrench, color: '#94a3b8', onClick: () => { setDevSubpage(null); go('developer_tools'); }, testId: 'admin-developer-tools-btn' },
-                    row('25', 'DELETE REQUESTS', 'deletions', H.Trash2, '#f87171', undefined, 'admin-bar-deletions'),
+                    // LOCKED (owner, Nov 30): APK version / link / notes / tester group (components/beta/BetaPages.tsx)
+                    row('24', 'BETA & UPDATE', 'beta', H.PlaySquare, '#22d3ee', 'APK · TESTERS', 'admin-bar-beta'),
+                    { no: '25', title: 'DEVELOPER TOOLS', icon: H.Wrench, color: '#94a3b8', onClick: () => { setDevSubpage(null); go('developer_tools'); }, testId: 'admin-developer-tools-btn' },
+                    row('26', 'DELETE REQUESTS', 'deletions', H.Trash2, '#f87171', undefined, 'admin-bar-deletions'),
                   ]} />
                   {/* LOCKED (owner, Nov 30): every shop's visitors in one list (VisitorsTab.tsx → AllSiteVisitors) */}
                   <AdminHubGroup title="LIVE · IDEAS" color="#38bdf8" rows={[
-                    row('26', 'SITE VISITORS · ALL', 'site_visitors', H.Eye, '#38bdf8', 'EVERY SHOP', 'admin-bar-site-visitors'),
-                    row('27', 'TEAM IDEAS', 'team_ideas', H.Bot, '#c084fc', 'APP UPDATES TOO', 'admin-bar-team-ideas'),
+                    row('27', 'SITE VISITORS · ALL', 'site_visitors', H.Eye, '#38bdf8', 'EVERY SHOP', 'admin-bar-site-visitors'),
+                    row('28', 'TEAM IDEAS', 'team_ideas', H.Bot, '#c084fc', 'APP UPDATES TOO', 'admin-bar-team-ideas'),
                   ]} />
                 </>
               );
@@ -932,6 +937,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         {view === 'payments' && <AdminPaymentsPage onCountChange={setPendingPayments} />}
         {view === 'plans' && <AdminPlansPage />}
         {view === 'gifts' && <AdminGiftCodesPage />}
+        {view === 'beta' && <AdminBeta />}
         {view === 'app_yearly' && <AdminAppYearly mode="yearly" onPendingChange={setYearlyPending} />}
         {view === 'lifetime_gifts' && <AdminAppYearly mode="gifts" />}
         {view === 'ext_sites' && <AdminExtSites mode="sites" />}

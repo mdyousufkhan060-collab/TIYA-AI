@@ -55,6 +55,7 @@ import {
 } from './utils/motivation';
 import { useTiyaLiveVoice } from './hooks/useTiyaLiveVoice';
 import { pingCommunity } from './components/site/RoseCommunity';
+import { AppUpdatePage, HelpFeedbackPage, UpdatePopup } from './components/beta/BetaPages';
 import { usePremiumVoice } from './hooks/usePremiumVoice';
 import { TeamChecklist } from './components/settings/TeamChecklist';
 import { SettingsShell } from './components/settings/SettingsShell';
@@ -2145,6 +2146,8 @@ export default function App() {
           : 'flex min-h-[100dvh] w-full items-center justify-center gap-4 bg-[#05070B] pc:p-3'
       } ${settings.reduceMotion ? 'reduce-motion' : ''}`}
     >
+      {/* LOCKED (owner, Nov 30): new APK pop-up on Android (components/beta/BetaPages.tsx) */}
+      <UpdatePopup />
       {openingAdmin && session?.user && (
         <div className="fixed inset-0 z-[55] grid place-items-center bg-[#f3f5f9]" aria-label="Opening store admin">
           <span className="h-8 w-8 animate-spin rounded-full border-[3px] border-emerald-600 border-t-transparent" />
@@ -2534,6 +2537,14 @@ export default function App() {
                   setSettingsSubpage(null);
                 }}
               />
+            )}
+
+            {/* LOCKED (owner, Nov 30): HELP & FEEDBACK and APP UPDATE (components/beta/BetaPages.tsx) */}
+            {activeTab === 'settings' && settingsPage === 'help_feedback' && (
+              <HelpFeedbackPage onBack={() => { setSettingsPage('hub'); setSettingsSubpage(null); }} />
+            )}
+            {activeTab === 'settings' && settingsPage === 'app_update' && (
+              <AppUpdatePage onBack={() => { setSettingsPage('hub'); setSettingsSubpage(null); }} />
             )}
 
             {activeTab === 'settings' && settingsPage === 'privacy_controls' && (

@@ -1,0 +1,163 @@
+/**
+ * LOCKED (owner MD YOUSUF KHAN, Nov 30 2026 — approved Beta-mockup):
+ * - HelpFeedbackPage: Settings › 10 HELP & FEEDBACK — REPORT A PROBLEM (same sheet as the chat ⚑), JOIN TESTER GROUP
+ *   (Messenger, link from Admin), ROSE SUPPORT (call / WhatsApp).
+ * - AppUpdatePage: Settings › 11 APP UPDATE — this phone's version, the newest one, WHAT'S NEW, UPDATE NOW / CHECK.
+ * - UpdatePopup: once per new version, when ROSE opens on Android and a newer APK is set in Admin (LATER hidden if urgent).
+ * - AdminBeta: Admin › BETA & UPDATE — version, APK link, notes, urgent, tester group link + numbers.
+ * Its own file, so nothing else changes it.
+ */
+import React, { useCallback, useEffect, useState } from 'react';
+import { supabase } from '../../lib/supabase';
+import { ReportSheet } from '../ReportSheet';
+import { SettingsShell, SettingsBar } from '../settings/SettingsShell';
+import { RoseSupportView } from '../site/RoseSupportView';
+import { appVersion, BetaInfo, isAndroidApp, loadBeta, newer, openApk } from './BetaShared';
+
+export const HelpFeedbackPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
+  const [report, setReport] = useState(false);
+  const [support, setSupport] = useState(false);
+  const [b, setB] = useState<BetaInfo | null>(null);
+  useEffect(() => { void loadBeta().then(setB); }, []);
+  return (
+    <SettingsShell title="HELP & FEEDBACK" onBack={onBack}>
+      <div className="space-y-1.5 pb-4">
+        <SettingsBar badge="01" title="REPORT A PROBLEM" value="SCREEN · PHONE" onClick={() => setReport(true)} testId="help-report" />
+        <p className="px-1 pb-1 text-[11px] text-slate-500 dark:text-slate-400">লিখে পাঠান — সরাসরি ROSE টিমের কাছে যায়, উত্তর নোটিফিকেশনে আসে।</p>
+        {b?.group ? (
+          <>
+            <SettingsBar badge="02" title="JOIN TESTER GROUP" value="MESSENGER" onClick={() => { window.location.href = b.group; }} testId="help-group" />
+            <p className="px-1 pb-1 text-[11px] text-slate-500 dark:text-slate-400">ROSE Beta Testers BD — গ্রুপে সবাই আপনার নাম দেখতে পাবে।</p>
+          </>
+        ) : (
+          <p className="px-1 pb-1 text-[11px] text-slate-500 dark:text-slate-400">টেস্টার গ্রুপ শিগগির আসছে।</p>
+        )}
+        <SettingsBar badge={b?.group ? '03' : '02'} title="ROSE SUPPORT" value="CALL · WHATSAPP" onClick={() => setSupport((v) => !v)} testId="help-support" />
+        {support && <RoseSupportView />}
+      </div>
+      <ReportSheet open={report} onClose={() => setReport(false)} page="help_feedback" />
+    </SettingsShell>
+  );
+};
+
+export const AppUpdatePage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
+  const [b, setB] = useState<BetaInfo | null>(null);
+  const [busy, setBusy] = useState(false);
+  const mine = appVersion();
+  const android = isAndroidApp();
+  const check = useCallback(async () => {
+    setBusy(true);
+    setB(await loadBeta());
+    setBusy(false);
+  }, []);
+  useEffect(() => { void check(); }, [check]);
+  const has = Boolean(b?.version && android && newer(b.version, mine || '0'));
+  return (
+    <SettingsShell title="APP UPDATE" onBack={onBack}>
+      <div className="space-y-3 pb-4">
+        <div className="grid grid-cols-2 gap-2 text-center">
+          <div className="border border-slate-300 py-3 dark:border-white/15">
+            <b className="block text-lg text-cyan-500">{android ? mine || '—' : 'WEB'}</b>
+            <span className="text-[10px] font-bold tracking-[0.12em] text-slate-500">THIS PHONE</span>
+          </div>
+          <div className="border border-slate-300 py-3 dark:border-white/15">
+            <b className="block text-lg" style={{ color: has ? '#fbbf24' : '#34d399' }}>{b?.version || '—'}</b>
+            <span className="text-[10px] font-bold tracking-[0.12em] text-slate-500">NEWEST</span>
+          </div>
+        </div>
+        {b?.notes && (
+          <div className="border-l-4 border-cyan-500 bg-cyan-500/10 px-3 py-2 text-[12.5px] leading-relaxed text-slate-700 dark:text-slate-200">
+            <b className="text-[11px] tracking-[0.12em] text-cyan-600 dark:text-cyan-300">WHAT&apos;S NEW</b>
+            <p className="mt-1 whitespace-pre-line">{b.notes}</p>
+          </div>
+        )}
+        {!android && <p className="text-[12px] text-slate-500">ওয়েবে ROSE সবসময় নতুন সংস্করণে চলে। ফোনের অ্যাপ নিতে myrosebd.com/beta খুলুন।</p>}
+        {android && !has && b && <p className="text-[12.5px] font-bold text-emerald-500">✓ ROSE নতুন সংস্করণে আছে।</p>}
+        {has && (
+          <button type="button" onClick={() => openApk(b!.apk)} className="h-11 w-full bg-cyan-700 text-[12px] font-extrabold tracking-[0.12em] text-white">UPDATE NOW</button>
+        )}
+        <button type="button" disabled={busy} onClick={() => void check()} className="h-10 w-full border border-slate-300 text-[11.5px] font-extrabold tracking-[0.12em] text-slate-700 dark:border-white/15 dark:text-slate-200">{busy ? 'CHECKING…' : 'CHECK FOR UPDATE'}</button>
+        {android && <p className="text-[11px] text-slate-500">UPDATE NOW চাপলে APK নামবে, তারপর Install চাপুন। প্রথমবার ফোন "Install unknown apps"-এর অনুমতি চাইতে পারে।</p>}
+      </div>
+    </SettingsShell>
+  );
+};
+
+/** shown when ROSE (Android) opens and a newer APK is set; LATER hides it until the next version (not when urgent) */
+export const UpdatePopup: React.FC = () => {
+  const [b, setB] = useState<BetaInfo | null>(null);
+  const [gone, setGone] = useState(false);
+  useEffect(() => {
+    if (!isAndroidApp()) return;
+    void loadBeta().then(setB);
+  }, []);
+  if (!b || gone || !b.version || !b.apk || !newer(b.version, appVersion() || '0')) return null;
+  let skipped = '';
+  try { skipped = localStorage.getItem('rose_update_later') || ''; } catch { /* ignore */ }
+  if (!b.force && skipped === b.version) return null;
+  return (
+    <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/60 p-4 sm:items-center" data-testid="update-popup">
+      <div className="w-full max-w-sm border border-cyan-500 bg-[#0f1a2e] p-4 text-white">
+        <b className="text-[12.5px] tracking-[0.14em] text-cyan-300">NEW UPDATE · {b.version}</b>
+        {b.notes && <p className="mt-2 whitespace-pre-line text-[12.5px] leading-relaxed text-slate-200">{b.notes}</p>}
+        <button type="button" onClick={() => openApk(b.apk)} className="mt-3 h-11 w-full bg-cyan-700 text-[12px] font-extrabold tracking-[0.12em]">UPDATE NOW</button>
+        {!b.force && (
+          <button type="button" onClick={() => { try { localStorage.setItem('rose_update_later', b.version); } catch { /* ignore */ } setGone(true); }} className="mt-1 h-9 w-full text-[11.5px] font-bold text-slate-400">LATER</button>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export const AdminBeta: React.FC = () => {
+  const [f, setF] = useState<BetaInfo>({ version: '', apk: '', notes: '', force: false, group: '' });
+  const [st, setSt] = useState<Record<string, number> | null>(null);
+  const [msg, setMsg] = useState('');
+  useEffect(() => {
+    void loadBeta().then((b) => {
+      setF(b);
+      void supabase.rpc('admin_beta_stats', { p_version: b.version }).then(({ data }) => setSt((data as Record<string, number>) || null));
+    });
+  }, []);
+  const save = async () => {
+    if (f.apk && !/^https:\/\/\S+$/.test(f.apk)) return setMsg('APK link must start with https://');
+    if (f.group && !/^https:\/\/\S+$/.test(f.group)) return setMsg('Group link must start with https://');
+    const now = new Date().toISOString();
+    const rows = [
+      { key: 'beta_version', value: f.version.trim(), updated_at: now },
+      { key: 'beta_apk_url', value: f.apk.trim(), updated_at: now },
+      { key: 'beta_notes', value: f.notes, updated_at: now },
+      { key: 'beta_force', value: f.force, updated_at: now },
+      { key: 'tester_group_url', value: f.group.trim(), updated_at: now },
+    ];
+    const { error } = await supabase.from('site_settings').upsert(rows);
+    setMsg(error ? error.message : 'SAVED ✓ — every ROSE app sees it now.');
+  };
+  const inp = 'h-10 w-full border border-slate-300 bg-white px-3 text-[13px] text-slate-900 dark:border-white/15 dark:bg-[#0b1220] dark:text-white';
+  const lbl = 'mb-1 mt-2 block text-[10.5px] font-bold tracking-[0.14em] text-slate-500 dark:text-slate-400';
+  return (
+    <div className="space-y-1 pb-6">
+      {st && (
+        <div className="mb-2 grid grid-cols-4 gap-1.5 text-center text-[9.5px] font-bold text-slate-500">
+          {([['DOWNLOADS', st.downloads, '#22d3ee'], ['REPORTS OPEN', st.reports_open, '#f87171'], ['ON THIS VERSION', st.on_version, '#34d399'], ['ANDROID USERS', st.android_users, '#a78bfa']] as Array<[string, number, string]>).map(([t, n, c]) => (
+            <div key={t} className="border border-slate-300 py-2 dark:border-white/15"><b className="block text-[17px]" style={{ color: c }}>{n ?? 0}</b>{t}</div>
+          ))}
+        </div>
+      )}
+      <span className={lbl}>NEWEST VERSION (e.g. 1.0.3)</span>
+      <input className={inp} value={f.version} onChange={(e) => setF({ ...f, version: e.target.value })} />
+      <span className={lbl}>APK LINK (Hostinger)</span>
+      <input className={inp} placeholder="https://www.myrosebd.com/beta/rose-1.0.3.apk" value={f.apk} onChange={(e) => setF({ ...f, apk: e.target.value })} />
+      <span className={lbl}>WHAT&apos;S NEW (users see it)</span>
+      <textarea className={inp + ' h-24 py-2'} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} />
+      <label className="mt-2 flex items-center gap-2 text-[12.5px] font-bold text-slate-800 dark:text-slate-100">
+        <input type="checkbox" checked={f.force} onChange={(e) => setF({ ...f, force: e.target.checked })} /> URGENT UPDATE (no LATER button)
+      </label>
+      <span className={lbl}>MESSENGER TESTER GROUP LINK</span>
+      <input className={inp} placeholder="https://m.me/j/..." value={f.group} onChange={(e) => setF({ ...f, group: e.target.value })} />
+      <button type="button" onClick={() => void save()} className="mt-3 h-10 w-full bg-emerald-700 text-[11.5px] font-extrabold tracking-[0.12em] text-white">SAVE</button>
+      {msg && <p className="text-[12px] font-bold text-teal-600 dark:text-teal-300">{msg}</p>}
+      <p className="pt-2 text-[11px] text-slate-500">নতুন APK বানানো হলে: Hostinger-এ ফাইল রাখুন → এখানে নম্বর আর লিংক দিয়ে SAVE। সবার ROSE অ্যাপে UPDATE দেখাবে। গ্রুপের লিংক দিলে HELP & FEEDBACK, ROSE SUPPORT আর /beta পাতায় JOIN বোতাম আসবে।</p>
+    </div>
+  );
+};

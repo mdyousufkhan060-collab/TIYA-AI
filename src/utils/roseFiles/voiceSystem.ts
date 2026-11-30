@@ -34,7 +34,7 @@
  *     writes the final reply) + hooks/useOwnerAlerts.ts (ROSE says alerts) + roseFiles/pageInbox.ts. Do not change.
  *   LOCKED (Nov 30, owner): VISITORS + FACEBOOK PIXEL (approved mockup): store.html logs visits (log_store_visit, city from
  *     api/geo.js), VisitorsTab.tsx shows store_visitor_stats in WEBSITE ADMIN › VISITORS, WORKSPACE › VISITORS and Admin ›
- *     26 SITE VISITORS · ALL (admin_site_visitors); full board PREMIUM BUSINESS only; roseFiles/visitors.ts. Do not change.
+ *     27 SITE VISITORS · ALL (admin_site_visitors); full board PREMIUM BUSINESS only; roseFiles/visitors.ts. Do not change.
  *   LOCKED (Nov 30, owner): ONE BAR LOOK everywhere (approved demo AllBars-demo): SettingsBar / Toggle / Select bars and
  *     the Admin rows all use .rose-bar (index.css: coloured edge, number, square glowing icon, corners); group titles
  *     .rose-grp (Settings: ROSE · SETUP, MY DATA, PLAN & WORK; WORKSPACE groups); ☀️/🌙 switch (hooks/usePanelLight)

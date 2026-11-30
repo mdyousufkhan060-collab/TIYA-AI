@@ -12,6 +12,8 @@ const DevelopersPage = lazy(() => import('./components/site/DevelopersPage'));
 const StartStorePage = lazy(() => import('./components/site/StartStorePage'));
 const DemoAdminPage = lazy(() => import('./components/site/DemoAdminPage'));
 const RoseSupportPage = lazy(() => import('./components/site/RoseSupportPage'));
+// LOCKED (owner, Nov 30): myrosebd.com/beta — ROSE Android APK download
+const BetaPage = lazy(() => import('./components/site/BetaPage').then((m) => ({ default: m.BetaPage })));
 
 /**
  * myrosebd.com shows the public website; the app lives at /app.
@@ -39,6 +41,7 @@ const isDevelopersPage = window.location.pathname.startsWith('/developers');
 const isSupportPage = window.location.pathname.startsWith('/rose-support');
 /** The demo shops' admin: the same WEBSITE ADMIN as real shops, on sample data */
 const isDemoAdmin = window.location.pathname.startsWith('/demo-admin');
+const isBetaPage = /^\/beta\/?$/.test(window.location.pathname);
 /** Store sign-up from a demo: /start, or a Google login coming back while a store sign-up is open. */
 const isStartPage = (() => {
   try {
@@ -53,7 +56,11 @@ const isStartPage = (() => {
 })();
 
 createRoot(document.getElementById('root')!).render(
-  isDemoAdmin ? (
+  isBetaPage ? (
+    <Suspense fallback={<div style={{ background: '#05070d', height: '100dvh' }} />}>
+      <BetaPage />
+    </Suspense>
+  ) : isDemoAdmin ? (
     <Suspense fallback={<div style={{ background: '#05070B', height: '100dvh' }} />}>
       <DemoAdminPage />
     </Suspense>

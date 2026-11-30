@@ -1,0 +1,41 @@
+/**
+ * LOCKED (owner MD YOUSUF KHAN, Nov 30 2026 — approved Beta-mockup): myrosebd.com/beta — download the ROSE Android APK
+ * (version / link from Admin › BETA & UPDATE), install steps in Bangla, tester group and problem report.
+ * Its own file, so nothing else changes it.
+ */
+import React, { useEffect, useState } from 'react';
+import { BetaInfo, loadBeta, openApk } from '../beta/BetaShared';
+
+export const BetaPage: React.FC = () => {
+  const [b, setB] = useState<BetaInfo | null>(null);
+  useEffect(() => { void loadBeta().then(setB); document.title = 'ROSE BETA · Android'; }, []);
+  return (
+    <div className="min-h-screen bg-[#05070d] text-slate-100">
+      <header className="flex items-center gap-3 border-b border-white/10 px-5 py-3">
+        <a href="/" className="flex items-center gap-2"><img src="/icon-192.png" alt="ROSE" className="h-8 w-8 rounded-full" /><b className="tracking-[0.3em]">ROSE</b></a>
+        <span className="ml-auto text-[11px] font-bold tracking-[0.2em] text-pink-300">BETA</span>
+      </header>
+      <main className="mx-auto max-w-xl px-5 py-10">
+        <p className="text-xs font-bold tracking-[0.3em] text-pink-300">ROSE BETA · ANDROID</p>
+        <h1 className="mt-2 text-3xl font-extrabold">ফোনে ROSE চালিয়ে দেখুন</h1>
+        <p className="mt-2 text-sm text-slate-400">{b?.version ? `Version ${b.version}` : 'নতুন সংস্করণ শিগগির আসছে'}</p>
+        {b?.apk ? (
+          <button type="button" onClick={() => openApk(b.apk)} className="mt-6 h-14 w-full rounded-lg bg-pink-700 text-sm font-extrabold tracking-[0.14em] text-white">DOWNLOAD ROSE APK</button>
+        ) : (
+          <p className="mt-6 rounded-lg border border-white/10 p-4 text-sm text-slate-300">APK এখনো দেওয়া হয়নি। একটু পরে আবার দেখুন।</p>
+        )}
+        {b?.notes && <p className="mt-4 whitespace-pre-line rounded-lg border border-white/10 p-3 text-[13px] text-slate-300"><b className="text-cyan-300">WHAT&apos;S NEW</b><br />{b.notes}</p>}
+        <ol className="mt-6 list-decimal space-y-2 pl-5 text-[14px] text-slate-200">
+          <li><b>DOWNLOAD ROSE APK</b> চাপুন, ফাইলটা নামতে দিন।</li>
+          <li>ফাইলটা খুলুন। ফোন জিজ্ঞেস করলে <b>Unknown apps / এই উৎস থেকে Install</b> — Allow দিন।</li>
+          <li><b>Install</b> চাপুন, তারপর ROSE খুলে Google দিয়ে লগইন করুন।</li>
+          <li>নতুন সংস্করণ এলে ROSE নিজেই জানাবে (Settings › APP UPDATE)।</li>
+        </ol>
+        <p className="mt-5 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-[13px] text-amber-200">⚠️ এটা পরীক্ষামূলক সংস্করণ — কিছু জিনিস ঠিকমতো না-ও চলতে পারে। সমস্যা হলে ROSE › Settings › HELP & FEEDBACK › REPORT A PROBLEM থেকে জানান।</p>
+        {b?.group && (
+          <a href={b.group} className="mt-5 flex h-12 w-full items-center justify-center rounded-lg bg-blue-600 text-sm font-extrabold tracking-[0.12em] text-white">JOIN TESTER GROUP (MESSENGER)</a>
+        )}
+      </main>
+    </div>
+  );
+};
