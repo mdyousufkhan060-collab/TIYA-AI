@@ -1086,12 +1086,15 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
             value="OPEN ↗"
             onClick={() => {
               // open the shop's home page, already signed in with this Gmail (the shop is another address, so the sign-in goes along)
+              // Nov 30 8:10 PM (owner: "ওয়েবসাইট দেখে ROSE-এ ফিরলে আবার লগইন চায়"): only the 1-hour access pass goes to the
+              // shop, NEVER ROSE's refresh token — when both used the same one, Google/Supabase saw it used twice and closed
+              // ROSE's sign-in
               const w = window.open('', '_blank');
               void supabase.auth.getSession().then(({ data }) => {
                 const ss = data.session;
                 const base = shopUrl;
                 const url = ss
-                  ? `${base}#access_token=${encodeURIComponent(ss.access_token)}&refresh_token=${encodeURIComponent(ss.refresh_token)}&expires_in=${Math.max(60, (ss.expires_at || 0) - Math.round(Date.now() / 1000))}&token_type=bearer`
+                  ? `${base}#access_token=${encodeURIComponent(ss.access_token)}&expires_in=${Math.max(60, (ss.expires_at || 0) - Math.round(Date.now() / 1000))}&token_type=bearer`
                   : `${base}#/`;
                 if (w) w.location.href = url;
                 else window.location.href = url;

@@ -485,11 +485,8 @@ function ownerSignInFresh() {
     try { localStorage.setItem('rose_shop_tok', JSON.stringify(Object.assign({}, t, { at: j.access_token, rt: j.refresh_token || t.rt, exp: Date.now() + (j.expires_in || 3600) * 1000 }))); } catch (e) {}
     return j.access_token;
   });
-  if (a && a.refresh_token) return refresh(a.refresh_token).then(function (j) {
-    if (!j || !j.access_token) return '';
-    try { localStorage.setItem('sb-ukgwipazzjstjkdfaozg-auth-token', JSON.stringify(Object.assign({}, a, j, { expires_at: Math.round(Date.now() / 1000) + (j.expires_in || 3600) }))); } catch (e) {}
-    return j.access_token;
-  });
+  // Nov 30 2026 8:10 PM: ROSE's own sign-in (sb-…) is NEVER renewed here — renewing it beside ROSE used the same
+  // refresh token twice and logged the owner out of ROSE. ROSE renews it itself; this page just reads it.
   return Promise.resolve('');
 }
 // a weak connection right after pull-down refresh: try again before giving up
@@ -947,6 +944,8 @@ function start(S, P, liveId) {
   function freshTok() {
     var t0 = getTok(); if (!t0) return Promise.resolve(null);
     if (t0.exp - Date.now() > 60000) return Promise.resolve(t0.at);
+    // no refresh token of its own (the pass came from ROSE): never renew; it simply ends, ROSE stays signed in
+    if (!t0.rt) { setTok(null); return Promise.resolve(null); }
     return fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: t0.rt }) })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) { if (!j || !j.access_token) { setTok(null); return null; } useTok(j.access_token, j.refresh_token, Date.now() + (j.expires_in || 3600) * 1000); return j.access_token; })
@@ -980,6 +979,7 @@ function start(S, P, liveId) {
     var url = 'https://www.myrosebd.com/app?open=store', t = null;
     try { t = JSON.parse(sessionStorage.getItem('rose_demo_tok')); } catch (e) {}
     if (t && t.at && t.rt && t.exp > Date.now()) url += '#access_token=' + encodeURIComponent(t.at) + '&refresh_token=' + encodeURIComponent(t.rt) + '&expires_in=' + Math.max(60, Math.round((t.exp - Date.now()) / 1000)) + '&expires_at=' + Math.round(t.exp / 1000) + '&token_type=bearer&type=magiclink';
+    if (t && t.rt) { try { sessionStorage.setItem('rose_demo_tok', JSON.stringify(Object.assign({}, t, { rt: '' }))); } catch (e) {} }
     window.open(url, '_blank');
   };
   window.goAdmin = function () {
@@ -988,6 +988,8 @@ function start(S, P, liveId) {
     freshTok().then(function (at) {
       var t0 = getTok(), url = base;
       if (at && t0 && t0.rt) url += '#access_token=' + encodeURIComponent(at) + '&refresh_token=' + encodeURIComponent(t0.rt) + '&expires_in=' + Math.max(60, Math.round((t0.exp - Date.now()) / 1000)) + '&expires_at=' + Math.round(t0.exp / 1000) + '&token_type=bearer&type=magiclink';
+      // Nov 30 8:10 PM: the refresh token now belongs to ROSE only — this shop stops renewing it (no double use → no logout)
+      if (at && t0 && t0.rt) setTok(Object.assign({}, t0, { rt: '' }));
       if (w) { try { w.opener = null; } catch (e) {} w.location.href = url; } else location.href = url;
     });
   };
