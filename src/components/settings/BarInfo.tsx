@@ -42,16 +42,16 @@ export const BarInfo: React.FC<{ id: string; help: BarHelp | null }> = ({ id, he
       </button>
     );
   return (
-    <div data-testid="bar-info" className="mb-3 rounded-xl border border-sky-500/40 bg-sky-50 p-3 dark:bg-sky-500/[0.07]">
+    <div data-testid="bar-info" className="bar-info mb-3 rounded-xl border border-sky-500/40 p-3">
       <div className="flex items-center gap-1.5">
-        <p className="flex-1 text-[12px] font-extrabold text-sky-700 dark:text-sky-300">ℹ️ এই বারে কী করবেন</p>
+        <p className="bi-h flex-1 text-[12px] font-extrabold">ℹ️ এই বারে কী করবেন</p>
         <button type="button" onClick={() => set(true)} aria-label="Close" className="h-6 w-6 rounded-md text-[13px] text-slate-500 hover:bg-black/5 dark:hover:bg-white/10">
           ✕
         </button>
       </div>
-      <p className="mt-1 text-[13px] leading-relaxed text-slate-800 dark:text-slate-100">{what}</p>
+      <p className="bi-w mt-1 text-[13px] leading-relaxed">{what}</p>
       {steps.length > 0 && (
-        <ol className="mt-1.5 list-decimal space-y-0.5 pl-5 text-[12.5px] leading-relaxed text-slate-600 dark:text-slate-300">
+        <ol className="bi-s mt-1.5 list-decimal space-y-0.5 pl-5 text-[12.5px] leading-relaxed">
           {steps.map((s) => <li key={s}>{s}</li>)}
         </ol>
       )}

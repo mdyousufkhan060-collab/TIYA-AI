@@ -112,6 +112,34 @@ export default function DemoAdminPage() {
             t.store_orders.unshift({ id: `ord-${no}`, store_id: 'demo-store', order_no: no, customer_name: x.p_name, phone: x.p_phone, address: x.p_address, district: x.p_district, upazila: x.p_upazila, area: x.p_area === 'outside' ? 'outside' : 'inside', items, subtotal: sub, delivery: del, total: sub + del - (Number(x.p_discount) || 0), discount: Number(x.p_discount) || 0, payment_method: x.p_payment, trx_id: x.p_trx || '', status: 'new', note: 'Added by admin', created_at: new Date().toISOString(), email: '', payment_status: x.p_paid ? 'paid' : 'none' });
             return { order_no: no };
           },
+          // LOCKED (Nov 30): VISITORS sample board (demo admin has no real visitors)
+          store_visitor_stats: (a: { p_days?: number }, t: Record<string, any[]>) => {
+            const d = Math.max(1, Number(a.p_days) || 7), k = d === 1 ? 0.15 : d / 7;
+            const r = (n: number) => Math.round(n * k);
+            const names = (t.store_products || []).slice(0, 5).map((p: any) => p.name);
+            const now = Date.now();
+            return {
+              full: true, days: d, now: 14,
+              visitors: r(3482), views: r(9120), carts: r(412), orders: r(96), signups: r(58), logins: r(211),
+              prev: { visitors: r(2950), views: r(7480), carts: r(378), orders: r(73), sl: r(240) },
+              funnel: { visited: r(3482), product: r(2190), cart: r(412), ordered: r(96) },
+              daily: Array.from({ length: d === 1 ? 1 : Math.min(d, 30) }, (_, i, arr) => {
+                const day = new Date(now - (arr.length - 1 - i) * 864e5).toISOString().slice(0, 10);
+                const v = 380 + ((i * 97) % 260) + (i === arr.length - 1 ? 240 : 0);
+                return { day, v, ad: i === arr.length - 1 ? 260 : (i % 3) * 40 };
+              }),
+              sources: [{ s: 'facebook', n: r(2124), ad: true }, { s: 'google', n: r(627), ad: false }, { s: 'whatsapp', n: r(453), ad: false }, { s: 'direct', n: r(278), ad: false }],
+              top: names.map((n: string, i: number) => ({ name: n, n: r(1240 - i * 190) })),
+              live: [
+                { ev: 'product', name: names[0] || 'Product', amount: null, city: 'Dhaka', device: 'phone', source: 'facebook', ad: true, at: new Date(now - 20e3).toISOString() },
+                { ev: 'cart', name: names[1] || 'Product', amount: null, city: 'Chattogram', device: 'computer', source: 'google', ad: false, at: new Date(now - 70e3).toISOString() },
+                { ev: 'view', name: null, amount: null, city: 'Sylhet', device: 'phone', source: 'facebook', ad: true, at: new Date(now - 130e3).toISOString() },
+                { ev: 'order', name: null, amount: 3450, city: 'Rajshahi', device: 'phone', source: 'whatsapp', ad: false, at: new Date(now - 190e3).toISOString() },
+              ],
+              devices: [{ d: 'phone', n: 82 }, { d: 'computer', n: 18 }],
+              cities: [{ c: 'Dhaka', n: r(1610) }, { c: 'Chattogram', n: r(540) }, { c: 'Sylhet', n: r(260) }, { c: 'Rajshahi', n: r(210) }],
+            };
+          },
           // REPORTS: worked out from the sample orders the same way the server does it
           store_report: (a: { p_from?: string; p_to?: string }, t: Record<string, any[]>) => {
             const from = a.p_from || '0000', to = a.p_to || '9999';

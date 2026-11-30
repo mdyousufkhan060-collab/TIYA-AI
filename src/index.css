@@ -189,3 +189,12 @@
 .rose-grp .rg-n{font-family:ui-monospace,monospace;font-size:11px;color:var(--g)}
 .dark .rose-grid-bg:not(.adm-light .rose-grid-bg):not(.light-zone .rose-grid-bg){background-color:#05080f;background-image:linear-gradient(#0d1424 1px,transparent 1px),linear-gradient(90deg,#0d1424 1px,transparent 1px);background-size:26px 26px}
 .adm-light .rose-grid-bg{background-color:#f4f6f9}
+/* LOCKED (Nov 30): ℹ️ box colours — readable in white (shop admin, ☀️, website owners) and in dark */
+.bar-info{background:#e0f2fe}
+.bar-info .bi-h{color:#0369a1}
+.bar-info .bi-w{color:#0f172a}
+.bar-info .bi-s{color:#334155}
+.dark .bar-info:not(.adm-light .bar-info):not(.light-zone .bar-info){background:rgba(14,165,233,.08)}
+.dark .bar-info:not(.adm-light .bar-info):not(.light-zone .bar-info) .bi-h{color:#7dd3fc}
+.dark .bar-info:not(.adm-light .bar-info):not(.light-zone .bar-info) .bi-w{color:#f1f5f9}
+.dark .bar-info:not(.adm-light .bar-info):not(.light-zone .bar-info) .bi-s{color:#cbd5e1}

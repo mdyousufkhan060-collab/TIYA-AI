@@ -62,6 +62,7 @@ export const VisitorsTab: React.FC<{
     const { data, error } = await supabase.rpc('store_visitor_stats', { p_store: storeId, p_days: days });
     if (error) return setErr(error.message.includes('not allowed') ? 'Only the shop owner, a Manager or ROSE admin can see VISITORS.' : error.message);
     setErr('');
+    if (!data) return setErr('VISITORS এখন আনা গেল না, একটু পরে আবার দেখুন।');
     setS(data as Stats);
   }, [storeId, days]);
   useEffect(() => {
