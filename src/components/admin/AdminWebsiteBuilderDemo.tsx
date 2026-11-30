@@ -317,7 +317,7 @@ export const AdminWebsiteBuilderDemo: React.FC = () => {
               </div>
             </div>
           ))}
-          <p className="px-1 text-[10.5px] text-slate-400">People open a demo and tap "Use this design · 5 days free" to get the same design as a real store.</p>
+          <p className="px-1 text-[10.5px] text-slate-400">People open a demo and tap "Use this design · 10 days free" to get the same design as a real store.</p>
         </div>
       )}
     </div>
