@@ -743,27 +743,13 @@ export function usePremiumVoice(opts: Options) {
           if (!activeRef.current) return;
           runRecipeStep();
         };
+        // LOCKED (owner, Nov 30): ROSE has NO video upload any more (removed). He posts videos by hand; Facebook tells ROSE
+        // about the new post and MIRA answers its comments (PAGE INBOX). The old steps below are never started again.
         if (asksVideoUpload(t)) {
-          const n = postNumber(t) ?? (NEWEST.test(t) ? 1 : null);
-          // a Page or his ID said only by its name ("ইসলাম বলছে, এটার ভিতরে ঢুকো") counts as the place too
-          const knownU = profilesRef.current.names;
-          const byName = knownU.length ? matchProfile(t, knownU) : null;
-          const place = uploadPlace(t) || (byName ? (byName === knownU[0] ? 'id' : 'page') : '');
-          const u = { stage: 'number' as const, n: n || 0, order: t, place, ai: false, at: Date.now(), later: asksLater(t) };
-          uploadRef.current = u;
+          uploadRef.current = null;
           recipeRef.current = null;
-          if (!n) {
-            await speakLine(`${okWithName(nmU)}গ্যালারির কত নম্বর ভিডিওটা দেবো? সবচেয়ে নতুনটা ১ নম্বর।`);
-            if (activeRef.current) listen();
-            return;
-          }
-          if (!u.place) {
-            uploadRef.current = { ...u, stage: 'place' };
-            await speakLine(`${okWithName(nmU)}ভিডিওটা কোথায় দেবো, তোমার আইডিতে, নাকি কোনো পেজে? পেজ হলে পেজের নামটা বলো।`);
-            if (activeRef.current) listen();
-            return;
-          }
-          await startZayan(u);
+          await speakLine(`${nmU ? nmU + ', ' : ''}ভিডিও আপলোডের কাজ এখন আর আমার কাছে নেই। ভিডিওটা তুমি নিজে Facebook-এ পোস্ট করো, পোস্ট হলেই আমি জানতে পারবো আর মিরা কমেন্টের উত্তর দেবে।`);
+          if (activeRef.current) listen();
           return;
         }
         if (up && up.stage === 'number') {

@@ -41,6 +41,7 @@
  *     adminMaya.ts deeper ঢং/অভিমান/লজ্জা/romantic lines (owner only). Do not change.
  *   LOCKED (Nov 29 5:35 PM, owner): sttFix.ts puts bent words right (গালারিত্তিকে, বিডিও, দো…); a typed upload order runs the
  *     same fixed steps (premiumVoice.typed); a set time (আগামীকাল ১০টা) is told honestly: Facebook Schedule not done yet.
+ *   REMOVED (Nov 30, owner): gallery video upload — asksVideoUpload now only answers "post it yourself"; no prepare/publish.
  *   LOCKED (Nov 29 5:40 PM, owner): videoUpload.ts + usePremiumVoice uploadRef — gallery video → Facebook in fixed steps:
  *     number → place (ID/Page) → ZAYAN caption → AI or natural → his yes → switch ID/Page (checked again) → Reel. No screen tapping.
  *   LOCKED (Nov 29 5:10 PM, owner): teamReport.ts — ROSE tells the owner each job she gives MIRA/ARIN/ZAYAN/NAIRA and the result, with dignity.
