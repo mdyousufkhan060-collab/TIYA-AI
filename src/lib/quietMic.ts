@@ -5,6 +5,7 @@
  * (base64) that the ROSE server turns into text.
  */
 import { isVoiceMuted } from './voiceMute';
+import { makeDenoiser, type Denoiser } from './denoise';
 
 export type QuietMic = {
   /** true = waiting for him to talk; false = ignore the mic (ROSE is thinking or speaking) */
@@ -25,11 +26,22 @@ export async function openQuietMic(
     audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
   });
   const Ctx = (window as any).AudioContext || (window as any).webkitAudioContext;
-  const ctx: AudioContext = new Ctx();
+  // Nov 30 2026 (owner): 48 kHz so the AI noise filter (denoise.ts) can work; any problem → the phone's own rate
+  let ctx: AudioContext;
+  try {
+    ctx = new Ctx({ sampleRate: 48000 });
+  } catch {
+    ctx = new Ctx();
+  }
   if (ctx.state === 'suspended') await ctx.resume().catch(() => undefined);
   const src = ctx.createMediaStreamSource(stream);
   const proc = ctx.createScriptProcessor(4096, 1, 1);
   const rate = ctx.sampleRate;
+  // LOCKED (owner, Nov 30 2026): AI NOISE FILTER (RNNoise) — street, fan, TV and crowd noise cut before ROSE listens
+  let dn: Denoiser | null = null;
+  void makeDenoiser(rate).then((d) => {
+    dn = d;
+  });
 
   let listening = false;
   let talking = false;
@@ -42,7 +54,8 @@ export async function openQuietMic(
   const endMs = opts.endMs ?? 800;
 
   proc.onaudioprocess = (e) => {
-    const data = new Float32Array(e.inputBuffer.getChannelData(0));
+    const raw = new Float32Array(e.inputBuffer.getChannelData(0));
+    const data = dn ? dn.process(raw) : raw;
     let sum = 0;
     for (let i = 0; i < data.length; i++) sum += data[i] * data[i];
     const rms = Math.sqrt(sum / data.length);
@@ -89,13 +102,15 @@ export async function openQuietMic(
     }
   };
   // only the voice band reaches ROSE: the low rumble of cars, fans and TV bass (under 120 Hz) and the hiss above
-  // 4 kHz are cut before ROSE listens, so loudness means a person talking, not the room
+  // 7.6 kHz are cut before ROSE listens, so loudness means a person talking, not the room
   const hp = ctx.createBiquadFilter();
   hp.type = 'highpass';
   hp.frequency.value = 120;
   const lp = ctx.createBiquadFilter();
   lp.type = 'lowpass';
-  lp.frequency.value = 4000;
+  // Nov 30 2026: 7.6 kHz (was 4 kHz) — স, শ, ছ, চ live above 4 kHz; cutting them made ROSE mishear Bengali words.
+  // The AI noise filter now removes the hiss, so the whole voice band can pass.
+  lp.frequency.value = 7600;
   src.connect(hp);
   hp.connect(lp);
   lp.connect(proc);
@@ -119,6 +134,7 @@ export async function openQuietMic(
         /* ignore */
       }
       stream.getTracks().forEach((t) => t.stop());
+      dn?.destroy();
       void ctx.close().catch(() => undefined);
     },
   };
