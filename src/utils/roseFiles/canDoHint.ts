@@ -13,7 +13,9 @@ const PER = /পার্সোনাল|পার্সনাল|পারস�
 
 export function canDoHint(input: string): string | null {
   const t = String(input || '');
-  if (!ASK.test(t)) return null;
+  // the mic often breaks the words ("শুভি দে পাবে"): a mode word + পাবে / ব্যবহার / নিলে is enough
+  const loose = /পাবে|পাবো|পাবেন|শুভি|সুবি|শুবি|ব্যবহার|বেভার|ভেবার|ভেয়াবার|নিতে চা|নিলে|করতে পারবে/i.test(t);
+  if (!ASK.test(t) && !loose) return null;
   const parts: string[] = [];
   if (BIZ.test(t)) parts.push(CAN_DO_BUSINESS);
   if (STU.test(t)) parts.push(CAN_DO_STUDENT);
