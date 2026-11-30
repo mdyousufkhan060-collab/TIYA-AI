@@ -1,4 +1,4 @@
-import { SignedInAs } from './GoogleAccount';
+import { SignedInAs, SignedInCard } from './GoogleAccount';
 import React, { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -300,22 +300,44 @@ export default function StartStorePage() {
     </>
   );
 
+  // LOCKED (owner OK, Nov 30 2026 · Start-login-mockup-2): Gmail login card — pink header, chosen design + বদলান,
+  // big Continue with Google, 3 ✓ lines, password note. Sticky on PC (twoCol aside), under the designs on phone.
+  const toDesigns = () => document.getElementById('start-designs')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const ok = (b: string, t: string) => (
+    <li className="flex items-start gap-2.5 text-[13.5px] text-[#3b0a24]"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#dcfce7] text-[13px] font-extrabold text-[#16a34a] [border-radius:9999px]">✓</span><span><b>{b}</b> {t}</span></li>
+  );
   if (!email)
     return shell(
       twoCol(
         <>
           {step(1, 'Choose a design', 'ডিজাইন বাছুন')}
-          {designs}
+          <div id="start-designs" className="scroll-mt-4">{designs}</div>
         </>,
-        <>
-          {chosenLine}
-          {step(2, 'Sign in with your company Gmail', 'কোম্পানির জিমেইল দিয়ে লগইন')}
-          {/* LOCKED (owner, Nov 30): the Gmail button always works (design can be chosen after); already signed in = no new login */}
-          <button type="button" onClick={() => void google()} className={btnLine} data-testid="start-google">
-            <img src="/brand/google.svg" alt="" className="h-5 w-5" onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')} /> Continue with Google
-          </button>
-          <p className="mt-2.5 text-[13px] text-[#6b5160]">10-day free trial, once per Gmail. No payment now. Already signed in on myrosebd.com? You go on by yourself — no new login.</p>
-        </>,
+        <div className="-m-[18px] lg:-m-[26px]" data-testid="start-login-card">
+          <div className="bg-[linear-gradient(120deg,#e5337f,#a3134f)] px-[18px] py-4 text-white lg:px-[26px]">
+            <p className="text-[11px] font-bold tracking-[0.2em] opacity-90">STEP 2 OF 3</p>
+            <p className="text-[clamp(19px,1.8vw,24px)] font-extrabold">Gmail দিয়ে লগইন করুন</p>
+            <p className="text-[12.5px] opacity-90">কোম্পানির Gmail দিয়ে — এক চাপে</p>
+          </div>
+          <div className="space-y-3.5 bg-white p-[18px] lg:p-[26px]">
+            <div className="flex items-center gap-2 bg-[#fde3ed] px-3 py-2.5 text-[13.5px]">
+              <span>🎨 ডিজাইন:</span>
+              {d ? <span className="min-w-0 flex-1 truncate"><b className="text-[#6d0f3f]">{d.name}</b> · {d.type}</span> : <span className="flex-1 text-[#6b5160]">এখনো বাছা হয়নি</span>}
+              <button type="button" onClick={toDesigns} className="shrink-0 text-[12.5px] font-extrabold text-[#e5337f]">{d ? 'বদলান' : 'বাছুন'}</button>
+            </div>
+            {/* LOCKED (owner, Nov 30): the Gmail button always works (design can be chosen after); already signed in = no new login */}
+            <button type="button" onClick={() => void google()} className="flex h-[58px] w-full items-center justify-center gap-3 border-[1.5px] border-[#e2d5db] bg-white text-[16.5px] font-bold text-[#1f1f1f] shadow-[0_3px_10px_rgba(0,0,0,0.07)] hover:bg-[#fafafa]" data-testid="start-google">
+              <img src="/brand/google.svg" alt="" className="h-6 w-6" onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')} /> Continue with Google
+            </button>
+            <ul className="space-y-2.5">
+              {ok('১০ দিন সম্পূর্ণ ফ্রি', '— এখন কোনো টাকা লাগবে না')}
+              {ok('প্রতি Gmail-এ একবার', 'ফ্রি ট্রায়াল')}
+              {ok('আগে লগইন করা থাকলে', 'নিজে থেকেই পরের ধাপে চলে যাবেন')}
+            </ul>
+            <p className="border-t border-dashed border-[#f3b8cf] pt-2.5 text-[12.5px] text-[#6b5160]">🔒 পাসওয়ার্ড আমরা দেখি না — লগইন করায় Google নিজে।</p>
+            {d && <a href={`/demos/store.html?s=${key}`} target="_blank" rel="noreferrer" className="inline-block text-[13px] font-semibold text-[#e5337f] underline">See the {d.name} demo first ↗</a>}
+          </div>
+        </div>,
       ),
     );
 
@@ -347,9 +369,9 @@ export default function StartStorePage() {
           window.setTimeout(() => t.scrollIntoView({ block: 'center', behavior: 'smooth' }), 280);
         }}
       >
-        {/* LOCKED (owner, Nov 30): who is signed in + Use another Gmail (GoogleAccount.tsx) */}
-        {email && <SignedInAs email={email} back={`/start${key ? `?d=${encodeURIComponent(key)}` : ''}`} />}
-        {step(2, 'Your company details', 'কোম্পানির তথ্য')}
+        {/* LOCKED (owner OK, Nov 30 · Start-login-mockup-2): signed-in card — masked Gmail, Logout, continue, Use another Gmail (GoogleAccount.tsx) */}
+        {email && <SignedInCard email={email} back={`/start${key ? `?d=${encodeURIComponent(key)}` : ''}`} onContinue={() => document.getElementById('start-company')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />}
+        <div id="start-company" className="scroll-mt-4">{step(3, 'Your company details', 'কোম্পানির তথ্য')}</div>
         <div className="grid grid-cols-2 gap-2.5">
           <label className={lab}>Company name (English) *
             <input className={inp} value={f.name} onChange={(e) => set('name', e.target.value)} placeholder="Rahim Fashion" /></label>
