@@ -6,10 +6,21 @@
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
+// Nov 30 (owner chose B · Amazon / Google look): big white round button, soft shadow, dark arrow
 const btn: React.CSSProperties = {
-  position: 'absolute', top: '50%', transform: 'translateY(-50%)', zIndex: 5, width: 40, height: 40, borderRadius: 999,
-  display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24, lineHeight: 1, cursor: 'pointer',
-  color: '#f9a8d4', background: 'rgba(7,11,20,.88)', border: '1px solid rgba(244,114,182,.55)', boxShadow: '0 4px 18px rgba(0,0,0,.45)',
+  position: 'absolute', top: '50%', transform: 'translateY(-50%)', zIndex: 5, width: 52, height: 52, borderRadius: 999,
+  display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0,
+  color: '#0f172a', background: '#ffffff', border: '1px solid rgba(15,23,42,.08)', boxShadow: '0 8px 28px rgba(0,0,0,.45)',
+  transition: 'transform .15s, box-shadow .15s',
+};
+const Chev: React.FC<{ dir: 'l' | 'r' }> = ({ dir }) => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={dir === 'l' ? 'M15 18l-6-6 6-6' : 'M9 6l6 6-6 6'} />
+  </svg>
+);
+const hover = (e: React.MouseEvent<HTMLButtonElement>, on: boolean) => {
+  e.currentTarget.style.transform = `translateY(-50%) scale(${on ? 1.08 : 1})`;
+  e.currentTarget.style.boxShadow = on ? '0 10px 34px rgba(0,0,0,.55)' : '0 8px 28px rgba(0,0,0,.45)';
 };
 
 export const HScroll: React.FC<{ className?: string; innerRef?: React.RefObject<HTMLDivElement | null>; children: React.ReactNode }> = ({ className, innerRef, children }) => {
@@ -49,8 +60,12 @@ export const HScroll: React.FC<{ className?: string; innerRef?: React.RefObject<
       >
         {children}
       </div>
-      {mouse && edge.left && <button type="button" aria-label="Left" onClick={() => go(-1)} style={{ ...btn, left: 4 }}>‹</button>}
-      {mouse && edge.right && <button type="button" aria-label="Right" onClick={() => go(1)} style={{ ...btn, right: 4 }}>›</button>}
+      {mouse && edge.left && (
+        <button type="button" aria-label="Left" onClick={() => go(-1)} onMouseEnter={(e) => hover(e, true)} onMouseLeave={(e) => hover(e, false)} style={{ ...btn, left: 6 }}><Chev dir="l" /></button>
+      )}
+      {mouse && edge.right && (
+        <button type="button" aria-label="Right" onClick={() => go(1)} onMouseEnter={(e) => hover(e, true)} onMouseLeave={(e) => hover(e, false)} style={{ ...btn, right: 6 }}><Chev dir="r" /></button>
+      )}
     </div>
   );
 };
