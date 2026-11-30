@@ -101,6 +101,18 @@ interface Options {
   onCredits?: (voiceLeft: number | null, textLeft: number | null) => void;
 }
 
+/** Nov 30 7:15 PM (owner): "ফেসবুকে … খোঁজো / খুঁজে বের করো / আইডি / প্রোফাইল" (mic slips like "খুজো", "পল্ডা") */
+export function wantsFbPerson(t: string): boolean {
+  const s = t.toLowerCase();
+  return /ফেসবুক|facebook|fb/.test(s) && /খোঁজ|খুঁজ|খুজ|খোজ|সার্চ|search|বের কর|আইডি|আইডিটা|প্রোফাইল|প্রোফাইলটা|profile/.test(s) && !/পোস্ট|post|কমেন্ট|comment|ভিডিও|video|রিল|reel|পেজ|page|গ্রুপ|group|মেসেজ|message/.test(s);
+}
+/** the name between "ফেসবুকে" and "নামে / এর / কে / আইডি / প্রোফাইল / খোঁজো" */
+export function fbPersonName(t: string): string {
+  const after = t.replace(/^.*?(ফেসবুকে|ফেসবুক থেকে|ফেসবুক|facebook(?:\s*e)?|fb)\s*/i, '');
+  const name = after.split(/\s+(?:নামে|নামের|নামটা|নাম|তুমি|আমাকে|এর|কে|আইডি|আইডিটা|প্রোফাইল|প্রোফাইলটা|একটা|একটি|খোঁজ\S*|খুঁজ\S*|খুজ\S*|খোজ\S*|সার্চ\S*|বের)(?:\s|$)/)[0];
+  return name.replace(/[,।!?]/g, ' ').replace(/^(রোজ|rose|তুমি|আমাকে)\s+/i, '').replace(/\s+/g, ' ').trim();
+}
+
 /** Nov 30 7:05 PM (owner): one short line said BEFORE a phone job starts */
 export function announceLine(a: PhoneAction): string {
   const x = a as { action: string; site?: string; app?: string; query?: string };
@@ -112,7 +124,7 @@ export function announceLine(a: PhoneAction): string {
     if (x.site === 'messenger') return 'ঠিক আছে, মেসেঞ্জারে খুঁজে দিচ্ছি।';
     return 'ঠিক আছে, খুঁজে দিচ্ছি।';
   }
-  if (x.action === 'open_app' && x.app) return `ঠিক আছে, ${x.app} খুলছি।`;
+  if (x.action === 'open_app' && x.app && !/screen|tap|scroll|read|item|latest post|comments/i.test(x.app)) return `ঠিক আছে, ${x.app} খুলছি।`;
   return 'ঠিক আছে, করে দিচ্ছি।';
 }
 
@@ -366,6 +378,23 @@ export function usePremiumVoice(opts: Options) {
       if (reply && !action) voiceCaptions.waitTyping(reply);
       // Nov 30 (owner): a song / YouTube change — ROSE SAYS her line first ("ঠিক আছে, গানটা পরিবর্তন করে দিচ্ছি"),
       // THEN the song changes; after it plays she stays quiet (no talking over the music) unless it failed
+      // Nov 30 7:15 PM (owner): "ফেসবুকে <নাম> খোঁজো" — the model sometimes picked "screen items" on ROSE's own screen.
+      // A Facebook-person request now ALWAYS becomes ROSE's own Facebook-person search, with the name in English letters.
+      if (!note && wantsFbPerson(input) && !(action && action.action === 'web_search' && /^(fb_people|facebook)$/.test(String((action as { site?: string }).site || '')))) {
+        let nm = fbPersonName(input);
+        const fromModel = String((action as { query?: string } | null)?.query || '').replace(/facebook|fb|profile|id/gi, ' ').replace(/\s+/g, ' ').trim();
+        if (/[A-Za-z]{3}/.test(fromModel)) nm = fromModel;
+        if (nm && /[\u0980-\u09FF]/.test(nm)) {
+          const tr = await premiumChat([
+            { role: 'system', content: 'Write this Bangladeshi person\'s name in English letters, the way it is usually written on Facebook (MD, Md., Khan, Akter…). Fix obvious mishearings of common names (ইমতিয়াস → Imtiaz). The text may have extra words or endings (-এর, -কে): keep only the person\'s name. Reply with ONLY the name.' },
+            { role: 'user', content: nm },
+          ], { maxTokens: 30 }).catch(() => null);
+          const en = String(tr?.text || '').replace(/["'।.]/g, '').trim();
+          if (tr?.ok && /^[A-Za-z .]{3,60}$/.test(en)) nm = en;
+          if (talkAtAsk !== talkRef.current || !activeRef.current) return;
+        }
+        if (nm) action = { action: 'web_search', site: 'fb_people', query: nm } as PhoneAction;
+      }
       // Nov 30 7:05 PM (owner: "ইমতিয়াজের আইডি খোঁজো" opened Facebook and got stuck in its search box): a person on
       // Facebook is found by ROSE's own Facebook-person search (AppFinder), not by typing in Facebook's search screen
       if (action && action.action === 'web_search' && String((action as { site?: string }).site || '') === 'facebook') {
