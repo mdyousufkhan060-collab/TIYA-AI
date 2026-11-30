@@ -68,8 +68,9 @@ export const RoseCommunity: React.FC = () => {
 export function pingCommunity(): void {
   try {
     const day = new Date().toISOString().slice(0, 10);
-    if (localStorage.getItem('rose_community_ping') === day) return;
-    localStorage.setItem('rose_community_ping', day);
+    // own day-mark (Nov 30 fix): the phone registration below runs even if the community ping already ran today
+    if (localStorage.getItem('rose_community_ping2') === day) return;
+    localStorage.setItem('rose_community_ping2', day);
   } catch {
     /* ignore */
   }
