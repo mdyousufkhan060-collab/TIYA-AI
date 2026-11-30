@@ -50,6 +50,12 @@ export function openApk(url: string, version = '') {
   const st = updateNow().state;
   if (n?.updateInstall && (st === 'need_permission' || st === 'installing' || st === 'downloaded')) { n.updateInstall(); return; }
   if (n?.updateApp) { n.updateApp(url, version); return; }
+  // older Android app (12.0.2 and before): a link to our own site stays inside ROSE and nothing happens; an intent://
+  // link is handed to the phone's browser, which downloads the APK (its % shows in the phone's notification bar)
+  if (n && /^https:\/\//.test(url)) {
+    window.location.href = `intent://${url.replace(/^https:\/\//, '')}#Intent;scheme=https;action=android.intent.action.VIEW;end`;
+    return;
+  }
   window.location.href = url;
 }
 

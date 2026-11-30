@@ -96,7 +96,7 @@ export const AppUpdatePage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
           <UpdateButton apk={b!.apk} version={b!.version} />
         )}
         <button type="button" disabled={busy} onClick={() => void check()} className="h-10 w-full border border-slate-300 text-[11.5px] font-extrabold tracking-[0.12em] text-slate-700 dark:border-white/15 dark:text-slate-200">{busy ? 'CHECKING…' : 'CHECK FOR UPDATE'}</button>
-        {android && <p className="text-[11px] text-slate-500">UPDATE NOW চাপলে APK নামবে, তারপর Install চাপুন। প্রথমবার ফোন "Install unknown apps"-এর অনুমতি চাইতে পারে।</p>}
+        {android && <p className="text-[11px] text-slate-500">{(window as unknown as { TiyaNative?: { updateApp?: unknown } }).TiyaNative?.updateApp ? 'UPDATE NOW চাপলে এখানেই কত % নামছে দেখাবে, তারপর Install চাপুন। প্রথমবার ফোন "Install unknown apps"-এর অনুমতি চাইতে পারে।' : 'এই সংস্করণে UPDATE NOW চাপলে ফোনের ব্রাউজারে নামবে (উপরের নোটিফিকেশনে % দেখাবে), নামা শেষে ফাইলে চাপ দিয়ে Install করুন। 12.0.3 থেকে এখানেই % দেখাবে।'}</p>}
       </div>
     </SettingsShell>
   );
