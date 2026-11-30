@@ -354,6 +354,12 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           </div>
         )}
 
+        {/* Nov 30 7:25 PM (owner: "কিছুই শুনছে না"): the mic was on MUTE (red button) — now it says so plainly */}
+        {isVoiceOn && muted && (
+          <button type="button" onClick={() => setVoiceMuted(false)} className="mb-2 flex w-full items-center justify-center gap-2 rounded-full bg-rose-600/90 px-3 py-1.5 text-[12.5px] font-bold text-white" data-testid="mic-off-banner">
+            🔇 মাইক বন্ধ — ROSE আপনার কথা শুনছে না · চালু করতে এখানে চাপুন
+          </button>
+        )}
         <form onSubmit={handleSubmit} className="flex items-center gap-2">
           {isVoiceOn ? (
             // voice is on: this button is MUTE (ROSE stays on but does not hear him until he taps again)

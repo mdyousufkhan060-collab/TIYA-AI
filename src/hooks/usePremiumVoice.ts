@@ -293,6 +293,8 @@ export function usePremiumVoice(opts: Options) {
   const fakeRef = useRef(0);
   /** Nov 30: a song just started on YouTube — its good result is not talked about (music plays), ROSE just listens */
   const mediaQuietRef = useRef(false);
+  // Nov 30 7:25 PM: what the last quiet job was (a Facebook person search is followed by one question, not silence)
+  const mediaSiteRef = useRef('');
   /** a phone step whose result never comes back must not leave ROSE silent and deaf: after 30 s she says so and listens */
   const watchRef = useRef<number | null>(null);
   const speakRef = useRef<((line: string) => Promise<void>) | null>(null);
@@ -410,6 +412,7 @@ export function usePremiumVoice(opts: Options) {
         await speakLine(sayFirst);
         if (talkAtAsk !== talkRef.current || !activeRef.current) return;
         if (media) mediaQuietRef.current = true;
+        mediaSiteRef.current = media ? String((action as { site?: string }).site || '') : '';
         o.onAppend('assistant', '', action || undefined);
       } else if (reply || action) {
         if (media) mediaQuietRef.current = true;
@@ -1329,6 +1332,13 @@ export function usePremiumVoice(opts: Options) {
         if (!/fail|error|খুঁজে পাইনি|পারিনি|could not|not found|নেই/i.test(text)) {
           pendingRef.current = false;
           stepsRef.current = 0;
+          // Nov 30 7:25 PM (owner: "অনেক হৃদয় আছে, না বলে একটায় ঢুকে গেছে, তারপর চুপ"): after a Facebook person search
+          // ROSE says what happened and asks which one, then listens
+          if (mediaSiteRef.current === 'fb_people') {
+            mediaSiteRef.current = '';
+            void speakLine('ফেসবুকে খুঁজে দিয়েছি। একজন থাকলে প্রোফাইল খুলে দিয়েছি; কয়েকজন থাকলে তালিকা পর্দায় আছে — কোনটা খুলবো বলুন, যেমন "দুই নম্বরটা" বা পুরো নাম।').then(() => { if (activeRef.current) listen(); });
+            return;
+          }
           listen();
           return;
         }
