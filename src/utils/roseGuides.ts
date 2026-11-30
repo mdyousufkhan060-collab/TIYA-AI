@@ -4,6 +4,7 @@
  * Personal / Student / Business users get ONLY their own guide. The admin gets all.
  */
 import { COMMON } from './roseFiles/appSettings';
+import { FEATURE_TOUR } from './roseFiles/featureTour';
 import { ACTIONS } from './roseFiles/phoneTools';
 import { PERSONAL } from './roseFiles/personalMode';
 import { STUDENT } from './roseFiles/studentMode';
@@ -31,13 +32,15 @@ const WANTS_STORE = /website|ওয়েবসাইট|ওয়েব|store|s
 const WANTS_NEW = /new|নতুন|update|আপডেট|added|যোগ/i;
 
 export function getRoseGuide(mode: string | null | undefined, isAdmin: boolean, recentText = ''): string {
-  if (isAdmin) return [WHATS_NEW_ADMIN, COMMON, ACTIONS, ADMIN, BUSINESS, STUDENT, PERSONAL, plansFile(), plansGuideFile(), AUTO_PILOT, roseShopsFile(true), SITE_TOUR, SITE_STUDIO, premiumFile(), STORE_BUILDER, ORDER_SHIELD].join('\n\n');
+  if (isAdmin) return [WHATS_NEW_ADMIN, COMMON, FEATURE_TOUR, ACTIONS, ADMIN, BUSINESS, STUDENT, PERSONAL, plansFile(), plansGuideFile(), AUTO_PILOT, roseShopsFile(true), SITE_TOUR, SITE_STUDIO, premiumFile(), STORE_BUILDER, ORDER_SHIELD].join('\n\n');
   const own = mode === 'business' ? BUSINESS : mode === 'student' ? STUDENT : PERSONAL;
   const t = recentText || '';
   // without any recent text (first message) keep everything, so nothing is missing
   const all = !t.trim();
   return [
     COMMON,
+    // Nov 30 (owner): what ROSE gives, short list first then one bar in detail
+    all || /কী কী|কি কি|ফিচার|feature|কী পাবো|কি পাবো|কী আছে|কি আছে|কী কাজ|কি কাজ|বার|bar|বাটন|button|কী করতে পারো|কি করতে পারো/i.test(t) ? FEATURE_TOUR : '',
     ACTIONS,
     own,
     all || WANTS_PLANS.test(t) ? plansFile() : 'PLANS, PREMIUM, STORE: ask ROSE about plans, prices, Premium or a website and the details come.',
