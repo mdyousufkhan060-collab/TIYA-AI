@@ -9,6 +9,8 @@
  *                              her voice (never the whole text first)
  *   src/lib/pcmStream.ts       ROSE's voice plays while it streams in (first sound ~0.7 s after the server starts)
  *   src/lib/voiceMute.ts       the small mic button is MUTE while voice is on
+ *   src/lib/replyMode.ts       REPLY STYLE (both / voice only / text only), by mouth or Settings 03 › 11; latest wins (Nov 30)
+ *   DesktopHub.tsx PC mic      mutes his mic (voiceMute.ts), voice off = starts voice; no jump to Settings (Nov 30)
  *   src/hooks/usePremiumVoice.ts  the talk loop: listen → server STT → answer (phone actions as tool calls, fixed
  *                              recipes like Facebook comment replies) → stream the voice → listen again
  *   supabase/functions/tiya-premium/index.ts  server: Groq Whisper STT (Gemini backup, only the main close speaker),
