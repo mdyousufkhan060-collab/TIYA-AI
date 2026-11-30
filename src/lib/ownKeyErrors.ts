@@ -1,3 +1,4 @@
+// LOCKED (owner, Dec 1 2026 1:28 AM): change only when MD YOUSUF KHAN asks.
 /**
  * FREE KEY ERRORS (owner, Dec 1 2026) — own file. When a user's own free key (Gemini / Groq) fails, this file reads
  * Google's / Groq's real answer and says in plain Bangla WHAT went wrong and WHAT to do, instead of one general line.

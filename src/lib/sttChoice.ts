@@ -1,3 +1,4 @@
+// LOCKED (owner, Dec 1 2026 1:28 AM): change only when MD YOUSUF KHAN asks.
 /**
  * LISTENING CHOICE (owner, Dec 1 2026: "মুখে কথা বলি, ক্লিয়ার শুনছে না" — the final fix). Own file.
  * Tested Dec 1 with the same Bangla sentences:

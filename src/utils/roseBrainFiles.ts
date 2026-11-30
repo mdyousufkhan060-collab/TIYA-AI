@@ -1,3 +1,4 @@
+// LOCKED (owner, Dec 1 2026 1:28 AM): change only when MD YOUSUF KHAN asks.
 /**
  * ROSE KB — knowledge files by meaning (owner OK, Dec 1 2026). Own file.
  * 1) syncBrainFiles(): when an admin opens ROSE, every knowledge file (src/utils/roseFiles) is copied to Supabase

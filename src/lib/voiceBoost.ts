@@ -1,3 +1,4 @@
+// LOCKED (owner, Dec 1 2026 1:28 AM): change only when MD YOUSUF KHAN asks.
 /**
  * FAR VOICE (owner, Dec 1 2026: "মোবাইল একটু দূরে রাখলে যেন ক্লিয়ার নেয়"). Own file, used by quietMic.ts.
  * 1) A softer voice (phone a little away) now starts a sentence: the start level was 0.02, far speech is often

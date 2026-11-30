@@ -1,3 +1,4 @@
+// LOCKED (owner, Dec 1 2026 1:28 AM): change only when MD YOUSUF KHAN asks.
 /**
  * AI POOL (owner OK, Dec 1 2026 — Phase 3). Own file. When the main Premium server cannot answer (error, empty, busy),
  * the app asks the rose-pool server function, which tries many free AIs one after another (Gemini models, Groq,

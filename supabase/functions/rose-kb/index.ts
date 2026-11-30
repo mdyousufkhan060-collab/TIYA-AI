@@ -1,3 +1,4 @@
+// LOCKED (owner, Dec 1 2026 1:28 AM): change only when MD YOUSUF KHAN asks.
 // ROSE KB (owner OK, Dec 1 2026): ROSE's knowledge files live one per topic in rose_brain_files. For each thing he
 // says, only the 2-3 files whose MEANING matches are given to ROSE (Gemini embeddings + pgvector), so her prompt stays
 // small and nothing important gets buried. Own function; nothing else changes when it changes.

@@ -1,3 +1,4 @@
+// LOCKED (owner, Dec 1 2026 1:28 AM): change only when MD YOUSUF KHAN asks.
 /**
  * FREE KEY MODEL SWITCH (owner, Dec 1 2026: "এক মিনিটে অনেক বেশি কথা হয়ে গেছে" on a free key). Own file.
  * Google gives every model its OWN per-minute and per-day limit on a free key. So ROSE keeps a longer list of free

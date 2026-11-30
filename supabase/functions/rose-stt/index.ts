@@ -1,3 +1,4 @@
+// LOCKED (owner, Dec 1 2026 1:28 AM): change only when MD YOUSUF KHAN asks.
 // ROSE STT (owner, Dec 1 2026: "মুখে কথা বলি, ক্লিয়ার শুনছে না" — the final fix). Own function: only listening.
 // Tested Dec 1 with the same Bangla sentences: gemini-3.5-transcribe (Google's own speech-to-text model) wrote all of
 // them right in Bangla letters (~1.6–2.2 s); gemini-3.5-flash-lite (used before) wrote "রোজ, আমার প্রিয় রং নীল" in

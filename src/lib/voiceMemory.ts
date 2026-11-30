@@ -1,3 +1,4 @@
+// LOCKED (owner, Dec 1 2026 1:28 AM): change only when MD YOUSUF KHAN asks.
 /**
  * Phase 2 (owner OK, Dec 1 2026) — each user's own memory, kept on the server (rose-brain → rose_memories,
  * rose_brain_log), now used by the main voice too. Own file.

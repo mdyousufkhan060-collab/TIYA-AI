@@ -1,0 +1,20 @@
+# ROSE web — LOCKED parts
+
+Every part below is finished and LOCKED by the owner (MD YOUSUF KHAN). Change one only when he asks for that part.
+Each feature lives in its own file, so changing one never breaks another.
+
+## Locked Dec 1 2026, 1:28 AM
+
+| Part | File(s) | What it does |
+|---|---|---|
+| Knowledge by meaning | `src/utils/roseBrainFiles.ts`, `supabase/functions/rose-kb` | The 2–3 knowledge files that fit his words are given to ROSE (one file per topic) |
+| Long-term memory (server) | `supabase/functions/rose-brain` | Each user's memories and Smart Recall (source kept here so it is never lost) |
+| Memory in voice | `src/lib/voiceMemory.ts` | Saves "মনে রেখো / আমার …" facts, uses saved notes, recalls past talks |
+| Free key reasons | `src/lib/ownKeyErrors.ts` | Says the real reason a free key failed and what to do |
+| Free key models | `src/lib/ownKeyModels.ts` | 7 free models; one at its limit rests, the next answers |
+| Listening choice | `src/lib/sttChoice.ts`, `supabase/functions/rose-stt` | Google's transcribe model first; Bangla never in Hindi letters |
+| Phone recognizer guard | `src/lib/nativeSttGuard.ts` | Google's phone recognizer; if it keeps failing, ROSE's own listening |
+| Far voice | `src/lib/voiceBoost.ts` (used by `quietMic.ts`) | Soft voice starts a sentence, sentence made loud, voice band 7 kHz |
+| AI pool | `src/lib/aiPool.ts`, `supabase/functions/rose-pool` | When the main server fails, many AIs are tried in turn; every try logged |
+| Owner name and মায়া | `src/utils/roseFiles/adminMaya.ts` | Only "ইউসুফ"; more feeling; asks before the camera (his Gmail only) |
+| Update for old apps | `src/components/beta/BetaShared.ts` (openApk) | Old apps download through go.myrosebd.com |

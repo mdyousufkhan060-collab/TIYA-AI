@@ -1,3 +1,4 @@
+// LOCKED (owner, Dec 1 2026 1:28 AM): change only when MD YOUSUF KHAN asks.
 /**
  * NATIVE LISTENING GUARD (owner, Dec 1 2026) — own file. In the Android app ROSE hears him with Google's phone
  * recognizer (NativeStt.kt; from 12.0.4 it asks Google's engine by name, the Gboard one). If that engine cannot

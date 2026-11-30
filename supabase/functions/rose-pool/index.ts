@@ -1,3 +1,4 @@
+// LOCKED (owner, Dec 1 2026 1:28 AM): change only when MD YOUSUF KHAN asks.
 // ROSE AI POOL (owner OK, Dec 1 2026 — Phase 3). Own function. When the main Premium server (tiya-premium) cannot
 // answer, the app asks here. Many free AIs are tried in order — Gemini (several models, every key), Groq, Cerebras,
 // OpenRouter (free models), Mistral — and a model that hits its limit rests for a while, so the next one answers at

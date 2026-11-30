@@ -1,3 +1,4 @@
+// LOCKED (owner, Dec 1 2026 1:28 AM): change only when MD YOUSUF KHAN asks.
 // Dec 1 2026: source kept in the repo (restored live copy) so it is never lost again.
 // ROSE Brain: long-term memory + Smart Recall for every signed-in user.
 // Each user only ever reaches their own rows (the user id comes from their login token).
