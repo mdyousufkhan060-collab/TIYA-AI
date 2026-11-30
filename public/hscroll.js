@@ -4,7 +4,7 @@
 (function () {
   try { if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return; } catch (e) { return; }
   var SEL = '[data-hscroll],.cats,.subchips,.obs,.ofchips,.gthumbs';
-  var css = 'position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:40px;height:40px;border-radius:999px;display:none;align-items:center;justify-content:center;cursor:pointer;color:#0f172a;background:#fff;border:1px solid rgba(15,23,42,.08);box-shadow:0 6px 20px rgba(0,0,0,.22);padding:0;transition:transform .15s';
+  var css = 'position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:48px;height:48px;border-radius:999px;display:none;align-items:center;justify-content:center;cursor:pointer;color:#0f172a;background:#fff;border:1px solid rgba(15,23,42,.08);box-shadow:0 6px 20px rgba(0,0,0,.22);padding:0;transition:transform .15s';
   function make(row, dir) {
     var b = document.createElement('button');
     b.type = 'button'; b.setAttribute('aria-label', dir < 0 ? 'Left' : 'Right');
