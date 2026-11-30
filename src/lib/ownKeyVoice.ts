@@ -87,7 +87,8 @@ export async function ownStt(wavB64: string, language: string, partial: boolean)
   const k = keys;
   if (!k) return { ok: false };
   const bn = /bengali|bangla|বাংলা/i.test(language || 'bengali');
-  if (k.groq) {
+  const whisper = async (): Promise<string | null> => {
+    if (!k.groq) return null;
     try {
       const bytes = Uint8Array.from(atob(wavB64), (c) => c.charCodeAt(0));
       const fd = new FormData();
@@ -100,34 +101,55 @@ export async function ownStt(wavB64: string, language: string, partial: boolean)
         fd.append('prompt', 'বাংলায় কথা। রোজ, ইউসুফ, ফেসবুক, কমেন্ট, রিপ্লাই, ভিডিও, পোস্ট, ইউটিউব, পেজ।');
       }
       const r = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: `Bearer ${k.groq}` }, body: fd, signal: AbortSignal.timeout(8000) });
-      if (r.ok) {
-        const d = await r.json();
-        const segs: any[] = Array.isArray(d?.segments) ? d.segments : [];
-        const keep = segs.filter((g) => {
-          const ns = Number(g?.no_speech_prob ?? 0), lp = Number(g?.avg_logprob ?? 0);
-          return !((ns > 0.6 && lp < -0.8) || lp < -2.2);
-        });
-        const text = (segs.length ? keep.map((g) => String(g?.text || '')).join(' ') : String(d?.text || '')).replace(/\s+/g, ' ').trim();
-        return { ok: true, text };
-      }
+      if (!r.ok) return null;
+      const d = await r.json();
+      const segs: any[] = Array.isArray(d?.segments) ? d.segments : [];
+      const keep = segs.filter((g) => {
+        const ns = Number(g?.no_speech_prob ?? 0), lp = Number(g?.avg_logprob ?? 0);
+        return !((ns > 0.6 && lp < -0.8) || lp < -2.2);
+      });
+      return (segs.length ? keep.map((g) => String(g?.text || '')).join(' ') : String(d?.text || '')).replace(/\s+/g, ' ').trim();
     } catch {
-      /* Gemini below */
+      return null;
     }
+  };
+  const gemini = async (): Promise<string | null> => {
+    if (!k.gemini) return null;
+    for (const model of ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest']) {
+      const r = await postJson(`${GEMINI}/models/${model}:generateContent`, { 'x-goog-api-key': k.gemini }, {
+        contents: [{ role: 'user', parts: [
+          { inlineData: { mimeType: 'audio/wav', data: wavB64 } },
+          { text: `Transcribe only the main speaker close to the microphone (usually ${language || 'Bengali'}), in that language's own script. Ignore TV, music, traffic and far voices. If there is no clear close speech, output nothing. Output only the words.` },
+        ] }],
+        generationConfig: { temperature: 0, maxOutputTokens: 300 },
+      }, 15000);
+      if (r.ok) return (r.d?.candidates?.[0]?.content?.parts || []).filter((p: any) => !p?.thought).map((p: any) => p?.text || '').join('').replace(/\d{1,2}:\d{2}:\d{2}([.,]\d+)?(\s*(-|–|-->)\s*\d{1,2}:\d{2}:\d{2}([.,]\d+)?)?/g, ' ').replace(/\s+/g, ' ').trim();
+      if (r.status === 401 || r.status === 403) break;
+    }
+    return null;
+  };
+  // the live caption every 1.4 s only with Groq (fast, free)
+  if (partial) {
+    const w = await whisper();
+    return w === null ? { ok: false } : { ok: true, text: w };
   }
-  // the live caption every 1.4 s only with Groq (fast, free); Gemini only for the finished sentence
-  if (partial || !k.gemini) return { ok: false };
-  for (const model of ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest']) {
-    const r = await postJson(`${GEMINI}/models/${model}:generateContent`, { 'x-goog-api-key': k.gemini }, {
-      contents: [{ role: 'user', parts: [
-        { inlineData: { mimeType: 'audio/wav', data: wavB64 } },
-        { text: `Transcribe only the main speaker close to the microphone (usually ${language || 'Bengali'}), in that language's own script. Ignore TV, music, traffic and far voices. If there is no clear close speech, output nothing. Output only the words.` },
-      ] }],
-      generationConfig: { temperature: 0, maxOutputTokens: 300 },
-    }, 15000);
-    if (r.ok) return { ok: true, text: (r.d?.candidates?.[0]?.content?.parts || []).filter((p: any) => !p?.thought).map((p: any) => p?.text || '').join('').trim() };
-    if (r.status === 401 || r.status === 403) break;
+  // LOCKED (owner, Nov 30 2026 8:25 PM: "অন্য মোবাইলে ভয়েস ঠিকমতো শুনছে না"): free-key users get the same listening as
+  // Premium — for Bengali, Gemini listens at the same time and its words are used (Whisper writes wrong Bengali words);
+  // Whisper heard no speech → nothing (Gemini can invent a sentence from noise); Gemini far longer → Whisper.
+  if (bn && k.gemini && k.groq) {
+    const g = gemini();
+    const w = await whisper();
+    if (w !== null && !w) return { ok: true, text: '' };
+    const gt = await Promise.race([g, new Promise<null>((r) => setTimeout(() => r(null), w !== null ? 2500 : 8000))]);
+    if (gt && !(w && gt.length > w.length * 3 + 25)) return { ok: true, text: gt };
+    if (w !== null) return { ok: true, text: w };
+    const late = await g;
+    return late !== null ? { ok: true, text: late } : { ok: false, message: 'শুনতে সমস্যা হলো।' };
   }
-  return { ok: false, message: 'শুনতে সমস্যা হলো।' };
+  const w = await whisper();
+  if (w !== null) return { ok: true, text: w };
+  const g = await gemini();
+  return g !== null ? { ok: true, text: g } : { ok: false, message: 'শুনতে সমস্যা হলো।' };
 }
 
 // ----------------------------------------------------------------- ROSE's voice (Gemini Live reads the words)

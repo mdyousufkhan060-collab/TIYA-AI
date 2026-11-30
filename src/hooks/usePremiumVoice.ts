@@ -106,11 +106,21 @@ export function wantsFbPerson(t: string): boolean {
   const s = t.toLowerCase();
   return /ফেসবুক|facebook|fb/.test(s) && /খোঁজ|খুঁজ|খুজ|খোজ|সার্চ|search|বের কর|আইডি|আইডিটা|প্রোফাইল|প্রোফাইলটা|profile/.test(s) && !/পোস্ট|post|কমেন্ট|comment|ভিডিও|video|রিল|reel|পেজ|page|গ্রুপ|group|মেসেজ|message/.test(s);
 }
-/** the name between "ফেসবুকে" and "নামে / এর / কে / আইডি / প্রোফাইল / খোঁজো" */
+/** the name to search. "<X> নামে / নামের …" → X; else the words after "ফেসবুকে". Filler words (আমার, আইডিতে, যাইয়া,
+ *  গিয়ে, তুই, দোস্ত, এই…) are dropped. Nov 30 8:25 PM: "আমার ফেসবুক আইডিতে যাইয়া স্টার পুলি ১২ই এই নামে আইডিডা সার্চ দাও" → "স্টার পুলি ১২ই". */
 export function fbPersonName(t: string): string {
+  const FILL = /^(এই|ওই|দোস্ত|দোস্তো|ভাই|আপু|রোজ|রোজা|rose|তুই|তুমি|আপনি|আমার|আমাকে|আমায়|ফেসবুক|ফেসবুকে|facebook|fb|আইডি|আইডিতে|আইডিটা|আইডিডা|আইডিডে|প্রোফাইল|প্রোফাইলে|প্রোফাইলটা|যাইয়া|যাইয়ে|গিয়ে|গিয়া|যাও|ঢুকে|ঢুইকা|একটা|একটি|নামে|নামের|নামটা|নাম|খোঁজো|খুঁজো|খুজো|খোজো|খুঁজে|সার্চ|search|দাও|দেও|করো|কর|দিয়ে|বের|তো|না|এ|ওখানে|ওইখানে)[,।!?]*$/i;
+  const clean = (x: string) => x.split(/\s+/).filter((w) => w && !FILL.test(w)).join(' ').replace(/[,।!?]/g, ' ').replace(/\s+/g, ' ').trim();
+  const m = t.match(/(.+?)\s+(নামে|নামের|নামটা|নামক)(?=\s|$|[,।!?])/);
+  if (m) {
+    // the name is the last few words right before "নামে"
+    const before = m[1].replace(/^.*?(ফেসবুকে|ফেসবুক|facebook|fb)\s*/i, '');
+    const c = clean(before);
+    if (c) return c;
+  }
   const after = t.replace(/^.*?(ফেসবুকে|ফেসবুক থেকে|ফেসবুক|facebook(?:\s*e)?|fb)\s*/i, '');
-  const name = after.split(/\s+(?:নামে|নামের|নামটা|নাম|তুমি|আমাকে|এর|কে|আইডি|আইডিটা|প্রোফাইল|প্রোফাইলটা|একটা|একটি|খোঁজ\S*|খুঁজ\S*|খুজ\S*|খোজ\S*|সার্চ\S*|বের)(?:\s|$)/)[0];
-  return name.replace(/[,।!?]/g, ' ').replace(/^(রোজ|rose|তুমি|আমাকে)\s+/i, '').replace(/\s+/g, ' ').trim();
+  const name = after.split(/\s+(?:এর|কে|আইডি|আইডিটা|প্রোফাইল|প্রোফাইলটা|খোঁজ\S*|খুঁজ\S*|খুজ\S*|খোজ\S*|সার্চ\S*|বের)(?:\s|$)/)[0];
+  return clean(name);
 }
 
 /** Nov 30 7:05 PM (owner): one short line said BEFORE a phone job starts */
@@ -382,20 +392,21 @@ export function usePremiumVoice(opts: Options) {
       // THEN the song changes; after it plays she stays quiet (no talking over the music) unless it failed
       // Nov 30 7:15 PM (owner): "ফেসবুকে <নাম> খোঁজো" — the model sometimes picked "screen items" on ROSE's own screen.
       // A Facebook-person request now ALWAYS becomes ROSE's own Facebook-person search, with the name in English letters.
+      let forcedFb = false;
       if (!note && wantsFbPerson(input) && !(action && action.action === 'web_search' && /^(fb_people|facebook)$/.test(String((action as { site?: string }).site || '')))) {
         let nm = fbPersonName(input);
         const fromModel = String((action as { query?: string } | null)?.query || '').replace(/facebook|fb|profile|id/gi, ' ').replace(/\s+/g, ' ').trim();
         if (/[A-Za-z]{3}/.test(fromModel)) nm = fromModel;
         if (nm && /[\u0980-\u09FF]/.test(nm)) {
           const tr = await premiumChat([
-            { role: 'system', content: 'Write this Bangladeshi person\'s name in English letters, the way it is usually written on Facebook (MD, Md., Khan, Akter…). Fix obvious mishearings of common names (ইমতিয়াস → Imtiaz). The text may have extra words or endings (-এর, -কে): keep only the person\'s name. Reply with ONLY the name.' },
+            { role: 'system', content: 'Write this Bangladeshi person\'s name in English letters, the way it is usually written on Facebook (MD, Md., Khan, Akter…). Fix obvious mishearings of common names (ইমতিয়াস → Imtiaz). The text may have extra words or endings (-এর, -কে): keep only the name. It can also be a page or ID name with numbers (স্টার পুলি ১২ই → Star Poly 12) — keep the numbers. Reply with ONLY the name.' },
             { role: 'user', content: nm },
           ], { maxTokens: 30 }).catch(() => null);
           const en = String(tr?.text || '').replace(/["'।.]/g, '').trim();
           if (tr?.ok && /^[A-Za-z .]{3,60}$/.test(en)) nm = en;
           if (talkAtAsk !== talkRef.current || !activeRef.current) return;
         }
-        if (nm) action = { action: 'web_search', site: 'fb_people', query: nm } as PhoneAction;
+        if (nm) { action = { action: 'web_search', site: 'fb_people', query: nm } as PhoneAction; forcedFb = true; }
       }
       // Nov 30 7:05 PM (owner: "ইমতিয়াজের আইডি খোঁজো" opened Facebook and got stuck in its search box): a person on
       // Facebook is found by ROSE's own Facebook-person search (AppFinder), not by typing in Facebook's search screen
@@ -407,7 +418,7 @@ export function usePremiumVoice(opts: Options) {
       // Nov 30 7:05 PM (owner): ROSE says what she is going to do FIRST ("ঠিক আছে, ফেসবুকে যাচ্ছি…"), then the phone
       // moves — never the other way round. Only the first step of his own request; later steps stay quiet.
       const first = !!action && !note && stepsRef.current === 0;
-      const sayFirst = first ? (reply && !/খোলা হচ্ছে|screen items|tap item/i.test(reply) ? reply : announceLine(action as PhoneAction)) : '';
+      const sayFirst = first ? (reply && !forcedFb && !/খোলা হচ্ছে|screen items|tap item|সম্ভব না|পারবো না|পারি না|নিজেরই করতে/i.test(reply) ? reply : announceLine(action as PhoneAction)) : '';
       if (first && sayFirst) {
         await speakLine(sayFirst);
         if (talkAtAsk !== talkRef.current || !activeRef.current) return;
