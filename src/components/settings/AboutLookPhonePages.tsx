@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Lock, RefreshCw } from 'lucide-react';
+import { Lock, RefreshCw, Mic, Camera, Contact, Phone, MessageSquare, Bell, Hand, Layers, BatteryFull, ShieldCheck, Check } from 'lucide-react';
 import { TiyaSettings, VoiceState } from '../../types/tiya';
 import { SUPPORTED_PHONE_ACTIONS_META } from '../../utils/phoneActions';
 import { useDevelopers } from '../site/DevelopersPage';
@@ -283,16 +283,20 @@ type PermissionItemId =
   | 'display_over_apps'
   | 'battery_unrestricted';
 
-const PHONE_PERMISSIONS: Array<{ id: PermissionItemId; label: string }> = [
-  { id: 'microphone', label: 'Microphone' },
-  { id: 'camera', label: 'Camera' },
-  { id: 'contacts', label: 'Contacts' },
-  { id: 'phone_calls', label: 'Phone calls' },
-  { id: 'sms', label: 'SMS' },
-  { id: 'notification_access', label: 'Notification access' },
-  { id: 'tiya_accessibility', label: 'ROSE Access (Accessibility)' },
-  { id: 'display_over_apps', label: 'Display over other apps' },
-  { id: 'battery_unrestricted', label: 'Battery (no restriction)' },
+// Nov 30 2026 (owner OK on the mockup): BASIC = one tap (ALLOW ALL), ADVANCED = only when needed, each with why
+type PermRow = { id: PermissionItemId; label: string; why: string; icon: React.ComponentType<{ className?: string }>; tile: string };
+const BASIC_PERMISSIONS: PermRow[] = [
+  { id: 'microphone', label: 'Microphone', why: 'ROSE আপনার কথা শোনে', icon: Mic, tile: 'bg-[#534AB7]' },
+  { id: 'camera', label: 'Camera', why: 'আপনি চাইলে ছবি দেখে বলে', icon: Camera, tile: 'bg-[#0F6E56]' },
+  { id: 'contacts', label: 'Contacts', why: 'নাম বললে নম্বর খুঁজে কল দেয়', icon: Contact, tile: 'bg-[#185FA5]' },
+  { id: 'phone_calls', label: 'Phone calls', why: 'আপনি বললে কল দেয়', icon: Phone, tile: 'bg-[#3B6D11]' },
+  { id: 'sms', label: 'SMS', why: 'মেসেজ লিখে দেয়, পাঠান আপনি', icon: MessageSquare, tile: 'bg-[#993C1D]' },
+];
+const ADVANCED_PERMISSIONS: PermRow[] = [
+  { id: 'tiya_accessibility', label: 'ROSE Access', why: 'বললে অ্যাপ খোলা, গান চালানো', icon: Hand, tile: 'bg-[#993556]' },
+  { id: 'notification_access', label: 'Notification access', why: 'নতুন মেসেজ পড়ে শোনায়', icon: Bell, tile: 'bg-[#854F0B]' },
+  { id: 'display_over_apps', label: 'Display over apps', why: 'অন্য অ্যাপে ROSE-এর আলো দেখায়', icon: Layers, tile: 'bg-[#3C3489]' },
+  { id: 'battery_unrestricted', label: 'Battery', why: 'পেছনে থেকেও ROSE শুনতে পারে', icon: BatteryFull, tile: 'bg-[#27500A]' },
 ];
 
 export const PhoneControlPage: React.FC<PhoneControlPageProps> = ({
@@ -482,51 +486,73 @@ export const PhoneControlPage: React.FC<PhoneControlPageProps> = ({
           </p>
         )}
 
-        {/* Single permissions list with status + ALLOW button */}
-        <div className="space-y-1.5">
-          <p className="px-1 text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
-            PERMISSIONS
+        <div className="flex gap-2.5 rounded-xl border border-teal-700/60 bg-teal-950/40 px-3 py-2.5">
+          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-teal-300" />
+          <p className="text-[11.5px] leading-relaxed text-teal-100/90">
+            ROSE আপনার টাকা, পাসওয়ার্ড বা ব্যাংক অ্যাপ কখনো ছোঁয় না। ব্যাংক অ্যাপ খুললে ROSE নিজে বন্ধ হয়ে যায়। যেকোনো অনুমতি যেকোনো সময় বন্ধ করা যায়।
           </p>
-
-          <div className="space-y-1.5">
-            {PHONE_PERMISSIONS.map((perm) => {
-              const status = getPermissionStatus(perm.id);
-              return (
-                <div
-                  key={perm.id}
-                  data-testid={`permission-row-${perm.id}`}
-                  className="flex min-h-[44px] items-center justify-between gap-2 rounded-xl border border-white/[0.08] bg-[#11151E] px-3 py-1.5"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[11px] font-semibold text-slate-100">
-                      {perm.label}
-                    </p>
-                    <p
-                      className={`text-[10px] ${
-                        status.allowed ? 'text-teal-400' : 'text-slate-400'
-                      }`}
-                    >
-                      {status.text}
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => handleAllowPermission(perm.id, perm.label)}
-                    disabled={status.allowed}
-                    className={`h-7 shrink-0 rounded-lg px-2.5 text-[10px] font-semibold tracking-wide transition-colors ${
-                      status.allowed
-                        ? 'border border-teal-500/30 bg-teal-500/10 text-teal-400'
-                        : 'bg-teal-600 text-white hover:bg-teal-500 active:scale-[0.98]'
-                    }`}
-                  >
-                    {status.allowed ? 'ALLOWED' : 'ALLOW'}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
         </div>
+
+        {[{ key: 'basic', title: 'BASIC · এক চাপে', rows: BASIC_PERMISSIONS }, { key: 'advanced', title: 'ADVANCED · দরকার হলে', rows: ADVANCED_PERMISSIONS }].map((grp) => (
+          <div key={grp.key} className="space-y-1.5">
+            <div className="rose-grp flex items-center gap-2 px-1">
+              <span className="h-3.5 w-[3px] bg-pink-400" />
+              <span className="flex-1 text-[10px] font-semibold tracking-wider text-slate-400">{grp.title}</span>
+              <span className="rounded-full bg-white/[0.06] px-2 text-[10px] text-slate-400">{grp.rows.length}</span>
+            </div>
+            <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#11151E]">
+              {grp.rows.map((perm, i) => {
+                const status = getPermissionStatus(perm.id);
+                const Icon = perm.icon;
+                return (
+                  <div
+                    key={perm.id}
+                    data-testid={`permission-row-${perm.id}`}
+                    className={`flex min-h-[48px] items-center gap-2.5 px-3 py-1.5 ${i ? 'border-t border-white/[0.06]' : ''}`}
+                  >
+                    <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${perm.tile}`}>
+                      <Icon className="h-4 w-4 text-white" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[11.5px] font-semibold text-slate-100">{perm.label}</p>
+                      <p className="truncate text-[10.5px] text-slate-400">{perm.why}</p>
+                    </div>
+                    {status.allowed ? (
+                      <Check className="h-4 w-4 shrink-0 text-teal-400" aria-label="Allowed" />
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleAllowPermission(perm.id, perm.label)}
+                        className="h-7 shrink-0 rounded-lg bg-teal-600 px-2.5 text-[10px] font-semibold tracking-wide text-white hover:bg-teal-500 active:scale-[0.98]"
+                      >
+                        ALLOW
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            {grp.key === 'basic' && BASIC_PERMISSIONS.some((p) => !getPermissionStatus(p.id).allowed) && (
+              <button
+                type="button"
+                onClick={async () => {
+                  for (const p of BASIC_PERMISSIONS) {
+                    if (!getPermissionStatus(p.id).allowed) await handleAllowPermission(p.id, p.label);
+                  }
+                }}
+                className="h-10 w-full rounded-xl bg-teal-600 text-[11px] font-semibold tracking-[0.12em] text-white hover:bg-teal-500 active:scale-[0.99]"
+              >
+                ALLOW ALL
+              </button>
+            )}
+            {grp.key === 'advanced' && hasNativeBridge && !getPermissionStatus('tiya_accessibility').allowed && (
+              <p className="px-1 text-[10.5px] leading-relaxed text-slate-400">
+                ROSE ধূসর দেখালে: Settings › Apps › ROSE › ⋮ › Allow restricted settings, তারপর আবার ALLOW।
+              </p>
+            )}
+          </div>
+        ))}
+        <p className="px-1 text-center text-[10.5px] text-slate-500">ADVANCED অনুমতি না দিলেও ভয়েস আর চ্যাট চলবে</p>
 
         {notice && (
           <p className="rounded-xl border border-teal-500/25 bg-teal-500/10 px-3 py-2 text-[11px] text-teal-300">
