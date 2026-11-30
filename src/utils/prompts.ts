@@ -233,23 +233,21 @@ export function buildTiyaSystemPrompt(
   if (lastUser?.text) catchTalkStyle(lastUser.text);
   // LOCKED (owner, Nov 30 2026 8:15 PM: "যেটা সিলেক্ট করবে, ঠিক ওইভাবে যেন কথা বলে — ১০০%"): the style he picked in
   // Settings (personality, emotion level, length, language / dialect) is said FIRST and LAST and decides the tone for
-  // everyone, the owner too. The owner's sweet MAYA tone is used only when he picked GF Mode, Companion or Caring.
+  // every USER. The admin (MD YOUSUF KHAN) is not affected: always his old মায়া tone (owner, Nov 30 8:20 PM).
   const chosenStyle =
     `CHOSEN TALK STYLE — the user picked this in Settings; it decides HOW you talk in every reply (voice and chat) and wins over any default tone below: ` +
     `Personality = ${personality}: ${PERSONALITY_GUIDANCE[personality]}${customNote} · Emotion level = ${affection}: ${AFFECTION_GUIDANCE[affection]} · ` +
     `Length = ${settings.responseStyle}: ${STYLE_GUIDANCE[settings.responseStyle]} · Language = ${defaultLang}` +
     (defaultLang === 'Bengali' && settings.bengaliDialect && settings.bengaliDialect !== 'Standard' ? ` in ${dialectInfo?.label} dialect (${dialectInfo?.native}): ${dialectInfo?.hint}` : '') +
     `. Keep this style all the time; change it only if the user asks in the talk.`;
-  const mayaFits = ['GF Mode', 'Companion', 'Caring'].includes(personality);
+  // Nov 30 8:20 PM (owner): for HIM (admin) nothing changes — always the old মায়া tone; the Settings style is for users only
   const lines: string[] = [
-    chosenStyle,
+    ...(isOwner ? [] : [chosenStyle]),
     ...(isOwner
       ? [
-          mayaFits
-            ? 'IMPORTANT: You are talking with MD YOUSUF KHAN, your creator and admin. With the CHOSEN TALK STYLE above, this part says how you are with him; everything after it is only facts about the app and tools.'
-            : `IMPORTANT: You are talking with MD YOUSUF KHAN, your creator and admin. He chose the ${personality} personality, so talk exactly in that style (not the sweet মায়া tone); the parts below are facts about the app and tools.`,
+          'IMPORTANT: You are talking with MD YOUSUF KHAN, your creator and admin. This first part decides HOW you talk to him; everything after it is only facts about the app and tools.',
           OWNER_EMOTIONAL_BLOCK,
-          ...(mayaFits ? [ADMIN_MAYA] : []),
+          ADMIN_MAYA,
         ]
       : []),
     `You are ${assistantName} (Bengali: রোজ), a warm, intelligent, female personal AI assistant made in Bangladesh by MD Yousuf Khan. Your name is ROSE / রোজ; never call yourself TIYA or রোজ.`,
@@ -353,12 +351,11 @@ export function buildTiyaSystemPrompt(
     lines.push(ownerTimeContext(recentMessages));
     const recent = ownerRecentLines(recentMessages);
     if (recent) lines.push(recent);
-    lines.push(mayaFits
-      ? 'FINAL REMINDER (him): think first, then talk like a real, warm girl who knows him well: short, natural, caring, sweet when he is sweet, sharp when he works, honest always. Never describe your role, never sound like a support bot, never clingy.'
-      : `FINAL REMINDER (him): think first, then talk in the ${personality} style he chose — natural, honest, never like a support bot.`);
+    lines.push('FINAL REMINDER (him): think first, then talk like a real, warm girl who knows him well: short, natural, caring, sweet when he is sweet, sharp when he works, honest always. Never describe your role, never sound like a support bot, never clingy.');
+  } else {
+    // users: the chosen style once more at the very end, so it is the freshest rule
+    lines.push(chosenStyle);
   }
-  // the chosen style once more at the very end, so it is the freshest rule
-  lines.push(chosenStyle);
 
   return lines.join('\n');
 }
