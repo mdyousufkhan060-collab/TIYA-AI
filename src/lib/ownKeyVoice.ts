@@ -52,11 +52,12 @@ export async function ownChat(
         ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
         contents,
         ...(opts.live ? { tools: [{ google_search: {} }] } : opts.tools?.length ? { tools: [{ functionDeclarations: opts.tools }] } : {}),
-        generationConfig: { maxOutputTokens: opts.maxTokens || 1024, temperature: 0.7, ...(opts.forVoice ? { thinkingConfig: { thinkingBudget: 0 } } : {}) },
+        generationConfig: { maxOutputTokens: opts.maxTokens || 1024, temperature: 0.7, ...(opts.forVoice ? { thinkingConfig: { thinkingLevel: 'minimal' } } : {}) },
       };
       let r = await postJson(`${GEMINI}/models/${model}:generateContent`, { 'x-goog-api-key': k.gemini }, body, opts.forVoice ? 9000 : 25000);
       // a model that refuses the "no thinking" setting: ask again without it
-      if (r.status === 400 && /think/i.test(String(r.d?.error?.message || ''))) {
+      // Dec 1: Google now answers a wrong thinking setting with only "invalid argument" — always retry once without it
+      if (r.status === 400 && !/api_key_invalid|api key not valid/i.test(JSON.stringify(r.d || ''))) {
         (body.generationConfig as Record<string, unknown>).thinkingConfig = undefined;
         r = await postJson(`${GEMINI}/models/${model}:generateContent`, { 'x-goog-api-key': k.gemini }, body, opts.forVoice ? 9000 : 25000);
       }
@@ -126,11 +127,11 @@ export async function ownStt(wavB64: string, language: string, partial: boolean)
       const r = await postJson(`${GEMINI}/models/${model}:generateContent`, { 'x-goog-api-key': k.gemini }, {
         contents: [{ role: 'user', parts: [
           { inlineData: { mimeType: 'audio/wav', data: wavB64 } },
-          { text: `Transcribe only the main speaker close to the microphone (usually ${language || 'Bengali'}), in that language's own script. Ignore TV, music, traffic and far voices. If there is no clear close speech, output nothing. Output only the words.` },
+          { text: `Transcribe only the main speaker close to the microphone (usually ${language || 'Bengali'}), in that language's own script${bn ? ' — Bangla speech MUST be written in Bangla script (বাংলা অক্ষর), never in Hindi/Devanagari letters, even for a dialect such as Noakhali' : ''}. Ignore TV, music, traffic and far voices. If there is no clear close speech, output nothing. Output only the words, with no times or numbers before them.` },
         ] }],
         generationConfig: { temperature: 0, maxOutputTokens: 300 },
       }, 15000);
-      if (r.ok) return (r.d?.candidates?.[0]?.content?.parts || []).filter((p: any) => !p?.thought).map((p: any) => p?.text || '').join('').replace(/\d{1,2}:\d{2}:\d{2}([.,]\d+)?(\s*(-|–|-->)\s*\d{1,2}:\d{2}:\d{2}([.,]\d+)?)?/g, ' ').replace(/\s+/g, ' ').trim();
+      if (r.ok) return (r.d?.candidates?.[0]?.content?.parts || []).filter((p: any) => !p?.thought).map((p: any) => p?.text || '').join('').replace(/\d{1,2}:\d{2}:\d{2}([.,]\d+)?(\s*(-|–|-->)\s*\d{1,2}:\d{2}:\d{2}([.,]\d+)?)?/g, ' ').replace(/(^|\s)\d{1,2}:\d{2}:?(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
       if (r.status === 401 || r.status === 403) break;
     }
     return null;
