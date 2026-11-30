@@ -55,6 +55,7 @@ import {
 } from './utils/motivation';
 import { useTiyaLiveVoice } from './hooks/useTiyaLiveVoice';
 import { pingCommunity } from './components/site/RoseCommunity';
+import { canDoHint } from './utils/roseFiles/canDoHint';
 import { AppUpdatePage, HelpFeedbackPage, UpdatePopup } from './components/beta/BetaPages';
 import { usePremiumVoice } from './hooks/usePremiumVoice';
 import { TeamChecklist } from './components/settings/TeamChecklist';
@@ -1554,6 +1555,7 @@ export default function App() {
           return;
         }
 
+        // Nov 30 (owner): "what does ROSE give …" → the real list next to the question (canDoHint.ts)
         const systemInstruction = buildTiyaSystemPrompt(
           settings,
           messages,
@@ -1561,7 +1563,7 @@ export default function App() {
           userAge,
           memories,
           isOwner,
-        );
+        ) + (canDoHint(text) ? `\n\n${canDoHint(text)}` : '');
         if (usePremiumServer) {
           const premiumSystem =
             systemInstruction +

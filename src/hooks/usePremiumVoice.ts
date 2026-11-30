@@ -9,6 +9,7 @@ import { voiceCaptions } from '../lib/voiceCaptions';
 import { quickAnswer } from '../lib/quickAnswers';
 import { localTimeLine } from '../utils/prompts';
 import { phoneSpeak, phoneSpeaking, stopPhoneSpeak } from '../lib/phoneVoice';
+import { canDoHint } from '../utils/roseFiles/canDoHint';
 import { ageWithoutNumber, ageWords, asksCommentReplies, asksReplyHere, goToPostNumber, postAgeMinutes, postNumber, asksNextDown, dateWords, numberUnclear, postDate, postNumbersInOrder, saysNo, saysYes } from '../lib/replyRequest';
 import { callNameOf, greetFirst, nameCallAnswer, okWithName } from '../lib/nameCall';
 import { cachedTts, prefetchTts, rememberTts } from '../lib/ttsCache';
@@ -282,6 +283,8 @@ export function usePremiumVoice(opts: Options) {
           ...(web
             ? [{ role: 'system' as const, content: 'LIVE ANSWER: Google search results are available to you now. Answer his question yourself from them, in his language, in 3-5 short spoken sentences (for news: the 3-4 most important items, with the day; numbers spoken naturally). Do not open any app or website, do not tell him to check Google. If the search has nothing clear, say that briefly.' }]
             : []),
+          // Nov 30 (owner): "what does ROSE give Personal / Student / Business" → the real list next to his words (canDoHint.ts)
+          ...(!note && canDoHint(input) ? [{ role: 'system' as const, content: canDoHint(input) as string }] : []),
           // the real clock right next to his words, so the model never makes up a time (Nov 28: said "রাত ১টা" at 11 AM)
           { role: 'system', content: localTimeLine() },
           { role: 'user', content: note ? `[App result, not his words] ${input}` : input },
