@@ -1,3 +1,4 @@
+// LOCKED (owner, Dec 1 2026): change only when MD YOUSUF KHAN asks.
 /** ROSE study + personal knowledge files (owner, Dec 1 2026): one file per class, group, diploma technology,
  * BSc subject and personal topic. Each is synced to the server by roseBrainFiles.ts and picked by meaning. */
 import * as CLASS_01_02 from './class-01-02';

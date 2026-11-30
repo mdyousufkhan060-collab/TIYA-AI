@@ -19,3 +19,4 @@ Each feature lives in its own file, so changing one never breaks another.
 | Owner name and মায়া | `src/utils/roseFiles/adminMaya.ts` | Only "ইউসুফ"; more feeling; asks before the camera (his Gmail only) |
 | Update for old apps | `src/components/beta/BetaShared.ts` (openApk) | Old apps download through go.myrosebd.com |
 | Daily self-test | `supabase/functions/rose-selftest` (cron 'rose-selftest-daily', 3:41 AM Dhaka) | 30 knowledge questions, 6 Bangla listening sentences, memory check; results in rose_selftest |
+| Study and personal knowledge | `src/utils/roseFiles/study/` (44 files: class 1-2, 3-5, 6-8; SSC common/science/business/humanities; HSC common/science/business/humanities; 17 diploma technologies; 8 BSc subjects; admission; job; 6 personal topics) | One file per topic, picked by meaning |

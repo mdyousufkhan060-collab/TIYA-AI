@@ -1,3 +1,4 @@
+// LOCKED (owner, Dec 1 2026): change only when MD YOUSUF KHAN asks.
 /** ROSE knowledge file (school): HSC Business Studies group (একাদশ-দ্বাদশ ব্যবসায় শিক্ষা). One topic per file (owner, Dec 1 2026). */
 export const TITLE = "HSC Business Studies group (একাদশ-দ্বাদশ ব্যবসায় শিক্ষা)";
 export const BODY = "HSC BUSINESS STUDIES (ব্যবসায় শিক্ষা): হিসাববিজ্ঞান ১ম ও ২য় পত্র, ব্যবসায় সংগঠন ও ব্যবস্থাপনা, ফিন্যান্স ব্যাংকিং ও বিমা, উৎপাদন ব্যবস্থাপনা ও বিপণন. Step-by-step accounting problems, cost and ratio calculations.\nHOW ROSE HELPS: explain each topic step by step in simple Bangla, solve maths/problems with every step, make short notes, make MCQ and written questions with answers, quiz the student, check answers kindly, make a study routine. Syllabus and books can change: if unsure, ask which book/chapter/semester they have, or search Google for the current syllabus. Never do an exam for them during the exam; teach so they understand.";

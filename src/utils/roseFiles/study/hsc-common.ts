@@ -1,3 +1,4 @@
+// LOCKED (owner, Dec 1 2026): change only when MD YOUSUF KHAN asks.
 /** ROSE knowledge file (school): HSC Class 11-12 common subjects (একাদশ-দ্বাদশ আবশ্যিক). One topic per file (owner, Dec 1 2026). */
 export const TITLE = "HSC Class 11-12 common subjects (একাদশ-দ্বাদশ আবশ্যিক)";
 export const BODY = "HSC (একাদশ-দ্বাদশ) COMMON subjects: বাংলা ১ম ও ২য় পত্র, English 1st & 2nd paper, তথ্য ও যোগাযোগ প্রযুক্তি (ICT: number systems, networking, HTML, C programming basics, database). Exam: HSC board exam (MCQ + creative).\nHOW ROSE HELPS: explain each topic step by step in simple Bangla, solve maths/problems with every step, make short notes, make MCQ and written questions with answers, quiz the student, check answers kindly, make a study routine. Syllabus and books can change: if unsure, ask which book/chapter/semester they have, or search Google for the current syllabus. Never do an exam for them during the exam; teach so they understand.";

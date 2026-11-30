@@ -1,3 +1,4 @@
+// LOCKED (owner, Dec 1 2026): change only when MD YOUSUF KHAN asks.
 /** ROSE knowledge file (school): SSC Humanities group (নবম-দশম মানবিক). One topic per file (owner, Dec 1 2026). */
 export const TITLE = "SSC Humanities group (নবম-দশম মানবিক)";
 export const BODY = "SSC HUMANITIES group (মানবিক): ইতিহাস (বাংলাদেশ ও বিশ্বসভ্যতা), ভূগোল ও পরিবেশ, পৌরনীতি ও নাগরিকতা, অর্থনীতি, and electives. Help with dates, events, maps, definitions, and well-structured creative answers.\nHOW ROSE HELPS: explain each topic step by step in simple Bangla, solve maths/problems with every step, make short notes, make MCQ and written questions with answers, quiz the student, check answers kindly, make a study routine. Syllabus and books can change: if unsure, ask which book/chapter/semester they have, or search Google for the current syllabus. Never do an exam for them during the exam; teach so they understand.";
