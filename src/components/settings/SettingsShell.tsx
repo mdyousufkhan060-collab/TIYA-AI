@@ -262,6 +262,20 @@ export const SettingsBar: React.FC<SettingsBarProps> = ({
   );
 };
 
+/** LOCKED (owner, Nov 30 — approved demo Sidebar-demo): an information row (name + value, no click) in the same bar look */
+export const InfoRow: React.FC<{ n?: number | string; label: string; value: React.ReactNode; color?: string; valueColor?: string; testId?: string }> = ({ n, label, value, color, valueColor, testId }) => {
+  const c = color || barLook(label).color;
+  return (
+    <div className="rose-bar" data-testid={testId} style={{ ['--c' as string]: c }}>
+      <i className="rb-c1" />
+      <i className="rb-c2" />
+      {n !== undefined && <span className="rb-no">{typeof n === 'number' ? String(n).padStart(2, '0') : n}</span>}
+      <span className="rb-t">{label}</span>
+      <span className="rb-v" style={{ fontSize: 12, color: valueColor || c, maxWidth: 220 }}>{value}</span>
+    </div>
+  );
+};
+
 interface SettingsToggleBarProps {
   badge?: string | React.ReactNode;
   title: string;

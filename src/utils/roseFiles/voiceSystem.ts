@@ -39,6 +39,8 @@
  *     the Admin rows all use .rose-bar (index.css: coloured edge, number, square glowing icon, corners); group titles
  *     .rose-grp (Settings: ROSE · SETUP, MY DATA, PLAN & WORK; WORKSPACE groups); ☀️/🌙 switch (hooks/usePanelLight)
  *     for Settings, WORKSPACE and Admin — dark by default. Do not change.
+ *   LOCKED (Nov 30, owner): PC left menu (DesktopHub NAV_COLOR) and information rows (InfoRow: PREMIUM, MY ACCOUNT,
+ *     APP STATUS, SYSTEM INFO, STORED INFO) use the same .rose-bar look (approved demo Sidebar-demo). Do not change.
  *   LOCKED (Nov 30, owner): PC layout (approved demos Nav-A / Nav-B): each left-menu item shows only its own bars
  *     (App pcSection; SettingsHub only/hide; AdminScreen onlyTestIds for ANALYTICS); WORKSPACE on PC = split (group list
  *     left, page right, WorkspacePage pcSplit); admin WORKSPACE = 4 groups (PERSONAL, STUDENT, BUSINESS, WEBSITE);

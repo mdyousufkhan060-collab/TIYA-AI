@@ -4,7 +4,7 @@ import { KeyRound, Loader2, LogOut, Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { UserProfile } from '../../types/tiya';
 import { setCachedBirthYear } from '../../utils/authErrors';
-import { SettingsShell } from './SettingsShell';
+import { SettingsShell, InfoRow } from './SettingsShell';
 
 interface MyAccountPageProps {
   user: User;
@@ -140,23 +140,10 @@ export const MyAccountPage: React.FC<MyAccountPageProps> = ({
         </div>
 
         {/* Account Details (Read-only) */}
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white divide-y divide-slate-100 dark:border-white/[0.08] dark:bg-[#11151E] dark:divide-white/[0.06]">
-          <div className="flex items-center justify-between px-4 py-3 text-xs">
-            <span className="text-slate-500 dark:text-slate-400">Member since</span>
-            <span className="font-medium text-slate-900 dark:text-slate-100">{memberSince}</span>
-          </div>
-          <div className="flex items-center justify-between px-4 py-3 text-xs">
-            <span className="text-slate-500 dark:text-slate-400">Birth year</span>
-            <span className="font-mono-code font-medium text-slate-900 dark:text-slate-100">
-              {profile?.birth_year ?? 'Not set'}
-            </span>
-          </div>
-          <div className="flex items-center justify-between px-4 py-3 text-xs">
-            <span className="text-slate-500 dark:text-slate-400">Plan</span>
-            <span className="font-medium capitalize text-teal-600 dark:text-teal-400">
-              {isAdmin ? 'Admin · Unlimited' : profile?.plan || 'Free'}
-            </span>
-          </div>
+        <div className="space-y-1.5">
+          <InfoRow n={1} label="MEMBER SINCE" value={memberSince} color="#93c5fd" />
+          <InfoRow n={2} label="BIRTH YEAR" value={profile?.birth_year ?? 'Not set'} color="#c4b5fd" />
+          <InfoRow n={3} label="PLAN" value={isAdmin ? 'ADMIN · UNLIMITED' : (profile?.plan || 'Free').toUpperCase()} color="#facc15" />
         </div>
 
         {/* CHANGE PASSWORD (only for email users) */}

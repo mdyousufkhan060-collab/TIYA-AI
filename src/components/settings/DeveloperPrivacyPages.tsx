@@ -8,7 +8,7 @@ import {
   TiyaSettings,
   VoiceState,
 } from '../../types/tiya';
-import { SettingsBar, SettingsShell, SettingsToggleBar } from './SettingsShell';
+import { SettingsBar, SettingsShell, SettingsToggleBar, InfoRow } from './SettingsShell';
 
 interface DeveloperToolsPageProps {
   settings: TiyaSettings;
@@ -120,15 +120,7 @@ export const DeveloperToolsPage: React.FC<DeveloperToolsPageProps> = ({
       <SettingsShell title="APP STATUS" onBack={() => onSelectSubpage(null)}>
         <div className="space-y-1.5">
           {rows.map((r) => (
-            <div
-              key={r.label}
-              className="flex h-11 items-center justify-between rounded-xl border border-slate-200 bg-white px-3 text-xs dark:border-white/[0.08] dark:bg-[#11151E]"
-            >
-              <span className="font-semibold text-slate-700 dark:text-slate-200">{r.label}</span>
-              <span className="font-mono-code text-[10.5px] text-teal-600 dark:text-teal-400">
-                {r.val}
-              </span>
-            </div>
+            <InfoRow key={r.label} label={String(r.label)} value={r.val} />
           ))}
         </div>
       </SettingsShell>
@@ -188,15 +180,7 @@ export const DeveloperToolsPage: React.FC<DeveloperToolsPageProps> = ({
       <SettingsShell title="SYSTEM INFO" onBack={() => onSelectSubpage(null)}>
         <div className="space-y-1.5">
           {infoRows.map((r) => (
-            <div
-              key={r.label}
-              className="flex h-11 items-center justify-between rounded-xl border border-slate-200 bg-white px-3 text-xs dark:border-white/[0.08] dark:bg-[#11151E]"
-            >
-              <span className="font-semibold text-slate-700 dark:text-slate-200">{r.label}</span>
-              <span className="font-mono-code text-[10.5px] text-slate-500 dark:text-slate-400">
-                {r.val}
-              </span>
-            </div>
+            <InfoRow key={r.label} label={String(r.label)} value={r.val} />
           ))}
         </div>
       </SettingsShell>
@@ -440,13 +424,7 @@ export const PrivacyControlsPage: React.FC<PrivacyControlsPageProps> = ({
       <SettingsShell title="STORED INFO" onBack={() => onSelectSubpage(null)}>
         <div className="space-y-1.5">
           {items.map((it) => (
-            <div
-              key={it.k}
-              className="flex h-11 items-center justify-between rounded-xl border border-slate-200 bg-white px-3 text-xs dark:border-white/[0.08] dark:bg-[#11151E]"
-            >
-              <span className="text-slate-600 dark:text-slate-300">{it.k}</span>
-              <span className="font-mono-code font-semibold text-slate-900 dark:text-white">{it.v}</span>
-            </div>
+            <InfoRow key={it.k} label={String(it.k)} value={it.v} />
           ))}
         </div>
       </SettingsShell>

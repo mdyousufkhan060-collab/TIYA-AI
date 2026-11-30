@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Gift, Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { UserProfile } from '../../types/tiya';
-import { SettingsBar, SettingsShell } from './SettingsShell';
+import { SettingsBar, SettingsShell, InfoRow } from './SettingsShell';
 
 interface PremiumPageProps {
   profile: UserProfile | null;
@@ -159,21 +159,15 @@ export const PremiumPage: React.FC<PremiumPageProps> = ({ profile, isAdmin = fal
           <b className="text-amber-300">How credits work:</b> 1 typed reply = 1 text credit, 1 voice reply = 1 voice credit. If text runs out you can still talk by voice, and if voice runs out you can still type.
         </p>
         <div className="space-y-1.5">
-          {rows.map((row) => (
-            <div
+          {rows.map((row, i) => (
+            <InfoRow
               key={row.id}
-              data-testid={`premium-row-${row.id}`}
-              className="flex h-11 items-center justify-between rounded-xl border border-white/[0.08] bg-[#11151E] px-3.5 text-xs"
-            >
-              <span className="font-semibold tracking-wide text-slate-200">{row.label}</span>
-              <span
-                className={`font-mono-code text-[11px] font-semibold ${
-                  row.accent ? 'text-teal-400' : 'text-slate-300'
-                }`}
-              >
-                {row.value}
-              </span>
-            </div>
+              n={i + 1}
+              label={row.label}
+              value={row.value}
+              color={['#facc15', '#94a3b8', '#f472b6', '#38bdf8', '#34d399'][i]}
+              testId={`premium-row-${row.id}`}
+            />
           ))}
         </div>
 
@@ -291,19 +285,14 @@ export const PremiumPage: React.FC<PremiumPageProps> = ({ profile, isAdmin = fal
           <>
             <p className="px-1 pt-1 text-[10px] font-semibold tracking-wider text-slate-400">MY PAYMENTS</p>
             <div className="space-y-1.5">
-              {myReqs.map((r) => (
-                <div key={r.id} className="flex h-11 items-center justify-between rounded-xl border border-white/[0.08] bg-[#11151E] px-3.5 text-[11px]">
-                  <span className="truncate font-semibold uppercase text-slate-200">
-                    {r.plan_name} · ৳{r.amount_bdt}
-                  </span>
-                  <span
-                    className={`font-mono-code text-[10.5px] font-semibold uppercase ${
-                      r.status === 'approved' ? 'text-teal-400' : r.status === 'rejected' ? 'text-rose-400' : 'text-amber-300'
-                    }`}
-                  >
-                    {r.status}
-                  </span>
-                </div>
+              {myReqs.map((r, i) => (
+                <InfoRow
+                  key={r.id}
+                  n={i + 1}
+                  label={`${r.plan_name} · ৳${r.amount_bdt}`}
+                  value={r.status}
+                  color={r.status === 'approved' ? '#2dd4bf' : r.status === 'rejected' ? '#fb7185' : '#fbbf24'}
+                />
               ))}
             </div>
           </>

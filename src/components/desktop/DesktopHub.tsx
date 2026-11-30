@@ -211,9 +211,13 @@ export const DESKTOP_NAV_ITEMS: Array<[DesktopNav, string]> = [
   ['knowledge', 'Knowledge Base'], ['automation', 'Automation'], ['website', 'Website Admin'], ['settings', 'Settings'], ['subscription', 'Subscription'], ['help', 'Help & Support'], ['admin', 'Admin Panel'],
 ];
 const NAV_ICON: Record<DesktopNav, React.ReactNode> = {
-  dashboard: <LayoutDashboard className="h-5 w-5" />, chat: <MessageCircle className="h-5 w-5" />, tools: <Bot className="h-5 w-5" />, analytics: <BarChart3 className="h-5 w-5" />,
-  projects: <FolderOpen className="h-5 w-5" />, knowledge: <BookOpen className="h-5 w-5" />, automation: <Workflow className="h-5 w-5" />, website: <Store className="h-5 w-5" />,
-  settings: <Settings className="h-5 w-5" />, subscription: <Crown className="h-5 w-5" />, help: <HelpCircle className="h-5 w-5" />, admin: <Crown className="h-5 w-5" />,
+  dashboard: <LayoutDashboard className="h-[18px] w-[18px]" />, chat: <MessageCircle className="h-[18px] w-[18px]" />, tools: <Bot className="h-[18px] w-[18px]" />, analytics: <BarChart3 className="h-[18px] w-[18px]" />,
+  projects: <FolderOpen className="h-[18px] w-[18px]" />, knowledge: <BookOpen className="h-[18px] w-[18px]" />, automation: <Workflow className="h-[18px] w-[18px]" />, website: <Store className="h-[18px] w-[18px]" />,
+  settings: <Settings className="h-[18px] w-[18px]" />, subscription: <Crown className="h-[18px] w-[18px]" />, help: <HelpCircle className="h-[18px] w-[18px]" />, admin: <Crown className="h-[18px] w-[18px]" />,
+};
+const NAV_COLOR: Record<DesktopNav, string> = {
+  dashboard: '#a78bfa', chat: '#38bdf8', tools: '#f472b6', analytics: '#34d399', projects: '#fbbf24', knowledge: '#93c5fd',
+  automation: '#fb923c', website: '#2dd4bf', settings: '#94a3b8', subscription: '#facc15', help: '#60a5fa', admin: '#f59e0b',
 };
 export const DesktopSideNav: React.FC<{ active: DesktopNav; isAdmin: boolean; open: boolean; onToggle: () => void; onPick: (k: DesktopNav) => void; onSignOut: () => void }> = ({ active, isAdmin, open, onToggle, onPick }) => {
   const items = DESKTOP_NAV_ITEMS.filter(([k]) => k !== 'admin' || isAdmin);
@@ -232,22 +236,22 @@ export const DesktopSideNav: React.FC<{ active: DesktopNav; isAdmin: boolean; op
           </div>
         )}
       </div>
-      <nav className="flex flex-col gap-1">
+      <nav className="flex flex-col gap-1.5">
         {items.map(([k, label]) => (
+          // LOCKED (owner, Nov 30 — approved demo Sidebar-demo): the same .rose-bar look as every ROSE bar
           <button
             key={k}
             type="button"
             title={label}
             onClick={() => onPick(k)}
-            className={`flex h-11 items-center gap-3 rounded-[10px] text-left text-[14px] font-semibold transition-colors ${open ? 'px-3.5' : 'w-11 justify-center'} ${
-              active === k
-                ? 'bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-[0_0_22px_-6px_#38bdf8]'
-                : k === 'admin' ? 'text-amber-200 hover:bg-amber-300/10' : 'text-slate-200 hover:bg-white/[0.06]'
-            }`}
+            className={`rose-bar ${active === k ? 'on' : ''} ${open ? '' : '!w-11 !min-h-[2.75rem] !justify-center !p-0'}`}
+            style={{ ['--c' as string]: NAV_COLOR[k], minHeight: '2.85rem' }}
           >
-            <span className="shrink-0">{NAV_ICON[k]}</span>
-            {open && <span className="min-w-0 flex-1 truncate">{label}</span>}
-            {open && k === 'tools' && <ChevronRight className="h-4 w-4 text-slate-400" />}
+            <i className="rb-c1" />
+            <i className="rb-c2" />
+            <span className="rb-ic" style={{ width: '2rem', height: '2rem' }}>{NAV_ICON[k]}</span>
+            {open && <span className="rb-t" style={{ textTransform: 'none', letterSpacing: '.02em', fontSize: 14 }}>{label}</span>}
+            {open && k === 'tools' && <ChevronRight size={16} className="rb-ch" />}
           </button>
         ))}
       </nav>
