@@ -24,6 +24,7 @@ import { YouTubeCard, useTutorialVideos } from '../TutorialVideos';
 import { SiteReviews } from './SiteReviews';
 import { RoseCommunity } from './RoseCommunity';
 import { HScroll } from '../ui/HScroll';
+import { GoogleChip } from './GoogleAccount';
 
 /** Public website for ROSE (myrosebd.com). The app itself lives at /app. */
 
@@ -204,9 +205,13 @@ export const Landing: React.FC = () => {
             <span className="text-lg font-extrabold tracking-[0.25em]">ROSE</span>
             <span className="hidden text-[11px] text-slate-500 sm:inline">myrosebd.com</span>
           </button>
-          <a href={APP_URL} className="inline-flex h-9 items-center rounded-full bg-pink-500 px-5 text-xs font-bold text-white shadow-[0_0_24px_-6px_#FF4D8D] hover:bg-pink-400">
+          <div className="flex items-center gap-2">
+            {/* LOCKED (owner, Nov 30): Gmail sign-in on the website (GoogleAccount.tsx) */}
+            <GoogleChip back="/" />
+            <a href={APP_URL} className="inline-flex h-9 items-center rounded-full bg-pink-500 px-5 text-xs font-bold text-white shadow-[0_0_24px_-6px_#FF4D8D] hover:bg-pink-400">
             {signedIn ? 'OPEN ROSE' : 'GET STARTED'}
-          </a>
+            </a>
+          </div>
         </div>
         <HScroll innerRef={chipsRef} className="mx-auto flex max-w-[1760px] gap-2 overflow-x-auto px-5 lg:px-10 pb-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:justify-center">
           {nav.map(([l, id]) => (

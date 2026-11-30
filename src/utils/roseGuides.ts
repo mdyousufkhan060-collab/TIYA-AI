@@ -11,6 +11,7 @@ import { YEARLY_PREMIUM } from './roseFiles/yearlyPremium';
 import { CONNECT_SITES } from './roseFiles/connectSites';
 import { COMMUNITY } from './roseFiles/community';
 import { BETA_UPDATE } from './roseFiles/betaUpdate';
+import { GMAIL_LOGIN } from './roseFiles/gmailLogin';
 import { ACTIONS } from './roseFiles/phoneTools';
 import { PERSONAL } from './roseFiles/personalMode';
 import { STUDENT } from './roseFiles/studentMode';
@@ -41,7 +42,7 @@ const ASKS_CAN_DO = /কী করতে পার|কি করতে পার
 const WANTS_NEW = /new|নতুন|update|আপডেট|added|যোগ/i;
 
 export function getRoseGuide(mode: string | null | undefined, isAdmin: boolean, recentText = ''): string {
-  if (isAdmin) return [WHATS_NEW_ADMIN, COMMON, FEATURE_TOUR, CAN_DO_INTRO, CAN_DO_PERSONAL, CAN_DO_STUDENT, CAN_DO_BUSINESS, ADMIN_PITCH, YEARLY_PREMIUM, CONNECT_SITES, COMMUNITY, BETA_UPDATE, ACTIONS, ADMIN, BUSINESS, STUDENT, PERSONAL, plansFile(), plansGuideFile(), AUTO_PILOT, roseShopsFile(true), SITE_TOUR, SITE_STUDIO, premiumFile(), STORE_BUILDER, ORDER_SHIELD].join('\n\n');
+  if (isAdmin) return [WHATS_NEW_ADMIN, COMMON, FEATURE_TOUR, CAN_DO_INTRO, CAN_DO_PERSONAL, CAN_DO_STUDENT, CAN_DO_BUSINESS, ADMIN_PITCH, YEARLY_PREMIUM, CONNECT_SITES, COMMUNITY, BETA_UPDATE, GMAIL_LOGIN, ACTIONS, ADMIN, BUSINESS, STUDENT, PERSONAL, plansFile(), plansGuideFile(), AUTO_PILOT, roseShopsFile(true), SITE_TOUR, SITE_STUDIO, premiumFile(), STORE_BUILDER, ORDER_SHIELD].join('\n\n');
   const own = mode === 'business' ? BUSINESS : mode === 'student' ? STUDENT : PERSONAL;
   const t = recentText || '';
   // without any recent text (first message) keep everything, so nothing is missing
@@ -69,6 +70,7 @@ export function getRoseGuide(mode: string | null | undefined, isAdmin: boolean, 
     all || WANTS_STORE.test(t) || mode === 'business' || /ফেক|fake|ব্লক|block|shield|শিল্ড|ডুপ্লিকেট|duplicate|otp|ওটিপি/i.test(t) ? ORDER_SHIELD : '',
     all || WANTS_NEW.test(t) ? WHATS_NEW_USER : '',
     all || /community|কমিউনিটি|ছবি দেখা|আমার নাম দেখা|কতজন/i.test(t) ? COMMUNITY : '',
+    all || /gmail|জিমেইল|জিমেল|google|গুগল|login|লগইন|লগিন|sign in|সাইন ইন/i.test(t) ? GMAIL_LOGIN : '',
     all || /update|আপডেট|apk|এপিকে|ডাউনলোড|download|beta|বেটা|সমস্যা|problem|report|রিপোর্ট|গ্রুপ|group|version|ভার্সন/i.test(t) ? BETA_UPDATE : '',
     'You may explain every mode and plan to anyone, but only DO the tools of this user\'s own mode. Never describe the Admin panel to normal users.',
   ].filter(Boolean).join('\n\n');

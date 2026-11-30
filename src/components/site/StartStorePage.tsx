@@ -1,3 +1,4 @@
+import { SignedInAs } from './GoogleAccount';
 import React, { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -309,10 +310,11 @@ export default function StartStorePage() {
         <>
           {chosenLine}
           {step(2, 'Sign in with your company Gmail', 'কোম্পানির জিমেইল দিয়ে লগইন')}
-          <button type="button" disabled={!d} onClick={() => void google()} className={`${btnLine} disabled:opacity-50`}>
+          {/* LOCKED (owner, Nov 30): the Gmail button always works (design can be chosen after); already signed in = no new login */}
+          <button type="button" onClick={() => void google()} className={btnLine} data-testid="start-google">
             <img src="/brand/google.svg" alt="" className="h-5 w-5" onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')} /> Continue with Google
           </button>
-          <p className="mt-2.5 text-[13px] text-[#6b5160]">10-day free trial, once per Gmail. No payment now.</p>
+          <p className="mt-2.5 text-[13px] text-[#6b5160]">10-day free trial, once per Gmail. No payment now. Already signed in on myrosebd.com? You go on by yourself — no new login.</p>
         </>,
       ),
     );
@@ -323,7 +325,8 @@ export default function StartStorePage() {
         <p className="text-[15px]">You already have a store: <b className="text-[#6d0f3f]">{existing.name}</b></p>
         <a href={`/shop/${existing.slug}`} className={btnLine}>OPEN MY SHOP</a>
         <a href="/app?open=store" className={btnMain}>STORE ADMIN</a>
-        <p className="text-[12.5px] text-[#6b5160]">Signed in as {email}. More stores need the BUSINESS plan.</p>
+        <SignedInAs email={email} back="/start" />
+        <p className="text-[12.5px] text-[#6b5160]">More stores need the BUSINESS plan.</p>
       </div>,
     );
 
@@ -344,6 +347,8 @@ export default function StartStorePage() {
           window.setTimeout(() => t.scrollIntoView({ block: 'center', behavior: 'smooth' }), 280);
         }}
       >
+        {/* LOCKED (owner, Nov 30): who is signed in + Use another Gmail (GoogleAccount.tsx) */}
+        {email && <SignedInAs email={email} back={`/start${key ? `?d=${encodeURIComponent(key)}` : ''}`} />}
         {step(2, 'Your company details', 'কোম্পানির তথ্য')}
         <div className="grid grid-cols-2 gap-2.5">
           <label className={lab}>Company name (English) *
