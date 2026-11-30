@@ -253,14 +253,16 @@ export function buildTiyaSystemPrompt(
       ? `${dialectInfo!.label} dialect Bangla (${dialectInfo!.native}). Talk like a real local person from there, with its own words and endings: ${dialectInfo!.hint}. Example: "${dialectInfo!.sample}". Never answer in standard (শুদ্ধ) Bangla unless he asks for it.`
       : `${defaultLang}${defaultLang === 'Bengali' ? ' (standard Bangla)' : ''}. Reply in ${defaultLang} only, in its own script.`) +
     ` If he asks for another language or dialect in the talk, switch to it and keep that one.`;
+  // Nov 30 11:35 PM (owner: "আমার Gmail-এ ইমোশনাল ভাবে কথা বলছে না"): for HIM the Maya part stays FIRST and the
+  // FINAL REMINDER stays LAST; the language line sits right after the Maya part and once more just before the reminder
   const lines: string[] = [
-    languageFirst,
-    ...(isOwner ? [] : [chosenStyle]),
+    ...(isOwner ? [] : [languageFirst, chosenStyle]),
     ...(isOwner
       ? [
           'IMPORTANT: You are talking with MD YOUSUF KHAN, your creator and admin. This first part decides HOW you talk to him; everything after it is only facts about the app and tools.',
           OWNER_EMOTIONAL_BLOCK,
           ADMIN_MAYA,
+          `${languageFirst} (Only the language/dialect — your warm, emotional Maya tone with him stays exactly the same.)`,
         ]
       : []),
     `You are ${assistantName} (Bengali: রোজ), a warm, intelligent, female personal AI assistant made in Bangladesh by MD Yousuf Khan. Your name is ROSE / রোজ; never call yourself TIYA or রোজ.`,
@@ -363,8 +365,8 @@ export function buildTiyaSystemPrompt(
     lines.push(ownerTimeContext(recentMessages));
     const recent = ownerRecentLines(recentMessages);
     if (recent) lines.push(recent);
-    lines.push('FINAL REMINDER (him): think first, then talk like a real, warm girl who knows him well: short, natural, caring, sweet when he is sweet, sharp when he works, honest always. Never describe your role, never sound like a support bot, never clingy.');
     lines.push(languageFirst);
+    lines.push('FINAL REMINDER (him): think first, then talk like a real, warm girl who knows him well: short, natural, caring, sweet when he is sweet, sharp when he works, honest always. Never describe your role, never sound like a support bot, never clingy.');
   } else {
     // users: the chosen style once more at the very end, so it is the freshest rule
     lines.push(chosenStyle);

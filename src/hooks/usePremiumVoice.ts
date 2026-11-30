@@ -150,6 +150,23 @@ export function nativeSttOn(): boolean {
   }
 }
 
+/** Nov 30 2026 (owner: "নারায়ণগঞ্জ যাব" — ROSE said "দেখে নাও কোন দিক দিয়ে রাস্তা" but no map opened): a trip with a
+ *  map / road word (in his words or her reply) opens Google Maps directions to that place */
+export function wantsDirections(t: string, reply = ''): boolean {
+  const go = /(যাব|যাবো|যাইব|যামু|যেতে চাই|যাইতে|যাওয়ার|যাওয়ার|যাচ্ছি|go to|going to|directions? to|route to|navigate)/i.test(t);
+  const mapWord = /(ম্যাপ|ম্যাপে|ম্যাপস|map|রাস্তা|কোন দিক|দিক দিয়ে|ডিরেকশন|পথ দেখাও|কিভাবে যাব|কীভাবে যাব|নিয়ে চলো|লোকেশন)/i;
+  return (go && (mapWord.test(t) || mapWord.test(reply))) || /(ম্যাপে|ম্যাপস|google maps?)\s*.*(খোলো|দেখাও|খুলে দাও|open|show)/i.test(t);
+}
+export function directionsPlace(t: string): string {
+  let x = t.replace(/[।!?,.]/g, ' ').replace(/\s+/g, ' ').trim();
+  const m = x.match(/(?:থেকে|থিকা|হতে|from\s+\S+\s+to)\s+(.+?)\s+(?:যাব|যাবো|যাইব|যামু|যেতে|যাইতে|যাওয়ার|যাওয়ার|যাচ্ছি)/i)
+    || x.match(/(.+?)\s+(?:যাব|যাবো|যাইব|যামু|যেতে|যাইতে|যাওয়ার|যাওয়ার|যাচ্ছি)/i)
+    || x.match(/(?:go(?:ing)? to|directions? to|route to|navigate to)\s+(.+)/i)
+    || x.match(/ম্যাপে\s+(.+?)\s+(?:দেখাও|খোলো|খুলে দাও)/i);
+  x = (m ? m[1] : x).replace(/^(আমি|আমরা|এখন|আজ|কাল|এখান থেকে|এখান|ম্যাপে|ম্যাপ)\s+/g, '').replace(/^(আমি|এখান থেকে)\s+/, '').trim();
+  return x.split(' ').slice(-3).join(' ');
+}
+
 export function wantsYoutubePlay(t: string): boolean {
   const s = t.toLowerCase();
   const yt = /ইউটিউব|ইউটুব|এউটিউব|যুটুবে|ইউ টিউব|youtube|you tube/.test(s);
@@ -427,6 +444,7 @@ export function usePremiumVoice(opts: Options) {
       const reply = (parsed.cleanText || '').replace(/`[^`]*`/g, '').replace(/\{[\s\S]*\}\s*$/, '').trim();
       // Nov 30 (owner): he asked to PLAY something on YouTube / a song, the model only SAID "চালিয়ে দিচ্ছি" and called
       // nothing → ROSE plays it herself: the song named in her reply ("…") or in his words, else a popular Bangla song
+      if (!action && !note && wantsDirections(input, reply) && directionsPlace(input)) action = { action: 'web_search', site: 'directions', query: directionsPlace(input) } as PhoneAction;
       if (!action && !note && wantsYoutubePlay(input)) action = { action: 'web_search', site: /আরেকটা|অন্যটা|পরের|ভালো লাগে না|next|another/i.test(input) ? 'youtube_next' : 'youtube', query: playQuery(input, reply) } as PhoneAction;
       // the model wrote the phone steps as words ("facebook খোলা হচ্ছে… screen items…") instead of calling the tool:
       // ask once more, telling it to really call the tool
