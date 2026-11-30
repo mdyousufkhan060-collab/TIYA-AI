@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { pickBrainFiles, warmBrainFiles } from '../utils/roseBrainFiles';
+import { memoryForTurn, rememberIfAsked } from '../lib/voiceMemory';
 import type { LanguageOption, VoiceState } from '../types/tiya';
 import { premiumTtsStream, premiumChat, premiumStt, premiumTts, type PremiumChatMessage } from '../lib/premium';
 import { openQuietMic, type QuietMic } from '../lib/quietMic';
@@ -388,7 +389,9 @@ export function usePremiumVoice(opts: Options) {
       // the phone never opens Google or Chrome for them (that left her scrolling pages and saying nothing)
       const web = forceWeb || (!note && wantsWebAnswer(input));
       // Dec 1 (owner OK): the 2-3 knowledge files that fit his words, picked by meaning (roseBrainFiles.ts); '' if slow
-      const kb = note || web ? '' : await pickBrainFiles(input);
+      // Dec 1 Phase 2 (owner OK): this user's own memory from the server, fetched at the same time (voiceMemory.ts)
+      if (!note) rememberIfAsked(input);
+      const [kb, mem] = await Promise.all([note || web ? Promise.resolve('') : pickBrainFiles(input), note ? Promise.resolve('') : memoryForTurn(input)]);
       const res = await premiumChat(
         [
           {
@@ -411,6 +414,7 @@ export function usePremiumVoice(opts: Options) {
           ...(!note && canDoHint(input) ? [{ role: 'system' as const, content: canDoHint(input) as string }] : []),
           // the real clock right next to his words, so the model never makes up a time (Nov 28: said "রাত ১টা" at 11 AM)
           ...(kb ? [{ role: 'system' as const, content: kb }] : []),
+          ...(mem ? [{ role: 'system' as const, content: mem }] : []),
           { role: 'system', content: localTimeLine() },
           // Nov 30 (owner): his language / dialect from Settings, right next to his words so it is never forgotten
           ...(lastLanguageLine() ? [{ role: 'system' as const, content: lastLanguageLine() }] : []),
