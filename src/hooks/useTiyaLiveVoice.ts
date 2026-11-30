@@ -10,6 +10,22 @@ import {
 import { classifyGeminiError } from '../utils/errorClassifier';
 import { ReplyUsageDecision } from '../utils/authErrors';
 import { buildTiyaSystemPrompt } from '../utils/prompts';
+import { makeDenoiser, type Denoiser } from '../lib/denoise';
+
+/** 48 kHz → 16 kHz: the average of each 3 samples (also a small low-pass); leftover samples wait for the next piece */
+function makeTo16k() {
+  let carry = new Float32Array(0);
+  return (d: Float32Array): Float32Array => {
+    const a = new Float32Array(carry.length + d.length);
+    a.set(carry);
+    a.set(d, carry.length);
+    const n = Math.floor(a.length / 3);
+    const out = new Float32Array(n);
+    for (let i = 0; i < n; i++) out[i] = (a[3 * i] + a[3 * i + 1] + a[3 * i + 2]) / 3;
+    carry = a.slice(n * 3);
+    return out;
+  };
+}
 import { catchReplyMode, getReplyMode, setReplyMode } from '../lib/replyMode';
 import { appendErrorLog } from '../utils/storage';
 import { NavigationCommand, parseNavigationCommand } from '../utils/tiyaNavigation';
@@ -278,7 +294,21 @@ export function useTiyaLiveVoice({
       return;
     }
 
-    const inputCtx = new AudioContext({ sampleRate: 16000 });
+    // LOCKED (owner, Nov 30 2026): the free-key voice gets the same AI NOISE FILTER (RNNoise, denoise.ts) as Premium:
+    // the mic is opened at 48 kHz, cleaned, then made 16 kHz for Gemini Live. Any problem → plain 16 kHz as before.
+    let inputCtx: AudioContext;
+    try {
+      inputCtx = new AudioContext({ sampleRate: 48000 });
+      if (inputCtx.sampleRate !== 48000) {
+        void inputCtx.close();
+        inputCtx = new AudioContext({ sampleRate: 16000 });
+      }
+    } catch {
+      inputCtx = new AudioContext({ sampleRate: 16000 });
+    }
+    let denoiser: Denoiser | null = null;
+    const to16k = makeTo16k();
+    if (inputCtx.sampleRate === 48000) void makeDenoiser(48000).then((d) => { denoiser = d; });
     const outputCtx = new AudioContext({ sampleRate: 24000 });
     const gainNode = outputCtx.createGain();
     gainNode.gain.value = currentSettings.volume;
@@ -366,7 +396,9 @@ export function useTiyaLiveVoice({
 
           processor.onaudioprocess = (audioEvent) => {
             if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) return;
-            const channelData = audioEvent.inputBuffer.getChannelData(0);
+            const raw = audioEvent.inputBuffer.getChannelData(0);
+            // 48 kHz: clean it (AI noise filter), then every 3 samples → 1 (16 kHz for Gemini Live)
+            const channelData = inputCtx.sampleRate === 48000 ? to16k(denoiser ? denoiser.process(new Float32Array(raw)) : raw) : raw;
             const sensitivity = settingsRef.current.micListening?.sensitivity ?? 1.0;
             const rms = computeRmsEnergy(channelData) * sensitivity;
             if (voiceStateRef.current === 'listening') {
