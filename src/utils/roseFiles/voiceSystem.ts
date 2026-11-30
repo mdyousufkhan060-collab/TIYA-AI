@@ -32,6 +32,9 @@
  *     (tokens only on the server, page subscribe) and fb-webhook (Meta webhook: new posts, comments → MIRA replies from the
  *     business data; big discount / complaint / refund → business_approvals + e-mail YES/NO + voice; cron fb-inbox-followup
  *     writes the final reply) + hooks/useOwnerAlerts.ts (ROSE says alerts) + roseFiles/pageInbox.ts. Do not change.
+ *   LOCKED (Nov 30, owner): VISITORS + FACEBOOK PIXEL (approved mockup): store.html logs visits (log_store_visit, city from
+ *     api/geo.js), VisitorsTab.tsx shows store_visitor_stats in WEBSITE ADMIN › VISITORS, WORKSPACE › VISITORS and Admin ›
+ *     28 SITE VISITORS · ALL (admin_site_visitors); full board PREMIUM BUSINESS only; roseFiles/visitors.ts. Do not change.
  *   LOCKED (Nov 29 9:15 PM, owner): TEAM LIVE — team works on the server (edge function rose-team + cron, agent_tasks queue,
  *     team_log); NAIRA checks every job (score/10); TeamLive.tsx = PC Team tab + phone WORKSPACE bar. Do not change.
  *   LOCKED (Nov 29 6:00 PM, owner): storyTeam.ts — stories: kind asked → MIRA writes → NAIRA checks → ROSE reads part by part;

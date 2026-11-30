@@ -9,6 +9,7 @@ import { SettingsBar } from '../settings/SettingsShell';
 import { SELL_PLANS, STORE_DURATIONS, STORE_PLANS, tk, type StorePlanId } from '../../utils/storePlans';
 import { livePrice, useLiveStorePrices } from '../../utils/liveStorePrices';
 import { AutoPilotTab } from './AutoPilot';
+import { VisitorsTab } from './VisitorsTab';
 import { PLAN_CONDITIONS } from '../../utils/planConditions';
 import { AdminBrandPage } from '../admin/AdminBrandPage';
 import { StoreChatTab } from './RoseChatInbox';
@@ -159,7 +160,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
   const [stores, setStores] = useState<Store[]>([]);
   const [store, setStore] = useState<Store | null>(null);
   const [demos, setDemos] = useState<Record<string, Demo>>({});
-  const [tab, setTab] = useState<'home' | 'dashboard' | 'orders' | 'shield' | 'products' | 'categories' | 'design' | 'customers' | 'reviews' | 'payments' | 'delivery' | 'print' | 'seo' | 'domain' | 'staff' | 'rose' | 'plan' | 'company' | 'reports' | 'expenses' | 'pixels' | 'chat' | 'autopilot' | 'offers' | 'create' | 'viewas'>((startTab || 'home') as 'home');
+  const [tab, setTab] = useState<'home' | 'dashboard' | 'orders' | 'shield' | 'products' | 'categories' | 'design' | 'customers' | 'reviews' | 'payments' | 'delivery' | 'print' | 'seo' | 'domain' | 'staff' | 'rose' | 'plan' | 'company' | 'reports' | 'expenses' | 'pixels' | 'visitors' | 'chat' | 'autopilot' | 'offers' | 'create' | 'viewas'>((startTab || 'home') as 'home');
   const [roles, setRoles] = useState<Record<string, string>>({});
   // WEBSITE ADMIN look: light by default, the ☀️/🌙 button switches (kept on this device)
   const [light, setLight] = useState(() => { try { return localStorage.getItem('rose_admin_theme') !== 'dark'; } catch { return true; } });
@@ -307,6 +308,8 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
             [c('owner'), 'staff', 'STAFF', '👤', '#9333ea', ''],
             [c('owner'), 'domain', 'DOMAIN', '🌐', '#0891b2', store.custom_domain ? (store.domain_ready ? 'LIVE' : 'WAITING') : 'LINK'],
             [c('money'), 'reports', 'REPORTS', '📑', '#64748b', 'MONTH'],
+            // LOCKED (owner, Nov 30): VISITORS (approved mockup) — full board for PREMIUM BUSINESS, total only for other plans
+            [c('marketing'), 'visitors', 'VISITORS', '👁️', '#0ea5e9', isAdmin || access?.plan === 'business' ? 'LIVE' : 'TOTAL'],
       ] as Array<[boolean, string, string, string, string, string]>
     ).filter((x) => x[0]);
   };
@@ -499,6 +502,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
         {tab === 'reports' && <ReportsWithExpenses store={store} />}
         {tab === 'expenses' && <ExpensesTab store={store} />}
         {tab === 'pixels' && <PixelsTab store={store} onSaved={() => void load()} />}
+        {tab === 'visitors' && <VisitorsTab storeId={store.id} pixels={store.pixels || null} onPixelsSaved={() => void load()} onUpgrade={can('owner') && !isAdmin ? () => setTab('plan') : undefined} />}
         {tab === 'chat' && <StoreChatTab store={store} />}
         {tab === 'autopilot' && <AutoPilotTab store={store} owner={myRole === 'owner'} onUpgrade={() => setTab(isAdmin ? 'home' : 'plan')} onOpenChat={() => setTab('chat')} />}
         {tab === 'offers' && <OffersWithCoupons store={store} limit={isAdmin ? 100000 : access?.products_limit || 50} onSaved={() => void load()} />}

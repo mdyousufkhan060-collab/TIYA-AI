@@ -429,7 +429,8 @@ type View =
   | 'rose_info'
   | 'grp_biz'
   | 'team'
-  | 'page_inbox';
+  | 'page_inbox'
+  | 'visitors';
 
 const TITLES: Record<View, string> = {
   hub: 'WORKSPACE',
@@ -448,6 +449,7 @@ const TITLES: Record<View, string> = {
   grp_biz: 'BUSINESS',
   team: 'TEAM LIVE',
   page_inbox: 'PAGE INBOX · LIVE',
+  visitors: 'VISITORS',
   tasks: TASKS.title,
   content: CONTENT.title,
   notes: NOTES.title,
@@ -1099,6 +1101,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
               ['grp_biz', businessId ? 'PROFILE · PRODUCTS · DOMAIN' : 'SET UP FIRST'],
               ['team', 'MIRA · ZAYAN · ARIN · NAIRA'],
               ['page_inbox', 'COMMENTS · MIRA · YES/NO'],
+              ['visitors', 'WEBSITE · PIXEL'],
             ] as Array<[View, string?]>
           ).map(([v, extra], i) => bar(String(i + 1).padStart(2, '0'), v, extra)),
         ]
@@ -1122,6 +1125,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
               ['rose_info', 'WHAT ROSE KNOWS'],
               ['team', 'MIRA · ZAYAN · ARIN · NAIRA'],
               ['page_inbox', 'COMMENTS · MIRA · YES/NO'],
+              ['visitors', 'WEBSITE · PIXEL'],
             ] as Array<[View, string?]>
           ).map(([v, extra], i) => bar(String(i + 1).padStart(2, '0'), v, extra)),
         ];
@@ -1166,6 +1170,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
                 ['channels', 'KEYS'],
                 ['team', 'MIRA · ZAYAN · ARIN · NAIRA'],
               ['page_inbox', 'COMMENTS · MIRA · YES/NO'],
+              ['visitors', 'WEBSITE · PIXEL'],
               ] as Array<[View, string?]>
             ).map(([v, extra], i) => bar(String(i + 1).padStart(2, '0'), v, extra))}
           </div>
@@ -1237,6 +1242,8 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
   else if (view === 'team') body = <TeamLive userId={userId} compact />;
   // LOCKED (Nov 29 11:45 PM): PAGE INBOX · LIVE (PageInbox.tsx, Meta webhook fb-webhook) — replaced PAGE VIDEO · REELS
   else if (view === 'page_inbox') body = <PageInbox userId={userId} onOpenRules={() => setView('biz_ai')} />;
+  // LOCKED (Nov 30): VISITORS (approved mockup) — the shop's visitor board, same page as WEBSITE ADMIN → VISITORS
+  else if (view === 'visitors') body = <StorePanel userId={userId} startTab="visitors" />;
   else if (view === 'store') body = <StorePanel userId={userId} />;
   else if (view === 'rose_support') body = <AdminBrandPage />;
   else if (view === 'profile') body = <SiteProfile userId={userId} />;

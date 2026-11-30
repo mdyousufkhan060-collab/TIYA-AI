@@ -33,6 +33,7 @@ import { AdminReportsPage } from './AdminReportsPage';
 import { TeamChecklist } from '../settings/TeamChecklist';
 import { AdminVideosPage, AdminGuidePage } from './AdminGuideVideos';
 import { AdminWebsiteBuilderDemo } from './AdminWebsiteBuilderDemo';
+import { AllSiteVisitors } from '../workspace/VisitorsTab';
 import { AdminWebsiteAccessPage } from './AdminWebsiteAccessPage';
 import { AdminSmsPage } from './AdminSmsPage';
 import { AdminBrandCard, AdminBrandPage, AdminSiteSwitchesPage } from './AdminBrandPage';
@@ -55,6 +56,7 @@ type AdminView =
   | 'api_providers'
   | 'system_logs'
   | 'deletions'
+  | 'site_visitors'
   | 'dev_profile'
   | 'businesses'
   | 'team_activity'
@@ -695,6 +697,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
               logins: '08 Login Activity',
               notify_all: '16 Notify All',
               deletions: '27 Delete Requests',
+              site_visitors: '28 Site Visitors · All',
               dev_profile: '22 Developers',
               businesses: '14 Businesses',
               team_activity: '23 Team Activity',
@@ -770,6 +773,10 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
                     row('25', 'STORE READINESS', 'store', H.CircleCheck, '#4ade80', 'ROSE APP · PLAY · MS', 'admin-bar-store'),
                     { no: '26', title: 'DEVELOPER TOOLS', icon: H.Wrench, color: '#94a3b8', onClick: () => { setDevSubpage(null); go('developer_tools'); }, testId: 'admin-developer-tools-btn' },
                     row('27', 'DELETE REQUESTS', 'deletions', H.Trash2, '#f87171', undefined, 'admin-bar-deletions'),
+                  ]} />
+                  {/* LOCKED (owner, Nov 30): every shop's visitors in one list (VisitorsTab.tsx → AllSiteVisitors) */}
+                  <AdminHubGroup title="SITES · LIVE" color="#38bdf8" rows={[
+                    row('28', 'SITE VISITORS · ALL', 'site_visitors', H.Eye, '#38bdf8', 'EVERY SHOP', 'admin-bar-site-visitors'),
                   ]} />
                 </>
               );
@@ -878,6 +885,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         {view === 'store' && <TeamChecklist canEdit listName="STORE READINESS" />}
         {view === 'videos' && <AdminVideosPage />}
         {view === 'website_builder' && <AdminWebsiteBuilderDemo />}
+        {view === 'site_visitors' && <AllSiteVisitors />}
         {view === 'website_access' && <AdminWebsiteAccessPage />}
         {view === 'admin_sms' && <AdminSmsPage />}
         {view === 'brand' && <AdminBrandPage />}

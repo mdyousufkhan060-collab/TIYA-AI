@@ -674,14 +674,51 @@ function start(S, P, liveId) {
   }
   var GA_NAME = { ViewContent: 'view_item', AddToCart: 'add_to_cart', InitiateCheckout: 'begin_checkout', Purchase: 'purchase' };
   function track(ev, d) {
-    if (!TRK.on) return;
     d = d || {};
+    vlog(VEV[ev], { name: d.items && d.items[0] && d.items.length === 1 ? d.items[0].name : '', id: d.ids && d.ids[0], amount: ev === 'Purchase' || ev === 'InitiateCheckout' ? d.value : null });
+    if (!TRK.on) return;
     var data = { currency: 'BDT', value: Number(d.value) || 0, content_ids: d.ids || [], content_type: 'product', contents: (d.items || []).map(function (x) { return { id: String(x.id), quantity: x.q, price: x.price }; }) };
     try { if (TRK.fb) window.fbq('track', ev, data); } catch (e) {}
     try { if (TRK.ga) window.gtag('event', GA_NAME[ev] || ev, { currency: 'BDT', value: data.value, transaction_id: d.order || undefined, items: (d.items || []).map(function (x) { return { item_id: String(x.id), item_name: x.name, price: x.price, quantity: x.q }; }) }); } catch (e) {}
     try { if (TRK.tt) window.ttq.track(ev === 'Purchase' ? 'CompletePayment' : ev, { currency: 'BDT', value: data.value, contents: data.contents.map(function (c) { return { content_id: c.id, quantity: c.quantity, price: c.price }; }) }); } catch (e) {}
   }
   window.roseTrack = track;
+  // ---- LOCKED (owner, Nov 30): VISITORS — the shop's own visitor log (no cookies sent anywhere else). Who came, from where
+  // (Facebook / Google / WhatsApp / ad), phone or computer, city, product views, carts, orders, logins. Owner sees it in VISITORS.
+  var VEV = { ViewContent: 'product', AddToCart: 'cart', InitiateCheckout: 'checkout', Purchase: 'order' };
+  var VIS = (function () {
+    if (!S.live) return null;
+    var v = {}; try { v.id = localStorage.getItem('rose_vid'); if (!v.id) { v.id = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); localStorage.setItem('rose_vid', v.id); } } catch (e) { v.id = 'v' + Math.random().toString(36).slice(2, 12); }
+    var ss = null; try { ss = JSON.parse(sessionStorage.getItem('rose_vsrc')); } catch (e) {}
+    if (!ss) {
+      var q = new URLSearchParams(location.search), ref = (document.referrer || '').toLowerCase(), ua = navigator.userAgent || '', us = (q.get('utm_source') || '').toLowerCase();
+      var src = /facebook|fb|meta|messenger/.test(us) || q.get('fbclid') || /facebook\.com|fb\.me|fb\.com|messenger\.com/.test(ref) || /FBAN|FBAV|FB_IAB|Messenger/.test(ua) ? 'facebook'
+        : /insta/.test(us) || /instagram\.com/.test(ref) || /Instagram/.test(ua) ? 'instagram'
+        : /whatsapp|wa/.test(us) || /whatsapp|wa\.me/.test(ref) || /WhatsApp/.test(ua) ? 'whatsapp'
+        : /tiktok/.test(us) || q.get('ttclid') || /tiktok\.com/.test(ref) || /musical_ly|BytedanceWebview|TikTok/.test(ua) ? 'tiktok'
+        : /youtube/.test(us) || /youtube\.com|youtu\.be/.test(ref) ? 'youtube'
+        : /google/.test(us) || q.get('gclid') || /google\./.test(ref) ? 'google'
+        : !ref || ref.indexOf(location.host) >= 0 ? 'direct' : 'other';
+      var ad = !!(q.get('gclid') || /cpc|paid|ads?$|ppc|boost/.test((q.get('utm_medium') || '').toLowerCase()) || q.get('utm_campaign') || q.get('ad_id') || q.get('fb_ad'));
+      ss = { s: src, ad: ad }; try { sessionStorage.setItem('rose_vsrc', JSON.stringify(ss)); } catch (e) {}
+    }
+    v.src = ss.s; v.ad = ss.ad; v.dev = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '') ? 'phone' : 'computer';
+    try { v.city = sessionStorage.getItem('rose_vcity'); } catch (e) {}
+    v.geo = v.city != null ? Promise.resolve() : fetch('/api/geo', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { v.city = (j && j.city) || ''; try { sessionStorage.setItem('rose_vcity', v.city); } catch (e) {} }).catch(function () { v.city = ''; });
+    return v;
+  })();
+  function vlog(ev, d) {
+    if (!VIS || !ev || /[?&]as=customer(&|$)/.test(location.search)) return;
+    d = d || {};
+    VIS.geo.then(function () {
+      fetch(SB_URL + '/rest/v1/rpc/log_store_visit', { method: 'POST', keepalive: true, headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_slug: S.slug, p_visitor: VIS.id, p_ev: ev, p_path: (location.hash || '#/').slice(0, 200), p_product: d.id ? String(d.id) : null, p_name: d.name || null, p_amount: d.amount != null ? Number(d.amount) || 0 : null, p_source: VIS.src, p_ad: VIS.ad, p_device: VIS.dev, p_city: VIS.city || null }) }).catch(function () {});
+    });
+  }
+  window.roseVisit = vlog;
+  var lastView = '';
+  function vview() { var h = (location.hash || '#/').split('?')[0]; if (h === lastView || /access_token=/.test(h)) return; lastView = h; vlog('view'); }
+  vview(); window.addEventListener('hashchange', vview);
   if (S.live) loadPixels(S.pixels);
   if (S.hideRose) { var hr = document.createElement('style'); hr.textContent = '.made-rose{display:none!important}'; document.head.appendChild(hr); }
   function addCart(pid, opt, q) {
@@ -884,7 +921,12 @@ function start(S, P, liveId) {
   function authBack() { return location.origin + location.pathname + location.search; }
   if (S.live && /(^#|&)access_token=/.test(location.hash)) {
     var hp = new URLSearchParams(location.hash.slice(1));
-    if (useTok(hp.get('access_token'), hp.get('refresh_token'), Date.now() + (+hp.get('expires_in') || 3600) * 1000)) setTimeout(function () { toast('Signed in: ' + cust.email); }, 400);
+    if (useTok(hp.get('access_token'), hp.get('refresh_token'), Date.now() + (+hp.get('expires_in') || 3600) * 1000)) {
+      setTimeout(function () { toast('Signed in: ' + cust.email); }, 400);
+      // VISITORS: a new account made just now = sign up, otherwise log in
+      fetch(SB_URL + '/auth/v1/user', { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + hp.get('access_token') } }).then(function (r) { return r.ok ? r.json() : {}; })
+        .then(function (u) { vlog(u && u.created_at && Date.now() - new Date(u.created_at).getTime() < 15 * 60000 ? 'signup' : 'login'); }).catch(function () { vlog('login'); });
+    }
     // after login the shop opens on its home page
     history.replaceState(null, '', authBack() + '#/');
   } else if (!S.live && /(^#|&)access_token=/.test(location.hash)) {

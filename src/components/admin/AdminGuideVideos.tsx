@@ -78,6 +78,7 @@ const GUIDE: Array<[string, string, string, string]> = [
   ['25', 'store', 'STORE READINESS', 'ROSE app checklist for Google Play and Microsoft Store: policies, data safety, rating, payments, screenshots.'],
   ['26', 'developer_tools', 'DEVELOPER TOOLS', 'Error log and technical checks.'],
   ['27', 'deletions', 'DELETE REQUESTS', 'Users who asked to delete their account (store rule).'],
+  ['28', 'site_visitors', 'SITE VISITORS · ALL', 'Every shop on myrosebd.com: visitors on site now, today, 7 days and orders. Tap a shop for its full VISITORS board (sources, products, Facebook Pixel, right now).'],
 ];
 
 /** Admin > 00 ADMIN GUIDE: what every admin bar is for. */
