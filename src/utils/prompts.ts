@@ -67,6 +67,9 @@ const STYLE_GUIDANCE: Record<TiyaSettings['responseStyle'], string> = {
 // Everyone else gets the normal persona from their own settings.
 export const TIYA_OWNER_EMAIL = 'md.yousuf.khan060@gmail.com';
 
+let lastStyleKey = '';
+let styleChangedAt = 0;
+
 export function isTiyaOwnerEmail(email?: string | null): boolean {
   return String(email || '').trim().toLowerCase() === TIYA_OWNER_EMAIL;
 }
@@ -245,6 +248,15 @@ export function buildTiyaSystemPrompt(
   // LOCKED (owner, Nov 30 2026 8:15 PM: "যেটা সিলেক্ট করবে, ঠিক ওইভাবে যেন কথা বলে — ১০০%"): the style he picked in
   // Settings (personality, emotion level, length, language / dialect) is said FIRST and LAST and decides the tone for
   // every USER. The admin (MD YOUSUF KHAN) is not affected: always his old মায়া tone (owner, Nov 30 8:20 PM).
+  // Dec 1 2026 4:50 PM (owner: "মডেল পরিবর্তন করলে ওর ভাষা পরিবর্তন হচ্ছে না"): when the personality / emotion level is
+  // changed, the old replies in the chat still carried the old tone and the AI copied them. For 15 minutes after a
+  // change ROSE is told plainly that the style changed and the old tone must be dropped. LOCKED.
+  const styleKey = `${personality}|${affection}`;
+  if (styleKey !== lastStyleKey) {
+    if (lastStyleKey) styleChangedAt = Date.now();
+    lastStyleKey = styleKey;
+  }
+  const styleJustChanged = !isOwner && styleChangedAt > 0 && Date.now() - styleChangedAt < 15 * 60 * 1000;
   setPetNamesAllowed(isOwner || ((personality === 'Companion' || personality === 'GF Mode' || affection === 'High' || affection === 'Very affectionate') && !isMinor));
   const chosenStyle =
     `CHOSEN TALK STYLE — the user picked this in Settings; it decides HOW you talk in every reply (voice and chat) and wins over any default tone below: ` +
@@ -252,6 +264,7 @@ export function buildTiyaSystemPrompt(
     `Length = ${settings.responseStyle}: ${STYLE_GUIDANCE[settings.responseStyle]} · Language = ${defaultLang}` +
     (defaultLang === 'Bengali' && settings.bengaliDialect && settings.bengaliDialect !== 'Standard' ? ` in ${dialectInfo?.label} dialect (${dialectInfo?.native}): ${dialectInfo?.hint}` : '') +
     `. Keep this style all the time; change it only if the user asks in the talk.` +
+    (styleJustChanged ? ` THE USER JUST CHANGED THIS STYLE in Settings: your earlier replies in this chat used the OLD style — do not copy their tone, words or sweet names; from this reply on talk ONLY in the new style above.` : '') +
     // Dec 1 2026 4:26 PM (owner: another Gmail heard "অবশ্যই, সোনা!" though no loving mode was picked): sweet names and
     // love words only when the user picked them — Companion / GF Mode, or emotion level High / Very affectionate. LOCKED.
     ((personality === 'Companion' || personality === 'GF Mode' || affection === 'High' || affection === 'Very affectionate') && !isMinor

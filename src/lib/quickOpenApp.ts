@@ -43,15 +43,18 @@ export type QuickAction = { action: 'close_opened' } | { action: 'web_search'; s
 export function quickPhoneCommand(input: string): QuickAction | null {
   const s = input.replace(/[।!?,.]/g, ' ').replace(/\s+/g, ' ').trim();
   if (!s || s.split(' ').length > 7) return null;
+  // the phone's own home screen is another job (go_home), left to the AI
+  const phoneHome = /মোবাইল|ফোনের|ফোন এর|phone/i.test(s);
   // come back to ROSE: "ব্যাকে আসো", "ফিরে আসো", "রোজে আসো", "বের হয়ে আসো", "ইউটিউব বন্ধ করো", "come back"
   if (
-    /(ব্যাকে|ব্যাগে|ব্যাক|ফিরে|ফেরত|বের হয়ে|বের হও|রোজে|রোজের কাছে|এখানে)\s*(চলে\s*)?(আসো|এসো|আসেন|আয়|আস|আসো তো|আসো না)|come back|go back to rose|back to rose/i.test(s) ||
+    !phoneHome &&
+    /(ব্যাকে|ব্যাগে|ব্যাক|বাকে|ফিরে|ফেরত|বের হয়ে|বের হও|রোজে|রোজের কাছে|এখানে|হোম ?পেজে|হোমপেইজে|হোমে|হোম স্ক্রিনে)\s*(চলে\s*)?(আসো|এসো|আসেন|আয়|আস|আসো তো|আসো না|যাও)|come back|go back to rose|back to rose|^(ঢাকা|ডাকে|বাগে)\s*(আসো|এসো)$/i.test(s) ||
     /(ইউটিউব|youtube|গান|ভিডিও|ফেসবুক|facebook)\s*(টা)?\s*(বন্ধ|কেটে)\s*(করো|কর|দাও|দেও)/i.test(s)
   )
     return { action: 'close_opened' };
   // another song: "গানটা পরিবর্তন করো", "গান বদলাও", "পরের গান", "আরেকটা গান", "অন্য গান দাও", "next song"
   if (
-    /(গান|গানটা|ভিডিও|ভিডিওটা|song|video)\s*(টা)?\s*(পরিবর্তন|পাল্টা|পালটা|বদলা|বদল|change)/i.test(s) ||
+    /(গান|গানটা|ভিডিও|ভিডিওটা|song|video)\s*(টা)?\s*(পরিবর্তন|পাল্টা|পালটা|বদলা|বদল|চেঞ্জ|চেন্জ|change)/i.test(s) ||
     /(পরের|আরেকটা|অন্য|অন্যটা|নতুন)\s*(একটা\s*)?(গান|ভিডিও)|next (song|video)|another (song|video)|(গান|ভিডিও)(টা)? ?ভালো লাগে ?না/i.test(s)
   )
     return { action: 'web_search', site: 'youtube_next', query: 'another' };
