@@ -181,20 +181,20 @@
 .rose-bar .rb-v{flex:none;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;font-weight:800;letter-spacing:.03em;color:#9d174d;background:#fce7f3;padding:.3rem .6rem;border-radius:999px;text-transform:uppercase}
 .rose-bar .rb-ch{flex:none;color:#e11d74}
 .rose-bar .rb-c1,.rose-bar .rb-c2{display:none}
-.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar){background:#111a2e;border-color:#1f2a44;box-shadow:0 3px 12px rgba(0,0,0,.35)}
-.dark .rose-bar.on:not(.light-zone .rose-bar):not(.adm-light .rose-bar){background:#1a1633;box-shadow:inset 0 0 0 1.5px #db2777}
-.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar) .rb-t{color:#f1f5f9}
-.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar) .rb-no{background:#1c2540;color:#f1f5f9}
-.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar) .rb-v{background:rgba(236,72,153,.16);color:#f9a8d4}
-.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar) .rb-ch{color:#f472b6}
+/* off Dec 2 2026 (owner: ROSE bars = the website admin bars, white, in dark mode too) */ /* .dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar){background:#111a2e;border-color:#1f2a44;box-shadow:0 3px 12px rgba(0,0,0,.35)} */
+/* off Dec 2 2026 (owner: ROSE bars = the website admin bars, white, in dark mode too) */ /* .dark .rose-bar.on:not(.light-zone .rose-bar):not(.adm-light .rose-bar){background:#1a1633;box-shadow:inset 0 0 0 1.5px #db2777} */
+/* off Dec 2 2026 (owner: ROSE bars = the website admin bars, white, in dark mode too) */ /* .dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar) .rb-t{color:#f1f5f9} */
+/* off Dec 2 2026 (owner: ROSE bars = the website admin bars, white, in dark mode too) */ /* .dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar) .rb-no{background:#1c2540;color:#f1f5f9} */
+/* off Dec 2 2026 (owner: ROSE bars = the website admin bars, white, in dark mode too) */ /* .dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar) .rb-v{background:rgba(236,72,153,.16);color:#f9a8d4} */
+/* off Dec 2 2026 (owner: ROSE bars = the website admin bars, white, in dark mode too) */ /* .dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar) .rb-ch{color:#f472b6} */
 /* group title: pink stripe · NAME · count chip */
 .rose-grp{display:flex;align-items:center;gap:.55rem;margin:1rem 0 .55rem}
 .rose-grp:first-child{margin-top:.15rem}
 .rose-grp .rg-tag{border-left:4px solid #e11d74;padding-left:.55rem;color:#1e1b3a;font-size:15px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;line-height:1.35}
 .rose-grp .rg-line{flex:1}
 .rose-grp .rg-n{background:#fbcfe3;color:#9d174d;font-weight:800;font-size:12.5px;padding:.15rem .55rem;border-radius:7px;font-family:inherit}
-.dark .rose-grp:not(.adm-light .rose-grp):not(.light-zone .rose-grp) .rg-tag{color:#f1f5f9}
-.dark .rose-grp:not(.adm-light .rose-grp):not(.light-zone .rose-grp) .rg-n{background:rgba(236,72,153,.18);color:#f9a8d4}
+/* off Dec 2 2026 (owner: ROSE bars = the website admin bars, white, in dark mode too) */ /* .dark .rose-grp:not(.adm-light .rose-grp):not(.light-zone .rose-grp) .rg-tag{color:#f1f5f9} */
+/* off Dec 2 2026 (owner: ROSE bars = the website admin bars, white, in dark mode too) */ /* .dark .rose-grp:not(.adm-light .rose-grp):not(.light-zone .rose-grp) .rg-n{background:rgba(236,72,153,.18);color:#f9a8d4} */
 .dark .rose-grid-bg:not(.adm-light .rose-grid-bg):not(.light-zone .rose-grid-bg){background-color:#05080f;background-image:linear-gradient(#0d1424 1px,transparent 1px),linear-gradient(90deg,#0d1424 1px,transparent 1px);background-size:26px 26px}
 .adm-light .rose-grid-bg{background-color:#f4f6f9}
 /* LOCKED (Nov 30): ℹ️ box colours — readable in white (shop admin, ☀️, website owners) and in dark */
@@ -210,3 +210,7 @@
 /* LOCKED (owner, Dec 1 2026 11:41 AM): the bar he last opened (lib/lastBar.ts) — ring in its own colour and a dot */
 .rose-bar.last{box-shadow:inset 0 0 0 2px var(--c,#db2777),0 3px 14px rgba(0,0,0,.12)}
 .rose-bar.last::after{content:'';position:absolute;top:7px;right:9px;width:8px;height:8px;border-radius:9999px;background:var(--c,#db2777);box-shadow:0 0 0 3px color-mix(in srgb,var(--c,#db2777) 25%,transparent)}
+
+/* LOCKED (owner, Dec 2 2026 1:28 AM, his website-admin screenshot): ROSE's bars are exactly the website admin's bars —
+   the same .rose-bar in its white look (white bar, colour icon tile, number, NAME, tag, ›) in light and dark mode. */
+.dark .rose-grp .rg-tag{color:#e5e7eb}
