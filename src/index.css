@@ -242,3 +242,14 @@
 .pc-side .rose-grp .rg-tag{color:#1e1b3a!important}
 .pc-side .rose-grp .rg-n{background:#e0e3f0!important;color:#1e1b3a!important}
 .pc-side .rose-bar .rb-v{max-width:105px}
+/* Dec 2 2026 1:18 AM (owner): bars exactly like his pictures — WHITE pill bars in light and dark alike;
+   the open bar never grows (same size); short value chips; no group counters. */
+.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar){background:#fff;border-color:#eceef6;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.dark .rose-bar.on:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar){background:#fff;box-shadow:0 0 0 2.5px #a855f7,0 6px 18px rgba(168,85,247,.3)}
+.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar) .rb-no{background:#f0f1f8;color:#1e1b3a}
+.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar) .rb-t{color:#1e1b3a}
+.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar) .rb-v{background:color-mix(in srgb,var(--c,#db2777) 14%,#fff);color:color-mix(in srgb,var(--c,#db2777) 70%,#000)}
+.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar) .rb-ch{color:#1e1b3a}
+.rose-bar:not(.rose-adm .rose-bar),.rose-bar.on:not(.rose-adm .rose-bar){transform:none!important;filter:none!important}
+.rose-bar:not(.rose-adm .rose-bar) .rb-v{max-width:120px}
+.rose-grp .rg-n{display:none}

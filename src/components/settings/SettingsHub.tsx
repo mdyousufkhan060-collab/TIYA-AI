@@ -97,10 +97,8 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
       num: '03',
       id: 'voice_language',
       title: 'VOICE & LANGUAGE',
-      value:
-        settings.language === 'Bengali' && settings.bengaliDialect && settings.bengaliDialect !== 'Standard'
-          ? `Bangla (${settings.bengaliDialect}) · ${settings.voiceName}`
-          : `${settings.language} · ${settings.voiceName}`,
+      // Dec 2 2026 (owner): short value only — no long text in the chip
+      value: settings.language === 'Bengali' ? 'BANGLA' : String(settings.language || '').toUpperCase(),
     },
     {
       num: '04',
