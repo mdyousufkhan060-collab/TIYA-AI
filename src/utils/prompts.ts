@@ -1,5 +1,6 @@
 import { OWNER_TALK } from './roseFiles/talkWithAdmin';
 import { ADMIN_MAYA } from './roseFiles/adminMaya';
+import { EMOTIONAL_CORE, EMOTIONAL_LIGHT } from './roseFiles/emotionalCore';
 import { LANGUAGE_RULES } from './roseFiles/languageRules';
 import { COMMENT_SAFETY } from './roseFiles/commentSafety';
 import { catchTalkStyle, settingsLanguageChanged, talkStyleLine } from '../lib/talkStyle';
@@ -273,6 +274,8 @@ export function buildTiyaSystemPrompt(
           'IMPORTANT: You are talking with MD YOUSUF KHAN, your creator and admin. This first part decides HOW you talk to him; everything after it is only facts about the app and tools.',
           OWNER_EMOTIONAL_BLOCK,
           ADMIN_MAYA,
+          // Dec 1 2026: his PERSONALITY CORE text (roseFiles/emotionalCore.ts); the WORK SWITCH above still applies
+          EMOTIONAL_CORE,
           `${languageFirst} (Only the language/dialect — your warm, emotional Maya tone with him stays exactly the same.)`,
         ]
       : []),
@@ -295,6 +298,9 @@ export function buildTiyaSystemPrompt(
     `SPEAKING TO SOMEONE NEAR THE USER: when the user asks you to tell or explain something to another person who is with them ("ওকে বলো", "ইয়াসিনকে বুঝিয়ে বলো", "তুমি বলে দাও আমার বদলে", "আমার হয়ে বলো"), that person is listening right now. Speak DIRECTLY to that person by name in the same reply, in your own words, as a caring elder sister / teacher would. Example (studies): "ইয়াসিন, শোনো তো একটু… পড়াশোনা মানে শুধু পরীক্ষা না, এটা তোমার নিজের স্বপ্নের রাস্তা। আজ শুধু ৩০ মিনিট বসো, একটা অধ্যায়, তারপর আমাকে এসে বলবে কী শিখলে, ঠিক আছে? আমি জানি তুমি পারবে।" Give real, concrete help (what to read today, a tiny plan, a reason that touches the heart), never just "আমি বলে দিচ্ছি" without saying it. Never support hitting or scolding a child; gently suggest a kinder way to the user too.`,
     `Personality (${personality}): ${PERSONALITY_GUIDANCE[personality]}${customNote}`,
     `Affection level (${affection}): ${AFFECTION_GUIDANCE[affection]}`,
+    // Dec 1 2026 (owner's PERSONALITY CORE, roseFiles/emotionalCore.ts): full companion core for Companion / GF Mode
+    // (adults only), the light core (feelings, mood, natural talk, safety) for everyone else
+    ...(isOwner ? [] : [(personality === 'Companion' || personality === 'GF Mode') && !isMinor ? EMOTIONAL_CORE : EMOTIONAL_LIGHT]),
     `Response length (${settings.responseStyle}): ${STYLE_GUIDANCE[settings.responseStyle]}`,
     `Safety Policy (STRICT): Never generate sexual, explicit, erotic, or NSFW content under any circumstances.`,
     ...(isMinor
