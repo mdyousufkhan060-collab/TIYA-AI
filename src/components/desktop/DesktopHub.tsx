@@ -18,6 +18,7 @@ import {
   CheckCircle2,
   Crown,
   LayoutDashboard,
+  Monitor,
   ListChecks,
   Loader2,
   LogOut,
@@ -63,7 +64,7 @@ import { MiniFace } from '../MiniFace';
  * DASHBOARD / TEAM / APP, the right side shows ROSE with the chat box.
  * Small windows and phones keep the normal mobile app.
  */
-export type DesktopTab = 'dashboard' | 'team' | 'writer' | 'app' | 'admin';
+export type DesktopTab = 'dashboard' | 'team' | 'writer' | 'app' | 'admin' | 'pc';
 
 // ---------- camera preview (real camera, nothing is recorded or uploaded) ----------
 const CameraModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
@@ -231,18 +232,18 @@ export const DesktopTopBar: React.FC<{
 };
 
 // ---------- left menu (PC, his design). The same bars as the phone open from here ----------
-export type DesktopNav = 'dashboard' | 'chat' | 'tools' | 'analytics' | 'projects' | 'knowledge' | 'automation' | 'website' | 'settings' | 'subscription' | 'help' | 'admin';
+export type DesktopNav = 'dashboard' | 'chat' | 'tools' | 'pc' | 'analytics' | 'projects' | 'knowledge' | 'automation' | 'website' | 'settings' | 'subscription' | 'help' | 'admin';
 export const DESKTOP_NAV_ITEMS: Array<[DesktopNav, string]> = [
-  ['dashboard', 'Dashboard'], ['chat', 'Chat Assistant'], ['tools', 'AI Tools'], ['analytics', 'Analytics'], ['projects', 'Projects'],
+  ['dashboard', 'Dashboard'], ['chat', 'Chat Assistant'], ['tools', 'AI Tools'], ['pc', 'PC Control'], ['analytics', 'Analytics'], ['projects', 'Projects'],
   ['knowledge', 'Knowledge Base'], ['automation', 'Automation'], ['website', 'Website Admin'], ['settings', 'Settings'], ['subscription', 'Subscription'], ['help', 'Help & Support'], ['admin', 'Admin Panel'],
 ];
 const NAV_ICON: Record<DesktopNav, React.ReactNode> = {
-  dashboard: <LayoutDashboard className="h-[18px] w-[18px]" />, chat: <MessageCircle className="h-[18px] w-[18px]" />, tools: <Bot className="h-[18px] w-[18px]" />, analytics: <BarChart3 className="h-[18px] w-[18px]" />,
+  dashboard: <LayoutDashboard className="h-[18px] w-[18px]" />, chat: <MessageCircle className="h-[18px] w-[18px]" />, tools: <Bot className="h-[18px] w-[18px]" />, pc: <Monitor className="h-[18px] w-[18px]" />, analytics: <BarChart3 className="h-[18px] w-[18px]" />,
   projects: <FolderOpen className="h-[18px] w-[18px]" />, knowledge: <BookOpen className="h-[18px] w-[18px]" />, automation: <Workflow className="h-[18px] w-[18px]" />, website: <Store className="h-[18px] w-[18px]" />,
   settings: <Settings className="h-[18px] w-[18px]" />, subscription: <Crown className="h-[18px] w-[18px]" />, help: <HelpCircle className="h-[18px] w-[18px]" />, admin: <Crown className="h-[18px] w-[18px]" />,
 };
 const NAV_COLOR: Record<DesktopNav, string> = {
-  dashboard: '#a78bfa', chat: '#38bdf8', tools: '#f472b6', analytics: '#34d399', projects: '#fbbf24', knowledge: '#93c5fd',
+  dashboard: '#a78bfa', chat: '#38bdf8', tools: '#f472b6', pc: '#e879f9', analytics: '#34d399', projects: '#fbbf24', knowledge: '#93c5fd',
   automation: '#fb923c', website: '#2dd4bf', settings: '#94a3b8', subscription: '#facc15', help: '#60a5fa', admin: '#f59e0b',
 };
 export const DesktopSideNav: React.FC<{ active: DesktopNav; isAdmin: boolean; open: boolean; onToggle: () => void; onPick: (k: DesktopNav) => void; onSignOut: () => void }> = ({ active, isAdmin, open, onToggle, onPick }) => {

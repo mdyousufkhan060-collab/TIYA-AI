@@ -2278,7 +2278,7 @@ export default function App() {
   const pcWide = desktopTab === 'app' && !showAdminScreen && (settingsPage === 'workspace' || settingsPage === 'premium');
   // PC left menu → the same pages as the phone
   const pcActive: DesktopNav =
-    desktopTab === 'admin' ? (pcSection === 'analytics' ? 'analytics' : 'admin') : desktopTab === 'writer' ? 'projects' : desktopTab === 'team' ? 'tools'
+    desktopTab === 'admin' ? (pcSection === 'analytics' ? 'analytics' : 'admin') : desktopTab === 'writer' ? 'projects' : desktopTab === 'team' ? 'tools' : desktopTab === 'pc' ? 'pc'
       : desktopTab === 'app' ? (settingsPage === 'workspace' ? (settingsSubpage === 'rose_support' ? 'help' : settingsSubpage === 'store' ? 'website' : pcSection === 'analytics' ? 'analytics' : 'automation') : pcSection === 'knowledge' && (settingsPage === 'about' || settingsPage === 'chats_memory') ? 'knowledge' : settingsPage === 'chats_memory' ? 'knowledge' : settingsPage === 'premium' ? 'subscription' : 'settings')
       : 'dashboard';
   const pickPc = (k: DesktopNav) => {
@@ -2295,7 +2295,8 @@ export default function App() {
     else if (k === 'chat') {
       setDesktopTab('dashboard');
       window.dispatchEvent(new Event('rose-focus-chat'));
-    } else if (k === 'projects') setDesktopTab('writer');
+    } else if (k === 'pc') setDesktopTab('pc');
+    else if (k === 'projects') setDesktopTab('writer');
     else if (k === 'tools') setDesktopTab('team');
     else {
       setDesktopTab('app');
@@ -2435,6 +2436,8 @@ export default function App() {
                     else navigateTo('settings', 'workspace', k === 'shop' ? 'hub' : 'store');
                   }}
                 />
+              ) : desktopTab === 'pc' ? (
+                <PcControlPage userId={session.user.id} embedded />
               ) : desktopTab === 'writer' ? (
                 <WriterPanel initialText={writerInbox} onUsed={() => setWriterInbox(null)} />
               ) : (

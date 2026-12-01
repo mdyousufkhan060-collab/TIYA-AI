@@ -14,7 +14,7 @@ type Cmd = { id: string; type: string; status: string; result_text: string | nul
 
 const online = (d: Device) => d.paired && !!d.last_seen && Date.now() - new Date(d.last_seen).getTime() < 15000;
 
-export const PcControlPage: React.FC<{ userId: string }> = ({ userId }) => {
+export const PcControlPage: React.FC<{ userId: string; embedded?: boolean }> = ({ userId, embedded = false }) => {
   const [devices, setDevices] = useState<Device[]>([]);
   const [cmds, setCmds] = useState<Cmd[]>([]);
   const [code, setCode] = useState<string | null>(null);
@@ -61,7 +61,7 @@ export const PcControlPage: React.FC<{ userId: string }> = ({ userId }) => {
 
   const card = 'flex flex-col gap-3 rounded-2xl border-2 border-pink-400 bg-[#28183a] p-6 text-left text-white transition hover:bg-[#341f4a]';
   return (
-    <section data-testid="pc-control" className="h-[100dvh] min-w-0 flex-1 overflow-y-auto bg-[#0e0a1a] px-[4%] py-8 text-white">
+    <section data-testid="pc-control" className={`${embedded ? 'h-full rounded-[14px]' : 'h-[100dvh]'} min-w-0 flex-1 overflow-y-auto bg-[#0e0a1a] px-[4%] py-8 text-white`}>
       <h1 className="text-[40px] font-extrabold tracking-wide">PC CONTROL</h1>
 
       {/* status */}

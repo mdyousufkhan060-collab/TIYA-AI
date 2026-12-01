@@ -83,3 +83,4 @@ Each feature lives in its own file, so changing one never breaks another.
   rose_helper_pair / poll / done / bye. Jobs older than 2 minutes expire (an old shutdown never runs).
 - Helper: `public/pc-helper/ROSE-Helper.zip` (Python, no extra installs; source kept in the zip). Shutdown / restart / close app need YES (confirmed_at).
   Never deletes files; bank / money / password apps and sites are blocked.
+- Dec 1 11:22 PM: PC Control also in the Business/Admin PC menu (DesktopHub, after AI Tools), shown in the main area (embedded).
