@@ -2,6 +2,7 @@ import { LifetimeGift, useLifetimeGift } from '../premium/LifetimeGift';
 import { takePickedStore } from '../../utils/pickStore';
 import { StoreOwnerTop } from './StoreOwnerTop';
 import { ShopSupport } from './ShopSupport';
+import { EditDelete } from './EditDelete';
 import { HScroll } from '../ui/HScroll';
 import { applyAdminStudio, type AdminStudio } from '../../lib/adminStudio';
 import { AdminMenuBar, AdminMenuShop, MENU_BG, menuBtn } from './AdminMenuBars';
@@ -2790,8 +2791,7 @@ const CategoriesTab: React.FC<{ store: Store }> = ({ store }) => {
         {c.description ? <p className="truncate text-[10.5px] text-slate-400">{c.description}</p> : null}
         {!sub && <p className="text-[10.5px] text-slate-500">{cats.filter((x) => x.parent_id === c.id).length} subcategories{c.banner_url ? ' · banner' : ''}</p>}
       </div>
-      <button type="button" onClick={() => { setMsg(''); setPage({ edit: c, parent: null }); }} className="text-[10.5px] font-bold text-teal-300">EDIT</button>
-      <button type="button" aria-label="Delete" onClick={() => void del(c)} className="text-rose-300"><Trash2 className="h-4 w-4" /></button>
+      <EditDelete onEdit={() => { setMsg(''); setPage({ edit: c, parent: null }); }} onDelete={() => void del(c)} />
     </div>
   );
   const tops = cats.filter((c) => !c.parent_id || !cats.some((x) => x.id === c.parent_id));
@@ -3319,14 +3319,12 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
                 </div>
               </div>
             </button>
-            <div className="flex shrink-0 flex-col items-end gap-1.5">
+            <div className="flex shrink-0 flex-col items-end gap-3">
               <button type="button" role="switch" aria-checked={p.active} aria-label={p.active ? 'Shown in store' : 'Hidden'} disabled={!canEdit} onClick={() => void toggleActive(p)} className={`relative h-5 w-9 rounded-full transition ${p.active ? 'bg-emerald-500' : 'bg-white/15'}`}>
                 <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${p.active ? 'left-[18px]' : 'left-0.5'}`} />
               </button>
-              <div className="flex gap-2">
-                {canEdit && <button type="button" aria-label="Edit" onClick={() => { setMsg(''); setEdit(p); }} className="text-[13px] text-slate-200">✏️</button>}
-                {canDelete && <button type="button" aria-label="Delete" onClick={() => void remove(p)} className="text-rose-300"><Trash2 className="h-4 w-4" /></button>}
-              </div>
+              {/* Dec 1 11:53 AM (owner): ON/OFF on top, EDIT and DELETE lower and far apart (EditDelete.tsx) */}
+              <EditDelete onEdit={canEdit ? () => { setMsg(''); setEdit(p); } : undefined} onDelete={canDelete ? () => void remove(p) : undefined} />
             </div>
           </div>
         );
