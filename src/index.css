@@ -211,61 +211,28 @@
 .rose-bar.last{box-shadow:inset 0 0 0 2px var(--c,#db2777),0 3px 14px rgba(0,0,0,.12)}
 .rose-bar.last::after{content:'';position:absolute;top:7px;right:9px;width:8px;height:8px;border-radius:9999px;background:var(--c,#db2777);box-shadow:0 0 0 3px color-mix(in srgb,var(--c,#db2777) 25%,transparent)}
 
-/* LOCKED (owner MD YOUSUF KHAN, Dec 2 2026 12:37 AM): "black and white only, no colours" — every bar and group title
-   inside ROSE (Settings, Workspace, Admin Panel). The website admin (.rose-adm) and the websites keep their own look. */
-.rose-bar:not(.rose-adm .rose-bar){background:#fff;border-color:#e5e5e5;box-shadow:0 2px 8px rgba(0,0,0,.06)}
-.rose-bar.on:not(.rose-adm .rose-bar){background:#f4f4f4;box-shadow:inset 0 0 0 1.5px #111}
-.rose-bar:not(.rose-adm .rose-bar) .rb-ic{background:#111;box-shadow:none}
-.rose-bar:not(.rose-adm .rose-bar) .rb-no{background:#f2f2f2;color:#111}
-.rose-bar:not(.rose-adm .rose-bar) .rb-t{color:#111}
-.rose-bar:not(.rose-adm .rose-bar) .rb-v{background:#f2f2f2;color:#444}
-.rose-bar:not(.rose-adm .rose-bar) .rb-ch{color:#111}
-.rose-bar.last:not(.rose-adm .rose-bar){box-shadow:inset 0 0 0 2px #111}
-.rose-bar.last:not(.rose-adm .rose-bar)::after{background:#111;box-shadow:none}
-.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar){background:#0d0d0d;border-color:#2a2a2a;box-shadow:none}
-.dark .rose-bar.on:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar){background:#1a1a1a;box-shadow:inset 0 0 0 1.5px #fff}
-.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar) .rb-ic{background:transparent;border:1px solid #3a3a3a}
-.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar) .rb-t{color:#f5f5f5}
-.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar) .rb-no{background:#1a1a1a;color:#f5f5f5}
-.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar) .rb-v{background:#1a1a1a;color:#bdbdbd}
-.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar) .rb-ch{color:#f5f5f5}
-.dark .rose-bar.last:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar){box-shadow:inset 0 0 0 2px #fff}
-.dark .rose-bar.last:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar)::after{background:#fff}
-.rose-grp:not(.rose-adm .rose-grp) .rg-tag{border-left-color:#111}
-.rose-grp:not(.rose-adm .rose-grp) .rg-n{background:#f2f2f2;color:#111}
-.dark .rose-grp:not(.adm-light .rose-grp):not(.light-zone .rose-grp):not(.rose-adm .rose-grp) .rg-tag{border-left-color:#fff}
-.dark .rose-grp:not(.adm-light .rose-grp):not(.light-zone .rose-grp):not(.rose-adm .rose-grp) .rg-n{background:#1a1a1a;color:#e5e5e5}
-/* LOCKED (owner, Dec 2 2026 12:51 AM — pc-menu-v3-mockup): "no boxes on black, bolder text". Dark bars sit straight on
-   the black, split by a thin line; the open bar gets a soft grey band and a white line on the left and stays marked. */
-.rose-bar:not(.rose-adm .rose-bar) .rb-t{font-weight:900;font-size:14px;letter-spacing:.035em}
-.rose-bar:not(.rose-adm .rose-bar) .rb-v{font-weight:800}
-.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar){background:transparent;border:0;border-bottom:1px solid #222;border-radius:8px 8px 0 0;box-shadow:none}
-.dark .rose-bar.on:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar){background:rgba(255,255,255,.07);box-shadow:inset 3px 0 0 #fff}
-.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar):hover{background:rgba(255,255,255,.04)}
-.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar) .rb-ic{border:0;background:transparent}
-.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar) .rb-no{background:transparent;color:#8a8a8a}
-.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar) .rb-v{background:transparent;color:#9a9a9a}
-/* Dec 2 2026 1:00 AM (owner): "bars too big, too much gap; number to the left next to the icon; clear icons; tighter" */
-.rose-bar:not(.rose-adm .rose-bar){min-height:2.75rem;padding:.3rem .55rem;gap:.5rem}
-.rose-bar:not(.rose-adm .rose-bar) .rb-no{order:-2;min-width:1.6rem;height:1.6rem;padding:0;font-size:12px;justify-content:flex-start}
-.rose-bar:not(.rose-adm .rose-bar) .rb-ic{order:-1;width:1.9rem;height:1.9rem;border-radius:8px;font-size:15px}
-.rose-bar:not(.rose-adm .rose-bar) .rb-ic svg{width:18px;height:18px;stroke-width:2.3}
-.rose-bar:not(.rose-adm .rose-bar) .rb-t{flex:0 1 auto;font-size:13.5px}
-.rose-bar:not(.rose-adm .rose-bar) .rb-v{margin-left:auto;max-width:150px;padding:.15rem .4rem;font-size:10.5px}
-.rose-grp:not(.rose-adm .rose-grp){margin:.55rem 0 .3rem}
-.rose-grp:not(.rose-adm .rose-grp) .rg-tag{font-size:12.5px}
-.rose-grp:not(.rose-adm .rose-grp) .rg-n{font-size:11px;padding:.05rem .4rem}
-.rose-grp:not(.rose-adm .rose-grp) + .flex.flex-col{gap:.1rem}
-/* LOCKED (owner, Dec 2 2026 1:00 AM): PC left menu bars are small and tight — number right next to the icon, little gap,
-   clear white icons, title and value close together. */
-.pc-side .rose-grp{margin:.45rem 0 .2rem}
-.pc-side .rose-grp .rg-tag{font-size:11.5px;letter-spacing:.08em;border-left-width:3px}
-.pc-side .rose-grp .rg-n{display:none}
-.pc-side .rose-bar{min-height:2.35rem;padding:.25rem .45rem;gap:.3rem}
-.pc-side .rose-bar .rb-ic{width:1.6rem;height:1.6rem;font-size:15px}
-.pc-side .rose-bar .rb-ic svg{width:17px;height:17px}
-.pc-side .rose-bar .rb-no{min-width:1.6rem;height:1.5rem;font-size:11.5px;padding:0}
-.pc-side .rose-bar .rb-t{font-size:12.5px}
-.pc-side .rose-bar .rb-v{max-width:110px;font-size:9.5px;padding:.15rem .3rem}
-.pc-side .rose-bar .rb-ch svg{width:14px;height:14px}
-.pc-side .flex.flex-col.gap-1\.5{gap:.1rem}
+/* LOCKED (owner MD YOUSUF KHAN, Dec 2 2026 1:12 AM — his two pictures, bars-like-your-design.png):
+   wide, tall pill bars: number in a circle, colour icon tile, bold title, colour value chip, chevron.
+   The open bar keeps EXACTLY the same size (outline is a shadow, not a border) and sub-bars under it look the same.
+   Every bar inside ROSE (Settings, Workspace, Admin Panel, phone and PC). The website admin (.rose-adm) is not touched. */
+.rose-bar:not(.rose-adm .rose-bar){min-height:4.1rem;padding:.55rem .75rem .55rem .6rem;gap:.7rem;border-radius:999px;background:#fff;border:1.5px solid #eceef6;box-shadow:0 4px 12px rgba(30,27,58,.07)}
+.rose-bar.on:not(.rose-adm .rose-bar){background:#fff;box-shadow:0 0 0 2.5px #a855f7,0 6px 18px rgba(168,85,247,.22)}
+.rose-bar:not(.rose-adm .rose-bar) .rb-no{order:-2;min-width:2.5rem;width:2.5rem;height:2.5rem;padding:0;border-radius:999px;background:#f0f1f8;color:#1e1b3a;font-size:14px;font-weight:800}
+.rose-bar:not(.rose-adm .rose-bar) .rb-ic{order:-1;width:2.9rem;height:2.9rem;border-radius:14px;background:linear-gradient(135deg,var(--c,#db2777),color-mix(in srgb,var(--c,#db2777) 65%,#fff));box-shadow:0 4px 10px color-mix(in srgb,var(--c,#db2777) 35%,transparent);border:0}
+.rose-bar:not(.rose-adm .rose-bar) .rb-ic svg{width:22px;height:22px;color:#fff;stroke:#fff}
+.rose-bar:not(.rose-adm .rose-bar) .rb-t{font-size:15px;font-weight:900;letter-spacing:.03em;color:#1e1b3a}
+.rose-bar:not(.rose-adm .rose-bar) .rb-v{max-width:170px;font-size:11.5px;font-weight:800;padding:.38rem .8rem;border-radius:999px;background:color-mix(in srgb,var(--c,#db2777) 14%,#fff);color:color-mix(in srgb,var(--c,#db2777) 70%,#000)}
+.rose-bar:not(.rose-adm .rose-bar) .rb-ch{color:#1e1b3a}
+.rose-bar.last:not(.rose-adm .rose-bar){box-shadow:0 0 0 2px var(--c,#db2777),0 4px 12px rgba(30,27,58,.07)}
+.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar){background:#141826;border-color:#232a3d;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.dark .rose-bar.on:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar){background:#181d2e;box-shadow:0 0 0 2.5px #a855f7,0 6px 18px rgba(168,85,247,.25)}
+.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar) .rb-no{background:#1f2536;color:#f1f5f9}
+.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar) .rb-t{color:#f5f5f7}
+.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar) .rb-v{background:color-mix(in srgb,var(--c,#db2777) 22%,#141826);color:color-mix(in srgb,var(--c,#db2777) 60%,#fff)}
+.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar) .rb-ch{color:#f5f5f7}
+.rose-grp:not(.rose-adm .rose-grp) .rg-tag{border-left-color:var(--g,#e11d74);font-weight:900}
+.rose-grp:not(.rose-adm .rose-grp) .rg-n{background:#e6e8f3;color:#1e1b3a}
+.dark .rose-grp:not(.adm-light .rose-grp):not(.light-zone .rose-grp):not(.rose-adm .rose-grp) .rg-n{background:#1f2536;color:#f1f5f9}
+/* PC left menu: the same bars (no small version); sub-bars under a bar have the same look */
+.pc-side .rose-grp{margin:.6rem 0 .35rem}
+.pc-side .flex.flex-col.gap-1\.5{gap:.45rem}

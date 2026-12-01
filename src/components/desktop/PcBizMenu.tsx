@@ -10,7 +10,7 @@ import { BIZ_MENU, bizSubpage } from '../workspace/bizMenu';
 export const PcBizMenu: React.FC<{ current: string | null; onOpen: (subpage: string) => void }> = ({ current, onOpen }) => {
   const [open, setOpen] = useState<string>(() => BIZ_MENU.find((g) => g.subs?.some((s) => bizSubpage(s.views) === current))?.key || '');
   return (
-    <div className="flex flex-col gap-0.5">
+    <div className="flex flex-col gap-1.5">
       {BIZ_MENU.map((g, i) => {
         const isOpen = open === g.key;
         const single = !g.subs && g.views ? bizSubpage(g.views) : null;
@@ -25,7 +25,7 @@ export const PcBizMenu: React.FC<{ current: string | null; onOpen: (subpage: str
               testId={`pc-biz-${g.key}`}
             />
             {isOpen && g.subs && (
-              <div className="ml-3 flex flex-col gap-0.5 border-l border-white/25 pl-2">
+              <div className="ml-3 flex flex-col gap-1.5 border-l border-white/25 pl-2">
                 {g.subs.map((s, j) => {
                   const sp = bizSubpage(s.views);
                   return (

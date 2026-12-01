@@ -55,7 +55,7 @@ export const PcLiteSide: React.FC<{
   bizPanel?: React.ReactNode;
 }> = ({ open, onToggle, active, voiceOn, light, onLight, onPick, extras = [], unfold = null, panel, bizPanel }) => {
   // Dec 2 2026 (owner): black and white only
-  const box = light ? 'bg-white text-slate-900 border-r border-neutral-200' : 'bg-[#0a0a0a] text-white border-r border-white/10';
+  const box = light ? 'bg-white text-slate-900 border-r border-neutral-200' : 'bg-[#0b0f1a] text-white border-r border-white/10';
   return (
     <aside data-testid="pc-lite-menu" className={`flex h-[100dvh] shrink-0 flex-col overflow-y-auto transition-[width] duration-200 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${box} ${open ? (unfold ? 'w-[460px] px-3 py-5' : 'w-[300px] px-4 py-5') : 'w-[76px] items-center px-2 py-5'}`}>
       {/* ☰ · logo · name */}
