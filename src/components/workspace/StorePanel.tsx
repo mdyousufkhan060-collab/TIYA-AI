@@ -1747,14 +1747,19 @@ const AdminFrame: React.FC<{
   // LOCKED (owner, Dec 1 2026 11:02 AM, ZatiqEasy-style): ☰ menu top = the shop's own logo, name and plan (not ROSE's
   // picture); Ask ROSE and Support are plain bars at the end of the menu
   const [gmail, setGmail] = useState('');
+  const [gpic, setGpic] = useState('');
   useEffect(() => {
-    void supabase.auth.getUser().then(({ data }) => setGmail(data.user?.email || (store as Store & { email?: string }).email || ''));
+    void supabase.auth.getUser().then(({ data }) => {
+      setGmail(data.user?.email || (store as Store & { email?: string }).email || '');
+      const md = (data.user?.user_metadata || {}) as Record<string, string>;
+      setGpic(md.avatar_url || md.picture || '');
+    });
   }, [store]);
   const shortMail = gmail.replace(/^(.{5})[^@]*(@.*)$/, '$1•••$2');
   const shopCard = (
     <button type="button" onClick={() => { setOpen(false); onPick('mydetails'); }} data-testid="menu-shop-card" className="mr-1 flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-left">
-      {store.logo_url
-        ? <img src={store.logo_url} alt="" className="h-11 w-11 shrink-0 rounded-full border border-slate-200 bg-white object-contain" />
+      {store.logo_url || gpic
+        ? <img src={store.logo_url || gpic} alt="" referrerPolicy="no-referrer" className="h-11 w-11 shrink-0 rounded-full border border-slate-200 bg-white object-contain" />
         : <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-slate-100 text-[22px]">{store.logo || '🛍️'}</span>}
       <span className="min-w-0 leading-tight">
         <span className="block truncate text-[14px] font-extrabold text-slate-900">{store.name}</span>

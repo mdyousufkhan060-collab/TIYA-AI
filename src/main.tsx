@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import { lazy, Suspense } from 'react';
 import App from './App.tsx';
 import { installClientApi } from './lib/clientApi';
+import { installLastBar } from './lib/lastBar';
 import './index.css';
 
 // AI calls run on the device (works on Vercel and in the Android app)
@@ -93,3 +94,6 @@ try {
 } catch {
   /* ignore */
 }
+
+// Dec 1 2026 (owner): coming back from a bar returns to that bar and marks it (lib/lastBar.ts)
+installLastBar();

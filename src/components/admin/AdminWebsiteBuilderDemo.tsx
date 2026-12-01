@@ -167,7 +167,7 @@ export const AdminWebsiteBuilderDemo: React.FC = () => {
           <SettingsBar badge="04" title="PAYMENTS" value={pending.length ? `${pending.length} TO CHECK` : String(pays.length)} onClick={() => setPage('payments')} />
           <SettingsBar badge="05" title="LIVE CHATS" value={String(threads.length)} onClick={() => setPage('chats')} />
           <SettingsBar badge="06" title="STORE ALERTS" value={String(alerts.length)} onClick={() => setPage('alerts')} />
-          <SettingsBar badge="07" title="DEMO STORES" value="6" onClick={() => setPage('demos')} />
+          <SettingsBar badge="07" title="DEMO STORES" value={String(DEMOS.length)} onClick={() => setPage('demos')} />
         </div>
       </div>
     );

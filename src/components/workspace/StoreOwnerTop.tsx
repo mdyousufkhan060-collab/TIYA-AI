@@ -41,7 +41,8 @@ export const StoreOwnerTop: React.FC<{ store: ShopLite; demo: boolean; url: stri
       <div className="px-1 pt-1">
         <p className="text-[12.5px] text-slate-400">{hello}</p>
         <div className="mt-1 flex items-center gap-3">
-          {store.logo_url ? <img src={store.logo_url} alt="" className="h-12 w-12 shrink-0 rounded-full bg-white object-contain shadow" /> : <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/10 text-2xl">{store.logo || '🛍️'}</span>}
+          {/* Dec 1 11:41 AM (owner): no shop logo uploaded → the logo (picture) of the Gmail they signed in with */}
+          {store.logo_url || me.pic ? <img src={store.logo_url || me.pic} alt="" referrerPolicy="no-referrer" className="h-12 w-12 shrink-0 rounded-full bg-white object-contain shadow" /> : <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/10 text-2xl">{store.logo || '🛍️'}</span>}
           <div className="min-w-0 flex-1">
             <p className="truncate text-[21px] font-extrabold leading-tight text-white">{store.name}</p>
             <p className={`truncate text-[11.5px] font-bold ${/^LIVE/.test(status) ? 'text-emerald-400' : 'text-amber-400'}`}>● {status}</p>
