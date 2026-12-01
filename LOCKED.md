@@ -117,3 +117,8 @@ Each feature lives in its own file, so changing one never breaks another.
 - index.css: dark bars without boxes (thin line between rows, open bar = grey band + white left line), bar text 900 weight.
 - Dec 2 1:00 AM: bars tighter (2.75rem), number first then icon, value close, group titles smaller; menu 460px when open.
 - Dec 2 1:00 AM (owner, after seeing it): bars in the left menu are small and tight (.pc-side in index.css, menu 380px when open). A tapped bar's page shows BIG on the right (only the page, never the bars again); tap the same bar again = home picture back. Business: PcBizMenu.tsx (4 bars → sub-bars under them → page on the right; several pages = "multi:a,b,c" in WorkspacePage). The under-the-bar portal is switched off (pcPortalOn = false).
+
+## BACK TO THE PC DASHBOARD + ORIGINAL BARS (Dec 2 1:21 AM, owner sent the old PC screenshot: "this design, same on phone and PC") 🔒
+- App.tsx: PC_DASHBOARD = true for every signed-in wide window (not only business/admin) → DesktopHub (left menu Dashboard … Help & Support; middle welcome, stats, Analytics Overview, Quick Tools; right chat).
+- index.css: all Dec 2 bar experiments removed (black & white, no-boxes, white pills, small PC-menu bars) → the bars are again exactly as they were in that screenshot, on phone and PC.
+- PcLite.tsx / PcBizMenu.tsx stay in the code but are not used while PC_DASHBOARD is true.

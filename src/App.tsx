@@ -2219,15 +2219,16 @@ export default function App() {
   const [pcSection, setPcSection] = useState<DesktopNav>('settings');
   const PC_ANALYTICS = ['admin-bar-dashboard', 'admin-bar-income', 'admin-bar-site-visitors', 'admin-bar-team-ideas', 'admin-bar-logins'];
   // PC (wide window) shows the PC dashboard he designed; phones and small windows keep the mobile app (Nov 27)
-  const PC_DASHBOARD = false; // Dec 1 11:30 PM (owner): one PC design for everyone (PcLite); DesktopHub kept but off
+  // Dec 2 2026 1:21 AM (owner, his screenshot of the old PC dashboard): "this design back, for everyone" — DesktopHub
+  // (Dashboard, Chat Assistant, AI Tools, Analytics … left; welcome + stats + analytics + quick tools middle; chat right).
+  const PC_DASHBOARD = true;
   const desktopMode =
     PC_DASHBOARD &&
     isWide &&
     Boolean(session?.user?.id) &&
     profileLoaded &&
     !needsOnboarding &&
-    !needsAgeCheck &&
-    (isAdmin || profile?.account_mode === 'business');
+    !needsAgeCheck;
 
   useEffect(() => {
     if (!desktopMode || desktopTab !== 'app' || showAdminScreen || showMotivationScreen) return;
