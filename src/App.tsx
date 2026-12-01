@@ -2214,7 +2214,7 @@ export default function App() {
   const [pcSection, setPcSection] = useState<DesktopNav>('settings');
   const PC_ANALYTICS = ['admin-bar-dashboard', 'admin-bar-income', 'admin-bar-site-visitors', 'admin-bar-team-ideas', 'admin-bar-logins'];
   // PC (wide window) shows the PC dashboard he designed; phones and small windows keep the mobile app (Nov 27)
-  const PC_DASHBOARD = true;
+  const PC_DASHBOARD = false; // Dec 1 11:30 PM (owner): one PC design for everyone (PcLite); DesktopHub kept but off
   const desktopMode =
     PC_DASHBOARD &&
     isWide &&
@@ -2249,10 +2249,12 @@ export default function App() {
   const [pcLight, setPcLight] = usePcLight();
   // the phone app's own back to home → the PC home
   useEffect(() => {
-    if (pcLite && activeTab === 'home' && !pcLiteHome && !pcShowPc) setPcLiteHome(true);
-  }, [pcLite, activeTab, pcLiteHome, pcShowPc]);
-  const pcLiteActive: PcLiteNav = pcShowPc ? 'pc' : pcLiteHome
+    if (pcLite && activeTab === 'home' && !pcLiteHome && !pcShowPc && !showAdminScreen) setPcLiteHome(true);
+  }, [pcLite, activeTab, pcLiteHome, pcShowPc, showAdminScreen]);
+  const pcLiteActive: PcLiteNav = pcShowPc ? 'pc' : showAdminScreen ? 'admin' : pcLiteHome
     ? 'home'
+    : activeTab === 'settings' && settingsPage === 'workspace' && settingsSubpage === 'store' ? 'website'
+    : activeTab === 'settings' && settingsPage === 'workspace' && settingsSubpage === 'visitors' ? 'analytics'
     : activeTab === 'chat' ? 'chat'
       : settingsPage === 'chats_memory' ? 'history'
         : settingsPage === 'workspace' ? 'tools'
@@ -2261,6 +2263,10 @@ export default function App() {
               : settingsPage === 'premium' ? 'pro' : 'settings';
   const pickPcLite = (k: PcLiteNav) => {
     setPcShowPc(k === 'pc');
+    setShowAdminScreen(k === 'admin' && isAdmin);
+    if (k === 'admin') { setPcLiteHome(false); return; }
+    if (k === 'website') { setPcLiteHome(false); navigateTo('settings', 'workspace', 'store'); return; }
+    if (k === 'analytics') { setPcLiteHome(false); navigateTo('settings', 'workspace', 'visitors'); return; }
     if (k === 'pc') { setPcLiteHome(false); return; }
     if (k === 'home') { setPcLiteHome(true); navigateTo('home', 'hub', null); return; }
     if (k === 'voice') { setPcLiteHome(true); navigateTo('home', 'hub', null); toggleVoice(); return; }
@@ -2457,6 +2463,7 @@ export default function App() {
             light={pcLight}
             onLight={setPcLight}
             onPick={pickPcLite}
+            extras={isAdmin ? [['website', 'Website Admin'], ['analytics', 'Analytics'], ['admin', 'Admin Panel']] : profile?.account_mode === 'business' ? [['website', 'Website Admin'], ['analytics', 'Analytics']] : []}
           />
           {pcShowPc && <PcControlPage userId={session.user.id} />}
           {pcLiteHome && !pcShowPc && (

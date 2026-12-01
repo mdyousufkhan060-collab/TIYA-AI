@@ -84,3 +84,8 @@ Each feature lives in its own file, so changing one never breaks another.
 - Helper: `public/pc-helper/ROSE-Helper.zip` (Python, no extra installs; source kept in the zip). Shutdown / restart / close app need YES (confirmed_at).
   Never deletes files; bank / money / password apps and sites are blocked.
 - Dec 1 11:22 PM: PC Control also in the Business/Admin PC menu (DesktopHub, after AI Tools), shown in the main area (embedded).
+
+## ONE PC design for everyone (Dec 1 11:30 PM, owner: "এটার মতন হবে" on the Personal PC home) 🔒
+- PC_DASHBOARD = false in App.tsx → every signed-in wide window (Personal, Student, Business, Admin) uses PcLite (same home, same left menu, same light/dark switch).
+- Business gets extra menu items: Website Admin, Analytics. Admin also gets Admin Panel (opens AdminScreen inside the page).
+- DesktopHub.tsx is kept in the code but switched off (no deletion).
