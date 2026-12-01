@@ -4,12 +4,13 @@ import { PoliciesBook } from './PoliciesBook';
 /**
  * SUPPORT (owner, Dec 1 2026 11:02 AM) — own file. LOCKED.
  * In the shop admin's ☰ menu only (not on the home page). MD YOUSUF KHAN and MD IMTIAZ KHAN's photo, how to reach
- * MYROSEBD.COM, and POLICIES (a book) at the bottom. YouTube / Facebook / TikTok links come later (owner).
+ * MYROSEBD.COM, GET ROSE and WEBSITE PLANS details (Dec 1 11:28 AM: inside Support, no extra menu bars), and POLICIES
+ * (a book) at the bottom. YouTube / Facebook / TikTok links come later (owner).
  */
 const PHONE = '01719188777';
 const MAIL = 'info@myrosebd.com';
 
-export const ShopSupport: React.FC<{ supportId?: string }> = ({ supportId }) => {
+export const ShopSupport: React.FC<{ supportId?: string; onPlan?: () => void }> = ({ supportId, onPlan }) => {
   const [book, setBook] = useState(false);
   if (book) return <PoliciesBook onClose={() => setBook(false)} />;
   const row = (icon: string, label: string, value: string, href: string) => (
@@ -35,6 +36,16 @@ export const ShopSupport: React.FC<{ supportId?: string }> = ({ supportId }) => 
       {row('📞', 'CALL', PHONE, `tel:${PHONE}`)}
       {row('💬', 'WHATSAPP', PHONE, `https://wa.me/88${PHONE}`)}
       {row('✉️', 'GMAIL', MAIL, `mailto:${MAIL}`)}
+      <div className="rounded-xl border border-pink-400/30 bg-[#11151E] p-3" data-testid="support-get-rose">
+        <p className="text-[11px] font-bold tracking-[0.2em] text-pink-300">GET ROSE · AI ASSISTANT</p>
+        <p className="mt-1 text-[13px] leading-relaxed text-slate-200">ROSE বাংলায় কথা বলে আর লেখে: ফোন চালানো, কল-মেসেজ, পড়াশোনা, ব্যবসার উত্তর আর কমেন্টের রিপ্লাই। ফ্রি দিয়ে শুরু, PREMIUM-এ ভয়েস ও চ্যাট বেশি।</p>
+        <a href="https://www.myrosebd.com/app" target="_blank" rel="noreferrer" className="mt-2 flex h-10 w-full items-center justify-center rounded-lg bg-pink-600 text-[13px] font-extrabold text-white">OPEN ROSE · PLANS ↗</a>
+      </div>
+      <div className="rounded-xl border border-emerald-400/30 bg-[#11151E] p-3" data-testid="support-website-plans">
+        <p className="text-[11px] font-bold tracking-[0.2em] text-emerald-300">WEBSITE PLANS</p>
+        <p className="mt-1 text-[13px] leading-relaxed text-slate-200">১০ দিন ফ্রি ট্রায়াল, তারপর PERSONAL · STUDENT, BUSINESS PREMIUM (৩টা ওয়েবসাইট পর্যন্ত) বা একবারের LIFETIME ওয়েবসাইট। বেশি মাসে বেশি ছাড়, ১২ মাসে ডোমেইন ফ্রি।</p>
+        {onPlan && <button type="button" onClick={onPlan} className="mt-2 flex h-10 w-full items-center justify-center rounded-lg bg-emerald-600 text-[13px] font-extrabold text-white">PLAN &amp; PAYMENT ›</button>}
+      </div>
       <button type="button" onClick={() => setBook(true)} data-testid="open-policies" className="flex w-full items-center gap-3 rounded-xl bg-teal-700 px-3 py-3.5 text-left text-white">
         <span className="text-2xl">📖</span>
         <span className="min-w-0 flex-1">

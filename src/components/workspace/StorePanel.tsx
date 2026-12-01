@@ -512,7 +512,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
         {tab === 'domain' && <DomainTab store={store} onSaved={() => void load()} />}
         {tab === 'staff' && <StaffTab store={store} limit={isAdmin ? 50 : access?.staff_limit || 0} barsOf={(r, m) => barsFor(r, m).map((b) => b[2])} />}
         {/* Dec 1 2026 (owner OK): MY DETAILS lives inside the admin — every shop detail is filled in only here (StoreOwnerTop.tsx) */}
-        {tab === 'support' && <ShopSupport supportId={(store as Store & { support_code?: string }).support_code} />}
+        {tab === 'support' && <ShopSupport supportId={(store as Store & { support_code?: string }).support_code} onPlan={can('owner') && !isAdmin && forceStoreId !== 'demo-store' ? () => setTab('plan') : undefined} />}
         {tab === 'mydetails' && (forceStoreId === 'demo-store' ? <CompanyTab store={store} onSaved={() => void load()} /> : <SiteProfile userId={store.owner_id || userId} />)}
         {tab === 'rose' && <AdminBrandPage />}
         {tab === 'plan' && <BuyPlan current={access || undefined} onPaid={() => void load()} />}
@@ -543,7 +543,13 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
           store={store as unknown as Parameters<typeof StoreOwnerTop>[0]['store']}
           demo={forceStoreId === 'demo-store'}
           url={url}
-          status={`${store.suspended ? 'SUSPENDED' : store.published ? 'LIVE' : 'DRAFT · not published'}${access && !isAdmin ? ` · ${Math.max(0, Math.ceil((new Date(access.ends_at).getTime() - Date.now()) / 864e5))} days left` : ''}`}
+          status={(() => {
+            const left = access && !isAdmin ? Math.ceil((new Date(access.ends_at).getTime() - Date.now()) / 864e5) : null;
+            if (store.suspended) return 'SUSPENDED';
+            if (left !== null && left <= 0) return 'PAUSED · plan ended';
+            if (!store.published) return 'DRAFT · not published';
+            return `LIVE${left !== null ? ` · ${left} days left` : ''}`;
+          })()}
           onDetails={() => setTab('mydetails')}
           onTab={(t) => setTab((t === 'dashboard' ? 'home' : t) as typeof tab)}
         />
@@ -1738,6 +1744,11 @@ const AdminFrame: React.FC<{
   );
   // LOCKED (owner, Dec 1 2026 11:02 AM, ZatiqEasy-style): ☰ menu top = the shop's own logo, name and plan (not ROSE's
   // picture); Ask ROSE and Support are plain bars at the end of the menu
+  const [gmail, setGmail] = useState('');
+  useEffect(() => {
+    void supabase.auth.getUser().then(({ data }) => setGmail(data.user?.email || (store as Store & { email?: string }).email || ''));
+  }, [store]);
+  const shortMail = gmail.replace(/^(.{5})[^@]*(@.*)$/, '$1•••$2');
   const shopCard = (
     <button type="button" onClick={() => { setOpen(false); onPick('mydetails'); }} data-testid="menu-shop-card" className="mr-1 flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-left">
       {store.logo_url
@@ -1745,16 +1756,18 @@ const AdminFrame: React.FC<{
         : <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-slate-100 text-[22px]">{store.logo || '🛍️'}</span>}
       <span className="min-w-0 leading-tight">
         <span className="block truncate text-[14px] font-extrabold text-slate-900">{store.name}</span>
+        {shortMail && <span className="block truncate text-[11px] text-slate-500">{shortMail}</span>}
         {planLabel && <span className="mt-1 inline-block rounded-md bg-slate-100 px-1.5 py-0.5 text-[10.5px] font-bold text-slate-600">{planLabel}</span>}
       </span>
       <ChevronRight className="ml-auto h-4 w-4 shrink-0 text-slate-400" />
     </button>
   );
+  // LOCKED (owner, Dec 1 2026 11:28 AM): Ask ROSE and Support look exactly like the numbered bars above them;
+  // light / dark sits next to ☰ in the top bar
   const endBars = (
     <>
-      <button type="button" onClick={() => { setOpen(false); setRoseOpen(true); }} data-testid="ask-rose" style={{ ...menuBtn, borderLeft: '4px solid #059669' }}>🎨 Ask ROSE · change my design</button>
-      <button type="button" onClick={() => pick('support')} data-testid="menu-support" style={{ ...menuBtn, borderLeft: '4px solid #0891b2' }}>🎧 Support</button>
-      <button type="button" onClick={() => { setOpen(false); onTheme(); }} data-testid="menu-theme" style={{ ...menuBtn, borderLeft: '4px solid #64748b' }}>{light ? '🌙 Dark mode' : '☀️ Light mode'}</button>
+      <AdminMenuBar n={bars.length + 1} icon="🎨" title="Ask ROSE" color="#059669" tag="DESIGN" on={false} onClick={() => { setOpen(false); setRoseOpen(true); }} testId="ask-rose" />
+      <AdminMenuBar n={bars.length + 2} icon="🎧" title="Support" color="#0891b2" tag="HELP · PLANS" on={current === 'support'} onClick={() => pick('support')} testId="menu-support" />
     </>
   );
   // LOCKED (owner, Nov 29 3:45 PM): the ☰ menu bars in the WHITE design (AdminMenuBars.tsx), same in every admin
@@ -1805,6 +1818,7 @@ const AdminFrame: React.FC<{
       <div className="flex shrink-0 items-center gap-1.5 border-b border-white/10 bg-[#0B0E14] px-1.5 pb-2 pt-[max(8px,env(safe-area-inset-top))]">
         {/* ☰ sits at the far left; leaving the admin is the last item inside ☰ */}
         <button type="button" aria-label="Menu" onClick={menu} className="grid h-9 w-9 place-items-center text-white"><Menu className="h-5 w-5" /></button>
+        <button type="button" aria-label={light ? 'Dark mode' : 'Light mode'} onClick={onTheme} data-testid="admin-theme" className="grid h-9 w-9 place-items-center text-white">{light ? <Moon className="h-[18px] w-[18px]" /> : <Sun className="h-[18px] w-[18px]" />}</button>
         {/* LOCKED (owner, Dec 1 2026 11:15 AM): ☰ alone on the left; on the far right ROSE's logo with MYROSEBD.COM (small)
             and ROSE under it — tap it to open ROSE. Light / dark moved into ☰. */}
         <div className="flex-1" />

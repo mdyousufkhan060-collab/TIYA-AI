@@ -36,16 +36,20 @@ export const StoreOwnerTop: React.FC<{ store: ShopLite; demo: boolean; url: stri
   };
   return (
     <div className="space-y-2" data-testid="store-owner-top">
-      <div className="flex items-center gap-3 px-1 pt-1">
-        <div className="min-w-0 flex-1">
-          <p className="text-[12.5px] text-slate-400">{hello}</p>
-          <p className="truncate text-[22px] font-extrabold leading-tight text-white">{store.name}</p>
-          <p className="truncate text-[11.5px] font-bold text-emerald-400">● {status}</p>
+      {/* LOCKED (owner, Dec 1 2026 11:28 AM): greeting, then the shop's logo with its name to the right and its state — only
+          a live shop says LIVE (published, not suspended, plan running). Not a button. */}
+      <div className="px-1 pt-1">
+        <p className="text-[12.5px] text-slate-400">{hello}</p>
+        <div className="mt-1 flex items-center gap-3">
+          {store.logo_url ? <img src={store.logo_url} alt="" className="h-12 w-12 shrink-0 rounded-full bg-white object-contain shadow" /> : <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/10 text-2xl">{store.logo || '🛍️'}</span>}
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[21px] font-extrabold leading-tight text-white">{store.name}</p>
+            <p className={`truncate text-[11.5px] font-bold ${/^LIVE/.test(status) ? 'text-emerald-400' : 'text-amber-400'}`}>● {status}</p>
+          </div>
         </div>
       </div>
       <div className="flex items-center gap-2 rounded-xl border border-white/[0.08] bg-[#11151E] px-3 py-2.5" data-testid="store-address">
-        {/* Dec 1 11:15 AM (owner): the shop's logo sits here, in front of its address (not beside the greeting) */}
-        {store.logo_url ? <img src={store.logo_url} alt="" className="h-9 w-9 shrink-0 rounded-full bg-white object-contain" /> : <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10 text-lg">{store.logo || '🌐'}</span>}
+        <span className="text-[15px]">🌐</span>
         <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-slate-100">{url.replace(/^https?:\/\//, '')}</span>
         <button type="button" aria-label="Copy" onClick={() => { void navigator.clipboard?.writeText(url).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1500); }); }} className="text-[11px] font-bold text-teal-300">{copied ? 'COPIED' : 'COPY'}</button>
         <a href={url} target="_blank" rel="noreferrer" aria-label="Open" className="text-[11px] font-bold text-teal-300">OPEN ↗</a>
