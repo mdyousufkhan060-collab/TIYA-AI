@@ -63,3 +63,6 @@ Each feature lives in its own file, so changing one never breaks another.
 - ☰ closes the menu to icons only; the page fills the space (no gap).
 - Home: ROSE picture left, "Welcome to ROSE", hello bubble (shows শুনছে/ভাবছে/বলছে while voice is on), 4 buttons (Start Chat, Explore Tools, More Features, Go Pro), message box with + · mic · send.
 - Other menu items open the same phone pages FULL WIDTH (no 420/760px phone cap, no black side, phone bottom bar hidden — the left menu replaces it). Business + admin keep DesktopHub unchanged. Phones unchanged.
+- Dec 1 8:26 PM (owner): PC home — the 4 buttons smaller, always ONE line, just above the message box.
+  Top-right: **Talk to ROSE** (starts/stops the voice talk) · **mute my mic** (red when off; ROSE still talks — same switch as phone, lib/voiceMute.ts) · language · bell · account.
+  Message-box mic = dictation only (`components/desktop/pcDictation.ts`): what he says is written into the box. Desktop only; phone unchanged.

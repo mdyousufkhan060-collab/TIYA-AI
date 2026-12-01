@@ -93,6 +93,7 @@ import {
 } from './components/settings/AboutLookPhonePages';
 import { PrivacyControlsPage } from './components/settings/DeveloperPrivacyPages';
 import { WorkspacePage } from './components/workspace/WorkspacePage';
+import { getSpeechRecognitionLang } from './utils/transcriptBuffer';
 import { PcLiteHome, PcLiteSide, usePcLight, type PcLiteNav } from './components/desktop/PcLite';
 import { DESKTOP_NAV_ITEMS, DesktopDashboard, DesktopNav, DesktopRosePanel, DesktopSideNav, DesktopTab, DesktopTeam, DesktopTopBar } from './components/desktop/DesktopHub';
 import { WriterPanel } from './components/desktop/WriterPanel';
@@ -2461,6 +2462,7 @@ export default function App() {
               onBell={() => { setPcLiteHome(false); void handleOpenNotifications(); }}
               onAccount={() => { setPcLiteHome(false); navigateTo('settings', 'my_account', null); }}
               onSend={(t) => { setPcLiteHome(false); navigateTo('chat', 'hub', null); void handleSendChat(t); }}
+              dictLang={getSpeechRecognitionLang(settings.language)}
             />
           )}
         </>

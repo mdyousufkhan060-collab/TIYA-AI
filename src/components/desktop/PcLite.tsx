@@ -8,10 +8,12 @@
  */
 import React, { useEffect, useState } from 'react';
 import {
-  Bell, Crown, HelpCircle, History, Home, Languages, LayoutGrid, Menu, MessageCircle, Mic, Moon,
+  Bell, Crown, HelpCircle, History, Home, Languages, LayoutGrid, Menu, MessageCircle, Mic, MicOff, Moon,
   Plus, Send, Settings, Smile, Sparkles, Sun, Wand2, Wrench,
 } from 'lucide-react';
 import { RoseLogo } from '../brand/RoseLogo';
+import { setVoiceMuted, isVoiceMuted, onVoiceMuted } from '../../lib/voiceMute';
+import { canDictate, startDictation } from './pcDictation';
 
 export type PcLiteNav = 'home' | 'chat' | 'voice' | 'history' | 'tools' | 'personality' | 'settings' | 'help' | 'pro';
 
@@ -119,7 +121,8 @@ export const PcLiteHome: React.FC<{
   onBell: () => void;
   onAccount: () => void;
   onSend: (text: string) => void;
-}> = ({ name, avatar, unread, voiceOn, voiceState, onPick, onBell, onAccount, onSend }) => {
+  dictLang: string;
+}> = ({ name, avatar, unread, voiceOn, voiceState, onPick, onBell, onAccount, onSend, dictLang }) => {
   const [text, setText] = useState('');
   const send = () => {
     const t = text.trim();
@@ -127,12 +130,28 @@ export const PcLiteHome: React.FC<{
     setText('');
     onSend(t);
   };
+  // Dec 1 8:26 PM (owner): the box mic writes what he says into the box (not a voice talk)
+  const [dict, setDict] = useState(false);
+  const stopRef = React.useRef<(() => void) | null>(null);
+  const toggleDict = () => {
+    if (dict) { stopRef.current?.(); setDict(false); return; }
+    if (!canDictate()) { onPick('voice'); return; }
+    const before = text.trim();
+    setDict(true);
+    stopRef.current = startDictation(dictLang, (t) => setText((before ? before + ' ' : '') + t), () => setDict(false));
+  };
+  useEffect(() => () => stopRef.current?.(), []);
+  // Dec 1 8:26 PM (owner): mute MY mic — ROSE still talks, she does not hear me (same switch as the phone)
+  const [muted, setMuted] = useState(isVoiceMuted());
+  useEffect(() => onVoiceMuted(setMuted), []);
   const [hi, setHi] = useState(false);
   useEffect(() => { const t = setTimeout(() => setHi(true), 120); return () => clearTimeout(t); }, []);
   const status = voiceOn
     ? voiceState === 'speaking' ? 'ROSE বলছে…' : voiceState === 'thinking' ? 'ROSE ভাবছে…' : 'ROSE শুনছে…'
     : null;
-  const btn = 'flex h-[104px] w-[150px] flex-col items-center justify-center gap-2 rounded-2xl border border-white/40 bg-white/25 text-[16px] font-semibold text-white shadow-lg backdrop-blur-md transition hover:bg-white/35';
+  // Dec 1 8:26 PM (owner): the 4 buttons are smaller and always in ONE line, just above the message box
+  const btn = 'flex h-[74px] w-[122px] shrink-0 flex-col items-center justify-center gap-1.5 rounded-2xl border border-white/40 bg-white/25 text-[13.5px] font-semibold text-white shadow-lg backdrop-blur-md transition hover:bg-white/35';
+  const round = 'grid h-12 w-12 place-items-center rounded-full bg-white/30 text-[#3b0a2f] backdrop-blur-md hover:bg-white/45';
   return (
     <section data-testid="pc-lite-home" className="relative h-[100dvh] min-w-0 flex-1 overflow-hidden bg-[#f9a8d4]">
       {/* soft pink room behind everything */}
@@ -148,12 +167,30 @@ export const PcLiteHome: React.FC<{
       {/* big glowing rose, right */}
       <RoseLogo size={210} className="pointer-events-none absolute right-[4%] top-[12%] text-white/70 drop-shadow-[0_0_22px_#ec4899]" />
 
-      {/* top-right: language · bell · account */}
+      {/* top-right: Talk to ROSE · mute my mic · language · bell · account (Dec 1 8:26 PM owner) */}
       <div className="absolute right-6 top-5 z-10 flex items-center gap-3">
-        <button type="button" onClick={() => onPick('personality')} title="Language" className="grid h-12 w-12 place-items-center rounded-full bg-white/30 text-[#3b0a2f] backdrop-blur-md hover:bg-white/45">
+        <button
+          type="button"
+          onClick={() => onPick('voice')}
+          title={voiceOn ? 'Stop talking' : 'Talk to ROSE'}
+          data-testid="pc-lite-talk"
+          className={`flex h-12 items-center gap-2 rounded-full px-5 text-[15px] font-bold text-white shadow-lg ${voiceOn ? 'animate-pulse bg-gradient-to-r from-pink-600 to-fuchsia-600 shadow-[0_0_18px_#ec4899]' : 'bg-gradient-to-r from-pink-500 to-fuchsia-500 hover:from-pink-600 hover:to-fuchsia-600'}`}
+        >
+          <Mic className="h-5 w-5" />{voiceOn ? 'Talking…' : 'Talk to ROSE'}
+        </button>
+        <button
+          type="button"
+          onClick={() => setVoiceMuted(!muted)}
+          title={muted ? 'My mic is off · tap to turn on' : 'Mute my mic (ROSE still talks)'}
+          data-testid="pc-lite-mute"
+          className={muted ? 'grid h-12 w-12 place-items-center rounded-full bg-rose-700 text-white shadow-[0_0_12px_#ef4444]' : round}
+        >
+          {muted ? <MicOff className="h-6 w-6" /> : <Mic className="h-6 w-6" />}
+        </button>
+        <button type="button" onClick={() => onPick('personality')} title="Language" className={round}>
           <Languages className="h-6 w-6" />
         </button>
-        <button type="button" onClick={onBell} title="Notifications" className="relative grid h-12 w-12 place-items-center rounded-full bg-white/30 text-[#3b0a2f] backdrop-blur-md hover:bg-white/45">
+        <button type="button" onClick={onBell} title="Notifications" className={`relative ${round}`}>
           <Bell className="h-6 w-6" />
           {unread > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-red-600 px-1 text-[11px] font-bold text-white">{unread > 9 ? '9+' : unread}</span>}
         </button>
@@ -163,9 +200,9 @@ export const PcLiteHome: React.FC<{
       </div>
 
       {/* welcome text */}
-      <div className={`absolute left-[54%] right-[4%] top-[20%] z-10 text-[#1f0619] transition-all duration-500 ${hi ? 'opacity-100' : 'translate-y-2 opacity-0'}`}>
+      <div className={`absolute left-[54%] right-[4%] top-[13%] z-10 text-[#1f0619] transition-all duration-500 ${hi ? 'opacity-100' : 'translate-y-2 opacity-0'}`}>
         <p className="text-[clamp(28px,3vw,46px)] font-semibold leading-none">Welcome to</p>
-        <p className="mt-1 text-[clamp(64px,7.5vw,120px)] font-black leading-[0.95] tracking-tight">ROSE</p>
+        <p className="mt-1 text-[clamp(56px,6.5vw,110px)] font-black leading-[0.95] tracking-tight">ROSE</p>
         <p className="mt-3 text-[clamp(16px,1.4vw,22px)] font-medium">Your AI Assistant Always Here For You</p>
         <div className="mt-6 inline-flex max-w-[440px] items-center gap-3 rounded-[28px] border border-white/60 bg-white/45 px-6 py-4 shadow-lg backdrop-blur-md">
           <Sparkles className="h-7 w-7 shrink-0 text-fuchsia-600" />
@@ -176,7 +213,7 @@ export const PcLiteHome: React.FC<{
       </div>
 
       {/* 4 buttons */}
-      <div className="absolute bottom-[132px] left-[44%] right-[3%] z-10 flex flex-wrap justify-end gap-4">
+      <div className="absolute bottom-[112px] right-[3%] z-10 flex flex-nowrap justify-end gap-3">
         <button type="button" onClick={() => onPick('chat')} className={btn}><MessageCircle className="h-8 w-8" />Start Chat</button>
         <button type="button" onClick={() => onPick('tools')} className={btn}><Wand2 className="h-8 w-8" />Explore Tools</button>
         <button type="button" onClick={() => onPick('settings')} className={btn}><LayoutGrid className="h-8 w-8" />More Features</button>
@@ -194,11 +231,11 @@ export const PcLiteHome: React.FC<{
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') send(); }}
-            placeholder="Type your message..."
+            placeholder={dict ? 'বলুন… আমি লিখছি' : 'Type your message...'}
             data-testid="pc-lite-input"
             className="min-w-0 flex-1 bg-transparent text-[17px] text-slate-900 outline-none placeholder:text-slate-400"
           />
-          <button type="button" onClick={() => onPick('voice')} title="Talk to ROSE" className={`grid h-12 w-12 shrink-0 place-items-center rounded-full ${voiceOn ? 'animate-pulse bg-pink-600 text-white' : 'text-pink-600 hover:bg-pink-50'}`}>
+          <button type="button" onClick={toggleDict} title={dict ? 'Stop' : 'Speak to type'} data-testid="pc-lite-dictate" className={`grid h-12 w-12 shrink-0 place-items-center rounded-full ${dict ? 'animate-pulse bg-rose-600 text-white' : 'text-pink-600 hover:bg-pink-50'}`}>
             <Mic className="h-6 w-6" />
           </button>
           <button type="button" onClick={send} title="Send" className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-pink-500 text-white shadow-lg hover:bg-pink-600">
