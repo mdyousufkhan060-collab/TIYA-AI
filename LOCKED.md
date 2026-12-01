@@ -66,3 +66,5 @@ Each feature lives in its own file, so changing one never breaks another.
 - Dec 1 8:26 PM (owner): PC home — the 4 buttons smaller, always ONE line, just above the message box.
   Top-right: **Talk to ROSE** (starts/stops the voice talk) · **mute my mic** (red when off; ROSE still talks — same switch as phone, lib/voiceMute.ts) · language · bell · account.
   Message-box mic = dictation only (`components/desktop/pcDictation.ts`): what he says is written into the box. Desktop only; phone unchanged.
+- Dec 1 8:35 PM (owner OK, chat-mic-mockup): PC chat page (pcMode) — the round mic LEFT of the box is removed; a mic INSIDE the box on the right
+  writes what he says into the box (pcDictation.ts; red while listening, tap again to stop, he presses send himself). Phone bottom bar hidden on PC chat. Phone unchanged.

@@ -10,6 +10,7 @@ import { TiyaNeonNav } from './TiyaNeonNav';
 import { MessageActions } from './MessageActions';
 import { ReportSheet } from './ReportSheet';
 import { MiniFace } from './MiniFace';
+import { canDictate, startDictation } from './desktop/pcDictation';
 import { phoneStepTitle } from '../utils/phoneActions';
 import { openQuietMic, type QuietMic } from '../lib/quietMic';
 import { premiumStt } from '../lib/premium';
@@ -34,6 +35,9 @@ interface ChatScreenProps {
   onOpenTools: () => void;
   onOpenMore: () => void;
   userAvatar?: string | null;
+  /** 🔒 Dec 1 8:35 PM (owner): PC Personal/Student — no left mic; a dictation mic inside the box (right); no phone bottom bar */
+  pcMode?: boolean;
+  dictLang?: string;
 }
 
 export const ChatScreen: React.FC<ChatScreenProps> = ({
@@ -54,8 +58,21 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   onOpenTools,
   onOpenMore,
   userAvatar = null,
+  pcMode = false,
+  dictLang = 'bn-BD',
 }) => {
   const [input, setInput] = useState('');
+  // PC: the mic inside the box writes what he says into the box (pcDictation.ts)
+  const [pcDict, setPcDict] = useState(false);
+  const pcStopRef = React.useRef<(() => void) | null>(null);
+  const togglePcDict = () => {
+    if (pcDict) { pcStopRef.current?.(); setPcDict(false); return; }
+    if (!canDictate()) { toggleMicInput(); return; }
+    const before = input.trim();
+    setPcDict(true);
+    pcStopRef.current = startDictation(dictLang, (t) => setInput((before ? before + ' ' : '') + t), () => setPcDict(false));
+  };
+  useEffect(() => () => pcStopRef.current?.(), []);
   const [isRecordingMic, setIsRecordingMic] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [micError, setMicError] = useState('');
@@ -362,7 +379,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           </button>
         )}
         <form onSubmit={handleSubmit} className="flex items-center gap-2">
-          {isVoiceOn ? (
+          {pcMode ? null : isVoiceOn ? (
             // voice is on: this button is MUTE (ROSE stays on but does not hear him until he taps again)
             <button
               type="button"
@@ -389,14 +406,28 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             {isRecordingMic ? <Square className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
           </button>
           )}
+          <div className="relative min-w-0 flex-1">
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder={isTranscribing ? 'Transcribing...' : isRecordingMic ? 'Recording... tap stop' : `Message ${assistantTitle}...`}
+            placeholder={pcDict ? 'বলুন… আমি লিখছি' : isTranscribing ? 'Transcribing...' : isRecordingMic ? 'Recording... tap stop' : `Message ${assistantTitle}...`}
             aria-label="Chat message input"
-            className="h-11 min-w-0 flex-1 rounded-full border border-cyan-400/30 bg-[#06122A]/90 px-4 text-sm text-white placeholder:text-cyan-100/40 focus:border-cyan-300 focus:outline-none"
+            className={`h-11 w-full rounded-full border border-cyan-400/30 bg-[#06122A]/90 px-4 text-sm text-white placeholder:text-cyan-100/40 focus:border-cyan-300 focus:outline-none ${pcMode ? 'pr-12' : ''}`}
           />
+          {pcMode && (
+            <button
+              type="button"
+              onClick={togglePcDict}
+              aria-label={pcDict ? 'Stop' : 'Speak to type'}
+              title={pcDict ? 'Stop' : 'Speak to type'}
+              data-testid="pc-chat-dictate"
+              className={`absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full transition ${pcDict ? 'animate-pulse bg-rose-600 text-white' : 'text-pink-400 ring-1 ring-pink-400/60 hover:bg-pink-500/15'}`}
+            >
+              <Mic className="h-4 w-4" />
+            </button>
+          )}
+          </div>
           <button
             type="button"
             onClick={() => setReportOpen(true)}
@@ -419,8 +450,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
 
       <ReportSheet open={reportOpen} onClose={() => setReportOpen(false)} page="chat" />
 
-      {/* Same bottom bar as HOME, fixed to the screen bottom */}
-      <TiyaNeonNav
+      {/* Same bottom bar as HOME, fixed to the screen bottom (not on PC — the left menu does this) */}
+      {!pcMode && <TiyaNeonNav
         active="chat"
         isVoiceOn={isVoiceOn}
         onToggleVoice={onToggleVoice}
@@ -428,7 +459,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         onOpenChatHistory={onOpenChatHistory}
         onOpenTools={onOpenTools}
         onOpenMore={onOpenMore}
-      />
+      />}
     </div>
   );
 };

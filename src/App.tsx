@@ -2617,6 +2617,8 @@ export default function App() {
                 onOpenChatHistory={() => navigateTo('settings', 'chats_memory', null)}
                 onOpenTools={() => navigateTo('settings', 'workspace', null)}
                 onOpenMore={() => navigateTo('settings', 'hub', null)}
+                pcMode={pcLite}
+                dictLang={getSpeechRecognitionLang(settings.language)}
               />
             )}
 
