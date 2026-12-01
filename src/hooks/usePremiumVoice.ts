@@ -1,3 +1,4 @@
+import { quickOpenApp } from '../lib/quickOpenApp';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { dialectize } from '../utils/roseFiles/dialects';
 import { pickBrainFiles, warmBrainFiles } from '../utils/roseBrainFiles';
@@ -395,8 +396,12 @@ export function usePremiumVoice(opts: Options) {
       // Dec 1 (owner OK): the 2-3 knowledge files that fit his words, picked by meaning (roseBrainFiles.ts); '' if slow
       // Dec 1 Phase 2 (owner OK): this user's own memory from the server, fetched at the same time (voiceMemory.ts)
       if (!note) rememberIfAsked(input);
-      const [kb, mem] = await Promise.all([note || web ? Promise.resolve('') : pickBrainFiles(input), note ? Promise.resolve('') : memoryForTurn(input)]);
-      const res = await premiumChat(
+      // Dec 1 1:13 PM (owner): "ইউটিউব খোলো" opens at once — no AI round trip for a plain open command (quickOpenApp.ts)
+      const quick = !note && !web ? quickOpenApp(input) : null;
+      const [kb, mem] = quick ? ['', ''] : await Promise.all([note || web ? Promise.resolve('') : pickBrainFiles(input), note ? Promise.resolve('') : memoryForTurn(input)]);
+      const res = quick
+        ? ({ ok: true, text: '', calls: [{ name: 'trigger_phone_action', args: { action: 'open_app', app: quick } }] } as unknown as Awaited<ReturnType<typeof premiumChat>>)
+        : await premiumChat(
         [
           {
             role: 'system',
