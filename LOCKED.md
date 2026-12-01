@@ -76,3 +76,10 @@ Each feature lives in its own file, so changing one never breaks another.
 - Admin → 03 USERS → a Gmail's GEMINI / GROQ ON now lets that Gmail use the ROSE server even without a bought Premium
   (no credit count). Client: `src/lib/premiumSwitch.ts`. Server: `premium_consume` (migration premium_consume_admin_switch_grants).
 - Every Gmail starts OFF (column default false). PAUSE or both OFF = own free keys again.
+
+## PC CONTROL (Dec 1 11:11 PM, owner OK on pc-control-mockup) 🔒
+- Page: `src/components/desktop/PcControl.tsx` (PC menu → PC Control, Personal/Student PC layout). Commands: `src/components/desktop/pcCommands.ts`.
+- DB (migration rose_pc_control): pc_devices, pc_commands (RLS: own rows only), rose_pc_new_code (6-letter pair code, 10 min),
+  rose_helper_pair / poll / done / bye. Jobs older than 2 minutes expire (an old shutdown never runs).
+- Helper: `public/pc-helper/ROSE-Helper.zip` (Python, no extra installs; source kept in the zip). Shutdown / restart / close app need YES (confirmed_at).
+  Never deletes files; bank / money / password apps and sites are blocked.

@@ -8,14 +8,14 @@
  */
 import React, { useEffect, useState } from 'react';
 import {
-  Bell, Crown, HelpCircle, History, Home, Languages, LayoutGrid, Menu, MessageCircle, Mic, MicOff, Moon,
+  Bell, Crown, HelpCircle, History, Home, Languages, LayoutGrid, Menu, MessageCircle, Mic, MicOff, Monitor, Moon,
   Plus, Send, Settings, Smile, Sparkles, Sun, Wand2, Wrench,
 } from 'lucide-react';
 import { RoseLogo } from '../brand/RoseLogo';
 import { setVoiceMuted, isVoiceMuted, onVoiceMuted } from '../../lib/voiceMute';
 import { canDictate, startDictation } from './pcDictation';
 
-export type PcLiteNav = 'home' | 'chat' | 'voice' | 'history' | 'tools' | 'personality' | 'settings' | 'help' | 'pro';
+export type PcLiteNav = 'home' | 'chat' | 'voice' | 'history' | 'tools' | 'pc' | 'personality' | 'settings' | 'help' | 'pro';
 
 const ITEMS: Array<[PcLiteNav, string, React.ReactNode]> = [
   ['home', 'Home', <Home key="h" className="h-5 w-5" />],
@@ -23,6 +23,7 @@ const ITEMS: Array<[PcLiteNav, string, React.ReactNode]> = [
   ['voice', 'Talk to ROSE', <Mic key="v" className="h-5 w-5" />],
   ['history', 'History', <History key="hi" className="h-5 w-5" />],
   ['tools', 'Tools', <Wrench key="t" className="h-5 w-5" />],
+  ['pc', 'PC Control', <Monitor key="pc" className="h-5 w-5" />],
   ['personality', 'Personality', <Smile key="p" className="h-5 w-5" />],
   ['settings', 'Settings', <Settings key="s" className="h-5 w-5" />],
   ['help', 'Help & Support', <HelpCircle key="he" className="h-5 w-5" />],

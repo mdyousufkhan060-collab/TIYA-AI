@@ -94,6 +94,7 @@ import {
 import { PrivacyControlsPage } from './components/settings/DeveloperPrivacyPages';
 import { WorkspacePage } from './components/workspace/WorkspacePage';
 import { getSpeechRecognitionLang } from './utils/transcriptBuffer';
+import { PcControlPage } from './components/desktop/PcControl';
 import { PcLiteHome, PcLiteSide, usePcLight, type PcLiteNav } from './components/desktop/PcLite';
 import { DESKTOP_NAV_ITEMS, DesktopDashboard, DesktopNav, DesktopRosePanel, DesktopSideNav, DesktopTab, DesktopTeam, DesktopTopBar } from './components/desktop/DesktopHub';
 import { WriterPanel } from './components/desktop/WriterPanel';
@@ -2243,13 +2244,14 @@ export default function App() {
     !needsOnboarding &&
     !needsAgeCheck;
   const [pcLiteHome, setPcLiteHome] = useState(true);
+  const [pcShowPc, setPcShowPc] = useState(false); // 🔒 Dec 1 11:11 PM: PC Control page (PcControl.tsx)
   const [pcLiteMenu, setPcLiteMenu] = useState(true);
   const [pcLight, setPcLight] = usePcLight();
   // the phone app's own back to home → the PC home
   useEffect(() => {
-    if (pcLite && activeTab === 'home' && !pcLiteHome) setPcLiteHome(true);
-  }, [pcLite, activeTab, pcLiteHome]);
-  const pcLiteActive: PcLiteNav = pcLiteHome
+    if (pcLite && activeTab === 'home' && !pcLiteHome && !pcShowPc) setPcLiteHome(true);
+  }, [pcLite, activeTab, pcLiteHome, pcShowPc]);
+  const pcLiteActive: PcLiteNav = pcShowPc ? 'pc' : pcLiteHome
     ? 'home'
     : activeTab === 'chat' ? 'chat'
       : settingsPage === 'chats_memory' ? 'history'
@@ -2258,6 +2260,8 @@ export default function App() {
             : settingsPage === 'help_feedback' ? 'help'
               : settingsPage === 'premium' ? 'pro' : 'settings';
   const pickPcLite = (k: PcLiteNav) => {
+    setPcShowPc(k === 'pc');
+    if (k === 'pc') { setPcLiteHome(false); return; }
     if (k === 'home') { setPcLiteHome(true); navigateTo('home', 'hub', null); return; }
     if (k === 'voice') { setPcLiteHome(true); navigateTo('home', 'hub', null); toggleVoice(); return; }
     setPcLiteHome(false);
@@ -2451,7 +2455,8 @@ export default function App() {
             onLight={setPcLight}
             onPick={pickPcLite}
           />
-          {pcLiteHome && (
+          {pcShowPc && <PcControlPage userId={session.user.id} />}
+          {pcLiteHome && !pcShowPc && (
             <PcLiteHome
               name={settings.yourName || (session.user.user_metadata as any)?.full_name || null}
               avatar={(session.user.user_metadata as any)?.avatar_url || null}
@@ -2468,7 +2473,7 @@ export default function App() {
         </>
       )}
       {/* Portrait Phone Container */}
-      <main className={`relative flex h-[100dvh] w-full flex-col overflow-hidden bg-slate-50 text-slate-900 ${pcLite ? '' : 'pc:h-[min(calc(100dvh-24px),900px)] pc:max-w-[420px] pc:lg:!max-w-[760px] pc:rounded-[28px] pc:border pc:border-white/[0.12] pc:shadow-2xl'} dark:bg-[#090B10] dark:text-[#F4F5F7] ${desktopMode ? (desktopTab === 'app' || desktopTab === 'admin' ? `col-start-2 row-start-2 ${pcWide ? '' : 'ml-[342px]'} !w-auto pc:!h-full pc:!max-w-none pc:!rounded-[10px]` : 'hidden') : pcLite ? (pcLiteHome ? 'hidden' : 'min-w-0 flex-1 !w-auto pc:!h-full pc:!max-w-none pc:lg:!max-w-none pc:!rounded-none pc:!border-0 pc:!shadow-none') : ''}`}>
+      <main className={`relative flex h-[100dvh] w-full flex-col overflow-hidden bg-slate-50 text-slate-900 ${pcLite ? '' : 'pc:h-[min(calc(100dvh-24px),900px)] pc:max-w-[420px] pc:lg:!max-w-[760px] pc:rounded-[28px] pc:border pc:border-white/[0.12] pc:shadow-2xl'} dark:bg-[#090B10] dark:text-[#F4F5F7] ${desktopMode ? (desktopTab === 'app' || desktopTab === 'admin' ? `col-start-2 row-start-2 ${pcWide ? '' : 'ml-[342px]'} !w-auto pc:!h-full pc:!max-w-none pc:!rounded-[10px]` : 'hidden') : pcLite ? (pcLiteHome || pcShowPc ? 'hidden' : 'min-w-0 flex-1 !w-auto pc:!h-full pc:!max-w-none pc:lg:!max-w-none pc:!rounded-none pc:!border-0 pc:!shadow-none') : ''}`}>
         {!authReady ? (
           <div className="flex flex-1 items-center justify-center text-xs text-slate-500 dark:text-slate-400">
             Loading ROSE...
