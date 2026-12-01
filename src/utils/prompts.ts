@@ -2,6 +2,7 @@ import { OWNER_TALK } from './roseFiles/talkWithAdmin';
 import { ADMIN_MAYA } from './roseFiles/adminMaya';
 import { EMOTIONAL_CORE, EMOTIONAL_LIGHT } from './roseFiles/emotionalCore';
 import { currentDialect, dialectGuide, setSettingsDialect } from './roseFiles/dialects';
+import { companionNow } from '../lib/companionMemory';
 import { LANGUAGE_RULES } from './roseFiles/languageRules';
 import { COMMENT_SAFETY } from './roseFiles/commentSafety';
 import { catchTalkStyle, settingsLanguageChanged, talkStyleLine } from '../lib/talkStyle';
@@ -303,6 +304,8 @@ export function buildTiyaSystemPrompt(
     // Dec 1 2026 (owner's PERSONALITY CORE, roseFiles/emotionalCore.ts): full companion core for Companion / GF Mode
     // (adults only), the light core (feelings, mood, natural talk, safety) for everyone else
     ...(isOwner ? [] : [(personality === 'Companion' || personality === 'GF Mode') && !isMinor ? EMOTIONAL_CORE : EMOTIONAL_LIGHT]),
+    // Dec 1 2026: this person's companion memory from the server (lib/companionMemory.ts), '' until there is some
+    ...(companionNow() ? [companionNow()] : []),
     `Response length (${settings.responseStyle}): ${STYLE_GUIDANCE[settings.responseStyle]}`,
     `Safety Policy (STRICT): Never generate sexual, explicit, erotic, or NSFW content under any circumstances.`,
     ...(isMinor

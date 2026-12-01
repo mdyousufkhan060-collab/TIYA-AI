@@ -97,6 +97,7 @@ import { DESKTOP_NAV_ITEMS, DesktopDashboard, DesktopNav, DesktopRosePanel, Desk
 import { WriterPanel } from './components/desktop/WriterPanel';
 import { agentById, parseAgentCommand, runAgentTask, taskTag } from './lib/agents';
 import { syncBrainFiles } from './utils/roseBrainFiles';
+import { useCompanionLearn } from './hooks/useCompanionLearn';
 import { clearModeContext, refreshModeContext, refreshParcelsContext } from './utils/modeContext';
 
 function makeId(): string {
@@ -298,6 +299,8 @@ export default function App() {
   const userAge = calculateAge(effectiveBirthYear);
   // Owner (his Gmail + admin) always gets the emotional persona
   const isOwner = isAdmin && isTiyaOwnerEmail(session?.user?.email);
+  // Dec 1 2026 (owner's AI Companion Memory picture): ROSE keeps what matters from every talk (useCompanionLearn.ts)
+  useCompanionLearn(messages, Boolean(session?.user?.id));
   // Dec 1 (owner OK): an admin's app copies changed knowledge files to the server (roseBrainFiles.ts)
   useEffect(() => {
     if (isAdmin) void syncBrainFiles();
