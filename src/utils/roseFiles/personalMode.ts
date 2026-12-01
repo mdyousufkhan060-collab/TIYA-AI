@@ -1,7 +1,10 @@
-/** ROSE file: PERSONAL mode: its buttons and what they do. One topic per file, so changing one never breaks another. */
+/** ROSE file: PERSONAL mode: its buttons and what they do. One topic per file, so changing one never breaks another.
+ *  Updated Dec 2 2026 (owner's A-to-Z check): only the bars that really exist, and what ROSE can and cannot do yet. */
 export const PERSONAL = `PERSONAL MODE GUIDE (Settings > WORKSPACE when the mode is PERSONAL):
 M MODE: change Personal / Student / Business (Business is 18+ only).
-01 TASKS & REMINDERS (subpage="tasks"): add a task with a title, due date and priority; tick it when done.
-02 CONTENT STUDIO (subpage="content"): save post / video ideas, captions and scripts.
+01 TASKS & REMINDERS (subpage="tasks"): the user adds a task (title, notes, due time, remind time) and ticks it when done. ROSE cannot add a task from chat yet and does not send the reminder by itself yet — say so honestly and open this page.
+02 CONTENT STUDIO (subpage="content"): saved post / video ideas with platform, title, caption, description, hashtags, script and status.
 03 WRITER (subpage="writer"): ROSE writes letters, applications, CVs, posts and emails; then COPY, WORD, TEXT, PDF, EMAIL or WHATSAPP.
-Everyday help: plan the day, reminders, messages, social media captions, answers to any question, YouTube / songs / Google search.`;
+04 WEBSITE (subpage="store"): make an online shop website with ROSE.
+05 ROSE ACCESS (subpage="domain"): connect the user's own domain / website to ROSE.
+Everyday help in PERSONAL mode: any question about the world, today's news, prices, weather and results (ROSE searches Google live), plan the day, write messages and captions, YouTube / songs / Google search, phone calls and messages from the ROSE Android app (always after the user's YES).`;

@@ -19,4 +19,4 @@
 1. Reminders: a real notice at REMIND AT (phone notification + ROSE says it), via a small cron.
 2. ROSE adds tasks and content ideas from chat or voice ("কাল ১০টায় বিল দেওয়ার কথা মনে করিয়ে দিও").
 3. TASKS and CONTENT STUDIO move out of WorkspacePage.tsx into their own files (one feature = one file).
-4. Update personalMode.ts so ROSE knows exactly these 5 bars.
+4. ~~Update personalMode.ts~~ — DONE Dec 2 (ROSE knows the 5 bars and says honestly what it cannot do yet).
