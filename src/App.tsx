@@ -2069,7 +2069,7 @@ export default function App() {
     void supabase.rpc('set_account_mode', { p_mode: 'business', p_dob: null }).then(({ data, error }) => {
       if (error || (data && (data as { ok?: boolean }).ok === false)) return;
       setProfile((prev) => (prev ? { ...prev, account_mode: 'business', onboarding_done: true } : prev));
-      navigateTo('settings', 'workspace', 'hub');
+      navigateTo('settings', 'workspace', 'store'); // Dec 1 2026: staff land in the admin itself
     });
   }, [isShopStaff, profileLoaded, profile, navigateTo]);
 
@@ -2338,7 +2338,7 @@ export default function App() {
                   setShowMotivationScreen(false);
                   openSettingsFromHub(pg);
                 }}
-                onBackToWebsite={shopUser ? () => navigateTo('settings', 'workspace', 'hub') : undefined}
+                onBackToWebsite={shopUser ? () => navigateTo('settings', 'workspace', 'store') /* Dec 1 2026 (owner): the admin itself, not the old WORKSPACE page */ : undefined}
               />
             </div>
           )}
@@ -2530,7 +2530,7 @@ export default function App() {
                 userEmail={session.user.email}
                 isAdmin={isAdmin}
                 onOpenPage={openSettingsFromHub}
-                onBackToWebsite={shopUser ? () => navigateTo('settings', 'workspace', 'hub') : undefined}
+                onBackToWebsite={shopUser ? () => navigateTo('settings', 'workspace', 'store') /* Dec 1 2026 (owner): the admin itself, not the old WORKSPACE page */ : undefined}
               />
             )}
 
