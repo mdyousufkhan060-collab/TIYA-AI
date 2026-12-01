@@ -6,6 +6,7 @@
  * Its own file, so nothing else changes it.
  */
 import React from 'react';
+import { Bot, ChevronRight, CreditCard, Crown, Eye, FileText, FolderOpen, Globe, Headphones, LayoutDashboard, LineChart, MessageCircle, Package, Palette, Printer, Receipt, Search, ShieldAlert, Sparkles, Star, Tag, Truck, UserCog, Users } from 'lucide-react';
 
 export const MENU_BG = '#f1f5f9';
 
@@ -22,26 +23,32 @@ export function AdminMenuShop({ name, addr, live }: { name: string; addr: string
   );
 }
 
+/**
+ * LOCKED (owner, Dec 1 2026 11:35 AM): the ☰ bars use ROSE's own bar look (the same as ROSE Settings and the ROSE admin:
+ * number, coloured icon tile, NAME, tag, ›) — one bar design everywhere, demo and real admins alike (all use this file).
+ */
+const SHOP_ICONS: Array<[RegExp, React.ElementType]> = [
+  [/DASHBOARD/, LayoutDashboard], [/PLAN/, Crown], [/SHIELD/, ShieldAlert], [/ORDER/, Receipt], [/PRODUCT/, Package],
+  [/CATEGOR/, FolderOpen], [/HOMEPAGE|BANNER|DESIGN/, Palette], [/CUSTOMER/, Users], [/OFFER|COUPON/, Tag], [/REVIEW/, Star],
+  [/LIVE CHAT|CHAT/, MessageCircle], [/AUTO/, Bot], [/PAYMENT/, CreditCard], [/DELIVERY|COURIER/, Truck], [/INVOICE|STICKER|PRINT/, Printer],
+  [/TRACKING|PIXEL/, LineChart], [/SEO/, Search], [/STAFF/, UserCog], [/DOMAIN/, Globe], [/REPORT/, FileText], [/VISITOR/, Eye],
+  [/ASK ROSE/, Sparkles], [/SUPPORT/, Headphones],
+];
 export function AdminMenuBar({ n, icon, title, color, tag, on, onClick, testId }: { n: number; icon: string; title: string; color: string; tag?: string; on: boolean; onClick: () => void; testId?: string }) {
+  const T = title.toUpperCase();
+  const Icon = SHOP_ICONS.find(([re]) => re.test(T))?.[1];
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      data-testid={testId}
-      style={{
-        display: 'flex', alignItems: 'center', gap: 10, width: '100%', textAlign: 'left', marginBottom: 6, padding: '9px 10px',
-        background: on ? mix(color, 10) : '#ffffff', border: '1px solid #e2e8f0', borderLeft: `4px solid ${color}`, borderRadius: 0,
-        boxShadow: on ? `inset 0 0 0 1px ${color}` : '0 1px 2px rgba(0,0,0,.05)', color: '#0f172a',
-      }}
-    >
-      <span style={{ width: 18, fontFamily: 'ui-monospace,monospace', fontSize: 11.5, fontWeight: 800, color, flexShrink: 0 }}>{String(n).padStart(2, '0')}</span>
-      <span style={{ width: 32, height: 32, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 17, background: mix(color, 14), border: `1px solid ${mix(color, 40)}` }}>{icon}</span>
-      <span style={{ flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: 700, lineHeight: 1.2, color: '#0f172a' }}>{title}</span>
-      {tag ? (
-        <span style={{ flexShrink: 0, maxWidth: 92, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 8.5, fontWeight: 800, letterSpacing: '.06em', color, border: `1px solid ${mix(color, 45)}`, padding: '2px 5px' }}>{tag}</span>
-      ) : null}
-      <span style={{ color, fontSize: 18, flexShrink: 0, lineHeight: 1 }}>›</span>
-    </button>
+    <div style={{ marginBottom: 6 }}>
+      <button type="button" onClick={onClick} data-testid={testId} className={`rose-bar ${on ? 'on' : ''}`} style={{ ['--c' as string]: color }}>
+        <i className="rb-c1" />
+        <i className="rb-c2" />
+        <span className="rb-no">{String(n).padStart(2, '0')}</span>
+        <span className="rb-ic">{Icon ? <Icon size={19} strokeWidth={2.2} /> : <span style={{ fontSize: 17 }}>{icon}</span>}</span>
+        <span className="rb-t">{T}</span>
+        {tag && <span className="rb-v">{tag}</span>}
+        <ChevronRight size={18} className="rb-ch" />
+      </button>
+    </div>
   );
 }
 

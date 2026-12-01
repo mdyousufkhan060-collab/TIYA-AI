@@ -26,7 +26,7 @@ export const ShopSupport: React.FC<{ supportId?: string; onPlan?: () => void }> 
   return (
     <div className="space-y-2" data-testid="shop-support">
       <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#11151E]">
-        <img src="/team/devs-square.jpg" alt="MD YOUSUF KHAN and MD IMTIAZ KHAN" className="h-56 w-full object-cover object-top" />
+        <img src="/team/devs-square.jpg" alt="MD YOUSUF KHAN and MD IMTIAZ KHAN" className="h-52 w-full bg-white object-contain lg:h-72" />
         <div className="p-3">
           <p className="text-[11px] font-bold tracking-[0.2em] text-teal-300">SUPPORT · MYROSEBD.COM</p>
           <p className="text-[14px] font-extrabold text-white">MD YOUSUF KHAN · MD IMTIAZ KHAN</p>

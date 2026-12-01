@@ -167,7 +167,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
   const [stores, setStores] = useState<Store[]>([]);
   const [store, setStore] = useState<Store | null>(null);
   const [demos, setDemos] = useState<Record<string, Demo>>({});
-  const [tab, setTab] = useState<'home' | 'dashboard' | 'orders' | 'shield' | 'products' | 'categories' | 'design' | 'customers' | 'reviews' | 'payments' | 'delivery' | 'print' | 'seo' | 'domain' | 'staff' | 'rose' | 'plan' | 'company' | 'reports' | 'expenses' | 'pixels' | 'visitors' | 'chat' | 'autopilot' | 'offers' | 'create' | 'viewas' | 'mydetails' | 'support'>((startTab || 'home') as 'home');
+  const [tab, setTab] = useState<'home' | 'dashboard' | 'orders' | 'shield' | 'products' | 'categories' | 'design' | 'customers' | 'reviews' | 'payments' | 'delivery' | 'print' | 'seo' | 'domain' | 'staff' | 'rose' | 'plan' | 'company' | 'reports' | 'expenses' | 'pixels' | 'visitors' | 'chat' | 'autopilot' | 'offers' | 'create' | 'viewas' | 'mydetails' | 'support' | 'askrose'>((startTab || 'home') as 'home');
   const [roles, setRoles] = useState<Record<string, string>>({});
   // WEBSITE ADMIN look: light by default, the ☀️/🌙 button switches (kept on this device)
   const [light, setLight] = useState(() => { try { return localStorage.getItem('rose_admin_theme') !== 'dark'; } catch { return true; } });
@@ -512,6 +512,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
         {tab === 'domain' && <DomainTab store={store} onSaved={() => void load()} />}
         {tab === 'staff' && <StaffTab store={store} limit={isAdmin ? 50 : access?.staff_limit || 0} barsOf={(r, m) => barsFor(r, m).map((b) => b[2])} />}
         {/* Dec 1 2026 (owner OK): MY DETAILS lives inside the admin — every shop detail is filled in only here (StoreOwnerTop.tsx) */}
+        {tab === 'askrose' && <AskRosePanel store={store} inline onClose={() => setTab('home')} />}
         {tab === 'support' && <ShopSupport supportId={(store as Store & { support_code?: string }).support_code} onPlan={can('owner') && !isAdmin && forceStoreId !== 'demo-store' ? () => setTab('plan') : undefined} />}
         {tab === 'mydetails' && (forceStoreId === 'demo-store' ? <CompanyTab store={store} onSaved={() => void load()} /> : <SiteProfile userId={store.owner_id || userId} />)}
         {tab === 'rose' && <AdminBrandPage />}
@@ -1622,7 +1623,7 @@ const RoseDesignGuide: React.FC<{ onPick: (t: string) => void }> = ({ onPick }) 
     </div>
   );
 };
-const AskRosePanel: React.FC<{ store: Store; onClose: () => void }> = ({ store, onClose }) => {
+const AskRosePanel: React.FC<{ store: Store; onClose: () => void; inline?: boolean }> = ({ store, onClose, inline }) => {
   const [design, setDesign] = useState<Record<string, string>>(((store as any).design as Record<string, string>) || {});
   const [msgs, setMsgs] = useState<DesignMsg[]>([{ me: false, text: 'আপনার ওয়েবসাইটের রং, বাটন বা থিম কেমন চান লিখুন। যেমন: "বাটন লাল আর গোল করো", "বার্থডে থিম দাও"। শুধু এই দোকানটাই বদলাবে।' }]);
   const [text, setText] = useState('');
@@ -1679,7 +1680,8 @@ const AskRosePanel: React.FC<{ store: Store; onClose: () => void }> = ({ store, 
     setMsgs((x) => [...x, { me: false, text: 'আগের ডিজাইনে ফিরিয়ে দিলাম।' }]);
   };
   return (
-    <div className="fixed inset-0 z-[80] flex flex-col bg-[#05070B]">
+    // Dec 1 11:35 AM (owner): opened from ☰ it sits in the page like every other bar (the side bars stay on a computer)
+    <div className={inline ? 'flex min-h-[72vh] flex-col overflow-hidden rounded-xl border border-white/10 bg-[#05070B]' : 'fixed inset-0 z-[80] flex flex-col bg-[#05070B]'}>
       <div className="flex shrink-0 items-center gap-2 bg-emerald-600 px-2 pb-2 pt-[max(8px,env(safe-area-inset-top))] text-white">
         <img src="/agents/rose.png?v=4" alt="ROSE" className="h-9 w-9 rounded-full border-2 border-white/70 object-cover" />
         <div className="min-w-0 flex-1 leading-tight">
@@ -1766,7 +1768,7 @@ const AdminFrame: React.FC<{
   // light / dark sits next to ☰ in the top bar
   const endBars = (
     <>
-      <AdminMenuBar n={bars.length + 1} icon="🎨" title="Ask ROSE" color="#059669" tag="DESIGN" on={false} onClick={() => { setOpen(false); setRoseOpen(true); }} testId="ask-rose" />
+      <AdminMenuBar n={bars.length + 1} icon="🎨" title="Ask ROSE" color="#059669" tag="DESIGN" on={current === 'askrose'} onClick={() => pick('askrose')} testId="ask-rose" />
       <AdminMenuBar n={bars.length + 2} icon="🎧" title="Support" color="#0891b2" tag="HELP · PLANS" on={current === 'support'} onClick={() => pick('support')} testId="menu-support" />
     </>
   );
