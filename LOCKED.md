@@ -56,3 +56,10 @@ Each feature lives in its own file, so changing one never breaks another.
 - Used in: Landing header + footer, Developers page, Beta page, ROSE Support page, website admin header brand (MYROSEBD.COM).
 - Browser tab icon: `public/brand/rose-favicon-32/192.png` (black rose on white).
 - NOT changed: ROSE girl picture in chat / OPEN ROSE / Ask ROSE, app icons (phone APK, Windows package, manifest, apple-touch-icon).
+
+## PC home for PERSONAL / STUDENT (Dec 1 8:10 PM, owner approved pc-home-mockup) 🔒
+- File: `src/components/desktop/PcLite.tsx` (PcLiteSide + PcLiteHome). Wired in App.tsx as `pcLite` (wide window, signed in, not business/admin).
+- Left menu: ☰ · rose logo · ROSE → Home, Chat, Talk to ROSE, History, Tools, Personality, Settings, Help & Support, Upgrade to Pro, light/dark switch (menu only, saved in localStorage `rose_pc_light`).
+- ☰ closes the menu to icons only; the page fills the space (no gap).
+- Home: ROSE picture left, "Welcome to ROSE", hello bubble (shows শুনছে/ভাবছে/বলছে while voice is on), 4 buttons (Start Chat, Explore Tools, More Features, Go Pro), message box with + · mic · send.
+- Other menu items open the same phone pages full width. Business + admin keep DesktopHub unchanged. Phones unchanged.
