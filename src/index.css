@@ -235,3 +235,13 @@
 .rose-grp:not(.rose-adm .rose-grp) .rg-n{background:#f2f2f2;color:#111}
 .dark .rose-grp:not(.adm-light .rose-grp):not(.light-zone .rose-grp):not(.rose-adm .rose-grp) .rg-tag{border-left-color:#fff}
 .dark .rose-grp:not(.adm-light .rose-grp):not(.light-zone .rose-grp):not(.rose-adm .rose-grp) .rg-n{background:#1a1a1a;color:#e5e5e5}
+/* LOCKED (owner, Dec 2 2026 12:51 AM — pc-menu-v3-mockup): "no boxes on black, bolder text". Dark bars sit straight on
+   the black, split by a thin line; the open bar gets a soft grey band and a white line on the left and stays marked. */
+.rose-bar:not(.rose-adm .rose-bar) .rb-t{font-weight:900;font-size:14px;letter-spacing:.035em}
+.rose-bar:not(.rose-adm .rose-bar) .rb-v{font-weight:800}
+.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar){background:transparent;border:0;border-bottom:1px solid #222;border-radius:8px 8px 0 0;box-shadow:none}
+.dark .rose-bar.on:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar){background:rgba(255,255,255,.07);box-shadow:inset 3px 0 0 #fff}
+.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar):hover{background:rgba(255,255,255,.04)}
+.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar) .rb-ic{border:0;background:transparent}
+.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar) .rb-no{background:transparent;color:#8a8a8a}
+.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar) .rb-v{background:transparent;color:#9a9a9a}

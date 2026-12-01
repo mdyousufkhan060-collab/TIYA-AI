@@ -110,3 +110,8 @@ Each feature lives in its own file, so changing one never breaks another.
 ## BLACK & WHITE BARS inside ROSE (Dec 2 12:45 AM, owner: "only black and white, no colours") 🔒
 - index.css (end): every .rose-bar and .rose-grp inside ROSE is black/white (dark: black bars, white text; light: white bars, black text). The website admin (.rose-adm) and the websites keep their look — owner: "don't touch the website".
 - PcLite.tsx left menu: black (light mode: white), the open item white (light: black). No pink/amber.
+
+## PC LEFT MENU v3 · SETTINGS OPENS UNDER ITSELF (Dec 2 12:55 AM, owner OK on pc-menu-v3-mockup) 🔒
+- PcLite.tsx: Home, Chat (PC), PC Control (PC), Settings (+/–), Business (business/admin without a website), Website (website owners/admin), Admin Panel (admin), Support (bottom). History/Tools/Personality live inside Settings (same bars as the phone).
+- App.tsx: Settings unfolds the real SettingsHub (embedded) in the menu; a tapped bar stays marked and its page is moved (React portal, pcSlot) right under that bar; tap again closes. Business unfolds the WORKSPACE (4 compact bars) under itself. The right side keeps the ROSE home picture. A page that jumps to Chat folds the menu back.
+- index.css: dark bars without boxes (thin line between rows, open bar = grey band + white left line), bar text 900 weight.

@@ -15,18 +15,16 @@ import { RoseLogo } from '../brand/RoseLogo';
 import { setVoiceMuted, isVoiceMuted, onVoiceMuted } from '../../lib/voiceMute';
 import { canDictate, startDictation } from './pcDictation';
 
-export type PcLiteNav = 'home' | 'chat' | 'voice' | 'history' | 'tools' | 'pc' | 'personality' | 'settings' | 'help' | 'pro' | 'website' | 'analytics' | 'admin';
+export type PcLiteNav = 'home' | 'chat' | 'voice' | 'history' | 'tools' | 'pc' | 'personality' | 'settings' | 'help' | 'pro' | 'website' | 'analytics' | 'admin' | 'business';
 
+// LOCKED (owner, Dec 2 2026 12:51 AM — approved pc-menu-v3-mockup): Home, Chat, PC Control, Settings (opens under
+// itself), Business / Website / Admin Panel when they apply, Support at the bottom. History, Tools and Personality
+// now live inside Settings (CHATS & MEMORY, WORKSPACE, VOICE & LANGUAGE) — same bars as the phone.
 const ITEMS: Array<[PcLiteNav, string, React.ReactNode]> = [
   ['home', 'Home', <Home key="h" className="h-5 w-5" />],
   ['chat', 'Chat', <MessageCircle key="c" className="h-5 w-5" />],
-  ['voice', 'Talk to ROSE', <Mic key="v" className="h-5 w-5" />],
-  ['history', 'History', <History key="hi" className="h-5 w-5" />],
-  ['tools', 'Tools', <Wrench key="t" className="h-5 w-5" />],
   ['pc', 'PC Control', <Monitor key="pc" className="h-5 w-5" />],
-  ['personality', 'Personality', <Smile key="p" className="h-5 w-5" />],
   ['settings', 'Settings', <Settings key="s" className="h-5 w-5" />],
-  ['help', 'Help & Support', <HelpCircle key="he" className="h-5 w-5" />],
 ];
 
 const LIGHT_KEY = 'rose_pc_light';
@@ -51,11 +49,15 @@ export const PcLiteSide: React.FC<{
   onPick: (k: PcLiteNav) => void;
   /** Dec 1 11:30 PM (owner): one PC design for everyone — Business / Admin get these extra items */
   extras?: Array<[PcLiteNav, string]>;
-}> = ({ open, onToggle, active, voiceOn, light, onLight, onPick, extras = [] }) => {
+  /** Dec 2 2026: which item is unfolded, and what sits under it (Settings bars / Business bars) */
+  unfold?: PcLiteNav | null;
+  panel?: React.ReactNode;
+  onSlot?: (el: HTMLDivElement | null) => void;
+}> = ({ open, onToggle, active, voiceOn, light, onLight, onPick, extras = [], unfold = null, panel, onSlot }) => {
   // Dec 2 2026 (owner): black and white only
   const box = light ? 'bg-white text-slate-900 border-r border-neutral-200' : 'bg-[#0a0a0a] text-white border-r border-white/10';
   return (
-    <aside data-testid="pc-lite-menu" className={`flex h-[100dvh] shrink-0 flex-col overflow-y-auto transition-[width] duration-200 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${box} ${open ? 'w-[260px] px-4 py-5' : 'w-[76px] items-center px-2 py-5'}`}>
+    <aside data-testid="pc-lite-menu" className={`flex h-[100dvh] shrink-0 flex-col overflow-y-auto transition-[width] duration-200 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${box} ${open ? (unfold ? 'w-[560px] px-4 py-5' : 'w-[300px] px-4 py-5') : 'w-[76px] items-center px-2 py-5'}`}>
       {/* ☰ · logo · name */}
       <div className={`mb-6 flex items-center gap-3 ${open ? '' : 'flex-col'}`}>
         <button type="button" onClick={onToggle} aria-label="Menu" className="grid h-10 w-10 shrink-0 place-items-center rounded-lg hover:bg-white/10">
@@ -68,39 +70,40 @@ export const PcLiteSide: React.FC<{
           </>
         )}
       </div>
-      <nav className="flex flex-col gap-1.5">
-        {ITEMS.map(([k, label, icon]) => {
-          const on = active === k || (k === 'voice' && voiceOn);
+      {(() => {
+        const row = (k: PcLiteNav, label: string, icon: React.ReactNode, note?: string) => {
+          const on = active === k || unfold === k || (k === 'voice' && voiceOn);
+          const folds = k === 'settings' || k === 'business';
           return (
-            <button
-              key={k}
-              type="button"
-              onClick={() => onPick(k)}
-              title={label}
-              data-testid={`pc-lite-${k}`}
-              className={`flex items-center gap-3 rounded-2xl text-left text-[16px] font-semibold transition ${open ? 'px-4 py-3' : 'h-12 w-12 justify-center'} ${on ? (light ? 'bg-neutral-900 text-white' : 'bg-white text-black') : light ? 'hover:bg-neutral-100' : 'hover:bg-white/10'}`}
-            >
-              {icon}
-              {open && <span className="truncate">{label}</span>}
-            </button>
-          );
-        })}
-      </nav>
-      {extras.length > 0 && (
-        <nav className={`mt-3 flex flex-col gap-1.5 border-t pt-3 ${light ? 'border-neutral-200' : 'border-white/15'}`}>
-          {open && <p className={`px-4 text-[11px] font-bold tracking-[0.18em] ${light ? 'text-neutral-500' : 'text-neutral-400'}`}>BUSINESS / ADMIN</p>}
-          {extras.map(([k, label]) => {
-            const icon = k === 'website' ? <Store className="h-5 w-5" /> : k === 'analytics' ? <BarChart3 className="h-5 w-5" /> : <Shield className="h-5 w-5" />;
-            const on = active === k;
-            return (
-              <button key={k} type="button" onClick={() => onPick(k)} title={label} data-testid={`pc-lite-${k}`}
-                className={`flex items-center gap-3 rounded-2xl text-left text-[16px] font-semibold transition ${open ? 'px-4 py-3' : 'h-12 w-12 justify-center'} ${on ? (light ? 'bg-neutral-900 text-white' : 'bg-white text-black') : light ? 'hover:bg-neutral-100' : 'hover:bg-white/10'}`}>
-                {icon}{open && <span className="truncate">{label}</span>}
+            <div key={k}>
+              <button
+                type="button"
+                onClick={() => onPick(k)}
+                title={label}
+                data-testid={`pc-lite-${k}`}
+                className={`relative flex w-full items-center gap-3 text-left text-[17px] font-extrabold tracking-wide transition ${open ? 'rounded-lg px-4 py-3' : 'h-12 w-12 justify-center rounded-lg'} ${on ? (light ? 'bg-neutral-100' : 'bg-white/[0.07]') : light ? 'hover:bg-neutral-50' : 'hover:bg-white/[0.04]'}`}
+              >
+                {on && open && <span className={`absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded ${light ? 'bg-black' : 'bg-white'}`} />}
+                {icon}
+                {open && <span className="flex-1 truncate">{label}</span>}
+                {open && note && <span className={`text-[11px] font-bold tracking-wider ${light ? 'text-neutral-500' : 'text-neutral-400'}`}>{note}</span>}
+                {open && folds && <span className="w-4 text-center text-[18px] font-bold">{unfold === k ? '–' : '+'}</span>}
               </button>
-            );
-          })}
-        </nav>
-      )}
+              {open && <div className={`mx-2 h-px ${light ? 'bg-neutral-200' : 'bg-white/[0.08]'}`} />}
+              {open && unfold === k && k === 'settings' && <div className="py-2 pl-2">{panel}</div>}
+              {open && unfold === k && k === 'business' && <div ref={onSlot} className="py-2 pl-2" />}
+            </div>
+          );
+        };
+        const exIcon = (k: PcLiteNav) => (k === 'website' ? <Store className="h-5 w-5" /> : k === 'business' ? <LayoutGrid className="h-5 w-5" /> : k === 'analytics' ? <BarChart3 className="h-5 w-5" /> : <Shield className="h-5 w-5" />);
+        return (
+          <>
+            <nav className="flex flex-col">{ITEMS.map(([k, label, icon]) => row(k, label, icon, k === 'chat' || k === 'pc' ? 'PC' : undefined))}</nav>
+            {extras.length > 0 && <nav className="mt-1 flex flex-col">{extras.map(([k, label]) => row(k, label, exIcon(k)))}</nav>}
+            <nav className="mt-4 flex flex-col">{row('help', 'Support', <HelpCircle className="h-5 w-5" />, 'HELP')}</nav>
+          </>
+        );
+      })()}
       <div className="mt-auto flex flex-col gap-4 pt-6">
         <button
           type="button"

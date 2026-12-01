@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Session } from '@supabase/supabase-js';
 import { supabase } from './lib/supabase';
 import { brainContext } from './lib/brain';
@@ -2247,9 +2248,26 @@ export default function App() {
     !needsOnboarding &&
     !needsAgeCheck;
   const [pcLiteHome, setPcLiteHome] = useState(true);
-  const [pcShowPc, setPcShowPc] = useState(false); // 🔒 Dec 1 11:11 PM: PC Control page (PcControl.tsx)
+  const [pcShowPc, setPcShowPc] = useState(false);
+  // LOCKED (owner, Dec 2 2026 12:51 AM — pc-menu-v3-mockup): Settings / Business unfold under themselves in the left
+  // menu; the open page is moved (portal) right under its own bar, the right side keeps the ROSE home picture.
+  const [pcUnfold, setPcUnfold] = useState<PcLiteNav | null>(null);
+  const [pcSlot, setPcSlot] = useState<HTMLDivElement | null>(null); // 🔒 Dec 1 11:11 PM: PC Control page (PcControl.tsx)
   const [pcLiteMenu, setPcLiteMenu] = useState(true);
+  const pcPortalOn = (pcUnfold === 'business' || (pcUnfold === 'settings' && settingsPage !== 'hub')) && activeTab === 'settings';
+  const pcPortal = (node: React.ReactNode) =>
+    pcLite && pcSlot && pcPortalOn
+      ? createPortal(<div className="flex h-[72vh] min-h-[420px] flex-col overflow-hidden rounded-lg border border-white/10 bg-white text-slate-900 dark:bg-[#090B10] dark:text-[#F4F5F7]">{node}</div>, pcSlot)
+      : node;
   const [pcLight, setPcLight] = usePcLight();
+  // Dec 2 2026: a page that jumps to Chat (or away from Settings) folds the left menu back and shows that page
+  useEffect(() => {
+    if (!pcLite || !pcUnfold) return;
+    if (activeTab !== 'settings') {
+      setPcUnfold(null);
+      if (activeTab === 'chat') setPcLiteHome(false);
+    }
+  }, [pcLite, pcUnfold, activeTab]);
   // the phone app's own back to home → the PC home
   useEffect(() => {
     if (pcLite && activeTab === 'home' && !pcLiteHome && !pcShowPc && !showAdminScreen) setPcLiteHome(true);
@@ -2265,6 +2283,20 @@ export default function App() {
             : settingsPage === 'help_feedback' ? 'help'
               : settingsPage === 'premium' ? 'pro' : 'settings';
   const pickPcLite = (k: PcLiteNav) => {
+    // Dec 2 2026: Settings and Business open (and close) under themselves; Support opens HELP & FEEDBACK under Settings
+    if (k === 'settings' || k === 'business' || k === 'help') {
+      setPcShowPc(false);
+      setShowAdminScreen(false);
+      setPcLiteHome(true);
+      if (k === 'help') { setPcUnfold('settings'); navigateTo('settings', 'help_feedback', null); return; }
+      const closing = pcUnfold === k;
+      setPcUnfold(closing ? null : k);
+      if (k === 'settings') navigateTo(closing ? 'home' : 'settings', 'hub', null);
+      else if (closing) navigateTo('home', 'hub', null);
+      else openSettingsFromHub('workspace');
+      return;
+    }
+    setPcUnfold(null);
     setPcShowPc(k === 'pc');
     setShowAdminScreen(k === 'admin' && isAdmin);
     if (k === 'admin') { setPcLiteHome(false); return; }
@@ -2466,10 +2498,30 @@ export default function App() {
             light={pcLight}
             onLight={setPcLight}
             onPick={pickPcLite}
-            extras={isAdmin ? [['website', 'Website Admin'], ['analytics', 'Analytics'], ['admin', 'Admin Panel']] : profile?.account_mode === 'business' ? [['website', 'Website Admin'], ['analytics', 'Analytics']] : []}
+            extras={[
+              ...((isAdmin || profile?.account_mode === 'business') && !shopUser ? [['business', 'Business'] as [PcLiteNav, string]] : []),
+              ...(shopUser || isAdmin ? [['website', 'Website'] as [PcLiteNav, string]] : []),
+              ...(isAdmin ? [['admin', 'Admin Panel'] as [PcLiteNav, string]] : []),
+            ]}
+            unfold={pcUnfold}
+            onSlot={setPcSlot}
+            panel={
+              <SettingsHub
+                settings={settings}
+                profile={profile}
+                chatCount={chatSessionCount}
+                userEmail={session.user.email}
+                isAdmin={isAdmin}
+                embedded
+                hide={(isAdmin || profile?.account_mode === 'business') && !shopUser ? ['workspace'] : []}
+                slotFor={settingsPage !== 'hub' && activeTab === 'settings' ? settingsPage : null}
+                onSlot={setPcSlot}
+                onOpenPage={(pg) => (pg === settingsPage ? navigateTo('settings', 'hub', null) : openSettingsFromHub(pg))}
+              />
+            }
           />
           {pcShowPc && <PcControlPage userId={session.user.id} />}
-          {pcLiteHome && !pcShowPc && (
+          {(pcLiteHome || pcPortalOn) && !pcShowPc && (
             <PcLiteHome
               name={settings.yourName || (session.user.user_metadata as any)?.full_name || null}
               avatar={(session.user.user_metadata as any)?.avatar_url || null}
@@ -2487,6 +2539,7 @@ export default function App() {
       )}
       {/* Portrait Phone Container */}
       <main className={`relative flex h-[100dvh] w-full flex-col overflow-hidden bg-slate-50 text-slate-900 ${pcLite ? '' : 'pc:h-[min(calc(100dvh-24px),900px)] pc:max-w-[420px] pc:lg:!max-w-[760px] pc:rounded-[28px] pc:border pc:border-white/[0.12] pc:shadow-2xl'} dark:bg-[#090B10] dark:text-[#F4F5F7] ${desktopMode ? (desktopTab === 'app' || desktopTab === 'admin' ? `col-start-2 row-start-2 ${pcWide ? '' : 'ml-[342px]'} !w-auto pc:!h-full pc:!max-w-none pc:!rounded-[10px]` : 'hidden') : pcLite ? (pcLiteHome || pcShowPc ? 'hidden' : 'min-w-0 flex-1 !w-auto pc:!h-full pc:!max-w-none pc:lg:!max-w-none pc:!rounded-none pc:!border-0 pc:!shadow-none') : ''}`}>
+        {pcPortal(<>
         {!authReady ? (
           <div className="flex flex-1 items-center justify-center text-xs text-slate-500 dark:text-slate-400">
             Loading ROSE...
@@ -2855,6 +2908,7 @@ export default function App() {
             />
           </>
         )}
+        </>)}
       </main>
 
       {/* PC: ROSE picture + chat box on the right */}

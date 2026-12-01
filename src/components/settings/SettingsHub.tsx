@@ -25,6 +25,10 @@ interface SettingsHubProps {
   hide?: SettingsPageId[];
   /** PC section title in place of 'Settings' */
   heading?: string;
+  /** Dec 2 2026 (owner): PC left menu — the hub sits under "Settings"; the open page appears right under its own bar */
+  embedded?: boolean;
+  slotFor?: SettingsPageId | null;
+  onSlot?: (el: HTMLDivElement | null) => void;
 }
 
 export const SettingsHub: React.FC<SettingsHubProps> = ({
@@ -39,6 +43,9 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
   only,
   hide,
   heading,
+  embedded = false,
+  slotFor = null,
+  onSlot,
 }) => {
   const hasNativeBridge =
     typeof window !== 'undefined' && typeof window.TiyaNative?.run === 'function';
@@ -123,17 +130,17 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
   };
 
   return (
-    <div className={`flex min-h-0 flex-1 flex-col ${light ? 'adm-light bg-[#05070B]' : ''}`}>
-      <header className="flex h-12 shrink-0 items-center border-b border-white/[0.08] px-4">
+    <div className={`flex min-h-0 flex-1 flex-col ${light && !embedded ? 'adm-light bg-[#05070B]' : ''}`}>
+      {!embedded && <header className="flex h-12 shrink-0 items-center border-b border-white/[0.08] px-4">
         <h1 className="font-display flex-1 text-sm font-semibold tracking-wider text-[#F4F5F7] uppercase">
           {heading || 'Settings'}
         </h1>
         <button type="button" onClick={flipLight} aria-label="Light or dark" data-testid="panel-theme" className="flex h-8 w-8 items-center justify-center rounded-md text-base hover:bg-white/10">
           {light ? '🌙' : '☀️'}
         </button>
-      </header>
+      </header>}
 
-      <div className="tiya-scroll rose-grid-bg flex-1 space-y-3 overflow-y-auto px-3.5 py-3">
+      <div className={embedded ? 'space-y-3 py-1' : 'tiya-scroll rose-grid-bg flex-1 space-y-3 overflow-y-auto px-3.5 py-3'}>
         {onBackToWebsite && (
           <button
             type="button"
@@ -181,15 +188,18 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                 return (
                   <BarGroup key={g} title={g} color={color} count={items.length}>
                     {items.map((item) => (
-                      <SettingsBar
-                        key={item.id}
-                        badge={String(++n).padStart(2, '0')}
-                        title={item.title}
-                        value={item.value}
-                        onClick={() => onOpenPage(item.id)}
-                        tone={activePage === item.id ? 'accent' : 'default'}
-                        testId={`settings-item-${item.id}`}
-                      />
+                      <React.Fragment key={item.id}>
+                        <SettingsBar
+                          badge={String(++n).padStart(2, '0')}
+                          title={item.title}
+                          value={item.value}
+                          onClick={() => onOpenPage(item.id)}
+                          tone={activePage === item.id || slotFor === item.id ? 'accent' : 'default'}
+                          testId={`settings-item-${item.id}`}
+                        />
+                        {/* PC left menu: the open page is placed here, under its own bar (App.tsx portal) */}
+                        {embedded && slotFor === item.id && <div ref={onSlot} className="pc-slot ml-2 border-l-2 border-white/50 pl-2" />}
+                      </React.Fragment>
                     ))}
                   </BarGroup>
                 );
