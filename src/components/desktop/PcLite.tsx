@@ -52,7 +52,8 @@ export const PcLiteSide: React.FC<{
   /** Dec 1 11:30 PM (owner): one PC design for everyone — Business / Admin get these extra items */
   extras?: Array<[PcLiteNav, string]>;
 }> = ({ open, onToggle, active, voiceOn, light, onLight, onPick, extras = [] }) => {
-  const box = light ? 'bg-white text-slate-900 border-r border-pink-100' : 'bg-[#4a1d4a] text-white';
+  // Dec 2 2026 (owner): black and white only
+  const box = light ? 'bg-white text-slate-900 border-r border-neutral-200' : 'bg-[#0a0a0a] text-white border-r border-white/10';
   return (
     <aside data-testid="pc-lite-menu" className={`flex h-[100dvh] shrink-0 flex-col overflow-y-auto transition-[width] duration-200 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${box} ${open ? 'w-[260px] px-4 py-5' : 'w-[76px] items-center px-2 py-5'}`}>
       {/* ☰ · logo · name */}
@@ -77,7 +78,7 @@ export const PcLiteSide: React.FC<{
               onClick={() => onPick(k)}
               title={label}
               data-testid={`pc-lite-${k}`}
-              className={`flex items-center gap-3 rounded-2xl text-left text-[16px] font-semibold transition ${open ? 'px-4 py-3' : 'h-12 w-12 justify-center'} ${on ? 'bg-pink-500 text-white shadow-[0_6px_20px_-6px_#ec4899]' : light ? 'hover:bg-pink-50' : 'hover:bg-white/10'}`}
+              className={`flex items-center gap-3 rounded-2xl text-left text-[16px] font-semibold transition ${open ? 'px-4 py-3' : 'h-12 w-12 justify-center'} ${on ? (light ? 'bg-neutral-900 text-white' : 'bg-white text-black') : light ? 'hover:bg-neutral-100' : 'hover:bg-white/10'}`}
             >
               {icon}
               {open && <span className="truncate">{label}</span>}
@@ -86,14 +87,14 @@ export const PcLiteSide: React.FC<{
         })}
       </nav>
       {extras.length > 0 && (
-        <nav className={`mt-3 flex flex-col gap-1.5 border-t pt-3 ${light ? 'border-pink-100' : 'border-white/15'}`}>
-          {open && <p className={`px-4 text-[11px] font-bold tracking-[0.18em] ${light ? 'text-pink-700' : 'text-pink-200'}`}>BUSINESS / ADMIN</p>}
+        <nav className={`mt-3 flex flex-col gap-1.5 border-t pt-3 ${light ? 'border-neutral-200' : 'border-white/15'}`}>
+          {open && <p className={`px-4 text-[11px] font-bold tracking-[0.18em] ${light ? 'text-neutral-500' : 'text-neutral-400'}`}>BUSINESS / ADMIN</p>}
           {extras.map(([k, label]) => {
             const icon = k === 'website' ? <Store className="h-5 w-5" /> : k === 'analytics' ? <BarChart3 className="h-5 w-5" /> : <Shield className="h-5 w-5" />;
             const on = active === k;
             return (
               <button key={k} type="button" onClick={() => onPick(k)} title={label} data-testid={`pc-lite-${k}`}
-                className={`flex items-center gap-3 rounded-2xl text-left text-[16px] font-semibold transition ${open ? 'px-4 py-3' : 'h-12 w-12 justify-center'} ${on ? 'bg-pink-500 text-white' : light ? 'text-amber-700 hover:bg-pink-50' : 'text-amber-300 hover:bg-white/10'}`}>
+                className={`flex items-center gap-3 rounded-2xl text-left text-[16px] font-semibold transition ${open ? 'px-4 py-3' : 'h-12 w-12 justify-center'} ${on ? (light ? 'bg-neutral-900 text-white' : 'bg-white text-black') : light ? 'hover:bg-neutral-100' : 'hover:bg-white/10'}`}>
                 {icon}{open && <span className="truncate">{label}</span>}
               </button>
             );
@@ -105,25 +106,25 @@ export const PcLiteSide: React.FC<{
           type="button"
           onClick={() => onPick('pro')}
           title="Upgrade to Pro"
-          className={`flex items-center gap-3 rounded-2xl ${open ? 'px-4 py-3' : 'h-12 w-12 justify-center'} ${light ? 'bg-amber-50' : 'bg-white/10'}`}
+          className={`flex items-center gap-3 rounded-2xl ${open ? 'px-4 py-3' : 'h-12 w-12 justify-center'} ${light ? 'bg-neutral-100' : 'bg-white/10'}`}
         >
-          <Crown className="h-6 w-6 shrink-0 text-amber-400" />
+          <Crown className="h-6 w-6 shrink-0" />
           {open && (
             <span className="leading-tight">
               <span className="block text-[15px] font-bold">Upgrade to Pro</span>
-              <span className={`block text-[12px] ${light ? 'text-slate-500' : 'text-pink-100/80'}`}>Unlock more features</span>
+              <span className={`block text-[12px] ${light ? 'text-slate-500' : 'text-neutral-400'}`}>Unlock more features</span>
             </span>
           )}
         </button>
         <button type="button" onClick={() => onLight(!light)} title={light ? 'Dark' : 'Light'} className={`flex items-center gap-3 ${open ? 'px-2' : 'justify-center'}`}>
           {light ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
           {open && (
-            <span className={`relative h-7 w-12 rounded-full ${light ? 'bg-pink-500' : 'bg-white/20'}`}>
+            <span className={`relative h-7 w-12 rounded-full ${light ? 'bg-neutral-900' : 'bg-white/20'}`}>
               <span className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-all ${light ? 'left-6' : 'left-1'}`} />
             </span>
           )}
         </button>
-        {open && <p className={`px-2 text-[11px] ${light ? 'text-slate-400' : 'text-pink-100/60'}`}>© 2026 MY ROSE BD</p>}
+        {open && <p className={`px-2 text-[11px] ${light ? 'text-slate-400' : 'text-neutral-500'}`}>© 2026 MY ROSE BD</p>}
       </div>
     </aside>
   );

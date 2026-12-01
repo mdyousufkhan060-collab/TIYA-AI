@@ -106,3 +106,7 @@ Each feature lives in its own file, so changing one never breaks another.
 - BizAccordion.tsx: MY BUSINESS (profile+FAQ+what ROSE knows · products+offers · orders+couriers · customers+courier history · website+domain+other site), ROSE AUTO (connections · reply rules · needs you · page inbox · team & ideas), REPORTS (dashboard · visitors · expenses), WRITER.
 - A bar opens its sub-bars right under it; a sub-bar opens its page(s) under itself; tap again closes. PC = one 620px column (no left list + big right page). Phone the same.
 - Website owners (siteOwner) and admin ALL MODES views are unchanged. No page deleted.
+
+## BLACK & WHITE BARS inside ROSE (Dec 2 12:45 AM, owner: "only black and white, no colours") 🔒
+- index.css (end): every .rose-bar and .rose-grp inside ROSE is black/white (dark: black bars, white text; light: white bars, black text). The website admin (.rose-adm) and the websites keep their look — owner: "don't touch the website".
+- PcLite.tsx left menu: black (light mode: white), the open item white (light: black). No pink/amber.
