@@ -42,29 +42,16 @@ export const StoreOwnerTop: React.FC<{ store: ShopLite; demo: boolean; url: stri
           <p className="truncate text-[22px] font-extrabold leading-tight text-white">{store.name}</p>
           <p className="truncate text-[11.5px] font-bold text-emerald-400">● {status}</p>
         </div>
-        {store.logo_url ? <img src={store.logo_url} alt="" className="h-14 w-14 shrink-0 rounded-full bg-white object-contain shadow-lg" /> : <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white/10 text-2xl">{store.logo || '🛍️'}</span>}
       </div>
       <div className="flex items-center gap-2 rounded-xl border border-white/[0.08] bg-[#11151E] px-3 py-2.5" data-testid="store-address">
-        <span className="text-[15px]">🌐</span>
+        {/* Dec 1 11:15 AM (owner): the shop's logo sits here, in front of its address (not beside the greeting) */}
+        {store.logo_url ? <img src={store.logo_url} alt="" className="h-9 w-9 shrink-0 rounded-full bg-white object-contain" /> : <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10 text-lg">{store.logo || '🌐'}</span>}
         <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-slate-100">{url.replace(/^https?:\/\//, '')}</span>
         <button type="button" aria-label="Copy" onClick={() => { void navigator.clipboard?.writeText(url).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1500); }); }} className="text-[11px] font-bold text-teal-300">{copied ? 'COPIED' : 'COPY'}</button>
         <a href={url} target="_blank" rel="noreferrer" aria-label="Open" className="text-[11px] font-bold text-teal-300">OPEN ↗</a>
       </div>
       <AllShopsBanner demo={demo} onTab={onTab} />
-      <button type="button" onClick={onDetails} data-testid="store-my-details" className="flex h-14 w-full items-center gap-2.5 rounded-xl border border-white/[0.08] bg-[#11151E] px-3 text-left">
-        {store.logo_url ? (
-          <img src={store.logo_url} alt="" className="h-10 w-10 shrink-0 rounded-full bg-white object-contain" />
-        ) : me.pic ? (
-          <img src={me.pic} alt="" referrerPolicy="no-referrer" className="h-10 w-10 shrink-0 rounded-full object-cover" />
-        ) : (
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-teal-600 text-lg">{store.logo || (me.email || '?').charAt(0).toUpperCase()}</span>
-        )}
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13px] font-bold text-slate-100">{me.email || store.name}</span>
-          <span className="block text-[10.5px] text-slate-400">{sid ? <>ID <b className="font-mono tracking-wider text-teal-300">{sid}</b> · MY DETAILS</> : 'MY DETAILS'}</span>
-        </span>
-        <span className="text-base text-slate-500">›</span>
-      </button>
+      {/* Dec 1 11:15 AM (owner): MY DETAILS is in ☰ (the shop card at the top of the menu) — not repeated here */}
       <SettingsBar badge="00" iconSrc="/agents/rose.png?v=4" title="INSTALL ADMIN APP" value={demo ? 'DEMO' : 'PHONE'} onClick={install} testId="store-install-admin" />
       {demo && <p className="px-1 text-[11px] text-slate-400">Your own shop gets this as a phone app with ROSE's logo and your shop's name.</p>}
     </div>

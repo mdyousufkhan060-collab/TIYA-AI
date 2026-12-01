@@ -334,9 +334,12 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
     setMsg((data as any)?.ok ? `Your store is live at ${(data as any).address}` : (data as any)?.message || 'Please try again.');
     void load();
   };
+  // Dec 1 11:15 AM (owner): the owner sees the shop's name, logo and address on top already (StoreOwnerTop) — here only
+  // PUBLISH / OPEN STORE, no second copy
+  const ownerTopShown = myRole === 'owner' && !previewRole;
   const header = (
     <div className={box + ' space-y-2'}>
-      <div className="flex items-center gap-2">
+      {!ownerTopShown && <div className="flex items-center gap-2">
         {store.logo_url ? <img src={store.logo_url} alt="" className="h-10 w-10 shrink-0 rounded-lg bg-white object-contain" /> : <span className="text-2xl">{store.logo}</span>}
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-bold text-white">{store.name}</p>
@@ -345,7 +348,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
         <span className={`rounded-md px-2 py-1 text-[10px] font-bold ${store.suspended ? 'bg-rose-600 text-white' : store.published ? 'bg-emerald-600 text-white' : 'bg-white/10 text-slate-300'}`}>
           {store.suspended ? 'SUSPENDED' : store.published ? 'LIVE' : 'DRAFT'}
         </span>
-      </div>
+      </div>}
       <div className="grid grid-cols-2 gap-2">
         <button
           type="button"
@@ -373,7 +376,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
         </button>
       )}
       {msg && <p className="text-[11px] text-teal-200">{msg}</p>}
-      {!isAdmin && access && <p className="text-[11px] text-slate-400">{STORE_PLANS[access.plan]?.label} until {new Date(access.ends_at).toLocaleDateString('en-GB')}</p>}
+      {!isAdmin && access && !ownerTopShown && <p className="text-[11px] text-slate-400">{STORE_PLANS[access.plan]?.label} until {new Date(access.ends_at).toLocaleDateString('en-GB')}</p>}
     </div>
   );
 
@@ -1751,6 +1754,7 @@ const AdminFrame: React.FC<{
     <>
       <button type="button" onClick={() => { setOpen(false); setRoseOpen(true); }} data-testid="ask-rose" style={{ ...menuBtn, borderLeft: '4px solid #059669' }}>🎨 Ask ROSE · change my design</button>
       <button type="button" onClick={() => pick('support')} data-testid="menu-support" style={{ ...menuBtn, borderLeft: '4px solid #0891b2' }}>🎧 Support</button>
+      <button type="button" onClick={() => { setOpen(false); onTheme(); }} data-testid="menu-theme" style={{ ...menuBtn, borderLeft: '4px solid #64748b' }}>{light ? '🌙 Dark mode' : '☀️ Light mode'}</button>
     </>
   );
   // LOCKED (owner, Nov 29 3:45 PM): the ☰ menu bars in the WHITE design (AdminMenuBars.tsx), same in every admin
@@ -1801,26 +1805,26 @@ const AdminFrame: React.FC<{
       <div className="flex shrink-0 items-center gap-1.5 border-b border-white/10 bg-[#0B0E14] px-1.5 pb-2 pt-[max(8px,env(safe-area-inset-top))]">
         {/* ☰ sits at the far left; leaving the admin is the last item inside ☰ */}
         <button type="button" aria-label="Menu" onClick={menu} className="grid h-9 w-9 place-items-center text-white"><Menu className="h-5 w-5" /></button>
-        {/* LOCKED (owner, Dec 1 2026 11:02 AM): the top bar shows MYROSEBD.COM (the shop's name and logo are on the home page and in ☰) */}
-        <div className="flex min-w-0 flex-1 items-center gap-1.5">
-          <span className="truncate text-[16px] font-extrabold tracking-wide text-white" data-testid="admin-brand">MYROSEBD<span className="text-emerald-400">.COM</span></span>
-        </div>
-        {/* order everywhere: ☰ · the shop's logo · the shop's name · then the extra buttons on the right */}
-        {/* LOCKED (owner OK, Dec 1 2026 10:40 AM): OPEN ROSE — from any admin (ROSE, shop website, phone admin app) to ROSE */}
+        {/* LOCKED (owner, Dec 1 2026 11:15 AM): ☰ alone on the left; on the far right ROSE's logo with MYROSEBD.COM (small)
+            and ROSE under it — tap it to open ROSE. Light / dark moved into ☰. */}
+        <div className="flex-1" />
         <button
           type="button"
-          data-testid="admin-open-rose"
+          data-testid="admin-brand"
           onClick={() => {
             if (/^(www\.)?myrosebd\.com$|vercel\.app$|^localhost$/.test(window.location.hostname) && !/demo-admin/.test(window.location.pathname)) {
               window.dispatchEvent(new Event('rose-open-home'));
               if (!/^\/app/.test(window.location.pathname)) window.location.href = '/app';
             } else window.location.href = 'https://www.myrosebd.com/app';
           }}
-          className="shrink-0 rounded-md bg-[#e5337f] px-2 py-1.5 text-[11px] font-extrabold tracking-wide text-white"
+          className="flex shrink-0 items-center gap-2 pr-1.5 text-left"
         >
-          OPEN ROSE
+          <img src="/agents/rose.png?v=4" alt="ROSE" className="h-9 w-9 rounded-full border-2 border-emerald-400/70 object-cover" />
+          <span className="leading-none">
+            <span className="block text-[13px] font-extrabold tracking-wide text-white">MYROSEBD<span className="text-emerald-400">.COM</span></span>
+            <span className="mt-0.5 block text-[10.5px] font-bold tracking-[0.25em] text-pink-400">ROSE</span>
+          </span>
         </button>
-        <button type="button" aria-label={light ? 'Dark mode' : 'Light mode'} onClick={onTheme} className="grid h-9 w-9 shrink-0 place-items-center text-white">{light ? <Moon className="h-[18px] w-[18px]" /> : <Sun className="h-[18px] w-[18px]" />}</button>
       </div>
       {open && (
         <div className="fixed inset-0 z-[70] flex lg:hidden">
