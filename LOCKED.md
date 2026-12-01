@@ -115,3 +115,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - PcLite.tsx: Home, Chat (PC), PC Control (PC), Settings (+/–), Business (business/admin without a website), Website (website owners/admin), Admin Panel (admin), Support (bottom). History/Tools/Personality live inside Settings (same bars as the phone).
 - App.tsx: Settings unfolds the real SettingsHub (embedded) in the menu; a tapped bar stays marked and its page is moved (React portal, pcSlot) right under that bar; tap again closes. Business unfolds the WORKSPACE (4 compact bars) under itself. The right side keeps the ROSE home picture. A page that jumps to Chat folds the menu back.
 - index.css: dark bars without boxes (thin line between rows, open bar = grey band + white left line), bar text 900 weight.
+- Dec 2 1:00 AM: bars tighter (2.75rem), number first then icon, value close, group titles smaller; menu 460px when open.

@@ -245,3 +245,14 @@
 .dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar) .rb-ic{border:0;background:transparent}
 .dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar) .rb-no{background:transparent;color:#8a8a8a}
 .dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar) .rb-v{background:transparent;color:#9a9a9a}
+/* Dec 2 2026 1:00 AM (owner): "bars too big, too much gap; number to the left next to the icon; clear icons; tighter" */
+.rose-bar:not(.rose-adm .rose-bar){min-height:2.75rem;padding:.3rem .55rem;gap:.5rem}
+.rose-bar:not(.rose-adm .rose-bar) .rb-no{order:-2;min-width:1.6rem;height:1.6rem;padding:0;font-size:12px;justify-content:flex-start}
+.rose-bar:not(.rose-adm .rose-bar) .rb-ic{order:-1;width:1.9rem;height:1.9rem;border-radius:8px;font-size:15px}
+.rose-bar:not(.rose-adm .rose-bar) .rb-ic svg{width:18px;height:18px;stroke-width:2.3}
+.rose-bar:not(.rose-adm .rose-bar) .rb-t{flex:0 1 auto;font-size:13.5px}
+.rose-bar:not(.rose-adm .rose-bar) .rb-v{margin-left:auto;max-width:150px;padding:.15rem .4rem;font-size:10.5px}
+.rose-grp:not(.rose-adm .rose-grp){margin:.55rem 0 .3rem}
+.rose-grp:not(.rose-adm .rose-grp) .rg-tag{font-size:12.5px}
+.rose-grp:not(.rose-adm .rose-grp) .rg-n{font-size:11px;padding:.05rem .4rem}
+.rose-grp:not(.rose-adm .rose-grp) + .flex.flex-col{gap:.1rem}

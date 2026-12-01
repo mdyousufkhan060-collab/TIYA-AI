@@ -57,7 +57,7 @@ export const PcLiteSide: React.FC<{
   // Dec 2 2026 (owner): black and white only
   const box = light ? 'bg-white text-slate-900 border-r border-neutral-200' : 'bg-[#0a0a0a] text-white border-r border-white/10';
   return (
-    <aside data-testid="pc-lite-menu" className={`flex h-[100dvh] shrink-0 flex-col overflow-y-auto transition-[width] duration-200 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${box} ${open ? (unfold ? 'w-[560px] px-4 py-5' : 'w-[300px] px-4 py-5') : 'w-[76px] items-center px-2 py-5'}`}>
+    <aside data-testid="pc-lite-menu" className={`flex h-[100dvh] shrink-0 flex-col overflow-y-auto transition-[width] duration-200 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${box} ${open ? (unfold ? 'w-[460px] px-3 py-5' : 'w-[300px] px-4 py-5') : 'w-[76px] items-center px-2 py-5'}`}>
       {/* ☰ · logo · name */}
       <div className={`mb-6 flex items-center gap-3 ${open ? '' : 'flex-col'}`}>
         <button type="button" onClick={onToggle} aria-label="Menu" className="grid h-10 w-10 shrink-0 place-items-center rounded-lg hover:bg-white/10">
@@ -81,7 +81,7 @@ export const PcLiteSide: React.FC<{
                 onClick={() => onPick(k)}
                 title={label}
                 data-testid={`pc-lite-${k}`}
-                className={`relative flex w-full items-center gap-3 text-left text-[17px] font-extrabold tracking-wide transition ${open ? 'rounded-lg px-4 py-3' : 'h-12 w-12 justify-center rounded-lg'} ${on ? (light ? 'bg-neutral-100' : 'bg-white/[0.07]') : light ? 'hover:bg-neutral-50' : 'hover:bg-white/[0.04]'}`}
+                className={`relative flex w-full items-center gap-3 text-left text-[16px] font-extrabold tracking-wide transition ${open ? 'rounded-lg px-3 py-2.5' : 'h-12 w-12 justify-center rounded-lg'} ${on ? (light ? 'bg-neutral-100' : 'bg-white/[0.07]') : light ? 'hover:bg-neutral-50' : 'hover:bg-white/[0.04]'}`}
               >
                 {on && open && <span className={`absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded ${light ? 'bg-black' : 'bg-white'}`} />}
                 {icon}
