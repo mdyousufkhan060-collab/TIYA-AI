@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { startFbConnect } from '../../lib/fbConnect';
+import { PostCheckReport, type PostStats } from '../workspace/PostCheckReport';
 
 /**
  * LOCKED (owner, Nov 29 2026 11:45 PM): PAGE INBOX · LIVE (approved design, Inbox-pc-v2). Replaces PAGE VIDEO · REELS:
@@ -16,7 +17,11 @@ type Msg = {
   status: string | null; post_id: string | null; ext_id: string | null; page_id: string | null; created_at: string;
 };
 type Ask = { id: string; status: string; requested_percent: number | null; message: string | null; source_message_id: string | null };
-type Post = { id: string; page_name: string | null; kind: string | null; link: string | null; post_id: string; created_at: string };
+type Post = {
+  id: string; page_name: string | null; kind: string | null; link: string | null; post_id: string; created_at: string;
+  // AUTO POST CHECK (LOCKED Dec 2 2026): filled by fb-webhook a minute after posting, numbers 24 h later
+  report: any | null; checked_at: string | null; stats: PostStats | null;
+};
 type Rules = {
   max_discount_percent: number | null; comment_auto: boolean | null; alert_voice: boolean | null; alert_email: boolean | null;
 };
@@ -48,6 +53,7 @@ export const PageInbox: React.FC<{ userId: string; onOpenRules?: () => void }> =
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [asks, setAsks] = useState<Ask[]>([]);
   const [post, setPost] = useState<Post | null>(null);
+  const [showReport, setShowReport] = useState(false);
   const [rules, setRules] = useState<Rules | null>(null);
   const [chan, setChan] = useState<Chan>('all');
   const [sel, setSel] = useState<string | null>(null);
@@ -60,7 +66,7 @@ export const PageInbox: React.FC<{ userId: string; onOpenRules?: () => void }> =
     const [{ data: b }, { data: p }, { data: po }] = await Promise.all([
       supabase.rpc('my_business_id'),
       supabase.rpc('fb_my_pages'),
-      supabase.from('fb_page_posts').select('id,page_name,kind,link,post_id,created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(1),
+      supabase.from('fb_page_posts').select('id,page_name,kind,link,post_id,created_at,report,checked_at,stats').eq('user_id', userId).order('created_at', { ascending: false }).limit(1),
     ]);
     setPages((p as Page[]) || []);
     setPost(((po as Post[]) || [])[0] || null);
@@ -89,7 +95,7 @@ export const PageInbox: React.FC<{ userId: string; onOpenRules?: () => void }> =
       .channel(`page-inbox-${userId}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'business_messages' }, () => void load())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'business_approvals' }, () => void load())
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'fb_page_posts', filter: `user_id=eq.${userId}` }, () => void load())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'fb_page_posts', filter: `user_id=eq.${userId}` }, () => void load())
       .subscribe();
     return () => { void supabase.removeChannel(ch); };
   }, [load, userId]);
@@ -307,8 +313,33 @@ export const PageInbox: React.FC<{ userId: string; onOpenRules?: () => void }> =
             <b className="text-[13.5px]">{post.kind === 'video' || post.kind === 'reel' ? 'NEW VIDEO' : 'NEW POST'} ON {(post.page_name || '').toUpperCase()}</b> · {time(post.created_at)}
             {post.link && <> · <a href={post.link} target="_blank" rel="noreferrer" className="font-extrabold text-sky-300">OPEN</a></>}
             <span className="block text-indigo-100/80">You posted it yourself · MIRA is answering its comments</span>
+            {post.checked_at ? (
+              <button type="button" onClick={() => setShowReport(true)} className="mt-1.5 rounded-lg border border-pink-400/70 bg-pink-500/15 px-3 py-1 text-[11px] font-extrabold text-pink-100">
+                SEE REPORT
+              </button>
+            ) : (
+              <span className="mt-1 block text-[11px] text-indigo-200/70">ROSE is checking this post…</span>
+            )}
           </span>
+          {post.checked_at && typeof post.report?.score === 'number' && (
+            <svg viewBox="0 0 64 64" className="h-14 w-14 shrink-0" aria-label={`Score ${post.report.score}`}>
+              <circle cx="32" cy="32" r="26" fill="none" stroke="#2d3440" strokeWidth="6" />
+              <circle cx="32" cy="32" r="26" fill="none" strokeWidth="6" strokeLinecap="round" transform="rotate(-90 32 32)"
+                stroke={post.report.score >= 80 ? '#34D399' : post.report.score >= 60 ? '#FBBF24' : '#F87171'}
+                strokeDasharray={`${(163.4 * post.report.score) / 100} 163.4`} />
+              <text x="32" y="38" textAnchor="middle" fill="#fff" fontSize="18" fontWeight="900">{post.report.score}</text>
+            </svg>
+          )}
         </div>
+      )}
+      {showReport && post?.report && (
+        <PostCheckReport
+          title={`POST REPORT · ${(post.page_name || '').toUpperCase()}`}
+          report={{ ...post.report, id: post.id, at: new Date(post.checked_at || post.created_at).getTime(), name: post.page_name || '' }}
+          fixedCaption={String(post.report.fixed_caption || '')}
+          stats={post.stats}
+          onClose={() => setShowReport(false)}
+        />
       )}
       {note && <p className="rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-[12.5px] text-amber-100">{note}</p>}
       {/* three columns only on a wide screen; in the PC Settings panel and on the phone everything stacks */}

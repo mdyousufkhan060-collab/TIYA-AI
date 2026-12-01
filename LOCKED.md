@@ -94,3 +94,10 @@ Each feature lives in its own file, so changing one never breaks another.
 - One new button CHECK POST under WRITE WITH ROSE in SocialPostPanel.tsx (nothing else in the panel changed).
 - src/lib/postCheck.ts: 6 pictures from the video (or the photo/poster) + the written texts → /api/post-check (clientApi.ts) → score, verdict, ZAYAN (video), MIRA (title & caption), ARIN (ad potential, plan only, never spends money), ROSE SUMMARY.
 - src/components/workspace/PostCheckReport.tsx: the report window; FIX TEXT WITH MIRA rewrites the platform texts; SAVE REPORT keeps the last 30 in localStorage rose_post_checks_v1.
+
+## AUTO POST CHECK on the Facebook Page (Dec 2 12:15 AM, owner OK on auto-post-check mockup) 🔒
+- Owner: "no video upload box, no extra buttons" — ROSE checks every post on a connected Page by itself.
+- fb-webhook (v5): new Page post → checkPost(): caption + cover picture + video length from Graph API → Gemini → report in fb_page_posts.report (score, ZAYAN, MIRA, ARIN, summary, fixed_caption); notification carries the score.
+- Cron fb-post-check (every 10 min, {action:"post_check"}): retries unfinished checks; 24 h later stores likes/comments/shares (+views if Meta allows) in fb_page_posts.stats, compares with the last 5 posts, NAIRA's next video idea → team_ideas (tag NEXT VIDEO).
+- PAGE INBOX (PageInbox.tsx): the NEW VIDEO card shows the score ring + SEE REPORT → PostCheckReport (AFTER 24 HOURS, NAIRA idea, FIX CAPTION WITH MIRA = copy). Nothing else changed.
+- The SOCIAL POST CHECK POST button (Dec 1) stays in code only; SOCIAL POST itself is hidden since Nov 30.

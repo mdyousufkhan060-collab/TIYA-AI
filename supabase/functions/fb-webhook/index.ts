@@ -259,10 +259,142 @@ async function onPagePost(page: any, v: any) {
   if (!postId) return;
   const kind = String(v.item || "post");
   const link = v.link || `https://www.facebook.com/${postId}`;
-  const { error } = await db.from("fb_page_posts").insert({ user_id: page.user_id, page_id: String(page.page_id), page_name: page.name, post_id: postId, kind, message: String(v.message || "").slice(0, 500), link });
-  if (error) return; // already known
+  const { data: row, error } = await db.from("fb_page_posts").insert({ user_id: page.user_id, page_id: String(page.page_id), page_name: page.name, post_id: postId, kind, message: String(v.message || "").slice(0, 500), link, report: v.video_id ? { video_id: String(v.video_id) } : null }).select().single();
+  if (error || !row) return; // already known
+  // AUTO POST CHECK (LOCKED Dec 2 2026): ROSE checks the post by itself, the notification carries the score
+  const r = await checkPost(page, row).catch((e) => { console.error("post-check", (e as Error)?.message); return null; });
   const what = kind === "video" || kind === "reel" ? "নতুন ভিডিও" : kind === "photo" ? "নতুন ছবি" : "নতুন পোস্ট";
-  await db.from("notifications").insert({ user_id: page.user_id, title: `ROSE · ${page.name}: ${what} এসেছে`, body: `${what} ছাড়া হয়েছে। মিরা এখন এর কমেন্টগুলোর উত্তর দেবে। ${link}` });
+  const fixes = r ? [...(r.zayan?.items || []), ...(r.mira?.items || [])].filter((i: any) => i.t === "fix").length : 0;
+  await db.from("notifications").insert({
+    user_id: page.user_id,
+    title: r ? `ROSE · ${page.name}: ${what} · নম্বর ${r.score}/100` : `ROSE · ${page.name}: ${what} এসেছে`,
+    body: r ? `${r.line || r.verdict}${fixes ? ` · ${fixes}টা জিনিস ঠিক করুন।` : ""} PAGE INBOX › SEE REPORT` : `${what} ছাড়া হয়েছে। মিরা এখন এর কমেন্টগুলোর উত্তর দেবে। ${link}`,
+  });
+}
+
+// ---------- AUTO POST CHECK + AFTER 24 HOURS (LOCKED Dec 2 2026, owner OK on auto-post-check mockup) ----------
+// ZAYAN: cover picture + length · MIRA: caption, title, hashtags · ARIN: ad worth (a plan only, never spends) · ROSE: score.
+// After 24 h: likes, comments, shares (+ views when Meta allows) vs the last 5 posts, and NAIRA's next video idea -> TEAM IDEAS.
+async function gget(path: string, token: string) {
+  const r = await fetch(`${G}/${path}${path.includes("?") ? "&" : "?"}access_token=${encodeURIComponent(token)}`, { signal: AbortSignal.timeout(20000) }).catch(() => null);
+  const d = r ? await r.json().catch(() => null) : null;
+  return r?.ok && d && !d.error ? d : null;
+}
+async function imageB64(url: string) {
+  if (!url) return "";
+  const r = await fetch(url, { signal: AbortSignal.timeout(20000) }).catch(() => null);
+  if (!r?.ok) return "";
+  const b = new Uint8Array(await r.arrayBuffer());
+  if (b.length > 4_000_000) return "";
+  let s = "";
+  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+async function askGeminiPic(prompt: string, pic: string): Promise<string | null> {
+  for (const key of keys.gemini || []) {
+    for (const model of ["gemini-3.5-flash", "gemini-flash-latest", "gemini-3.5-flash-lite"]) {
+      const parts: any[] = pic ? [{ inlineData: { mimeType: "image/jpeg", data: pic } }, { text: prompt }] : [{ text: prompt }];
+      const r = await fetch(`${GEMINI}/models/${model}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { maxOutputTokens: 1500, temperature: 0.4 } }),
+        signal: AbortSignal.timeout(50000),
+      }).catch(() => null);
+      const d = r ? await r.json().catch(() => null) : null;
+      const t = (d?.candidates?.[0]?.content?.parts || []).filter((p: any) => !p?.thought).map((p: any) => p?.text || "").join("").trim();
+      if (r?.ok && t) return t;
+      if (r?.status === 401 || r?.status === 403) break;
+    }
+  }
+  return null;
+}
+const CHECK_PROMPT =
+  "You are ROSE with three team members checking a post the owner JUST published on his Facebook Page. Write every text in Bengali (brand and platform names may stay English). Be honest and specific; never invent facts or numbers.\n" +
+  "ZAYAN checks the cover picture (and video length if given): clear and well lit, product clearly shown, text on the picture, vertical 9:16 is best for Reels. You only see the cover picture, not the whole video: never claim to have watched it.\n" +
+  "MIRA checks the caption / title: hook in the first line, price or offer stated, call to action (order / message / WhatsApp), keywords, 3-5 fitting hashtags, spelling.\n" +
+  "ARIN says if it is worth boosting as an ad, a small starting budget in Taka with days, and who to show it to. ARIN never spends money: add one item that an ad runs only after the owner says YES. No guaranteed results.\n" +
+  "ROSE gives a total score 0-100, a verdict in English capitals (GOOD POST, GOOD WITH SMALL FIXES, or NEEDS WORK), one short line, a 2-3 sentence summary, and fixed_caption: the improved caption ready to paste (same language, no invented price; if no price is known write a line like দাম জানতে ইনবক্স করুন).\n" +
+  "Each part has a score 0-100 and 2-4 items; t is ok (good), fix (should fix) or tip.\n" +
+  'Return ONLY JSON: {"score":0,"verdict":"","line":"","zayan":{"score":0,"items":[{"t":"ok","text":""}]},"mira":{"score":0,"items":[]},"arin":{"score":0,"items":[]},"summary":"","fixed_caption":""}';
+
+async function checkPost(page: any, row: any) {
+  await db.from("fb_page_posts").update({ check_tries: (row.check_tries || 0) + 1 }).eq("id", row.id);
+  const vid = String(row.report?.video_id || "");
+  const p = await gget(`${row.post_id}?fields=message,full_picture,permalink_url,created_time`, page.token);
+  const vd = vid ? await gget(`${vid}?fields=description,title,length,picture,permalink_url`, page.token) : null;
+  const caption = String(p?.message || vd?.description || row.message || "");
+  const pic = await imageB64(String(p?.full_picture || vd?.picture || ""));
+  if (!caption && !pic) return null; // nothing to read yet (Meta may need a minute) -> the cron tries again
+  await loadKeys();
+  const { data: c } = await db.rpc("premium_consume", { p_user: page.user_id, p_kind: "text" });
+  if (!c?.ok) return null;
+  const info = `Page: ${page.name}. Post type: ${row.kind}.${vd?.title ? ` Video title: ${vd.title}.` : ""}${vd?.length ? ` Video length: ${Math.round(Number(vd.length))} seconds.` : ""}${pic ? " The cover picture is attached." : " No picture."}\nCaption: ${caption || "(empty)"}`;
+  const j = jsonOf(await askGeminiPic(`${info}\n\n${CHECK_PROMPT}`, pic));
+  if (!j) return null;
+  const num = (x: any) => Math.max(0, Math.min(100, Math.round(Number(x) || 0)));
+  const part = (x: any) => ({ score: num(x?.score), items: (Array.isArray(x?.items) ? x.items : []).slice(0, 5).map((i: any) => ({ t: i?.t === "ok" || i?.t === "fix" ? i.t : "tip", text: String(i?.text || "").slice(0, 200) })).filter((i: any) => i.text) });
+  const report = {
+    ...(row.report || {}),
+    score: num(j.score), verdict: String(j.verdict || "CHECKED").toUpperCase().slice(0, 40), line: String(j.line || "").slice(0, 200),
+    zayan: part(j.zayan), mira: part(j.mira), arin: part(j.arin), summary: String(j.summary || "").slice(0, 700),
+    fixed_caption: String(j.fixed_caption || "").slice(0, 2200), caption: caption.slice(0, 2200), length: vd?.length ? Math.round(Number(vd.length)) : null,
+    link: String(p?.permalink_url || vd?.permalink_url || row.link || ""),
+  };
+  await db.from("fb_page_posts").update({ report, checked_at: new Date().toISOString(), link: report.link || row.link }).eq("id", row.id);
+  return report;
+}
+
+async function postStats(row: any, token: string) {
+  const vid = String(row.report?.video_id || "");
+  const p = await gget(`${row.post_id}?fields=likes.summary(true).limit(0),comments.summary(true).limit(0),shares`, token);
+  if (!p) return null;
+  let views: number | null = null;
+  if (vid) {
+    const vi = await gget(`${vid}/video_insights?metric=total_video_views`, token);
+    const v = vi?.data?.[0]?.values?.[0]?.value;
+    if (Number.isFinite(Number(v))) views = Number(v);
+  }
+  return { likes: Number(p.likes?.summary?.total_count || 0), comments: Number(p.comments?.summary?.total_count || 0), shares: Number(p.shares?.count || 0), views };
+}
+
+async function postCheckCron() {
+  let checked = 0, stats = 0;
+  // 1) posts whose check did not finish (Meta was slow, or no Premium at that moment)
+  const { data: due } = await db.from("fb_page_posts").select("*").is("checked_at", null).lt("check_tries", 3).gt("created_at", new Date(Date.now() - 2 * 86400000).toISOString()).limit(5);
+  for (const row of due || []) {
+    const { data: page } = await db.from("fb_pages").select("user_id,page_id,name,token").eq("user_id", row.user_id).eq("page_id", row.page_id).maybeSingle();
+    if (page && (await checkPost(page, row).catch(() => null))) checked++;
+  }
+  // 2) 24 hours later: numbers + NAIRA's next video idea
+  const { data: old } = await db.from("fb_page_posts").select("*").is("stats_at", null).not("checked_at", "is", null)
+    .lt("created_at", new Date(Date.now() - 86400000).toISOString()).gt("created_at", new Date(Date.now() - 7 * 86400000).toISOString()).limit(5);
+  for (const row of old || []) {
+    await db.from("fb_page_posts").update({ stats_at: new Date().toISOString() }).eq("id", row.id);
+    const { data: page } = await db.from("fb_pages").select("user_id,page_id,name,token").eq("user_id", row.user_id).eq("page_id", row.page_id).maybeSingle();
+    if (!page) continue;
+    const st = await postStats(row, page.token);
+    if (!st) continue;
+    const { data: prev } = await db.from("fb_page_posts").select("stats").eq("user_id", row.user_id).eq("page_id", row.page_id).not("stats", "is", null).neq("id", row.id).order("created_at", { ascending: false }).limit(5);
+    const avg = (k: string) => { const a = (prev || []).map((x: any) => x.stats?.[k]).filter((n: any) => Number.isFinite(Number(n)) && n !== null).map(Number); return a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : null; };
+    const base = { likes: avg("likes"), comments: avg("comments"), shares: avg("shares"), views: avg("views") };
+    await loadKeys();
+    const { data: c } = await db.rpc("premium_consume", { p_user: row.user_id, p_kind: "text" });
+    let j: any = null;
+    if (c?.ok) {
+      j = jsonOf(await ask(c,
+        "You are NAIRA, ROSE's planner. From a Facebook post's first-day numbers, its check report and the average of the page's last posts, write in Bengali: compare (one honest sentence, no invented numbers), and ONE idea for the NEXT video (what to show first, what to say, how to end), plus a short script of 3-5 lines. " +
+        'Return ONLY JSON: {"compare":"","title":"next video idea in one line","body":"what to do","script":"3-5 short lines","why":"why, from the numbers"}',
+        `POST CAPTION: ${String(row.report?.caption || row.message || "").slice(0, 600)}\nREPORT: ${String(row.report?.summary || "")}\nFIRST DAY: ${JSON.stringify(st)}\nAVERAGE OF LAST POSTS: ${JSON.stringify(base)}`));
+    }
+    await db.from("fb_page_posts").update({ stats: { ...st, base, compare: String(j?.compare || "").slice(0, 300), idea: j?.title ? { title: String(j.title).slice(0, 200), body: String(j.body || "").slice(0, 600), script: String(j.script || "").slice(0, 1200) } : null } }).eq("id", row.id);
+    if (j?.title) {
+      const { data: run } = await db.from("team_idea_runs").insert({ user_id: row.user_id, slot: "post", status: "done", summary: `${page.name}-এর পোস্টের ২৪ ঘণ্টার ফল দেখে নাইরা পরের ভিডিওর আইডিয়া দিয়েছে।`, chips: ["📊 PAGE POST"] }).select().single();
+      if (run) await db.from("team_ideas").insert({ run_id: run.id, user_id: row.user_id, agent: "naira", tag: "NEXT VIDEO", title: String(j.title).slice(0, 200), body: String(j.body || "").slice(0, 600), why: String(j.why || "").slice(0, 300), kind: "caption", extra: j.script ? String(j.script).slice(0, 1500) : null });
+    }
+    await db.from("notifications").insert({ user_id: row.user_id, title: `ROSE · ${page.name}: পোস্টের ২৪ ঘণ্টার ফল`, body: `${st.views !== null ? `${st.views} ভিউ · ` : ""}${st.likes} লাইক · ${st.comments} কমেন্ট · ${st.shares} শেয়ার। ${j?.title ? "নাইরার পরের ভিডিওর আইডিয়া TEAM IDEAS-এ।" : ""}` });
+    stats++;
+  }
+  return { checked, stats };
 }
 
 async function handle(payload: any) {
@@ -350,6 +482,10 @@ Deno.serve(async (req) => {
   let body: any = null;
   try { body = JSON.parse(raw); } catch { /* bad body */ }
   if (body?.action === "inbox_reply") return await ownerReply(req, body).catch((e) => out({ ok: false, message: String((e as Error)?.message || e).slice(0, 200) }, 500));
+  if (body?.action === "post_check") {
+    const r = await postCheckCron().catch((e) => ({ error: String((e as Error)?.message || e) }));
+    return new Response(JSON.stringify({ ok: true, ...r }), { headers: { "Content-Type": "application/json" } });
+  }
   if (body?.action === "followup") {
     const n = await followup().catch(() => 0);
     return new Response(JSON.stringify({ ok: true, answered: n }), { headers: { "Content-Type": "application/json" } });
