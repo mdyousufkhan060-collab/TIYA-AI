@@ -32,7 +32,7 @@ const daysLeft = (d?: string | null) => (d ? Math.max(0, Math.ceil((new Date(d).
 const storeUrl = (s: HubStore) => (s.custom_domain ? `https://${s.custom_domain}` : `https://${s.slug}.myrosebd.com`);
 const STATUS_COLOR: Record<string, string> = { new: 'text-amber-300', confirmed: 'text-sky-300', packed: 'text-sky-300', shipped: 'text-indigo-300', delivered: 'text-emerald-300', cancelled: 'text-rose-300', returned: 'text-rose-300' };
 
-type Page = 'stores' | 'orders' | 'signups' | 'payments' | 'chats' | 'alerts' | 'demos';
+export type Page = 'stores' | 'orders' | 'signups' | 'payments' | 'chats' | 'alerts' | 'demos';
 
 /** What the admin sees in each bar, and one sample row shown while the list is still empty. */
 const INFO: Record<Page, { what: string[]; example?: string[] }> = {
@@ -63,8 +63,11 @@ const INFO: Record<Page, { what: string[]; example?: string[] }> = {
   demos: { what: ['The 6 demo designs with STORE, ADMIN and PHONE+PC buttons'] },
 };
 
-export const AdminWebsiteBuilderDemo: React.FC = () => {
-  const [page, setPage] = useState<Page | null>(null);
+// Dec 1 2026 11:49 AM (owner): 07 WEBSITE BUILDER opens in the Admin list like 05 (its parts 7.1–7.9 drop down below it);
+// each part opens straight here: startPage = 'live' shows only LIVE NOW, otherwise that list (no inner menu)
+export const AdminWebsiteBuilderDemo: React.FC<{ startPage?: Page | 'live' }> = ({ startPage }) => {
+  const fixed = Boolean(startPage);
+  const [page, setPage] = useState<Page | null>(startPage && startPage !== 'live' ? startPage : null);
   const [loading, setLoading] = useState(true);
   const [stores, setStores] = useState<HubStore[]>([]);
   const [orders, setOrders] = useState<HubOrder[]>([]);
@@ -160,7 +163,7 @@ export const AdminWebsiteBuilderDemo: React.FC = () => {
             {ext('/start', 'STORE SIGN-UP PAGE')}
           </div>
         </div>
-        <div className="space-y-1.5">
+        {!fixed && <div className="space-y-1.5">
           <SettingsBar badge="01" title="ALL STORES" value={String(stores.length)} onClick={() => setPage('stores')} />
           <SettingsBar badge="02" title="ALL ORDERS" value={`${orders.length} · ${tk(sales)}`} onClick={() => setPage('orders')} />
           <SettingsBar badge="03" title="SIGN-UPS & PLANS" value={`${access.length} GMAIL`} onClick={() => setPage('signups')} />
@@ -168,7 +171,7 @@ export const AdminWebsiteBuilderDemo: React.FC = () => {
           <SettingsBar badge="05" title="LIVE CHATS" value={String(threads.length)} onClick={() => setPage('chats')} />
           <SettingsBar badge="06" title="STORE ALERTS" value={String(alerts.length)} onClick={() => setPage('alerts')} />
           <SettingsBar badge="07" title="DEMO STORES" value={String(DEMOS.length)} onClick={() => setPage('demos')} />
-        </div>
+        </div>}
       </div>
     );
   }
@@ -177,9 +180,10 @@ export const AdminWebsiteBuilderDemo: React.FC = () => {
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-2">
+        {fixed ? <span className="px-1 text-[11px] font-bold tracking-wider text-teal-400">{TITLES[page]}</span> : (
         <button type="button" onClick={() => { setPage(null); setQ(''); }} className="flex min-h-[40px] items-center gap-1 rounded-lg px-1 text-[11px] font-bold tracking-wider text-teal-400">
           <ChevronLeft className="h-4 w-4" />{TITLES[page]}
-        </button>
+        </button>)}
         <button type="button" onClick={() => void load()} className="ml-auto text-[11px] font-bold text-slate-300">RELOAD</button>
       </div>
       <div className={card + ' space-y-1'}>

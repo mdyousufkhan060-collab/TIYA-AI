@@ -92,6 +92,7 @@ type AdminView =
   | 'income'
   | 'developer_tools'
   | 'website_builder'
+  | 'wb_live' | 'wb_stores' | 'wb_orders' | 'wb_signups' | 'wb_payments' | 'wb_chats' | 'wb_alerts' | 'wb_demos'
   | 'website_access'
   | 'brand'
   | 'site_switches'
@@ -734,7 +735,6 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
               site_visitors: '27 Site Visitors · All',
               team_ideas: '28 Team Ideas',
               ai_health: '29 AI Health',
-              shop_banners: '30 All Shops Banner',
               beta: '24 Beta & Update',
               dev_profile: '20 Developers',
               businesses: '12 Businesses',
@@ -744,6 +744,9 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
               store: '23 Store Readiness',
               videos: '19 Tutorial Videos',
               website_builder: '07 Website Builder',
+              wb_live: '7.1 Live Now', wb_stores: '7.2 All Stores', wb_orders: '7.3 All Orders', wb_signups: '7.4 Sign-ups & Plans',
+              wb_payments: '7.5 Payments', wb_chats: '7.6 Live Chats', wb_alerts: '7.7 Store Alerts', wb_demos: '7.8 Demo Stores',
+              shop_banners: '7.9 All Shops Banner',
               website_access: '5.3 Website Plans & Access',
               brand: 'myrosebd.com',
               site_switches: '09 Site Switches',
@@ -807,7 +810,23 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
                     row('06', 'LOGIN ACTIVITY', 'logins', H.LogIn, '#93c5fd', undefined, 'admin-bar-logins'),
                   ]} />
                   <AdminHubGroup title="WEBSITES & STORES" color="#34d399" rows={[
-                    row('07', 'WEBSITE BUILDER', 'website_builder', H.Globe, '#22d3ee', 'STORES · LIVE', 'admin-bar-website-builder'),
+                    // LOCKED (owner, Dec 1 2026 11:49 AM): 07 opens IN the list like 05 — its 9 parts drop down below it
+                    {
+                      no: '07', title: 'WEBSITE BUILDER', icon: H.Globe, color: '#22d3ee', testId: 'admin-bar-website-builder', note: '9 INSIDE',
+                      active: ['website_builder', 'wb_live', 'wb_stores', 'wb_orders', 'wb_signups', 'wb_payments', 'wb_chats', 'wb_alerts', 'wb_demos', 'shop_banners'].includes(activeView as string),
+                      children: [
+                        row('7.1', 'LIVE NOW', 'wb_live', H.LineChart, '#22d3ee', 'STORES · SALES', 'admin-bar-wb-live'),
+                        row('7.2', 'ALL STORES', 'wb_stores', H.Store, '#22d3ee', undefined, 'admin-bar-wb-stores'),
+                        row('7.3', 'ALL ORDERS', 'wb_orders', H.ClipboardCheck, '#3b82f6', undefined, 'admin-bar-wb-orders'),
+                        row('7.4', 'SIGN-UPS & PLANS', 'wb_signups', H.Crown, '#f59e0b', undefined, 'admin-bar-wb-signups'),
+                        row('7.5', 'PAYMENTS', 'wb_payments', H.Wallet, '#10b981', undefined, 'admin-bar-wb-payments'),
+                        row('7.6', 'LIVE CHATS', 'wb_chats', H.MessageSquareText, '#60a5fa', undefined, 'admin-bar-wb-chats'),
+                        row('7.7', 'STORE ALERTS', 'wb_alerts', H.Bell, '#f59e0b', undefined, 'admin-bar-wb-alerts'),
+                        row('7.8', 'DEMO STORES', 'wb_demos', H.Store, '#22d3ee', '12', 'admin-bar-wb-demos'),
+                        // Dec 1 2026 (owner): thin banners on every shop admin home (AdminShopBanners.tsx)
+                        row('7.9', 'ALL SHOPS BANNER', 'shop_banners', H.Palette, '#a78bfa', 'EVERY SHOP ADMIN', 'admin-bar-shop-banners'),
+                      ],
+                    } as HubRow,
                     {
                       no: '08', title: 'CONNECT OTHER WEBSITES', icon: H.Globe, color: '#2dd4bf', testId: 'admin-bar-ext-sites', note: '3 INSIDE',
                       active: ['ext_sites', 'ext_code', 'ext_pixel'].includes(activeView as string),
@@ -847,8 +866,6 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
                     row('28', 'TEAM IDEAS', 'team_ideas', H.Bot, '#c084fc', 'APP UPDATES TOO', 'admin-bar-team-ideas'),
                     // Dec 1 (owner OK): self-tests, AI calls and syllabus check on one page (AdminAiHealth.tsx)
                     row('29', 'AI HEALTH', 'ai_health', HeartPulse, '#34d399', aiHealthBadge || undefined, 'admin-bar-ai-health'),
-                    // Dec 1 2026 (owner): thin banners on every shop admin home (AdminShopBanners.tsx)
-                    row('30', 'ALL SHOPS BANNER', 'shop_banners', H.Palette, '#a78bfa', 'EVERY SHOP ADMIN', 'admin-bar-shop-banners'),
                   ]} />
                   {/* LOCKED (owner, Nov 30 7:36 PM): Gmail account card under all the bars (AccountCard.tsx) */}
                   <AccountCard admin />
@@ -970,6 +987,14 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         {view === 'store' && <TeamChecklist canEdit listName="STORE READINESS" />}
         {view === 'videos' && <AdminVideosPage />}
         {view === 'website_builder' && <AdminWebsiteBuilderDemo />}
+        {view === 'wb_live' && <AdminWebsiteBuilderDemo startPage="live" />}
+        {view === 'wb_stores' && <AdminWebsiteBuilderDemo startPage="stores" />}
+        {view === 'wb_orders' && <AdminWebsiteBuilderDemo startPage="orders" />}
+        {view === 'wb_signups' && <AdminWebsiteBuilderDemo startPage="signups" />}
+        {view === 'wb_payments' && <AdminWebsiteBuilderDemo startPage="payments" />}
+        {view === 'wb_chats' && <AdminWebsiteBuilderDemo startPage="chats" />}
+        {view === 'wb_alerts' && <AdminWebsiteBuilderDemo startPage="alerts" />}
+        {view === 'wb_demos' && <AdminWebsiteBuilderDemo startPage="demos" />}
         {view === 'site_visitors' && <AllSiteVisitors />}
         {view === 'team_ideas' && <AdminTeamIdeas />}
         {view === 'ai_health' && <AdminAiHealth />}
