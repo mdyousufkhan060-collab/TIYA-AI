@@ -71,3 +71,8 @@ Each feature lives in its own file, so changing one never breaks another.
 - Dec 1 8:42 PM (owner "এ্যাবসল্যুটলী", pc-chat-mockup): PC chat (pcMode only) — background `public/brand/pc-chat-bg.jpg` (dark plum, glowing rose, clear middle).
   Empty chat: ROSE picture with pink ring, "Hi! আমি ROSE 👋", "আজ আপনাকে কীভাবে সাহায্য করতে পারি?", 4 quick-ask buttons (send at once).
   Messages: his on the RIGHT in pink, ROSE on the LEFT in a dark box with white 16.5px text + small ROSE picture. Bigger pink input + send. Phone chat unchanged.
+
+## Admin switch = ROSE server for that Gmail (Dec 1 9:05 PM, owner) 🔒
+- Admin → 03 USERS → a Gmail's GEMINI / GROQ ON now lets that Gmail use the ROSE server even without a bought Premium
+  (no credit count). Client: `src/lib/premiumSwitch.ts`. Server: `premium_consume` (migration premium_consume_admin_switch_grants).
+- Every Gmail starts OFF (column default false). PAUSE or both OFF = own free keys again.

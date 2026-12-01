@@ -14,8 +14,15 @@ export type PremiumUse = { on: boolean; voice: boolean; text: boolean };
 
 export function premiumUse(profile: UserProfile | null, isAdmin: boolean): PremiumUse {
   const p = (profile || {}) as UserProfile & { ai_gemini?: boolean | null; ai_groq?: boolean | null; ai_paused?: boolean | null };
-  const base = isAdmin || isProfilePremium(profile);
+  // LOCKED (owner, Dec 1 9:05 PM): the admin's GEMINI / GROQ switch ON for a Gmail = that Gmail uses the ROSE server,
+  // even without a bought Premium (premium_consume allows it too). Every Gmail starts OFF.
+  const switchedOn = !isAdmin && (p.ai_gemini === true || p.ai_groq === true);
+  const base = isAdmin || isProfilePremium(profile) || switchedOn;
   if (!base || p.ai_paused === true) return { on: false, voice: false, text: false };
+  if (switchedOn && !isProfilePremium(profile)) {
+    const gemOn = p.ai_gemini === true;
+    return { on: true, voice: gemOn, text: true };
+  }
   const gem = p.ai_gemini !== false;
   const groq = p.ai_groq !== false;
   const on = gem || groq;
