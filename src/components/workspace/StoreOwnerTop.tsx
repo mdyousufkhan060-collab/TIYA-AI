@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { SettingsBar } from '../settings/SettingsShell';
 import { AllShopsBanner } from './AllShopsBanner';
+import { openRose } from '../../lib/openRose';
 
 /**
  * STORE OWNER TOP (owner OK, Dec 1 2026 10:40 AM · mockup site_owner_flow_plan_v2) — own file. LOCKED.
@@ -47,6 +48,13 @@ export const StoreOwnerTop: React.FC<{ store: ShopLite; demo: boolean; url: stri
             <p className="truncate text-[21px] font-extrabold leading-tight text-white">{store.name}</p>
             <p className={`truncate text-[11.5px] font-bold ${/^LIVE/.test(status) ? 'text-emerald-400' : 'text-amber-400'}`}>● {status}</p>
           </div>
+          {/* LOCKED (owner OK, Dec 1 2026 12:24 PM): OPEN ROSE on the right of the shop's name — ROSE's logo (the same
+              green ring as the top bar) with OPEN ROSE in ROSE pink. Not signed in → Gmail sign-in; first time → PERSONAL /
+              STUDENT / BUSINESS, then age, then ROSE (lib/openRose.ts). The same in every admin and in the demos. */}
+          <button type="button" onClick={openRose} data-testid="store-open-rose" className="flex shrink-0 flex-col items-center gap-1 rounded-2xl border border-pink-400/40 bg-[#11151E] px-2.5 pb-1.5 pt-2 active:scale-95">
+            <img src="/agents/rose.png?v=4" alt="ROSE" className="h-10 w-10 rounded-full border-2 border-emerald-400/70 object-cover" />
+            <span className="text-[9.5px] font-extrabold tracking-[0.12em] text-pink-500">OPEN ROSE</span>
+          </button>
         </div>
       </div>
       <div className="flex items-center gap-2 rounded-xl border border-white/[0.08] bg-[#11151E] px-3 py-2.5" data-testid="store-address">

@@ -99,6 +99,7 @@ import { agentById, parseAgentCommand, runAgentTask, taskTag } from './lib/agent
 import { syncBrainFiles } from './utils/roseBrainFiles';
 import { useCompanionLearn } from './hooks/useCompanionLearn';
 import { rememberPickedStore } from './utils/pickStore';
+import { clearWantRose, markWantRose, ownerPicked, setOwnerPicked, wantsRose } from './lib/openRose';
 import { clearModeContext, refreshModeContext, refreshParcelsContext } from './utils/modeContext';
 
 function makeId(): string {
@@ -382,6 +383,12 @@ export default function App() {
   const [openAfterLogin] = useState<string | null>(() => {
     try {
       const v = new URLSearchParams(window.location.search).get('open');
+      // Dec 1 2026 12:24 PM (owner OK): OPEN ROSE from a website admin (lib/openRose.ts)
+      if (v === 'rose') {
+        markWantRose();
+        window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+        return null;
+      }
       if (v === 'store') {
         // Dec 1 2026: the installed SHOP ADMIN app says which shop (&store=<id>, utils/pickStore.ts)
         const sid = new URLSearchParams(window.location.search).get('store');
@@ -399,6 +406,8 @@ export default function App() {
       return null;
     }
   });
+  // OPEN ROSE from a website admin is on its way (lib/openRose.ts)
+  const [wantRose, setWantRose] = useState(() => wantsRose());
   // while the store admin is on its way, a plain admin-coloured screen covers ROSE's home
   const [openingAdmin, setOpeningAdmin] = useState(() => openAfterLogin === 'store');
   useEffect(() => {
@@ -430,7 +439,10 @@ export default function App() {
 
   // LOCKED (owner OK, Dec 1 2026 10:40 AM): OPEN ROSE (from the admin) → ROSE home; STORE ADMIN (Settings) → the admin
   useEffect(() => {
-    const home = () => navigateTo('home');
+    const home = () => {
+      setWantRose(wantsRose());
+      navigateTo('home');
+    };
     const admin = () => navigateTo('settings', 'workspace', 'store');
     window.addEventListener('rose-open-home', home);
     window.addEventListener('rose-open-store-admin', admin);
@@ -590,7 +602,7 @@ export default function App() {
   // a website but no ROSE plan opens straight in the website admin, once per visit (OPEN ROSE still takes it to ROSE)
   useEffect(() => {
     const uid = session?.user?.id;
-    if (!uid || !profileLoaded || isAdmin || isProfilePremium(profile) || openAfterLogin === 'store') return;
+    if (!uid || !profileLoaded || isAdmin || isProfilePremium(profile) || openAfterLogin === 'store' || wantsRose()) return;
     try {
       if (window.sessionStorage.getItem('rose_site_landing')) return;
       window.sessionStorage.setItem('rose_site_landing', '1');
@@ -2107,7 +2119,8 @@ export default function App() {
     };
   }, [session?.user?.id]);
   useEffect(() => {
-    if (!isSiteOwner || isAdmin || !profileLoaded || !profile || profile.account_mode === 'business' || siteModeFailed) return;
+    // Dec 1 12:24 PM: once the owner picked a mode for ROSE (OPEN ROSE), it is theirs — never switched back
+    if (!isSiteOwner || isAdmin || !profileLoaded || !profile || profile.account_mode === 'business' || siteModeFailed || ownerPicked(session?.user?.id) || wantRose) return;
     void supabase.rpc('set_account_mode', { p_mode: 'business', p_dob: null }).then(({ data, error }) => {
       if (error || (data && (data as { ok?: boolean }).ok === false)) {
         setSiteModeFailed(true);
@@ -2115,7 +2128,7 @@ export default function App() {
       }
       setProfile((prev) => (prev ? { ...prev, account_mode: 'business', onboarding_done: true } : prev));
     });
-  }, [isSiteOwner, isAdmin, profileLoaded, profile, siteModeFailed]);
+  }, [isSiteOwner, isAdmin, profileLoaded, profile, siteModeFailed, wantRose, session?.user?.id]);
 
   const [gateTimedOut, setGateTimedOut] = useState(false);
   useEffect(() => {
@@ -2125,7 +2138,7 @@ export default function App() {
     return () => window.clearTimeout(t);
   }, [session?.user?.id]);
   // Admin goes straight in. Everyone else picks Personal/Student/Business (+ age) once.
-  const needsOnboarding =
+  const baseNeedsOnboarding =
     Boolean(session?.user) &&
     profileLoaded &&
     !isAdmin &&
@@ -2134,6 +2147,18 @@ export default function App() {
     !(isSiteOwner && !siteModeFailed) &&
     Boolean(profile) &&
     !profile?.onboarding_done;
+  // LOCKED (owner OK, Dec 1 2026 12:24 PM): a website owner who taps OPEN ROSE picks PERSONAL / STUDENT / BUSINESS
+  // (then age) once, the same screens as every ROSE user. Opening the website admin never asks (lib/openRose.ts).
+  const ownerAsk =
+    Boolean(session?.user) &&
+    profileLoaded &&
+    !isAdmin &&
+    isShopStaff === false &&
+    isSiteOwner === true &&
+    wantRose &&
+    Boolean(profile) &&
+    !ownerPicked(session?.user?.id);
+  const needsOnboarding = baseNeedsOnboarding || ownerAsk;
   // LOCKED (owner, Nov 30 2026 8:20 PM: "Gmail দিয়ে লগইন করার সাথে সাথেই Personal/Student/Business, তারপর বয়স, তারপর
   // ROSE"): until the account checks are back, a new user sees a short loading screen — never the app first and the
   // mode / age questions later. At most 8 s (a slow network never blocks the app).
@@ -2395,6 +2420,12 @@ export default function App() {
             knownBirthYear={effectiveBirthYear}
             onComplete={(mode, year, dob) => {
               if (year !== null) setCachedBirthYearState(year);
+              if (isSiteOwner && session?.user?.id) {
+                setOwnerPicked(session.user.id);
+                clearWantRose();
+                setWantRose(false);
+                navigateTo('home');
+              }
               setProfile((prev) =>
                 prev
                   ? {

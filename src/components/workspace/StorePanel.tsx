@@ -1,3 +1,4 @@
+import { openRose } from '../../lib/openRose';
 import { LifetimeGift, useLifetimeGift } from '../premium/LifetimeGift';
 import { takePickedStore } from '../../utils/pickStore';
 import { StoreOwnerTop } from './StoreOwnerTop';
@@ -1833,12 +1834,7 @@ const AdminFrame: React.FC<{
         <button
           type="button"
           data-testid="admin-brand"
-          onClick={() => {
-            if (/^(www\.)?myrosebd\.com$|vercel\.app$|^localhost$/.test(window.location.hostname) && !/demo-admin/.test(window.location.pathname)) {
-              window.dispatchEvent(new Event('rose-open-home'));
-              if (!/^\/app/.test(window.location.pathname)) window.location.href = '/app';
-            } else window.location.href = 'https://www.myrosebd.com/app';
-          }}
+          onClick={openRose}
           className="flex shrink-0 items-center gap-2 pr-1.5 text-left"
         >
           <img src="/agents/rose.png?v=4" alt="ROSE" className="h-9 w-9 rounded-full border-2 border-emerald-400/70 object-cover" />
