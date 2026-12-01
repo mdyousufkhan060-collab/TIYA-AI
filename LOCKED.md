@@ -101,3 +101,8 @@ Each feature lives in its own file, so changing one never breaks another.
 - Cron fb-post-check (every 10 min, {action:"post_check"}): retries unfinished checks; 24 h later stores likes/comments/shares (+views if Meta allows) in fb_page_posts.stats, compares with the last 5 posts, NAIRA's next video idea → team_ideas (tag NEXT VIDEO).
 - PAGE INBOX (PageInbox.tsx): the NEW VIDEO card shows the score ring + SEE REPORT → PostCheckReport (AFTER 24 HOURS, NAIRA idea, FIX CAPTION WITH MIRA = copy). Nothing else changed.
 - The SOCIAL POST CHECK POST button (Dec 1) stays in code only; SOCIAL POST itself is hidden since Nov 30.
+
+## BUSINESS WORKSPACE · 4 COMPACT BARS (Dec 2 12:40 AM, owner: "bars open small, under their own bar") 🔒
+- BizAccordion.tsx: MY BUSINESS (profile+FAQ+what ROSE knows · products+offers · orders+couriers · customers+courier history · website+domain+other site), ROSE AUTO (connections · reply rules · needs you · page inbox · team & ideas), REPORTS (dashboard · visitors · expenses), WRITER.
+- A bar opens its sub-bars right under it; a sub-bar opens its page(s) under itself; tap again closes. PC = one 620px column (no left list + big right page). Phone the same.
+- Website owners (siteOwner) and admin ALL MODES views are unchanged. No page deleted.

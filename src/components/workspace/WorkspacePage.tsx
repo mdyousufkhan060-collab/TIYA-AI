@@ -1,5 +1,6 @@
 import { ConnectMySite } from '../premium/ConnectSites';
 import { PageInbox } from '../team/PageInbox';
+import { BizAccordion, type AccItem } from './BizAccordion';
 import { TeamLive } from '../team/TeamLive';
 import React, { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, Circle, Loader2 } from 'lucide-react';
@@ -1030,7 +1031,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
       if (['store', 'rose_support', 'profile', 'viewas'].includes(view)) return setView('hub');
       return setView('rose_hub');
     }
-    if (grouped && (BIZ_GRP.includes(view) || (view === 'store' && !siteOwner))) return setView('grp_biz');
+    if (grouped && (BIZ_GRP.includes(view) || (view === 'store' && !siteOwner))) return setView('hub'); // Dec 2: back to the 4 compact bars
     if (view === 'grp_biz') return setView(siteOwner ? 'rose_hub' : 'hub');
     if (siteOwner && !['store', 'rose_hub', 'rose_support', 'profile', 'viewas'].includes(view)) return setView('rose_hub');
     setView('hub');
@@ -1058,6 +1059,45 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
   const bar = (n: string, v: View, extra?: string) => (
     <SettingsBar key={v} badge={n} title={TITLES[v]} value={extra} tone={pcSplit && v === view ? 'accent' : 'default'} onClick={() => setView(v)} testId={`ws-${v}`} />
   );
+
+  // LOCKED (owner, Dec 2 2026 12:26 AM): business workspace = 4 bars; pages doing the same job sit under one sub-bar
+  const bizAccItems: AccItem<View>[] = [
+    {
+      key: 'my_business',
+      title: 'MY BUSINESS',
+      value: businessId ? 'PROFILE · PRODUCTS · ORDERS' : 'SET UP FIRST',
+      subs: [
+        { key: 'profile', title: 'PROFILE & WHAT ROSE KNOWS', value: 'FAQ INSIDE', views: ['biz_profile', 'faqs', 'rose_info'], labels: ['BUSINESS PROFILE', 'FAQ', 'WHAT ROSE KNOWS'] },
+        { key: 'products', title: 'PRODUCTS', value: 'OFFERS INSIDE', views: ['products', 'discounts'], labels: ['PRODUCTS', 'OFFERS · DISCOUNTS'] },
+        { key: 'orders', title: 'ORDERS & DELIVERY', value: 'COURIERS INSIDE', views: ['orders', 'couriers'], labels: ['ORDERS', 'COURIERS'] },
+        { key: 'customers', title: 'CUSTOMERS', value: 'COURIER HISTORY', views: ['customers', 'customer_check'], labels: ['CUSTOMERS', 'COURIER HISTORY'] },
+        { key: 'website', title: 'WEBSITE', value: 'DOMAIN · OTHER SITE', views: ['store', 'domain', 'ext_site'], labels: ['MY WEBSITE', 'DOMAIN', 'CONNECT MY OTHER WEBSITE'] },
+      ],
+    },
+    {
+      key: 'rose_auto',
+      title: 'ROSE AUTO',
+      value: 'REPLIES · YES/NO · TEAM',
+      subs: [
+        { key: 'connect', title: 'CONNECTIONS', value: 'FACEBOOK · WHATSAPP', views: ['channels'] },
+        { key: 'rules', title: 'REPLY RULES', value: 'AI REPLY CONTROL', views: ['biz_ai'] },
+        { key: 'needs', title: 'NEEDS YOU', value: 'YES / NO', views: ['approvals'] },
+        { key: 'inbox', title: 'PAGE INBOX', value: 'COMMENTS · POST CHECK', views: ['page_inbox'] },
+        { key: 'team', title: 'TEAM & IDEAS', value: 'MIRA · ZAYAN · ARIN · NAIRA', views: ['team', 'team_ideas'], labels: ['TEAM LIVE', 'TEAM IDEAS'] },
+      ],
+    },
+    {
+      key: 'reports',
+      title: 'REPORTS',
+      value: 'SALES · VISITORS · COSTS',
+      subs: [
+        { key: 'dash', title: 'DASHBOARD', value: 'SALES', views: ['biz_dashboard'] },
+        { key: 'visitors', title: 'VISITORS', value: 'WEBSITE · PIXEL', views: ['visitors'] },
+        { key: 'expenses', title: 'EXPENSES', value: 'COSTS', views: ['expenses'] },
+      ],
+    },
+    { key: 'writer', title: 'WRITER', views: ['writer'] },
+  ];
 
   const renderBody = (view: View): React.ReactNode => {
   let body: React.ReactNode = null;
@@ -1144,6 +1184,16 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
             <div className="flex items-center justify-center py-8 text-xs text-slate-500">
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             </div>
+          ) : mode === 'business' && grouped ? (
+            // LOCKED (owner, Dec 2 2026 12:26 AM): 4 compact bars that open downward (BizAccordion.tsx)
+            <BizAccordion<View> items={bizAccItems} render={(v) =>
+              v === 'store' ? (
+                // the website admin is its own full-screen page: one tap opens it
+                <SettingsBar badge="W" title="OPEN WEBSITE ADMIN" value="MY STORE" tone="accent" onClick={() => setView('store')} testId="acc-open-store" />
+              ) : (
+                renderBody(v)
+              )
+            } />
           ) : mode === 'business' ? (
             tidy(business)
           ) : mode === 'student' ? (
@@ -1297,6 +1347,14 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
 
   // LOCKED (owner, Nov 30 — approved demo Nav-A): PC split — the group's bars on the left (the group pinned on top,
   // its own group hidden), the chosen bar's page on the right. Website owners and the full store admin keep one page.
+  // Dec 2 2026: the business hub is one compact column on PC too (no left list + big right page)
+  if (pcSplit && grouped && !siteOwner && view === 'hub') {
+    return (
+      <SettingsShell title="WORKSPACE" onBack={back}>
+        <div className="mx-auto w-full max-w-[620px] pb-4">{body}</div>
+      </SettingsShell>
+    );
+  }
   if (pcSplit && !siteOwner && view !== 'store') {
     const listV = isList(view) ? view : parentOf(view) || 'hub';
     const up = listV === 'hub' ? null : parentOf(listV);
