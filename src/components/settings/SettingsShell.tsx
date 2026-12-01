@@ -397,6 +397,9 @@ interface SettingsSelectBarProps {
   disabled?: boolean;
   onSelect: () => void;
   testId?: string;
+  /** Dec 1 2026: a bar's own picture and colour (PERSONALITY modes, personalityLook.tsx) */
+  icon?: React.ElementType;
+  color?: string;
 }
 
 /** Same look as SettingsBar, used for "pick one" lists (personality, language...). */
@@ -408,6 +411,8 @@ export const SettingsSelectBar: React.FC<SettingsSelectBarProps> = ({
   disabled = false,
   onSelect,
   testId,
+  icon: OwnIcon,
+  color,
 }) => (
   <button
     type="button"
@@ -416,12 +421,12 @@ export const SettingsSelectBar: React.FC<SettingsSelectBarProps> = ({
     aria-pressed={selected}
     data-testid={testId}
     className={`rose-bar ${selected ? 'on' : ''}`}
-    style={{ ['--c' as string]: barLook(title).color }}
+    style={{ ['--c' as string]: color || barLook(title).color }}
   >
     <i className="rb-c1" />
     <i className="rb-c2" />
     {badge !== undefined && <span className="rb-no">{badge}</span>}
-    <span className="rb-ic"><BarTile title={title} /></span>
+    <span className="rb-ic">{OwnIcon ? <OwnIcon size={19} strokeWidth={2.2} /> : <BarTile title={title} />}</span>
     <span className="rb-t">{title}</span>
     {value && (
       <span className="max-w-[115px] shrink-0 truncate text-[10.5px] font-semibold text-teal-700 dark:font-medium dark:text-slate-500">

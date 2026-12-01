@@ -1,3 +1,4 @@
+import { PERSONALITY_LOOK } from './personalityLook';
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Loader2, Lock, Mic, Play, Square } from 'lucide-react';
 import {
@@ -311,6 +312,8 @@ export const VoiceLanguagePage: React.FC<VoiceLanguagePageProps> = ({
               disabled={locked(p)}
               onSelect={() => onUpdateSettings({ personality: p })}
               testId={`personality-${p}`}
+              icon={PERSONALITY_LOOK[p]?.Icon}
+              color={PERSONALITY_LOOK[p]?.color}
             />
           ))}
 
