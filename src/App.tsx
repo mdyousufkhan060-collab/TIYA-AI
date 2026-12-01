@@ -1956,6 +1956,9 @@ export default function App() {
     let stopped = false;
     const check = async () => {
       if (stopped || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
+      // Dec 2 2026: coming back to ROSE must never log out by itself — check only with a fresh, loaded session
+      const { data: cur } = await supabase.auth.getSession();
+      if (!cur.session) return;
       const { data, error } = await supabase.rpc('tiya_session_alive');
       if (!stopped && !error && data === false) {
         stopped = true;
