@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { RoseLogo } from '../brand/RoseLogo';
 import {
   ArrowRight,
   Briefcase,
@@ -201,7 +202,7 @@ export const Landing: React.FC = () => {
       <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-black/85 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-[1760px] items-center justify-between px-5 lg:px-10">
           <button type="button" onClick={() => go('top')} className="flex items-center gap-2">
-            <img src="/icons/icon-192.png?v=4" alt="" className="h-8 w-8 rounded-[6px]" />
+            <RoseLogo size={32} className="text-white" />
             <span className="text-lg font-extrabold tracking-[0.25em]">ROSE</span>
             <span className="hidden text-[11px] text-slate-500 sm:inline">myrosebd.com</span>
           </button>
@@ -564,7 +565,7 @@ export const Landing: React.FC = () => {
         <div className="mx-auto grid max-w-[1760px] gap-8 md:grid-cols-3">
           <div>
             <div className="flex items-center gap-2">
-              <img src="/icons/icon-192.png?v=4" alt="" className="h-8 w-8 rounded-[6px]" />
+              <RoseLogo size={32} className="text-white" />
               <span className="text-lg font-extrabold tracking-[0.25em] text-white">ROSE</span>
             </div>
             <p className="mt-3 leading-relaxed">ROSE · {(devs?.[0]?.full_name || 'MD YOUSUF KHAN').toUpperCase()}<br />373/2 Modhubag, Moghbazar, Dhaka, Bangladesh</p>

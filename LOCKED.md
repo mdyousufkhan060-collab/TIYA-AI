@@ -49,3 +49,10 @@ Each feature lives in its own file, so changing one never breaks another.
 - Dec 1 2026 4:54 PM (owner): personality buttons are felt in EVERY reply (stronger GF Mode, Companion, Friendly, Funny, Hungry, Nautanki with examples); the user's Settings name is said exactly when asked and otherwise only now and then, never at the start of every reply (prompts.ts). LOCKED.
 - Dec 1 2026 5:00 PM (owner): one file per personality (roseFiles/personalities/*.ts, rules + example), the picked one's block FIRST and LAST for users; with GF Mode / Companion the emotion level Off/Low no longer cancels the loving tone (prompts.ts emotionText). Each mode has its own icon and colour on Settings → PERSONALITY (settings/personalityLook.tsx). LOCKED.
 - Dec 1 2026 5:08 PM (owner): every personality file has its own CALL THEM line (how to address the user at the start): GF Mode "বসসস… / এই বস…" sweet and cute, Teacher "প্রিয় শিক্ষার্থী", Friendly "দোস্ত", Professional "জি", etc. LOCKED — personalities change only when the owner asks.
+
+## ROSE website logo (Dec 1, owner approved mockup) 🔒
+- New line-art rose logo: `src/components/brand/RoseLogo.tsx` + `public/brand/rose-mark.png` (one file, change only here).
+- Takes the text colour around it: WHITE on dark backgrounds, BLACK on white (admin light look turns it black automatically).
+- Used in: Landing header + footer, Developers page, Beta page, ROSE Support page, website admin header brand (MYROSEBD.COM).
+- Browser tab icon: `public/brand/rose-favicon-32/192.png` (black rose on white).
+- NOT changed: ROSE girl picture in chat / OPEN ROSE / Ask ROSE, app icons (phone APK, Windows package, manifest, apple-touch-icon).

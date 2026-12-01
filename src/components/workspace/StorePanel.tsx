@@ -1,4 +1,5 @@
 import { openRose } from '../../lib/openRose';
+import { RoseLogo } from '../brand/RoseLogo';
 import { LifetimeGift, useLifetimeGift } from '../premium/LifetimeGift';
 import { takePickedStore } from '../../utils/pickStore';
 import { StoreOwnerTop } from './StoreOwnerTop';
@@ -1838,7 +1839,7 @@ const AdminFrame: React.FC<{
           onClick={openRose}
           className="flex shrink-0 items-center gap-2 pr-1.5 text-left"
         >
-          <img src="/agents/rose.png?v=4" alt="ROSE" className="h-9 w-9 rounded-full border-2 border-emerald-400/70 object-cover" />
+          <RoseLogo size={36} className="text-white" />
           <span className="leading-none">
             <span className="block text-[13px] font-extrabold tracking-wide text-white">MYROSEBD<span className="text-emerald-400">.COM</span></span>
             <span className="mt-0.5 block text-[10.5px] font-bold tracking-[0.25em] text-pink-400">ROSE</span>

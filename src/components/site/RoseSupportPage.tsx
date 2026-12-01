@@ -6,13 +6,14 @@
  */
 import React from 'react';
 import { AdminBrandPage } from '../admin/AdminBrandPage';
+import { RoseLogo } from '../brand/RoseLogo';
 
 const RoseSupportPage: React.FC = () => (
   // LOCKED (Nov 29 4:35 PM): the page scrolls by itself (the site keeps body from scrolling)
   <div className="h-[100dvh] w-full overflow-y-auto overscroll-contain" style={{ background: '#fdf2f8', WebkitOverflowScrolling: 'touch' }}>
     <header className="sticky top-0 z-10 flex items-center gap-2.5 border-b border-pink-200 bg-white px-3 py-2.5">
       <a href="/demos" aria-label="Back" className="grid h-9 w-9 place-items-center text-[22px] text-slate-900">‹</a>
-      <img src="/tiya-avatar.png" alt="ROSE" className="h-8 w-8 rounded-lg object-cover" />
+      <RoseLogo size={32} className="text-black" />
       <span className="text-[15px] font-extrabold tracking-[0.2em] text-slate-900">ROSE</span>
       <span className="ml-auto text-[10.5px] font-bold tracking-[0.18em] text-pink-700">ROSE SUPPORT</span>
     </header>

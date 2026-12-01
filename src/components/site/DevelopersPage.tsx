@@ -1,4 +1,5 @@
 import { RoseSupportView } from './RoseSupportView';
+import { RoseLogo } from '../brand/RoseLogo';
 import React, { useEffect, useState } from 'react';
 import {
   AtSign,
@@ -186,7 +187,7 @@ export const DevelopersPage: React.FC = () => {
       <header className="sticky top-0 z-30 border-b border-pink-200 bg-white">
         <div className="mx-auto flex h-16 max-w-[1760px] items-center justify-between px-5 lg:px-10">
           <a href="/" className="flex items-center gap-2">
-            <img src="/icons/icon-192.png?v=4" alt="" className="h-8 w-8 rounded-[6px]" />
+            <RoseLogo size={32} className="text-black" />
             <span className="text-lg font-extrabold tracking-[0.25em]">ROSE</span>
           </a>
           <a href="/app" className="inline-flex h-10 items-center rounded-[4px] bg-pink-600 px-4 text-xs font-bold text-white">
