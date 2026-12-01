@@ -1,3 +1,4 @@
+import { BoldText } from './chat/BoldText';
 import { useReplyMode } from '../lib/replyMode';
 import { SpokenOnly } from './ui/SpokenOnly';
 import { ReplyStylePill } from './ui/ReplyStylePill';
@@ -286,7 +287,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                     ? <SpokenOnly text={msg.text} />
                     : msg.role === 'assistant' && msg.source === 'voice'
                     ? typedPart(msg.text, captions) || <span className="inline-block animate-pulse tracking-widest text-cyan-200/80">•••</span>
-                    : msg.text}
+                    : msg.role === 'assistant' ? <BoldText text={msg.text} /> : msg.text}
                 </p>
               </div>}
               </div>
