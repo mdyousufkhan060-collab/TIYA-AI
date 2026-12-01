@@ -23,7 +23,7 @@ export function ownKeys(): Keys | null {
 
 import { explainKeyFail, worstFail, type KeyFail } from './ownKeyErrors';
 import { cleanStt, STT_MODELS, sttPrompt } from './sttChoice';
-import { modelFailed, modelsNow } from './ownKeyModels';
+import { modelFailed, modelsNow, modelWorked, refuseThinking, refuseTools, thinkingRefused, toolsRefused } from './ownKeyModels';
 
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta';
 // Dec 1: the free text models and their resting are in ownKeyModels.ts
@@ -49,30 +49,47 @@ export async function ownChat(
   const fails: Array<KeyFail | null> = []; // Dec 1: the real reason of each failed try (ownKeyErrors.ts)
   if (k.gemini) {
     const contents = messages.filter((m) => m.role !== 'system').map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] }));
+    let toolsSaidNo = false;
     for (const model of modelsNow()) {
+      if (opts.tools?.length && !opts.live && toolsRefused(model)) {
+        toolsSaidNo = true;
+        continue;
+      }
       const body: Record<string, unknown> = {
         ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
         contents,
         ...(opts.live ? { tools: [{ google_search: {} }] } : opts.tools?.length ? { tools: [{ functionDeclarations: opts.tools }] } : {}),
-        generationConfig: { maxOutputTokens: opts.maxTokens || 1024, temperature: 0.7, ...(opts.forVoice ? { thinkingConfig: { thinkingLevel: 'minimal' } } : {}) },
+        generationConfig: { maxOutputTokens: opts.maxTokens || 1024, temperature: 0.7, ...(opts.forVoice && !thinkingRefused(model) ? { thinkingConfig: { thinkingLevel: 'minimal' } } : {}) },
       };
-      let r = await postJson(`${GEMINI}/models/${model}:generateContent`, { 'x-goog-api-key': k.gemini }, body, opts.forVoice ? 9000 : 25000);
+      let r = await postJson(`${GEMINI}/models/${model}:generateContent`, { 'x-goog-api-key': k.gemini }, body, opts.forVoice ? 7000 : 25000);
       // a model that refuses the "no thinking" setting: ask again without it
       // Dec 1: Google now answers a wrong thinking setting with only "invalid argument" — always retry once without it
-      if (r.status === 400 && !/api_key_invalid|api key not valid/i.test(JSON.stringify(r.d || ''))) {
+      if (r.status === 400 && (body.generationConfig as Record<string, unknown>).thinkingConfig && !/api_key_invalid|api key not valid/i.test(JSON.stringify(r.d || ''))) {
         (body.generationConfig as Record<string, unknown>).thinkingConfig = undefined;
-        r = await postJson(`${GEMINI}/models/${model}:generateContent`, { 'x-goog-api-key': k.gemini }, body, opts.forVoice ? 9000 : 25000);
+        r = await postJson(`${GEMINI}/models/${model}:generateContent`, { 'x-goog-api-key': k.gemini }, body, opts.forVoice ? 7000 : 25000);
+        if (r.ok) refuseThinking(model); // next time: straight without it
       }
       const parts = r.d?.candidates?.[0]?.content?.parts || [];
       const text = parts.filter((p: any) => !p?.thought).map((p: any) => p?.text || '').join('').trim();
       const calls = parts.filter((p: any) => p?.functionCall?.name).map((p: any) => ({ name: p.functionCall.name, args: p.functionCall.args || {} }));
-      if (r.ok && (text || calls.length)) return { ok: true, text, calls, voiceLeft: null, textLeft: null };
+      if (r.ok && (text || calls.length)) {
+        modelWorked(model);
+        return { ok: true, text, calls, voiceLeft: null, textLeft: null };
+      }
       fails.push(explainKeyFail('gemini', r.ok ? 500 : r.status, r.d));
       if (!r.ok) modelFailed(model, r.status, r.d); // Dec 1: rest this model, the next one answers now (ownKeyModels.ts)
-      if (r.status === 400 && opts.tools?.length && !/api_key_invalid|api key not valid/i.test(JSON.stringify(r.d || ''))) return ownChat(messages, { ...opts, tools: [] });
+      // Dec 1 2:44 PM: a model that refuses the phone tools is skipped for phone talk; the next model keeps the tools
+      // (before, ROSE dropped the tools at once and answered "ইউটিউব খোলো" with words only)
+      if (r.status === 400 && opts.tools?.length && !/api_key_invalid|api key not valid/i.test(JSON.stringify(r.d || ''))) {
+        refuseTools(model);
+        toolsSaidNo = true;
+        continue;
+      }
       if (r.status === 400 && /api_key_invalid|api key not valid/i.test(JSON.stringify(r.d || ''))) break;
       if (r.status === 401 || r.status === 403) break;
     }
+    // no model took the phone tools: answer in words (as before) rather than not at all
+    if (toolsSaidNo && opts.tools?.length) return ownChat(messages, { ...opts, tools: [] });
   }
   if (k.groq) {
     // Groq retired llama-3.3 (Nov 30 2026): gpt-oss-120b first, qwen as backup
