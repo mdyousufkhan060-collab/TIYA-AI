@@ -24,6 +24,14 @@ const DIALECTS: Array<[RegExp, string, string]> = [
   [/আরবি|arabic/i, 'Arabic', 'আরবিতে'],
 ];
 
+// Dec 1 2026: an old lock may have been set by mistake (loose words before the fix) — cleared once, so Settings rules again
+try {
+  if (!localStorage.getItem('rose_talk_style_v2')) {
+    localStorage.removeItem(KEY);
+    localStorage.setItem('rose_talk_style_v2', '1');
+  }
+} catch { /* ignore */ }
+
 function read(): Style | null {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -36,14 +44,19 @@ function read(): Style | null {
 /** Looks for "… ভাষায় / টানে বলো / কথা বলো", "শুদ্ধ বাংলায় বলো", "মজা করে বলো"; saves it and returns a short line, else null */
 export function catchTalkStyle(text: string): string | null {
   const t = String(text || '').toLowerCase();
-  const asks = /ভাষা|টানে|স্টাইলে|ইল্লা|ইয়া|ইয়া|তে\s*(কথা\s*)?(বলো|বল|কও|বলবে|বলবা)|speak|talk in|language/.test(t);
-  if (/শুদ্ধ|স্বাভাবিক|নরমাল|normal|সাধারণ বাংলা|standard/.test(t) && /(বাংলা|ভাষা|বলো|বল)/.test(t)) {
+  // Dec 1 2026 (owner: "চট্টগ্রাম সিলেক্ট করি, পরে বরিশাইল্লা বলে"): only a clear ask sets the lock — "<district> ভাষায় /
+  // টানে … বলো / কথা বলো / কও". Before, any word with "ইয়া" (দিয়া, নিয়া) or a sentence that only NAMED a district
+  // (even his complaint about it) changed the language. Two or more districts named = a complaint, not an ask.
+  const asks = /(ভাষায়|ভাষাতে|ভাষায়|ভাষা\s*তে|টানে|স্টাইলে|accent|dialect|language)/.test(t) && /(বলো|বল|কও|কথা|বলবে|বলবা|বলবি|speak|talk)/.test(t);
+  if (/(শুদ্ধ|স্বাভাবিক|নরমাল|সাধারণ|normal|standard)\s*(বাংলা|ভাষা|ভাষায়|ভাষায়|bangla)/.test(t) && /(বলো|বল|কও|কথা|speak|talk)/.test(t)) {
     // Nov 30 (owner): kept as a lock too, so a dialect set in Settings does not come back until he changes it again
     try { localStorage.setItem(KEY, JSON.stringify({ lang: 'standard Bangla (শুদ্ধ বাংলা)', label: 'শুদ্ধ বাংলায়', fun: false, at: Date.now() })); } catch { /* ignore */ }
     return 'শুদ্ধ বাংলায়';
   }
   const fun = /মজা করে|হাসির|ফানি|funny|মজার ভাষা/.test(t);
-  const hit = DIALECTS.find(([re]) => re.test(t));
+  const hits = DIALECTS.filter(([re]) => re.test(t));
+  if (hits.length > 1) return null;
+  const hit = hits[0];
   if (!hit && !fun) return null;
   if (hit && !asks && !fun) return null;
   const cur = read();

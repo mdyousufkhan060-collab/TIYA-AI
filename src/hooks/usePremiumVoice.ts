@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { dialectize } from '../utils/roseFiles/dialects';
 import { pickBrainFiles, warmBrainFiles } from '../utils/roseBrainFiles';
 import { memoryForTurn, rememberIfAsked } from '../lib/voiceMemory';
 import { nativeSttResult, nativeSttUsable } from '../lib/nativeSttGuard';
@@ -662,8 +663,10 @@ export function usePremiumVoice(opts: Options) {
     }
   }, []);
 
-  const speakLineInner = async (line: string) => {
+  const speakLineInner = async (raw: string) => {
     const o = optsRef.current;
+    // Dec 1 2026 (owner: "শুরুতে শুদ্ধ ভাষা বলে"): her fixed lines too are in the dialect in use (roseFiles/dialects)
+    const line = dialectize(raw);
     // LOCKED (owner, Nov 28): her words type themselves in the chat together with her voice, never all at once first
     // LOCKED (owner, Nov 30): REPLY STYLE "শুধু লেখা" — the line goes to the chat only, no voice (replyMode.ts)
     if (getReplyMode() === 'text') {

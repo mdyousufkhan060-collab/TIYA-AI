@@ -1,6 +1,7 @@
 import { OWNER_TALK } from './roseFiles/talkWithAdmin';
 import { ADMIN_MAYA } from './roseFiles/adminMaya';
 import { EMOTIONAL_CORE, EMOTIONAL_LIGHT } from './roseFiles/emotionalCore';
+import { currentDialect, dialectGuide, setSettingsDialect } from './roseFiles/dialects';
 import { LANGUAGE_RULES } from './roseFiles/languageRules';
 import { COMMENT_SAFETY } from './roseFiles/commentSafety';
 import { catchTalkStyle, settingsLanguageChanged, talkStyleLine } from '../lib/talkStyle';
@@ -253,10 +254,13 @@ export function buildTiyaSystemPrompt(
   // the admin too (only his Maya tone stays), until it is changed in Settings or by voice ("শুদ্ধ ভাষায় বলো",
   // "ইংরেজিতে বলো"). Before, he set নোয়াখালী and ROSE still talked standard Bangla.
   settingsLanguageChanged(`${defaultLang}|${settings.bengaliDialect || 'Standard'}`);
+  // Dec 1 2026 (owner): the dialect in use now (voice ask wins, else Settings) with its full own file (roseFiles/dialects)
+  setSettingsDialect(defaultLang, settings.bengaliDialect);
+  const dNow = currentDialect();
   // only a spoken LANGUAGE lock replaces the Settings language (a "fun" style alone must not drop the dialect)
   const spokenLock = /LANGUAGE LOCK/.test(talkStyleLine()) ? talkStyleLine() : '';
   const settingsDialect = defaultLang === 'Bengali' && settings.bengaliDialect && settings.bengaliDialect !== 'Standard' && dialectInfo;
-  const languageFirst = spokenLock ||
+  const languageFirst = dNow ? `LANGUAGE (keep it in EVERY reply, voice and chat, until it is changed in Settings or he asks for another language or শুদ্ধ বাংলা):\n${dialectGuide(dNow)}` : spokenLock ||
     `LANGUAGE (chosen in Settings — keep it in EVERY reply, voice and chat, until it is changed): ` +
     (settingsDialect
       ? `${dialectInfo!.label} dialect Bangla (${dialectInfo!.native}). Talk like a real local person from there, with its own words and endings: ${dialectInfo!.hint}. Example: "${dialectInfo!.sample}". Never answer in standard (শুদ্ধ) Bangla unless he asks for it.`
@@ -284,11 +288,9 @@ export function buildTiyaSystemPrompt(
     userName
       ? `The user's name is "${userName}". Address the user naturally by their name (${userName}) when greeting or speaking personally.`
       : `The user has not set their name yet.`,
-    `Default spoken and written language: ${defaultLang}. Always start and reply in ${defaultLang}, written in its own native script and spoken with natural native pronunciation (for Bengali, use natural conversational Bangladeshi/standard Bengali script${isOwner ? '' : ', e.g. "হ্যালো! আমি রোজ, কেমন আছেন?"'}).`,
-    ...(defaultLang === 'Bengali' && settings.bengaliDialect && settings.bengaliDialect !== 'Standard'
-      ? [
-          `Regional dialect: the user chose ${dialectInfo?.label} Bangla (${dialectInfo?.native}). Speak and write in this dialect naturally, like a real local person: ${dialectInfo?.hint}. Use Bengali script. Understand standard Bangla too. If the user asks for শুদ্ধ/standard Bangla, switch to standard.`,
-        ]
+    `Default spoken and written language: ${defaultLang}. Always start and reply in ${defaultLang}, written in its own native script and spoken with natural native pronunciation (for Bengali, use natural conversational Bangladeshi${dNow ? ` ${dNow.native} (the dialect above, never শুদ্ধ)` : `/standard Bengali script${isOwner ? '' : ', e.g. "হ্যালো! আমি রোজ, কেমন আছেন?"'}`}).`,
+    ...(dNow
+      ? [`Regional dialect in use: ${dNow.name} (${dNow.native}) — see LANGUAGE at the top; every reply in it from the first word. Understand standard Bangla too. If the user asks for শুদ্ধ/standard Bangla, switch to standard.`]
       : []),
     `Dynamic language switching: If the user asks you to speak or reply in another language (for example "ইংলিশে বলো", "উর্দুতে বলো", "Speak in English", "হিন্দিতে বলো"), immediately switch to that requested language until asked otherwise. The same for Bangladeshi regional dialects: if asked "সিলেটি ভাষায় বলো", "নোয়াখালীর ভাষায় বলো", "চাটগাঁইয়া ভাষায় বলো", "বরিশালের ভাষায় বলো" etc., speak that dialect naturally; "শুদ্ধ ভাষায় বলো" returns to standard Bangla.`,
     LANGUAGE_RULES,
