@@ -1,6 +1,7 @@
 import { LifetimeGift, useLifetimeGift } from '../premium/LifetimeGift';
 import { takePickedStore } from '../../utils/pickStore';
 import { StoreOwnerTop } from './StoreOwnerTop';
+import { ShopSupport } from './ShopSupport';
 import { HScroll } from '../ui/HScroll';
 import { applyAdminStudio, type AdminStudio } from '../../lib/adminStudio';
 import { AdminMenuBar, AdminMenuShop, MENU_BG, menuBtn } from './AdminMenuBars';
@@ -166,7 +167,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
   const [stores, setStores] = useState<Store[]>([]);
   const [store, setStore] = useState<Store | null>(null);
   const [demos, setDemos] = useState<Record<string, Demo>>({});
-  const [tab, setTab] = useState<'home' | 'dashboard' | 'orders' | 'shield' | 'products' | 'categories' | 'design' | 'customers' | 'reviews' | 'payments' | 'delivery' | 'print' | 'seo' | 'domain' | 'staff' | 'rose' | 'plan' | 'company' | 'reports' | 'expenses' | 'pixels' | 'visitors' | 'chat' | 'autopilot' | 'offers' | 'create' | 'viewas' | 'mydetails'>((startTab || 'home') as 'home');
+  const [tab, setTab] = useState<'home' | 'dashboard' | 'orders' | 'shield' | 'products' | 'categories' | 'design' | 'customers' | 'reviews' | 'payments' | 'delivery' | 'print' | 'seo' | 'domain' | 'staff' | 'rose' | 'plan' | 'company' | 'reports' | 'expenses' | 'pixels' | 'visitors' | 'chat' | 'autopilot' | 'offers' | 'create' | 'viewas' | 'mydetails' | 'support'>((startTab || 'home') as 'home');
   const [roles, setRoles] = useState<Record<string, string>>({});
   // WEBSITE ADMIN look: light by default, the ☀️/🌙 button switches (kept on this device)
   const [light, setLight] = useState(() => { try { return localStorage.getItem('rose_admin_theme') !== 'dark'; } catch { return true; } });
@@ -379,6 +380,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
   const frame = (content: React.ReactNode) => (
     <AdminFrame
       store={store} bars={barsFor(myRole)} current={tab} userName={userName} light={light} onTheme={flipTheme}
+      planLabel={isAdmin ? 'ROSE ADMIN' : access ? STORE_PLANS[access.plan]?.label || String(access.plan).toUpperCase() : ''}
       onPick={(k) => setTab((k === 'dashboard' ? 'home' : k) as typeof tab)}
       onExit={() => { if (tab !== 'home') { setPreviewRole(''); setTab('home'); } else if (onExit) onExit(); else window.dispatchEvent(new Event('rose-admin-exit')); }}
       extra={can('owner') && !forceStoreId && stores.length < limit ? <button type="button" onClick={() => setTab('create')} data-testid="store-new" style={{ ...menuBtn, color: '#059669', borderLeft: '4px solid #059669' }}>＋ NEW STORE</button> : null}
@@ -507,6 +509,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
         {tab === 'domain' && <DomainTab store={store} onSaved={() => void load()} />}
         {tab === 'staff' && <StaffTab store={store} limit={isAdmin ? 50 : access?.staff_limit || 0} barsOf={(r, m) => barsFor(r, m).map((b) => b[2])} />}
         {/* Dec 1 2026 (owner OK): MY DETAILS lives inside the admin — every shop detail is filled in only here (StoreOwnerTop.tsx) */}
+        {tab === 'support' && <ShopSupport supportId={(store as Store & { support_code?: string }).support_code} />}
         {tab === 'mydetails' && (forceStoreId === 'demo-store' ? <CompanyTab store={store} onSaved={() => void load()} /> : <SiteProfile userId={store.owner_id || userId} />)}
         {tab === 'rose' && <AdminBrandPage />}
         {tab === 'plan' && <BuyPlan current={access || undefined} onPaid={() => void load()} />}
@@ -533,7 +536,14 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
       )}
       {/* LOCKED (owner OK, Dec 1 2026 10:40 AM): MY DETAILS card · ROSE SUPPORT · 00 INSTALL ADMIN APP on top (StoreOwnerTop.tsx) */}
       {myRole === 'owner' && !previewRole && (
-        <StoreOwnerTop store={store as unknown as Parameters<typeof StoreOwnerTop>[0]['store']} demo={forceStoreId === 'demo-store'} onDetails={() => setTab('mydetails')} onSupport={() => setTab('rose')} />
+        <StoreOwnerTop
+          store={store as unknown as Parameters<typeof StoreOwnerTop>[0]['store']}
+          demo={forceStoreId === 'demo-store'}
+          url={url}
+          status={`${store.suspended ? 'SUSPENDED' : store.published ? 'LIVE' : 'DRAFT · not published'}${access && !isAdmin ? ` · ${Math.max(0, Math.ceil((new Date(access.ends_at).getTime() - Date.now()) / 864e5))} days left` : ''}`}
+          onDetails={() => setTab('mydetails')}
+          onTab={(t) => setTab((t === 'dashboard' ? 'home' : t) as typeof tab)}
+        />
       )}
       {header}
       {previewRole ? (
@@ -1701,8 +1711,8 @@ const AskRosePanel: React.FC<{ store: Store; onClose: () => void }> = ({ store, 
 
 const AdminFrame: React.FC<{
   store: Store; bars: Array<[boolean, string, string, string, string, string]>; current: string; userName: string; light: boolean;
-  onTheme: () => void; onPick: (k: string) => void; onExit: () => void; extra?: React.ReactNode; children: React.ReactNode;
-}> = ({ store, bars, current, light, onTheme, onPick, onExit, extra, children }) => {
+  onTheme: () => void; onPick: (k: string) => void; onExit: () => void; extra?: React.ReactNode; children: React.ReactNode; planLabel?: string;
+}> = ({ store, bars, current, light, onTheme, onPick, onExit, extra, children, planLabel }) => {
   const [open, setOpen] = useState(false);
   const pick = (k: string) => { setOpen(false); onPick(k); };
   // computer: ☰ shows / hides the bars on the left; they stay open while you open one bar after another
@@ -1723,6 +1733,26 @@ const AdminFrame: React.FC<{
       <ChevronRight className="ml-auto h-4 w-4 shrink-0" />
     </button>
   );
+  // LOCKED (owner, Dec 1 2026 11:02 AM, ZatiqEasy-style): ☰ menu top = the shop's own logo, name and plan (not ROSE's
+  // picture); Ask ROSE and Support are plain bars at the end of the menu
+  const shopCard = (
+    <button type="button" onClick={() => { setOpen(false); onPick('mydetails'); }} data-testid="menu-shop-card" className="mr-1 flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-left">
+      {store.logo_url
+        ? <img src={store.logo_url} alt="" className="h-11 w-11 shrink-0 rounded-full border border-slate-200 bg-white object-contain" />
+        : <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-slate-100 text-[22px]">{store.logo || '🛍️'}</span>}
+      <span className="min-w-0 leading-tight">
+        <span className="block truncate text-[14px] font-extrabold text-slate-900">{store.name}</span>
+        {planLabel && <span className="mt-1 inline-block rounded-md bg-slate-100 px-1.5 py-0.5 text-[10.5px] font-bold text-slate-600">{planLabel}</span>}
+      </span>
+      <ChevronRight className="ml-auto h-4 w-4 shrink-0 text-slate-400" />
+    </button>
+  );
+  const endBars = (
+    <>
+      <button type="button" onClick={() => { setOpen(false); setRoseOpen(true); }} data-testid="ask-rose" style={{ ...menuBtn, borderLeft: '4px solid #059669' }}>🎨 Ask ROSE · change my design</button>
+      <button type="button" onClick={() => pick('support')} data-testid="menu-support" style={{ ...menuBtn, borderLeft: '4px solid #0891b2' }}>🎧 Support</button>
+    </>
+  );
   // LOCKED (owner, Nov 29 3:45 PM): the ☰ menu bars in the WHITE design (AdminMenuBars.tsx), same in every admin
   const siteA = store as Store & { custom_domain?: string | null; domain_ready?: boolean; subdomain_ready?: boolean };
   const side = (
@@ -1742,6 +1772,7 @@ const AdminFrame: React.FC<{
               />
             ))}
             {extra}
+            {endBars}
             <button type="button" onClick={() => pick('plan')} style={{ ...menuBtn, height: 'auto', flexDirection: 'column', padding: '10px 8px', borderLeft: '4px solid #059669' }}>
               <span style={{ fontSize: 18 }}>👑</span>
               <span style={{ fontSize: 13, fontWeight: 800, color: '#0f172a' }}>Upgrade to Pro</span>
@@ -1770,8 +1801,9 @@ const AdminFrame: React.FC<{
       <div className="flex shrink-0 items-center gap-1.5 border-b border-white/10 bg-[#0B0E14] px-1.5 pb-2 pt-[max(8px,env(safe-area-inset-top))]">
         {/* ☰ sits at the far left; leaving the admin is the last item inside ☰ */}
         <button type="button" aria-label="Menu" onClick={menu} className="grid h-9 w-9 place-items-center text-white"><Menu className="h-5 w-5" /></button>
+        {/* LOCKED (owner, Dec 1 2026 11:02 AM): the top bar shows MYROSEBD.COM (the shop's name and logo are on the home page and in ☰) */}
         <div className="flex min-w-0 flex-1 items-center gap-1.5">
-          {brand}
+          <span className="truncate text-[16px] font-extrabold tracking-wide text-white" data-testid="admin-brand">MYROSEBD<span className="text-emerald-400">.COM</span></span>
         </div>
         {/* order everywhere: ☰ · the shop's logo · the shop's name · then the extra buttons on the right */}
         {/* LOCKED (owner OK, Dec 1 2026 10:40 AM): OPEN ROSE — from any admin (ROSE, shop website, phone admin app) to ROSE */}
@@ -1795,7 +1827,7 @@ const AdminFrame: React.FC<{
           <div className="flex h-full w-[82%] max-w-[320px] flex-col overflow-y-auto border-r border-slate-200 p-2.5" style={{ background: MENU_BG }}>
             <div className="mb-2 flex items-center justify-between">
               {/* ☰ menu top: ROSE's own logo and name (the top bar keeps the shop's logo and name) */}
-              {askRose}
+              {shopCard}
               <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="grid h-9 w-9 shrink-0 place-items-center" style={{ color: '#0f172a' }}><X className="h-5 w-5" /></button>
             </div>
             {side}
@@ -1806,7 +1838,7 @@ const AdminFrame: React.FC<{
       {roseOpen && <AskRosePanel store={store} onClose={() => setRoseOpen(false)} />}
       <div className="flex min-h-0 flex-1">
         {/* computer: the bars stay open on the left */}
-        <aside className={`${sideOn ? 'lg:flex' : ''} hidden w-[270px] shrink-0 flex-col overflow-y-auto border-r border-slate-200 p-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`} style={{ background: MENU_BG }}><div className="mb-2 flex">{askRose}</div>{side}</aside>
+        <aside className={`${sideOn ? 'lg:flex' : ''} hidden w-[270px] shrink-0 flex-col overflow-y-auto border-r border-slate-200 p-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`} style={{ background: MENU_BG }}><div className="mb-2 flex">{shopCard}</div>{side}</aside>
         <div className="adm-body min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#05070B] px-3 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:px-8 lg:py-6">
           <div className="mx-auto w-full max-w-[1200px]">{children}</div>
         </div>

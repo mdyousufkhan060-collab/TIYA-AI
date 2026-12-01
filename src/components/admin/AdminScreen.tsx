@@ -37,6 +37,7 @@ import { AdminWebsiteBuilderDemo } from './AdminWebsiteBuilderDemo';
 import { AllSiteVisitors } from '../workspace/VisitorsTab';
 import { AdminTeamIdeas } from '../team/TeamIdeas';
 import { AdminAiHealth, useAiHealthBadge } from './AdminAiHealth';
+import { AdminShopBanners } from './AdminShopBanners';
 import { HeartPulse } from 'lucide-react';
 import { BarInfo } from '../settings/BarInfo';
 import { helpForAdmin } from '../../utils/barHelp';
@@ -69,6 +70,7 @@ type AdminView =
   | 'site_visitors'
   | 'team_ideas'
   | 'ai_health'
+  | 'shop_banners'
   | 'dev_profile'
   | 'businesses'
   | 'team_activity'
@@ -732,6 +734,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
               site_visitors: '27 Site Visitors · All',
               team_ideas: '28 Team Ideas',
               ai_health: '29 AI Health',
+              shop_banners: '30 All Shops Banner',
               beta: '24 Beta & Update',
               dev_profile: '20 Developers',
               businesses: '12 Businesses',
@@ -844,6 +847,8 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
                     row('28', 'TEAM IDEAS', 'team_ideas', H.Bot, '#c084fc', 'APP UPDATES TOO', 'admin-bar-team-ideas'),
                     // Dec 1 (owner OK): self-tests, AI calls and syllabus check on one page (AdminAiHealth.tsx)
                     row('29', 'AI HEALTH', 'ai_health', HeartPulse, '#34d399', aiHealthBadge || undefined, 'admin-bar-ai-health'),
+                    // Dec 1 2026 (owner): thin banners on every shop admin home (AdminShopBanners.tsx)
+                    row('30', 'ALL SHOPS BANNER', 'shop_banners', H.Palette, '#a78bfa', 'EVERY SHOP ADMIN', 'admin-bar-shop-banners'),
                   ]} />
                   {/* LOCKED (owner, Nov 30 7:36 PM): Gmail account card under all the bars (AccountCard.tsx) */}
                   <AccountCard admin />
@@ -968,6 +973,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         {view === 'site_visitors' && <AllSiteVisitors />}
         {view === 'team_ideas' && <AdminTeamIdeas />}
         {view === 'ai_health' && <AdminAiHealth />}
+        {view === 'shop_banners' && <AdminShopBanners />}
         {view === 'website_access' && <AdminWebsiteAccessPage />}
         {view === 'admin_sms' && <AdminSmsPage />}
         {view === 'brand' && <AdminBrandPage />}
