@@ -62,4 +62,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - Left menu: ☰ · rose logo · ROSE → Home, Chat, Talk to ROSE, History, Tools, Personality, Settings, Help & Support, Upgrade to Pro, light/dark switch (menu only, saved in localStorage `rose_pc_light`).
 - ☰ closes the menu to icons only; the page fills the space (no gap).
 - Home: ROSE picture left, "Welcome to ROSE", hello bubble (shows শুনছে/ভাবছে/বলছে while voice is on), 4 buttons (Start Chat, Explore Tools, More Features, Go Pro), message box with + · mic · send.
-- Other menu items open the same phone pages full width. Business + admin keep DesktopHub unchanged. Phones unchanged.
+- Other menu items open the same phone pages FULL WIDTH (no 420/760px phone cap, no black side, phone bottom bar hidden — the left menu replaces it). Business + admin keep DesktopHub unchanged. Phones unchanged.
