@@ -1,4 +1,4 @@
-import { SignedInAs, SignedInCard } from './GoogleAccount';
+import { SignedInCard } from './GoogleAccount';
 import { LifetimeGift, useLifetimeGift } from '../premium/LifetimeGift';
 import React, { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
@@ -7,6 +7,7 @@ import { BuyPlan, lifetimeTerms, RESERVED_SLUGS, loadDemos, slugify, uploadImage
 import { BUSINESS_EXTRA, SELL_PLANS, STORE_DURATIONS, STORE_PLANS, tk, type StorePlanId } from '../../utils/storePlans';
 import { livePrice, useLiveStorePrices } from '../../utils/liveStorePrices';
 import { PLAN_CONDITIONS } from '../../utils/planConditions';
+import StartMyStores, { type MyStore } from './StartMyStores';
 
 /**
  * myrosebd.com/start?d=foodbazaar — take a demo store as your own:
@@ -22,7 +23,10 @@ export default function StartStorePage() {
   const [demos, setDemos] = useState<Record<string, Demo>>({});
   const [email, setEmail] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
-  const [existing, setExisting] = useState<{ slug: string; name: string } | null>(null);
+  // Dec 1 2026 (owner): every website of this Gmail (StartMyStores.tsx); TAKE ANOTHER WEBSITE opens a fresh form
+  const [existing, setExisting] = useState<MyStore[]>([]);
+  const [another, setAnother] = useState(false);
+  const [fromGoogle, setFromGoogle] = useState(false);
   const pre = (k: string) => (qs.get(k) || '').slice(0, 200);
   const [f, setF] = useState(() => {
     let saved: Record<string, string> = {};
@@ -62,9 +66,10 @@ export default function StartStorePage() {
       setEmail(em);
       if (em) {
         setF((x) => ({ ...x, email: x.email || em }));
-        const { data: st } = await supabase.from('stores').select('slug,name').eq('owner_id', data.session!.user.id).limit(1);
+        const { data: st } = await supabase.from('stores').select('id,slug,name,template,subdomain_ready,custom_domain,domain_ready').eq('owner_id', data.session!.user.id).order('created_at');
         if (st && st[0]) {
-          setExisting(st[0] as { slug: string; name: string });
+          setExisting(st as MyStore[]);
+          try { if (sessionStorage.getItem('rose_start_google')) { sessionStorage.removeItem('rose_start_google'); setFromGoogle(true); } } catch { /* ignore */ }
           // sign-up is over: a later Google login must open the app, not this page
           localStorage.removeItem(KEY);
           localStorage.removeItem(KEY + '_form');
@@ -82,6 +87,7 @@ export default function StartStorePage() {
   const set = (k: keyof typeof f, v: string | boolean) => setF((x) => ({ ...x, [k]: v }));
   const google = async () => {
     if (key) localStorage.setItem(KEY, key);
+    try { sessionStorage.setItem('rose_start_google', '1'); } catch { /* ignore */ }
     await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/start?d=${encodeURIComponent(key)}` } });
   };
 
@@ -96,7 +102,15 @@ export default function StartStorePage() {
     setBusy(true);
     try {
       const { data: acc } = await supabase.rpc('my_website_access');
-      const a = acc as { email?: string; ends_at?: string } | null;
+      const a = acc as { email?: string; ends_at?: string; stores_limit?: number } | null;
+      if (existing.length) {
+        // another website under the same Gmail: the plan's website count decides (BUSINESS PREMIUM = 3)
+        const { data: adm } = await supabase.rpc('is_admin');
+        if (!adm && existing.length >= (a?.stores_limit || 1)) {
+          setChoice('monthly'); setTier('business'); setNeedPay(true);
+          throw new Error(`Your plan allows ${a?.stores_limit || 1} website. For more websites, take BUSINESS PREMIUM below, then tap START again.`);
+        }
+      }
       if (!a || !a.email) {
         const { error } = await supabase.rpc('start_website_trial');
         if (error) throw new Error(error.message);
@@ -346,15 +360,20 @@ export default function StartStorePage() {
       ),
     );
 
-  if (existing)
+  if (existing.length && !another)
     return shell(
-      <div className={`${panel} mx-auto max-w-[760px] space-y-3`}>
-        <p className="text-[15px]">You already have a store: <b className="text-[#6d0f3f]">{existing.name}</b></p>
-        <a href={`/shop/${existing.slug}`} className={btnLine}>OPEN MY SHOP</a>
-        <a href="/app?open=store" className={btnMain}>STORE ADMIN</a>
-        <SignedInAs email={email} back="/start" />
-        <p className="text-[12.5px] text-[#6b5160]">More stores need the BUSINESS plan.</p>
-      </div>,
+      <StartMyStores
+        list={existing}
+        email={email}
+        autoGo={fromGoogle}
+        onAnother={() => {
+          // a brand-new website: nothing carried over from the old one
+          setF((x) => ({ ...x, name: '', nameBn: '', slug: '', whatsapp: '', phone2: '', address: '', email2: '', city: 'Dhaka', sample: true }));
+          setMsg('');
+          setAnother(true);
+          window.setTimeout(() => window.scrollTo({ top: 0 }), 0);
+        }}
+      />,
     );
 
   const inp = 'mt-1.5 block w-full border-[1.5px] border-[#f3b8cf] bg-white px-3 py-2.5 text-[14.5px] text-[#3b0a24] placeholder:text-[#b08a9c] focus:border-[#e5337f] focus:outline-none';

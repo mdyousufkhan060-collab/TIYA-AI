@@ -1,4 +1,5 @@
 import { LifetimeGift, useLifetimeGift } from '../premium/LifetimeGift';
+import { takePickedStore } from '../../utils/pickStore';
 import { HScroll } from '../ui/HScroll';
 import { applyAdminStudio, type AdminStudio } from '../../lib/adminStudio';
 import { AdminMenuBar, AdminMenuShop, MENU_BG, menuBtn } from './AdminMenuBars';
@@ -215,7 +216,9 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
     setAccess(acc && (acc as any).email ? (acc as Access) : null);
     const list = [...((st as Store[]) || []), ...staffStores];
     setStores(list);
-    setStore((cur) => (cur ? list.find((x) => x.id === cur.id) || list[0] || null : list[0] || null));
+    // Dec 1 2026: the website he tapped OPEN on at /start opens first (utils/pickStore.ts)
+    const picked = takePickedStore();
+    setStore((cur) => (cur ? list.find((x) => x.id === cur.id) || list[0] || null : list.find((x) => x.id === picked) || list[0] || null));
     setDemos(d);
     setLoading(false);
   }, [userId, forceStoreId]);
