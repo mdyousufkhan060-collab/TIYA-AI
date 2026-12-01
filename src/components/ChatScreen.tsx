@@ -213,14 +213,15 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   return (
     <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-[#020714] text-slate-100">
       {/* Same ROSE picture as HOME, blurred and darkened behind the chat */}
+      {/* 🔒 Dec 1 8:42 PM (owner OK, pc-chat-mockup): PC uses its own clear dark-plum background (public/brand/pc-chat-bg.jpg) */}
       <img
-        src="/tiya-home.jpg?v=4"
+        src={pcMode ? '/brand/pc-chat-bg.jpg?v=1' : '/tiya-home.jpg?v=4'}
         alt=""
         aria-hidden="true"
         draggable={false}
-        className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover object-top blur-[6px] select-none"
+        className={pcMode ? 'pointer-events-none absolute inset-0 h-full w-full object-cover select-none' : 'pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover object-top blur-[6px] select-none'}
       />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[#020714]/70" />
+      {!pcMode && <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[#020714]/70" />}
 
       {/* Top row: HOME · ROSE · clear */}
       <header className="relative z-20 grid shrink-0 grid-cols-[auto_1fr_auto] items-center gap-2 px-3 pt-[env(safe-area-inset-top)] [min-height:calc(3.5rem+env(safe-area-inset-top))]">
@@ -269,8 +270,31 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       </header>
 
       {/* Messages */}
-      <div ref={listRef} data-testid="chat-message-list" className="tiya-scroll relative z-10 min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-3">
-        {messages.length === 0 ? (
+      <div ref={listRef} data-testid="chat-message-list" className={`tiya-scroll relative z-10 min-h-0 flex-1 overflow-y-auto ${pcMode ? 'space-y-5 px-[5%] py-6' : 'space-y-3 px-3 py-3'}`}>
+        {messages.length === 0 && pcMode ? (
+          /* PC empty chat: ROSE picture, hello, 4 quick asks (pc-chat-mockup 1) */
+          <div className="flex h-full min-h-[420px] flex-col items-center justify-center px-6 text-center" data-testid="pc-chat-empty">
+            <div className="rounded-full p-1.5 ring-4 ring-pink-500 shadow-[0_0_40px_-6px_#ec4899]">
+              <img src="/agents/rose.png?v=4" alt="ROSE" className="h-36 w-36 rounded-full object-cover" />
+            </div>
+            <p className="mt-6 text-[clamp(30px,3.2vw,48px)] font-extrabold text-white">Hi! আমি ROSE 👋</p>
+            <p className="mt-2 text-[clamp(17px,1.5vw,22px)] text-pink-100/90">আজ আপনাকে কীভাবে সাহায্য করতে পারি?</p>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              {['আমাকে একটা ব্যবসার আইডিয়া দাও', 'একটা ফেসবুক পোস্ট লিখে দাও', 'একটা বিষয় সহজ করে বোঝাও', 'আজকের দিনের পরিকল্পনা করে দাও'].map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  onClick={() => void onSendMessage(q)}
+                  disabled={isSending}
+                  className="rounded-full border-2 border-pink-400/70 bg-white/10 px-6 py-3 text-[16px] font-medium text-white backdrop-blur-sm transition hover:bg-pink-500/25"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+            <p className="mt-6 text-[14px] text-pink-100/60">একটা বেছে নিন, নিচে লিখুন, অথবা মাইকে বলুন</p>
+          </div>
+        ) : messages.length === 0 ? (
           <div className="flex h-full min-h-[200px] flex-col items-center justify-center px-6 text-center">
             <p className="font-display text-sm font-semibold text-white">Start a conversation</p>
             <p className="mt-1.5 text-xs leading-relaxed text-cyan-100/70">
@@ -287,12 +311,18 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
               </div>
               <div className={`flex max-w-full items-end gap-2 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
               {msg.role === 'user' ? (
-                <MiniFace src={userAvatar} name={settings.yourName || 'You'} />
+                pcMode ? null : <MiniFace src={userAvatar} name={settings.yourName || 'You'} />
               ) : (
                 <MiniFace src="/agents/rose.png?v=4" name="ROSE" rose />
               )}
               {!(msg.pendingAction && phoneStepTitle(msg.pendingAction) && /খোলা হচ্ছে…?$/.test(msg.text.trim())) && <div
-                className={`max-w-[80vw] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed backdrop-blur-sm sm:max-w-[320px] ${
+                className={pcMode
+                  ? `max-w-[min(72%,820px)] rounded-3xl px-5 py-3.5 text-[16.5px] leading-relaxed shadow-lg ${
+                      msg.role === 'user'
+                        ? 'bg-gradient-to-br from-pink-500 to-pink-700 text-white'
+                        : 'border border-white/15 bg-[#120c28]/90 text-[#f5f0fc] backdrop-blur-sm'
+                    }`
+                  : `max-w-[80vw] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed backdrop-blur-sm sm:max-w-[320px] ${
                   msg.role === 'user'
                     ? 'bg-gradient-to-br from-sky-500/90 to-blue-700/90 text-white'
                     : 'border border-cyan-400/25 bg-[#06122A]/80 text-slate-100'
@@ -356,7 +386,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       </div>
 
       {/* Lower deck: error · input · same bottom bar as HOME */}
-      <div className="relative z-20 shrink-0 space-y-2 px-3 pb-3 pt-1">
+      <div className={`relative z-20 shrink-0 space-y-2 ${pcMode ? 'px-[5%] pb-6 pt-2' : 'px-3 pb-3 pt-1'}`}>
         {(chatError || micError) && (
           <div className="flex items-center justify-between gap-2 rounded-xl border border-rose-500/40 bg-[#080D1B]/90 px-3 py-1.5 text-[11px] text-rose-300">
             <span className="min-w-0 truncate">{micError || chatError}</span>
@@ -413,7 +443,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             onChange={(e) => setInput(e.target.value)}
             placeholder={pcDict ? 'বলুন… আমি লিখছি' : isTranscribing ? 'Transcribing...' : isRecordingMic ? 'Recording... tap stop' : `Message ${assistantTitle}...`}
             aria-label="Chat message input"
-            className={`h-11 w-full rounded-full border border-cyan-400/30 bg-[#06122A]/90 px-4 text-sm text-white placeholder:text-cyan-100/40 focus:border-cyan-300 focus:outline-none ${pcMode ? 'pr-12' : ''}`}
+            className={pcMode
+              ? 'h-14 w-full rounded-full border-2 border-pink-400/50 bg-[#0c0a20]/90 pl-7 pr-14 text-[16px] text-white placeholder:text-pink-100/50 focus:border-pink-400 focus:outline-none'
+              : 'h-11 w-full rounded-full border border-cyan-400/30 bg-[#06122A]/90 px-4 text-sm text-white placeholder:text-cyan-100/40 focus:border-cyan-300 focus:outline-none'}
           />
           {pcMode && (
             <button
@@ -422,7 +454,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
               aria-label={pcDict ? 'Stop' : 'Speak to type'}
               title={pcDict ? 'Stop' : 'Speak to type'}
               data-testid="pc-chat-dictate"
-              className={`absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full transition ${pcDict ? 'animate-pulse bg-rose-600 text-white' : 'text-pink-400 ring-1 ring-pink-400/60 hover:bg-pink-500/15'}`}
+              className={`absolute right-2.5 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full transition ${pcDict ? 'animate-pulse bg-rose-600 text-white' : 'text-pink-400 ring-1 ring-pink-400/60 hover:bg-pink-500/15'}`}
             >
               <Mic className="h-4 w-4" />
             </button>
@@ -441,7 +473,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             type="submit"
             disabled={!input.trim() || isSending}
             aria-label="Send message"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-500 to-blue-700 text-white shadow-[0_0_14px_rgba(56,189,248,0.5)] disabled:opacity-40 active:scale-95"
+            className={pcMode
+              ? 'flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pink-500 to-fuchsia-600 text-white shadow-[0_0_18px_rgba(236,72,153,0.6)] disabled:opacity-50 active:scale-95'
+              : 'flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-500 to-blue-700 text-white shadow-[0_0_14px_rgba(56,189,248,0.5)] disabled:opacity-40 active:scale-95'}
           >
             <Send className="h-4 w-4" />
           </button>

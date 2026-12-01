@@ -68,3 +68,6 @@ Each feature lives in its own file, so changing one never breaks another.
   Message-box mic = dictation only (`components/desktop/pcDictation.ts`): what he says is written into the box. Desktop only; phone unchanged.
 - Dec 1 8:35 PM (owner OK, chat-mic-mockup): PC chat page (pcMode) — the round mic LEFT of the box is removed; a mic INSIDE the box on the right
   writes what he says into the box (pcDictation.ts; red while listening, tap again to stop, he presses send himself). Phone bottom bar hidden on PC chat. Phone unchanged.
+- Dec 1 8:42 PM (owner "এ্যাবসল্যুটলী", pc-chat-mockup): PC chat (pcMode only) — background `public/brand/pc-chat-bg.jpg` (dark plum, glowing rose, clear middle).
+  Empty chat: ROSE picture with pink ring, "Hi! আমি ROSE 👋", "আজ আপনাকে কীভাবে সাহায্য করতে পারি?", 4 quick-ask buttons (send at once).
+  Messages: his on the RIGHT in pink, ROSE on the LEFT in a dark box with white 16.5px text + small ROSE picture. Bigger pink input + send. Phone chat unchanged.
