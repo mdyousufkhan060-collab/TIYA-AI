@@ -1,10 +1,41 @@
-# ROSE · WORK STILL LEFT (kept up to date for MD YOUSUF KHAN)
+# ROSE · WORK LIST FOR TOMORROW (updated Dec 2 2026, 1:50 AM)
 
-1. Admin CUSTOMERS: one Gmail (with location) = one bar; tap → AI CREDITS · WEBSITE · ROSE BUSINESS under it, ON/OFF, details, give package with auto price. Voice rate: 1.10 Tk (owner, Dec 2).
-3. ROSE AUTO as one scroll page = website AUTO-PILOT.
-4. Connected website by domain: ROSE / ARIN see and control the whole site.
-5. Customer courier check: ROSE / ARIN call the customer when the record is bad and ask the delivery charge in advance (check itself exists: ROSE › CUSTOMERS › COURIER HISTORY, website › ORDER SHIELD — no second button).
-6. Business Studio rest: Content Calendar · sales/top products/stock · ARIN reads Ads Manager screenshots · ROSE's 6 emotions. Phase 2 after Meta permissions.
-7. PC Control: owner tests the helper; later voice commands and a .exe helper.
-8. Waiting on others: Microsoft Store certification · D-U-N-S → Play Console · Meta verification → support chat for the suspended page.
-9. Owner tests: APK 12.1.3, post auto-check on a real Page post, 4-bar workspace, black & white bars.
+## A. Waiting for the owner's answer
+1. Website owners: keep discount rules, Facebook/WhatsApp connect and YES/NO only in the website AUTO-PILOT (remove the 3 doubles from ROSE)?
+2. Admin panel: make the mockup for 12 bars (docs/audit/admin.md)?
+3. Personal / Student: hide ORDERS and ADD PRODUCT on the PC dashboard for them?
+
+## B. Delayed since the evening (ROSE can do them next)
+4. PC CONTROL (full PC access): owner runs the helper once (F:\ROSE Studio\ROSE Helper\Start ROSE Helper.bat, Python needed) → then: commands from chat/voice to the PC ("ROSE, Chrome খোলো"), and a .exe helper without Python. Risky jobs (shutdown, close app, delete) always ask YES.
+5. Personal / Student fixes: ROSE adds tasks, notes, routine and content ideas from chat/voice; TASKS/NOTES/ROUTINE/TESTS/CONTENT into their own files.
+6. ROSE AUTO one page = website AUTO-PILOT.
+7. Admin CUSTOMERS: one Gmail (+ location) → AI CREDITS · WEBSITE · ROSE BUSINESS, ON/OFF, give package, price auto (1 voice = 1.10 Tk).
+8. Connected website by domain: full control by ROSE and the team needs that site's admin API keys (WordPress/WooCommerce/Shopify) — build the connector.
+9. Bad courier record: ROSE / ARIN call the customer from the ROSE Android app and ask the delivery charge in advance (after the owner's YES the first time).
+10. Business Studio rest: Content Calendar · sales/top products/stock · ARIN reads Ads Manager screenshots · ROSE's 6 emotions.
+
+## C. Android app (APK) and stores
+11. APK 12.1.3 tests by the owner: AdSkip, PiP pause, song change, personalities.
+12. "APK button does nothing" (owner, Dec 1): find which button — direct link works: https://www.myrosebd.com/apk/rose-12.1.3.apk
+13. Google Play: after the D-U-N-S number → Play Console (organization, $25 by the owner, myrosebd.official@gmail.com) → upload AAB 12.1.3, store listing, Accessibility declaration with the video https://youtube.com/shorts/vLKtL_0Fpp0
+14. Microsoft Store: certification running (up to 3 business days) — then the Store link; later the Windows app icon.
+
+## D. ROSE runs a Facebook ad for the user (owner's wish)
+How it will work: the user says "ROSE, এই ভিডিওটায় অ্যাড চালাও" → ARIN fills everything (objective, audience BD + age/gender/place, budget/day, days, the Page post as the ad, call to action) → shows a short summary with the cost → only after the user's YES it is created and started.
+- The card stays inside the user's own Meta ad account (added by the user in Ads Manager). ROSE never sees or stores card numbers.
+- Meta needs: our app with ads_management + pages_manage_ads + pages_read_engagement, Marketing API access, Business Verification (in review), and each user connects their ad account once.
+- API steps: campaign (/act_<id>/campaigns) → ad set with budget, dates, targeting (/adsets) → creative from the existing Page post (object_story_id) → ad (/ads), created PAUSED, then ACTIVE after YES.
+- Build it as its own file (adsRunner) + an edge function; ARIN reports results daily (Ads insights).
+
+## E. The team on the server (who does what every day)
+| Who | Job | When |
+|---|---|---|
+| MIRA | answers Facebook comments from the business data; asks the owner for big discounts/complaints; writes captions (post check) | every comment (fb-webhook), followup every minute |
+| ZAYAN | checks the cover picture/length of every new Page video | after each post (fb-webhook) |
+| ARIN | ad advice in the post check; orders, couriers, ad plans | after each post; team runs |
+| NAIRA | 2–3 idea reports a day; next video idea 24 h after a post | team-ideas every 5 min (by the owner's times); fb-post-check every 10 min |
+| ROSE | asks the owner YES/NO (app, e-mail, voice), reminders, welcome mails | rose-team-run every minute, rose-task-reminders every minute, rose-welcome-run every 2 min |
+| System | knowledge refresh 6 h, self-test daily, syllabus weekly, discount escalate every minute | crons |
+
+## F. Waiting on others
+D-U-N-S (up to 30 days) · Meta Business Verification (~2 days) → Meta support about the suspended MY ROSE BD page · Microsoft certification.
