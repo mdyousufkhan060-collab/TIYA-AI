@@ -875,6 +875,14 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
   const [isOwner, setIsOwner] = useState(false);
   const [staffCount, setStaffCount] = useState(0);
   const [ownStoreId, setOwnStoreId] = useState('');
+  const [hasSiteAccess, setHasSiteAccess] = useState(false);
+  useEffect(() => {
+    let gone = false;
+    void supabase.rpc('my_website_access').then(({ data }) => {
+      if (!gone) setHasSiteAccess(Boolean(Array.isArray(data) ? data.length : data));
+    });
+    return () => { gone = true; };
+  }, [userId]);
   // LOCKED (owner, Nov 28 7:04 PM): the shop's "Store admin" button ALWAYS opens the website owner's 6-bar page
   // (01 MY DETAILS … 06 MY STAFF) — also for the ROSE admin in MODE ADMIN · ALL (before, that mode skipped the shop
   // check and showed ROSE's own workspace instead). The flag lives only while this page is open.
@@ -1121,8 +1129,11 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
       </div>
     );
   } else if (view === 'hub' || view === 'rose_hub') {
-    const personal = [bar('01', 'tasks'), bar('02', 'content'), bar('03', 'writer'), bar('04', 'store', 'WEBSITE'), bar('05', 'domain', 'ROSE ACCESS')];
-    const student = [bar('01', 'notes'), bar('02', 'routine'), bar('03', 'tests'), bar('04', 'tasks'), bar('05', 'writer'), bar('06', 'store', 'WEBSITE'), bar('07', 'domain', 'ROSE ACCESS')];
+    // Dec 2 2026 (owner): Personal / Student see the WEBSITE and ROSE ACCESS bars only once they have a website
+    // (admin gave website access, or they own a shop) — then the bars appear by themselves.
+    const siteBars = hasSiteAccess || ownStoreId ? (n0: number) => [bar(String(n0).padStart(2, '0'), 'store', 'WEBSITE'), bar(String(n0 + 1).padStart(2, '0'), 'domain', 'ROSE ACCESS')] : () => [];
+    const personal = [bar('01', 'tasks'), bar('02', 'content'), bar('03', 'writer'), ...siteBars(4)];
+    const student = [bar('01', 'notes'), bar('02', 'routine'), bar('03', 'tests'), bar('04', 'tasks'), bar('05', 'writer'), ...siteBars(6)];
     // one numbered list, no headings or gaps. Business mode: ROSE's bars here, the shop's bars inside 'BUSINESS'
     const business = grouped
       ? [

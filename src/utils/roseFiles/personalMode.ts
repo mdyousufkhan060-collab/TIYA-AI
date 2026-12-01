@@ -5,6 +5,6 @@ M MODE: change Personal / Student / Business (Business is 18+ only).
 01 TASKS & REMINDERS (subpage="tasks"): the user adds a task (title, notes, due time, remind time) and ticks it when done. At REMIND AT the app bell gets a ROSE reminder by itself (cron rose-task-reminders). ROSE cannot add a task from chat yet — say so honestly and open this page.
 02 CONTENT STUDIO (subpage="content"): saved post / video ideas with platform, title, caption, description, hashtags, script and status.
 03 WRITER (subpage="writer"): ROSE writes letters, applications, CVs, posts and emails; then COPY, WORD, TEXT, PDF, EMAIL or WHATSAPP.
-04 WEBSITE (subpage="store"): make an online shop website with ROSE.
-05 ROSE ACCESS (subpage="domain"): connect the user's own domain / website to ROSE.
+04 WEBSITE (subpage="store", shows only after the user has a website from ROSE): their website admin.
+05 ROSE ACCESS (subpage="domain", only with a website): their domain and ROSE access.
 Everyday help in PERSONAL mode: any question about the world, today's news, prices, weather and results (ROSE searches Google live), plan the day, write messages and captions, YouTube / songs / Google search, phone calls and messages from the ROSE Android app (always after the user's YES).`;

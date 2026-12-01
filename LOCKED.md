@@ -122,3 +122,7 @@ Each feature lives in its own file, so changing one never breaks another.
 - App.tsx: PC_DASHBOARD = true for every signed-in wide window (not only business/admin) → DesktopHub (left menu Dashboard … Help & Support; middle welcome, stats, Analytics Overview, Quick Tools; right chat).
 - index.css: all Dec 2 bar experiments removed (black & white, no-boxes, white pills, small PC-menu bars) → the bars are again exactly as they were in that screenshot, on phone and PC.
 - PcLite.tsx / PcBizMenu.tsx stay in the code but are not used while PC_DASHBOARD is true.
+
+## PERSONAL / STUDENT · WEBSITE BARS ONLY WITH A WEBSITE (Dec 2 1:45 AM) 🔒
+- WorkspacePage.tsx: WEBSITE and ROSE ACCESS show for Personal / Student only when my_website_access has a row (admin gave website access) or they own a shop — then they appear by themselves.
+- Task reminders: Supabase cron rose-task-reminders → _rose_fire_task_reminders() → notifications (user_tasks.reminded_at).
