@@ -1,3 +1,4 @@
+import { setPetNamesAllowed } from './roseFiles/petNames';
 import { OWNER_TALK } from './roseFiles/talkWithAdmin';
 import { ADMIN_MAYA } from './roseFiles/adminMaya';
 import { EMOTIONAL_CORE, EMOTIONAL_LIGHT } from './roseFiles/emotionalCore';
@@ -244,12 +245,18 @@ export function buildTiyaSystemPrompt(
   // LOCKED (owner, Nov 30 2026 8:15 PM: "যেটা সিলেক্ট করবে, ঠিক ওইভাবে যেন কথা বলে — ১০০%"): the style he picked in
   // Settings (personality, emotion level, length, language / dialect) is said FIRST and LAST and decides the tone for
   // every USER. The admin (MD YOUSUF KHAN) is not affected: always his old মায়া tone (owner, Nov 30 8:20 PM).
+  setPetNamesAllowed(isOwner || ((personality === 'Companion' || personality === 'GF Mode' || affection === 'High' || affection === 'Very affectionate') && !isMinor));
   const chosenStyle =
     `CHOSEN TALK STYLE — the user picked this in Settings; it decides HOW you talk in every reply (voice and chat) and wins over any default tone below: ` +
     `Personality = ${personality}: ${PERSONALITY_GUIDANCE[personality]}${customNote} · Emotion level = ${affection}: ${AFFECTION_GUIDANCE[affection]} · ` +
     `Length = ${settings.responseStyle}: ${STYLE_GUIDANCE[settings.responseStyle]} · Language = ${defaultLang}` +
     (defaultLang === 'Bengali' && settings.bengaliDialect && settings.bengaliDialect !== 'Standard' ? ` in ${dialectInfo?.label} dialect (${dialectInfo?.native}): ${dialectInfo?.hint}` : '') +
-    `. Keep this style all the time; change it only if the user asks in the talk.`;
+    `. Keep this style all the time; change it only if the user asks in the talk.` +
+    // Dec 1 2026 4:26 PM (owner: another Gmail heard "অবশ্যই, সোনা!" though no loving mode was picked): sweet names and
+    // love words only when the user picked them — Companion / GF Mode, or emotion level High / Very affectionate. LOCKED.
+    ((personality === 'Companion' || personality === 'GF Mode' || affection === 'High' || affection === 'Very affectionate') && !isMinor
+      ? ''
+      : ` NO PET NAMES: this user did not pick a loving mode, so never call them সোনা, জান, বাবু, প্রিয়, কলিজা, ময়না, লক্ষ্মী, dear, love, baby or any sweet name, and no love words — be ${personality === 'Professional' ? 'polite and professional' : 'friendly and respectful'}, using their name or আপনি/তুমি as fits.`);
   // Nov 30 8:20 PM (owner): for HIM (admin) nothing changes — always the old মায়া tone; the Settings style is for users only
   // LOCKED (owner, Nov 30 2026 11:30 PM): the language / dialect chosen in Settings is kept in EVERY reply for EVERYONE,
   // the admin too (only his Maya tone stays), until it is changed in Settings or by voice ("শুদ্ধ ভাষায় বলো",

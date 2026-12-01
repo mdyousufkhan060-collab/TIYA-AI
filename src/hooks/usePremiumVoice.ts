@@ -1,3 +1,4 @@
+import { cleanPetNames } from '../utils/roseFiles/petNames';
 import { quickPhoneCommand } from '../lib/quickOpenApp';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { dialectize } from '../utils/roseFiles/dialects';
@@ -461,7 +462,7 @@ export function usePremiumVoice(opts: Options) {
         await runTurn(input, false, true);
         return;
       }
-      const reply = (parsed.cleanText || '').replace(/`[^`]*`/g, '').replace(/\{[\s\S]*\}\s*$/, '').trim();
+      const reply = cleanPetNames((parsed.cleanText || '').replace(/`[^`]*`/g, '').replace(/\{[\s\S]*\}\s*$/, '').trim());
       // Nov 30 (owner): he asked to PLAY something on YouTube / a song, the model only SAID "চালিয়ে দিচ্ছি" and called
       // nothing → ROSE plays it herself: the song named in her reply ("…") or in his words, else a popular Bangla song
       if (!action && !note && wantsDirections(input, reply) && directionsPlace(input)) action = { action: 'web_search', site: 'directions', query: directionsPlace(input) } as PhoneAction;
