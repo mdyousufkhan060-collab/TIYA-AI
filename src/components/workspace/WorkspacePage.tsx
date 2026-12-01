@@ -1,4 +1,3 @@
-import { OwnerTeamCard } from './OwnerTeamCard';
 import { ConnectMySite } from '../premium/ConnectSites';
 import { PageInbox } from '../team/PageInbox';
 import { TeamLive } from '../team/TeamLive';
@@ -16,7 +15,7 @@ import { WriterPanel } from '../desktop/WriterPanel';
 import { CustomerCheck } from './CustomerCheck';
 import { TutorialStrip } from '../TutorialVideos';
 import { SiteProfile, StorePanel } from './StorePanel';
-import { AdminBrandPage, RoseSupportCard } from '../admin/AdminBrandPage';
+import { AdminBrandPage } from '../admin/AdminBrandPage';
 import { DomainAccess } from './DomainAccess';
 
 type Mode = 'personal' | 'student' | 'business';
@@ -1062,85 +1061,10 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
 
   const renderBody = (view: View): React.ReactNode => {
   let body: React.ReactNode = null;
-  if (view === 'hub' && siteOwner) {
-    body = (
-      <div className="space-y-1.5">
-        {roseCard && <RoseSupportCard onOpen={() => setView('rose_support')} />}
-        {/* LOCKED (owner OK, Dec 1 2026 10:19 AM): 00 INSTALL ADMIN APP — the shop admin as a phone app with ROSE's logo
-            and the shop's name under it (public/shop-admin.html + api/admin-manifest.js). Inside the ROSE Android app it
-            opens in Chrome, because only a browser can install it. */}
-        {isOwner && ownSlug && (
-          <SettingsBar
-            badge="00"
-            iconSrc="/agents/rose.png?v=4"
-            title="INSTALL ADMIN APP"
-            value="PHONE"
-            onClick={() => {
-              const path = `/shop-admin.html?s=${encodeURIComponent(ownSlug)}`;
-              if ((window as unknown as { TiyaNative?: unknown }).TiyaNative) window.location.href = `intent://www.myrosebd.com${path}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent('https://www.myrosebd.com' + path)};end`;
-              else window.location.href = path;
-            }}
-            testId="ws-install-admin"
-          />
-        )}
-        <button type="button" onClick={() => setView('profile')} data-testid="ws-profile" className="flex h-14 w-full items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3 text-left dark:border-white/[0.08] dark:bg-[#11151E]">
-          <span className="rounded-md bg-[#1e293b] px-1.5 py-[3px] font-mono text-[10px] font-bold text-teal-400">01</span>
-          {me.pic ? (
-            <img src={me.pic} alt="" referrerPolicy="no-referrer" className="h-9 w-9 rounded-full object-cover" />
-          ) : (
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-teal-600 text-sm font-bold text-white">{(me.email || '?').charAt(0).toUpperCase()}</span>
-          )}
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[12.5px] font-bold text-slate-900 dark:text-slate-100">{me.email}</span>
-            <span className="block text-[10.5px] text-slate-500 dark:text-slate-400">{supportId ? <>ID <b className="font-mono tracking-wider text-teal-700 dark:text-teal-300">{supportId}</b> · MY DETAILS</> : 'MY DETAILS'}</span>
-          </span>
-          <span className="text-base text-slate-500">›</span>
-        </button>
-        <SettingsBar badge="02" iconSrc="/agents/rose.png?v=4" title="MYROSEBD.COM BUSINESS" value={modeLabel} onClick={() => (onOpenRoseSettings ? onOpenRoseSettings() : setView('rose_hub'))} testId="ws-rose" />
-        <SettingsBar badge="03" title="WEBSITE ADMIN" value="STORE · ORDERS · PRODUCTS" onClick={() => setView('store')} testId="ws-site-admin" />
-        {shopUrl && (
-          <SettingsBar
-            badge="04"
-            title="MY SHOP"
-            value="OPEN ↗"
-            onClick={() => {
-              // open the shop's home page, already signed in with this Gmail (the shop is another address, so the sign-in goes along)
-              // Nov 30 8:10 PM (owner: "ওয়েবসাইট দেখে ROSE-এ ফিরলে আবার লগইন চায়"): only the 1-hour access pass goes to the
-              // shop, NEVER ROSE's refresh token — when both used the same one, Google/Supabase saw it used twice and closed
-              // ROSE's sign-in
-              const w = window.open('', '_blank');
-              void supabase.auth.getSession().then(({ data }) => {
-                const ss = data.session;
-                const base = shopUrl;
-                const url = ss
-                  ? `${base}#access_token=${encodeURIComponent(ss.access_token)}&expires_in=${Math.max(60, (ss.expires_at || 0) - Math.round(Date.now() / 1000))}&token_type=bearer`
-                  : `${base}#/`;
-                if (w) w.location.href = url;
-                else window.location.href = url;
-              });
-            }}
-            testId="ws-shop"
-          />
-        )}
-        {isOwner && shopUrl && (
-          <SettingsBar
-            badge="05"
-            title="CUSTOMER VIEW"
-            value="AS A CUSTOMER ↗"
-            onClick={() => {
-              // the shop as a guest customer sees it (owner sign-in is not used there); BACK TO ADMIN returns here
-              const u = shopUrl + (shopUrl.includes('?') ? '&' : '?') + 'as=customer#/';
-              if (!window.open(u, '_blank')) window.location.href = u;
-            }}
-            testId="ws-customer-view"
-          />
-        )}
-        {isOwner && <SettingsBar badge="06" title="MY STAFF" value={`${staffCount} STAFF`} onClick={() => setView('viewas')} testId="ws-my-staff" />}
-        {/* LOCKED (owner, Nov 30 8:00 PM): owner's Gmail card + TEAM ACCESS switches at the bottom (OwnerTeamCard.tsx) */}
-        {isOwner && ownStoreId && <OwnerTeamCard storeId={ownStoreId} onAdd={() => setView('viewas')} />}
-      </div>
-    );
-  } else if (view === 'rose_hub' && siteOwner) {
+  // LOCKED (owner OK, Dec 1 2026 10:40 AM · mockup site_owner_flow_plan_v2): the website owner's 6 bars are gone from
+  // WORKSPACE (MY DETAILS, ROSE SUPPORT, INSTALL ADMIN APP now sit on top of the website admin — StoreOwnerTop.tsx; MY STAFF
+  // inside 16 STAFF; the shop and customer view from the admin). WORKSPACE shows ROSE's own business bars for them.
+  if ((view === 'hub' || view === 'rose_hub') && siteOwner) {
     // Website owners (Settings → WORKSPACE): one list, only what the website does not already give ROSE
     body = (
       <div className="space-y-1.5">

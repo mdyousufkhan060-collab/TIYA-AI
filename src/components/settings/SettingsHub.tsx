@@ -7,6 +7,7 @@ import { usePanelLight } from '../../hooks/usePanelLight';
 import { supabase } from '../../lib/supabase';
 import { AdminBrandPage, RoseSupportCard } from '../admin/AdminBrandPage';
 import { AccountCard } from '../ui/AccountCard';
+import { StoreAdminBar } from './StoreAdminBar';
 
 interface SettingsHubProps {
   settings: TiyaSettings;
@@ -194,6 +195,8 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                 );
               })}
               {/* LOCKED (owner, Nov 30 7:36 PM): Gmail account card under all the bars (AccountCard.tsx) */}
+              {/* LOCKED (owner OK, Dec 1 2026 10:40 AM): STORE ADMIN right above the Gmail card (StoreAdminBar.tsx) */}
+              {!only && <StoreAdminBar />}
               {!only && <AccountCard admin={isAdmin} onOpen={() => onOpenPage('my_account')} />}
             </div>
           );

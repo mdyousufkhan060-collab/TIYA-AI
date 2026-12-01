@@ -1,5 +1,6 @@
 import { LifetimeGift, useLifetimeGift } from '../premium/LifetimeGift';
 import { takePickedStore } from '../../utils/pickStore';
+import { StoreOwnerTop } from './StoreOwnerTop';
 import { HScroll } from '../ui/HScroll';
 import { applyAdminStudio, type AdminStudio } from '../../lib/adminStudio';
 import { AdminMenuBar, AdminMenuShop, MENU_BG, menuBtn } from './AdminMenuBars';
@@ -165,7 +166,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
   const [stores, setStores] = useState<Store[]>([]);
   const [store, setStore] = useState<Store | null>(null);
   const [demos, setDemos] = useState<Record<string, Demo>>({});
-  const [tab, setTab] = useState<'home' | 'dashboard' | 'orders' | 'shield' | 'products' | 'categories' | 'design' | 'customers' | 'reviews' | 'payments' | 'delivery' | 'print' | 'seo' | 'domain' | 'staff' | 'rose' | 'plan' | 'company' | 'reports' | 'expenses' | 'pixels' | 'visitors' | 'chat' | 'autopilot' | 'offers' | 'create' | 'viewas'>((startTab || 'home') as 'home');
+  const [tab, setTab] = useState<'home' | 'dashboard' | 'orders' | 'shield' | 'products' | 'categories' | 'design' | 'customers' | 'reviews' | 'payments' | 'delivery' | 'print' | 'seo' | 'domain' | 'staff' | 'rose' | 'plan' | 'company' | 'reports' | 'expenses' | 'pixels' | 'visitors' | 'chat' | 'autopilot' | 'offers' | 'create' | 'viewas' | 'mydetails'>((startTab || 'home') as 'home');
   const [roles, setRoles] = useState<Record<string, string>>({});
   // WEBSITE ADMIN look: light by default, the ☀️/🌙 button switches (kept on this device)
   const [light, setLight] = useState(() => { try { return localStorage.getItem('rose_admin_theme') !== 'dark'; } catch { return true; } });
@@ -504,7 +505,9 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
         {tab === 'design' && <DesignTab store={store} onSaved={() => void load()} />}
         {tab === 'delivery' && <DeliveryTab store={store} part="delivery" onSaved={() => void load()} />}
         {tab === 'domain' && <DomainTab store={store} onSaved={() => void load()} />}
-        {tab === 'staff' && <StaffTab store={store} limit={isAdmin ? 50 : access?.staff_limit || 0} />}
+        {tab === 'staff' && <StaffTab store={store} limit={isAdmin ? 50 : access?.staff_limit || 0} barsOf={(r, m) => barsFor(r, m).map((b) => b[2])} />}
+        {/* Dec 1 2026 (owner OK): MY DETAILS lives inside the admin — every shop detail is filled in only here (StoreOwnerTop.tsx) */}
+        {tab === 'mydetails' && (forceStoreId === 'demo-store' ? <CompanyTab store={store} onSaved={() => void load()} /> : <SiteProfile userId={store.owner_id || userId} />)}
         {tab === 'rose' && <AdminBrandPage />}
         {tab === 'plan' && <BuyPlan current={access || undefined} onPaid={() => void load()} />}
         {tab === 'company' && <CompanyTab store={store} onSaved={() => void load()} />}
@@ -527,6 +530,10 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
             <option key={s.id} value={s.id}>{s.name}</option>
           ))}
         </select>
+      )}
+      {/* LOCKED (owner OK, Dec 1 2026 10:40 AM): MY DETAILS card · ROSE SUPPORT · 00 INSTALL ADMIN APP on top (StoreOwnerTop.tsx) */}
+      {myRole === 'owner' && !previewRole && (
+        <StoreOwnerTop store={store as unknown as Parameters<typeof StoreOwnerTop>[0]['store']} demo={forceStoreId === 'demo-store'} onDetails={() => setTab('mydetails')} onSupport={() => setTab('rose')} />
       )}
       {header}
       {previewRole ? (
@@ -1767,6 +1774,20 @@ const AdminFrame: React.FC<{
           {brand}
         </div>
         {/* order everywhere: ☰ · the shop's logo · the shop's name · then the extra buttons on the right */}
+        {/* LOCKED (owner OK, Dec 1 2026 10:40 AM): OPEN ROSE — from any admin (ROSE, shop website, phone admin app) to ROSE */}
+        <button
+          type="button"
+          data-testid="admin-open-rose"
+          onClick={() => {
+            if (/^(www\.)?myrosebd\.com$|vercel\.app$|^localhost$/.test(window.location.hostname) && !/demo-admin/.test(window.location.pathname)) {
+              window.dispatchEvent(new Event('rose-open-home'));
+              if (!/^\/app/.test(window.location.pathname)) window.location.href = '/app';
+            } else window.location.href = 'https://www.myrosebd.com/app';
+          }}
+          className="shrink-0 rounded-md bg-[#e5337f] px-2 py-1.5 text-[11px] font-extrabold tracking-wide text-white"
+        >
+          OPEN ROSE
+        </button>
         <button type="button" aria-label={light ? 'Dark mode' : 'Light mode'} onClick={onTheme} className="grid h-9 w-9 shrink-0 place-items-center text-white">{light ? <Moon className="h-[18px] w-[18px]" /> : <Sun className="h-[18px] w-[18px]" />}</button>
       </div>
       {open && (
@@ -2497,8 +2518,10 @@ const StaffFace: React.FC<{ s: StaffRow; size?: number }> = ({ s, size = 36 }) =
   ) : (
     <span className="grid shrink-0 place-items-center rounded-full bg-teal-600 font-bold text-white" style={{ width: size, height: size, fontSize: size * 0.4 }}>{s.email.charAt(0).toUpperCase()}</span>
   );
-const StaffTab: React.FC<{ store: Store; limit: number }> = ({ store, limit }) => {
+const StaffTab: React.FC<{ store: Store; limit: number; barsOf?: (role: string, money: boolean) => string[] }> = ({ store, limit, barsOf }) => {
   const [list, setList] = useState<StaffRow[]>([]);
+  // Dec 1 2026 (owner OK): tap a Gmail to see that person below (name, added, status, the bars they open); tap again to close
+  const [openE, setOpenE] = useState('');
   const [email, setEmail] = useState('');
   const [role, setRole] = useState('manager');
   const [msg, setMsg] = useState('');
@@ -2541,7 +2564,7 @@ const StaffTab: React.FC<{ store: Store; limit: number }> = ({ store, limit }) =
         {list.length === 0 && <p className="text-[12px] text-slate-400">No staff yet.</p>}
         {list.map((s) => (
           <div key={s.email} className={'space-y-2 rounded-lg p-2 ' + (s.suspended ? 'bg-rose-950/40' : 'bg-black/30')}>
-            <div className="flex items-center gap-2">
+            <button type="button" onClick={() => setOpenE(openE === s.email ? '' : s.email)} data-testid="staff-toggle" className="flex w-full items-center gap-2 text-left">
               <StaffFace s={s} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[12.5px] font-bold text-white">{s.email}</p>
@@ -2551,6 +2574,22 @@ const StaffTab: React.FC<{ store: Store; limit: number }> = ({ store, limit }) =
                   {!s.joined && <span className="text-slate-500"> · NOT SIGNED IN YET</span>}
                 </p>
               </div>
+              <span className="text-[13px] text-slate-400">{openE === s.email ? '▾' : '▸'}</span>
+            </button>
+            {openE === s.email && (<>
+            <div className="space-y-1 rounded-md border border-white/10 bg-black/20 p-2 text-[12px] text-slate-200">
+              <p><span className="text-slate-400">Name:</span> {s.name || '—'}</p>
+              <p><span className="text-slate-400">Gmail:</span> {s.email}</p>
+              <p><span className="text-slate-400">Added:</span> {s.added_at ? new Date(s.added_at).toLocaleDateString('en-GB') : '—'} · <span className="text-slate-400">Status:</span> {s.suspended ? 'SUSPENDED' : s.joined ? 'ACTIVE' : 'NOT SIGNED IN YET'}</p>
+              {barsOf && (() => {
+                const b = barsOf(s.role, s.money_access);
+                return (
+                  <>
+                    <p className="pt-1 font-bold text-teal-300">BARS {s.role.toUpperCase()} CAN OPEN · {b.length}</p>
+                    <div className="flex flex-wrap gap-1">{b.map((t) => <span key={t} className="rounded bg-white/10 px-1.5 py-0.5 text-[10.5px] font-bold">{t}</span>)}</div>
+                  </>
+                );
+              })()}
             </div>
             <select className={input} value={s.role} disabled={busy === s.email} onChange={(e) => void change(s.email, { p_role: e.target.value })}>
               {ROLES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
@@ -2565,6 +2604,7 @@ const StaffTab: React.FC<{ store: Store; limit: number }> = ({ store, limit }) =
               <button type="button" disabled={busy === s.email} onClick={() => void change(s.email, { p_suspended: !s.suspended })} className={btn + ' h-8'} style={{ background: s.suspended ? '#0d9488' : '#d97706' }}>{s.suspended ? '▶ RESUME' : '⏸ SUSPEND'}</button>
               <button type="button" onClick={() => void remove(s.email)} className={btn + ' h-8'} style={{ background: '#e11d48' }}>✕ REMOVE</button>
             </div>
+            </>)}
           </div>
         ))}
       </div>

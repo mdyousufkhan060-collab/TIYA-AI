@@ -423,9 +423,22 @@ export default function App() {
     } catch {
       /* ignore */
     }
-    navigateTo('settings', 'workspace', 'hub');
+    // Dec 1 2026 (owner OK): the website admin itself opens (the 6-bar page is gone)
+    navigateTo('settings', 'workspace', 'store');
     window.setTimeout(() => setOpeningAdmin(false), 1200);
   }, [session?.user?.id, profileLoaded, openAfterLogin, navigateTo]);
+
+  // LOCKED (owner OK, Dec 1 2026 10:40 AM): OPEN ROSE (from the admin) → ROSE home; STORE ADMIN (Settings) → the admin
+  useEffect(() => {
+    const home = () => navigateTo('home');
+    const admin = () => navigateTo('settings', 'workspace', 'store');
+    window.addEventListener('rose-open-home', home);
+    window.addEventListener('rose-open-store-admin', admin);
+    return () => {
+      window.removeEventListener('rose-open-home', home);
+      window.removeEventListener('rose-open-store-admin', admin);
+    };
+  }, [navigateTo]);
 
   // the full-screen WEBSITE ADMIN asks to close (its ‹ button on the dashboard)
   useEffect(() => {
@@ -573,6 +586,25 @@ export default function App() {
   // LOCKED (owner, Nov 29 12:05 PM): Premium (allowed by the Gmail's switches) goes first; the phone's own free key is
   // used only when Premium is off for this Gmail (premiumSwitch.ts)
   const premium = premiumUse(profile, isAdmin);
+  // LOCKED (owner, Dec 1 2026 10:32 AM: "তাজুমার্ট বিডি দিয়ে লগইন করলাম, ROSE-এর হোম পেজে নিয়ে গেল"): a Gmail that has
+  // a website but no ROSE plan opens straight in the website admin, once per visit (OPEN ROSE still takes it to ROSE)
+  useEffect(() => {
+    const uid = session?.user?.id;
+    if (!uid || !profileLoaded || isAdmin || isProfilePremium(profile) || openAfterLogin === 'store') return;
+    try {
+      if (window.sessionStorage.getItem('rose_site_landing')) return;
+      window.sessionStorage.setItem('rose_site_landing', '1');
+    } catch {
+      return;
+    }
+    void (async () => {
+      const [{ data: own }, { data: staff }] = await Promise.all([
+        supabase.from('stores').select('id').eq('owner_id', uid).limit(1),
+        supabase.rpc('my_staff_stores'),
+      ]);
+      if ((own && own.length) || (Array.isArray(staff) && staff.length)) navigateTo('settings', 'workspace', 'store');
+    })();
+  }, [session?.user?.id, profileLoaded, isAdmin, profile, openAfterLogin, navigateTo]);
   // LOCKED (owner, Nov 29 1:20 PM): free users with their own Gemini key run the SAME ROSE engine as Premium (all
   // Facebook jobs, same voice reading), on their own keys (ownKeyVoice.ts). Premium ON = the server, never own keys.
   setServerAllowed(premium.on); // LOCKED Nov 29 5:05 PM: Premium OFF = own free keys only (premium.ts)
