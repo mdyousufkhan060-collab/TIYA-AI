@@ -1,5 +1,4 @@
 import { openRose } from '../../lib/openRose';
-import { planTag } from './planTag';
 import { LifetimeGift, useLifetimeGift } from '../premium/LifetimeGift';
 import { takePickedStore } from '../../utils/pickStore';
 import { StoreOwnerTop } from './StoreOwnerTop';
@@ -301,7 +300,8 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
     return (
       [
             [true, 'dashboard', 'DASHBOARD', '📊', '#1d4ed8', 'TODAY'],
-            [c('owner') && !isAdmin, 'plan', 'PLAN & PAYMENT', '⭐', '#f59e0b', access ? planTag(access.plan, access.ends_at) : 'BUY'],
+            // Dec 1 2026 1:16 PM (owner): no PLAN & PAYMENT bar — the plan page opens from UPGRADE (VISITORS, Go Pro) and
+            // SUPPORT → WEBSITE PLANS; the numbers below move up by one. LOCKED.
             [c('orders'), 'orders', 'ORDERS', '🧾', '#7c3aed', ''],
             [c('ordersWrite'), 'shield', 'ORDER SHIELD', '🛡️', '#dc2626', 'FAKE ORDERS'],
             [c('products') || c('productsView'), 'products', 'PRODUCTS', '📦', '#0d9488', ''],
