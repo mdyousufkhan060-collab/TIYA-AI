@@ -7,7 +7,6 @@ import { usePanelLight } from '../../hooks/usePanelLight';
 import { supabase } from '../../lib/supabase';
 import { AdminBrandPage, RoseSupportCard } from '../admin/AdminBrandPage';
 import { AccountCard } from '../ui/AccountCard';
-import { StoreAdminBar } from './StoreAdminBar';
 
 interface SettingsHubProps {
   settings: TiyaSettings;
@@ -143,7 +142,8 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
             className="flex h-12 w-full items-center gap-2.5 rounded-xl px-3.5 text-left text-[12.5px] font-extrabold tracking-wider text-white"
             style={{ background: 'linear-gradient(90deg,#6d28d9,#7c3aed)' }}
           >
-            <span className="text-base">‹</span> BACK TO MY WEBSITE ADMIN
+            {/* LOCKED (owner, Dec 1 2026 10:52 AM): only this top button, named STORE ADMIN (the bottom bar was removed) */}
+            <span className="text-base">‹</span> STORE ADMIN
           </button>
         )}
         {roseOn && !only && !hide && (
@@ -195,8 +195,6 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                 );
               })}
               {/* LOCKED (owner, Nov 30 7:36 PM): Gmail account card under all the bars (AccountCard.tsx) */}
-              {/* LOCKED (owner OK, Dec 1 2026 10:40 AM): STORE ADMIN right above the Gmail card (StoreAdminBar.tsx) */}
-              {!only && <StoreAdminBar />}
               {!only && <AccountCard admin={isAdmin} onOpen={() => onOpenPage('my_account')} />}
             </div>
           );
