@@ -455,6 +455,9 @@ export function usePremiumVoice(opts: Options) {
       }
       const parsed = extractActionFromText(res.text || '');
       if (!action) action = parsed.action;
+      // Dec 1 2026 4:37 PM (owner: a free model sent "গান চালাও" to YouTube Music, which asked to sign in and played
+      // nothing): songs always play on YouTube, unless he asked for YouTube Music / Spotify by name. LOCKED.
+      if (action && action.action === 'web_search' && /^music$/i.test(String((action as { site?: string }).site || '')) && !/youtube ?music|ইউটিউব ?মিউজিক|spotify|স্পটিফাই/i.test(input)) (action as { site?: string }).site = 'youtube';
       // a question must never become "open Google": answer it from the server's web search and say it instead
       // Nov 30 (owner: "বলে চালাচ্ছি, কিন্তু ইউটিউবে যায় না"): a YouTube / music / Facebook-person / TikTok / Messenger
       // search is a PHONE job (AppFinder plays it) — only a Google / news / web search becomes a spoken web answer
