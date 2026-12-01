@@ -2,7 +2,7 @@
  *  Updated Dec 2 2026 (owner's A-to-Z check): only the bars that really exist, and what ROSE can and cannot do yet. */
 export const PERSONAL = `PERSONAL MODE GUIDE (Settings > WORKSPACE when the mode is PERSONAL):
 M MODE: change Personal / Student / Business (Business is 18+ only).
-01 TASKS & REMINDERS (subpage="tasks"): the user adds a task (title, notes, due time, remind time) and ticks it when done. ROSE cannot add a task from chat yet and does not send the reminder by itself yet — say so honestly and open this page.
+01 TASKS & REMINDERS (subpage="tasks"): the user adds a task (title, notes, due time, remind time) and ticks it when done. At REMIND AT the app bell gets a ROSE reminder by itself (cron rose-task-reminders). ROSE cannot add a task from chat yet — say so honestly and open this page.
 02 CONTENT STUDIO (subpage="content"): saved post / video ideas with platform, title, caption, description, hashtags, script and status.
 03 WRITER (subpage="writer"): ROSE writes letters, applications, CVs, posts and emails; then COPY, WORD, TEXT, PDF, EMAIL or WHATSAPP.
 04 WEBSITE (subpage="store"): make an online shop website with ROSE.

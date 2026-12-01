@@ -16,7 +16,7 @@
 | ROSE's knowledge | utils/roseFiles/personalMode.ts | | **Out of date**: talks about a "priority" field that does not exist and does not know 04 WEBSITE / 05 ROSE ACCESS. |
 
 ## To fix (one by one, after the owner's OK)
-1. Reminders: a real notice at REMIND AT (phone notification + ROSE says it), via a small cron.
+1. ~~Reminders~~ — DONE Dec 2: at REMIND AT a ROSE notice goes to the bell (Supabase cron rose-task-reminders, user_tasks.reminded_at).
 2. ROSE adds tasks and content ideas from chat or voice ("কাল ১০টায় বিল দেওয়ার কথা মনে করিয়ে দিও").
 3. TASKS and CONTENT STUDIO move out of WorkspacePage.tsx into their own files (one feature = one file).
 4. ~~Update personalMode.ts~~ — DONE Dec 2 (ROSE knows the 5 bars and says honestly what it cannot do yet).
