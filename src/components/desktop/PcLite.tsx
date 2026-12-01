@@ -52,8 +52,8 @@ export const PcLiteSide: React.FC<{
   /** Dec 2 2026: which item is unfolded, and what sits under it (Settings bars / Business bars) */
   unfold?: PcLiteNav | null;
   panel?: React.ReactNode;
-  onSlot?: (el: HTMLDivElement | null) => void;
-}> = ({ open, onToggle, active, voiceOn, light, onLight, onPick, extras = [], unfold = null, panel, onSlot }) => {
+  bizPanel?: React.ReactNode;
+}> = ({ open, onToggle, active, voiceOn, light, onLight, onPick, extras = [], unfold = null, panel, bizPanel }) => {
   // Dec 2 2026 (owner): black and white only
   const box = light ? 'bg-white text-slate-900 border-r border-neutral-200' : 'bg-[#0a0a0a] text-white border-r border-white/10';
   return (
@@ -90,8 +90,8 @@ export const PcLiteSide: React.FC<{
                 {open && folds && <span className="w-4 text-center text-[18px] font-bold">{unfold === k ? '–' : '+'}</span>}
               </button>
               {open && <div className={`mx-2 h-px ${light ? 'bg-neutral-200' : 'bg-white/[0.08]'}`} />}
-              {open && unfold === k && k === 'settings' && <div className="py-2 pl-2">{panel}</div>}
-              {open && unfold === k && k === 'business' && <div ref={onSlot} className="py-2 pl-2" />}
+              {open && unfold === k && k === 'settings' && <div className="pc-side py-1.5 pl-2">{panel}</div>}
+              {open && unfold === k && k === 'business' && <div className="pc-side py-1.5 pl-2">{bizPanel}</div>}
             </div>
           );
         };

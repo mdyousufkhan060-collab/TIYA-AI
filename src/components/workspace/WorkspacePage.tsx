@@ -854,8 +854,11 @@ const BusinessDashboard: React.FC = () => {
 
 export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMinor, onBack, onModeChanged, subpage = null, allModes = false, onOpenRoseSettings, pcSplit = false }) => {
   const [view, setView] = useState<View>(() => (subpage && subpage in TITLES ? (subpage as View) : 'hub'));
+  // Dec 2 2026 (PC left menu): "multi:a,b,c" = one business sub-bar that shows several pages one under another
+  const multi = subpage && subpage.startsWith('multi:') ? (subpage.slice(6).split(',').filter((v) => v in TITLES) as View[]) : null;
   useEffect(() => {
     if (subpage && subpage in TITLES) setView(subpage as View);
+    else if (subpage && subpage.startsWith('multi:')) setView('hub');
   }, [subpage]);
   const [businessId, setBusinessId] = useState<string | null>(null);
   const [bizLoaded, setBizLoaded] = useState(false);
@@ -1344,6 +1347,24 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
   return body;
   };
   const body = renderBody(view);
+  if (multi && multi.length && view === 'hub') {
+    return (
+      <SettingsShell title={multi.map((v) => TITLES[v]).join(' · ')} onBack={onBack}>
+        <div className="space-y-6 pb-4">
+          {multi.map((v) => (
+            <section key={v}>
+              <p className="mb-2 text-[12px] font-extrabold tracking-[0.14em] text-slate-500 dark:text-slate-300">{TITLES[v]}</p>
+              {v === 'store' ? (
+                <SettingsBar badge="W" title="OPEN WEBSITE ADMIN" value="MY STORE" tone="accent" onClick={() => setView('store')} testId="multi-open-store" />
+              ) : (
+                renderBody(v)
+              )}
+            </section>
+          ))}
+        </div>
+      </SettingsShell>
+    );
+  }
 
   // LOCKED (owner, Nov 30 — approved demo Nav-A): PC split — the group's bars on the left (the group pinned on top,
   // its own group hidden), the chosen bar's page on the right. Website owners and the full store admin keep one page.

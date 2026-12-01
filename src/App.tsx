@@ -97,6 +97,7 @@ import { WorkspacePage } from './components/workspace/WorkspacePage';
 import { getSpeechRecognitionLang } from './utils/transcriptBuffer';
 import { PcControlPage } from './components/desktop/PcControl';
 import { PcLiteHome, PcLiteSide, usePcLight, type PcLiteNav } from './components/desktop/PcLite';
+import { PcBizMenu } from './components/desktop/PcBizMenu';
 import { DESKTOP_NAV_ITEMS, DesktopDashboard, DesktopNav, DesktopRosePanel, DesktopSideNav, DesktopTab, DesktopTeam, DesktopTopBar } from './components/desktop/DesktopHub';
 import { WriterPanel } from './components/desktop/WriterPanel';
 import { agentById, parseAgentCommand, runAgentTask, taskTag } from './lib/agents';
@@ -2254,12 +2255,17 @@ export default function App() {
   const [pcUnfold, setPcUnfold] = useState<PcLiteNav | null>(null);
   const [pcSlot, setPcSlot] = useState<HTMLDivElement | null>(null); // 🔒 Dec 1 11:11 PM: PC Control page (PcControl.tsx)
   const [pcLiteMenu, setPcLiteMenu] = useState(true);
-  const pcPortalOn = (pcUnfold === 'business' || (pcUnfold === 'settings' && settingsPage !== 'hub')) && activeTab === 'settings';
+  // Dec 2 2026 1:00 AM (owner): the page shows BIG on the right, not under the bar — the portal stays off
+  const pcPortalOn = false;
   const pcPortal = (node: React.ReactNode) =>
     pcLite && pcSlot && pcPortalOn
       ? createPortal(<div className="flex h-[72vh] min-h-[420px] flex-col overflow-hidden rounded-lg border border-white/10 bg-white text-slate-900 dark:bg-[#090B10] dark:text-[#F4F5F7]">{node}</div>, pcSlot)
       : node;
   const [pcLight, setPcLight] = usePcLight();
+  // Dec 2 2026: a page's own back (to the hub) while the menu is unfolded → the home picture comes back on the right
+  useEffect(() => {
+    if (pcLite && pcUnfold && activeTab === 'settings' && settingsPage === 'hub' && !pcLiteHome) setPcLiteHome(true);
+  }, [pcLite, pcUnfold, activeTab, settingsPage, pcLiteHome]);
   // Dec 2 2026: a page that jumps to Chat (or away from Settings) folds the left menu back and shows that page
   useEffect(() => {
     if (!pcLite || !pcUnfold) return;
@@ -2288,12 +2294,11 @@ export default function App() {
       setPcShowPc(false);
       setShowAdminScreen(false);
       setPcLiteHome(true);
-      if (k === 'help') { setPcUnfold('settings'); navigateTo('settings', 'help_feedback', null); return; }
+      if (k === 'help') { setPcUnfold('settings'); setPcLiteHome(false); navigateTo('settings', 'help_feedback', null); return; }
       const closing = pcUnfold === k;
       setPcUnfold(closing ? null : k);
-      if (k === 'settings') navigateTo(closing ? 'home' : 'settings', 'hub', null);
-      else if (closing) navigateTo('home', 'hub', null);
-      else openSettingsFromHub('workspace');
+      // unfolding only shows the bars in the menu; the right side keeps the home until a bar is chosen
+      navigateTo(closing ? 'home' : 'settings', 'hub', null);
       return;
     }
     setPcUnfold(null);
@@ -2504,7 +2509,6 @@ export default function App() {
               ...(isAdmin ? [['admin', 'Admin Panel'] as [PcLiteNav, string]] : []),
             ]}
             unfold={pcUnfold}
-            onSlot={setPcSlot}
             panel={
               <SettingsHub
                 settings={settings}
@@ -2514,9 +2518,22 @@ export default function App() {
                 isAdmin={isAdmin}
                 embedded
                 hide={(isAdmin || profile?.account_mode === 'business') && !shopUser ? ['workspace'] : []}
-                slotFor={settingsPage !== 'hub' && activeTab === 'settings' ? settingsPage : null}
-                onSlot={setPcSlot}
-                onOpenPage={(pg) => (pg === settingsPage ? navigateTo('settings', 'hub', null) : openSettingsFromHub(pg))}
+                activePage={activeTab === 'settings' && settingsPage !== 'hub' ? settingsPage : null}
+                onOpenPage={(pg) => {
+                  if (pg === settingsPage) { setPcLiteHome(true); navigateTo('settings', 'hub', null); return; }
+                  setPcLiteHome(false);
+                  openSettingsFromHub(pg);
+                }}
+              />
+            }
+            bizPanel={
+              <PcBizMenu
+                current={activeTab === 'settings' && settingsPage === 'workspace' ? settingsSubpage : null}
+                onOpen={(sp) => {
+                  if (activeTab === 'settings' && settingsPage === 'workspace' && settingsSubpage === sp) { setPcLiteHome(true); navigateTo('settings', 'hub', null); return; }
+                  setPcLiteHome(false);
+                  navigateTo('settings', 'workspace', sp);
+                }}
               />
             }
           />
