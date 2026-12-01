@@ -32,3 +32,29 @@ export function quickOpenApp(input: string): string | null {
   for (const [re, app] of APPS) if (re.test(s)) return /bKash|Nagad/.test(app) ? null : app;
   return null;
 }
+
+/**
+ * QUICK PHONE COMMANDS (owner, Dec 1 2026 3:29 PM: on PERSONAL inside YouTube "ব্যাকে আসো" only got words — ROSE
+ * stayed in YouTube — and "গানটা পরিবর্তন করো" did not change the song; ADMIN did both). Admin, Personal and Student
+ * must work the same, whatever AI model answers, so these short commands are done by ROSE herself. LOCKED.
+ */
+export type QuickAction = { action: 'close_opened' } | { action: 'web_search'; site: 'youtube_next'; query: string } | { action: 'open_app'; app: string };
+
+export function quickPhoneCommand(input: string): QuickAction | null {
+  const s = input.replace(/[।!?,.]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!s || s.split(' ').length > 7) return null;
+  // come back to ROSE: "ব্যাকে আসো", "ফিরে আসো", "রোজে আসো", "বের হয়ে আসো", "ইউটিউব বন্ধ করো", "come back"
+  if (
+    /(ব্যাকে|ব্যাগে|ব্যাক|ফিরে|ফেরত|বের হয়ে|বের হও|রোজে|রোজের কাছে|এখানে)\s*(চলে\s*)?(আসো|এসো|আসেন|আয়|আস|আসো তো|আসো না)|come back|go back to rose|back to rose/i.test(s) ||
+    /(ইউটিউব|youtube|গান|ভিডিও|ফেসবুক|facebook)\s*(টা)?\s*(বন্ধ|কেটে)\s*(করো|কর|দাও|দেও)/i.test(s)
+  )
+    return { action: 'close_opened' };
+  // another song: "গানটা পরিবর্তন করো", "গান বদলাও", "পরের গান", "আরেকটা গান", "অন্য গান দাও", "next song"
+  if (
+    /(গান|গানটা|ভিডিও|ভিডিওটা|song|video)\s*(টা)?\s*(পরিবর্তন|পাল্টা|পালটা|বদলা|বদল|change)/i.test(s) ||
+    /(পরের|আরেকটা|অন্য|অন্যটা|নতুন)\s*(একটা\s*)?(গান|ভিডিও)|next (song|video)|another (song|video)|(গান|ভিডিও)(টা)? ?ভালো লাগে ?না/i.test(s)
+  )
+    return { action: 'web_search', site: 'youtube_next', query: 'another' };
+  const app = quickOpenApp(s);
+  return app ? { action: 'open_app', app } : null;
+}
