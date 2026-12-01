@@ -98,6 +98,7 @@ import { WriterPanel } from './components/desktop/WriterPanel';
 import { agentById, parseAgentCommand, runAgentTask, taskTag } from './lib/agents';
 import { syncBrainFiles } from './utils/roseBrainFiles';
 import { useCompanionLearn } from './hooks/useCompanionLearn';
+import { rememberPickedStore } from './utils/pickStore';
 import { clearModeContext, refreshModeContext, refreshParcelsContext } from './utils/modeContext';
 
 function makeId(): string {
@@ -382,6 +383,9 @@ export default function App() {
     try {
       const v = new URLSearchParams(window.location.search).get('open');
       if (v === 'store') {
+        // Dec 1 2026: the installed SHOP ADMIN app says which shop (&store=<id>, utils/pickStore.ts)
+        const sid = new URLSearchParams(window.location.search).get('store');
+        if (sid && /^[0-9a-f-]{36}$/i.test(sid)) rememberPickedStore(sid);
         window.sessionStorage.setItem('rose_open', v);
         window.localStorage.setItem('rose_open', JSON.stringify({ v, t: Date.now() }));
         window.history.replaceState(null, '', window.location.pathname + window.location.hash);

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Shop Admin · ROSE</title>
+<meta name="theme-color" content="#0f172a" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<link rel="apple-touch-icon" href="/icons/icon-192.png?v=4" />
+<!--
+  LOCKED (owner OK, Dec 1 2026 10:19 AM · mockup install_admin_app_mockup): SHOP ADMIN APP install page.
+  WORKSPACE › 00 INSTALL ADMIN APP opens this page with ?s=<shop slug>. It puts the shop's own install file
+  (/api/admin-manifest?s=…: ROSE logo + the shop's name) on the page and shows one INSTALL button.
+  The installed app opens /app?open=store&store=<id> — the shop admin, already signed in.
+-->
+<script>
+  (function () {
+    var s = (new URLSearchParams(location.search).get('s') || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+    window.__shop = s;
+    var l = document.createElement('link');
+    l.rel = 'manifest';
+    l.href = '/api/admin-manifest?s=' + encodeURIComponent(s);
+    document.head.appendChild(l);
+  })();
+</script>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100dvh; display: flex; align-items: center; justify-content: center; background: #0f172a; color: #f8fafc; font-family: Poppins, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif; padding: 24px; }
+  .card { width: 100%; max-width: 420px; text-align: center; }
+  .logo { width: 112px; height: 112px; border-radius: 26px; display: block; margin: 0 auto 14px; box-shadow: 0 10px 30px rgba(229, 51, 127, .35); }
+  .name { font-size: 22px; font-weight: 800; letter-spacing: .3px; }
+  .sub { margin-top: 4px; font-size: 13px; color: #94a3b8; }
+  .btn { margin-top: 26px; width: 100%; height: 54px; border: 0; border-radius: 12px; background: #e5337f; color: #fff; font-size: 16px; font-weight: 800; letter-spacing: 1px; cursor: pointer; }
+  .btn:disabled { opacity: .55; }
+  .line { margin-top: 10px; display: block; width: 100%; height: 48px; line-height: 48px; border-radius: 12px; border: 1.5px solid #334155; color: #e2e8f0; text-decoration: none; font-weight: 700; font-size: 14px; }
+  .help { margin-top: 18px; text-align: left; font-size: 13.5px; line-height: 1.7; color: #cbd5e1; background: #1e293b; border-radius: 12px; padding: 12px 14px; display: none; }
+  .help b { color: #fff; }
+  .ok { margin-top: 18px; font-size: 14px; color: #86efac; display: none; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <img class="logo" src="/icons/icon-512.png?v=4" alt="ROSE" />
+    <p class="name" id="name">Shop Admin</p>
+    <p class="sub">Website admin · ROSE</p>
+    <button class="btn" id="install" type="button">INSTALL</button>
+    <a class="line" id="open" href="/app?open=store">OPEN ADMIN HERE</a>
+    <p class="ok" id="ok">✓ ইনস্টল হয়েছে। ফোনের হোম স্ক্রিনে ROSE লোগোর নিচে আপনার দোকানের নাম দেখুন।</p>
+    <div class="help" id="help"></div>
+  </div>
+<script>
+  (function () {
+    var s = window.__shop;
+    var nameEl = document.getElementById('name');
+    var btn = document.getElementById('install');
+    var help = document.getElementById('help');
+    var ok = document.getElementById('ok');
+    var openA = document.getElementById('open');
+    var start = '/app?open=store';
+    // opened from the installed app (iPhone keeps this page as the start): go straight to the admin
+    var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    fetch('/api/admin-manifest?s=' + encodeURIComponent(s)).then(function (r) { return r.json(); }).then(function (m) {
+      if (m && m.name) { nameEl.textContent = m.name; document.title = m.name; var t = document.createElement('meta'); t.name = 'apple-mobile-web-app-title'; t.content = m.name; document.head.appendChild(t); }
+      if (m && m.start_url) { start = m.start_url; openA.href = start; }
+      if (standalone) location.replace(start);
+    }).catch(function () { if (standalone) location.replace(start); });
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
+    var ask = null;
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ask = e; btn.disabled = false; });
+    window.addEventListener('appinstalled', function () { ok.style.display = 'block'; help.style.display = 'none'; btn.textContent = 'INSTALLED ✓'; btn.disabled = true; });
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    var showHelp = function () {
+      help.style.display = 'block';
+      help.innerHTML = ios
+        ? '<b>iPhone:</b> Safari-তে নিচের <b>Share</b> (□↑) চাপুন → <b>Add to Home Screen</b> → <b>Add</b>।'
+        : '<b>Android:</b> Chrome-এর ওপরে ডানে <b>⋮</b> চাপুন → <b>Install app</b> বা <b>Add to Home screen</b> → <b>Install</b>।<br/>আগে থেকে ইনস্টল থাকলে হোম স্ক্রিনেই আইকনটা আছে।';
+    };
+    btn.addEventListener('click', function () {
+      if (!ask) { showHelp(); return; }
+      ask.prompt();
+      ask.userChoice.then(function (c) { if (c && c.outcome === 'accepted') { ok.style.display = 'block'; btn.textContent = 'INSTALLED ✓'; btn.disabled = true; } ask = null; });
+    });
+    if (ios) setTimeout(showHelp, 400);
+  })();
+</script>
+</body>
+</html>

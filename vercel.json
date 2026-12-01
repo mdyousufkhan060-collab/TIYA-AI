@@ -9,6 +9,10 @@
       "destination": "/api/geox"
     },
     {
+      "source": "/api/admin-manifest",
+      "destination": "/api/admin-manifest"
+    },
+    {
       "source": "/shops-sitemap.xml",
       "destination": "/api/shops-sitemap"
     },

@@ -867,6 +867,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
   const [me, setMe] = useState<{ email: string; pic: string }>({ email: '', pic: '' });
   const [roseCard, setRoseCard] = useState(true);
   const [shopUrl, setShopUrl] = useState('');
+  const [ownSlug, setOwnSlug] = useState(''); // Dec 1 2026: for 00 INSTALL ADMIN APP
   const [supportId, setSupportId] = useState('');
   const [isOwner, setIsOwner] = useState(false);
   const [staffCount, setStaffCount] = useState(0);
@@ -912,6 +913,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
       setSupportId(((own as Array<{ support_code?: string }>) || [])[0]?.support_code || '');
       setIsOwner(Boolean(own && own.length));
       const ownId = ((own as Array<{ id: string }>) || [])[0]?.id;
+      setOwnSlug(((own as Array<{ slug: string }>) || [])[0]?.slug || '');
       if (ownId) setOwnStoreId(ownId);
       if (ownId) {
         const { count } = await supabase.from('store_staff').select('email', { count: 'exact', head: true }).eq('store_id', ownId);
@@ -1064,6 +1066,23 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
     body = (
       <div className="space-y-1.5">
         {roseCard && <RoseSupportCard onOpen={() => setView('rose_support')} />}
+        {/* LOCKED (owner OK, Dec 1 2026 10:19 AM): 00 INSTALL ADMIN APP — the shop admin as a phone app with ROSE's logo
+            and the shop's name under it (public/shop-admin.html + api/admin-manifest.js). Inside the ROSE Android app it
+            opens in Chrome, because only a browser can install it. */}
+        {isOwner && ownSlug && (
+          <SettingsBar
+            badge="00"
+            iconSrc="/agents/rose.png?v=4"
+            title="INSTALL ADMIN APP"
+            value="PHONE"
+            onClick={() => {
+              const path = `/shop-admin.html?s=${encodeURIComponent(ownSlug)}`;
+              if ((window as unknown as { TiyaNative?: unknown }).TiyaNative) window.location.href = `intent://www.myrosebd.com${path}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent('https://www.myrosebd.com' + path)};end`;
+              else window.location.href = path;
+            }}
+            testId="ws-install-admin"
+          />
+        )}
         <button type="button" onClick={() => setView('profile')} data-testid="ws-profile" className="flex h-14 w-full items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3 text-left dark:border-white/[0.08] dark:bg-[#11151E]">
           <span className="rounded-md bg-[#1e293b] px-1.5 py-[3px] font-mono text-[10px] font-bold text-teal-400">01</span>
           {me.pic ? (
