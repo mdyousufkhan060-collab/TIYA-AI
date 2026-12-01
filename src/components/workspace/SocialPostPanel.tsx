@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CalendarClock, Check, Copy, Image as ImageIcon, Loader2, Pencil, Send, Sparkles, Trash2, Video } from 'lucide-react';
+import { CalendarClock, Check, ClipboardCheck, Copy, Image as ImageIcon, Loader2, Pencil, Send, Sparkles, Trash2, Video } from 'lucide-react';
 import { loadSettings } from '../../utils/storage';
 import { getTiyaModeContext } from '../../utils/modeContext';
+import { fixTextsWithMira, pictureFrame, runPostCheck, videoFrames, type PostCheck } from '../../lib/postCheck';
+import { PostCheckReport } from './PostCheckReport';
 
 /**
  * SOCIAL POST: pick a video from the gallery, ROSE writes the title, caption and
@@ -229,6 +231,9 @@ export const SocialPostPanel: React.FC = () => {
   const [editUri, setEditUri] = useState('');
   const [working, setWorking] = useState('');
   const isPhone = Boolean(nat());
+  // CHECK POST (LOCKED Dec 1 2026)
+  const [checking, setChecking] = useState(false);
+  const [report, setReport] = useState<PostCheck | null>(null);
 
   const loadSched = async () => {
     if (!nat()) return;
@@ -322,6 +327,38 @@ export const SocialPostPanel: React.FC = () => {
     } finally {
       setBusy(false);
     }
+  };
+
+  /** CHECK POST: ZAYAN / MIRA / ARIN report before posting (LOCKED Dec 1 2026) */
+  const checkPost = async () => {
+    if (!list.length) return setMsg('Choose at least one platform.');
+    if (!file && !(kind === 'poster' && posterUrl) && !ready) return setMsg('Choose a video or photo, or write the text first.');
+    setChecking(true);
+    setMsg('');
+    try {
+      let m: { frames: string[]; seconds?: number; w: number; h: number } | null = null;
+      if (kind === 'video' && file) m = await videoFrames(file);
+      else if (kind === 'photo' && file) m = await pictureFrame(file);
+      else if (kind === 'poster' && posterUrl) m = await pictureFrame(posterUrl);
+      const texts = Object.fromEntries(list.map((p) => [p.id, { title: p.hasTitle ? drafts[p.id].title : '', caption: drafts[p.id].caption }]));
+      setReport(await runPostCheck({ kind, about: about.trim(), name: file?.name || '', texts, media: m }));
+    } catch (e: any) {
+      setMsg(String(e?.message || e));
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  const fixWithMira = async () => {
+    if (!report) return;
+    const texts = Object.fromEntries(list.map((p) => [p.id, { title: p.hasTitle ? drafts[p.id].title : '', caption: drafts[p.id].caption }]));
+    const out = await fixTextsWithMira(texts, report);
+    setDrafts((prev) => {
+      const next = { ...prev };
+      for (const p of list) if (out[p.id]) next[p.id] = { title: p.hasTitle ? out[p.id].title : prev[p.id].title, caption: out[p.id].caption };
+      return next;
+    });
+    setDone({});
   };
 
   const textFor = (p: (typeof PLATFORMS)[number]) => {
@@ -662,6 +699,16 @@ export const SocialPostPanel: React.FC = () => {
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
         {busy ? 'ROSE IS WRITING…' : 'WRITE WITH ROSE'}
       </button>
+      <button
+        type="button"
+        onClick={() => void checkPost()}
+        disabled={checking || busy}
+        className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-pink-400/70 bg-pink-500/10 text-xs font-bold text-pink-100 disabled:opacity-60"
+      >
+        {checking ? <Loader2 className="h-4 w-4 animate-spin" /> : <ClipboardCheck className="h-4 w-4" />}
+        {checking ? 'ZAYAN, MIRA & ARIN ARE CHECKING…' : 'CHECK POST'}
+      </button>
+      {report && <PostCheckReport report={report} onClose={() => setReport(null)} onFix={fixWithMira} />}
       {msg && <p className="rounded-lg bg-white/[0.04] p-2 text-[11.5px] text-teal-200">{msg}</p>}
 
       {ready &&

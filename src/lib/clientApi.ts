@@ -26,6 +26,7 @@ import {
   responseText,
 } from './geminiRest';
 import { classifyGeminiError } from '../utils/errorClassifier';
+import { parsePostCheck, POST_CHECK_PROMPT } from './postCheck';
 import { brainRecall, buildBrainTools, RECALL_HINT, runBrainTool } from './brain';
 import { extractActionFromText, getConfirmationPromptText, validatePhoneAction } from '../utils/phoneActions';
 import { validateNavigateToolArgs } from '../utils/tiyaNavigation';
@@ -152,6 +153,25 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
         }
       }
       return lastErr ? failFromError(lastErr) : fail(500, 'No answer', 'Could not understand the video.');
+    }
+
+    // SOCIAL POST → CHECK POST (LOCKED Dec 1 2026): ZAYAN / MIRA / ARIN report, see lib/postCheck.ts
+    case '/api/post-check': {
+      if (!key) return fail(401, 'No API key', 'Add your Gemini API key in Connections.');
+      const parts: any[] = [];
+      for (const f of (Array.isArray(body?.frames) ? body.frames : []).slice(0, 6)) parts.push({ inlineData: { mimeType: 'image/jpeg', data: f } });
+      parts.push({ text: `${String(body?.info || '')}\n\n${POST_CHECK_PROMPT}` });
+      let lastErr: unknown = null;
+      for (const model of await pickChatModels(key, body?.model)) {
+        try {
+          const res = await generateContent(key, model, { contents: [{ role: 'user', parts }] });
+          const report = parsePostCheck(responseText(res) || '');
+          if (report) return ok({ ok: true, report });
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      return lastErr ? failFromError(lastErr) : fail(500, 'No answer', 'ROSE could not check this post. Try again.');
     }
 
     case '/api/gemini/test-key': {

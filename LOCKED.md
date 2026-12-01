@@ -89,3 +89,8 @@ Each feature lives in its own file, so changing one never breaks another.
 - PC_DASHBOARD = false in App.tsx → every signed-in wide window (Personal, Student, Business, Admin) uses PcLite (same home, same left menu, same light/dark switch).
 - Business gets extra menu items: Website Admin, Analytics. Admin also gets Admin Panel (opens AdminScreen inside the page).
 - DesktopHub.tsx is kept in the code but switched off (no deletion).
+
+## SOCIAL POST → CHECK POST (Dec 1 11:55 PM, owner OK on the mockup) 🔒
+- One new button CHECK POST under WRITE WITH ROSE in SocialPostPanel.tsx (nothing else in the panel changed).
+- src/lib/postCheck.ts: 6 pictures from the video (or the photo/poster) + the written texts → /api/post-check (clientApi.ts) → score, verdict, ZAYAN (video), MIRA (title & caption), ARIN (ad potential, plan only, never spends money), ROSE SUMMARY.
+- src/components/workspace/PostCheckReport.tsx: the report window; FIX TEXT WITH MIRA rewrites the platform texts; SAVE REPORT keeps the last 30 in localStorage rose_post_checks_v1.
