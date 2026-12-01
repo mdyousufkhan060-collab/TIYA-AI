@@ -224,15 +224,21 @@
 .rose-bar:not(.rose-adm .rose-bar) .rb-v{max-width:170px;font-size:11.5px;font-weight:800;padding:.38rem .8rem;border-radius:999px;background:color-mix(in srgb,var(--c,#db2777) 14%,#fff);color:color-mix(in srgb,var(--c,#db2777) 70%,#000)}
 .rose-bar:not(.rose-adm .rose-bar) .rb-ch{color:#1e1b3a}
 .rose-bar.last:not(.rose-adm .rose-bar){box-shadow:0 0 0 2px var(--c,#db2777),0 4px 12px rgba(30,27,58,.07)}
-.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar){background:#141826;border-color:#232a3d;box-shadow:0 4px 12px rgba(0,0,0,.35)}
-.dark .rose-bar.on:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar){background:#181d2e;box-shadow:0 0 0 2.5px #a855f7,0 6px 18px rgba(168,85,247,.25)}
-.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar) .rb-no{background:#1f2536;color:#f1f5f9}
-.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar) .rb-t{color:#f5f5f7}
-.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar) .rb-v{background:color-mix(in srgb,var(--c,#db2777) 22%,#141826);color:color-mix(in srgb,var(--c,#db2777) 60%,#fff)}
-.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar) .rb-ch{color:#f5f5f7}
+.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar){background:#fff;border-color:#eceef6;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.dark .rose-bar.on:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar){background:#fff;box-shadow:0 0 0 2.5px #a855f7,0 6px 18px rgba(168,85,247,.3)}
+.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar) .rb-no{background:#f0f1f8;color:#1e1b3a}
+.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar) .rb-t{color:#1e1b3a}
+.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar) .rb-v{background:color-mix(in srgb,var(--c,#db2777) 14%,#fff);color:color-mix(in srgb,var(--c,#db2777) 70%,#000)}
+.dark .rose-bar:not(.light-zone .rose-bar):not(.adm-light .rose-bar):not(.rose-adm .rose-bar) .rb-ch{color:#1e1b3a}
 .rose-grp:not(.rose-adm .rose-grp) .rg-tag{border-left-color:var(--g,#e11d74);font-weight:900}
 .rose-grp:not(.rose-adm .rose-grp) .rg-n{background:#e6e8f3;color:#1e1b3a}
 .dark .rose-grp:not(.adm-light .rose-grp):not(.light-zone .rose-grp):not(.rose-adm .rose-grp) .rg-n{background:#1f2536;color:#f1f5f9}
 /* PC left menu: the same bars (no small version); sub-bars under a bar have the same look */
 .pc-side .rose-grp{margin:.6rem 0 .35rem}
 .pc-side .flex.flex-col.gap-1\.5{gap:.45rem}
+/* Dec 2 1:17 AM (owner): bars are white like his pictures in light AND dark (same to same); in the PC menu the bars sit
+   on a soft light panel so group titles are always readable; value chips stay short. */
+.pc-side{background:#eef0f8;border-radius:18px;padding:.6rem .6rem .6rem .6rem!important}
+.pc-side .rose-grp .rg-tag{color:#1e1b3a!important}
+.pc-side .rose-grp .rg-n{background:#e0e3f0!important;color:#1e1b3a!important}
+.pc-side .rose-bar .rb-v{max-width:105px}
