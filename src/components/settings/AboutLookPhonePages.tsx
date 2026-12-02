@@ -284,7 +284,7 @@ type PermissionItemId =
   | 'battery_unrestricted';
 
 // Nov 30 2026 (owner OK on the mockup): BASIC = one tap (ALLOW ALL), ADVANCED = only when needed, each with why
-type PermRow = { id: PermissionItemId; label: string; why: string; icon: React.ComponentType<{ className?: string }>; tile: string };
+type PermRow = { id: PermissionItemId; label: string; why: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; tile: string };
 const BASIC_PERMISSIONS: PermRow[] = [
   { id: 'microphone', label: 'Microphone', why: 'ROSE আপনার কথা শোনে', icon: Mic, tile: 'bg-[#534AB7]' },
   { id: 'camera', label: 'Camera', why: 'আপনি চাইলে ছবি দেখে বলে', icon: Camera, tile: 'bg-[#0F6E56]' },
@@ -488,7 +488,7 @@ export const PhoneControlPage: React.FC<PhoneControlPageProps> = ({
 
         <div className="flex gap-2.5 rounded-xl border border-teal-700/60 bg-teal-950/40 px-3 py-2.5">
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-teal-300" />
-          <p className="text-[11.5px] leading-relaxed text-teal-100/90">
+          <p className="text-[11.5px] font-medium leading-relaxed text-teal-100">
             ROSE আপনার টাকা, পাসওয়ার্ড বা ব্যাংক অ্যাপ কখনো ছোঁয় না। ব্যাংক অ্যাপ খুললে ROSE নিজে বন্ধ হয়ে যায়। যেকোনো অনুমতি যেকোনো সময় বন্ধ করা যায়।
           </p>
         </div>
@@ -510,15 +510,15 @@ export const PhoneControlPage: React.FC<PhoneControlPageProps> = ({
                     data-testid={`permission-row-${perm.id}`}
                     className={`flex min-h-[48px] items-center gap-2.5 px-3 py-1.5 ${i ? 'border-t border-white/[0.06]' : ''}`}
                   >
-                    <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${perm.tile}`}>
-                      <Icon className="h-4 w-4 text-white" />
+                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg shadow-sm ${perm.tile}`}>
+                      <Icon className="h-5 w-5 text-white" strokeWidth={2.4} />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[11.5px] font-semibold text-slate-100">{perm.label}</p>
+                      <p className="truncate text-[12.5px] font-bold text-slate-100">{perm.label}</p>
                       <p className="truncate text-[10.5px] text-slate-400">{perm.why}</p>
                     </div>
                     {status.allowed ? (
-                      <span className="h-6 shrink-0 rounded-md border border-teal-500/30 bg-teal-500/10 px-2 text-[9.5px] font-semibold leading-6 tracking-wide text-teal-400">ALLOWED</span>
+                      <span className="perm-ok flex h-7 shrink-0 items-center gap-1 rounded-md px-2.5 text-[10.5px] font-extrabold tracking-wide">✓ ALLOWED</span>
                     ) : (
                       <button
                         type="button"

@@ -229,3 +229,12 @@
 :is(.adm-light,.light-zone) :is(.text-emerald-200){color:#047857!important}
 :is(.adm-light,.light-zone) :is(.text-rose-100){color:#be123c!important}
 :is(.adm-light,.light-zone) :is(.text-indigo-300){color:#4338ca!important}
+
+/* Dec 2 2026 8:07 AM (owner, PHONE CONTROL in light): clear logos and ALLOWED badges.
+   1) white icons stay white on coloured tiles (the light look turned them dark);
+   2) the page title stays white on the black top bar;
+   3) ALLOWED = solid green badge with white letters, readable in light and dark. */
+.adm-light :is([class*="bg-"]):not([class*="bg-white"]):not([class*="bg-transparent"]):not([class*="bg-slate-1"]):not([class*="bg-slate-50"]) > svg.text-white{color:#fff!important}
+.adm-light > header{background:#05070B}
+.adm-light > header h1{color:#F4F5F7!important}
+.perm-ok{background:#059669!important;border-color:#059669!important;color:#fff!important}
