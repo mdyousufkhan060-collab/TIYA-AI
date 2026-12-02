@@ -45,11 +45,11 @@ export function quickPhoneCommand(input: string): QuickAction | null {
   if (!s || s.split(' ').length > 7) return null;
   // the phone's own home screen is another job (go_home), left to the AI
   const phoneHome = /মোবাইল|ফোনের|ফোন এর|phone/i.test(s);
-  // come back to ROSE: "ব্যাকে আসো", "ফিরে আসো", "রোজে আসো", "বের হয়ে আসো", "ইউটিউব বন্ধ করো", "come back"
+  // come back to ROSE (Dec 2 2026 21:35: phone STT writes "ব্যাক" as "ভেগে"; also "ম্যাপ বন্ধ করো"): "ব্যাকে আসো", "ফিরে আসো", "রোজে আসো", "বের হয়ে আসো", "ইউটিউব বন্ধ করো", "come back"
   if (
     !phoneHome &&
-    /(ব্যাকে|ব্যাগে|ব্যাক|বাকে|ফিরে|ফেরত|বের হয়ে|বের হও|রোজে|রোজের কাছে|এখানে|হোম ?পেজে|হোমপেইজে|হোমে|হোম স্ক্রিনে)\s*(চলে\s*)?(আসো|এসো|আসেন|আয়|আস|আসো তো|আসো না|যাও)|come back|go back to rose|back to rose|^(ঢাকা|ডাকে|বাগে)\s*(আসো|এসো)$/i.test(s) ||
-    /(ইউটিউব|youtube|গান|ভিডিও|ফেসবুক|facebook)\s*(টা)?\s*(বন্ধ|কেটে)\s*(করো|কর|দাও|দেও)/i.test(s)
+    /(ব্যাকে|ব্যাগে|ব্যাক|বাকে|ভেগে|ভেগা|ভাগে|বেগে|বেকে|ভেকে|ব্যাগ|পিছনে|ফিরে|ফেরত|বের হয়ে|বের হও|রোজে|রোজের কাছে|এখানে|হোম ?পেজে|হোমপেইজে|হোমে|হোম স্ক্রিনে)\s*(চলে\s*)?(আসো|এসো|আসেন|আয়|আস|আসো তো|আসো না|যাও)|come back|go back to rose|back to rose|^(ঢাকা|ডাকে|বাগে)\s*(আসো|এসো)$/i.test(s) ||
+    /(ইউটিউব|youtube|গান|ভিডিও|ফেসবুক|facebook|ম্যাপ|ম্যাপস|map|maps|গুগল ম্যাপ)\s*(টা)?\s*(বন্ধ|কেটে)\s*(করো|কর|দাও|দেও)/i.test(s)
   )
     return { action: 'close_opened' };
   // another song: "গানটা পরিবর্তন করো", "গান বদলাও", "পরের গান", "আরেকটা গান", "অন্য গান দাও", "next song"
