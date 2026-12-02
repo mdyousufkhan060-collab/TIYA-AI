@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { startPcZoomFill } from './lib/pcZoomFill';
 import { createPortal } from 'react-dom';
 import { Session } from '@supabase/supabase-js';
 import { supabase } from './lib/supabase';
@@ -2242,8 +2241,6 @@ export default function App() {
     profileLoaded &&
     !needsOnboarding &&
     !needsAgeCheck;
-  // Dec 2 2026 13:25 (owner OK): the 88% PC page fills its column up to the chat (src/lib/pcZoomFill.ts)
-  useEffect(() => (desktopMode ? startPcZoomFill() : undefined), [desktopMode]);
   const pcSetRestored = useRef(false);
   // Dec 2 2026: a refreshed PC that was on an admin page opens it again (admins only)
   useEffect(() => {
@@ -2611,7 +2608,8 @@ export default function App() {
         </>
       )}
       {/* Portrait Phone Container */}
-      <main className={`relative flex h-[100dvh] w-full flex-col overflow-hidden bg-slate-50 text-slate-900 ${pcLite ? '' : 'pc:h-[min(calc(100dvh-24px),900px)] pc:max-w-[420px] pc:lg:!max-w-[760px] pc:rounded-[28px] pc:border pc:border-white/[0.12] pc:shadow-2xl'} dark:bg-[#090B10] dark:text-[#F4F5F7] ${desktopMode ? (desktopTab === 'app' || desktopTab === 'admin' ? `col-start-2 row-start-2 ${desktopTab === 'admin' ? 'pc-admin-page' : ''} !w-auto pc:!h-full pc:!max-w-none pc:!rounded-[10px]` : 'hidden') : pcLite ? (pcLiteHome || pcShowPc ? 'hidden' : 'min-w-0 flex-1 !w-auto pc:!h-full pc:!max-w-none pc:lg:!max-w-none pc:!rounded-none pc:!border-0 pc:!shadow-none') : ''}`}>
+      {/* Dec 2 2026 14:35 (owner, several times): on the PC dashboard the page has NO phone-size limit (760px), so it fills its column up to the chat — no black strip */}
+      <main className={`relative flex h-[100dvh] w-full flex-col overflow-hidden bg-slate-50 text-slate-900 ${pcLite || desktopMode ? '' : 'pc:h-[min(calc(100dvh-24px),900px)] pc:max-w-[420px] pc:lg:!max-w-[760px] pc:rounded-[28px] pc:border pc:border-white/[0.12] pc:shadow-2xl'} dark:bg-[#090B10] dark:text-[#F4F5F7] ${desktopMode ? (desktopTab === 'app' || desktopTab === 'admin' ? `col-start-2 row-start-2 ${desktopTab === 'admin' ? 'pc-admin-page' : ''} !w-auto pc:!h-full pc:!max-w-none pc:lg:!max-w-none pc:!rounded-[10px]` : 'hidden') : pcLite ? (pcLiteHome || pcShowPc ? 'hidden' : 'min-w-0 flex-1 !w-auto pc:!h-full pc:!max-w-none pc:lg:!max-w-none pc:!rounded-none pc:!border-0 pc:!shadow-none') : ''}`}>
         {pcPortal(<>
         {!authReady ? (
           <div className="flex flex-1 items-center justify-center text-xs text-slate-500 dark:text-slate-400">
