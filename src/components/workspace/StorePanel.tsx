@@ -26,6 +26,7 @@ import { AdminBrandPage } from '../admin/AdminBrandPage';
 import { StoreChatTab } from './RoseChatInbox';
 import { DomainAccess } from './DomainAccess';
 import { AddOrderForm } from './AddOrderForm';
+import { OrdersBoard, type BoardOrder } from './OrdersBoard';
 import { OrderShieldTab } from './OrderShieldTab';
 import { CategoryEditor } from './CategoryEditor';
 import { AddCustomerForm, type CustRow } from './AddCustomerForm';
@@ -1184,94 +1185,19 @@ const OrdersTab: React.FC<{ store: Store; readOnly?: boolean }> = ({ store, read
       />
     );
 
+  // Dec 2 2026 14:57 (owner OK, final demo): the list is OrdersBoard.tsx (date / status filters, select, courier sheet)
   return (
-    <div className="space-y-2">
-      <div className="flex items-center gap-2">
-        <p className="flex-1 px-1 text-[15px] font-extrabold tracking-wide text-white">ORDERS</p>
-        {!readOnly && (
-          <button type="button" aria-label="New order" title="New order" onClick={() => { setMsg(''); setAdding(true); }} data-testid="store-add-order" className="grid h-10 w-10 place-items-center bg-emerald-600 text-white">
-            <Plus className="h-5 w-5" />
-          </button>
-        )}
-      </div>
-      {!orders.length && <div className={box}><p className="text-[12px] text-slate-300">No orders yet. Share your store link to get orders{readOnly ? '' : ', or tap ＋ to add one'}.</p></div>}
-      <div className={box + ' grid grid-cols-2 gap-2 text-center'}>
-        <div><p className="text-lg font-bold text-white">{today.length}</p><p className="text-[10.5px] text-slate-400">ORDERS TODAY</p></div>
-        <div><p className="text-lg font-bold text-white">{tk(today.reduce((a, o) => a + Number(o.total), 0))}</p><p className="text-[10.5px] text-slate-400">SALES TODAY</p></div>
-      </div>
-      {/* LOCKED (owner, Nov 28 11:30 PM): how much discount was given today: ROSE chat codes and the shop's coupons */}
-      {today.some((o) => Number(o.discount) > 0) && (
-        <div className={box + ' grid grid-cols-2 gap-2 text-center'} data-testid="store-today-discounts">
-          <div><p className="text-[15px] font-bold text-emerald-300">{tk(today.filter((o) => /^ROSE-/i.test(o.coupon || '')).reduce((a, o) => a + Number(o.discount || 0), 0))}</p><p className="text-[10.5px] text-slate-400">ROSE CHAT DISCOUNT ({today.filter((o) => /^ROSE-/i.test(o.coupon || '') && Number(o.discount) > 0).length})</p></div>
-          <div><p className="text-[15px] font-bold text-emerald-300">{tk(today.filter((o) => !/^ROSE-/i.test(o.coupon || '')).reduce((a, o) => a + Number(o.discount || 0), 0))}</p><p className="text-[10.5px] text-slate-400">COUPON DISCOUNT ({today.filter((o) => !/^ROSE-/i.test(o.coupon || '') && Number(o.discount) > 0).length})</p></div>
-        </div>
-      )}
-      <HScroll className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
-        {['all', ...STATUSES].map((s) => {
-          const n = orders.filter((o) => s === 'all' || o.status === s).length;
-          return (
-            <button key={s} type="button" onClick={() => setFilter(s)} className={`shrink-0 rounded-full border px-3 py-1 text-[10.5px] font-bold ${filter === s ? 'border-teal-500 bg-teal-500 text-black' : 'border-white/15 text-slate-300'}`}>
-              {s.toUpperCase()} {n}
-            </button>
-          );
-        })}
-      </HScroll>
-      {openOnes.length > 0 && (
-        <div className="grid grid-cols-2 gap-2">
-          <button type="button" className={btn + ' bg-white/10'} onClick={() => print('sticker', openOnes)}>🏷️ STICKERS ({openOnes.length})</button>
-          <button type="button" className={btn + ' bg-white/10'} onClick={() => print('invoice', openOnes)}>🧾 INVOICES ({openOnes.length})</button>
-        </div>
-      )}
-      {msg && <p className="px-1 text-[12px] text-teal-200">{msg}</p>}
-      {orders.length > 0 && <input className={input} value={find} onChange={(e) => setFind(e.target.value)} placeholder="🔍 Order no, name, phone…" data-testid="orders-search" />}
-      {list.map((o) => (
-        <div key={o.id} className={box + ' space-y-1'}>
-          <button type="button" className="flex w-full items-center justify-between text-left" onClick={() => setOpen(open === o.id ? '' : o.id)}>
-            <p className="min-w-0 truncate text-[13px] font-bold text-white">#{o.order_no} · {o.customer_name}</p>
-            <span className="shrink-0 px-2 py-0.5 text-[10px] font-bold text-white" style={{ background: ST_COLOR[o.status] || '#475569' }}>{o.status.toUpperCase()}</span>
-          </button>
-          <div className="flex items-center justify-between gap-2">
-            <p className="min-w-0 truncate text-[11px] text-slate-400">{o.items.reduce((a, i) => a + Number(i.q || 0), 0)} item{o.items.reduce((a, i) => a + Number(i.q || 0), 0) === 1 ? '' : 's'} · {o.payment_method.toUpperCase()} · {ago(o.created_at)}{/^Added by admin/i.test(o.note || '') ? ' · ✍ ADMIN ORDER' : ''}</p>
-            <p className="shrink-0 text-[14px] font-extrabold text-white">{tk(Number(o.total))}</p>
-          </div>
-          <p className="text-[11.5px] text-slate-300">{o.customer_name} · <a className="text-teal-300" href={`tel:${o.phone}`}>{o.phone}</a></p>
-          <p className="text-[11px] text-slate-400">{[o.address, o.upazila, o.district, o.division].filter(Boolean).join(', ')} ({o.area})</p>
-          <p className="text-[11px] text-slate-300">{o.items.map((i) => `${i.name}${i.opt ? ` (${i.opt})` : ''} ×${i.q}`).join(', ')}{Number(o.weight_kg) > 0 ? ` · ⚖️ ${kgText(Number(o.weight_kg))}` : ''}</p>
-          {Number(o.discount) > 0 && (
-            <p className="text-[11px] font-bold text-emerald-300" data-testid="store-order-discount">
-              🏷️ DISCOUNT − {tk(Number(o.discount))}{o.coupon ? ` · ${o.coupon}` : ''}{/^ROSE-/i.test(o.coupon || '') ? ' · ROSE CHAT' : ''} · Subtotal {tk(Number(o.subtotal) || 0)} + Delivery {tk(Number(o.delivery) || 0)}
-            </p>
-          )}
-          <p className="text-[10.5px] text-slate-500">{o.payment_method.toUpperCase()}{o.trx_id ? ` · TrxID ${o.trx_id}` : ''}{o.email ? ` · ${o.email}` : ''} · {new Date(o.created_at).toLocaleString('en-GB')}</p>
-          {o.trx_id && (
-            <p className="text-[10.5px]">
-              <b className={o.payment_status === 'paid' ? 'text-emerald-300' : o.payment_status === 'partial' ? 'text-amber-300' : 'text-sky-300'}>
-                {o.payment_status === 'paid' ? `✅ PAID ৳${o.paid_amount ?? ''} · checked by ROSE` : o.payment_status === 'partial' ? `⚠️ PART PAID ৳${o.paid_amount ?? ''}` : '⏳ PAYMENT CHECKING · no SMS yet'}
-              </b>
-              {o.pay_proof && <button type="button" className="ml-2 font-bold text-teal-300 underline" onClick={async () => { const { data } = await supabase.storage.from('pay-proofs').createSignedUrl(o.pay_proof as string, 600); if (data?.signedUrl) window.open(data.signedUrl, '_blank'); }}>SCREENSHOT</button>}
-            </p>
-          )}
-          {o.tracking && <p className="text-[11px] text-emerald-300">🚚 {o.courier} · {o.tracking}</p>}
-          {open === o.id && (
-            <div className="space-y-2 pt-2">
-              {readOnly ? (
-                <p className="text-[11px] font-bold text-amber-300">STATUS: {o.status.toUpperCase()} · your role can only see orders</p>
-              ) : (
-              <select className={input} value={o.status} onChange={(e) => void setStatus(o, e.target.value)}>
-                {STATUSES.map((s) => <option key={s} value={s}>{s.toUpperCase()}</option>)}
-              </select>
-              )}
-              <div className="grid grid-cols-2 gap-2">
-                {!readOnly && <button type="button" className={btn + ' bg-white/10'} onClick={() => { setMsg(''); setEdit({ ...o, items: o.items.map((x) => ({ ...x })) }); }}>✏️ EDIT</button>}
-                {!readOnly && <button type="button" className={btn} disabled={Boolean(o.tracking) || busy === o.id} onClick={() => void book(o)}>{busy === o.id ? <Loader2 className="h-4 w-4 animate-spin" /> : '🚚'} {o.tracking ? 'BOOKED' : 'BOOK STEADFAST'}</button>}
-                <button type="button" className={btn + ' bg-white/10'} onClick={() => print('invoice', [o])}>🧾 INVOICE</button>
-                <button type="button" className={btn + ' bg-white/10'} onClick={() => print('sticker', [o])}>🏷️ STICKER</button>
-              </div>
-            </div>
-          )}
-        </div>
-      ))}
-    </div>
+    <OrdersBoard
+      storeId={store.id}
+      orders={orders as unknown as BoardOrder[]}
+      readOnly={readOnly}
+      msg={msg}
+      onAdd={() => { setMsg(''); setAdding(true); }}
+      onEdit={(o) => { setMsg(''); setEdit({ ...(o as unknown as Order), items: (o as unknown as Order).items.map((x) => ({ ...x })) }); }}
+      onStatus={(o, st) => void setStatus(o as unknown as Order, st)}
+      onPrint={(kind, l) => print(kind, l as unknown as Order[])}
+      onReload={() => void load()}
+    />
   );
 };
 

@@ -196,3 +196,7 @@ Each feature lives in its own file, so changing one never breaks another.
 - ShopDashboard.tsx: banner (logo, name, address, LIVE) + TODAY/7D/30D/3M, 4 cards with sparklines, Sales Overview, Top Products, Quick Actions (open the website admin on that bar), ROSE strip (YES confirms new orders). Full width on every screen.
 - src/lib/shopTool.ts: shop_control tool (summary, list_orders, set_order_status, set_price, set_stock, publish); every change needs confirmed=true after the owner's yes. Wired in clientApi (chat + live) and usePremiumVoice.
 - App.tsx: PC dashboard page has no 760px phone limit any more (the black strip beside the chat).
+
+## ORDERS BOARD (owner OK Dec 2 2026, 14:57, final demo) — LOCKED
+- OrdersBoard.tsx (used by OrdersTab in every shop admin): Orders + ＋, date filter (ALL/TODAY/YESTERDAY/7/30/📅 day), status filter, search, SELECT ALL + ticks, card = no · Online/Admin · payment · total, picture left + address beside (⚠ short address), status + 📅 date · 🕑 time + ✏ EDIT (opens the edit form; SAVE returns), tap = status buttons + invoice/sticker.
+- 🚚 SEND SELECTED / SEND ALL READY → courier sheet with the shop's couriers (courier_status). Steadfast books (store-courier, tracking); others are marked SHIPPED.
