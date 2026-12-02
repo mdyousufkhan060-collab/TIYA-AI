@@ -78,3 +78,8 @@ D-U-N-S (up to 30 days) · Meta Business Verification (~2 days) → Meta support
 - OWNER: test rose-desktop.exe on the PC (sign in → Allow → "Chrome-এ YouTube খুলে Bangla news চালাও").
 - After Microsoft certification passes: upload ROSE-1.1.0.0.msix in Partner Center → ROSE → Packages (new submission).
 - Next: phone agent with Accessibility (demo first).
+
+## Dec 2 2026 22:50
+- ✅ ROSE 27 APK (SMART CARE + phone see-think-act helpers) at public/apk/rose-27.apk; beta_version 27 is set by the scheduled check once Vercel deploys.
+- ✅ ROSE.exe (Windows) with PC SMART CARE in the owner's Downloads; MSIX for the Store after certification.
+- Next: owner tests phone_task ("Daraz-এ গিয়ে লাল শার্ট খোঁজো"), pc_task, SMART CARE on phone and PC.
