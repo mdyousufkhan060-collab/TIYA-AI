@@ -313,6 +313,65 @@
   .opts.szk button b { display: block; font-size: 15px; }
   .opts.szk button small { display: block; font-size: 11.5px; color: #475569; white-space: nowrap; }
   .szhint { font-size: 11px; color: #16a34a; margin: 2px 0 6px; }
+  /* LOCKED (owner OK, Dec 2 2026 17:21): new ACCOUNT pages */
+  .accw { max-width: 620px; margin: 0 auto; }
+  .atop { background: linear-gradient(180deg, color-mix(in srgb, var(--c) 14%, #fff), #f4f4f6); padding: 12px 14px 12px; margin: 0 0 8px; }
+  .atop.guest { background: linear-gradient(160deg, #fef9c3, #fdf4ff 60%, #fff); }
+  .aico { display: flex; justify-content: flex-end; gap: 14px; align-items: center; font-size: 21px; }
+  .aico a { position: relative; color: #111; }
+  .flagb { border: 1.5px solid var(--c); color: var(--c); background: #fff; font-weight: 800; font-size: 11.5px; padding: 3px 8px; border-radius: 14px !important; }
+  .bellb i { position: absolute; top: -6px; right: -9px; background: #e11d48; color: #fff; font-style: normal; font-size: 9.5px; font-weight: 800; padding: 1px 5px; border-radius: 9px !important; }
+  .me2 { display: flex; align-items: center; gap: 12px; margin-top: -26px; }
+  .me2 b { display: block; font-size: 17px; max-width: 52vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .me2 small { color: #64748b; font-size: 12px; }
+  .av2 { width: 52px; height: 52px; border-radius: 50% !important; overflow: hidden; background: var(--c); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 22px; border: 2px solid #fff; flex: none; box-shadow: 0 1px 6px rgba(0,0,0,.12); }
+  .av2 img { width: 100%; height: 100%; object-fit: cover; } .av2.big { width: 68px; height: 68px; font-size: 28px; }
+  .ast { display: grid; grid-template-columns: repeat(3, 1fr); background: #fff; border: 1.5px solid color-mix(in srgb, var(--c) 30%, #fff); border-radius: 12px !important; margin-top: 12px; padding: 10px 0; text-align: center; }
+  .ast a { color: #64748b; font-size: 12px; } .ast b { display: block; font-size: 18px; color: #111; }
+  .gban2 { display: flex; align-items: center; margin-top: 8px; } .gban2 > div { flex: 1; min-width: 0; }
+  .gban2 b { display: block; font-size: 22px; font-weight: 900; line-height: 1.1; } .gban2 span { display: block; font-size: 19px; font-weight: 800; margin-top: 2px; }
+  .gban2 p { margin: 6px 0 12px; font-size: 13.5px; } .gban2 em { font-style: normal; color: #e11d48; font-weight: 900; font-size: 17px; }
+  .gban2 strong { font-size: 92px; font-weight: 900; color: #ec4899; text-shadow: 3px 3px 0 #9d174d; line-height: 1; }
+  .sib { display: inline-block; background: #111; color: #fff; padding: 11px 20px; border-radius: 26px !important; font-weight: 800; font-size: 14px; }
+  .acard { background: #fff; margin: 0 0 8px; padding: 12px 14px; border: 1px solid var(--line); }
+  .ah2 { display: flex; justify-content: space-between; align-items: baseline; } .ah2 b { font-size: 16px; } .ah2 a { color: #94a3b8; font-size: 12.5px; }
+  .ag5 { display: grid; grid-template-columns: repeat(5, 1fr); text-align: center; margin-top: 10px; }
+  .ag5 a, .ag4 a { position: relative; font-size: 11.5px; color: #334155; } .ag5 em, .ag4 em { display: block; font-style: normal; font-size: 23px; margin-bottom: 4px; }
+  .ag5 i { position: absolute; top: -5px; right: 8px; background: #e11d48; color: #fff; font-style: normal; font-size: 9.5px; font-weight: 800; padding: 1px 5px; border-radius: 9px !important; }
+  .ag4 { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; row-gap: 14px; }
+  .trk2 { display: block; border: 1.5px solid color-mix(in srgb, var(--c) 25%, #fff); background: color-mix(in srgb, var(--c) 5%, #fff); border-radius: 12px !important; padding: 10px; margin-top: 12px; color: #111; }
+  .th { display: flex; gap: 10px; align-items: center; } .th b { display: block; font-size: 13.5px; } .th small { color: #64748b; font-size: 11.5px; } .th u { margin-left: auto; text-decoration: none; color: #94a3b8; }
+  .ti { width: 44px; height: 44px; flex: none; overflow: hidden; border-radius: 8px !important; display: grid; place-items: center; background: #f1f5f9; font-size: 22px; } .ti img { width: 100%; height: 100%; object-fit: cover; }
+  .stb { display: flex; justify-content: space-between; margin-top: 12px; position: relative; }
+  .stb::before { content: ''; position: absolute; left: 10%; right: 10%; top: 10px; height: 3px; background: #e5e7eb; }
+  .stb > i { position: absolute; left: 10%; top: 10px; height: 3px; background: #16a34a; max-width: 80%; }
+  .stb div { position: relative; z-index: 1; width: 20%; text-align: center; font-size: 9.5px; color: #64748b; line-height: 1.2; }
+  .stb div span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50% !important; background: #e5e7eb; color: #fff; font-size: 11px; margin: 0 auto 4px; }
+  .stb .d span { background: #16a34a; } .stb .c span { background: #f59e0b; box-shadow: 0 0 0 4px #fde68a; } .stb .c { color: #111; font-weight: 800; }
+  .sin2 { display: flex; align-items: center; gap: 8px; background: #fde8ee; padding: 12px 14px; margin-bottom: 8px; font-weight: 600; font-size: 13px; } .sin2 a { margin-left: auto; background: #e11d48; color: #fff; padding: 8px 16px; border-radius: 20px !important; font-weight: 800; flex: none; }
+  .ahd { display: flex; align-items: center; gap: 10px; background: #fff; padding: 12px 14px; margin-bottom: 8px; border-bottom: 1px solid var(--line); } .ahd a { font-size: 26px; line-height: 1; color: #111; } .ahd b { font-size: 16px; }
+  .sprof { display: flex; gap: 14px; align-items: center; } .sprof b { display: block; font-size: 17px; } .sprof small { display: block; color: #64748b; } .sprof a { color: var(--c); font-weight: 800; font-size: 13px; }
+  .sl { padding: 0; } .sl h6 { margin: 0; padding: 10px 14px 4px; color: var(--c); font-size: 11px; letter-spacing: .1em; }
+  .srow { display: flex; justify-content: space-between; align-items: center; padding: 13px 14px; border-top: 1px solid #f1f5f9; color: #111; font-size: 14px; } .srow small { color: #94a3b8; font-size: 13px; }
+  .lout { display: block; width: 100%; margin: 12px 0; background: #fff; border: 1.5px solid #e11d48; color: #e11d48; font-weight: 800; padding: 12px; border-radius: 10px !important; font-size: 14px; }
+  .signin { background: #fff; min-height: 70vh; padding-bottom: 20px; }
+  .sofr { margin: 0 14px 10px; background: linear-gradient(120deg, #fef9c3, #fce7f3); border-radius: 12px !important; padding: 10px 14px; font-weight: 700; font-size: 13.5px; } .sofr em { font-style: normal; color: #e11d48; font-weight: 900; }
+  .gb2 { display: flex; align-items: center; justify-content: center; gap: 10px; width: calc(100% - 28px); margin: 6px 14px; padding: 12px; background: #fff; border: 1.5px solid #d1d5db; border-radius: 26px !important; font-weight: 800; font-size: 15px; } .gb2 svg { width: 20px; height: 20px; }
+  .or2 { display: flex; align-items: center; gap: 8px; margin: 10px 14px; color: #94a3b8; font-size: 12px; } .or2::before, .or2::after { content: ''; flex: 1; height: 1px; background: #e5e7eb; }
+  .stabs { display: grid; grid-template-columns: 1fr 1fr; margin: 4px 14px 8px; border-bottom: 1px solid #e5e7eb; text-align: center; } .stabs a { padding: 10px; font-weight: 800; color: #475569; } .stabs a.on { color: var(--c); border-bottom: 3px solid var(--c); }
+  .sf { display: block; margin: 0 14px 10px; } .sf span { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .05em; color: #475569; }
+  .sf input { display: block; width: 100%; border: 0; border-bottom: 1.5px solid color-mix(in srgb, var(--c) 35%, #fff); padding: 9px 2px; font-size: 15px; outline: none; background: none; } .sf input:focus { border-bottom-color: var(--c); }
+  .sv2 { display: block; width: calc(100% - 28px); margin: 14px 14px 10px; background: var(--c); color: #fff; border: 0; padding: 13px; font-weight: 900; font-size: 15px; border-radius: 26px !important; letter-spacing: .04em; }
+  .tls { display: flex; gap: 12px; position: relative; padding-bottom: 16px; } .tls::before { content: ''; position: absolute; left: 10px; top: 22px; bottom: 0; width: 2px; background: #16a34a; } .tls:last-child::before { display: none; }
+  .tls i { width: 22px; height: 22px; border-radius: 50% !important; background: #16a34a; color: #fff; font-style: normal; font-size: 11px; display: grid; place-items: center; flex: none; }
+  .tls.c i { background: #f59e0b; box-shadow: 0 0 0 4px #fde68a; } .tls.p i { background: #e5e7eb; } .tls.p::before, .tls.c::before { background: #e5e7eb; }
+  .tls b { display: block; font-size: 14px; } .tls small { color: #64748b; font-size: 12px; } .tls.p b { color: #94a3b8; }
+  @media (max-width: 760px) {
+    body.accm header.top, body.accm #demoBar { display: none !important; }
+    body.accm main { padding-top: 0 !important; }
+    body.accm .accw { margin: 0 -6px; } body.accm .accw .grid, body.accm .accw .head { margin-left: 6px; margin-right: 6px; }
+    .look2 .search { border: 0 !important; border-bottom: 1.5px solid color-mix(in srgb, var(--c) 40%, #fff) !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; padding: 0 0 0 2px; margin-bottom: 4px; }
+    .look2 .search input { background: transparent; padding: 9px 8px; }
+  }
   /* LOCKED (owner OK, Dec 2 2026 16:57): AliExpress-like product page */
   .ghero { position: relative; }
   .pov { position: absolute; z-index: 3; width: 40px; height: 40px; border: 0; background: rgba(255,255,255,.88); color: #111; display: grid; place-items: center; font-size: 26px; line-height: 1; box-shadow: 0 1px 6px rgba(0,0,0,.15); border-radius: 50% !important; cursor: pointer; }
@@ -1103,7 +1162,7 @@ function start(S, P, liveId) {
   paintLang();
   var GSVG = '<svg viewBox="0 0 48 48" width="20" height="20"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
   // signed in: no photo up here (it shows in Account); signed out: the Google button to log in
-  function paintAcc() { var g = document.getElementById('gAcc'); if (cust.email) { g.hidden = true; g.innerHTML = ''; } else { g.hidden = false; g.innerHTML = GSVG; g.title = LANG === 'bn' ? 'Google দিয়ে লগইন' : 'Log in with Google'; } }
+  function paintAcc() { var g = document.getElementById('gAcc'); g.hidden = true; g.innerHTML = ''; } // Dec 2 2026 (owner): sign-in lives in ACCOUNT, not in the top bar
   document.getElementById('gAcc').onclick = function () { if (cust.email) location.hash = '#/account'; else openAuth('google'); };
   var place = function (p) { return LANG === 'bn' && p[1] ? p[1] : p[0]; };
 
@@ -1858,8 +1917,14 @@ function start(S, P, liveId) {
     };
   };
   function accSub(k) {
+    if (k === 'settings') return accSettings();
+    if (/^signin/.test(k)) return cust.email ? account() : signinPage();
+    if (k === 'policies') return policiesPage();
+    if (/^trk\//.test(k)) return trackPage(k.slice(4));
+    var fq = (k.match(/^orders\?f=(\w+)/) || [])[1]; if (fq) k = 'orders';
     var list = myOrders(), back = '<a class="crumb" href="#/account" style="display:block">‹ ' + t('account') + '</a>';
-    if (k === 'orders') return back + '<div class="panel"><h3 style="margin-top:0">📦 ' + t('allOrders') + '</h3>' + orderRows(list) + '</div>';
+    if (k === 'orders') { var fl = fq ? list.filter(function (o) { return bucket(o) === fq; }) : list; return back + '<div class="panel"><h3 style="margin-top:0">📦 ' + (fq ? bl(fq) : t('allOrders')) + '</h3>' + (fl.length ? fl.map(function (o) { return '<a class="row" href="#/account/trk/' + o.no + '"><span class="e">' + (o.items[0] && o.items[0].img ? '<img src="' + esc(o.items[0].img) + '" alt="" style="width:40px;height:40px;object-fit:cover">' : '📦') + '</span><div style="flex:1"><b>#' + o.no + ' · ' + tk(o.total) + '</b><div style="font-size:12px;color:#64748b">' + new Date(o.date).toLocaleDateString('en-GB') + ' · ' + stn(o.status) + '</div></div><span style="color:var(--c);font-weight:700">' + t('trackOrder') + ' ›</span></a>'; }).join('') : '<p class="small">No orders here.</p>') + '</div>'; }
+    if (k === 'track' && list[0]) return trackPage(list[0].no);
     if (k === 'track') return back + '<div class="panel" style="max-width:520px;margin:0 auto"><h3 style="margin-top:0">🚚 ' + t('trackOrder') + '</h3><div class="field"><span>' + t('orderNo') + '</span><input id="tNo" inputmode="numeric" value="' + (list[0] ? list[0].no : '') + '"></div><div class="field"><span>' + t('mobile') + '</span><input id="tPh" inputmode="numeric" maxlength="11" value="' + esc(cust.phone || (list[0] && list[0].phone) || '') + '"></div><button class="btn" onclick="trackNow()">' + t('check') + '</button><div id="tOut" style="margin-top:10px"></div></div>';
     if (k === 'returns') { var r = list.filter(function (o) { return o.status === 'returned'; }); return back + '<div class="panel"><h3 style="margin-top:0">↩️ ' + t('myReturns') + '</h3>' + orderRows(r) + '<p class="small">' + esc(PAGES.return[1]) + '</p>' + (S.whatsapp || S.phone ? '<a class="btn" href="https://wa.me/88' + esc(S.whatsapp || S.phone) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '</div>'; }
     if (k === 'reviews' && S.live) { setTimeout(loadMyRev, 0); return back + '<div class="panel"><h3 style="margin-top:0">⭐ ' + t('myReviews') + '</h3><div id="myRev"><p class="small">Loading…</p></div></div>'; }
@@ -1869,22 +1934,131 @@ function start(S, P, liveId) {
     var ph = S.live ? (S.whatsapp || S.phone || '') : '';
     return back + '<div class="panel"><h3 style="margin-top:0">🎧 ' + t('help') + '</h3>' + (ph ? '<a class="row" href="https://wa.me/88' + esc(ph) + '" target="_blank" rel="noopener"><span class="e">💬</span><b>WhatsApp ' + esc(ph) + '</b></a><a class="row" href="tel:' + esc(ph) + '"><span class="e">📞</span><b>' + esc(ph) + '</b></a>' : '') + (S.live && S.email ? '<a class="row" href="mailto:' + esc(S.email) + '"><span class="e">✉️</span><b>' + esc(S.email) + '</b></a>' : '') + '<p class="small">Or use the live chat at the bottom right.</p></div>';
   }
+  // LOCKED (owner OK, Dec 2 2026 17:21): new ACCOUNT like AliExpress — Gmail photo + name, language / ⚙️ / 🔔 on top;
+  // guests see the shop's biggest discount and Sign in / Register; My orders (To pay · To ship · Shipped · To review ·
+  // Returns) with counts; live tracking of the latest order (no order number needed); shortcut icons; new products.
+  // ⚙️ SETTINGS, Sign in / Register (Google, or name + mobile + Gmail + password in one page) and order tracking pages.
+  var ACC_IC = { pay: '💳', ship: '📦', shipped: '🚚', review: '⭐', ret: '↩️' };
+  function bucket(o) {
+    var s = o.status || 'new';
+    if (s === 'cancelled') return 'x';
+    if (s === 'returned') return 'ret';
+    if (s === 'delivered') return o.review ? 'done' : 'review';
+    if (s === 'shipped') return 'shipped';
+    if (s === 'new' && o.pay && o.pay !== 'cod' && o.payState !== 'paid' && o.payState !== 'verified') return 'pay';
+    return 'ship';
+  }
+  var BL = { pay: ['To pay', 'টাকা বাকি'], ship: ['To ship', 'পাঠানো বাকি'], shipped: ['Shipped', 'পথে'], review: ['To review', 'রিভিউ দিন'], ret: ['Returns', 'ফেরত'] };
+  var bl = function (k) { return BL[k][LANG === 'bn' ? 1 : 0]; };
+  var STEPS = [['Ordered', 'অর্ডার'], ['Confirmed', 'কনফার্ম'], ['Courier picked up', 'কুরিয়ার নিল'], ['On the way', 'পথে'], ['Delivered', 'পৌঁছেছে']];
+  function stepOf(o) { var s = o.status || 'new'; return s === 'delivered' ? 4 : s === 'shipped' ? 3 : (s === 'confirmed' || s === 'packed') ? 1 : 0; }
+  function stepBar(o) {
+    var k = stepOf(o), w = [0, 20, 40, 60, 80][k];
+    return '<div class="stb"><i style="width:' + w + '%"></i>' + STEPS.map(function (x, i) { return '<div class="' + (i < k || k === 4 ? 'd' : i === k ? 'c' : '') + '"><span>' + (i < k || k === 4 ? '✓' : i === k ? (k === 3 ? '🚚' : '•') : '') + '</span>' + x[LANG === 'bn' ? 1 : 0] + '</div>'; }).join('') + '</div>';
+  }
+  function trackUrl(o) { var c = String(o.courier || '').toLowerCase(); if (!o.tracking) return ''; if (/steadfast/.test(c)) return 'https://steadfast.com.bd/t/' + encodeURIComponent(o.tracking); if (/pathao/.test(c)) return 'https://merchant.pathao.com/tracking?consignment_id=' + encodeURIComponent(o.tracking); if (/redx/.test(c)) return 'https://redx.com.bd/track-parcel/?trackingId=' + encodeURIComponent(o.tracking); return ''; }
+  function bestOff() { return P.reduce(function (m, p) { return Math.max(m, off(p) || 0); }, 0); }
+  var maskMail = function (e) { return String(e || '').replace(/^(.{5})[^@]*(@.*)$/, '$1•••$2'); };
+  function accTop(logged, nm) {
+    var icons = '<div class="aico"><button class="flagb" onclick="document.getElementById(\'langBtn\').click()">' + (LANG === 'bn' ? 'বাং' : 'EN') + ' ⇄</button><a href="#/account/settings" aria-label="Settings">⚙️</a><a href="#/account/orders" aria-label="Notifications" class="bellb">🔔' + (myOrders().filter(function (o) { return bucket(o) === 'shipped'; }).length ? '<i>' + myOrders().filter(function (o) { return bucket(o) === 'shipped'; }).length + '</i>' : '') + '</a></div>';
+    if (!logged) {
+      var bo = bestOff();
+      return '<div class="atop guest">' + icons + '<div class="gban2"><div><b>' + esc(S.name) + '</b><span>' + (LANG === 'bn' ? 'নতুন কাস্টমার অফার' : 'New shopper offer') + '</span>' + (bo ? '<p>' + (LANG === 'bn' ? 'এখন চলছে সর্বোচ্চ ' : 'Now up to ') + '<em>' + bo + '% OFF</em></p>' : '<p>' + (LANG === 'bn' ? 'লগইন করে অর্ডার দেখুন' : 'Sign in to see your orders') + '</p>') + '<a class="sib" href="#/account/signin">Sign in / Register</a></div><strong>%</strong></div></div>';
+    }
+    var wl = st.wish.length, rv = 0; Object.keys(st.rev || {}).forEach(function (k) { rv += (st.rev[k] || []).length; });
+    return '<div class="atop">' + icons + '<div class="me2"><span class="av2">' + (cust.pic ? '<img src="' + esc(cust.pic) + '" alt="" referrerpolicy="no-referrer">' : esc(nm.charAt(0).toUpperCase())) + '</span><span><b>' + esc(nm) + '</b><small>' + esc(maskMail(cust.email)) + '</small></span></div>' +
+      '<div class="ast"><a href="#/account/coupons"><b>' + (cust.coupons || 0) + '</b>' + (LANG === 'bn' ? 'কুপন' : 'Coupons') + '</a><a href="#/wishlist"><b>' + wl + '</b>' + (LANG === 'bn' ? 'পছন্দ' : 'Wishlist') + '</a><a href="#/account/reviews"><b>' + rv + '</b>' + (LANG === 'bn' ? 'রিভিউ' : 'Reviews') + '</a></div></div>';
+  }
   function account() {
     if (S.live && cust.email) syncAccount();
     var list = myOrders(), logged = !!cust.email;
     var nm = cust.name || (logged ? cust.email.split('@')[0] : t('guestName'));
-    var top = '<div class="acc1"><div class="av">' + (cust.pic ? '<img src="' + esc(cust.pic) + '" alt="" referrerpolicy="no-referrer">' : esc(nm.charAt(0).toUpperCase())) + '</div><div style="min-width:0"><b style="font-size:17px;display:block">' + esc(nm) + '</b><span class="small">' + (cust.phone ? '📞 ' + esc(cust.phone) : logged ? esc(cust.email) : t('loginTip')) + '</span></div><button class="ep" onclick="editProfile()">' + t('editProfile') + ' ›</button></div>';
-    var login = logged ? '' : '<div class="authb" style="grid-template-columns:1fr 1fr;margin-top:10px"><button class="btn gbtn" onclick="openAuth(\'google\')">' + GSVG + t('google') + '</button><button class="btn alt" onclick="openAuth(\'login\')">✉️ ' + t('emailLogin') + '</button></div>';
-    var ord = '<div class="head" style="margin-top:16px"><h3 style="font-size:16px">📦 ' + t('myOrders') + '</h3><a href="#/account/orders" style="color:var(--c);font-weight:700;font-size:13px">' + t('viewAll') + ' ›</a></div>' +
-      '<div class="ord4"><a href="#/account/orders"><span>📦</span>' + t('allOrders') + '</a><a href="#/account/track"><span>🚚</span>' + t('trackOrder') + '</a><a href="#/account/returns"><span>↩️</span>' + t('myReturns') + '</a><a href="#/account/reviews"><span>⭐</span>' + t('myReviews') + '</a></div>';
-    var menu = [['#/wishlist', '❤️', t('myWish'), st.wish.length ? st.wish.length : ''], ['#/account/coupons', '🎟️', t('myCoupons'), ''], ['#/account/address', '📍', t('addresses'), ''], ['#/account/help', '🎧', t('help'), ''], ['#/page/about', 'ℹ️', t('aboutUs'), '']];
-    var ml = '<div class="mlist" style="margin-top:14px">' + menu.map(function (m) { return '<a href="' + m[0] + '"><span class="i">' + m[1] + '</span>' + m[2] + '<em>' + (m[3] ? '<small style="font-size:12px;margin-right:6px;color:var(--c)">' + m[3] + '</small>' : '') + '›</em></a>'; }).join('') +
-      '<button onclick="shareStore()"><span class="i">🔗</span>' + t('shareApp') + '<em>›</em></button>' + (logged ? '<button class="lo" onclick="logoutCust()"><span class="i">🚪</span>' + t('logout') + '<em>›</em></button>' : '') + '</div>';
-    var own = S.live && logged && acct.owner ? '<button class="btn" style="margin-top:10px;padding:12px" onclick="goAdmin()">🛠️ Store admin · products · orders</button>'
-      : !S.live && logged && cust.myShop ? '<button class="btn" style="margin-top:10px;padding:12px" onclick="goMyAdmin()">🛠️ My store admin · ' + esc(cust.myShop.name || '') + '</button>' : '';
-    return '<div style="max-width:620px;margin:0 auto">' + top + login + own + ord + (list.length ? '<div style="margin-top:10px">' + orderRows(list.slice(0, 2)) + '</div>' : '') + ml + '</div>';
+    var cnt = { pay: 0, ship: 0, shipped: 0, review: 0, ret: 0 }; list.forEach(function (o) { var b = bucket(o); if (cnt[b] != null) cnt[b]++; });
+    var ord = '<div class="acard"><div class="ah2"><b>' + t('myOrders') + '</b><a href="#/account/orders">' + t('viewAll') + ' ›</a></div><div class="ag5">' +
+      ['pay', 'ship', 'shipped', 'review', 'ret'].map(function (k) { return '<a href="#/account/orders?f=' + k + '"><em>' + ACC_IC[k] + '</em>' + bl(k) + (cnt[k] ? '<i>' + cnt[k] + '</i>' : '') + '</a>'; }).join('') + '</div>';
+    var live = list.filter(function (o) { var b = bucket(o); return b === 'ship' || b === 'shipped' || b === 'pay'; })[0];
+    if (live) { var it = live.items && live.items[0] || {}; ord += '<a class="trk2" href="#/account/trk/' + live.no + '"><div class="th"><span class="ti">' + (it.img ? '<img src="' + esc(it.img) + '" alt="">' : '📦') + '</span><span><b>#' + live.no + ' · ' + esc(it.name || '') + '</b><small>' + (live.courier ? esc(live.courier) + ' · ' : '') + stn(live.status) + '</small></span><u>›</u></div>' + stepBar(live) + '</a>'; }
+    ord += '</div>';
+    var grid = [['#/account/orders', '🕘', LANG === 'bn' ? 'হিস্টোরি' : 'History'], ['#/wishlist', '❤️', LANG === 'bn' ? 'পছন্দ' : 'Wishlist'], ['#/account/coupons', '🎟️', LANG === 'bn' ? 'কুপন' : 'Coupons'], ['#/account/address', '📍', LANG === 'bn' ? 'ঠিকানা' : 'Addresses'], ['#/account/help', '🎧', LANG === 'bn' ? 'সাহায্য' : 'Help'], ['#/page/about', 'ℹ️', LANG === 'bn' ? 'আমাদের কথা' : 'About'], ['javascript:shareStore()', '🔗', LANG === 'bn' ? 'শেয়ার' : 'Share store'], ['#/account/policies', '📜', LANG === 'bn' ? 'নীতিমালা' : 'Policies']];
+    var g = '<div class="acard ag4">' + grid.map(function (x) { return '<a href="' + x[0] + '"><em>' + x[1] + '</em>' + x[2] + '</a>'; }).join('') + '</div>';
+    var own = S.live && logged && acct.owner ? '<button class="btn" style="margin:8px 0;padding:12px" onclick="goAdmin()">🛠️ Store admin · products · orders</button>'
+      : !S.live && logged && cust.myShop ? '<button class="btn" style="margin:8px 0;padding:12px" onclick="goMyAdmin()">🛠️ My store admin · ' + esc(cust.myShop.name || '') + '</button>' : '';
+    var sin = logged ? '' : '<div class="sin2"><span>' + (LANG === 'bn' ? 'লগইন করলে নিজের অর্ডার আর অফার দেখবেন' : 'Sign in to see your orders and offers') + '</span><a href="#/account/signin">Sign in</a></div>';
+    var news = P.slice().reverse().slice(0, 10);
+    return '<div class="accw">' + accTop(logged, nm) + own + ord + g + sin +
+      '<div class="head"><h3>' + (LANG === 'bn' ? 'নতুন পণ্য' : 'New arrivals') + '</h3><a href="#/all">See All →</a></div><div class="grid">' + news.map(card).join('') + '</div></div>';
+  }
+  function accSettings() {
+    if (!cust.email) return signinPage();
+    var nm = cust.name || cust.email.split('@')[0], np = typeof Notification !== 'undefined' ? Notification.permission : 'default';
+    var row = function (l, v, on) { return '<a class="srow" href="javascript:void 0" onclick="' + on + '"><span>' + l + '</span><small>' + v + ' ›</small></a>'; };
+    return '<div class="accw"><div class="ahd"><a href="#/account">‹</a><b>' + (LANG === 'bn' ? 'সেটিংস' : 'Settings') + '</b></div>' +
+      '<div class="acard sprof"><span class="av2 big">' + (cust.pic ? '<img src="' + esc(cust.pic) + '" alt="" referrerpolicy="no-referrer">' : esc(nm.charAt(0).toUpperCase())) + '</span><span><b>' + esc(nm) + '</b><small>' + esc(maskMail(cust.email)) + (cust.pic ? ' · Google' : '') + '</small><a href="javascript:void 0" onclick="editProfile()">✎ Edit profile</a></span></div>' +
+      '<div class="acard sl"><h6>' + (LANG === 'bn' ? 'আমার তথ্য' : 'MY DETAILS') + '</h6>' + row(t('fullName'), esc(nm), 'editProfile()') + row(t('mobile'), esc(cust.phone ? cust.phone.replace(/^(\d{3})\d{5}/, '$1•••••') : (LANG === 'bn' ? 'যোগ করুন' : 'Add')), 'editProfile()') + row(t('addresses'), cust.address ? '1' : (LANG === 'bn' ? 'যোগ করুন' : 'Add'), "location.hash='#/account/address'") + '</div>' +
+      '<div class="acard sl"><h6>APP</h6>' + row(LANG === 'bn' ? 'ভাষা' : 'Language', LANG === 'bn' ? 'বাংলা' : 'English', "document.getElementById('langBtn').click()") + row(LANG === 'bn' ? 'নোটিফিকেশন' : 'Notifications', np === 'granted' ? 'On' : np === 'denied' ? 'Blocked' : 'Off', 'askNotif()') + row(LANG === 'bn' ? 'নীতিমালা' : 'Policies', '', "location.hash='#/account/policies'") + '</div>' +
+      '<button class="lout" onclick="logoutCust()">' + t('logout') + '</button></div>';
+  }
+  window.askNotif = function () { if (typeof Notification === 'undefined') return toast('This browser has no notifications'); Notification.requestPermission().then(function (p) { toast(p === 'granted' ? 'Notifications on' : 'Notifications are off'); route(); }); };
+  function signinPage() {
+    var bo = bestOff(), tab = /login/.test(location.hash) ? 'login' : 'new';
+    var f = function (id, l, ty, v, ph) { return '<label class="sf"><span>' + l + '</span><input id="' + id + '" type="' + ty + '" value="' + esc(v || '') + '" placeholder="' + (ph || '') + '"' + (ty === 'tel' ? ' inputmode="numeric" maxlength="11"' : '') + '></label>'; };
+    return '<div class="accw signin"><div class="ahd"><a href="#/account">‹</a><b>Sign in / Register</b></div>' +
+      (bo ? '<div class="sofr">🎁 ' + (LANG === 'bn' ? 'নতুন কাস্টমার: এখন সর্বোচ্চ ' : 'New shoppers: now up to ') + '<em>' + bo + '% OFF</em></div>' : '') +
+      '<button class="gb2" onclick="openAuth(\'google\')">' + GSVG + ' Continue with Google</button>' +
+      '<div class="or2">' + (LANG === 'bn' ? 'অথবা নিজের তথ্য দিয়ে' : 'or with your details') + '</div>' +
+      '<div class="stabs"><a href="#/account/signin" class="' + (tab === 'new' ? 'on' : '') + '">Create account</a><a href="#/account/signin?login" class="' + (tab === 'login' ? 'on' : '') + '">Log in</a></div>' +
+      (tab === 'new'
+        ? f('sName', 'FULL NAME', 'text', cust.name, 'Rahim Uddin') + f('sPhone', 'MOBILE', 'tel', cust.phone, '01XXXXXXXXX') + f('sMail', 'GMAIL', 'email', cust.emailTyped, 'name@gmail.com') + f('sPass', LANG === 'bn' ? 'PASSWORD (৮+ অক্ষর)' : 'PASSWORD (8+ characters)', 'password', '') + f('sPass2', LANG === 'bn' ? 'PASSWORD আবার' : 'PASSWORD AGAIN', 'password', '') + f('sAddr', LANG === 'bn' ? 'ঠিকানা (ইচ্ছা হলে)' : 'ADDRESS (optional)', 'text', cust.address, 'House, road, area, district') +
+          '<button class="sv2" id="sGo" onclick="doSign(\'new\')">SAVE</button>'
+        : f('sMail', 'GMAIL', 'email', cust.emailTyped, 'name@gmail.com') + f('sPass', 'PASSWORD', 'password', '') + '<button class="sv2" id="sGo" onclick="doSign(\'login\')">LOG IN</button><p class="small" style="text-align:center"><a href="javascript:void 0" onclick="openAuthLink()" style="color:var(--c);font-weight:700">' + (LANG === 'bn' ? 'পাসওয়ার্ড ভুলে গেছেন? ইমেইলে লগইন লিংক নিন' : 'Forgot password? Get a login link by e-mail') + '</a></p>') +
+      '<p class="small" style="text-align:center;color:#16a34a">' + (LANG === 'bn' ? 'লগইন করলে অর্ডারের সময় নাম, ফোন, ঠিকানা নিজে বসে যাবে' : 'Signed in, your name, phone and address fill in by themselves at checkout') + '</p></div>';
+  }
+  window.openAuthLink = function () { var m = document.getElementById('authM'); m.innerHTML = '<div class="mbox"><button class="mx" onclick="closeAuth()">✕</button><h3 style="margin-top:0">' + t('emailLogin') + '</h3><p class="small">We send a login link to your email. Open it on this phone.</p><div class="field"><span>Email</span><input id="aMail" type="email" autocomplete="email" placeholder="name@gmail.com"></div><button class="btn" id="aSend" onclick="sendLink()">Send login link</button></div>'; m.hidden = false; };
+  window.doSign = function (mode) {
+    var v = function (x) { var e = document.getElementById(x); return e ? e.value.trim() : ''; };
+    var mail = v('sMail').toLowerCase(), pw = (document.getElementById('sPass') || {}).value || '';
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(mail)) return toast(LANG === 'bn' ? 'সঠিক জিমেইল লিখুন' : 'Write a correct Gmail');
+    if (pw.length < 8) return toast(LANG === 'bn' ? 'পাসওয়ার্ড কমপক্ষে ৮ অক্ষর' : 'Password needs at least 8 characters');
+    if (mode === 'new') {
+      if (v('sName').length < 3) return toast(LANG === 'bn' ? 'পুরো নাম লিখুন' : 'Write your full name');
+      if (!/^01[3-9]\d{8}$/.test(v('sPhone'))) return toast(t('ePhone'));
+      if (pw !== (document.getElementById('sPass2') || {}).value) return toast(LANG === 'bn' ? 'দুইটা পাসওয়ার্ড মিলছে না' : 'The two passwords are not the same');
+      cust.name = v('sName'); cust.phone = v('sPhone'); if (v('sAddr')) cust.address = v('sAddr'); cust.emailTyped = mail; saveCust();
+    }
+    var done = function () { toast(LANG === 'bn' ? 'স্বাগতম! লগইন হয়েছে' : 'Welcome! You are signed in'); location.hash = '#/account'; route(); };
+    if (!S.live) { cust.email = mail; saveCust(); return done(); }
+    var b = document.getElementById('sGo'); if (b) { b.disabled = true; b.textContent = '…'; }
+    var url = mode === 'new' ? SB_URL + '/auth/v1/signup' : SB_URL + '/auth/v1/token?grant_type=password';
+    var body = mode === 'new' ? { email: mail, password: pw, data: { full_name: cust.name, phone: cust.phone } } : { email: mail, password: pw };
+    fetch(url, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.msg || j.error_description || j.message || 'Could not sign in'); return j; }); })
+      .then(function (j) {
+        var at = j.access_token || (j.session && j.session.access_token);
+        if (at) { useTok(at, j.refresh_token || (j.session && j.session.refresh_token), Date.now() + (j.expires_in || 3600) * 1000); vlog(mode === 'new' ? 'signup' : 'login'); syncAccount(true); return done(); }
+        toast(LANG === 'bn' ? 'আপনার জিমেইলে একটা লিংক গেছে, খুলে কনফার্ম করুন' : 'We sent a link to your Gmail. Open it to confirm.');
+        if (b) { b.disabled = false; b.textContent = 'SAVE'; }
+      })
+      .catch(function (e) { toast(/invalid login/i.test(e.message) ? (LANG === 'bn' ? 'জিমেইল বা পাসওয়ার্ড ভুল' : 'Wrong Gmail or password') : /already registered/i.test(e.message) ? (LANG === 'bn' ? 'এই জিমেইলে আগেই অ্যাকাউন্ট আছে, Log in করুন' : 'This Gmail already has an account. Log in.') : e.message); if (b) { b.disabled = false; b.textContent = mode === 'new' ? 'SAVE' : 'LOG IN'; } });
+  };
+  function trackPage(no) {
+    var o = myOrders().filter(function (x) { return String(x.no) === String(no); })[0];
+    var back = '<div class="ahd"><a href="#/account">‹</a><b>' + t('trackOrder') + '</b></div>';
+    if (!o) return '<div class="accw">' + back + '<div class="acard"><p class="small">Order not found on this phone.</p></div></div>';
+    var it = o.items && o.items[0] || {}, k = stepOf(o), tu = trackUrl(o), cx = o.status === 'cancelled';
+    var tl = STEPS.map(function (x, i) { var st2 = cx ? (i === 0 ? 'd' : 'p') : i < k || k === 4 ? 'd' : i === k ? 'c' : 'p'; var sub = i === 0 ? new Date(o.date).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : i === 2 && o.courier && k >= 2 ? esc(o.courier) + (o.tracking ? ' · ' + esc(o.tracking) : '') : ''; return '<div class="tls ' + st2 + '"><i>' + (st2 === 'd' ? '✓' : st2 === 'c' ? (i === 3 ? '🚚' : '•') : '') + '</i><span><b>' + x[LANG === 'bn' ? 1 : 0] + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span></div>'; }).join('');
+    var ph = S.live ? (S.whatsapp || S.phone || '') : '';
+    return '<div class="accw">' + back + '<div class="acard"><div class="th"><span class="ti">' + (it.img ? '<img src="' + esc(it.img) + '" alt="">' : '📦') + '</span><span><b>' + esc(it.name || '') + (o.items.length > 1 ? ' +' + (o.items.length - 1) : '') + ' · ' + tk(o.total) + '</b><small>Order #' + o.no + (o.courier ? ' · ' + esc(o.courier) : '') + (o.tracking ? ' · ' + esc(o.tracking) : '') + '</small></span></div></div>' +
+      '<div class="acard">' + (cx ? '<p style="color:#dc2626;font-weight:700;margin:0 0 10px">✕ ' + stn('cancelled') + '</p>' : '') + tl + '</div>' +
+      (tu ? '<a class="btn alt" style="margin:8px 0" href="' + tu + '" target="_blank" rel="noopener">📍 ' + (LANG === 'bn' ? 'কুরিয়ারের সাইটে লাইভ দেখুন' : 'Live on the courier site') + '</a>' : '') +
+      '<a class="btn alt" style="margin:8px 0" href="#/invoice/' + o.no + '">🧾 ' + t('invoice') + '</a>' +
+      (ph ? '<a class="btn alt" style="margin:8px 0" href="https://wa.me/88' + esc(ph) + '" target="_blank" rel="noopener">💬 ' + (LANG === 'bn' ? 'দোকানকে মেসেজ দিন' : 'Message the shop') + '</a>' : '') + '</div>';
+  }
+  function policiesPage() {
+    return '<div class="accw"><div class="ahd"><a href="#/account">‹</a><b>' + (LANG === 'bn' ? 'নীতিমালা' : 'Policies') + '</b></div><div class="acard sl">' +
+      ['delivery', 'return', 'privacy', 'terms', 'about'].map(function (k) { return '<a class="srow" href="#/page/' + k + '"><span>' + esc(PAGES[k][0]) + '</span><small>›</small></a>'; }).join('') + '</div></div>';
   }
   window.openAuth = function (mode) {
+    if (mode !== 'google') { closeAuth(); location.hash = mode === 'login' ? '#/account/signin?login' : '#/account/signin'; return; }
     var m = document.getElementById('authM');
     if (S.live) {
       if (mode === 'google') { location.href = SB_URL + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(authBack()); return; }
@@ -1952,6 +2126,7 @@ function start(S, P, liveId) {
     var v = document.getElementById('view'), html;
     var ft = document.querySelector('footer'); if (ft) ft.style.display = h === '/' || h === '' ? '' : 'none';
     document.body.classList.toggle('pdpm', h.indexOf('/p/') === 0);
+    document.body.classList.toggle('accm', h.indexOf('/account') === 0);
     if (h === '/' || h === '') html = home();
     else if (h === '/categories') html = '<div class="head"><h3>All categories</h3></div>' + catTiles(false);
     else if (h.indexOf('/c/') === 0) {

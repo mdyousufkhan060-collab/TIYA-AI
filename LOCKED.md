@@ -234,3 +234,14 @@ Each feature lives in its own file, so changing one never breaks another.
   Specifications, Size guide; reviews (write with up to 2 photos — made small in the phone, saved in
   store_reviews.photos through add_store_review(p_photos)); You may also like; More from other categories.
   Bottom bar: 💬 chat, 🛒 cart, Add to cart, red Buy now (rounded).
+
+## New ACCOUNT, Sign in / Register, Settings, order tracking, seamless search (owner OK, Dec 2 2026 17:21)
+- public/demos/store.html: ACCOUNT on phones without the shop header — Gmail photo + name + e-mail, language / ⚙️ / 🔔;
+  guests see the shop's biggest discount + Sign in / Register; My orders (To pay · To ship · Shipped · To review ·
+  Returns, counts, each opens its list); live tracking of the latest order (Ordered → Confirmed → Courier picked up →
+  On the way → Delivered, no order number); History · Wishlist · Coupons · Addresses · Help · About · Share store ·
+  Policies; New arrivals below. #/account/signin: Google or Create account (name, mobile, Gmail, password ×2,
+  address) / Log in (Gmail + password, forgot → e-mail link) on one page; saved details fill checkout.
+  #/account/settings: profile, MY DETAILS, Language, Notifications, Policies, Log out. #/account/trk/<no>: timeline,
+  courier live link (Steadfast / Pathao / RedX), invoice, message the shop. Top-bar Google button removed.
+  Phone search = a line under the logo, not a second box.
