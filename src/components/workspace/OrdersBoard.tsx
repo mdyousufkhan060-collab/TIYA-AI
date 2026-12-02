@@ -13,7 +13,7 @@ import { supabase } from '../../lib/supabase';
 
 export type BoardOrder = {
   id: string; order_no: number; customer_name: string; phone: string; address: string; area: string; district: string; upazila: string; division: string;
-  items: Array<{ name: string; q: number; img?: string }>; total: number; payment_method: string; payment_status?: string; status: string;
+  items: Array<{ id?: string; name: string; q: number; img?: string; opt?: string; price?: number }>; total: number; payment_method: string; payment_status?: string; status: string;
   created_at: string; courier: string; tracking: string; note: string;
 };
 
@@ -23,7 +23,24 @@ const COURIERS: Record<string, [string, string, string]> = {
   steadfast: ['Steadfast', 'SF', '#059669'], pathao: ['Pathao', 'P', '#dc2626'], redx: ['RedX', 'RX', '#e11d48'], paperfly: ['Paperfly', 'PF', '#2563eb'], ecourier: ['eCourier', 'eC', '#0891b2'],
 };
 const tk = (n: number) => `${Math.round(n).toLocaleString('en-IN')} ৳`;
-const imgUrl = (u?: string) => (!u ? '' : u.startsWith('http') ? u : `https://images.unsplash.com/${u}?w=140&q=60&auto=format&fit=crop`);
+export const imgUrl = (u?: string, w = 240) => (!u ? '' : u.startsWith('http') ? u : `https://images.unsplash.com/${u}?w=${w}&q=65&auto=format&fit=crop`);
+/** Dec 2 2026 15:04 (owner): the shop's real product pictures (by product id, else by name) for orders whose items have none */
+export function useProductPics(storeId: string): (item: { id?: string; name: string; img?: string }) => string {
+  const [pics, setPics] = useState<{ byId: Record<string, string>; byName: Record<string, string> }>({ byId: {}, byName: {} });
+  useEffect(() => {
+    void supabase.from('store_products').select('id,name,images').eq('store_id', storeId).limit(5000).then(({ data }) => {
+      const byId: Record<string, string> = {};
+      const byName: Record<string, string> = {};
+      ((data as Array<{ id: string; name: string; images: string[] | null }>) || []).forEach((p) => {
+        const u = (p.images || []).find(Boolean);
+        if (u) { byId[p.id] = u; byName[p.name.trim().toLowerCase()] = u; }
+      });
+      setPics({ byId, byName });
+    });
+  }, [storeId]);
+  return (it) => imgUrl(it.img || (it.id ? pics.byId[it.id] : '') || pics.byName[String(it.name || '').trim().toLowerCase()] || '');
+}
+
 const dayStart = (offset = 0) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - offset); return d.getTime(); };
 const ready = (o: BoardOrder) => /^01[3-9]\d{8}$/.test(o.phone) && String(o.address || '').trim().length >= 10 && !o.tracking && ['new', 'confirmed', 'packed'].includes(o.status);
 
@@ -43,6 +60,7 @@ export const OrdersBoard: React.FC<{
   const [pick, setPick] = useState('');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
+  const picOf = useProductPics(storeId);
 
   useEffect(() => {
     void supabase.rpc('courier_status', { p_store: storeId }).then(({ data }) => {
@@ -131,34 +149,40 @@ export const OrdersBoard: React.FC<{
 
       {list.map((o) => {
         const qty = (o.items || []).reduce((a, i) => a + Number(i.q || 0), 0);
-        const pic = imgUrl((o.items || []).find((i) => i.img)?.img);
+        const pic = (o.items || []).map((i) => picOf(i)).find(Boolean) || '';
         const admin = /^Added by admin/i.test(o.note || '');
         const paid = o.payment_status === 'paid' ? ['● Paid', 'bg-green-100 text-green-700'] : o.payment_status === 'partial' ? ['● Partial', 'bg-amber-100 text-amber-700'] : /cod/i.test(o.payment_method) ? ['● COD', 'bg-rose-100 text-rose-700'] : ['● ' + o.payment_method.toUpperCase(), 'bg-rose-100 text-rose-700'];
         const short = String(o.address || '').trim().length < 10;
         return (
           <div key={o.id} className="border border-white/[0.08] bg-[#11151E] p-3" style={{ borderLeft: `3px solid ${ST_COLOR[o.status] || '#475569'}` }}>
-            <div className="flex items-center gap-1.5">
-              <button type="button" aria-label="Select" onClick={() => toggle(o.id)} className={`grid h-4 w-4 shrink-0 place-items-center border-2 border-indigo-600 text-[10px] text-white ${sel.has(o.id) ? 'bg-indigo-600' : ''}`}>{sel.has(o.id) ? '✓' : ''}</button>
-              <button type="button" onClick={() => setOpen(open === o.id ? '' : o.id)} className="text-[14px] font-extrabold text-indigo-300">#{o.order_no}</button>
-              <span className={`px-1.5 py-px text-[9.5px] font-bold ${admin ? 'bg-amber-100 text-amber-800' : 'bg-indigo-50 text-indigo-600'}`}>{admin ? '✍ Admin' : '🌐 Online'}</span>
-              <span className={`px-1.5 py-px text-[9.5px] font-bold ${paid[1]}`}>{paid[0]}</span>
-              <span className="ml-auto text-[14px] font-extrabold text-white">{tk(Number(o.total))}</span>
-            </div>
-            <button type="button" onClick={() => setOpen(open === o.id ? '' : o.id)} className="mt-2 flex w-full gap-2.5 text-left">
-              <span className="relative h-[60px] w-[60px] shrink-0 bg-white/10">
-                {pic ? <img src={pic} alt="" className="h-full w-full object-cover" /> : <span className="grid h-full w-full place-items-center text-2xl">📦</span>}
-                <span className="absolute bottom-0 right-0 px-1 text-[9px] font-bold" style={{ background: '#0f172a', color: '#fff' }}>×{qty}</span>
-              </span>
-              <span className="min-w-0 flex-1 text-[12px] leading-snug text-slate-300">
-                <b className="text-white">{o.customer_name}</b> · <a href={`tel:${o.phone}`} onClick={(e) => e.stopPropagation()} className="text-teal-300">{o.phone}</a>
-                <span className={`block ${short ? 'font-bold text-amber-600' : ''}`}>{short ? '⚠ Address short — EDIT first' : [o.address, o.upazila, o.district].filter(Boolean).join(', ')}</span>
-                <span className="block truncate text-[11px] text-slate-400">{(o.items || []).map((i) => i.name).join(', ')} · {o.area === 'outside' ? 'Outside Dhaka' : 'Inside Dhaka'}{o.tracking ? ` · 🚚 ${COURIERS[o.courier]?.[0] || o.courier} ${o.tracking}` : o.courier ? ` · 🚚 ${COURIERS[o.courier]?.[0] || o.courier}` : ''}</span>
-              </span>
-            </button>
-            <div className="mt-2 flex items-center gap-2 border-t border-dashed border-white/10 pt-2">
-              <span className="px-2 py-0.5 text-[10px] font-bold text-white" style={{ background: ST_COLOR[o.status] || '#475569' }}>{o.status.toUpperCase()}</span>
-              <span className="text-[11px] text-slate-300">📅 <b className="text-white">{dateText(o.created_at)}</b> · 🕑 {timeText(o.created_at)}</span>
-              {!readOnly && <button type="button" onClick={() => onEdit(o)} className="ml-auto px-3 py-1.5 text-[11px] font-bold" style={{ background: '#0f172a', color: '#fff', border: '1px solid #334155' }} data-testid="order-edit">✎ EDIT</button>}
+            {/* Dec 2 2026 15:04 (owner): a big product picture down the whole left side; everything else beside it;
+                status + date and EDIT pushed to the right inside the card */}
+            <div className="flex gap-3">
+              <div className="flex flex-col items-center gap-2">
+                <button type="button" aria-label="Select" onClick={() => toggle(o.id)} className={`grid h-4 w-4 shrink-0 place-items-center border-2 border-indigo-600 text-[10px] text-white ${sel.has(o.id) ? 'bg-indigo-600' : ''}`}>{sel.has(o.id) ? '✓' : ''}</button>
+                <button type="button" onClick={() => setOpen(open === o.id ? '' : o.id)} className="relative block h-[104px] w-[92px] shrink-0 overflow-hidden bg-white/10 sm:h-[116px] sm:w-[104px]">
+                  {pic ? <img src={pic} alt="" loading="lazy" className="h-full w-full object-cover" /> : <span className="grid h-full w-full place-items-center text-3xl">📦</span>}
+                  <span className="absolute bottom-0 right-0 px-1.5 text-[10px] font-bold" style={{ background: '#0f172a', color: '#fff' }}>×{qty}</span>
+                </button>
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5">
+                  <button type="button" onClick={() => setOpen(open === o.id ? '' : o.id)} className="text-[14px] font-extrabold text-indigo-300">#{o.order_no}</button>
+                  <span className={`px-1.5 py-px text-[9.5px] font-bold ${admin ? 'bg-amber-100 text-amber-800' : 'bg-indigo-50 text-indigo-600'}`}>{admin ? '✍ Admin' : '🌐 Online'}</span>
+                  <span className={`px-1.5 py-px text-[9.5px] font-bold ${paid[1]}`}>{paid[0]}</span>
+                  <span className="ml-auto text-[14px] font-extrabold text-white">{tk(Number(o.total))}</span>
+                </div>
+                <button type="button" onClick={() => setOpen(open === o.id ? '' : o.id)} className="mt-1 block w-full text-left text-[12px] leading-snug text-slate-300">
+                  <b className="text-white">{o.customer_name}</b> · <a href={`tel:${o.phone}`} onClick={(e) => e.stopPropagation()} className="text-teal-300">{o.phone}</a>
+                  <span className={`block ${short ? 'font-bold text-amber-600' : ''}`}>{short ? '⚠ Address short — EDIT first' : [o.address, o.upazila, o.district].filter(Boolean).join(', ')}</span>
+                  <span className="block truncate text-[11px] text-slate-400">{(o.items || []).map((i) => i.name).join(', ')} · {o.area === 'outside' ? 'Outside Dhaka' : 'Inside Dhaka'}{o.tracking ? ` · 🚚 ${COURIERS[o.courier]?.[0] || o.courier} ${o.tracking}` : o.courier ? ` · 🚚 ${COURIERS[o.courier]?.[0] || o.courier}` : ''}</span>
+                </button>
+                <div className="mt-2 flex flex-wrap items-center justify-end gap-x-2 gap-y-1 border-t border-dashed border-white/10 pt-2">
+                  <span className="px-2 py-0.5 text-[10px] font-bold text-white" style={{ background: ST_COLOR[o.status] || '#475569' }}>{o.status.toUpperCase()}</span>
+                  <span className="text-[11px] text-slate-300">📅 <b className="text-white">{dateText(o.created_at)}</b> · 🕑 {timeText(o.created_at)}</span>
+                  {!readOnly && <button type="button" onClick={() => onEdit(o)} className="px-3 py-1.5 text-[11px] font-bold" style={{ background: '#0f172a', color: '#fff', border: '1px solid #334155' }} data-testid="order-edit">✎ EDIT</button>}
+                </div>
+              </div>
             </div>
             {open === o.id && (
               <div className="mt-2 space-y-2 border-t border-white/10 pt-2">

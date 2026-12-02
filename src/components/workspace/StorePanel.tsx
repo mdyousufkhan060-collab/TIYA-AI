@@ -26,7 +26,7 @@ import { AdminBrandPage } from '../admin/AdminBrandPage';
 import { StoreChatTab } from './RoseChatInbox';
 import { DomainAccess } from './DomainAccess';
 import { AddOrderForm } from './AddOrderForm';
-import { OrdersBoard, type BoardOrder } from './OrdersBoard';
+import { OrdersBoard, useProductPics, type BoardOrder } from './OrdersBoard';
 import { OrderShieldTab } from './OrderShieldTab';
 import { CategoryEditor } from './CategoryEditor';
 import { AddCustomerForm, type CustRow } from './AddCustomerForm';
@@ -1092,6 +1092,7 @@ const OrdersTab: React.FC<{ store: Store; readOnly?: boolean }> = ({ store, read
   const [busy, setBusy] = useState('');
   const [adding, setAdding] = useState(false);
   const [find, setFind] = useState('');
+  const picOf = useProductPics(store.id);
   const ps = (store.print_settings || {}) as PrintSettings;
   const load = useCallback(async () => {
     const { data } = await supabase.from('store_orders').select('*').eq('store_id', store.id).order('created_at', { ascending: false }).limit(200);
@@ -1144,6 +1145,19 @@ const OrdersTab: React.FC<{ store: Store; readOnly?: boolean }> = ({ store, read
     return (
       <div className={box + ' space-y-2'}>
         <p className="text-[11px] font-bold tracking-wider text-teal-300">EDIT ORDER #{edit.order_no}</p>
+        {/* Dec 2 2026 15:04 (owner): every product of this order, big, on top of EDIT */}
+        <div className={`grid gap-2 ${(edit.items || []).length === 1 ? 'grid-cols-1' : (edit.items || []).length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`} data-testid="edit-order-products">
+          {(edit.items || []).map((it, i) => {
+            const u = picOf(it as { id?: string; name: string; img?: string });
+            return (
+              <div key={i} className="overflow-hidden border border-white/10 bg-black/20">
+                {u ? <img src={u} alt="" className="aspect-square w-full object-cover" /> : <span className="grid aspect-square w-full place-items-center text-4xl">📦</span>}
+                <p className="truncate px-2 pt-1 text-[12px] font-bold text-white">{it.name}{it.opt ? ` · ${it.opt}` : ''}</p>
+                <p className="px-2 pb-1.5 text-[11px] text-slate-400">{it.q} × {tk(Number(it.price))}</p>
+              </div>
+            );
+          })}
+        </div>
         <input className={input} value={edit.customer_name || ''} onChange={(e) => set('customer_name', e.target.value)} placeholder="Full name" />
         <input className={input} value={edit.phone || ''} maxLength={11} inputMode="numeric" onChange={(e) => set('phone', e.target.value.replace(/\D/g, '').slice(0, 11))} placeholder="01XXXXXXXXX" />
         <input className={input} value={edit.email || ''} onChange={(e) => set('email', e.target.value)} placeholder="Email" />
