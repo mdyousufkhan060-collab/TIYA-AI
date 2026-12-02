@@ -73,6 +73,69 @@ const PayBkash: React.FC<{ amount: number; number: string; busy: boolean; onSend
 
 const WEB_MONTHS = [1, 3, 6, 9, 12];
 
+/** Dec 2 2026 12:34 (owner): the WEBSITE plan chooser — the same in ROSE › MY PLAN and in every shop admin (22 HELP · PLANS ›
+ *  PLAN & PAYMENT, Go Pro): plan, months with their discount, old → NEW preview, bKash pay. */
+export const WebsitePlanBox: React.FC<{ web: Access; bkash: string; totals: Record<string, number>; lifePrice: number; onPaid?: () => void; showGmail?: boolean }> = ({ web, bkash, totals, lifePrice, onPaid, showGmail = false }) => {
+  const [email, setEmail] = useState('');
+  useEffect(() => { if (showGmail) void supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email || '')); }, [showGmail]);
+  // ---------- WEBSITE ----------
+  const [wPlan, setWPlan] = useState<StorePlanId>('starter');
+  const [wMonths, setWMonths] = useState(1);
+  const [wLife, setWLife] = useState(false);
+  const [wBusy, setWBusy] = useState(false);
+  const [wMsg, setWMsg] = useState('');
+  useEffect(() => { if (web && (web.plan === 'business' || web.plan === 'starter')) setWPlan(web.plan as StorePlanId); }, [web]);
+  const wPrice = wLife ? lifePrice : totals[`${wPlan}:${wMonths}`] ?? STORE_PLANS[wPlan].monthly * wMonths;
+  const wKeep = !wLife && Boolean(web && live(web.ends_at) && web.plan === wPlan && !isLife(web.ends_at));
+  const wEnds = useMemo(() => {
+    if (wLife) return 'Never (lifetime)';
+    const e = new Date(wKeep ? web!.ends_at : Date.now());
+    e.setMonth(e.getMonth() + wMonths);
+    return `${day(e.toISOString())} · ${daysLeft(e.toISOString())} days`;
+  }, [wLife, wKeep, wMonths, web]);
+  const payWeb = async (sender: string, trx: string) => {
+    setWBusy(true);
+    setWMsg('');
+    const { data, error } = await supabase.rpc('submit_store_payment', { p_plan: wLife ? 'lifetime' : wPlan, p_months: wLife ? 0 : wMonths, p_method: 'bKash', p_sender: sender, p_trx: trx });
+    setWBusy(false);
+    const r = data as { ok?: boolean; message?: string } | null;
+    setWMsg(error ? error.message : r?.message || '');
+    if (r?.ok) onPaid?.();
+  };
+
+  const chip = (on: boolean) => `h-9 rounded-xl px-3 text-[11.5px] font-extrabold ${on ? 'bg-blue-600 text-white' : 'border border-slate-300 bg-white text-slate-700'}`;
+  const offOf = (m: number) => {
+    const one = totals[`${wPlan}:1`] ?? STORE_PLANS[wPlan].monthly;
+    const t = totals[`${wPlan}:${m}`] ?? one * m;
+    return one * m > 0 ? Math.max(0, Math.round((1 - t / (one * m)) * 100)) : 0;
+  };
+  if (isLife(web?.ends_at)) return <p className="font-semibold text-emerald-700">Lifetime website — nothing to pay.</p>;
+  return (
+    <div className="space-y-2 text-[12px] text-slate-700">
+      {showGmail && email && <p className="rounded-lg bg-white px-3 py-2 text-[12px] text-slate-700">Gmail: <b className="text-slate-900">{email}</b> · the plan is added to this Gmail's shop.</p>}
+      <div className="flex gap-2">
+        <button type="button" className={chip(wPlan === 'starter' && !wLife) + ' flex-1'} onClick={() => { setWPlan('starter'); setWLife(false); }}>PERSONAL · STUDENT</button>
+        <button type="button" className={chip(wPlan === 'business' && !wLife) + ' flex-1'} onClick={() => { setWPlan('business'); setWLife(false); }}>BUSINESS</button>
+      </div>
+      <div className="grid grid-cols-3 gap-1.5">
+        {WEB_MONTHS.map((m) => (
+          <button key={m} type="button" className={chip(!wLife && wMonths === m) + ' h-auto px-0 py-1.5'} onClick={() => { setWMonths(m); setWLife(false); }}>
+            <span className="block">{m} MONTH{m > 1 ? 'S' : ''}</span>
+            <span className="block text-[10px] font-bold opacity-80">{(totals[`${wPlan}:${m}`] ?? STORE_PLANS[wPlan].monthly * m).toLocaleString('en-US')} Tk{offOf(m) ? ` · -${offOf(m)}%` : ''}</span>
+          </button>
+        ))}
+        {lifePrice > 0 && <button type="button" className={chip(wLife) + ' h-auto px-0 py-1.5'} onClick={() => setWLife(true)}><span className="block">LIFETIME</span><span className="block text-[10px] font-bold opacity-80">{lifePrice.toLocaleString('en-US')} Tk once</span></button>}
+      </div>
+      <Line k="PLAN" v={web ? `${(STORE_PLANS[web.plan as StorePlanId]?.label || web.plan).toUpperCase()}` : 'none'} to={wLife ? 'LIFETIME WEBSITE' : `${STORE_PLANS[wPlan].label} · ${wMonths} M`} />
+      <Line k="ENDS" v={web ? day(web.ends_at) : '—'} to={wEnds} />
+      <Line k="PRICE" v="—" to={`${wPrice.toLocaleString('en-US')} Tk${!wLife && offOf(wMonths) ? ` (-${offOf(wMonths)}%)` : ''}`} />
+      {wLife && <p className="text-[11px] font-semibold text-emerald-700">LIFETIME website: ROSE PREMIUM 1 year free is added by itself.</p>}
+      <PayBkash amount={wPrice} number={bkash} busy={wBusy} onSend={(sx, t) => void payWeb(sx, t)} msg={wMsg} />
+    </div>
+  );
+};
+
+
 export const MyPlans: React.FC<{ email?: string | null; isAdmin?: boolean; profile: { paid_until?: string | null; premium_voice_left?: number | null; premium_text_left?: number | null } | null; onChanged?: () => void }> = ({ isAdmin = false, profile, onChanged }) => {
   const [web, setWeb] = useState<Access>(null);
   const [year, setYear] = useState<{ active?: boolean; status?: string; ends_at?: string; days_left?: number } | null>(null);
@@ -99,31 +162,6 @@ export const MyPlans: React.FC<{ email?: string | null; isAdmin?: boolean; profi
     setLifePrice(Number((l.data as { monthly?: number } | null)?.monthly) || 0);
   }, []);
   useEffect(() => { void load(); }, [load]);
-
-  // ---------- WEBSITE ----------
-  const [wPlan, setWPlan] = useState<StorePlanId>('starter');
-  const [wMonths, setWMonths] = useState(1);
-  const [wLife, setWLife] = useState(false);
-  const [wBusy, setWBusy] = useState(false);
-  const [wMsg, setWMsg] = useState('');
-  useEffect(() => { if (web && (web.plan === 'business' || web.plan === 'starter')) setWPlan(web.plan as StorePlanId); }, [web]);
-  const wPrice = wLife ? lifePrice : totals[`${wPlan}:${wMonths}`] ?? STORE_PLANS[wPlan].monthly * wMonths;
-  const wKeep = !wLife && Boolean(web && live(web.ends_at) && web.plan === wPlan && !isLife(web.ends_at));
-  const wEnds = useMemo(() => {
-    if (wLife) return 'Never (lifetime)';
-    const e = new Date(wKeep ? web!.ends_at : Date.now());
-    e.setMonth(e.getMonth() + wMonths);
-    return `${day(e.toISOString())} · ${daysLeft(e.toISOString())} days`;
-  }, [wLife, wKeep, wMonths, web]);
-  const payWeb = async (sender: string, trx: string) => {
-    setWBusy(true);
-    setWMsg('');
-    const { data, error } = await supabase.rpc('submit_store_payment', { p_plan: wLife ? 'lifetime' : wPlan, p_months: wLife ? 0 : wMonths, p_method: 'bKash', p_sender: sender, p_trx: trx });
-    setWBusy(false);
-    const r = data as { ok?: boolean; message?: string } | null;
-    setWMsg(error ? error.message : r?.message || '');
-    if (r?.ok) { void load(); onChanged?.(); }
-  };
 
   // ---------- AI CREDITS ----------
   const [pick, setPick] = useState<Pack | null>(null);
@@ -157,24 +195,7 @@ export const MyPlans: React.FC<{ email?: string | null; isAdmin?: boolean; profi
         chip={!web ? 'NO WEBSITE' : isLife(web.ends_at) ? 'LIFETIME' : !live(web.ends_at) ? 'ENDED' : /trial/i.test(web.plan) ? `FREE TRIAL · ${daysLeft(web.ends_at)} DAYS LEFT` : `${web.months} MONTHS · ${daysLeft(web.ends_at)} DAYS LEFT`}
         chipOn={Boolean(web && live(web.ends_at))}
         info={web ? `${(STORE_PLANS[web.plan as StorePlanId]?.label || web.plan).toUpperCase()} · ends ${isLife(web.ends_at) ? 'never' : day(web.ends_at)}` : 'your own online shop with ROSE'}>
-        {!isLife(web?.ends_at) && (
-          <>
-            <div className="flex gap-2">
-              <button type="button" className={chip(wPlan === 'starter' && !wLife) + ' flex-1'} onClick={() => { setWPlan('starter'); setWLife(false); }}>PERSONAL · STUDENT</button>
-              <button type="button" className={chip(wPlan === 'business' && !wLife) + ' flex-1'} onClick={() => { setWPlan('business'); setWLife(false); }}>BUSINESS</button>
-            </div>
-            <div className="grid grid-cols-3 gap-1.5">
-              {WEB_MONTHS.map((m) => <button key={m} type="button" className={chip(!wLife && wMonths === m) + ' px-0'} onClick={() => { setWMonths(m); setWLife(false); }}>{m} MONTH{m > 1 ? 'S' : ''}</button>)}
-              {lifePrice > 0 && <button type="button" className={chip(wLife) + ' px-0'} onClick={() => setWLife(true)}>LIFETIME</button>}
-            </div>
-            <Line k="PLAN" v={web ? `${(STORE_PLANS[web.plan as StorePlanId]?.label || web.plan).toUpperCase()}` : 'none'} to={wLife ? 'LIFETIME WEBSITE' : `${STORE_PLANS[wPlan].label} · ${wMonths} M`} />
-            <Line k="ENDS" v={web ? day(web.ends_at) : '—'} to={wEnds} />
-            <Line k="PRICE" v="—" to={`${wPrice.toLocaleString('en-US')} Tk`} />
-            {wLife && <p className="text-[11px] font-semibold text-emerald-700">LIFETIME website: ROSE PREMIUM 1 year free is added by itself.</p>}
-            <PayBkash amount={wPrice} number={bkash} busy={wBusy} onSend={(s, t) => void payWeb(s, t)} msg={wMsg} />
-          </>
-        )}
-        {isLife(web?.ends_at) && <p className="font-semibold text-emerald-700">Lifetime website — nothing to pay.</p>}
+        <WebsitePlanBox web={web} bkash={bkash} totals={totals} lifePrice={lifePrice} onPaid={() => { void load(); onChanged?.(); }} />
       </Bar>
 
       {/* 3 · AI CREDITS */}
@@ -197,6 +218,41 @@ export const MyPlans: React.FC<{ email?: string | null; isAdmin?: boolean; profi
           </>
         )}
       </Bar>
+    </div>
+  );
+};
+
+/** the shop admin's plan page (22 HELP · PLANS › PLAN & PAYMENT, Go Pro): the same WEBSITE chooser as ROSE › MY PLAN */
+export const ShopPlanPage: React.FC<{ onPaid?: () => void }> = ({ onPaid }) => {
+  const [web, setWeb] = useState<Access>(null);
+  const [bkash, setBkash] = useState('');
+  const [totals, setTotals] = useState<Record<string, number>>(STORE_TOTALS);
+  const [lifePrice, setLifePrice] = useState(0);
+  const load = useCallback(async () => {
+    const [w, p, t, l] = await Promise.all([
+      supabase.rpc('my_website_access'),
+      supabase.rpc('get_payment_info'),
+      supabase.from('store_plan_totals').select('plan,months,price'),
+      supabase.from('store_plan_prices').select('plan,monthly').eq('plan', 'lifetime').maybeSingle(),
+    ]);
+    const wa = (Array.isArray(w.data) ? w.data[0] : w.data) as Access;
+    setWeb(wa && wa.ends_at ? wa : null);
+    setBkash(String((p.data as { bkash?: string } | null)?.bkash || ''));
+    const r = (t.data as Array<{ plan: string; months: number; price: number }>) || [];
+    if (r.length) setTotals((x) => ({ ...x, ...Object.fromEntries(r.map((z) => [`${z.plan}:${z.months}`, Number(z.price)])) }));
+    setLifePrice(Number((l.data as { monthly?: number } | null)?.monthly) || 0);
+  }, []);
+  useEffect(() => { void load(); }, [load]);
+  return (
+    <div className="space-y-2 rounded-2xl border-2 border-blue-600 bg-slate-50 p-3" data-testid="shop-plan-page">
+      <div className="flex items-center gap-3">
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-blue-600 text-white"><Globe className="h-6 w-6" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[14px] font-extrabold tracking-wide text-slate-900">WEBSITE PLAN</span>
+          <span className="block text-[11.5px] text-slate-500">{web ? (isLife(web.ends_at) ? 'LIFETIME' : `${web.plan.toUpperCase()} · ends ${day(web.ends_at)} · ${daysLeft(web.ends_at)} days left`) : 'no plan yet'}</span>
+        </span>
+      </div>
+      <WebsitePlanBox web={web} bkash={bkash} totals={totals} lifePrice={lifePrice} showGmail onPaid={() => { void load(); onPaid?.(); }} />
     </div>
   );
 };

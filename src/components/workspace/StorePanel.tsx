@@ -10,6 +10,7 @@ import { applyAdminStudio, type AdminStudio } from '../../lib/adminStudio';
 import { AdminMenuBar, AdminMenuShop, MENU_BG, menuBtn } from './AdminMenuBars';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ChevronRight, ExternalLink, Loader2, Menu, Moon, Plus, Sun, Trash2, X } from 'lucide-react';
+import { ShopPlanPage } from '../premium/MyPlans';
 import { supabase } from '../../lib/supabase';
 import { loadSettings } from '../../utils/storage';
 import { WEBSITE_DESIGN_GUIDE, WEBSITE_RULES } from '../../utils/websiteGuides';
@@ -272,7 +273,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
           {access && <p className="mt-2 text-[12px] text-rose-300">Your plan ended on {new Date(access.ends_at).toLocaleDateString('en-GB')}. Your store is saved; renew to edit it.</p>}
           {msg && <p className="mt-2 text-[12px] text-teal-200">{msg}</p>}
         </div>
-        <BuyPlan current={access || undefined} onPaid={() => void load()} />
+        <ShopPlanPage onPaid={() => void load()} />
       </div>
     );
   }
@@ -520,7 +521,8 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
         {tab === 'support' && <ShopSupport supportId={(store as Store & { support_code?: string }).support_code} onPlan={can('owner') && !isAdmin && forceStoreId !== 'demo-store' ? () => setTab('plan') : undefined} />}
         {tab === 'mydetails' && (forceStoreId === 'demo-store' ? <CompanyTab store={store} onSaved={() => void load()} /> : <SiteProfile userId={store.owner_id || userId} />)}
         {tab === 'rose' && <AdminBrandPage />}
-        {tab === 'plan' && <BuyPlan current={access || undefined} onPaid={() => void load()} />}
+        {/* Dec 2 2026 12:34 (owner): the same WEBSITE plan chooser as ROSE › MY PLAN (MyPlans.tsx ShopPlanPage) */}
+        {tab === 'plan' && <ShopPlanPage onPaid={() => void load()} />}
         {tab === 'company' && <CompanyTab store={store} onSaved={() => void load()} />}
         {tab === 'reports' && <ReportsWithExpenses store={store} />}
         {tab === 'expenses' && <ExpensesTab store={store} />}
