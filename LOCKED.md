@@ -270,3 +270,7 @@ Each feature lives in its own file, so changing one never breaks another.
 - src/lib/pcRoute.ts: in the ROSE Windows app (or "পিসি…") a PC job runs before the chat; ROSE says only the real result. One step → pc_control, several → pc_task.
 - pcAgent thinks with the user's own Gemini key (then Groq, then pool).
 - PcMenu: DASHBOARD is the first bar on the PC (moved out of PC).
+
+## ROSE for Windows: helper built in (LOCKED, owner Dec 2 2026 21:13)
+- Avast blocked the hidden PowerShell helper (IDP.Generic). desktop/src-tauri/src/helper.rs now does every job inside rose-desktop.exe (UI Automation, keys, screenshot); no script file. Same safety rules. Only one ROSE runs at a time (single-instance).
+- The browser zip helper (public/pc-helper) is still PowerShell; antivirus may flag it too.
