@@ -10,6 +10,11 @@
 - ✅ 2+3 PHONE: Settings = Gmail card + ROSE · BUSINESS · ADMIN · SUPPORT·POLICY·PLAN (same as the PC menu, no PC bar)
 - Same on phone and PC. Android 12.1.4 (Bank Guard fix) waits for the owner's pull + APK build.
 
+## A3. bKash merchant (owner gets it ~Dec 3)
+- Owner gives the merchant number; HE sets the bKash Checkout keys himself as Supabase secrets (BKASH_APP_KEY, BKASH_APP_SECRET, BKASH_USERNAME, BKASH_PASSWORD) — never in chat.
+- Then: edge function bkash-pay (create → execute → on success call the same approve: website plan / ROSE yearly / AI credits), PAY WITH bKash opens bKash checkout, plan turns on by itself (admin switch on). MyPlans.tsx PayBkash switches from TrxID to checkout.
+- Business auto-fill (owner Dec 2 11:50): a shop's own data (profile, logo, phone, address, couriers, Pixel, Google Analytics, products) flows into ROSE BUSINESS by itself — one SYNC FROM MY WEBSITE, nothing typed twice. Check WorkspacePage storeSynced first.
+
 ## B. Delayed since the evening (ROSE can do them next)
 4. PC CONTROL (full PC access): owner runs the helper once (F:\ROSE Studio\ROSE Helper\Start ROSE Helper.bat, Python needed) → then: commands from chat/voice to the PC ("ROSE, Chrome খোলো"), and a .exe helper without Python. Risky jobs (shutdown, close app, delete) always ask YES.
 5. ✅ Dec 2: ROSE adds tasks (with reminder), study notes and content ideas from chat/voice (save_item, LOCKED). Routine / tests from chat still to do.

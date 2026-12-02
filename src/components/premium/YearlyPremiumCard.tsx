@@ -28,7 +28,7 @@ export const YearlyPremiumCard: React.FC = () => {
 
   if (!i || (!i.on_sale && !i.active)) return null;
   const num = (m: string) => (m === 'bKash' ? pay.bkash : m === 'Nagad' ? pay.nagad : pay.rocket) || '';
-  const methods = ['bKash', 'Nagad', 'Rocket'].filter((m) => num(m));
+  const methods = ['bKash'].filter((m) => num(m)); // Dec 2 2026 (owner): bKash only for now
   const feats = (i.features || '').split('\n').map((x) => x.trim()).filter(Boolean);
 
   const trial = async () => {

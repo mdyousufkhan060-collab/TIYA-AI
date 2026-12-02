@@ -1,0 +1,202 @@
+/**
+ * MY PLAN — LOCKED (owner MD YOUSUF KHAN, Dec 2 2026 11:50 AM, approved demo). Own file.
+ * The customer's own 3 plans, the same look as admin › CUSTOMERS: ROSE PREMIUM · YEARLY · WEBSITE · AI CREDITS.
+ * Each bar shows its state by itself (FREE PLAN / 3 MONTHS · 20 DAYS LEFT / FREE KEY / PREMIUM); tap → choose and pay
+ * right under it, with the change shown before paying (old → NEW). bKash only for now (owner, Dec 2): Send Money + TrxID,
+ * the plan turns on by itself once the payment is matched (the admin's auto-payment SMS) or approved.
+ * When the bKash merchant account is ready, PAY WITH bKash opens bKash checkout (edge function bkash-pay) — see docs/PENDING.md.
+ */
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ChevronDown, ChevronRight, Crown, Globe, Sparkles } from 'lucide-react';
+import { supabase } from '../../lib/supabase';
+import { YearlyPremiumCard } from './YearlyPremiumCard';
+import { STORE_PLANS, STORE_TOTALS, type StorePlanId } from '../../utils/storePlans';
+
+type Access = { plan: string; months: number; ends_at: string; amount?: number | null } | null;
+type Pack = { id: string; name: string; price_bdt: number; months: number; voice_credits: number; text_credits: number };
+
+const day = (d?: string | null) => (d ? new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—');
+const live = (d?: string | null) => Boolean(d && new Date(d).getTime() > Date.now());
+const daysLeft = (d?: string | null) => (d ? Math.max(0, Math.ceil((new Date(d).getTime() - Date.now()) / 86400000)) : 0);
+const isLife = (d?: string | null) => Boolean(d && new Date(d).getFullYear() >= 2099);
+
+const Bar: React.FC<{ icon: React.ReactNode; color: string; title: string; info: string; chip: string; chipOn?: boolean; children: React.ReactNode; testId: string }> = ({ icon, color, title, info, chip, chipOn, children, testId }) => {
+  const [o, setO] = useState(false);
+  return (
+    <div>
+      <button type="button" onClick={() => setO(!o)} data-testid={testId} className={`flex w-full items-center gap-3 rounded-2xl border-2 bg-white p-3 text-left shadow-[0_3px_10px_rgba(15,23,42,.06)] ${o ? '' : 'border-slate-100'}`} style={o ? { borderColor: color } : undefined}>
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full text-white shadow-md" style={{ background: color }}>{icon}</span>
+        <span className="min-w-0 flex-1">
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="text-[14px] font-extrabold tracking-wide text-slate-900">{title}</span>
+            <span className={`rounded-full px-2 py-0.5 text-[9.5px] font-extrabold ${chipOn ? 'text-white' : 'bg-slate-200 text-slate-600'}`} style={chipOn ? { background: color } : undefined}>{chip}</span>
+          </span>
+          <span className="block truncate text-[11.5px] text-slate-500">{info}</span>
+        </span>
+        {o ? <ChevronDown className="h-5 w-5 shrink-0" style={{ color }} /> : <ChevronRight className="h-5 w-5 shrink-0" style={{ color }} />}
+      </button>
+      {o && <div className="mt-1.5 space-y-2 rounded-2xl border border-slate-200 bg-slate-50 p-3 text-[12px] text-slate-700">{children}</div>}
+    </div>
+  );
+};
+
+const Line: React.FC<{ k: string; v: React.ReactNode; to?: React.ReactNode }> = ({ k, v, to }) => (
+  <div className="flex items-center gap-2 border-b border-slate-200 pb-1.5 last:border-0">
+    <span className="w-24 shrink-0 text-[11px] font-bold tracking-wide text-slate-500">{k}</span>
+    <span className="min-w-0 flex-1 font-semibold text-slate-900">
+      {to != null ? <><span className="text-slate-400 line-through">{v}</span> <span className="text-slate-400">→</span> <b className="rounded bg-emerald-100 px-1.5 py-0.5 text-emerald-700">{to}</b></> : v}
+    </span>
+  </div>
+);
+
+/** bKash pay box: Send Money to the number, then the TrxID (bKash only for now) */
+const PayBkash: React.FC<{ amount: number; number: string; busy: boolean; onSend: (sender: string, trx: string) => void; msg: string }> = ({ amount, number, busy, onSend, msg }) => {
+  const [sender, setSender] = useState('');
+  const [trx, setTrx] = useState('');
+  const inp = 'h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-[13px] text-slate-900';
+  if (!number) return <p className="text-[11.5px] font-bold text-amber-700">bKash number is not set yet. Please try a little later.</p>;
+  return (
+    <div className="space-y-2 rounded-xl border-2 border-[#E2136E]/40 bg-white p-3">
+      <p className="text-[12px] text-slate-800">
+        <b className="text-[#E2136E]">bKash</b> → Send Money <b>{amount.toLocaleString('en-US')} Tk</b> to <b className="select-all font-mono text-[#E2136E]">{number}</b>, then write your number and the TrxID.
+      </p>
+      <input className={inp} value={sender} onChange={(e) => setSender(e.target.value.replace(/\D/g, '').slice(0, 11))} placeholder="Your bKash number 01XXXXXXXXX" inputMode="numeric" />
+      <input className={inp + ' font-mono uppercase'} value={trx} onChange={(e) => setTrx(e.target.value.trim())} placeholder="Transaction ID (TrxID)" />
+      <button type="button" disabled={busy || !trx} onClick={() => onSend(sender, trx)} className="h-11 w-full rounded-xl bg-[#E2136E] text-[12.5px] font-extrabold text-white disabled:opacity-50" data-testid="myplan-pay">
+        {busy ? '…' : `PAY ${amount.toLocaleString('en-US')} Tk WITH bKash`}
+      </button>
+      {msg && <p className="text-[12px] font-semibold text-slate-800">{msg}</p>}
+      <p className="text-[10.5px] text-slate-500">The plan turns on by itself as soon as the payment is matched.</p>
+    </div>
+  );
+};
+
+const WEB_MONTHS = [1, 3, 6, 9, 12];
+
+export const MyPlans: React.FC<{ email?: string | null; isAdmin?: boolean; profile: { paid_until?: string | null; premium_voice_left?: number | null; premium_text_left?: number | null } | null; onChanged?: () => void }> = ({ isAdmin = false, profile, onChanged }) => {
+  const [web, setWeb] = useState<Access>(null);
+  const [year, setYear] = useState<{ active?: boolean; status?: string; ends_at?: string; days_left?: number } | null>(null);
+  const [bkash, setBkash] = useState('');
+  const [packs, setPacks] = useState<Pack[]>([]);
+  const [totals, setTotals] = useState<Record<string, number>>(STORE_TOTALS);
+  const [lifePrice, setLifePrice] = useState(0);
+  const load = useCallback(async () => {
+    const [w, y, p, k, t, l] = await Promise.all([
+      supabase.rpc('my_website_access'),
+      supabase.rpc('app_yearly_info'),
+      supabase.rpc('get_payment_info'),
+      supabase.from('premium_plans').select('id,name,price_bdt,months,voice_credits,text_credits').eq('is_active', true).order('sort'),
+      supabase.from('store_plan_totals').select('plan,months,price'),
+      supabase.from('store_plan_prices').select('plan,monthly').eq('plan', 'lifetime').maybeSingle(),
+    ]);
+    const wa = (Array.isArray(w.data) ? w.data[0] : w.data) as Access;
+    setWeb(wa && wa.ends_at ? wa : null);
+    setYear((y.data as typeof year) || null);
+    setBkash(String((p.data as { bkash?: string } | null)?.bkash || ''));
+    setPacks((k.data as Pack[]) || []);
+    const r = (t.data as Array<{ plan: string; months: number; price: number }>) || [];
+    if (r.length) setTotals((x) => ({ ...x, ...Object.fromEntries(r.map((z) => [`${z.plan}:${z.months}`, Number(z.price)])) }));
+    setLifePrice(Number((l.data as { monthly?: number } | null)?.monthly) || 0);
+  }, []);
+  useEffect(() => { void load(); }, [load]);
+
+  // ---------- WEBSITE ----------
+  const [wPlan, setWPlan] = useState<StorePlanId>('starter');
+  const [wMonths, setWMonths] = useState(1);
+  const [wLife, setWLife] = useState(false);
+  const [wBusy, setWBusy] = useState(false);
+  const [wMsg, setWMsg] = useState('');
+  useEffect(() => { if (web && (web.plan === 'business' || web.plan === 'starter')) setWPlan(web.plan as StorePlanId); }, [web]);
+  const wPrice = wLife ? lifePrice : totals[`${wPlan}:${wMonths}`] ?? STORE_PLANS[wPlan].monthly * wMonths;
+  const wKeep = !wLife && Boolean(web && live(web.ends_at) && web.plan === wPlan && !isLife(web.ends_at));
+  const wEnds = useMemo(() => {
+    if (wLife) return 'Never (lifetime)';
+    const e = new Date(wKeep ? web!.ends_at : Date.now());
+    e.setMonth(e.getMonth() + wMonths);
+    return `${day(e.toISOString())} · ${daysLeft(e.toISOString())} days`;
+  }, [wLife, wKeep, wMonths, web]);
+  const payWeb = async (sender: string, trx: string) => {
+    setWBusy(true);
+    setWMsg('');
+    const { data, error } = await supabase.rpc('submit_store_payment', { p_plan: wLife ? 'lifetime' : wPlan, p_months: wLife ? 0 : wMonths, p_method: 'bKash', p_sender: sender, p_trx: trx });
+    setWBusy(false);
+    const r = data as { ok?: boolean; message?: string } | null;
+    setWMsg(error ? error.message : r?.message || '');
+    if (r?.ok) { void load(); onChanged?.(); }
+  };
+
+  // ---------- AI CREDITS ----------
+  const [pick, setPick] = useState<Pack | null>(null);
+  const [cBusy, setCBusy] = useState(false);
+  const [cMsg, setCMsg] = useState('');
+  const aiOn = live(profile?.paid_until) || (profile?.premium_voice_left || 0) + (profile?.premium_text_left || 0) > 0;
+  const payCredits = async (sender: string, trx: string) => {
+    if (!pick) return;
+    setCBusy(true);
+    setCMsg('');
+    const { data, error } = await supabase.rpc('submit_payment_request', { p_plan: pick.id, p_method: 'bKash', p_sender: sender, p_trx: trx });
+    setCBusy(false);
+    const r = data as { ok?: boolean; message?: string } | null;
+    setCMsg(error ? error.message : r?.message || '');
+    if (r?.ok) { void load(); onChanged?.(); }
+  };
+  const chip = (on: boolean) => `h-9 rounded-xl px-3 text-[11.5px] font-extrabold ${on ? 'bg-blue-600 text-white' : 'border border-slate-300 bg-white text-slate-700'}`;
+
+  return (
+    <div className="space-y-2" data-testid="my-plans">
+      {/* 1 · ROSE PREMIUM · YEARLY */}
+      <Bar icon={<Crown className="h-6 w-6" />} color="#db2777" testId="myplan-rose" title="ROSE PREMIUM · YEARLY"
+        chip={isAdmin ? 'ADMIN' : year?.active ? `${year.status === 'gift' ? 'FREE GIFT' : year.status === 'trial' ? 'FREE TRIAL' : 'PREMIUM'} · ${year.days_left ?? daysLeft(year.ends_at)} DAYS LEFT` : 'FREE PLAN'}
+        chipOn={isAdmin || Boolean(year?.active)}
+        info={year?.active ? `ends ${day(year.ends_at)}` : 'business features in ROSE'}>
+        <YearlyPremiumCard />
+      </Bar>
+
+      {/* 2 · WEBSITE */}
+      <Bar icon={<Globe className="h-6 w-6" />} color="#2563eb" testId="myplan-website" title="WEBSITE"
+        chip={!web ? 'NO WEBSITE' : isLife(web.ends_at) ? 'LIFETIME' : !live(web.ends_at) ? 'ENDED' : /trial/i.test(web.plan) ? `FREE TRIAL · ${daysLeft(web.ends_at)} DAYS LEFT` : `${web.months} MONTHS · ${daysLeft(web.ends_at)} DAYS LEFT`}
+        chipOn={Boolean(web && live(web.ends_at))}
+        info={web ? `${(STORE_PLANS[web.plan as StorePlanId]?.label || web.plan).toUpperCase()} · ends ${isLife(web.ends_at) ? 'never' : day(web.ends_at)}` : 'your own online shop with ROSE'}>
+        {!isLife(web?.ends_at) && (
+          <>
+            <div className="flex gap-2">
+              <button type="button" className={chip(wPlan === 'starter' && !wLife) + ' flex-1'} onClick={() => { setWPlan('starter'); setWLife(false); }}>PERSONAL · STUDENT</button>
+              <button type="button" className={chip(wPlan === 'business' && !wLife) + ' flex-1'} onClick={() => { setWPlan('business'); setWLife(false); }}>BUSINESS</button>
+            </div>
+            <div className="grid grid-cols-3 gap-1.5">
+              {WEB_MONTHS.map((m) => <button key={m} type="button" className={chip(!wLife && wMonths === m) + ' px-0'} onClick={() => { setWMonths(m); setWLife(false); }}>{m} MONTH{m > 1 ? 'S' : ''}</button>)}
+              {lifePrice > 0 && <button type="button" className={chip(wLife) + ' px-0'} onClick={() => setWLife(true)}>LIFETIME</button>}
+            </div>
+            <Line k="PLAN" v={web ? `${(STORE_PLANS[web.plan as StorePlanId]?.label || web.plan).toUpperCase()}` : 'none'} to={wLife ? 'LIFETIME WEBSITE' : `${STORE_PLANS[wPlan].label} · ${wMonths} M`} />
+            <Line k="ENDS" v={web ? day(web.ends_at) : '—'} to={wEnds} />
+            <Line k="PRICE" v="—" to={`${wPrice.toLocaleString('en-US')} Tk`} />
+            {wLife && <p className="text-[11px] font-semibold text-emerald-700">LIFETIME website: ROSE PREMIUM 1 year free is added by itself.</p>}
+            <PayBkash amount={wPrice} number={bkash} busy={wBusy} onSend={(s, t) => void payWeb(s, t)} msg={wMsg} />
+          </>
+        )}
+        {isLife(web?.ends_at) && <p className="font-semibold text-emerald-700">Lifetime website — nothing to pay.</p>}
+      </Bar>
+
+      {/* 3 · AI CREDITS */}
+      <Bar icon={<Sparkles className="h-6 w-6" />} color="#7c3aed" testId="myplan-credits" title="AI CREDITS"
+        chip={isAdmin ? 'ADMIN' : aiOn ? `PREMIUM${live(profile?.paid_until) ? ` · ${daysLeft(profile?.paid_until)} DAYS LEFT` : ''}` : 'FREE KEY'}
+        chipOn={isAdmin || aiOn}
+        info={aiOn ? `${profile?.premium_voice_left ?? 0} voice + ${profile?.premium_text_left ?? 0} text left` : 'uses your own free Gemini / Groq key'}>
+        <div className="flex flex-wrap gap-1.5">
+          {packs.map((p) => (
+            <button key={p.id} type="button" onClick={() => setPick(pick?.id === p.id ? null : p)} className={chip(pick?.id === p.id)}>
+              {p.name} · {p.price_bdt} Tk
+            </button>
+          ))}
+        </div>
+        {pick && (
+          <>
+            <Line k="CREDITS" v={`${profile?.premium_voice_left ?? 0} voice · ${profile?.premium_text_left ?? 0} text`} to={`${(profile?.premium_voice_left ?? 0) + pick.voice_credits} voice · ${(profile?.premium_text_left ?? 0) + pick.text_credits} text`} />
+            <Line k="VALID" v={live(profile?.paid_until) ? day(profile?.paid_until) : '—'} to={`${pick.months} month${pick.months > 1 ? 's' : ''}`} />
+            <PayBkash amount={pick.price_bdt} number={bkash} busy={cBusy} onSend={(s, t) => void payCredits(s, t)} msg={cMsg} />
+          </>
+        )}
+      </Bar>
+    </div>
+  );
+};

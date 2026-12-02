@@ -1,4 +1,5 @@
-import { YearlyPremiumCard } from '../premium/YearlyPremiumCard';
+import { MyPlans } from '../premium/MyPlans';
+import { AccountCard } from '../ui/AccountCard';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Gift, Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -154,10 +155,12 @@ export const PremiumPage: React.FC<PremiumPageProps> = ({ profile, isAdmin = fal
   ];
 
   return (
-    <SettingsShell title="07 PREMIUM" onBack={onBack}>
+    <SettingsShell title="MY PLAN" onBack={onBack}>
       <div className="space-y-3 pb-3">
-        {/* LOCKED (owner, Nov 30): ROSE PREMIUM · YEARLY (app features; AI still on own key / credits) */}
-        <YearlyPremiumCard />
+        {/* LOCKED (owner, Dec 2 2026 11:50 AM, approved demo): MY PLAN = the Gmail card + 3 plan bars (ROSE PREMIUM · YEARLY,
+            WEBSITE, AI CREDITS), chosen and paid with bKash right under each bar (MyPlans.tsx). The old BUY PREMIUM list is inside AI CREDITS. */}
+        <AccountCard admin={isAdmin} />
+        <MyPlans isAdmin={isAdmin} profile={profile as never} onChanged={() => onRefreshProfile?.()} />
         <p className="rounded-[4px] border border-white/[0.08] bg-[#11151E] px-3 py-2 text-[10.5px] leading-relaxed text-slate-300">
           <b className="text-amber-300">How credits work:</b> 1 typed reply = 1 text credit, 1 voice reply = 1 voice credit. If text runs out you can still talk by voice, and if voice runs out you can still type.
         </p>
@@ -202,7 +205,7 @@ export const PremiumPage: React.FC<PremiumPageProps> = ({ profile, isAdmin = fal
           </p>
         )}
 
-        {showCustomer && plans.length > 0 && (
+        {false && showCustomer && plans.length > 0 && (
           <>
             <p className="px-1 pt-1 text-[10px] font-semibold tracking-wider text-slate-400">BUY PREMIUM</p>
             <div className="space-y-1.5">
@@ -224,7 +227,7 @@ export const PremiumPage: React.FC<PremiumPageProps> = ({ profile, isAdmin = fal
           </>
         )}
 
-        {buying && (
+        {false && buying && (
           <div className="space-y-2 rounded-2xl border border-teal-500/40 bg-[#0B1A1C] p-3.5">
             <p className="text-[11px] text-slate-300">
               {buying.text_credits} text credits (typing) + {buying.voice_credits} voice credits, valid {buying.months} month
