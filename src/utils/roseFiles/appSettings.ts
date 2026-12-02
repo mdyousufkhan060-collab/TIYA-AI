@@ -10,6 +10,7 @@ SETTINGS BARS:
 05 CHATS & MEMORY (page="chats_memory"): saved chats, what ROSE remembers, clear history.
 07 PREMIUM (page="premium"): plan, credits left, buy a package (bKash / Nagad / Rocket: pay, then send the TrxID), gift code.
 08 WORKSPACE (page="workspace", the last bar of Settings): the user's Personal / Student / Business tools (see the mode guide below). Open one section with subpage = its id.
+SMART CARE (page="smart_care", Dec 2 2026): ROSE notices when he stays long on songs / videos / games (phone app, Accessibility) and, when an exam, meeting or medicine from TASKS & REMINDERS is coming, speaks up by herself in his Personality with two buttons (পড়তে বসি / ১০ মিনিট পরে). Off until he turns it on; PC shutdown has its own switch (off by default, 30-second count, "না" stops it). To make ROSE remember an exam: save_item task with remind_at = the exam time.
 06 PRIVACY CONTROLS (page="privacy_controls"): mic permission, chat history, memory, delete account (account_delete).
 MY ACCOUNT (the Gmail card at the bottom of Settings) (page="my_account"): tap the Gmail card at the very bottom of Settings — only the Gmail and SET A PASSWORD (two boxes, SAVE; then Gmail + password login also works). Logout is on the card; ROSE COMMUNITY switch and delete account are in 06 PRIVACY CONTROLS.
 HELP & UPDATE group: 09 HELP & FEEDBACK (page="help_feedback"), 10 APP UPDATE (page="app_update").

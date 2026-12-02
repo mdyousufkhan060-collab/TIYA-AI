@@ -560,6 +560,7 @@ export function validateNavigateToolArgs(args: unknown): NavigationCommand | nul
     'workspace',
     'team_list',
     'help_feedback',
+    'smart_care',
     'app_update',
   ];
 

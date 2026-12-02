@@ -10,7 +10,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   BarChart3, BookOpen, Bot, Briefcase, ChevronDown, ChevronRight, ChevronUp, Crown, FileText, FolderOpen, Globe, HelpCircle, Inbox, KeyRound,
-  LayoutDashboard, LifeBuoy, Menu, MessageCircle, Mic, Monitor, Package, Phone, RefreshCw, Settings, Shield, ShoppingCart, Store, Truck,
+  Heart, LayoutDashboard, LifeBuoy, Menu, MessageCircle, Mic, Monitor, Package, Phone, RefreshCw, Settings, Shield, ShoppingCart, Store, Truck,
 } from 'lucide-react';
 
 export type PcNode = {
@@ -133,6 +133,7 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
           st('phone_control', 'PHONE CONTROL', Phone, '#16a34a'),
           st('chats_memory', 'CHATS & MEMORY', MessageCircle, '#d97706'),
           ...(showBusiness ? [] : [st('workspace', 'MY WORK · TASKS · NOTES', FolderOpen, '#7c3aed')]),
+          st('smart_care', 'SMART CARE', Heart, '#db2777'), // Dec 2 2026 21:47 (owner OK on smart-care-demo)
           st('privacy_controls', 'PRIVACY CONTROLS', Shield, '#64748b'),
           st('app_update', 'APP UPDATE', RefreshCw, '#059669'),
       ],

@@ -97,6 +97,8 @@ import { WorkspacePage } from './components/workspace/WorkspacePage';
 import { getSpeechRecognitionLang } from './utils/transcriptBuffer';
 import { PcControlPage } from './components/desktop/PcControl';
 import { DesktopAllow } from './components/desktop/DesktopAllow';
+import { SmartCarePage } from './components/settings/SmartCarePage';
+import { startCareSync } from './lib/smartCare';
 import { PcLiteHome, PcLiteSide, usePcLight, type PcLiteNav } from './components/desktop/PcLite';
 import { PcBizMenu } from './components/desktop/PcBizMenu';
 import { DESKTOP_NAV_ITEMS, DesktopDashboard, DesktopNav, DesktopRosePanel, DesktopSideNav, DesktopTab, DesktopTeam, DesktopTopBar } from './components/desktop/DesktopHub';
@@ -293,6 +295,10 @@ export default function App() {
   // Nov 30 (owner): ROSE COMMUNITY — once a day, where ROSE runs and the city (site/RoseCommunity.tsx)
   useEffect(() => {
     if (session?.user?.id) pingCommunity();
+  }, [session?.user?.id]);
+  // 🔒 Dec 2 2026 21:47 (owner OK): SMART CARE — hand his coming tasks to the phone app; "পড়তে বসি" opens TASKS & NOTES
+  useEffect(() => {
+    if (session?.user?.id) startCareSync(() => { setActiveTab('settings'); setSettingsPage('workspace'); });
   }, [session?.user?.id]);
 
   useEffect(() => {
@@ -2915,6 +2921,9 @@ export default function App() {
             {/* LOCKED (owner, Nov 30): HELP & FEEDBACK and APP UPDATE (components/beta/BetaPages.tsx) */}
             {activeTab === 'settings' && settingsPage === 'help_feedback' && (
               <HelpFeedbackPage onBack={() => { setSettingsPage('hub'); setSettingsSubpage(null); }} />
+            )}
+            {activeTab === 'settings' && settingsPage === 'smart_care' && (
+              <SmartCarePage onBack={() => { setSettingsPage('hub'); setSettingsSubpage(null); }} />
             )}
             {activeTab === 'settings' && settingsPage === 'app_update' && (
               <AppUpdatePage onBack={() => { setSettingsPage('hub'); setSettingsSubpage(null); }} />

@@ -305,7 +305,8 @@ export type SettingsPageId =
   | 'workspace'
   | 'team_list'
   | 'help_feedback'
-  | 'app_update';
+  | 'app_update'
+  | 'smart_care';
 
 export interface UserProfile {
   id: string;

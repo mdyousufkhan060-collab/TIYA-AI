@@ -277,3 +277,6 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## No ROSE folder in Settings (LOCKED, owner OK Dec 2 2026 21:47 on settings-flat-demo)
 - PcMenu buildMenuTree: ABOUT & GUIDE … APP UPDATE stand one by one (phone + PC, every mode). BUSINESS / ADMIN / SUPPORT stay folders.
+
+## SMART CARE web side (LOCKED, owner OK Dec 2 2026 21:47)
+- Settings › SMART CARE (components/settings/SmartCarePage.tsx, page "smart_care"); lib/smartCare.ts sends care_set to the ROSE Android app every 10 min; "পড়তে বসি" opens WORKSPACE. PC part (watch the window, 30 s shutdown count) is next.
