@@ -20,7 +20,7 @@ type Cust = {
   id: string; email: string; name: string | null; avatar: string | null; mode: string | null; created_at: string; last_seen_at: string | null;
   blocked: boolean; ai_paused: boolean; voice_left: number; text_left: number; paid_until: string | null; plan: string | null; ai_gemini?: boolean; ai_groq?: boolean;
   website: { plan: string; ends_at: string; months: number; starts_at?: string; amount?: number | null; trial_used?: boolean; stores_limit?: number; products_limit?: number; staff_limit?: number } | null; stores: Store[];
-  yearly: { status: string | null; ends_at: string | null } | null;
+  yearly: { status: string | null; ends_at: string | null; source?: string | null } | null;
   business: { name: string | null; logo: string | null; city: string | null } | null;
 };
 type Plan = { name: string; price_bdt: number; months: number; voice_credits: number; text_credits: number };
@@ -160,7 +160,8 @@ const daysLeft = (d?: string | null) => (d ? Math.max(0, Math.ceil((new Date(d).
 
 /** Dec 2 9:39 AM (owner): give or extend a website plan right under the Gmail — pick plan + months, GIVE; it adds to the
  *  days they still have (same plan), and their ROSE / shop admin shows it after a refresh. Same table as 4.2 (website_access). */
-const WEB_MONTHS = [1, 2, 3, 6, 9, 12];
+const WEB_MONTHS = [1, 2, 3, 6, 9, 12, 24];
+const isLifetime = (d?: string | null) => Boolean(d && new Date(d).getFullYear() >= 2099);
 const GiveWebsite: React.FC<{ c: Cust; onDone: () => void }> = ({ c, onDone }) => {
   const cur = c.website;
   const [plan, setPlan] = useState<StorePlanId>(cur && cur.plan === 'business' ? 'business' : 'starter');
@@ -169,52 +170,75 @@ const GiveWebsite: React.FC<{ c: Cust; onDone: () => void }> = ({ c, onDone }) =
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [totals, setTotals] = useState<Record<string, number>>(STORE_TOTALS);
+  const [show, setShow] = useState(!cur || !live(cur.ends_at));
+  const [life, setLife] = useState(false);
+  const [lifePrice, setLifePrice] = useState(0);
+  useEffect(() => {
+    void supabase.from('store_plan_prices').select('plan,monthly').eq('plan', 'lifetime').maybeSingle().then(({ data }) => setLifePrice(Number((data as { monthly?: number } | null)?.monthly) || 0));
+  }, []);
   useEffect(() => {
     void supabase.from('store_plan_totals').select('plan,months,price').then(({ data }) => {
       const r = (data as Array<{ plan: string; months: number; price: number }>) || [];
       if (r.length) setTotals((x) => ({ ...x, ...Object.fromEntries(r.map((y) => [`${y.plan}:${y.months}`, Number(y.price)])) }));
     });
   }, []);
-  const auto = totals[`${plan}:${months}`] ?? STORE_PLANS[plan].monthly * months;
-  const keep = Boolean(cur && live(cur.ends_at) && cur.plan === plan);
+  const auto = life ? lifePrice : totals[`${plan}:${months}`] ?? STORE_PLANS[plan].monthly * months;
+  const keep = !life && Boolean(cur && live(cur.ends_at) && cur.plan === plan && !isLifetime(cur.ends_at));
   const give = async (trial = false) => {
     const pl: StorePlanId = trial ? 'trial' : plan;
     const p = STORE_PLANS[pl];
     const base = !trial && keep ? new Date(cur!.ends_at) : new Date();
     const ends = new Date(base);
     if (trial) ends.setDate(ends.getDate() + TRIAL_DAYS);
+    else if (life) ends.setTime(Date.UTC(2099, 11, 31));
     else ends.setMonth(ends.getMonth() + months);
-    if (!window.confirm(`${c.email}\n${p.label} · ${trial ? TRIAL_DAYS + ' days' : months + ' month(s)'}${keep && !trial ? ' (added to the days left)' : ''}\nEnds ${day(ends.toISOString())}${trial ? '' : ' · ' + (Number(paid) || auto) + ' Tk'}\n\nGIVE?`)) return;
+    if (!window.confirm(`${c.email}\n${p.label} · ${trial ? TRIAL_DAYS + ' days' : life ? 'LIFETIME (+ ROSE PREMIUM free by itself)' : months + ' month(s)'}${keep && !trial ? ' (added to the days left)' : ''}${life ? '' : '\nEnds ' + day(ends.toISOString())}${trial ? '' : ' · ' + (Number(paid) || auto) + ' Tk'}\n\nGIVE?`)) return;
     setBusy(true);
     const { data: u } = await supabase.auth.getUser();
     const { error } = await supabase.from('website_access').upsert({
-      email: c.email.toLowerCase(), plan: pl, months: trial ? 0 : keep ? (cur!.months || 0) + months : months,
+      email: c.email.toLowerCase(), plan: pl, months: trial || life ? 0 : keep ? (cur!.months || 0) + months : months,
       stores_limit: p.stores, products_limit: p.products, storage_gb: p.storageGb, staff_limit: p.staff,
       ...(keep && !trial ? {} : { starts_at: new Date().toISOString() }),
       ends_at: ends.toISOString(), trial_used: true, amount: trial ? 0 : Number(paid) || auto,
       granted_by: u.user?.id ?? null, updated_at: new Date().toISOString(),
     });
     setBusy(false);
-    setMsg(error ? error.message : `Done: ${p.label} until ${day(ends.toISOString())}.`);
+    setMsg(error ? error.message : life ? `Done: LIFETIME website. ROSE PREMIUM free is added by itself.` : `Done: ${p.label} until ${day(ends.toISOString())}.`);
+    if (!error) setShow(false);
     if (!error) onDone();
   };
   const chip = (on: boolean) => `h-9 rounded-xl px-3 text-[11.5px] font-extrabold ${on ? 'bg-blue-600 text-white' : 'border border-slate-300 bg-white text-slate-700'}`;
+  // Dec 2 9:46 AM (owner): tidy — a running plan shows one button at the bottom; a FREE / no plan shows the choices open
+  if (!show)
+    return (
+      <>
+        <button type="button" onClick={() => setShow(true)} data-testid="cust-add-months" className="h-11 w-full rounded-xl border-2 border-blue-600 bg-white text-[12px] font-extrabold text-blue-700">
+          + ADD MONTHS · LIFETIME
+        </button>
+        {msg && <p className="text-[11.5px] font-semibold text-slate-700">{msg}</p>}
+      </>
+    );
   return (
     <div className="space-y-2 rounded-xl border-2 border-blue-200 bg-white p-3" data-testid="cust-give-website">
-      <p className="text-[11px] font-extrabold tracking-wide text-blue-700">{cur && live(cur.ends_at) ? 'ADD MORE MONTHS' : 'GIVE A WEBSITE PLAN'}</p>
+      <div className="flex items-center">
+        <p className="flex-1 text-[11px] font-extrabold tracking-wide text-blue-700">{cur && live(cur.ends_at) ? 'ADD MORE MONTHS' : 'GIVE A WEBSITE PLAN'}</p>
+        {cur && live(cur.ends_at) && <button type="button" onClick={() => setShow(false)} className="text-[11px] font-bold text-slate-500">CLOSE ✕</button>}
+      </div>
       <div className="flex gap-2">
         <button type="button" className={chip(plan === 'starter') + ' flex-1'} onClick={() => setPlan('starter')}>PERSONAL · STUDENT</button>
         <button type="button" className={chip(plan === 'business') + ' flex-1'} onClick={() => setPlan('business')}>BUSINESS</button>
       </div>
-      <div className="grid grid-cols-6 gap-1.5">
-        {WEB_MONTHS.map((m) => <button key={m} type="button" className={chip(months === m) + ' px-0'} onClick={() => { setMonths(m); setPaid(''); }}>{m}M</button>)}
+      <div className="grid grid-cols-4 gap-1.5">
+        {WEB_MONTHS.map((m) => <button key={m} type="button" className={chip(!life && months === m) + ' px-0'} onClick={() => { setMonths(m); setLife(false); setPaid(''); }}>{m}M</button>)}
+        <button type="button" data-testid="cust-lifetime" className={chip(life) + ' px-0'} onClick={() => { setLife(true); setPaid(''); }}>LIFETIME</button>
       </div>
+      {life && <p className="rounded-lg bg-emerald-50 px-2 py-1.5 text-[11px] font-semibold text-emerald-700">LIFETIME website → ROSE PREMIUM 1 year free is added by itself (no extra step).</p>}
       <div className="flex items-center gap-2">
         <span className="text-[11px] font-bold text-slate-500">PAID Tk</span>
         <input value={paid} onChange={(e) => setPaid(e.target.value.replace(/[^0-9]/g, ''))} placeholder={String(auto)} inputMode="numeric" className="h-9 min-w-0 flex-1 rounded-lg border border-slate-300 px-2 text-[13px] font-bold text-slate-900" />
       </div>
       <button type="button" disabled={busy} onClick={() => void give()} className="h-11 w-full rounded-xl bg-blue-600 text-[12.5px] font-extrabold text-white disabled:opacity-50">
-        {busy ? '…' : `${keep ? 'ADD' : 'GIVE'} ${months} MONTH${months > 1 ? 'S' : ''} · ${Number(paid) || auto} Tk`}
+        {busy ? '…' : life ? `GIVE LIFETIME · ${Number(paid) || auto} Tk` : `${keep ? 'ADD' : 'GIVE'} ${months} MONTH${months > 1 ? 'S' : ''} · ${Number(paid) || auto} Tk`}
       </button>
       {!cur && <button type="button" disabled={busy} onClick={() => void give(true)} className="h-9 w-full rounded-xl border border-blue-300 text-[11.5px] font-extrabold text-blue-700">GIVE {TRIAL_DAYS}-DAY FREE TRIAL</button>}
       {msg && <p className="text-[11.5px] font-semibold text-slate-700">{msg}</p>}
@@ -297,7 +321,7 @@ const CustomerCard: React.FC<{
           {/* 1 · ROSE APP: which mode they use, ROSE BUSINESS yearly plan, login */}
           <PlanBar icon={<Crown className="h-6 w-6" />} color="#db2777" testId="cust-rose-bar"
             title={`ROSE · ${(c.mode || 'not chosen').toUpperCase()}`}
-            chip={yearTaken ? (c.yearly?.status === 'off' ? 'OFF' : live(c.yearly?.ends_at) ? `BUSINESS · ${daysLeft(c.yearly?.ends_at)}D LEFT` : 'ENDED') : 'FREE PLAN'} chipOn={year}
+            chip={yearTaken ? (c.yearly?.status === 'off' ? 'OFF' : live(c.yearly?.ends_at) ? `${c.yearly?.source === 'lifetime' ? 'FREE 1 YEAR · LIFETIME' : 'PREMIUM'} · ${daysLeft(c.yearly?.ends_at)}D LEFT` : 'ENDED') : 'FREE PLAN'} chipOn={year}
             info={`${c.blocked ? 'LOGIN BLOCKED · ' : ''}last seen ${day(c.last_seen_at)}`}>
             {/* Dec 2 9:39 AM (owner): change their mode from here (Personal → Business etc.); Business can also get 1 year */}
             <div className="space-y-1">
@@ -310,7 +334,7 @@ const CustomerCard: React.FC<{
               </div>
             </div>
             <Line k="ACCOUNT LOGIN" v={c.blocked ? 'Blocked' : 'Can sign in'} right={<Switch on={!c.blocked} busy={busy === c.id + 'login'} onChange={(v) => void flip(c, 'login', v)} testId="cust-login" />} />
-            <Line k="ROSE BUSINESS" v={yearTaken ? `${c.yearly?.status === 'off' ? 'OFF' : live(c.yearly?.ends_at) ? 'Paid · 1 year' : 'Ended'} · ends ${day(c.yearly?.ends_at)}` : 'FREE PLAN (not taken)'}
+            <Line k="ROSE BUSINESS" v={yearTaken ? `${c.yearly?.status === 'off' ? 'OFF' : live(c.yearly?.ends_at) ? (c.yearly?.source === 'lifetime' ? 'Free 1 year (lifetime website gift)' : 'Premium · 1 year') : 'Ended'} · ends ${day(c.yearly?.ends_at)}` : 'FREE PLAN (not taken)'}
               right={yearTaken && live(c.yearly?.ends_at) ? <Switch on={c.yearly?.status !== 'off'} busy={busy === c.id + 'yearly'} onChange={(v) => void flip(c, 'yearly', v)} testId="cust-yearly" /> : undefined} />
             <div className="flex gap-2 pt-1">
               <button type="button" onClick={() => void giveYear(c)} className="h-10 flex-1 rounded-xl bg-pink-600 text-[11.5px] font-extrabold text-white">GIVE 1 YEAR</button>
@@ -320,14 +344,14 @@ const CustomerCard: React.FC<{
           {/* 2 · WEBSITE: its plan here (never opens their website) */}
           <PlanBar icon={<Globe className="h-6 w-6" />} color="#2563eb" testId="cust-website-bar"
             title="WEBSITE"
-            chip={!web ? 'NO WEBSITE' : c.website ? (!live(c.website.ends_at) ? 'ENDED' : /trial/i.test(c.website.plan) ? 'FREE TRIAL' : `${c.website.months} MONTHS · ${String(c.website.plan).toUpperCase()}`) : 'NO PLAN'}
+            chip={!web ? 'NO WEBSITE' : c.website ? (isLifetime(c.website.ends_at) ? 'LIFETIME' : !live(c.website.ends_at) ? 'ENDED' : /trial/i.test(c.website.plan) ? 'FREE TRIAL' : `${c.website.months} MONTHS · ${String(c.website.plan).toUpperCase()}`) : 'NO PLAN'}
             chipOn={Boolean(c.website && live(c.website.ends_at))}
             info={c.stores.length ? c.stores.map((s) => `${s.domain || s.slug + '.myrosebd.com'}${s.suspended ? ' (OFF)' : ''}`).join(', ') : web ? 'no shop yet' : 'not taken'}>
             {c.website ? (
               <>
-                <Line k="PLAN" v={`${String(c.website.plan).toUpperCase()} · ${c.website.months} months`} />
+                <Line k="PLAN" v={isLifetime(c.website.ends_at) ? `${String(c.website.plan).toUpperCase()} · LIFETIME` : `${String(c.website.plan).toUpperCase()} · ${c.website.months} months`} />
                 <Line k="STARTED" v={day(c.website.starts_at)} />
-                <Line k="ENDS" v={`${day(c.website.ends_at)} · ${daysLeft(c.website.ends_at)} days left`} />
+                <Line k="ENDS" v={isLifetime(c.website.ends_at) ? 'Never (lifetime)' : `${day(c.website.ends_at)} · ${daysLeft(c.website.ends_at)} days left`} />
                 <Line k="PAID" v={c.website.amount ? `${c.website.amount} Tk` : 'Free (trial / gift)'} />
                 <Line k="LIMITS" v={`${c.website.stores_limit ?? '—'} shops · ${c.website.staff_limit ?? '—'} staff`} />
               </>
