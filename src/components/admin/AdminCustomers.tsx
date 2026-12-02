@@ -10,6 +10,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, Crown, Globe, Loader2, LogIn, Menu, Search, Sparkles, Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { AskHost, askType, askYes, tell } from './AskDialog';
 import { STORE_PLANS, STORE_TOTALS, TRIAL_DAYS, type StorePlanId } from '../../utils/storePlans';
 
 export const VOICE_RATE_TK = 1.1; // owner, Dec 2 2026
@@ -88,7 +89,7 @@ const GiveCredits: React.FC<{ c: Cust; plans: Plan[]; onDone: () => void; onPrev
     const v = Math.max(0, Math.floor(Number(voice) || 0));
     const t = Math.max(0, Math.floor(Number(text) || 0));
     if (!v && !t) return setMsg('Write voice or text credits.');
-    if (!window.confirm(`Give ${v} voice + ${t} text (${months} month) to ${c.email} for ${price || 0} Tk?`)) return;
+    if (!await askYes(`Give ${v} voice + ${t} text (${months} month) to ${c.email} for ${price || 0} Tk?`)) return;
     setBusy(true);
     setMsg('');
     const { error } = await supabase.rpc('admin_grant_premium', { p_user: c.id, p_months: months, p_voice: v, p_text: t, p_amount: Number(price) || 0, p_method: 'Admin', p_trx: null, p_note: pick === 'custom' ? 'CUSTOMERS · custom' : `CUSTOMERS · ${pick}` });
@@ -223,7 +224,7 @@ const GiveWebsite: React.FC<{ c: Cust; onDone: () => void; onPreview?: (p: WebPr
     if (trial) ends.setDate(ends.getDate() + TRIAL_DAYS);
     else if (life) ends.setTime(Date.UTC(2099, 11, 31));
     else ends.setMonth(ends.getMonth() + months);
-    if (!window.confirm(`${c.email}\n${p.label} · ${trial ? TRIAL_DAYS + ' days' : life ? 'LIFETIME (+ ROSE PREMIUM free by itself)' : months + ' month(s)'}${keep && !trial ? ' (added to the days left)' : ''}${life ? '' : '\nEnds ' + day(ends.toISOString())}${trial ? '' : ' · ' + (Number(paid) || auto) + ' Tk'}\n\nGIVE?`)) return;
+    if (!await askYes(`${c.email}\n${p.label} · ${trial ? TRIAL_DAYS + ' days' : life ? 'LIFETIME (+ ROSE PREMIUM free by itself)' : months + ' month(s)'}${keep && !trial ? ' (added to the days left)' : ''}${life ? '' : '\nEnds ' + day(ends.toISOString())}${trial ? '' : ' · ' + (Number(paid) || auto) + ' Tk'}\n\nGIVE?`)) return;
     setBusy(true);
     const { data: u } = await supabase.auth.getUser();
     const { error } = await supabase.from('website_access').upsert({
@@ -299,24 +300,24 @@ const CustomerCard: React.FC<{
   const [aiPrev, setAiPrev] = useState<CreditPrev>(null);
   const setMode = async (m: string) => {
     if (m === c.mode) return;
-    if (!window.confirm(`${c.email}: change ROSE to ${m.toUpperCase()}?`)) return;
+    if (!await askYes(`${c.email}: change ROSE to ${m.toUpperCase()}?`)) return;
     setModeBusy(true);
     const { data, error } = await supabase.rpc('admin_set_account_mode', { p_user: c.id, p_mode: m });
     setModeBusy(false);
     const d = data as { ok?: boolean; error?: string } | null;
-    if (error || !d?.ok) return window.alert(error?.message || d?.error || 'Could not change');
-    if (m === 'business' && !year && window.confirm('Also give ROSE BUSINESS · 1 YEAR (premium)?')) await giveYear(c);
+    if (error || !d?.ok) return void tell(error?.message || d?.error || 'Could not change');
+    if (m === 'business' && !year && await askYes('Also give ROSE BUSINESS · 1 YEAR (premium)?')) await giveYear(c);
     reload();
   };
   const del = async () => {
     setMenu(false);
-    const typed = window.prompt(`DELETE ${c.email} from the server and everywhere (ROSE, website, credits, chats)? This cannot be undone.\n\nType the Gmail to confirm:`);
+    const typed = await askType(`DELETE ${c.email} from the server and everywhere (ROSE, website, credits, chats)?\nThis cannot be undone. If they sign in again later, they come back as a new Gmail.\n\nType the Gmail to confirm:`, c.email);
     if (!typed) return;
     setDelBusy(true);
     const { data, error } = await supabase.rpc('admin_delete_customer', { p_user: c.id, p_email_confirm: typed });
     setDelBusy(false);
     const d = data as { ok?: boolean; message?: string } | null;
-    if (error || !d?.ok) return window.alert(error?.message || d?.message || 'Could not delete');
+    if (error || !d?.ok) return void tell(error?.message || d?.message || 'Could not delete');
     onDeleted(`${c.email} deleted from the server.`);
   };
   const item = 'flex w-full items-center gap-2 px-3 py-2.5 text-left text-[12.5px] font-bold text-slate-800 hover:bg-slate-100';
@@ -449,7 +450,7 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
   }, [q, load]);
 
   const flip = async (c: Cust, part: 'login' | 'credits' | 'website' | 'yearly', on: boolean) => {
-    if (!on && !window.confirm(`Turn OFF ${part === 'login' ? 'ACCOUNT LOGIN (they are signed out)' : part === 'credits' ? 'AI CREDITS' : part === 'website' ? 'their WEBSITE' : 'ROSE BUSINESS'} for ${c.email}?`)) return;
+    if (!on && !await askYes(`Turn OFF ${part === 'login' ? 'ACCOUNT LOGIN (they are signed out)' : part === 'credits' ? 'AI CREDITS' : part === 'website' ? 'their WEBSITE' : 'ROSE BUSINESS'} for ${c.email}?`)) return;
     setBusy(c.id + part);
     const { data, error } = await supabase.rpc('admin_customer_switch', { p_user: c.id, p_part: part, p_on: on });
     setBusy('');
@@ -457,7 +458,7 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
     void load(q);
   };
   const giveYear = async (c: Cust) => {
-    if (!window.confirm(`Give ROSE BUSINESS for 1 year to ${c.email}?`)) return;
+    if (!await askYes(`Give ROSE BUSINESS for 1 year to ${c.email}?`)) return;
     setBusy(c.id + 'yearly');
     const { error } = await supabase.rpc('admin_app_yearly_grant', { p_email: c.email, p_months: 12, p_note: 'CUSTOMERS' });
     setBusy('');
@@ -467,6 +468,7 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
 
   return (
     <div className="space-y-3">
+      <AskHost />
       <div className="relative">
         <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search: Gmail · name · phone · order no · support ID" data-testid="customers-search"
