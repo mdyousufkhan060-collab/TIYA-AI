@@ -329,6 +329,11 @@
   .psec .pbtns { margin-top: 12px; }
   .hil { margin: 8px 0 0; padding-left: 18px; color: #334155; font-size: 14px; line-height: 1.6; }
   .prow { padding: 0 14px; } .prow a { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid #f1f5f9; color: #111827; }
+  .pacc { border-bottom: 1px solid #f1f5f9; } .pacc:last-child { border-bottom: 0; }
+  .pah { display: flex; width: 100%; gap: 12px; align-items: flex-start; padding: 12px 0; border: 0; background: none; text-align: left; color: #111827; font: inherit; cursor: pointer; }
+  .pah i { font-style: normal; font-size: 19px; width: 24px; text-align: center; } .pah span { flex: 1; min-width: 0; } .pah b { display: block; font-size: 14px; } .pah small { color: #64748b; font-size: 12.5px; }
+  .pah u { text-decoration: none; color: #94a3b8; font-size: 18px; transition: transform .2s; } .pacc.on .pah u { transform: rotate(180deg); color: var(--c); }
+  .pab { white-space: pre-line; font-size: 13.5px; line-height: 1.6; color: #334155; background: #f8fafc; border-left: 3px solid var(--c); padding: 10px 12px; margin: 0 0 12px 36px; }
   .prow a:last-child { border-bottom: 0; } .prow i { font-style: normal; font-size: 19px; width: 24px; text-align: center; }
   .prow span { flex: 1; min-width: 0; } .prow b { display: block; font-size: 14px; } .prow small { color: #64748b; font-size: 12.5px; } .prow u { text-decoration: none; color: #94a3b8; font-size: 18px; }
   .ldesc { font-size: 14.5px; line-height: 1.65; color: #334155; max-height: 9.9em; overflow: hidden; position: relative; }
@@ -873,7 +878,9 @@ function start(S, P, liveId) {
     if (i >= 0) st.wish.splice(i, 1); else st.wish.push(pid);
     save(); toast(i >= 0 ? 'Removed from wishlist' : 'Saved to wishlist');
   }
-  window.__rose = { add: addCart, wish: toggleWish, toast: toast, share: function (i) {
+  window.__rose = { add: addCart, wish: toggleWish, toast: toast,
+  acc: function (btn) { var box = btn.parentNode, open = !box.classList.contains('on'); [].forEach.call(box.parentNode.querySelectorAll('.pacc'), function (x) { x.classList.remove('on'); x.querySelector('.pab').hidden = true; }); if (open) { box.classList.add('on'); box.querySelector('.pab').hidden = false; } },
+  share: function (i) {
     var pr = P[i], u = location.href;
     if (navigator.share) navigator.share({ title: pr ? pr.name : document.title, url: u }).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { toast('Link copied'); }, function () { toast(u); });
@@ -1287,6 +1294,8 @@ function start(S, P, liveId) {
     // search or Home › line on phones) with ‹ back, share, Item n/N and ♡ on it; name, stars, red offer price,
     // highlights; photos; size (+kg) and quantity; Delivery / Return / Security rows; Description (See more),
     // details, size chart; reviews (write with up to 2 photos, list with photos); same-category and other-category products.
+    // Dec 2 2026 17:05 (owner): Delivery / Return / Security open right under the row; opening one closes the other
+    var prow = function (k, ic, head) { var pg = PAGES[k] || ['', '']; return '<div class="pacc" data-k="' + k + '"><button type="button" class="pah" onclick="__rose.acc(this)"><i>' + ic + '</i><span>' + head + '</span><u>⌄</u></button><div class="pab" hidden>' + esc(pg[1]) + '</div></div>'; };
     var gl = gallery(p).split('<!--TH-->');
     var wsh = st.wish.indexOf(p.id) >= 0;
     var hi = (/\n/.test(short(p)) ? short(p).split(/\n/) : short(p).split(/\.\s+/)).map(function (x) { return x.replace(/^[•\-\s]+/, '').trim(); }).filter(Boolean);
@@ -1317,9 +1326,9 @@ function start(S, P, liveId) {
       '<button class="linkb" onclick="__rose.wish(' + p.id + ');route()">' + (st.wish.indexOf(p.id) >= 0 ? '❤️ Saved' : '🤍 Save to wishlist') + '</button>' +
       '</div>' +
       '<div class="psec prow">' +
-        '<a href="#/page/delivery"><i>🚚</i><span><b>' + (LANG === 'bn' ? 'ডেলিভারি' : 'Delivery') + ': ' + t('inside') + ' ৳' + DIN + ' · ' + t('outside') + ' ৳' + DOUT + '</b><small>💵 Cash on delivery · ' + t('upTo1') + ' · +৳' + DKIN + '/' + DKOUT + ' ' + t('perKg') + '</small></span><u>›</u></a>' +
-        '<a href="#/page/return"><i>↩</i><span><b>Return &amp; refund policy</b></span><u>›</u></a>' +
-        '<a href="#/page/privacy"><i>🛡</i><span><b>Security &amp; Privacy</b><small>' + (LANG === 'bn' ? 'আপনার তথ্য শুধু এই দোকানের কাছে থাকে' : 'Your details stay only with this shop') + '</small></span><u>›</u></a>' +
+        prow('delivery', '🚚', '<b>' + (LANG === 'bn' ? 'ডেলিভারি' : 'Delivery') + ': ' + t('inside') + ' ৳' + DIN + ' · ' + t('outside') + ' ৳' + DOUT + '</b><small>💵 Cash on delivery · ' + t('upTo1') + ' · +৳' + DKIN + '/' + DKOUT + ' ' + t('perKg') + '</small>') +
+        prow('return', '↩', '<b>Return &amp; refund policy</b>') +
+        prow('privacy', '🛡', '<b>Security &amp; Privacy</b><small>' + (LANG === 'bn' ? 'আপনার তথ্য শুধু এই দোকানের কাছে থাকে' : 'Your details stay only with this shop') + '</small>') +
       '</div>' +
       '<div class="psec"><div class="sh"><b>' + (LANG === 'bn' ? 'বিবরণ' : 'Description') + '</b></div><div class="ldesc" id="lDesc">' + lg + '</div>' +
         '<button class="morebtn" onclick="var d=document.getElementById(\'lDesc\');d.classList.toggle(\'open\');this.textContent=d.classList.contains(\'open\')?\'See less ⌃\':\'See more ⌄\'">See more ⌄</button>' +
