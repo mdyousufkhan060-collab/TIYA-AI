@@ -8,7 +8,7 @@
  * (ORDER MANAGEMENT, PRODUCT MANAGEMENT…), each item one plain line: small icon + full name (+ small tag), square corners.
  */
 import React from 'react';
-import { Bot, CreditCard, Crown, Eye, FileText, FolderOpen, Globe, Headphones, LayoutDashboard, LineChart, MessageCircle, Package, Palette, Printer, Receipt, Search, ShieldAlert, Sparkles, Star, Tag, Truck, UserCog, Users } from 'lucide-react';
+import { Bot, ChevronRight, CreditCard, Crown, Eye, FileText, FolderOpen, Globe, Headphones, LayoutDashboard, LineChart, MessageCircle, Package, Palette, Printer, Receipt, Search, ShieldAlert, Sparkles, Star, Tag, Truck, UserCog, Users } from 'lucide-react';
 
 export const MENU_BG = '#1b3a6b';
 
@@ -35,7 +35,7 @@ export function AdminMenuSearch({ value, onChange }: { value: string; onChange: 
   return (
     <label style={{ display: 'flex', alignItems: 'center', gap: 8, border: '1px solid #4b6a9c', background: '#24467d', padding: '0 10px', height: 38, marginBottom: 6 }}>
       <Search size={15} color="#94a3b8" />
-      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder="Search menu…" data-testid="menu-search"
+      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder="Search menu…" data-testid="menu-search" className="menu-search-in"
         style={{ flex: 1, minWidth: 0, background: 'transparent', border: 0, outline: 'none', color: '#fff', fontSize: 13 }} />
     </label>
   );
@@ -52,18 +52,22 @@ const SHOP_ICONS: Array<[RegExp, React.ElementType]> = [
   [/TRACKING|PIXEL/, LineChart], [/SEO/, Search], [/STAFF/, UserCog], [/DOMAIN/, Globe], [/REPORT/, FileText], [/VISITOR/, Eye],
   [/ASK ROSE/, Sparkles], [/SUPPORT/, Headphones],
 ];
+// Dec 2 2026 14:23 (owner OK): every item is its own square BAR (box, border, small gap, ›); the open one is a white bar
+// with a green left edge
 export function AdminMenuBar({ icon, title, tag, on, onClick, testId }: { n?: number; icon: string; title: string; color?: string; tag?: string; on: boolean; onClick: () => void; testId?: string }) {
   const T = title.toUpperCase();
   const Icon = SHOP_ICONS.find(([re]) => re.test(T))?.[1];
   return (
     <button type="button" onClick={onClick} data-testid={testId}
-      style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '9px 10px', textAlign: 'left', background: on ? '#24467d' : 'transparent',
-        borderLeft: `3px solid ${on ? '#86efac' : 'transparent'}`, color: on ? '#86efac' : '#e2e8f0', fontSize: 14, fontWeight: on ? 700 : 500 }}>
-      <span style={{ width: 18, flexShrink: 0, display: 'grid', placeItems: 'center', color: on ? '#86efac' : '#cbd5e1' }}>
+      style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '9px 10px', marginBottom: 5, textAlign: 'left',
+        background: on ? '#ffffff' : '#24467d', border: `1px solid ${on ? '#ffffff' : '#3a5f99'}`, borderLeft: `3px solid ${on ? '#059669' : '#3a5f99'}`,
+        color: on ? '#0f172a' : '#e2e8f0', fontSize: 14, fontWeight: on ? 700 : 500 }}>
+      <span style={{ width: 18, flexShrink: 0, display: 'grid', placeItems: 'center', color: on ? '#059669' : '#cbd5e1' }}>
         {Icon ? <Icon size={17} strokeWidth={2} /> : <span style={{ fontSize: 15 }}>{icon}</span>}
       </span>
       <span style={{ minWidth: 0, flex: 1, lineHeight: 1.2 }}>{title}</span>
-      {tag && <span style={{ flexShrink: 0, fontSize: 9.5, fontWeight: 700, letterSpacing: '0.06em', padding: '1px 6px', border: '1px solid #4b6a9c', color: '#cbd5e1' }}>{tag}</span>}
+      {tag && <span style={{ flexShrink: 0, fontSize: 9.5, fontWeight: 700, letterSpacing: '0.06em', padding: '1px 6px', border: `1px solid ${on ? '#94a3b8' : '#5b7bb0'}`, color: on ? '#0f172a' : '#cbd5e1' }}>{tag}</span>}
+      <ChevronRight size={16} style={{ flexShrink: 0, color: on ? '#059669' : '#93a9cc' }} />
     </button>
   );
 }
