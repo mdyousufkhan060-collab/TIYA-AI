@@ -208,3 +208,13 @@ Each feature lives in its own file, so changing one never breaks another.
 ## ROSE picture on the APK page + share previews (owner OK Dec 2 2026, 15:19) — LOCKED
 - BetaPage.tsx: ROSE's picture (/tiya-home.jpg) on top. public/share/rose-apk.jpg (1200×630) = share picture.
 - /beta for link-preview bots (Facebook, WhatsApp, Telegram…) → public/share/beta.html (vercel.json rewrite by user-agent); /guide/apk.html og:image = the same picture.
+
+## Shop look update — name, gaps, footer bars, POLICIES (owner OK, Dec 2 2026 16:38)
+- public/demos/store.html (every shop: demos, live shops, new shops): shop name in CAPITALS, bold, leaning (#logoName);
+  thin 5–6px white gaps on phones; bottom bar without Offers (Home · Categories · Cart · Account); footer = logo alone
+  (plain one-colour background made see-through by cutBg), WhatsApp | e-mail side by side, official Facebook ·
+  Instagram · YouTube · TikTok logos in that order, SHOP / HELP & POLICIES / WE ACCEPT bars that open, address + ©
+  at the bottom; product page + checkout link to Delivery & Return pages.
+- src/components/workspace/StorePolicies.tsx: ADMIN › SHOP INFO › POLICIES (delivery, return, about, privacy, terms)
+  saved in stores.policies; inside CompanyTab, so it is the same in the demo admin, shop admins and ROSE.
+- supabase/functions/guide-bundle: joins a guide's voice files into one download (for making guide videos).

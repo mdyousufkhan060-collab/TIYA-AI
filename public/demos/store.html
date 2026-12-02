@@ -170,6 +170,41 @@
   .look2 .f2 .copy { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-top: 1px solid #1f2937; margin-top: 16px; padding-top: 12px; color: #9ca3af; font-size: 12.5px; }
   .look2 .f2 .copy a { color: #c4b5fd; font-weight: 700; }
   .look2 #foot { display: none !important; }
+  /* LOCKED (owner OK, Dec 2 2026 16:38): shop name in CAPITALS, bold, leaning; thin white gaps on the phone (no wide
+     side margins); footer = logo alone (no box), WhatsApp | e-mail side by side, official Facebook · Instagram ·
+     YouTube · TikTok logos, SHOP / HELP & POLICIES / WE ACCEPT bars that open, address + © at the very bottom. */
+  .look2 #logoName { text-transform: uppercase; font-style: italic; font-weight: 900; letter-spacing: .04em; transform: skewX(-12deg) rotate(-4deg); transform-origin: left center; padding: 2px 6px 2px 2px; background: linear-gradient(90deg, var(--c), color-mix(in srgb, var(--c) 55%, #db2777)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  @media (max-width: 760px) {
+    .look2 main > .wrap, .look2 #view { padding-left: 6px; padding-right: 6px; }
+    .look2 .grid { gap: 5px; }
+    .look2 .cats { gap: 5px; margin: 6px 0; }
+    .look2 .head { padding: 0 6px; }
+  }
+  .look2 .f2 .brand .lg { background: none !important; width: auto; min-width: 44px; max-width: 120px; }
+  .look2 .f2 .brand .lg img { object-fit: contain; height: 44px; width: auto; max-width: 120px; }
+  .look2 .f2 .brand b { text-transform: uppercase; font-style: italic; font-weight: 900; letter-spacing: .04em; display: inline-block; transform: skewX(-12deg) rotate(-4deg); }
+  .look2 .f2 .brand small { display: block; margin-top: 4px; }
+  .look2 .f2 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+  .look2 .f2 .two a, .look2 .f2 .two span { display: block; background: #1f2937; border: 1px solid #374151; padding: 9px 10px; color: #fff; font-size: 12.5px; line-height: 1.35; word-break: break-word; }
+  .look2 .f2 .two small { display: block; color: #9ca3af; font-size: 10.5px; letter-spacing: .08em; }
+  .look2 .f2 .soc { gap: 12px; }
+  .look2 .f2 .soc a { width: 42px; height: 42px; border: 0; padding: 0; overflow: hidden; border-radius: 50% !important; }
+  .look2 .f2 .soc svg { width: 100%; height: 100%; display: block; }
+  .look2 .f2 details { margin-top: 6px; border: 1px solid #374151; background: #1f2937; }
+  .look2 .f2 summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 13px 12px; color: #fff; font-weight: 700; letter-spacing: .06em; font-size: 13.5px; }
+  .look2 .f2 summary::-webkit-details-marker { display: none; }
+  .look2 .f2 summary::after { content: '⌄'; color: #a78bfa; font-size: 18px; line-height: 1; }
+  .look2 .f2 details[open] { border-left: 4px solid #a78bfa; }
+  .look2 .f2 details[open] summary::after { content: '⌃'; }
+  .look2 .f2 details .in { background: #0b1220; padding: 2px 12px; }
+  .look2 .f2 details .in a { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #1f2937; color: #d1d5db; font-size: 13px; }
+  .look2 .f2 details .in a:last-child { border-bottom: 0; }
+  .look2 .f2 details .in a::after { content: '›'; color: #6b7280; }
+  .look2 .f2 details .acc2 { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; }
+  .look2 .f2 details .acc2 span { background: #fff; padding: 5px 12px; font-weight: 800; font-size: 13px; min-width: 60px; text-align: center; }
+  .look2 .f2 .addr { border-top: 1px solid #1f2937; margin-top: 16px; padding-top: 12px; color: #9ca3af; font-size: 12.5px; }
+  .look2 .f2 .addr + .copy { border-top: 0; margin-top: 4px; padding-top: 0; }
+  nav.bottom .in { grid-template-columns: repeat(4, 1fr) !important; }
   /* Dec 2 2026 12:18 (owner): LOOK 2 — every round shape on the whole shop becomes square */
   .look2 *, .look2 *::before, .look2 *::after { border-radius: 0 !important; }
   footer { background: #0f172a; color: #cbd5e1; padding: 26px 0 110px; font-size: 13px; }
@@ -588,7 +623,7 @@ if (liveSlug || ownDomain) {
         design: r.design || {}, studio: r.studio || null,
         categories: tops.map(function (c) { return [c.name, c.icon || '🏷️', c.banner_url || '', c.logo_url || '']; }), subs: subs, catDesc: cdesc, sectionTitle: 'Popular Products',
         note: r.note || ('Delivery: ' + r.delivery_inside + ' Tk inside Dhaka, ' + r.delivery_outside + ' Tk outside.'),
-        delIn: r.delivery_inside, delOut: r.delivery_outside, delKgIn: r.delivery_kg_inside, delKgOut: r.delivery_kg_outside, payNumbers: r.pay_numbers || {}, pixels: r.pixels || {}, social: r.social || {}, hideRose: !!r.hide_rose, offerBanners: (r.offer_banners || []).filter(function (b) { return b && b.img; }),
+        delIn: r.delivery_inside, delOut: r.delivery_outside, delKgIn: r.delivery_kg_inside, delKgOut: r.delivery_kg_outside, payNumbers: r.pay_numbers || {}, pixels: r.pixels || {}, social: r.social || {}, policies: r.policies || {}, hideRose: !!r.hide_rose, offerBanners: (r.offer_banners || []).filter(function (b) { return b && b.img; }),
       };
       var P = prods.map(function (p, i) {
         return { id: i, uuid: p.id, name: p.name, cat: byId[p.category_id] || 'Others', sub: subOf[p.category_id] || '', e: p.emoji || '📦', img: fullImg((p.images || [])[0], 600), imgs: (p.images || []).map(function (u) { return fullImg(u, 900); }),
@@ -782,7 +817,7 @@ function start(S, P, liveId) {
   window.__rose = { add: addCart, wish: toggleWish, toast: toast };
 
   // header + footer
-  if (S.logoUrl) document.getElementById('logoIc').innerHTML = '<img src="' + esc(S.logoUrl) + '" alt="' + esc(S.name) + ' logo" style="height:38px;width:38px;object-fit:contain;border-radius:8px">';
+  if (S.logoUrl) { document.getElementById('logoIc').innerHTML = '<img crossorigin="anonymous" src="' + esc(S.logoUrl) + '" alt="' + esc(S.name) + ' logo" style="height:38px;width:auto;max-width:90px;object-fit:contain">'; var hl = document.querySelector('#logoIc img'); hl.onload = function () { if (window.__cutBg) window.__cutBg(hl); }; }
   else document.getElementById('logoIc').textContent = S.logo;
   document.getElementById('logoName').textContent = S.name;
   document.getElementById('logoTag').textContent = S.tagline;
@@ -807,7 +842,7 @@ function start(S, P, liveId) {
   function renderNav() {
     var h = location.hash || '#/';
     var c = st.cart.reduce(function (a, x) { return a + x.q; }, 0);
-    var items = [['#/', IC.home, t('home')], ['#/categories', IC.grid, t('categories')], ['#/offers', IC.tag, t('offers')], ['#/cart', IC.cart, t('cart')], ['#/account', IC.user, t('account')]];
+    var items = [['#/', IC.home, t('home')], ['#/categories', IC.grid, t('categories')], ['#/cart', IC.cart, t('cart')], ['#/account', IC.user, t('account')]]; // Dec 2 2026 16:38 (owner): no Offers tab
     document.getElementById('nav').innerHTML = '<div class="in">' + items.map(function (it) {
       var on = it[0] === '#/' ? (h === '#/' || h === '#' || h === '') : h.indexOf(it[0]) === 0;
       if (it[0] === '#/offers') return '<a href="#/offers" class="mid' + (on ? ' on' : '') + '"><span class="mi">' + it[1] + '</span>' + it[2] + '</a>';
@@ -848,22 +883,47 @@ function start(S, P, liveId) {
     return '<div class="trust2">' + [['🚚', 'Fast Delivery', 'All over Bangladesh'], ['💵', 'Cash on Delivery', 'Pay when you receive'], ['↺', 'Easy Return', '7-day return policy'], ['🔒', 'Secure Payment', '100% protected']]
       .map(function (x) { return '<div><i>' + x[0] + '</i><span><b>' + x[1] + '</b>' + x[2] + '</span></div>'; }).join('') + '</div>';
   }
+  // official logos (Facebook, Instagram, YouTube, TikTok), always in this order
+  var SOC = {
+    facebook: '<svg viewBox="0 0 24 24" style="background:#fff"><path fill="#0866FF" d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg>',
+    instagram: '<svg viewBox="-4 -4 32 32" style="background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285AEB 90%)"><path fill="#fff" d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>',
+    youtube: '<svg viewBox="-3 -3 30 30" style="background:#fff"><path fill="#FF0000" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>',
+    tiktok: '<svg viewBox="-5 -5 34 34" style="background:#000"><path fill="#25F4EE" transform="translate(-.8 -.6)" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/><path fill="#FE2C55" transform="translate(.8 .6)" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/><path fill="#fff" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>'
+  };
   function foot2() {
     var so = S.social || {}, link = function (k) { var v = so[k] || so[k.toLowerCase()] || ''; return v ? esc(String(v)) : '#'; };
     var acc = [['bKash', '#e2136e'], ['Nagad', '#f7931e'], ['Rocket', '#8c3494'], ['VISA', '#1a1f71'], ['Master', '#eb001b'], ['COD', '#15803d']];
+    var wa = S.live ? (S.whatsapp || S.phone || '') : '01XXXXXXXXX', mail = S.live ? (S.email || '') : 'hello@' + id + '.myrosebd.com';
+    var addr = S.live ? (S.address || '') : 'House 12, Road 5, ' + S.city + ' (demo address)';
     return '<div class="news"><h4>Get exclusive offers</h4><p>Subscribe for new arrivals &amp; discounts</p><form onsubmit="this.querySelector(\'input\').value=\'\';__rose.toast(\'Thank you!\');return false"><input type="email" required placeholder="Your email address"><button>SUBSCRIBE</button></form></div>' +
-      '<div class="brand"><span class="lg">' + (S.logoUrl ? '<img src="' + esc(S.logoUrl) + '" alt="">' : S.logo) + '</span><span><b>' + esc(S.name) + '</b><small>' + (S.nameBn ? esc(S.nameBn) + ' · ' : '') + esc(S.tagline || '') + '</small></span></div>' +
-      (S.live ? (S.address ? '<p>📍 ' + esc(S.address) + '</p>' : '') + (S.whatsapp ? '<p>💬 <a href="https://wa.me/88' + esc(S.whatsapp) + '" target="_blank" rel="noopener">WhatsApp ' + esc(S.whatsapp) + '</a></p>' : '') + (S.phone && S.phone !== S.whatsapp ? '<p>📞 ' + esc(S.phone) + '</p>' : '') + (S.email ? '<p>✉️ ' + esc(S.email) + '</p>' : '')
-        : '<p>📍 House 12, Road 5, ' + esc(S.city) + ' (demo address)</p><p>💬 WhatsApp 01XXXXXXXXX</p><p>✉️ hello@' + id + '.myrosebd.com</p>') +
-      (S.licence ? '<p><b>Licence:</b> ' + esc(S.licence) + '</p>' : '') +
-      '<div class="soc"><a href="' + link('facebook') + '" target="_blank" rel="noopener" aria-label="Facebook">f</a><a href="' + link('youtube') + '" target="_blank" rel="noopener" aria-label="YouTube">▶</a><a href="' + link('tiktok') + '" target="_blank" rel="noopener" aria-label="TikTok">♪</a><a href="' + link('instagram') + '" target="_blank" rel="noopener" aria-label="Instagram">◎</a></div>' +
-      '<div class="cols2"><div><h4>SHOP</h4><p><a href="#/categories">All categories</a></p><p><a href="#/wishlist">Wishlist</a></p><p><a href="#/cart">Cart</a></p><p><a href="#/account">My orders</a></p></div>' +
-      '<div><h4>HELP</h4><p><a href="#/page/about">About us</a></p><p><a href="#/page/contact">Contact</a></p><p><a href="#/page/return">Return policy</a></p><p><a href="#/page/privacy">Privacy</a></p><p><a href="#/page/terms">Terms</a></p></div></div>' +
-      '<div class="apps"><span>▶ Google Play</span><span> App Store</span></div>' +
-      '<div class="acc"><small>WE ACCEPT</small><div>' + acc.map(function (a) { return '<span style="color:' + a[1] + '">' + a[0] + '</span>'; }).join('') + '</div></div>' +
+      '<div class="brand"><span class="lg">' + (S.logoUrl ? '<img class="cutbg" crossorigin="anonymous" src="' + esc(S.logoUrl) + '" alt="">' : '<span style="font-size:34px">' + S.logo + '</span>') + '</span><span><b>' + esc(S.name) + '</b><small>' + (S.nameBn ? esc(S.nameBn) + ' · ' : '') + esc(S.tagline || '') + '</small></span></div>' +
+      (wa || mail ? '<div class="two">' + (wa ? '<a href="https://wa.me/88' + esc(String(wa).replace(/\D/g, '').replace(/^88/, '')) + '" target="_blank" rel="noopener"><small>WHATSAPP</small>' + esc(wa) + '</a>' : '<span></span>') + (mail ? '<a href="mailto:' + esc(mail) + '"><small>E-MAIL</small>' + esc(mail) + '</a>' : '') + '</div>' : '') +
+      '<div class="soc">' + ['facebook', 'instagram', 'youtube', 'tiktok'].map(function (k) { return '<a href="' + link(k) + '" target="_blank" rel="noopener" aria-label="' + k + '">' + SOC[k] + '</a>'; }).join('') + '</div>' +
+      '<details><summary>🛍 SHOP</summary><div class="in"><a href="#/categories">All categories</a><a href="#/wishlist">Wishlist</a><a href="#/cart">Cart</a><a href="#/account">My orders</a></div></details>' +
+      '<details><summary>💬 HELP &amp; POLICIES</summary><div class="in"><a href="#/page/delivery">🚚 Delivery &amp; courier</a><a href="#/page/return">↩ Return &amp; refund</a><a href="#/page/about">ℹ About us</a><a href="#/page/contact">📞 Contact</a><a href="#/page/privacy">🔒 Privacy</a><a href="#/page/terms">📄 Terms</a></div></details>' +
+      '<details><summary>💳 WE ACCEPT</summary><div class="acc2">' + acc.map(function (a) { return '<span style="color:' + a[1] + '">' + a[0] + '</span>'; }).join('') + '</div></details>' +
+      (addr || S.licence ? '<div class="addr">' + (addr ? '📍 ' + esc(addr) : '') + (S.licence ? (addr ? '<br>' : '') + 'Licence: ' + esc(S.licence) : '') + '</div>' : '') +
       '<div class="copy"><span>© ' + new Date().getFullYear() + ' ' + esc(S.name) + '. All rights reserved.</span><a href="#" class="made-rose" onclick="roseInfo();return false">Made with ROSE</a></div>';
   }
-  if (LOOK2) { var f2 = document.getElementById('foot2'); if (f2) f2.innerHTML = foot2(); }
+  // the shop logo sits alone: a plain one-colour background behind it (white box, coloured square) is made see-through
+  function cutBg(img) {
+    try {
+      var w = img.naturalWidth, h = img.naturalHeight; if (!w || !h || w * h > 1600000) return;
+      var cv = document.createElement('canvas'); cv.width = w; cv.height = h; var cx = cv.getContext('2d'); cx.drawImage(img, 0, 0);
+      var d = cx.getImageData(0, 0, w, h), px = d.data;
+      if (px[3] < 250) return; // already see-through
+      var r0 = px[0], g0 = px[1], b0 = px[2], same = function (i) { return Math.abs(px[i] - r0) + Math.abs(px[i + 1] - g0) + Math.abs(px[i + 2] - b0) < 60; };
+      var corners = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + w - 1) * 4];
+      if (!corners.every(same)) return; // background is not one plain colour
+      var seen = new Uint8Array(w * h), q = [];
+      for (var x = 0; x < w; x++) { q.push(x, (h - 1) * w + x); } for (var y = 0; y < h; y++) { q.push(y * w, y * w + w - 1); }
+      while (q.length) { var k = q.pop(); if (seen[k]) continue; seen[k] = 1; if (!same(k * 4)) continue; px[k * 4 + 3] = 0; var xx = k % w;
+        if (xx > 0) q.push(k - 1); if (xx < w - 1) q.push(k + 1); if (k >= w) q.push(k - w); if (k < w * (h - 1)) q.push(k + w); }
+      cx.putImageData(d, 0, 0); img.onload = null; img.src = cv.toDataURL('image/png');
+    } catch (e) { /* picture from another site without permission: keep it as it is */ }
+  }
+  window.__cutBg = cutBg;
+  if (LOOK2) { var f2 = document.getElementById('foot2'); if (f2) { f2.innerHTML = foot2(); [].forEach.call(f2.querySelectorAll('img.cutbg'), function (im) { if (im.complete) cutBg(im); else im.onload = function () { cutBg(im); }; }); } }
 
   function catTiles(withMore) {
     return '<div class="cats' + (withMore ? '' : ' wrapall') + '">' + S.categories.map(function (c) {
@@ -1157,7 +1217,7 @@ function start(S, P, liveId) {
       opt + '<div style="display:flex;gap:12px;align-items:center"><b style="font-size:14px">' + t('qty') + '</b><div class="qty"><button id="qm">−</button><span id="qv">1</span><button id="qp">+</button></div><span style="color:' + (stock ? '#16a34a' : '#dc2626') + ';font-size:13px;font-weight:600">● ' + (stock ? t('inStock') : t('outStock')) + '</span>' + (itemKg(p.id, (p.opts && p.opts[0]) || (S.options ? S.options.values[0] : '')) > 0 ? '<span id="pKg" style="font-size:13px;font-weight:600;color:#475569">⚖️ ' + t('weight') + ': ' + kgT(itemKg(p.id, (p.opts && p.opts[0]) || (S.options ? S.options.values[0] : ''))) + '</span>' : '') + '</div>' +
       '<div class="pbtns"><button class="btn alt" id="addBtn2">' + IC.cart + t('addCart') + '</button><button class="btn" id="buyBtn2">' + t('orderNow') + '</button></div>' +
       '<button class="linkb" onclick="__rose.wish(' + p.id + ');route()">' + (st.wish.indexOf(p.id) >= 0 ? '❤️ Saved' : '🤍 Save to wishlist') + '</button>' +
-      '<div class="chips"><span>🚚 ' + t('inside') + ' ৳' + DIN + '</span><span>📦 ' + t('outside') + ' ৳' + DOUT + '</span><span>⚖️ ' + t('upTo1') + ' · +৳' + DKIN + '/' + DKOUT + ' ' + t('perKg') + '</span><span>💵 COD</span><span>🔁 7-day return</span></div></div></div>' +
+      '<div class="chips"><span>🚚 ' + t('inside') + ' ৳' + DIN + '</span><span>📦 ' + t('outside') + ' ৳' + DOUT + '</span><span>⚖️ ' + t('upTo1') + ' · +৳' + DKIN + '/' + DKOUT + ' ' + t('perKg') + '</span><span>💵 COD</span><span>🔁 7-day return</span></div><p class="small" style="margin:8px 2px 0"><a href="#/page/delivery" style="color:var(--c);font-weight:700">🚚 Delivery &amp; courier ›</a> &nbsp;·&nbsp; <a href="#/page/return" style="color:var(--c);font-weight:700">↩ Return &amp; refund ›</a></p></div></div>' +
       tabs + reviewsBox(p) +
       (rel.length ? '<div class="head"><h3>' + t('youMay') + '</h3><a href="#/all">See All →</a></div><div class="grid">' + rel.map(card).join('') + '</div>' : '');
   }
@@ -1309,7 +1369,7 @@ function start(S, P, liveId) {
       '<div style="display:flex;gap:6px;margin:12px 0"><input id="fCoupon" placeholder="' + t('coupon') + '" style="flex:1;border:1.5px solid var(--line);border-radius:10px;padding:10px"><button class="btn alt" style="width:auto" onclick="applyCoupon()">' + t('apply') + '</button></div><p id="cpMsg" class="small" style="margin:-6px 2px 8px"></p>' +
       '<div class="tot">' + (cartKg() > 0 ? '<div><span>⚖️ ' + t('totWeight') + '</span><b>' + kgT(cartKg()) + '</b></div>' : '') + '<div><span>' + t('subtotal') + '</span><b>' + tk(sub) + '</b></div><div><span>' + t('delCharge') + '</span><b id="dl">–</b></div><div id="dcRow" hidden><span>Discount</span><b id="dc" style="color:#16a34a"></b></div><div class="big"><span>' + t('total') + '</span><b id="tot">' + tk(sub) + '</b></div></div>' +
       '<input id="fWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">' +
-      '<div id="shieldMsg"></div><button class="btn hideM" id="placeBtn" style="margin-top:12px;padding:14px;font-size:16px" onclick="placeOrder()">' + t('confirm') + '</button><p id="placeMsg" class="small">🔒 ' + (S.live ? 'Your details go only to this shop.' : 'Demo store: no real order is made.') + '</p></div></div></div>';
+      '<div id="shieldMsg"></div><button class="btn hideM" id="placeBtn" style="margin-top:12px;padding:14px;font-size:16px" onclick="placeOrder()">' + t('confirm') + '</button><p id="placeMsg" class="small">🔒 ' + (S.live ? 'Your details go only to this shop.' : 'Demo store: no real order is made.') + '</p><p class="small" style="margin-top:4px">By ordering you accept the <a href="#/page/terms">Terms</a> · <a href="#/page/privacy">Privacy</a> · <a href="#/page/delivery">Delivery</a> · <a href="#/page/return">Return</a></p></div></div></div>';
   }
   // coupon: the shop's server checks the code; the same check runs again when the order is placed
   window.applyCoupon = function () {
@@ -1714,7 +1774,10 @@ function start(S, P, liveId) {
     return: ['Return policy', 'Example: return or exchange within 7 days with the invoice. Each store writes its own rules.'],
     privacy: ['Privacy policy', 'How the store uses customer data. ROSE gives every store a ready template. Fake-order protection: when you place an order, the shop keeps your IP address, a device code made by your browser and the order time, only to stop fake, duplicate and robot orders. Risky orders may be asked for an SMS code or an advance payment.'],
     terms: ['Terms', 'Store terms and conditions.'],
+    delivery: ['Delivery & courier', S.note || 'Delivery all over Bangladesh. Cash on delivery.'],
   };
+  // Dec 2 2026 (owner): each shop writes its own policies in ADMIN › SHOP INFO › POLICIES; empty ones keep the text above
+  (function () { var po = S.policies || {}; ['delivery', 'return', 'about', 'privacy', 'terms'].forEach(function (k) { if (po[k] && String(po[k]).trim()) PAGES[k] = [PAGES[k][0], String(po[k]).trim()]; }); })();
 
   // Google: each product sets its own title, description and Product data (price, stock) while it is open
   var baseTitle = document.title, mdEl = document.querySelector('meta[name="description"]'), baseDesc = mdEl ? mdEl.getAttribute('content') : '';
@@ -1761,7 +1824,7 @@ function start(S, P, liveId) {
     else if (h === '/offers') html = offersPage();
     else if (h === '/account') html = account();
     else if (h.indexOf('/account/') === 0) html = accSub(h.slice(9));
-    else if (h.indexOf('/page/') === 0) { var pg = PAGES[h.slice(6)] || PAGES.about; html = '<div class="panel"><h2 style="margin-top:0">' + pg[0] + '</h2><p>' + esc(pg[1]) + '</p></div>'; }
+    else if (h.indexOf('/page/') === 0) { var pg = PAGES[h.slice(6)] || PAGES.about; html = '<div class="panel"><h2 style="margin-top:0">' + esc(pg[0]) + '</h2><p style="white-space:pre-line">' + esc(pg[1]) + '</p></div>'; }
     else html = home();
     document.body.classList.remove('onp'); document.getElementById('buybar').innerHTML = ''; document.getElementById('authM').hidden = true; paintAcc();
     v.innerHTML = html;

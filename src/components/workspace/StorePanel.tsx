@@ -7,6 +7,7 @@ import { ShopSupport } from './ShopSupport';
 import { EditDelete } from './EditDelete';
 import { HScroll } from '../ui/HScroll';
 import { applyAdminStudio, type AdminStudio } from '../../lib/adminStudio';
+import { StorePolicies } from './StorePolicies';
 import { AdminMenuBar, AdminMenuHead, AdminMenuSearch, AdminMenuShop, MENU_BG, menuBtn } from './AdminMenuBars';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ChevronRight, ExternalLink, Loader2, Menu, Moon, Plus, Sun, Trash2, X } from 'lucide-react';
@@ -963,6 +964,7 @@ const CompanyTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, on
     </label>
   );
   return (
+    <div className="space-y-2">
     <div className={box + ' space-y-2.5'}>
       <p className="text-[11px] font-bold tracking-wider text-teal-300">SHOP DETAILS</p>
       <div className="grid grid-cols-2 gap-2">
@@ -983,6 +985,9 @@ const CompanyTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, on
       </div>
       <button type="button" onClick={() => void save()} className={btn + ' w-full'}>SAVE</button>
       {msg && <p className="text-[12px] text-teal-200">{msg}</p>}
+    </div>
+    {/* Dec 2 2026 (owner OK): POLICIES bar — its own file */}
+    <StorePolicies storeId={store.id} value={(store as Store & { policies?: Record<string, string> }).policies} />
     </div>
   );
 };
