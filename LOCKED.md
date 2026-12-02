@@ -218,3 +218,11 @@ Each feature lives in its own file, so changing one never breaks another.
 - src/components/workspace/StorePolicies.tsx: ADMIN › SHOP INFO › POLICIES (delivery, return, about, privacy, terms)
   saved in stores.policies; inside CompanyTab, so it is the same in the demo admin, shop admins and ROSE.
 - supabase/functions/guide-bundle: joins a guide's voice files into one download (for making guide videos).
+
+## Product page — YouTube videos, size + kg, red offer frame (owner OK, Dec 2 2026 16:47)
+- public/demos/store.html: the product's YouTube videos come first in the gallery (one tap plays on the page, two
+  taps open YouTube; ▶ thumbnails before the photos, photos unchanged); size chips show who can wear them
+  (SIZE_KG table, M 45–52 kg … 9XL 130–140 kg, own ranges from store_products.size_kg) and scroll left-right;
+  a discounted price sits in a red frame (Today's offer · -x% · Save ৳ · old price).
+- src/components/workspace/ProductVideosSizes.tsx: YOUTUBE VIDEO LINKS + SIZE → KG boxes in EDIT PRODUCT
+  (store_products.videos, store_products.size_kg).

@@ -8,6 +8,7 @@ import { EditDelete } from './EditDelete';
 import { HScroll } from '../ui/HScroll';
 import { applyAdminStudio, type AdminStudio } from '../../lib/adminStudio';
 import { StorePolicies } from './StorePolicies';
+import { SizeKg, VideoLinks } from './ProductVideosSizes';
 import { AdminMenuBar, AdminMenuHead, AdminMenuSearch, AdminMenuShop, MENU_BG, menuBtn } from './AdminMenuBars';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ChevronRight, ExternalLink, Loader2, Menu, Moon, Plus, Sun, Trash2, X } from 'lucide-react';
@@ -60,7 +61,7 @@ type Prod = {
   id: string; name: string; category_id: string | null; price: number; old_price: number | null; stock: number; emoji: string;
   description: string; images: string[]; options_label: string; options: string[]; rx: boolean; active: boolean;
   short_description: string; specs: Record<string, string>; cost_price?: number; on_offer?: boolean; sort?: number; weight_kg?: number | string;
-  sku?: string; seo?: Record<string, any>;
+  sku?: string; seo?: Record<string, any>; videos?: string[]; size_kg?: Record<string, string>;
 };
 type Order = {
   id: string; order_no: number; customer_name: string; phone: string; address: string; area: string;
@@ -2890,6 +2891,7 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
       options_label: (edit.options || []).filter(Boolean).length ? edit.options_label || 'Size' : '', options: (edit.options || []).filter(Boolean), rx: Boolean(edit.rx), active: edit.active !== false,
       short_description: (edit.short_description || '').slice(0, 160), specs: edit.specs || {}, cost_price: Number(edit.cost_price) || 0, on_offer: Boolean(edit.on_offer), weight_kg: Math.min(1000, Number(edit.weight_kg) || 0),
       sku: (edit.sku || '').trim() || autoSku(edit.name), seo,
+      videos: (edit.videos || []).filter(Boolean).slice(0, 10), size_kg: edit.size_kg || {},
       updated_at: new Date().toISOString(),
     };
     const { error } = edit.id ? await supabase.from('store_products').update(row).eq('id', edit.id) : await supabase.from('store_products').insert({ ...row, sort: prods.length });
@@ -3112,6 +3114,9 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
             ))}
           </div>
         </div>
+        {/* Dec 2 2026 (owner OK): size → kg and YouTube videos — own file */}
+        <SizeKg options={edit.options || []} label={edit.options_label || ''} value={edit.size_kg || {}} onChange={(v) => setEdit({ ...edit, size_kg: v })} />
+        <VideoLinks value={edit.videos || []} onChange={(v) => setEdit({ ...edit, videos: v })} />
 
         {kind && (
           <div className={card}>

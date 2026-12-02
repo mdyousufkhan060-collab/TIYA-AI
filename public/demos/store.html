@@ -299,6 +299,26 @@
   .gthumbs button { flex: 0 0 72px; height: 72px; border-radius: 12px; overflow: hidden; border: 2px solid var(--line); padding: 0; background: #fff; display: grid; place-items: center; font-size: 30px; }
   .gthumbs button.on { border-color: var(--c); }
   .gthumbs img { width: 100%; height: 100%; object-fit: cover; }
+  /* Dec 2 2026 (owner OK): product videos, size + kg chips, red offer frame */
+  .ytp, .gmain iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; cursor: pointer; background: #000; }
+  .ytp img { width: 100%; height: 100%; object-fit: cover; opacity: .92; }
+  .ytp .ypl { position: absolute; left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px; background: rgba(0,0,0,.6); border-radius: 50% !important; }
+  .ytp .ypl::after { content: ''; position: absolute; left: 27px; top: 21px; border-left: 22px solid #fff; border-top: 13px solid transparent; border-bottom: 13px solid transparent; }
+  .ytp .ycnt { position: absolute; left: 10px; bottom: 10px; background: rgba(255,255,255,.92); color: #111; font-size: 12px; font-weight: 700; padding: 4px 10px; }
+  .ytp .ybadge { position: absolute; right: 10px; bottom: 10px; background: #ff0000; color: #fff; font-size: 11.5px; font-weight: 800; padding: 4px 8px; }
+  .gthumbs .ytt { position: relative; }
+  .gthumbs .ytt i { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.35); color: #fff; font-style: normal; font-size: 22px; }
+  .opts.szk { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; touch-action: pan-x; }
+  .opts.szk button { flex: none; text-align: left; padding: 8px 12px; line-height: 1.25; }
+  .opts.szk button b { display: block; font-size: 15px; }
+  .opts.szk button small { display: block; font-size: 11.5px; color: #475569; white-space: nowrap; }
+  .szhint { font-size: 11px; color: #16a34a; margin: 2px 0 6px; }
+  .offbox { border: 2px solid #f43f5e; margin: 8px 0 10px; }
+  .offbox .oh { background: linear-gradient(90deg, #e11d48, #f472b6); color: #fff; font-weight: 800; padding: 6px 10px; font-size: 13.5px; }
+  .offbox .obx { padding: 8px 10px 10px; }
+  .offbox .obx b { font-size: 28px; font-weight: 900; color: #111827; }
+  .offbox .obx em { font-style: normal; background: #ffe4e6; color: #e11d48; font-weight: 800; font-size: 12.5px; padding: 3px 8px; margin-left: 8px; vertical-align: 5px; white-space: nowrap; }
+  .offbox .obx s { display: block; color: #9ca3af; font-size: 13px; margin-top: 2px; }
   .info { display: flex; flex-direction: column; gap: 12px; }
   .pt { margin: 0; font-size: 24px; line-height: 1.25; }
   .shortd { margin: 0; font-size: 14.5px; line-height: 1.55; color: #334155; }
@@ -628,7 +648,7 @@ if (liveSlug || ownDomain) {
       var P = prods.map(function (p, i) {
         return { id: i, uuid: p.id, name: p.name, cat: byId[p.category_id] || 'Others', sub: subOf[p.category_id] || '', e: p.emoji || '📦', img: fullImg((p.images || [])[0], 600), imgs: (p.images || []).map(function (u) { return fullImg(u, 900); }),
           price: +p.price, old: +(p.old_price || p.price), rx: p.rx, desc: p.description || '', short: p.short_description || '', long: p.description || '', specs: p.specs || {}, stock: p.stock, optLabel: p.options_label, opts: p.options || [],
-          rating: (4 + ((i * 7) % 10) / 10).toFixed(1), sold: 0, of: !!p.on_offer, kg: +p.weight_kg || 0, sku: p.sku || '', seo: p.seo || {} };
+          rating: (4 + ((i * 7) % 10) / 10).toFixed(1), sold: 0, of: !!p.on_offer, kg: +p.weight_kg || 0, sku: p.sku || '', seo: p.seo || {}, vids: p.videos || [], sizeKg: p.size_kg || {} };
       });
       if (P.some(function (p) { return p.cat === 'Others'; }) && !S.categories.some(function (c) { return c[0] === 'Others'; })) S.categories.push(['Others', '🏷️']);
       start(S, P, r.slug);
@@ -1160,13 +1180,20 @@ function start(S, P, liveId) {
   // ---------------- product page ----------------
   var short = function (p) { return p.short || (p.desc ? p.desc.split('. ')[0] : 'Premium quality ' + p.name + ' from ' + S.name + '. Checked before delivery.'); };
   var long = function (p) { return p.long || p.desc || (p.name + ' from ' + S.name + '.\n\n• Checked by hand before it is packed\n• Same as the photo\n• Cash on delivery all over Bangladesh\n\n' + S.note); };
+  function ytId(u) { var m = String(u || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/); return m ? m[1] : (/^[\w-]{11}$/.test(String(u || '').trim()) ? String(u).trim() : ''); }
+  function ytPoster(v, nv, ni) { return '<div class="ytp" data-yt="' + v + '"><img src="https://img.youtube.com/vi/' + v + '/hqdefault.jpg" alt=""><span class="ypl"></span><span class="ycnt">Video ' + 1 + '/' + nv + (ni ? ' · ' + ni + ' photos' : '') + '</span><span class="ybadge">▶ YouTube</span></div>'; }
+  window.__ytPoster = ytPoster;
   function gallery(p) {
     var imgs = p.imgs && p.imgs.length ? p.imgs.slice(0, 8) : [];
     if (!S.live && imgs.length === 1) imgs = [imgs[0], imgs[0] + '#top', imgs[0] + '#bottom', imgs[0] + '#left'];
     var one = function (u, cls) { var pos = /#top$/.test(u) ? 'top' : /#bottom$/.test(u) ? 'bottom' : /#left$/.test(u) ? 'left' : 'center'; return '<img class="' + cls + '" src="' + esc(u.replace(/#\w+$/, '')) + '" alt="' + esc(p.name) + '" style="object-position:' + pos + '" onerror="this.outerHTML=\'<span>' + p.e + '</span>\'">'; };
-    if (!imgs.length) return '<div class="gmain"><span>' + p.e + '</span></div>';
-    return '<div class="gmain" id="gMain">' + one(imgs[0], '') + (off(p) ? '<span class="off" style="font-size:14px">-' + off(p) + '%</span>' : '') + '</div>' +
-      '<div class="gthumbs" id="gThumbs">' + imgs.map(function (u, i) { return '<button class="' + (i ? '' : 'on') + '" data-i="' + i + '">' + one(u, '') + '</button>'; }).join('') + '</div>';
+    // Dec 2 2026 (owner OK): the product's YouTube videos come first; one tap plays here, two taps open YouTube
+    var vids = (p.vids || []).map(ytId).filter(Boolean);
+    if (!imgs.length && !vids.length) return '<div class="gmain"><span>' + p.e + '</span></div>';
+    var first = vids.length ? ytPoster(vids[0], vids.length, imgs.length) : one(imgs[0], '');
+    return '<div class="gmain" id="gMain">' + first + (off(p) ? '<span class="off" style="font-size:14px">-' + off(p) + '%</span>' : '') + '</div>' +
+      '<div class="gthumbs" id="gThumbs">' + vids.map(function (v, i) { return '<button class="ytt' + (i ? '' : ' on') + '" data-yt="' + v + '" data-k="' + (i + 1) + '"><img src="https://img.youtube.com/vi/' + v + '/mqdefault.jpg" alt=""><i>▶</i></button>'; }).join('') +
+      imgs.map(function (u, i) { return '<button class="' + (i || vids.length ? '' : 'on') + '" data-i="' + i + '">' + one(u, '') + '</button>'; }).join('') + '</div>';
   }
   var DEMO_REV = [['Rahim Uddin', 5, 'Good quality and fast delivery. Same as the photo.'], ['Nusrat Jahan', 4, 'Nice product, packing was good. Will order again.'], ['Tanvir Ahmed', 5, 'Price is fair. Delivery man was polite.']];
   // live shops: approved reviews from the server (buyers only, checked by the shop)
@@ -1189,11 +1216,16 @@ function start(S, P, liveId) {
       (S.live ? '' : '<div class="field"><span>Photo (optional)</span><input type="file" id="rPic" accept="image/*"></div>') + '<button class="btn" id="revSend">Post review</button><p class="small">Only real buyers can review. The shop can reply.</p></div>' +
       R.map(function (r) { return '<div class="review"><div class="ravatar">' + esc(r.n.charAt(0)) + '</div><div style="flex:1"><b>' + esc(r.n) + '</b><span class="vb">✓ Verified Buyer</span><div>' + stars(r.s) + ' <small style="color:#94a3b8">' + esc(r.d || 'today') + '</small></div><p style="margin:4px 0 0">' + esc(r.t) + '</p>' + (r.pic ? '<img src="' + r.pic + '" alt="" style="width:80px;height:80px;object-fit:cover;border-radius:10px;margin-top:6px">' : '') + (r.reply ? '<p class="small" style="margin:6px 0 0;padding:6px 8px;background:#f1f5f9;border-radius:8px"><b>' + esc(S.name) + ':</b> ' + esc(r.reply) + '</p>' : '') + '</div></div>'; }).join('') + '</div>';
   }
+  // Dec 2 2026 (owner OK): who can wear each size; the shop can change a range per product (size_kg)
+  var SIZE_KG = { XS: '35–40', S: '40–45', M: '45–52', L: '52–60', XL: '60–67', '2XL': '67–75', '3XL': '75–85', '4XL': '85–95', '5XL': '95–105', '6XL': '105–115', '7XL': '115–125', '8XL': '125–130', '9XL': '130–140' };
+  function kgOf(p, v) { if (p.sizeKg && p.sizeKg[v]) return String(p.sizeKg[v]); var s = String(v).trim().toUpperCase().replace(/\s+/g, ''), x = s.match(/^(X+)L$/); if (x && x[1].length > 1) s = x[1].length + 'XL'; return SIZE_KG[s] || ''; }
   function product(p) {
     track('ViewContent', { value: p.price, ids: [String(p.id)], items: [{ id: p.id, name: p.name, price: p.price, q: 1 }] });
     var O = p.opts && p.opts.length ? { label: p.optLabel || 'Option', values: p.opts } : S.options;
     var isSize = O && /size|সাইজ/i.test(O.label) && KIND.tabs.some(function (x) { return x[0] === 'size'; });
-    var opt = O ? '<div><div style="display:flex;justify-content:space-between"><b style="font-size:14px">' + esc(O.label) + '</b>' + (isSize ? '<a href="#" onclick="var z=document.querySelector(\'[data-tab=size]\');if(z)z.click();document.getElementById(\'ptabs\').scrollIntoView({behavior:\'smooth\'});return false" style="color:var(--c);font-size:13px;font-weight:600">📏 ' + t('sizeGuide') + '</a>' : '') + '</div><div class="opts" id="opts">' + O.values.map(function (v, i) { return '<button class="' + (i ? '' : 'on') + '" data-v="' + esc(v) + '">' + esc(v) + '</button>'; }).join('') + '</div></div>' : '';
+    var szk = O && /size|সাইজ/i.test(O.label) && O.values.some(function (v) { return kgOf(p, v); });
+    var opt = O ? '<div><div style="display:flex;justify-content:space-between"><b style="font-size:14px">' + esc(O.label) + '</b>' + (isSize ? '<a href="#" onclick="var z=document.querySelector(\'[data-tab=size]\');if(z)z.click();document.getElementById(\'ptabs\').scrollIntoView({behavior:\'smooth\'});return false" style="color:var(--c);font-size:13px;font-weight:600">📏 ' + t('sizeGuide') + '</a>' : '') + '</div>' + (szk ? '<div class="opts szk" id="opts">' + O.values.map(function (v, i) { var k = kgOf(p, v); return '<button class="' + (i ? '' : 'on') + '" data-v="' + esc(v) + '"><b>' + esc(v) + '</b>' + (k ? '<small>' + esc(k) + ' kg</small>' : '') + '</button>'; }).join('') + '</div>' + (O.values.length > 3 ? '<div class="szhint">← ' + (LANG === 'bn' ? 'ডানে-বামে সরিয়ে সব সাইজ দেখুন' : 'Swipe to see all sizes') + ' →</div>' : '')
+      : '<div class="opts" id="opts">' + O.values.map(function (v, i) { return '<button class="' + (i ? '' : 'on') + '" data-v="' + esc(v) + '">' + esc(v) + '</button>'; }).join('') + '</div>') + '</div>' : '';
     var R = revList(p), avg = R.length ? (R.reduce(function (a, r) { return a + r.s; }, 0) / R.length).toFixed(1) : '';
     var rel = P.filter(function (x) { return x.cat === p.cat && x.id !== p.id; }).concat(P.filter(function (x) { return x.cat !== p.cat; })).slice(0, 8);
     var stock = p.stock == null ? 12 : p.stock;
@@ -1211,7 +1243,8 @@ function start(S, P, liveId) {
       '<div class="pd"><div class="gal">' + gallery(p) + '</div>' +
       '<div class="panel info"><h1 class="pt">' + esc(p.name) + '</h1>' +
       '<div class="small" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">' + (avg ? stars(Math.round(avg)) + ' <b>' + avg + '</b> <a href="#" onclick="document.getElementById(\'revBox\').scrollIntoView({behavior:\'smooth\'});return false" style="color:var(--c)">(' + R.length + ' reviews)</a>' : '') + (p.sold ? ' · ' + p.sold + ' sold' : '') + '</div>' +
-      '<div class="price"><b style="font-size:28px">' + tk(p.price) + '</b>' + (off(p) ? '<s style="font-size:15px">' + tk(p.old) + '</s> <span class="save">Save ' + tk(p.old - p.price) + '</span>' : '') + '</div>' +
+      (off(p) ? '<div class="offbox"><div class="oh">🔥 ' + (LANG === 'bn' ? 'আজকের অফার' : "Today's offer") + '</div><div class="obx"><b>' + tk(p.price) + '</b><em>-' + off(p) + '% · Save ' + tk(p.old - p.price) + '</em><s>' + tk(p.old) + '</s></div></div>'
+        : '<div class="price"><b style="font-size:28px">' + tk(p.price) + '</b></div>') +
       '<p class="shortd">' + esc(short(p)) + '</p>' +
       (p.rx && PHARM ? '<div class="note warn">📄 <b>Prescription required.</b> Upload a doctor’s prescription at checkout. A licensed pharmacist checks it before the order is confirmed.</div>' : '') +
       opt + '<div style="display:flex;gap:12px;align-items:center"><b style="font-size:14px">' + t('qty') + '</b><div class="qty"><button id="qm">−</button><span id="qv">1</span><button id="qp">+</button></div><span style="color:' + (stock ? '#16a34a' : '#dc2626') + ';font-size:13px;font-weight:600">● ' + (stock ? t('inStock') : t('outStock')) + '</span>' + (itemKg(p.id, (p.opts && p.opts[0]) || (S.options ? S.options.values[0] : '')) > 0 ? '<span id="pKg" style="font-size:13px;font-weight:600;color:#475569">⚖️ ' + t('weight') + ': ' + kgT(itemKg(p.id, (p.opts && p.opts[0]) || (S.options ? S.options.values[0] : ''))) + '</span>' : '') + '</div>' +
@@ -1281,13 +1314,28 @@ function start(S, P, liveId) {
     showBar('<div class="bbp">' + (pp.img ? '<img src="' + esc(pp.img) + '" alt="">' : '<span>' + pp.e + '</span>') + '<div><b>' + esc(pp.name) + '</b><span>' + tk(pp.price) + '</span></div></div><button class="btn alt" id="bbAdd">' + IC.cart + t('addCart') + '</button><button class="btn" id="bbBuy">' + t('orderNow') + '</button>');
     document.getElementById('bbAdd').onclick = add; document.getElementById('bbBuy').onclick = buy;
     var th = document.getElementById('gThumbs'), gm = document.getElementById('gMain');
+    // video: one tap plays here, two taps open YouTube
+    var ytTimer = null;
     if (gm) gm.addEventListener('click', function (e) {
-      if (e.target.tagName !== 'IMG') return;
-      var list = th ? [].map.call(th.querySelectorAll('img'), function (x) { return x.src; }) : [e.target.src];
+      var yp = e.target.closest('.ytp');
+      if (yp) { var v = yp.dataset.yt; clearTimeout(ytTimer); ytTimer = setTimeout(function () { yp.outerHTML = '<iframe src="https://www.youtube.com/embed/' + v + '?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'; }, 280); return; }
+    });
+    if (gm) gm.addEventListener('dblclick', function (e) { var yp = e.target.closest('.ytp'); if (!yp) return; clearTimeout(ytTimer); window.open('https://www.youtube.com/watch?v=' + yp.dataset.yt, '_blank', 'noopener'); });
+    if (gm) gm.addEventListener('click', function (e) {
+      if (e.target.tagName !== 'IMG' || e.target.closest('.ytp')) return;
+      var list = th ? [].map.call(th.querySelectorAll('button:not(.ytt) img'), function (x) { return x.src; }) : [e.target.src];
       var at = Math.max(0, list.indexOf(e.target.src));
       openZoom(list.length ? list : [e.target.src], at);
     });
-    if (th) th.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; [].forEach.call(th.children, function (x) { x.classList.remove('on'); }); b.classList.add('on'); var im = b.querySelector('img'); var main = gm.querySelector('img'); if (im && main) { main.src = im.src; main.style.objectPosition = im.style.objectPosition; } };
+    if (th) th.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; [].forEach.call(th.children, function (x) { x.classList.remove('on'); }); b.classList.add('on');
+      var gq = gm.querySelector(':scope > span.gem'); if (gq) gq.remove();
+      var nv = th.querySelectorAll('.ytt').length, ni = th.children.length - nv, old = gm.querySelector('.ytp,iframe');
+      if (b.dataset.yt) { if (old) old.remove(); var mi = gm.querySelector(':scope > img'); if (mi) mi.style.display = 'none'; gm.insertAdjacentHTML('afterbegin', ytPoster(b.dataset.yt, nv, ni).replace('Video 1/', 'Video ' + b.dataset.k + '/')); return; }
+      if (old) old.remove();
+      var im = b.querySelector('img'); var main = gm.querySelector(':scope > img');
+      if (!main && !im) { gm.insertAdjacentHTML('afterbegin', '<span class="gem">' + esc(b.textContent) + '</span>'); return; }
+      if (!main && im) { gm.insertAdjacentHTML('afterbegin', '<img src="" alt="">'); main = gm.querySelector(':scope > img'); }
+      if (main) main.style.display = ''; if (im && main) { main.src = im.src; main.style.objectPosition = im.style.objectPosition; } };
     var tb = document.querySelector('.ptab');
     if (tb) tb.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; [].forEach.call(tb.children, function (x) { x.classList.toggle('on', x === b); }); [].forEach.call(document.querySelectorAll('.pane'), function (x) { x.hidden = x.dataset.pane !== b.dataset.tab; }); };
     var rs = 5, ro = document.getElementById('revOpen'), rf = document.getElementById('revForm');
