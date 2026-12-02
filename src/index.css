@@ -251,3 +251,7 @@
    is smaller (88%) so both read clearly side by side; the page starts after the list (no overlap). LOCKED. */
 .adm-nav .rose-bar .rb-t{font-size:14.5px}
 main.pc-admin-page{zoom:.88} /* its left margin is zoomed too: 503px x .88 = 442px (430 list + 12 gap) */
+/* Dec 2 2026 11:07 (owner): PC menu (PcMenu.tsx) — full names, and the open / chosen bar marked brightly */
+.pc-menu .rose-bar .rb-t{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15}
+.pc-menu .rose-bar.on{box-shadow:0 0 0 2.5px var(--c),0 0 22px -2px var(--c)!important;background:#fff!important}
+.pc-menu .rose-bar .rb-v{flex-shrink:0}

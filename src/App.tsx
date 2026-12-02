@@ -99,6 +99,7 @@ import { PcControlPage } from './components/desktop/PcControl';
 import { PcLiteHome, PcLiteSide, usePcLight, type PcLiteNav } from './components/desktop/PcLite';
 import { PcBizMenu } from './components/desktop/PcBizMenu';
 import { DESKTOP_NAV_ITEMS, DesktopDashboard, DesktopNav, DesktopRosePanel, DesktopSideNav, DesktopTab, DesktopTeam, DesktopTopBar } from './components/desktop/DesktopHub';
+import { PcMenu } from './components/desktop/PcMenu';
 import { WriterPanel } from './components/desktop/WriterPanel';
 import { agentById, parseAgentCommand, runAgentTask, taskTag } from './lib/agents';
 import { syncBrainFiles } from './utils/roseBrainFiles';
@@ -2213,6 +2214,7 @@ export default function App() {
   }, []);
   // PC left menu: ☰ shows / hides it
   const [pcMenu, setPcMenu] = useState(true);
+  const PC_SIDE_LISTS = false; // Dec 2 2026: the old 2nd-column bar lists (admin / settings) — replaced by PcMenu
   const [writerInbox, setWriterInbox] = useState<string | null>(null);
   const [adminView, setAdminView] = useState<string>('dashboard');
   // Dec 2 2026 (owner OK): phone — an admin bar picked inside Settings › ADMIN opens straight to its page
@@ -2330,6 +2332,10 @@ export default function App() {
     desktopTab === 'admin' ? (pcSection === 'analytics' ? 'analytics' : 'admin') : desktopTab === 'writer' ? 'projects' : desktopTab === 'team' ? 'tools' : desktopTab === 'pc' ? 'pc'
       : desktopTab === 'app' ? (settingsPage === 'workspace' ? (settingsSubpage === 'rose_support' ? 'help' : settingsSubpage === 'store' ? 'website' : pcSection === 'analytics' ? 'analytics' : 'automation') : pcSection === 'knowledge' && (settingsPage === 'about' || settingsPage === 'chats_memory') ? 'knowledge' : settingsPage === 'chats_memory' ? 'knowledge' : settingsPage === 'premium' ? 'subscription' : 'settings')
       : 'dashboard';
+  // Dec 2 2026 (owner): which PC menu bar is marked (PcMenu.tsx)
+  const pcMenuKey =
+    desktopTab === 'admin' ? (pcSection === 'analytics' ? 'pc:analytics' : 'admin') : desktopTab === 'writer' ? 'pc:projects' : desktopTab === 'team' ? 'pc:tools' : desktopTab === 'pc' ? 'pc:pc'
+      : desktopTab === 'app' ? (settingsPage === 'workspace' ? `ws:${settingsSubpage || 'hub'}` : `set:${settingsPage}`) : 'pc:dashboard';
   const pickPc = (k: DesktopNav) => {
     setShowMotivationScreen(false);
     setPcSection(k);
@@ -2404,15 +2410,34 @@ export default function App() {
             name={settings.yourName || (session.user.user_metadata as any)?.full_name || null}
             onSignOut={handleSignOut}
           />
-          <DesktopSideNav
+          {/* LOCKED (owner, Dec 2 2026 11:07 AM, approved 3-step demo): one PC menu — PC · ROSE · BUSINESS · ADMIN · SUPPORT,
+              every bar opens its bars right under it (PcMenu.tsx); the page opens on the right. The old side lists are off. */}
+          <PcMenu
             open={pcMenu}
             onToggle={() => setPcMenu((v) => !v)}
-            active={pcActive}
             isAdmin={isAdmin}
-            onSignOut={handleSignOut}
-            onPick={pickPc}
+            showBusiness={isAdmin || profile?.account_mode === 'business' || Boolean(shopUser)}
+            activeKey={pcMenuKey}
+            onPc={(k) => pickPc(k)}
+            onSettings={(pg) => { setShowMotivationScreen(false); setShowAdminScreen(false); setPcSection('settings'); setDesktopTab('app'); navigateTo('settings', pg as SettingsPageId, null); }}
+            onWorkspace={(sub) => { setShowMotivationScreen(false); setShowAdminScreen(false); setPcSection('automation'); setDesktopTab('app'); navigateTo('settings', 'workspace', sub); }}
+            onWebsite={() => pickPc('website')}
+            adminBars={isAdmin ? (
+              <AdminScreen
+                barsOnly
+                settings={settings}
+                voiceState={voiceState}
+                errorLog={errorLog}
+                onClearErrorLog={() => { clearErrorLog(); setErrorLog([]); }}
+                onBackToHome={() => undefined}
+                onOpenMotivation={() => { setShowAdminScreen(false); setShowMotivationScreen(true); }}
+                onLogout={handleSignOut}
+                activeView={desktopTab === 'admin' ? adminView : null}
+                onPick={(v) => { setShowMotivationScreen(false); setPcSection('admin'); setDesktopTab('admin'); setShowAdminScreen(true); setAdminView(v); }}
+              />
+            ) : undefined}
           />
-          {desktopTab === 'admin' && (
+          {PC_SIDE_LISTS && desktopTab === 'admin' && (
             <div className="col-start-2 row-start-2 flex min-h-0 w-[430px] flex-col overflow-hidden rounded-[10px] border border-amber-300/20 bg-[#0D0B1A]">
               <AdminScreen
                 navOnly
@@ -2440,7 +2465,7 @@ export default function App() {
               />
             </div>
           )}
-          {desktopTab === 'app' && !pcWide && (
+          {PC_SIDE_LISTS && desktopTab === 'app' && !pcWide && (
             <div className="col-start-2 row-start-2 flex min-h-0 w-[330px] flex-col overflow-hidden rounded-[10px] border border-white/[0.08] bg-[#0D0B1A]">
               <SettingsHub
                 only={pcSection === 'knowledge' ? ['chats_memory', 'about'] : undefined}
@@ -2558,7 +2583,7 @@ export default function App() {
         </>
       )}
       {/* Portrait Phone Container */}
-      <main className={`relative flex h-[100dvh] w-full flex-col overflow-hidden bg-slate-50 text-slate-900 ${pcLite ? '' : 'pc:h-[min(calc(100dvh-24px),900px)] pc:max-w-[420px] pc:lg:!max-w-[760px] pc:rounded-[28px] pc:border pc:border-white/[0.12] pc:shadow-2xl'} dark:bg-[#090B10] dark:text-[#F4F5F7] ${desktopMode ? (desktopTab === 'app' || desktopTab === 'admin' ? `col-start-2 row-start-2 ${pcWide ? '' : desktopTab === 'admin' ? 'ml-[503px] pc-admin-page' : 'ml-[342px]'} !w-auto pc:!h-full pc:!max-w-none pc:!rounded-[10px]` : 'hidden') : pcLite ? (pcLiteHome || pcShowPc ? 'hidden' : 'min-w-0 flex-1 !w-auto pc:!h-full pc:!max-w-none pc:lg:!max-w-none pc:!rounded-none pc:!border-0 pc:!shadow-none') : ''}`}>
+      <main className={`relative flex h-[100dvh] w-full flex-col overflow-hidden bg-slate-50 text-slate-900 ${pcLite ? '' : 'pc:h-[min(calc(100dvh-24px),900px)] pc:max-w-[420px] pc:lg:!max-w-[760px] pc:rounded-[28px] pc:border pc:border-white/[0.12] pc:shadow-2xl'} dark:bg-[#090B10] dark:text-[#F4F5F7] ${desktopMode ? (desktopTab === 'app' || desktopTab === 'admin' ? `col-start-2 row-start-2 ${desktopTab === 'admin' ? 'pc-admin-page' : ''} !w-auto pc:!h-full pc:!max-w-none pc:!rounded-[10px]` : 'hidden') : pcLite ? (pcLiteHome || pcShowPc ? 'hidden' : 'min-w-0 flex-1 !w-auto pc:!h-full pc:!max-w-none pc:lg:!max-w-none pc:!rounded-none pc:!border-0 pc:!shadow-none') : ''}`}>
         {pcPortal(<>
         {!authReady ? (
           <div className="flex flex-1 items-center justify-center text-xs text-slate-500 dark:text-slate-400">

@@ -1,0 +1,208 @@
+/**
+ * PC LEFT MENU — LOCKED (owner MD YOUSUF KHAN, Dec 2 2026 11:07 AM, approved 3-step demo). Own file.
+ * One list of big bars, all the same size and the same .rose-bar look as the phone and the admin:
+ *   01 PC (computer-only buttons) · 02 ROSE (ROSE's bars, the same order as the phone) · 03 BUSINESS (business users,
+ *   admin, and a student / personal user who took a business plan) · 04 ADMIN (admin only) · last SUPPORT · POLICY · PLAN.
+ * Tap a bar → its bars open RIGHT UNDER it (never on the side), numbered 01, 02, 03 again, the same size; the rest move
+ * down; one open at a time on each level. A bar shows "N BARS" when it holds bars. The open / chosen bar is marked
+ * brightly. A bar's page opens on the right.
+ */
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  BarChart3, BookOpen, Bot, Briefcase, ChevronDown, ChevronRight, Crown, FileText, FolderOpen, Globe, HelpCircle, Inbox, KeyRound,
+  LayoutDashboard, LifeBuoy, Menu, MessageCircle, Mic, Monitor, Package, Phone, RefreshCw, Settings, Shield, ShoppingCart, Store, Truck,
+} from 'lucide-react';
+
+export type PcNode = {
+  key: string;
+  title: string;
+  icon?: React.ReactNode;
+  color: string;
+  note?: string;
+  onPick?: () => void;
+  children?: PcNode[];
+  /** a ready-made block shown under the bar (the admin's own 13 bars) */
+  custom?: React.ReactNode;
+  customCount?: number;
+};
+
+const ic = (I: React.ComponentType<{ size?: number; strokeWidth?: number; color?: string }>) => <I size={18} strokeWidth={2.2} color="#fff" />;
+
+function Bar({ n, no, depth, active, open, onTap }: { n: PcNode; no: string; depth: number; active: boolean; open: boolean; onTap: () => void }) {
+  const holds = n.children?.length || n.customCount || 0;
+  return (
+    <button type="button" onClick={onTap} data-testid={`pcm-${n.key}`} title={n.title}
+      className={`rose-bar pcm-bar ${active || open ? 'on' : ''}`} style={{ ['--c' as string]: n.color, minHeight: '2.85rem' }}>
+      <i className="rb-c1" />
+      <i className="rb-c2" />
+      <span className="rb-no">{no}</span>
+      <span className="rb-ic" style={{ width: '2rem', height: '2rem' }}>{n.icon || ic(ChevronRight)}</span>
+      <span className="rb-t" style={{ fontSize: 13.5 }}>{n.title}</span>
+      {(holds > 0 || n.note) && <span className="rb-v">{holds > 0 ? `${holds} BARS` : n.note}</span>}
+      {holds > 0 ? (open ? <ChevronDown size={16} className="rb-ch" /> : <ChevronRight size={16} className="rb-ch" />) : null}
+      {depth === 0 ? null : null}
+    </button>
+  );
+}
+
+function Level({ items, depth, activeKey, path, setPath }: { items: PcNode[]; depth: number; activeKey: string; path: string[]; setPath: (p: string[]) => void }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      {items.map((n, i) => {
+        const open = path[depth] === n.key;
+        const holds = Boolean(n.children?.length || n.custom);
+        const tap = () => {
+          if (holds) setPath(open ? path.slice(0, depth) : [...path.slice(0, depth), n.key]);
+          else { setPath(path.slice(0, depth)); n.onPick?.(); }
+        };
+        return (
+          <React.Fragment key={n.key}>
+            <Bar n={n} no={String(i + 1).padStart(2, '0')} depth={depth} active={activeKey === n.key} open={open} onTap={tap} />
+            {open && holds && (
+              <div className="pcm-sub ml-2.5 border-l-[3px] pl-2" style={{ borderColor: n.color }}>
+                {n.custom ? <div className="adm-nav">{n.custom}</div> : <Level items={n.children!} depth={depth + 1} activeKey={activeKey} path={path} setPath={setPath} />}
+              </div>
+            )}
+          </React.Fragment>
+        );
+      })}
+    </div>
+  );
+}
+
+/** finds the chain of keys down to the active one, so its parents open by themselves */
+function chainTo(items: PcNode[], key: string, acc: string[] = []): string[] | null {
+  for (const n of items) {
+    if (n.key === key) return acc;
+    if (n.children) {
+      const c = chainTo(n.children, key, [...acc, n.key]);
+      if (c) return c;
+    }
+  }
+  return null;
+}
+
+export const PcMenu: React.FC<{
+  open: boolean;
+  onToggle: () => void;
+  isAdmin: boolean;
+  showBusiness: boolean;
+  activeKey: string;
+  onPc: (k: 'dashboard' | 'chat' | 'tools' | 'pc' | 'analytics' | 'projects') => void;
+  onSettings: (page: string) => void;
+  onWorkspace: (sub: string) => void;
+  onWebsite: () => void;
+  adminBars?: React.ReactNode;
+}> = ({ open, onToggle, isAdmin, showBusiness, activeKey, onPc, onSettings, onWorkspace, onWebsite, adminBars }) => {
+  const tree = useMemo<PcNode[]>(() => {
+    const ws = (key: string, title: string, I: Parameters<typeof ic>[0], color: string): PcNode => ({ key: `ws:${key}`, title, icon: ic(I), color, onPick: () => onWorkspace(key) });
+    const st = (key: string, title: string, I: Parameters<typeof ic>[0], color: string): PcNode => ({ key: `set:${key}`, title, icon: ic(I), color, onPick: () => onSettings(key) });
+    const t: PcNode[] = [
+      {
+        key: 'pc', title: 'PC', icon: ic(Monitor), color: '#7c3aed', children: [
+          { key: 'pc:dashboard', title: 'DASHBOARD', icon: ic(LayoutDashboard), color: '#8b5cf6', onPick: () => onPc('dashboard') },
+          { key: 'pc:chat', title: 'CHAT ASSISTANT', icon: ic(MessageCircle), color: '#0ea5e9', onPick: () => onPc('chat') },
+          { key: 'pc:tools', title: 'AI TOOLS · TEAM', icon: ic(Bot), color: '#db2777', onPick: () => onPc('tools') },
+          { key: 'pc:pc', title: 'PC CONTROL', icon: ic(Monitor), color: '#c026d3', onPick: () => onPc('pc') },
+          { key: 'pc:analytics', title: 'ANALYTICS', icon: ic(BarChart3), color: '#059669', onPick: () => onPc('analytics') },
+          { key: 'pc:projects', title: 'PROJECTS · WRITER', icon: ic(FolderOpen), color: '#d97706', onPick: () => onPc('projects') },
+        ],
+      },
+      {
+        // the same ROSE bars, in the same order, as the phone's Settings
+        key: 'rose', title: 'ROSE', icon: ic(Settings), color: '#2563eb', children: [
+          st('about', 'ABOUT & GUIDE', BookOpen, '#0891b2'),
+          st('connections', 'CONNECTIONS', KeyRound, '#0ea5e9'),
+          st('voice_language', 'VOICE & LANGUAGE', Mic, '#6366f1'),
+          st('phone_control', 'PHONE CONTROL', Phone, '#16a34a'),
+          st('chats_memory', 'CHATS & MEMORY', MessageCircle, '#d97706'),
+          st('privacy_controls', 'PRIVACY CONTROLS', Shield, '#64748b'),
+          st('app_update', 'APP UPDATE', RefreshCw, '#059669'),
+        ],
+      },
+    ];
+    if (showBusiness)
+      t.push({
+        key: 'biz', title: 'BUSINESS', icon: ic(Briefcase), color: '#ea580c', children: [
+          { key: 'ws:store', title: 'MY WEBSITE', icon: ic(Store), color: '#0d9488', onPick: onWebsite },
+          ws('domain', 'DOMAIN · DNS', Globe, '#0891b2'),
+          {
+            key: 'biz:info', title: 'GIVE ROSE YOUR INFO', icon: ic(FileText), color: '#7c3aed', children: [
+              ws('rose_info', 'WHAT ROSE KNOWS', BookOpen, '#7c3aed'),
+              ws('biz_profile', 'BUSINESS PROFILE', Briefcase, '#9333ea'),
+              ws('products', 'PRODUCTS', Package, '#2563eb'),
+              ws('faqs', 'FAQ', HelpCircle, '#0891b2'),
+              ws('couriers', 'COURIERS', Truck, '#ea580c'),
+              ws('discounts', 'DISCOUNTS', Crown, '#d97706'),
+              ws('channels', 'WHATSAPP · MESSENGER · CHAT', MessageCircle, '#16a34a'),
+            ],
+          },
+          {
+            key: 'biz:sell', title: 'ORDERS & CUSTOMERS', icon: ic(ShoppingCart), color: '#2563eb', children: [
+              ws('orders', 'ORDERS', ShoppingCart, '#2563eb'),
+              ws('customers', 'CUSTOMERS', Inbox, '#0ea5e9'),
+              ws('customer_check', 'CUSTOMER CHECK', Truck, '#ea580c'),
+              ws('approvals', 'APPROVALS · YES / NO', Shield, '#dc2626'),
+              ws('biz_dashboard', 'SALES DASHBOARD', BarChart3, '#059669'),
+              ws('expenses', 'EXPENSES', FileText, '#64748b'),
+            ],
+          },
+          {
+            key: 'biz:page', title: 'PAGE · TEAM · VISITORS', icon: ic(Inbox), color: '#db2777', children: [
+              ws('page_inbox', 'PAGE INBOX', Inbox, '#db2777'),
+              ws('team', 'TEAM LIVE', Bot, '#7c3aed'),
+              ws('team_ideas', 'TEAM IDEAS', Bot, '#9333ea'),
+              ws('visitors', 'VISITORS', BarChart3, '#0891b2'),
+              ws('ext_site', 'CONNECT MY WEBSITE', Globe, '#0d9488'),
+            ],
+          },
+        ],
+      });
+    if (isAdmin && adminBars) t.push({ key: 'admin', title: 'ADMIN', icon: ic(Crown), color: '#d97706', custom: adminBars, customCount: 13 });
+    t.push({
+      key: 'help', title: 'SUPPORT · POLICY · PLAN', icon: ic(LifeBuoy), color: '#0f766e', children: [
+        st('help_feedback', 'SUPPORT · HELP', LifeBuoy, '#0f766e'),
+        { key: 'policy', title: 'POLICIES', icon: ic(FileText), color: '#475569', onPick: () => window.open('/policies.html', '_blank', 'noopener') },
+        st('premium', 'MY PLAN', Crown, '#ca8a04'),
+      ],
+    });
+    return t;
+  }, [isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite]);
+
+  const [path, setPath] = useState<string[]>(() => chainTo(tree, activeKey) || []);
+  // the chosen page's parents stay open (e.g. after ROSE opened a page by voice)
+  useEffect(() => {
+    const c = chainTo(tree, activeKey);
+    if (c && c.length && c.join('/') !== path.slice(0, c.length).join('/')) setPath(c);
+    if (activeKey === 'admin' && path[0] !== 'admin') setPath(['admin']);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeKey]);
+
+  return (
+    <aside className={`pc-menu col-start-1 row-span-2 row-start-1 flex min-h-0 flex-col overflow-y-auto rounded-[14px] border border-sky-400/20 bg-[#060E26] ${open ? 'w-[330px] p-3' : 'w-[68px] items-center p-2'} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}>
+      <div className={`mb-4 flex items-center gap-2 ${open ? '' : 'flex-col'}`}>
+        <button type="button" aria-label="Menu" onClick={onToggle} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] text-slate-200 hover:bg-white/[0.06]">
+          <Menu className="h-5 w-5" />
+        </button>
+        <img src="/agents/rose.png?v=4" alt="ROSE" className="h-11 w-11 shrink-0 rounded-full border-2 border-sky-400/60 object-cover shadow-[0_0_18px_-4px_#38bdf8]" />
+        {open && (
+          <div className="min-w-0 leading-tight">
+            <p className="text-[19px] font-extrabold text-white">ROSE AI</p>
+            <p className="truncate text-[11px] text-slate-300">Your Intelligent AI Agent</p>
+          </div>
+        )}
+      </div>
+      {open ? (
+        <Level items={tree} depth={0} activeKey={activeKey} path={path} setPath={setPath} />
+      ) : (
+        <nav className="flex flex-col gap-1.5">
+          {tree.map((n) => (
+            <button key={n.key} type="button" title={n.title} onClick={() => { onToggle(); setPath([n.key]); }} className="rose-bar !w-11 !min-h-[2.75rem] !justify-center !p-0" style={{ ['--c' as string]: n.color }}>
+              <span className="rb-ic" style={{ width: '2rem', height: '2rem' }}>{n.icon}</span>
+            </button>
+          ))}
+        </nav>
+      )}
+    </aside>
+  );
+};
