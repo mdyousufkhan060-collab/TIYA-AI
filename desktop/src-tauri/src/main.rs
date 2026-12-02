@@ -10,7 +10,7 @@ use std::sync::Mutex;
 use std::time::Duration;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Manager, WindowEvent};
+use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
 const HELPER: &str = include_str!("../../helper/rose_helper.ps1");
 
@@ -88,6 +88,30 @@ async fn helper_pair(app: AppHandle, code: String) -> Result<bool, String> {
     Err("pairing timed out".into())
 }
 
+// Dec 2 2026 20:11 (owner): GET KEY and other outside links open in the normal browser (Chrome / Edge)
+#[tauri::command]
+fn open_external(url: String) -> Result<(), String> {
+    if !(url.starts_with("https://") || url.starts_with("http://")) || url.len() > 2000 {
+        return Err("bad link".into());
+    }
+    let mut cmd = Command::new("rundll32.exe");
+    cmd.arg("url.dll,FileProtocolHandler").arg(&url);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000);
+    }
+    cmd.spawn().map(|_| ()).map_err(|e| e.to_string())
+}
+
+const LINKS_JS: &str = r#"(function(){
+  var go=function(u){try{window.__TAURI__.core.invoke('open_external',{url:String(u)})}catch(e){}};
+  var own=function(h){try{var x=new URL(h,location.href);return /(^|\.)myrosebd\.com$/.test(x.hostname)||/supabase\.co$/.test(x.hostname)||/accounts\.google\.com$/.test(x.hostname)}catch(e){return true}};
+  var wo=window.open;
+  window.open=function(u,n,f){ if(u&&/^https?:/.test(new URL(u,location.href).href)&&!own(u)){go(new URL(u,location.href).href);return null} return wo.apply(window,arguments)};
+  document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.href;if(!/^https?:/.test(h))return;if(!own(h)||a.target==='_blank'&&!own(h)){e.preventDefault();go(h)}},true);
+})();"#;
+
 #[cfg(windows)]
 fn just_booted() -> bool {
     #[link(name = "kernel32")]
@@ -112,9 +136,16 @@ fn show(app: &AppHandle) {
 fn main() {
     tauri::Builder::default()
         .manage(Helper(Mutex::new(None)))
-        .invoke_handler(tauri::generate_handler![helper_status, helper_pair])
+        .invoke_handler(tauri::generate_handler![helper_status, helper_pair, open_external])
         .setup(|app| {
             let h = app.handle().clone();
+            WebviewWindowBuilder::new(app, "main", WebviewUrl::External("https://www.myrosebd.com/app".parse().unwrap()))
+                .title("ROSE")
+                .inner_size(1280.0, 800.0)
+                .min_inner_size(900.0, 600.0)
+                .center()
+                .initialization_script(LINKS_JS)
+                .build()?;
             // tray: Open ROSE / Quit
             let open = MenuItem::with_id(app, "open", "Open ROSE", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;

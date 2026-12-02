@@ -1,7 +1,19 @@
 {
   "identifier": "rose-site",
   "description": "myrosebd.com may ask the app whether PC control is on and pair the built-in helper. Nothing else.",
-  "windows": ["main"],
-  "remote": { "urls": ["https://www.myrosebd.com/*", "https://myrosebd.com/*"] },
-  "permissions": ["core:default", "allow-helper-status", "allow-helper-pair"]
+  "windows": [
+    "main"
+  ],
+  "remote": {
+    "urls": [
+      "https://www.myrosebd.com/*",
+      "https://myrosebd.com/*"
+    ]
+  },
+  "permissions": [
+    "core:default",
+    "allow-helper-status",
+    "allow-helper-pair",
+    "allow-open-external"
+  ]
 }
