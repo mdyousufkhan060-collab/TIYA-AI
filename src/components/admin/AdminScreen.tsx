@@ -884,7 +884,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
 
   if (navOnly) {
     return (
-      <div className={`flex min-h-0 flex-1 flex-col ${light ? 'adm-light bg-[#05070B]' : ''}`}>
+      <div className={`adm-nav flex min-h-0 flex-1 flex-col ${light ? 'adm-light bg-[#05070B]' : ''}`}>
         <header className="flex shrink-0 items-center gap-2 border-b border-white/[0.08] px-4 pt-[env(safe-area-inset-top)] [min-height:calc(3rem+env(safe-area-inset-top))]">
           <span className="flex-1 text-sm font-semibold tracking-wider text-amber-200">{heading || 'ADMIN'}</span>
           <button type="button" onClick={flipLight} aria-label="Light or dark" className="flex h-8 w-8 items-center justify-center rounded-md text-base hover:bg-white/10">{light ? '🌙' : '☀️'}</button>

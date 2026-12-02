@@ -2411,7 +2411,7 @@ export default function App() {
             onPick={pickPc}
           />
           {desktopTab === 'admin' && (
-            <div className="col-start-2 row-start-2 flex min-h-0 w-[330px] flex-col overflow-hidden rounded-[10px] border border-amber-300/20 bg-[#0D0B1A]">
+            <div className="col-start-2 row-start-2 flex min-h-0 w-[400px] flex-col overflow-hidden rounded-[10px] border border-amber-300/20 bg-[#0D0B1A]">
               <AdminScreen
                 navOnly
                 onlyTestIds={pcSection === 'analytics' ? PC_ANALYTICS : undefined}

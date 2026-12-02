@@ -244,3 +244,6 @@
 .perm-bar .perm-t{color:#0f172a!important}
 .perm-bar .perm-w{color:#64748b!important}
 .perm-bar svg{color:#fff!important}
+/* Dec 2 2026 (owner, PC screenshot: "SHOPS &…", "CONN…", "SET…" cut off): in the PC admin list the full bar name always shows (wraps to 2 lines) */
+.adm-nav .rose-bar .rb-t{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15}
+.adm-nav .rose-bar .rb-v{flex-shrink:0}
