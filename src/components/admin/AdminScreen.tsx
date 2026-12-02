@@ -123,6 +123,8 @@ interface AdminScreenProps {
   /** PC Analytics (approved demo Nav-B): only these admin bars, under this heading */
   onlyTestIds?: string[];
   heading?: string;
+  /** Dec 2 2026 (owner OK): just the admin bar list, placed inside Settings › ADMIN (no header, no Gmail card) */
+  barsOnly?: boolean;
 }
 
 export const AdminScreen: React.FC<AdminScreenProps> = ({
@@ -139,6 +141,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
   activeView = null,
   onlyTestIds,
   heading,
+  barsOnly = false,
 }) => {
   const aiHealthBadge = useAiHealthBadge(); // Dec 1: "ALL OK" / "CHECK" next to 29 AI HEALTH
   const [view, setView] = useState<AdminView>((controlledView as AdminView) || 'hub');
@@ -770,7 +773,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
   const isRefreshing = statsLoading || usersLoading;
 
   const go = (v: AdminView) => {
-    if (navOnly) onPick?.(v);
+    if (navOnly || barsOnly) onPick?.(v);
     else setView(v);
   };
   const hubBars = (
@@ -875,12 +878,14 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
                     );
                   })()}
                   {/* LOCKED (owner, Nov 30 7:36 PM): Gmail account card under all the bars (AccountCard.tsx) */}
-                  <AccountCard admin />
+                  {!barsOnly && <AccountCard admin />}
                 </>
               );
             })()}
           </div>
   );
+
+  if (barsOnly) return hubBars;
 
   if (navOnly) {
     return (

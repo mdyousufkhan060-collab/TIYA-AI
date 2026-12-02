@@ -5,6 +5,12 @@
 2. ✅ Dec 2: admin regrouped into 13 big bars (LOCKED).
 3. Personal / Student: hide ORDERS and ADD PRODUCT on the PC dashboard for them?
 
+## A2. Settings re-order (owner OK, Dec 2 10:46 AM) — one at a time
+- ✅ 1 ADMIN: Gmail card · ⚙ ROSE (all ROSE bars) · ♛ ADMIN (13 bars)
+- 2 PERSONAL / STUDENT: Gmail card · MY WEBSITE (only if they have one) · ROSE bars 01→ in one row · HELP · UPDATE · SUPPORT at the bottom
+- 3 BUSINESS: Gmail card · MY WEBSITE · ROSE bars · BUSINESS (what to give ROSE, domain, plan) · support bars
+- Same on phone and PC. Android 12.1.4 (Bank Guard fix) waits for the owner's pull + APK build.
+
 ## B. Delayed since the evening (ROSE can do them next)
 4. PC CONTROL (full PC access): owner runs the helper once (F:\ROSE Studio\ROSE Helper\Start ROSE Helper.bat, Python needed) → then: commands from chat/voice to the PC ("ROSE, Chrome খোলো"), and a .exe helper without Python. Risky jobs (shutdown, close app, delete) always ask YES.
 5. ✅ Dec 2: ROSE adds tasks (with reminder), study notes and content ideas from chat/voice (save_item, LOCKED). Routine / tests from chat still to do.

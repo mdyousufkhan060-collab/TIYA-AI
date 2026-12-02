@@ -2215,6 +2215,8 @@ export default function App() {
   const [pcMenu, setPcMenu] = useState(true);
   const [writerInbox, setWriterInbox] = useState<string | null>(null);
   const [adminView, setAdminView] = useState<string>('dashboard');
+  // Dec 2 2026 (owner OK): phone — an admin bar picked inside Settings › ADMIN opens straight to its page
+  const [adminPick, setAdminPick] = useState<string | null>(null);
   // LOCKED (owner, Nov 30 — approved demos Nav-A / Nav-B): which left-menu section is open on PC (its own bars only)
   const [pcSection, setPcSection] = useState<DesktopNav>('settings');
   const PC_ANALYTICS = ['admin-bar-dashboard', 'admin-bar-income', 'admin-bar-site-visitors', 'admin-bar-team-ideas', 'admin-bar-logins'];
@@ -2632,6 +2634,7 @@ export default function App() {
             }}
             onBackToHome={() => {
               setShowAdminScreen(false);
+              setAdminPick(null);
               if (desktopMode) setDesktopTab('dashboard');
             }}
             onOpenMotivation={() => {
@@ -2639,7 +2642,7 @@ export default function App() {
               setShowMotivationScreen(true);
             }}
             onLogout={handleSignOut}
-            controlledView={desktopMode && desktopTab === 'admin' ? adminView : null}
+            controlledView={desktopMode && desktopTab === 'admin' ? adminView : adminPick}
           />
         ) : showMotivationScreen && isAdmin ? (
           <MotivationScreen
@@ -2720,6 +2723,19 @@ export default function App() {
                 isAdmin={isAdmin}
                 onOpenPage={openSettingsFromHub}
                 onBackToWebsite={shopUser ? () => navigateTo('settings', 'workspace', 'store') /* Dec 1 2026 (owner): the admin itself, not the old WORKSPACE page */ : undefined}
+                adminBars={isAdmin ? (
+                  <AdminScreen
+                    barsOnly
+                    settings={settings}
+                    voiceState={voiceState}
+                    errorLog={errorLog}
+                    onClearErrorLog={() => { clearErrorLog(); setErrorLog([]); }}
+                    onBackToHome={() => undefined}
+                    onOpenMotivation={() => { setShowAdminScreen(false); setShowMotivationScreen(true); }}
+                    onLogout={handleSignOut}
+                    onPick={(v) => { setShowMotivationScreen(false); setAdminPick(v); setShowAdminScreen(true); }}
+                  />
+                ) : undefined}
               />
             )}
 

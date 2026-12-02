@@ -29,6 +29,8 @@ interface SettingsHubProps {
   embedded?: boolean;
   slotFor?: SettingsPageId | null;
   onSlot?: (el: HTMLDivElement | null) => void;
+  /** Dec 2 2026 (owner OK): admin — the admin bar list shown inside the ADMIN bar */
+  adminBars?: React.ReactNode;
 }
 
 export const SettingsHub: React.FC<SettingsHubProps> = ({
@@ -46,6 +48,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
   embedded = false,
   slotFor = null,
   onSlot,
+  adminBars,
 }) => {
   const hasNativeBridge =
     typeof window !== 'undefined' && typeof window.TiyaNative?.run === 'function';
@@ -68,6 +71,10 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
   }, [isAdmin, activePage]);
 
   const [roseOpen, setRoseOpen] = React.useState(false);
+  // Dec 2 2026 10:46 AM (owner OK): admin Settings = Gmail card on top, then ROSE (all ROSE bars) and ADMIN (all admin bars); one open at a time
+  const [sect, setSect] = React.useState<'' | 'rose' | 'admin'>(() => { try { return (sessionStorage.getItem('rose_hub_sect') as '' | 'rose' | 'admin') || ''; } catch { return ''; } });
+  const openSect = (k: 'rose' | 'admin') => { const v = sect === k ? '' : k; setSect(v); try { sessionStorage.setItem('rose_hub_sect', v); } catch { /* ignore */ } };
+  const adminLayout = isAdmin && Boolean(adminBars) && !only && !hide;
   const [roseOn, setRoseOn] = React.useState(true);
   React.useEffect(() => {
     void supabase.from('site_settings').select('value').eq('key', 'app_rose_card').maybeSingle().then(({ data }) => setRoseOn((data as { value?: unknown } | null)?.value !== false));
@@ -178,8 +185,8 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
             ['HELP & UPDATE', '#34d399', ['help_feedback', 'app_update']],
           ];
           let n = 0;
-          return (
-            <div className="pb-2">
+          const roseList = (
+            <>
               {GROUPS.map(([g, color, ids]) => {
                 const items = all.filter((x) => ids.includes(x.id));
                 if (!items.length) return null;
@@ -202,6 +209,21 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                   </BarGroup>
                 );
               })}
+            </>
+          );
+          if (adminLayout)
+            return (
+              <div className="space-y-2 pb-2">
+                <AccountCard admin={isAdmin} onOpen={() => onOpenPage('my_account')} />
+                <SettingsBar badge="⚙" title="ROSE" value={`${all.length} BARS`} tone={sect === 'rose' ? 'accent' : 'default'} onClick={() => openSect('rose')} testId="settings-sect-rose" />
+                {sect === 'rose' && <div className="ml-2 border-l-2 border-teal-400/60 pl-2">{roseList}</div>}
+                <SettingsBar badge="♛" title="ADMIN" value="13 BARS" tone={sect === 'admin' ? 'accent' : 'default'} onClick={() => openSect('admin')} testId="settings-sect-admin" />
+                {sect === 'admin' && <div className="ml-2 border-l-2 border-amber-400/70 pl-2">{adminBars}</div>}
+              </div>
+            );
+          return (
+            <div className="pb-2">
+              {roseList}
               {/* LOCKED (owner, Nov 30 7:36 PM): Gmail account card under all the bars (AccountCard.tsx) */}
               {!only && <AccountCard admin={isAdmin} onOpen={() => onOpenPage('my_account')} />}
             </div>
