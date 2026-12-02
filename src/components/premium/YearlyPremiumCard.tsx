@@ -46,26 +46,27 @@ export const YearlyPremiumCard: React.FC = () => {
     setMsg({ t: error?.message || (data as { message?: string })?.message || '', ok });
     if (ok) { setBuy(false); setTrx(''); setSender(''); void load(); }
   };
-  const inp = 'h-10 w-full border border-white/15 bg-[#0b1220] px-3 text-[13px] text-white';
+  const inp = 'h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-[13px] text-slate-900';
 
   return (
-    <div className="border border-amber-400/60 p-3" style={{ background: 'linear-gradient(135deg,rgba(250,204,21,.10),rgba(8,12,22,.9))' }} data-testid="yearly-premium-card">
+    <div className="yp-card rounded-xl border-2 border-amber-400 bg-amber-50 p-3 text-slate-900" data-testid="yearly-premium-card">
+      {/* Dec 2 2026 11:43 (owner): no dark box inside a light page — white/amber card, dark text, clear in light and dark */}
       <div className="flex items-center justify-between">
-        <b className="text-[12.5px] tracking-[0.14em] text-amber-300">👑 ROSE PREMIUM · YEARLY</b>
-        <span className="text-[11px] font-bold text-slate-300">{i.price.toLocaleString('en-US')} TK / YEAR</span>
+        <b className="text-[12.5px] tracking-[0.14em] text-amber-700">👑 ROSE PREMIUM · YEARLY</b>
+        <span className="text-[11px] font-bold text-slate-700">{i.price.toLocaleString('en-US')} TK / YEAR</span>
       </div>
       {i.active ? (
-        <p className="mt-1 text-[12px] font-bold text-emerald-300">
+        <p className="mt-1 text-[12px] font-bold text-emerald-700">
           চালু আছে ({i.status === 'trial' ? 'FREE TRIAL' : i.status === 'gift' ? 'FREE GIFT' : 'PAID'}) · আর {i.days_left} দিন
         </p>
       ) : (
-        <p className="mt-1 text-[12px] text-slate-300">{i.trial_available ? `প্রথম ${i.trial_days} দিন ফ্রি।` : 'ফ্রি ট্রায়াল শেষ।'} AI চলবে আপনার নিজের key বা কেনা ক্রেডিট দিয়ে।</p>
+        <p className="mt-1 text-[12px] text-slate-700">{i.trial_available ? `প্রথম ${i.trial_days} দিন ফ্রি।` : 'ফ্রি ট্রায়াল শেষ।'} AI চলবে আপনার নিজের key বা কেনা ক্রেডিট দিয়ে।</p>
       )}
-      <ul className="mt-2 space-y-1 text-[12px] text-slate-200">
+      <ul className="mt-2 space-y-1 text-[12px] font-semibold text-slate-800">
         {feats.map((x) => <li key={x}>✓ {x}</li>)}
-        {i.lifetime_gift_months > 0 && <li className="text-emerald-300">🎁 LIFETIME ওয়েবসাইট নিলে {i.lifetime_gift_months} মাস ROSE PREMIUM ফ্রি</li>}
+        {i.lifetime_gift_months > 0 && <li className="text-emerald-700">🎁 LIFETIME ওয়েবসাইট নিলে {i.lifetime_gift_months} মাস ROSE PREMIUM ফ্রি</li>}
       </ul>
-      {i.pending > 0 && <p className="mt-2 text-[11.5px] text-amber-300">আপনার পেমেন্ট যাচাই হচ্ছে…</p>}
+      {i.pending > 0 && <p className="mt-2 text-[11.5px] font-bold text-amber-700">আপনার পেমেন্ট যাচাই হচ্ছে…</p>}
       {!buy && (
         <div className="mt-3 flex gap-2">
           {!i.active && i.trial_available && (
@@ -80,19 +81,19 @@ export const YearlyPremiumCard: React.FC = () => {
         <div className="mt-3 space-y-2">
           <div className="flex gap-1.5">
             {methods.map((m) => (
-              <button key={m} type="button" onClick={() => setMethod(m)} className={`h-9 flex-1 text-[11.5px] font-bold ${method === m ? 'bg-amber-600 text-white' : 'border border-white/15 text-slate-300'}`}>{m}</button>
+              <button key={m} type="button" onClick={() => setMethod(m)} className={`h-9 flex-1 text-[11.5px] font-bold ${method === m ? 'bg-amber-600 text-white' : 'border border-slate-300 bg-white text-slate-700'}`}>{m}</button>
             ))}
           </div>
-          <p className="text-[12px] text-slate-200">{method}-এ <b>{i.price.toLocaleString('en-US')} Tk</b> Send Money করুন: <b className="font-mono text-amber-300">{num(method)}</b>, তারপর নিচে লিখুন।</p>
+          <p className="text-[12px] text-slate-800">{method}-এ <b>{i.price.toLocaleString('en-US')} Tk</b> Send Money করুন: <b className="font-mono text-amber-700">{num(method)}</b>, তারপর নিচে লিখুন।</p>
           <input className={inp} placeholder="Your number (sender)" value={sender} onChange={(e) => setSender(e.target.value)} />
           <input className={inp} placeholder="Transaction ID (TrxID)" value={trx} onChange={(e) => setTrx(e.target.value)} />
           <div className="flex gap-2">
             <button type="button" disabled={busy || !trx.trim()} onClick={submit} className="h-10 flex-1 bg-emerald-700 text-[11.5px] font-extrabold tracking-[0.12em] text-white disabled:opacity-50">SUBMIT</button>
-            <button type="button" onClick={() => setBuy(false)} className="h-10 border border-white/15 px-4 text-[11.5px] font-bold text-slate-300">CANCEL</button>
+            <button type="button" onClick={() => setBuy(false)} className="h-10 border border-slate-300 bg-white px-4 text-[11.5px] font-bold text-slate-700">CANCEL</button>
           </div>
         </div>
       )}
-      {msg && <p className={`mt-2 text-[12px] font-bold ${msg.ok ? 'text-emerald-300' : 'text-rose-300'}`}>{msg.t}</p>}
+      {msg && <p className={`mt-2 text-[12px] font-bold ${msg.ok ? 'text-emerald-700' : 'text-rose-700'}`}>{msg.t}</p>}
     </div>
   );
 };
