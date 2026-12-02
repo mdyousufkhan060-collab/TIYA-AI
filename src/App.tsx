@@ -97,6 +97,7 @@ import { WorkspacePage } from './components/workspace/WorkspacePage';
 import { getSpeechRecognitionLang } from './utils/transcriptBuffer';
 import { PcControlPage } from './components/desktop/PcControl';
 import { DesktopAllow } from './components/desktop/DesktopAllow';
+import { PcCare } from './components/desktop/PcCare';
 import { SmartCarePage } from './components/settings/SmartCarePage';
 import { startCareSync } from './lib/smartCare';
 import { PcLiteHome, PcLiteSide, usePcLight, type PcLiteNav } from './components/desktop/PcLite';
@@ -2407,6 +2408,8 @@ export default function App() {
     >
       {/* 🔒 Dec 2 2026 (owner OK): ROSE Windows app asks ALLOW PC CONTROL? once (DesktopAllow.tsx) */}
       <DesktopAllow signedIn={Boolean(session?.user?.id)} />
+      {/* 🔒 Dec 2 2026 22:34 (owner OK): SMART CARE on the PC (PcCare.tsx) */}
+      {session?.user?.id && <PcCare />}
       {/* LOCKED (owner, Nov 30): new APK pop-up on Android (components/beta/BetaPages.tsx) */}
       <UpdatePopup />
       {openingAdmin && session?.user && (

@@ -64,6 +64,42 @@ const LINKS_JS: &str = r#"(function(){
   document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.href;if(!/^https?:/.test(h))return;if(!own(h)||a.target==='_blank'&&!own(h)){e.preventDefault();go(h)}},true);
 })();"#;
 
+// ---- SMART CARE on the PC (owner OK Dec 2 2026 21:47): the window in front, show ROSE, and the 30 s shutdown ----
+#[tauri::command]
+fn fg_window() -> String {
+    #[cfg(windows)]
+    {
+        #[link(name = "user32")]
+        extern "system" {
+            fn GetForegroundWindow() -> isize;
+            fn GetWindowTextW(h: isize, s: *mut u16, n: i32) -> i32;
+        }
+        let mut buf = [0u16; 512];
+        let n = unsafe { GetWindowTextW(GetForegroundWindow(), buf.as_mut_ptr(), 512) };
+        return String::from_utf16_lossy(&buf[..n.max(0) as usize]);
+    }
+    #[cfg(not(windows))]
+    String::new()
+}
+
+#[tauri::command]
+fn care_show(app: AppHandle) {
+    show(&app);
+}
+
+/// only after the page counted 30 s on screen and he did not say "না" (his SMART CARE switch must be on)
+#[tauri::command]
+fn care_shutdown() -> Result<(), String> {
+    let mut cmd = Command::new("shutdown");
+    cmd.args(["/s", "/t", "15"]);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000);
+    }
+    cmd.spawn().map(|_| ()).map_err(|e| e.to_string())
+}
+
 #[cfg(windows)]
 fn just_booted() -> bool {
     #[link(name = "kernel32")]
@@ -88,7 +124,7 @@ fn show(app: &AppHandle) {
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show(app)))
-        .invoke_handler(tauri::generate_handler![helper_status, helper_pair, open_external])
+        .invoke_handler(tauri::generate_handler![helper_status, helper_pair, open_external, fg_window, care_show, care_shutdown])
         .setup(|app| {
             let h = app.handle().clone();
             WebviewWindowBuilder::new(app, "main", WebviewUrl::External("https://www.myrosebd.com/app".parse().unwrap()))

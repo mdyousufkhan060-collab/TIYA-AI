@@ -287,3 +287,8 @@ Each feature lives in its own file, so changing one never breaks another.
 ## MY WEBSITE once + back to ROSE (LOCKED, owner Dec 2 2026 22:10)
 - Shop owner: no BUSINESS › MY WEBSITE bar; the top "‹ STORE ADMIN · MY WEBSITE ›" button opens it.
 - Website admin opened inside ROSE (/app): the ROSE logo top-right says "‹ ROSE" and goes back to where he came from in ROSE (rose-admin-exit). On a shop's own site it still says ROSE and opens ROSE.
+
+## Phone see-think-act + PC SMART CARE + voice PC-first (LOCKED, owner Dec 2 2026 22:34)
+- src/lib/phoneAgent.ts: phone_task tool — "screen items" → AI picks one step (open / tap item N / type item N / press enter / scroll / back) → again (max 15). Send/Post/Pay/Delete taps need YES. APK 27 adds "type item N: …", "press enter" and text boxes in screen items.
+- src/components/desktop/PcCare.tsx: in the Windows app, a video/game window longer than his minutes + a coming task → ROSE shows a caring card; 00–05 h with the PC-shutdown switch ON → 30 s count, "না, আরেকটু" stops. Tauri: fg_window, care_show, care_shutdown.
+- usePremiumVoice: routePcMessage first (PC jobs run, then ROSE says the real result).

@@ -26,6 +26,8 @@ import { buildSaveItemTool, runSaveItem } from '../lib/saveItemTool';
 import { buildShopTool, runShopTool } from '../lib/shopTool';
 import { buildPcTool, runPcTool } from '../lib/pcTool';
 import { buildPcAgentTool, runPcAgent } from '../lib/pcAgent';
+import { buildPhoneAgentTool, runPhoneAgent } from '../lib/phoneAgent';
+import { routePcMessage } from '../lib/pcRoute';
 import { extractActionFromText, validatePhoneAction } from '../utils/phoneActions';
 import type { PhoneAction } from '../types/tiya';
 import { catchTalkStyle } from '../lib/talkStyle';
@@ -403,6 +405,12 @@ export function usePremiumVoice(opts: Options) {
       // Dec 1 Phase 2 (owner OK): this user's own memory from the server, fetched at the same time (voiceMemory.ts)
       if (!note) rememberIfAsked(input);
       // Dec 1 1:13 PM (owner): "ইউটিউব খোলো" opens at once — no AI round trip for a plain open command (quickOpenApp.ts)
+      // 🔒 Dec 2 2026 22:34 (owner): in the ROSE Windows app (or "পিসিতে…") a PC job runs FIRST, then ROSE says the real
+      // result in her own words — she never says "opened" when nothing ran (pcRoute.ts)
+      if (!note && !web) {
+        const pcSaid = await routePcMessage(input);
+        if (pcSaid) { await runTurn(`pc job "${input}" was run on his computer → ${pcSaid}. Say this real result in one short line.`, true); return; }
+      }
       const quick = !note && !web ? quickPhoneCommand(input) : null;
       // Dec 1 3:29 PM: also "ব্যাকে আসো" and "গানটা পরিবর্তন করো" — same on Admin, Personal and Student (quickPhoneCommand)
       const [kb, mem] = quick ? ['', ''] : await Promise.all([note || web ? Promise.resolve('') : pickBrainFiles(input), note ? Promise.resolve('') : memoryForTurn(input)]);
@@ -436,7 +444,7 @@ export function usePremiumVoice(opts: Options) {
           ...(lastLanguageLine() ? [{ role: 'system' as const, content: lastLanguageLine() }] : []),
           { role: 'user', content: note ? `[App result, not his words] ${input}` : input },
         ],
-        web ? { forVoice: true, maxTokens: 500, live: true } : { forVoice: true, maxTokens: 300, tools: [phoneActionToolDeclaration(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool()] },
+        web ? { forVoice: true, maxTokens: 500, live: true } : { forVoice: true, maxTokens: 300, tools: [phoneActionToolDeclaration(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool()] },
       );
       if (!activeRef.current) return;
       if (typeof res.voiceLeft === 'number' || typeof res.textLeft === 'number') {
@@ -460,9 +468,9 @@ export function usePremiumVoice(opts: Options) {
       }
       // Dec 2 2026: save_item → save it, then ROSE says the result in her own words (same "[App result]" turn as phone steps)
       // Dec 2 2026 14:40 (owner): shop_control → read / run his shop website, then ROSE says the result
-      const shopCall = !action && !note ? (res.calls || []).find((c) => c.name === 'shop_control' || c.name === 'pc_control' || c.name === 'pc_task') : undefined;
+      const shopCall = !action && !note ? (res.calls || []).find((c) => c.name === 'shop_control' || c.name === 'pc_control' || c.name === 'pc_task' || c.name === 'phone_task') : undefined;
       if (shopCall) {
-        const r = shopCall.name === 'pc_task' ? await runPcAgent(shopCall.args) : shopCall.name === 'pc_control' ? await runPcTool(shopCall.args) : await runShopTool(shopCall.args);
+        const r = shopCall.name === 'phone_task' ? await runPhoneAgent(shopCall.args) : shopCall.name === 'pc_task' ? await runPcAgent(shopCall.args) : shopCall.name === 'pc_control' ? await runPcTool(shopCall.args) : await runShopTool(shopCall.args);
         if (talkAtAsk !== talkRef.current || !activeRef.current) return;
         await runTurn(`${shopCall.name} result: ${JSON.stringify(r)}`, true);
         return;
