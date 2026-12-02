@@ -477,7 +477,8 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
       {msg && <p className="rounded-lg bg-rose-50 p-2 text-[12px] text-rose-700">{msg}</p>}
       {loading && <p className="flex items-center gap-2 text-[12px] text-slate-500"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</p>}
       {!loading && !rows.length && <p className="text-[12.5px] text-slate-500">No customer found.</p>}
-      {rows.map((c) => (
+      {/* 🔒 Dec 2 2026 21:28 (owner): the admin Gmails always stay at the top, so the admin can give plans to himself too */}
+      {[...rows].sort((a, b) => Number(admins.includes(b.email.toLowerCase())) - Number(admins.includes(a.email.toLowerCase()))).map((c) => (
         <CustomerCard
           key={c.id}
           c={c}
