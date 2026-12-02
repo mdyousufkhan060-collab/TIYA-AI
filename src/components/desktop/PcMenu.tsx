@@ -171,7 +171,12 @@ export const PcMenu: React.FC<{
     return t;
   }, [isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite]);
 
-  const [path, setPath] = useState<string[]>(() => chainTo(tree, activeKey) || []);
+  // Dec 2 2026 11:21 (owner): the open bars stay open after a page refresh (remembered on this computer)
+  const [path, setPathRaw] = useState<string[]>(() => {
+    try { const v = JSON.parse(localStorage.getItem('rose_pcm_path') || 'null'); if (Array.isArray(v)) return v as string[]; } catch { /* ignore */ }
+    return chainTo(tree, activeKey) || [];
+  });
+  const setPath = (p: string[]) => { setPathRaw(p); try { localStorage.setItem('rose_pcm_path', JSON.stringify(p)); } catch { /* ignore */ } };
   // the chosen page's parents stay open (e.g. after ROSE opened a page by voice)
   useEffect(() => {
     const c = chainTo(tree, activeKey);
