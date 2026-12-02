@@ -72,3 +72,9 @@ D-U-N-S (up to 30 days) · Meta Business Verification (~2 days) → Meta support
 8. Microsoft Store follow-ups (screenshots after certification).
 9. Facebook ad runner.
 10. Check the PC black gap beside the chat is gone (needs the owner's screenshot).
+
+## ROSE for Windows (Dec 2 2026 19:45)
+- ✅ Built: desktop/ app + pc_task agent. MSIX 1.1.0.0 made by GitHub Actions (run 46893716851, artifact ROSE-Windows-1.1.0.0).
+- OWNER: test rose-desktop.exe on the PC (sign in → Allow → "Chrome-এ YouTube খুলে Bangla news চালাও").
+- After Microsoft certification passes: upload ROSE-1.1.0.0.msix in Partner Center → ROSE → Packages (new submission).
+- Next: phone agent with Accessibility (demo first).
