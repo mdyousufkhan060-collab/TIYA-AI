@@ -2249,8 +2249,8 @@ export default function App() {
     if (desktopMode && desktopTab === 'app' && !pcSetRestored.current) {
       pcSetRestored.current = true;
       try {
-        const [pg, sub] = JSON.parse(localStorage.getItem('rose_pc_set') || '[]') as [SettingsPageId?, string | null?];
-        if (pg) navigateTo('settings', pg, sub ?? null);
+        const [pg, sub] = JSON.parse(localStorage.getItem('rose_pc_set') || '[]') as Array<string | null | undefined>;
+        if (pg) navigateTo('settings', pg as SettingsPageId, sub ?? null);
       } catch { /* ignore */ }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
