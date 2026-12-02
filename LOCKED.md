@@ -200,3 +200,7 @@ Each feature lives in its own file, so changing one never breaks another.
 ## ORDERS BOARD (owner OK Dec 2 2026, 14:57, final demo) — LOCKED
 - OrdersBoard.tsx (used by OrdersTab in every shop admin): Orders + ＋, date filter (ALL/TODAY/YESTERDAY/7/30/📅 day), status filter, search, SELECT ALL + ticks, card = no · Online/Admin · payment · total, picture left + address beside (⚠ short address), status + 📅 date · 🕑 time + ✏ EDIT (opens the edit form; SAVE returns), tap = status buttons + invoice/sticker.
 - 🚚 SEND SELECTED / SEND ALL READY → courier sheet with the shop's couriers (courier_status). Steadfast books (store-courier, tracking); others are marked SHIPPED.
+
+## PC CONTROL without Python + ROSE runs the PC by voice/chat (Dec 2 2026, owner asked to finish PC full access) — LOCKED
+- public/pc-helper/ROSE-Helper.zip: rose_helper.ps1 (Windows PowerShell, nothing to install) started by "Start ROSE Helper.bat"; same jobs, same safety as the old rose_helper.py (kept in the zip as backup).
+- src/lib/pcTool.ts: pc_control tool (parsePcCommand → pc_commands for his online paired PC, waits up to 8 s for the Helper's result). Shutdown/restart/close app need confirmed=true after his yes. Wired in clientApi (chat + live) and usePremiumVoice.

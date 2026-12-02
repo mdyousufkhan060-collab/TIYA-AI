@@ -67,7 +67,7 @@ D-U-N-S (up to 30 days) · Meta Business Verification (~2 days) → Meta support
 3. Owner: build APK 12.1.4 (BankGuard fix) and upload.
 4. Owner: set Supabase secrets STEADFAST_API_KEY / STEADFAST_SECRET_KEY (courier check for shops without keys).
 5. WordPress / Shopify orders + stock with the site's API key (after READ MY WEBSITE).
-6. PC Control helper.
+6. ✅ Dec 2: PC Control — helper without Python (PowerShell) + ROSE runs the PC from chat/voice (pc_control). Owner: test once on the PC.
 7. Play Store: free D-U-N-S in writing (not the 65,000 Tk offer) or personal account + 12 testers × 14 days.
 8. Microsoft Store follow-ups (screenshots after certification).
 9. Facebook ad runner.

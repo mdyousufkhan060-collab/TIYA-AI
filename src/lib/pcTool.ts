@@ -1,0 +1,53 @@
+/**
+ * LOCKED (owner MD YOUSUF KHAN, Dec 2 2026): ROSE runs the user's PC from chat / voice ("ROSE, Chrome খোলো").
+ * pc_control → the command in his words → parsePcCommand (desktop/pcCommands.ts) → a job in pc_commands for his
+ * paired PC; the ROSE Helper on that PC runs it. Shutdown / restart / close app need his YES first (confirmed=true).
+ * Only his own PC (RLS). Own file; clientApi / usePremiumVoice only pass it on.
+ */
+import { supabase } from './supabase';
+import { parsePcCommand } from '../components/desktop/pcCommands';
+
+export function buildPcTool(): Record<string, unknown> {
+  return {
+    name: 'pc_control',
+    description:
+      'Run something on the user\'s own COMPUTER (PC / laptop) through the ROSE Helper: open an app or folder or website on the PC, close an app, volume up/down/mute, next/previous song, type text, take a screenshot, shut down or restart the PC. Use only when he clearly means his computer ("পিসিতে / কম্পিউটারে / ল্যাপটপে …", or he is on the PC). Shutdown, restart and closing an app: first ask him, call with confirmed=true only after he says yes.',
+    parameters: {
+      type: 'OBJECT',
+      properties: {
+        command: { type: 'STRING', description: 'The PC job in his words, e.g. "Chrome খোলো", "ডাউনলোড ফোল্ডার খোলো", "আওয়াজ কমাও", "লিখে দাও: ...", "পিসি বন্ধ করো"' },
+        confirmed: { type: 'BOOLEAN', description: 'true ONLY after he said yes to a shutdown / restart / close app' },
+      },
+      required: ['command'],
+    },
+  };
+}
+
+export async function runPcTool(args: any): Promise<Record<string, unknown>> {
+  try {
+    const { data: u } = await supabase.auth.getUser();
+    const uid = u?.user?.id;
+    if (!uid) return { ok: false, instruction: 'Tell him to sign in first.' };
+    const c = parsePcCommand(String(args?.command || ''));
+    if (!c) return { ok: false, instruction: 'Say you could not understand this PC job yet; examples: "Chrome খোলো", "আওয়াজ কমাও", "স্ক্রিনশট নাও".' };
+    const { data: devs } = await supabase.from('pc_devices').select('id,name,last_seen,paired').eq('paired', true).order('last_seen', { ascending: false }).limit(5);
+    const pc = ((devs as Array<{ id: string; name: string | null; last_seen: string | null }>) || []).find((d) => d.last_seen && Date.now() - new Date(d.last_seen).getTime() < 15000);
+    if (!pc) return { ok: false, instruction: 'Say the ROSE Helper is not running on his PC; he should open "Start ROSE Helper" on the computer (ROSE › PC › PC CONTROL shows how).' };
+    if (c.needsYes && args?.confirmed !== true) return { ok: false, needs_yes: true, instruction: `Nothing done yet. Ask him in one short Bengali line whether to do it on the PC ("${String(args?.command)}") and call again with confirmed=true only if he says yes.` };
+    const { data, error } = await supabase.from('pc_commands').insert({
+      user_id: uid, device_id: pc.id, type: c.type, payload: c.payload, ...(c.needsYes ? { confirmed_at: new Date().toISOString() } : {}),
+    }).select('id').single();
+    if (error) return { ok: false, error: error.message };
+    // wait a little for the Helper's answer so ROSE can say the real result
+    const id = (data as { id: string }).id;
+    for (let i = 0; i < 8; i++) {
+      await new Promise((r) => setTimeout(r, 1000));
+      const { data: j } = await supabase.from('pc_commands').select('status,result_text').eq('id', id).maybeSingle();
+      const row = j as { status: string; result_text: string | null } | null;
+      if (row && (row.status === 'done' || row.status === 'failed')) return { ok: row.status === 'done', pc: pc.name || 'PC', result: row.result_text || row.status, instruction: 'Say the result in one short Bengali line.' };
+    }
+    return { ok: true, pc: pc.name || 'PC', result: 'sent', instruction: 'Say it was sent to the PC.' };
+  } catch (e) {
+    return { ok: false, error: String((e as Error)?.message || e).slice(0, 200) };
+  }
+}

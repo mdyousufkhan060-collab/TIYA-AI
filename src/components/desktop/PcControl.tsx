@@ -77,7 +77,7 @@ export const PcControlPage: React.FC<{ userId: string; embedded?: boolean }> = (
         <div className="mt-6 rounded-2xl border-2 border-amber-400 bg-[#3a2a08] px-7 py-5">
           <p className="text-[26px] font-bold">{devices.length ? 'ROSE Helper: Offline' : 'Connect your computer'}</p>
           <p className="mt-2 text-[18px] leading-relaxed text-amber-50">
-            ১) <a href="/pc-helper/ROSE-Helper.zip" className="font-bold underline">ROSE Helper ডাউনলোড করুন</a> → zip খুলে <b>Start ROSE Helper.bat</b>-এ দুইবার ক্লিক করুন (Python লাগবে)।
+            ১) <a href="/pc-helper/ROSE-Helper.zip" className="font-bold underline">ROSE Helper ডাউনলোড করুন</a> → zip খুলে <b>Start ROSE Helper.bat</b>-এ দুইবার ক্লিক করুন (আর কিছু ইনস্টল করতে হবে না)।
             <br />২) {devices.length ? 'Helper চালু করলেই আবার Connected দেখাবে।' : 'নিচের বাটন চাপুন, কোডটা Helper-এর কালো জানালায় লিখুন।'}
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-4">
