@@ -124,9 +124,9 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
           { key: 'pc:projects', title: 'PROJECTS · WRITER', icon: ic(FolderOpen), color: '#d97706', onPick: () => onPc!('projects') },
         ],
       } as PcNode] : []),
-      {
-        // the same ROSE bars, in the same order, as the phone's Settings
-        key: 'rose', title: 'ROSE', icon: ic(Settings), color: '#2563eb', children: [
+      // 🔒 Dec 2 2026 21:47 (owner OK on settings-flat-demo): no ROSE folder any more — its bars stand one by one,
+      // the same for Personal / Student / Business / Admin, on phone and PC. BUSINESS / ADMIN / SUPPORT stay folders.
+      ...[
           st('about', 'ABOUT & GUIDE', BookOpen, '#0891b2'),
           st('connections', 'CONNECTIONS', KeyRound, '#0ea5e9'),
           st('voice_language', 'VOICE & LANGUAGE', Mic, '#6366f1'),
@@ -135,8 +135,7 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
           ...(showBusiness ? [] : [st('workspace', 'MY WORK · TASKS · NOTES', FolderOpen, '#7c3aed')]),
           st('privacy_controls', 'PRIVACY CONTROLS', Shield, '#64748b'),
           st('app_update', 'APP UPDATE', RefreshCw, '#059669'),
-        ],
-      },
+      ],
     ];
     if (showBusiness && shopOwner && !isAdmin)
       // LOCKED (owner, Dec 2 2026 12:07 PM): a ROSE shop owner — profile, products, prices, couriers, discounts, orders,
