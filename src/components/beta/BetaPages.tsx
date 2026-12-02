@@ -44,9 +44,11 @@ export const HelpFeedbackPage: React.FC<{ onBack: () => void }> = ({ onBack }) =
 /** Nov 30 2026 (owner): UPDATE NOW fills up with the download % (Android app 12.0.3+), then opens the installer */
 const UpdateButton: React.FC<{ apk: string; version: string }> = ({ apk, version }) => {
   const p = useUpdateProgress();
+  const note = p.state === 'downloading' ? 'আপডেট নামছে… ROSE বন্ধ করবেন না' : p.state === 'downloaded' || p.state === 'installing' ? 'নামা শেষ — Install চাপুন' : '';
   const label = updateLabel(p) || 'UPDATE NOW';
   const pct = p.state === 'downloading' ? p.pct : p.state ? 100 : 0;
   return (
+    <>
     <button
       type="button"
       onClick={() => openApk(apk, version)}
@@ -54,8 +56,14 @@ const UpdateButton: React.FC<{ apk: string; version: string }> = ({ apk, version
       className="relative h-11 w-full overflow-hidden bg-cyan-900 text-[12px] font-extrabold tracking-[0.12em] text-white"
     >
       <span className="absolute inset-y-0 left-0 bg-cyan-600 transition-[width] duration-300" style={{ width: p.state ? `${pct}%` : '100%' }} />
-      <span className="relative">{label}</span>
+      {/* Dec 2 2026 22:18 (owner): a clear sign that the update is going on — spinning arrows while it downloads */}
+      <span className="relative inline-flex items-center gap-2">
+        {p.state === 'downloading' && <span className="inline-block animate-spin text-[15px] leading-none">⟳</span>}
+        {p.state === 'downloading' ? `UPDATING ${p.pct}%` : label}
+      </span>
     </button>
+    {note && <span className="mt-1 block text-center text-[11.5px] font-bold text-cyan-600">{note}</span>}
+    </>
   );
 };
 
