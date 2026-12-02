@@ -115,7 +115,19 @@ export const AppUpdatePage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
 export const UpdateNotice: React.FC = () => {
   const [b, setB] = useState<BetaInfo | null>(null);
   const [open, setOpen] = useState(false);
+  const [pcVer, setPcVer] = useState('');
   useEffect(() => { void loadBeta().then(setB); }, []);
+  // Dec 2 2026 22:58 (owner): the ROSE Windows app shows its OWN version (not the phone app's); a browser says WEB
+  useEffect(() => {
+    const app = (window as unknown as { __TAURI__?: { app?: { getVersion?: () => Promise<string> } } }).__TAURI__?.app;
+    if (app?.getVersion) void app.getVersion().then((v) => setPcVer(String(v || ''))).catch(() => undefined);
+  }, []);
+  if (pcVer) return (
+    <div data-testid="update-notice" className="rounded-2xl border-2 border-emerald-300 bg-white p-3">
+      <b className="block text-[13px] tracking-wide text-emerald-700">✅ ROSE PC · {pcVer}</b>
+      <span className="block text-[11.5px] text-slate-500">পিসির ROSE। নতুন সংস্করণ এলে Microsoft Store নিজেই আপডেট করবে।</span>
+    </div>
+  );
   if (!b || !b.version) return null;
   const android = isAndroidApp();
   const mine = appVersion();
@@ -125,7 +137,7 @@ export const UpdateNotice: React.FC = () => {
       <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-center gap-2 text-left">
         <span className="text-[18px]">{has ? '🆕' : '✅'}</span>
         <span className="min-w-0 flex-1">
-          <b className={`block text-[13px] tracking-wide ${has ? 'text-amber-700' : 'text-emerald-700'}`}>{has ? `NEW UPDATE · ${b.version}` : `ROSE UP TO DATE · ${android ? mine || b.version : b.version}`}</b>
+          <b className={`block text-[13px] tracking-wide ${has ? 'text-amber-700' : 'text-emerald-700'}`}>{has ? `NEW UPDATE · ${b.version}` : android ? `ROSE UP TO DATE · ${mine || b.version}` : `ROSE WEB · সবসময় সর্বশেষ (ফোনের অ্যাপ ${b.version})`}</b>
           <span className="block text-[11.5px] text-slate-500">{has ? 'নতুন সংস্করণ এসেছে — নিচে UPDATE NOW চাপুন' : 'নতুন কী এসেছে দেখতে চাপুন'}</span>
         </span>
         <span className="text-slate-400">{open || has ? '⌃' : '⌄'}</span>
