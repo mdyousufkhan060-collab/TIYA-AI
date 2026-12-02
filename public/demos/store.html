@@ -826,14 +826,10 @@ function start(S, P, liveId) {
       '<button class="btn" onclick="__rose.add(' + p.id + ')">' + IC.cart + t('addCart') + '</button></div></div>';
   }
 
-  // LOOK 2 preview switch: ?look=2 turns it on for this browser, ?look=1 turns it off (owner OK → default)
-  var LOOK2 = (function () {
-    try {
-      if (/[?&]look=2\b/.test(location.search)) localStorage.setItem('rose_look2', '1');
-      if (/[?&]look=1\b/.test(location.search)) localStorage.removeItem('rose_look2');
-      return localStorage.getItem('rose_look2') === '1';
-    } catch (e) { return /[?&]look=2\b/.test(location.search); }
-  })();
+  // LOCKED (owner OK, Dec 2 2026 12:25 PM): LOOK 2 is the design of EVERY shop — demos, live shops and new shops:
+  // square corners everywhere, cards with category + stars + ADD TO CART, 4 trust tiles, the new footer.
+  var LOOK2 = true;
+  try { localStorage.removeItem('rose_look2'); } catch (e) { /* ignore */ }
   if (LOOK2) document.body.classList.add('look2');
   function stars2(r) { var n = Math.round(+r || 0); var x = ''; for (var k = 1; k <= 5; k++) x += k <= n ? '★' : '☆'; return x; }
   function card2(p) {

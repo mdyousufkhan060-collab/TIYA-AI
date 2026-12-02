@@ -11,7 +11,7 @@
 - Same on phone and PC. Android 12.1.4 (Bank Guard fix) waits for the owner's pull + APK build.
 
 ## A2b. Step by step (owner Dec 2 12:23) — in this order
-1. ⏳ LOOK 2 square shapes live (waiting for Vercel's daily limit) → owner checks https://iyabd.myrosebd.com/?look=2 → OK → make LOOK 2 the default for every demo, live and new shop.
+1. ✅ LOOK 2 is the default for every shop (owner OK 12:25) — goes live with the next Vercel deploy.
 2. ✅ Shop admin plan page: Gmail on top, bKash only (live with the next deploy).
 3. READ MY WEBSITE for outside websites (owner OK'd the order).
 4. API key (WordPress / Shopify) for orders and stock.
