@@ -313,6 +313,45 @@
   .opts.szk button b { display: block; font-size: 15px; }
   .opts.szk button small { display: block; font-size: 11.5px; color: #475569; white-space: nowrap; }
   .szhint { font-size: 11px; color: #16a34a; margin: 2px 0 6px; }
+  /* LOCKED (owner OK, Dec 2 2026 16:57): AliExpress-like product page */
+  .ghero { position: relative; }
+  .pov { position: absolute; z-index: 3; width: 40px; height: 40px; border: 0; background: rgba(255,255,255,.88); color: #111; display: grid; place-items: center; font-size: 26px; line-height: 1; box-shadow: 0 1px 6px rgba(0,0,0,.15); border-radius: 50% !important; cursor: pointer; }
+  .pback { left: 12px; top: 12px; padding-bottom: 3px; } .pshare { right: 12px; top: 12px; }
+  .pheart { right: 12px; bottom: 12px; font-size: 22px; } .pheart.on { color: #e11d48; }
+  .ppill { position: absolute; z-index: 3; left: 12px; bottom: 14px; background: rgba(255,255,255,.92); color: #111; font-weight: 800; font-size: 12.5px; padding: 5px 12px; border-radius: 20px !important; }
+  .info2 { min-width: 0; }
+  .pd2 .gmain > .off { display: none; }
+  .psec { background: #fff; border: 1px solid var(--line); padding: 12px 14px; margin-bottom: 8px; }
+  .psec .pt { margin: 0 0 4px; font-size: 18px; line-height: 1.3; font-weight: 700; }
+  .psec .sh { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .psec .sh b { font-size: 15px; } .psec .sh small { color: #64748b; font-size: 12px; }
+  .psec .gthumbs { margin-top: 0; }
+  .psec .pbtns { margin-top: 12px; }
+  .hil { margin: 8px 0 0; padding-left: 18px; color: #334155; font-size: 14px; line-height: 1.6; }
+  .prow { padding: 0 14px; } .prow a { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid #f1f5f9; color: #111827; }
+  .prow a:last-child { border-bottom: 0; } .prow i { font-style: normal; font-size: 19px; width: 24px; text-align: center; }
+  .prow span { flex: 1; min-width: 0; } .prow b { display: block; font-size: 14px; } .prow small { color: #64748b; font-size: 12.5px; } .prow u { text-decoration: none; color: #94a3b8; font-size: 18px; }
+  .ldesc { font-size: 14.5px; line-height: 1.65; color: #334155; max-height: 9.9em; overflow: hidden; position: relative; }
+  .ldesc::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2.2em; background: linear-gradient(transparent, #fff); }
+  .ldesc.open { max-height: none; } .ldesc.open::after { display: none; }
+  .morebtn { border: 0; background: none; color: var(--c); font-weight: 800; padding: 8px 0 0; font-size: 13.5px; }
+  .revpics { display: flex; gap: 6px; margin-top: 6px; } .revpics img { width: 84px; height: 84px; object-fit: cover; cursor: zoom-in; }
+  .buybar .bbi { display: none; }
+  @media (max-width: 760px) {
+    body.pdpm header.top, body.pdpm #demoBar, body.pdpm .crumb { display: none !important; }
+    body.pdpm main { padding-top: 0 !important; }
+    body.pdpm .pd2 { gap: 0; }
+    body.pdpm .pd2 .gal { margin: 0 -6px; }
+    body.pdpm .chatbtn { display: none !important; }
+    body.pdpm .pd2 .gmain { border: 0 !important; aspect-ratio: 1 / 1.08; }
+    body.pdpm .psec { margin: 0 -6px 8px; border-left: 0; border-right: 0; }
+    .look2 .buybar.pbar .btn { border-radius: 24px !important; height: 46px; font-weight: 800; }
+    .look2 .buybar.pbar #bbBuy { background: #e11d48; border-color: #e11d48; color: #fff; }
+    .look2 .buybar.pbar #bbAdd { background: #fff; color: #111; border: 1.5px solid #111; }
+    .buybar.pbar .bbi { flex: none; width: 40px; height: 46px; display: grid; place-items: center; background: none; border: 0; color: #111; position: relative; }
+    .buybar.pbar .bbi svg { width: 26px; height: 26px; }
+    .buybar.pbar .bbi i { position: absolute; top: 2px; right: 0; background: #e11d48; color: #fff; font-style: normal; font-size: 10px; font-weight: 800; min-width: 17px; height: 17px; display: grid; place-items: center; border-radius: 9px !important; }
+  }
   .offbox { border: 2px solid #f43f5e; margin: 8px 0 10px; }
   .offbox .oh { background: linear-gradient(90deg, #e11d48, #f472b6); color: #fff; font-weight: 800; padding: 6px 10px; font-size: 13.5px; }
   .offbox .obx { padding: 8px 10px 10px; }
@@ -834,7 +873,12 @@ function start(S, P, liveId) {
     if (i >= 0) st.wish.splice(i, 1); else st.wish.push(pid);
     save(); toast(i >= 0 ? 'Removed from wishlist' : 'Saved to wishlist');
   }
-  window.__rose = { add: addCart, wish: toggleWish, toast: toast };
+  window.__rose = { add: addCart, wish: toggleWish, toast: toast, share: function (i) {
+    var pr = P[i], u = location.href;
+    if (navigator.share) navigator.share({ title: pr ? pr.name : document.title, url: u }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { toast('Link copied'); }, function () { toast(u); });
+    else toast(u);
+  } };
 
   // header + footer
   if (S.logoUrl) { document.getElementById('logoIc').innerHTML = '<img crossorigin="anonymous" src="' + esc(S.logoUrl) + '" alt="' + esc(S.name) + ' logo" style="height:38px;width:auto;max-width:90px;object-fit:contain">'; var hl = document.querySelector('#logoIc img'); hl.onload = function () { if (window.__cutBg) window.__cutBg(hl); }; }
@@ -1191,15 +1235,15 @@ function start(S, P, liveId) {
     var vids = (p.vids || []).map(ytId).filter(Boolean);
     if (!imgs.length && !vids.length) return '<div class="gmain"><span>' + p.e + '</span></div>';
     var first = vids.length ? ytPoster(vids[0], vids.length, imgs.length) : one(imgs[0], '');
-    return '<div class="gmain" id="gMain">' + first + (off(p) ? '<span class="off" style="font-size:14px">-' + off(p) + '%</span>' : '') + '</div>' +
+    return '<div class="gmain" id="gMain">' + first + (off(p) ? '<span class="off" style="font-size:14px">-' + off(p) + '%</span>' : '') + '</div><!--TH-->' +
       '<div class="gthumbs" id="gThumbs">' + vids.map(function (v, i) { return '<button class="ytt' + (i ? '' : ' on') + '" data-yt="' + v + '" data-k="' + (i + 1) + '"><img src="https://img.youtube.com/vi/' + v + '/mqdefault.jpg" alt=""><i>▶</i></button>'; }).join('') +
       imgs.map(function (u, i) { return '<button class="' + (i || vids.length ? '' : 'on') + '" data-i="' + i + '">' + one(u, '') + '</button>'; }).join('') + '</div>';
   }
   var DEMO_REV = [['Rahim Uddin', 5, 'Good quality and fast delivery. Same as the photo.'], ['Nusrat Jahan', 4, 'Nice product, packing was good. Will order again.'], ['Tanvir Ahmed', 5, 'Price is fair. Delivery man was polite.']];
   // live shops: approved reviews from the server (buyers only, checked by the shop)
   var REV = {};
-  if (S.live) sb('store_reviews?select=product_id,name,stars,body,reply,created_at&store_id=eq.' + S.id + '&approved=eq.true&order=created_at.desc&limit=1000').then(function (rows) {
-    (rows || []).forEach(function (x) { (REV[x.product_id] = REV[x.product_id] || []).push({ n: x.name, s: x.stars, t: x.body, reply: x.reply, d: new Date(x.created_at).toLocaleDateString('en-GB') }); });
+  if (S.live) sb('store_reviews?select=product_id,name,stars,body,reply,photos,created_at&store_id=eq.' + S.id + '&approved=eq.true&order=created_at.desc&limit=1000').then(function (rows) {
+    (rows || []).forEach(function (x) { (REV[x.product_id] = REV[x.product_id] || []).push({ n: x.name, s: x.stars, t: x.body, reply: x.reply, pics: x.photos || [], d: new Date(x.created_at).toLocaleDateString('en-GB') }); });
     if (/^#\/p\//.test(location.hash)) route();
   }).catch(function () {});
   function revList(p) { if (S.live) return REV[p.uuid] || []; var mine = (st.rev && st.rev[p.id]) || []; return mine.concat(S.live ? [] : DEMO_REV.map(function (r, i) { return { n: r[0], s: (p.id + i) % 4 === 3 ? 4 : r[1], t: r[2], d: (i * 6 + 3) + ' days ago' }; })); }
@@ -1213,8 +1257,8 @@ function start(S, P, liveId) {
       '<div class="field"><span>' + t('fullName') + '</span><input id="rName" value="' + esc(cust.name || '') + '"></div>' +
       (S.live ? '<div class="field"><span>Phone used for the order</span><input id="rPhone" inputmode="numeric" maxlength="11" value="' + esc(cust.phone || ((myOrders()[0] || {}).phone) || '') + '"></div>' : '') +
       '<div class="field"><span>Your review</span><textarea id="rText" rows="3" placeholder="How was the product and delivery?"></textarea></div>' +
-      (S.live ? '' : '<div class="field"><span>Photo (optional)</span><input type="file" id="rPic" accept="image/*"></div>') + '<button class="btn" id="revSend">Post review</button><p class="small">Only real buyers can review. The shop can reply.</p></div>' +
-      R.map(function (r) { return '<div class="review"><div class="ravatar">' + esc(r.n.charAt(0)) + '</div><div style="flex:1"><b>' + esc(r.n) + '</b><span class="vb">✓ Verified Buyer</span><div>' + stars(r.s) + ' <small style="color:#94a3b8">' + esc(r.d || 'today') + '</small></div><p style="margin:4px 0 0">' + esc(r.t) + '</p>' + (r.pic ? '<img src="' + r.pic + '" alt="" style="width:80px;height:80px;object-fit:cover;border-radius:10px;margin-top:6px">' : '') + (r.reply ? '<p class="small" style="margin:6px 0 0;padding:6px 8px;background:#f1f5f9;border-radius:8px"><b>' + esc(S.name) + ':</b> ' + esc(r.reply) + '</p>' : '') + '</div></div>'; }).join('') + '</div>';
+      '<div class="field"><span>' + (LANG === 'bn' ? 'ছবি (সর্বোচ্চ ২টা, ইচ্ছা হলে)' : 'Photos (up to 2, optional)') + '</span><input type="file" id="rPic" accept="image/*" multiple></div>' + '<button class="btn" id="revSend">Post review</button><p class="small">Only real buyers can review. The shop can reply.</p></div>' +
+      R.map(function (r) { return '<div class="review"><div class="ravatar">' + esc(r.n.charAt(0)) + '</div><div style="flex:1"><b>' + esc(r.n) + '</b><span class="vb">✓ Verified Buyer</span><div>' + stars(r.s) + ' <small style="color:#94a3b8">' + esc(r.d || 'today') + '</small></div><p style="margin:4px 0 0">' + esc(r.t) + '</p>' + ((r.pics && r.pics.length) || r.pic ? '<div class="revpics">' + (r.pics && r.pics.length ? r.pics : [r.pic]).filter(function (u) { return /^data:image\/|^https:\/\//.test(u); }).slice(0, 2).map(function (u) { return '<img src="' + esc(u) + '" alt="" onclick="window.__rzoom&&__rzoom(this.src)">'; }).join('') + '</div>' : '') + (r.reply ? '<p class="small" style="margin:6px 0 0;padding:6px 8px;background:#f1f5f9;border-radius:8px"><b>' + esc(S.name) + ':</b> ' + esc(r.reply) + '</p>' : '') + '</div></div>'; }).join('') + '</div>';
   }
   // Dec 2 2026 (owner OK): who can wear each size; the shop can change a range per product (size_kg)
   var SIZE_KG = { XS: '35–40', S: '40–45', M: '45–52', L: '52–60', XL: '60–67', '2XL': '67–75', '3XL': '75–85', '4XL': '85–95', '5XL': '95–105', '6XL': '105–115', '7XL': '115–125', '8XL': '125–130', '9XL': '130–140' };
@@ -1224,7 +1268,7 @@ function start(S, P, liveId) {
     var O = p.opts && p.opts.length ? { label: p.optLabel || 'Option', values: p.opts } : S.options;
     var isSize = O && /size|সাইজ/i.test(O.label) && KIND.tabs.some(function (x) { return x[0] === 'size'; });
     var szk = O && /size|সাইজ/i.test(O.label) && O.values.some(function (v) { return kgOf(p, v); });
-    var opt = O ? '<div><div style="display:flex;justify-content:space-between"><b style="font-size:14px">' + esc(O.label) + '</b>' + (isSize ? '<a href="#" onclick="var z=document.querySelector(\'[data-tab=size]\');if(z)z.click();document.getElementById(\'ptabs\').scrollIntoView({behavior:\'smooth\'});return false" style="color:var(--c);font-size:13px;font-weight:600">📏 ' + t('sizeGuide') + '</a>' : '') + '</div>' + (szk ? '<div class="opts szk" id="opts">' + O.values.map(function (v, i) { var k = kgOf(p, v); return '<button class="' + (i ? '' : 'on') + '" data-v="' + esc(v) + '"><b>' + esc(v) + '</b>' + (k ? '<small>' + esc(k) + ' kg</small>' : '') + '</button>'; }).join('') + '</div>' + (O.values.length > 3 ? '<div class="szhint">← ' + (LANG === 'bn' ? 'ডানে-বামে সরিয়ে সব সাইজ দেখুন' : 'Swipe to see all sizes') + ' →</div>' : '')
+    var opt = O ? '<div><div style="display:flex;justify-content:space-between"><b style="font-size:14px">' + esc(O.label) + '</b>' + (isSize ? '<a href="#" onclick="var z=document.getElementById(\'sizeChart\');if(z)z.scrollIntoView({behavior:\'smooth\',block:\'center\'});return false" style="color:var(--c);font-size:13px;font-weight:600">📏 ' + t('sizeGuide') + '</a>' : '') + '</div>' + (szk ? '<div class="opts szk" id="opts">' + O.values.map(function (v, i) { var k = kgOf(p, v); return '<button class="' + (i ? '' : 'on') + '" data-v="' + esc(v) + '"><b>' + esc(v) + '</b>' + (k ? '<small>' + esc(k) + ' kg</small>' : '') + '</button>'; }).join('') + '</div>' + (O.values.length > 3 ? '<div class="szhint">← ' + (LANG === 'bn' ? 'ডানে-বামে সরিয়ে সব সাইজ দেখুন' : 'Swipe to see all sizes') + ' →</div>' : '')
       : '<div class="opts" id="opts">' + O.values.map(function (v, i) { return '<button class="' + (i ? '' : 'on') + '" data-v="' + esc(v) + '">' + esc(v) + '</button>'; }).join('') + '</div>') + '</div>' : '';
     var R = revList(p), avg = R.length ? (R.reduce(function (a, r) { return a + r.s; }, 0) / R.length).toFixed(1) : '';
     var rel = P.filter(function (x) { return x.cat === p.cat && x.id !== p.id; }).concat(P.filter(function (x) { return x.cat !== p.cat; })).slice(0, 8);
@@ -1239,22 +1283,56 @@ function start(S, P, liveId) {
     };
     var tabs = '<div class="panel" id="ptabs" style="margin-top:14px"><div class="ptab" style="grid-template-columns:repeat(' + KT.length + ',1fr)">' + KT.map(function (x, i) { return '<button data-tab="' + x[0] + '" class="' + (i ? '' : 'on') + '">' + (LANG === 'bn' ? x[2] : x[1]) + '</button>'; }).join('') + '</div>' +
       KT.map(function (x, i) { return '<div data-pane="' + x[0] + '" class="pane"' + (i ? ' hidden' : '') + '>' + pane(x[0]) + '</div>'; }).join('') + '</div>';
-    return '<div class="crumb"><a href="#/">' + t('home') + '</a> › <a href="#/c/' + encodeURIComponent(p.cat) + '">' + esc(p.cat) + '</a> › ' + (p.sub ? '<a href="#/c/' + encodeURIComponent(p.cat + '/' + p.sub) + '">' + esc(p.sub) + '</a> › ' : '') + esc(p.name) + '</div>' +
-      '<div class="pd"><div class="gal">' + gallery(p) + '</div>' +
-      '<div class="panel info"><h1 class="pt">' + esc(p.name) + '</h1>' +
+    // LOCKED (owner OK, Dec 2 2026 16:57): AliExpress-like product page — photo from the very top (no shop header,
+    // search or Home › line on phones) with ‹ back, share, Item n/N and ♡ on it; name, stars, red offer price,
+    // highlights; photos; size (+kg) and quantity; Delivery / Return / Security rows; Description (See more),
+    // details, size chart; reviews (write with up to 2 photos, list with photos); same-category and other-category products.
+    var gl = gallery(p).split('<!--TH-->');
+    var wsh = st.wish.indexOf(p.id) >= 0;
+    var hi = (/\n/.test(short(p)) ? short(p).split(/\n/) : short(p).split(/\.\s+/)).map(function (x) { return x.replace(/^[•\-\s]+/, '').trim(); }).filter(Boolean);
+    var same = P.filter(function (x) { return x.cat === p.cat && x.id !== p.id; }).slice(0, 8);
+    var others = P.filter(function (x) { return x.cat !== p.cat; });
+    others = others.filter(function (x, i) { return others.findIndex(function (y) { return y.cat === x.cat; }) === i || i % 3 === 0; }).slice(0, 8);
+    var sizeTbl = isSize && O && O.values.length ? '<table class="tbl"><tr><th>Size</th><th>Weight</th><th>Chest</th><th>Length</th></tr>' + O.values.map(function (v, i) { var k = kgOf(p, v); return '<tr><td>' + esc(v) + '</td><td>' + (k ? esc(k) + ' kg' : '–') + '</td><td>' + (36 + i * 2) + '"</td><td>' + (27 + i) + '"</td></tr>'; }).join('') + '</table>' : '';
+    var lg = esc(long(p)).replace(/\n/g, '<br>');
+    return '<div class="crumb"><a href="#/">' + t('home') + '</a> › <a href="#/c/' + encodeURIComponent(p.cat) + '">' + esc(p.cat) + '</a> › ' + esc(p.name) + '</div>' +
+      '<div class="pd pd2"><div class="gal"><div class="ghero">' + gl[0] +
+        '<button class="pov pback" aria-label="Back" onclick="if(history.length>1)history.back();else location.hash=\'#/\'">‹</button>' +
+        '<button class="pov pshare" aria-label="Share" onclick="__rose.share(' + p.id + ')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>' +
+        '<span class="ppill" id="pPill">Item 1/1</span>' +
+        '<button class="pov pheart' + (wsh ? ' on' : '') + '" aria-label="Wishlist" onclick="__rose.wish(' + p.id + ');route()">' + (wsh ? '♥' : '♡') + '</button>' +
+      '</div></div>' +
+      '<div class="info2">' +
+      '<div class="psec"><h1 class="pt">' + esc(p.name) + '</h1>' +
       '<div class="small" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">' + (avg ? stars(Math.round(avg)) + ' <b>' + avg + '</b> <a href="#" onclick="document.getElementById(\'revBox\').scrollIntoView({behavior:\'smooth\'});return false" style="color:var(--c)">(' + R.length + ' reviews)</a>' : '') + (p.sold ? ' · ' + p.sold + ' sold' : '') + '</div>' +
       (off(p) ? '<div class="offbox"><div class="oh">🔥 ' + (LANG === 'bn' ? 'আজকের অফার' : "Today's offer") + '</div><div class="obx"><b>' + tk(p.price) + '</b><em>-' + off(p) + '% · Save ' + tk(p.old - p.price) + '</em><s>' + tk(p.old) + '</s></div></div>'
         : '<div class="price"><b style="font-size:28px">' + tk(p.price) + '</b></div>') +
-      '<p class="shortd">' + esc(short(p)) + '</p>' +
+      (hi.length > 1 ? '<ul class="hil">' + hi.slice(0, 6).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<p class="shortd">' + esc(short(p)) + '</p>') +
       (p.rx && PHARM ? '<div class="note warn">📄 <b>Prescription required.</b> Upload a doctor’s prescription at checkout. A licensed pharmacist checks it before the order is confirmed.</div>' : '') +
+      '</div>' +
+      (gl[1] ? '<div class="psec"><div class="sh"><b>' + (LANG === 'bn' ? 'ছবি' : 'Photos') + '</b><small>' + (LANG === 'bn' ? 'চাপলে বড় হবে' : 'tap to see') + '</small></div>' + gl[1] + '</div>' : '') +
+      '<div class="psec">' +
       opt + '<div style="display:flex;gap:12px;align-items:center"><b style="font-size:14px">' + t('qty') + '</b><div class="qty"><button id="qm">−</button><span id="qv">1</span><button id="qp">+</button></div><span style="color:' + (stock ? '#16a34a' : '#dc2626') + ';font-size:13px;font-weight:600">● ' + (stock ? t('inStock') : t('outStock')) + '</span>' + (itemKg(p.id, (p.opts && p.opts[0]) || (S.options ? S.options.values[0] : '')) > 0 ? '<span id="pKg" style="font-size:13px;font-weight:600;color:#475569">⚖️ ' + t('weight') + ': ' + kgT(itemKg(p.id, (p.opts && p.opts[0]) || (S.options ? S.options.values[0] : ''))) + '</span>' : '') + '</div>' +
       '<div class="pbtns"><button class="btn alt" id="addBtn2">' + IC.cart + t('addCart') + '</button><button class="btn" id="buyBtn2">' + t('orderNow') + '</button></div>' +
       '<button class="linkb" onclick="__rose.wish(' + p.id + ');route()">' + (st.wish.indexOf(p.id) >= 0 ? '❤️ Saved' : '🤍 Save to wishlist') + '</button>' +
-      '<div class="chips"><span>🚚 ' + t('inside') + ' ৳' + DIN + '</span><span>📦 ' + t('outside') + ' ৳' + DOUT + '</span><span>⚖️ ' + t('upTo1') + ' · +৳' + DKIN + '/' + DKOUT + ' ' + t('perKg') + '</span><span>💵 COD</span><span>🔁 7-day return</span></div><p class="small" style="margin:8px 2px 0"><a href="#/page/delivery" style="color:var(--c);font-weight:700">🚚 Delivery &amp; courier ›</a> &nbsp;·&nbsp; <a href="#/page/return" style="color:var(--c);font-weight:700">↩ Return &amp; refund ›</a></p></div></div>' +
-      tabs + reviewsBox(p) +
-      (rel.length ? '<div class="head"><h3>' + t('youMay') + '</h3><a href="#/all">See All →</a></div><div class="grid">' + rel.map(card).join('') + '</div>' : '');
+      '</div>' +
+      '<div class="psec prow">' +
+        '<a href="#/page/delivery"><i>🚚</i><span><b>' + (LANG === 'bn' ? 'ডেলিভারি' : 'Delivery') + ': ' + t('inside') + ' ৳' + DIN + ' · ' + t('outside') + ' ৳' + DOUT + '</b><small>💵 Cash on delivery · ' + t('upTo1') + ' · +৳' + DKIN + '/' + DKOUT + ' ' + t('perKg') + '</small></span><u>›</u></a>' +
+        '<a href="#/page/return"><i>↩</i><span><b>Return &amp; refund policy</b></span><u>›</u></a>' +
+        '<a href="#/page/privacy"><i>🛡</i><span><b>Security &amp; Privacy</b><small>' + (LANG === 'bn' ? 'আপনার তথ্য শুধু এই দোকানের কাছে থাকে' : 'Your details stay only with this shop') + '</small></span><u>›</u></a>' +
+      '</div>' +
+      '<div class="psec"><div class="sh"><b>' + (LANG === 'bn' ? 'বিবরণ' : 'Description') + '</b></div><div class="ldesc" id="lDesc">' + lg + '</div>' +
+        '<button class="morebtn" onclick="var d=document.getElementById(\'lDesc\');d.classList.toggle(\'open\');this.textContent=d.classList.contains(\'open\')?\'See less ⌃\':\'See more ⌄\'">See more ⌄</button>' +
+        (specRows ? '<div class="sh" style="margin-top:12px"><b>' + (LANG === 'bn' ? 'বিস্তারিত তথ্য' : 'Specifications') + '</b></div><table class="tbl kv2">' + specRows + '</table>' : '') +
+        (sizeTbl ? '<div class="sh" id="sizeChart" style="margin-top:12px"><b>📏 ' + t('sizeGuide') + '</b></div>' + sizeTbl : '') +
+      '</div>' +
+      '</div></div>' +
+      reviewsBox(p) +
+      (same.length ? '<div class="head"><h3>' + t('youMay') + '</h3><a href="#/c/' + encodeURIComponent(p.cat) + '">See All →</a></div><div class="grid">' + same.map(card).join('') + '</div>' : '') +
+      (others.length ? '<div class="head"><h3>' + (LANG === 'bn' ? 'অন্য ক্যাটাগরির পণ্য' : 'More from other categories') + '</h3><a href="#/all">See All →</a></div><div class="grid">' + others.map(card).join('') + '</div>' : '');
   }
   // full-screen photo: two fingers zoom only the photo, one finger moves it, double tap zooms, swipe for the next photo
+  window.__rzoom = function (u) { openZoom([u], 0); };
   function openZoom(list, at) {
     var o = document.createElement('div'); o.id = 'zoomV';
     o.innerHTML = '<img alt=""><button class="zx" aria-label="Close">×</button><div class="zn"></div>';
@@ -1311,7 +1389,10 @@ function start(S, P, liveId) {
     if (o) o.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; [].forEach.call(o.children, function (x) { x.classList.remove('on'); }); b.classList.add('on'); opt = b.dataset.v; var pk = document.getElementById('pKg'); if (pk) pk.textContent = '⚖️ ' + t('weight') + ': ' + kgT(itemKg(pid, opt)); };
     var add = function () { addCart(pid, opt, q); }, buy = function () { addCart(pid, opt, q); location.hash = '#/checkout'; };
     document.getElementById('addBtn2').onclick = add; document.getElementById('buyBtn2').onclick = buy;
-    showBar('<div class="bbp">' + (pp.img ? '<img src="' + esc(pp.img) + '" alt="">' : '<span>' + pp.e + '</span>') + '<div><b>' + esc(pp.name) + '</b><span>' + tk(pp.price) + '</span></div></div><button class="btn alt" id="bbAdd">' + IC.cart + t('addCart') + '</button><button class="btn" id="bbBuy">' + t('orderNow') + '</button>');
+    var cN = st.cart.reduce(function (a, x) { return a + x.q; }, 0);
+    showBar('<button class="bbi" id="bbChat" aria-label="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01" stroke-width="3"/></svg></button><a class="bbi" href="#/cart" aria-label="Cart">' + IC.cart + (cN ? '<i>' + cN + '</i>' : '') + '</a>' +
+      '<div class="bbp">' + (pp.img ? '<img src="' + esc(pp.img) + '" alt="">' : '<span>' + pp.e + '</span>') + '<div><b>' + esc(pp.name) + '</b><span>' + tk(pp.price) + '</span></div></div><button class="btn alt" id="bbAdd">' + t('addCart') + '</button><button class="btn" id="bbBuy">' + (LANG === 'bn' ? 'এখনই কিনুন' : 'Buy now') + '</button>', 'pbar');
+    var bch = document.getElementById('bbChat'); if (bch) bch.onclick = function () { document.getElementById('chatBtn').click(); };
     document.getElementById('bbAdd').onclick = add; document.getElementById('bbBuy').onclick = buy;
     var th = document.getElementById('gThumbs'), gm = document.getElementById('gMain');
     // video: one tap plays here, two taps open YouTube
@@ -1336,25 +1417,39 @@ function start(S, P, liveId) {
       if (!main && !im) { gm.insertAdjacentHTML('afterbegin', '<span class="gem">' + esc(b.textContent) + '</span>'); return; }
       if (!main && im) { gm.insertAdjacentHTML('afterbegin', '<img src="" alt="">'); main = gm.querySelector(':scope > img'); }
       if (main) main.style.display = ''; if (im && main) { main.src = im.src; main.style.objectPosition = im.style.objectPosition; } };
+    // Item n/N on the big photo, and swipe left/right on it for the next photo or video
+    var pill = document.getElementById('pPill');
+    var setPill = function () { if (!pill) return; var bs = th ? [].slice.call(th.children) : []; var k = bs.findIndex(function (x) { return x.classList.contains('on'); }); pill.textContent = 'Item ' + (Math.max(0, k) + 1) + '/' + Math.max(1, bs.length); };
+    setPill();
+    if (th) th.addEventListener('click', function () { setTimeout(setPill, 0); });
+    if (gm && th) { var sx = null, sy = 0;
+      gm.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+      gm.addEventListener('touchend', function (e) { if (sx == null) return; var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+        if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy)) return;
+        var bs = [].slice.call(th.children), k = bs.findIndex(function (x) { return x.classList.contains('on'); }), n = bs[(k + (dx < 0 ? 1 : -1) + bs.length) % bs.length];
+        if (n) { n.click(); n.scrollIntoView({ block: 'nearest', inline: 'center' }); } });
+    }
     var tb = document.querySelector('.ptab');
     if (tb) tb.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; [].forEach.call(tb.children, function (x) { x.classList.toggle('on', x === b); }); [].forEach.call(document.querySelectorAll('.pane'), function (x) { x.hidden = x.dataset.pane !== b.dataset.tab; }); };
     var rs = 5, ro = document.getElementById('revOpen'), rf = document.getElementById('revForm');
     ro.onclick = function () { rf.hidden = !rf.hidden; };
     document.getElementById('rStar').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; rs = +b.dataset.n; [].forEach.call(this.children, function (x) { x.classList.toggle('on', +x.dataset.n <= rs); }); };
     document.getElementById('revSend').onclick = function () {
-      var n = document.getElementById('rName').value.trim(), tx = document.getElementById('rText').value.trim(), rp = document.getElementById('rPic'), f = rp && rp.files ? rp.files[0] : null;
+      var n = document.getElementById('rName').value.trim(), tx = document.getElementById('rText').value.trim(), rp = document.getElementById('rPic'), fs = rp && rp.files ? [].slice.call(rp.files, 0, 2) : [];
+      if (rp && rp.files && rp.files.length > 2) toast(LANG === 'bn' ? 'প্রথম ২টা ছবি নেওয়া হলো' : 'The first 2 photos are used');
+      // photos are made small (900px JPEG) in the phone before sending
+      var small = function (file) { return new Promise(function (ok) { var rd = new FileReader(); rd.onload = function () { var im = new Image(); im.onload = function () { var k = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', 0.72)); }; im.onerror = function () { ok(''); }; im.src = rd.result; }; rd.onerror = function () { ok(''); }; rd.readAsDataURL(file); }); };
       if (n.length < 3 || tx.length < 10) return toast('Write your name and at least a short sentence');
       if (S.live) {
         var ph = (document.getElementById('rPhone').value || '').replace(/\D/g, ''); if (!/^01[3-9]\d{8}$/.test(ph)) return toast('Write the phone number used for the order');
         var sbtn = this; sbtn.disabled = true;
-        sb('rpc/add_store_review', { p_slug: S.slug, p_product: P[pid].uuid, p_phone: ph, p_name: n, p_stars: rs, p_text: tx })
+        Promise.all(fs.map(small)).then(function (pics) { return sb('rpc/add_store_review', { p_slug: S.slug, p_product: P[pid].uuid, p_phone: ph, p_name: n, p_stars: rs, p_text: tx, p_photos: pics.filter(Boolean) }); })
           .then(function () { toast('Thanks! Your review shows after the shop checks it.'); rf.hidden = true; })
           .catch(function (e) { toast(e.message); })
           .then(function () { sbtn.disabled = false; });
         return;
       }
-      var put = function (pic) { st.rev = st.rev || {}; (st.rev[pid] = st.rev[pid] || []).unshift({ n: n, s: rs, t: tx, d: 'today', pic: pic }); save(); toast('Review posted (demo)'); route(); setTimeout(function () { var r = document.getElementById('revBox'); if (r) r.scrollIntoView(); }, 50); };
-      if (f) { var rd = new FileReader(); rd.onload = function () { put(rd.result); }; rd.readAsDataURL(f); } else put('');
+      Promise.all(fs.map(small)).then(function (pics) { st.rev = st.rev || {}; (st.rev[pid] = st.rev[pid] || []).unshift({ n: n, s: rs, t: tx, d: 'today', pics: pics.filter(Boolean) }); try { save(); } catch (e) { (st.rev[pid][0]).pics = []; save(); } toast('Review posted (demo)'); route(); setTimeout(function () { var r = document.getElementById('revBox'); if (r) r.scrollIntoView(); }, 50); });
     };
   }
   function showBar(html, cls) { var b = document.getElementById('buybar'); b.className = 'buybar ' + (cls || ''); b.innerHTML = '<div class="in">' + html + '</div>'; document.body.classList.add('onp'); }
@@ -1847,6 +1942,7 @@ function start(S, P, liveId) {
     var h = decodeURIComponent((location.hash || '#/').slice(1));
     var v = document.getElementById('view'), html;
     var ft = document.querySelector('footer'); if (ft) ft.style.display = h === '/' || h === '' ? '' : 'none';
+    document.body.classList.toggle('pdpm', h.indexOf('/p/') === 0);
     if (h === '/' || h === '') html = home();
     else if (h === '/categories') html = '<div class="head"><h3>All categories</h3></div>' + catTiles(false);
     else if (h.indexOf('/c/') === 0) {

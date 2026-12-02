@@ -226,3 +226,11 @@ Each feature lives in its own file, so changing one never breaks another.
   a discounted price sits in a red frame (Today's offer · -x% · Save ৳ · old price).
 - src/components/workspace/ProductVideosSizes.tsx: YOUTUBE VIDEO LINKS + SIZE → KG boxes in EDIT PRODUCT
   (store_products.videos, store_products.size_kg).
+
+## Product page like AliExpress (owner OK, Dec 2 2026 16:57)
+- public/demos/store.html product(): on phones no shop header / search / Home › line; the photo starts at the top with
+  ‹ back, share, Item n/N (swipe for next) and ♡; then name, stars, red offer price, highlights (short description);
+  Photos; size (+kg) and quantity; Delivery / Return / Security rows (from POLICIES); Description with See more,
+  Specifications, Size guide; reviews (write with up to 2 photos — made small in the phone, saved in
+  store_reviews.photos through add_store_review(p_photos)); You may also like; More from other categories.
+  Bottom bar: 💬 chat, 🛒 cart, Add to cart, red Buy now (rounded).
