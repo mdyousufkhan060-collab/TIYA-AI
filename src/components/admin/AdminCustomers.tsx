@@ -50,13 +50,15 @@ const Part: React.FC<{ title: string; info: string; color: string; children?: Re
   </div>
 );
 
-const GiveCredits: React.FC<{ c: Cust; plans: Plan[]; onDone: () => void }> = ({ c, plans, onDone }) => {
+type CreditPrev = { voice: number; text: number; ends: string; price: number } | null;
+const GiveCredits: React.FC<{ c: Cust; plans: Plan[]; onDone: () => void; onPreview?: (p: CreditPrev) => void }> = ({ c, plans, onDone, onPreview }) => {
   const [pick, setPick] = useState<string>('custom');
   const [voice, setVoice] = useState('100');
   const [text, setText] = useState('0');
   const [months, setMonths] = useState(1);
   const [price, setPrice] = useState('');
   const [touched, setTouched] = useState(false);
+  const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const auto = useMemo(() => {
@@ -65,7 +67,18 @@ const GiveCredits: React.FC<{ c: Cust; plans: Plan[]; onDone: () => void }> = ({
     return Math.round((Number(voice) || 0) * VOICE_RATE_TK + (Number(text) || 0) * TEXT_RATE_TK);
   }, [pick, voice, text, plans]);
   useEffect(() => { if (!touched) setPrice(String(auto)); }, [auto, touched]);
+  useEffect(() => {
+    const v = Number(voice) || 0;
+    const t = Number(text) || 0;
+    if (!onPreview) return;
+    if (!dirty || (!v && !t)) return onPreview(null);
+    const e = new Date(live(c.paid_until) ? c.paid_until! : Date.now());
+    e.setMonth(e.getMonth() + months);
+    onPreview({ voice: c.voice_left + v, text: c.text_left + t, ends: e.toISOString(), price: Number(price) || 0 });
+  }, [dirty, voice, text, months, price, c.paid_until, c.voice_left, c.text_left, onPreview]);
+  useEffect(() => () => onPreview?.(null), [onPreview]);
   const choose = (k: string) => {
+    setDirty(true);
     setPick(k);
     setTouched(false);
     const p = plans.find((x) => x.name + x.months === k);
@@ -95,13 +108,13 @@ const GiveCredits: React.FC<{ c: Cust; plans: Plan[]; onDone: () => void }> = ({
         <button type="button" onClick={() => choose('custom')} className={`rounded-lg border px-2.5 py-1.5 text-[11.5px] font-bold ${pick === 'custom' ? 'border-violet-700 bg-violet-700 text-white' : 'border-violet-300 bg-white text-slate-800'}`}>Custom</button>
       </div>
       <div className="grid grid-cols-4 gap-2">
-        {([['VOICE', voice, (x: string) => { setVoice(x); setPick('custom'); }], ['TEXT', text, (x: string) => { setText(x); setPick('custom'); }]] as Array<[string, string, (x: string) => void]>).map(([l, v, set]) => (
+        {([['VOICE', voice, (x: string) => { setVoice(x); setPick('custom'); setDirty(true); }], ['TEXT', text, (x: string) => { setText(x); setPick('custom'); setDirty(true); }]] as Array<[string, string, (x: string) => void]>).map(([l, v, set]) => (
           <label key={l} className="text-[10.5px] font-bold text-slate-500">{l}
             <input inputMode="numeric" value={v} onChange={(e) => set(e.target.value.replace(/\D/g, ''))} className="mt-1 h-10 w-full rounded-lg border border-slate-300 bg-white px-2 text-[13px] font-bold text-slate-900" />
           </label>
         ))}
         <label className="text-[10.5px] font-bold text-slate-500">MONTHS
-          <select value={months} onChange={(e) => setMonths(Number(e.target.value))} className="mt-1 h-10 w-full rounded-lg border border-slate-300 bg-white px-1 text-[13px] font-bold text-slate-900">
+          <select value={months} onChange={(e) => { setMonths(Number(e.target.value)); setDirty(true); }} className="mt-1 h-10 w-full rounded-lg border border-slate-300 bg-white px-1 text-[13px] font-bold text-slate-900">
             {[1, 3, 6, 12].map((m) => <option key={m} value={m}>{m}</option>)}
           </select>
         </label>
@@ -148,10 +161,13 @@ const PlanBar: React.FC<{ icon: React.ReactNode; color: string; title: string; i
 };
 
 /** one line inside a plan: label · value (and an optional switch) */
-const Line: React.FC<{ k: string; v: React.ReactNode; right?: React.ReactNode }> = ({ k, v, right }) => (
+/** Dec 2 9:53 AM (owner): while a new plan is being picked, the line shows "old → NEW" so the change is clear before GIVE */
+const Line: React.FC<{ k: string; v: React.ReactNode; to?: React.ReactNode; right?: React.ReactNode }> = ({ k, v, to, right }) => (
   <div className="flex items-center gap-2 border-b border-slate-200 pb-1.5 last:border-0 last:pb-0">
     <span className="w-28 shrink-0 text-[11px] font-bold tracking-wide text-slate-500">{k}</span>
-    <span className="min-w-0 flex-1 truncate font-semibold text-slate-900">{v}</span>
+    <span className="min-w-0 flex-1 font-semibold text-slate-900">
+      {to != null ? <><span className="text-slate-400 line-through">{v}</span> <span className="text-slate-400">→</span> <b className="rounded bg-emerald-100 px-1.5 py-0.5 text-emerald-700">{to}</b></> : <span className="truncate">{v}</span>}
+    </span>
     {right}
   </div>
 );
@@ -162,7 +178,8 @@ const daysLeft = (d?: string | null) => (d ? Math.max(0, Math.ceil((new Date(d).
  *  days they still have (same plan), and their ROSE / shop admin shows it after a refresh. Same table as 4.2 (website_access). */
 const WEB_MONTHS = [1, 2, 3, 6, 9, 12, 24];
 const isLifetime = (d?: string | null) => Boolean(d && new Date(d).getFullYear() >= 2099);
-const GiveWebsite: React.FC<{ c: Cust; onDone: () => void }> = ({ c, onDone }) => {
+type WebPrev = { plan: string; ends: string; paid: number; total: number } | null;
+const GiveWebsite: React.FC<{ c: Cust; onDone: () => void; onPreview?: (p: WebPrev) => void }> = ({ c, onDone, onPreview }) => {
   const cur = c.website;
   const [plan, setPlan] = useState<StorePlanId>(cur && cur.plan === 'business' ? 'business' : 'starter');
   const [months, setMonths] = useState(1);
@@ -182,8 +199,22 @@ const GiveWebsite: React.FC<{ c: Cust; onDone: () => void }> = ({ c, onDone }) =
       if (r.length) setTotals((x) => ({ ...x, ...Object.fromEntries(r.map((y) => [`${y.plan}:${y.months}`, Number(y.price)])) }));
     });
   }, []);
-  const auto = life ? lifePrice : totals[`${plan}:${months}`] ?? STORE_PLANS[plan].monthly * months;
+  const auto = life ? lifePrice : totals[`${plan}:${months}`] ?? (months === 24 && totals[`${plan}:12`] ? totals[`${plan}:12`] * 2 : STORE_PLANS[plan].monthly * months);
   const keep = !life && Boolean(cur && live(cur.ends_at) && cur.plan === plan && !isLifetime(cur.ends_at));
+  const pay = Number(paid) || auto;
+  const newEnds = useMemo(() => {
+    if (life) return new Date(Date.UTC(2099, 11, 31)).toISOString();
+    const e = new Date(keep ? cur!.ends_at : Date.now());
+    e.setMonth(e.getMonth() + months);
+    return e.toISOString();
+  }, [life, keep, months, cur]);
+  useEffect(() => {
+    if (!onPreview) return;
+    if (!show) return onPreview(null);
+    const label = life ? `${plan.toUpperCase()} · LIFETIME` : `${plan.toUpperCase()} · ${keep ? (cur!.months || 0) + months : months} months`;
+    onPreview({ plan: label, ends: newEnds, paid: pay, total: (keep ? Number(cur!.amount) || 0 : 0) + pay });
+  }, [show, life, plan, months, keep, newEnds, pay, cur, onPreview]);
+  useEffect(() => () => onPreview?.(null), [onPreview]);
   const give = async (trial = false) => {
     const pl: StorePlanId = trial ? 'trial' : plan;
     const p = STORE_PLANS[pl];
@@ -199,7 +230,7 @@ const GiveWebsite: React.FC<{ c: Cust; onDone: () => void }> = ({ c, onDone }) =
       email: c.email.toLowerCase(), plan: pl, months: trial || life ? 0 : keep ? (cur!.months || 0) + months : months,
       stores_limit: p.stores, products_limit: p.products, storage_gb: p.storageGb, staff_limit: p.staff,
       ...(keep && !trial ? {} : { starts_at: new Date().toISOString() }),
-      ends_at: ends.toISOString(), trial_used: true, amount: trial ? 0 : Number(paid) || auto,
+      ends_at: ends.toISOString(), trial_used: true, amount: trial ? 0 : (keep ? Number(cur!.amount) || 0 : 0) + (Number(paid) || auto),
       granted_by: u.user?.id ?? null, updated_at: new Date().toISOString(),
     });
     setBusy(false);
@@ -264,6 +295,8 @@ const CustomerCard: React.FC<{
   const webOn = c.stores.length ? c.stores.some((s) => !s.suspended) : false;
   const aiPaid = credits || Boolean(c.ai_gemini) || Boolean(c.ai_groq);
   const [modeBusy, setModeBusy] = useState(false);
+  const [webPrev, setWebPrev] = useState<WebPrev>(null);
+  const [aiPrev, setAiPrev] = useState<CreditPrev>(null);
   const setMode = async (m: string) => {
     if (m === c.mode) return;
     if (!window.confirm(`${c.email}: change ROSE to ${m.toUpperCase()}?`)) return;
@@ -349,18 +382,24 @@ const CustomerCard: React.FC<{
             info={c.stores.length ? c.stores.map((s) => `${s.domain || s.slug + '.myrosebd.com'}${s.suspended ? ' (OFF)' : ''}`).join(', ') : web ? 'no shop yet' : 'not taken'}>
             {c.website ? (
               <>
-                <Line k="PLAN" v={isLifetime(c.website.ends_at) ? `${String(c.website.plan).toUpperCase()} · LIFETIME` : `${String(c.website.plan).toUpperCase()} · ${c.website.months} months`} />
+                <Line k="PLAN" v={isLifetime(c.website.ends_at) ? `${String(c.website.plan).toUpperCase()} · LIFETIME` : `${String(c.website.plan).toUpperCase()} · ${c.website.months} months`} to={webPrev?.plan} />
                 <Line k="STARTED" v={day(c.website.starts_at)} />
-                <Line k="ENDS" v={isLifetime(c.website.ends_at) ? 'Never (lifetime)' : `${day(c.website.ends_at)} · ${daysLeft(c.website.ends_at)} days left`} />
-                <Line k="PAID" v={c.website.amount ? `${c.website.amount} Tk` : 'Free (trial / gift)'} />
+                <Line k="ENDS" v={isLifetime(c.website.ends_at) ? 'Never (lifetime)' : `${day(c.website.ends_at)} · ${daysLeft(c.website.ends_at)} days left`} to={webPrev ? (isLifetime(webPrev.ends) ? 'Never (lifetime)' : `${day(webPrev.ends)} · ${daysLeft(webPrev.ends)} days left`) : undefined} />
+                <Line k="PAID" v={c.website.amount ? `${c.website.amount} Tk` : 'Free (trial / gift)'} to={webPrev ? `${webPrev.total} Tk (+${webPrev.paid})` : undefined} />
                 <Line k="LIMITS" v={`${c.website.stores_limit ?? '—'} shops · ${c.website.staff_limit ?? '—'} staff`} />
+              </>
+            ) : webPrev ? (
+              <>
+                <Line k="PLAN" v="FREE / none" to={webPrev.plan} />
+                <Line k="ENDS" v="—" to={isLifetime(webPrev.ends) ? 'Never (lifetime)' : `${day(webPrev.ends)} · ${daysLeft(webPrev.ends)} days left`} />
+                <Line k="PAID" v="0 Tk" to={`${webPrev.total} Tk`} />
               </>
             ) : <p className="text-slate-500">No website plan.</p>}
             {c.stores.map((s) => (
               <Line key={s.id} k="SHOP" v={`${s.name} · ${s.domain || s.slug + '.myrosebd.com'} · ${s.suspended ? 'OFF' : s.published ? 'LIVE' : 'DRAFT'}`} />
             ))}
             {c.stores.length > 0 && <Line k="WEBSITE ON/OFF" v={webOn ? 'Open for buyers' : 'Closed'} right={<Switch on={webOn} busy={busy === c.id + 'website'} onChange={(v) => void flip(c, 'website', v)} testId="cust-website" />} />}
-            <GiveWebsite c={c} onDone={reload} />
+            <GiveWebsite c={c} onDone={reload} onPreview={setWebPrev} />
           </PlanBar>
           {/* 3 · AI (API): free own key or ROSE PREMIUM (server key + credits) */}
           <PlanBar icon={<Sparkles className="h-6 w-6" />} color="#7c3aed" testId="cust-credits-bar"
@@ -370,10 +409,11 @@ const CustomerCard: React.FC<{
             <Line k="KEY" v={aiPaid ? 'ROSE server key (paid)' : 'Their own free key'} />
             <Line k="SERVER GEMINI" v={c.ai_gemini ? 'ON' : 'OFF'} />
             <Line k="SERVER GROQ" v={c.ai_groq ? 'ON' : 'OFF'} />
-            <Line k="CREDITS" v={`${c.voice_left} voice · ${c.text_left} text`} />
-            <Line k="PREMIUM ENDS" v={live(c.paid_until) ? `${day(c.paid_until)} · ${daysLeft(c.paid_until)} days left` : '—'} />
+            <Line k="CREDITS" v={`${c.voice_left} voice · ${c.text_left} text`} to={aiPrev ? `${aiPrev.voice} voice · ${aiPrev.text} text` : undefined} />
+            <Line k="PREMIUM ENDS" v={live(c.paid_until) ? `${day(c.paid_until)} · ${daysLeft(c.paid_until)} days left` : '—'} to={aiPrev ? `${day(aiPrev.ends)} · ${daysLeft(aiPrev.ends)} days left` : undefined} />
+            {aiPrev && <Line k="PRICE" v="—" to={`${aiPrev.price} Tk`} />}
             {aiPaid && <Line k="AI ON/OFF" v={c.ai_paused ? 'Paused' : 'Working'} right={<Switch on={!c.ai_paused} busy={busy === c.id + 'credits'} onChange={(v) => void flip(c, 'credits', v)} testId="cust-credits" />} />}
-            <GiveCredits c={c} plans={plans} onDone={reload} />
+            <GiveCredits c={c} plans={plans} onDone={reload} onPreview={setAiPrev} />
           </PlanBar>
         </div>
       )}
