@@ -32,6 +32,7 @@ import { brainRecall, buildBrainTools, RECALL_HINT, runBrainTool } from './brain
 import { buildSaveItemTool, runSaveItem } from './saveItemTool';
 import { buildShopTool, runShopTool } from './shopTool';
 import { buildPcTool, runPcTool } from './pcTool';
+import { buildPcAgentTool, runPcAgent } from './pcAgent';
 import { quickPhoneCommand } from './quickOpenApp';
 import { extractActionFromText, getConfirmationPromptText, validatePhoneAction } from '../utils/phoneActions';
 import { validateNavigateToolArgs } from '../utils/tiyaNavigation';
@@ -353,6 +354,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
                     buildSaveItemTool(),
                     buildShopTool(),
                     buildPcTool(),
+                    buildPcAgentTool(),
                   ],
                 },
               ],
@@ -364,8 +366,8 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
             let savedLine = '';
             for (const call of responseCalls(res)) {
               // Dec 2 2026 14:40 (owner): ROSE reads / runs his shop website; she then says the result in her own words
-              if (call.name === 'shop_control' || call.name === 'pc_control') {
-                const r = call.name === 'pc_control' ? await runPcTool(call.args) : await runShopTool(call.args);
+              if (call.name === 'shop_control' || call.name === 'pc_control' || call.name === 'pc_task') {
+                const r = call.name === 'pc_task' ? await runPcAgent(call.args) : call.name === 'pc_control' ? await runPcTool(call.args) : await runShopTool(call.args);
                 try {
                   const again = await generateContent(key, model, {
                     contents: [...contents, { role: 'user', parts: [{ text: `[App result, not his words] ${call.name} ${JSON.stringify(call.args || {})} → ${JSON.stringify(r)}` }] }],
@@ -881,7 +883,7 @@ export class LocalLiveSocket {
 
     const candidates = await pickLiveModels(apiKey, models);
     const tools = [
-      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildPcTool()] },
+      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool()] },
     ];
 
     for (const modelId of candidates) {
@@ -1221,6 +1223,9 @@ export class LocalLiveSocket {
       } else if (call.name === 'pc_control') {
         const id = call.id;
         void runPcTool(call.args).then((resp) => this.sendTool(id, 'pc_control', resp));
+      } else if (call.name === 'pc_task') {
+        const id = call.id;
+        void runPcAgent(call.args).then((resp) => this.sendTool(id, 'pc_task', resp));
       } else if (call.name === 'brain_recall' || call.name === 'brain_remember') {
         const id = call.id;
         const name = call.name;

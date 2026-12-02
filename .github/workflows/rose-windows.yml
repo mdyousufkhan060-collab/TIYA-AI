@@ -1,0 +1,41 @@
+# ROSE for Windows: builds the Store package (MSIX) on a Windows machine. Run it from GitHub → Actions → ROSE Windows → Run workflow.
+# The package is not signed here: Microsoft signs it when it is uploaded in Partner Center.
+name: ROSE Windows
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Package version (must be higher than the one in the Store), e.g. 1.1.0.0'
+        required: true
+        default: '1.1.0.0'
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults: { run: { working-directory: desktop } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Icons
+        run: npx --yes @tauri-apps/cli@2 icon ../public/icons/icon-512.png -o src-tauri/icons
+      - name: Build ROSE
+        run: npx --yes @tauri-apps/cli@2 build --no-bundle
+        working-directory: desktop/src-tauri
+      - name: Make MSIX
+        shell: pwsh
+        run: |
+          $v = '${{ github.event.inputs.version }}'
+          $pkg = 'pkg'; New-Item -ItemType Directory -Force $pkg | Out-Null
+          Copy-Item src-tauri/target/release/rose-desktop.exe $pkg/
+          Copy-Item -Recurse msix/Assets $pkg/Assets
+          (Get-Content msix/AppxManifest.xml -Raw).Replace('__VERSION__', $v) | Set-Content $pkg/AppxManifest.xml -Encoding UTF8
+          $mk = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin' -Recurse -Filter makeappx.exe | Where-Object { $_.FullName -match 'x64' } | Sort-Object FullName -Descending | Select-Object -First 1
+          & $mk.FullName pack /d $pkg /p "ROSE-$v.msix" /o
+          if ($LASTEXITCODE -ne 0) { throw 'makeappx failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ROSE-Windows-${{ github.event.inputs.version }}
+          path: |
+            desktop/ROSE-*.msix
+            desktop/src-tauri/target/release/rose-desktop.exe

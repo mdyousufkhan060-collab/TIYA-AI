@@ -96,6 +96,7 @@ import { PrivacyControlsPage } from './components/settings/DeveloperPrivacyPages
 import { WorkspacePage } from './components/workspace/WorkspacePage';
 import { getSpeechRecognitionLang } from './utils/transcriptBuffer';
 import { PcControlPage } from './components/desktop/PcControl';
+import { DesktopAllow } from './components/desktop/DesktopAllow';
 import { PcLiteHome, PcLiteSide, usePcLight, type PcLiteNav } from './components/desktop/PcLite';
 import { PcBizMenu } from './components/desktop/PcBizMenu';
 import { DESKTOP_NAV_ITEMS, DesktopDashboard, DesktopNav, DesktopRosePanel, DesktopSideNav, DesktopTab, DesktopTeam, DesktopTopBar } from './components/desktop/DesktopHub';
@@ -2398,6 +2399,8 @@ export default function App() {
           : 'flex min-h-[100dvh] w-full items-center justify-center gap-4 bg-[#05070B] pc:p-3'
       } ${settings.reduceMotion ? 'reduce-motion' : ''}`}
     >
+      {/* 🔒 Dec 2 2026 (owner OK): ROSE Windows app asks ALLOW PC CONTROL? once (DesktopAllow.tsx) */}
+      <DesktopAllow signedIn={Boolean(session?.user?.id)} />
       {/* LOCKED (owner, Nov 30): new APK pop-up on Android (components/beta/BetaPages.tsx) */}
       <UpdatePopup />
       {openingAdmin && session?.user && (

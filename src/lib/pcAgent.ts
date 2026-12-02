@@ -1,0 +1,112 @@
+/**
+ * LOCKED (owner MD YOUSUF KHAN OK, Dec 2 2026 19:32): PC "see → think → act" agent (idea from Microsoft UFO /
+ * Windows-Use). ROSE reads the open window on his PC (read_screen), the AI picks ONE step (click / type / key /
+ * scroll / open app), the ROSE Helper does it, and ROSE looks again — until the job is done (max 12 steps).
+ * Safety: Send / Delete / Pay / Post / Submit / Confirm buttons and closing windows need his YES (confirmed=true);
+ * bank / money / password windows are hidden from ROSE by the Helper. Own file; clientApi / usePremiumVoice only pass it on.
+ */
+import { supabase } from './supabase';
+import { askPool } from './aiPool';
+
+type Job = { type: string; payload: Record<string, unknown>; yes?: boolean };
+type Res = { status: string; result: any; text: string };
+
+export function buildPcAgentTool(): Record<string, unknown> {
+  return {
+    name: 'pc_task',
+    description:
+      'Do a multi-step job on the user\'s own COMPUTER like a person would: look at the open window, click buttons, fill boxes, type, switch apps (e.g. "Chrome-এ YouTube খুলে Bangla news চালাও", "Word-এ নতুন ফাইল খুলে এই লেখাটা লেখো", "Settings-এ গিয়ে dark mode চালু করো"). Use pc_control for one simple job (open one app, volume). If the job would send, post, pay, buy or delete something, first ask him and call again with confirmed=true only after he says yes.',
+    parameters: {
+      type: 'OBJECT',
+      properties: {
+        task: { type: 'STRING', description: 'The whole job in his words' },
+        confirmed: { type: 'BOOLEAN', description: 'true ONLY after he said yes to sending / posting / paying / deleting / closing' },
+      },
+      required: ['task'],
+    },
+  };
+}
+
+async function onlinePc(): Promise<{ id: string; name: string | null } | null> {
+  const { data } = await supabase.from('pc_devices').select('id,name,last_seen,paired').eq('paired', true).order('last_seen', { ascending: false }).limit(5);
+  return ((data as Array<{ id: string; name: string | null; last_seen: string | null }>) || []).find((d) => d.last_seen && Date.now() - new Date(d.last_seen).getTime() < 15000) || null;
+}
+
+async function run(uid: string, pc: string, j: Job): Promise<Res> {
+  const { data, error } = await supabase.from('pc_commands').insert({
+    user_id: uid, device_id: pc, type: j.type, payload: j.payload, ...(j.yes ? { confirmed_at: new Date().toISOString() } : {}),
+  }).select('id').single();
+  if (error) return { status: 'failed', result: {}, text: error.message };
+  const id = (data as { id: string }).id;
+  for (let i = 0; i < 24; i++) {
+    await new Promise((r) => setTimeout(r, 700));
+    const { data: row } = await supabase.from('pc_commands').select('status,result,result_text').eq('id', id).maybeSingle();
+    const r = row as { status: string; result: any; result_text: string | null } | null;
+    if (r && (r.status === 'done' || r.status === 'failed')) return { status: r.status, result: r.result || {}, text: r.result_text || r.status };
+  }
+  return { status: 'failed', result: {}, text: 'PC answered too late' };
+}
+
+const SYS = `You control a Windows PC for the user, one step at a time, like a careful person.
+You get the job, the steps done so far, and the OPEN WINDOW: its title and a numbered list of visible elements [i] type "name" =value.
+Reply with ONE JSON object only, no other text:
+{"do":"click","i":N} | {"do":"double","i":N} | {"do":"type","i":N,"text":"...","enter":true|false} | {"do":"key","keys":"{ENTER}|{TAB}|{ESC}|^l|^t|^a|{DOWN}|..."} |
+{"do":"scroll","dir":"down|up"} | {"do":"open_app","name":"chrome"} | {"do":"focus_app","name":"chrome"} | {"do":"open_url","url":"https://..."} |
+{"do":"done","say":"short Bengali result"} | {"do":"stop","say":"short Bengali reason"}
+Rules: prefer open_url for websites; use "type" with i of the box; never touch bank, bKash, Nagad, password or payment screens;
+if the next step would send, post, pay, buy, delete or close something and the job was not confirmed, reply {"do":"ask","say":"short Bengali question"}.`;
+
+function parse(t: string): any {
+  const m = String(t || '').match(/\{[\s\S]*\}/);
+  try { return m ? JSON.parse(m[0]) : null; } catch { return null; }
+}
+
+export async function runPcAgent(args: any, onStep?: (line: string) => void): Promise<Record<string, unknown>> {
+  try {
+    const { data: u } = await supabase.auth.getUser();
+    const uid = u?.user?.id;
+    if (!uid) return { ok: false, instruction: 'Tell him to sign in first.' };
+    const task = String(args?.task || '').trim();
+    if (!task) return { ok: false, instruction: 'Ask what he wants done on the PC.' };
+    const pc = await onlinePc();
+    if (!pc) return { ok: false, instruction: 'Say ROSE is not running on his PC right now; he should open the ROSE app on the computer (or the ROSE Helper).' };
+    const yes = args?.confirmed === true;
+    const done: string[] = [];
+    for (let step = 0; step < 12; step++) {
+      const scr = await run(uid, pc.id, { type: 'read_screen', payload: {} });
+      if (scr.status !== 'done') return { ok: false, result: scr.text, instruction: 'Say in one short Bengali line that the PC could not be read.' };
+      const els = (Array.isArray(scr.result?.elements) ? scr.result.elements : []) as Array<{ i: number; type: string; name: string; value?: string }>;
+      const view = `WINDOW: ${scr.result?.title || ''}\n` + els.map((e) => `[${e.i}] ${e.type} "${e.name}"${e.value ? ' =' + e.value : ''}`).join('\n');
+      const ask = await askPool([
+        { role: 'system', content: SYS },
+        { role: 'user', content: `JOB: ${task}\nCONFIRMED: ${yes ? 'yes' : 'no'}\nDONE SO FAR:\n${done.join('\n') || '(nothing)'}\n\n${view}` },
+      ], { maxTokens: 200 });
+      const a = parse(ask.text || '');
+      if (!a || !a.do) return { ok: false, steps: done, instruction: 'Say in one short Bengali line that ROSE got stuck on the PC.' };
+      if (a.do === 'done') return { ok: true, steps: done, result: a.say || 'কাজ শেষ', instruction: 'Say the result in one short Bengali line.' };
+      if (a.do === 'stop') return { ok: false, steps: done, result: a.say, instruction: 'Say this in one short Bengali line.' };
+      if (a.do === 'ask') return { ok: false, needs_yes: true, steps: done, question: a.say, instruction: 'Ask him this question; call pc_task again with confirmed=true only if he says yes.' };
+      const map: Record<string, Job> = {
+        click: { type: 'click', payload: { i: a.i } },
+        double: { type: 'click', payload: { i: a.i, double: true } },
+        type: { type: 'type_into', payload: { i: a.i ?? -1, text: String(a.text || ''), enter: !!a.enter } },
+        key: { type: 'key', payload: { keys: String(a.keys || '') } },
+        scroll: { type: 'scroll', payload: { dir: a.dir === 'up' ? 'up' : 'down' } },
+        open_app: { type: 'open_app', payload: { name: String(a.name || '') } },
+        focus_app: { type: 'focus_app', payload: { name: String(a.name || '') } },
+        open_url: { type: 'open_url', payload: { url: String(a.url || '') } },
+      };
+      const job = map[a.do];
+      if (!job) return { ok: false, steps: done, instruction: 'Say ROSE got stuck on the PC.' };
+      job.yes = yes;
+      const r = await run(uid, pc.id, job);
+      if (r.result?.needs_yes) return { ok: false, needs_yes: true, steps: done, question: r.text, instruction: 'Ask him this in one short Bengali line; call pc_task again with confirmed=true only if he says yes.' };
+      const line = `${a.do}${a.i !== undefined ? ' [' + a.i + ']' : ''}${a.name ? ' ' + a.name : ''}${a.url ? ' ' + a.url : ''} → ${r.text}`;
+      done.push(line); onStep?.(r.text);
+      if (a.do === 'open_app' || a.do === 'open_url') await new Promise((s) => setTimeout(s, 2000));
+    }
+    return { ok: false, steps: done, instruction: 'Say ROSE did 12 steps but the job may not be finished; ask him to check the PC.' };
+  } catch (e) {
+    return { ok: false, error: String((e as Error)?.message || e).slice(0, 200) };
+  }
+}
