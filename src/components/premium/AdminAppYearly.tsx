@@ -84,18 +84,8 @@ export const AdminAppYearly: React.FC<{ mode: 'yearly' | 'gifts'; onPendingChang
           </div>
           <p className="mt-1 text-[11px] text-slate-500">কেউ LIFETIME ওয়েবসাইট নিলে এতো মাসের ROSE PREMIUM নিজে থেকেই চালু হয় (একবার)। 0 = বন্ধ।</p>
         </div>
-        <div>
-          <span className={lbl}>GIVE ROSE PREMIUM BY GMAIL</span>
-          <input className={inp} placeholder="name@gmail.com" value={g.email} onChange={(e) => setG({ ...g, email: e.target.value })} />
-          <div className="mt-2 flex gap-2">
-            <input className={inp} inputMode="numeric" placeholder="months" value={g.months} onChange={(e) => setG({ ...g, months: e.target.value.replace(/\D/g, '') })} />
-            <input className={inp} placeholder="note" value={g.note} onChange={(e) => setG({ ...g, note: e.target.value })} />
-          </div>
-          <div className="mt-2 flex gap-2">
-            <button type="button" disabled={busy} onClick={() => grant()} className={btn + ' flex-1'} style={{ background: '#ca8a04' }}>GIVE</button>
-            <button type="button" disabled={busy} onClick={() => grant(true)} className={btn} style={{ background: '#be123c' }}>REMOVE</button>
-          </div>
-        </div>
+        {/* Dec 2 2026 (owner): giving / removing by Gmail lives in 02 CUSTOMERS only (no double) */}
+        <p className="text-[11.5px] text-slate-500">GIVE / REMOVE ROSE PREMIUM by Gmail: 02 CUSTOMERS → tap the Gmail → ROSE bar.</p>
         {msg && <p className="text-[12px] font-bold text-teal-600 dark:text-teal-300">{msg}</p>}
         <div>
           <span className={lbl}>FREE GIFTS ({gifts.length})</span>

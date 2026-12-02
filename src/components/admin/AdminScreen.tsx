@@ -723,7 +723,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         ? selectedUser?.full_name || selectedUser?.email || 'User Detail'
         : (
             {
-              dashboard: '1.1 Dashboard',
+              dashboard: '1.1 Stats',
               users: '02 Users',
               customers: '02 Customers',
               give_premium: '02 Give Premium',
@@ -731,7 +731,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
               plans: '4.1 AI Credit Packages',
               gifts: '4.4 Gift Codes',
               app_yearly: '3.3 ROSE Premium · Yearly',
-              lifetime_gifts: '4.3 Lifetime & Free Gifts',
+              lifetime_gifts: '4.3 Lifetime Gift Setting',
               income: '3.1 Income',
               logins: '1.3 Login Activity',
               notify_all: '11.1 Notify All',
@@ -741,7 +741,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
               ai_health: '13.1 AI Health',
               beta: '12.1 Beta & Update',
               dev_profile: '1.4 Developers',
-              businesses: '6.4 Businesses',
+              businesses: 'Businesses',
               team_activity: '10.1 Team Activity',
               reports: '13.2 Reports & Feedback',
               team_list: '10.3 Imtiaz List',
@@ -749,7 +749,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
               videos: '11.4 Tutorial Videos',
               website_builder: '06 Shops & Websites',
               wb_live: '7.1 Live Now', wb_stores: '6.1 All Stores', wb_orders: '6.2 All Orders', wb_signups: '6.3 Sign-ups & Plans',
-              wb_payments: '3.4 Website Payments', wb_chats: '8.2 Live Chats', wb_alerts: '8.3 Store Alerts', wb_demos: '6.5 Demo Stores',
+              wb_payments: '3.4 Website Payments', wb_chats: '8.2 Live Chats', wb_alerts: '8.3 Store Alerts', wb_demos: '6.4 Demo Stores',
               shop_banners: '9.4 All Shops Banner',
               website_access: '4.2 Website Plans & Access',
               brand: 'myrosebd.com',
@@ -761,8 +761,8 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
               autopilot: '8.1 Auto-pilot',
               site_studio: '9.3 Site Studio',
               guide: '1.2 Admin Guide',
-              ext_sites: '6.6 Connected Other Sites',
-              ext_code: '6.7 Setup Code & Guide',
+              ext_sites: '6.5 Connected Other Sites',
+              ext_code: '6.6 Setup Code & Guide',
               ext_pixel: '7.3 Pixel & Analytics',
             } as Record<string, string>
           )[view] || 'Admin';
@@ -800,7 +800,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
                       <>
                         <AdminHubGroup title="OVERVIEW · CUSTOMERS · MONEY" color="#fbbf24" rows={[
                           big('01', 'DASHBOARD', H.LayoutGrid, '#a78bfa', 'admin-big-dashboard', [
-                            row('', 'DASHBOARD', 'dashboard', H.LayoutGrid, '#a78bfa', undefined, 'admin-bar-dashboard'),
+                            row('', 'STATS', 'dashboard', H.LayoutGrid, '#a78bfa', undefined, 'admin-bar-dashboard'),
                             row('', 'ADMIN GUIDE', 'guide', H.BookOpen, '#38bdf8', 'WHAT IS WHERE', 'admin-bar-guide'),
                             row('', 'LOGIN ACTIVITY', 'logins', H.LogIn, '#93c5fd', undefined, 'admin-bar-logins'),
                             row('', 'DEVELOPERS', 'dev_profile', H.User, '#c4b5fd', 'PUBLIC', 'admin-bar-dev-profile'),
@@ -818,7 +818,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
                           big('04', 'PLANS & PRICES', H.Crown, '#facc15', 'admin-bar-premium-plans', [
                             row('', 'AI CREDIT PACKAGES', 'plans', H.Wallet, '#fde047', undefined, 'admin-bar-plans'),
                             row('', 'WEBSITE PLANS & ACCESS', 'website_access', H.AtSign, '#818cf8', 'GMAIL', 'admin-bar-website-access'),
-                            row('', 'LIFETIME & FREE GIFTS', 'lifetime_gifts', H.Gift, '#34d399', undefined, 'admin-bar-lifetime-gifts'),
+                            row('', 'LIFETIME GIFT SETTING', 'lifetime_gifts', H.Gift, '#34d399', 'FREE MONTHS', 'admin-bar-lifetime-gifts'),
                             row('', 'GIFT CODES', 'gifts', H.Gift, '#f472b6', undefined, 'admin-bar-gifts'),
                           ]),
                           row('05', 'AI KEY & BILLING', 'ai_key', H.KeyRound, '#fbbf24', 'GEMINI · GROQ', 'admin-bar-ai-key'),
@@ -828,7 +828,6 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
                             row('', 'ALL STORES', 'wb_stores', H.Store, '#22d3ee', undefined, 'admin-bar-wb-stores'),
                             row('', 'ALL ORDERS', 'wb_orders', H.ClipboardCheck, '#3b82f6', undefined, 'admin-bar-wb-orders'),
                             row('', 'SIGN-UPS & PLANS', 'wb_signups', H.Crown, '#f59e0b', undefined, 'admin-bar-wb-signups'),
-                            row('', 'BUSINESSES', 'businesses', H.Store, '#fb923c', undefined, 'admin-bar-businesses'),
                             row('', 'DEMO STORES', 'wb_demos', H.Store, '#22d3ee', '12', 'admin-bar-wb-demos'),
                             row('', 'CONNECTED OTHER SITES', 'ext_sites', H.Globe, '#2dd4bf', 'CODE OK?', 'admin-bar-ext-list'),
                             row('', 'SETUP CODE & GUIDE', 'ext_code', H.Wrench, '#38bdf8', 'OTHER SITES', 'admin-bar-ext-code'),
