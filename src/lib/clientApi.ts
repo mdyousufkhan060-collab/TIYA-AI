@@ -33,6 +33,7 @@ import { buildSaveItemTool, runSaveItem } from './saveItemTool';
 import { buildShopTool, runShopTool } from './shopTool';
 import { buildPcTool, runPcTool } from './pcTool';
 import { buildPcAgentTool, runPcAgent } from './pcAgent';
+import { routePcMessage } from './pcRoute';
 import { quickPhoneCommand } from './quickOpenApp';
 import { extractActionFromText, getConfirmationPromptText, validatePhoneAction } from '../utils/phoneActions';
 import { validateNavigateToolArgs } from '../utils/tiyaNavigation';
@@ -248,6 +249,9 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
     case '/api/gemini/chat': {
       const message = String(body?.message || '');
       if (!message.trim()) return fail(400, 'Invalid request', 'Message cannot be empty.');
+      // 🔒 Dec 2 2026 20:50 (owner test): a PC job runs first; ROSE then says the REAL result (pcRoute.ts)
+      const pcSaid = body?.image ? null : await routePcMessage(message);
+      if (pcSaid) return ok({ ok: true, text: pcSaid, action: null, navigate: null, needsMotivation: false, model: 'pc' });
       const history: Array<{ role: 'user' | 'assistant'; text: string }> = (Array.isArray(body?.history) ? body.history : [])
         .slice(-16)
         .map((h: any) => ({ role: h.role === 'assistant' ? 'assistant' : 'user', text: String(h.text || '') }))

@@ -7,6 +7,27 @@
  */
 import { supabase } from './supabase';
 import { askPool } from './aiPool';
+import { generateContent, pickChatModels, responseText, groqChat, getGroqKey } from './geminiRest';
+import { loadSettings } from '../utils/storage';
+
+// Dec 2 2026 20:50: the server pool needs Premium (402), so ROSE thinks with the user's own Gemini key first, then Groq, then the pool.
+async function think(sys: string, user: string): Promise<string> {
+  try {
+    const key = String(loadSettings()?.apiKey || '').split(',')[0].trim();
+    if (key) {
+      for (const model of (await pickChatModels(key)).slice(0, 3)) {
+        try {
+          const res = await generateContent(key, model, { contents: [{ role: 'user', parts: [{ text: user }] }], systemInstruction: { parts: [{ text: sys }] }, generationConfig: { temperature: 0.1, maxOutputTokens: 300 } });
+          const t = responseText(res);
+          if (t) return t;
+        } catch { /* next model */ }
+      }
+    }
+  } catch { /* no key */ }
+  try { const g = getGroqKey(); if (g) { const t = await groqChat(g, sys, [], user); if (t) return t; } } catch { /* next */ }
+  const p = await askPool([{ role: 'system', content: sys }, { role: 'user', content: user }], { maxTokens: 200 });
+  return p.text || '';
+}
 
 type Job = { type: string; payload: Record<string, unknown>; yes?: boolean };
 type Res = { status: string; result: any; text: string };
@@ -53,7 +74,7 @@ Reply with ONE JSON object only, no other text:
 {"do":"click","i":N} | {"do":"double","i":N} | {"do":"type","i":N,"text":"...","enter":true|false} | {"do":"key","keys":"{ENTER}|{TAB}|{ESC}|^l|^t|^a|{DOWN}|..."} |
 {"do":"scroll","dir":"down|up"} | {"do":"open_app","name":"chrome"} | {"do":"focus_app","name":"chrome"} | {"do":"open_url","url":"https://..."} |
 {"do":"done","say":"short Bengali result"} | {"do":"stop","say":"short Bengali reason"}
-Rules: prefer open_url for websites; use "type" with i of the box; never touch bank, bKash, Nagad, password or payment screens;
+Rules: if the open window is ROSE itself, first open or focus the app the job needs; prefer open_url for websites; use "type" with i of the box; never touch bank, bKash, Nagad, password or payment screens;
 if the next step would send, post, pay, buy, delete or close something and the job was not confirmed, reply {"do":"ask","say":"short Bengali question"}.`;
 
 function parse(t: string): any {
@@ -77,11 +98,7 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
       if (scr.status !== 'done') return { ok: false, result: scr.text, instruction: 'Say in one short Bengali line that the PC could not be read.' };
       const els = (Array.isArray(scr.result?.elements) ? scr.result.elements : []) as Array<{ i: number; type: string; name: string; value?: string }>;
       const view = `WINDOW: ${scr.result?.title || ''}\n` + els.map((e) => `[${e.i}] ${e.type} "${e.name}"${e.value ? ' =' + e.value : ''}`).join('\n');
-      const ask = await askPool([
-        { role: 'system', content: SYS },
-        { role: 'user', content: `JOB: ${task}\nCONFIRMED: ${yes ? 'yes' : 'no'}\nDONE SO FAR:\n${done.join('\n') || '(nothing)'}\n\n${view}` },
-      ], { maxTokens: 200 });
-      const a = parse(ask.text || '');
+      const a = parse(await think(SYS, `JOB: ${task}\nCONFIRMED: ${yes ? 'yes' : 'no'}\nDONE SO FAR:\n${done.join('\n') || '(nothing)'}\n\n${view}`));
       if (!a || !a.do) return { ok: false, steps: done, instruction: 'Say in one short Bengali line that ROSE got stuck on the PC.' };
       if (a.do === 'done') return { ok: true, steps: done, result: a.say || 'কাজ শেষ', instruction: 'Say the result in one short Bengali line.' };
       if (a.do === 'stop') return { ok: false, steps: done, result: a.say, instruction: 'Say this in one short Bengali line.' };

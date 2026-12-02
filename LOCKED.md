@@ -265,3 +265,8 @@ Each feature lives in its own file, so changing one never breaks another.
 - src/components/desktop/DesktopAllow.tsx: ALLOW PC CONTROL? once inside the Windows app; Allow pairs without a code. Nothing shows in a browser.
 - src/lib/pcAgent.ts: pc_task tool — read_screen → AI picks one step → helper does it → look again (max 12). Send/Delete/Pay/Post/Submit/Confirm and Alt+F4 need YES; bank/password windows hidden.
 - Helper (desktop/helper/rose_helper.ps1 and the zip): new read_screen, click, type_into, key (allow-list), scroll, focus_app; -Code / -ConfigDir / -Quiet for the app.
+
+## PC jobs run first + DASHBOARD on top (LOCKED, owner Dec 2 2026 20:50)
+- src/lib/pcRoute.ts: in the ROSE Windows app (or "পিসি…") a PC job runs before the chat; ROSE says only the real result. One step → pc_control, several → pc_task.
+- pcAgent thinks with the user's own Gemini key (then Groq, then pool).
+- PcMenu: DASHBOARD is the first bar on the PC (moved out of PC).

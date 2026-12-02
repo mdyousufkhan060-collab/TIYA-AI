@@ -110,12 +110,13 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
     const ws = (key: string, title: string, I: Parameters<typeof ic>[0], color: string): PcNode => ({ key: `ws:${key}`, title, icon: ic(I), color, onPick: () => onWorkspace(key) });
     const st = (key: string, title: string, I: Parameters<typeof ic>[0], color: string): PcNode => ({ key: `set:${key}`, title, icon: ic(I), color, onPick: () => onSettings(key) });
     const t: PcNode[] = [
+      // 🔒 Dec 2 2026 20:50 (owner, marked on his PC screenshot): DASHBOARD is the very first bar on the PC, above everything
+      ...(onPc ? [{ key: 'pc:dashboard', title: 'DASHBOARD', icon: ic(LayoutDashboard), color: '#8b5cf6', onPick: () => onPc!('dashboard') } as PcNode] : []),
       // Dec 2 2026 14:40 (owner OK, demo v2): SHOP DASHBOARD — the very first bar (PC and phone) for anyone with a shop;
       // the shop's website numbers inside ROSE (ShopDashboard.tsx). Replaces BUSINESS › SHOP ANALYTICS.
       ...(shopOwner || isAdmin ? [{ key: 'ws:shop_analytics', title: 'SHOP DASHBOARD', icon: ic(LayoutDashboard), color: '#059669', onPick: () => onWorkspace('shop_analytics') } as PcNode] : []),
       ...(onPc ? [{
         key: 'pc', title: 'PC', icon: ic(Monitor), color: '#7c3aed', children: [
-          { key: 'pc:dashboard', title: 'DASHBOARD', icon: ic(LayoutDashboard), color: '#8b5cf6', onPick: () => onPc!('dashboard') },
           { key: 'pc:chat', title: 'CHAT ASSISTANT', icon: ic(MessageCircle), color: '#0ea5e9', onPick: () => onPc!('chat') },
           { key: 'pc:tools', title: 'AI TOOLS · TEAM', icon: ic(Bot), color: '#db2777', onPick: () => onPc!('tools') },
           { key: 'pc:pc', title: 'PC CONTROL', icon: ic(Monitor), color: '#c026d3', onPick: () => onPc!('pc') },
