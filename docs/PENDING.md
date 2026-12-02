@@ -7,8 +7,7 @@
 
 ## A2. Settings re-order (owner OK, Dec 2 10:46 AM) — one at a time
 - ✅ 1 ADMIN: Gmail card · ⚙ ROSE (all ROSE bars) · ♛ ADMIN (13 bars)
-- 2 PERSONAL / STUDENT: Gmail card · MY WEBSITE (only if they have one) · ROSE bars 01→ in one row · HELP · UPDATE · SUPPORT at the bottom
-- 3 BUSINESS: Gmail card · MY WEBSITE · ROSE bars · BUSINESS (what to give ROSE, domain, plan) · support bars
+- ✅ 2+3 PHONE: Settings = Gmail card + ROSE · BUSINESS · ADMIN · SUPPORT·POLICY·PLAN (same as the PC menu, no PC bar)
 - Same on phone and PC. Android 12.1.4 (Bank Guard fix) waits for the owner's pull + APK build.
 
 ## B. Delayed since the evening (ROSE can do them next)

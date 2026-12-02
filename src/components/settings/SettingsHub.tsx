@@ -7,6 +7,7 @@ import { usePanelLight } from '../../hooks/usePanelLight';
 import { supabase } from '../../lib/supabase';
 import { AdminBrandPage, RoseSupportCard } from '../admin/AdminBrandPage';
 import { AccountCard } from '../ui/AccountCard';
+import { buildMenuTree, MenuLevel } from '../desktop/PcMenu';
 
 interface SettingsHubProps {
   settings: TiyaSettings;
@@ -31,6 +32,10 @@ interface SettingsHubProps {
   onSlot?: (el: HTMLDivElement | null) => void;
   /** Dec 2 2026 (owner OK): admin — the admin bar list shown inside the ADMIN bar */
   adminBars?: React.ReactNode;
+  /** Dec 2 2026 11:35 (owner OK): phone Settings = the PC menu's bars (no PC bar) */
+  onWorkspace?: (sub: string) => void;
+  onWebsite?: () => void;
+  showBusiness?: boolean;
 }
 
 export const SettingsHub: React.FC<SettingsHubProps> = ({
@@ -49,6 +54,9 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
   slotFor = null,
   onSlot,
   adminBars,
+  onWorkspace,
+  onWebsite,
+  showBusiness = false,
 }) => {
   const hasNativeBridge =
     typeof window !== 'undefined' && typeof window.TiyaNative?.run === 'function';
@@ -75,6 +83,21 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
   const [sect, setSect] = React.useState<'' | 'rose' | 'admin'>(() => { try { return (sessionStorage.getItem('rose_hub_sect') as '' | 'rose' | 'admin') || ''; } catch { return ''; } });
   const openSect = (k: 'rose' | 'admin') => { const v = sect === k ? '' : k; setSect(v); try { sessionStorage.setItem('rose_hub_sect', v); } catch { /* ignore */ } };
   const adminLayout = isAdmin && Boolean(adminBars) && !only && !hide;
+  const phoneMenu = Boolean(onWorkspace) && !embedded && !only && !hide;
+  const [menuPath, setMenuPath] = React.useState<string[]>([]);
+  const menuTree = React.useMemo(
+    () =>
+      buildMenuTree({
+        isAdmin,
+        showBusiness: showBusiness || isAdmin,
+        adminBars,
+        onSettings: (pg) => onOpenPage(pg as SettingsPageId),
+        onWorkspace: (sub) => onWorkspace?.(sub),
+        onWebsite: () => (onWebsite ? onWebsite() : onWorkspace?.('store')),
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isAdmin, showBusiness, adminBars],
+  );
   const [roseOn, setRoseOn] = React.useState(true);
   React.useEffect(() => {
     void supabase.from('site_settings').select('value').eq('key', 'app_rose_card').maybeSingle().then(({ data }) => setRoseOn((data as { value?: unknown } | null)?.value !== false));
@@ -158,7 +181,15 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
             <span className="text-base">‹</span> STORE ADMIN
           </button>
         )}
-        {roseOn && !only && !hide && (
+        {/* LOCKED (owner, Dec 2 2026 11:35 AM, approved demo): phone Settings = Gmail card on top, then the same big bars as the
+            PC menu (ROSE · BUSINESS · ADMIN · SUPPORT · POLICY · PLAN, no PC bar); every bar opens its bars right under it */}
+        {phoneMenu && (
+          <div className="pc-menu space-y-2 pb-2">
+            <AccountCard admin={isAdmin} onOpen={() => onOpenPage('my_account')} />
+            <MenuLevel items={menuTree} depth={0} activeKey="" path={menuPath} setPath={setMenuPath} />
+          </div>
+        )}
+        {!phoneMenu && roseOn && !only && !hide && (
           <div className="space-y-2">
             <RoseSupportCard open={roseOpen} onOpen={() => setRoseOpen((v) => !v)} />
             {roseOpen && <AdminBrandPage />}
@@ -166,7 +197,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
         )}
         {/* One numbered list, no gaps: ROSE's bars, (TEAM) MY TASK LIST, PRIVACY CONTROLS, MY ACCOUNT, then WORKSPACE last */}
         {/* LOCKED (owner, Nov 30): while ROSE SUPPORT is open, only its page shows (no Settings bars under it) */}
-        {!roseOpen && (() => {
+        {!phoneMenu && !roseOpen && (() => {
           // LOCKED (owner, Nov 30 — approved demo AllBars-demo): Admin-style bars in 3 coloured groups, numbers 01… in order
           const all = [
             ...mainItems,

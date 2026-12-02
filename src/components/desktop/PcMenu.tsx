@@ -49,7 +49,7 @@ function Bar({ n, no, depth, active, open, onTap }: { n: PcNode; no: string; dep
   );
 }
 
-function Level({ items, depth, activeKey, path, setPath }: { items: PcNode[]; depth: number; activeKey: string; path: string[]; setPath: (p: string[]) => void }) {
+export function MenuLevel({ items, depth, activeKey, path, setPath }: { items: PcNode[]; depth: number; activeKey: string; path: string[]; setPath: (p: string[]) => void }) {
   return (
     <div className="flex flex-col gap-1.5">
       {items.map((n, i) => {
@@ -64,7 +64,7 @@ function Level({ items, depth, activeKey, path, setPath }: { items: PcNode[]; de
             <Bar n={n} no={String(i + 1).padStart(2, '0')} depth={depth} active={activeKey === n.key} open={open} onTap={tap} />
             {open && holds && (
               <div className="pcm-sub ml-2.5 border-l-[3px] pl-2" style={{ borderColor: n.color }}>
-                {n.custom ? <div className="adm-nav">{n.custom}</div> : <Level items={n.children!} depth={depth + 1} activeKey={activeKey} path={path} setPath={setPath} />}
+                {n.custom ? <div className="adm-nav">{n.custom}</div> : <MenuLevel items={n.children!} depth={depth + 1} activeKey={activeKey} path={path} setPath={setPath} />}
               </div>
             )}
           </React.Fragment>
@@ -86,32 +86,33 @@ export function chainTo(items: PcNode[], key: string, acc: string[] = []): strin
   return null;
 }
 
-export const PcMenu: React.FC<{
-  open: boolean;
-  onToggle: () => void;
+
+export type MenuOpts = {
   isAdmin: boolean;
   showBusiness: boolean;
-  activeKey: string;
-  onPc: (k: 'dashboard' | 'chat' | 'tools' | 'pc' | 'analytics' | 'projects') => void;
+  adminBars?: React.ReactNode;
+  /** phone: no PC bar */
+  onPc?: (k: 'dashboard' | 'chat' | 'tools' | 'pc' | 'analytics' | 'projects') => void;
   onSettings: (page: string) => void;
   onWorkspace: (sub: string) => void;
   onWebsite: () => void;
-  adminBars?: React.ReactNode;
-}> = ({ open, onToggle, isAdmin, showBusiness, activeKey, onPc, onSettings, onWorkspace, onWebsite, adminBars }) => {
-  const tree = useMemo<PcNode[]>(() => {
+};
+
+/** the one menu tree — the PC left menu and the phone's Settings use the same bars (phone: without the PC bar) */
+export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite }: MenuOpts): PcNode[] {
     const ws = (key: string, title: string, I: Parameters<typeof ic>[0], color: string): PcNode => ({ key: `ws:${key}`, title, icon: ic(I), color, onPick: () => onWorkspace(key) });
     const st = (key: string, title: string, I: Parameters<typeof ic>[0], color: string): PcNode => ({ key: `set:${key}`, title, icon: ic(I), color, onPick: () => onSettings(key) });
     const t: PcNode[] = [
-      {
+      ...(onPc ? [{
         key: 'pc', title: 'PC', icon: ic(Monitor), color: '#7c3aed', children: [
-          { key: 'pc:dashboard', title: 'DASHBOARD', icon: ic(LayoutDashboard), color: '#8b5cf6', onPick: () => onPc('dashboard') },
-          { key: 'pc:chat', title: 'CHAT ASSISTANT', icon: ic(MessageCircle), color: '#0ea5e9', onPick: () => onPc('chat') },
-          { key: 'pc:tools', title: 'AI TOOLS · TEAM', icon: ic(Bot), color: '#db2777', onPick: () => onPc('tools') },
-          { key: 'pc:pc', title: 'PC CONTROL', icon: ic(Monitor), color: '#c026d3', onPick: () => onPc('pc') },
-          { key: 'pc:analytics', title: 'ANALYTICS', icon: ic(BarChart3), color: '#059669', onPick: () => onPc('analytics') },
-          { key: 'pc:projects', title: 'PROJECTS · WRITER', icon: ic(FolderOpen), color: '#d97706', onPick: () => onPc('projects') },
+          { key: 'pc:dashboard', title: 'DASHBOARD', icon: ic(LayoutDashboard), color: '#8b5cf6', onPick: () => onPc!('dashboard') },
+          { key: 'pc:chat', title: 'CHAT ASSISTANT', icon: ic(MessageCircle), color: '#0ea5e9', onPick: () => onPc!('chat') },
+          { key: 'pc:tools', title: 'AI TOOLS · TEAM', icon: ic(Bot), color: '#db2777', onPick: () => onPc!('tools') },
+          { key: 'pc:pc', title: 'PC CONTROL', icon: ic(Monitor), color: '#c026d3', onPick: () => onPc!('pc') },
+          { key: 'pc:analytics', title: 'ANALYTICS', icon: ic(BarChart3), color: '#059669', onPick: () => onPc!('analytics') },
+          { key: 'pc:projects', title: 'PROJECTS · WRITER', icon: ic(FolderOpen), color: '#d97706', onPick: () => onPc!('projects') },
         ],
-      },
+      } as PcNode] : []),
       {
         // the same ROSE bars, in the same order, as the phone's Settings
         key: 'rose', title: 'ROSE', icon: ic(Settings), color: '#2563eb', children: [
@@ -120,6 +121,7 @@ export const PcMenu: React.FC<{
           st('voice_language', 'VOICE & LANGUAGE', Mic, '#6366f1'),
           st('phone_control', 'PHONE CONTROL', Phone, '#16a34a'),
           st('chats_memory', 'CHATS & MEMORY', MessageCircle, '#d97706'),
+          ...(showBusiness ? [] : [st('workspace', 'MY WORK · TASKS · NOTES', FolderOpen, '#7c3aed')]),
           st('privacy_controls', 'PRIVACY CONTROLS', Shield, '#64748b'),
           st('app_update', 'APP UPDATE', RefreshCw, '#059669'),
         ],
@@ -173,7 +175,21 @@ export const PcMenu: React.FC<{
       ],
     });
     return t;
-  }, [isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite]);
+}
+
+export const PcMenu: React.FC<{
+  open: boolean;
+  onToggle: () => void;
+  isAdmin: boolean;
+  showBusiness: boolean;
+  activeKey: string;
+  onPc: (k: 'dashboard' | 'chat' | 'tools' | 'pc' | 'analytics' | 'projects') => void;
+  onSettings: (page: string) => void;
+  onWorkspace: (sub: string) => void;
+  onWebsite: () => void;
+  adminBars?: React.ReactNode;
+}> = ({ open, onToggle, isAdmin, showBusiness, activeKey, onPc, onSettings, onWorkspace, onWebsite, adminBars }) => {
+  const tree = useMemo<PcNode[]>(() => buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite }), [isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite]);
 
   // Dec 2 2026 11:25 (owner): every bar starts CLOSED (after a refresh, after a reply, when you come back); a bar opens
   // only when you tap it, and stays as you left it while you work. ROSE never opens a bar by herself.
@@ -194,7 +210,7 @@ export const PcMenu: React.FC<{
         )}
       </div>
       {open ? (
-        <Level items={tree} depth={0} activeKey={activeKey} path={path} setPath={setPath} />
+        <MenuLevel items={tree} depth={0} activeKey={activeKey} path={path} setPath={setPath} />
       ) : (
         <nav className="flex flex-col gap-1.5">
           {tree.map((n) => (

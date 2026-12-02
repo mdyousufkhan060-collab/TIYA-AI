@@ -2770,6 +2770,9 @@ export default function App() {
                 isAdmin={isAdmin}
                 onOpenPage={openSettingsFromHub}
                 onBackToWebsite={shopUser ? () => navigateTo('settings', 'workspace', 'store') /* Dec 1 2026 (owner): the admin itself, not the old WORKSPACE page */ : undefined}
+                onWorkspace={(sub) => navigateTo('settings', 'workspace', sub)}
+                onWebsite={() => navigateTo('settings', 'workspace', 'store')}
+                showBusiness={profile?.account_mode === 'business' || Boolean(shopUser)}
                 adminBars={isAdmin ? (
                   <AdminScreen
                     barsOnly
