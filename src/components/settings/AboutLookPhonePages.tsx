@@ -286,17 +286,17 @@ type PermissionItemId =
 // Nov 30 2026 (owner OK on the mockup): BASIC = one tap (ALLOW ALL), ADVANCED = only when needed, each with why
 type PermRow = { id: PermissionItemId; label: string; why: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; tile: string };
 const BASIC_PERMISSIONS: PermRow[] = [
-  { id: 'microphone', label: 'Microphone', why: 'ROSE আপনার কথা শোনে', icon: Mic, tile: 'bg-[#534AB7]' },
-  { id: 'camera', label: 'Camera', why: 'আপনি চাইলে ছবি দেখে বলে', icon: Camera, tile: 'bg-[#0F6E56]' },
-  { id: 'contacts', label: 'Contacts', why: 'নাম বললে নম্বর খুঁজে কল দেয়', icon: Contact, tile: 'bg-[#185FA5]' },
-  { id: 'phone_calls', label: 'Phone calls', why: 'আপনি বললে কল দেয়', icon: Phone, tile: 'bg-[#3B6D11]' },
-  { id: 'sms', label: 'SMS', why: 'মেসেজ লিখে দেয়, পাঠান আপনি', icon: MessageSquare, tile: 'bg-[#993C1D]' },
+  { id: 'microphone', label: 'Microphone', why: 'ROSE আপনার কথা শোনে', icon: Mic, tile: 'bg-[#6d5ef0]' },
+  { id: 'camera', label: 'Camera', why: 'আপনি চাইলে ছবি দেখে বলে', icon: Camera, tile: 'bg-[#10b981]' },
+  { id: 'contacts', label: 'Contacts', why: 'নাম বললে নম্বর খুঁজে কল দেয়', icon: Contact, tile: 'bg-[#2563eb]' },
+  { id: 'phone_calls', label: 'Phone calls', why: 'আপনি বললে কল দেয়', icon: Phone, tile: 'bg-[#16a34a]' },
+  { id: 'sms', label: 'SMS', why: 'মেসেজ লিখে দেয়, পাঠান আপনি', icon: MessageSquare, tile: 'bg-[#ea580c]' },
 ];
 const ADVANCED_PERMISSIONS: PermRow[] = [
-  { id: 'tiya_accessibility', label: 'ROSE Access', why: 'বললে অ্যাপ খোলা, গান চালানো', icon: Hand, tile: 'bg-[#993556]' },
-  { id: 'notification_access', label: 'Notification access', why: 'নতুন মেসেজ পড়ে শোনায়', icon: Bell, tile: 'bg-[#854F0B]' },
-  { id: 'display_over_apps', label: 'Display over apps', why: 'অন্য অ্যাপে ROSE-এর আলো দেখায়', icon: Layers, tile: 'bg-[#3C3489]' },
-  { id: 'battery_unrestricted', label: 'Battery', why: 'পেছনে থেকেও ROSE শুনতে পারে', icon: BatteryFull, tile: 'bg-[#27500A]' },
+  { id: 'tiya_accessibility', label: 'ROSE Access', why: 'বললে অ্যাপ খোলা, গান চালানো', icon: Hand, tile: 'bg-[#db2777]' },
+  { id: 'notification_access', label: 'Notification access', why: 'নতুন মেসেজ পড়ে শোনায়', icon: Bell, tile: 'bg-[#f59e0b]' },
+  { id: 'display_over_apps', label: 'Display over apps', why: 'অন্য অ্যাপে ROSE-এর আলো দেখায়', icon: Layers, tile: 'bg-[#7c3aed]' },
+  { id: 'battery_unrestricted', label: 'Battery', why: 'পেছনে থেকেও ROSE শুনতে পারে', icon: BatteryFull, tile: 'bg-[#65a30d]' },
 ];
 
 export const PhoneControlPage: React.FC<PhoneControlPageProps> = ({
@@ -500,22 +500,23 @@ export const PhoneControlPage: React.FC<PhoneControlPageProps> = ({
               <span className="flex-1 text-[10px] font-semibold tracking-wider text-slate-400">{grp.title}</span>
               <span className="rounded-full bg-white/[0.06] px-2 text-[10px] text-slate-400">{grp.rows.length}</span>
             </div>
-            <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#11151E]">
-              {grp.rows.map((perm, i) => {
+            {/* Dec 2 2026 8:10 AM (owner): every permission is its own bar, like the website admin bars */}
+            <div className="space-y-2">
+              {grp.rows.map((perm) => {
                 const status = getPermissionStatus(perm.id);
                 const Icon = perm.icon;
                 return (
                   <div
                     key={perm.id}
                     data-testid={`permission-row-${perm.id}`}
-                    className={`flex min-h-[48px] items-center gap-2.5 px-3 py-1.5 ${i ? 'border-t border-white/[0.06]' : ''}`}
+                    className="perm-bar flex min-h-[64px] items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2 shadow-[0_3px_10px_rgba(15,23,42,.07)]"
                   >
-                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg shadow-sm ${perm.tile}`}>
-                      <Icon className="h-5 w-5 text-white" strokeWidth={2.4} />
+                    <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl shadow-md ${perm.tile}`}>
+                      <Icon className="h-6 w-6 text-white" strokeWidth={2.4} />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[12.5px] font-bold text-slate-100">{perm.label}</p>
-                      <p className="truncate text-[10.5px] text-slate-400">{perm.why}</p>
+                      <p className="perm-t truncate text-[13.5px] font-extrabold">{perm.label}</p>
+                      <p className="perm-w truncate text-[11px]">{perm.why}</p>
                     </div>
                     {status.allowed ? (
                       <span className="perm-ok flex h-7 shrink-0 items-center gap-1 rounded-md px-2.5 text-[10.5px] font-extrabold tracking-wide">✓ ALLOWED</span>

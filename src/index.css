@@ -238,3 +238,8 @@
 .adm-light > header{background:#05070B}
 .adm-light > header h1{color:#F4F5F7!important}
 .perm-ok{background:#059669!important;border-color:#059669!important;color:#fff!important}
+/* Dec 2 2026 8:10 AM: PHONE CONTROL permission bars are white cards (like the website bars) in light and dark */
+.perm-bar{background:#fff!important;border-color:#e2e8f0!important}
+.perm-bar .perm-t{color:#0f172a!important}
+.perm-bar .perm-w{color:#64748b!important}
+.perm-bar svg{color:#fff!important}

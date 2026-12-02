@@ -130,3 +130,6 @@ Each feature lives in its own file, so changing one never breaks another.
 ## READABLE TEXT IN LIGHT AND DARK (Dec 2 8:05 AM, owner sent APP UPDATE in light: WHAT'S NEW and CHECK FOR UPDATE were invisible) 🔒
 - index.css top: the dark: variant does not apply inside .adm-light (☀️ light look), like .light-zone — dark-only pale texts no longer show on white.
 - index.css end: pale pink/cyan/amber/fuchsia/violet/teal/red/sky/emerald/rose/indigo text turns strong in the light look.
+
+## PHONE CONTROL · ONE BAR PER PERMISSION (Dec 2 8:10 AM, owner: "like the website bars, clearer logos and ALLOWED") 🔒
+- AboutLookPhonePages.tsx: each permission is its own white bar (.perm-bar), bigger bright icon tiles, bold name, solid green ✓ ALLOWED (.perm-ok); same in light and dark.
