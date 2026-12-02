@@ -1976,7 +1976,7 @@ const ReviewsTab: React.FC<{ store: Store }> = ({ store }) => {
   const [msg, setMsg] = useState('');
   const load = useCallback(async () => {
     const [{ data: r, error }, { data: p }] = await Promise.all([
-      supabase.from('store_reviews').select('id,product_id,name,stars,body,reply,approved,created_at,order_no,source').eq('store_id', store.id).order('created_at', { ascending: false }).limit(500),
+      supabase.from('store_reviews').select('id,product_id,name,stars,body,reply,approved,created_at,order_no,source,photos').eq('store_id', store.id).order('created_at', { ascending: false }).limit(500),
       supabase.from('store_products').select('id,name').eq('store_id', store.id).limit(5000),
     ]);
     if (error) setMsg(error.message);
@@ -2008,7 +2008,7 @@ const ReviewsTab: React.FC<{ store: Store }> = ({ store }) => {
     </div>
   );
 };
-const ReviewRow: React.FC<{ x: { name: string; stars: number; body: string; reply: string; approved: boolean; created_at: string; order_no: number | null; source?: string }; product: string; onToggle: () => void; onReply: (t: string) => void; onDelete: () => void }> = ({ x, product, onToggle, onReply, onDelete }) => {
+const ReviewRow: React.FC<{ x: { name: string; stars: number; body: string; reply: string; approved: boolean; created_at: string; order_no: number | null; source?: string; photos?: string[] }; product: string; onToggle: () => void; onReply: (t: string) => void; onDelete: () => void }> = ({ x, product, onToggle, onReply, onDelete }) => {
   const [rep, setRep] = useState(x.reply || '');
   return (
     <div className={box + ' space-y-1.5'}>
@@ -2018,6 +2018,7 @@ const ReviewRow: React.FC<{ x: { name: string; stars: number; body: string; repl
       </div>
       <p className="text-[11px] text-slate-400">{product}{x.order_no ? ` · order #${x.order_no}` : ''}{x.source === 'account' ? ' · from customer account' : ''} · {new Date(x.created_at).toLocaleDateString('en-GB')}</p>
       <p className="text-[12.5px] text-slate-200">{x.body}</p>
+      {!!x.photos?.length && <div className="flex gap-1.5">{x.photos.slice(0, 2).map((u, i) => <img key={i} src={u} alt="" className="h-16 w-16 object-cover" />)}</div>}
       <input className={input} value={rep} onChange={(e) => setRep(e.target.value)} placeholder="Reply from the shop (optional)" />
       <div className="grid grid-cols-3 gap-1.5">
         <button type="button" className={btn} onClick={onToggle}>{x.approved ? 'HIDE' : 'SHOW'}</button>
