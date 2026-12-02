@@ -213,7 +213,8 @@
 
 /* LOCKED (owner, Dec 2 2026 1:28 AM, his website-admin screenshot): ROSE's bars are exactly the website admin's bars —
    the same .rose-bar in its white look (white bar, colour icon tile, number, NAME, tag, ›) in light and dark mode. */
-.dark .rose-grp .rg-tag{color:#e5e7eb}
+.dark .rose-grp:not(.adm-light .rose-grp):not(.light-zone .rose-grp) .rg-tag{color:#e5e7eb}
+.adm-light .rose-grp .rg-tag,.light-zone .rose-grp .rg-tag{color:#1e1b3a!important}
 
 /* Dec 2 2026 8:05 AM (owner: "black or white, every text must be clear"): in the light look (☀️ = .adm-light, website
    owners = .light-zone) the dark-only pale text colours turn into strong ones, so nothing is pale-on-white.
