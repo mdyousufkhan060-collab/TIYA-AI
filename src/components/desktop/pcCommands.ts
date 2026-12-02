@@ -22,7 +22,7 @@ export function parsePcCommand(raw: string): PcCmd | null {
   if (!t) return null;
   const typed = t.match(/^(?:লিখে দাও|লিখো|type)\s*[:：]?\s*(.+)$/i);
   if (typed) return { type: 'type_text', payload: { text: typed[1] } };
-  if (/শাট ?ডাউন|shut ?down|কম্পিউটার বন্ধ|পিসি বন্ধ/i.test(t)) return { type: 'shutdown', payload: {}, needsYes: true };
+  if (/[শস]া[টড] ?ডাউন|shut ?down|কম্পিউটার বন্ধ|পিসি(টা)? বন্ধ|ল্যাপটপ(টা)? বন্ধ/i.test(t)) return { type: 'shutdown', payload: {}, needsYes: true };
   if (/রিস্টার্ট|restart|রিবুট|reboot/i.test(t)) return { type: 'restart', payload: {}, needsYes: true };
   if (/স্ক্রিনশট|screenshot/i.test(t)) return { type: 'screenshot', payload: {} };
   if (/আওয়াজ|ভলিউম|volume|সাউন্ড|sound/i.test(t)) {

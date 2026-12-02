@@ -83,3 +83,14 @@ D-U-N-S (up to 30 days) · Meta Business Verification (~2 days) → Meta support
 - ✅ ROSE 27 APK (SMART CARE + phone see-think-act helpers) at public/apk/rose-27.apk; beta_version 27 is set by the scheduled check once Vercel deploys.
 - ✅ ROSE.exe (Windows) with PC SMART CARE in the owner's Downloads; MSIX for the Store after certification.
 - Next: owner tests phone_task ("Daraz-এ গিয়ে লাল শার্ট খোঁজো"), pc_task, SMART CARE on phone and PC.
+
+## ▶ TOMORROW (Dec 3 2026) — left from Dec 2 night (owner asked to note)
+Owner tested the PC app Dec 2 23:20: notepad / volume / Downloads / screenshot ✅, YouTube ✅, "নোটপ্যাড খুলে লেখো" ✅.
+1. CHECK FIRST: Vercel deployed the Dec 2 night commits (pcRoute YES/shutdown, pcAgent steps aside, PC version label, SMART CARE page, update message, MY WEBSITE once, ‹ ROSE back, phone_task). If yes, beta_version 27 + rose-27.apk are set by the scheduled task (trig_01XYtWQXisdQ49q8YoJhKwmc); confirm on the phone.
+2. PC shutdown by voice/chat: fixed in pcRoute (ROSE asks, remembers, his "হ্যাঁ" runs it; সাটডাউন spelling). Owner to test: "পিসিটা সাটডাউন দিও" → "হ্যাঁ".
+3. Owner to test on phone (ROSE 27): SMART CARE (15 min YouTube + a task soon), phone_task ("Daraz-এ গিয়ে লাল শার্ট খোঁজো"), "ভেগে আসো" from Maps.
+4. Owner to test on PC (ROSE.exe — rename ROSE-new.exe): PC SMART CARE card, ROSE minimises during pc_task.
+5. Microsoft Store: certification result → upload desktop MSIX (Actions → ROSE Windows, version > Store's). Then Avast warnings go away (signed).
+6. Avast false-positive report (owner's name/email) — draft the text if he wants.
+7. Voice chat (Gemini Live path in clientApi sendTool) still lets the model decide PC jobs; pcRoute covers text chat and premium voice.
+8. Earlier list still open: 4 how-to videos, WordPress/Shopify orders, bKash/Steadfast secrets (owner), FB ad runner, Play Store D-U-N-S, Gmail OTP via Hostinger SMTP (owner sets SMTP in Supabase), Messenger group link.
