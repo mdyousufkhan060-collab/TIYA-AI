@@ -252,3 +252,10 @@ Each feature lives in its own file, so changing one never breaks another.
   changing every 3 s; tap = OFFERS. Offer banners full width on phones and computers, turning every 3.5 s.
 - src/components/workspace/OfferBannersBox.tsx: OFFER BANNERS inside HOMEPAGE, BANNERS & DESIGN (same list as
   OFFERS & COUPONS, stores.offer_banners).
+
+## Shop bottom bar OFFERS button (LOCKED, owner OK Dec 2 2026 19:08)
+- Middle circle is bigger (48px phone, 54px PC), still inside the bar.
+- 10%+ products: their pictures turn every 3 s. None: a red-orange OFFERS button (first offer banner picture if uploaded, else 🎁). Both open OFFERS.
+
+## /beta "App not installed" help box (LOCKED, owner OK Dec 2 2026 19:08)
+- Uninstall old ROSE first, download again, free space, Play Protect "Install anyway", Android 7+.

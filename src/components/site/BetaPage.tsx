@@ -38,6 +38,17 @@ export const BetaPage: React.FC = () => {
           <li><b>Install</b> চাপুন, তারপর ROSE খুলে Google দিয়ে লগইন করুন।</li>
           <li>নতুন সংস্করণ এলে ROSE নিজেই জানাবে (Settings › APP UPDATE)।</li>
         </ol>
+        {/* Dec 2 2026 19:08 (owner OK): what to do when the phone says "App not installed" */}
+        <div className="mt-5 rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-[13px] text-rose-100">
+          <b className="text-rose-300">&quot;App not installed&quot; দেখালে:</b>
+          <ul className="mt-1 list-disc space-y-1 pl-5">
+            <li>ফোনে আগের ROSE থাকলে আগে সেটা <b>Uninstall</b> করুন, তারপর নতুনটা Install করুন।</li>
+            <li>ফাইল পুরো নামেনি হলে আবার <b>DOWNLOAD ROSE APK</b> চাপুন।</li>
+            <li>ফোনে অন্তত ৫০০ MB জায়গা খালি রাখুন।</li>
+            <li>Play Protect আটকালে <b>Install anyway</b> চাপুন।</li>
+            <li>ROSE চলে Android 7 বা তার উপরের ফোনে।</li>
+          </ul>
+        </div>
         <p className="mt-5 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-[13px] text-amber-200">⚠️ এটা পরীক্ষামূলক সংস্করণ — কিছু জিনিস ঠিকমতো না-ও চলতে পারে। সমস্যা হলে ROSE › Settings › HELP & FEEDBACK › REPORT A PROBLEM থেকে জানান।</p>
         {b?.group && (
           <a href={b.group} className="mt-5 flex h-12 w-full items-center justify-center rounded-lg bg-blue-600 text-sm font-extrabold tracking-[0.12em] text-white">JOIN TESTER GROUP (MESSENGER)</a>
