@@ -60,3 +60,15 @@ D-U-N-S (up to 30 days) · Meta Business Verification (~2 days) → Meta support
 - ✅ Dec 2: iyabd.com verified on Vercel; IYABD store domain_ready = true.
 - ✅ Dec 2: ORDER SHIELD regrouped (7 bars) + CHECK A CUSTOMER. OWNER: set Supabase secrets STEADFAST_API_KEY and STEADFAST_SECRET_KEY (ROSE's own Steadfast merchant account) so shops without keys get the courier check.
 - Google Play: do NOT pay D&B 65,000 Tk; ask for the free 30-day D-U-N-S in writing (or personal account + 12 testers × 14 days).
+
+## ⏸ PAUSED BY OWNER (Dec 2 2026, 13:51) — do only when he asks
+1. bKash merchant checkout (edge function bkash-pay) — after the merchant account exists; owner sets BKASH_* secrets himself.
+2. Videos in ROSE's voice: Personal, Student, Business, Admin (admin-only). (APK guide video is DONE: /guide/apk.html)
+3. Owner: build APK 12.1.4 (BankGuard fix) and upload.
+4. Owner: set Supabase secrets STEADFAST_API_KEY / STEADFAST_SECRET_KEY (courier check for shops without keys).
+5. WordPress / Shopify orders + stock with the site's API key (after READ MY WEBSITE).
+6. PC Control helper.
+7. Play Store: free D-U-N-S in writing (not the 65,000 Tk offer) or personal account + 12 testers × 14 days.
+8. Microsoft Store follow-ups (screenshots after certification).
+9. Facebook ad runner.
+10. Check the PC black gap beside the chat is gone (needs the owner's screenshot).
