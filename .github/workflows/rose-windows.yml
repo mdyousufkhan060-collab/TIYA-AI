@@ -48,6 +48,7 @@ jobs:
           New-Item -ItemType Directory -Force out | Out-Null
           Copy-Item src-tauri/target/release/rose-desktop.exe out/ROSE.exe
           Copy-Item "ROSE-$v.msix" out/
+          '{"git":{"deploymentEnabled":false}}' | Set-Content out/vercel.json -Encoding ascii  # no website deploy for this branch
           Set-Location out
           git init -q; git config user.name "rose-build"; git config user.email "build@myrosebd.com"
           git add -A; git commit -q -m "ROSE Windows $v build"
