@@ -58,3 +58,5 @@ D-U-N-S (up to 30 days) · Meta Business Verification (~2 days) → Meta support
 
 - ✅ Dec 2: READ MY WEBSITE built (BUSINESS › CONNECT MY WEBSITE). Live on the app after Vercel deploys. Orders/customers from WordPress/Shopify still need API keys (later).
 - ✅ Dec 2: iyabd.com verified on Vercel; IYABD store domain_ready = true.
+- ✅ Dec 2: ORDER SHIELD regrouped (7 bars) + CHECK A CUSTOMER. OWNER: set Supabase secrets STEADFAST_API_KEY and STEADFAST_SECRET_KEY (ROSE's own Steadfast merchant account) so shops without keys get the courier check.
+- Google Play: do NOT pay D&B 65,000 Tk; ask for the free 30-day D-U-N-S in writing (or personal account + 12 testers × 14 days).

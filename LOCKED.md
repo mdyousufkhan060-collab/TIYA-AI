@@ -168,3 +168,7 @@ Each feature lives in its own file, so changing one never breaks another.
 - Edge function `site-reader` (own): products+prices+stock (Shopify products.json, WooCommerce Store API, JSON-LD), phone, email, address, About/Return/Delivery/FAQ pages, social links. Public pages only.
 - FOUND (green) / NOT ON SITE (amber). SAVE FOR ROSE → ext_site_reads.rose_use; ROSE reads it in modeContext.ts; cron `site-reader-daily` reads it again every day.
 - Shopify may answer "too busy" (429) to shared servers → the box says READ AGAIN later.
+
+## ORDER SHIELD new layout + CHECK A CUSTOMER (owner OK Dec 2 2026, 13:16) — LOCKED
+- OrderShieldTab.tsx: CHECK A CUSTOMER (ShieldLookup.tsx) → TODAY numbers → bars 01 SHIELD ON/OFF, 02 ROBOTS & REPEAT ORDERS, 03 RISK CHECKS, 04 WHEN RISKY, 05 SMS ACCOUNT, 06 RISKY ORDERS, 07 BLOCK LIST (closed at start, open under themselves). Same settings/rules; store-shield untouched.
+- CHECK: edge function shield-lookup + RPC shield_lookup (counts only). Courier: shop's Steadfast keys, else ROSE central keys STEADFAST_API_KEY / STEADFAST_SECRET_KEY (owner sets them himself as Supabase secrets).

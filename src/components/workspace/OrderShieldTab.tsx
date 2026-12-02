@@ -1,12 +1,16 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Loader2, ShieldCheck, Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { ChevronDown } from 'lucide-react';
+import { ShieldLookup } from './ShieldLookup';
 
 /**
  * ORDER SHIELD (store admin bar): stops fake, duplicate and robot orders on the shop's website.
  * Own file, so the rest of the admin never breaks. The same screen runs in the demo admin, the shop's own admin
  * and ROSE's WEBSITE ADMIN. Every rule is checked again on the server (store-shield + place_store_order_v5),
  * so nothing here can be skipped from the browser.
+ * Dec 2 2026 (owner OK): CHECK A CUSTOMER on top (ShieldLookup.tsx), today's numbers, then 7 numbered bars that open
+ * under themselves (all closed at start). Same settings and rules as before; only the layout changed.
  */
 type Settings = Record<string, any>;
 type Check = { id: string; at: string; phone: string; email: string; name: string; ip: string; device: string; country: string; total: number; payment: string; risk: number; action: string; reasons: string[]; order_no: number | null; reviewed: string };
@@ -48,6 +52,22 @@ const Num: React.FC<{ label: string; value: number; set: (v: number) => void; su
   </label>
 );
 
+const Bar: React.FC<{ n: string; title: string; sub?: string; chip?: React.ReactNode; open: boolean; toggle: () => void; children: React.ReactNode }> = ({ n, title, sub, chip, open, toggle, children }) => (
+  <div className="rounded-xl border border-white/[0.08] bg-[#11151E]">
+    <button type="button" onClick={toggle} className="flex w-full items-center gap-2 px-3 py-2.5 text-left">
+      <span className="w-6 shrink-0 text-[11px] font-extrabold text-teal-300">{n}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[12.5px] font-extrabold tracking-wide text-white">{title}</span>
+        {sub && <span className="block truncate text-[10.5px] text-slate-400">{sub}</span>}
+      </span>
+      {chip}
+      <ChevronDown className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+    </button>
+    {open && <div className="border-t border-white/[0.06] px-3 pb-3">{children}</div>}
+  </div>
+);
+const chipCls = 'shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold';
+
 export const OrderShieldTab: React.FC<{ store: { id: string; name: string } }> = ({ store }) => {
   const [info, setInfo] = useState<Info | null>(null);
   const [s, setS] = useState<Settings>({});
@@ -58,6 +78,8 @@ export const OrderShieldTab: React.FC<{ store: { id: string; name: string } }> =
   const [sms, setSms] = useState({ provider: 'alpha', key: '', sender: '', url: '', test: '' });
   const [add, setAdd] = useState({ kind: 'phone', value: '', reason: '', shared: true });
   const [showAll, setShowAll] = useState(false);
+  const [openBar, setOpenBar] = useState('');
+  const tg = (k: string) => () => setOpenBar((x) => (x === k ? '' : k));
 
   const load = useCallback(async () => {
     const [{ data: g, error }, { data: c }, { data: b }] = await Promise.all([
@@ -118,20 +140,27 @@ export const OrderShieldTab: React.FC<{ store: { id: string; name: string } }> =
   if (!info) return <div className={box}>{msg ? <p className="text-[12px] text-rose-300">{msg}</p> : <Loader2 className="h-5 w-5 animate-spin text-teal-300" />}</div>;
   const off = !boss;
 
+  const saveBtn = boss ? (
+    <button type="button" className={btn + ' mt-2 w-full'} disabled={busy} onClick={() => void save()}>
+      {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} SAVE SHIELD
+    </button>
+  ) : null;
+
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
+      <ShieldLookup storeId={store.id} />
+
       <div className={box}>
         <div className="flex items-center gap-2">
-          <ShieldCheck className="h-6 w-6 text-teal-300" />
-          <p className="flex-1 text-sm font-extrabold text-white">ORDER SHIELD</p>
-          <span className={`rounded-md px-2 py-1 text-[10px] font-bold ${s.on ? 'bg-emerald-600 text-white' : 'bg-white/10 text-slate-300'}`}>{s.on ? 'ON' : 'OFF'}</span>
+          <ShieldCheck className="h-5 w-5 text-teal-300" />
+          <p className={cap + ' flex-1'}>TODAY</p>
+          <span className={`rounded-md px-2 py-1 text-[10px] font-bold ${s.on ? 'bg-emerald-600 text-white' : 'bg-white/10 text-slate-300'}`}>SHIELD {s.on ? 'ON' : 'OFF'}</span>
         </div>
-        <p className="mt-1 text-[11.5px] text-slate-400">Stops fake, duplicate and robot orders before they reach your order list.</p>
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          {[['Blocked today', info.today.blocked], ['SMS code today', info.today.otp], ['Advance asked', info.today.advance], ['Orders checked', info.today.checked]].map(([l, n]) => (
-            <div key={String(l)} className="rounded-lg bg-white/[0.04] px-3 py-2">
-              <p className="text-[11px] text-slate-400">{l}</p>
-              <p className="text-xl font-extrabold text-white">{n}</p>
+        <div className="mt-2 grid grid-cols-4 gap-1.5 text-center">
+          {[['CHECKED', info.today.checked, 'text-teal-300'], ['BLOCKED', info.today.blocked, 'text-rose-400'], ['SMS CODE', info.today.otp, 'text-emerald-400'], ['ADVANCE', info.today.advance, 'text-amber-300']].map(([l, n, c]) => (
+            <div key={String(l)} className="rounded-lg bg-white/[0.04] py-1.5">
+              <p className={`text-lg font-extrabold ${c}`}>{n as number}</p>
+              <p className="text-[9.5px] font-bold text-slate-400">{l as string}</p>
             </div>
           ))}
         </div>
@@ -140,24 +169,35 @@ export const OrderShieldTab: React.FC<{ store: { id: string; name: string } }> =
 
       {msg && <p className="px-1 text-[12px] text-teal-200">{msg}</p>}
 
-      <div className={box}>
-        <p className={cap}>PROTECTION</p>
+      <Bar n="01" title="SHIELD ON / OFF" sub="Check every website order" open={openBar === 'on'} toggle={tg('on')}
+        chip={<span className={`${chipCls} ${s.on ? 'bg-emerald-600 text-white' : 'bg-white/10 text-slate-300'}`}>{s.on ? 'ON' : 'OFF'}</span>}>
         <Toggle off={off} on={!!s.on} set={(v) => set('on', v)} label="Order Shield" sub="Check every website order" />
-        <Num off={off} label="One running order per phone / Gmail" value={s.one_per_hours ?? 24} set={(v) => set('one_per_hours', v)} suffix="hours" />
-        <Num off={off} label="Most orders per device / IP in an hour" value={s.max_per_hour ?? 3} set={(v) => set('max_per_hour', v)} />
+        {saveBtn}
+      </Bar>
+
+      <Bar n="02" title="ROBOTS & REPEAT ORDERS" sub="Robot trap · too fast · 1 per phone · per device" open={openBar === 'robots'} toggle={tg('robots')}
+        chip={<span className={`${chipCls} bg-white/10 text-slate-200`}>{[s.trap !== false, s.speed !== false, (s.one_per_hours ?? 24) > 0, (s.max_per_hour ?? 3) > 0].filter(Boolean).length}</span>}>
         <Toggle off={off} on={s.trap !== false} set={(v) => set('trap', v)} label="Robot trap" sub="A hidden field only robots fill" />
         <Toggle off={off} on={s.speed !== false} set={(v) => set('speed', v)} label="Too-fast form" sub="Filled in under 6 seconds = robot" />
-        <Toggle off={off} on={s.network !== false} set={(v) => set('network', v)} label="ROSE network" sub="Returns and blocks from every ROSE shop (numbers stay private)" />
+        <Num off={off} label="One running order per phone / Gmail" value={s.one_per_hours ?? 24} set={(v) => set('one_per_hours', v)} suffix="hours" />
+        <Num off={off} label="Most orders per device / IP in an hour" value={s.max_per_hour ?? 3} set={(v) => set('max_per_hour', v)} />
+        {saveBtn}
+      </Bar>
+
+      <Bar n="03" title="RISK CHECKS" sub="Courier · ROSE network · VPN · abroad · big COD · trusted" open={openBar === 'risk'} toggle={tg('risk')}
+        chip={<span className={`${chipCls} bg-white/10 text-slate-200`}>{[s.network !== false, s.courier !== false, !!s.vpn, s.foreign_cod !== false, s.trusted !== false].filter(Boolean).length + 1}</span>}>
         <Toggle off={off} on={s.courier !== false} set={(v) => set('courier', v)} label="Courier history" sub={info.courier ? 'Steadfast keys found in DELIVERY & COURIER' : 'Add Steadfast keys in DELIVERY & COURIER to use it'} />
         <Num off={off} label="Risky below this delivery rate" value={s.courier_min ?? 60} set={(v) => set('courier_min', v)} suffix="%" />
+        <Toggle off={off} on={s.network !== false} set={(v) => set('network', v)} label="ROSE network" sub="Returns and blocks from every ROSE shop (numbers stay private)" />
         <Toggle off={off} on={!!s.vpn} set={(v) => set('vpn', v)} label="VPN / proxy check" sub="Hidden IP adds risk" />
         <Toggle off={off} on={s.foreign_cod !== false} set={(v) => set('foreign_cod', v)} label="Cash on delivery from abroad" sub="Order from an IP outside Bangladesh adds risk" />
         <Num off={off} label="Big cash-on-delivery order above" value={s.max_cod ?? 5000} set={(v) => set('max_cod', v)} suffix="Tk" />
         <Toggle off={off} on={s.trusted !== false} set={(v) => set('trusted', v)} label="Trusted buyers skip checks" sub="2+ delivered here and never returned" />
-      </div>
+        {saveBtn}
+      </Bar>
 
-      <div className={box}>
-        <p className={cap}>WHAT HAPPENS TO A RISKY ORDER</p>
+      <Bar n="04" title="WHEN RISKY" sub="SMS code · advance · block score · messages" open={openBar === 'when'} toggle={tg('when')}
+        chip={<span className={`${chipCls} bg-white/10 text-slate-200`}>{String(s.otp || 'off').toUpperCase()}</span>}>
         <Num off={off} label="Ask SMS code / advance from risk" value={s.otp_score ?? 40} set={(v) => set('otp_score', v)} suffix="/100" />
         <Num off={off} label="Block from risk" value={s.block_score ?? 80} set={(v) => set('block_score', v)} suffix="/100" />
         <div className="flex items-center gap-2 border-b border-white/[0.06] py-2.5">
@@ -178,16 +218,12 @@ export const OrderShieldTab: React.FC<{ store: { id: string; name: string } }> =
           <span className="text-[12px] font-bold text-white">Message for a blocked buyer (English)</span>
           <input disabled={off} className={input + ' mt-1'} value={s.block_msg_en || ''} onChange={(e) => set('block_msg_en', e.target.value)} />
         </label>
-        {boss && (
-          <button type="button" className={btn + ' mt-2 w-full'} disabled={busy} onClick={() => void save()}>
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} SAVE SHIELD
-          </button>
-        )}
-      </div>
+        {saveBtn}
+      </Bar>
 
-      <div className={box}>
-        <p className={cap}>YOUR SMS ACCOUNT</p>
-        <p className="mt-1 text-[11.5px] text-slate-400">
+      <Bar n="05" title="SMS ACCOUNT" sub="Your own SMS company for the order code" open={openBar === 'sms'} toggle={tg('sms')}
+        chip={<span className={`${chipCls} ${info.sms.has_key ? 'bg-emerald-600 text-white' : 'bg-white/10 text-slate-300'}`}>{info.sms.has_key ? 'ON' : 'OFF'}</span>}>
+        <p className="mt-2 text-[11.5px] text-slate-400">
           The SMS code goes from your own SMS account (your shop pays the SMS company, about 0.30–0.40 Tk per SMS). Without it, risky cash orders are asked for an advance instead.
         </p>
         <p className="mt-2 text-[12px] text-white">
@@ -217,11 +253,12 @@ export const OrderShieldTab: React.FC<{ store: { id: string; name: string } }> =
             </div>
           </div>
         )}
-      </div>
+      </Bar>
 
-      <div className={box}>
-        <div className="flex items-center">
-          <p className={cap + ' flex-1'}>RISKY & BLOCKED ORDERS</p>
+      <Bar n="06" title="RISKY ORDERS" sub="Block a phone / device or mark a real buyer" open={openBar === 'risky'} toggle={tg('risky')}
+        chip={<span className={`${chipCls} ${checks.length ? 'bg-amber-500 text-black' : 'bg-white/10 text-slate-300'}`}>{checks.length}</span>}>
+        <div className="flex items-center pt-2">
+          <p className={cap + ' flex-1'}>{showAll ? 'ALL CHECKED ORDERS' : 'RISKY & BLOCKED'}</p>
           <button type="button" className="text-[11px] font-bold text-teal-300 underline" onClick={() => setShowAll((x) => !x)}>{showAll ? 'ONLY RISKY' : 'SHOW ALL'}</button>
         </div>
         {checks.length === 0 && <p className="mt-2 text-[12px] text-slate-400">Nothing risky yet.</p>}
@@ -252,10 +289,10 @@ export const OrderShieldTab: React.FC<{ store: { id: string; name: string } }> =
             );
           })}
         </div>
-      </div>
+      </Bar>
 
-      <div className={box}>
-        <p className={cap}>BLOCKLIST</p>
+      <Bar n="07" title="BLOCK LIST" sub="Phone · Gmail · IP · device" open={openBar === 'block'} toggle={tg('block')}
+        chip={<span className={`${chipCls} bg-white/10 text-slate-200`}>{blocks.length}</span>}>
         <div className="mt-2 flex gap-1.5">
           {['phone', 'email', 'ip', 'device'].map((k) => (
             <button key={k} type="button" onClick={() => setAdd((x) => ({ ...x, kind: k }))} className={`flex-1 rounded-lg border px-1 py-1.5 text-[10.5px] font-bold ${add.kind === k ? 'border-teal-400 bg-teal-500/15 text-teal-200' : 'border-white/10 text-slate-300'}`}>
@@ -286,7 +323,7 @@ export const OrderShieldTab: React.FC<{ store: { id: string; name: string } }> =
           ))}
           {blocks.length === 0 && <p className="py-2 text-[12px] text-slate-400">No one is blocked.</p>}
         </div>
-      </div>
+      </Bar>
     </div>
   );
 };
