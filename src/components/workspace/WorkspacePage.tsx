@@ -941,7 +941,8 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
     };
   }, [userId, allModes, fromStore]);
   // things the WEBSITE ADMIN already has: not shown again inside ROSE
-  const SITE_HIDES = new Set<string>(['store', 'couriers', 'orders', 'customers', 'expenses']);
+  // Dec 2 2026 12:07 (owner): shop owners — what the shop already has is never asked again here
+  const SITE_HIDES = new Set<string>(['store', 'couriers', 'orders', 'customers', 'expenses', 'biz_profile', 'products', 'discounts', 'customer_check', 'approvals', 'biz_dashboard']);
 
   // Website owners: ROSE takes the shop's details from the website, so there is no BUSINESS PROFILE to fill.
   // The business row is kept in step with the store (name, phone, address, delivery, payment, logo).

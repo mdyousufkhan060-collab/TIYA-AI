@@ -24,6 +24,8 @@ export type PcNode = {
   /** a ready-made block shown under the bar (the admin's own 13 bars) */
   custom?: React.ReactNode;
   customCount?: number;
+  /** a small line (not a bar, not numbered), e.g. the shop sync line */
+  line?: React.ReactNode;
 };
 
 const ic = (I: React.ComponentType<{ size?: number; strokeWidth?: number; color?: string }>) => <I size={18} strokeWidth={2.2} color="#fff" />;
@@ -52,7 +54,9 @@ function Bar({ n, no, depth, active, open, onTap }: { n: PcNode; no: string; dep
 export function MenuLevel({ items, depth, activeKey, path, setPath }: { items: PcNode[]; depth: number; activeKey: string; path: string[]; setPath: (p: string[]) => void }) {
   return (
     <div className="flex flex-col gap-1.5">
-      {items.map((n, i) => {
+      {items.map((n) => {
+        if (n.line) return <React.Fragment key={n.key}>{n.line}</React.Fragment>;
+        const i = items.filter((x) => !x.line).indexOf(n);
         const open = path[depth] === n.key;
         const holds = Boolean(n.children?.length || n.custom);
         const tap = () => {
@@ -96,10 +100,13 @@ export type MenuOpts = {
   onSettings: (page: string) => void;
   onWorkspace: (sub: string) => void;
   onWebsite: () => void;
+  /** Dec 2 2026 12:07 (owner OK): owner of a ROSE shop — BUSINESS keeps only what the shop does not have */
+  shopOwner?: boolean;
+  syncLine?: React.ReactNode;
 };
 
 /** the one menu tree — the PC left menu and the phone's Settings use the same bars (phone: without the PC bar) */
-export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite }: MenuOpts): PcNode[] {
+export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite, shopOwner = false, syncLine }: MenuOpts): PcNode[] {
     const ws = (key: string, title: string, I: Parameters<typeof ic>[0], color: string): PcNode => ({ key: `ws:${key}`, title, icon: ic(I), color, onPick: () => onWorkspace(key) });
     const st = (key: string, title: string, I: Parameters<typeof ic>[0], color: string): PcNode => ({ key: `set:${key}`, title, icon: ic(I), color, onPick: () => onSettings(key) });
     const t: PcNode[] = [
@@ -127,7 +134,27 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
         ],
       },
     ];
-    if (showBusiness)
+    if (showBusiness && shopOwner && !isAdmin)
+      // LOCKED (owner, Dec 2 2026 12:07 PM): a ROSE shop owner — profile, products, prices, couriers, discounts, orders,
+      // customers and expenses live in the shop (MY WEBSITE) only; ROSE reads them from there. No double bars.
+      t.push({
+        key: 'biz', title: 'BUSINESS', icon: ic(Briefcase), color: '#ea580c', children: [
+          ...(syncLine ? [{ key: 'biz:sync', title: '', color: '#059669', line: syncLine } as PcNode] : []),
+          { key: 'ws:store', title: 'MY WEBSITE', icon: ic(Store), color: '#0d9488', onPick: onWebsite },
+          ws('domain', 'DOMAIN · DNS', Globe, '#0891b2'),
+          ws('faqs', 'FAQ', HelpCircle, '#0891b2'),
+          ws('channels', 'AI REPLY · WHATSAPP · MESSENGER', MessageCircle, '#16a34a'),
+          {
+            key: 'biz:page', title: 'PAGE · TEAM · VISITORS', icon: ic(Inbox), color: '#db2777', children: [
+              ws('page_inbox', 'PAGE INBOX', Inbox, '#db2777'),
+              ws('team', 'TEAM LIVE', Bot, '#7c3aed'),
+              ws('team_ideas', 'TEAM IDEAS', Bot, '#9333ea'),
+              ws('visitors', 'VISITORS', BarChart3, '#0891b2'),
+            ],
+          },
+        ],
+      });
+    else if (showBusiness)
       t.push({
         key: 'biz', title: 'BUSINESS', icon: ic(Briefcase), color: '#ea580c', children: [
           { key: 'ws:store', title: 'MY WEBSITE', icon: ic(Store), color: '#0d9488', onPick: onWebsite },
@@ -188,8 +215,10 @@ export const PcMenu: React.FC<{
   onWorkspace: (sub: string) => void;
   onWebsite: () => void;
   adminBars?: React.ReactNode;
-}> = ({ open, onToggle, isAdmin, showBusiness, activeKey, onPc, onSettings, onWorkspace, onWebsite, adminBars }) => {
-  const tree = useMemo<PcNode[]>(() => buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite }), [isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite]);
+  shopOwner?: boolean;
+  syncLine?: React.ReactNode;
+}> = ({ open, onToggle, isAdmin, showBusiness, activeKey, onPc, onSettings, onWorkspace, onWebsite, adminBars, shopOwner = false, syncLine }) => {
+  const tree = useMemo<PcNode[]>(() => buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite, shopOwner, syncLine }), [isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite, shopOwner, syncLine]);
 
   // Dec 2 2026 11:25 (owner): every bar starts CLOSED (after a refresh, after a reply, when you come back); a bar opens
   // only when you tap it, and stays as you left it while you work. ROSE never opens a bar by herself.

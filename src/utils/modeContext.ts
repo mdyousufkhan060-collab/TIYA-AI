@@ -85,11 +85,24 @@ export async function refreshModeContext(mode: string | null | undefined, userId
       // website owners: ROSE reads products, prices and stock straight from their myrosebd.com website
       let siteProducts = '';
       try {
-        const { data: st } = await supabase.from('stores').select('id').eq('owner_id', userId).limit(1).maybeSingle();
+        const { data: st } = await supabase.from('stores').select('id,name,tagline,social,licence,note,delivery_inside,delivery_outside,phone,whatsapp,email,address,city,slug,custom_domain,domain_ready').eq('owner_id', userId).limit(1).maybeSingle();
         if (st?.id) {
+          // Dec 2 2026 12:07 (owner): everything people see on the shop comes to ROSE by itself — nothing typed twice
+          const s = st as Record<string, any>;
+          const soc = s.social && typeof s.social === 'object' ? Object.entries(s.social as Record<string, unknown>).filter(([, v]) => typeof v === 'string' && v).map(([k, v]) => `${k}: ${clip(String(v), 100)}`).join(', ') : '';
+          const { data: cats } = await supabase.from('store_categories').select('name').eq('store_id', st.id).limit(30);
+          siteProducts += [
+            `Website (the owner's ROSE shop${s.custom_domain && s.domain_ready ? ` ${s.custom_domain}` : ` ${s.slug}.myrosebd.com`}):`,
+            s.tagline && `Tagline: ${clip(s.tagline, 140)}`,
+            s.note && `About / note: ${clip(s.note, 400)}`,
+            (s.delivery_inside != null || s.delivery_outside != null) && `Delivery charge: inside city ${s.delivery_inside ?? '-'} Tk, outside ${s.delivery_outside ?? '-'} Tk`,
+            s.licence && `Trade licence: ${clip(s.licence, 60)}`,
+            soc && `Social links: ${soc}`,
+            cats && cats.length ? `Categories: ${(cats as Array<{ name: string }>).map((c) => clip(c.name, 40)).join(', ')}` : '',
+          ].filter(Boolean).join('\n') + '\n';
           const { data: sp } = await supabase.from('store_products').select('name,price,stock').eq('store_id', st.id).eq('active', true).order('sort').limit(60);
           if (sp && sp.length)
-            siteProducts = `Website products (from the owner's myrosebd.com website):\n${sp
+            siteProducts += `Website products (from the owner's myrosebd.com website):\n${sp
               .map((p: any) => `- ${clip(p.name, 60)}: ${p.price} Tk${p.stock !== null && p.stock !== undefined ? `, stock ${p.stock}` : ''}`)
               .join('\n')}`;
         }

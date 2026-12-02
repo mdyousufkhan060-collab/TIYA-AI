@@ -36,6 +36,8 @@ interface SettingsHubProps {
   onWorkspace?: (sub: string) => void;
   onWebsite?: () => void;
   showBusiness?: boolean;
+  shopOwner?: boolean;
+  syncLine?: React.ReactNode;
 }
 
 export const SettingsHub: React.FC<SettingsHubProps> = ({
@@ -57,6 +59,8 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
   onWorkspace,
   onWebsite,
   showBusiness = false,
+  shopOwner = false,
+  syncLine,
 }) => {
   const hasNativeBridge =
     typeof window !== 'undefined' && typeof window.TiyaNative?.run === 'function';
@@ -94,9 +98,11 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
         onSettings: (pg) => onOpenPage(pg as SettingsPageId),
         onWorkspace: (sub) => onWorkspace?.(sub),
         onWebsite: () => (onWebsite ? onWebsite() : onWorkspace?.('store')),
+        shopOwner,
+        syncLine,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isAdmin, showBusiness, adminBars],
+    [isAdmin, showBusiness, adminBars, shopOwner, syncLine],
   );
   const [roseOn, setRoseOn] = React.useState(true);
   React.useEffect(() => {

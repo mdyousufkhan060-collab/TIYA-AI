@@ -100,6 +100,7 @@ import { PcLiteHome, PcLiteSide, usePcLight, type PcLiteNav } from './components
 import { PcBizMenu } from './components/desktop/PcBizMenu';
 import { DESKTOP_NAV_ITEMS, DesktopDashboard, DesktopNav, DesktopRosePanel, DesktopSideNav, DesktopTab, DesktopTeam, DesktopTopBar } from './components/desktop/DesktopHub';
 import { PcMenu } from './components/desktop/PcMenu';
+import { SiteSyncLine } from './components/workspace/SiteSyncLine';
 import { WriterPanel } from './components/desktop/WriterPanel';
 import { agentById, parseAgentCommand, runAgentTask, taskTag } from './lib/agents';
 import { syncBrainFiles } from './utils/roseBrainFiles';
@@ -2439,6 +2440,8 @@ export default function App() {
             onToggle={() => setPcMenu((v) => !v)}
             isAdmin={isAdmin}
             showBusiness={isAdmin || profile?.account_mode === 'business' || Boolean(shopUser)}
+            shopOwner={hasShop}
+            syncLine={hasShop ? <SiteSyncLine userId={session.user.id} /> : undefined}
             activeKey={pcMenuKey}
             onPc={(k) => pickPc(k)}
             onSettings={(pg) => { setShowMotivationScreen(false); setShowAdminScreen(false); setPcSection('settings'); setDesktopTab('app'); navigateTo('settings', pg as SettingsPageId, null); }}
@@ -2773,6 +2776,8 @@ export default function App() {
                 onWorkspace={(sub) => navigateTo('settings', 'workspace', sub)}
                 onWebsite={() => navigateTo('settings', 'workspace', 'store')}
                 showBusiness={profile?.account_mode === 'business' || Boolean(shopUser)}
+                shopOwner={hasShop}
+                syncLine={hasShop ? <SiteSyncLine userId={session.user.id} /> : undefined}
                 adminBars={isAdmin ? (
                   <AdminScreen
                     barsOnly
