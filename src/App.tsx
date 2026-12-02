@@ -2207,7 +2207,7 @@ export default function App() {
   }, []);
   // Dec 2 2026 11:21 (owner): after a refresh the PC page you were on comes back (admin page too)
   const [desktopTab, setDesktopTab] = useState<DesktopTab>(() => {
-    try { const v = localStorage.getItem('rose_pc_tab') as DesktopTab | null; if (v && ['dashboard', 'pc', 'writer', 'team', 'admin'].includes(v)) return v; } catch { /* ignore */ }
+    try { const v = localStorage.getItem('rose_pc_tab') as DesktopTab | null; if (v && ['dashboard', 'pc', 'writer', 'team', 'admin', 'app'].includes(v)) return v; } catch { /* ignore */ }
     return 'dashboard';
   });
   // PC: a page opened from outside (Facebook connect) shows in the app area
@@ -2222,6 +2222,8 @@ export default function App() {
   const [writerInbox, setWriterInbox] = useState<string | null>(null);
   const [adminView, setAdminView] = useState<string>(() => { try { return localStorage.getItem('rose_pc_admin_view') || 'dashboard'; } catch { return 'dashboard'; } });
   useEffect(() => { try { localStorage.setItem('rose_pc_tab', desktopTab); localStorage.setItem('rose_pc_admin_view', adminView); } catch { /* ignore */ } }, [desktopTab, adminView]);
+  // Dec 2 2026 11:27 (owner): a refresh brings back the same ROSE / BUSINESS page too
+  useEffect(() => { if (desktopTab === 'app') try { localStorage.setItem('rose_pc_set', JSON.stringify([settingsPage, settingsSubpage])); } catch { /* ignore */ } }, [desktopTab, settingsPage, settingsSubpage]);
   // Dec 2 2026 (owner OK): phone — an admin bar picked inside Settings › ADMIN opens straight to its page
   const [adminPick, setAdminPick] = useState<string | null>(null);
   // LOCKED (owner, Nov 30 — approved demos Nav-A / Nav-B): which left-menu section is open on PC (its own bars only)
@@ -2238,10 +2240,18 @@ export default function App() {
     profileLoaded &&
     !needsOnboarding &&
     !needsAgeCheck;
+  const pcSetRestored = useRef(false);
   // Dec 2 2026: a refreshed PC that was on an admin page opens it again (admins only)
   useEffect(() => {
     if (desktopMode && desktopTab === 'admin') {
       if (isAdmin) setShowAdminScreen(true);
+    }
+    if (desktopMode && desktopTab === 'app' && !pcSetRestored.current) {
+      pcSetRestored.current = true;
+      try {
+        const [pg, sub] = JSON.parse(localStorage.getItem('rose_pc_set') || '[]') as [SettingsPageId?, string | null?];
+        if (pg) navigateTo('settings', pg, sub ?? null);
+      } catch { /* ignore */ }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [desktopMode, isAdmin, profileLoaded]);

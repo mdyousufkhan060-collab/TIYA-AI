@@ -7,9 +7,9 @@
  * down; one open at a time on each level. A bar shows "N BARS" when it holds bars. The open / chosen bar is marked
  * brightly. A bar's page opens on the right.
  */
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
-  BarChart3, BookOpen, Bot, Briefcase, ChevronDown, ChevronRight, Crown, FileText, FolderOpen, Globe, HelpCircle, Inbox, KeyRound,
+  BarChart3, BookOpen, Bot, Briefcase, ChevronDown, ChevronRight, ChevronUp, Crown, FileText, FolderOpen, Globe, HelpCircle, Inbox, KeyRound,
   LayoutDashboard, LifeBuoy, Menu, MessageCircle, Mic, Monitor, Package, Phone, RefreshCw, Settings, Shield, ShoppingCart, Store, Truck,
 } from 'lucide-react';
 
@@ -38,8 +38,12 @@ function Bar({ n, no, depth, active, open, onTap }: { n: PcNode; no: string; dep
       <span className="rb-no">{no}</span>
       <span className="rb-ic" style={{ width: '2rem', height: '2rem' }}>{n.icon || ic(ChevronRight)}</span>
       <span className="rb-t" style={{ fontSize: 13.5 }}>{n.title}</span>
-      {(holds > 0 || n.note) && <span className="rb-v">{holds > 0 ? `${holds} BARS` : n.note}</span>}
-      {holds > 0 ? (open ? <ChevronDown size={16} className="rb-ch" /> : <ChevronRight size={16} className="rb-ch" />) : null}
+      {/* Dec 2 2026 11:27 (owner): "N BARS" small in the top-right corner, ⌄ / ⌃ small in the bottom-right corner,
+          so the name gets the whole line */}
+      {holds > 0 && <span className="pcm-count">{holds} BARS</span>}
+      {holds > 0 ? (
+        <span className="pcm-chev">{open ? <ChevronUp size={15} /> : <ChevronDown size={15} />}</span>
+      ) : n.note ? <span className="rb-v">{n.note}</span> : <ChevronRight size={15} className="rb-ch" />}
       {depth === 0 ? null : null}
     </button>
   );
@@ -71,7 +75,7 @@ function Level({ items, depth, activeKey, path, setPath }: { items: PcNode[]; de
 }
 
 /** finds the chain of keys down to the active one, so its parents open by themselves */
-function chainTo(items: PcNode[], key: string, acc: string[] = []): string[] | null {
+export function chainTo(items: PcNode[], key: string, acc: string[] = []): string[] | null {
   for (const n of items) {
     if (n.key === key) return acc;
     if (n.children) {
@@ -171,19 +175,9 @@ export const PcMenu: React.FC<{
     return t;
   }, [isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite]);
 
-  // Dec 2 2026 11:21 (owner): the open bars stay open after a page refresh (remembered on this computer)
-  const [path, setPathRaw] = useState<string[]>(() => {
-    try { const v = JSON.parse(localStorage.getItem('rose_pcm_path') || 'null'); if (Array.isArray(v)) return v as string[]; } catch { /* ignore */ }
-    return chainTo(tree, activeKey) || [];
-  });
-  const setPath = (p: string[]) => { setPathRaw(p); try { localStorage.setItem('rose_pcm_path', JSON.stringify(p)); } catch { /* ignore */ } };
-  // the chosen page's parents stay open (e.g. after ROSE opened a page by voice)
-  useEffect(() => {
-    const c = chainTo(tree, activeKey);
-    if (c && c.length && c.join('/') !== path.slice(0, c.length).join('/')) setPath(c);
-    if (activeKey === 'admin' && path[0] !== 'admin') setPath(['admin']);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeKey]);
+  // Dec 2 2026 11:25 (owner): every bar starts CLOSED (after a refresh, after a reply, when you come back); a bar opens
+  // only when you tap it, and stays as you left it while you work. ROSE never opens a bar by herself.
+  const [path, setPath] = useState<string[]>([]);
 
   return (
     <aside className={`pc-menu col-start-1 row-span-2 row-start-1 flex min-h-0 flex-col overflow-y-auto rounded-[14px] border border-sky-400/20 bg-[#060E26] ${open ? 'w-[330px] p-3' : 'w-[68px] items-center p-2'} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}>

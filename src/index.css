@@ -255,3 +255,8 @@ main.pc-admin-page{zoom:.88} /* its left margin is zoomed too: 503px x .88 = 442
 .pc-menu .rose-bar .rb-t{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15}
 .pc-menu .rose-bar.on{box-shadow:0 0 0 2.5px var(--c),0 0 22px -2px var(--c)!important;background:#fff!important}
 .pc-menu .rose-bar .rb-v{flex-shrink:0}
+/* Dec 2 2026 11:27 (owner): PC menu — count small at the top-right corner, ⌄ small at the bottom-right corner, name on one line */
+.pc-menu .rose-bar{position:relative}
+.pc-menu .rose-bar .pcm-count{position:absolute;top:3px;right:8px;font-size:9px;font-weight:800;letter-spacing:.06em;color:var(--c);line-height:1}
+.pc-menu .rose-bar .pcm-chev{position:absolute;right:6px;bottom:1px;line-height:0;color:var(--c)}
+.pc-menu .rose-bar:has(.pcm-count) .rb-t{white-space:nowrap;padding-right:14px}

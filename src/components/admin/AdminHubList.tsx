@@ -30,11 +30,11 @@ export type HubRow = {
 
 // Nov 30 (owner): only ONE big bar open at a time, everywhere in the list (PC and phone)
 // Dec 2 2026 11:21 (owner): the open big bar stays open after a page refresh
-let openKey = (() => { try { return localStorage.getItem('rose_adm_open') || ''; } catch { return ''; } })();
+// Dec 2 2026 11:25 (owner): the big bars start closed after a refresh (open only by a tap)
+let openKey = '';
 const subs = new Set<() => void>();
 const setOpen = (k: string) => {
   openKey = openKey === k ? '' : k;
-  try { localStorage.setItem('rose_adm_open', openKey); } catch { /* ignore */ }
   subs.forEach((f) => f());
 };
 const useOpenKey = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => openKey, () => openKey);
