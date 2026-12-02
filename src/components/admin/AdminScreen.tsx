@@ -54,13 +54,15 @@ import { AdminExtSites } from '../premium/ConnectSites';
 import { AdminBeta } from '../beta/BetaPages';
 import { AdminHubGroup as HubGroupBase, HUB_ICONS, type HubRow } from './AdminHubList';
 import { AdminSiteStudio } from './AdminSiteStudio';
-import { AdminSupportOpen } from '../workspace/StorePanel';
+import { AdminSupportOpen, StorePanel } from '../workspace/StorePanel';
+import { AdminCustomers } from './AdminCustomers';
 import { UserAiAccess } from './UserAiAccess';
 
 type AdminView =
   | 'hub'
   | 'dashboard'
   | 'users'
+  | 'customers'
   | 'user_detail'
   | 'notify_all'
   | 'give_premium'
@@ -188,6 +190,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
   const [usersError, setUsersError] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedUser, setSelectedUser] = useState<UserProfile | null>(null);
+  const [custStore, setCustStore] = useState('');
 
   // User Detail editable draft
   const [draftPremium, setDraftPremium] = useState(false);
@@ -722,6 +725,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
             {
               dashboard: '01 Dashboard',
               users: '03 Users',
+              customers: '03 Customers',
               give_premium: '03 Give Premium',
               payments: '5.5 Payments',
               plans: '5.2 AI Credit Packages',
@@ -792,7 +796,8 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
                   {/* LOCKED (owner, Nov 30): PAYMENTS, PLANS & PRICES, GIFT CODES and WEBSITE ACCESS live INSIDE 05 PREMIUM & PLANS
                       (a big bar: tap → its bars open under it, the rest move down; only one big bar open at a time) */}
                   <AdminHubGroup title="USERS & MONEY" color="#fbbf24" rows={[
-                    row('03', 'USERS', 'users', H.Users, '#60a5fa', 'GMAIL · PREMIUM', 'admin-bar-users'),
+                    // Dec 2 2026 (owner OK): CUSTOMERS — one Gmail = one bar with its 3 plans (USERS stays reachable from OPEN THEIR ROSE)
+                    row('03', 'CUSTOMERS', 'customers', H.Users, '#60a5fa', 'GMAIL · 3 PLANS', 'admin-bar-customers'),
                     row('04', 'AI KEY & BILLING', 'ai_key', H.KeyRound, '#fbbf24', 'GEMINI · GROQ', 'admin-bar-ai-key'),
                     {
                       no: '05', title: 'PREMIUM & PLANS', icon: H.Crown, color: '#facc15', testId: 'admin-bar-premium-plans',
@@ -1007,6 +1012,15 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         {view === 'site_studio' && <AdminSiteStudio />}
         {view === 'ai_key' && <AdminAiKeyPage />}
         {view === 'support_id' && <AdminSupportOpen />}
+        {view === 'customers' && (custStore ? (
+          <StorePanel userId="" forceStoreId={custStore} onExit={() => setCustStore('')} />
+        ) : (
+          <AdminCustomers
+            onOpenStore={(id) => setCustStore(id)}
+            onOpenRose={(email) => { setSearchQuery(email); setView('users'); }}
+            onOpenWebsitePlans={() => setView('website_access')}
+          />
+        ))}
         {view === 'site_reviews' && <AdminSiteReviews />}
         {view === 'guide' && <AdminGuidePage onOpen={(v) => setView(v as AdminView)} />}
 

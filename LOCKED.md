@@ -133,3 +133,8 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## PHONE CONTROL · ONE BAR PER PERMISSION (Dec 2 8:10 AM, owner: "like the website bars, clearer logos and ALLOWED") 🔒
 - AboutLookPhonePages.tsx: each permission is its own white bar (.perm-bar), bigger bright icon tiles, bold name, solid green ✓ ALLOWED (.perm-ok); same in light and dark.
+
+## ADMIN › 03 CUSTOMERS (Dec 2 8:40 AM, owner OK on admin-v2-customers-mockup) 🔒
+- AdminCustomers.tsx (own file): search (Gmail, name, phone, order no, support ID, shop link) · one Gmail = one bar (logo/letter, place, CREDITS/WEBSITE/BUSINESS tags) · tap → ACCOUNT LOGIN · AI CREDITS (TOKEN) with GIVE (packages or custom, price auto: 1 voice = 1.10 Tk, 1 text = 79/250 Tk, editable) · WEBSITE · ROSE BUSINESS (yearly), each ON/OFF · OPEN THEIR WEBSITE ADMIN (StorePanel forceStoreId) · OPEN THEIR ROSE (USERS page with their Gmail).
+- Supabase: admin_customers(p_q), admin_customer_switch(p_user, login|credits|website|yearly, on). Login OFF = profiles.is_blocked + sessions removed; tiya_session_alive() now signs a blocked user out within a minute. Yearly OFF = app_yearly_subs.status 'off' (app_yearly_active ignores 'off').
+- Bar 03 USERS became 03 CUSTOMERS (the USERS page still opens from OPEN THEIR ROSE).
