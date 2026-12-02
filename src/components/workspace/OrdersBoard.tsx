@@ -147,7 +147,7 @@ export const OrdersBoard: React.FC<{
             <button type="button" onClick={() => setOpen(open === o.id ? '' : o.id)} className="mt-2 flex w-full gap-2.5 text-left">
               <span className="relative h-[60px] w-[60px] shrink-0 bg-white/10">
                 {pic ? <img src={pic} alt="" className="h-full w-full object-cover" /> : <span className="grid h-full w-full place-items-center text-2xl">📦</span>}
-                <span className="absolute bottom-0 right-0 bg-slate-900 px-1 text-[9px] font-bold text-white">×{qty}</span>
+                <span className="absolute bottom-0 right-0 px-1 text-[9px] font-bold" style={{ background: '#0f172a', color: '#fff' }}>×{qty}</span>
               </span>
               <span className="min-w-0 flex-1 text-[12px] leading-snug text-slate-300">
                 <b className="text-white">{o.customer_name}</b> · <a href={`tel:${o.phone}`} onClick={(e) => e.stopPropagation()} className="text-teal-300">{o.phone}</a>
@@ -158,7 +158,7 @@ export const OrdersBoard: React.FC<{
             <div className="mt-2 flex items-center gap-2 border-t border-dashed border-white/10 pt-2">
               <span className="px-2 py-0.5 text-[10px] font-bold text-white" style={{ background: ST_COLOR[o.status] || '#475569' }}>{o.status.toUpperCase()}</span>
               <span className="text-[11px] text-slate-300">📅 <b className="text-white">{dateText(o.created_at)}</b> · 🕑 {timeText(o.created_at)}</span>
-              {!readOnly && <button type="button" onClick={() => onEdit(o)} className="ml-auto bg-white px-3 py-1.5 text-[11px] font-bold text-slate-900" data-testid="order-edit">✏ EDIT</button>}
+              {!readOnly && <button type="button" onClick={() => onEdit(o)} className="ml-auto px-3 py-1.5 text-[11px] font-bold" style={{ background: '#0f172a', color: '#fff', border: '1px solid #334155' }} data-testid="order-edit">✎ EDIT</button>}
             </div>
             {open === o.id && (
               <div className="mt-2 space-y-2 border-t border-white/10 pt-2">
