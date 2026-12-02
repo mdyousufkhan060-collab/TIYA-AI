@@ -16,7 +16,11 @@ export const BetaPage: React.FC = () => {
         <a href="/" className="flex items-center gap-2"><RoseLogo size={32} /><b className="tracking-[0.3em]">ROSE</b></a>
         <span className="ml-auto text-[11px] font-bold tracking-[0.2em] text-pink-300">BETA</span>
       </header>
-      <main className="mx-auto max-w-xl px-5 py-10">
+      {/* Dec 2 2026 15:19 (owner OK): ROSE's own picture on top of the APK page */}
+      <div className="flex justify-center bg-gradient-to-b from-pink-800 to-[#05070d] pb-2 pt-8">
+        <img src="/tiya-home.jpg?v=4" alt="ROSE" className="h-44 w-44 rounded-full border-4 border-pink-400 object-cover object-top shadow-[0_0_40px_-6px_#f472b6] sm:h-56 sm:w-56" />
+      </div>
+      <main className="mx-auto max-w-xl px-5 pb-10 pt-4">
         <p className="text-xs font-bold tracking-[0.3em] text-pink-300">ROSE BETA · ANDROID</p>
         <h1 className="mt-2 text-3xl font-extrabold">ফোনে ROSE চালিয়ে দেখুন</h1>
         <p className="mt-2 text-sm text-slate-400">{b?.version ? `Version ${b.version}` : 'নতুন সংস্করণ শিগগির আসছে'}</p>

@@ -204,3 +204,7 @@ Each feature lives in its own file, so changing one never breaks another.
 ## PC CONTROL without Python + ROSE runs the PC by voice/chat (Dec 2 2026, owner asked to finish PC full access) — LOCKED
 - public/pc-helper/ROSE-Helper.zip: rose_helper.ps1 (Windows PowerShell, nothing to install) started by "Start ROSE Helper.bat"; same jobs, same safety as the old rose_helper.py (kept in the zip as backup).
 - src/lib/pcTool.ts: pc_control tool (parsePcCommand → pc_commands for his online paired PC, waits up to 8 s for the Helper's result). Shutdown/restart/close app need confirmed=true after his yes. Wired in clientApi (chat + live) and usePremiumVoice.
+
+## ROSE picture on the APK page + share previews (owner OK Dec 2 2026, 15:19) — LOCKED
+- BetaPage.tsx: ROSE's picture (/tiya-home.jpg) on top. public/share/rose-apk.jpg (1200×630) = share picture.
+- /beta for link-preview bots (Facebook, WhatsApp, Telegram…) → public/share/beta.html (vercel.json rewrite by user-agent); /guide/apk.html og:image = the same picture.

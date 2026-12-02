@@ -1,6 +1,17 @@
 {
   "rewrites": [
     {
+      "source": "/beta",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(?i).*(facebookexternalhit|facebot|whatsapp|twitterbot|telegrambot|slackbot|linkedinbot|discordbot|skypeuripreview).*"
+        }
+      ],
+      "destination": "/share/beta.html"
+    },
+    {
       "source": "/api/geo",
       "destination": "/api/geo"
     },
