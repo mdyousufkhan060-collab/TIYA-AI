@@ -123,6 +123,53 @@
   .review { border-top: 1px solid var(--line); padding: 10px 0; font-size: 13.5px; }
   .review b { font-size: 13px; }
   .vb { background: #dcfce7; color: #166534; font-size: 10.5px; border-radius: 6px; padding: 2px 6px; margin-left: 6px; }
+
+  /* LOOK 2 (owner, Dec 2 2026 12:12 — preview with ?look=2 until he says OK): square cards with category, stars and
+     ADD TO CART; 4 trust tiles under the products; footer with offers box, brand, social squares, SHOP / HELP, app
+     buttons, WE ACCEPT badges and the copyright line. */
+  .look2 .card { border-radius: 0; box-shadow: none; border: 1px solid #e5e7eb; }
+  .look2 .card .img { height: 210px; }
+  .look2 .card .off { border-radius: 0; left: 0; top: 0; }
+  .look2 .card .heart { border-radius: 0; }
+  .look2 .card .body { padding: 12px 14px 14px; gap: 3px; }
+  .look2 .cat2 { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #6b7280; }
+  .look2 .card .t { font-size: 15px; font-weight: 700; color: #111827; }
+  .look2 .rate2 { color: #f59e0b; font-size: 13px; letter-spacing: 1px; }
+  .look2 .rate2 small { color: #6b7280; letter-spacing: 0; margin-left: 3px; }
+  .look2 .card .price b { color: var(--c); font-size: 18px; }
+  .look2 .btn2 { border-radius: 0; text-transform: uppercase; letter-spacing: .08em; font-weight: 800; height: 42px; }
+  .look2 .trust2 { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #e5e7eb; margin: 22px -12px 0; background: #fff; }
+  .look2 .trust2 div { display: flex; align-items: center; gap: 12px; padding: 14px; border-bottom: 1px solid #e5e7eb; }
+  .look2 .trust2 div:nth-child(odd) { border-right: 1px solid #e5e7eb; }
+  .look2 .trust2 i { font-style: normal; width: 40px; height: 40px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 12%, #fff); font-size: 20px; flex: none; }
+  .look2 .trust2 b { display: block; font-size: 14px; color: #111827; }
+  .look2 .trust2 span { font-size: 12.5px; color: #6b7280; }
+  .look2 footer { background: #111827; padding-top: 22px; }
+  .look2 .f2 { display: block !important; }
+  .look2 .f2 .news { background: #1f2937; padding: 16px; margin-bottom: 20px; }
+  .look2 .f2 .news h4 { font-size: 18px; margin: 0; }
+  .look2 .f2 .news p { color: #9ca3af; margin: 2px 0 10px; }
+  .look2 .f2 .news form { display: flex; }
+  .look2 .f2 .news input { flex: 1; min-width: 0; border: 0; padding: 12px; font-size: 14px; border-radius: 0; }
+  .look2 .f2 .news button { border: 0; background: var(--c); color: #fff; font-weight: 800; padding: 0 18px; letter-spacing: .04em; }
+  .look2 .f2 .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .look2 .f2 .brand .lg { width: 44px; height: 44px; display: grid; place-items: center; background: var(--c); font-size: 22px; overflow: hidden; }
+  .look2 .f2 .brand .lg img { width: 100%; height: 100%; object-fit: cover; }
+  .look2 .f2 .brand b { display: block; color: #fff; font-size: 19px; }
+  .look2 .f2 .brand small { color: #9ca3af; font-size: 12.5px; }
+  .look2 .f2 .soc { display: flex; gap: 8px; margin: 14px 0 18px; }
+  .look2 .f2 .soc a { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid #374151; color: #fff; font-size: 16px; }
+  .look2 .f2 .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; border-top: 1px solid #1f2937; padding-top: 16px; }
+  .look2 .f2 .cols2 h4 { letter-spacing: .1em; }
+  .look2 .f2 .apps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0; }
+  .look2 .f2 .apps span { border: 1px solid #374151; background: #000; color: #fff; text-align: center; padding: 11px 6px; font-size: 14px; }
+  .look2 .f2 .acc { border-top: 1px solid #1f2937; padding-top: 14px; }
+  .look2 .f2 .acc small { letter-spacing: .14em; color: #9ca3af; }
+  .look2 .f2 .acc div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .look2 .f2 .acc span { background: #fff; padding: 5px 12px; font-weight: 800; font-size: 13px; min-width: 60px; text-align: center; }
+  .look2 .f2 .copy { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-top: 1px solid #1f2937; margin-top: 16px; padding-top: 12px; color: #9ca3af; font-size: 12.5px; }
+  .look2 .f2 .copy a { color: #c4b5fd; font-weight: 700; }
+  .look2 #foot { display: none !important; }
   footer { background: #0f172a; color: #cbd5e1; padding: 26px 0 110px; font-size: 13px; }
   footer .cols { display: grid; grid-template-columns: 2fr 1fr 1fr 1.3fr; gap: 18px; }
   footer h4 { color: #fff; margin: 0 0 8px; font-size: 14px; }
@@ -376,7 +423,7 @@
 
 <main><div class="wrap" id="view"></div></main>
 
-<footer><div class="wrap cols" id="foot"></div></footer>
+<footer><div class="wrap cols" id="foot"></div><div class="wrap f2" id="foot2" style="display:none"></div></footer>
 
 <nav class="bottom" id="nav"></nav>
 <button class="chatbtn" id="chatBtn" aria-label="Live chat"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01" stroke-width="3"/></svg></button>
@@ -539,7 +586,7 @@ if (liveSlug || ownDomain) {
         design: r.design || {}, studio: r.studio || null,
         categories: tops.map(function (c) { return [c.name, c.icon || '🏷️', c.banner_url || '', c.logo_url || '']; }), subs: subs, catDesc: cdesc, sectionTitle: 'Popular Products',
         note: r.note || ('Delivery: ' + r.delivery_inside + ' Tk inside Dhaka, ' + r.delivery_outside + ' Tk outside.'),
-        delIn: r.delivery_inside, delOut: r.delivery_outside, delKgIn: r.delivery_kg_inside, delKgOut: r.delivery_kg_outside, payNumbers: r.pay_numbers || {}, pixels: r.pixels || {}, hideRose: !!r.hide_rose, offerBanners: (r.offer_banners || []).filter(function (b) { return b && b.img; }),
+        delIn: r.delivery_inside, delOut: r.delivery_outside, delKgIn: r.delivery_kg_inside, delKgOut: r.delivery_kg_outside, payNumbers: r.pay_numbers || {}, pixels: r.pixels || {}, social: r.social || {}, hideRose: !!r.hide_rose, offerBanners: (r.offer_banners || []).filter(function (b) { return b && b.img; }),
       };
       var P = prods.map(function (p, i) {
         return { id: i, uuid: p.id, name: p.name, cat: byId[p.category_id] || 'Others', sub: subOf[p.category_id] || '', e: p.emoji || '📦', img: fullImg((p.images || [])[0], 600), imgs: (p.images || []).map(function (u) { return fullImg(u, 900); }),
@@ -730,7 +777,7 @@ function start(S, P, liveId) {
     if (i >= 0) st.wish.splice(i, 1); else st.wish.push(pid);
     save(); toast(i >= 0 ? 'Removed from wishlist' : 'Saved to wishlist');
   }
-  window.__rose = { add: addCart, wish: toggleWish };
+  window.__rose = { add: addCart, wish: toggleWish, toast: toast };
 
   // header + footer
   if (S.logoUrl) document.getElementById('logoIc').innerHTML = '<img src="' + esc(S.logoUrl) + '" alt="' + esc(S.name) + ' logo" style="height:38px;width:38px;object-fit:contain;border-radius:8px">';
@@ -777,6 +824,49 @@ function start(S, P, liveId) {
       '<button class="btn" onclick="__rose.add(' + p.id + ')">' + IC.cart + t('addCart') + '</button></div></div>';
   }
 
+  // LOOK 2 preview switch: ?look=2 turns it on for this browser, ?look=1 turns it off (owner OK → default)
+  var LOOK2 = (function () {
+    try {
+      if (/[?&]look=2\b/.test(location.search)) localStorage.setItem('rose_look2', '1');
+      if (/[?&]look=1\b/.test(location.search)) localStorage.removeItem('rose_look2');
+      return localStorage.getItem('rose_look2') === '1';
+    } catch (e) { return /[?&]look=2\b/.test(location.search); }
+  })();
+  if (LOOK2) document.body.classList.add('look2');
+  function stars2(r) { var n = Math.round(+r || 0); var x = ''; for (var k = 1; k <= 5; k++) x += k <= n ? '★' : '☆'; return x; }
+  function card2(p) {
+    var w = st.wish.indexOf(p.id) >= 0;
+    var cnt = p.rc || p.sold || 0;
+    return '<div class="card"><a href="#/p/' + p.id + '"><div class="img">' + pic(p) + '</div></a>' +
+      (off(p) ? '<span class="off">-' + off(p) + '%</span>' : '') + (p.rx && PHARM ? '<span class="rx" style="top:40px">Rx</span>' : '') +
+      '<button class="heart' + (w ? ' on' : '') + '" aria-label="Wishlist" onclick="__rose.wish(' + p.id + ');route()">' + IC.heart + '</button>' +
+      '<div class="body"><span class="cat2">' + esc(p.cat || '') + '</span><a class="t" href="#/p/' + p.id + '">' + esc(p.name) + '</a>' +
+      (p.rating ? '<div class="rate2">' + stars2(p.rating) + (cnt ? ' <small>(' + cnt + ')</small>' : '') + '</div>' : '') +
+      '<div class="price"><b>' + tk(p.price) + '</b>' + (off(p) ? '<s>' + tk(p.old) + '</s>' : '') + '</div>' +
+      '<button class="btn btn2" onclick="__rose.add(' + p.id + ')">' + IC.cart + 'Add to cart</button></div></div>';
+  }
+  if (LOOK2) { var card1 = card; card = function (p) { return card2(p); }; void card1; }
+  function trust2() {
+    return '<div class="trust2">' + [['🚚', 'Fast Delivery', 'All over Bangladesh'], ['💵', 'Cash on Delivery', 'Pay when you receive'], ['↺', 'Easy Return', '7-day return policy'], ['🔒', 'Secure Payment', '100% protected']]
+      .map(function (x) { return '<div><i>' + x[0] + '</i><span><b>' + x[1] + '</b>' + x[2] + '</span></div>'; }).join('') + '</div>';
+  }
+  function foot2() {
+    var so = S.social || {}, link = function (k) { var v = so[k] || so[k.toLowerCase()] || ''; return v ? esc(String(v)) : '#'; };
+    var acc = [['bKash', '#e2136e'], ['Nagad', '#f7931e'], ['Rocket', '#8c3494'], ['VISA', '#1a1f71'], ['Master', '#eb001b'], ['COD', '#15803d']];
+    return '<div class="news"><h4>Get exclusive offers</h4><p>Subscribe for new arrivals &amp; discounts</p><form onsubmit="this.querySelector(\'input\').value=\'\';__rose.toast(\'Thank you!\');return false"><input type="email" required placeholder="Your email address"><button>SUBSCRIBE</button></form></div>' +
+      '<div class="brand"><span class="lg">' + (S.logoUrl ? '<img src="' + esc(S.logoUrl) + '" alt="">' : S.logo) + '</span><span><b>' + esc(S.name) + '</b><small>' + (S.nameBn ? esc(S.nameBn) + ' · ' : '') + esc(S.tagline || '') + '</small></span></div>' +
+      (S.live ? (S.address ? '<p>📍 ' + esc(S.address) + '</p>' : '') + (S.whatsapp ? '<p>💬 <a href="https://wa.me/88' + esc(S.whatsapp) + '" target="_blank" rel="noopener">WhatsApp ' + esc(S.whatsapp) + '</a></p>' : '') + (S.phone && S.phone !== S.whatsapp ? '<p>📞 ' + esc(S.phone) + '</p>' : '') + (S.email ? '<p>✉️ ' + esc(S.email) + '</p>' : '')
+        : '<p>📍 House 12, Road 5, ' + esc(S.city) + ' (demo address)</p><p>💬 WhatsApp 01XXXXXXXXX</p><p>✉️ hello@' + id + '.myrosebd.com</p>') +
+      (S.licence ? '<p><b>Licence:</b> ' + esc(S.licence) + '</p>' : '') +
+      '<div class="soc"><a href="' + link('facebook') + '" target="_blank" rel="noopener" aria-label="Facebook">f</a><a href="' + link('youtube') + '" target="_blank" rel="noopener" aria-label="YouTube">▶</a><a href="' + link('tiktok') + '" target="_blank" rel="noopener" aria-label="TikTok">♪</a><a href="' + link('instagram') + '" target="_blank" rel="noopener" aria-label="Instagram">◎</a></div>' +
+      '<div class="cols2"><div><h4>SHOP</h4><p><a href="#/categories">All categories</a></p><p><a href="#/wishlist">Wishlist</a></p><p><a href="#/cart">Cart</a></p><p><a href="#/account">My orders</a></p></div>' +
+      '<div><h4>HELP</h4><p><a href="#/page/about">About us</a></p><p><a href="#/page/contact">Contact</a></p><p><a href="#/page/return">Return policy</a></p><p><a href="#/page/privacy">Privacy</a></p><p><a href="#/page/terms">Terms</a></p></div></div>' +
+      '<div class="apps"><span>▶ Google Play</span><span> App Store</span></div>' +
+      '<div class="acc"><small>WE ACCEPT</small><div>' + acc.map(function (a) { return '<span style="color:' + a[1] + '">' + a[0] + '</span>'; }).join('') + '</div></div>' +
+      '<div class="copy"><span>© ' + new Date().getFullYear() + ' ' + esc(S.name) + '. All rights reserved.</span><a href="#" class="made-rose" onclick="roseInfo();return false">Made with ROSE</a></div>';
+  }
+  if (LOOK2) { var f2 = document.getElementById('foot2'); if (f2) f2.innerHTML = foot2(); }
+
   function catTiles(withMore) {
     return '<div class="cats' + (withMore ? '' : ' wrapall') + '">' + S.categories.map(function (c) {
       var first = P.filter(function (p) { return p.cat === c[0] && p.img; })[0];
@@ -790,9 +880,10 @@ function start(S, P, liveId) {
       return '<div class="slide ' + (i ? '' : 'on') + '" style="background:' + x.bg + '"><div style="flex:1;min-width:0"><h2>' + esc(x.title) + '</h2><span class="badge">' + esc(x.badge) + '</span><div style="margin-top:14px"><a class="btn" style="width:auto;padding:10px 20px;border-radius:999px;background:color-mix(in srgb,var(--c) 75%,#000)" href="#/categories">Shop Now ' + IC.arrow + '</a></div></div>' + (x.img ? '<img class="bpic" src="' + bimg(x.img) + '" alt="" onerror="this.style.display=\'none\'">' : '<div class="big">' + x.icon + '</div>') + '</div>';
     }).join('') + '<div class="dots">' + b.map(function (x, i) { return '<b class="' + (i ? '' : 'on') + '"></b>'; }).join('') + '</div></div>';
     html = html + catTiles(true);
-    html += '<div class="trust">' + S.trust.map(function (t) { var x = t.replace(/^[^A-Za-z0-9]+/, ''), sp = x.indexOf(' '); return '<div>' + trustIcon(x) + '<span>' + esc(sp > 0 ? x.slice(0, sp) : x) + '<br>' + esc(sp > 0 ? x.slice(sp + 1) : '') + '</span></div>'; }).join('') + '</div>';
+    if (!LOOK2) html += '<div class="trust">' + S.trust.map(function (t) { var x = t.replace(/^[^A-Za-z0-9]+/, ''), sp = x.indexOf(' '); return '<div>' + trustIcon(x) + '<span>' + esc(sp > 0 ? x.slice(0, sp) : x) + '<br>' + esc(sp > 0 ? x.slice(sp + 1) : '') + '</span></div>'; }).join('') + '</div>';
     html += '<div class="head"><h3>' + IC.bolt + esc(S.sectionTitle) + '</h3><a href="#/all">See All →</a></div><div class="grid">' + P.slice(0, 8).map(card).join('') + '</div>';
     html += '<div class="head"><h3>New Arrivals</h3><a href="#/all">See All →</a></div><div class="grid">' + P.slice(-4).map(card).join('') + '</div>';
+    if (LOOK2) html += trust2();
     return html;
   }
   function startSlider() {
