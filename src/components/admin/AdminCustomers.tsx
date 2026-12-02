@@ -10,6 +10,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, Crown, Globe, Loader2, LogIn, Menu, Search, Sparkles, Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { STORE_PLANS, STORE_TOTALS, TRIAL_DAYS, type StorePlanId } from '../../utils/storePlans';
 
 export const VOICE_RATE_TK = 1.1; // owner, Dec 2 2026
 const TEXT_RATE_TK = 79 / 250; // from the Text Pack (79 Tk = 250 texts)
@@ -157,6 +158,72 @@ const Line: React.FC<{ k: string; v: React.ReactNode; right?: React.ReactNode }>
 
 const daysLeft = (d?: string | null) => (d ? Math.max(0, Math.ceil((new Date(d).getTime() - Date.now()) / 86400000)) : 0);
 
+/** Dec 2 9:39 AM (owner): give or extend a website plan right under the Gmail — pick plan + months, GIVE; it adds to the
+ *  days they still have (same plan), and their ROSE / shop admin shows it after a refresh. Same table as 4.2 (website_access). */
+const WEB_MONTHS = [1, 2, 3, 6, 9, 12];
+const GiveWebsite: React.FC<{ c: Cust; onDone: () => void }> = ({ c, onDone }) => {
+  const cur = c.website;
+  const [plan, setPlan] = useState<StorePlanId>(cur && cur.plan === 'business' ? 'business' : 'starter');
+  const [months, setMonths] = useState(1);
+  const [paid, setPaid] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const [totals, setTotals] = useState<Record<string, number>>(STORE_TOTALS);
+  useEffect(() => {
+    void supabase.from('store_plan_totals').select('plan,months,price').then(({ data }) => {
+      const r = (data as Array<{ plan: string; months: number; price: number }>) || [];
+      if (r.length) setTotals((x) => ({ ...x, ...Object.fromEntries(r.map((y) => [`${y.plan}:${y.months}`, Number(y.price)])) }));
+    });
+  }, []);
+  const auto = totals[`${plan}:${months}`] ?? STORE_PLANS[plan].monthly * months;
+  const keep = Boolean(cur && live(cur.ends_at) && cur.plan === plan);
+  const give = async (trial = false) => {
+    const pl: StorePlanId = trial ? 'trial' : plan;
+    const p = STORE_PLANS[pl];
+    const base = !trial && keep ? new Date(cur!.ends_at) : new Date();
+    const ends = new Date(base);
+    if (trial) ends.setDate(ends.getDate() + TRIAL_DAYS);
+    else ends.setMonth(ends.getMonth() + months);
+    if (!window.confirm(`${c.email}\n${p.label} · ${trial ? TRIAL_DAYS + ' days' : months + ' month(s)'}${keep && !trial ? ' (added to the days left)' : ''}\nEnds ${day(ends.toISOString())}${trial ? '' : ' · ' + (Number(paid) || auto) + ' Tk'}\n\nGIVE?`)) return;
+    setBusy(true);
+    const { data: u } = await supabase.auth.getUser();
+    const { error } = await supabase.from('website_access').upsert({
+      email: c.email.toLowerCase(), plan: pl, months: trial ? 0 : keep ? (cur!.months || 0) + months : months,
+      stores_limit: p.stores, products_limit: p.products, storage_gb: p.storageGb, staff_limit: p.staff,
+      ...(keep && !trial ? {} : { starts_at: new Date().toISOString() }),
+      ends_at: ends.toISOString(), trial_used: true, amount: trial ? 0 : Number(paid) || auto,
+      granted_by: u.user?.id ?? null, updated_at: new Date().toISOString(),
+    });
+    setBusy(false);
+    setMsg(error ? error.message : `Done: ${p.label} until ${day(ends.toISOString())}.`);
+    if (!error) onDone();
+  };
+  const chip = (on: boolean) => `h-9 rounded-xl px-3 text-[11.5px] font-extrabold ${on ? 'bg-blue-600 text-white' : 'border border-slate-300 bg-white text-slate-700'}`;
+  return (
+    <div className="space-y-2 rounded-xl border-2 border-blue-200 bg-white p-3" data-testid="cust-give-website">
+      <p className="text-[11px] font-extrabold tracking-wide text-blue-700">{cur && live(cur.ends_at) ? 'ADD MORE MONTHS' : 'GIVE A WEBSITE PLAN'}</p>
+      <div className="flex gap-2">
+        <button type="button" className={chip(plan === 'starter') + ' flex-1'} onClick={() => setPlan('starter')}>PERSONAL · STUDENT</button>
+        <button type="button" className={chip(plan === 'business') + ' flex-1'} onClick={() => setPlan('business')}>BUSINESS</button>
+      </div>
+      <div className="grid grid-cols-6 gap-1.5">
+        {WEB_MONTHS.map((m) => <button key={m} type="button" className={chip(months === m) + ' px-0'} onClick={() => { setMonths(m); setPaid(''); }}>{m}M</button>)}
+      </div>
+      <div className="flex items-center gap-2">
+        <span className="text-[11px] font-bold text-slate-500">PAID Tk</span>
+        <input value={paid} onChange={(e) => setPaid(e.target.value.replace(/[^0-9]/g, ''))} placeholder={String(auto)} inputMode="numeric" className="h-9 min-w-0 flex-1 rounded-lg border border-slate-300 px-2 text-[13px] font-bold text-slate-900" />
+      </div>
+      <button type="button" disabled={busy} onClick={() => void give()} className="h-11 w-full rounded-xl bg-blue-600 text-[12.5px] font-extrabold text-white disabled:opacity-50">
+        {busy ? '…' : `${keep ? 'ADD' : 'GIVE'} ${months} MONTH${months > 1 ? 'S' : ''} · ${Number(paid) || auto} Tk`}
+      </button>
+      {!cur && <button type="button" disabled={busy} onClick={() => void give(true)} className="h-9 w-full rounded-xl border border-blue-300 text-[11.5px] font-extrabold text-blue-700">GIVE {TRIAL_DAYS}-DAY FREE TRIAL</button>}
+      {msg && <p className="text-[11.5px] font-semibold text-slate-700">{msg}</p>}
+    </div>
+  );
+};
+
+const MODES = ['personal', 'student', 'business'] as const;
+
 const CustomerCard: React.FC<{
   c: Cust; plans: Plan[]; isAdmin: boolean; open: boolean; onToggle: () => void; busy: string;
   flip: (c: Cust, part: 'login' | 'credits' | 'website' | 'yearly', on: boolean) => Promise<void>; giveYear: (c: Cust) => Promise<void>; reload: () => void;
@@ -172,6 +239,18 @@ const CustomerCard: React.FC<{
   const year = Boolean(c.yearly && live(c.yearly.ends_at) && c.yearly.status !== 'off');
   const webOn = c.stores.length ? c.stores.some((s) => !s.suspended) : false;
   const aiPaid = credits || Boolean(c.ai_gemini) || Boolean(c.ai_groq);
+  const [modeBusy, setModeBusy] = useState(false);
+  const setMode = async (m: string) => {
+    if (m === c.mode) return;
+    if (!window.confirm(`${c.email}: change ROSE to ${m.toUpperCase()}?`)) return;
+    setModeBusy(true);
+    const { data, error } = await supabase.rpc('admin_set_account_mode', { p_user: c.id, p_mode: m });
+    setModeBusy(false);
+    const d = data as { ok?: boolean; error?: string } | null;
+    if (error || !d?.ok) return window.alert(error?.message || d?.error || 'Could not change');
+    if (m === 'business' && !year && window.confirm('Also give ROSE BUSINESS · 1 YEAR (premium)?')) await giveYear(c);
+    reload();
+  };
   const del = async () => {
     setMenu(false);
     const typed = window.prompt(`DELETE ${c.email} from the server and everywhere (ROSE, website, credits, chats)? This cannot be undone.\n\nType the Gmail to confirm:`);
@@ -207,7 +286,7 @@ const CustomerCard: React.FC<{
         {menu && (
           <div className="absolute top-14 right-2 z-20 w-56 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
             <button type="button" className={item} onClick={() => { setMenu(false); if (!open) onToggle(); }}><Sparkles className="h-4 w-4 text-violet-600" /> GIVE AI CREDITS</button>
-            <button type="button" className={item} onClick={() => { setMenu(false); onOpenWebsitePlans(); }}><Globe className="h-4 w-4 text-blue-600" /> GIVE WEBSITE</button>
+            <button type="button" className={item} onClick={() => { setMenu(false); if (!open) onToggle(); }}><Globe className="h-4 w-4 text-blue-600" /> GIVE WEBSITE</button>
             <button type="button" className={item} onClick={() => { setMenu(false); void giveYear(c); }}><Crown className="h-4 w-4 text-pink-600" /> GIVE ROSE BUSINESS · 1 YEAR</button>
             {!isAdmin && <button type="button" className={item + ' text-rose-600'} onClick={() => void del()} data-testid="customer-delete"><Trash2 className="h-4 w-4" /> DELETE GMAIL</button>}
           </div>
@@ -220,7 +299,16 @@ const CustomerCard: React.FC<{
             title={`ROSE · ${(c.mode || 'not chosen').toUpperCase()}`}
             chip={yearTaken ? (c.yearly?.status === 'off' ? 'OFF' : live(c.yearly?.ends_at) ? `BUSINESS · ${daysLeft(c.yearly?.ends_at)}D LEFT` : 'ENDED') : 'FREE PLAN'} chipOn={year}
             info={`${c.blocked ? 'LOGIN BLOCKED · ' : ''}last seen ${day(c.last_seen_at)}`}>
-            <Line k="MODE" v={(c.mode || 'not chosen yet').toUpperCase()} />
+            {/* Dec 2 9:39 AM (owner): change their mode from here (Personal → Business etc.); Business can also get 1 year */}
+            <div className="space-y-1">
+              <span className="text-[11px] font-bold tracking-wide text-slate-500">MODE · tap to change</span>
+              <div className="grid grid-cols-3 gap-1.5">
+                {MODES.map((m) => (
+                  <button key={m} type="button" disabled={modeBusy} data-testid={`cust-mode-${m}`} onClick={() => void setMode(m)}
+                    className={`h-9 rounded-xl text-[11px] font-extrabold ${c.mode === m ? 'bg-pink-600 text-white' : 'border border-slate-300 bg-white text-slate-700'}`}>{m.toUpperCase()}</button>
+                ))}
+              </div>
+            </div>
             <Line k="ACCOUNT LOGIN" v={c.blocked ? 'Blocked' : 'Can sign in'} right={<Switch on={!c.blocked} busy={busy === c.id + 'login'} onChange={(v) => void flip(c, 'login', v)} testId="cust-login" />} />
             <Line k="ROSE BUSINESS" v={yearTaken ? `${c.yearly?.status === 'off' ? 'OFF' : live(c.yearly?.ends_at) ? 'Paid · 1 year' : 'Ended'} · ends ${day(c.yearly?.ends_at)}` : 'FREE PLAN (not taken)'}
               right={yearTaken && live(c.yearly?.ends_at) ? <Switch on={c.yearly?.status !== 'off'} busy={busy === c.id + 'yearly'} onChange={(v) => void flip(c, 'yearly', v)} testId="cust-yearly" /> : undefined} />
@@ -248,7 +336,7 @@ const CustomerCard: React.FC<{
               <Line key={s.id} k="SHOP" v={`${s.name} · ${s.domain || s.slug + '.myrosebd.com'} · ${s.suspended ? 'OFF' : s.published ? 'LIVE' : 'DRAFT'}`} />
             ))}
             {c.stores.length > 0 && <Line k="WEBSITE ON/OFF" v={webOn ? 'Open for buyers' : 'Closed'} right={<Switch on={webOn} busy={busy === c.id + 'website'} onChange={(v) => void flip(c, 'website', v)} testId="cust-website" />} />}
-            <button type="button" onClick={onOpenWebsitePlans} className="h-10 w-full rounded-xl bg-blue-600 text-[11.5px] font-extrabold text-white">GIVE / CHANGE WEBSITE PLAN</button>
+            <GiveWebsite c={c} onDone={reload} />
           </PlanBar>
           {/* 3 · AI (API): free own key or ROSE PREMIUM (server key + credits) */}
           <PlanBar icon={<Sparkles className="h-6 w-6" />} color="#7c3aed" testId="cust-credits-bar"
