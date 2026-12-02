@@ -126,3 +126,7 @@ Each feature lives in its own file, so changing one never breaks another.
 ## PERSONAL / STUDENT · WEBSITE BARS ONLY WITH A WEBSITE (Dec 2 1:45 AM) 🔒
 - WorkspacePage.tsx: WEBSITE and ROSE ACCESS show for Personal / Student only when my_website_access has a row (admin gave website access) or they own a shop — then they appear by themselves.
 - Task reminders: Supabase cron rose-task-reminders → _rose_fire_task_reminders() → notifications (user_tasks.reminded_at).
+
+## READABLE TEXT IN LIGHT AND DARK (Dec 2 8:05 AM, owner sent APP UPDATE in light: WHAT'S NEW and CHECK FOR UPDATE were invisible) 🔒
+- index.css top: the dark: variant does not apply inside .adm-light (☀️ light look), like .light-zone — dark-only pale texts no longer show on white.
+- index.css end: pale pink/cyan/amber/fuchsia/violet/teal/red/sky/emerald/rose/indigo text turns strong in the light look.

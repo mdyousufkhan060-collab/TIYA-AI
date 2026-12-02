@@ -1,6 +1,6 @@
 @import "tailwindcss";
 /* .light-zone: a part of the app shown in white even though ROSE is dark (website owner's WORKSPACE) */
-@custom-variant dark (&:where(.dark, .dark *):not(:where(.light-zone, .light-zone *)));
+@custom-variant dark (&:where(.dark, .dark *):not(:where(.light-zone, .light-zone *, .adm-light, .adm-light *)));
 /* the framed phone look is only for computers with a mouse; every phone (any width, any Chrome zoom) gets the full screen */
 @custom-variant pc (@media (min-width: 481px) and (hover: hover) and (pointer: fine));
 
@@ -214,3 +214,18 @@
 /* LOCKED (owner, Dec 2 2026 1:28 AM, his website-admin screenshot): ROSE's bars are exactly the website admin's bars —
    the same .rose-bar in its white look (white bar, colour icon tile, number, NAME, tag, ›) in light and dark mode. */
 .dark .rose-grp .rg-tag{color:#e5e7eb}
+
+/* Dec 2 2026 8:05 AM (owner: "black or white, every text must be clear"): in the light look (☀️ = .adm-light, website
+   owners = .light-zone) the dark-only pale text colours turn into strong ones, so nothing is pale-on-white.
+   The dark: variant is also switched off inside .adm-light (top of this file), like .light-zone. */
+:is(.adm-light,.light-zone) :is(.text-pink-100,.text-pink-200,.text-pink-300){color:#be185d!important}
+:is(.adm-light,.light-zone) :is(.text-cyan-100,.text-cyan-200,.text-cyan-300,.text-cyan-100\/60,.text-cyan-300\/90){color:#0e7490!important}
+:is(.adm-light,.light-zone) :is(.text-amber-100,.text-amber-200){color:#b45309!important}
+:is(.adm-light,.light-zone) :is(.text-fuchsia-200,.text-fuchsia-300){color:#a21caf!important}
+:is(.adm-light,.light-zone) :is(.text-violet-200,.text-violet-300){color:#6d28d9!important}
+:is(.adm-light,.light-zone) :is(.text-teal-100,.text-teal-100\/90){color:#0f766e!important}
+:is(.adm-light,.light-zone) :is(.text-red-200,.text-red-300){color:#b91c1c!important}
+:is(.adm-light,.light-zone) :is(.text-sky-100){color:#0369a1!important}
+:is(.adm-light,.light-zone) :is(.text-emerald-200){color:#047857!important}
+:is(.adm-light,.light-zone) :is(.text-rose-100){color:#be123c!important}
+:is(.adm-light,.light-zone) :is(.text-indigo-300){color:#4338ca!important}
