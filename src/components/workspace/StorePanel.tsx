@@ -1867,7 +1867,7 @@ const AdminFrame: React.FC<{
       <div className="flex min-h-0 flex-1">
         {/* computer: the bars stay open on the left */}
         <aside className={`${sideOn ? 'lg:flex' : ''} hidden w-[270px] shrink-0 flex-col overflow-y-auto border-r border-slate-200 p-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`} style={{ background: MENU_BG }}><div className="mb-2 flex">{shopCard}</div>{side}</aside>
-        <div className="adm-body min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#05070B] px-3 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:px-8 lg:py-6">
+        <div className="adm-body min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#05070B] px-3 pt-3 pb-24 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:px-8 lg:pt-6 lg:pb-24">{/* Dec 2 2026 (owner): room at the bottom so the last box is never hidden under the demo bar */}
           <div className="mx-auto w-full max-w-[1200px]">{children}</div>
         </div>
       </div>

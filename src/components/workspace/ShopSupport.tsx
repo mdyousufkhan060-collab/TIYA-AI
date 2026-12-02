@@ -38,7 +38,7 @@ export const ShopSupport: React.FC<{ supportId?: string; onPlan?: () => void }> 
       {row('✉️', 'GMAIL', MAIL, `mailto:${MAIL}`)}
       <div className="rounded-xl border border-pink-400/30 bg-[#11151E] p-3" data-testid="support-get-rose">
         <p className="text-[11px] font-bold tracking-[0.2em] text-pink-300">GET ROSE · AI ASSISTANT</p>
-        <p className="mt-1 text-[13px] leading-relaxed text-slate-200">ROSE বাংলায় কথা বলে আর লেখে: ফোন চালানো, কল-মেসেজ, পড়াশোনা, ব্যবসার উত্তর আর কমেন্টের রিপ্লাই। ফ্রি দিয়ে শুরু, PREMIUM-এ ভয়েস ও চ্যাট বেশি।</p>
+        <p className="mt-1 text-[13px] leading-relaxed text-slate-200">ROSE বাংলায় কথা বলে আর লেখে: ফোন চালানো, কল-মেসেজ, পড়াশোনা আর ব্যবসার প্রশ্নের উত্তর। ফ্রি দিয়ে শুরু, PREMIUM-এ ভয়েস ও চ্যাট বেশি।</p>
         <a href="https://www.myrosebd.com/app" target="_blank" rel="noreferrer" className="mt-2 flex h-10 w-full items-center justify-center rounded-lg bg-pink-600 text-[13px] font-extrabold text-white">OPEN ROSE · PLANS ↗</a>
       </div>
       <div className="rounded-xl border border-emerald-400/30 bg-[#11151E] p-3" data-testid="support-website-plans">
