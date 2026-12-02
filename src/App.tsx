@@ -2861,7 +2861,7 @@ export default function App() {
             )}
             {activeTab === 'settings' && settingsPage === 'workspace' && session?.user?.id && (
               <WorkspacePage
-                pcSplit={desktopMode}
+                pcSplit={desktopMode && PC_SIDE_LISTS} // Dec 2 2026: the PC menu holds the lists; the page alone opens on the right
                 subpage={settingsSubpage}
                 userId={session.user.id}
                 mode={isAdmin ? 'business' : profile?.account_mode ?? 'personal'}

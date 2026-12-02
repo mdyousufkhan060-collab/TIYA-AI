@@ -778,7 +778,8 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
   };
   const hubBars = (
           <div className="space-y-1.5">
-            <AdminBrandCard onOpen={() => go('brand')} />
+            {/* Dec 2 2026 11:18 (owner OK): in the PC menu / Settings › ADMIN the card is its own bar (SUPPORT › MYROSEBD.COM · CONTACT) */}
+            {!barsOnly && <AdminBrandCard onOpen={() => go('brand')} />}
             {/* LOCKED (owner, Nov 29 2:00 PM): square list in 5 groups (AdminHubList.tsx) */}
             {(() => {
               const H = HUB_ICONS;
@@ -787,7 +788,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
               });
               const AdminHubGroup = (p: { title: string; color: string; rows: HubRow[] }) => {
                 const rows = onlyTestIds ? p.rows.flatMap((r) => [r, ...(r.children || [])]).filter((r) => r.testId && onlyTestIds.includes(r.testId)).map((r) => ({ ...r, children: undefined })) : p.rows;
-                return rows.length ? <HubGroupBase {...p} rows={rows} /> : null;
+                return rows.length ? <HubGroupBase {...p} rows={rows} bare={barsOnly} /> : null;
               };
               return (
                 <>

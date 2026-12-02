@@ -161,6 +161,8 @@ export const PcMenu: React.FC<{
     if (isAdmin && adminBars) t.push({ key: 'admin', title: 'ADMIN', icon: ic(Crown), color: '#d97706', custom: adminBars, customCount: 13 });
     t.push({
       key: 'help', title: 'SUPPORT · POLICY · PLAN', icon: ic(LifeBuoy), color: '#0f766e', children: [
+        // Dec 2 2026 11:18 (owner OK): the MYROSEBD.COM card is its own bar here, the same for admin and customers
+        { key: 'ws:rose_support', title: 'MYROSEBD.COM · CONTACT', icon: ic(Globe), color: '#0d9488', onPick: () => onWorkspace('rose_support') },
         st('help_feedback', 'SUPPORT · HELP', LifeBuoy, '#0f766e'),
         { key: 'policy', title: 'POLICIES', icon: ic(FileText), color: '#475569', onPick: () => window.open('/policies.html', '_blank', 'noopener') },
         st('premium', 'MY PLAN', Crown, '#ca8a04'),

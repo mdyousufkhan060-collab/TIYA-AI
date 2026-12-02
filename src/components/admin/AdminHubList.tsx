@@ -87,7 +87,16 @@ function OneRow({ r, big }: { r: HubRow; big?: 'up' | 'down' }) {
   );
 }
 
-export function AdminHubGroup({ title, color, rows }: { title: string; color: string; rows: HubRow[] }) {
+export function AdminHubGroup({ title, color, rows, bare = false }: { title: string; color: string; rows: HubRow[]; bare?: boolean }) {
+  // Dec 2 2026 (owner): inside the PC menu / Settings › ADMIN the bars come without the group titles
+  if (bare)
+    return (
+      <div className="flex flex-col gap-1.5">
+        {rows.map((r) => (
+          <Row key={r.no + r.title} r={r} />
+        ))}
+      </div>
+    );
   return (
     <section className="mt-4">
       <div className="rose-grp" style={{ ['--g' as string]: color }}>
