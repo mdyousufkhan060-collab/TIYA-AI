@@ -437,6 +437,7 @@ type View =
   | 'team'
   | 'page_inbox'
   | 'visitors'
+  | 'shop_analytics'
   | 'ext_site'
   | 'team_ideas'
   | 'grp_personal'
@@ -462,6 +463,7 @@ const TITLES: Record<View, string> = {
   team: 'TEAM LIVE',
   page_inbox: 'PAGE INBOX · LIVE',
   visitors: 'VISITORS',
+  shop_analytics: 'SHOP ANALYTICS',
   ext_site: 'CONNECT MY WEBSITE',
   team_ideas: 'TEAM IDEAS',
   grp_personal: 'PERSONAL',
@@ -1280,6 +1282,8 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
   else if (view === 'page_inbox') body = <PageInbox userId={userId} onOpenRules={() => setView('biz_ai')} />;
   // LOCKED (Nov 30): VISITORS (approved mockup) — the shop's visitor board, same page as WEBSITE ADMIN → VISITORS
   else if (view === 'visitors') body = <StorePanel userId={userId} startTab="visitors" />;
+  // Dec 2 2026 (owner OK): BUSINESS › 01 SHOP ANALYTICS = the shop admin's own home dashboard, inside ROSE
+  else if (view === 'shop_analytics') body = <StorePanel userId={userId} startTab="dashboard" />;
   // Nov 30 (owner): a website made elsewhere joins ROSE with one line of code (premium/ConnectSites.tsx)
   else if (view === 'ext_site') body = <ConnectMySite />;
   // LOCKED (Nov 30): TEAM IDEAS (approved mockup) — the team's ideas 2–3 times a day, YES / LATER / NO (TeamIdeas.tsx)

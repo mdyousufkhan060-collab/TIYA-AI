@@ -172,3 +172,7 @@ Each feature lives in its own file, so changing one never breaks another.
 ## ORDER SHIELD new layout + CHECK A CUSTOMER (owner OK Dec 2 2026, 13:16) — LOCKED
 - OrderShieldTab.tsx: CHECK A CUSTOMER (ShieldLookup.tsx) → TODAY numbers → bars 01 SHIELD ON/OFF, 02 ROBOTS & REPEAT ORDERS, 03 RISK CHECKS, 04 WHEN RISKY, 05 SMS ACCOUNT, 06 RISKY ORDERS, 07 BLOCK LIST (closed at start, open under themselves). Same settings/rules; store-shield untouched.
 - CHECK: edge function shield-lookup + RPC shield_lookup (counts only). Courier: shop's Steadfast keys, else ROSE central keys STEADFAST_API_KEY / STEADFAST_SECRET_KEY (owner sets them himself as Supabase secrets).
+
+## SHOP ANALYTICS bar + PC page fills to the chat (owner OK Dec 2 2026, 13:25) — LOCKED
+- BUSINESS › SHOP ANALYTICS (first bar, both BUSINESS trees in PcMenu.tsx = PC + phone) → WorkspacePage view 'shop_analytics' → StorePanel startTab="dashboard" (the shop admin's own home dashboard). "‹ SHOP NAME" opens the full website admin.
+- src/lib/pcZoomFill.ts: the 88% PC page is widened when an older Chrome leaves a black gap beside the chat.

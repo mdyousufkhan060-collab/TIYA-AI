@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { startPcZoomFill } from './lib/pcZoomFill';
 import { createPortal } from 'react-dom';
 import { Session } from '@supabase/supabase-js';
 import { supabase } from './lib/supabase';
@@ -2241,6 +2242,8 @@ export default function App() {
     profileLoaded &&
     !needsOnboarding &&
     !needsAgeCheck;
+  // Dec 2 2026 13:25 (owner OK): the 88% PC page fills its column up to the chat (src/lib/pcZoomFill.ts)
+  useEffect(() => (desktopMode ? startPcZoomFill() : undefined), [desktopMode]);
   const pcSetRestored = useRef(false);
   // Dec 2 2026: a refreshed PC that was on an admin page opens it again (admins only)
   useEffect(() => {

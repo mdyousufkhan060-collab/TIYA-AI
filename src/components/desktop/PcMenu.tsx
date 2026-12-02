@@ -140,6 +140,7 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
       t.push({
         key: 'biz', title: 'BUSINESS', icon: ic(Briefcase), color: '#ea580c', children: [
           ...(syncLine ? [{ key: 'biz:sync', title: '', color: '#059669', line: syncLine } as PcNode] : []),
+          ws('shop_analytics', 'SHOP ANALYTICS', BarChart3, '#059669'),
           { key: 'ws:store', title: 'MY WEBSITE', icon: ic(Store), color: '#0d9488', onPick: onWebsite },
           ws('domain', 'DOMAIN · DNS', Globe, '#0891b2'),
           ws('faqs', 'FAQ', HelpCircle, '#0891b2'),
@@ -157,6 +158,7 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
     else if (showBusiness)
       t.push({
         key: 'biz', title: 'BUSINESS', icon: ic(Briefcase), color: '#ea580c', children: [
+          ws('shop_analytics', 'SHOP ANALYTICS', BarChart3, '#059669'),
           { key: 'ws:store', title: 'MY WEBSITE', icon: ic(Store), color: '#0d9488', onPick: onWebsite },
           ws('domain', 'DOMAIN · DNS', Globe, '#0891b2'),
           {
