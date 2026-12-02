@@ -245,3 +245,10 @@ Each feature lives in its own file, so changing one never breaks another.
   #/account/settings: profile, MY DETAILS, Language, Notifications, Policies, Log out. #/account/trk/<no>: timeline,
   courier live link (Steadfast / Pathao / RedX), invoice, message the shop. Top-bar Google button removed.
   Phone search = a line under the logo, not a second box.
+
+## Middle offer button, offer banners, straight name (owner OK, Dec 2 2026 17:35)
+- public/demos/store.html: shop name straight, letters as typed; logo max 40px then a small gap. Bottom bar: when
+  products have 10%+ off, a round picture of one (with "-x% OFF") sits in the middle, inside the bar (not raised),
+  changing every 3 s; tap = OFFERS. Offer banners full width on phones and computers, turning every 3.5 s.
+- src/components/workspace/OfferBannersBox.tsx: OFFER BANNERS inside HOMEPAGE, BANNERS & DESIGN (same list as
+  OFFERS & COUPONS, stores.offer_banners).

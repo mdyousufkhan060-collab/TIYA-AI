@@ -208,6 +208,12 @@
   .look2 .f2 .addr { border-top: 1px solid #1f2937; margin-top: 16px; padding-top: 12px; color: #9ca3af; font-size: 12.5px; }
   .look2 .f2 .addr + .copy { border-top: 0; margin-top: 4px; padding-top: 0; }
   nav.bottom .in { grid-template-columns: repeat(4, 1fr) !important; }
+  nav.bottom .in.has5 { grid-template-columns: repeat(5, 1fr) !important; }
+  nav.bottom a.ofb2 { justify-content: flex-end; gap: 2px; }
+  nav.bottom .obub { width: 40px; height: 40px; border-radius: 50% !important; overflow: hidden; border: 2.5px solid #e11d48; background: #fff; display: grid; place-items: center; font-size: 22px; transition: opacity .2s; }
+  nav.bottom .obub img { width: 100%; height: 100%; object-fit: cover; } nav.bottom .obub.fade { opacity: 0; }
+  nav.bottom a.ofb2 b { background: #e11d48; color: #fff; font-size: 10px; font-weight: 900; padding: 1px 6px; border-radius: 8px !important; white-space: nowrap; line-height: 1.4; }
+  @media (min-width: 761px) { nav.bottom .obub { width: 46px; height: 46px; } }
   /* Dec 2 2026 12:18 (owner): LOOK 2 — every round shape on the whole shop becomes square */
   .look2 *, .look2 *::before, .look2 *::after { border-radius: 0 !important; }
   footer { background: #0f172a; color: #cbd5e1; padding: 26px 0 110px; font-size: 13px; }
@@ -276,7 +282,8 @@
   .ob { position: relative; flex: 0 0 100%; scroll-snap-align: start; border-radius: 16px; overflow: hidden; aspect-ratio: 8/3; background: #f1f5f9; display: block; }
   .ob img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .ob span { position: absolute; left: 10px; bottom: 10px; background: rgba(0,0,0,.6); color: #fff; font-weight: 800; font-size: 14px; padding: 5px 10px; border-radius: 8px; max-width: 85%; }
-  @media (min-width: 900px) { .ob { flex-basis: calc(50% - 5px); } }
+  /* Dec 2 2026 17:35 (owner): offer banners full width on phones and computers, turning one after another */
+  .obs { gap: 0 !important; } .ob { border-radius: 0 !important; } @media (min-width: 761px) { .ob { aspect-ratio: 16/5; } }
   .cardpick { display: grid; gap: 6px; margin: 8px 0; } .cardpick label { display: flex; align-items: center; gap: 8px; border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; background: #fff; font-weight: 600; } .cardpick small { color: #64748b; font-weight: 400; margin-left: auto; }
   .ofchips { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-bottom: 12px; } .ofchips::-webkit-scrollbar { display: none; }
   .ofchips button { flex: none; border: 1.5px solid #e5e7eb; background: #fff; border-radius: 999px; padding: 7px 14px; font-weight: 700; font-size: 13px; color: #334155; } .ofchips button.on { background: var(--c); border-color: var(--c); color: #fff; }
@@ -999,12 +1006,28 @@ function start(S, P, liveId) {
     '<div><h4>Help</h4><p><a href="#/page/about">About us</a></p><p><a href="#/page/contact">Contact</a></p><p><a href="#/page/return">Return policy</a></p><p><a href="#/page/privacy">Privacy</a></p><p><a href="#/page/terms">Terms</a></p></div>' +
     '<div><a href="#" class="made-rose" onclick="roseInfo();return false" style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#94a3b8"><img src="/tiya-home.jpg?v=3" alt="" style="width:20px;height:20px;border-radius:99px;object-fit:cover;object-position:center 30%">Made with ROSE · myrosebd.com</a><a href="https://www.myrosebd.com/policies.html" target="_blank" rel="noopener" style="display:block;margin-top:10px;font-size:11px;color:#94a3b8">Privacy · Terms · Refund</a><h4 style="margin-top:12px">Get the app</h4><span class="store-btn">▶ Google Play</span></div><div class="payrow"><span class="pl">We accept</span><div class="paylogos">' + ['bkash', 'nagad', 'rocket', 'visa', 'mastercard', 'cod'].map(function (k) { return '<span title="' + k + '">' + window.ROSE_LOGO(k, 18, true) + '</span>'; }).join('') + '</div>';
 
+  var navOfK = 0, navOfT = null;
+  function navOfTick() {
+    clearInterval(navOfT);
+    navOfT = setInterval(function () {
+      var pc = document.getElementById('navOfPic'), tg = document.getElementById('navOfTag'); if (!pc) return;
+      var L = P.filter(function (p) { return off(p) >= 10 && (p.img || p.e); }).sort(function (a, b) { return off(b) - off(a); }).slice(0, 15); if (L.length < 2) return;
+      navOfK = (navOfK + 1) % L.length; var q = L[navOfK];
+      pc.classList.add('fade'); setTimeout(function () { pc.innerHTML = q.img ? '<img src="' + esc(q.img) + '" alt="" onerror="this.outerHTML=\'' + q.e + '\'">' : q.e; tg.textContent = '-' + off(q) + '% OFF'; pc.classList.remove('fade'); }, 200);
+    }, 3000);
+  }
+  setTimeout(navOfTick, 500);
   function renderNav() {
     var h = location.hash || '#/';
     var c = st.cart.reduce(function (a, x) { return a + x.q; }, 0);
     var items = [['#/', IC.home, t('home')], ['#/categories', IC.grid, t('categories')], ['#/cart', IC.cart, t('cart')], ['#/account', IC.user, t('account')]]; // Dec 2 2026 16:38 (owner): no Offers tab
-    document.getElementById('nav').innerHTML = '<div class="in">' + items.map(function (it) {
+    // LOCKED (owner OK, Dec 2 2026 17:35): products with 10%+ off show in the middle of the bar (inside it, not above),
+    // a new one every 3 s; tap opens OFFERS. No such product = the four buttons only.
+    var OFS = P.filter(function (p) { return off(p) >= 10 && (p.img || p.e); }).sort(function (a, b) { return off(b) - off(a); }).slice(0, 15);
+    if (OFS.length) items.splice(2, 0, ['#/offers', '', '']);
+    document.getElementById('nav').innerHTML = '<div class="in' + (OFS.length ? ' has5' : '') + '">' + items.map(function (it) {
       var on = it[0] === '#/' ? (h === '#/' || h === '#' || h === '') : h.indexOf(it[0]) === 0;
+      if (it[0] === '#/offers') { var q = OFS[(navOfK || 0) % OFS.length]; return '<a href="#/offers" class="ofb2' + (on ? ' on' : '') + '" aria-label="Offers"><span class="obub" id="navOfPic">' + (q.img ? '<img src="' + esc(q.img) + '" alt="" onerror="this.outerHTML=\'' + q.e + '\'">' : q.e) + '</span><b id="navOfTag">-' + off(q) + '% OFF</b></a>'; }
       if (it[0] === '#/offers') return '<a href="#/offers" class="mid' + (on ? ' on' : '') + '"><span class="mi">' + it[1] + '</span>' + it[2] + '</a>';
       return '<a href="' + it[0] + '" class="' + (on ? 'on' : '') + '">' + it[1] + it[2] + (it[0] === '#/cart' && c ? '<i>' + c + '</i>' : '') + '</a>';
     }).join('') + '</div>';
@@ -2200,6 +2223,7 @@ function start(S, P, liveId) {
     bindMore();
     if (h.indexOf('/p/') === 0 && P[+h.slice(3)]) bindProduct(+h.slice(3));
     if (h === '/checkout' && st.cart.length) bindCheckout();
+    clearInterval(window.__obT); if (h === '/offers') { var obs = document.querySelector('.obs'); if (obs && obs.children.length > 1) window.__obT = setInterval(function () { if (!document.body.contains(obs)) return clearInterval(window.__obT); var w = obs.clientWidth, n = Math.round(obs.scrollLeft / w) + 1; obs.scrollTo({ left: (n >= obs.children.length ? 0 : n) * w, behavior: 'smooth' }); }, 3500); }
   };
   window.toast = toast;
   document.addEventListener('gesturestart', function (e) { if (!document.getElementById('zoomV')) e.preventDefault(); });

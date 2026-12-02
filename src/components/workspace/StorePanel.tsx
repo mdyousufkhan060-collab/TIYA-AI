@@ -9,6 +9,7 @@ import { HScroll } from '../ui/HScroll';
 import { applyAdminStudio, type AdminStudio } from '../../lib/adminStudio';
 import { StorePolicies } from './StorePolicies';
 import { SizeKg, VideoLinks } from './ProductVideosSizes';
+import { OfferBannersBox } from './OfferBannersBox';
 import { AdminMenuBar, AdminMenuHead, AdminMenuSearch, AdminMenuShop, MENU_BG, menuBtn } from './AdminMenuBars';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ChevronRight, ExternalLink, Loader2, Menu, Moon, Plus, Sun, Trash2, X } from 'lucide-react';
@@ -3762,6 +3763,8 @@ const DesignTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, onS
       </div>
       <button type="button" onClick={() => void save()} className={btn + ' w-full'}>SAVE</button>
       {msg && <p className="px-1 text-[12px] text-teal-200">{msg}</p>}
+      {/* Dec 2 2026 (owner OK): OFFER BANNERS here too — same list as OFFERS & COUPONS; own file */}
+      <OfferBannersBox storeId={store.id} value={store.offer_banners} upload={uploadImage} />
     </div>
   );
 };
