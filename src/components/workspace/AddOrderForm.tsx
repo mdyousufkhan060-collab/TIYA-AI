@@ -1,13 +1,16 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Loader2, Minus, Plus, Search, Trash2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowLeft, Loader2, Minus, Plus, Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { AddOrderPicker, type PickP } from './AddOrderPicker';
 
 /**
  * ADD ORDER (store admin › Orders): the owner or staff types an order that came by phone, Messenger or in the shop.
  * Own file, so the rest of the admin never breaks. The server (admin_add_store_order) takes the prices from the
  * products and the delivery charge from the shop's settings, exactly like website orders; the order starts as NEW.
+ * Dec 2 2026 13:54 (owner OK, demo): NEW ORDER like the checkout — phone first (courier check shows at once), then name,
+ * address, district / area; PRODUCTS only through ＋ ADD PRODUCT (AddOrderPicker.tsx: every product, how many, size/colour).
  */
-type P = { id: string; name: string; price: number; stock: number; emoji: string; images: string[]; options: string[]; options_label: string; active: boolean };
+type P = PickP;
 type Line = { p: P; q: number; opt: string };
 type StoreLite = { id: string; delivery_inside: number; delivery_outside: number; pay_numbers?: Record<string, string> };
 
@@ -19,7 +22,6 @@ const chip = (on: boolean) => `rounded-full border px-3 py-1.5 text-[11.5px] fon
 
 export const AddOrderForm: React.FC<{ store: StoreLite; onClose: () => void; onSaved: (no: number) => void }> = ({ store, onClose, onSaved }) => {
   const [prods, setProds] = useState<P[]>([]);
-  const [q, setQ] = useState('');
   const [lines, setLines] = useState<Line[]>([]);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -34,21 +36,35 @@ export const AddOrderForm: React.FC<{ store: StoreLite; onClose: () => void; onS
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
+  const [picking, setPicking] = useState(false);
+  const [check, setCheck] = useState<{ text: string; tone: string } | null>(null);
 
   useEffect(() => {
-    void supabase.from('store_products').select('id,name,price,stock,emoji,images,options,options_label,active').eq('store_id', store.id).order('sort').then(({ data }) => setProds((data as P[]) || []));
+    void supabase.from('store_products').select('id,name,price,stock,emoji,images,options,options_label,active,category_id').eq('store_id', store.id).order('sort').then(({ data }) => setProds((data as P[]) || []));
   }, [store.id]);
 
-  const found = useMemo(() => {
-    const t = q.trim().toLowerCase();
-    if (!t) return [];
-    return prods.filter((p) => p.name.toLowerCase().includes(t)).slice(0, 8);
-  }, [q, prods]);
+  // the same courier / ROSE-shops check as ORDER SHIELD › CHECK A CUSTOMER, as soon as the phone is complete
+  useEffect(() => {
+    if (!/^01[3-9]\d{8}$/.test(phone)) { setCheck(null); return; }
+    let live = true;
+    setCheck({ text: 'Checking this number…', tone: 'text-slate-400' });
+    void supabase.functions.invoke('shield-lookup', { body: { store_id: store.id, phone } }).then(({ data }) => {
+      if (!live) return;
+      const r = (data || {}) as { ok?: boolean; courier?: { source: string; total?: number; delivered?: number; cancelled?: number; failed?: boolean }; network?: { orders: number; delivered: number; returned: number; warned?: boolean }; shop?: { orders: number; blocked?: boolean } };
+      if (!r.ok) { setCheck(null); return; }
+      const c = r.courier;
+      const parts: string[] = [];
+      let bad = false;
+      if (c && c.source !== 'none' && !c.failed && (c.total || 0) > 0) { parts.push(`Courier ${c.delivered || 0} delivered · ${c.cancelled || 0} returned`); bad = bad || (c.delivered || 0) * 100 < 60 * (c.total || 1); }
+      if (r.network?.warned) { parts.push('blocked by another ROSE shop'); bad = true; }
+      else if (r.network && r.network.orders > 0) parts.push(`ROSE shops ${r.network.delivered} delivered · ${r.network.returned} returned`);
+      if (r.shop?.blocked) { parts.push('blocked in this shop'); bad = true; }
+      else if (r.shop && r.shop.orders > 0) parts.push(`${r.shop.orders} order${r.shop.orders > 1 ? 's' : ''} here before`);
+      setCheck({ text: parts.length ? parts.join(' · ') : 'New customer — no history yet', tone: bad ? 'text-rose-300' : parts.length ? 'text-emerald-300' : 'text-slate-400' });
+    });
+    return () => { live = false; };
+  }, [phone, store.id]);
 
-  const add = (p: P) => {
-    setLines((l) => (l.some((x) => x.p.id === p.id) ? l.map((x) => (x.p.id === p.id ? { ...x, q: x.q + 1 } : x)) : [...l, { p, q: 1, opt: p.options?.[0] || '' }]));
-    setQ('');
-  };
   const sub = lines.reduce((a, l) => a + Number(l.p.price) * l.q, 0);
   // shown here as a guide; the server works out the exact charge (weight based) when it saves
   const del = where === 'pickup' ? 0 : where === 'outside' ? Number(store.delivery_outside || 0) : Number(store.delivery_inside || 0);
@@ -71,17 +87,39 @@ export const AddOrderForm: React.FC<{ store: StoreLite; onClose: () => void; onS
     onSaved(Number((data as { order_no?: number } | null)?.order_no || 0));
   };
 
+  if (picking)
+    return (
+      <AddOrderPicker
+        storeId={store.id}
+        prods={prods}
+        onBack={() => setPicking(false)}
+        onAdd={(more) => {
+          setLines((l) => {
+            const n = [...l];
+            more.forEach((m) => {
+              const i = n.findIndex((x) => x.p.id === m.p.id && x.opt === m.opt);
+              if (i >= 0) n[i] = { ...n[i], q: n[i].q + m.q };
+              else n.push(m);
+            });
+            return n;
+          });
+          setPicking(false);
+        }}
+      />
+    );
+
   return (
     <div className="space-y-2">
       <button type="button" onClick={onClose} className="flex items-center gap-1 px-1 text-[11px] font-bold tracking-wider text-teal-400">
         <ArrowLeft className="h-3.5 w-3.5" /> ORDERS
       </button>
-      <p className="px-1 text-[15px] font-extrabold text-white">ADD ORDER</p>
+      <p className="px-1 text-[15px] font-extrabold text-white">NEW ORDER</p>
 
       <div className={box + ' space-y-2'}>
         <p className={cap}>CUSTOMER</p>
-        <input className={input} value={name} onChange={(e) => setName(e.target.value)} placeholder="Customer name" />
         <input className={input} value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 11))} inputMode="numeric" placeholder="Phone 01XXXXXXXXX" />
+        {check && <p className={`px-1 text-[11.5px] font-bold ${check.tone}`} data-testid="add-order-check">{check.text}</p>}
+        <input className={input} value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" />
         <div className="grid grid-cols-2 gap-2">
           <input className={input} value={district} onChange={(e) => setDistrict(e.target.value)} placeholder="District" />
           <input className={input} value={area} onChange={(e) => setArea(e.target.value)} placeholder="Area / upazila" />
@@ -91,27 +129,9 @@ export const AddOrderForm: React.FC<{ store: StoreLite; onClose: () => void; onS
 
       <div className={box + ' space-y-2'}>
         <p className={cap}>PRODUCTS</p>
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
-          <input className={input + ' pl-9'} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search product by name…" />
-        </div>
-        {found.length > 0 && (
-          <div className="space-y-1">
-            {found.map((p) => (
-              <button key={p.id} type="button" onClick={() => add(p)} className="flex w-full items-center gap-2 rounded-lg border border-white/10 bg-black/30 p-2 text-left">
-                {p.images?.[0]?.startsWith('http') ? <img src={p.images[0]} alt="" className="h-9 w-9 rounded-md object-cover" /> : <span className="grid h-9 w-9 place-items-center rounded-md bg-white/10 text-lg">{p.emoji || '📦'}</span>}
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[12.5px] font-bold text-white">{p.name}</span>
-                  <span className="block text-[11px] text-slate-400">{tk(p.price)} · stock {p.stock}{p.active ? '' : ' · hidden'}</span>
-                </span>
-                <Plus className="h-4 w-4 text-teal-300" />
-              </button>
-            ))}
-          </div>
-        )}
-        {q.trim() && !found.length && <p className="text-[11.5px] text-slate-500">No product with this name.</p>}
+        {!lines.length && <p className="text-[11.5px] text-slate-500">No product yet — an order needs at least one.</p>}
         {lines.map((l, i) => (
-          <div key={l.p.id} className="space-y-1.5 rounded-lg border border-teal-400/30 bg-teal-500/5 p-2">
+          <div key={l.p.id + l.opt + i} className="space-y-1.5 rounded-lg border border-teal-400/30 bg-teal-500/5 p-2">
             <div className="flex items-center gap-2">
               <span className="min-w-0 flex-1 truncate text-[12.5px] font-bold text-white">{l.p.name}</span>
               <button type="button" aria-label="Less" onClick={() => setLines((x) => x.map((y, j) => (j === i ? { ...y, q: Math.max(1, y.q - 1) } : y)))} className="grid h-7 w-7 place-items-center rounded-md border border-white/15 text-white"><Minus className="h-3.5 w-3.5" /></button>
@@ -129,6 +149,7 @@ export const AddOrderForm: React.FC<{ store: StoreLite; onClose: () => void; onS
             <p className="text-right text-[11.5px] text-slate-300">{tk(l.p.price)} × {l.q} = <b className="text-white">{tk(Number(l.p.price) * l.q)}</b></p>
           </div>
         ))}
+        <button type="button" onClick={() => setPicking(true)} data-testid="add-order-product" className="h-10 w-full border border-dashed border-emerald-500 text-[12px] font-extrabold tracking-wide text-emerald-400">＋ ADD PRODUCT</button>
       </div>
 
       <div className={box + ' space-y-2'}>
@@ -164,7 +185,7 @@ export const AddOrderForm: React.FC<{ store: StoreLite; onClose: () => void; onS
 
       {msg && <p className="px-1 text-[12px] text-rose-300">{msg}</p>}
       <button type="button" onClick={() => void save()} disabled={busy} className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-teal-600 text-[13px] font-bold text-white disabled:opacity-60">
-        {busy && <Loader2 className="h-4 w-4 animate-spin" />} SAVE ORDER
+        {busy && <Loader2 className="h-4 w-4 animate-spin" />} CREATE ORDER
       </button>
     </div>
   );

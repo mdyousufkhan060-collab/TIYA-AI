@@ -185,3 +185,8 @@ Each feature lives in its own file, so changing one never breaks another.
 - AdminMenuBars.tsx: navy side menu (MENU_BG #1b3a6b), Search menu, group headings, plain rows (icon + full name + small tag), active = light-blue row + green text.
 - StorePanel.tsx AdminFrame: GROUPS (ORDER MANAGEMENT, PRODUCT MANAGEMENT, WEBSITE, MONEY & DELIVERY, TEAM, MORE, HELP). Same in demo, live shops, inside ROSE.
 - index.css: .rose-adm * { border-radius: 0 } — square corners everywhere in every shop admin.
+
+## ORDERS list + NEW ORDER (＋) (owner OK Dec 2 2026, 13:54) — LOCKED
+- OrdersTab (StorePanel.tsx): ORDERS title + green ＋ (new order), search (no / name / phone), status colours, card: #no · name, items · payment · time, total, ✍ ADMIN ORDER (note starts "Added by admin").
+- AddOrderForm.tsx: NEW ORDER — phone first with the courier / ROSE-shops check (shield-lookup), name, address, district / area; products only through ＋ ADD PRODUCT.
+- AddOrderPicker.tsx: all products (search, category tabs, picture, price, stock, OUT), how many, size / colour, ADD n PRODUCTS. Server: admin_add_store_order (unchanged).

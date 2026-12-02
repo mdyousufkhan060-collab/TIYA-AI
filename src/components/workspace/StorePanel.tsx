@@ -1090,6 +1090,7 @@ const OrdersTab: React.FC<{ store: Store; readOnly?: boolean }> = ({ store, read
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState('');
   const [adding, setAdding] = useState(false);
+  const [find, setFind] = useState('');
   const ps = (store.print_settings || {}) as PrintSettings;
   const load = useCallback(async () => {
     const { data } = await supabase.from('store_orders').select('*').eq('store_id', store.id).order('created_at', { ascending: false }).limit(200);
@@ -1129,9 +1130,12 @@ const OrdersTab: React.FC<{ store: Store; readOnly?: boolean }> = ({ store, read
   const print = (kind: 'sticker' | 'invoice', list: Order[]) => { const e = printOrders(kind, list, ps, store); if (e) setMsg(e); };
 
   if (loading) return <p className="text-xs text-slate-400">Loading…</p>;
-  if (!orders.length) return <div className={box}><p className="text-[12px] text-slate-300">No orders yet. Share your store link to get orders.</p></div>;
   const today = orders.filter((o) => new Date(o.created_at).toDateString() === new Date().toDateString());
-  const list = orders.filter((o) => filter === 'all' || o.status === filter);
+  const ft = find.trim().toLowerCase();
+  const list = orders.filter((o) => (filter === 'all' || o.status === filter) && (!ft || `#${o.order_no} ${o.order_no} ${o.customer_name} ${o.phone}`.toLowerCase().includes(ft)));
+  // Dec 2 2026 13:54 (owner OK, demo): one colour per status; orders typed in the admin carry ✍ ADMIN ORDER
+  const ST_COLOR: Record<string, string> = { new: '#2563eb', confirmed: '#d97706', packed: '#0891b2', shipped: '#7c3aed', sent: '#7c3aed', delivered: '#059669', returned: '#be123c', cancelled: '#64748b' };
+  const ago = (t: string) => { const m = Math.round((Date.now() - new Date(t).getTime()) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : new Date(t).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }); };
   const openOnes = orders.filter((o) => ['new', 'confirmed', 'packed'].includes(o.status));
 
   if (edit) {
@@ -1182,11 +1186,15 @@ const OrdersTab: React.FC<{ store: Store; readOnly?: boolean }> = ({ store, read
 
   return (
     <div className="space-y-2">
-      {!readOnly && (
-        <button type="button" onClick={() => { setMsg(''); setAdding(true); }} data-testid="store-add-order" className={btn + ' w-full'}>
-          <Plus className="h-4 w-4" /> ADD ORDER
-        </button>
-      )}
+      <div className="flex items-center gap-2">
+        <p className="flex-1 px-1 text-[15px] font-extrabold tracking-wide text-white">ORDERS</p>
+        {!readOnly && (
+          <button type="button" aria-label="New order" title="New order" onClick={() => { setMsg(''); setAdding(true); }} data-testid="store-add-order" className="grid h-10 w-10 place-items-center bg-emerald-600 text-white">
+            <Plus className="h-5 w-5" />
+          </button>
+        )}
+      </div>
+      {!orders.length && <div className={box}><p className="text-[12px] text-slate-300">No orders yet. Share your store link to get orders{readOnly ? '' : ', or tap ＋ to add one'}.</p></div>}
       <div className={box + ' grid grid-cols-2 gap-2 text-center'}>
         <div><p className="text-lg font-bold text-white">{today.length}</p><p className="text-[10.5px] text-slate-400">ORDERS TODAY</p></div>
         <div><p className="text-lg font-bold text-white">{tk(today.reduce((a, o) => a + Number(o.total), 0))}</p><p className="text-[10.5px] text-slate-400">SALES TODAY</p></div>
@@ -1215,12 +1223,17 @@ const OrdersTab: React.FC<{ store: Store; readOnly?: boolean }> = ({ store, read
         </div>
       )}
       {msg && <p className="px-1 text-[12px] text-teal-200">{msg}</p>}
+      {orders.length > 0 && <input className={input} value={find} onChange={(e) => setFind(e.target.value)} placeholder="🔍 Order no, name, phone…" data-testid="orders-search" />}
       {list.map((o) => (
         <div key={o.id} className={box + ' space-y-1'}>
           <button type="button" className="flex w-full items-center justify-between text-left" onClick={() => setOpen(open === o.id ? '' : o.id)}>
-            <p className="text-[12.5px] font-bold text-white">#{o.order_no} · {tk(Number(o.total))}</p>
-            <span className="rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-bold text-slate-200">{o.status.toUpperCase()}</span>
+            <p className="min-w-0 truncate text-[13px] font-bold text-white">#{o.order_no} · {o.customer_name}</p>
+            <span className="shrink-0 px-2 py-0.5 text-[10px] font-bold text-white" style={{ background: ST_COLOR[o.status] || '#475569' }}>{o.status.toUpperCase()}</span>
           </button>
+          <div className="flex items-center justify-between gap-2">
+            <p className="min-w-0 truncate text-[11px] text-slate-400">{o.items.reduce((a, i) => a + Number(i.q || 0), 0)} item{o.items.reduce((a, i) => a + Number(i.q || 0), 0) === 1 ? '' : 's'} · {o.payment_method.toUpperCase()} · {ago(o.created_at)}{/^Added by admin/i.test(o.note || '') ? ' · ✍ ADMIN ORDER' : ''}</p>
+            <p className="shrink-0 text-[14px] font-extrabold text-white">{tk(Number(o.total))}</p>
+          </div>
           <p className="text-[11.5px] text-slate-300">{o.customer_name} · <a className="text-teal-300" href={`tel:${o.phone}`}>{o.phone}</a></p>
           <p className="text-[11px] text-slate-400">{[o.address, o.upazila, o.district, o.division].filter(Boolean).join(', ')} ({o.area})</p>
           <p className="text-[11px] text-slate-300">{o.items.map((i) => `${i.name}${i.opt ? ` (${i.opt})` : ''} ×${i.q}`).join(', ')}{Number(o.weight_kg) > 0 ? ` · ⚖️ ${kgText(Number(o.weight_kg))}` : ''}</p>
