@@ -6,7 +6,7 @@
  * Search: Gmail, name, phone, order no, support ID, shop link. Server: admin_customers / admin_customer_switch.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ChevronDown, ChevronRight, Loader2, Search } from 'lucide-react';
+import { ChevronDown, ChevronRight, Crown, Globe, Loader2, LogIn, Menu, Search, Sparkles, Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 
 export const VOICE_RATE_TK = 1.1; // owner, Dec 2 2026
@@ -115,6 +115,129 @@ const GiveCredits: React.FC<{ c: Cust; plans: Plan[]; onDone: () => void }> = ({
   );
 };
 
+/** the Gmail's picture; a broken picture falls back to the first letter (Dec 2: some logos did not show) */
+const Avatar: React.FC<{ src: string; letter: string; size?: number }> = ({ src, letter, size = 48 }) => {
+  const [bad, setBad] = useState(false);
+  if (src && !bad) return <img src={src} alt="" referrerPolicy="no-referrer" onError={() => setBad(true)} style={{ width: size, height: size }} className="shrink-0 rounded-full bg-white object-cover ring-2 ring-slate-200" />;
+  return <span style={{ width: size, height: size }} className="grid shrink-0 place-items-center rounded-full bg-blue-600 text-lg font-extrabold text-white">{letter}</span>;
+};
+
+/** a plan bar under the Gmail: same look as the Gmail bar; tap = open its details; only shown when the plan is taken */
+const PlanBar: React.FC<{ icon: React.ReactNode; color: string; title: string; info: string; right?: React.ReactNode; children?: React.ReactNode; testId?: string }> = ({ icon, color, title, info, right, children, testId }) => {
+  const [o, setO] = useState(false);
+  return (
+    <div>
+      <div className={`flex items-center gap-3 rounded-2xl border-2 bg-white p-2.5 shadow-[0_3px_10px_rgba(15,23,42,.06)] ${o ? 'border-slate-400' : 'border-slate-100'}`} data-testid={testId}>
+        <button type="button" onClick={() => setO(!o)} className="flex min-w-0 flex-1 items-center gap-3 text-left" disabled={!children}>
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-white shadow-md" style={{ background: color }}>{icon}</span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[13.5px] font-extrabold tracking-wide text-slate-900">{title}</span>
+            <span className="block truncate text-[11.5px] text-slate-500">{info}</span>
+          </span>
+          {children ? (o ? <ChevronDown className="h-5 w-5 shrink-0" style={{ color }} /> : <ChevronRight className="h-5 w-5 shrink-0" style={{ color }} />) : null}
+        </button>
+        {right}
+      </div>
+      {o && children && <div className="mt-1.5 ml-4">{children}</div>}
+    </div>
+  );
+};
+
+const CustomerCard: React.FC<{
+  c: Cust; plans: Plan[]; isAdmin: boolean; open: boolean; onToggle: () => void; busy: string;
+  flip: (c: Cust, part: 'login' | 'credits' | 'website' | 'yearly', on: boolean) => Promise<void>; giveYear: (c: Cust) => Promise<void>; reload: () => void;
+  onOpenStore: (id: string) => void; onOpenRose: (email: string) => void; onOpenWebsitePlans: () => void; onDeleted: (msg: string) => void;
+}> = ({ c, plans, isAdmin, open, onToggle, busy, flip, giveYear, reload, onOpenStore, onOpenRose, onOpenWebsitePlans, onDeleted }) => {
+  const [menu, setMenu] = useState(false);
+  const [showCredits, setShowCredits] = useState(false);
+  const [delBusy, setDelBusy] = useState(false);
+  const logo = c.business?.logo || c.stores[0]?.logo || c.avatar || '';
+  const place = c.business?.city || c.stores[0]?.city || '';
+  const credits = live(c.paid_until) || c.voice_left + c.text_left > 0;
+  const web = Boolean(c.website) || c.stores.length > 0;
+  const yearTaken = Boolean(c.yearly?.ends_at);
+  const year = Boolean(c.yearly && live(c.yearly.ends_at) && c.yearly.status !== 'off');
+  const webOn = c.stores.length ? c.stores.some((s) => !s.suspended) : false;
+  const del = async () => {
+    setMenu(false);
+    const typed = window.prompt(`DELETE ${c.email} from the server and everywhere (ROSE, website, credits, chats)? This cannot be undone.\n\nType the Gmail to confirm:`);
+    if (!typed) return;
+    setDelBusy(true);
+    const { data, error } = await supabase.rpc('admin_delete_customer', { p_user: c.id, p_email_confirm: typed });
+    setDelBusy(false);
+    const d = data as { ok?: boolean; message?: string } | null;
+    if (error || !d?.ok) return window.alert(error?.message || d?.message || 'Could not delete');
+    onDeleted(`${c.email} deleted from the server.`);
+  };
+  const item = 'flex w-full items-center gap-2 px-3 py-2.5 text-left text-[12.5px] font-bold text-slate-800 hover:bg-slate-100';
+  return (
+    <div>
+      <div className={`relative flex w-full items-center gap-3 rounded-2xl border-2 bg-white p-3 shadow-[0_3px_10px_rgba(15,23,42,.06)] ${open ? 'border-pink-500 bg-pink-50' : 'border-slate-100'}`}>
+        <button type="button" onClick={onToggle} data-testid={`customer-${c.email}`} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+          <Avatar src={logo} letter={(c.email[0] || '?').toUpperCase()} />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[14px] font-extrabold text-slate-900">{c.email}</span>
+            <span className="block truncate text-[11.5px] text-slate-500">{[c.name, place, `since ${day(c.created_at)}`].filter(Boolean).join(' · ')}{c.blocked ? ' · BLOCKED' : ''}</span>
+            <span className="mt-1 flex flex-wrap gap-1">
+              {isAdmin && <span className="rounded-full bg-slate-900 px-2 py-0.5 text-[9.5px] font-extrabold text-white">ADMIN</span>}
+              {credits && <span className="rounded-full bg-violet-600 px-2 py-0.5 text-[9.5px] font-extrabold text-white">CREDITS</span>}
+              {web && <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[9.5px] font-extrabold text-white">WEBSITE</span>}
+              {year && <span className="rounded-full bg-pink-600 px-2 py-0.5 text-[9.5px] font-extrabold text-white">BUSINESS</span>}
+            </span>
+          </span>
+          {open ? <ChevronDown className="h-5 w-5 shrink-0 text-pink-600" /> : <ChevronRight className="h-5 w-5 shrink-0 text-pink-600" />}
+        </button>
+        <button type="button" onClick={() => setMenu(!menu)} aria-label="Menu" data-testid="customer-menu" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-slate-700 hover:bg-slate-100">
+          {delBusy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Menu className="h-5 w-5" />}
+        </button>
+        {menu && (
+          <div className="absolute top-14 right-2 z-20 w-56 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+            <button type="button" className={item} onClick={() => { setMenu(false); setShowCredits(true); if (!open) onToggle(); }}><Sparkles className="h-4 w-4 text-violet-600" /> GIVE AI CREDITS</button>
+            <button type="button" className={item} onClick={() => { setMenu(false); onOpenWebsitePlans(); }}><Globe className="h-4 w-4 text-blue-600" /> GIVE WEBSITE</button>
+            <button type="button" className={item} onClick={() => { setMenu(false); void giveYear(c); }}><Crown className="h-4 w-4 text-pink-600" /> GIVE ROSE BUSINESS · 1 YEAR</button>
+            {!isAdmin && <button type="button" className={item + ' text-rose-600'} onClick={() => void del()} data-testid="customer-delete"><Trash2 className="h-4 w-4" /> DELETE GMAIL</button>}
+          </div>
+        )}
+      </div>
+      {open && (
+        <div className="mt-2 ml-3 space-y-2 border-l-2 border-pink-300 pl-3">
+          <PlanBar icon={<LogIn className="h-5 w-5" />} color="#475569" title="ACCOUNT LOGIN" info={c.blocked ? 'Blocked — cannot use ROSE' : `Can sign in · last seen ${day(c.last_seen_at)}`}
+            right={<Switch on={!c.blocked} busy={busy === c.id + 'login'} onChange={(v) => void flip(c, 'login', v)} testId="cust-login" />} />
+          {(credits || showCredits) && (
+            <PlanBar icon={<Sparkles className="h-5 w-5" />} color="#7c3aed" title="AI CREDITS (TOKEN)" testId="cust-credits-bar"
+              info={`${c.voice_left} voice + ${c.text_left} text left · ${live(c.paid_until) ? 'ends ' + day(c.paid_until) : 'no plan'}${c.ai_paused ? ' · PAUSED' : ''}`}
+              right={credits ? <Switch on={!c.ai_paused} busy={busy === c.id + 'credits'} onChange={(v) => void flip(c, 'credits', v)} testId="cust-credits" /> : undefined}>
+              <GiveCredits c={c} plans={plans} onDone={reload} />
+            </PlanBar>
+          )}
+          {web && (
+            <PlanBar icon={<Globe className="h-5 w-5" />} color="#2563eb" title="WEBSITE" testId="cust-website-bar"
+              info={c.stores.length ? c.stores.map((s) => `${s.domain || s.slug + '.myrosebd.com'}${s.suspended ? ' (OFF)' : ''}`).join(', ') + (c.website ? ` · ${c.website.plan} · ends ${day(c.website.ends_at)}` : '') : `${c.website?.plan} · ends ${day(c.website?.ends_at)} · no shop yet`}
+              right={c.stores.length ? <Switch on={webOn} busy={busy === c.id + 'website'} onChange={(v) => void flip(c, 'website', v)} testId="cust-website" /> : undefined}>
+              <div className="space-y-1.5 rounded-xl bg-blue-50 p-3 text-[12px] text-slate-700">
+                {c.stores.map((s) => <p key={s.id}><b className="text-slate-900">{s.name}</b> · {s.domain || s.slug + '.myrosebd.com'} · {s.suspended ? 'OFF' : s.published ? 'LIVE' : 'DRAFT'}{s.support_code ? ` · ${s.support_code}` : ''}</p>)}
+                {c.website && <p>Plan <b>{c.website.plan}</b> · ends {day(c.website.ends_at)}</p>}
+                <button type="button" onClick={onOpenWebsitePlans} className="rounded-lg bg-blue-600 px-3 py-2 text-[11px] font-extrabold text-white">CHANGE PLAN ›</button>
+              </div>
+            </PlanBar>
+          )}
+          {yearTaken && (
+            <PlanBar icon={<Crown className="h-5 w-5" />} color="#db2777" title="ROSE BUSINESS (yearly)" testId="cust-yearly-bar"
+              info={`${c.yearly?.status === 'off' ? 'OFF' : live(c.yearly?.ends_at) ? 'Active' : 'Ended'} · ends ${day(c.yearly?.ends_at)}`}
+              right={live(c.yearly?.ends_at) ? <Switch on={c.yearly?.status !== 'off'} busy={busy === c.id + 'yearly'} onChange={(v) => void flip(c, 'yearly', v)} testId="cust-yearly" />
+                : <button type="button" onClick={() => void giveYear(c)} className="rounded-lg bg-pink-600 px-3 py-2 text-[11px] font-extrabold text-white">GIVE 1 YEAR</button>} />
+          )}
+          {!credits && !web && !yearTaken && !showCredits && <p className="px-1 text-[11.5px] text-slate-500">No plan yet — ☰ to give one.</p>}
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" disabled={!c.stores.length} onClick={() => c.stores[0] && onOpenStore(c.stores[0].id)} className="h-12 rounded-xl bg-blue-600 text-[12px] font-extrabold text-white disabled:opacity-40">OPEN THEIR WEBSITE ADMIN</button>
+            <button type="button" onClick={() => onOpenRose(c.email)} className="h-12 rounded-xl bg-pink-600 text-[12px] font-extrabold text-white">OPEN THEIR ROSE</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; onOpenRose: (email: string) => void; onOpenWebsitePlans: () => void }> = ({ onOpenStore, onOpenRose, onOpenWebsitePlans }) => {
   const [q, setQ] = useState('');
   const [rows, setRows] = useState<Cust[]>([]);
@@ -123,6 +246,8 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
   const [busy, setBusy] = useState('');
   const [loading, setLoading] = useState(true);
   const [msg, setMsg] = useState('');
+  const [admins, setAdmins] = useState<string[]>([]);
+  useEffect(() => { void supabase.rpc('admin_list_admins').then(({ data }) => setAdmins(((data as string[]) || []).map((e) => e.toLowerCase()))); }, []);
 
   const load = useCallback(async (query: string) => {
     setLoading(true);
@@ -167,56 +292,24 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
       {msg && <p className="rounded-lg bg-rose-50 p-2 text-[12px] text-rose-700">{msg}</p>}
       {loading && <p className="flex items-center gap-2 text-[12px] text-slate-500"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</p>}
       {!loading && !rows.length && <p className="text-[12.5px] text-slate-500">No customer found.</p>}
-      {rows.map((c) => {
-        const isOpen = open === c.id;
-        const logo = c.business?.logo || c.stores[0]?.logo || c.avatar || '';
-        const place = c.business?.city || c.stores[0]?.city || '';
-        const credits = live(c.paid_until) || c.voice_left + c.text_left > 0;
-        const web = Boolean(c.website) || c.stores.length > 0;
-        const year = Boolean(c.yearly && live(c.yearly.ends_at) && c.yearly.status !== 'off');
-        const webOn = c.stores.length ? c.stores.some((s) => !s.suspended) : false;
-        return (
-          <div key={c.id}>
-            <button type="button" onClick={() => setOpen(isOpen ? '' : c.id)} data-testid={`customer-${c.email}`}
-              className={`flex w-full items-center gap-3 rounded-2xl border-2 bg-white p-3 text-left shadow-[0_3px_10px_rgba(15,23,42,.06)] ${isOpen ? 'border-pink-500 bg-pink-50' : 'border-slate-100'}`}>
-              {logo ? <img src={logo} alt="" className="h-12 w-12 shrink-0 rounded-full bg-white object-cover ring-2 ring-slate-200" />
-                : <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-blue-600 text-lg font-extrabold text-white">{(c.email[0] || '?').toUpperCase()}</span>}
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[14px] font-extrabold text-slate-900">{c.email}</span>
-                <span className="block truncate text-[11.5px] text-slate-500">{[c.name, place, `since ${day(c.created_at)}`].filter(Boolean).join(' · ')}{c.blocked ? ' · BLOCKED' : ''}</span>
-              </span>
-              <span className="hidden shrink-0 gap-1 sm:flex">
-                {credits && <span className="rounded-full bg-violet-600 px-2 py-1 text-[10px] font-extrabold text-white">CREDITS</span>}
-                {web && <span className="rounded-full bg-blue-600 px-2 py-1 text-[10px] font-extrabold text-white">WEBSITE</span>}
-                {year && <span className="rounded-full bg-pink-600 px-2 py-1 text-[10px] font-extrabold text-white">BUSINESS</span>}
-              </span>
-              {isOpen ? <ChevronDown className="h-5 w-5 shrink-0 text-pink-600" /> : <ChevronRight className="h-5 w-5 shrink-0 text-pink-600" />}
-            </button>
-            {isOpen && (
-              <div className="mt-2 ml-3 space-y-2 border-l-2 border-pink-300 pl-3">
-                <Part title="ACCOUNT LOGIN" color="#475569" info={c.blocked ? 'Blocked — cannot use ROSE' : `Can sign in · last seen ${day(c.last_seen_at)}`}
-                  right={<Switch on={!c.blocked} busy={busy === c.id + 'login'} onChange={(v) => void flip(c, 'login', v)} testId="cust-login" />} />
-                <Part title="AI CREDITS (TOKEN)" color="#7c3aed" info={`${c.voice_left} voice + ${c.text_left} text left · ${live(c.paid_until) ? 'ends ' + day(c.paid_until) : 'no plan'}${c.ai_paused ? ' · PAUSED' : ''}`}
-                  right={<Switch on={!c.ai_paused} busy={busy === c.id + 'credits'} onChange={(v) => void flip(c, 'credits', v)} testId="cust-credits" />}>
-                  <GiveCredits c={c} plans={plans} onDone={() => void load(q)} />
-                </Part>
-                <Part title="WEBSITE" color="#2563eb"
-                  info={c.stores.length ? c.stores.map((s) => `${s.domain || s.slug + '.myrosebd.com'}${s.suspended ? ' (OFF)' : ''}`).join(', ') + (c.website ? ` · ${c.website.plan} · ends ${day(c.website.ends_at)}` : '') : c.website ? `${c.website.plan} · ends ${day(c.website.ends_at)} · no shop yet` : 'Not taken'}
-                  right={c.stores.length ? <Switch on={webOn} busy={busy === c.id + 'website'} onChange={(v) => void flip(c, 'website', v)} testId="cust-website" />
-                    : <button type="button" onClick={onOpenWebsitePlans} className="rounded-lg bg-blue-600 px-3 py-2 text-[11px] font-extrabold text-white">GIVE ›</button>} />
-                <Part title="ROSE BUSINESS (yearly)" color="#db2777"
-                  info={c.yearly?.ends_at ? `${c.yearly.status === 'off' ? 'OFF' : live(c.yearly.ends_at) ? 'Active' : 'Ended'} · ends ${day(c.yearly.ends_at)}` : 'Not taken · 1 year'}
-                  right={c.yearly?.ends_at && live(c.yearly.ends_at) ? <Switch on={c.yearly.status !== 'off'} busy={busy === c.id + 'yearly'} onChange={(v) => void flip(c, 'yearly', v)} testId="cust-yearly" />
-                    : <button type="button" disabled={busy === c.id + 'yearly'} onClick={() => void giveYear(c)} className="rounded-lg bg-pink-600 px-3 py-2 text-[11px] font-extrabold text-white">GIVE 1 YEAR</button>} />
-                <div className="grid grid-cols-2 gap-2 pt-1">
-                  <button type="button" disabled={!c.stores.length} onClick={() => c.stores[0] && onOpenStore(c.stores[0].id)} className="h-12 rounded-xl bg-blue-600 text-[12px] font-extrabold text-white disabled:opacity-40">OPEN THEIR WEBSITE ADMIN</button>
-                  <button type="button" onClick={() => onOpenRose(c.email)} className="h-12 rounded-xl bg-pink-600 text-[12px] font-extrabold text-white">OPEN THEIR ROSE</button>
-                </div>
-              </div>
-            )}
-          </div>
-        );
-      })}
+      {rows.map((c) => (
+        <CustomerCard
+          key={c.id}
+          c={c}
+          plans={plans}
+          isAdmin={admins.includes(c.email.toLowerCase())}
+          open={open === c.id}
+          onToggle={() => setOpen(open === c.id ? '' : c.id)}
+          busy={busy}
+          flip={flip}
+          giveYear={giveYear}
+          reload={() => void load(q)}
+          onOpenStore={onOpenStore}
+          onOpenRose={onOpenRose}
+          onOpenWebsitePlans={onOpenWebsitePlans}
+          onDeleted={(m) => { setMsg(m); setOpen(''); void load(q); }}
+        />
+      ))}
     </div>
   );
 };
