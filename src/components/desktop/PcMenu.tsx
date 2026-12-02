@@ -110,6 +110,9 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
     const ws = (key: string, title: string, I: Parameters<typeof ic>[0], color: string): PcNode => ({ key: `ws:${key}`, title, icon: ic(I), color, onPick: () => onWorkspace(key) });
     const st = (key: string, title: string, I: Parameters<typeof ic>[0], color: string): PcNode => ({ key: `set:${key}`, title, icon: ic(I), color, onPick: () => onSettings(key) });
     const t: PcNode[] = [
+      // Dec 2 2026 14:40 (owner OK, demo v2): SHOP DASHBOARD — the very first bar (PC and phone) for anyone with a shop;
+      // the shop's website numbers inside ROSE (ShopDashboard.tsx). Replaces BUSINESS › SHOP ANALYTICS.
+      ...(shopOwner || isAdmin ? [{ key: 'ws:shop_analytics', title: 'SHOP DASHBOARD', icon: ic(LayoutDashboard), color: '#059669', onPick: () => onWorkspace('shop_analytics') } as PcNode] : []),
       ...(onPc ? [{
         key: 'pc', title: 'PC', icon: ic(Monitor), color: '#7c3aed', children: [
           { key: 'pc:dashboard', title: 'DASHBOARD', icon: ic(LayoutDashboard), color: '#8b5cf6', onPick: () => onPc!('dashboard') },
@@ -140,7 +143,6 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
       t.push({
         key: 'biz', title: 'BUSINESS', icon: ic(Briefcase), color: '#ea580c', children: [
           ...(syncLine ? [{ key: 'biz:sync', title: '', color: '#059669', line: syncLine } as PcNode] : []),
-          ws('shop_analytics', 'SHOP ANALYTICS', BarChart3, '#059669'),
           { key: 'ws:store', title: 'MY WEBSITE', icon: ic(Store), color: '#0d9488', onPick: onWebsite },
           ws('domain', 'DOMAIN · DNS', Globe, '#0891b2'),
           ws('faqs', 'FAQ', HelpCircle, '#0891b2'),
@@ -158,7 +160,6 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
     else if (showBusiness)
       t.push({
         key: 'biz', title: 'BUSINESS', icon: ic(Briefcase), color: '#ea580c', children: [
-          ws('shop_analytics', 'SHOP ANALYTICS', BarChart3, '#059669'),
           { key: 'ws:store', title: 'MY WEBSITE', icon: ic(Store), color: '#0d9488', onPick: onWebsite },
           ws('domain', 'DOMAIN · DNS', Globe, '#0891b2'),
           {

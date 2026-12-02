@@ -30,6 +30,7 @@ import { parsePostCheck, POST_CHECK_PROMPT } from './postCheck';
 import { brainRecall, buildBrainTools, RECALL_HINT, runBrainTool } from './brain';
 // Dec 2 2026 (owner): tasks / notes / ideas from chat and live voice (saveItemTool.ts, LOCKED)
 import { buildSaveItemTool, runSaveItem } from './saveItemTool';
+import { buildShopTool, runShopTool } from './shopTool';
 import { quickPhoneCommand } from './quickOpenApp';
 import { extractActionFromText, getConfirmationPromptText, validatePhoneAction } from '../utils/phoneActions';
 import { validateNavigateToolArgs } from '../utils/tiyaNavigation';
@@ -349,6 +350,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
                     buildGetLatestMotivationTool(false),
                     ...buildBrainTools().filter((t) => t.name === 'brain_remember'),
                     buildSaveItemTool(),
+                    buildShopTool(),
                   ],
                 },
               ],
@@ -359,6 +361,18 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
             let remembered = false;
             let savedLine = '';
             for (const call of responseCalls(res)) {
+              // Dec 2 2026 14:40 (owner): ROSE reads / runs his shop website; she then says the result in her own words
+              if (call.name === 'shop_control') {
+                const r = await runShopTool(call.args);
+                try {
+                  const again = await generateContent(key, model, {
+                    contents: [...contents, { role: 'user', parts: [{ text: `[App result, not his words] shop_control ${JSON.stringify(call.args || {})} → ${JSON.stringify(r)}` }] }],
+                    systemInstruction: { parts: [{ text: system }] },
+                  });
+                  savedLine = responseText(again) || savedLine;
+                } catch { savedLine = r.ok ? 'হয়ে গেছে।' : 'দুঃখিত, দোকানের তথ্য আনা গেল না।'; }
+                continue;
+              }
               if (call.name === 'save_item') {
                 const r = await runSaveItem(call.args);
                 savedLine = r.saved ? `ঠিক আছে, ${String(r.where || '')}-এ রাখলাম।${r.remind_at ? ` ${r.remind_at}-এ মনে করিয়ে দেব।` : ''}` : 'দুঃখিত, এটা রাখা গেল না।';
@@ -865,7 +879,7 @@ export class LocalLiveSocket {
 
     const candidates = await pickLiveModels(apiKey, models);
     const tools = [
-      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool()] },
+      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool()] },
     ];
 
     for (const modelId of candidates) {
@@ -1199,6 +1213,9 @@ export class LocalLiveSocket {
       } else if (call.name === 'save_item') {
         const id = call.id;
         void runSaveItem(call.args).then((resp) => this.sendTool(id, 'save_item', resp));
+      } else if (call.name === 'shop_control') {
+        const id = call.id;
+        void runShopTool(call.args).then((resp) => this.sendTool(id, 'shop_control', resp));
       } else if (call.name === 'brain_recall' || call.name === 'brain_remember') {
         const id = call.id;
         const name = call.name;

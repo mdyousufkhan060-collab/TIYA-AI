@@ -1,0 +1,114 @@
+/**
+ * LOCKED (owner MD YOUSUF KHAN, Dec 2 2026 14:40): ROSE reads and runs the owner's shop website by voice / chat.
+ * shop_control →
+ *   summary (today / 7 / 30 days: orders, sales, new orders, low stock) · list_orders (by status)
+ *   set_order_status (order number → confirmed / packed / shipped / delivered / cancelled / returned)
+ *   set_price · set_stock (product by name) · publish (website on / off)
+ * Every change needs the owner's YES first: without confirmed=true nothing changes and ROSE is told to ask.
+ * Only the signed-in owner's own shop (RLS). Own file; clientApi / usePremiumVoice only pass it on.
+ */
+import { supabase } from './supabase';
+
+export function buildShopTool(): Record<string, unknown> {
+  return {
+    name: 'shop_control',
+    description:
+      'The owner\'s own shop WEBSITE (myrosebd.com shop): read its numbers and run it. Use when he asks about his shop/website sales, orders, customers, stock ("আজ কত বিক্রি হলো", "নতুন অর্ডার কয়টা", "স্টক কত"), or asks to confirm/ship/cancel an order, change a product price or stock, or turn the website on/off. For ANY change: first tell him exactly what will change and ask; call with confirmed=true only after he clearly says yes.',
+    parameters: {
+      type: 'OBJECT',
+      properties: {
+        action: { type: 'STRING', description: 'summary, list_orders, set_order_status, set_price, set_stock or publish' },
+        days: { type: 'NUMBER', description: 'For summary: 1 (today), 7, 30 or 90. Default 1' },
+        status: { type: 'STRING', description: 'For list_orders: new, confirmed, packed, shipped, delivered, cancelled, returned or all. For set_order_status: the new status' },
+        order_no: { type: 'NUMBER', description: 'For set_order_status: the order number, e.g. 1045. Use 0 with status confirmed to confirm ALL new orders' },
+        product: { type: 'STRING', description: 'For set_price / set_stock: product name in his words' },
+        value: { type: 'NUMBER', description: 'For set_price: new price in Taka. For set_stock: new stock count' },
+        on: { type: 'BOOLEAN', description: 'For publish: true = website on, false = off' },
+        confirmed: { type: 'BOOLEAN', description: 'true ONLY after the owner said yes to this exact change' },
+      },
+      required: ['action'],
+    },
+  };
+}
+
+const STATUSES = ['new', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled', 'returned'];
+const tk = (n: number) => `${Math.round(n).toLocaleString('en-IN')} Tk`;
+
+export async function runShopTool(args: any): Promise<Record<string, unknown>> {
+  try {
+    const { data: u } = await supabase.auth.getUser();
+    const uid = u?.user?.id;
+    if (!uid) return { ok: false, instruction: 'Tell him to sign in first.' };
+    const { data: shop } = await supabase.from('stores').select('id,name,published').eq('owner_id', uid).order('created_at').limit(1).maybeSingle();
+    if (!shop) return { ok: false, instruction: 'He has no shop website yet. Tell him he can make one in SHOP DASHBOARD › CREATE MY WEBSITE.' };
+    const act = String(args?.action || 'summary').toLowerCase();
+    const ask = (what: string) => ({ ok: false, needs_yes: true, instruction: `Nothing changed yet. Ask him in one short Bengali line: "${what} — করব?" and call again with confirmed=true only if he says yes.` });
+
+    if (act === 'summary') {
+      const days = [1, 7, 30, 90].includes(Number(args?.days)) ? Number(args.days) : 1;
+      const since = days === 1 ? new Date(new Date().setHours(0, 0, 0, 0)) : new Date(Date.now() - days * 864e5);
+      const [{ data: o }, { data: p }, { count: fresh }] = await Promise.all([
+        supabase.from('store_orders').select('total,status').eq('store_id', shop.id).gte('created_at', since.toISOString()).limit(5000),
+        supabase.from('store_products').select('name,stock,active').eq('store_id', shop.id).limit(5000),
+        supabase.from('store_orders').select('id', { count: 'exact', head: true }).eq('store_id', shop.id).eq('status', 'new'),
+      ]);
+      const rows = ((o as Array<{ total: number; status: string }>) || []).filter((x) => x.status !== 'cancelled');
+      const low = ((p as Array<{ name: string; stock: number | null; active: boolean }>) || []).filter((x) => x.active && x.stock !== null && Number(x.stock) <= 3);
+      return {
+        ok: true, shop: shop.name, period: days === 1 ? 'today' : `last ${days} days`, orders: rows.length,
+        sales: tk(rows.reduce((a, x) => a + Number(x.total || 0), 0)), new_orders_waiting: fresh || 0,
+        low_stock: low.slice(0, 6).map((x) => `${x.name} (${x.stock})`), website: shop.published ? 'on' : 'off',
+        instruction: 'Say these numbers in 1-2 short Bengali sentences.',
+      };
+    }
+    if (act === 'list_orders') {
+      const st = String(args?.status || 'new').toLowerCase();
+      let q = supabase.from('store_orders').select('order_no,customer_name,total,status,payment_method,created_at').eq('store_id', shop.id).order('created_at', { ascending: false }).limit(10);
+      if (st !== 'all' && STATUSES.includes(st)) q = q.eq('status', st);
+      const { data } = await q;
+      return { ok: true, orders: ((data as any[]) || []).map((x) => `#${x.order_no} ${x.customer_name} ${tk(x.total)} ${x.status} ${String(x.payment_method).toUpperCase()}`), instruction: 'Read them briefly (number, name, Taka).' };
+    }
+    if (act === 'set_order_status') {
+      const st = String(args?.status || '').toLowerCase();
+      if (!STATUSES.includes(st)) return { ok: false, instruction: 'Ask which status: confirmed, packed, shipped, delivered, cancelled or returned.' };
+      const no = Number(args?.order_no) || 0;
+      if (!no) {
+        if (st !== 'confirmed') return { ok: false, instruction: 'Ask for the order number.' };
+        const { count } = await supabase.from('store_orders').select('id', { count: 'exact', head: true }).eq('store_id', shop.id).eq('status', 'new');
+        if (!count) return { ok: true, instruction: 'Say there is no new order waiting.' };
+        if (args?.confirmed !== true) return ask(`${count}টা নতুন অর্ডার কনফার্ম`);
+        const { error } = await supabase.from('store_orders').update({ status: 'confirmed', updated_at: new Date().toISOString() }).eq('store_id', shop.id).eq('status', 'new');
+        return error ? { ok: false, error: error.message } : { ok: true, done: `${count} new orders confirmed` };
+      }
+      const { data: o } = await supabase.from('store_orders').select('id,status,customer_name').eq('store_id', shop.id).eq('order_no', no).maybeSingle();
+      if (!o) return { ok: false, instruction: `Say order #${no} was not found in his shop.` };
+      if (args?.confirmed !== true) return ask(`#${no} (${o.customer_name}) অর্ডার ${st.toUpperCase()}`);
+      const { error } = await supabase.from('store_orders').update({ status: st, updated_at: new Date().toISOString() }).eq('id', o.id);
+      return error ? { ok: false, error: error.message } : { ok: true, done: `order #${no} is now ${st}` };
+    }
+    if (act === 'set_price' || act === 'set_stock') {
+      const name = String(args?.product || '').trim();
+      const val = Number(args?.value);
+      if (!name || !Number.isFinite(val) || val < 0) return { ok: false, instruction: 'Ask which product and the new number.' };
+      const { data: ps } = await supabase.from('store_products').select('id,name,price,stock').eq('store_id', shop.id).ilike('name', `%${name}%`).limit(5);
+      const list = (ps as Array<{ id: string; name: string; price: number; stock: number | null }>) || [];
+      if (!list.length) return { ok: false, instruction: `Say no product named "${name}" was found.` };
+      if (list.length > 1) return { ok: false, instruction: `Ask which one: ${list.map((x) => x.name).join(', ')}.` };
+      const p = list[0];
+      const what = act === 'set_price' ? `${p.name}-এর দাম ${tk(p.price)} থেকে ${tk(val)}` : `${p.name}-এর স্টক ${p.stock ?? '-'} থেকে ${Math.round(val)}`;
+      if (args?.confirmed !== true) return ask(what);
+      const patch = act === 'set_price' ? { price: val } : { stock: Math.round(val) };
+      const { error } = await supabase.from('store_products').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', p.id);
+      return error ? { ok: false, error: error.message } : { ok: true, done: what };
+    }
+    if (act === 'publish') {
+      const on = args?.on !== false;
+      if (args?.confirmed !== true) return ask(on ? 'ওয়েবসাইট চালু' : 'ওয়েবসাইট বন্ধ (কাস্টমার আর দেখতে পাবে না)');
+      const { error } = await supabase.from('stores').update({ published: on, updated_at: new Date().toISOString() }).eq('id', shop.id);
+      return error ? { ok: false, error: error.message } : { ok: true, done: on ? 'website is on' : 'website is off' };
+    }
+    return { ok: false, instruction: 'Unknown shop action.' };
+  } catch (e) {
+    return { ok: false, error: String((e as Error)?.message || e).slice(0, 200) };
+  }
+}

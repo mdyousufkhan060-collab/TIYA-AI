@@ -190,3 +190,9 @@ Each feature lives in its own file, so changing one never breaks another.
 - OrdersTab (StorePanel.tsx): ORDERS title + green ＋ (new order), search (no / name / phone), status colours, card: #no · name, items · payment · time, total, ✍ ADMIN ORDER (note starts "Added by admin").
 - AddOrderForm.tsx: NEW ORDER — phone first with the courier / ROSE-shops check (shield-lookup), name, address, district / area; products only through ＋ ADD PRODUCT.
 - AddOrderPicker.tsx: all products (search, category tabs, picture, price, stock, OUT), how many, size / colour, ADD n PRODUCTS. Server: admin_add_store_order (unchanged).
+
+## SHOP DASHBOARD (first bar) + ROSE runs the shop (owner OK Dec 2 2026, 14:40, demo v2) — LOCKED
+- PcMenu.tsx: 'ws:shop_analytics' = SHOP DASHBOARD, the very first top bar (PC + phone) when the user has a shop (or is admin). BUSINESS › SHOP ANALYTICS removed (no double).
+- ShopDashboard.tsx: banner (logo, name, address, LIVE) + TODAY/7D/30D/3M, 4 cards with sparklines, Sales Overview, Top Products, Quick Actions (open the website admin on that bar), ROSE strip (YES confirms new orders). Full width on every screen.
+- src/lib/shopTool.ts: shop_control tool (summary, list_orders, set_order_status, set_price, set_stock, publish); every change needs confirmed=true after the owner's yes. Wired in clientApi (chat + live) and usePremiumVoice.
+- App.tsx: PC dashboard page has no 760px phone limit any more (the black strip beside the chat).

@@ -23,6 +23,7 @@ import { asksEnterPage, asksFacebookHome, asksFeedScroll, asksPhoneHome, asksLis
 import { phoneActionToolDeclaration } from '../lib/clientApi';
 // Dec 2 2026 (owner): ROSE saves tasks / notes / ideas from voice (lib/saveItemTool.ts, LOCKED)
 import { buildSaveItemTool, runSaveItem } from '../lib/saveItemTool';
+import { buildShopTool, runShopTool } from '../lib/shopTool';
 import { extractActionFromText, validatePhoneAction } from '../utils/phoneActions';
 import type { PhoneAction } from '../types/tiya';
 import { catchTalkStyle } from '../lib/talkStyle';
@@ -433,7 +434,7 @@ export function usePremiumVoice(opts: Options) {
           ...(lastLanguageLine() ? [{ role: 'system' as const, content: lastLanguageLine() }] : []),
           { role: 'user', content: note ? `[App result, not his words] ${input}` : input },
         ],
-        web ? { forVoice: true, maxTokens: 500, live: true } : { forVoice: true, maxTokens: 300, tools: [phoneActionToolDeclaration(), buildSaveItemTool()] },
+        web ? { forVoice: true, maxTokens: 500, live: true } : { forVoice: true, maxTokens: 300, tools: [phoneActionToolDeclaration(), buildSaveItemTool(), buildShopTool()] },
       );
       if (!activeRef.current) return;
       if (typeof res.voiceLeft === 'number' || typeof res.textLeft === 'number') {
@@ -456,6 +457,14 @@ export function usePremiumVoice(opts: Options) {
         if (c.name === 'trigger_phone_action' && !action) action = validatePhoneAction(c.args);
       }
       // Dec 2 2026: save_item → save it, then ROSE says the result in her own words (same "[App result]" turn as phone steps)
+      // Dec 2 2026 14:40 (owner): shop_control → read / run his shop website, then ROSE says the result
+      const shopCall = !action && !note ? (res.calls || []).find((c) => c.name === 'shop_control') : undefined;
+      if (shopCall) {
+        const r = await runShopTool(shopCall.args);
+        if (talkAtAsk !== talkRef.current || !activeRef.current) return;
+        await runTurn(`shop_control result: ${JSON.stringify(r)}`, true);
+        return;
+      }
       const saveCall = !action && !note ? (res.calls || []).find((c) => c.name === 'save_item') : undefined;
       if (saveCall) {
         const r = await runSaveItem(saveCall.args);
