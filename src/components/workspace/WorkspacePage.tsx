@@ -1387,6 +1387,63 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
       </SettingsShell>
     );
   }
+  // Dec 2 2026 10:28 AM (owner, PC · Automation = admin WORKSPACE, LOCKED): the 4 groups stay in one list; a group opens
+  // its bars right under it (one at a time); the chosen group and bar stay marked, so you always see where you are;
+  // the bar's page opens big on the right; a group alone shows what each of its bars does.
+  if (pcSplit && allModes && !siteOwner && view !== 'store' && view !== 'rose_support' && view !== 'mode') {
+    const openG = isAdminGroup(view) ? view : adminGroupOf(view);
+    const gi = ADMIN_GROUPS.findIndex(([g]) => g === openG);
+    const items = gi >= 0 ? ADMIN_GROUPS[gi][1] : [];
+    const path = [TITLES.hub, ...(openG ? [TITLES[openG]] : []), ...(!isList(view) ? [TITLES[view]] : [])].join(' › ');
+    return (
+      <SettingsShell title={path} onBack={back}>
+        <div className="grid min-h-0 grid-cols-[360px_minmax(0,1fr)] gap-4 pb-4">
+          <div className="space-y-1.5">
+            <SettingsBar badge="A" title="MODE" value="ADMIN · ALL" tone="accent" hideChevron onClick={() => undefined} testId="ws-mode" />
+            <BarGroup title="GROUPS" color="#34d399" count={ADMIN_GROUPS.length}>
+              {ADMIN_GROUPS.map(([g, its], i) => (
+                <div key={g} className="space-y-1.5">
+                  <SettingsBar badge={String(i + 1).padStart(2, '0')} title={TITLES[g]} value={`${its.length} BARS`} tone={g === openG ? 'accent' : 'default'}
+                    onClick={() => setView(g === openG && isAdminGroup(view) ? 'hub' : g)} testId={`ws-${g}`} />
+                  {g === openG && (
+                    <div className="ml-3 space-y-1.5 border-l-2 border-teal-400/60 pl-2.5">
+                      {its.map(([v, extra], j) => (
+                        <SettingsBar key={v} badge={`${i + 1}.${j + 1}`} title={TITLES[v]} value={extra} tone={v === view ? 'accent' : 'default'} onClick={() => setView(v)} testId={`ws-${v}`} />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </BarGroup>
+          </div>
+          <div className="min-w-0">
+            {!openG ? (
+              <div className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-[12.5px] text-slate-500">বাম পাশের একটা দল (PERSONAL, STUDENT, BUSINESS, WEBSITE) চাপুন — তার বারগুলো নিচে খুলবে।</div>
+            ) : isList(view) ? (
+              <div className="space-y-2">
+                <p className="text-[12px] font-extrabold tracking-[0.14em] text-teal-600">{TITLES[openG]} · কোন বারে কী কাজ</p>
+                {items.map(([v], j) => {
+                  const h = helpForTitle(TITLES[v]);
+                  return (
+                    <button key={v} type="button" onClick={() => setView(v)} className="block w-full rounded-xl border border-slate-200 bg-white p-3 text-left hover:border-teal-400">
+                      <span className="text-[12.5px] font-extrabold text-slate-900">{gi + 1}.{j + 1} {TITLES[v]}</span>
+                      <span className="mt-0.5 block text-[12px] leading-snug text-slate-600">{h ? h.join(' ') : '—'}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <>
+                <p className="mb-2 text-[12px] font-extrabold tracking-[0.14em] text-teal-600">{TITLES[view]}</p>
+                <BarInfo id={`t.${TITLES[view]}`} help={helpForTitle(TITLES[view])} />
+                {body}
+              </>
+            )}
+          </div>
+        </div>
+      </SettingsShell>
+    );
+  }
   if (pcSplit && !siteOwner && view !== 'store') {
     const listV = isList(view) ? view : parentOf(view) || 'hub';
     const up = listV === 'hub' ? null : parentOf(listV);
