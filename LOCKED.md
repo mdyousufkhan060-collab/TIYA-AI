@@ -180,3 +180,8 @@ Each feature lives in its own file, so changing one never breaks another.
 ## APK GUIDE VIDEO (owner OK Dec 2 2026, 13:25) — LOCKED
 - public/guide/apk.html: 6 scenes (9:16), ROSE's voice from storage guide/apk/<n>.wav (list in files.json), captions, BACK / PAUSE / NEXT.
 - Voice made once by edge function guide-voice (Gemini voice "Leda"; files already there are kept). Links: Landing download cards + /beta.
+
+## SHOP ADMIN CLEAN MENU + SQUARE CORNERS (owner OK Dec 2 2026, 13:39) — LOCKED
+- AdminMenuBars.tsx: navy side menu (MENU_BG #1b3a6b), Search menu, group headings, plain rows (icon + full name + small tag), active = light-blue row + green text.
+- StorePanel.tsx AdminFrame: GROUPS (ORDER MANAGEMENT, PRODUCT MANAGEMENT, WEBSITE, MONEY & DELIVERY, TEAM, MORE, HELP). Same in demo, live shops, inside ROSE.
+- index.css: .rose-adm * { border-radius: 0 } — square corners everywhere in every shop admin.

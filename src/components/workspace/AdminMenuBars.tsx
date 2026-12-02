@@ -4,22 +4,40 @@
  * each item is its own square bar with its colour on the left edge, number, icon tile, name, small tag and ›.
  * The order, numbers and what each bar opens are not decided here. Inline styles, so the light/dark switch never changes it.
  * Its own file, so nothing else changes it.
+ * Dec 2 2026 13:39 (owner OK, KEROYA-style demo): CLEAN MENU — dark navy side menu, Search menu on top, group headings
+ * (ORDER MANAGEMENT, PRODUCT MANAGEMENT…), each item one plain line: small icon + full name (+ small tag), square corners.
  */
 import React from 'react';
-import { Bot, ChevronRight, CreditCard, Crown, Eye, FileText, FolderOpen, Globe, Headphones, LayoutDashboard, LineChart, MessageCircle, Package, Palette, Printer, Receipt, Search, ShieldAlert, Sparkles, Star, Tag, Truck, UserCog, Users } from 'lucide-react';
+import { Bot, CreditCard, Crown, Eye, FileText, FolderOpen, Globe, Headphones, LayoutDashboard, LineChart, MessageCircle, Package, Palette, Printer, Receipt, Search, ShieldAlert, Sparkles, Star, Tag, Truck, UserCog, Users } from 'lucide-react';
 
-export const MENU_BG = '#f1f5f9';
+export const MENU_BG = '#1b3a6b';
 
 const mix = (c: string, pct: number) => `color-mix(in srgb, ${c} ${pct}%, #ffffff)`;
 
 export function AdminMenuShop({ name, addr, live }: { name: string; addr: string; live: boolean }) {
   return (
-    <div style={{ background: '#fff', border: '1px solid #e2e8f0', padding: '7px 10px', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
-      <div style={{ minWidth: 0, flex: 1, fontSize: 11, color: '#64748b', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-        <b style={{ color: '#0f172a', fontSize: 12.5 }}>{name}</b> · {addr}
+    <div style={{ borderBottom: '1px solid #2c4e85', padding: '6px 8px 9px', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
+      <div style={{ minWidth: 0, flex: 1, fontSize: 11, color: '#cbd5e1', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        <b style={{ color: '#fff', fontSize: 12.5 }}>{name}</b> · {addr}
       </div>
-      <span style={{ fontSize: 10.5, fontWeight: 800, color: live ? '#16a34a' : '#d97706', flexShrink: 0 }}>● {live ? 'LIVE' : 'DRAFT'}</span>
+      <span style={{ fontSize: 10.5, fontWeight: 800, color: live ? '#86efac' : '#fbbf24', flexShrink: 0 }}>● {live ? 'LIVE' : 'DRAFT'}</span>
     </div>
+  );
+}
+
+/** group heading in the clean menu */
+export function AdminMenuHead({ title }: { title: string }) {
+  return <p style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: '0.12em', color: '#93a9cc', padding: '12px 10px 4px', margin: 0 }}>{title}</p>;
+}
+
+/** Search menu box on top of the clean menu */
+export function AdminMenuSearch({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return (
+    <label style={{ display: 'flex', alignItems: 'center', gap: 8, border: '1px solid #4b6a9c', background: '#24467d', padding: '0 10px', height: 38, marginBottom: 6 }}>
+      <Search size={15} color="#94a3b8" />
+      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder="Search menu…" data-testid="menu-search"
+        style={{ flex: 1, minWidth: 0, background: 'transparent', border: 0, outline: 'none', color: '#fff', fontSize: 13 }} />
+    </label>
   );
 }
 
@@ -34,23 +52,21 @@ const SHOP_ICONS: Array<[RegExp, React.ElementType]> = [
   [/TRACKING|PIXEL/, LineChart], [/SEO/, Search], [/STAFF/, UserCog], [/DOMAIN/, Globe], [/REPORT/, FileText], [/VISITOR/, Eye],
   [/ASK ROSE/, Sparkles], [/SUPPORT/, Headphones],
 ];
-export function AdminMenuBar({ n, icon, title, color, tag, on, onClick, testId }: { n: number; icon: string; title: string; color: string; tag?: string; on: boolean; onClick: () => void; testId?: string }) {
+export function AdminMenuBar({ icon, title, tag, on, onClick, testId }: { n?: number; icon: string; title: string; color?: string; tag?: string; on: boolean; onClick: () => void; testId?: string }) {
   const T = title.toUpperCase();
   const Icon = SHOP_ICONS.find(([re]) => re.test(T))?.[1];
   return (
-    <div style={{ marginBottom: 6 }}>
-      <button type="button" onClick={onClick} data-testid={testId} className={`rose-bar ${on ? 'on' : ''}`} style={{ ['--c' as string]: color }}>
-        <i className="rb-c1" />
-        <i className="rb-c2" />
-        <span className="rb-no">{String(n).padStart(2, '0')}</span>
-        <span className="rb-ic">{Icon ? <Icon size={19} strokeWidth={2.2} /> : <span style={{ fontSize: 17 }}>{icon}</span>}</span>
-        <span className="rb-t">{T}</span>
-        {tag && <span className="rb-v">{tag}</span>}
-        <ChevronRight size={18} className="rb-ch" />
-      </button>
-    </div>
+    <button type="button" onClick={onClick} data-testid={testId}
+      style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '9px 10px', textAlign: 'left', background: on ? '#24467d' : 'transparent',
+        borderLeft: `3px solid ${on ? '#86efac' : 'transparent'}`, color: on ? '#86efac' : '#e2e8f0', fontSize: 14, fontWeight: on ? 700 : 500 }}>
+      <span style={{ width: 18, flexShrink: 0, display: 'grid', placeItems: 'center', color: on ? '#86efac' : '#cbd5e1' }}>
+        {Icon ? <Icon size={17} strokeWidth={2} /> : <span style={{ fontSize: 15 }}>{icon}</span>}
+      </span>
+      <span style={{ minWidth: 0, flex: 1, lineHeight: 1.2 }}>{title}</span>
+      {tag && <span style={{ flexShrink: 0, fontSize: 9.5, fontWeight: 700, letterSpacing: '0.06em', padding: '1px 6px', border: '1px solid #4b6a9c', color: '#cbd5e1' }}>{tag}</span>}
+    </button>
   );
 }
 
 /** the small buttons under the bars (NEW STORE, Upgrade, Exit) in the same white look */
-export const menuBtn: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, width: '100%', height: 40, marginTop: 8, background: '#fff', border: '1px solid #e2e8f0', color: '#334155', fontSize: 12, fontWeight: 700 };
+export const menuBtn: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, width: '100%', height: 40, marginTop: 8, background: 'transparent', border: '1px solid #4b6a9c', color: '#e2e8f0', fontSize: 12, fontWeight: 700 };

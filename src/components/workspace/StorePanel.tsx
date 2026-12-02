@@ -7,7 +7,7 @@ import { ShopSupport } from './ShopSupport';
 import { EditDelete } from './EditDelete';
 import { HScroll } from '../ui/HScroll';
 import { applyAdminStudio, type AdminStudio } from '../../lib/adminStudio';
-import { AdminMenuBar, AdminMenuShop, MENU_BG, menuBtn } from './AdminMenuBars';
+import { AdminMenuBar, AdminMenuHead, AdminMenuSearch, AdminMenuShop, MENU_BG, menuBtn } from './AdminMenuBars';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ChevronRight, ExternalLink, Loader2, Menu, Moon, Plus, Sun, Trash2, X } from 'lucide-react';
 import { ShopPlanPage } from '../premium/MyPlans';
@@ -1789,28 +1789,39 @@ const AdminFrame: React.FC<{
   );
   // LOCKED (owner, Nov 29 3:45 PM): the ☰ menu bars in the WHITE design (AdminMenuBars.tsx), same in every admin
   const siteA = store as Store & { custom_domain?: string | null; domain_ready?: boolean; subdomain_ready?: boolean };
+  // Dec 2 2026 13:39 (owner OK, KEROYA-style): Search menu + group headings; every bar the role may open is still here
+  const [q, setQ] = useState('');
+  const GROUPS: Array<[string, string[]]> = [
+    ['', ['dashboard']],
+    ['ORDER MANAGEMENT', ['orders', 'shield', 'customers', 'chat', 'autopilot', 'print']],
+    ['PRODUCT MANAGEMENT', ['products', 'categories', 'offers', 'reviews']],
+    ['WEBSITE', ['design', 'domain', 'seo', 'pixels', 'visitors']],
+    ['MONEY & DELIVERY', ['payments', 'delivery', 'reports']],
+    ['TEAM', ['staff']],
+  ];
+  const known = new Set(GROUPS.flatMap(([, ks]) => ks));
+  const nice = (t: string) => t.toLowerCase().replace(/(^|\s)(\w)/g, (m) => m.toUpperCase()).replace(/\bSeo\b/, 'SEO');
+  const match = (t: string) => !q.trim() || t.toLowerCase().includes(q.trim().toLowerCase());
+  const row = ([, k, title, icon, color, value]: [boolean, string, string, string, string, string]) => (
+    <AdminMenuBar key={k} icon={icon} title={nice(title)} color={color} tag={value}
+      on={current === k || (current === 'home' && k === 'dashboard')} onClick={() => pick(k)} testId={`store-${k}`} />
+  );
+  const grouped = [...GROUPS, ['MORE', bars.map((b) => b[1]).filter((k) => !known.has(k))] as [string, string[]]].map(([h, ks]) => {
+    const list = ks.map((k) => bars.find((b) => b[1] === k)).filter((b): b is [boolean, string, string, string, string, string] => !!b && match(b[2]));
+    return list.length ? <React.Fragment key={h || 'top'}>{h && <AdminMenuHead title={h} />}{list.map(row)}</React.Fragment> : null;
+  });
   const side = (
     <>
             <AdminMenuShop name={store.name} addr={siteA.custom_domain && siteA.domain_ready ? siteA.custom_domain : `${store.slug}.myrosebd.com`} live={!!(store as Store & { published?: boolean }).published} />
-            {bars.map(([, k, title, icon, color, value], i) => (
-              <AdminMenuBar
-                key={k}
-                n={i + 1}
-                icon={icon}
-                title={title.toLowerCase().replace(/(^|\s)(\w)/g, (m) => m.toUpperCase()).replace(/\bSeo\b/, 'SEO')}
-                color={color}
-                tag={value}
-                on={current === k || (current === 'home' && k === 'dashboard')}
-                onClick={() => pick(k)}
-                testId={`store-${k}`}
-              />
-            ))}
+            <AdminMenuSearch value={q} onChange={setQ} />
+            {grouped}
+            <AdminMenuHead title="HELP" />
             {extra}
             {endBars}
             <button type="button" onClick={() => pick('plan')} style={{ ...menuBtn, height: 'auto', flexDirection: 'column', padding: '10px 8px', borderLeft: '4px solid #059669' }}>
               <span style={{ fontSize: 18 }}>👑</span>
-              <span style={{ fontSize: 13, fontWeight: 800, color: '#0f172a' }}>Upgrade to Pro</span>
-              <span style={{ fontSize: 11, color: '#64748b' }}>Unlock more features</span>
+              <span style={{ fontSize: 13, fontWeight: 800, color: '#fff' }}>Upgrade to Pro</span>
+              <span style={{ fontSize: 11, color: '#cbd5e1' }}>Unlock more features</span>
               <span style={{ marginTop: 6, display: 'block', width: '100%', background: '#059669', color: '#fff', padding: '6px 0', fontSize: 12, fontWeight: 700 }}>Go Pro →</span>
             </button>
             <button type="button" onClick={() => { setOpen(false); onExit(); }} data-testid="admin-exit" style={menuBtn}>‹ Exit admin</button>
@@ -1854,11 +1865,11 @@ const AdminFrame: React.FC<{
       </div>
       {open && (
         <div className="fixed inset-0 z-[70] flex lg:hidden">
-          <div className="flex h-full w-[82%] max-w-[320px] flex-col overflow-y-auto border-r border-slate-200 p-2.5" style={{ background: MENU_BG }}>
+          <div className="flex h-full w-[82%] max-w-[320px] flex-col overflow-y-auto border-r border-[#2c4e85] p-2.5" style={{ background: MENU_BG }}>
             <div className="mb-2 flex items-center justify-between">
               {/* ☰ menu top: ROSE's own logo and name (the top bar keeps the shop's logo and name) */}
               {shopCard}
-              <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="grid h-9 w-9 shrink-0 place-items-center" style={{ color: '#0f172a' }}><X className="h-5 w-5" /></button>
+              <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="grid h-9 w-9 shrink-0 place-items-center" style={{ color: '#fff' }}><X className="h-5 w-5" /></button>
             </div>
             {side}
           </div>
@@ -1868,7 +1879,7 @@ const AdminFrame: React.FC<{
       {roseOpen && <AskRosePanel store={store} onClose={() => setRoseOpen(false)} />}
       <div className="flex min-h-0 flex-1">
         {/* computer: the bars stay open on the left */}
-        <aside className={`${sideOn ? 'lg:flex' : ''} hidden w-[270px] shrink-0 flex-col overflow-y-auto border-r border-slate-200 p-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`} style={{ background: MENU_BG }}><div className="mb-2 flex">{shopCard}</div>{side}</aside>
+        <aside className={`${sideOn ? 'lg:flex' : ''} hidden w-[270px] shrink-0 flex-col overflow-y-auto border-r border-[#2c4e85] p-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`} style={{ background: MENU_BG }}><div className="mb-2 flex">{shopCard}</div>{side}</aside>
         <div className="adm-body min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#05070B] px-3 pt-3 pb-24 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:px-8 lg:pt-6 lg:pb-24">{/* Dec 2 2026 (owner): room at the bottom so the last box is never hidden under the demo bar */}
           <div className="mx-auto w-full max-w-[1200px]">{children}</div>
         </div>

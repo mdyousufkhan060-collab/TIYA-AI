@@ -260,3 +260,6 @@ main.pc-admin-page{zoom:.88} /* its left margin is zoomed too: 503px x .88 = 442
 .pc-menu .rose-bar .pcm-count{position:absolute;top:3px;right:8px;font-size:9px;font-weight:800;letter-spacing:.06em;color:var(--c);line-height:1}
 .pc-menu .rose-bar .pcm-chev{position:absolute;right:6px;bottom:1px;line-height:0;color:var(--c)}
 .pc-menu .rose-bar:has(.pcm-count) .rb-t{white-space:nowrap;padding-right:14px}
+
+/* Dec 2 2026 13:39 (owner OK): every shop admin (demo, live shops, inside ROSE) — square corners everywhere, no round shapes. LOCKED */
+.rose-adm *,.rose-adm *::before,.rose-adm *::after{border-radius:0!important}
