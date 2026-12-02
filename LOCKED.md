@@ -176,3 +176,7 @@ Each feature lives in its own file, so changing one never breaks another.
 ## SHOP ANALYTICS bar + PC page fills to the chat (owner OK Dec 2 2026, 13:25) — LOCKED
 - BUSINESS › SHOP ANALYTICS (first bar, both BUSINESS trees in PcMenu.tsx = PC + phone) → WorkspacePage view 'shop_analytics' → StorePanel startTab="dashboard" (the shop admin's own home dashboard). "‹ SHOP NAME" opens the full website admin.
 - src/lib/pcZoomFill.ts: the 88% PC page is widened when an older Chrome leaves a black gap beside the chat.
+
+## APK GUIDE VIDEO (owner OK Dec 2 2026, 13:25) — LOCKED
+- public/guide/apk.html: 6 scenes (9:16), ROSE's voice from storage guide/apk/<n>.wav (list in files.json), captions, BACK / PAUSE / NEXT.
+- Voice made once by edge function guide-voice (Gemini voice "Leda"; files already there are kept). Links: Landing download cards + /beta.

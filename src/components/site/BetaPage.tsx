@@ -25,6 +25,8 @@ export const BetaPage: React.FC = () => {
         ) : (
           <p className="mt-6 rounded-lg border border-white/10 p-4 text-sm text-slate-300">APK এখনো দেওয়া হয়নি। একটু পরে আবার দেখুন।</p>
         )}
+        {/* Dec 2 2026 (owner OK): the 2-minute guide video in ROSE's own voice */}
+        <a href="/guide/apk.html" className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-lg border border-pink-400/60 text-sm font-extrabold tracking-[0.12em] text-pink-200">▶ HOW TO INSTALL · 2 MIN VIDEO</a>
         {b?.notes && <p className="mt-4 whitespace-pre-line rounded-lg border border-white/10 p-3 text-[13px] text-slate-300"><b className="text-cyan-300">WHAT&apos;S NEW</b><br />{b.notes}</p>}
         <ol className="mt-6 list-decimal space-y-2 pl-5 text-[14px] text-slate-200">
           <li><b>DOWNLOAD ROSE APK</b> চাপুন, ফাইলটা নামতে দিন।</li>

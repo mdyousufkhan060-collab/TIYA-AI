@@ -491,6 +491,14 @@ export const Landing: React.FC = () => {
                 <span className="block text-xs text-slate-400">{links.apk ? 'Tap to download, then open the file and tap Install' : 'Coming soon · use the web app now'}</span>
               </span>
             </a>
+            {/* Dec 2 2026 (owner OK): how to install the APK — 2-minute video in ROSE's own voice */}
+            <a href="/guide/apk.html" className="flex items-center gap-4 rounded-[4px] border border-pink-400/50 bg-pink-500/[0.06] p-5">
+              <span className="flex h-8 w-8 items-center justify-center text-xl text-pink-300">▶</span>
+              <span>
+                <span className="block text-sm font-bold">How to install the APK · 2 min video</span>
+                <span className="block text-xs text-slate-400">Download, which permissions to allow, and why it is safe</span>
+              </span>
+            </a>
             <a href={links.windows || undefined} className={`flex items-center gap-4 rounded-[4px] border p-5 ${links.windows ? 'border-sky-400/50 bg-sky-500/[0.06]' : 'border-white/[0.08] opacity-80'}`}>
               <Download className="h-8 w-8 text-slate-300" />
               <span>
