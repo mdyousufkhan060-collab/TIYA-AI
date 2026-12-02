@@ -115,7 +115,7 @@ function AdminBarsPreview({ look, label, onOpen }: { look: AdminStudio | null; l
         </button>
       ))}
       {hidden.map(([k, t]) => (
-        <div key={k} className="flex items-center gap-2.5 border-b border-[#131b2b] px-3 py-2 text-[11px] text-slate-600" style={{ borderLeft: '3px solid #334155' }}>
+        <div key={k} className="flex items-center gap-2.5 border-b border-[#131b2b] px-3 py-2 text-[11px] text-slate-400" style={{ borderLeft: '3px solid #334155' }}>
           <span className="w-5" />
           <span className="min-w-0 flex-1 truncate line-through">{t}</span>
           <span className="text-[9px] font-black tracking-wider">HIDDEN</span>
