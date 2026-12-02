@@ -607,6 +607,8 @@ export const BuyPlan: React.FC<{ current?: Access; onPaid?: () => void; startPla
     void supabase.rpc('get_payment_info').then(({ data }) => setPay((data as typeof pay) || {}));
     void loadMine();
   }, [loadMine]);
+  const [myEmail, setMyEmail] = useState('');
+  useEffect(() => { void supabase.auth.getUser().then(({ data }) => setMyEmail(data.user?.email || '')); }, []);
   const life = plan === 'lifetime';
   const row = prices.find((p) => p.plan === plan);
   const total = life ? lifePrice : row ? livePrice(live, row.plan, months) : 0;
@@ -622,6 +624,8 @@ export const BuyPlan: React.FC<{ current?: Access; onPaid?: () => void; startPla
   };
   return (
     <div className="space-y-2">
+      {/* Dec 2 2026 12:23 (owner): the plan is taken under this Gmail — the same Gmail opens ROSE with the shop's full details */}
+      {myEmail && <div className={box + ' text-[12px] text-slate-200'}>Gmail: <b className="text-white">{myEmail}</b> · the plan is added to this Gmail's shop.</div>}
       {current && current.plan !== 'trial' && (
         <div className={box + ' text-[12px] text-slate-200'}>
           Now: <b>{STORE_PLANS[current.plan]?.label || current.plan}</b> until {new Date(current.ends_at).toLocaleDateString('en-GB')}. Renewing the same plan adds the months after this date. A new plan starts on the day you buy it.
@@ -675,7 +679,7 @@ export const BuyPlan: React.FC<{ current?: Access; onPaid?: () => void; startPla
       <div className={box + ' space-y-2'}>
         <p className="text-[11px] font-bold tracking-wider text-teal-300">3 · PAY AND SEND THE TrxID</p>
         <div className="grid grid-cols-3 gap-1">
-          {(['bKash', 'Nagad', 'Rocket'] as const).map((m) => (
+          {(['bKash'] as const).map((m) => ( /* Dec 2 2026 (owner): bKash only for now */
             <button key={m} type="button" onClick={() => setMethod(m)} className={`border py-2 text-[12px] font-bold ${method === m ? 'border-teal-400 bg-teal-500/10 text-white' : 'border-white/10 bg-black/30 text-slate-300'}`}>{m}</button>
           ))}
         </div>

@@ -94,6 +94,9 @@ export async function refreshModeContext(mode: string | null | undefined, userId
           siteProducts += [
             `Website (the owner's ROSE shop${s.custom_domain && s.domain_ready ? ` ${s.custom_domain}` : ` ${s.slug}.myrosebd.com`}):`,
             s.tagline && `Tagline: ${clip(s.tagline, 140)}`,
+            (s.address || s.city) && `Shop address: ${clip([s.address, s.city].filter(Boolean).join(', '), 200)}`,
+            (s.phone || s.whatsapp) && `Shop phone / WhatsApp: ${clip([s.phone, s.whatsapp].filter(Boolean).join(' · '), 60)}`,
+            s.email && `Shop email: ${clip(s.email, 80)}`,
             s.note && `About / note: ${clip(s.note, 400)}`,
             (s.delivery_inside != null || s.delivery_outside != null) && `Delivery charge: inside city ${s.delivery_inside ?? '-'} Tk, outside ${s.delivery_outside ?? '-'} Tk`,
             s.licence && `Trade licence: ${clip(s.licence, 60)}`,

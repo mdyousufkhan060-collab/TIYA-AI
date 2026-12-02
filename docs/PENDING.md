@@ -10,6 +10,12 @@
 - ✅ 2+3 PHONE: Settings = Gmail card + ROSE · BUSINESS · ADMIN · SUPPORT·POLICY·PLAN (same as the PC menu, no PC bar)
 - Same on phone and PC. Android 12.1.4 (Bank Guard fix) waits for the owner's pull + APK build.
 
+## A2b. Step by step (owner Dec 2 12:23) — in this order
+1. ⏳ LOOK 2 square shapes live (waiting for Vercel's daily limit) → owner checks https://iyabd.myrosebd.com/?look=2 → OK → make LOOK 2 the default for every demo, live and new shop.
+2. ✅ Shop admin plan page: Gmail on top, bKash only (live with the next deploy).
+3. READ MY WEBSITE for outside websites (owner OK'd the order).
+4. API key (WordPress / Shopify) for orders and stock.
+
 ## A3. bKash merchant (owner gets it ~Dec 3)
 - Owner gives the merchant number; HE sets the bKash Checkout keys himself as Supabase secrets (BKASH_APP_KEY, BKASH_APP_SECRET, BKASH_USERNAME, BKASH_PASSWORD) — never in chat.
 - Then: edge function bkash-pay (create → execute → on success call the same approve: website plan / ROSE yearly / AI credits), PAY WITH bKash opens bKash checkout, plan turns on by itself (admin switch on). MyPlans.tsx PayBkash switches from TrxID to checkout.
