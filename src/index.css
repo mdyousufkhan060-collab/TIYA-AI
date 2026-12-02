@@ -250,4 +250,4 @@
 /* Dec 2 2026 10:18 (owner OK, demo): PC admin — the bar list is wider (430px, full names, a bit bigger) and the opened page on the right
    is smaller (88%) so both read clearly side by side; the page starts after the list (no overlap). LOCKED. */
 .adm-nav .rose-bar .rb-t{font-size:14.5px}
-main.pc-admin-page{zoom:.88}
+main.pc-admin-page{zoom:.88} /* its left margin is zoomed too: 503px x .88 = 442px (430 list + 12 gap) */
