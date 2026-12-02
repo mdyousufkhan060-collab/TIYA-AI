@@ -2411,7 +2411,7 @@ export default function App() {
             onPick={pickPc}
           />
           {desktopTab === 'admin' && (
-            <div className="col-start-2 row-start-2 flex min-h-0 w-[400px] flex-col overflow-hidden rounded-[10px] border border-amber-300/20 bg-[#0D0B1A]">
+            <div className="col-start-2 row-start-2 flex min-h-0 w-[430px] flex-col overflow-hidden rounded-[10px] border border-amber-300/20 bg-[#0D0B1A]">
               <AdminScreen
                 navOnly
                 onlyTestIds={pcSection === 'analytics' ? PC_ANALYTICS : undefined}
@@ -2556,7 +2556,7 @@ export default function App() {
         </>
       )}
       {/* Portrait Phone Container */}
-      <main className={`relative flex h-[100dvh] w-full flex-col overflow-hidden bg-slate-50 text-slate-900 ${pcLite ? '' : 'pc:h-[min(calc(100dvh-24px),900px)] pc:max-w-[420px] pc:lg:!max-w-[760px] pc:rounded-[28px] pc:border pc:border-white/[0.12] pc:shadow-2xl'} dark:bg-[#090B10] dark:text-[#F4F5F7] ${desktopMode ? (desktopTab === 'app' || desktopTab === 'admin' ? `col-start-2 row-start-2 ${pcWide ? '' : 'ml-[342px]'} !w-auto pc:!h-full pc:!max-w-none pc:!rounded-[10px]` : 'hidden') : pcLite ? (pcLiteHome || pcShowPc ? 'hidden' : 'min-w-0 flex-1 !w-auto pc:!h-full pc:!max-w-none pc:lg:!max-w-none pc:!rounded-none pc:!border-0 pc:!shadow-none') : ''}`}>
+      <main className={`relative flex h-[100dvh] w-full flex-col overflow-hidden bg-slate-50 text-slate-900 ${pcLite ? '' : 'pc:h-[min(calc(100dvh-24px),900px)] pc:max-w-[420px] pc:lg:!max-w-[760px] pc:rounded-[28px] pc:border pc:border-white/[0.12] pc:shadow-2xl'} dark:bg-[#090B10] dark:text-[#F4F5F7] ${desktopMode ? (desktopTab === 'app' || desktopTab === 'admin' ? `col-start-2 row-start-2 ${pcWide ? '' : desktopTab === 'admin' ? 'ml-[442px] pc-admin-page' : 'ml-[342px]'} !w-auto pc:!h-full pc:!max-w-none pc:!rounded-[10px]` : 'hidden') : pcLite ? (pcLiteHome || pcShowPc ? 'hidden' : 'min-w-0 flex-1 !w-auto pc:!h-full pc:!max-w-none pc:lg:!max-w-none pc:!rounded-none pc:!border-0 pc:!shadow-none') : ''}`}>
         {pcPortal(<>
         {!authReady ? (
           <div className="flex flex-1 items-center justify-center text-xs text-slate-500 dark:text-slate-400">

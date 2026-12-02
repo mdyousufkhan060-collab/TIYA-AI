@@ -247,3 +247,7 @@
 /* Dec 2 2026 (owner, PC screenshot: "SHOPS &…", "CONN…", "SET…" cut off): in the PC admin list the full bar name always shows (wraps to 2 lines) */
 .adm-nav .rose-bar .rb-t{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15}
 .adm-nav .rose-bar .rb-v{flex-shrink:0}
+/* Dec 2 2026 10:18 (owner OK, demo): PC admin — the bar list is wider (430px, full names, a bit bigger) and the opened page on the right
+   is smaller (88%) so both read clearly side by side; the page starts after the list (no overlap). LOCKED. */
+.adm-nav .rose-bar .rb-t{font-size:14.5px}
+main.pc-admin-page{zoom:.88}
