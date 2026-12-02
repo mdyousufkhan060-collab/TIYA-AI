@@ -9,6 +9,9 @@ const json = (b: unknown) => new Response(JSON.stringify(b), { headers: { ...cor
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
 const GUIDES: Record<string, string[]> = {
+  // Dec 2 2026 15:22 (owner: the voice read an English instruction aloud again and again): apk2 = the same words, read
+  // with NO instruction in front (only "Say:" if the model refuses, which Google does not speak)
+  apk2: [] as string[],
   apk: [
     "হ্যালো, আমি রোজ। আজ দেখাব কীভাবে আমার অ্যান্ড্রয়েড অ্যাপটা নিরাপদে আপনার ফোনে নামাবেন। মাত্র দুই মিনিট লাগবে।",
     "প্রথমে ফোনের ক্রোম ব্রাউজারে মাই রোজ বিডি ডট কম খুলুন। তারপর ডাউনলোড রোজ এপিকে বাটনে চাপুন। ফাইলটা শুধু আমাদের নিজের ওয়েবসাইট থেকেই নামাবেন, অন্য কোথাও থেকে নয়।",
@@ -26,7 +29,7 @@ async function keys(): Promise<string[]> {
 }
 
 const GEMINI = "https://generativelanguage.googleapis.com/v1beta";
-const MODELS = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts", "gemini-3.5-flash-tts", "gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"];
+const MODELS = ["gemini-2.5-pro-preview-tts", "gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts", "gemini-3.5-flash-tts", "gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"];
 
 function wav(pcm: Uint8Array, rate = 24000): Uint8Array {
   const h = new DataView(new ArrayBuffer(44));
@@ -62,7 +65,7 @@ async function speak(text: string, ks: string[]): Promise<{ data: Uint8Array; ex
           body: JSON.stringify({ contents: [{ parts: [{ text: t }] }], generationConfig: { temperature: 0, responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Leda" } } } } }),
           signal: AbortSignal.timeout(60000),
         }).then(async (r) => ({ ok: r.ok, status: r.status, d: await r.json().catch(() => null) }));
-        let r = await ask(`Read aloud warmly in Bangladeshi Bengali, exactly as written: ${text}`);
+        let r = await ask(text);
         if (r.status === 400) r = await ask(`Say: ${text}`);
         const raw = r.d?.candidates?.[0]?.content?.parts?.find((p: any) => p?.inlineData)?.inlineData?.data;
         if (r.ok && raw) return { data: wav(b64(raw)), ext: "wav", type: "audio/wav" };
@@ -78,7 +81,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const b = await req.json().catch(() => ({}));
   const name = String(b.guide || "");
-  const lines = GUIDES[name];
+  const lines = name === "apk2" ? GUIDES.apk : GUIDES[name];
   if (b.action !== "make" || !lines) return json({ ok: false, message: "unknown guide" });
   const { data: have } = await db.storage.from("guide").list(name);
   const got = new Map((have || []).map((f) => [f.name.replace(/\.\w+$/, ""), f.name]));
