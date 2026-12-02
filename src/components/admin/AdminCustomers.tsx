@@ -2,6 +2,8 @@
  * ADMIN › CUSTOMERS — LOCKED (owner MD YOUSUF KHAN, Dec 2 2026 8:26 AM, approved admin-v2-customers-mockup).
  * One Gmail = one bar (logo or first letter, Gmail, place, small tags of what they took). Tap → under it:
  * ACCOUNT LOGIN · AI CREDITS (TOKEN) · WEBSITE · ROSE BUSINESS (yearly), each with ON/OFF, details and GIVE;
+ * Dec 2 9:28 AM (owner, LOCKED): ALWAYS 3 long bars under the Gmail — ROSE · <MODE> · WEBSITE · AI · API KEY — each with a
+ * small chip (FREE PLAN / 3 MONTHS · BUSINESS / FREE KEY / PREMIUM); tap = its plan details; no jump to their website.
  * price comes by itself (1 voice = 1.10 Tk, owner Dec 2). OPEN THEIR WEBSITE ADMIN / OPEN THEIR ROSE for support.
  * Search: Gmail, name, phone, order no, support ID, shop link. Server: admin_customers / admin_customer_switch.
  */
@@ -15,8 +17,8 @@ const TEXT_RATE_TK = 79 / 250; // from the Text Pack (79 Tk = 250 texts)
 type Store = { id: string; name: string; slug: string; domain: string | null; suspended: boolean; published: boolean; logo: string; city: string | null; support_code: string | null };
 type Cust = {
   id: string; email: string; name: string | null; avatar: string | null; mode: string | null; created_at: string; last_seen_at: string | null;
-  blocked: boolean; ai_paused: boolean; voice_left: number; text_left: number; paid_until: string | null; plan: string | null;
-  website: { plan: string; ends_at: string; months: number } | null; stores: Store[];
+  blocked: boolean; ai_paused: boolean; voice_left: number; text_left: number; paid_until: string | null; plan: string | null; ai_gemini?: boolean; ai_groq?: boolean;
+  website: { plan: string; ends_at: string; months: number; starts_at?: string; amount?: number | null; trial_used?: boolean; stores_limit?: number; products_limit?: number; staff_limit?: number } | null; stores: Store[];
   yearly: { status: string | null; ends_at: string | null } | null;
   business: { name: string | null; logo: string | null; city: string | null } | null;
 };
@@ -122,26 +124,38 @@ const Avatar: React.FC<{ src: string; letter: string; size?: number }> = ({ src,
   return <span style={{ width: size, height: size }} className="grid shrink-0 place-items-center rounded-full bg-blue-600 text-lg font-extrabold text-white">{letter}</span>;
 };
 
-/** a plan bar under the Gmail: same look as the Gmail bar; tap = open its details; only shown when the plan is taken */
-const PlanBar: React.FC<{ icon: React.ReactNode; color: string; title: string; info: string; right?: React.ReactNode; children?: React.ReactNode; testId?: string }> = ({ icon, color, title, info, right, children, testId }) => {
+/** Dec 2 9:28 AM (owner): the 3 bars under a Gmail are as long as the Gmail bar, one under the other; a small chip
+ *  says FREE PLAN / 3 MONTHS / PREMIUM by itself; tap = its plan details right under it (never jumps to the website) */
+const PlanBar: React.FC<{ icon: React.ReactNode; color: string; title: string; info: string; chip: string; chipOn?: boolean; children?: React.ReactNode; testId?: string }> = ({ icon, color, title, info, chip, chipOn, children, testId }) => {
   const [o, setO] = useState(false);
   return (
     <div>
-      <div className={`flex items-center gap-3 rounded-2xl border-2 bg-white p-2.5 shadow-[0_3px_10px_rgba(15,23,42,.06)] ${o ? 'border-slate-400' : 'border-slate-100'}`} data-testid={testId}>
-        <button type="button" onClick={() => setO(!o)} className="flex min-w-0 flex-1 items-center gap-3 text-left" disabled={!children}>
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-white shadow-md" style={{ background: color }}>{icon}</span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[13.5px] font-extrabold tracking-wide text-slate-900">{title}</span>
-            <span className="block truncate text-[11.5px] text-slate-500">{info}</span>
+      <button type="button" onClick={() => setO(!o)} data-testid={testId} className={`flex w-full items-center gap-3 rounded-2xl border-2 bg-white p-3 text-left shadow-[0_3px_10px_rgba(15,23,42,.06)] ${o ? '' : 'border-slate-100'}`} style={o ? { borderColor: color } : undefined}>
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full text-white shadow-md" style={{ background: color }}>{icon}</span>
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center gap-2">
+            <span className="truncate text-[14px] font-extrabold tracking-wide text-slate-900">{title}</span>
+            <span className={`shrink-0 rounded-full px-2 py-0.5 text-[9.5px] font-extrabold ${chipOn ? 'text-white' : 'bg-slate-200 text-slate-600'}`} style={chipOn ? { background: color } : undefined}>{chip}</span>
           </span>
-          {children ? (o ? <ChevronDown className="h-5 w-5 shrink-0" style={{ color }} /> : <ChevronRight className="h-5 w-5 shrink-0" style={{ color }} />) : null}
-        </button>
-        {right}
-      </div>
-      {o && children && <div className="mt-1.5 ml-4">{children}</div>}
+          <span className="block truncate text-[11.5px] text-slate-500">{info}</span>
+        </span>
+        {o ? <ChevronDown className="h-5 w-5 shrink-0" style={{ color }} /> : <ChevronRight className="h-5 w-5 shrink-0" style={{ color }} />}
+      </button>
+      {o && children && <div className="mt-1.5 space-y-2 rounded-2xl border border-slate-200 bg-slate-50 p-3 text-[12px] text-slate-700">{children}</div>}
     </div>
   );
 };
+
+/** one line inside a plan: label · value (and an optional switch) */
+const Line: React.FC<{ k: string; v: React.ReactNode; right?: React.ReactNode }> = ({ k, v, right }) => (
+  <div className="flex items-center gap-2 border-b border-slate-200 pb-1.5 last:border-0 last:pb-0">
+    <span className="w-28 shrink-0 text-[11px] font-bold tracking-wide text-slate-500">{k}</span>
+    <span className="min-w-0 flex-1 truncate font-semibold text-slate-900">{v}</span>
+    {right}
+  </div>
+);
+
+const daysLeft = (d?: string | null) => (d ? Math.max(0, Math.ceil((new Date(d).getTime() - Date.now()) / 86400000)) : 0);
 
 const CustomerCard: React.FC<{
   c: Cust; plans: Plan[]; isAdmin: boolean; open: boolean; onToggle: () => void; busy: string;
@@ -149,7 +163,6 @@ const CustomerCard: React.FC<{
   onOpenStore: (id: string) => void; onOpenRose: (email: string) => void; onOpenWebsitePlans: () => void; onDeleted: (msg: string) => void;
 }> = ({ c, plans, isAdmin, open, onToggle, busy, flip, giveYear, reload, onOpenStore, onOpenRose, onOpenWebsitePlans, onDeleted }) => {
   const [menu, setMenu] = useState(false);
-  const [showCredits, setShowCredits] = useState(false);
   const [delBusy, setDelBusy] = useState(false);
   const logo = c.business?.logo || c.stores[0]?.logo || c.avatar || '';
   const place = c.business?.city || c.stores[0]?.city || '';
@@ -158,6 +171,7 @@ const CustomerCard: React.FC<{
   const yearTaken = Boolean(c.yearly?.ends_at);
   const year = Boolean(c.yearly && live(c.yearly.ends_at) && c.yearly.status !== 'off');
   const webOn = c.stores.length ? c.stores.some((s) => !s.suspended) : false;
+  const aiPaid = credits || Boolean(c.ai_gemini) || Boolean(c.ai_groq);
   const del = async () => {
     setMenu(false);
     const typed = window.prompt(`DELETE ${c.email} from the server and everywhere (ROSE, website, credits, chats)? This cannot be undone.\n\nType the Gmail to confirm:`);
@@ -192,7 +206,7 @@ const CustomerCard: React.FC<{
         </button>
         {menu && (
           <div className="absolute top-14 right-2 z-20 w-56 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
-            <button type="button" className={item} onClick={() => { setMenu(false); setShowCredits(true); if (!open) onToggle(); }}><Sparkles className="h-4 w-4 text-violet-600" /> GIVE AI CREDITS</button>
+            <button type="button" className={item} onClick={() => { setMenu(false); if (!open) onToggle(); }}><Sparkles className="h-4 w-4 text-violet-600" /> GIVE AI CREDITS</button>
             <button type="button" className={item} onClick={() => { setMenu(false); onOpenWebsitePlans(); }}><Globe className="h-4 w-4 text-blue-600" /> GIVE WEBSITE</button>
             <button type="button" className={item} onClick={() => { setMenu(false); void giveYear(c); }}><Crown className="h-4 w-4 text-pink-600" /> GIVE ROSE BUSINESS · 1 YEAR</button>
             {!isAdmin && <button type="button" className={item + ' text-rose-600'} onClick={() => void del()} data-testid="customer-delete"><Trash2 className="h-4 w-4" /> DELETE GMAIL</button>}
@@ -200,38 +214,55 @@ const CustomerCard: React.FC<{
         )}
       </div>
       {open && (
-        <div className="mt-2 ml-3 space-y-2 border-l-2 border-pink-300 pl-3">
-          <PlanBar icon={<LogIn className="h-5 w-5" />} color="#475569" title="ACCOUNT LOGIN" info={c.blocked ? 'Blocked — cannot use ROSE' : `Can sign in · last seen ${day(c.last_seen_at)}`}
-            right={<Switch on={!c.blocked} busy={busy === c.id + 'login'} onChange={(v) => void flip(c, 'login', v)} testId="cust-login" />} />
-          {(credits || showCredits) && (
-            <PlanBar icon={<Sparkles className="h-5 w-5" />} color="#7c3aed" title="AI CREDITS (TOKEN)" testId="cust-credits-bar"
-              info={`${c.voice_left} voice + ${c.text_left} text left · ${live(c.paid_until) ? 'ends ' + day(c.paid_until) : 'no plan'}${c.ai_paused ? ' · PAUSED' : ''}`}
-              right={credits ? <Switch on={!c.ai_paused} busy={busy === c.id + 'credits'} onChange={(v) => void flip(c, 'credits', v)} testId="cust-credits" /> : undefined}>
-              <GiveCredits c={c} plans={plans} onDone={reload} />
-            </PlanBar>
-          )}
-          {web && (
-            <PlanBar icon={<Globe className="h-5 w-5" />} color="#2563eb" title="WEBSITE" testId="cust-website-bar"
-              info={c.stores.length ? c.stores.map((s) => `${s.domain || s.slug + '.myrosebd.com'}${s.suspended ? ' (OFF)' : ''}`).join(', ') + (c.website ? ` · ${c.website.plan} · ends ${day(c.website.ends_at)}` : '') : `${c.website?.plan} · ends ${day(c.website?.ends_at)} · no shop yet`}
-              right={c.stores.length ? <Switch on={webOn} busy={busy === c.id + 'website'} onChange={(v) => void flip(c, 'website', v)} testId="cust-website" /> : undefined}>
-              <div className="space-y-1.5 rounded-xl bg-blue-50 p-3 text-[12px] text-slate-700">
-                {c.stores.map((s) => <p key={s.id}><b className="text-slate-900">{s.name}</b> · {s.domain || s.slug + '.myrosebd.com'} · {s.suspended ? 'OFF' : s.published ? 'LIVE' : 'DRAFT'}{s.support_code ? ` · ${s.support_code}` : ''}</p>)}
-                {c.website && <p>Plan <b>{c.website.plan}</b> · ends {day(c.website.ends_at)}</p>}
-                <button type="button" onClick={onOpenWebsitePlans} className="rounded-lg bg-blue-600 px-3 py-2 text-[11px] font-extrabold text-white">CHANGE PLAN ›</button>
-              </div>
-            </PlanBar>
-          )}
-          {yearTaken && (
-            <PlanBar icon={<Crown className="h-5 w-5" />} color="#db2777" title="ROSE BUSINESS (yearly)" testId="cust-yearly-bar"
-              info={`${c.yearly?.status === 'off' ? 'OFF' : live(c.yearly?.ends_at) ? 'Active' : 'Ended'} · ends ${day(c.yearly?.ends_at)}`}
-              right={live(c.yearly?.ends_at) ? <Switch on={c.yearly?.status !== 'off'} busy={busy === c.id + 'yearly'} onChange={(v) => void flip(c, 'yearly', v)} testId="cust-yearly" />
-                : <button type="button" onClick={() => void giveYear(c)} className="rounded-lg bg-pink-600 px-3 py-2 text-[11px] font-extrabold text-white">GIVE 1 YEAR</button>} />
-          )}
-          {!credits && !web && !yearTaken && !showCredits && <p className="px-1 text-[11.5px] text-slate-500">No plan yet — ☰ to give one.</p>}
-          <div className="grid grid-cols-2 gap-2 pt-1">
-            <button type="button" disabled={!c.stores.length} onClick={() => c.stores[0] && onOpenStore(c.stores[0].id)} className="h-12 rounded-xl bg-blue-600 text-[12px] font-extrabold text-white disabled:opacity-40">OPEN THEIR WEBSITE ADMIN</button>
-            <button type="button" onClick={() => onOpenRose(c.email)} className="h-12 rounded-xl bg-pink-600 text-[12px] font-extrabold text-white">OPEN THEIR ROSE</button>
-          </div>
+        <div className="mt-2 space-y-2">
+          {/* 1 · ROSE APP: which mode they use, ROSE BUSINESS yearly plan, login */}
+          <PlanBar icon={<Crown className="h-6 w-6" />} color="#db2777" testId="cust-rose-bar"
+            title={`ROSE · ${(c.mode || 'not chosen').toUpperCase()}`}
+            chip={yearTaken ? (c.yearly?.status === 'off' ? 'OFF' : live(c.yearly?.ends_at) ? `BUSINESS · ${daysLeft(c.yearly?.ends_at)}D LEFT` : 'ENDED') : 'FREE PLAN'} chipOn={year}
+            info={`${c.blocked ? 'LOGIN BLOCKED · ' : ''}last seen ${day(c.last_seen_at)}`}>
+            <Line k="MODE" v={(c.mode || 'not chosen yet').toUpperCase()} />
+            <Line k="ACCOUNT LOGIN" v={c.blocked ? 'Blocked' : 'Can sign in'} right={<Switch on={!c.blocked} busy={busy === c.id + 'login'} onChange={(v) => void flip(c, 'login', v)} testId="cust-login" />} />
+            <Line k="ROSE BUSINESS" v={yearTaken ? `${c.yearly?.status === 'off' ? 'OFF' : live(c.yearly?.ends_at) ? 'Paid · 1 year' : 'Ended'} · ends ${day(c.yearly?.ends_at)}` : 'FREE PLAN (not taken)'}
+              right={yearTaken && live(c.yearly?.ends_at) ? <Switch on={c.yearly?.status !== 'off'} busy={busy === c.id + 'yearly'} onChange={(v) => void flip(c, 'yearly', v)} testId="cust-yearly" /> : undefined} />
+            <div className="flex gap-2 pt-1">
+              <button type="button" onClick={() => void giveYear(c)} className="h-10 flex-1 rounded-xl bg-pink-600 text-[11.5px] font-extrabold text-white">GIVE 1 YEAR</button>
+              <button type="button" onClick={() => onOpenRose(c.email)} className="h-10 flex-1 rounded-xl border-2 border-pink-600 text-[11.5px] font-extrabold text-pink-700">OPEN THEIR ROSE</button>
+            </div>
+          </PlanBar>
+          {/* 2 · WEBSITE: its plan here (never opens their website) */}
+          <PlanBar icon={<Globe className="h-6 w-6" />} color="#2563eb" testId="cust-website-bar"
+            title="WEBSITE"
+            chip={!web ? 'NO WEBSITE' : c.website ? (!live(c.website.ends_at) ? 'ENDED' : /trial/i.test(c.website.plan) ? 'FREE TRIAL' : `${c.website.months} MONTHS · ${String(c.website.plan).toUpperCase()}`) : 'NO PLAN'}
+            chipOn={Boolean(c.website && live(c.website.ends_at))}
+            info={c.stores.length ? c.stores.map((s) => `${s.domain || s.slug + '.myrosebd.com'}${s.suspended ? ' (OFF)' : ''}`).join(', ') : web ? 'no shop yet' : 'not taken'}>
+            {c.website ? (
+              <>
+                <Line k="PLAN" v={`${String(c.website.plan).toUpperCase()} · ${c.website.months} months`} />
+                <Line k="STARTED" v={day(c.website.starts_at)} />
+                <Line k="ENDS" v={`${day(c.website.ends_at)} · ${daysLeft(c.website.ends_at)} days left`} />
+                <Line k="PAID" v={c.website.amount ? `${c.website.amount} Tk` : 'Free (trial / gift)'} />
+                <Line k="LIMITS" v={`${c.website.stores_limit ?? '—'} shops · ${c.website.staff_limit ?? '—'} staff`} />
+              </>
+            ) : <p className="text-slate-500">No website plan.</p>}
+            {c.stores.map((s) => (
+              <Line key={s.id} k="SHOP" v={`${s.name} · ${s.domain || s.slug + '.myrosebd.com'} · ${s.suspended ? 'OFF' : s.published ? 'LIVE' : 'DRAFT'}`} />
+            ))}
+            {c.stores.length > 0 && <Line k="WEBSITE ON/OFF" v={webOn ? 'Open for buyers' : 'Closed'} right={<Switch on={webOn} busy={busy === c.id + 'website'} onChange={(v) => void flip(c, 'website', v)} testId="cust-website" />} />}
+            <button type="button" onClick={onOpenWebsitePlans} className="h-10 w-full rounded-xl bg-blue-600 text-[11.5px] font-extrabold text-white">GIVE / CHANGE WEBSITE PLAN</button>
+          </PlanBar>
+          {/* 3 · AI (API): free own key or ROSE PREMIUM (server key + credits) */}
+          <PlanBar icon={<Sparkles className="h-6 w-6" />} color="#7c3aed" testId="cust-credits-bar"
+            title="AI · API KEY"
+            chip={aiPaid ? (c.ai_paused ? 'PAUSED' : 'PREMIUM') : 'FREE KEY'} chipOn={aiPaid && !c.ai_paused}
+            info={aiPaid ? `${c.voice_left} voice + ${c.text_left} text left${live(c.paid_until) ? ' · ends ' + day(c.paid_until) : ''}` : 'uses their own free Gemini / Groq key'}>
+            <Line k="KEY" v={aiPaid ? 'ROSE server key (paid)' : 'Their own free key'} />
+            <Line k="SERVER GEMINI" v={c.ai_gemini ? 'ON' : 'OFF'} />
+            <Line k="SERVER GROQ" v={c.ai_groq ? 'ON' : 'OFF'} />
+            <Line k="CREDITS" v={`${c.voice_left} voice · ${c.text_left} text`} />
+            <Line k="PREMIUM ENDS" v={live(c.paid_until) ? `${day(c.paid_until)} · ${daysLeft(c.paid_until)} days left` : '—'} />
+            {aiPaid && <Line k="AI ON/OFF" v={c.ai_paused ? 'Paused' : 'Working'} right={<Switch on={!c.ai_paused} busy={busy === c.id + 'credits'} onChange={(v) => void flip(c, 'credits', v)} testId="cust-credits" />} />}
+            <GiveCredits c={c} plans={plans} onDone={reload} />
+          </PlanBar>
         </div>
       )}
     </div>

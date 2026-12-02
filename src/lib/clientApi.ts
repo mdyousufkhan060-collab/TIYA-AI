@@ -30,6 +30,7 @@ import { parsePostCheck, POST_CHECK_PROMPT } from './postCheck';
 import { brainRecall, buildBrainTools, RECALL_HINT, runBrainTool } from './brain';
 // Dec 2 2026 (owner): tasks / notes / ideas from chat and live voice (saveItemTool.ts, LOCKED)
 import { buildSaveItemTool, runSaveItem } from './saveItemTool';
+import { quickPhoneCommand } from './quickOpenApp';
 import { extractActionFromText, getConfirmationPromptText, validatePhoneAction } from '../utils/phoneActions';
 import { validateNavigateToolArgs } from '../utils/tiyaNavigation';
 import { BENGALI_DIALECTS, DEFAULT_LIVE_MODELS, LiveModelInfo, languageCode } from '../types/tiya';
@@ -982,6 +983,7 @@ export class LocalLiveSocket {
       if (this.closedByClient) return;
       if (!heard) return;
       this.emit({ type: 'input_transcript', text: heard });
+      this.quickBack(heard);
 
       const res = await handle('/api/gemini/chat', this.apiKey, {
         message: heard,
@@ -1132,6 +1134,14 @@ export class LocalLiveSocket {
     }
   }
 
+  private lastQuickBack = 0;
+  private quickBack(heard: string) {
+    const q = quickPhoneCommand(heard);
+    if (q?.action !== 'close_opened' || Date.now() - this.lastQuickBack < 4000) return;
+    this.lastQuickBack = Date.now();
+    this.emit({ type: 'phone_action', action: { action: 'close_opened' } as any });
+  }
+
   /** The reply started: if the user's Bangla words came out in other letters, write them again in Bangla. */
   private fixUserTranscript() {
     const heard = this.liveUserText.trim();
@@ -1156,6 +1166,9 @@ export class LocalLiveSocket {
       this.liveUserText += content.inputTranscription.text;
       this.emit({ type: 'input_transcript', text: content.inputTranscription.text });
     }
+    // Dec 2 2026 (owner: after Maps directions "ব্যাগে আসো" — ROSE said she came back but stayed in Maps): "come back"
+    // words bring ROSE to the front by themselves, whatever the live model does (quickOpenApp.ts, LOCKED)
+    if ((content?.outputTranscription?.text || content?.modelTurn) && this.liveUserText.trim()) this.quickBack(this.liveUserText);
     if (content?.outputTranscription?.text || content?.modelTurn) this.fixUserTranscript();
     if (content?.outputTranscription?.text) this.emit({ type: 'output_transcript', text: content.outputTranscription.text });
     for (const part of content?.modelTurn?.parts ?? []) {
