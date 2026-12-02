@@ -82,6 +82,14 @@ fn fg_window() -> String {
     String::new()
 }
 
+/// the PC job (pc_task) steps aside: ROSE minimises so the app she works in stays in front; care_show brings her back
+#[tauri::command]
+fn win_min(app: AppHandle) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.minimize();
+    }
+}
+
 #[tauri::command]
 fn care_show(app: AppHandle) {
     show(&app);
@@ -124,7 +132,7 @@ fn show(app: &AppHandle) {
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show(app)))
-        .invoke_handler(tauri::generate_handler![helper_status, helper_pair, open_external, fg_window, care_show, care_shutdown])
+        .invoke_handler(tauri::generate_handler![helper_status, helper_pair, open_external, fg_window, care_show, care_shutdown, win_min])
         .setup(|app| {
             let h = app.handle().clone();
             WebviewWindowBuilder::new(app, "main", WebviewUrl::External("https://www.myrosebd.com/app".parse().unwrap()))

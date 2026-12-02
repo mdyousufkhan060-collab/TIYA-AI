@@ -182,6 +182,45 @@ mod win {
     extern "system" {
         pub fn keybd_event(vk: u8, scan: u8, flags: u32, extra: usize);
     }
+    #[link(name = "user32")]
+    extern "system" {
+        fn EnumWindows(cb: extern "system" fn(isize, isize) -> i32, l: isize) -> i32;
+        fn IsWindowVisible(h: isize) -> i32;
+        fn GetWindowTextW(h: isize, s: *mut u16, n: i32) -> i32;
+        fn SetForegroundWindow(h: isize) -> i32;
+        fn ShowWindow(h: isize, c: i32) -> i32;
+        fn IsIconic(h: isize) -> i32;
+    }
+    static FOUND: std::sync::Mutex<Vec<(isize, String)>> = std::sync::Mutex::new(Vec::new());
+    extern "system" fn each(h: isize, _l: isize) -> i32 {
+        unsafe {
+            if IsWindowVisible(h) == 0 { return 1; }
+            let mut b = [0u16; 512];
+            let n = GetWindowTextW(h, b.as_mut_ptr(), 512);
+            if n > 0 { if let Ok(mut v) = FOUND.lock() { v.push((h, String::from_utf16_lossy(&b[..n as usize]))); } }
+        }
+        1
+    }
+    /// brings the first visible window whose title has `name` to the front (Alt tap lets Windows allow it)
+    pub fn focus_title(name: &str, blocked: impl Fn(&str) -> bool) -> bool {
+        if let Ok(mut v) = FOUND.lock() { v.clear(); }
+        unsafe { EnumWindows(each, 0); }
+        let n = name.to_lowercase();
+        let list = FOUND.lock().map(|v| v.clone()).unwrap_or_default();
+        for (h, t) in list {
+            let tl = t.to_lowercase();
+            if tl.contains(&n) && !tl.contains("rose") && !blocked(&t) {
+                unsafe {
+                    if IsIconic(h) != 0 { ShowWindow(h, 9); }
+                    keybd_event(0x12, 0, 0, 0);
+                    keybd_event(0x12, 0, 2, 0);
+                    SetForegroundWindow(h);
+                }
+                return true;
+            }
+        }
+        false
+    }
     pub fn tap(vk: u8, times: u32) {
         for _ in 0..times {
             unsafe {
@@ -194,6 +233,7 @@ mod win {
 #[cfg(not(windows))]
 mod win {
     pub fn tap(_vk: u8, _times: u32) {}
+    pub fn focus_title(_n: &str, _b: impl Fn(&str) -> bool) -> bool { false }
 }
 
 fn run_job(screen: &mut Screen, j: &Value) -> (&'static str, Value, String) {
@@ -342,7 +382,7 @@ fn run_job(screen: &mut Screen, j: &Value) -> (&'static str, Value, String) {
                 ("{ENTER}", "{enter}"), ("{TAB}", "{tab}"), ("{ESC}", "{esc}"), ("{BACKSPACE}", "{back}"), ("{UP}", "{up}"), ("{DOWN}", "{down}"),
                 ("{LEFT}", "{left}"), ("{RIGHT}", "{right}"), ("{PGUP}", "{page_up}"), ("{PGDN}", "{page_down}"), ("{HOME}", "{home}"),
                 ("{END}", "{end}"), ("^a", "{ctrl}a"), ("^c", "{ctrl}c"), ("^v", "{ctrl}v"), ("^f", "{ctrl}f"), ("^t", "{ctrl}t"), ("^w", "{ctrl}w"),
-                ("^l", "{ctrl}l"), ("^s", "{ctrl}s"), ("^z", "{ctrl}z"), ("%{TAB}", "{alt}{tab}"), ("%{F4}", "{alt}{F4}"), ("{F5}", "{F5}"),
+                ("^l", "{ctrl}l"), ("^s", "{ctrl}s"), ("^z", "{ctrl}z"), ("^n", "{ctrl}n"), ("^o", "{ctrl}o"), ("^h", "{ctrl}h"), ("{DELETE}", "{delete}"), ("%{TAB}", "{alt}{tab}"), ("%{F4}", "{alt}{F4}"), ("{F5}", "{F5}"),
             ];
             let Some((_, real)) = map.iter().find(|(a, _)| *a == k) else {
                 return no("এই কী ROSE চাপে না।");
@@ -368,7 +408,8 @@ fn run_job(screen: &mut Screen, j: &Value) -> (&'static str, Value, String) {
             if blocked(&name) {
                 return no("নিরাপত্তার জন্য এটা ROSE খোলে না।");
             }
-            if screen.focus(&name) {
+            if win::focus_title(&name, blocked) || screen.focus(&name) {
+                std::thread::sleep(Duration::from_millis(400));
                 ok(&format!("{} সামনে এনেছি।", name))
             } else {
                 no(&format!("{} খোলা পাইনি।", name))

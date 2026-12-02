@@ -71,7 +71,7 @@ async function run(uid: string, pc: string, j: Job): Promise<Res> {
 const SYS = `You control a Windows PC for the user, one step at a time, like a careful person.
 You get the job, the steps done so far, and the OPEN WINDOW: its title and a numbered list of visible elements [i] type "name" =value.
 Reply with ONE JSON object only, no other text:
-{"do":"click","i":N} | {"do":"double","i":N} | {"do":"type","i":N,"text":"...","enter":true|false} | {"do":"key","keys":"{ENTER}|{TAB}|{ESC}|^l|^t|^a|{DOWN}|..."} |
+{"do":"click","i":N} | {"do":"double","i":N} | {"do":"type","i":N,"text":"...","enter":true|false} | {"do":"key","keys":"{ENTER}|{TAB}|{ESC}|^n|^l|^t|^a|{DOWN}|..."} |
 {"do":"scroll","dir":"down|up"} | {"do":"open_app","name":"chrome"} | {"do":"focus_app","name":"chrome"} | {"do":"open_url","url":"https://..."} |
 {"do":"done","say":"short Bengali result"} | {"do":"stop","say":"short Bengali reason"}
 Rules: if the open window is ROSE itself, first open or focus the app the job needs; prefer open_url for websites; use "type" with i of the box; never touch bank, bKash, Nagad, password or payment screens;
@@ -93,6 +93,10 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
     if (!pc) return { ok: false, instruction: 'Say ROSE is not running on his PC right now; he should open the ROSE app on the computer (or the ROSE Helper).' };
     const yes = args?.confirmed === true;
     const done: string[] = [];
+    // Dec 2 2026 23:01 (owner test): in the ROSE Windows app, ROSE steps aside while she works (else she sees only herself)
+    const tauri = (window as unknown as { __TAURI__?: { core?: { invoke: (c: string) => Promise<unknown> } } }).__TAURI__?.core;
+    if (tauri) { await tauri.invoke('win_min').catch(() => undefined); await new Promise((s) => setTimeout(s, 500)); }
+    try {
     for (let step = 0; step < 12; step++) {
       const scr = await run(uid, pc.id, { type: 'read_screen', payload: {} });
       if (scr.status !== 'done') return { ok: false, result: scr.text, instruction: 'Say in one short Bengali line that the PC could not be read.' };
@@ -123,6 +127,9 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
       if (a.do === 'open_app' || a.do === 'open_url') await new Promise((s) => setTimeout(s, 2000));
     }
     return { ok: false, steps: done, instruction: 'Say ROSE did 12 steps but the job may not be finished; ask him to check the PC.' };
+    } finally {
+      if (tauri) void tauri.invoke('care_show').catch(() => undefined);
+    }
   } catch (e) {
     return { ok: false, error: String((e as Error)?.message || e).slice(0, 200) };
   }

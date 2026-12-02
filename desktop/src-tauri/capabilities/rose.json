@@ -17,6 +17,7 @@
     "allow-open-external",
     "allow-fg-window",
     "allow-care-show",
-    "allow-care-shutdown"
+    "allow-care-shutdown",
+    "allow-win-min"
   ]
 }
