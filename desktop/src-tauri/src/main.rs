@@ -51,6 +51,12 @@ fn spawn(app: &AppHandle, code: Option<&str>) -> Result<(), String> {
     if let Some(c) = code {
         cmd.arg("-Code").arg(c);
     }
+    // helper.log next to config.json, so a problem can be seen later
+    if let Ok(log) = std::fs::OpenOptions::new().create(true).append(true).open(dir.join("helper.log")) {
+        if let Ok(log2) = log.try_clone() {
+            cmd.stdout(log).stderr(log2);
+        }
+    }
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;

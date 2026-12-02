@@ -189,7 +189,7 @@ Write-Host ('=' * 52); Write-Host '  ROSE Helper (PC) - এই জানাল�
 $c = LoadCfg
 while (-not $c.token) {
   Write-Host "`nROSE-এ: PC Control → Connect this PC চাপুন, ৬ অক্ষরের কোড দেখাবে।"
-  if ($Code) { $code = $Code.Trim(); $Code = '' } elseif ($Quiet) { Log 'Waiting for pairing from the ROSE app...'; exit 3 } else { $code = (Read-Host 'কোডটা এখানে লিখে Enter দিন').Trim() }
+  if ($Code) { $pc = $Code.Trim(); $Code = ''; $code = $pc } elseif ($Quiet) { Log 'Waiting for pairing from the ROSE app...'; exit 3 } else { $code = (Read-Host 'কোডটা এখানে লিখে Enter দিন').Trim() }
   try {
     $r = Rpc 'rose_helper_pair' @{ p_code = $code; p_os = [Environment]::OSVersion.VersionString; p_name = $env:COMPUTERNAME }
     $c = [pscustomobject]@{ device_id = $r.device_id; token = $r.token }; SaveCfg $c
