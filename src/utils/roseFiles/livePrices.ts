@@ -1,7 +1,7 @@
 import { supabase } from '../../lib/supabase';
 
 /**
- * LIVE PRICES for ROSE's files: read from the database (admin 05 PREMIUM & PLANS > 5.2 AI CREDIT PACKAGES and 05 PREMIUM & PLANS > 5.3 STORE PLAN PRICES),
+ * LIVE PRICES for ROSE's files: read from the database (admin 04 PLANS & PRICES > 4.1 AI CREDIT PACKAGES and 04 PLANS & PRICES > 4.2 WEBSITE PLANS & ACCESS),
  * so when the admin changes a price, ROSE's files say the new price by themselves. Refreshed every 10 minutes.
  */
 export type PremiumRow = { name: string; price: number; months: number; text: number; voice: number };

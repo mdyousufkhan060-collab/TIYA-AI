@@ -22,12 +22,12 @@ N8 ROSE BRAIN: ROSE remembers plans and facts on the server and can find what wa
 N9 Voice: when the live transcript writes his Bangla in Hindi or other letters, ROSE writes it again in Bangla in the chat.
 N7 ROSE talks with him in a new, more natural way; "মোবাইলের হোমে যাও" (go_home) and "ROSE-এ ফিরে এসো" are separate; "তোমার ওয়েবসাইটে যাও" opens myrosebd.com.
 25 November 2026:
-M1 Admin 05 PREMIUM & PLANS > 5.3 WEBSITE PLANS & ACCESS: every Gmail as one row; tap to open plan, give / extend days, payments, stores and the MADE WITH ROSE switch for that Gmail. 07 WEBSITE BUILDER shows live stores, orders, sign-ups, payments, chats and alerts. Unneeded admin bars (API providers, system logs) removed.
+M1 Admin 04 PLANS & PRICES > 4.2 WEBSITE PLANS & ACCESS: every Gmail as one row; tap to open plan, give / extend days, payments, stores and the MADE WITH ROSE switch for that Gmail. 07 WEBSITE BUILDER shows live stores, orders, sign-ups, payments, chats and alerts. Unneeded admin bars (API providers, system logs) removed.
 M2 14 OFFERS in every store (offer banners, offer products, coupons) and a live INVOICE PREVIEW at the chosen paper size.
-0a Store sign-up page myrosebd.com/start: from any demo, USE THIS DESIGN → Google → company details → store live with 10 days free; every new store and every info change comes to him as a notification; 05 PREMIUM & PLANS > 5.3 WEBSITE PLANS & ACCESS shows each store's login Gmail, emails, WhatsApp, phones, address, plan, products and orders.
-0b Auto payment: when the bKash / Nagad / Rocket money-received SMS on his phone is forwarded to ROSE (SMS forwarder app), a matching TrxID and amount turns the plan on by itself; 05 PREMIUM & PLANS > 5.3 WEBSITE PLANS & ACCESS > AUTO PAYMENT · SMS shows them. Manual APPROVE still works.
+0a Store sign-up page myrosebd.com/start: from any demo, USE THIS DESIGN → Google → company details → store live with 10 days free; every new store and every info change comes to him as a notification; 04 PLANS & PRICES > 4.2 WEBSITE PLANS & ACCESS shows each store's login Gmail, emails, WhatsApp, phones, address, plan, products and orders.
+0b Auto payment: when the bKash / Nagad / Rocket money-received SMS on his phone is forwarded to ROSE (SMS forwarder app), a matching TrxID and amount turns the plan on by itself; 04 PLANS & PRICES > 4.2 WEBSITE PLANS & ACCESS > AUTO PAYMENT · SMS shows them. Manual APPROVE still works.
 0c 09 COMPANY INFO in every store; banner photos upload in 04 HOMEPAGE & DESIGN.
-1 Store plan buying: users choose a plan and months, pay by bKash / Nagad / Rocket and send the TrxID; he approves in 05 PREMIUM & PLANS > 5.3 WEBSITE PLANS & ACCESS > PAYMENTS TO CHECK and the plan turns on by itself; he can change prices in STORE PLAN PRICES.
+1 Store plan buying: users choose a plan and months, pay by bKash / Nagad / Rocket and send the TrxID; he approves in 04 PLANS & PRICES > 4.2 WEBSITE PLANS & ACCESS > PAYMENTS TO CHECK and the plan turns on by itself; he can change prices in STORE PLAN PRICES.
 2 Store owners have 08 PLAN & RENEW.
 3 ROSE SUPPORT card with his photo, numbers and WhatsApp at the top of Settings for every user and at the top of every store admin.
 4 09 SITE SWITCHES: turn MADE WITH ROSE and the ROSE cards on or off for all, and save APK / Play / Microsoft Store links.

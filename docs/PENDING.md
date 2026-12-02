@@ -2,7 +2,7 @@
 
 ## A. Waiting for the owner's answer
 1. Website owners: keep discount rules, Facebook/WhatsApp connect and YES/NO only in the website AUTO-PILOT (remove the 3 doubles from ROSE)?
-2. Admin panel: make the mockup for 12 bars (docs/audit/admin.md)?
+2. ✅ Dec 2: admin regrouped into 13 big bars (LOCKED).
 3. Personal / Student: hide ORDERS and ADD PRODUCT on the PC dashboard for them?
 
 ## B. Delayed since the evening (ROSE can do them next)
