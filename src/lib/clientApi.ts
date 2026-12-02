@@ -28,6 +28,8 @@ import {
 import { classifyGeminiError } from '../utils/errorClassifier';
 import { parsePostCheck, POST_CHECK_PROMPT } from './postCheck';
 import { brainRecall, buildBrainTools, RECALL_HINT, runBrainTool } from './brain';
+// Dec 2 2026 (owner): tasks / notes / ideas from chat and live voice (saveItemTool.ts, LOCKED)
+import { buildSaveItemTool, runSaveItem } from './saveItemTool';
 import { extractActionFromText, getConfirmationPromptText, validatePhoneAction } from '../utils/phoneActions';
 import { validateNavigateToolArgs } from '../utils/tiyaNavigation';
 import { BENGALI_DIALECTS, DEFAULT_LIVE_MODELS, LiveModelInfo, languageCode } from '../types/tiya';
@@ -345,6 +347,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
                     buildNavigateAppTool(false),
                     buildGetLatestMotivationTool(false),
                     ...buildBrainTools().filter((t) => t.name === 'brain_remember'),
+                    buildSaveItemTool(),
                   ],
                 },
               ],
@@ -353,7 +356,13 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
             let navigate = null;
             let needsMotivation = false;
             let remembered = false;
+            let savedLine = '';
             for (const call of responseCalls(res)) {
+              if (call.name === 'save_item') {
+                const r = await runSaveItem(call.args);
+                savedLine = r.saved ? `ঠিক আছে, ${String(r.where || '')}-এ রাখলাম।${r.remind_at ? ` ${r.remind_at}-এ মনে করিয়ে দেব।` : ''}` : 'দুঃখিত, এটা রাখা গেল না।';
+                continue;
+              }
               if (call.name === 'trigger_phone_action' && !action) action = validatePhoneAction(call.args);
               else if (call.name === 'navigate_app' && !navigate) navigate = validateNavigateToolArgs(call.args);
               else if (call.name === 'get_latest_motivation') needsMotivation = true;
@@ -365,7 +374,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
             let text = responseText(res);
             if (action && !text) text = getConfirmationPromptText(action);
             else if (navigate && !text) text = (navigate as any).confirmBn || '';
-            return ok({ ok: true, text: text || (remembered ? 'আচ্ছা, মনে রাখলাম।' : 'হুম, বলো।'), action, navigate, needsMotivation, model });
+            return ok({ ok: true, text: text || savedLine || (remembered ? 'আচ্ছা, মনে রাখলাম।' : 'হুম, বলো।'), action, navigate, needsMotivation, model });
           } catch (err) {
             lastErr = err;
             if (isBadKey(err)) break;
@@ -855,7 +864,7 @@ export class LocalLiveSocket {
 
     const candidates = await pickLiveModels(apiKey, models);
     const tools = [
-      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools()] },
+      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool()] },
     ];
 
     for (const modelId of candidates) {
@@ -1174,6 +1183,9 @@ export class LocalLiveSocket {
           this.emit({ type: 'navigate', command: nav });
           this.sendTool(call.id, call.name, { status: 'navigated', message: (nav as any).confirmBn });
         }
+      } else if (call.name === 'save_item') {
+        const id = call.id;
+        void runSaveItem(call.args).then((resp) => this.sendTool(id, 'save_item', resp));
       } else if (call.name === 'brain_recall' || call.name === 'brain_remember') {
         const id = call.id;
         const name = call.name;

@@ -21,6 +21,8 @@ import { callNameOf, greetFirst, nameCallAnswer, okWithName } from '../lib/nameC
 import { cachedTts, prefetchTts, rememberTts } from '../lib/ttsCache';
 import { asksEnterPage, asksFacebookHome, asksFeedScroll, asksPhoneHome, asksListPages, asksOpenFacebookOnly, matchProfile, plainName } from '../lib/pageRequest';
 import { phoneActionToolDeclaration } from '../lib/clientApi';
+// Dec 2 2026 (owner): ROSE saves tasks / notes / ideas from voice (lib/saveItemTool.ts, LOCKED)
+import { buildSaveItemTool, runSaveItem } from '../lib/saveItemTool';
 import { extractActionFromText, validatePhoneAction } from '../utils/phoneActions';
 import type { PhoneAction } from '../types/tiya';
 import { catchTalkStyle } from '../lib/talkStyle';
@@ -431,7 +433,7 @@ export function usePremiumVoice(opts: Options) {
           ...(lastLanguageLine() ? [{ role: 'system' as const, content: lastLanguageLine() }] : []),
           { role: 'user', content: note ? `[App result, not his words] ${input}` : input },
         ],
-        web ? { forVoice: true, maxTokens: 500, live: true } : { forVoice: true, maxTokens: 300, tools: [phoneActionToolDeclaration()] },
+        web ? { forVoice: true, maxTokens: 500, live: true } : { forVoice: true, maxTokens: 300, tools: [phoneActionToolDeclaration(), buildSaveItemTool()] },
       );
       if (!activeRef.current) return;
       if (typeof res.voiceLeft === 'number' || typeof res.textLeft === 'number') {
@@ -452,6 +454,14 @@ export function usePremiumVoice(opts: Options) {
       let action: PhoneAction | null = null;
       for (const c of res.calls || []) {
         if (c.name === 'trigger_phone_action' && !action) action = validatePhoneAction(c.args);
+      }
+      // Dec 2 2026: save_item → save it, then ROSE says the result in her own words (same "[App result]" turn as phone steps)
+      const saveCall = !action && !note ? (res.calls || []).find((c) => c.name === 'save_item') : undefined;
+      if (saveCall) {
+        const r = await runSaveItem(saveCall.args);
+        if (talkAtAsk !== talkRef.current || !activeRef.current) return;
+        await runTurn(`save_item result: ${JSON.stringify(r)}`, true);
+        return;
       }
       const parsed = extractActionFromText(res.text || '');
       if (!action) action = parsed.action;

@@ -7,9 +7,9 @@
 
 ## B. Delayed since the evening (ROSE can do them next)
 4. PC CONTROL (full PC access): owner runs the helper once (F:\ROSE Studio\ROSE Helper\Start ROSE Helper.bat, Python needed) → then: commands from chat/voice to the PC ("ROSE, Chrome খোলো"), and a .exe helper without Python. Risky jobs (shutdown, close app, delete) always ask YES.
-5. Personal / Student fixes: ROSE adds tasks, notes, routine and content ideas from chat/voice; TASKS/NOTES/ROUTINE/TESTS/CONTENT into their own files.
+5. ✅ Dec 2: ROSE adds tasks (with reminder), study notes and content ideas from chat/voice (save_item, LOCKED). Routine / tests from chat still to do.
 6. ROSE AUTO one page = website AUTO-PILOT.
-7. Admin CUSTOMERS: one Gmail (+ location) → AI CREDITS · WEBSITE · ROSE BUSINESS, ON/OFF, give package, price auto (1 voice = 1.10 Tk).
+7. ✅ Dec 2: Admin CUSTOMERS done (LOCKED): plan bars only for taken plans, ☰ give / DELETE GMAIL.
 8. Connected website by domain: full control by ROSE and the team needs that site's admin API keys (WordPress/WooCommerce/Shopify) — build the connector.
 9. Bad courier record: ROSE / ARIN call the customer from the ROSE Android app and ask the delivery charge in advance (after the owner's YES the first time).
 10. Business Studio rest: Content Calendar · sales/top products/stock · ARIN reads Ads Manager screenshots · ROSE's 6 emotions.
