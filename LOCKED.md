@@ -162,3 +162,9 @@ Each feature lives in its own file, so changing one never breaks another.
 - Dec 2 12:23 PM (owner): the shop admin's plan page (☰ › Upgrade to Pro / Support › plan = BuyPlan) shows the signed-in Gmail on top ("the plan is added to this Gmail's shop") and takes bKash only. No new bars, no colour/design change. ROSE (same Gmail) reads the shop's full address, phone, email from the shop (modeContext).
 - Dec 2 12:25 PM (owner OK): LOOK 2 is the design of every shop (demos, live, new): every corner square, cards with category + stars + ADD TO CART, 4 trust tiles under the products, the new footer (offers box, brand, social squares, SHOP/HELP, app buttons, WE ACCEPT, © line + Made with ROSE). store.html LOOK2 = true.
 - Dec 2 12:34 PM (owner): shop admin plan page (22 HELP · PLANS › PLAN & PAYMENT, Go Pro, paused-shop box) = the same WEBSITE chooser as ROSE › MY PLAN (MyPlans.tsx WebsitePlanBox / ShopPlanPage): Gmail on top, PERSONAL·STUDENT / BUSINESS, months with price and -% discount, LIFETIME, old → NEW preview, bKash pay. /start keeps BuyPlan.
+
+## READ MY WEBSITE (owner OK Dec 2 2026, 12:44) — LOCKED
+- BUSINESS › CONNECT MY WEBSITE: under each site, READ MY WEBSITE / READ AGAIN (src/components/premium/SiteReader.tsx).
+- Edge function `site-reader` (own): products+prices+stock (Shopify products.json, WooCommerce Store API, JSON-LD), phone, email, address, About/Return/Delivery/FAQ pages, social links. Public pages only.
+- FOUND (green) / NOT ON SITE (amber). SAVE FOR ROSE → ext_site_reads.rose_use; ROSE reads it in modeContext.ts; cron `site-reader-daily` reads it again every day.
+- Shopify may answer "too busy" (429) to shared servers → the box says READ AGAIN later.

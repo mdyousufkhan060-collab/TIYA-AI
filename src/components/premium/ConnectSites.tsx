@@ -5,9 +5,11 @@
  * - AdminExtSites: Admin › 08 CONNECT OTHER WEBSITES › 8.1 CONNECTED SITES / 8.2 SETUP CODE & GUIDE / 8.3 PIXEL & ANALYTICS.
  * DB: ext_sites, ext_site_visits, RPCs ext_site_* / my_ext_sites / admin_ext_sites / log_ext_visit (migration
  * connect_other_websites). Script: public/connect.js. Its own file, so nothing else changes it.
+ * Dec 2 2026 (owner OK): READ MY WEBSITE box under each of the user's sites — SiteReader.tsx (own file).
  */
 import React, { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
+import { SiteReader } from './SiteReader';
 
 type Site = { id: string; code: string; url: string; name: string | null; pixel_id: string | null; ga_id: string | null; active: boolean; last_seen: string | null; today?: number; week?: number; people_week?: number; owner?: string; premium?: boolean; top_sources?: Array<{ src: string; n: number }>; top_pages?: Array<{ p: string; n: number }> };
 
@@ -75,6 +77,7 @@ function SiteCard({ s, onSaved, admin }: { s: Site; onSaved: () => void; admin?:
       {s.top_sources && s.top_sources.length > 0 && <p className="text-[11.5px] text-slate-600 dark:text-slate-300">FROM: {s.top_sources.map((x) => `${x.src} ${x.n}`).join(' · ')}</p>}
       {s.top_pages && s.top_pages.length > 0 && <p className="truncate text-[11.5px] text-slate-600 dark:text-slate-300">PAGES: {s.top_pages.map((x) => `${x.p} ${x.n}`).join(' · ')}</p>}
       {!admin && <CodeBox code={s.code} />}
+      {!admin && <SiteReader siteId={s.id} url={s.url} />}
       <span className={lbl}>NAME</span>
       <input className={inp} value={nm} onChange={(e) => setNm(e.target.value)} />
       <div className="flex gap-2">

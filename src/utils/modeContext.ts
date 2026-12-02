@@ -112,6 +112,32 @@ export async function refreshModeContext(mode: string | null | undefined, userId
       } catch {
         siteProducts = '';
       }
+      // Dec 2 2026 (owner OK): READ MY WEBSITE — outside websites (WordPress, Shopify, Wix…) saved for ROSE
+      try {
+        const { data: reads } = await supabase.from('ext_site_reads').select('data,read_at,ext_sites(url)').eq('owner_id', userId).eq('rose_use', true).limit(3);
+        for (const r of (reads || []) as any[]) {
+          const d = r.data || {};
+          const url = r.ext_sites?.url || '';
+          const soc = Object.entries(d.social || {}).map(([k, v]) => `${k}: ${clip(String(v), 100)}`).join(', ');
+          const pg = d.pages || {};
+          siteProducts += '\n' + [
+            `Owner's own website ${clip(url, 100)} (read by ROSE, ${String(r.read_at || '').slice(0, 10)}):`,
+            d.about && `About: ${clip(d.about, 400)}`,
+            d.phones?.length && `Phone: ${clip(d.phones.join(', '), 80)}`,
+            d.emails?.length && `Email: ${clip(d.emails.join(', '), 80)}`,
+            d.address && `Address: ${clip(d.address, 200)}`,
+            pg.return && `Return policy (from the website): ${clip(pg.return, 600)}`,
+            pg.delivery && `Delivery (from the website): ${clip(pg.delivery, 600)}`,
+            pg.faq && `FAQ (from the website): ${clip(pg.faq, 600)}`,
+            soc && `Social links: ${soc}`,
+            d.products?.length
+              ? `Website products (${d.product_count || d.products.length}):\n${(d.products as any[]).slice(0, 80).map((p) => `- ${clip(p.name, 60)}${p.price != null ? `: ${p.price}` : ''}${p.stock === 'out of stock' ? ' (out of stock)' : ''}`).join('\n')}`
+              : '',
+          ].filter(Boolean).join('\n');
+        }
+      } catch {
+        /* no outside website */
+      }
       if (b) {
         const [{ data: products }, { data: faqs }, { data: ai }] = await Promise.all([
           supabase.from('business_products').select('name,price,stock,kind,discount_allowed,description').eq('business_id', b.id).eq('is_active', true).order('name').limit(60),

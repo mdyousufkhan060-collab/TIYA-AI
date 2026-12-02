@@ -55,3 +55,6 @@ How it will work: the user says "ROSE, এই ভিডিওটায় অ্
 
 ## F. Waiting on others
 D-U-N-S (up to 30 days) · Meta Business Verification (~2 days) → Meta support about the suspended MY ROSE BD page · Microsoft certification.
+
+- ✅ Dec 2: READ MY WEBSITE built (BUSINESS › CONNECT MY WEBSITE). Live on the app after Vercel deploys. Orders/customers from WordPress/Shopify still need API keys (later).
+- ✅ Dec 2: iyabd.com verified on Vercel; IYABD store domain_ready = true.
