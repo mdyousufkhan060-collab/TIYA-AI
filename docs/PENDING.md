@@ -23,7 +23,7 @@
 11. APK 12.1.3 tests by the owner: AdSkip, PiP pause, song change, personalities.
 12. "APK button does nothing" (owner, Dec 1): find which button — direct link works: https://www.myrosebd.com/apk/rose-12.1.3.apk
 13. Google Play: after the D-U-N-S number → Play Console (organization, $25 by the owner, myrosebd.official@gmail.com) → upload AAB 12.1.3, store listing, Accessibility declaration with the video https://youtube.com/shorts/vLKtL_0Fpp0
-14. Microsoft Store: certification running (up to 3 business days) — then the Store link; later the Windows app icon.
+14. Microsoft Store: certification running (up to 3 business days) — then the Store link; later the Windows app icon. AFTER it passes: new Store screenshots of the new PC menu (listing update only, no new package; do NOT change the listing during certification). Also new screenshots for the 4 how-to videos once the design is final.
 
 ## D. ROSE runs a Facebook ad for the user (owner's wish)
 How it will work: the user says "ROSE, এই ভিডিওটায় অ্যাড চালাও" → ARIN fills everything (objective, audience BD + age/gender/place, budget/day, days, the Page post as the ad, call to action) → shows a short summary with the cost → only after the user's YES it is created and started.
