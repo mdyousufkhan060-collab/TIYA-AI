@@ -145,7 +145,8 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
       t.push({
         key: 'biz', title: 'BUSINESS', icon: ic(Briefcase), color: '#ea580c', children: [
           ...(syncLine ? [{ key: 'biz:sync', title: '', color: '#059669', line: syncLine } as PcNode] : []),
-          { key: 'ws:store', title: 'MY WEBSITE', icon: ic(Store), color: '#0d9488', onPick: onWebsite },
+          // Dec 2 2026 22:10 (owner): a shop owner opens the website from the top STORE ADMIN · MY WEBSITE button — no second MY WEBSITE bar
+          ...(shopOwner ? [] : [{ key: 'ws:store', title: 'MY WEBSITE', icon: ic(Store), color: '#0d9488', onPick: onWebsite } as PcNode]),
           ws('domain', 'DOMAIN · DNS', Globe, '#0891b2'),
           ws('faqs', 'FAQ', HelpCircle, '#0891b2'),
           ws('channels', 'AI REPLY · WHATSAPP · MESSENGER', MessageCircle, '#16a34a'),
@@ -162,7 +163,8 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
     else if (showBusiness)
       t.push({
         key: 'biz', title: 'BUSINESS', icon: ic(Briefcase), color: '#ea580c', children: [
-          { key: 'ws:store', title: 'MY WEBSITE', icon: ic(Store), color: '#0d9488', onPick: onWebsite },
+          // Dec 2 2026 22:10 (owner): a shop owner opens the website from the top STORE ADMIN · MY WEBSITE button — no second MY WEBSITE bar
+          ...(shopOwner ? [] : [{ key: 'ws:store', title: 'MY WEBSITE', icon: ic(Store), color: '#0d9488', onPick: onWebsite } as PcNode]),
           ws('domain', 'DOMAIN · DNS', Globe, '#0891b2'),
           {
             key: 'biz:info', title: 'GIVE ROSE YOUR INFO', icon: ic(FileText), color: '#7c3aed', children: [

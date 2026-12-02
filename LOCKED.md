@@ -283,3 +283,7 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## Update message at the bottom of Settings (LOCKED, owner Dec 2 2026 22:06)
 - BetaPages UpdateNotice: last item of phone Settings and of the PC left menu. Newer APK → NEW UPDATE + notes + UPDATE NOW (even after LATER); else ✓ ROSE UP TO DATE + WHAT'S NEW (tap).
+
+## MY WEBSITE once + back to ROSE (LOCKED, owner Dec 2 2026 22:10)
+- Shop owner: no BUSINESS › MY WEBSITE bar; the top "‹ STORE ADMIN · MY WEBSITE ›" button opens it.
+- Website admin opened inside ROSE (/app): the ROSE logo top-right says "‹ ROSE" and goes back to where he came from in ROSE (rose-admin-exit). On a shop's own site it still says ROSE and opens ROSE.

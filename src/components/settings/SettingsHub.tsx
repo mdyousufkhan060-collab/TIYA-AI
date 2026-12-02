@@ -186,6 +186,8 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
           >
             {/* LOCKED (owner, Dec 1 2026 10:52 AM): only this top button, named STORE ADMIN (the bottom bar was removed) */}
             <span className="text-base">‹</span> STORE ADMIN
+            {/* Dec 2 2026 22:10 (owner): MY WEBSITE lives here only */}
+            <span className="ml-auto text-[11px] font-bold tracking-wider text-violet-100">MY WEBSITE ›</span>
           </button>
         )}
         {/* LOCKED (owner, Dec 2 2026 11:35 AM, approved demo): phone Settings = Gmail card on top, then the same big bars as the

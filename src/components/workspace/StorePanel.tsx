@@ -1694,6 +1694,8 @@ const AdminFrame: React.FC<{
   store: Store; bars: Array<[boolean, string, string, string, string, string]>; current: string; userName: string; light: boolean;
   onTheme: () => void; onPick: (k: string) => void; onExit: () => void; extra?: React.ReactNode; children: React.ReactNode; planLabel?: string;
 }> = ({ store, bars, current, light, onTheme, onPick, onExit, extra, children, planLabel }) => {
+  // opened inside the ROSE app / ROSE site (/app): only ROSE's own users (owner, admin, monitor, manager…) get here
+  const inRoseApp = typeof window !== 'undefined' && /^\/app/.test(window.location.pathname);
   const [open, setOpen] = useState(false);
   const pick = (k: string) => { setOpen(false); onPick(k); };
   // computer: ☰ shows / hides the bars on the left; they stay open while you open one bar after another
@@ -1813,13 +1815,14 @@ const AdminFrame: React.FC<{
         <button
           type="button"
           data-testid="admin-brand"
-          onClick={openRose}
+          // Dec 2 2026 22:10 (owner): opened from inside ROSE (/app) → back to where he came from in ROSE; on the website → OPEN ROSE
+          onClick={inRoseApp ? () => window.dispatchEvent(new Event('rose-admin-exit')) : openRose}
           className="flex shrink-0 items-center gap-2 pr-1.5 text-left"
         >
           <RoseLogo size={36} className="text-white" />
           <span className="leading-none">
             <span className="block text-[13px] font-extrabold tracking-wide text-white">MYROSEBD<span className="text-emerald-400">.COM</span></span>
-            <span className="mt-0.5 block text-[10.5px] font-bold tracking-[0.25em] text-pink-400">ROSE</span>
+            <span className="mt-0.5 block text-[10.5px] font-bold tracking-[0.25em] text-pink-400">{inRoseApp ? '‹ ROSE' : 'ROSE'}</span>
           </span>
         </button>
       </div>
