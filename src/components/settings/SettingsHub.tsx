@@ -8,6 +8,7 @@ import { supabase } from '../../lib/supabase';
 import { AdminBrandPage, RoseSupportCard } from '../admin/AdminBrandPage';
 import { AccountCard } from '../ui/AccountCard';
 import { buildMenuTree, MenuLevel } from '../desktop/PcMenu';
+import { UpdateNotice } from '../beta/BetaPages';
 
 interface SettingsHubProps {
   settings: TiyaSettings;
@@ -193,6 +194,8 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
           <div className="pc-menu space-y-2 pb-2">
             <AccountCard admin={isAdmin} onOpen={() => onOpenPage('my_account')} />
             <MenuLevel items={menuTree} depth={0} activeKey="" path={menuPath} setPath={setMenuPath} />
+            {/* 🔒 Dec 2 2026 22:06 (owner): the update message, last of all */}
+            <UpdateNotice />
           </div>
         )}
         {!phoneMenu && roseOn && !only && !hide && (

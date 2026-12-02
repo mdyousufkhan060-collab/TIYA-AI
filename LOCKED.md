@@ -280,3 +280,6 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## SMART CARE web side (LOCKED, owner OK Dec 2 2026 21:47)
 - Settings › SMART CARE (components/settings/SmartCarePage.tsx, page "smart_care"); lib/smartCare.ts sends care_set to the ROSE Android app every 10 min; "পড়তে বসি" opens WORKSPACE. PC part (watch the window, 30 s shutdown count) is next.
+
+## Update message at the bottom of Settings (LOCKED, owner Dec 2 2026 22:06)
+- BetaPages UpdateNotice: last item of phone Settings and of the PC left menu. Newer APK → NEW UPDATE + notes + UPDATE NOW (even after LATER); else ✓ ROSE UP TO DATE + WHAT'S NEW (tap).

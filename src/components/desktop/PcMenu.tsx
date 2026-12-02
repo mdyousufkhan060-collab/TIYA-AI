@@ -8,6 +8,7 @@
  * brightly. A bar's page opens on the right.
  */
 import React, { useMemo, useState } from 'react';
+import { UpdateNotice } from '../beta/BetaPages';
 import {
   BarChart3, BookOpen, Bot, Briefcase, ChevronDown, ChevronRight, ChevronUp, Crown, FileText, FolderOpen, Globe, HelpCircle, Inbox, KeyRound,
   Heart, LayoutDashboard, LifeBuoy, Menu, MessageCircle, Mic, Monitor, Package, Phone, RefreshCw, Settings, Shield, ShoppingCart, Store, Truck,
@@ -243,7 +244,11 @@ export const PcMenu: React.FC<{
         )}
       </div>
       {open ? (
-        <MenuLevel items={tree} depth={0} activeKey={activeKey} path={path} setPath={setPath} />
+        <>
+          <MenuLevel items={tree} depth={0} activeKey={activeKey} path={path} setPath={setPath} />
+          {/* 🔒 Dec 2 2026 22:06 (owner): the update message, last of all */}
+          <div className="mt-2"><UpdateNotice /></div>
+        </>
       ) : (
         <nav className="flex flex-col gap-1.5">
           {tree.map((n) => (

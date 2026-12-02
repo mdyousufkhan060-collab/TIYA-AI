@@ -102,6 +102,32 @@ export const AppUpdatePage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   );
 };
 
+/** LOCKED (owner, Dec 2 2026 22:06): the update message at the very bottom of Settings (phone and PC), always there:
+ *  phone app with a newer APK → NEW UPDATE + UPDATE NOW (even after LATER); otherwise ✓ up to date + WHAT'S NEW. */
+export const UpdateNotice: React.FC = () => {
+  const [b, setB] = useState<BetaInfo | null>(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => { void loadBeta().then(setB); }, []);
+  if (!b || !b.version) return null;
+  const android = isAndroidApp();
+  const mine = appVersion();
+  const has = Boolean(android && b.apk && newer(b.version, mine || '0'));
+  return (
+    <div data-testid="update-notice" className={`rounded-2xl border-2 p-3 ${has ? 'border-amber-400 bg-amber-50' : 'border-emerald-300 bg-white'}`}>
+      <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-center gap-2 text-left">
+        <span className="text-[18px]">{has ? '🆕' : '✅'}</span>
+        <span className="min-w-0 flex-1">
+          <b className={`block text-[13px] tracking-wide ${has ? 'text-amber-700' : 'text-emerald-700'}`}>{has ? `NEW UPDATE · ${b.version}` : `ROSE UP TO DATE · ${android ? mine || b.version : b.version}`}</b>
+          <span className="block text-[11.5px] text-slate-500">{has ? 'নতুন সংস্করণ এসেছে — নিচে UPDATE NOW চাপুন' : 'নতুন কী এসেছে দেখতে চাপুন'}</span>
+        </span>
+        <span className="text-slate-400">{open || has ? '⌃' : '⌄'}</span>
+      </button>
+      {(open || has) && b.notes && <p className="mt-2 whitespace-pre-line border-t border-slate-200 pt-2 text-[12.5px] leading-relaxed text-slate-700"><b className="text-[11px] tracking-[0.12em] text-cyan-700">WHAT&apos;S NEW</b><br />{b.notes}</p>}
+      {has && <div className="mt-2"><UpdateButton apk={b.apk} version={b.version} /></div>}
+    </div>
+  );
+};
+
 /** shown when ROSE (Android) opens and a newer APK is set; LATER hides it until the next version (not when urgent) */
 export const UpdatePopup: React.FC = () => {
   const [b, setB] = useState<BetaInfo | null>(null);
