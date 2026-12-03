@@ -1,0 +1,208 @@
+/**
+ * "রোজ" WAKE WORD on the device (owner MD YOUSUF KHAN asked, Dec 3 2026 1:13 PM) — free, offline after the first load.
+ * openWakeWord: mic (16 kHz) → melspectrogram.onnx → embedding_model.onnx → rose.onnx (trained for ROSE: "Rose",
+ * "রোজ", "ও রোজ", "Hey Rose"). Runs inside the page, so the SAME file works in the PC app (WebView2) and the
+ * Android app (WebView). Nothing is sent anywhere: the sound never leaves the device.
+ * Models: public/wake/*.onnx. Runtime: onnxruntime-web, loaded only when the wake word is first used.
+ * Own file; the PC flow that uses it is lib/roseWakeBridge.ts.
+ * OFF FOR NOW: the first model (v0, trained without the big 2,000-hour sound set) wakes too often by mistake.
+ * Test it with localStorage rose_wake_on = 1. When the Colab model (tools/wakeword) replaces public/wake/rose.onnx,
+ * WAKE_DEFAULT_ON becomes true.
+ */
+
+// small local types: onnxruntime-web comes from the CDN at run time (no npm package, the build is unchanged)
+type Tensor = { data: Float32Array };
+export type Sess = { inputNames: string[]; outputNames: string[]; run(feeds: Record<string, unknown>): Promise<Record<string, Tensor>> };
+export type Ort = {
+  env: { wasm: { wasmPaths: string; numThreads: number } };
+  Tensor: new (type: 'float32', data: Float32Array, dims: number[]) => unknown;
+  InferenceSession: { create(url: string, opt?: unknown): Promise<Sess> };
+};
+
+const ORT_VER = '1.22.0';
+const ORT_CDNS = [`https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VER}/dist/`, `https://unpkg.com/onnxruntime-web@${ORT_VER}/dist/`];
+const MODEL_DIR = '/wake/';
+/** score 0..1 needed to count as "রোজ" (tested: 0.5 catches most calls, few false wakes) */
+export const WAKE_THRESHOLD = 0.5;
+const COOL_MS = 2000; // one call = one wake
+
+let ort: Ort | null = null;
+let mel: Sess | null = null;
+let emb: Sess | null = null;
+let rose: Sess | null = null;
+let loading: Promise<boolean> | null = null;
+
+let lastWake = 0;
+/** time (ms) of the last "রোজ" the model heard */
+export const lastWakeAt = () => lastWake;
+/** true if "রোজ" was heard in the last `ms` milliseconds */
+export const wokeWithin = (ms: number) => Date.now() - lastWake < ms;
+const WAKE_DEFAULT_ON = false;
+export const wakeOff = () => {
+  try {
+    const v = localStorage.getItem('rose_wake_on');
+    return v === '1' ? false : v === '0' ? true : !WAKE_DEFAULT_ON;
+  } catch { return !WAKE_DEFAULT_ON; }
+};
+
+async function loadModels(): Promise<boolean> {
+  if (rose) return true;
+  if (loading) return loading;
+  loading = (async () => {
+    for (const base of ORT_CDNS) {
+      try {
+        const m = (await import(/* @vite-ignore */ `${base}ort.wasm.min.mjs`)) as unknown as Ort;
+        m.env.wasm.wasmPaths = base;
+        m.env.wasm.numThreads = 1; // no cross-origin isolation needed
+        const opt = { executionProviders: ['wasm'] };
+        const [a, b, c] = await Promise.all(
+          ['melspectrogram.onnx', 'embedding_model.onnx', 'rose.onnx'].map(n => m.InferenceSession.create(MODEL_DIR + n, opt)),
+        );
+        ort = m; mel = a; emb = b; rose = c;
+        return true;
+      } catch (e) {
+        console.warn('[roseWake] load failed from', base, e);
+      }
+    }
+    loading = null;
+    return false;
+  })();
+  return loading;
+}
+
+/** openWakeWord streaming features, same steps as openwakeword/utils.py AudioFeatures (80 ms = 1280 samples) */
+export class Features {
+  constructor(private o: Ort, private mel: Sess, private emb: Sess, private rose: Sess) {
+    for (let i = 0; i < 76; i++) this.melBuf.push(new Float32Array(32).fill(1));
+  }
+  raw = new Float32Array(0);          // int16-scale samples, last ~2 s
+  melBuf: Float32Array[] = [];        // rows of 32
+  feats: Float32Array[] = [];         // rows of 96
+
+  async push1280(chunk: Float32Array): Promise<void> {
+    const keep = 1280 + 480;
+    const r = new Float32Array(Math.min(this.raw.length + chunk.length, 32000));
+    const all = new Float32Array(this.raw.length + chunk.length);
+    all.set(this.raw); all.set(chunk, this.raw.length);
+    r.set(all.subarray(all.length - r.length));
+    this.raw = r;
+    if (this.raw.length < 400) return;
+    const x = this.raw.subarray(Math.max(0, this.raw.length - keep));
+    const { o, mel, emb } = this;
+    const mo = await mel.run({ [mel.inputNames[0]]: new o.Tensor('float32', Float32Array.from(x), [1, x.length]) });
+    const m = mo[mel.outputNames[0]].data;
+    for (let i = 0; i + 32 <= m.length; i += 32) {
+      const row = new Float32Array(32);
+      for (let j = 0; j < 32; j++) row[j] = m[i + j] / 10 + 2;
+      this.melBuf.push(row);
+    }
+    if (this.melBuf.length > 970) this.melBuf.splice(0, this.melBuf.length - 970);
+    if (this.melBuf.length < 76) return;
+    const win = new Float32Array(76 * 32);
+    const start = this.melBuf.length - 76;
+    for (let i = 0; i < 76; i++) win.set(this.melBuf[start + i], i * 32);
+    const eo = await emb.run({ [emb.inputNames[0]]: new o.Tensor('float32', win, [1, 76, 32, 1]) });
+    this.feats.push(Float32Array.from(eo[emb.outputNames[0]].data));
+    if (this.feats.length > 16) this.feats.splice(0, this.feats.length - 16);
+  }
+
+  async score(): Promise<number> {
+    if (this.feats.length < 16) return 0;
+    const f = new Float32Array(16 * 96);
+    this.feats.forEach((r, i) => f.set(r, i * 96));
+    const out = await this.rose.run({ [this.rose.inputNames[0]]: new this.o.Tensor('float32', f, [1, 16, 96]) });
+    return out[this.rose.outputNames[0]].data[0];
+  }
+}
+
+const WORKLET = `class P extends AudioWorkletProcessor{process(i){const c=i[0]&&i[0][0];if(c)this.port.postMessage(c.slice(0));return true}}registerProcessor('rose-wake-tap',P)`;
+
+let ctx: AudioContext | null = null;
+let stream: MediaStream | null = null;
+let node: AudioNode | null = null;
+let running = false;
+
+export const wakeRunning = () => running;
+
+/**
+ * Start listening for "রোজ". `onWake(score)` runs once per call (2 s cool-down).
+ * Returns false if the models or the mic could not start (the old name check by words still works).
+ */
+export async function startWake(onWake: (score: number) => void): Promise<boolean> {
+  if (running) return true;
+  if (wakeOff()) return false;
+  running = true;
+  try {
+    if (!(await loadModels())) { running = false; return false; }
+    if (!running) return false; // stopped while loading
+    const { ECHO_ALL } = await import('./echoAll');
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: ECHO_ALL, noiseSuppression: false, autoGainControl: true, channelCount: 1 },
+    });
+    if (!running) { stopWake(); return false; }
+    ctx = new AudioContext({ sampleRate: 16000 });
+    const src = ctx.createMediaStreamSource(stream);
+    const feats = new Features(ort!, mel!, emb!, rose!);
+    let pend = new Float32Array(0);
+    let busy = false;
+    const queue: Float32Array[] = [];
+    const pump = async () => {
+      if (busy) return;
+      busy = true;
+      try {
+        while (queue.length && running) {
+          await feats.push1280(queue.shift()!);
+          const s = await feats.score();
+          if (s >= WAKE_THRESHOLD && Date.now() - lastWake > COOL_MS) {
+            lastWake = Date.now();
+            try { onWake(s); } catch (e) { console.warn('[roseWake] onWake', e); }
+          }
+        }
+      } catch (e) {
+        console.warn('[roseWake] run', e);
+      }
+      busy = false;
+    };
+    const take = (c: Float32Array) => {
+      const a = new Float32Array(pend.length + c.length);
+      a.set(pend); a.set(c, pend.length);
+      let i = 0;
+      for (; i + 1280 <= a.length; i += 1280) {
+        const ch = new Float32Array(1280);
+        for (let j = 0; j < 1280; j++) ch[j] = Math.max(-1, Math.min(1, a[i + j])) * 32767;
+        queue.push(ch);
+      }
+      pend = a.slice(i);
+      if (queue.length > 25) queue.splice(0, queue.length - 25); // never fall far behind
+      void pump();
+    };
+    try {
+      await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' })));
+      const w = new AudioWorkletNode(ctx, 'rose-wake-tap');
+      w.port.onmessage = e => take(e.data as Float32Array);
+      src.connect(w);
+      node = w;
+    } catch {
+      const sp = ctx.createScriptProcessor(2048, 1, 1);
+      sp.onaudioprocess = e => take(e.inputBuffer.getChannelData(0));
+      src.connect(sp);
+      sp.connect(ctx.destination);
+      node = sp;
+    }
+    return true;
+  } catch (e) {
+    console.warn('[roseWake] start', e);
+    stopWake();
+    return false;
+  }
+}
+
+export function stopWake(): void {
+  running = false;
+  try { node?.disconnect(); } catch { /* */ }
+  node = null;
+  try { stream?.getTracks().forEach(t => t.stop()); } catch { /* */ }
+  stream = null;
+  try { void ctx?.close(); } catch { /* */ }
+  ctx = null;
+}

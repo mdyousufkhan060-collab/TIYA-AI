@@ -8,6 +8,7 @@
 import { inRoseDesktop } from '../components/desktop/DesktopAllow';
 import { echoAllActive } from './echoAll';
 import { pcMediaPause, pcMediaPlaying } from './pcBubble';
+import { wokeWithin } from './roseWake';
 
 // Dec 3 11:37 (owner test): the listener wrote "Aroze" / "ও রোজ" / "আরোজ" for "ও রোজ" — all count as her name
 const NAME = /(^|[\s,।!?]|[aoআও])(রোজ|রোজা|রোজি|রোস|রৌজ|রুজ|রোজে|rose|roze|roz|roza|rosy|roj)(?=$|[\s,।!?.]|কে|কি)/i;
@@ -20,7 +21,8 @@ export const needsName = () => inRoseDesktop() && pcMediaPlaying() && echoAllAct
 /** null = not for ROSE (ignore it quietly); otherwise his words without the call ("রোজ,") */
 export function wakeFilter(heard: string): string | null {
   if (!needsName()) return heard;
-  if (!NAME.test(heard) && !(heard.length <= 50 && MEDIA_ORDER.test(heard))) return null;
+  // Dec 3 2026: the "রোজ" wake model (roseWake.ts) heard her name in the last 6 s → the sentence is for ROSE
+  if (!NAME.test(heard) && !(heard.length <= 50 && MEDIA_ORDER.test(heard)) && !wokeWithin(6000)) return null;
   pcMediaPause();
   const rest = heard.replace(NAME, ' ').replace(/^[\s,।!?]+/, '').trim();
   return rest || heard;
@@ -29,5 +31,5 @@ export function wakeFilter(heard: string): string | null {
 /** Dec 3 2026 12:48 (owner): LIVE voice too — is this sentence for ROSE while her video plays? (name or a clear order) */
 export function wakeOk(heard: string): boolean {
   const h = String(heard || '').trim();
-  return NAME.test(h) || (h.length <= 50 && MEDIA_ORDER.test(h));
+  return NAME.test(h) || (h.length <= 50 && MEDIA_ORDER.test(h)) || wokeWithin(6000);
 }

@@ -98,6 +98,7 @@ import { getSpeechRecognitionLang } from './utils/transcriptBuffer';
 import { PcControlPage } from './components/desktop/PcControl';
 import { DesktopAllow } from './components/desktop/DesktopAllow';
 import { startBubbleBridge, setMicRest, micResting, pcMediaPause } from './lib/pcBubble';
+import { startRoseWake } from './lib/roseWakeBridge';
 import { echoAllActive } from './lib/echoAll';
 import { setLastReply } from './lib/lastReply';
 import { PcCare } from './components/desktop/PcCare';
@@ -745,6 +746,8 @@ export default function App() {
     window.addEventListener('rose-call-ended', onEnd);
     // Dec 3 2026 (owner OK): the PC ROSE bubble's "কথা বলো" opens ROSE and starts listening (lib/pcBubble.ts)
     startBubbleBridge();
+    // Dec 3 2026: "রোজ" wake word while ROSE's video plays on the PC (lib/roseWakeBridge.ts)
+    startRoseWake();
     window.addEventListener('rose-bubble-talk', onEnd);
     // Dec 3 2026 9:52 (owner): while a waz / video plays on the PC the mic rests (the speakers drowned his voice)
     // she first finishes saying the result ("চালিয়ে দিয়েছি"), then the mic rests

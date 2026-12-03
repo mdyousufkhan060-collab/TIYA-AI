@@ -117,5 +117,9 @@ C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO 
 - DONE Dec 3 11:40: PC folders & files (ROSE.exe 1.4.0), Facebook / Instagram / TikTok same as YouTube (PC + phone).
 - Next: Android app — save a file into a phone folder by voice (same words as the PC).
 - DONE Dec 3 12:48: Live voice name-call while a video plays; ROSE.exe 1.5.0 click-by-looking (peek + click_xy). All Dec 3 web deploys READY on Vercel.
-- DONE Dec 3 1:00 PM: ROSE 28 code (phone folders & files) pushed to the ROSE repo, Android check build passed. OWNER: pull + build signed APK 28 in Android Studio. Still waiting: "রোজ" wake word (a NEW chat with network on is building it — pull before pushing). DONE: phone picture of the PC (PcShotCard).
-- "রোজ" wake word model: training needs package installs, blocked in this workspace (network off) — needs the network setting turned on, or train on his PC.
+- DONE Dec 3 1:00 PM: ROSE 28 code (phone folders & files) pushed to the ROSE repo, Android check build passed. OWNER: pull + build signed APK 28 in Android Studio. "রোজ" wake word: see the Dec 3 2:20 PM line below. DONE: phone picture of the PC (PcShotCard).
+- Dec 3 2:20 PM: "রোজ" WAKE WORD built (tools/wakeword/README.md): engine src/lib/roseWake.ts (same file for PC app + Android
+  WebView, offline, matches Python exactly), PC flow src/lib/roseWakeBridge.ts + pcWake.ts (name heard by the model counts).
+  v0 test model public/wake/rose.onnx is too weak (~41 % caught, ~50 false wakes/h) → OFF by default, nothing changed for users.
+  NEXT: run tools/wakeword/rose_wakeword_colab.ipynb on Google Colab (owner/Imtiaz, free, ~2 h) → new rose.onnx → test → turn ON.
+  Android: model + engine ready; the phone flow (when it listens) waits for the owner's choice.
