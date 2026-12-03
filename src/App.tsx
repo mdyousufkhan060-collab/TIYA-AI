@@ -1629,6 +1629,20 @@ export default function App() {
         return;
       }
 
+      // 🔒 Dec 3 2026 9:18 PM (owner's 3rd PC test): "অর্ডার পেজ / Order Shield / প্ল্যান … খোলো" opens the SHOP admin bar
+      // (the general page parser below caught "পেজ খোলো" first and opened a ROSE page instead)
+      {
+        const storeOpen = detectStoreOpen(text);
+        if (storeOpen) {
+          const nav = validateNavigateToolArgs({ action: 'open', store_tab: storeOpen.tab });
+          updateMessages((prev) => [...prev,
+            { id: makeId(), role: 'user', text, timestamp: Date.now(), source: 'chat' },
+            { id: makeId(), role: 'assistant', text: `${storeOpen.label} খুলে দিলাম।`, timestamp: Date.now() + 1, source: 'chat' }]);
+          if (nav) handleNavigateCommand(nav);
+          return;
+        }
+      }
+
       // Check deterministic navigation commands first (works offline/without wasting reply quota)
       const navCmd = parseNavigationCommand(text);
       if (navCmd) {
@@ -1757,7 +1771,7 @@ export default function App() {
           if (shopAsk) {
             const r = await runShopTool(shopAsk);
             let said = '';
-            try {
+            if (shopAsk.action !== 'summary') try {
               const pr0 = await premiumChat([
                 { role: 'system', content: systemInstruction },
                 ...historySnapshot.map((h) => ({ role: h.role, content: h.text })),
@@ -1765,7 +1779,7 @@ export default function App() {
               ]);
               if (pr0.ok) said = pr0.text || '';
             } catch { /* plain line below */ }
-            updateMessages((prev) => [...prev, { id: makeId(), role: 'assistant', text: said || shopPlainLine(r), timestamp: Date.now(), source: 'chat' }]);
+            updateMessages((prev) => [...prev, { id: makeId(), role: 'assistant', text: shopAsk.action === 'summary' || !said ? shopPlainLine(r) : said, timestamp: Date.now(), source: 'chat' }]);
             return;
           }
         }

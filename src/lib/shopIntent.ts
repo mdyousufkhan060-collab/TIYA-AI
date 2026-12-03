@@ -81,6 +81,11 @@ export function detectStoreOpen(raw: string): { tab: string; label: string } | n
 export function shopPlainLine(r: Record<string, unknown>): string {
   if (!r || r.ok === false) return String(r?.instruction || 'দুঃখিত, দোকানের তথ্য আনা গেল না।').replace(/^Say /, '');
   if (Array.isArray(r.orders)) return (r.orders as string[]).length ? `অর্ডারগুলো:\n${(r.orders as string[]).join('\n')}` : 'এই ধরনের কোনো অর্ডার নেই।';
-  if (r.sales !== undefined) return `${r.period === 'today' ? 'আজ' : `গত ${String(r.period).replace(/\D/g, '')} দিনে`} ${r.orders}টা অর্ডার, বিক্রি ${r.sales}। নতুন অর্ডার অপেক্ষায় ${r.new_orders_waiting}টা।`;
+  if (r.sales !== undefined) {
+    const bn = (x: unknown) => String(x).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
+    const when = r.period === 'today' ? 'আজ' : `গত ${bn(String(r.period).replace(/\D/g, ''))} দিনে`;
+    const low = Array.isArray(r.low_stock) && (r.low_stock as string[]).length ? ` স্টক কম: ${(r.low_stock as string[]).join(', ')}।` : '';
+    return `${r.shop ? `${r.shop}: ` : ''}${when} ${bn(r.orders)}টা অর্ডার, বিক্রি ${bn(r.sales)}। নতুন অর্ডার অপেক্ষায় ${bn(r.new_orders_waiting)}টা।${low} ওয়েবসাইট ${r.website === 'on' ? 'চালু' : 'বন্ধ'}।`;
+  }
   return r.done ? 'হয়ে গেছে।' : 'ঠিক আছে।';
 }
