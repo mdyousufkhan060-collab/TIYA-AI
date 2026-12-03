@@ -24,12 +24,18 @@ Never delete anything.`;
 
 type Out = { ok: boolean; result?: string; needs_yes?: boolean; question?: string; items?: string[] };
 
-export async function runPcFiles(task: string, confirmed = false): Promise<Out> {
+/** his words → file steps (one AI call); also used by the phone (phoneFiles.ts) */
+export async function planFileSteps(task: string, where = ''): Promise<{ steps: Array<Record<string, unknown>>; say?: string }> {
   const lr = lastReply();
-  const plan = await think(SYS, `REQUEST: ${task}\n${lr ? `ROSE'S LAST REPLY:\n${lr.slice(0, 6000)}` : ''}`, 3000);
+  const plan = await think(SYS + where, `REQUEST: ${task}\n${lr ? `ROSE'S LAST REPLY:\n${lr.slice(0, 6000)}` : ''}`, 3000);
   let j: { steps?: Array<Record<string, unknown>>; say?: string } | null = null;
   try { j = JSON.parse(String(plan).match(/\{[\s\S]*\}/)?.[0] || 'null'); } catch { j = null; }
-  const steps = Array.isArray(j?.steps) ? j!.steps!.slice(0, 6) : [];
+  return { steps: Array.isArray(j?.steps) ? j!.steps!.slice(0, 6) : [], say: j?.say };
+}
+
+export async function runPcFiles(task: string, confirmed = false): Promise<Out> {
+  const j = await planFileSteps(task);
+  const steps = j.steps;
   if (!steps.length) return { ok: false, result: 'কাজটা বুঝতে পারিনি, আরেকভাবে বলুন।' };
   const said: string[] = [];
   let items: string[] | undefined;

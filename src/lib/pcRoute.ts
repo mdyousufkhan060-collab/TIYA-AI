@@ -11,6 +11,7 @@ import { runPcTool } from './pcTool';
 import { runPcAgent, profileAsk, clearProfileAsk, pcStep } from './pcAgent';
 import { bestProfile } from './profileMatch';
 import { runPcFiles, FILE_WORDS, FILE_ACT } from './pcFiles';
+import { runPhoneFiles, phoneFilesReady } from './phoneFiles';
 import { afterPcJob, isMediaJob, pcBack, pcMediaKnown, pcMediaNext, pcMediaPause, pcMediaResume, pcMediaPlaying } from './pcBubble';
 
 const PC_WORD = /পিসি|কম্পিউটার|ল্যাপটপ|\bpc\b|computer|laptop/i;
@@ -19,7 +20,7 @@ const NOT_PC = /ফোনে|মোবাইলে|কল দাও|কল ক�
 const MULTI = /(খুলে|খোলার পর|ওপেন করে|open .* and|তারপর|এরপর|then)/i;
 
 let pcCache: { at: number; on: boolean } = { at: 0, on: false };
-let pending: { cmd: string; single: boolean; at: number; file?: boolean } | null = null;
+let pending: { cmd: string; single: boolean; at: number; file?: boolean; phone?: boolean } | null = null;
 // Dec 3 2026 (owner): "কোন Gmail-এ চালাব?" — the job waits here until he names one of the profiles
 let choice: { cmd: string; options: string[]; at: number } | null = null;
 // a named waz / song / video to PLAY needs the agent (search → open → play), never only "open YouTube"
@@ -48,6 +49,7 @@ export async function routePcMessage(message: string): Promise<string | null> {
     // his YES (or NO) to the PC job ROSE just asked about (within 2 minutes)
     if (pending && Date.now() - pending.at < 120000 && YES.test(m)) {
       const p = pending; pending = null;
+      if (p.phone) { const f = await runPhoneFiles(p.cmd, true); return f.ok ? `${f.result} ✅` : `ফোনে কাজটা হয়নি: ${f.result}`; }
       if (p.file) { const f = await runPcFiles(p.cmd, true); return f.ok ? `${f.result} ✅` : `পিসিতে কাজটা হয়নি: ${f.result || 'আবার বলুন'}`; }
       const r: any = p.single ? await runPcTool({ command: p.cmd, confirmed: true }) : await runPcAgent({ task: p.cmd, confirmed: true });
       const said = String(r?.result || '').trim();
@@ -89,6 +91,13 @@ export async function routePcMessage(message: string): Promise<string | null> {
         if (!r) r = await pcStep('media', { action: act });
         if (r) return r.status === 'done' ? (act === 'next' ? 'পিসিতে পরেরটা চালিয়ে দিয়েছি ✅' : 'পিসিতে করে দিয়েছি ✅') : `পিসিতে কাজটা হয়নি: ${r.text}`;
       }
+    }
+    // Dec 3 2026 1:00 PM (owner: "PC-র সব কিছু মোবাইলেও"): a folder / file job in the ROSE Android app (no "পিসি" word)
+    // is done on the PHONE in Download/ROSE (phoneFiles.ts, ROSE 28+)
+    if (!inRoseDesktop() && !PC_WORD.test(m) && phoneFilesReady() && FILE_WORDS.test(m) && FILE_ACT.test(m) && !/ইউটিউব|youtube|ওয়েবসাইট|website|প্রোডাক্ট|product|অর্ডার|order/i.test(m)) {
+      const f = await runPhoneFiles(m);
+      if (f.needs_yes) { pending = { cmd: m, single: false, at: Date.now(), phone: true }; return f.result; }
+      return f.ok ? `${f.result} ✅` : `ফোনে কাজটা হয়নি: ${f.result}`;
     }
     if (!m || m.length > 300 || NOT_PC.test(m) || !JOB.test(m)) return null;
     if (!inRoseDesktop() && !PC_WORD.test(m)) return null;

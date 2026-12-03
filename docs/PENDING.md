@@ -117,5 +117,5 @@ C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO 
 - DONE Dec 3 11:40: PC folders & files (ROSE.exe 1.4.0), Facebook / Instagram / TikTok same as YouTube (PC + phone).
 - Next: Android app — save a file into a phone folder by voice (same words as the PC).
 - DONE Dec 3 12:48: Live voice name-call while a video plays; ROSE.exe 1.5.0 click-by-looking (peek + click_xy). All Dec 3 web deploys READY on Vercel.
-- WAITING FOR OWNER: Android app work (he turns on the Android connection when I say) — voice file save on the phone, "রোজ" wake word on Android, phone picture of the PC screen (needs a mockup first: picture in the chat).
+- DONE Dec 3 1:00 PM: ROSE 28 code (phone folders & files) pushed to the ROSE repo, Android check build passed. OWNER: pull + build signed APK 28 in Android Studio. Still waiting: "রোজ" wake word on Android, phone picture of the PC (mockup first).
 - "রোজ" wake word model: training needs package installs, blocked in this workspace (network off) — needs the network setting turned on, or train on his PC.
