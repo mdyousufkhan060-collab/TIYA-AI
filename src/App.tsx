@@ -2332,6 +2332,12 @@ export default function App() {
     window.addEventListener('rose-pc-show-app', show);
     return () => window.removeEventListener('rose-pc-show-app', show);
   }, []);
+  // Dec 3 2026 10:23 PM (owner OK): the ROSE bar in the shop admin menu → back to ROSE home (PC dashboard too)
+  useEffect(() => {
+    const home = () => { setDesktopTab('dashboard'); navigateTo('home'); };
+    window.addEventListener('rose-go-home', home);
+    return () => window.removeEventListener('rose-go-home', home);
+  }, [navigateTo]);
   // PC left menu: ☰ shows / hides it
   const [pcMenu, setPcMenu] = useState(true);
   const PC_SIDE_LISTS = false; // Dec 2 2026: the old 2nd-column bar lists (admin / settings) — replaced by PcMenu

@@ -1823,6 +1823,19 @@ const AdminFrame: React.FC<{
   const side = (
     <>
             <AdminMenuShop name={store.name} addr={siteA.custom_domain && siteA.domain_ready ? siteA.custom_domain : `${store.slug}.myrosebd.com`} live={!!(store as Store & { published?: boolean }).published} />
+            {/* LOCKED (owner OK, Dec 3 2026 10:23 PM, mockup): inside ROSE (PC and the ROSE app) a ROSE bar under the shop card
+                goes back to ROSE home; customers' own website admin and the demo admin keep OPEN ROSE at the top right */}
+            {inRoseApp && (
+              <button type="button" data-testid="menu-back-rose" onClick={() => { setOpen(false); window.dispatchEvent(new Event('rose-go-home')); }}
+                style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', margin: '6px 0', padding: '9px 10px', borderRadius: 10, border: '2px solid #ff4f9a', background: 'var(--mb-on, #2a1830)', textAlign: 'left', cursor: 'pointer' }}>
+                <img src="/agents/rose.png?v=4" alt="" style={{ width: 34, height: 34, borderRadius: '50%', border: '2px solid #ff4f9a', objectFit: 'cover', flex: 'none' }} />
+                <span style={{ flex: 1, minWidth: 0, lineHeight: 1.2 }}>
+                  <span style={{ display: 'block', fontSize: 14, fontWeight: 800, color: '#ff8fc0' }}>ROSE</span>
+                  <span style={{ display: 'block', fontSize: 11, color: 'var(--mb-sub, #cbd5e1)' }}>Back to ROSE home</span>
+                </span>
+                <span style={{ fontSize: 18, color: '#ff8fc0' }}>‹</span>
+              </button>
+            )}
             <AdminMenuSearch value={q} onChange={setQ} />
             {grouped}
             <AdminMenuHead title="HELP" />
