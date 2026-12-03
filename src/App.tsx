@@ -80,6 +80,7 @@ import { PremiumPage, isProfilePremium } from './components/settings/PremiumPage
 import { premiumUse, PREMIUM_CHANGED } from './lib/premiumSwitch';
 import { setOwnKeys } from './lib/ownKeyVoice';
 import { premiumChat, setServerAllowed } from './lib/premium';
+import { fastVoiceAllowed, getLiveToken, payLiveMinute } from './lib/liveToken';
 import { detectShopAsk, detectStoreOpen, shopPlainLine } from './lib/shopIntent';
 import { runShopTool } from './lib/shopTool';
 import { asksVideoUpload } from './lib/videoUpload';
@@ -570,6 +571,11 @@ export default function App() {
     }
   }, []);
 
+  // 🔒 Dec 3 2026 10:51 PM (owner, "fast voice" step 1): ROSE PREMIUM voice talks straight to Gemini Live (hears and
+  // speaks itself, stops when he talks). PC / browser first; any trouble → the old ROSE PREMIUM voice (liveToken.ts)
+  const [fastBroken, setFastBroken] = useState(false);
+  const fastWantedRef = useRef(false);
+  const fastGetToken = useCallback(async () => (await getLiveToken()).token, []);
   const {
     voiceState: liveVoiceState,
     errorLabel: liveErrorLabel,
@@ -591,6 +597,12 @@ export default function App() {
     onPhoneAction: handleLivePhoneAction,
     onNavigate: handleNavigateCommand,
     onRequestLatestMotivation: fetchLatestPublishedMotivation,
+    getToken: fastWantedRef.current ? fastGetToken : undefined,
+    payMinute: payLiveMinute,
+    onFastFail: () => {
+      setFastBroken(true);
+      window.dispatchEvent(new Event('rose-fast-voice-failed'));
+    },
   });
 
   // ROSE PREMIUM voice: no own key + Premium credits -> server voice (uses VOICE credits).
@@ -649,6 +661,8 @@ export default function App() {
   setServerAllowed(premium.on); // LOCKED Nov 29 5:05 PM: Premium OFF = own free keys only (premium.ts)
   setOwnKeys(premium.voice ? null : { gemini: ownGeminiVoice ? settings.apiKey : '', groq: (settings.providerConnections?.groq?.apiKey || '') });
   const premiumVoiceMode = premium.voice || ownGeminiVoice;
+  const fastVoice = premium.voice && !fastBroken && fastVoiceAllowed();
+  fastWantedRef.current = fastVoice;
   const premiumVoice = usePremiumVoice({
     language: settings.language,
     voiceName: settings.voiceName,
@@ -674,16 +688,24 @@ export default function App() {
           : prev,
       ),
   });
-  const voiceState = premiumVoiceMode ? premiumVoice.state : liveVoiceState;
+  const voiceState = fastVoice ? liveVoiceState : premiumVoiceMode ? premiumVoice.state : liveVoiceState;
   // Dec 3 2026: autoUpdate.ts never reloads while the mic / voice is on
   useEffect(() => { (window as any).__roseVoiceOn = voiceState !== 'idle' && voiceState !== 'error'; }, [voiceState]);
   const liveVoiceStateRef = useRef(liveVoiceState);
   liveVoiceStateRef.current = liveVoiceState;
   const premiumVoiceModeRef = useRef(premiumVoiceMode);
   premiumVoiceModeRef.current = premiumVoiceMode;
-  const errorLabel = premiumVoiceMode ? premiumVoice.errorText : liveErrorLabel;
-  const errorDetail = premiumVoiceMode ? '' : liveErrorDetail;
-  const toggleVoice = premiumVoiceMode ? premiumVoice.toggle : liveToggleVoice;
+  const errorLabel = fastVoice ? liveErrorLabel : premiumVoiceMode ? premiumVoice.errorText : liveErrorLabel;
+  const errorDetail = fastVoice ? liveErrorDetail : premiumVoiceMode ? '' : liveErrorDetail;
+  const toggleVoice = fastVoice ? liveToggleVoice : premiumVoiceMode ? premiumVoice.toggle : liveToggleVoice;
+  // fast voice broke while he pressed the mic → the old voice starts at once, so the tap is not lost
+  const premiumToggleRef = useRef(premiumVoice.toggle);
+  premiumToggleRef.current = premiumVoice.toggle;
+  useEffect(() => {
+    const go = () => setTimeout(() => premiumToggleRef.current(), 300);
+    window.addEventListener('rose-fast-voice-failed', go);
+    return () => window.removeEventListener('rose-fast-voice-failed', go);
+  }, []);
   const premiumVoiceStop = premiumVoice.stop;
   // a phone action finished: tell the voice that is running (Live, or ROSE PREMIUM step by step)
   const premiumFeedbackRef = useRef(premiumVoice.feedback);

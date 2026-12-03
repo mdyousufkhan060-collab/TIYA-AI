@@ -681,9 +681,12 @@ function openRawLive(
   timeoutMs = 9000,
 ): Promise<RawLiveSession> {
   return new Promise((resolve, reject) => {
-    const url =
-      'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=' +
-      encodeURIComponent(key);
+    // Dec 3 2026 (fast voice): a short server token ("tok:auth_tokens/…") goes to the constrained endpoint
+    const url = key.startsWith('tok:')
+      ? `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.${key.startsWith('tok:a1:') ? 'v1alpha' : 'v1beta'}.GenerativeService.BidiGenerateContentConstrained?access_token=` +
+        encodeURIComponent(key.replace(/^tok:(a1:)?/, ''))
+      : 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=' +
+        encodeURIComponent(key);
     let ws: WebSocket;
     try {
       ws = new WebSocket(url);
@@ -764,6 +767,10 @@ export class LocalLiveSocket {
   /** Live voice dropped (model not available, quota, network) → keep talking in standard voice */
   private liveBroke(label: string, detail: string) {
     if (this.closedByClient || this.turnMode) return;
+    if (this.liveToken) {
+      this.emit({ type: 'error', label: 'FAST_VOICE_FAIL', detail: detail || label });
+      return;
+    }
     if (label === 'Invalid API key' || label === 'No API key') {
       this.emit({ type: 'error', label, detail });
       return;
@@ -899,12 +906,78 @@ export class LocalLiveSocket {
     this.emit({ type: 'ready', model: 'ROSE Voice (standard)' });
   }
 
+  private liveToken = '';
+  /** fast voice: Live with the server token; any failure → error FAST_VOICE_FAIL (the app goes back to the old voice) */
+  private async connectWithToken(voiceName: string, systemInstruction: string) {
+    this.voiceName = voiceName || 'Zephyr';
+    this.systemInstruction = systemInstruction;
+    const tools = [
+      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool()] },
+    ];
+    const tries: Array<[string, string]> = [['', 'gemini-3.8-live'], ['a1:', 'gemini-3.8-live'], ['', 'gemini-2.5-flash-native-audio-preview-12-2025']];
+    for (const [ver, modelId] of tries) {
+      if (this.closedByClient) return;
+      const attempt = ++this.liveAttempt;
+      try {
+        const session = await openRawLive(
+          `tok:${ver}${this.liveToken}`,
+          {
+            model: `models/${modelId}`,
+            generationConfig: {
+              responseModalities: ['AUDIO'],
+              speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: this.voiceName } } },
+            },
+            systemInstruction: { parts: [{ text: systemInstruction }] },
+            tools,
+            inputAudioTranscription: {},
+            outputAudioTranscription: {},
+            realtimeInputConfig: {
+              automaticActivityDetection: {
+                startOfSpeechSensitivity: 'START_SENSITIVITY_HIGH',
+                endOfSpeechSensitivity: 'END_SENSITIVITY_HIGH', // fast: answer soon after he stops
+                prefixPaddingMs: 200,
+                silenceDurationMs: 500,
+              },
+            },
+          },
+          {
+            onMessage: (msg) => {
+              if (attempt === this.liveAttempt) this.onLiveMessage(msg);
+            },
+            onClose: (reason) => {
+              if (this.closedByClient || attempt !== this.liveAttempt) return;
+              this.session = null;
+              this.emit({ type: 'error', label: 'FAST_VOICE_FAIL', detail: reason || 'Live closed' });
+            },
+          },
+          8000,
+        );
+        if (this.closedByClient) {
+          session.close();
+          return;
+        }
+        this.session = session;
+        this.emit({ type: 'ready', model: `${modelId} (fast)` });
+        return;
+      } catch {
+        /* next way */
+      }
+    }
+    if (!this.closedByClient) this.emit({ type: 'error', label: 'FAST_VOICE_FAIL', detail: 'Live did not start with the token' });
+  }
+
   private async connect(apiKey: string, models: string[], voiceName: string, systemInstruction: string) {
+    // Dec 3 2026 (owner, fast voice): ROSE PREMIUM comes with a server token instead of a key
+    if (apiKey.startsWith('tok:')) {
+      this.liveToken = apiKey.slice(4);
+      apiKey = '';
+    }
     this.apiKey = apiKey;
     this.voiceName = voiceName || 'Zephyr';
     this.systemInstruction = systemInstruction;
     const groqKey = getGroqKey();
 
+    if (!apiKey && this.liveToken) return this.connectWithToken(voiceName, systemInstruction);
     if (!apiKey) {
       if (groqKey) return this.startTurnMode();
       this.emit({ type: 'error', label: 'No API key', detail: 'Add your Gemini or Groq API key in Settings > Connections.' });

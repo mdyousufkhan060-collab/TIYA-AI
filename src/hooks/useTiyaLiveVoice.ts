@@ -44,6 +44,12 @@ interface UseTiyaLiveVoiceOptions {
   onPhoneAction: (action: PhoneAction) => void;
   onNavigate?: (cmd: NavigationCommand) => void;
   onRequestLatestMotivation?: () => Promise<{ title?: string | null; body: string } | null>;
+  /** Dec 3 2026 (fast voice): ROSE PREMIUM — a server token instead of the user's key */
+  getToken?: () => Promise<string | null>;
+  /** fast voice could not start / broke → the app goes back to the old ROSE PREMIUM voice */
+  onFastFail?: () => void;
+  /** one voice credit a minute; false = no credit left */
+  payMinute?: () => Promise<boolean>;
 }
 
 export function useTiyaLiveVoice({
@@ -58,6 +64,9 @@ export function useTiyaLiveVoice({
   onPhoneAction,
   onNavigate,
   onRequestLatestMotivation,
+  getToken,
+  onFastFail,
+  payMinute,
 }: UseTiyaLiveVoiceOptions) {
   const [voiceState, setVoiceState] = useState<VoiceState>('idle');
   const [errorLabel, setErrorLabel] = useState<string>('');
@@ -110,6 +119,11 @@ export function useTiyaLiveVoice({
     onNavigate,
     onRequestLatestMotivation,
   };
+  // Dec 3 2026 (fast voice): token / minute / fall-back callbacks, kept fresh
+  const fastRef = useRef({ getToken, onFastFail, payMinute });
+  fastRef.current = { getToken, onFastFail, payMinute };
+  const minuteTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const stopMinutes = () => { if (minuteTimerRef.current) { clearInterval(minuteTimerRef.current); minuteTimerRef.current = null; } };
 
   // Sync live volume changes to GainNode immediately
   useEffect(() => {
@@ -195,6 +209,7 @@ export function useTiyaLiveVoice({
   }, [stopPlaybackQueue]);
 
   const stopVoice = useCallback(() => {
+    stopMinutes();
     cleanupResources();
     setVoiceState('idle');
     setActiveModel('');
@@ -244,7 +259,19 @@ export function useTiyaLiveVoice({
 
   const startVoice = useCallback(async () => {
     const currentSettings = settingsRef.current;
-    const apiKey = currentSettings.apiKey.trim();
+    let apiKey = currentSettings.apiKey.trim();
+    // Dec 3 2026 (owner, fast voice): ROSE PREMIUM — a short server token, the AI key stays on the server
+    const tokenMode = Boolean(fastRef.current.getToken);
+    if (tokenMode) {
+      setVoiceState('connecting');
+      const tok = await fastRef.current.getToken!();
+      if (!tok) {
+        setVoiceState('idle');
+        fastRef.current.onFastFail?.();
+        return;
+      }
+      apiKey = `tok:${tok}`;
+    }
 
     const hasGroq = Boolean((currentSettings.providerConnections?.groq?.apiKey || '').trim());
     if (!apiKey && !hasGroq) {
@@ -254,7 +281,7 @@ export function useTiyaLiveVoice({
       return;
     }
 
-    if (checkReplyUsageRef.current) {
+    if (checkReplyUsageRef.current && !tokenMode) {
       const decision = await checkReplyUsageRef.current();
       if (!decision.allowed) {
         const msg = decision.messageBn || 'আজকের লিমিট শেষ';
@@ -330,6 +357,12 @@ export function useTiyaLiveVoice({
     wsRef.current = ws;
 
     connectWatchdogRef.current = setTimeout(() => {
+      if (voiceStateRef.current === 'connecting' && tokenMode) {
+        cleanupResources();
+        setVoiceState('idle');
+        fastRef.current.onFastFail?.();
+        return;
+      }
       if (voiceStateRef.current === 'connecting') {
         cleanupResources();
         setErrorLabel('Model not available');
@@ -387,6 +420,18 @@ export function useTiyaLiveVoice({
           }
           setActiveModel(msg.model || settingsRef.current.selectedLiveModel);
           setVoiceState('listening');
+          // fast voice: one voice credit each minute; no credit left → stop with a line
+          if (tokenMode && fastRef.current.payMinute && !minuteTimerRef.current) {
+            minuteTimerRef.current = setInterval(() => {
+              void fastRef.current.payMinute!().then((okPay) => {
+                if (okPay) return;
+                stopMinutes();
+                cleanupResources();
+                setVoiceState('idle');
+                callbacksRef.current.onAppendVoiceMessage('assistant', 'ভয়েস ক্রেডিট শেষ। Premium থেকে ক্রেডিট নিলে আবার কথা বলতে পারব।');
+              });
+            }, 60000);
+          }
 
           // Begin continuous 16kHz mic streaming
           const source = inputCtx.createMediaStreamSource(stream);
@@ -417,7 +462,7 @@ export function useTiyaLiveVoice({
           if (!hasStartedUserBubbleRef.current) {
             hasStartedUserBubbleRef.current = true;
             callbacksRef.current.onAppendVoiceMessage('user', currentUserTurnRef.current);
-            if (checkReplyUsageRef.current) {
+            if (checkReplyUsageRef.current && !tokenMode) {
               void checkReplyUsageRef.current().then((decision) => {
                 if (!decision.allowed && wsRef.current) {
                   const limitMsg = decision.messageBn || 'আজকের লিমিট শেষ';
@@ -509,7 +554,14 @@ export function useTiyaLiveVoice({
               );
             }
           })();
+        } else if (msg.type === 'error' && msg.label === 'FAST_VOICE_FAIL') {
+          stopMinutes();
+          cleanupResources();
+          appendErrorLog('voice', 'FAST_VOICE_FAIL', String(msg.detail || ''));
+          setVoiceState('idle');
+          fastRef.current.onFastFail?.();
         } else if (msg.type === 'error') {
+          stopMinutes();
           cleanupResources();
           const lbl = msg.label || 'Connection failed';
           const dtl = msg.detail || 'Unable to keep Gemini Live session open.';
