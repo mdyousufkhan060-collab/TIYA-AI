@@ -1,15 +1,16 @@
 # ROSE "রোজ" wake word (openWakeWord, free)
 
 What runs in the app: `src/lib/roseWake.ts` (mic → melspectrogram → embedding → rose.onnx, all on the device,
-PC app WebView2 + Android WebView) and `src/lib/roseWakeBridge.ts` (PC: while ROSE's video plays). Models: `public/wake/`.
+PC app WebView2 + Android WebView) and `src/lib/roseWakeBridge.ts` (PC: while ROSE's video plays). Models: `public/models/` (Android: ROSE repo `app/src/main/assets/wake/`).
 
 ## Models
-- `public/wake/rose.onnx` — **v0 test model** (Dec 3 2026), trained in Claude's workspace with Piper voices only
-  (no big sound set: Hugging Face is blocked there). Held-out test (noise 0–20 dB, room echo):
-  threshold 0.7 → catches ~41 % of calls, ~50 false wakes/hour on talk, ~100/hour on sound-alike words.
-  Not good enough → the wake word stays OFF (`WAKE_DEFAULT_ON = false`); test with `localStorage.rose_wake_on = '1'`.
+- `public/models/rose.onnx` — **model v1** (Dec 3 2026, 2:50 PM), Piper voices only + 2 rounds of hard negatives
+  (Hugging Face is blocked in Claude's workspace). Held-out test with music/crowd/noise 0–20 dB + room echo, threshold 0.6:
+  catches ~44 % of calls (more in a quiet room), ~4 false wakes/hour on normal talk, ~160/hour on sound-alike words
+  (রোজা, Rows…). ON for testing (`WAKE_DEFAULT_ON = true`); one device off: `localStorage.rose_wake_on = '0'`.
+  v0 (first try) was worse: ~50 false wakes/hour on talk.
 - Strong model: run `rose_wakeword_colab.ipynb` on Google Colab (free T4 GPU, ~2 h). It adds openWakeWord's
-  2,000 hours of real non-ROSE sound (ACAV100M features) and 60,000 clips. Replace `public/wake/rose.onnx`.
+  2,000 hours of real non-ROSE sound (ACAV100M features) and 60,000 clips. Replace `public/models/rose.onnx`.
 
 ## Files
 - `texts.py` — what is said: "Rose / Hey Rose / Oh Rose" + Bangla-style sounds of রোজ / ও রোজ; sound-alike words

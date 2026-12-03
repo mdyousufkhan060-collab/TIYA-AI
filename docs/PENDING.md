@@ -120,6 +120,8 @@ C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO 
 - DONE Dec 3 1:00 PM: ROSE 28 code (phone folders & files) pushed to the ROSE repo, Android check build passed. OWNER: pull + build signed APK 28 in Android Studio. "রোজ" wake word: see the Dec 3 2:20 PM line below. DONE: phone picture of the PC (PcShotCard).
 - Dec 3 2:20 PM: "রোজ" WAKE WORD built (tools/wakeword/README.md): engine src/lib/roseWake.ts (same file for PC app + Android
   WebView, offline, matches Python exactly), PC flow src/lib/roseWakeBridge.ts + pcWake.ts (name heard by the model counts).
-  v0 test model public/wake/rose.onnx is too weak (~41 % caught, ~50 false wakes/h) → OFF by default, nothing changed for users.
-  NEXT: run tools/wakeword/rose_wakeword_colab.ipynb on Google Colab (owner/Imtiaz, free, ~2 h) → new rose.onnx → test → turn ON.
-  Android: model + engine ready; the phone flow (when it listens) waits for the owner's choice.
+  Dec 3 2:50 PM (owner asked): model v1 in public/models/ (+ Android assets/wake/), turned ON. PC: only while ROSE's video plays.
+  Android 29: WakeWord.kt (only while ROSE's voice is on AND a video/song plays) → pauses it → 'rose-native-wake'.
+  OWNER TEST: (1) Vercel deploy → PC: "রোজ" during a video (mic resting AND hands-free mode); (2) ROSE repo → Actions →
+  Android check, then build signed APK 29: play YouTube with ROSE's voice on, say "রোজ" → video pauses, then the order works;
+  check ROSE still hears normal talk (two mics at once). Wakes wrongly / misses a lot → tell; stronger model = Colab (tools/wakeword).

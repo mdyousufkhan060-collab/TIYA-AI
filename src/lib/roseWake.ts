@@ -3,11 +3,10 @@
  * openWakeWord: mic (16 kHz) → melspectrogram.onnx → embedding_model.onnx → rose.onnx (trained for ROSE: "Rose",
  * "রোজ", "ও রোজ", "Hey Rose"). Runs inside the page, so the SAME file works in the PC app (WebView2) and the
  * Android app (WebView). Nothing is sent anywhere: the sound never leaves the device.
- * Models: public/wake/*.onnx. Runtime: onnxruntime-web, loaded only when the wake word is first used.
+ * Models: public/models/*.onnx (same files as the Android app's assets/wake/). Runtime: onnxruntime-web, loaded only when the wake word is first used.
  * Own file; the PC flow that uses it is lib/roseWakeBridge.ts.
- * OFF FOR NOW: the first model (v0, trained without the big 2,000-hour sound set) wakes too often by mistake.
- * Test it with localStorage rose_wake_on = 1. When the Colab model (tools/wakeword) replaces public/wake/rose.onnx,
- * WAKE_DEFAULT_ON becomes true.
+ * ON (owner asked to test, Dec 3 2:38 PM) with model v1. A stronger model from tools/wakeword (Colab) can replace
+ * public/models/rose.onnx later. Turn off on one device: localStorage rose_wake_on = '0'.
  */
 
 // small local types: onnxruntime-web comes from the CDN at run time (no npm package, the build is unchanged)
@@ -21,9 +20,9 @@ export type Ort = {
 
 const ORT_VER = '1.22.0';
 const ORT_CDNS = [`https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VER}/dist/`, `https://unpkg.com/onnxruntime-web@${ORT_VER}/dist/`];
-const MODEL_DIR = '/wake/';
-/** score 0..1 needed to count as "রোজ" (tested: 0.5 catches most calls, few false wakes) */
-export const WAKE_THRESHOLD = 0.5;
+const MODEL_DIR = '/models/';
+/** score 0..1 needed to count as "রোজ" (model v1, Dec 3: 0.6 = few false wakes; Android WakeWord.kt uses the same) */
+export const WAKE_THRESHOLD = 0.6;
 const COOL_MS = 2000; // one call = one wake
 
 let ort: Ort | null = null;
@@ -37,7 +36,9 @@ let lastWake = 0;
 export const lastWakeAt = () => lastWake;
 /** true if "রোজ" was heard in the last `ms` milliseconds */
 export const wokeWithin = (ms: number) => Date.now() - lastWake < ms;
-const WAKE_DEFAULT_ON = false;
+/** the Android app's own listener (WakeWord.kt) heard "রোজ" */
+export const markWake = () => { lastWake = Date.now(); };
+const WAKE_DEFAULT_ON = true;
 export const wakeOff = () => {
   try {
     const v = localStorage.getItem('rose_wake_on');

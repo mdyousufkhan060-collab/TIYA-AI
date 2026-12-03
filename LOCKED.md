@@ -360,11 +360,12 @@ Each feature lives in its own file, so changing one never breaks another.
 - Dec 3 1:48 PM (owner OK, mockup approved): shop CATEGORIES page = public/demos/catsplit.js (left list of categories; right: name + product count, round sub-categories, products, SEE ALL). store.html route #/categories and #/categories/<cat>/<sub> uses window.__catSplit; every demo and customer shop gets it at once.
 - Dec 3 2:14 PM (owner OK, footer mockup v3): SHOP FOOTER = public/demos/shopfoot.js (store.html foot2 → window.__shopFoot): shop · Contact · Shop · Help (fold on phones), official Facebook/Instagram/YouTube/TikTok + WhatsApp logos (link set = works, none = pale, does nothing), payment LOGOS only for methods ON in 11 PAYMENTS (pictures, never links), © · SSL · "Made with ROSE · MY ROSE BD" (.made-rose: the admin's switch in 5.3 WEBSITE PLANS hides only this). The fake newsletter box is gone. myrosebd.com footer = src/components/site/SiteFooter.tsx (same order; social icons from socialIcons.ts).
 
-## Dec 3 2026 — "রোজ" wake word engine (LOCKED, feature OFF until the strong model)
-- src/lib/roseWake.ts: openWakeWord in the page (onnxruntime-web 1.22.0 from jsDelivr / unpkg, models public/wake/). Same results as Python.
+## Dec 3 2026 — "রোজ" wake word (LOCKED; ON for the owner's test since 2:50 PM, model v1)
+- src/lib/roseWake.ts: openWakeWord in the page (onnxruntime-web 1.22.0 from jsDelivr / unpkg, models public/models/). Same results as Python. Threshold 0.6.
 - src/lib/roseWakeBridge.ts: PC only, only while ROSE's video plays: mic resting → "রোজ" = pause + listen (bubble path); name-call mode → pause at once.
 - pcWake.ts: wakeFilter / wakeOk also accept a sentence within 6 s after the model heard "রোজ".
-- OFF by default (WAKE_DEFAULT_ON = false) until a Colab-trained rose.onnx replaces the v0 test model. Training kit: tools/wakeword/.
+- roseWakeBridge.ts also takes 'rose-native-wake' from ROSE Android 29 (WakeWord.kt) → only notes the time (markWake).
+- ON (WAKE_DEFAULT_ON = true); one device off: localStorage rose_wake_on = '0'. Stronger model later: tools/wakeword/ Colab → replace public/models/rose.onnx AND the Android assets/wake/rose.onnx.
 - Dec 3 2:23 PM: social logos = the owner's official app icons (public/brand/social/*.png, cut from his screenshot); shop footer columns are plain divs (no <details>; the store's own details style doubled the titles on PC); contact lines inline; payment tiles bigger.
 - Dec 3 2:24 PM (owner): social logos are round (circle cut); the live-chat button is a small round button in every look (.look2 squared everything).
 

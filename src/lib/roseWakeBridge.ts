@@ -5,12 +5,14 @@
  *     (the same path as the bubble's "কথা বলো": pcMediaPause + 'rose-bubble-talk').
  *  2. hands-free name-call (echo cancel "all", lib/pcWake.ts): "রোজ" → video pauses at once, and his next sentence
  *     counts as said to ROSE even if the listener wrote her name wrong (pcWake.wakeFilter / wakeOk use wokeWithin).
- * Not running at other times, so no extra mic or battery use. Phone: not wired yet (needs the owner's OK).
+ * Not running at other times, so no extra mic or battery use.
+ * Phone (ROSE Android 29): the app listens itself (WakeWord.kt, while ROSE's voice is on and a video plays), pauses
+ * the video and sends 'rose-native-wake' → here it only notes the time (wokeWithin), ROSE is already listening.
  */
 import { inRoseDesktop } from '../components/desktop/DesktopAllow';
 import { micResting, pcMediaPause, pcMediaPlaying } from './pcBubble';
 import { needsName } from './pcWake';
-import { startWake, stopWake, wakeOff, wakeRunning } from './roseWake';
+import { markWake, startWake, stopWake, wakeOff, wakeRunning } from './roseWake';
 
 let timer: number | undefined;
 
@@ -26,6 +28,7 @@ function onWake(score: number): void {
 
 export function startRoseWake(): void {
   if (timer !== undefined || typeof window === 'undefined') return;
+  window.addEventListener('rose-native-wake', () => markWake());
   timer = window.setInterval(() => {
     const want = !wakeOff() && inRoseDesktop() && pcMediaPlaying() && (micResting() || needsName());
     if (want && !wakeRunning()) void startWake(onWake);
