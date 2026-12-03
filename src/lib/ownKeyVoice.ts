@@ -204,12 +204,60 @@ const READER =
 const FEMALE = new Set(['Leda', 'Kore', 'Aoede', 'Zephyr', 'Autonoe', 'Callirrhoe', 'Despina', 'Erinome', 'Laomedeia', 'Pulcherrima', 'Vindemiatrix', 'Sulafat', 'Achernar', 'Gacrux']);
 const badLive = new Map<string, number>();
 
+// Dec 3 2026 (owner: "পার্সোনাল আর বিজনেসে উত্তর দেরিতে আসে"): while ROSE is still thinking, the voice line to Google is
+// opened and made ready, so her voice starts the moment the words come (before, a new line was opened AFTER the
+// words, ~1 s lost on every reply). An unused ready line is closed after 50 s. LOCKED (owner, Dec 3 2026).
+type Warm = { ws: WebSocket; model: string; voice: string; ready: boolean; at: number };
+let warm: Warm | null = null;
+const setupMsg = (model: string, voice: string) => JSON.stringify({
+  setup: {
+    model: `models/${model}`,
+    generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } },
+    systemInstruction: { parts: [{ text: READER }] },
+  },
+});
+const pickVoice = (v: string) => (FEMALE.has(v) ? v : 'Leda');
+function dropWarm(): void {
+  try { warm?.ws.close(); } catch { /* ignore */ }
+  warm = null;
+}
+/** opens ROSE's voice line early (only with his own Gemini key); safe to call on every turn */
+export function warmOwnTts(voiceName: string): void {
+  const k = keys;
+  if (!k?.gemini || typeof WebSocket === 'undefined') return;
+  const voice = pickVoice(voiceName);
+  const model = LIVE_MODELS.find((m) => (badLive.get(m) || 0) <= Date.now());
+  if (!model) return;
+  if (warm && warm.voice === voice && warm.model === model && Date.now() - warm.at < 50000 && warm.ws.readyState <= 1) return;
+  dropWarm();
+  let ws: WebSocket;
+  try { ws = new WebSocket(LIVE_URL + encodeURIComponent(k.gemini)); } catch { return; }
+  const w: Warm = { ws, model, voice, ready: false, at: Date.now() };
+  warm = w;
+  ws.onopen = () => ws.send(setupMsg(model, voice));
+  ws.onmessage = async (ev) => {
+    try {
+      const raw = typeof ev.data === 'string' ? ev.data : ev.data instanceof Blob ? await ev.data.text() : new TextDecoder().decode(ev.data);
+      if (JSON.parse(raw)?.setupComplete !== undefined) w.ready = true;
+    } catch { /* ignore */ }
+  };
+  ws.onclose = () => { if (warm === w) warm = null; };
+  setTimeout(() => { if (warm === w) dropWarm(); }, 50000);
+}
+function takeWarm(model: string, voice: string): WebSocket | null {
+  const w = warm;
+  if (!w || w.model !== model || w.voice !== voice || !w.ready || w.ws.readyState !== 1) return null;
+  warm = null;
+  return w.ws;
+}
+
 function liveRead(key: string, model: string, text: string, voice: string, onChunk: (pcm: string) => void, mode: 'client' | 'realtime'): Promise<number> {
   return new Promise((resolve) => {
     if ((badLive.get(model) || 0) > Date.now()) return resolve(0);
     let got = 0;
     let ended = false;
-    let ws: WebSocket | null = null;
+    let ws: WebSocket | null = mode === 'client' ? takeWarm(model, voice) : null;
+    const ready = !!ws;
     const finish = (n: number) => {
       if (ended) return;
       ended = true;
@@ -226,21 +274,23 @@ function liveRead(key: string, model: string, text: string, voice: string, onChu
       if (!got) finish(0);
     }, 7000);
     const t2 = setTimeout(() => finish(got), 40000);
-    try {
-      ws = new WebSocket(LIVE_URL + encodeURIComponent(key));
-    } catch {
-      finish(0);
-      return;
+    if (!ws) {
+      try {
+        ws = new WebSocket(LIVE_URL + encodeURIComponent(key));
+      } catch {
+        finish(0);
+        return;
+      }
     }
     const sock = ws;
-    sock.onopen = () =>
-      sock.send(JSON.stringify({
-        setup: {
-          model: `models/${model}`,
-          generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } },
-          systemInstruction: { parts: [{ text: READER }] },
-        },
-      }));
+    const sendWords = () => {
+      const words = `[READ ALOUD EXACTLY, NOTHING ELSE]\n${text}`;
+      sock.send(JSON.stringify(mode === 'client'
+        ? { clientContent: { turns: [{ role: 'user', parts: [{ text: words }] }], turnComplete: true } }
+        : { realtimeInput: { text: words } }));
+    };
+    if (ready) sendWords();
+    else sock.onopen = () => sock.send(setupMsg(model, voice));
     sock.onmessage = async (ev) => {
       let raw = '';
       try {
@@ -255,10 +305,7 @@ function liveRead(key: string, model: string, text: string, voice: string, onChu
         return;
       }
       if (msg.setupComplete !== undefined) {
-        const words = `[READ ALOUD EXACTLY, NOTHING ELSE]\n${text}`;
-        sock.send(JSON.stringify(mode === 'client'
-          ? { clientContent: { turns: [{ role: 'user', parts: [{ text: words }] }], turnComplete: true } }
-          : { realtimeInput: { text: words } }));
+        if (!ready) sendWords();
         return;
       }
       const sc = msg.serverContent;
@@ -285,7 +332,7 @@ function liveRead(key: string, model: string, text: string, voice: string, onChu
 export async function ownTtsStream(text: string, voiceName: string, onChunk: (pcm: string) => void): Promise<{ ok: boolean; got: number }> {
   const k = keys;
   if (!k?.gemini) return { ok: false, got: 0 };
-  const voice = FEMALE.has(voiceName) ? voiceName : 'Leda';
+  const voice = pickVoice(voiceName);
   for (const model of LIVE_MODELS) {
     for (const mode of ['client', 'realtime'] as const) {
       let n = 0;

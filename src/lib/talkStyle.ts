@@ -35,7 +35,14 @@ try {
 function read(): Style | null {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || 'null');
-    return s && typeof s.lang === 'string' ? s : null;
+    if (!s || typeof s.lang !== 'string') return null;
+    // Dec 3 2026 (owner: "কালকে হিন্দিতে বলতে বলেছি, আজ সকালেও হিন্দিতে বলছে"): a language asked by voice lasts that
+    // day only; next day ROSE is back to the Settings language by herself. LOCKED (owner, Dec 3 2026).
+    if (s.at && new Date(s.at).toDateString() !== new Date().toDateString()) {
+      localStorage.removeItem(KEY);
+      return null;
+    }
+    return s;
   } catch {
     return null;
   }
@@ -70,7 +77,7 @@ export function talkStyleLine(): string {
   const s = read();
   if (!s) return '';
   return [
-    s.lang ? `LANGUAGE LOCK (he asked for this, keep it): reply ONLY in ${s.lang} in every reply, voice and chat, until he clearly asks for another language or শুদ্ধ বাংলা. Do not slip back to standard Bangla on your own, even after a phone job.` : '',
+    s.lang ? `LANGUAGE LOCK (he asked for this today at ${new Date(s.at || Date.now()).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}, keep it): reply ONLY in ${s.lang} in every reply, voice and chat, until he clearly asks for another language or শুদ্ধ বাংলা. Do not slip back to standard Bangla on your own, even after a phone job.` : '',
     s.fun ? 'FUN STYLE (he asked): be light and funny, with playful local words and jokes that make him smile; warm, never mocking any district or its people.' : '',
   ].filter(Boolean).join('\n');
 }

@@ -28,6 +28,8 @@ import { buildPcTool, runPcTool } from '../lib/pcTool';
 import { buildPcAgentTool, runPcAgent } from '../lib/pcAgent';
 import { buildPhoneAgentTool, runPhoneAgent } from '../lib/phoneAgent';
 import { routePcMessage } from '../lib/pcRoute';
+import { warmOwnTts } from '../lib/ownKeyVoice';
+import { withDayMarks } from '../lib/dayMarks';
 import { extractActionFromText, validatePhoneAction } from '../utils/phoneActions';
 import type { PhoneAction } from '../types/tiya';
 import { catchTalkStyle } from '../lib/talkStyle';
@@ -109,7 +111,7 @@ interface Options {
   buildSystemPrompt: () => string;
   /** his name as he set it (Settings → Your name): ROSE calls him by it */
   yourName?: string;
-  getHistory: () => Array<{ role: 'user' | 'assistant'; text: string }>;
+  getHistory: () => Array<{ role: 'user' | 'assistant'; text: string; at?: number }>;
   onAppend: (role: 'user' | 'assistant', text: string, action?: PhoneAction) => void;
   onCredits?: (voiceLeft: number | null, textLeft: number | null) => void;
 }
@@ -394,10 +396,10 @@ export function usePremiumVoice(opts: Options) {
       // LOCKED (Nov 29 12:00 PM): an answer that comes back after STOP (or after a new talk began) is never said
       const talkAtAsk = talkRef.current;
       setState('thinking');
-      const history: PremiumChatMessage[] = o
-        .getHistory()
-        .slice(-12)
-        .map((h) => ({ role: h.role, content: h.text }));
+      // Dec 3 2026 (owner): free-key users — ROSE's voice line opens while she thinks (ownKeyVoice.ts warmOwnTts)
+      if (getReplyMode() !== 'text') warmOwnTts(o.voiceName);
+      // Dec 3 2026 (owner: "কাল বলেছিলাম, ROSE বলল এইমাত্র"): talk from an earlier day is marked as such (dayMarks.ts)
+      const history: PremiumChatMessage[] = withDayMarks(o.getHistory().slice(-12));
       // news, prices, weather, scores… are answered by the server's Google search and SAID by ROSE here;
       // the phone never opens Google or Chrome for them (that left her scrolling pages and saying nothing)
       const web = forceWeb || (!note && wantsWebAnswer(input));
@@ -937,7 +939,7 @@ export function usePremiumVoice(opts: Options) {
           // phone tool (before, every word waited for the job to end and the answers came very late)
           try {
             const o = optsRef.current;
-            const hist: PremiumChatMessage[] = o.getHistory().slice(-8).map((h) => ({ role: h.role, content: h.text }));
+            const hist: PremiumChatMessage[] = withDayMarks(o.getHistory().slice(-8));
             const r = await premiumChat(
               [
                 { role: 'system', content: o.buildSystemPrompt() + '\n\nVOICE MODE, A PHONE JOB IS RUNNING: answer him at once in 1-2 short, warm spoken sentences. Do not start any phone task now; if he asks for one, say you will do it right after this job.' },

@@ -292,3 +292,8 @@ Each feature lives in its own file, so changing one never breaks another.
 - src/lib/phoneAgent.ts: phone_task tool — "screen items" → AI picks one step (open / tap item N / type item N / press enter / scroll / back) → again (max 15). Send/Post/Pay/Delete taps need YES. APK 27 adds "type item N: …", "press enter" and text boxes in screen items.
 - src/components/desktop/PcCare.tsx: in the Windows app, a video/game window longer than his minutes + a coming task → ROSE shows a caring card; 00–05 h with the PC-shutdown switch ON → 30 s count, "না, আরেকটু" stops. Tauri: fg_window, care_show, care_shutdown.
 - usePremiumVoice: routePcMessage first (PC jobs run, then ROSE says the real result).
+
+## Dec 3 2026 — voice language by day, day marks, faster free-key voice (LOCKED)
+- talkStyle.ts: a language/dialect asked by voice lasts that day only; next day the Settings language returns.
+- dayMarks.ts: his lines from an earlier day go to the AI as "[said yesterday 10:15 PM, an earlier day, not today]".
+- ownKeyVoice.ts warmOwnTts: free-key users' voice line (Gemini Live) opens while ROSE thinks, so the voice starts at once.
