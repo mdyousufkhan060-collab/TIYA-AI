@@ -1770,14 +1770,14 @@ const AdminFrame: React.FC<{
   }, [store]);
   const shortMail = gmail.replace(/^(.{5})[^@]*(@.*)$/, '$1•••$2');
   const shopCard = (
-    <button type="button" onClick={() => { setOpen(false); onPick('mydetails'); }} data-testid="menu-shop-card" className="mr-1 flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-left">
+    <button type="button" onClick={() => { setOpen(false); onPick('mydetails'); }} data-testid="menu-shop-card" className="mr-1 flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-[#1f2740] bg-[#141a2b] px-2.5 py-2 text-left">
       {store.logo_url || gpic
         ? <img src={store.logo_url || gpic} alt="" referrerPolicy="no-referrer" className="h-11 w-11 shrink-0 rounded-full border border-slate-200 bg-white object-contain" />
         : <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-slate-100 text-[22px]">{store.logo || '🛍️'}</span>}
       <span className="min-w-0 leading-tight">
-        <span className="block truncate text-[14px] font-extrabold text-slate-900">{store.name}</span>
-        {shortMail && <span className="block truncate text-[11px] text-slate-500">{shortMail}</span>}
-        {planLabel && <span className="mt-1 inline-block rounded-md bg-slate-100 px-1.5 py-0.5 text-[10.5px] font-bold text-slate-600">{planLabel}</span>}
+        <span className="block truncate text-[14px] font-extrabold text-white">{store.name}</span>
+        {shortMail && <span className="block truncate text-[11px] text-slate-400">{shortMail}</span>}
+        {planLabel && <span className="mt-1 inline-block rounded-md bg-[#2a1830] px-1.5 py-0.5 text-[10.5px] font-bold text-pink-300">{planLabel}</span>}
       </span>
       <ChevronRight className="ml-auto h-4 w-4 shrink-0 text-slate-400" />
     </button>
@@ -1806,7 +1806,7 @@ const AdminFrame: React.FC<{
   const nice = (t: string) => t.toLowerCase().replace(/(^|\s)(\w)/g, (m) => m.toUpperCase()).replace(/\bSeo\b/, 'SEO');
   const match = (t: string) => !q.trim() || t.toLowerCase().includes(q.trim().toLowerCase());
   const row = ([, k, title, icon, color, value]: [boolean, string, string, string, string, string]) => (
-    <AdminMenuBar key={k} icon={icon} title={nice(title)} color={color} tag={value}
+    <AdminMenuBar key={k} n={bars.findIndex((b) => b[1] === k) + 1} icon={icon} title={nice(title)} color={color} tag={value}
       on={current === k || (current === 'home' && k === 'dashboard')} onClick={() => pick(k)} testId={`store-${k}`} />
   );
   const grouped = [...GROUPS, ['MORE', bars.map((b) => b[1]).filter((k) => !known.has(k))] as [string, string[]]].map(([h, ks]) => {
@@ -1869,7 +1869,7 @@ const AdminFrame: React.FC<{
       </div>
       {open && (
         <div className="fixed inset-0 z-[70] flex lg:hidden">
-          <div className="flex h-full w-[82%] max-w-[320px] flex-col overflow-y-auto border-r border-[#2c4e85] p-2.5" style={{ background: MENU_BG }}>
+          <div className="flex h-full w-[82%] max-w-[320px] flex-col overflow-y-auto border-r border-[#1f2740] p-2.5" style={{ background: MENU_BG }}>
             <div className="mb-2 flex items-center justify-between">
               {/* ☰ menu top: ROSE's own logo and name (the top bar keeps the shop's logo and name) */}
               {shopCard}
@@ -1883,7 +1883,7 @@ const AdminFrame: React.FC<{
       {roseOpen && <AskRosePanel store={store} onClose={() => setRoseOpen(false)} />}
       <div className="flex min-h-0 flex-1">
         {/* computer: the bars stay open on the left */}
-        <aside className={`${sideOn ? 'lg:flex' : ''} hidden w-[270px] shrink-0 flex-col overflow-y-auto border-r border-[#2c4e85] p-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`} style={{ background: MENU_BG }}><div className="mb-2 flex">{shopCard}</div>{side}</aside>
+        <aside className={`${sideOn ? 'lg:flex' : ''} hidden w-[270px] shrink-0 flex-col overflow-y-auto border-r border-[#1f2740] p-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`} style={{ background: MENU_BG }}><div className="mb-2 flex">{shopCard}</div>{side}</aside>
         <div className="adm-body min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#05070B] px-3 pt-3 pb-24 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:px-8 lg:pt-6 lg:pb-24">{/* Dec 2 2026 (owner): room at the bottom so the last box is never hidden under the demo bar */}
           <div className="mx-auto w-full max-w-[1200px]">{children}</div>
         </div>
@@ -2137,13 +2137,14 @@ const SeoTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, onSave
 
 
 // ---------------------------------------------------------------- the same bar as the demo admin (number, coloured icon, title, value)
-const DemoBar: React.FC<{ n: number | string; icon: string; color: string; title: string; value?: string; onClick: () => void; testId?: string }> = ({ n, icon, color, title, value, onClick, testId }) => (
-  <button type="button" onClick={onClick} data-testid={testId} className="mb-1.5 flex h-[50px] w-full items-center gap-2.5 rounded-xl border border-[#1e293b] bg-[#11151e] px-2.5 text-left text-slate-200 transition-colors hover:border-teal-500/40">
-    <span className="rounded-md bg-[#1e293b] px-1.5 py-[3px] font-mono text-[10px] font-bold text-teal-400">{typeof n === 'number' ? String(n).padStart(2, '0') : n}</span>
-    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[9px] text-[17px]" style={{ background: `${color}22`, border: `1px solid ${color}55` }}>{icon}</span>
-    <span className="min-w-0 flex-1 truncate text-[12px] font-bold tracking-[0.06em]">{title}</span>
-    {value ? <span className="max-w-[45%] truncate text-[10.5px] text-slate-400">{value}</span> : null}
-    <span className="text-base text-slate-600">›</span>
+const DemoBar: React.FC<{ n: number | string; icon: string; color: string; title: string; value?: string; onClick: () => void; testId?: string }> = ({ n, icon, title, value, onClick, testId }) => (
+  // Dec 3 2026 4:36 PM (owner): the same navy + pink bar as ROSE (icon · small pink number · name · pink value · ›)
+  <button type="button" onClick={onClick} data-testid={testId} className="mb-1.5 flex h-[50px] w-full items-center gap-2.5 rounded-xl border border-[#1f2740] bg-[#141a2b] px-3 text-left text-[#e5e7eb] transition-colors hover:bg-[#1b2340]">
+    <span className="grid w-6 shrink-0 place-items-center text-[17px]">{icon}</span>
+    <span className="rounded-md bg-[#2a1830] px-1.5 py-[2px] text-[11px] font-extrabold text-pink-300">{typeof n === 'number' ? String(n).padStart(2, '0') : n}</span>
+    <span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{title}</span>
+    {value ? <span className="max-w-[45%] truncate text-[11px] font-extrabold text-pink-500">{value}</span> : null}
+    <span className="text-base text-slate-400">›</span>
   </button>
 );
 

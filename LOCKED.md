@@ -377,3 +377,4 @@ Each feature lives in its own file, so changing one never breaks another.
 ## Dec 3 2026 3:00 PM — owner OK (pink demo)
 - src/components/desktop/PinkMenu.tsx: MY ROSE panel look (phone Settings + PC left menu): MY SHOP (shop owners, Open shop ↗) · HOME (business, today's shop numbers) · PC · ROSE (always open) · BUSINESS · ADMIN · SUPPORT · POLICY · PLAN. Navy cards, pink values, no numbers, no side line; sub-bars open right under, same size. Replaces the phone STORE ADMIN button.
 - index.css .pk-zone: every inner ROSE settings bar in the same navy/pink look (not the ☀️ light mode, not website/shop/admin pages).
+- Dec 3 2026 4:36 PM (owner): WEBSITE ADMIN ☰ menu (AdminMenuBars.tsx, StorePanel AdminFrame/DemoBar) uses the same navy + pink bars with numbers as the MY ROSE panel — demo, customer and ROSE admins alike.
