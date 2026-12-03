@@ -10,7 +10,7 @@ import { inRoseDesktop } from '../components/desktop/DesktopAllow';
 import { runPcTool } from './pcTool';
 import { runPcAgent, profileAsk, clearProfileAsk } from './pcAgent';
 import { bestProfile } from './profileMatch';
-import { afterPcJob, isMediaJob, pcBack, pcMediaPause, pcMediaResume, pcMediaPlaying } from './pcBubble';
+import { afterPcJob, isMediaJob, pcBack, pcMediaNext, pcMediaPause, pcMediaResume, pcMediaPlaying } from './pcBubble';
 
 const PC_WORD = /পিসি|কম্পিউটার|ল্যাপটপ|\bpc\b|computer|laptop/i;
 const JOB = /সাটডাউন|শাটডাউন|খোল|খুল|ওপেন|open|বন্ধ কর|আওয়াজ|ভলিউম|volume|মিউট|mute|স্ক্রিনশট|screenshot|লেখো|লিখে দাও|লিখো|টাইপ|type|পরের গান|আগের গান|গান চালাও|শাটডাউন|shutdown|রিস্টার্ট|restart|ফোল্ডার|folder|ক্রোম|chrome|নোটপ্যাড|notepad|সেটিংস|settings|ইউটিউব|youtube|খোঁজো|খুঁজে দাও|search|ওয়াজ|ওয়াজ|গজল|নাশিদ|তেলাওয়াত|ভিডিও|ভিডিও|ছাড়ো|ছাড়ো|চালাও|বাজাও/i;
@@ -26,6 +26,9 @@ let choice: { cmd: string; options: string[]; at: number } | null = null;
 const BACK = /(ফিরে|ফেরত|ব্যাকে|ব্যাক|ভেগে|ভাগে|বেগে|চলে)\s*(আসো|আয়|আসেন|এসো|আসো তো)|back\s*(to\s*)?rose|রোজ\s*হোম|তোমার\s*হোমে/i;
 const STOP_MEDIA = /(ভিডিও|ভিডিও|ওয়াজ|ওয়াজ|গান|ইউটিউব|youtube|এটা|ওটা).{0,20}(বন্ধ|থামাও|থামা|পজ|pause|stop|স্টপ)|^(থামাও|থামো|pause|stop|স্টপ)[\s!।.]*$/i;
 const RESUME = /(আবার|আবারো|ফের)\s*(চালাও|চালু কর|চালাও তো|ছাড়ো|ছাড়ো|play)|^(চালাও|resume|play)[\s!।.]*$/i;
+// Dec 3 10:18 (owner): "গান পরিবর্তন করো / অন্য ওয়াজ দাও / পরেরটা" → YouTube's next one at once (no new search)
+const NEXT_MEDIA = /(অন্য|পরের|পরেরটা|আরেকটা|আরেক|নতুন|next|চেঞ্জ|change|পরিবর্তন|বদল|বদলাও|পাল্টাও|পাল্টে)/i;
+const MEDIA_WORD = /(ওয়াজ|ওয়াজ|গান|গজল|নাশিদ|ভিডিও|ভিডিও|song|video)|^(পরেরটা|অন্যটা|আরেকটা|next)[\s!।.]*$/i;
 const PLAY_NAMED = /(ওয়াজ|ওয়াজ|গান|গজল|নাশিদ|তেলাওয়াত|ভিডিও|ভিডিও|নাটক).{0,40}(ছাড়|ছাড়|চালা|বাজা|শোনা|দাও|দেও)|\bplay\b/i;
 const YES = /^(হ্যাঁ|হা|হ্যা|হুম|জি|জ্বি|ঠিক আছে|ওকে|ok|okay|yes|ya|করো|কর|দাও|দেও|দো|কইরে দো|করে দাও|হ্যাঁ.{0,90})[\s!।.]*$/i;
 const NO = /^(না|নাহ|no|থাক|লাগবে না|করো না)[\s!।.]*$/i;
@@ -55,6 +58,7 @@ export async function routePcMessage(message: string): Promise<string | null> {
       if (BACK.test(m) && !PLAY_NAMED.test(m)) { const paused = pcBack(); return paused ? 'ফিরে এসেছি, ভিডিওটা থামিয়ে দিয়েছি ✅' : 'এই তো ফিরে এসেছি ✅'; }
       if (pcMediaPlaying() && STOP_MEDIA.test(m)) { pcMediaPause(); return 'থামিয়ে দিয়েছি ✅'; }
       if (RESUME.test(m) && !PLAY_NAMED.test(m) && pcMediaResume()) return 'আবার চালিয়ে দিয়েছি ✅';
+      if (NEXT_MEDIA.test(m) && MEDIA_WORD.test(m) && m.length <= 45 && pcMediaNext()) return 'পরেরটা চালিয়ে দিয়েছি ✅';
     }
     if (choice && Date.now() - choice.at < 180000) {
       const pick = bestProfile(m, choice.options);

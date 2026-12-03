@@ -328,3 +328,8 @@ Each feature lives in its own file, so changing one never breaks another.
 - Dec 3 10:13 AM (owner test): while ROSE asks which Gmail she stays a bubble (the Chrome list stays in front); names
   said cleanly ("ISLAM", not "Open ISLAM profile"); after a Chrome profile, links open in THAT Chrome (Ctrl+L), not Edge;
   live voice fills the chosen Gmail from his words if the model forgets. YouTube "Skip Ad" pressed by itself (pcAdSkip.ts).
+
+## PC: no more "fully mute" after a video (Dec 3 2026 10:18, owner)
+- While a waz / video plays ROSE's mic rests (pcBubble.setMicRest). When her window comes in front (click, taskbar, bubble ROSE হোম) she pauses the video and listens again by herself (App.tsx onFront; a click on the orb in that moment wins).
+- "অন্য ওয়াজ / পরের গান / গান পরিবর্তন করো" → YouTube's next video at once with the media Next key (pcBubble.pcMediaNext, pcRoute NEXT_MEDIA) — no new search.
+- Faster: PC steps are checked every 0.25 s at first (pcAgent.run, pcTool); waits after opening a page 1.5–1.8 s; the search box gets only clean words (no ROSE / YouTube / play).

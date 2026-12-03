@@ -70,8 +70,9 @@ async function run(uid: string, pc: string, j: Job): Promise<Res> {
   }).select('id').single();
   if (error) return { status: 'failed', result: {}, text: error.message };
   const id = (data as { id: string }).id;
-  for (let i = 0; i < 24; i++) {
-    await new Promise((r) => setTimeout(r, 700));
+  // Dec 3 10:18 (owner: "একটু ফাস্ট কাজ করো"): ask quickly at first (most steps finish within a second)
+  for (let i = 0; i < 40; i++) {
+    await new Promise((r) => setTimeout(r, i < 10 ? 250 : 700));
     const { data: row } = await supabase.from('pc_commands').select('status,result,result_text').eq('id', id).maybeSingle();
     const r = row as { status: string; result: any; result_text: string | null } | null;
     if (r && (r.status === 'done' || r.status === 'failed')) return { status: r.status, result: r.result || {}, text: r.result_text || r.status };
@@ -85,7 +86,7 @@ Reply with ONE JSON object only, no other text:
 {"do":"click","i":N} | {"do":"double","i":N} | {"do":"type","i":N,"text":"...","enter":true|false} | {"do":"key","keys":"{ENTER}|{TAB}|{ESC}|^n|^l|^t|^a|{DOWN}|..."} |
 {"do":"scroll","dir":"down|up"} | {"do":"open_app","name":"chrome"} | {"do":"focus_app","name":"chrome"} | {"do":"open_url","url":"https://..."} |
 {"do":"done","say":"short Bengali result"} | {"do":"stop","say":"short Bengali reason"}
-Rules: if the open window is ROSE itself, first open or focus the app the job needs; prefer open_url for websites; use "type" with i of the box; never touch bank, bKash, Nagad, password or payment screens;
+Rules: if the open window is ROSE itself, first open or focus the app the job needs; prefer open_url for websites; use "type" with i of the box; in a search box type ONLY what to find, in clean words (e.g. "Mizanur Rahman Azhari waz") — never the words ROSE, রোজ, YouTube, ইউটিউব, play, চালাও, Gmail or a profile name; to play a YouTube video open https://www.youtube.com/results?search_query=... directly and click the first real video (not an ad / Sponsored); never touch bank, bKash, Nagad, password or payment screens;
 if the next step would send, post, pay, buy, delete or close something and the job was not confirmed, reply {"do":"ask","say":"short Bengali question"}.`;
 
 /** the Gmail question ROSE asked last (text, premium voice and live voice all answer it through pcRoute) */
@@ -155,7 +156,7 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
         const r = await run(uid, pc.id, { type: 'click', payload: { i: one.i } });
         done.push(`profile "${one.name}" → ${r.text}`);
         inChrome = true;
-        await new Promise((w) => setTimeout(w, 2500));
+        await new Promise((w) => setTimeout(w, 1800));
         continue;
       }
       const view = `WINDOW: ${scr.result?.title || ''}\n` + els.map((e) => `[${e.i}] ${e.type} "${e.name}"${e.value ? ' =' + e.value : ''}`).join('\n');
@@ -181,7 +182,7 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
         await run(uid, pc.id, { type: 'key', payload: { keys: '^l' } });
         const r2 = await run(uid, pc.id, { type: 'type_into', payload: { i: -1, text: String(a.url), enter: true } });
         done.push(`open_url in Chrome ${a.url} → ${r2.text}`);
-        await new Promise((w) => setTimeout(w, 2500));
+        await new Promise((w) => setTimeout(w, 1800));
         continue;
       }
       const job = map[a.do];
@@ -191,7 +192,7 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
       if (r.result?.needs_yes) return { ok: false, needs_yes: true, steps: done, question: r.text, instruction: 'Ask him this in one short Bengali line; call pc_task again with confirmed=true only if he says yes.' };
       const line = `${a.do}${a.i !== undefined ? ' [' + a.i + ']' : ''}${a.name ? ' ' + a.name : ''}${a.url ? ' ' + a.url : ''} → ${r.text}`;
       done.push(line); onStep?.(r.text);
-      if (a.do === 'open_app' || a.do === 'open_url') await new Promise((s) => setTimeout(s, 2000));
+      if (a.do === 'open_app' || a.do === 'open_url') await new Promise((s) => setTimeout(s, 1500));
     }
     return { ok: false, steps: done, instruction: 'Say ROSE did 12 steps but the job may not be finished; ask him to check the PC.' };
     } finally {

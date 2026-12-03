@@ -29,6 +29,23 @@ export function pcMediaPause(): boolean {
   pausedByRose = true;
   return true;
 }
+// Dec 3 2026 10:18 (owner: "ভিডিও থামার পর ফিরে আসো / গান বদলাও বললে পুরো মিউট, আমার কথাও ওঠে না"): the mic was
+// resting while the video played, so nothing heard him. Now ROSE remembers it rests; the moment her window comes in
+// front (he clicks her, taskbar, "ফিরে আসো") she pauses the video and listens again by herself (App.tsx).
+let micRest = false;
+export const setMicRest = (on: boolean) => { micRest = on; };
+export const micResting = () => micRest;
+/** "অন্য ওয়াজ / পরের গান": YouTube's next video at once (media Next key) — no searching, no waiting */
+export function pcMediaNext(): boolean {
+  if (!tauri()?.core || (!mediaOn && !pausedByRose)) return false;
+  act('next');
+  if (pausedByRose) { act('stop'); pausedByRose = false; } // a paused video: Next, then play
+  mediaOn = true;
+  startAdSkip();
+  window.dispatchEvent(new Event('rose-pc-media-on'));
+  void tauri()?.core?.invoke('bubble_show').catch(() => undefined);
+  return true;
+}
 export function pcMediaResume(): boolean {
   if (!tauri()?.core || !pausedByRose) return false;
   act('stop');

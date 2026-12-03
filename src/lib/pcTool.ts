@@ -40,8 +40,8 @@ export async function runPcTool(args: any): Promise<Record<string, unknown>> {
     if (error) return { ok: false, error: error.message };
     // wait a little for the Helper's answer so ROSE can say the real result
     const id = (data as { id: string }).id;
-    for (let i = 0; i < 8; i++) {
-      await new Promise((r) => setTimeout(r, 1000));
+    for (let i = 0; i < 20; i++) {
+      await new Promise((r) => setTimeout(r, i < 10 ? 250 : 700)); // Dec 3 (owner): answer faster
       const { data: j } = await supabase.from('pc_commands').select('status,result_text').eq('id', id).maybeSingle();
       const row = j as { status: string; result_text: string | null } | null;
       if (row && (row.status === 'done' || row.status === 'failed')) return { ok: row.status === 'done', pc: pc.name || 'PC', result: row.result_text || row.status, instruction: 'Say the result in one short Bengali line.' };

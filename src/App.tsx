@@ -97,7 +97,7 @@ import { WorkspacePage } from './components/workspace/WorkspacePage';
 import { getSpeechRecognitionLang } from './utils/transcriptBuffer';
 import { PcControlPage } from './components/desktop/PcControl';
 import { DesktopAllow } from './components/desktop/DesktopAllow';
-import { startBubbleBridge } from './lib/pcBubble';
+import { startBubbleBridge, setMicRest, micResting, pcMediaPause } from './lib/pcBubble';
 import { PcCare } from './components/desktop/PcCare';
 import { SmartCarePage } from './components/settings/SmartCarePage';
 import { startCareSync } from './lib/smartCare';
@@ -751,16 +751,39 @@ export default function App() {
       const tick = () => {
         if (['thinking', 'speaking'].includes(String(voiceStateNowRef.current)) && n++ < 20) { window.setTimeout(tick, 1000); return; }
         stopVoice();
+        setMicRest(true);
       };
       window.setTimeout(tick, 1500);
     };
     window.addEventListener('rose-pc-media-on', onMedia);
+    // Dec 3 2026 10:18 (owner: after the video, "ফিরে আসো / গান বদলাও" → fully mute, his words did not even show):
+    // the mic was resting. Whenever ROSE's window comes in front while it rests, she pauses the video and listens
+    // again by herself (a click on the orb in that moment wins — she checks she is still idle first).
+    let backT: number | undefined;
+    const onFront = () => {
+      if (!micResting() || document.visibilityState === 'hidden') return;
+      window.clearTimeout(backT);
+      backT = window.setTimeout(() => {
+        if (!micResting()) return;
+        setMicRest(false);
+        pcMediaPause();
+        if (!['connecting', 'listening', 'thinking', 'speaking'].includes(String(voiceStateNowRef.current))) toggleVoice();
+      }, 600);
+    };
+    const onTalk = () => setMicRest(false);
+    window.addEventListener('focus', onFront);
+    document.addEventListener('visibilitychange', onFront);
+    window.addEventListener('rose-bubble-talk', onTalk);
     return () => {
       window.clearTimeout(t);
       window.removeEventListener('rose-call-started', onStart);
       window.removeEventListener('rose-call-ended', onEnd);
       window.removeEventListener('rose-bubble-talk', onEnd);
       window.removeEventListener('rose-pc-media-on', onMedia);
+      window.clearTimeout(backT);
+      window.removeEventListener('focus', onFront);
+      document.removeEventListener('visibilitychange', onFront);
+      window.removeEventListener('rose-bubble-talk', onTalk);
     };
   }, [stopVoice, toggleVoice, navigateTo]);
 
