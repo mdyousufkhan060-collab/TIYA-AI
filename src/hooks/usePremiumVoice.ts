@@ -28,7 +28,7 @@ import { buildPcTool, runPcTool } from '../lib/pcTool';
 import { buildPcAgentTool, runPcAgent } from '../lib/pcAgent';
 import { buildPhoneAgentTool, runPhoneAgent } from '../lib/phoneAgent';
 import { routePcMessage } from '../lib/pcRoute';
-import { warmOwnTts } from '../lib/ownKeyVoice';
+import { ownKeys, warmOwnTts } from '../lib/ownKeyVoice';
 import { withDayMarks } from '../lib/dayMarks';
 import { extractActionFromText, validatePhoneAction } from '../utils/phoneActions';
 import type { PhoneAction } from '../types/tiya';
@@ -1835,7 +1835,9 @@ export function usePremiumVoice(opts: Options) {
       endMs: 1000,
       // LOCKED (owner, Nov 29 10:10 AM): his words show live while he talks (typing in the chat), then the same bubble
       // becomes his message — never twice
-      onPartial: SHOW_LIVE_WORDS ? (wav) => {
+      // 🔒 Dec 3 2026 9:15 AM (owner): the live words while he talks cost an extra server call every 1.4 s — only on the
+      // user's OWN free key now (no cost to ROSE); Premium (server) shows his words once, when he stops talking
+      onPartial: SHOW_LIVE_WORDS && ownKeys() ? (wav) => {
         const asked = Date.now();
         void premiumStt(wav, optsRef.current.language, true).then((r) => {
           // a late partial must not come back after the final words
