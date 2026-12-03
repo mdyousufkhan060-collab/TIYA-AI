@@ -21,6 +21,8 @@ let mediaOn = false;
 let pausedByRose = false;
 const act = (kind: string) => { void tauri()?.core?.invoke('bubble_action', { kind }).catch(() => undefined); };
 export const pcMediaPlaying = () => mediaOn;
+/** a video ROSE started is playing or paused by her */
+export const pcMediaKnown = () => mediaOn || pausedByRose;
 /** pause the waz / video ROSE started (play/pause media key), only if it is playing */
 export function pcMediaPause(): boolean {
   if (!tauri()?.core || !mediaOn) return false;
@@ -38,8 +40,9 @@ export const micResting = () => micRest;
 /** "অন্য ওয়াজ / পরের গান": YouTube's next video at once (media Next key) — no searching, no waiting */
 export function pcMediaNext(): boolean {
   if (!tauri()?.core || (!mediaOn && !pausedByRose)) return false;
-  act('next');
-  if (pausedByRose) { act('stop'); pausedByRose = false; } // a paused video: Next, then play
+  // a paused video: play first, then Next (Next on a paused YouTube already starts the new one; a play/pause
+  // AFTER it would stop it again)
+  if (pausedByRose) { act('stop'); pausedByRose = false; window.setTimeout(() => act('next'), 400); } else act('next');
   mediaOn = true;
   startAdSkip();
   window.dispatchEvent(new Event('rose-pc-media-on'));

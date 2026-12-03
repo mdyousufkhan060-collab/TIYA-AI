@@ -13,18 +13,22 @@ let running = 0;
 export function startAdSkip(): void {
   const me = ++running;
   const until = Date.now() + 90 * 60000;
+  let yt = true;
   const tick = async () => {
     if (me !== running || !pcMediaPlaying() || Date.now() > until) return;
     try {
       const scr = await pcStep('read_screen', {});
       const title = String(scr?.result?.title || '');
       const els = (Array.isArray(scr?.result?.elements) ? scr!.result.elements : []) as Array<{ i: number; name: string; type: string }>;
-      if (/youtube/i.test(title)) {
+      yt = /youtube/i.test(title);
+      if (yt) {
         const btn = els.find((e) => /button/i.test(e.type) && SKIP.test(String(e.name || '').trim()));
         if (btn) await pcStep('click', { i: btn.i });
       }
     } catch { /* try again next time */ }
-    window.setTimeout(() => void tick(), 5000);
+    // Dec 3 11:37 (owner test log): YouTube behind another window for 30 min was read every 7 s for nothing —
+    // when YouTube is not in front, look only every 20 s
+    window.setTimeout(() => void tick(), yt ? 5000 : 20000);
   };
   window.setTimeout(() => void tick(), 4000);
 }

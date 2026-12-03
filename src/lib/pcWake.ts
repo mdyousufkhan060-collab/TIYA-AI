@@ -9,7 +9,10 @@ import { inRoseDesktop } from '../components/desktop/DesktopAllow';
 import { echoAllActive } from './echoAll';
 import { pcMediaPause, pcMediaPlaying } from './pcBubble';
 
-const NAME = /(^|[\s,।!?])(রোজ|রোজা|রোজি|রোস|রৌজ|রুজ|রোজে|rose|roz|roza|rosy)(?=$|[\s,।!?]|কে|কি)/i;
+// Dec 3 11:37 (owner test): the listener wrote "Aroze" / "ও রোজ" / "আরোজ" for "ও রোজ" — all count as her name
+const NAME = /(^|[\s,।!?]|[aoআও])(রোজ|রোজা|রোজি|রোস|রৌজ|রুজ|রোজে|rose|roze|roz|roza|rosy|roj)(?=$|[\s,।!?.]|কে|কি)/i;
+// a clear order about the playing video counts even without her name (the waz itself never says these)
+const MEDIA_ORDER = /(পরিবর্তন|বদলাও|বদলে|চেঞ্জ|পাল্টাও|পাল্টে|অন্য একটা|অন্যটা|পরেরটা|পরের গান|থামাও|বন্ধ করো|ফিরে আসো|ব্যাকে আসো|change|next|stop|bodlao|poriborton|onno ekta|porer)/i;
 
 /** true while a video plays and ROSE waits for her name */
 export const needsName = () => inRoseDesktop() && pcMediaPlaying() && echoAllActive();
@@ -17,7 +20,7 @@ export const needsName = () => inRoseDesktop() && pcMediaPlaying() && echoAllAct
 /** null = not for ROSE (ignore it quietly); otherwise his words without the call ("রোজ,") */
 export function wakeFilter(heard: string): string | null {
   if (!needsName()) return heard;
-  if (!NAME.test(heard)) return null;
+  if (!NAME.test(heard) && !(heard.length <= 50 && MEDIA_ORDER.test(heard))) return null;
   pcMediaPause();
   const rest = heard.replace(NAME, ' ').replace(/^[\s,।!?]+/, '').trim();
   return rest || heard;

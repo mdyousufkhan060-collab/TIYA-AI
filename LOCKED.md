@@ -339,3 +339,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - lib/pcWake.ts: while ROSE's video plays and that echo cancel is on, ROSE keeps listening (no click) and answers only a sentence with her name (রোজ / Rose); with the name she pauses the video first, then does the job. App.tsx onMedia no longer rests the mic in that case.
 - pcRoute: from the PHONE, "পিসিতে গান বদলাও / অন্য ওয়াজ / থামাও / আবার চালাও" → PC media keys at once.
 - Rule (owner): every PC feature also goes to the phone / Android where it can work.
+- Dec 3 11:37 (owner test): name also heard as "Aroze" / "ও রোজ" / "আরোজ"; a short clear video order (বদলাও / পরিবর্তন / অন্যটা / থামাও / ফিরে আসো) works even without the name; with ROSE's video playing OR paused a short "এটা পরিবর্তন করো" = next video (the listener bent "গানটা" into "কান্দা"); paused video: play, then Next; Skip-Ad looks every 20 s (not 5) when YouTube is behind another window.
