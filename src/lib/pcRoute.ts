@@ -10,6 +10,7 @@ import { inRoseDesktop } from '../components/desktop/DesktopAllow';
 import { runPcTool } from './pcTool';
 import { runPcAgent, profileAsk, clearProfileAsk, pcStep } from './pcAgent';
 import { bestProfile } from './profileMatch';
+import { runPcFiles, FILE_WORDS, FILE_ACT } from './pcFiles';
 import { afterPcJob, isMediaJob, pcBack, pcMediaKnown, pcMediaNext, pcMediaPause, pcMediaResume, pcMediaPlaying } from './pcBubble';
 
 const PC_WORD = /পিসি|কম্পিউটার|ল্যাপটপ|\bpc\b|computer|laptop/i;
@@ -18,7 +19,7 @@ const NOT_PC = /ফোনে|মোবাইলে|কল দাও|কল ক�
 const MULTI = /(খুলে|খোলার পর|ওপেন করে|open .* and|তারপর|এরপর|then)/i;
 
 let pcCache: { at: number; on: boolean } = { at: 0, on: false };
-let pending: { cmd: string; single: boolean; at: number } | null = null;
+let pending: { cmd: string; single: boolean; at: number; file?: boolean } | null = null;
 // Dec 3 2026 (owner): "কোন Gmail-এ চালাব?" — the job waits here until he names one of the profiles
 let choice: { cmd: string; options: string[]; at: number } | null = null;
 // a named waz / song / video to PLAY needs the agent (search → open → play), never only "open YouTube"
@@ -47,6 +48,7 @@ export async function routePcMessage(message: string): Promise<string | null> {
     // his YES (or NO) to the PC job ROSE just asked about (within 2 minutes)
     if (pending && Date.now() - pending.at < 120000 && YES.test(m)) {
       const p = pending; pending = null;
+      if (p.file) { const f = await runPcFiles(p.cmd, true); return f.ok ? `${f.result} ✅` : `পিসিতে কাজটা হয়নি: ${f.result || 'আবার বলুন'}`; }
       const r: any = p.single ? await runPcTool({ command: p.cmd, confirmed: true }) : await runPcAgent({ task: p.cmd, confirmed: true });
       const said = String(r?.result || '').trim();
       return r?.ok ? `${said && said !== 'sent' ? said : 'পিসিতে করে দিয়েছি'} ✅` : `পিসিতে কাজটা হয়নি: ${said || 'আবার বলুন'}`;
@@ -91,6 +93,12 @@ export async function routePcMessage(message: string): Promise<string | null> {
     if (!m || m.length > 300 || NOT_PC.test(m) || !JOB.test(m)) return null;
     if (!inRoseDesktop() && !PC_WORD.test(m)) return null;
     if (!(await pcOnline())) return null;
+    // Dec 3 12:01 (owner: "অনেক স্লো"): folders & files go the fast way — one AI call, no screen reading (pcFiles.ts)
+    if (FILE_WORDS.test(m) && FILE_ACT.test(m) && !/ইউটিউব|youtube|ক্রোম|chrome|ফেসবুক|facebook|ওয়েবসাইট|website/i.test(m)) {
+      const f = await runPcFiles(m);
+      if (f.needs_yes) { pending = { cmd: m, single: false, at: Date.now(), file: true }; return f.question || 'আগের ফাইলটা বদলে দেব?'; }
+      return f.ok ? `${f.result} ✅` : `পিসিতে কাজটা হয়নি: ${f.result || 'আবার বলুন'}`;
+    }
     // Dec 3 2026 (owner): a file / folder job ("ডকুমেন্টস ফোল্ডারে ফাইল বানাও") goes to the agent, not "open the folder"
     const FILE_JOB = /ফাইল|file|সেভ|save|বানাও|তৈরি|create|লিখে রাখ/i;
     const single = (PLAY_NAMED.test(m) && !/পরের|আগের|next|previous/i.test(m)) || FILE_JOB.test(m) ? null : parsePcCommand(m);

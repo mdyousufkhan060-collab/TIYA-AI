@@ -3507,7 +3507,8 @@ const payOn = (v: Record<string, string>, k: string) => {
   if (k === 'cod') return true;
   if (k === 'bank') return Boolean(v.bank_acc_no);
   if (k === 'card') return Boolean(v.card_gateway);
-  return /^01\d{9}$/.test(v[k] || '');
+  // Dec 3 2026 (owner): a Rocket account number is 12 digits (11-digit mobile + 1 check digit); bKash / Nagad 11
+  return (k === 'rocket' ? /^01\d{9,10}$/ : /^01\d{9}$/).test(v[k] || '');
 };
 const PayLogo: React.FC<{ k: string; big?: boolean }> = ({ k, big }) => (
   <span className={`flex shrink-0 items-center justify-center gap-1 overflow-hidden rounded-lg bg-white px-1 ${big ? 'h-12 w-28' : 'h-10 w-20'}`}>
@@ -3551,7 +3552,8 @@ const PaySetup: React.FC<{ value: Record<string, string>; onChange: (v: Record<s
   const setF = (k: string, x: string) => setD((o) => ({ ...o, [k]: x }));
   const savePage = async () => {
     const k = open;
-    if (['bkash', 'nagad', 'rocket'].includes(k) && !/^01\d{9}$/.test(d[k] || '')) return setMsg('Write the 11-digit number.');
+    if (['bkash', 'nagad'].includes(k) && !/^01\d{9}$/.test(d[k] || '')) return setMsg('Write the 11-digit number.');
+    if (k === 'rocket' && !/^01\d{9,10}$/.test(d[k] || '')) return setMsg('Write the 12-digit Rocket number (or the 11-digit mobile).');
     if (k === 'bank' && !(d.bank_acc_no || '').trim()) return setMsg('Write the account number.');
     const keep = ['bkash', 'nagad', 'rocket'].includes(k) ? [k, `${k}_type`, `${k}_acc`, `off_${k}`] : k === 'bank' ? ['bank_name', 'bank_acc_name', 'bank_acc_no', 'bank_branch', 'bank_routing', 'off_bank'] : ['off_card', 'card_request'];
     const nv = { ...v };
@@ -3573,7 +3575,7 @@ const PaySetup: React.FC<{ value: Record<string, string>; onChange: (v: Record<s
     const on = d[`off_${k}`] !== '1';
     const fld = (key: string, ph: string, mode?: 'tel' | 'numeric') => (
       <label className="block text-[11px] text-slate-400">{ph}
-        <input className={input + ' mt-1'} value={d[key] || ''} inputMode={mode} onChange={(e) => setF(key, mode === 'tel' ? e.target.value.replace(/\D/g, '').slice(0, 11) : mode === 'numeric' ? e.target.value.replace(/[^\d-]/g, '') : e.target.value)} placeholder={mode === 'tel' ? '01XXXXXXXXX' : ''} />
+        <input className={input + ' mt-1'} value={d[key] || ''} inputMode={mode} onChange={(e) => setF(key, mode === 'tel' ? e.target.value.replace(/\D/g, '').slice(0, key === 'rocket' ? 12 : 11) : mode === 'numeric' ? e.target.value.replace(/[^\d-]/g, '') : e.target.value)} placeholder={mode === 'tel' ? (key === 'rocket' ? '01XXXXXXXXXX (12 digits)' : '01XXXXXXXXX') : ''} />
       </label>
     );
     return (

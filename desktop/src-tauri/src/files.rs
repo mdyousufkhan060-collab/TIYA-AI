@@ -34,9 +34,34 @@ fn allowed(p: &Path) -> bool {
     low.len() > 2 && low.as_bytes()[1] == b':' && !low.starts_with(&sys)
 }
 
+/// Dec 3 12:01 (owner test log: "ডেস্কটপ পাইনি"): on his PC Desktop / Documents / Pictures live inside OneDrive
+pub fn known(sub: &str) -> PathBuf {
+    let h = home();
+    let plain = h.join(sub);
+    if plain.exists() {
+        return plain;
+    }
+    if let Ok(rd) = std::fs::read_dir(&h) {
+        for e in rd.flatten() {
+            let n = e.file_name().to_string_lossy().to_string();
+            if n.to_lowercase().starts_with("onedrive") && e.path().join(sub).exists() {
+                return e.path().join(sub);
+            }
+        }
+    }
+    plain
+}
+
 fn roots() -> Vec<PathBuf> {
     let h = home();
-    let mut v: Vec<PathBuf> = ["Desktop", "Documents", "Downloads", "Pictures", "Music", "Videos", "OneDrive"].iter().map(|d| h.join(d)).collect();
+    let mut v: Vec<PathBuf> = ["Desktop", "Documents", "Downloads", "Pictures", "Music", "Videos"].iter().map(|d| known(d)).collect();
+    if let Ok(rd) = std::fs::read_dir(&h) {
+        for e in rd.flatten() {
+            if e.file_name().to_string_lossy().to_lowercase().starts_with("onedrive") {
+                v.push(e.path());
+            }
+        }
+    }
     v.push(h.clone());
     for d in b'D'..=b'H' {
         let r = PathBuf::from(format!("{}:\\", d as char));
@@ -96,9 +121,9 @@ fn folder(p: &Value) -> Result<PathBuf, Out> {
     let raw = s(p, "folder");
     let raw = if raw.is_empty() { s(p, "path") } else { raw };
     if raw.is_empty() {
-        return Ok(home().join("Documents"));
+        return Ok(known("Documents"));
     }
-    let known = match raw.to_lowercase().as_str() {
+    let known_name = match raw.to_lowercase().as_str() {
         "desktop" | "ডেস্কটপ" => Some("Desktop"),
         "documents" | "ডকুমেন্টস" | "ডকুমেন্ট" => Some("Documents"),
         "downloads" | "ডাউনলোড" => Some("Downloads"),
@@ -107,8 +132,8 @@ fn folder(p: &Value) -> Result<PathBuf, Out> {
         "videos" => Some("Videos"),
         _ => None,
     };
-    if let Some(k) = known {
-        return Ok(home().join(k));
+    if let Some(k) = known_name {
+        return Ok(known(k));
     }
     let given = PathBuf::from(&raw);
     if given.is_absolute() {

@@ -1,3 +1,4 @@
+import { runPcFiles, FILE_WORDS, FILE_ACT } from './pcFiles';
 import { lastReply } from './lastReply';
 /**
  * LOCKED (owner MD YOUSUF KHAN OK, Dec 2 2026 19:32): PC "see → think → act" agent (idea from Microsoft UFO /
@@ -14,13 +15,13 @@ import { afterPcJob } from './pcBubble';
 import { bestProfile } from './profileMatch';
 
 // Dec 2 2026 20:50: the server pool needs Premium (402), so ROSE thinks with the user's own Gemini key first, then Groq, then the pool.
-async function think(sys: string, user: string): Promise<string> {
+export async function think(sys: string, user: string, maxTokens = 300): Promise<string> {
   try {
     const key = String(loadSettings()?.apiKey || '').split(',')[0].trim();
     if (key) {
       for (const model of (await pickChatModels(key)).slice(0, 3)) {
         try {
-          const res = await generateContent(key, model, { contents: [{ role: 'user', parts: [{ text: user }] }], systemInstruction: { parts: [{ text: sys }] }, generationConfig: { temperature: 0.1, maxOutputTokens: 300 } });
+          const res = await generateContent(key, model, { contents: [{ role: 'user', parts: [{ text: user }] }], systemInstruction: { parts: [{ text: sys }] }, generationConfig: { temperature: 0.1, maxOutputTokens: maxTokens } });
           const t = responseText(res);
           if (t) return t;
         } catch { /* next model */ }
@@ -28,7 +29,7 @@ async function think(sys: string, user: string): Promise<string> {
     }
   } catch { /* no key */ }
   try { const g = getGroqKey(); if (g) { const t = await groqChat(g, sys, [], user); if (t) return t; } } catch { /* next */ }
-  const p = await askPool([{ role: 'system', content: sys }, { role: 'user', content: user }], { maxTokens: 200 });
+  const p = await askPool([{ role: 'system', content: sys }, { role: 'user', content: user }], { maxTokens: Math.max(200, maxTokens) });
   return p.text || '';
 }
 
@@ -58,11 +59,11 @@ async function onlinePc(): Promise<{ id: string; name: string | null } | null> {
 }
 
 /** one PC step from other files (e.g. the YouTube ad skipper) */
-export async function pcStep(type: string, payload: Record<string, unknown>): Promise<Res | null> {
+export async function pcStep(type: string, payload: Record<string, unknown>, yes = false): Promise<Res | null> {
   const { data: u } = await supabase.auth.getUser();
   const pc = await onlinePc();
   if (!u?.user?.id || !pc) return null;
-  return run(u.user.id, pc.id, { type, payload });
+  return run(u.user.id, pc.id, { type, payload, yes });
 }
 
 async function run(uid: string, pc: string, j: Job): Promise<Res> {
@@ -131,6 +132,12 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
     const pc = await onlinePc();
     if (!pc) return { ok: false, instruction: 'Say ROSE is not running on his PC right now; he should open the ROSE app on the computer (or the ROSE Helper).' };
     const yes = args?.confirmed === true;
+    // Dec 3 12:01 (owner): folders & files never need the screen — the fast way (pcFiles.ts), also for live voice
+    if (FILE_WORDS.test(task) && FILE_ACT.test(task) && !/ইউটিউব|youtube|ক্রোম|chrome|ফেসবুক|facebook|ওয়েবসাইট|website/i.test(task)) {
+      const f = await runPcFiles(task, yes);
+      if (f.needs_yes) return { ok: false, needs_yes: true, question: f.question, instruction: 'Ask him this in one short Bengali line; call pc_task again with confirmed=true only if he says yes.' };
+      return { ok: f.ok, result: f.result, instruction: 'Say the result in one short Bengali line.' };
+    }
     const done: string[] = [];
     let okDone = false; // only a finished job may leave ROSE as the bubble; a question brings her back to answer
     let asking = false; // Dec 3 10:13 (owner): while ROSE asks which Gmail, the picker stays in front (ROSE = bubble)
@@ -139,6 +146,7 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
     const tauri = (window as unknown as { __TAURI__?: { core?: { invoke: (c: string) => Promise<unknown> } } }).__TAURI__?.core;
     if (tauri) { await tauri.invoke('win_min').catch(() => undefined); await new Promise((s) => setTimeout(s, 500)); }
     try {
+    let lastSig = ''; let sameRun = 0;
     for (let step = 0; step < 12; step++) {
       const scr = await run(uid, pc.id, { type: 'read_screen', payload: {} });
       if (scr.status !== 'done') return { ok: false, result: scr.text, instruction: 'Say in one short Bengali line that the PC could not be read.' };
@@ -196,6 +204,10 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
         await new Promise((w) => setTimeout(w, 1800));
         continue;
       }
+      // Dec 3 12:01 (owner: "অনেক স্লো"): the log showed the same double-click 7 times in a row — 3 same steps = stop
+      const sig = `${a.do}|${a.i}|${a.name || ''}|${a.url || ''}|${a.keys || ''}`;
+      sameRun = sig === lastSig ? sameRun + 1 : 0; lastSig = sig;
+      if (sameRun >= 2) return { ok: false, steps: done, instruction: 'Say in one short Bengali line that ROSE got stuck on the PC repeating the same step, and ask him to say it another way.' };
       const job = map[a.do];
       if (!job) return { ok: false, steps: done, instruction: 'Say ROSE got stuck on the PC.' };
       job.yes = yes;

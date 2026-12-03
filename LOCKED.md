@@ -345,3 +345,8 @@ Each feature lives in its own file, so changing one never breaks another.
 - desktop/src-tauri/src/files.rs: find_folder, list_folder, make_folder, write_file, open_path — straight through Windows (no clicking File Explorer), like Microsoft UFO2 / Windows-Use. Only his own folders (user folder + data drives), never Windows / Program Files / AppData; nothing is ever deleted; an existing file is replaced only after his YES; no program / script files.
 - pcAgent: those actions + "save this" = ROSE's last reply (lib/lastReply.ts, kept by App.tsx).
 - Facebook / Instagram / TikTok videos work like YouTube: bubble, mic/name rules, next = ↓ key on that window (pcAdSkip remembers the site), also from the phone.
+
+## Dec 3 2026 12:01 (owner)
+- PC folders & files the FAST way (lib/pcFiles.ts): one AI call → steps → ROSE app does them (no screen reading). Used by pcRoute and by pc_task (live voice). The see-think-click agent now stops after the same step 3 times in a row.
+- files.rs: Desktop / Documents found inside OneDrive too (his Desktop is there); helper open_folder uses it. (ROSE.exe 1.4.1)
+- Rocket number = 12 digits (11-digit mobile + check digit) accepted in PAYMENTS (StorePanel) and on every shop's checkout (public/demos/store.html); bKash / Nagad stay 11.

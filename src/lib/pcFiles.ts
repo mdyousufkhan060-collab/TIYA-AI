@@ -1,0 +1,52 @@
+/**
+ * LOCKED (owner MD YOUSUF KHAN OK, Dec 3 2026 12:01 PM): FAST folders & files on the PC. The see-think-click agent
+ * read the screen and asked the AI before EVERY step (and once clicked File Explorer 7 times) — "অনেক স্লো".
+ * A folder / file job never needs the screen: ONE AI call turns his words into the steps, the ROSE app does them
+ * straight away (desktop/src-tauri/src/files.rs). Own file; used by pcRoute.ts.
+ */
+import { think, pcStep } from './pcAgent';
+import { lastReply } from './lastReply';
+
+export const FILE_WORDS = /ফাইল|file|ফোল্ডার|folder|সেভ|save|লিখে রাখ|নোট রাখ/i;
+export const FILE_ACT = /বানাও|বানা|তৈরি|create|make|সেভ|save|লেখো|লিখে|যোগ কর|add|কী কী আছে|কি কি আছে|দেখাও|list|খোলো|খুলো|open|খুঁজ|find/i;
+
+const SYS = `You turn a Bangla / English request about folders and files on his Windows PC into steps. Reply ONLY JSON:
+{"steps":[ ... ],"say":"one short Bengali line saying what was done"}
+Step kinds (use names exactly):
+{"type":"make_folder","parent":"desktop|documents|downloads|pictures|music|videos|<folder name>|<full path>","name":"new folder name"}
+{"type":"write_file","folder":"<folder name or known name or full path>","name":"file name.txt","text":"the whole text","append":false}
+{"type":"write_file", ... ,"append":true}  ← "শেষে যোগ করো / add to the end"
+{"type":"list_folder","folder":"..."}   {"type":"open_path","folder":"...","name":"optional file name"}   {"type":"find_folder","name":"..."}
+Rules: keep the folder / file names exactly as he said them (Bangla or English). A file with no extension gets .txt.
+"এটা / this / এই লেখাটা" to save = ROSE'S LAST REPLY (copy it fully as text). "ডেস্কটপে X ফোল্ডার" = make_folder parent desktop.
+If a file goes into a folder that he asks to create in the same sentence, make the folder first, then write_file with folder = that new folder name.
+Never delete anything.`;
+
+type Out = { ok: boolean; result?: string; needs_yes?: boolean; question?: string; items?: string[] };
+
+export async function runPcFiles(task: string, confirmed = false): Promise<Out> {
+  const lr = lastReply();
+  const plan = await think(SYS, `REQUEST: ${task}\n${lr ? `ROSE'S LAST REPLY:\n${lr.slice(0, 6000)}` : ''}`, 3000);
+  let j: { steps?: Array<Record<string, unknown>>; say?: string } | null = null;
+  try { j = JSON.parse(String(plan).match(/\{[\s\S]*\}/)?.[0] || 'null'); } catch { j = null; }
+  const steps = Array.isArray(j?.steps) ? j!.steps!.slice(0, 6) : [];
+  if (!steps.length) return { ok: false, result: 'কাজটা বুঝতে পারিনি, আরেকভাবে বলুন।' };
+  const said: string[] = [];
+  let items: string[] | undefined;
+  for (const st of steps) {
+    const type = String(st.type || '');
+    const { type: _t, ...payload } = st;
+    void _t;
+    const r = await pcStep(type, payload, confirmed);
+    if (!r) return { ok: false, result: 'পিসিতে ROSE চালু নেই।' };
+    if (r.result?.needs_yes) return { ok: false, needs_yes: true, question: r.text };
+    if (r.status !== 'done') {
+      const opts = r.result?.options as string[] | undefined;
+      return { ok: false, result: opts ? `${r.text} ${opts.map((o, n) => `${n + 1}. ${o}`).join(', ')}` : r.text };
+    }
+    if (Array.isArray(r.result?.items)) items = r.result.items as string[];
+    said.push(r.text);
+  }
+  const list = items ? ` ${items.length ? items.slice(0, 25).join(', ') : '(খালি)'}` : '';
+  return { ok: true, result: `${said[said.length - 1] || j?.say || 'করে দিয়েছি'}${list}`, items };
+}

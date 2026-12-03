@@ -298,7 +298,8 @@ fn run_job(screen: &mut Screen, j: &Value) -> (&'static str, Value, String) {
                 _ => "",
             };
             let home = std::env::var("USERPROFILE").unwrap_or_default();
-            let f = if sub.is_empty() { PathBuf::from(&home).join(&k) } else { PathBuf::from(&home).join(sub) };
+            // Dec 3 12:01: Desktop / Documents inside OneDrive too (files.rs known)
+            let f = if sub.is_empty() { PathBuf::from(&home).join(&k) } else { crate::files::known(sub) };
             if !f.exists() {
                 return no("এই ফোল্ডার পাইনি।");
             }
