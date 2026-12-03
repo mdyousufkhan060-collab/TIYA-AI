@@ -307,3 +307,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - Dots per day (waiting/posted/failed); tap a day → only that day's posts; tap again → all.
 - Dec 3 8:04 AM (owner): the calendar lives in the SHOP admin Dashboard (ShopCalendar.tsx: orders + coupon end days).
   SOCIAL POST is still removed (Nov 30), so PostCalendar.tsx there is not shown anywhere.
+- Dec 3 8:16 AM (owner): admin BUSINESS shows the SYNC NOW line too, only when he has a shop.
