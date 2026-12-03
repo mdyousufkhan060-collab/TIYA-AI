@@ -1,6 +1,6 @@
 [package]
 name = "rose-desktop"
-version = "1.4.1"
+version = "1.5.0"
 edition = "2021"
 description = "ROSE - Bangla AI Assistant (MY ROSE BD)"
 
@@ -18,6 +18,7 @@ tauri-plugin-global-shortcut = "2"
 [target.'cfg(windows)'.dependencies]
 uiautomation = "0.16"
 xcap = "0.4"
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
 
 [profile.release]
 opt-level = "s"

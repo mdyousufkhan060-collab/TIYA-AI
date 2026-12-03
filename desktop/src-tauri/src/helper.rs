@@ -260,6 +260,10 @@ fn run_job(screen: &mut Screen, j: &Value) -> (&'static str, Value, String) {
     if let Some(r) = crate::files::run(&kind, &p, yes) {
         return r;
     }
+    // Dec 3 12:48 (owner OK): a picture of the screen and a click by place (vision.rs)
+    if let Some(r) = crate::vision::run(&kind, &p, &|t: &str| blocked(t)) {
+        return r;
+    }
     match kind.as_str() {
         "open_app" => {
             let name = s(&p, "name");

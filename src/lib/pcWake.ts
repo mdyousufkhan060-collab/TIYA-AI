@@ -25,3 +25,9 @@ export function wakeFilter(heard: string): string | null {
   const rest = heard.replace(NAME, ' ').replace(/^[\s,।!?]+/, '').trim();
   return rest || heard;
 }
+
+/** Dec 3 2026 12:48 (owner): LIVE voice too — is this sentence for ROSE while her video plays? (name or a clear order) */
+export function wakeOk(heard: string): boolean {
+  const h = String(heard || '').trim();
+  return NAME.test(h) || (h.length <= 50 && MEDIA_ORDER.test(h));
+}

@@ -1,3 +1,4 @@
+import { needsName, wakeOk, wakeFilter } from './pcWake';
 /**
  * ROSE client-side "server".
  *
@@ -759,6 +760,8 @@ export class LocalLiveSocket {
   private liveUserText = '';
   // Dec 3 2026 (owner list #7): his words of this live turn + whether the model called a PC tool in it
   private turnHeard = '';
+  private turnMuted = false;
+  private turnGateDone = false;
   private turnPc = false;
   private systemInstruction = 'You are ROSE.';
   private turnHistory: Array<{ role: 'user' | 'assistant'; text: string }> = [];
@@ -1204,9 +1207,19 @@ export class LocalLiveSocket {
     // words bring ROSE to the front by themselves, whatever the live model does (quickOpenApp.ts, LOCKED)
     if ((content?.outputTranscription?.text || content?.modelTurn) && this.liveUserText.trim()) this.quickBack(this.liveUserText);
     if (content?.outputTranscription?.text || content?.modelTurn) this.fixUserTranscript();
-    if (content?.outputTranscription?.text) this.emit({ type: 'output_transcript', text: content.outputTranscription.text });
+    // Dec 3 2026 12:48 (owner OK): while ROSE's waz / song plays on the PC (and the PC's own sound is taken out of the mic)
+    // the LIVE voice answers only a sentence with her name or a clear video order; anything else (the waz itself,
+    // people in the room) gets no reply — its sound and words are dropped (pcWake.ts)
+    if ((content?.outputTranscription?.text || content?.modelTurn) && !this.turnGateDone) {
+      this.turnGateDone = true;
+      if (needsName()) {
+        if (wakeOk(this.turnHeard)) wakeFilter(this.turnHeard); // pauses the video so she is heard
+        else this.turnMuted = true;
+      }
+    }
+    if (content?.outputTranscription?.text && !this.turnMuted) this.emit({ type: 'output_transcript', text: content.outputTranscription.text });
     for (const part of content?.modelTurn?.parts ?? []) {
-      if (part.inlineData?.data) this.emit({ type: 'audio', data: part.inlineData.data });
+      if (part.inlineData?.data && !this.turnMuted) this.emit({ type: 'audio', data: part.inlineData.data });
     }
     if (content?.interrupted) this.emit({ type: 'interrupted' });
     if (content?.turnComplete) {
@@ -1215,8 +1228,10 @@ export class LocalLiveSocket {
       this.emit({ type: 'turn_complete' });
       // 🔒 Dec 3 2026 (owner): a PC job said in LIVE voice that the model only TALKED about (no pc tool called) is run
       // here for real (pcRoute.ts, same as text chat and premium voice), and ROSE then says the real result
-      const heard = this.turnHeard.trim();
+      const heard = this.turnMuted ? '' : this.turnHeard.trim();
       const calledPc = this.turnPc;
+      this.turnMuted = false;
+      this.turnGateDone = false;
       this.turnHeard = '';
       this.turnPc = false;
       if (heard && !calledPc) {
@@ -1229,6 +1244,12 @@ export class LocalLiveSocket {
     }
 
     for (const call of message.toolCall?.functionCalls ?? []) {
+      // Dec 3 12:48: while ROSE's video plays, a PC job heard from the waz itself (no name, no clear order) is not run
+      if ((call.name === 'pc_control' || call.name === 'pc_task') && needsName() && !wakeOk(this.turnHeard)) {
+        this.turnMuted = true;
+        this.sendTool(call.id, call.name, { ok: false, instruction: 'Not for you (the video is playing and he did not call you). Say nothing.' });
+        continue;
+      }
       if (call.name === 'pc_control' || call.name === 'pc_task') this.turnPc = true;
       if (call.name === 'trigger_phone_action' && call.args) {
         const valid = validatePhoneAction(call.args);

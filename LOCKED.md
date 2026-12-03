@@ -351,3 +351,7 @@ Each feature lives in its own file, so changing one never breaks another.
 - files.rs: Desktop / Documents found inside OneDrive too (his Desktop is there); helper open_folder uses it. (ROSE.exe 1.4.1)
 - Rocket number = 12 digits (11-digit mobile + check digit) accepted in PAYMENTS (StorePanel) and on every shop's checkout (public/demos/store.html); bKash / Nagad stay 11.
 - Dec 3 12:16 (owner OK): shop LOGO upload lives in MY DETAILS › SHOP DETAILS (CompanyTab, saved at once, REMOVE too); removed from 06 HOMEPAGE & DESIGN (DesignTab no longer writes logo_url). Same component for demo / customer / ROSE admins.
+
+## Dec 3 2026 12:48 (owner: "PC-র বাকি কাজগুলো করো") — ROSE.exe 1.5.0
+- LIVE voice name-call while ROSE's video plays (clientApi.ts + pcWake.wakeOk): a turn without her name / a clear order gets no sound, no words, no PC job; with the name the video pauses first. App no longer rests the mic for Live when echo-cancel "all" is on.
+- desktop/src-tauri/src/vision.rs: "peek" (small JPEG of the screen; bank / password windows refused) and "click_xy". lib/pcVision.ts clickByLooking: picture → Gemini (his own key) finds the place → click. pcAgent action {"do":"click_at","what":"…"} when the element list lacks it.

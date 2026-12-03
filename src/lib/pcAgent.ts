@@ -1,3 +1,4 @@
+import { clickByLooking } from './pcVision';
 import { runPcFiles, FILE_WORDS, FILE_ACT } from './pcFiles';
 import { lastReply } from './lastReply';
 /**
@@ -92,6 +93,7 @@ FILES & FOLDERS (Dec 3 2026, owner): never click through File Explorer for these
 {"do":"find_folder","name":"folder name"} | {"do":"list_folder","folder":"name or full path"} | {"do":"make_folder","parent":"desktop|documents|downloads|<folder name>|<full path>","name":"new folder"} |
 {"do":"write_file","folder":"name or full path","name":"file name.txt","text":"the whole text","append":false} | {"do":"open_path","folder":"name or full path","name":"optional file name"}.
 When he says save "this / এটা / এই লেখাটা", the text is ROSE'S LAST REPLY below. Choose a short clear file name (.txt unless he names .md/.csv/.html). If a folder name is not found, say so; if several match, ask which.
+CLICK BY LOOKING (Dec 3 2026): if the thing to press is not in the element list (a picture, a game, a player with no names), use {"do":"click_at","what":"short English description of what to click","double":false} — ROSE looks at a picture of the screen and clicks it. Prefer the element list when it has the thing.
 SOCIAL VIDEOS: Facebook (facebook.com/watch or /reel), Instagram (instagram.com/reels), TikTok (tiktok.com) work like YouTube: open the site with open_url, click the first real video (not an ad); next video = key {DOWN}.
 Rules: if the open window is ROSE itself, first open or focus the app the job needs; prefer open_url for websites; use "type" with i of the box; in a search box type ONLY what to find, in clean words (e.g. "Mizanur Rahman Azhari waz") — never the words ROSE, রোজ, YouTube, ইউটিউব, play, চালাও, Gmail or a profile name; to play a YouTube video open https://www.youtube.com/results?search_query=... directly and click the first real video (not an ad / Sponsored); never touch bank, bKash, Nagad, password or payment screens;
 if the next step would send, post, pay, buy, delete or close something and the job was not confirmed, reply {"do":"ask","say":"short Bengali question"}.`;
@@ -208,6 +210,12 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
       const sig = `${a.do}|${a.i}|${a.name || ''}|${a.url || ''}|${a.keys || ''}`;
       sameRun = sig === lastSig ? sameRun + 1 : 0; lastSig = sig;
       if (sameRun >= 2) return { ok: false, steps: done, instruction: 'Say in one short Bengali line that ROSE got stuck on the PC repeating the same step, and ask him to say it another way.' };
+      if (a.do === 'click_at' && a.what) {
+        const cr = await clickByLooking(String(a.what), !!a.double);
+        done.push(`click_at "${a.what}" → ${cr.text}`);
+        await new Promise((w) => setTimeout(w, 600));
+        continue;
+      }
       const job = map[a.do];
       if (!job) return { ok: false, steps: done, instruction: 'Say ROSE got stuck on the PC.' };
       job.yes = yes;

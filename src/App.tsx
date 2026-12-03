@@ -754,7 +754,8 @@ export default function App() {
         if (['thinking', 'speaking'].includes(String(voiceStateNowRef.current)) && n++ < 20) { window.setTimeout(tick, 1000); return; }
         // Dec 3 2026 11:14 (owner OK): the device removes its own waz / song from the mic (lib/echoAll.ts) → ROSE keeps
         // listening hands-free and answers only when called by name (lib/pcWake.ts). Otherwise the mic rests as before.
-        if (premiumVoiceModeRef.current && echoAllActive() && ['listening', 'connecting'].includes(String(voiceStateNowRef.current))) return;
+        // Dec 3 12:48: Live voice too (clientApi.ts drops replies that are not for her)
+        if (echoAllActive() && ['listening', 'connecting'].includes(String(voiceStateNowRef.current))) return;
         stopVoice();
         setMicRest(true);
       };

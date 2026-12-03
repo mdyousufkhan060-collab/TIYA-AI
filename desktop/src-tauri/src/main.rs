@@ -11,6 +11,7 @@ use tauri::tray::{MouseButton, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
 mod files;
+mod vision;
 mod helper;
 
 fn data_dir(app: &AppHandle) -> PathBuf {
