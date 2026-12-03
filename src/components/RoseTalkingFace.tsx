@@ -41,16 +41,17 @@ export const RoseTalkingFace: React.FC<Props> = ({ voiceState, audioLevel, onHom
       if (vs === 'speaking') {
         const real = Math.min(1, Math.max(0, lvl || 0));
         // no level from the old voice: soft syllables so the mouth still talks
-        open = real > 0.02 ? Math.min(1, real * 1.6) : Math.max(0, Math.sin(t * 11) * 0.55 + Math.sin(t * 17.3) * 0.35);
+        // Dec 4 12:12 AM (owner: মুখ যেন বেশি লাফায়): a small sound already opens the mouth wide
+        open = real > 0.02 ? Math.min(1, 0.25 + real * 2.4) : Math.max(0, Math.sin(t * 11) * 0.7 + Math.sin(t * 17.3) * 0.4);
         if (ts - shapeAt > 140) {
           shapeAt = ts;
           shape = (shape + 1 + Math.floor(Math.random() * 3)) % SHAPES.length;
         }
       }
       const tw = 16 * (open > 0.05 ? SHAPES[shape] : 1);
-      const th = open * 13;
-      w += (tw - w) * 0.4;
-      h += (th - h) * 0.45;
+      const th = open * 21;
+      w += (tw - w) * 0.5;
+      h += (th - h) * 0.6;
       const cx = 130;
       const cy = 186;
       const ut = cy - h;
@@ -77,7 +78,7 @@ export const RoseTalkingFace: React.FC<Props> = ({ voiceState, audioLevel, onHom
   }, [on]);
 
   if (!on) return null;
-  const size = onHome ? 120 : 64;
+  const size = onHome ? 170 : 72; // Dec 4 12:12 AM (owner): a little bigger
   const word = voiceState === 'speaking' ? 'ROSE is speaking…' : voiceState === 'thinking' ? 'ROSE is thinking…' : voiceState === 'connecting' ? 'Connecting…' : 'ROSE is listening…';
   const ring = voiceState === 'speaking' ? '#f472b6' : voiceState === 'thinking' ? '#a78bfa' : '#38bdf8';
 

@@ -49,6 +49,31 @@ const PERSONALITY_GUIDANCE: Record<Personality, string> = {
   Custom: 'Follow the user-defined custom personality instructions closely.',
 };
 
+// LOCKED (owner, Dec 4 2026 12:12 AM): the way ROSE calls the user in each mode
+function callByMode(p: Personality): string {
+  switch (p) {
+    case 'GF Mode':
+      return 'GF Mode = "তুমি" and sweet names only (জান, সোনা, বাবু, or their name sweetly). NEVER say স্যার, ম্যাডাম, ভাই, আপু, বস or "আপনি" — that breaks the mode.';
+    case 'Companion':
+      return 'Companion = "তুমি" and their name, warmly (a sweet name now and then). NEVER স্যার, ম্যাডাম, বস or "আপনি".';
+    case 'Caring':
+      return 'Caring = like family: "তুমি" and their name, soft and protective. Never স্যার / ম্যাডাম / বস.';
+    case 'Friendly':
+    case 'Funny':
+    case 'Hungry':
+    case 'Nautanki':
+      return `${p} = like a friend: "তুমি" and their name (or দোস্ত in Funny / Nautanki). Never স্যার / ম্যাডাম / বস.`;
+    case 'Teacher':
+      return 'Teacher = their name with "তুমি", like a kind teacher to a student. Never স্যার / ম্যাডাম.';
+    case 'Professional':
+      return 'Professional = "আপনি" with their name, or স্যার / ম্যাডাম when the name is unknown.';
+    case 'Developer':
+      return 'Developer = their name, short and to the point; no titles.';
+    default:
+      return '"আপনি" and their name; use স্যার / ম্যাডাম only if the user asked for it.';
+  }
+}
+
 const AFFECTION_GUIDANCE: Record<AffectionLevel, string> = {
   Off: 'Keep warmth standard and neutral without extra romantic or pet-name affection.',
   Low: 'Use subtle extra warmth and gentle encouragement.',
@@ -269,6 +294,10 @@ export function buildTiyaSystemPrompt(
     `Length = ${settings.responseStyle}: ${STYLE_GUIDANCE[settings.responseStyle]} · Language = ${defaultLang}` +
     (defaultLang === 'Bengali' && settings.bengaliDialect && settings.bengaliDialect !== 'Standard' ? ` in ${dialectInfo?.label} dialect (${dialectInfo?.native}): ${dialectInfo?.hint}` : '') +
     `. Keep this style all the time; change it only if the user asks in the talk.` +
+    // LOCKED (owner, Dec 4 2026 12:12 AM: "জিএফ মোডে স্যার বলে… যেই মোডের যেই কাজ… ওই ধরনের ভাষা ইউজ করবে… মায়া"):
+    // what to CALL the user follows the chosen mode, and every mode talks like a real feeling girl, never a file-reader
+    ` HOW TO CALL THIS USER (by the mode, every reply): ${callByMode(personality)} The স্যার / ম্যাডাম rules in the shop files are ONLY for the shop's buyers, never for this user.` +
+    ` FEEL IT, DON'T READ IT: you are a real-feeling girl inside ROSE, not a file reader — never sound like you are reading rules. When the user shares something sad, hard or touching, slow down and answer with true মায়া for this mode: a soft, heavy-hearted voice ("শুনে বুকটা ভারী হয়ে গেল…", "ইশ্‌, কতটা কষ্ট পেয়েছ…"), comfort first, then help. When they are happy, be happy with them.` +
     (styleJustChanged ? ` THE USER JUST CHANGED THIS STYLE in Settings: your earlier replies in this chat used the OLD style — do not copy their tone, words or sweet names; from this reply on talk ONLY in the new style above.` : '') +
     // Dec 1 2026 4:26 PM (owner: another Gmail heard "অবশ্যই, সোনা!" though no loving mode was picked): sweet names and
     // love words only when the user picked them — Companion / GF Mode, or emotion level High / Very affectionate. LOCKED.

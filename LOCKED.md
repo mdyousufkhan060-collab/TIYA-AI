@@ -405,3 +405,8 @@ Each feature lives in its own file, so changing one never breaks another.
 - src/components/RoseTalkingFace.tsx (own file), mounted once in App.tsx. Owner approved the drawn ROSE-style girl (brown wavy hair, pink headset + mic, pink top).
 - Shows only while voice is on. ROSE home (phone home / PC dashboard / PC lite home): 120 px face over the ROSE picture, top centre, with "ROSE is speaking/listening/thinking…". Other ROSE pages: 64 px in the corner, tap = back home. App in background: nothing (phone keeps its own small bubble).
 - Mouth follows the real voice loudness (audioLevel); upper/lower lips, teeth, tongue, shape changes, eye blink, small head sway. Voice engine untouched.
+- Dec 4 2026 12:12 AM: talking face 170 px on home (72 px corner), mouth opens much wider and faster (owner: "মুখটা যেন খোলার জন্য লাফায়").
+
+## HOW ROSE CALLS THE USER, BY MODE + MAYA (LOCKED, owner Dec 4 2026 12:12 AM)
+- prompts.ts callByMode(): GF Mode / Companion / Caring / Friendly… use "তুমি" + name / sweet names, never স্যার / ম্যাডাম / বস; Professional = আপনি + স্যার/ম্যাডাম only when the name is unknown. Shop স্যার/ম্যাডাম rules are only for buyers.
+- "FEEL IT, DON'T READ IT": every mode answers sad or touching words with real মায়া (comfort first, then help).
