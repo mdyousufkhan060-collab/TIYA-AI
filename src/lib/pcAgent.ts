@@ -1,5 +1,6 @@
 import { clickByLooking } from './pcVision';
 import { runPcFiles, FILE_WORDS, FILE_ACT } from './pcFiles';
+import { isDocJob, runPcDoc } from './pcDocs';
 import { lastReply } from './lastReply';
 /**
  * LOCKED (owner MD YOUSUF KHAN OK, Dec 2 2026 19:32): PC "see → think → act" agent (idea from Microsoft UFO /
@@ -41,7 +42,7 @@ export function buildPcAgentTool(): Record<string, unknown> {
   return {
     name: 'pc_task',
     description:
-      'Do a multi-step job on the user\'s own COMPUTER like a person would: look at the open window, click buttons, fill boxes, type, switch apps (e.g. "Chrome-এ YouTube খুলে Bangla news চালাও", "Word-এ নতুন ফাইল খুলে এই লেখাটা লেখো", "Settings-এ গিয়ে dark mode চালু করো"). Use pc_control for one simple job (open one app, volume). If the job would send, post, pay, buy or delete something, first ask him and call again with confirmed=true only after he says yes.',
+      'Do a multi-step job on the user\'s own COMPUTER like a person would: look at the open window, click buttons, fill boxes, type, switch apps (e.g. "Chrome-এ YouTube খুলে Bangla news চালাও", "Word-এ নতুন ফাইল খুলে এই লেখাটা লেখো", "Settings-এ গিয়ে dark mode চালু করো"). A CV, bill / invoice, receipt, quotation, application or letter "in Word / Notepad" also goes here as ONE task (ROSE writes the whole document and opens it). Use pc_control for one simple job (open one app, volume). If the job would send, post, pay, buy or delete something, first ask him and call again with confirmed=true only after he says yes.',
     parameters: {
       type: 'OBJECT',
       properties: {
@@ -134,6 +135,12 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
     const pc = await onlinePc();
     if (!pc) return { ok: false, instruction: 'Say ROSE is not running on his PC right now; he should open the ROSE app on the computer (or the ROSE Helper).' };
     const yes = args?.confirmed === true;
+    // Dec 4 2026 12:12 AM (owner): CV / bill / letter → one finished Word or Notepad document (pcDocs.ts), no clicking
+    if (isDocJob(task)) {
+      const d = await runPcDoc(task, yes);
+      if (d.needs_yes) return { ok: false, needs_yes: true, question: d.question, instruction: 'Ask him this in one short Bengali line; call pc_task again with confirmed=true only if he says yes.' };
+      return { ok: d.ok, result: d.result, instruction: 'Say the result in one short Bengali line.' };
+    }
     // Dec 3 12:01 (owner): folders & files never need the screen — the fast way (pcFiles.ts), also for live voice
     if (FILE_WORDS.test(task) && FILE_ACT.test(task) && !/ইউটিউব|youtube|ক্রোম|chrome|ফেসবুক|facebook|ওয়েবসাইট|website/i.test(task)) {
       const f = await runPcFiles(task, yes);

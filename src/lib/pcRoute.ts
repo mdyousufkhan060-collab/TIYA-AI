@@ -11,6 +11,7 @@ import { runPcTool } from './pcTool';
 import { runPcAgent, profileAsk, clearProfileAsk, pcStep } from './pcAgent';
 import { bestProfile } from './profileMatch';
 import { runPcFiles, FILE_WORDS, FILE_ACT } from './pcFiles';
+import { isDocJob, runPcDoc } from './pcDocs';
 import { runPhoneFiles, phoneFilesReady } from './phoneFiles';
 import { capturePcShot } from './pcShot';
 import { afterPcJob, isMediaJob, pcBack, pcMediaKnown, pcMediaNext, pcMediaPause, pcMediaResume, pcMediaPlaying } from './pcBubble';
@@ -107,6 +108,12 @@ async function routePcInner(message: string): Promise<string | null> {
       const f = await runPhoneFiles(m);
       if (f.needs_yes) { pending = { cmd: m, single: false, at: Date.now(), phone: true }; return f.result; }
       return f.ok ? `${f.result} ✅` : `ফোনে কাজটা হয়নি: ${f.result}`;
+    }
+    // Dec 4 2026 12:12 AM (owner): "সিভি লিখে দাও / বিল তৈরি করো" on the PC → a whole Word / Notepad document at once (pcDocs.ts)
+    if (m.length <= 1500 && isDocJob(m) && !NOT_PC.test(m) && (inRoseDesktop() || PC_WORD.test(m)) && (await pcOnline())) {
+      const d = await runPcDoc(m);
+      if (d.needs_yes) { pending = { cmd: m, single: false, at: Date.now(), file: true }; return d.question || 'আগের ফাইলটা বদলে দেব?'; }
+      return d.ok ? `${d.result} ✅` : `পিসিতে কাজটা হয়নি: ${d.result}`;
     }
     if (!m || m.length > 300 || NOT_PC.test(m) || !JOB.test(m)) return null;
     if (!inRoseDesktop() && !PC_WORD.test(m)) return null;

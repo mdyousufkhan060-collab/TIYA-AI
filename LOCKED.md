@@ -410,3 +410,7 @@ Each feature lives in its own file, so changing one never breaks another.
 ## HOW ROSE CALLS THE USER, BY MODE + MAYA (LOCKED, owner Dec 4 2026 12:12 AM)
 - prompts.ts callByMode(): GF Mode / Companion / Caring / Friendly… use "তুমি" + name / sweet names, never স্যার / ম্যাডাম / বস; Professional = আপনি + স্যার/ম্যাডাম only when the name is unknown. Shop স্যার/ম্যাডাম rules are only for buyers.
 - "FEEL IT, DON'T READ IT": every mode answers sad or touching words with real মায়া (comfort first, then help).
+
+## PC DOCUMENT MAKER (LOCKED, owner Dec 4 2026 12:12 AM)
+- src/lib/pcDocs.ts: "সিভি লিখে দাও", "বিল তৈরি করো", "দরখাস্ত / চিঠি / রসিদ / কোটেশন লেখো" on the PC → ONE AI call writes the whole document → saved in Documents ("<name> <time>.doc" for Word, ".txt" when he says নোটপ্যাড) → opened. Unknown facts stay as [ ] blanks and ROSE says which ones; nothing invented; totals worked out.
+- Hooked in pcRoute.ts (typed, in ROSE PC app or with the word পিসি/ল্যাপটপ) and pcAgent.ts (voice pc_task). Uses the existing write_file / open_path steps — no new ROSE.exe needed.
