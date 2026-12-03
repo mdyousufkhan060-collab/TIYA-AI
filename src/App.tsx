@@ -675,6 +675,8 @@ export default function App() {
       ),
   });
   const voiceState = premiumVoiceMode ? premiumVoice.state : liveVoiceState;
+  // Dec 3 2026: autoUpdate.ts never reloads while the mic / voice is on
+  useEffect(() => { (window as any).__roseVoiceOn = voiceState !== 'idle' && voiceState !== 'error'; }, [voiceState]);
   const liveVoiceStateRef = useRef(liveVoiceState);
   liveVoiceStateRef.current = liveVoiceState;
   const premiumVoiceModeRef = useRef(premiumVoiceMode);

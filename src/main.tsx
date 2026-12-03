@@ -86,6 +86,9 @@ createRoot(document.getElementById('root')!).render(
   ),
 );
 
+// Dec 3 2026: a new version loads by itself when ROSE comes back to the front (autoUpdate.ts)
+try { void import('./lib/autoUpdate').then((m) => m.startAutoUpdate()); } catch { /* ignore */ }
+
 // Installable app on Android, iPhone and PC browsers (no offline cache).
 try {
   if ('serviceWorker' in navigator && !(window as any).TiyaNative && location.protocol === 'https:') {
