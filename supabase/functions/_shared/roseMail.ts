@@ -2,9 +2,11 @@
 // (admin alert, new order, order confirmed, welcome, TEAM IDEAS). Table layout + inline styles so Gmail / Outlook /
 // phones show it the same; pictures come from myrosebd.com (text and buttons still read if pictures are hidden).
 // Only REAL numbers go in the stats boxes (never made-up counts). Footer: WhatsApp 01719188777, myrosebd.com,
-// 12 demo shops, info@myrosebd.com and the SUPPORT Gmail. Own file; each function imports it.
+// 12 demo shops, info@myrosebd.com and the SUPPORT Gmail (secret SUPPORT_EMAIL). Own file; each function imports it.
 const SITE = "https://www.myrosebd.com";
 const WA = "8801719188777";
+// the SUPPORT Gmail comes from the Supabase secret SUPPORT_EMAIL (the owner sets it); none set = only info@myrosebd.com
+const SUPPORT = (globalThis as any).Deno?.env?.get?.("SUPPORT_EMAIL") || "";
 const esc = (s: string) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] as string));
 
 export type RoseMail = {
@@ -56,6 +58,6 @@ ${m.note ? `<tr><td style="padding:4px 20px;font-size:13px;line-height:1.7;color
 <tr><td style="background:#fdf2f8;padding:14px 20px;font-size:13px;line-height:1.8;color:#6b21a8;">
 Regards, <b style="color:#be185d;">ROSE AI Team</b> · MY ROSE BD<br>
 myrosebd.com · <a href="https://www.facebook.com/myrosebd" style="color:#6b21a8;text-decoration:none;">Facebook: myrosebd</a> 🌹<br>
-<a href="mailto:info@myrosebd.com" style="color:#6b21a8;">info@myrosebd.com</a> · Support: <a href="mailto:md.yousuf.khan060@gmail.com" style="color:#6b21a8;">md.yousuf.khan060@gmail.com</a> · WhatsApp 01719188777</td></tr>
+<a href="mailto:info@myrosebd.com" style="color:#6b21a8;">info@myrosebd.com</a>${SUPPORT ? ` · Support: <a href="mailto:${SUPPORT}" style="color:#6b21a8;">${SUPPORT}</a>` : ""} · WhatsApp 01719188777</td></tr>
 </table></td></tr></table></body></html>`;
 }
