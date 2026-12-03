@@ -574,6 +574,9 @@ export default function App() {
   // 🔒 Dec 3 2026 10:51 PM (owner, "fast voice" step 1): ROSE PREMIUM voice talks straight to Gemini Live (hears and
   // speaks itself, stops when he talks). PC / browser first; any trouble → the old ROSE PREMIUM voice (liveToken.ts)
   const [fastBroken, setFastBroken] = useState(false);
+  // Dec 3 2026 11:16 PM: the server said no (Premium paused / no credit) → fast voice goes on with the user's own key
+  const [fastNoToken, setFastNoToken] = useState(false);
+  const ownKeyFastRef = useRef(false);
   const fastWantedRef = useRef(false);
   const fastGetToken = useCallback(async () => (await getLiveToken()).token, []);
   const {
@@ -600,6 +603,11 @@ export default function App() {
     getToken: fastWantedRef.current ? fastGetToken : undefined,
     payMinute: payLiveMinute,
     onFastFail: () => {
+      if (ownKeyFastRef.current && fastWantedRef.current) {
+        setFastNoToken(true); // try again at once, Live with his own key
+        window.dispatchEvent(new Event('rose-fast-voice-retry'));
+        return;
+      }
       setFastBroken(true);
       window.dispatchEvent(new Event('rose-fast-voice-failed'));
     },
@@ -664,7 +672,8 @@ export default function App() {
   // Dec 3 2026 11:06 PM (owner's test was on a FREE account with its own Gemini key): own-key voice goes straight to
   // Live too (with the user's key); Premium uses the server token
   const fastVoice = (premium.voice || ownGeminiVoice) && !fastBroken && fastVoiceAllowed();
-  fastWantedRef.current = fastVoice && premium.voice; // token only for Premium; own key connects with the key
+  fastWantedRef.current = fastVoice && premium.voice && !fastNoToken; // token only for Premium; own key connects with the key
+  ownKeyFastRef.current = ownGeminiVoice;
   const premiumVoice = usePremiumVoice({
     language: settings.language,
     voiceName: settings.voiceName,
@@ -707,6 +716,13 @@ export default function App() {
     const go = () => setTimeout(() => premiumToggleRef.current(), 300);
     window.addEventListener('rose-fast-voice-failed', go);
     return () => window.removeEventListener('rose-fast-voice-failed', go);
+  }, []);
+  const liveToggleRef = useRef(liveToggleVoice);
+  liveToggleRef.current = liveToggleVoice;
+  useEffect(() => {
+    const again = () => setTimeout(() => liveToggleRef.current(), 400);
+    window.addEventListener('rose-fast-voice-retry', again);
+    return () => window.removeEventListener('rose-fast-voice-retry', again);
   }, []);
   const premiumVoiceStop = premiumVoice.stop;
   // a phone action finished: tell the voice that is running (Live, or ROSE PREMIUM step by step)
