@@ -370,5 +370,5 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## Dec 3 2026 2:36 PM — owner OK
 - public/demos/shopfoot.js: simple shop footer (footer logo + name, WhatsApp, mobile, 2 Gmails, official social logos, © + Made with ROSE). No payment logos. PC one long row.
-- public/demos/shopacct.js: HELP CENTER · TOP QUESTIONS · STILL NEED HELP added at the END of the customer account page; older account parts unchanged.
+- public/demos/shopacct.js: HELP CENTER (guest 6 boxes; signed in +Return order, My reviews; 8th NEED HELP opens #/account/support with chat · WhatsApp · call — numbers only there) · TOP QUESTIONS at the END of the account page; every help page has a ‹ back link.
 - StorePanel CompanyTab: three logos MAIN / FOOTER / PRINT (stores.logo_url, logo_footer_url, logo_print_url), auto-saved; print.js + storePrint.ts use PRINT then MAIN.

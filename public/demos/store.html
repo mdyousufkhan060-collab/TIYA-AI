@@ -1995,6 +1995,7 @@ function start(S, P, liveId) {
     if (/^trk\//.test(k)) return trackPage(k.slice(4));
     var fq = (k.match(/^orders\?f=(\w+)/) || [])[1]; if (fq) k = 'orders';
     var list = myOrders(), back = '<a class="crumb" href="#/account" style="display:block">‹ ' + t('account') + '</a>';
+    if (k === 'support' && window.__accSupport) return back + window.__accSupport({ S: S, esc: esc, LANG: LANG });
     if (k === 'orders') { var fl = fq ? list.filter(function (o) { return bucket(o) === fq; }) : list; return back + '<div class="panel"><h3 style="margin-top:0">📦 ' + (fq ? bl(fq) : t('allOrders')) + '</h3>' + (fl.length ? fl.map(function (o) { return '<a class="row" href="#/account/trk/' + o.no + '"><span class="e">' + (o.items[0] && o.items[0].img ? '<img src="' + esc(o.items[0].img) + '" alt="" style="width:40px;height:40px;object-fit:cover">' : '📦') + '</span><div style="flex:1"><b>#' + o.no + ' · ' + tk(o.total) + '</b><div style="font-size:12px;color:#64748b">' + new Date(o.date).toLocaleDateString('en-GB') + ' · ' + stn(o.status) + '</div></div><span style="color:var(--c);font-weight:700">' + t('trackOrder') + ' ›</span></a>'; }).join('') : '<p class="small">No orders here.</p>') + '</div>'; }
     if (k === 'track' && list[0]) return trackPage(list[0].no);
     if (k === 'track') return back + '<div class="panel" style="max-width:520px;margin:0 auto"><h3 style="margin-top:0">🚚 ' + t('trackOrder') + '</h3><div class="field"><span>' + t('orderNo') + '</span><input id="tNo" inputmode="numeric" value="' + (list[0] ? list[0].no : '') + '"></div><div class="field"><span>' + t('mobile') + '</span><input id="tPh" inputmode="numeric" maxlength="11" value="' + esc(cust.phone || (list[0] && list[0].phone) || '') + '"></div><button class="btn" onclick="trackNow()">' + t('check') + '</button><div id="tOut" style="margin-top:10px"></div></div>';
@@ -2058,7 +2059,7 @@ function start(S, P, liveId) {
     var sin = logged ? '' : '<div class="sin2"><span>' + (LANG === 'bn' ? 'লগইন করলে নিজের অর্ডার আর অফার দেখবেন' : 'Sign in to see your orders and offers') + '</span><a href="#/account/signin">Sign in</a></div>';
     var news = P.slice().reverse().slice(0, 10);
     // Dec 3 2026 2:36 PM (owner OK): Help center · Top questions · Still need help? at the end (shopacct.js)
-    var ahx = window.__accHelp ? window.__accHelp({ S: S, esc: esc, LANG: LANG }) : '';
+    var ahx = window.__accHelp ? window.__accHelp({ S: S, esc: esc, LANG: LANG, logged: logged }) : '';
     return '<div class="accw">' + accTop(logged, nm) + own + ord + g + sin + ahx +
       '<div class="head"><h3>' + (LANG === 'bn' ? 'নতুন পণ্য' : 'New arrivals') + '</h3><a href="#/all">See All →</a></div><div class="grid">' + news.map(card).join('') + '</div></div>';
   }
@@ -2227,7 +2228,7 @@ function start(S, P, liveId) {
     else if (h === '/offers') html = offersPage();
     else if (h === '/account') html = account();
     else if (h.indexOf('/account/') === 0) html = accSub(h.slice(9));
-    else if (h.indexOf('/page/') === 0) { var pg = PAGES[h.slice(6)] || PAGES.about; html = '<div class="panel"><h2 style="margin-top:0">' + esc(pg[0]) + '</h2><p style="white-space:pre-line">' + esc(pg[1]) + '</p></div>'; }
+    else if (h.indexOf('/page/') === 0) { var pg = PAGES[h.slice(6)] || PAGES.about; html = '<a class="crumb" href="#/account" onclick="if(history.length>1){history.back();return false}" style="display:block">‹ ' + (LANG === 'bn' ? 'পিছনে' : 'Back') + '</a><div class="panel"><h2 style="margin-top:0">' + esc(pg[0]) + '</h2><p style="white-space:pre-line">' + esc(pg[1]) + '</p></div>'; }
     else html = home();
     document.body.classList.remove('onp'); document.getElementById('buybar').innerHTML = ''; document.getElementById('authM').hidden = true; paintAcc();
     v.innerHTML = html;
