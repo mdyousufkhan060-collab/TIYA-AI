@@ -8,7 +8,8 @@ import { supabase } from './supabase';
 import { parsePcCommand } from '../components/desktop/pcCommands';
 import { inRoseDesktop } from '../components/desktop/DesktopAllow';
 import { runPcTool } from './pcTool';
-import { runPcAgent } from './pcAgent';
+import { runPcAgent, profileAsk, clearProfileAsk } from './pcAgent';
+import { bestProfile } from './profileMatch';
 import { afterPcJob, isMediaJob } from './pcBubble';
 
 const PC_WORD = /পিসি|কম্পিউটার|ল্যাপটপ|\bpc\b|computer|laptop/i;
@@ -22,15 +23,6 @@ let pending: { cmd: string; single: boolean; at: number } | null = null;
 let choice: { cmd: string; options: string[]; at: number } | null = null;
 // a named waz / song / video to PLAY needs the agent (search → open → play), never only "open YouTube"
 const PLAY_NAMED = /(ওয়াজ|ওয়াজ|গান|গজল|নাশিদ|তেলাওয়াত|ভিডিও|ভিডিও|নাটক).{0,40}(ছাড়|ছাড়|চালা|বাজা|শোনা|দাও|দেও)|\bplay\b/i;
-const BN_NUM: Record<string, number> = { '১': 1, '২': 2, '৩': 3, '৪': 4, '৫': 5, '৬': 6, '৭': 7, '৮': 8, 'প্রথম': 1, 'দ্বিতীয়': 2, 'তৃতীয়': 3, 'চতুর্থ': 4, 'এক': 1, 'দুই': 2, 'তিন': 3, 'চার': 4 };
-function chosen(m: string, options: string[]): string | null {
-  const t = m.toLowerCase();
-  const byName = options.find((o) => { const w = o.toLowerCase().split(/[\s@.]+/).filter((x) => x.length > 2); return t.includes(o.toLowerCase()) || w.some((x) => t.includes(x)); });
-  if (byName) return byName;
-  const d = t.match(/\d/)?.[0];
-  const n = d ? Number(d) : Object.entries(BN_NUM).find(([k]) => t.includes(k))?.[1];
-  return n && options[n - 1] ? options[n - 1] : null;
-}
 const YES = /^(হ্যাঁ|হা|হ্যা|হুম|জি|জ্বি|ঠিক আছে|ওকে|ok|okay|yes|ya|করো|কর|দাও|দেও|দো|কইরে দো|করে দাও|হ্যাঁ.{0,90})[\s!।.]*$/i;
 const NO = /^(না|নাহ|no|থাক|লাগবে না|করো না)[\s!।.]*$/i;
 async function pcOnline(): Promise<boolean> {
@@ -53,11 +45,13 @@ export async function routePcMessage(message: string): Promise<string | null> {
       return r?.ok ? `${said && said !== 'sent' ? said : 'পিসিতে করে দিয়েছি'} ✅` : `পিসিতে কাজটা হয়নি: ${said || 'আবার বলুন'}`;
     }
     if (pending && NO.test(m)) { pending = null; return 'ঠিক আছে, করলাম না।'; }
+    // the Gmail question may have been asked here or by the voice / live model's own pc_task call (pcAgent.profileAsk)
+    if (!choice && profileAsk && Date.now() - profileAsk.at < 180000) choice = { cmd: profileAsk.task, options: profileAsk.options, at: profileAsk.at };
     if (choice && Date.now() - choice.at < 180000) {
-      const pick = chosen(m, choice.options);
-      if (NO.test(m)) { choice = null; return 'ঠিক আছে, চালালাম না।'; }
+      const pick = bestProfile(m, choice.options);
+      if (NO.test(m)) { choice = null; clearProfileAsk(); return 'ঠিক আছে, চালালাম না।'; }
       if (pick) {
-        const c = choice; choice = null;
+        const c = choice; choice = null; clearProfileAsk();
         const r: any = await runPcAgent({ task: c.cmd, profile: pick });
         const said = String(r?.result || '').trim();
         return r?.ok ? `${said || `${pick}-এ চালিয়ে দিয়েছি`} ✅` : `পিসিতে কাজটা হয়নি: ${said || 'আবার বলুন'}`;

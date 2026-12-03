@@ -320,3 +320,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - Bubble: desktop app window "bubble" (public/pc-bubble.html), commands bubble_show / bubble_action
   (talk · stop/play · next · ROSE home · PC home = Win+D). After a finished media job (waz/song/video) ROSE becomes the
   bubble instead of jumping in front (lib/pcBubble.ts). Questions / failures still bring ROSE back. Desktop 1.2.0.
+- Dec 3 9:47 AM (owner test): Gmail named in Bangla matched to Chrome's English names by sound (profileMatch.ts); the question is shared by text, premium voice and live voice (pcAgent.profileAsk).

@@ -10,6 +10,7 @@ import { askPool } from './aiPool';
 import { generateContent, pickChatModels, responseText, groqChat, getGroqKey } from './geminiRest';
 import { loadSettings } from '../utils/storage';
 import { afterPcJob } from './pcBubble';
+import { bestProfile } from './profileMatch';
 
 // Dec 2 2026 20:50: the server pool needs Premium (402), so ROSE thinks with the user's own Gemini key first, then Groq, then the pool.
 async function think(sys: string, user: string): Promise<string> {
@@ -79,6 +80,10 @@ Reply with ONE JSON object only, no other text:
 Rules: if the open window is ROSE itself, first open or focus the app the job needs; prefer open_url for websites; use "type" with i of the box; never touch bank, bKash, Nagad, password or payment screens;
 if the next step would send, post, pay, buy, delete or close something and the job was not confirmed, reply {"do":"ask","say":"short Bengali question"}.`;
 
+/** the Gmail question ROSE asked last (text, premium voice and live voice all answer it through pcRoute) */
+export let profileAsk: { task: string; options: string[]; at: number } | null = null;
+export const clearProfileAsk = () => { profileAsk = null; };
+
 const PICKER = /who'?s using chrome|choose a profile|choose an account|select an account|কে chrome|কে ক্রোম|প্রোফাইল বেছে|অ্যাকাউন্ট বেছে|একটি অ্যাকাউন্ট বেছে/i;
 const NOT_PROFILE = /^(add|guest|manage|use another|another account|sign in|create|remove|close|minimize|maximize|restore|search|settings|more|learn|help|privacy|terms|english|বন্ধ|যোগ|অতিথি|ম্যানেজ|অন্য অ্যাকাউন্ট|সাইন ইন)/i;
 /** the Chrome profile picker or Google account chooser on screen → its profiles (index + name), else null */
@@ -123,11 +128,16 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
       // herself: she says the names and asks which Gmail; with his choice (profile) she clicks exactly that one
       const pick = profilePicker(String(scr.result?.title || ''), els);
       if (pick) {
-        const want = String(args?.profile || '').trim().toLowerCase();
-        const hit = want ? pick.find((o) => o.name.toLowerCase().includes(want) || want.includes(o.name.toLowerCase().split(/[\s@]/)[0])) : undefined;
+        // Dec 3 9:47 (owner test): he says it in Bangla, Chrome shows it in English — matched by sound (profileMatch.ts);
+        // the name may also come inside the task words, or from the question ROSE asked a moment ago
+        const names = pick.map((o) => o.name);
+        const wantName = bestProfile(String(args?.profile || ''), names) || bestProfile(task, names);
+        const hit = wantName ? pick.find((o) => o.name === wantName) : undefined;
         if (!hit && pick.length > 1) {
-          return { ok: false, needs_choice: true, options: pick.map((o) => o.name), steps: done, question: `বস, আপনার এখানে কয়েকটা Gmail আছে: ${pick.map((o, n) => `${n + 1}. ${o.name}`).join(', ')}। কোনটায় চালাব?`, instruction: 'Ask him exactly this question. When he names one, call pc_task again with the same task and profile = the name he chose.' };
+          profileAsk = { task, options: names, at: Date.now() };
+          return { ok: false, needs_choice: true, options: names, steps: done, question: `বস, আপনার এখানে কয়েকটা Gmail আছে: ${pick.map((o, n) => `${n + 1}. ${o.name}`).join(', ')}। কোনটায় চালাব?`, instruction: 'Ask him exactly this question. When he names one, call pc_task again with the same task and profile = the name he chose.' };
         }
+        profileAsk = null;
         const one = hit || pick[0];
         const r = await run(uid, pc.id, { type: 'click', payload: { i: one.i } });
         done.push(`profile "${one.name}" → ${r.text}`);
