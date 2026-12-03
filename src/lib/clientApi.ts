@@ -35,6 +35,8 @@ import { buildPcTool, runPcTool } from './pcTool';
 import { buildPcAgentTool, runPcAgent } from './pcAgent';
 import { buildPhoneAgentTool, runPhoneAgent } from './phoneAgent';
 import { routePcMessage } from './pcRoute';
+import { pcBack } from './pcBubble';
+import { inRoseDesktop } from '../components/desktop/DesktopAllow';
 import { quickPhoneCommand } from './quickOpenApp';
 import { extractActionFromText, getConfirmationPromptText, validatePhoneAction } from '../utils/phoneActions';
 import { validateNavigateToolArgs } from '../utils/tiyaNavigation';
@@ -1166,6 +1168,8 @@ export class LocalLiveSocket {
     const q = quickPhoneCommand(heard);
     if (q?.action !== 'close_opened' || Date.now() - this.lastQuickBack < 4000) return;
     this.lastQuickBack = Date.now();
+    // Dec 3 2026 (owner): in the ROSE Windows app "ফিরে আসো" pauses the waz / video and brings ROSE back (pcBubble.ts)
+    if (inRoseDesktop()) { pcBack(); return; }
     this.emit({ type: 'phone_action', action: { action: 'close_opened' } as any });
   }
 

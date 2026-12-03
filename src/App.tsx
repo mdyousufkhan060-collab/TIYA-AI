@@ -744,11 +744,23 @@ export default function App() {
     // Dec 3 2026 (owner OK): the PC ROSE bubble's "কথা বলো" opens ROSE and starts listening (lib/pcBubble.ts)
     startBubbleBridge();
     window.addEventListener('rose-bubble-talk', onEnd);
+    // Dec 3 2026 9:52 (owner): while a waz / video plays on the PC the mic rests (the speakers drowned his voice)
+    // she first finishes saying the result ("চালিয়ে দিয়েছি"), then the mic rests
+    const onMedia = () => {
+      let n = 0;
+      const tick = () => {
+        if (['thinking', 'speaking'].includes(String(voiceStateNowRef.current)) && n++ < 20) { window.setTimeout(tick, 1000); return; }
+        stopVoice();
+      };
+      window.setTimeout(tick, 1500);
+    };
+    window.addEventListener('rose-pc-media-on', onMedia);
     return () => {
       window.clearTimeout(t);
       window.removeEventListener('rose-call-started', onStart);
       window.removeEventListener('rose-call-ended', onEnd);
       window.removeEventListener('rose-bubble-talk', onEnd);
+      window.removeEventListener('rose-pc-media-on', onMedia);
     };
   }, [stopVoice, toggleVoice, navigateTo]);
 

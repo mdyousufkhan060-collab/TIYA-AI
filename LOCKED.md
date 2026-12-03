@@ -321,3 +321,4 @@ Each feature lives in its own file, so changing one never breaks another.
   (talk · stop/play · next · ROSE home · PC home = Win+D). After a finished media job (waz/song/video) ROSE becomes the
   bubble instead of jumping in front (lib/pcBubble.ts). Questions / failures still bring ROSE back. Desktop 1.2.0.
 - Dec 3 9:47 AM (owner test): Gmail named in Bangla matched to Chrome's English names by sound (profileMatch.ts); the question is shared by text, premium voice and live voice (pcAgent.profileAsk).
+- Dec 3 9:52 AM (owner): PC media — while a waz/video ROSE started plays, the mic rests (speakers drowned his voice); bubble 'কথা বলো' pauses it first; 'ফিরে আসো' pauses + brings ROSE back; 'বন্ধ করো' pauses; 'আবার চালাও' resumes (pcBubble.ts, pcRoute.ts, clientApi quickBack).

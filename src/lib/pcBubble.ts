@@ -11,10 +11,46 @@ const MEDIA = /ওয়াজ|ওয়াজ|ওয়াজ|ওয়াজ|�
 
 export const isMediaJob = (task: string): boolean => MEDIA.test(String(task || ''));
 
+// Dec 3 2026 9:52 AM (owner: "ভিডিও চলার সময় কথা বুঝতে পারে না; ফিরে আসতে বললে ভিডিও চলতেই থাকে"):
+// the PC's own speakers drown his voice (the browser cannot cancel another app's sound), so while a waz / video plays
+// ROSE's mic rests and she waits as the bubble; "কথা বলো" PAUSES the video first, then she listens clearly.
+// "ফিরে আসো" pauses it and brings ROSE back; "বন্ধ করো" pauses; "আবার চালাও" plays it again.
+let mediaOn = false;
+let pausedByRose = false;
+const act = (kind: string) => { void tauri()?.core?.invoke('bubble_action', { kind }).catch(() => undefined); };
+export const pcMediaPlaying = () => mediaOn;
+/** pause the waz / video ROSE started (play/pause media key), only if it is playing */
+export function pcMediaPause(): boolean {
+  if (!tauri()?.core || !mediaOn) return false;
+  act('stop');
+  mediaOn = false;
+  pausedByRose = true;
+  return true;
+}
+export function pcMediaResume(): boolean {
+  if (!tauri()?.core || !pausedByRose) return false;
+  act('stop');
+  mediaOn = true;
+  pausedByRose = false;
+  return true;
+}
+/** "ফিরে আসো": video paused, the bubble goes, ROSE comes to the front */
+export function pcBack(): boolean {
+  if (!tauri()?.core) return false;
+  const paused = pcMediaPause();
+  act('home');
+  return paused;
+}
+
 /** after a PC job: media → the bubble; anything else → ROSE comes back (as before) */
 export function afterPcJob(task: string): void {
   const t = tauri()?.core;
   if (!t) return;
+  if (isMediaJob(task)) {
+    mediaOn = true;
+    pausedByRose = false;
+    window.dispatchEvent(new Event('rose-pc-media-on')); // App rests the mic while it plays
+  }
   void t.invoke(isMediaJob(task) ? 'bubble_show' : 'care_show').catch(() => {
     // an older ROSE.exe without the bubble: bring ROSE back as before
     void t.invoke('care_show').catch(() => undefined);
@@ -29,6 +65,9 @@ export function startBubbleBridge(): void {
   if (!ev) return;
   started = true;
   void ev.listen('rose-bubble', (e) => {
-    if (e?.payload === 'talk') window.dispatchEvent(new Event('rose-bubble-talk'));
+    if (e?.payload === 'talk') {
+      pcMediaPause(); // his voice is heard clearly only when the video is quiet
+      window.dispatchEvent(new Event('rose-bubble-talk'));
+    }
   }).catch(() => { started = false; });
 }
