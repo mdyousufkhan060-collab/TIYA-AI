@@ -297,3 +297,7 @@ Each feature lives in its own file, so changing one never breaks another.
 - talkStyle.ts: a language/dialect asked by voice lasts that day only; next day the Settings language returns.
 - dayMarks.ts: his lines from an earlier day go to the AI as "[said yesterday 10:15 PM, an earlier day, not today]".
 - ownKeyVoice.ts warmOwnTts: free-key users' voice line (Gemini Live) opens while ROSE thinks, so the voice starts at once.
+
+## Dec 3 2026 7:55 AM — REVENUE FORECAST + LOW STOCK ALERT (approved mockup, LOCKED)
+- ShopInsights.tsx: one file used by ROSE › SHOP DASHBOARD and every website admin Dashboard (customers, demo, ROSE admin).
+- No new bar. Old "Low stock (3 or less)" card stays only for staff who cannot see orders.

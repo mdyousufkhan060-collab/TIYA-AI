@@ -9,6 +9,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ExternalLink, Loader2, Package, Plus, Receipt, ShoppingCart, Users, Code2, Flame } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { StorePanel } from './StorePanel';
+import { ShopInsights } from './ShopInsights';
 
 type Ord = { order_no: number; total: number; status: string; created_at: string; phone: string; items: Array<{ name: string; q: number }> };
 type Shop = { id: string; name: string; slug: string; logo?: string | null; logo_url?: string | null; custom_domain?: string | null; domain_ready?: boolean; published?: boolean };
@@ -52,7 +53,7 @@ function Area({ data, labels }: { data: number[]; labels: string[] }) {
 export const ShopDashboard: React.FC<{ userId: string }> = ({ userId }) => {
   const [shop, setShop] = useState<Shop | null | undefined>(undefined);
   const [orders, setOrders] = useState<Ord[]>([]);
-  const [prods, setProds] = useState<Array<{ stock: number | null; active: boolean }>>([]);
+  const [prods, setProds] = useState<Array<{ name: string; stock: number | null; active: boolean }>>([]);
   const [days, setDays] = useState(30);
   const [openTab, setOpenTab] = useState('');
   const [busy, setBusy] = useState(false);
@@ -65,10 +66,10 @@ export const ShopDashboard: React.FC<{ userId: string }> = ({ userId }) => {
     const since = new Date(Date.now() - 2 * 92 * 864e5).toISOString();
     const [{ data: o }, { data: p }] = await Promise.all([
       supabase.from('store_orders').select('order_no,total,status,created_at,phone,items').eq('store_id', (s as Shop).id).gte('created_at', since).order('created_at', { ascending: false }).limit(5000),
-      supabase.from('store_products').select('stock,active').eq('store_id', (s as Shop).id).limit(5000),
+      supabase.from('store_products').select('name,stock,active').eq('store_id', (s as Shop).id).limit(5000),
     ]);
     setOrders(((o as Ord[]) || []).filter((x) => x.status !== 'cancelled'));
-    setProds((p as Array<{ stock: number | null; active: boolean }>) || []);
+    setProds((p as Array<{ name: string; stock: number | null; active: boolean }>) || []);
   }, [userId]);
   useEffect(() => { void load(); }, [load]);
 
@@ -180,6 +181,9 @@ export const ShopDashboard: React.FC<{ userId: string }> = ({ userId }) => {
           ))}
         </div>
       </div>
+
+      {/* Dec 3 2026 (owner OK): REVENUE FORECAST + LOW STOCK ALERT — same file as the website admin (ShopInsights.tsx) */}
+      <ShopInsights orders={orders} products={prods} onStock={() => setOpenTab('products')} card="border border-slate-200 bg-white p-3 lg:p-4 dark:border-white/10 dark:bg-[#11151E]" />
 
       {/* quick actions */}
       <div>

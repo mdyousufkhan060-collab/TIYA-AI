@@ -1,3 +1,4 @@
+import { ShopInsights } from './ShopInsights';
 import { openRose } from '../../lib/openRose';
 import { RoseLogo } from '../brand/RoseLogo';
 import { LifetimeGift, useLifetimeGift } from '../premium/LifetimeGift';
@@ -1491,6 +1492,7 @@ const AdminDashboard: React.FC<{ store: Store; seeOrders: boolean; onOpen: (t: s
           </div>
         </div>
       )}
+      {seeOrders && <ShopInsights orders={orders} products={prods} onStock={() => onOpen('products')} card="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm" />}
       <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
         <p className="mb-2 text-[15px] font-extrabold text-slate-900">Quick Actions</p>
         <div className="grid grid-cols-2 gap-2">
@@ -1534,7 +1536,9 @@ const AdminDashboard: React.FC<{ store: Store; seeOrders: boolean; onOpen: (t: s
           </div>
         ))}
       </div>
-      {low.length > 0 && (
+      {/* Dec 3 2026 (owner OK): the low-stock card became LOW STOCK ALERT (with REVENUE FORECAST) — ShopInsights.tsx,
+          the same file as ROSE › SHOP DASHBOARD. Staff who cannot see orders keep the plain list. */}
+      {!seeOrders && low.length > 0 && (
         <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3">
           <p className="mb-1 text-[13px] font-extrabold text-amber-800">Low stock (3 or less)</p>
           {low.map((x) => <p key={x.name} className="flex justify-between text-[12px] text-amber-900"><span className="truncate">{x.name}</span><b>{x.stock}</b></p>)}
