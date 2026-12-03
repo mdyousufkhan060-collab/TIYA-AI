@@ -1139,7 +1139,7 @@ const OrdersTab: React.FC<{ store: Store; readOnly?: boolean }> = ({ store, read
   const picOf = useProductPics(store.id);
   const ps = (store.print_settings || {}) as PrintSettings;
   const load = useCallback(async () => {
-    const { data } = await supabase.from('store_orders').select('*').eq('store_id', store.id).order('created_at', { ascending: false }).limit(200);
+    const { data } = await supabase.from('store_orders').select('*').eq('store_id', store.id).order('created_at', { ascending: false }).limit(1000);
     setOrders((data as Order[]) || []);
     setLoading(false);
   }, [store.id]);
@@ -1252,7 +1252,7 @@ const OrdersTab: React.FC<{ store: Store; readOnly?: boolean }> = ({ store, read
       msg={msg}
       onAdd={() => { setMsg(''); setAdding(true); }}
       onEdit={(o) => { setMsg(''); setEdit({ ...(o as unknown as Order), items: (o as unknown as Order).items.map((x) => ({ ...x })) }); }}
-      onStatus={(o, st) => void setStatus(o as unknown as Order, st)}
+      onStatus={(o, st) => setStatus(o as unknown as Order, st)}
       onPrint={(kind, l) => print(kind, l as unknown as Order[])}
       onReload={() => void load()}
     />

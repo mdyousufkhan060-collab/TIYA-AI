@@ -6,6 +6,9 @@
  * Bottom: 🚚 SEND SELECTED / 🚚 SEND ALL READY → choose one of the shop's couriers (courier_status). Steadfast books by
  * itself (store-courier); other couriers are marked SHIPPED and booked in their own panel. Same in every shop admin.
  * Own file; OrdersTab (StorePanel.tsx) passes the data and the edit / status / print actions.
+ * Dec 3 2026 5:08 PM (owner: ad orders from the website must be handled fast, PC first): the list updates by itself
+ * (realtime), a new order rings a chime + a computer notification + a NEW ORDER line; selected orders get CONFIRM /
+ * PACKED / CANCEL at once; ⬇ CSV downloads the list (Excel). Stock goes down per order and back on cancel (database).
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { Loader2, Plus } from 'lucide-react';
@@ -22,6 +25,24 @@ const ST_COLOR: Record<string, string> = { new: '#2563eb', confirmed: '#d97706',
 const COURIERS: Record<string, [string, string, string]> = {
   steadfast: ['Steadfast', 'SF', '#059669'], pathao: ['Pathao', 'P', '#dc2626'], redx: ['RedX', 'RX', '#e11d48'], paperfly: ['Paperfly', 'PF', '#2563eb'], ecourier: ['eCourier', 'eC', '#0891b2'],
 };
+/** two soft beeps for a new order (no sound file needed) */
+function chime() {
+  try {
+    const C = (window as unknown as { AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext });
+    const A = C.AudioContext || C.webkitAudioContext;
+    if (!A) return;
+    const ctx = new A();
+    [0, 0.22].forEach((t, i) => {
+      const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.frequency.value = i ? 1175 : 880; o.type = 'sine';
+      g.gain.setValueAtTime(0.0001, ctx.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.2);
+      o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.22);
+    });
+    setTimeout(() => void ctx.close(), 800);
+  } catch { /* ignore */ }
+}
 const tk = (n: number) => `${Math.round(n).toLocaleString('en-IN')} ৳`;
 export const imgUrl = (u?: string, w = 240) => (!u ? '' : u.startsWith('http') ? u : `https://images.unsplash.com/${u}?w=${w}&q=65&auto=format&fit=crop`);
 /** Dec 2 2026 15:04 (owner): the shop's real product pictures (by product id, else by name) for orders whose items have none */
@@ -46,7 +67,7 @@ const ready = (o: BoardOrder) => /^01[3-9]\d{8}$/.test(o.phone) && String(o.addr
 
 export const OrdersBoard: React.FC<{
   storeId: string; orders: BoardOrder[]; readOnly: boolean; msg: string;
-  onAdd: () => void; onEdit: (o: BoardOrder) => void; onStatus: (o: BoardOrder, s: string) => void;
+  onAdd: () => void; onEdit: (o: BoardOrder) => void; onStatus: (o: BoardOrder, s: string) => void | Promise<void>;
   onPrint: (kind: 'sticker' | 'invoice', list: BoardOrder[]) => void; onReload: () => void;
 }> = ({ storeId, orders, readOnly, msg, onAdd, onEdit, onStatus, onPrint, onReload }) => {
   const [when, setWhen] = useState('all');
@@ -69,6 +90,65 @@ export const OrdersBoard: React.FC<{
       setPick(list.includes('steadfast') ? 'steadfast' : list[0] || '');
     });
   }, [storeId]);
+
+  // new orders arrive by themselves (no refresh), with a chime and a computer notification
+  const [fresh, setFresh] = useState('');
+  const reloadRef = React.useRef(onReload);
+  reloadRef.current = onReload;
+  useEffect(() => {
+    let t = 0;
+    const later = () => { window.clearTimeout(t); t = window.setTimeout(() => reloadRef.current(), 400); };
+    const ch = supabase
+      .channel(`orders-${storeId}`)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'store_orders', filter: `store_id=eq.${storeId}` }, (p) => {
+        const o = p.new as BoardOrder;
+        later();
+        if (/^Added by admin/i.test(o.note || '')) return;
+        const line = `🛒 New order #${o.order_no} · ${o.customer_name} · ${tk(Number(o.total || 0))}`;
+        setFresh(line);
+        chime();
+        try {
+          if ('Notification' in window && Notification.permission === 'granted') new Notification('New order #' + o.order_no, { body: `${o.customer_name} · ${tk(Number(o.total || 0))}`, icon: '/agents/rose.png?v=4' });
+        } catch { /* ignore */ }
+      })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'store_orders', filter: `store_id=eq.${storeId}` }, later)
+      .subscribe();
+    return () => { window.clearTimeout(t); void supabase.removeChannel(ch); };
+  }, [storeId]);
+  const [notifOk, setNotifOk] = useState(() => typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'denied');
+  const exportCsv = (rows: BoardOrder[]) => {
+    const q = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const head = ['Order', 'Date', 'Time', 'Status', 'Name', 'Phone', 'Address', 'Upazila', 'District', 'Products', 'Qty', 'Total', 'Payment', 'Courier', 'Tracking', 'Note'];
+    const body = rows.map((o) => [o.order_no, dateText(o.created_at), timeText(o.created_at), o.status, o.customer_name, o.phone, o.address, o.upazila, o.district,
+      (o.items || []).map((i) => `${i.name}${i.opt ? ` (${i.opt})` : ''} x${i.q}`).join('; '), (o.items || []).reduce((a, i) => a + Number(i.q || 0), 0), Math.round(Number(o.total || 0)),
+      o.payment_method, o.courier, o.tracking, o.note].map(q).join(','));
+    const blob = new Blob(['\ufeff' + [head.map(q).join(','), ...body].join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `orders-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const bulk = async (st: string) => {
+    if (st === 'cancelled' && !window.confirm(`Cancel ${chosen.length} orders?`)) return;
+    setBulkBusy(true);
+    for (const o of chosen) if (o.status !== st) await Promise.resolve(onStatus(o, st));
+    setBulkBusy(false); setSel(new Set()); setNote(`${chosen.length} orders → ${st.toUpperCase()}`);
+  };
+
+  // INCOMPLETE: mobile typed at checkout, no Confirm (store_checkout_drafts) — call them
+  type Draft = { id: string; phone: string; name: string; district: string; address: string; items: Array<{ name: string; q: number; opt?: string; price?: number }>; total: number; updated_at: string };
+  const [drafts, setDrafts] = useState<Draft[]>([]);
+  const loadDrafts = React.useCallback(() => {
+    void supabase.from('store_checkout_drafts').select('id,phone,name,district,address,items,total,updated_at').eq('store_id', storeId).order('updated_at', { ascending: false }).limit(300)
+      .then(({ data }) => setDrafts((data as Draft[]) || []));
+  }, [storeId]);
+  useEffect(() => { loadDrafts(); }, [loadDrafts, orders.length]);
+  const dropDraft = async (d: Draft) => {
+    await supabase.from('store_checkout_drafts').delete().eq('id', d.id);
+    loadDrafts();
+  };
 
   const inWhen = (o: BoardOrder) => {
     const t = new Date(o.created_at).getTime();
@@ -131,6 +211,29 @@ export const OrdersBoard: React.FC<{
         {['all', ...STATUSES].map((s) => (
           <button key={s} type="button" className={chip(status === s)} onClick={() => setStatus(s)}>{s.toUpperCase()} {byWhen.filter((o) => s === 'all' || o.status === s).length}</button>
         ))}
+        {!readOnly && <button type="button" className={chip(status === 'incomplete') + ' !border-amber-500'} onClick={() => setStatus('incomplete')} data-testid="orders-incomplete">⏳ INCOMPLETE {drafts.length}</button>}
+      </div>
+      {fresh && (
+        <button type="button" onClick={() => { setFresh(''); setWhen('all'); setStatus('new'); }} className="flex w-full items-center gap-2 border border-emerald-400 bg-emerald-500/15 px-3 py-2 text-left text-[13px] font-extrabold text-emerald-300" data-testid="orders-fresh">
+          <span className="min-w-0 flex-1 truncate">{fresh}</span><span className="text-[11px]">SEE ›</span>
+        </button>
+      )}
+      <div className="flex flex-wrap items-center gap-1.5">
+        {notifOk === 'default' && (
+          <button type="button" onClick={() => { try { void Notification.requestPermission().then((r) => setNotifOk(r)); } catch { /* ignore */ } }} className={chip(false)} data-testid="orders-notif">🔔 TURN ON NEW-ORDER ALERT</button>
+        )}
+        {notifOk === 'granted' && <span className="px-1 text-[11px] font-bold text-emerald-400">🔔 New-order alert on</span>}
+        {!readOnly && couriers?.includes('steadfast') && (
+          <button type="button" disabled={busy} onClick={async () => {
+            setBusy(true); setNote('');
+            const { data } = await supabase.functions.invoke('store-courier', { body: { action: 'sync', store_id: storeId } });
+            setBusy(false);
+            const d = (data || {}) as { checked?: number; changed?: number; error?: string };
+            setNote(d.error ? d.error : `Steadfast: ${d.checked || 0} parcels checked · ${d.changed || 0} updated`);
+            onReload();
+          }} className={chip(false)} data-testid="orders-courier-sync">🔄 COURIER STATUS</button>
+        )}
+        <button type="button" onClick={() => exportCsv(list)} className={chip(false) + ' ml-auto'} data-testid="orders-csv">⬇ CSV ({list.length})</button>
       </div>
       <input className="w-full border border-white/10 bg-black/30 px-3 py-2 text-sm text-white" value={find} onChange={(e) => setFind(e.target.value)} placeholder="🔍 Search phone, name, order no" data-testid="orders-search" />
 
@@ -144,10 +247,40 @@ export const OrdersBoard: React.FC<{
           {chosen.length > 0 && <button type="button" onClick={() => onPrint('invoice', chosen)} className="text-[11px] font-bold text-indigo-200 underline">🧾 INVOICE</button>}
         </div>
       )}
+      {!readOnly && chosen.length > 0 && (
+        <div className="flex flex-wrap gap-1.5" data-testid="orders-bulk">
+          {(['confirmed', 'packed', 'delivered', 'cancelled'] as const).map((st) => (
+            <button key={st} type="button" disabled={bulkBusy} onClick={() => void bulk(st)} className="px-2.5 py-1.5 text-[11px] font-extrabold text-white disabled:opacity-50" style={{ background: ST_COLOR[st] }}>
+              {bulkBusy ? '…' : '✓'} {st.toUpperCase()} {chosen.length}
+            </button>
+          ))}
+        </div>
+      )}
       {(note || msg) && <p className="px-1 text-[12px] font-bold text-emerald-300">{note || msg}</p>}
-      {list.length === 0 && <p className="border border-white/[0.08] bg-[#11151E] p-4 text-[12.5px] text-slate-400">No orders here{readOnly ? '' : ' — tap ＋ to add one'}.</p>}
+      {status === 'incomplete' && (
+        <div className="space-y-2" data-testid="incomplete-list">
+          <p className="border border-amber-500/40 bg-amber-500/10 p-2.5 text-[12px] text-amber-200">These customers typed their mobile at checkout but did not press Confirm. Call or WhatsApp them — many still want to order. A row goes away by itself when that number orders.</p>
+          {drafts.length === 0 && <p className="border border-white/[0.08] bg-[#11151E] p-4 text-[12.5px] text-slate-400">No incomplete orders.</p>}
+          {drafts.map((d) => (
+            <div key={d.id} className="border border-white/[0.08] bg-[#11151E] p-3" style={{ borderLeft: '3px solid #f59e0b' }}>
+              <div className="flex items-center gap-2">
+                <b className="min-w-0 flex-1 truncate text-[13.5px] text-white">{d.name || 'No name yet'}</b>
+                <span className="text-[13px] font-extrabold text-white">{tk(Number(d.total || 0))}</span>
+              </div>
+              <p className="text-[12px] text-slate-300">{d.phone}{d.district ? ` · ${d.district}` : ''}{d.address ? ` · ${d.address}` : ''}</p>
+              <p className="truncate text-[11px] text-slate-400">{(d.items || []).map((i) => `${i.name}${i.opt ? ` (${i.opt})` : ''} ×${i.q}`).join(', ')} · {dateText(d.updated_at)} {timeText(d.updated_at)}</p>
+              <div className="mt-2 flex gap-1.5">
+                <a href={`tel:${d.phone}`} className="flex-1 bg-emerald-600 py-1.5 text-center text-[11.5px] font-extrabold text-white">📞 CALL</a>
+                <a href={`https://wa.me/88${d.phone}`} target="_blank" rel="noreferrer" className="flex-1 bg-[#25d366] py-1.5 text-center text-[11.5px] font-extrabold text-white">WhatsApp</a>
+                <button type="button" onClick={() => void dropDraft(d)} className="border border-white/15 px-3 text-[11px] font-bold text-slate-300">REMOVE</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      {status !== 'incomplete' && list.length === 0 && <p className="border border-white/[0.08] bg-[#11151E] p-4 text-[12.5px] text-slate-400">No orders here{readOnly ? '' : ' — tap ＋ to add one'}.</p>}
 
-      {list.map((o) => {
+      {status !== 'incomplete' && list.map((o) => {
         const qty = (o.items || []).reduce((a, i) => a + Number(i.q || 0), 0);
         const pic = (o.items || []).map((i) => picOf(i)).find(Boolean) || '';
         const admin = /^Added by admin/i.test(o.note || '');

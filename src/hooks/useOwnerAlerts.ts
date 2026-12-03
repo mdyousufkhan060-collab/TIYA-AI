@@ -56,6 +56,8 @@ export function useOwnerAlerts({ userId, voiceName, apiKey, busy }: Opts) {
         const body = String(n.body || '').replace(/https?:\/\/\S+/g, '').trim();
         let say = '';
         if (/^Approval needed/i.test(title)) say = `একজন গ্রাহকের জন্য আপনার সিদ্ধান্ত দরকার। ${body.split(' — ').slice(1).join(' — ') || body}। ROSE-এর PAGE INBOX-এ YES বা NO দিন।`;
+        // Dec 3 2026 5:08 PM (owner): a new website order is said out loud too (PC and phone, when the app is open)
+        else if (/^🛒 New order/.test(title)) say = `নতুন অর্ডার এসেছে, ${title.replace(/^🛒 New order\s*/, '')}। ${body}`;
         else if (/^ROSE ·/.test(title)) say = `${title.replace(/^ROSE ·\s*/, '')}। ${body}`;
         // Nov 30 (owner): REPLY STYLE "শুধু লেখা" → the alert stays in the bell, not said aloud
         if (!say || getReplyMode() === 'text' || !(await allowed())) return;

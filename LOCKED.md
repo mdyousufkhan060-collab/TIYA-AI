@@ -378,3 +378,9 @@ Each feature lives in its own file, so changing one never breaks another.
 - src/components/desktop/PinkMenu.tsx: MY ROSE panel look (phone Settings + PC left menu): MY SHOP (shop owners, Open shop ↗) · HOME (business, today's shop numbers) · PC · ROSE (always open) · BUSINESS · ADMIN · SUPPORT · POLICY · PLAN. Navy cards, pink values, no numbers, no side line; sub-bars open right under, same size. Replaces the phone STORE ADMIN button.
 - index.css .pk-zone: every inner ROSE settings bar in the same navy/pink look (not the ☀️ light mode, not website/shop/admin pages).
 - Dec 3 2026 4:36 PM (owner): WEBSITE ADMIN ☰ menu (AdminMenuBars.tsx, StorePanel AdminFrame/DemoBar) uses the same navy + pink bars with numbers as the MY ROSE panel — demo, customer and ROSE admins alike.
+
+## Dec 3 2026 5:08 PM — website orders from ads (owner)
+- DB: store_orders triggers — owner gets a bell notification "🛒 New order #N" (said aloud by useOwnerAlerts), product stock goes down per order and back on cancel/return; store_orders in realtime.
+- DB: store_checkout_drafts + rpc save_checkout_draft (store.html saves a valid mobile + cart at checkout) → OrdersBoard ⏳ INCOMPLETE list (CALL / WhatsApp / REMOVE); an order from that phone removes it.
+- OrdersBoard.tsx: realtime list, chime + computer notification + NEW ORDER line, bulk CONFIRM/PACKED/DELIVERED/CANCEL, ⬇ CSV, 🔄 COURIER STATUS (Steadfast sync).
+- store-courier v14: action "sync" (Steadfast status → delivered/returned); COD = total − already paid.
