@@ -177,7 +177,13 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
   const [stores, setStores] = useState<Store[]>([]);
   const [store, setStore] = useState<Store | null>(null);
   const [demos, setDemos] = useState<Record<string, Demo>>({});
-  const [tab, setTab] = useState<'home' | 'dashboard' | 'orders' | 'shield' | 'products' | 'categories' | 'design' | 'customers' | 'reviews' | 'payments' | 'delivery' | 'print' | 'seo' | 'domain' | 'staff' | 'rose' | 'plan' | 'company' | 'reports' | 'expenses' | 'pixels' | 'visitors' | 'chat' | 'autopilot' | 'offers' | 'create' | 'viewas' | 'mydetails' | 'support' | 'askrose'>((startTab || 'home') as 'home');
+  const [tab, setTab] = useState<'home' | 'dashboard' | 'orders' | 'shield' | 'products' | 'categories' | 'design' | 'customers' | 'reviews' | 'payments' | 'delivery' | 'print' | 'seo' | 'domain' | 'staff' | 'rose' | 'plan' | 'company' | 'reports' | 'expenses' | 'pixels' | 'visitors' | 'chat' | 'autopilot' | 'offers' | 'create' | 'viewas' | 'mydetails' | 'support' | 'askrose'>((startTab || (() => { try { const v = localStorage.getItem('rose_store_open_tab'); if (v) { localStorage.removeItem('rose_store_open_tab'); return v; } } catch { /* ignore */ } return ''; })() || 'home') as 'home');
+  // Dec 3 2026 8:19 PM (owner): ROSE chat "অর্ডার পেজ খোলো" opens that bar here (even when this panel is already open)
+  useEffect(() => {
+    const go = (e: Event) => { const t = String((e as CustomEvent).detail || ''); if (t) { setTab(t as 'home'); try { localStorage.removeItem('rose_store_open_tab'); } catch { /* ignore */ } } };
+    window.addEventListener('rose-store-tab', go);
+    return () => window.removeEventListener('rose-store-tab', go);
+  }, []);
   const [roles, setRoles] = useState<Record<string, string>>({});
   // WEBSITE ADMIN look: light by default, the ☀️/🌙 button switches (kept on this device)
   // Dec 3 2026 4:43 PM (owner): navy (dark) by default; ☀️ turns it white

@@ -19,7 +19,7 @@ export function buildShopTool(): Record<string, unknown> {
       properties: {
         action: { type: 'STRING', description: 'summary, list_orders, set_order_status, set_price, set_stock or publish' },
         days: { type: 'NUMBER', description: 'For summary: 1 (today), 7, 30 or 90. Default 1' },
-        status: { type: 'STRING', description: 'For list_orders: new, confirmed, packed, shipped, delivered, cancelled, returned or all. For set_order_status: the new status' },
+        status: { type: 'STRING', description: 'For list_orders: new, confirmed, packed, shipped, delivered, cancelled, returned, pending (= not delivered yet) or all. For set_order_status: the new status' },
         order_no: { type: 'NUMBER', description: 'For set_order_status: the order number, e.g. 1045. Use 0 with status confirmed to confirm ALL new orders' },
         product: { type: 'STRING', description: 'For set_price / set_stock: product name in his words' },
         value: { type: 'NUMBER', description: 'For set_price: new price in Taka. For set_stock: new stock count' },
@@ -64,9 +64,10 @@ export async function runShopTool(args: any): Promise<Record<string, unknown>> {
     if (act === 'list_orders') {
       const st = String(args?.status || 'new').toLowerCase();
       let q = supabase.from('store_orders').select('order_no,customer_name,total,status,payment_method,created_at').eq('store_id', shop.id).order('created_at', { ascending: false }).limit(10);
-      if (st !== 'all' && STATUSES.includes(st)) q = q.eq('status', st);
+      if (st === 'pending') q = q.in('status', ['new', 'confirmed', 'packed', 'shipped']); // Dec 3 2026: not delivered yet
+      else if (st !== 'all' && STATUSES.includes(st)) q = q.eq('status', st);
       const { data } = await q;
-      return { ok: true, orders: ((data as any[]) || []).map((x) => `#${x.order_no} ${x.customer_name} ${tk(x.total)} ${x.status} ${String(x.payment_method).toUpperCase()}`), instruction: 'Read them briefly (number, name, Taka).' };
+      return { ok: true, orders: ((data as any[]) || []).map((x) => `#${x.order_no} ${x.customer_name} ${tk(x.total)} ${x.status} ${String(x.payment_method).toUpperCase()}`), instruction: ((data as any[]) || []).length ? 'Read them briefly (number, name, Taka).' : 'Say there is no such order now.' };
     }
     if (act === 'set_order_status') {
       const st = String(args?.status || '').toLowerCase();

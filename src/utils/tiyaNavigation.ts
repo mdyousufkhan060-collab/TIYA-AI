@@ -1,5 +1,7 @@
 import { MainTab, SettingsPageId } from '../types/tiya';
 
+const STORE_TAB_IDS = ['dashboard', 'orders', 'shield', 'products', 'categories', 'design', 'customers', 'reviews', 'payments', 'delivery', 'print', 'seo', 'domain', 'staff', 'plan', 'reports', 'pixels', 'visitors', 'chat', 'autopilot', 'offers', 'mydetails', 'support', 'askrose'];
+
 export type NavigationCommand =
   | { type: 'back'; confirmBn: string }
   | {
@@ -7,6 +9,8 @@ export type NavigationCommand =
       tab: MainTab;
       page?: SettingsPageId;
       subpage?: string | null;
+      /** Dec 3 2026: a shop admin bar to open inside WORKSPACE › STORE (orders, shield, plan …) */
+      storeTab?: string;
       confirmBn: string;
     };
 
@@ -517,6 +521,10 @@ export function parseNavigationCommand(rawText: string): NavigationCommand | nul
 }
 
 export function validateNavigateToolArgs(args: unknown): NavigationCommand | null {
+  // Dec 3 2026 8:19 PM (owner's PC test): a shop admin bar (store_tab) opens WORKSPACE › STORE on that bar
+  const st = (args && typeof args === 'object') ? String((args as Record<string, unknown>).store_tab || '').trim().toLowerCase() : '';
+  if (st && STORE_TAB_IDS.includes(st)) return { type: 'open', tab: 'settings', page: 'workspace', subpage: 'store', storeTab: st, confirmBn: 'দোকানের পেজ খুলে দিলাম।' };
+
   if (!args || typeof args !== 'object') return null;
   const obj = args as Record<string, unknown>;
   const action = typeof obj.action === 'string' ? obj.action.toLowerCase() : 'open';

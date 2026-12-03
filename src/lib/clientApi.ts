@@ -32,6 +32,7 @@ import { brainRecall, buildBrainTools, RECALL_HINT, runBrainTool } from './brain
 // Dec 2 2026 (owner): tasks / notes / ideas from chat and live voice (saveItemTool.ts, LOCKED)
 import { buildSaveItemTool, runSaveItem } from './saveItemTool';
 import { buildShopTool, runShopTool } from './shopTool';
+import { detectShopAsk, detectStoreOpen, shopPlainLine } from './shopIntent';
 import { buildPcTool, runPcTool } from './pcTool';
 import { buildPcAgentTool, runPcAgent } from './pcAgent';
 import { buildPhoneAgentTool, runPhoneAgent } from './phoneAgent';
@@ -92,7 +93,7 @@ function buildNavigateAppTool(nonBlocking: boolean): Record<string, unknown> {
   return {
     name: 'navigate_app',
     description:
-      'Opens a ROSE screen or settings page/subpage, or navigates back. Use whenever the user asks to open Settings, a numbered Settings bar, Home, Chat, Mic Test, Privacy Controls, etc.',
+      'Opens a ROSE screen or settings page/subpage, or navigates back. Use ONLY when the user asks to OPEN / GO TO a page (খোলো, যাও, ওপেন). Never for "কীভাবে / কোথায়" (how / where) questions: answer those in words and offer to open it. For the owner\'s own SHOP WEBSITE admin pages (orders, Order Shield, products, plan, staff, domain …) use store_tab.',
     ...(nonBlocking ? { behavior: 'NON_BLOCKING' } : {}),
     parameters: {
       type: 'OBJECT',
@@ -105,6 +106,7 @@ function buildNavigateAppTool(nonBlocking: boolean): Record<string, unknown> {
             'Settings page ID: hub, about, connections, live_model, voice_language, chats_memory, look_feel, phone_control, developer_tools, privacy_controls, my_account, premium',
         },
         subpage: { type: 'STRING', description: 'Optional subpage ID inside a Settings page (e.g. mic_test, health_check)' },
+        store_tab: { type: 'STRING', description: 'Shop website admin bar: dashboard, orders, shield, products, categories, design, customers, reviews, payments, delivery, print, seo, domain, staff, plan, reports, pixels, visitors, chat, autopilot, offers, mydetails, support' },
       },
       required: ['action'],
     },
@@ -280,6 +282,33 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
       const groqKey = (image || ownerMode) && key ? '' : getGroqKey();
       const groqBackup = getGroqKey();
 
+      // 🔒 Dec 3 2026 8:19 PM (owner's PC test): shop numbers / order lists / "open my shop's … page" run every time
+      // (before, plain questions went to Groq, which has no shop tool, and ROSE said "I don't have it")
+      if (!image) {
+        const shopAsk = detectShopAsk(message);
+        const storeOpen = shopAsk ? null : detectStoreOpen(message);
+        if (storeOpen) {
+          return ok({ ok: true, text: `${storeOpen.label} খুলে দিলাম।`, action: null, navigate: { action: 'open', store_tab: storeOpen.tab }, needsMotivation: false, model: 'shop' });
+        }
+        if (shopAsk) {
+          const r = await runShopTool(shopAsk);
+          let said = '';
+          const note = `${message}\n\n[App result from his own shop website, not his words — answer only from it, short, in his style] ${JSON.stringify(r)}`;
+          if (key) {
+            for (const model of (await pickChatModels(key, body?.model)).slice(0, 2)) {
+              try {
+                const res = await generateContent(key, model, { contents: [...history.map((h) => ({ role: h.role === 'assistant' ? 'model' : 'user', parts: [{ text: h.text }] })), { role: 'user', parts: [{ text: note }] }], systemInstruction: { parts: [{ text: system }] } });
+                said = responseText(res);
+                if (said) break;
+              } catch { /* next */ }
+            }
+          } else if (groqBackup) {
+            said = await groqChat(groqBackup, system, history, note).catch(() => '');
+          }
+          return ok({ ok: true, text: said || shopPlainLine(r), action: null, navigate: null, needsMotivation: false, model: 'shop' });
+        }
+      }
+
       // Fast path: plain talk goes to Groq (about 1 second). Anything that needs a phone action,
       // opening a page or today's motivation goes to Gemini, which can use the app's tools.
       const needsTools =
@@ -385,7 +414,8 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
                     systemInstruction: { parts: [{ text: system }] },
                   });
                   savedLine = responseText(again) || savedLine;
-                } catch { savedLine = r.ok ? 'হয়ে গেছে।' : 'দুঃখিত, দোকানের তথ্য আনা গেল না।'; }
+                } catch { savedLine = call.name === 'shop_control' ? shopPlainLine(r) : r.ok ? 'হয়ে গেছে।' : 'দুঃখিত, তথ্য আনা গেল না।'; }
+                if (!savedLine && call.name === 'shop_control') savedLine = shopPlainLine(r);
                 continue;
               }
               if (call.name === 'save_item') {
@@ -402,6 +432,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
               }
             }
             let text = responseText(res);
+            if (savedLine) text = savedLine; // Dec 3 2026: the real tool result wins over a "let me check…" line
             if (action && !text) text = getConfirmationPromptText(action);
             else if (navigate && !text) text = (navigate as any).confirmBn || '';
             return ok({ ok: true, text: text || savedLine || (remembered ? 'আচ্ছা, মনে রাখলাম।' : 'হুম, বলো।'), action, navigate, needsMotivation, model });

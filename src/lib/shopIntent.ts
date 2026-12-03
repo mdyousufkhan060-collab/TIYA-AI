@@ -1,0 +1,86 @@
+/**
+ * LOCKED (owner MD YOUSUF KHAN, Dec 3 2026 8:19 PM — his PC test): typed shop questions and "open my shop's … page"
+ * work every time, without waiting for the AI to pick a tool.
+ *  - detectShopAsk: "গত ৭ দিনে কত বিক্রি", "নতুন অর্ডারগুলো দেখাও", "কোন অর্ডার ডেলিভারি হয়নি" → shop_control args
+ *  - detectStoreOpen: "অর্ডার পেজ খোলো", "Order Shield খোলো", "প্ল্যান কিনতে চাই, পেজটা খোলো" → shop admin tab
+ *  - shopPlainLine: a plain Bengali line from the shop result when the AI gives no words
+ * "কীভাবে / কোথায়" questions are never opened (ROSE answers them in words).
+ * Own file; clientApi.ts uses it.
+ */
+const toAscii = (s: string) => s.replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d)));
+const HOW = /(কীভাবে|কিভাবে|কি ভাবে|কোথায়|কোথায়|কেন|how|where|why)/i;
+
+export function detectShopAsk(raw: string): Record<string, unknown> | null {
+  const t = toAscii(raw.toLowerCase());
+  if (HOW.test(t)) return null;
+  if (/(করো|করে দাও|কর\b|বানাও|বদলাও|কনফার্ম|confirm)/.test(t)) return null; // changes go through the AI (asks YES first)
+  const shopWord = /(দোকান|ওয়েবসাইট|ওয়েবসাইট|শপ|shop|website|অর্ডার|order|বিক্রি|সেল|sale|হিসাব|স্টক)/.test(t);
+  if (!shopWord) return null;
+  // list of orders by status
+  if (/অর্ডার|order/.test(t) && /(দেখাও|দেখা|লিস্ট|list|কোনগুলো|কোন গুলো|কোনটা|কোন অর্ডার|কারা|গুলো)/.test(t)) {
+    let status = 'new';
+    if (/(ডেলিভারি হয়নি|ডেলিভারি হয়নি|ডেলিভারি হয় নি|ডেলিভারি বাকি|পেন্ডিং|pending|এখনো যায়নি|এখনো যায়নি)/.test(t)) status = 'pending';
+    else if (/(বাতিল|ক্যানসেল|cancel)/.test(t)) status = 'cancelled';
+    else if (/(ফেরত|রিটার্ন|return)/.test(t)) status = 'returned';
+    else if (/(ডেলিভারি হয়েছে|ডেলিভারি হয়েছে|ডেলিভারড|delivered)/.test(t)) status = 'delivered';
+    else if (/(প্যাক|packed)/.test(t)) status = 'packed';
+    else if (/(শিপ|পাঠানো|shipped)/.test(t)) status = 'shipped';
+    else if (/(কনফার্মড|confirmed)/.test(t)) status = 'confirmed';
+    else if (/(সব|all|সবগুলো)/.test(t) && !/নতুন/.test(t)) status = 'all';
+    return { action: 'list_orders', status };
+  }
+  // numbers: sales / orders / account
+  if (/(বিক্রি|সেল|sale|হিসাব|কয়টা অর্ডার|কয়টা অর্ডার|কতগুলো অর্ডার|অর্ডার কয়টা|অর্ডার কয়টা|কত অর্ডার|কত টাকা|স্টক কেমন|সারাংশ|summary)/.test(t)) {
+    let days = 1;
+    if (/(90|নব্বই|৩ মাস|3 মাস|তিন মাস)/.test(t)) days = 90;
+    else if (/(30|ত্রিশ|মাসে|এই মাস|গত মাস|১ মাস|এক মাস|month)/.test(t)) days = 30;
+    else if (/(\b7\b|7 দিন|সাত|সপ্তাহ|week)/.test(t)) days = 7;
+    return { action: 'summary', days };
+  }
+  return null;
+}
+
+const TABS: Array<[RegExp, string, string]> = [
+  [/(order shield|অর্ডার শিল্ড|শিল্ড|ভুয়া অর্ডার)/i, 'shield', 'Order Shield'],
+  [/(ইনভয়েস|ইনভয়েস|স্টিকার|invoice|sticker|প্রিন্ট)/i, 'print', 'Invoice & Sticker'],
+  [/(অর্ডার|order)/i, 'orders', 'Orders'],
+  [/(প্রোডাক্ট|পণ্য|product)/i, 'products', 'Products'],
+  [/(ক্যাটাগরি|ক্যাটেগরি|category)/i, 'categories', 'Categories'],
+  [/(কাস্টমার|গ্রাহক|customer)/i, 'customers', 'Customers'],
+  [/(প্ল্যান|প্লান|plan|পেমেন্ট করব|রিনিউ)/i, 'plan', 'Plan & Payment'],
+  [/(স্টাফ|staff)/i, 'staff', 'Staff'],
+  [/(ডোমেইন|ডোমেন|domain)/i, 'domain', 'Domain'],
+  [/(পেমেন্ট|বিকাশ সেট|payment)/i, 'payments', 'Payments'],
+  [/(কুরিয়ার|ডেলিভারি চার্জ|courier|delivery)/i, 'delivery', 'Delivery & Courier'],
+  [/(রিপোর্ট|লাভ|report)/i, 'reports', 'Reports'],
+  [/(অফার|কুপন|offer|coupon)/i, 'offers', 'Offers & Coupons'],
+  [/(রিভিউ|review)/i, 'reviews', 'Reviews'],
+  [/(\bseo\b|এসইও)/i, 'seo', 'SEO'],
+  [/(পিক্সেল|ট্র্যাকিং|pixel|tracking)/i, 'pixels', 'Tracking & Pixels'],
+  [/(ভিজিটর|visitor)/i, 'visitors', 'Visitors'],
+  [/(অটো.?পাইলট|auto.?pilot)/i, 'autopilot', 'Auto-pilot'],
+  [/(ব্যানার|ডিজাইন|homepage|design|banner)/i, 'design', 'Homepage & Design'],
+  [/(লাইভ চ্যাট|live chat)/i, 'chat', 'Live Chat'],
+  [/(ড্যাশবোর্ড|dashboard)/i, 'dashboard', 'Dashboard'],
+];
+export const STORE_TABS = TABS.map((x) => x[1]);
+
+export function detectStoreOpen(raw: string): { tab: string; label: string } | null {
+  const t = raw.toLowerCase();
+  if (HOW.test(t)) return null;
+  if (!/(খোলো|খুলো|খুলে দাও|খোল\b|ওপেন|open|নিয়ে যাও|নিয়ে যাও|দেখাও পেজ|পেজে যাও|পেজটা)/.test(t)) return null;
+  if (/(ফেসবুক|ইউটিউব|youtube|facebook|হোয়াটসঅ্যাপ|whatsapp|ইনস্টাগ্রাম|ক্রোম|chrome|গুগল)/.test(t)) return null; // phone / PC apps
+  for (const [re, tab, label] of TABS) if (re.test(t)) {
+    // words that also name ROSE pages need a shop word with them
+    if (['chat', 'dashboard', 'design', 'reports', 'customers', 'orders', 'products', 'plan'].includes(tab) && !/(দোকান|ওয়েবসাইট|ওয়েবসাইট|শপ|shop|website|সাইট)/.test(t) && !/(অর্ডার পেজ|প্ল্যান কিন|প্ল্যান নিত|প্লান কিন)/.test(t) && tab !== 'orders') continue;
+    return { tab, label };
+  }
+  return null;
+}
+
+export function shopPlainLine(r: Record<string, unknown>): string {
+  if (!r || r.ok === false) return String(r?.instruction || 'দুঃখিত, দোকানের তথ্য আনা গেল না।').replace(/^Say /, '');
+  if (Array.isArray(r.orders)) return (r.orders as string[]).length ? `অর্ডারগুলো:\n${(r.orders as string[]).join('\n')}` : 'এই ধরনের কোনো অর্ডার নেই।';
+  if (r.sales !== undefined) return `${r.period === 'today' ? 'আজ' : `গত ${String(r.period).replace(/\D/g, '')} দিনে`} ${r.orders}টা অর্ডার, বিক্রি ${r.sales}। নতুন অর্ডার অপেক্ষায় ${r.new_orders_waiting}টা।`;
+  return r.done ? 'হয়ে গেছে।' : 'ঠিক আছে।';
+}

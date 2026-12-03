@@ -484,6 +484,12 @@ export default function App() {
         handleNavigateBack();
         return;
       }
+      // Dec 3 2026 8:19 PM (owner's PC test): a shop admin bar opens on that bar; on PC the page shows in the app area
+      if (cmd.storeTab) {
+        try { localStorage.setItem('rose_store_open_tab', cmd.storeTab); } catch { /* ignore */ }
+        window.dispatchEvent(new CustomEvent('rose-store-tab', { detail: cmd.storeTab }));
+      }
+      if (cmd.tab === 'settings') window.dispatchEvent(new Event('rose-pc-show-app'));
       navigateTo(cmd.tab, cmd.page || 'hub', cmd.subpage ?? null);
     },
     [handleNavigateBack, navigateTo],
