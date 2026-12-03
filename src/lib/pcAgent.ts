@@ -1,3 +1,4 @@
+import { lastReply } from './lastReply';
 /**
  * LOCKED (owner MD YOUSUF KHAN OK, Dec 2 2026 19:32): PC "see → think → act" agent (idea from Microsoft UFO /
  * Windows-Use). ROSE reads the open window on his PC (read_screen), the AI picks ONE step (click / type / key /
@@ -86,6 +87,11 @@ Reply with ONE JSON object only, no other text:
 {"do":"click","i":N} | {"do":"double","i":N} | {"do":"type","i":N,"text":"...","enter":true|false} | {"do":"key","keys":"{ENTER}|{TAB}|{ESC}|^n|^l|^t|^a|{DOWN}|..."} |
 {"do":"scroll","dir":"down|up"} | {"do":"open_app","name":"chrome"} | {"do":"focus_app","name":"chrome"} | {"do":"open_url","url":"https://..."} |
 {"do":"done","say":"short Bengali result"} | {"do":"stop","say":"short Bengali reason"}
+FILES & FOLDERS (Dec 3 2026, owner): never click through File Explorer for these — use the direct actions (they work in the background, any window):
+{"do":"find_folder","name":"folder name"} | {"do":"list_folder","folder":"name or full path"} | {"do":"make_folder","parent":"desktop|documents|downloads|<folder name>|<full path>","name":"new folder"} |
+{"do":"write_file","folder":"name or full path","name":"file name.txt","text":"the whole text","append":false} | {"do":"open_path","folder":"name or full path","name":"optional file name"}.
+When he says save "this / এটা / এই লেখাটা", the text is ROSE'S LAST REPLY below. Choose a short clear file name (.txt unless he names .md/.csv/.html). If a folder name is not found, say so; if several match, ask which.
+SOCIAL VIDEOS: Facebook (facebook.com/watch or /reel), Instagram (instagram.com/reels), TikTok (tiktok.com) work like YouTube: open the site with open_url, click the first real video (not an ad); next video = key {DOWN}.
 Rules: if the open window is ROSE itself, first open or focus the app the job needs; prefer open_url for websites; use "type" with i of the box; in a search box type ONLY what to find, in clean words (e.g. "Mizanur Rahman Azhari waz") — never the words ROSE, রোজ, YouTube, ইউটিউব, play, চালাও, Gmail or a profile name; to play a YouTube video open https://www.youtube.com/results?search_query=... directly and click the first real video (not an ad / Sponsored); never touch bank, bKash, Nagad, password or payment screens;
 if the next step would send, post, pay, buy, delete or close something and the job was not confirmed, reply {"do":"ask","say":"short Bengali question"}.`;
 
@@ -160,7 +166,7 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
         continue;
       }
       const view = `WINDOW: ${scr.result?.title || ''}\n` + els.map((e) => `[${e.i}] ${e.type} "${e.name}"${e.value ? ' =' + e.value : ''}`).join('\n');
-      const a = parse(await think(SYS, `JOB: ${task}\nCONFIRMED: ${yes ? 'yes' : 'no'}\nDONE SO FAR:\n${done.join('\n') || '(nothing)'}\n\n${view}`));
+      const a = parse(await think(SYS, `JOB: ${task}\nCONFIRMED: ${yes ? 'yes' : 'no'}\n${/সেভ|save|ফাইল|file|লিখে রাখ|নোট/i.test(task) && lastReply() ? `ROSE'S LAST REPLY:\n${lastReply().slice(0, 6000)}\n` : ''}DONE SO FAR:\n${done.join('\n') || '(nothing)'}\n\n${view}`));
       if (!a || !a.do) return { ok: false, steps: done, instruction: 'Say in one short Bengali line that ROSE got stuck on the PC.' };
       if (a.do === 'done') { okDone = true; return { ok: true, steps: done, result: a.say || 'কাজ শেষ', instruction: 'Say the result in one short Bengali line.' }; }
       if (a.do === 'stop') return { ok: false, steps: done, result: a.say, instruction: 'Say this in one short Bengali line.' };
@@ -174,6 +180,11 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
         open_app: { type: 'open_app', payload: { name: String(a.name || '') } },
         focus_app: { type: 'focus_app', payload: { name: String(a.name || '') } },
         open_url: { type: 'open_url', payload: { url: String(a.url || '') } },
+        find_folder: { type: 'find_folder', payload: { name: String(a.name || '') } },
+        list_folder: { type: 'list_folder', payload: { folder: String(a.folder || '') } },
+        make_folder: { type: 'make_folder', payload: { parent: String(a.parent || ''), name: String(a.name || '') } },
+        write_file: { type: 'write_file', payload: { folder: String(a.folder || ''), name: String(a.name || ''), text: String(a.text || ''), append: !!a.append } },
+        open_path: { type: 'open_path', payload: { folder: String(a.folder || ''), name: String(a.name || '') } },
       };
       // Dec 3 10:13 (owner test log): open_url opened YouTube in Microsoft Edge (the default browser), not in the Gmail he
       // chose — after a Chrome profile, a link is typed into THAT Chrome's address bar
@@ -191,7 +202,8 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
       const r = await run(uid, pc.id, job);
       if (r.result?.needs_yes) return { ok: false, needs_yes: true, steps: done, question: r.text, instruction: 'Ask him this in one short Bengali line; call pc_task again with confirmed=true only if he says yes.' };
       const line = `${a.do}${a.i !== undefined ? ' [' + a.i + ']' : ''}${a.name ? ' ' + a.name : ''}${a.url ? ' ' + a.url : ''} → ${r.text}`;
-      done.push(line); onStep?.(r.text);
+      const extra = r.result?.items ? ` ITEMS: ${(r.result.items as string[]).slice(0, 60).join(', ')}` : r.result?.options ? ` OPTIONS: ${(r.result.options as string[]).join(' | ')}` : '';
+      done.push(line + extra); onStep?.(r.text);
       if (a.do === 'open_app' || a.do === 'open_url') await new Promise((s) => setTimeout(s, 1500));
     }
     return { ok: false, steps: done, instruction: 'Say ROSE did 12 steps but the job may not be finished; ask him to check the PC.' };

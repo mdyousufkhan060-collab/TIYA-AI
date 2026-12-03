@@ -99,6 +99,7 @@ import { PcControlPage } from './components/desktop/PcControl';
 import { DesktopAllow } from './components/desktop/DesktopAllow';
 import { startBubbleBridge, setMicRest, micResting, pcMediaPause } from './lib/pcBubble';
 import { echoAllActive } from './lib/echoAll';
+import { setLastReply } from './lib/lastReply';
 import { PcCare } from './components/desktop/PcCare';
 import { SmartCarePage } from './components/settings/SmartCarePage';
 import { startCareSync } from './lib/smartCare';
@@ -790,6 +791,14 @@ export default function App() {
       window.removeEventListener('rose-bubble-talk', onTalk);
     };
   }, [stopVoice, toggleVoice, navigateTo]);
+
+  // Dec 3 2026 (owner OK): "এটা ফোল্ডারে সেভ করো" — ROSE's last answer is what gets saved (lib/lastReply.ts)
+  useEffect(() => {
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const m = messages[i];
+      if (m.role === 'assistant' && m.text && m.text.trim().length > 20) { setLastReply(m.text); break; }
+    }
+  }, [messages]);
 
   // Android app: keep the mic alive when ROSE is minimized ("ROSE is listening" notification)
   const voiceActiveForService = ['connecting', 'listening', 'thinking', 'speaking'].includes(voiceState);

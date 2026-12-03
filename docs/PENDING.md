@@ -114,3 +114,5 @@ C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO 
 - Next: after a PC job from the phone, a small picture of the PC screen in the phone chat.
 - Next: duck (lower) the video instead of pausing when ROSE is called.
 - Rule: every PC voice feature also goes to Android where it can work (Personal, Business, Student).
+- DONE Dec 3 11:40: PC folders & files (ROSE.exe 1.4.0), Facebook / Instagram / TikTok same as YouTube (PC + phone).
+- Next: Android app — save a file into a phone folder by voice (same words as the PC).

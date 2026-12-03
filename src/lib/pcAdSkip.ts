@@ -9,6 +9,9 @@ import { pcMediaPlaying } from './pcBubble';
 
 const SKIP = /^(skip|skip ad|skip ads|skip ad s|এড়িয়ে যান|বিজ্ঞাপন এড়িয়ে যান|বিজ্ঞাপনগুলি এড়িয়ে যান)\b/i;
 let running = 0;
+// Dec 3 2026: which site plays ROSE's video ('' = YouTube / media keys); pcBubble uses it for "next"
+let site = '';
+export const mediaSite = () => site;
 
 export function startAdSkip(): void {
   const me = ++running;
@@ -21,6 +24,8 @@ export function startAdSkip(): void {
       const title = String(scr?.result?.title || '');
       const els = (Array.isArray(scr?.result?.elements) ? scr!.result.elements : []) as Array<{ i: number; name: string; type: string }>;
       yt = /youtube/i.test(title);
+      const sm = title.match(/facebook|instagram|tiktok/i);
+      if (yt) site = ''; else if (sm) site = sm[0];
       if (yt) {
         const btn = els.find((e) => /button/i.test(e.type) && SKIP.test(String(e.name || '').trim()));
         if (btn) await pcStep('click', { i: btn.i });

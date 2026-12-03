@@ -340,3 +340,8 @@ Each feature lives in its own file, so changing one never breaks another.
 - pcRoute: from the PHONE, "পিসিতে গান বদলাও / অন্য ওয়াজ / থামাও / আবার চালাও" → PC media keys at once.
 - Rule (owner): every PC feature also goes to the phone / Android where it can work.
 - Dec 3 11:37 (owner test): name also heard as "Aroze" / "ও রোজ" / "আরোজ"; a short clear video order (বদলাও / পরিবর্তন / অন্যটা / থামাও / ফিরে আসো) works even without the name; with ROSE's video playing OR paused a short "এটা পরিবর্তন করো" = next video (the listener bent "গানটা" into "কান্দা"); paused video: play, then Next; Skip-Ad looks every 20 s (not 5) when YouTube is behind another window.
+
+## PC folders & files + Facebook / Instagram / TikTok (Dec 3 2026 11:40, owner OK) — ROSE.exe 1.4.0
+- desktop/src-tauri/src/files.rs: find_folder, list_folder, make_folder, write_file, open_path — straight through Windows (no clicking File Explorer), like Microsoft UFO2 / Windows-Use. Only his own folders (user folder + data drives), never Windows / Program Files / AppData; nothing is ever deleted; an existing file is replaced only after his YES; no program / script files.
+- pcAgent: those actions + "save this" = ROSE's last reply (lib/lastReply.ts, kept by App.tsx).
+- Facebook / Instagram / TikTok videos work like YouTube: bubble, mic/name rules, next = ↓ key on that window (pcAdSkip remembers the site), also from the phone.

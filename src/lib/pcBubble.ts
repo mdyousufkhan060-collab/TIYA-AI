@@ -4,12 +4,13 @@
  * (public/pc-bubble.html, ROSE Windows app). Other jobs bring ROSE back as before. The bubble's "কথা বলো" sends
  * the Tauri event "rose-bubble" → window event "rose-bubble-talk" → App starts listening. Own file.
  */
-import { startAdSkip } from './pcAdSkip';
+import { startAdSkip, mediaSite } from './pcAdSkip';
+import { pcStep } from './pcAgent';
 
 type Tauri = { core?: { invoke: (c: string, a?: unknown) => Promise<unknown> }; event?: { listen: (n: string, f: (e: { payload: unknown }) => void) => Promise<() => void> } };
 const tauri = (): Tauri | undefined => (window as unknown as { __TAURI__?: Tauri }).__TAURI__;
 
-const MEDIA = /ওয়াজ|ওয়াজ|ওয়াজ|ওয়াজ|গান|গজল|নাশিদ|ভিডিও|ভিডিও|ইউটিউব|youtube|music|song|video|play|চালাও|চালু কর|ছাড়ো|ছাড়ো|বাজাও|শোনাও|তেলাওয়াত|কুরআন|কোরআন|নাটক|মুভি|movie/i;
+const MEDIA = /ফেসবুক|facebook|ইনস্টাগ্রাম|instagram|টিকটক|tiktok|রিল|reels|ওয়াজ|ওয়াজ|ওয়াজ|ওয়াজ|গান|গজল|নাশিদ|ভিডিও|ভিডিও|ইউটিউব|youtube|music|song|video|play|চালাও|চালু কর|ছাড়ো|ছাড়ো|বাজাও|শোনাও|তেলাওয়াত|কুরআন|কোরআন|নাটক|মুভি|movie/i;
 
 export const isMediaJob = (task: string): boolean => MEDIA.test(String(task || ''));
 
@@ -40,9 +41,20 @@ export const micResting = () => micRest;
 /** "অন্য ওয়াজ / পরের গান": YouTube's next video at once (media Next key) — no searching, no waiting */
 export function pcMediaNext(): boolean {
   if (!tauri()?.core || (!mediaOn && !pausedByRose)) return false;
-  // a paused video: play first, then Next (Next on a paused YouTube already starts the new one; a play/pause
-  // AFTER it would stop it again)
-  if (pausedByRose) { act('stop'); pausedByRose = false; window.setTimeout(() => act('next'), 400); } else act('next');
+  const wasPaused = pausedByRose;
+  pausedByRose = false;
+  const site = mediaSite();
+  if (site) {
+    // Dec 3 2026 11:40 (owner): Facebook / Instagram / TikTok — the next short video is the ↓ key on that window
+    void (async () => {
+      await pcStep('focus_app', { name: site });
+      await pcStep('key', { keys: '{DOWN}' });
+    })();
+  } else if (wasPaused) {
+    // a paused video: play first, then Next (Next on a paused YouTube already starts the new one; a play/pause
+    // AFTER it would stop it again)
+    act('stop'); window.setTimeout(() => act('next'), 400);
+  } else act('next');
   mediaOn = true;
   startAdSkip();
   window.dispatchEvent(new Event('rose-pc-media-on'));

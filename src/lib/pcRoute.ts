@@ -13,7 +13,7 @@ import { bestProfile } from './profileMatch';
 import { afterPcJob, isMediaJob, pcBack, pcMediaKnown, pcMediaNext, pcMediaPause, pcMediaResume, pcMediaPlaying } from './pcBubble';
 
 const PC_WORD = /পিসি|কম্পিউটার|ল্যাপটপ|\bpc\b|computer|laptop/i;
-const JOB = /সাটডাউন|শাটডাউন|খোল|খুল|ওপেন|open|বন্ধ কর|আওয়াজ|ভলিউম|volume|মিউট|mute|স্ক্রিনশট|screenshot|লেখো|লিখে দাও|লিখো|টাইপ|type|পরের গান|আগের গান|গান চালাও|শাটডাউন|shutdown|রিস্টার্ট|restart|ফোল্ডার|folder|ক্রোম|chrome|নোটপ্যাড|notepad|সেটিংস|settings|ইউটিউব|youtube|খোঁজো|খুঁজে দাও|search|ওয়াজ|ওয়াজ|গজল|নাশিদ|তেলাওয়াত|ভিডিও|ভিডিও|ছাড়ো|ছাড়ো|চালাও|বাজাও/i;
+const JOB = /ফাইল|file|সেভ|save|নোট বানাও|ফোল্ডার বানাও|ফেসবুক|facebook|ইনস্টাগ্রাম|instagram|টিকটক|tiktok|রিল|reels|সাটডাউন|শাটডাউন|খোল|খুল|ওপেন|open|বন্ধ কর|আওয়াজ|ভলিউম|volume|মিউট|mute|স্ক্রিনশট|screenshot|লেখো|লিখে দাও|লিখো|টাইপ|type|পরের গান|আগের গান|গান চালাও|শাটডাউন|shutdown|রিস্টার্ট|restart|ফোল্ডার|folder|ক্রোম|chrome|নোটপ্যাড|notepad|সেটিংস|settings|ইউটিউব|youtube|খোঁজো|খুঁজে দাও|search|ওয়াজ|ওয়াজ|গজল|নাশিদ|তেলাওয়াত|ভিডিও|ভিডিও|ছাড়ো|ছাড়ো|চালাও|বাজাও/i;
 const NOT_PC = /ফোনে|মোবাইলে|কল দাও|কল কর|মেসেজ পাঠা|এসএমএস|রোজের|রোজ অ্যাপ|এই অ্যাপের|অ্যাপের সেটিং|rose app|rose settings/i;
 const MULTI = /(খুলে|খোলার পর|ওপেন করে|open .* and|তারপর|এরপর|then)/i;
 
@@ -78,14 +78,22 @@ export async function routePcMessage(message: string): Promise<string | null> {
       const act = NEXT_MEDIA.test(m) && MEDIA_WORD.test(m.replace(PC_WORD, ' ')) ? 'next'
         : STOP_MEDIA.test(m) || RESUME.test(m.replace(/(পিসিতে|পিসির|কম্পিউটারে)\s*/g, '')) ? 'play' : '';
       if (act && !(act === 'next' && /(\S+র)\s+(ওয়াজ|ওয়াজ|গান|গজল)/.test(m) && !/অন্য|পরের|আরেক/.test(m)) && (await pcOnline())) {
-        const r = await pcStep('media', { action: act });
+        // Facebook / Instagram / TikTok in front on the PC: next = ↓ key (YouTube / music: media key)
+        let r = null as Awaited<ReturnType<typeof pcStep>>;
+        if (act === 'next') {
+          const scr = await pcStep('read_screen', {});
+          if (/facebook|instagram|tiktok/i.test(String(scr?.result?.title || ''))) r = await pcStep('key', { keys: '{DOWN}' });
+        }
+        if (!r) r = await pcStep('media', { action: act });
         if (r) return r.status === 'done' ? (act === 'next' ? 'পিসিতে পরেরটা চালিয়ে দিয়েছি ✅' : 'পিসিতে করে দিয়েছি ✅') : `পিসিতে কাজটা হয়নি: ${r.text}`;
       }
     }
     if (!m || m.length > 300 || NOT_PC.test(m) || !JOB.test(m)) return null;
     if (!inRoseDesktop() && !PC_WORD.test(m)) return null;
     if (!(await pcOnline())) return null;
-    const single = PLAY_NAMED.test(m) && !/পরের|আগের|next|previous/i.test(m) ? null : parsePcCommand(m);
+    // Dec 3 2026 (owner): a file / folder job ("ডকুমেন্টস ফোল্ডারে ফাইল বানাও") goes to the agent, not "open the folder"
+    const FILE_JOB = /ফাইল|file|সেভ|save|বানাও|তৈরি|create|লিখে রাখ/i;
+    const single = (PLAY_NAMED.test(m) && !/পরের|আগের|next|previous/i.test(m)) || FILE_JOB.test(m) ? null : parsePcCommand(m);
     const r: any = single && !MULTI.test(m) ? await runPcTool({ command: m }) : await runPcAgent({ task: m });
     if (r?.needs_choice && Array.isArray(r.options)) { choice = { cmd: m, options: r.options.map(String), at: Date.now() }; return String(r.question || 'কোন Gmail-এ চালাব?'); }
     // a single PC step that plays something (YouTube / song): ROSE waits as the bubble (pcBubble.ts)
