@@ -1,10 +1,11 @@
 /**
  * LOCKED (owner MD YOUSUF KHAN OK, Dec 3 2026 2:14 PM, footer mockup v3): myrosebd.com footer — ROSE · MY ROSE BD,
- * Contact, Quick links, Policies; then the OFFICIAL social logos (a page with a link works, no link = pale, does
+ * Contact, Quick links, Policies; (Dec 3 5:54 PM: + PLANS & PRICES button, StorePlansTable.tsx); then the OFFICIAL social logos (a page with a link works, no link = pale, does
  * nothing); then the payment logos we take (pictures only, never links); last line © · SSL Secure. Own file; Landing uses it.
  */
 import React, { useState } from 'react';
 import { ROSE_CONTACT, bdIntl } from '../../utils/roseContact';
+import { StorePlansTable } from './StorePlansTable';
 
 const SOCIAL: Array<[string, string]> = [['facebook', 'https://www.facebook.com/myrosebd'], ['instagram', ''], ['youtube', ''], ['tiktok', '']];
 const PAY: Array<[string, string]> = [['/brand/bkash.png', 'bKash'], ['/brand/nagad.png', 'Nagad'], ['/brand/rocket.png', 'Rocket']];
@@ -44,6 +45,7 @@ export const SiteFooter: React.FC = () => {
           <Col title="Quick links">
             <a className={link} href="/app">Open ROSE</a>
             <a className={link} href="/start">Start a shop</a>
+            <a className={link} href="#plans">Plans & prices</a>
             <a className={link} href="/#store">12 demo shops</a>
             <a className={link} href="/developers">Meet the developers</a>
           </Col>
@@ -55,6 +57,8 @@ export const SiteFooter: React.FC = () => {
             <a className={link} href="/delete-account.html">Delete account</a>
           </Col>
         </div>
+        {/* Dec 3 2026 5:54 PM (owner asked): website plans & prices open for everyone, one button */}
+        <div id="plans" className="mx-auto mt-6 max-w-[620px]"><StorePlansTable dark /></div>
         <div className="mt-5 flex justify-center gap-3 border-t border-white/10 pt-5">
           {SOCIAL.map(([k, href]) => href
             ? <a key={k} href={href} target="_blank" rel="noreferrer" aria-label={k}><img src={`/brand/social/${k}.png`} alt={k} className="h-10 w-10" /></a>

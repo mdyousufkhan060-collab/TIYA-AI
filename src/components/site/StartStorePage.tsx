@@ -47,9 +47,14 @@ export default function StartStorePage() {
   const [msg, setMsg] = useState('');
   const [done, setDone] = useState<{ url: string; ends: string } | null>(null);
   // plan chosen here: 10-day free trial, PERSONAL · STUDENT or BUSINESS PREMIUM (1-12 months) or the one-time LIFETIME website
-  const [choice, setChoice] = useState<'trial' | 'monthly' | 'lifetime'>(qs.get('plan') === 'lifetime' ? 'lifetime' : 'trial');
-  const [tier, setTier] = useState<StorePlanId>('starter');
-  const [months, setMonths] = useState(12);
+  // Dec 3 2026 5:54 PM (owner asked): the chosen plan is kept through Google sign-in (sessionStorage)
+  const savedPlan = (() => { try { return JSON.parse(sessionStorage.getItem('rose_start_plan') || 'null'); } catch { return null; } })();
+  const [choice, setChoice] = useState<'trial' | 'monthly' | 'lifetime'>(qs.get('plan') === 'lifetime' ? 'lifetime' : savedPlan?.choice || 'trial');
+  const [tier, setTier] = useState<StorePlanId>(savedPlan?.tier || 'starter');
+  const [months, setMonths] = useState<number>(savedPlan?.months || 12);
+  useEffect(() => {
+    try { sessionStorage.setItem('rose_start_plan', JSON.stringify({ choice, tier, months })); } catch { /* ignore */ }
+  }, [choice, tier, months]);
   const live = useLiveStorePrices();
   const lifePrice = live.lifetime;
   const gift = useLifetimeGift();
@@ -326,6 +331,16 @@ export default function StartStorePage() {
       {needPay && choice !== 'trial' && <BuyPlan startPlan={choice === 'lifetime' ? 'lifetime' : tier} startMonths={months} />}
     </div>
   );
+  // Dec 3 2026 5:54 PM (owner asked): plans are never hidden — a clear PLANS & PRICES button opens them right under it
+  const plansToggle = (
+    <div className="space-y-2">
+      <button type="button" onClick={() => setShowPlans((v) => !v)} className="flex h-[48px] w-full items-center justify-center gap-2 border-2 border-[#6d0f3f] bg-white text-[14.5px] font-extrabold tracking-wide text-[#6d0f3f]" data-testid="start-plans-btn">
+        📋 PLANS & PRICES · প্ল্যান বাছুন {showPlans ? '▴' : '▾'}
+      </button>
+      {!showPlans && <p className="text-center text-[12px] font-semibold text-[#16a34a]">✓ এখন: {choice === 'trial' ? '১০ দিন ফ্রি ট্রায়াল' : choice === 'lifetime' ? 'LIFETIME website' : `${STORE_PLANS[tier].label} · ${months} মাস`}</p>}
+      {showPlans && plans}
+    </div>
+  );
   const btnMain = 'flex h-[52px] w-full items-center justify-center gap-2 bg-[#6d0f3f] text-[15px] font-extrabold tracking-wide text-white hover:bg-[#8a1450] disabled:opacity-60';
   const btnLine = 'flex h-[52px] w-full items-center justify-center gap-2 border-2 border-[#6d0f3f] bg-white text-[15px] font-extrabold text-[#6d0f3f] hover:bg-[#6d0f3f] hover:text-white';
 
@@ -419,9 +434,10 @@ export default function StartStorePage() {
           <label className={lab}>Password * <span className="font-normal text-[#6b5160]">(ROSE অ্যাপে এটা দিয়ে লগইন করবেন)</span>
             <input className={inp} type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="6+ letters or numbers" /></label>
           {shopFields}
+          {plansToggle}
           {msg && <p className="border-l-4 border-[#e5337f] bg-[#fde3ed] px-3 py-2 text-[13px] font-semibold text-[#b0205f]">{msg}</p>}
           <button type="button" disabled={busy} onClick={() => void direct()} className={btnMain} data-testid="start-direct-go">
-            {busy && <Loader2 className="h-4 w-4 animate-spin" />} START 10-DAY FREE STORE
+            {busy && <Loader2 className="h-4 w-4 animate-spin" />} {choice === 'trial' ? 'START 10-DAY FREE STORE' : `START STORE · THEN PAY ${tk(planPrice)}`}
           </button>
           <p className="text-center text-[12px] text-[#6b5160]">লোগো, ব্যানার, আরও ফোন পরে Settings-এ · <a className="underline" href="/terms.html">Terms</a></p>
         </section>
@@ -515,9 +531,7 @@ export default function StartStorePage() {
           <input className={inp} value={f.address} onChange={(e) => set('address', e.target.value)} placeholder="House, road, area" /></label>
         <label className={lab}>Web address *
           <span className="flex items-center gap-1.5"><input className={inp} value={f.slug || slugify(f.name)} onChange={(e) => set('slug', slugify(e.target.value))} placeholder="rahim-fashion" /><span className="mt-1.5 shrink-0 text-[13px] font-normal text-[#6b5160]">.myrosebd.com</span></span></label>
-        {fromDemo && !showPlans ? (
-          <button type="button" onClick={() => setShowPlans(true)} className="text-[12.5px] font-bold text-[#6d0f3f] underline">✓ 10-day free trial · অন্য প্ল্যান দেখুন ›</button>
-        ) : plans}
+{fromDemo ? plansToggle : plans}
         <div className="space-y-1.5 pt-1">
           {msg && <p className="border-l-4 border-[#e5337f] bg-[#fde3ed] px-3 py-2 text-[13px] font-semibold text-[#b0205f]">{msg}</p>}
           <button type="button" disabled={busy || !d} onClick={() => void create()} className={btnMain}>

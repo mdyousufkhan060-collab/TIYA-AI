@@ -385,3 +385,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - OrdersBoard.tsx: realtime list, chime + computer notification + NEW ORDER line, bulk CONFIRM/PACKED/DELIVERED/CANCEL, ⬇ CSV, 🔄 COURIER STATUS (Steadfast sync).
 - store-courier v14: action "sync" (Steadfast status → delivered/returned); COD = total − already paid.
 - Dec 3 2026 5:30 PM (owner OK, mockup): /start from a demo's "Use this design" — no design list again; chosen design card + Continue with Google, or no Google: Gmail + password + shop details on the same page (10-day trial opens at once). Signed in: chosen card + shop details; other plans behind a link. Direct /start keeps the design list.
+- StorePlansTable.tsx (Dec 3 2026 5:54 PM, owner asked): PLANS & PRICES button + table in the myrosebd.com footer; /start shows a PLANS & PRICES button (choose plan) on both the Google/no-Google page and the details form; chosen plan kept through Google sign-in.
