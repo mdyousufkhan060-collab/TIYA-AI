@@ -122,5 +122,8 @@ Deno.serve(async (req) => {
     text = (await geminiStt(audio, language)) ?? (await whisper(audio, language))?.text ?? "";
   }
   console.log(`stt ${Date.now() - t0}ms`);
+  // 🔒 Dec 3 2026 (owner): cost per customer — written to api_usage_logs (estimate; see tiya-premium logUse)
+  const secs = Math.round((audio.length * 0.75) / 32000);
+  await db.from("api_usage_logs").insert({ user_id: uid, provider: "gemini", model: "stt", kind: "stt", tokens_in: secs, tokens_out: 0, cost_usd: secs * 0.00004, ok: true }).then(() => undefined, () => undefined);
   return json({ ok: true, text });
 });

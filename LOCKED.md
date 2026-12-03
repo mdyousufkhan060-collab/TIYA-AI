@@ -311,3 +311,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - Dec 3: Gemini Live voice: PC job only talked about → run for real at turn end (clientApi.ts turnHeard/turnPc).
 - Dec 3 8:38 AM (owner): free users — team runs on own Gemini OR Groq key; no key → clear Bengali message (add free key in CONNECTIONS or take ROSE Premium). Key messages say CONNECTIONS without a number and mention Premium.
 - Dec 3 9:15 AM (owner): live words while he talks only on own free keys; Premium shows his words once at the end (saves server cost).
+- Dec 3 9:20 AM (owner OK): Premium cost logging — tiya-premium (v36) + rose-stt (v2) write every call to api_usage_logs (user, kind, model, tokens/chars/seconds, estimated USD). Admin COST & PROFIT page: mockup first.

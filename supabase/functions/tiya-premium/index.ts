@@ -106,7 +106,7 @@ async function callGroq(model: string, messages: Msg[], maxTokens: number, tempe
   for (const key of keyList("GROQ_API_KEY")) {
     const r = await post(GROQ, { "Content-Type": "application/json", Authorization: `Bearer ${key}` }, { model, messages, max_tokens: maxTokens, temperature }, 25000);
     const text = r.d?.choices?.[0]?.message?.content?.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
-    if (r.ok && text) return { text, model };
+    if (r.ok && text) return { text, model, tin: Number(r.d?.usage?.prompt_tokens || 0), tout: Number(r.d?.usage?.completion_tokens || 0) };
     last = `Groq ${r.status}: ${r.d?.error?.message || "empty"}`;
   }
   throw new Error(last);
@@ -140,7 +140,8 @@ async function callGemini(model: string, messages: Msg[], maxTokens: number, tem
           .filter((w: any) => w?.uri)
           .slice(0, 3)
           .map((w: any) => ({ title: w.title || w.uri, uri: w.uri }));
-        return { text, model: m, sources, calls };
+        const um = r.d?.usageMetadata || {};
+        return { text, model: m, sources, calls, tin: Number(um.promptTokenCount || 0), tout: Number(um.candidatesTokenCount || 0) + Number(um.thoughtsTokenCount || 0) };
       }
       last = `Gemini ${m} ${r.status}: ${r.d?.error?.message || "empty"}`;
       console.error(last);
@@ -427,6 +428,24 @@ function creditMessage(reason: string, voiceLeft: number, textLeft: number): str
   return "Premium বন্ধ।";
 }
 
+
+// 🔒 Dec 3 2026 (owner: "খরচটা কোথা থেকে আসছে, কাস্টমারের দামে কীভাবে ধরব"): every Premium call is written to
+// api_usage_logs (who, what, model, tokens or characters, estimated USD), so the admin can see cost per customer and
+// match it with Google's Spend page. Rates are ESTIMATES in USD; the monthly total is checked against Google's bill.
+const RATE: Record<string, [number, number]> = { // per 1M tokens: [input, output]
+  "flash-lite": [0.10, 0.40], "flash": [0.30, 2.50], "pro": [1.25, 10], "gpt-oss": [0.15, 0.60], "qwen": [0.29, 0.59],
+};
+function chatCost(model: string, tin: number, tout: number): number {
+  const k = /gpt-oss/.test(model) ? "gpt-oss" : /qwen/.test(model) ? "qwen" : /pro/.test(model) ? "pro" : /lite/.test(model) ? "flash-lite" : "flash";
+  const [a, b] = RATE[k];
+  return (tin * a + tout * b) / 1e6;
+}
+function logUse(service: any, row: Record<string, unknown>) {
+  const p = service.from("api_usage_logs").insert(row).then(() => undefined, () => undefined);
+  try { (globalThis as any).EdgeRuntime?.waitUntil?.(p); } catch { /* ignore */ }
+  return p;
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const t0 = Date.now();
@@ -486,6 +505,7 @@ serve(async (req) => {
       const lang = String(body?.languageCode || (/[\u0980-\u09ff]/.test(text) ? "bn-BD" : ""));
       const out = await callTts(settings.tts_model, text, String(body?.voiceName || "Leda"), lang, Boolean(body?.skipFast));
       console.log(`tts ${Date.now() - t0}ms ${text.length} chars ${out.model}`);
+      logUse(service, { user_id: userId, provider: /chirp/.test(out.model) ? "google_cloud_tts" : "gemini", model: out.model, kind: "tts", tokens_in: text.length, tokens_out: 0, cost_usd: text.length * (/chirp/.test(out.model) ? 30 : 17) / 1e6, ok: true });
       return json({ ok: true, audio: out.audio, modelUsed: out.model, voiceUsed: out.voice });
     }
 
@@ -500,16 +520,18 @@ serve(async (req) => {
       const stream = new ReadableStream({
         async start(ctrl) {
           let first = 0;
+          let sm = "";
           try {
-            await ttsStream(settings.tts_model, text, String(body?.voiceName || "Leda"), lang, (a) => {
+            sm = (await ttsStream(settings.tts_model, text, String(body?.voiceName || "Leda"), lang, (a) => {
               if (!first) first = Date.now() - t0;
               ctrl.enqueue(enc.encode(JSON.stringify({ a }) + "\n"));
-            });
+            }))?.model || "";
             ctrl.enqueue(enc.encode(JSON.stringify({ done: true }) + "\n"));
           } catch (e) {
             ctrl.enqueue(enc.encode(JSON.stringify({ error: String((e as Error)?.message || e) }) + "\n"));
           }
           console.log(`tts_stream first ${first}ms all ${Date.now() - t0}ms ${text.length} chars`);
+          await logUse(service, { user_id: userId, provider: "gemini", model: sm || "tts_stream", kind: "tts", tokens_in: text.length, tokens_out: 0, cost_usd: text.length * (/chirp/.test(sm) ? 30 : 17) / 1e6, ok: true });
           ctrl.close();
         },
       });
@@ -530,6 +552,8 @@ serve(async (req) => {
       }
       const text = await callStt(audio, String(body?.language || "Bengali"));
       console.log(`stt ${Date.now() - t0}ms`);
+      const secs = Math.round((audio.length * 0.75) / 32000);
+      logUse(service, { user_id: userId, provider: "gemini", model: "stt", kind: "stt", tokens_in: secs, tokens_out: 0, cost_usd: secs * 0.00004, ok: true });
       return json({ ok: true, text });
     }
 
@@ -561,7 +585,7 @@ serve(async (req) => {
 
     // only the phone-action tool is passed on (kept small)
     const tools = (Array.isArray(body?.tools) ? body.tools : []).filter((t: any) => t && typeof t.name === "string").slice(0, 4);
-    let out: { text: string; model: string; sources?: any[]; calls?: any[] };
+    let out: { text: string; model: string; sources?: any[]; calls?: any[]; tin?: number; tout?: number };
     try {
       out = engine === "groq"
         ? await callGroq(groqModel, messages, maxTokens, temperature)
@@ -574,6 +598,7 @@ serve(async (req) => {
         : await callGemini(settings.voice_model, messages, maxTokens, temperature, false, tools, forVoice);
     }
     console.log(`chat ${forVoice ? "voice" : "text"} ${Date.now() - t0}ms ${out.model}`);
+    logUse(service, { user_id: userId, provider: /gpt|qwen|llama/.test(out.model) ? "groq" : "gemini", model: out.model, kind: forVoice ? "voice_chat" : "text_chat", tokens_in: out.tin || 0, tokens_out: out.tout || 0, cost_usd: chatCost(out.model, out.tin || 0, out.tout || 0), ok: true });
     return json({
       ok: true,
       text: out.text,
