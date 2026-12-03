@@ -17,7 +17,7 @@ export const DEFAULT_LOCKED_FEMALE_VOICE: FemaleVoiceId = FEMALE_VOICES[0].id;
 export function getMobileVoiceMediaConstraints(): MediaStreamConstraints {
   return {
     audio: {
-      echoCancellation: { ideal: true },
+      echoCancellation: { ideal: 'all' } as unknown as ConstrainBoolean, // Dec 3 2026: device's own sound out too (lib/echoAll.ts)
       noiseSuppression: { ideal: true },
       autoGainControl: { ideal: true },
       channelCount: { ideal: 1 },

@@ -1,4 +1,5 @@
 import { isVoiceMuted } from '../lib/voiceMute';
+import { ECHO_ALL, noteEcho } from '../lib/echoAll';
 import { createLiveSocket } from '../lib/clientApi';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChatMessage, MemoryItem, PhoneAction, TiyaSettings, VoiceState } from '../types/tiya';
@@ -277,13 +278,14 @@ export function useTiyaLiveVoice({
       }
       stream = await navigator.mediaDevices.getUserMedia({
         audio: {
-          echoCancellation: true,
+          echoCancellation: ECHO_ALL, // Dec 3 2026: the device's own waz / song is removed too (echoAll.ts)
           noiseSuppression: true,
           autoGainControl: true,
           channelCount: 1,
         },
       });
       mediaStreamRef.current = stream;
+      noteEcho(stream);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
       const classified = classifyGeminiError(msg);

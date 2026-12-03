@@ -1,3 +1,4 @@
+import { wakeFilter } from '../lib/pcWake';
 import { cleanPetNames } from '../utils/roseFiles/petNames';
 import { quickPhoneCommand } from '../lib/quickOpenApp';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -899,7 +900,9 @@ export function usePremiumVoice(opts: Options) {
     async (heard0: string) => {
       // LOCKED (Nov 29 5:35 PM): words the speech-to-text bends are put right first (sttFix.ts)
       // Nov 30 7:05 PM: subtitle times ("00:00:23 - 00:00:26") that the listener sometimes invents are taken out
-      const heard = fixHeard(heard0.replace(/\d{1,2}:\d{2}:\d{2}([.,]\d+)?(\s*(-|–|-->)\s*\d{1,2}:\d{2}:\d{2}([.,]\d+)?)?/g, ' ').replace(/\s+/g, ' ').trim());
+      const heard1 = fixHeard(heard0.replace(/\d{1,2}:\d{2}:\d{2}([.,]\d+)?(\s*(-|–|-->)\s*\d{1,2}:\d{2}:\d{2}([.,]\d+)?)?/g, ' ').replace(/\s+/g, ' ').trim());
+      // Dec 3 2026 (owner OK): while a waz / song plays on the PC she answers only when called by name (pcWake.ts)
+      const heard = heard1 ? wakeFilter(heard1) : heard1;
       if (!heard) { if (activeRef.current) listen(); return; }
       micRef.current?.setListening(false);
       micOnRef.current = false;

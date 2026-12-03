@@ -7,6 +7,7 @@
 import { boost, MIN_START_LEVEL, NOISE_TIMES, VOICE_TOP_HZ } from './voiceBoost';
 import { isVoiceMuted } from './voiceMute';
 import { makeDenoiser, type Denoiser } from './denoise';
+import { ECHO_ALL, noteEcho } from './echoAll';
 import { makePcVad, PC_NOISE_TIMES, PC_START_LEVEL, type PcVad } from './pcVad';
 
 export type QuietMic = {
@@ -25,8 +26,9 @@ export async function openQuietMic(
   opts: { endMs?: number; onPartial?: (wavB64: string) => void } = {},
 ): Promise<QuietMic> {
   const stream = await navigator.mediaDevices.getUserMedia({
-    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
+    audio: { echoCancellation: ECHO_ALL, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
   });
+  noteEcho(stream); // Dec 3 2026: the PC's / phone's own waz or song is removed from the mic (echoAll.ts)
   const Ctx = (window as any).AudioContext || (window as any).webkitAudioContext;
   // Nov 30 2026 (owner): 48 kHz so the AI noise filter (denoise.ts) can work; any problem → the phone's own rate
   let ctx: AudioContext;

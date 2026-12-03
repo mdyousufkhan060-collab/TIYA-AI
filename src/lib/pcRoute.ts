@@ -8,7 +8,7 @@ import { supabase } from './supabase';
 import { parsePcCommand } from '../components/desktop/pcCommands';
 import { inRoseDesktop } from '../components/desktop/DesktopAllow';
 import { runPcTool } from './pcTool';
-import { runPcAgent, profileAsk, clearProfileAsk } from './pcAgent';
+import { runPcAgent, profileAsk, clearProfileAsk, pcStep } from './pcAgent';
 import { bestProfile } from './profileMatch';
 import { afterPcJob, isMediaJob, pcBack, pcMediaNext, pcMediaPause, pcMediaResume, pcMediaPlaying } from './pcBubble';
 
@@ -68,6 +68,16 @@ export async function routePcMessage(message: string): Promise<string | null> {
         const r: any = await runPcAgent({ task: c.cmd, profile: pick });
         const said = String(r?.result || '').trim();
         return r?.ok ? `${said || `${pick}-এ চালিয়ে দিয়েছি`} ✅` : `পিসিতে কাজটা হয়নি: ${said || 'আবার বলুন'}`;
+      }
+    }
+    // Dec 3 2026 11:14 (owner: everything on the PC app must work from the phone too): "পিসিতে গান বদলাও / অন্য ওয়াজ
+    // দাও / থামাও / আবার চালাও" from the phone → the PC's media keys at once (no search, no waiting)
+    if (!inRoseDesktop() && PC_WORD.test(m) && m.length <= 60 && !NOT_PC.test(m)) {
+      const act = NEXT_MEDIA.test(m) && MEDIA_WORD.test(m.replace(PC_WORD, ' ')) ? 'next'
+        : STOP_MEDIA.test(m) || RESUME.test(m.replace(/(পিসিতে|পিসির|কম্পিউটারে)\s*/g, '')) ? 'play' : '';
+      if (act && !(act === 'next' && /(\S+র)\s+(ওয়াজ|ওয়াজ|গান|গজল)/.test(m) && !/অন্য|পরের|আরেক/.test(m)) && (await pcOnline())) {
+        const r = await pcStep('media', { action: act });
+        if (r) return r.status === 'done' ? (act === 'next' ? 'পিসিতে পরেরটা চালিয়ে দিয়েছি ✅' : 'পিসিতে করে দিয়েছি ✅') : `পিসিতে কাজটা হয়নি: ${r.text}`;
       }
     }
     if (!m || m.length > 300 || NOT_PC.test(m) || !JOB.test(m)) return null;

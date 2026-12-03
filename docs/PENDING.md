@@ -106,3 +106,11 @@ WHY it matters (say it in the video): customers get the right price, stock, deli
 C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO code (reads like a visitor) — the code
    is only for visitor counts + Pixel/GA. WordPress/Shopify/Wix: owner adds our Gmail as a User/Staff (never his password),
    removes it after. Hand-made sites: his developer pastes the one line, or the hosting file manager (cPanel/Hostinger).
+
+## ▶ VOICE over music — next steps (owner, Dec 3 2026 11:14)
+- DONE: echo cancel "all" (PC + phone), name-call while a video plays (PC premium voice), phone → PC media keys.
+- Next: "রোজ" wake word model on the device (openWakeWord, free) — PC first, then Android app.
+- Next: same name-call for the Live voice (Gemini Live) path; it still rests the mic during a video.
+- Next: after a PC job from the phone, a small picture of the PC screen in the phone chat.
+- Next: duck (lower) the video instead of pausing when ROSE is called.
+- Rule: every PC voice feature also goes to Android where it can work (Personal, Business, Student).

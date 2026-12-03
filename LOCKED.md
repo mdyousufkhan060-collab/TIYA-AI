@@ -333,3 +333,9 @@ Each feature lives in its own file, so changing one never breaks another.
 - While a waz / video plays ROSE's mic rests (pcBubble.setMicRest). When her window comes in front (click, taskbar, bubble ROSE হোম) she pauses the video and listens again by herself (App.tsx onFront; a click on the orb in that moment wins).
 - "অন্য ওয়াজ / পরের গান / গান পরিবর্তন করো" → YouTube's next video at once with the media Next key (pcBubble.pcMediaNext, pcRoute NEXT_MEDIA) — no new search.
 - Faster: PC steps are checked every 0.25 s at first (pcAgent.run, pcTool); waits after opening a page 1.5–1.8 s; the search box gets only clean words (no ROSE / YouTube / play).
+
+## Hands-free over a playing waz / song — PC AND phone (Dec 3 2026 11:14, owner OK)
+- lib/echoAll.ts: every ROSE mic (quietMic, live voice, dictation) asks for echoCancellation "all" → the device's OWN sound (YouTube, songs, ROSE's voice) is removed from the mic. Chrome / Edge WebView2 / Android WebView 141+; older engines = as before.
+- lib/pcWake.ts: while ROSE's video plays and that echo cancel is on, ROSE keeps listening (no click) and answers only a sentence with her name (রোজ / Rose); with the name she pauses the video first, then does the job. App.tsx onMedia no longer rests the mic in that case.
+- pcRoute: from the PHONE, "পিসিতে গান বদলাও / অন্য ওয়াজ / থামাও / আবার চালাও" → PC media keys at once.
+- Rule (owner): every PC feature also goes to the phone / Android where it can work.

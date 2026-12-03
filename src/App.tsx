@@ -98,6 +98,7 @@ import { getSpeechRecognitionLang } from './utils/transcriptBuffer';
 import { PcControlPage } from './components/desktop/PcControl';
 import { DesktopAllow } from './components/desktop/DesktopAllow';
 import { startBubbleBridge, setMicRest, micResting, pcMediaPause } from './lib/pcBubble';
+import { echoAllActive } from './lib/echoAll';
 import { PcCare } from './components/desktop/PcCare';
 import { SmartCarePage } from './components/settings/SmartCarePage';
 import { startCareSync } from './lib/smartCare';
@@ -750,6 +751,9 @@ export default function App() {
       let n = 0;
       const tick = () => {
         if (['thinking', 'speaking'].includes(String(voiceStateNowRef.current)) && n++ < 20) { window.setTimeout(tick, 1000); return; }
+        // Dec 3 2026 11:14 (owner OK): the device removes its own waz / song from the mic (lib/echoAll.ts) → ROSE keeps
+        // listening hands-free and answers only when called by name (lib/pcWake.ts). Otherwise the mic rests as before.
+        if (premiumVoiceModeRef.current && echoAllActive() && ['listening', 'connecting'].includes(String(voiceStateNowRef.current))) return;
         stopVoice();
         setMicRest(true);
       };

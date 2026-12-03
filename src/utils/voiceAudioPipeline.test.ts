@@ -138,7 +138,7 @@ test('Mobile voice media constraints enable noise suppression, echo cancellation
   const constraints = getMobileVoiceMediaConstraints();
   assert.ok(constraints.audio && typeof constraints.audio === 'object');
   const audio = constraints.audio as MediaTrackConstraints;
-  assert.deepEqual(audio.echoCancellation, { ideal: true });
+  assert.deepEqual(audio.echoCancellation, { ideal: 'all' });
   assert.deepEqual(audio.noiseSuppression, { ideal: true });
   assert.deepEqual(audio.autoGainControl, { ideal: true });
 });
