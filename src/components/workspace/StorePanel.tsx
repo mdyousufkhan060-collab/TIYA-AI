@@ -1,3 +1,4 @@
+import { ShopCalendar } from './ShopCalendar';
 import { ShopInsights } from './ShopInsights';
 import { openRose } from '../../lib/openRose';
 import { RoseLogo } from '../brand/RoseLogo';
@@ -1493,6 +1494,8 @@ const AdminDashboard: React.FC<{ store: Store; seeOrders: boolean; onOpen: (t: s
         </div>
       )}
       {seeOrders && <ShopInsights orders={orders} products={prods} onStock={() => onOpen('products')} card="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm" />}
+      {/* Dec 3 2026 (owner): SHOP CALENDAR — closed bar, opens down on tap (ShopCalendar.tsx) */}
+      {seeOrders && <ShopCalendar storeId={store.id} orders={orders} onOrders={() => onOpen('orders')} />}
       <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
         <p className="mb-2 text-[15px] font-extrabold text-slate-900">Quick Actions</p>
         <div className="grid grid-cols-2 gap-2">

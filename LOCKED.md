@@ -305,3 +305,5 @@ Each feature lives in its own file, so changing one never breaks another.
 ## Dec 3 2026 7:59 AM — POST CALENDAR in SOCIAL POST (owner OK, LOCKED)
 - PostCalendar.tsx: closed bar "CALENDAR · <month>" above SCHEDULED POSTS; tap → month slides down, bars below move down.
 - Dots per day (waiting/posted/failed); tap a day → only that day's posts; tap again → all.
+- Dec 3 8:04 AM (owner): the calendar lives in the SHOP admin Dashboard (ShopCalendar.tsx: orders + coupon end days).
+  SOCIAL POST is still removed (Nov 30), so PostCalendar.tsx there is not shown anywhere.
