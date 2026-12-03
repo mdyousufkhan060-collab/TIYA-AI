@@ -166,8 +166,11 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
     if (controlledView && controlledView !== view) setView(controlledView as AdminView);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [controlledView]);
+  // Dec 3 2026 4:22 PM (owner: Back on 1.1 STATS jumped right back into the page): a bar opened from the Settings list
+  // (phone) or the left menu (PC) goes BACK to that list — before, Back set 'hub' and this effect reopened the same page
   useEffect(() => {
-    if (controlledView && view === 'hub') setView((controlledView as AdminView) || 'dashboard');
+    if (controlledView && view === 'hub') onBackToHome();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [controlledView, view]);
 
   // show how many payments wait for approval on the PAYMENTS bar

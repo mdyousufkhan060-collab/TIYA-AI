@@ -276,7 +276,7 @@ main.pc-admin-page{zoom:.88} /* its left margin is zoomed too: 503px x .88 = 442
 .dark .pk-zone:not(.adm-light .pk-zone) .rose-bar:not(.light-zone .rose-bar).on{background:#1b2340;box-shadow:inset 0 0 0 1.5px #ec4899}
 .dark .pk-zone:not(.adm-light .pk-zone) .rose-bar:not(.light-zone .rose-bar) .rb-ic{background:none;box-shadow:none;width:1.7rem;height:1.7rem}
 .dark .pk-zone:not(.adm-light .pk-zone) .rose-bar:not(.light-zone .rose-bar) .rb-ic svg{color:#cbd5e1;stroke:#cbd5e1}
-.dark .pk-zone:not(.adm-light .pk-zone) .rose-bar:not(.light-zone .rose-bar) .rb-no{display:none}
+.dark .pk-zone:not(.adm-light .pk-zone) .rose-bar:not(.light-zone .rose-bar) .rb-no{min-width:1.7rem;height:1.4rem;font-size:11px;background:#2a1830;color:#f9a8d4;border-radius:6px;padding:0 .3rem}
 .dark .pk-zone:not(.adm-light .pk-zone) .rose-bar:not(.light-zone .rose-bar) .rb-t{color:#e5e7eb;font-weight:600;letter-spacing:.02em}
 .dark .pk-zone:not(.adm-light .pk-zone) .rose-bar:not(.light-zone .rose-bar) .rb-v{background:none;color:#ec4899;padding:0;font-size:11.5px}
 .dark .pk-zone:not(.adm-light .pk-zone) .rose-bar:not(.light-zone .rose-bar) .rb-ch{color:#94a3b8}

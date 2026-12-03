@@ -21,6 +21,7 @@ const CSS = `
 .pk-r:hover{background:#18203a}
 .pk-r .pk-i{display:flex;width:20px;justify-content:center;flex-shrink:0}
 .pk-r .pk-i svg{stroke:#cbd5e1;width:18px;height:18px}
+.pk-r .pk-n{flex:none;min-width:22px;font-size:11px;font-weight:800;color:#f9a8d4;background:#2a1830;border-radius:6px;padding:1px 5px;text-align:center;font-variant-numeric:tabular-nums}
 .pk-r b{flex:1;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pk-r em{font-style:normal;color:#ec4899;font-size:12px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
 .pk-r .pk-ch{color:#94a3b8;flex-shrink:0}
@@ -68,12 +69,14 @@ function useMyShop(on: boolean) {
   return { shop, stats };
 }
 
-function Row({ n, depth, activeKey, values, open, onTap }: { n: PcNode; depth: number; activeKey: string; values: Record<string, string | undefined>; open?: boolean; onTap: () => void }) {
+function Row({ n, no, depth, activeKey, values, open, onTap }: { n: PcNode; no: string; depth: number; activeKey: string; values: Record<string, string | undefined>; open?: boolean; onTap: () => void }) {
   const holds = Boolean(n.children?.length || n.custom);
   const v = values[n.key] ?? n.note;
   return (
     <button type="button" onClick={onTap} data-testid={`pcm-${n.key}`} title={n.title} className={`pk-r d${Math.min(depth, 2)} ${activeKey === n.key || open ? 'on' : ''}`}>
       {depth === 0 && <span className="pk-i">{n.icon}</span>}
+      {/* Dec 3 2026 4:22 PM (owner): the number again — icon · small number · name */}
+      <span className="pk-n">{no}</span>
       <b>{niceTitle(n.title)}</b>
       {v && <em>{v}</em>}
       {holds ? (open ? <ChevronUp size={16} className="pk-ch" /> : <ChevronDown size={16} className="pk-ch" />) : <ChevronRight size={16} className="pk-ch" />}
@@ -89,13 +92,14 @@ function Rows({ items, depth, activeKey, values, path, setPath }: { items: PcNod
         if (n.line) return <div key={n.key} className="px-3 py-1.5" style={{ borderTop: '1px solid #1f2740' }}>{n.line}</div>;
         const open = path[depth] === n.key;
         const holds = Boolean(n.children?.length || n.custom);
+        const no = String(items.filter((x) => !x.line).indexOf(n) + 1).padStart(2, '0');
         const tap = () => {
           if (holds) setPath(open ? path.slice(0, depth) : [...path.slice(0, depth), n.key]);
           else n.onPick?.();
         };
         return (
           <React.Fragment key={n.key}>
-            <Row n={n} depth={depth} activeKey={activeKey} values={values} open={open} onTap={tap} />
+            <Row n={n} no={no} depth={depth} activeKey={activeKey} values={values} open={open} onTap={tap} />
             {open && n.custom && <div className="pk-custom adm-nav">{n.custom}</div>}
             {open && n.children && <Rows items={n.children} depth={depth + 1} activeKey={activeKey} values={values} path={path} setPath={setPath} />}
           </React.Fragment>
@@ -117,7 +121,19 @@ export function PinkMenu({ tree, activeKey = '', values = {}, shopOwner = false,
   /** shop owners: open the store admin */
   onShop?: () => void;
 }) {
-  const [path, setPath] = useState<string[]>([]);
+  // Dec 3 2026 4:22 PM (owner: Back from an admin / settings page jumped away): the open bars and the scroll place are
+  // kept for this visit, so Back returns to the same spot
+  const [path, setPathRaw] = useState<string[]>(() => { try { return JSON.parse(sessionStorage.getItem('rose_pk_path') || '[]'); } catch { return []; } });
+  const setPath = (p: string[]) => { setPathRaw(p); try { sessionStorage.setItem('rose_pk_path', JSON.stringify(p)); } catch { /* ignore */ } };
+  const boxRef = React.useRef<HTMLDivElement>(null);
+  const scroller = () => { let e: HTMLElement | null = boxRef.current; while (e && !(e.scrollHeight > e.clientHeight && /auto|scroll/.test(getComputedStyle(e).overflowY))) e = e.parentElement; return e; };
+  useEffect(() => {
+    const y = Number(sessionStorage.getItem('rose_pk_y') || 0);
+    if (!y) return;
+    const t = setTimeout(() => { const sc = scroller(); if (sc) sc.scrollTop = y; }, 60);
+    return () => clearTimeout(t);
+  }, []);
+  const keepY = () => { const sc = scroller(); try { sessionStorage.setItem('rose_pk_y', String(sc?.scrollTop || 0)); } catch { /* ignore */ } };
   const { shop, stats } = useMyShop(shopOwner || showHome);
   const home = tree.filter((n) => HOME_KEYS.includes(n.key));
   const pc = tree.find((n) => n.key === 'pc');
@@ -133,14 +149,14 @@ export function PinkMenu({ tree, activeKey = '', values = {}, shopOwner = false,
   );
   const groupTitle = (n: PcNode) => (n.key === 'biz' ? 'Business' : n.key === 'admin' ? 'Admin' : niceTitle(n.title));
   return (
-    <div className="pk">
+    <div className="pk" ref={boxRef} onClickCapture={keepY}>
       <style>{CSS}</style>
       {shopOwner && onShop && (
         <div className="pk-cd" data-testid="pk-myshop">
           {head(<Store size={18} />, 'My shop',
             shopUrl ? <a className="pk-open" href={shopUrl} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>Open shop <ExternalLink size={11} /></a> : undefined)}
           <button type="button" className="pk-r" onClick={onShop}>
-            <span className="pk-i"><Store size={18} /></span><b>{shop?.name || 'Store admin'}</b><em>ADMIN</em><ChevronRight size={16} className="pk-ch" />
+            <span className="pk-i"><Store size={18} /></span><span className="pk-n">01</span><b>{shop?.name || 'Store admin'}</b><em>ADMIN</em><ChevronRight size={16} className="pk-ch" />
           </button>
         </div>
       )}
