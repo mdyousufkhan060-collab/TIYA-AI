@@ -19,6 +19,8 @@
     '.sfz .cp{border-top:1px solid #2e2752;margin-top:14px;padding-top:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:#a5a0c8;padding-right:70px}' +
     '.sfz .cp .made-rose{color:#f9a8d4}' +
     '.look2 footer:has(.sfz){background:#14112b;padding-top:0}' +
+    // Dec 3 2026 2:43 PM (owner OK): no empty space above the footer — the footer itself already keeps room for the bottom bar
+    'body:has(.sfz) main{padding-bottom:14px!important}' +
     '.look2 .sfz .so a,.look2 .sfz .so span,.look2 .sfz .so img{border-radius:50%!important}' +
     '@media(min-width:760px){.sfz{margin:0;padding:20px 28px 16px}}' +
     '@media(max-width:1100px) and (min-width:760px){.sfz .ct{flex-wrap:wrap;gap:4px 14px}}' +
