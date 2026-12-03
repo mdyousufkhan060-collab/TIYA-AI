@@ -399,3 +399,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - clientApi connect (own key): no key check / model list before connecting; VAD prefix 200 ms, silence 500 ms (same as the Premium token line). Bad key → Groq turn mode or "Invalid API key".
 - liveToken.fastVoiceAllowed: the Android app (WebView) gets the fast Live voice too; if Live fails, the old voice takes over.
 - Dec 3 2026 11:52 PM fix: SERVER GEMINI / GROQ switches did nothing (flipKey was not handed to the customer card → click error). Now passed in; the middle "OFF" text removed (only the switch shows ON/OFF); a save that changes no row shows an error.
+- Dec 3 2026 11:58 PM: owner tested — voice is now very fast. FULLY LOCKED: the one-model fast voice (FAST_LIVE_MODEL, connect, VAD 200/500, Android fast voice, liveToken) must not be changed unless the owner asks.
