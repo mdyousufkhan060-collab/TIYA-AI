@@ -20,7 +20,6 @@ import {
   isBadKey,
   listGeminiModels,
   pickChatModels,
-  pickLiveModels,
   pickTtsModels,
   responseAudio,
   responseCalls,
@@ -984,24 +983,10 @@ export class LocalLiveSocket {
       return;
     }
 
-    // Check the key first
-    try {
-      await listGeminiModels(apiKey);
-    } catch (err) {
-      if (this.closedByClient) return;
-      if (isBadKey(err) || (err as ApiError)?.status === 400 || (err as ApiError)?.status === 403) {
-        if (groqKey) {
-          this.apiKey = '';
-          return this.startTurnMode();
-        }
-        const c = classifyGeminiError(errMsg(err));
-        this.emit({ type: 'error', label: 'Invalid API key', detail: c.detail });
-        return;
-      }
-    }
-    if (this.closedByClient) return;
-
-    const candidates = await pickLiveModels(apiKey, models);
+    // Dec 3 2026 11:45 PM (owner: as fast as the other app): no key check / model list before connecting (that cost
+    // 1-2 s on every start) — connect straight to the one fast model; a bad key is caught by the connect itself.
+    const candidates = Array.from(new Set(models.filter(Boolean))).slice(0, 2);
+    let badKey = false;
     const tools = [
       { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool()] },
     ];
@@ -1030,8 +1015,8 @@ export class LocalLiveSocket {
               automaticActivityDetection: {
                 startOfSpeechSensitivity: 'START_SENSITIVITY_HIGH', // hear him the first time; the noise gate above already removes background
                 endOfSpeechSensitivity: 'END_SENSITIVITY_HIGH', // Dec 3 2026 (owner: answers come late): answer soon after he stops
-                prefixPaddingMs: 250,
-                silenceDurationMs: 600,
+                prefixPaddingMs: 200,
+                silenceDurationMs: 500, // same as the fast Premium line
               },
             },
           },
@@ -1055,10 +1040,21 @@ export class LocalLiveSocket {
         return;
       } catch (err) {
         const c = classifyGeminiError(errMsg(err));
-        if (c.label === 'Invalid API key') break;
+        if (c.label === 'Invalid API key') {
+          badKey = true;
+          break;
+        }
       }
     }
     if (this.closedByClient) return;
+    if (badKey) {
+      if (groqKey) {
+        this.apiKey = '';
+        return this.startTurnMode();
+      }
+      this.emit({ type: 'error', label: 'Invalid API key', detail: 'Check your Gemini key in Settings > Connections.' });
+      return;
+    }
     // Live voice is not available on this key → keep talking in standard voice
     this.startTurnMode();
   }

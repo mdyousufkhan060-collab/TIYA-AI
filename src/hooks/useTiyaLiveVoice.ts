@@ -29,7 +29,12 @@ function makeTo16k() {
 }
 import { catchReplyMode, getReplyMode, setReplyMode } from '../lib/replyMode';
 import { appendErrorLog } from '../utils/storage';
+
 import { NavigationCommand, parseNavigationCommand } from '../utils/tiyaNavigation';
+
+// LOCKED (owner, Dec 3 2026 11:43 PM): the one voice model for every user (see connect below)
+export const FAST_LIVE_MODEL = 'gemini-3.8-live';
+export const SPARE_LIVE_MODEL = 'gemini-2.5-flash-native-audio-preview-12-2025';
 
 interface UseTiyaLiveVoiceOptions {
   settings: TiyaSettings;
@@ -380,9 +385,11 @@ export function useTiyaLiveVoice({
         memoriesRef.current,
         isOwnerRef.current,
       );
-      const primaryModel =
-        settingsRef.current.customLiveModel.trim() || settingsRef.current.selectedLiveModel;
-      const fallbackModels = settingsRef.current.availableLiveModels.map((m) => m.id);
+      // LOCKED (owner, Dec 3 2026 11:43 PM: "সব মডেল ফালাইয়া দাও … যেটা ফাস্ট মডেল … ফ্রি হোক পেইড হোক সমান"):
+      // ONE fast voice model for everyone (free key, own key, Premium), whatever was picked in Settings before.
+      // gemini-3.8-live = Google's GA low-latency voice model (free tier too); 2.5 native audio only as a spare.
+      const primaryModel = FAST_LIVE_MODEL;
+      const fallbackModels = [SPARE_LIVE_MODEL];
 
       ws.send(
         JSON.stringify({
@@ -390,7 +397,7 @@ export function useTiyaLiveVoice({
           apiKey,
           model: primaryModel,
           fallbackModels,
-          autoFallback: settingsRef.current.autoFallback,
+          autoFallback: true,
           voiceName: settingsRef.current.voiceName,
           language: settingsRef.current.language,
           systemInstruction,

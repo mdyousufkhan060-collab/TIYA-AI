@@ -28,10 +28,10 @@ export async function payLiveMinute(): Promise<boolean> {
   }
 }
 
-/** PC / browser first (the Android app keeps its own phone listening until ROSE 31); off switch: localStorage */
+/** Dec 3 2026 11:45 PM (owner: phone must be as fast as the other app): PC, browser AND the Android app (its WebView
+ *  already gives the mic to the page); if Live fails, the old voice takes over. Off switch: localStorage */
 export function fastVoiceAllowed(): boolean {
   try {
-    if ((window as any).TiyaNative) return false;
     return localStorage.getItem('rose_fast_voice') !== 'off';
   } catch {
     return false;

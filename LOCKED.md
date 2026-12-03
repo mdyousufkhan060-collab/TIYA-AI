@@ -392,3 +392,9 @@ Each feature lives in its own file, so changing one never breaks another.
 - Shop admin menu ROSE bar (Dec 3 2026 10:23 PM, owner OK mockup): inside ROSE (/app, PC and ROSE app) a pink ROSE bar under the shop card → event rose-go-home → ROSE home (PC dashboard). Customer/demo admin keep OPEN ROSE top right.
 - FAST VOICE (Dec 3 2026 10:51 PM, owner chose step 1): ROSE PREMIUM voice on PC / browser talks straight to Gemini Live with a short server token (supabase/functions/rose-live-token: 1 voice credit to start, 1 a minute; key never leaves the server). Files: src/lib/liveToken.ts, clientApi connectWithToken, useTiyaLiveVoice getToken/payMinute/onFastFail, App fastVoice. Any failure → the old ROSE PREMIUM voice starts at once. Android app keeps the old voice until ROSE 31. Off switch: localStorage rose_fast_voice = off.
 - Admin › Customers › AI · API KEY (Dec 3 2026 11:29 PM, owner asked): SERVER GEMINI and SERVER GROQ have their own ON/OFF switches (profiles.ai_gemini / ai_groq); OFF keeps days and credits.
+
+## ONE FAST VOICE MODEL (LOCKED, owner Dec 3 2026 11:43 PM)
+- Owner: "সব মডেল ফালাইয়া দাও … যেটা ফাস্ট মডেল … ফ্রি হোক পেইড হোক সমান ভাবে"। Compared with another app (free Gemini key, Gemini Live direct, ~1.5-2 s reply).
+- useTiyaLiveVoice: voice always uses FAST_LIVE_MODEL `gemini-3.8-live` (spare: 2.5 native audio). The Settings model pick / custom model / fetched model list are no longer used for voice.
+- clientApi connect (own key): no key check / model list before connecting; VAD prefix 200 ms, silence 500 ms (same as the Premium token line). Bad key → Groq turn mode or "Invalid API key".
+- liveToken.fastVoiceAllowed: the Android app (WebView) gets the fast Live voice too; if Live fails, the old voice takes over.
