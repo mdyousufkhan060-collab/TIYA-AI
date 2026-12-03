@@ -365,3 +365,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - src/lib/roseWakeBridge.ts: PC only, only while ROSE's video plays: mic resting → "রোজ" = pause + listen (bubble path); name-call mode → pause at once.
 - pcWake.ts: wakeFilter / wakeOk also accept a sentence within 6 s after the model heard "রোজ".
 - OFF by default (WAKE_DEFAULT_ON = false) until a Colab-trained rose.onnx replaces the v0 test model. Training kit: tools/wakeword/.
+- Dec 3 2:23 PM: social logos = the owner's official app icons (public/brand/social/*.png, cut from his screenshot); shop footer columns are plain divs (no <details>; the store's own details style doubled the titles on PC); contact lines inline; payment tiles bigger.

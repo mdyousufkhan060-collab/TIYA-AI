@@ -1113,7 +1113,7 @@ function start(S, P, liveId) {
     } catch (e) { /* picture from another site without permission: keep it as it is */ }
   }
   window.__cutBg = cutBg;
-  if (LOOK2) { var f2 = document.getElementById('foot2'); if (f2) { f2.innerHTML = foot2(); if (window.matchMedia && window.matchMedia('(max-width:759px)').matches) [].forEach.call(f2.querySelectorAll('.sfz details'), function (d) { d.open = false; }); [].forEach.call(f2.querySelectorAll('img.cutbg'), function (im) { if (im.complete) cutBg(im); else im.onload = function () { cutBg(im); }; }); } }
+  if (LOOK2) { var f2 = document.getElementById('foot2'); if (f2) { f2.innerHTML = foot2(); [].forEach.call(f2.querySelectorAll('img.cutbg'), function (im) { if (im.complete) cutBg(im); else im.onload = function () { cutBg(im); }; }); } }
 
   function catTiles(withMore) {
     return '<div class="cats' + (withMore ? '' : ' wrapall') + '">' + S.categories.map(function (c) {
