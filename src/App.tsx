@@ -80,6 +80,8 @@ import { PremiumPage, isProfilePremium } from './components/settings/PremiumPage
 import { premiumUse, PREMIUM_CHANGED } from './lib/premiumSwitch';
 import { setOwnKeys } from './lib/ownKeyVoice';
 import { premiumChat, setServerAllowed } from './lib/premium';
+import { detectShopAsk, detectStoreOpen, shopPlainLine } from './lib/shopIntent';
+import { runShopTool } from './lib/shopTool';
 import { asksVideoUpload } from './lib/videoUpload';
 import { fixHeard } from './lib/sttFix';
 import { asksStory } from './lib/storyTeam';
@@ -1741,6 +1743,32 @@ export default function App() {
           memories,
           isOwner,
         ) + (canDoHint(text) ? `\n\n${canDoHint(text)}` : '');
+        // 🔒 Dec 3 2026 8:53 PM (owner's 2nd PC test): Premium chat had no shop tool, so shop numbers / order lists /
+        // "open my shop's … page" never ran. They run here first for Premium; free keys run them in clientApi.
+        if (usePremiumServer) {
+          const storeOpen = detectStoreOpen(text);
+          const shopAsk = storeOpen ? null : detectShopAsk(text);
+          if (storeOpen) {
+            const nav = validateNavigateToolArgs({ action: 'open', store_tab: storeOpen.tab });
+            if (nav) handleNavigateCommand(nav);
+            updateMessages((prev) => [...prev, { id: makeId(), role: 'assistant', text: `${storeOpen.label} খুলে দিলাম।`, timestamp: Date.now(), source: 'chat' }]);
+            return;
+          }
+          if (shopAsk) {
+            const r = await runShopTool(shopAsk);
+            let said = '';
+            try {
+              const pr0 = await premiumChat([
+                { role: 'system', content: systemInstruction },
+                ...historySnapshot.map((h) => ({ role: h.role, content: h.text })),
+                { role: 'user', content: `${text}\n\n[App result from his own shop website, not his words — answer only from it, short, in his style] ${JSON.stringify(r)}` },
+              ]);
+              if (pr0.ok) said = pr0.text || '';
+            } catch { /* plain line below */ }
+            updateMessages((prev) => [...prev, { id: makeId(), role: 'assistant', text: said || shopPlainLine(r), timestamp: Date.now(), source: 'chat' }]);
+            return;
+          }
+        }
         if (usePremiumServer) {
           const premiumSystem =
             systemInstruction +
