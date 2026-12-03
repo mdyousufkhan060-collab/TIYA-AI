@@ -36,6 +36,8 @@ import { buildPcAgentTool, runPcAgent } from './pcAgent';
 import { buildPhoneAgentTool, runPhoneAgent } from './phoneAgent';
 import { routePcMessage } from './pcRoute';
 import { pcBack } from './pcBubble';
+import { profileAsk } from './pcAgent';
+import { bestProfile } from './profileMatch';
 import { inRoseDesktop } from '../components/desktop/DesktopAllow';
 import { quickPhoneCommand } from './quickOpenApp';
 import { extractActionFromText, getConfirmationPromptText, validatePhoneAction } from '../utils/phoneActions';
@@ -1253,7 +1255,10 @@ export class LocalLiveSocket {
         void runPcTool(call.args).then((resp) => this.sendTool(id, 'pc_control', resp));
       } else if (call.name === 'pc_task') {
         const id = call.id;
-        void runPcAgent(call.args).then((resp) => this.sendTool(id, 'pc_task', resp));
+        // Dec 3 10:13 (owner): ROSE asked which Gmail; the model sometimes calls again without his choice → take it from his words
+        const args: any = { ...(call.args || {}) };
+        if (!args.profile && profileAsk && Date.now() - profileAsk.at < 180000) args.profile = bestProfile(this.turnHeard || '', profileAsk.options) || undefined;
+        void runPcAgent(args).then((resp) => this.sendTool(id, 'pc_task', resp));
       } else if (call.name === 'phone_task') {
         const id = call.id;
         void runPhoneAgent(call.args).then((resp) => this.sendTool(id, 'phone_task', resp));

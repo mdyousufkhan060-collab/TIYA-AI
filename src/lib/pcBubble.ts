@@ -4,6 +4,8 @@
  * (public/pc-bubble.html, ROSE Windows app). Other jobs bring ROSE back as before. The bubble's "কথা বলো" sends
  * the Tauri event "rose-bubble" → window event "rose-bubble-talk" → App starts listening. Own file.
  */
+import { startAdSkip } from './pcAdSkip';
+
 type Tauri = { core?: { invoke: (c: string, a?: unknown) => Promise<unknown> }; event?: { listen: (n: string, f: (e: { payload: unknown }) => void) => Promise<() => void> } };
 const tauri = (): Tauri | undefined => (window as unknown as { __TAURI__?: Tauri }).__TAURI__;
 
@@ -31,6 +33,7 @@ export function pcMediaResume(): boolean {
   if (!tauri()?.core || !pausedByRose) return false;
   act('stop');
   mediaOn = true;
+  startAdSkip();
   pausedByRose = false;
   return true;
 }
@@ -50,6 +53,7 @@ export function afterPcJob(task: string): void {
     mediaOn = true;
     pausedByRose = false;
     window.dispatchEvent(new Event('rose-pc-media-on')); // App rests the mic while it plays
+    startAdSkip(); // Dec 3 10:13 (owner): YouTube "Skip Ad" is pressed by itself (pcAdSkip.ts)
   }
   void t.invoke(isMediaJob(task) ? 'bubble_show' : 'care_show').catch(() => {
     // an older ROSE.exe without the bubble: bring ROSE back as before

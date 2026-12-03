@@ -1,0 +1,32 @@
+/**
+ * LOCKED (owner MD YOUSUF KHAN, Dec 3 2026 10:13 AM): YouTube AD SKIP on the PC. While a waz / song ROSE started is
+ * playing (pcBubble.pcMediaPlaying), ROSE looks at the YouTube window every 5 s; when the "Skip" / "Skip Ad" button
+ * shows, she presses it. Nothing else is touched (ads without a Skip button just play). Stops when the video is
+ * paused / ROSE is called back, or after 90 minutes. Own file.
+ */
+import { pcStep } from './pcAgent';
+import { pcMediaPlaying } from './pcBubble';
+
+const SKIP = /^(skip|skip ad|skip ads|skip ad s|এড়িয়ে যান|বিজ্ঞাপন এড়িয়ে যান|বিজ্ঞাপনগুলি এড়িয়ে যান)\b/i;
+let running = 0;
+
+export function startAdSkip(): void {
+  const me = ++running;
+  const until = Date.now() + 90 * 60000;
+  const tick = async () => {
+    if (me !== running || !pcMediaPlaying() || Date.now() > until) return;
+    try {
+      const scr = await pcStep('read_screen', {});
+      const title = String(scr?.result?.title || '');
+      const els = (Array.isArray(scr?.result?.elements) ? scr!.result.elements : []) as Array<{ i: number; name: string; type: string }>;
+      if (/youtube/i.test(title)) {
+        const btn = els.find((e) => /button/i.test(e.type) && SKIP.test(String(e.name || '').trim()));
+        if (btn) await pcStep('click', { i: btn.i });
+      }
+    } catch { /* try again next time */ }
+    window.setTimeout(() => void tick(), 5000);
+  };
+  window.setTimeout(() => void tick(), 4000);
+}
+
+export const stopAdSkip = () => { running++; };

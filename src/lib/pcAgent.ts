@@ -56,6 +56,14 @@ async function onlinePc(): Promise<{ id: string; name: string | null } | null> {
   return ((data as Array<{ id: string; name: string | null; last_seen: string | null }>) || []).find((d) => d.last_seen && Date.now() - new Date(d.last_seen).getTime() < 15000) || null;
 }
 
+/** one PC step from other files (e.g. the YouTube ad skipper) */
+export async function pcStep(type: string, payload: Record<string, unknown>): Promise<Res | null> {
+  const { data: u } = await supabase.auth.getUser();
+  const pc = await onlinePc();
+  if (!u?.user?.id || !pc) return null;
+  return run(u.user.id, pc.id, { type, payload });
+}
+
 async function run(uid: string, pc: string, j: Job): Promise<Res> {
   const { data, error } = await supabase.from('pc_commands').insert({
     user_id: uid, device_id: pc, type: j.type, payload: j.payload, ...(j.yes ? { confirmed_at: new Date().toISOString() } : {}),
@@ -95,7 +103,9 @@ function profilePicker(title: string, els: Array<{ i: number; type: string; name
     .filter((e) => /button|listitem|hyperlink|link|item/i.test(e.type) && e.name && e.name.length > 1 && e.name.length < 80 && !NOT_PROFILE.test(e.name.trim()) && !PICKER.test(e.name))
     .filter((e) => { const k = e.name.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })
     .slice(0, 8)
-    .map((e) => ({ i: e.i, name: e.name.replace(/\s+/g, ' ').trim() }));
+    // Chrome names the cards "Open ISLAM profile" — ROSE says only "ISLAM"
+    .map((e) => ({ i: e.i, name: e.name.replace(/\s+/g, ' ').trim().replace(/^open\s+/i, '').replace(/\s+profile$/i, '').trim() }))
+    .filter((e) => e.name.length > 1);
   return list.length ? list : null;
 }
 
@@ -116,6 +126,8 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
     const yes = args?.confirmed === true;
     const done: string[] = [];
     let okDone = false; // only a finished job may leave ROSE as the bubble; a question brings her back to answer
+    let asking = false; // Dec 3 10:13 (owner): while ROSE asks which Gmail, the picker stays in front (ROSE = bubble)
+    let inChrome = false; // a Chrome profile was opened: web pages open IN that Chrome, not in the default browser (Edge)
     // Dec 2 2026 23:01 (owner test): in the ROSE Windows app, ROSE steps aside while she works (else she sees only herself)
     const tauri = (window as unknown as { __TAURI__?: { core?: { invoke: (c: string) => Promise<unknown> } } }).__TAURI__?.core;
     if (tauri) { await tauri.invoke('win_min').catch(() => undefined); await new Promise((s) => setTimeout(s, 500)); }
@@ -135,12 +147,14 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
         const hit = wantName ? pick.find((o) => o.name === wantName) : undefined;
         if (!hit && pick.length > 1) {
           profileAsk = { task, options: names, at: Date.now() };
+          asking = true;
           return { ok: false, needs_choice: true, options: names, steps: done, question: `বস, আপনার এখানে কয়েকটা Gmail আছে: ${pick.map((o, n) => `${n + 1}. ${o.name}`).join(', ')}। কোনটায় চালাব?`, instruction: 'Ask him exactly this question. When he names one, call pc_task again with the same task and profile = the name he chose.' };
         }
         profileAsk = null;
         const one = hit || pick[0];
         const r = await run(uid, pc.id, { type: 'click', payload: { i: one.i } });
         done.push(`profile "${one.name}" → ${r.text}`);
+        inChrome = true;
         await new Promise((w) => setTimeout(w, 2500));
         continue;
       }
@@ -160,6 +174,16 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
         focus_app: { type: 'focus_app', payload: { name: String(a.name || '') } },
         open_url: { type: 'open_url', payload: { url: String(a.url || '') } },
       };
+      // Dec 3 10:13 (owner test log): open_url opened YouTube in Microsoft Edge (the default browser), not in the Gmail he
+      // chose — after a Chrome profile, a link is typed into THAT Chrome's address bar
+      if (inChrome && a.do === 'open_url' && a.url) {
+        await run(uid, pc.id, { type: 'focus_app', payload: { name: 'chrome' } });
+        await run(uid, pc.id, { type: 'key', payload: { keys: '^l' } });
+        const r2 = await run(uid, pc.id, { type: 'type_into', payload: { i: -1, text: String(a.url), enter: true } });
+        done.push(`open_url in Chrome ${a.url} → ${r2.text}`);
+        await new Promise((w) => setTimeout(w, 2500));
+        continue;
+      }
       const job = map[a.do];
       if (!job) return { ok: false, steps: done, instruction: 'Say ROSE got stuck on the PC.' };
       job.yes = yes;
@@ -172,7 +196,11 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
     return { ok: false, steps: done, instruction: 'Say ROSE did 12 steps but the job may not be finished; ask him to check the PC.' };
     } finally {
       // Dec 3 2026 (owner): a waz / song / video keeps playing in front; ROSE waits as the small bubble (pcBubble.ts)
-      if (tauri) { if (okDone) afterPcJob(task); else void tauri.invoke('care_show').catch(() => undefined); }
+      if (tauri) {
+        if (okDone) afterPcJob(task);
+        else if (asking) void tauri.invoke('bubble_show').catch(() => undefined); // she asks by voice; the Gmail list stays in front
+        else void tauri.invoke('care_show').catch(() => undefined);
+      }
     }
   } catch (e) {
     return { ok: false, error: String((e as Error)?.message || e).slice(0, 200) };

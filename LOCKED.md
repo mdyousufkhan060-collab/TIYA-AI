@@ -325,3 +325,6 @@ Each feature lives in its own file, so changing one never breaks another.
 - Dec 3 9:57 AM (owner OK): PC SPEECH GATE (lib/pcVad.ts, only in the Windows app): RNNoise speech probability must say
   "human voice" before a sentence starts; softer start level (0.006, ×1.8 room) so a far voice is heard. Sound untouched.
 - Ctrl+Shift+Space anywhere = pause video + ROSE listens (tauri-plugin-global-shortcut). Desktop 1.3.0.
+- Dec 3 10:13 AM (owner test): while ROSE asks which Gmail she stays a bubble (the Chrome list stays in front); names
+  said cleanly ("ISLAM", not "Open ISLAM profile"); after a Chrome profile, links open in THAT Chrome (Ctrl+L), not Edge;
+  live voice fills the chosen Gmail from his words if the model forgets. YouTube "Skip Ad" pressed by itself (pcAdSkip.ts).
