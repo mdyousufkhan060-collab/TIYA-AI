@@ -384,7 +384,7 @@ export default function StartStorePage() {
   // the chosen design, big, with বদলান (back to all demos)
   const chosenCard = d && (
     <div className="border-[1.5px] border-[#f3b8cf] bg-white" data-testid="start-chosen">
-      {photo(d) ? <img src={photo(d)} alt={d.name} className="aspect-[16/9] w-full object-cover lg:aspect-[16/10]" /> : null}
+      {photo(d) ? <img src={photo(d)} alt={d.name} className="aspect-[16/9] w-full object-cover lg:aspect-auto lg:h-[230px]" /> : null}
       <div className="flex items-center gap-2.5 px-3.5 py-3">
         {icon(key)}
         <div className="min-w-0 flex-1">
