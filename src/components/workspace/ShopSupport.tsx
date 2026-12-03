@@ -9,6 +9,7 @@ import { PoliciesBook } from './PoliciesBook';
  */
 const PHONE = '01719188777';
 const MAIL = 'info@myrosebd.com';
+const SUPPORT_MAIL = 'md.yousuf.khan060@gmail.com'; // Dec 3 2026 (owner): support Gmail under the main email
 
 export const ShopSupport: React.FC<{ supportId?: string; onPlan?: () => void }> = ({ supportId, onPlan }) => {
   const [book, setBook] = useState(false);
@@ -35,7 +36,8 @@ export const ShopSupport: React.FC<{ supportId?: string; onPlan?: () => void }> 
       </div>
       {row('📞', 'CALL', PHONE, `tel:${PHONE}`)}
       {row('💬', 'WHATSAPP', PHONE, `https://wa.me/88${PHONE}`)}
-      {row('✉️', 'GMAIL', MAIL, `mailto:${MAIL}`)}
+      {row('✉️', 'EMAIL', MAIL, `mailto:${MAIL}`)}
+      {row('✉️', 'SUPPORT GMAIL', SUPPORT_MAIL, `mailto:${SUPPORT_MAIL}`)}
       <div className="rounded-xl border border-pink-400/30 bg-[#11151E] p-3" data-testid="support-get-rose">
         <p className="text-[11px] font-bold tracking-[0.2em] text-pink-300">GET ROSE · AI ASSISTANT</p>
         <p className="mt-1 text-[13px] leading-relaxed text-slate-200">ROSE বাংলায় কথা বলে আর লেখে: ফোন চালানো, কল-মেসেজ, পড়াশোনা আর ব্যবসার প্রশ্নের উত্তর। ফ্রি দিয়ে শুরু, PREMIUM-এ ভয়েস ও চ্যাট বেশি।</p>

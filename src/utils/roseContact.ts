@@ -6,7 +6,9 @@ export const ROSE_CONTACT = {
   admin: 'MD YOUSUF KHAN',
   role: 'Founder & Admin',
   phones: ['01719188777', '01777885978'],
-  emails: ['md.yousuf.khan060@gmail.com', 'info@myrosebd.com'],
+  // Dec 3 2026 (owner): info@myrosebd.com first (main), the Gmail under it as SUPPORT — everywhere
+  emails: ['info@myrosebd.com', 'md.yousuf.khan060@gmail.com'],
+  supportEmail: 'md.yousuf.khan060@gmail.com',
   address: '373/2 Modhubag, Moghbazar, Dhaka',
   photo: '/tiya-home.jpg?v=4',
 };

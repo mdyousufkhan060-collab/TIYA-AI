@@ -58,6 +58,7 @@ export const RoseSupportView: React.FC = () => {
 
       <div style={{ ...card, padding: '4px 14px' }}>
         <a href={`mailto:${mail}`} style={row(false)}><span style={rowIc('#fee2e2')}>✉️</span><span><small style={small}>EMAIL</small><b style={{ fontSize: 13.5 }}>{mail}</b></span></a>
+        <a href={`mailto:${C.supportEmail}`} style={row(false)}><span style={rowIc('#dcfce7')}>✉️</span><span><small style={small}>SUPPORT GMAIL</small><b style={{ fontSize: 13.5 }}>{C.supportEmail}</b></span></a>
         <a href={C.url} target="_blank" rel="noreferrer" style={row(false)}><span style={rowIc('#ccfbf1')}>🌐</span><span><small style={small}>WEBSITE</small><b style={{ fontSize: 13.5 }}>{C.site}</b></span></a>
         <div style={row(true)}><span style={rowIc('#fef3c7')}>📍</span><span><small style={small}>ADDRESS</small><b style={{ fontSize: 13.5 }}>{C.address}</b></span></div>
       </div>

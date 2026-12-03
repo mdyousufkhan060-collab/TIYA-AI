@@ -578,7 +578,7 @@ export const Landing: React.FC = () => {
               <span className="text-lg font-extrabold tracking-[0.25em] text-white">ROSE</span>
             </div>
             <p className="mt-3 leading-relaxed">ROSE · {(devs?.[0]?.full_name || 'MD YOUSUF KHAN').toUpperCase()}<br />373/2 Modhubag, Moghbazar, Dhaka, Bangladesh</p>
-            <p className="mt-2">md.yousuf.khan060@gmail.com · info@myrosebd.com</p>
+            <p className="mt-2">info@myrosebd.com · Support: md.yousuf.khan060@gmail.com</p>
           </div>
           <div>
             <p className="text-xs font-bold tracking-[0.3em] text-pink-300">CONTACT US</p>
