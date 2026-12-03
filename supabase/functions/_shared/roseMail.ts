@@ -21,36 +21,41 @@ export type RoseMail = {
 };
 
 export function roseMail(m: RoseMail): string {
-  const btn = (url: string, label: string, bg: string, fg = "#ffffff", border = bg) =>
-    `<a href="${url}" style="display:inline-block;background:${bg};color:${fg};border:2px solid ${border};font-weight:700;font-size:14px;text-decoration:none;padding:11px 22px;border-radius:24px;margin:4px;">${esc(label)}</a>`;
-  const rows = (m.rows || []).map(([k, v]) => `<tr><td style="padding:3px 8px 3px 0;color:#7c6a8e;font-size:13px;white-space:nowrap;vertical-align:top;">${esc(k)}</td><td style="padding:3px 0;font-size:13px;color:#1f1630;">${esc(v)}</td></tr>`).join("");
-  const steps = (m.steps || []).map(([s, ok]) => `<td align="center" style="padding:6px 4px;font-size:12px;color:#3b2a52;width:${Math.floor(100 / Math.max(1, (m.steps || []).length))}%;"><div style="font-size:18px;">${ok ? "✅" : "🔔"}</div>${esc(s)}</td>`).join("");
-  const stats = (m.stats || []).map(([k, v]) => `<td style="padding:8px;background:#faf5ff;border-radius:10px;font-size:12px;color:#5b4a6b;">${esc(k)}<br><b style="font-size:18px;color:#be185d;">${esc(v)}</b></td>`).join('<td style="width:8px"></td>');
+  // Dec 3 2026 1:41 PM (owner's screenshot): exactly the first mockup — header, Hello, box with YES / NO inside,
+  // purple "What happened?" in two columns, two number boxes, big pink button, WhatsApp + Visit website, demo shops.
+  const full = (url: string, label: string, bg: string, fg = "#ffffff", border = bg) =>
+    `<a href="${url}" style="display:block;background:${bg};color:${fg};border:2px solid ${border};font-weight:700;font-size:15px;text-decoration:none;padding:12px 10px;border-radius:28px;text-align:center;">${esc(label)}</a>`;
+  const rows = (m.rows || []).map(([k, v]) => `<div style="font-size:14px;line-height:1.7;color:#1f1630;"><b>${esc(k)}:</b> ${esc(v)}</div>`).join("");
+  const st = m.steps || [];
+  const stepRows: string[] = [];
+  for (let i = 0; i < st.length; i += 2) {
+    const cell = (x?: [string, boolean]) => x ? `<td width="50%" style="padding:5px 6px;font-size:13.5px;color:#1f1630;">${x[1] ? "✅" : "🔔"} ${esc(x[0])}</td>` : `<td width="50%"></td>`;
+    stepRows.push(`<tr>${cell(st[i])}${cell(st[i + 1])}</tr>`);
+  }
+  const stats = (m.stats || []).slice(0, 2).map(([k, v], i) => `<td width="50%" style="padding:0 ${i ? "0 0 6px" : "6px 0 0"};"><div style="background:#faf5ff;border-radius:12px;padding:10px 12px;font-size:13px;color:#5b4a6b;">${esc(k)}<br><b style="font-size:20px;color:${i ? "#7c3aed" : "#be185d"};">${esc(v)}</b></div></td>`).join("");
   return `<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"></head>
 <body style="margin:0;background:#f6eefb;font-family:'Hind Siliguri',Segoe UI,Roboto,Arial,sans-serif;color:#1f1630;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:18px 8px;"><tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #eadcf5;">
-<tr><td style="background:#f6e8ff;padding:16px 18px;">
-<table role="presentation" width="100%"><tr>
-<td width="52"><img src="${SITE}/icons/icon-192.png" width="46" height="46" alt="ROSE" style="border-radius:50%;display:block;"></td>
-<td style="padding-left:10px;"><div style="font-size:22px;font-weight:800;color:#be185d;">ROSE AI</div><div style="font-size:12px;color:#6b21a8;">MY ROSE BD · myrosebd.com · Smart Business Partner</div></td>
-<td width="76" align="right"><img src="${SITE}/agents/rose.png?v=4" width="70" height="70" alt="" style="border-radius:14px;display:block;"></td>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:16px 8px;"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #eadcf5;">
+<tr><td style="background:#f6e8ff;padding:16px 18px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td width="62"><img src="${SITE}/icons/icon-192.png" width="56" height="56" alt="ROSE" style="border-radius:50%;display:block;"></td>
+<td style="padding-left:12px;"><div style="font-size:22px;font-weight:700;color:#be185d;">ROSE AI</div><div style="font-size:13px;color:#6b21a8;">MY ROSE BD · myrosebd.com</div></td>
+<td width="72" align="right"><img src="${SITE}/agents/rose.png?v=4" width="66" height="66" alt="ROSE" style="border-radius:16px;display:block;background:#fbcfe8;"></td>
 </tr></table></td></tr>
-<tr><td style="padding:16px 20px 4px;"><div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#9d174d;">${esc(m.tag)}</div>
-<div style="font-size:20px;font-weight:800;margin-top:4px;">${esc(m.hello)} 🤝</div>
-<div style="font-size:15px;font-weight:700;color:#4c1d95;margin-top:6px;">${esc(m.title)}</div>
+<tr><td style="padding:18px 20px 6px;"><div style="font-size:21px;font-weight:700;color:#1f1630;">${esc(m.hello)} 🤝</div>
+<div style="font-size:15px;line-height:1.6;color:#4c1d95;margin-top:6px;">${esc(m.title)}</div>
 ${m.intro ? `<div style="font-size:13.5px;line-height:1.7;color:#5b4a6b;margin-top:4px;">${esc(m.intro)}</div>` : ""}</td></tr>
-${rows ? `<tr><td style="padding:10px 20px;"><table role="presentation" width="100%" style="background:#faf5ff;border:1px solid #e9d5ff;border-radius:12px;padding:10px 12px;">${rows}</table></td></tr>` : ""}
-${m.yes && m.no ? `<tr><td align="center" style="padding:6px 20px 2px;">${btn(m.yes, "✔ YES", "#16a34a")}${btn(m.no, "✖ NO", "#dc2626")}</td></tr><tr><td align="center" style="font-size:11.5px;color:#8a7a99;padding:0 20px 6px;">YES বা NO চাপলেই কাজ হয়ে যাবে — ROSE অ্যাপ খুলতে হবে না।</td></tr>` : ""}
-${steps ? `<tr><td style="padding:8px 20px;"><table role="presentation" width="100%" style="border:1px solid #e9d5ff;border-radius:12px;overflow:hidden;"><tr><td colspan="9" style="background:#7c3aed;color:#fff;font-weight:700;font-size:13px;padding:8px 12px;">🚀 What happened?</td></tr><tr>${steps}</tr></table></td></tr>` : ""}
-${stats ? `<tr><td style="padding:6px 20px;"><table role="presentation" width="100%"><tr>${stats}</tr></table></td></tr>` : ""}
+${rows || (m.yes && m.no) ? `<tr><td style="padding:10px 20px;"><div style="background:#faf5ff;border:1.5px solid #ead5fb;border-radius:16px;padding:12px 14px;">${rows}
+${m.yes && m.no ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:10px;"><tr><td width="50%" style="padding-right:5px;"><a href="${m.yes}" style="display:block;background:#16a34a;color:#fff;font-weight:700;font-size:15px;text-decoration:none;padding:12px 6px;border-radius:12px;text-align:center;">YES</a></td><td width="50%" style="padding-left:5px;"><a href="${m.no}" style="display:block;background:#dc2626;color:#fff;font-weight:700;font-size:15px;text-decoration:none;padding:12px 6px;border-radius:12px;text-align:center;">NO</a></td></tr></table>` : ""}</div></td></tr>` : ""}
+${stepRows.length ? `<tr><td style="padding:8px 20px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1.5px solid #ead5fb;border-radius:16px;overflow:hidden;"><tr><td colspan="2" style="background:#7c3aed;color:#fff;font-weight:700;font-size:15px;padding:10px 14px;">🚀 What happened?</td></tr>${stepRows.join("")}<tr><td colspan="2" style="height:6px;"></td></tr></table></td></tr>` : ""}
+${stats ? `<tr><td style="padding:6px 20px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${stats}</tr></table></td></tr>` : ""}
 ${m.note ? `<tr><td style="padding:4px 20px;font-size:13px;line-height:1.7;color:#5b4a6b;">${esc(m.note)}</td></tr>` : ""}
-<tr><td align="center" style="padding:12px 20px 6px;">${m.primary ? btn(m.primary.url, m.primary.label, "#e11d74") : btn(`${SITE}/app`, "🖥 Open ROSE dashboard", "#e11d74")}</td></tr>
-<tr><td align="center" style="padding:0 20px 12px;">${btn(`https://wa.me/${WA}`, "WhatsApp 01719188777", "#25d366")}${btn(SITE, "Visit myrosebd.com", "#ffffff", "#be185d", "#e11d74")}<br>${btn(`${SITE}/#demos`, "⭐ See 12 demo shops", "#ffffff", "#6d28d9", "#7c3aed")}</td></tr>
-<tr><td style="background:#fdf2f8;padding:14px 20px;font-size:12px;line-height:1.8;color:#6b21a8;text-align:center;">
-Regards, <b style="color:#be185d;">ROSE AI Team</b> · MY ROSE BD 🌹<br>
-<a href="mailto:info@myrosebd.com" style="color:#6b21a8;">info@myrosebd.com</a><br>
-Support: <a href="mailto:md.yousuf.khan060@gmail.com" style="color:#6b21a8;">md.yousuf.khan060@gmail.com</a><br>
-<a href="https://www.facebook.com/myrosebd" style="color:#6b21a8;">Facebook: myrosebd</a> · 373/2 Modhubag, Moghbazar, Dhaka</td></tr>
+<tr><td style="padding:12px 20px 4px;">${m.primary ? full(m.primary.url, m.primary.label, "#e11d74") : full(`${SITE}/app`, "🖥 Open ROSE dashboard", "#e11d74")}</td></tr>
+<tr><td style="padding:6px 20px 4px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td width="50%" style="padding-right:5px;">${full(`https://wa.me/${WA}`, "WhatsApp", "#25d366")}</td><td width="50%" style="padding-left:5px;">${full(SITE, "Visit website", "#ffffff", "#be185d", "#e11d74")}</td></tr></table></td></tr>
+<tr><td style="padding:6px 20px 16px;">${full(`${SITE}/#demos`, "⭐ See 12 demo shops", "#ffffff", "#6d28d9", "#7c3aed")}</td></tr>
+<tr><td style="background:#fdf2f8;padding:14px 20px;font-size:13px;line-height:1.8;color:#6b21a8;">
+Regards, <b style="color:#be185d;">ROSE AI Team</b> · MY ROSE BD<br>
+myrosebd.com · <a href="https://www.facebook.com/myrosebd" style="color:#6b21a8;text-decoration:none;">Facebook: myrosebd</a> 🌹<br>
+<a href="mailto:info@myrosebd.com" style="color:#6b21a8;">info@myrosebd.com</a> · Support: <a href="mailto:md.yousuf.khan060@gmail.com" style="color:#6b21a8;">md.yousuf.khan060@gmail.com</a> · WhatsApp 01719188777</td></tr>
 </table></td></tr></table></body></html>`;
 }

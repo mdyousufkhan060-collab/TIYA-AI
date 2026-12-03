@@ -109,12 +109,12 @@ async function mail(to: string, subject: string, html: string, text: string) {
 function askMail(shop: string, who: string, said: string, note: string, yes: string, no: string, link: string) {
   // Dec 3 2026 (owner OK): the one ROSE email design (_shared/roseMail.ts)
   return roseMail({
-    tag: "ADMIN ALERT · PAGE INBOX", hello: `Hello ${shop}`, title: `${who} লিখেছেন — আপনার হ্যাঁ / না লাগবে`,
-    rows: [["From", `${who} · Facebook`], ["Message", `“${said}”`], ["ROSE says", note], ["Time", new Date().toLocaleString("en-GB", { timeZone: "Asia/Dhaka", dateStyle: "medium", timeStyle: "short" })]],
+    tag: "ADMIN ALERT", hello: `Hello ${shop}`, title: `Facebook-এ ${who} লিখেছেন। ROSE ছোট উত্তর দিয়েছে, আপনার হ্যাঁ / না লাগবে।`,
+    rows: [["From", `${who} (Facebook)`], ["Message", `"${said}"`], ["ROSE says", note], ["Time", new Date().toLocaleString("en-GB", { timeZone: "Asia/Dhaka", day: "2-digit", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true })]],
     yes, no,
-    steps: [["Facebook · short reply", true], ["Price checked", true], ["Your answer", false]],
-    primary: { label: "💬 See the comment", url: link },
-    note: "YES বা NO চাপলে মিরা নিজেই কমেন্টের উত্তর দিয়ে দেবে। ROSE › WORKSPACE › PAGE INBOX থেকেও নিজের উত্তর লিখতে পারেন।",
+    steps: [["Facebook · reply sent", true], ["Comment · saved", true], ["Product · price checked", true], ["Admin · your YES needed", false]],
+    primary: { label: "🖥 Open ROSE dashboard", url: "https://www.myrosebd.com/app" },
+    note: `YES বা NO চাপলে মিরা নিজেই কমেন্টের উত্তর দিয়ে দেবে। কমেন্টটা দেখুন: ${link}`,
   });
 }
 
