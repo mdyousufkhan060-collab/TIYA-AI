@@ -125,3 +125,9 @@ C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO 
   OWNER TEST: (1) Vercel deploy → PC: "রোজ" during a video (mic resting AND hands-free mode); (2) ROSE repo → Actions →
   Android check, then build signed APK 29: play YouTube with ROSE's voice on, say "রোজ" → video pauses, then the order works;
   check ROSE still hears normal talk (two mics at once). Wakes wrongly / misses a lot → tell; stronger model = Colab (tools/wakeword).
+
+## Website orders (Dec 3 2026 5:08 PM, owner) — still left
+- Pathao / RedX / Paperfly booking from ROSE (need each courier's city/zone/area lists; Steadfast books and syncs now).
+- Fraud check of a phone across couriers' delivery records (courier success rate) — needs a courier-history API.
+- Order confirmation SMS to the customer (needs an SMS gateway account and his yes on cost).
+- Server-side Meta Conversions API (CAPI) Purchase event when Meta access is ready.
