@@ -263,7 +263,7 @@ export const SettingsShell: React.FC<SettingsShellProps> = ({
         <div className="flex min-w-[40px] justify-end pr-1">{rightAction}</div>
       </header>
 
-      <div className="one-layer tiya-scroll rose-grid-bg flex-1 overflow-y-auto px-3.5 py-3">
+      <div className="pk-zone one-layer tiya-scroll rose-grid-bg flex-1 overflow-y-auto px-3.5 py-3">
         {/* LOCKED (Nov 30): ℹ️ এই বারে কী করবেন (BarInfo.tsx, text in utils/barHelp.ts) */}
         <BarInfo id={`t.${title}`} help={helpForTitle(title)} />
         {children}

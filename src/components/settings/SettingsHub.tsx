@@ -7,7 +7,8 @@ import { usePanelLight } from '../../hooks/usePanelLight';
 import { supabase } from '../../lib/supabase';
 import { AdminBrandPage, RoseSupportCard } from '../admin/AdminBrandPage';
 import { AccountCard } from '../ui/AccountCard';
-import { buildMenuTree, MenuLevel } from '../desktop/PcMenu';
+import { buildMenuTree } from '../desktop/PcMenu';
+import { PinkMenu } from '../desktop/PinkMenu';
 import { UpdateNotice } from '../beta/BetaPages';
 
 interface SettingsHubProps {
@@ -89,8 +90,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
   const openSect = (k: 'rose' | 'admin') => { const v = sect === k ? '' : k; setSect(v); try { sessionStorage.setItem('rose_hub_sect', v); } catch { /* ignore */ } };
   const adminLayout = isAdmin && Boolean(adminBars) && !only && !hide;
   const phoneMenu = Boolean(onWorkspace) && !embedded && !only && !hide;
-  const [menuPath, setMenuPath] = React.useState<string[]>([]);
-  const menuTree = React.useMemo(
+    const menuTree = React.useMemo(
     () =>
       buildMenuTree({
         isAdmin,
@@ -175,8 +175,8 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
         </button>
       </header>}
 
-      <div className={embedded ? 'space-y-3 py-1' : 'tiya-scroll rose-grid-bg flex-1 space-y-3 overflow-y-auto px-3.5 py-3'}>
-        {onBackToWebsite && (
+      <div className={embedded ? 'space-y-3 py-1' : 'pk-zone tiya-scroll rose-grid-bg flex-1 space-y-3 overflow-y-auto px-3.5 py-3'}>
+        {onBackToWebsite && !phoneMenu && (
           <button
             type="button"
             onClick={onBackToWebsite}
@@ -195,7 +195,14 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
         {phoneMenu && (
           <div className="pc-menu space-y-2 pb-2">
             <AccountCard admin={isAdmin} onOpen={() => onOpenPage('my_account')} />
-            <MenuLevel items={menuTree} depth={0} activeKey="" path={menuPath} setPath={setMenuPath} />
+            {/* Dec 3 2026 3:00 PM (owner OK, pink demo): pink MY ROSE panel; MY SHOP on top replaces the STORE ADMIN button */}
+            <PinkMenu
+              tree={menuTree}
+              shopOwner={Boolean(onBackToWebsite)}
+              showHome={showBusiness || isAdmin}
+              onShop={onBackToWebsite}
+              values={{ 'set:connections': connectionValue, 'set:voice_language': settings.language === 'Bengali' ? 'BANGLA' : String(settings.language || '').toUpperCase(), 'set:phone_control': hasNativeBridge ? 'ANDROID' : undefined, 'set:chats_memory': String(chatCount), 'set:premium': premiumValue, 'set:app_update': updateBadge || undefined }}
+            />
             {/* 🔒 Dec 2 2026 22:06 (owner): the update message, last of all */}
             <UpdateNotice />
           </div>

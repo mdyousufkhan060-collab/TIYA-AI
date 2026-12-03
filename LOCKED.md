@@ -373,3 +373,7 @@ Each feature lives in its own file, so changing one never breaks another.
 - public/demos/shopfoot.js: simple shop footer (footer logo + name, WhatsApp, mobile, 2 Gmails, official social logos, © + Made with ROSE). No payment logos. PC one long row.
 - public/demos/shopacct.js: HELP CENTER (guest 6 boxes; signed in +Return order, My reviews; 8th NEED HELP opens #/account/support with chat · WhatsApp · call — numbers only there) · TOP QUESTIONS at the END of the account page; every help page has a ‹ back link.
 - StorePanel CompanyTab: three logos MAIN / FOOTER / PRINT (stores.logo_url, logo_footer_url, logo_print_url), auto-saved; print.js + storePrint.ts use PRINT then MAIN.
+
+## Dec 3 2026 3:00 PM — owner OK (pink demo)
+- src/components/desktop/PinkMenu.tsx: MY ROSE panel look (phone Settings + PC left menu): MY SHOP (shop owners, Open shop ↗) · HOME (business, today's shop numbers) · PC · ROSE (always open) · BUSINESS · ADMIN · SUPPORT · POLICY · PLAN. Navy cards, pink values, no numbers, no side line; sub-bars open right under, same size. Replaces the phone STORE ADMIN button.
+- index.css .pk-zone: every inner ROSE settings bar in the same navy/pink look (not the ☀️ light mode, not website/shop/admin pages).
