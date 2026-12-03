@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!--
+  LOCKED (owner MD YOUSUF KHAN OK, Dec 3 2026 9:32 AM): the ROSE bubble on the PC (ROSE Windows app window "bubble").
+  While a waz / song / video plays, ROSE is a small round bubble on top of every window. Drag it anywhere; tap it →
+  কথা বলো · বন্ধ করো · অন্য ওয়াজ / গান · ROSE হোম · পিসির হোম. Commands: bubble_action in desktop/src-tauri/src/main.rs.
+-->
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ROSE</title>
+<style>
+  html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-family:system-ui,"Segoe UI",sans-serif;user-select:none}
+  #ball{position:fixed;right:14px;bottom:14px;width:62px;height:62px;border-radius:50%;border:3px solid #f9a8d4;
+    background:#be185d url('/agents/rose.png?v=4') center/cover;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
+  #ball.pulse{animation:p 1.6s infinite}
+  @keyframes p{0%,100%{box-shadow:0 0 0 0 rgba(236,72,153,.55)}50%{box-shadow:0 0 0 10px rgba(236,72,153,0)}}
+  #menu{position:fixed;right:14px;bottom:86px;width:196px;background:#0f172a;border:1px solid rgba(255,255,255,.14);
+    border-radius:14px;padding:6px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+  #menu.open{display:block}
+  #menu button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;color:#fff;
+    font-size:14px;font-weight:700;padding:10px 10px;border-radius:9px;text-align:left;cursor:pointer}
+  #menu button:hover{background:rgba(255,255,255,.08)}
+</style>
+</head>
+<body>
+  <div id="menu">
+    <button data-k="talk">🎤 কথা বলো</button>
+    <button data-k="stop">⏯ বন্ধ / চালু করো</button>
+    <button data-k="next">⏭ অন্য ওয়াজ / গান</button>
+    <button data-k="home">🌹 ROSE হোম</button>
+    <button data-k="desktop">🖥 পিসির হোম</button>
+  </div>
+  <div id="ball" class="pulse" title="ROSE"></div>
+<script>
+  (function () {
+    var T = window.__TAURI__ || {};
+    var invoke = function (c, a) { try { return T.core.invoke(c, a || {}); } catch (e) { return Promise.resolve(); } };
+    var ball = document.getElementById('ball');
+    var menu = document.getElementById('menu');
+    // drag the bubble anywhere: press and move = drag; a short tap = open the menu
+    var down = null;
+    ball.addEventListener('mousedown', function (e) { down = { x: e.screenX, y: e.screenY }; });
+    ball.addEventListener('mousemove', function (e) {
+      if (!down) return;
+      if (Math.abs(e.screenX - down.x) + Math.abs(e.screenY - down.y) > 6) {
+        down = null;
+        try { T.window.getCurrentWindow().startDragging(); } catch (err) { /* old app */ }
+      }
+    });
+    ball.addEventListener('mouseup', function () {
+      if (!down) return;
+      down = null;
+      menu.classList.toggle('open');
+    });
+    menu.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      var k = b.getAttribute('data-k');
+      if (k !== 'stop' && k !== 'next') menu.classList.remove('open');
+      invoke('bubble_action', { kind: k });
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') menu.classList.remove('open'); });
+  })();
+</script>
+</body>
+</html>

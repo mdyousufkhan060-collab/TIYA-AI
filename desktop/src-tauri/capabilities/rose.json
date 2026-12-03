@@ -1,8 +1,9 @@
 {
   "identifier": "rose-site",
-  "description": "myrosebd.com may ask the app whether PC control is on and pair the built-in helper. Nothing else.",
+  "description": "myrosebd.com may ask the app whether PC control is on, pair the built-in helper, and show the ROSE bubble. Nothing else.",
   "windows": [
-    "main"
+    "main",
+    "bubble"
   ],
   "remote": {
     "urls": [
@@ -18,6 +19,9 @@
     "allow-fg-window",
     "allow-care-show",
     "allow-care-shutdown",
-    "allow-win-min"
+    "allow-win-min",
+    "allow-bubble-show",
+    "allow-bubble-action",
+    "core:window:allow-start-dragging"
   ]
 }

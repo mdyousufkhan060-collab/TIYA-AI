@@ -177,7 +177,7 @@ fn app_target(name: &str) -> String {
 }
 
 #[cfg(windows)]
-mod win {
+pub(crate) mod win {
     #[link(name = "user32")]
     extern "system" {
         pub fn keybd_event(vk: u8, scan: u8, flags: u32, extra: usize);
@@ -221,6 +221,15 @@ mod win {
         }
         false
     }
+    /// Dec 3 2026 (owner): ROSE bubble › PC HOME = Win+D (show the desktop)
+    pub fn win_d() {
+        unsafe {
+            keybd_event(0x5B, 0, 0, 0);
+            keybd_event(0x44, 0, 0, 0);
+            keybd_event(0x44, 0, 2, 0);
+            keybd_event(0x5B, 0, 2, 0);
+        }
+    }
     pub fn tap(vk: u8, times: u32) {
         for _ in 0..times {
             unsafe {
@@ -231,7 +240,8 @@ mod win {
     }
 }
 #[cfg(not(windows))]
-mod win {
+pub(crate) mod win {
+    pub fn win_d() {}
     pub fn tap(_vk: u8, _times: u32) {}
     pub fn focus_title(_n: &str, _b: impl Fn(&str) -> bool) -> bool { false }
 }

@@ -313,3 +313,10 @@ Each feature lives in its own file, so changing one never breaks another.
 - Dec 3 9:15 AM (owner): live words while he talks only on own free keys; Premium shows his words once at the end (saves server cost).
 - Dec 3 9:20 AM (owner OK): Premium cost logging — tiya-premium (v36) + rose-stt (v2) write every call to api_usage_logs (user, kind, model, tokens/chars/seconds, estimated USD). Admin COST & PROFIT page: mockup first.
 - Dec 3 9:26 AM (owner OK): COST & PROFIT section under the keys in Admin › AI Key & Billing (AdminCostProfit.tsx, RPC admin_cost_profit).
+
+## Dec 3 2026 9:32 AM — PC: Gmail chooser + ROSE BUBBLE (owner OK, LOCKED)
+- pcAgent.ts profilePicker: Chrome "Who's using Chrome?" / Google "Choose an account" → ROSE lists the Gmails and asks;
+  pcRoute keeps the job (3 min) and runs it with the one he names (name or number). Tool param `profile`.
+- Bubble: desktop app window "bubble" (public/pc-bubble.html), commands bubble_show / bubble_action
+  (talk · stop/play · next · ROSE home · PC home = Win+D). After a finished media job (waz/song/video) ROSE becomes the
+  bubble instead of jumping in front (lib/pcBubble.ts). Questions / failures still bring ROSE back. Desktop 1.2.0.

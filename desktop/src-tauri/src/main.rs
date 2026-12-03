@@ -8,7 +8,7 @@ use std::path::PathBuf;
 use std::process::Command;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
+use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
 mod helper;
 
@@ -121,7 +121,38 @@ fn just_booted() -> bool {
     false
 }
 
+// ---- ROSE BUBBLE (owner OK, Dec 3 2026 9:32 AM): while a waz / song / video plays, ROSE steps aside into a small round
+// bubble that stays on top of every window (drag it anywhere). Tap → TALK · STOP · NEXT · ROSE HOME · PC HOME. Locked.
+#[tauri::command]
+fn bubble_show(app: AppHandle) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.minimize();
+    }
+    if let Some(b) = app.get_webview_window("bubble") {
+        let _ = b.show();
+        let _ = b.set_always_on_top(true);
+    }
+}
+
+#[tauri::command]
+fn bubble_action(app: AppHandle, kind: String) {
+    match kind.as_str() {
+        "stop" => helper::win::tap(0xB3, 1), // media play / pause
+        "next" => helper::win::tap(0xB0, 1), // media next
+        "desktop" => helper::win::win_d(),
+        "home" => show(&app),
+        "talk" => {
+            show(&app);
+            let _ = app.emit_to("main", "rose-bubble", "talk");
+        }
+        _ => {}
+    }
+}
+
 fn show(app: &AppHandle) {
+    if let Some(b) = app.get_webview_window("bubble") {
+        let _ = b.hide();
+    }
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.show();
         let _ = w.unminimize();
@@ -132,7 +163,7 @@ fn show(app: &AppHandle) {
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show(app)))
-        .invoke_handler(tauri::generate_handler![helper_status, helper_pair, open_external, fg_window, care_show, care_shutdown, win_min])
+        .invoke_handler(tauri::generate_handler![helper_status, helper_pair, open_external, fg_window, care_show, care_shutdown, win_min, bubble_show, bubble_action])
         .setup(|app| {
             let h = app.handle().clone();
             WebviewWindowBuilder::new(app, "main", WebviewUrl::External("https://www.myrosebd.com/app".parse().unwrap()))
@@ -142,6 +173,29 @@ fn main() {
                 .center()
                 .initialization_script(LINKS_JS)
                 .build()?;
+            // the ROSE bubble window: hidden until a waz / song / video plays (bubble_show)
+            let (bw, bh) = (230.0, 300.0);
+            let mut bx = 0.0;
+            let mut by = 0.0;
+            if let Ok(Some(m)) = h.primary_monitor() {
+                let sf = m.scale_factor();
+                let sz = m.size();
+                bx = sz.width as f64 / sf - bw - 16.0;
+                by = sz.height as f64 / sf - bh - 60.0;
+            }
+            let _ = WebviewWindowBuilder::new(app, "bubble", WebviewUrl::External("https://www.myrosebd.com/pc-bubble.html".parse().unwrap()))
+                .title("ROSE")
+                .inner_size(bw, bh)
+                .position(bx, by)
+                .decorations(false)
+                .transparent(true)
+                .shadow(false)
+                .always_on_top(true)
+                .skip_taskbar(true)
+                .resizable(false)
+                .focused(false)
+                .visible(false)
+                .build();
             // tray: Open ROSE / Quit
             let open = MenuItem::with_id(app, "open", "Open ROSE", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;

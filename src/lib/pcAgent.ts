@@ -9,6 +9,7 @@ import { supabase } from './supabase';
 import { askPool } from './aiPool';
 import { generateContent, pickChatModels, responseText, groqChat, getGroqKey } from './geminiRest';
 import { loadSettings } from '../utils/storage';
+import { afterPcJob } from './pcBubble';
 
 // Dec 2 2026 20:50: the server pool needs Premium (402), so ROSE thinks with the user's own Gemini key first, then Groq, then the pool.
 async function think(sys: string, user: string): Promise<string> {
@@ -42,6 +43,7 @@ export function buildPcAgentTool(): Record<string, unknown> {
       properties: {
         task: { type: 'STRING', description: 'The whole job in his words' },
         confirmed: { type: 'BOOLEAN', description: 'true ONLY after he said yes to sending / posting / paying / deleting / closing' },
+        profile: { type: 'STRING', description: 'The Chrome profile / Gmail name HE chose after ROSE asked "কোন Gmail-এ চালাব?" (only then)' },
       },
       required: ['task'],
     },
@@ -77,6 +79,21 @@ Reply with ONE JSON object only, no other text:
 Rules: if the open window is ROSE itself, first open or focus the app the job needs; prefer open_url for websites; use "type" with i of the box; never touch bank, bKash, Nagad, password or payment screens;
 if the next step would send, post, pay, buy, delete or close something and the job was not confirmed, reply {"do":"ask","say":"short Bengali question"}.`;
 
+const PICKER = /who'?s using chrome|choose a profile|choose an account|select an account|কে chrome|কে ক্রোম|প্রোফাইল বেছে|অ্যাকাউন্ট বেছে|একটি অ্যাকাউন্ট বেছে/i;
+const NOT_PROFILE = /^(add|guest|manage|use another|another account|sign in|create|remove|close|minimize|maximize|restore|search|settings|more|learn|help|privacy|terms|english|বন্ধ|যোগ|অতিথি|ম্যানেজ|অন্য অ্যাকাউন্ট|সাইন ইন)/i;
+/** the Chrome profile picker or Google account chooser on screen → its profiles (index + name), else null */
+function profilePicker(title: string, els: Array<{ i: number; type: string; name: string }>): Array<{ i: number; name: string }> | null {
+  const all = `${title}\n${els.map((e) => e.name).join('\n')}`;
+  if (!PICKER.test(all)) return null;
+  const seen = new Set<string>();
+  const list = els
+    .filter((e) => /button|listitem|hyperlink|link|item/i.test(e.type) && e.name && e.name.length > 1 && e.name.length < 80 && !NOT_PROFILE.test(e.name.trim()) && !PICKER.test(e.name))
+    .filter((e) => { const k = e.name.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })
+    .slice(0, 8)
+    .map((e) => ({ i: e.i, name: e.name.replace(/\s+/g, ' ').trim() }));
+  return list.length ? list : null;
+}
+
 function parse(t: string): any {
   const m = String(t || '').match(/\{[\s\S]*\}/);
   try { return m ? JSON.parse(m[0]) : null; } catch { return null; }
@@ -93,6 +110,7 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
     if (!pc) return { ok: false, instruction: 'Say ROSE is not running on his PC right now; he should open the ROSE app on the computer (or the ROSE Helper).' };
     const yes = args?.confirmed === true;
     const done: string[] = [];
+    let okDone = false; // only a finished job may leave ROSE as the bubble; a question brings her back to answer
     // Dec 2 2026 23:01 (owner test): in the ROSE Windows app, ROSE steps aside while she works (else she sees only herself)
     const tauri = (window as unknown as { __TAURI__?: { core?: { invoke: (c: string) => Promise<unknown> } } }).__TAURI__?.core;
     if (tauri) { await tauri.invoke('win_min').catch(() => undefined); await new Promise((s) => setTimeout(s, 500)); }
@@ -101,10 +119,25 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
       const scr = await run(uid, pc.id, { type: 'read_screen', payload: {} });
       if (scr.status !== 'done') return { ok: false, result: scr.text, instruction: 'Say in one short Bengali line that the PC could not be read.' };
       const els = (Array.isArray(scr.result?.elements) ? scr.result.elements : []) as Array<{ i: number; type: string; name: string; value?: string }>;
+      // 🔒 Dec 3 2026 (owner): Chrome asks "Who's using Chrome?" / Google "Choose an account" → ROSE never picks one
+      // herself: she says the names and asks which Gmail; with his choice (profile) she clicks exactly that one
+      const pick = profilePicker(String(scr.result?.title || ''), els);
+      if (pick) {
+        const want = String(args?.profile || '').trim().toLowerCase();
+        const hit = want ? pick.find((o) => o.name.toLowerCase().includes(want) || want.includes(o.name.toLowerCase().split(/[\s@]/)[0])) : undefined;
+        if (!hit && pick.length > 1) {
+          return { ok: false, needs_choice: true, options: pick.map((o) => o.name), steps: done, question: `বস, আপনার এখানে কয়েকটা Gmail আছে: ${pick.map((o, n) => `${n + 1}. ${o.name}`).join(', ')}। কোনটায় চালাব?`, instruction: 'Ask him exactly this question. When he names one, call pc_task again with the same task and profile = the name he chose.' };
+        }
+        const one = hit || pick[0];
+        const r = await run(uid, pc.id, { type: 'click', payload: { i: one.i } });
+        done.push(`profile "${one.name}" → ${r.text}`);
+        await new Promise((w) => setTimeout(w, 2500));
+        continue;
+      }
       const view = `WINDOW: ${scr.result?.title || ''}\n` + els.map((e) => `[${e.i}] ${e.type} "${e.name}"${e.value ? ' =' + e.value : ''}`).join('\n');
       const a = parse(await think(SYS, `JOB: ${task}\nCONFIRMED: ${yes ? 'yes' : 'no'}\nDONE SO FAR:\n${done.join('\n') || '(nothing)'}\n\n${view}`));
       if (!a || !a.do) return { ok: false, steps: done, instruction: 'Say in one short Bengali line that ROSE got stuck on the PC.' };
-      if (a.do === 'done') return { ok: true, steps: done, result: a.say || 'কাজ শেষ', instruction: 'Say the result in one short Bengali line.' };
+      if (a.do === 'done') { okDone = true; return { ok: true, steps: done, result: a.say || 'কাজ শেষ', instruction: 'Say the result in one short Bengali line.' }; }
       if (a.do === 'stop') return { ok: false, steps: done, result: a.say, instruction: 'Say this in one short Bengali line.' };
       if (a.do === 'ask') return { ok: false, needs_yes: true, steps: done, question: a.say, instruction: 'Ask him this question; call pc_task again with confirmed=true only if he says yes.' };
       const map: Record<string, Job> = {
@@ -128,7 +161,8 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
     }
     return { ok: false, steps: done, instruction: 'Say ROSE did 12 steps but the job may not be finished; ask him to check the PC.' };
     } finally {
-      if (tauri) void tauri.invoke('care_show').catch(() => undefined);
+      // Dec 3 2026 (owner): a waz / song / video keeps playing in front; ROSE waits as the small bubble (pcBubble.ts)
+      if (tauri) { if (okDone) afterPcJob(task); else void tauri.invoke('care_show').catch(() => undefined); }
     }
   } catch (e) {
     return { ok: false, error: String((e as Error)?.message || e).slice(0, 200) };

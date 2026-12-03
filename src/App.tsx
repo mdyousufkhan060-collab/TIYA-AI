@@ -97,6 +97,7 @@ import { WorkspacePage } from './components/workspace/WorkspacePage';
 import { getSpeechRecognitionLang } from './utils/transcriptBuffer';
 import { PcControlPage } from './components/desktop/PcControl';
 import { DesktopAllow } from './components/desktop/DesktopAllow';
+import { startBubbleBridge } from './lib/pcBubble';
 import { PcCare } from './components/desktop/PcCare';
 import { SmartCarePage } from './components/settings/SmartCarePage';
 import { startCareSync } from './lib/smartCare';
@@ -740,10 +741,14 @@ export default function App() {
     };
     window.addEventListener('rose-call-started', onStart);
     window.addEventListener('rose-call-ended', onEnd);
+    // Dec 3 2026 (owner OK): the PC ROSE bubble's "কথা বলো" opens ROSE and starts listening (lib/pcBubble.ts)
+    startBubbleBridge();
+    window.addEventListener('rose-bubble-talk', onEnd);
     return () => {
       window.clearTimeout(t);
       window.removeEventListener('rose-call-started', onStart);
       window.removeEventListener('rose-call-ended', onEnd);
+      window.removeEventListener('rose-bubble-talk', onEnd);
     };
   }, [stopVoice, toggleVoice, navigateTo]);
 
