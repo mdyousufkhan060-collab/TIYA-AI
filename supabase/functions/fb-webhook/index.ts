@@ -9,6 +9,7 @@
 // Uses the admin's AI keys (ai_server_keys) and each owner's ROSE Premium (premium_consume). Never spends money.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
+import { roseMail } from "../_shared/roseMail.ts";
 
 const G = "https://graph.facebook.com/v25.0";
 const GEMINI = "https://generativelanguage.googleapis.com/v1beta";
@@ -106,22 +107,15 @@ async function mail(to: string, subject: string, html: string, text: string) {
   try { await client.send({ from: `ROSE <${from}>`, to, subject, content: text, html }); return true; } catch { return false; } finally { try { await client.close(); } catch { /* ignore */ } }
 }
 function askMail(shop: string, who: string, said: string, note: string, yes: string, no: string, link: string) {
-  return `<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;background:#030814;font-family:Segoe UI,Roboto,Arial,sans-serif;color:#e2e8f0;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 0;"><tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#06101D;border:1px solid #f59e0b;border-radius:16px;">
-<tr><td style="padding:22px 26px 4px;text-align:center;"><div style="font-size:24px;letter-spacing:10px;color:#fff;padding-left:10px;">ROSE</div>
-<div style="font-size:10px;letter-spacing:4px;color:#fbbf24;">PAGE INBOX · NEEDS YOU</div></td></tr>
-<tr><td style="padding:16px 26px 0;">
-<p style="font-size:16px;font-weight:700;color:#fff;margin:0 0 8px;">${esc(shop)}: ${esc(who)} লিখেছেন</p>
-<div style="background:#0a1626;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.7;">“${esc(said)}”</div>
-<p style="font-size:14px;line-height:1.7;color:#fde68a;margin:12px 0 0;">${esc(note)}</p></td></tr>
-<tr><td align="center" style="padding:18px 26px 6px;">
-<a href="${yes}" style="display:inline-block;background:#10b981;color:#fff;font-weight:800;font-size:14px;text-decoration:none;padding:13px 24px;border-radius:10px;margin:4px;">✔ YES</a>
-<a href="${no}" style="display:inline-block;background:#e11d48;color:#fff;font-weight:800;font-size:14px;text-decoration:none;padding:13px 24px;border-radius:10px;margin:4px;">✖ NO</a></td></tr>
-<tr><td style="padding:8px 26px 22px;text-align:center;font-size:12px;line-height:1.7;color:#64748b;">YES বা NO চাপলে মিরা নিজেই কমেন্টের উত্তর দিয়ে দেবে।<br>
-<a href="${link}" style="color:#7dd3fc;">কমেন্টটা দেখুন</a> · ROSE › WORKSPACE › PAGE INBOX থেকেও নিজের উত্তর লিখতে পারেন।</td></tr>
-</table></td></tr></table></body></html>`;
+  // Dec 3 2026 (owner OK): the one ROSE email design (_shared/roseMail.ts)
+  return roseMail({
+    tag: "ADMIN ALERT · PAGE INBOX", hello: `Hello ${shop}`, title: `${who} লিখেছেন — আপনার হ্যাঁ / না লাগবে`,
+    rows: [["From", `${who} · Facebook`], ["Message", `“${said}”`], ["ROSE says", note], ["Time", new Date().toLocaleString("en-GB", { timeZone: "Asia/Dhaka", dateStyle: "medium", timeStyle: "short" })]],
+    yes, no,
+    steps: [["Facebook · short reply", true], ["Price checked", true], ["Your answer", false]],
+    primary: { label: "💬 See the comment", url: link },
+    note: "YES বা NO চাপলে মিরা নিজেই কমেন্টের উত্তর দিয়ে দেবে। ROSE › WORKSPACE › PAGE INBOX থেকেও নিজের উত্তর লিখতে পারেন।",
+  });
 }
 
 async function businessData(bid: string) {
