@@ -91,13 +91,49 @@ export default function StartStorePage() {
     await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/start?d=${encodeURIComponent(key)}` } });
   };
 
-  const create = async () => {
+  // Dec 3 2026 5:30 PM (owner OK, mockup): from a demo's "Use this design" — no design list again; Google, or no Google:
+  // Gmail + password + shop details on the same page, then the store opens at once (10-day free trial)
+  const fromDemo = Boolean(qs.get('d'));
+  const [pw, setPw] = useState('');
+  const [mail, setMail] = useState('');
+  const [showPlans, setShowPlans] = useState(false);
+  const direct = async () => {
+    setMsg('');
+    const em = mail.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em)) return setMsg('Write a correct Gmail.');
+    if (pw.length < 6) return setMsg('Password: at least 6 letters or numbers.');
+    if (f.name.trim().length < 3) return setMsg('Write the company name (3+ letters).');
+    if (!phoneOk(f.whatsapp)) return setMsg('Phone / WhatsApp number must be 11 digits (01XXXXXXXXX).');
+    setBusy(true);
+    try {
+      let { data, error } = await supabase.auth.signUp({ email: em, password: pw, options: { emailRedirectTo: `${window.location.origin}/start?d=${encodeURIComponent(key)}` } });
+      if (error && /registered|exists/i.test(error.message)) {
+        const r = await supabase.auth.signInWithPassword({ email: em, password: pw });
+        if (r.error) throw new Error('This Gmail already has an account. Write its password, or use Continue with Google.');
+        data = { user: r.data.user, session: r.data.session } as typeof data;
+        error = null;
+      }
+      if (error) throw new Error(error.message);
+      if (!data.session) {
+        setBusy(false);
+        return setMsg('We sent a link to ' + em + '. Open your Gmail, tap the link, and you come back here — then tap START once more.');
+      }
+      setEmail(em);
+      setBusy(false);
+      await create(em);
+    } catch (e) {
+      setBusy(false);
+      setMsg(e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  const create = async (emailOverride?: string) => {
     setMsg('');
     const slug = slugify(f.slug || f.name);
     if (!d) return setMsg('Choose a design first.');
     if (f.name.trim().length < 3) return setMsg('Write the company name (3+ letters).');
     if (slug.length < 3 || RESERVED_SLUGS.includes(slug)) return setMsg('This web address is not allowed. Choose another.');
-    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(f.email || email || '')) return setMsg('Sign in with your Gmail first.');
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(emailOverride || f.email || email || '')) return setMsg('Sign in with your Gmail first.');
     if (!phoneOk(f.whatsapp)) return setMsg('Phone / WhatsApp number must be 11 digits (01XXXXXXXXX).');
     setBusy(true);
     try {
@@ -122,7 +158,7 @@ export default function StartStorePage() {
         .from('stores')
         .insert({
           slug, template: key, name: f.name.trim(), name_bn: f.nameBn.trim(), tagline: d.tagline, logo: d.logo, color: d.color, accent: d.accent,
-          city: f.city.trim(), phone: f.whatsapp, whatsapp: f.whatsapp, phone2: '', email: (f.email || email || '').trim(), email2: '',
+          city: f.city.trim(), phone: f.whatsapp, whatsapp: f.whatsapp, phone2: '', email: (emailOverride || f.email || email || '').trim(), email2: '',
           address: f.address.trim(), banners: d.banners, trust: d.trust, note: d.note, published: true,
         })
         .select('id, slug')
@@ -325,6 +361,73 @@ export default function StartStorePage() {
   const ok = (b: string, t: string) => (
     <li className="flex items-start gap-2.5 text-[13.5px] text-[#3b0a24]"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#dcfce7] text-[13px] font-extrabold text-[#16a34a] [border-radius:9999px]">✓</span><span><b>{b}</b> {t}</span></li>
   );
+  const inp = 'mt-1.5 block w-full border-[1.5px] border-[#f3b8cf] bg-white px-3 py-2.5 text-[14.5px] text-[#3b0a24] placeholder:text-[#b08a9c] focus:border-[#e5337f] focus:outline-none';
+  const lab = 'block text-[13px] font-bold text-[#6d0f3f]';
+  const shopFields = (
+    <>
+      <label className={lab}>Company name (English) *
+        <input className={inp} value={f.name} onChange={(e) => set('name', e.target.value)} placeholder="Rahim Fashion" /></label>
+      <div className="grid grid-cols-2 gap-2.5">
+        <label className={lab}>Phone / WhatsApp *
+          <input className={inp} value={f.whatsapp} onChange={(e) => set('whatsapp', e.target.value.replace(/\D/g, '').slice(0, 11))} inputMode="numeric" placeholder="01XXXXXXXXX" /></label>
+        <label className={lab}>District *
+          <select className={inp} value={DISTRICTS.includes(f.city) ? f.city : 'Dhaka'} onChange={(e) => set('city', e.target.value)}>
+            {DISTRICTS.map((x) => <option key={x} value={x}>{x}</option>)}
+          </select></label>
+      </div>
+      <label className={lab}>Address <span className="font-normal text-[#6b5160]">(optional)</span>
+        <input className={inp} value={f.address} onChange={(e) => set('address', e.target.value)} placeholder="House, road, area" /></label>
+      <label className={lab}>Web address
+        <span className="flex items-center gap-1.5"><input className={inp} value={f.slug || slugify(f.name)} onChange={(e) => set('slug', slugify(e.target.value))} placeholder="rahim-fashion" /><span className="mt-1.5 shrink-0 text-[12.5px] text-[#6b5160]">.myrosebd.com</span></span></label>
+    </>
+  );
+  // the chosen design, big, with বদলান (back to all demos)
+  const chosenCard = d && (
+    <div className="border-[1.5px] border-[#f3b8cf] bg-white" data-testid="start-chosen">
+      {photo(d) ? <img src={photo(d)} alt={d.name} className="aspect-[16/9] w-full object-cover lg:aspect-[16/10]" /> : null}
+      <div className="flex items-center gap-2.5 px-3.5 py-3">
+        {icon(key)}
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[17px] font-extrabold text-[#6d0f3f]">{d.name}</p>
+          <p className="truncate text-[13px] text-[#6b5160]">{d.type}{d.tagline ? ` · ${d.tagline}` : ''}</p>
+        </div>
+        <a href="/demos" className="shrink-0 text-[13px] font-extrabold text-[#e5337f]">বদলান</a>
+      </div>
+      <div className="flex gap-3 border-t border-dashed border-[#f3b8cf] px-3.5 py-2.5 text-[12.5px] font-semibold">
+        <a href={`/demos/store.html?s=${key}`} target="_blank" rel="noreferrer" className="text-[#e5337f] underline">Open demo ↗</a>
+        <span className="text-[#16a34a]">✓ ১০ দিন সম্পূর্ণ ফ্রি</span>
+      </div>
+    </div>
+  );
+  if (!email && fromDemo && d)
+    return shell(
+      <div className="mx-auto grid max-w-[1180px] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(380px,460px)] lg:items-start lg:gap-8" data-testid="start-from-demo">
+        <section className="space-y-3 lg:sticky lg:top-[18px]">
+          {chosenCard}
+          <div className={panel + ' space-y-3'}>
+            <p className="bg-[linear-gradient(120deg,#e5337f,#a3134f)] -m-[18px] mb-0 px-[18px] py-3 text-[17px] font-extrabold text-white lg:-m-[26px] lg:mb-0 lg:px-[26px]">আপনার দোকান খুলুন · ১০ দিন ফ্রি</p>
+            <button type="button" onClick={() => void google()} className="flex h-[56px] w-full items-center justify-center gap-3 border-[1.5px] border-[#e2d5db] bg-white text-[16px] font-bold text-[#222]" data-testid="start-google">
+              <img src="/brand/google.svg" alt="" className="h-6 w-6" onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')} /> Continue with Google
+            </button>
+            <p className="text-[12.5px] text-[#6b5160]">Google দিয়ে ঢুকলে শুধু দোকানের তথ্য দিতে হবে। আগে লগইন করা থাকলে নিজে থেকেই পরের ধাপে যাবেন।</p>
+          </div>
+        </section>
+        <section className={panel + ' space-y-2.5'} data-testid="start-direct">
+          <p className="text-center text-[13px] font-bold text-[#9b7b8a]">— অথবা Google ছাড়া —</p>
+          <label className={lab}>Gmail *
+            <input className={inp} type="email" autoComplete="email" value={mail} onChange={(e) => setMail(e.target.value)} placeholder="yourname@gmail.com" /></label>
+          <label className={lab}>Password * <span className="font-normal text-[#6b5160]">(ROSE অ্যাপে এটা দিয়ে লগইন করবেন)</span>
+            <input className={inp} type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="6+ letters or numbers" /></label>
+          {shopFields}
+          {msg && <p className="border-l-4 border-[#e5337f] bg-[#fde3ed] px-3 py-2 text-[13px] font-semibold text-[#b0205f]">{msg}</p>}
+          <button type="button" disabled={busy} onClick={() => void direct()} className={btnMain} data-testid="start-direct-go">
+            {busy && <Loader2 className="h-4 w-4 animate-spin" />} START 10-DAY FREE STORE
+          </button>
+          <p className="text-center text-[12px] text-[#6b5160]">লোগো, ব্যানার, আরও ফোন পরে Settings-এ · <a className="underline" href="/terms.html">Terms</a></p>
+        </section>
+      </div>,
+    );
+
   if (!email)
     return shell(
       twoCol(
@@ -376,11 +479,9 @@ export default function StartStorePage() {
       />,
     );
 
-  const inp = 'mt-1.5 block w-full border-[1.5px] border-[#f3b8cf] bg-white px-3 py-2.5 text-[14.5px] text-[#3b0a24] placeholder:text-[#b08a9c] focus:border-[#e5337f] focus:outline-none';
-  const lab = 'block text-[13px] font-bold text-[#6d0f3f]';
   return shell(
     twoCol(
-      <>
+      fromDemo && d ? <div className="lg:sticky lg:top-[18px]">{chosenCard}</div> : <>
         {step(1, 'Choose a design', 'ডিজাইন বাছুন')}
         {designs}
         {d && <a href={`/demos/store.html?s=${key}`} target="_blank" rel="noreferrer" className="mt-3 inline-block text-[14px] font-semibold text-[#e5337f] underline">See the {d.name} demo first ↗</a>}
@@ -414,7 +515,9 @@ export default function StartStorePage() {
           <input className={inp} value={f.address} onChange={(e) => set('address', e.target.value)} placeholder="House, road, area" /></label>
         <label className={lab}>Web address *
           <span className="flex items-center gap-1.5"><input className={inp} value={f.slug || slugify(f.name)} onChange={(e) => set('slug', slugify(e.target.value))} placeholder="rahim-fashion" /><span className="mt-1.5 shrink-0 text-[13px] font-normal text-[#6b5160]">.myrosebd.com</span></span></label>
-        {plans}
+        {fromDemo && !showPlans ? (
+          <button type="button" onClick={() => setShowPlans(true)} className="text-[12.5px] font-bold text-[#6d0f3f] underline">✓ 10-day free trial · অন্য প্ল্যান দেখুন ›</button>
+        ) : plans}
         <div className="space-y-1.5 pt-1">
           {msg && <p className="border-l-4 border-[#e5337f] bg-[#fde3ed] px-3 py-2 text-[13px] font-semibold text-[#b0205f]">{msg}</p>}
           <button type="button" disabled={busy || !d} onClick={() => void create()} className={btnMain}>

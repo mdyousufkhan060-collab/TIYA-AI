@@ -384,3 +384,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - DB: store_checkout_drafts + rpc save_checkout_draft (store.html saves a valid mobile + cart at checkout) → OrdersBoard ⏳ INCOMPLETE list (CALL / WhatsApp / REMOVE); an order from that phone removes it.
 - OrdersBoard.tsx: realtime list, chime + computer notification + NEW ORDER line, bulk CONFIRM/PACKED/DELIVERED/CANCEL, ⬇ CSV, 🔄 COURIER STATUS (Steadfast sync).
 - store-courier v14: action "sync" (Steadfast status → delivered/returned); COD = total − already paid.
+- Dec 3 2026 5:30 PM (owner OK, mockup): /start from a demo's "Use this design" — no design list again; chosen design card + Continue with Google, or no Google: Gmail + password + shop details on the same page (10-day trial opens at once). Signed in: chosen card + shop details; other plans behind a link. Direct /start keeps the design list.
