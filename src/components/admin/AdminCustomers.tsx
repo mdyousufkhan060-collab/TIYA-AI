@@ -7,6 +7,7 @@
  * price comes by itself (1 voice = 1.10 Tk, owner Dec 2). OPEN THEIR WEBSITE ADMIN / OPEN THEIR ROSE for support.
  * Search: Gmail, name, phone, order no, support ID, shop link. Server: admin_customers / admin_customer_switch.
  */
+import { PREMIUM_CHANGED } from '../../lib/premiumSwitch';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, Crown, Globe, Loader2, LogIn, Menu, Search, Sparkles, Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -408,8 +409,9 @@ const CustomerCard: React.FC<{
             chip={aiPaid ? (c.ai_paused ? 'PAUSED' : 'PREMIUM') : 'FREE KEY'} chipOn={aiPaid && !c.ai_paused}
             info={aiPaid ? `${c.voice_left} voice + ${c.text_left} text left${live(c.paid_until) ? ' · ends ' + day(c.paid_until) : ''}` : 'uses their own free Gemini / Groq key'}>
             <Line k="KEY" v={aiPaid ? 'ROSE server key (paid)' : 'Their own free key'} />
-            <Line k="SERVER GEMINI" v={c.ai_gemini ? 'ON' : 'OFF'} />
-            <Line k="SERVER GROQ" v={c.ai_groq ? 'ON' : 'OFF'} />
+            {/* Dec 3 2026 11:29 PM (owner): GEMINI and GROQ have their own switches here; OFF keeps the days and credits */}
+            <Line k="SERVER GEMINI" v={c.ai_gemini ? 'ON · voice + chat' : 'OFF'} right={<Switch on={!!c.ai_gemini} busy={busy === c.id + 'gemini'} onChange={(v) => void flipKey(c, 'ai_gemini', v)} testId="cust-gemini" />} />
+            <Line k="SERVER GROQ" v={c.ai_groq ? 'ON · fast chat' : 'OFF'} right={<Switch on={!!c.ai_groq} busy={busy === c.id + 'groq'} onChange={(v) => void flipKey(c, 'ai_groq', v)} testId="cust-groq" />} />
             <Line k="CREDITS" v={`${c.voice_left} voice · ${c.text_left} text`} to={aiPrev ? `${aiPrev.voice} voice · ${aiPrev.text} text` : undefined} />
             <Line k="PREMIUM ENDS" v={live(c.paid_until) ? `${day(c.paid_until)} · ${daysLeft(c.paid_until)} days left` : '—'} to={aiPrev ? `${day(aiPrev.ends)} · ${daysLeft(aiPrev.ends)} days left` : undefined} />
             {aiPrev && <Line k="PRICE" v="—" to={`${aiPrev.price} Tk`} />}
@@ -455,6 +457,16 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
     const { data, error } = await supabase.rpc('admin_customer_switch', { p_user: c.id, p_part: part, p_on: on });
     setBusy('');
     if (error || (data as { ok?: boolean })?.ok === false) return setMsg(error?.message || (data as { message?: string }).message || 'Failed');
+    void load(q);
+  };
+  // Dec 3 2026 11:29 PM (owner): SERVER GEMINI / GROQ for one Gmail; OFF keeps its days and credits
+  const flipKey = async (c: Cust, col: 'ai_gemini' | 'ai_groq', on: boolean) => {
+    if (!on && !await askYes(`Turn OFF SERVER ${col === 'ai_gemini' ? 'GEMINI (voice)' : 'GROQ'} for ${c.email}? Days and credits stay.`)) return;
+    setBusy(c.id + (col === 'ai_gemini' ? 'gemini' : 'groq'));
+    const { error } = await supabase.from('profiles').update({ [col]: on }).eq('id', c.id);
+    setBusy('');
+    if (error) return setMsg(error.message);
+    window.dispatchEvent(new Event(PREMIUM_CHANGED));
     void load(q);
   };
   const giveYear = async (c: Cust) => {
