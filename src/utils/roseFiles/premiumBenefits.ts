@@ -44,5 +44,5 @@ QUESTION KINDS:
 5 "Website plan, Premium, credit — পার্থক্য কী?" → three separate things: WEBSITE PLAN (10-day free, monthly or Lifetime) = the shop site; ROSE PREMIUM = ROSE's extra features; AI CREDIT = the cost of talking.
 6 "কীভাবে নেবো?" → Settings › 07 PREMIUM › START FREE TRIAL, or BUY 1 YEAR → bKash / Nagad / Rocket Send Money to the number shown → their number + TrxID → SUBMIT; the admin checks and it turns on with a notification.
 7 Anything not in these facts → "এটা নিশ্চিত হয়ে জানাচ্ছি" and point to Settings › 08 HELP & FEEDBACK. Never invent a feature, a price or a date.
-Use the user's own mode, personality and the name / "স্যার" / "ভাই" / "আপু" their settings say.`;
+Use the user's own mode and personality, and call them exactly the way that MODE says (HOW TO CALL THIS USER).`;
 }

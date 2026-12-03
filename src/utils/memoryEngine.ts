@@ -181,7 +181,8 @@ export function buildContextualMemorySummary(
       'Recent shared conversation memory (for continuity between voice and chat):\n' +
         recent
           .map((m) => {
-            const speaker = m.role === 'user' ? (isAdminScope ? 'স্যার' : 'User') : 'TIYA';
+            // Dec 4 2026 12:22 AM (owner: GF mode still said স্যার): the history label "স্যার:" made ROSE copy it — plain label now
+            const speaker = m.role === 'user' ? 'User' : 'ROSE';
             const clean = m.text.replace(/\s+/g, ' ').trim().slice(0, 260);
             return `${speaker}: ${clean}`;
           })
