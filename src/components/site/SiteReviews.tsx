@@ -59,7 +59,7 @@ export const SiteReviews: React.FC = () => {
 
   const signIn = async () => {
     window.sessionStorage.setItem('rose_review_open', '1');
-    await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/` } });
+    await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/`, queryParams: { prompt: 'select_account' } } });
   };
 
   const save = async () => {

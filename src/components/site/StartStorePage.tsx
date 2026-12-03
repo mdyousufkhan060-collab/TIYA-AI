@@ -93,7 +93,7 @@ export default function StartStorePage() {
   const google = async () => {
     if (key) localStorage.setItem(KEY, key);
     try { sessionStorage.setItem('rose_start_google', '1'); } catch { /* ignore */ }
-    await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/start?d=${encodeURIComponent(key)}` } });
+    await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/start?d=${encodeURIComponent(key)}`, queryParams: { prompt: 'select_account' } } });
   };
 
   // Dec 3 2026 5:30 PM (owner OK, mockup): from a demo's "Use this design" — no design list again; Google, or no Google:

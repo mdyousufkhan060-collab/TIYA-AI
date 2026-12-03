@@ -39,6 +39,8 @@ export const LoginScreen: React.FC = () => {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
+          // Dec 3 2026 7:51 PM (owner asked): always show Google's account list, never sign in the last Gmail by itself
+          queryParams: { prompt: 'select_account' },
           // ROSE Android app: Google sign-in runs in Chrome and comes back through com.myrosebd.rose://auth
           // Chrome shows a small ROSE page with an OPEN ROSE APP button (Chrome only opens the app after a tap)
           redirectTo: (window as any).TiyaNative ? 'https://www.myrosebd.com/app-return.html' : `${window.location.origin}/app${storeIntent() ? '?open=store' : ''}`,

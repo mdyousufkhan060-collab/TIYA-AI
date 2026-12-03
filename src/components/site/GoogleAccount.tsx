@@ -29,7 +29,8 @@ export function useGoogleUser(): GUser | undefined {
   return u;
 }
 
-export async function googleSignIn(back: string, chooseAccount = false) {
+// Dec 3 2026 7:51 PM (owner asked): the Google account list always shows (chooseAccount defaults to true)
+export async function googleSignIn(back: string, chooseAccount = true) {
   await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: { redirectTo: `${window.location.origin}${back}`, ...(chooseAccount ? { queryParams: { prompt: 'select_account' } } : {}) },
