@@ -180,7 +180,8 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
   const [tab, setTab] = useState<'home' | 'dashboard' | 'orders' | 'shield' | 'products' | 'categories' | 'design' | 'customers' | 'reviews' | 'payments' | 'delivery' | 'print' | 'seo' | 'domain' | 'staff' | 'rose' | 'plan' | 'company' | 'reports' | 'expenses' | 'pixels' | 'visitors' | 'chat' | 'autopilot' | 'offers' | 'create' | 'viewas' | 'mydetails' | 'support' | 'askrose'>((startTab || 'home') as 'home');
   const [roles, setRoles] = useState<Record<string, string>>({});
   // WEBSITE ADMIN look: light by default, the ☀️/🌙 button switches (kept on this device)
-  const [light, setLight] = useState(() => { try { return localStorage.getItem('rose_admin_theme') !== 'dark'; } catch { return true; } });
+  // Dec 3 2026 4:43 PM (owner): navy (dark) by default; ☀️ turns it white
+  const [light, setLight] = useState(() => { try { return localStorage.getItem('rose_admin_theme') === 'light'; } catch { return false; } });
   const flipTheme = () => setLight((v) => { try { localStorage.setItem('rose_admin_theme', v ? 'dark' : 'light'); } catch { /* ignore */ } return !v; });
   const [userName, setUserName] = useState('');
   const [addSignal, setAddSignal] = useState(0);
@@ -1823,8 +1824,8 @@ const AdminFrame: React.FC<{
             {endBars}
             <button type="button" onClick={() => pick('plan')} style={{ ...menuBtn, height: 'auto', flexDirection: 'column', padding: '10px 8px', borderLeft: '4px solid #059669' }}>
               <span style={{ fontSize: 18 }}>👑</span>
-              <span style={{ fontSize: 13, fontWeight: 800, color: '#fff' }}>Upgrade to Pro</span>
-              <span style={{ fontSize: 11, color: '#cbd5e1' }}>Unlock more features</span>
+              <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--mb-tx, #fff)' }}>Upgrade to Pro</span>
+              <span style={{ fontSize: 11, color: 'var(--mb-sub, #cbd5e1)' }}>Unlock more features</span>
               <span style={{ marginTop: 6, display: 'block', width: '100%', background: '#059669', color: '#fff', padding: '6px 0', fontSize: 12, fontWeight: 700 }}>Go Pro →</span>
             </button>
             <button type="button" onClick={() => { setOpen(false); onExit(); }} data-testid="admin-exit" style={menuBtn}>‹ Exit admin</button>
@@ -1873,7 +1874,7 @@ const AdminFrame: React.FC<{
             <div className="mb-2 flex items-center justify-between">
               {/* ☰ menu top: ROSE's own logo and name (the top bar keeps the shop's logo and name) */}
               {shopCard}
-              <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="grid h-9 w-9 shrink-0 place-items-center" style={{ color: '#fff' }}><X className="h-5 w-5" /></button>
+              <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="grid h-9 w-9 shrink-0 place-items-center" style={{ color: 'var(--mb-tx, #fff)' }}><X className="h-5 w-5" /></button>
             </div>
             {side}
           </div>

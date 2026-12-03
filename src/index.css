@@ -282,3 +282,27 @@ main.pc-admin-page{zoom:.88} /* its left margin is zoomed too: 503px x .88 = 442
 .dark .pk-zone:not(.adm-light .pk-zone) .rose-bar:not(.light-zone .rose-bar) .rb-ch{color:#94a3b8}
 .dark .pk-zone:not(.adm-light .pk-zone) .rose-grp .rg-tag{color:#fff;border-left-color:#ec4899}
 .dark .pk-zone:not(.adm-light .pk-zone) .rose-grp .rg-n{display:none}
+
+/* LOCKED (owner MD YOUSUF KHAN, Dec 3 2026 4:43 PM): WEBSITE ADMIN (demo, customer, ROSE) — dark = navy like the MY ROSE
+   panel; ☀️ light = white with dark writing. Menu bars read these vars (AdminMenuBars.tsx). */
+.rose-adm:not(.adm-light), .rose-adm:not(.adm-light) .adm-body, .rose-adm:not(.adm-light) .bg-\[\#05070B\] { background-color: #0b0f1c !important; }
+.rose-adm:not(.adm-light) .bg-\[\#0B0E14\] { background-color: #0d1222 !important; }
+.rose-adm:not(.adm-light) .bg-\[\#11151E\], .rose-adm:not(.adm-light) .bg-\[\#11151e\], .rose-adm:not(.adm-light) .bg-white { background-color: #141a2b !important; }
+.rose-adm:not(.adm-light) .border-white\/10, .rose-adm:not(.adm-light) .border-\[\#1e293b\] { border-color: #1f2740 !important; }
+.adm-light { --mb-menu: #f4f6f9; --mb-bg: #ffffff; --mb-on: #fdf2f8; --mb-bd: #e2e8f0; --mb-tx: #0f172a; --mb-sub: #475569; --mb-ic: #475569; --mb-nt: #be185d; --mb-nb: #fce7f3; --mb-tag: #db2777; --mb-ch: #94a3b8; }
+.adm-light .bg-\[\#141a2b\] { background-color: #ffffff !important; }
+.adm-light .border-\[\#1f2740\] { border-color: #e2e8f0 !important; }
+.adm-light .bg-\[\#2a1830\] { background-color: #fce7f3 !important; }
+.adm-light .text-pink-300 { color: #be185d !important; }
+/* MY ROSE panel in ☀️ light mode: white cards, dark writing */
+.adm-light .pk-cd { background: #fff; border-color: #e2e8f0; }
+.adm-light .pk-sh { color: #0f172a; }
+.adm-light .pk-r { color: #0f172a; border-top-color: #eef2f6; }
+.adm-light .pk-r:hover, .adm-light .pk-r.on { background: #fdf2f8; }
+.adm-light .pk-r.on b { color: #0f172a; }
+.adm-light .pk-r.d1 { background: #f8fafc; } .adm-light .pk-r.d2 { background: #f1f5f9; }
+.adm-light .pk-r .pk-i svg { stroke: #475569; }
+.adm-light .pk-r .pk-n { background: #fce7f3; color: #be185d; }
+.adm-light .pk-r em { color: #db2777; }
+.adm-light .pk-st div { background: #f1f5f9; } .adm-light .pk-st span { color: #0f172a; } .adm-light .pk-st small { color: #64748b; }
+.adm-light .pk-open { color: #be185d; }
