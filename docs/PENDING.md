@@ -92,7 +92,7 @@ Owner tested the PC app Dec 2 23:20: notepad / volume / Downloads / screenshot �
 4. Owner to test on PC (ROSE.exe — rename ROSE-new.exe): PC SMART CARE card, ROSE minimises during pc_task.
 5. Microsoft Store: certification result → upload desktop MSIX (Actions → ROSE Windows, version > Store's). Then Avast warnings go away (signed).
 6. Avast false-positive report (owner's name/email) — draft the text if he wants.
-7. Voice chat (Gemini Live path in clientApi sendTool) still lets the model decide PC jobs; pcRoute covers text chat and premium voice.
+7. ✅ Dec 3: Gemini Live voice — a PC job the model only talked about is run for real at turn end (clientApi turnHeard/turnPc → pcRoute).
 8. Earlier list still open: 4 how-to videos, WordPress/Shopify orders, bKash/Steadfast secrets (owner), FB ad runner, Play Store D-U-N-S, Gmail OTP via Hostinger SMTP (owner sets SMTP in Supabase), Messenger group link.
 
 ## ▶ HOW-TO VIDEO #5 (owner, Dec 3 2026 8:11 AM) — make later, with real screenshots, moving step by step
@@ -103,3 +103,6 @@ B. Outside shops (WordPress / Shopify / Wix): BUSINESS › 05 PAGE · TEAM · VI
    add site → copy the one-line code → paste in the site header → READ MY WEBSITE → SAVE FOR ROSE (re-read daily).
 WHY it matters (say it in the video): customers get the right price, stock, delivery and policy answers from ROSE
 24/7; nothing typed twice; one change in the shop reaches ROSE at once.
+C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO code (reads like a visitor) — the code
+   is only for visitor counts + Pixel/GA. WordPress/Shopify/Wix: owner adds our Gmail as a User/Staff (never his password),
+   removes it after. Hand-made sites: his developer pastes the one line, or the hosting file manager (cPanel/Hostinger).

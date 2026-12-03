@@ -753,6 +753,9 @@ export class LocalLiveSocket {
   private liveUserChunks: Int16Array[] = [];
   private liveUserSamples = 0;
   private liveUserText = '';
+  // Dec 3 2026 (owner list #7): his words of this live turn + whether the model called a PC tool in it
+  private turnHeard = '';
+  private turnPc = false;
   private systemInstruction = 'You are ROSE.';
   private turnHistory: Array<{ role: 'user' | 'assistant'; text: string }> = [];
   // Noise gate for live voice: quiet background between words is sent as silence,
@@ -1188,6 +1191,7 @@ export class LocalLiveSocket {
     const content = message.serverContent;
     if (content?.inputTranscription?.text) {
       this.liveUserText += content.inputTranscription.text;
+      this.turnHeard += content.inputTranscription.text;
       this.emit({ type: 'input_transcript', text: content.inputTranscription.text });
     }
     // Dec 2 2026 (owner: after Maps directions "ব্যাগে আসো" — ROSE said she came back but stayed in Maps): "come back"
@@ -1203,9 +1207,23 @@ export class LocalLiveSocket {
       this.liveUserChunks = [];
       this.liveUserSamples = 0;
       this.emit({ type: 'turn_complete' });
+      // 🔒 Dec 3 2026 (owner): a PC job said in LIVE voice that the model only TALKED about (no pc tool called) is run
+      // here for real (pcRoute.ts, same as text chat and premium voice), and ROSE then says the real result
+      const heard = this.turnHeard.trim();
+      const calledPc = this.turnPc;
+      this.turnHeard = '';
+      this.turnPc = false;
+      if (heard && !calledPc) {
+        void routePcMessage(heard).then((said) => {
+          if (said && this.session && !this.closedByClient) {
+            try { this.session.sendRealtimeInput({ text: `[App result, not his words] pc job "${heard}" was run on his computer → ${said}. Say this real result in one short line.` }); } catch { /* ignore */ }
+          }
+        }).catch(() => undefined);
+      }
     }
 
     for (const call of message.toolCall?.functionCalls ?? []) {
+      if (call.name === 'pc_control' || call.name === 'pc_task') this.turnPc = true;
       if (call.name === 'trigger_phone_action' && call.args) {
         const valid = validatePhoneAction(call.args);
         if (valid) {
