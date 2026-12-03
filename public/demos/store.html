@@ -637,6 +637,7 @@
 <script src="/demos/stores.js"></script>
 <script src="/demos/print.js"></script>
 <script src="/demos/studio.js"></script>
+<script src="/demos/catsplit.js"></script>
 <script src="/hscroll.js" defer></script>
 <script>
 var SB_URL = 'https://ukgwipazzjstjkdfaozg.supabase.co', SB_KEY = 'sb_publishable_CRMgURG899vqIqUIsADWgw_p90ZliES';
@@ -2192,7 +2193,8 @@ function start(S, P, liveId) {
     document.body.classList.toggle('pdpm', h.indexOf('/p/') === 0);
     document.body.classList.toggle('accm', h.indexOf('/account') === 0);
     if (h === '/' || h === '') html = home();
-    else if (h === '/categories') html = '<div class="head"><h3>All categories</h3></div>' + catTiles(false);
+    // Dec 3 2026 (owner OK): categories on the left, the chosen one's sub-categories and products on the right (catsplit.js)
+    else if (h === '/categories' || h.indexOf('/categories/') === 0) html = window.__catSplit ? window.__catSplit(S, P, card, esc, h.slice(12)) : '<div class="head"><h3>All categories</h3></div>' + catTiles(false);
     else if (h.indexOf('/c/') === 0) {
       var cp = h.slice(3).split('/'), cat = cp[0], sc = cp.slice(1).join('/'), subl = (S.subs || {})[cat] || [], so = subl.filter(function (x) { return x[0] === sc; })[0];
       var cb = so && so[2] ? so[2] : (S.categories.filter(function (c) { return c[0] === cat; })[0] || [])[2], ds = (S.catDesc || {})[sc ? cat + '/' + sc : cat];
