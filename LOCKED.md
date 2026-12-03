@@ -350,3 +350,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - PC folders & files the FAST way (lib/pcFiles.ts): one AI call → steps → ROSE app does them (no screen reading). Used by pcRoute and by pc_task (live voice). The see-think-click agent now stops after the same step 3 times in a row.
 - files.rs: Desktop / Documents found inside OneDrive too (his Desktop is there); helper open_folder uses it. (ROSE.exe 1.4.1)
 - Rocket number = 12 digits (11-digit mobile + check digit) accepted in PAYMENTS (StorePanel) and on every shop's checkout (public/demos/store.html); bKash / Nagad stay 11.
+- Dec 3 12:16 (owner OK): shop LOGO upload lives in MY DETAILS › SHOP DETAILS (CompanyTab, saved at once, REMOVE too); removed from 06 HOMEPAGE & DESIGN (DesignTab no longer writes logo_url). Same component for demo / customer / ROSE admins.
