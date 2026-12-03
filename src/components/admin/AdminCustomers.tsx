@@ -283,9 +283,9 @@ const MODES = ['personal', 'student', 'business'] as const;
 
 const CustomerCard: React.FC<{
   c: Cust; plans: Plan[]; isAdmin: boolean; open: boolean; onToggle: () => void; busy: string;
-  flip: (c: Cust, part: 'login' | 'credits' | 'website' | 'yearly', on: boolean) => Promise<void>; giveYear: (c: Cust) => Promise<void>; reload: () => void;
+  flip: (c: Cust, part: 'login' | 'credits' | 'website' | 'yearly', on: boolean) => Promise<void>; flipKey: (c: Cust, col: 'ai_gemini' | 'ai_groq', on: boolean) => Promise<void>; giveYear: (c: Cust) => Promise<void>; reload: () => void;
   onOpenStore: (id: string) => void; onOpenRose: (email: string) => void; onOpenWebsitePlans: () => void; onDeleted: (msg: string) => void;
-}> = ({ c, plans, isAdmin, open, onToggle, busy, flip, giveYear, reload, onOpenStore, onOpenRose, onOpenWebsitePlans, onDeleted }) => {
+}> = ({ c, plans, isAdmin, open, onToggle, busy, flip, flipKey, giveYear, reload, onOpenStore, onOpenRose, onOpenWebsitePlans, onDeleted }) => {
   const [menu, setMenu] = useState(false);
   const [delBusy, setDelBusy] = useState(false);
   const logo = c.business?.logo || c.stores[0]?.logo || c.avatar || '';
@@ -410,8 +410,8 @@ const CustomerCard: React.FC<{
             info={aiPaid ? `${c.voice_left} voice + ${c.text_left} text left${live(c.paid_until) ? ' · ends ' + day(c.paid_until) : ''}` : 'uses their own free Gemini / Groq key'}>
             <Line k="KEY" v={aiPaid ? 'ROSE server key (paid)' : 'Their own free key'} />
             {/* Dec 3 2026 11:29 PM (owner): GEMINI and GROQ have their own switches here; OFF keeps the days and credits */}
-            <Line k="SERVER GEMINI" v={c.ai_gemini ? 'ON · voice + chat' : 'OFF'} right={<Switch on={!!c.ai_gemini} busy={busy === c.id + 'gemini'} onChange={(v) => void flipKey(c, 'ai_gemini', v)} testId="cust-gemini" />} />
-            <Line k="SERVER GROQ" v={c.ai_groq ? 'ON · fast chat' : 'OFF'} right={<Switch on={!!c.ai_groq} busy={busy === c.id + 'groq'} onChange={(v) => void flipKey(c, 'ai_groq', v)} testId="cust-groq" />} />
+            <Line k="SERVER GEMINI" v="voice + chat" right={<Switch on={!!c.ai_gemini} busy={busy === c.id + 'gemini'} onChange={(v) => void flipKey(c, 'ai_gemini', v)} testId="cust-gemini" />} />
+            <Line k="SERVER GROQ" v="fast chat" right={<Switch on={!!c.ai_groq} busy={busy === c.id + 'groq'} onChange={(v) => void flipKey(c, 'ai_groq', v)} testId="cust-groq" />} />
             <Line k="CREDITS" v={`${c.voice_left} voice · ${c.text_left} text`} to={aiPrev ? `${aiPrev.voice} voice · ${aiPrev.text} text` : undefined} />
             <Line k="PREMIUM ENDS" v={live(c.paid_until) ? `${day(c.paid_until)} · ${daysLeft(c.paid_until)} days left` : '—'} to={aiPrev ? `${day(aiPrev.ends)} · ${daysLeft(aiPrev.ends)} days left` : undefined} />
             {aiPrev && <Line k="PRICE" v="—" to={`${aiPrev.price} Tk`} />}
@@ -463,9 +463,12 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
   const flipKey = async (c: Cust, col: 'ai_gemini' | 'ai_groq', on: boolean) => {
     if (!on && !await askYes(`Turn OFF SERVER ${col === 'ai_gemini' ? 'GEMINI (voice)' : 'GROQ'} for ${c.email}? Days and credits stay.`)) return;
     setBusy(c.id + (col === 'ai_gemini' ? 'gemini' : 'groq'));
-    const { error } = await supabase.from('profiles').update({ [col]: on }).eq('id', c.id);
+    // Dec 3 2026 11:52 PM (owner: "চাপ দিলে কিছুই হচ্ছে না"): the switch now really reaches the card, and a save that
+    // changed no row is shown as an error instead of silently doing nothing
+    const { data, error } = await supabase.from('profiles').update({ [col]: on }).eq('id', c.id).select('id');
     setBusy('');
     if (error) return setMsg(error.message);
+    if (!data || !data.length) return setMsg('Not saved: this Gmail could not be changed (admin login needed).');
     window.dispatchEvent(new Event(PREMIUM_CHANGED));
     void load(q);
   };
@@ -500,6 +503,7 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
           onToggle={() => setOpen(open === c.id ? '' : c.id)}
           busy={busy}
           flip={flip}
+          flipKey={flipKey}
           giveYear={giveYear}
           reload={() => void load(q)}
           onOpenStore={onOpenStore}

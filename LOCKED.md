@@ -398,3 +398,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - useTiyaLiveVoice: voice always uses FAST_LIVE_MODEL `gemini-3.8-live` (spare: 2.5 native audio). The Settings model pick / custom model / fetched model list are no longer used for voice.
 - clientApi connect (own key): no key check / model list before connecting; VAD prefix 200 ms, silence 500 ms (same as the Premium token line). Bad key → Groq turn mode or "Invalid API key".
 - liveToken.fastVoiceAllowed: the Android app (WebView) gets the fast Live voice too; if Live fails, the old voice takes over.
+- Dec 3 2026 11:52 PM fix: SERVER GEMINI / GROQ switches did nothing (flipKey was not handed to the customer card → click error). Now passed in; the middle "OFF" text removed (only the switch shows ON/OFF); a save that changes no row shows an error.
