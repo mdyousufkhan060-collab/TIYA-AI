@@ -25,12 +25,24 @@ const APPS: Array<[RegExp, string]> = [
 
 export function quickOpenApp(input: string): string | null {
   const s = input.replace(/[।!?,.]/g, ' ').replace(/\s+/g, ' ').trim();
-  if (!s || s.split(' ').length > 5) return null;
-  if (!/খোলো|খুলো|খোল|খুলে দাও|খুলে দেও|ওপেন|open|চালু করো|চালু কর/i.test(s)) return null;
+  if (!s || s.split(' ').length > 7) return null;
+  // Dec 3 2026 3:19 PM (owner: "ফেসবুক থেকে বাইরে ইনস্টাগ্রামে ঢুক" opened Facebook again): "ঢুকো / যাও" count as open
+  // words, and the app the user goes TO wins — an app said with "থেকে" (from) is the one being left
+  if (!/খোলো|খুলো|খোল|খুলে দাও|খুলে দেও|ওপেন|open|চালু করো|চালু কর|ঢুক|ঢোক|যাও|চলে যাও|go to/i.test(s)) return null;
   if (/গান|সং|song|ভিডিও|video|চালাও|বাজাও|খোঁজ|খুঁজ|খুজ|সার্চ|search|কল|মেসেজ পাঠাও|গুগল|google|ক্রোম|chrome|ব্রাউজার/i.test(s)) return null;
+  const hits: Array<{ at: number; app: string }> = [];
+  for (const [re, app] of APPS) {
+    const g = new RegExp(re.source, 'gi');
+    let m: RegExpExecArray | null;
+    while ((m = g.exec(s))) {
+      const after = s.slice(m.index + m[0].length, m.index + m[0].length + 12);
+      if (!/^\S*\s*(থেকে|হতে|থাইকা|from)/i.test(after)) hits.push({ at: m.index, app });
+    }
+  }
+  if (!hits.length) return null;
+  const app = hits.sort((x, y) => x.at - y.at)[hits.length - 1].app;
   // bKash / Nagad: money apps — ROSE never controls them; let the AI answer as before
-  for (const [re, app] of APPS) if (re.test(s)) return /bKash|Nagad/.test(app) ? null : app;
-  return null;
+  return /bKash|Nagad/.test(app) ? null : app;
 }
 
 /**
