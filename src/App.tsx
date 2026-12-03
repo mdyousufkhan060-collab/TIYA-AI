@@ -661,8 +661,10 @@ export default function App() {
   setServerAllowed(premium.on); // LOCKED Nov 29 5:05 PM: Premium OFF = own free keys only (premium.ts)
   setOwnKeys(premium.voice ? null : { gemini: ownGeminiVoice ? settings.apiKey : '', groq: (settings.providerConnections?.groq?.apiKey || '') });
   const premiumVoiceMode = premium.voice || ownGeminiVoice;
-  const fastVoice = premium.voice && !fastBroken && fastVoiceAllowed();
-  fastWantedRef.current = fastVoice;
+  // Dec 3 2026 11:06 PM (owner's test was on a FREE account with its own Gemini key): own-key voice goes straight to
+  // Live too (with the user's key); Premium uses the server token
+  const fastVoice = (premium.voice || ownGeminiVoice) && !fastBroken && fastVoiceAllowed();
+  fastWantedRef.current = fastVoice && premium.voice; // token only for Premium; own key connects with the key
   const premiumVoice = usePremiumVoice({
     language: settings.language,
     voiceName: settings.voiceName,

@@ -1029,9 +1029,9 @@ export class LocalLiveSocket {
             realtimeInputConfig: {
               automaticActivityDetection: {
                 startOfSpeechSensitivity: 'START_SENSITIVITY_HIGH', // hear him the first time; the noise gate above already removes background
-                endOfSpeechSensitivity: 'END_SENSITIVITY_LOW',
-                prefixPaddingMs: 300,
-                silenceDurationMs: 800,
+                endOfSpeechSensitivity: 'END_SENSITIVITY_HIGH', // Dec 3 2026 (owner: answers come late): answer soon after he stops
+                prefixPaddingMs: 250,
+                silenceDurationMs: 600,
               },
             },
           },
