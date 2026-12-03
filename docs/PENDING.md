@@ -94,3 +94,12 @@ Owner tested the PC app Dec 2 23:20: notepad / volume / Downloads / screenshot �
 6. Avast false-positive report (owner's name/email) — draft the text if he wants.
 7. Voice chat (Gemini Live path in clientApi sendTool) still lets the model decide PC jobs; pcRoute covers text chat and premium voice.
 8. Earlier list still open: 4 how-to videos, WordPress/Shopify orders, bKash/Steadfast secrets (owner), FB ad runner, Play Store D-U-N-S, Gmail OTP via Hostinger SMTP (owner sets SMTP in Supabase), Messenger group link.
+
+## ▶ HOW-TO VIDEO #5 (owner, Dec 3 2026 8:11 AM) — make later, with real screenshots, moving step by step
+"ROSE-এর সাথে দোকান যুক্ত করুন" — two parts:
+A. myrosebd.com shop owners: ROSE menu › BUSINESS › top line "✓ taken from <shop> · SYNC NOW" (no number);
+   own domain set in BUSINESS › 01 DOMAIN · DNS — nothing else to do, the line shows the new domain.
+B. Outside shops (WordPress / Shopify / Wix): BUSINESS › 05 PAGE · TEAM · VISITORS › 05 CONNECT MY WEBSITE →
+   add site → copy the one-line code → paste in the site header → READ MY WEBSITE → SAVE FOR ROSE (re-read daily).
+WHY it matters (say it in the video): customers get the right price, stock, delivery and policy answers from ROSE
+24/7; nothing typed twice; one change in the shop reaches ROSE at once.
