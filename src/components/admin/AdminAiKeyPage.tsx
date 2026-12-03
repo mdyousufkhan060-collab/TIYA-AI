@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { AdminCostProfit } from './AdminCostProfit';
 import { Eye, EyeOff } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { AdminLiveFiles } from './AdminLiveFiles';
@@ -8,7 +9,7 @@ import { AdminLiveFiles } from './AdminLiveFiles';
  * Paste the Gemini and Groq keys here like in 02 CONNECTIONS. They are saved on the server where no
  * app user can read them (not even this page: it only shows the last 4 letters), and only Gmails that
  * have ROSE PREMIUM with that AI switched ON (03 USERS) can use them.
- * The admin's own key in Settings → 02 CONNECTIONS is separate and stays on his phone.
+ * The admin's own key in Settings → CONNECTIONS is separate and stays on his phone.
  */
 type Kind = 'gemini' | 'groq';
 const META: Record<Kind, { title: string; sub: string; getUrl: string; billUrl: string; billLabel: string; ph: string }> = {
@@ -140,10 +141,12 @@ export const AdminAiKeyPage: React.FC = () => {
     <div className="space-y-2.5">
       <p className="px-1 text-[11.5px] leading-relaxed text-slate-600 dark:text-slate-300">
         Paste your paid keys here. Only Gmails you give <b>ROSE PREMIUM</b> in <b>03 USERS</b> (with Gemini / Groq switched ON under their Gmail) can use them.
-        Nobody can see these keys, not even on this page. Your own key in Settings → 02 CONNECTIONS is separate and stays on your phone.
+        Nobody can see these keys, not even on this page. Your own key in Settings → CONNECTIONS is separate and stays on your phone.
       </p>
       <KeyCard kind="gemini" status={status.gemini} />
       <KeyCard kind="groq" status={status.groq} />
+      {/* Dec 3 2026 (owner OK): COST & PROFIT under the keys (AdminCostProfit.tsx) */}
+      <AdminCostProfit />
       <AdminLiveFiles />
       <p className="px-1 text-[10.5px] text-slate-500">
         Buying a paid plan: open BUY PAID PLAN, add your card (Gemini: "Set up billing" next to the key; Groq: Billing). The same key becomes paid, so you do not need to change it here.
