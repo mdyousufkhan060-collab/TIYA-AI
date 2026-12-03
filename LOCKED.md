@@ -309,3 +309,4 @@ Each feature lives in its own file, so changing one never breaks another.
   SOCIAL POST is still removed (Nov 30), so PostCalendar.tsx there is not shown anywhere.
 - Dec 3 8:16 AM (owner): admin BUSINESS shows the SYNC NOW line too, only when he has a shop.
 - Dec 3: Gemini Live voice: PC job only talked about → run for real at turn end (clientApi.ts turnHeard/turnPc).
+- Dec 3 8:38 AM (owner): free users — team runs on own Gemini OR Groq key; no key → clear Bengali message (add free key in CONNECTIONS or take ROSE Premium). Key messages say CONNECTIONS without a number and mention Premium.

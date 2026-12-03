@@ -23,7 +23,7 @@ export function explainKeyFail(service: 'gemini' | 'groq', status: number, d: an
     bn = 'ইন্টারনেট ধীর বা বন্ধ, তাই ফ্রি key পর্যন্ত পৌঁছানো যায়নি। নেট দেখে আবার বলুন।';
   } else if (/api_key_invalid|api key not valid|invalid api key|invalid_api_key/.test(w) || status === 401) {
     code = 'invalid';
-    bn = `${name} key-টা ঠিক নয় (ভুল কপি হয়েছে বা মুছে ফেলা হয়েছে)। Settings → 02 CONNECTIONS-এ GET KEY চেপে নতুন key কপি করে বসান।`;
+    bn = `${name} key-টা ঠিক নয় (ভুল কপি হয়েছে বা মুছে ফেলা হয়েছে)। Settings → CONNECTIONS-এ GET KEY চেপে নতুন key কপি করে বসান।`;
   } else if (/service_disabled|has not been used|is disabled|api not enabled/.test(w)) {
     code = 'disabled';
     bn = 'এই key-এর Google প্রজেক্টে Gemini API চালু নেই। নতুন key বানানোর পর ১-২ মিনিট লাগতে পারে; তারপরও না হলে aistudio.google.com/apikey থেকে নতুন key বানান।';
@@ -36,7 +36,7 @@ export function explainKeyFail(service: 'gemini' | 'groq', status: number, d: an
   } else if (status === 429 || /resource_exhausted|quota|rate limit|rate_limit/.test(w)) {
     code = /per.?day|perday|daily|requests per day/.test(w) ? 'day_limit' : 'minute_limit';
     bn = code === 'day_limit'
-      ? `${name} ফ্রি key-এর আজকের সীমা শেষ। কাল আবার চলবে, অথবা Groq key-ও বসিয়ে রাখুন।`
+      ? `${name} ফ্রি key-এর আজকের সীমা শেষ। কাল আবার চলবে। এখনই চালাতে চাইলে CONNECTIONS-এ Groq key-ও বসিয়ে রাখুন, অথবা ROSE Premium নিন।`
       : `এক মিনিটে অনেক বেশি কথা হয়ে গেছে, ${name} একটু থামতে বলছে। ৩০ সেকেন্ড পরে আবার বলুন।`;
   } else if (status === 404) {
     code = 'model';

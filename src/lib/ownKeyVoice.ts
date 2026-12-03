@@ -44,7 +44,7 @@ export async function ownChat(
   opts: { forVoice?: boolean; maxTokens?: number; tools?: Array<Record<string, unknown>>; live?: boolean },
 ): Promise<PremiumChatResult> {
   const k = keys;
-  if (!k) return { ok: false, reason: 'no_key', message: 'Settings → 02 CONNECTIONS-এ নিজের ফ্রি key দিন।' };
+  if (!k) return { ok: false, reason: 'no_key', message: 'আপনার কোনো AI key দেওয়া নেই। Settings → CONNECTIONS-এ ফ্রি Gemini বা Groq key দিন (GET KEY চাপলেই পাবেন), অথবা ROSE Premium নিন।' };
   const system = messages.filter((m) => m.role === 'system').map((m) => m.content).join('\n\n');
   const fails: Array<KeyFail | null> = []; // Dec 1: the real reason of each failed try (ownKeyErrors.ts)
   if (k.gemini) {
@@ -107,7 +107,7 @@ export async function ownChat(
     }
   }
   const why = worstFail(fails);
-  return { ok: false, reason: why ? `own_key_${why.code}` : 'own_key', message: why?.bn || 'আপনার ফ্রি key এখন উত্তর দিচ্ছে না। একটু পরে চেষ্টা করুন বা Settings → 02 CONNECTIONS দেখুন।' };
+  return { ok: false, reason: why ? `own_key_${why.code}` : 'own_key', message: why?.bn || 'আপনার ফ্রি key এখন উত্তর দিচ্ছে না। একটু পরে চেষ্টা করুন বা Settings → CONNECTIONS দেখুন। না থামাতে চাইলে ROSE Premium নিন।' };
 }
 
 // ----------------------------------------------------------------- listening

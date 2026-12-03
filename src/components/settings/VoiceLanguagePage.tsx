@@ -175,7 +175,7 @@ export const VoiceLanguagePage: React.FC<VoiceLanguagePageProps> = ({
   const handlePreviewVoice = async (voiceId: FemaleVoiceId) => {
     const key = settings.apiKey.trim();
     if (!key && !premiumOn) {
-      setPreviewStatus('Add your Gemini key in 02 CONNECTIONS to preview voices.');
+      setPreviewStatus('Add your Gemini key in CONNECTIONS to preview voices.');
       return;
     }
 

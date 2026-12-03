@@ -106,6 +106,19 @@ async function aiReply(agent: AgentInfo, task: string): Promise<string> {
     getTiyaModeContext(),
     getTiyaParcelsContext(),
   ].join('\n');
+  // Dec 3 2026 (owner): a free user with only a Groq key — the helper works on Groq
+  const groq = settings.providerConnections?.groq?.apiKey?.trim() || '';
+  if (!key && groq) {
+    const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${groq}` },
+      body: JSON.stringify({ model: 'openai/gpt-oss-120b', max_tokens: 1500, messages: [{ role: 'system', content: system }, { role: 'user', content: `TASK: ${task}` }] }),
+    });
+    const d = (await r.json().catch(() => null)) as { choices?: Array<{ message?: { content?: string } }> } | null;
+    const t = String(d?.choices?.[0]?.message?.content || '').replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+    if (!r.ok || !t) throw new Error('Groq key did not answer.');
+    return t;
+  }
   const res = await fetch('/api/gemini/chat', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-gemini-api-key': key },
@@ -142,7 +155,16 @@ export async function runAgentTask(userId: string, agentId: AgentId, title: stri
     if (last.status === 'done' || last.status === 'failed' || last.status === 'needs_you') break;
   }
   // no Premium on the server, but this device has its own free key: do it here, the old way
-  if (last.status === 'failed' && /Premium/.test(String(last.result || '')) && loadSettings().apiKey?.trim()) {
+  // 🔒 Dec 3 2026 (owner): free users run the team on their OWN free key (Gemini or Groq); with no key at all ROSE says
+  // clearly what is missing and that ROSE Premium is the other way
+  const st = loadSettings();
+  const ownKey = Boolean(st.apiKey?.trim() || st.providerConnections?.groq?.apiKey?.trim());
+  if (last.status === 'failed' && /Premium/.test(String(last.result || '')) && !ownKey) {
+    const msg = 'আপনার কোনো AI key দেওয়া নেই, আর ROSE Premium-ও চালু নেই, তাই টিম কাজটা করতে পারেনি। Settings → CONNECTIONS-এ ফ্রি Gemini বা Groq key দিন (GET KEY চাপলেই পাবেন), অথবা ROSE Premium নিন।';
+    const { data: told } = await supabase.from('agent_tasks').update({ result: msg }).eq('id', row.id).select().single();
+    return (told as AgentTask) || { ...last, result: msg };
+  }
+  if (last.status === 'failed' && /Premium/.test(String(last.result || '')) && ownKey) {
     try {
       const result = await aiReply(agentById(agentId), title);
       const { data: done } = await supabase.from('agent_tasks').update({ status: 'done', result, email_status: 'pending' }).eq('id', row.id).select().single();

@@ -38,7 +38,7 @@ export const DeveloperToolsPage: React.FC<DeveloperToolsPageProps> = ({
     const found: string[] = [];
 
     if (!settings.apiKey.trim()) {
-      found.push('Missing Gemini API key in 02 CONNECTIONS.');
+      found.push('Missing Gemini API key in CONNECTIONS.');
     } else if (settings.connectionStatus === 'error') {
       found.push(`Gemini API key error: ${settings.connectionMessage || 'Key test failed'}`);
     }
