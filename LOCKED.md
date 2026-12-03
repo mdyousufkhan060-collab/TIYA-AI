@@ -301,3 +301,7 @@ Each feature lives in its own file, so changing one never breaks another.
 ## Dec 3 2026 7:55 AM — REVENUE FORECAST + LOW STOCK ALERT (approved mockup, LOCKED)
 - ShopInsights.tsx: one file used by ROSE › SHOP DASHBOARD and every website admin Dashboard (customers, demo, ROSE admin).
 - No new bar. Old "Low stock (3 or less)" card stays only for staff who cannot see orders.
+
+## Dec 3 2026 7:59 AM — POST CALENDAR in SOCIAL POST (owner OK, LOCKED)
+- PostCalendar.tsx: closed bar "CALENDAR · <month>" above SCHEDULED POSTS; tap → month slides down, bars below move down.
+- Dots per day (waiting/posted/failed); tap a day → only that day's posts; tap again → all.

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { PostCalendar, sameDay } from './PostCalendar';
 import { CalendarClock, Check, ClipboardCheck, Copy, Image as ImageIcon, Loader2, Pencil, Send, Sparkles, Trash2, Video } from 'lucide-react';
 import { loadSettings } from '../../utils/storage';
 import { getTiyaModeContext } from '../../utils/modeContext';
@@ -227,6 +228,7 @@ export const SocialPostPanel: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [at, setAt] = useState('');
   const [sched, setSched] = useState<Sched[]>([]);
+  const [calDay, setCalDay] = useState(''); // Dec 3 2026: the day picked in POST CALENDAR ('' = all)
   const [editId, setEditId] = useState('');
   const [editUri, setEditUri] = useState('');
   const [working, setWorking] = useState('');
@@ -801,9 +803,12 @@ export const SocialPostPanel: React.FC = () => {
 
       {isPhone && (
         <div className="space-y-1.5">
-          <p className="text-[11px] font-bold tracking-wider text-teal-300">SCHEDULED POSTS</p>
+          {/* Dec 3 2026 (owner OK): POST CALENDAR — closed bar, opens down on tap (PostCalendar.tsx) */}
+          <PostCalendar items={sched} day={calDay} onDay={setCalDay} />
+          <p className="text-[11px] font-bold tracking-wider text-teal-300">SCHEDULED POSTS{calDay ? ` · ${new Date(calDay).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase()}` : ''}</p>
           {!sched.length && <p className="text-[11.5px] text-slate-500">No scheduled posts yet.</p>}
-          {sched.map((x) => {
+          {sched.length > 0 && calDay && !sched.some((x) => sameDay(x.at, calDay)) && <p className="text-[11.5px] text-slate-500">No posts on this day.</p>}
+          {sched.filter((x) => sameDay(x.at, calDay)).map((x) => {
             const waiting = (x.status || 'waiting') === 'waiting';
             return (
               <div key={x.id} className="rounded-xl border border-white/10 bg-white/[0.03] p-2.5">
