@@ -166,6 +166,23 @@ fn main() {
         .invoke_handler(tauri::generate_handler![helper_status, helper_pair, open_external, fg_window, care_show, care_shutdown, win_min, bubble_show, bubble_action])
         .setup(|app| {
             let h = app.handle().clone();
+            // Dec 3 2026 (owner OK): Ctrl+Shift+Space anywhere on the PC = the video pauses and ROSE listens
+            // (same as the bubble's "কথা বলো"). Ctrl+Space is left alone: Bangla keyboards use it.
+            {
+                use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
+                let talk = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::SHIFT), Code::Space);
+                let _ = app.handle().plugin(
+                    tauri_plugin_global_shortcut::Builder::new()
+                        .with_handler(|app, _s, ev| {
+                            if ev.state() == ShortcutState::Pressed {
+                                show(app);
+                                let _ = app.emit_to("main", "rose-bubble", "talk");
+                            }
+                        })
+                        .build(),
+                );
+                let _ = app.global_shortcut().register(talk);
+            }
             WebviewWindowBuilder::new(app, "main", WebviewUrl::External("https://www.myrosebd.com/app".parse().unwrap()))
                 .title("ROSE")
                 .inner_size(1280.0, 800.0)

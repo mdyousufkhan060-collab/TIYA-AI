@@ -7,6 +7,7 @@
 import { boost, MIN_START_LEVEL, NOISE_TIMES, VOICE_TOP_HZ } from './voiceBoost';
 import { isVoiceMuted } from './voiceMute';
 import { makeDenoiser, type Denoiser } from './denoise';
+import { makePcVad, PC_NOISE_TIMES, PC_START_LEVEL, type PcVad } from './pcVad';
 
 export type QuietMic = {
   /** true = waiting for him to talk; false = ignore the mic (ROSE is thinking or speaking) */
@@ -43,6 +44,11 @@ export async function openQuietMic(
   void makeDenoiser(rate).then((d) => {
     dn = d;
   });
+  // Dec 3 2026 (owner OK): in the ROSE Windows app a human-voice check decides when he talks (pcVad.ts)
+  let pv: PcVad | null = null;
+  void makePcVad(rate).then((v) => {
+    pv = v;
+  });
 
   let listening = false;
   let talking = false;
@@ -57,6 +63,7 @@ export async function openQuietMic(
   proc.onaudioprocess = (e) => {
     const raw = new Float32Array(e.inputBuffer.getChannelData(0));
     const data = dn ? dn.process(raw) : raw;
+    pv?.feed(raw);
     let sum = 0;
     for (let i = 0; i < data.length; i++) sum += data[i] * data[i];
     const rms = Math.sqrt(sum / data.length);
@@ -69,7 +76,10 @@ export async function openQuietMic(
       pre = [];
       return;
     }
-    const loud = rms > Math.max(MIN_START_LEVEL, floor * NOISE_TIMES); // Dec 1: far voice too (voiceBoost.ts)
+    // PC app: softer voice allowed, but only when it is a human voice (fan / music / room noise do not start a sentence)
+    const loud = pv
+      ? rms > Math.max(PC_START_LEVEL, floor * PC_NOISE_TIMES) && pv.speech()
+      : rms > Math.max(MIN_START_LEVEL, floor * NOISE_TIMES); // Dec 1: far voice too (voiceBoost.ts)
     if (!talking) {
       floor = floor * 0.95 + rms * 0.05;
       pre.push(data);
@@ -137,6 +147,7 @@ export async function openQuietMic(
       }
       stream.getTracks().forEach((t) => t.stop());
       dn?.destroy();
+      pv?.destroy();
       void ctx.close().catch(() => undefined);
     },
   };
