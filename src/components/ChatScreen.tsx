@@ -14,6 +14,7 @@ import { canDictate, startDictation } from './desktop/pcDictation';
 import { phoneStepTitle } from '../utils/phoneActions';
 import { openQuietMic, type QuietMic } from '../lib/quietMic';
 import { premiumStt } from '../lib/premium';
+import { PcShotCard } from './desktop/PcShotCard';
 import { typedPart, useVoiceCaptions } from '../lib/voiceCaptions';
 import { isVoiceMuted, onVoiceMuted, setVoiceMuted } from '../lib/voiceMute';
 
@@ -210,6 +211,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
 
   const assistantTitle = settings.assistantName.trim() || 'ROSE';
 
+  const assistantTs = messages.filter((m) => m.role === 'assistant').map((m) => m.timestamp);
   return (
     <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-[#020714] text-slate-100">
       {/* Same ROSE picture as HOME, blurred and darkened behind the chat */}
@@ -338,6 +340,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                 </p>
               </div>}
               </div>
+              {/* Dec 3 2026 (owner OK): PC screen picture after a PC job sent from the phone (PcShotCard.tsx) */}
+              {msg.role === 'assistant' && !pcMode && <PcShotCard ts={msg.timestamp} allTs={assistantTs} />}
               {msg.role === 'assistant' && msg.text.trim() && !(msg.pendingAction && phoneStepTitle(msg.pendingAction) && /খোলা হচ্ছে…?$/.test(msg.text.trim())) && (() => {
                 const i = messages.findIndex((m) => m.id === msg.id);
                 const prevUser = [...messages.slice(0, i)].reverse().find((m) => m.role === 'user');

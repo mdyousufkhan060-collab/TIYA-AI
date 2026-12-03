@@ -12,6 +12,7 @@ import { runPcAgent, profileAsk, clearProfileAsk, pcStep } from './pcAgent';
 import { bestProfile } from './profileMatch';
 import { runPcFiles, FILE_WORDS, FILE_ACT } from './pcFiles';
 import { runPhoneFiles, phoneFilesReady } from './phoneFiles';
+import { capturePcShot } from './pcShot';
 import { afterPcJob, isMediaJob, pcBack, pcMediaKnown, pcMediaNext, pcMediaPause, pcMediaResume, pcMediaPlaying } from './pcBubble';
 
 const PC_WORD = /পিসি|কম্পিউটার|ল্যাপটপ|\bpc\b|computer|laptop/i;
@@ -43,7 +44,15 @@ async function pcOnline(): Promise<boolean> {
 }
 
 /** Returns ROSE's honest one-line answer when the message was a PC job that ran; null = let the normal chat answer. */
+/** Dec 3 2026 1:25 PM (owner OK): a PC job sent from the PHONE brings a small picture of the PC screen (pcShot.ts) */
 export async function routePcMessage(message: string): Promise<string | null> {
+  const at = Date.now();
+  const said = await routePcInner(message);
+  if (said && !inRoseDesktop() && /✅/.test(said) && !/^ফোনে/.test(said) && !/Download\/ROSE/.test(said)) void capturePcShot(at + 1000).catch(() => null);
+  return said;
+}
+
+async function routePcInner(message: string): Promise<string | null> {
   try {
     const m = String(message || '').trim();
     // his YES (or NO) to the PC job ROSE just asked about (within 2 minutes)
