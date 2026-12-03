@@ -182,7 +182,7 @@ var ROSE_PRINT = (() => {
     }
     return `<svg class="bc" viewBox="-6 0 ${x + 12} 40" preserveAspectRatio="none" style="width:100%;height:${heightMm}mm;display:block" fill="#000">${rects}</svg>`;
   }
-  var logoBox = (st, size) => st.logo_url ? `<img src="${esc(st.logo_url)}" alt="" style="height:${size};max-width:${size === "14mm" ? "30mm" : "22mm"};object-fit:contain">` : `<span style="font-size:${size === "14mm" ? "10mm" : "6mm"};line-height:1">${esc(st.logo || "\u{1F6CD}\uFE0F")}</span>`;
+  var logoBox = (st, size) => (st.logo_print_url || st.logo_url) ? `<img src="${esc(st.logo_print_url || st.logo_url)}" alt="" style="height:${size};max-width:${size === "14mm" ? "30mm" : "22mm"};object-fit:contain">` : `<span style="font-size:${size === "14mm" ? "10mm" : "6mm"};line-height:1">${esc(st.logo || "\u{1F6CD}\uFE0F")}</span>`;
   var orderCode = (st, o) => (st.slug || st.name || "ROSE").replace(/[^a-z0-9]/gi, "").slice(0, 8).toUpperCase() + String(o.order_no);
   var place = (o) => [o.address, o.upazila, o.district].filter((x) => x && x !== "\u2014").join(", ");
   function kgText(kg) {

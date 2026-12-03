@@ -956,7 +956,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
     void (async () => {
       const { data: st } = await supabase
         .from('stores')
-        .select('name,phone,whatsapp,email,address,city,logo,logo_url,delivery_inside,delivery_outside,pay_methods,pay_numbers,slug,subdomain_ready,custom_domain,domain_ready')
+        .select('name,phone,whatsapp,email,address,city,logo,logo_url,logo_print_url,delivery_inside,delivery_outside,pay_methods,pay_numbers,slug,subdomain_ready,custom_domain,domain_ready')
         .eq('owner_id', userId)
         .limit(1)
         .maybeSingle();

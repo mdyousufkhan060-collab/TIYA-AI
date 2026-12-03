@@ -44,7 +44,7 @@ import { INVOICE_SIZES, PRINT_CSS, invoiceDims, kgText, invoicePreviewHTML, STIC
  */
 type Access = { plan: StorePlanId; ends_at: string; stores_limit: number; products_limit: number } | null;
 type Store = {
-  id: string; owner_id?: string; slug: string; name: string; tagline: string; logo: string; logo_url: string; color: string; accent: string; template: string;
+  id: string; owner_id?: string; slug: string; name: string; tagline: string; logo: string; logo_url: string; logo_footer_url?: string; logo_print_url?: string; color: string; accent: string; template: string;
   city: string; phone: string; email: string; address: string; licence: string; note: string;
   name_bn?: string; email2?: string; whatsapp?: string; phone2?: string; pixels?: Record<string, string>; chat_ai?: boolean;
   delivery_inside: number; delivery_outside: number; delivery_kg_inside?: number; delivery_kg_outside?: number; banners: Banner[]; trust: string[]; offer_banners?: OfferBanner[];
@@ -944,12 +944,15 @@ const CompanyTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, on
   });
   const [msg, setMsg] = useState('');
   // Dec 3 2026 12:16 (owner OK): the shop LOGO is uploaded here with the other shop details (saved at once)
-  const [logoUrl, setLogoUrl] = useState(store.logo_url || '');
-  const [logoBusy, setLogoBusy] = useState(false);
-  const saveLogo = async (url: string) => {
-    const { error } = await supabase.from('stores').update({ logo_url: url, updated_at: new Date().toISOString() }).eq('id', store.id);
+  // Dec 3 2026 2:36 PM (owner OK): THREE logos in one row — MAIN (top of the shop), FOOTER (white, dark footer),
+  // PRINT (black, invoice and courier sticker). Empty FOOTER / PRINT = the MAIN logo is used.
+  type LogoKey = 'logo_url' | 'logo_footer_url' | 'logo_print_url';
+  const [logos, setLogos] = useState<Record<LogoKey, string>>({ logo_url: store.logo_url || '', logo_footer_url: store.logo_footer_url || '', logo_print_url: store.logo_print_url || '' });
+  const [logoBusy, setLogoBusy] = useState<LogoKey | ''>('');
+  const saveLogo = async (k: LogoKey, url: string) => {
+    const { error } = await supabase.from('stores').update({ [k]: url, updated_at: new Date().toISOString() }).eq('id', store.id);
     if (error) { setMsg(error.message); return; }
-    setLogoUrl(url); setMsg(url ? 'Logo saved. Your store shows it now.' : 'Logo removed.'); onSaved();
+    setLogos((x) => ({ ...x, [k]: url })); setMsg(url ? 'Logo saved. Your store shows it now.' : 'Logo removed.'); onSaved();
   };
   const set = (k: keyof typeof s, v: string) => setS((x) => ({ ...x, [k]: v }));
   const save = async () => {
@@ -979,20 +982,28 @@ const CompanyTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, on
     <div className="space-y-2">
     <div className={box + ' space-y-2.5'}>
       <p className="text-[11px] font-bold tracking-wider text-teal-300">SHOP DETAILS</p>
-      <div className="flex items-center gap-2 rounded-lg border border-dashed border-teal-500/60 p-2">
-        {logoUrl ? <img src={logoUrl} alt="Logo" className="h-12 w-12 shrink-0 rounded-lg bg-white object-contain" /> : <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-black/30 text-2xl">{store.logo || '🛍️'}</span>}
-        <p className="min-w-0 flex-1 text-[10.5px] text-slate-400">LOGO · {IMG_HINT.logo}</p>
-        <label className={btn + ' cursor-pointer'}>
-          {logoBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} UPLOAD LOGO
-          <input type="file" accept="image/*" hidden onChange={async (e) => {
-            const f = e.target.files?.[0];
-            e.target.value = '';
-            if (!f) return;
-            setLogoBusy(true);
-            try { await saveLogo(await uploadImage(store.id, f, 400)); } catch (err: any) { setMsg(String(err?.message || err)); } finally { setLogoBusy(false); }
-          }} />
-        </label>
-        {logoUrl && <button type="button" onClick={() => void saveLogo('')} className="text-[11px] font-bold text-rose-300">REMOVE</button>}
+      <p className="text-[10.5px] text-slate-400">LOGOS · {IMG_HINT.logo}</p>
+      <div className="grid grid-cols-3 gap-2">
+        {([['logo_url', 'MAIN', 'top of the shop', '#ffffff'], ['logo_footer_url', 'FOOTER', 'white logo · dark footer', '#14112b'], ['logo_print_url', 'PRINT', 'invoice · courier sticker', '#ffffff']] as Array<[LogoKey, string, string, string]>).map(([k, l, sub, bg]) => (
+          <div key={k} className="rounded-lg border border-dashed border-teal-500/60 p-2 text-center">
+            <div className="mx-auto flex h-12 w-full items-center justify-center rounded-md" style={{ background: bg }}>
+              {logos[k] ? <img src={logos[k]} alt={l} className="max-h-11 max-w-full object-contain" /> : <span className="text-[10px] text-slate-400">{k === 'logo_url' ? store.logo || '🛍️' : 'uses MAIN'}</span>}
+            </div>
+            <p className="mt-1 text-[11px] font-bold text-white">{l}</p>
+            <p className="text-[9.5px] leading-tight text-slate-400">{sub}</p>
+            <label className="mt-1 block cursor-pointer text-[11px] font-bold text-teal-300">
+              {logoBusy === k ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : 'UPLOAD'}
+              <input type="file" accept="image/*" hidden onChange={async (e) => {
+                const f = e.target.files?.[0];
+                e.target.value = '';
+                if (!f) return;
+                setLogoBusy(k);
+                try { await saveLogo(k, await uploadImage(store.id, f, 400)); } catch (err: any) { setMsg(String(err?.message || err)); } finally { setLogoBusy(''); }
+              }} />
+            </label>
+            {logos[k] && <button type="button" onClick={() => void saveLogo(k, '')} className="text-[10px] font-bold text-rose-300">REMOVE</button>}
+          </div>
+        ))}
       </div>
       <div className="grid grid-cols-2 gap-2">
         {row('name', 'NAME (ENGLISH)', 'Rahim Fashion')}

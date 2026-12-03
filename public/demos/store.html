@@ -642,6 +642,7 @@
 <script src="/demos/studio.js"></script>
 <script src="/demos/catsplit.js"></script>
 <script src="/demos/shopfoot.js"></script>
+<script src="/demos/shopacct.js"></script>
 <script src="/hscroll.js" defer></script>
 <script>
 var SB_URL = 'https://ukgwipazzjstjkdfaozg.supabase.co', SB_KEY = 'sb_publishable_CRMgURG899vqIqUIsADWgw_p90ZliES';
@@ -782,7 +783,7 @@ if (liveSlug || ownDomain) {
       });
       if (banners.length < 2) banners.push({ title: 'Best Quality, Best Price', badge: 'Order now', icon: r.logo, bg: 'linear-gradient(120deg,#fef3c7,' + r.accent + ')' });
       var S = {
-        live: true, id: r.id, seo: r.seo || {}, slug: r.slug, template: r.template, logoUrl: r.logo_url || '', name: r.name, tagline: r.tagline || '', logo: r.logo || '🛍️', type: 'Store', color: r.color, accent: r.accent,
+        live: true, id: r.id, seo: r.seo || {}, slug: r.slug, template: r.template, logoUrl: r.logo_url || '', logoFoot: r.logo_footer_url || '', name: r.name, tagline: r.tagline || '', logo: r.logo || '🛍️', type: 'Store', color: r.color, accent: r.accent,
         city: r.city || 'Dhaka', phone: r.phone, email: r.email, address: r.address, licence: r.licence, nameBn: r.name_bn || '', email2: r.email2 || '', whatsapp: r.whatsapp || '', phone2: r.phone2 || '',
         pharmacy: r.template === 'medicare' && prods.some(function (p) { return p.rx; }), banners: banners,
         trust: r.trust && r.trust.length ? r.trust : ['🚚 Home delivery', '✅ Quality products', '💬 Live chat', '💳 Easy payment'],
@@ -1083,7 +1084,7 @@ function start(S, P, liveId) {
   };
   function foot2() {
     // Dec 3 2026 2:14 PM (owner OK, mockup v3): the new footer (shopfoot.js); the old one stays only as a fallback
-    if (window.__shopFoot) return window.__shopFoot({ S: S, esc: esc, SOC: SOC, id: id });
+    if (window.__shopFoot) return window.__shopFoot({ S: S, esc: esc, id: id });
     var so = S.social || {}, link = function (k) { var v = so[k] || so[k.toLowerCase()] || ''; return v ? esc(String(v)) : '#'; };
     var acc = [['bKash', '#e2136e'], ['Nagad', '#f7931e'], ['Rocket', '#8c3494'], ['VISA', '#1a1f71'], ['Master', '#eb001b'], ['COD', '#15803d']];
     var wa = S.live ? (S.whatsapp || S.phone || '') : '01XXXXXXXXX', mail = S.live ? (S.email || '') : 'hello@' + id + '.myrosebd.com';
@@ -2056,7 +2057,9 @@ function start(S, P, liveId) {
       : !S.live && logged && cust.myShop ? '<button class="btn" style="margin:8px 0;padding:12px" onclick="goMyAdmin()">🛠️ My store admin · ' + esc(cust.myShop.name || '') + '</button>' : '';
     var sin = logged ? '' : '<div class="sin2"><span>' + (LANG === 'bn' ? 'লগইন করলে নিজের অর্ডার আর অফার দেখবেন' : 'Sign in to see your orders and offers') + '</span><a href="#/account/signin">Sign in</a></div>';
     var news = P.slice().reverse().slice(0, 10);
-    return '<div class="accw">' + accTop(logged, nm) + own + ord + g + sin +
+    // Dec 3 2026 2:36 PM (owner OK): Help center · Top questions · Still need help? at the end (shopacct.js)
+    var ahx = window.__accHelp ? window.__accHelp({ S: S, esc: esc, LANG: LANG }) : '';
+    return '<div class="accw">' + accTop(logged, nm) + own + ord + g + sin + ahx +
       '<div class="head"><h3>' + (LANG === 'bn' ? 'নতুন পণ্য' : 'New arrivals') + '</h3><a href="#/all">See All →</a></div><div class="grid">' + news.map(card).join('') + '</div></div>';
   }
   function accSettings() {

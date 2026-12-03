@@ -16,7 +16,7 @@ export type PrintOrder = {
   payment_method: string; trx_id?: string; tracking?: string; created_at?: string; note?: string; weight_kg?: number;
 };
 export type PrintStore = {
-  name: string; logo?: string; logo_url?: string; slug?: string; name_bn?: string;
+  name: string; logo?: string; logo_url?: string; logo_print_url?: string; slug?: string; name_bn?: string;
   phone?: string; whatsapp?: string; phone2?: string; email?: string; email2?: string; address?: string; city?: string;
   pay_numbers?: Record<string, string>; custom_domain?: string | null;
 };
@@ -73,7 +73,7 @@ export function barcodeSVG(text: string, heightMm = 9): string {
 }
 
 const logoBox = (st: PrintStore, size: string) =>
-  st.logo_url ? `<img src="${esc(st.logo_url)}" alt="" style="height:${size};max-width:${size === '14mm' ? '30mm' : '22mm'};object-fit:contain">` : `<span style="font-size:${size === '14mm' ? '10mm' : '6mm'};line-height:1">${esc(st.logo || '🛍️')}</span>`;
+  (st.logo_print_url || st.logo_url) ? `<img src="${esc(st.logo_print_url || st.logo_url)}" alt="" style="height:${size};max-width:${size === '14mm' ? '30mm' : '22mm'};object-fit:contain">` : `<span style="font-size:${size === '14mm' ? '10mm' : '6mm'};line-height:1">${esc(st.logo || '🛍️')}</span>`;
 const orderCode = (st: PrintStore, o: PrintOrder) => (st.slug || st.name || 'ROSE').replace(/[^a-z0-9]/gi, '').slice(0, 8).toUpperCase() + String(o.order_no);
 const place = (o: PrintOrder) => [o.address, o.upazila, o.district].filter((x) => x && x !== '—').join(', ');
 
