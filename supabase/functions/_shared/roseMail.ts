@@ -54,7 +54,7 @@ ${stats ? `<tr><td style="padding:6px 20px;"><table role="presentation" width="1
 ${m.note ? `<tr><td style="padding:4px 20px;font-size:13px;line-height:1.7;color:#5b4a6b;">${esc(m.note)}</td></tr>` : ""}
 <tr><td style="padding:12px 20px 4px;">${m.primary ? full(m.primary.url, m.primary.label, "#e11d74") : full(`${SITE}/app`, "🖥 Open ROSE dashboard", "#e11d74")}</td></tr>
 <tr><td style="padding:6px 20px 4px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td width="50%" style="padding-right:5px;">${full(`https://wa.me/${WA}`, "WhatsApp", "#25d366")}</td><td width="50%" style="padding-left:5px;">${full(SITE, "Visit website", "#ffffff", "#be185d", "#e11d74")}</td></tr></table></td></tr>
-<tr><td style="padding:6px 20px 16px;">${full(`${SITE}/#demos`, "⭐ See 12 demo shops", "#ffffff", "#6d28d9", "#7c3aed")}</td></tr>
+<tr><td style="padding:6px 20px 16px;">${full(`${SITE}/#store`, "⭐ See 12 demo shops", "#ffffff", "#6d28d9", "#7c3aed")}</td></tr>
 <tr><td style="background:#fdf2f8;padding:14px 20px;font-size:13px;line-height:1.8;color:#6b21a8;">
 Regards, <b style="color:#be185d;">ROSE AI Team</b> · MY ROSE BD<br>
 myrosebd.com · <a href="https://www.facebook.com/myrosebd" style="color:#6b21a8;text-decoration:none;">Facebook: myrosebd</a> 🌹<br>

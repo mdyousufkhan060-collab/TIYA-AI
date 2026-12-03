@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { SiteFooter } from './SiteFooter';
 import { RoseLogo } from '../brand/RoseLogo';
 import {
   ArrowRight,
@@ -8,7 +9,6 @@ import {
   Download,
   GraduationCap,
   Languages,
-  Lock,
   Menu,
   MessageCircle,
   Mic,
@@ -161,7 +161,6 @@ export const Landing: React.FC = () => {
     ['Contact', 'contact'],
   ];
   const [active, setActive] = useState('top');
-  const [contactOpen, setContactOpen] = useState(false);
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const chipsRef = React.useRef<HTMLDivElement>(null);
   const go = (id: string) => {
@@ -570,45 +569,8 @@ export const Landing: React.FC = () => {
       </section>
 
       {/* CONTACT + POLICIES */}
-      <footer id="contact" className="border-t border-white/[0.06] bg-[#06070B] px-5 lg:px-10 py-12 text-sm text-slate-400">
-        <div className="mx-auto grid max-w-[1760px] gap-8 md:grid-cols-3">
-          <div>
-            <div className="flex items-center gap-2">
-              <RoseLogo size={32} className="text-white" />
-              <span className="text-lg font-extrabold tracking-[0.25em] text-white">ROSE</span>
-            </div>
-            <p className="mt-3 leading-relaxed">ROSE · {(devs?.[0]?.full_name || 'MD YOUSUF KHAN').toUpperCase()}<br />373/2 Modhubag, Moghbazar, Dhaka, Bangladesh</p>
-            <p className="mt-2">info@myrosebd.com · Support: md.yousuf.khan060@gmail.com</p>
-          </div>
-          <div>
-            <p className="text-xs font-bold tracking-[0.3em] text-pink-300">CONTACT US</p>
-            <button type="button" onClick={() => setContactOpen((o) => !o)} className="mt-3 flex w-full items-center justify-between rounded-[4px] border border-white/15 px-4 py-3 text-left font-semibold text-white">
-              🎧 WhatsApp help <ChevronDown className={`h-4 w-4 transition-transform ${contactOpen ? 'rotate-180' : ''}`} />
-            </button>
-            {contactOpen && (
-              <div className="mt-2 space-y-2">
-                {['8801719188777', '8801777885978'].map((n, i) => (
-                  <a key={n} href={`https://wa.me/${n}`} target="_blank" rel="noreferrer" className="flex items-center justify-between rounded-[4px] border border-white/10 bg-black px-4 py-2.5 text-white">
-                    <span>Help line {i + 1}</span><span className="text-emerald-300">Chat →</span>
-                  </a>
-                ))}
-              </div>
-            )}
-            <a href="/developers" className="mt-3 inline-block text-slate-300 underline">Meet the developers</a>
-          </div>
-          <div>
-            <p className="text-xs font-bold tracking-[0.3em] text-pink-300">POLICIES</p>
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              {([['Terms', '/terms.html'], ['Privacy', '/privacy.html'], ['Refund', '/refund.html'], ['Acceptable use', '/acceptable-use.html'], ['Delete account', '/delete-account.html'], ['All policies', '/policies.html']] as Array<[string, string]>).map(([l, h]) => (
-                <a key={l} href={h} className="flex items-center gap-1.5 rounded-[4px] border border-white/10 px-3 py-2 text-slate-200 hover:border-pink-400/50">
-                  <Lock className="h-3 w-3" /> {l}
-                </a>
-              ))}
-            </div>
-          </div>
-        </div>
-        <p className="mx-auto mt-8 max-w-[1760px] text-xs text-slate-600">© {new Date().getFullYear()} ROSE · myrosebd.com · Made in Bangladesh</p>
-      </footer>
+      {/* Dec 3 2026 2:14 PM (owner OK, mockup v3): the new footer (SiteFooter.tsx) */}
+      <SiteFooter />
     </div>
   );
 };
