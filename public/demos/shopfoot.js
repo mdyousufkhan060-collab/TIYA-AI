@@ -27,6 +27,8 @@
     '.look2 footer:has(.sfz){background:#14112b;padding-top:0}' +
     '@media(min-width:760px){.sfz{margin:0;padding:30px 28px 22px;border-radius:0}.sfz .pay{flex-wrap:nowrap}.sfz .pay span{flex:1;max-width:140px}}' +
     '@media(max-width:759px){.sfz .top{grid-template-columns:1fr;gap:0}.sfz .col{border-top:1px solid #2e2752!important;padding:9px 0!important}.sfz .col h4{cursor:pointer;margin:0}.sfz .col h4:after{content:" ⌄"}.sfz .col .lk{display:none;padding-top:6px}.sfz .col.open .lk{display:block}.sfz .cp{padding-right:0}.sfz .pay span{flex:0 0 calc(33.3% - 6px)}.sfz .cp{justify-content:center;text-align:center}}';
+  // the store's square look (.look2 * radius 0) must not square the round logos and tiles
+  css.textContent += '.look2 .sfz .so a,.look2 .sfz .so span,.look2 .sfz .so img{border-radius:50%!important}.look2 .sfz .pay span{border-radius:8px!important}.look2 .sfz .bn img{border-radius:12px!important}';
   document.head.appendChild(css);
 
   /** which payment logos to show: only the methods the owner turned ON (a demo shop shows all) */

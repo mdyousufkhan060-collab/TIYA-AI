@@ -366,3 +366,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - pcWake.ts: wakeFilter / wakeOk also accept a sentence within 6 s after the model heard "রোজ".
 - OFF by default (WAKE_DEFAULT_ON = false) until a Colab-trained rose.onnx replaces the v0 test model. Training kit: tools/wakeword/.
 - Dec 3 2:23 PM: social logos = the owner's official app icons (public/brand/social/*.png, cut from his screenshot); shop footer columns are plain divs (no <details>; the store's own details style doubled the titles on PC); contact lines inline; payment tiles bigger.
+- Dec 3 2:24 PM (owner): social logos are round (circle cut); the live-chat button is a small round button in every look (.look2 squared everything).
