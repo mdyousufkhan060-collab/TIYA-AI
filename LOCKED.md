@@ -438,3 +438,8 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## WEBSITE TOUR (LOCKED, owner Dec 4 2026 10:02 AM)
 - src/lib/pcTour.ts: "myrosebd.com-এ ঢুকে স্ক্রল করে সব দেখাও" on the PC → opens www.myrosebd.com, then the same tab moves to #features, #modes, #store, #pricing, #download, #videos, #faq, #plans every 9 s (Ctrl+L, link, Enter); ROSE says the matching line for each part. Hooked in pcRoute (typed) and pcAgent (voice).
+
+## STAFF DUTIES + JOBS (LOCKED, owner Dec 4 2026 10:02 AM)
+- DB: store_staff.duties, staff_jobs (new/doing/done; owner all, staff own), set_staff_duties(), store_staff_duties(), trigger staff_job_notify → staff's ROSE notification. is_store_owner() now also true for the admin.
+- StaffJobs.tsx: owner (STAFF bar) = DUTIES · WHO DOES WHAT, GIVE JOB, JOBS list; staff = MY JOBS (DOING / DONE) on top of their panel.
+- staffIntent.ts: "স্টাফদের কাজ ভাগ করে দাও / রাকিবকে বলো অর্ডার প্যাক করতে / কে কী কাজ করে" in chat (free + Premium) and voice (pc_task) → ROSE reads the jobs back, asks "দেব?", saves only after YES. Team list cached 5 min.

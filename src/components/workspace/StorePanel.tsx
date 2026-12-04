@@ -1,5 +1,6 @@
 import { WaAutoConfirm } from './WaAutoConfirm';
 import { MetaAdsBox } from './MetaAdsBox';
+import { StaffJobs } from './StaffJobs';
 import { ShopCalendar } from './ShopCalendar';
 import { ShopInsights } from './ShopInsights';
 import { openRose } from '../../lib/openRose';
@@ -524,6 +525,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
         {tab === 'payments' && <PaymentsTab store={store} onSaved={() => void load()} />}
         {tab === 'print' && <DeliveryTab store={store} part="print" onSaved={() => void load()} />}
         {tab === 'seo' && <SeoTab store={store} onSaved={() => void load()} />}
+        {myRole !== 'owner' && !previewRole && <StaffJobs storeId={store.id} owner={false} box={box} input={input} btn={btn} />}
         {tab === 'orders' && <OrdersTab store={store} readOnly={!can('ordersWrite')} />}
         {tab === 'shield' && <OrderShieldTab store={store} />}
         {tab === 'products' && <ProductsTab store={store} limit={isAdmin ? 100000 : access?.products_limit || 50} canEdit={can('products')} canDelete={myRole === 'owner'} addSignal={addSignal} />}
@@ -2726,6 +2728,8 @@ const StaffTab: React.FC<{ store: Store; limit: number; barsOf?: (role: string, 
         {list.length >= limit && <p className="text-[11px] text-amber-300">Your plan allows {limit} staff. Upgrade for more.</p>}
         {msg && <p className="text-[12px] text-teal-200">{msg}</p>}
       </div>
+      {/* Dec 4 2026 (owner): duties + jobs (StaffJobs.tsx) */}
+      <StaffJobs storeId={store.id} owner box={box} input={input} btn={btn} />
       <div className={box + ' text-[11.5px] text-slate-300'}>
         Each staff member signs in with their own Gmail and sees only their part. Money, payments, staff, domain and the plan stay with the owner. SUSPEND or REMOVE stops access at once.
       </div>

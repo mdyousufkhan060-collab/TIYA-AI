@@ -3,6 +3,7 @@ import { runPcFiles, FILE_WORDS, FILE_ACT } from './pcFiles';
 import { isDocJob, runPcDoc } from './pcDocs';
 import { isWaJob, runPcWhatsApp } from './pcWhatsApp';
 import { isTourJob, runPcTour } from './pcTour';
+import { staffTurn, staffPending, STAFF_WORDS } from './staffIntent';
 import { lastReply } from './lastReply';
 /**
  * LOCKED (owner MD YOUSUF KHAN OK, Dec 2 2026 19:32): PC "see → think → act" agent (idea from Microsoft UFO /
@@ -137,6 +138,11 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
     const pc = await onlinePc();
     if (!pc) return { ok: false, instruction: 'Say ROSE is not running on his PC right now; he should open the ROSE app on the computer (or the ROSE Helper).' };
     const yes = args?.confirmed === true;
+    // Dec 4 2026 10:02 AM (owner): jobs for his staff by voice (staffIntent.ts): read back first, saved after his YES
+    if (STAFF_WORDS.test(task) || (yes && staffPending())) {
+      const said = await staffTurn(yes && staffPending() ? 'হ্যাঁ' : task);
+      if (said) return { ok: true, result: said, instruction: /দেব\? \(হ্যাঁ/.test(said) ? 'Read him these jobs and ask "দেব?"; call pc_task again with the SAME task and confirmed=true only if he says yes.' : 'Say this in short natural Bengali.' };
+    }
     // Dec 4 2026 10:02 AM (owner): website tour of myrosebd.com on the PC (pcTour.ts)
     if (isTourJob(task)) {
       const t = await runPcTour();

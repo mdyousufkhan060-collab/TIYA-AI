@@ -84,6 +84,7 @@ import { RoseTalkingFace } from './components/RoseTalkingFace';
 import { fastVoiceAllowed, getLiveToken, payLiveMinute } from './lib/liveToken';
 import { detectShopAsk, detectStoreOpen, shopPlainLine } from './lib/shopIntent';
 import { detectAdsAsk, adsAnswer } from './lib/adsIntent';
+import { staffTurn } from './lib/staffIntent';
 import { runShopTool } from './lib/shopTool';
 import { asksVideoUpload } from './lib/videoUpload';
 import { fixHeard } from './lib/sttFix';
@@ -1804,6 +1805,12 @@ export default function App() {
         // 🔒 Dec 3 2026 8:53 PM (owner's 2nd PC test): Premium chat had no shop tool, so shop numbers / order lists /
         // "open my shop's … page" never ran. They run here first for Premium; free keys run them in clientApi.
         if (usePremiumServer) {
+          // Dec 4 2026 (owner): jobs for his staff (staffIntent.ts)
+          const staffSaid = await staffTurn(text).catch(() => null);
+          if (staffSaid) {
+            updateMessages((prev) => [...prev, { id: makeId(), role: 'assistant', text: staffSaid, timestamp: Date.now(), source: 'chat' }]);
+            return;
+          }
           // Dec 4 2026 (owner): ad results (adsIntent.ts, read only)
           const adsAsk = detectAdsAsk(text);
           if (adsAsk) {
