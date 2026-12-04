@@ -927,10 +927,27 @@ function start(S, P, liveId) {
     vlog(VEV[ev], { name: d.items && d.items[0] && d.items.length === 1 ? d.items[0].name : '', id: d.ids && d.ids[0], amount: ev === 'Purchase' || ev === 'InitiateCheckout' ? d.value : null });
     if (!TRK.on) return;
     var data = { currency: 'BDT', value: Number(d.value) || 0, content_ids: d.ids || [], content_type: 'product', contents: (d.items || []).map(function (x) { return { id: String(x.id), quantity: x.q, price: x.price }; }) };
-    try { if (TRK.fb) window.fbq('track', ev, data); } catch (e) {}
+    // 🔒 Dec 4 2026 12:36 (owner OK): the browser Purchase carries the same id the server sends ("order_<no>"), so Meta /
+    // TikTok count it once; then ROSE's server sends it too (store-track) — ad blockers cannot stop that one
+    var eid = ev === 'Purchase' && d.order ? 'order_' + d.order : null;
+    try { if (TRK.fb) { if (eid) window.fbq('track', ev, data, { eventID: eid }); else window.fbq('track', ev, data); } } catch (e) {}
     try { if (TRK.ga) window.gtag('event', GA_NAME[ev] || ev, { currency: 'BDT', value: data.value, transaction_id: d.order || undefined, items: (d.items || []).map(function (x) { return { item_id: String(x.id), item_name: x.name, price: x.price, quantity: x.q }; }) }); } catch (e) {}
-    try { if (TRK.tt) window.ttq.track(ev === 'Purchase' ? 'CompletePayment' : ev, { currency: 'BDT', value: data.value, contents: data.contents.map(function (c) { return { content_id: c.id, quantity: c.quantity, price: c.price }; }) }); } catch (e) {}
+    try { if (TRK.tt) window.ttq.track(ev === 'Purchase' ? 'CompletePayment' : ev, { currency: 'BDT', value: data.value, contents: data.contents.map(function (c) { return { content_id: c.id, quantity: c.quantity, price: c.price }; }) }, eid ? { event_id: eid } : undefined); } catch (e) {}
+    if (eid) serverTrack(d.order);
   }
+  function serverTrack(no) {
+    try {
+      if (!S.live || !S.slug) return;
+      var ck = function (n) { var m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; };
+      var qp = new URLSearchParams(location.search);
+      var fbc = ck('_fbc') || (qp.get('fbclid') ? 'fb.1.' + Date.now() + '.' + qp.get('fbclid') : '');
+      var ga = (ck('_ga') || '').split('.').slice(2).join('.');
+      var ttclid = qp.get('ttclid') || (function () { try { return localStorage.getItem('rose_ttclid') || ''; } catch (e) { return ''; } })();
+      fetch(SB_URL + '/functions/v1/store-track', { method: 'POST', keepalive: true, headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'purchase', slug: S.slug, order_no: no, fbp: ck('_fbp'), fbc: fbc, ttp: ck('_ttp'), ttclid: ttclid, cid: ga, url: location.href, ua: navigator.userAgent }) }).catch(function () {});
+    } catch (e) {}
+  }
+  try { var _tc = new URLSearchParams(location.search).get('ttclid'); if (_tc) localStorage.setItem('rose_ttclid', _tc); } catch (e) {}
   window.roseTrack = track;
   // ---- LOCKED (owner, Nov 30): VISITORS — the shop's own visitor log (no cookies sent anywhere else). Who came, from where
   // (Facebook / Google / WhatsApp / ad), phone or computer, city, product views, carts, orders, logins. Owner sees it in VISITORS.

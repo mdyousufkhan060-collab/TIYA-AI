@@ -1,5 +1,6 @@
 import { WaAutoConfirm } from './WaAutoConfirm';
 import { MetaAdsBox } from './MetaAdsBox';
+import { TrackingPixels } from './TrackingPixels';
 import { StaffJobs } from './StaffJobs';
 import { ShopCalendar } from './ShopCalendar';
 import { ShopInsights } from './ShopInsights';
@@ -918,35 +919,11 @@ const PIXELS: Array<[string, string, RegExp, string, string]> = [
   ['tiktok', 'TIKTOK PIXEL ID', /^[A-Z0-9]{10,30}$/, 'CXXXXXXXXXXXXXXXXXXX', 'ads.tiktok.com → Tools → Events → Web events → your Pixel → copy the ID'],
 ];
 const PixelsTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, onSaved }) => {
-  const [v, setV] = useState<Record<string, string>>((store.pixels as Record<string, string>) || {});
-  const [msg, setMsg] = useState('');
-  const save = async () => {
-    const clean: Record<string, string> = {};
-    for (const [k, label, re] of PIXELS) {
-      const x = (v[k] || '').trim().toUpperCase();
-      if (!x) continue;
-      if (!re.test(x)) return setMsg(`${label}: this ID does not look right.`);
-      clean[k] = x;
-    }
-    const { error } = await supabase.from('stores').update({ pixels: clean, updated_at: new Date().toISOString() }).eq('id', store.id);
-    setMsg(error ? error.message : 'Saved. Open your store once, then check Test Events in Facebook / Realtime in Google / TikTok.');
-    if (!error) onSaved();
-  };
+  void PIXELS; void btn;
   return (
     <div className="space-y-2">
-      {PIXELS.map(([k, label, re, ph, how]) => {
-        const x = (v[k] || '').trim().toUpperCase();
-        return (
-          <div key={k} className={box + ' space-y-1'}>
-            <p className="text-[11px] font-bold tracking-wider text-teal-300">{label} {x && (re.test(x) ? <span className="text-emerald-300">· READY</span> : <span className="text-rose-300">· CHECK</span>)}</p>
-            <input className={input} value={v[k] || ''} onChange={(e) => setV({ ...v, [k]: e.target.value.trim() })} placeholder={ph} autoCapitalize="characters" />
-            <p className="text-[10.5px] text-slate-400">{how}</p>
-          </div>
-        );
-      })}
-      <button type="button" onClick={() => void save()} className={btn + ' w-full'}>SAVE</button>
-      {msg && <p className="px-1 text-[12px] text-teal-200">{msg}</p>}
-      <p className="px-1 text-[10.5px] text-slate-400">Your store sends these events by itself: PageView, ViewContent (product page), AddToCart, InitiateCheckout, Purchase (with the order total in BDT).</p>
+      {/* 🔒 Dec 4 2026 12:36 (owner OK, tracking_demo): Pixel IDs + server tokens, ticks while typing, one SAVE (TrackingPixels.tsx) */}
+      <TrackingPixels storeId={store.id} pixels={store.pixels as Record<string, string> | null} onSaved={onSaved} />
       {/* Dec 4 2026 (owner OK): everything for ads in one place — Meta business, ad account and the ad report (MetaAdsBox.tsx) */}
       <MetaAdsBox box={box} input={input} btn={btn} />
     </div>
