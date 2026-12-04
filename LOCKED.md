@@ -515,5 +515,5 @@ Each feature lives in its own file, so changing one never breaks another.
 - The server writes the shop's store row, categories and products into the page (window.__SHOP_DATA); store.html uses them at once (no 2-3 database trips on the visitor's phone). Fresh: CDN 20 s + 40 s; older than 3 min or ?design preview → the old way. Preconnect to Supabase.
 
 ## Photo banners + faster first screen (LOCKED Dec 4 2026)
-- store.html: a banner with a photo = whole photo (.slide.pic, slider takes the first photo's shape); optional h (big) / sub (small) words + Shop Now on a soft shade; old title/badge not shown on photos. StorePanel DesignTab: photo banners show Big text / Small text fields, "+ ADD BANNERS (photos)" picks several photos at once (max 8), "+ TEXT BANNER" for the old kind.
+- store.html: a banner with a photo = whole photo (.slide.pic, 16:9 YouTube shape, cover; PC max 420px); optional h (big) / sub (small) words + Shop Now on a soft shade; old title/badge not shown on photos. StorePanel DesignTab: photo banners show Big text / Small text fields, "+ ADD BANNERS (photos)" picks several photos at once (max 8), "+ TEXT BANNER" for the old kind.
 - api/shop.js: first screen = first banner photo + 8 products with prices (no "Loading…"); store.html preloads its 6 scripts; footer ROSE face = /rose-face-80.jpg (9 KB, was 309 KB).

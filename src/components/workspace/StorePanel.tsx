@@ -112,7 +112,7 @@ export function loadDemos(): Promise<Record<string, Demo>> {
 export const IMG_HINT = {
   product: 'Best 1000 × 1000 px (square). Any size works: ROSE makes it small and fast, it still looks sharp.',
   logo: 'Best 400 × 400 px, PNG with a clear background.',
-  banner: 'Best 1600 × 720 px (wide). Big photos are made small by themselves.',
+  banner: 'Best 1600 × 900 px (YouTube size, 16:9). Big photos are made small by themselves.',
 };
 /**
  * Phone photo -> sharp, small WebP in the store's own folder; returns the public link.
@@ -3829,7 +3829,7 @@ const DesignTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, onS
             {/* Dec 4 2026 (owner OK, LOCKED): a photo banner = the whole photo; two optional words on it */}
             {b.img ? (
               <>
-                <img src={b.img} alt="" className="w-full rounded-md object-cover" style={{ aspectRatio: '16 / 7.2' }} />
+                <img src={b.img} alt="" className="w-full rounded-md object-cover" style={{ aspectRatio: '16 / 9' }} />
                 <input className={input} value={b.h || ''} onChange={(e) => setBanner(i, 'h', e.target.value)} placeholder="Big text on photo (optional)" />
                 <input className={input} value={b.sub || ''} onChange={(e) => setBanner(i, 'sub', e.target.value)} placeholder="Small text (optional)" />
               </>
