@@ -15,8 +15,7 @@
     <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.22631.0" />
   </Dependencies>
   <Resources>
-    <Resource Language="en-us" />
-    <Resource Language="bn-bd" />
+    <Resource Language="bn" />
   </Resources>
   <Applications>
     <Application Id="ROSE" Executable="rose-desktop.exe" EntryPoint="Windows.FullTrustApplication">
