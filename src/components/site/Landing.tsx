@@ -502,12 +502,23 @@ export const Landing: React.FC = () => {
                 <span className="block text-xs text-slate-400">Download, which permissions to allow, and why it is safe</span>
               </span>
             </a>
-            <a href={links.windows || undefined} className={`flex items-center gap-4 rounded-[4px] border p-5 ${links.windows ? 'border-sky-400/50 bg-sky-500/[0.06]' : 'border-white/[0.08] opacity-80'}`}>
-              <Download className="h-8 w-8 text-slate-300" />
-              <span>
+            {/* Dec 4 2026 (owner OK, LOCKED): Microsoft's own "Get it from Microsoft" badge (official image from
+                get.microsoft.com, never redrawn) on the left · name · download sign on the right; the whole card opens the Store */}
+            <a href={links.windows || undefined} target={links.windows ? '_blank' : undefined} rel="noopener" className={`flex items-center gap-4 rounded-[4px] border p-5 ${links.windows ? 'border-sky-400/50 bg-sky-500/[0.06]' : 'border-white/[0.08] opacity-80'}`}>
+              {links.windows ? (
+                <img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get it from Microsoft" className="h-12 w-auto shrink-0" loading="lazy" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
+              ) : (
+                <Download className="h-8 w-8 text-slate-300" />
+              )}
+              <span className="min-w-0 flex-1">
                 <span className="block text-sm font-bold">Windows · PC</span>
-                <span className="block text-xs text-slate-400">{links.windows ? 'Microsoft Store' : 'Now: open in Chrome or Edge, tap Install in the address bar'}</span>
+                <span className="block text-xs text-slate-400">{links.windows ? 'Microsoft Store · free' : 'Now: open in Chrome or Edge, tap Install in the address bar'}</span>
               </span>
+              {links.windows && (
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-sky-400 text-sky-300">
+                  <Download className="h-5 w-5" />
+                </span>
+              )}
             </a>
           </div>
           <div className="mt-4 grid gap-2 text-xs text-slate-400 md:grid-cols-3">
