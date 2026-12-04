@@ -1,7 +1,7 @@
 /**
  * 🔒 LOCKED (owner MD YOUSUF KHAN OK, Dec 4 2026 15:31, ads_bar_demo + rose_contact_demo): admin bar 07 · myrosebd.com · Ads
  * — MY ROSE BD's OWN website, tracking and ads (not customers' shops). One file:
- *  7.1 Business info: what the website shows (site_settings, public) + 🌹 ROSE CONTACT (site_private, admins only, never
+ *  7.1 Business info: what the website shows (site_settings, public) + SOCIAL LINKS (footer logos) + 🌹 ROSE CONTACT (site_private, admins only, never
  *      shown): the owner's personal WhatsApp and email — ROSE contacts him there.
  *  7.2 Tracking & Pixels (Dec 4 15:48 owner: ONE bar, Facebook · TikTok · Google one under another, one SAVE): IDs (public, used by sitePixel.ts on myrosebd.com) + tokens/secrets that go once
  *      to the server (site_tracking_save) and are never shown again. Live ✓ per box, nothing required, one SAVE.
@@ -129,6 +129,12 @@ export const AdsBusinessInfo: React.FC = () => (
       { k: 'biz_whatsapp', label: 'Business WhatsApp (customers)', ph: '01XXXXXXXXX', ok: isPhone, where: 'pub' },
       { k: 'biz_address', label: 'Address', ph: 'House, road, area, Dhaka', ok: (x) => x.length >= 5 && x.length <= 160, where: 'pub' },
     ] },
+    { title: 'SOCIAL LINKS · shown as logos on the website', note: 'Empty = that logo stays pale on the website.', fields: [
+      { k: 'site_fb_page', label: 'Facebook Page', ph: 'https://www.facebook.com/myrosebd.official', ok: isUrl, where: 'pub' },
+      { k: 'site_social_youtube', label: 'YouTube channel', ph: 'https://www.youtube.com/@myrosebd', ok: isUrl, where: 'pub' },
+      { k: 'site_tiktok_account', label: 'TikTok', ph: 'https://www.tiktok.com/@myrosebd', ok: isUrl, where: 'pub' },
+      { k: 'site_social_instagram', label: 'Instagram', ph: 'https://www.instagram.com/myrosebd', ok: isUrl, where: 'pub' },
+    ] },
     { title: '🌹 ROSE CONTACT · only for ROSE, never shown', pink: true, note: 'ROSE contacts you on this number and email — new sales, sign-ups, problems and the daily report. It is never shown to customers.', fields: [
       { k: 'rose_contact_whatsapp', label: 'Your personal WhatsApp', ph: '01XXXXXXXXX', ok: isPhone, where: 'priv' },
       { k: 'rose_contact_email', label: 'Your email for ROSE', ph: 'you@gmail.com', ok: isMail, where: 'priv' },
@@ -142,7 +148,6 @@ const PLAT: Record<'meta' | 'tiktok' | 'google', { title: string; fields: F[]; o
     { k: 'site_pixel_meta', label: 'Meta Pixel ID', ph: '2363643251125495', ok: (x) => /^\d{10,20}$/.test(x), where: 'pub', how: 'Business settings → Datasets & pixels → copy the ID' },
     { k: 'meta_token', label: 'CAPI Access Token (you paste it)', ph: 'paste token…', ok: (x) => /^[A-Za-z0-9_-]{40,}$/.test(x), where: 'secret', how: 'Events Manager → MY ROSE BD Pixel → Settings → Conversions API → Generate access token' },
     { k: 'site_pixel_meta_test', label: 'Test Event Code (only while testing)', ph: 'TEST12345', ok: (x) => /^TEST[A-Z0-9]{2,20}$/.test(x), where: 'pub', up: true },
-    { k: 'site_fb_page', label: 'Facebook Page', ph: 'https://www.facebook.com/myrosebd.official', ok: isUrl, where: 'pub' },
     { k: 'fb_business_id', label: 'Business portfolio ID', ph: '3011768202326567', ok: (x) => /^\d{8,20}$/.test(x), where: 'priv' },
     { k: 'fb_ad_account_id', label: 'Ad account ID', ph: '4679690045649759', ok: (x) => /^\d{8,20}$/.test(x), where: 'priv' },
   ] },
@@ -150,7 +155,6 @@ const PLAT: Record<'meta' | 'tiktok' | 'google', { title: string; fields: F[]; o
     { k: 'site_pixel_tiktok', label: 'TikTok Pixel ID', ph: 'CXXXXXXXXXXXXXXXXXXX', ok: (x) => /^[A-Z0-9]{10,30}$/.test(x), where: 'pub', up: true, how: 'ads.tiktok.com → Tools → Events → Web events → copy the ID' },
     { k: 'tiktok_token', label: 'Events API Access Token (you paste it)', ph: 'paste token…', ok: (x) => /^[A-Za-z0-9_-]{20,}$/.test(x), where: 'secret', how: 'TikTok Events Manager → your Pixel → Settings → Events API → Generate access token' },
     { k: 'site_tiktok_test', label: 'Test Event Code (only while testing)', ph: 'TEST12345', ok: (x) => /^TEST[A-Z0-9]{2,20}$/.test(x), where: 'pub', up: true },
-    { k: 'site_tiktok_account', label: 'TikTok account link', ph: 'https://www.tiktok.com/@myrosebd', ok: isUrl, where: 'pub' },
   ] },
   google: { title: 'GOOGLE · myrosebd.com', open: 'https://analytics.google.com', fields: [
     { k: 'site_ga4', label: 'GA4 Measurement ID', ph: 'G-XXXXXXXXXX', ok: (x) => /^G-[A-Z0-9]{4,15}$/.test(x), where: 'pub', up: true, how: 'analytics.google.com → Admin → Data streams → Web → Measurement ID' },

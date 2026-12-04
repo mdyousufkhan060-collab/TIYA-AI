@@ -3,11 +3,14 @@
  * Contact, Quick links, Policies; (Dec 3 5:54 PM: + PLANS & PRICES button, StorePlansTable.tsx); then the OFFICIAL social logos (a page with a link works, no link = pale, does
  * nothing; Dec 4 2026: Facebook link -> new Page facebook.com/myrosebd.official, old Page removed by Meta); then the payment logos we take (pictures only, never links); last line © · SSL Secure. Own file; Landing uses it.
  */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { supabase } from '../../lib/supabase';
 import { ROSE_CONTACT, bdIntl } from '../../utils/roseContact';
 import { StorePlansTable } from './StorePlansTable';
 
 const SOCIAL: Array<[string, string]> = [['facebook', 'https://www.facebook.com/myrosebd.official'], ['instagram', ''], ['youtube', ''], ['tiktok', '']];
+// Dec 4 2026 15:53 (owner): the links come from admin 07 › 7.1 Business info › SOCIAL LINKS (site_settings)
+const SOCIAL_KEYS: Record<string, string> = { facebook: 'site_fb_page', instagram: 'site_social_instagram', youtube: 'site_social_youtube', tiktok: 'site_tiktok_account' };
 const PAY: Array<[string, string]> = [['/brand/bkash.png', 'bKash'], ['/brand/nagad.png', 'Nagad'], ['/brand/rocket.png', 'Rocket']];
 
 const Col: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => {
@@ -24,6 +27,14 @@ const Col: React.FC<{ title: string; children: React.ReactNode }> = ({ title, ch
 
 export const SiteFooter: React.FC = () => {
   const link = 'block text-violet-200/80 hover:text-white';
+  const [social, setSocial] = useState<Array<[string, string]>>(SOCIAL);
+  useEffect(() => {
+    void supabase.from('site_settings').select('key, value').in('key', Object.values(SOCIAL_KEYS)).then(({ data }) => {
+      const v: Record<string, string> = {};
+      ((data as Array<{ key: string; value: unknown }>) || []).forEach((r) => { if (typeof r.value === 'string' && /^https:\/\//.test(r.value)) v[r.key] = r.value; });
+      setSocial(SOCIAL.map(([k, href]) => [k, v[SOCIAL_KEYS[k]] || href]));
+    });
+  }, []);
   return (
     <footer id="contact" className="bg-[#14112b] px-5 py-10 text-sm text-violet-200/80 lg:px-10">
       <div className="mx-auto max-w-[1760px]">
@@ -60,7 +71,7 @@ export const SiteFooter: React.FC = () => {
         {/* Dec 3 2026 5:54 PM (owner asked): website plans & prices open for everyone, one button */}
         <div id="plans" className="mx-auto mt-6 max-w-[620px]"><StorePlansTable dark /></div>
         <div className="mt-5 flex justify-center gap-3 border-t border-white/10 pt-5">
-          {SOCIAL.map(([k, href]) => href
+          {social.map(([k, href]) => href
             ? <a key={k} href={href} target="_blank" rel="noreferrer" aria-label={k}><img src={`/brand/social/${k}.png`} alt={k} className="h-10 w-10" /></a>
             : <span key={k} aria-label={`${k} (no link yet)`} className="opacity-50"><img src={`/brand/social/${k}.png`} alt={k} className="h-10 w-10" /></span>)}
           <a href={`https://wa.me/${bdIntl(ROSE_CONTACT.phones[0])}`} target="_blank" rel="noreferrer" aria-label="whatsapp"><img src="/brand/social/whatsapp.png" alt="WhatsApp" className="h-10 w-10" /></a>
