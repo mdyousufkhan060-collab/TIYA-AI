@@ -151,3 +151,4 @@ C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO 
 - APK 32 built on the owner's laptop (Android Studio, signed), published: /apk/rose-32.apk, beta_version 32 + notes set → phones get the update message.
 - Microsoft Store: status not checked (Partner Center needs the owner's sign-in). After it passes: upload the MSIX (Packages, new submission) + new screenshots.
 - OWNER CHECK (one by one): 1 update to 32 · 2 মাইক বন্ধ করো · 3 কেটে দাও → home · 4 swipe · 5 notifications · 6 alarm set/cancel · 7 YouTube/Instagram/Facebook search inside the app · 8 admin emotional talk · 9 iyabd.com speed + banners · 10 PC same words (ROSE.exe).
+- Dec 4 20:20: ROSE is LIVE on the Microsoft Store (9P2HP5T8T8S5, https://apps.microsoft.com/detail/9P2HP5T8T8S5; windows_url set on the site). Store update (new MSIX with PC control + new screenshots) WAITS — owner will say when, after more changes.
