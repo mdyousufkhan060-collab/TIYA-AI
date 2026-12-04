@@ -9,7 +9,7 @@ export type PrintSettings = {
   sender?: string; phone?: string; note?: string;
   logo?: boolean; cod?: boolean; items?: boolean; bar?: boolean; photos?: boolean; terms?: string;
 };
-export type PrintItem = { name: string; q: number; price: number; opt?: string; img?: string; id?: string; kg?: number };
+export type PrintItem = { name: string; q: number; price: number; old?: number; opt?: string; img?: string; id?: string; kg?: number };
 export type PrintOrder = {
   order_no: number | string; customer_name: string; phone: string; address: string; upazila?: string; district?: string; division?: string; email?: string;
   items: PrintItem[]; subtotal?: number; delivery?: number; discount?: number; coupon?: string; total: number; area?: string; status?: string; courier?: string;
@@ -123,6 +123,8 @@ export function invoiceHTML(o: PrintOrder, s: PrintSettings, st: PrintStore) {
   const fs = pos ? 7.5 : size === 'a6' ? 6.8 : size === 'a5' ? 8.2 : 9.6;
   const pad = pos ? '3mm' : size === 'a6' ? '5mm' : size === 'a5' ? '8mm' : '11mm';
   const sub = o.subtotal ?? o.items.reduce((a, i) => a + i.price * i.q, 0);
+    // Dec 4 2026 (owner OK): offer discount = regular price − sale price of each line (lines keep 'old' since Dec 4)
+    const offer = o.items.reduce((a, i) => a + (Number(i.old) > Number(i.price) ? (Number(i.old) - Number(i.price)) * (Number(i.q) || 1) : 0), 0);
   const del = o.delivery ?? o.total - sub;
   const pn = st.pay_numbers || {};
   const contacts: Array<[string, string, string]> = [
@@ -157,7 +159,7 @@ export function invoiceHTML(o: PrintOrder, s: PrintSettings, st: PrintStore) {
     </tbody></table>
     <div class="ibot">
       ${pos ? '' : `<div class="ibox"><div class="ibh">🚚 COURIER INFORMATION</div><p><span>Courier:</span><b>${esc(o.courier ? o.courier.replace(/^\w/, (c) => c.toUpperCase()) : '—')}</b></p><p><span>Status:</span><b>${esc(STATUS[o.status || 'new'] || 'Pending')}</b></p><p><span>Tracking ID:</span><b>${esc(o.tracking || '—')}</b></p><p><span>Delivery area:</span><b>${o.area === 'outside' ? 'Outside Dhaka' : o.area === 'inside' ? 'Inside Dhaka' : esc(o.district || '—')}</b></p>${wt ? `<p><span>Total weight:</span><b>${wt}</b></p>` : ''}</div>`}
-      <div class="ibox"><div class="ibh">🧾 BILLING SUMMARY</div><p><span>Subtotal:</span><b>${tk(sub)}</b></p><p><span>Delivery${pos && wt ? ` (${wt})` : ''}:</span><b>${tk(del)}</b></p>${o.discount ? `<p><span>Discount${o.coupon ? ` (${esc(o.coupon)}${/^ROSE-/i.test(o.coupon) ? ' · ROSE chat' : ''})` : ''}:</span><b>- ${tk(o.discount)}</b></p>` : ''}<p class="gt"><span>GRAND TOTAL:</span><b>${tk(o.total)}</b></p>${isCod(o) ? `<p><span>Collect (COD):</span><b>${tk(o.total)}</b></p>` : ''}</div>
+      <div class="ibox"><div class="ibh">🧾 BILLING SUMMARY</div>${offer > 0 ? `<p><span>Regular price:</span><b>${tk(sub + offer)}</b></p><p><span>Offer discount:</span><b>- ${tk(offer)}</b></p>` : ''}<p><span>Subtotal:</span><b>${tk(sub)}</b></p><p><span>Delivery${pos && wt ? ` (${wt})` : ''}:</span><b>${tk(del)}</b></p>${o.discount ? `<p><span>${o.coupon && !/^ROSE-/i.test(o.coupon) ? 'Promo code' : 'Discount'}${o.coupon ? ` (${esc(o.coupon)}${/^ROSE-/i.test(o.coupon) ? ' · ROSE chat' : ''})` : ''}:</span><b>- ${tk(o.discount)}</b></p>` : ''}<p class="gt"><span>GRAND TOTAL:</span><b>${tk(o.total)}</b></p>${isCod(o) ? `<p><span>Collect (COD):</span><b>${tk(o.total)}</b></p>` : ''}</div>
     </div>
     ${pos ? '' : `<div class="ibot"><div class="ibox"><div class="ibh">📝 NOTES</div><div class="small">${esc(o.note || 'পণ্য বুঝে নিয়ে চেক করে পেমেন্ট করবেন।')}</div></div><div class="ibox"><div class="ibh">📄 TERMS & CONDITIONS</div><div class="small">${esc(s.terms || 'This is a computer generated invoice. No physical signature required.')}</div></div></div>`}
     ${barcodeSVG(orderCode(st, o), pos ? 7 : 8)}

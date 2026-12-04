@@ -121,6 +121,11 @@
   .pd .big { height: 300px; border-radius: 16px; display: grid; place-items: center; font-size: 140px; background: linear-gradient(160deg,#fff,#eef2f7); border: 1px solid var(--line); }
   .thumbs { display: flex; gap: 8px; margin-top: 8px; }
   .thumbs div { width: 58px; height: 58px; border-radius: 10px; border: 1px solid var(--line); display: grid; place-items: center; font-size: 28px; background: #fff; }
+  .cpbox { margin-top: 12px; border: 1.5px dashed #16a34a; background: #f0fdf4; padding: 10px; display: flex; align-items: center; gap: 10px; color: #14532d; }
+  .cpbox small { display: block; font-size: 12px; color: #166534; } .cpbox b { font-size: 16px; letter-spacing: .08em; }
+  .cptag { position: absolute; left: 8px; bottom: 8px; z-index: 2; background: #16a34a; color: #fff; font: 800 10.5px system-ui; padding: 3px 7px; letter-spacing: .04em; }
+  .cpuse { display: inline-block; margin: 0 6px 6px 0; border: 1.5px dashed #16a34a; background: #f0fdf4; color: #166534; font: 700 12px system-ui; padding: 6px 10px; cursor: pointer; }
+  body.dark .cpbox, body.dark .cpuse { background: #052e16; color: #bbf7d0; } body.dark .cpbox small { color: #86efac; }
   .opts { display: flex; flex-wrap: wrap; gap: 6px; }
   .opts button { border: 1.5px solid var(--line); background: #fff; border-radius: 9px; padding: 7px 12px; font-size: 13px; }
   .opts button.on { border-color: var(--c); color: var(--c); font-weight: 700; }
@@ -903,6 +908,17 @@ function start(S, P, liveId) {
   // Dec 4 2026 (owner OK, LOCKED): extra price of an option (Black +50) → the price of one piece
   function optX(p, opt) { var v = p && p.optPrice ? +p.optPrice[opt] || 0 : 0; return v > 0 ? v : 0; }
   function upr(c) { var p = P[c.id]; return p ? p.price + optX(p, c.opt) : 0; }
+  // Dec 4 2026 (owner OK, LOCKED): promo codes the owner shows on the shop (store_public_coupons) — product page box,
+  // a tag on cards, tap-to-use at checkout and Account › My Coupons. The server still checks every code.
+  var CPN = [];
+  function cpFor(p) { if (!p || !p.uuid) return null; for (var i = 0; i < CPN.length; i++) { var c = CPN[i]; if (!c.products || !c.products.length || c.products.indexOf(p.uuid) >= 0) return c; } return null; }
+  function cpOff(c) { return c.kind === 'pct' ? (+c.value) + '%' : tk(+c.value); }
+  function cpTag(p) { var c = cpFor(p); return c ? '<span class="cptag">🏷️ ' + esc(c.code) + '</span>' : ''; }
+  function cpBox(p) { var c = cpFor(p); if (!c) return ''; return '<div class="cpbox"><span style="font-size:20px">🏷️</span><div style="flex:1;min-width:0"><small>' + (LANG === 'bn' ? 'প্রোমো কোড · আরও ' + cpOff(c) + ' ছাড়' : 'Promo code · extra ' + cpOff(c) + ' off') + (c.min > 0 ? ' · min ' + tk(+c.min) : '') + '</small><b>' + esc(c.code) + '</b></div><button class="btn" style="width:auto;padding:8px 14px;background:#16a34a" onclick="__roseCp.cpCopy(\'' + esc(c.code) + '\',this)">' + (LANG === 'bn' ? 'কপি' : 'COPY') + '</button></div>'; }
+  window.__roseCp = {};
+  window.__roseCp.cpCopy = function (code, b) { try { navigator.clipboard.writeText(code); } catch (e) {} try { localStorage.setItem('rose_cp_pick_' + (S.slug || id), code); } catch (e) {} if (b) b.textContent = '✓'; };
+  window.__roseCp.cpUse = function (code) { var f = document.getElementById('fCoupon'); if (f) { f.value = code; if (window.applyCoupon) window.applyCoupon(); } };
+  if (S.live && S.slug) sb('rpc/store_public_coupons', { p_slug: S.slug }).then(function (r) { CPN = Array.isArray(r) ? r : []; if (CPN.length && typeof route === 'function') { try { route(); } catch (e) {} } }, function () {});
   function itemKg(pid, opt) { var k = window.ROSE_KG(opt); return k != null ? k : (P[pid] ? +P[pid].kg || 0 : 0); }
   function cartKg() { return Math.round(st.cart.reduce(function (a, c) { return a + itemKg(c.id, c.opt) * c.q; }, 0) * 1000) / 1000; }
   function delFor(zone, kg) { return zone === 'inside' ? window.ROSE_DEL(DIN, DKIN, kg) : window.ROSE_DEL(DOUT, DKOUT, kg); }
@@ -1086,7 +1102,7 @@ function start(S, P, liveId) {
   function card(p) {
     var w = st.wish.indexOf(p.id) >= 0;
     return '<div class="card"><a href="#/p/' + p.id + '"><div class="img">' + pic(p) + '</div></a>' +
-      (off(p) ? '<span class="off">-' + off(p) + '%</span>' : '') + (p.rx && PHARM ? '<span class="rx" style="top:40px">Rx</span>' : '') +
+      (off(p) ? '<span class="off">-' + off(p) + '%</span>' : '') + cpTag(p) + (p.rx && PHARM ? '<span class="rx" style="top:40px">Rx</span>' : '') +
       '<button class="heart' + (w ? ' on' : '') + '" aria-label="Wishlist" onclick="__rose.wish(' + p.id + ');route()">' + IC.heart + '</button>' +
       '<div class="body"><a class="t" href="#/p/' + p.id + '">' + esc(p.name) + '</a>' +
       '<div class="price"><b>' + tk(p.price) + '</b>' + (off(p) ? '<s>' + tk(p.old) + '</s>' : '') + '</div>' +
@@ -1103,7 +1119,7 @@ function start(S, P, liveId) {
     var w = st.wish.indexOf(p.id) >= 0;
     var cnt = p.rc || p.sold || 0;
     return '<div class="card"><a href="#/p/' + p.id + '"><div class="img">' + pic(p) + '</div></a>' +
-      (off(p) ? '<span class="off">-' + off(p) + '%</span>' : '') + (p.rx && PHARM ? '<span class="rx" style="top:40px">Rx</span>' : '') +
+      (off(p) ? '<span class="off">-' + off(p) + '%</span>' : '') + cpTag(p) + (p.rx && PHARM ? '<span class="rx" style="top:40px">Rx</span>' : '') +
       '<button class="heart' + (w ? ' on' : '') + '" aria-label="Wishlist" onclick="__rose.wish(' + p.id + ');route()">' + IC.heart + '</button>' +
       '<div class="body"><span class="cat2">' + esc(p.cat || '') + '</span><a class="t" href="#/p/' + p.id + '">' + esc(p.name) + '</a>' +
       (p.rating ? '<div class="rate2">' + stars2(p.rating) + (cnt ? ' <small>(' + cnt + ')</small>' : '') + '</div>' : '') +
@@ -1492,7 +1508,7 @@ function start(S, P, liveId) {
       '<div class="psec"><h1 class="pt">' + esc(p.name) + '</h1>' +
       '<div class="small" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">' + (avg ? stars(Math.round(avg)) + ' <b>' + avg + '</b> <a href="#" onclick="document.getElementById(\'revBox\').scrollIntoView({behavior:\'smooth\'});return false" style="color:var(--c)">(' + R.length + ' reviews)</a>' : '') + (p.sold ? ' · ' + p.sold + ' sold' : '') + '</div>' +
       (off(p) ? '<div class="offbox"><div class="oh">🔥 ' + (LANG === 'bn' ? 'আজকের অফার' : "Today's offer") + '</div><div class="obx"><b id="mainPrice">' + tk(p.price) + '</b><em>-' + off(p) + '% · Save ' + tk(p.old - p.price) + '</em><s id="mainOld">' + tk(p.old) + '</s></div></div>'
-        : '<div class="price"><b id="mainPrice" style="font-size:28px">' + tk(p.price) + '</b></div>') +
+        : '<div class="price"><b id="mainPrice" style="font-size:28px">' + tk(p.price) + '</b></div>') + cpBox(p) +
       (hi.length > 1 ? '<ul class="hil">' + hi.slice(0, 6).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<p class="shortd">' + esc(short(p)) + '</p>') +
       (p.rx && PHARM ? '<div class="note warn">📄 <b>Prescription required.</b> Upload a doctor’s prescription at checkout. A licensed pharmacist checks it before the order is confirmed.</div>' : '') +
       '</div>' +
@@ -1697,7 +1713,7 @@ function start(S, P, liveId) {
       sec(3, t('payment'), '<div class="pays" id="pays">' + pays + '</div><div id="payNote"></div>' + fld('trx', t('trx'), '<input id="fTrx" placeholder="8N7A6XXXXX" autocomplete="off">', 1).replace('class="field"', 'class="field" hidden') + fld('proof', t('proof'), '<input id="fProof" type="file" accept="image/*">', 1).replace('class="field"', 'class="field" hidden')) +
       '</div><div><div class="panel cosum"><h3 style="margin-top:0">' + t('summary') + '</h3>' +
       st.cart.map(function (c) { var p = P[c.id]; return '<div class="row"><span class="e" style="width:48px;height:48px;overflow:hidden;border-radius:10px;font-size:26px">' + (p.img ? '<img src="' + p.img + '" alt="" style="width:48px;height:48px;object-fit:cover">' : p.e) + '</span><div style="flex:1;font-size:13px"><b>' + esc(p.name) + '</b><div style="color:#64748b">' + esc(c.opt) + ' × ' + c.q + (itemKg(c.id, c.opt) > 0 ? ' · ⚖️ ' + kgT(itemKg(c.id, c.opt) * c.q) : '') + '</div></div><b style="font-size:14px">' + tk(upr(c) * c.q) + '</b></div>'; }).join('') +
-      '<div style="display:flex;gap:6px;margin:12px 0"><input id="fCoupon" placeholder="' + t('coupon') + '" style="flex:1;border:1.5px solid var(--line);border-radius:10px;padding:10px"><button class="btn alt" style="width:auto" onclick="applyCoupon()">' + t('apply') + '</button></div><p id="cpMsg" class="small" style="margin:-6px 2px 8px"></p>' +
+      '<div style="display:flex;gap:6px;margin:12px 0"><input id="fCoupon" placeholder="' + t('coupon') + '" style="flex:1;border:1.5px solid var(--line);border-radius:10px;padding:10px"><button class="btn alt" style="width:auto" onclick="applyCoupon()">' + t('apply') + '</button></div><p id="cpMsg" class="small" style="margin:-6px 2px 8px"></p>' + (function () { var seen = {}, h = ''; st.cart.forEach(function (c) { var k = cpFor(P[c.id]); if (k && !seen[k.code]) { seen[k.code] = 1; h += '<button type="button" class="cpuse" onclick="__roseCp.cpUse(\'' + esc(k.code) + '\')">🏷️ ' + esc(k.code) + ' · ' + cpOff(k) + (LANG === 'bn' ? ' ছাড় · চাপ দিন' : ' off · tap to use') + '</button>'; } }); return h ? '<div style="margin:-2px 0 10px">' + h + '</div>' : ''; })() +
       '<div class="tot">' + (cartKg() > 0 ? '<div><span>⚖️ ' + t('totWeight') + '</span><b>' + kgT(cartKg()) + '</b></div>' : '') + '<div><span>' + t('subtotal') + '</span><b>' + tk(sub) + '</b></div><div><span>' + t('delCharge') + '</span><b id="dl">–</b></div><div id="dcRow" hidden><span>Discount</span><b id="dc" style="color:#16a34a"></b></div><div class="big"><span>' + t('total') + '</span><b id="tot">' + tk(sub) + '</b></div></div>' +
       '<input id="fWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">' +
       '<div id="shieldMsg"></div><button class="btn hideM" id="placeBtn" style="margin-top:12px;padding:14px;font-size:16px" onclick="placeOrder()">' + t('confirm') + '</button><p id="placeMsg" class="small">🔒 ' + (S.live ? 'Your details go only to this shop.' : 'Demo store: no real order is made.') + '</p><p class="small" style="margin-top:4px">By ordering you accept the <a href="#/page/terms">Terms</a> · <a href="#/page/privacy">Privacy</a> · <a href="#/page/delivery">Delivery</a> · <a href="#/page/return">Return</a></p></div></div></div>';
@@ -1706,10 +1722,10 @@ function start(S, P, liveId) {
   window.applyCoupon = function () {
     var code = (document.getElementById('fCoupon').value || '').trim().toUpperCase(), msg = document.getElementById('cpMsg');
     var sub = st.cart.reduce(function (a, c) { return a + upr(c) * c.q; }, 0);
-    var done = function (d, text, ok) { if (!ok && /^ROSE-/.test(code)) { try { if (localStorage.getItem('rose_cp_' + (S.slug || id)) === code) localStorage.removeItem('rose_cp_' + (S.slug || id)); } catch (e) {} } coState.coupon = ok ? code : ''; coState.disc = ok ? d : 0; msg.style.color = ok ? '#16a34a' : '#dc2626'; msg.textContent = text; if (window.__setZone) window.__setZone(); };
+    var done = function (d, text, ok) { if (!ok) { try { if (localStorage.getItem('rose_cp_pick_' + (S.slug || id)) === code) localStorage.removeItem('rose_cp_pick_' + (S.slug || id)); } catch (e) {} } if (!ok && /^ROSE-/.test(code)) { try { if (localStorage.getItem('rose_cp_' + (S.slug || id)) === code) localStorage.removeItem('rose_cp_' + (S.slug || id)); } catch (e) {} } coState.coupon = ok ? code : ''; coState.disc = ok ? d : 0; msg.style.color = ok ? '#16a34a' : '#dc2626'; msg.textContent = text; if (window.__setZone) window.__setZone(); };
     if (!code) return done(0, '', false);
     if (!S.live) return done(Math.round(sub * 0.1), 'Demo: 10% off', true);
-    sb('rpc/check_store_coupon', { p_slug: S.slug, p_code: code, p_sub: sub }).then(function (r) { done(+r.discount || 0, '✓ ' + code + ': - ' + tk(+r.discount || 0), true); }, function (e) { done(0, e.message, false); });
+    sb('rpc/check_store_coupon_items', { p_slug: S.slug, p_code: code, p_items: st.cart.map(function (c) { return { id: P[c.id].uuid, q: c.q, opt: c.opt || '' }; }) }).then(function (r) { done(+r.discount || 0, '✓ ' + code + ': - ' + tk(+r.discount || 0), true); }, function (e) { done(0, e.message, false); });
   };
   function bindCheckout() {
     window.__coStart = Date.now();
@@ -1730,7 +1746,7 @@ function start(S, P, liveId) {
     window.__setZone = setZone;
     coState.coupon = ''; coState.disc = 0;
     // LOCKED (owner, Nov 28 11:30 PM): the ROSE chat discount code goes in by itself
-    var kc = ''; try { kc = localStorage.getItem('rose_cp_' + (S.slug || id)) || ''; } catch (e) {}
+    var kc = ''; try { kc = localStorage.getItem('rose_cp_' + (S.slug || id)) || localStorage.getItem('rose_cp_pick_' + (S.slug || id)) || ''; } catch (e) {}
     if (kc && $('fCoupon')) { $('fCoupon').value = kc; setTimeout(function () { if (window.applyCoupon) window.applyCoupon(); }, 300); }
     dv.onchange = function () {
       var di = dv.value === '' ? null : BD[+dv.value];
@@ -1892,7 +1908,7 @@ function start(S, P, liveId) {
     var di = BD[+v('fDiv')], d = di[2][+v('fDist')], u = v('fUpz') === '__other' ? v('fUpzT') : v('fUpz');
     var sub = st.cart.reduce(function (a, c) { return a + upr(c) * c.q; }, 0), W = cartKg(), del = delFor(coState.zone, W);
     var O = { no: 0, date: new Date().toISOString(), name: v('fName').replace(/\s+/g, ' '), phone: v('fPhone'), email: v('fEmail'), division: di[0], district: d[0], upazila: u, address: v('fAddr'), zone: coState.zone, pay: coState.pay, trx: /bkash|nagad|rocket|bank/.test(coState.pay) ? v('fTrx') : '',
-      items: st.cart.map(function (c) { var p = P[c.id]; return { name: p.name, opt: c.opt, q: c.q, price: upr(c), img: p.img, kg: itemKg(c.id, c.opt) }; }), sub: sub, del: del, disc: coState.disc || 0, coupon: coState.coupon || '', total: sub + del - (coState.disc || 0), kg: W, status: 'new' };
+      items: st.cart.map(function (c) { var p = P[c.id]; return { name: p.name, opt: c.opt, q: c.q, price: upr(c), old: Math.max(p.old || p.price, p.price) + optX(p, c.opt), img: p.img, kg: itemKg(c.id, c.opt) }; }), sub: sub, del: del, disc: coState.disc || 0, coupon: coState.coupon || '', total: sub + del - (coState.disc || 0), kg: W, status: 'new' };
     if (document.getElementById('fSave').checked) { cust.name = O.name; cust.phone = O.phone; cust.division = O.division; cust.district = O.district; cust.upazila = O.upazila; cust.address = O.address; if (O.email && !cust.email) cust.emailTyped = O.email; saveCust(); }
     var finish = function () { var all = myOrders(); all.unshift(O); try { localStorage.setItem(OKEY, JSON.stringify(all.slice(0, 30))); } catch (e) {} st.cart = []; save(); location.hash = '#/invoice/' + O.no; };
     if (!S.live) { O.no = 1025 + myOrders().length; return finish(); }
@@ -2067,6 +2083,7 @@ function start(S, P, liveId) {
     if (k === 'returns') { var r = list.filter(function (o) { return o.status === 'returned'; }); return back + '<div class="panel"><h3 style="margin-top:0">↩️ ' + t('myReturns') + '</h3>' + orderRows(r) + '<p class="small">' + esc(PAGES.return[1]) + '</p>' + (S.whatsapp || S.phone ? '<a class="btn" href="https://wa.me/88' + esc(S.whatsapp || S.phone) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '</div>'; }
     if (k === 'reviews' && S.live) { setTimeout(loadMyRev, 0); return back + '<div class="panel"><h3 style="margin-top:0">⭐ ' + t('myReviews') + '</h3><div id="myRev"><p class="small">Loading…</p></div></div>'; }
     if (k === 'reviews') { var mine = []; Object.keys(st.rev || {}).forEach(function (pid) { (st.rev[pid] || []).forEach(function (x) { if (P[+pid]) mine.push('<a class="row" href="#/p/' + pid + '"><span class="e">⭐</span><div style="flex:1"><b>' + esc(P[+pid].name) + '</b><div style="font-size:12px;color:#64748b">' + '★'.repeat(x.s) + ' · ' + esc(x.t) + '</div></div></a>'); }); }); return back + '<div class="panel"><h3 style="margin-top:0">⭐ ' + t('myReviews') + '</h3>' + (mine.join('') || '<p class="small">No reviews yet.</p>') + '</div>'; }
+    if (k === 'coupons' && CPN.length) return back + '<div class="panel"><h3 style="margin-top:0">🎟️ ' + t('myCoupons') + '</h3>' + CPN.map(function (c) { var n = c.products && c.products.length ? P.filter(function (x) { return c.products.indexOf(x.uuid) >= 0; }).map(function (x) { return x.name; }) : []; return '<div class="cpbox" style="margin:8px 0"><span style="font-size:20px">🏷️</span><div style="flex:1;min-width:0"><b>' + esc(c.code) + '</b><small>' + cpOff(c) + (LANG === 'bn' ? ' ছাড়' : ' off') + ' · ' + (n.length ? esc(n.slice(0, 3).join(', ')) + (n.length > 3 ? ' +' + (n.length - 3) : '') : (LANG === 'bn' ? 'সব পণ্যে' : 'all products')) + (c.min > 0 ? ' · min ' + tk(+c.min) : '') + (c.ends ? ' · ' + (LANG === 'bn' ? 'শেষ ' : 'until ') + new Date(c.ends).toLocaleDateString('en-GB') : '') + '</small></div><button class="btn" style="width:auto;padding:8px 14px;background:#16a34a" onclick="__roseCp.cpCopy(\'' + esc(c.code) + '\',this)">' + (LANG === 'bn' ? 'কপি' : 'COPY') + '</button></div>'; }).join('') + '</div>';
     if (k === 'coupons') return back + '<div class="panel" style="text-align:center"><h3 style="margin-top:0">🎟️ ' + t('myCoupons') + '</h3><p class="small">No coupons yet. See today\'s offers.</p><a class="btn" style="width:auto;display:inline-flex;padding:10px 18px" href="#/offers">' + t('offers') + '</a></div>';
     if (k === 'address') return back + '<div class="panel"><h3 style="margin-top:0">📍 ' + t('addresses') + '</h3><p>' + (cust.address ? esc([cust.address, cust.upazila, cust.district, cust.division].filter(Boolean).join(', ')) + '<br>📞 ' + esc(cust.phone || '') : 'Your address is saved after your first order.') + '</p><button class="btn alt" onclick="editProfile()">' + t('editProfile') + '</button></div>';
     var ph = S.live ? (S.whatsapp || S.phone || '') : '';

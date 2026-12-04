@@ -17,6 +17,7 @@ import { applyAdminStudio, type AdminStudio } from '../../lib/adminStudio';
 import { StorePolicies } from './StorePolicies';
 import { SizeKg, VideoLinks } from './ProductVideosSizes';
 import { OptionPrices, cleanOptionPrices } from './OptionPrices';
+import { CouponProducts } from './CouponProducts';
 import { OfferBannersBox } from './OfferBannersBox';
 import { AdminMenuBar, AdminMenuHead, AdminMenuSearch, AdminMenuShop, menuBtn } from './AdminMenuBars';
 import { AdminNav, type NavGroup, type NavItem } from '../admin/AdminNav';
@@ -2251,9 +2252,11 @@ const OffersWithCoupons: React.FC<{ store: Store; limit: number; onSaved: () => 
 };
 
 const CouponsTab: React.FC<{ store: Store }> = ({ store }) => {
-  type Cp = { id: string; code: string; kind: 'pct' | 'tk'; value: number; min_total: number; max_uses: number; used: number; active: boolean; ends_at: string | null; source?: string };
+  type Cp = { id: string; code: string; kind: 'pct' | 'tk'; value: number; min_total: number; max_uses: number; used: number; active: boolean; ends_at: string | null; source?: string; product_ids?: string[] | null; show_on_products?: boolean };
   const [rows, setRows] = useState<Cp[]>([]);
   const [f, setF] = useState({ code: '', kind: 'pct' as 'pct' | 'tk', value: '', min: '', max: '', ends: '' });
+  // Dec 4 2026 (owner OK, LOCKED): which products + show the code on the shop (CouponProducts.tsx)
+  const [scope, setScope] = useState<{ all: boolean; ids: string[]; show: boolean }>({ all: true, ids: [], show: true });
   const [msg, setMsg] = useState('');
   const load = useCallback(async () => {
     const { data } = await supabase.from('store_coupons').select('*').eq('store_id', store.id).order('created_at', { ascending: false });
@@ -2265,13 +2268,16 @@ const CouponsTab: React.FC<{ store: Store }> = ({ store }) => {
     const v = Number(f.value);
     if (code.length < 3) return setMsg('Write a code of 3+ letters or numbers, e.g. EID10.');
     if (!(v > 0) || (f.kind === 'pct' && v > 90)) return setMsg(f.kind === 'pct' ? 'Percent must be 1 to 90.' : 'Write the Tk amount.');
+    if (!scope.all && !scope.ids.length) return setMsg('Tick at least one product, or choose ALL PRODUCTS.');
     const { error } = await supabase.from('store_coupons').insert({
       store_id: store.id, code, kind: f.kind, value: v, min_total: Number(f.min) || 0, max_uses: Number(f.max) || 0,
       ends_at: f.ends ? new Date(`${f.ends}T23:59:59`).toISOString() : null,
+      product_ids: scope.all ? null : scope.ids, show_on_products: scope.show,
     });
     if (error) return setMsg(error.message.includes('duplicate') ? 'This code already exists.' : error.message);
     setF({ code: '', kind: 'pct', value: '', min: '', max: '', ends: '' });
-    setMsg(`Coupon ${code} is ON. Customers type it at checkout.`);
+    setScope({ all: true, ids: [], show: true });
+    setMsg(`Coupon ${code} is ON.${scope.show ? ' Customers see it on the shop and can tap it at checkout.' : ' Customers type it at checkout.'}`);
     void load();
   };
   return (
@@ -2289,6 +2295,7 @@ const CouponsTab: React.FC<{ store: Store }> = ({ store }) => {
           <input className={input} inputMode="numeric" value={f.max} onChange={(e) => setF({ ...f, max: e.target.value.replace(/\D/g, '') })} placeholder="How many times (0 = no limit)" />
           <input className={input} type="date" value={f.ends} onChange={(e) => setF({ ...f, ends: e.target.value })} aria-label="Last day" />
         </div>
+        <CouponProducts storeId={store.id} all={scope.all} ids={scope.ids} show={scope.show} onChange={setScope} />
         <button type="button" className={btn + ' w-full'} onClick={() => void add()}>ADD COUPON</button>
         {msg && <p className="text-[12px] text-teal-200">{msg}</p>}
       </div>
@@ -2297,7 +2304,7 @@ const CouponsTab: React.FC<{ store: Store }> = ({ store }) => {
           <div className="min-w-0 flex-1">
             <p className="text-[13px] font-bold text-white">{c.code} · {c.kind === 'pct' ? `${c.value}% off` : `${tk(c.value)} off`}{c.source === 'rose' ? ' · 🌹 ROSE CHAT (1 use, 24 h)' : ''}</p>
             <p className="text-[11px] text-slate-400">
-              Used {c.used}{c.max_uses ? ` / ${c.max_uses}` : ''}{c.min_total ? ` · min ${tk(c.min_total)}` : ''}{c.ends_at ? ` · until ${new Date(c.ends_at).toLocaleDateString('en-GB')}` : ''}
+              {c.product_ids && c.product_ids.length ? `${c.product_ids.length} product(s) · ` : 'All products · '}{c.show_on_products ? 'shown on shop · ' : ''}Used {c.used}{c.max_uses ? ` / ${c.max_uses}` : ''}{c.min_total ? ` · min ${tk(c.min_total)}` : ''}{c.ends_at ? ` · until ${new Date(c.ends_at).toLocaleDateString('en-GB')}` : ''}
             </p>
           </div>
           <Switch on={c.active} label={c.code} onClick={() => void supabase.from('store_coupons').update({ active: !c.active }).eq('id', c.id).then(() => void load())} />

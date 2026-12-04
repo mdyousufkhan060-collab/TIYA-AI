@@ -527,3 +527,9 @@ Each feature lives in its own file, so changing one never breaks another.
 - Admin product form › OPTIONS › "+ ADD EXTRA PRICE" rows (option + Tk) — src/components/workspace/OptionPrices.tsx; saved in store_products.option_prices {"Black":50} (only options that exist, >0).
 - Shop (store.html): same option buttons, a small green "+৳50" inside; picking it changes the main price, old price and bottom bar; cart, checkout and abandoned-cart use upr(c) = price + extra.
 - Server: place_store_order_v2 charges pr.price + _opt_extra(option_prices, opt) (migration store_product_option_prices).
+
+## Promo codes for chosen products + shown on the shop (LOCKED Dec 4 2026 21:12, owner OK)
+- Admin › OFFERS & COUPONS › COUPONS: WHICH PRODUCTS? ALL / CHOOSE (tick list) + "Show the code" switch (CouponProducts.tsx) → store_coupons.product_ids (null = all), show_on_products.
+- Server: _coupon_discount_items (discount only on the chosen products, rule (ক): % of the sale price), check_store_coupon_items (checkout), store_public_coupons (shown codes only; no ROSE-chat / visitor codes), place_store_order_v2 uses it and keeps each line's regular price ('old').
+- Shop (store.html): green promo box + COPY on the product page, 🏷️ CODE tag on cards, "tap to use" codes at checkout, Account › My Coupons lists them; a copied code fills itself in at checkout.
+- Invoice (storePrint.ts + print.js): Regular price, Offer discount, Subtotal, Delivery, Promo code (CODE), Grand total.
