@@ -496,3 +496,5 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## ROSE ALERTS (Dec 4 2026 16:05, LOCKED)
 - rose_alerts queue (triggers: new order → shop owner; new shop / payment waiting / sale → admin ROSE CONTACT email). Edge fn rose-alerts (cron every minute + daily 21:03 Dhaka report). Mail via Brevo/SMTP like rose-welcome-run, roseMail design. ROSE CONTACT WhatsApp = stores.wa_owner_alert.
+
+- Dec 4 2026 16:18 (owner): web side — Instagram search site (phoneActions + usePremiumVoice + phoneTools), Facebook search = normal in-app search unless it is a person; songs never become a person search. Needs ROSE 31 APK for the in-app parts.

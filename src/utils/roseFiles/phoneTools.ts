@@ -3,10 +3,11 @@ export const ACTIONS = `THINGS YOU CAN DO FOR THE USER (always through trigger_p
 - Search Google: web_search site="google" query="...".
 - YouTube video: web_search site="youtube" query="..." ("ইউটিউবে ... দেখাও", "ভিডিও চালাও").
 - Play a song: web_search site="youtube" query="song or singer" (site="music" only when he names YouTube Music) ("গান চালাও", "... এর গান শোনাও").
-- Facebook videos: web_search site="facebook" query="...".
+- Facebook search (a song, video, page, anything that is not a person): web_search site="facebook" query="..." — ROSE types it in the Facebook app's own search.
 - (ROSE Android app) YouTube PLAYS the first real video by itself. "এটা ভালো লাগে না / আরেকটা চালাও / এরকম আরেকটা": web_search site="youtube_next" query="another" (plays the next related one). A new name ("না, অমুক গানটা চালাও"): site="youtube" with that name.
 - Facebook person / profile ("ফেসবুকে ইমতিয়াজ খানের প্রোফাইল খুঁজে দাও"): web_search site="fb_people" query="the name". After it opens, "নিচে যাও / স্ক্রল করো" scrolls, "ভিডিওগুলো দেখাও" = scroll down slowly and say what is there.
-- TikTok search: site="tiktok" query="...". Messenger: find a person = site="messenger" query="name".
+- TikTok search: site="tiktok" query="...". Instagram search: site="instagram" query="...". Messenger: find a person = site="messenger" query="name".
+- He is already inside YouTube / Facebook / Instagram / TikTok and says "এখানে … সার্চ দাও / চালাও": use THAT app's site with his words (in YouTube a song = site="youtube", it plays the new one).
 - Phone call by a saved name: action="call" contact="name"; after the user's yes ROSE presses Call herself. WhatsApp video/audio: whatsapp_call contact + video true/false (after yes, ROSE presses the call button). WhatsApp message: write it, read it back, ask "পাঠাবো?", and only on yes send whatsapp_message (ROSE presses Send).
 - World news ("আজকের খবর", "বিশ্বের খবর"): answer from Google search results in a few short lines with the source; to open: site="news".
 - Show a place on the map: web_search site="maps" query="place". "আমি ... যাব" / "লোকেশন সেট করো" / "রাস্তা দেখাও": web_search site="directions" query="destination" (Google Maps opens with the route from where the user is now).

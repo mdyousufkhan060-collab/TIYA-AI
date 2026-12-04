@@ -120,7 +120,7 @@ interface Options {
 /** Nov 30 7:15 PM (owner): "ফেসবুকে … খোঁজো / খুঁজে বের করো / আইডি / প্রোফাইল" (mic slips like "খুজো", "পল্ডা") */
 export function wantsFbPerson(t: string): boolean {
   const s = t.toLowerCase();
-  return /ফেসবুক|facebook|fb/.test(s) && /খোঁজ|খুঁজ|খুজ|খোজ|সার্চ|search|বের কর|আইডি|আইডিটা|প্রোফাইল|প্রোফাইলটা|profile/.test(s) && !/পোস্ট|post|কমেন্ট|comment|ভিডিও|video|রিল|reel|পেজ|page|গ্রুপ|group|মেসেজ|message/.test(s);
+  return /ফেসবুক|facebook|fb/.test(s) && /খোঁজ|খুঁজ|খুজ|খোজ|সার্চ|search|বের কর|আইডি|আইডিটা|প্রোফাইল|প্রোফাইলটা|profile/.test(s) && !/পোস্ট|post|কমেন্ট|comment|ভিডিও|video|রিল|reel|পেজ|page|গ্রুপ|group|মেসেজ|message|গান|song|music|মিউজিক|নাটক|ওয়াজ|রেসিপি|recipe|খবর|news/.test(s);
 }
 /** the name to search. "<X> নামে / নামের …" → X; else the words after "ফেসবুকে". Filler words (আমার, আইডিতে, যাইয়া,
  *  গিয়ে, তুই, দোস্ত, এই…) are dropped. Nov 30 8:25 PM: "আমার ফেসবুক আইডিতে যাইয়া স্টার পুলি ১২ই এই নামে আইডিডা সার্চ দাও" → "স্টার পুলি ১২ই". */
@@ -147,6 +147,8 @@ export function announceLine(a: PhoneAction): string {
     if (x.site === 'youtube' || x.site === 'music') return 'ঠিক আছে, ইউটিউবে চালিয়ে দিচ্ছি।';
     if (x.site === 'fb_people') return `ঠিক আছে, ফেসবুকে ${x.query || 'তাকে'} খুঁজে দিচ্ছি।`;
     if (x.site === 'tiktok') return 'ঠিক আছে, টিকটকে খুঁজে দিচ্ছি।';
+    if (x.site === 'instagram') return 'ঠিক আছে, ইনস্টাগ্রামে খুঁজে দিচ্ছি।';
+    if (x.site === 'facebook') return 'ঠিক আছে, ফেসবুকে খুঁজে দিচ্ছি।';
     if (x.site === 'messenger') return 'ঠিক আছে, মেসেঞ্জারে খুঁজে দিচ্ছি।';
     return 'ঠিক আছে, খুঁজে দিচ্ছি।';
   }
@@ -493,7 +495,7 @@ export function usePremiumVoice(opts: Options) {
       // a question must never become "open Google": answer it from the server's web search and say it instead
       // Nov 30 (owner: "বলে চালাচ্ছি, কিন্তু ইউটিউবে যায় না"): a YouTube / music / Facebook-person / TikTok / Messenger
       // search is a PHONE job (AppFinder plays it) — only a Google / news / web search becomes a spoken web answer
-      if (!note && !web && action && ((action.action === 'web_search' && !/^(youtube|youtube_next|music|fb_people|tiktok|messenger|facebook|maps|directions|demo|store)$/.test(String((action as { site?: string }).site || ''))) || (action.action === 'open_app' && /google|chrome|browser|ব্রাউজার|গুগল/i.test(String((action as { app?: string }).app || ''))))) {
+      if (!note && !web && action && ((action.action === 'web_search' && !/^(youtube|youtube_next|music|fb_people|tiktok|instagram|messenger|facebook|maps|directions|demo|store)$/.test(String((action as { site?: string }).site || ''))) || (action.action === 'open_app' && /google|chrome|browser|ব্রাউজার|গুগল/i.test(String((action as { app?: string }).app || ''))))) {
         await runTurn(input, false, true);
         return;
       }
@@ -534,11 +536,13 @@ export function usePremiumVoice(opts: Options) {
       }
       // Nov 30 7:05 PM (owner: "ইমতিয়াজের আইডি খোঁজো" opened Facebook and got stuck in its search box): a person on
       // Facebook is found by ROSE's own Facebook-person search (AppFinder), not by typing in Facebook's search screen
-      if (action && action.action === 'web_search' && String((action as { site?: string }).site || '') === 'facebook') {
+      // Dec 4 2026 16:18 (owner): "ফেসবুকে … সার্চ দাও" (a song, a video, a page) is a normal Facebook search now —
+      // only a request about a PERSON (wantsFbPerson) becomes the Facebook-person search
+      if (action && action.action === 'web_search' && String((action as { site?: string }).site || '') === 'facebook' && wantsFbPerson(input)) {
         const q = String((action as { query?: string }).query || '').replace(/facebook|fb|ফেসবুকে?|এর|আইডি|আইডিটা|id|প্রোফাইল|profile|খোঁজো|খুঁজো|খুজো|সার্চ/gi, ' ').replace(/\s+/g, ' ').trim();
         if (q) action = { ...(action as object), site: 'fb_people', query: q } as PhoneAction;
       }
-      const media = !!action && !note && action.action === 'web_search' && /^(youtube|youtube_next|music|fb_people|tiktok|messenger)$/.test(String((action as { site?: string }).site || ''));
+      const media = !!action && !note && action.action === 'web_search' && /^(youtube|youtube_next|music|fb_people|tiktok|instagram|facebook|messenger)$/.test(String((action as { site?: string }).site || ''));
       // Nov 30 7:05 PM (owner): ROSE says what she is going to do FIRST ("ঠিক আছে, ফেসবুকে যাচ্ছি…"), then the phone
       // moves — never the other way round. Only the first step of his own request; later steps stay quiet.
       const first = !!action && !note && stepsRef.current === 0;

@@ -44,7 +44,7 @@ export const SUPPORTED_PHONE_ACTIONS_META = [
     action: 'web_search',
     label: 'Search / Play',
     example: '{"action":"web_search","site":"youtube","query":"..."}',
-    description: 'Searches or plays on Google, YouTube, YouTube Music, Facebook videos, Google Maps, directions, flights, hotels or Wikipedia.',
+    description: 'Searches or plays on Google, YouTube, YouTube Music, Facebook, Instagram, TikTok, Google Maps, directions, flights, hotels or Wikipedia.',
   },
   {
     action: 'close_opened',
@@ -64,7 +64,7 @@ const SEARCH_SITES: Record<string, { label: string; url: (q: string) => string }
   google: { label: 'Google', url: (q) => `https://www.google.com/search?q=${q}` },
   youtube: { label: 'YouTube', url: (q) => `https://www.youtube.com/results?search_query=${q}` },
   music: { label: 'YouTube Music', url: (q) => `https://music.youtube.com/search?q=${q}` },
-  facebook: { label: 'Facebook', url: (q) => `https://www.facebook.com/search/videos/?q=${q}` },
+  facebook: { label: 'Facebook', url: (q) => `https://www.facebook.com/search/top/?q=${q}` },
   maps: { label: 'Google Maps', url: (q) => `https://www.google.com/maps/search/${q}` },
   wikipedia: { label: 'Wikipedia', url: (q) => `https://bn.wikipedia.org/w/index.php?search=${q}` },
   images: { label: 'Google Images', url: (q) => `https://www.google.com/search?tbm=isch&q=${q}` },
@@ -72,6 +72,7 @@ const SEARCH_SITES: Record<string, { label: string; url: (q: string) => string }
   youtube_next: { label: 'YouTube', url: (q) => `https://www.youtube.com/results?search_query=${q}` },
   fb_people: { label: 'Facebook', url: (q) => `https://www.facebook.com/search/people/?q=${q}` },
   tiktok: { label: 'TikTok', url: (q) => `https://www.tiktok.com/search?q=${q}` },
+  instagram: { label: 'Instagram', url: (q) => `https://www.instagram.com/explore/search/keyword/?q=${q}` },
   messenger: { label: 'Messenger', url: () => 'https://www.messenger.com/' },
   directions: { label: 'Google Maps directions', url: (q) => `https://www.google.com/maps/dir/?api=1&destination=${q}` },
   flights: { label: 'Google Flights', url: (q) => `https://www.google.com/travel/flights?q=${q}` },
@@ -155,6 +156,7 @@ export function normalizeSearchSite(site: unknown): string {
   if (/youtube_next|next|another|related|আরেকটা|অন্য গান|পরের/.test(s)) return 'youtube_next';
   if (/fb_people|people|person|profile|প্রোফাইল/.test(s)) return 'fb_people';
   if (/tik ?tok|টিকটক/.test(s)) return 'tiktok';
+  if (/insta|ইনস্টা|ইন্সটা/.test(s)) return 'instagram';
   if (/messenger|মেসেঞ্জার/.test(s)) return 'messenger';
   if (/music|gaan|গান|song|spotify/.test(s)) return 'music';
   if (/you ?tube|ইউটিউব|ytb|yt/.test(s)) return 'youtube';
