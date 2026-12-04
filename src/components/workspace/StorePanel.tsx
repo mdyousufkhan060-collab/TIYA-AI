@@ -16,6 +16,7 @@ import { HScroll } from '../ui/HScroll';
 import { applyAdminStudio, type AdminStudio } from '../../lib/adminStudio';
 import { StorePolicies } from './StorePolicies';
 import { SizeKg, VideoLinks } from './ProductVideosSizes';
+import { OptionPrices, cleanOptionPrices } from './OptionPrices';
 import { OfferBannersBox } from './OfferBannersBox';
 import { AdminMenuBar, AdminMenuHead, AdminMenuSearch, AdminMenuShop, menuBtn } from './AdminMenuBars';
 import { AdminNav, type NavGroup, type NavItem } from '../admin/AdminNav';
@@ -71,7 +72,7 @@ type Prod = {
   id: string; name: string; category_id: string | null; price: number; old_price: number | null; stock: number; emoji: string;
   description: string; images: string[]; options_label: string; options: string[]; rx: boolean; active: boolean;
   short_description: string; specs: Record<string, string>; cost_price?: number; on_offer?: boolean; sort?: number; weight_kg?: number | string;
-  sku?: string; seo?: Record<string, any>; videos?: string[]; size_kg?: Record<string, string>;
+  sku?: string; seo?: Record<string, any>; videos?: string[]; size_kg?: Record<string, string>; option_prices?: Record<string, number>;
 };
 type Order = {
   id: string; order_no: number; customer_name: string; phone: string; address: string; area: string;
@@ -3013,7 +3014,7 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
       options_label: (edit.options || []).filter(Boolean).length ? edit.options_label || 'Size' : '', options: (edit.options || []).filter(Boolean), rx: Boolean(edit.rx), active: edit.active !== false,
       short_description: (edit.short_description || '').slice(0, 160), specs: edit.specs || {}, cost_price: Number(edit.cost_price) || 0, on_offer: Boolean(edit.on_offer), weight_kg: Math.min(1000, Number(edit.weight_kg) || 0),
       sku: (edit.sku || '').trim() || autoSku(edit.name), seo,
-      videos: (edit.videos || []).filter(Boolean).slice(0, 10), size_kg: edit.size_kg || {},
+      videos: (edit.videos || []).filter(Boolean).slice(0, 10), size_kg: edit.size_kg || {}, option_prices: cleanOptionPrices((edit.options || []).filter(Boolean), edit.option_prices),
       updated_at: new Date().toISOString(),
     };
     const { error } = edit.id ? await supabase.from('store_products').update(row).eq('id', edit.id) : await supabase.from('store_products').insert({ ...row, sort: prods.length });
@@ -3235,6 +3236,8 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
               <button key={x} type="button" onClick={() => set('options', [...(edit.options || []).filter(Boolean), x])} className="rounded-md border border-dashed border-white/20 px-2 py-0.5 text-[11px] text-slate-300">+ {x}</button>
             ))}
           </div>
+          {/* Dec 4 2026 (owner OK, LOCKED): extra price for an option — own file */}
+          <OptionPrices options={edit.options || []} value={edit.option_prices || {}} price={Number(edit.price) || 0} onChange={(v) => setEdit({ ...edit, option_prices: v })} />
         </div>
         {/* Dec 2 2026 (owner OK): size → kg and YouTube videos — own file */}
         <SizeKg options={edit.options || []} label={edit.options_label || ''} value={edit.size_kg || {}} onChange={(v) => setEdit({ ...edit, size_kg: v })} />

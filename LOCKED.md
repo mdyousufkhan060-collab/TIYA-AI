@@ -522,3 +522,8 @@ Each feature lives in its own file, so changing one never breaks another.
 - Gold ring + turning cloud of blue dots; tap = start/stop voice; label TAP TO TALK / LISTENING / THINKING / ROSE TALKING. PC: in the chat panel above the input, ROSE's picture clearer, header TALK TO ROSE hidden (mic button stays). Phone home: orb replaces the 5 bars; the last 2 lines (his + ROSE's) show as bubbles over the picture. Old RoseOrb.tsx untouched. Voice engines untouched.
 - Dec 4 20:45: voice STOP words in any language (voiceHandsFree.asksVoiceStop: বন্ধ করে দাও, স্টপ, শাটডাউনে চলে যাও, আর কথা বলবো না, সরে যাও, stop, बंद करो…) end the voice after ROSE's short goodbye; short sentences only, never when they name something else (গান/ক্যামেরা/পিসি/অ্যালার্ম…). "সরে যাও / শাটডাউনে চলে যাও" also go to the phone home. Mute words (মিউট, mute, মাইক বন্ধ) mute the mic.
 - Dec 4 20:50: small talking face (RoseTalkingFace) removed (owner). ADMIN HEART: PLAY ALONG + SHOW, DO NOT EXPLAIN rules; teasing mood ("খাবার/টাকা দাও") → play, never "আমি তো এআই"; LIVE voice gets a quiet per-turn heart note (clientApi sendClientContent, turnComplete false) for the owner only.
+
+## Extra price for an option (LOCKED Dec 4 2026 20:54, owner OK)
+- Admin product form › OPTIONS › "+ ADD EXTRA PRICE" rows (option + Tk) — src/components/workspace/OptionPrices.tsx; saved in store_products.option_prices {"Black":50} (only options that exist, >0).
+- Shop (store.html): same option buttons, a small green "+৳50" inside; picking it changes the main price, old price and bottom bar; cart, checkout and abandoned-cart use upr(c) = price + extra.
+- Server: place_store_order_v2 charges pr.price + _opt_extra(option_prices, opt) (migration store_product_option_prices).
