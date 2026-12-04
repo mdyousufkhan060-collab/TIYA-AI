@@ -536,3 +536,4 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## Today's update (LOCKED Dec 4 2026 21:40, owner: "সবার জন্য ভালো, অতিরিক্ত কিছু না") — src/lib/digestIntent.ts
 - "আজকের আপডেট / আজ আমার কী কী কাজ / সকালের আপডেট / digest" → own tasks (today, late, undated) + for shop owners: last 24 h orders and total, orders waiting, products with stock ≤ 3. Read only, no button, no schedule. Chat (clientApi + App Premium), Premium voice (runTurn), Live voice (turn end → App result). Every user.
+- Dec 4 21:44 (owner): PC shop owners land on SHOP DASHBOARD at EVERY ROSE start (new window / app start), whatever page was open before (the old "only from ROSE home" condition removed). Still once per start, so ROSE home and the rest stay reachable.

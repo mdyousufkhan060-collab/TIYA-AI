@@ -2442,7 +2442,9 @@ export default function App() {
   // 🔒 Dec 4 2026 11:01 (owner OK, shop_dashboard_demo): on the PC a shop owner first lands on the SHOP DASHBOARD
   // (the same page as the website admin) — once per visit; after that ROSE stays where he goes.
   useEffect(() => {
-    if (!desktopMode || !hasShop || desktopTab !== 'dashboard') return;
+    // Dec 4 2026 21:44 (owner: "বিজনেস যারা নিবে … রোজের ভিতরে প্রথমে এটা দেখা যাবে"): every time ROSE opens (each new
+    // window / app start), whatever page was open last time — admin page included — the shop owner lands here first
+    if (!desktopMode || !hasShop) return;
     try { if (sessionStorage.getItem('rose_pc_shop_landed')) return; sessionStorage.setItem('rose_pc_shop_landed', '1'); } catch { return; }
     pcSetRestored.current = true;
     setShowAdminScreen(false); setPcSection('automation'); setDesktopTab('app'); navigateTo('settings', 'workspace', 'shop_analytics');
