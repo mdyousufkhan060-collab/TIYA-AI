@@ -57,6 +57,12 @@ export async function runPcWhatsApp(task: string, confirmed = false): Promise<Ou
     return { ok: false, needs_yes: true, question: q, result: q };
   }
   last = null;
+  return sendViaWeb(p.number, p.text, shown);
+}
+
+/** opens WhatsApp Web with the words typed and presses Enter once (the caller already has the YES or the shop's ON switch) */
+export async function sendViaWeb(number: string, text: string, shown = number): Promise<Out> {
+  const p = { number, text };
   const url = `https://web.whatsapp.com/send?phone=${p.number}&text=${encodeURIComponent(p.text)}`;
   const o = await pcStep('open_url', { url });
   if (!o) return { ok: false, result: 'পিসিতে ROSE চালু নেই।' };
@@ -72,10 +78,26 @@ export async function runPcWhatsApp(task: string, confirmed = false): Promise<Ou
     }
     if (/type a message|মেসেজ লিখুন|send|পাঠান/.test(seen) && /whatsapp/.test(seen)) {
       const k = await pcStep('key', { keys: '{ENTER}' }, true);
+      // close that tab again so tabs never pile up (after the message has left)
+      if (k && k.status === 'done') { await new Promise((r) => setTimeout(r, 2500)); await pcStep('key', { keys: '^w' }); }
       return k && k.status === 'done'
         ? { ok: true, result: `${shown} নম্বরে WhatsApp-এ মেসেজ পাঠিয়ে দিয়েছি।` }
         : { ok: false, result: 'চ্যাট খোলা, লেখাও আছে, কিন্তু পাঠাতে পারিনি। Enter চাপুন।' };
     }
   }
   return { ok: false, result: 'WhatsApp Web খুলেছে কিন্তু চ্যাট লোড হয়নি। লেখা বসানো আছে, Enter চাপুন।' };
+}
+
+
+/** opens one chat on WhatsApp Web and returns the words on the screen (for reading a customer's reply on the PC) */
+export async function readChatViaWeb(number: string): Promise<string> {
+  const o = await pcStep('open_url', { url: `https://web.whatsapp.com/send?phone=${number}` });
+  if (!o || o.status !== 'done') return '';
+  for (let i = 0; i < 6; i++) {
+    await new Promise((r) => setTimeout(r, i ? 2500 : 4000));
+    const s = await pcStep('read_screen', {});
+    const seen = JSON.stringify(s?.result || {});
+    if (/type a message|মেসেজ লিখুন/i.test(seen)) { await pcStep('key', { keys: '^w' }); return seen; }
+  }
+  return '';
 }
