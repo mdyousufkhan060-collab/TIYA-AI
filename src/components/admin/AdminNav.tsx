@@ -41,7 +41,6 @@ export function adminGroups(b: { pay: number; yearly: number; reports: number; h
       { v: 'deletions', ic: '🗑️', t: 'Delete requests', s: 'account delete' },
     ] },
     { k: 'site', t: 'myrosebd.com site', ic: '🎨', c: '#c07ad6', items: [
-      { v: 'brand', ic: '🌐', t: 'myrosebd.com card', s: 'contact · open' },
       { v: 'site_studio', ic: '🖌️', t: 'Site studio', s: 'ROSE · big changes' },
       { v: 'site_switches', ic: '🎚️', t: 'Site switches', s: 'ROSE branding' },
       { v: 'shop_banners', ic: '🪧', t: 'All shops banner', s: 'every shop admin' },
@@ -66,6 +65,16 @@ export function adminGroups(b: { pay: number; yearly: number; reports: number; h
       { v: 'reports', ic: '🚩', t: 'Reports & feedback', s: 'from users', badge: b.reports },
       { v: 'developer_tools', ic: '🛠️', t: 'Developer tools', s: 'errors · tests' },
       { v: 'guide', ic: '📘', t: 'Admin guide', s: 'what is where' },
+    ] },
+    // 🔒 Dec 4 2026 15:31 (owner OK, ads_bar_demo): MY ROSE BD's own website · tracking · ads (AdminAds.tsx)
+    { k: 'ads', t: 'myrosebd.com · Ads', s: 'website · tracking · ads', ic: '📣', c: '#e0882f', items: [
+      { v: 'ads_info', ic: '🪪', t: 'Business info', s: 'IDs · WhatsApp · Gmail' },
+      { v: 'ads_meta', ic: '📘', t: 'Facebook (Meta)', s: 'pixel · CAPI · page' },
+      { v: 'ads_tiktok', ic: '🎵', t: 'TikTok', s: 'pixel · events API' },
+      { v: 'ads_google', ic: '🔍', t: 'Google', s: 'GA4 · Ads · Search Console' },
+      { v: 'ads_analysis', ic: '📊', t: 'Analysis', s: 'visits · leads · sales' },
+      { v: 'ads_campaigns', ic: '📢', t: 'Campaigns', s: 'spend · results · YES' },
+      { v: 'ads_leads', ic: '📋', t: 'Leads', s: 'follow up on WhatsApp' },
     ] },
   ];
 }
@@ -132,7 +141,7 @@ export const AdminNav: React.FC<{
         const waits = g.items.reduce((a, i) => a + (i.badge || 0), 0);
         return (
           <React.Fragment key={g.k}>
-            {bar(g.k, g.c, g.ic, String(gi + 1).padStart(2, '0'), g.t, undefined,
+            {bar(g.k, g.c, g.ic, String(gi + 1).padStart(2, '0'), g.t, g.s,
               <>
                 {waits > 0 && <span className="rounded-full bg-[#e0566b] px-2 py-0.5 text-[11px] font-bold text-white">{waits}</span>}
                 {isOpen ? <ChevronUp size={17} style={{ color: P.sub }} /> : <ChevronDown size={17} style={{ color: P.sub }} />}

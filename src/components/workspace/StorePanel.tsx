@@ -1,5 +1,6 @@
 import { WaAutoConfirm } from './WaAutoConfirm';
 import { MetaAdsBox } from './MetaAdsBox';
+import { RoseContactBox } from './RoseContactBox';
 import { TrackingPixels } from './TrackingPixels';
 import { StaffJobs } from './StaffJobs';
 import { ShopCalendar } from './ShopCalendar';
@@ -1018,6 +1019,8 @@ const CompanyTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, on
       <button type="button" onClick={() => void save()} className={btn + ' w-full'}>SAVE</button>
       {msg && <p className="text-[12px] text-teal-200">{msg}</p>}
     </div>
+    {/* 🔒 Dec 4 2026 15:31 (owner OK, rose_contact_demo): 🌹 ROSE CONTACT — owner's personal WhatsApp + email (RoseContactBox.tsx) */}
+    <RoseContactBox storeId={store.id} />
     {/* Dec 2 2026 (owner OK): POLICIES bar — its own file */}
     <StorePolicies storeId={store.id} value={(store as Store & { policies?: Record<string, string> }).policies} />
     </div>

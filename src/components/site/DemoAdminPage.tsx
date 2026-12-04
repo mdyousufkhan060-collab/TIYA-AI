@@ -95,6 +95,8 @@ export default function DemoAdminPage() {
           // Ask ROSE in the demo: the design shows at once (nothing is saved)
           store_set_design: (x: { p_design?: Record<string, string> }) => x.p_design || {}, store_undo_design: {}, store_design_allowed: true,
           store_autopilot_allowed: true,
+          store_rose_contact_get: { whatsapp: '', email: '' },
+          store_rose_contact_save: (x: { p_whatsapp?: string; p_email?: string }) => ({ whatsapp: x.p_whatsapp || '', email: x.p_email || '' }),
           store_answer_discount: (x: { p_id?: string; p_decision?: string }, t: Record<string, any[]>) => {
             const r = (t.store_discount_requests || []).find((y) => y.id === x.p_id);
             if (!r || r.status !== 'pending') return { ok: false, message: 'Already answered' };

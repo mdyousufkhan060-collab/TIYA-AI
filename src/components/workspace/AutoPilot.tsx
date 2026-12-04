@@ -15,7 +15,7 @@ type Store = { id: string; name: string; whatsapp?: string | null; phone?: strin
 type Prod = { id: string; name: string; price: number };
 type Rule = { product_id: string; max_pct: number | null; max_tk: number | null };
 type Ask = { id: string; product_name: string; price: number; asked_price: number | null; limit_price: number | null; status: string; answer_price: number | null; created_at: string; decided_via: string | null; emailed_at: string | null };
-type Settings = { discount_on: boolean; wait_min: number; email_on: boolean; owner_whatsapp: string };
+type Settings = { discount_on: boolean; wait_min: number; email_on: boolean; owner_whatsapp: string; owner_email?: string | null };
 
 const box = 'rounded-xl border border-white/[0.08] bg-[#11151E] p-3';
 const input = 'w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white';
@@ -56,7 +56,7 @@ export const AutoPilotTab: React.FC<{ store: Store; owner: boolean; onUpgrade: (
       supabase.from('store_discount_requests').select('*').eq('store_id', store.id).order('created_at', { ascending: false }).limit(40),
       supabase.from('rose_chat').select('sender,created_at').eq('store_id', store.id).gt('created_at', since).limit(1000),
     ]);
-    if (s.data) setSet({ discount_on: s.data.discount_on !== false, wait_min: Number(s.data.wait_min) || 5, email_on: s.data.email_on !== false, owner_whatsapp: s.data.owner_whatsapp || '' });
+    if (s.data) setSet({ discount_on: s.data.discount_on !== false, wait_min: Number(s.data.wait_min) || 5, email_on: s.data.email_on !== false, owner_whatsapp: s.data.owner_whatsapp || '', owner_email: s.data.owner_email ?? null });
     setProds(((p.data as Prod[]) || []).map((x) => ({ ...x, price: Number(x.price) || 0 })));
     setRules(Object.fromEntries(((r.data as Rule[]) || []).map((x) => [x.product_id, x])));
     const list = (a.data as Ask[]) || [];

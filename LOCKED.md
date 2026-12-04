@@ -479,3 +479,10 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## sitePixel.ts (Dec 4 2026, LOCKED)
 - Meta Pixel 2363643251125495 ("MY ROSE BD Pixel") loads only on myrosebd.com / www public pages (not /app, admin, demo-admin, beta, customer stores). PageView only. Privacy policy line added under "Who processes it".
+
+## Admin 07 · myrosebd.com · Ads — AdminAds.tsx (Dec 4 2026 15:31, LOCKED, ads_bar_demo)
+- 7.1 Business info (site_settings biz_* public + 🌹 ROSE CONTACT in site_private: rose_contact_whatsapp/email) + tab "Contact page" (old myrosebd.com card moved here from 04).
+- 7.2 Meta / 7.3 TikTok / 7.4 Google: IDs in site_settings (site_pixel_meta, site_pixel_tiktok, site_ga4, site_gads, site_gsc…), tokens via site_tracking_save (site_tracking_secrets, never readable). sitePixel.ts reads the IDs.
+- 7.5 Analysis = admin_ads_stats (site_visits via site_visit_log, stores, profiles, approved payments). 7.6 Campaigns = SOON + Ads Manager link (money only with YES). 7.7 Leads = admin_ads_leads.
+## RoseContactBox.tsx (Dec 4 2026 15:31, LOCKED, rose_contact_demo)
+- Every shop admin › Shop details: owner's personal WhatsApp + email (store_autopilot.owner_whatsapp/owner_email via store_rose_contact_get/save, every plan). Same number as Auto-pilot alerts.
