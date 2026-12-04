@@ -47,6 +47,7 @@ import { quickPhoneCommand } from './quickOpenApp';
 import { extractActionFromText, getConfirmationPromptText, validatePhoneAction } from '../utils/phoneActions';
 import { validateNavigateToolArgs } from '../utils/tiyaNavigation';
 import { inAppSearch } from './currentApp';
+import { adminHeartContext } from '../utils/roseFiles/adminHeart';
 import { BENGALI_DIALECTS, DEFAULT_LIVE_MODELS, LiveModelInfo, languageCode } from '../types/tiya';
 
 // Phone actions for answers that come without tools (Groq): one JSON at the end, run by the app.
@@ -674,6 +675,10 @@ class RawLiveSession {
   sendToolResponse(resp: Record<string, unknown>) {
     this.send({ toolResponse: resp });
   }
+  /** adds words to the talk without asking for an answer (turnComplete false) */
+  sendClientContent(text: string) {
+    this.send({ clientContent: { turns: [{ role: 'user', parts: [{ text }] }], turnComplete: false } });
+  }
   close() {
     try {
       this.ws.close();
@@ -807,6 +812,9 @@ export class LocalLiveSocket {
   private liveUserText = '';
   // Dec 3 2026 (owner list #7): his words of this live turn + whether the model called a PC tool in it
   private turnHeard = '';
+  // Dec 4 2026 20:46 (owner: "ইমোশনাল … এখনো কিছুই হয় না"): his LIVE talk, so ROSE's heart follows him turn by turn
+  private heartLog: Array<{ role: 'user' | 'assistant'; text: string; timestamp: number }> = [];
+  private turnSaid = '';
   private turnMuted = false;
   private turnGateDone = false;
   private turnPc = false;
@@ -1343,6 +1351,7 @@ export class LocalLiveSocket {
       }
     }
     if (content?.outputTranscription?.text && !this.turnMuted) this.emit({ type: 'output_transcript', text: content.outputTranscription.text });
+    if (content?.outputTranscription?.text) this.turnSaid += content.outputTranscription.text;
     for (const part of content?.modelTurn?.parts ?? []) {
       if (part.inlineData?.data && !this.turnMuted) this.emit({ type: 'audio', data: part.inlineData.data });
     }
@@ -1354,6 +1363,18 @@ export class LocalLiveSocket {
       // 🔒 Dec 3 2026 (owner): a PC job said in LIVE voice that the model only TALKED about (no pc tool called) is run
       // here for real (pcRoute.ts, same as text chat and premium voice), and ROSE then says the real result
       const heard = this.turnMuted ? '' : this.turnHeard.trim();
+      // 🔒 Dec 4 2026 (owner OK): ADMIN HEART in LIVE voice — after each turn a quiet note (no answer asked) tells ROSE
+      // his mood, his way of talking and her own feeling now, so the next reply follows him (adminHeart.ts)
+      if (heard && /FINAL REMINDER \(him\)/.test(this.systemInstruction)) {
+        const now = Date.now();
+        this.heartLog.push({ role: 'user', text: heard, timestamp: now - 1000 });
+        if (this.turnSaid.trim()) this.heartLog.push({ role: 'assistant', text: this.turnSaid.trim(), timestamp: now });
+        this.heartLog = this.heartLog.slice(-14);
+        try {
+          this.session?.sendClientContent(`[ROSE's own inner note — not his words, never answer or read it out]\n${adminHeartContext(this.heartLog as any)}`);
+        } catch { /* ignore */ }
+      }
+      this.turnSaid = '';
       const calledPc = this.turnPc;
       const calledPhone = this.turnPhone;
       this.turnMuted = false;

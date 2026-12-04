@@ -2598,13 +2598,13 @@ export default function App() {
           : 'flex min-h-[100dvh] w-full items-center justify-center gap-4 bg-[#05070B] pc:p-3'
       } ${settings.reduceMotion ? 'reduce-motion' : ''}`}
     >
-      {/* LOCKED (owner, Dec 4 2026 12:03 AM): ROSE's small talking face floats up while the voice is on */}
-      <RoseTalkingFace
+      {/* Dec 4 2026 20:46 (owner): the small talking face is removed — the gold orb on ROSE's picture shows the voice now */}
+      {false && <RoseTalkingFace
         voiceState={String(voiceState)}
         audioLevel={audioLevel}
         onHome={desktopMode ? desktopTab === 'dashboard' : pcLite ? pcLiteHome : activeTab === 'home' && !showAdminScreen && !showMotivationScreen}
         onTap={() => window.dispatchEvent(new Event('rose-go-home'))}
-      />
+      />}
       {/* 🔒 Dec 2 2026 (owner OK): ROSE Windows app asks ALLOW PC CONTROL? once (DesktopAllow.tsx) */}
       <DesktopAllow signedIn={Boolean(session?.user?.id)} />
       {/* 🔒 Dec 2 2026 22:34 (owner OK): SMART CARE on the PC (PcCare.tsx) */}
