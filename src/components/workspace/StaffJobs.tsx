@@ -35,8 +35,9 @@ export const StaffJobs: React.FC<Props> = ({ storeId, owner, box, input, btn }) 
     ]);
     setJobs((j as Job[]) || []);
     setDuty((d as Duty[]) || []);
-    if (owner && !to && (d as Duty[] | null)?.[0]) setTo((d as Duty[])[0].email);
-  }, [storeId, owner, to]);
+    const first = (d as Duty[] | null)?.[0]?.email;
+    if (owner && first) setTo((cur) => cur || first);
+  }, [storeId, owner]);
   useEffect(() => { void load(); }, [load]);
   useEffect(() => {
     const on = () => void load();
