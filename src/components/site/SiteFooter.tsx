@@ -1,13 +1,13 @@
 /**
  * LOCKED (owner MD YOUSUF KHAN OK, Dec 3 2026 2:14 PM, footer mockup v3): myrosebd.com footer — ROSE · MY ROSE BD,
  * Contact, Quick links, Policies; (Dec 3 5:54 PM: + PLANS & PRICES button, StorePlansTable.tsx); then the OFFICIAL social logos (a page with a link works, no link = pale, does
- * nothing); then the payment logos we take (pictures only, never links); last line © · SSL Secure. Own file; Landing uses it.
+ * nothing; Dec 4 2026: Facebook link -> new Page facebook.com/myrosebd.official, old Page removed by Meta); then the payment logos we take (pictures only, never links); last line © · SSL Secure. Own file; Landing uses it.
  */
 import React, { useState } from 'react';
 import { ROSE_CONTACT, bdIntl } from '../../utils/roseContact';
 import { StorePlansTable } from './StorePlansTable';
 
-const SOCIAL: Array<[string, string]> = [['facebook', 'https://www.facebook.com/myrosebd'], ['instagram', ''], ['youtube', ''], ['tiktok', '']];
+const SOCIAL: Array<[string, string]> = [['facebook', 'https://www.facebook.com/myrosebd.official'], ['instagram', ''], ['youtube', ''], ['tiktok', '']];
 const PAY: Array<[string, string]> = [['/brand/bkash.png', 'bKash'], ['/brand/nagad.png', 'Nagad'], ['/brand/rocket.png', 'Rocket']];
 
 const Col: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => {
