@@ -3,7 +3,8 @@
  * (demo admin, customers' own admin, inside ROSE) — under SHOP DETAILS. The shop owner's personal WhatsApp and email:
  * ROSE contacts the owner there (new orders, fake-order alerts, low stock, daily report). Never shown to customers.
  * Same number as Auto-pilot's "Your WhatsApp for alerts" (store_autopilot.owner_whatsapp) — one place, no double.
- * Saved with store_rose_contact_save (works on every plan). Own file.
+ * Saved with store_rose_contact_save (works on every plan; also sets stores.wa_owner_alert). Dec 4 16:05: e-mails go out by
+ * themselves (rose-alerts: new order at once + 9 PM daily report; empty email = the login Gmail). Own file.
  */
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
@@ -17,9 +18,11 @@ export const RoseContactBox: React.FC<{ storeId: string }> = ({ storeId }) => {
   const [mail, setMail] = useState('');
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const [login, setLogin] = useState('');
   useEffect(() => {
     void supabase.rpc('store_rose_contact_get', { p_store: storeId }).then(({ data }) => {
-      const d = (data || {}) as { whatsapp?: string | null; email?: string | null };
+      const d = (data || {}) as { whatsapp?: string | null; email?: string | null; login_email?: string | null };
+      setLogin(d.login_email || '');
       setWa(d.whatsapp || '');
       setMail(d.email || '');
     });
@@ -45,8 +48,8 @@ export const RoseContactBox: React.FC<{ storeId: string }> = ({ storeId }) => {
     <div className="space-y-2 border-2 border-pink-500/60 bg-pink-500/10 p-3" data-testid="rose-contact-box">
       <p className="text-[11px] font-extrabold tracking-wider text-pink-300">🌹 ROSE CONTACT · owner only, never shown</p>
       {field("Owner's personal WhatsApp", wa, (x) => setWa(x.replace(/\D/g, '').slice(0, 11)), isPhone(wa), '01XXXXXXXXX', 'numeric')}
-      {field("Owner's email", mail, setMail, isMail(mail.trim()), 'you@gmail.com', 'email')}
-      <p className="text-[11px] leading-relaxed text-pink-200">ROSE contacts you on this number and email — new orders, fake-order alerts, low stock and the daily report. Customers never see it.</p>
+      {field("Owner's email", mail, setMail, isMail(mail.trim()), login || 'you@gmail.com', 'email')}
+      <p className="text-[11px] leading-relaxed text-pink-200">ROSE e-mails you every new order at once and a daily report at 9 PM (empty = your login Gmail). The WhatsApp number also gets order problems. Customers never see it.</p>
       <button type="button" disabled={busy} onClick={() => void save()} className="w-full bg-teal-600 py-2.5 text-[12.5px] font-extrabold tracking-wider text-white disabled:opacity-50">SAVE</button>
       {msg && <p className="text-[12px] text-teal-200">{msg}</p>}
     </div>

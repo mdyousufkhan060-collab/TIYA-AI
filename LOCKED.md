@@ -493,3 +493,6 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## Orders 🗑 DELETE (Dec 4 2026 16:01, LOCKED, order_delete_demo)
 - OrdersBoard.tsx: red DELETE beside EDIT, owner only (canDelete from StorePanel myRole), YES/CANCEL box, cannot be undone. Demo admin deletes in sample data only.
+
+## ROSE ALERTS (Dec 4 2026 16:05, LOCKED)
+- rose_alerts queue (triggers: new order → shop owner; new shop / payment waiting / sale → admin ROSE CONTACT email). Edge fn rose-alerts (cron every minute + daily 21:03 Dhaka report). Mail via Brevo/SMTP like rose-welcome-run, roseMail design. ROSE CONTACT WhatsApp = stores.wa_owner_alert.

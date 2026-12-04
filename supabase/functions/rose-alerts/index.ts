@@ -1,0 +1,146 @@
+// LOCKED (owner MD YOUSUF KHAN, Dec 4 2026 16:05 — "যারা দোকান নিবে… অটোমেটিক চালু… জিমেইলে মেইল দিবে"):
+// ROSE ALERTS — e-mails to the 🌹 ROSE CONTACT, automatic for every shop and for the admin. Cron every minute.
+//  · queue rose_alerts (filled by database triggers): 'order' → shop owner (ROSE CONTACT email, else login Gmail);
+//    'new_shop', 'pay_wait', 'sale' → admin (site_private.rose_contact_email).
+//  · {daily:true} (cron 21:03 Dhaka): daily report to every shop owner who had orders today + the admin report. Once a day.
+// Mail: Brevo (BREVO_API_KEY) first, else Hostinger SMTP (SMTP_PASS) — the same as rose-welcome-run. One ROSE design (roseMail).
+// No input is trusted: it only sends what is in the queue. WhatsApp: the same number is the shop's owner-alert number.
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
+import { roseMail } from "../_shared/roseMail.ts";
+
+const SITE = "https://www.myrosebd.com";
+const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json" } });
+const tk = (n: unknown) => `৳${Math.round(Number(n) || 0).toLocaleString("en-IN")}`;
+
+type Mail = { to: string; subject: string; html: string; text: string };
+
+async function sender() {
+  const brevo = Deno.env.get("BREVO_API_KEY") || "";
+  const pass = Deno.env.get("SMTP_PASS") || "";
+  if (!brevo && !pass) return null;
+  const from = brevo ? Deno.env.get("MAIL_FROM") || "info@myrosebd.com" : Deno.env.get("SMTP_USER") || "no-reply@myrosebd.com";
+  const client = brevo ? null : new SMTPClient({ connection: { hostname: Deno.env.get("SMTP_HOST") || "smtp.hostinger.com", port: Number(Deno.env.get("SMTP_PORT") || 465), tls: true, auth: { username: from, password: pass } } });
+  return {
+    async send(m: Mail) {
+      if (brevo) {
+        const r = await fetch("https://api.brevo.com/v3/smtp/email", {
+          method: "POST",
+          headers: { "api-key": brevo, "Content-Type": "application/json", accept: "application/json" },
+          body: JSON.stringify({ sender: { name: "ROSE", email: from }, to: [{ email: m.to }], replyTo: { email: "info@myrosebd.com" }, subject: m.subject, htmlContent: m.html, textContent: m.text }),
+        });
+        if (!r.ok) throw new Error("brevo " + r.status + " " + (await r.text()).slice(0, 200));
+      } else {
+        await client!.send({ from: `ROSE <${from}>`, to: m.to, replyTo: "info@myrosebd.com", subject: m.subject, content: m.text, html: m.html, date: new Date().toUTCString(), headers: { "Message-ID": `<alert-${Date.now()}-${Math.random().toString(36).slice(2)}@myrosebd.com>` } });
+      }
+    },
+    async close() { try { await client?.close(); } catch { /* ignore */ } },
+  };
+}
+
+function build(a: { kind: string; payload: Record<string, any> }, shop: string): Mail | null {
+  const p = a.payload || {};
+  if (a.kind === "order") {
+    return {
+      to: "", subject: `New order #${p.order_no} - ${tk(p.total)} (${shop})`,
+      html: roseMail({ tag: "NEW ORDER", hello: `আসসালামু আলাইকুম, ${shop}`, title: `নতুন অর্ডার এসেছে #${p.order_no} · ${tk(p.total)}`,
+        rows: [["Customer", `${p.name || ""} · ${p.phone || ""}`], ["Address", p.address || "—"], ["Items", p.items || "—"], ["Payment", String(p.pay || "cod").toUpperCase()]],
+        primary: { label: "🛒 Open orders", url: `${SITE}/app` }, note: "ROSE নিজে থেকে এই মেইল পাঠিয়েছে। বন্ধ করতে চাইলে দোকানের অ্যাডমিন › Shop details › ROSE CONTACT থেকে ইমেইল মুছে দিন।" }),
+      text: `New order #${p.order_no} - ${tk(p.total)}\n${p.name} ${p.phone}\n${p.address}\n${p.items}\n${SITE}/app`,
+    };
+  }
+  if (a.kind === "new_shop") {
+    return {
+      to: "", subject: `New shop opened: ${p.name} (${p.slug}.myrosebd.com)`,
+      html: roseMail({ tag: "ADMIN ALERT", hello: "আসসালামু আলাইকুম, MD YOUSUF KHAN", title: `নতুন দোকান খোলা হয়েছে: ${p.name}`,
+        rows: [["Shop", `${p.name} · ${p.slug}.myrosebd.com`], ["WhatsApp", p.phone || "—"], ["Gmail", p.email || "—"], ["City", p.city || "—"]],
+        primary: { label: "👑 Open admin", url: `${SITE}/app` }, note: "টাকা না দিলে 07 › Leads-এ WhatsApp বাটন দিয়ে কথা বলুন।" }),
+      text: `New shop: ${p.name} ${p.slug}.myrosebd.com ${p.phone} ${p.email}`,
+    };
+  }
+  if (a.kind === "pay_wait" || a.kind === "sale") {
+    const sale = a.kind === "sale";
+    return {
+      to: "", subject: sale ? `Sale: ${p.what} ${tk(p.amount)}` : `Payment waiting: ${p.what} ${tk(p.amount)}`,
+      html: roseMail({ tag: "ADMIN ALERT", hello: "আসসালামু আলাইকুম, MD YOUSUF KHAN", title: sale ? `বিক্রি হয়েছে: ${p.what} · ${tk(p.amount)}` : `নতুন পেমেন্ট অনুমোদনের অপেক্ষায়: ${p.what} · ${tk(p.amount)}`,
+        rows: [["Who", p.email || "—"], ["Method", String(p.method || "—")], ...(p.trx ? [["TrxID", String(p.trx)] as [string, string]] : [])],
+        primary: { label: "👑 Open admin › Money", url: `${SITE}/app` } }),
+      text: `${sale ? "Sale" : "Payment waiting"}: ${p.what} ${tk(p.amount)} ${p.email || ""}`,
+    };
+  }
+  return null;
+}
+
+Deno.serve(async (req) => {
+  const db = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
+  const body = await req.json().catch(() => ({}));
+  const mail = await sender();
+  if (!mail) return json({ ok: false, reason: "mail_not_set" });
+  let sent = 0;
+  const errors: string[] = [];
+
+  if (body?.daily) {
+    const today = new Date(Date.now() + 6 * 3600e3).toISOString().slice(0, 10);
+    const { data: done } = await db.from("site_private").select("value").eq("key", "daily_report_sent").maybeSingle();
+    if (done?.value === today) return json({ ok: true, daily: "already sent" });
+    await db.from("site_private").upsert({ key: "daily_report_sent", value: today, updated_at: new Date().toISOString() });
+    const t0 = new Date(`${today}T00:00:00+06:00`).toISOString();
+    const { data: orders } = await db.from("store_orders").select("store_id,total,status").gte("created_at", t0);
+    const by: Record<string, { n: number; sum: number; done: number }> = {};
+    for (const o of orders || []) { const x = (by[o.store_id] ||= { n: 0, sum: 0, done: 0 }); x.n++; x.sum += Number(o.total) || 0; if (o.status === "delivered") x.done++; }
+    const ids = Object.keys(by);
+    const { data: shops } = ids.length ? await db.from("stores").select("id,name").in("id", ids) : { data: [] as any[] };
+    for (const s of shops || []) {
+      const { data: to } = await db.rpc("_store_owner_email", { p_store: s.id });
+      if (!to) continue;
+      const x = by[s.id];
+      try {
+        await mail.send({ to: String(to), subject: `Today's report - ${s.name}: ${x.n} orders, ${tk(x.sum)}`,
+          html: roseMail({ tag: "DAILY REPORT", hello: `আসসালামু আলাইকুম, ${s.name}`, title: "আজকের দোকানের হিসাব", stats: [["Orders today", String(x.n)], ["Total", tk(x.sum)]], primary: { label: "🛒 Open orders", url: `${SITE}/app` } }),
+          text: `Today: ${x.n} orders, ${tk(x.sum)}` });
+        sent++;
+      } catch (e) { errors.push(String((e as Error).message).slice(0, 160)); }
+    }
+    const { data: adminTo } = await db.rpc("_admin_contact_email");
+    const { data: st } = await db.from("stores").select("id", { count: "exact", head: true }).gte("created_at", t0);
+    const { count: newShops } = await db.from("stores").select("id", { count: "exact", head: true }).gte("created_at", t0);
+    const { count: newUsers } = await db.from("profiles").select("id", { count: "exact", head: true }).gte("created_at", t0);
+    const { count: visits } = await db.from("site_visits").select("id", { count: "exact", head: true }).gte("created_at", t0);
+    void st;
+    const allSum = (orders || []).reduce((a: number, o: any) => a + (Number(o.total) || 0), 0);
+    if (adminTo) {
+      try {
+        await mail.send({ to: String(adminTo), subject: `ROSE daily report - ${newShops || 0} new shops, ${newUsers || 0} new users`,
+          html: roseMail({ tag: "DAILY REPORT", hello: "আসসালামু আলাইকুম, MD YOUSUF KHAN", title: "আজকের MY ROSE BD হিসাব",
+            rows: [["myrosebd.com visits", String(visits || 0)], ["New shops", String(newShops || 0)], ["New ROSE users", String(newUsers || 0)], ["Orders in all shops", `${(orders || []).length} · ${tk(allSum)}`]],
+            stats: [["New shops", String(newShops || 0)], ["New users", String(newUsers || 0)]], primary: { label: "📊 Open 07 › Analysis", url: `${SITE}/app` } }),
+          text: `Visits ${visits || 0}, new shops ${newShops || 0}, new users ${newUsers || 0}` });
+        sent++;
+      } catch (e) { errors.push(String((e as Error).message).slice(0, 160)); }
+    }
+    await mail.close();
+    return json({ ok: true, daily: true, sent, errors });
+  }
+
+  const { data: list } = await db.from("rose_alerts").select("id,kind,store_id,to_email,payload,tries").is("sent_at", null).lt("tries", 3).order("created_at").limit(20);
+  const names: Record<string, string> = {};
+  for (const a of list || []) {
+    const { data: claimed } = await db.from("rose_alerts").update({ tries: (a.tries || 0) + 1 }).eq("id", a.id).eq("tries", a.tries || 0).select("id");
+    if (!claimed?.length) continue;
+    if (!a.to_email) { await db.from("rose_alerts").update({ sent_at: new Date().toISOString(), error: "no email" }).eq("id", a.id); continue; }
+    if (a.store_id && !names[a.store_id]) { const { data: s } = await db.from("stores").select("name").eq("id", a.store_id).maybeSingle(); names[a.store_id] = s?.name || "your shop"; }
+    const m = build(a, names[a.store_id] || "your shop");
+    if (!m) { await db.from("rose_alerts").update({ sent_at: new Date().toISOString(), error: "unknown kind" }).eq("id", a.id); continue; }
+    try {
+      await mail.send({ ...m, to: a.to_email });
+      await db.from("rose_alerts").update({ sent_at: new Date().toISOString(), error: null }).eq("id", a.id);
+      sent++;
+    } catch (e) {
+      const msg = String((e as Error)?.message || e).slice(0, 300);
+      errors.push(msg);
+      await db.from("rose_alerts").update({ error: msg }).eq("id", a.id);
+    }
+  }
+  await mail.close();
+  return json({ ok: true, sent, errors });
+});

@@ -57,7 +57,7 @@ ${m.note ? `<tr><td style="padding:4px 20px;font-size:13px;line-height:1.7;color
 <tr><td style="padding:6px 20px 16px;">${full(`${SITE}/#store`, "⭐ See 12 demo shops", "#ffffff", "#6d28d9", "#7c3aed")}</td></tr>
 <tr><td style="background:#fdf2f8;padding:14px 20px;font-size:13px;line-height:1.8;color:#6b21a8;">
 Regards, <b style="color:#be185d;">ROSE AI Team</b> · MY ROSE BD<br>
-myrosebd.com · <a href="https://www.facebook.com/myrosebd" style="color:#6b21a8;text-decoration:none;">Facebook: myrosebd</a> 🌹<br>
+myrosebd.com · <a href="https://www.facebook.com/myrosebd.official" style="color:#6b21a8;text-decoration:none;">Facebook: myrosebd.official</a> 🌹<br>
 <a href="mailto:info@myrosebd.com" style="color:#6b21a8;">info@myrosebd.com</a>${SUPPORT ? ` · Support: <a href="mailto:${SUPPORT}" style="color:#6b21a8;">${SUPPORT}</a>` : ""} · WhatsApp 01719188777</td></tr>
 </table></td></tr></table></body></html>`;
 }
