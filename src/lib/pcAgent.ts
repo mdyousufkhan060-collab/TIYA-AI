@@ -2,6 +2,7 @@ import { clickByLooking } from './pcVision';
 import { runPcFiles, FILE_WORDS, FILE_ACT } from './pcFiles';
 import { isDocJob, runPcDoc } from './pcDocs';
 import { isWaJob, runPcWhatsApp } from './pcWhatsApp';
+import { isTourJob, runPcTour } from './pcTour';
 import { lastReply } from './lastReply';
 /**
  * LOCKED (owner MD YOUSUF KHAN OK, Dec 2 2026 19:32): PC "see → think → act" agent (idea from Microsoft UFO /
@@ -43,7 +44,7 @@ export function buildPcAgentTool(): Record<string, unknown> {
   return {
     name: 'pc_task',
     description:
-      'Do a multi-step job on the user\'s own COMPUTER like a person would: look at the open window, click buttons, fill boxes, type, switch apps (e.g. "Chrome-এ YouTube খুলে Bangla news চালাও", "Word-এ নতুন ফাইল খুলে এই লেখাটা লেখো", "Settings-এ গিয়ে dark mode চালু করো"). A CV, bill / invoice, receipt, quotation, application or letter "in Word / Notepad" also goes here as ONE task (ROSE writes the whole document and opens it). Use pc_control for one simple job (open one app, volume). If the job would send, post, pay, buy or delete something, first ask him and call again with confirmed=true only after he says yes.',
+      'Do a multi-step job on the user\'s own COMPUTER like a person would: look at the open window, click buttons, fill boxes, type, switch apps (e.g. "Chrome-এ YouTube খুলে Bangla news চালাও", "Word-এ নতুন ফাইল খুলে এই লেখাটা লেখো", "Settings-এ গিয়ে dark mode চালু করো"). A CV, bill / invoice, receipt, quotation, application or letter "in Word / Notepad" also goes here as ONE task (ROSE writes the whole document and opens it). "Show me myrosebd.com / scroll our website" (a website tour) and "WhatsApp message to 01… : …" also go here as ONE task. Use pc_control for one simple job (open one app, volume). If the job would send, post, pay, buy or delete something, first ask him and call again with confirmed=true only after he says yes.',
     parameters: {
       type: 'OBJECT',
       properties: {
@@ -136,6 +137,11 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
     const pc = await onlinePc();
     if (!pc) return { ok: false, instruction: 'Say ROSE is not running on his PC right now; he should open the ROSE app on the computer (or the ROSE Helper).' };
     const yes = args?.confirmed === true;
+    // Dec 4 2026 10:02 AM (owner): website tour of myrosebd.com on the PC (pcTour.ts)
+    if (isTourJob(task)) {
+      const t = await runPcTour();
+      return { ok: t.ok, result: t.result, instruction: t.ok ? 'The PC now shows myrosebd.com and moves to the next part about every 9 seconds. Say these lines in order, one part at a time, warmly and naturally in Bengali (about 9 seconds each), then ask if he wants to open any part.' : 'Say the problem in one short Bengali line.' };
+    }
     // Dec 4 2026 9:45 AM (owner): WhatsApp message to a number from the PC — exact text read back, sent only after his YES
     if (isWaJob(task)) {
       const w = await runPcWhatsApp(task, yes);

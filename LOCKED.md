@@ -435,3 +435,6 @@ Each feature lives in its own file, so changing one never breaks another.
 - fb-page (deployed v9): connect also subscribes "messages" and keeps ads: fb_ads (server only) = long-lived user token + his ad accounts; actions ads_status / ads_pick / ads_report (campaigns + spend, reach, clicks, CTR, CPC, messages, purchases). Never starts or changes an ad (money).
 - Login uses the Meta Login configuration (FB_CONFIG_ID): pages_messaging + ads_read must be added to that configuration in the Meta app dashboard by the owner.
 - Dec 4 2026: MetaAdsBox.tsx on the Pixels page (META BUSINESS & ADS: CONNECT ADS, ad account pick, Business ID, AD REPORT today/7/30 days). adsIntent.ts: "আমার অ্যাডের অবস্থা কী / আজ বিজ্ঞাপনে কত খরচ" → real numbers line (free key path in clientApi, Premium in App); "অ্যাড চালাও / বন্ধ করো" → ROSE explains it never spends money itself. অ্যাড্রেস / অ্যাড করো are not ads.
+
+## WEBSITE TOUR (LOCKED, owner Dec 4 2026 10:02 AM)
+- src/lib/pcTour.ts: "myrosebd.com-এ ঢুকে স্ক্রল করে সব দেখাও" on the PC → opens www.myrosebd.com, then the same tab moves to #features, #modes, #store, #pricing, #download, #videos, #faq, #plans every 9 s (Ctrl+L, link, Enter); ROSE says the matching line for each part. Hooked in pcRoute (typed) and pcAgent (voice).
