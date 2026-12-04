@@ -114,25 +114,50 @@ const GiveCredits: React.FC<{ c: Cust; plans: Plan[]; onDone: () => void; onPrev
         ))}
         <button type="button" onClick={() => choose('custom')} className={`rounded-lg border px-2.5 py-1.5 text-[11.5px] font-bold ${pick === 'custom' ? 'border-violet-700 bg-violet-700 text-white' : 'border-violet-300 bg-white text-slate-800'}`}>Custom</button>
       </div>
-      <div className="grid grid-cols-3 gap-2">
-        <label className="text-[10.5px] font-bold text-slate-500">TOKENS
-          <input inputMode="numeric" value={tokens} onChange={(e) => { setTokens(e.target.value.replace(/\D/g, '')); setPick('custom'); setDirty(true); }} className="mt-1 h-10 w-full rounded-lg border border-slate-300 bg-white px-2 text-[13px] font-bold text-slate-900" />
+      {/* 🔒 Dec 4 2026 12:27 (owner): write the TAKA first — at once it shows how many tokens, how many minutes of voice
+          and how many typed replies the customer gets, and the rate. Tokens can still be typed by hand. */}
+      <div className="grid grid-cols-[1.4fr_1fr_0.8fr] gap-2">
+        <label className="text-[10.5px] font-bold text-emerald-700">① TAKA (customer pays)
+          <div className="relative mt-1">
+            <span className="absolute top-1/2 left-2.5 -translate-y-1/2 text-[15px] font-extrabold text-emerald-700">৳</span>
+            <input inputMode="numeric" value={price} data-testid="give-taka" onChange={(e) => { const v = e.target.value.replace(/[^\d.]/g, ''); setPrice(v); if (pick === 'custom') { setTokens(String(Math.round((Number(v) || 0) / TOKEN_TK))); setDirty(true); setTouched(false); } else setTouched(true); }}
+              className="h-12 w-full rounded-lg border-2 border-emerald-500 bg-white pl-7 pr-2 text-[18px] font-extrabold text-emerald-800" />
+          </div>
+        </label>
+        <label className="text-[10.5px] font-bold text-slate-500">② TOKENS
+          <input inputMode="numeric" value={tokens} onChange={(e) => { setTokens(e.target.value.replace(/\D/g, '')); setPick('custom'); setDirty(true); }} className="mt-1 h-12 w-full rounded-lg border border-slate-300 bg-white px-2 text-[16px] font-bold text-slate-900" />
         </label>
         <label className="text-[10.5px] font-bold text-slate-500">MONTHS
-          <select value={months} onChange={(e) => { setMonths(Number(e.target.value)); setDirty(true); }} className="mt-1 h-10 w-full rounded-lg border border-slate-300 bg-white px-1 text-[13px] font-bold text-slate-900">
+          <select value={months} onChange={(e) => { setMonths(Number(e.target.value)); setDirty(true); }} className="mt-1 h-12 w-full rounded-lg border border-slate-300 bg-white px-1 text-[15px] font-bold text-slate-900">
             {[1, 3, 6, 12].map((m) => <option key={m} value={m}>{m}</option>)}
           </select>
         </label>
-        {/* 🔒 Dec 4 2026 12:23 (owner): type the TAKA the customer paid → the tokens fill in by themselves (৳1 = 10 tokens) */}
-        <label className="text-[10.5px] font-bold text-emerald-700">TAKA (paid)
-          <input inputMode="numeric" value={price} data-testid="give-taka" onChange={(e) => { const v = e.target.value.replace(/[^\d.]/g, ''); setPrice(v); if (pick === 'custom') { setTokens(String(Math.round((Number(v) || 0) / TOKEN_TK))); setDirty(true); setTouched(false); } else setTouched(true); }} className="mt-1 h-10 w-full rounded-lg border border-emerald-400 bg-emerald-50 px-2 text-[13px] font-extrabold text-emerald-800" />
-        </label>
       </div>
-      <div className="grid grid-cols-2 gap-2 text-[11.5px]">
-        <p className="rounded-lg bg-white px-2.5 py-2 text-slate-700">🎙 If all voice: <b>{tkn(n / VOICE_TOKENS)} min</b><span className="block text-[10.5px] text-slate-500">80 tokens = ৳ 8 a minute</span></p>
-        <p className="rounded-lg bg-white px-2.5 py-2 text-slate-700">⌨️ If all text: <b>{tkn(n / TEXT_TOKENS)} replies</b><span className="block text-[10.5px] text-slate-500">3 tokens = ৳ 0.30 a reply</span></p>
-      </div>
-      <p className="text-[11.5px] font-semibold text-slate-600">৳ 1 = 10 tokens · {pick === 'custom' ? `৳ ${tkn(n * TOKEN_TK)} = ${tkn(n)} tokens` : `package · ৳ ${price || 0}`}{touched ? ' · price typed by hand' : ''}</p>
+      {(() => {
+        const paid = Number(price) || 0;
+        const mins = n / VOICE_TOKENS;
+        const reps = Math.floor(n / TEXT_TOKENS);
+        const one = (x: number) => (x >= 10 ? tkn(x) : (Math.round(x * 10) / 10).toLocaleString('en-IN'));
+        return (
+          <div className="rounded-xl border border-violet-200 bg-white p-3 text-slate-800" data-testid="give-summary">
+            <p className="text-[12px] font-bold text-slate-500">③ THE CUSTOMER GETS</p>
+            <p className="mt-1 text-[15px] font-extrabold">৳ {tkn(paid)} → <span className="text-violet-700">{tkn(n)} ROSE tokens</span></p>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <div className="rounded-lg bg-violet-50 px-2.5 py-2">
+                <p className="text-[11px] text-slate-500">🎙 Talk only</p>
+                <p className="text-[17px] font-extrabold">{one(mins)} min</p>
+                <p className="text-[10.5px] text-slate-500">rate ৳ 8 / minute</p>
+              </div>
+              <div className="rounded-lg bg-violet-50 px-2.5 py-2">
+                <p className="text-[11px] text-slate-500">⌨️ Type only</p>
+                <p className="text-[17px] font-extrabold">{tkn(reps)} replies</p>
+                <p className="text-[10.5px] text-slate-500">rate ৳ 0.30 / reply</p>
+              </div>
+            </div>
+            <p className="mt-2 text-[11px] text-slate-500">Mixed use: talking and typing come from the same tokens. ৳ 1 = 10 tokens.{pick !== 'custom' ? ` Package price ৳ ${tkn(paid)}.` : ''}{touched ? ' Price typed by hand.' : ''}</p>
+          </div>
+        );
+      })()}
       <div className="flex items-center gap-2">
         <button type="button" disabled={busy} onClick={() => void give()} data-testid="give-tokens-btn" className="h-10 rounded-lg bg-violet-700 px-5 text-[12px] font-extrabold text-white disabled:opacity-60">{busy ? 'GIVING…' : 'GIVE TOKENS'}</button>
         {msg && <span className="text-[12px] font-bold text-violet-800">{msg}</span>}
