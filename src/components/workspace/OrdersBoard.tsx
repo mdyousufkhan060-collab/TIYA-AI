@@ -1,5 +1,6 @@
 /**
  * LOCKED (owner MD YOUSUF KHAN, Dec 2 2026 14:57, approved final demo): the shop admin ORDERS list.
+ * Dec 4 2026 16:01 (owner OK, order_delete_demo): 🗑 DELETE beside ✎ EDIT on every order — owner only, asks YES first.
  * Top: Orders + ＋ (new order) · date filter ALL / TODAY / YESTERDAY / 7 DAYS / 30 DAYS / 📅 a day · status filter · search.
  * SELECT ALL + a tick on every order. Each order: no, 🌐 Online / ✍ Admin, payment, total; small product picture on the
  * left with the address beside it (⚠ when the address is too short); status + 📅 date · 🕑 time + ✏ EDIT.
@@ -72,10 +73,24 @@ const dayStart = (offset = 0) => { const d = new Date(); d.setHours(0, 0, 0, 0);
 const ready = (o: BoardOrder) => /^01[3-9]\d{8}$/.test(o.phone) && String(o.address || '').trim().length >= 10 && !o.tracking && ['new', 'confirmed', 'packed'].includes(o.status);
 
 export const OrdersBoard: React.FC<{
-  storeId: string; orders: BoardOrder[]; readOnly: boolean; msg: string;
+  storeId: string; orders: BoardOrder[]; readOnly: boolean; msg: string; canDelete?: boolean;
   onAdd: () => void; onEdit: (o: BoardOrder) => void; onStatus: (o: BoardOrder, s: string) => void | Promise<void>;
   onPrint: (kind: 'sticker' | 'invoice', list: BoardOrder[]) => void; onReload: () => void;
-}> = ({ storeId, orders, readOnly, msg, onAdd, onEdit, onStatus, onPrint, onReload }) => {
+}> = ({ storeId, orders, readOnly, msg, canDelete = false, onAdd, onEdit, onStatus, onPrint, onReload }) => {
+  // Dec 4 2026 16:01 (owner OK, order_delete_demo): 🗑 DELETE beside ✎ EDIT — owner only, asks first, cannot be undone
+  const [askDel, setAskDel] = useState<BoardOrder | null>(null);
+  const [delMsg, setDelMsg] = useState('');
+  const [delBusy, setDelBusy] = useState(false);
+  const doDelete = async () => {
+    if (!askDel) return;
+    setDelBusy(true);
+    const { data, error } = await supabase.from('store_orders').delete().eq('id', askDel.id).select('id');
+    setDelBusy(false);
+    if (error || !data || (Array.isArray(data) && data.length === 0)) setDelMsg('Could not delete — only the shop owner can delete orders.');
+    else setDelMsg(`Order #${askDel.order_no} deleted.`);
+    setAskDel(null);
+    onReload();
+  };
   const [when, setWhen] = useState('all');
   const [day, setDay] = useState('');
   const [status, setStatus] = useState('all');
@@ -198,6 +213,20 @@ export const OrdersBoard: React.FC<{
 
   return (
     <div className="space-y-2 pb-20" data-testid="orders-board">
+      {askDel && (
+        <div className="fixed inset-0 z-[80] grid place-items-center bg-black/60 p-4" onClick={() => !delBusy && setAskDel(null)}>
+          <div className="w-full max-w-[340px] border border-rose-500/60 bg-[#11151E] p-4" onClick={(e) => e.stopPropagation()} data-testid="order-delete-ask">
+            <p className="text-[15px] font-extrabold text-white">Delete order #{askDel.order_no}?</p>
+            <p className="mt-1 text-[12px] text-slate-300">{askDel.customer_name} · {askDel.phone}</p>
+            <p className="mt-2 text-[12px] font-bold text-rose-300">This cannot be undone.</p>
+            <div className="mt-3 flex gap-2">
+              <button type="button" disabled={delBusy} onClick={() => setAskDel(null)} className="flex-1 border border-white/20 py-2.5 text-[12px] font-bold text-white">CANCEL</button>
+              <button type="button" disabled={delBusy} onClick={() => void doDelete()} className="flex-1 py-2.5 text-[12px] font-extrabold text-white" style={{ background: '#e11d48' }} data-testid="order-delete-yes">{delBusy ? '…' : 'YES, DELETE'}</button>
+            </div>
+          </div>
+        </div>
+      )}
+      {delMsg && <p className="px-1 text-[12px] font-bold text-rose-200">{delMsg}</p>}
       <div className="flex items-center gap-2">
         <p className="flex-1 px-1 text-[17px] font-extrabold text-white">Orders</p>
         {!readOnly && (
@@ -322,6 +351,7 @@ export const OrdersBoard: React.FC<{
                 <div className="mt-2 flex flex-wrap items-center justify-end gap-x-2 gap-y-1 border-t border-dashed border-white/10 pt-2">
                   <span className="px-2 py-0.5 text-[10px] font-bold text-white" style={{ background: ST_COLOR[o.status] || '#475569' }}>{o.status.toUpperCase()}</span>
                   <span className="text-[11px] text-slate-300">📅 <b className="text-white">{dateText(o.created_at)}</b> · 🕑 {timeText(o.created_at)}</span>
+                  {canDelete && <button type="button" onClick={() => { setDelMsg(''); setAskDel(o); }} className="px-3 py-1.5 text-[11px] font-bold" style={{ background: '#3b0d14', color: '#fecdd3', border: '1px solid #e11d48' }} data-testid="order-delete">🗑 DELETE</button>}
                   {!readOnly && <button type="button" onClick={() => onEdit(o)} className="px-3 py-1.5 text-[11px] font-bold" style={{ background: '#0f172a', color: '#fff', border: '1px solid #334155' }} data-testid="order-edit">✎ EDIT</button>}
                 </div>
               </div>

@@ -490,3 +490,6 @@ Each feature lives in its own file, so changing one never breaks another.
 - Dec 4 15:48 (owner): 7.2/7.3/7.4 merged into ONE bar 7.2 Tracking & Pixels (Facebook · TikTok · Google one under another, one SAVE, AdsTracking). Now: 7.1 Business info · 7.2 Tracking & Pixels · 7.3 Analysis · 7.4 Campaigns · 7.5 Leads.
 
 - Dec 4 15:53 (owner): 7.1 has SOCIAL LINKS (site_fb_page, site_social_youtube, site_tiktok_account, site_social_instagram); SiteFooter.tsx reads them for the logos (empty = pale). Owner's ROSE CONTACT saved (site_private).
+
+## Orders 🗑 DELETE (Dec 4 2026 16:01, LOCKED, order_delete_demo)
+- OrdersBoard.tsx: red DELETE beside EDIT, owner only (canDelete from StorePanel myRole), YES/CANCEL box, cannot be undone. Demo admin deletes in sample data only.

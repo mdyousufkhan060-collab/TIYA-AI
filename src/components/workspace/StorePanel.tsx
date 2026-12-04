@@ -531,7 +531,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
         {tab === 'print' && <DeliveryTab store={store} part="print" onSaved={() => void load()} />}
         {tab === 'seo' && <SeoTab store={store} onSaved={() => void load()} />}
         {myRole !== 'owner' && !previewRole && <StaffJobs storeId={store.id} owner={false} box={box} input={input} btn={btn} />}
-        {tab === 'orders' && <OrdersTab store={store} readOnly={!can('ordersWrite')} />}
+        {tab === 'orders' && <OrdersTab store={store} readOnly={!can('ordersWrite')} canDelete={myRole === 'owner'} />}
         {tab === 'shield' && <OrderShieldTab store={store} />}
         {tab === 'products' && <ProductsTab store={store} limit={isAdmin ? 100000 : access?.products_limit || 50} canEdit={can('products')} canDelete={myRole === 'owner'} addSignal={addSignal} />}
         {tab === 'categories' && <CategoriesTab store={store} />}
@@ -1122,7 +1122,7 @@ const CreateStore: React.FC<{ demos: Record<string, Demo>; canCreate: boolean; o
 };
 
 // ---------------------------------------------------------------- orders
-const OrdersTab: React.FC<{ store: Store; readOnly?: boolean }> = ({ store, readOnly = false }) => {
+const OrdersTab: React.FC<{ store: Store; readOnly?: boolean; canDelete?: boolean }> = ({ store, readOnly = false, canDelete = false }) => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('all');
@@ -1248,6 +1248,7 @@ const OrdersTab: React.FC<{ store: Store; readOnly?: boolean }> = ({ store, read
       storeId={store.id}
       orders={orders as unknown as BoardOrder[]}
       readOnly={readOnly}
+      canDelete={canDelete && !readOnly}
       msg={msg}
       onAdd={() => { setMsg(''); setAdding(true); }}
       onEdit={(o) => { setMsg(''); setEdit({ ...(o as unknown as Order), items: (o as unknown as Order).items.map((x) => ({ ...x })) }); }}
