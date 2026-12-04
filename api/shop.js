@@ -24,7 +24,7 @@ export default async function handler(req, res) {
     // Dec 4 2026 (LOCKED): the shop's own rows go into the page → it opens at once, no waiting for the database
     if (full) {
       const emb = JSON.stringify({ t: Date.now(), slug: w.slug || '', domain: w.domain || '', ...full }).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
-      html = html.replace('</head>', () => `<script>window.__SHOP_DATA=${emb};</script>\n</head>`);
+      html = html.replace('<div class="wrap" id="view"></div>', (m) => `${m}\n<script>window.__SHOP_DATA=${emb};</script>`); // after the first screen, so it paints first
     }
     if (data) {
       const { s, prods } = data;

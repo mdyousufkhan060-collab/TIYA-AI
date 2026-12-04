@@ -58,6 +58,7 @@
   .slide.pic { padding: 0; display: block; text-decoration: none; }
   .slide.pic .full { width: 100%; height: 100%; object-fit: cover; display: block; }
   .slider.picsl { height: auto; aspect-ratio: 16 / 7.2; }
+  @media (min-width: 761px) { .slider.picsl { max-height: 480px; background: #0f172a; } .slider.picsl .slide.pic .full { object-fit: contain; } }
   .slide.pic .ptx { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding: 16px 18px 26px; background: linear-gradient(90deg, rgba(0,0,0,.62), rgba(0,0,0,0) 68%); color: #fff; }
   .slide.pic .ptx b { font-size: clamp(17px, 4.2vw, 30px); line-height: 1.15; max-width: 70%; }
   .slide.pic .ptx i { font-style: normal; font-weight: 600; font-size: clamp(12px, 2.8vw, 17px); margin-top: 4px; max-width: 70%; }
