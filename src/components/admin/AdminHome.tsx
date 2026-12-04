@@ -16,6 +16,7 @@ type Stats = {
   all_orders_today: number; all_sales_today: number; visitors_today: number;
 };
 const RANGES: Array<[string, number]> = [['7D', 7], ['30D', 30], ['90D', 90], ['1Y', 365]];
+const USD_TK = 123;
 const tk = (n: number) => `৳ ${Math.round(Number(n) || 0).toLocaleString('en-IN')}`;
 const box = 'rounded-2xl border border-slate-200 bg-white p-3 text-slate-900 shadow-sm lg:p-4';
 
@@ -23,6 +24,9 @@ export const AdminHome: React.FC<{ onOpen?: (view: string) => void; compact?: bo
   const [days, setDays] = useState(compact ? 14 : 30);
   const [s, setS] = useState<Stats | null>(null);
   const [err, setErr] = useState('');
+  // 🔒 Dec 4 2026 12:03 (owner OK): the fast voice's real cost (server key) — admin_voice_cost()
+  const [vc, setVc] = useState<{ today_usd: number; today_talks: number; month_usd: number; month_min: number } | null>(null);
+  useEffect(() => { if (!compact) void supabase.rpc('admin_voice_cost').then(({ data }) => setVc((data as typeof vc) || null)); }, [compact]);
   useEffect(() => {
     let off = false;
     void (async () => {
@@ -158,6 +162,15 @@ export const AdminHome: React.FC<{ onOpen?: (view: string) => void; compact?: bo
           {([['Orders', String(s.all_orders_today)], ['Sales', tk(s.all_sales_today)], ['Visitors', String(s.visitors_today)], ['Payments to approve', String(s.pay_pending)]] as Array<[string, string]>).map(([l, v]) => (
             <p key={l} className="flex justify-between py-1 text-[13px]"><span>{l}</span><b>{v}</b></p>
           ))}
+          {vc && (
+            <>
+              <p className="mt-2 border-t border-slate-100 pt-2 text-[13px] font-extrabold">🎙 Fast voice cost (server key)</p>
+              <p className="flex justify-between py-1 text-[13px]"><span>Today · {vc.today_talks} talks</span><b>{tk(Number(vc.today_usd) * USD_TK)}</b></p>
+              <p className="flex justify-between py-1 text-[13px]"><span>30 days</span><b>{tk(Number(vc.month_usd) * USD_TK)}</b></p>
+              <p className="flex justify-between py-1 text-[13px]"><span>Real cost / minute</span><b>{vc.month_min ? `৳ ${((Number(vc.month_usd) * USD_TK) / vc.month_min).toFixed(2)}` : '—'}</b></p>
+              <p className="text-[10.5px] text-slate-500">Customer pays ৳ 8 / minute · $1 ≈ ৳ {USD_TK}</p>
+            </>
+          )}
         </div>
       </div>
     </div>

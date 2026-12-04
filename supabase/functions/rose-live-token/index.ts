@@ -1,7 +1,8 @@
 // LOCKED (owner MD YOUSUF KHAN, Dec 3 2026 10:51 PM — "fast voice", step 1): ROSE PREMIUM voice talks straight to
 // Gemini Live (it hears and speaks itself, stops when he talks) instead of listen → write → speak.
 // This server only gives the phone / PC a short ephemeral token (the AI key never leaves the server) and counts
-// the voice credits: action "start" = 1 voice credit and a token; action "minute" = 1 voice credit per minute.
+// the voice credits: action "start" = 1 voice credit and a token; action "minute" = 1 voice credit per minute;
+// action "usage" = log what the talk really cost (Admin › Money).
 // Its own function, so the old voice (tiya-premium) keeps working as the backup.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -33,6 +34,20 @@ serve(async (req) => {
       const { data: c } = await service.rpc("premium_consume", { p_user: u.user.id, p_kind: "voice" });
       return c && c.ok === false ? { denied: json({ ok: false, reason: c.reason || "no_credit", voice_left: c.voice_left ?? 0 }, 402), c } : { denied: null, c };
     };
+    // 🔒 Dec 4 2026 12:03 (owner OK): what one fast-voice talk really cost (Gemini 3.8 Live: $3 / 1M tokens in,
+    // $12 / 1M out) → api_usage_logs, shown in Admin › Money. Numbers are capped; nothing is charged here.
+    if (action === "usage") {
+      const n = (v: unknown, max: number) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
+      const tin = n(body?.tin, 20_000_000), tout = n(body?.tout, 5_000_000);
+      if (tin + tout > 0) {
+        await service.from("api_usage_logs").insert({
+          user_id: u.user.id, provider: "gemini", model: String(body?.model || "gemini-3.8-live").slice(0, 60), kind: "voice_live",
+          tokens_in: tin, tokens_out: tout, cost_usd: (tin * 3 + tout * 12) / 1_000_000, ok: true,
+          error: body?.minutes ? `minutes:${n(body.minutes, 600)}` : null,
+        });
+      }
+      return json({ ok: true });
+    }
     if (action === "minute") {
       const { denied, c } = await pay();
       return denied || json({ ok: true, voice_left: c?.voice_left ?? null });

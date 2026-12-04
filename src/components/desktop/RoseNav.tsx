@@ -57,6 +57,12 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
   const [path, setPathRaw] = useState<string[]>(() => { try { return JSON.parse(sessionStorage.getItem('rose_nav_path') || '[]'); } catch { return []; } });
   const setPath = (p: string[]) => { setPathRaw(p); try { sessionStorage.setItem('rose_nav_path', JSON.stringify(p)); } catch { /* ignore */ } };
   const shop = useMyShop(shopOwner);
+  // 🔒 Dec 4 2026 12:03 (owner OK): the bar you tapped last stays marked for this visit (glow + "● Open"); the bars
+  // that hold it are tinted
+  const [last, setLastRaw] = useState(() => { try { return sessionStorage.getItem('rose_nav_last') || ''; } catch { return ''; } });
+  const setLast = (k: string) => { setLastRaw(k); try { sessionStorage.setItem('rose_nav_last', k); } catch { /* ignore */ } };
+  const cur = activeKey || last;
+  const holds = (n: PcNode): boolean => Boolean(n.children?.some((k) => k.key === cur || holds(k)));
   const P = light
     ? { bg: '#f4f1ea', card: '#ffffff', line: '#e5dfd2', tile: '#f4efe4', text: '#1f2433', sub: '#6b7080', on: '#efe7d6' }
     : { bg: 'transparent', card: '#182032', line: '#243049', tile: '#121a29', text: '#e8ecf3', sub: '#9aa7bb', on: '#1f2b44' };
@@ -78,20 +84,23 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
   const folders = tree.filter((n) => n.children && n.key !== 'pc' && n.key !== 'biz');
 
   const bar = (n: PcNode, no: string, open: boolean, onTap: () => void) => {
-    const holds = Boolean(n.children?.length);
-    const on = activeKey === n.key;
+    const hasKids = Boolean(n.children?.length);
+    const on = cur === n.key;
+    const holder = !on && holds(n);
     const sub = values[n.key] ?? n.note ?? SUB[n.key];
     return (
       <button key={n.key} type="button" onClick={onTap} data-testid={`pcm-${n.key}`} title={niceTitle(n.title)}
         className="flex min-h-[54px] w-full items-center gap-2.5 rounded-2xl px-2.5 py-1.5 text-left"
-        style={{ background: on || open ? P.on : P.card, border: `1px solid ${on ? n.color : P.line}`, borderLeft: `4px solid ${n.color}`, color: P.text }}>
+        aria-current={on ? 'page' : undefined}
+        style={{ background: on ? `${n.color}2e` : holder ? `${n.color}14` : open ? P.on : P.card, border: `${on ? 2 : 1}px solid ${on ? n.color : holder ? `${n.color}66` : P.line}`, borderLeft: `${on ? 6 : 4}px solid ${n.color}`, boxShadow: on ? `0 0 14px -2px ${n.color}aa` : undefined, color: P.text }}>
         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px]" style={{ background: n.color }}>{n.icon}</span>
         <span className="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold tabular-nums" style={{ background: P.tile, color: P.sub }}>{no}</span>
         <span className="min-w-0 flex-1">
           <b className="block truncate text-[14px] font-bold leading-tight">{niceTitle(n.title)}</b>
           {sub && <small className="mt-0.5 block truncate text-[10.5px]" style={{ color: P.sub }}>{sub}</small>}
         </span>
-        {holds ? (open ? <ChevronUp size={16} style={{ color: P.sub }} /> : <ChevronDown size={16} style={{ color: P.sub }} />) : <ChevronRight size={15} style={{ color: P.sub }} />}
+        {on && <span className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold text-white" style={{ background: n.color }}>● Open</span>}
+        {hasKids ? (open ? <ChevronUp size={16} style={{ color: P.sub }} /> : <ChevronDown size={16} style={{ color: P.sub }} />) : <ChevronRight size={15} style={{ color: P.sub }} />}
       </button>
     );
   };
@@ -105,7 +114,7 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
       const no = prefix ? `${prefix}.${i}` : String(i).padStart(2, '0');
       const open = path[depth] === n.key;
       const holds = Boolean(n.children?.length);
-      const tap = () => { if (holds) setPath(open ? path.slice(0, depth) : [...path.slice(0, depth), n.key]); else n.onPick?.(); };
+      const tap = () => { if (holds) setPath(open ? path.slice(0, depth) : [...path.slice(0, depth), n.key]); else { setLast(n.key); n.onPick?.(); } };
       return (
         <React.Fragment key={n.key}>
           {bar(n, no, open && holds, tap)}
@@ -122,7 +131,7 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
     const no = String(count).padStart(2, '0');
     const open = path[0] === n.key;
     const holds = Boolean(n.children?.length);
-    const tap = () => { if (holds) setPath(open ? [] : [n.key]); else n.onPick?.(); };
+    const tap = () => { if (holds) setPath(open ? [] : [n.key]); else { setLast(n.key); n.onPick?.(); } };
     return (
       <React.Fragment key={n.key}>
         {bar(n, no, open && holds, tap)}

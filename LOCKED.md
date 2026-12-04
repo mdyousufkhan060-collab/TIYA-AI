@@ -459,3 +459,8 @@ Each feature lives in its own file, so changing one never breaks another.
 - RoseNav.tsx (PC left menu + phone Settings) replaces the pink panel: same full-width bars as AdminNav (logo · small number · name + small line), soft navy / warm paper (☀ switch).
 - ROSE buttons always open (ROSE home first; PC buttons open too). ALL Business buttons inside ONE Business bar (My shop admin, Shop dashboard, Open shop, Domain, Give ROSE your info …) opening downward (05.1, 05.2 …; inner bars 05.4.1 …). Support · Policy · Plan stays one bar.
 - Personal / Student: no Business bar unless the admin turns on BUSINESS ACCESS (Admin › Customers, admin_set_business_access) — their ROSE category does not change; MODE buttons change the category.
+
+## Dec 4 2026 12:03 — owner OK 🔒
+- Voice price: 1 voice minute = ৳ 8 (VOICE_RATE_TK). Plans (same prices): Voice Pack 12 · Basic 30 · Pro 75 · Premium 150 minutes (premium_plans). Old balances unchanged.
+- Real fast-voice cost: clientApi adds Gemini usageMetadata per talk (server-key only) → rose-live-token action "usage" → api_usage_logs (kind voice_live) → admin_voice_cost() → Admin dashboard "Fast voice cost".
+- Open bar is marked in ROSE and Admin menus: colour glow + thicker line + "● Open"; the bar/part holding it is tinted; the last tapped bar stays marked for the visit.

@@ -14,7 +14,7 @@ import { supabase } from '../../lib/supabase';
 import { AskHost, askType, askYes, tell } from './AskDialog';
 import { STORE_PLANS, STORE_TOTALS, TRIAL_DAYS, type StorePlanId } from '../../utils/storePlans';
 
-export const VOICE_RATE_TK = 1.1; // owner, Dec 2 2026
+export const VOICE_RATE_TK = 8; // 🔒 owner OK Dec 4 2026 12:03: 1 voice minute = 8 Tk (Gemini 3.8 Live ≈ 3.7 Tk + long-talk, VAT, card, bKash, server)
 const TEXT_RATE_TK = 79 / 250; // from the Text Pack (79 Tk = 250 texts)
 
 type Store = { id: string; name: string; slug: string; domain: string | null; suspended: boolean; published: boolean; logo: string; city: string | null; support_code: string | null };

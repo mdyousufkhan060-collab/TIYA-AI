@@ -37,3 +37,10 @@ export function fastVoiceAllowed(): boolean {
     return false;
   }
 }
+
+/** 🔒 Dec 4 2026 12:03 (owner OK): after a fast-voice talk on the server key, tell the server what it really cost
+ *  (tokens from Gemini's usageMetadata) — shown in Admin › Money. Fire-and-forget. */
+export function reportLiveUsage(tin: number, tout: number, model: string, minutes: number): void {
+  if (!(tin + tout > 0)) return;
+  void supabase.functions.invoke('rose-live-token', { body: { action: 'usage', tin, tout, model, minutes } }).catch(() => undefined);
+}

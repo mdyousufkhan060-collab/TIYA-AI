@@ -1,3 +1,4 @@
+import { reportLiveUsage } from './liveToken';
 import { needsName, wakeOk, wakeFilter } from './pcWake';
 /**
  * ROSE client-side "server".
@@ -879,7 +880,14 @@ export class LocalLiveSocket {
     }
   }
 
+  private usageIn = 0;
+  private usageOut = 0;
+  private usageStart = 0;
   private closeSession() {
+    if (this.liveToken && this.usageIn + this.usageOut > 0) {
+      reportLiveUsage(this.usageIn, this.usageOut, 'gemini-3.8-live', Math.max(1, Math.round((Date.now() - this.usageStart) / 60000)));
+    }
+    this.usageIn = 0; this.usageOut = 0; this.usageStart = 0;
     if (this.connectTimer) {
       clearTimeout(this.connectTimer);
       this.connectTimer = null;
@@ -1305,6 +1313,13 @@ export class LocalLiveSocket {
   }
 
   private onLiveMessage(message: any) {
+    // 🔒 Dec 4 2026 12:03 (owner OK): add up what this talk costs (server key only → Admin › Money)
+    const um = message?.usageMetadata;
+    if (um) {
+      this.usageIn += Number(um.promptTokenCount || 0);
+      this.usageOut += Number(um.responseTokenCount ?? um.candidatesTokenCount ?? 0);
+      if (!this.usageStart) this.usageStart = Date.now();
+    }
     const content = message.serverContent;
     if (content?.inputTranscription?.text) {
       this.liveUserText += content.inputTranscription.text;

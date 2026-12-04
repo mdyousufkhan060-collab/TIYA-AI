@@ -80,6 +80,10 @@ export const AdminNav: React.FC<{
 }> = ({ groups, active, light, onGo, top }) => {
   const [open, setOpenRaw] = useState<string>(() => { try { return sessionStorage.getItem(KEY) || ''; } catch { return ''; } });
   const setOpen = (k: string) => { setOpenRaw(k); try { sessionStorage.setItem(KEY, k); } catch { /* ignore */ } };
+  // the last page you opened stays marked after Back (this visit)
+  const [last, setLastRaw] = useState(() => { try { return sessionStorage.getItem('rose_admin_last') || ''; } catch { return ''; } });
+  const go = (i: NavItem) => { setLastRaw(i.v); try { sessionStorage.setItem('rose_admin_last', i.v); } catch { /* ignore */ } if (i.onClick) i.onClick(); else onGo(i.v); };
+  const cur = active || last;
   // the part that holds the open page stays open
   useEffect(() => {
     const g = groups.find((x) => x.items.some((i) => i.v === active));
@@ -92,16 +96,19 @@ export const AdminNav: React.FC<{
   // 🔒 LOCKED (owner, Dec 4 2026 11:47, admin_bars_demo): every bar is one full-width bar of the SAME size — logo, a small
   // number, the name (+ one small line). A part opens its bars right under it, one under another (1.1, 1.2 … under 01),
   // and the parts below move down. The small numbers are for videos / guiding people ("go to 02, then 2.3").
-  const bar = (key: string, c: string, ic: string, no: string, title: string, sub: string | undefined, right: React.ReactNode, onClick: () => void, on: boolean, testId: string) => (
-    <button key={key} type="button" onClick={onClick} data-testid={testId}
-      className="flex min-h-[58px] w-full items-center gap-2.5 rounded-2xl px-3 py-2 text-left"
-      style={{ background: on ? P.on : P.card, border: `1px solid ${on ? c : P.line}`, borderLeft: `4px solid ${c}` }}>
+  // 🔒 Dec 4 2026 12:03 (owner OK): the bar you are in shows itself — its colour glow + "● Open"; the part that holds it
+  // is tinted, so you always see "inside 02, at 2.3"
+  const bar = (key: string, c: string, ic: string, no: string, title: string, sub: string | undefined, right: React.ReactNode, onClick: () => void, on: boolean, testId: string, holder = false) => (
+    <button key={key} type="button" onClick={onClick} data-testid={testId} aria-current={on ? 'page' : undefined}
+      className="flex min-h-[58px] w-full items-center gap-2.5 rounded-2xl px-3 py-2 text-left transition-all"
+      style={{ background: on ? `${c}2e` : holder ? `${c}14` : P.card, border: `${on ? 2 : 1}px solid ${on ? c : holder ? `${c}66` : P.line}`, borderLeft: `${on ? 6 : 4}px solid ${c}`, boxShadow: on ? `0 0 14px -2px ${c}aa` : undefined }}>
       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-[17px]" style={{ background: `${c}26` }}>{ic}</span>
       <span className="shrink-0 rounded-md px-1.5 py-0.5 text-[10.5px] font-bold tabular-nums" style={{ background: P.tile, color: P.sub }}>{no}</span>
       <span className="min-w-0 flex-1">
         <b className="block truncate text-[15px] font-bold leading-tight">{title}</b>
         {sub && <small className="mt-0.5 block truncate text-[11px]" style={{ color: P.sub }}>{sub}</small>}
       </span>
+      {on && <span className="shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-bold text-white" style={{ background: c }}>● Open</span>}
       {right}
     </button>
   );
@@ -118,12 +125,12 @@ export const AdminNav: React.FC<{
               <>
                 {waits > 0 && <span className="rounded-full bg-[#e0566b] px-2 py-0.5 text-[11px] font-bold text-white">{waits}</span>}
                 {isOpen ? <ChevronUp size={17} style={{ color: P.sub }} /> : <ChevronDown size={17} style={{ color: P.sub }} />}
-              </>, () => setOpen(isOpen ? '' : g.k), false, `admin-part-${g.k}`)}
+              </>, () => setOpen(isOpen ? '' : g.k), false, `admin-part-${g.k}`, g.items.some((i) => i.v === cur))}
             {isOpen && g.items.map((i, ii) => bar(i.v, g.c, i.ic || g.ic, `${gi + 1}.${ii + 1}`, i.t, i.s,
               <>
                 {(i.badge || 0) > 0 && <span className="rounded-full bg-[#e0566b] px-1.5 text-[10.5px] font-bold text-white">{i.badge}</span>}
                 <ChevronRight size={16} style={{ color: P.sub }} />
-              </>, () => (i.onClick ? i.onClick() : onGo(i.v)), active === i.v, `admin-go-${i.v}`))}
+              </>, () => go(i), cur === i.v, `admin-go-${i.v}`))}
           </React.Fragment>
         );
       })}
