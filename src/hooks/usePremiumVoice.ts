@@ -27,6 +27,7 @@ import { buildSaveItemTool, runSaveItem } from '../lib/saveItemTool';
 import { buildShopTool, runShopTool } from '../lib/shopTool';
 import { buildPcTool, runPcTool } from '../lib/pcTool';
 import { buildPcAgentTool, runPcAgent } from '../lib/pcAgent';
+import { inAppSearch } from '../lib/currentApp';
 import { buildPhoneAgentTool, runPhoneAgent } from '../lib/phoneAgent';
 import { routePcMessage } from '../lib/pcRoute';
 import { ownKeys, warmOwnTts } from '../lib/ownKeyVoice';
@@ -503,6 +504,8 @@ export function usePremiumVoice(opts: Options) {
       // Nov 30 (owner): he asked to PLAY something on YouTube / a song, the model only SAID "চালিয়ে দিচ্ছি" and called
       // nothing → ROSE plays it herself: the song named in her reply ("…") or in his words, else a popular Bangla song
       if (!action && !note && wantsDirections(input, reply) && directionsPlace(input)) action = { action: 'web_search', site: 'directions', query: directionsPlace(input) } as PhoneAction;
+      // Dec 4 2026 17:32 (owner): in the app ROSE opened, "এখানে … সার্চ করো" searches there (currentApp.ts)
+      if (!action && !note) { const inApp = inAppSearch(input); if (inApp) action = inApp as PhoneAction; }
       if (!action && !note && wantsYoutubePlay(input)) action = { action: 'web_search', site: /আরেকটা|অন্যটা|পরের|ভালো লাগে না|next|another/i.test(input) ? 'youtube_next' : 'youtube', query: playQuery(input, reply) } as PhoneAction;
       // the model wrote the phone steps as words ("facebook খোলা হচ্ছে… screen items…") instead of calling the tool:
       // ask once more, telling it to really call the tool

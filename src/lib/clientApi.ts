@@ -46,6 +46,7 @@ import { inRoseDesktop } from '../components/desktop/DesktopAllow';
 import { quickPhoneCommand } from './quickOpenApp';
 import { extractActionFromText, getConfirmationPromptText, validatePhoneAction } from '../utils/phoneActions';
 import { validateNavigateToolArgs } from '../utils/tiyaNavigation';
+import { inAppSearch } from './currentApp';
 import { BENGALI_DIALECTS, DEFAULT_LIVE_MODELS, LiveModelInfo, languageCode } from '../types/tiya';
 
 // Phone actions for answers that come without tools (Groq): one JSON at the end, run by the app.
@@ -76,7 +77,7 @@ function buildPhoneActionTool(nonBlocking: boolean): Record<string, unknown> {
           type: 'STRING',
           description: 'One of: open_app, call, whatsapp_call, whatsapp_video_call, whatsapp_message, messenger_message, messenger_call, web_search, close_opened (come back to ROSE), go_home (phone home screen), end_call (end the running WhatsApp/Messenger call), courier_dispatch, parcels_email, camera_on, camera_off',
         },
-        site: { type: 'STRING', description: 'For web_search: google, youtube, music, facebook, maps, directions, flights, hotels, images, news, wikipedia, store (open the store sign-up with a design: query = foodbazaar, fashionhub, sotadari, shopshotoi, homenest, medicare or printpack) or demo (show that demo store)' },
+        site: { type: 'STRING', description: 'For web_search (if he is inside YouTube / Instagram / TikTok / Facebook that ROSE opened and says "এখানে … সার্চ করো", use THAT app): google, youtube, music, facebook, instagram, tiktok, maps, directions, flights, hotels, images, news, wikipedia, store (open the store sign-up with a design: query = foodbazaar, fashionhub, sotadari, shopshotoi, homenest, medicare or printpack) or demo (show that demo store)' },
         query: { type: 'STRING', description: 'For web_search: what to search or play' },
         app: { type: 'STRING', description: 'App name when action is open_app (e.g. YouTube)' },
         contact: { type: 'STRING', description: 'Contact name or phone number for call/message actions' },
@@ -809,6 +810,7 @@ export class LocalLiveSocket {
   private turnMuted = false;
   private turnGateDone = false;
   private turnPc = false;
+  private turnPhone = false;
   private systemInstruction = 'You are ROSE.';
   private turnHistory: Array<{ role: 'user' | 'assistant'; text: string }> = [];
   // Noise gate for live voice: quiet background between words is sent as silence,
@@ -1353,11 +1355,18 @@ export class LocalLiveSocket {
       // here for real (pcRoute.ts, same as text chat and premium voice), and ROSE then says the real result
       const heard = this.turnMuted ? '' : this.turnHeard.trim();
       const calledPc = this.turnPc;
+      const calledPhone = this.turnPhone;
       this.turnMuted = false;
       this.turnGateDone = false;
       this.turnHeard = '';
       this.turnPc = false;
-      if (heard && !calledPc) {
+      this.turnPhone = false;
+      // Dec 4 2026 17:32 (owner): in the app ROSE opened (YouTube / Instagram / TikTok / Facebook), "… সার্চ করো" that the
+      // model only answered in words is run for real there (currentApp.ts)
+      const inApp = heard && !calledPhone && !calledPc ? inAppSearch(heard) : null;
+      if (inApp) {
+        this.emit({ type: 'phone_action', action: inApp as any });
+      } else if (heard && !calledPc) {
         void routePcMessage(heard).then((said) => {
           if (said && this.session && !this.closedByClient) {
             try { this.session.sendRealtimeInput({ text: `[App result, not his words] pc job "${heard}" was run on his computer → ${said}. Say this real result in one short line.` }); } catch { /* ignore */ }
@@ -1374,6 +1383,7 @@ export class LocalLiveSocket {
         continue;
       }
       if (call.name === 'pc_control' || call.name === 'pc_task') this.turnPc = true;
+      if (call.name === 'trigger_phone_action') this.turnPhone = true;
       if (call.name === 'trigger_phone_action' && call.args) {
         const valid = validatePhoneAction(call.args);
         if (valid) {

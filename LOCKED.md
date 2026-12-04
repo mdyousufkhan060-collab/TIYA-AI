@@ -498,3 +498,6 @@ Each feature lives in its own file, so changing one never breaks another.
 - rose_alerts queue (triggers: new order → shop owner; new shop / payment waiting / sale → admin ROSE CONTACT email). Edge fn rose-alerts (cron every minute + daily 21:03 Dhaka report). Mail via Brevo/SMTP like rose-welcome-run, roseMail design. ROSE CONTACT WhatsApp = stores.wa_owner_alert.
 
 - Dec 4 2026 16:18 (owner): web side — Instagram search site (phoneActions + usePremiumVoice + phoneTools), Facebook search = normal in-app search unless it is a person; songs never become a person search. Needs ROSE 31 APK for the in-app parts.
+
+## currentApp.ts (Dec 4 2026 17:32, LOCKED)
+- ROSE remembers the app she opened (YouTube/Instagram/TikTok/Facebook, 30 min); "এখানে … সার্চ করো" with no app name searches in it — text chat, Premium voice, Live voice (turn end runs it if the model only talked); a plain Google search while in that app goes to the app. Phone + PC share it.

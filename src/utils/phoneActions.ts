@@ -2,6 +2,7 @@ import { DispatchStep, PhoneAction, TiyaNativeResult } from '../types/tiya';
 import { tourClose, tourCommand, tourGo, tourOpen, tourPath } from '../lib/roseTour';
 import { supabase } from '../lib/supabase';
 import { loadSettings } from './storage';
+import { currentApp, noteAppAction } from '../lib/currentApp';
 
 export const SUPPORTED_PHONE_ACTIONS_META = [
   {
@@ -694,6 +695,13 @@ export async function executePhoneAction(
   nativeBridge?: { run: (json: string) => Promise<string | TiyaNativeResult> | string | TiyaNativeResult },
   onOpenFallbackUrl?: (url: string) => void,
 ): Promise<ActionExecutionResult> {
+  // Dec 4 2026 17:32 (owner): ROSE remembers the app she opened; a plain Google search said while he is in YouTube /
+  // Instagram / TikTok / Facebook searches inside that app instead (currentApp.ts)
+  if (action.action === 'web_search' && /^(google|)$/i.test(String((action as { site?: string }).site || ''))) {
+    const app = currentApp();
+    if (app) action = { ...action, site: app } as PhoneAction;
+  }
+  noteAppAction(action as { action: string; app?: string; site?: string });
   // LOCKED (owner, Nov 29 2026 8:40 AM): ROSE TOUR — myrosebd.com, our demo shops and customers' shops open INSIDE ROSE
   // (src/lib/roseTour.ts); while it is open, scroll / read screen / tap / back work on it with no Android permission.
   if ((action.action === 'close_opened' || action.action === 'go_home') && tourOpen()) return { success: true, via: 'web_fallback', messageBn: tourClose() };
