@@ -100,3 +100,5 @@ try {
 
 // Dec 1 2026 (owner): coming back from a bar returns to that bar and marks it (lib/lastBar.ts)
 installLastBar();
+// Dec 4 2026 (owner OK): WHATSAPP AUTO CONFIRM for shop orders — only inside the owner's ROSE Android app (waConfirm.ts)
+try { void import('./lib/waConfirm').then((m) => m.startWaConfirm()); } catch { /* ignore */ }

@@ -422,3 +422,9 @@ Each feature lives in its own file, so changing one never breaks another.
 - Phone already does this (RoseBridge.whatsapp + ROSE Access presses Send).
 - pcRoute pending now has kind 'doc' / 'wa' so each YES re-runs the right job.
 - Messenger cannot be messaged by phone number (Facebook allows only a name / username); Messenger by name stays the screen agent / Android AppFinder.
+
+## WHATSAPP AUTO CONFIRM (LOCKED, owner Dec 4 2026 9:51 AM "ঠিক আছে, ওকে করো")
+- DB: stores.wa_auto_on / wa_template; store_orders.wa_status (queued → sending → sent → yes | replied | failed | skipped), wa_sent_at, wa_reply. Trigger store_order_wa_queue queues new orders of shops with the switch ON.
+- src/lib/waConfirm.ts (started in main.tsx, works only inside the owner's ROSE Android app): one message every ≥45 s from his own WhatsApp (RoseBridge whatsapp_message + Send press), back to ROSE; every 20 s reads new WhatsApp notifications ("read new messages"); same number / same name + হ্যাঁ/yes/ji/ok → status confirmed + thank-you reply under the notification; other words → wa_status replied, kept for the owner. Address check: house/road, thana, district — missing parts are asked inside the message. Never while ROSE's voice is on.
+- src/components/workspace/WaAutoConfirm.tsx on top of Admin › Orders: switch, EDIT MESSAGE ({name} {shop} {no} {items} {total} {pay} {address} {check}), preview. OrdersBoard shows WA badges and a non-yes reply.
+- No new APK needed (uses existing bridge actions). No paid API.

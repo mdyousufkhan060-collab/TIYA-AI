@@ -1,3 +1,4 @@
+import { WaAutoConfirm } from './WaAutoConfirm';
 import { ShopCalendar } from './ShopCalendar';
 import { ShopInsights } from './ShopInsights';
 import { openRose } from '../../lib/openRose';
@@ -44,6 +45,7 @@ import { INVOICE_SIZES, PRINT_CSS, invoiceDims, kgText, invoicePreviewHTML, STIC
  */
 type Access = { plan: StorePlanId; ends_at: string; stores_limit: number; products_limit: number } | null;
 type Store = {
+  wa_auto_on?: boolean; wa_template?: string | null;
   id: string; owner_id?: string; slug: string; name: string; tagline: string; logo: string; logo_url: string; logo_footer_url?: string; logo_print_url?: string; color: string; accent: string; template: string;
   city: string; phone: string; email: string; address: string; licence: string; note: string;
   name_bn?: string; email2?: string; whatsapp?: string; phone2?: string; pixels?: Record<string, string>; chat_ai?: boolean;
@@ -1251,6 +1253,9 @@ const OrdersTab: React.FC<{ store: Store; readOnly?: boolean }> = ({ store, read
 
   // Dec 2 2026 14:57 (owner OK, final demo): the list is OrdersBoard.tsx (date / status filters, select, courier sheet)
   return (
+    <>
+    {/* Dec 4 2026 (owner OK): WHATSAPP AUTO CONFIRM switch + message (WaAutoConfirm.tsx) */}
+    <WaAutoConfirm store={store} readOnly={readOnly} />
     <OrdersBoard
       storeId={store.id}
       orders={orders as unknown as BoardOrder[]}
@@ -1262,6 +1267,7 @@ const OrdersTab: React.FC<{ store: Store; readOnly?: boolean }> = ({ store, read
       onPrint={(kind, l) => print(kind, l as unknown as Order[])}
       onReload={() => void load()}
     />
+    </>
   );
 };
 

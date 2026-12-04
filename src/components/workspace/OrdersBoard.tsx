@@ -14,10 +14,16 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Loader2, Plus } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 
+const WA_BADGE: Record<string, [string, string]> = {
+  queued: ['💬 WA waiting', 'bg-slate-200 text-slate-700'], sending: ['💬 WA sending', 'bg-slate-200 text-slate-700'],
+  sent: ['💬 WA sent', 'bg-emerald-50 text-emerald-700'], yes: ['✅ WA "হ্যাঁ"', 'bg-emerald-100 text-emerald-800'],
+  replied: ['💬 WA replied', 'bg-amber-100 text-amber-800'], failed: ['⚠ WA failed', 'bg-rose-100 text-rose-700'], skipped: ['WA skipped', 'bg-slate-100 text-slate-500'],
+};
 export type BoardOrder = {
   id: string; order_no: number; customer_name: string; phone: string; address: string; area: string; district: string; upazila: string; division: string;
   items: Array<{ id?: string; name: string; q: number; img?: string; opt?: string; price?: number }>; total: number; payment_method: string; payment_status?: string; status: string;
   created_at: string; courier: string; tracking: string; note: string;
+  wa_status?: string | null; wa_reply?: string | null;
 };
 
 const STATUSES = ['new', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled', 'returned'];
@@ -303,10 +309,13 @@ export const OrdersBoard: React.FC<{
                   <button type="button" onClick={() => setOpen(open === o.id ? '' : o.id)} className="text-[14px] font-extrabold text-indigo-300">#{o.order_no}</button>
                   <span className={`px-1.5 py-px text-[9.5px] font-bold ${admin ? 'bg-amber-100 text-amber-800' : 'bg-indigo-50 text-indigo-600'}`}>{admin ? '✍ Admin' : '🌐 Online'}</span>
                   <span className={`px-1.5 py-px text-[9.5px] font-bold ${paid[1]}`}>{paid[0]}</span>
+                  {/* Dec 4 2026 (owner OK): WHATSAPP AUTO CONFIRM state (waConfirm.ts) */}
+                  {o.wa_status && WA_BADGE[o.wa_status] && <span title={o.wa_reply || ''} className={`px-1.5 py-px text-[9.5px] font-bold ${WA_BADGE[o.wa_status][1]}`}>{WA_BADGE[o.wa_status][0]}</span>}
                   <span className="ml-auto text-[14px] font-extrabold text-white">{tk(Number(o.total))}</span>
                 </div>
                 <button type="button" onClick={() => setOpen(open === o.id ? '' : o.id)} className="mt-1 block w-full text-left text-[12px] leading-snug text-slate-300">
                   <b className="text-white">{o.customer_name}</b> · <a href={`tel:${o.phone}`} onClick={(e) => e.stopPropagation()} className="text-teal-300">{o.phone}</a>
+                  {o.wa_status === 'replied' && o.wa_reply && <span className="block font-bold text-amber-500">💬 "{o.wa_reply}"</span>}
                   <span className={`block ${short ? 'font-bold text-amber-600' : ''}`}>{short ? '⚠ Address short — EDIT first' : [o.address, o.upazila, o.district].filter(Boolean).join(', ')}</span>
                   <span className="block truncate text-[11px] text-slate-400">{(o.items || []).map((i) => i.name).join(', ')} · {o.area === 'outside' ? 'Outside Dhaka' : 'Inside Dhaka'}{o.tracking ? ` · 🚚 ${COURIERS[o.courier]?.[0] || o.courier} ${o.tracking}` : o.courier ? ` · 🚚 ${COURIERS[o.courier]?.[0] || o.courier}` : ''}</span>
                 </button>
