@@ -146,3 +146,8 @@ C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO 
 6. E-mails: test mail came; new order / new shop / payment / 9 PM daily report.
 7. Website footer: Facebook logo → facebook.com/myrosebd.official.
 8. Personality modes (12-mode sheet) — done Dec 4 00:29.
+
+## Dec 4 2026 20:10 — ROSE 32 live
+- APK 32 built on the owner's laptop (Android Studio, signed), published: /apk/rose-32.apk, beta_version 32 + notes set → phones get the update message.
+- Microsoft Store: status not checked (Partner Center needs the owner's sign-in). After it passes: upload the MSIX (Packages, new submission) + new screenshots.
+- OWNER CHECK (one by one): 1 update to 32 · 2 মাইক বন্ধ করো · 3 কেটে দাও → home · 4 swipe · 5 notifications · 6 alarm set/cancel · 7 YouTube/Instagram/Facebook search inside the app · 8 admin emotional talk · 9 iyabd.com speed + banners · 10 PC same words (ROSE.exe).
