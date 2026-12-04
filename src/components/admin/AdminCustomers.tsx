@@ -19,7 +19,7 @@ const TEXT_RATE_TK = 79 / 250; // from the Text Pack (79 Tk = 250 texts)
 
 type Store = { id: string; name: string; slug: string; domain: string | null; suspended: boolean; published: boolean; logo: string; city: string | null; support_code: string | null };
 type Cust = {
-  id: string; email: string; name: string | null; avatar: string | null; mode: string | null; created_at: string; last_seen_at: string | null;
+  id: string; email: string; name: string | null; avatar: string | null; mode: string | null; biz_access?: boolean | null; created_at: string; last_seen_at: string | null;
   blocked: boolean; ai_paused: boolean; voice_left: number; text_left: number; paid_until: string | null; plan: string | null; ai_gemini?: boolean; ai_groq?: boolean;
   website: { plan: string; ends_at: string; months: number; starts_at?: string; amount?: number | null; trial_used?: boolean; stores_limit?: number; products_limit?: number; staff_limit?: number } | null; stores: Store[];
   yearly: { status: string | null; ends_at: string | null; source?: string | null } | null;
@@ -283,9 +283,9 @@ const MODES = ['personal', 'student', 'business'] as const;
 
 const CustomerCard: React.FC<{
   c: Cust; plans: Plan[]; isAdmin: boolean; open: boolean; onToggle: () => void; busy: string;
-  flip: (c: Cust, part: 'login' | 'credits' | 'website' | 'yearly', on: boolean) => Promise<void>; flipKey: (c: Cust, col: 'ai_gemini' | 'ai_groq', on: boolean) => Promise<void>; giveYear: (c: Cust) => Promise<void>; reload: () => void;
+  flip: (c: Cust, part: 'login' | 'credits' | 'website' | 'yearly', on: boolean) => Promise<void>; flipKey: (c: Cust, col: 'ai_gemini' | 'ai_groq', on: boolean) => Promise<void>; giveYear: (c: Cust) => Promise<void>; reload: () => void; flipBiz: (c: Cust, on: boolean) => Promise<void>;
   onOpenStore: (id: string) => void; onOpenRose: (email: string) => void; onOpenWebsitePlans: () => void; onDeleted: (msg: string) => void;
-}> = ({ c, plans, isAdmin, open, onToggle, busy, flip, flipKey, giveYear, reload, onOpenStore, onOpenRose, onOpenWebsitePlans, onDeleted }) => {
+}> = ({ c, plans, isAdmin, open, onToggle, busy, flip, flipKey, flipBiz, giveYear, reload, onOpenStore, onOpenRose, onOpenWebsitePlans, onDeleted }) => {
   const [menu, setMenu] = useState(false);
   const [delBusy, setDelBusy] = useState(false);
   const logo = c.business?.logo || c.stores[0]?.logo || c.avatar || '';
@@ -332,6 +332,9 @@ const CustomerCard: React.FC<{
             <span className="block truncate text-[11.5px] text-slate-500">{[c.name, place, `since ${day(c.created_at)}`].filter(Boolean).join(' · ')}{c.blocked ? ' · BLOCKED' : ''}</span>
             <span className="mt-1 flex flex-wrap gap-1">
               {isAdmin && <span className="rounded-full bg-slate-900 px-2 py-0.5 text-[9.5px] font-extrabold text-white">ADMIN</span>}
+              {/* Dec 4 2026 11:41 (owner OK, personal_demo2): the ROSE category on every Gmail + BUSINESS ACCESS when given */}
+              <span className={`rounded-full px-2 py-0.5 text-[9.5px] font-extrabold ${c.mode === 'business' ? 'bg-amber-100 text-amber-800' : c.mode === 'student' ? 'bg-indigo-100 text-indigo-700' : c.mode === 'personal' ? 'bg-pink-100 text-pink-700' : 'bg-slate-100 text-slate-500'}`}>{c.mode === 'business' ? '💼 Business' : c.mode === 'student' ? '🎓 Student' : c.mode === 'personal' ? '🌸 Personal' : 'Not chosen'}</span>
+              {c.mode !== 'business' && c.biz_access === true && <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[9.5px] font-extrabold text-white">BUSINESS ACCESS</span>}
               {credits && <span className="rounded-full bg-violet-600 px-2 py-0.5 text-[9.5px] font-extrabold text-white">CREDITS</span>}
               {web && <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[9.5px] font-extrabold text-white">WEBSITE</span>}
               {year && <span className="rounded-full bg-pink-600 px-2 py-0.5 text-[9.5px] font-extrabold text-white">BUSINESS</span>}
@@ -368,6 +371,10 @@ const CustomerCard: React.FC<{
                 ))}
               </div>
             </div>
+            {c.mode !== 'business' && (
+              <Line k="BUSINESS ACCESS" v={c.biz_access === true ? `Shop + Business bar ON · ROSE stays ${(c.mode || 'personal').toUpperCase()}` : 'Off · only ROSE buttons'}
+                right={<Switch on={c.biz_access === true} busy={busy === c.id + 'biz'} onChange={(v) => void flipBiz(c, v)} testId="cust-biz-access" />} />
+            )}
             <Line k="ACCOUNT LOGIN" v={c.blocked ? 'Blocked' : 'Can sign in'} right={<Switch on={!c.blocked} busy={busy === c.id + 'login'} onChange={(v) => void flip(c, 'login', v)} testId="cust-login" />} />
             <Line k="ROSE BUSINESS" v={yearTaken ? `${c.yearly?.status === 'off' ? 'OFF' : live(c.yearly?.ends_at) ? (c.yearly?.source === 'lifetime' ? 'Free 1 year (lifetime website gift)' : 'Premium · 1 year') : 'Ended'} · ends ${day(c.yearly?.ends_at)}` : 'FREE PLAN (not taken)'}
               right={yearTaken && live(c.yearly?.ends_at) ? <Switch on={c.yearly?.status !== 'off'} busy={busy === c.id + 'yearly'} onChange={(v) => void flip(c, 'yearly', v)} testId="cust-yearly" /> : undefined} />
@@ -459,6 +466,16 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
     if (error || (data as { ok?: boolean })?.ok === false) return setMsg(error?.message || (data as { message?: string }).message || 'Failed');
     void load(q);
   };
+  // Dec 4 2026 11:41 (owner OK, personal_demo2): BUSINESS ACCESS — shop + Business bar for a Personal / Student Gmail;
+  // their ROSE category stays as it is (MODE buttons change the category itself)
+  const flipBiz = async (c: Cust, on: boolean) => {
+    if (!on && !await askYes(`Turn OFF BUSINESS ACCESS for ${c.email}? Their ROSE stays ${(c.mode || 'personal').toUpperCase()}.`)) return;
+    setBusy(c.id + 'biz');
+    const { data, error } = await supabase.rpc('admin_set_business_access', { p_user: c.id, p_on: on });
+    setBusy('');
+    if (error || (data as { ok?: boolean })?.ok === false) return setMsg(error?.message || 'Could not change');
+    void load(q);
+  };
   // Dec 3 2026 11:29 PM (owner): SERVER GEMINI / GROQ for one Gmail; OFF keeps its days and credits
   const flipKey = async (c: Cust, col: 'ai_gemini' | 'ai_groq', on: boolean) => {
     if (!on && !await askYes(`Turn OFF SERVER ${col === 'ai_gemini' ? 'GEMINI (voice)' : 'GROQ'} for ${c.email}? Days and credits stay.`)) return;
@@ -504,6 +521,7 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
           busy={busy}
           flip={flip}
           flipKey={flipKey}
+          flipBiz={flipBiz}
           giveYear={giveYear}
           reload={() => void load(q)}
           onOpenStore={onOpenStore}

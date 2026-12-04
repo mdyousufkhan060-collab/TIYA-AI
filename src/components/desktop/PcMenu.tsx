@@ -9,6 +9,7 @@
  */
 import React, { useMemo, useState } from 'react';
 import { UpdateNotice } from '../beta/BetaPages';
+import { RoseNav } from './RoseNav';
 import { PinkMenu } from './PinkMenu';
 import {
   BarChart3, BookOpen, Bot, Briefcase, ChevronDown, ChevronRight, ChevronUp, Crown, FileText, FolderOpen, Globe, HelpCircle, Inbox, KeyRound,
@@ -246,7 +247,7 @@ export const PcMenu: React.FC<{
   const [path, setPath] = useState<string[]>([]);
 
   return (
-    <aside className={`pc-menu col-start-1 row-span-2 row-start-1 flex min-h-0 flex-col overflow-y-auto rounded-[14px] border border-sky-400/20 bg-[#060E26] ${open ? 'w-[330px] p-3' : 'w-[68px] items-center p-2'} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}>
+    <aside className={`pc-menu col-start-1 row-span-2 row-start-1 flex min-h-0 flex-col overflow-y-auto rounded-[14px] border border-sky-400/20 bg-[#121826] ${open ? 'w-[330px] p-3' : 'w-[68px] items-center p-2'} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}>
       <div className={`mb-4 flex items-center gap-2 ${open ? '' : 'flex-col'}`}>
         <button type="button" aria-label="Menu" onClick={onToggle} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] text-slate-200 hover:bg-white/[0.06]">
           <Menu className="h-5 w-5" />
@@ -270,7 +271,8 @@ export const PcMenu: React.FC<{
       ) : open ? (
         <>
           {/* Dec 3 2026 3:00 PM (owner OK, pink demo): the pink MY ROSE panel look (PinkMenu.tsx) */}
-          <PinkMenu tree={tree} activeKey={activeKey} shopOwner={shopOwner} showHome={showBusiness} onShop={onWebsite} />
+          {/* 🔒 Dec 4 2026 11:51 (owner OK): the admin's bar design for ROSE too (RoseNav.tsx) */}
+          <RoseNav tree={tree} activeKey={activeKey} shopOwner={shopOwner} onShop={onWebsite} />
           {/* 🔒 Dec 4 2026 11:01 (owner OK): the version card moved inside ROSE › APP UPDATE */}
         </>
       ) : (

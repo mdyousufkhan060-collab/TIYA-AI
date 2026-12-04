@@ -2641,7 +2641,7 @@ export default function App() {
             open={pcMenu}
             onToggle={() => setPcMenu((v) => !v)}
             isAdmin={isAdmin}
-            showBusiness={isAdmin || profile?.account_mode === 'business' || Boolean(shopUser)}
+            showBusiness={isAdmin || profile?.account_mode === 'business' || (profile as { business_access?: boolean | null } | null)?.business_access === true || Boolean(shopUser)}
             shopOwner={hasShop}
             syncLine={hasShop ? <SiteSyncLine userId={session.user.id} /> : undefined}
             activeKey={pcMenuKey}
@@ -2980,7 +2980,7 @@ export default function App() {
                 onBackToWebsite={shopUser ? () => navigateTo('settings', 'workspace', 'store') /* Dec 1 2026 (owner): the admin itself, not the old WORKSPACE page */ : undefined}
                 onWorkspace={(sub) => navigateTo('settings', 'workspace', sub)}
                 onWebsite={() => navigateTo('settings', 'workspace', 'store')}
-                showBusiness={profile?.account_mode === 'business' || Boolean(shopUser)}
+                showBusiness={profile?.account_mode === 'business' || (profile as { business_access?: boolean | null } | null)?.business_access === true || Boolean(shopUser)}
                 shopOwner={hasShop}
                 syncLine={hasShop ? <SiteSyncLine userId={session.user.id} /> : undefined}
                 adminBars={isAdmin ? (

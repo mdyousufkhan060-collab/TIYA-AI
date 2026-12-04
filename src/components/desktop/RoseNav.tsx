@@ -1,0 +1,149 @@
+/**
+ * 🔒 LOCKED (owner MD YOUSUF KHAN OK, Dec 4 2026 11:51): the ROSE menu (PC left menu and phone Settings) in the SAME bar
+ * design as the admin (AdminNav.tsx): one full-width bar size — logo · small number · name + one small line; soft navy in
+ * dark, warm paper in light (☀ switch). Rules from the owner:
+ *  - ROSE's own buttons are ALWAYS OPEN (never inside a bar): ROSE home, Voice, Connections … App update; on PC the PC
+ *    buttons stand open too.
+ *  - ALL Business buttons live inside ONE "Business" bar; tap → its bars open one under another below it, same size,
+ *    numbered 05.1, 05.2 …; a bar that holds bars opens again below (05.4.1 …). The rest moves down.
+ *  - Personal / Student see no Business bar (unless the admin gives BUSINESS ACCESS); ADMIN is not here (top corner).
+ * Same bars and actions as buildMenuTree (PcMenu.tsx) — only the look changed. Own file.
+ */
+import React, { useEffect, useState } from 'react';
+import { ChevronDown, ChevronRight, ChevronUp, ExternalLink, LayoutDashboard, Store } from 'lucide-react';
+import { supabase } from '../../lib/supabase';
+import type { PcNode } from './PcMenu';
+import { niceTitle } from './PinkMenu';
+
+type Shop = { name: string; slug: string; custom_domain?: string | null; domain_ready?: boolean | null };
+
+function useMyShop(on: boolean) {
+  const [shop, setShop] = useState<Shop | null>(null);
+  useEffect(() => {
+    if (!on) return;
+    let gone = false;
+    void (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      const id = u.user?.id;
+      if (!id) return;
+      const { data: s } = await supabase.from('stores').select('name,slug,custom_domain,domain_ready').eq('owner_id', id).order('created_at').limit(1).maybeSingle();
+      if (!gone && s) setShop(s as Shop);
+    })();
+    return () => { gone = true; };
+  }, [on]);
+  return shop;
+}
+
+/** small line under a bar's name */
+const SUB: Record<string, string> = {
+  'pc:dashboard': 'start page', 'set:about': 'how to use ROSE', 'set:connections': 'Gemini · Groq key', 'set:voice_language': 'language · speed',
+  'set:phone_control': 'calls · apps', 'set:chats_memory': 'what ROSE remembers', 'set:workspace': 'tasks · notes', 'set:smart_care': 'water · rest · reminders',
+  'set:privacy_controls': 'my data', 'set:app_update': 'version', 'pc:chat': 'write to ROSE', 'pc:tools': 'agents · team', 'pc:pc': 'apps · files on this PC',
+  'pc:analytics': 'my numbers', 'pc:projects': 'documents · CV · bills', 'ws:shop_analytics': 'today · sales · orders', 'ws:domain': 'my address',
+  'biz:info': 'what ROSE knows · FAQ', 'biz:page': 'inbox · team · visitors', 'biz:sell': 'orders · customers', 'set:help_feedback': 'call · WhatsApp · report',
+  'policy': 'privacy · terms', 'set:premium': 'my plan · credits', 'ws:channels': 'WhatsApp · Messenger', 'ws:faqs': 'questions & answers',
+};
+const THEME_KEY = 'rose_menu_light';
+
+export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, onShop }: {
+  tree: PcNode[];
+  activeKey?: string;
+  values?: Record<string, string | undefined>;
+  shopOwner?: boolean;
+  onShop?: () => void;
+}) {
+  const [light, setLight] = useState(() => { try { return localStorage.getItem(THEME_KEY) === '1'; } catch { return false; } });
+  const flip = () => setLight((v) => { try { localStorage.setItem(THEME_KEY, v ? '0' : '1'); } catch { /* ignore */ } return !v; });
+  const [path, setPathRaw] = useState<string[]>(() => { try { return JSON.parse(sessionStorage.getItem('rose_nav_path') || '[]'); } catch { return []; } });
+  const setPath = (p: string[]) => { setPathRaw(p); try { sessionStorage.setItem('rose_nav_path', JSON.stringify(p)); } catch { /* ignore */ } };
+  const shop = useMyShop(shopOwner);
+  const P = light
+    ? { bg: '#f4f1ea', card: '#ffffff', line: '#e5dfd2', tile: '#f4efe4', text: '#1f2433', sub: '#6b7080', on: '#efe7d6' }
+    : { bg: 'transparent', card: '#182032', line: '#243049', tile: '#121a29', text: '#e8ecf3', sub: '#9aa7bb', on: '#1f2b44' };
+
+  // ROSE (always open): every single bar; ROSE HOME first. PC buttons stand open too.
+  const rose = tree.filter((n) => !n.children && !n.custom && !n.line && n.key !== 'ws:shop_analytics');
+  rose.sort((a, b) => (a.key === 'pc:dashboard' ? -1 : b.key === 'pc:dashboard' ? 1 : 0));
+  const pc = tree.find((n) => n.key === 'pc')?.children || [];
+  const bizFolder = tree.find((n) => n.key === 'biz');
+  const shopDash = tree.find((n) => n.key === 'ws:shop_analytics');
+  const shopUrl = shop ? 'https://' + (shop.custom_domain && shop.domain_ready ? shop.custom_domain : `${shop.slug}.myrosebd.com`) : '';
+  const bizKids: PcNode[] = [
+    ...(shopOwner && onShop ? [{ key: 'shop:admin', title: shop?.name ? `${shop.name} · admin` : 'My shop · admin', icon: <Store size={18} color="#fff" />, color: '#0d9488', onPick: onShop } as PcNode] : []),
+    ...(shopDash ? [{ ...shopDash, icon: shopDash.icon || <LayoutDashboard size={18} color="#fff" /> }] : []),
+    ...(shopUrl ? [{ key: 'shop:open', title: 'Open shop', icon: <ExternalLink size={18} color="#fff" />, color: '#14b8a6', note: shopUrl.replace('https://', ''), onPick: () => window.open(shopUrl, '_blank', 'noopener') } as PcNode] : []),
+    ...(bizFolder?.children || []),
+  ];
+  const business: PcNode | null = bizKids.some((k) => !k.line) ? { key: 'biz', title: 'BUSINESS', icon: bizFolder?.icon, color: bizFolder?.color || '#ea580c', children: bizKids } : null;
+  const folders = tree.filter((n) => n.children && n.key !== 'pc' && n.key !== 'biz');
+
+  const bar = (n: PcNode, no: string, open: boolean, onTap: () => void) => {
+    const holds = Boolean(n.children?.length);
+    const on = activeKey === n.key;
+    const sub = values[n.key] ?? n.note ?? SUB[n.key];
+    return (
+      <button key={n.key} type="button" onClick={onTap} data-testid={`pcm-${n.key}`} title={niceTitle(n.title)}
+        className="flex min-h-[54px] w-full items-center gap-2.5 rounded-2xl px-2.5 py-1.5 text-left"
+        style={{ background: on || open ? P.on : P.card, border: `1px solid ${on ? n.color : P.line}`, borderLeft: `4px solid ${n.color}`, color: P.text }}>
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px]" style={{ background: n.color }}>{n.icon}</span>
+        <span className="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold tabular-nums" style={{ background: P.tile, color: P.sub }}>{no}</span>
+        <span className="min-w-0 flex-1">
+          <b className="block truncate text-[14px] font-bold leading-tight">{niceTitle(n.title)}</b>
+          {sub && <small className="mt-0.5 block truncate text-[10.5px]" style={{ color: P.sub }}>{sub}</small>}
+        </span>
+        {holds ? (open ? <ChevronUp size={16} style={{ color: P.sub }} /> : <ChevronDown size={16} style={{ color: P.sub }} />) : <ChevronRight size={15} style={{ color: P.sub }} />}
+      </button>
+    );
+  };
+
+  /** a bar and — when open — its bars right under it, one under another, the same size */
+  const rows = (items: PcNode[], depth: number, prefix: string): React.ReactNode => {
+    let i = 0;
+    return items.map((n) => {
+      if (n.line) return <div key={n.key} className="rounded-2xl px-2 py-1.5" style={{ background: P.card, border: `1px solid ${P.line}` }}>{n.line}</div>;
+      i += 1;
+      const no = prefix ? `${prefix}.${i}` : String(i).padStart(2, '0');
+      const open = path[depth] === n.key;
+      const holds = Boolean(n.children?.length);
+      const tap = () => { if (holds) setPath(open ? path.slice(0, depth) : [...path.slice(0, depth), n.key]); else n.onPick?.(); };
+      return (
+        <React.Fragment key={n.key}>
+          {bar(n, no, open && holds, tap)}
+          {open && holds && rows(n.children!, depth + 1, no)}
+        </React.Fragment>
+      );
+    });
+  };
+
+  // one running number down the menu: ROSE 01…, PC next, then Business, then the other bars
+  let count = 0;
+  const top = (n: PcNode) => {
+    count += 1;
+    const no = String(count).padStart(2, '0');
+    const open = path[0] === n.key;
+    const holds = Boolean(n.children?.length);
+    const tap = () => { if (holds) setPath(open ? [] : [n.key]); else n.onPick?.(); };
+    return (
+      <React.Fragment key={n.key}>
+        {bar(n, no, open && holds, tap)}
+        {open && holds && rows(n.children!, 1, no)}
+      </React.Fragment>
+    );
+  };
+  const label = (t: string, right?: React.ReactNode) => (
+    <p className="flex items-center px-1 pt-1.5 text-[10.5px] font-extrabold tracking-[0.14em]" style={{ color: P.sub }}><span className="flex-1">{t}</span>{right}</p>
+  );
+
+  return (
+    <div className="space-y-1.5 rounded-2xl" style={{ background: P.bg, padding: light ? 8 : 0 }} data-testid="rose-nav">
+      {label('ROSE', <button type="button" onClick={flip} aria-label="Light or dark" className="rounded-full px-2 py-0.5 text-[13px]" style={{ background: P.tile }}>{light ? '🌙' : '☀️'}</button>)}
+      {rose.map(top)}
+      {pc.length > 0 && label('PC')}
+      {pc.map(top)}
+      {business && label('BUSINESS')}
+      {business && top(business)}
+      {folders.length > 0 && label('MORE')}
+      {folders.map(top)}
+    </div>
+  );
+}

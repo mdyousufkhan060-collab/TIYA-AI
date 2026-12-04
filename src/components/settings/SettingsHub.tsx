@@ -9,6 +9,7 @@ import { AdminBrandPage, RoseSupportCard } from '../admin/AdminBrandPage';
 import { AccountCard } from '../ui/AccountCard';
 import { buildMenuTree } from '../desktop/PcMenu';
 import { PinkMenu } from '../desktop/PinkMenu';
+import { RoseNav } from '../desktop/RoseNav';
 import { UpdateNotice } from '../beta/BetaPages';
 
 interface SettingsHubProps {
@@ -196,10 +197,10 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
           <div className="pc-menu space-y-2 pb-2">
             <AccountCard admin={isAdmin} onOpen={() => onOpenPage('my_account')} />
             {/* Dec 3 2026 3:00 PM (owner OK, pink demo): pink MY ROSE panel; MY SHOP on top replaces the STORE ADMIN button */}
-            <PinkMenu
+            {/* 🔒 Dec 4 2026 11:51 (owner OK): the admin's bar design for ROSE too (RoseNav.tsx) */}
+            <RoseNav
               tree={menuTree}
               shopOwner={Boolean(onBackToWebsite)}
-              showHome={showBusiness || isAdmin}
               onShop={onBackToWebsite}
               values={{ 'set:connections': connectionValue, 'set:voice_language': settings.language === 'Bengali' ? 'BANGLA' : String(settings.language || '').toUpperCase(), 'set:phone_control': hasNativeBridge ? 'ANDROID' : undefined, 'set:chats_memory': String(chatCount), 'set:premium': premiumValue, 'set:app_update': updateBadge || undefined }}
             />
