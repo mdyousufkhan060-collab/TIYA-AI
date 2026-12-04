@@ -60,7 +60,7 @@ export const YearlyPremiumCard: React.FC = () => {
           চালু আছে ({i.status === 'trial' ? 'FREE TRIAL' : i.status === 'gift' ? 'FREE GIFT' : 'PAID'}) · আর {i.days_left} দিন
         </p>
       ) : (
-        <p className="mt-1 text-[12px] text-slate-700">{i.trial_available ? `প্রথম ${i.trial_days} দিন ফ্রি।` : 'ফ্রি ট্রায়াল শেষ।'} AI চলবে আপনার নিজের key বা কেনা ক্রেডিট দিয়ে।</p>
+        <p className="mt-1 text-[12px] text-slate-700">{i.trial_available ? `প্রথম ${i.trial_days} দিন ফ্রি।` : 'ফ্রি ট্রায়াল শেষ।'} AI চলবে আপনার নিজের key বা কেনা ROSE টোকেন দিয়ে।</p>
       )}
       <ul className="mt-2 space-y-1 text-[12px] font-semibold text-slate-800">
         {feats.map((x) => <li key={x}>✓ {x}</li>)}

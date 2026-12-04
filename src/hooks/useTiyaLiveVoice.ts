@@ -435,7 +435,7 @@ export function useTiyaLiveVoice({
                 stopMinutes();
                 cleanupResources();
                 setVoiceState('idle');
-                callbacksRef.current.onAppendVoiceMessage('assistant', 'ভয়েস ক্রেডিট শেষ। Premium থেকে ক্রেডিট নিলে আবার কথা বলতে পারব।');
+                callbacksRef.current.onAppendVoiceMessage('assistant', 'আপনার ROSE টোকেন শেষ। MY PLAN থেকে টোকেন নিলে আবার কথা বলতে পারব।');
               });
             }, 60000);
           }
