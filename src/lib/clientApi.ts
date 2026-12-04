@@ -35,6 +35,7 @@ import { buildShopTool, runShopTool } from './shopTool';
 import { detectShopAsk, detectStoreOpen, shopPlainLine } from './shopIntent';
 import { detectAdsAsk, adsAnswer } from './adsIntent';
 import { staffTurn } from './staffIntent';
+import { detectDigestAsk, digestAnswer } from './digestIntent';
 import { buildPcTool, runPcTool } from './pcTool';
 import { buildPcAgentTool, runPcAgent } from './pcAgent';
 import { buildPhoneAgentTool, runPhoneAgent } from './phoneAgent';
@@ -293,6 +294,8 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
         const staffSaid = await staffTurn(message).catch(() => null);
         if (staffSaid) return ok({ ok: true, text: staffSaid, action: null, navigate: null, needsMotivation: false, model: 'staff' });
         // Dec 4 2026 (owner): "আমার অ্যাডের অবস্থা কী" → real ad numbers (adsIntent.ts, read only)
+        // Dec 4 2026 (owner): "আজকের আপডেট" → tasks + shop orders from the user's own data (digestIntent.ts)
+        if (detectDigestAsk(message)) return ok({ ok: true, text: await digestAnswer(), action: null, navigate: null, needsMotivation: false, model: 'digest' });
         const adsAsk = detectAdsAsk(message);
         if (adsAsk) return ok({ ok: true, text: await adsAnswer(adsAsk), action: null, navigate: null, needsMotivation: false, model: 'ads' });
         const shopAsk = detectShopAsk(message);
@@ -1384,6 +1387,14 @@ export class LocalLiveSocket {
       this.turnPhone = false;
       // Dec 4 2026 17:32 (owner): in the app ROSE opened (YouTube / Instagram / TikTok / Facebook), "… সার্চ করো" that the
       // model only answered in words is run for real there (currentApp.ts)
+      // Dec 4 2026 (owner): "আজকের আপডেট" in LIVE voice → the real summary is read out (digestIntent.ts)
+      if (heard && detectDigestAsk(heard)) {
+        void digestAnswer().then((said) => {
+          if (said && this.session && !this.closedByClient) {
+            try { this.session.sendRealtimeInput({ text: `[App result, not his words] today's update from his own data: ${said}\nSay it now in short, warm spoken Bangla, every item, nothing added.` }); } catch { /* ignore */ }
+          }
+        }).catch(() => undefined);
+      }
       const inApp = heard && !calledPhone && !calledPc ? inAppSearch(heard) : null;
       if (inApp) {
         this.emit({ type: 'phone_action', action: inApp as any });

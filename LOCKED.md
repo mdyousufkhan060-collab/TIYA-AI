@@ -533,3 +533,6 @@ Each feature lives in its own file, so changing one never breaks another.
 - Server: _coupon_discount_items (discount only on the chosen products, rule (ক): % of the sale price), check_store_coupon_items (checkout), store_public_coupons (shown codes only; no ROSE-chat / visitor codes), place_store_order_v2 uses it and keeps each line's regular price ('old').
 - Shop (store.html): green promo box + COPY on the product page, 🏷️ CODE tag on cards, "tap to use" codes at checkout, Account › My Coupons lists them; a copied code fills itself in at checkout.
 - Invoice (storePrint.ts + print.js): Regular price, Offer discount, Subtotal, Delivery, Promo code (CODE), Grand total.
+
+## Today's update (LOCKED Dec 4 2026 21:40, owner: "সবার জন্য ভালো, অতিরিক্ত কিছু না") — src/lib/digestIntent.ts
+- "আজকের আপডেট / আজ আমার কী কী কাজ / সকালের আপডেট / digest" → own tasks (today, late, undated) + for shop owners: last 24 h orders and total, orders waiting, products with stock ≤ 3. Read only, no button, no schedule. Chat (clientApi + App Premium), Premium voice (runTurn), Live voice (turn end → App result). Every user.

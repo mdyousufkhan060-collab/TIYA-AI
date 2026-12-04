@@ -86,6 +86,7 @@ import { fastVoiceAllowed, getLiveToken, payLiveMinute } from './lib/liveToken';
 import { detectShopAsk, detectStoreOpen, shopPlainLine } from './lib/shopIntent';
 import { detectAdsAsk, adsAnswer } from './lib/adsIntent';
 import { staffTurn } from './lib/staffIntent';
+import { detectDigestAsk, digestAnswer } from './lib/digestIntent';
 import { runShopTool } from './lib/shopTool';
 import { asksVideoUpload } from './lib/videoUpload';
 import { fixHeard } from './lib/sttFix';
@@ -1823,6 +1824,12 @@ export default function App() {
           const staffSaid = await staffTurn(text).catch(() => null);
           if (staffSaid) {
             updateMessages((prev) => [...prev, { id: makeId(), role: 'assistant', text: staffSaid, timestamp: Date.now(), source: 'chat' }]);
+            return;
+          }
+          // Dec 4 2026 (owner): today's update (digestIntent.ts, read only)
+          if (detectDigestAsk(text)) {
+            const said = await digestAnswer();
+            updateMessages((prev) => [...prev, { id: makeId(), role: 'assistant', text: said, timestamp: Date.now(), source: 'chat' }]);
             return;
           }
           // Dec 4 2026 (owner): ad results (adsIntent.ts, read only)

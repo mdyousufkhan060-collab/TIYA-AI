@@ -30,6 +30,7 @@ import { buildPcAgentTool, runPcAgent } from '../lib/pcAgent';
 import { inAppSearch } from '../lib/currentApp';
 import { buildPhoneAgentTool, runPhoneAgent } from '../lib/phoneAgent';
 import { routePcMessage } from '../lib/pcRoute';
+import { detectDigestAsk, digestAnswer } from '../lib/digestIntent';
 import { ownKeys, warmOwnTts } from '../lib/ownKeyVoice';
 import { withDayMarks } from '../lib/dayMarks';
 import { extractActionFromText, validatePhoneAction } from '../utils/phoneActions';
@@ -416,6 +417,11 @@ export function usePremiumVoice(opts: Options) {
       if (!note && !web) {
         const pcSaid = await routePcMessage(input);
         if (pcSaid) { await runTurn(`pc job "${input}" was run on his computer → ${pcSaid}. Say this real result in one short line.`, true); return; }
+      }
+      // Dec 4 2026 (owner): "আজকের আপডেট" → the real summary from his own data is read out (digestIntent.ts)
+      if (!note && !web && detectDigestAsk(input)) {
+        const said = await digestAnswer().catch(() => '');
+        if (said) { await runTurn(`today's update from his own data: ${said}\nSay it in short, warm spoken Bangla, every item, nothing added.`, true); return; }
       }
       const quick = !note && !web ? quickPhoneCommand(input) : null;
       // Dec 1 3:29 PM: also "ব্যাকে আসো" and "গানটা পরিবর্তন করো" — same on Admin, Personal and Student (quickPhoneCommand)
