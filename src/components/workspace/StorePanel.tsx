@@ -40,7 +40,7 @@ import { StoreChatTab } from './RoseChatInbox';
 import { DomainAccess } from './DomainAccess';
 import { AddOrderForm } from './AddOrderForm';
 import { AddOrderPicker } from './AddOrderPicker';
-import { EditQty, EditPricing, CustomerContact, useShopProducts, toLine, recalcPromo, type EItem } from './OrderEditExtras';
+import { EditQty, EditPricing, CustomerContact, DeliveryZone, CourierNote, useShopProducts, toLine, recalcPromo, type EItem } from './OrderEditExtras';
 import { OrdersBoard, useProductPics, type BoardOrder } from './OrdersBoard';
 import { OrderShieldTab } from './OrderShieldTab';
 import { CategoryEditor } from './CategoryEditor';
@@ -1167,7 +1167,7 @@ const OrdersTab: React.FC<{ store: Store; readOnly?: boolean; canDelete?: boolea
     const sub = (edit.items || []).reduce((a, i) => a + Number(i.price) * Number(i.q), 0);
     const { error } = await supabase.from('store_orders').update({
       customer_name: String(edit.customer_name).trim(), phone: ph, email: edit.email || '', division: edit.division || '', district: edit.district || '', upazila: edit.upazila || '',
-      address: String(edit.address).trim(), note: edit.note || '', items: edit.items, subtotal: sub, delivery: del, discount: Number(edit.discount) || 0, total: Math.max(0, sub + del - (Number(edit.discount) || 0)), courier_cost: Number(edit.courier_cost) || 0, updated_at: new Date().toISOString(),
+      address: String(edit.address).trim(), note: edit.note || '', items: edit.items, subtotal: sub, delivery: del, area: edit.area || 'inside', discount: Number(edit.discount) || 0, total: Math.max(0, sub + del - (Number(edit.discount) || 0)), courier_cost: Number(edit.courier_cost) || 0, updated_at: new Date().toISOString(),
     }).eq('id', edit.id);
     if (error) return setMsg(error.message);
     setEdit(null); setMsg('Order saved.'); void load();
@@ -1228,10 +1228,8 @@ const OrdersTab: React.FC<{ store: Store; readOnly?: boolean; canDelete?: boolea
           <input className={input} value={edit.upazila || ''} onChange={(e) => set('upazila', e.target.value)} placeholder="Upazila" />
         </div>
         <textarea className={input} rows={2} value={edit.address || ''} onChange={(e) => set('address', e.target.value)} placeholder="Full address" />
-        <div className="grid grid-cols-2 gap-2">
-          <input className={input} inputMode="numeric" value={edit.delivery ?? ''} onChange={(e) => set('delivery', e.target.value.replace(/\D/g, ''))} placeholder="Delivery charge" />
-          <input className={input} value={edit.note || ''} onChange={(e) => set('note', e.target.value)} placeholder="Note for courier" />
-        </div>
+        <DeliveryZone area={edit.area} delivery={Number(edit.delivery) || 0} inside={store.delivery_inside} outside={store.delivery_outside} onPick={(a, d) => setEdit((e) => (e ? { ...e, area: a, delivery: d } : e))} />
+        <CourierNote className={input} value={edit.note || ''} onChange={(v) => set('note', v)} />
         <label className="block text-[10.5px] text-slate-400">
           Courier charge you pay for this parcel (for profit)
           <input className={input + ' mt-1'} inputMode="numeric" value={edit.courier_cost ?? ''} onChange={(e) => set('courier_cost', e.target.value.replace(/\D/g, ''))} placeholder="e.g. 60 inside Dhaka, 110 outside" />

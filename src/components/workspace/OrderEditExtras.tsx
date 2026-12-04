@@ -7,8 +7,10 @@
  *    No offer and no promo → only products, delivery and total.
  *  - CustomerContact: WhatsApp (opens the chat), Call (number in the phone dial), FRAUD CHECK (same check as
  *    ORDER SHIELD › CHECK A CUSTOMER, edge function shield-lookup). Same in every admin (demo, shop, inside ROSE).
+ *  - Dec 4 2026 23:35 (owner OK): DeliveryZone — Inside Dhaka / Outside Dhaka side by side (shop Settings charges); the
+ *    weight extra already on the order stays. CourierNote — thin one-line box that grows by itself as the text gets long.
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Loader2, Minus, Phone, Plus, ShieldCheck } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import type { PickP, PickLine } from './AddOrderPicker';
@@ -122,4 +124,28 @@ export const CustomerContact: React.FC<{ storeId: string; phone: string }> = ({ 
       )}
     </div>
   );
+};
+
+export const DeliveryZone: React.FC<{ area?: string; delivery: number; inside: number; outside: number; onPick: (area: 'inside' | 'outside', delivery: number) => void }> = ({ area, delivery, inside, outside, onPick }) => {
+  const cur: 'inside' | 'outside' = area === 'outside' ? 'outside' : 'inside';
+  const base = (a: 'inside' | 'outside') => (a === 'outside' ? Number(outside) || 0 : Number(inside) || 0);
+  const pick = (a: 'inside' | 'outside') => { if (a !== cur) onPick(a, Math.max(0, Number(delivery) - base(cur) + base(a))); };
+  const one = (a: 'inside' | 'outside', label: string) => (
+    <button type="button" onClick={() => pick(a)} className={`rounded-lg border px-2 py-2 text-center ${cur === a ? 'border-2 border-teal-500 bg-teal-500/10 text-teal-600 dark:text-teal-300' : 'border-white/15 text-slate-400'}`}>
+      <span className="block text-[12.5px] font-bold">{cur === a ? '✓ ' : ''}{label}</span>
+      <span className="block text-[11px]">{tk(cur === a ? Number(delivery) || 0 : base(a))}</span>
+    </button>
+  );
+  return (
+    <div data-testid="edit-order-zone">
+      <p className="mb-1 text-[11px] font-bold tracking-wider text-slate-400">DELIVERY</p>
+      <div className="grid grid-cols-2 gap-2">{one('inside', 'Inside Dhaka')}{one('outside', 'Outside Dhaka')}</div>
+    </div>
+  );
+};
+
+export const CourierNote: React.FC<{ value: string; onChange: (v: string) => void; className: string }> = ({ value, onChange, className }) => {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => { const t = ref.current; if (t) { t.style.height = 'auto'; t.style.height = `${t.scrollHeight + 2}px`; } }, [value]);
+  return <textarea ref={ref} rows={1} className={className + ' resize-none overflow-hidden'} value={value} onChange={(e) => onChange(e.target.value)} placeholder="Note for courier" data-testid="edit-order-note" />;
 };
