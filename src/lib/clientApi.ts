@@ -45,7 +45,7 @@ import { profileAsk } from './pcAgent';
 import { bestProfile } from './profileMatch';
 import { inRoseDesktop } from '../components/desktop/DesktopAllow';
 import { quickPhoneCommand } from './quickOpenApp';
-import { extractActionFromText, getConfirmationPromptText, validatePhoneAction } from '../utils/phoneActions';
+import { extractActionFromText, getConfirmationPromptText, requiresConfirmation, validatePhoneAction } from '../utils/phoneActions';
 import { validateNavigateToolArgs } from '../utils/tiyaNavigation';
 import { inAppSearch } from './currentApp';
 import { adminHeartContext } from '../utils/roseFiles/adminHeart';
@@ -1420,7 +1420,13 @@ export class LocalLiveSocket {
         const valid = validatePhoneAction(call.args);
         if (valid) {
           this.emit({ type: 'phone_action', action: valid });
-          this.sendTool(call.id, call.name, { status: 'awaiting_user_confirmation', prompt: getConfirmationPromptText(valid) });
+          // Dec 4 2026 23:41 (owner: "ঠিক আছে চালায় দিলাম… এক কথা দুইবার বলে"): an instant job (song, app, search) is
+          // already running — if she already said her line this turn she stays quiet, else one short line. Calls and
+          // messages still wait for his yes as before.
+          if (requiresConfirmation(valid)) this.sendTool(call.id, call.name, { status: 'awaiting_user_confirmation', prompt: getConfirmationPromptText(valid) });
+          else this.sendTool(call.id, call.name, this.turnSaid.trim()
+            ? { status: 'done', instruction: 'Done on his phone. You ALREADY told him in this turn — do not say it again. Say nothing now.' }
+            : { status: 'done', instruction: 'Done on his phone. Say ONE very short line (3-5 words), once.' });
         } else {
           this.sendTool(call.id, call.name, { status: 'invalid_action' });
         }

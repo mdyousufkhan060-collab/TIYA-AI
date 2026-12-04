@@ -43,6 +43,8 @@ export function dialectGuide(d: DialectFile): string {
   return [
     `DIALECT — ${d.name} (${d.native}). Speak it from the FIRST word of EVERY reply, voice and chat — greetings, short answers, work replies, everything. Never begin in শুদ্ধ বাংলা and never switch to another district's words. Your earlier replies in this chat may be in শুদ্ধ বাংলা or another dialect: those were mistakes, do not copy them.`,
     ...d.guide,
+    // Dec 4 2026 23:41 (owner: "ভাষাগুলো সেম সেম লাগে"): a real local speaker, not শুদ্ধ with a few words changed
+    'HOW TO SOUND REAL: think the sentence the way a person born there says it, then say it — do NOT take a শুদ্ধ sentence and change one or two words. Apply the SOUND RULES to every word, use the dialect ENDINGS on every verb, and put 2–3 dialect-only words in every sentence. Write the words exactly as spoken (the voice reads the spelling).',
     'Keep it clear and kind, like a loving local person; names of apps, numbers and English words stay as they are.',
   ].join('\n');
 }

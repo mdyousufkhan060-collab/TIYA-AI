@@ -543,3 +543,7 @@ Each feature lives in its own file, so changing one never breaks another.
 - WhatsApp bright/faded by "has WhatsApp" needs the WhatsApp Business API — not built yet; button is always green.
 - Same in every admin (demo, shop, inside ROSE) through StorePanel › OrdersTab.
 - Dec 4 2026 23:35 (owner OK): EDIT ORDER DELIVERY — Inside Dhaka / Outside Dhaka side by side (shop Settings charges, weight extra kept, area saved); NOTE FOR COURIER thin one-line box that grows with the text (OrderEditExtras.tsx DeliveryZone / CourierNote).
+
+## Dec 4 2026 23:41 (owner)
+- Live voice: instant phone jobs (song, app, search) answer the tool with "done" — if ROSE already said her line this turn she stays quiet, else one short line. Calls/messages still wait for YES (clientApi.ts). Fixes "এক কথা দুইবার বলে".
+- Dialects (roseFiles/dialects): Chattogram, Sylhet, Noakhali, Barishal got SOUND RULES, ENDINGS, more real words and sentences; index.ts tells ROSE to think like a native speaker (2–3 dialect words per sentence), not শুদ্ধ with a few swaps.
