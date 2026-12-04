@@ -136,3 +136,13 @@ C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO 
 - ROSE 31 (Android): YouTube plays even when YouTube is already open; Instagram + Facebook in-app search. Android check passed (run 47316411287). OWNER: pull + build signed APK 31.
 - Web (phone WebView + ROSE.exe load it, so both have it at once): ROSE CONTACT, order DELETE, admin 07 Ads, ROSE alerts e-mails, Instagram/Facebook search words.
 - Still left: WhatsApp Business API, CAPI Purchase for myrosebd.com, 7.4 Campaigns after Meta approval, Play Store (personal + 12 testers x 14 days, or free D-U-N-S), Xiaomi APK warning guide (mockup first).
+
+## ✅ CHECK LIST for the owner (Dec 4 2026 evening) — he checks one by one, then says LOCK
+1. Phone (needs APK 31): YouTube open → "আতিফ আসলামের গান সার্চ করো" plays it; Instagram open → "রেসিপি সার্চ দাও"; Facebook open → "ওয়াজ সার্চ দাও"; TikTok search.
+2. Without the app name inside that app ("এখানে … সার্চ করো") — chat, Premium voice, Live voice; PC the same.
+3. Admin › 07 myrosebd.com · Ads: 7.1 Business info (+ social links, ROSE CONTACT), 7.2 Tracking & Pixels (Meta · TikTok · Google, one SAVE), 7.3 Analysis, 7.4 Campaigns, 7.5 Leads.
+4. Shop admin › Shop details › 🌹 ROSE CONTACT (demo, customer, ROSE admin).
+5. Orders › 🗑 DELETE (owner only, YES/CANCEL).
+6. E-mails: test mail came; new order / new shop / payment / 9 PM daily report.
+7. Website footer: Facebook logo → facebook.com/myrosebd.official.
+8. Personality modes (12-mode sheet) — done Dec 4 00:29.

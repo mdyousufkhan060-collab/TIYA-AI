@@ -9,6 +9,31 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 import { roseMail } from "../_shared/roseMail.ts";
 
+// Dec 4 2026 17:35 (owner: "বাকি কাজ নিজে করো"): a SALE of MY ROSE BD (website plan / ROSE Premium approved) also goes to
+// Meta as a server Purchase (Conversions API) for myrosebd.com's own pixel — only when the admin saved the CAPI token in
+// 07 › Tracking & Pixels. The buyer's email is sent only as a SHA-256 hash.
+async function sha(x: string) {
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(x.trim().toLowerCase()));
+  return [...new Uint8Array(b)].map((n) => n.toString(16).padStart(2, "0")).join("");
+}
+async function metaPurchase(db: any, id: number, p: Record<string, any>) {
+  try {
+    const { data: sec } = await db.from("site_tracking_secrets").select("meta_token").eq("id", 1).maybeSingle();
+    if (!sec?.meta_token) return;
+    const { data: rows } = await db.from("site_settings").select("key,value").in("key", ["site_pixel_meta", "site_pixel_meta_test"]);
+    const v: Record<string, string> = {};
+    for (const r of rows || []) if (typeof r.value === "string") v[r.key] = r.value;
+    const pixel = v.site_pixel_meta || "2363643251125495";
+    const ev: any = { event_name: "Purchase", event_time: Math.floor(Date.now() / 1000), event_id: `rose_sale_${id}`, action_source: "website",
+      event_source_url: "https://www.myrosebd.com/", user_data: { country: [await sha("bd")] },
+      custom_data: { currency: "BDT", value: Number(p.amount) || 0, content_name: String(p.what || "MY ROSE BD") } };
+    if (p.email) ev.user_data.em = [await sha(String(p.email))];
+    const body: any = { data: [ev] };
+    if (v.site_pixel_meta_test) body.test_event_code = v.site_pixel_meta_test;
+    await fetch(`https://graph.facebook.com/v21.0/${pixel}/events?access_token=${encodeURIComponent(sec.meta_token)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  } catch { /* never stop the mails */ }
+}
+
 const SITE = "https://www.myrosebd.com";
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json" } });
 const tk = (n: unknown) => `৳${Math.round(Number(n) || 0).toLocaleString("en-IN")}`;
@@ -102,11 +127,9 @@ Deno.serve(async (req) => {
       } catch (e) { errors.push(String((e as Error).message).slice(0, 160)); }
     }
     const { data: adminTo } = await db.rpc("_admin_contact_email");
-    const { data: st } = await db.from("stores").select("id", { count: "exact", head: true }).gte("created_at", t0);
     const { count: newShops } = await db.from("stores").select("id", { count: "exact", head: true }).gte("created_at", t0);
     const { count: newUsers } = await db.from("profiles").select("id", { count: "exact", head: true }).gte("created_at", t0);
     const { count: visits } = await db.from("site_visits").select("id", { count: "exact", head: true }).gte("created_at", t0);
-    void st;
     const allSum = (orders || []).reduce((a: number, o: any) => a + (Number(o.total) || 0), 0);
     if (adminTo) {
       try {
@@ -133,6 +156,7 @@ Deno.serve(async (req) => {
     if (!m) { await db.from("rose_alerts").update({ sent_at: new Date().toISOString(), error: "unknown kind" }).eq("id", a.id); continue; }
     try {
       await mail.send({ ...m, to: a.to_email });
+      if (a.kind === "sale") await metaPurchase(db, a.id, a.payload || {});
       await db.from("rose_alerts").update({ sent_at: new Date().toISOString(), error: null }).eq("id", a.id);
       sent++;
     } catch (e) {

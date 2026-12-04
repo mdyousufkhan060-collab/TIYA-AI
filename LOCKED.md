@@ -501,3 +501,5 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## currentApp.ts (Dec 4 2026 17:32, LOCKED)
 - ROSE remembers the app she opened (YouTube/Instagram/TikTok/Facebook, 30 min); "এখানে … সার্চ করো" with no app name searches in it — text chat, Premium voice, Live voice (turn end runs it if the model only talked); a plain Google search while in that app goes to the app. Phone + PC share it.
+
+- Dec 4 17:35: rose-alerts v2 — a 'sale' also sends a Meta CAPI Purchase for myrosebd.com's pixel when the admin saved the CAPI token (07 › Tracking & Pixels).
