@@ -4,11 +4,14 @@
  * shop banner + period, 4 stat cards with sparklines, Sales Overview, Top Products, Quick Actions, and a ROSE strip
  * (new orders → "confirm?" → YES confirms them). Quick actions open the shop's website admin on that bar.
  * ROSE reads and changes the same data by voice / chat through src/lib/shopTool.ts. Own file.
+ *
+ * 🔒 Dec 4 2026 11:01 (owner OK, shop_dashboard_demo): the page is now the SAME dashboard as the website admin
+ * (AdminDashboard in StorePanel.tsx — one file, two places), with only the ROSE strip added under it in ROSE.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ExternalLink, Loader2, Package, Plus, Receipt, ShoppingCart, Users, Code2, Flame } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
-import { StorePanel } from './StorePanel';
+import { AdminDashboard, StorePanel, type Store as FullStore } from './StorePanel';
 import { ShopInsights } from './ShopInsights';
 
 type Ord = { order_no: number; total: number; status: string; created_at: string; phone: string; items: Array<{ name: string; q: number }> };
@@ -52,6 +55,7 @@ function Area({ data, labels }: { data: number[]; labels: string[] }) {
 
 export const ShopDashboard: React.FC<{ userId: string }> = ({ userId }) => {
   const [shop, setShop] = useState<Shop | null | undefined>(undefined);
+  const [full, setFull] = useState<FullStore | null>(null);
   const [orders, setOrders] = useState<Ord[]>([]);
   const [prods, setProds] = useState<Array<{ name: string; stock: number | null; active: boolean }>>([]);
   const [days, setDays] = useState(30);
@@ -60,8 +64,9 @@ export const ShopDashboard: React.FC<{ userId: string }> = ({ userId }) => {
   const [note, setNote] = useState('');
 
   const load = useCallback(async () => {
-    const { data: s } = await supabase.from('stores').select('id,name,slug,logo,logo_url,custom_domain,domain_ready,published').eq('owner_id', userId).order('created_at').limit(1).maybeSingle();
+    const { data: s } = await supabase.from('stores').select('*').eq('owner_id', userId).order('created_at').limit(1).maybeSingle();
     setShop((s as Shop) || null);
+    setFull((s as FullStore) || null);
     if (!s) return;
     const since = new Date(Date.now() - 2 * 92 * 864e5).toISOString();
     const [{ data: o }, { data: p }] = await Promise.all([
@@ -122,86 +127,11 @@ export const ShopDashboard: React.FC<{ userId: string }> = ({ userId }) => {
       </div>
     );
 
-  const addr = shop.custom_domain && shop.domain_ready ? shop.custom_domain : `${shop.slug}.myrosebd.com`;
-  const up = (p: number) => <span className={`text-[11px] font-bold ${p < 0 ? 'text-rose-500' : 'text-emerald-600'}`}>{p < 0 ? '▼' : '▲'} {Math.abs(p)}%</span>;
-  const cards: Array<{ l: string; val: string; sub: React.ReactNode; Icon: React.ElementType; g: string; c: string; data: number[] }> = [
-    { l: 'Total Orders', val: String(v.orders), sub: up(v.ordPct), Icon: ShoppingCart, g: 'from-green-500 to-green-700', c: '#16a34a', data: v.sOrders },
-    { l: 'Total Revenue', val: tk(v.revenue), sub: up(v.revPct), Icon: Receipt, g: 'from-blue-500 to-blue-700', c: '#2563eb', data: v.sRev },
-    { l: 'Total Customers', val: String(v.customers), sub: <span className="text-[11px] font-bold text-emerald-600">▲ {v.newCust} new</span>, Icon: Users, g: 'from-orange-400 to-orange-700', c: '#ea580c', data: v.sCust },
-    { l: 'Total Products', val: String(v.products), sub: <span className={`text-[11px] font-bold ${v.low ? 'text-amber-600' : 'text-slate-400'}`}>{v.low ? `${v.low} low stock` : 'stock OK'}</span>, Icon: Package, g: 'from-violet-400 to-violet-700', c: '#7c3aed', data: v.sOrders.map(() => v.products) },
-  ];
   const todaySales = v.today.reduce((a, o) => a + Number(o.total || 0), 0);
 
   return (
     <div className="w-full space-y-3 pb-6 lg:space-y-4" data-testid="shop-dashboard">
-      {/* banner */}
-      <div className="flex flex-wrap items-center gap-3 bg-gradient-to-r from-teal-700 to-blue-700 px-4 py-3 text-white lg:px-6 lg:py-4">
-        {shop.logo_url ? <img src={shop.logo_url} alt="" className="h-11 w-11 bg-white object-contain" /> : <span className="grid h-11 w-11 place-items-center bg-white text-[22px] text-teal-700">{shop.logo || '🛍️'}</span>}
-        <div className="min-w-0">
-          <p className="truncate text-[17px] font-extrabold lg:text-[20px]">{shop.name}</p>
-          <p className="truncate text-[11.5px] opacity-85">{addr} · <span className={shop.published ? 'text-emerald-300' : 'text-amber-300'}>● {shop.published ? 'LIVE' : 'DRAFT'}</span></p>
-        </div>
-        <div className="ml-auto flex gap-1">
-          {PERIODS.map(([l, d]) => (
-            <button key={l} type="button" onClick={() => setDays(d)} className={`px-2.5 py-1 text-[11px] font-bold ${days === d ? 'bg-white text-slate-900' : 'bg-white/15 text-white'}`}>{l}</button>
-          ))}
-        </div>
-      </div>
-
-      {/* 4 cards */}
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        {cards.map(({ l, val, sub, Icon, g, c, data }) => (
-          <div key={l} className="border border-slate-200 bg-white p-3 lg:p-4 dark:border-white/10 dark:bg-[#11151E]">
-            <span className={`grid h-9 w-9 place-items-center bg-gradient-to-br ${g} text-white`}><Icon className="h-[18px] w-[18px]" /></span>
-            <p className="mt-2 text-[11.5px] text-slate-500">{l}</p>
-            <p className="text-[20px] font-extrabold text-slate-900 lg:text-[24px] dark:text-white">{val}</p>
-            {sub}
-            <Spark data={data} color={c} />
-          </div>
-        ))}
-      </div>
-
-      {/* sales + top products */}
-      <div className="grid gap-3 xl:grid-cols-3">
-        <div className="border border-slate-200 bg-white p-3 lg:p-4 xl:col-span-2 dark:border-white/10 dark:bg-[#11151E]">
-          <div className="mb-2 flex items-center justify-between">
-            <p className="text-[14px] font-extrabold text-slate-900 dark:text-white">📊 Sales Overview</p>
-            <span className="text-[11px] text-slate-400">{PERIODS.find((p) => p[1] === days)?.[0]}</span>
-          </div>
-          <Area data={v.sRev} labels={v.labels} />
-        </div>
-        <div className="border border-slate-200 bg-white p-3 lg:p-4 dark:border-white/10 dark:bg-[#11151E]">
-          <p className="mb-2 flex items-center gap-1.5 text-[14px] font-extrabold text-slate-900 dark:text-white"><Flame className="h-4 w-4 text-orange-500" /> Top Products</p>
-          {v.tops.length === 0 && <p className="text-[12px] text-slate-400">No sales in this time.</p>}
-          {v.tops.map(([name, q]) => (
-            <div key={name} className="py-1.5">
-              <div className="flex justify-between text-[12.5px] text-slate-700 dark:text-slate-200"><span className="truncate pr-2">{name}</span><b>{q}</b></div>
-              <div className="mt-1 h-1.5 bg-slate-100 dark:bg-white/10"><div className="h-1.5 bg-teal-600" style={{ width: `${(q / v.topMax) * 100}%` }} /></div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Dec 3 2026 (owner OK): REVENUE FORECAST + LOW STOCK ALERT — same file as the website admin (ShopInsights.tsx) */}
-      <ShopInsights orders={orders} products={prods} onStock={() => setOpenTab('products')} card="border border-slate-200 bg-white p-3 lg:p-4 dark:border-white/10 dark:bg-[#11151E]" />
-
-      {/* quick actions */}
-      <div>
-        <p className="mb-2 text-[14px] font-extrabold text-slate-900 dark:text-white">Quick Actions</p>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {([
-            [Plus, 'Add Product', 'products', 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300'],
-            [ShoppingCart, `New Orders · ${v.fresh}`, 'orders', ''],
-            [Code2, 'Edit Website', 'design', ''],
-            [ExternalLink, 'Website Admin', 'home', ''],
-          ] as Array<[React.ElementType, string, string, string]>).map(([I, l, t, cls]) => (
-            <button key={t} type="button" onClick={() => setOpenTab(t)} data-testid={`shopdash-${t}`}
-              className={`flex flex-col items-center gap-1.5 border px-2 py-3.5 text-[12.5px] font-bold ${cls || 'border-slate-200 bg-white text-slate-800 dark:border-white/10 dark:bg-[#11151E] dark:text-slate-100'}`}>
-              <I className="h-5 w-5" />{l}
-            </button>
-          ))}
-        </div>
-      </div>
+      {full && <AdminDashboard store={full} seeOrders onOpen={(t) => setOpenTab(t)} onAdd={() => setOpenTab('products')} top={null} />}
 
       {/* ROSE strip */}
       <div className="flex flex-wrap items-center gap-3 bg-gradient-to-r from-pink-900 to-[#1b3a6b] px-4 py-3 text-white">

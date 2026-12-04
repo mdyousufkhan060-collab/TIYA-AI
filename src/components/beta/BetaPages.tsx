@@ -12,16 +12,18 @@ import { supabase } from '../../lib/supabase';
 import { ReportSheet } from '../ReportSheet';
 import { SettingsShell, SettingsBar } from '../settings/SettingsShell';
 import { RoseSupportView } from '../site/RoseSupportView';
+import { AdminBrandPage } from '../admin/AdminBrandPage';
 import { appVersion, BetaInfo, isAndroidApp, loadBeta, newer, openApk, updateLabel } from './BetaShared';
 import { useUpdateProgress } from './useUpdateProgress';
 
 export const HelpFeedbackPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const [report, setReport] = useState(false);
   const [support, setSupport] = useState(false);
+  const [site, setSite] = useState(false);
   const [b, setB] = useState<BetaInfo | null>(null);
   useEffect(() => { void loadBeta().then(setB); }, []);
   return (
-    <SettingsShell title="HELP & FEEDBACK" onBack={onBack}>
+    <SettingsShell title="SUPPORT · CONTACT" onBack={onBack}>
       <div className="space-y-1.5 pb-4">
         <SettingsBar badge="01" title="REPORT A PROBLEM" value="SCREEN · PHONE" onClick={() => setReport(true)} testId="help-report" />
         <p className="px-1 pb-1 text-[11px] text-slate-500 dark:text-slate-400">লিখে পাঠান — সরাসরি ROSE টিমের কাছে যায়, উত্তর নোটিফিকেশনে আসে।</p>
@@ -35,6 +37,9 @@ export const HelpFeedbackPage: React.FC<{ onBack: () => void }> = ({ onBack }) =
         )}
         <SettingsBar badge={b?.group ? '03' : '02'} title="ROSE SUPPORT" value="CALL · WHATSAPP" onClick={() => setSupport((v) => !v)} testId="help-support" />
         {support && <RoseSupportView />}
+        {/* 🔒 Dec 4 2026 11:01 (owner OK): the MYROSEBD.COM · CONTACT card lives here now (one SUPPORT · CONTACT bar) */}
+        <SettingsBar badge={b?.group ? '04' : '03'} title="MYROSEBD.COM · CONTACT" value="WEBSITE" onClick={() => setSite((v) => !v)} testId="help-site" />
+        {site && <AdminBrandPage />}
       </div>
       <ReportSheet open={report} onClose={() => setReport(false)} page="help_feedback" />
     </SettingsShell>
@@ -82,6 +87,8 @@ export const AppUpdatePage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   return (
     <SettingsShell title="APP UPDATE" onBack={onBack}>
       <div className="space-y-3 pb-4">
+        {/* 🔒 Dec 4 2026 11:01 (owner OK): on PC the ROSE PC version card shows here (it left the menu) */}
+        {!android && <UpdateNotice />}
         <div className="grid grid-cols-2 gap-2 text-center">
           <div className="border border-slate-300 py-3 dark:border-white/15">
             <b className="block text-lg text-cyan-500">{android ? mine || '—' : 'WEB'}</b>

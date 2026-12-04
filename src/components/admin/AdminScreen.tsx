@@ -55,6 +55,7 @@ import { AdminBeta } from '../beta/BetaPages';
 import { AdminHubGroup as HubGroupBase, HUB_ICONS, type HubRow } from './AdminHubList';
 import { AdminSiteStudio } from './AdminSiteStudio';
 import { AdminSupportOpen, StorePanel } from '../workspace/StorePanel';
+import { AdminHome } from './AdminHome';
 import { AdminCustomers } from './AdminCustomers';
 import { UserAiAccess } from './UserAiAccess';
 
@@ -1037,6 +1038,8 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
 
         {view === 'dashboard' && (
           <div className="space-y-4">
+            {/* 🔒 Dec 4 2026 11:01 (owner OK, admin_dashboard_demo): the ADMIN dashboard first (AdminHome.tsx), the user stats below */}
+            <AdminHome onOpen={(v) => go(v as AdminView)} />
             {statsError && (
               <p className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-600 dark:text-rose-300">
                 {statsError}

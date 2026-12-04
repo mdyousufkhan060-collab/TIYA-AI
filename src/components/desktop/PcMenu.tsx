@@ -113,7 +113,7 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
     const st = (key: string, title: string, I: Parameters<typeof ic>[0], color: string): PcNode => ({ key: `set:${key}`, title, icon: ic(I), color, onPick: () => onSettings(key) });
     const t: PcNode[] = [
       // 🔒 Dec 2 2026 20:50 (owner, marked on his PC screenshot): DASHBOARD is the very first bar on the PC, above everything
-      ...(onPc ? [{ key: 'pc:dashboard', title: 'DASHBOARD', icon: ic(LayoutDashboard), color: '#8b5cf6', onPick: () => onPc!('dashboard') } as PcNode] : []),
+      ...(onPc ? [{ key: 'pc:dashboard', title: 'ROSE HOME', icon: ic(LayoutDashboard), color: '#8b5cf6', onPick: () => onPc!('dashboard') } as PcNode] : []),
       // Dec 2 2026 14:40 (owner OK, demo v2): SHOP DASHBOARD — the very first bar (PC and phone) for anyone with a shop;
       // the shop's website numbers inside ROSE (ShopDashboard.tsx). Replaces BUSINESS › SHOP ANALYTICS.
       ...(shopOwner || isAdmin ? [{ key: 'ws:shop_analytics', title: 'SHOP DASHBOARD', icon: ic(LayoutDashboard), color: '#059669', onPick: () => onWorkspace('shop_analytics') } as PcNode] : []),
@@ -140,17 +140,24 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
           st('app_update', 'APP UPDATE', RefreshCw, '#059669'),
       ],
     ];
-    if (showBusiness && shopOwner && !isAdmin)
+    // 🔒 Dec 4 2026 11:01 (owner OK, menu_demo): anyone with a ROSE shop — the admin too — gets the short BUSINESS: the shop
+    // already holds profile, products, prices, couriers, offers, orders, customers and expenses, and ROSE reads them there.
+    if (showBusiness && shopOwner)
       // LOCKED (owner, Dec 2 2026 12:07 PM): a ROSE shop owner — profile, products, prices, couriers, discounts, orders,
       // customers and expenses live in the shop (MY WEBSITE) only; ROSE reads them from there. No double bars.
       t.push({
         key: 'biz', title: 'BUSINESS', icon: ic(Briefcase), color: '#ea580c', children: [
-          ...(syncLine ? [{ key: 'biz:sync', title: '', color: '#059669', line: syncLine } as PcNode] : []),
           // Dec 2 2026 22:10 (owner): a shop owner opens the website from the top STORE ADMIN · MY WEBSITE button — no second MY WEBSITE bar
           ...(shopOwner ? [] : [{ key: 'ws:store', title: 'MY WEBSITE', icon: ic(Store), color: '#0d9488', onPick: onWebsite } as PcNode]),
           ws('domain', 'DOMAIN · DNS', Globe, '#0891b2'),
-          ws('faqs', 'FAQ', HelpCircle, '#0891b2'),
-          ws('channels', 'AI REPLY · WHATSAPP · MESSENGER', MessageCircle, '#16a34a'),
+          {
+            key: 'biz:info', title: 'GIVE ROSE YOUR INFO', icon: ic(FileText), color: '#7c3aed', children: [
+              ...(syncLine ? [{ key: 'biz:sync', title: '', color: '#059669', line: syncLine } as PcNode] : []),
+              ws('rose_info', 'WHAT ROSE KNOWS', BookOpen, '#7c3aed'),
+              ws('faqs', 'FAQ', HelpCircle, '#0891b2'),
+              ws('channels', 'WHATSAPP · MESSENGER · AI REPLY', MessageCircle, '#16a34a'),
+            ],
+          },
           {
             key: 'biz:page', title: 'PAGE · TEAM · VISITORS', icon: ic(Inbox), color: '#db2777', children: [
               ws('page_inbox', 'PAGE INBOX', Inbox, '#db2777'),
@@ -201,12 +208,13 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
           },
         ],
       });
-    if (isAdmin && adminBars) t.push({ key: 'admin', title: 'ADMIN', icon: ic(Crown), color: '#d97706', custom: adminBars, customCount: 13 });
+    // 🔒 Dec 4 2026 11:01 (owner OK): ADMIN is no longer a menu bar — a 👑 ADMIN button in the top corner (only the 2 admins)
+    if (false && isAdmin && adminBars) t.push({ key: 'admin', title: 'ADMIN', icon: ic(Crown), color: '#d97706', custom: adminBars, customCount: 13 });
     t.push({
       key: 'help', title: 'SUPPORT · POLICY · PLAN', icon: ic(LifeBuoy), color: '#0f766e', children: [
         // Dec 2 2026 11:18 (owner OK): the MYROSEBD.COM card is its own bar here, the same for admin and customers
-        { key: 'ws:rose_support', title: 'MYROSEBD.COM · CONTACT', icon: ic(Globe), color: '#0d9488', onPick: () => onWorkspace('rose_support') },
-        st('help_feedback', 'SUPPORT · HELP', LifeBuoy, '#0f766e'),
+        // 🔒 Dec 4 2026 11:01 (owner OK): MYROSEBD.COM · CONTACT and SUPPORT · HELP are one bar (the contact card is inside)
+        st('help_feedback', 'SUPPORT · CONTACT', LifeBuoy, '#0f766e'),
         { key: 'policy', title: 'POLICIES', icon: ic(FileText), color: '#475569', onPick: () => window.open('/policies.html', '_blank', 'noopener') },
         st('premium', 'MY PLAN', Crown, '#ca8a04'),
       ],
@@ -227,7 +235,10 @@ export const PcMenu: React.FC<{
   adminBars?: React.ReactNode;
   shopOwner?: boolean;
   syncLine?: React.ReactNode;
-}> = ({ open, onToggle, isAdmin, showBusiness, activeKey, onPc, onSettings, onWorkspace, onWebsite, adminBars, shopOwner = false, syncLine }) => {
+  /** 🔒 Dec 4 2026 11:01 (owner OK): inside ADMIN the left menu shows only the admin bars + BACK TO ROSE */
+  adminMode?: boolean;
+  onLeaveAdmin?: () => void;
+}> = ({ open, onToggle, isAdmin, showBusiness, activeKey, onPc, onSettings, onWorkspace, onWebsite, adminBars, shopOwner = false, syncLine, adminMode = false, onLeaveAdmin }) => {
   const tree = useMemo<PcNode[]>(() => buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite, shopOwner, syncLine }), [isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite, shopOwner, syncLine]);
 
   // Dec 2 2026 11:25 (owner): every bar starts CLOSED (after a refresh, after a reply, when you come back); a bar opens
@@ -248,12 +259,19 @@ export const PcMenu: React.FC<{
           </div>
         )}
       </div>
-      {open ? (
+      {open && adminMode && isAdmin && adminBars ? (
+        <div className="space-y-2">
+          <button type="button" onClick={onLeaveAdmin} data-testid="pc-admin-back" className="flex w-full items-center gap-2 rounded-[12px] border border-amber-400/40 bg-amber-500/10 px-3 py-2.5 text-left text-[13px] font-extrabold text-amber-200 hover:bg-amber-500/20">
+            ← BACK TO ROSE
+          </button>
+          <p className="px-1 text-[11px] font-extrabold tracking-[0.14em] text-amber-300">👑 ADMIN</p>
+          <div className="adm-nav">{adminBars}</div>
+        </div>
+      ) : open ? (
         <>
           {/* Dec 3 2026 3:00 PM (owner OK, pink demo): the pink MY ROSE panel look (PinkMenu.tsx) */}
           <PinkMenu tree={tree} activeKey={activeKey} shopOwner={shopOwner} showHome={showBusiness} onShop={onWebsite} />
-          {/* 🔒 Dec 2 2026 22:06 (owner): the update message, last of all */}
-          <div className="mt-2"><UpdateNotice /></div>
+          {/* 🔒 Dec 4 2026 11:01 (owner OK): the version card moved inside ROSE › APP UPDATE */}
         </>
       ) : (
         <nav className="flex flex-col gap-1.5">

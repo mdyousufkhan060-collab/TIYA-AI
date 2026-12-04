@@ -46,7 +46,7 @@ import { INVOICE_SIZES, PRINT_CSS, invoiceDims, kgText, invoicePreviewHTML, STIC
  * Access comes from Admin > 04 PLANS & PRICES › 4.2 WEBSITE PLANS & ACCESS (or the 10-day free trial).
  */
 type Access = { plan: StorePlanId; ends_at: string; stores_limit: number; products_limit: number } | null;
-type Store = {
+export type Store = {
   wa_auto_on?: boolean; wa_template?: string | null;
   id: string; owner_id?: string; slug: string; name: string; tagline: string; logo: string; logo_url: string; logo_footer_url?: string; logo_print_url?: string; color: string; accent: string; template: string;
   city: string; phone: string; email: string; address: string; licence: string; note: string;
@@ -1413,7 +1413,7 @@ const DeliveryTab: React.FC<{ store: Store; onSaved: () => void; part?: 'deliver
 
 // ---------------------------------------------------------------- dashboard (today at a glance)
 // ---------------------------------------------------------------- new dashboard (light, like the reference picture)
-type DashOrder = { order_no: number; customer_name: string; total: number; status: string; created_at: string; phone: string; items: Array<{ name: string }> };
+type DashOrder = { order_no: number; customer_name: string; total: number; status: string; created_at: string; phone: string; items: Array<{ name: string }>; wa_status?: string | null };
 const DASH_RANGES: Array<[string, number]> = [['7D', 7], ['30D', 30], ['3M', 90], ['1Y', 365]];
 const ORDER_CHIP: Record<string, string> = {
   new: 'bg-amber-100 text-amber-700', confirmed: 'bg-sky-100 text-sky-700', packed: 'bg-indigo-100 text-indigo-700', shipped: 'bg-blue-100 text-blue-700',
@@ -1434,7 +1434,33 @@ const Spark: React.FC<{ v: number[]; color: string }> = ({ v, color }) => {
   );
 };
 
-const AdminDashboard: React.FC<{ store: Store; seeOrders: boolean; onOpen: (t: string) => void; onAdd: () => void; top: React.ReactNode }> = ({ store, seeOrders, onOpen, onAdd, top }) => {
+/** Dec 4 2026 11:01 (owner OK, shop_dashboard_demo): ORDER STATUS ring — orders of the chosen time by status */
+const DONUT: Array<[string, string, string[]]> = [['Pending', '#f59e0b', ['new']], ['Confirmed', '#3b82f6', ['confirmed', 'packed']], ['Shipped', '#22c55e', ['shipped']], ['Delivered', '#8b5cf6', ['delivered']]];
+const OrderDonut: React.FC<{ orders: DashOrder[]; onOpen: () => void }> = ({ orders, onOpen }) => {
+  const parts = DONUT.map(([l, c, st]) => [l, c, orders.filter((o) => st.includes(o.status)).length] as [string, string, number]);
+  const all = Math.max(1, parts.reduce((a, p) => a + p[2], 0));
+  let off = 0;
+  return (
+    <button type="button" onClick={onOpen} className="rounded-2xl border border-slate-200 bg-white p-3 text-left shadow-sm">
+      <p className="text-[15px] font-extrabold text-slate-900">🍩 Order Status</p>
+      <div className="mt-2 flex items-center gap-3">
+        <div className="relative h-32 w-32 shrink-0">
+          <svg viewBox="0 0 42 42" className="h-32 w-32 -rotate-90">
+            <circle cx="21" cy="21" r="15.9" fill="none" stroke="#f1f5f9" strokeWidth="6" />
+            {parts.map(([l, c, n]) => { const d = (n / all) * 100; const el = <circle key={l} cx="21" cy="21" r="15.9" fill="none" stroke={c} strokeWidth="6" strokeDasharray={`${d} ${100 - d}`} strokeDashoffset={-off} />; off += d; return el; })}
+          </svg>
+          <div className="absolute inset-0 grid place-items-center text-center"><div><b className="block text-[18px] text-slate-900">{orders.length}</b><span className="text-[10px] text-slate-500">orders</span></div></div>
+        </div>
+        <div className="min-w-0 flex-1 space-y-1.5 text-[12px]">
+          {parts.map(([l, c, n]) => (
+            <p key={l} className="flex items-center gap-1.5 text-slate-700"><span className="h-2.5 w-2.5 rounded-full" style={{ background: c }} /><span className="flex-1">{l}</span><b>{n}</b><span className="w-9 text-right text-slate-400">{Math.round((n / all) * 100)}%</span></p>
+          ))}
+        </div>
+      </div>
+    </button>
+  );
+};
+export const AdminDashboard: React.FC<{ store: Store; seeOrders: boolean; onOpen: (t: string) => void; onAdd: () => void; top: React.ReactNode }> = ({ store, seeOrders, onOpen, onAdd, top }) => {
   const [range, setRange] = useState(30);
   const [orders, setOrders] = useState<DashOrder[] | null>(null);
   const [prods, setProds] = useState<Array<{ name: string; stock: number; active: boolean; created_at?: string }>>([]);
@@ -1444,7 +1470,7 @@ const AdminDashboard: React.FC<{ store: Store; seeOrders: boolean; onOpen: (t: s
     void (async () => {
       const since = new Date(Date.now() - 2 * 365 * 864e5).toISOString();
       const [o, p] = await Promise.all([
-        seeOrders ? supabase.from('store_orders').select('order_no,customer_name,total,status,created_at,phone,items').eq('store_id', store.id).gte('created_at', since).order('created_at', { ascending: false }).limit(5000) : Promise.resolve({ data: [], error: null }),
+        seeOrders ? supabase.from('store_orders').select('order_no,customer_name,total,status,created_at,phone,items,wa_status').eq('store_id', store.id).gte('created_at', since).order('created_at', { ascending: false }).limit(5000) : Promise.resolve({ data: [], error: null }),
         supabase.from('store_products').select('name,stock,active,created_at').eq('store_id', store.id).limit(5000),
       ]);
       setDbOk(!o.error && !p.error);
@@ -1505,19 +1531,20 @@ const AdminDashboard: React.FC<{ store: Store; seeOrders: boolean; onOpen: (t: s
       {top}
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-4">
         {shown.map(([label, value, change, icon, color, spark, go]) => (
-          <button key={label} type="button" onClick={() => onOpen(go)} className="rounded-2xl border border-slate-200 bg-white p-3 text-left shadow-sm">
-            <div className="flex items-center gap-2">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-lg" style={{ background: `${color}1f` }}>{icon}</span>
-              <span className="text-[11.5px] text-slate-500">{label}</span>
-            </div>
-            <p className="mt-1.5 text-[19px] font-extrabold text-slate-900">{value}</p>
-            {label !== 'Total Products' && <p className={`text-[11px] font-bold ${change >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>{change >= 0 ? '↑' : '↓'} {Math.abs(change)}%</p>}
+          <button key={label} type="button" onClick={() => onOpen(go)} className="relative overflow-hidden rounded-2xl border p-3 text-left shadow-sm lg:p-4" style={{ background: `${color}14`, borderColor: `${color}33` }}>
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-lg" style={{ background: `${color}26` }}>{icon}</span>
+            {label !== 'Total Products'
+              ? <span className={`absolute right-3 top-3 text-[12px] font-extrabold ${change >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>{change >= 0 ? '↑' : '↓'} {Math.abs(change)}%</span>
+              : <span className="absolute right-3 top-3 text-[11px] font-extrabold text-emerald-600">{store.published && !store.suspended ? 'LIVE' : 'DRAFT'}</span>}
+            <p className="mt-2 text-[20px] font-extrabold text-slate-900 lg:text-[26px]">{value}</p>
+            <p className="text-[12px] text-slate-600">{label}</p>
             <Spark v={spark} color={color} />
           </button>
         ))}
       </div>
       {seeOrders && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+        <div className="grid gap-3 lg:grid-cols-3">
+        <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:col-span-2">
           <div className="flex items-center justify-between">
             <p className="text-[15px] font-extrabold text-slate-900">📊 Sales Overview</p>
             <div className="flex gap-1">
@@ -1544,40 +1571,54 @@ const AdminDashboard: React.FC<{ store: Store; seeOrders: boolean; onOpen: (t: s
             </div>
           </div>
         </div>
+        <OrderDonut orders={cur} onOpen={() => onOpen('orders')} />
+        </div>
       )}
       {seeOrders && <ShopInsights orders={orders} products={prods} onStock={() => onOpen('products')} card="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm" />}
       {/* Dec 3 2026 (owner): SHOP CALENDAR — closed bar, opens down on tap (ShopCalendar.tsx) */}
       {seeOrders && <ShopCalendar storeId={store.id} orders={orders} onOrders={() => onOpen('orders')} />}
-      <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
-        <p className="mb-2 text-[15px] font-extrabold text-slate-900">Quick Actions</p>
-        <div className="grid grid-cols-2 gap-2">
-          {([['➕', 'Add Product', onAdd, true], ['</>', 'Edit Website', () => onOpen('design'), false], ['🛍️', 'View Orders', () => onOpen('orders'), false], ['📊', 'View Reports', () => onOpen('reports'), false]] as Array<[string, string, () => void, boolean]>).map(([ic, l, fn, main]) => (
-            <button key={l} type="button" onClick={fn} className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-[13px] font-bold ${main ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-white text-slate-800'}`}>
-              <span className={`grid h-7 w-7 place-items-center rounded-lg text-[13px] ${main ? 'bg-emerald-600 text-white' : 'text-slate-700'}`}>{ic}</span>{l}
-            </button>
-          ))}
-        </div>
-      </div>
+      {/* Dec 4 2026 11:01 (owner OK, shop_dashboard_demo): Recent orders (with the WhatsApp answer) + 6 coloured Quick actions,
+          side by side on PC. The same file shows in the website admin and in ROSE › Shop dashboard. */}
+      <div className="grid gap-3 lg:grid-cols-3">
       {seeOrders && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+        <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:col-span-2">
           <div className="mb-1 flex items-center justify-between">
-            <p className="text-[15px] font-extrabold text-slate-900">Recent Orders</p>
-            <button type="button" onClick={() => onOpen('orders')} className="text-[12px] font-bold text-emerald-600">View All →</button>
+            <p className="text-[15px] font-extrabold text-slate-900">🧾 Recent Orders</p>
+            <button type="button" onClick={() => onOpen('orders')} className="text-[12px] font-bold text-violet-600">View All →</button>
           </div>
           {orders.length === 0 && <p className="py-3 text-[12px] text-slate-500">No orders yet. They show here as soon as a customer orders.</p>}
           {orders.slice(0, 5).map((o) => (
             <button key={o.order_no} type="button" onClick={() => onOpen('orders')} className="flex w-full items-center gap-2 border-b border-slate-100 py-2 text-left last:border-0">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[13px] font-bold text-slate-900">{o.items?.[0]?.name || o.customer_name}{(o.items?.length || 0) > 1 ? ` +${o.items.length - 1}` : ''}</p>
-                <p className="text-[11px] text-slate-500">#ORD-{o.order_no} · {o.customer_name}</p>
+                <p className="truncate text-[13px] font-bold text-slate-900">{o.customer_name || o.items?.[0]?.name}</p>
+                <p className="truncate text-[11px] text-slate-500">#ORD-{o.order_no} · {o.items?.[0]?.name || ''}{(o.items?.length || 0) > 1 ? ` +${o.items.length - 1}` : ''}</p>
               </div>
               <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold capitalize ${ORDER_CHIP[o.status] || 'bg-slate-100 text-slate-700'}`}>{o.status}</span>
+              <span className="hidden w-16 text-[11px] font-bold sm:inline" title="WhatsApp">{o.wa_status === 'yes' ? <span className="text-emerald-600">✓ হ্যাঁ</span> : o.wa_status === 'sent' ? <span className="text-amber-600">⏳ sent</span> : o.wa_status === 'replied' ? <span className="text-sky-600">💬 reply</span> : o.wa_status === 'failed' ? <span className="text-rose-600">✗ WA</span> : <span className="text-slate-300">—</span>}</span>
               <span className="w-16 text-right text-[12.5px] font-bold text-slate-900">{tk(Number(o.total))}</span>
               <span className="w-12 text-right text-[10.5px] text-slate-500">{ago(o.created_at)}</span>
             </button>
           ))}
         </div>
       )}
+      <div className={`rounded-2xl border border-slate-200 bg-white p-3 shadow-sm ${seeOrders ? '' : 'lg:col-span-3'}`}>
+        <p className="mb-2 text-[15px] font-extrabold text-slate-900">⚡ Quick Actions</p>
+        <div className="grid grid-cols-3 gap-2">
+          {([
+            ['➕', 'Add product', onAdd, '#7c3aed'],
+            ['🛒', 'Orders', () => onOpen('orders'), '#3b82f6'],
+            ['🏷️', 'Add offer', () => onOpen('offers'), '#ec4899'],
+            ['📊', 'Reports', () => onOpen('reports'), '#22c55e'],
+            ['📈', 'Ad report', () => onOpen('pixels'), '#f59e0b'],
+            ['↗', 'Open shop', () => window.open('https://' + (store.custom_domain && store.domain_ready ? store.custom_domain : `${store.slug}.myrosebd.com`), '_blank', 'noopener'), '#14b8a6'],
+          ] as Array<[string, string, () => void, string]>).map(([ic, l, fn, c]) => (
+            <button key={l} type="button" onClick={fn} className="flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-3.5 text-[12px] font-extrabold text-white" style={{ background: c }}>
+              <span className="text-[18px] leading-none">{ic}</span>{l}
+            </button>
+          ))}
+        </div>
+      </div>
+      </div>
       <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
         <div className="mb-1 flex items-center justify-between">
           <p className="text-[15px] font-extrabold text-slate-900">System Status</p>

@@ -2418,6 +2418,15 @@ export default function App() {
     profileLoaded &&
     !needsOnboarding &&
     !needsAgeCheck;
+  // 🔒 Dec 4 2026 11:01 (owner OK, shop_dashboard_demo): on the PC a shop owner first lands on the SHOP DASHBOARD
+  // (the same page as the website admin) — once per visit; after that ROSE stays where he goes.
+  useEffect(() => {
+    if (!desktopMode || !hasShop || desktopTab !== 'dashboard') return;
+    try { if (sessionStorage.getItem('rose_pc_shop_landed')) return; sessionStorage.setItem('rose_pc_shop_landed', '1'); } catch { return; }
+    pcSetRestored.current = true;
+    setShowAdminScreen(false); setPcSection('automation'); setDesktopTab('app'); navigateTo('settings', 'workspace', 'shop_analytics');
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [desktopMode, hasShop]);
   const pcSetRestored = useRef(false);
   // Dec 2 2026: a refreshed PC that was on an admin page opens it again (admins only)
   useEffect(() => {
@@ -2620,6 +2629,11 @@ export default function App() {
             avatar={(session.user.user_metadata as any)?.avatar_url || null}
             name={settings.yourName || (session.user.user_metadata as any)?.full_name || null}
             onSignOut={handleSignOut}
+            onAdmin={isAdmin ? () => {
+              if (desktopTab === 'admin') { setShowAdminScreen(false); setDesktopTab('dashboard'); return; }
+              setShowMotivationScreen(false); setPcSection('admin'); setDesktopTab('admin'); setShowAdminScreen(true); setAdminView('dashboard');
+            } : undefined}
+            adminOn={desktopTab === 'admin'}
           />
           {/* LOCKED (owner, Dec 2 2026 11:07 AM, approved 3-step demo): one PC menu — PC · ROSE · BUSINESS · ADMIN · SUPPORT,
               every bar opens its bars right under it (PcMenu.tsx); the page opens on the right. The old side lists are off. */}
@@ -2635,6 +2649,8 @@ export default function App() {
             onSettings={(pg) => { setShowMotivationScreen(false); setShowAdminScreen(false); setPcSection('settings'); setDesktopTab('app'); navigateTo('settings', pg as SettingsPageId, null); }}
             onWorkspace={(sub) => { setShowMotivationScreen(false); setShowAdminScreen(false); setPcSection('automation'); setDesktopTab('app'); navigateTo('settings', 'workspace', sub); }}
             onWebsite={() => pickPc('website')}
+            adminMode={desktopTab === 'admin'}
+            onLeaveAdmin={() => { setShowAdminScreen(false); setDesktopTab('dashboard'); }}
             adminBars={isAdmin ? (
               <AdminScreen
                 barsOnly

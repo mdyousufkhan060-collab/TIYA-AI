@@ -150,7 +150,10 @@ export const DesktopTopBar: React.FC<{
   avatar?: string | null;
   name?: string | null;
   onSignOut: () => void;
-}> = ({ onSearch, unread, onBell, voiceOn, voiceState = 'idle', onVoice, onMicSettings: _micSettings, email, avatar, name, onSignOut }) => {
+  /** 🔒 Dec 4 2026 11:01 (owner OK): the 👑 ADMIN corner button — only when the server says is_admin (2 Gmails) */
+  onAdmin?: () => void;
+  adminOn?: boolean;
+}> = ({ onSearch, unread, onBell, voiceOn, voiceState = 'idle', onVoice, onMicSettings: _micSettings, email, avatar, name, onSignOut, onAdmin, adminOn }) => {
   const [micMuted, setMicMuted] = useState(isVoiceMuted());
   useEffect(() => onVoiceMuted(setMicMuted), []);
   const [camOpen, setCamOpen] = useState(false);
@@ -185,7 +188,13 @@ export const DesktopTopBar: React.FC<{
       </label>
       {/* LOCKED (owner OK, Nov 30 2026 · Top-buttons-mockup): one glass strip — Online · big voice button · mic (blue,
           red when off) · camera (teal) · bell (orange) | account (photo, name, masked Gmail) · red logout. Same jobs as before. */}
-      <div className="ml-auto flex shrink-0 items-center gap-2 rounded-full border border-[#2a3a73] bg-gradient-to-b from-[#101a3f] to-[#0a1230] px-2 py-1.5 shadow-[0_8px_30px_-12px_#38bdf8aa]" data-testid="pc-topstrip">
+      {onAdmin && (
+        <button type="button" onClick={onAdmin} data-testid="pc-admin-btn" title="Admin (only the 2 admins)"
+          className={`ml-auto flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-[12.5px] font-extrabold tracking-wide text-white shadow-[0_4px_16px_-6px_#f59e0b] ${adminOn ? 'bg-gradient-to-r from-amber-600 to-orange-700 ring-2 ring-amber-300' : 'bg-gradient-to-r from-amber-500 to-orange-600'}`}>
+          👑 ADMIN
+        </button>
+      )}
+      <div className={`${onAdmin ? '' : 'ml-auto '}flex shrink-0 items-center gap-2 rounded-full border border-[#2a3a73] bg-gradient-to-b from-[#101a3f] to-[#0a1230] px-2 py-1.5 shadow-[0_8px_30px_-12px_#38bdf8aa]`} data-testid="pc-topstrip">
         <span className={`flex h-[38px] items-center gap-2 rounded-full border px-3.5 text-[13px] font-bold ${online ? 'border-emerald-400/40 bg-emerald-500/10 text-emerald-300' : 'border-rose-400/50 bg-rose-500/10 text-rose-300'}`}>
           <span className={`h-2.5 w-2.5 rounded-full ${online ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-rose-400'}`} /> {online ? 'Online' : 'Offline'}
         </span>

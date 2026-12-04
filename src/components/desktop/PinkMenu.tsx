@@ -134,13 +134,16 @@ export function PinkMenu({ tree, activeKey = '', values = {}, shopOwner = false,
     return () => clearTimeout(t);
   }, []);
   const keepY = () => { const sc = scroller(); try { sessionStorage.setItem('rose_pk_y', String(sc?.scrollTop || 0)); } catch { /* ignore */ } };
-  const { shop, stats } = useMyShop(shopOwner || showHome);
+  const { shop } = useMyShop(shopOwner || showHome);
   const home = tree.filter((n) => HOME_KEYS.includes(n.key));
   const pc = tree.find((n) => n.key === 'pc');
   const rose = tree.filter((n) => !HOME_KEYS.includes(n.key) && !n.children && !n.custom && !n.line);
   const folders = tree.filter((n) => n.key !== 'pc' && (n.children || n.custom));
-  const homeIn = showHome ? home : [];
-  const pcRows = [...(showHome ? [] : home), ...(pc?.children || [])];
+  // 🔒 Dec 4 2026 11:01 (owner OK, menu_demo): SHOP DASHBOARD lives in MY SHOP; HOME holds only ROSE HOME (no open number box)
+  const inShop = shopOwner && onShop ? home.filter((n) => n.key === 'ws:shop_analytics') : [];
+  const home2 = home.filter((n) => !inShop.includes(n));
+  const homeIn = showHome ? home2 : [];
+  const pcRows = [...(showHome ? [] : home2), ...(pc?.children || [])];
   const shopUrl = shop ? 'https://' + (shop.custom_domain && shop.domain_ready ? shop.custom_domain : `${shop.slug}.myrosebd.com`) : '';
   const head = (icon: React.ReactNode, title: string, right?: React.ReactNode, onClick?: () => void) => (
     <div className="pk-sh" role={onClick ? 'button' : undefined} onClick={onClick} style={onClick ? { cursor: 'pointer' } : undefined}>
@@ -158,32 +161,25 @@ export function PinkMenu({ tree, activeKey = '', values = {}, shopOwner = false,
           <button type="button" className="pk-r" onClick={onShop}>
             <span className="pk-i"><Store size={18} /></span><span className="pk-n">01</span><b>{shop?.name || 'Store admin'}</b><em>ADMIN</em><ChevronRight size={16} className="pk-ch" />
           </button>
+          {inShop.map((n, i) => <Row key={n.key} n={n} no={String(i + 2).padStart(2, '0')} depth={0} activeKey={activeKey} values={values} onTap={() => n.onPick?.()} />)}
         </div>
       )}
-      {showHome && (
+      {showHome && homeIn.length > 0 && (
         <div className="pk-cd" data-testid="pk-home">
           {head(<Home size={18} />, 'Home')}
-          {stats && (
-            <div className="pk-st">
-              <div><small>Orders today</small><span>{stats.orders}</span></div>
-              <div><small>Sales today</small><span>৳ {Math.round(stats.sales).toLocaleString('en-US')}</span></div>
-              <div><small>New orders</small><span>{stats.fresh}</span></div>
-              <div><small>Shop</small><span style={{ fontSize: 12 }}>{shop?.slug ? 'LIVE' : '—'}</span></div>
-            </div>
-          )}
           <Rows items={homeIn} depth={0} activeKey={activeKey} values={values} path={path} setPath={setPath} />
-        </div>
-      )}
-      {pcRows.length > 0 && (
-        <div className="pk-cd">
-          {head(pc?.icon || <Star size={18} />, 'PC')}
-          <Rows items={pcRows} depth={0} activeKey={activeKey} values={values} path={path} setPath={setPath} />
         </div>
       )}
       <div className="pk-cd">
         {head(<Star size={18} />, 'ROSE')}
         <Rows items={rose} depth={0} activeKey={activeKey} values={values} path={path} setPath={setPath} />
       </div>
+      {pcRows.length > 0 && (
+        <div className="pk-cd">
+          {head(pc?.icon || <Star size={18} />, 'PC')}
+          <Rows items={pcRows} depth={0} activeKey={activeKey} values={values} path={path} setPath={setPath} />
+        </div>
+      )}
       {folders.map((f) => {
         const adminClosed = f.custom && path[0] !== f.key;
         return (
