@@ -81,7 +81,7 @@ import { premiumUse, PREMIUM_CHANGED } from './lib/premiumSwitch';
 import { setOwnKeys } from './lib/ownKeyVoice';
 import { premiumChat, setServerAllowed } from './lib/premium';
 import { RoseTalkingFace } from './components/RoseTalkingFace';
-import { asksHangupHome, asksMicMute, goPhoneHome, muteMicByVoice } from './lib/voiceHandsFree';
+import { asksHangupHome, asksMicMute, asksVoiceStop, goPhoneHome, muteMicByVoice, stopGoesHome } from './lib/voiceHandsFree';
 import { fastVoiceAllowed, getLiveToken, payLiveMinute } from './lib/liveToken';
 import { detectShopAsk, detectStoreOpen, shopPlainLine } from './lib/shopIntent';
 import { detectAdsAsk, adsAnswer } from './lib/adsIntent';
@@ -890,11 +890,12 @@ export default function App() {
       return;
     }
     if (
+      asksVoiceStop(t) ||
       /(কেটে দাও|কেটে দেও|কেটে দে|কাইটা দাও|ফোন রাখো|ফোন রাখ|এখন রাখি|রাখি এখন|রাখলাম|পরে কথা বলব|পরে কথা হবে|কল কাটো|কল কেটে|ভয়েস বন্ধ|বাই বাই|আল্লাহ হাফেজ|তুমি ঘুমাও|ঘুমিয়ে পড়ো|এখন ঘুমাও|kete dao|kete dau|bye bye|allah hafez|काट दो|काट दे|बंद करो|फोन रखो)/i.test(t)
     ) {
       hangupHandledRef.current = lastUser.id;
       hangupMsgIdRef.current = lastUser.id;
-      hangupHomeRef.current = asksHangupHome(t); // Dec 4: "কেটে দাও" → also the phone's home screen
+      hangupHomeRef.current = asksHangupHome(t) || (asksVoiceStop(t) && stopGoesHome(t)); // Dec 4: "কেটে দাও" / "সরে যাও" → also the phone's home screen
       if (hangupTimerRef.current) clearTimeout(hangupTimerRef.current);
       // safety: if no goodbye comes within 15 s, end anyway
       hangupTimerRef.current = setTimeout(() => {
