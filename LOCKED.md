@@ -429,3 +429,8 @@ Each feature lives in its own file, so changing one never breaks another.
 - src/components/workspace/WaAutoConfirm.tsx on top of Admin › Orders: switch, EDIT MESSAGE ({name} {shop} {no} {items} {total} {pay} {address} {check}), preview. OrdersBoard shows WA badges and a non-yes reply.
 - No new APK needed (uses existing bridge actions). No paid API.
 - Dec 4 2026 10:02 AM (owner): WHATSAPP AUTO CONFIRM also runs in the ROSE PC app (owner or staff of that shop): WhatsApp Web link + Enter, tab closed again; the PC waits 2 min so the owner's phone goes first; the PC reads one customer's chat per round (each ≤ every 3 min). OWNER ALERT WHATSAPP (stores.wa_owner_alert) gets every non-yes reply and failed send, from whichever device sends.
+
+## MESSENGER REPLIES + AD REPORTS (LOCKED, owner Dec 4 2026 10:02 AM)
+- fb-webhook (deployed v8): entry.messaging → onMessage: MIRA answers Messenger chats (also click-to-Messenger ads, ad id kept in post_id "ad:…"), last 8 lines as the thread, same owner YES/NO + email for big things; followup + owner's own answer go back into the chat (sendDm).
+- fb-page (deployed v9): connect also subscribes "messages" and keeps ads: fb_ads (server only) = long-lived user token + his ad accounts; actions ads_status / ads_pick / ads_report (campaigns + spend, reach, clicks, CTR, CPC, messages, purchases). Never starts or changes an ad (money).
+- Login uses the Meta Login configuration (FB_CONFIG_ID): pages_messaging + ads_read must be added to that configuration in the Meta app dashboard by the owner.

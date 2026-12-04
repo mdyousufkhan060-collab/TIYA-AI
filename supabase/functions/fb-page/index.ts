@@ -8,7 +8,8 @@ const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 const G = "https://graph.facebook.com/v25.0";
 const APP_ID = Deno.env.get("FB_APP_ID") || "3645208175637025";
-const SCOPES = "pages_show_list,pages_read_engagement,pages_manage_posts,pages_manage_engagement,pages_read_user_content,publish_video";
+// Dec 4 2026 (owner): + pages_messaging (MIRA answers Messenger, incl. click-to-Messenger ads) + ads_read (ROSE reads his ad results)
+const SCOPES = "pages_show_list,pages_read_engagement,pages_manage_posts,pages_manage_engagement,pages_read_user_content,publish_video,pages_messaging,ads_read,business_management";
 
 async function gget(path: string, params: Record<string, string>) {
   const r = await fetch(`${G}/${path}?${new URLSearchParams(params)}`, { signal: AbortSignal.timeout(30000) }).catch(() => null);
@@ -78,8 +79,57 @@ Deno.serve(async (req) => {
         access_token: `${APP_ID}|${secret}`,
       });
       const subs = await Promise.all(list.map((p: any) => gpost(`${p.id}/subscribed_apps`, { subscribed_fields: "feed", access_token: p.access_token })));
+      // Messenger too (its own call: a Page without pages_messaging must not lose the comment feed)
+      await gpost(`${APP_ID}/subscriptions`, {
+        object: "page", fields: "messages", include_values: "true",
+        callback_url: `${Deno.env.get("SUPABASE_URL")}/functions/v1/fb-webhook`,
+        verify_token: Deno.env.get("FB_VERIFY_TOKEN") || "rose_myrosebd_inbox",
+        access_token: `${APP_ID}|${secret}`,
+      });
+      const msgSubs = await Promise.all(list.map((p: any) => gpost(`${p.id}/subscribed_apps`, { subscribed_fields: "feed,messages", access_token: p.access_token })));
       const listening = subs.filter((s) => s.ok && s.d?.success).length;
-      return json({ ok: true, pages: list.map((p: any) => ({ page_id: p.id, name: p.name })), listening });
+      // ADS (ads_read granted): keep his long-lived user token on the server and the list of his ad accounts
+      const acc = await gget("me/adaccounts", { fields: "id,name,account_status,currency,business{id,name}", limit: "50", access_token: userToken });
+      if (acc.ok && Array.isArray(acc.d?.data)) {
+        const accounts = acc.d.data.map((a: any) => ({ id: a.id, name: a.name, status: a.account_status, currency: a.currency, business_id: a.business?.id || null, business: a.business?.name || null }));
+        const { data: old } = await db.from("fb_ads").select("ad_account_id").eq("user_id", uid).maybeSingle();
+        const pick = old?.ad_account_id && accounts.some((a: any) => a.id === old.ad_account_id) ? old.ad_account_id : accounts[0]?.id || null;
+        await db.from("fb_ads").upsert({ user_id: uid, user_token: userToken, ad_accounts: accounts, ad_account_id: pick, business_id: accounts.find((a: any) => a.id === pick)?.business_id || null, updated_at: new Date().toISOString() });
+      }
+      return json({ ok: true, pages: list.map((p: any) => ({ page_id: p.id, name: p.name })), listening, messenger: msgSubs.filter((s) => s.ok && s.d?.success).length });
+    }
+
+    // ---- ADS (Dec 4 2026, owner): read-only ad reports. Starting / changing an ad spends money -> never done here.
+    if (action === "ads_status") {
+      const { data: f } = await db.from("fb_ads").select("ad_accounts,ad_account_id,business_id,updated_at,user_token").eq("user_id", uid).maybeSingle();
+      return json({ ok: true, connected: Boolean(f?.user_token), accounts: f?.ad_accounts || [], ad_account_id: f?.ad_account_id || null, business_id: f?.business_id || null });
+    }
+    if (action === "ads_pick") {
+      const id = String(body?.ad_account_id || "").trim();
+      const { data: f } = await db.from("fb_ads").select("ad_accounts").eq("user_id", uid).maybeSingle();
+      const hit = (f?.ad_accounts || []).find((a: any) => a.id === id || a.id === `act_${id}`);
+      if (!hit) return json({ ok: false, message: "এই Ad Account আপনার Facebook-এ পাওয়া যায়নি। আগে CONNECT ADS চাপুন।" });
+      await db.from("fb_ads").update({ ad_account_id: hit.id, business_id: String(body?.business_id || hit.business_id || "") || null, updated_at: new Date().toISOString() }).eq("user_id", uid);
+      return json({ ok: true });
+    }
+    if (action === "ads_report") {
+      const { data: f } = await db.from("fb_ads").select("user_token,ad_account_id").eq("user_id", uid).maybeSingle();
+      if (!f?.user_token || !f.ad_account_id) return json({ ok: false, message: "বিজ্ঞাপনের অ্যাকাউন্ট যুক্ত নেই। Pixels › META BUSINESS & ADS › CONNECT ADS চাপুন।" });
+      const days = Math.min(90, Math.max(1, Number(body?.days) || 7));
+      const preset = days <= 1 ? "today" : days <= 7 ? "last_7d" : days <= 14 ? "last_14d" : days <= 30 ? "last_30d" : "last_90d";
+      const [camp, ins] = await Promise.all([
+        gget(`${f.ad_account_id}/campaigns`, { fields: "id,name,status,effective_status,objective,daily_budget,lifetime_budget", limit: "50", access_token: f.user_token }),
+        gget(`${f.ad_account_id}/insights`, { level: "campaign", date_preset: preset, fields: "campaign_id,campaign_name,spend,impressions,reach,clicks,ctr,cpc,cpm,frequency,actions,cost_per_action_type", limit: "50", access_token: f.user_token }),
+      ]);
+      if (!camp.ok && !ins.ok) return json({ ok: false, message: err(camp.d || ins.d) });
+      const act = (list: any[], k: RegExp) => (list || []).filter((a: any) => k.test(String(a.action_type))).reduce((n: number, a: any) => n + Number(a.value || 0), 0);
+      const rows = (ins.d?.data || []).map((r: any) => ({
+        campaign: r.campaign_name, spend: Number(r.spend || 0), impressions: Number(r.impressions || 0), reach: Number(r.reach || 0), clicks: Number(r.clicks || 0),
+        ctr: Number(r.ctr || 0), cpc: Number(r.cpc || 0), frequency: Number(r.frequency || 0),
+        messages: act(r.actions, /messaging_conversation_started|onsite_conversion\.messaging/), purchases: act(r.actions, /purchase/), add_to_cart: act(r.actions, /add_to_cart/), link_clicks: act(r.actions, /^link_click$/),
+      }));
+      const status = (camp.d?.data || []).map((c: any) => ({ name: c.name, status: c.effective_status || c.status, objective: c.objective, daily_budget: c.daily_budget ? Number(c.daily_budget) / 100 : null }));
+      return json({ ok: true, days, campaigns: status, results: rows });
     }
 
     if (action === "disconnect") {

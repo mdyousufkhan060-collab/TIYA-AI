@@ -247,6 +247,95 @@ async function onComment(page: any, v: any) {
   }
 }
 
+// ---------- Messenger (Dec 4 2026, owner): a customer's message to the Page, also from click-to-Messenger ads ----------
+// Same MIRA, same business data, same owner YES / NO for big things as comments. Free (Messenger Platform), within
+// Meta's reply window (24 h, up to 7 days after a click-to-Messenger ad).
+async function sendDm(page: any, psid: string, text: string) {
+  const r = await fetch(`${G}/${page.page_id}/messages?access_token=${encodeURIComponent(page.token)}`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ recipient: { id: psid }, messaging_type: "RESPONSE", message: { text: text.slice(0, 1900) } }),
+    signal: AbortSignal.timeout(30000),
+  }).catch(() => null);
+  return { ok: !!r?.ok };
+}
+
+async function onMessage(page: any, ev: any) {
+  const psid = String(ev.sender?.id || "");
+  const mid = String(ev.message?.mid || "");
+  if (!psid || !mid || ev.message?.is_echo || psid === String(page.page_id)) return;
+  const text = String(ev.message?.text || "").trim();
+  const ad = ev.message?.referral?.ad_id || ev.referral?.ad_id || ev.postback?.referral?.ad_id || "";
+  const { data: biz } = await db.from("businesses").select("id,name,owner_id,owner_email,notify_email").eq("owner_id", page.user_id).maybeSingle();
+  let who = "Customer";
+  const prof = await fetch(`${G}/${psid}?fields=name&access_token=${encodeURIComponent(page.token)}`).then((r) => r.json()).catch(() => null);
+  if (prof?.name) who = String(prof.name);
+  if (!biz) {
+    await db.from("notifications").insert({ user_id: page.user_id, title: `ROSE · ${page.name}: Messenger`, body: `${who}: ${text.slice(0, 200)} · আগে WORKSPACE › Business Profile পূরণ করুন, তাহলে মিরা উত্তর দেবে।` });
+    return;
+  }
+  const { data: msg, error } = await db.from("business_messages").insert({
+    business_id: biz.id, channel: "messenger", direction: "in", body: (text || "[ছবি / ফাইল]").slice(0, 4000), customer_name: who,
+    page_id: String(page.page_id), post_id: ad ? `ad:${ad}` : "", ext_id: mid, sender_id: psid, status: "new", handled: false,
+  }).select().single();
+  if (error || !msg) return;
+  const data = await businessData(biz.id);
+  if (data.ai && data.ai.auto_reply === false) { await db.from("business_messages").update({ needs_human: true, status: "waiting" }).eq("id", msg.id); return; }
+  if (!text) { await db.from("business_messages").update({ needs_human: true, status: "waiting" }).eq("id", msg.id); return; }
+  await loadKeys();
+  const { data: c } = await db.rpc("premium_consume", { p_user: page.user_id, p_kind: "text" });
+  if (!c?.ok) {
+    await db.from("business_messages").update({ needs_human: true, status: "no_premium" }).eq("id", msg.id);
+    await db.from("notifications").insert({ user_id: page.user_id, title: `ROSE · ${page.name}: Messenger`, body: `${who}: ${text.slice(0, 200)} · ROSE Premium চালু নেই, তাই মিরা উত্তর দেয়নি।` });
+    return;
+  }
+  // the last few lines of this chat, so MIRA keeps the thread
+  const { data: hist } = await db.from("business_messages").select("direction,body").eq("business_id", biz.id).eq("channel", "messenger").eq("sender_id", psid).order("created_at", { ascending: false }).limit(8);
+  const thread = (hist || []).slice(0, 8).reverse().map((h: any) => `${h.direction === "in" ? "CUSTOMER" : "MIRA"}: ${String(h.body).slice(0, 300)}`).join("\n");
+  const maxD = Number(data.ai?.max_discount_percent ?? 0) || 0;
+  const system = [
+    "You are MIRA (মিরা), the warm, polite chat assistant of ROSE's team, answering a customer's Messenger message to the business's Facebook Page" + (ad ? " (the customer came from one of the shop's ads)" : "") + ".",
+    "Use ONLY the BUSINESS DATA for prices, stock, offers, delivery, policies. Never invent a price, product, offer or promise.",
+    data.text.includes("WEBSITE PRODUCTS:")
+      ? `Discount: for website products follow the limit written on each product; for anything else at most ${maxD}%. More than that -> ask_owner.`
+      : `Discount: you may give at most ${maxD}% yourself. More than that -> ask_owner.`,
+    "Help them buy: answer the question, suggest the right product, and when they want to order, give the website link from the data (or ask name, phone and full address: house/road, thana, district) — never take payment details in chat.",
+    "ask_owner when: a bigger discount or special price, a complaint, damaged or late order, refund or return, an angry customer, a legal or payment problem, or the answer is not in the data.",
+    "Address the customer as স্যার if a man, ম্যাডাম if a woman (judge from the name and words); if unsure, use only a respectful আপনি.",
+    data.ai?.restricted_topics ? `Never talk about: ${data.ai.restricted_topics}` : "",
+    data.ai?.reply_style || data.b?.communication_style ? `Style: ${data.ai?.reply_style || data.b?.communication_style}` : "",
+    "Write in the customer's language (Bengali if they wrote Bengali or Banglish). Chat replies: 1-5 short lines, friendly, at most two emoji. Never ask for passwords or card numbers.",
+    "If this business is MY ROSE BD: it is the company behind ROSE, an AI voice and chat assistant app and website builder made in Bangladesh (myrosebd.com), founder MD YOUSUF KHAN. It is NOT a flower shop.",
+    'Return ONLY JSON: {"action":"reply"|"ask_owner"|"ignore","reply":"the message (for ask_owner: a short holding line)","kind":"discount|complaint|refund|price|order|other","percent":number|null,"owner_note":"one short Bengali line for the owner"}',
+    `BUSINESS DATA:\n${data.text}`,
+  ].filter(Boolean).join("\n");
+  const j = jsonOf(await ask(c, system, `${thread ? `CHAT SO FAR:\n${thread}\n` : ""}CUSTOMER ${who} WROTE NOW: ${text}`));
+  if (!j) { await db.from("business_messages").update({ needs_human: true, status: "ai_failed" }).eq("id", msg.id); return; }
+  const action = ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner";
+  if (action === "ignore") { await db.from("business_messages").update({ status: "ignored", handled: true }).eq("id", msg.id); return; }
+  const reply = String(j.reply || "").trim().slice(0, 1900);
+  if (reply) {
+    const r = await sendDm(page, psid, reply);
+    await db.from("business_messages").insert({ business_id: biz.id, channel: "messenger", direction: "out", body: reply, ai_generated: true, customer_name: who, page_id: String(page.page_id), sender_id: psid, status: r.ok ? "sent" : "failed", handled: true });
+  }
+  if (action === "reply") { await db.from("business_messages").update({ status: "auto_replied", handled: true }).eq("id", msg.id); return; }
+  const kind = ["discount", "refund"].includes(String(j.kind)) ? String(j.kind) : "other";
+  const pct = Number(j.percent) > 0 ? Number(j.percent) : null;
+  const note = String(j.owner_note || "").slice(0, 400) || "মালিকের সিদ্ধান্ত দরকার।";
+  await db.from("business_messages").update({ status: "needs_you", needs_human: true }).eq("id", msg.id);
+  const { data: ap } = await db.from("business_approvals").insert({
+    business_id: biz.id, kind, requested_percent: pct, status: "pending", source_message_id: msg.id,
+    message: `${who} (Messenger · ${page.name}): "${text.slice(0, 300)}" — ${note}`,
+  }).select().single();
+  if (ap && data.ai?.alert_email !== false) {
+    let to = String(biz.notify_email || biz.owner_email || "").trim();
+    if (!to) { const { data: u } = await db.auth.admin.getUserById(page.user_id); to = String(u?.user?.email || ""); }
+    const yes = `${APPROVAL_URL}?id=${ap.id}&d=yes&t=${await sign(ap.id, "yes")}`;
+    const no = `${APPROVAL_URL}?id=${ap.id}&d=no&t=${await sign(ap.id, "no")}`;
+    const ok = await mail(to.toLowerCase(), `ROSE: ${page.name} — ${who} এর জন্য আপনার সিদ্ধান্ত দরকার`, askMail(biz.name || page.name, who, text, note, yes, no, "https://business.facebook.com/latest/inbox"), `${who}: ${text}\n${note}\nYES: ${yes}\nNO: ${no}`);
+    if (ok) await db.from("business_approvals").update({ emailed_at: new Date().toISOString() }).eq("id", ap.id);
+  }
+}
+
 // ---------- the Page posted something itself ----------
 async function onPagePost(page: any, v: any) {
   const postId = String(v.post_id || v.video_id || "");
@@ -397,6 +486,11 @@ async function handle(payload: any) {
     const pageId = String(entry.id || "");
     const { data: pages } = await db.from("fb_pages").select("user_id,page_id,name,token").eq("page_id", pageId);
     if (!pages?.length) continue;
+    for (const ev of entry.messaging || []) {
+      for (const page of pages) {
+        try { if (ev.message) await onMessage(page, ev); } catch (e) { console.error("fb-webhook dm", (e as Error)?.message); }
+      }
+    }
     for (const ch of entry.changes || []) {
       if (ch.field !== "feed") continue;
       const v = ch.value || {};
@@ -432,6 +526,13 @@ async function followup() {
         `CUSTOMER WROTE: ${m.body}\nREQUEST: ${a.kind}${a.requested_percent ? ` ${a.requested_percent}%` : ""}\nOWNER DECIDED: ${yes ? "YES, approved" : "NO, rejected"}`);
       if (t && t.length < 600) reply = t.replace(/^["“]|["”]$/g, "").trim();
     }
+    if (m.channel === "messenger") {
+      const r2 = await sendDm({ page_id: m.page_id, token: page.token }, String(m.sender_id), reply);
+      await db.from("business_messages").insert({ business_id: a.business_id, channel: "messenger", direction: "out", body: reply, ai_generated: true, customer_name: m.customer_name, page_id: m.page_id, sender_id: m.sender_id, status: r2.ok ? "sent" : "failed", handled: true });
+      await db.from("business_messages").update({ status: yes ? "owner_yes" : "owner_no", handled: true, needs_human: false }).eq("id", m.id);
+      n++;
+      continue;
+    }
     const r = await gpost(`${m.ext_id}/comments`, { message: reply, access_token: page.token });
     await db.from("business_messages").insert({ business_id: a.business_id, channel: "facebook_comment", direction: "out", body: reply, ai_generated: true, customer_name: m.customer_name, page_id: m.page_id, post_id: m.post_id, sender_id: m.page_id, status: r.ok ? "sent" : "failed", handled: true });
     await db.from("business_messages").update({ status: yes ? "owner_yes" : "owner_no", handled: true, needs_human: false }).eq("id", m.id);
@@ -456,7 +557,10 @@ async function ownerReply(req: Request, body: any) {
   if (biz?.owner_id !== u.user.id) return out({ ok: false, message: "এটা আপনার পেজের কমেন্ট না।" }, 403);
   const { data: page } = await db.from("fb_pages").select("token").eq("user_id", u.user.id).eq("page_id", m.page_id).maybeSingle();
   if (!page) return out({ ok: false, message: "পেজটা ROSE-এ যুক্ত নেই। RECONNECT FACEBOOK চাপুন।" }, 400);
-  const r = await gpost(`${m.ext_id}/comments`, { message: text, access_token: page.token });
+  // Messenger: his answer goes into the chat, not under a comment
+  const r = m.channel === "messenger"
+    ? await sendDm({ page_id: m.page_id, token: page.token }, String(m.sender_id), text).then((x) => ({ ok: x.ok, d: null as any }))
+    : await gpost(`${m.ext_id}/comments`, { message: text, access_token: page.token });
   await db.from("business_messages").insert({ business_id: m.business_id, channel: m.channel, direction: "out", body: text, ai_generated: false, customer_name: m.customer_name, page_id: m.page_id, post_id: m.post_id, sender_id: m.page_id, status: r.ok ? "sent" : "failed", handled: true });
   if (!r.ok) return out({ ok: false, message: "Facebook উত্তরটা নেয়নি: " + String(r.d?.error?.message || "").slice(0, 160) }, 400);
   await db.from("business_messages").update({ status: "owner_replied", handled: true, needs_human: false }).eq("id", m.id);
