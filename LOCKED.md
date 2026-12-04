@@ -537,3 +537,8 @@ Each feature lives in its own file, so changing one never breaks another.
 ## Today's update (LOCKED Dec 4 2026 21:40, owner: "সবার জন্য ভালো, অতিরিক্ত কিছু না") — src/lib/digestIntent.ts
 - "আজকের আপডেট / আজ আমার কী কী কাজ / সকালের আপডেট / digest" → own tasks (today, late, undated) + for shop owners: last 24 h orders and total, orders waiting, products with stock ≤ 3. Read only, no button, no schedule. Chat (clientApi + App Premium), Premium voice (runTurn), Live voice (turn end → App result). Every user.
 - Dec 4 21:44 (owner): PC shop owners land on SHOP DASHBOARD at EVERY ROSE start (new window / app start), whatever page was open before (the old "only from ROSE home" condition removed). Still once per start, so ROSE home and the rest stay reachable.
+
+## EDIT ORDER extras (Dec 4 2026 23:24, owner OK) — LOCKED
+- src/components/workspace/OrderEditExtras.tsx (own file): − / + under each product card (− at 1 removes while more than one product), ＋ ADD PRODUCT (same picker as NEW ORDER), promo code worked out again on edit, PRICING (products × qty at regular price, Offer discount −, Promo code −, Delivery, Total; nothing extra when no offer/promo), CUSTOMER CONTACT (WhatsApp wa.me/88…, Call tel:, FRAUD CHECK = shield-lookup).
+- WhatsApp bright/faded by "has WhatsApp" needs the WhatsApp Business API — not built yet; button is always green.
+- Same in every admin (demo, shop, inside ROSE) through StorePanel › OrdersTab.

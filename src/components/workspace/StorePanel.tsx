@@ -39,6 +39,8 @@ import { AdminBrandPage } from '../admin/AdminBrandPage';
 import { StoreChatTab } from './RoseChatInbox';
 import { DomainAccess } from './DomainAccess';
 import { AddOrderForm } from './AddOrderForm';
+import { AddOrderPicker } from './AddOrderPicker';
+import { EditQty, EditPricing, CustomerContact, useShopProducts, toLine, recalcPromo, type EItem } from './OrderEditExtras';
 import { OrdersBoard, useProductPics, type BoardOrder } from './OrdersBoard';
 import { OrderShieldTab } from './OrderShieldTab';
 import { CategoryEditor } from './CategoryEditor';
@@ -1135,6 +1137,13 @@ const OrdersTab: React.FC<{ store: Store; readOnly?: boolean; canDelete?: boolea
   const [adding, setAdding] = useState(false);
   const [find, setFind] = useState('');
   const picOf = useProductPics(store.id);
+  // Dec 4 2026 23:24 (owner OK): EDIT ORDER − / +, ＋ ADD PRODUCT, PRICING, CUSTOMER CONTACT (OrderEditExtras.tsx)
+  const [picking, setPicking] = useState(false);
+  const shopProds = useShopProducts(store.id);
+  const setItems = (items: EItem[]) => {
+    setEdit((e) => ({ ...(e || {}), items: items as Order['items'] }));
+    void recalcPromo(store.id, edit?.coupon, items).then((d) => { if (d !== null) setEdit((e) => (e ? { ...e, discount: d } : e)); });
+  };
   const ps = (store.print_settings || {}) as PrintSettings;
   const load = useCallback(async () => {
     const { data } = await supabase.from('store_orders').select('*').eq('store_id', store.id).order('created_at', { ascending: false }).limit(1000);
@@ -1158,7 +1167,7 @@ const OrdersTab: React.FC<{ store: Store; readOnly?: boolean; canDelete?: boolea
     const sub = (edit.items || []).reduce((a, i) => a + Number(i.price) * Number(i.q), 0);
     const { error } = await supabase.from('store_orders').update({
       customer_name: String(edit.customer_name).trim(), phone: ph, email: edit.email || '', division: edit.division || '', district: edit.district || '', upazila: edit.upazila || '',
-      address: String(edit.address).trim(), note: edit.note || '', items: edit.items, subtotal: sub, delivery: del, total: Math.max(0, sub + del - (Number(edit.discount) || 0)), courier_cost: Number(edit.courier_cost) || 0, updated_at: new Date().toISOString(),
+      address: String(edit.address).trim(), note: edit.note || '', items: edit.items, subtotal: sub, delivery: del, discount: Number(edit.discount) || 0, total: Math.max(0, sub + del - (Number(edit.discount) || 0)), courier_cost: Number(edit.courier_cost) || 0, updated_at: new Date().toISOString(),
     }).eq('id', edit.id);
     if (error) return setMsg(error.message);
     setEdit(null); setMsg('Order saved.'); void load();
@@ -1182,23 +1191,33 @@ const OrdersTab: React.FC<{ store: Store; readOnly?: boolean; canDelete?: boolea
   const ago = (t: string) => { const m = Math.round((Date.now() - new Date(t).getTime()) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : new Date(t).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }); };
   const openOnes = orders.filter((o) => ['new', 'confirmed', 'packed'].includes(o.status));
 
+  if (edit && picking)
+    return <AddOrderPicker storeId={store.id} prods={shopProds} onBack={() => setPicking(false)} onAdd={(ls) => { setPicking(false); setItems([...((edit.items || []) as EItem[]), ...ls.map((l) => toLine(l, shopProds))]); }} />;
   if (edit) {
     const set = (k: keyof Order, v: unknown) => setEdit((e) => ({ ...(e || {}), [k]: v }));
+    const its = (edit.items || []) as EItem[];
+    const setQ = (i: number, q: number) => setItems(q < 1 ? its.filter((_, j) => j !== i) : its.map((x, j) => (j === i ? { ...x, q } : x)));
     return (
       <div className={box + ' space-y-2'}>
         <p className="text-[11px] font-bold tracking-wider text-teal-300">EDIT ORDER #{edit.order_no}</p>
         {/* Dec 2 2026 15:04 (owner): every product of this order, big, on top of EDIT */}
-        <div className={`grid gap-2 ${(edit.items || []).length === 1 ? 'grid-cols-1' : (edit.items || []).length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`} data-testid="edit-order-products">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" data-testid="edit-order-products">
           {(edit.items || []).map((it, i) => {
             const u = picOf(it as { id?: string; name: string; img?: string });
             return (
               <div key={i} className="overflow-hidden border border-white/10 bg-black/20">
                 {u ? <img src={u} alt="" className="aspect-square w-full object-cover" /> : <span className="grid aspect-square w-full place-items-center text-4xl">📦</span>}
                 <p className="truncate px-2 pt-1 text-[12px] font-bold text-white">{it.name}{it.opt ? ` · ${it.opt}` : ''}</p>
-                <p className="px-2 pb-1.5 text-[11px] text-slate-400">{it.q} × {tk(Number(it.price))}</p>
+                <p className="px-2 pb-1.5 text-[11px] text-slate-400">{tk(Number(it.price))} each</p>
+                {!readOnly && <EditQty q={Number(it.q)} canRemove={its.length > 1} onChange={(q) => setQ(i, q)} />}
               </div>
             );
           })}
+          {!readOnly && (
+            <button type="button" onClick={() => setPicking(true)} className="flex min-h-[120px] flex-col items-center justify-center gap-1 border-[1.5px] border-dashed border-teal-400 text-teal-300">
+              <Plus className="h-6 w-6" /><span className="text-[12px] font-bold">ADD PRODUCT</span>
+            </button>
+          )}
         </div>
         <input className={input} value={edit.customer_name || ''} onChange={(e) => set('customer_name', e.target.value)} placeholder="Full name" />
         <input className={input} value={edit.phone || ''} maxLength={11} inputMode="numeric" onChange={(e) => set('phone', e.target.value.replace(/\D/g, '').slice(0, 11))} placeholder="01XXXXXXXXX" />
@@ -1209,12 +1228,6 @@ const OrdersTab: React.FC<{ store: Store; readOnly?: boolean; canDelete?: boolea
           <input className={input} value={edit.upazila || ''} onChange={(e) => set('upazila', e.target.value)} placeholder="Upazila" />
         </div>
         <textarea className={input} rows={2} value={edit.address || ''} onChange={(e) => set('address', e.target.value)} placeholder="Full address" />
-        {(edit.items || []).map((it, i) => (
-          <div key={i} className="flex items-center gap-2 text-[12px] text-slate-300">
-            <span className="min-w-0 flex-1 truncate">{it.name}{it.opt ? ` (${it.opt})` : ''}</span>
-            <input className={input + ' w-16 text-center'} inputMode="numeric" value={it.q} onChange={(e) => set('items', (edit.items || []).map((x, j) => (j === i ? { ...x, q: Math.max(1, Number(e.target.value.replace(/\D/g, '')) || 1) } : x)))} />
-          </div>
-        ))}
         <div className="grid grid-cols-2 gap-2">
           <input className={input} inputMode="numeric" value={edit.delivery ?? ''} onChange={(e) => set('delivery', e.target.value.replace(/\D/g, ''))} placeholder="Delivery charge" />
           <input className={input} value={edit.note || ''} onChange={(e) => set('note', e.target.value)} placeholder="Note for courier" />
@@ -1223,8 +1236,10 @@ const OrdersTab: React.FC<{ store: Store; readOnly?: boolean; canDelete?: boolea
           Courier charge you pay for this parcel (for profit)
           <input className={input + ' mt-1'} inputMode="numeric" value={edit.courier_cost ?? ''} onChange={(e) => set('courier_cost', e.target.value.replace(/\D/g, ''))} placeholder="e.g. 60 inside Dhaka, 110 outside" />
         </label>
+        <EditPricing items={its} delivery={Number(edit.delivery) || 0} discount={Number(edit.discount) || 0} coupon={edit.coupon} />
+        <CustomerContact storeId={store.id} phone={String(edit.phone || '')} />
         <div className="grid grid-cols-2 gap-2">
-          <button type="button" onClick={() => setEdit(null)} className={btn + ' bg-white/10'}>CANCEL</button>
+          <button type="button" onClick={() => { setEdit(null); setPicking(false); }} className={btn + ' bg-white/10'}>CANCEL</button>
           <button type="button" onClick={() => void saveEdit()} className={btn}>SAVE</button>
         </div>
         {msg && <p className="text-[12px] text-rose-300">{msg}</p>}
