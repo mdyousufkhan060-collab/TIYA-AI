@@ -319,29 +319,31 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
     const c = (area: string) => r === 'owner' || (area !== 'owner' && areasOf(r, money).includes(area));
     return (
       [
+            // 🔒 Dec 4 2026 12:23 (owner): bars in the order of the daily work — orders first, then delivery, customers,
+            // products, money, website, marketing, team (a shop's own order from SITE STUDIO still wins)
             [true, 'dashboard', 'DASHBOARD', '📊', '#1d4ed8', 'TODAY'],
             // Dec 1 2026 1:16 PM (owner): no PLAN & PAYMENT bar — the plan page opens from UPGRADE (VISITORS, Go Pro) and
             // SUPPORT → WEBSITE PLANS; the numbers below move up by one. LOCKED.
             [c('orders'), 'orders', 'ORDERS', '🧾', '#7c3aed', ''],
             [c('ordersWrite'), 'shield', 'ORDER SHIELD', '🛡️', '#dc2626', 'FAKE ORDERS'],
+            [c('ordersWrite'), 'print', 'INVOICE & STICKER', '🏷️', '#e11d48', 'PRINT'],
+            [c('design'), 'delivery', 'DELIVERY & COURIER', '🚚', '#b45309', ''],
+            [c('customers'), 'customers', 'CUSTOMERS', '👥', '#2563eb', ''],
+            [c('chat'), 'chat', 'LIVE CHAT', '💬', '#059669', 'ROSE'],
             [c('products') || c('productsView'), 'products', 'PRODUCTS', '📦', '#0d9488', ''],
             [c('categories'), 'categories', 'CATEGORIES', '🗂️', '#ca8a04', ''],
-            [c('design'), 'design', 'HOMEPAGE, BANNERS & DESIGN', '🎨', '#db2777', 'BANNERS'],
-            [c('customers'), 'customers', 'CUSTOMERS', '👥', '#2563eb', ''],
             [c('coupons'), 'offers', 'OFFERS & COUPONS', '🏷️', '#ea580c', ''],
             [c('reviews'), 'reviews', 'REVIEWS', '⭐', '#eab308', ''],
-            [c('chat'), 'chat', 'LIVE CHAT', '💬', '#059669', 'ROSE'],
-            [c('autopilot'), 'autopilot', 'AUTO-PILOT', '🤖', '#be185d', isAdmin || access?.plan === 'business' ? 'BUSINESS' : '🔒 BUSINESS'],
             [r === 'owner', 'payments', 'PAYMENTS', '💳', '#4f46e5', ''],
-            [c('design'), 'delivery', 'DELIVERY & COURIER', '🚚', '#b45309', ''],
-            [c('ordersWrite'), 'print', 'INVOICE & STICKER', '🏷️', '#e11d48', 'PRINT'],
-            [c('marketing'), 'pixels', 'TRACKING & PIXELS', '📈', '#0284c7', 'ADS'],
-            [c('marketing'), 'seo', 'SEO', '🔍', '#16a34a', 'GOOGLE'],
-            [c('owner'), 'staff', 'STAFF', '👤', '#9333ea', ''],
-            [c('owner'), 'domain', 'DOMAIN', '🌐', '#0891b2', store.custom_domain ? (store.domain_ready ? 'LIVE' : 'WAITING') : 'LINK'],
             [c('money'), 'reports', 'REPORTS', '📑', '#64748b', 'MONTH'],
+            [c('design'), 'design', 'HOMEPAGE, BANNERS & DESIGN', '🎨', '#db2777', 'BANNERS'],
+            [c('owner'), 'domain', 'DOMAIN', '🌐', '#0891b2', store.custom_domain ? (store.domain_ready ? 'LIVE' : 'WAITING') : 'LINK'],
+            [c('marketing'), 'seo', 'SEO', '🔍', '#16a34a', 'GOOGLE'],
+            [c('marketing'), 'pixels', 'TRACKING & PIXELS', '📈', '#0284c7', 'ADS'],
             // LOCKED (owner, Nov 30): VISITORS (approved mockup) — full board for PREMIUM BUSINESS, total only for other plans
             [c('marketing'), 'visitors', 'VISITORS', '👁️', '#0ea5e9', isAdmin || access?.plan === 'business' ? 'LIVE' : 'TOTAL'],
+            [c('owner'), 'staff', 'STAFF', '👤', '#9333ea', ''],
+            [c('autopilot'), 'autopilot', 'AUTO-PILOT', '🤖', '#be185d', isAdmin || access?.plan === 'business' ? 'BUSINESS' : '🔒 BUSINESS'],
       ] as Array<[boolean, string, string, string, string, string]>
     ).filter((x) => x[0]);
   };
@@ -1878,21 +1880,16 @@ const AdminFrame: React.FC<{
     'MONEY & DELIVERY': ['💳', '#e3a857', 'Money & delivery'], TEAM: ['👥', '#6b8cf0', 'Team'], MORE: ['➕', '#8b9bb4', 'More'],
   };
   const toItem = (b: [boolean, string, string, string, string, string]): NavItem => ({ v: b[1], ic: b[3], t: nice(b[2]), s: b[5] || undefined });
-  const navGroups: NavGroup[] = q.trim()
-    ? bars.filter((b) => match(b[2])).map((b) => ({ k: b[1], go: b[1], t: nice(b[2]), s: b[5] || undefined, ic: b[3], c: b[4], items: [] }))
-    : [
-      ...[...GROUPS, ['MORE', bars.map((b) => b[1]).filter((k) => !known.has(k))] as [string, string[]]].flatMap(([h, ks]): NavGroup[] => {
-        const list = ks.map((k) => bars.find((b) => b[1] === k)).filter((b): b is [boolean, string, string, string, string, string] => !!b);
-        if (!list.length) return [];
-        if (!h) return list.map((b) => ({ k: b[1], go: b[1], t: nice(b[2]), s: b[5] || 'today', ic: b[3], c: '#8b7be8', items: [] }));
-        const [ic, c, t] = GROUP_LOOK[h] || ['•', '#8b9bb4', nice(h)];
-        return [{ k: h, t, ic, c, items: list.map(toItem) }];
-      }),
-      { k: 'HELP', t: 'Help & design', ic: '🎧', c: '#4fb39a', items: [
-        { v: 'askrose', ic: '🎨', t: 'Ask ROSE', s: 'change my website design' },
-        { v: 'support', ic: '🎧', t: 'Support', s: 'help · plans' },
-      ] },
-    ];
+  // 🔒 Dec 4 2026 12:23 (owner): the shop has only a few bars — they all stand open, one under another, numbered in the
+  // order of the work (no bars inside bars); search keeps only the matching ones
+  void GROUP_LOOK; void toItem;
+  const navGroups: NavGroup[] = [
+    ...bars.filter((b) => match(b[2])).map((b) => ({ k: b[1], go: b[1], t: nice(b[2]), s: b[5] || undefined, ic: b[3], c: b[4], items: [] })),
+    ...(q.trim() ? [] : [
+      { k: 'askrose', go: 'askrose', t: 'Ask ROSE', s: 'change my website design', ic: '🎨', c: '#059669', items: [] },
+      { k: 'support', go: 'support', t: 'Support', s: 'help · plans', ic: '🎧', c: '#0891b2', items: [] },
+    ]),
+  ];
   const grouped = (
     <AdminNav groups={navGroups} active={current === 'home' ? 'dashboard' : current} light={light} onGo={pick} label="" storeKey={`shop:${store.id}`} />
   );

@@ -123,15 +123,16 @@ const GiveCredits: React.FC<{ c: Cust; plans: Plan[]; onDone: () => void; onPrev
             {[1, 3, 6, 12].map((m) => <option key={m} value={m}>{m}</option>)}
           </select>
         </label>
-        <label className="text-[10.5px] font-bold text-emerald-700">PRICE (auto)
-          <input inputMode="numeric" value={price} onChange={(e) => { setTouched(true); setPrice(e.target.value.replace(/[^\d.]/g, '')); }} className="mt-1 h-10 w-full rounded-lg border border-emerald-400 bg-emerald-50 px-2 text-[13px] font-extrabold text-emerald-800" />
+        {/* 🔒 Dec 4 2026 12:23 (owner): type the TAKA the customer paid → the tokens fill in by themselves (৳1 = 10 tokens) */}
+        <label className="text-[10.5px] font-bold text-emerald-700">TAKA (paid)
+          <input inputMode="numeric" value={price} data-testid="give-taka" onChange={(e) => { const v = e.target.value.replace(/[^\d.]/g, ''); setPrice(v); if (pick === 'custom') { setTokens(String(Math.round((Number(v) || 0) / TOKEN_TK))); setDirty(true); setTouched(false); } else setTouched(true); }} className="mt-1 h-10 w-full rounded-lg border border-emerald-400 bg-emerald-50 px-2 text-[13px] font-extrabold text-emerald-800" />
         </label>
       </div>
       <div className="grid grid-cols-2 gap-2 text-[11.5px]">
         <p className="rounded-lg bg-white px-2.5 py-2 text-slate-700">🎙 If all voice: <b>{tkn(n / VOICE_TOKENS)} min</b><span className="block text-[10.5px] text-slate-500">80 tokens = ৳ 8 a minute</span></p>
         <p className="rounded-lg bg-white px-2.5 py-2 text-slate-700">⌨️ If all text: <b>{tkn(n / TEXT_TOKENS)} replies</b><span className="block text-[10.5px] text-slate-500">3 tokens = ৳ 0.30 a reply</span></p>
       </div>
-      <p className="text-[11px] text-slate-500">{pick === 'custom' ? `${tkn(n)} tokens × ৳ ${TOKEN_TK.toFixed(2)} = ${auto} Tk` : 'Package price'}{touched ? ' · typed by hand' : ''}</p>
+      <p className="text-[11.5px] font-semibold text-slate-600">৳ 1 = 10 tokens · {pick === 'custom' ? `৳ ${tkn(n * TOKEN_TK)} = ${tkn(n)} tokens` : `package · ৳ ${price || 0}`}{touched ? ' · price typed by hand' : ''}</p>
       <div className="flex items-center gap-2">
         <button type="button" disabled={busy} onClick={() => void give()} data-testid="give-tokens-btn" className="h-10 rounded-lg bg-violet-700 px-5 text-[12px] font-extrabold text-white disabled:opacity-60">{busy ? 'GIVING…' : 'GIVE TOKENS'}</button>
         {msg && <span className="text-[12px] font-bold text-violet-800">{msg}</span>}

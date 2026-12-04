@@ -12,6 +12,13 @@ import { askPool, poolShouldTry } from './aiPool';
  * Premium ON = the server, as before. App.tsx tells this file which one it is (setServerAllowed).
  */
 let serverAllowed = true;
+/** 🔒 Dec 4 2026 12:23 (owner OK): one balance — ROSE tokens. The server's old "credit" words are said as tokens. */
+export function tokenWords(reason?: string, message?: string): string | undefined {
+  if (reason === 'no_voice_credits' || reason === 'no_text_credits') return 'আপনার ROSE টোকেন শেষ। Settings → MY PLAN → ROSE TOKENS থেকে টোকেন কিনুন, অথবা Connections-এ নিজের ফ্রি API key দিন।';
+  if (reason === 'not_premium') return 'আপনার ROSE টোকেন চালু নেই বা মেয়াদ শেষ। Settings → MY PLAN থেকে টোকেন কিনুন, অথবা Connections-এ নিজের ফ্রি API key দিন।';
+  return message;
+}
+
 export function setServerAllowed(on: boolean) {
   serverAllowed = on;
 }
@@ -74,7 +81,7 @@ export async function premiumChat(
       return {
         ok: false,
         reason: body?.reason || 'server_error',
-        message: body?.message || 'Premium সার্ভারে সমস্যা হয়েছে, একটু পরে চেষ্টা করুন।',
+        message: tokenWords(body?.reason, body?.message) || 'Premium সার্ভারে সমস্যা হয়েছে, একটু পরে চেষ্টা করুন।',
         voiceLeft: body?.voice_left ?? null,
         textLeft: body?.text_left ?? null,
       };
@@ -174,7 +181,7 @@ export async function premiumTts(
       } catch {
         body = null;
       }
-      return { ok: false, reason: body?.reason, message: body?.message || 'ভয়েস তৈরি করা যায়নি।' };
+      return { ok: false, reason: body?.reason, message: tokenWords(body?.reason, body?.message) || 'ভয়েস তৈরি করা যায়নি।' };
     }
     if (!data?.ok || !data?.audio) return { ok: false, message: data?.message || 'ভয়েস তৈরি করা যায়নি।' };
     return { ok: true, audio: String(data.audio) };
