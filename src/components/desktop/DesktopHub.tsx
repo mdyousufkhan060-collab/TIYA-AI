@@ -1,3 +1,4 @@
+import { RoseVoiceOrb } from '../RoseVoiceOrb';
 import { useReplyMode } from '../../lib/replyMode';
 import { setVoiceMuted, isVoiceMuted, onVoiceMuted } from '../../lib/voiceMute';
 import { SpokenOnly } from '../ui/SpokenOnly';
@@ -198,7 +199,8 @@ export const DesktopTopBar: React.FC<{
         <span className={`flex h-[38px] items-center gap-2 rounded-full border px-3.5 text-[13px] font-bold ${online ? 'border-emerald-400/40 bg-emerald-500/10 text-emerald-300' : 'border-rose-400/50 bg-rose-500/10 text-rose-300'}`}>
           <span className={`h-2.5 w-2.5 rounded-full ${online ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-rose-400'}`} /> {online ? 'Online' : 'Offline'}
         </span>
-        <VoiceOrb on={voiceOn} state={voiceState} muted={micMuted} onClick={onVoice} />
+        {/* Dec 4 2026 (owner): TALK TO ROSE moved to the gold orb on ROSE's picture (RoseVoiceOrb in the chat panel) */}
+        {false && <VoiceOrb on={voiceOn} state={voiceState} muted={micMuted} onClick={onVoice} />}
         {/* LOCKED (owner, Nov 30 2026): the mic button MUTES his mic (ROSE still talks, he hears her; she does not hear
             him). Voice off → it starts the voice. Same mute switch as the phone (voiceMute.ts). No more jump to Settings. */}
         <button
@@ -837,8 +839,8 @@ export const DesktopRosePanel: React.FC<{
   return (
     <aside className="relative flex min-h-0 w-full flex-col overflow-hidden rounded-[10px] border border-white/[0.08] bg-[#120F22]">
       {/* ROSE as a soft watermark behind the whole chat */}
-      <img src="/tiya-home.jpg?v=4" alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover object-[center_38%] opacity-35 blur-[3px]" />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#120F22]/70 via-[#120F22]/55 to-[#120F22]/90" />
+      <img src="/tiya-home.jpg?v=4" alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[center_30%] opacity-70" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#120F22]/75 via-[#120F22]/25 to-[#120F22]/90" />
 
       <div className="relative flex shrink-0 items-center gap-3 border-b border-white/[0.08] px-3 py-2.5 backdrop-blur-sm">
         <img src="/agents/rose.png?v=4" alt="ROSE" className="h-10 w-10 rounded-full border-2 border-fuchsia-400 object-cover" />
@@ -926,6 +928,10 @@ export const DesktopRosePanel: React.FC<{
         )}
       </div>
 
+      {/* Dec 4 2026 (owner OK, LOCKED): the gold voice orb on ROSE's picture; the words rise above it */}
+      <div className="relative flex shrink-0 justify-center pb-2 pt-1">
+        <RoseVoiceOrb state={voiceState} onClick={onVoice} size={104} muted={isVoiceMuted()} />
+      </div>
       <ReportSheet open={reportOpen} onClose={() => setReportOpen(false)} page="pc-chat" />
       <div className="relative flex shrink-0 gap-2 border-t border-white/[0.08] p-3 backdrop-blur-sm">
         <button

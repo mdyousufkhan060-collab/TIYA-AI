@@ -1,3 +1,4 @@
+import { RoseVoiceOrb } from './RoseVoiceOrb';
 import React, { useMemo } from 'react';
 import { Bell, Camera, CameraOff, Crown } from 'lucide-react';
 import { ChatMessage, PhoneAction, TiyaSettings, VoiceState } from '../types/tiya';
@@ -103,11 +104,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     return null;
   }, [messages]);
 
-  // 5 little voice bars that follow the sound level
-  const level = Math.max(0, Math.min(1, audioLevel || 0));
-  const bars = [0.55, 0.8, 1, 0.8, 0.55].map((f) =>
-    isVoiceOn ? 6 + Math.round(level * 18 * f) + (isSpeaking ? 4 : 0) : 5,
-  );
 
   return (
     <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-[#020714] text-slate-100">
@@ -177,8 +173,21 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
       </header>
 
-      {/* Picture area (empty space so the face stays visible) */}
-      <div className="relative z-10 min-h-0 flex-1" />
+      {/* Picture area. Dec 4 2026 (owner OK, LOCKED): the last words (his + ROSE's) rise here over the picture */}
+      <div className="relative z-10 flex min-h-0 flex-1 flex-col gap-2 overflow-hidden px-3 pt-2">
+        {captionLines.map((m) => (
+          <p
+            key={m.id}
+            className={`max-w-[82%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-[13px] leading-snug shadow-lg ${
+              m.role === 'user'
+                ? 'self-end bg-violet-600/85 text-white'
+                : 'self-start border border-white/20 bg-white/[0.14] text-white backdrop-blur-md'
+            }`}
+          >
+            {m.text.length > 220 ? m.text.slice(0, 220) + '…' : m.text}
+          </p>
+        ))}
+      </div>
 
       {/* Lower deck: phone-action card / notice / caption, status, nav */}
       <div className="relative z-20 shrink-0 space-y-2 px-3 pb-3">
@@ -217,22 +226,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         ) : null}
 
 
-        {/* voice bars + status */}
-        <div className="flex flex-col items-center gap-1 pt-0.5">
-          <div className="flex h-7 items-end gap-1" aria-hidden="true">
-            {bars.map((h, i) => (
-              <span
-                key={i}
-                className={`w-1 rounded-full transition-all duration-100 ${isVoiceOn ? 'bg-emerald-300' : 'bg-sky-300/50'}`}
-                style={{ height: `${h}px` }}
-              />
-            ))}
-          </div>
-          <p data-testid="voice-status-text" className={`text-[10px] font-semibold tracking-[0.25em] ${status.tone}`}>
-            {status.text}
-          </p>
+        {/* Dec 4 2026 (owner OK, LOCKED): the gold voice orb (RoseVoiceOrb) — tap to talk / stop */}
+        <div className="flex justify-center pt-0.5" data-testid="voice-status-text">
+          <RoseVoiceOrb state={voiceState} onClick={onToggleVoice} size={112} level={audioLevel} label={voiceState === 'idle' || voiceState === 'error' ? undefined : status.text} />
         </div>
-
       </div>
 
       {/* Bottom bar fixed to the screen bottom: CHAT · HISTORY · (voice) · TOOLS · SETTINGS */}

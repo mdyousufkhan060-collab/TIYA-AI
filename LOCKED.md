@@ -517,3 +517,6 @@ Each feature lives in its own file, so changing one never breaks another.
 ## Photo banners + faster first screen (LOCKED Dec 4 2026)
 - store.html: a banner with a photo = whole photo (.slide.pic, 16:9 YouTube shape, cover; PC max 420px); optional h (big) / sub (small) words + Shop Now on a soft shade; old title/badge not shown on photos. StorePanel DesignTab: photo banners show Big text / Small text fields, "+ ADD BANNERS (photos)" picks several photos at once (max 8), "+ TEXT BANNER" for the old kind.
 - api/shop.js: first screen = first banner photo + 8 products with prices (no "Loading…"); store.html preloads its 6 scripts; footer ROSE face = /rose-face-80.jpg (9 KB, was 309 KB).
+
+## Gold voice orb on ROSE's picture (LOCKED Dec 4 2026 20:34, owner OK) — src/components/RoseVoiceOrb.tsx
+- Gold ring + turning cloud of blue dots; tap = start/stop voice; label TAP TO TALK / LISTENING / THINKING / ROSE TALKING. PC: in the chat panel above the input, ROSE's picture clearer, header TALK TO ROSE hidden (mic button stays). Phone home: orb replaces the 5 bars; the last 2 lines (his + ROSE's) show as bubbles over the picture. Old RoseOrb.tsx untouched. Voice engines untouched.
