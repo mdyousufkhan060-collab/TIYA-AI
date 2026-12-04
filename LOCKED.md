@@ -416,3 +416,9 @@ Each feature lives in its own file, so changing one never breaks another.
 - Hooked in pcRoute.ts (typed, in ROSE PC app or with the word পিসি/ল্যাপটপ) and pcAgent.ts (voice pc_task). Uses the existing write_file / open_path steps — no new ROSE.exe needed.
 - Dec 4 2026 12:22 AM (owner: GF MODE still said স্যার): the chat-history label for his own lines was "স্যার:" (memoryEngine.ts) and ROSE copied it → now "User:" / "ROSE:". canDo.ts and premiumBenefits.ts no longer list স্যার; they point to HOW TO CALL THIS USER. Each mode talks only its own way; sweet names only in GF / Companion; the extra Maya tone stays only for the admin.
 - Dec 4 2026 12:29 AM: the owner's "12 PERSONALITY MODES" sheet is now MODE_SHEET in prompts.ts (first word, how to call, greeting, behaviour for all 12 modes; স্যার/ম্যাডাম only in Professional, জান/বেবি only in GF, বস only in Funny/Developer/Hungry/Nautanki; serious talk makes Funny/Nautanki serious; Emotion Level sets the feeling; never the same greeting twice; the user's own wish for a name wins).
+
+## PC WHATSAPP TO A NUMBER (LOCKED, owner Dec 4 2026 9:39 AM — free, no paid API)
+- src/lib/pcWhatsApp.ts: "০১৭… নম্বরে হোয়াটসঅ্যাপে মেসেজ দাও: …" on the PC → ROSE reads back the number + exact text and asks "পাঠাবো?" → only after YES opens web.whatsapp.com/send?phone=880…&text=…, waits for the chat, presses Enter once. Not on WhatsApp / not logged in to WhatsApp Web → says so.
+- Phone already does this (RoseBridge.whatsapp + ROSE Access presses Send).
+- pcRoute pending now has kind 'doc' / 'wa' so each YES re-runs the right job.
+- Messenger cannot be messaged by phone number (Facebook allows only a name / username); Messenger by name stays the screen agent / Android AppFinder.

@@ -1,6 +1,7 @@
 import { clickByLooking } from './pcVision';
 import { runPcFiles, FILE_WORDS, FILE_ACT } from './pcFiles';
 import { isDocJob, runPcDoc } from './pcDocs';
+import { isWaJob, runPcWhatsApp } from './pcWhatsApp';
 import { lastReply } from './lastReply';
 /**
  * LOCKED (owner MD YOUSUF KHAN OK, Dec 2 2026 19:32): PC "see → think → act" agent (idea from Microsoft UFO /
@@ -135,6 +136,12 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
     const pc = await onlinePc();
     if (!pc) return { ok: false, instruction: 'Say ROSE is not running on his PC right now; he should open the ROSE app on the computer (or the ROSE Helper).' };
     const yes = args?.confirmed === true;
+    // Dec 4 2026 9:45 AM (owner): WhatsApp message to a number from the PC — exact text read back, sent only after his YES
+    if (isWaJob(task)) {
+      const w = await runPcWhatsApp(task, yes);
+      if (w.needs_yes) return { ok: false, needs_yes: true, question: w.question, instruction: 'Read him the number and the exact message in one short Bengali line and ask "পাঠাবো?"; call pc_task again with the SAME task and confirmed=true only if he says yes.' };
+      return { ok: w.ok, result: w.result, instruction: 'Say the result in one short Bengali line.' };
+    }
     // Dec 4 2026 12:12 AM (owner): CV / bill / letter → one finished Word or Notepad document (pcDocs.ts), no clicking
     if (isDocJob(task)) {
       const d = await runPcDoc(task, yes);

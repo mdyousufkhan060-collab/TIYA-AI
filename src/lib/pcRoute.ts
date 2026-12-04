@@ -12,6 +12,7 @@ import { runPcAgent, profileAsk, clearProfileAsk, pcStep } from './pcAgent';
 import { bestProfile } from './profileMatch';
 import { runPcFiles, FILE_WORDS, FILE_ACT } from './pcFiles';
 import { isDocJob, runPcDoc } from './pcDocs';
+import { isWaJob, runPcWhatsApp } from './pcWhatsApp';
 import { runPhoneFiles, phoneFilesReady } from './phoneFiles';
 import { capturePcShot } from './pcShot';
 import { afterPcJob, isMediaJob, pcBack, pcMediaKnown, pcMediaNext, pcMediaPause, pcMediaResume, pcMediaPlaying } from './pcBubble';
@@ -22,7 +23,7 @@ const NOT_PC = /ফোনে|মোবাইলে|কল দাও|কল ক�
 const MULTI = /(খুলে|খোলার পর|ওপেন করে|open .* and|তারপর|এরপর|then)/i;
 
 let pcCache: { at: number; on: boolean } = { at: 0, on: false };
-let pending: { cmd: string; single: boolean; at: number; file?: boolean; phone?: boolean } | null = null;
+let pending: { cmd: string; single: boolean; at: number; file?: boolean; phone?: boolean; kind?: 'doc' | 'wa' } | null = null;
 // Dec 3 2026 (owner): "কোন Gmail-এ চালাব?" — the job waits here until he names one of the profiles
 let choice: { cmd: string; options: string[]; at: number } | null = null;
 // a named waz / song / video to PLAY needs the agent (search → open → play), never only "open YouTube"
@@ -59,6 +60,9 @@ async function routePcInner(message: string): Promise<string | null> {
     // his YES (or NO) to the PC job ROSE just asked about (within 2 minutes)
     if (pending && Date.now() - pending.at < 120000 && YES.test(m)) {
       const p = pending; pending = null;
+      // Dec 4 2026 9:45 AM: document overwrite and WhatsApp send have their own YES runs
+      if (p.kind === 'doc') { const d = await runPcDoc(p.cmd, true); return d.ok ? `${d.result} ✅` : `পিসিতে কাজটা হয়নি: ${d.result}`; }
+      if (p.kind === 'wa') { const w = await runPcWhatsApp(p.cmd, true); return w.ok ? `${w.result} ✅` : w.result; }
       if (p.phone) { const f = await runPhoneFiles(p.cmd, true); return f.ok ? `${f.result} ✅` : `ফোনে কাজটা হয়নি: ${f.result}`; }
       if (p.file) { const f = await runPcFiles(p.cmd, true); return f.ok ? `${f.result} ✅` : `পিসিতে কাজটা হয়নি: ${f.result || 'আবার বলুন'}`; }
       const r: any = p.single ? await runPcTool({ command: p.cmd, confirmed: true }) : await runPcAgent({ task: p.cmd, confirmed: true });
@@ -109,10 +113,16 @@ async function routePcInner(message: string): Promise<string | null> {
       if (f.needs_yes) { pending = { cmd: m, single: false, at: Date.now(), phone: true }; return f.result; }
       return f.ok ? `${f.result} ✅` : `ফোনে কাজটা হয়নি: ${f.result}`;
     }
+    // Dec 4 2026 9:45 AM (owner): WhatsApp message to a number from the PC (pcWhatsApp.ts) — always asks YES with the exact text first
+    if (m.length <= 1500 && isWaJob(m) && !NOT_PC.test(m) && (inRoseDesktop() || PC_WORD.test(m)) && (await pcOnline())) {
+      const w = await runPcWhatsApp(m);
+      if (w.needs_yes) { pending = { cmd: m, single: false, at: Date.now(), kind: 'wa' }; return w.question || 'পাঠাবো?'; }
+      return w.ok ? `${w.result} ✅` : w.result;
+    }
     // Dec 4 2026 12:12 AM (owner): "সিভি লিখে দাও / বিল তৈরি করো" on the PC → a whole Word / Notepad document at once (pcDocs.ts)
     if (m.length <= 1500 && isDocJob(m) && !NOT_PC.test(m) && (inRoseDesktop() || PC_WORD.test(m)) && (await pcOnline())) {
       const d = await runPcDoc(m);
-      if (d.needs_yes) { pending = { cmd: m, single: false, at: Date.now(), file: true }; return d.question || 'আগের ফাইলটা বদলে দেব?'; }
+      if (d.needs_yes) { pending = { cmd: m, single: false, at: Date.now(), kind: 'doc' }; return d.question || 'আগের ফাইলটা বদলে দেব?'; }
       return d.ok ? `${d.result} ✅` : `পিসিতে কাজটা হয়নি: ${d.result}`;
     }
     if (!m || m.length > 300 || NOT_PC.test(m) || !JOB.test(m)) return null;
