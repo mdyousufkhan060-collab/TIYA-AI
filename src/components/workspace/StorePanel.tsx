@@ -15,7 +15,8 @@ import { applyAdminStudio, type AdminStudio } from '../../lib/adminStudio';
 import { StorePolicies } from './StorePolicies';
 import { SizeKg, VideoLinks } from './ProductVideosSizes';
 import { OfferBannersBox } from './OfferBannersBox';
-import { AdminMenuBar, AdminMenuHead, AdminMenuSearch, AdminMenuShop, MENU_BG, menuBtn } from './AdminMenuBars';
+import { AdminMenuBar, AdminMenuHead, AdminMenuSearch, AdminMenuShop, menuBtn } from './AdminMenuBars';
+import { AdminNav, type NavGroup, type NavItem } from '../admin/AdminNav';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ChevronRight, ExternalLink, Loader2, Menu, Moon, Plus, Sun, Trash2, X } from 'lucide-react';
 import { ShopPlanPage } from '../premium/MyPlans';
@@ -1868,10 +1869,33 @@ const AdminFrame: React.FC<{
     <AdminMenuBar key={k} n={bars.findIndex((b) => b[1] === k) + 1} icon={icon} title={nice(title)} color={color} tag={value}
       on={current === k || (current === 'home' && k === 'dashboard')} onClick={() => pick(k)} testId={`store-${k}`} />
   );
-  const grouped = [...GROUPS, ['MORE', bars.map((b) => b[1]).filter((k) => !known.has(k))] as [string, string[]]].map(([h, ks]) => {
-    const list = ks.map((k) => bars.find((b) => b[1] === k)).filter((b): b is [boolean, string, string, string, string, string] => !!b && match(b[2]));
-    return list.length ? <React.Fragment key={h || 'top'}>{h && <AdminMenuHead title={h} />}{list.map(row)}</React.Fragment> : null;
-  });
+  void row; void AdminMenuHead;
+  // 🔒 Dec 4 2026 12:19 (owner OK): the shop admin ☰ menu uses the SAME bars as ROSE and the admin (AdminNav.tsx) —
+  // full-width bars of one size, logo · small number · name + small line; a group opens its bars one under another
+  // (1.1, 1.2 …); soft navy in dark, warm paper in light. Same in the ROSE admin, customers' admin and the demos.
+  const GROUP_LOOK: Record<string, [string, string, string]> = {
+    'ORDER MANAGEMENT': ['🛒', '#3a9fc4', 'Orders'], 'PRODUCT MANAGEMENT': ['📦', '#3fae7a', 'Products'], WEBSITE: ['🌐', '#c07ad6', 'Website'],
+    'MONEY & DELIVERY': ['💳', '#e3a857', 'Money & delivery'], TEAM: ['👥', '#6b8cf0', 'Team'], MORE: ['➕', '#8b9bb4', 'More'],
+  };
+  const toItem = (b: [boolean, string, string, string, string, string]): NavItem => ({ v: b[1], ic: b[3], t: nice(b[2]), s: b[5] || undefined });
+  const navGroups: NavGroup[] = q.trim()
+    ? bars.filter((b) => match(b[2])).map((b) => ({ k: b[1], go: b[1], t: nice(b[2]), s: b[5] || undefined, ic: b[3], c: b[4], items: [] }))
+    : [
+      ...[...GROUPS, ['MORE', bars.map((b) => b[1]).filter((k) => !known.has(k))] as [string, string[]]].flatMap(([h, ks]): NavGroup[] => {
+        const list = ks.map((k) => bars.find((b) => b[1] === k)).filter((b): b is [boolean, string, string, string, string, string] => !!b);
+        if (!list.length) return [];
+        if (!h) return list.map((b) => ({ k: b[1], go: b[1], t: nice(b[2]), s: b[5] || 'today', ic: b[3], c: '#8b7be8', items: [] }));
+        const [ic, c, t] = GROUP_LOOK[h] || ['•', '#8b9bb4', nice(h)];
+        return [{ k: h, t, ic, c, items: list.map(toItem) }];
+      }),
+      { k: 'HELP', t: 'Help & design', ic: '🎧', c: '#4fb39a', items: [
+        { v: 'askrose', ic: '🎨', t: 'Ask ROSE', s: 'change my website design' },
+        { v: 'support', ic: '🎧', t: 'Support', s: 'help · plans' },
+      ] },
+    ];
+  const grouped = (
+    <AdminNav groups={navGroups} active={current === 'home' ? 'dashboard' : current} light={light} onGo={pick} label="" storeKey={`shop:${store.id}`} />
+  );
   const side = (
     <>
             <AdminMenuShop name={store.name} addr={siteA.custom_domain && siteA.domain_ready ? siteA.custom_domain : `${store.slug}.myrosebd.com`} live={!!(store as Store & { published?: boolean }).published} />
@@ -1890,9 +1914,8 @@ const AdminFrame: React.FC<{
             )}
             <AdminMenuSearch value={q} onChange={setQ} />
             {grouped}
-            <AdminMenuHead title="HELP" />
             {extra}
-            {endBars}
+            {void endBars}
             <button type="button" onClick={() => pick('plan')} style={{ ...menuBtn, height: 'auto', flexDirection: 'column', padding: '10px 8px', borderLeft: '4px solid #059669' }}>
               <span style={{ fontSize: 18 }}>👑</span>
               <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--mb-tx, #fff)' }}>Upgrade to Pro</span>
@@ -1941,7 +1964,7 @@ const AdminFrame: React.FC<{
       </div>
       {open && (
         <div className="fixed inset-0 z-[70] flex lg:hidden">
-          <div className="flex h-full w-[82%] max-w-[320px] flex-col overflow-y-auto border-r border-[#1f2740] p-2.5" style={{ background: MENU_BG }}>
+          <div className="flex h-full w-[82%] max-w-[320px] flex-col overflow-y-auto border-r border-[#1f2740] p-2.5" style={{ background: light ? '#f4f1ea' : '#121826' }}>
             <div className="mb-2 flex items-center justify-between">
               {/* ☰ menu top: ROSE's own logo and name (the top bar keeps the shop's logo and name) */}
               {shopCard}
@@ -1955,7 +1978,7 @@ const AdminFrame: React.FC<{
       {roseOpen && <AskRosePanel store={store} onClose={() => setRoseOpen(false)} />}
       <div className="flex min-h-0 flex-1">
         {/* computer: the bars stay open on the left */}
-        <aside className={`${sideOn ? 'lg:flex' : ''} hidden w-[270px] shrink-0 flex-col overflow-y-auto border-r border-[#1f2740] p-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`} style={{ background: MENU_BG }}><div className="mb-2 flex">{shopCard}</div>{side}</aside>
+        <aside className={`${sideOn ? 'lg:flex' : ''} hidden w-[270px] shrink-0 flex-col overflow-y-auto border-r border-[#1f2740] p-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`} style={{ background: light ? '#f4f1ea' : '#121826' }}><div className="mb-2 flex">{shopCard}</div>{side}</aside>
         <div className="adm-body min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#05070B] px-3 pt-3 pb-24 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:px-8 lg:pt-6 lg:pb-24">{/* Dec 2 2026 (owner): room at the bottom so the last box is never hidden under the demo bar */}
           <div className="mx-auto w-full max-w-[1200px]">{children}</div>
         </div>

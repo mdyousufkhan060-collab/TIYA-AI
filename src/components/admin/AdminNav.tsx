@@ -11,7 +11,8 @@ import React, { useEffect, useState } from 'react';
 import { ChevronDown, ChevronRight, ChevronUp } from 'lucide-react';
 
 export type NavItem = { v: string; ic?: string; t: string; s?: string; badge?: number; onClick?: () => void };
-export type NavGroup = { k: string; t: string; ic: string; c: string; items: NavItem[] };
+/** go: a bar that opens a page by itself (no bars inside); s: small line under its name */
+export type NavGroup = { k: string; t: string; ic: string; c: string; items: NavItem[]; go?: string; s?: string };
 
 export function adminGroups(b: { pay: number; yearly: number; reports: number; health?: string }): NavGroup[] {
   return [
@@ -77,12 +78,18 @@ export const AdminNav: React.FC<{
   light: boolean;
   onGo: (v: string) => void;
   top?: React.ReactNode;
-}> = ({ groups, active, light, onGo, top }) => {
-  const [open, setOpenRaw] = useState<string>(() => { try { return sessionStorage.getItem(KEY) || ''; } catch { return ''; } });
-  const setOpen = (k: string) => { setOpenRaw(k); try { sessionStorage.setItem(KEY, k); } catch { /* ignore */ } };
+  /** the small heading over the bars (default "ADMIN · n PARTS"); '' hides it */
+  label?: string;
+  /** remember the open part / last bar under these names (each panel its own) */
+  storeKey?: string;
+}> = ({ groups, active, light, onGo, top, label, storeKey = '' }) => {
+  const OK = KEY + storeKey;
+  const [open, setOpenRaw] = useState<string>(() => { try { return sessionStorage.getItem(OK) || ''; } catch { return ''; } });
+  const setOpen = (k: string) => { setOpenRaw(k); try { sessionStorage.setItem(OK, k); } catch { /* ignore */ } };
   // the last page you opened stays marked after Back (this visit)
-  const [last, setLastRaw] = useState(() => { try { return sessionStorage.getItem('rose_admin_last') || ''; } catch { return ''; } });
-  const go = (i: NavItem) => { setLastRaw(i.v); try { sessionStorage.setItem('rose_admin_last', i.v); } catch { /* ignore */ } if (i.onClick) i.onClick(); else onGo(i.v); };
+  const LK = 'rose_admin_last' + storeKey;
+  const [last, setLastRaw] = useState(() => { try { return sessionStorage.getItem(LK) || ''; } catch { return ''; } });
+  const go = (i: NavItem) => { setLastRaw(i.v); try { sessionStorage.setItem(LK, i.v); } catch { /* ignore */ } if (i.onClick) i.onClick(); else onGo(i.v); };
   const cur = active || last;
   // the part that holds the open page stays open
   useEffect(() => {
@@ -115,8 +122,12 @@ export const AdminNav: React.FC<{
   return (
     <div className="space-y-2" style={{ color: P.text }} data-testid="admin-nav">
       {top}
-      <p className="px-1 pt-1 text-[11px] font-extrabold tracking-[0.14em]" style={{ color: P.sub }}>ADMIN · {groups.length} PARTS</p>
+      {label !== '' && <p className="px-1 pt-1 text-[11px] font-extrabold tracking-[0.14em]" style={{ color: P.sub }}>{label ?? `ADMIN · ${groups.length} PARTS`}</p>}
       {groups.map((g, gi) => {
+        if (g.go) {
+          const item: NavItem = { v: g.go, t: g.t, s: g.s, ic: g.ic };
+          return <React.Fragment key={g.k}>{bar(g.k, g.c, g.ic, String(gi + 1).padStart(2, '0'), g.t, g.s, <ChevronRight size={16} style={{ color: P.sub }} />, () => go(item), cur === g.go, `admin-go-${g.go}`)}</React.Fragment>;
+        }
         const isOpen = open === g.k;
         const waits = g.items.reduce((a, i) => a + (i.badge || 0), 0);
         return (
