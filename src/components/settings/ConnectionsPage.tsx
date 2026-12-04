@@ -122,8 +122,7 @@ export const ConnectionsPage: React.FC<ConnectionsPageProps> = ({
         {(() => {
           const ownKey = Boolean(settings.apiKey.trim() || (settings.providerConnections?.groq?.apiKey || '').trim());
           const prem = isProfilePremium(profile);
-          const textLeft = Math.max(0, profile?.premium_text_left ?? 0);
-          const voiceLeft = Math.max(0, profile?.premium_voice_left ?? 0);
+          const tokensLeft = Math.max(0, Number((profile as { premium_tokens?: number } | null)?.premium_tokens ?? 0));
           // Dec 1 (owner): say what really answers. Own key + server OFF = only the free key; own key + server ON =
           // the free key first, the server as backup; no own key = admin / Premium as before.
           const server = isServerAllowed();
@@ -145,24 +144,19 @@ export const ConnectionsPage: React.FC<ConnectionsPageProps> = ({
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-extrabold tracking-wider text-amber-200">1 · ROSE PREMIUM</p>
-                    <p className="text-[10.5px] text-slate-400">No API key needed. Uses ROSE credits.</p>
+                    <p className="text-[10.5px] text-slate-400">No API key needed. Uses ROSE tokens.</p>
                   </div>
                   <span className={`rounded-[3px] px-2 py-0.5 text-[9.5px] font-bold ${prem || isAdmin ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-slate-300'}`}>
                     {isAdmin ? 'ADMIN' : prem ? 'ACTIVE' : 'OFF'}
                   </span>
                 </div>
-                <div className="mt-2.5 grid grid-cols-2 gap-1.5">
-                  <div className="rounded-[3px] bg-black/30 px-2.5 py-2">
-                    <p className="flex items-center gap-1 text-[9.5px] font-bold tracking-wider text-slate-400"><Type className="h-3 w-3" /> TEXT CREDITS</p>
-                    <p className={`font-mono text-lg font-bold ${textLeft > 0 || isAdmin ? 'text-white' : 'text-rose-300'}`}>{isAdmin ? '∞' : textLeft}</p>
-                  </div>
-                  <div className="rounded-[3px] bg-black/30 px-2.5 py-2">
-                    <p className="flex items-center gap-1 text-[9.5px] font-bold tracking-wider text-slate-400"><Mic className="h-3 w-3" /> VOICE CREDITS</p>
-                    <p className={`font-mono text-lg font-bold ${voiceLeft > 0 || isAdmin ? 'text-white' : 'text-rose-300'}`}>{isAdmin ? '∞' : voiceLeft}</p>
-                  </div>
+                {/* 🔒 Dec 4 2026 12:11 (owner OK): one balance — ROSE tokens for voice + typing */}
+                <div className="mt-2.5 rounded-[3px] bg-black/30 px-2.5 py-2">
+                  <p className="flex items-center gap-1 text-[9.5px] font-bold tracking-wider text-slate-400"><Mic className="h-3 w-3" /> <Type className="h-3 w-3" /> ROSE TOKENS</p>
+                  <p className={`font-mono text-lg font-bold ${tokensLeft > 0 || isAdmin ? 'text-white' : 'text-rose-300'}`}>{isAdmin ? '∞' : tokensLeft.toLocaleString('en-IN')}</p>
                 </div>
                 <p className="mt-2 text-[10.5px] leading-snug text-slate-400">
-                  1 typed reply = 1 text credit. 1 voice reply = 1 voice credit. If one runs out, the other still works.
+                  One balance for talking and typing. Talking uses more tokens than typing.
                 </p>
                 {!isAdmin && onOpenPremium && (
                   <button

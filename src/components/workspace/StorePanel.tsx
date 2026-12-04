@@ -2309,7 +2309,7 @@ const CouponsTab: React.FC<{ store: Store }> = ({ store }) => {
 
 // ---------------------------------------------------------------- my details (WORKSPACE: second bar for website owners and staff)
 // ---------------------------------------------------------------- plans: ROSE plan + website plan (MY DETAILS and the ROSE admin support lookup)
-type RosePlan = { plan?: string; paid_until?: string | null; voice_left?: number; text_left?: number; daily_limit?: number; last_plan?: string | null } | null;
+type RosePlan = { plan?: string; paid_until?: string | null; voice_left?: number; text_left?: number; tokens?: number; daily_limit?: number; last_plan?: string | null } | null;
 type WebPlan = { plan: string; months?: number; starts_at?: string; ends_at?: string; trial_used?: boolean; amount?: number; products_limit?: number; staff_limit?: number; storage_gb?: number } | null;
 const dayOf = (d?: string | null) => (d ? new Date(d).toLocaleDateString('en-GB') : '—');
 const daysLeft = (d?: string | null) => (d ? Math.ceil((new Date(d).getTime() - Date.now()) / 864e5) : null);
@@ -2345,8 +2345,8 @@ export const PlansCard: React.FC<{ rose: RosePlan; web: WebPlan }> = ({ rose, we
           <PLine k="Plan" v={rose.last_plan || (rose.plan ? rose.plan.toUpperCase() : 'FREE')} />
           <PLine k="Ends" v={dayOf(rose.paid_until)} />
           {rose.paid_until && <LeftLine end={rose.paid_until} />}
-          <PLine k="Voice left" v={rose.voice_left ?? 0} />
-          <PLine k="Chat left" v={rose.text_left ?? 0} />
+          {/* Dec 4 2026 12:11 (owner OK): one balance — ROSE tokens */}
+          <PLine k="ROSE tokens left" v={Number(rose.tokens ?? 0).toLocaleString('en-IN')} />
         </>
       ) : <p className="text-[12px] text-slate-400">Free ROSE.</p>}
     </div>

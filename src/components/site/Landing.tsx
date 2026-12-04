@@ -79,6 +79,7 @@ interface Plan {
   months: number;
   voice_credits: number;
   text_credits: number;
+  tokens?: number | null;
 }
 
 const LandingVideos: React.FC = () => {
@@ -121,7 +122,7 @@ export const Landing: React.FC = () => {
     document.title = 'ROSE – Bangla Voice AI Assistant';
     void supabase
       .from('premium_plans')
-      .select('id,name,price_bdt,months,voice_credits,text_credits')
+      .select('id,name,price_bdt,months,voice_credits,text_credits,tokens')
       .eq('is_active', true)
       .order('sort')
       .then(({ data }) => setPlans((data as Plan[]) || []));
@@ -375,7 +376,9 @@ export const Landing: React.FC = () => {
         <p className="text-xs font-bold tracking-[0.3em] text-pink-300">PRICING</p>
         <h2 className="mt-2 text-3xl font-extrabold md:text-4xl">Start free. Go Premium anytime.</h2>
         {(() => {
-          const isPack = (p: Plan) => Number(p.text_credits) === 0 || Number(p.voice_credits) === 0;
+          // 🔒 Dec 4 2026 12:11 (owner OK): plans show ROSE tokens (one balance for voice + typing); top-ups are the packs
+          const tok = (p: Plan) => Number(p.tokens ?? (Number(p.voice_credits) * 80 + Number(p.text_credits) * 3)) || 0;
+          const isPack = (p: Plan) => /top-up/i.test(String(p.name)) || Number(p.text_credits) === 0 || Number(p.voice_credits) === 0;
           const main = plans.filter((p) => !isPack(p));
           const packs = plans.filter(isPack);
           const selected = pick ?? (main[1]?.id || main[0]?.id || 'free');
@@ -394,7 +397,7 @@ export const Landing: React.FC = () => {
               name: String(p.name).toUpperCase(),
               price: Number(p.price_bdt),
               per: p.months > 1 ? `/ ${p.months} months` : '/ month',
-              lines: [`${n(p.text_credits)} text replies`, `${n(p.voice_credits)} voice replies`, 'No API key needed'],
+              lines: [`${n(tok(p))} ROSE tokens`, 'Talk + type from one balance', 'No API key needed'],
               href: `${APP_URL}?buy=${p.id}`,
             })),
           ];
@@ -455,7 +458,7 @@ export const Landing: React.FC = () => {
                         <span>
                           <span className="block text-sm font-extrabold tracking-wider">{String(p.name).toUpperCase()}</span>
                           <span className="block text-xs text-slate-400">
-                            {Number(p.text_credits) > 0 ? `${n(p.text_credits)} text replies` : `${n(p.voice_credits)} voice replies`}
+                            {`${n(tok(p))} ROSE tokens`}
                           </span>
                         </span>
                         <span className="text-xl font-extrabold">৳{n(Number(p.price_bdt))}</span>

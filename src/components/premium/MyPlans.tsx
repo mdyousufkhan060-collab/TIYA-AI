@@ -13,7 +13,10 @@ import { YearlyPremiumCard } from './YearlyPremiumCard';
 import { STORE_PLANS, STORE_TOTALS, type StorePlanId } from '../../utils/storePlans';
 
 type Access = { plan: string; months: number; ends_at: string; amount?: number | null } | null;
-type Pack = { id: string; name: string; price_bdt: number; months: number; voice_credits: number; text_credits: number };
+type Pack = { id: string; name: string; price_bdt: number; months: number; voice_credits: number; text_credits: number; tokens?: number | null };
+// 🔒 Dec 4 2026 12:11 (owner OK): one balance — ROSE tokens (voice 80 a minute, text 3 a reply)
+const packTokens = (p: Pack) => Number(p.tokens ?? (p.voice_credits * 80 + p.text_credits * 3)) || 0;
+const tk2 = (n: number) => Math.round(n).toLocaleString('en-IN');
 
 const day = (d?: string | null) => (d ? new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—');
 const live = (d?: string | null) => Boolean(d && new Date(d).getTime() > Date.now());
@@ -136,7 +139,7 @@ export const WebsitePlanBox: React.FC<{ web: Access; bkash: string; totals: Reco
 };
 
 
-export const MyPlans: React.FC<{ email?: string | null; isAdmin?: boolean; profile: { paid_until?: string | null; premium_voice_left?: number | null; premium_text_left?: number | null } | null; onChanged?: () => void }> = ({ isAdmin = false, profile, onChanged }) => {
+export const MyPlans: React.FC<{ email?: string | null; isAdmin?: boolean; profile: { paid_until?: string | null; premium_voice_left?: number | null; premium_text_left?: number | null; premium_tokens?: number | null } | null; onChanged?: () => void }> = ({ isAdmin = false, profile, onChanged }) => {
   const [web, setWeb] = useState<Access>(null);
   const [year, setYear] = useState<{ active?: boolean; status?: string; ends_at?: string; days_left?: number } | null>(null);
   const [bkash, setBkash] = useState('');
@@ -148,7 +151,7 @@ export const MyPlans: React.FC<{ email?: string | null; isAdmin?: boolean; profi
       supabase.rpc('my_website_access'),
       supabase.rpc('app_yearly_info'),
       supabase.rpc('get_payment_info'),
-      supabase.from('premium_plans').select('id,name,price_bdt,months,voice_credits,text_credits').eq('is_active', true).order('sort'),
+      supabase.from('premium_plans').select('id,name,price_bdt,months,voice_credits,text_credits,tokens').eq('is_active', true).order('sort'),
       supabase.from('store_plan_totals').select('plan,months,price'),
       supabase.from('store_plan_prices').select('plan,monthly').eq('plan', 'lifetime').maybeSingle(),
     ]);
@@ -167,7 +170,8 @@ export const MyPlans: React.FC<{ email?: string | null; isAdmin?: boolean; profi
   const [pick, setPick] = useState<Pack | null>(null);
   const [cBusy, setCBusy] = useState(false);
   const [cMsg, setCMsg] = useState('');
-  const aiOn = live(profile?.paid_until) || (profile?.premium_voice_left || 0) + (profile?.premium_text_left || 0) > 0;
+  const myTokens = Number(profile?.premium_tokens ?? 0);
+  const aiOn = live(profile?.paid_until) || myTokens > 0;
   const payCredits = async (sender: string, trx: string) => {
     if (!pick) return;
     setCBusy(true);
@@ -198,21 +202,21 @@ export const MyPlans: React.FC<{ email?: string | null; isAdmin?: boolean; profi
         <WebsitePlanBox web={web} bkash={bkash} totals={totals} lifePrice={lifePrice} onPaid={() => { void load(); onChanged?.(); }} />
       </Bar>
 
-      {/* 3 · AI CREDITS */}
-      <Bar icon={<Sparkles className="h-6 w-6" />} color="#7c3aed" testId="myplan-credits" title="AI CREDITS"
+      {/* 3 · ROSE TOKENS (Dec 4 2026 12:11, owner OK) */}
+      <Bar icon={<Sparkles className="h-6 w-6" />} color="#7c3aed" testId="myplan-credits" title="ROSE TOKENS"
         chip={isAdmin ? 'ADMIN' : aiOn ? `PREMIUM${live(profile?.paid_until) ? ` · ${daysLeft(profile?.paid_until)} DAYS LEFT` : ''}` : 'FREE KEY'}
         chipOn={isAdmin || aiOn}
-        info={aiOn ? `${profile?.premium_voice_left ?? 0} voice + ${profile?.premium_text_left ?? 0} text left` : 'uses your own free Gemini / Groq key'}>
+        info={aiOn ? `${tk2(myTokens)} tokens left · voice + typing` : 'uses your own free Gemini / Groq key'}>
         <div className="flex flex-wrap gap-1.5">
           {packs.map((p) => (
             <button key={p.id} type="button" onClick={() => setPick(pick?.id === p.id ? null : p)} className={chip(pick?.id === p.id)}>
-              {p.name} · {p.price_bdt} Tk
+              {p.name} · {tk2(packTokens(p))} tokens · {p.price_bdt} Tk
             </button>
           ))}
         </div>
         {pick && (
           <>
-            <Line k="CREDITS" v={`${profile?.premium_voice_left ?? 0} voice · ${profile?.premium_text_left ?? 0} text`} to={`${(profile?.premium_voice_left ?? 0) + pick.voice_credits} voice · ${(profile?.premium_text_left ?? 0) + pick.text_credits} text`} />
+            <Line k="TOKENS" v={tk2(myTokens)} to={tk2(myTokens + packTokens(pick))} />
             <Line k="VALID" v={live(profile?.paid_until) ? day(profile?.paid_until) : '—'} to={`${pick.months} month${pick.months > 1 ? 's' : ''}`} />
             <PayBkash amount={pick.price_bdt} number={bkash} busy={cBusy} onSend={(s, t) => void payCredits(s, t)} msg={cMsg} />
           </>

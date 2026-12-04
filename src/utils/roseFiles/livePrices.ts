@@ -4,16 +4,16 @@ import { supabase } from '../../lib/supabase';
  * LIVE PRICES for ROSE's files: read from the database (admin 04 PLANS & PRICES > 4.1 AI CREDIT PACKAGES and 04 PLANS & PRICES > 4.2 WEBSITE PLANS & ACCESS),
  * so when the admin changes a price, ROSE's files say the new price by themselves. Refreshed every 10 minutes.
  */
-export type PremiumRow = { name: string; price: number; months: number; text: number; voice: number };
+export type PremiumRow = { name: string; price: number; months: number; text: number; voice: number; tokens?: number };
 export type LivePrices = { premium: PremiumRow[]; store: Record<string, number> };
 
 const DEFAULTS: LivePrices = {
   premium: [
-    { name: 'Basic', price: 249, months: 1, text: 500, voice: 80 },
-    { name: 'Pro', price: 599, months: 1, text: 1200, voice: 200 },
-    { name: 'Premium', price: 1199, months: 1, text: 2500, voice: 400 },
-    { name: 'Text Pack', price: 79, months: 1, text: 250, voice: 0 },
-    { name: 'Voice Pack', price: 99, months: 1, text: 0, voice: 90 },
+    { name: 'Basic', price: 249, months: 1, text: 0, voice: 0, tokens: 2500 },
+    { name: 'Pro', price: 599, months: 1, text: 0, voice: 0, tokens: 6000 },
+    { name: 'Premium', price: 1199, months: 1, text: 0, voice: 0, tokens: 12000 },
+    { name: 'Mini top-up', price: 79, months: 1, text: 0, voice: 0, tokens: 790 },
+    { name: 'Top-up', price: 99, months: 1, text: 0, voice: 0, tokens: 1000 },
   ],
   store: {
     starter: 1500, pro: 1999, business: 3000, lifetime: 26000,
@@ -30,12 +30,12 @@ export async function refreshLivePrices(): Promise<void> {
   loading = (async () => {
     try {
       const [p, s, t] = await Promise.all([
-        supabase.from('premium_plans').select('name,price_bdt,months,text_credits,voice_credits,is_active,sort').eq('is_active', true).order('sort'),
+        supabase.from('premium_plans').select('name,price_bdt,months,text_credits,voice_credits,tokens,is_active,sort').eq('is_active', true).order('sort'),
         supabase.from('store_plan_prices').select('plan,monthly'),
         supabase.from('store_plan_totals').select('plan,months,price'),
       ]);
       const prem = ((p.data as Array<Record<string, unknown>>) || []).map((r) => ({
-        name: String(r.name), price: Number(r.price_bdt), months: Number(r.months) || 1, text: Number(r.text_credits) || 0, voice: Number(r.voice_credits) || 0,
+        name: String(r.name), price: Number(r.price_bdt), months: Number(r.months) || 1, text: Number(r.text_credits) || 0, voice: Number(r.voice_credits) || 0, tokens: r.tokens == null ? undefined : Number(r.tokens),
       }));
       const store: Record<string, number> = { ...DEFAULTS.store };
       for (const r of (s.data as Array<{ plan: string; monthly: number }>) || []) store[r.plan] = Number(r.monthly);

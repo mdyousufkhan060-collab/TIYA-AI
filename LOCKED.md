@@ -464,3 +464,8 @@ Each feature lives in its own file, so changing one never breaks another.
 - Voice price: 1 voice minute = ৳ 8 (VOICE_RATE_TK). Plans (same prices): Voice Pack 12 · Basic 30 · Pro 75 · Premium 150 minutes (premium_plans). Old balances unchanged.
 - Real fast-voice cost: clientApi adds Gemini usageMetadata per talk (server-key only) → rose-live-token action "usage" → api_usage_logs (kind voice_live) → admin_voice_cost() → Admin dashboard "Fast voice cost".
 - Open bar is marked in ROSE and Admin menus: colour glow + thicker line + "● Open"; the bar/part holding it is tinted; the last tapped bar stays marked for the visit.
+
+## Dec 4 2026 12:11 — owner OK: ROSE TOKENS 🔒
+- One balance for voice + text: profiles.premium_tokens (1 token = 10 paisa). premium_consume: voice 80 a minute, text 3 a reply; spent counted in tokens_used_voice / tokens_used_text. Old premium_voice_left / premium_text_left are mirrors (trigger zz_rose_tokens_mirror), older writers are turned into tokens.
+- Giving: admin_grant_tokens (Admin › Customers › Gmail › AI bar › GIVE ROSE TOKENS: packages or custom tokens, price auto = tokens × ৳0.10, shows "if all voice / if all text", spent on voice / text in Tk). Payments use premium_plans.tokens; gifts / old callers convert voice×80 + text×3.
+- Plans: Basic 2,500 · Pro 6,000 · Premium 12,000 · Top-up (99) 1,000 · Mini top-up (79) 790 tokens. Customers never see "minutes" — only tokens (MY PLAN, CONNECTIONS, Premium page, landing, store, ROSE knowledge).

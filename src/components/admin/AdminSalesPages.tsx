@@ -158,6 +158,7 @@ interface Plan {
   months: number;
   voice_credits: number;
   text_credits: number;
+  tokens?: number | null;
   is_active: boolean;
   sort: number;
 }
@@ -211,8 +212,9 @@ export const AdminPlansPage: React.FC = () => {
       name: 'New plan',
       price_bdt: 0,
       months: 1,
-      voice_credits: 100,
-      text_credits: 300,
+      voice_credits: 0,
+      text_credits: 0,
+      tokens: 1000,
       sort: plans.length + 1,
     });
     if (error) setMsg(error.message);
@@ -326,18 +328,19 @@ export const AdminPlansPage: React.FC = () => {
               [
                 ['price_bdt', 'PRICE ৳'],
                 ['months', 'MONTHS'],
-                ['voice_credits', 'VOICE CREDITS (0 = TEXT ONLY PACK)'],
-                ['text_credits', 'TEXT CREDITS (0 = VOICE ONLY PACK)'],
+                ['tokens', 'ROSE TOKENS (voice 80/min · text 3/reply)'],
               ] as const
             ).map(([k, l]) => (
-              <div key={k}>
+              <div key={k} className={k === 'tokens' ? 'col-span-2' : ''}>
                 <span className={label}>{l}</span>
-                <input className={input} type="number" min={0} value={pl[k]} onChange={(e) => setPlan(pl.id, { [k]: Number(e.target.value) } as Partial<Plan>)} />
+                <input className={input} type="number" min={0} value={k === 'tokens' ? Number(pl.tokens ?? pl.voice_credits * 80 + pl.text_credits * 3) : pl[k]} onChange={(e) => setPlan(pl.id, { [k]: Number(e.target.value) } as Partial<Plan>)} />
               </div>
             ))}
           </div>
           {(() => {
-            const cost = Number(pl.text_credits || 0) * ai.rate_text_bdt + Number(pl.voice_credits || 0) * ai.rate_voice_bdt;
+            // 🔒 Dec 4 2026 12:11 (owner OK): ROSE tokens — worst case every token used for fast voice (৳ 6.5 real cost a minute)
+            const tk = Number(pl.tokens ?? Number(pl.voice_credits || 0) * 80 + Number(pl.text_credits || 0) * 3);
+            const cost = (tk / 80) * 6.5;
             const fee = Number(pl.price_bdt || 0) * 0.02;
             const profit = Number(pl.price_bdt || 0) - cost - fee;
             return (

@@ -20,12 +20,18 @@ const TEXT_RATE_TK = 79 / 250; // from the Text Pack (79 Tk = 250 texts)
 type Store = { id: string; name: string; slug: string; domain: string | null; suspended: boolean; published: boolean; logo: string; city: string | null; support_code: string | null };
 type Cust = {
   id: string; email: string; name: string | null; avatar: string | null; mode: string | null; biz_access?: boolean | null; created_at: string; last_seen_at: string | null;
-  blocked: boolean; ai_paused: boolean; voice_left: number; text_left: number; paid_until: string | null; plan: string | null; ai_gemini?: boolean; ai_groq?: boolean;
+  blocked: boolean; ai_paused: boolean; voice_left: number; text_left: number; tokens?: number; used_voice?: number; used_text?: number; paid_until: string | null; plan: string | null; ai_gemini?: boolean; ai_groq?: boolean;
   website: { plan: string; ends_at: string; months: number; starts_at?: string; amount?: number | null; trial_used?: boolean; stores_limit?: number; products_limit?: number; staff_limit?: number } | null; stores: Store[];
   yearly: { status: string | null; ends_at: string | null; source?: string | null } | null;
   business: { name: string | null; logo: string | null; city: string | null } | null;
 };
-type Plan = { name: string; price_bdt: number; months: number; voice_credits: number; text_credits: number };
+type Plan = { name: string; price_bdt: number; months: number; voice_credits: number; text_credits: number; tokens?: number | null };
+/** 🔒 Dec 4 2026 12:11 (owner OK): ONE balance of ROSE tokens. 1 token = 10 paisa; voice 80 a minute, text 3 a reply */
+export const TOKEN_TK = 0.1;
+export const VOICE_TOKENS = 80;
+export const TEXT_TOKENS = 3;
+const planTokens = (p: Plan) => Number(p.tokens ?? (p.voice_credits * VOICE_TOKENS + p.text_credits * TEXT_TOKENS)) || 0;
+const tkn = (n: number) => Math.round(n).toLocaleString('en-IN');
 
 const day = (d?: string | null) => (d ? new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—');
 const live = (d?: string | null) => Boolean(d && new Date(d).getTime() > Date.now());
@@ -52,69 +58,66 @@ const Part: React.FC<{ title: string; info: string; color: string; children?: Re
   </div>
 );
 
-type CreditPrev = { voice: number; text: number; ends: string; price: number } | null;
+type CreditPrev = { tokens: number; ends: string; price: number } | null;
+/** 🔒 Dec 4 2026 12:11 (owner OK): give ROSE tokens — one number for voice + text; the price is tokens × 10 paisa.
+ *  It shows what the tokens are worth in voice (80 a minute) and in text (3 a reply). */
 const GiveCredits: React.FC<{ c: Cust; plans: Plan[]; onDone: () => void; onPreview?: (p: CreditPrev) => void }> = ({ c, plans, onDone, onPreview }) => {
   const [pick, setPick] = useState<string>('custom');
-  const [voice, setVoice] = useState('100');
-  const [text, setText] = useState('0');
+  const [tokens, setTokens] = useState('1000');
   const [months, setMonths] = useState(1);
   const [price, setPrice] = useState('');
   const [touched, setTouched] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
+  const n = Math.max(0, Math.floor(Number(tokens) || 0));
   const auto = useMemo(() => {
     const p = plans.find((x) => x.name + x.months === pick);
     if (p) return Math.round(p.price_bdt);
-    return Math.round((Number(voice) || 0) * VOICE_RATE_TK + (Number(text) || 0) * TEXT_RATE_TK);
-  }, [pick, voice, text, plans]);
+    return Math.round(n * TOKEN_TK);
+  }, [pick, n, plans]);
   useEffect(() => { if (!touched) setPrice(String(auto)); }, [auto, touched]);
   useEffect(() => {
-    const v = Number(voice) || 0;
-    const t = Number(text) || 0;
     if (!onPreview) return;
-    if (!dirty || (!v && !t)) return onPreview(null);
+    if (!dirty || !n) return onPreview(null);
     const e = new Date(live(c.paid_until) ? c.paid_until! : Date.now());
     e.setMonth(e.getMonth() + months);
-    onPreview({ voice: c.voice_left + v, text: c.text_left + t, ends: e.toISOString(), price: Number(price) || 0 });
-  }, [dirty, voice, text, months, price, c.paid_until, c.voice_left, c.text_left, onPreview]);
+    onPreview({ tokens: (c.tokens ?? 0) + n, ends: e.toISOString(), price: Number(price) || 0 });
+  }, [dirty, n, months, price, c.paid_until, c.tokens, onPreview]);
   useEffect(() => () => onPreview?.(null), [onPreview]);
   const choose = (k: string) => {
     setDirty(true);
     setPick(k);
     setTouched(false);
     const p = plans.find((x) => x.name + x.months === k);
-    if (p) { setVoice(String(p.voice_credits)); setText(String(p.text_credits)); setMonths(p.months || 1); }
+    if (p) { setTokens(String(planTokens(p))); setMonths(p.months || 1); }
   };
   const give = async () => {
-    const v = Math.max(0, Math.floor(Number(voice) || 0));
-    const t = Math.max(0, Math.floor(Number(text) || 0));
-    if (!v && !t) return setMsg('Write voice or text credits.');
-    if (!await askYes(`Give ${v} voice + ${t} text (${months} month) to ${c.email} for ${price || 0} Tk?`)) return;
+    if (!n) return setMsg('Write how many tokens.');
+    if (!await askYes(`Give ${tkn(n)} ROSE tokens (${months} month) to ${c.email} for ${price || 0} Tk?`)) return;
     setBusy(true);
     setMsg('');
-    const { error } = await supabase.rpc('admin_grant_premium', { p_user: c.id, p_months: months, p_voice: v, p_text: t, p_amount: Number(price) || 0, p_method: 'Admin', p_trx: null, p_note: pick === 'custom' ? 'CUSTOMERS · custom' : `CUSTOMERS · ${pick}` });
+    const { error } = await supabase.rpc('admin_grant_tokens', { p_user: c.id, p_months: months, p_tokens: n, p_amount: Number(price) || 0, p_note: pick === 'custom' ? 'CUSTOMERS · custom' : `CUSTOMERS · ${pick}` });
     setBusy(false);
     if (error) return setMsg(error.message);
     setMsg('Given.');
     onDone();
   };
   return (
-    <div className="mt-3 space-y-2 rounded-xl bg-violet-50 p-3">
+    <div className="mt-3 space-y-2 rounded-xl bg-violet-50 p-3" data-testid="give-tokens">
+      <p className="text-[11px] font-extrabold tracking-wide text-violet-800">GIVE ROSE TOKENS (voice + text, one balance)</p>
       <div className="flex flex-wrap gap-1.5">
         {plans.map((p) => (
           <button key={p.name + p.months} type="button" onClick={() => choose(p.name + p.months)} className={`rounded-lg border px-2.5 py-1.5 text-[11.5px] font-bold ${pick === p.name + p.months ? 'border-violet-700 bg-violet-700 text-white' : 'border-violet-300 bg-white text-slate-800'}`}>
-            {p.name} · {p.price_bdt} Tk
+            {p.name} · {tkn(planTokens(p))} tokens · {p.price_bdt} Tk
           </button>
         ))}
         <button type="button" onClick={() => choose('custom')} className={`rounded-lg border px-2.5 py-1.5 text-[11.5px] font-bold ${pick === 'custom' ? 'border-violet-700 bg-violet-700 text-white' : 'border-violet-300 bg-white text-slate-800'}`}>Custom</button>
       </div>
-      <div className="grid grid-cols-4 gap-2">
-        {([['VOICE', voice, (x: string) => { setVoice(x); setPick('custom'); setDirty(true); }], ['TEXT', text, (x: string) => { setText(x); setPick('custom'); setDirty(true); }]] as Array<[string, string, (x: string) => void]>).map(([l, v, set]) => (
-          <label key={l} className="text-[10.5px] font-bold text-slate-500">{l}
-            <input inputMode="numeric" value={v} onChange={(e) => set(e.target.value.replace(/\D/g, ''))} className="mt-1 h-10 w-full rounded-lg border border-slate-300 bg-white px-2 text-[13px] font-bold text-slate-900" />
-          </label>
-        ))}
+      <div className="grid grid-cols-3 gap-2">
+        <label className="text-[10.5px] font-bold text-slate-500">TOKENS
+          <input inputMode="numeric" value={tokens} onChange={(e) => { setTokens(e.target.value.replace(/\D/g, '')); setPick('custom'); setDirty(true); }} className="mt-1 h-10 w-full rounded-lg border border-slate-300 bg-white px-2 text-[13px] font-bold text-slate-900" />
+        </label>
         <label className="text-[10.5px] font-bold text-slate-500">MONTHS
           <select value={months} onChange={(e) => { setMonths(Number(e.target.value)); setDirty(true); }} className="mt-1 h-10 w-full rounded-lg border border-slate-300 bg-white px-1 text-[13px] font-bold text-slate-900">
             {[1, 3, 6, 12].map((m) => <option key={m} value={m}>{m}</option>)}
@@ -124,16 +127,19 @@ const GiveCredits: React.FC<{ c: Cust; plans: Plan[]; onDone: () => void; onPrev
           <input inputMode="numeric" value={price} onChange={(e) => { setTouched(true); setPrice(e.target.value.replace(/[^\d.]/g, '')); }} className="mt-1 h-10 w-full rounded-lg border border-emerald-400 bg-emerald-50 px-2 text-[13px] font-extrabold text-emerald-800" />
         </label>
       </div>
-      <p className="text-[11px] text-slate-500">{pick === 'custom' ? `${voice || 0} voice × ${VOICE_RATE_TK.toFixed(2)} Tk + ${text || 0} text × ${TEXT_RATE_TK.toFixed(2)} Tk = ${auto} Tk` : 'Package price'}{touched ? ' · typed by hand' : ''}</p>
+      <div className="grid grid-cols-2 gap-2 text-[11.5px]">
+        <p className="rounded-lg bg-white px-2.5 py-2 text-slate-700">🎙 If all voice: <b>{tkn(n / VOICE_TOKENS)} min</b><span className="block text-[10.5px] text-slate-500">80 tokens = ৳ 8 a minute</span></p>
+        <p className="rounded-lg bg-white px-2.5 py-2 text-slate-700">⌨️ If all text: <b>{tkn(n / TEXT_TOKENS)} replies</b><span className="block text-[10.5px] text-slate-500">3 tokens = ৳ 0.30 a reply</span></p>
+      </div>
+      <p className="text-[11px] text-slate-500">{pick === 'custom' ? `${tkn(n)} tokens × ৳ ${TOKEN_TK.toFixed(2)} = ${auto} Tk` : 'Package price'}{touched ? ' · typed by hand' : ''}</p>
       <div className="flex items-center gap-2">
-        <button type="button" disabled={busy} onClick={() => void give()} className="h-10 rounded-lg bg-violet-700 px-5 text-[12px] font-extrabold text-white disabled:opacity-60">{busy ? 'GIVING…' : 'GIVE'}</button>
+        <button type="button" disabled={busy} onClick={() => void give()} data-testid="give-tokens-btn" className="h-10 rounded-lg bg-violet-700 px-5 text-[12px] font-extrabold text-white disabled:opacity-60">{busy ? 'GIVING…' : 'GIVE TOKENS'}</button>
         {msg && <span className="text-[12px] font-bold text-violet-800">{msg}</span>}
       </div>
     </div>
   );
 };
 
-/** the Gmail's picture; a broken picture falls back to the first letter (Dec 2: some logos did not show) */
 const Avatar: React.FC<{ src: string; letter: string; size?: number }> = ({ src, letter, size = 48 }) => {
   const [bad, setBad] = useState(false);
   if (src && !bad) return <img src={src} alt="" referrerPolicy="no-referrer" onError={() => setBad(true)} style={{ width: size, height: size }} className="shrink-0 rounded-full bg-white object-cover ring-2 ring-slate-200" />;
@@ -290,7 +296,7 @@ const CustomerCard: React.FC<{
   const [delBusy, setDelBusy] = useState(false);
   const logo = c.business?.logo || c.stores[0]?.logo || c.avatar || '';
   const place = c.business?.city || c.stores[0]?.city || '';
-  const credits = live(c.paid_until) || c.voice_left + c.text_left > 0;
+  const credits = live(c.paid_until) || (c.tokens ?? c.voice_left + c.text_left) > 0;
   const web = Boolean(c.website) || c.stores.length > 0;
   const yearTaken = Boolean(c.yearly?.ends_at);
   const year = Boolean(c.yearly && live(c.yearly.ends_at) && c.yearly.status !== 'off');
@@ -347,7 +353,7 @@ const CustomerCard: React.FC<{
         </button>
         {menu && (
           <div className="absolute top-14 right-2 z-20 w-56 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
-            <button type="button" className={item} onClick={() => { setMenu(false); if (!open) onToggle(); }}><Sparkles className="h-4 w-4 text-violet-600" /> GIVE AI CREDITS</button>
+            <button type="button" className={item} onClick={() => { setMenu(false); if (!open) onToggle(); }}><Sparkles className="h-4 w-4 text-violet-600" /> GIVE ROSE TOKENS</button>
             <button type="button" className={item} onClick={() => { setMenu(false); if (!open) onToggle(); }}><Globe className="h-4 w-4 text-blue-600" /> GIVE WEBSITE</button>
             <button type="button" className={item} onClick={() => { setMenu(false); void giveYear(c); }}><Crown className="h-4 w-4 text-pink-600" /> GIVE ROSE BUSINESS · 1 YEAR</button>
             {!isAdmin && <button type="button" className={item + ' text-rose-600'} onClick={() => void del()} data-testid="customer-delete"><Trash2 className="h-4 w-4" /> DELETE GMAIL</button>}
@@ -414,12 +420,15 @@ const CustomerCard: React.FC<{
           <PlanBar icon={<Sparkles className="h-6 w-6" />} color="#7c3aed" testId="cust-credits-bar"
             title="AI · API KEY"
             chip={aiPaid ? (c.ai_paused ? 'PAUSED' : 'PREMIUM') : 'FREE KEY'} chipOn={aiPaid && !c.ai_paused}
-            info={aiPaid ? `${c.voice_left} voice + ${c.text_left} text left${live(c.paid_until) ? ' · ends ' + day(c.paid_until) : ''}` : 'uses their own free Gemini / Groq key'}>
+            info={aiPaid ? `${tkn(c.tokens ?? 0)} ROSE tokens left${live(c.paid_until) ? ' · ends ' + day(c.paid_until) : ''}` : 'uses their own free Gemini / Groq key'}>
             <Line k="KEY" v={aiPaid ? 'ROSE server key (paid)' : 'Their own free key'} />
             {/* Dec 3 2026 11:29 PM (owner): GEMINI and GROQ have their own switches here; OFF keeps the days and credits */}
             <Line k="SERVER GEMINI" v="voice + chat" right={<Switch on={!!c.ai_gemini} busy={busy === c.id + 'gemini'} onChange={(v) => void flipKey(c, 'ai_gemini', v)} testId="cust-gemini" />} />
             <Line k="SERVER GROQ" v="fast chat" right={<Switch on={!!c.ai_groq} busy={busy === c.id + 'groq'} onChange={(v) => void flipKey(c, 'ai_groq', v)} testId="cust-groq" />} />
-            <Line k="CREDITS" v={`${c.voice_left} voice · ${c.text_left} text`} to={aiPrev ? `${aiPrev.voice} voice · ${aiPrev.text} text` : undefined} />
+            <Line k="TOKENS LEFT" v={`${tkn(c.tokens ?? 0)} · ৳ ${tkn((c.tokens ?? 0) * TOKEN_TK)}`} to={aiPrev ? `${tkn(aiPrev.tokens)} tokens` : undefined} />
+            {/* 🔒 Dec 4 2026 12:11 (owner OK): what this Gmail spent on voice and on text, in tokens and Tk */}
+            <Line k="SPENT · VOICE" v={`${tkn(c.used_voice ?? 0)} tokens · ৳ ${tkn((c.used_voice ?? 0) * TOKEN_TK)} (${tkn((c.used_voice ?? 0) / VOICE_TOKENS)} min)`} />
+            <Line k="SPENT · TEXT" v={`${tkn(c.used_text ?? 0)} tokens · ৳ ${tkn((c.used_text ?? 0) * TOKEN_TK)} (${tkn((c.used_text ?? 0) / TEXT_TOKENS)} replies)`} />
             <Line k="PREMIUM ENDS" v={live(c.paid_until) ? `${day(c.paid_until)} · ${daysLeft(c.paid_until)} days left` : '—'} to={aiPrev ? `${day(aiPrev.ends)} · ${daysLeft(aiPrev.ends)} days left` : undefined} />
             {aiPrev && <Line k="PRICE" v="—" to={`${aiPrev.price} Tk`} />}
             {aiPaid && <Line k="AI ON/OFF" v={c.ai_paused ? 'Paused' : 'Working'} right={<Switch on={!c.ai_paused} busy={busy === c.id + 'credits'} onChange={(v) => void flip(c, 'credits', v)} testId="cust-credits" />} />}
@@ -451,7 +460,7 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
   }, []);
   useEffect(() => { void load(''); }, [load]);
   useEffect(() => {
-    void supabase.from('premium_plans').select('name,price_bdt,months,voice_credits,text_credits').eq('is_active', true).order('sort').then(({ data }) => setPlans((data as Plan[]) || []));
+    void supabase.from('premium_plans').select('name,price_bdt,months,voice_credits,text_credits,tokens').eq('is_active', true).order('sort').then(({ data }) => setPlans((data as Plan[]) || []));
   }, []);
   useEffect(() => {
     const t = window.setTimeout(() => void load(q), 400);

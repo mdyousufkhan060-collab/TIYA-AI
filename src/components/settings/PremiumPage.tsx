@@ -143,14 +143,13 @@ export const PremiumPage: React.FC<PremiumPageProps> = ({ profile, isAdmin = fal
   const planLabel = isAdmin ? 'ADMIN' : isPremium ? 'PREMIUM' : 'FREE';
   const validUntil = formatValidUntil(profile?.paid_until, isPremium);
   const repliesLeft = formatRepliesLeft(profile);
-  const voiceLeft = isAdmin ? 'Unlimited' : isPremium ? String(Math.max(0, profile?.premium_voice_left ?? 0)) : '—';
-  const textLeft = isAdmin ? 'Unlimited' : isPremium ? String(Math.max(0, profile?.premium_text_left ?? 0)) : '—';
+  // 🔒 Dec 4 2026 12:11 (owner OK): one balance — ROSE tokens (voice + text)
+  const tokensLeft = isAdmin ? 'Unlimited' : isPremium ? Math.max(0, Number((profile as { premium_tokens?: number } | null)?.premium_tokens ?? 0)).toLocaleString('en-IN') : '—';
 
   const rows = [
     { id: 'plan', label: 'PLAN', value: planLabel, accent: isPremium || isAdmin },
     { id: 'valid_until', label: 'VALID UNTIL', value: validUntil, accent: false },
-    { id: 'voice_left', label: 'VOICE CREDITS LEFT', value: voiceLeft, accent: false },
-    { id: 'text_left', label: 'TEXT CREDITS LEFT', value: textLeft, accent: false },
+    { id: 'tokens_left', label: 'ROSE TOKENS LEFT', value: tokensLeft, accent: false },
     { id: 'daily', label: 'DAILY LIMIT', value: repliesLeft, accent: false },
   ];
 
