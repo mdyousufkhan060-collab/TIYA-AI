@@ -131,3 +131,8 @@ C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO 
 - Fraud check of a phone across couriers' delivery records (courier success rate) — needs a courier-history API.
 - Order confirmation SMS to the customer (needs an SMS gateway account and his yes on cost).
 - Server-side Meta Conversions API (CAPI) Purchase event when Meta access is ready.
+
+## Dec 4 2026 16:30
+- ROSE 31 (Android): YouTube plays even when YouTube is already open; Instagram + Facebook in-app search. Android check passed (run 47316411287). OWNER: pull + build signed APK 31.
+- Web (phone WebView + ROSE.exe load it, so both have it at once): ROSE CONTACT, order DELETE, admin 07 Ads, ROSE alerts e-mails, Instagram/Facebook search words.
+- Still left: WhatsApp Business API, CAPI Purchase for myrosebd.com, 7.4 Campaigns after Meta approval, Play Store (personal + 12 testers x 14 days, or free D-U-N-S), Xiaomi APK warning guide (mockup first).
