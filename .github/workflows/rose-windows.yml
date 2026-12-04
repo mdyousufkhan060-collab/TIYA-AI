@@ -35,11 +35,17 @@ jobs:
           $mk = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin' -Recurse -Filter makeappx.exe | Where-Object { $_.FullName -match 'x64' } | Sort-Object FullName -Descending | Select-Object -First 1
           & $mk.FullName pack /d $pkg /p "ROSE-$v.msix" /o
           if ($LASTEXITCODE -ne 0) { throw 'makeappx failed' }
+          # Dec 4 2026: the Store listing started with a bundle, so every update must be a .msixbundle too
+          New-Item -ItemType Directory -Force bundle | Out-Null
+          Copy-Item "ROSE-$v.msix" bundle/
+          & $mk.FullName bundle /d bundle /p "ROSE-$v.msixbundle" /bv $v /o
+          if ($LASTEXITCODE -ne 0) { throw 'makeappx bundle failed' }
       - uses: actions/upload-artifact@v4
         with:
           name: ROSE-Windows-${{ github.event.inputs.version }}
           path: |
             desktop/ROSE-*.msix
+            desktop/ROSE-*.msixbundle
             desktop/src-tauri/target/release/rose-desktop.exe
       - name: Keep the build on branch windows-build (so ROSE can hand it over directly)
         shell: pwsh
@@ -48,6 +54,7 @@ jobs:
           New-Item -ItemType Directory -Force out | Out-Null
           Copy-Item src-tauri/target/release/rose-desktop.exe out/ROSE.exe
           Copy-Item "ROSE-$v.msix" out/
+          Copy-Item "ROSE-$v.msixbundle" out/
           '{"git":{"deploymentEnabled":false}}' | Set-Content out/vercel.json -Encoding ascii  # no website deploy for this branch
           Set-Location out
           git init -q; git config user.name "rose-build"; git config user.email "build@myrosebd.com"
