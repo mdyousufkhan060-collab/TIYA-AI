@@ -476,3 +476,6 @@ Each feature lives in its own file, so changing one never breaks another.
 ## Dec 4 2026 12:36 — owner OK (tracking_demo): TRACKING & PIXELS 🔒
 - TrackingPixels.tsx (StorePanel › PixelsTab — ROSE admin, customers' admin, demos): Server-side switch; Meta Pixel ID + CAPI token + test code; TikTok Pixel ID + Events API token + test code; GA4 Measurement ID + API Secret. Green ✓ while typing when right; nothing required; one SAVE saves whatever is filled and right. Status chip Connected ✓ / Not set / Token not accepted; "Server ✓ · n orders sent today".
 - Secrets: store_tracking_secrets (RLS, no client policies) via store_tracking_save; never read back (store_tracking_status says set / not set). Edge function store-track: "purchase" (storefront, after an order) → Meta CAPI Purchase, TikTok CompletePayment, GA4 purchase, event id order_<no> (same as the browser Pixel), phone SHA-256; logged in store_tracking_log; "verify" checks the Meta token on the Pixel.
+
+## sitePixel.ts (Dec 4 2026, LOCKED)
+- Meta Pixel 2363643251125495 ("MY ROSE BD Pixel") loads only on myrosebd.com / www public pages (not /app, admin, demo-admin, beta, customer stores). PageView only. Privacy policy line added under "Who processes it".

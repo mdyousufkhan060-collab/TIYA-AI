@@ -56,6 +56,11 @@ const isStartPage = (() => {
   }
 })();
 
+// Dec 4 2026: Meta Pixel only on the public website pages (sitePixel.ts), never in the app or admin
+if (!isBetaPage && !isDemoAdmin && !shouldOpenApp()) {
+  try { void import('./lib/sitePixel').then((m) => m.loadSitePixel()); } catch { /* ignore */ }
+}
+
 createRoot(document.getElementById('root')!).render(
   isBetaPage ? (
     <Suspense fallback={<div style={{ background: '#05070d', height: '100dvh' }} />}>
