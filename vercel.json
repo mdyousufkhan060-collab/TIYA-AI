@@ -85,5 +85,27 @@
       "source": "/((?!.*\\.).*)",
       "destination": "/index.html"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/android",
+      "destination": "/apk/rose-32.apk",
+      "permanent": false
+    },
+    {
+      "source": "/download/windows",
+      "destination": "https://apps.microsoft.com/detail/9P2HP5T8T8S5",
+      "permanent": false
+    },
+    {
+      "source": "/pc",
+      "destination": "https://apps.microsoft.com/detail/9P2HP5T8T8S5",
+      "permanent": false
+    },
+    {
+      "source": "/windows",
+      "destination": "https://apps.microsoft.com/detail/9P2HP5T8T8S5",
+      "permanent": false
+    }
   ]
 }
