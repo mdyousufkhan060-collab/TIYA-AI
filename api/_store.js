@@ -40,6 +40,25 @@ export async function loadShop(w) {
   return { s, prods: Array.isArray(prods) ? prods : [] };
 }
 
+/**
+ * Dec 4 2026 (owner: shops must open in 1-2 s, ads bring people): the same rows the shop page asks for itself
+ * (store, categories, products), fetched here at once and written into the page, so the visitor's phone does not wait
+ * for 2-3 trips to the database. Only the public key (RLS shows only open shops). LOCKED.
+ */
+export async function loadShopFull(w) {
+  let st = [];
+  if (w.slug) st = await sb(`stores?select=*&slug=eq.${encodeURIComponent(w.slug)}`);
+  else if (w.domain) st = await sb(`stores?select=*&custom_domain=eq.${encodeURIComponent(w.domain)}`);
+  const r = Array.isArray(st) ? st[0] : null;
+  if (!r) return null;
+  const [cats, prods] = await Promise.all([
+    sb(`store_categories?select=*&store_id=eq.${r.id}&order=sort`),
+    sb(`store_products?select=*&store_id=eq.${r.id}&active=eq.true&order=sort`),
+  ]);
+  if (!Array.isArray(cats) || !Array.isArray(prods)) return null;
+  return { r, cats, prods };
+}
+
 /** The one address Google should keep for this shop. */
 export function shopUrl(s) {
   if (s.custom_domain && s.domain_ready) return `https://${s.custom_domain}/`;

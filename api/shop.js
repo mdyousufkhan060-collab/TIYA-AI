@@ -1,6 +1,6 @@
 // Every shop page: the same store.html, with the shop's own name, description, photo and products written in
 // before the browser runs anything, so Google (and Facebook / WhatsApp previews) read the real shop.
-import { esc, loadShop, shopUrl, whichShop } from './_store.js';
+import { esc, loadShop, loadShopFull, shopUrl, whichShop } from './_store.js';
 
 let TPL = null;
 let TPL_AT = 0;
@@ -20,7 +20,12 @@ export default async function handler(req, res) {
   try {
     html = await template();
     const w = whichShop(req);
-    const data = w.slug || w.domain ? await loadShop(w) : null;
+    const [data, full] = w.slug || w.domain ? await Promise.all([loadShop(w), loadShopFull(w).catch(() => null)]) : [null, null];
+    // Dec 4 2026 (LOCKED): the shop's own rows go into the page → it opens at once, no waiting for the database
+    if (full) {
+      const emb = JSON.stringify({ t: Date.now(), slug: w.slug || '', domain: w.domain || '', ...full }).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
+      html = html.replace('</head>', () => `<script>window.__SHOP_DATA=${emb};</script>\n</head>`);
+    }
     if (data) {
       const { s, prods } = data;
       const url = shopUrl(s);
@@ -75,7 +80,7 @@ export default async function handler(req, res) {
       const sr = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap';
       const first = `<section class="panel" style="text-align:center;padding:40px 18px">${pic ? `<img src="${esc(pic)}" alt="${esc(name)}" style="width:64px;height:64px;object-fit:contain;border-radius:14px;margin-bottom:8px">` : ''}<h1 style="margin:0;font-size:22px">${esc(name)}</h1>${s.name_bn ? `<p style="margin:2px 0 0;color:#64748b">${esc(s.name_bn)}</p>` : ''}<p style="margin:10px 0 0;color:#94a3b8;font-size:13px">Loading…</p><div style="${sr}"><p>${esc(desc)}</p>${list ? `<ul>${list}</ul>` : ''}</div></section>`;
       html = html.replace('<div class="wrap" id="view"></div>', `<div class="wrap" id="view">${first}</div>`);
-      res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400');
+      res.setHeader('Cache-Control', full ? 'public, s-maxage=20, stale-while-revalidate=40' : 'public, s-maxage=300, stale-while-revalidate=86400');
     } else {
       res.setHeader('Cache-Control', 'public, s-maxage=60');
     }

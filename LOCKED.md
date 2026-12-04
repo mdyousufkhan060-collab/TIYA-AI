@@ -510,3 +510,6 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## Hands-free phone words (LOCKED Dec 4 2026) — src/lib/voiceHandsFree.ts + roseFiles/phoneTools.ts lines
 - "মাইক বন্ধ / মিউট করো" by voice → voiceMute on (ROSE stays on; un-mute with the mic button). "কেটে দাও" → goodbye, voice ends, Android goes to the phone's home screen (App.tsx hangup effect, hangupHomeRef). Swipe / alarm / read notifications → Android ROSE 32 (RosePhoneExtras.kt). Auto-quiet while he talks: unchanged (owner: works 100%).
+
+## Fast shop opening (LOCKED Dec 4 2026) — api/shop.js + api/_store.js loadShopFull + store.html (EMB)
+- The server writes the shop's store row, categories and products into the page (window.__SHOP_DATA); store.html uses them at once (no 2-3 database trips on the visitor's phone). Fresh: CDN 20 s + 40 s; older than 3 min or ?design preview → the old way. Preconnect to Supabase.

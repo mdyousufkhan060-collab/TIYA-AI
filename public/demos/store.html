@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>Demo Store · ROSE Store Builder</title>
 <meta name="robots" content="noindex" />
+<link rel="preconnect" href="https://ukgwipazzjstjkdfaozg.supabase.co" crossorigin />
 <meta name="description" content="Demo online store made with ROSE Store Builder." />
 <style>
   :root { --c: #16a34a; --a: #facc15; --bg: #f6f7fb; --card: #fff; --ink: #0f172a; --mute: #64748b; --line: #e5e7eb; }
@@ -757,7 +758,10 @@ var liveSlug = qs.get('store') || ((location.pathname.match(/^\/shop\/([a-z0-9-]
 var ownDomain = !liveSlug && !/(^|\.)myrosebd\.com$|\.vercel\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) ? location.hostname.replace(/^www\./, '') : '';
 if (liveSlug || ownDomain) {
   if (!document.querySelector('#view h1')) document.getElementById('view').innerHTML = '<div class="panel" style="text-align:center;padding:40px">Loading…</div>';
-  sbRetry(ownDomain ? 'stores?select=*&custom_domain=eq.' + encodeURIComponent(ownDomain) : 'stores?select=*&slug=eq.' + encodeURIComponent(liveSlug)).then(function (st) {
+  // Dec 4 2026 (LOCKED): the server already wrote this shop's rows into the page (api/shop.js) → open at once
+  var EMB = window.__SHOP_DATA;
+  if (!(EMB && EMB.r && Math.abs(Date.now() - EMB.t) < 180000 && (ownDomain ? EMB.domain === ownDomain : EMB.slug === liveSlug) && !qs.get('design'))) EMB = null;
+  (EMB ? Promise.resolve([EMB.r]) : sbRetry(ownDomain ? 'stores?select=*&custom_domain=eq.' + encodeURIComponent(ownDomain) : 'stores?select=*&slug=eq.' + encodeURIComponent(liveSlug))).then(function (st) {
     var r = st[0];
     if (!r) return ownerSignInFresh().then(function (ot) {
       if (!ot) return st;
@@ -770,7 +774,7 @@ if (liveSlug || ownDomain) {
   }).then(function (st) {
     var r = st[0];
     if (!r) return sb('rpc/store_status', ownDomain ? { p_domain: ownDomain } : { p_slug: liveSlug }).then(function (x) { throw new Error(x === 'paused' ? 'This store is paused right now. The owner can renew the plan at myrosebd.com.' : 'This store is not open yet.'); }, function () { throw new Error('This store is not open yet.'); });
-    return Promise.all([sb('store_categories?select=*&store_id=eq.' + r.id + '&order=sort', null, PREVIEW_TOK), sb('store_products?select=*&store_id=eq.' + r.id + '&active=eq.true&order=sort', null, PREVIEW_TOK)]).then(function (x) {
+    return (EMB && EMB.r.id === r.id ? Promise.resolve([EMB.cats, EMB.prods]) : Promise.all([sb('store_categories?select=*&store_id=eq.' + r.id + '&order=sort', null, PREVIEW_TOK), sb('store_products?select=*&store_id=eq.' + r.id + '&active=eq.true&order=sort', null, PREVIEW_TOK)])).then(function (x) {
       var cats = x[0], prods = x[1], byId = {}, subOf = {}, idx = {};
       cats.forEach(function (c) { idx[c.id] = c; });
       // subcategories (Clothing › Shirt): products of a subcategory belong to the main category too
