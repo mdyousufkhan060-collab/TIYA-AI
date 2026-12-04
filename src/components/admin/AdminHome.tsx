@@ -19,8 +19,8 @@ const RANGES: Array<[string, number]> = [['7D', 7], ['30D', 30], ['90D', 90], ['
 const tk = (n: number) => `৳ ${Math.round(Number(n) || 0).toLocaleString('en-IN')}`;
 const box = 'rounded-2xl border border-slate-200 bg-white p-3 text-slate-900 shadow-sm lg:p-4';
 
-export const AdminHome: React.FC<{ onOpen?: (view: string) => void }> = ({ onOpen }) => {
-  const [days, setDays] = useState(30);
+export const AdminHome: React.FC<{ onOpen?: (view: string) => void; compact?: boolean; light?: boolean }> = ({ onOpen, compact = false, light = false }) => {
+  const [days, setDays] = useState(compact ? 14 : 30);
   const [s, setS] = useState<Stats | null>(null);
   const [err, setErr] = useState('');
   useEffect(() => {
@@ -35,6 +35,37 @@ export const AdminHome: React.FC<{ onOpen?: (view: string) => void }> = ({ onOpe
 
   if (err) return <p className="rounded-xl border border-rose-300 bg-rose-50 p-3 text-xs text-rose-700">{err}</p>;
   if (!s) return <div className="flex items-center justify-center py-10 text-xs text-slate-500"><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading…</div>;
+
+  // 🔒 Dec 4 2026 11:28 (owner OK, admin_design_demo): the small dashboard on top of the admin menu (phone)
+  if (compact) {
+    const dd = s.daily || [];
+    const useInc = dd.some((x) => Number(x.income) > 0);
+    const val = (x: Day) => (useInc ? Number(x.income) : x.shops);
+    const mx = Math.max(1, ...dd.map(val));
+    const C = light ? { bg: '#ffffff', line: '#e5dfd2', tile: '#f7f4ee', sub: '#6b7080' } : { bg: 'linear-gradient(135deg,#1d2a40,#1a2234)', line: '#2a3650', tile: '#141c2b', sub: '#9aa7bb' };
+    const k: Array<[string, string, string]> = [
+      ['#e3a857', 'Shops sold', `${s.shops}${s.shops_today ? ` · +${s.shops_today}` : ''}`],
+      ['#3fae7a', 'My income', tk(s.income)],
+      ['#8b7be8', 'Active plans', `${s.active} · ${s.trial} trial`],
+      ['#e0566b', 'Ending in 7 days', String(s.ending)],
+    ];
+    return (
+      <button type="button" onClick={() => onOpen?.('dashboard')} data-testid="admin-home-mini" className="block w-full rounded-[18px] p-3 text-left" style={{ background: C.bg, border: `1px solid ${C.line}` }}>
+        <p className="mb-2 flex items-center text-[12.5px]" style={{ color: C.sub }}>👑 Admin dashboard · today<span className="ml-auto text-[11.5px] font-bold text-[#8b7be8]">Open ›</span></p>
+        <div className="grid grid-cols-2 gap-2">
+          {k.map(([c, l, v]) => (
+            <div key={l} className="rounded-xl px-3 py-2" style={{ background: C.tile }}>
+              <span className="text-[11.5px]" style={{ color: C.sub }}><span className="mr-1.5 inline-block h-2 w-2 rounded-full" style={{ background: c }} />{l}</span>
+              <b className="mt-0.5 block text-[19px] font-extrabold leading-tight">{v}</b>
+            </div>
+          ))}
+        </div>
+        <div className="mt-2.5 flex h-10 items-end gap-1">
+          {dd.map((x) => <span key={x.day} className="flex-1 rounded-t" style={{ height: `${Math.max(6, (val(x) / mx) * 100)}%`, background: '#e3a857', opacity: 0.85 }} />)}
+        </div>
+      </button>
+    );
+  }
 
   const d = s.daily || [];
   const maxS = Math.max(1, ...d.map((x) => x.shops));
