@@ -20,6 +20,13 @@
     '.csplit .cs a.on .ci{box-shadow:0 0 0 2px var(--c,#e11d48)}' +
     '.csplit .ct{font-weight:700;margin:6px 0 8px;font-size:14px}' +
     '.csplit .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}' +
+    /* Dec 4 2026 23:47 (owner: "ক্যাটাগরিতে প্রোডাক্ট এত লম্বা কেন, হোমপেজের মতো সাইজ"): the card keeps the home card's
+       shape (picture a little taller than wide), smaller words, one-line button — never a tall narrow strip */
+    '.csplit .card .img{height:auto!important;aspect-ratio:9/10}.csplit .card .img img{width:100%;height:100%;object-fit:cover}' +
+    '.csplit .card .body{padding:7px 8px 9px!important;gap:2px!important}.csplit .card .t{font-size:12.5px!important;line-height:1.25}' +
+    '.csplit .card .price b{font-size:15px!important}.csplit .card .price s,.csplit .card .price del{font-size:11px}' +
+    '.csplit .card .body .btn{padding:7px 6px!important;font-size:11.5px!important;white-space:nowrap;letter-spacing:0;min-height:0}' +
+    '.csplit .card .off{font-size:11px;padding:2px 6px}.csplit .card .heart{transform:scale(.8);transform-origin:top right}' +
     '.csplit .seeall{display:block;text-align:center;margin:12px 0 4px;font-weight:700;color:var(--c,#e11d48);text-decoration:none}' +
     '@media(min-width:760px){.csplit{margin:0}.csplit .cl{width:220px}.csplit .cl a{font-size:14px;padding:14px 16px}.csplit .cs{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.csplit .cs .ci{width:72px;height:72px}.csplit .grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))!important}}';
   document.head.appendChild(css);
