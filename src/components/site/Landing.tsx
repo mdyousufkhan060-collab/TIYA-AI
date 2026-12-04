@@ -67,7 +67,7 @@ const MODES = [
 const FAQ = [
   ['Is ROSE free?', 'Yes. You can start free. Premium gives more voice and text replies; pay with bKash, Nagad or Rocket, or redeem a gift code.'],
   ['Does it understand Bangla?', 'Yes. Bangla is the default, with regional dialects. You can also switch to English or 20 other languages by just asking.'],
-  ['Which devices?', 'Any phone or computer browser today. Android and Windows apps are coming to Play Store and Microsoft Store.'],
+  ['Which devices?', 'Any phone or computer browser. Windows app on the Microsoft Store, Android app (APK) from this site; Play Store coming.'],
   ['Is my data safe?', 'Your account uses Google sign-in; we never see your Gmail password. You can delete your account and all data any time from Settings.'],
   ['Can my shop use it?', 'Yes. Choose Business mode, add your products and prices, and ROSE answers customer questions and tracks orders.'],
 ];
