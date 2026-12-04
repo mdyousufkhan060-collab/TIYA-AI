@@ -503,3 +503,7 @@ Each feature lives in its own file, so changing one never breaks another.
 - ROSE remembers the app she opened (YouTube/Instagram/TikTok/Facebook, 30 min); "এখানে … সার্চ করো" with no app name searches in it — text chat, Premium voice, Live voice (turn end runs it if the model only talked); a plain Google search while in that app goes to the app. Phone + PC share it.
 
 - Dec 4 17:35: rose-alerts v2 — a 'sale' also sends a Meta CAPI Purchase for myrosebd.com's pixel when the admin saved the CAPI token (07 › Tracking & Pixels).
+
+## ADMIN HEART — owner's emotional talk (LOCKED Dec 4 2026)
+- src/utils/roseFiles/adminHeart.ts: ADMIN_HEART (rules only, NO ready lines) + adminHeartContext() (live reading each turn: his mood + trend, his way of talking/dialect/words, ROSE's heart now: মায়া/মমতা base, চিন্তা, খুশি, লজ্জা, অভিমান after long gap or cold leave, small রাগ when he skips food/sleep or her question; melts on sorry/sweet words).
+- prompts.ts: for the owner only, OWNER_TALK / ADMIN_MAYA / EMOTIONAL_CORE replaced by ADMIN_HEART; context added before FINAL REMINDER. Same in chat, Premium and Live (all use buildTiyaSystemPrompt). Voice speed/tech untouched. Other users unchanged.
