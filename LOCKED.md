@@ -486,3 +486,5 @@ Each feature lives in its own file, so changing one never breaks another.
 - 7.5 Analysis = admin_ads_stats (site_visits via site_visit_log, stores, profiles, approved payments). 7.6 Campaigns = SOON + Ads Manager link (money only with YES). 7.7 Leads = admin_ads_leads.
 ## RoseContactBox.tsx (Dec 4 2026 15:31, LOCKED, rose_contact_demo)
 - Every shop admin › Shop details: owner's personal WhatsApp + email (store_autopilot.owner_whatsapp/owner_email via store_rose_contact_get/save, every plan). Same number as Auto-pilot alerts.
+
+- Dec 4 15:48 (owner): 7.2/7.3/7.4 merged into ONE bar 7.2 Tracking & Pixels (Facebook · TikTok · Google one under another, one SAVE, AdsTracking). Now: 7.1 Business info · 7.2 Tracking & Pixels · 7.3 Analysis · 7.4 Campaigns · 7.5 Leads.

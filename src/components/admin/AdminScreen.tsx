@@ -45,7 +45,7 @@ import { usePanelLight } from '../../hooks/usePanelLight';
 import { AdminWebsiteAccessPage } from './AdminWebsiteAccessPage';
 import { AdminSmsPage } from './AdminSmsPage';
 import { AdminBrandCard, AdminBrandPage, AdminSiteSwitchesPage } from './AdminBrandPage';
-import { AdsAnalysis, AdsBusinessInfo, AdsCampaigns, AdsLeads, AdsPlatform } from './AdminAds';
+import { AdsAnalysis, AdsBusinessInfo, AdsCampaigns, AdsLeads, AdsPlatform, AdsTracking } from './AdminAds';
 import { AdminAutoPilot } from './AdminAutoPilot';
 import { AdminSiteReviews } from './AdminSiteReviews';
 import { AdminDeletionRequestsPage, AdminOverviewTiles } from './AdminSystemPages';
@@ -109,7 +109,7 @@ type AdminView =
   | 'admin_sms'
   // 🔒 Dec 4 2026 11:28 (owner OK): one button for 2–3 pages of one job (AdminMerged)
   | 'm_plans' | 'm_visitors' | 'm_gifts' | 'm_other'
-  | 'ads_info' | 'ads_meta' | 'ads_tiktok' | 'ads_google' | 'ads_analysis' | 'ads_campaigns' | 'ads_leads';
+  | 'ads_info' | 'ads_tracking' | 'ads_meta' | 'ads_tiktok' | 'ads_google' | 'ads_analysis' | 'ads_campaigns' | 'ads_leads';
 
 interface AdminScreenProps {
   settings: TiyaSettings;
@@ -780,8 +780,8 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
               m_visitors: 'Live now & visitors',
               m_gifts: 'Gift codes & lifetime gift',
               m_other: 'Other sites',
-              ads_info: '7.1 Business info', ads_meta: '7.2 Facebook (Meta)', ads_tiktok: '7.3 TikTok', ads_google: '7.4 Google',
-              ads_analysis: '7.5 Analysis', ads_campaigns: '7.6 Campaigns', ads_leads: '7.7 Leads',
+              ads_info: '7.1 Business info', ads_tracking: '7.2 Tracking & Pixels', ads_meta: 'Facebook (Meta)', ads_tiktok: 'TikTok', ads_google: 'Google',
+              ads_analysis: '7.3 Analysis', ads_campaigns: '7.4 Campaigns', ads_leads: '7.5 Leads',
             } as Record<string, string>
           )[view] || 'Admin';
 
@@ -943,6 +943,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         {view === 'admin_sms' && <AdminSmsPage />}
         {view === 'brand' && <AdminBrandPage />}
         {view === 'ads_info' && <AdminMerged tabs={[['Business info', <AdsBusinessInfo key="i" />], ['Contact page (what visitors see)', <AdminBrandPage key="b" />]]} />}
+        {view === 'ads_tracking' && <AdsTracking />}
         {view === 'ads_meta' && <AdsPlatform p="meta" />}
         {view === 'ads_tiktok' && <AdsPlatform p="tiktok" />}
         {view === 'ads_google' && <AdsPlatform p="google" />}

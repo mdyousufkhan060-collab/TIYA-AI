@@ -3,10 +3,10 @@
  * — MY ROSE BD's OWN website, tracking and ads (not customers' shops). One file:
  *  7.1 Business info: what the website shows (site_settings, public) + 🌹 ROSE CONTACT (site_private, admins only, never
  *      shown): the owner's personal WhatsApp and email — ROSE contacts him there.
- *  7.2 Facebook · 7.3 TikTok · 7.4 Google: IDs (public, used by sitePixel.ts on myrosebd.com) + tokens/secrets that go once
+ *  7.2 Tracking & Pixels (Dec 4 15:48 owner: ONE bar, Facebook · TikTok · Google one under another, one SAVE): IDs (public, used by sitePixel.ts on myrosebd.com) + tokens/secrets that go once
  *      to the server (site_tracking_save) and are never shown again. Live ✓ per box, nothing required, one SAVE.
- *  7.5 Analysis (admin_ads_stats) · 7.6 Campaigns (Meta Marketing API after approval; spending money only with YES)
- *  7.7 Leads (admin_ads_leads: shops opened but not paid) with a WhatsApp button.
+ *  7.3 Analysis (admin_ads_stats) · 7.4 Campaigns (Meta Marketing API after approval; spending money only with YES)
+ *  7.5 Leads (admin_ads_leads: shops opened but not paid) with a WhatsApp button.
  */
 import React, { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, ExternalLink, Loader2, MessageCircle } from 'lucide-react';
@@ -161,6 +161,32 @@ const PLAT: Record<'meta' | 'tiktok' | 'google', { title: string; fields: F[]; o
   ] },
 };
 
+/** 7.2 Tracking & Pixels: Facebook · TikTok · Google one under another in ONE page, one SAVE (like a shop's Tracking & Pixels). */
+export const AdsTracking: React.FC = () => {
+  const [st, setSt] = useState<Record<string, boolean>>({});
+  useEffect(() => { void supabase.rpc('site_tracking_status').then(({ data }) => { if (data) setSt(data as Record<string, boolean>); }); }, []);
+  const onSecrets = async (s: Record<string, string>) => {
+    const { data, error } = await supabase.rpc('site_tracking_save', { p_meta_token: s.meta_token || null, p_tiktok_token: s.tiktok_token || null, p_ga4_secret: s.ga4_secret || null });
+    if (error) throw error;
+    if (data) setSt(data as Record<string, boolean>);
+  };
+  return (
+    <div className="space-y-2">
+      <p className="px-1 text-[11px] text-slate-400">Facebook · TikTok · Google for myrosebd.com. Nothing is required — what is right gets saved. Tokens and secrets go only to the server and are never shown again.</p>
+      <KeyForm groups={[
+        { title: '1 · ' + PLAT.meta.title, fields: PLAT.meta.fields },
+        { title: '2 · ' + PLAT.tiktok.title, fields: PLAT.tiktok.fields },
+        { title: '3 · ' + PLAT.google.title, fields: PLAT.google.fields },
+      ]} status={st} onSecrets={onSecrets} />
+      <div className="grid grid-cols-3 gap-1">
+        {(['meta', 'tiktok', 'google'] as const).map((k) => (
+          <a key={k} href={PLAT[k].open} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1 border border-white/10 py-2 text-[11px] font-bold text-slate-300"><ExternalLink className="h-3 w-3" /> {k === 'meta' ? 'Meta' : k === 'tiktok' ? 'TikTok' : 'Google'}</a>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 export const AdsPlatform: React.FC<{ p: 'meta' | 'tiktok' | 'google' }> = ({ p }) => {
   const P = PLAT[p];
   const [st, setSt] = useState<Record<string, boolean>>({});
@@ -201,7 +227,7 @@ export const AdsAnalysis: React.FC = () => {
   const tip = !s ? '' : s.visits < 20
     ? 'এখনো ভিজিট কম — আজ থেকে গোনা শুরু হয়েছে। ২–৩ সপ্তাহ পর এখানে আসল ছবি দেখা যাবে।'
     : paid === 0
-      ? 'মানুষ আসছে কিন্তু কেউ টাকা দেয়নি। 7.7 Leads-এ যারা দোকান খুলেছে, তাদের WhatsApp-এ নিজে একবার কথা বলুন।'
+      ? 'মানুষ আসছে কিন্তু কেউ টাকা দেয়নি। 7.5 Leads-এ যারা দোকান খুলেছে, তাদের WhatsApp-এ নিজে একবার কথা বলুন।'
       : `সবচেয়ে বেশি মানুষ আসছে ${SRC[src[0]?.[0]]?.[0] || src[0]?.[0] || 'Direct'} থেকে। বিজ্ঞাপনের টাকা আগে সেখানেই বাড়ানো ভালো — বাড়ানোর আগে আপনার YES লাগবে।`;
   return (
     <div className="space-y-2">
@@ -233,7 +259,7 @@ export const AdsAnalysis: React.FC = () => {
             <div className="flex">🌐 Website plans<span className="ml-auto">{s.web_paid} · {bdt(s.web_bdt)}</span></div>
             <div className="flex">🌹 ROSE Premium<span className="ml-auto">{s.rose_paid} · {bdt(s.rose_bdt)}</span></div>
             <div className="flex">👤 New ROSE users<span className="ml-auto">{s.users_new}</span></div>
-            <div className="flex text-slate-400">💸 Ad cost / sale<span className="ml-auto">after 7.6 Campaigns turns on</span></div>
+            <div className="flex text-slate-400">💸 Ad cost / sale<span className="ml-auto">after 7.4 Campaigns turns on</span></div>
           </div>
           <div className="border border-pink-500/40 bg-pink-500/10 p-3 text-[12px] leading-relaxed text-pink-100">🌹 ROSE: {tip}</div>
         </>

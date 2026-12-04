@@ -69,9 +69,7 @@ export function adminGroups(b: { pay: number; yearly: number; reports: number; h
     // 🔒 Dec 4 2026 15:31 (owner OK, ads_bar_demo): MY ROSE BD's own website · tracking · ads (AdminAds.tsx)
     { k: 'ads', t: 'myrosebd.com · Ads', s: 'website · tracking · ads', ic: '📣', c: '#e0882f', items: [
       { v: 'ads_info', ic: '🪪', t: 'Business info', s: 'IDs · WhatsApp · Gmail' },
-      { v: 'ads_meta', ic: '📘', t: 'Facebook (Meta)', s: 'pixel · CAPI · page' },
-      { v: 'ads_tiktok', ic: '🎵', t: 'TikTok', s: 'pixel · events API' },
-      { v: 'ads_google', ic: '🔍', t: 'Google', s: 'GA4 · Ads · Search Console' },
+      { v: 'ads_tracking', ic: '📈', t: 'Tracking & Pixels', s: 'Facebook · TikTok · Google' },
       { v: 'ads_analysis', ic: '📊', t: 'Analysis', s: 'visits · leads · sales' },
       { v: 'ads_campaigns', ic: '📢', t: 'Campaigns', s: 'spend · results · YES' },
       { v: 'ads_leads', ic: '📋', t: 'Leads', s: 'follow up on WhatsApp' },
