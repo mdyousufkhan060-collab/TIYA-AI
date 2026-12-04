@@ -32,6 +32,7 @@ import { brainRecall, buildBrainTools, RECALL_HINT, runBrainTool } from './brain
 import { buildSaveItemTool, runSaveItem } from './saveItemTool';
 import { buildShopTool, runShopTool } from './shopTool';
 import { detectShopAsk, detectStoreOpen, shopPlainLine } from './shopIntent';
+import { detectAdsAsk, adsAnswer } from './adsIntent';
 import { buildPcTool, runPcTool } from './pcTool';
 import { buildPcAgentTool, runPcAgent } from './pcAgent';
 import { buildPhoneAgentTool, runPhoneAgent } from './phoneAgent';
@@ -284,6 +285,9 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
       // 🔒 Dec 3 2026 8:19 PM (owner's PC test): shop numbers / order lists / "open my shop's … page" run every time
       // (before, plain questions went to Groq, which has no shop tool, and ROSE said "I don't have it")
       if (!image) {
+        // Dec 4 2026 (owner): "আমার অ্যাডের অবস্থা কী" → real ad numbers (adsIntent.ts, read only)
+        const adsAsk = detectAdsAsk(message);
+        if (adsAsk) return ok({ ok: true, text: await adsAnswer(adsAsk), action: null, navigate: null, needsMotivation: false, model: 'ads' });
         const shopAsk = detectShopAsk(message);
         const storeOpen = shopAsk ? null : detectStoreOpen(message);
         if (storeOpen) {

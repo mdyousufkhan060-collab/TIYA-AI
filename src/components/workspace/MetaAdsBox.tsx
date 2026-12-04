@@ -1,0 +1,105 @@
+/**
+ * LOCKED (owner MD YOUSUF KHAN, Dec 4 2026 10:02 AM, mockup "PIXELS · ADS · ANALYTICS"): META BUSINESS & ADS on the Pixels page,
+ * under the Pixel IDs (everything for ads in one place). CONNECT ADS = the same Facebook connect as PAGE INBOX (fb-page),
+ * which now also keeps his ad accounts. Here: pick the ad account, see the Business ID, and read the ad report
+ * (spend, reach, clicks, CTR, CPC, messages, purchases). Read only — ROSE never starts, stops or changes an ad (money).
+ * Own file; used by StorePanel › Pixels. Same in demo admin, customer admin and ROSE admin.
+ */
+import React, { useEffect, useState } from 'react';
+import { supabase } from '../../lib/supabase';
+import { startFbConnect } from '../../lib/fbConnect';
+
+type Acc = { id: string; name: string; status: number; currency: string; business_id: string | null; business: string | null };
+type Row = { campaign: string; spend: number; impressions: number; reach: number; clicks: number; ctr: number; cpc: number; messages: number; purchases: number; add_to_cart: number };
+type Camp = { name: string; status: string; objective: string; daily_budget: number | null };
+
+const call = async (body: Record<string, unknown>) => {
+  const { data, error } = await supabase.functions.invoke('fb-page', { body });
+  if (error) {
+    try { return (await (error as { context?: { json?: () => Promise<unknown> } }).context?.json?.()) as any; } catch { return { ok: false, message: 'Facebook server did not answer.' }; }
+  }
+  return data as any;
+};
+const n = (x: number, d = 0) => (Number.isFinite(x) ? x.toLocaleString('en-IN', { maximumFractionDigits: d }) : '0');
+
+export const MetaAdsBox: React.FC<{ box: string; input: string; btn: string }> = ({ box, input, btn }) => {
+  const [st, setSt] = useState<{ connected: boolean; accounts: Acc[]; ad_account_id: string | null; business_id: string | null } | null>(null);
+  const [pick, setPick] = useState('');
+  const [days, setDays] = useState(7);
+  const [rep, setRep] = useState<{ campaigns: Camp[]; results: Row[] } | null>(null);
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState('');
+
+  const load = async () => {
+    const r = await call({ action: 'ads_status' });
+    if (r?.ok) { setSt(r); setPick(r.ad_account_id || ''); }
+  };
+  useEffect(() => { void load(); }, []);
+
+  const save = async () => {
+    setBusy('save');
+    const r = await call({ action: 'ads_pick', ad_account_id: pick });
+    setBusy('');
+    setMsg(r?.ok ? 'Saved.' : r?.message || 'Not saved.');
+    if (r?.ok) void load();
+  };
+  const report = async () => {
+    setBusy('rep'); setMsg('');
+    const r = await call({ action: 'ads_report', days });
+    setBusy('');
+    if (!r?.ok) { setRep(null); setMsg(r?.message || 'Report not found.'); return; }
+    setRep({ campaigns: r.campaigns || [], results: r.results || [] });
+  };
+  const acc = st?.accounts.find((a) => a.id === pick);
+  const total = (rep?.results || []).reduce((t, r) => ({ spend: t.spend + r.spend, reach: t.reach + r.reach, clicks: t.clicks + r.clicks, messages: t.messages + r.messages, purchases: t.purchases + r.purchases }), { spend: 0, reach: 0, clicks: 0, messages: 0, purchases: 0 });
+
+  return (
+    <div data-testid="meta-ads-box" className={box + ' space-y-2 border-teal-500/60'}>
+      <p className="text-[11px] font-bold tracking-wider text-teal-300">META BUSINESS &amp; ADS {st?.connected ? <span className="text-emerald-300">· CONNECTED</span> : <span className="text-amber-300">· NOT CONNECTED</span>}</p>
+      {!st?.connected || !st.accounts.length ? (
+        <>
+          <p className="text-[11px] text-slate-300">Connect your Facebook once. ROSE then reads your ad results and MIRA answers Messenger chats (also from click-to-Messenger ads).</p>
+          <button type="button" onClick={() => void startFbConnect().then((e) => e && setMsg(e))} className={btn + ' w-full'}>CONNECT ADS</button>
+        </>
+      ) : (
+        <>
+          <p className="text-[10.5px] font-bold text-slate-300">AD ACCOUNT</p>
+          <div className="flex gap-1.5">
+            <select value={pick} onChange={(e) => setPick(e.target.value)} className={input + ' min-w-0 flex-1'}>
+              {st.accounts.map((a) => <option key={a.id} value={a.id}>{a.name} · {a.id}{a.status !== 1 ? ' (not active)' : ''}</option>)}
+            </select>
+            <button type="button" disabled={busy === 'save'} onClick={() => void save()} className={btn}>SAVE</button>
+          </div>
+          <p className="text-[11px] text-slate-300">BUSINESS ID: <b className="text-white">{acc?.business_id || st.business_id || '—'}</b>{acc?.business ? ` · ${acc.business}` : ''} · {acc?.currency || ''}</p>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {[1, 7, 30].map((d) => (
+              <button key={d} type="button" onClick={() => setDays(d)} className={`px-2 py-1 text-[11px] font-bold ${days === d ? 'bg-teal-600 text-white' : 'border border-white/15 text-slate-300'}`}>{d === 1 ? 'TODAY' : `${d} DAYS`}</button>
+            ))}
+            <button type="button" disabled={busy === 'rep'} onClick={() => void report()} className={btn + ' ml-auto'}>{busy === 'rep' ? '…' : 'AD REPORT'}</button>
+          </div>
+          {rep && (
+            <div className="space-y-1.5">
+              <div className="grid grid-cols-2 gap-1.5 text-[11px]">
+                {[['SPEND', `${n(total.spend, 2)} ${acc?.currency || ''}`], ['REACH', n(total.reach)], ['CLICKS', n(total.clicks)], ['MESSAGES', n(total.messages)], ['PURCHASES', n(total.purchases)], ['CAMPAIGNS', String(rep.campaigns.length)]].map(([k, v]) => (
+                  <div key={k} className="bg-black/25 px-2 py-1.5"><p className="text-slate-400">{k}</p><p className="text-[14px] font-extrabold text-white">{v}</p></div>
+                ))}
+              </div>
+              {rep.results.map((r) => (
+                <div key={r.campaign} className="border border-white/10 px-2 py-1.5 text-[11px] text-slate-300">
+                  <b className="text-white">{r.campaign}</b>
+                  <p>{n(r.spend, 2)} spent · {n(r.reach)} reach · {n(r.clicks)} clicks · CTR {n(r.ctr, 2)}% · CPC {n(r.cpc, 2)} · {n(r.messages)} msgs · {n(r.purchases)} buys</p>
+                </div>
+              ))}
+              {!rep.results.length && <p className="text-[11px] text-slate-400">No ad ran in this time.</p>}
+              {rep.campaigns.filter((c) => /ACTIVE/.test(c.status)).length > 0 && (
+                <p className="text-[10.5px] text-slate-400">Running now: {rep.campaigns.filter((c) => /ACTIVE/.test(c.status)).map((c) => c.name).join(', ')}</p>
+              )}
+            </div>
+          )}
+          <p className="text-[10.5px] text-slate-400">Run ads: ROSE shows a plan and budget first and never starts, stops or changes an ad without your YES. You can also ask ROSE: "আমার অ্যাডের অবস্থা কী?"</p>
+        </>
+      )}
+      {msg && <p className="text-[11.5px] text-teal-200">{msg}</p>}
+    </div>
+  );
+};

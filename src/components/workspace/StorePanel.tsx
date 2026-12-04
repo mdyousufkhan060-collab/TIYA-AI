@@ -1,4 +1,5 @@
 import { WaAutoConfirm } from './WaAutoConfirm';
+import { MetaAdsBox } from './MetaAdsBox';
 import { ShopCalendar } from './ShopCalendar';
 import { ShopInsights } from './ShopInsights';
 import { openRose } from '../../lib/openRose';
@@ -941,6 +942,8 @@ const PixelsTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, onS
       <button type="button" onClick={() => void save()} className={btn + ' w-full'}>SAVE</button>
       {msg && <p className="px-1 text-[12px] text-teal-200">{msg}</p>}
       <p className="px-1 text-[10.5px] text-slate-400">Your store sends these events by itself: PageView, ViewContent (product page), AddToCart, InitiateCheckout, Purchase (with the order total in BDT).</p>
+      {/* Dec 4 2026 (owner OK): everything for ads in one place — Meta business, ad account and the ad report (MetaAdsBox.tsx) */}
+      <MetaAdsBox box={box} input={input} btn={btn} />
     </div>
   );
 };
