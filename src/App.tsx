@@ -81,6 +81,7 @@ import { premiumUse, PREMIUM_CHANGED } from './lib/premiumSwitch';
 import { setOwnKeys } from './lib/ownKeyVoice';
 import { premiumChat, setServerAllowed } from './lib/premium';
 import { RoseTalkingFace } from './components/RoseTalkingFace';
+import { asksHangupHome, asksMicMute, goPhoneHome, muteMicByVoice } from './lib/voiceHandsFree';
 import { fastVoiceAllowed, getLiveToken, payLiveMinute } from './lib/liveToken';
 import { detectShopAsk, detectStoreOpen, shopPlainLine } from './lib/shopIntent';
 import { detectAdsAsk, adsAnswer } from './lib/adsIntent';
@@ -873,6 +874,7 @@ export default function App() {
   const hangupMsgIdRef = useRef<string>('');
   const hangupHandledRef = useRef<string>('');
   const hangupTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hangupHomeRef = useRef(false);
   const prevVoiceStateRef = useRef(voiceState);
   const hangupMessagesRef = useRef(messages);
   hangupMessagesRef.current = messages;
@@ -881,17 +883,25 @@ export default function App() {
     if (!lastUser || lastUser.source !== 'voice' || hangupHandledRef.current === lastUser.id) return;
     if (lastUser.timestamp < appOpenedAtRef.current || fromOtherDeviceRef.current.has(lastUser.id)) return; // old or synced from another device
     const t = lastUser.text.trim().toLowerCase();
+    // Dec 4 2026 (owner, LOCKED): "মাইক বন্ধ করো / মিউট করো" → ROSE stays on, mic muted (voiceHandsFree.ts)
+    if (asksMicMute(t)) {
+      hangupHandledRef.current = lastUser.id;
+      muteMicByVoice();
+      return;
+    }
     if (
       /(কেটে দাও|কেটে দেও|কেটে দে|কাইটা দাও|ফোন রাখো|ফোন রাখ|এখন রাখি|রাখি এখন|রাখলাম|পরে কথা বলব|পরে কথা হবে|কল কাটো|কল কেটে|ভয়েস বন্ধ|বাই বাই|আল্লাহ হাফেজ|তুমি ঘুমাও|ঘুমিয়ে পড়ো|এখন ঘুমাও|kete dao|kete dau|bye bye|allah hafez|काट दो|काट दे|बंद करो|फोन रखो)/i.test(t)
     ) {
       hangupHandledRef.current = lastUser.id;
       hangupMsgIdRef.current = lastUser.id;
+      hangupHomeRef.current = asksHangupHome(t); // Dec 4: "কেটে দাও" → also the phone's home screen
       if (hangupTimerRef.current) clearTimeout(hangupTimerRef.current);
       // safety: if no goodbye comes within 15 s, end anyway
       hangupTimerRef.current = setTimeout(() => {
         if (hangupMsgIdRef.current) {
           hangupMsgIdRef.current = '';
           stopVoice();
+          if (hangupHomeRef.current) { hangupHomeRef.current = false; goPhoneHome(); }
         }
       }, 15000);
     }
@@ -911,7 +921,10 @@ export default function App() {
     if (prev === 'speaking' && voiceState === 'listening' && goodbyeSaid) {
       hangupMsgIdRef.current = '';
       if (hangupTimerRef.current) clearTimeout(hangupTimerRef.current);
-      setTimeout(() => stopVoice(), 400);
+      setTimeout(() => {
+        stopVoice();
+        if (hangupHomeRef.current) { hangupHomeRef.current = false; goPhoneHome(); }
+      }, 400);
     }
   }, [voiceState, stopVoice]);
 

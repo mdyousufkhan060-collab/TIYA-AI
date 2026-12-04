@@ -507,3 +507,6 @@ Each feature lives in its own file, so changing one never breaks another.
 ## ADMIN HEART — owner's emotional talk (LOCKED Dec 4 2026)
 - src/utils/roseFiles/adminHeart.ts: ADMIN_HEART (rules only, NO ready lines) + adminHeartContext() (live reading each turn: his mood + trend, his way of talking/dialect/words, ROSE's heart now: মায়া/মমতা base, চিন্তা, খুশি, লজ্জা, অভিমান after long gap or cold leave, small রাগ when he skips food/sleep or her question; melts on sorry/sweet words).
 - prompts.ts: for the owner only, OWNER_TALK / ADMIN_MAYA / EMOTIONAL_CORE replaced by ADMIN_HEART; context added before FINAL REMINDER. Same in chat, Premium and Live (all use buildTiyaSystemPrompt). Voice speed/tech untouched. Other users unchanged.
+
+## Hands-free phone words (LOCKED Dec 4 2026) — src/lib/voiceHandsFree.ts + roseFiles/phoneTools.ts lines
+- "মাইক বন্ধ / মিউট করো" by voice → voiceMute on (ROSE stays on; un-mute with the mic button). "কেটে দাও" → goodbye, voice ends, Android goes to the phone's home screen (App.tsx hangup effect, hangupHomeRef). Swipe / alarm / read notifications → Android ROSE 32 (RosePhoneExtras.kt). Auto-quiet while he talks: unchanged (owner: works 100%).
