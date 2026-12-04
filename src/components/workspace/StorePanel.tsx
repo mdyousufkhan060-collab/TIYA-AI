@@ -59,7 +59,7 @@ export type Store = {
 };
 /** Courier charge: base up to 1 kg, then each started extra kg (same as the server). */
 const delByKg = (base: number, perKg: number, kg: number) => (base || 0) + (kg > 1 ? Math.ceil(kg - 1 - 1e-9) * (perKg || 0) : 0);
-type Banner = { title: string; badge: string; icon: string; bg?: string; img?: string };
+type Banner = { title: string; badge: string; icon: string; bg?: string; img?: string; h?: string; sub?: string };
 type OfferBanner = { img: string; title?: string; link?: string };
 type Cat = { id: string; name: string; icon: string; sort: number; banner_url?: string | null; parent_id?: string | null; description?: string; logo_url?: string | null };
 // main categories first, each followed by its subcategories (Clothing, Clothing › Shirt …)
@@ -112,7 +112,7 @@ export function loadDemos(): Promise<Record<string, Demo>> {
 export const IMG_HINT = {
   product: 'Best 1000 × 1000 px (square). Any size works: ROSE makes it small and fast, it still looks sharp.',
   logo: 'Best 400 × 400 px, PNG with a clear background.',
-  banner: 'Best 1600 × 600 px (wide). Big photos are made small by themselves.',
+  banner: 'Best 1600 × 720 px (wide). Big photos are made small by themselves.',
 };
 /**
  * Phone photo -> sharp, small WebP in the store's own folder; returns the public link.
@@ -3823,16 +3823,26 @@ const DesignTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, onS
       </div>
       <div className={box + ' space-y-2'}>
         <p className="text-[11px] font-bold tracking-wider text-teal-300">BANNERS</p>
-        <p className="text-[10.5px] text-slate-400">{IMG_HINT.banner} Up to 8 banners. They slide by themselves every 3 seconds.</p>
+        <p className="text-[10.5px] text-slate-400">{IMG_HINT.banner} Up to 8 banners. They slide by themselves every 3 seconds. Text on a photo is optional.</p>
         {s.banners.map((b, i) => (
           <div key={i} className="space-y-1 rounded-lg bg-black/30 p-2">
-            <div className="flex gap-2">
-              <input className={input + ' w-14 text-center'} value={b.icon} onChange={(e) => setBanner(i, 'icon', e.target.value)} aria-label="Icon" />
-              <input className={input} value={b.title} onChange={(e) => setBanner(i, 'title', e.target.value)} placeholder="Banner title" />
-            </div>
-            <input className={input} value={b.badge} onChange={(e) => setBanner(i, 'badge', e.target.value)} placeholder="Offer text (Up to 50% OFF)" />
+            {/* Dec 4 2026 (owner OK, LOCKED): a photo banner = the whole photo; two optional words on it */}
+            {b.img ? (
+              <>
+                <img src={b.img} alt="" className="w-full rounded-md object-cover" style={{ aspectRatio: '16 / 7.2' }} />
+                <input className={input} value={b.h || ''} onChange={(e) => setBanner(i, 'h', e.target.value)} placeholder="Big text on photo (optional)" />
+                <input className={input} value={b.sub || ''} onChange={(e) => setBanner(i, 'sub', e.target.value)} placeholder="Small text (optional)" />
+              </>
+            ) : (
+              <>
+                <div className="flex gap-2">
+                  <input className={input + ' w-14 text-center'} value={b.icon} onChange={(e) => setBanner(i, 'icon', e.target.value)} aria-label="Icon" />
+                  <input className={input} value={b.title} onChange={(e) => setBanner(i, 'title', e.target.value)} placeholder="Banner title" />
+                </div>
+                <input className={input} value={b.badge} onChange={(e) => setBanner(i, 'badge', e.target.value)} placeholder="Offer text (Up to 50% OFF)" />
+              </>
+            )}
             <div className="flex items-center gap-2">
-              {b.img && <img src={b.img} alt="" className="h-10 w-16 rounded object-cover" />}
               <label className="cursor-pointer text-[11px] font-bold text-teal-300">
                 {b.img ? 'CHANGE PHOTO' : '+ BANNER PHOTO'}
                 <input type="file" accept="image/*" hidden onChange={async (e) => {
@@ -3840,7 +3850,7 @@ const DesignTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, onS
                   e.target.value = '';
                   if (!f) return;
                   try {
-                    setBanner(i, 'img', await uploadImage(store.id, f, 1400));
+                    setBanner(i, 'img', await uploadImage(store.id, f, 1600));
                   } catch (err: any) {
                     setMsg(String(err?.message || err));
                   }
@@ -3857,9 +3867,29 @@ const DesignTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, onS
           </div>
         ))}
         {s.banners.length < 8 && (
-          <button type="button" onClick={() => set('banners', [...s.banners, { title: 'New offer', badge: 'Shop now', icon: '🎉', bg: `linear-gradient(120deg,#fef3c7,${s.color})` }])} className="text-[11px] font-bold text-teal-300">
-            + ADD BANNER
-          </button>
+          <div className="flex flex-wrap items-center gap-4">
+            {/* Dec 4 2026: several photos at once → one banner each (up to 8) */}
+            <label className="cursor-pointer text-[11px] font-bold text-teal-300">
+              + ADD BANNERS (photos)
+              <input type="file" accept="image/*" multiple hidden onChange={async (e) => {
+                const files = Array.from(e.target.files || []).slice(0, 8 - s.banners.length);
+                e.target.value = '';
+                if (!files.length) return;
+                setMsg('Uploading…');
+                try {
+                  const urls: string[] = [];
+                  for (const f of files) urls.push(await uploadImage(store.id, f, 1600));
+                  setS((x) => ({ ...x, banners: [...x.banners, ...urls.map((u) => ({ title: '', badge: '', icon: '', img: u, h: '', sub: '' }))].slice(0, 8) }));
+                  setMsg(`${urls.length} banner photo(s) added. Press SAVE.`);
+                } catch (err: any) {
+                  setMsg(String(err?.message || err));
+                }
+              }} />
+            </label>
+            <button type="button" onClick={() => set('banners', [...s.banners, { title: 'New offer', badge: 'Shop now', icon: '🎉', bg: `linear-gradient(120deg,#fef3c7,${s.color})` }])} className="text-[11px] font-bold text-slate-300">
+              + TEXT BANNER
+            </button>
+          </div>
         )}
       </div>
       <button type="button" onClick={() => void save()} className={btn + ' w-full'}>SAVE</button>

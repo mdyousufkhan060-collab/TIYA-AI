@@ -6,6 +6,12 @@
 <title>Demo Store · ROSE Store Builder</title>
 <meta name="robots" content="noindex" />
 <link rel="preconnect" href="https://ukgwipazzjstjkdfaozg.supabase.co" crossorigin />
+<link rel="preload" href="/demos/stores.js" as="script" />
+<link rel="preload" href="/demos/print.js" as="script" />
+<link rel="preload" href="/demos/studio.js" as="script" />
+<link rel="preload" href="/demos/catsplit.js" as="script" />
+<link rel="preload" href="/demos/shopfoot.js" as="script" />
+<link rel="preload" href="/demos/shopacct.js" as="script" />
 <meta name="description" content="Demo online store made with ROSE Store Builder." />
 <style>
   :root { --c: #16a34a; --a: #facc15; --bg: #f6f7fb; --card: #fff; --ink: #0f172a; --mute: #64748b; --line: #e5e7eb; }
@@ -49,6 +55,14 @@
   .slide h2 { margin: 0 0 10px; font-size: clamp(18px, 4.4vw, 32px); line-height: 1.12; color: #0f172a; }
   .slide .badge { display: inline-block; background: #ef4444; color: #fff; font-weight: 800; padding: 6px 12px; border-radius: 10px; transform: rotate(-2deg); }
   .slide .big { font-size: clamp(70px, 16vw, 120px); filter: drop-shadow(0 8px 14px rgba(0,0,0,.18)); }
+  .slide.pic { padding: 0; display: block; text-decoration: none; }
+  .slide.pic .full { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .slider.picsl { height: auto; aspect-ratio: 16 / 7.2; }
+  .slide.pic .ptx { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding: 16px 18px 26px; background: linear-gradient(90deg, rgba(0,0,0,.62), rgba(0,0,0,0) 68%); color: #fff; }
+  .slide.pic .ptx b { font-size: clamp(17px, 4.2vw, 30px); line-height: 1.15; max-width: 70%; }
+  .slide.pic .ptx i { font-style: normal; font-weight: 600; font-size: clamp(12px, 2.8vw, 17px); margin-top: 4px; max-width: 70%; }
+  .slide.pic .ptx em { font-style: normal; margin-top: 10px; background: #fff; color: #111; font-weight: 800; font-size: 12px; padding: 7px 14px; border-radius: 99px; display: inline-flex; align-items: center; gap: 4px; }
+  .slide.pic .ptx em svg { width: 14px; height: 14px; }
   .dots { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; }
   .dots b { width: 7px; height: 7px; border-radius: 9px; background: rgba(255,255,255,.6); }
   .dots b.on { width: 18px; background: #fff; }
@@ -783,7 +797,7 @@ if (liveSlug || ownDomain) {
       var subs = {}, cdesc = {};
       tops.forEach(function (t) { cdesc[t.name] = t.description || ''; subs[t.name] = cats.filter(function (c) { return c.parent_id === t.id; }).map(function (c) { cdesc[t.name + '/' + c.name] = c.description || ''; return [c.name, c.icon || '🏷️', c.banner_url || '', c.logo_url || '']; }); });
       var banners = (r.banners && r.banners.length ? r.banners : [{ title: r.name, badge: r.tagline || 'Shop now', icon: r.logo }]).map(function (b) {
-        return { title: b.title, badge: b.badge, icon: b.icon || r.logo, img: b.img || '', bg: b.bg || 'linear-gradient(120deg,#ffffff,' + r.color + ')' };
+        return { title: b.title, badge: b.badge, h: b.h || '', sub: b.sub || '', icon: b.icon || r.logo, img: b.img || '', bg: b.bg || 'linear-gradient(120deg,#ffffff,' + r.color + ')' };
       });
       if (banners.length < 2) banners.push({ title: 'Best Quality, Best Price', badge: 'Order now', icon: r.logo, bg: 'linear-gradient(120deg,#fef3c7,' + r.accent + ')' });
       var S = {
@@ -1032,7 +1046,7 @@ function start(S, P, liveId) {
     '<p>Facebook · YouTube · TikTok · Instagram</p></div>' +
     '<div><h4>Shop</h4><p><a href="#/categories">All categories</a></p><p><a href="#/wishlist">Wishlist</a></p><p><a href="#/cart">Cart</a></p><p><a href="#/account">My orders</a></p></div>' +
     '<div><h4>Help</h4><p><a href="#/page/about">About us</a></p><p><a href="#/page/contact">Contact</a></p><p><a href="#/page/return">Return policy</a></p><p><a href="#/page/privacy">Privacy</a></p><p><a href="#/page/terms">Terms</a></p></div>' +
-    '<div><a href="#" class="made-rose" onclick="roseInfo();return false" style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#94a3b8"><img src="/tiya-home.jpg?v=3" alt="" style="width:20px;height:20px;border-radius:99px;object-fit:cover;object-position:center 30%">Made with ROSE · myrosebd.com</a><a href="https://www.myrosebd.com/policies.html" target="_blank" rel="noopener" style="display:block;margin-top:10px;font-size:11px;color:#94a3b8">Privacy · Terms · Refund</a><h4 style="margin-top:12px">Get the app</h4><span class="store-btn">▶ Google Play</span></div><div class="payrow"><span class="pl">We accept</span><div class="paylogos">' + ['bkash', 'nagad', 'rocket', 'visa', 'mastercard', 'cod'].map(function (k) { return '<span title="' + k + '">' + window.ROSE_LOGO(k, 18, true) + '</span>'; }).join('') + '</div>';
+    '<div><a href="#" class="made-rose" onclick="roseInfo();return false" style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#94a3b8"><img src="/rose-face-80.jpg" alt="" style="width:20px;height:20px;border-radius:99px;object-fit:cover;object-position:center 30%">Made with ROSE · myrosebd.com</a><a href="https://www.myrosebd.com/policies.html" target="_blank" rel="noopener" style="display:block;margin-top:10px;font-size:11px;color:#94a3b8">Privacy · Terms · Refund</a><h4 style="margin-top:12px">Get the app</h4><span class="store-btn">▶ Google Play</span></div><div class="payrow"><span class="pl">We accept</span><div class="paylogos">' + ['bkash', 'nagad', 'rocket', 'visa', 'mastercard', 'cod'].map(function (k) { return '<span title="' + k + '">' + window.ROSE_LOGO(k, 18, true) + '</span>'; }).join('') + '</div>';
 
   var navOfK = 0, navOfT = null;
   function navOfTick() {
@@ -1149,7 +1163,12 @@ function start(S, P, liveId) {
   var slideTimer;
   function home() {
     var b = S.banners;
-    var html = '<div class="slider" id="slider">' + b.map(function (x, i) {
+    // Dec 4 2026 (owner, LOCKED): a banner with a photo = the whole photo fills the banner; the two optional words
+    // (big h, small sub) sit on the photo with a soft shade and Shop Now. Old title/badge are not shown on photos.
+    var allPic = b.length && b.every(function (x) { return x.img; });
+    var html = '<div class="slider' + (allPic ? ' picsl' : '') + '" id="slider">' + b.map(function (x, i) {
+      if (x.img) return '<a class="slide pic ' + (i ? '' : 'on') + '" href="#/categories"><img class="full" src="' + bimg(x.img) + '" alt="' + esc(x.h || S.name) + '"' + (i ? ' loading="lazy"' : ' fetchpriority="high"') + ' onerror="this.style.display=\'none\'">' +
+        (x.h || x.sub ? '<span class="ptx">' + (x.h ? '<b>' + esc(x.h) + '</b>' : '') + (x.sub ? '<i>' + esc(x.sub) + '</i>' : '') + '<em>Shop Now ' + IC.arrow + '</em></span>' : '') + '</a>';
       return '<div class="slide ' + (i ? '' : 'on') + '" style="background:' + x.bg + '"><div style="flex:1;min-width:0"><h2>' + esc(x.title) + '</h2><span class="badge">' + esc(x.badge) + '</span><div style="margin-top:14px"><a class="btn" style="width:auto;padding:10px 20px;border-radius:999px;background:color-mix(in srgb,var(--c) 75%,#000)" href="#/categories">Shop Now ' + IC.arrow + '</a></div></div>' + (x.img ? '<img class="bpic" src="' + bimg(x.img) + '" alt="" onerror="this.style.display=\'none\'">' : '<div class="big">' + x.icon + '</div>') + '</div>';
     }).join('') + '<div class="dots">' + b.map(function (x, i) { return '<b class="' + (i ? '' : 'on') + '"></b>'; }).join('') + '</div></div>';
     html = html + catTiles(true);
@@ -1162,6 +1181,7 @@ function start(S, P, liveId) {
   function startSlider() {
     clearInterval(slideTimer);
     var sl = document.getElementById('slider'); if (!sl) return;
+    if (sl.classList.contains('picsl')) { var f0 = sl.querySelector('img.full'); var fit = function () { if (f0 && f0.naturalWidth) sl.style.aspectRatio = f0.naturalWidth + ' / ' + f0.naturalHeight; }; if (f0) { if (f0.complete) fit(); else f0.addEventListener('load', fit); } }
     var s = sl.querySelectorAll('.slide'), d = sl.querySelectorAll('.dots b'), k = 0, dir = 1;
     if (s.length < 2) return;
     // moves to slide n: forward comes in from the right, back comes in from the left

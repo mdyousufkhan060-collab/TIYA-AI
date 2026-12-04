@@ -79,7 +79,20 @@ export default async function handler(req, res) {
       // looks like a short loading screen with the shop's name; the full text is there for Google and screen readers
       const sr = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap';
       const first = `<section class="panel" style="text-align:center;padding:40px 18px">${pic ? `<img src="${esc(pic)}" alt="${esc(name)}" style="width:64px;height:64px;object-fit:contain;border-radius:14px;margin-bottom:8px">` : ''}<h1 style="margin:0;font-size:22px">${esc(name)}</h1>${s.name_bn ? `<p style="margin:2px 0 0;color:#64748b">${esc(s.name_bn)}</p>` : ''}<p style="margin:10px 0 0;color:#94a3b8;font-size:13px">Loading…</p><div style="${sr}"><p>${esc(desc)}</p>${list ? `<ul>${list}</ul>` : ''}</div></section>`;
-      html = html.replace('<div class="wrap" id="view"></div>', `<div class="wrap" id="view">${first}</div>`);
+      // Dec 4 2026 (owner: no "Loading…" on ads, LOCKED): with the shop's rows in hand, the first screen is the real shop —
+      // first banner photo and products with prices — painted at once; the shop app takes over when its code is in.
+      let quick = first;
+      if (full) {
+        const ui = (u, w) => (!u ? '' : /^https?:\/\//.test(u) ? u : `https://images.unsplash.com/${u}?auto=format&fit=crop&q=70&w=${w}`);
+        const ban = (full.r.banners || []).find((b) => b && b.img);
+        const cards = full.prods.slice(0, 8).map((p) => {
+          const im = ui((p.images || [])[0], 600);
+          const old = Number(p.old_price) > Number(p.price);
+          return `<div class="card" style="text-decoration:none"><div style="aspect-ratio:1;background:#f1f5f9;overflow:hidden">${im ? `<img src="${esc(im)}" alt="${esc(p.name)}" style="width:100%;height:100%;object-fit:cover">` : ''}</div><div style="padding:8px 10px 12px"><div style="font-weight:700;font-size:14px;line-height:1.25;color:#0f172a;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${esc(p.name)}</div><div style="margin-top:4px;font-weight:800;color:${esc(full.r.color || '#16a34a')}">${tk(p.price)}${old ? ` <s style="color:#94a3b8;font-weight:500;font-size:12px">${tk(p.old_price)}</s>` : ''}</div></div></div>`;
+        }).join('');
+        quick = `<div id="ssrQuick">${ban ? `<div class="slider picsl" style="margin-bottom:12px"><img src="${esc(ui(ban.img, 1600))}" alt="${esc(name)}" fetchpriority="high" style="width:100%;height:100%;object-fit:cover;display:block"></div>` : `<section class="panel" style="text-align:center;padding:22px 18px">${pic ? `<img src="${esc(pic)}" alt="" style="width:56px;height:56px;object-fit:contain;border-radius:12px">` : ''}<h1 style="margin:6px 0 0;font-size:22px">${esc(name)}</h1></section>`}${cards ? `<div class="grid" style="margin-top:12px">${cards}</div>` : ''}<div style="${sr}"><h1>${esc(name)}</h1><p>${esc(desc)}</p>${list ? `<ul>${list}</ul>` : ''}</div></div>`;
+      }
+      html = html.replace('<div class="wrap" id="view"></div>', () => `<div class="wrap" id="view">${quick}</div>`);
       res.setHeader('Cache-Control', full ? 'public, s-maxage=20, stale-while-revalidate=40' : 'public, s-maxage=300, stale-while-revalidate=86400');
     } else {
       res.setHeader('Cache-Control', 'public, s-maxage=60');
