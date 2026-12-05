@@ -334,7 +334,9 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
           message,
         );
       const smallTalk = /^(এই |হ্যালো |হাই )?(রোজ,? )?(কী|কি) খবর( তোমার)?[?।!\s]*$|কেমন আছ/i.test(message.trim()) && message.length < 40;
-      if (key && needsSearch && !image && !smallTalk) {
+      // Dec 5 2026 (owner test): a link or an install/click job is not a web search ("Get/Install/Update চাপো" waited 30 s)
+      const notSearch = /https?:\/\/|www\.|install|ইনস্টল|চাপো|চাপ দাও|ক্লিক|লিংক|লিঙ্ক|link/i.test(message);
+      if (key && needsSearch && !image && !smallTalk && !notSearch) {
         for (const model of await pickChatModels(key, body?.model)) {
           try {
             const res = await generateContent(
@@ -423,11 +425,11 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
                 const r = call.name === 'phone_task' ? await runPhoneAgent(call.args) : call.name === 'pc_task' ? await runPcAgent(call.args) : call.name === 'pc_control' ? await runPcTool(call.args) : await runShopTool(call.args);
                 try {
                   const again = await generateContent(key, model, {
-                    contents: [...contents, { role: 'user', parts: [{ text: `[App result, not his words] ${call.name} ${JSON.stringify(call.args || {})} → ${JSON.stringify(r)}` }] }],
+                    contents: [...contents, { role: 'user', parts: [{ text: `[App result, not his words] ${call.name} ${JSON.stringify(call.args || {})} → ${JSON.stringify(r).slice(0, 4000)}` }] }],
                     systemInstruction: { parts: [{ text: system }] },
                   });
                   savedLine = responseText(again) || savedLine;
-                } catch { savedLine = call.name === 'shop_control' ? shopPlainLine(r) : r.ok ? 'হয়ে গেছে।' : 'দুঃখিত, তথ্য আনা গেল না।'; }
+                } catch { savedLine = call.name === 'shop_control' ? shopPlainLine(r) : r.ok ? 'হয়ে গেছে।' : String((r as any).question || (typeof (r as any).result === 'string' ? (r as any).result : '') || 'দুঃখিত, কাজটা এখন হলো না। আবার বলবে?'); }
                 if (!savedLine && call.name === 'shop_control') savedLine = shopPlainLine(r);
                 continue;
               }

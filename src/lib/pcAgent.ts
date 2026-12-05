@@ -13,6 +13,7 @@ import { lastReply } from './lastReply';
  * bank / money / password windows are hidden from ROSE by the Helper. Own file; clientApi / usePremiumVoice only pass it on.
  */
 import { supabase } from './supabase';
+import { runPcTool } from './pcTool';
 import { askPool } from './aiPool';
 import { generateContent, pickChatModels, responseText, groqChat, getGroqKey } from './geminiRest';
 import { loadSettings } from '../utils/storage';
@@ -138,6 +139,8 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
     const pc = await onlinePc();
     if (!pc) return { ok: false, instruction: 'Say ROSE is not running on his PC right now; he should open the ROSE app on the computer (or the ROSE Helper).' };
     const yes = args?.confirmed === true;
+    // Dec 5 2026 (owner test): a link opens straight away on the PC (open_url), no slow screen-reading steps
+    if (/https?:\/\/\S+/i.test(task)) return runPcTool({ command: task });
     // Dec 4 2026 10:02 AM (owner): jobs for his staff by voice (staffIntent.ts): read back first, saved after his YES
     if (STAFF_WORDS.test(task) || (yes && staffPending())) {
       const said = await staffTurn(yes && staffPending() ? 'হ্যাঁ' : task);
