@@ -604,3 +604,5 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## ROSE FILE meta-connect (owner, Dec 5 2026 10:58 PM) — LOCKED
 - src/utils/roseFiles/metaConnect.ts: diagram + full order (page share, invite, app request, partner, assign, RECONNECT) + fixes.
+
+- Dec 5 2026 23:30 — guide-voice admin1 lines (7 admin bars video voice) + .github/workflows/guide-voice-fetch.yml. LOCKED.
