@@ -31,6 +31,7 @@ import { buildPcAgentTool, runPcAgent } from '../lib/pcAgent';
 import { inAppSearch } from '../lib/currentApp';
 import { buildPhoneAgentTool, runPhoneAgent } from '../lib/phoneAgent';
 import { routePcMessage } from '../lib/pcRoute';
+import { routeVoiceNote } from '../lib/voiceNote';
 import { isDocJob } from '../lib/pcDocs';
 import { detectDigestAsk, digestAnswer } from '../lib/digestIntent';
 import { ownKeys, warmOwnTts } from '../lib/ownKeyVoice';
@@ -407,6 +408,9 @@ export function usePremiumVoice(opts: Options) {
       // 🔒 Dec 2 2026 22:34 (owner): in the ROSE Windows app (or "পিসিতে…") a PC job runs FIRST, then ROSE says the real
       // result in her own words — she never says "opened" when nothing ran (pcRoute.ts)
       if (!note && !web) {
+        // Dec 5 2026 (owner): voice message to a person — read back, his YES, then sent (voiceNote.ts)
+        const vnSaid = await routeVoiceNote(input);
+        if (vnSaid) { await runTurn(`voice message job "${input}" → ${vnSaid}. Say exactly this in one short line.`, true); return; }
         // Dec 5 2026 (owner): a long PC job (CV, letter, bill) — ROSE says at once that she is on it, then the result
         if (/পিসি|কম্পিউটার|ল্যাপটপ|\bpc\b/i.test(input) && isDocJob(input)) void speakLineRef.current?.('ঠিক আছে, লিখছি। একটু সময় লাগবে।');
         const pcSaid = await routePcMessage(input);

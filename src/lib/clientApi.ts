@@ -40,6 +40,7 @@ import { buildPcTool, runPcTool } from './pcTool';
 import { buildPcAgentTool, runPcAgent } from './pcAgent';
 import { buildPhoneAgentTool, runPhoneAgent } from './phoneAgent';
 import { routePcMessage } from './pcRoute';
+import { routeVoiceNote } from './voiceNote';
 import { pcBack } from './pcBubble';
 import { profileAsk } from './pcAgent';
 import { bestProfile } from './profileMatch';
@@ -264,6 +265,9 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
       const message = String(body?.message || '');
       if (!message.trim()) return fail(400, 'Invalid request', 'Message cannot be empty.');
       // 🔒 Dec 2 2026 20:50 (owner test): a PC job runs first; ROSE then says the REAL result (pcRoute.ts)
+      // Dec 5 2026 (owner): "ইমতিয়াজকে একটা ভয়েস দাও…" → read back, YES, then her voice to WhatsApp (voiceNote.ts)
+      const vnSaid = body?.image ? null : await routeVoiceNote(message);
+      if (vnSaid) return ok({ ok: true, text: vnSaid, action: null, navigate: null, needsMotivation: false, model: 'voice-note' });
       const pcSaid = body?.image ? null : await routePcMessage(message);
       if (pcSaid) return ok({ ok: true, text: pcSaid, action: null, navigate: null, needsMotivation: false, model: 'pc' });
       const history: Array<{ role: 'user' | 'assistant'; text: string }> = (Array.isArray(body?.history) ? body.history : [])

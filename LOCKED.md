@@ -567,3 +567,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - src/lib/playApp.ts (Dec 5 2026, LOCKED): Google Play app hides buying (MY PLAN, YEARLY card, shop BuyPlan) and the multi-step phone agent; website/APK unchanged.
 - public/demos/tour.html (Dec 5 2026, LOCKED): Double Line Tours demo, international tour site; booking → WhatsApp.
 - Dec 5 2026: tour = 13th design in public/demos/stores.js (same shop system + admin); ROSE_IMG passes full photo links.
+- src/lib/voiceNote.ts + ROSE RoseVoiceNote.kt (Dec 5 2026, LOCKED): voice message to a person after YES. supabase/functions/customer-voice: voice reply to customers (Messenger page / WhatsApp Business after Meta).
