@@ -1,0 +1,19 @@
+# Dec 6 2026 (owner OK): MY VOICE (voice lock) — fetches the speaker-recognition model + a few test voices into branch voice-model
+name: voice-model-fetch
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir -p /tmp/v && cd /tmp/v
+          curl -sfL -o speaker.onnx "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/wespeaker_en_voxceleb_resnet34.onnx" || curl -sfL -o speaker.onnx "https://huggingface.co/Wespeaker/wespeaker-voxceleb-resnet34-LM/resolve/main/voxceleb_resnet34_LM.onnx"
+          mkdir -p test && cd test
+          for f in fangjun-sr-1 fangjun-sr-2 fangjun-sr-3 leijun-sr-1 leijun-sr-2 liudehua-sr-1 liudehua-sr-2; do curl -sfL -o $f.wav "https://github.com/csukuangfj/sr-data/raw/main/enroll/$f.wav" || curl -sfL -o $f.wav "https://github.com/csukuangfj/sr-data/raw/main/test/$f.wav" || echo "no $f"; done
+          cd .. && ls -la . test
+          git init -q && git checkout -q -b voice-model
+          git config user.name "rose-bot" && git config user.email "bot@myrosebd.com"
+          git add -A && git commit -qm "voice model"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" voice-model
