@@ -1,4 +1,12 @@
 # ROSE · কালকের কাজের তালিকা (Dec 5 2026) — লেখা হয়েছে Dec 4 রাত ১২টায়
+## Dec 5 2026 13:30 — owner checks when he is back at the PC
+1. Laptop on charger, open ROSE on the PC (THINKPAD now on md.yousuf.khan060 account)
+2. Phone: "নোটপ্যাড খোলো pc", "ইউটিউব খোলো pc", "আমার স্ক্রিনে কী আছে pc", "আওয়াজ কমাও pc"
+3. PC off → phone answers at once "পিসিতে ROSE এখন চালু নেই"
+4. If notepad does not open: PC › PC CONTROL → pair again
+5. Partner Center: upload ROSE 1.6.2.0 (keep-awake on charger) + keyword submission → Submit only after his YES
+6. Task Manager › Startup: ROSE Enabled
+
 ## Dec 5 2026 13:15 — full PC control ideas (waiting for owner's pick; UI ones need a mockup first)
 - THINKPAD is paired to Imtiaz's account; move to owner's account only after his YES (or he pairs from his account)
 - ROSE starts by itself when Windows starts + keeps the PC awake while ROSE runs (fixes "Helper off")
