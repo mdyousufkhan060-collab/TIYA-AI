@@ -8,6 +8,8 @@ import { PoliciesBook } from './PoliciesBook';
  * (a book) at the bottom. YouTube / Facebook / TikTok links come later (owner).
  */
 const PHONE = '01719188777';
+// Dec 5 2026 (owner): MY ROSE BD's WhatsApp Business number (linked to the Facebook Page)
+const WHATSAPP = '01777885978';
 const MAIL = 'info@myrosebd.com';
 const SUPPORT_MAIL = 'md.yousuf.khan060@gmail.com'; // Dec 3 2026 (owner): support Gmail under the main email
 
@@ -35,7 +37,7 @@ export const ShopSupport: React.FC<{ supportId?: string; onPlan?: () => void }> 
         </div>
       </div>
       {row('📞', 'CALL', PHONE, `tel:${PHONE}`)}
-      {row('💬', 'WHATSAPP', PHONE, `https://wa.me/88${PHONE}`)}
+      {row('💬', 'WHATSAPP', WHATSAPP, `https://wa.me/88${WHATSAPP}`)}
       {row('✉️', 'EMAIL', MAIL, `mailto:${MAIL}`)}
       {row('✉️', 'SUPPORT GMAIL', SUPPORT_MAIL, `mailto:${SUPPORT_MAIL}`)}
       <div className="rounded-xl border border-pink-400/30 bg-[#11151E] p-3" data-testid="support-get-rose">
