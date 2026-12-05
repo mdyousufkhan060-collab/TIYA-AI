@@ -828,6 +828,10 @@ export class LocalLiveSocket {
   // Dec 4 2026 20:46 (owner: "ইমোশনাল … এখনো কিছুই হয় না"): his LIVE talk, so ROSE's heart follows him turn by turn
   private heartLog: Array<{ role: 'user' | 'assistant'; text: string; timestamp: number }> = [];
   private turnSaid = '';
+  // 🔒 Dec 6 2026 01:35 (owner: "একই কথা দুই-তিনবার বলে"): right after ROSE asked a question, an unclear answer made her
+  // ask the SAME question again. Such a reply is held until its first words are known; the same question again = dropped.
+  private lastReply = { text: '', at: 0 };
+  private rep: { held: Array<() => void>; buf: string; done: boolean } | null = null;
   private turnMuted = false;
   private turnGateDone = false;
   private turnPc = false;
@@ -1376,7 +1380,20 @@ export class LocalLiveSocket {
       }
       if (strayWhileBusy(this.turnHeard)) this.turnMuted = true; // Dec 6 2026: noise while a PC job runs
     }
-    const vlHold = (f: () => void) => { const v = this.vl; if (v && v.st === 'wait') v.held.push(f); else if (!v || v.st !== 'no') f(); };
+    const vlHold0 = (f: () => void) => { const v = this.vl; if (v && v.st === 'wait') v.held.push(f); else if (!v || v.st !== 'no') f(); };
+    const words = (t: string) => t.toLowerCase().split(/[^\u0980-\u09FFa-z]+/).filter((w) => w.length > 1);
+    if ((content?.outputTranscription?.text || content?.modelTurn) && !this.rep && !this.turnMuted
+      && Date.now() - this.lastReply.at < 60000 && /[?？]/.test(this.lastReply.text)) this.rep = { held: [], buf: '', done: false };
+    const repDecide = () => {
+      const rp = this.rep;
+      if (!rp || rp.done) return;
+      rp.done = true;
+      const a = words(rp.buf), b = new Set(words(this.lastReply.text));
+      const same = a.length >= 3 && a.filter((w) => b.has(w)).length / a.length >= 0.75;
+      if (same) { this.turnMuted = true; rp.held = []; } else { const h = rp.held; rp.held = []; h.forEach((f) => vlHold0(f)); }
+    };
+    const vlHold = (f: () => void) => { const rp = this.rep; if (rp && !rp.done) rp.held.push(f); else vlHold0(f); };
+    if (content?.outputTranscription?.text && this.rep && !this.rep.done) { this.rep.buf += content.outputTranscription.text; if (words(this.rep.buf).length >= 4) repDecide(); }
     if (content?.outputTranscription?.text && !this.turnMuted) { const tx = content.outputTranscription.text; vlHold(() => this.emit({ type: 'output_transcript', text: tx })); }
     if (content?.outputTranscription?.text) this.turnSaid += content.outputTranscription.text;
     for (const part of content?.modelTurn?.parts ?? []) {
@@ -1384,6 +1401,9 @@ export class LocalLiveSocket {
     }
     if (content?.interrupted) this.emit({ type: 'interrupted' });
     if (content?.turnComplete) {
+      repDecide();
+      this.rep = null;
+      if (this.turnSaid.trim() && !this.turnMuted) this.lastReply = { text: this.turnSaid.trim(), at: Date.now() };
       this.liveUserChunks = [];
       this.liveUserSamples = 0;
       // MY VOICE: while his voice is still being checked, "turn complete" waits for the held reply (or its drop)
@@ -1449,6 +1469,13 @@ export class LocalLiveSocket {
       if ((call.name === 'pc_control' || call.name === 'pc_task') && needsName() && !wakeOk(this.turnHeard)) {
         this.turnMuted = true;
         this.sendTool(call.id, call.name, { ok: false, instruction: 'Not for you (the video is playing and he did not call you). Say nothing.' });
+        continue;
+      }
+      // 🔒 Dec 6 2026 01:40 (owner log: the PC was shut down twice after unclear words): a PC job that needs his YES
+      // (shutdown, restart, send, delete…) runs only when his own words this turn really were a yes
+      if ((call.name === 'pc_control' || call.name === 'pc_task') && (call.args as any)?.confirmed === true
+        && !/^\s*(হ্যাঁ|হা|হ্যা|হুম|জি|জ্বি|ঠিক আছে|ওকে|ok|okay|yes|করো|কর|দাও|দেও|করে দাও|কইরা দাও|গরো|গরি দেও|বন্ধ করো|পাঠাও|পাঠিয়ে দাও|পাঠায় দাও|send|চালাও|হ্যাঁ.{0,40}|জি.{0,30}|ঠিক আছে.{0,30})[\s!।.,]*$/i.test(this.turnHeard || '')) {
+        this.sendTool(call.id, call.name, { ok: false, instruction: 'Nothing done: his answer was not a clear yes. Ask once more in a few words, e.g. "পরিষ্কার করে হ্যাঁ বা না বলুন।", and wait.' });
         continue;
       }
       if (call.name === 'pc_control' || call.name === 'pc_task') this.turnPc = true;

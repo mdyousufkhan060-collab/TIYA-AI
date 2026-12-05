@@ -25,6 +25,7 @@ export function buildPcTool(): Record<string, unknown> {
   };
 }
 
+let lastYesJob = { type: '', at: 0 };
 export async function runPcTool(args: any): Promise<Record<string, unknown>> {
   try {
     const { data: u } = await supabase.auth.getUser();
@@ -43,6 +44,9 @@ export async function runPcTool(args: any): Promise<Record<string, unknown>> {
     // Dec 5 2026 (owner test): no PC on THIS account is a different problem from a PC that is switched off
     if (!(devs as unknown[] | null)?.length) return { ok: false, instruction: 'Say no PC is connected to this ROSE account yet; on the computer he should sign in to ROSE with this same account and open PC › PC CONTROL to connect it.' };
     if (!pc) return { ok: false, instruction: 'Say ROSE is not running on his PC right now (closed or the PC is asleep); he should open the ROSE app on the computer and try again.' };
+    // Dec 6 2026 01:40 (owner log: shutdown sent twice 30 s apart): the same YES-job twice within a minute runs once
+    if (c.needsYes && args?.confirmed === true && lastYesJob.type === c.type && Date.now() - lastYesJob.at < 60000) return { ok: true, result: 'আগেই পাঠানো হয়েছে', instruction: 'Say in one short line that it was already done; do not do it again.' };
+    if (c.needsYes && args?.confirmed === true) lastYesJob = { type: c.type, at: Date.now() };
     if (c.needsYes && args?.confirmed !== true) return { ok: false, needs_yes: true, instruction: `Nothing done yet. Ask him in one short Bengali line whether to do it on the PC ("${String(args?.command)}") and call again with confirmed=true only if he says yes.` };
     const { data, error } = await supabase.from('pc_commands').insert({
       user_id: uid, device_id: pc.id, type: c.type, payload: c.payload, ...(c.needsYes ? { confirmed_at: new Date().toISOString() } : {}),
