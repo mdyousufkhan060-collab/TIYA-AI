@@ -597,3 +597,7 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## FULL AD ANALYSIS (owner, Dec 5 2026 9:40 PM) — LOCKED
 - fb-page ads_report reads EVERY connected ad account (campaign results + each ad's state / review reason); adsIntent.ts speaks it in Bangla per account; MetaAdsBox shows each account + its ads. meta-ads knowledge file: how ROSE analyses.
+
+## MAIN ADMIN 07 › 7.4 CAMPAIGNS (owner OK, Dec 5 2026 10:17 PM) — LOCKED
+- "SOON" card replaced by MetaAdsBox (CONNECT ADS · AD ACCOUNT · AD REPORT · NEW VIDEO AD) + OPEN ADS MANAGER. No new bar.
+- Emails (_shared/roseMail.ts): one ROSE picture in the header (second removed), "See 13 demo shops".

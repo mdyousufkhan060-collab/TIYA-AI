@@ -5,12 +5,13 @@
  *      shown): the owner's personal WhatsApp and email — ROSE contacts him there.
  *  7.2 Tracking & Pixels (Dec 4 15:48 owner: ONE bar, Facebook · TikTok · Google one under another, one SAVE): IDs (public, used by sitePixel.ts on myrosebd.com) + tokens/secrets that go once
  *      to the server (site_tracking_save) and are never shown again. Live ✓ per box, nothing required, one SAVE.
- *  7.3 Analysis (admin_ads_stats) · 7.4 Campaigns (Meta Marketing API after approval; spending money only with YES)
+ *  7.3 Analysis (admin_ads_stats) · 7.4 Campaigns (Dec 5 2026: MetaAdsBox — CONNECT ADS, report, NEW VIDEO AD; money only with YES)
  *  7.5 Leads (admin_ads_leads: shops opened but not paid) with a WhatsApp button.
  */
 import React, { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, ExternalLink, Loader2, MessageCircle } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { MetaAdsBox } from '../workspace/MetaAdsBox';
 
 type F = { k: string; label: string; ph: string; ok: (x: string) => boolean; where: 'pub' | 'priv' | 'secret'; up?: boolean; how?: string };
 const card = 'border border-white/10 bg-white/[0.03] p-3';
@@ -272,16 +273,15 @@ export const AdsAnalysis: React.FC = () => {
   );
 };
 
-/* 7.6 Campaigns */
+/* 7.4 Campaigns — Dec 5 2026 22:17 (owner OK): the "SOON" card is replaced by the SAME META BUSINESS & ADS box as the shop
+   admin (MetaAdsBox: CONNECT ADS · AD ACCOUNT · AD REPORT · NEW VIDEO AD). One Facebook connection, so connecting here or in
+   a shop admin is the same. No new bar. ROSE never adds a card or pays; a new ad starts only after his YES. */
 export const AdsCampaigns: React.FC = () => {
   const [act, setAct] = useState('');
   useEffect(() => { void loadKeys([], ['fb_ad_account_id']).then((v) => setAct(v.fb_ad_account_id || '')); }, []);
   return (
     <div className="space-y-2">
-      <div className={card}>
-        <div className="flex items-center gap-2"><span className="text-xl">📢</span><div className="flex-1"><p className="text-[13px] font-bold text-white">Ad spend · results · cost per sale</p><p className="text-[11px] text-slate-400">Turns on after Meta approves ROSE's ads permission (App Review, after Business Verification)</p></div><span className="bg-white/10 px-2 py-0.5 text-[11px] font-bold text-slate-300">SOON</span></div>
-      </div>
-      <div className={card + ' text-[11.5px] leading-relaxed text-slate-300'}>🔒 ROSE only reads. Starting an ad, raising a budget or anything that spends money always waits for your YES.</div>
+      <MetaAdsBox box={card} input="border border-white/10 bg-black/30 px-2 py-2 text-[13px] text-white outline-none" btn="bg-pink-600 px-3 py-2 text-[12px] font-extrabold tracking-wider text-white disabled:opacity-50" link="https://www.myrosebd.com" />
       <a href={`https://adsmanager.facebook.com/adsmanager/manage/campaigns${act ? `?act=${act}` : ''}`} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1 bg-[#1877f2] py-3 text-[13px] font-extrabold text-white"><ExternalLink className="h-4 w-4" /> OPEN ADS MANAGER</a>
     </div>
   );
