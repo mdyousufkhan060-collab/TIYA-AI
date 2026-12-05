@@ -9,6 +9,7 @@
  *  - Personal / Student see no Business bar (unless the admin gives BUSINESS ACCESS); ADMIN is not here (top corner).
  * Same bars and actions as buildMenuTree (PcMenu.tsx) — only the look changed. Own file.
  */
+import { openOutside } from '../../lib/openOutside';
 import React, { useEffect, useState } from 'react';
 import { ChevronDown, ChevronRight, ChevronUp, ExternalLink, LayoutDashboard, Store } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -77,7 +78,7 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
   const bizKids: PcNode[] = [
     ...(shopOwner && onShop ? [{ key: 'shop:admin', title: shop?.name ? `${shop.name} · admin` : 'My shop · admin', icon: <Store size={18} color="#fff" />, color: '#0d9488', onPick: onShop } as PcNode] : []),
     ...(shopDash ? [{ ...shopDash, icon: shopDash.icon || <LayoutDashboard size={18} color="#fff" /> }] : []),
-    ...(shopUrl ? [{ key: 'shop:open', title: 'Open shop', icon: <ExternalLink size={18} color="#fff" />, color: '#14b8a6', note: shopUrl.replace('https://', ''), onPick: () => window.open(shopUrl, '_blank', 'noopener') } as PcNode] : []),
+    ...(shopUrl ? [{ key: 'shop:open', title: 'Open shop', icon: <ExternalLink size={18} color="#fff" />, color: '#14b8a6', note: shopUrl.replace('https://', ''), onPick: () => openOutside(shopUrl) } as PcNode] : []),
     ...(bizFolder?.children || []),
   ];
   const business: PcNode | null = bizKids.some((k) => !k.line) ? { key: 'biz', title: 'BUSINESS', icon: bizFolder?.icon, color: bizFolder?.color || '#ea580c', children: bizKids } : null;

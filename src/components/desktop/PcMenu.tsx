@@ -7,6 +7,7 @@
  * down; one open at a time on each level. A bar shows "N BARS" when it holds bars. The open / chosen bar is marked
  * brightly. A bar's page opens on the right.
  */
+import { openOutside } from '../../lib/openOutside';
 import React, { useMemo, useState } from 'react';
 import { UpdateNotice } from '../beta/BetaPages';
 import { RoseNav } from './RoseNav';
@@ -216,7 +217,7 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
         // Dec 2 2026 11:18 (owner OK): the MYROSEBD.COM card is its own bar here, the same for admin and customers
         // 🔒 Dec 4 2026 11:01 (owner OK): MYROSEBD.COM · CONTACT and SUPPORT · HELP are one bar (the contact card is inside)
         st('help_feedback', 'SUPPORT · CONTACT', LifeBuoy, '#0f766e'),
-        { key: 'policy', title: 'POLICIES', icon: ic(FileText), color: '#475569', onPick: () => window.open('/policies.html', '_blank', 'noopener') },
+        { key: 'policy', title: 'POLICIES', icon: ic(FileText), color: '#475569', onPick: () => openOutside('/policies.html') },
         st('premium', 'MY PLAN', Crown, '#ca8a04'),
       ],
     });

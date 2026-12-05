@@ -1,4 +1,5 @@
 import { WaAutoConfirm } from './WaAutoConfirm';
+import { openOutside } from '../../lib/openOutside';
 import { isPlayApp, PLAY_NO_BUY } from '../../lib/playApp';
 import { MetaAdsBox } from './MetaAdsBox';
 import { RoseContactBox } from './RoseContactBox';
@@ -1611,7 +1612,7 @@ export const AdminDashboard: React.FC<{ store: Store; seeOrders: boolean; onOpen
             ['🏷️', 'Add offer', () => onOpen('offers'), '#ec4899'],
             ['📊', 'Reports', () => onOpen('reports'), '#22c55e'],
             ['📈', 'Ad report', () => onOpen('pixels'), '#f59e0b'],
-            ['↗', 'Open shop', () => window.open('https://' + (store.custom_domain && store.domain_ready ? store.custom_domain : `${store.slug}.myrosebd.com`), '_blank', 'noopener'), '#14b8a6'],
+            ['↗', 'Open shop', () => openOutside('https://' + (store.custom_domain && store.domain_ready ? store.custom_domain : `${store.slug}.myrosebd.com`)), '#14b8a6'],
           ] as Array<[string, string, () => void, string]>).map(([ic, l, fn, c]) => (
             <button key={l} type="button" onClick={fn} className="flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-3.5 text-[12px] font-extrabold text-white" style={{ background: c }}>
               <span className="text-[18px] leading-none">{ic}</span>{l}
