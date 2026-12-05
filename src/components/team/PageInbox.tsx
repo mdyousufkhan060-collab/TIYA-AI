@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { startFbConnect } from '../../lib/fbConnect';
@@ -48,6 +48,17 @@ function badge(status: string | null) {
 }
 
 export const PageInbox: React.FC<{ userId: string; onOpenRules?: () => void }> = ({ userId, onOpenRules }) => {
+  // Dec 6 2026 00:45 (owner: buttons cut off on the right in the PC app): three columns only when THIS panel is wide
+  // enough (its own width, not the screen's) — between the PC menu and the chat it stacks and nothing is cut
+  const boxRef = useRef<HTMLDivElement | null>(null);
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(([e]) => setWide(e.contentRect.width >= 1100));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const [bid, setBid] = useState<string | null>(null);
   const [pages, setPages] = useState<Page[]>([]);
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -193,7 +204,7 @@ export const PageInbox: React.FC<{ userId: string; onOpenRules?: () => void }> =
           ))}
         </div>
       </div>
-      <div className="hidden 2xl:block">{pagesCard}</div>
+      {wide && pagesCard}
     </div>
   );
 
@@ -343,12 +354,11 @@ export const PageInbox: React.FC<{ userId: string; onOpenRules?: () => void }> =
       )}
       {note && <p className="rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-[12.5px] text-amber-100">{note}</p>}
       {/* three columns only on a wide screen; in the PC Settings panel and on the phone everything stacks */}
-      <div className="space-y-3 2xl:grid 2xl:grid-cols-[250px_1fr_430px] 2xl:gap-3.5 2xl:space-y-0">
-        <div className="hidden 2xl:block">{leftCol}</div>
-        <div className="2xl:hidden">{pagesCard}</div>
-        <div>{list}</div>
-        <div className="space-y-3">{thread}{owner}{rulesCard}</div>
-        <div className="2xl:hidden">{leftCol}</div>
+      <div ref={boxRef} className={wide ? 'grid grid-cols-[250px_minmax(0,1fr)_minmax(0,430px)] gap-3.5' : 'space-y-3'}>
+        {wide ? <div className="min-w-0">{leftCol}</div> : <div>{pagesCard}</div>}
+        <div className="min-w-0">{list}</div>
+        <div className="min-w-0 space-y-3">{thread}{owner}{rulesCard}</div>
+        {!wide && <div>{leftCol}</div>}
       </div>
     </div>
   );

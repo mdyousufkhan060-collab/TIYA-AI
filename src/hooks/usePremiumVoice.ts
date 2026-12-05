@@ -31,6 +31,7 @@ import { buildPcAgentTool, runPcAgent } from '../lib/pcAgent';
 import { inAppSearch } from '../lib/currentApp';
 import { buildPhoneAgentTool, runPhoneAgent } from '../lib/phoneAgent';
 import { routePcMessage } from '../lib/pcRoute';
+import { detectAdsAsk, adsAnswer } from '../lib/adsIntent';
 import { routeVoiceNote } from '../lib/voiceNote';
 import { isDocJob } from '../lib/pcDocs';
 import { detectDigestAsk, digestAnswer } from '../lib/digestIntent';
@@ -420,6 +421,13 @@ export function usePremiumVoice(opts: Options) {
       if (!note && !web && detectDigestAsk(input)) {
         const said = await digestAnswer().catch(() => '');
         if (said) { await runTurn(`today's update from his own data: ${said}\nSay it in short, warm spoken Bangla, every item, nothing added.`, true); return; }
+      }
+      // Dec 6 2026 00:45 (owner: "অ্যাডের কী অবস্থা" by voice went to ARIN and never came back): the real ad report
+      // is read out at once, the same as typed chat (adsIntent.ts)
+      const adsAsk = !note && !web ? detectAdsAsk(input) : null;
+      if (adsAsk && !adsAsk.run) {
+        const said = await adsAnswer(adsAsk).catch(() => '');
+        if (said) { await runTurn(`his ad report from Facebook right now: ${said}\nSay it in short, warm spoken Bangla with the real numbers and status, nothing added; do not hand it to the team.`, true); return; }
       }
       const quick = !note && !web ? (dirPlace ? { action: 'web_search', site: 'directions', query: dirPlace } : quickPhoneCommand(input)) : null;
       // Dec 1 3:29 PM: also "ব্যাকে আসো" and "গানটা পরিবর্তন করো" — same on Admin, Personal and Student (quickPhoneCommand)

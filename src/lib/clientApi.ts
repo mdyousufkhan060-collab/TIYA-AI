@@ -1405,6 +1405,15 @@ export class LocalLiveSocket {
           }
         }).catch(() => undefined);
       }
+      // Dec 6 2026 00:45 (owner): "অ্যাডের কী অবস্থা" in LIVE voice → the real Facebook ad report is read out (adsIntent.ts)
+      const adsAskLive = heard ? detectAdsAsk(heard) : null;
+      if (adsAskLive && !adsAskLive.run) {
+        void adsAnswer(adsAskLive).then((said) => {
+          if (said && this.session && !this.closedByClient) {
+            try { this.session.sendRealtimeInput({ text: `[App result, not his words] his ad report from Facebook right now: ${said}\nSay it now in short, warm spoken Bangla with the real numbers and status, nothing added; it is already checked, do not hand it to the team.` }); } catch { /* ignore */ }
+          }
+        }).catch(() => undefined);
+      }
       const inApp = heard && !calledPhone && !calledPc ? inAppSearch(heard) : null;
       if (inApp) {
         this.emit({ type: 'phone_action', action: inApp as any });

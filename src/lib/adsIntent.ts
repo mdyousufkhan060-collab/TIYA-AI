@@ -7,7 +7,7 @@
 import { supabase } from './supabase';
 
 const ADS = /অ্যাড|এড\b|এডের|অ্যাডের|বিজ্ঞাপন|বুস্ট|boost|\bads?\b|campaign|ক্যাম্পেইন/i;
-const ASK = /অবস্থা|রিপোর্ট|report|কেমন|কত|খরচ|রেজাল্ট|result|ফল|চলছে|চলতেছে|যাইতেছে|যাচ্ছে|দেখাও|বলো|analysis|অ্যানালাইসিস|status|ঠিক আছে/i;
+const ASK = /অবস্থা|রিপোর্ট|report|কেমন|কত|খরচ|রেজাল্ট|result|ফল|চলছে|চলতেছে|যাইতেছে|যাচ্ছে|দেখাও|বলো|analysis|অ্যানালাইসিস|status|ঠিক আছে|চালু হয়েছে|চালু হইছে|চালু আছে|চলে কি|অ্যাপ্রুভ|approve|খবর/i;
 const RUN = /চালাও|চালু কর|বানাও|create|start|বন্ধ কর|stop|pause|বাজেট বাড়াও|বাজেট কমাও/i;
 
 export function detectAdsAsk(m: string): { days: number; run: boolean } | null {
