@@ -588,3 +588,9 @@ Each feature lives in its own file, so changing one never breaks another.
   gallery / computer file / video link, every Ads Manager step, 24-hour time, minimum budgets, and every problem met on
   Dec 5 (AmEx on BDT account, card on too many accounts, no payment = no delivery, phone verify #3858013, page not in
   list → Partners, wrong country). ROSE never types card/OTP and publishes only after the owner's yes with the total.
+
+## NEW VIDEO AD (owner OK, Dec 5 2026 9:04 PM) — LOCKED
+- supabase/functions/fb-ad-create (ad_plan / ad_build PAUSED + NAIRA check / ad_start only with confirm "YES"), table fb_ad_jobs.
+- src/components/workspace/NewVideoAd.tsx inside MetaAdsBox (TRACKING & PIXELS › META BUSINESS & ADS, under CONNECT ADS; no new bar).
+- src/lib/adVoice.ts + one hook in tiyaNavigation.ts: "একটা অ্যাড চালাও" opens it; PC video found by ROSE (recent_files + upload_file).
+- Same ad account only; payment / phone never touched (fix link + box); other ads never changed. fb-page SCOPES + ads_management.

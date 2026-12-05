@@ -1,4 +1,5 @@
 import { MainTab, SettingsPageId } from '../types/tiya';
+import { isNewAdAsk, rememberAdAsk } from '../lib/adVoice';
 
 const STORE_TAB_IDS = ['dashboard', 'orders', 'shield', 'products', 'categories', 'design', 'customers', 'reviews', 'payments', 'delivery', 'print', 'seo', 'domain', 'staff', 'plan', 'reports', 'pixels', 'visitors', 'chat', 'autopilot', 'offers', 'mydetails', 'support', 'askrose'];
 
@@ -487,7 +488,13 @@ const KEYWORD_ROUTES: Array<{
 
 export function parseNavigationCommand(rawText: string): NavigationCommand | null {
   const normalized = normalizeDigits(rawText).trim();
-  if (!normalized || normalized.length > 90) return null;
+  if (!normalized) return null;
+  // Dec 5 2026 9:04 PM (owner OK): "একটা অ্যাড চালাও" → shop admin › TRACKING & PIXELS › NEW VIDEO AD (adVoice.ts)
+  if (normalized.length <= 200 && isNewAdAsk(normalized)) {
+    rememberAdAsk(normalized);
+    return { type: 'open', tab: 'settings', page: 'workspace', subpage: 'store', storeTab: 'pixels', confirmBn: 'অ্যাড বানানোর ঘর খুলেছি। ভিডিওটা খুঁজে নিচ্ছি, তারপর পুরো প্ল্যান আর মোট খরচ দেখাব। আপনার হ্যাঁ ছাড়া চালু হবে না।' };
+  }
+  if (normalized.length > 90) return null;
 
   // Match explicit numbered settings bars (01 to 06): "3 নম্বর খোলো", "open number 4", "06 kholo"
   const numMatch =

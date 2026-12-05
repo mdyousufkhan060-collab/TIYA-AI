@@ -2,12 +2,14 @@
  * LOCKED (owner MD YOUSUF KHAN, Dec 4 2026 10:02 AM, mockup "PIXELS · ADS · ANALYTICS"): META BUSINESS & ADS on the Pixels page,
  * under the Pixel IDs (everything for ads in one place). CONNECT ADS = the same Facebook connect as PAGE INBOX (fb-page),
  * which now also keeps his ad accounts. Here: pick the ad account, see the Business ID, and read the ad report
- * (spend, reach, clicks, CTR, CPC, messages, purchases). Read only — ROSE never starts, stops or changes an ad (money).
+ * (spend, reach, clicks, CTR, CPC, messages, purchases). Read only here. Dec 5 2026 (owner OK): + NEW VIDEO AD (NewVideoAd.tsx):
+ * ROSE builds a new ad PAUSED and starts it only after his YES; existing ads are never started, stopped or changed.
  * Own file; used by StorePanel › Pixels. Same in demo admin, customer admin and ROSE admin.
  */
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { startFbConnect } from '../../lib/fbConnect';
+import { NewVideoAd } from './NewVideoAd';
 
 type Acc = { id: string; name: string; status: number; currency: string; business_id: string | null; business: string | null };
 type Row = { campaign: string; spend: number; impressions: number; reach: number; clicks: number; ctr: number; cpc: number; messages: number; purchases: number; add_to_cart: number };
@@ -22,7 +24,7 @@ const call = async (body: Record<string, unknown>) => {
 };
 const n = (x: number, d = 0) => (Number.isFinite(x) ? x.toLocaleString('en-IN', { maximumFractionDigits: d }) : '0');
 
-export const MetaAdsBox: React.FC<{ box: string; input: string; btn: string }> = ({ box, input, btn }) => {
+export const MetaAdsBox: React.FC<{ box: string; input: string; btn: string; link?: string }> = ({ box, input, btn, link = '' }) => {
   const [st, setSt] = useState<{ connected: boolean; accounts: Acc[]; ad_account_id: string | null; business_id: string | null } | null>(null);
   const [pick, setPick] = useState('');
   const [days, setDays] = useState(7);
@@ -96,6 +98,8 @@ export const MetaAdsBox: React.FC<{ box: string; input: string; btn: string }> =
               )}
             </div>
           )}
+          {/* Dec 5 2026 9:04 PM (owner OK): NEW VIDEO AD — ROSE makes the whole ad, starts only after his YES (NewVideoAd.tsx) */}
+          <NewVideoAd input={input} btn={btn} link={link} />
           <p className="text-[10.5px] text-slate-400">Run ads: ROSE shows a plan and budget first and never starts, stops or changes an ad without your YES. You can also ask ROSE: "আমার অ্যাডের অবস্থা কী?"</p>
         </>
       )}

@@ -9,7 +9,8 @@ const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: 
 const G = "https://graph.facebook.com/v25.0";
 const APP_ID = Deno.env.get("FB_APP_ID") || "3645208175637025";
 // Dec 4 2026 (owner): + pages_messaging (MIRA answers Messenger, incl. click-to-Messenger ads) + ads_read (ROSE reads his ad results)
-const SCOPES = "pages_show_list,pages_read_engagement,pages_manage_posts,pages_manage_engagement,pages_read_user_content,publish_video,pages_messaging,ads_read,business_management";
+const SCOPES = "pages_show_list,pages_read_engagement,pages_manage_posts,pages_manage_engagement,pages_read_user_content,publish_video,pages_messaging,ads_read,ads_management,business_management";
+// Dec 5 2026 (owner OK): + ads_management — NEW VIDEO AD (fb-ad-create) builds his ad PAUSED and starts it only after his YES
 
 async function gget(path: string, params: Record<string, string>) {
   const r = await fetch(`${G}/${path}?${new URLSearchParams(params)}`, { signal: AbortSignal.timeout(30000) }).catch(() => null);

@@ -932,7 +932,7 @@ const PixelsTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, onS
       {/* 🔒 Dec 4 2026 12:36 (owner OK, tracking_demo): Pixel IDs + server tokens, ticks while typing, one SAVE (TrackingPixels.tsx) */}
       <TrackingPixels storeId={store.id} pixels={store.pixels as Record<string, string> | null} onSaved={onSaved} />
       {/* Dec 4 2026 (owner OK): everything for ads in one place — Meta business, ad account and the ad report (MetaAdsBox.tsx) */}
-      <MetaAdsBox box={box} input={input} btn={btn} />
+      <MetaAdsBox box={box} input={input} btn={btn} link={store.custom_domain && store.domain_ready ? `https://${store.custom_domain}` : `https://${store.slug}.myrosebd.com`} />
     </div>
   );
 };
