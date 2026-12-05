@@ -178,6 +178,13 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
     if (tauri) { await tauri.invoke('win_min').catch(() => undefined); await new Promise((s) => setTimeout(s, 500)); }
     try {
     let lastSig = ''; let sameRun = 0;
+    // Dec 6 2026 00:35 (owner): YouTube / songs / waz / videos open in CHROME, never in Edge (the PC's default browser):
+    // Chrome opens first — several Gmails → the picker above asks which one; one Gmail → straight in — and every link
+    // after that is typed into Chrome's address bar (inChrome), so ROSE can come back from it
+    if (!inChrome && !/\bedge\b|এজ/i.test(task) && /ইউটিউব|youtube|গান|গজল|নাশিদ|ওয়াজ|ওয়াজ|তেলাওয়াত|ভিডিও|ভিডিও|song|video|waz|ফেসবুক|facebook|টিকটক|tiktok/i.test(task)) {
+      const o = await run(uid, pc.id, { type: 'open_app', payload: { name: 'chrome' } });
+      if (o.status === 'done') { inChrome = true; done.push(`open_app chrome → ${o.text}`); await new Promise((w) => setTimeout(w, 2500)); }
+    }
     for (let step = 0; step < 12; step++) {
       const scr = await run(uid, pc.id, { type: 'read_screen', payload: {} });
       if (scr.status !== 'done') return { ok: false, result: scr.text, instruction: 'Say in one short Bengali line that the PC could not be read.' };
