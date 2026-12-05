@@ -45,6 +45,7 @@ import { profileAsk } from './pcAgent';
 import { bestProfile } from './profileMatch';
 import { inRoseDesktop } from '../components/desktop/DesktopAllow';
 import { quickPhoneCommand } from './quickOpenApp';
+import { wantsDirections, directionsPlace } from './mapIntent';
 import { extractActionFromText, getConfirmationPromptText, requiresConfirmation, validatePhoneAction } from '../utils/phoneActions';
 import { validateNavigateToolArgs } from '../utils/tiyaNavigation';
 import { inAppSearch } from './currentApp';
@@ -1301,6 +1302,9 @@ export class LocalLiveSocket {
 
   private lastQuickBack = 0;
   private quickBack(heard: string) {
+    // Dec 5 2026 (owner): "কাঁচপুরের ম্যাপটা চালু করো" in the fast live voice too → Maps live navigation at once
+    const place = !inRoseDesktop() && wantsDirections(heard) ? directionsPlace(heard) : '';
+    if (place && Date.now() - this.lastQuickBack > 4000) { this.lastQuickBack = Date.now(); this.emit({ type: 'phone_action', action: { action: 'web_search', site: 'directions', query: place } as any }); return; }
     const q = quickPhoneCommand(heard);
     if (q?.action !== 'close_opened' || Date.now() - this.lastQuickBack < 4000) return;
     this.lastQuickBack = Date.now();
