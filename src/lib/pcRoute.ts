@@ -4,6 +4,7 @@
  * One step ("নোটপ্যাড খোলো", "আওয়াজ কমাও") → pc_control; several steps ("নোটপ্যাড খুলে লেখো …",
  * "Chrome-এ YouTube খুলে … খোঁজো") → pc_task (see → think → act). Jobs that need his YES go back to the chat.
  */
+import { pcAllowed, PC_BIZ_ONLY } from './bizAccess';
 import { supabase } from './supabase';
 import { parsePcCommand } from '../components/desktop/pcCommands';
 import { inRoseDesktop } from '../components/desktop/DesktopAllow';
@@ -40,7 +41,10 @@ const MEDIA_WORD = /(ওয়াজ|ওয়াজ|গান|গজল|না�
 const PLAY_NAMED = /(ওয়াজ|ওয়াজ|গান|গজল|নাশিদ|তেলাওয়াত|ভিডিও|ভিডিও|নাটক).{0,40}(ছাড়|ছাড়|চালা|বাজা|শোনা|দাও|দেও)|\bplay\b/i;
 const YES = /^(হ্যাঁ|হা|হ্যা|হুম|জি|জ্বি|ঠিক আছে|ওকে|ok|okay|yes|ya|করো|কর|দাও|দেও|দো|কইরে দো|করে দাও|হ্যাঁ.{0,90})[\s!।.]*$/i;
 const NO = /^(না|নাহ|no|থাক|লাগবে না|করো না)[\s!।.]*$/i;
+let pcBlocked = false; // Dec 6 2026 (owner): PC control is Business only (bizAccess.ts)
 async function pcOnline(): Promise<boolean> {
+  pcBlocked = !(await pcAllowed());
+  if (pcBlocked) return false;
   if (Date.now() - pcCache.at < 10000) return pcCache.on;
   const { data } = await supabase.from('pc_devices').select('last_seen').eq('paired', true).order('last_seen', { ascending: false }).limit(1);
   const ls = (data as Array<{ last_seen: string | null }> | null)?.[0]?.last_seen;
@@ -119,7 +123,7 @@ async function routePcInner(message: string): Promise<string | null> {
     }
     // Dec 5 2026 (owner, item 10): "সকালের রুটিন" → Gmail, today's news and his shop orders open on the PC at once
     if (/সকালের রুটিন|মর্নিং রুটিন|morning routine|দিন শুরু কর/i.test(m) && (inRoseDesktop() || PC_WORD.test(m))) {
-      if (!(await pcOnline())) return pcNone ? 'এই অ্যাকাউন্টে কোনো পিসি যুক্ত নেই।' : 'পিসিতে ROSE এখন চালু নেই। পিসিতে ROSE অ্যাপ খুলুন।';
+      if (!(await pcOnline())) return pcBlocked ? PC_BIZ_ONLY : pcNone ? 'এই অ্যাকাউন্টে কোনো পিসি যুক্ত নেই।' : 'পিসিতে ROSE এখন চালু নেই। পিসিতে ROSE অ্যাপ খুলুন।';
       const urls = ['https://mail.google.com', 'https://www.prothomalo.com', 'https://www.myrosebd.com/app'];
       let n = 0;
       for (const url of urls) { const r = await pcStep('open_url', { url }); if (r?.status === 'done') n++; }
@@ -145,7 +149,7 @@ async function routePcInner(message: string): Promise<string | null> {
     if (!m || m.length > 300 || NOT_PC.test(m) || !JOB.test(m)) return null;
     if (!inRoseDesktop() && !PC_WORD.test(m)) return null;
     // Dec 5 2026 (owner "2", "অনেক সময় লাগায়"): PC not reachable → say so at once, no slow AI answer
-    if (!(await pcOnline())) return pcNone ? 'এই অ্যাকাউন্টে কোনো পিসি যুক্ত নেই। পিসিতে এই অ্যাকাউন্টে ROSE খুলে PC › PC CONTROL থেকে যুক্ত করুন।' : 'পিসিতে ROSE এখন চালু নেই। পিসিতে ROSE অ্যাপ খুলুন (চার্জারে রাখলে ভালো), তারপর আবার বলুন।';
+    if (!(await pcOnline())) return pcBlocked ? PC_BIZ_ONLY : pcNone ? 'এই অ্যাকাউন্টে কোনো পিসি যুক্ত নেই। পিসিতে এই অ্যাকাউন্টে ROSE খুলে PC › PC CONTROL থেকে যুক্ত করুন।' : 'পিসিতে ROSE এখন চালু নেই। পিসিতে ROSE অ্যাপ খুলুন (চার্জারে রাখলে ভালো), তারপর আবার বলুন।';
     // Dec 3 12:01 (owner: "অনেক স্লো"): folders & files go the fast way — one AI call, no screen reading (pcFiles.ts)
     if (FILE_WORDS.test(m) && FILE_ACT.test(m) && !/ইউটিউব|youtube|ক্রোম|chrome|ফেসবুক|facebook|ওয়েবসাইট|website/i.test(m)) {
       const f = await runPcFiles(m);

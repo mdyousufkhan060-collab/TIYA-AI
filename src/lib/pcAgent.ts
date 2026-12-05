@@ -1,4 +1,5 @@
 import { clickByLooking } from './pcVision';
+import { pcAllowed, PC_BIZ_ONLY } from './bizAccess';
 import { runPcFiles, FILE_WORDS, FILE_ACT } from './pcFiles';
 import { isDocJob, runPcDoc } from './pcDocs';
 import { isWaJob, runPcWhatsApp } from './pcWhatsApp';
@@ -60,6 +61,7 @@ export function buildPcAgentTool(): Record<string, unknown> {
 }
 
 async function onlinePc(): Promise<{ id: string; name: string | null } | null> {
+  if (!(await pcAllowed())) return null; // Dec 6 2026 (owner): PC control is Business only (bizAccess.ts)
   const { data } = await supabase.from('pc_devices').select('id,name,last_seen,paired').eq('paired', true).order('last_seen', { ascending: false }).limit(5);
   return ((data as Array<{ id: string; name: string | null; last_seen: string | null }>) || []).find((d) => d.last_seen && Date.now() - new Date(d.last_seen).getTime() < 45000) || null;
 }
@@ -136,6 +138,7 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
     if (!uid) return { ok: false, instruction: 'Tell him to sign in first.' };
     const task = String(args?.task || '').trim();
     if (!task) return { ok: false, instruction: 'Ask what he wants done on the PC.' };
+    if (!(await pcAllowed())) return { ok: false, result: PC_BIZ_ONLY, instruction: `Say exactly: ${PC_BIZ_ONLY}` };
     const pc = await onlinePc();
     if (!pc) return { ok: false, instruction: 'Say ROSE is not running on his PC right now; he should open the ROSE app on the computer (or the ROSE Helper).' };
     const yes = args?.confirmed === true;

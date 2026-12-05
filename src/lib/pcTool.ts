@@ -4,6 +4,7 @@
  * paired PC; the ROSE Helper on that PC runs it. Shutdown / restart / close app need his YES first (confirmed=true).
  * Only his own PC (RLS). Own file; clientApi / usePremiumVoice only pass it on.
  */
+import { pcAllowed, PC_BIZ_ONLY } from './bizAccess';
 import { supabase } from './supabase';
 import { parsePcCommand } from '../components/desktop/pcCommands';
 
@@ -28,6 +29,7 @@ export async function runPcTool(args: any): Promise<Record<string, unknown>> {
     const { data: u } = await supabase.auth.getUser();
     const uid = u?.user?.id;
     if (!uid) return { ok: false, instruction: 'Tell him to sign in first.' };
+    if (!(await pcAllowed())) return { ok: false, result: PC_BIZ_ONLY, instruction: `Say exactly: ${PC_BIZ_ONLY}` }; // Dec 6 2026 (owner): Business only
     const c = parsePcCommand(String(args?.command || ''));
     if (!c) return { ok: false, instruction: 'Say you could not understand this PC job yet; examples: "Chrome খোলো", "আওয়াজ কমাও", "স্ক্রিনশট নাও".' };
     const { data: devs } = await supabase.from('pc_devices').select('id,name,last_seen,paired').eq('paired', true).order('last_seen', { ascending: false }).limit(5);

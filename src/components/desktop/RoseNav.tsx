@@ -11,7 +11,7 @@
  */
 import { openOutside } from '../../lib/openOutside';
 import React, { useEffect, useState } from 'react';
-import { ChevronDown, ChevronRight, ChevronUp, ExternalLink, LayoutDashboard, Store } from 'lucide-react';
+import { ChevronDown, ChevronRight, ChevronUp, ExternalLink, LayoutDashboard, Monitor, Store } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import type { PcNode } from './PcMenu';
 import { niceTitle } from './PinkMenu';
@@ -42,16 +42,19 @@ const SUB: Record<string, string> = {
   'set:privacy_controls': 'my data', 'set:app_update': 'version', 'pc:chat': 'write to ROSE', 'pc:tools': 'agents · team', 'pc:pc': 'apps · files on this PC',
   'pc:analytics': 'my numbers', 'pc:projects': 'documents · CV · bills', 'ws:shop_analytics': 'today · sales · orders', 'ws:domain': 'my address',
   'biz:info': 'what ROSE knows · FAQ', 'biz:page': 'inbox · team · visitors', 'biz:sell': 'orders · customers', 'set:help_feedback': 'call · WhatsApp · report',
+  'grp:rose': 'all ROSE settings', 'grp:pc': 'chat · tools · PC control',
   'policy': 'privacy · terms', 'set:premium': 'my plan · credits', 'ws:channels': 'WhatsApp · Messenger', 'ws:faqs': 'questions & answers',
 };
 const THEME_KEY = 'rose_menu_light';
 
-export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, onShop }: {
+export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, onShop, business: bizUser = false }: {
   tree: PcNode[];
   activeKey?: string;
   values?: Record<string, string | undefined>;
   shopOwner?: boolean;
   onShop?: () => void;
+  /** Dec 6 2026 (owner): Business users (and admin) see 4 bars — ROSE · PC · BUSINESS · SUPPORT; Personal/Student keep one list without PC control */
+  business?: boolean;
 }) {
   const [light, setLight] = useState(() => { try { return localStorage.getItem(THEME_KEY) === '1'; } catch { return false; } });
   const flip = () => setLight((v) => { try { localStorage.setItem(THEME_KEY, v ? '0' : '1'); } catch { /* ignore */ } return !v; });
@@ -144,12 +147,31 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
     <p className="flex items-center px-1 pt-1.5 text-[10.5px] font-extrabold tracking-[0.14em]" style={{ color: P.sub }}><span className="flex-1">{t}</span>{right}</p>
   );
 
+  // 🔒 Dec 6 2026 00:40 (owner OK): Business users and the admin get 4 equal bars — ROSE (her photo) · PC · BUSINESS ·
+  // SUPPORT (WhatsApp, last) — each opening its bars right under it, the same size. Personal / Student keep the one
+  // list as before, without PC CONTROL (PC control is Business only, bizAccess.ts); taking Business switches it by itself.
+  const pcList = bizUser ? pc : pc.filter((n) => n.key !== 'pc:pc');
+  if (bizUser) {
+    const groups: PcNode[] = [
+      { key: 'grp:rose', title: 'ROSE', icon: <img src="/agents/rose.png?v=4" alt="" className="h-8 w-8 rounded-[10px] object-cover" />, color: '#e0447c', children: rose },
+      ...(pcList.length ? [{ key: 'grp:pc', title: 'PC', icon: <Monitor size={18} color="#fff" />, color: '#a855f7', children: pcList } as PcNode] : []),
+      ...(business ? [business] : []),
+      ...folders,
+    ];
+    return (
+      <div className="space-y-1.5 rounded-2xl" style={{ background: P.bg, padding: light ? 8 : 0 }} data-testid="rose-nav">
+        {label('MENU', <button type="button" onClick={flip} aria-label="Light or dark" className="rounded-full px-2 py-0.5 text-[13px]" style={{ background: P.tile }}>{light ? '🌙' : '☀️'}</button>)}
+        {groups.map(top)}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-1.5 rounded-2xl" style={{ background: P.bg, padding: light ? 8 : 0 }} data-testid="rose-nav">
       {label('ROSE', <button type="button" onClick={flip} aria-label="Light or dark" className="rounded-full px-2 py-0.5 text-[13px]" style={{ background: P.tile }}>{light ? '🌙' : '☀️'}</button>)}
       {rose.map(top)}
-      {pc.length > 0 && label('PC')}
-      {pc.map(top)}
+      {pcList.length > 0 && label('PC')}
+      {pcList.map(top)}
       {business && label('BUSINESS')}
       {business && top(business)}
       {folders.length > 0 && label('MORE')}

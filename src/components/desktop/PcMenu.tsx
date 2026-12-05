@@ -273,7 +273,7 @@ export const PcMenu: React.FC<{
         <>
           {/* Dec 3 2026 3:00 PM (owner OK, pink demo): the pink MY ROSE panel look (PinkMenu.tsx) */}
           {/* 🔒 Dec 4 2026 11:51 (owner OK): the admin's bar design for ROSE too (RoseNav.tsx) */}
-          <RoseNav tree={tree} activeKey={activeKey} shopOwner={shopOwner} onShop={onWebsite} />
+          <RoseNav tree={tree} activeKey={activeKey} shopOwner={shopOwner} onShop={onWebsite} business={isAdmin || showBusiness || shopOwner} />
           {/* 🔒 Dec 4 2026 11:01 (owner OK): the version card moved inside ROSE › APP UPDATE */}
         </>
       ) : (

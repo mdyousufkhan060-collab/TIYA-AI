@@ -202,6 +202,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
               tree={menuTree}
               shopOwner={Boolean(onBackToWebsite)}
               onShop={onBackToWebsite}
+              business={isAdmin || showBusiness || Boolean(onBackToWebsite)}
               values={{ 'set:connections': connectionValue, 'set:voice_language': settings.language === 'Bengali' ? 'BANGLA' : String(settings.language || '').toUpperCase(), 'set:phone_control': hasNativeBridge ? 'ANDROID' : undefined, 'set:chats_memory': String(chatCount), 'set:premium': premiumValue, 'set:app_update': updateBadge || undefined }}
             />
             {/* 🔒 Dec 2 2026 22:06 (owner): the update message, last of all */}
