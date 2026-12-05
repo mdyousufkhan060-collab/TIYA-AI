@@ -5,6 +5,7 @@
  * Its own file, so nothing else changes it.
  */
 import React, { useCallback, useEffect, useState } from 'react';
+import { isPlayApp } from '../../lib/playApp';
 import { supabase } from '../../lib/supabase';
 
 type Info = { on_sale: boolean; price: number; trial_days: number; features: string; lifetime_gift_months: number; active: boolean; status: string | null; ends_at: string | null; days_left: number; trial_available: boolean; pending: number };
@@ -48,6 +49,7 @@ export const YearlyPremiumCard: React.FC = () => {
   };
   const inp = 'h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-[13px] text-slate-900';
 
+  if (isPlayApp()) return null; // Dec 5 2026: no buying in the Google Play app
   return (
     <div className="yp-card rounded-xl border-2 border-amber-400 bg-amber-50 p-3 text-slate-900" data-testid="yearly-premium-card">
       {/* Dec 2 2026 11:43 (owner): no dark box inside a light page — white/amber card, dark text, clear in light and dark */}

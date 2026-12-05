@@ -7,6 +7,7 @@
  * (BankGuard turns Access off there); passwords are never typed. Own file; clientApi / usePremiumVoice only pass it on.
  */
 import { generateContent, pickChatModels, responseText, groqChat, getGroqKey } from './geminiRest';
+import { isPlayApp } from './playApp';
 import { askPool } from './aiPool';
 import { loadSettings } from '../utils/storage';
 
@@ -85,6 +86,8 @@ const parse = (t: string): any => { const m = String(t || '').match(/\{[\s\S]*\}
 export async function runPhoneAgent(args: any): Promise<Record<string, unknown>> {
   try {
     if (!native()) return { ok: false, instruction: 'Say this works in the ROSE Android app (phone), not in a browser.' };
+    // Dec 5 2026 (Play rules: no Accessibility agent that plans and does many steps by itself)
+    if (isPlayApp()) return { ok: false, instruction: 'Say in one short Bengali line that in this Play Store version ROSE does phone jobs one step at a time; ask him to say the first step (for example "YouTube খোলো").' };
     const task = String(args?.task || '').trim();
     if (!task) return { ok: false, instruction: 'Ask what he wants done on the phone.' };
     const yes = args?.confirmed === true;

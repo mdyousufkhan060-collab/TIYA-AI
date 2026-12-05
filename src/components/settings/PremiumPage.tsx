@@ -1,4 +1,5 @@
 import { MyPlans } from '../premium/MyPlans';
+import { isPlayApp, PLAY_NO_BUY } from '../../lib/playApp';
 import { AccountCard } from '../ui/AccountCard';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Gift, Loader2 } from 'lucide-react';
@@ -153,6 +154,15 @@ export const PremiumPage: React.FC<PremiumPageProps> = ({ profile, isAdmin = fal
     { id: 'daily', label: 'DAILY LIMIT', value: repliesLeft, accent: false },
   ];
 
+  // Dec 5 2026 (Play rules): the Play app shows the plan, no buying (playApp.ts)
+  if (isPlayApp()) return (
+    <SettingsShell title="MY PLAN" onBack={onBack}>
+      <div className="space-y-2 pb-3">
+        {rows.map((s) => (<div key={s.id} className="flex justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-[14px] text-slate-900"><span className="font-bold">{s.label}</span><span>{s.value}</span></div>))}
+        <p className="px-1 text-[13px] text-slate-500">{PLAY_NO_BUY}</p>
+      </div>
+    </SettingsShell>
+  );
   return (
     <SettingsShell title="MY PLAN" onBack={onBack}>
       <div className="space-y-3 pb-3">

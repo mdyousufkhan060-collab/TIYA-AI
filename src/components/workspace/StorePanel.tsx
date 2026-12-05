@@ -1,4 +1,5 @@
 import { WaAutoConfirm } from './WaAutoConfirm';
+import { isPlayApp, PLAY_NO_BUY } from '../../lib/playApp';
 import { MetaAdsBox } from './MetaAdsBox';
 import { RoseContactBox } from './RoseContactBox';
 import { TrackingPixels } from './TrackingPixels';
@@ -651,6 +652,7 @@ export const BuyPlan: React.FC<{ current?: Access; onPaid?: () => void; startPla
     setMsg(error ? error.message : r?.message || '');
     if (r?.ok) { setTrx(''); void loadMine(); if (r.auto && onPaid) setTimeout(onPaid, 1500); }
   };
+  if (isPlayApp()) return <p className="rounded-xl border border-slate-200 bg-white p-4 text-[13px] text-slate-600">{PLAY_NO_BUY}</p>; // Dec 5 2026: Play rules
   return (
     <div className="space-y-2">
       {/* Dec 2 2026 12:23 (owner): the plan is taken under this Gmail — the same Gmail opens ROSE with the shop's full details */}
