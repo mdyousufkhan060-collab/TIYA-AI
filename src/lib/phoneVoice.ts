@@ -41,7 +41,11 @@ export async function phoneSpeak(text: string, lang = 'bn-BD', rate = 1, volume 
     u.lang = lang;
     u.rate = rate;
     u.volume = volume;
-    const v = voices.find((x) => x.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
+    // Dec 5 2026 (owner: "একবার পুরুষের কণ্ঠ, একবার মহিলার"): ROSE is a woman — on a computer pick a woman's voice
+    // of that language (Edge: Nabanita / Tanishaa; Google বাংলা), never Pradeep / Bashkar (men)
+    const same = voices.filter((x) => x.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
+    const MALE = /pradeep|bashkar|male\b|\bman\b|guy|david|mark|george|ravi|hemant/i;
+    const v = same.find((x) => /nabanita|tanishaa|female|woman|google/i.test(x.name)) || same.find((x) => !MALE.test(x.name)) || same[0];
     if (v) u.voice = v;
     const t = setTimeout(() => resolve(true), Math.min(60000, 4000 + words.length * 120));
     u.onend = () => {
