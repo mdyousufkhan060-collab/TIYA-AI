@@ -83,18 +83,19 @@ const CameraModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     return () => stream?.getTracks().forEach((t) => t.stop());
   }, [facing]);
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm" onClick={onClose}>
-      <div className="w-[560px] overflow-hidden rounded-[12px] border border-white/10 bg-[#120F22]" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between px-4 py-3">
+    // Dec 5 2026 16:36 (owner): a small camera window in the bottom-right corner, not a big box in the middle
+    <div className="fixed bottom-5 right-5 z-50">
+      <div className="w-[240px] overflow-hidden rounded-[12px] border border-white/15 bg-[#120F22] shadow-2xl">
+        <div className="flex items-center justify-between px-2.5 py-1.5">
           <p className="flex items-center gap-2 text-sm font-bold text-white">
-            <Camera className="h-4 w-4 text-fuchsia-300" /> Camera
+            <Camera className="h-3.5 w-3.5 text-fuchsia-300" /> Camera
           </p>
           <div className="flex gap-2">
-            <button type="button" onClick={() => setFacing((f) => (f === 'user' ? 'environment' : 'user'))} className="h-8 rounded-[6px] border border-white/15 px-3 text-[11px] text-slate-200">
+            <button type="button" onClick={() => setFacing((f) => (f === 'user' ? 'environment' : 'user'))} className="h-6 rounded-[6px] border border-white/15 px-2 text-[10px] text-slate-200">
               SWITCH
             </button>
-            <button type="button" onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-white/15 text-slate-200">
-              <X className="h-4 w-4" />
+            <button type="button" onClick={onClose} className="flex h-6 w-6 items-center justify-center rounded-[6px] border border-white/15 text-slate-200">
+              <X className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
