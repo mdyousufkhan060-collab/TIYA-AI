@@ -2,7 +2,6 @@ import { RoseVoiceOrb } from '../RoseVoiceOrb';
 import { useReplyMode } from '../../lib/replyMode';
 import { setVoiceMuted, isVoiceMuted, onVoiceMuted } from '../../lib/voiceMute';
 import { SpokenOnly } from '../ui/SpokenOnly';
-import { ReplyStylePill } from '../ui/ReplyStylePill';
 import { maskEmail } from '../site/GoogleAccount';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -851,8 +850,7 @@ export const DesktopRosePanel: React.FC<{
             {voiceOn ? voiceState.toUpperCase() : 'ONLINE'}
           </p>
         </div>
-        {/* LOCKED (owner, Nov 30): REPLY STYLE buttons right of the name (ReplyStylePill.tsx) */}
-        <ReplyStylePill />
+        {/* Dec 5 2026 16:34 (owner): Both · Voice · Text buttons removed from the PC chat (the setting stays as it is) */}
         {onClear && recent.length > 0 && (
           <button
             type="button"
