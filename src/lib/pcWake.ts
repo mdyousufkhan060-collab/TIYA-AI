@@ -12,8 +12,9 @@ import { wokeWithin } from './roseWake';
 
 // Dec 3 11:37 (owner test): the listener wrote "Aroze" / "ও রোজ" / "আরোজ" for "ও রোজ" — all count as her name
 const NAME = /(^|[\s,।!?]|[aoআও])(রোজ|রোজা|রোজি|রোস|রৌজ|রুজ|রোজে|rose|roze|roz|roza|rosy|roj)(?=$|[\s,।!?.]|কে|কি)/i;
+// Dec 6 2026 00:20 (owner): "ব্যাকে আসো" was heard as "ব্যাগে আসো" / "ব্যাক এ আসো" and dropped silently — those count too
 // a clear order about the playing video counts even without her name (the waz itself never says these)
-const MEDIA_ORDER = /(পরিবর্তন|বদলাও|বদলে|চেঞ্জ|পাল্টাও|পাল্টে|অন্য একটা|অন্যটা|পরেরটা|পরের গান|থামাও|বন্ধ করো|ফিরে আসো|ব্যাকে আসো|change|next|stop|bodlao|poriborton|onno ekta|porer)/i;
+const MEDIA_ORDER = /(পরিবর্তন|বদলাও|বদলে|চেঞ্জ|পাল্টাও|পাল্টে|অন্য একটা|অন্যটা|পরেরটা|পরের গান|থামাও|বন্ধ করো|ফিরে আসো|ফিরে এসো|চলে আসো|চলে এসো|(?:ব্যাক|ব্যাগ|বেক|বেগ|ব্যাকে|ব্যাগে|বেকে|বেগে)\s*(?:এ\s*)?(?:আসো|এসো|আসেন|আয়|আসো তো)|come\s*back|go\s*back|change|next|stop|bodlao|poriborton|onno ekta|porer)/i;
 
 /** true while a video plays and ROSE waits for her name */
 export const needsName = () => inRoseDesktop() && pcMediaPlaying() && echoAllActive();

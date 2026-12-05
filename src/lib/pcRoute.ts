@@ -30,7 +30,8 @@ let pending: { cmd: string; single: boolean; at: number; file?: boolean; phone?:
 let choice: { cmd: string; options: string[]; at: number } | null = null;
 // a named waz / song / video to PLAY needs the agent (search → open → play), never only "open YouTube"
 // Dec 3 9:52 (owner): on the PC — come back / stop / play again (the waz ROSE started)
-const BACK = /(ফিরে|ফেরত|ব্যাকে|ব্যাক|ভেগে|ভাগে|বেগে|চলে)\s*(আসো|আয়|আসেন|এসো|আসো তো)|back\s*(to\s*)?rose|রোজ\s*হোম|তোমার\s*হোমে/i;
+// Dec 6 2026 00:20 (owner): the listener writes "ব্যাগে" / "বেকে" / "ব্যাক এ" for ব্যাকে — all mean come back
+const BACK = /(ফিরে|ফেরত|ব্যাকে|ব্যাক|ব্যাগে|ব্যাগ|বেকে|বেক|ভেগে|ভাগে|বেগে|চলে)\s*(?:এ\s*)?(আসো|আয়|আসেন|এসো|আসো তো)|come\s*back|go\s*back|back\s*(to\s*)?rose|রোজ\s*হোম|তোমার\s*হোমে/i;
 const STOP_MEDIA = /(ভিডিও|ভিডিও|ওয়াজ|ওয়াজ|গান|ইউটিউব|youtube|এটা|ওটা).{0,20}(বন্ধ|থামাও|থামা|পজ|pause|stop|স্টপ)|^(থামাও|থামো|pause|stop|স্টপ)[\s!।.]*$/i;
 const RESUME = /(আবার|আবারো|ফের)\s*(চালাও|চালু কর|চালাও তো|ছাড়ো|ছাড়ো|play)|^(চালাও|resume|play)[\s!।.]*$/i;
 // Dec 3 10:18 (owner): "গান পরিবর্তন করো / অন্য ওয়াজ দাও / পরেরটা" → YouTube's next one at once (no new search)
