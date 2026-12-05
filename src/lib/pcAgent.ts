@@ -14,7 +14,6 @@ import { lastReply } from './lastReply';
  * bank / money / password windows are hidden from ROSE by the Helper. Own file; clientApi / usePremiumVoice only pass it on.
  */
 import { supabase } from './supabase';
-import { runPcTool } from './pcTool';
 import { askPool } from './aiPool';
 import { generateContent, pickChatModels, responseText, groqChat, getGroqKey } from './geminiRest';
 import { loadSettings } from '../utils/storage';
@@ -151,7 +150,7 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
     if (!pc) return { ok: false, instruction: 'Say ROSE is not running on his PC right now; he should open the ROSE app on the computer (or the ROSE Helper).' };
     const yes = args?.confirmed === true;
     // Dec 5 2026 (owner test): a link opens straight away on the PC (open_url), no slow screen-reading steps
-    if (/https?:\/\/\S+/i.test(task)) return runPcTool({ command: task });
+    // Dec 6 2026 01:10 (owner): links no longer go to the default browser (Edge) — they open in Chrome below
     // Dec 4 2026 10:02 AM (owner): jobs for his staff by voice (staffIntent.ts): read back first, saved after his YES
     if (STAFF_WORDS.test(task) || (yes && staffPending())) {
       const said = await staffTurn(yes && staffPending() ? 'হ্যাঁ' : task);
@@ -192,7 +191,7 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
     // Dec 6 2026 00:35 (owner): YouTube / songs / waz / videos open in CHROME, never in Edge (the PC's default browser):
     // Chrome opens first — several Gmails → the picker above asks which one; one Gmail → straight in — and every link
     // after that is typed into Chrome's address bar (inChrome), so ROSE can come back from it
-    if (!inChrome && !/\bedge\b|এজ/i.test(task) && /ইউটিউব|youtube|গান|গজল|নাশিদ|ওয়াজ|ওয়াজ|তেলাওয়াত|ভিডিও|ভিডিও|song|video|waz|ফেসবুক|facebook|টিকটক|tiktok/i.test(task)) {
+    if (!inChrome && !/\bedge\b|এজ/i.test(task) && /ইউটিউব|youtube|গান|গজল|নাশিদ|ওয়াজ|ওয়াজ|তেলাওয়াত|ভিডিও|ভিডিও|song|video|waz|ফেসবুক|facebook|টিকটক|tiktok|https?:\/\/|ওয়েবসাইট|website|গুগল|google/i.test(task)) {
       const o = await run(uid, pc.id, { type: 'open_app', payload: { name: 'chrome' } });
       if (o.status === 'done') { inChrome = true; done.push(`open_app chrome → ${o.text}`); await new Promise((w) => setTimeout(w, 2500)); }
     }

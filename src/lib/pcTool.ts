@@ -4,6 +4,7 @@
  * paired PC; the ROSE Helper on that PC runs it. Shutdown / restart / close app need his YES first (confirmed=true).
  * Only his own PC (RLS). Own file; clientApi / usePremiumVoice only pass it on.
  */
+import { runPcAgent } from './pcAgent';
 import { pcAllowed, PC_BIZ_ONLY } from './bizAccess';
 import { supabase } from './supabase';
 import { parsePcCommand } from '../components/desktop/pcCommands';
@@ -32,6 +33,11 @@ export async function runPcTool(args: any): Promise<Record<string, unknown>> {
     if (!(await pcAllowed())) return { ok: false, result: PC_BIZ_ONLY, instruction: `Say exactly: ${PC_BIZ_ONLY}` }; // Dec 6 2026 (owner): Business only
     const c = parsePcCommand(String(args?.command || ''));
     if (!c) return { ok: false, instruction: 'Say you could not understand this PC job yet; examples: "Chrome খোলো", "আওয়াজ কমাও", "স্ক্রিনশট নাও".' };
+    // Dec 6 2026 01:10 (owner: "YouTube আগে Microsoft Edge-এ খোলে, পরে Chrome-এ"): a website / YouTube / Facebook
+    // never opens in the default browser — the PC agent opens it in Chrome (Gmail picker if several), one way only
+    if (c.type === 'open_url' || (c.type === 'open_app' && /youtube|ইউটিউব|facebook|ফেসবুক/i.test(String((c.payload as { name?: string }).name || '')))) {
+      return runPcAgent({ task: String(args?.command || ''), confirmed: args?.confirmed === true });
+    }
     const { data: devs } = await supabase.from('pc_devices').select('id,name,last_seen,paired').eq('paired', true).order('last_seen', { ascending: false }).limit(5);
     const pc = ((devs as Array<{ id: string; name: string | null; last_seen: string | null }>) || []).find((d) => d.last_seen && Date.now() - new Date(d.last_seen).getTime() < 45000);
     // Dec 5 2026 (owner test): no PC on THIS account is a different problem from a PC that is switched off
