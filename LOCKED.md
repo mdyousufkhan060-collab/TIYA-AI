@@ -561,3 +561,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - Dec 5 2026 12:26 (owner): CHECKOUT — only name, mobile and full address are required; division / district / upazila / email optional (no red star). No district → inside/outside Dhaka from the address (ঢাকা/Dhaka), shop can change it in EDIT ORDER (server place_store_order_v2 too). Invoice page buttons get room under them (clear of the bottom bar).
 
 - desktop/src-tauri/src/awake.rs (Dec 5 2026, LOCKED): PC on charger stays awake while ROSE runs; battery = normal sleep.
+- desktop/src-tauri/src/system.rs (Dec 5 2026, LOCKED): lock/sleep (YES), brightness, battery, Wi-Fi/Bluetooth page, window max/min/desktop/tab; parser lines in pcCommands.ts.

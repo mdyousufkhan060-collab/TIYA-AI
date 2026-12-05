@@ -25,6 +25,22 @@ export function parsePcCommand(raw: string): PcCmd | null {
   if (/[শস]া[টড] ?ডাউন|shut ?down|কম্পিউটার বন্ধ|পিসি(টা)? বন্ধ|ল্যাপটপ(টা)? বন্ধ/i.test(t)) return { type: 'shutdown', payload: {}, needsYes: true };
   if (/রিস্টার্ট|restart|রিবুট|reboot/i.test(t)) return { type: 'restart', payload: {}, needsYes: true };
   if (/স্ক্রিনশট|screenshot/i.test(t)) return { type: 'screenshot', payload: {} };
+  // Dec 5 2026 (owner "সব কিছু এড করো"): system jobs (desktop/src-tauri/src/system.rs)
+  if (/লক কর|লক দাও|\block\b/i.test(t) && !/আনলক|unlock/i.test(t)) return { type: 'lock_pc', payload: {}, needsYes: true };
+  if (/স্লিপ|ঘুম পাড়াও|ঘুমাতে দাও|\bsleep\b/i.test(t)) return { type: 'sleep_pc', payload: {}, needsYes: true };
+  if (/ব্রাইটনেস|brightness|উজ্জ্বল|স্ক্রিনের আলো|আলো (বাড়া|কমা|বেশি|কম)/i.test(t)) {
+    const n = t.match(/(\d{1,3})\s*(%|পার্সেন্ট|percent)/i);
+    const action = n ? n[1] : /পুরো|সবচেয়ে বেশি|full|max/i.test(t) ? 'max' : /সবচেয়ে কম|min/i.test(t) ? 'min' : /কমাও|কম|down|lower|dim/i.test(t) ? 'down' : 'up';
+    return { type: 'brightness', payload: { action } };
+  }
+  if (/ব্যাটারি|battery|চার্জ কত|চার্জ আছে|চার্জে আছে|চার্জারে/i.test(t)) return { type: 'battery', payload: {} };
+  if (/ব্লুটুথ|bluetooth/i.test(t)) return { type: 'radio_page', payload: { name: 'bluetooth' } };
+  if (/ওয়াই ?ফাই|ওয়াই ?ফাই|wi-?fi/i.test(t)) return { type: 'radio_page', payload: { name: 'wifi' } };
+  if (/ট্যাব(টা)? বন্ধ|close (the )?tab/i.test(t)) return { type: 'window', payload: { action: 'close_tab' } };
+  if (/পরের ট্যাব|next tab/i.test(t)) return { type: 'window', payload: { action: 'next_tab' } };
+  if (/(জানালা|উইন্ডো|window).{0,12}(বড়|বড়|ফুল|maximi[sz]e|max)/i.test(t)) return { type: 'window', payload: { action: 'max' } };
+  if (/(জানালা|উইন্ডো|window).{0,12}(ছোট|মিনিমাইজ|minimi[sz]e|min)/i.test(t)) return { type: 'window', payload: { action: 'min' } };
+  if (/ডেস্কটপ দেখাও|সব (জানালা|উইন্ডো) (ছোট|সরাও)|show (the )?desktop/i.test(t)) return { type: 'window', payload: { action: 'desktop' } };
   if (/আওয়াজ|ভলিউম|volume|সাউন্ড|sound/i.test(t)) {
     if (/কমাও|কম|down|lower/i.test(t)) return { type: 'volume', payload: { action: 'down' } };
     if (/বাড়াও|বাড়া|বেশি|up|raise/i.test(t)) return { type: 'volume', payload: { action: 'up' } };

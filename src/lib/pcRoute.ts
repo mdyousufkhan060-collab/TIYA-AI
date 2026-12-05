@@ -19,7 +19,7 @@ import { capturePcShot } from './pcShot';
 import { afterPcJob, isMediaJob, pcBack, pcMediaKnown, pcMediaNext, pcMediaPause, pcMediaResume, pcMediaPlaying } from './pcBubble';
 
 const PC_WORD = /পিসি|কম্পিউটার|ল্যাপটপ|\bpc\b|computer|laptop/i;
-const JOB = /ফাইল|file|সেভ|save|নোট বানাও|ফোল্ডার বানাও|ফেসবুক|facebook|ইনস্টাগ্রাম|instagram|টিকটক|tiktok|রিল|reels|সাটডাউন|শাটডাউন|খোল|খুল|ওপেন|open|বন্ধ কর|আওয়াজ|ভলিউম|volume|মিউট|mute|স্ক্রিনশট|screenshot|লেখো|লিখে দাও|লিখো|টাইপ|type|পরের গান|আগের গান|গান চালাও|শাটডাউন|shutdown|রিস্টার্ট|restart|ফোল্ডার|folder|ক্রোম|chrome|নোটপ্যাড|notepad|সেটিংস|settings|ইউটিউব|youtube|খোঁজো|খুঁজে দাও|search|ওয়াজ|ওয়াজ|গজল|নাশিদ|তেলাওয়াত|ভিডিও|ভিডিও|ছাড়ো|ছাড়ো|চালাও|বাজাও/i;
+const JOB = /লক কর|লক দাও|\block\b|স্লিপ|\bsleep\b|ব্রাইটনেস|brightness|উজ্জ্বল|স্ক্রিনের আলো|ব্যাটারি|battery|চার্জ কত|চার্জ আছে|ব্লুটুথ|bluetooth|ওয়াই ?ফাই|wi-?fi|ট্যাব|tab|জানালা|উইন্ডো|window|ডেস্কটপ দেখাও|ফাইল|file|সেভ|save|নোট বানাও|ফোল্ডার বানাও|ফেসবুক|facebook|ইনস্টাগ্রাম|instagram|টিকটক|tiktok|রিল|reels|সাটডাউন|শাটডাউন|খোল|খুল|ওপেন|open|বন্ধ কর|আওয়াজ|ভলিউম|volume|মিউট|mute|স্ক্রিনশট|screenshot|লেখো|লিখে দাও|লিখো|টাইপ|type|পরের গান|আগের গান|গান চালাও|শাটডাউন|shutdown|রিস্টার্ট|restart|ফোল্ডার|folder|ক্রোম|chrome|নোটপ্যাড|notepad|সেটিংস|settings|ইউটিউব|youtube|খোঁজো|খুঁজে দাও|search|ওয়াজ|ওয়াজ|গজল|নাশিদ|তেলাওয়াত|ভিডিও|ভিডিও|ছাড়ো|ছাড়ো|চালাও|বাজাও/i;
 const NOT_PC = /ফোনে|মোবাইলে|কল দাও|কল কর|মেসেজ পাঠা|এসএমএস|রোজের|রোজ অ্যাপ|এই অ্যাপের|অ্যাপের সেটিং|rose app|rose settings/i;
 const MULTI = /(খুলে|খোলার পর|ওপেন করে|open .* and|তারপর|এরপর|then)/i;
 

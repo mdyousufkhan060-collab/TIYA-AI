@@ -14,6 +14,7 @@ mod files;
 mod vision;
 mod helper;
 mod awake;
+mod system;
 
 fn data_dir(app: &AppHandle) -> PathBuf {
     let d = app.path().app_local_data_dir().unwrap_or_else(|_| std::env::temp_dir().join("ROSE"));
