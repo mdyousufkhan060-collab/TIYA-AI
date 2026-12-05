@@ -53,7 +53,14 @@ export async function routeVoiceNote(message: string): Promise<string | null> {
   }
   if (m.length > 300 || !ASK.test(m)) return null;
   let j: { contact?: string; app?: string; text?: string } = {};
-  try { j = JSON.parse(String(await think(SYS, m, 300)).match(/\{[\s\S]*\}/)?.[0] || '{}'); } catch { j = {}; }
+  // never wait more than 12 s for the AI; without it, the name and question are taken from his own words
+  const raw = await Promise.race([think(SYS, m, 300).catch(() => ''), new Promise<string>((r) => setTimeout(() => r(''), 12000))]);
+  try { j = JSON.parse(String(raw).match(/\{[\s\S]*\}/)?.[0] || '{}'); } catch { j = {}; }
+  if (!j.contact) {
+    const who = m.match(/([^\s,।]+(?:\s+[^\s,।]+){0,3}?)\s*(?:কে|কেও|এর কাছে)\s/) || m.match(/(?:এম ডি|এমডি|md)?\s*([^\s,।]+\s+খান|[^\s,।]+)\s+(?:ওর|তার|তাকে)/i);
+    j = { contact: who ? who[1].trim() : '', app: /messenger|মেসেঞ্জার/i.test(m) ? 'messenger' : 'whatsapp', text: '' };
+    if (j.contact) j.text = /কোথায়|কই/.test(m) ? `${j.contact.split(/\s+/)[0]}, তুমি এখন কোথায় আছো? একটু জানাও।` : `${j.contact.split(/\s+/)[0]}, একটু কথা ছিল, সময় পেলে ফোন দিও।`;
+  }
   const contact = String(j.contact || '').trim();
   const text = String(j.text || '').trim();
   if (!contact) return 'কাকে ভয়েস পাঠাব? নামটা বলুন।';
