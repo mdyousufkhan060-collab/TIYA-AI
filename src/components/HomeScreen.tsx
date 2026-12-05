@@ -4,6 +4,7 @@ import { Bell, Camera, CameraOff, Crown } from 'lucide-react';
 import { ChatMessage, PhoneAction, TiyaSettings, VoiceState } from '../types/tiya';
 import { ActionConfirmCard } from './ActionConfirmCard';
 import { TiyaNeonNav } from './TiyaNeonNav';
+import { typedPart, useVoiceCaptions } from '../lib/voiceCaptions';
 
 interface HomeScreenProps {
   settings: TiyaSettings;
@@ -83,6 +84,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     }
   })();
 
+  // Dec 5 2026 (owner): over the picture too, her words type along with her voice and his words show while he talks
+  const captions = useVoiceCaptions();
   const captionLines = useMemo(
     () =>
       messages
@@ -170,7 +173,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
       {/* Picture area. Dec 4 2026 (owner OK, LOCKED): the last words (his + ROSE's) rise here over the picture */}
       <div className="relative z-10 flex min-h-0 flex-1 flex-col gap-2 overflow-hidden px-3 pt-2">
-        {captionLines.map((m) => (
+        {captionLines.map((m) => {
+          const shown = m.role === 'assistant' && m.source === 'voice' ? typedPart(m.text, captions) : m.text;
+          if (!shown.trim()) return null;
+          return (
           <p
             key={m.id}
             className={`max-w-[82%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-[13px] leading-snug shadow-lg ${
@@ -179,9 +185,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 : 'self-start border border-white/20 bg-white/[0.14] text-white backdrop-blur-md'
             }`}
           >
-            {m.text.length > 220 ? m.text.slice(0, 220) + '…' : m.text}
+            {shown.length > 220 ? shown.slice(0, 220) + '…' : shown}
           </p>
-        ))}
+          );
+        })}
+        {captions.userLive.trim() && (
+          <p className="max-w-[82%] self-end whitespace-pre-wrap rounded-2xl bg-violet-600/85 px-3 py-2 text-[13px] leading-snug text-white shadow-lg">
+            {captions.userLive}
+          </p>
+        )}
       </div>
 
       {/* Lower deck: phone-action card / notice / caption, status, nav */}

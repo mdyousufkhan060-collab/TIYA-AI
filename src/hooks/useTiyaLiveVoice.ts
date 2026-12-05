@@ -1,4 +1,5 @@
 import { isVoiceMuted } from '../lib/voiceMute';
+import { CaptionPacer } from '../lib/captionPacer';
 import { ECHO_ALL, noteEcho } from '../lib/echoAll';
 import { createLiveSocket } from '../lib/clientApi';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -108,6 +109,8 @@ export function useTiyaLiveVoice({
   const currentAssistantTurnRef = useRef<string>('');
   const hasStartedUserBubbleRef = useRef<boolean>(false);
   const hasStartedAssistantBubbleRef = useRef<boolean>(false);
+  // Dec 5 2026 (owner): her words type along with her voice, not all at once first (captionPacer.ts)
+  const pacerRef = useRef<CaptionPacer | null>(null);
   const lastNavHandledRef = useRef<string>('');
 
   const callbacksRef = useRef({
@@ -206,6 +209,7 @@ export function useTiyaLiveVoice({
       wsRef.current = null;
     }
 
+    pacerRef.current?.flush();
     currentUserTurnRef.current = '';
     currentAssistantTurnRef.current = '';
     hasStartedUserBubbleRef.current = false;
@@ -228,8 +232,7 @@ export function useTiyaLiveVoice({
     const float32 = base64Pcm16ToFloat32(base64Data);
     if (float32.length === 0) return;
 
-    const rms = computeRmsEnergy(float32);
-    setAudioLevel(Math.min(1, rms * 4.5));
+    // Dec 5 2026 (owner): the orb moves only with HIS voice, not with ROSE's
 
     const buffer = ctx.createBuffer(1, float32.length, 24000);
     buffer.getChannelData(0).set(float32);
@@ -246,6 +249,7 @@ export function useTiyaLiveVoice({
     const now = ctx.currentTime;
     const startAt = Math.max(now, nextStartTimeRef.current);
     source.start(startAt);
+    pacerRef.current?.audio(startAt);
     nextStartTimeRef.current = startAt + buffer.duration / source.playbackRate.value;
 
     activeSourcesRef.current.add(source);
@@ -463,6 +467,7 @@ export function useTiyaLiveVoice({
             if (!isVoiceMuted()) wsRef.current.send(JSON.stringify({ type: 'audio', data: base64 }));
           };
         } else if (msg.type === 'input_transcript' && msg.text) {
+          pacerRef.current?.flush();
           hasStartedAssistantBubbleRef.current = false;
           currentAssistantTurnRef.current = '';
           currentUserTurnRef.current += msg.text;
@@ -502,18 +507,19 @@ export function useTiyaLiveVoice({
           hasStartedUserBubbleRef.current = false;
           currentUserTurnRef.current = '';
           currentAssistantTurnRef.current += msg.text;
-          if (!hasStartedAssistantBubbleRef.current) {
-            hasStartedAssistantBubbleRef.current = true;
-            callbacksRef.current.onAppendVoiceMessage(
-              'assistant',
-              currentAssistantTurnRef.current,
-            );
-          } else {
-            callbacksRef.current.onUpdateLastVoiceMessage(
-              'assistant',
-              currentAssistantTurnRef.current,
+          if (!pacerRef.current) {
+            pacerRef.current = new CaptionPacer(
+              () => outputCtxRef.current?.currentTime ?? null,
+              () => settingsRef.current.speechSpeed || 1,
+              () => activeSourcesRef.current.size > 0,
+              () => getReplyMode() === 'text',
+              (text, first) => {
+                if (first) callbacksRef.current.onAppendVoiceMessage('assistant', text);
+                else callbacksRef.current.onUpdateLastVoiceMessage('assistant', text);
+              },
             );
           }
+          pacerRef.current.add(msg.text);
         } else if (msg.type === 'audio' && msg.data) {
           // LOCKED (owner, Nov 30): REPLY STYLE "শুধু লেখা" — her words still come in the chat, her voice is not played
           if (getReplyMode() !== 'text') {
@@ -521,9 +527,11 @@ export function useTiyaLiveVoice({
             playPcmChunk(msg.data);
           }
         } else if (msg.type === 'interrupted') {
+          pacerRef.current?.flush();
           stopPlaybackQueue();
           setVoiceState('listening');
         } else if (msg.type === 'turn_complete') {
+          pacerRef.current?.finish();
           hasStartedUserBubbleRef.current = false;
           hasStartedAssistantBubbleRef.current = false;
           currentUserTurnRef.current = '';

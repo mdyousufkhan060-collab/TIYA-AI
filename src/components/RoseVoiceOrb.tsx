@@ -55,7 +55,8 @@ export const RoseVoiceOrb: React.FC<{
       const lv = Math.max(0, Math.min(1, live.current.level || 0));
       const speed = st === 'thinking' ? 2.2 : st === 'speaking' ? 1.2 : st === 'listening' ? 0.9 : st === 'connecting' ? 1.6 : 0.35;
       a += dt * speed;
-      const beat = st === 'speaking' ? 0.08 * Math.sin(now / 110) + lv * 0.18 : st === 'listening' ? lv * 0.22 : 0.03 * Math.sin(now / 900);
+      // Dec 5 2026 (owner): the ball jumps only with HIS voice; while ROSE talks it just turns softly
+      const beat = st === 'listening' ? Math.min(0.32, lv * 0.34) : st === 'speaking' ? 0.015 * Math.sin(now / 600) : 0.03 * Math.sin(now / 900);
       const R = (S / 2) * (0.82 + beat);
       g.clearRect(0, 0, S, S);
       const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(a * 0.6), sb = Math.sin(a * 0.6);

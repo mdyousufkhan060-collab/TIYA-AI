@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { setSettingsDialect } from './utils/roseFiles/dialects';
+import { useMicLevel } from './lib/micLevel';
 import { createPortal } from 'react-dom';
 import { Session } from '@supabase/supabase-js';
 import { supabase } from './lib/supabase';
@@ -145,6 +147,9 @@ function shortActionNote(text: string): string {
 
 export default function App() {
   const [settings, setSettings] = useState<TiyaSettings>(() => loadSettings());
+  // Dec 5 2026 (owner: "প্রথমবার শুদ্ধ ভাষা বলে"): the Settings dialect is known from the start, so even her first
+  // fixed line ("জি ইউসুফ, আমি আছি…") is in it (roseFiles/dialects)
+  useEffect(() => { setSettingsDialect(settings.language || 'Bengali', settings.bengaliDialect); }, [settings.language, settings.bengaliDialect]);
   const [messages, setMessages] = useState<ChatMessage[]>(() => loadChats());
   const appOpenedAtRef = useRef<number>(Date.now());
   const fromOtherDeviceRef = useRef<Set<string>>(new Set());
@@ -705,6 +710,9 @@ export default function App() {
       ),
   });
   const voiceState = fastVoice ? liveVoiceState : premiumVoiceMode ? premiumVoice.state : liveVoiceState;
+  // Dec 5 2026: the orb follows HIS voice in both voice paths (micLevel.ts)
+  const premiumMicLevel = useMicLevel();
+  const orbLevel = !fastVoice && premiumVoiceMode ? premiumMicLevel : audioLevel;
   // Dec 3 2026: autoUpdate.ts never reloads while the mic / voice is on
   useEffect(() => { (window as any).__roseVoiceOn = voiceState !== 'idle' && voiceState !== 'error'; }, [voiceState]);
   const liveVoiceStateRef = useRef(liveVoiceState);
@@ -2939,7 +2947,7 @@ export default function App() {
                 voiceState={voiceState}
                 errorLabel={errorLabel}
                 errorDetail={errorDetail}
-                audioLevel={audioLevel}
+                audioLevel={orbLevel}
                 messages={messages}
                 actionLinks={actionLinks}
                 unreadNotifications={unreadNotifications}

@@ -3,6 +3,7 @@ import { cleanPetNames } from '../utils/roseFiles/petNames';
 import { quickPhoneCommand } from '../lib/quickOpenApp';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { dialectize } from '../utils/roseFiles/dialects';
+import { setMicLevel } from '../lib/micLevel';
 import { pickBrainFiles, warmBrainFiles } from '../utils/roseBrainFiles';
 import { memoryForTurn, rememberIfAsked } from '../lib/voiceMemory';
 import { nativeSttResult, nativeSttUsable } from '../lib/nativeSttGuard';
@@ -1847,7 +1848,7 @@ export function usePremiumVoice(opts: Options) {
       // noise heard as "00:00" (only digits/marks) never becomes his words (LOCKED, Nov 29)
       if (r.ok && r.text && !/^[\d\s:.,।!?-]*$/.test(r.text.trim())) void answer(r.text);
       else listen();
-    }, (lv) => bargeIn(lv), true, {
+    }, (lv) => { setMicLevel(micOnRef.current ? lv : 0); bargeIn(lv); }, true, {
       endMs: 1000,
       // LOCKED (owner, Nov 29 10:10 AM): his words show live while he talks (typing in the chat), then the same bubble
       // becomes his message — never twice
