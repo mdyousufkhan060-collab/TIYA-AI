@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Double Line Tours — Explore Bangladesh & Beyond</title>
+<meta name="description" content="Tour packages in Bangladesh and abroad: Cox's Bazar, Sajek, Sylhet, Sundarbans, Thailand, Malaysia. Hotel, transport and guide in one booking.">
+<!-- LOCKED (owner MD YOUSUF KHAN, Dec 5 2026 15:23): ROSE demo — international-style tour website "Double Line Tours".
+     Header: ☰ · logo · name · light/dark on the right. Full screen on phone and PC. Packages live in TOURS below
+     (later from the admin). BOOK NOW → booking form → WhatsApp with the booking. Sample content only, no fake reviews. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--ink:#0d1b2a;--mute:#5b6b7c;--line:#e4e8ee;--brand:#0b7a6b;--brand2:#0a5f54;--accent:#ff8a3d;--chip:#eef3f2}
+html.dark{--bg:#0c1219;--card:#141c26;--ink:#eef3f7;--mute:#9aabbc;--line:#233041;--chip:#1b2633}
+*{box-sizing:border-box}body{margin:0;font-family:Poppins,'Hind Siliguri',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:inherit;text-decoration:none}button{font-family:inherit;cursor:pointer}
+.wrap{width:min(1240px,92vw);margin:0 auto}
+header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:12px;height:64px}
+.burger{border:0;background:none;color:var(--ink);font-size:22px;padding:6px}
+.logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--brand),#13a58f);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.name{font-weight:700;letter-spacing:.5px}.name small{display:block;font-size:10px;font-weight:500;color:var(--mute);letter-spacing:2px}
+nav.links{display:flex;gap:22px;margin-left:28px;font-size:14px;color:var(--mute)}nav.links a:hover{color:var(--brand)}
+.right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.icon{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:17px}
+.btn{border:0;border-radius:999px;padding:11px 20px;font-weight:600;font-size:14px;background:var(--brand);color:#fff}.btn:hover{background:var(--brand2)}
+.btn.alt{background:var(--accent)}.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.menu{display:none;border-top:1px solid var(--line);padding:8px 0}.menu a{display:block;padding:12px 4vw;font-weight:500}.menu.open{display:block}
+.hero{position:relative;min-height:560px;display:flex;align-items:center;overflow:hidden;color:#fff}
+.hero svg.bgsvg{position:absolute;inset:0;width:100%;height:100%}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,20,30,.72),rgba(5,20,30,.15))}
+.hero .wrap{position:relative;z-index:2;padding:70px 0 90px}
+.kicker{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);padding:6px 14px;border-radius:999px;font-size:12px;letter-spacing:1px}
+h1{font-size:clamp(32px,5.4vw,60px);line-height:1.08;margin:16px 0 10px;max-width:760px}
+.hero p{max-width:560px;font-size:16px;opacity:.9;margin:0 0 26px}
+.search{background:var(--card);color:var(--ink);border-radius:20px;padding:12px;display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:10px;max-width:900px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.field{border:1px solid var(--line);border-radius:14px;padding:8px 12px}.field label{display:block;font-size:11px;color:var(--mute);font-weight:500}
+.field input,.field select{border:0;outline:0;background:transparent;width:100%;font:inherit;font-size:14px;color:var(--ink);padding:2px 0}
+.trust{display:flex;gap:26px;flex-wrap:wrap;margin-top:22px;font-size:13px;opacity:.95}.trust b{font-size:18px;display:block}
+section{padding:64px 0}.head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:24px}
+h2{font-size:clamp(24px,3vw,34px);margin:0}.sub{color:var(--mute);margin:6px 0 0;font-size:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 16px;font-size:13px;font-weight:500}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.dest{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.dcard{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:3/4;color:#fff;cursor:pointer}
+.dcard svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .5s}.dcard:hover svg{transform:scale(1.06)}
+.dcard:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(0,0,0,.65))}
+.dcard .t{position:absolute;left:16px;bottom:16px;z-index:2}.dcard .t b{font-size:20px;display:block}.dcard .t span{font-size:12px;opacity:.9}
+.dest .dcard:first-child{grid-row:span 2;aspect-ratio:auto}
+.tours{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.tcard:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,0,0,.08)}
+.tcard .img{position:relative;aspect-ratio:16/10}.tcard .img svg{width:100%;height:100%;display:block}
+.tag{position:absolute;top:12px;left:12px;background:#fff;color:#0d1b2a;font-size:11px;font-weight:600;padding:5px 10px;border-radius:999px}
+.fav{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:15px}
+.tcard .body{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.loc{font-size:12px;color:var(--mute)}.tcard h3{margin:0;font-size:17px;line-height:1.3}
+.meta{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.inc{display:flex;gap:6px;flex-wrap:wrap}.inc span{background:var(--chip);border-radius:8px;padding:4px 8px;font-size:11px}
+.price{display:flex;align-items:end;justify-content:space-between;margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+.price small{color:var(--mute);font-size:11px;display:block}.price b{font-size:20px;color:var(--brand)}
+.why{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.wcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.wcard .i{width:46px;height:46px;border-radius:14px;background:var(--chip);display:grid;place-items:center;font-size:22px;margin-bottom:12px}.wcard h4{margin:0 0 6px}.wcard p{margin:0;color:var(--mute);font-size:13px;line-height:1.6}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s}.step{position:relative;padding:22px 22px 22px 70px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.step:before{counter-increment:s;content:counter(s);position:absolute;left:20px;top:20px;width:36px;height:36px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700}
+.step b{display:block;margin-bottom:4px}.step span{color:var(--mute);font-size:13px}
+.cta{background:linear-gradient(120deg,var(--brand),#0f9a86);color:#fff;border-radius:26px;padding:42px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.cta h2{color:#fff}.cta p{margin:6px 0 0;opacity:.9}
+footer{background:#08131c;color:#c5d2de;padding:48px 0 26px;font-size:14px}
+.fgrid{display:grid;grid-template-columns:2fr 1fr 1fr 1.2fr;gap:24px}.fgrid h5{color:#fff;margin:0 0 12px;font-size:15px}.fgrid a{display:block;padding:4px 0;opacity:.85}
+.copy{border-top:1px solid #1d2b38;margin-top:30px;padding-top:18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12px;opacity:.75}
+.wa{position:fixed;right:18px;bottom:18px;z-index:40;width:58px;height:58px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px}.modal.open{display:flex}
+.sheet{background:var(--card);color:var(--ink);border-radius:22px;width:min(520px,100%);max-height:92vh;overflow:auto;padding:22px}
+.sheet h3{margin:0 0 4px}.sheet .s{color:var(--mute);font-size:13px;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.in{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:14px;background:var(--bg);color:var(--ink);margin-bottom:10px}
+.sum{background:var(--chip);border-radius:14px;padding:12px;font-size:13px;margin:4px 0 14px;display:flex;justify-content:space-between}
+.err{color:#d23c3c;font-size:12px;min-height:16px;margin:-4px 0 8px}
+.empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:30px}
+@media(max-width:1000px){nav.links{display:none}.tours{grid-template-columns:repeat(2,1fr)}.why{grid-template-columns:repeat(2,1fr)}.fgrid{grid-template-columns:1fr 1fr}.dest{grid-template-columns:repeat(2,1fr)}.dest .dcard:first-child{grid-row:auto;aspect-ratio:3/4}}
+@media(max-width:680px){.search{grid-template-columns:1fr 1fr}.search .go{grid-column:1/-1}.tours,.steps{grid-template-columns:1fr}.hero{min-height:620px}.cta{padding:28px}.hide-sm{display:none}.fgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <button class="burger" aria-label="Menu" onclick="document.getElementById('menu').classList.toggle('open')">☰</button>
+    <div class="logo">DL</div>
+    <div class="name">DOUBLE LINE TOURS<small>TRAVEL · HOLIDAYS</small></div>
+    <nav class="links"><a href="#destinations">Destinations</a><a href="#tours">Tours</a><a href="#why">Why us</a><a href="#contact">Contact</a></nav>
+    <div class="right">
+      <button class="icon" id="mode" aria-label="Light or dark">☾</button>
+      <button class="btn hide-sm" onclick="book()">Book a trip</button>
+    </div>
+  </div>
+  <div class="menu" id="menu"><a href="#destinations">Destinations</a><a href="#tours">Tours</a><a href="#why">Why us</a><a href="#contact">Contact</a></div>
+</header>
+
+<div class="hero">
+  <svg class="bgsvg" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a5a"/><stop offset=".45" stop-color="#ffcf8a"/><stop offset=".46" stop-color="#3aa6b9"/><stop offset="1" stop-color="#0b5d6b"/></linearGradient></defs>
+    <rect width="1600" height="700" fill="url(#hs)"/><circle cx="1180" cy="300" r="90" fill="#fff3c4" opacity=".9"/>
+    <path d="M0 330 Q300 260 600 320 T1200 300 T1600 320 V700 H0Z" fill="#1d7f8d" opacity=".55"/>
+    <path d="M0 520 Q400 470 800 520 T1600 500 V700 H0Z" fill="#e9d3a3"/>
+    <path d="M1300 520 l40-160 l20 160Z M1330 380 q-60 -20 -110 10 q60 -10 110 -10 q-30 -50 -90 -60 q60 20 90 60 q10 -60 60 -90 q-30 40 -60 90 q60 -30 110 -10 q-60 -10 -110 10z" fill="#1f3b2d"/>
+    <path d="M200 540 l26-120 l14 120Z" fill="#1f3b2d"/>
+  </svg>
+  <div class="wrap">
+    <span class="kicker">✦ BANGLADESH · ASIA · WORLD</span>
+    <h1>Explore Bangladesh & beyond, the easy way</h1>
+    <p>Hand-picked tour packages with hotel, transport and a local guide — book in a minute, pay on arrival or by bKash.</p>
+    <form class="search" onsubmit="event.preventDefault();doSearch()">
+      <div class="field"><label>Where to?</label><input id="q" placeholder="Cox's Bazar, Sajek, Bangkok…"></div>
+      <div class="field"><label>When</label><input id="when" type="date"></div>
+      <div class="field"><label>Travellers</label><select id="pax"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5+</option></select></div>
+      <button class="btn alt go" type="submit">Search</button>
+    </form>
+    <div class="trust"><div><b>40+</b>tour packages</div><div><b>12</b>destinations</div><div><b>24/7</b>WhatsApp help</div></div>
+  </div>
+</div>
+
+<section id="destinations"><div class="wrap">
+  <div class="head"><div><h2>Trending destinations</h2><p class="sub">Where travellers are going this season</p></div></div>
+  <div class="dest" id="dest"></div>
+</div></section>
+
+<section id="tours" style="padding-top:10px"><div class="wrap">
+  <div class="head"><div><h2>Popular tour packages</h2><p class="sub">Prices are per person, everything included as listed</p></div></div>
+  <div class="chips" id="chips"></div>
+  <div class="tours" id="tourList"></div>
+</div></section>
+
+<section id="why" style="background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap">
+  <div class="head"><div><h2>Why travel with us</h2><p class="sub">Simple, safe and fully planned trips</p></div></div>
+  <div class="why">
+    <div class="wcard"><div class="i">🛡️</div><h4>Safe journeys</h4><p>Checked hotels, trusted drivers and a guide with your group.</p></div>
+    <div class="wcard"><div class="i">💬</div><h4>Help on WhatsApp</h4><p>Ask anything before and during the trip, any time.</p></div>
+    <div class="wcard"><div class="i">🏷️</div><h4>Clear prices</h4><p>What is included is written on every package. No hidden cost.</p></div>
+    <div class="wcard"><div class="i">🧳</div><h4>All in one booking</h4><p>Transport, stay, food and sightseeing planned for you.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="head"><div><h2>How booking works</h2><p class="sub">Three steps, about one minute</p></div></div>
+  <div class="steps">
+    <div class="step"><b>Pick a package</b><span>Choose the place, date and how many people.</span></div>
+    <div class="step"><b>Send your booking</b><span>Name and mobile only — we call you back to confirm.</span></div>
+    <div class="step"><b>Pack and go</b><span>Pay advance by bKash or at the meeting point, then enjoy.</span></div>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <div class="cta"><div><h2>Planning a group or family trip?</h2><p>Tell us the place and dates — we make a custom plan for you.</p></div>
+    <button class="btn" style="background:#fff;color:var(--brand2)" onclick="book()">Ask for a custom tour</button></div>
+</div></section>
+
+<footer id="contact"><div class="wrap">
+  <div class="fgrid">
+    <div><div style="display:flex;gap:10px;align-items:center;margin-bottom:12px"><div class="logo">DL</div><b style="color:#fff">DOUBLE LINE TOURS</b></div>
+      <p style="opacity:.8;line-height:1.7;margin:0">Tour packages in Bangladesh and abroad. Hotel, transport and guide in one booking.</p></div>
+    <div><h5>Explore</h5><a href="#destinations">Destinations</a><a href="#tours">Tour packages</a><a href="#why">Why us</a></div>
+    <div><h5>Help</h5><a href="javascript:book()">Book a trip</a><a href="javascript:wa('Hello, I need help with a tour.')">WhatsApp</a></div>
+    <div><h5>Contact</h5><span style="display:block;opacity:.85">Dhaka, Bangladesh</span><span style="display:block;opacity:.85;margin-top:6px" id="phoneTxt"></span></div>
+  </div>
+  <div class="copy"><span>© <span id="yr"></span> Double Line Tours</span><span>Website by <a href="https://www.myrosebd.com" style="color:#fff">ROSE · myrosebd.com</a></span></div>
+</div></footer>
+
+<a class="wa" href="javascript:wa('Hello, I want to know about your tour packages.')" aria-label="WhatsApp"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c-.1.1-.2.3-.1.5.2.3.7 1.2 1.6 1.9 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z"/></svg></a>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeBook()">
+  <div class="sheet">
+    <h3 id="bTitle">Book your trip</h3><div class="s" id="bSub">We will call you to confirm</div>
+    <div class="sum" id="bSum" style="display:none"><span id="bName"></span><b id="bPrice"></b></div>
+    <input class="in" id="fName" placeholder="Your name *">
+    <input class="in" id="fPhone" placeholder="Mobile number *" inputmode="tel">
+    <div class="grid2"><input class="in" id="fDate" type="date"><select class="in" id="fPax"><option value="1">1 traveller</option><option value="2" selected>2 travellers</option><option value="3">3 travellers</option><option value="4">4 travellers</option><option value="5">5 travellers</option><option value="6">6+ travellers</option></select></div>
+    <textarea class="in" id="fNote" rows="2" placeholder="Anything we should know? (optional)"></textarea>
+    <div class="err" id="fErr"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn ghost" onclick="closeBook()">Cancel</button><button class="btn" onclick="sendBook()">Send booking</button></div>
+  </div>
+</div>
+
+<script>
+const PHONE = '8801777885978'; // demo: ROSE WhatsApp; the real site uses the owner's number from the admin
+const SCENES = {
+  beach: ['#ffb071','#ffd9a0','#2f9fb6','#0e5f72','#ecd5a6'],
+  hills: ['#9ed0ff','#d9f0ff','#3f8f5b','#1f5c3a','#6aa676'],
+  tea:   ['#c8e8ff','#eef9ff','#5aa64a','#2e6b2a','#88c26c'],
+  forest:['#a8d8c2','#e2f4ea','#256f4f','#123f2c','#3d8a5f'],
+  city:  ['#2c3e6b','#f39a6b','#1d2a4a','#0f1830','#ffcf6b'],
+  island:['#7fd6ff','#d3f2ff','#18a3b8','#076a7d','#f2ddb0'],
+  heritage:['#ffc68a','#ffe8c9','#b5703f','#7a4421','#d9a066']
+};
+function scene(k, id){
+  const c = SCENES[k] || SCENES.beach, g = 'g'+id;
+  const fg = k==='city' ? `<g fill="${c[3]}"><rect x="40" y="150" width="40" height="110"/><rect x="90" y="120" width="34" height="140"/><rect x="135" y="160" width="50" height="100"/><rect x="195" y="100" width="30" height="160"/><rect x="235" y="140" width="45" height="120"/><rect x="290" y="170" width="70" height="90"/></g><g fill="${c[4]}" opacity=".8"><rect x="98" y="135" width="6" height="6"/><rect x="110" y="150" width="6" height="6"/><rect x="200" y="120" width="6" height="6"/><rect x="245" y="160" width="6" height="6"/></g>`
+    : k==='heritage' ? `<path d="M120 200 h160 v60 h-160z M140 200 q60 -90 120 0z" fill="${c[3]}"/><circle cx="200" cy="140" r="8" fill="${c[4]}"/><path d="M0 240 h400 v60 h-400z" fill="${c[2]}"/>`
+    : (k==='beach'||k==='island') ? `<path d="M0 205 Q100 185 200 205 T400 200 V300 H0Z" fill="${c[4]}"/><path d="M310 210 l14-80 l8 80Z" fill="#234a35"/><path d="M322 132 q-30 -6 -55 6 q30 -5 55 -6 q-14 -24 -44 -30 q30 10 44 30 q6 -30 30 -44 q-14 20 -30 44 q30 -14 55 -4 q-30 -6 -55 4z" fill="#234a35"/>`
+    : `<path d="M0 220 L70 120 L130 190 L210 90 L290 180 L340 130 L400 200 V300 H0Z" fill="${c[2]}"/><path d="M0 250 Q100 210 200 245 T400 235 V300 H0Z" fill="${c[3]}"/>${k==='tea'?`<g stroke="${c[4]}" stroke-width="6" fill="none" opacity=".8"><path d="M0 268 Q200 248 400 266"/><path d="M0 286 Q200 266 400 284"/></g>`:''}`;
+  return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".55" stop-color="${c[1]}"/><stop offset=".56" stop-color="${c[2]}"/><stop offset="1" stop-color="${c[3]}"/></linearGradient></defs><rect width="400" height="300" fill="url(#${g})"/><circle cx="300" cy="95" r="26" fill="#fff6d0" opacity=".85"/>${fg}</svg>`;
+}
+const DEST = [
+  {n:"Cox's Bazar", s:'Longest sea beach', k:'beach'}, {n:'Sajek Valley', s:'Clouds & hills', k:'hills'},
+  {n:'Sylhet', s:'Tea gardens & Ratargul', k:'tea'}, {n:'Sundarbans', s:'Mangrove forest', k:'forest'},
+  {n:"Saint Martin's", s:'Coral island', k:'island'}, {n:'Bangkok', s:'City & shopping', k:'city'}, {n:'Kathmandu', s:'Temples & Himalaya', k:'heritage'}
+];
+const TOURS = [
+  {id:1,t:"Cox's Bazar Beach Holiday",loc:"Cox's Bazar, Bangladesh",d:'3 days · 2 nights',p:8500,k:'beach',c:'Beach',inc:['AC bus','Sea-view hotel','Breakfast','Guide'],tag:'Best seller'},
+  {id:2,t:'Sajek Valley Cloud Tour',loc:'Rangamati, Bangladesh',d:'2 days · 1 night',p:6200,k:'hills',c:'Hills',inc:['Jeep (Chander Gari)','Resort','All meals']},
+  {id:3,t:'Sylhet Tea Garden & Ratargul',loc:'Sylhet, Bangladesh',d:'3 days · 2 nights',p:7400,k:'tea',c:'Nature',inc:['Train','Hotel','Boat ride','Guide']},
+  {id:4,t:'Sundarbans Boat Safari',loc:'Khulna, Bangladesh',d:'3 days · 2 nights',p:11500,k:'forest',c:'Nature',inc:['Ship cabin','All meals','Forest permit','Guard'],tag:'Adventure'},
+  {id:5,t:"Saint Martin's Island Escape",loc:"Teknaf, Bangladesh",d:'3 days · 2 nights',p:9800,k:'island',c:'Beach',inc:['Bus + ship','Island cottage','Breakfast']},
+  {id:6,t:'Bangkok & Pattaya Holiday',loc:'Thailand',d:'5 days · 4 nights',p:42000,k:'city',c:'International',inc:['Air ticket','4★ hotel','City tour','Visa help'],tag:'International'},
+  {id:7,t:'Kathmandu & Pokhara',loc:'Nepal',d:'5 days · 4 nights',p:38500,k:'heritage',c:'International',inc:['Air ticket','Hotel','Sightseeing','Guide']},
+  {id:8,t:'Honeymoon in Cox\'s Bazar',loc:"Cox's Bazar, Bangladesh",d:'3 days · 2 nights',p:18500,k:'beach',c:'Honeymoon',inc:['AC car','Resort suite','Candle-light dinner']},
+  {id:9,t:'Bandarban Nilgiri Trip',loc:'Bandarban, Bangladesh',d:'3 days · 2 nights',p:7900,k:'hills',c:'Hills',inc:['AC bus','Resort','Jeep','Guide']}
+];
+const CATS = ['All','Beach','Hills','Nature','International','Honeymoon'];
+let cat='All', query='';
+const tk = n => '৳' + n.toLocaleString('en-IN');
+function renderDest(){ document.getElementById('dest').innerHTML = DEST.slice(0,7).map((d,i)=>`<div class="dcard" onclick="pickDest('${d.n.replace(/'/g,"\\'")}')">${scene(d.k,'d'+i)}<div class="t"><b>${d.n}</b><span>${d.s}</span></div></div>`).join(''); }
+function renderChips(){ document.getElementById('chips').innerHTML = CATS.map(c=>`<button class="chip ${c===cat?'on':''}" onclick="setCat('${c}')">${c}</button>`).join(''); }
+function renderTours(){
+  const q = query.toLowerCase();
+  const list = TOURS.filter(t=>(cat==='All'||t.c===cat) && (!q || (t.t+' '+t.loc).toLowerCase().includes(q)));
+  document.getElementById('tourList').innerHTML = list.length ? list.map(t=>`
+   <div class="tcard"><div class="img">${scene(t.k,'t'+t.id)}${t.tag?`<span class="tag">${t.tag}</span>`:''}<button class="fav" aria-label="Save" onclick="this.textContent=this.textContent==='♡'?'♥':'♡'">♡</button></div>
+    <div class="body"><span class="loc">📍 ${t.loc}</span><h3>${t.t}</h3><div class="meta"><span>🕒 ${t.d}</span><span>👥 Group & private</span></div>
+     <div class="inc">${t.inc.map(i=>`<span>${i}</span>`).join('')}</div>
+     <div class="price"><div><small>From, per person</small><b>${tk(t.p)}</b></div><button class="btn" onclick="book(${t.id})">Book now</button></div></div></div>`).join('')
+   : `<div class="empty">No package found for "${query.replace(/[<>&"]/g,'')}". <a href="javascript:book()" style="color:var(--brand);font-weight:600">Ask for a custom tour</a></div>`;
+}
+function setCat(c){ cat=c; renderChips(); renderTours(); }
+function doSearch(){ query=document.getElementById('q').value.trim(); cat='All'; renderChips(); renderTours(); document.getElementById('tours').scrollIntoView({behavior:'smooth'}); }
+function pickDest(n){ document.getElementById('q').value=n; doSearch(); }
+let cur=null;
+function book(id){
+  cur = TOURS.find(t=>t.id===id) || null;
+  document.getElementById('bTitle').textContent = cur ? 'Book: '+cur.t : 'Book a trip';
+  document.getElementById('bSub').textContent = cur ? cur.d+' · '+cur.loc : 'Tell us where and when — we plan it for you';
+  document.getElementById('bSum').style.display = cur ? 'flex' : 'none';
+  if (cur){ document.getElementById('bName').textContent='From, per person'; document.getElementById('bPrice').textContent=tk(cur.p); }
+  const w=document.getElementById('when').value; if(w) document.getElementById('fDate').value=w;
+  document.getElementById('fPax').value = String(Math.min(6,parseInt(document.getElementById('pax').value)||2));
+  document.getElementById('fErr').textContent=''; document.getElementById('modal').classList.add('open');
+}
+function closeBook(){ document.getElementById('modal').classList.remove('open'); }
+function wa(text){ window.open('https://wa.me/'+PHONE+'?text='+encodeURIComponent(text),'_blank'); }
+function sendBook(){
+  const name=document.getElementById('fName').value.trim(), ph=document.getElementById('fPhone').value.replace(/[^\d+]/g,'');
+  const err=document.getElementById('fErr');
+  if(!name){ err.textContent='Please write your name.'; return; }
+  if(!/^(\+?88)?01\d{9}$/.test(ph)){ err.textContent='Please write a valid mobile number (01XXXXXXXXX).'; return; }
+  const pax=document.getElementById('fPax').value, date=document.getElementById('fDate').value||'flexible', note=document.getElementById('fNote').value.trim();
+  const msg=`New booking — Double Line Tours\nPackage: ${cur?cur.t:'Custom tour'}\nName: ${name}\nMobile: ${ph}\nTravellers: ${pax}\nDate: ${date}${cur?`\nPrice from: ${tk(cur.p)} per person`:''}${note?`\nNote: ${note}`:''}`;
+  closeBook(); wa(msg);
+}
+['fName','fPhone'].forEach(i=>document.getElementById(i).addEventListener('input',()=>document.getElementById('fErr').textContent=''));
+const modeBtn=document.getElementById('mode');
+function setMode(d){ document.documentElement.classList.toggle('dark',d); modeBtn.textContent=d?'☀':'☾'; try{localStorage.setItem('dl-dark',d?'1':'0')}catch(e){} }
+modeBtn.onclick=()=>setMode(!document.documentElement.classList.contains('dark'));
+try{ setMode(localStorage.getItem('dl-dark')==='1'); }catch(e){}
+document.getElementById('yr').textContent=new Date().getFullYear();
+document.getElementById('phoneTxt').textContent='WhatsApp: +'+PHONE;
+document.querySelectorAll('#menu a').forEach(a=>a.onclick=()=>document.getElementById('menu').classList.remove('open'));
+renderDest(); renderChips(); renderTours();
+</script>
+</body>
+</html>

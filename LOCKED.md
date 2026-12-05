@@ -565,3 +565,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - src/components/desktop/PcControlBars.tsx + desktop/src-tauri/src/transfer.rs (Dec 5 2026, LOCKED): PC CONTROL 01 SEND TO PC · 02 GET FROM PC · 03 PC SCREEN · 04 SYSTEM; storage bucket pc-transfer (private, 50 MB, own folder).
 - desktop/src-tauri/src/findfile.rs (Dec 5 2026, LOCKED): open/print file by name (print YES), install app with winget (YES); pcRoute morning routine (Gmail, Prothom Alo, ROSE orders).
 - src/lib/playApp.ts (Dec 5 2026, LOCKED): Google Play app hides buying (MY PLAN, YEARLY card, shop BuyPlan) and the multi-step phone agent; website/APK unchanged.
+- public/demos/tour.html (Dec 5 2026, LOCKED): Double Line Tours demo, international tour site; booking → WhatsApp.
