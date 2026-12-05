@@ -601,3 +601,6 @@ Each feature lives in its own file, so changing one never breaks another.
 ## MAIN ADMIN 07 › 7.4 CAMPAIGNS (owner OK, Dec 5 2026 10:17 PM) — LOCKED
 - "SOON" card replaced by MetaAdsBox (CONNECT ADS · AD ACCOUNT · AD REPORT · NEW VIDEO AD) + OPEN ADS MANAGER. No new bar.
 - Emails (_shared/roseMail.ts): one ROSE picture in the header (second removed), "See 13 demo shops".
+
+## ROSE FILE meta-connect (owner, Dec 5 2026 10:58 PM) — LOCKED
+- src/utils/roseFiles/metaConnect.ts: diagram + full order (page share, invite, app request, partner, assign, RECONNECT) + fixes.

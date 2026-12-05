@@ -41,6 +41,7 @@ import { VOICE_MESSAGES } from './roseFiles/voiceMessages';
 import { TEAM_ACCESS } from './roseFiles/teamAccess';
 import { STUDY_FILES } from './roseFiles/study';
 import { META_ADS } from './roseFiles/metaAds';
+import { META_CONNECT } from './roseFiles/metaConnect';
 
 type F = { slug: string; title: string; body: string; audience: 'all' | 'admin' };
 export function allFiles(): F[] {
@@ -78,6 +79,7 @@ export function allFiles(): F[] {
     f('voice-messages', 'Voice messages on Messenger and WhatsApp', VOICE_MESSAGES),
     f('team-access', 'Website staff and team access', TEAM_ACCESS),
     f('meta-ads', 'Facebook & Instagram video ads: full guide and fixes', META_ADS),
+    f('meta-connect', 'Connect Facebook Business, pages and ad accounts to ROSE: map, partner steps and fixes', META_CONNECT),
     // Dec 1 (owner): one file per class, group, diploma technology, BSc subject and personal topic (roseFiles/study/)
     ...STUDY_FILES.map((x) => f(x.slug, x.title, x.body)),
   ].filter((x) => x.body && x.body.trim());
