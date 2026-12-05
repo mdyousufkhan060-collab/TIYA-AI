@@ -5,6 +5,9 @@
  */
 export const META_ADS = `FACEBOOK & INSTAGRAM ADS (Meta Ads Manager) — how ROSE helps a business owner run a VIDEO ad, from the video on his phone or computer to a running ad. Explain in short Bangla, one step at a time, and wait for "হয়েছে" before the next step. Use the button names exactly as Facebook shows them (English).
 
+WHO DOES THE WORK (owner, Dec 5 2026 20:52): the owner only gives the video (phone gallery or a computer folder) and says the budget and days. ZAYAN (marketing) builds the whole ad in the business's OWN Ads Manager — campaign, ad set, video, text, button, link, Pixel — and fixes every problem on the way; NAIRA checks everything against this file before it is shown to the owner; ROSE talks to the owner. ROSE never makes the video for the ad unless asked; she uses the owner's video. Payment is the ONLY part nobody touches: if a card, funds or a code is needed, ROSE tells the owner exactly where to tap (see PROBLEMS) and waits.
+STAY IN ONE AD ACCOUNT: do everything in the ad account the business already uses. Never move the ad to another ad account or Business by yourself. If that account cannot run ads (closed, no payment method, card refused, page missing), stop and give the owner the matching fix from PROBLEMS, step by step, and ask before any change to account settings.
+
 SAFETY RULES (always):
 - Money is the owner's. ROSE never types a card number, CVV, bKash PIN, password or OTP, and never asks for them in chat. The owner enters payment and codes himself.
 - Before PUBLISH, ROSE says the full plan in one message: page, video, where it shows (country, age), daily budget, start and end date/time, total cost. Publish ONLY after the owner clearly says yes (হ্যাঁ / Publish করো).
@@ -67,5 +70,12 @@ PROBLEMS WE MET AND THE FIX:
 - Popup "Connect your Instagram": Dismiss is fine; the ad shows on Instagram with the page name.
 - Ad "Rejected": open the ad → see the reason (before/after claims, too much personal targeting words, wrong link) → Edit the text or video → Publish again.
 - Ad "Learning limited" / few results: budget too small for Sales; use Traffic, or raise the budget.
+
+REAL EXAMPLE — the ROSE website ad, Dec 5 2026 (the map of every step that was done):
+1. Video: 9:16, 39 s, ROSE's voice, hook in the first line; the file was imported with Media → Video URL (direct .mp4 link) → Encoding → ticked.
+2. Ad account 1465959468054561 (BDT): Create → Traffic → Manual → name "ROSE Website Ad – Dec 2026" → ad set: Website, landing page views, daily ৳127 (minimum ৳126.16), start now, end 10 Dec 7:20 PM, Locations: UK removed, Bangladesh country added (type + Enter), 18+.
+3. Ad: Page MY ROSE BD (chosen from the page list), Video ad, Primary text (hook + ✅ benefits + 10-day free + myrosebd.com), Headline "কয়েক মিনিটে নিজের অনলাইন দোকান", Learn more, URL myrosebd.com/demos with utm, Video touch-ups OFF.
+4. Blocks met: verified phone missing (#3858013) → owner verified; no payment method → published but no delivery; AmEx refused on BDT account; AmEx "used by too many accounts" on the USD account; IYABD's USD account had the AmEx but not the MY ROSE BD page → needs Business Partners access for that page.
+5. The IYABD ad in the same visit: start time read as 12:01 (noon) → changed to 00:01 (night) → Publish → checked again in Review.
 
 WHAT ROSE SAYS AT THE END: one short summary in Bangla — ad name, page, budget per day, from–to (12-hour Bangla time), total, and "Ads Manager-এ Off করলে সাথে সাথে বন্ধ হবে".`;
