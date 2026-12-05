@@ -32,7 +32,9 @@ export async function runPcTool(args: any): Promise<Record<string, unknown>> {
     if (!c) return { ok: false, instruction: 'Say you could not understand this PC job yet; examples: "Chrome খোলো", "আওয়াজ কমাও", "স্ক্রিনশট নাও".' };
     const { data: devs } = await supabase.from('pc_devices').select('id,name,last_seen,paired').eq('paired', true).order('last_seen', { ascending: false }).limit(5);
     const pc = ((devs as Array<{ id: string; name: string | null; last_seen: string | null }>) || []).find((d) => d.last_seen && Date.now() - new Date(d.last_seen).getTime() < 45000);
-    if (!pc) return { ok: false, instruction: 'Say the ROSE Helper is not running on his PC; he should open "Start ROSE Helper" on the computer (ROSE › PC › PC CONTROL shows how).' };
+    // Dec 5 2026 (owner test): no PC on THIS account is a different problem from a PC that is switched off
+    if (!(devs as unknown[] | null)?.length) return { ok: false, instruction: 'Say no PC is connected to this ROSE account yet; on the computer he should sign in to ROSE with this same account and open PC › PC CONTROL to connect it.' };
+    if (!pc) return { ok: false, instruction: 'Say ROSE is not running on his PC right now (closed or the PC is asleep); he should open the ROSE app on the computer and try again.' };
     if (c.needsYes && args?.confirmed !== true) return { ok: false, needs_yes: true, instruction: `Nothing done yet. Ask him in one short Bengali line whether to do it on the PC ("${String(args?.command)}") and call again with confirmed=true only if he says yes.` };
     const { data, error } = await supabase.from('pc_commands').insert({
       user_id: uid, device_id: pc.id, type: c.type, payload: c.payload, ...(c.needsYes ? { confirmed_at: new Date().toISOString() } : {}),
