@@ -507,7 +507,9 @@ export function usePremiumVoice(opts: Options) {
         await runTurn(input, false, true);
         return;
       }
-      const reply = cleanPetNames((parsed.cleanText || '').replace(/`[^`]*`/g, '').replace(/\{[\s\S]*\}\s*$/, '').trim());
+      // Dec 5 2026 (owner: "ভাষা ঠিক হয় না"): her whole reply also gets the dialect's word changes, so a শুদ্ধ word that
+      // slipped in is said in the dialect (dialects/index.ts; nothing changes when no dialect is chosen)
+      const reply = dialectize(cleanPetNames((parsed.cleanText || '').replace(/`[^`]*`/g, '').replace(/\{[\s\S]*\}\s*$/, '').trim()));
       // Nov 30 (owner): he asked to PLAY something on YouTube / a song, the model only SAID "চালিয়ে দিচ্ছি" and called
       // nothing → ROSE plays it herself: the song named in her reply ("…") or in his words, else a popular Bangla song
       if (!action && !note && wantsDirections(input, reply) && directionsPlace(input)) action = { action: 'web_search', site: 'directions', query: directionsPlace(input) } as PhoneAction;

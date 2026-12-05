@@ -557,3 +557,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - Settings dialect is set when the app opens (App.tsx → setSettingsDialect), so even the first fixed line ("জি ইউসুফ, আমি আছি…") is in the dialect.
 - adminHeart.ts: MORE মায়া line. Voice speed / engines not touched.
 - Dec 5 2026 10:39 (owner): for HIM the Personality / Affection settings lines are left out of the prompt (ADMIN_HEART decides; "দোস্ত" came from Friendly). First reply in every talk and every name call starts with "ইউসুফ"; with him always তুমি (dialect's own তুমি form); more open মায়া.
+- Dec 5 2026 10:58 (owner: "ভাষা ঠিক হয় না"): Chattogram / Sylhet / Noakhali / Barishal got SHORT LINES (ack, "কী হয়েছে", "চিন্তা করো না"…) and more word swaps; in the slower voice path her whole reply gets dialectize() too (a শুদ্ধ word that slips in is changed).
