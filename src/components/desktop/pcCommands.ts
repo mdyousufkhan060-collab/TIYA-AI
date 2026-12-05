@@ -25,6 +25,17 @@ export function parsePcCommand(raw: string): PcCmd | null {
   if (/[শস]া[টড] ?ডাউন|shut ?down|কম্পিউটার বন্ধ|পিসি(টা)? বন্ধ|ল্যাপটপ(টা)? বন্ধ/i.test(t)) return { type: 'shutdown', payload: {}, needsYes: true };
   if (/রিস্টার্ট|restart|রিবুট|reboot/i.test(t)) return { type: 'restart', payload: {}, needsYes: true };
   if (/স্ক্রিনশট|screenshot/i.test(t)) return { type: 'screenshot', payload: {} };
+  // Dec 5 2026 (owner, items 8 + 9): install an app (YES first) · print a file by name (YES first) — findfile.rs
+  const inst = t.match(/^(.+?)\s*(?:অ্যাপ(?:টা)?|app)?\s*(?:ইনস্টল|ইন্সটল|install)/i) || t.match(/^(?:install)\s+(.+)$/i);
+  if (inst && /ইনস্টল|ইন্সটল|install/i.test(t)) {
+    const name = inst[1].replace(/\b(pc|পিসিতে|পিসি|কম্পিউটারে|ল্যাপটপে)\b/gi, ' ').replace(/(পিসিতে|কম্পিউটারে|ল্যাপটপে)/g, ' ').trim();
+    if (name) return { type: 'install_app', payload: { name }, needsYes: true };
+  }
+  const pr = t.match(/^(.+?)\s*(?:ফাইল(?:টা)?)?\s*(?:প্রিন্ট|print)/i);
+  if (pr && /প্রিন্ট|print/i.test(t)) {
+    const name = pr[1].replace(/(পিসিতে|পিসির|কম্পিউটারে|ল্যাপটপে)/g, ' ').replace(/\bpc\b/gi, ' ').trim();
+    if (name) return { type: 'print_file', payload: { name }, needsYes: true };
+  }
   // Dec 5 2026 (owner "সব কিছু এড করো"): system jobs (desktop/src-tauri/src/system.rs)
   if (/লক কর|লক দাও|\block\b/i.test(t) && !/আনলক|unlock/i.test(t)) return { type: 'lock_pc', payload: {}, needsYes: true };
   if (/স্লিপ|ঘুম পাড়াও|ঘুমাতে দাও|\bsleep\b/i.test(t)) return { type: 'sleep_pc', payload: {}, needsYes: true };

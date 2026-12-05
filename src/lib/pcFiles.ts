@@ -8,7 +8,7 @@ import { think, pcStep } from './pcAgent';
 import { lastReply } from './lastReply';
 
 export const FILE_WORDS = /ফাইল|file|ফোল্ডার|folder|সেভ|save|লিখে রাখ|নোট রাখ/i;
-export const FILE_ACT = /বানাও|বানা|তৈরি|create|make|সেভ|save|লেখো|লিখে|যোগ কর|add|কী কী আছে|কি কি আছে|দেখাও|list|খোলো|খুলো|open|খুঁজ|find/i;
+export const FILE_ACT = /বানাও|বানা|তৈরি|create|make|সেভ|save|লেখো|লিখে|যোগ কর|add|কী কী আছে|কি কি আছে|দেখাও|list|খোলো|খুলো|open|খুঁজ|find|প্রিন্ট|print/i;
 
 const SYS = `You turn a Bangla / English request about folders and files on his Windows PC into steps. Reply ONLY JSON:
 {"steps":[ ... ],"say":"one short Bengali line saying what was done"}
@@ -16,6 +16,8 @@ Step kinds (use names exactly):
 {"type":"make_folder","parent":"desktop|documents|downloads|pictures|music|videos|<folder name>|<full path>","name":"new folder name"}
 {"type":"write_file","folder":"<folder name or known name or full path>","name":"file name.txt","text":"the whole text","append":false}
 {"type":"write_file", ... ,"append":true}  ← "শেষে যোগ করো / add to the end"
+{"type":"open_file","name":"part of the file name"}  ← open a file when he gives its name but no folder (ROSE searches his folders)
+{"type":"print_file","name":"part of the file name"}  ← "প্রিন্ট করো / print"
 {"type":"list_folder","folder":"..."}   {"type":"open_path","folder":"...","name":"optional file name"}   {"type":"find_folder","name":"..."}
 Rules: keep the folder / file names exactly as he said them (Bangla or English). A file with no extension gets .txt.
 "এটা / this / এই লেখাটা" to save = ROSE'S LAST REPLY (copy it fully as text). "ডেস্কটপে X ফোল্ডার" = make_folder parent desktop.

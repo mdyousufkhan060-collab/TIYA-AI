@@ -260,6 +260,10 @@ fn run_job(screen: &mut Screen, j: &Value) -> (&'static str, Value, String) {
     if let Some(r) = crate::files::run(&kind, &p, yes) {
         return r;
     }
+    // Dec 5 2026 (owner, items 8 + 9): open / print a file by name, install an app (findfile.rs)
+    if let Some(r) = crate::findfile::run(&kind, &p, yes, &|t: &str| blocked(t)) {
+        return r;
+    }
     // Dec 5 2026 (owner): phone <-> PC text / photo / file (transfer.rs)
     if let Some(r) = crate::transfer::run(&kind, &p, &|t: &str| blocked(t)) {
         return r;

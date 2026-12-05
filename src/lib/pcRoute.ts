@@ -19,7 +19,7 @@ import { capturePcShot } from './pcShot';
 import { afterPcJob, isMediaJob, pcBack, pcMediaKnown, pcMediaNext, pcMediaPause, pcMediaResume, pcMediaPlaying } from './pcBubble';
 
 const PC_WORD = /পিসি|কম্পিউটার|ল্যাপটপ|\bpc\b|computer|laptop/i;
-const JOB = /লক কর|লক দাও|\block\b|স্লিপ|\bsleep\b|ব্রাইটনেস|brightness|উজ্জ্বল|স্ক্রিনের আলো|ব্যাটারি|battery|চার্জ কত|চার্জ আছে|ব্লুটুথ|bluetooth|ওয়াই ?ফাই|wi-?fi|ট্যাব|tab|জানালা|উইন্ডো|window|ডেস্কটপ দেখাও|ফাইল|file|সেভ|save|নোট বানাও|ফোল্ডার বানাও|ফেসবুক|facebook|ইনস্টাগ্রাম|instagram|টিকটক|tiktok|রিল|reels|সাটডাউন|শাটডাউন|খোল|খুল|ওপেন|open|বন্ধ কর|আওয়াজ|ভলিউম|volume|মিউট|mute|স্ক্রিনশট|screenshot|লেখো|লিখে দাও|লিখো|টাইপ|type|পরের গান|আগের গান|গান চালাও|শাটডাউন|shutdown|রিস্টার্ট|restart|ফোল্ডার|folder|ক্রোম|chrome|নোটপ্যাড|notepad|সেটিংস|settings|ইউটিউব|youtube|খোঁজো|খুঁজে দাও|search|ওয়াজ|ওয়াজ|গজল|নাশিদ|তেলাওয়াত|ভিডিও|ভিডিও|ছাড়ো|ছাড়ো|চালাও|বাজাও/i;
+const JOB = /ইনস্টল|ইন্সটল|install|প্রিন্ট|print|লক কর|লক দাও|\block\b|স্লিপ|\bsleep\b|ব্রাইটনেস|brightness|উজ্জ্বল|স্ক্রিনের আলো|ব্যাটারি|battery|চার্জ কত|চার্জ আছে|ব্লুটুথ|bluetooth|ওয়াই ?ফাই|wi-?fi|ট্যাব|tab|জানালা|উইন্ডো|window|ডেস্কটপ দেখাও|ফাইল|file|সেভ|save|নোট বানাও|ফোল্ডার বানাও|ফেসবুক|facebook|ইনস্টাগ্রাম|instagram|টিকটক|tiktok|রিল|reels|সাটডাউন|শাটডাউন|খোল|খুল|ওপেন|open|বন্ধ কর|আওয়াজ|ভলিউম|volume|মিউট|mute|স্ক্রিনশট|screenshot|লেখো|লিখে দাও|লিখো|টাইপ|type|পরের গান|আগের গান|গান চালাও|শাটডাউন|shutdown|রিস্টার্ট|restart|ফোল্ডার|folder|ক্রোম|chrome|নোটপ্যাড|notepad|সেটিংস|settings|ইউটিউব|youtube|খোঁজো|খুঁজে দাও|search|ওয়াজ|ওয়াজ|গজল|নাশিদ|তেলাওয়াত|ভিডিও|ভিডিও|ছাড়ো|ছাড়ো|চালাও|বাজাও/i;
 const NOT_PC = /ফোনে|মোবাইলে|কল দাও|কল কর|মেসেজ পাঠা|এসএমএস|রোজের|রোজ অ্যাপ|এই অ্যাপের|অ্যাপের সেটিং|rose app|rose settings/i;
 const MULTI = /(খুলে|খোলার পর|ওপেন করে|open .* and|তারপর|এরপর|then)/i;
 
@@ -115,6 +115,14 @@ async function routePcInner(message: string): Promise<string | null> {
       const f = await runPhoneFiles(m);
       if (f.needs_yes) { pending = { cmd: m, single: false, at: Date.now(), phone: true }; return f.result; }
       return f.ok ? `${f.result} ✅` : `ফোনে কাজটা হয়নি: ${f.result}`;
+    }
+    // Dec 5 2026 (owner, item 10): "সকালের রুটিন" → Gmail, today's news and his shop orders open on the PC at once
+    if (/সকালের রুটিন|মর্নিং রুটিন|morning routine|দিন শুরু কর/i.test(m) && (inRoseDesktop() || PC_WORD.test(m))) {
+      if (!(await pcOnline())) return pcNone ? 'এই অ্যাকাউন্টে কোনো পিসি যুক্ত নেই।' : 'পিসিতে ROSE এখন চালু নেই। পিসিতে ROSE অ্যাপ খুলুন।';
+      const urls = ['https://mail.google.com', 'https://www.prothomalo.com', 'https://www.myrosebd.com/app'];
+      let n = 0;
+      for (const url of urls) { const r = await pcStep('open_url', { url }); if (r?.status === 'done') n++; }
+      return n ? `শুভ সকাল! পিসিতে Gmail, আজকের খবর (প্রথম আলো) আর ROSE-এ দোকানের অর্ডার খুলে দিয়েছি ✅` : 'পিসিতে খোলা গেল না, আবার বলুন।';
     }
     // Dec 4 2026 10:02 AM (owner): "myrosebd.com-এ ঢুকে স্ক্রল করে সব দেখাও" → the real site, section by section (pcTour.ts)
     if (m.length <= 300 && isTourJob(m) && (inRoseDesktop() || PC_WORD.test(m)) && (await pcOnline())) {
