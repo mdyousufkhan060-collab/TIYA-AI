@@ -559,3 +559,5 @@ Each feature lives in its own file, so changing one never breaks another.
 - Dec 5 2026 10:39 (owner): for HIM the Personality / Affection settings lines are left out of the prompt (ADMIN_HEART decides; "দোস্ত" came from Friendly). First reply in every talk and every name call starts with "ইউসুফ"; with him always তুমি (dialect's own তুমি form); more open মায়া.
 - Dec 5 2026 10:58 (owner: "ভাষা ঠিক হয় না"): Chattogram / Sylhet / Noakhali / Barishal got SHORT LINES (ack, "কী হয়েছে", "চিন্তা করো না"…) and more word swaps; in the slower voice path her whole reply gets dialectize() too (a শুদ্ধ word that slips in is changed).
 - Dec 5 2026 12:26 (owner): CHECKOUT — only name, mobile and full address are required; division / district / upazila / email optional (no red star). No district → inside/outside Dhaka from the address (ঢাকা/Dhaka), shop can change it in EDIT ORDER (server place_store_order_v2 too). Invoice page buttons get room under them (clear of the bottom bar).
+
+- desktop/src-tauri/src/awake.rs (Dec 5 2026, LOCKED): PC on charger stays awake while ROSE runs; battery = normal sleep.

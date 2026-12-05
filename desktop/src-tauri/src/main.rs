@@ -13,6 +13,7 @@ use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder, Windo
 mod files;
 mod vision;
 mod helper;
+mod awake;
 
 fn data_dir(app: &AppHandle) -> PathBuf {
     let d = app.path().app_local_data_dir().unwrap_or_else(|_| std::env::temp_dir().join("ROSE"));
@@ -242,6 +243,8 @@ fn main() {
             }
             // the built-in helper runs while ROSE is open (it waits quietly until Allow pairs it)
             helper::start(data_dir(&h));
+            // Dec 5 2026 (owner "1"): on charger the PC stays awake while ROSE runs (awake.rs)
+            awake::start();
             Ok(())
         })
         .on_window_event(|w, e| {
