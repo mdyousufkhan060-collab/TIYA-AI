@@ -28,6 +28,7 @@ export const BIZ_MENU: BizGroup[] = [
       { key: 'rules', title: 'REPLY RULES', value: 'AI REPLY CONTROL', views: ['biz_ai'] },
       { key: 'needs', title: 'NEEDS YOU', value: 'YES / NO', views: ['approvals'] },
       { key: 'inbox', title: 'PAGE INBOX', value: 'COMMENTS · POST CHECK', views: ['page_inbox'] },
+      { key: 'fbads', title: 'FACEBOOK · ADS', value: 'PAGES · AD REPORT', views: ['fb_ads'] },
       { key: 'team', title: 'TEAM & IDEAS', value: 'MIRA · ZAYAN · ARIN · NAIRA', views: ['team', 'team_ideas'], labels: ['TEAM LIVE', 'TEAM IDEAS'] },
     ],
   },

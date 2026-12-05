@@ -1,4 +1,5 @@
 import { ConnectMySite } from '../premium/ConnectSites';
+import { MetaAdsBox } from './MetaAdsBox';
 import { ShopDashboard } from './ShopDashboard';
 import { PageInbox } from '../team/PageInbox';
 import { BizAccordion, type AccItem } from './BizAccordion';
@@ -438,6 +439,7 @@ type View =
   | 'team'
   | 'page_inbox'
   | 'visitors'
+  | 'fb_ads'
   | 'shop_analytics'
   | 'ext_site'
   | 'team_ideas'
@@ -464,6 +466,7 @@ const TITLES: Record<View, string> = {
   team: 'TEAM LIVE',
   page_inbox: 'PAGE INBOX · LIVE',
   visitors: 'VISITORS',
+  fb_ads: 'FACEBOOK · ADS',
   shop_analytics: 'SHOP DASHBOARD',
   ext_site: 'CONNECT MY WEBSITE',
   team_ideas: 'TEAM IDEAS',
@@ -1283,6 +1286,9 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
   else if (view === 'page_inbox') body = <PageInbox userId={userId} onOpenRules={() => setView('biz_ai')} />;
   // LOCKED (Nov 30): VISITORS (approved mockup) — the shop's visitor board, same page as WEBSITE ADMIN → VISITORS
   else if (view === 'visitors') body = <StorePanel userId={userId} startTab="visitors" />;
+  // Dec 6 2026 00:50 (owner): every Business user connects his OWN Facebook pages + ad account and sees his ads here —
+  // the same box as the shop admin's Pixels and Admin 7.4 (MetaAdsBox.tsx), one connection, not a second copy
+  else if (view === 'fb_ads') body = <MetaAdsBox box="rounded-xl border border-white/[0.08] bg-[#11151E] p-3" input="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white" btn="flex h-10 items-center justify-center gap-1.5 rounded-lg bg-teal-600 px-3 text-[11px] font-bold text-white disabled:opacity-60" />;
   // Dec 2 2026 (owner OK): BUSINESS › 01 SHOP ANALYTICS = the shop admin's own home dashboard, inside ROSE
   else if (view === 'shop_analytics') body = <ShopDashboard userId={userId} />;
   // Nov 30 (owner): a website made elsewhere joins ROSE with one line of code (premium/ConnectSites.tsx)

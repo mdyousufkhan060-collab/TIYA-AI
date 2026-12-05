@@ -14,7 +14,7 @@ import { RoseNav } from './RoseNav';
 import { PinkMenu } from './PinkMenu';
 import {
   BarChart3, BookOpen, Bot, Briefcase, ChevronDown, ChevronRight, ChevronUp, Crown, FileText, FolderOpen, Globe, HelpCircle, Inbox, KeyRound,
-  Heart, LayoutDashboard, LifeBuoy, Menu, MessageCircle, Mic, Monitor, Package, Phone, RefreshCw, Settings, Shield, ShoppingCart, Store, Truck,
+  Heart, LayoutDashboard, LifeBuoy, Megaphone, Menu, MessageCircle, Mic, Monitor, Package, Phone, RefreshCw, Settings, Shield, ShoppingCart, Store, Truck,
 } from 'lucide-react';
 
 export type PcNode = {
@@ -163,6 +163,7 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
           {
             key: 'biz:page', title: 'PAGE · TEAM · VISITORS', icon: ic(Inbox), color: '#db2777', children: [
               ws('page_inbox', 'PAGE INBOX', Inbox, '#db2777'),
+              ws('fb_ads', 'FACEBOOK · ADS', Megaphone, '#1877f2'), // Dec 6 2026 (owner): connect pages + ad account, ad report
               ws('team', 'TEAM LIVE', Bot, '#7c3aed'),
               ws('team_ideas', 'TEAM IDEAS', Bot, '#9333ea'),
               ws('visitors', 'VISITORS', BarChart3, '#0891b2'),
@@ -202,6 +203,7 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
           {
             key: 'biz:page', title: 'PAGE · TEAM · VISITORS', icon: ic(Inbox), color: '#db2777', children: [
               ws('page_inbox', 'PAGE INBOX', Inbox, '#db2777'),
+              ws('fb_ads', 'FACEBOOK · ADS', Megaphone, '#1877f2'), // Dec 6 2026 (owner): connect pages + ad account, ad report
               ws('team', 'TEAM LIVE', Bot, '#7c3aed'),
               ws('team_ideas', 'TEAM IDEAS', Bot, '#9333ea'),
               ws('visitors', 'VISITORS', BarChart3, '#0891b2'),
