@@ -12,7 +12,7 @@ import { parsePcCommand, type PcCmd } from './pcCommands';
 type Device = { id: string; name: string | null; os: string | null; paired: boolean; status: string; last_seen: string | null; pair_code: string | null; pair_code_expires: string | null };
 type Cmd = { id: string; type: string; status: string; result_text: string | null; created_at: string };
 
-const online = (d: Device) => d.paired && !!d.last_seen && Date.now() - new Date(d.last_seen).getTime() < 15000;
+const online = (d: Device) => d.paired && !!d.last_seen && Date.now() - new Date(d.last_seen).getTime() < 45000;
 
 export const PcControlPage: React.FC<{ userId: string; embedded?: boolean }> = ({ userId, embedded = false }) => {
   const [devices, setDevices] = useState<Device[]>([]);

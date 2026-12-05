@@ -42,7 +42,7 @@ async function pcOnline(): Promise<boolean> {
   if (Date.now() - pcCache.at < 10000) return pcCache.on;
   const { data } = await supabase.from('pc_devices').select('last_seen').eq('paired', true).order('last_seen', { ascending: false }).limit(1);
   const ls = (data as Array<{ last_seen: string | null }> | null)?.[0]?.last_seen;
-  pcCache = { at: Date.now(), on: Boolean(ls && Date.now() - new Date(ls).getTime() < 15000) };
+  pcCache = { at: Date.now(), on: Boolean(ls && Date.now() - new Date(ls).getTime() < 45000) };
   return pcCache.on;
 }
 

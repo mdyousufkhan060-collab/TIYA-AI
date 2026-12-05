@@ -61,7 +61,7 @@ export function buildPcAgentTool(): Record<string, unknown> {
 
 async function onlinePc(): Promise<{ id: string; name: string | null } | null> {
   const { data } = await supabase.from('pc_devices').select('id,name,last_seen,paired').eq('paired', true).order('last_seen', { ascending: false }).limit(5);
-  return ((data as Array<{ id: string; name: string | null; last_seen: string | null }>) || []).find((d) => d.last_seen && Date.now() - new Date(d.last_seen).getTime() < 15000) || null;
+  return ((data as Array<{ id: string; name: string | null; last_seen: string | null }>) || []).find((d) => d.last_seen && Date.now() - new Date(d.last_seen).getTime() < 45000) || null;
 }
 
 /** one PC step from other files (e.g. the YouTube ad skipper) */

@@ -31,7 +31,7 @@ export async function runPcTool(args: any): Promise<Record<string, unknown>> {
     const c = parsePcCommand(String(args?.command || ''));
     if (!c) return { ok: false, instruction: 'Say you could not understand this PC job yet; examples: "Chrome খোলো", "আওয়াজ কমাও", "স্ক্রিনশট নাও".' };
     const { data: devs } = await supabase.from('pc_devices').select('id,name,last_seen,paired').eq('paired', true).order('last_seen', { ascending: false }).limit(5);
-    const pc = ((devs as Array<{ id: string; name: string | null; last_seen: string | null }>) || []).find((d) => d.last_seen && Date.now() - new Date(d.last_seen).getTime() < 15000);
+    const pc = ((devs as Array<{ id: string; name: string | null; last_seen: string | null }>) || []).find((d) => d.last_seen && Date.now() - new Date(d.last_seen).getTime() < 45000);
     if (!pc) return { ok: false, instruction: 'Say the ROSE Helper is not running on his PC; he should open "Start ROSE Helper" on the computer (ROSE › PC › PC CONTROL shows how).' };
     if (c.needsYes && args?.confirmed !== true) return { ok: false, needs_yes: true, instruction: `Nothing done yet. Ask him in one short Bengali line whether to do it on the PC ("${String(args?.command)}") and call again with confirmed=true only if he says yes.` };
     const { data, error } = await supabase.from('pc_commands').insert({
