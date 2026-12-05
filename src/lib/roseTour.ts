@@ -4,7 +4,7 @@
  * All pages are on www.myrosebd.com (same site), so ROSE can read and move them directly; no Android permission needed.
  * LOCKED (owner, Nov 29 2026 8:40 AM). Do not change unless the owner asks.
  */
-const DEMOS = ['foodbazaar', 'fashionhub', 'sotadari', 'shopshotoi', 'homenest', 'medicare', 'printpack', 'glowbeauty', 'gadgetzone', 'noorislamic', 'boighor', 'cakehouse'];
+const DEMOS = ['foodbazaar', 'fashionhub', 'sotadari', 'shopshotoi', 'homenest', 'medicare', 'printpack', 'glowbeauty', 'gadgetzone', 'noorislamic', 'boighor', 'cakehouse', 'tour'];
 const RISKY = /order now|add to cart|buy|pay|checkout|confirm|submit|sign in|log ?in|place order|অর্ডার|কিনুন|কিনে|পেমেন্ট|কনফার্ম|সাবমিট|লগইন/i;
 
 let box: HTMLDivElement | null = null;

@@ -171,9 +171,10 @@
     phone: '<svg viewBox="0 0 24 24" ' + P + '><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>',
     moon: '<svg viewBox="0 0 24 24" ' + P + '><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/><path d="M17 4l.6 1.4L19 6l-1.4.6L17 8l-.6-1.4L15 6l1.4-.6Z"/></svg>',
     book: '<svg viewBox="0 0 24 24" ' + P + '><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></svg>',
+    plane: '<svg viewBox="0 0 24 24" ' + P + '><path d="M2 16l20-8-6 12-3-5-5 3 1-5z"/></svg>',
     cake: '<svg viewBox="0 0 24 24" ' + P + '><path d="M4 21h16v-8H4zM4 16c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 4 0M12 13V9M12 6.5c-1-1-1-2.5 0-3.5 1 1 1 2.5 0 3.5Z"/></svg>'
   };
-  var ic = { foodbazaar: 'bag', fashionhub: 'hanger', sotadari: 'cart', shopshotoi: 'bag', homenest: 'sofa', medicare: 'pill', printpack: 'tag', glowbeauty: 'lips', gadgetzone: 'phone', noorislamic: 'moon', boighor: 'book', cakehouse: 'cake' };
+  var ic = { foodbazaar: 'bag', fashionhub: 'hanger', sotadari: 'cart', shopshotoi: 'bag', homenest: 'sofa', medicare: 'pill', printpack: 'tag', glowbeauty: 'lips', gadgetzone: 'phone', noorislamic: 'moon', boighor: 'book', cakehouse: 'cake', tour: 'plane' };
   var first = S[Object.keys(S)[0]];
   document.getElementById('lap').innerHTML = '<div class="bar"><s></s>My Store<i></i></div>' +
     '<div class="ban" style="background-image:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,0) 70%),url(' + window.ROSE_IMG(first.banners[0].img, 700) + ')"><b>' + first.tagline + '</b><u>Order Now →</u></div>' +
@@ -188,6 +189,7 @@
     if (k === 'gadgetzone') feats.push('Colour and storage options, warranty and EMI');
     if (k === 'noorislamic') feats.push('Attar sizes (3 · 6 · 12 ml), free gift wrapping');
     if (k === 'boighor') feats.push('Paperback / hardcover, safe box packing');
+    if (k === 'tour') feats.push('Tour packages, travellers option, booking with advance, visa help');
     if (k === 'cakehouse') feats.push('Cake weight and flavour, name on the cake, same day in Dhaka');
     var im = s.banners[0].img ? window.ROSE_IMG(s.banners[0].img, 900) : '';
     var bgc = s.banners[0].bg || '#f3b8cf';
@@ -196,13 +198,7 @@
       '<ul>' + feats.map(function (f) { return '<li>' + f + '</li>'; }).join('') + '</ul>' +
       '<div class="btns"><a class="btn" href="/demos/store.html?s=' + k + '">Open demo</a><a class="btn" href="/demos/view.html?s=' + k + '">Phone + PC</a><a class="btn" href="/demos/admin.html?s=' + k + '">Admin</a></div>' +
       '<a class="use" href="/start?d=' + k + '">Use this design · 10 days free</a></div></div>';
-  }).join('') +
-  // Dec 5 2026 (owner): 13th demo — Double Line Tours, a tour & travel website (tour.html)
-  '<div class="card"><div class="img" style="background:url(https://ukgwipazzjstjkdfaozg.supabase.co/storage/v1/object/public/public-assets/demos/tour/coxsbazar.jpg) center/cover,#0b7a6b"></div>' +
-  '<div class="info"><div class="hd"><svg viewBox="0 0 24 24" ' + P + '><path d="M2 16l20-8-6 12-3-5-5 3 1-5z"/></svg><div><b>Double Line Tours</b><span>Tours & travel · Explore Bangladesh & beyond</span></div></div>' +
-  '<ul><li>Destinations, tour packages, search by place</li><li>Booking form → WhatsApp</li><li>Beach · Hills · Nature · International · Honeymoon</li></ul>' +
-  '<div class="btns"><a class="btn" href="/demos/tour.html">Open demo</a></div>' +
-  '<a class="use" href="https://wa.me/8801777885978?text=' + encodeURIComponent('I want a tour website like Double Line Tours') + '" target="_blank">Get this website</a></div></div>';
+  }).join('');
 </script>
 </body>
 </html>

@@ -20,6 +20,7 @@ const DEMOS: Array<[string, string, string]> = [
   ['noorislamic', 'Noor Islamic', 'Islamic items: attar, prayer mats, tasbih, Islamic books, hijab & abaya, gift sets'],
   ['boighor', 'BoiGhor', 'books: novels, academic, self-help, children, English books, stationery'],
   ['cakehouse', 'CakeHouse', 'cakes & gifts: birthday cakes, cupcakes, cookies, chocolates, flowers, gift boxes'],
+  ['tour', 'Double Line Tours', 'tours & travel agency: tour packages in Bangladesh and abroad, bookings, visa help'],
 ];
 
 type Shop = { id: string; name: string; slug: string; tagline: string; published: boolean; suspended: boolean; sells: string };

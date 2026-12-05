@@ -85,6 +85,7 @@ const SEARCH_SITES: Record<string, { label: string; url: (q: string) => string }
 /** Words about what the user sells -> one of the 12 store designs. */
 export function storeDesign(q: string): string {
   const t = decodeURIComponent(q || '').toLowerCase();
+  if (/tour|travel|holiday|trip|visa|ট্যুর|টুর|ভ্রমণ|ট্রাভেল|ট্রাভেলস|বিদেশ|ভিসা/.test(t)) return 'tour'; // Dec 5 2026
   if (/medic|pharma|ঔষধ|ওষুধ|ফার্মেসি|medicare/.test(t)) return 'medicare';
   if (/islam|attar|ittar|আতর|তসবি|তাসবি|জায়নামাজ|জায়নামাজ|হিজাব|বোরকা|আবায়া|কুরআন|কোরআন|ইসলামিক|quran|hijab|abaya|prayer mat|noorislamic/.test(t)) return 'noorislamic';
   if (/cake|cupcake|cookie|bakery|gift box|flower|কেক|বেকারি|কুকিজ|ফুল|গিফট|উপহার|cakehouse/.test(t)) return 'cakehouse';

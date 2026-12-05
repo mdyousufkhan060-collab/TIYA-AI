@@ -1,6 +1,6 @@
 /* LOCKED (owner, Nov 28 2026): 12 demo designs. Do not change unless the owner asks.
    ROSE Store Builder: demo store data. Photos: Unsplash (free under the Unsplash License). */
-window.ROSE_IMG = function (id, w) { return 'https://images.unsplash.com/' + id + '?auto=format&fit=crop&q=70&w=' + (w || 600); };
+window.ROSE_IMG = function (id, w) { if (/^https?:/.test(String(id || ''))) return id; /* Dec 5 2026: full photo links (tour demo) */ return 'https://images.unsplash.com/' + id + '?auto=format&fit=crop&q=70&w=' + (w || 600); };
 window.ROSE_STORES = {
   foodbazaar: {
     name: 'FoodBazaar', tagline: 'Fresh Food, Better Life', logo: '🍽️', type: 'Food delivery',
@@ -324,6 +324,31 @@ window.ROSE_STORES = {
     ],
     options: { label: 'Weight', values: ['1 lb', '2 lb', '3 lb'] },
     note: 'Write the name for the cake and the delivery date and time in the order note. Order before 2 PM for same day delivery in Dhaka.',
+  },
+  // Dec 5 2026 (owner): 13th design — tours & travel, same shop system and admin (packages = products, bookings = orders)
+  tour: {
+    name: 'Double Line Tours', tagline: 'Explore Bangladesh & Beyond', logo: '✈️', type: 'Tours & travel',
+    color: '#0b7a6b', accent: '#ff8a3d', city: 'Dhaka',
+    banners: [
+      { title: 'Holiday Packages with Hotel, Transport & Guide', badge: 'Book with advance', icon: '🏖️', bg: 'linear-gradient(120deg,#99f6e4,#0b7a6b)', img: 'https://ukgwipazzjstjkdfaozg.supabase.co/storage/v1/object/public/public-assets/demos/tour/hero.jpg' },
+      { title: 'Thailand, Nepal & More — Visa Help Included', badge: 'International', icon: '✈️', bg: 'linear-gradient(120deg,#fed7aa,#ff8a3d)', img: 'https://ukgwipazzjstjkdfaozg.supabase.co/storage/v1/object/public/public-assets/demos/tour/bangkok.jpg' },
+    ],
+    trust: ['🛡️ Safe journeys', '🧭 Expert guide', '💬 24/7 WhatsApp help', '🏷️ Clear prices'],
+    categories: [['Beach', '🏖️'], ['Hills', '⛰️'], ['Nature', '🌿'], ['International', '✈️'], ['Honeymoon', '💑']],
+    sectionTitle: 'Popular Tour Packages',
+    products: [
+      ["Cox's Bazar 3 Days 2 Nights", 'Beach', '🏖️', 8500, 9500, '', 'https://ukgwipazzjstjkdfaozg.supabase.co/storage/v1/object/public/public-assets/demos/tour/coxsbazar.jpg'],
+      ["Saint Martin's Island 3 Days", 'Beach', '🏝️', 9800, 11000, '', 'https://ukgwipazzjstjkdfaozg.supabase.co/storage/v1/object/public/public-assets/demos/tour/saintmartin.jpg'],
+      ['Sajek Valley 2 Days', 'Hills', '⛰️', 6200, 7000, '', 'https://ukgwipazzjstjkdfaozg.supabase.co/storage/v1/object/public/public-assets/demos/tour/sajek.jpg'],
+      ['Bandarban Nilgiri 3 Days', 'Hills', '⛰️', 7900, 8800, '', 'https://ukgwipazzjstjkdfaozg.supabase.co/storage/v1/object/public/public-assets/demos/tour/bandarban.jpg'],
+      ['Sylhet Tea Garden & Ratargul 3 Days', 'Nature', '🌿', 7400, 8200, '', 'https://ukgwipazzjstjkdfaozg.supabase.co/storage/v1/object/public/public-assets/demos/tour/sylhet.jpg'],
+      ['Sundarbans Boat Safari 3 Days', 'Nature', '🌿', 11500, 12500, '', 'https://ukgwipazzjstjkdfaozg.supabase.co/storage/v1/object/public/public-assets/demos/tour/sundarbans.jpg'],
+      ['Bangkok & Pattaya 5 Days', 'International', '✈️', 42000, 46000, '', 'https://ukgwipazzjstjkdfaozg.supabase.co/storage/v1/object/public/public-assets/demos/tour/bangkok.jpg'],
+      ['Kathmandu & Pokhara 5 Days', 'International', '✈️', 38500, 42000, '', 'https://ukgwipazzjstjkdfaozg.supabase.co/storage/v1/object/public/public-assets/demos/tour/kathmandu.jpg'],
+      ["Honeymoon in Cox's Bazar 3 Days", 'Honeymoon', '💑', 18500, 21000, '', 'https://ukgwipazzjstjkdfaozg.supabase.co/storage/v1/object/public/public-assets/demos/tour/honeymoon.jpg'],
+    ],
+    options: { label: 'Travellers', values: ['1 person', '2 persons', '3 persons', '4 persons', 'Group (5+)'] },
+    note: 'Price is per person. After booking we call you to confirm the date; pay the advance by bKash. International tours: we help with passport and visa papers.',
   },
 };
 

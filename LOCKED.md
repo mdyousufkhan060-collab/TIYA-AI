@@ -566,3 +566,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - desktop/src-tauri/src/findfile.rs (Dec 5 2026, LOCKED): open/print file by name (print YES), install app with winget (YES); pcRoute morning routine (Gmail, Prothom Alo, ROSE orders).
 - src/lib/playApp.ts (Dec 5 2026, LOCKED): Google Play app hides buying (MY PLAN, YEARLY card, shop BuyPlan) and the multi-step phone agent; website/APK unchanged.
 - public/demos/tour.html (Dec 5 2026, LOCKED): Double Line Tours demo, international tour site; booking → WhatsApp.
+- Dec 5 2026: tour = 13th design in public/demos/stores.js (same shop system + admin); ROSE_IMG passes full photo links.
