@@ -35,6 +35,17 @@ function wavB64(pcmB64: string, rate = 24000): string {
   return btoa(h + bin);
 }
 
+/** Dec 5 2026 18:11: makes the voice and hands it to WhatsApp/Messenger — call ONLY after his YES to this exact text */
+export async function sendVoiceNow(contact: string, app: string, text: string): Promise<string> {
+  const n = native();
+  if (!n?.sendVoiceNote) return 'ভয়েস পাঠানো ফোনের ROSE অ্যাপের নতুন সংস্করণে (34) চলে। অ্যাপটা আপডেট করে নিন।';
+  const tts = await premiumTts(text, 'Kore');
+  if (!tts.ok || !tts.audio) return `ভয়েস বানানো গেল না: ${tts.message || 'আবার চেষ্টা করুন।'}`;
+  let r: { ok?: boolean; message?: string } = {};
+  try { r = JSON.parse(n.sendVoiceNote(wavB64(tts.audio), contact, app) || '{}'); } catch { r = {}; }
+  return r.ok ? `${app === 'messenger' ? 'Messenger' : 'WhatsApp'}-এ ${contact}-এর জন্য ভয়েস তৈরি করে দিয়েছি। Send চাপলেই চলে যাবে ✅` : `পাঠানো গেল না: ${r.message || 'আবার বলুন।'}`;
+}
+
 /** ROSE's answer when the message was a voice-message job (ask / send / cancel); null = not one */
 export const isVoiceAsk = (t: string) => ASK.test(String(t || '').normalize('NFC'));
 export const hasPendingVoiceNote = () => Boolean(pending && Date.now() - pending.at < 180000);
@@ -44,13 +55,7 @@ export async function routeVoiceNote(message: string): Promise<string | null> {
     if (NO.test(m)) { pending = null; return 'ঠিক আছে, পাঠালাম না।'; }
     if (YES.test(m)) {
       const p = pending; pending = null;
-      const n = native();
-      if (!n?.sendVoiceNote) return 'ভয়েস পাঠানো ফোনের ROSE অ্যাপের নতুন সংস্করণে চলে। অ্যাপটা আপডেট করে নিন।';
-      const tts = await premiumTts(p.text, 'Kore');
-      if (!tts.ok || !tts.audio) return `ভয়েস বানানো গেল না: ${tts.message || 'আবার চেষ্টা করুন।'}`;
-      let r: { ok?: boolean; message?: string } = {};
-      try { r = JSON.parse(n.sendVoiceNote(wavB64(tts.audio), p.contact, p.app) || '{}'); } catch { r = {}; }
-      return r.ok ? `${p.app === 'messenger' ? 'Messenger' : 'WhatsApp'}-এ ${p.contact}-এর জন্য ভয়েস তৈরি করে দিয়েছি। Send চাপলেই চলে যাবে ✅` : `পাঠানো গেল না: ${r.message || 'আবার বলুন।'}`;
+      return sendVoiceNow(p.contact, p.app, p.text);
     }
   }
   if (m.length > 300 || !ASK.test(m)) return null;

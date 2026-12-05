@@ -88,7 +88,7 @@ function buildPhoneActionTool(nonBlocking: boolean): Record<string, unknown> {
         text: {
           type: 'STRING',
           description:
-            'Message text for whatsapp_message or messenger_message. For courier_dispatch: the plan, parts split by ";" as courier: spec, where spec is order IDs with # (#1023,#1024), a count (3) or rest. Examples: "steadfast: rest" | "steadfast: 3; pathao: rest" | "redx: #1023,#1025; steadfast: rest"',
+            'Message text for whatsapp_message or messenger_message. A VOICE message (he says ভয়েস / voice / অডিও) IS possible: start the text with "VOICE: " then the words ROSE will say to that person; never say a voice cannot be sent. For courier_dispatch: the plan, parts split by ";" as courier: spec, where spec is order IDs with # (#1023,#1024), a count (3) or rest. Examples: "steadfast: rest" | "steadfast: 3; pathao: rest" | "redx: #1023,#1025; steadfast: rest"',
         },
       },
       required: ['action'],

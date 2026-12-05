@@ -1,4 +1,5 @@
 import { DispatchStep, PhoneAction, TiyaNativeResult } from '../types/tiya';
+import { isVoiceText, stripVoiceTag } from '../lib/voiceTag';
 import { tourClose, tourCommand, tourGo, tourOpen, tourPath } from '../lib/roseTour';
 import { supabase } from '../lib/supabase';
 import { loadSettings } from './storage';
@@ -703,6 +704,10 @@ export async function executePhoneAction(
     if (app) action = { ...action, site: app } as PhoneAction;
   }
   noteAppAction(action as { action: string; app?: string; site?: string });
+  // Dec 5 2026 18:11: a VOICE message is never typed out as text (App.tsx handleConfirmAction sends it as a voice)
+  if ((action.action === 'whatsapp_message' || action.action === 'messenger_message') && isVoiceText(action.text)) {
+    return { success: false, via: 'web_fallback', messageBn: 'ভয়েস মেসেজ লেখা হিসেবে পাঠানো হয়নি।' };
+  }
   // LOCKED (owner, Nov 29 2026 8:40 AM): ROSE TOUR — myrosebd.com, our demo shops and customers' shops open INSIDE ROSE
   // (src/lib/roseTour.ts); while it is open, scroll / read screen / tap / back work on it with no Android permission.
   if ((action.action === 'close_opened' || action.action === 'go_home') && tourOpen()) return { success: true, via: 'web_fallback', messageBn: tourClose() };

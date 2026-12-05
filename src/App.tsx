@@ -124,6 +124,8 @@ import { agentById, parseAgentCommand, runAgentTask, taskTag } from './lib/agent
 import { syncBrainFiles } from './utils/roseBrainFiles';
 import { useCompanionLearn } from './hooks/useCompanionLearn';
 import { rememberPickedStore } from './utils/pickStore';
+import { isVoiceText, stripVoiceTag } from './lib/voiceTag';
+import { sendVoiceNow } from './lib/voiceNote';
 import { clearWantRose, markWantRose, ownerPicked, setOwnerPicked, wantsRose } from './lib/openRose';
 import { clearModeContext, refreshModeContext, refreshParcelsContext } from './utils/modeContext';
 
@@ -1308,6 +1310,13 @@ export default function App() {
 
   const handleConfirmAction = useCallback(
     async (msgId: string, action: PhoneAction) => {
+      // Dec 5 2026 18:11 (owner): a VOICE message goes out in ROSE's voice after his yes, never as text (voiceTag.ts)
+      if ((action.action === 'whatsapp_message' || action.action === 'messenger_message') && isVoiceText(action.text)) {
+        const said = await sendVoiceNow(action.contact, action.action === 'messenger_message' ? 'messenger' : 'whatsapp', stripVoiceTag(action.text));
+        updateMessages((prev) => prev.map((m) => (m.id === msgId ? { ...m, actionStatus: 'executed', actionNote: said } : m)));
+        sendActionFeedback(`Action result: ${said}`);
+        return;
+      }
       // YouTube / song: find the first video and PLAY it (not just a results list).
       if (action.action === 'web_search') {
         const site = normalizeSearchSite(action.site);
@@ -1463,7 +1472,10 @@ export default function App() {
     const shortAnswer = said.split(' ').length <= 3;
     if (starts(NO) && shortAnswer) {
       voiceDecidedRef.current.add(lastUser.id);
-      handleCancelAction(pending.id);
+      // Dec 5 2026 18:11 (owner: "না বলার পরও মেসেজ পাঠায় দিছে"): "না" cancels EVERY waiting call/message, not only the newest
+      messages
+        .filter((m) => m.pendingAction && (m.actionStatus === 'pending' || !m.actionStatus) && m.timestamp <= lastUser!.timestamp && lastUser!.timestamp - m.timestamp < 120000)
+        .forEach((m) => handleCancelAction(m.id));
     } else if (starts(YES)) {
       voiceDecidedRef.current.add(lastUser.id);
       void handleConfirmAction(pending.id, pending.pendingAction);
@@ -1475,7 +1487,9 @@ export default function App() {
         .find((m) => m.role === 'assistant' && !m.pendingAction && m.text.trim());
       const reply = roseReply ? roseReply.text.normalize('NFC') : '';
       const sendingWords = ['পাঠাচ্ছি', 'পাঠাইতেছি', 'পাঠাই দিছি', 'পাঠাই দিচ্ছি', 'পাঠিয়ে দিচ্ছি', 'পাঠিয়ে দিলাম', 'কল দিচ্ছি', 'কল দিতেছি', 'কল দিলাম', 'দিয়ে দিচ্ছি', 'দিয়ে দিলাম', 'খুলে দিচ্ছি', 'খুলে দিলাম'].map((w) => w.normalize('NFC'));
-      if (reply && sendingWords.some((w) => reply.includes(w)) && !/\?\s*$/.test(reply.trim())) {
+      // "পাঠাচ্ছি না" / "বন্ধ করে দিচ্ছি" is a NO, never a yes (Dec 5 2026 18:11)
+      const negated = /(পাঠাচ্ছি|পাঠাবো|পাঠাব|পাঠাই|দিচ্ছি|দেবো|দিবো)\s*না(?![\u0980-\u09FF])|না\s+পাঠা|বন্ধ|বাতিল|পারছি না|পারবো না|সুযোগ\S*\s*নেই/.test(reply);
+      if (reply && !negated && sendingWords.some((w) => reply.includes(w)) && !/\?\s*$/.test(reply.trim())) {
         voiceDecidedRef.current.add(lastUser.id);
         void handleConfirmAction(pending.id, pending.pendingAction);
       }
