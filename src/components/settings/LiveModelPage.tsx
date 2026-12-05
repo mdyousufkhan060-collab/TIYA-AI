@@ -302,7 +302,8 @@ export const LiveModelPage: React.FC<LiveModelPageProps> = ({
           </p>
 
           <div className="space-y-1.5">
-            {settings.availableLiveModels.map((model) => {
+            {/* Dec 5 2026 (owner: "এত মডেল রাখার দরকার নাই"): only the one in use + one backup */}
+            {settings.availableLiveModels.filter((m) => m.id === settings.selectedLiveModel || /^gemini-3\.8-live$|native-audio-latest$/.test(m.id)).slice(0, 2).map((model) => {
               const isSelected =
                 !settings.customLiveModel.trim() && settings.selectedLiveModel === model.id;
               return (
