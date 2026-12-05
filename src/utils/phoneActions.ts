@@ -396,10 +396,17 @@ export function validatePhoneAction(raw: unknown): PhoneAction | null {
   }
 }
 
+/** Dec 5 2026 18:25 (owner): a line where the AI WROTE a tool call ("trigger_phone_action whats_app phone=…") is never shown or said */
+const TOOL_LINE = /^[ \t`*]*(?:trigger_phone_action|pc_control|pc_task|phone_task|navigate_app|shop_control|save_item|brain_recall|brain_remember|get_latest_motivation|default_api\.[a-z_]+)\b[^\n]*(?:\n|$)/gim;
+export function stripToolLines(text: string): string {
+  return String(text || '').replace(TOOL_LINE, '').trim();
+}
+
 export function extractActionFromText(text: string): {
   cleanText: string;
   action: PhoneAction | null;
 } {
+  text = stripToolLines(text);
   // Detect JSON action blocks in text such as ```json {"action":"call",...} ``` or inline {"action":...}
   const fencedRegex = /```(?:json)?\s*(\{[\s\S]*?"action"\s*:[\s\S]*?\})\s*```/i;
   const fencedMatch = text.match(fencedRegex);

@@ -29,6 +29,8 @@ serve(async (req) => {
     const [{ data: u, error }, body] = await Promise.all([service.auth.getUser(token), req.json().catch(() => ({}))]);
     if (error || !u?.user) return json({ ok: false, reason: "not_logged_in" }, 401);
     const action = String(body?.action || "start");
+    // Dec 5 2026 18:25 (owner: "প্রথম কথাটা দেরিতে আসে"): the app wakes this server when it opens, so the first tap is fast. No credit, no token.
+    if (action === "ping") return json({ ok: true });
 
     const pay = async () => {
       const { data: c } = await service.rpc("premium_consume", { p_user: u.user.id, p_kind: "voice" });

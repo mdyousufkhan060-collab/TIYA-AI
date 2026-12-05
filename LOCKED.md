@@ -575,3 +575,10 @@ Each feature lives in its own file, so changing one never breaks another.
 - src/lib/voiceTag.ts (own file): text starting "VOICE:" = a voice message. The AI is told voice messages ARE possible
   (clientApi tool text, prompts.ts) so a mis-heard "ভয়েস" still becomes a voice. ROSE asks "আমার কণ্ঠে ভয়েস পাঠাবো: …
   পাঠাবো?"; after his yes App.tsx calls voiceNote.ts sendVoiceNow; executePhoneAction refuses to type it as text.
+
+## Dec 5 2026 18:25 — mic reason, faster first talk, no tool text in replies (owner)
+- useTiyaLiveVoice.ts: when the mic is blocked, the reason goes to Developer tools › Error log and ROSE writes in the
+  chat exactly where to turn it on (Windows: Privacy & security › Microphone; phone: Apps › ROSE › Permissions).
+- First talk faster: the mic opens while the voice token comes (not after it); the app wakes rose-live-token
+  ("ping", free, no credit) when he signs in and when the app comes back (liveToken.ts warmLiveToken).
+- phoneActions.ts stripToolLines: a line where the AI wrote a tool call ("trigger_phone_action …") is never shown.

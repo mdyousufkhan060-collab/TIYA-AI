@@ -45,6 +45,7 @@ import {
   getConfirmationPromptText,
   requiresConfirmation,
   normalizeSearchSite,
+  stripToolLines,
 } from './utils/phoneActions';
 import {
   NavigationCommand,
@@ -84,7 +85,7 @@ import { setOwnKeys } from './lib/ownKeyVoice';
 import { premiumChat, setServerAllowed } from './lib/premium';
 import { RoseTalkingFace } from './components/RoseTalkingFace';
 import { asksHangupHome, asksMicMute, asksVoiceStop, goPhoneHome, muteMicByVoice, stopGoesHome } from './lib/voiceHandsFree';
-import { fastVoiceAllowed, getLiveToken, payLiveMinute } from './lib/liveToken';
+import { fastVoiceAllowed, getLiveToken, payLiveMinute, warmLiveToken } from './lib/liveToken';
 import { detectShopAsk, detectStoreOpen, shopPlainLine } from './lib/shopIntent';
 import { detectAdsAsk, adsAnswer } from './lib/adsIntent';
 import { staffTurn } from './lib/staffIntent';
@@ -517,7 +518,7 @@ export default function App() {
       const newMsg: ChatMessage = {
         id: makeId(),
         role,
-        text: cleanText || (finalAction ? getConfirmationPromptText(finalAction) : text),
+        text: cleanText || (finalAction ? getConfirmationPromptText(finalAction) : stripToolLines(text) || text),
         timestamp: Date.now(),
         source: 'voice',
         ...(finalAction ? { pendingAction: finalAction, actionStatus: 'pending' as const } : {}),
@@ -591,6 +592,14 @@ export default function App() {
   const ownKeyFastRef = useRef(false);
   const fastWantedRef = useRef(false);
   const fastGetToken = useCallback(async () => (await getLiveToken()).token, []);
+  // Dec 5 2026 18:25 (owner): wake the voice server as soon as he is signed in and whenever the app comes back
+  useEffect(() => {
+    if (!session?.user) return;
+    warmLiveToken();
+    const vis = () => { if (document.visibilityState === 'visible') warmLiveToken(); };
+    document.addEventListener('visibilitychange', vis);
+    return () => document.removeEventListener('visibilitychange', vis);
+  }, [session?.user]);
   const {
     voiceState: liveVoiceState,
     errorLabel: liveErrorLabel,

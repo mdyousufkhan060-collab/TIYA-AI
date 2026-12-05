@@ -271,10 +271,16 @@ export function useTiyaLiveVoice({
     let apiKey = currentSettings.apiKey.trim();
     // Dec 3 2026 (owner, fast voice): ROSE PREMIUM — a short server token, the AI key stays on the server
     const tokenMode = Boolean(fastRef.current.getToken);
+    // Dec 5 2026 18:25 (owner: "প্রথম কথাটা দেরিতে আসে"): the mic opens WHILE the token comes, not after it
+    const micOpts = { audio: { echoCancellation: ECHO_ALL, noiseSuppression: true, autoGainControl: true, channelCount: 1 } } as MediaStreamConstraints;
+    let micP: Promise<MediaStream> | null = null;
+    const openMic = () => (micP ||= navigator.mediaDevices.getUserMedia(micOpts));
     if (tokenMode) {
       setVoiceState('connecting');
+      try { void openMic().catch(() => undefined); } catch { /* opened again below */ }
       const tok = await fastRef.current.getToken!();
       if (!tok) {
+        if (micP) void (micP as Promise<MediaStream>).then((st) => st.getTracks().forEach((t) => t.stop())).catch(() => undefined);
         setVoiceState('idle');
         fastRef.current.onFastFail?.();
         return;
@@ -312,20 +318,21 @@ export function useTiyaLiveVoice({
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         throw new Error('Microphone not supported in this browser');
       }
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: ECHO_ALL, // Dec 3 2026: the device's own waz / song is removed too (echoAll.ts)
-          noiseSuppression: true,
-          autoGainControl: true,
-          channelCount: 1,
-        },
-      });
+      // same settings as before (echoAll.ts: the device's own waz / song is removed too); maybe already opening
+      stream = await openMic();
       mediaStreamRef.current = stream;
       noteEcho(stream);
     } catch (err: unknown) {
       const msg = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
       const classified = classifyGeminiError(msg);
       appendErrorLog('voice', 'Mic did not open', msg); // Dec 5 2026 18:20: the PC orb said only TAP TO TRY AGAIN
+      // Dec 5 2026 18:25 (owner): say clearly WHERE to turn the mic on, in the chat
+      if (/NotAllowed|Permission denied/i.test(msg)) {
+        const pc = /Windows/i.test(navigator.userAgent) && !(window as unknown as { TiyaNative?: unknown }).TiyaNative;
+        callbacksRef.current.onAppendVoiceMessage('assistant', pc
+          ? 'আমি আপনার কথা শুনতে পাচ্ছি না, কারণ Windows মাইক বন্ধ করে রেখেছে। Windows + I চাপুন → Privacy & security → Microphone → "Microphone access", "Let apps access your microphone", তালিকায় ROSE, আর "Let desktop apps access your microphone" সব On করুন। তারপর ROSE বন্ধ করে আবার খুলুন।'
+          : 'আমি আপনার কথা শুনতে পাচ্ছি না, মাইকের অনুমতি বন্ধ। ফোনের Settings → Apps → ROSE → Permissions → Microphone → Allow করুন, তারপর ROSE আবার খুলুন।');
+      }
       setErrorLabel(classified.label);
       setErrorDetail(classified.detail);
       setVoiceState('error');

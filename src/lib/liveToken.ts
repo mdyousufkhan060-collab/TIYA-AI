@@ -44,3 +44,11 @@ export function reportLiveUsage(tin: number, tout: number, model: string, minute
   if (!(tin + tout > 0)) return;
   void supabase.functions.invoke('rose-live-token', { body: { action: 'usage', tin, tout, model, minutes } }).catch(() => undefined);
 }
+
+/** Dec 5 2026 18:25 (owner): wake the voice server when the app opens / comes back, so the FIRST talk starts fast (free, no token) */
+let lastPing = 0;
+export function warmLiveToken(): void {
+  if (Date.now() - lastPing < 4 * 60 * 1000) return;
+  lastPing = Date.now();
+  void supabase.functions.invoke('rose-live-token', { body: { action: 'ping' } }).catch(() => undefined);
+}
