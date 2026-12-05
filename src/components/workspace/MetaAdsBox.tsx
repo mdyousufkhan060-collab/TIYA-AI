@@ -59,7 +59,7 @@ export const MetaAdsBox: React.FC<{ box: string; input: string; btn: string; lin
     <div data-testid="meta-ads-box" className={box + ' space-y-2 border-teal-500/60'}>
       <p className="text-[11px] font-bold tracking-wider text-teal-300">META BUSINESS &amp; ADS {st?.connected ? <span className="text-emerald-300">· CONNECTED</span> : <span className="text-amber-300">· NOT CONNECTED</span>}
         {/* Dec 5 2026 22:40 (owner): connect again to add a new Business / ad account / page, without a second bar */}
-        {st?.connected && <button type="button" onClick={() => void startFbConnect().then((e) => e && setMsg(e))} className="ml-2 border border-teal-400/50 px-1.5 py-0.5 text-[10px] font-bold text-teal-200">RECONNECT</button>}</p>
+</p>
       {!st?.connected || !st.accounts.length ? (
         <>
           <p className="text-[11px] text-slate-300">Connect your Facebook once. ROSE then reads your ad results and MIRA answers Messenger chats (also from click-to-Messenger ads).</p>
@@ -74,6 +74,8 @@ export const MetaAdsBox: React.FC<{ box: string; input: string; btn: string; lin
             </select>
             <button type="button" disabled={busy === 'save'} onClick={() => void save()} className={btn}>SAVE</button>
           </div>
+          {/* Dec 5 2026 22:45 (owner): a clear button to connect again and add another Business / ad account / page */}
+          <button type="button" data-testid="meta-reconnect" onClick={() => void startFbConnect().then((e) => e && setMsg(e))} className={btn + ' w-full'}>+ ADD ACCOUNT / RECONNECT</button>
           <p className="text-[11px] text-slate-300">BUSINESS ID: <b className="text-white">{acc?.business_id || st.business_id || '—'}</b>{acc?.business ? ` · ${acc.business}` : ''} · {acc?.currency || ''}</p>
           <div className="flex flex-wrap items-center gap-1.5">
             {[1, 7, 30].map((d) => (
