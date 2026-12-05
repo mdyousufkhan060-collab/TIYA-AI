@@ -17,6 +17,8 @@ import {
 import { base64Pcm16ToFloat32, computeRmsEnergy } from '../../utils/audioPcm';
 import { appendErrorLog } from '../../utils/storage';
 import { LiveModelPage } from './LiveModelPage';
+import { MyVoicePage } from './MyVoicePage';
+import { hasPrint, voiceOnlyOn } from '../../lib/voiceLock';
 import { premiumVoiceSample } from '../../lib/voicePreview';
 import { SettingsBar, SettingsSelectBar, SettingsShell, SettingsToggleBar } from './SettingsShell';
 
@@ -518,6 +520,9 @@ export const VoiceLanguagePage: React.FC<VoiceLanguagePageProps> = ({
     );
   }
 
+  // 🔒 Dec 6 2026 (owner OK): 11 MY VOICE — ROSE answers only his voice (MyVoicePage.tsx, voiceLock.ts)
+  if (subpage === 'my_voice') return <MyVoicePage onBack={() => onSelectSubpage(null)} yourName={settings.yourName} />;
+
   if (subpage === 'speech_speed') {
     return (
       <SettingsShell title="SPEECH SPEED" onBack={() => onSelectSubpage(null)}>
@@ -688,6 +693,7 @@ export const VoiceLanguagePage: React.FC<VoiceLanguagePageProps> = ({
     { num: '08', id: 'speech_speed', title: 'SPEECH SPEED', value: `${settings.speechSpeed.toFixed(2)}x` },
     { num: '09', id: 'volume', title: 'VOLUME', value: `${Math.round(settings.volume * 100)}%` },
     { num: '10', id: 'mic_listening', title: 'MIC & LISTENING', value: `Sens ${settings.micListening.sensitivity.toFixed(2)}x` },
+    { num: '11', id: 'my_voice', title: 'MY VOICE', value: voiceOnlyOn() ? 'ON · only you' : hasPrint() ? 'OFF' : 'ROSE hears only you' },
   ];
 
   return (

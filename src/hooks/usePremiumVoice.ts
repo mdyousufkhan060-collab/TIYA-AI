@@ -1,4 +1,5 @@
 import { wakeFilter, strayWhileBusy } from '../lib/pcWake';
+import { voiceOnlyOn, isOwnerWav } from '../lib/voiceLock';
 import { cleanPetNames } from '../utils/roseFiles/petNames';
 import { quickPhoneCommand } from '../lib/quickOpenApp';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -1850,6 +1851,8 @@ export function usePremiumVoice(opts: Options) {
       micRef.current?.setListening(false);
       micOnRef.current = false;
       setState('thinking');
+      // 🔒 Dec 6 2026 (owner OK): MY VOICE on → someone else's voice / the TV gets no reply (voiceLock.ts)
+      if (voiceOnlyOn() && !(await isOwnerWav(wav))) { voiceCaptions.clearUserLive(); if (mine()) listen(); return; }
       const r = await premiumStt(wav, optsRef.current.language);
       voiceCaptions.clearUserLive();
       if (!mine()) return;

@@ -1,5 +1,6 @@
 import { reportLiveUsage } from './liveToken';
 import { needsName, wakeOk, wakeFilter, strayWhileBusy } from './pcWake';
+import { voiceOnlyOn, isOwner, int16ToPcm } from './voiceLock';
 /**
  * ROSE client-side "server".
  *
@@ -818,6 +819,8 @@ export class LocalLiveSocket {
   // Live voice: the user's last words (audio + text). Google's live transcript sometimes writes Bangla
   // speech in Hindi, Spanish or other letters; then we transcribe those same words again in Bangla.
   private liveUserChunks: Int16Array[] = [];
+  // 🔒 Dec 6 2026 (owner OK): MY VOICE — this turn's reply waits (held) until his voice is checked (voiceLock.ts)
+  private vl: { st: 'wait' | 'ok' | 'no'; held: Array<() => void>; end?: () => void } | null = null;
   private liveUserSamples = 0;
   private liveUserText = '';
   // Dec 3 2026 (owner list #7): his words of this live turn + whether the model called a PC tool in it
@@ -1351,6 +1354,15 @@ export class LocalLiveSocket {
     }
     // Dec 2 2026 (owner: after Maps directions "ব্যাগে আসো" — ROSE said she came back but stayed in Maps): "come back"
     // words bring ROSE to the front by themselves, whatever the live model does (quickOpenApp.ts, LOCKED)
+    if ((content?.outputTranscription?.text || content?.modelTurn) && !this.vl && voiceOnlyOn()) {
+      const turn: { st: 'wait' | 'ok' | 'no'; held: Array<() => void>; end?: () => void } = { st: 'wait', held: [] };
+      this.vl = turn;
+      void isOwner(int16ToPcm(this.liveUserChunks.slice(-200))).then((ok) => {
+        if (ok) { turn.st = 'ok'; const h = turn.held; turn.held = []; h.forEach((f) => f()); }
+        else { turn.st = 'no'; turn.held = []; if (this.vl === turn) this.turnMuted = true; }
+        turn.end?.(); turn.end = undefined;
+      });
+    }
     if ((content?.outputTranscription?.text || content?.modelTurn) && this.liveUserText.trim()) this.quickBack(this.liveUserText);
     if (content?.outputTranscription?.text || content?.modelTurn) this.fixUserTranscript();
     // Dec 3 2026 12:48 (owner OK): while ROSE's waz / song plays on the PC (and the PC's own sound is taken out of the mic)
@@ -1364,16 +1376,21 @@ export class LocalLiveSocket {
       }
       if (strayWhileBusy(this.turnHeard)) this.turnMuted = true; // Dec 6 2026: noise while a PC job runs
     }
-    if (content?.outputTranscription?.text && !this.turnMuted) this.emit({ type: 'output_transcript', text: content.outputTranscription.text });
+    const vlHold = (f: () => void) => { const v = this.vl; if (v && v.st === 'wait') v.held.push(f); else if (!v || v.st !== 'no') f(); };
+    if (content?.outputTranscription?.text && !this.turnMuted) { const tx = content.outputTranscription.text; vlHold(() => this.emit({ type: 'output_transcript', text: tx })); }
     if (content?.outputTranscription?.text) this.turnSaid += content.outputTranscription.text;
     for (const part of content?.modelTurn?.parts ?? []) {
-      if (part.inlineData?.data && !this.turnMuted) this.emit({ type: 'audio', data: part.inlineData.data });
+      if (part.inlineData?.data && !this.turnMuted) { const d = part.inlineData.data; vlHold(() => this.emit({ type: 'audio', data: d })); }
     }
     if (content?.interrupted) this.emit({ type: 'interrupted' });
     if (content?.turnComplete) {
       this.liveUserChunks = [];
       this.liveUserSamples = 0;
-      this.emit({ type: 'turn_complete' });
+      // MY VOICE: while his voice is still being checked, "turn complete" waits for the held reply (or its drop)
+      const vlTurn = this.vl;
+      this.vl = null;
+      if (vlTurn && vlTurn.st === 'wait') vlTurn.end = () => this.emit({ type: 'turn_complete' });
+      else this.emit({ type: 'turn_complete' });
       // 🔒 Dec 3 2026 (owner): a PC job said in LIVE voice that the model only TALKED about (no pc tool called) is run
       // here for real (pcRoute.ts, same as text chat and premium voice), and ROSE then says the real result
       const heard = this.turnMuted ? '' : this.turnHeard.trim();

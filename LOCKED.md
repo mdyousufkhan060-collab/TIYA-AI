@@ -608,3 +608,5 @@ Each feature lives in its own file, so changing one never breaks another.
 - Dec 5 2026 23:30 — guide-voice admin1 lines (7 admin bars video voice) + .github/workflows/guide-voice-fetch.yml. LOCKED.
 
 - Dec 6 2026 00:40 — Menu: Business users + admin see 4 equal bars (ROSE with photo · PC · BUSINESS · SUPPORT last), Personal/Student keep one list without PC CONTROL (RoseNav.tsx business prop). PC control is Business only (src/lib/bizAccess.ts, gated in pcAgent/pcTool/pcRoute); turns on by itself when the user takes Business or a shop. PC YouTube/songs open in Chrome (pcAgent). Open shop opens in the PC browser (src/lib/openOutside.ts). LOCKED.
+
+- Dec 6 2026 01:40 — MY VOICE (owner OK): Settings › Voice & language › 11 MY VOICE (MyVoicePage.tsx) + src/lib/voiceLock.ts + public/models/speaker.onnx (WeSpeaker ResNet34). Voice print on the device only; ONLY MY VOICE gates premium voice (usePremiumVoice) and live voice (clientApi, reply held until checked). Normal 0.45. LOCKED.
