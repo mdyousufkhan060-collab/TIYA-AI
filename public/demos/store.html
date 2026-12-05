@@ -556,7 +556,7 @@
   .ib { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; margin: 14px 0; font-size: 13.5px; line-height: 1.6; }
   .ib small { display: block; color: #64748b; text-transform: uppercase; font-size: 11px; letter-spacing: .08em; }
   .stp { display: inline-block; background: #fef3c7; color: #92400e; font-weight: 700; border-radius: 6px; padding: 2px 8px; font-size: 12px; }
-  .invb { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 14px auto; max-width: 820px; } .invb .btn { width: auto; padding: 11px 16px; }
+  .invb { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 14px auto 150px; max-width: 820px; } /* Dec 5 2026 (owner): the buttons scroll up clear of the bottom bar */ .invb .btn { width: auto; padding: 11px 16px; }
   @media (min-width: 761px) { .bbp { display: flex; } .pt { font-size: 28px; } .pd { grid-template-columns: 1.05fr 1fr; } }
   @media (max-width: 760px) { .co { grid-template-columns: 1fr; } .cosum { position: static; } .two { grid-template-columns: 1fr; gap: 0; } .ib { grid-template-columns: 1fr; } .authb { grid-template-columns: 1fr; } .pbtns { display: none; } .rsum { gap: 12px; } .lang { padding: 3px 8px; font-size: 12px; } }
   @media print { header, nav, .demo, footer, .chatbtn, .chat, .buybar, .noprint, .crumb, .toast { display: none !important; } body { background: #fff; } main { padding: 0 !important; } .inv { border: 0; } }
@@ -1703,8 +1703,8 @@ function start(S, P, liveId) {
         fld('name', t('fullName'), '<input id="fName" autocomplete="name" placeholder="' + t('namePh') + '" value="' + esc(cust.name || '') + '">', 1) +
         fld('phone', t('mobile'), '<input id="fPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="11" placeholder="01XXXXXXXXX" value="' + esc(cust.phone || '') + '">', 1) +
         fld('addr', t('fullAddr'), '<textarea id="fAddr" rows="2" autocomplete="street-address" placeholder="' + t('addrPh') + '">' + esc(cust.address || '') + '</textarea>', 1) +
-        '<div class="three">' + fld('div', t('division'), '<select id="fDiv">' + divOpts + '</select>', 1) + fld('dist', t('district'), '<select id="fDist" disabled><option value="">' + t('choose') + ' ' + t('district') + '</option></select>', 1) +
-        fld('upz', t('upazila'), '<select id="fUpz" disabled><option value="">' + t('choose') + ' ' + t('upazila') + '</option></select><input id="fUpzT" placeholder="' + t('upazila') + '" hidden style="margin-top:6px">', 1) + '</div>' +
+        '<div class="three">' + fld('div', t('division'), '<select id="fDiv">' + divOpts + '</select>') + fld('dist', t('district'), '<select id="fDist" disabled><option value="">' + t('choose') + ' ' + t('district') + '</option></select>') +
+        fld('upz', t('upazila'), '<select id="fUpz" disabled><option value="">' + t('choose') + ' ' + t('upazila') + '</option></select><input id="fUpzT" placeholder="' + t('upazila') + '" hidden style="margin-top:6px">') + '</div>' +
         fld('email', t('email'), '<input id="fEmail" type="email" autocomplete="email" placeholder="name@gmail.com" value="' + esc(cust.email || cust.emailTyped || '') + '"' + (cust.email ? ' readonly' : '') + '>') +
         (cust.email ? '<p class="small" style="margin:-4px 0 8px">✓ ' + t('signedIn') + ' ' + esc(cust.email) + '</p>' : '') +
         '<label class="chk"><input type="checkbox" id="fSave" checked> ' + t('saveInfo') + '</label>' +
@@ -1737,13 +1737,15 @@ function start(S, P, liveId) {
     var dv = $('fDiv'), ds = $('fDist'), up = $('fUpz'), upt = $('fUpzT');
     function setZone() {
       var di = dv.value === '' ? null : BD[+dv.value], d = di && ds.value !== '' ? di[2][+ds.value] : null;
-      var inside = d && d[0] === 'Dhaka', W = cartKg(), del = d ? delFor(inside ? 'inside' : 'outside', W) : 0; coState.zone = d ? (inside ? 'inside' : 'outside') : '';
+      // Dec 5 2026: no district chosen → inside / outside Dhaka from the address (ঢাকা / Dhaka), so the total is right
+      var fa = document.getElementById('fAddr'), inside = d ? d[0] === 'Dhaka' : /dhaka|ঢাকা/i.test(fa ? fa.value : ''), W = cartKg(), del = delFor(inside ? 'inside' : 'outside', W); coState.zone = inside ? 'inside' : 'outside'; d = d || true;
       $('zoneBox').innerHTML = d ? '<div class="zcard on"><b>🚚 ' + (inside ? t('inside') : t('outside')) + '</b><span>' + (inside ? t('days1') : t('days3')) + ' · Steadfast / Pathao' + (W > 0 ? ' · ⚖️ ' + kgT(W) : '') + '</span><b class="zp">৳ ' + del + '</b></div>' + (W > 1 ? '<p class="small" style="margin:6px 2px 0">৳' + (inside ? DIN : DOUT) + ' ' + t('upTo1') + ' + ৳' + (inside ? DKIN : DKOUT) + ' × ' + Math.ceil(W - 1 - 1e-9) + ' kg</p>' : '') : '<span class="small">' + t('pickDist') + '</span>';
       var dc = coState.disc || 0;
       $('dl').textContent = d ? tk(del) : '–'; $('tot').textContent = tk(sub + del - dc); $('bbTot').textContent = tk(sub + del - dc);
       $('dcRow').hidden = !dc; $('dc').textContent = dc ? '- ' + tk(dc) : '';
     }
     window.__setZone = setZone;
+    (function () { var fa = document.getElementById('fAddr'); if (fa) fa.addEventListener('input', function () { if (ds.value === '') setZone(); }); setZone(); })();
     coState.coupon = ''; coState.disc = 0;
     // LOCKED (owner, Nov 28 11:30 PM): the ROSE chat discount code goes in by itself
     var kc = ''; try { kc = localStorage.getItem('rose_cp_' + (S.slug || id)) || localStorage.getItem('rose_cp_pick_' + (S.slug || id)) || ''; } catch (e) {}
@@ -1793,9 +1795,8 @@ function start(S, P, liveId) {
     if (k === 'name') { var n = $('fName').replace(/[.\s]+/g, ' ').trim(), w = n.split(' ').filter(Boolean); return !/\d/.test(n) && w.length >= 2 && n.replace(/\s/g, '').length >= 5 && w.some(function (x) { return x.length >= 3; }) && w.filter(function (x) { return x.length === 1; }).length === 0 ? '' : t('eName'); }
     if (k === 'phone') return /^01[3-9]\d{8}$/.test($('fPhone')) ? '' : t('ePhone');
     if (k === 'email') { var e = $('fEmail'); return !e || /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(e) ? '' : t('eEmail'); }
-    if (k === 'div') return $('fDiv') !== '' ? '' : t('eSel');
-    if (k === 'dist') return $('fDist') !== '' ? '' : t('eSel');
-    if (k === 'upz') { var u = $('fUpz'); return u && u !== '__other' ? '' : u === '__other' && $('fUpzT').length >= 3 ? '' : t('eSel'); }
+    // Dec 5 2026 (owner): division / district / upazila are optional — name, mobile and full address are enough
+    if (k === 'div' || k === 'dist' || k === 'upz') return '';
     if (k === 'addr') { var a = $('fAddr'); return a.length >= 15 && a.split(/[\s,]+/).filter(Boolean).length >= 3 ? '' : t('eAddr'); }
     if (k === 'trx') { var tw = document.getElementById('w_trx'); if (!tw || tw.hidden) return ''; if (coState.pay === 'bank') return $('fTrx').length >= 4 ? '' : t('eTrx'); return /^[A-Za-z0-9]{8,12}$/.test($('fTrx')) ? '' : t('eTrx'); }
     if (k === 'proof') { var pw = document.getElementById('w_proof'), pf = document.getElementById('fProof'); return !pw || pw.hidden || (pf && pf.files && pf.files[0]) ? '' : t('eProof'); }
@@ -1905,9 +1906,10 @@ function start(S, P, liveId) {
     var keys = ['name', 'phone', 'addr', 'div', 'dist', 'upz', 'email', 'trx', 'proof'], bad = keys.filter(function (k) { return !check(k); });
     if (bad.length) { var w = document.getElementById('w_' + bad[0]); if (w) { w.scrollIntoView({ behavior: 'smooth', block: 'center' }); var i = w.querySelector('input,select,textarea'); if (i) setTimeout(function () { i.focus(); }, 300); } toast(LANG === 'bn' ? 'লাল দাগ দেওয়া ঘরগুলো ঠিক করুন' : 'Please fix the fields in red'); return; }
     var v = function (x) { return document.getElementById(x).value.trim(); };
-    var di = BD[+v('fDiv')], d = di[2][+v('fDist')], u = v('fUpz') === '__other' ? v('fUpzT') : v('fUpz');
+    var di = v('fDiv') !== '' ? BD[+v('fDiv')] : null, d = di && v('fDist') !== '' ? di[2][+v('fDist')] : null, u = v('fUpz') === '__other' ? v('fUpzT') : v('fUpz');
+    if (!d) coState.zone = /dhaka|ঢাকা/i.test(v('fAddr')) ? 'inside' : 'outside';
     var sub = st.cart.reduce(function (a, c) { return a + upr(c) * c.q; }, 0), W = cartKg(), del = delFor(coState.zone, W);
-    var O = { no: 0, date: new Date().toISOString(), name: v('fName').replace(/\s+/g, ' '), phone: v('fPhone'), email: v('fEmail'), division: di[0], district: d[0], upazila: u, address: v('fAddr'), zone: coState.zone, pay: coState.pay, trx: /bkash|nagad|rocket|bank/.test(coState.pay) ? v('fTrx') : '',
+    var O = { no: 0, date: new Date().toISOString(), name: v('fName').replace(/\s+/g, ' '), phone: v('fPhone'), email: v('fEmail'), division: di ? di[0] : '', district: d ? d[0] : '', upazila: u || '', address: v('fAddr'), zone: coState.zone, pay: coState.pay, trx: /bkash|nagad|rocket|bank/.test(coState.pay) ? v('fTrx') : '',
       items: st.cart.map(function (c) { var p = P[c.id]; return { name: p.name, opt: c.opt, q: c.q, price: upr(c), old: Math.max(p.old || p.price, p.price) + optX(p, c.opt), img: p.img, kg: itemKg(c.id, c.opt) }; }), sub: sub, del: del, disc: coState.disc || 0, coupon: coState.coupon || '', total: sub + del - (coState.disc || 0), kg: W, status: 'new' };
     if (document.getElementById('fSave').checked) { cust.name = O.name; cust.phone = O.phone; cust.division = O.division; cust.district = O.district; cust.upazila = O.upazila; cust.address = O.address; if (O.email && !cust.email) cust.emailTyped = O.email; saveCust(); }
     var finish = function () { var all = myOrders(); all.unshift(O); try { localStorage.setItem(OKEY, JSON.stringify(all.slice(0, 30))); } catch (e) {} st.cart = []; save(); location.hash = '#/invoice/' + O.no; };
