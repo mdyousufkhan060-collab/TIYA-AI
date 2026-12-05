@@ -1,0 +1,265 @@
+DEMO ADMIN · sample data · changes are not saved
+Open demo store
+Start 10-day free trial
+MYROSEBD.COM
+ROSE
+🍽️
+FoodBazaar
+demo@myrosebd.com
+BUSINESS PREMIUM
+FoodBazaar · foodbazaar.myrosebd.com
+● LIVE
+📊
+01
+Dashboard
+TODAY
+🧾
+02
+Orders
+🛡️
+03
+Order Shield
+FAKE ORDERS
+🏷️
+04
+Invoice & Sticker
+PRINT
+🚚
+05
+Delivery & Courier
+👥
+06
+Customers
+💬
+07
+Live Chat
+ROSE
+📦
+08
+Products
+● Open
+🗂️
+09
+Categories
+🏷️
+10
+Offers & Coupons
+⭐
+11
+Reviews
+💳
+12
+Payments
+📑
+13
+Reports
+MONTH
+🎨
+14
+Homepage, Banners & Design
+BANNERS
+🌐
+15
+Domain
+LINK
+🔍
+16
+SEO
+GOOGLE
+📈
+17
+Tracking & Pixels
+ADS
+👁️
+18
+Visitors
+LIVE
+👤
+19
+Staff
+🤖
+20
+Auto-pilot
+BUSINESS
+🎨
+21
+Ask ROSE
+change my website design
+🎧
+22
+Support
+help · plans
+👑
+Upgrade to Pro
+Unlock more features
+Go Pro →
+‹ Exit admin
+‹ FOODBAZAAR
+
+ℹ️ এই বারে কী করবেন
+
+✕
+
+পণ্য যোগ, দাম, স্টক, ছবি আর অফার।
+
++ চেপে পণ্য দিন
+ছবি আর দাম দিয়ে SAVE
+ADD PRODUCT
+
+TOTAL PRODUCTS
+
+12
+
+ACTIVE
+
+12
+
+OUT OF STOCK
+
+2
+
+CATEGORIES
+
+6
+
+All category
+🍔 Burger
+🍕 Pizza
+🍗 Fried Chicken
+🍛 Biryani
+🧋 Drinks
+🍰 Desserts
+No category
+All status
+In stock
+Low stock
+Out of stock
+Shown in store
+Hidden
+
+12 / 1000 products. Tip: tell ROSE "add a product" by voice (coming next).
+
+Classic Beef Burger
+
+Burger · Regular Large · ⚖️ 500 g
+
+In stock · 40
+220 Tk
+280 Tk
+EDIT
+
+Double Cheese Burger
+
+Burger · Regular Large · ⚖️ 500 g
+
+In stock · 25
+320 Tk
+380 Tk
+EDIT
+
+Smash Burger Combo
+
+Burger · Regular Large · ⚖️ 500 g
+
+Low stock · 4
+390 Tk
+450 Tk
+EDIT
+
+Cheese Pizza 10"
+
+Pizza · Regular Large · ⚖️ 500 g
+
+Out of stock · 0
+549 Tk
+699 Tk
+EDIT
+
+Chicken Pizza 12"
+
+Pizza · Regular Large · ⚖️ 500 g
+
+In stock · 60
+799 Tk
+950 Tk
+EDIT
+
+Fried Chicken Platter
+
+Fried Chicken · Regular Large · ⚖️ 500 g
+
+In stock · 12
+350 Tk
+420 Tk
+EDIT
+
+BBQ Chicken Wings 6 pcs
+
+Fried Chicken · Regular Large · ⚖️ 500 g
+
+Low stock · 3
+290 Tk
+340 Tk
+EDIT
+
+Chicken Biryani
+
+Biryani · Regular Large · ⚖️ 500 g
+
+In stock · 30
+260 Tk
+300 Tk
+EDIT
+
+Kacchi Biryani
+
+Biryani · Regular Large · ⚖️ 500 g
+
+In stock · 40
+380 Tk
+420 Tk
+EDIT
+
+Iced Latte
+
+Drinks · Regular Large · ⚖️ 500 g
+
+In stock · 25
+180 Tk
+220 Tk
+EDIT
+
+Cold Coffee
+
+Drinks · Regular Large · ⚖️ 500 g
+
+Low stock · 4
+150 Tk
+190 Tk
+EDIT
+
+Chocolate Cake (1 lb)
+
+Desserts · Regular Large · ⚖️ 500 g
+
+Out of stock · 0
+650 Tk
+750 Tk
+EDIT
+
+META CATALOG LINK · FACEBOOK / INSTAGRAM SHOP
+
+https://ukgwipazzjstjkdfaozg.supabase.co/functions/v1/rose-catalog?store=foodbazaar
+
+COPY CATALOG LINK
+
+Facebook Commerce Manager → Catalog → Data sources → Data feed → Scheduled feed: paste this link, every day. The store must be published.
+
+🏠
+Home
+📦
+Products
+🛒
+Orders
+⚙️
+Settings
