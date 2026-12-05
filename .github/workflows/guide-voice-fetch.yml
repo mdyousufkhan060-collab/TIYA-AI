@@ -1,0 +1,22 @@
+# Dec 5 2026 (owner): copies one guide's ROSE voice files (guide/<name>/) into branch guide-voice-<name> for video making
+name: guide-voice-fetch
+on:
+  workflow_dispatch:
+    inputs:
+      guide: { description: "guide name", required: true, default: "admin1" }
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          G="${{ inputs.guide }}"; B="https://ukgwipazzjstjkdfaozg.supabase.co/storage/v1/object/public/guide/$G"
+          mkdir -p /tmp/v && cd /tmp/v
+          curl -sfL -o files.json "$B/files.json"
+          for f in $(python3 -c "import json;print(' '.join(json.load(open('files.json'))))"); do curl -sfL -o "$f" "$B/$f"; done
+          ls -la
+          git init -q && git checkout -q -b "guide-voice-$G"
+          git config user.name "rose-bot" && git config user.email "bot@myrosebd.com"
+          git add -A && git commit -qm "voice $G"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "guide-voice-$G"
