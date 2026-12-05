@@ -11,7 +11,7 @@ import { premiumTts } from './premium';
 type Native = { sendVoiceNote?: (b64: string, contact: string, app: string) => string };
 const native = () => (window as unknown as { TiyaNative?: Native }).TiyaNative;
 
-const ASK = /(ভয়েস|ভয়েস|voice|ভয়েজ|ভয়েজ|অডিও)\s*(মেসেজ|ম্যাসেজ|নোট|message|note)?\s*(দাও|দেও|পাঠাও|পাঠা|দে|send|কর|করো)/i;
+const ASK = /(ভ(?:\u09DF|\u09AF\u09BC)ে[সজ]|voice|অডিও)\s*(মেসেজ|ম্যাসেজ|নোট|message|note)?\s*(দাও|দেও|পাঠাও|পাঠা|দে|send|কর|করো)/i;
 const YES = /^(হ্যাঁ|হা|হ্যা|জি|জ্বি|ঠিক আছে|ওকে|ok|okay|yes|পাঠাও|পাঠিয়ে দাও|দাও|দেও)[\s!।.]*$/i;
 const NO = /^(না|নাহ|no|থাক|লাগবে না|পাঠিও না)[\s!।.]*$/i;
 
@@ -36,8 +36,10 @@ function wavB64(pcmB64: string, rate = 24000): string {
 }
 
 /** ROSE's answer when the message was a voice-message job (ask / send / cancel); null = not one */
+export const isVoiceAsk = (t: string) => ASK.test(String(t || '').normalize('NFC'));
+export const hasPendingVoiceNote = () => Boolean(pending && Date.now() - pending.at < 180000);
 export async function routeVoiceNote(message: string): Promise<string | null> {
-  const m = String(message || '').trim();
+  const m = String(message || '').normalize('NFC').trim();
   if (pending && Date.now() - pending.at < 180000) {
     if (NO.test(m)) { pending = null; return 'ঠিক আছে, পাঠালাম না।'; }
     if (YES.test(m)) {

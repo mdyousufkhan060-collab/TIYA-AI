@@ -40,7 +40,7 @@ import { buildPcTool, runPcTool } from './pcTool';
 import { buildPcAgentTool, runPcAgent } from './pcAgent';
 import { buildPhoneAgentTool, runPhoneAgent } from './phoneAgent';
 import { routePcMessage } from './pcRoute';
-import { routeVoiceNote } from './voiceNote';
+import { routeVoiceNote, isVoiceAsk, hasPendingVoiceNote } from './voiceNote';
 import { pcBack } from './pcBubble';
 import { profileAsk } from './pcAgent';
 import { bestProfile } from './profileMatch';
@@ -1426,6 +1426,13 @@ export class LocalLiveSocket {
       }
       if (call.name === 'pc_control' || call.name === 'pc_task') this.turnPc = true;
       if (call.name === 'trigger_phone_action') this.turnPhone = true;
+      // Dec 5 2026 (owner): "ওকে একটা ভয়েস দাও" — a VOICE message, not a text one (voiceNote.ts; his YES first)
+      if (call.name === 'trigger_phone_action' && /whatsapp_message|messenger_message/.test(String((call.args as any)?.action || '')) && (isVoiceAsk(this.turnHeard || '') || hasPendingVoiceNote())) {
+        const id = call.id;
+        void routeVoiceNote(isVoiceAsk(this.turnHeard || '') ? this.turnHeard || '' : 'হ্যাঁ').then((said) =>
+          this.sendTool(id, call.name, { status: 'done', instruction: `Say exactly this to him in one short line, nothing else: ${said || 'কাকে ভয়েস পাঠাব? নামটা বলুন।'}` }));
+        continue;
+      }
       if (call.name === 'trigger_phone_action' && call.args) {
         const valid = validatePhoneAction(call.args);
         if (valid) {

@@ -1,5 +1,5 @@
 import { RoseVoiceOrb } from './RoseVoiceOrb';
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { Bell, Camera, CameraOff, Crown } from 'lucide-react';
 import { ChatMessage, PhoneAction, TiyaSettings, VoiceState } from '../types/tiya';
 import { ActionConfirmCard } from './ActionConfirmCard';
@@ -86,11 +86,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   // Dec 5 2026 (owner): over the picture too, her words type along with her voice and his words show while he talks
   const captions = useVoiceCaptions();
+  const capBox = useRef<HTMLDivElement | null>(null);
+  // keep the newest words in view (as in the chat box)
+  useEffect(() => { const el = capBox.current; if (el) el.scrollTop = el.scrollHeight; });
   const captionLines = useMemo(
     () =>
       messages
         .filter((m) => (m.role === 'user' || m.role === 'assistant') && m.text.trim())
-        .slice(-2),
+        .slice(-8), // Dec 5 2026 (owner: "লেখাগুলো সরে যায়"): the same talk as the chat box, newest at the bottom
     [messages],
   );
 
@@ -172,7 +175,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       </header>
 
       {/* Picture area. Dec 4 2026 (owner OK, LOCKED): the last words (his + ROSE's) rise here over the picture */}
-      <div className="relative z-10 flex min-h-0 flex-1 flex-col gap-2 overflow-hidden px-3 pt-2">
+      <div ref={capBox} className="relative z-10 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 pt-2 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {captionLines.map((m) => {
           const shown = m.role === 'assistant' && m.source === 'voice' ? typedPart(m.text, captions) : m.text;
           if (!shown.trim()) return null;
@@ -185,7 +188,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 : 'self-start border border-white/20 bg-white/[0.14] text-white backdrop-blur-md'
             }`}
           >
-            {shown.length > 220 ? shown.slice(0, 220) + '…' : shown}
+            {shown}
           </p>
           );
         })}
