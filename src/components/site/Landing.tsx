@@ -345,17 +345,18 @@ export const Landing: React.FC = () => {
             ))}
           </div>
           <HScroll className="-mx-5 mt-6 flex gap-3 overflow-x-auto px-5 lg:-mx-10 lg:px-10 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {([['foodbazaar', '🍔', 'Food', 'photo-1568901346375-23c9450c58cd'], ['fashionhub', '👕', 'Fashion', 'photo-1521572163474-6864f9cf17ab'], ['sotadari', '🛒', 'Grocery', 'photo-1488459716781-31db52582fe9'], ['shopshotoi', '🛍️', 'Market', 'photo-1788458131906-d0878ba5fa4d'], ['homenest', '🛋️', 'Furniture', 'photo-1583847268964-b28dc8f51f92'], ['medicare', '💊', 'Pharmacy', 'photo-1607874963930-2edecc67a25a'], ['printpack', '📦', 'Packaging', 'photo-1621252756235-7f37e5e5125e'], ['glowbeauty', '💄', 'Beauty', 'photo-1596462502278-27bfdc403348'], ['gadgetzone', '📱', 'Electronics', 'photo-1783890848515-c0dc28b25ef2'], ['noorislamic', '🕌', 'Islamic', 'photo-1587617425953-9075d28b8c46'], ['boighor', '📚', 'Books', 'photo-1495446815901-a7297e633e8d'], ['cakehouse', '🎂', 'Cake & Gifts', 'photo-1606983340126-99ab4feaa64a']] as Array<[string, string, string, string]>).map(([k, ic, l, ph]) => (
+            {([['foodbazaar', '🍔', 'Food', 'photo-1568901346375-23c9450c58cd'], ['fashionhub', '👕', 'Fashion', 'photo-1521572163474-6864f9cf17ab'], ['sotadari', '🛒', 'Grocery', 'photo-1488459716781-31db52582fe9'], ['shopshotoi', '🛍️', 'Market', 'photo-1788458131906-d0878ba5fa4d'], ['homenest', '🛋️', 'Furniture', 'photo-1583847268964-b28dc8f51f92'], ['medicare', '💊', 'Pharmacy', 'photo-1607874963930-2edecc67a25a'], ['printpack', '📦', 'Packaging', 'photo-1621252756235-7f37e5e5125e'], ['glowbeauty', '💄', 'Beauty', 'photo-1596462502278-27bfdc403348'], ['gadgetzone', '📱', 'Electronics', 'photo-1783890848515-c0dc28b25ef2'], ['noorislamic', '🕌', 'Islamic', 'photo-1587617425953-9075d28b8c46'], ['boighor', '📚', 'Books', 'photo-1495446815901-a7297e633e8d'], ['cakehouse', '🎂', 'Cake & Gifts', 'photo-1606983340126-99ab4feaa64a'], ['tour', '✈️', 'Tours & Travel', 'https://ukgwipazzjstjkdfaozg.supabase.co/storage/v1/object/public/public-assets/demos/tour/coxsbazar.jpg']] as Array<[string, string, string, string]>).map(([k, ic, l, ph]) => (
               <div key={k} className="w-[64vw] max-w-[300px] shrink-0 overflow-hidden rounded-[10px] border border-white/[0.1] bg-[#0d1117] sm:w-72 lg:w-[300px]">
                 {/* a product photo of that demo shop, so each card shows what the website sells */}
-                <a href={`/demos/store.html?s=${k}`} className="relative block h-44 bg-white/5 lg:h-52">
-                  <img src={`https://images.unsplash.com/${ph}?auto=format&fit=crop&q=70&w=400`} alt={`${l} demo website`} loading="lazy" className="h-full w-full object-cover" />
+                <a href={k === 'tour' ? '/demos/tour.html' : `/demos/store.html?s=${k}`} className="relative block h-44 bg-white/5 lg:h-52">
+                  {/* Dec 5 2026 (owner): 13th demo = Double Line Tours (public/demos/tour.html) */}
+                  <img src={ph.startsWith('http') ? ph : `https://images.unsplash.com/${ph}?auto=format&fit=crop&q=70&w=400`} alt={`${l} demo website`} loading="lazy" className="h-full w-full object-cover" />
                   <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-3 pb-2 pt-8 text-[17px] font-bold text-white">{ic} {l}</span>
                 </a>
                 {/* OPEN on the left, ADMIN on the right, with space between */}
                 <div className="grid grid-cols-2 gap-2 p-3 text-[12px] font-bold">
-                  <a href={`/demos/store.html?s=${k}`} className="flex h-9 items-center justify-center rounded-[4px] border border-teal-400/60 bg-teal-500/10 text-teal-300">OPEN</a>
-                  <a href={`/demo-admin?s=${k}`} className="flex h-9 items-center justify-center rounded-[4px] border border-pink-400/60 bg-pink-500/10 text-pink-300">ADMIN</a>
+                  <a href={k === 'tour' ? '/demos/tour.html' : `/demos/store.html?s=${k}`} className="flex h-9 items-center justify-center rounded-[4px] border border-teal-400/60 bg-teal-500/10 text-teal-300">OPEN</a>
+                  <a href={k === 'tour' ? 'https://wa.me/8801777885978?text=' + encodeURIComponent('I want a tour website like Double Line Tours') : `/demo-admin?s=${k}`} target={k === 'tour' ? '_blank' : undefined} rel="noreferrer" className="flex h-9 items-center justify-center rounded-[4px] border border-pink-400/60 bg-pink-500/10 text-pink-300">{k === 'tour' ? 'GET THIS' : 'ADMIN'}</a>
                 </div>
               </div>
             ))}
