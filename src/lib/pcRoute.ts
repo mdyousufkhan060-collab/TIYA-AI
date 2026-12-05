@@ -24,6 +24,7 @@ const NOT_PC = /ফোনে|মোবাইলে|কল দাও|কল ক�
 const MULTI = /(খুলে|খোলার পর|ওপেন করে|open .* and|তারপর|এরপর|then)/i;
 
 let pcCache: { at: number; on: boolean } = { at: 0, on: false };
+let pcNone = false; // no PC at all on this account
 let pending: { cmd: string; single: boolean; at: number; file?: boolean; phone?: boolean; kind?: 'doc' | 'wa' } | null = null;
 // Dec 3 2026 (owner): "কোন Gmail-এ চালাব?" — the job waits here until he names one of the profiles
 let choice: { cmd: string; options: string[]; at: number } | null = null;
@@ -42,6 +43,7 @@ async function pcOnline(): Promise<boolean> {
   if (Date.now() - pcCache.at < 10000) return pcCache.on;
   const { data } = await supabase.from('pc_devices').select('last_seen').eq('paired', true).order('last_seen', { ascending: false }).limit(1);
   const ls = (data as Array<{ last_seen: string | null }> | null)?.[0]?.last_seen;
+  pcNone = !(data as unknown[] | null)?.length;
   pcCache = { at: Date.now(), on: Boolean(ls && Date.now() - new Date(ls).getTime() < 45000) };
   return pcCache.on;
 }
@@ -133,7 +135,8 @@ async function routePcInner(message: string): Promise<string | null> {
     }
     if (!m || m.length > 300 || NOT_PC.test(m) || !JOB.test(m)) return null;
     if (!inRoseDesktop() && !PC_WORD.test(m)) return null;
-    if (!(await pcOnline())) return null;
+    // Dec 5 2026 (owner "2", "অনেক সময় লাগায়"): PC not reachable → say so at once, no slow AI answer
+    if (!(await pcOnline())) return pcNone ? 'এই অ্যাকাউন্টে কোনো পিসি যুক্ত নেই। পিসিতে এই অ্যাকাউন্টে ROSE খুলে PC › PC CONTROL থেকে যুক্ত করুন।' : 'পিসিতে ROSE এখন চালু নেই। পিসিতে ROSE অ্যাপ খুলুন (চার্জারে রাখলে ভালো), তারপর আবার বলুন।';
     // Dec 3 12:01 (owner: "অনেক স্লো"): folders & files go the fast way — one AI call, no screen reading (pcFiles.ts)
     if (FILE_WORDS.test(m) && FILE_ACT.test(m) && !/ইউটিউব|youtube|ক্রোম|chrome|ফেসবুক|facebook|ওয়েবসাইট|website/i.test(m)) {
       const f = await runPcFiles(m);
