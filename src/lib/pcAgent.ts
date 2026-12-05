@@ -131,7 +131,15 @@ function parse(t: string): any {
   try { return m ? JSON.parse(m[0]) : null; } catch { return null; }
 }
 
+// Dec 6 2026 01:00 (owner: "এক কথা কয় বার বলে"): while a PC job is running, stray sounds (one or two unclear words)
+// get no reply — pcWake.ts asks this; the job itself and real orders are untouched
+let busyUntil = 0;
+export const pcJobBusy = () => Date.now() < busyUntil;
 export async function runPcAgent(args: any, onStep?: (line: string) => void): Promise<Record<string, unknown>> {
+  busyUntil = Date.now() + 150000;
+  try { return await runPcAgentInner(args, onStep); } finally { busyUntil = Date.now() + 4000; }
+}
+async function runPcAgentInner(args: any, onStep?: (line: string) => void): Promise<Record<string, unknown>> {
   try {
     const { data: u } = await supabase.auth.getUser();
     const uid = u?.user?.id;

@@ -9,6 +9,7 @@ import { inRoseDesktop } from '../components/desktop/DesktopAllow';
 import { echoAllActive } from './echoAll';
 import { pcMediaPause, pcMediaPlaying } from './pcBubble';
 import { wokeWithin } from './roseWake';
+import { pcJobBusy } from './pcAgent';
 
 // Dec 3 11:37 (owner test): the listener wrote "Aroze" / "ও রোজ" / "আরোজ" for "ও রোজ" — all count as her name
 const NAME = /(^|[\s,।!?]|[aoআও])(রোজ|রোজা|রোজি|রোস|রৌজ|রুজ|রোজে|rose|roze|roz|roza|rosy|roj)(?=$|[\s,।!?.]|কে|কি)/i;
@@ -33,4 +34,13 @@ export function wakeFilter(heard: string): string | null {
 export function wakeOk(heard: string): boolean {
   const h = String(heard || '').trim();
   return NAME.test(h) || (h.length <= 50 && MEDIA_ORDER.test(h)) || wokeWithin(6000);
+}
+
+/** Dec 6 2026 01:00 (owner): while ROSE is doing a PC job, one or two unclear words (room noise, the PC's sound) are not
+ *  for her — no reply, so she does not say the same line again and again. Her name, a video order, yes/no still count. */
+export function strayWhileBusy(heard: string): boolean {
+  const h = String(heard || '').trim();
+  if (!h || !pcJobBusy()) return false;
+  if (NAME.test(h) || MEDIA_ORDER.test(h) || /^(হ্যাঁ|হা|জি|না|ok|ওকে|yes|no|থামো|থামাও|stop)/i.test(h)) return false;
+  return h.split(/\s+/).filter(Boolean).length <= 2;
 }

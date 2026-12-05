@@ -1,5 +1,5 @@
 import { reportLiveUsage } from './liveToken';
-import { needsName, wakeOk, wakeFilter } from './pcWake';
+import { needsName, wakeOk, wakeFilter, strayWhileBusy } from './pcWake';
 /**
  * ROSE client-side "server".
  *
@@ -1362,6 +1362,7 @@ export class LocalLiveSocket {
         if (wakeOk(this.turnHeard)) wakeFilter(this.turnHeard); // pauses the video so she is heard
         else this.turnMuted = true;
       }
+      if (strayWhileBusy(this.turnHeard)) this.turnMuted = true; // Dec 6 2026: noise while a PC job runs
     }
     if (content?.outputTranscription?.text && !this.turnMuted) this.emit({ type: 'output_transcript', text: content.outputTranscription.text });
     if (content?.outputTranscription?.text) this.turnSaid += content.outputTranscription.text;

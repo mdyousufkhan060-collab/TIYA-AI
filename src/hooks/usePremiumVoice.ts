@@ -1,4 +1,4 @@
-import { wakeFilter } from '../lib/pcWake';
+import { wakeFilter, strayWhileBusy } from '../lib/pcWake';
 import { cleanPetNames } from '../utils/roseFiles/petNames';
 import { quickPhoneCommand } from '../lib/quickOpenApp';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -925,7 +925,7 @@ export function usePremiumVoice(opts: Options) {
       const heard1 = fixHeard(heard0.replace(/\d{1,2}:\d{2}:\d{2}([.,]\d+)?(\s*(-|–|-->)\s*\d{1,2}:\d{2}:\d{2}([.,]\d+)?)?/g, ' ').replace(/\s+/g, ' ').trim());
       // Dec 3 2026 (owner OK): while a waz / song plays on the PC she answers only when called by name (pcWake.ts)
       const heard = heard1 ? wakeFilter(heard1) : heard1;
-      if (!heard) { if (activeRef.current) listen(); return; }
+      if (!heard || strayWhileBusy(heard)) { if (activeRef.current) listen(); return; } // Dec 6 2026: noise while a PC job runs
       micRef.current?.setListening(false);
       micOnRef.current = false;
       optsRef.current.onAppend('user', heard);
