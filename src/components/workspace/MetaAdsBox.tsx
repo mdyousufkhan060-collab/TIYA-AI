@@ -28,7 +28,7 @@ export const MetaAdsBox: React.FC<{ box: string; input: string; btn: string; lin
   const [st, setSt] = useState<{ connected: boolean; accounts: Acc[]; ad_account_id: string | null; business_id: string | null } | null>(null);
   const [pick, setPick] = useState('');
   const [days, setDays] = useState(7);
-  const [rep, setRep] = useState<{ campaigns: Camp[]; results: Row[] } | null>(null);
+  const [rep, setRep] = useState<{ campaigns: Camp[]; results: Row[]; accounts?: Array<{ id: string; name: string; currency: string; error?: string; results: Row[]; ads: Array<{ name: string; status: string; rejected?: string; issues?: string }> }> } | null>(null);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState('');
 
@@ -50,7 +50,7 @@ export const MetaAdsBox: React.FC<{ box: string; input: string; btn: string; lin
     const r = await call({ action: 'ads_report', days });
     setBusy('');
     if (!r?.ok) { setRep(null); setMsg(r?.message || 'Report not found.'); return; }
-    setRep({ campaigns: r.campaigns || [], results: r.results || [] });
+    setRep({ campaigns: r.campaigns || [], results: r.results || [], accounts: r.accounts || [] });
   };
   const acc = st?.accounts.find((a) => a.id === pick);
   const total = (rep?.results || []).reduce((t, r) => ({ spend: t.spend + r.spend, reach: t.reach + r.reach, clicks: t.clicks + r.clicks, messages: t.messages + r.messages, purchases: t.purchases + r.purchases }), { spend: 0, reach: 0, clicks: 0, messages: 0, purchases: 0 });
@@ -93,6 +93,15 @@ export const MetaAdsBox: React.FC<{ box: string; input: string; btn: string; lin
                 </div>
               ))}
               {!rep.results.length && <p className="text-[11px] text-slate-400">No ad ran in this time.</p>}
+              {/* Dec 5 2026 21:40 (owner): every connected ad account + each ad's state (review / rejected / running) */}
+              {(rep.accounts || []).map((A) => (
+                <div key={A.id} className="border border-white/10 px-2 py-1.5 text-[11px] text-slate-300">
+                  <b className="text-white">{A.name || A.id}</b> · {A.currency} · {A.error ? A.error : `${n(A.results.reduce((t, r) => t + r.spend, 0), 2)} spent`}
+                  {(A.ads || []).filter((x) => !/ARCHIVED|DELETED/.test(x.status)).slice(0, 8).map((x) => (
+                    <p key={x.name}>• {x.name}: <span className={/DISAPPROVED|ISSUES|BILLING/.test(x.status) ? 'text-amber-300' : 'text-emerald-300'}>{x.status}</span>{x.rejected ? ` — ${x.rejected}` : ''}{x.issues ? ` — ${x.issues}` : ''}</p>
+                  ))}
+                </div>
+              ))}
               {rep.campaigns.filter((c) => /ACTIVE/.test(c.status)).length > 0 && (
                 <p className="text-[10.5px] text-slate-400">Running now: {rep.campaigns.filter((c) => /ACTIVE/.test(c.status)).map((c) => c.name).join(', ')}</p>
               )}

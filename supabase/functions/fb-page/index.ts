@@ -114,23 +114,42 @@ Deno.serve(async (req) => {
       return json({ ok: true });
     }
     if (action === "ads_report") {
-      const { data: f } = await db.from("fb_ads").select("user_token,ad_account_id").eq("user_id", uid).maybeSingle();
+      // Dec 5 2026 21:40 (owner): ROSE sees the FULL analysis — every ad account he connected (IYABD, MY ROSE BD Ads, …),
+      // each campaign's results, plus every ad's delivery / review state and why Facebook rejected it. Read only.
+      const { data: f } = await db.from("fb_ads").select("user_token,ad_account_id,ad_accounts").eq("user_id", uid).maybeSingle();
       if (!f?.user_token || !f.ad_account_id) return json({ ok: false, message: "বিজ্ঞাপনের অ্যাকাউন্ট যুক্ত নেই। Pixels › META BUSINESS & ADS › CONNECT ADS চাপুন।" });
       const days = Math.min(90, Math.max(1, Number(body?.days) || 7));
       const preset = days <= 1 ? "today" : days <= 7 ? "last_7d" : days <= 14 ? "last_14d" : days <= 30 ? "last_30d" : "last_90d";
-      const [camp, ins] = await Promise.all([
-        gget(`${f.ad_account_id}/campaigns`, { fields: "id,name,status,effective_status,objective,daily_budget,lifetime_budget", limit: "50", access_token: f.user_token }),
-        gget(`${f.ad_account_id}/insights`, { level: "campaign", date_preset: preset, fields: "campaign_id,campaign_name,spend,impressions,reach,clicks,ctr,cpc,cpm,frequency,actions,cost_per_action_type", limit: "50", access_token: f.user_token }),
-      ]);
-      if (!camp.ok && !ins.ok) return json({ ok: false, message: err(camp.d || ins.d) });
+      const accs: any[] = (f.ad_accounts || []) as any[];
+      const only = String(body?.ad_account_id || "");
+      const pick = only ? accs.filter((a) => a.id === only) : accs.filter((a) => a.id === f.ad_account_id || Number(a.status) === 1).slice(0, 6);
+      if (!pick.length) pick.push({ id: f.ad_account_id, name: "", currency: "" });
       const act = (list: any[], k: RegExp) => (list || []).filter((a: any) => k.test(String(a.action_type))).reduce((n: number, a: any) => n + Number(a.value || 0), 0);
-      const rows = (ins.d?.data || []).map((r: any) => ({
-        campaign: r.campaign_name, spend: Number(r.spend || 0), impressions: Number(r.impressions || 0), reach: Number(r.reach || 0), clicks: Number(r.clicks || 0),
-        ctr: Number(r.ctr || 0), cpc: Number(r.cpc || 0), frequency: Number(r.frequency || 0),
-        messages: act(r.actions, /messaging_conversation_started|onsite_conversion\.messaging/), purchases: act(r.actions, /purchase/), add_to_cart: act(r.actions, /add_to_cart/), link_clicks: act(r.actions, /^link_click$/),
+      const out = await Promise.all(pick.map(async (A: any) => {
+        const [camp, ins, ads] = await Promise.all([
+          gget(`${A.id}/campaigns`, { fields: "id,name,status,effective_status,objective,daily_budget,lifetime_budget,start_time,stop_time", limit: "50", access_token: f.user_token }),
+          gget(`${A.id}/insights`, { level: "campaign", date_preset: preset, fields: "campaign_id,campaign_name,spend,impressions,reach,clicks,ctr,cpc,cpm,frequency,actions,cost_per_action_type", limit: "50", access_token: f.user_token }),
+          gget(`${A.id}/ads`, { fields: "name,effective_status,campaign{name},adset{name,daily_budget,start_time,end_time},ad_review_feedback,issues_info", limit: "50", access_token: f.user_token }),
+        ]);
+        if (!camp.ok && !ins.ok) return { id: A.id, name: A.name, currency: A.currency, error: err(camp.d || ins.d) };
+        const results = (ins.d?.data || []).map((r: any) => ({
+          campaign: r.campaign_name, spend: Number(r.spend || 0), impressions: Number(r.impressions || 0), reach: Number(r.reach || 0), clicks: Number(r.clicks || 0),
+          ctr: Number(r.ctr || 0), cpc: Number(r.cpc || 0), cpm: Number(r.cpm || 0), frequency: Number(r.frequency || 0),
+          messages: act(r.actions, /messaging_conversation_started|onsite_conversion\.messaging/), purchases: act(r.actions, /purchase/), add_to_cart: act(r.actions, /add_to_cart/),
+          link_clicks: act(r.actions, /^link_click$/), landing_views: act(r.actions, /landing_page_view/), video_views: act(r.actions, /video_view/),
+        }));
+        const campaigns = (camp.d?.data || []).map((c: any) => ({ name: c.name, status: c.effective_status || c.status, objective: c.objective, daily_budget: c.daily_budget ? Number(c.daily_budget) / 100 : null, start: c.start_time || null, stop: c.stop_time || null }));
+        const adList = (ads.d?.data || []).map((a: any) => ({
+          name: a.name, campaign: a.campaign?.name, status: a.effective_status,
+          budget: a.adset?.daily_budget ? Number(a.adset.daily_budget) / 100 : null, start: a.adset?.start_time || null, end: a.adset?.end_time || null,
+          rejected: a.ad_review_feedback?.global ? Object.values(a.ad_review_feedback.global).join(" ").slice(0, 300) : "",
+          issues: (a.issues_info || []).map((i: any) => String(i.error_summary || i.error_message || "")).filter(Boolean).join("; ").slice(0, 300),
+        }));
+        return { id: A.id, name: A.name, currency: A.currency, campaigns, results, ads: adList };
       }));
-      const status = (camp.d?.data || []).map((c: any) => ({ name: c.name, status: c.effective_status || c.status, objective: c.objective, daily_budget: c.daily_budget ? Number(c.daily_budget) / 100 : null }));
-      return json({ ok: true, days, campaigns: status, results: rows });
+      const main = out.find((o: any) => o.id === f.ad_account_id) || out[0];
+      if (out.every((o: any) => o.error)) return json({ ok: false, message: out[0].error });
+      return json({ ok: true, days, accounts: out, campaigns: main?.campaigns || [], results: main?.results || [] });
     }
 
     if (action === "disconnect") {

@@ -23,26 +23,43 @@ export function detectAdsAsk(m: string): { days: number; run: boolean } | null {
 
 const bn = (x: number, d = 0) => (Number(x) || 0).toLocaleString('en-IN', { maximumFractionDigits: d }).replace(/\d/g, (c) => '০১২৩৪৫৬৭৮৯'[+c]);
 
+const STATUS: Record<string, string> = {
+  ACTIVE: 'চলছে', PAUSED: 'বন্ধ', CAMPAIGN_PAUSED: 'বন্ধ', ADSET_PAUSED: 'বন্ধ', PENDING_REVIEW: 'Facebook রিভিউ করছে', IN_PROCESS: 'Facebook রিভিউ করছে',
+  DISAPPROVED: 'Facebook বাতিল করেছে', WITH_ISSUES: 'সমস্যা আছে', PENDING_BILLING_INFO: 'পেমেন্ট মেথড লাগবে', PREAPPROVED: 'অনুমোদিত, শুরুর অপেক্ষায়', ARCHIVED: 'আর্কাইভ', DELETED: 'মুছে ফেলা',
+};
+const at = (iso?: string | null) => { if (!iso) return ''; try { return new Date(iso).toLocaleString('bn-BD', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); } catch { return ''; } };
+
 export async function adsAnswer(a: { days: number; run: boolean }): Promise<string> {
   if (a.run) {
-    return 'বিজ্ঞাপন চালু, বন্ধ বা বাজেট বদলানোয় টাকা খরচ হয়, তাই ROSE নিজে এটা করে না। Ads Manager-এ আপনি নিজে চালান; চাইলে আমি কোন পোস্ট, কত বাজেট আর কাদের দেখাবেন সেই পরিকল্পনা বলে দিতে পারি। চালানোর পর "আমার অ্যাডের অবস্থা কী" বললে ফলাফল বলব।';
+    // Dec 5 2026 (owner OK): ROSE now makes new ads herself — NEW VIDEO AD, paused until his YES (NewVideoAd.tsx)
+    return 'নতুন অ্যাড বানাতে বলুন "একটা অ্যাড চালাও", ROSE NEW VIDEO AD খুলে সব করে দেবে আর আপনার হ্যাঁ ছাড়া চালু করবে না। চলমান অ্যাড বন্ধ বা বাজেট বদলানো Ads Manager-এ আপনি নিজে করুন (অ্যাডের পাশের সুইচ Off করলেই সাথে সাথে বন্ধ)।';
   }
   const { data, error } = await supabase.functions.invoke('fb-page', { body: { action: 'ads_report', days: a.days } });
   let r = data as any;
   if (error) { try { r = await (error as any).context?.json?.(); } catch { r = null; } }
   if (!r?.ok) return r?.message || 'বিজ্ঞাপনের তথ্য আনা গেল না। Website Admin › Pixels › META BUSINESS & ADS › CONNECT ADS একবার চাপুন।';
-  const rows: any[] = r.results || [];
   const when = a.days === 1 ? 'আজ' : `গত ${bn(a.days)} দিনে`;
-  if (!rows.length) {
-    const live = (r.campaigns || []).filter((c: any) => /ACTIVE/.test(String(c.status))).length;
-    return `${when} কোনো বিজ্ঞাপনে খরচ হয়নি।${live ? ` ${bn(live)}টা ক্যাম্পেইন চালু আছে, Meta রিভিউ বা ডেলিভারি শুরু হতে একটু সময় লাগতে পারে।` : ''}`;
+  const accounts: any[] = Array.isArray(r.accounts) && r.accounts.length ? r.accounts : [{ name: '', currency: '', results: r.results || [], campaigns: r.campaigns || [], ads: [] }];
+  const parts: string[] = [];
+  for (const A of accounts) {
+    if (A.error) { parts.push(`${A.name || A.id}: তথ্য আনা যায়নি (${A.error})।`); continue; }
+    const rows: any[] = A.results || [];
+    const head = accounts.length > 1 ? `【${A.name || A.id}${A.currency ? ` · ${A.currency}` : ''}】 ` : '';
+    const adLines = (A.ads || []).filter((x: any) => !/ARCHIVED|DELETED/.test(String(x.status))).slice(0, 6).map((x: any) =>
+      `${x.name}: ${STATUS[x.status] || x.status}${x.budget ? `, দিনে ${bn(x.budget, 2)}` : ''}${x.start ? `, ${at(x.start)} → ${at(x.end)}` : ''}${x.rejected ? ` — কারণ: ${x.rejected}` : ''}${x.issues ? ` — সমস্যা: ${x.issues}` : ''}`);
+    if (!rows.length) {
+      parts.push(`${head}${when} খরচ হয়নি।${adLines.length ? ` অ্যাড: ${adLines.join(' · ')}।` : ''}`);
+      continue;
+    }
+    const t = rows.reduce((s, x) => ({ spend: s.spend + x.spend, reach: s.reach + x.reach, clicks: s.clicks + x.clicks, imp: s.imp + x.impressions, msg: s.msg + x.messages, buy: s.buy + x.purchases, lpv: s.lpv + (x.landing_views || 0) }), { spend: 0, reach: 0, clicks: 0, imp: 0, msg: 0, buy: 0, lpv: 0 });
+    const ctr = t.imp ? (t.clicks / t.imp) * 100 : 0;
+    const perMsg = t.msg ? t.spend / t.msg : 0;
+    const perClick = t.clicks ? t.spend / t.clicks : 0;
+    const best = [...rows].sort((x, y) => (y.messages + y.purchases * 3 + y.clicks / 20) - (x.messages + x.purchases * 3 + x.clicks / 20))[0];
+    const check = ctr && ctr < 1 ? 'CTR ১%-এর কম, ভিডিওর প্রথম ৩ সেকেন্ড আর প্রথম লাইন আরও আকর্ষণীয় করলে ভালো হবে।' : ctr >= 2 ? 'CTR ভালো আছে।' : '';
+    parts.push(`${head}${when} ${bn(t.spend, 2)} ${A.currency || ''} খরচ · ${bn(t.reach)} জন দেখেছে · ${bn(t.clicks)} ক্লিক (CTR ${bn(ctr, 2)}%, প্রতি ক্লিক ${bn(perClick, 2)})` +
+      `${t.lpv ? ` · ${bn(t.lpv)} জন ওয়েবসাইটে ঢুকেছে` : ''}${t.msg ? ` · ${bn(t.msg)}টা মেসেজ (প্রতি মেসেজে ${bn(perMsg, 2)})` : ''}${t.buy ? ` · ${bn(t.buy)}টা কেনা` : ''}।` +
+      `${rows.length > 1 && best ? ` সবচেয়ে ভালো: ${best.campaign}।` : ''} ${check}${adLines.length ? ` অ্যাড: ${adLines.join(' · ')}।` : ''}`.trim());
   }
-  const t = rows.reduce((s, x) => ({ spend: s.spend + x.spend, reach: s.reach + x.reach, clicks: s.clicks + x.clicks, imp: s.imp + x.impressions, msg: s.msg + x.messages, buy: s.buy + x.purchases }), { spend: 0, reach: 0, clicks: 0, imp: 0, msg: 0, buy: 0 });
-  const ctr = t.imp ? (t.clicks / t.imp) * 100 : 0;
-  const perMsg = t.msg ? t.spend / t.msg : 0;
-  const best = [...rows].sort((x, y) => (y.messages + y.purchases * 3) - (x.messages + x.purchases * 3))[0];
-  const check = ctr && ctr < 1 ? 'CTR ১%-এর কম, ছবি / প্রথম লাইন আরও আকর্ষণীয় করলে ভালো হবে।' : ctr >= 2 ? 'CTR ভালো আছে।' : '';
-  return `${when} বিজ্ঞাপনে ${bn(t.spend, 2)} খরচ হয়েছে · ${bn(t.reach)} জন দেখেছে · ${bn(t.clicks)} ক্লিক (CTR ${bn(ctr, 2)}%)` +
-    `${t.msg ? ` · ${bn(t.msg)}টা মেসেজ (প্রতি মেসেজে ${bn(perMsg, 2)})` : ''}${t.buy ? ` · ${bn(t.buy)}টা কেনা` : ''}।` +
-    `${rows.length > 1 && best ? ` সবচেয়ে ভালো চলছে: ${best.campaign}।` : ''} ${check}`.trim();
+  return parts.join('\n');
 }

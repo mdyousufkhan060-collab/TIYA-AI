@@ -594,3 +594,6 @@ Each feature lives in its own file, so changing one never breaks another.
 - src/components/workspace/NewVideoAd.tsx inside MetaAdsBox (TRACKING & PIXELS › META BUSINESS & ADS, under CONNECT ADS; no new bar).
 - src/lib/adVoice.ts + one hook in tiyaNavigation.ts: "একটা অ্যাড চালাও" opens it; PC video found by ROSE (recent_files + upload_file).
 - Same ad account only; payment / phone never touched (fix link + box); other ads never changed. fb-page SCOPES + ads_management.
+
+## FULL AD ANALYSIS (owner, Dec 5 2026 9:40 PM) — LOCKED
+- fb-page ads_report reads EVERY connected ad account (campaign results + each ad's state / review reason); adsIntent.ts speaks it in Bangla per account; MetaAdsBox shows each account + its ads. meta-ads knowledge file: how ROSE analyses.
