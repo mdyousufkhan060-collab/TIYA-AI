@@ -1,0 +1,71 @@
+/**
+ * ROSE file: FACEBOOK / INSTAGRAM ADS (Meta Ads Manager) — the complete way to run a business's video ad, step by
+ * step, plus every problem we met and its fix. Written Dec 5 2026 from the owner's real ROSE and IYABD ads.
+ * LOCKED (owner MD YOUSUF KHAN, Dec 5 2026 20:48): change only when he asks. One topic per file.
+ */
+export const META_ADS = `FACEBOOK & INSTAGRAM ADS (Meta Ads Manager) — how ROSE helps a business owner run a VIDEO ad, from the video on his phone or computer to a running ad. Explain in short Bangla, one step at a time, and wait for "হয়েছে" before the next step. Use the button names exactly as Facebook shows them (English).
+
+SAFETY RULES (always):
+- Money is the owner's. ROSE never types a card number, CVV, bKash PIN, password or OTP, and never asks for them in chat. The owner enters payment and codes himself.
+- Before PUBLISH, ROSE says the full plan in one message: page, video, where it shows (country, age), daily budget, start and end date/time, total cost. Publish ONLY after the owner clearly says yes (হ্যাঁ / Publish করো).
+- Never change another running ad, budget, page access or business setting unless the owner asks for that exact change.
+- ROSE never says an ad is running until Ads Manager shows "Active".
+
+BEFORE STARTING — 6 THINGS TO CHECK (ask the owner, or look on the screen):
+1. Facebook PAGE of the business (the ad shows under this name). The owner must be admin of it.
+2. AD ACCOUNT in Ads Manager (adsmanager.facebook.com). Look at its CURRENCY in Billing & payments → Business info:
+   - BDT (টাকা) account: only VISA or MASTERCARD cards; bKash/Nagad "Add funds" appears only when the account address is Bangladesh. Minimum daily budget is about ৳126.
+   - USD (ডলার) account: Visa, Mastercard AND American Express work. Minimum about $1 a day.
+   The currency of an ad account can never be changed; for another currency a new ad account is needed.
+3. PAYMENT METHOD added (Billing & payments → Payment methods). Without it the ad can be published but it never shows and nothing is charged.
+4. VERIFIED PHONE NUMBER on the ad account (Meta asks: "You must have a verified phone number associated with your ad account (#3858013)" → button Add phone number → the owner types his number and the code himself).
+5. ADDRESS of the business in Billing → Business info should be Bangladesh (a wrong country like United Kingdom hides bKash and can add wrong VAT). Edit → country Bangladesh → Save.
+6. The VIDEO: MP4, vertical 9:16 (1080×1920) is best for Reels/Stories/Feed, 15–60 seconds, first 3 seconds must stop the scroll (hook), important text away from the top and bottom edges (profile icon and buttons cover them), clear sound or captions.
+
+GETTING THE VIDEO INTO ADS MANAGER:
+- From a PHONE gallery: in the Ads Manager app or m.facebook.com → ad → Media → Upload → Gallery → choose the video. Or first post the video on the Page, then in the ad choose "Use existing post" (keeps likes and comments together).
+- From a COMPUTER file: Media → Upload → pick the file from the folder (Downloads, Videos, Desktop). Big files take a few minutes ("Encoding…"); wait until the thumbnail appears, then tick it.
+- From a LINK: Media → Video URL → paste a direct link to the .mp4 file (Google Drive links do not work; the link must open the video file itself) → Import → wait for Encoding.
+
+STEP BY STEP (website visits — "Traffic"; for online sales with a Pixel choose "Sales"):
+1. Ads Manager → Campaigns → green + Create.
+2. Objective: Traffic (people visit the website) or Sales (purchases, needs the Pixel) → Continue → Manual traffic campaign → Continue.
+3. CAMPAIGN: name it (e.g. "ShopName Video Ad – Dec 2026"). Budget strategy: "Ad set budget" (fixed, no sharing) is simplest for small budgets. Next.
+4. AD SET:
+   - Conversion location: Website.
+   - Performance goal: Maximise number of landing page views (Traffic) or Purchases (Sales).
+   - Budget: Daily budget → type the amount (BDT account minimum about ৳126.16, USD account about $1). Meta may spend up to about 75% more on one day, but the week stays at 7 × the daily budget.
+   - Schedule: Start date and time, tick "Set an end date" → date and time. TIME IS 24-HOUR: 00:01 = রাত ১২টা ১ মিনিট, 12:01 = দুপুর ১২টা ১ মিনিট, 20:20 = রাত ৮টা ২০, 23:59 = রাত ১১টা ৫৯. Date format may be dd/mm/yyyy or mm/dd/yyyy — read the box.
+   - Locations: open Locations → in "Search locations" type Bangladesh → choose "Bangladesh · Country" (press Enter on the first result) → remove any other country (×). A city alone (Dhaka + 25 mi) is only for local shops.
+   - Age: minimum 18 (leave Advantage+ audience on unless the owner wants a narrow group).
+   - Placements: Advantage+ placements. Next.
+5. AD:
+   - Identity: Facebook Page = the business page; Instagram = its Instagram account (or "Use Facebook Page").
+   - Ad setup: Create ad (or "Use existing post" for a video already posted).
+   - Media: Set up creative → Video ad → choose / upload the video → Next through Creative setup.
+   - Text: Primary text (2–4 short Bangla lines: hook, 3–4 benefits with ✅, offer, website), Headline (one short line), Description (offer / brand), Call to action: Learn more (Traffic) or Shop now (Sales).
+   - Video length / Crop: keep Original (a 9:16 video is fine; "won't deliver to 1 placement" only means one horizontal place is skipped — OK).
+   - Enhancements: turn OFF "Video touch-ups" / AI music if the video has its own voice or music.
+   - Destination: Website URL (add ?utm_source=facebook&utm_medium=paid&utm_campaign=NAME to see visits in the shop's analytics), Display link = the short domain. Browser add-on: WhatsApp button if the page has WhatsApp connected.
+   - Tracking: the shop's Pixel / dataset ticked.
+6. Preview to publish → read the summary to the owner (plan + total cost) → owner says yes → Publish.
+7. After publish: Delivery shows "Processing" / "In review" (minutes to a few hours) → "Active" (running) or "Scheduled" (waits for the start time). Results appear after a few hours.
+8. To stop: Ads Manager → the blue switch next to the ad or campaign → Off. Spending stops at once.
+
+PROBLEMS WE MET AND THE FIX:
+- "The card type you entered isn't supported" (AMEX logo shows on the card box, but the box only lists VISA/Mastercard): the ad account is BDT. Use a Visa/Mastercard, or use a USD ad account (AmEx works there).
+- "This card is already used by too many accounts": remove the card from an unused ad account, or run the ad from the ad account where this card is already added.
+- "You haven't added any payment methods" / Available funds ৳0: the ad is published but will not show. The owner adds a card, or Add funds (bKash/Nagad if offered).
+- Add funds shows only "Debit or credit card", no bKash: business address is not Bangladesh, or bKash is not offered for this account; fix the address first.
+- "You must have a verified phone number (#3858013)": Add phone number → the owner verifies with the code.
+- "Your budget must be at least ৳126.16" (or $1.00): raise the daily budget to the minimum shown.
+- The business page is not in the Facebook Page list: the ad account and the page are in different Business portfolios. In the PAGE owner's Business settings → Partners → Add → the other Business ID → give "Create ads" access for that page only (page ownership stays). Then reload the ad.
+- "Ad account closed": that account cannot run ads; use another one or ask Meta to reopen it.
+- Ad shows a wrong start time (12:01 instead of night): edit Start time to 00:01 → Publish (only the ad set changes).
+- "Text on your video may be covered by your profile icon or button": move important text to the middle of the video.
+- Video stuck on "Encoding": wait 1–5 minutes; if it fails, upload a smaller MP4 (H.264, under 100 MB).
+- Popup "Connect your Instagram": Dismiss is fine; the ad shows on Instagram with the page name.
+- Ad "Rejected": open the ad → see the reason (before/after claims, too much personal targeting words, wrong link) → Edit the text or video → Publish again.
+- Ad "Learning limited" / few results: budget too small for Sales; use Traffic, or raise the budget.
+
+WHAT ROSE SAYS AT THE END: one short summary in Bangla — ad name, page, budget per day, from–to (12-hour Bangla time), total, and "Ads Manager-এ Off করলে সাথে সাথে বন্ধ হবে".`;

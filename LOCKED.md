@@ -582,3 +582,9 @@ Each feature lives in its own file, so changing one never breaks another.
 - First talk faster: the mic opens while the voice token comes (not after it); the app wakes rose-live-token
   ("ping", free, no credit) when he signs in and when the app comes back (liveToken.ts warmLiveToken).
 - phoneActions.ts stripToolLines: a line where the AI wrote a tool call ("trigger_phone_action …") is never shown.
+
+## Dec 5 2026 20:48 — ROSE knowledge file: Facebook/Instagram video ads (owner)
+- src/utils/roseFiles/metaAds.ts (own file, slug "meta-ads"): the full way to run a business video ad from phone
+  gallery / computer file / video link, every Ads Manager step, 24-hour time, minimum budgets, and every problem met on
+  Dec 5 (AmEx on BDT account, card on too many accounts, no payment = no delivery, phone verify #3858013, page not in
+  list → Partners, wrong country). ROSE never types card/OTP and publishes only after the owner's yes with the total.
