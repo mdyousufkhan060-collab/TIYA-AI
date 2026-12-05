@@ -1,0 +1,25 @@
+# Dec 5 2026 (owner): collects real myrosebd.com screenshots + ROSE's voice lines for the ad video (branch ad-assets)
+name: ad-assets
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+          cp $GITHUB_WORKSPACE/scripts/ad-capture.mjs /tmp/pw/ && cd /tmp/pw && node ad-capture.mjs
+      - run: |
+          mkdir -p /tmp/pw/out/voice
+          for i in 1 2 3 4 5 6 7; do curl -sfL -o /tmp/pw/out/voice/$i.wav "https://ukgwipazzjstjkdfaozg.supabase.co/storage/v1/object/public/guide/ad1/$i.wav" || echo "no $i"; done
+          ls -la /tmp/pw/out/voice
+      - run: |
+          cd /tmp/pw/out
+          git init -q && git checkout -q -b ad-assets
+          git config user.name "rose-bot" && git config user.email "bot@myrosebd.com"
+          git add -A && git commit -qm "ad assets $(date -u +%H:%M)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ad-assets
