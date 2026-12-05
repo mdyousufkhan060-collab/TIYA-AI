@@ -62,11 +62,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   cameraOn = false,
   onToggleCamera,
 }) => {
-  const isVoiceOn =
-    voiceState === 'connecting' ||
-    voiceState === 'listening' ||
-    voiceState === 'thinking' ||
-    voiceState === 'speaking';
   const isSpeaking = voiceState === 'speaking';
   const hasKey = Boolean(settings.apiKey.trim());
   const assistantTitle = (settings.assistantName.trim() || 'ROSE').toUpperCase();
@@ -232,10 +227,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
       </div>
 
-      {/* Bottom bar fixed to the screen bottom: CHAT · HISTORY · (voice) · TOOLS · SETTINGS */}
+      {/* Bottom bar fixed to the screen bottom: HOME · CHAT · HISTORY · TOOLS · SETTINGS (Dec 5 2026) */}
       <TiyaNeonNav
-        isVoiceOn={isVoiceOn}
-        onToggleVoice={onToggleVoice}
         onOpenChat={onOpenChat}
         onOpenChatHistory={onOpenChatHistory}
         onOpenTools={onOpenTools}

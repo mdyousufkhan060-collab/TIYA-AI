@@ -548,3 +548,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - Live voice: instant phone jobs (song, app, search) answer the tool with "done" — if ROSE already said her line this turn she stays quiet, else one short line. Calls/messages still wait for YES (clientApi.ts). Fixes "এক কথা দুইবার বলে".
 - Dialects (roseFiles/dialects): Chattogram, Sylhet, Noakhali, Barishal got SOUND RULES, ENDINGS, more real words and sentences; index.ts tells ROSE to think like a native speaker (2–3 dialect words per sentence), not শুদ্ধ with a few swaps.
 - Dec 4 2026 23:47 (owner): CATEGORIES page product cards keep the home card's shape (picture 9:10, smaller words, one-line button) in every shop (catsplit.js?v=2).
+- Dec 5 2026 8:30 (owner OK, mockup): phone bottom bar = HOME · CHAT · HISTORY · TOOLS · SETTINGS (TiyaNeonNav.tsx); big round voice button removed from the bar; CHAT's top-left HOME button moved into the bar (kept on PC, which has no bottom bar).

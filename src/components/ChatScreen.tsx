@@ -228,14 +228,12 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       {/* Top row: HOME · ROSE · clear */}
       <header className="relative z-20 grid shrink-0 grid-cols-[auto_1fr_auto] items-center gap-2 px-3 pt-[env(safe-area-inset-top)] [min-height:calc(3.5rem+env(safe-area-inset-top))]">
         <div className="flex justify-start">
-          <button
-            type="button"
-            onClick={onOpenHome}
-            aria-label="Home"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0A1428]/70 text-cyan-100 ring-1 ring-cyan-300/40 backdrop-blur-sm active:scale-95"
-          >
-            <Home className="h-[18px] w-[18px]" />
-          </button>
+          {/* Dec 5 2026 (owner OK): HOME moved to the bottom bar; on PC it stays here (no bottom bar there) */}
+          {pcMode ? (
+            <button type="button" onClick={onOpenHome} aria-label="Home" className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0A1428]/70 text-cyan-100 ring-1 ring-cyan-300/40 backdrop-blur-sm active:scale-95">
+              <Home className="h-[18px] w-[18px]" />
+            </button>
+          ) : <span className="h-9 w-9" aria-hidden="true" />}
         </div>
         {/* LOCKED (owner, Nov 30): ROSE's name + REPLY STYLE signs right of it (ReplyStylePill.tsx) */}
         <div className="flex min-w-0 items-center justify-center gap-2">
@@ -491,8 +489,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       {/* Same bottom bar as HOME, fixed to the screen bottom (not on PC — the left menu does this) */}
       {!pcMode && <TiyaNeonNav
         active="chat"
-        isVoiceOn={isVoiceOn}
-        onToggleVoice={onToggleVoice}
+        onOpenHome={onOpenHome}
         onOpenChat={() => undefined}
         onOpenChatHistory={onOpenChatHistory}
         onOpenTools={onOpenTools}
