@@ -12,7 +12,7 @@ jobs:
         with: { node-version: 20 }
       - run: |
           mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
-          cp $GITHUB_WORKSPACE/scripts/ad-capture.mjs /tmp/pw/ && cd /tmp/pw && node ad-capture.mjs
+          cp $GITHUB_WORKSPACE/scripts/ad-capture*.mjs /tmp/pw/ && cd /tmp/pw && node ad-capture2.mjs
       - run: |
           mkdir -p /tmp/pw/out/voice
           for i in 1 2 3 4 5 6 7; do curl -sfL -o /tmp/pw/out/voice/$i.wav "https://ukgwipazzjstjkdfaozg.supabase.co/storage/v1/object/public/guide/ad1/$i.wav" || echo "no $i"; done
