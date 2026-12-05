@@ -48,6 +48,7 @@ export async function runPcFiles(task: string, confirmed = false): Promise<Out> 
     const r = await pcStep(type, payload, confirmed);
     if (!r) return { ok: false, result: 'পিসিতে ROSE চালু নেই।' };
     if (r.result?.needs_yes) return { ok: false, needs_yes: true, question: r.text };
+    if (r.status !== 'done' && /এখনো জানে না/.test(r.text)) return { ok: false, result: 'এই কাজটা পিসির ROSE-এর নতুন আপডেট (Microsoft Store, 1.6.2.0) এলে চালু হবে।' };
     if (r.status !== 'done') {
       const opts = r.result?.options as string[] | undefined;
       return { ok: false, result: opts ? `${r.text} ${opts.map((o, n) => `${n + 1}. ${o}`).join(', ')}` : r.text };

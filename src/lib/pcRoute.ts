@@ -163,6 +163,8 @@ async function routePcInner(message: string): Promise<string | null> {
     if (r?.needs_yes) { pending = { cmd: m, single: Boolean(single && !MULTI.test(m)), at: Date.now() }; return String(r?.question || '').trim() || (single?.type === 'shutdown' ? 'পিসি বন্ধ করে দেব? হ্যাঁ বললে ৩০ সেকেন্ড পর বন্ধ হবে।' : single?.type === 'restart' ? 'পিসি রিস্টার্ট করব? হ্যাঁ বললে ৩০ সেকেন্ড পর হবে।' : `পিসিতে এটা করব? ("${m}") — হ্যাঁ বললে করে দেব।`); }
     const said = String(r?.result || r?.question || '').trim();
     if (r?.ok) return said && said !== 'sent' ? `${said} ✅` : 'পিসিতে করে দিয়েছি ✅';
+    // Dec 5 2026: an older PC app does not know a new job yet → say so plainly
+    if (/এখনো জানে না/.test(said)) return 'এই কাজটা পিসির ROSE-এর নতুন আপডেট (Microsoft Store, 1.6.2.0) এলে চালু হবে।';
     return said ? `পিসিতে কাজটা হয়নি: ${said}` : 'পিসিতে কাজটা করতে পারিনি, ROSE অ্যাপ চালু আছে কিনা দেখো।';
   } catch {
     return null;
