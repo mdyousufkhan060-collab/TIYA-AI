@@ -323,8 +323,9 @@ export function useTiyaLiveVoice({
       mediaStreamRef.current = stream;
       noteEcho(stream);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
+      const msg = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
       const classified = classifyGeminiError(msg);
+      appendErrorLog('voice', 'Mic did not open', msg); // Dec 5 2026 18:20: the PC orb said only TAP TO TRY AGAIN
       setErrorLabel(classified.label);
       setErrorDetail(classified.detail);
       setVoiceState('error');
