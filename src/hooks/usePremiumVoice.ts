@@ -31,6 +31,7 @@ import { buildPcAgentTool, runPcAgent } from '../lib/pcAgent';
 import { inAppSearch } from '../lib/currentApp';
 import { buildPhoneAgentTool, runPhoneAgent } from '../lib/phoneAgent';
 import { routePcMessage } from '../lib/pcRoute';
+import { isDocJob } from '../lib/pcDocs';
 import { detectDigestAsk, digestAnswer } from '../lib/digestIntent';
 import { ownKeys, warmOwnTts } from '../lib/ownKeyVoice';
 import { withDayMarks } from '../lib/dayMarks';
@@ -229,6 +230,7 @@ export function usePremiumVoice(opts: Options) {
   optsRef.current = opts;
   const activeRef = useRef(false);
   const recRef = useRef<any>(null);
+  const speakLineRef = useRef<((line: string) => Promise<void>) | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   // Nov 30 (owner): goes up each time he cuts in, so the rest of a long reply is not played after he spoke
   const cutRef = useRef(0);
@@ -405,6 +407,8 @@ export function usePremiumVoice(opts: Options) {
       // 🔒 Dec 2 2026 22:34 (owner): in the ROSE Windows app (or "পিসিতে…") a PC job runs FIRST, then ROSE says the real
       // result in her own words — she never says "opened" when nothing ran (pcRoute.ts)
       if (!note && !web) {
+        // Dec 5 2026 (owner): a long PC job (CV, letter, bill) — ROSE says at once that she is on it, then the result
+        if (/পিসি|কম্পিউটার|ল্যাপটপ|\bpc\b/i.test(input) && isDocJob(input)) void speakLineRef.current?.('ঠিক আছে, লিখছি। একটু সময় লাগবে।');
         const pcSaid = await routePcMessage(input);
         if (pcSaid) { await runTurn(`pc job "${input}" was run on his computer → ${pcSaid}. Say this real result in one short line.`, true); return; }
       }
@@ -709,6 +713,7 @@ export function usePremiumVoice(opts: Options) {
       }
     }
   }, []);
+  speakLineRef.current = speakLine;
 
   const speakLineInner = async (raw: string) => {
     const o = optsRef.current;
