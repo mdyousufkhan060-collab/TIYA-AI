@@ -75,7 +75,7 @@ const SEARCH_SITES: Record<string, { label: string; url: (q: string) => string }
   tiktok: { label: 'TikTok', url: (q) => `https://www.tiktok.com/search?q=${q}` },
   instagram: { label: 'Instagram', url: (q) => `https://www.instagram.com/explore/search/keyword/?q=${q}` },
   messenger: { label: 'Messenger', url: () => 'https://www.messenger.com/' },
-  directions: { label: 'Google Maps directions', url: (q) => `https://www.google.com/maps/dir/?api=1&destination=${q}` },
+  directions: { label: 'Google Maps directions', url: (q) => `https://www.google.com/maps/dir/?api=1&destination=${q}&dir_action=navigate` }, // Dec 5 2026: live turn-by-turn from where he is
   flights: { label: 'Google Flights', url: (q) => `https://www.google.com/travel/flights?q=${q}` },
   hotels: { label: 'Google Hotels', url: (q) => `https://www.google.com/travel/hotels?q=${q}` },
   store: { label: 'ROSE Store Builder', url: (q) => `https://www.myrosebd.com/start?d=${storeDesign(q)}` },
