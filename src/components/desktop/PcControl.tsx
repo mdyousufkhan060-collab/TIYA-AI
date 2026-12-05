@@ -8,6 +8,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { AppWindow, Camera, Folder, Keyboard, Power, Send, Volume2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { parsePcCommand, type PcCmd } from './pcCommands';
+import { PcControlBars } from './PcControlBars';
 
 type Device = { id: string; name: string | null; os: string | null; paired: boolean; status: string; last_seen: string | null; pair_code: string | null; pair_code_expires: string | null };
 type Cmd = { id: string; type: string; status: string; result_text: string | null; created_at: string };
@@ -114,10 +115,13 @@ export const PcControlPage: React.FC<{ userId: string; embedded?: boolean }> = (
         </div>
       </div>
 
+      {/* Dec 5 2026 (owner OK "ক"): 01 SEND TO PC · 02 GET FROM PC · 03 PC SCREEN · 04 SYSTEM (PcControlBars.tsx) */}
+      <PcControlBars isOn={isOn} />
+
       {/* safety */}
       <div className="mt-7 rounded-2xl border-2 border-red-300 bg-red-900 px-7 py-5 text-[19px] leading-relaxed">
         <p className="text-[24px] font-bold">Safety</p>
-        Shutdown · Restart · অ্যাপ বন্ধ → ROSE আগে আপনার "হ্যাঁ" চায়। ব্যাংক ও পাসওয়ার্ডের অ্যাপে ROSE হাত দেয় না। ফাইল কখনো মোছে না।
+        Shutdown · Restart · অ্যাপ বন্ধ → ROSE আগে আপনার "হ্যাঁ" চায়। ব্যাংক ও পাসওয়ার্ডের অ্যাপে ROSE হাত দেয় না। ফাইল কখনো মোছে না। পিসিতে পাঠানো ফাইল আগের কোনো ফাইলের উপরে বসে না।
       </div>
 
       {/* command box */}

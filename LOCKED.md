@@ -562,3 +562,4 @@ Each feature lives in its own file, so changing one never breaks another.
 
 - desktop/src-tauri/src/awake.rs (Dec 5 2026, LOCKED): PC on charger stays awake while ROSE runs; battery = normal sleep.
 - desktop/src-tauri/src/system.rs (Dec 5 2026, LOCKED): lock/sleep (YES), brightness, battery, Wi-Fi/Bluetooth page, window max/min/desktop/tab; parser lines in pcCommands.ts.
+- src/components/desktop/PcControlBars.tsx + desktop/src-tauri/src/transfer.rs (Dec 5 2026, LOCKED): PC CONTROL 01 SEND TO PC · 02 GET FROM PC · 03 PC SCREEN · 04 SYSTEM; storage bucket pc-transfer (private, 50 MB, own folder).
