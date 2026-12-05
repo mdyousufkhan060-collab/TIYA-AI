@@ -1,4 +1,17 @@
 # ROSE · কালকের কাজের তালিকা (Dec 5 2026) — লেখা হয়েছে Dec 4 রাত ১২টায়
+## Dec 5 2026 13:15 — full PC control ideas (waiting for owner's pick; UI ones need a mockup first)
+- THINKPAD is paired to Imtiaz's account; move to owner's account only after his YES (or he pairs from his account)
+- ROSE starts by itself when Windows starts + keeps the PC awake while ROSE runs (fixes "Helper off")
+- Wake the PC from the phone (Wake-on-LAN)
+- Lock PC / sleep (YES first), brightness, Wi-Fi/Bluetooth on-off
+- Window control: switch, minimize, maximize, close tab
+- Phone ↔ PC: send text/link/photo/file both ways, copy on phone → paste on PC
+- Live PC screen on phone (view only), battery/charge status
+- Open a file by its name, recent downloads, print a file (YES first)
+- Install an app with winget (YES first)
+- Reminders/alarms shown on the PC; daily morning routine (open mail, news, shop orders)
+- Faster simple commands: open/close/volume go straight to the PC without the AI step
+
 
 ## ১. দোকান মালিকের অর্ডার আর রিপোর্ট: জিমেইল + WhatsApp (শুরু করা)
 - আজ রাত ১০:৩৪-এ iyabd-র অর্ডারের মেইল ইমতিয়াজের জিমেইলে পাঠানো হয়েছে, কোনো error নেই → আগে Spam / Promotions দেখা।
