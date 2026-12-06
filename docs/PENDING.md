@@ -268,3 +268,5 @@ C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO 
 
 - ✅ Dec 6 21:12: ROSE clean-up by chat/voice (adminCleanup.ts + 5 knowledge files). Test on PC after deploy: "কিছু জমে আছে কিনা দেখো" → report → "হ্যাঁ".
 - Dec 6 21:37: ROSE for Windows 1.7.0 build (right-click, drag, hover, zoom-read, clipboard) → owner installs / Store submit only after his YES.
+- ✅ Dec 6 2026 23:00: ROSE 1.7.0.0 submitted to Microsoft Store (Submission 4, owner YES) — "Update in certification" (1–3 days). Then PC test: drag / right-click / read / STOP.
+- Android ROSE 37 (AppUpdater fix) written to F:\ROSE Studio\ROSE-Android-New — owner builds signed APK, then rose-37.apk + beta 37.
