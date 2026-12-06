@@ -1,6 +1,7 @@
 # Google Play — ROSE (MY ROSE BD) · প্রস্তুতি (আপডেট Dec 6 2026 01:30)
 
 ## যা তৈরি আছে ✅
+- Dec 6 2026 09:54: ROSE 35 Play AAB তৈরি — F:\ROSE Studio\ROSE-Android-New\app\play\release\app-play-release.aab (২৪ MB) · সাইটের APK rose-35.apk চালু
 - অ্যাপ: com.myrosebd.rose · versionCode 34 · targetSdk 37 (Play-এর নিয়ম: নতুন অ্যাপ API 36+ — ঠিক আছে)
 - দুই সংস্করণ: "web" (myrosebd.com APK) আর "play" (Play-এর জন্য: self-update আর exact-alarm সরানো)
 - সাইন করার চাবি: F:\ROSE Studio\rose-key.jks (alias rose) — পাসওয়ার্ড শুধু মালিকের কাছে
