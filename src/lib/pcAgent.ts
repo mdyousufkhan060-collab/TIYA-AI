@@ -163,6 +163,7 @@ export async function openInChrome(url: string): Promise<boolean> {
     const els0 = (Array.isArray(s0.result?.elements) ? s0.result.elements : []) as Array<{ i: number; type: string; name: string; value?: string }>;
     const pk = profilePicker(String(s0.result?.title || ''), els0);
     if (pk) { await run(uid, pc.id, { type: 'click', payload: { i: pk[0].i } }); await new Promise((w) => setTimeout(w, 2500)); } // 10:27 owner: first Gmail
+    await run(uid, pc.id, { type: 'focus_app', payload: { name: 'chrome' } }); // 12:52: never type into ROSE's own box
     await run(uid, pc.id, { type: 'key', payload: { keys: '^l' } });
     const r = await run(uid, pc.id, { type: 'type_into', payload: { i: -1, text: url, enter: true } });
     return r.status === 'done';
@@ -240,6 +241,7 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
         const vid = q ? await ytVideo(q) : null;
         if (vid) {
           ytPlay = async () => {
+            await run(uid, pc.id, { type: 'focus_app', payload: { name: 'chrome' } }); // 12:52: never type into ROSE's own box
             await run(uid, pc.id, { type: 'key', payload: { keys: '^l' } });
             const r = await run(uid, pc.id, { type: 'type_into', payload: { i: -1, text: `https://www.youtube.com/watch?v=${vid}`, enter: true } });
             return r.status === 'done' ? { ok: true, result: `YouTube-এ "${q}" চালু করেছি (Chrome)।`, instruction: 'Say in one short Bengali line that it is playing in Chrome.' } : null;
@@ -325,6 +327,9 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
         continue;
       }
       const job = map[a.do];
+      // Dec 6 2026 12:52 (owner PC test: a Google link landed in ROSE's own message box): typing "into whatever is in
+      // front" while working in Chrome brings Chrome to the front first
+      if (inChrome && a.do === 'type' && (a.i === undefined || a.i === -1)) await run(uid, pc.id, { type: 'focus_app', payload: { name: 'chrome' } });
       if (!job) return { ok: false, steps: done, instruction: 'Say ROSE got stuck on the PC.' };
       job.yes = yes;
       const r = await run(uid, pc.id, job);
