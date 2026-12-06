@@ -1,5 +1,7 @@
 # ROSE · কালকের কাজের তালিকা (Dec 6 2026) — লেখা Dec 6 রাত ১:৩০
 
+- [ ] PC app next update: bubble window 230x300 → ~90x90 (empty clear area around the bubble; main.rs)
+
 ## ১. Google Play (মূল কাজ) — পুরো ধাপ: docs/play-store.md
 - Play Console Personal অ্যাকাউন্ট ($২৫, পরিচয় যাচাই — মালিক) → playRelease AAB → স্টোরের পাতা, Data safety, অনুমতির ঘোষণা → Closed test (১২+ টেস্টার × ১৪ দিন)
 - সিদ্ধান্ত লাগবে: Play সংস্করণে ছবি/ভিডিও পড়ার অনুমতি রাখব কিনা

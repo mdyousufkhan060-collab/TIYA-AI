@@ -612,3 +612,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - Dec 6 2026 01:40 — MY VOICE (owner OK): Settings › Voice & language › 11 MY VOICE (MyVoicePage.tsx) + src/lib/voiceLock.ts + public/models/speaker.onnx (WeSpeaker ResNet34). Voice print on the device only; ONLY MY VOICE gates premium voice (usePremiumVoice) and live voice (clientApi, reply held until checked). Normal 0.45. LOCKED.
 
 - Dec 6 2026 10:10 (owner PC test): pcWake.garbled() — broken Bengali words run no tool; PC song orders play straight in Chrome (pcAgent ytQuery/ytVideo/openInChrome); App.tsx YouTube path on the PC app uses Chrome, never Edge. LOCKED.
+- Dec 6 2026 10:12 (owner): PC bubble text menu removed; tap = back to ROSE (public/pc-bubble.html). LOCKED.
