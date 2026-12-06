@@ -961,6 +961,17 @@ export default function App() {
     return () => window.removeEventListener('rose-camera', on);
   }, []);
 
+  // Dec 6 2026 (owner): a voice review is ALSO written in the chat (dailyReview.ts "rose-chat-note"), so it is there
+  // even when he turns the voice off before ROSE speaks
+  useEffect(() => {
+    const on = (e: Event) => {
+      const text = String((e as CustomEvent).detail?.text || '').trim();
+      if (text) updateMessages((prev) => [...prev, { id: makeId(), role: 'assistant', text, timestamp: Date.now(), source: 'chat' }]);
+    };
+    window.addEventListener('rose-chat-note', on);
+    return () => window.removeEventListener('rose-chat-note', on);
+  }, [updateMessages]);
+
   // "camera on / off" by voice or chat turns the camera on or off
   const cameraCmdHandledRef = useRef<string>('');
   useEffect(() => {

@@ -72,14 +72,28 @@ async function adsPart(ok: string[], warn: string[]): Promise<string[]> {
   return out;
 }
 
+let last: { at: number; ctx: string; text: string } | null = null;
+
 /** the review method + the real data + the points worked out in code, as one system message (under 12k) */
 export async function reviewContext(): Promise<string> {
+  return (await reviewData()).ctx;
+}
+
+/** Dec 6 2026 (owner: "ভয়েস বন্ধ করলেও যেন লেখা দিয়ে জানিয়ে দেয়"): the same review as plain text, made in code (no AI),
+ *  so the chat always gets it in writing — even when the voice is turned off before ROSE speaks. */
+export async function reviewData(): Promise<{ ctx: string; text: string }> {
+  if (last && Date.now() - last.at < 20000) return last; // the voice and the chat asking at once share one read
   const { data: u } = await supabase.auth.getUser();
   const uid = u?.user?.id;
-  if (!uid) return '';
+  if (!uid) return { ctx: '', text: '' };
   const ok: string[] = [], warn: string[] = [];
   const [shops, ads] = await Promise.all([shopsPart(uid, ok, warn).catch(() => ['SHOPS: no data']), adsPart(ok, warn).catch(() => ['ADS: no data'])]);
-  return [
+  const text = [
+    `আজকের রিভিউ: ${warn.length ? `${warn.length}টা জিনিসে আপনার হাত লাগবে।` : 'জরুরি কোনো সমস্যা নেই।'}`,
+    ...warn.map((w) => `⚠️ ${w}`),
+    ...ok.map((w) => `✅ ${w}`),
+  ].join('\n');
+  const ctx = [
     DAILY_REVIEW,
     'REAL DATA (read just now):',
     ...shops,
@@ -89,4 +103,12 @@ export async function reviewContext(): Promise<string> {
     ...ok.map((w) => `✅ ${w}`),
     warn.length ? '' : '✅ কোনো জরুরি সমস্যা নেই',
   ].filter(Boolean).join('\n').slice(0, 11800);
+  last = { at: Date.now(), ctx, text };
+  return last;
+}
+
+/** puts the written review into ROSE's chat (App.tsx listens for "rose-chat-note") */
+export function postReviewText(text: string): void {
+  if (!text) return;
+  try { window.dispatchEvent(new CustomEvent('rose-chat-note', { detail: { text } })); } catch { /* ignore */ }
 }

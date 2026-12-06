@@ -35,7 +35,7 @@ import { buildSaveItemTool, runSaveItem } from './saveItemTool';
 import { buildShopTool, runShopTool } from './shopTool';
 import { detectShopAsk, detectStoreOpen, shopPlainLine } from './shopIntent';
 import { detectAdsAsk, adsAnswer } from './adsIntent';
-import { isReviewAsk, reviewContext } from './dailyReview'; // Dec 6 2026: daily business review
+import { isReviewAsk, reviewContext, reviewData, postReviewText } from './dailyReview'; // Dec 6 2026: daily business review
 import { getTiyaMode } from '../utils/modeContext';
 import { staffTurn } from './staffIntent';
 import { detectDigestAsk, digestAnswer } from './digestIntent';
@@ -1479,7 +1479,8 @@ export class LocalLiveSocket {
       // Dec 6 2026 00:45 (owner): "অ্যাডের কী অবস্থা" in LIVE voice → the real Facebook ad report is read out (adsIntent.ts)
       // Dec 6 2026 (owner): "সব চেক করো / রিভিউ দাও" in LIVE voice → real orders + ads, said with the review method
       if (heard && isReviewAsk(heard) && !['personal', 'student'].includes(String(getTiyaMode() || ''))) {
-        void reviewContext().then((ctx) => {
+        void reviewData().then(({ ctx, text }) => {
+          postReviewText(text); // always in writing too (voice may be off by now)
           if (ctx && this.session && !this.closedByClient) {
             try { this.session.sendRealtimeInput({ text: `[App result, not his words] ${ctx}\nSay this review now in short, warm spoken Bangla: the ⚠️ items first with their real numbers, 4-6 short sentences, then ask which to do first.` }); } catch { /* ignore */ }
           }
