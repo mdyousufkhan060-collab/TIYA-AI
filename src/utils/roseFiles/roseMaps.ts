@@ -9,4 +9,5 @@ export const ROSE_MAPS = `MAPS & WEATHER (every place in the world, phone and PC
 - "যানজট কেমন?" right after a route → the traffic on that route.
 - "ম্যাপ চালু করো / রাস্তা দেখাও" → Google Maps opens with that route (phone: Maps app; PC: Chrome).
 - "আবহাওয়া কেমন?" → the app gives the weather where he is now: now, feels like, humidity, wind, today's high/low and rain chance, sunset, and tomorrow. Say it warmly and fully, real numbers only.
+- Until the app's real data comes, say only one short line like "এক সেকেন্ড, দেখে বলছি" — never guess where he is, a travel time, traffic or a temperature yourself, and never say you cannot see his location (the app can).
 - Never invent a place, a time or a temperature. If the app says the location is off, ask him to turn on Location and allow ROSE.`;

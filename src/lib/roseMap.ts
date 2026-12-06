@@ -126,8 +126,10 @@ export async function placeName(lat: number, lon: number): Promise<string> {
 }
 
 // ---------- what he asked ----------
-const WHERE = /(আমি|আমরা)?\s*(এখন)?\s*কোথায়\s*(আছি|আছি\?|দাঁড়িয়ে)|আমার\s*(লোকেশন|অবস্থান|জায়গা)|কোন\s*(জায়গায়|এলাকায়)\s*আছি|where\s*am\s*i|my\s*location/i;
-const ROUTE = /(যেতে|যাইতে|যাব|যাবো|যাওয়া|পৌঁছাতে|পৌঁছাবো|পৌছাতে).{0,30}(কতক্ষণ|কতক্ষন|কত\s*সময়|কত\s*টাইম|কত\s*দূর|কতদূর|কিভাবে|কীভাবে|কোন\s*(দিক|রাস্তা|পথ)|রাস্তা|সময়\s*লাগবে|লাগবে)|(কতক্ষণ|কতক্ষন|কত\s*সময়|কত\s*দূর|কতদূর)\s*(লাগবে|লাগে)?.{0,30}(যেতে|যাইতে|পৌঁছাতে)|how\s*(long|far)|distance\s*to|route\s*to|যানজট|জ্যাম|traffic/i;
+// Dec 6 2026 11:27 (owner phone test): "আমি এখন আছি কোথায়?", "মোটরসাইকেল দিয়ে গেলে কতক্ষণ লাগবে?" (no place → the
+// last one), "মিরপুর এক নাম্বারে যানজট কেমন?" all count now
+const WHERE = /(আমি|আমরা).{0,15}(কোথায়|কই|কোন\s*জায়গায়|কোন\s*এলাকায়)\s*(আছি|আছি\?|দাঁড়িয়ে)?\s*[?।]?\s*$|(কোথায়|কই)\s*(আছি)|আমার\s*(লোকেশন|অবস্থান|বর্তমান\s*জায়গা)|where\s*am\s*i|my\s*location/i;
+const ROUTE = /(যেতে|যাইতে|যাব|যাবো|যাওয়া|গেলে|পৌঁছাতে|পৌঁছাবো|পৌছাতে).{0,30}(কতক্ষণ|কতক্ষন|কত\s*সময়|কত\s*টাইম|কত\s*মিনিট|কত\s*ঘণ্টা|কত\s*দূর|কতদূর|কিভাবে|কীভাবে|কোন\s*(দিক|রাস্তা|পথ)|রাস্তা|সময়\s*লাগবে|লাগবে)|(কতক্ষণ|কতক্ষন|কত\s*সময়|কত\s*মিনিট|কত\s*ঘণ্টা|কত\s*দূর|কতদূর)\s*(লাগবে|লাগে)|how\s*(long|far)|distance\s*to|route\s*to|যানজট|জ্যাম|traffic/i;
 const OPEN = /(ম্যাপ|ম্যাপস|map|maps|নেভিগেশন|navigation)\s*(এ|ে)?\s*(চালু|খোল|খুল|ওপেন|open|দেখাও|শুরু|start)|(রাস্তা|রুট|পথ)\s*(দেখাও|দেখিয়ে দাও)|navigate/i;
 const MODE_WORDS: Array<[RegExp, string]> = [
   [/বাসে|বাস\s|bus/i, 'bus'], [/ট্রেনে|ট্রেন|রেলে|train/i, 'train'], [/মোটরসাইকেল|মোটর\s*সাইকেল|বাইকে|বাইক|bike|motorcycle|পাঠাও|উবার\s*মটো/i, 'bike'],
@@ -139,19 +141,23 @@ export function isMapAsk(m0: string): boolean { const m = String(m0 || '').norma
 export function parseRoute(m: string): { from: string; to: string; mode: string } {
   let mode = '';
   for (const [re, k] of MODE_WORDS) if (re.test(m)) { mode = k; break; }
-  let t = ` ${m} `.replace(/[?？!।,]/g, ' ');
+  let t = ` ${m} `.replace(/[?？!।,]/g, ' ')
+    .replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d)))
+    .replace(/(এক|দুই|তিন|চার|পাঁচ|ছয়|সাত|আট|নয়|দশ|এগারো|বারো)\s*(নাম্বার|নম্বর|নং)(ে|এ)?/g, (_x, w: string) => String(['এক', 'দুই', 'তিন', 'চার', 'পাঁচ', 'ছয়', 'সাত', 'আট', 'নয়', 'দশ', 'এগারো', 'বারো'].indexOf(w) + 1))
+    .replace(/(\d+)\s*(নাম্বার|নম্বর|নং)(ে|এ)?/g, '$1');
   // drop the mode / question words so only the place names stay
-  t = t.replace(/(বাসে|বাস|ট্রেনে|ট্রেন|রেলে|মোটরসাইকেলে|মোটরসাইকেল|বাইকে|বাইক|সিএনজিতে|সিএনজি|অটো\s*রিক্সায়|অটোরিক্সায়|অটোতে|অটো|রিকশায়|রিক্সায়|রিকশা|হেঁটে|হেটে|সাইকেলে|প্লেনে|বিমানে|গাড়িতে|গাড়ি|প্রাইভেট\s*কারে|উবারে|দিয়ে|করে|চড়ে|by\s+\w+)/gi, ' ');
+  t = t.replace(/(বাসে|বাস|ট্রেনে|ট্রেন|রেলে|মোটরসাইকেলে|মোটরসাইকেল|বাইকে|বাইক|সিএনজিতে|সিএনজি|অটো\s*রিক্সায়|অটোরিক্সায়|অটোতে|অটো|রিকশায়|রিক্সায়|রিকশা|হেঁটে|হেটে|সাইকেলে|প্লেনে|বিমানে|গাড়িতে|গাড়ি|প্রাইভেট\s*কারে|উবারে|দিয়ে|দেয়া|দিয়া|নিয়ে|করে|চড়ে|by\s+\w+)/gi, ' ');
   t = t.replace(/(রোজ|আচ্ছা|ওকে|একটু|বলো|বলতো|দেখো|দেখাও|তো|আমাকে|আমি|আমরা|এখান\s*থেকে|এখন|আজকে|আজ)/gi, ' ');
   let from = '';
   const fm = t.match(/(\S+(?:\s+\S+){0,2}?)\s+থেকে\s/);
   if (fm) { from = fm[1].trim(); t = t.replace(fm[0], ' '); }
   let to = '';
-  const tm = t.match(/(\S+(?:\s+\S+){0,3}?)\s+(যেতে|যাইতে|যাব|যাবো|যাওয়া|পৌঁছাতে|পৌছাতে|পর্যন্ত)/);
+  const tm = t.match(/(\S+(?:\s+\S+){0,3}?)\s+(যেতে|যাইতে|যাব|যাবো|যাওয়া|গেলে|পৌঁছাতে|পৌছাতে|পর্যন্ত)/);
   if (tm) to = tm[1].trim();
   if (!to) { const e = m.match(/(?:to|till)\s+([A-Za-z][\w\s,]{1,40})/i); if (e) to = e[1].trim(); }
+  if (!to) { const z = t.match(/(\S+(?:\s+\S+){0,2}?)\s*(এ|তে|র|এর)?\s+(যানজট|জ্যাম|traffic)/i); if (z && !/^(রাস্তা|রাস্তায়|এখন|কেমন)$/.test(z[1].trim())) to = z[1].trim().replace(/(এ|তে|র|এর)$/, ''); }
   if (!to) { const y = t.match(/(\S+(?:\s+\S+){0,2}?)\s*(এর|র)?\s*(রাস্তা|রুট|পথে|দিকে)/); if (y) to = y[1].trim(); }
-  const clean = (x: string) => x.replace(/\s+/g, ' ').replace(/^(কোন|কি|কী)\s+/, '').trim();
+  const clean = (x: string) => x.replace(/\s+/g, ' ').replace(/^(কোন|কি|কী)\s+/, '').replace(/\s+(এ|তে|য়)$/, '').trim();
   return { from: clean(from), to: clean(to), mode };
 }
 
@@ -188,7 +194,7 @@ export async function mapAnswer(message: string): Promise<string | null> {
   const p = parseRoute(m);
   if (!p.to) {
     // "যানজট কেমন?" alone → the last route he asked about
-    if (/যানজট|জ্যাম|traffic/i.test(m) && lastRoute) { p.to = lastRoute.to; p.from = lastRoute.from; }
+    if (lastRoute && Date.now() - lastRoute.at < 60 * 60000) { p.to = lastRoute.to; p.from = lastRoute.from; }
     else return 'কোথায় যাবেন বলুন, যেমন: "মতিঝিল যেতে বাসে কতক্ষণ লাগবে?"';
   }
   let from: Pt | null = null;
