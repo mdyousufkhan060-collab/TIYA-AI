@@ -11,7 +11,7 @@ HOW TO CHECK (in this order):
    - New orders waiting → ⚠️ "কনফার্ম করে কুরিয়ারে দিন" (list number + name + Taka, max 5).
    - Orders by the owner himself or his family (his own name / test) are tests, not sales: say so if the names match.
    - Low stock (3 or less) → ⚠️ name it.
-2. ADS (today, then 7 days), for EVERY active ad: spend, results (landing page views / clicks / messages / purchases), cost per result.
+2. ADS — EACH AD BY ITSELF with its own number (১ নম্বর, ২ নম্বর … by start date), its own start and end date (আজ / গতকাল / আগামীকাল / date), and its numbers SINCE IT STARTED plus today. Never say "গত ৭ দিন": he runs ads for a few days only. Only ads that are running, in review, rejected, starting soon or ended in the last 3 days.
    - First 3 days or under ~50 results = Facebook's LEARNING time: do not change it, only watch. Say "শিখছে, এখন হাত দেবেন না".
    - CTR under 1% → the first 3 seconds of the video and the first line of text need to be stronger.
    - CTR 2%+ and cheap clicks → good: "ভালো চলছে".

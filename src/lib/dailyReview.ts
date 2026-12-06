@@ -7,6 +7,7 @@
  */
 import { supabase } from './supabase';
 import { DAILY_REVIEW } from '../utils/roseFiles/dailyReview';
+import { loadAdRows, adLine } from './adsByAd';
 
 const ASK = /রিভিউ দাও|রিভিউ কর|সব চেক|সবকিছু চেক|সব কিছু চেক|আজকের অবস্থা|ব্যবসার অবস্থা|ব্যবসা কেমন|দিনের হিসাব|আজকের হিসাব|ডেইলি রিপোর্ট|daily report|business review|অর্ডার আর অ্যাড|অ্যাড আর অর্ডার|অর্ডার ও অ্যাড/i;
 
@@ -55,36 +56,28 @@ async function shopsPart(uid: string, ok: string[], warn: string[], info: string
 }
 
 async function adsPart(ok: string[], warn: string[]): Promise<string[]> {
-  const call = async (days: number) => { const { data } = await supabase.functions.invoke('fb-page', { body: { action: 'ads_report', days } }); return data as any; };
-  const [d1, d7] = await Promise.all([call(1).catch(() => null), call(7).catch(() => null)]);
-  if (!d1?.ok) return [`ADS: ${d1?.message || 'Facebook ads not connected / no data'}`];
+  // Dec 6 2026 18:38 (owner): each ad by itself with its own dates and numbers since it started (adsByAd.ts), never "7 days"
+  const r = await loadAdRows(false);
+  if (!r.ok) return [`ADS: ${r.message || 'no data'}`];
+  if (!r.rows.length) { ok.push('এখন কোনো অ্যাড চলছে না'); return ['ADS: none running']; }
   const out: string[] = [];
-  for (const A of d1.accounts || []) {
-    if (A.error) { out.push(`AD ACCOUNT ${A.name}: error ${A.error}`); continue; }
-    const W = (d7?.accounts || []).find((x: any) => x.id === A.id) || { results: [] };
-    const cur = A.currency || '';
-    for (const ad of (A.ads || []).filter((x: any) => /ACTIVE|PENDING|IN_PROCESS|DISAPPROVED|WITH_ISSUES|PENDING_BILLING/.test(String(x.status)))) {
-      const r1 = (A.results || []).find((r: any) => r.campaign === ad.campaign) || null;
-      const r7 = (W.results || []).find((r: any) => r.campaign === ad.campaign) || null;
-      const ageDays = ad.start ? (Date.now() - Date.parse(ad.start)) / 864e5 : 99;
-      const res7 = r7 ? r7.landing_views + r7.messages + r7.purchases : 0;
-      out.push(`AD ${ad.name} [${A.name} · ${cur}] status ${ad.status}, ${ad.budget ? `${ad.budget} ${cur}/day` : 'campaign budget'}, running ${Math.max(0, Math.floor(ageDays))} days · today: spend ${n2(r1?.spend || 0)}, clicks ${r1?.clicks || 0}, CTR ${n2(r1?.ctr || 0)}%, landing ${r1?.landing_views || 0}, purchases ${r1?.purchases || 0}, messages ${r1?.messages || 0} · 7 days: spend ${n2(r7?.spend || 0)}, purchases ${r7?.purchases || 0}, landing ${r7?.landing_views || 0}${ad.rejected ? ` · REJECTED: ${ad.rejected}` : ''}${ad.issues ? ` · ISSUES: ${ad.issues}` : ''}`);
-      if (ad.rejected || /DISAPPROVED/.test(ad.status)) warn.push(`অ্যাড "${ad.name}" Facebook বাতিল করেছে: ${ad.rejected || 'কারণ দেখুন'}`);
-      else if (ad.issues || /WITH_ISSUES|PENDING_BILLING/.test(ad.status)) warn.push(`অ্যাড "${ad.name}"-এ সমস্যা: ${ad.issues || 'পেমেন্ট'}`);
-      else if (/ACTIVE/.test(ad.status) && ageDays >= 1 && !(r1?.spend) && !(r7?.spend)) warn.push(`অ্যাড "${ad.name}" চালু দেখাচ্ছে কিন্তু খরচ ০ → পেমেন্ট / রিভিউ / শুরুর সময় দেখুন`);
-      else if (ageDays < 3 || res7 < 50) {
-        // ads in one campaign share its numbers: say so, so two ads with the same figures are not read as a mistake
-        const shared = (A.ads || []).filter((x: any) => x.campaign === ad.campaign && /ACTIVE/.test(String(x.status))).length > 1;
-        ok.push(`অ্যাড "${ad.name}" শিখছে (${Math.max(0, Math.floor(ageDays))} দিন), এখন হাত দেবেন না — আজ খরচ ${n2(r1?.spend || 0)} ${cur}, ক্লিক ${r1?.clicks || 0}${shared ? ` (এটা "${ad.campaign}" ক্যাম্পেইনের মোট)` : ''}`);
-      }
-      if (r7 && r7.impressions > 1000 && r7.ctr < 1) warn.push(`অ্যাড "${ad.name}"-এর CTR ${n2(r7.ctr)}% (১%-এর কম) → ভিডিওর প্রথম ৩ সেকেন্ড আর প্রথম লাইন বদলান`);
-      if (r7 && r7.ctr >= 2 && ageDays >= 3) ok.push(`অ্যাড "${ad.name}" ভালো চলছে (CTR ${n2(r7.ctr)}%)`);
-    }
+  for (const x of r.rows) {
+    out.push(`AD ${adLine(x)}`);
+    const startMs = x.start ? Date.parse(x.start) : 0;
+    const ageDays = startMs ? (Date.now() - startMs) / 864e5 : 0;
+    const life = x.life || {};
+    const res = Number(life.landing_views || 0) + Number(life.messages || 0) + Number(life.purchases || 0);
+    const tag = `${x.no} নম্বর অ্যাড "${x.name}"`;
+    if (x.rejected || /DISAPPROVED/.test(x.status)) warn.push(`${tag} Facebook বাতিল করেছে: ${x.rejected || 'কারণ দেখুন'}`);
+    else if (x.issues || /WITH_ISSUES|PENDING_BILLING/.test(x.status)) warn.push(`${tag}-এ সমস্যা: ${x.issues || 'পেমেন্ট'}`);
+    else if (startMs > Date.now()) ok.push(`${tag} এখনো শুরু হয়নি, শুরুর অপেক্ষায়`);
+    else if (/ACTIVE/.test(x.status) && ageDays >= 1 && !Number(life.spend || 0)) warn.push(`${tag} চালু দেখাচ্ছে কিন্তু শুরু থেকে খরচ ০ → পেমেন্ট / রিভিউ দেখুন`);
+    else if (life.impressions > 1000 && life.ctr < 1) warn.push(`${tag}-এর CTR ${n2(life.ctr)}% (১%-এর কম) → ভিডিওর প্রথম ৩ সেকেন্ড আর প্রথম লাইন বদলান`);
+    else if (ageDays < 3 || res < 50) ok.push(`${tag} শিখছে (চলছে ${Math.max(1, Math.ceil(ageDays))} দিন), এখন হাত দেবেন না — শুরু থেকে খরচ ${n2(life.spend || 0)} ${x.currency}, ক্লিক ${life.clicks || 0}`);
+    else if (life.ctr >= 2) ok.push(`${tag} ভালো চলছে (CTR ${n2(life.ctr)}%)`);
   }
   return out;
 }
-
-let last: { at: number; ctx: string; text: string } | null = null;
 
 /** the review method + the real data + the points worked out in code, as one system message (under 12k) */
 export async function reviewContext(): Promise<string> {

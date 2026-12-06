@@ -129,11 +129,21 @@ Deno.serve(async (req) => {
       if (!pick.length) pick.push({ id: f.ad_account_id, name: "", currency: "" });
       const act = (list: any[], k: RegExp) => (list || []).filter((a: any) => k.test(String(a.action_type))).reduce((n: number, a: any) => n + Number(a.value || 0), 0);
       const out = await Promise.all(pick.map(async (A: any) => {
-        const [camp, ins, ads] = await Promise.all([
+        // Dec 6 2026 18:38 (owner: "আমি তো ৭ দিন অ্যাড চালাই না"): every ad's OWN numbers — since it started (maximum)
+        // and today — at ad level, so each ad is told by itself with its own dates
+        const today = JSON.stringify({ since: dk(Date.now()), until: dk(Date.now()) });
+        const adF = "ad_id,ad_name,spend,impressions,reach,clicks,ctr,cpc,actions";
+        const [camp, ins, ads, adLife, adToday] = await Promise.all([
           gget(`${A.id}/campaigns`, { fields: "id,name,status,effective_status,objective,daily_budget,lifetime_budget,start_time,stop_time", limit: "50", access_token: f.user_token }),
           gget(`${A.id}/insights`, { level: "campaign", time_range: range, fields: "campaign_id,campaign_name,spend,impressions,reach,clicks,ctr,cpc,cpm,frequency,actions,cost_per_action_type", limit: "50", access_token: f.user_token }),
-          gget(`${A.id}/ads`, { fields: "name,effective_status,campaign{name},adset{name,daily_budget,start_time,end_time},ad_review_feedback,issues_info", limit: "50", access_token: f.user_token }),
+          gget(`${A.id}/ads`, { fields: "id,name,effective_status,created_time,campaign{name},adset{name,daily_budget,start_time,end_time},ad_review_feedback,issues_info", limit: "50", access_token: f.user_token }),
+          gget(`${A.id}/insights`, { level: "ad", date_preset: "maximum", fields: adF, limit: "100", access_token: f.user_token }),
+          gget(`${A.id}/insights`, { level: "ad", time_range: today, fields: adF, limit: "100", access_token: f.user_token }),
         ]);
+        const sumUp = (r: any) => r ? ({ spend: Number(r.spend || 0), impressions: Number(r.impressions || 0), reach: Number(r.reach || 0), clicks: Number(r.clicks || 0), ctr: Number(r.ctr || 0), cpc: Number(r.cpc || 0),
+          landing_views: act(r.actions, /landing_page_view/), messages: act(r.actions, /messaging_conversation_started|onsite_conversion\.messaging/), purchases: act(r.actions, /purchase/), link_clicks: act(r.actions, /^link_click$/) }) : null;
+        const lifeBy = new Map((adLife.d?.data || []).map((r: any) => [String(r.ad_id), sumUp(r)]));
+        const todayBy = new Map((adToday.d?.data || []).map((r: any) => [String(r.ad_id), sumUp(r)]));
         if (!camp.ok && !ins.ok) return { id: A.id, name: A.name, currency: A.currency, error: err(camp.d || ins.d) };
         const results = (ins.d?.data || []).map((r: any) => ({
           campaign: r.campaign_name, spend: Number(r.spend || 0), impressions: Number(r.impressions || 0), reach: Number(r.reach || 0), clicks: Number(r.clicks || 0),
@@ -143,6 +153,7 @@ Deno.serve(async (req) => {
         }));
         const campaigns = (camp.d?.data || []).map((c: any) => ({ name: c.name, status: c.effective_status || c.status, objective: c.objective, daily_budget: c.daily_budget ? Number(c.daily_budget) / 100 : null, start: c.start_time || null, stop: c.stop_time || null }));
         const adList = (ads.d?.data || []).map((a: any) => ({
+          id: String(a.id || ""), created: a.created_time || null, life: lifeBy.get(String(a.id)) || null, today: todayBy.get(String(a.id)) || null,
           name: a.name, campaign: a.campaign?.name, status: a.effective_status,
           budget: a.adset?.daily_budget ? Number(a.adset.daily_budget) / 100 : null, start: a.adset?.start_time || null, end: a.adset?.end_time || null,
           rejected: a.ad_review_feedback?.global ? Object.values(a.ad_review_feedback.global).join(" ").slice(0, 300) : "",

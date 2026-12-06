@@ -5,12 +5,13 @@
  * Own file; used by clientApi.ts (free / own key) and App.tsx (Premium).
  */
 import { supabase } from './supabase';
+import { adsByAdAnswer } from './adsByAd'; // Dec 6 2026 18:38: each ad by itself, with its own dates
 
 const ADS = /অ্যাড|এড\b|এডের|অ্যাডের|বিজ্ঞাপন|বুস্ট|boost|\bads?\b|campaign|ক্যাম্পেইন/i;
 const ASK = /অবস্থা|রিপোর্ট|report|কেমন|কত|খরচ|রেজাল্ট|result|ফল|চলছে|চলতেছে|যাইতেছে|যাচ্ছে|দেখাও|বলো|analysis|অ্যানালাইসিস|status|ঠিক আছে|চালু হয়েছে|চালু হইছে|চালু আছে|চলে কি|অ্যাপ্রুভ|approve|খবর/i;
 const RUN = /চালাও|চালু কর|বানাও|create|start|বন্ধ কর|stop|pause|বাজেট বাড়াও|বাজেট কমাও/i;
 
-export function detectAdsAsk(m: string): { days: number; run: boolean } | null {
+export function detectAdsAsk(m: string): { days: number; run: boolean; q?: string } | null {
   // "অ্যাড্রেস" (address) and "অ্যাড করো" (add something) are not ads
   const t = m.replace(/অ্যাড্রেস|এড্রেস|এ্যাড্রেস|address|অ্যাড কর\S*|এড কর\S*|add to cart/gi, ' ');
   if (!ADS.test(t)) return null;
@@ -20,7 +21,7 @@ export function detectAdsAsk(m: string): { days: number; run: boolean } | null {
   const run = RUN.test(t);
   if (!run && !ASK.test(t)) return null;
   const days = /আজ|today/i.test(m) ? 1 : /মাস|৩০|30|month/i.test(m) ? 30 : 7;
-  return { days, run };
+  return { days, run, q: m };
 }
 
 const bn = (x: number, d = 0) => (Number(x) || 0).toLocaleString('en-IN', { maximumFractionDigits: d }).replace(/\d/g, (c) => '০১২৩৪৫৬৭৮৯'[+c]);
@@ -31,10 +32,15 @@ const STATUS: Record<string, string> = {
 };
 const at = (iso?: string | null) => { if (!iso) return ''; try { return new Date(iso).toLocaleString('bn-BD', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); } catch { return ''; } };
 
-export async function adsAnswer(a: { days: number; run: boolean }): Promise<string> {
+export async function adsAnswer(a: { days: number; run: boolean; q?: string }): Promise<string> {
   if (a.run) {
     // Dec 5 2026 (owner OK): ROSE now makes new ads herself — NEW VIDEO AD, paused until his YES (NewVideoAd.tsx)
     return 'নতুন অ্যাড বানাতে বলুন "একটা অ্যাড চালাও", ROSE NEW VIDEO AD খুলে সব করে দেবে আর আপনার হ্যাঁ ছাড়া চালু করবে না। চলমান অ্যাড বন্ধ বা বাজেট বদলানো Ads Manager-এ আপনি নিজে করুন (অ্যাডের পাশের সুইচ Off করলেই সাথে সাথে বন্ধ)।';
+  }
+  // Dec 6 2026 18:38 (owner: "আমি তো ৭ দিন ধরে অ্যাড চালাই না"): every ad by itself, with its own dates (adsByAd.ts)
+  if (a.q !== undefined) {
+    const said = await adsByAdAnswer(a.q).catch(() => '');
+    if (said) return said;
   }
   const { data, error } = await supabase.functions.invoke('fb-page', { body: { action: 'ads_report', days: a.days } });
   let r = data as any;
