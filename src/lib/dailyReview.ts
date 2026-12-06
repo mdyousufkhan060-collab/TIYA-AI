@@ -72,7 +72,11 @@ async function adsPart(ok: string[], warn: string[]): Promise<string[]> {
       if (ad.rejected || /DISAPPROVED/.test(ad.status)) warn.push(`অ্যাড "${ad.name}" Facebook বাতিল করেছে: ${ad.rejected || 'কারণ দেখুন'}`);
       else if (ad.issues || /WITH_ISSUES|PENDING_BILLING/.test(ad.status)) warn.push(`অ্যাড "${ad.name}"-এ সমস্যা: ${ad.issues || 'পেমেন্ট'}`);
       else if (/ACTIVE/.test(ad.status) && ageDays >= 1 && !(r1?.spend) && !(r7?.spend)) warn.push(`অ্যাড "${ad.name}" চালু দেখাচ্ছে কিন্তু খরচ ০ → পেমেন্ট / রিভিউ / শুরুর সময় দেখুন`);
-      else if (ageDays < 3 || res7 < 50) ok.push(`অ্যাড "${ad.name}" শিখছে (${Math.max(0, Math.floor(ageDays))} দিন), এখন হাত দেবেন না — আজ খরচ ${n2(r1?.spend || 0)} ${cur}, ক্লিক ${r1?.clicks || 0}`);
+      else if (ageDays < 3 || res7 < 50) {
+        // ads in one campaign share its numbers: say so, so two ads with the same figures are not read as a mistake
+        const shared = (A.ads || []).filter((x: any) => x.campaign === ad.campaign && /ACTIVE/.test(String(x.status))).length > 1;
+        ok.push(`অ্যাড "${ad.name}" শিখছে (${Math.max(0, Math.floor(ageDays))} দিন), এখন হাত দেবেন না — আজ খরচ ${n2(r1?.spend || 0)} ${cur}, ক্লিক ${r1?.clicks || 0}${shared ? ` (এটা "${ad.campaign}" ক্যাম্পেইনের মোট)` : ''}`);
+      }
       if (r7 && r7.impressions > 1000 && r7.ctr < 1) warn.push(`অ্যাড "${ad.name}"-এর CTR ${n2(r7.ctr)}% (১%-এর কম) → ভিডিওর প্রথম ৩ সেকেন্ড আর প্রথম লাইন বদলান`);
       if (r7 && r7.ctr >= 2 && ageDays >= 3) ok.push(`অ্যাড "${ad.name}" ভালো চলছে (CTR ${n2(r7.ctr)}%)`);
     }
