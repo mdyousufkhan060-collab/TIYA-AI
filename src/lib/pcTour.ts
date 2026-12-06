@@ -107,3 +107,16 @@ export async function runPcTour(kind: 'site' | 'shops' | 'admin' = 'site'): Prom
 }
 
 export function stopPcTour() { running++; }
+
+// Dec 6 2026 (PC test: "ক্রোমে নিচে স্ক্রল করো" opened a new Chrome window instead): scroll the page that is already
+// open in Chrome, no new window. LOCKED.
+export const isScrollJob = (m: string) => m.length <= 120 && /স্ক্রল|scroll|নিচে যাও|নিচে নামো|আরো নিচে|আরও নিচে|উপরে যাও|উপরে ওঠো|আরো দেখাও|আরও দেখাও|page ?down|page ?up/i.test(m) && !/ফেসবুক|facebook|টিকটক|tiktok|ফোনে|মোবাইলে/i.test(m);
+export async function runScroll(m: string): Promise<{ ok: boolean; result: string }> {
+  stopPcTour();
+  const up = /উপরে|up\b|page ?up/i.test(m);
+  const f = await pcStep('focus_app', { name: 'chrome' });
+  if (!f) return { ok: false, result: 'পিসিতে ROSE চালু নেই।' };
+  if (f.status !== 'done') return { ok: false, result: 'Chrome খোলা নেই।' };
+  for (let k = 0; k < 2; k++) await pcStep('scroll', { dir: up ? 'up' : 'down' });
+  return { ok: true, result: up ? 'উপরে নিয়েছি' : 'নিচে নামিয়েছি' };
+}

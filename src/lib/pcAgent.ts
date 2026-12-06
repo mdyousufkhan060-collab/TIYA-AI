@@ -3,7 +3,7 @@ import { pcAllowed, PC_BIZ_ONLY } from './bizAccess';
 import { runPcFiles, FILE_WORDS, FILE_ACT } from './pcFiles';
 import { isDocJob, runPcDoc } from './pcDocs';
 import { isWaJob, runPcWhatsApp } from './pcWhatsApp';
-import { isAdminTourJob, isShopsJob, isTourJob, oneShopUrl, openOneShop, runPcTour } from './pcTour';
+import { isAdminTourJob, isScrollJob, isShopsJob, isTourJob, oneShopUrl, openOneShop, runPcTour, runScroll } from './pcTour';
 import { staffTurn, staffPending, STAFF_WORDS } from './staffIntent';
 import { lastReply } from './lastReply';
 /**
@@ -201,6 +201,10 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
       if (said) return { ok: true, result: said, instruction: /দেব\? \(হ্যাঁ/.test(said) ? 'Read him these jobs and ask "দেব?"; call pc_task again with the SAME task and confirmed=true only if he says yes.' : 'Say this in short natural Bengali.' };
     }
     // Dec 4 2026 10:02 AM (owner): website tour of myrosebd.com on the PC (pcTour.ts)
+    if (isScrollJob(task)) { // Dec 6 2026: scroll the page already open in Chrome
+      const s = await runScroll(task);
+      return { ok: s.ok, result: s.result, instruction: 'Say in a few Bengali words what is on the page now, or the problem.' };
+    }
     const oneShop = oneShopUrl(task); // Dec 6 2026: one shop by name → that shop in Chrome
     if (oneShop) {
       const o = await openOneShop(oneShop);
