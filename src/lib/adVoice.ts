@@ -14,7 +14,8 @@ export type AdAsk = { words: string; from: 'phone' | 'pc' | ''; name: string; at
 
 export function isNewAdAsk(text: string): boolean {
   const t = String(text || '');
-  return AD.test(t) && MAKE.test(t) && !NOT.test(t);
+  // Dec 6 2026: a how-to question (কীভাবে / ধাপ / অন্য বিজনেস আইডি) is answered from the guide, not by opening NEW VIDEO AD
+  return AD.test(t) && MAKE.test(t) && !NOT.test(t) && !/কীভাবে|কিভাবে|কেমনে|ধাপগুলো|how to|পার্টনার|partner/i.test(t);
 }
 
 /** keep his words for the NEW VIDEO AD box (where the video is, its name) */

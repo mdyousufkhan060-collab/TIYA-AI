@@ -14,6 +14,8 @@ export function detectAdsAsk(m: string): { days: number; run: boolean } | null {
   // "অ্যাড্রেস" (address) and "অ্যাড করো" (add something) are not ads
   const t = m.replace(/অ্যাড্রেস|এড্রেস|এ্যাড্রেস|address|অ্যাড কর\S*|এড কর\S*|add to cart/gi, ' ');
   if (!ADS.test(t)) return null;
+  // Dec 6 2026 (owner test): "কীভাবে চালাবো / ধাপগুলো বলো / অন্য বিজনেস আইডি…" is a how-to → ROSE answers from the ads guide, not the report
+  if (/কীভাবে|কিভাবে|কি ভাবে|কেমনে|ক্যামনে|ধাপ|গাইড|how to|how do|কানেক্ট|connect|পার্টনার|partner|বিজনেস আইডি|business id|যুক্ত কর|অনুমতি|permission/i.test(t) && !/অবস্থা|রিপোর্ট|report|কত খরচ|রেজাল্ট|result|status/i.test(t)) return null;
   if (/পিক্সেল|pixel/i.test(t) && !ASK.test(t)) return null;
   const run = RUN.test(t);
   if (!run && !ASK.test(t)) return null;
