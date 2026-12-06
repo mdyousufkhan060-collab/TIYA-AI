@@ -32,7 +32,9 @@ const call = async (body: Record<string, unknown>) => {
 const mb = (n: number) => (n ? `${(n / 1048576).toFixed(1)} MB` : "PC"); // Dec 6: size unknown for files found by folder look
 const when = (iso: string) => { try { return new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }); } catch { return iso; } };
 
-export const NewVideoAd: React.FC<{ input: string; btn: string; link: string }> = ({ input, btn, link: defLink }) => {
+export const NewVideoAd: React.FC<{ input: string; btn: string; link: string }> = ({ input, btn, link: shopLink }) => {
+  // Dec 6 2026 (test): MY ROSE BD's own shop is the ROSE company itself → its ads go to www.myrosebd.com, not the shop demo
+  const defLink = /\/\/my-rose-bd\.myrosebd\.com/.test(shopLink || '') ? 'https://www.myrosebd.com' : shopLink;
   const [open, setOpen] = useState(false);
   const [vid, setVid] = useState<Vid | null>(null);
   const [pcList, setPcList] = useState<PcFile[] | null>(null);
