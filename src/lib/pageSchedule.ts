@@ -102,7 +102,8 @@ async function fb(body: Record<string, unknown>): Promise<any> {
 async function makePlan(words: string): Promise<string> {
   const { data: u } = await supabase.auth.getUser();
   const uid = u?.user?.id; if (!uid) return 'আগে লগইন করুন।';
-  const { data: pages } = await supabase.from('fb_pages').select('page_id,name').eq('user_id', uid);
+  // fb_pages keeps the Page tokens, so the app reads only id + name through my_fb_pages() (Dec 6 2026)
+  const { data: pages } = await supabase.rpc('my_fb_pages');
   const list = (pages as Array<{ page_id: string; name: string }>) || [];
   if (!list.length) return 'কোনো Facebook পেজ ROSE-এ যুক্ত নেই। Website Admin › Tracking & Pixels › META BUSINESS & ADS › CONNECT ADS চাপুন, অনুমতির পাতায় পেজটা বাছুন।';
   const plain = (s: string) => s.normalize('NFKD').replace(/[^\p{L}\p{N} ]/gu, '').toLowerCase();
