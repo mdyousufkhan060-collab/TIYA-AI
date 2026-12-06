@@ -981,9 +981,11 @@ export class LocalLiveSocket {
             realtimeInputConfig: {
               automaticActivityDetection: {
                 startOfSpeechSensitivity: 'START_SENSITIVITY_HIGH',
-                endOfSpeechSensitivity: 'END_SENSITIVITY_HIGH', // fast: answer soon after he stops
+                // Dec 6 2026 (owner: "আমার কথা ভেঙে ভেঙে দুই-তিনবার উঠছে, রোজ দুই-তিনবার বলে"): 0.5 s cut his sentence at
+                // every small Bangla pause → a reply per piece. 0.8 s + LOW keeps one sentence one turn (LOCKED)
+                endOfSpeechSensitivity: 'END_SENSITIVITY_LOW',
                 prefixPaddingMs: 200,
-                silenceDurationMs: 500,
+                silenceDurationMs: 800,
               },
             },
           },
@@ -1063,9 +1065,10 @@ export class LocalLiveSocket {
             realtimeInputConfig: {
               automaticActivityDetection: {
                 startOfSpeechSensitivity: 'START_SENSITIVITY_HIGH', // hear him the first time; the noise gate above already removes background
-                endOfSpeechSensitivity: 'END_SENSITIVITY_HIGH', // Dec 3 2026 (owner: answers come late): answer soon after he stops
+                // Dec 6 2026 (owner: his sentence came in 2-3 pieces and ROSE answered each): one sentence = one turn (LOCKED)
+                endOfSpeechSensitivity: 'END_SENSITIVITY_LOW',
                 prefixPaddingMs: 200,
-                silenceDurationMs: 500, // same as the fast Premium line
+                silenceDurationMs: 800,
               },
             },
           },

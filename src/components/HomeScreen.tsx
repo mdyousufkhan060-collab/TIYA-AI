@@ -1,6 +1,7 @@
 import { RoseVoiceOrb } from './RoseVoiceOrb';
-import React, { useEffect, useMemo, useRef } from 'react';
-import { Bell, Camera, CameraOff, Crown } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Bell, Camera, CameraOff, Crown, Mic, MicOff } from 'lucide-react';
+import { isVoiceMuted, onVoiceMuted, setVoiceMuted } from '../lib/voiceMute';
 import { ChatMessage, PhoneAction, TiyaSettings, VoiceState } from '../types/tiya';
 import { ActionConfirmCard } from './ActionConfirmCard';
 import { TiyaNeonNav } from './TiyaNeonNav';
@@ -63,6 +64,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   cameraOn = false,
   onToggleCamera,
 }) => {
+  // Dec 6 2026 (owner OK, LOCKED): the mic button on the phone's home top row — same as the PC: voice on → it mutes /
+  // un-mutes HIS mic (ROSE stops hearing him); voice off → it starts the voice
+  const [micMuted, setMicMuted] = useState(isVoiceMuted());
+  useEffect(() => onVoiceMuted(setMicMuted), []);
+  const voiceOn = ['connecting', 'listening', 'thinking', 'speaking'].includes(voiceState);
   const isSpeaking = voiceState === 'speaking';
   const hasKey = Boolean(settings.apiKey.trim());
   const assistantTitle = (settings.assistantName.trim() || 'ROSE').toUpperCase();
@@ -141,6 +147,17 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           {assistantTitle}
         </h1>
         <div className="flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => (voiceOn ? setVoiceMuted(!micMuted) : onToggleVoice())}
+            aria-label={!voiceOn ? 'Start voice' : micMuted ? 'Mic off, tap to un-mute' : 'Mute my mic'}
+            data-testid="home-mic-button"
+            className={`flex h-9 w-9 items-center justify-center rounded-full backdrop-blur-sm active:scale-95 ${
+              micMuted && voiceOn ? 'bg-rose-600/90 text-white ring-1 ring-rose-300/60' : 'bg-[#0A1428]/70 text-cyan-100 ring-1 ring-cyan-300/40'
+            }`}
+          >
+            {micMuted && voiceOn ? <MicOff className="h-[18px] w-[18px]" /> : <Mic className="h-[18px] w-[18px]" />}
+          </button>
           {onToggleCamera && (
             <button
               type="button"
