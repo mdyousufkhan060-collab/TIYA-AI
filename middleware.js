@@ -14,5 +14,8 @@ export default function middleware(request) {
   if (sub && NOT_SHOPS.includes(sub)) return undefined;
   // Dec 6 2026: a shop's address gets its own robots.txt (its own sitemap), LOCKED
   const to = url.pathname === '/robots.txt' ? '/api/robots' : '/api/shop';
-  return new Response(null, { headers: { 'x-middleware-rewrite': new URL(to + url.search, request.url).toString() } });
+  // Dec 6 2026 (live test: every Facebook ad click has its own ?fbclid=…, so every visitor missed the cache and
+  // waited ~2.4 s): the shop page never needs the query (the shop comes from the address), so it is dropped → one
+  // cached copy for everyone. LOCKED.
+  return new Response(null, { headers: { 'x-middleware-rewrite': new URL(to, request.url).toString() } });
 }

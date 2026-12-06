@@ -95,7 +95,8 @@ export default async function handler(req, res) {
         quick = `<div id="ssrQuick">${ban ? `<div class="slider picsl" style="margin-bottom:12px;height:auto;aspect-ratio:16/9;max-height:420px"><img src="${esc(ui(ban.img, 1600))}" alt="${esc(name)}" fetchpriority="high" style="width:100%;height:100%;object-fit:cover;display:block"></div>` : `<section class="panel" style="text-align:center;padding:22px 18px">${pic ? `<img src="${esc(pic)}" alt="" style="width:56px;height:56px;object-fit:contain;border-radius:12px">` : ''}<h1 style="margin:6px 0 0;font-size:22px">${esc(name)}</h1></section>`}${cards ? `<div class="grid" style="margin-top:12px">${cards}</div>` : ''}<div style="${sr}"><h1>${esc(name)}</h1><p>${esc(desc)}</p>${list ? `<ul>${list}</ul>` : ''}</div></div>`;
       }
       html = html.replace('<div class="wrap" id="view"></div>', () => `<div class="wrap" id="view">${quick}</div>`);
-      res.setHeader('Cache-Control', full ? 'public, s-maxage=20, stale-while-revalidate=40' : 'public, s-maxage=300, stale-while-revalidate=86400');
+      // Dec 6 2026: the cached copy is served at once and refreshed in the background (a change shows within ~30 s)
+      res.setHeader('Cache-Control', full ? 'public, s-maxage=30, stale-while-revalidate=86400' : 'public, s-maxage=300, stale-while-revalidate=86400');
     } else {
       res.setHeader('Cache-Control', 'public, s-maxage=60');
     }
