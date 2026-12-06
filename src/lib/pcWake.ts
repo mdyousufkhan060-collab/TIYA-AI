@@ -38,6 +38,12 @@ export function wakeOk(heard: string): boolean {
 
 /** Dec 6 2026 01:00 (owner): while ROSE is doing a PC job, one or two unclear words (room noise, the PC's sound) are not
  *  for her — no reply, so she does not say the same line again and again. Her name, a video order, yes/no still count. */
+// Dec 6 2026 10:10 (owner test: a song played loud, the mic heard "আনোর্যে তোাায়ে" and ROSE opened YouTube again):
+// broken Bengali (two vowel signs side by side, never in a real word) means the words were not heard clearly —
+// no PC job / phone action runs on them. ে+া / ে+ৗ (the split ো / ৌ) are real and allowed.
+export function garbled(heard: string): boolean {
+  return /[\u09BE\u09BF\u09C0\u09C1\u09C2\u09C3\u09C8\u09CB\u09CC][\u09BE-\u09CC]/.test(String(heard || ''));
+}
 export function strayWhileBusy(heard: string): boolean {
   const h = String(heard || '').trim();
   if (!h || !pcJobBusy()) return false;

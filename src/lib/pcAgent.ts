@@ -132,6 +132,37 @@ function parse(t: string): any {
 
 // Dec 6 2026 01:00 (owner: "এক কথা কয় বার বলে"): while a PC job is running, stray sounds (one or two unclear words)
 // get no reply — pcWake.ts asks this; the job itself and real orders are untouched
+// Dec 6 2026 10:10: the words of a song order without "YouTube-এ … চালাও" → the search text; the video id from rose-yt
+export function ytQuery(task: string): string {
+  return String(task || '')
+    .replace(/(ইউটিউবে?|ইউটিউব থেকে|youtube(-?এ)?|ক্রোমে?|chrome)/gi, ' ')
+    .replace(/(টা|টি)?\s*(চালাও|চালাও|চালিয়ে দাও|চালিয়ে দাও|চালু করো|চালু কর|প্লে করো|প্লে কর|play|শোনাও|লাগাও|দাও|খোলো|খোল|ছাড়ো|ছাড়)\s*$/i, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
+export async function ytVideo(q: string): Promise<string | null> {
+  try {
+    const call = supabase.functions.invoke('rose-yt', { body: { query: q } });
+    const t = new Promise<null>((r) => setTimeout(() => r(null), 6000));
+    const res = (await Promise.race([call, t])) as { data?: { videoId?: string | null } } | null;
+    return res?.data?.videoId || null;
+  } catch { return null; }
+}
+/** Dec 6 2026 10:10: opens a link in Chrome on his PC (ROSE's chat path for YouTube used window.open → Edge) */
+export async function openInChrome(url: string): Promise<boolean> {
+  try {
+    const { data: u } = await supabase.auth.getUser();
+    const uid = u?.user?.id;
+    if (!uid || !(await pcAllowed())) return false;
+    const pc = await onlinePc();
+    if (!pc) return false;
+    const o = await run(uid, pc.id, { type: 'open_app', payload: { name: 'chrome' } });
+    if (o.status !== 'done') return false;
+    await new Promise((w) => setTimeout(w, 2500));
+    await run(uid, pc.id, { type: 'key', payload: { keys: '^l' } });
+    const r = await run(uid, pc.id, { type: 'type_into', payload: { i: -1, text: url, enter: true } });
+    return r.status === 'done';
+  } catch { return false; }
+}
 let busyUntil = 0;
 export const pcJobBusy = () => Date.now() < busyUntil;
 export async function runPcAgent(args: any, onStep?: (line: string) => void): Promise<Record<string, unknown>> {
@@ -194,6 +225,17 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
     if (!inChrome && !/\bedge\b|এজ/i.test(task) && /ইউটিউব|youtube|গান|গজল|নাশিদ|ওয়াজ|ওয়াজ|তেলাওয়াত|ভিডিও|ভিডিও|song|video|waz|ফেসবুক|facebook|টিকটক|tiktok|https?:\/\/|ওয়েবসাইট|website|গুগল|google/i.test(task)) {
       const o = await run(uid, pc.id, { type: 'open_app', payload: { name: 'chrome' } });
       if (o.status === 'done') { inChrome = true; done.push(`open_app chrome → ${o.text}`); await new Promise((w) => setTimeout(w, 2500)); }
+      // Dec 6 2026 10:10 (owner test: only the results list opened, the song played in Edge from a second path):
+      // a song / video order finds the video first and opens it straight in this Chrome, so it plays at once
+      if (inChrome && !/ফেসবুক|facebook|টিকটক|tiktok|https?:\/\/|গুগল|google|ওয়েবসাইট|website/i.test(task)) {
+        const q = ytQuery(task);
+        const vid = q ? await ytVideo(q) : null;
+        if (vid) {
+          await run(uid, pc.id, { type: 'key', payload: { keys: '^l' } });
+          const r = await run(uid, pc.id, { type: 'type_into', payload: { i: -1, text: `https://www.youtube.com/watch?v=${vid}`, enter: true } });
+          if (r.status === 'done') { okDone = true; return { ok: true, result: `YouTube-এ "${q}" চালু করেছি (Chrome)।`, instruction: 'Say in one short Bengali line that it is playing in Chrome.' }; }
+        }
+      }
     }
     for (let step = 0; step < 12; step++) {
       const scr = await run(uid, pc.id, { type: 'read_screen', payload: {} });

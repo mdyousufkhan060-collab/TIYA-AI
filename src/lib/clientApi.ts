@@ -1,5 +1,5 @@
 import { reportLiveUsage } from './liveToken';
-import { needsName, wakeOk, wakeFilter, strayWhileBusy } from './pcWake';
+import { needsName, wakeOk, wakeFilter, strayWhileBusy, garbled } from './pcWake';
 import { voiceOnlyOn, isOwner, int16ToPcm } from './voiceLock';
 /**
  * ROSE client-side "server".
@@ -1465,6 +1465,11 @@ export class LocalLiveSocket {
     }
 
     for (const call of message.toolCall?.functionCalls ?? []) {
+      // Dec 6 2026 10:10 (owner test): words heard broken (loud song in the room) never run a job or open anything
+      if (garbled(this.turnHeard)) {
+        this.sendTool(call.id, call.name, { ok: false, instruction: 'His words were not heard clearly (noise or music). Do nothing. Say only: "পরিষ্কার শুনিনি, আবার বলবেন?"' });
+        continue;
+      }
       // Dec 3 12:48: while ROSE's video plays, a PC job heard from the waz itself (no name, no clear order) is not run
       if ((call.name === 'pc_control' || call.name === 'pc_task') && needsName() && !wakeOk(this.turnHeard)) {
         this.turnMuted = true;

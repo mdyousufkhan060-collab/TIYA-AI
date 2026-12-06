@@ -129,6 +129,8 @@ import { isVoiceText, stripVoiceTag } from './lib/voiceTag';
 import { sendVoiceNow } from './lib/voiceNote';
 import { clearWantRose, markWantRose, ownerPicked, setOwnerPicked, wantsRose } from './lib/openRose';
 import { clearModeContext, refreshModeContext, refreshParcelsContext } from './utils/modeContext';
+import { openInChrome, pcJobBusy } from './lib/pcAgent';
+import { isPcApp } from './lib/pcVad';
 
 function makeId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -1347,6 +1349,10 @@ export default function App() {
             if (typeof window !== 'undefined' && window.TiyaNative) {
               // ROSE Android app: this link opens straight in the YouTube app and plays.
               window.location.href = url;
+            } else if (isPcApp()) {
+              // Dec 6 2026 10:10 (owner test): in the ROSE PC app a song never opens in Edge — it goes to Chrome,
+              // and not at all while the PC job (pc_task) is already playing it there
+              if (!pcJobBusy()) void openInChrome(url);
             } else {
               openTracked(url);
             }
