@@ -117,6 +117,9 @@ export async function runScroll(m: string): Promise<{ ok: boolean; result: strin
   const f = await pcStep('focus_app', { name: 'chrome' });
   if (!f) return { ok: false, result: 'পিসিতে ROSE চালু নেই।' };
   if (f.status !== 'done') return { ok: false, result: 'Chrome খোলা নেই।' };
+  const s = await pcStep('read_screen', {});
+  const all = `${String(s?.result?.title || '')}\n${(Array.isArray(s?.result?.elements) ? s!.result.elements : []).map((e: { name?: string }) => e.name || '').join('\n')}`;
+  if (/who'?s using chrome|choose a profile/i.test(all)) return { ok: false, result: 'Chrome-এ এখন প্রোফাইল বাছাইয়ের জানালা সামনে, কোনো পাতা নয়। কী খুলব বলুন।' };
   for (let k = 0; k < 2; k++) await pcStep('scroll', { dir: up ? 'up' : 'down' });
   return { ok: true, result: up ? 'উপরে নিয়েছি' : 'নিচে নামিয়েছি' };
 }

@@ -155,6 +155,20 @@ export async function openInChrome(url: string): Promise<boolean> {
     if (!uid || !(await pcAllowed())) return false;
     const pc = await onlinePc();
     if (!pc) return false;
+    // Dec 6 2026 (PC test: every link opened one more "Who's using Chrome?" window): when a Chrome window is already
+    // open (not the picker), the link goes into a NEW TAB of that window — no new window, no picker
+    const f0 = await run(uid, pc.id, { type: 'focus_app', payload: { name: 'chrome' } });
+    if (f0.status === 'done') {
+      const s1 = await run(uid, pc.id, { type: 'read_screen', payload: {} });
+      const e1 = (Array.isArray(s1.result?.elements) ? s1.result.elements : []) as Array<{ i: number; type: string; name: string }>;
+      const t1 = `${String(s1.result?.title || '')}\n${e1.map((e) => e.name).join('\n')}`;
+      if (s1.status === 'done' && /chrome/i.test(String(s1.result?.title || '')) && !PICKER.test(t1)) {
+        await run(uid, pc.id, { type: 'key', payload: { keys: '^t' } });
+        await new Promise((w) => setTimeout(w, 600));
+        const r1 = await run(uid, pc.id, { type: 'type_into', payload: { i: -1, text: url, enter: true } });
+        if (r1.status === 'done') return true;
+      }
+    }
     const o = await run(uid, pc.id, { type: 'open_app', payload: { name: 'chrome' } });
     if (o.status !== 'done') return false;
     await new Promise((w) => setTimeout(w, 2500));
