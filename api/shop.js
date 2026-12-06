@@ -17,10 +17,13 @@ const img = (u) => (u && /^https?:\/\//.test(u) ? u : '');
 
 export default async function handler(req, res) {
   let html = '';
+  const t0 = Date.now(); let tT = 0, tD = 0;
   try {
     html = await template();
+    tT = Date.now() - t0;
     const w = whichShop(req);
     const [data, full] = w.slug || w.domain ? await Promise.all([loadShop(w), loadShopFull(w).catch(() => null)]) : [null, null];
+    tD = Date.now() - t0 - tT;
     // Dec 4 2026 (LOCKED): the shop's own rows go into the page → it opens at once, no waiting for the database
     if (full) {
       const emb = JSON.stringify({ t: Date.now(), slug: w.slug || '', domain: w.domain || '', ...full }).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
@@ -107,6 +110,7 @@ export default async function handler(req, res) {
       return res.end();
     }
   }
+  res.setHeader('Server-Timing', `tpl;dur=${tT}, db;dur=${tD}, all;dur=${Date.now() - t0}`);
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.statusCode = 200;
   res.end(html);
