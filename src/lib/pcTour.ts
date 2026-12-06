@@ -39,6 +39,26 @@ export const ADMIN_TOUR: string[] = [
   'টাকা ও ডেলিভারি: bKash, Nagad সহ Payments, Steadfast, Pathao সহ Delivery ও Courier, আর Reports।',
   'টিম: Staff, যেখানে ম্যানেজার, মডারেটর বা সাপোর্ট যোগ করা যায়। নতুন অর্ডার এলে ROSE নিজে বলে দেয়।',
 ];
+// Dec 6 2026 (PC test: "GadgetZone দোকানটা খুলে দেখাও" opened the admin in Edge and failed): one shop by its name →
+// that shop itself in Chrome. Our 12 designs + shops using ROSE. LOCKED.
+const ONE_SHOP: Array<[RegExp, string]> = [
+  [/fashion ?hub|ফ্যাশন ?হাব/i, 'fashionhub'], [/food ?bazaa?r|ফুড ?বাজার/i, 'foodbazaar'], [/sotadari|সদাগরি|সওদাগরি|সোতাদারি/i, 'sotadari'],
+  [/shop ?shotoi|শপ ?শতই|শপ ?সতই/i, 'shopshotoi'], [/home ?nest|হোম ?নেস্ট/i, 'homenest'], [/medi ?care|মেডি ?কেয়ার/i, 'medicare'],
+  [/print ?pack|প্রিন্ট ?প্যাক/i, 'printpack'], [/glow ?beauty|গ্লো ?বিউটি/i, 'glowbeauty'], [/gadget ?zone|গ্যাজেট ?জোন/i, 'gadgetzone'],
+  [/noor ?islamic|নূর ?ইসলামিক|নুর ?ইসলামিক/i, 'noorislamic'], [/boi ?ghor|বই ?ঘর/i, 'boighor'], [/cake ?house|কেক ?হাউস/i, 'cakehouse'],
+];
+const CLIENT_SHOP: Array<[RegExp, string]> = [[/iyabd|ইয়া ?বিডি|ইয়া ?বিডি|আইয়া ?বিডি/i, 'https://iyabd.com/'], [/tazmart|তাজু ?মা(র্)?ট|তাজমার্ট/i, 'https://tiazmaibdcom.myrosebd.com/']];
+export function oneShopUrl(m: string): string | null {
+  if (!/খোল|খুলে|দেখাও|দেখান|ঢুক|open|show/i.test(m) || /এডমিন|অ্যাডমিন|admin|অর্ডার|order|পণ্য|প্রোডাক্ট|product|বিক্রি|sale|অ্যাড|এড|ads?\b|বিজ্ঞাপন|boost|ক্যাম্পেইন/i.test(m)) return null;
+  for (const [re, k] of ONE_SHOP) if (re.test(m)) return `https://${k}.myrosebd.com/`;
+  for (const [re, u] of CLIENT_SHOP) if (re.test(m)) return u;
+  return null;
+}
+export async function openOneShop(url: string): Promise<{ ok: boolean; result: string }> {
+  const ok = await openInChrome(url);
+  return ok ? { ok: true, result: `পিসিতে Chrome-এ দোকানটা খুলে দিয়েছি: ${url.replace(/^https:\/\//, '').replace(/\/$/, '')}` } : { ok: false, result: 'Chrome-এ খোলা গেল না।' };
+}
+
 export function isShopsJob(m: string): boolean {
   return /দোকান|ডিজাইন|শপ|shops?\b|stores?\b|demo/i.test(m) && /তোমাদের|আমাদের|তোমার|রেডি|ready|ডেমো|demo|সব|কি কি|কী কী/i.test(m) &&
     /দেখাও|দেখান|দেখতে|দেখা|স্ক্রল|scroll|show|ঘুরিয়ে/i.test(m) && !/এডমিন|অ্যাডমিন|admin|অর্ডার|পণ্য|প্রোডাক্ট|বিক্রি|order|product|sale/i.test(m);

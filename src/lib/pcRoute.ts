@@ -14,7 +14,7 @@ import { bestProfile } from './profileMatch';
 import { runPcFiles, FILE_WORDS, FILE_ACT } from './pcFiles';
 import { isDocJob, runPcDoc } from './pcDocs';
 import { isWaJob, runPcWhatsApp } from './pcWhatsApp';
-import { isAdminTourJob, isShopsJob, isTourJob, runPcTour } from './pcTour';
+import { isAdminTourJob, isShopsJob, isTourJob, oneShopUrl, openOneShop, runPcTour } from './pcTour';
 import { runPhoneFiles, phoneFilesReady } from './phoneFiles';
 import { capturePcShot } from './pcShot';
 import { afterPcJob, isMediaJob, pcBack, pcMediaKnown, pcMediaNext, pcMediaPause, pcMediaResume, pcMediaPlaying } from './pcBubble';
@@ -131,6 +131,11 @@ async function routePcInner(message: string): Promise<string | null> {
     }
     // Dec 4 2026 10:02 AM (owner): "myrosebd.com-এ ঢুকে স্ক্রল করে সব দেখাও" → the real site, section by section (pcTour.ts)
     // Dec 6 2026 (owner): "দোকানগুলো দেখাও" → our 12 designs, "এডমিন প্যানেলে কি কি আছে" → the demo admin (pcTour.ts)
+    const one = m.length <= 300 ? oneShopUrl(m) : null; // Dec 6 2026: one shop by name → that shop in Chrome
+    if (one && (inRoseDesktop() || PC_WORD.test(m)) && (await pcOnline())) {
+      const o = await openOneShop(one);
+      return o.ok ? `${o.result} ✅` : `পিসিতে কাজটা হয়নি: ${o.result}`;
+    }
     const tk = m.length > 300 ? null : isAdminTourJob(m) ? 'admin' : isShopsJob(m) ? 'shops' : isTourJob(m) ? 'site' : null;
     if (tk && (inRoseDesktop() || PC_WORD.test(m)) && (await pcOnline())) {
       const t = await runPcTour(tk);

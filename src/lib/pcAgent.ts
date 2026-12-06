@@ -3,7 +3,7 @@ import { pcAllowed, PC_BIZ_ONLY } from './bizAccess';
 import { runPcFiles, FILE_WORDS, FILE_ACT } from './pcFiles';
 import { isDocJob, runPcDoc } from './pcDocs';
 import { isWaJob, runPcWhatsApp } from './pcWhatsApp';
-import { isAdminTourJob, isShopsJob, isTourJob, runPcTour } from './pcTour';
+import { isAdminTourJob, isShopsJob, isTourJob, oneShopUrl, openOneShop, runPcTour } from './pcTour';
 import { staffTurn, staffPending, STAFF_WORDS } from './staffIntent';
 import { lastReply } from './lastReply';
 /**
@@ -201,6 +201,11 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
       if (said) return { ok: true, result: said, instruction: /দেব\? \(হ্যাঁ/.test(said) ? 'Read him these jobs and ask "দেব?"; call pc_task again with the SAME task and confirmed=true only if he says yes.' : 'Say this in short natural Bengali.' };
     }
     // Dec 4 2026 10:02 AM (owner): website tour of myrosebd.com on the PC (pcTour.ts)
+    const oneShop = oneShopUrl(task); // Dec 6 2026: one shop by name → that shop in Chrome
+    if (oneShop) {
+      const o = await openOneShop(oneShop);
+      return { ok: o.ok, result: o.result, instruction: o.ok ? 'Say in one short Bengali line that the shop is open in Chrome and what it sells; ask if he wants to see anything in it.' : 'Say the problem in one short Bengali line.' };
+    }
     if (isAdminTourJob(task) || isShopsJob(task)) { // Dec 6 2026 (owner): our 12 designs / the website admin, in Chrome
       const t = await runPcTour(isAdminTourJob(task) ? 'admin' : 'shops');
       return { ok: t.ok, result: t.result, instruction: t.ok ? 'The PC now shows it in Chrome (the shops page scrolls by itself about every 9 seconds). Say these lines in order, warmly and naturally in Bengali, then ask if he wants to open one.' : 'Say the problem in one short Bengali line.' };
