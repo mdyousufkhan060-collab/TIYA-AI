@@ -38,6 +38,7 @@ import { detectAdsAsk, adsAnswer } from './adsIntent';
 import { isReviewAsk, reviewData, postReviewText } from './dailyReview'; // Dec 6 2026: daily business review
 import { getTiyaMode } from '../utils/modeContext';
 import { isScheduleAsk, hasPendingSchedule, pageScheduleTurn } from './pageSchedule'; // Dec 6 2026
+import { isCleanupAsk, hasPendingCleanup, cleanupTurn } from './adminCleanup'; // Dec 6 2026 21:12 (admin clean-up)
 import { staffTurn } from './staffIntent';
 import { detectDigestAsk, digestAnswer } from './digestIntent';
 import { buildPcTool, runPcTool } from './pcTool';
@@ -312,6 +313,11 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
         if (!['personal', 'student'].includes(String(getTiyaMode() || '')) && (isScheduleAsk(message) || hasPendingSchedule())) {
           const said = await pageScheduleTurn(message).catch(() => null);
           if (said) return ok({ ok: true, text: said, action: null, navigate: null, needsMotivation: false, model: 'schedule' });
+        }
+        // Dec 6 2026 21:12 (owner): clean-up check → report; deletes only after "হ্যাঁ" (adminCleanup.ts checks admin itself)
+        if (isCleanupAsk(message) || hasPendingCleanup()) {
+          const said = await cleanupTurn(message).catch(() => null);
+          if (said) return ok({ ok: true, text: said, action: null, navigate: null, needsMotivation: false, model: 'cleanup' });
         }
         // Dec 6 2026 (owner): "সব চেক করো / আজকের রিভিউ দাও" → real orders + ads with ROSE's review method (dailyReview.ts)
         if (isReviewAsk(message) && !['personal', 'student'].includes(String(getTiyaMode() || ''))) {
@@ -1478,8 +1484,17 @@ export class LocalLiveSocket {
           if (this.session && !this.closedByClient) { try { this.session.sendRealtimeInput({ text: `[App result, not his words] ${said}\nSay the important part of this in 2-3 short spoken Bangla sentences (page, video, time; for a plan ask him to say হ্যাঁ). Do not read the hashtags. Say ONLY what the text says: never promise an update, a reminder or anything else.` }); } catch { /* ignore */ } }
         }).catch(() => undefined);
       }
+      // Dec 6 2026 21:12 (owner): clean-up by LIVE voice — the report / result is written in the chat and said shortly
+      const cleanupLive = Boolean(heard && (isCleanupAsk(heard) || hasPendingCleanup()));
+      if (heard && cleanupLive) {
+        void cleanupTurn(heard).then((said) => {
+          if (!said) return;
+          postReviewText(said);
+          if (this.session && !this.closedByClient) { try { this.session.sendRealtimeInput({ text: `[App result, not his words] ${said}\nSay it in 2-4 short spoken Bangla sentences: what each team member found (with the numbers) and, if there is something to delete, ask him to say হ্যাঁ (or হ্যাঁ with a number). Say ONLY what the text says; never say something is deleted unless the text says ✅.` }); } catch { /* ignore */ } }
+        }).catch(() => undefined);
+      }
       // Dec 6 2026 (owner): "সব চেক করো / রিভিউ দাও" in LIVE voice → real orders + ads, said with the review method
-      if (heard && isReviewAsk(heard) && !['personal', 'student'].includes(String(getTiyaMode() || ''))) {
+      if (heard && !cleanupLive && isReviewAsk(heard) && !['personal', 'student'].includes(String(getTiyaMode() || ''))) {
         void reviewData().then(({ ctx, text }) => {
           postReviewText(text); // always in writing too (voice may be off by now)
           if (ctx && this.session && !this.closedByClient) {
@@ -1487,7 +1502,7 @@ export class LocalLiveSocket {
           }
         }).catch(() => undefined);
       }
-      const adsAskLive = heard && !isReviewAsk(heard) ? detectAdsAsk(heard) : null;
+      const adsAskLive = heard && !cleanupLive && !isReviewAsk(heard) ? detectAdsAsk(heard) : null;
       if (adsAskLive && !adsAskLive.run) {
         void adsAnswer(adsAskLive).then((said) => {
           if (said && this.session && !this.closedByClient) {

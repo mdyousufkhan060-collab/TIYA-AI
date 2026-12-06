@@ -23,6 +23,7 @@ import { adsHowHint } from '../utils/roseFiles/adsHowHint'; // Dec 6 2026
 import { getTiyaMode } from '../utils/modeContext';
 import { isReviewAsk, reviewData, postReviewText } from '../lib/dailyReview'; // Dec 6 2026
 import { isScheduleAsk, hasPendingSchedule, pageScheduleTurn } from '../lib/pageSchedule';
+import { isCleanupAsk, hasPendingCleanup, cleanupTurn } from '../lib/adminCleanup'; // Dec 6 2026 21:12
 import { ageWithoutNumber, ageWords, asksCommentReplies, asksReplyHere, goToPostNumber, postAgeMinutes, postNumber, asksNextDown, dateWords, numberUnclear, postDate, postNumbersInOrder, saysNo, saysYes } from '../lib/replyRequest';
 import { callNameOf, greetFirst, nameCallAnswer, okWithName } from '../lib/nameCall';
 import { cachedTts, prefetchTts, rememberTts } from '../lib/ttsCache';
@@ -441,6 +442,15 @@ export function usePremiumVoice(opts: Options) {
         if (said) {
           postReviewText(said);
           if (activeRef.current) await runTurn(`${said}\nSay the important part in 2-3 short spoken Bangla sentences (page, video, time; for a plan ask him to say হ্যাঁ). Do not read the hashtags. Say ONLY what the text says: never promise an update, a reminder or anything else.`, true);
+          return;
+        }
+      }
+      // Dec 6 2026 21:12 (owner): clean-up by voice — written in the chat too; deletes only after his "হ্যাঁ" (adminCleanup.ts)
+      if (!note && !web && (isCleanupAsk(input) || hasPendingCleanup())) {
+        const said = await cleanupTurn(input).catch(() => null);
+        if (said) {
+          postReviewText(said);
+          if (activeRef.current) await runTurn(`${said}\nSay it in 2-4 short spoken Bangla sentences: what each team member found (with the numbers) and, if there is something to delete, ask him to say হ্যাঁ (or হ্যাঁ with a number). Say ONLY what the text says; never say something is deleted unless the text says ✅.`, true);
           return;
         }
       }

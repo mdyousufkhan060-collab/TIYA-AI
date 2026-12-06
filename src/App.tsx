@@ -971,6 +971,12 @@ export default function App() {
     window.addEventListener('rose-chat-note', on);
     return () => window.removeEventListener('rose-chat-note', on);
   }, [updateMessages]);
+  // Dec 6 2026 (owner): ROSE's clean-up cleared this device's Error log (adminCleanup.ts) → the Developer tools list empties too
+  useEffect(() => {
+    const on = () => setErrorLog([]);
+    window.addEventListener('rose-error-log-cleared', on);
+    return () => window.removeEventListener('rose-error-log-cleared', on);
+  }, []);
 
   // "camera on / off" by voice or chat turns the camera on or off
   const cameraCmdHandledRef = useRef<string>('');
@@ -1890,6 +1896,17 @@ export default function App() {
             const ps = await import('./lib/pageSchedule');
             if (ps.isScheduleAsk(text) || ps.hasPendingSchedule()) {
               const said = await ps.pageScheduleTurn(text).catch(() => null);
+              if (said) {
+                updateMessages((prev) => [...prev, { id: makeId(), role: 'assistant', text: said, timestamp: Date.now(), source: 'chat' }]);
+                return;
+              }
+            }
+          }
+          // Dec 6 2026 21:12 (owner): clean-up check → numbered report, deletes only after his "হ্যাঁ" (adminCleanup.ts, admin only)
+          if (isAdmin) {
+            const cl = await import('./lib/adminCleanup');
+            if (cl.isCleanupAsk(text) || cl.hasPendingCleanup()) {
+              const said = await cl.cleanupTurn(text).catch(() => null);
               if (said) {
                 updateMessages((prev) => [...prev, { id: makeId(), role: 'assistant', text: said, timestamp: Date.now(), source: 'chat' }]);
                 return;

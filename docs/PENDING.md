@@ -265,3 +265,5 @@ C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO 
 - ✅ 6.3 AI health showed "Not run yet" because signed-in users could not run _is_admin_uid → 4 policies now use is_admin() (migration admin_policies_is_admin). This ALSO fixes the ROSE brain-file sync dead since Nov 30. Self-test: knowledge 30/30, memory OK, listening 5/6 (the speech test wrote Banglish "Amar dokane…" instead of Bangla letters).
 - 6.5 Error log (this PC, 13): 4× "Voice connection closed before ready", 9× "Mic permission denied by system" (Windows mic privacy, morning).
 - ✅ 5.6 Motivation: the left menu now marks Motivation while it is open (it has its own ‹ back).
+
+- ✅ Dec 6 21:12: ROSE clean-up by chat/voice (adminCleanup.ts + 5 knowledge files). Test on PC after deploy: "কিছু জমে আছে কিনা দেখো" → report → "হ্যাঁ".

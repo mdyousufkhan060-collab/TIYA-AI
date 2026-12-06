@@ -42,6 +42,11 @@ import { TEAM_ACCESS } from './roseFiles/teamAccess';
 import { STUDY_FILES } from './roseFiles/study';
 import { META_ADS } from './roseFiles/metaAds';
 import { META_CONNECT } from './roseFiles/metaConnect';
+import { CLEANUP_GUIDE } from './roseFiles/cleanupGuide';
+import { CLEANUP_ZAYAN } from './roseFiles/cleanupZayan';
+import { CLEANUP_ARIN } from './roseFiles/cleanupArin';
+import { CLEANUP_MIRA } from './roseFiles/cleanupMira';
+import { CLEANUP_NAIRA } from './roseFiles/cleanupNaira';
 
 type F = { slug: string; title: string; body: string; audience: 'all' | 'admin' };
 export function allFiles(): F[] {
@@ -79,6 +84,12 @@ export function allFiles(): F[] {
     f('voice-messages', 'Voice messages on Messenger and WhatsApp', VOICE_MESSAGES),
     f('team-access', 'Website staff and team access', TEAM_ACCESS),
     f('meta-ads', 'Facebook & Instagram video ads: full guide and fixes', META_ADS),
+    // Dec 6 2026 21:12 (owner): clean-up — the map + one file per team member (admin only)
+    f('cleanup-guide', 'Clean-up: who checks what, where, and how ROSE deletes after YES (admin)', CLEANUP_GUIDE, 'admin'),
+    f('cleanup-zayan', 'Clean-up · ZAYAN: sent-up videos (admin)', CLEANUP_ZAYAN, 'admin'),
+    f('cleanup-arin', 'Clean-up · ARIN: data rows, Delete requests (admin)', CLEANUP_ARIN, 'admin'),
+    f('cleanup-mira', 'Clean-up · MIRA: failed team jobs (admin)', CLEANUP_MIRA, 'admin'),
+    f('cleanup-naira', 'Clean-up · NAIRA: error log and AI health (admin)', CLEANUP_NAIRA, 'admin'),
     f('meta-connect', 'Connect Facebook Business, pages and ad accounts to ROSE: map, partner steps and fixes', META_CONNECT),
     // Dec 1 (owner): one file per class, group, diploma technology, BSc subject and personal topic (roseFiles/study/)
     ...STUDY_FILES.map((x) => f(x.slug, x.title, x.body)),

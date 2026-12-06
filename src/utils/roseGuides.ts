@@ -40,6 +40,11 @@ import { FB_PAGE_SETUP } from './roseFiles/fbPageSetup'; // Dec 6 2026: Facebook
 import { META_ADS } from './roseFiles/metaAds'; // Dec 6 2026 (owner): ads guide straight in the prompt (the KB sync had missed it)
 import { META_CONNECT } from './roseFiles/metaConnect';
 import { PAGE_SCHEDULE } from './roseFiles/pageScheduleGuide'; // Dec 6 2026: schedule a Page video
+import { CLEANUP_GUIDE } from './roseFiles/cleanupGuide'; // Dec 6 2026 21:12: admin clean-up (+ one file per team member)
+import { CLEANUP_ZAYAN } from './roseFiles/cleanupZayan';
+import { CLEANUP_ARIN } from './roseFiles/cleanupArin';
+import { CLEANUP_MIRA } from './roseFiles/cleanupMira';
+import { CLEANUP_NAIRA } from './roseFiles/cleanupNaira';
 
 // load today's prices as soon as ROSE starts, so even her first answer uses them
 void refreshLivePrices();
@@ -56,6 +61,8 @@ const WANTS_NEW = /new|নতুন|update|আপডেট|added|যোগ/i;
 const ADS_ASK = /অ্যাড(?!মিন|্রেস|ভান্স|ভাইস)|এডস|এড চাল|এড দে|বিজ্ঞাপন|বুস্ট|boost|\bads?\b|ad account|অ্যাকাউন্টে এড|campaign|ক্যাম্পেইন|ads manager|পার্টনার|partner|business id|বিজনেস আইডি|বিজনেস একাউন্ট|কানেক্ট এড|connect ads/i;
 // Dec 6 2026 (owner): scheduling / uploading a Page video
 const SCHEDULE_ASK = /সিডিউল|শিডিউল|schedule|কখন পোস্ট|কয়টায় পোস্ট|কয়টায় ছাড়|ভিডিও আপলোড|রিল আপলোড|reel|planner|প্ল্যানার/i;
+// Dec 6 2026 21:12 (owner): clean-up / space / error log / crash / delete requests / failed jobs
+const CLEANUP_ASK = /পরিষ্কার|পরিস্কার|ক্লিয়ার|ক্লিয়ার|clear|clean|জমে|ভরে|জায়গা|জায়গা|স্টোরেজ|storage|এরর|error|ক্র্যাশ|crash|delete request|ডিলিট রিকোয়েস্ট|ফেইল|failed|self-test|সেলফ টেস্ট|এআই হেলথ|ai health/i;
 const FB_PAGE_ASK = /(ফেসবুক|facebook|fb|এফবি).{0,25}(পেজ|পেইজ|page)|(পেজ|পেইজ|page).{0,25}(সাজা|প্রফেশনাল|professional|সেটিং|setting|চেক|check)/i;
 
 export function getRoseGuide(mode: string | null | undefined, isAdmin: boolean, recentText = ''): string {
@@ -76,6 +83,7 @@ export function getRoseGuide(mode: string | null | undefined, isAdmin: boolean, 
       asks(FB_PAGE_ASK) ? FB_PAGE_SETUP : '',
       asks(ADS_ASK) ? META_ADS + '\n\n' + META_CONNECT : '',
       asks(SCHEDULE_ASK) ? PAGE_SCHEDULE : '',
+      asks(CLEANUP_ASK) ? [CLEANUP_GUIDE, CLEANUP_ZAYAN, CLEANUP_ARIN, CLEANUP_MIRA, CLEANUP_NAIRA].join('\n\n') : '',
     ].filter(Boolean).join('\n\n');
   }
   const own = mode === 'business' ? BUSINESS : mode === 'student' ? STUDENT : PERSONAL;
