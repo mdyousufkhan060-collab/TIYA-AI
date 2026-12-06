@@ -127,7 +127,9 @@ export const NewVideoAd: React.FC<{ input: string; btn: string; link: string }> 
   const makePlan = async () => {
     if (!vid) { setMsg('আগে ভিডিও দিন।'); return; }
     setState('plan'); setMsg('ZAYAN লেখা লিখছে, ROSE অ্যাকাউন্ট দেখছে…'); setFix(null);
-    const r = await call({ action: 'ad_plan', link, budget: Number(budget) || undefined, days: Number(days) || 5, start, brief, page_id: plan?.page.id, text: plan?.text, headline: plan?.headline });
+    // Dec 6 2026 (test): ZAYAN guessed "skin care" for ROSE's own ad → tell it what ROSE is when the ad goes to myrosebd.com
+    const aboutRose = /\/\/(www\.)?myrosebd\.com\/?$/.test(link) ? 'Product: ROSE AI — a Bangladeshi AI assistant app (voice + chat in Bangla) for Personal, Student and Business users; businesses get their own online shop, orders, courier and Facebook help. Free to start at myrosebd.com. ' : '';
+    const r = await call({ action: 'ad_plan', link, budget: Number(budget) || undefined, days: Number(days) || 5, start, brief: aboutRose + brief, page_id: plan?.page.id, text: plan?.text, headline: plan?.headline });
     setState('');
     if (!r?.ok) { setMsg(r?.message || 'হয়নি।'); setFix(r?.fix_step || r?.fix_url ? r : null); return; }
     setPlan(r.plan); setNotes(r.notes || []); setFix(r.fix || null); setBudget(String(r.plan.budget)); setMsg('');
