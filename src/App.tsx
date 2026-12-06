@@ -1874,6 +1874,23 @@ export default function App() {
             updateMessages((prev) => [...prev, { id: makeId(), role: 'assistant', text: staffSaid, timestamp: Date.now(), source: 'chat' }]);
             return;
           }
+          // Dec 6 2026 (owner): "সব চেক করো / আজকের রিভিউ দাও" → real orders + ads with ROSE's review method (dailyReview.ts)
+          {
+            const rv = await import('./lib/dailyReview');
+            if (rv.isReviewAsk(text) && (isAdmin || getTiyaMode() === 'business')) {
+              const ctx = await rv.reviewContext();
+              const pr0 = await premiumChat([
+                { role: 'system', content: systemInstruction },
+                ...historySnapshot.map((h) => ({ role: h.role, content: h.text })),
+                { role: 'system', content: ctx },
+                { role: 'user', content: text },
+              ]);
+              if (pr0.ok && pr0.text) {
+                updateMessages((prev) => [...prev, { id: makeId(), role: 'assistant', text: pr0.text, timestamp: Date.now(), source: 'chat' }]);
+                return;
+              }
+            }
+          }
           // Dec 4 2026 (owner): today's update (digestIntent.ts, read only)
           if (detectDigestAsk(text)) {
             const said = await digestAnswer();
@@ -1915,21 +1932,6 @@ export default function App() {
           // and nothing ran): PC jobs and the ad report run for real first, the same as the normal chat (pcRoute.ts)
           try {
             const { routePcMessage } = await import('./lib/pcRoute');
-            // Dec 6 2026 (owner): "সব চেক করো / আজকের রিভিউ দাও" → real orders + ads, checked with ROSE's review method
-            const rv = await import('./lib/dailyReview');
-            if (rv.isReviewAsk(text) && (isAdmin || getTiyaMode() === 'business')) {
-              const ctx = await rv.reviewContext();
-              const pr0 = await premiumChat([
-                { role: 'system', content: systemInstruction },
-                ...historySnapshot.map((h) => ({ role: h.role, content: h.text })),
-                { role: 'system', content: ctx },
-                { role: 'user', content: text },
-              ]);
-              if (pr0.ok && pr0.text) {
-                updateMessages((prev) => [...prev, { id: makeId(), role: 'assistant', text: pr0.text, timestamp: Date.now(), source: 'chat' }]);
-                return;
-              }
-            }
             const { detectAdsAsk, adsAnswer } = await import('./lib/adsIntent');
             const ask = detectAdsAsk(text);
             const { lifeAnswer } = await import('./lib/lifeAnswer');
