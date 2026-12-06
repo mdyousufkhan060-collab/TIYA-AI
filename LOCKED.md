@@ -655,3 +655,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - pcAgent.ts: 30 steps, STOP (rose-pc-stop / "থামো" in pcRoute), right_at · hover_at · drag · read (zoom) · copy_text · paste_text. pcVision.ts: locate / mouseByLooking / readByLooking.
 - ROSE.exe 1.7.0 (src-tauri): right_xy, hover_xy, drag_xy, peek crop (rx/ry/rw/rh), get_clipboard.
 - Knowledge: roseFiles/pcWork.ts (pc-work).
+- Dec 6 2026 21:49: update stuck at "UPDATING 0%" → BetaPages UpdateButton: after 45 s at 0% → DOWNLOAD IN BROWSER (go.myrosebd.com, works on old apps); MB shown. Android ROSE 37 AppUpdater.kt: 40 s watchdog + ROSE's own download (written to F:\ROSE Studio\ROSE-Android-New, versionCode 37).

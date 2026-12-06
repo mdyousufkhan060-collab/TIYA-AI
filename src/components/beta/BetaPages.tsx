@@ -49,7 +49,30 @@ export const HelpFeedbackPage: React.FC<{ onBack: () => void }> = ({ onBack }) =
 /** Nov 30 2026 (owner): UPDATE NOW fills up with the download % (Android app 12.0.3+), then opens the installer */
 const UpdateButton: React.FC<{ apk: string; version: string }> = ({ apk, version }) => {
   const p = useUpdateProgress();
-  const note = p.state === 'downloading' ? 'আপডেট নামছে… ROSE বন্ধ করবেন না' : p.state === 'downloaded' || p.state === 'installing' ? 'নামা শেষ — Install চাপুন' : '';
+  // Dec 6 2026 (owner: "UPDATING 0%" stuck on some phones — their Android Download Manager never starts): after 45 s at
+  // 0% the button opens again and the APK downloads in the phone's own browser (works in every old ROSE too).
+  // ROSE 37+ also switches to her own download by herself (AppUpdater.kt).
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    setStuck(false);
+    if (p.state !== 'downloading' || p.pct > 0) return;
+    const t = setTimeout(() => setStuck(true), 45000);
+    return () => clearTimeout(t);
+  }, [p.state, p.pct]);
+  const viaBrowser = () => {
+    const u = apk.replace(/^https:\/\/(www\.)?myrosebd\.com\//, 'https://go.myrosebd.com/');
+    try { window.location.href = u; } catch { /* ignore */ }
+  };
+  if (stuck) {
+    return (
+      <>
+        <button type="button" onClick={viaBrowser} className="h-11 w-full bg-amber-600 text-[12px] font-extrabold tracking-[0.12em] text-white" data-testid="update-browser">DOWNLOAD IN BROWSER</button>
+        <span className="mt-1 block text-center text-[11.5px] font-bold text-amber-600">এই ফোনে আপডেট আটকে গেছে — ব্রাউজারে নামবে, তারপর নোটিফিকেশন থেকে Install চাপুন</span>
+      </>
+    );
+  }
+  const mb = (p as { mb?: number }).mb;
+  const note = p.state === 'downloading' ? `আপডেট নামছে${mb ? ` (${mb} MB)` : ''}… ROSE বন্ধ করবেন না` : p.state === 'downloaded' || p.state === 'installing' ? 'নামা শেষ — Install চাপুন' : '';
   const label = updateLabel(p) || 'UPDATE NOW';
   const pct = p.state === 'downloading' ? p.pct : p.state ? 100 : 0;
   return (
