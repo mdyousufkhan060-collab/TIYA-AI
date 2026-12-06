@@ -29,7 +29,7 @@ const call = async (body: Record<string, unknown>) => {
   }
   return data as any;
 };
-const mb = (n: number) => `${(n / 1048576).toFixed(1)} MB`;
+const mb = (n: number) => (n ? `${(n / 1048576).toFixed(1)} MB` : "PC"); // Dec 6: size unknown for files found by folder look
 const when = (iso: string) => { try { return new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }); } catch { return iso; } };
 
 export const NewVideoAd: React.FC<{ input: string; btn: string; link: string }> = ({ input, btn, link: defLink }) => {
@@ -58,7 +58,18 @@ export const NewVideoAd: React.FC<{ input: string; btn: string; link: string }> 
     setMsg('পিসিতে ভিডিও খুঁজছি…');
     const r = await pcStep('recent_files', {});
     if (!r) { setMsg('পিসিতে ROSE এখন চালু নেই। পিসিতে ROSE খুলুন, অথবা Gallery চাপুন।'); return false; }
-    const list = ((r.result?.files as PcFile[]) || []).filter((f) => VIDEO.test(f.name));
+    let list = ((r.result?.files as PcFile[]) || []).filter((f) => VIDEO.test(f.name));
+    // Dec 6 2026 (test: "ডাউনলোডের ROSE ভিডিও" not found — only the 15 newest files were looked at, all .exe/.apk):
+    // when no video (or not the named one) is among the newest, ROSE looks through the whole folders too
+    if (!list.length || (name && !list.some((f) => f.name.toLowerCase().includes(name.toLowerCase())))) {
+      const more: PcFile[] = [];
+      for (const folder of ['Downloads', 'Desktop', 'Documents']) {
+        const l = await pcStep('list_folder', { folder });
+        const base = String(l?.result?.folder || '');
+        for (const n of ((l?.result?.items as string[]) || [])) if (base && VIDEO.test(n)) more.push({ name: n, path: `${base}\\${n}`, size: 0, at: 0 });
+      }
+      list = [...list, ...more.filter((m) => !list.some((x) => x.path === m.path))];
+    }
     setPcList(list);
     if (!list.length) { setMsg('Downloads, Desktop বা Documents-এ কোনো ভিডিও পাইনি। ভিডিওটা এর কোনো একটায় রাখুন।'); return false; }
     const hit = name ? list.find((f) => f.name.toLowerCase().includes(name.toLowerCase())) : null;
