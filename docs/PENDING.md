@@ -6,6 +6,9 @@
 3. Microsoft: ROSE 1.7.0 certification (১–৩ দিন) — পাস হলে PC-তে আপডেট → drag/right-click/read/STOP পরীক্ষা
 4. "কিছু জমে আছে কিনা দেখো" → রিপোর্ট → হ্যাঁ/না
 5. Business ৫ বার · PC ৫ বার · অ্যাডমিন পেজের নম্বর দেখা
+## নতুন PC ড্যাশবোর্ড (ডেমো, সকালে মালিক দেখবেন)
+- https://claude.ai/artifact/SjDAFMLiTqFwmnLcwZnJVW — মালিকের ছবির মতো: বাম মেনু, ৫ এজেন্ট কার্ড (ছোট ছবি), সংখ্যা, চার্ট, Recent, Top products, Channel, Quick actions, এখন সাইটে / অ্যাড / সিডিউল / হ্যাঁ লাগবে; ডানে চ্যাট: Mic ON/OFF (OFF = ROSE শুধু বলে), বলে লিখুন, Voice Mode, Clear; উপরে Mic, ROSE voice, ক্যামেরা, নোটিফিকেশন। PC-তে গোল বল নেই, মোবাইলে থাকবে। ঠিক বললে আসলটা বানানো।
+
 ## Google Play
 - পরিচয় যাচাই (পাসপোর্ট, In review) → পাস হলে ফোন SMS যাচাই
 - playRelease AAB 37 (Android Studio-তে তৈরি করব)
