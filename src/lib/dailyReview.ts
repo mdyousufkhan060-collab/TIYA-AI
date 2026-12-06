@@ -109,6 +109,7 @@ export async function reviewData(): Promise<{ ctx: string; text: string }> {
     ...shops,
     ...ads,
     `POINTS ALREADY WORKED OUT (say EVERY one, with its number; do not say "সব ঠিক আছে" when there is any ⚠️):`,
+    ...info,
     ...warn.map((w) => `⚠️ ${w}`),
     ...ok.map((w) => `✅ ${w}`),
     warn.length ? '' : '✅ কোনো জরুরি সমস্যা নেই',
