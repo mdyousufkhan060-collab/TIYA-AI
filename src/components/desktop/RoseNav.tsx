@@ -38,7 +38,7 @@ function useMyShop(on: boolean) {
 const SUB: Record<string, string> = {
   'pc:dashboard': 'start page', 'set:about': 'how to use ROSE', 'set:connections': 'Gemini · Groq key', 'set:voice_language': 'language · speed',
   'set:phone_control': 'calls · apps', 'set:chats_memory': 'what ROSE remembers', 'set:workspace': 'tasks · notes', 'set:smart_care': 'water · rest · reminders',
-  'set:privacy_controls': 'my data', 'set:app_update': 'version', 'pc:chat': 'write to ROSE', 'pc:tools': 'agents · team', 'pc:pc': 'apps · files on this PC',
+  'set:privacy_controls': 'my data', 'set:app_update': 'version', 'pc:chat': 'write to ROSE', 'pc:tools': 'agents · team', 'pc:pc': 'helper · this PC · what ROSE can do', 'pc:live': 'each step · STOP', 'pc:files': 'send to PC · get from PC', 'pc:safety': 'history of YES · shutdown · system',
   'pc:analytics': 'my numbers', 'pc:projects': 'documents · CV · bills', 'ws:shop_analytics': 'today · sales · orders', 'ws:domain': 'my address',
   'biz:info': 'what ROSE knows · FAQ', 'ws:rose_info': 'from the shop · FAQ · WhatsApp', 'ws:page_inbox': 'Facebook comments', 'ws:team': 'MIRA · ARIN · ZAYAN · NAIRA', 'ws:team_ideas': 'ideas from your data', 'biz:page': 'inbox · team · visitors', 'biz:sell': 'orders · customers', 'set:help_feedback': 'call · WhatsApp · report',
   'grp:rose': 'all ROSE settings', 'grp:pc': 'chat · tools · PC control',
@@ -149,7 +149,8 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
   // 🔒 Dec 6 2026 00:40 (owner OK): Business users and the admin get 4 equal bars — ROSE (her photo) · PC · BUSINESS ·
   // SUPPORT (WhatsApp, last) — each opening its bars right under it, the same size. Personal / Student keep the one
   // list as before, without PC CONTROL (PC control is Business only, bizAccess.ts); taking Business switches it by itself.
-  const pcList = bizUser ? pc : pc.filter((n) => n.key !== 'pc:pc');
+  // Dec 6 2026 (owner OK): Personal / Student get only WRITER (PC control is Business only, bizAccess.ts)
+  const pcList = bizUser ? pc : pc.filter((n) => n.key === 'pc:projects');
   if (bizUser) {
     const groups: PcNode[] = [
       { key: 'grp:rose', title: 'ROSE', icon: <img src="/agents/rose.png?v=4" alt="" className="h-8 w-8 rounded-[10px] object-cover" />, color: '#e0447c', children: rose },

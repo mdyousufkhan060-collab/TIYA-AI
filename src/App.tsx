@@ -2681,7 +2681,7 @@ export default function App() {
       : 'dashboard';
   // Dec 2 2026 (owner): which PC menu bar is marked (PcMenu.tsx)
   const pcMenuKey =
-    desktopTab === 'admin' ? (pcSection === 'analytics' ? 'pc:analytics' : 'admin') : desktopTab === 'writer' ? 'pc:projects' : desktopTab === 'team' ? 'pc:tools' : desktopTab === 'pc' ? 'pc:pc'
+    desktopTab === 'admin' ? (pcSection === 'analytics' ? 'pc:analytics' : 'admin') : desktopTab === 'writer' ? 'pc:projects' : desktopTab === 'team' ? 'pc:tools' : desktopTab === 'pc' ? (pcSection === 'pc_live' ? 'pc:live' : pcSection === 'pc_files' ? 'pc:files' : pcSection === 'pc_safety' ? 'pc:safety' : 'pc:pc')
       : desktopTab === 'app' ? (settingsPage === 'workspace' ? `ws:${settingsSubpage || 'hub'}` : `set:${settingsPage}`) : 'pc:dashboard';
   const pickPc = (k: DesktopNav) => {
     setShowMotivationScreen(false);
@@ -2697,7 +2697,7 @@ export default function App() {
     else if (k === 'chat') {
       setDesktopTab('dashboard');
       window.dispatchEvent(new Event('rose-focus-chat'));
-    } else if (k === 'pc') setDesktopTab('pc');
+    } else if (k === 'pc' || k === 'pc_live' || k === 'pc_files' || k === 'pc_safety') setDesktopTab('pc'); // Dec 6 2026: 5 PC bars
     else if (k === 'projects') setDesktopTab('writer');
     else if (k === 'tools') setDesktopTab('team');
     else {
@@ -2878,7 +2878,7 @@ export default function App() {
                   }}
                 />
               ) : desktopTab === 'pc' ? (
-                <PcControlPage userId={session.user.id} embedded />
+                <PcControlPage userId={session.user.id} embedded part={pcSection === 'pc_live' ? 'live' : pcSection === 'pc_files' ? 'files' : pcSection === 'pc_safety' ? 'safety' : 'status'} />
               ) : desktopTab === 'writer' ? (
                 <WriterPanel initialText={writerInbox} onUsed={() => setWriterInbox(null)} />
               ) : (

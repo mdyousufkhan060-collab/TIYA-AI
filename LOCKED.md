@@ -648,3 +648,10 @@ Each feature lives in its own file, so changing one never breaks another.
 - PcMenu.tsx (shopOwner branch) + RoseNav.tsx: <shop> · admin · WHAT ROSE KNOWS (sync line on top) · PAGE INBOX · TEAM LIVE · TEAM IDEAS. Removed (double, inside the shop admin): Shop dashboard, Open shop, Domain · DNS, Visitors, Facebook · Ads, FAQ, WhatsApp · Messenger (pages still open by voice). Phone and PC (both use RoseNav). Business users without a shop keep the long list. Shop admin bars untouched.
 - modeContext.ts: the whole shop comes to ROSE (Bangla name, 2nd phone/email, per-kg delivery, pay methods + numbers, policies, old price / offer / options / short description, running coupons, review stars); a shop owner with no Business Profile row now gets the shop data (was lost).
 - Knowledge: roseFiles/businessMenu.ts (business-menu).
+
+## Dec 6 2026 21:37 — PC bar: 5 bars + ROSE works on the PC like Claude (owner OK, pc_bar_before_after) 🔒
+- PcMenu.tsx: 02.1 PC STATUS · 02.2 LIVE WORK (steps + ■ STOP + PC SCREEN) · 02.3 FILES · 02.4 WRITER · DOCUMENTS · 02.5 SAFETY · YES LIST. Removed doubles: Chat assistant, AI tools · Team, Analytics. Personal/Student: WRITER only (RoseNav).
+- PcControl.tsx: `part` prop, compact sizes, no second command box. PcControlBars.tsx: `only` / `start`.
+- pcAgent.ts: 30 steps, STOP (rose-pc-stop / "থামো" in pcRoute), right_at · hover_at · drag · read (zoom) · copy_text · paste_text. pcVision.ts: locate / mouseByLooking / readByLooking.
+- ROSE.exe 1.7.0 (src-tauri): right_xy, hover_xy, drag_xy, peek crop (rx/ry/rw/rh), get_clipboard.
+- Knowledge: roseFiles/pcWork.ts (pc-work).

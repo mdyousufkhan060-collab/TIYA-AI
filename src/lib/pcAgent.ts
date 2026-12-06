@@ -1,4 +1,4 @@
-import { clickByLooking } from './pcVision';
+import { clickByLooking, mouseByLooking, readByLooking } from './pcVision';
 import { pcAllowed, PC_BIZ_ONLY } from './bizAccess';
 import { runPcFiles, FILE_WORDS, FILE_ACT } from './pcFiles';
 import { isDocJob, runPcDoc } from './pcDocs';
@@ -101,9 +101,16 @@ FILES & FOLDERS (Dec 3 2026, owner): never click through File Explorer for these
 {"do":"write_file","folder":"name or full path","name":"file name.txt","text":"the whole text","append":false} | {"do":"open_path","folder":"name or full path","name":"optional file name"}.
 When he says save "this / এটা / এই লেখাটা", the text is ROSE'S LAST REPLY below. Choose a short clear file name (.txt unless he names .md/.csv/.html). If a folder name is not found, say so; if several match, ask which.
 CLICK BY LOOKING (Dec 3 2026): if the thing to press is not in the element list (a picture, a game, a player with no names), use {"do":"click_at","what":"short English description of what to click","double":false} — ROSE looks at a picture of the screen and clicks it. Prefer the element list when it has the thing.
+LOOKING, MORE (Dec 6 2026, needs ROSE.exe 1.7.0): {"do":"right_at","what":"..."} right-click a thing | {"do":"hover_at","what":"..."} put the mouse on it (menus that open on hover) | {"do":"drag","what":"thing to drag","to":"where to drop it"} | {"do":"read","q":"what to read or answer from the screen","part":"optional: the area to zoom into"} — use read for small text, numbers, pictures, or when the element list is empty | {"do":"copy_text"} reads what is copied (Ctrl+C) on the PC, only when the job is about it | {"do":"paste_text","text":"..."} puts text on the PC clipboard.
 SOCIAL VIDEOS: Facebook (facebook.com/watch or /reel), Instagram (instagram.com/reels), TikTok (tiktok.com) work like YouTube: open the site with open_url, click the first real video (not an ad); next video = key {DOWN}.
 Rules: if the open window is ROSE itself, first open or focus the app the job needs; prefer open_url for websites; use "type" with i of the box; in a search box type ONLY what to find, in clean words (e.g. "Mizanur Rahman Azhari waz") — never the words ROSE, রোজ, YouTube, ইউটিউব, play, চালাও, Gmail or a profile name; to play a YouTube video open https://www.youtube.com/results?search_query=... directly and click the first real video (not an ad / Sponsored); never touch bank, bKash, Nagad, password or payment screens;
 if the next step would send, post, pay, buy, delete or close something and the job was not confirmed, reply {"do":"ask","say":"short Bengali question"}.`;
+
+// Dec 6 2026 (owner OK, pc_bar_before_after): longer jobs (was 12 steps) and a STOP from PC › Live work or "থামো"
+const MAX_STEPS = 30;
+let pcStopAsked = false;
+export function stopPcJob(): void { pcStopAsked = true; }
+if (typeof window !== 'undefined') window.addEventListener('rose-pc-stop', () => { pcStopAsked = true; });
 
 /** the Gmail question ROSE asked last (text, premium voice and live voice all answer it through pcRoute) */
 export let profileAsk: { task: string; options: string[]; at: number } | null = null;
@@ -295,7 +302,10 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
         }
       }
     }
-    for (let step = 0; step < 12; step++) {
+    pcStopAsked = false;
+    for (let step = 0; step < MAX_STEPS; step++) {
+      // Dec 6 2026 (owner OK): STOP in PC › Live work (or "থামো") ends the job before the next step
+      if (pcStopAsked) { pcStopAsked = false; return { ok: false, steps: done, result: 'থামিয়েছি।', instruction: 'Say in one short Bengali line that ROSE stopped the PC job as he asked.' }; }
       const scr = await run(uid, pc.id, { type: 'read_screen', payload: {} });
       if (scr.status !== 'done') return { ok: false, result: scr.text, instruction: 'Say in one short Bengali line that the PC could not be read.' };
       const els = (Array.isArray(scr.result?.elements) ? scr.result.elements : []) as Array<{ i: number; type: string; name: string; value?: string }>;
@@ -360,6 +370,34 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
       const sig = `${a.do}|${a.i}|${a.name || ''}|${a.url || ''}|${a.keys || ''}`;
       sameRun = sig === lastSig ? sameRun + 1 : 0; lastSig = sig;
       if (sameRun >= 2) return { ok: false, steps: done, instruction: 'Say in one short Bengali line that ROSE got stuck on the PC repeating the same step, and ask him to say it another way.' };
+      if ((a.do === 'right_at' || a.do === 'hover_at') && a.what) {
+        const cr = await mouseByLooking(a.do === 'right_at' ? 'right' : 'hover', String(a.what));
+        done.push(`${a.do} "${a.what}" → ${cr.text}`); onStep?.(cr.text);
+        await new Promise((w) => setTimeout(w, 500));
+        continue;
+      }
+      if (a.do === 'drag' && a.what && a.to) {
+        if (!yes && /ট্র্যাশ|trash|recycle|ডিলিট|delete/i.test(String(a.to))) return { ok: false, needs_yes: true, steps: done, question: `"${a.what}" কে ${a.to}-এ টেনে দেব?`, instruction: 'Ask him this in one short Bengali line; call pc_task again with confirmed=true only if he says yes.' };
+        const cr = await mouseByLooking('drag', String(a.what), String(a.to));
+        done.push(`drag "${a.what}" → "${a.to}" → ${cr.text}`); onStep?.(cr.text);
+        await new Promise((w) => setTimeout(w, 500));
+        continue;
+      }
+      if (a.do === 'read' && a.q) {
+        const rr = await readByLooking(String(a.q), String(a.part || ''));
+        done.push(`read "${a.q}" → ${rr.text.slice(0, 1500)}`); onStep?.('স্ক্রিন পড়েছি');
+        continue;
+      }
+      if (a.do === 'copy_text') {
+        const r = await run(uid, pc.id, { type: 'get_clipboard', payload: {} });
+        done.push(`copy_text → ${r.text}${r.result?.text ? ' TEXT: ' + String(r.result.text).slice(0, 3000) : ''}`); onStep?.(r.text);
+        continue;
+      }
+      if (a.do === 'paste_text' && a.text) {
+        const r = await run(uid, pc.id, { type: 'set_clipboard', payload: { text: String(a.text) } });
+        done.push(`paste_text → ${r.text}`); onStep?.(r.text);
+        continue;
+      }
       if (a.do === 'click_at' && a.what) {
         const cr = await clickByLooking(String(a.what), !!a.double);
         done.push(`click_at "${a.what}" → ${cr.text}`);
@@ -379,7 +417,7 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
       done.push(line + extra); onStep?.(r.text);
       if (a.do === 'open_app' || a.do === 'open_url') await new Promise((s) => setTimeout(s, 1500));
     }
-    return { ok: false, steps: done, instruction: 'Say ROSE did 12 steps but the job may not be finished; ask him to check the PC.' };
+    return { ok: false, steps: done, instruction: `Say ROSE did ${MAX_STEPS} steps but the job may not be finished; ask him to check the PC.` };
     } finally {
       // Dec 3 2026 (owner): a waz / song / video keeps playing in front; ROSE waits as the small bubble (pcBubble.ts)
       if (tauri) {

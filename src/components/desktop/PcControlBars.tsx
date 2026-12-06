@@ -18,10 +18,10 @@ const BIN = 'pc-transfer';
 async function uid() { const { data } = await supabase.auth.getUser(); return data?.user?.id || ''; }
 
 const Row: React.FC<{ n: string; title: string; icon: React.ReactNode; open: boolean; onTap: () => void }> = ({ n, title, icon, open, onTap }) => (
-  <button type="button" onClick={onTap} className={`flex w-full items-center gap-4 rounded-2xl border px-5 py-4 text-left text-white transition ${open ? 'border-pink-400 bg-[#28183a]' : 'border-white/15 bg-white/5 hover:bg-white/10'}`}>
-    <span className="w-8 text-[20px] font-bold text-pink-300">{n}</span>
+  <button type="button" onClick={onTap} className={`flex w-full items-center gap-4 rounded-2xl border px-4 py-3 text-left text-white transition ${open ? 'border-pink-400 bg-[#28183a]' : 'border-white/15 bg-white/5 hover:bg-white/10'}`}>
+    <span className="w-8 text-[14px] font-bold text-pink-300">{n}</span>
     <span className="text-pink-200">{icon}</span>
-    <span className="min-w-0 flex-1"><span className="block text-[20px] font-bold tracking-wide">{title}</span><span className="mt-1 block h-px w-24 bg-white/20" /></span>
+    <span className="min-w-0 flex-1"><span className="block text-[15px] font-bold tracking-wide">{title}</span><span className="mt-1 block h-px w-24 bg-white/20" /></span>
     {open ? <ChevronUp /> : <ChevronDown />}
   </button>
 );
@@ -30,8 +30,10 @@ const Btn: React.FC<{ onClick: () => void; children: React.ReactNode; tone?: str
   <button type="button" onClick={onClick} className={`rounded-xl px-5 py-3 text-[17px] font-bold text-white ${tone || 'bg-white/15 hover:bg-white/25'}`}>{children}</button>
 );
 
-export const PcControlBars: React.FC<{ isOn: boolean }> = ({ isOn }) => {
-  const [open, setOpen] = useState<Bar>(null);
+// Dec 6 2026 (owner OK, pc_bar_before_after): each PC bar shows only its own parts (only) and may open one at once (start)
+export const PcControlBars: React.FC<{ isOn: boolean; only?: Exclude<Bar, null>[]; start?: Bar }> = ({ isOn, only, start = null }) => {
+  const has = (b: Exclude<Bar, null>) => !only || only.includes(b);
+  const [open, setOpen] = useState<Bar>(start);
   const [msg, setMsg] = useState('');
   const [text, setText] = useState('');
   const [files, setFiles] = useState<F[] | null>(null);
@@ -97,12 +99,14 @@ export const PcControlBars: React.FC<{ isOn: boolean }> = ({ isOn }) => {
     return () => { live = false; };
   }, [open, isOn]);
 
+  useEffect(() => { if (start === 'get') void loadFiles(); // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const tap = (b: Bar) => { setMsg(''); setOpen(open === b ? null : b); if (b === 'get' && open !== 'get') void loadFiles(); };
 
   return (
-    <div className="mt-7 space-y-2" data-testid="pc-bars">
-      <Row n="01" title="SEND TO PC" icon={<Upload />} open={open === 'send'} onTap={() => tap('send')} />
-      {open === 'send' && (
+    <div className="mt-3 space-y-2" data-testid="pc-bars">
+      {has('send') && <Row n="01" title="SEND TO PC" icon={<Upload />} open={open === 'send'} onTap={() => tap('send')} />}
+      {has('send') && open === 'send' && (
         <Sub>
           <p className="text-[16px] text-pink-100">1.1 TEXT / LINK</p>
           <div className="flex gap-2">
@@ -117,8 +121,8 @@ export const PcControlBars: React.FC<{ isOn: boolean }> = ({ isOn }) => {
           <input ref={fileIn} type="file" hidden onChange={(e) => { void sendFile(e.target.files?.[0]); e.target.value = ''; }} />
         </Sub>
       )}
-      <Row n="02" title="GET FROM PC" icon={<Download />} open={open === 'get'} onTap={() => tap('get')} />
-      {open === 'get' && (
+      {has('get') && <Row n="02" title="GET FROM PC" icon={<Download />} open={open === 'get'} onTap={() => tap('get')} />}
+      {has('get') && open === 'get' && (
         <Sub>
           {files === null ? <p className="text-[16px] text-slate-300">খুঁজছি…</p> : files.length === 0 ? <p className="text-[16px] text-slate-300">কোনো ফাইল পাইনি।</p> : files.map((f) => (
             <button key={f.path} type="button" onClick={() => void getFile(f)} className="flex w-full items-center justify-between gap-3 rounded-xl bg-white/5 px-4 py-3 text-left text-[16px] text-white hover:bg-white/10">
@@ -127,14 +131,14 @@ export const PcControlBars: React.FC<{ isOn: boolean }> = ({ isOn }) => {
           ))}
         </Sub>
       )}
-      <Row n="03" title="PC SCREEN" icon={<ScreenShare />} open={open === 'screen'} onTap={() => tap('screen')} />
-      {open === 'screen' && (
+      {has('screen') && <Row n="03" title="PC SCREEN" icon={<ScreenShare />} open={open === 'screen'} onTap={() => tap('screen')} />}
+      {has('screen') && open === 'screen' && (
         <Sub>
           {shot ? <><img src={shot.img} alt="PC screen" className="w-full rounded-xl border border-white/15" /><p className="text-[14px] text-slate-400">{shot.title} · শুধু দেখা যায়</p></> : <p className="text-[16px] text-slate-300">{isOn ? 'ছবি আনছি…' : 'পিসিতে ROSE চালু নেই।'}</p>}
         </Sub>
       )}
-      <Row n="04" title="SYSTEM" icon={<SlidersHorizontal />} open={open === 'system'} onTap={() => tap('system')} />
-      {open === 'system' && (
+      {has('system') && <Row n="04" title="SYSTEM" icon={<SlidersHorizontal />} open={open === 'system'} onTap={() => tap('system')} />}
+      {has('system') && open === 'system' && (
         <Sub>
           <div className="flex flex-wrap gap-2">
             <Btn onClick={() => setAsk('lock_pc')}>4.1 LOCK</Btn>

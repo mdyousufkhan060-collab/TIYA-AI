@@ -267,3 +267,4 @@ C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO 
 - ✅ 5.6 Motivation: the left menu now marks Motivation while it is open (it has its own ‹ back).
 
 - ✅ Dec 6 21:12: ROSE clean-up by chat/voice (adminCleanup.ts + 5 knowledge files). Test on PC after deploy: "কিছু জমে আছে কিনা দেখো" → report → "হ্যাঁ".
+- Dec 6 21:37: ROSE for Windows 1.7.0 build (right-click, drag, hover, zoom-read, clipboard) → owner installs / Store submit only after his YES.

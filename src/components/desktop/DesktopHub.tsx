@@ -243,7 +243,7 @@ export const DesktopTopBar: React.FC<{
 };
 
 // ---------- left menu (PC, his design). The same bars as the phone open from here ----------
-export type DesktopNav = 'dashboard' | 'chat' | 'tools' | 'pc' | 'analytics' | 'projects' | 'knowledge' | 'automation' | 'website' | 'settings' | 'subscription' | 'help' | 'admin';
+export type DesktopNav = 'dashboard' | 'chat' | 'tools' | 'pc' | 'pc_live' | 'pc_files' | 'pc_safety' | 'analytics' | 'projects' | 'knowledge' | 'automation' | 'website' | 'settings' | 'subscription' | 'help' | 'admin';
 export const DESKTOP_NAV_ITEMS: Array<[DesktopNav, string]> = [
   ['dashboard', 'Dashboard'], ['chat', 'Chat Assistant'], ['tools', 'AI Tools'], ['pc', 'PC Control'], ['analytics', 'Analytics'], ['projects', 'Projects'],
   ['knowledge', 'Knowledge Base'], ['automation', 'Automation'], ['website', 'Website Admin'], ['settings', 'Settings'], ['subscription', 'Subscription'], ['help', 'Help & Support'], ['admin', 'Admin Panel'],

@@ -100,7 +100,7 @@ export type MenuOpts = {
   showBusiness: boolean;
   adminBars?: React.ReactNode;
   /** phone: no PC bar */
-  onPc?: (k: 'dashboard' | 'chat' | 'tools' | 'pc' | 'analytics' | 'projects') => void;
+  onPc?: (k: 'dashboard' | 'chat' | 'tools' | 'pc' | 'pc_live' | 'pc_files' | 'pc_safety' | 'analytics' | 'projects') => void;
   onSettings: (page: string) => void;
   onWorkspace: (sub: string) => void;
   onWebsite: () => void;
@@ -122,11 +122,14 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
       ...(isAdmin && !shopOwner ? [{ key: 'ws:shop_analytics', title: 'SHOP DASHBOARD', icon: ic(LayoutDashboard), color: '#059669', onPick: () => onWorkspace('shop_analytics') } as PcNode] : []),
       ...(onPc ? [{
         key: 'pc', title: 'PC', icon: ic(Monitor), color: '#7c3aed', children: [
-          { key: 'pc:chat', title: 'CHAT ASSISTANT', icon: ic(MessageCircle), color: '#0ea5e9', onPick: () => onPc!('chat') },
-          { key: 'pc:tools', title: 'AI TOOLS · TEAM', icon: ic(Bot), color: '#db2777', onPick: () => onPc!('tools') },
-          { key: 'pc:pc', title: 'PC CONTROL', icon: ic(Monitor), color: '#c026d3', onPick: () => onPc!('pc') },
-          { key: 'pc:analytics', title: 'ANALYTICS', icon: ic(BarChart3), color: '#059669', onPick: () => onPc!('analytics') },
-          { key: 'pc:projects', title: 'PROJECTS · WRITER', icon: ic(FolderOpen), color: '#d97706', onPick: () => onPc!('projects') },
+          // 🔒 Dec 6 2026 21:37 (owner OK, pc_bar_before_after): Chat assistant (= ROSE home), AI tools · Team (= Team live) and
+          // Analytics (= Admin stats / shop Visitors) were double — gone. PC is now its own work, in 5 bars. RoseNav shows
+          // Personal / Student only WRITER (PC control is Business only).
+          { key: 'pc:pc', title: 'PC STATUS', icon: ic(Monitor), color: '#c026d3', onPick: () => onPc!('pc') },
+          { key: 'pc:live', title: 'LIVE WORK', icon: ic(Bot), color: '#db2777', onPick: () => onPc!('pc_live') },
+          { key: 'pc:files', title: 'FILES', icon: ic(FolderOpen), color: '#0891b2', onPick: () => onPc!('pc_files') },
+          { key: 'pc:projects', title: 'WRITER · DOCUMENTS', icon: ic(FileText), color: '#d97706', onPick: () => onPc!('projects') },
+          { key: 'pc:safety', title: 'SAFETY · YES LIST', icon: ic(Shield), color: '#dc2626', onPick: () => onPc!('pc_safety') },
         ],
       } as PcNode] : []),
       // 🔒 Dec 2 2026 21:47 (owner OK on settings-flat-demo): no ROSE folder any more — its bars stand one by one,
@@ -221,7 +224,7 @@ export const PcMenu: React.FC<{
   isAdmin: boolean;
   showBusiness: boolean;
   activeKey: string;
-  onPc: (k: 'dashboard' | 'chat' | 'tools' | 'pc' | 'analytics' | 'projects') => void;
+  onPc: (k: 'dashboard' | 'chat' | 'tools' | 'pc' | 'pc_live' | 'pc_files' | 'pc_safety' | 'analytics' | 'projects') => void;
   onSettings: (page: string) => void;
   onWorkspace: (sub: string) => void;
   onWebsite: () => void;

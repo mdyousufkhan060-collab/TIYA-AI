@@ -9,7 +9,7 @@ import { supabase } from './supabase';
 import { parsePcCommand } from '../components/desktop/pcCommands';
 import { inRoseDesktop } from '../components/desktop/DesktopAllow';
 import { runPcTool } from './pcTool';
-import { runPcAgent, profileAsk, clearProfileAsk, pcStep } from './pcAgent';
+import { runPcAgent, profileAsk, clearProfileAsk, pcStep, pcJobBusy, stopPcJob } from './pcAgent';
 import { bestProfile } from './profileMatch';
 import { runPcFiles, FILE_WORDS, FILE_ACT } from './pcFiles';
 import { isDocJob, runPcDoc } from './pcDocs';
@@ -57,6 +57,8 @@ async function pcOnline(): Promise<boolean> {
 /** Returns ROSE's honest one-line answer when the message was a PC job that ran; null = let the normal chat answer. */
 /** Dec 3 2026 1:25 PM (owner OK): a PC job sent from the PHONE brings a small picture of the PC screen (pcShot.ts) */
 export async function routePcMessage(message: string): Promise<string | null> {
+  // Dec 6 2026 (owner OK): "থামো / stop" while ROSE is working on the PC → the job stops before its next step
+  if (pcJobBusy() && /^\s*(থামো|থামাও|থাম|থেমে যাও|বন্ধ করো|stop)\s*[।!.]?\s*$/i.test(message || '')) { stopPcJob(); return 'ঠিক আছে, পিসির কাজ থামাচ্ছি।'; }
   const at = Date.now();
   const said = await routePcInner(message);
   if (said && !inRoseDesktop() && /✅/.test(said) && !/^ফোনে/.test(said) && !/Download\/ROSE/.test(said)) void capturePcShot(at + 1000).catch(() => null);
@@ -187,7 +189,7 @@ async function routePcInner(message: string): Promise<string | null> {
     const said = String(r?.result || r?.question || '').trim();
     if (r?.ok) return said && said !== 'sent' ? `${said} ✅` : 'পিসিতে করে দিয়েছি ✅';
     // Dec 5 2026: an older PC app does not know a new job yet → say so plainly
-    if (/এখনো জানে না/.test(said)) return 'এই কাজটা পিসির ROSE-এর নতুন আপডেট (Microsoft Store, 1.6.2.0) এলে চালু হবে।';
+    if (/এখনো জানে না/.test(said)) return 'এই কাজটা পিসির ROSE-এর নতুন আপডেট (Microsoft Store, 1.7.0.0) এলে চালু হবে।';
     return said ? `পিসিতে কাজটা হয়নি: ${said}` : 'পিসিতে কাজটা করতে পারিনি, ROSE অ্যাপ চালু আছে কিনা দেখো।';
   } catch {
     return null;

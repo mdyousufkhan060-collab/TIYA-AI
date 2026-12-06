@@ -72,6 +72,41 @@ fn set_clip(text: &str) -> Result<(), String> {
 #[cfg(not(windows))]
 fn set_clip(_t: &str) -> Result<(), String> { Err("শুধু Windows-এ চলে।".into()) }
 
+// Dec 6 2026 (owner OK): ROSE reads what is copied on the PC (Ctrl+C) — text only
+#[cfg(windows)]
+fn get_clip() -> Result<String, String> {
+    #[link(name = "user32")]
+    extern "system" {
+        fn OpenClipboard(h: isize) -> i32;
+        fn GetClipboardData(f: u32) -> isize;
+        fn CloseClipboard() -> i32;
+    }
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GlobalLock(h: isize) -> *const u16;
+        fn GlobalUnlock(h: isize) -> i32;
+    }
+    unsafe {
+        let mut tries = 0;
+        while OpenClipboard(0) == 0 {
+            tries += 1;
+            if tries > 10 { return Err("clipboard busy".into()); }
+            std::thread::sleep(Duration::from_millis(60));
+        }
+        let h = GetClipboardData(13);
+        if h == 0 { CloseClipboard(); return Ok(String::new()); }
+        let p = GlobalLock(h);
+        let mut n = 0usize;
+        while n < 200_000 && *p.add(n) != 0 { n += 1; }
+        let s = String::from_utf16_lossy(std::slice::from_raw_parts(p, n));
+        GlobalUnlock(h);
+        CloseClipboard();
+        Ok(s)
+    }
+}
+#[cfg(not(windows))]
+fn get_clip() -> Result<String, String> { Err("শুধু Windows-এ চলে।".into()) }
+
 fn home() -> PathBuf { PathBuf::from(std::env::var("USERPROFILE").unwrap_or_default()) }
 
 pub fn run(kind: &str, p: &Value, blocked: &dyn Fn(&str) -> bool) -> Option<R> {
@@ -82,6 +117,16 @@ pub fn run(kind: &str, p: &Value, blocked: &dyn Fn(&str) -> bool) -> Option<R> {
             match set_clip(&t) {
                 Ok(_) => ok("পিসিতে কপি করে রেখেছি, Ctrl+V চাপলেই বসবে।"),
                 Err(e) => no(&format!("কপি করা গেল না: {}", e)),
+            }
+        }
+        "get_clipboard" => {
+            match get_clip() {
+                Ok(t) if !t.trim().is_empty() => {
+                    let short: String = t.chars().take(8000).collect();
+                    ("done", json!({ "text": short }), format!("কপি করা লেখা পেয়েছি ({} অক্ষর)।", t.chars().count()))
+                }
+                Ok(_) => no("কপি করা কোনো লেখা নেই।"),
+                Err(e) => no(&format!("কপি করা লেখা পড়া গেল না: {}", e)),
             }
         }
         "fetch_file" => {
