@@ -244,3 +244,11 @@ C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO 
 - Knowledge sync (rose_brain_files) has not written anything since Nov 30 (meta-ads / meta-connect missing). Ads guides now go straight into the prompt (adsHowHint.ts, roseGuides ADS_ASK), so ROSE has them; the sync itself still needs a look.
 - Customers' OWN ad accounts/pages: needs Meta App Review + Business verification of MY ROSE BD (app is in Development mode until then).
 - Chat shows **bold** marks raw in some replies (markdown not rendered) — small.
+
+## Dec 6 2026 18:40 — review done
+- ✅ ROSE daily review ("সব চেক করো / আজকের রিভিউ দাও"): every shop of the signed-in user + every ad, ✅/⚠️ points in code. Tested on PC (typed). OWNER: test by voice on phone.
+- IYABD shop is under another ROSE account (not the admin Gmail): its orders/visitors show in the review only when signed in with that account.
+- ✅ fb-page v11: ad report includes today.
+- ✅ ROSE Facebook app is Live (Dec 6 17:45). App icon still empty (optional).
+- ⏳ Meta Business verification "In review" (~2 business days); English notarized licence only if Meta asks.
+- Test ad (ROSE MY ROSE BD 2026-12-06) built PAUSED in IYABD, waits for the owner's YES.
