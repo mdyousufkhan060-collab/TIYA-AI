@@ -252,3 +252,7 @@ C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO 
 - ✅ ROSE Facebook app is Live (Dec 6 17:45). App icon still empty (optional).
 - ⏳ Meta Business verification "In review" (~2 business days); English notarized licence only if Meta asks.
 - Test ad (ROSE MY ROSE BD 2026-12-06) built PAUSED in IYABD, waits for the owner's YES.
+
+## Dec 6 2026 20:20 — Page video schedule
+- ✅ ROSE schedules a Page video by chat/voice (pageSchedule.ts + guide). Tested on PC up to the plan (MY ROSE BD · ROSE_Website_19_Reel_Voice.mp4 · Mon 7 Dec 11:00 AM · ZAYAN caption). Waiting for the owner's "হ্যাঁ".
+- MY ROSE BD page: 21 followers, 99.8% views from non-followers; 9:22 AM post 97 views → default suggested time 11:00 AM.
