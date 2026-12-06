@@ -10,6 +10,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { pcStep } from '../../lib/pcAgent';
 import { takeAdAsk, type AdAsk } from '../../lib/adVoice';
+import { inAndroidApp, phoneVideos, uploadPhoneVideo } from '../../lib/phoneVideos';
 
 type Plan = {
   account: { id: string; name: string; currency: string; funded: boolean }; page: { id: string; name: string }; pages: Array<{ page_id: string; name: string }>;
@@ -66,6 +67,18 @@ export const NewVideoAd: React.FC<{ input: string; btn: string; link: string }> 
     return true;
   };
 
+  /** ROSE 35+: ROSE finds the video in his PHONE gallery by herself (newest first, or the name he said) */
+  const findOnPhone = async (name = ''): Promise<boolean> => {
+    setMsg('ফোনের গ্যালারিতে ভিডিও খুঁজছি…');
+    const r = await phoneVideos();
+    if (!r.files) { setMsg(r.message && !/unknown|চিনি না|not the Android/i.test(r.message) ? r.message : 'Gallery চাপুন, ভিডিওটা বাছুন।'); return false; }
+    setPcList(r.files);
+    if (!r.files.length) { setMsg('গ্যালারিতে কোনো ভিডিও পাইনি।'); return false; }
+    const hit = name ? r.files.find((f) => f.name.toLowerCase().includes(name.toLowerCase())) : null;
+    setVid({ kind: 'pc', f: hit || r.files[0] }); setMsg(''); setAsk(true);
+    return true;
+  };
+
   // his voice / chat words ("একটা অ্যাড চালাও", "ডাউনলোডের ROSE ভিডিও দিয়ে") open this box and start
   useEffect(() => {
     const go = (a: AdAsk | null) => {
@@ -73,6 +86,7 @@ export const NewVideoAd: React.FC<{ input: string; btn: string; link: string }> 
       setOpen(true); setBrief(a.words);
       const onPc = Boolean((window as unknown as { __TAURI__?: unknown }).__TAURI__) || /Windows NT/.test(navigator.userAgent);
       if (a.from === 'pc' || (a.from !== 'phone' && onPc)) void findOnPc(a.name);
+      else if (inAndroidApp()) void findOnPhone(a.name);
       else setMsg('Gallery চাপুন, ভিডিওটা বাছুন। (পিসির ভিডিও হলে Computer চাপুন।)');
       setTimeout(() => document.querySelector('[data-testid="new-video-ad"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
     };
@@ -113,6 +127,12 @@ export const NewVideoAd: React.FC<{ input: string; btn: string; link: string }> 
     }
     const { data: su, error } = await supabase.storage.from('reel-uploads').createSignedUploadUrl(key);
     if (error || !su?.signedUrl) { setMsg('লিংক বানানো গেল না, আবার চেষ্টা করুন।'); return ''; }
+    if (vid.f.path.startsWith('phone:')) {
+      setMsg('ফোন থেকে ভিডিও পাঠাচ্ছি… (বড় ভিডিওতে কয়েক মিনিট লাগে)');
+      const u = await uploadPhoneVideo(vid.f.path, su.signedUrl);
+      if (!u.ok) { setMsg(u.message || 'ফোন ভিডিও পাঠাতে পারেনি।'); return ''; }
+      return key;
+    }
     const r = await pcStep('upload_file', { path: vid.f.path, url: su.signedUrl });
     if (r?.status !== 'done') { setMsg(r?.text || 'পিসি ভিডিও পাঠাতে পারেনি।'); return ''; }
     return key;
@@ -168,7 +188,7 @@ export const NewVideoAd: React.FC<{ input: string; btn: string; link: string }> 
             <div className="border border-white/10 p-2 text-[11.5px] text-slate-300">
               {vid.kind === 'file'
                 ? <video src={vid.url} muted controls playsInline className="max-h-56 w-full bg-black" />
-                : <p>🎬 <b className="text-white">{vid.f.name}</b> · {mb(vid.f.size)} · PC</p>}
+                : <p>🎬 <b className="text-white">{vid.f.name}</b> · {mb(vid.f.size)} · {vid.f.path.startsWith('phone:') ? 'PHONE' : 'PC'}</p>}
               {ask && vid.kind === 'pc' && (
                 <div className="mt-1.5 space-y-1">
                   <p className="text-amber-200">এই ভিডিওটা?</p>
