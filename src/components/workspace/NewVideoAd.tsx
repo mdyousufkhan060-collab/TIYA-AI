@@ -172,7 +172,8 @@ export const NewVideoAd: React.FC<{ input: string; btn: string; link: string }> 
       const j = await call({ action: 'ad_jobs' });
       const same = (j?.jobs || []).find((x: any) => x.status === 'failed' && Date.now() - Date.parse(x.created_at) < 864e5 &&
         x.plan?.account?.id === plan.account?.id && Number(x.plan?.budget) === Number(plan.budget) && Number(x.plan?.days) === Number(plan.days) && x.plan?.link === plan.link);
-      if (same) resume = same.id;
+      // the ad keeps the text it was built with: show that text, so what he approves is what runs
+      if (same) { resume = same.id; setPlan((p: any) => (p ? { ...p, text: same.plan?.text || p.text, headline: same.plan?.headline || p.headline } : p)); }
     }
     if (resume) {
       setState('build'); setMsg('আগের কাজটা থেকেই আবার শুরু করছি (বন্ধ অবস্থায়)…');
