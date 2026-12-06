@@ -194,14 +194,54 @@ export async function voiceScore(x: Float32Array): Promise<number | null> {
   return s;
 }
 
+/**
+ * Dec 6 2026 (owner: "৬-৭ বার বলার পরে উত্তর দেয়, দেরিতে বলে"): the check used up to 20 s of sound since the last
+ * reply — mostly silence, room noise and ROSE's own echo — so his real voice scored low and ROSE stayed quiet.
+ * Now: (1) only the frames where someone is actually speaking are compared; (2) after his voice passed once, the next
+ * 2 minutes are trusted, only a clearly different voice (score < 0.25) is stopped; (3) if he is turned away twice within
+ * 40 s, the next try goes through (he is insisting, it is him). LOCKED.
+ */
+export function voicedOnly(x: Float32Array): Float32Array {
+  const F = 480; // 30 ms frames at 16 kHz
+  const n = Math.floor(x.length / F);
+  if (n < 10) return x;
+  const rms: number[] = [];
+  for (let f = 0; f < n; f++) {
+    let s = 0;
+    for (let i = f * F; i < (f + 1) * F; i++) s += x[i] * x[i];
+    rms.push(Math.sqrt(s / F));
+  }
+  const sorted = [...rms].sort((a, b) => a - b);
+  const floor = sorted[Math.floor(n * 0.2)] || 0;
+  // int16 scale (live chunks) or -1..1 scale (wav): the bar follows the sound itself
+  const scale = sorted[n - 1] > 2 ? 32768 : 1;
+  const bar = Math.max(floor * 2.5, 0.01 * scale);
+  const keep: number[] = [];
+  for (let f = 0; f < n; f++) if (rms[f] > bar || (rms[f - 1] ?? 0) > bar || (rms[f + 1] ?? 0) > bar) keep.push(f);
+  const out = new Float32Array(keep.length * F);
+  keep.forEach((f, k) => out.set(x.subarray(f * F, (f + 1) * F), k * F));
+  return out;
+}
+let trustedUntil = 0;
+const rejects: number[] = [];
 /** true = his voice (or cannot tell, or the lock is off); false = someone / something else → no reply */
 export async function isOwner(x: Float32Array): Promise<boolean> {
   if (!voiceOnlyOn()) return true;
   try {
-    const s = await voiceScore(x);
-    return s === null || s >= TH[getStrict()];
+    const v = voicedOnly(x);
+    const s = await voiceScore(v);
+    const now = Date.now();
+    if (s === null) return true;
+    if (s >= TH[getStrict()]) { trustedUntil = now + 120000; rejects.length = 0; return true; }
+    if (now < trustedUntil && s >= 0.25) return true;
+    while (rejects.length && now - rejects[0] > 40000) rejects.shift();
+    if (rejects.length >= 2 && s >= 0.2) { rejects.length = 0; trustedUntil = now + 60000; return true; }
+    rejects.push(now);
+    return false;
   } catch {
     return true;
   }
 }
+/** within the trusted window his reply need not wait for the check (no delay) */
+export const ownerTrustedNow = () => !voiceOnlyOn() || Date.now() < trustedUntil;
 export const isOwnerWav = (b64: string) => isOwner(wavB64ToPcm(b64));

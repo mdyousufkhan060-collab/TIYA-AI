@@ -1,6 +1,6 @@
 import { reportLiveUsage } from './liveToken';
 import { needsName, wakeOk, wakeFilter, strayWhileBusy, garbled } from './pcWake';
-import { voiceOnlyOn, isOwner, int16ToPcm } from './voiceLock';
+import { voiceOnlyOn, isOwner, int16ToPcm, ownerTrustedNow } from './voiceLock';
 /**
  * ROSE client-side "server".
  *
@@ -835,7 +835,7 @@ export class LocalLiveSocket {
   // 🔒 Dec 6 2026 01:35 (owner: "একই কথা দুই-তিনবার বলে"): right after ROSE asked a question, an unclear answer made her
   // ask the SAME question again. Such a reply is held until its first words are known; the same question again = dropped.
   private lastReply = { text: '', at: 0 };
-  private rep: { held: Array<() => void>; buf: string; done: boolean } | null = null;
+  private rep: { held: Array<() => void>; buf: string; done: boolean; at?: number } | null = null;
   private turnMuted = false;
   private turnGateDone = false;
   private turnPc = false;
@@ -977,6 +977,7 @@ export class LocalLiveSocket {
             tools,
             inputAudioTranscription: {},
             outputAudioTranscription: {},
+            contextWindowCompression: { slidingWindow: {} }, // Dec 6 2026: long talks stay fast (old turns are trimmed, the rules stay)
             realtimeInputConfig: {
               automaticActivityDetection: {
                 startOfSpeechSensitivity: 'START_SENSITIVITY_HIGH',
@@ -1057,6 +1058,7 @@ export class LocalLiveSocket {
             tools,
             inputAudioTranscription: {},
             outputAudioTranscription: {},
+            contextWindowCompression: { slidingWindow: {} }, // Dec 6 2026: long talks stay fast (old turns are trimmed, the rules stay)
             // background noise should not count as the user talking
             realtimeInputConfig: {
               automaticActivityDetection: {
@@ -1363,11 +1365,13 @@ export class LocalLiveSocket {
     // Dec 2 2026 (owner: after Maps directions "ব্যাগে আসো" — ROSE said she came back but stayed in Maps): "come back"
     // words bring ROSE to the front by themselves, whatever the live model does (quickOpenApp.ts, LOCKED)
     if ((content?.outputTranscription?.text || content?.modelTurn) && !this.vl && voiceOnlyOn()) {
-      const turn: { st: 'wait' | 'ok' | 'no'; held: Array<() => void>; end?: () => void } = { st: 'wait', held: [] };
+      // Dec 6 2026: inside the trusted window the reply starts at once (no wait); the check still runs and stops it
+      // only if the voice was clearly someone else's
+      const turn: { st: 'wait' | 'ok' | 'no'; held: Array<() => void>; end?: () => void } = { st: ownerTrustedNow() ? 'ok' : 'wait', held: [] };
       this.vl = turn;
       void isOwner(int16ToPcm(this.liveUserChunks.slice(-200))).then((ok) => {
         if (ok) { turn.st = 'ok'; const h = turn.held; turn.held = []; h.forEach((f) => f()); }
-        else { turn.st = 'no'; turn.held = []; if (this.vl === turn) this.turnMuted = true; }
+        else { turn.st = 'no'; turn.held = []; if (this.vl === turn) { this.turnMuted = true; this.emit({ type: 'interrupted' }); } }
         turn.end?.(); turn.end = undefined;
       });
     }
@@ -1387,7 +1391,7 @@ export class LocalLiveSocket {
     const vlHold0 = (f: () => void) => { const v = this.vl; if (v && v.st === 'wait') v.held.push(f); else if (!v || v.st !== 'no') f(); };
     const words = (t: string) => t.toLowerCase().split(/[^\u0980-\u09FFa-z]+/).filter((w) => w.length > 1);
     if ((content?.outputTranscription?.text || content?.modelTurn) && !this.rep && !this.turnMuted
-      && Date.now() - this.lastReply.at < 60000 && /[?？]/.test(this.lastReply.text)) this.rep = { held: [], buf: '', done: false };
+      && Date.now() - this.lastReply.at < 60000 && /[?？]/.test(this.lastReply.text)) this.rep = { held: [], buf: '', done: false, at: Date.now() };
     const repDecide = () => {
       const rp = this.rep;
       if (!rp || rp.done) return;
@@ -1398,6 +1402,8 @@ export class LocalLiveSocket {
     };
     const vlHold = (f: () => void) => { const rp = this.rep; if (rp && !rp.done) rp.held.push(f); else vlHold0(f); };
     if (content?.outputTranscription?.text && this.rep && !this.rep.done) { this.rep.buf += content.outputTranscription.text; if (words(this.rep.buf).length >= 4) repDecide(); }
+    // Dec 6 2026 (owner: "দেরিতে বলে"): the same-question check never holds her voice more than 0.7 s
+    if (this.rep && !this.rep.done && Date.now() - (this.rep.at || 0) > 700) { const rp = this.rep; rp.done = true; const h = rp.held; rp.held = []; h.forEach((f) => vlHold0(f)); }
     if (content?.outputTranscription?.text && !this.turnMuted) { const tx = content.outputTranscription.text; vlHold(() => this.emit({ type: 'output_transcript', text: tx })); }
     if (content?.outputTranscription?.text) this.turnSaid += content.outputTranscription.text;
     for (const part of content?.modelTurn?.parts ?? []) {

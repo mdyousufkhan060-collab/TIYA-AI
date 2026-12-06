@@ -625,3 +625,10 @@ Each feature lives in its own file, so changing one never breaks another.
 - src/lib/pcTour.ts: site / shops (12 designs, scrolled) / admin (demo admin) tours in Chrome; one shop by name; scroll the open Chrome page.
 - src/lib/planAnswer.ts: website plan prices from store_plan_totals (never guessed). src/lib/clientShopsAnswer.ts: real shops using ROSE.
 - pcAgent openInChrome: new tab in the open Chrome window; waits for the profile picker's cards.
+
+## Dec 6 2026 15:02 — VOICE: late / no answer (LOCKED)
+- voiceLock.ts: MY VOICE compares only the spoken frames (voicedOnly), trusts him for 2 min after a pass (only a clearly other voice < 0.25 is stopped), and lets the 3rd try in 40 s through. ownerTrustedNow() → live reply starts without waiting.
+- clientApi.ts: same-question check holds her voice at most 0.7 s; contextWindowCompression slidingWindow on both Live setups.
+- usePremiumVoice.ts: voice check and speech-to-text run side by side.
+- prompts.ts: an empty chat no longer loads every file into the VOICE prompt (was ~2x size).
+- adminHeart.ts: MORE FEELING WITH HIM (voice carries the feeling; honesty stays).

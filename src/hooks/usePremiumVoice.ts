@@ -1858,8 +1858,12 @@ export function usePremiumVoice(opts: Options) {
       micOnRef.current = false;
       setState('thinking');
       // 🔒 Dec 6 2026 (owner OK): MY VOICE on → someone else's voice / the TV gets no reply (voiceLock.ts)
-      if (voiceOnlyOn() && !(await isOwnerWav(wav))) { voiceCaptions.clearUserLive(); if (mine()) listen(); return; }
-      const r = await premiumStt(wav, optsRef.current.language);
+      // Dec 6 2026 (owner: "দেরিতে বলে"): the voice check and the listening-to-text run side by side, not one after another
+      const ownP = voiceOnlyOn() ? isOwnerWav(wav) : Promise.resolve(true);
+      const sttP = premiumStt(wav, optsRef.current.language);
+      sttP.catch(() => undefined);
+      if (!(await ownP)) { voiceCaptions.clearUserLive(); if (mine()) listen(); return; }
+      const r = await sttP;
       voiceCaptions.clearUserLive();
       if (!mine()) return;
       // noise heard as "00:00" (only digits/marks) never becomes his words (LOCKED, Nov 29)

@@ -387,7 +387,9 @@ export function buildTiyaSystemPrompt(
     `Motivation Rules:`,
     `- When the user asks for today's motivation (e.g. "আজকের মোটিভেশন বলো", "মোটিভেশন শোনাও", "today's motivation"), ALWAYS invoke get_latest_motivation and read the returned post warmly in Bengali.`,
     TIYA_SETTINGS_MAP_DESCRIPTION,
-    getRoseGuide(getTiyaMode(), Boolean(isOwner), recentMessages.slice(-6).map((m) => m.text || '').join(' ')),
+    // Dec 6 2026 (owner: after clearing the chat ROSE answered late / not at all): an empty chat used to load EVERY file
+    // (twice the size) into the voice. Voice with an empty chat now gets the normal short set. LOCKED.
+    getRoseGuide(getTiyaMode(), Boolean(isOwner), recentMessages.slice(-6).map((m) => m.text || '').join(' ') || (mode === 'voice' ? 'x' : '')),
   ];
 
   lines.push(`\n${ROSE_SKILLS_BLOCK}`);
