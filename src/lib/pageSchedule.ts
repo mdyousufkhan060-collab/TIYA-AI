@@ -162,7 +162,13 @@ export async function pageScheduleTurn(text: string): Promise<string | null> {
     if (/^(হ্যাঁ|হ্যা|হা|yes|ok|okay|ওকে|ঠিক আছে|দাও|করো|সিডিউল করো)[\s।!,.]*/i.test(t) && t.length < 40) return runPlan(fresh);
     if (/^(না|বাতিল|cancel|থাক)/i.test(t) && t.length < 30) { save(null); return 'ঠিক আছে, সিডিউল বাতিল। কিছু পোস্ট হয়নি।'; }
     const cm = t.match(/^ক্যাপশন\s*[:：]\s*([\s\S]+)/);
-    if (cm) { save({ ...fresh, caption: cm[1].trim(), at: Date.now() }); return `ক্যাপশন বদলেছি:\n${cm[1].trim()}\n\nএবার "হ্যাঁ" বললে সিডিউল করব।`; }
+    if (cm) {
+      // the chat box is one line: line breaks are put back before the list marks and the hashtags (Dec 6 2026)
+      let c = cm[1].trim();
+      if (!c.includes('\n')) c = c.replace(/\s*(✅|🌹|🎁|👉|📞|💬|🛒|🚚)/gu, '\n$1').replace(/\s+((?:#\S+\s*)+)$/u, '\n\n$1').trim();
+      save({ ...fresh, caption: c, at: Date.now() });
+      return `ক্যাপশন বদলেছি:\n${c}\n\nএবার "হ্যাঁ" বললে সিডিউল করব।`;
+    }
     if ((/[0-9০-৯]\s*(টা|টায়)/.test(t) || /পেজে|সময় বদলাও|অন্য সময়/.test(t)) && t.length < 80 && !isScheduleAsk(t)) return makePlan(`${t} ${fresh.video.name}`);
   }
   // "সিডিউল করা ভিডিওগুলো দেখাও" → the list, read back from ROSE's record of Meta's answers
