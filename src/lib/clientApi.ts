@@ -1608,7 +1608,24 @@ export class LocalLiveSocket {
       this.keepUserAudio(String(msg.data));
       this.session.sendRealtimeInput({ audio: { data: this.gateNoise(String(msg.data)), mimeType: 'audio/pcm;rate=16000' } });
     } else if (msg.type === 'text' && msg.text && this.session) {
-      this.session.sendRealtimeInput({ text: msg.text });
+      // Dec 6 2026 10:35 (owner test: typed "স্ক্রিনশট নাও / আওয়াজ বাড়াও / গুগলে খোঁজো / অ্যাডের কী অবস্থা" while the
+      // live voice was on → the live model only TALKED ("বাড়িয়ে দিচ্ছি") and nothing ran). A typed message now goes the
+      // same way as the text chat first: a PC job or the ad report runs for real, then ROSE says that real result.
+      const typed = String(msg.text);
+      void (async () => {
+        let said: string | null = null;
+        let kind = 'pc job';
+        try {
+          const ask = detectAdsAsk(typed);
+          if (ask) { said = await adsAnswer(ask); kind = 'ad report from Facebook'; }
+          if (!said) said = await routePcMessage(typed);
+        } catch { said = null; }
+        if (!this.session || this.closedByClient) return;
+        try {
+          if (said) this.session.sendRealtimeInput({ text: `[App result, not his words] he TYPED: "${typed}". The ${kind} already ran for real → ${said}. Say only this real result in one short spoken Bangla line; do not call any tool for it again.` });
+          else this.session.sendRealtimeInput({ text: typed });
+        } catch { /* ignore */ }
+      })();
     } else if (msg.type === 'video' && msg.data) {
       // Camera frame: kept for standard voice, streamed to live voice
       this.lastFrame = String(msg.data);

@@ -268,7 +268,7 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
         const hit = wantName ? pick.find((o) => o.name === wantName) : undefined;
         // 🔒 Dec 6 2026 10:27 (owner): for a song / video / waz on YouTube ROSE never asks which Gmail — she opens the
         // first one herself and plays it (other jobs still ask, as before)
-        const mediaTask = /ইউটিউব|youtube|গান|গজল|নাশিদ|ওয়াজ|ওয়াজ|তেলাওয়াত|ভিডিও|ভিডিও|song|video|waz|music/i.test(task);
+        const mediaTask = /ইউটিউব|youtube|গান|গজল|নাশিদ|ওয়াজ|ওয়াজ|তেলাওয়াত|ভিডিও|ভিডিও|song|video|waz|music|গুগল|google|খোঁজ|খুঁজ|search|আবহাওয়া|weather|খবর|news/i.test(task) && !/জিমেইল|gmail|মেইল|mail|ইনবক্স|inbox|ড্রাইভ|drive/i.test(task); // 10:36: Google searches too
         if (!hit && pick.length > 1 && !mediaTask) {
           profileAsk = { task, options: names, at: Date.now() };
           asking = true;
