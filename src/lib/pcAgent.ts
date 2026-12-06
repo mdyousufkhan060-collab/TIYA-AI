@@ -158,6 +158,10 @@ export async function openInChrome(url: string): Promise<boolean> {
     const o = await run(uid, pc.id, { type: 'open_app', payload: { name: 'chrome' } });
     if (o.status !== 'done') return false;
     await new Promise((w) => setTimeout(w, 2500));
+    // the Gmail picker is open: never type into it (ROSE does not choose a Gmail herself)
+    const s0 = await run(uid, pc.id, { type: 'read_screen', payload: {} });
+    const els0 = (Array.isArray(s0.result?.elements) ? s0.result.elements : []) as Array<{ i: number; type: string; name: string; value?: string }>;
+    if (profilePicker(String(s0.result?.title || ''), els0)) return false;
     await run(uid, pc.id, { type: 'key', payload: { keys: '^l' } });
     const r = await run(uid, pc.id, { type: 'type_into', payload: { i: -1, text: url, enter: true } });
     return r.status === 'done';
@@ -213,6 +217,7 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
     const done: string[] = [];
     let okDone = false; // only a finished job may leave ROSE as the bubble; a question brings her back to answer
     let asking = false; // Dec 3 10:13 (owner): while ROSE asks which Gmail, the picker stays in front (ROSE = bubble)
+    let ytPlay: null | (() => Promise<Record<string, unknown> | null>) = null; // Dec 6 10:28: the found video, played after the Gmail choice
     let inChrome = false; // a Chrome profile was opened: web pages open IN that Chrome, not in the default browser (Edge)
     // Dec 2 2026 23:01 (owner test): in the ROSE Windows app, ROSE steps aside while she works (else she sees only herself)
     const tauri = (window as unknown as { __TAURI__?: { core?: { invoke: (c: string) => Promise<unknown> } } }).__TAURI__?.core;
@@ -226,14 +231,24 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
       const o = await run(uid, pc.id, { type: 'open_app', payload: { name: 'chrome' } });
       if (o.status === 'done') { inChrome = true; done.push(`open_app chrome → ${o.text}`); await new Promise((w) => setTimeout(w, 2500)); }
       // Dec 6 2026 10:10 (owner test: only the results list opened, the song played in Edge from a second path):
-      // a song / video order finds the video first and opens it straight in this Chrome, so it plays at once
+      // a song / video order finds the video first and opens it straight in this Chrome, so it plays at once.
+      // 10:28 (owner test: the URL was typed into "Who's using Chrome?" and nothing played): when Chrome shows its
+      // Gmail picker, the loop below asks which Gmail first (LOCKED), and the video opens right after his choice
       if (inChrome && !/ফেসবুক|facebook|টিকটক|tiktok|https?:\/\/|গুগল|google|ওয়েবসাইট|website/i.test(task)) {
         const q = ytQuery(task);
         const vid = q ? await ytVideo(q) : null;
         if (vid) {
-          await run(uid, pc.id, { type: 'key', payload: { keys: '^l' } });
-          const r = await run(uid, pc.id, { type: 'type_into', payload: { i: -1, text: `https://www.youtube.com/watch?v=${vid}`, enter: true } });
-          if (r.status === 'done') { okDone = true; return { ok: true, result: `YouTube-এ "${q}" চালু করেছি (Chrome)।`, instruction: 'Say in one short Bengali line that it is playing in Chrome.' }; }
+          ytPlay = async () => {
+            await run(uid, pc.id, { type: 'key', payload: { keys: '^l' } });
+            const r = await run(uid, pc.id, { type: 'type_into', payload: { i: -1, text: `https://www.youtube.com/watch?v=${vid}`, enter: true } });
+            return r.status === 'done' ? { ok: true, result: `YouTube-এ "${q}" চালু করেছি (Chrome)।`, instruction: 'Say in one short Bengali line that it is playing in Chrome.' } : null;
+          };
+          const s0 = await run(uid, pc.id, { type: 'read_screen', payload: {} });
+          const els0 = (Array.isArray(s0.result?.elements) ? s0.result.elements : []) as Array<{ i: number; type: string; name: string; value?: string }>;
+          if (s0.status === 'done' && !profilePicker(String(s0.result?.title || ''), els0)) {
+            const r = await ytPlay();
+            if (r) { okDone = true; return r; }
+          }
         }
       }
     }
@@ -261,6 +276,7 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
         done.push(`profile "${one.name}" → ${r.text}`);
         inChrome = true;
         await new Promise((w) => setTimeout(w, 1800));
+        if (ytPlay) { const r = await ytPlay(); if (r) { okDone = true; return r; } }
         continue;
       }
       const view = `WINDOW: ${scr.result?.title || ''}\n` + els.map((e) => `[${e.i}] ${e.type} "${e.name}"${e.value ? ' =' + e.value : ''}`).join('\n');
