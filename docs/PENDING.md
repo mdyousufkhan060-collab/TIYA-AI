@@ -239,3 +239,8 @@ C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO 
 - Dec 4 20:20: ROSE is LIVE on the Microsoft Store (9P2HP5T8T8S5, https://apps.microsoft.com/detail/9P2HP5T8T8S5; windows_url set on the site). Store update (new MSIX with PC control + new screenshots) WAITS — owner will say when, after more changes.
 - [ ] MY ROSE BD Facebook page: business hours 9 AM–7 PM (Facebook keeps the Hours field locked; try Meta Business Suite with MY ROSE BD selected, not ISLAM BOLCHE)
 - [ ] ROSE Facebook page FILL step (after the check): ZAYAN text → his yes → save, NAIRA re-check (check part done Dec 6)
+
+## Dec 6 2026 17:30 — ads guide check
+- Knowledge sync (rose_brain_files) has not written anything since Nov 30 (meta-ads / meta-connect missing). Ads guides now go straight into the prompt (adsHowHint.ts, roseGuides ADS_ASK), so ROSE has them; the sync itself still needs a look.
+- Customers' OWN ad accounts/pages: needs Meta App Review + Business verification of MY ROSE BD (app is in Development mode until then).
+- Chat shows **bold** marks raw in some replies (markdown not rendered) — small.

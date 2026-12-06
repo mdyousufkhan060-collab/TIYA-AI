@@ -634,3 +634,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - adminHeart.ts: MORE FEELING WITH HIM (voice carries the feeling; honesty stays).
 - Dec 6 2026 15:12: phone home top row = 🎤 mic (mute / start voice, same as PC) · 📷 camera · 🔔 bell (HomeScreen.tsx). Live voice end of sentence = 0.8 s + END_SENSITIVITY_LOW (one sentence = one turn, no 2-3 pieces).
 - Dec 6 2026 16:20: FACEBOOK PAGE SETUP — roseFiles/fbPageSetup.ts (checklist, team roles ZAYAN/MIRA/ARIN/NAIRA, Facebook quirks; Business + admin only) and lib/fbPageAudit.ts (PC: reads the page About in Chrome → ✅/❌). Changes only after his "হ্যাঁ".
+- 🔒 Dec 6 2026: src/utils/roseFiles/adsHowHint.ts (ads how-to → full connect + ads guide next to the question, Business/admin), ADS_ASK in roseGuides.ts, personal ad account part in metaConnect.ts, tiya-premium v37 (typed chat keeps 40k chars of system guide). LOCKED.
