@@ -43,6 +43,7 @@ export const NewVideoAd: React.FC<{ input: string; btn: string; link: string }> 
   const [days, setDays] = useState('5');
   const [start, setStart] = useState<'now' | '00:01'>('00:01');
   const [brief, setBrief] = useState('');
+  const [failedJob, setFailedJob] = useState(''); // Dec 6 2026: a stopped build is continued, not made again
   const [plan, setPlan] = useState<Plan | null>(null);
   const [notes, setNotes] = useState<string[]>([]);
   const [fix, setFix] = useState<Fix | null>(null);
@@ -161,18 +162,35 @@ export const NewVideoAd: React.FC<{ input: string; btn: string; link: string }> 
 
   const build = async () => {
     if (!plan) return;
-    setState('upload'); setMsg('ভিডিও তুলছি…'); setFix(null);
-    const path = await upload();
-    if (!path) { setState(''); return; }
-    setState('build'); setMsg('ZAYAN অ্যাড বানাচ্ছে (বন্ধ অবস্থায়)…');
-    let r = await call({ action: 'ad_build', plan, video_path: path });
+    setFix(null);
+    // Dec 6 2026 (owner test): after a fix (e.g. the app went Live) BUILD continues the SAME job — the paused campaign,
+    // ad set and video already made are reused, nothing is made twice
+    let r: any;
+    let resume = failedJob;
+    if (!resume) {
+      // the app was closed after a stopped build: the same plan (account, budget, days, link) within a day continues it
+      const j = await call({ action: 'ad_jobs' });
+      const same = (j?.jobs || []).find((x: any) => x.status === 'failed' && Date.now() - Date.parse(x.created_at) < 864e5 &&
+        x.plan?.account?.id === plan.account?.id && Number(x.plan?.budget) === Number(plan.budget) && Number(x.plan?.days) === Number(plan.days) && x.plan?.link === plan.link);
+      if (same) resume = same.id;
+    }
+    if (resume) {
+      setState('build'); setMsg('আগের কাজটা থেকেই আবার শুরু করছি (বন্ধ অবস্থায়)…');
+      r = await call({ action: 'ad_build', job_id: resume });
+    } else {
+      setState('upload'); setMsg('ভিডিও তুলছি…');
+      const path = await upload();
+      if (!path) { setState(''); return; }
+      setState('build'); setMsg('ZAYAN অ্যাড বানাচ্ছে (বন্ধ অবস্থায়)…');
+      r = await call({ action: 'ad_build', plan, video_path: path });
+    }
     for (let i = 0; i < 60 && r?.ok && r.status === 'video'; i++) {
       setJob(r.job_id); setMsg(r.message || 'Facebook ভিডিওটা তৈরি করছে…');
       await new Promise((ok) => setTimeout(ok, 5000));
       r = await call({ action: 'ad_build', job_id: r.job_id });
     }
-    if (!r?.ok) { setState(''); setMsg(r?.message || 'হয়নি।'); setFix(r); return; }
-    setJob(r.job_id); setCheck(r.check || []); setState('ready');
+    if (!r?.ok) { setState(''); setMsg(r?.message || 'হয়নি।'); setFix(r); if (r?.job_id) setFailedJob(r.job_id); return; }
+    setFailedJob(''); setJob(r.job_id); setCheck(r.check || []); setState('ready');
     setMsg(r.all_ok ? '' : `NAIRA সমস্যা পেয়েছে: ${(r.issues || []).join(', ')}`);
   };
 
