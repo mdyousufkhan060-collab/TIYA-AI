@@ -2,7 +2,7 @@
 
 - [ ] PC app next update: bubble window 230x300 → ~90x90 (empty clear area around the bubble; main.rs)
 
-- [ ] ROSE 36 (Android): build & publish — phone location for ROSE MAP (code + CI done)
+- [x] ROSE 36 published (rose-36.apk on site, beta 36). Play AAB ready: F:\ROSE Studio\ROSE-Android-New\app\play\release\app-play-release.aab (upload after identity is verified)
 - [ ] ROSE MAP live traffic: Google Maps API key (owner sets the secret himself) — later
 - [ ] PC exact location: Windows Settings › Privacy › Location ON (else rough city from internet)
 
