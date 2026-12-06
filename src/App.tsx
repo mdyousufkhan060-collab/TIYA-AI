@@ -1889,15 +1889,10 @@ export default function App() {
           {
             const rv = await import('./lib/dailyReview');
             if (rv.isReviewAsk(text) && (isAdmin || getTiyaMode() === 'business')) {
-              const ctx = await rv.reviewContext();
-              const pr0 = await premiumChat([
-                { role: 'system', content: systemInstruction },
-                ...historySnapshot.map((h) => ({ role: h.role, content: h.text })),
-                { role: 'system', content: ctx },
-                { role: 'user', content: text },
-              ]);
-              if (pr0.ok && pr0.text) {
-                updateMessages((prev) => [...prev, { id: makeId(), role: 'assistant', text: pr0.text, timestamp: Date.now(), source: 'chat' }]);
+              // the review is written by code from the real numbers (no AI wording), so nothing is missed or invented
+              const { text: written } = await rv.reviewData();
+              if (written) {
+                updateMessages((prev) => [...prev, { id: makeId(), role: 'assistant', text: written, timestamp: Date.now(), source: 'chat' }]);
                 return;
               }
             }

@@ -27,7 +27,7 @@ const dayStart = () => { const d = new Date(Date.now() + 6 * 3600e3); d.setUTCHo
 const ago = (days: number) => new Date(Date.now() - days * 864e5).toISOString();
 const n2 = (x: number) => Math.round(x * 100) / 100;
 
-async function shopsPart(uid: string, ok: string[], warn: string[]): Promise<string[]> {
+async function shopsPart(uid: string, ok: string[], warn: string[], info: string[]): Promise<string[]> {
   const { data: shops } = await supabase.from('stores').select('id,name,slug,published').eq('owner_id', uid).limit(10);
   const out: string[] = [];
   for (const s of (shops as any[]) || []) {
@@ -49,7 +49,7 @@ async function shopsPart(uid: string, ok: string[], warn: string[]): Promise<str
     if (!s.published) warn.push(`${s.name}: ওয়েবসাইট বন্ধ আছে`);
     if (waiting.length) warn.push(`${s.name}: ${waiting.length}টা নতুন অর্ডার কনফার্মের অপেক্ষায়`);
     if (people >= 30 && orders.length === 0) warn.push(`${s.name}: ৭ দিনে ${people} জন ভিজিটর${carts ? `, ${carts} জন কার্ট/চেকআউট পর্যন্ত গেছে` : ''}, কিন্তু একটাও আসল অর্ডার নেই → পণ্যের পাতা, দাম, চেকআউট দেখতে হবে`);
-    else if (orders.length) ok.push(`${s.name}: ৭ দিনে ${orders.length}টা অর্ডার`);
+    info.push(`📊 ${s.name}: আজ ${today.length}টা অর্ডার (${sum(today)} টাকা), ৭ দিনে ${orders.length}টা (${sum(orders)} টাকা) · ভিজিটর আজ ${vToday.count || 0} বার, ৭ দিনে ${people} জন${fromFb ? ` (Facebook থেকে ${fromFb})` : ''}`);
   }
   return out;
 }
@@ -94,13 +94,15 @@ export async function reviewData(): Promise<{ ctx: string; text: string }> {
   const { data: u } = await supabase.auth.getUser();
   const uid = u?.user?.id;
   if (!uid) return { ctx: '', text: '' };
-  const ok: string[] = [], warn: string[] = [];
-  const [shops, ads] = await Promise.all([shopsPart(uid, ok, warn).catch(() => ['SHOPS: no data']), adsPart(ok, warn).catch(() => ['ADS: no data'])]);
+  const ok: string[] = [], warn: string[] = [], info: string[] = [];
+  const [shops, ads] = await Promise.all([shopsPart(uid, ok, warn, info).catch(() => ['SHOPS: no data']), adsPart(ok, warn).catch(() => ['ADS: no data'])]);
   const text = [
     `আজকের রিভিউ: ${warn.length ? `${warn.length}টা জিনিসে আপনার হাত লাগবে।` : 'জরুরি কোনো সমস্যা নেই।'}`,
+    ...info,
     ...warn.map((w) => `⚠️ ${w}`),
     ...ok.map((w) => `✅ ${w}`),
-  ].join('\n');
+    warn.length ? 'কোন ⚠️ টা আগে করবেন বলুন।' : '',
+  ].filter(Boolean).join('\n');
   const ctx = [
     DAILY_REVIEW,
     'REAL DATA (read just now):',

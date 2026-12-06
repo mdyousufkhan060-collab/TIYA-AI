@@ -35,7 +35,7 @@ import { buildSaveItemTool, runSaveItem } from './saveItemTool';
 import { buildShopTool, runShopTool } from './shopTool';
 import { detectShopAsk, detectStoreOpen, shopPlainLine } from './shopIntent';
 import { detectAdsAsk, adsAnswer } from './adsIntent';
-import { isReviewAsk, reviewContext, reviewData, postReviewText } from './dailyReview'; // Dec 6 2026: daily business review
+import { isReviewAsk, reviewData, postReviewText } from './dailyReview'; // Dec 6 2026: daily business review
 import { getTiyaMode } from '../utils/modeContext';
 import { staffTurn } from './staffIntent';
 import { detectDigestAsk, digestAnswer } from './digestIntent';
@@ -309,20 +309,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
         // Dec 4 2026 (owner): "আজকের আপডেট" → tasks + shop orders from the user's own data (digestIntent.ts)
         // Dec 6 2026 (owner): "সব চেক করো / আজকের রিভিউ দাও" → real orders + ads with ROSE's review method (dailyReview.ts)
         if (isReviewAsk(message) && !['personal', 'student'].includes(String(getTiyaMode() || ''))) {
-          const ctx = await reviewContext().catch(() => '');
-          const note = `${message}\n\n[App data and method, not his words]\n${ctx}`;
-          let said = '';
-          if (ctx && key) {
-            for (const model of (await pickChatModels(key, body?.model)).slice(0, 2)) {
-              try {
-                const res = await generateContent(key, model, { contents: [...history.map((h) => ({ role: h.role === 'assistant' ? 'model' : 'user', parts: [{ text: h.text }] })), { role: 'user', parts: [{ text: note }] }], systemInstruction: { parts: [{ text: system }] } });
-                said = responseText(res);
-                if (said) break;
-              } catch { /* next */ }
-            }
-          } else if (ctx && groqBackup) {
-            said = await groqChat(groqBackup, system, history, note).catch(() => '');
-          }
+          const { text: said } = await reviewData().catch(() => ({ text: '' }));
           if (said) return ok({ ok: true, text: said, action: null, navigate: null, needsMotivation: false, model: 'review' });
         }
         if (detectDigestAsk(message)) return ok({ ok: true, text: await digestAnswer(), action: null, navigate: null, needsMotivation: false, model: 'digest' });
