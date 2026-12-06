@@ -30,16 +30,28 @@ async function pageUrl(m: string): Promise<string | null> {
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function readAll(url: string, pages: number): Promise<string> {
   if (!(await openInChrome(url))) return '';
-  await wait(5000);
+  await wait(4000);
   let text = '';
   for (let i = 0; i < pages; i++) {
-    const s = await pcStep('read_screen', {});
-    const els = (Array.isArray(s?.result?.elements) ? s!.result.elements : []) as Array<{ name?: string; value?: string }>;
-    text += '\n' + els.map((e) => `${e.name || ''} ${e.value || ''}`).join('\n');
-    await pcStep('focus_app', { name: 'chrome' });
-    await pcStep('scroll', { dir: 'down' });
-    await wait(1200);
+    // Dec 6 2026 (first run: the privacy page was read before Facebook drew it → a wrong ❌): wait until the page is there
+    let names = '';
+    for (let tries = 0; tries < 4; tries++) {
+      const s = await pcStep('read_screen', {});
+      const els = (Array.isArray(s?.result?.elements) ? s!.result.elements : []) as Array<{ name?: string; value?: string }>;
+      names = els.map((e) => `${e.name || ''} ${e.value || ''}`).join('\n');
+      if (/Page profile content|Contact info|About you|Privacy and legal info/.test(names)) break;
+      await wait(2500);
+    }
+    text += '\n' + names;
+    if (i < pages - 1) {
+      await pcStep('focus_app', { name: 'chrome' });
+      await pcStep('scroll', { dir: 'down' });
+      await wait(1200);
+    }
   }
+  // close the tab ROSE opened, so his Chrome is left as it was
+  await pcStep('focus_app', { name: 'chrome' });
+  await pcStep('key', { keys: '^w' });
   return text;
 }
 
