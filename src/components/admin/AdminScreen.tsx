@@ -728,7 +728,18 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
     }
   };
 
-  const headerTitle =
+  // Dec 6 2026 (owner's admin check): the page title shows the SAME number as its bar (01 … 07, 2.3 …) — the old fixed
+  // titles still had the numbers from before the Dec 4 menu (e.g. "3.1 Income" on bar 1.1, two "7.1" pages)
+  const navNo = (() => {
+    const gs = adminGroups({ pay: 0, yearly: 0, reports: 0 });
+    for (let gi = 0; gi < gs.length; gi++) {
+      if (gs[gi].go === view) return `${String(gi + 1).padStart(2, '0')} ${gs[gi].t}`;
+      const ii = gs[gi].items.findIndex((i) => i.v === view);
+      if (ii >= 0) return `${gi + 1}.${ii + 1} ${gs[gi].items[ii].t}`;
+    }
+    return '';
+  })();
+  const headerTitle = navNo && view !== 'hub' && view !== 'user_detail' ? navNo :
     view === 'hub'
       ? 'Admin'
       : view === 'user_detail'
