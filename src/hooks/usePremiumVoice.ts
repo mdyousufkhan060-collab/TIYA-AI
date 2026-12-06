@@ -22,6 +22,7 @@ import { canDoHint } from '../utils/roseFiles/canDoHint';
 import { adsHowHint } from '../utils/roseFiles/adsHowHint'; // Dec 6 2026
 import { getTiyaMode } from '../utils/modeContext';
 import { isReviewAsk, reviewData, postReviewText } from '../lib/dailyReview'; // Dec 6 2026
+import { isScheduleAsk, hasPendingSchedule, pageScheduleTurn } from '../lib/pageSchedule';
 import { ageWithoutNumber, ageWords, asksCommentReplies, asksReplyHere, goToPostNumber, postAgeMinutes, postNumber, asksNextDown, dateWords, numberUnclear, postDate, postNumbersInOrder, saysNo, saysYes } from '../lib/replyRequest';
 import { callNameOf, greetFirst, nameCallAnswer, okWithName } from '../lib/nameCall';
 import { cachedTts, prefetchTts, rememberTts } from '../lib/ttsCache';
@@ -434,6 +435,15 @@ export function usePremiumVoice(opts: Options) {
       }
       // Dec 6 2026 00:45 (owner: "অ্যাডের কী অবস্থা" by voice went to ARIN and never came back): the real ad report
       // is read out at once, the same as typed chat (adsIntent.ts)
+      // Dec 6 2026 (owner): schedule a Page video by voice — written in the chat too, ROSE says the short part
+      if (!note && !web && (getTiyaMode() === 'business' || o.buildSystemPrompt().includes('ADMIN: the owner has full access')) && (isScheduleAsk(input) || hasPendingSchedule())) {
+        const said = await pageScheduleTurn(input).catch(() => null);
+        if (said) {
+          postReviewText(said);
+          if (activeRef.current) await runTurn(`${said}\nSay the important part in 2-3 short spoken Bangla sentences (page, video, time; for a plan ask him to say হ্যাঁ). Do not read the hashtags.`, true);
+          return;
+        }
+      }
       // Dec 6 2026 (owner): "সব চেক করো / আজকের রিভিউ দাও" by voice → real orders + ads, ROSE's review method (dailyReview.ts)
       if (!note && !web && isReviewAsk(input) && (getTiyaMode() === 'business' || o.buildSystemPrompt().includes('ADMIN: the owner has full access'))) {
         const { ctx, text: written } = await reviewData().catch(() => ({ ctx: '', text: '' }));

@@ -37,6 +37,7 @@ import { detectShopAsk, detectStoreOpen, shopPlainLine } from './shopIntent';
 import { detectAdsAsk, adsAnswer } from './adsIntent';
 import { isReviewAsk, reviewData, postReviewText } from './dailyReview'; // Dec 6 2026: daily business review
 import { getTiyaMode } from '../utils/modeContext';
+import { isScheduleAsk, hasPendingSchedule, pageScheduleTurn } from './pageSchedule'; // Dec 6 2026
 import { staffTurn } from './staffIntent';
 import { detectDigestAsk, digestAnswer } from './digestIntent';
 import { buildPcTool, runPcTool } from './pcTool';
@@ -307,6 +308,11 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
         if (staffSaid) return ok({ ok: true, text: staffSaid, action: null, navigate: null, needsMotivation: false, model: 'staff' });
         // Dec 4 2026 (owner): "আমার অ্যাডের অবস্থা কী" → real ad numbers (adsIntent.ts, read only)
         // Dec 4 2026 (owner): "আজকের আপডেট" → tasks + shop orders from the user's own data (digestIntent.ts)
+        // Dec 6 2026 (owner): schedule a Page video — plan first, "হ্যাঁ" schedules it (pageSchedule.ts)
+        if (!['personal', 'student'].includes(String(getTiyaMode() || '')) && (isScheduleAsk(message) || hasPendingSchedule())) {
+          const said = await pageScheduleTurn(message).catch(() => null);
+          if (said) return ok({ ok: true, text: said, action: null, navigate: null, needsMotivation: false, model: 'schedule' });
+        }
         // Dec 6 2026 (owner): "সব চেক করো / আজকের রিভিউ দাও" → real orders + ads with ROSE's review method (dailyReview.ts)
         if (isReviewAsk(message) && !['personal', 'student'].includes(String(getTiyaMode() || ''))) {
           const { text: said } = await reviewData().catch(() => ({ text: '' }));
@@ -1464,6 +1470,14 @@ export class LocalLiveSocket {
         }).catch(() => undefined);
       }
       // Dec 6 2026 00:45 (owner): "অ্যাডের কী অবস্থা" in LIVE voice → the real Facebook ad report is read out (adsIntent.ts)
+      // Dec 6 2026 (owner): schedule a Page video by LIVE voice — the plan / result is written in the chat and said
+      if (heard && !['personal', 'student'].includes(String(getTiyaMode() || '')) && (isScheduleAsk(heard) || hasPendingSchedule())) {
+        void pageScheduleTurn(heard).then((said) => {
+          if (!said) return;
+          postReviewText(said);
+          if (this.session && !this.closedByClient) { try { this.session.sendRealtimeInput({ text: `[App result, not his words] ${said}\nSay the important part of this in 2-3 short spoken Bangla sentences (page, video, time; for a plan ask him to say হ্যাঁ). Do not read the hashtags.` }); } catch { /* ignore */ } }
+        }).catch(() => undefined);
+      }
       // Dec 6 2026 (owner): "সব চেক করো / রিভিউ দাও" in LIVE voice → real orders + ads, said with the review method
       if (heard && isReviewAsk(heard) && !['personal', 'student'].includes(String(getTiyaMode() || ''))) {
         void reviewData().then(({ ctx, text }) => {

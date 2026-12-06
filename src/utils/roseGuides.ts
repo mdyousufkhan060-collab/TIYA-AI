@@ -39,6 +39,7 @@ import { ROSE_MAPS } from './roseFiles/roseMaps';
 import { FB_PAGE_SETUP } from './roseFiles/fbPageSetup'; // Dec 6 2026: Facebook page setup (Business + admin, LOCKED)
 import { META_ADS } from './roseFiles/metaAds'; // Dec 6 2026 (owner): ads guide straight in the prompt (the KB sync had missed it)
 import { META_CONNECT } from './roseFiles/metaConnect';
+import { PAGE_SCHEDULE } from './roseFiles/pageScheduleGuide'; // Dec 6 2026: schedule a Page video
 
 // load today's prices as soon as ROSE starts, so even her first answer uses them
 void refreshLivePrices();
@@ -53,6 +54,8 @@ const WANTS_NEW = /new|নতুন|update|আপডেট|added|যোগ/i;
 
 // Dec 6 2026 (owner): any talk about ads / ad accounts / Business partner access → the two ads files (Business + admin)
 const ADS_ASK = /অ্যাড(?!মিন|্রেস|ভান্স|ভাইস)|এডস|এড চাল|এড দে|বিজ্ঞাপন|বুস্ট|boost|\bads?\b|ad account|অ্যাকাউন্টে এড|campaign|ক্যাম্পেইন|ads manager|পার্টনার|partner|business id|বিজনেস আইডি|বিজনেস একাউন্ট|কানেক্ট এড|connect ads/i;
+// Dec 6 2026 (owner): scheduling / uploading a Page video
+const SCHEDULE_ASK = /সিডিউল|শিডিউল|schedule|কখন পোস্ট|কয়টায় পোস্ট|কয়টায় ছাড়|ভিডিও আপলোড|রিল আপলোড|reel|planner|প্ল্যানার/i;
 const FB_PAGE_ASK = /(ফেসবুক|facebook|fb|এফবি).{0,25}(পেজ|পেইজ|page)|(পেজ|পেইজ|page).{0,25}(সাজা|প্রফেশনাল|professional|সেটিং|setting|চেক|check)/i;
 
 export function getRoseGuide(mode: string | null | undefined, isAdmin: boolean, recentText = ''): string {
@@ -72,6 +75,7 @@ export function getRoseGuide(mode: string | null | undefined, isAdmin: boolean, 
       asks(/পার্সোনাল|personal/i) ? PERSONAL : '',
       asks(FB_PAGE_ASK) ? FB_PAGE_SETUP : '',
       asks(ADS_ASK) ? META_ADS + '\n\n' + META_CONNECT : '',
+      asks(SCHEDULE_ASK) ? PAGE_SCHEDULE : '',
     ].filter(Boolean).join('\n\n');
   }
   const own = mode === 'business' ? BUSINESS : mode === 'student' ? STUDENT : PERSONAL;
@@ -111,6 +115,7 @@ export function getRoseGuide(mode: string | null | undefined, isAdmin: boolean, 
     all || WANTS_NEW.test(t) ? WHATS_NEW_USER : '',
     // Dec 6 2026 (owner): Facebook page setup — Business only (others get the one-line answer inside the file's first line)
     FB_PAGE_ASK.test(t) ? (mode === 'business' ? FB_PAGE_SETUP : 'FACEBOOK PAGE SETUP is a BUSINESS plan feature: say so in one line and how to take Business.') : '',
+    SCHEDULE_ASK.test(t) ? (mode === 'business' ? PAGE_SCHEDULE : 'SCHEDULING PAGE VIDEOS by ROSE is a BUSINESS plan feature: say so in one line and how to take Business.') : '',
     ADS_ASK.test(t) ? (mode === 'business' ? META_ADS + '\n\n' + META_CONNECT : 'FACEBOOK / INSTAGRAM ADS by ROSE are a BUSINESS plan feature: say so in one line and how to take Business.') : '',
     all || /community|কমিউনিটি|ছবি দেখা|আমার নাম দেখা|কতজন/i.test(t) ? COMMUNITY : '',
     all || /gmail|জিমেইল|জিমেল|google|গুগল|login|লগইন|লগিন|sign in|সাইন ইন/i.test(t) ? GMAIL_LOGIN : '',

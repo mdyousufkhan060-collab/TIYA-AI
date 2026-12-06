@@ -1885,6 +1885,17 @@ export default function App() {
             updateMessages((prev) => [...prev, { id: makeId(), role: 'assistant', text: staffSaid, timestamp: Date.now(), source: 'chat' }]);
             return;
           }
+          // Dec 6 2026 (owner): "ভিডিওটা কাল সকাল ১১টায় পেজে সিডিউল দাও" → plan first, his "হ্যাঁ" schedules it (pageSchedule.ts)
+          if (isAdmin || getTiyaMode() === 'business') {
+            const ps = await import('./lib/pageSchedule');
+            if (ps.isScheduleAsk(text) || ps.hasPendingSchedule()) {
+              const said = await ps.pageScheduleTurn(text).catch(() => null);
+              if (said) {
+                updateMessages((prev) => [...prev, { id: makeId(), role: 'assistant', text: said, timestamp: Date.now(), source: 'chat' }]);
+                return;
+              }
+            }
+          }
           // Dec 6 2026 (owner): "সব চেক করো / আজকের রিভিউ দাও" → real orders + ads with ROSE's review method (dailyReview.ts)
           {
             const rv = await import('./lib/dailyReview');

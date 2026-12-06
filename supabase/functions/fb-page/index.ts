@@ -166,6 +166,27 @@ Deno.serve(async (req) => {
       return json({ ok: true, days, accounts: out, campaigns: main?.campaigns || [], results: main?.results || [] });
     }
 
+    // Dec 6 2026 (owner: "ভিডিওটা ROSE দিয়ে সিডিউল দাও"): ZAYAN writes the Page video caption (Bengali + hashtags)
+    if (action === "reel_caption") {
+      const brief = String(body?.brief || "").slice(0, 800), page = String(body?.page || "").slice(0, 80);
+      const { data: kr } = await db.from("ai_server_keys").select("kind,value").in("kind", ["gemini", "gemini_more"]);
+      const keys = [...(kr || []).flatMap((r: any) => String(r.value || "").split(/[,\s]+/)), ...String(Deno.env.get("GEMINI_API_KEY") || "").split(/[,\s]+/)].map((k) => k.trim()).filter(Boolean);
+      const sys = `You are ZAYAN, ROSE's marketing writer. Write a Facebook Page video caption in Bengali for Bangladesh. Reply ONLY JSON {"caption":"a hook line, 3-5 short lines with fitting emoji, the website if given, then 5-8 hashtags (Bengali + English)"}. Max 900 chars. Never promise anything the brief does not say. No prices unless the brief gives them.`;
+      for (const k of keys.slice(0, 4)) for (const model of ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"]) {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${k}`, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(25000),
+          body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: `Page: ${page}. ${brief}` }] }], generationConfig: { temperature: 0.7, maxOutputTokens: 1500, responseMimeType: "application/json" } }) }).catch(() => null);
+        const dd = r ? await r.json().catch(() => null) : null;
+        const t = dd?.candidates?.[0]?.content?.parts?.map((x: any) => x.text || "").join("") || "";
+        try { const j = JSON.parse(t.match(/\{[\s\S]*\}/)?.[0] || "null"); if (j?.caption) return json({ ok: true, caption: String(j.caption).slice(0, 2000) }); } catch { /* next */ }
+      }
+      return json({ ok: false, message: "ক্যাপশন লেখা গেল না।" });
+    }
+    // Dec 6 2026: the Page's scheduled / recent videos, so ROSE can check a schedule is really set
+    if (action === "reel_list") {
+      const { data: rows } = await db.from("fb_reels").select("page_name,caption,schedule_at,status,note,created_at,video_id").eq("user_id", uid).order("created_at", { ascending: false }).limit(10);
+      return json({ ok: true, reels: rows || [] });
+    }
+
     if (action === "disconnect") {
       await db.from("fb_pages").delete().eq("user_id", uid);
       return json({ ok: true });
