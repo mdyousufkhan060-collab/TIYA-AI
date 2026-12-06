@@ -256,3 +256,11 @@ C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO 
 ## Dec 6 2026 20:20 — Page video schedule
 - ✅ ROSE schedules a Page video by chat/voice (pageSchedule.ts + guide). Tested on PC up to the plan (MY ROSE BD · ROSE_Website_19_Reel_Voice.mp4 · Mon 7 Dec 11:00 AM · ZAYAN caption). Waiting for the owner's "হ্যাঁ".
 - MY ROSE BD page: 21 followers, 99.8% views from non-followers; 9:22 AM post 97 views → default suggested time 11:00 AM.
+
+## Dec 6 2026 night — admin panel click-check (all 41 bars open, no duplicate bars)
+- Page titles showed old numbers (bar 1.1 → "3.1 Income", two "7.1") → fixed in code (0a864d6); waits for Vercel daily limit.
+- 1.2 Admin guide still lists the old numbers (1.1 STATS…) → update to the new 7 parts (ask owner).
+- 3.6 Delete requests: the same Gmail shows twice.
+- 5.1 Team activity: many NAIRA/ARIN/ZAYAN/MIRA jobs FAILED → check why.
+- 6.3 AI health: daily self-test "Not run yet". 6.5 Error log: 12 errors.
+- 5.6 Motivation page has no Back button and the left menu keeps the previous bar marked.
