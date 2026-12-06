@@ -495,9 +495,11 @@ export function parseNavigationCommand(rawText: string): NavigationCommand | nul
     return { type: 'open', tab: 'settings', page: 'workspace', subpage: 'store', storeTab: 'pixels', confirmBn: 'অ্যাড বানানোর ঘর খুলেছি। ভিডিওটা খুঁজে নিচ্ছি, তারপর পুরো প্ল্যান আর মোট খরচ দেখাব। আপনার হ্যাঁ ছাড়া চালু হবে না।' };
   }
   if (normalized.length > 90) return null;
+  // Dec 6 2026 (owner test: "৩ নম্বর অ্যাড কেমন চলছে" opened Settings bar 03): a numbered AD / video / order is not a bar
+  const notABar = /অ্যাড(?!মিন|্রেস)|এড\b|বিজ্ঞাপন|\bads?\b|ক্যাম্পেইন|ভিডিও|video|অর্ডার|order|কমেন্ট|পোস্ট/i.test(normalized);
 
   // Match explicit numbered settings bars (01 to 06): "3 নম্বর খোলো", "open number 4", "06 kholo"
-  const numMatch =
+  const numMatch = notABar ? null :
     normalized.match(/(?:^|\s)(?:0?([1-6]))\s*(?:নম্বর|নাম্বার|number|no\.?)(?:\s|$)/i) ||
     normalized.match(/(?:open|খোলো|খুলো|খোল|যাও|show)\s*(?:number|নম্বর|নাম্বার)?\s*0?([1-6])(?:\s|$)/i);
 
