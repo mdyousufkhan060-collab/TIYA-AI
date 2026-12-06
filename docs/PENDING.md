@@ -2,6 +2,10 @@
 
 - [ ] PC app next update: bubble window 230x300 → ~90x90 (empty clear area around the bubble; main.rs)
 
+- [ ] ROSE 36 (Android): build & publish — phone location for ROSE MAP (code + CI done)
+- [ ] ROSE MAP live traffic: Google Maps API key (owner sets the secret himself) — later
+- [ ] PC exact location: Windows Settings › Privacy › Location ON (else rough city from internet)
+
 ## ১. Google Play (মূল কাজ) — পুরো ধাপ: docs/play-store.md
 - Play Console Personal অ্যাকাউন্ট ($২৫, পরিচয় যাচাই — মালিক) → playRelease AAB → স্টোরের পাতা, Data safety, অনুমতির ঘোষণা → Closed test (১২+ টেস্টার × ১৪ দিন)
 - সিদ্ধান্ত লাগবে: Play সংস্করণে ছবি/ভিডিও পড়ার অনুমতি রাখব কিনা

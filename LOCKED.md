@@ -615,3 +615,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - Dec 6 2026 10:12 (owner): PC bubble text menu removed; tap = back to ROSE (public/pc-bubble.html). LOCKED.
 - Dec 6 2026 10:27 (owner): YouTube song/video on PC → Chrome Gmail picker: ROSE opens the FIRST Gmail herself (no question) and plays; other jobs still ask. LOCKED.
 - Dec 6 2026 10:53 (owner PC test): web pages from a phone action open in Chrome on the PC app; weather questions get the real Dhaka weather (lib/weatherNow.ts). LOCKED.
+- Dec 6 2026 11:06–11:17 (owner): ROSE MAP (lib/roseMap.ts, lifeAnswer.ts, weatherNow.ts, roseFiles/roseMaps.ts) — where am I, trip time by mode, roads, traffic estimate, open Google Maps; weather where he is. LOCKED.
