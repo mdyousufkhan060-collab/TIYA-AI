@@ -643,3 +643,8 @@ Each feature lives in its own file, so changing one never breaks another.
 - src/lib/adminCleanup.ts — admin only. "কিছু জমে আছে কিনা দেখো / স্টোরেজ পরিষ্কার করো / এরর লগ ক্লিয়ার করো" → one numbered report from 4 team members (ZAYAN videos in reel-uploads >1 h old · ARIN same Gmail twice in Delete requests · MIRA FAILED team jobs >3 days · NAIRA this device's Error log + AI self-test). Deletes ONLY after "হ্যাঁ" / "হ্যাঁ ২"; "না" cancels; checks again after. Typed (App premium, clientApi), premium voice, Live voice; always written in chat.
 - Knowledge (admin): roseFiles/cleanupGuide.ts (map) + cleanupZayan / cleanupArin / cleanupMira / cleanupNaira (one file each); in roseBrainFiles and roseGuides (CLEANUP_ASK).
 - Migrations: reel_uploads_own_delete (own folder only); admin_policies_is_admin.
+
+## Dec 6 2026 21:26 — Business bar for ROSE shop owners: 5 bars (owner OK, business_bar_before_after) 🔒
+- PcMenu.tsx (shopOwner branch) + RoseNav.tsx: <shop> · admin · WHAT ROSE KNOWS (sync line on top) · PAGE INBOX · TEAM LIVE · TEAM IDEAS. Removed (double, inside the shop admin): Shop dashboard, Open shop, Domain · DNS, Visitors, Facebook · Ads, FAQ, WhatsApp · Messenger (pages still open by voice). Phone and PC (both use RoseNav). Business users without a shop keep the long list. Shop admin bars untouched.
+- modeContext.ts: the whole shop comes to ROSE (Bangla name, 2nd phone/email, per-kg delivery, pay methods + numbers, policies, old price / offer / options / short description, running coupons, review stars); a shop owner with no Business Profile row now gets the shop data (was lost).
+- Knowledge: roseFiles/businessMenu.ts (business-menu).

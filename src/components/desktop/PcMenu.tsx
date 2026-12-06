@@ -118,7 +118,8 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
       ...(onPc ? [{ key: 'pc:dashboard', title: 'ROSE HOME', icon: ic(LayoutDashboard), color: '#8b5cf6', onPick: () => onPc!('dashboard') } as PcNode] : []),
       // Dec 2 2026 14:40 (owner OK, demo v2): SHOP DASHBOARD — the very first bar (PC and phone) for anyone with a shop;
       // the shop's website numbers inside ROSE (ShopDashboard.tsx). Replaces BUSINESS › SHOP ANALYTICS.
-      ...(shopOwner || isAdmin ? [{ key: 'ws:shop_analytics', title: 'SHOP DASHBOARD', icon: ic(LayoutDashboard), color: '#059669', onPick: () => onWorkspace('shop_analytics') } as PcNode] : []),
+      // Dec 6 2026 21:26 (owner): a shop owner already has the Dashboard inside the shop admin — no second SHOP DASHBOARD bar
+      ...(isAdmin && !shopOwner ? [{ key: 'ws:shop_analytics', title: 'SHOP DASHBOARD', icon: ic(LayoutDashboard), color: '#059669', onPick: () => onWorkspace('shop_analytics') } as PcNode] : []),
       ...(onPc ? [{
         key: 'pc', title: 'PC', icon: ic(Monitor), color: '#7c3aed', children: [
           { key: 'pc:chat', title: 'CHAT ASSISTANT', icon: ic(MessageCircle), color: '#0ea5e9', onPick: () => onPc!('chat') },
@@ -145,30 +146,18 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
     // 🔒 Dec 4 2026 11:01 (owner OK, menu_demo): anyone with a ROSE shop — the admin too — gets the short BUSINESS: the shop
     // already holds profile, products, prices, couriers, offers, orders, customers and expenses, and ROSE reads them there.
     if (showBusiness && shopOwner)
-      // LOCKED (owner, Dec 2 2026 12:07 PM): a ROSE shop owner — profile, products, prices, couriers, discounts, orders,
-      // customers and expenses live in the shop (MY WEBSITE) only; ROSE reads them from there. No double bars.
+      // 🔒 Dec 6 2026 21:26 (owner OK, business_bar_before_after): a ROSE shop owner (customers and the admin) gets 5 flat bars.
+      // The shop admin already holds Dashboard, Open store, Domain, Visitors, Tracking & Pixels › ads — those bars are gone
+      // here (their pages still open by voice). FAQ and WhatsApp · Messenger live inside WHAT ROSE KNOWS. Everything of the
+      // shop comes to ROSE by itself (modeContext.ts + SiteSyncLine): nothing is typed twice. The shop admin bar is added
+      // first by RoseNav.tsx.
       t.push({
         key: 'biz', title: 'BUSINESS', icon: ic(Briefcase), color: '#ea580c', children: [
-          // Dec 2 2026 22:10 (owner): a shop owner opens the website from the top STORE ADMIN · MY WEBSITE button — no second MY WEBSITE bar
-          ...(shopOwner ? [] : [{ key: 'ws:store', title: 'MY WEBSITE', icon: ic(Store), color: '#0d9488', onPick: onWebsite } as PcNode]),
-          ws('domain', 'DOMAIN · DNS', Globe, '#0891b2'),
-          {
-            key: 'biz:info', title: 'GIVE ROSE YOUR INFO', icon: ic(FileText), color: '#7c3aed', children: [
-              ...(syncLine ? [{ key: 'biz:sync', title: '', color: '#059669', line: syncLine } as PcNode] : []),
-              ws('rose_info', 'WHAT ROSE KNOWS', BookOpen, '#7c3aed'),
-              ws('faqs', 'FAQ', HelpCircle, '#0891b2'),
-              ws('channels', 'WHATSAPP · MESSENGER · AI REPLY', MessageCircle, '#16a34a'),
-            ],
-          },
-          {
-            key: 'biz:page', title: 'PAGE · TEAM · VISITORS', icon: ic(Inbox), color: '#db2777', children: [
-              ws('page_inbox', 'PAGE INBOX', Inbox, '#db2777'),
-              ws('fb_ads', 'FACEBOOK · ADS', Megaphone, '#1877f2'), // Dec 6 2026 (owner): connect pages + ad account, ad report
-              ws('team', 'TEAM LIVE', Bot, '#7c3aed'),
-              ws('team_ideas', 'TEAM IDEAS', Bot, '#9333ea'),
-              ws('visitors', 'VISITORS', BarChart3, '#0891b2'),
-            ],
-          },
+          ...(syncLine ? [{ key: 'biz:sync', title: '', color: '#059669', line: syncLine } as PcNode] : []),
+          ws('rose_info', 'WHAT ROSE KNOWS', BookOpen, '#7c3aed'),
+          ws('page_inbox', 'PAGE INBOX', Inbox, '#db2777'),
+          ws('team', 'TEAM LIVE', Bot, '#7c3aed'),
+          ws('team_ideas', 'TEAM IDEAS', Bot, '#9333ea'),
         ],
       });
     else if (showBusiness)

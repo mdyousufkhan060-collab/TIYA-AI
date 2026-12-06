@@ -43,6 +43,7 @@ import { STUDY_FILES } from './roseFiles/study';
 import { META_ADS } from './roseFiles/metaAds';
 import { META_CONNECT } from './roseFiles/metaConnect';
 import { CLEANUP_GUIDE } from './roseFiles/cleanupGuide';
+import { BUSINESS_MENU } from './roseFiles/businessMenu';
 import { CLEANUP_ZAYAN } from './roseFiles/cleanupZayan';
 import { CLEANUP_ARIN } from './roseFiles/cleanupArin';
 import { CLEANUP_MIRA } from './roseFiles/cleanupMira';
@@ -84,6 +85,7 @@ export function allFiles(): F[] {
     f('voice-messages', 'Voice messages on Messenger and WhatsApp', VOICE_MESSAGES),
     f('team-access', 'Website staff and team access', TEAM_ACCESS),
     f('meta-ads', 'Facebook & Instagram video ads: full guide and fixes', META_ADS),
+    f('business-menu', 'Business bar: the 5 bars and what ROSE takes from the shop by itself', BUSINESS_MENU),
     // Dec 6 2026 21:12 (owner): clean-up — the map + one file per team member (admin only)
     f('cleanup-guide', 'Clean-up: who checks what, where, and how ROSE deletes after YES (admin)', CLEANUP_GUIDE, 'admin'),
     f('cleanup-zayan', 'Clean-up · ZAYAN: sent-up videos (admin)', CLEANUP_ZAYAN, 'admin'),

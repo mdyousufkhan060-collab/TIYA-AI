@@ -85,7 +85,7 @@ export async function refreshModeContext(mode: string | null | undefined, userId
       // website owners: ROSE reads products, prices and stock straight from their myrosebd.com website
       let siteProducts = '';
       try {
-        const { data: st } = await supabase.from('stores').select('id,name,tagline,social,licence,note,delivery_inside,delivery_outside,phone,whatsapp,email,address,city,slug,custom_domain,domain_ready').eq('owner_id', userId).limit(1).maybeSingle();
+        const { data: st } = await supabase.from('stores').select('id,name,name_bn,tagline,social,licence,note,delivery_inside,delivery_outside,delivery_kg_inside,delivery_kg_outside,phone,phone2,whatsapp,email,email2,address,city,slug,custom_domain,domain_ready,pay_methods,pay_numbers,policies').eq('owner_id', userId).limit(1).maybeSingle();
         if (st?.id) {
           // Dec 2 2026 12:07 (owner): everything people see on the shop comes to ROSE by itself — nothing typed twice
           const s = st as Record<string, any>;
@@ -102,12 +102,28 @@ export async function refreshModeContext(mode: string | null | undefined, userId
             s.licence && `Trade licence: ${clip(s.licence, 60)}`,
             soc && `Social links: ${soc}`,
             cats && cats.length ? `Categories: ${(cats as Array<{ name: string }>).map((c) => clip(c.name, 40)).join(', ')}` : '',
+            // Dec 6 2026 21:26 (owner: "the whole website comes to ROSE by itself"): Bangla name, 2nd phone / email,
+            // extra delivery per kg, how customers pay (and the numbers), every policy written in the shop
+            s.name_bn && `Bangla name: ${clip(s.name_bn, 80)}`,
+            (s.phone2 || s.email2) && `Also: ${clip([s.phone2, s.email2].filter(Boolean).join(' · '), 100)}`,
+            (s.delivery_kg_inside || s.delivery_kg_outside) && `Extra delivery per kg: inside ${s.delivery_kg_inside ?? '-'} Tk, outside ${s.delivery_kg_outside ?? '-'} Tk`,
+            Array.isArray(s.pay_methods) && s.pay_methods.length && `Customers can pay by: ${(s.pay_methods as string[]).map((m) => (m === 'cod' ? 'Cash on delivery' : m)).join(', ')}`,
+            s.pay_numbers && typeof s.pay_numbers === 'object' && Object.keys(s.pay_numbers).length && `Payment numbers: ${Object.entries(s.pay_numbers as Record<string, unknown>).filter(([, v]) => v).map(([k, v]) => `${k} ${clip(String(v), 30)}`).join(', ')}`,
+            ...(s.policies && typeof s.policies === 'object' ? Object.entries(s.policies as Record<string, unknown>).filter(([, v]) => typeof v === 'string' && String(v).trim()).map(([k, v]) => `Policy · ${k}: ${clip(String(v), 500)}`) : []),
           ].filter(Boolean).join('\n') + '\n';
-          const { data: sp } = await supabase.from('store_products').select('name,price,stock').eq('store_id', st.id).eq('active', true).order('sort').limit(60);
+          const { data: sp } = await supabase.from('store_products').select('name,price,old_price,on_offer,stock,short_description,options_label,options').eq('store_id', st.id).eq('active', true).order('sort').limit(60);
           if (sp && sp.length)
             siteProducts += `Website products (from the owner's myrosebd.com website):\n${sp
-              .map((p: any) => `- ${clip(p.name, 60)}: ${p.price} Tk${p.stock !== null && p.stock !== undefined ? `, stock ${p.stock}` : ''}`)
-              .join('\n')}`;
+              .map((p: any) => `- ${clip(p.name, 60)}: ${p.price} Tk${p.old_price && Number(p.old_price) > Number(p.price) ? ` (was ${p.old_price} Tk)` : ''}${p.on_offer ? ', on offer' : ''}${p.stock !== null && p.stock !== undefined ? `, stock ${p.stock}` : ''}${Array.isArray(p.options) && p.options.length ? `, ${clip(p.options_label || 'options', 20)}: ${clip(p.options.map((o: any) => (typeof o === 'string' ? o : o?.name || o?.label || '')).filter(Boolean).join('/'), 80)}` : ''}${p.short_description ? ` — ${clip(p.short_description, 90)}` : ''}`)
+              .join('\n')}\n`;
+          // Dec 6 2026 21:26 (owner): running coupons and the shop's star rating come to ROSE too
+          try {
+            const now = new Date().toISOString();
+            const { data: cp } = await supabase.from('store_coupons').select('code,kind,value,min_total,ends_at').eq('store_id', st.id).eq('active', true).or(`ends_at.is.null,ends_at.gt.${now}`).limit(10);
+            if (cp && cp.length) siteProducts += `Running coupons: ${(cp as any[]).map((c) => `${c.code} = ${c.value}${c.kind === 'percent' || c.kind === 'pct' ? '%' : ' Tk'} off${c.min_total ? ` on ${c.min_total} Tk+` : ''}${c.ends_at ? ` till ${String(c.ends_at).slice(0, 10)}` : ''}`).join('; ')}\n`;
+            const { data: rv } = await supabase.from('store_reviews').select('stars').eq('store_id', st.id).eq('approved', true).limit(500);
+            if (rv && rv.length) siteProducts += `Customer reviews: ${rv.length}, average ${(rv.reduce((a: number, r: any) => a + Number(r.stars || 0), 0) / rv.length).toFixed(1)} stars\n`;
+          } catch { /* optional */ }
         }
       } catch {
         siteProducts = '';
@@ -171,6 +187,9 @@ export async function refreshModeContext(mode: string | null | undefined, userId
         ].filter(Boolean);
 
         text += '\n' + lines.join('\n');
+      } else if (siteProducts) {
+        // Dec 6 2026 21:26 (owner): a shop owner with no separate Business Profile still gets the WHOLE shop (it was lost here)
+        text += '\nBUSINESS DATA (from the owner\'s ROSE shop):\n' + siteProducts;
       } else {
         text += '\nThe owner has not set up the business profile yet. If asked, tell them to open Settings > Workspace > Business Profile.';
       }

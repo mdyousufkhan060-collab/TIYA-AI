@@ -9,9 +9,8 @@
  *  - Personal / Student see no Business bar (unless the admin gives BUSINESS ACCESS); ADMIN is not here (top corner).
  * Same bars and actions as buildMenuTree (PcMenu.tsx) — only the look changed. Own file.
  */
-import { openOutside } from '../../lib/openOutside';
 import React, { useEffect, useState } from 'react';
-import { ChevronDown, ChevronRight, ChevronUp, ExternalLink, LayoutDashboard, Monitor, Store } from 'lucide-react';
+import { ChevronDown, ChevronRight, ChevronUp, LayoutDashboard, Monitor, Store } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import type { PcNode } from './PcMenu';
 import { niceTitle } from './PinkMenu';
@@ -41,7 +40,7 @@ const SUB: Record<string, string> = {
   'set:phone_control': 'calls · apps', 'set:chats_memory': 'what ROSE remembers', 'set:workspace': 'tasks · notes', 'set:smart_care': 'water · rest · reminders',
   'set:privacy_controls': 'my data', 'set:app_update': 'version', 'pc:chat': 'write to ROSE', 'pc:tools': 'agents · team', 'pc:pc': 'apps · files on this PC',
   'pc:analytics': 'my numbers', 'pc:projects': 'documents · CV · bills', 'ws:shop_analytics': 'today · sales · orders', 'ws:domain': 'my address',
-  'biz:info': 'what ROSE knows · FAQ', 'biz:page': 'inbox · team · visitors', 'biz:sell': 'orders · customers', 'set:help_feedback': 'call · WhatsApp · report',
+  'biz:info': 'what ROSE knows · FAQ', 'ws:rose_info': 'from the shop · FAQ · WhatsApp', 'ws:page_inbox': 'Facebook comments', 'ws:team': 'MIRA · ARIN · ZAYAN · NAIRA', 'ws:team_ideas': 'ideas from your data', 'biz:page': 'inbox · team · visitors', 'biz:sell': 'orders · customers', 'set:help_feedback': 'call · WhatsApp · report',
   'grp:rose': 'all ROSE settings', 'grp:pc': 'chat · tools · PC control',
   'policy': 'privacy · terms', 'set:premium': 'my plan · credits', 'ws:channels': 'WhatsApp · Messenger', 'ws:faqs': 'questions & answers',
 };
@@ -79,9 +78,9 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
   const shopDash = tree.find((n) => n.key === 'ws:shop_analytics');
   const shopUrl = shop ? 'https://' + (shop.custom_domain && shop.domain_ready ? shop.custom_domain : `${shop.slug}.myrosebd.com`) : '';
   const bizKids: PcNode[] = [
-    ...(shopOwner && onShop ? [{ key: 'shop:admin', title: shop?.name ? `${shop.name} · admin` : 'My shop · admin', icon: <Store size={18} color="#fff" />, color: '#0d9488', onPick: onShop } as PcNode] : []),
+    ...(shopOwner && onShop ? [{ key: 'shop:admin', title: shop?.name ? `${shop.name} · admin` : 'My shop · admin', icon: <Store size={18} color="#fff" />, color: '#0d9488', note: shopUrl ? `orders · products · domain · ads · ${shopUrl.replace('https://', '')}` : 'orders · products · domain · ads', onPick: onShop } as PcNode] : []),
     ...(shopDash ? [{ ...shopDash, icon: shopDash.icon || <LayoutDashboard size={18} color="#fff" /> }] : []),
-    ...(shopUrl ? [{ key: 'shop:open', title: 'Open shop', icon: <ExternalLink size={18} color="#fff" />, color: '#14b8a6', note: shopUrl.replace('https://', ''), onPick: () => openOutside(shopUrl) } as PcNode] : []),
+    // Dec 6 2026 21:26 (owner OK): no OPEN SHOP bar — the shop admin has OPEN STORE (shopUrl stays for the admin bar note)
     ...(bizFolder?.children || []),
   ];
   const business: PcNode | null = bizKids.some((k) => !k.line) ? { key: 'biz', title: 'BUSINESS', icon: bizFolder?.icon, color: bizFolder?.color || '#ea580c', children: bizKids } : null;
