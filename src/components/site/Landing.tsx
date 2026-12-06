@@ -268,7 +268,7 @@ export const Landing: React.FC = () => {
             <p className="mt-4 text-xs text-slate-500">Sign in with Google · No credit card · Works on any phone</p>
             {/* quick facts */}
             <div className="mx-auto mt-8 grid max-w-3xl grid-cols-2 gap-2 sm:grid-cols-4">
-              {([['22', 'Languages'], ['12', 'Personalities'], ['12', 'Store designs'], ['24/7', 'Always here']] as Array<[string, string]>).map(([n, l]) => (
+              {([['22', 'Languages'], ['12', 'Personalities'], ['13', 'Store designs'], ['24/7', 'Always here']] as Array<[string, string]>).map(([n, l]) => (
                 <div key={l} className="rounded-2xl border border-white/[0.08] bg-white/[0.03] px-3 py-4">
                   <p className="bg-gradient-to-r from-pink-300 to-teal-300 bg-clip-text text-2xl font-extrabold text-transparent md:text-3xl">{n}</p>
                   <p className="mt-1 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">{l}</p>

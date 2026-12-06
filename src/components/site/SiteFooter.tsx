@@ -57,7 +57,7 @@ export const SiteFooter: React.FC = () => {
             <a className={link} href="/app">Open ROSE</a>
             <a className={link} href="/start">Start a shop</a>
             <a className={link} href="#plans">Plans & prices</a>
-            <a className={link} href="/#store">12 demo shops</a>
+            <a className={link} href="/#store">13 demo shops</a>
             <a className={link} href="/developers">Meet the developers</a>
           </Col>
           <Col title="Policies">

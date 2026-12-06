@@ -26,7 +26,7 @@ export const CAN_DO_STUDENT = `STUDENT — WHAT ROSE DOES FOR A STUDENT:
 6 Everyday phone help like Personal (songs, calls, messages after "হ্যাঁ"), always safe and kind for young users.`;
 
 export const CAN_DO_BUSINESS = `BUSINESS (best with Premium) — WHAT ROSE DOES FOR A BUSINESS (she does the work of several staff):
-1 Website & shop: a full myrosebd.com online store (12 designs), own domain, products, orders, coupons, reviews, live chat, invoice and sticker print, SEO; staff with 3 roles.
+1 Website & shop: a full myrosebd.com online store (13 designs), own domain, products, orders, coupons, reviews, live chat, invoice and sticker print, SEO; staff with 3 roles.
 2 Customer answers: MIRA answers Facebook Page comments from the business profile, products and FAQ; big discounts or problems come to the owner (notification, Gmail).
 3 Orders: ORDER SHIELD stops fake / repeat orders; CUSTOMER CHECK shows a phone number's courier history (GOOD / RISKY / NEW); Steadfast booking.
 4 Money and stock: DASHBOARD, EXPENSES, low-stock alerts, APPROVAL REQUESTS (YES / NO, also by Gmail).

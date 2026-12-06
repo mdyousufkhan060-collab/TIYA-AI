@@ -74,7 +74,7 @@ const GUIDE: Array<[string, string, string, string]> = [
   ['6.1', 'wb_stores', 'ALL STORES', 'Every shop on ROSE.'],
   ['6.2', 'wb_orders', 'ALL ORDERS', 'Orders of every shop.'],
   ['6.3', 'wb_signups', 'SIGN-UPS & PLANS', 'Who took a website: trial, paid or given.'],
-  ['6.4', 'wb_demos', 'DEMO STORES', 'The 12 demo shops.'],
+  ['6.4', 'wb_demos', 'DEMO STORES', 'The 13 demo shops.'],
   ['6.5', 'ext_sites', 'CONNECTED OTHER SITES', 'Outside websites joined with ROSE\'s one-line code.'],
   ['6.6', 'ext_code', 'SETUP CODE & GUIDE', 'The code and how to put it on WordPress, Shopify, Wix or any site.'],
   ['7.1', 'wb_live', 'LIVE NOW', 'Shops and sales right now.'],
