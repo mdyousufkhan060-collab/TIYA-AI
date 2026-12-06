@@ -35,6 +35,8 @@ import { buildSaveItemTool, runSaveItem } from './saveItemTool';
 import { buildShopTool, runShopTool } from './shopTool';
 import { detectShopAsk, detectStoreOpen, shopPlainLine } from './shopIntent';
 import { detectAdsAsk, adsAnswer } from './adsIntent';
+import { isReviewAsk, reviewContext } from './dailyReview'; // Dec 6 2026: daily business review
+import { getTiyaMode } from '../utils/modeContext';
 import { staffTurn } from './staffIntent';
 import { detectDigestAsk, digestAnswer } from './digestIntent';
 import { buildPcTool, runPcTool } from './pcTool';
@@ -305,6 +307,24 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
         if (staffSaid) return ok({ ok: true, text: staffSaid, action: null, navigate: null, needsMotivation: false, model: 'staff' });
         // Dec 4 2026 (owner): "আমার অ্যাডের অবস্থা কী" → real ad numbers (adsIntent.ts, read only)
         // Dec 4 2026 (owner): "আজকের আপডেট" → tasks + shop orders from the user's own data (digestIntent.ts)
+        // Dec 6 2026 (owner): "সব চেক করো / আজকের রিভিউ দাও" → real orders + ads with ROSE's review method (dailyReview.ts)
+        if (isReviewAsk(message) && !['personal', 'student'].includes(String(getTiyaMode() || ''))) {
+          const ctx = await reviewContext().catch(() => '');
+          const note = `${message}\n\n[App data and method, not his words]\n${ctx}`;
+          let said = '';
+          if (ctx && key) {
+            for (const model of (await pickChatModels(key, body?.model)).slice(0, 2)) {
+              try {
+                const res = await generateContent(key, model, { contents: [...history.map((h) => ({ role: h.role === 'assistant' ? 'model' : 'user', parts: [{ text: h.text }] })), { role: 'user', parts: [{ text: note }] }], systemInstruction: { parts: [{ text: system }] } });
+                said = responseText(res);
+                if (said) break;
+              } catch { /* next */ }
+            }
+          } else if (ctx && groqBackup) {
+            said = await groqChat(groqBackup, system, history, note).catch(() => '');
+          }
+          if (said) return ok({ ok: true, text: said, action: null, navigate: null, needsMotivation: false, model: 'review' });
+        }
         if (detectDigestAsk(message)) return ok({ ok: true, text: await digestAnswer(), action: null, navigate: null, needsMotivation: false, model: 'digest' });
         const adsAsk = detectAdsAsk(message);
         if (adsAsk) return ok({ ok: true, text: await adsAnswer(adsAsk), action: null, navigate: null, needsMotivation: false, model: 'ads' });
@@ -1457,7 +1477,15 @@ export class LocalLiveSocket {
         }).catch(() => undefined);
       }
       // Dec 6 2026 00:45 (owner): "অ্যাডের কী অবস্থা" in LIVE voice → the real Facebook ad report is read out (adsIntent.ts)
-      const adsAskLive = heard ? detectAdsAsk(heard) : null;
+      // Dec 6 2026 (owner): "সব চেক করো / রিভিউ দাও" in LIVE voice → real orders + ads, said with the review method
+      if (heard && isReviewAsk(heard) && !['personal', 'student'].includes(String(getTiyaMode() || ''))) {
+        void reviewContext().then((ctx) => {
+          if (ctx && this.session && !this.closedByClient) {
+            try { this.session.sendRealtimeInput({ text: `[App result, not his words] ${ctx}\nSay this review now in short, warm spoken Bangla: the ⚠️ items first with their real numbers, 4-6 short sentences, then ask which to do first.` }); } catch { /* ignore */ }
+          }
+        }).catch(() => undefined);
+      }
+      const adsAskLive = heard && !isReviewAsk(heard) ? detectAdsAsk(heard) : null;
       if (adsAskLive && !adsAskLive.run) {
         void adsAnswer(adsAskLive).then((said) => {
           if (said && this.session && !this.closedByClient) {

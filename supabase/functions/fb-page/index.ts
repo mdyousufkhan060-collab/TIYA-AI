@@ -119,7 +119,10 @@ Deno.serve(async (req) => {
       const { data: f } = await db.from("fb_ads").select("user_token,ad_account_id,ad_accounts").eq("user_id", uid).maybeSingle();
       if (!f?.user_token || !f.ad_account_id) return json({ ok: false, message: "বিজ্ঞাপনের অ্যাকাউন্ট যুক্ত নেই। Pixels › META BUSINESS & ADS › CONNECT ADS চাপুন।" });
       const days = Math.min(90, Math.max(1, Number(body?.days) || 7));
-      const preset = days <= 1 ? "today" : days <= 7 ? "last_7d" : days <= 14 ? "last_14d" : days <= 30 ? "last_30d" : "last_90d";
+      // Dec 6 2026 (owner check): Meta's "last_7d" leaves out TODAY, so ads that started today showed "খরচ হয়নি" while
+      // $0.94 was already spent. The range now ends today (Dhaka date): today = 1 day, 7 days = today + 6 before.
+      const dk = (ms: number) => new Date(ms + 6 * 3600e3).toISOString().slice(0, 10);
+      const range = JSON.stringify({ since: dk(Date.now() - (days - 1) * 864e5), until: dk(Date.now()) });
       const accs: any[] = (f.ad_accounts || []) as any[];
       const only = String(body?.ad_account_id || "");
       const pick = only ? accs.filter((a) => a.id === only) : accs.filter((a) => a.id === f.ad_account_id || Number(a.status) === 1).slice(0, 6);
@@ -128,7 +131,7 @@ Deno.serve(async (req) => {
       const out = await Promise.all(pick.map(async (A: any) => {
         const [camp, ins, ads] = await Promise.all([
           gget(`${A.id}/campaigns`, { fields: "id,name,status,effective_status,objective,daily_budget,lifetime_budget,start_time,stop_time", limit: "50", access_token: f.user_token }),
-          gget(`${A.id}/insights`, { level: "campaign", date_preset: preset, fields: "campaign_id,campaign_name,spend,impressions,reach,clicks,ctr,cpc,cpm,frequency,actions,cost_per_action_type", limit: "50", access_token: f.user_token }),
+          gget(`${A.id}/insights`, { level: "campaign", time_range: range, fields: "campaign_id,campaign_name,spend,impressions,reach,clicks,ctr,cpc,cpm,frequency,actions,cost_per_action_type", limit: "50", access_token: f.user_token }),
           gget(`${A.id}/ads`, { fields: "name,effective_status,campaign{name},adset{name,daily_budget,start_time,end_time},ad_review_feedback,issues_info", limit: "50", access_token: f.user_token }),
         ]);
         if (!camp.ok && !ins.ok) return { id: A.id, name: A.name, currency: A.currency, error: err(camp.d || ins.d) };

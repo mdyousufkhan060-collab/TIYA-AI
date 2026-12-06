@@ -21,6 +21,7 @@ import { phoneSpeak, phoneSpeaking, stopPhoneSpeak } from '../lib/phoneVoice';
 import { canDoHint } from '../utils/roseFiles/canDoHint';
 import { adsHowHint } from '../utils/roseFiles/adsHowHint'; // Dec 6 2026
 import { getTiyaMode } from '../utils/modeContext';
+import { isReviewAsk, reviewContext } from '../lib/dailyReview'; // Dec 6 2026
 import { ageWithoutNumber, ageWords, asksCommentReplies, asksReplyHere, goToPostNumber, postAgeMinutes, postNumber, asksNextDown, dateWords, numberUnclear, postDate, postNumbersInOrder, saysNo, saysYes } from '../lib/replyRequest';
 import { callNameOf, greetFirst, nameCallAnswer, okWithName } from '../lib/nameCall';
 import { cachedTts, prefetchTts, rememberTts } from '../lib/ttsCache';
@@ -433,6 +434,11 @@ export function usePremiumVoice(opts: Options) {
       }
       // Dec 6 2026 00:45 (owner: "অ্যাডের কী অবস্থা" by voice went to ARIN and never came back): the real ad report
       // is read out at once, the same as typed chat (adsIntent.ts)
+      // Dec 6 2026 (owner): "সব চেক করো / আজকের রিভিউ দাও" by voice → real orders + ads, ROSE's review method (dailyReview.ts)
+      if (!note && !web && isReviewAsk(input) && (getTiyaMode() === 'business' || o.buildSystemPrompt().includes('ADMIN: the owner has full access'))) {
+        const ctx = await reviewContext().catch(() => '');
+        if (ctx) { await runTurn(`${ctx}\nSay this review now in short, warm spoken Bangla: the ⚠️ items first with their real numbers, 4-6 short sentences, then ask which to do first.`, true); return; }
+      }
       const adsAsk = !note && !web ? detectAdsAsk(input) : null;
       if (adsAsk && !adsAsk.run) {
         const said = await adsAnswer(adsAsk).catch(() => '');
