@@ -168,16 +168,40 @@ Deno.serve(async (req) => {
 
     // Dec 6 2026 (owner: "ভিডিওটা ROSE দিয়ে সিডিউল দাও"): ZAYAN writes the Page video caption (Bengali + hashtags)
     if (action === "reel_caption") {
-      const brief = String(body?.brief || "").slice(0, 800), page = String(body?.page || "").slice(0, 80);
+      // Dec 6 2026 20:42 (owner: "লিখতে পারে না কেন… শিখাইলা না কেন"): ZAYAN now WATCHES the video (Gemini reads the
+      // file from ROSE storage when it is under ~19 MB) and writes in the owner's own caption style
+      const brief = String(body?.brief || "").slice(0, 1200), page = String(body?.page || "").slice(0, 80), path = String(body?.path || "");
       const { data: kr } = await db.from("ai_server_keys").select("kind,value").in("kind", ["gemini", "gemini_more"]);
       const keys = [...(kr || []).flatMap((r: any) => String(r.value || "").split(/[,\s]+/)), ...String(Deno.env.get("GEMINI_API_KEY") || "").split(/[,\s]+/)].map((k) => k.trim()).filter(Boolean);
-      const sys = `You are ZAYAN, ROSE's marketing writer. Write a Facebook Page video caption in Bengali for Bangladesh. Reply ONLY JSON {"caption":"a hook line, 3-5 short lines with fitting emoji, the website if given, then 5-8 hashtags (Bengali + English)"}. Max 900 chars. Never promise anything the brief does not say. No prices unless the brief gives them.`;
+      let video: { mime: string; b64: string } | null = null;
+      if (path.startsWith(uid + "/")) {
+        const { data: sg } = await db.storage.from("reel-uploads").createSignedUrl(path, 600);
+        const vr = sg?.signedUrl ? await fetch(sg.signedUrl, { signal: AbortSignal.timeout(60000) }).catch(() => null) : null;
+        const buf = vr?.ok ? new Uint8Array(await vr.arrayBuffer()) : null;
+        if (buf && buf.length < 19 * 1048576) {
+          let s = ""; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+          video = { mime: /\.mov$/i.test(path) ? "video/quicktime" : /\.webm$/i.test(path) ? "video/webm" : "video/mp4", b64: btoa(s) };
+        }
+      }
+      const sys = `You are ZAYAN, the marketing writer of ROSE (MY ROSE BD, Bangladesh). Write ONE Facebook Page caption in Bengali for the video${video ? " you are watching: first understand what it really says and shows (its spoken words, on-screen text, the offer at the end)" : ""}.
+THE OWNER'S STYLE (follow it exactly):
+- Line 1: a hook that matches the video's first line or main problem, ending with a fitting emoji (🤔 😓 🔥).
+- Line 2: one short line that turns the problem into the answer.
+- Then 3–5 lines, each starting with ✅, each one real thing the video shows (short, no full stops).
+- Then 🌹 one line with the main promise of the video, 🎁 the offer ONLY if the video or brief says it (e.g. "প্রথম ১০ দিন সম্পূর্ণ ফ্রি"), 👉 the website if given.
+- Blank line, then 6–8 hashtags: #MyRoseBD #ROSEAI + Bengali and English ones that fit (#অনলাইনব্যবসা #fcommerce …).
+- Max 900 characters. Real line breaks. Simple Bangla words people use. English only for brand / tool names (Google, Facebook Pixel, SEO).
+- Never invent features, numbers, prices or promises that are not in the video or the brief. No phone numbers.
+Reply ONLY JSON {"caption":"..."}.`;
+      const parts: any[] = [];
+      if (video) parts.push({ inlineData: { mimeType: video.mime, data: video.b64 } });
+      parts.push({ text: `Page: ${page}. ${brief}` });
       for (const k of keys.slice(0, 4)) for (const model of ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"]) {
-        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${k}`, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(25000),
-          body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: `Page: ${page}. ${brief}` }] }], generationConfig: { temperature: 0.7, maxOutputTokens: 1500, responseMimeType: "application/json" } }) }).catch(() => null);
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${k}`, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(90000),
+          body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts }], generationConfig: { temperature: 0.6, maxOutputTokens: 2000, responseMimeType: "application/json" } }) }).catch(() => null);
         const dd = r ? await r.json().catch(() => null) : null;
         const t = dd?.candidates?.[0]?.content?.parts?.map((x: any) => x.text || "").join("") || "";
-        try { const j = JSON.parse(t.match(/\{[\s\S]*\}/)?.[0] || "null"); if (j?.caption) return json({ ok: true, caption: String(j.caption).slice(0, 2000) }); } catch { /* next */ }
+        try { const j = JSON.parse(t.match(/\{[\s\S]*\}/)?.[0] || "null"); if (j?.caption) return json({ ok: true, caption: String(j.caption).slice(0, 2000), watched: Boolean(video) }); } catch { /* next */ }
       }
       return json({ ok: false, message: "ক্যাপশন লেখা গেল না।" });
     }

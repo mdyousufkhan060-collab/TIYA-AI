@@ -21,7 +21,7 @@ const toAscii = (s: string) => s.replace(/[০-৯]/g, (c) => String(BN.indexOf(
 const bn = (s: string | number) => String(s).replace(/\d/g, (d) => BN[+d]);
 
 type VFile = { name: string; path: string };
-type Plan = { at: number; page_id: string; page: string; when: string; video: VFile; caption: string };
+type Plan = { at: number; page_id: string; page: string; when: string; video: VFile; caption: string; key?: string };
 
 const ASK = /(সিডিউল|শিডিউল|শিডিউল|schedule|পোস্ট কর|পোস্ট দাও|পোস্ট দিয়ে|আপলোড দাও|আপলোড কর|ছেড়ে দাও|ছাড়ো|ছাইড়া দাও)/i;
 const WHAT = /(ভিডিও|ভিডিওটা|রিল|reel|video)/i;
@@ -92,6 +92,21 @@ async function findVideo(words: string): Promise<VFile | { error: string }> {
   return byName(list);
 }
 
+/** the video → ROSE storage (PC sends it itself, or the phone app); returns the storage key */
+async function uploadVideo(me: string, v: VFile): Promise<{ key: string } | { error: string }> {
+  const key = `${me}/reel-${Date.now()}-${v.name.replace(/[^\w.\-]+/g, '_').slice(-80)}`;
+  const { data: su, error } = await supabase.storage.from('reel-uploads').createSignedUploadUrl(key);
+  if (error || !su?.signedUrl) return { error: 'ভিডিও রাখার লিংক বানানো গেল না, আবার বলুন।' };
+  if (v.path.startsWith('phone:')) {
+    const r = await uploadPhoneVideo(v.path, su.signedUrl);
+    if (!r.ok) return { error: r.message || 'ফোন থেকে ভিডিও পাঠানো গেল না।' };
+  } else {
+    const r = await pcStep('upload_file', { path: v.path, url: su.signedUrl });
+    if (r?.status !== 'done') return { error: r?.text || 'পিসি থেকে ভিডিও পাঠানো গেল না। পিসিতে ROSE চালু আছে তো?' };
+  }
+  return { key };
+}
+
 async function fb(body: Record<string, unknown>): Promise<any> {
   const { data, error } = await supabase.functions.invoke('fb-page', { body });
   if (error) { try { return await (error as any).context?.json?.(); } catch { return { ok: false, message: 'Facebook সার্ভার উত্তর দেয়নি।' }; } }
@@ -115,16 +130,19 @@ async function makePlan(words: string): Promise<string> {
   if (ms > Date.now() + 29 * 864e5) return 'Facebook ২৯ দিনের বেশি আগে সিডিউল নেয় না। কাছাকাছি একটা দিন বলুন।';
   const v = await findVideo(words);
   if ('error' in v) return v.error;
-  const brief = `Video file: ${v.name}. Owner's words: ${words.slice(0, 300)}. ` + (/rose/i.test(page.name) ? 'Product: ROSE AI — a Bangladeshi AI assistant (voice + chat in Bangla); businesses get their own online shop in minutes with orders, courier, fake-order protection, tracking; 10 days free; website www.myrosebd.com.' : '');
-  const cap = await fb({ action: 'reel_caption', brief, page: page.name });
+  // Dec 6 2026 20:42 (owner: "লিখতে পারে না কেন"): the video goes up FIRST, so ZAYAN can watch it before writing
+  const up = await uploadVideo(uid, v);
+  if ('error' in up) return up.error;
+  const brief = `Video file: ${v.name}. Owner's words: ${words.slice(0, 300)}. ` + (/rose/i.test(page.name) ? 'Facts you may use (only if the video matches): ROSE AI — Bangladeshi AI assistant (voice + chat in Bangla); businesses get their own online shop in minutes with orders, courier, fake-order protection (Order Shield), tracking (Google Analytics, Facebook / TikTok Pixel), SEO; first 10 days free; website www.myrosebd.com.' : '');
+  const cap = await fb({ action: 'reel_caption', brief, page: page.name, path: up.key });
   const caption = cap?.ok ? String(cap.caption) : `${page.name} 🌹`;
-  save({ at: Date.now(), page_id: page.page_id, page: page.name, when: when.iso, video: v, caption });
+  save({ at: Date.now(), page_id: page.page_id, page: page.name, when: when.iso, video: v, caption, key: up.key });
   return [
     'সিডিউলের প্ল্যান (এখনো কিছু পোস্ট হয়নি):',
     `📄 পেজ: ${page.name}${list.length > 1 ? ` (অন্য পেজ চাইলে নাম বলুন: ${list.filter((p) => p.page_id !== page.page_id).map((p) => p.name).join(', ')})` : ''}`,
     `🎬 ভিডিও: ${v.name}`,
     `⏰ সময়: ${dhakaLine(when.iso)}${when.said ? '' : ' (আপনি সময় বলেননি, পেজের জন্য ভালো সময়টা দিলাম)'}`,
-    `✍️ ক্যাপশন:\n${caption}`,
+    `✍️ ক্যাপশন (ZAYAN ${cap?.watched ? 'ভিডিওটা দেখে' : 'ফাইলের নাম আর আপনার কথা থেকে'} লিখেছে):\n${caption}`,
     '',
     'ঠিক থাকলে বলুন "হ্যাঁ" — তখন সিডিউল করব। ক্যাপশন বদলাতে লিখুন "ক্যাপশন: …", বাতিল করতে "না"।',
   ].join('\n');
@@ -135,16 +153,8 @@ async function runPlan(p: Plan): Promise<string> {
   const { data: u } = await supabase.auth.getUser();
   const me = u?.user?.id; if (!me) return 'আগে লগইন করুন।';
   if (Date.parse(p.when) < Date.now() + 16 * 60e3) { save(null); return 'সময়টা এখন ১৫ মিনিটের কম দূরে। নতুন সময় দিয়ে আবার বলুন।'; }
-  const key = `${me}/reel-${Date.now()}-${p.video.name.replace(/[^\w.\-]+/g, '_').slice(-80)}`;
-  const { data: su, error } = await supabase.storage.from('reel-uploads').createSignedUploadUrl(key);
-  if (error || !su?.signedUrl) return 'ভিডিও রাখার লিংক বানানো গেল না, আবার "হ্যাঁ" বলুন।';
-  if (p.video.path.startsWith('phone:')) {
-    const r = await uploadPhoneVideo(p.video.path, su.signedUrl);
-    if (!r.ok) return r.message || 'ফোন থেকে ভিডিও পাঠানো গেল না।';
-  } else {
-    const r = await pcStep('upload_file', { path: p.video.path, url: su.signedUrl });
-    if (r?.status !== 'done') return r?.text || 'পিসি থেকে ভিডিও পাঠানো গেল না। পিসিতে ROSE চালু আছে তো?';
-  }
+  let key = p.key || '';
+  if (!key) { const up = await uploadVideo(me, p.video); if ('error' in up) return up.error; key = up.key; }
   const r = await fb({ action: 'reel', page_id: p.page_id, path: key, caption: p.caption, schedule_at: p.when });
   if (!r?.ok) return `Facebook সিডিউল নেয়নি: ${r?.message || 'কারণ জানায়নি'}`;
   save(null);

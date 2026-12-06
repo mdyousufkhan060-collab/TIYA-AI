@@ -8,7 +8,7 @@ export const PAGE_SCHEDULE = `SCHEDULE A FACEBOOK PAGE VIDEO (Reel) — Business
 A. ROSE DOES IT (fastest; Meta's official API, nothing is clicked):
  1. He says e.g. "ডাউনলোডের ROSE ভিডিওটা কাল সকাল ১১টায় MY ROSE BD পেজে সিডিউল দাও" (typed or voice).
  2. ROSE finds the video: on the PC in Downloads / Desktop / Documents / Videos (newest, or the name he said); in the phone app from the gallery ("গ্যালারির ভিডিও").
- 3. ROSE picks the Page he named (else his first connected Page), reads the time (আজ / কাল / পরশু / "৮ ডিসেম্বর", সকাল / দুপুর / বিকাল / রাত), ZAYAN writes the caption with hashtags.
+ 3. ROSE picks the Page he named (else his first connected Page), reads the time (আজ / কাল / পরশু / "৮ ডিসেম্বর", সকাল / দুপুর / বিকাল / রাত), ROSE sends the video up first and ZAYAN WATCHES it (spoken words, on-screen text, the offer) and writes the caption in the owner's style: hook line → one answer line → 3–5 ✅ lines of what the video shows → 🌹 promise, 🎁 offer only if the video says it, 👉 website → 6–8 hashtags; never invented features, prices or phone numbers. (A video over ~19 MB: ZAYAN writes from the file name and his words, and ROSE says so.)
  4. ROSE shows the full plan: Page · video · day and time · caption. Nothing is posted yet.
  5. "হ্যাঁ" → the video goes up and Facebook keeps it SCHEDULED; ROSE reads it back and says "সিডিউল হয়েছে". "ক্যাপশন: …" changes the caption first; "না" cancels.
  Rules: Facebook takes a time 15 minutes to 29 days ahead. The Page must be connected (Website Admin › Tracking & Pixels › META BUSINESS & ADS › CONNECT ADS, tick the Page). The PC needs ROSE open for a PC file.
