@@ -616,3 +616,12 @@ Each feature lives in its own file, so changing one never breaks another.
 - Dec 6 2026 10:27 (owner): YouTube song/video on PC → Chrome Gmail picker: ROSE opens the FIRST Gmail herself (no question) and plays; other jobs still ask. LOCKED.
 - Dec 6 2026 10:53 (owner PC test): web pages from a phone action open in Chrome on the PC app; weather questions get the real Dhaka weather (lib/weatherNow.ts). LOCKED.
 - Dec 6 2026 11:06–11:17 (owner): ROSE MAP (lib/roseMap.ts, lifeAnswer.ts, weatherNow.ts, roseFiles/roseMaps.ts) — where am I, trip time by mode, roads, traffic estimate, open Google Maps; weather where he is. LOCKED.
+
+## Dec 6 2026 — shops for buyers abroad + ROSE shows shops/admin on PC (LOCKED)
+- api/robots.js + middleware.js: each shop address has its own robots.txt → its own store-sitemap.xml.
+- api/shop.js: shop logo as favicon/apple-touch-icon. store.html: default ROSE favicon, pinch zoom allowed, grey text uses var(--mute).
+- store.html loadPixels: visitors outside Asia/Dhaka get a cookie Accept/Decline bar before Pixel/GA/TikTok load; Bangladesh unchanged.
+- public/404.html: one bilingual not-found page.
+- src/lib/pcTour.ts: site / shops (12 designs, scrolled) / admin (demo admin) tours in Chrome; one shop by name; scroll the open Chrome page.
+- src/lib/planAnswer.ts: website plan prices from store_plan_totals (never guessed). src/lib/clientShopsAnswer.ts: real shops using ROSE.
+- pcAgent openInChrome: new tab in the open Chrome window; waits for the profile picker's cards.
