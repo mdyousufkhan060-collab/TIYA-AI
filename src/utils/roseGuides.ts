@@ -35,6 +35,7 @@ import { premiumBenefitsFile } from './roseFiles/premiumBenefits';
 import { CUSTOMER_ADDRESS } from './roseFiles/customerAddress';
 import { VOICE_MESSAGES } from './roseFiles/voiceMessages';
 import { TEAM_ACCESS } from './roseFiles/teamAccess';
+import { ROSE_MAPS } from './roseFiles/roseMaps';
 
 // load today's prices as soon as ROSE starts, so even her first answer uses them
 void refreshLivePrices();
@@ -70,6 +71,8 @@ export function getRoseGuide(mode: string | null | undefined, isAdmin: boolean, 
   const all = !t.trim();
   return [
     COMMON,
+    // Dec 6 2026 11:06 (owner): maps & weather
+    all || /ম্যাপ|map|কোথায়|যেতে|যাব|কতক্ষণ|কতক্ষন|দূর|রাস্তা|যানজট|জ্যাম|traffic|লোকেশন|location|আবহাওয়া|weather|বৃষ্টি/i.test(t) ? ROSE_MAPS : '',
     all || /টাইপ|লিখে|লেখা|ভয়েস|ভয়েজ|মুখে|দুটোই|দুইটাই|মাইক|mic|voice|text/i.test(t) ? REPLY_STYLE : '',
     all || /এক্সেস|অ্যাক্সেস|access|ব্যাংক|bank|বাটন|দেখাও|চালু/i.test(t) ? BANK_GUARD : '',
     // Nov 30 (owner): what ROSE gives, short list first then one bar in detail
