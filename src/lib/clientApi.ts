@@ -1475,7 +1475,7 @@ export class LocalLiveSocket {
         void pageScheduleTurn(heard).then((said) => {
           if (!said) return;
           postReviewText(said);
-          if (this.session && !this.closedByClient) { try { this.session.sendRealtimeInput({ text: `[App result, not his words] ${said}\nSay the important part of this in 2-3 short spoken Bangla sentences (page, video, time; for a plan ask him to say হ্যাঁ). Do not read the hashtags.` }); } catch { /* ignore */ } }
+          if (this.session && !this.closedByClient) { try { this.session.sendRealtimeInput({ text: `[App result, not his words] ${said}\nSay the important part of this in 2-3 short spoken Bangla sentences (page, video, time; for a plan ask him to say হ্যাঁ). Do not read the hashtags. Say ONLY what the text says: never promise an update, a reminder or anything else.` }); } catch { /* ignore */ } }
         }).catch(() => undefined);
       }
       // Dec 6 2026 (owner): "সব চেক করো / রিভিউ দাও" in LIVE voice → real orders + ads, said with the review method

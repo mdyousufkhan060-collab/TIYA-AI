@@ -440,7 +440,7 @@ export function usePremiumVoice(opts: Options) {
         const said = await pageScheduleTurn(input).catch(() => null);
         if (said) {
           postReviewText(said);
-          if (activeRef.current) await runTurn(`${said}\nSay the important part in 2-3 short spoken Bangla sentences (page, video, time; for a plan ask him to say হ্যাঁ). Do not read the hashtags.`, true);
+          if (activeRef.current) await runTurn(`${said}\nSay the important part in 2-3 short spoken Bangla sentences (page, video, time; for a plan ask him to say হ্যাঁ). Do not read the hashtags. Say ONLY what the text says: never promise an update, a reminder or anything else.`, true);
           return;
         }
       }

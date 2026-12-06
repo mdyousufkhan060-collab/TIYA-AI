@@ -122,8 +122,13 @@ async function makePlan(words: string): Promise<string> {
   const list = (pages as Array<{ page_id: string; name: string }>) || [];
   if (!list.length) return 'কোনো Facebook পেজ ROSE-এ যুক্ত নেই। Website Admin › Tracking & Pixels › META BUSINESS & ADS › CONNECT ADS চাপুন, অনুমতির পাতায় পেজটা বাছুন।';
   const plain = (s: string) => s.normalize('NFKD').replace(/[^\p{L}\p{N} ]/gu, '').toLowerCase();
-  const page = list.find((p) => plain(words).includes(plain(p.name).split(' ')[0]) && plain(p.name).length > 2) ||
-    (/রোজ|rose|myrose/i.test(words) ? list.find((p) => /rose/i.test(p.name)) : null) || list[0];
+  // Dec 6 2026 20:46 (owner's voice test went to ISLAM BOLCHE without his saying it): the Page is never guessed —
+  // his words must name it (English or Bangla), else ROSE asks which one
+  const BN_NAME: Array<[RegExp, RegExp]> = [[/রোজ|মাই রোজ|rose/i, /rose/i], [/ইসলাম|islam/i, /islam/i]];
+  const named = list.find((p) => plain(p.name).split(' ').some((w) => w.length > 2 && plain(words).includes(w)))
+    || BN_NAME.map(([said, nm]) => (said.test(words) ? list.find((p) => nm.test(plain(p.name))) : null)).find(Boolean) || null;
+  const page = named || (list.length === 1 ? list[0] : null);
+  if (!page) return `কোন পেজে দেব? আপনার পেজ: ${list.map((p) => p.name).join(', ')}। পেজের নাম সহ আবার বলুন, যেমন "ভিডিওটা কাল সকাল ১১টায় ${list[0].name} পেজে সিডিউল দাও"।`;
   const when = parseWhen(words);
   const ms = Date.parse(when.iso);
   if (ms < Date.now() + 16 * 60e3) return `এই সময়টা (${dhakaLine(when.iso)}) খুব কাছে। Facebook-এ কমপক্ষে ১৫ মিনিট পরের সময় দিতে হয়। অন্য সময় বলুন।`;
