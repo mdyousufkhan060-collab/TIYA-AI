@@ -633,3 +633,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - prompts.ts: an empty chat no longer loads every file into the VOICE prompt (was ~2x size).
 - adminHeart.ts: MORE FEELING WITH HIM (voice carries the feeling; honesty stays).
 - Dec 6 2026 15:12: phone home top row = 🎤 mic (mute / start voice, same as PC) · 📷 camera · 🔔 bell (HomeScreen.tsx). Live voice end of sentence = 0.8 s + END_SENSITIVITY_LOW (one sentence = one turn, no 2-3 pieces).
+- Dec 6 2026 16:20: FACEBOOK PAGE SETUP — roseFiles/fbPageSetup.ts (checklist, team roles ZAYAN/MIRA/ARIN/NAIRA, Facebook quirks; Business + admin only) and lib/fbPageAudit.ts (PC: reads the page About in Chrome → ✅/❌). Changes only after his "হ্যাঁ".
