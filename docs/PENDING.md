@@ -6,7 +6,7 @@
 - [ ] ROSE MAP live traffic: Google Maps API key (owner sets the secret himself) — later
 - [ ] PC exact location: Windows Settings › Privacy › Location ON (else rough city from internet)
 
-- [ ] Play Console: account created (Dec 6) — Verify identity: address step needs a clear NEW photo of the NID (373/2 matches profile; licence says 372/2); trader status; Play Console app on phone; phone SMS after identity
+- [ ] Play Console: account created (Dec 6) — Verify identity SUBMITTED Dec 6 12:18 (In review); trader status; Play Console app on phone; phone SMS after identity
 
 ## ১. Google Play (মূল কাজ) — পুরো ধাপ: docs/play-store.md
 - Play Console Personal অ্যাকাউন্ট ($২৫, পরিচয় যাচাই — মালিক) → playRelease AAB → স্টোরের পাতা, Data safety, অনুমতির ঘোষণা → Closed test (১২+ টেস্টার × ১৪ দিন)
