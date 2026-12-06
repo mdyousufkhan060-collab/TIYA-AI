@@ -87,7 +87,7 @@ function modeTime(mode: string, carMin: number, km: number, tf: number): { min: 
     case "car": return { min: carMin * tf };
     case "bike": return { min: carMin * 0.8 * (1 + (tf - 1) * 0.5) };
     case "cng": return km > 60 ? null : { min: carMin * 1.1 * tf };
-    case "bus": return { min: carMin * 1.35 * tf + 10, note: "বাসের অপেক্ষা ধরে" };
+    case "bus": return { min: carMin * (km > 40 ? 1.15 : 1.35) * tf + 10, note: "বাসের অপেক্ষা ধরে" };
     case "rickshaw": return km > 8 ? null : { min: (km / 9) * 60 * (1 + (tf - 1) * 0.4) };
     case "walk": return km > 25 ? null : { min: (km / 4.5) * 60 };
     case "cycle": return km > 60 ? null : { min: (km / 14) * 60 };
@@ -212,6 +212,16 @@ export async function mapAnswer(message: string): Promise<string | null> {
   if (!byRoad) { const R = 6371, a = Math.sin(((to.lat - from.lat) * Math.PI) / 360) ** 2 + Math.cos((from.lat * Math.PI) / 180) * Math.cos((to.lat * Math.PI) / 180) * Math.sin(((to.lon - from.lon) * Math.PI) / 360) ** 2; km = 2 * R * Math.asin(Math.sqrt(a)); }
   const bd = inBD(from) && inBD(to);
   const tr = traffic(bd, km < 40);
+  // Dec 6 2026 11:15 (owner test: Jatrabari → Motijheel by bike "5 মিনিট"): the free road map assumes empty roads.
+  // In Bangladesh a real average speed is used instead (city: ~10 km/h office time, ~14 day, ~25 night; highway ~45),
+  // so the time is close to what people really spend
+  if (bd && byRoad) {
+    const h = (new Date().getUTCHours() + 6) % 24;
+    const peak = (h >= 8 && h < 11) || (h >= 17 && h < 21);
+    const sp = km < 40 ? (peak ? 10 : h >= 11 && h < 17 ? 14 : 25) : 45;
+    carMin = Math.max(carMin, (km / sp) * 60);
+    tr.f = 1;
+  }
   const modes = (p.mode ? [p.mode] : bd ? ['car', 'bike', 'bus', 'cng', 'rickshaw', 'train', 'walk'] : ['car', 'train', 'plane'])
     .map((k) => { const t = byRoad || k === 'plane' ? modeTime(k, carMin, km, tr.f) : null; return t ? `${MODES[k]}: ${hm(t.min)}${t.note ? ` (${t.note})` : ''}` : null; })
     .filter(Boolean) as string[];
