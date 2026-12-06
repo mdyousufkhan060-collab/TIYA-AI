@@ -1934,6 +1934,9 @@ export default function App() {
           const pr = await premiumChat([
             { role: 'system', content: premiumSystem },
             ...historySnapshot.map((h) => ({ role: h.role, content: h.text })),
+            // Dec 6 2026 (owner test): the server keeps only 12,000 chars of the system prompt, so the ads guide rides
+            // as its own message right before his words (adsHowHint.ts)
+            ...(adsHowHint(text, isAdmin || getTiyaMode() === 'business') ? [{ role: 'system' as const, content: adsHowHint(text, isAdmin || getTiyaMode() === 'business') as string }] : []),
             { role: 'user', content: text },
           ]);
           if (!pr.ok) {

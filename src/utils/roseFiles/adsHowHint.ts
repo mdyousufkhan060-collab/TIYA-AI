@@ -15,9 +15,12 @@ export function adsHowHint(input: string, allowed: boolean): string | null {
   const t = String(input || '');
   if (!ADS.test(t) || !HOW.test(t)) return null;
   if (!allowed) return 'FACEBOOK / INSTAGRAM ADS by ROSE are a BUSINESS plan feature: say so in one short line and how to take the Business plan.';
+  // the Premium server keeps at most 12,000 characters of one message: the file that fits the question goes first
+  const connectFirst = /পার্টনার|partner|বিজনেস আইডি|business id|অন্য|আরেক|কানেক্ট|connect|যুক্ত|কার্ড নেই|পেজ নেই|permission|অনুমতি|নিজের অ্যাড|পার্সোনাল|personal/i.test(t);
+  const [a, b] = connectFirst ? [META_CONNECT, META_ADS] : [META_ADS, META_CONNECT];
   return [
     'ANSWER THIS FROM THE TWO FILES BELOW ONLY. Exact steps with the real place and button names (which Facebook ID, which Business, the full path ›), never a vague step like "Settings-এ যাও". If he asks for all steps, give the full numbered list at once in short lines; otherwise give step 1 exactly and wait for "হয়েছে". Use his real names (his Businesses, pages, ad accounts) when they are known. Never ask for a card, password or code.',
-    META_CONNECT,
-    META_ADS,
-  ].join('\n\n');
+    a,
+    b,
+  ].join('\n\n').slice(0, 11800);
 }
