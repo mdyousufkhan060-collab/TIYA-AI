@@ -63,6 +63,7 @@ export default async function handler(req, res) {
         `<meta property="og:description" content="${esc(desc)}" />`,
         `<meta property="og:url" content="${esc(url)}" />`,
         pic ? `<meta property="og:image" content="${esc(pic)}" />` : '',
+        pic ? `<link rel="icon" href="${esc(pic)}" />\n<link rel="apple-touch-icon" href="${esc(pic)}" />` : '',
         `<meta name="twitter:card" content="${pic ? 'summary_large_image' : 'summary'}" />`,
         `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`,
       ].join('\n');
@@ -70,6 +71,7 @@ export default async function handler(req, res) {
         .replace(/<title>[\s\S]*?<\/title>/, '')
         .replace(/<meta name="robots"[^>]*>/, '')
         .replace(/<meta name="description"[^>]*>/, '')
+        .replace(pic ? /<link rel="icon"[^>]*id="shopIcon"[^>]*>/ : /$^/, '') // Dec 6 2026: the shop's own logo in the browser tab, LOCKED
         .replace('</head>', `${head}\n</head>`);
       // what Google reads first; the shop app replaces it as soon as it opens
       const list = prods
@@ -78,7 +80,7 @@ export default async function handler(req, res) {
         .join('');
       // looks like a short loading screen with the shop's name; the full text is there for Google and screen readers
       const sr = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap';
-      const first = `<section class="panel" style="text-align:center;padding:40px 18px">${pic ? `<img src="${esc(pic)}" alt="${esc(name)}" style="width:64px;height:64px;object-fit:contain;border-radius:14px;margin-bottom:8px">` : ''}<h1 style="margin:0;font-size:22px">${esc(name)}</h1>${s.name_bn ? `<p style="margin:2px 0 0;color:#64748b">${esc(s.name_bn)}</p>` : ''}<p style="margin:10px 0 0;color:#94a3b8;font-size:13px">Loading…</p><div style="${sr}"><p>${esc(desc)}</p>${list ? `<ul>${list}</ul>` : ''}</div></section>`;
+      const first = `<section class="panel" style="text-align:center;padding:40px 18px">${pic ? `<img src="${esc(pic)}" alt="${esc(name)}" style="width:64px;height:64px;object-fit:contain;border-radius:14px;margin-bottom:8px">` : ''}<h1 style="margin:0;font-size:22px">${esc(name)}</h1>${s.name_bn ? `<p style="margin:2px 0 0;color:#64748b">${esc(s.name_bn)}</p>` : ''}<p style="margin:10px 0 0;color:#64748b;font-size:13px">Loading…</p><div style="${sr}"><p>${esc(desc)}</p>${list ? `<ul>${list}</ul>` : ''}</div></section>`;
       // Dec 4 2026 (owner: no "Loading…" on ads, LOCKED): with the shop's rows in hand, the first screen is the real shop —
       // first banner photo and products with prices — painted at once; the shop app takes over when its code is in.
       let quick = first;
@@ -88,7 +90,7 @@ export default async function handler(req, res) {
         const cards = full.prods.slice(0, 8).map((p) => {
           const im = ui((p.images || [])[0], 600);
           const old = Number(p.old_price) > Number(p.price);
-          return `<div class="card" style="text-decoration:none"><div style="aspect-ratio:1;background:#f1f5f9;overflow:hidden">${im ? `<img src="${esc(im)}" alt="${esc(p.name)}" style="width:100%;height:100%;object-fit:cover">` : ''}</div><div style="padding:8px 10px 12px"><div style="font-weight:700;font-size:14px;line-height:1.25;color:#0f172a;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${esc(p.name)}</div><div style="margin-top:4px;font-weight:800;color:${esc(full.r.color || '#16a34a')}">${tk(p.price)}${old ? ` <s style="color:#94a3b8;font-weight:500;font-size:12px">${tk(p.old_price)}</s>` : ''}</div></div></div>`;
+          return `<div class="card" style="text-decoration:none"><div style="aspect-ratio:1;background:#f1f5f9;overflow:hidden">${im ? `<img src="${esc(im)}" alt="${esc(p.name)}" style="width:100%;height:100%;object-fit:cover">` : ''}</div><div style="padding:8px 10px 12px"><div style="font-weight:700;font-size:14px;line-height:1.25;color:#0f172a;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${esc(p.name)}</div><div style="margin-top:4px;font-weight:800;color:${esc(full.r.color || '#16a34a')}">${tk(p.price)}${old ? ` <s style="color:#64748b;font-weight:500;font-size:12px">${tk(p.old_price)}</s>` : ''}</div></div></div>`;
         }).join('');
         quick = `<div id="ssrQuick">${ban ? `<div class="slider picsl" style="margin-bottom:12px;height:auto;aspect-ratio:16/9;max-height:420px"><img src="${esc(ui(ban.img, 1600))}" alt="${esc(name)}" fetchpriority="high" style="width:100%;height:100%;object-fit:cover;display:block"></div>` : `<section class="panel" style="text-align:center;padding:22px 18px">${pic ? `<img src="${esc(pic)}" alt="" style="width:56px;height:56px;object-fit:contain;border-radius:12px">` : ''}<h1 style="margin:6px 0 0;font-size:22px">${esc(name)}</h1></section>`}${cards ? `<div class="grid" style="margin-top:12px">${cards}</div>` : ''}<div style="${sr}"><h1>${esc(name)}</h1><p>${esc(desc)}</p>${list ? `<ul>${list}</ul>` : ''}</div></div>`;
       }

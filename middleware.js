@@ -1,7 +1,7 @@
 // Vercel routing middleware: the home page "/" of a shop address (shop.myrosebd.com or the shop's own domain)
 // must open the shop, not the ROSE app. "/" is a real file (index.html), so vercel.json rewrites never reach it;
 // this runs first. Other paths are handled by vercel.json.
-export const config = { matcher: '/' };
+export const config = { matcher: ['/', '/robots.txt'] };
 
 const ROSE_HOSTS = ['www.myrosebd.com', 'myrosebd.com', 'localhost'];
 const NOT_SHOPS = ['www', 'app', 'api', 'admin', 'mail', 'webmail'];
@@ -12,5 +12,7 @@ export default function middleware(request) {
   if (ROSE_HOSTS.includes(host) || host.endsWith('.vercel.app')) return undefined;
   const sub = (host.match(/^([a-z0-9-]+)\.myrosebd\.com$/) || [])[1];
   if (sub && NOT_SHOPS.includes(sub)) return undefined;
-  return new Response(null, { headers: { 'x-middleware-rewrite': new URL('/api/shop' + url.search, request.url).toString() } });
+  // Dec 6 2026: a shop's address gets its own robots.txt (its own sitemap), LOCKED
+  const to = url.pathname === '/robots.txt' ? '/api/robots' : '/api/shop';
+  return new Response(null, { headers: { 'x-middleware-rewrite': new URL(to + url.search, request.url).toString() } });
 }
