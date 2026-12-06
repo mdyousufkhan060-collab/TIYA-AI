@@ -6,7 +6,7 @@
 - [ ] ROSE MAP live traffic: Google Maps API key (owner sets the secret himself) — later
 - [ ] PC exact location: Windows Settings › Privacy › Location ON (else rough city from internet)
 
-- [ ] Play Console: account created (Dec 6) — Verify identity SUBMITTED Dec 6 12:18 (In review); trader status; Play Console app on phone; phone SMS after identity
+- [ ] Play Console: account created (Dec 6) — account "MY ROSE BD" (Personal) — identity re-submitted 12:42 with PASSPORT for address (NID Bangla address was rejected) — In review; trader status + Android device DONE; phone SMS verify after identity passes
 
 ## ১. Google Play (মূল কাজ) — পুরো ধাপ: docs/play-store.md
 - Play Console Personal অ্যাকাউন্ট ($২৫, পরিচয় যাচাই — মালিক) → playRelease AAB → স্টোরের পাতা, Data safety, অনুমতির ঘোষণা → Closed test (১২+ টেস্টার × ১৪ দিন)
