@@ -110,7 +110,7 @@ export function stopPcTour() { running++; }
 
 // Dec 6 2026 (PC test: "ক্রোমে নিচে স্ক্রল করো" opened a new Chrome window instead): scroll the page that is already
 // open in Chrome, no new window. LOCKED.
-export const isScrollJob = (m: string) => m.length <= 120 && /স্ক্রল|scroll|নিচে যাও|নিচে নামো|আরো নিচে|আরও নিচে|উপরে যাও|উপরে ওঠো|আরো দেখাও|আরও দেখাও|page ?down|page ?up/i.test(m) && !/ফেসবুক|facebook|টিকটক|tiktok|ফোনে|মোবাইলে/i.test(m);
+export const isScrollJob = (m: string) => m.length <= 120 && /স্ক্রল|scroll|নিচে যাও|নিচে নামো|আরো নিচে|আরও নিচে|উপরে যাও|উপরে ওঠো|আরো দেখাও|আরও দেখাও|page ?down|page ?up/i.test(m) && !/ফেসবুক|facebook|টিকটক|tiktok|ফোনে|মোবাইলে|দোকান|ডিজাইন|ওয়েবসাইট|সাইট|myrosebd|এডমিন|অ্যাডমিন|admin|shop|store|website/i.test(m);
 export async function runScroll(m: string): Promise<{ ok: boolean; result: string }> {
   stopPcTour();
   const up = /উপরে|up\b|page ?up/i.test(m);
