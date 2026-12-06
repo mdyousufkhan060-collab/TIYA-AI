@@ -159,9 +159,16 @@ export async function openInChrome(url: string): Promise<boolean> {
     if (o.status !== 'done') return false;
     await new Promise((w) => setTimeout(w, 2500));
     // the Gmail picker is open: never type into it (ROSE does not choose a Gmail herself)
-    const s0 = await run(uid, pc.id, { type: 'read_screen', payload: {} });
-    const els0 = (Array.isArray(s0.result?.elements) ? s0.result.elements : []) as Array<{ i: number; type: string; name: string; value?: string }>;
-    const pk = profilePicker(String(s0.result?.title || ''), els0);
+    // Dec 6 2026 (test): the picker's cards load a moment after the window, so look again (up to 4 times) before typing
+    let pk: Array<{ i: number; name: string }> | null = null;
+    for (let tries = 0; tries < 4; tries++) {
+      const s0 = await run(uid, pc.id, { type: 'read_screen', payload: {} });
+      const els0 = (Array.isArray(s0.result?.elements) ? s0.result.elements : []) as Array<{ i: number; type: string; name: string; value?: string }>;
+      const all0 = `${String(s0.result?.title || '')}\n${els0.map((e) => e.name).join('\n')}`;
+      pk = profilePicker(String(s0.result?.title || ''), els0);
+      if (pk || !PICKER.test(all0)) break;
+      await new Promise((w) => setTimeout(w, 1500));
+    }
     if (pk) { await run(uid, pc.id, { type: 'click', payload: { i: pk[0].i } }); await new Promise((w) => setTimeout(w, 2500)); } // 10:27 owner: first Gmail
     await run(uid, pc.id, { type: 'focus_app', payload: { name: 'chrome' } }); // 12:52: never type into ROSE's own box
     await run(uid, pc.id, { type: 'key', payload: { keys: '^l' } });
@@ -252,7 +259,8 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
           };
           const s0 = await run(uid, pc.id, { type: 'read_screen', payload: {} });
           const els0 = (Array.isArray(s0.result?.elements) ? s0.result.elements : []) as Array<{ i: number; type: string; name: string; value?: string }>;
-          if (s0.status === 'done' && !profilePicker(String(s0.result?.title || ''), els0)) {
+          const all0 = `${String(s0.result?.title || '')}\n${els0.map((e) => e.name).join('\n')}`; // Dec 6: picker still loading counts too
+          if (s0.status === 'done' && !profilePicker(String(s0.result?.title || ''), els0) && !PICKER.test(all0)) {
             const r = await ytPlay();
             if (r) { okDone = true; return r; }
           }
