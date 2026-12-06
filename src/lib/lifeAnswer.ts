@@ -6,17 +6,18 @@
 import { mapAnswer, isMapAsk } from './roseMap';
 import { weatherAnswer, WEATHER_Q } from './weatherNow';
 import { isPlanAsk, planAnswer } from './planAnswer'; // Dec 6 2026: website plan prices, live (LOCKED)
+import { clientShopsAnswer, isClientShopsAsk } from './clientShopsAnswer'; // Dec 6 2026: real shops using ROSE (LOCKED)
 
 // Dec 6 2026 11:25 (owner phone test: "আগামীকালের আবহাওয়া" got no answer): the listener writes য় as one letter,
 // these files as য + ়. NFC makes both the same before any check.
 const nf = (m: string) => String(m || '').normalize('NFC');
-export const isLifeAsk = (m: string) => isMapAsk(nf(m)) || WEATHER_Q.test(nf(m)) || isPlanAsk(nf(m));
+export const isLifeAsk = (m: string) => isMapAsk(nf(m)) || WEATHER_Q.test(nf(m)) || isPlanAsk(nf(m)) || isClientShopsAsk(nf(m));
 
 export async function lifeAnswer(m: string): Promise<string | null> {
   try {
     const t = nf(m).trim();
     if (!t) return null;
-    return (await planAnswer(t)) || (await mapAnswer(t)) || (await weatherAnswer(t));
+    return (await clientShopsAnswer(t)) || (await planAnswer(t)) || (await mapAnswer(t)) || (await weatherAnswer(t));
   } catch {
     return null;
   }
