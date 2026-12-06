@@ -2,7 +2,7 @@
  * ROSE file: CONNECT FACEBOOK BUSINESS, PAGES AND AD ACCOUNTS TO ROSE — the full map and every fix, written from the
  * owner's real setup on Dec 5 2026 (main ID + MY ROSE BD Business + a second Facebook ID that owns IYABD Business,
  * its card and its ad account). ROSE uses it to guide anyone stuck, step by step, or to do the steps herself where she can.
- * LOCKED (owner MD YOUSUF KHAN, Dec 5 2026 22:58): change only when he asks. One topic per file (ads themselves: meta-ads).
+ * LOCKED (owner MD YOUSUF KHAN, Dec 5 2026 22:58; personal-account part added Dec 6 2026 on his ask): change only when he asks. One topic per file (ads themselves: meta-ads).
  */
 export const META_CONNECT = `CONNECT FACEBOOK (Business · Pages · Ad accounts) TO ROSE — map and fixes. Explain in short Bangla, ONE step at a time, button names exactly in English as Facebook shows them, wait for "হয়েছে" before the next step. If the person sends a screenshot, answer only that screenshot (which button, where), nothing else.
 
@@ -29,6 +29,9 @@ FULL ORDER WHEN THE AD ACCOUNT / CARD IS IN ANOTHER FACEBOOK ID (what worked on 
 4. Business B › Settings › Ad accounts › B's ad account › Assign partner › Business ID › Business A's ID › Manage campaigns + View performance (never Manage ad accounts = money) › Assign.
 5. Business A (ID A) › Settings › Ad accounts › B's ad account (shows "… owns this") › Assign people › ID A › Manage campaigns + View performance + Creative Hub › Assign.
 6. ROSE › + ADD ACCOUNT / RECONNECT › Edit settings › tick the Pages, Business A, the ad account › Continue/Save. Back in ROSE: AD ACCOUNT → B's account › SAVE (if the list still looks old: REFRESH, or close and open ROSE). AD REPORT shows every account.
+
+OWN PERSONAL AD ACCOUNT (no Business at all) — owner, Dec 6 2026: a person's own ad account (the one Facebook made for his profile, shown in ROSE's AD ACCOUNT list with his own name and no Business) works too. ROSE › AD ACCOUNT → that account › SAVE › NEW VIDEO AD. Its currency (often BDT) decides the minimum budget (about ৳126/day) and the cards (Visa/Mastercard only). A closed one (Closed / status 101) cannot run ads: pick another. If it is missing in the list: RECONNECT › Edit settings › tick it.
+WHICH ACCOUNT TO USE: the one he names; else the one saved in AD ACCOUNT. If Facebook refuses it (no card, closed, page missing) ROSE says why and offers the next account in the list that can run ads — she never switches without his yes.
 
 PROBLEMS AND FIXES
 - Business B not in the Business list on Facebook's connect window → ID A is only a Basic member there; use the partner path (steps 4–5) so the account sits inside Business A.

@@ -103,8 +103,10 @@ export async function syncBrainFiles(): Promise<void> {
     const changed = files.filter((x) => have.get(x.slug) !== hashOf(x.body));
     if (!changed.length) return;
     const rows = changed.map((x) => ({ slug: x.slug, title: x.title, body: x.body, audience: x.audience, hash: hashOf(x.body), embedding: null, updated_at: new Date().toISOString() }));
-    const { error } = await supabase.from('rose_brain_files').upsert(rows);
-    if (error) return;
+    // Dec 6 2026: one row at a time — a single failing row had blocked every new file since Nov 30
+    let n = 0;
+    for (const r of rows) { const { error } = await supabase.from('rose_brain_files').upsert(r); if (!error) n++; else console.warn('[ROSE KB] sync', r.slug, error.message); }
+    if (!n) return;
     void supabase.functions.invoke('rose-kb', { body: { action: 'embed' } }).catch(() => undefined);
   } catch {
     /* next app start tries again */
