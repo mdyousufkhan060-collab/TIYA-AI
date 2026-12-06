@@ -16,6 +16,8 @@ export function detectShopAsk(raw: string): Record<string, unknown> | null {
   if (/(করো|করে দাও|কর\b|বানাও|বদলাও|কনফার্ম|confirm)/.test(t)) return null; // changes go through the AI (asks YES first)
   const shopWord = /(দোকান|ওয়েবসাইট|ওয়েবসাইট|শপ|shop|website|অর্ডার|order|বিক্রি|সেল|sale|হিসাব|স্টক)/.test(t);
   if (!shopWord) return null;
+  // Dec 6 2026 12:48: products / best sellers
+  if (/(পণ্য|প্রোডাক্ট|product|আইটেম|item)/.test(t) && /(কয়টা|কয়টা|কতগুলো|কত|সবচেয়ে বেশি|সবচেয়ে বেশি|বেশি বিক্রি|বেস্ট|best|টপ|top|স্টক শেষ|স্টক নেই)/.test(t)) return { action: 'products' };
   // list of orders by status
   if (/অর্ডার|order/.test(t) && /(দেখাও|দেখা|লিস্ট|list|কোনগুলো|কোন গুলো|কোনটা|কোন অর্ডার|কারা|গুলো)/.test(t)) {
     let status = 'new';
@@ -80,6 +82,12 @@ export function detectStoreOpen(raw: string): { tab: string; label: string } | n
 
 export function shopPlainLine(r: Record<string, unknown>): string {
   if (!r || r.ok === false) return String(r?.instruction || 'দুঃখিত, দোকানের তথ্য আনা গেল না।').replace(/^Say /, '');
+  if (r.products !== undefined) {
+    const bn = (x: unknown) => String(x).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
+    const top = Array.isArray(r.top_30_days) && (r.top_30_days as string[]).length ? ` গত ৩০ দিনে সবচেয়ে বেশি বিক্রি: ${bn((r.top_30_days as string[]).join(', '))}।` : ' গত ৩০ দিনে কোনো বিক্রি হয়নি।';
+    const out = Array.isArray(r.out_of_stock) && (r.out_of_stock as string[]).length ? ` স্টক শেষ: ${(r.out_of_stock as string[]).join(', ')}।` : '';
+    return `${r.shop ? `${r.shop}: ` : ''}দোকানে ${bn(r.products)}টা পণ্য চালু আছে${Number(r.hidden) ? ` (${bn(r.hidden)}টা লুকানো)` : ''}।${top}${out}`;
+  }
   if (Array.isArray(r.orders)) return (r.orders as string[]).length ? `অর্ডারগুলো:\n${(r.orders as string[]).join('\n')}` : 'এই ধরনের কোনো অর্ডার নেই।';
   if (r.sales !== undefined) {
     const bn = (x: unknown) => String(x).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);

@@ -1896,7 +1896,7 @@ export default function App() {
           if (shopAsk) {
             const r = await runShopTool(shopAsk);
             let said = '';
-            if (shopAsk.action !== 'summary') try {
+            if (shopAsk.action !== 'summary' && shopAsk.action !== 'products') try {
               const pr0 = await premiumChat([
                 { role: 'system', content: systemInstruction },
                 ...historySnapshot.map((h) => ({ role: h.role, content: h.text })),

@@ -317,7 +317,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
           const r = await runShopTool(shopAsk);
           let said = '';
           const note = `${message}\n\n[App result from his own shop website, not his words — answer only from it, short, in his style] ${JSON.stringify(r)}`;
-          if (shopAsk.action === 'summary') { /* the real numbers line below */ } else if (key) {
+          if (shopAsk.action === 'summary' || shopAsk.action === 'products') { /* the real numbers line below */ } else if (key) {
             for (const model of (await pickChatModels(key, body?.model)).slice(0, 2)) {
               try {
                 const res = await generateContent(key, model, { contents: [...history.map((h) => ({ role: h.role === 'assistant' ? 'model' : 'user', parts: [{ text: h.text }] })), { role: 'user', parts: [{ text: note }] }], systemInstruction: { parts: [{ text: system }] } });
@@ -328,7 +328,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
           } else if (groqBackup) {
             said = await groqChat(groqBackup, system, history, note).catch(() => '');
           }
-          return ok({ ok: true, text: shopAsk.action === 'summary' || !said ? shopPlainLine(r) : said, action: null, navigate: null, needsMotivation: false, model: 'shop' });
+          return ok({ ok: true, text: shopAsk.action === 'summary' || shopAsk.action === 'products' || !said ? shopPlainLine(r) : said, action: null, navigate: null, needsMotivation: false, model: 'shop' });
         }
       }
 

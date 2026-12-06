@@ -17,7 +17,7 @@ export function buildShopTool(): Record<string, unknown> {
     parameters: {
       type: 'OBJECT',
       properties: {
-        action: { type: 'STRING', description: 'summary, list_orders, set_order_status, set_price, set_stock or publish' },
+        action: { type: 'STRING', description: 'summary, products (count, out of stock, best sellers), list_orders, set_order_status, set_price, set_stock or publish' },
         days: { type: 'NUMBER', description: 'For summary: 1 (today), 7, 30 or 90. Default 1' },
         status: { type: 'STRING', description: 'For list_orders: new, confirmed, packed, shipped, delivered, cancelled, returned, pending (= not delivered yet) or all. For set_order_status: the new status' },
         order_no: { type: 'NUMBER', description: 'For set_order_status: the order number, e.g. 1045. Use 0 with status confirmed to confirm ALL new orders' },
@@ -59,6 +59,30 @@ export async function runShopTool(args: any): Promise<Record<string, unknown>> {
         sales: tk(rows.reduce((a, x) => a + Number(x.total || 0), 0)), new_orders_waiting: fresh || 0,
         low_stock: low.slice(0, 6).map((x) => `${x.name} (${x.stock})`), website: shop.published ? 'on' : 'off',
         instruction: 'Say these numbers in 1-2 short Bengali sentences.',
+      };
+    }
+    // Dec 6 2026 12:48 (owner PC test: "দোকানে কয়টা পণ্য আছে আর সবচেয়ে বেশি বিক্রি কোনটা?" got the orders line):
+    // products count, out of stock, and the best sellers of the last 30 days from the real orders
+    if (act === 'products') {
+      const since = new Date(Date.now() - 30 * 864e5).toISOString();
+      const [{ data: p }, { data: o }] = await Promise.all([
+        supabase.from('store_products').select('name,stock,active').eq('store_id', shop.id).limit(5000),
+        supabase.from('store_orders').select('items,status').eq('store_id', shop.id).gte('created_at', since).limit(5000),
+      ]);
+      const prods = (p as Array<{ name: string; stock: number | null; active: boolean }>) || [];
+      const sold = new Map<string, number>();
+      for (const row of ((o as Array<{ items: unknown; status: string }>) || [])) {
+        if (row.status === 'cancelled' || !Array.isArray(row.items)) continue;
+        for (const it of row.items as Array<{ name?: string; q?: number }>) {
+          const n = String(it?.name || '').split('|')[0].split('–')[0].trim();
+          if (n) sold.set(n, (sold.get(n) || 0) + (Number(it?.q) || 1));
+        }
+      }
+      const top = [...sold.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n, q]) => `${n} (${q}টা)`);
+      return {
+        ok: true, shop: shop.name, products: prods.filter((x) => x.active).length, hidden: prods.filter((x) => !x.active).length,
+        out_of_stock: prods.filter((x) => x.active && x.stock !== null && Number(x.stock) <= 0).map((x) => x.name).slice(0, 5),
+        top_30_days: top, instruction: 'Say these in 1-2 short Bengali sentences.',
       };
     }
     if (act === 'list_orders') {
