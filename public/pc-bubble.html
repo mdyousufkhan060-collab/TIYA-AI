@@ -3,7 +3,7 @@
   LOCKED (owner MD YOUSUF KHAN OK, Dec 3 2026 9:32 AM): the ROSE bubble on the PC (ROSE Windows app window "bubble").
   While a waz / song / video plays, ROSE is a small round bubble on top of every window. Drag it anywhere.
   Dec 6 2026 10:12 (owner): the text menu (কথা বলো · বন্ধ করো · অন্য ওয়াজ · ROSE হোম · পিসির হোম) is removed —
-  a tap on the bubble brings ROSE back (bubble_action "home"). Voice orders do the rest. LOCKED.
+  a tap on the bubble = the song pauses, ROSE comes back and listens (bubble_action "talk"). LOCKED.
 -->
 <html lang="bn">
 <head>
@@ -38,7 +38,7 @@
     ball.addEventListener('mouseup', function () {
       if (!down) return;
       down = null;
-      invoke('bubble_action', { kind: 'home' });
+      invoke('bubble_action', { kind: 'talk' }); // 10:25: the song pauses, ROSE comes back and listens
     });
   })();
 </script>
