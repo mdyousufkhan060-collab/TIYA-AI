@@ -19,6 +19,8 @@ import { quickAnswer } from '../lib/quickAnswers';
 import { lastLanguageLine, localTimeLine } from '../utils/prompts';
 import { phoneSpeak, phoneSpeaking, stopPhoneSpeak } from '../lib/phoneVoice';
 import { canDoHint } from '../utils/roseFiles/canDoHint';
+import { adsHowHint } from '../utils/roseFiles/adsHowHint'; // Dec 6 2026
+import { getTiyaMode } from '../utils/modeContext';
 import { ageWithoutNumber, ageWords, asksCommentReplies, asksReplyHere, goToPostNumber, postAgeMinutes, postNumber, asksNextDown, dateWords, numberUnclear, postDate, postNumbersInOrder, saysNo, saysYes } from '../lib/replyRequest';
 import { callNameOf, greetFirst, nameCallAnswer, okWithName } from '../lib/nameCall';
 import { cachedTts, prefetchTts, rememberTts } from '../lib/ttsCache';
@@ -461,6 +463,8 @@ export function usePremiumVoice(opts: Options) {
             : []),
           // Nov 30 (owner): "what does ROSE give Personal / Student / Business" → the real list next to his words (canDoHint.ts)
           ...(!note && canDoHint(input) ? [{ role: 'system' as const, content: canDoHint(input) as string }] : []),
+          // Dec 6 2026 (owner): ads how-to → the full connect + ads guide next to his words (adsHowHint.ts)
+          ...(!note && adsHowHint(input, getTiyaMode() === 'business' || o.buildSystemPrompt().includes('ADMIN: the owner has full access')) ? [{ role: 'system' as const, content: adsHowHint(input, getTiyaMode() === 'business' || o.buildSystemPrompt().includes('ADMIN: the owner has full access')) as string }] : []),
           // the real clock right next to his words, so the model never makes up a time (Nov 28: said "রাত ১টা" at 11 AM)
           ...(kb ? [{ role: 'system' as const, content: kb }] : []),
           ...(mem ? [{ role: 'system' as const, content: mem }] : []),
