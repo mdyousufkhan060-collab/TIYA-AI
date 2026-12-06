@@ -95,6 +95,12 @@ export const NewVideoAd: React.FC<{ input: string; btn: string; link: string }> 
     const go = (a: AdAsk | null) => {
       if (!a) return;
       setOpen(true); setBrief(a.words);
+      // Dec 6 2026 (test: "দিনে ১ ডলার, ৩ দিন" left budget "auto" and days 5): his budget and days are taken from his words
+      const w = a.words.replace(/[০-৯]/g, (c) => String('০১২৩৪৫৬৭৮৯'.indexOf(c)));
+      const bm = w.match(/(\d+(?:\.\d+)?)\s*(?:ডলার|dollar|usd|\$|টাকা|tk|taka)/i) || w.match(/(?:\$)\s*(\d+(?:\.\d+)?)/);
+      if (bm) setBudget(bm[1]);
+      const dm = w.match(/(\d+)\s*(?:দিন|days?)(?!\S*\s*(?:ডলার|টাকা|\$))/i);
+      if (dm && !/দিনে\s*$/.test(w.slice(0, (dm.index || 0) + dm[0].length).replace(/\d+\s*$/, ''))) setDays(dm[1]);
       const onPc = Boolean((window as unknown as { __TAURI__?: unknown }).__TAURI__) || /Windows NT/.test(navigator.userAgent);
       if (a.from === 'pc' || (a.from !== 'phone' && onPc)) void findOnPc(a.name);
       else if (inAndroidApp()) void findOnPhone(a.name);
