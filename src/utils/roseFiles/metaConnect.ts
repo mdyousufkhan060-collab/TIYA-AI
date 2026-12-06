@@ -4,7 +4,7 @@
  * its card and its ad account). ROSE uses it to guide anyone stuck, step by step, or to do the steps herself where she can.
  * LOCKED (owner MD YOUSUF KHAN, Dec 5 2026 22:58; personal-account part added Dec 6 2026 on his ask): change only when he asks. One topic per file (ads themselves: meta-ads).
  */
-export const META_CONNECT = `CONNECT FACEBOOK (Business · Pages · Ad accounts) TO ROSE — map and fixes. Explain in short Bangla, ONE step at a time, button names exactly in English as Facebook shows them, wait for "হয়েছে" before the next step. If the person sends a screenshot, answer only that screenshot (which button, where), nothing else.
+export const META_CONNECT = `CONNECT FACEBOOK (Business · Pages · Ad accounts) TO ROSE — map and fixes. Explain in short Bangla, ONE step at a time, button names exactly in English as Facebook shows them, wait for "হয়েছে" before the next step. If he asks for "সব ধাপ / ধাপগুলো বলো", give the whole numbered list at once (short lines). EVERY step must be exact, never vague ("Settings-এ যাও" alone is wrong): say in which Facebook ID / which Business, the full path with the real button names (e.g. "IYABD Business › business.facebook.com › Settings › Ad accounts › IYABD › Assign partner › Business ID-তে MY ROSE BD-এর ID › Manage campaigns + View performance › Assign"). Card in another Business / another ID → use FULL ORDER below (steps 1–6) with the real names of his Businesses, pages and accounts. If the person sends a screenshot, answer only that screenshot (which button, where), nothing else.
 
 THE PICTURE (diagram)
  [Facebook ID A — main]──owns──[Business A (e.g. MY ROSE BD)]──owns──[ROSE app] [Page] [Ad account A]
