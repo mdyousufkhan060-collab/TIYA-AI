@@ -161,7 +161,8 @@ export async function openInChrome(url: string): Promise<boolean> {
     // the Gmail picker is open: never type into it (ROSE does not choose a Gmail herself)
     const s0 = await run(uid, pc.id, { type: 'read_screen', payload: {} });
     const els0 = (Array.isArray(s0.result?.elements) ? s0.result.elements : []) as Array<{ i: number; type: string; name: string; value?: string }>;
-    if (profilePicker(String(s0.result?.title || ''), els0)) return false;
+    const pk = profilePicker(String(s0.result?.title || ''), els0);
+    if (pk) { await run(uid, pc.id, { type: 'click', payload: { i: pk[0].i } }); await new Promise((w) => setTimeout(w, 2500)); } // 10:27 owner: first Gmail
     await run(uid, pc.id, { type: 'key', payload: { keys: '^l' } });
     const r = await run(uid, pc.id, { type: 'type_into', payload: { i: -1, text: url, enter: true } });
     return r.status === 'done';
@@ -265,7 +266,10 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
         const names = pick.map((o) => o.name);
         const wantName = bestProfile(String(args?.profile || ''), names) || bestProfile(task, names);
         const hit = wantName ? pick.find((o) => o.name === wantName) : undefined;
-        if (!hit && pick.length > 1) {
+        // 🔒 Dec 6 2026 10:27 (owner): for a song / video / waz on YouTube ROSE never asks which Gmail — she opens the
+        // first one herself and plays it (other jobs still ask, as before)
+        const mediaTask = /ইউটিউব|youtube|গান|গজল|নাশিদ|ওয়াজ|ওয়াজ|তেলাওয়াত|ভিডিও|ভিডিও|song|video|waz|music/i.test(task);
+        if (!hit && pick.length > 1 && !mediaTask) {
           profileAsk = { task, options: names, at: Date.now() };
           asking = true;
           return { ok: false, needs_choice: true, options: names, steps: done, question: `বস, আপনার এখানে কয়েকটা Gmail আছে: ${pick.map((o, n) => `${n + 1}. ${o.name}`).join(', ')}। কোনটায় চালাব?`, instruction: 'Ask him exactly this question. When he names one, call pc_task again with the same task and profile = the name he chose.' };
