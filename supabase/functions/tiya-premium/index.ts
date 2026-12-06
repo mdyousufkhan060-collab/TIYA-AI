@@ -560,12 +560,16 @@ serve(async (req) => {
     // chat
     const forVoice = Boolean(body?.forVoice);
     const live = Boolean(body?.live);
+    // Dec 6 2026 (owner PC test): typed chat lost everything after 12,000 chars of ROSE's guide (≈3.7k tokens reached
+    // the model), so she answered vaguely. Typed chat keeps up to 40,000 chars of each system part; voice stays 12,000
+    // (speed). Users' own messages stay 12,000.
+    const sysCap = forVoice ? 12000 : 40000;
     const messages: Msg[] = (Array.isArray(body?.messages) ? body.messages : [])
       .filter((m: any) => m && typeof m.content === "string" && m.content.trim())
       .slice(-20)
       .map((m: any) => ({
         role: m.role === "system" ? "system" : m.role === "assistant" ? "assistant" : "user",
-        content: String(m.content).slice(0, 12000),
+        content: String(m.content).slice(0, m.role === "system" ? sysCap : 12000),
       }));
     if (!messages.some((m) => m.role === "user")) return json({ ok: false, reason: "empty" }, 400);
 
