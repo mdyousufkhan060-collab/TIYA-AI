@@ -10,9 +10,17 @@ import { DAILY_REVIEW } from '../utils/roseFiles/dailyReview';
 
 const ASK = /রিভিউ দাও|রিভিউ কর|সব চেক|সবকিছু চেক|সব কিছু চেক|আজকের অবস্থা|ব্যবসার অবস্থা|ব্যবসা কেমন|দিনের হিসাব|আজকের হিসাব|ডেইলি রিপোর্ট|daily report|business review|অর্ডার আর অ্যাড|অ্যাড আর অর্ডার|অর্ডার ও অ্যাড/i;
 
+// Dec 6 2026 18:20 (owner by voice: "অর্ডারের অবস্থা, ভিজিটর কিরকম ঢুকছে সবকিছু ঘুরে আমাকে একটি তথ্য দাও" got "দেখে
+// জানাচ্ছি" and nothing came): two or more of orders / visitors / ads / sales + an "update me" word = a review too
+const TOPICS = [/অর্ডার|order/i, /ভিজিটর|visitor|কতজন ঢুক|লোক ঢুক/i, /অ্যাড(?!মিন|্রেস)|এড\s|বিজ্ঞাপন|\bads?\b/i, /বিক্রি|সেল|sale/i];
+const TELL = /অবস্থা|কেমন|কিরকম|কী রকম|তথ্য|খবর|জানাও|বলো|দাও|রিপোর্ট|report|চেক|ঘুরে/i;
+
 export function isReviewAsk(text: string): boolean {
   const t = String(text || '');
-  return ASK.test(t) && !/কীভাবে|কিভাবে|কেমনে/.test(t);
+  if (/কীভাবে|কিভাবে|কেমনে/.test(t)) return false;
+  if (ASK.test(t)) return true;
+  const n = TOPICS.filter((re) => re.test(t)).length;
+  return (n >= 2 || (n >= 1 && /সবকিছু|সব কিছু|সবগুলো/.test(t))) && TELL.test(t);
 }
 
 const dayStart = () => { const d = new Date(Date.now() + 6 * 3600e3); d.setUTCHours(0, 0, 0, 0); return new Date(+d - 6 * 3600e3).toISOString(); };
