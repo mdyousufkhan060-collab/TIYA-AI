@@ -259,8 +259,9 @@ C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO 
 
 ## Dec 6 2026 night — admin panel click-check (all 41 bars open, no duplicate bars)
 - Page titles showed old numbers (bar 1.1 → "3.1 Income", two "7.1") → fixed in code (0a864d6); waits for Vercel daily limit.
-- 1.2 Admin guide still lists the old numbers (1.1 STATS…) → update to the new 7 parts (ask owner).
-- 3.6 Delete requests: the same Gmail shows twice.
-- 5.1 Team activity: many NAIRA/ARIN/ZAYAN/MIRA jobs FAILED → check why.
-- 6.3 AI health: daily self-test "Not run yet". 6.5 Error log: 12 errors.
-- 5.6 Motivation page has no Back button and the left menu keeps the previous bar marked.
+- ✅ 1.2 Admin guide now built from the menu itself (same 7 parts and numbers).
+- 3.6 Delete requests: not a bug — mdimtiazkhan.official was deleted twice (Nov 25, 2:41 PM and 11:40 PM). Removing the older row needs owner YES.
+- 5.1 Team activity: the 4 FAILED jobs are the Dec 3 test (Premium was off then) — nothing new failed.
+- ✅ 6.3 AI health showed "Not run yet" because signed-in users could not run _is_admin_uid → 4 policies now use is_admin() (migration admin_policies_is_admin). This ALSO fixes the ROSE brain-file sync dead since Nov 30. Self-test: knowledge 30/30, memory OK, listening 5/6 (the speech test wrote Banglish "Amar dokane…" instead of Bangla letters).
+- 6.5 Error log (this PC, 13): 4× "Voice connection closed before ready", 9× "Mic permission denied by system" (Windows mic privacy, morning).
+- ✅ 5.6 Motivation: the left menu now marks Motivation while it is open (it has its own ‹ back).

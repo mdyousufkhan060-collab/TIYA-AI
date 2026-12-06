@@ -2782,7 +2782,7 @@ export default function App() {
                 onBackToHome={() => undefined}
                 onOpenMotivation={() => { setShowAdminScreen(false); setShowMotivationScreen(true); }}
                 onLogout={handleSignOut}
-                activeView={desktopTab === 'admin' ? adminView : null}
+                activeView={desktopTab === 'admin' ? (showMotivationScreen ? 'motivation' : adminView) : null}
                 onPick={(v) => { setShowMotivationScreen(false); setPcSection('admin'); setDesktopTab('admin'); setShowAdminScreen(true); setAdminView(v); }}
               />
             ) : undefined}
