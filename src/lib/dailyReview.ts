@@ -1,10 +1,11 @@
 /**
  * LOCKED (owner MD YOUSUF KHAN, Dec 6 2026 17:57): "সব চেক করো / আজকের রিভিউ দাও / ব্যবসার অবস্থা কী" → ROSE gathers the REAL
- * numbers (shop orders today + 7 days, new orders waiting, ads today + 7 days) — read only — and answers with the method
- * in roseFiles/dailyReview.ts. Business users + admin. Own file; used by App.tsx (typed) and usePremiumVoice.ts (voice).
+ * numbers — every shop he owns (orders today + 7 days, new orders waiting, visitors by source) and every ad account
+ * (today + 7 days, each ad's state) — read only, works out the ✅ / ⚠️ points in code (so nothing is missed), and answers
+ * with the method in roseFiles/dailyReview.ts. Business users + admin. Own file; used by App.tsx, usePremiumVoice.ts,
+ * clientApi.ts.
  */
-import { runShopTool } from './shopTool';
-import { adsAnswer } from './adsIntent';
+import { supabase } from './supabase';
 import { DAILY_REVIEW } from '../utils/roseFiles/dailyReview';
 
 const ASK = /রিভিউ দাও|রিভিউ কর|সব চেক|সবকিছু চেক|সব কিছু চেক|আজকের অবস্থা|ব্যবসার অবস্থা|ব্যবসা কেমন|দিনের হিসাব|আজকের হিসাব|ডেইলি রিপোর্ট|daily report|business review|অর্ডার আর অ্যাড|অ্যাড আর অর্ডার|অর্ডার ও অ্যাড/i;
@@ -14,24 +15,78 @@ export function isReviewAsk(text: string): boolean {
   return ASK.test(t) && !/কীভাবে|কিভাবে|কেমনে/.test(t);
 }
 
-/** the review method + the real data, as one system message (kept under the server's 12k limit) */
+const dayStart = () => { const d = new Date(Date.now() + 6 * 3600e3); d.setUTCHours(0, 0, 0, 0); return new Date(+d - 6 * 3600e3).toISOString(); };
+const ago = (days: number) => new Date(Date.now() - days * 864e5).toISOString();
+const n2 = (x: number) => Math.round(x * 100) / 100;
+
+async function shopsPart(uid: string, ok: string[], warn: string[]): Promise<string[]> {
+  const { data: shops } = await supabase.from('stores').select('id,name,slug,published').eq('owner_id', uid).limit(10);
+  const out: string[] = [];
+  for (const s of (shops as any[]) || []) {
+    const [o7, oNew, v7, vToday] = await Promise.all([
+      supabase.from('store_orders').select('total,status,created_at').eq('store_id', s.id).gte('created_at', ago(7)).limit(2000),
+      supabase.from('store_orders').select('order_no,customer_name,total').eq('store_id', s.id).eq('status', 'new').order('created_at', { ascending: false }).limit(5),
+      supabase.from('store_visits').select('visitor,ev,source').eq('store_id', s.id).gte('created_at', ago(7)).limit(5000),
+      supabase.from('store_visits').select('visitor', { count: 'exact', head: true }).eq('store_id', s.id).gte('created_at', dayStart()),
+    ]);
+    const orders = ((o7.data as any[]) || []).filter((x) => x.status !== 'cancelled');
+    const today = orders.filter((x) => x.created_at >= dayStart());
+    const visits = (v7.data as any[]) || [];
+    const people = new Set(visits.map((x) => x.visitor)).size;
+    const fromFb = new Set(visits.filter((x) => x.source === 'facebook').map((x) => x.visitor)).size;
+    const carts = new Set(visits.filter((x) => x.ev === 'cart' || x.ev === 'checkout').map((x) => x.visitor)).size;
+    const sum = (r: any[]) => Math.round(r.reduce((a, x) => a + Number(x.total || 0), 0));
+    const waiting = ((oNew.data as any[]) || []).map((x) => `#${x.order_no} ${x.customer_name} ${x.total} Tk`);
+    out.push(`SHOP ${s.name} (${s.published ? 'website on' : 'website OFF'}): today ${today.length} orders ${sum(today)} Tk · 7 days ${orders.length} orders ${sum(orders)} Tk · new waiting ${waiting.length}${waiting.length ? ` (${waiting.join(', ')})` : ''} · visitors today ${vToday.count || 0}, 7 days ${people} people (${fromFb} from Facebook), ${carts} reached cart/checkout`);
+    if (!s.published) warn.push(`${s.name}: ওয়েবসাইট বন্ধ আছে`);
+    if (waiting.length) warn.push(`${s.name}: ${waiting.length}টা নতুন অর্ডার কনফার্মের অপেক্ষায়`);
+    if (people >= 30 && orders.length === 0) warn.push(`${s.name}: ৭ দিনে ${people} জন ভিজিটর${carts ? `, ${carts} জন কার্ট/চেকআউট পর্যন্ত গেছে` : ''}, কিন্তু একটাও আসল অর্ডার নেই → পণ্যের পাতা, দাম, চেকআউট দেখতে হবে`);
+    else if (orders.length) ok.push(`${s.name}: ৭ দিনে ${orders.length}টা অর্ডার`);
+  }
+  return out;
+}
+
+async function adsPart(ok: string[], warn: string[]): Promise<string[]> {
+  const call = async (days: number) => { const { data } = await supabase.functions.invoke('fb-page', { body: { action: 'ads_report', days } }); return data as any; };
+  const [d1, d7] = await Promise.all([call(1).catch(() => null), call(7).catch(() => null)]);
+  if (!d1?.ok) return [`ADS: ${d1?.message || 'Facebook ads not connected / no data'}`];
+  const out: string[] = [];
+  for (const A of d1.accounts || []) {
+    if (A.error) { out.push(`AD ACCOUNT ${A.name}: error ${A.error}`); continue; }
+    const W = (d7?.accounts || []).find((x: any) => x.id === A.id) || { results: [] };
+    const cur = A.currency || '';
+    for (const ad of (A.ads || []).filter((x: any) => /ACTIVE|PENDING|IN_PROCESS|DISAPPROVED|WITH_ISSUES|PENDING_BILLING/.test(String(x.status)))) {
+      const r1 = (A.results || []).find((r: any) => r.campaign === ad.campaign) || null;
+      const r7 = (W.results || []).find((r: any) => r.campaign === ad.campaign) || null;
+      const ageDays = ad.start ? (Date.now() - Date.parse(ad.start)) / 864e5 : 99;
+      const res7 = r7 ? r7.landing_views + r7.messages + r7.purchases : 0;
+      out.push(`AD ${ad.name} [${A.name} · ${cur}] status ${ad.status}, ${ad.budget ? `${ad.budget} ${cur}/day` : 'campaign budget'}, running ${Math.max(0, Math.floor(ageDays))} days · today: spend ${n2(r1?.spend || 0)}, clicks ${r1?.clicks || 0}, CTR ${n2(r1?.ctr || 0)}%, landing ${r1?.landing_views || 0}, purchases ${r1?.purchases || 0}, messages ${r1?.messages || 0} · 7 days: spend ${n2(r7?.spend || 0)}, purchases ${r7?.purchases || 0}, landing ${r7?.landing_views || 0}${ad.rejected ? ` · REJECTED: ${ad.rejected}` : ''}${ad.issues ? ` · ISSUES: ${ad.issues}` : ''}`);
+      if (ad.rejected || /DISAPPROVED/.test(ad.status)) warn.push(`অ্যাড "${ad.name}" Facebook বাতিল করেছে: ${ad.rejected || 'কারণ দেখুন'}`);
+      else if (ad.issues || /WITH_ISSUES|PENDING_BILLING/.test(ad.status)) warn.push(`অ্যাড "${ad.name}"-এ সমস্যা: ${ad.issues || 'পেমেন্ট'}`);
+      else if (/ACTIVE/.test(ad.status) && ageDays >= 1 && !(r1?.spend) && !(r7?.spend)) warn.push(`অ্যাড "${ad.name}" চালু দেখাচ্ছে কিন্তু খরচ ০ → পেমেন্ট / রিভিউ / শুরুর সময় দেখুন`);
+      else if (ageDays < 3 || res7 < 50) ok.push(`অ্যাড "${ad.name}" শিখছে (${Math.max(0, Math.floor(ageDays))} দিন), এখন হাত দেবেন না — আজ খরচ ${n2(r1?.spend || 0)} ${cur}, ক্লিক ${r1?.clicks || 0}`);
+      if (r7 && r7.impressions > 1000 && r7.ctr < 1) warn.push(`অ্যাড "${ad.name}"-এর CTR ${n2(r7.ctr)}% (১%-এর কম) → ভিডিওর প্রথম ৩ সেকেন্ড আর প্রথম লাইন বদলান`);
+      if (r7 && r7.ctr >= 2 && ageDays >= 3) ok.push(`অ্যাড "${ad.name}" ভালো চলছে (CTR ${n2(r7.ctr)}%)`);
+    }
+  }
+  return out;
+}
+
+/** the review method + the real data + the points worked out in code, as one system message (under 12k) */
 export async function reviewContext(): Promise<string> {
-  const safe = <T,>(p: Promise<T>) => p.catch(() => null);
-  const [today, week, waiting, adsToday, adsWeek] = await Promise.all([
-    safe(runShopTool({ action: 'summary', days: 1 })),
-    safe(runShopTool({ action: 'summary', days: 7 })),
-    safe(runShopTool({ action: 'list_orders', status: 'new' })),
-    safe(adsAnswer({ days: 1, run: false })),
-    safe(adsAnswer({ days: 7, run: false })),
-  ]);
-  const shop = (r: any) => (r && r.ok !== false ? JSON.stringify({ shop: r.shop, period: r.period, orders: r.orders, sales: r.sales, new_waiting: r.new_orders_waiting, low_stock: r.low_stock, website: r.website }) : 'no shop data');
-  const data = [
+  const { data: u } = await supabase.auth.getUser();
+  const uid = u?.user?.id;
+  if (!uid) return '';
+  const ok: string[] = [], warn: string[] = [];
+  const [shops, ads] = await Promise.all([shopsPart(uid, ok, warn).catch(() => ['SHOPS: no data']), adsPart(ok, warn).catch(() => ['ADS: no data'])]);
+  return [
+    DAILY_REVIEW,
     'REAL DATA (read just now):',
-    `SHOP TODAY: ${shop(today)}`,
-    `SHOP 7 DAYS: ${shop(week)}`,
-    `NEW ORDERS WAITING: ${Array.isArray((waiting as any)?.orders) ? ((waiting as any).orders.join(' | ') || 'none') : 'no data'}`,
-    `ADS TODAY: ${adsToday || 'no data'}`,
-    `ADS 7 DAYS: ${adsWeek || 'no data'}`,
-  ].join('\n');
-  return `${DAILY_REVIEW}\n\n${data}`.slice(0, 11800);
+    ...shops,
+    ...ads,
+    `POINTS ALREADY WORKED OUT (say EVERY one, with its number; do not say "সব ঠিক আছে" when there is any ⚠️):`,
+    ...warn.map((w) => `⚠️ ${w}`),
+    ...ok.map((w) => `✅ ${w}`),
+    warn.length ? '' : '✅ কোনো জরুরি সমস্যা নেই',
+  ].filter(Boolean).join('\n').slice(0, 11800);
 }
