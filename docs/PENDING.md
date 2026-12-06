@@ -1,3 +1,21 @@
+# ROSE · কালকের কাজের তালিকা (Dec 7 2026) — লেখা Dec 6 রাত ১১:১৫
+## রাতে (আমি নিজে, ১:২০) — ডিপ্লয় → ROSE 37 beta চালু → আজকের সব বদল লাইভ কিনা যাচাই → রিপোর্ট
+## সকালে মালিক
+1. ১১:০০ MY ROSE BD-তে সিডিউল করা ভিডিও পোস্ট হলো কিনা (Planner)
+2. ফোনে ROSE 37 আপডেট (আটকালে DOWNLOAD IN BROWSER)
+3. Microsoft: ROSE 1.7.0 certification (১–৩ দিন) — পাস হলে PC-তে আপডেট → drag/right-click/read/STOP পরীক্ষা
+4. "কিছু জমে আছে কিনা দেখো" → রিপোর্ট → হ্যাঁ/না
+5. Business ৫ বার · PC ৫ বার · অ্যাডমিন পেজের নম্বর দেখা
+## Google Play
+- পরিচয় যাচাই (পাসপোর্ট, In review) → পাস হলে ফোন SMS যাচাই
+- playRelease AAB 37 (Android Studio-তে তৈরি করব)
+- স্ক্রিন ভিডিও (YouTube unlisted): ১) Accessibility (আছে, আবার দেখা) ২) Foreground service: microphone ৩) Foreground service: dataSync
+- ছবি: আইকন ৫১২×৫১২ (আছে) · Feature graphic ১০২৪×৫০০ (আমি বানাব) · ফোন স্ক্রিনশট ৪–৮টা (মালিক তুলবেন, আমি ফ্রেম করব)
+- সিদ্ধান্ত: Play সংস্করণে READ_MEDIA_IMAGES/VIDEO রাখব কিনা
+## বাকি
+- Meta App Review স্ক্রিন ভিডিও ৭টা (তালিকা চ্যাটে) · Meta verification (In review)
+- PAUSED টেস্ট অ্যাড START (মালিকের হ্যাঁ) · reel-uploads ভিডিও মোছা (এখন ROSE-কে বললেই)
+
 # ROSE · কালকের কাজের তালিকা (Dec 6 2026) — লেখা Dec 6 রাত ১:৩০
 
 - [ ] PC app next update: bubble window 230x300 → ~90x90 (empty clear area around the bubble; main.rs)
