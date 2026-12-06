@@ -134,7 +134,7 @@ const MODE_WORDS: Array<[RegExp, string]> = [
   [/সিএনজি|cng|অটো\s*রিক্সা|অটোরিক্সা|অটো|auto/i, 'cng'], [/রিকশা|রিক্সা|rickshaw/i, 'rickshaw'], [/হেঁটে|হাঁটা|হেটে|পায়ে|walk/i, 'walk'],
   [/সাইকেলে|সাইকেল|cycle/i, 'cycle'], [/প্লেনে|বিমানে|বিমান|plane|flight/i, 'plane'], [/গাড়িতে|গাড়ি|কারে|প্রাইভেট|উবার|car|taxi|ট্যাক্সি/i, 'car'],
 ];
-export function isMapAsk(m: string): boolean { return WHERE.test(m) || ROUTE.test(m) || OPEN.test(m); }
+export function isMapAsk(m0: string): boolean { const m = String(m0 || '').normalize('NFC'); return WHERE.test(m) || ROUTE.test(m) || OPEN.test(m); }
 
 export function parseRoute(m: string): { from: string; to: string; mode: string } {
   let mode = '';
@@ -168,7 +168,7 @@ function openMaps(url: string) {
 
 /** ROSE's honest answer for a map question, or null when it is not one */
 export async function mapAnswer(message: string): Promise<string | null> {
-  const m = String(message || '').trim();
+  const m = String(message || '').normalize('NFC').trim();
   if (!m || m.length > 220 || !isMapAsk(m)) return null;
   // "ম্যাপ চালু করো" right after a route → open that route
   if (OPEN.test(m) && !ROUTE.test(m)) {

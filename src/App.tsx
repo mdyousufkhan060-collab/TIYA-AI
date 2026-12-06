@@ -1406,7 +1406,7 @@ export default function App() {
 
       // Dec 6 2026 10:53 (owner): a weather search also brings the real weather now (lib/weatherNow.ts)
       let wx = '';
-      if (action.action === 'web_search' && WEATHER_Q.test(String((action as { query?: string }).query || ''))) {
+      if (action.action === 'web_search' && WEATHER_Q.test(String((action as { query?: string }).query || '').normalize('NFC'))) {
         const w = await weatherNow();
         if (w) wx = `\nREAL WEATHER NOW (say this in short Bangla): ${w}`;
       }

@@ -33,7 +33,7 @@ export async function weatherNow(where?: { lat: number; lon: number; name?: stri
 
 /** a weather question → the full real weather (not for "ইউটিউবে বৃষ্টির গান" etc.) */
 export async function weatherAnswer(m: string): Promise<string | null> {
-  const t = String(m || '');
+  const t = String(m || '').normalize('NFC');
   if (!WEATHER_Q.test(t) || t.length > 160 || /ইউটিউব|youtube|গান|ভিডিও|ভিডিও|song|video/i.test(t)) return null;
   return weatherNow();
 }
