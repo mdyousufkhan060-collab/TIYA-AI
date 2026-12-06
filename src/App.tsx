@@ -131,6 +131,7 @@ import { clearWantRose, markWantRose, ownerPicked, setOwnerPicked, wantsRose } f
 import { clearModeContext, refreshModeContext, refreshParcelsContext } from './utils/modeContext';
 import { openInChrome, pcJobBusy } from './lib/pcAgent';
 import { isPcApp } from './lib/pcVad';
+import { WEATHER_Q, weatherNow } from './lib/weatherNow';
 
 function makeId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -1374,7 +1375,9 @@ export default function App() {
         typeof window !== 'undefined' ? window.TiyaNative : undefined,
         (url) => {
           setActionLinks((prev) => ({ ...prev, [msgId]: url }));
-          if (/^https?:\/\//.test(url)) openTracked(url);
+          // Dec 6 2026 10:53 (owner PC test: "আজকে আবহাওয়ার কি খবর?" → "Google-এ weather খোলা হচ্ছে…" and nothing
+          // opened): in the ROSE PC app a web page opens in Chrome on his PC (first Gmail), never a lost pop-up
+          if (/^https?:\/\//.test(url)) { if (isPcApp()) { if (!pcJobBusy()) void openInChrome(url); } else openTracked(url); }
         },
       );
       if (action.action === 'courier_dispatch') void refreshParcelsContext(true);
@@ -1401,8 +1404,14 @@ export default function App() {
         ),
       );
 
+      // Dec 6 2026 10:53 (owner): a weather search also brings the real weather now (lib/weatherNow.ts)
+      let wx = '';
+      if (action.action === 'web_search' && WEATHER_Q.test(String((action as { query?: string }).query || ''))) {
+        const w = await weatherNow();
+        if (w) wx = `\nREAL WEATHER NOW (say this in short Bangla): ${w}`;
+      }
       sendActionFeedback(
-        `Action result: ${result.success ? 'SUCCESS' : 'FAILED'} — ${result.messageBn}`,
+        `Action result: ${result.success ? 'SUCCESS' : 'FAILED'} — ${result.messageBn}${wx}`,
       );
     },
     [sendActionFeedback, updateMessages],

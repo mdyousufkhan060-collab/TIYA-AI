@@ -614,3 +614,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - Dec 6 2026 10:10 (owner PC test): pcWake.garbled() — broken Bengali words run no tool; PC song orders play straight in Chrome (pcAgent ytQuery/ytVideo/openInChrome); App.tsx YouTube path on the PC app uses Chrome, never Edge. LOCKED.
 - Dec 6 2026 10:12 (owner): PC bubble text menu removed; tap = back to ROSE (public/pc-bubble.html). LOCKED.
 - Dec 6 2026 10:27 (owner): YouTube song/video on PC → Chrome Gmail picker: ROSE opens the FIRST Gmail herself (no question) and plays; other jobs still ask. LOCKED.
+- Dec 6 2026 10:53 (owner PC test): web pages from a phone action open in Chrome on the PC app; weather questions get the real Dhaka weather (lib/weatherNow.ts). LOCKED.
