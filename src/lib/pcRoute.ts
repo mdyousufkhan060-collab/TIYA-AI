@@ -89,6 +89,12 @@ async function routePcInner(message: string): Promise<string | null> {
     if (inRoseDesktop()) {
       if (BACK.test(m) && !PLAY_NAMED.test(m)) { const paused = pcBack(); return paused ? 'ফিরে এসেছি, ভিডিওটা থামিয়ে দিয়েছি ✅' : 'এই তো ফিরে এসেছি ✅'; }
       if (pcMediaPlaying() && STOP_MEDIA.test(m)) { pcMediaPause(); return 'থামিয়ে দিয়েছি ✅'; }
+      // Dec 7 2026 (owner test: "ভিডিওটা থামাও" after ROSE had already paused it went to the agent, which searched
+      // "থামা" and played a film): a stop order never becomes a search
+      if (STOP_MEDIA.test(m) && !PLAY_NAMED.test(m) && m.length <= 40) {
+        if (pcMediaKnown()) return 'ভিডিওটা থামানোই আছে ✅ আবার চালাতে বলুন "আবার চালাও"।';
+        if (await pcOnline()) { const r = await pcStep('media', { action: 'play' }); return r?.status === 'done' ? 'পিসিতে থামিয়ে দিয়েছি ✅' : `পিসিতে কাজটা হয়নি: ${r?.text || 'আবার বলুন'}`; }
+      }
       if (RESUME.test(m) && !PLAY_NAMED.test(m) && pcMediaResume()) return 'আবার চালিয়ে দিয়েছি ✅';
       // Dec 3 11:37 (owner test): "এই কান্দা (গানটা) পরিবর্তন করো" — the listener bent the word; with a video of ROSE's
       // on (playing or paused) a short "change / বদলাও / অন্যটা" is enough
