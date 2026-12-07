@@ -407,6 +407,26 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
         done.push(`paste_text → ${r.text}`); onStep?.(r.text);
         continue;
       }
+      // Dec 7 2026 (owner test: "ROSE typing test" came out as "ROSE ing test" — a keyboard tool on the PC (Bijoy) ate
+      // letters): text goes in by paste — the box gets focus, the text goes on the clipboard, Ctrl+V; his clipboard
+      // comes back after. Bangla text works the same way.
+      if (a.do === 'type' && a.text) {
+        if (a.i !== undefined && a.i !== null && Number(a.i) >= 0) await run(uid, pc.id, { type: 'type_into', payload: { i: a.i, text: '', enter: false } });
+        const old = await run(uid, pc.id, { type: 'get_clipboard', payload: {} });
+        const put = await run(uid, pc.id, { type: 'set_clipboard', payload: { text: String(a.text) } });
+        let r: Res;
+        if (put.status === 'done') {
+          r = await run(uid, pc.id, { type: 'key', payload: { keys: '^v' } });
+          if (a.enter) { await new Promise((w) => setTimeout(w, 200)); await run(uid, pc.id, { type: 'key', payload: { keys: '{ENTER}' } }); }
+          const was = String(old.result?.text ?? '');
+          if (old.status === 'done' && was) { await new Promise((w) => setTimeout(w, 300)); await run(uid, pc.id, { type: 'set_clipboard', payload: { text: was } }); }
+        } else {
+          r = await run(uid, pc.id, { type: 'type_into', payload: { i: a.i ?? -1, text: String(a.text), enter: !!a.enter } });
+        }
+        done.push(`type${a.i !== undefined ? ' [' + a.i + ']' : ''} "${String(a.text).slice(0, 60)}" → ${r.text}`); onStep?.(r.text);
+        await new Promise((w) => setTimeout(w, 400));
+        continue;
+      }
       if (a.do === 'click_at' && a.what) {
         const cr = await clickByLooking(String(a.what), !!a.double);
         done.push(`click_at "${a.what}" → ${cr.text}`);
