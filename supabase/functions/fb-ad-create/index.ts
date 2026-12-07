@@ -5,6 +5,8 @@
 //   ad_start → ACTIVE, only with confirm "YES" after the owner said yes to the exact plan and total
 // Never touches payment (Meta does not allow it by API either): when the card / phone / page is missing, ROSE returns
 // a fix link + the exact box to fill. Never changes, stops or deletes his other ads. Token: fb_ads.user_token (fb-page).
+// Dec 7 2026 16:46 (owner): ads only on a video ALREADY POSTED on his Page (page_videos → plan.post_id → the ad uses that
+// post itself, its likes and comments stay). Default budget 1 USD (130 Tk) a day; always built PAUSED; start only after YES.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
@@ -83,6 +85,18 @@ Deno.serve(async (req) => {
     const T = f.user_token, ACT = f.ad_account_id;
     const log = (who: string, text: string) => db.from("team_log").insert({ user_id: uid, from_who: who, to_who: "ROSE", text: text.slice(0, 500) });
 
+    // ---------- 0. his Page's posted videos (newest first) ----------
+    if (action === "page_videos") {
+      const { data: pages } = await db.from("fb_pages").select("page_id,name,token").eq("user_id", uid);
+      const page = (pages || []).find((p: any) => p.page_id === body?.page_id) || (pages || [])[0];
+      if (!page) return json({ ok: false, message: "কোনো Facebook পেজ যুক্ত নেই।", fix_step: "META BUSINESS & ADS › CONNECT ADS চাপুন, অনুমতির পাতায় পেজটা বাছুন।" });
+      const r = await gget(`${page.page_id}/posts`, { fields: "id,message,created_time,permalink_url,full_picture,attachments{media_type,type}", limit: "25", access_token: page.token });
+      if (!r.ok) return json({ ok: false, message: emsg(r.d) });
+      const vids = (r.d?.data || []).filter((x: any) => (x.attachments?.data || []).some((a: any) => /video/i.test(String(a.media_type || a.type || ""))))
+        .slice(0, 10).map((x: any) => ({ post_id: String(x.id), text: String(x.message || "").slice(0, 120), at: x.created_time, link: x.permalink_url, picture: x.full_picture || "" }));
+      return json({ ok: true, page: { id: page.page_id, name: page.name }, pages: (pages || []).map((p: any) => ({ page_id: p.page_id, name: p.name })), videos: vids });
+    }
+
     // ---------- 1. PLAN (nothing is made yet) ----------
     if (action === "ad_plan") {
       const a = await gget(ACT, { fields: "name,account_status,currency,min_daily_budget,funding_source_details,disable_reason", access_token: T });
@@ -99,8 +113,10 @@ Deno.serve(async (req) => {
       const page = (pages || []).find((p: any) => p.page_id === body?.page_id) || (pages || [])[0];
       if (!page) return json({ ok: false, message: "কোনো Facebook পেজ যুক্ত নেই।", fix_step: "META BUSINESS & ADS › CONNECT ADS চাপুন, অনুমতির পাতায় পেজটা বাছুন।" });
       const link = String(body?.link || "").trim();
-      if (!/^https?:\/\//.test(link)) return json({ ok: false, message: "অ্যাডের লিংক (ওয়েবসাইট) দিন।" });
+      const postAd = /^\d+_\d+$/.test(String(body?.post_id || ""));
+      if (!postAd && !/^https?:\/\//.test(link)) return json({ ok: false, message: "অ্যাডের লিংক (ওয়েবসাইট) দিন।" });
       let text = String(body?.text || "").trim(), headline = String(body?.headline || "").trim();
+      if (postAd && !text) text = "(Page post-এর নিজের লেখাই থাকবে)";
       if (!text) {
         const z = await zayan(db, `Business: ${page.name}. Website: ${link}. What the video shows / owner's words: ${String(body?.brief || "").slice(0, 600) || "(none)"}`);
         if (z) { text = z.text; headline = headline || z.headline; void log("ZAYAN", `অ্যাডের লেখা লিখেছি: ${z.headline}`); }
@@ -117,6 +133,7 @@ Deno.serve(async (req) => {
           budget, days, total: Math.round(budget * days * 100) / 100, currency: cur, start: when,
           start_at: dhaka(st), end_at: dhaka(en), country: "BD", age_min: 18, age_max: 65,
           text, headline, link, button: "LEARN_MORE",
+          post_id: /^\d+_\d+$/.test(String(body?.post_id || "")) ? String(body.post_id) : undefined,
         },
         notes,
         fix: funded ? null : fix({ error: { message: "payment" } }, ACT),
@@ -131,9 +148,10 @@ Deno.serve(async (req) => {
         job = data;
       } else {
         const plan = body?.plan, path = String(body?.video_path || "");
-        if (!plan?.link || !path.startsWith(uid + "/")) return json({ ok: false, message: "ভিডিও বা প্ল্যান পাওয়া যায়নি।" });
+        const fromPost = /^\d+_\d+$/.test(String(plan?.post_id || ""));
+        if ((!fromPost && !plan?.link) || (!fromPost && !path.startsWith(uid + "/")) || !plan) return json({ ok: false, message: "ভিডিও বা প্ল্যান পাওয়া যায়নি।" });
         if (plan.account?.id && plan.account.id !== ACT) return json({ ok: false, message: "Ad Account বদলে গেছে, আবার প্ল্যান করুন।" });
-        const { data } = await db.from("fb_ad_jobs").insert({ user_id: uid, plan, video_path: path, status: "building" }).select().single();
+        const { data } = await db.from("fb_ad_jobs").insert({ user_id: uid, plan, video_path: fromPost ? null : path, status: "building" }).select().single();
         job = data;
         void log("ZAYAN", "অ্যাড বানানো শুরু করেছি (বন্ধ অবস্থায়)।");
       }
@@ -145,7 +163,8 @@ Deno.serve(async (req) => {
       const name = `ROSE ${P.page?.name || "Ad"} ${new Date().toISOString().slice(0, 10)}`;
 
       // a. video → the ad account's video library (Facebook fetches it from ROSE's storage)
-      if (!job.video_id) {
+      const POST = /^\d+_\d+$/.test(String(P.post_id || "")) ? String(P.post_id) : "";
+      if (!job.video_id && !POST) {
         const { data: s } = await db.storage.from("reel-uploads").createSignedUrl(job.video_path, 7200);
         if (!s?.signedUrl) return await fail({ error: { message: "ভিডিওটা সার্ভারে পাওয়া যায়নি।" } });
         const v = await gpost(`${ACT}/advideos`, { file_url: s.signedUrl, name, access_token: T });
@@ -155,7 +174,7 @@ Deno.serve(async (req) => {
       }
       // b. campaign (Traffic, own ad set budget)
       if (!job.campaign_id) {
-        const c = await gpost(`${ACT}/campaigns`, { name, objective: "OUTCOME_TRAFFIC", status: "PAUSED", special_ad_categories: "[]", is_adset_budget_sharing_enabled: "false", access_token: T });
+        const c = await gpost(`${ACT}/campaigns`, { name, objective: POST ? "OUTCOME_ENGAGEMENT" : "OUTCOME_TRAFFIC", status: "PAUSED", special_ad_categories: "[]", is_adset_budget_sharing_enabled: "false", access_token: T });
         if (!c.ok || !c.d?.id) return await fail(c.d);
         job.campaign_id = String(c.d.id);
         await upd({ campaign_id: job.campaign_id });
@@ -164,8 +183,8 @@ Deno.serve(async (req) => {
       if (!job.adset_id) {
         const s = await gpost(`${ACT}/adsets`, {
           name: `${name} · BD ${P.age_min}+`, campaign_id: job.campaign_id, status: "PAUSED",
-          daily_budget: String(Math.round(Number(P.budget) * 100)), billing_event: "IMPRESSIONS", optimization_goal: "LINK_CLICKS",
-          bid_strategy: "LOWEST_COST_WITHOUT_CAP", destination_type: "WEBSITE",
+          daily_budget: String(Math.round(Number(P.budget) * 100)), billing_event: "IMPRESSIONS", optimization_goal: POST ? "THRUPLAY" : "LINK_CLICKS",
+          bid_strategy: "LOWEST_COST_WITHOUT_CAP", destination_type: POST ? "ON_VIDEO" : "WEBSITE", // a Page video post: more people watch it
           targeting: JSON.stringify({ geo_locations: { countries: [P.country || "BD"] }, age_min: P.age_min || 18, age_max: P.age_max || 65, targeting_automation: { advantage_audience: 0 } }),
           start_time: P.start === "now" ? dhaka(new Date(Date.now() + 10 * 60e3)) : P.start_at, end_time: P.end_at, access_token: T,
         });
@@ -174,6 +193,13 @@ Deno.serve(async (req) => {
         await upd({ adset_id: job.adset_id });
       }
       // d. wait for Facebook to finish the video (the app calls again)
+      if (!job.creative_id && POST) {
+        // the ad is the Page post itself (same video, its likes and comments stay)
+        const c = await gpost(`${ACT}/adcreatives`, { name: `${name} · post`, object_story_id: POST, access_token: T });
+        if (!c.ok || !c.d?.id) return await fail(c.d);
+        job.creative_id = String(c.d.id);
+        await upd({ creative_id: job.creative_id });
+      }
       if (!job.creative_id) {
         const v = await gget(job.video_id, { fields: "status,picture", access_token: T });
         const vs = String(v.d?.status?.video_status || "");
@@ -210,7 +236,7 @@ Deno.serve(async (req) => {
         { k: "Budget", ok: Number(ss.d?.daily_budget) === Math.round(Number(P.budget) * 100), v: `${P.budget} ${P.currency} / day` },
         { k: "Days", ok: Boolean(ss.d?.end_time), v: `${P.days} · total ${P.total} ${P.currency}` },
         { k: "Area · Age", ok: JSON.stringify(ss.d?.targeting?.geo_locations?.countries || []).includes(P.country || "BD"), v: `Bangladesh · ${P.age_min}+` },
-        { k: "Video · Text · Button", ok: Boolean(job.creative_id), v: "Learn more" },
+        { k: "Video · Text · Button", ok: Boolean(job.creative_id), v: POST ? "Page post (its own text)" : "Learn more" },
         { k: "Paused until your YES", ok: aa.d?.status === "PAUSED" && cc.d?.status === "PAUSED", v: "PAUSED" },
       ];
       const issues = (aa.d?.issues_info || []).map((i: any) => String(i.error_summary || i.error_message || "")).filter(Boolean);
