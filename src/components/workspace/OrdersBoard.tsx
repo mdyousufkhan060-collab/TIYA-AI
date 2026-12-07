@@ -108,7 +108,7 @@ export const OrdersBoard: React.FC<{
   const [pstkSize, setPstkSize] = useState(printSizes?.stk || '100x70');
   const barRef = React.useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState('all');
-  const [find, setFind] = useState('');
+  const [find, setFind] = useState(() => { try { const v = sessionStorage.getItem('rose_orders_find') || ''; sessionStorage.removeItem('rose_orders_find'); return v; } catch { return ''; } });
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [open, setOpen] = useState('');
   const [send, setSend] = useState<BoardOrder[] | null>(null);

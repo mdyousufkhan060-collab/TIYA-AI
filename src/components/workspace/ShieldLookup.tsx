@@ -26,8 +26,9 @@ function Row({ text, tag, tone }: { text: string; tag: string; tone: string }) {
 const rate = (d: number, n: number) => (n ? Math.round((d * 100) / n) : 0);
 const toneOf = (d: number, n: number) => (n < 2 ? NONE : rate(d, n) >= 80 ? GOOD : rate(d, n) >= 60 ? WARN : BAD);
 
-export const ShieldLookup: React.FC<{ storeId: string }> = ({ storeId }) => {
-  const [phone, setPhone] = useState('');
+export const ShieldLookup: React.FC<{ storeId: string; onBlock?: (phone: string) => void }> = ({ storeId, onBlock }) => {
+  // Dec 7 2026 23:14 (owner OK, shield_mockup): a number sent from ORDERS (🛡 SHIELD ›) is checked by itself
+  const [phone, setPhone] = useState(() => { try { const v = sessionStorage.getItem('rose_shield_phone') || ''; sessionStorage.removeItem('rose_shield_phone'); return v; } catch { return ''; } });
   const [busy, setBusy] = useState(false);
   const [r, setR] = useState<Res | null>(null);
   const check = async () => {
@@ -36,6 +37,9 @@ export const ShieldLookup: React.FC<{ storeId: string }> = ({ storeId }) => {
     setBusy(false);
     setR(error ? { ok: false, message: error.message } : (data as Res));
   };
+  React.useEffect(() => { if (phone.length >= 11) void check(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const ok = /^01[3-9]\d{8}$/.test(phone.replace(/^88/, ''));
+  const ph = phone.replace(/^88/, '');
   const c = r?.courier;
   const n = r?.network;
   const s = r?.shop;
@@ -59,6 +63,14 @@ export const ShieldLookup: React.FC<{ storeId: string }> = ({ storeId }) => {
             : <Row text={`Courier: ${c.delivered || 0} delivered · ${c.cancelled || 0} returned`} tag={(c.total || 0) < 1 ? 'NEW' : `${rate(c.delivered || 0, c.total || 0)}% GOOD`} tone={toneOf(c.delivered || 0, c.total || 0)} />)}
           {n && <Row text={n.warned ? 'ROSE shops: blocked by another shop' : `ROSE shops: ${n.delivered} delivered · ${n.returned} returned`} tag={n.warned ? 'WARNING' : n.orders < 1 ? 'NEW' : `${rate(n.delivered, n.orders)}% GOOD`} tone={n.warned ? BAD : toneOf(n.delivered, n.orders)} />}
           {s && <Row text={s.blocked ? 'This shop: blocked' : `This shop: ${s.orders} order${s.orders === 1 ? '' : 's'} before`} tag={s.blocked ? 'BLOCKED' : s.delivered >= 1 && s.returned === 0 ? 'REAL BUYER' : s.orders < 1 ? 'NEW' : `${s.returned} RETURNED`} tone={s.blocked ? BAD : s.delivered >= 1 && s.returned === 0 ? GOOD : s.orders < 1 ? NONE : WARN} />}
+        </div>
+      )}
+      {r?.ok && ok && (
+        <div className="mt-2 flex flex-wrap gap-1.5" data-testid="shield-lookup-actions">
+          <a href={`https://wa.me/88${ph}`} target="_blank" rel="noreferrer" className="bg-green-600 px-3 py-1.5 text-[11px] font-extrabold text-white">WhatsApp</a>
+          <a href={`tel:${ph}`} className="bg-blue-600 px-3 py-1.5 text-[11px] font-extrabold text-white">📞 Call</a>
+          {onBlock && !r.shop?.blocked && <button type="button" onClick={() => onBlock(ph)} className="bg-rose-600 px-3 py-1.5 text-[11px] font-extrabold text-white">⛔ BLOCK NUMBER</button>}
+          <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('rose-store-tab', { detail: `orders:${ph}` }))} className="border border-white/20 px-3 py-1.5 text-[11px] font-extrabold text-slate-300">🧾 SEE ORDERS ›</button>
         </div>
       )}
     </div>

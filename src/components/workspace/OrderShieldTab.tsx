@@ -13,6 +13,9 @@ import { ShieldLookup } from './ShieldLookup';
  * under themselves (all closed at start). Same settings and rules as before; only the layout changed.
  * Dec 7 2026 22:24 (owner OK, orders_mockup_v2): bar 08 ONE IP, MANY NUMBERS (limit per IP in 24 h, auto block for N days,
  * ROSE voice alert) and the BLOCK LIST shows how long a block lasts (ROSE auto blocks end by themselves). LOCKED.
+ * Dec 7 2026 23:14 (owner OK, shield_mockup): title + SHIELD ON, 4 small number cards, CHECK A CUSTOMER with WhatsApp ·
+ * Call · BLOCK · SEE ORDERS, RISKY & BLOCKED ORDERS as a table on top (ORDER › opens that order), settings bars in two
+ * columns on PC (01 on · 02 robots · 03 risk · 04 when risky · 05 SMS · 06 one IP · 07 block list). LOCKED.
  */
 type Settings = Record<string, any>;
 type Check = { id: string; at: string; phone: string; email: string; name: string; ip: string; device: string; country: string; total: number; payment: string; risk: number; action: string; reasons: string[]; order_no: number | null; reviewed: string };
@@ -150,27 +153,59 @@ export const OrderShieldTab: React.FC<{ store: { id: string; name: string } }> =
 
   return (
     <div className="space-y-2">
-      <ShieldLookup storeId={store.id} />
-
-      <div className={box}>
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="h-5 w-5 text-teal-300" />
-          <p className={cap + ' flex-1'}>TODAY</p>
-          <span className={`rounded-md px-2 py-1 text-[10px] font-bold ${s.on ? 'bg-emerald-600 text-white' : 'bg-white/10 text-slate-300'}`}>SHIELD {s.on ? 'ON' : 'OFF'}</span>
-        </div>
-        <div className="mt-2 grid grid-cols-4 gap-1.5 text-center">
-          {[['CHECKED', info.today.checked, 'text-teal-300'], ['BLOCKED', info.today.blocked, 'text-rose-400'], ['SMS CODE', info.today.otp, 'text-emerald-400'], ['ADVANCE', info.today.advance, 'text-amber-300']].map(([l, n, c]) => (
-            <div key={String(l)} className="rounded-lg bg-white/[0.04] py-1.5">
-              <p className={`text-lg font-extrabold ${c}`}>{n as number}</p>
-              <p className="text-[9.5px] font-bold text-slate-400">{l as string}</p>
-            </div>
-          ))}
-        </div>
-        {!boss && <p className="mt-2 text-[11px] text-amber-300">Only the shop owner can change the settings. You can block numbers and mark orders.</p>}
+      <div className="flex items-center gap-2">
+        <p className="flex-1 px-1 text-[17px] font-extrabold text-white">🛡 Order Shield</p>
+        <span className={`px-2.5 py-1 text-[11px] font-extrabold ${s.on ? 'bg-emerald-600 text-white' : 'bg-white/10 text-slate-300'}`}>● SHIELD {s.on ? 'ON' : 'OFF'}</span>
       </div>
+      <div className="grid grid-cols-4 gap-1.5">
+        {([['CHECKED TODAY', info.today.checked, '#2563eb'], ['BLOCKED', info.today.blocked, '#e11d48'], ['SMS CODE', info.today.otp, '#d97706'], ['ADVANCE', info.today.advance, '#7c3aed']] as Array<[string, number, string]>).map(([l, n, c]) => (
+          <div key={l} className="odc px-2 py-1" style={{ ['--c' as string]: c } as React.CSSProperties}>
+            <p className="odl truncate text-[9.5px] font-extrabold tracking-wider">{l}</p>
+            <p className="text-[17px] font-extrabold leading-tight">{n ?? 0}</p>
+          </div>
+        ))}
+      </div>
+      {!boss && <p className="px-1 text-[11px] text-amber-500">Only the shop owner can change the settings. You can block numbers and mark orders.</p>}
+      <ShieldLookup storeId={store.id} onBlock={(ph) => void block('phone', ph, 'checked by the shop')} />
 
       {msg && <p className="px-1 text-[12px] text-teal-200">{msg}</p>}
 
+      {/* RISKY & BLOCKED ORDERS — a table on top (was bar 06) */}
+      <div className={box + ' !p-0'} data-testid="shield-risky">
+        <div className="flex items-center gap-2 px-3 py-2">
+          <p className={cap + ' flex-1'}>⚠ {showAll ? 'ALL CHECKED ORDERS' : 'RISKY & BLOCKED ORDERS'} · {checks.length}</p>
+          <button type="button" className="text-[11px] font-bold text-teal-600 underline" onClick={() => setShowAll((x) => !x)}>{showAll ? 'ONLY RISKY' : 'SHOW ALL'}</button>
+        </div>
+        {checks.length === 0 && <p className="px-3 pb-3 text-[12px] text-slate-400">Nothing risky yet.</p>}
+        {checks.length > 0 && <div className="hidden grid-cols-[52px_1.3fr_1fr_1.4fr_80px_auto] gap-2 border-y border-white/[0.08] px-3 py-1.5 text-[9.5px] font-extrabold tracking-wider text-slate-400 lg:grid"><span>RISK</span><span>CUSTOMER</span><span>IP</span><span>WHY</span><span>AMOUNT</span><span /></div>}
+        {checks.map((c) => {
+          const a = ACTION[c.action] || [c.action.toUpperCase(), 'bg-white/10 text-white'];
+          const tone = c.risk >= 80 ? '#e11d48' : c.risk >= 40 ? '#d97706' : '#059669';
+          const sb = 'border border-white/20 px-1.5 py-0.5 text-[10px] font-extrabold text-slate-300';
+          return (
+            <div key={c.id} className="grid grid-cols-[44px_1fr] items-center gap-2 border-b border-white/[0.06] px-3 py-2 last:border-b-0 lg:grid-cols-[52px_1.3fr_1fr_1.4fr_80px_auto]">
+              <span className="w-fit px-1.5 py-0.5 text-[11px] font-extrabold text-[#fff]" style={{ background: tone }}>{c.risk}</span>
+              <span className="min-w-0">
+                <b className="block truncate text-[12.5px] text-white">{c.name || '—'} · {c.phone}</b>
+                <span className="block text-[10.5px] text-slate-400">{new Date(c.at).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })} · <span className={`px-1 text-[9.5px] font-bold ${a[1]}`}>{a[0]}</span></span>
+              </span>
+              <span className="col-span-2 truncate text-[11.5px] text-slate-300 lg:col-span-1">{c.ip ? `🌐 ${c.ip}` : '—'}{c.country ? ` · ${c.country}` : ''}</span>
+              <span className="col-span-2 text-[11px] text-amber-600 lg:col-span-1">{(c.reasons || []).join(' · ') || '—'}</span>
+              <span className="col-span-2 text-[12px] font-bold text-white lg:col-span-1">{tk(c.total)} <span className="text-[10px] font-normal text-slate-400">{c.payment.toUpperCase()}</span></span>
+              <span className="col-span-2 flex flex-wrap gap-1 lg:col-span-1 lg:justify-end">
+                {c.ip && <button type="button" className={sb + ' text-rose-500'} onClick={() => void block('ip', c.ip, 'fake order', false)}>⛔ IP</button>}
+                <button type="button" className={sb + ' text-rose-500'} onClick={() => void block('phone', c.phone, (c.reasons || []).join(', ') || 'fake order')}>⛔ PHONE</button>
+                {c.device && <button type="button" className={sb + ' text-rose-500'} onClick={() => void block('device', c.device, 'fake order')}>⛔ DEVICE</button>}
+                {c.reviewed !== 'ok' ? <button type="button" className={sb + ' text-emerald-600'} onClick={() => void review(c.id, 'ok')}>✓ REAL</button> : <span className="px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-600">✓ MARKED REAL</span>}
+                {c.order_no ? <button type="button" className={sb} onClick={() => window.dispatchEvent(new CustomEvent('rose-store-tab', { detail: `orders:${c.order_no}` }))}>ORDER ›</button> : null}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+
+      <p className="px-1 pt-1 text-[11px] font-extrabold tracking-wider text-slate-400">SETTINGS</p>
+      <div className="grid items-start gap-2 lg:grid-cols-2">
       <Bar n="01" title="SHIELD ON / OFF" sub="Check every website order" open={openBar === 'on'} toggle={tg('on')}
         chip={<span className={`${chipCls} ${s.on ? 'bg-emerald-600 text-white' : 'bg-white/10 text-slate-300'}`}>{s.on ? 'ON' : 'OFF'}</span>}>
         <Toggle off={off} on={!!s.on} set={(v) => set('on', v)} label="Order Shield" sub="Check every website order" />
@@ -257,40 +292,14 @@ export const OrderShieldTab: React.FC<{ store: { id: string; name: string } }> =
         )}
       </Bar>
 
-      <Bar n="06" title="RISKY ORDERS" sub="Block a phone / device or mark a real buyer" open={openBar === 'risky'} toggle={tg('risky')}
-        chip={<span className={`${chipCls} ${checks.length ? 'bg-amber-500 text-black' : 'bg-white/10 text-slate-300'}`}>{checks.length}</span>}>
-        <div className="flex items-center pt-2">
-          <p className={cap + ' flex-1'}>{showAll ? 'ALL CHECKED ORDERS' : 'RISKY & BLOCKED'}</p>
-          <button type="button" className="text-[11px] font-bold text-teal-300 underline" onClick={() => setShowAll((x) => !x)}>{showAll ? 'ONLY RISKY' : 'SHOW ALL'}</button>
-        </div>
-        {checks.length === 0 && <p className="mt-2 text-[12px] text-slate-400">Nothing risky yet.</p>}
-        <div className="mt-1 divide-y divide-white/[0.06]">
-          {checks.map((c) => {
-            const a = ACTION[c.action] || [c.action.toUpperCase(), 'bg-white/10 text-white'];
-            const tone = c.risk >= 80 ? 'bg-rose-600' : c.risk >= 40 ? 'bg-amber-500 text-black' : 'bg-emerald-600';
-            return (
-              <div key={c.id} className="py-2.5">
-                <div className="flex items-center gap-2">
-                  <span className={`rounded px-1.5 py-0.5 text-[11px] font-extrabold text-white ${tone}`}>{c.risk}</span>
-                  <span className="min-w-0 flex-1 truncate text-[12.5px] font-bold text-white">{c.name || '—'} · {c.phone}</span>
-                  <span className={`rounded px-1.5 py-0.5 text-[9.5px] font-bold ${a[1]}`}>{a[0]}</span>
-                </div>
-                <p className="mt-0.5 text-[11px] text-slate-400">
-                  {new Date(c.at).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })} · {tk(c.total)} · {c.payment.toUpperCase()}
-                  {c.order_no ? ` · order #${c.order_no}` : ''}{c.country ? ` · ${c.country}` : ''}
-                </p>
-                {c.reasons?.length > 0 && <p className="mt-0.5 text-[11px] text-amber-200">{c.reasons.join(' · ')}</p>}
-                <div className="mt-1.5 flex flex-wrap gap-1.5">
-                  <button type="button" className="rounded-md bg-rose-600/80 px-2 py-1 text-[10px] font-bold text-white" onClick={() => void block('phone', c.phone, c.reasons.join(', ') || 'fake order')}>BLOCK PHONE</button>
-                  {c.device && <button type="button" className="rounded-md bg-rose-600/60 px-2 py-1 text-[10px] font-bold text-white" onClick={() => void block('device', c.device, 'fake order')}>BLOCK DEVICE</button>}
-                  {c.ip && <button type="button" className="rounded-md bg-rose-600/40 px-2 py-1 text-[10px] font-bold text-white" onClick={() => void block('ip', c.ip, 'fake order', false)}>BLOCK IP</button>}
-                  {c.reviewed !== 'ok' && <button type="button" className="rounded-md bg-white/10 px-2 py-1 text-[10px] font-bold text-white" onClick={() => void review(c.id, 'ok')}>REAL BUYER</button>}
-                  {c.reviewed === 'ok' && <span className="rounded-md bg-emerald-700/60 px-2 py-1 text-[10px] font-bold text-white">MARKED REAL</span>}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+      <Bar n="06" title="ONE IP, MANY NUMBERS" sub="Many phones / Gmails from one IP" open={openBar === 'oneip'} toggle={tg('oneip')}
+        chip={<span className={`${chipCls} bg-white/10 text-slate-200`}>{(s.ip_ids ?? 4) > 0 ? `${s.ip_ids ?? 4} / 24h` : 'OFF'}</span>}>
+        <Num off={off} label="Most different numbers / Gmails from one IP in 24 hours (0 = off)" value={s.ip_ids ?? 4} set={(v) => set('ip_ids', v)} />
+        <Toggle off={off} on={s.ip_auto !== false} set={(v) => set('ip_auto', v)} label="Block that IP by itself" sub="Off = the order only gets more risk" />
+        <Num off={off} label="Block lasts (many people share one mobile IP, so not forever)" value={s.ip_days ?? 7} set={(v) => set('ip_days', v)} suffix="days" />
+        <Toggle off={off} on={s.ip_voice !== false} set={(v) => set('ip_voice', v)} label="ROSE tells you by voice" sub="Say “হ্যাঁ, ব্লক করো” to block when auto block is off" />
+        {saveBtn}
+        <p className="mt-2 text-[10.5px] text-slate-400">Blocked IPs are in 07 BLOCK LIST with the end date. Tap 🗑 to unblock.</p>
       </Bar>
 
       <Bar n="07" title="BLOCK LIST" sub="Phone · Gmail · IP · device" open={openBar === 'block'} toggle={tg('block')}
@@ -326,16 +335,7 @@ export const OrderShieldTab: React.FC<{ store: { id: string; name: string } }> =
           {blocks.length === 0 && <p className="py-2 text-[12px] text-slate-400">No one is blocked.</p>}
         </div>
       </Bar>
-
-      <Bar n="08" title="ONE IP, MANY NUMBERS" sub="Many phones / Gmails from one IP" open={openBar === 'oneip'} toggle={tg('oneip')}
-        chip={<span className={`${chipCls} bg-white/10 text-slate-200`}>{(s.ip_ids ?? 4) > 0 ? `${s.ip_ids ?? 4} / 24h` : 'OFF'}</span>}>
-        <Num off={off} label="Most different numbers / Gmails from one IP in 24 hours (0 = off)" value={s.ip_ids ?? 4} set={(v) => set('ip_ids', v)} />
-        <Toggle off={off} on={s.ip_auto !== false} set={(v) => set('ip_auto', v)} label="Block that IP by itself" sub="Off = the order only gets more risk" />
-        <Num off={off} label="Block lasts (many people share one mobile IP, so not forever)" value={s.ip_days ?? 7} set={(v) => set('ip_days', v)} suffix="days" />
-        <Toggle off={off} on={s.ip_voice !== false} set={(v) => set('ip_voice', v)} label="ROSE tells you by voice" sub="Say “হ্যাঁ, ব্লক করো” to block when auto block is off" />
-        {saveBtn}
-        <p className="mt-2 text-[10.5px] text-slate-400">Blocked IPs are in 07 BLOCK LIST with the end date. Tap 🗑 to unblock.</p>
-      </Bar>
+      </div>
     </div>
   );
 };

@@ -195,7 +195,12 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
   // Dec 3 2026 8:19 PM (owner): ROSE chat "অর্ডার পেজ খোলো" opens that bar here (even when this panel is already open)
   // Dec 7 2026 22:44: ORDERS › COURIER ▾ › ADD › opens DELIVERY & COURIER
   useEffect(() => {
-    const go = (e: Event) => { const t = String((e as CustomEvent).detail || ''); if (t === 'delivery') setTab('delivery'); else if (t === 'orders') setTab('orders'); else if (t === 'print') setTab('print'); };
+    const go = (e: Event) => {
+      const t = String((e as CustomEvent).detail || '');
+      // Dec 7 2026 23:14: 'orders:<phone or order no>' opens ORDERS searched; 'shield:<phone>' opens ORDER SHIELD checked
+      try { if (t.startsWith('orders:')) sessionStorage.setItem('rose_orders_find', t.slice(7)); if (t.startsWith('shield:')) sessionStorage.setItem('rose_shield_phone', t.slice(7)); } catch { /* ignore */ }
+      if (t === 'delivery') setTab('delivery'); else if (t === 'orders' || t.startsWith('orders:')) setTab('orders'); else if (t === 'print') setTab('print'); else if (t.startsWith('shield:')) setTab('shield');
+    };
     window.addEventListener('rose-store-tab', go);
     return () => window.removeEventListener('rose-store-tab', go);
   }, []);

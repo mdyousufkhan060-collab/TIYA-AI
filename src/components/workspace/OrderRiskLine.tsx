@@ -97,6 +97,7 @@ export const OrderRiskLine: React.FC<{ storeId: string; order: { order_no: numbe
           📦 {!rec ? 'Courier record…' : 'none' in rec ? 'Courier record: no parcels yet' : `Courier record: ${rec.d}/${rec.n} delivered · ${pct}% · ${label}`}
         </span>
       )}
+      {/^01[3-9]\d{8}$/.test(order.phone) && <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('rose-store-tab', { detail: `shield:${order.phone}` }))} className="border border-teal-500/60 px-1.5 py-0.5 text-[10.5px] font-extrabold text-teal-600" data-testid="order-to-shield">🛡 SHIELD ›</button>}
       {ipi?.ip && (
         <span className="orl flex items-center gap-1.5 px-1.5 py-0.5" style={cv(manyIp ? '#e11d48' : '#64748b')}>
           🌐 IP {ipi.ip}{ipi.ip_ids > 1 ? ` · ${manyIp ? '⚠ ' : ''}${ipi.ip_ids} numbers in 24h` : ''}
