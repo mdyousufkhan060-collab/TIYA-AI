@@ -724,3 +724,6 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## Dec 7 2026 16:30 — Android login opens ROSE home (LOCKED)
 - App.tsx: the "website-only Gmail lands in WEBSITE ADMIN" rule (Dec 1) no longer runs inside the ROSE Android app; there a login always opens ROSE's home. The web browser keeps the Dec 1 rule.
+
+## Dec 7 2026 16:50 — Page video posting/schedule OFF (LOCKED)
+- pageSchedule.ts PAGE_POSTING_OFF: any "ভিডিও পোস্ট/সিডিউল/আপলোড দাও" answers that ROSE posting is off; he posts himself; ROSE can run an ad on the video (paused, after YES). pageScheduleGuide.ts says the same. Turn on again only when the owner asks.

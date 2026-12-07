@@ -169,8 +169,15 @@ async function runPlan(p: Plan): Promise<string> {
 }
 
 /** the whole turn; null = not a schedule talk */
+// Dec 7 2026 16:43 (owner): posting / scheduling videos from ROSE is switched OFF everywhere. ROSE only runs ADS on a
+// video (an existing Page post or a phone video, built PAUSED, started only after his YES). LOCKED until he asks.
+export const PAGE_POSTING_OFF = true;
 export async function pageScheduleTurn(text: string): Promise<string | null> {
   const t = String(text || '').trim();
+  if (PAGE_POSTING_OFF) {
+    save(null);
+    return 'ROSE থেকে পেজে ভিডিও পোস্ট বা সিডিউল করা এখন বন্ধ। ভিডিওটা আপনি নিজে Facebook-এ ছাড়ুন। ওই ভিডিও দিয়ে অ্যাড চালাতে চাইলে বলুন "এই ভিডিওতে অ্যাড চালাও" — আমি সব তৈরি করে রাখবো, আপনার "হ্যাঁ" ছাড়া চালু হবে না।';
+  }
   const p = load();
   const fresh = p && Date.now() - p.at < 10 * 60e3 ? p : null;
   if (fresh) {

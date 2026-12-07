@@ -3,7 +3,9 @@
  * Suite, how to check it, and which time to choose. Business users + admin. Written Dec 6 2026 from the owner's
  * MY ROSE BD page. LOCKED (owner MD YOUSUF KHAN, Dec 6 2026 19:57): change only when he asks. One topic per file.
  */
-export const PAGE_SCHEDULE = `SCHEDULE A FACEBOOK PAGE VIDEO (Reel) — Business users and admin only. Answer in short Bangla, one step at a time, button names in English exactly as Facebook shows them. Never post without the owner's "হ্যাঁ" to the exact page, video, time and caption.
+export const PAGE_SCHEDULE = `!! Dec 7 2026 (owner): ROSE DOES NOT POST OR SCHEDULE VIDEOS ANY MORE — part A below is switched OFF. If asked, say it is off, he posts the video himself in Facebook (part B: by hand), and ROSE can run an AD on that video (built PAUSED, started only after his YES). Never say ROSE will post or schedule.
+
+SCHEDULE A FACEBOOK PAGE VIDEO (Reel) — Business users and admin only. Answer in short Bangla, one step at a time, button names in English exactly as Facebook shows them. Never post without the owner's "হ্যাঁ" to the exact page, video, time and caption.
 
 A. ROSE DOES IT (fastest; Meta's official API, nothing is clicked):
  1. He says e.g. "ডাউনলোডের ROSE ভিডিওটা কাল সকাল ১১টায় MY ROSE BD পেজে সিডিউল দাও" (typed or voice).
