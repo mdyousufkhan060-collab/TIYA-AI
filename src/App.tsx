@@ -2781,7 +2781,7 @@ export default function App() {
             isAdmin={isAdmin}
             showBusiness={isAdmin || profile?.account_mode === 'business' || (profile as { business_access?: boolean | null } | null)?.business_access === true || Boolean(shopUser)}
             shopOwner={hasShop}
-            syncLine={hasShop ? <SiteSyncLine userId={session.user.id} /> : undefined}
+            syncLine={hasShop ? <SiteSyncLine userId={session.user.id} compact /> : undefined}
             activeKey={pcMenuKey}
             onPc={(k) => pickPc(k)}
             onSettings={(pg) => { setShowMotivationScreen(false); setShowAdminScreen(false); setPcSection('settings'); setDesktopTab('app'); navigateTo('settings', pg as SettingsPageId, null); }}
@@ -3120,7 +3120,7 @@ export default function App() {
                 onWebsite={() => navigateTo('settings', 'workspace', 'store')}
                 showBusiness={profile?.account_mode === 'business' || (profile as { business_access?: boolean | null } | null)?.business_access === true || Boolean(shopUser)}
                 shopOwner={hasShop}
-                syncLine={hasShop ? <SiteSyncLine userId={session.user.id} /> : undefined}
+                syncLine={hasShop ? <SiteSyncLine userId={session.user.id} compact /> : undefined}
                 adminBars={isAdmin ? (
                   <AdminScreen
                     barsOnly

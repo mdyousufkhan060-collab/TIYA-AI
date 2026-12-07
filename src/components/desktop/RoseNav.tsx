@@ -42,6 +42,12 @@ const SUB: Record<string, string> = {
   'pc:analytics': 'my numbers', 'pc:projects': 'documents · CV · bills', 'ws:shop_analytics': 'today · sales · orders', 'ws:domain': 'my address',
   'biz:info': 'what ROSE knows · FAQ', 'ws:rose_info': 'from the shop · FAQ · WhatsApp', 'ws:page_inbox': 'Facebook comments', 'ws:team': 'MIRA · ARIN · ZAYAN · NAIRA', 'ws:team_ideas': 'ideas from your data', 'biz:page': 'inbox · team · visitors', 'biz:sell': 'orders · customers', 'set:help_feedback': 'call · WhatsApp · report',
   'grp:rose': 'all ROSE settings', 'grp:pc': 'chat · tools · PC control',
+  // Dec 7 2026 (owner OK): MY ROSE SHOP · MY WEBSITE
+  'biz': 'your shop on myrosebd.com', 'web': 'your own site · connect to ROSE', 'ws:store': 'make your shop on myrosebd.com',
+  'ws:ext_site': 'code · Pixel · visitors · read my website', 'web:info': 'products · FAQ · couriers · offers', 'web:sell': 'orders · customer check · sales',
+  'ws:fb_ads': 'page · ad account · reports', 'ws:biz_profile': 'name · phone · address', 'ws:products': 'items · prices', 'ws:couriers': 'Steadfast · Pathao · RedX',
+  'ws:discounts': 'offers · coupons', 'ws:orders': 'new · sent · done', 'ws:customers': 'who bought', 'ws:customer_check': 'courier history',
+  'ws:approvals': 'YES / NO', 'ws:biz_dashboard': 'sales · profit', 'ws:expenses': 'costs',
   'policy': 'privacy · terms', 'set:premium': 'my plan · credits', 'ws:channels': 'WhatsApp · Messenger', 'ws:faqs': 'questions & answers',
 };
 const THEME_KEY = 'rose_menu_light';
@@ -83,7 +89,7 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
     // Dec 6 2026 21:26 (owner OK): no OPEN SHOP bar — the shop admin has OPEN STORE (shopUrl stays for the admin bar note)
     ...(bizFolder?.children || []),
   ];
-  const business: PcNode | null = bizKids.some((k) => !k.line) ? { key: 'biz', title: 'BUSINESS', icon: bizFolder?.icon, color: bizFolder?.color || '#ea580c', children: bizKids } : null;
+  const business: PcNode | null = bizKids.some((k) => !k.line) ? { key: 'biz', title: bizFolder?.title || 'MY ROSE SHOP', icon: bizFolder?.icon, color: bizFolder?.color || '#ea580c', children: bizKids } : null;
   const folders = tree.filter((n) => n.children && n.key !== 'pc' && n.key !== 'biz');
 
   const bar = (n: PcNode, no: string, open: boolean, onTap: () => void) => {
@@ -100,7 +106,7 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
         <span className="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold tabular-nums" style={{ background: P.tile, color: P.sub }}>{no}</span>
         <span className="min-w-0 flex-1">
           <b className="block truncate text-[14px] font-bold leading-tight">{niceTitle(n.title)}</b>
-          {sub && <small className="mt-0.5 block truncate text-[10.5px]" style={{ color: P.sub }}>{sub}</small>}
+          {n.noteNode ? <small className="mt-0.5 block truncate text-[10.5px]" style={{ color: P.sub }}>{n.noteNode}</small> : sub && <small className="mt-0.5 block truncate text-[10.5px]" style={{ color: P.sub }}>{sub}</small>}
         </span>
         {on && <span className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold text-white" style={{ background: n.color }}>● Open</span>}
         {hasKids ? (open ? <ChevronUp size={16} style={{ color: P.sub }} /> : <ChevronDown size={16} style={{ color: P.sub }} />) : <ChevronRight size={15} style={{ color: P.sub }} />}

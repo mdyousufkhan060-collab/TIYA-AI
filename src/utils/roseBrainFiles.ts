@@ -87,7 +87,7 @@ export function allFiles(): F[] {
     f('team-access', 'Website staff and team access', TEAM_ACCESS),
     f('meta-ads', 'Facebook & Instagram video ads: full guide and fixes', META_ADS),
     f('pc-work', 'ROSE on the PC: the 5 PC bars and what ROSE can do', PC_WORK),
-    f('business-menu', 'Business bar: the 5 bars and what ROSE takes from the shop by itself', BUSINESS_MENU),
+    f('business-menu', 'Business menu: MY ROSE SHOP and MY WEBSITE bars, what ROSE takes from the shop', BUSINESS_MENU),
     // Dec 6 2026 21:12 (owner): clean-up — the map + one file per team member (admin only)
     f('cleanup-guide', 'Clean-up: who checks what, where, and how ROSE deletes after YES (admin)', CLEANUP_GUIDE, 'admin'),
     f('cleanup-zayan', 'Clean-up · ZAYAN: sent-up videos (admin)', CLEANUP_ZAYAN, 'admin'),

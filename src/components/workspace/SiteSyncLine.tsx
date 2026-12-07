@@ -15,7 +15,7 @@ const ago = (t: number) => {
   return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`;
 };
 
-export const SiteSyncLine: React.FC<{ userId: string }> = ({ userId }) => {
+export const SiteSyncLine: React.FC<{ userId: string; compact?: boolean }> = ({ userId, compact = false }) => {
   const [site, setSite] = useState('');
   const [at, setAt] = useState<number>(() => Number(localStorage.getItem(KEY)) || 0);
   const [busy, setBusy] = useState(false);
@@ -36,7 +36,19 @@ export const SiteSyncLine: React.FC<{ userId: string }> = ({ userId }) => {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
-  if (!site) return null;
+  if (!site) return compact ? <>from the shop · FAQ · WhatsApp</> : null;
+  // Dec 7 2026 08:22 (owner OK): no green box — the small line of WHAT ROSE KNOWS; ↻ syncs at once (the bar still opens)
+  if (compact)
+    return (
+      <span data-testid="site-sync-line">
+        from the shop · synced {at ? ago(at) : '…'}{' '}
+        <span role="button" tabIndex={0} aria-label="Sync now" onClick={(e) => { e.stopPropagation(); if (!busy) void sync(); }}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); if (!busy) void sync(); } }}
+          className="inline-flex items-center gap-0.5 font-bold text-emerald-500">
+          <RefreshCw className={`inline h-3 w-3 ${busy ? 'animate-spin' : ''}`} /> sync
+        </span>
+      </span>
+    );
   return (
     <div className="flex items-center gap-2 rounded-xl border border-emerald-600/50 bg-emerald-50 px-3 py-2 text-[11.5px] text-emerald-800" data-testid="site-sync-line">
       <span className="min-w-0 flex-1">✓ Taken from <b>{site}</b> · {at ? ago(at) : '…'}<span className="block text-[10.5px] text-emerald-700">Change it in the shop — ROSE takes it by itself.</span></span>

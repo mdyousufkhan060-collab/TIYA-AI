@@ -30,6 +30,8 @@ export type PcNode = {
   customCount?: number;
   /** a small line (not a bar, not numbered), e.g. the shop sync line */
   line?: React.ReactNode;
+  /** Dec 7 2026: a live small line under the bar's name (WHAT ROSE KNOWS · synced N min ago) */
+  noteNode?: React.ReactNode;
 };
 
 const ic = (I: React.ComponentType<{ size?: number; strokeWidth?: number; color?: string }>) => <I size={18} strokeWidth={2.2} color="#fff" />;
@@ -148,62 +150,56 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
     ];
     // 🔒 Dec 4 2026 11:01 (owner OK, menu_demo): anyone with a ROSE shop — the admin too — gets the short BUSINESS: the shop
     // already holds profile, products, prices, couriers, offers, orders, customers and expenses, and ROSE reads them there.
-    if (showBusiness && shopOwner)
-      // 🔒 Dec 6 2026 21:26 (owner OK, business_bar_before_after): a ROSE shop owner (customers and the admin) gets 5 flat bars.
-      // The shop admin already holds Dashboard, Open store, Domain, Visitors, Tracking & Pixels › ads — those bars are gone
-      // here (their pages still open by voice). FAQ and WhatsApp · Messenger live inside WHAT ROSE KNOWS. Everything of the
-      // shop comes to ROSE by itself (modeContext.ts + SiteSyncLine): nothing is typed twice. The shop admin bar is added
-      // first by RoseNav.tsx.
+    // 🔒 Dec 7 2026 08:22 (owner OK, rose_menu_four_main_bars_closed): Business users get 4 main bars — ROSE · MY ROSE SHOP ·
+    // MY WEBSITE · SUPPORT (PC adds its PC bar). MY ROSE SHOP = our myrosebd.com shops; MY WEBSITE = a business's own
+    // other website, a bar of its own (never inside the shop bar). Every bar inside is the same size, numbered in order.
+    // No button twice: Page inbox · Team live · Team ideas sit in MY ROSE SHOP for shop owners, in MY WEBSITE otherwise.
+    // The green sync box is gone — "synced N min ago" is the small line of WHAT ROSE KNOWS (SiteSyncLine compact).
+    if (showBusiness) {
+      const shared: PcNode[] = [
+        ws('page_inbox', 'PAGE INBOX', Inbox, '#db2777'),
+        ws('team', 'TEAM LIVE', Bot, '#7c3aed'),
+        ws('team_ideas', 'TEAM IDEAS', Bot, '#9333ea'),
+      ];
       t.push({
-        key: 'biz', title: 'BUSINESS', icon: ic(Briefcase), color: '#ea580c', children: [
-          ...(syncLine ? [{ key: 'biz:sync', title: '', color: '#059669', line: syncLine } as PcNode] : []),
-          ws('rose_info', 'WHAT ROSE KNOWS', BookOpen, '#7c3aed'),
-          ws('page_inbox', 'PAGE INBOX', Inbox, '#db2777'),
-          ws('team', 'TEAM LIVE', Bot, '#7c3aed'),
-          ws('team_ideas', 'TEAM IDEAS', Bot, '#9333ea'),
+        key: 'biz', title: 'MY ROSE SHOP', icon: ic(Store), color: '#ea580c', children: shopOwner ? [
+          { ...ws('rose_info', 'WHAT ROSE KNOWS', BookOpen, '#7c3aed'), ...(syncLine ? { noteNode: syncLine } : {}) },
+          ...shared,
+        ] : [
+          { key: 'ws:store', title: 'OPEN MY SHOP', icon: ic(Store), color: '#0d9488', onPick: onWebsite } as PcNode,
         ],
       });
-    else if (showBusiness)
       t.push({
-        key: 'biz', title: 'BUSINESS', icon: ic(Briefcase), color: '#ea580c', children: [
-          // Dec 3 2026 8:16 AM (owner): the shop sync line for the admin too — only when he has a shop (syncLine is set only then)
-          ...(syncLine ? [{ key: 'biz:sync', title: '', color: '#059669', line: syncLine } as PcNode] : []),
-          // Dec 2 2026 22:10 (owner): a shop owner opens the website from the top STORE ADMIN · MY WEBSITE button — no second MY WEBSITE bar
-          ...(shopOwner ? [] : [{ key: 'ws:store', title: 'MY WEBSITE', icon: ic(Store), color: '#0d9488', onPick: onWebsite } as PcNode]),
-          ws('domain', 'DOMAIN · DNS', Globe, '#0891b2'),
-          {
-            key: 'biz:info', title: 'GIVE ROSE YOUR INFO', icon: ic(FileText), color: '#7c3aed', children: [
-              ws('rose_info', 'WHAT ROSE KNOWS', BookOpen, '#7c3aed'),
-              ws('biz_profile', 'BUSINESS PROFILE', Briefcase, '#9333ea'),
-              ws('products', 'PRODUCTS', Package, '#2563eb'),
-              ws('faqs', 'FAQ', HelpCircle, '#0891b2'),
-              ws('couriers', 'COURIERS', Truck, '#ea580c'),
-              ws('discounts', 'DISCOUNTS', Crown, '#d97706'),
-              ws('channels', 'WHATSAPP · MESSENGER · CHAT', MessageCircle, '#16a34a'),
-            ],
-          },
-          {
-            key: 'biz:sell', title: 'ORDERS & CUSTOMERS', icon: ic(ShoppingCart), color: '#2563eb', children: [
-              ws('orders', 'ORDERS', ShoppingCart, '#2563eb'),
-              ws('customers', 'CUSTOMERS', Inbox, '#0ea5e9'),
-              ws('customer_check', 'CUSTOMER CHECK', Truck, '#ea580c'),
-              ws('approvals', 'APPROVALS · YES / NO', Shield, '#dc2626'),
-              ws('biz_dashboard', 'SALES DASHBOARD', BarChart3, '#059669'),
-              ws('expenses', 'EXPENSES', FileText, '#64748b'),
-            ],
-          },
-          {
-            key: 'biz:page', title: 'PAGE · TEAM · VISITORS', icon: ic(Inbox), color: '#db2777', children: [
-              ws('page_inbox', 'PAGE INBOX', Inbox, '#db2777'),
-              ws('fb_ads', 'FACEBOOK · ADS', Megaphone, '#1877f2'), // Dec 6 2026 (owner): connect pages + ad account, ad report
-              ws('team', 'TEAM LIVE', Bot, '#7c3aed'),
-              ws('team_ideas', 'TEAM IDEAS', Bot, '#9333ea'),
-              ws('visitors', 'VISITORS', BarChart3, '#0891b2'),
-              ws('ext_site', 'CONNECT MY WEBSITE', Globe, '#0d9488'),
-            ],
-          },
+        key: 'web', title: 'MY WEBSITE', icon: ic(Globe), color: '#2563eb', children: [
+          ws('ext_site', 'CONNECT MY WEBSITE', Globe, '#0d9488'),
+          ...(shopOwner ? [] : [
+            {
+              key: 'web:info', title: 'WHAT ROSE KNOWS', icon: ic(BookOpen), color: '#7c3aed', children: [
+                ws('rose_info', 'ROSE SUMMARY', BookOpen, '#7c3aed'),
+                ws('biz_profile', 'BUSINESS PROFILE', Briefcase, '#9333ea'),
+                ws('products', 'PRODUCTS', Package, '#2563eb'),
+                ws('faqs', 'FAQ', HelpCircle, '#0891b2'),
+                ws('couriers', 'COURIERS', Truck, '#ea580c'),
+                ws('discounts', 'DISCOUNTS', Crown, '#d97706'),
+                ws('channels', 'WHATSAPP · MESSENGER · CHAT', MessageCircle, '#16a34a'),
+              ],
+            } as PcNode,
+            {
+              key: 'web:sell', title: 'ORDERS & CUSTOMERS', icon: ic(ShoppingCart), color: '#2563eb', children: [
+                ws('orders', 'ORDERS', ShoppingCart, '#2563eb'),
+                ws('customers', 'CUSTOMERS', Inbox, '#0ea5e9'),
+                ws('customer_check', 'CUSTOMER CHECK', Truck, '#ea580c'),
+                ws('approvals', 'APPROVALS · YES / NO', Shield, '#dc2626'),
+                ws('biz_dashboard', 'SALES DASHBOARD', BarChart3, '#059669'),
+                ws('expenses', 'EXPENSES', FileText, '#64748b'),
+              ],
+            } as PcNode,
+            ws('fb_ads', 'FACEBOOK · ADS', Megaphone, '#1877f2'),
+            ...shared,
+          ]),
         ],
       });
+    }
     // 🔒 Dec 4 2026 11:01 (owner OK): ADMIN is no longer a menu bar — a 👑 ADMIN button in the top corner (only the 2 admins)
     if (false && isAdmin && adminBars) t.push({ key: 'admin', title: 'ADMIN', icon: ic(Crown), color: '#d97706', custom: adminBars, customCount: 13 });
     t.push({

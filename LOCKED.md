@@ -657,3 +657,9 @@ Each feature lives in its own file, so changing one never breaks another.
 - Knowledge: roseFiles/pcWork.ts (pc-work).
 - Dec 6 2026 21:49: update stuck at "UPDATING 0%" → BetaPages UpdateButton: after 45 s at 0% → DOWNLOAD IN BROWSER (go.myrosebd.com, works on old apps); MB shown. Android ROSE 37 AppUpdater.kt: 40 s watchdog + ROSE's own download (written to F:\ROSE Studio\ROSE-Android-New, versionCode 37).
 - Dec 7 2026: WorkspacePage back — a page opened straight from a Settings bar (subpage) goes back to Settings, not the old 19-bar BUSINESS list; a page opened inside it goes back to that page first (phone; PC split unchanged).
+
+## Dec 7 2026 08:22 — MY ROSE SHOP + MY WEBSITE bars (owner OK, rose_menu_four_main_bars_closed) 🔒
+- Main bars (phone): 01 ROSE · 02 MY ROSE SHOP · 03 MY WEBSITE · 04 SUPPORT (PC adds PC after ROSE). Replaces the one BUSINESS bar and its old 19-bar non-shop list.
+- MY ROSE SHOP: shop admin · WHAT ROSE KNOWS (small line "from the shop · synced N min ago · ↻ sync", SiteSyncLine compact — green box gone) · PAGE INBOX · TEAM LIVE · TEAM IDEAS. No shop: OPEN MY SHOP only.
+- MY WEBSITE (own other website, own bar): shop owners CONNECT MY WEBSITE only; no shop: CONNECT MY WEBSITE · WHAT ROSE KNOWS (7) · ORDERS & CUSTOMERS (6) · FACEBOOK · ADS · PAGE INBOX · TEAM LIVE · TEAM IDEAS. Domain · DNS removed (shop admin only). No button twice.
+- Inside bars are the same size as the main bars (RoseNav rows). Files: PcMenu.tsx (buildMenuTree), RoseNav.tsx (title, noteNode, SUB), SiteSyncLine.tsx (compact), App.tsx, roseFiles/businessMenu.ts.
