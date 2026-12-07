@@ -297,3 +297,9 @@ C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO 
 - Dec 7: test files left on PC: Documents\ROSE Test (drag-test.txt, Inside), Documents\counting_1_to_10.txt and a few Notepad tabs — owner deletes if he wants (ROSE never deletes).
 - Dec 7 16:35: Vercel daily deploy limit hit (Hobby, "retry in 24 hours"). Commits c1e3cc8 (shops-sitemap never empty) + 51014ee (shop tracking file + live check) are pushed but NOT live yet — they go live with the next deploy after the limit resets (Dec 8 ~16:30). Then: resubmit https://www.myrosebd.com/shops-sitemap.xml in Search Console and test "আমার পিক্সেল ঠিক আছে কিনা দেখো". Branch pushes (windows-build, guide-voice-*) also use deploys.
 - Dec 7 18:35: Play Store kit complete in F:\ROSE Studio\Play Store (and docs/play-store): videos, YouTube links, listing, icon, feature graphic, 6 screenshots. Left for the owner: identity check, Data safety, Content rating, 12 testers/14 days, signed AAB.
+
+## INBOX (decided Dec 7, NOT built — mockup first, build after OK)
+- One INBOX page: business WhatsApp number (WhatsApp Business app / later Cloud API), Facebook Page messages (Business Suite / later Graph API), website email (forwarding to shop@inbox.myrosebd.com). No SMS, nothing personal.
+- Business users only (shop / Business plan / converted to Business).
+- Each business admin sees only its own inbox (store admin + ROSE MY ROSE SHOP, same page); owner's admin panel sees all businesses.
+- Users: 3 buttons CONNECT FACEBOOK PAGE / CONNECT WHATSAPP / CONNECT EMAIL. Public use after Meta verification + App Review; before that only his own Page/number for testing.
