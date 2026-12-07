@@ -676,6 +676,9 @@ export default function App() {
   useEffect(() => {
     const uid = session?.user?.id;
     if (!uid || !profileLoaded || isAdmin || isProfilePremium(profile) || openAfterLogin === 'store' || wantsRose()) return;
+    // Dec 7 2026 16:29 (owner: APK + Gmail login opened the WEBSITE ADMIN plan page first): in the ROSE Android app a
+    // login always opens ROSE's home; the website admin opens only from its own bar. LOCKED.
+    if (typeof window !== 'undefined' && typeof (window as unknown as { TiyaNative?: { run?: unknown } }).TiyaNative?.run === 'function') return;
     try {
       if (window.sessionStorage.getItem('rose_site_landing')) return;
       window.sessionStorage.setItem('rose_site_landing', '1');

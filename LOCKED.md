@@ -721,3 +721,6 @@ Each feature lives in its own file, so changing one never breaks another.
 - src/utils/roseFiles/shopTracking.ts (brain file 'shop-tracking'): why Pixel/GA4/TikTok/Search Console, where to get each ID, where to put it (shop admin › PIXELS), safety, and the team roadmap — ROSE leads, MIRA guides step by step, ARIN checks orders were sent, ZAYAN writes ad texts, NAIRA checks before "done".
 - src/lib/trackingCheck.ts: "আমার পিক্সেল ঠিক আছে কিনা দেখো" → reads the owner's own shop pixels + store_tracking_status and answers ✅/❌ with the next step (typed chat in clientApi, voice in usePremiumVoice, say-only). Never reads tokens back.
 - api/shops-sitemap.js: only *.myrosebd.com shops (custom domains have their own store-sitemap) and never empty (gallery /demos/ always listed).
+
+## Dec 7 2026 16:30 — Android login opens ROSE home (LOCKED)
+- App.tsx: the "website-only Gmail lands in WEBSITE ADMIN" rule (Dec 1) no longer runs inside the ROSE Android app; there a login always opens ROSE's home. The web browser keeps the Dec 1 rule.
