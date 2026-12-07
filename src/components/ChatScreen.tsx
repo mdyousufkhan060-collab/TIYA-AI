@@ -476,7 +476,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           </button>
           <button
             type="submit"
-            disabled={!input.trim() || isSending}
+            disabled={!input.trim() || (isSending && !/^\s*(থামো|থামাও|থাম|stop)\s*$/i.test(input))}
             aria-label="Send message"
             className={pcMode
               ? 'flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pink-500 to-fuchsia-600 text-white shadow-[0_0_18px_rgba(236,72,153,0.6)] disabled:opacity-50 active:scale-95'
