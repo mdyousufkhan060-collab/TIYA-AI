@@ -24,7 +24,7 @@ const PC_WORD = /পিসি|কম্পিউটার|ল্যাপটপ|
 const JOB = /ইনস্টল|ইন্সটল|install|প্রিন্ট|print|লক কর|লক দাও|\block\b|স্লিপ|\bsleep\b|ব্রাইটনেস|brightness|উজ্জ্বল|স্ক্রিনের আলো|ব্যাটারি|battery|চার্জ কত|চার্জ আছে|ব্লুটুথ|bluetooth|ওয়াই ?ফাই|wi-?fi|ট্যাব|tab|জানালা|উইন্ডো|window|ডেস্কটপ দেখাও|ফাইল|file|সেভ|save|নোট বানাও|ফোল্ডার বানাও|ফেসবুক|facebook|ইনস্টাগ্রাম|instagram|টিকটক|tiktok|রিল|reels|সাটডাউন|শাটডাউন|খোল|খুল|ওপেন|open|বন্ধ কর|আওয়াজ|ভলিউম|volume|মিউট|mute|স্ক্রিনশট|screenshot|লেখো|লিখে দাও|লিখো|টাইপ|type|পরের গান|আগের গান|গান চালাও|শাটডাউন|shutdown|রিস্টার্ট|restart|ফোল্ডার|folder|ক্রোম|chrome|নোটপ্যাড|notepad|সেটিংস|settings|ইউটিউব|youtube|খোঁজো|খুঁজে দাও|search|ওয়াজ|ওয়াজ|গজল|নাশিদ|তেলাওয়াত|ভিডিও|ভিডিও|ছাড়ো|ছাড়ো|চালাও|বাজাও/i;
 // Dec 7 2026 (owner test: "ক্লিপবোর্ডে কপি করো" went to the chat): the 1.7.0 jobs — clipboard, right-click, hover, drag,
 // reading the screen — always go to the PC agent (see → think → act), never the one-step path
-const LOOK_JOB = /ক্লিপবোর্ড|clipboard|কপি কর|কপি করা|\bcopy\b|পেস্ট|\bpaste\b|রাইট ?ক্লিক|right[- ]?click|হোভার|\bhover\b|মাউস রাখ|টেনে|ড্র্যাগ|\bdrag\b|(স্ক্রিন|screen|পর্দা)\S*.{0,30}(পড়|read|কী লেখা|কি লেখা)/i;
+const LOOK_JOB = /ক্লিপবোর্ড|clipboard|কপি কর|কপি করা|\bcopy\b|পেস্ট|\bpaste\b|রাইট ?ক্লিক|right[- ]?click|হোভার|\bhover\b|মাউস রাখ|টেনে|ড্র্যাগ|\bdrag\b|(স্ক্রিন|screen|পর্দা)\S*.{0,30}(প\u09dc|প\u09a1\u09bc|read|কী লেখা|কি লেখা)/i;
 const NOT_PC = /ফোনে|মোবাইলে|কল দাও|কল কর|মেসেজ পাঠা|এসএমএস|রোজের|রোজ অ্যাপ|এই অ্যাপের|অ্যাপের সেটিং|rose app|rose settings/i;
 const MULTI = /(খুলে|খোলার পর|ওপেন করে|open .* and|তারপর|এরপর|then)/i;
 
@@ -181,11 +181,11 @@ async function routePcInner(message: string): Promise<string | null> {
     }
     // Dec 7 2026 (owner test): the clipboard the fast way — one step, no screen reading
     const clipText = (m.match(/[:：]\s*([\s\S]+)$/) || m.match(/["“'‘]([^"”'’]+)["”'’]/) || [])[1];
-    if (/ক্লিপবোর্ড|clipboard|কপি কর/i.test(m) && clipText && !/পড়|পড়|দেখাও|read/i.test(m.replace(clipText, ''))) {
+    if (/ক্লিপবোর্ড|clipboard|কপি কর/i.test(m) && clipText && !/প\u09dc|প\u09a1\u09bc|দেখাও|read/i.test(m.replace(clipText, ''))) {
       const r = await pcStep('set_clipboard', { text: clipText.trim() });
       return r?.status === 'done' ? `পিসির ক্লিপবোর্ডে রেখেছি: "${clipText.trim().slice(0, 80)}" — এখন যেকোনো জায়গায় Ctrl+V দিলে বসবে ✅` : `পিসিতে কাজটা হয়নি: ${r?.text || 'আবার বলুন'}`;
     }
-    if (/(কপি করা|ক্লিপবোর্ড|clipboard|copied).{0,30}(পড়|পড়|দেখাও|কী আছে|কি আছে|বলো|read|show)/i.test(m)) {
+    if (/(কপি করা|ক্লিপবোর্ড|clipboard|copied).{0,30}(প\u09dc|প\u09a1\u09bc|দেখাও|কী আছে|কি আছে|বলো|read|show)/i.test(m)) {
       const r = await pcStep('get_clipboard', {});
       const t = String(r?.result?.text || '').trim();
       if (r?.status !== 'done') return /unknown|জানে না/i.test(String(r?.text || '')) ? 'এই কাজটা পিসির ROSE-এর নতুন আপডেট (Microsoft Store, 1.7.0.0) এলে চালু হবে।' : `পিসিতে কাজটা হয়নি: ${r?.text || 'আবার বলুন'}`;
