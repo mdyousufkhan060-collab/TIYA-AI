@@ -52,7 +52,7 @@ DELETE ACCOUNT URL (Data safety): https://www.myrosebd.com/delete-account.html
 
 GRAPHICS (this folder)
 - App icon: app_icon_512.png (512x512 PNG)
-- Feature graphic: F:\ROSE Studio\rose-feature-graphic-1024x500.png
+- Feature graphic: feature_graphic_1024x500.png (this folder)
 - Phone screenshots (1080x1920, upload in this order): screenshot_1.png … screenshot_6.png
 
 APP ACCESS (for Google reviewers) — App content › App access › "All or some functionality is restricted"
@@ -60,11 +60,11 @@ Text: "Sign in with any Google account (Continue with Google). Choose Personal, 
 (If Google asks for a fixed login, make a test Gmail for reviewers — the owner creates it himself; never put a real password in chat.)
 
 ACCESSIBILITY API DECLARATION — App content › Sensitive permissions and APIs › Accessibility API
-- Video links: YouTube (Unlisted) of 1_permissions_setup.mp4 and 2_rose_access_in_use_and_turn_off.mp4
+- Video links: https://youtube.com/shorts/cswF_lse32Q (video 1) · https://youtube.com/shorts/BiUwWKYg0Sk (video 2)
 - Purpose text: "ROSE Access lets the user control the phone by voice: when the user asks, ROSE opens an app, plays a song on YouTube, searches, scrolls and reads the words on the screen to answer. It runs only on the user's request, skips banking/password/payment apps, never collects or shares screen content, and calls/messages/payments always wait for the user's YES. The user can turn it off at any time."
 
 STILL TO DO BY THE OWNER (only he can)
-1. Upload the 2 videos to YouTube as Unlisted (titles/descriptions given in chat).
+1. ✅ Videos are on YouTube (links above). Make sure they are Unlisted or Public, not Private.
 2. Identity verification in Play Console.
 3. Data safety form and Content rating questionnaire (answer from what ROSE really collects; Claude can draft answers on request).
 4. Closed testing with 12 testers for 14 days (Personal developer account rule — check in Play Console).
