@@ -731,3 +731,7 @@ Each feature lives in its own file, so changing one never breaks another.
 ## Dec 7 2026 17:00 — NEW VIDEO AD on a Page video (LOCKED, owner OK mockup "rose_new_video_ad_page_video_mockup")
 - NewVideoAd.tsx: GALLERY / COMPUTER removed; a list of videos already posted on the connected Page (page_videos, read from Facebook, nothing stored), newest pre-selected; page picker when there are several. Link / ZAYAN text hidden for a post ad. Voice "একটা অ্যাড চালাও" now picks the Page's newest video.
 - fb-ad-create (deployed v3): page_videos; plan.post_id → creative object_story_id; ENGAGEMENT / THRUPLAY / ON_VIDEO; default 1 USD (130 Tk) a day; all PAUSED; ad_start only with YES.
+
+## Dec 7 2026 17:15 — Battery ALLOW opens ROSE's App info (LOCKED)
+- AboutLookPhonePages.tsx: Battery ALLOW / turn off → open_app_info (ROSE 38+), notice "Battery › Unrestricted". The Android battery list did not show ROSE on Infinix XOS.
+- RoseBridge.kt on the PC (F:\ROSE Studio\ROSE-Android-New): battery_unrestricted → App info too (in ROSE 39).

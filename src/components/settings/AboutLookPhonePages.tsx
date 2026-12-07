@@ -383,6 +383,18 @@ export const PhoneControlPage: React.FC<PhoneControlPageProps> = ({
       return;
     }
 
+    // Dec 7 2026 (owner, Infinix: the Battery list did not show ROSE): ROSE's own App info opens (ROSE 38+), where
+    // Battery › Unrestricted / Allow background activity is always there. LOCKED.
+    if (id === 'battery_unrestricted' && hasNativeBridge && window.TiyaNative) {
+      try {
+        const raw = await window.TiyaNative.run(JSON.stringify({ action: 'open_app_info' }));
+        const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        if (!(parsed?.via === 'unsupported' || /নেই|not (yet )?(supported|available)/i.test(String(parsed?.message || '')))) {
+          setNotice('ROSE-এর App info খুলেছে: Battery (বা App battery usage) › Unrestricted / Allow background activity চালু করুন, তারপর ফিরে আসুন।');
+          return;
+        }
+      } catch { /* older app: the old way below */ }
+    }
     if (hasNativeBridge && window.TiyaNative) {
       try {
         const raw = await window.TiyaNative.run(
@@ -428,7 +440,7 @@ export const PhoneControlPage: React.FC<PhoneControlPageProps> = ({
       return (typeof raw === 'string' ? JSON.parse(raw) : raw) as { success?: boolean; via?: string; message?: string } | null;
     };
     try {
-      if (id === 'microphone' || id === 'camera' || id === 'contacts') {
+      if (id === 'microphone' || id === 'camera' || id === 'contacts' || id === 'battery_unrestricted') {
         const r = await run({ action: 'open_app_info' });
         if (r?.via === 'unsupported' || /নেই|not (yet )?(supported|available)/i.test(String(r?.message || ''))) {
           setNotice(`ফোনের Settings › Apps › ROSE › Permissions › ${label} › Don't allow।`);
