@@ -33,3 +33,10 @@ YOUTUBE LINKS (uploaded 7 Dec 2026 by the owner) — put these in Play Console �
 1. https://youtube.com/shorts/2nWynxR163Y   (video 1: disclosure + consent — clean re-upload, Gmail list blurred)
 2. https://youtube.com/shorts/cswF_lse32Q   (video 2: in use + how to turn off, 1:16)
 Check: both must be Unlisted or Public (not Private) so Google's reviewers can open them.
+
+STATUS (Dec 7, 19:20)
+- Video 1 (2nWynxR163Y, 1:27): checked frame by frame. Gmail list covered by the rose logo;
+  ROSE Access disclosure (NOT NOW / AGREE) at ~0:21; Settings > Accessibility > ROSE shown. OK.
+  Small risk: top account line "Tazu MART BD" + its Gmail still visible above the logo (0:03-0:07).
+- Video 2 (cswF_lse32Q, 1:16): link OK.
+- Clean copies (Gmail list blurred by Claude): 1_permissions_setup_CLEAN.mp4, 2_rose_access_in_use_and_turn_off_CLEAN.mp4
