@@ -750,3 +750,14 @@ Each feature lives in its own file, so changing one never breaks another.
 - Memory list itself stays the existing ROSE BRAIN in CHATS & MEMORY (no new bar). Windows element list (read_screen) was already there (Dec 2).
 - ROSE file: roseFiles/myRecipes.ts (my-recipes).
 - Dec 7 2026 21:15 (owner: "চোখ দিয়ে দেখে নিখুঁতভাবে"): pcVision.ts — clickByLooking tries SET-OF-MARKS first (read_screen boxes "r" drawn as numbered marks on the peek picture, AI picks a number, UIA click; YES-buttons never pressed another way), then locate() = look + ZOOM-IN second look (640×400 around the first answer). helper.rs read_screen returns "r": [left, top, w, h] (needs ROSE.exe 1.7.2; version bumped).
+
+## Dec 7 2026 22:24 — ORDERS v2 + ORDER SHIELD 08 + shop speed (owner OK, orders_mockup_v2) — LOCKED
+- OrdersBoard.tsx: date cards (TODAY · YESTERDAY · 2 DAYS · 7 DAYS · 30 DAYS · ALL · FROM–TO with counts), SELECT ALL <day>,
+  🖨 PRINT ▾ (INVOICE / STICKER / both = each order's invoice then its sticker, storePrint 'both'), 🚚 COURIER ▾ (list opens
+  under it; old bottom SEND bar moved here). Everything inside an order (status buttons, INVOICE, STICKER, EDIT, DELETE),
+  INCOMPLETE, WA badges, CSV, COURIER STATUS, new-order alert: unchanged.
+- OrderRiskLine.tsx: 📦 courier record (shield-lookup: Steadfast + ROSE shops, cached 12 h/phone, new/confirmed/packed only)
+  and 🌐 IP with numbers in 24 h + ⛔ BLOCK (7 days). RPC shield_order_info, shield_block_ip.
+- ORDER SHIELD bar 08 ONE IP, MANY NUMBERS (ip_ids 4, ip_auto, ip_days 7, ip_voice); _shield_score rule 2b; blocks with
+  `until` end by themselves; store_shield_alerts + useShieldVoice.ts (ROSE says it); shop_control risky_ips / block_ip (YES).
+- Speed: vercel.json cache headers (/brand, /agents 7 days; /demos/*.js 5 min + stale 1 day); demo card photos 420 px.

@@ -101,6 +101,7 @@ import { catchReplyMode, getReplyMode, replyModeLine, setReplyMode } from './lib
 import { speakText } from './lib/feedback';
 import { useOwnerAlerts } from './hooks/useOwnerAlerts';
 import { useInboxVoice } from './hooks/useInboxVoice';
+import { useShieldVoice } from './hooks/useShieldVoice';
 import { MyAccountPage } from './components/settings/MyAccountPage';
 import {
   AboutGuidePage,
@@ -769,6 +770,8 @@ export default function App() {
   useOwnerAlerts({ userId: session?.user?.id, voiceName: settings.voiceName, apiKey: settings.apiKey, busy: () => voiceStateRef.current !== 'idle' });
   // Dec 7 2026 (owner OK): INBOX — phone queue sync + ROSE says new WhatsApp / Page / e-mail messages (Business users only)
   useInboxVoice({ userId: session?.user?.id, voiceName: settings.voiceName, apiKey: settings.apiKey, busy: () => voiceStateRef.current !== 'idle' });
+  // Dec 7 2026 22:24 (owner OK): ORDER SHIELD 08 — ROSE says when many numbers ordered from one IP (useShieldVoice.ts)
+  useShieldVoice({ userId: session?.user?.id, voiceName: settings.voiceName, apiKey: settings.apiKey, busy: () => voiceStateRef.current !== 'idle' });
   // LOCKED (owner, Nov 30 2026): REPLY STYLE "শুধু ভয়েস" — a typed chat answer is SAID aloud (its words are hidden in the
   // chat). Only new answers, never old ones; never over a running voice talk (replyMode.ts).
   const spokenUpToRef = useRef<string | null>(null);

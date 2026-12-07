@@ -1,6 +1,6 @@
 /* LOCKED (owner, Nov 28 2026): 12 demo designs. Do not change unless the owner asks.
    ROSE Store Builder: demo store data. Photos: Unsplash (free under the Unsplash License). */
-window.ROSE_IMG = function (id, w) { if (/^https?:/.test(String(id || ''))) return id; /* Dec 5 2026: full photo links (tour demo) */ return 'https://images.unsplash.com/' + id + '?auto=format&fit=crop&q=70&w=' + (w || 600); };
+window.ROSE_IMG = function (id, w) { if (/^https?:/.test(String(id || ''))) return id; /* Dec 5 2026: full photo links (tour demo) */ return 'https://images.unsplash.com/' + id + '?auto=format&fit=crop&q=70&w=' + (w || 420); }; /* Dec 7 2026 (owner: faster shops): cards 420 px (was 600), big photos ask 900 themselves */
 window.ROSE_STORES = {
   foodbazaar: {
     name: 'FoodBazaar', tagline: 'Fresh Food, Better Life', logo: '🍽️', type: 'Food delivery',

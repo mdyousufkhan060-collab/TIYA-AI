@@ -1187,7 +1187,7 @@ const OrdersTab: React.FC<{ store: Store; readOnly?: boolean; canDelete?: boolea
     if (err) return setMsg(String(err));
     setMsg(`Booked with Steadfast · tracking ${(data as any).tracking}`); void load();
   };
-  const print = (kind: 'sticker' | 'invoice', list: Order[]) => { const e = printOrders(kind, list, ps, store); if (e) setMsg(e); };
+  const print = (kind: 'sticker' | 'invoice' | 'both', list: Order[]) => { const e = printOrders(kind, list, ps, store); if (e) setMsg(e); };
 
   if (loading) return <p className="text-xs text-slate-400">Loading…</p>;
   const today = orders.filter((o) => new Date(o.created_at).toDateString() === new Date().toDateString());

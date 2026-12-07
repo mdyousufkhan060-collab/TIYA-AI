@@ -6,6 +6,7 @@
  *   set_price · set_stock (product by name) · publish (website on / off)
  * Every change needs the owner's YES first: without confirmed=true nothing changes and ROSE is told to ask.
  * Only the signed-in owner's own shop (RLS). Own file; clientApi / usePremiumVoice only pass it on.
+ * Dec 7 2026 22:24 (owner OK): risky_ips (IPs with many numbers today) · block_ip (7 days, asks YES first) — ORDER SHIELD 08.
  */
 import { supabase } from './supabase';
 
@@ -13,16 +14,17 @@ export function buildShopTool(): Record<string, unknown> {
   return {
     name: 'shop_control',
     description:
-      'The owner\'s own shop WEBSITE (myrosebd.com shop): read its numbers and run it. Use when he asks about his shop/website sales, orders, customers, stock ("আজ কত বিক্রি হলো", "নতুন অর্ডার কয়টা", "স্টক কত"), or asks to confirm/ship/cancel an order, change a product price or stock, or turn the website on/off. For ANY change: first tell him exactly what will change and ask; call with confirmed=true only after he clearly says yes.',
+      'The owner\'s own shop WEBSITE (myrosebd.com shop): read its numbers and run it. Use when he asks about his shop/website sales, orders, customers, stock ("আজ কত বিক্রি হলো", "নতুন অর্ডার কয়টা", "স্টক কত"), or asks to confirm/ship/cancel an order, change a product price or stock, or turn the website on/off, or block an IP that sent orders from many numbers ("IP ব্লক করো" after ROSE warned him: call risky_ips, then block_ip). For ANY change: first tell him exactly what will change and ask; call with confirmed=true only after he clearly says yes.',
     parameters: {
       type: 'OBJECT',
       properties: {
-        action: { type: 'STRING', description: 'summary, products (count, out of stock, best sellers), list_orders, set_order_status, set_price, set_stock or publish' },
+        action: { type: 'STRING', description: 'summary, products (count, out of stock, best sellers), list_orders, set_order_status, set_price, set_stock, publish, risky_ips or block_ip' },
         days: { type: 'NUMBER', description: 'For summary: 1 (today), 7, 30 or 90. Default 1' },
         status: { type: 'STRING', description: 'For list_orders: new, confirmed, packed, shipped, delivered, cancelled, returned, pending (= not delivered yet) or all. For set_order_status: the new status' },
         order_no: { type: 'NUMBER', description: 'For set_order_status: the order number, e.g. 1045. Use 0 with status confirmed to confirm ALL new orders' },
         product: { type: 'STRING', description: 'For set_price / set_stock: product name in his words' },
         value: { type: 'NUMBER', description: 'For set_price: new price in Taka. For set_stock: new stock count' },
+        ip: { type: 'STRING', description: 'For block_ip: the IP from risky_ips. Empty = the riskiest IP today' },
         on: { type: 'BOOLEAN', description: 'For publish: true = website on, false = off' },
         confirmed: { type: 'BOOLEAN', description: 'true ONLY after the owner said yes to this exact change' },
       },
@@ -131,6 +133,19 @@ export async function runShopTool(args: any): Promise<Record<string, unknown>> {
       if (args?.confirmed !== true) return ask(on ? 'ওয়েবসাইট চালু' : 'ওয়েবসাইট বন্ধ (কাস্টমার আর দেখতে পাবে না)');
       const { error } = await supabase.from('stores').update({ published: on, updated_at: new Date().toISOString() }).eq('id', shop.id);
       return error ? { ok: false, error: error.message } : { ok: true, done: on ? 'website is on' : 'website is off' };
+    }
+    // Dec 7 2026 22:24 (owner OK): ORDER SHIELD 08 ONE IP, MANY NUMBERS
+    if (act === 'risky_ips' || act === 'block_ip') {
+      const { data: ips, error } = await supabase.rpc('shield_risky_ips', { p_store: shop.id });
+      if (error) return { ok: false, error: error.message };
+      const list = (ips as Array<{ ip: string; numbers: number; tries: number; blocked: boolean }>) || [];
+      if (act === 'risky_ips') return { ok: true, ips: list, instruction: list.length ? 'Say in one short Bengali line how many numbers came from the top IP and whether it is blocked. Do not read the full IP aloud unless asked.' : 'Say: আজ কোনো IP থেকে অনেক নম্বরে অর্ডার আসেনি।' };
+      const ip = String(args?.ip || '').trim() || list.find((x) => !x.blocked)?.ip || '';
+      if (!ip) return { ok: false, instruction: 'Say: এখন ব্লক করার মতো কোনো IP নেই।' };
+      const row = list.find((x) => x.ip === ip);
+      if (args?.confirmed !== true) return ask(`যে IP থেকে ${row?.numbers ?? 'অনেকগুলো'}টা নম্বরে অর্ডার এসেছে, সেটা ৭ দিনের জন্য ব্লক`);
+      const { error: e2 } = await supabase.rpc('shield_block_ip', { p_store: shop.id, p_ip: ip, p_days: 7 });
+      return e2 ? { ok: false, error: e2.message } : { ok: true, done: 'IP blocked for 7 days (ORDER SHIELD › BLOCK LIST)' };
     }
     return { ok: false, instruction: 'Unknown shop action.' };
   } catch (e) {

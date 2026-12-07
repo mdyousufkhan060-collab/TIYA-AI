@@ -315,3 +315,10 @@ C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO 
 - Test after deploy: PC job twice ("Chrome-এ YouTube খুলে … চালাও") → PC › MY RECIPES shows it; TEACH NEW; RUN; phone job in the APK → PHONE CONTROL › MY RECIPES.
 - Later (needs PC app work): TEACH by watching (record his own mouse/keys) — not built.
 - Dec 7 21:15 EYES upgrade: zoom-in second look is web-side (live with the deploy). Numbered marks need ROSE.exe 1.7.2 (helper.rs "r" boxes; version bumped in tauri.conf + Cargo) → build windows-build + Partner Center submit only after owner's YES (1.7.1.0 still in certification). Later ideas not built: OmniParser V2 (needs Python/GPU on the PC), several monitors (peek takes the main screen only).
+
+## ORDERS v2 + ORDER SHIELD 08 + speed (owner OK Dec 7 22:24) — BUILT, web part waits for the Vercel reset
+- [x] DB live now: rule 2b ONE IP, MANY NUMBERS (tested in a rolled-back run: 5th number from one IP → blocked 7 days + alert)
+- [ ] After deploy test: date cards, SELECT ALL TODAY → COURIER → Steadfast, PRINT both (invoice then sticker), courier
+      record chips, IP chip + BLOCK, Shield bar 08 save, ROSE voice alert, "IP ব্লক করো" by voice
+- [ ] Pathao courier record: Pathao gives it only with the merchant login (not the API key) — later, if owner wants
+- [ ] Bigger speed step later (only with OK): move store.html's 210 KB inline script into a cached file

@@ -4,16 +4,22 @@
  * Top: Orders + ＋ (new order) · date filter ALL / TODAY / YESTERDAY / 7 DAYS / 30 DAYS / 📅 a day · status filter · search.
  * SELECT ALL + a tick on every order. Each order: no, 🌐 Online / ✍ Admin, payment, total; small product picture on the
  * left with the address beside it (⚠ when the address is too short); status + 📅 date · 🕑 time + ✏ EDIT.
- * Bottom: 🚚 SEND SELECTED / 🚚 SEND ALL READY → choose one of the shop's couriers (courier_status). Steadfast books by
+ * (Dec 7: moved to the top as 🚚 COURIER ▾) SEND SELECTED → choose one of the shop's couriers (courier_status). Steadfast books by
  * itself (store-courier); other couriers are marked SHIPPED and booked in their own panel. Same in every shop admin.
  * Own file; OrdersTab (StorePanel.tsx) passes the data and the edit / status / print actions.
  * Dec 3 2026 5:08 PM (owner: ad orders from the website must be handled fast, PC first): the list updates by itself
  * (realtime), a new order rings a chime + a computer notification + a NEW ORDER line; selected orders get CONFIRM /
  * PACKED / CANCEL at once; ⬇ CSV downloads the list (Excel). Stock goes down per order and back on cancel (database).
+ * Dec 7 2026 22:24 (owner OK, orders_mockup_v2): date CARDS in one row (TODAY · YESTERDAY · 2 DAYS · 7 DAYS · 30 DAYS ·
+ * ALL · FROM–TO, each with its count); SELECT ALL <day>; 🖨 PRINT ▾ (INVOICE / STICKER / both — each order's invoice then
+ * its sticker) and 🚚 COURIER ▾ (the courier list opens right under it, one courier, SEND ALL) at the top — the old
+ * bottom SEND bar moved here, nothing else removed. Each order shows its courier record (OrderRiskLine.tsx) and IP.
+ * Everything inside an order (status buttons, INVOICE, STICKER, EDIT, DELETE) is unchanged. LOCKED.
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { Loader2, Plus } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { OrderRiskLine, useOrderRisk } from './OrderRiskLine';
 
 const WA_BADGE: Record<string, [string, string]> = {
   queued: ['💬 WA waiting', 'bg-slate-200 text-slate-700'], sending: ['💬 WA sending', 'bg-slate-200 text-slate-700'],
@@ -75,7 +81,7 @@ const ready = (o: BoardOrder) => /^01[3-9]\d{8}$/.test(o.phone) && String(o.addr
 export const OrdersBoard: React.FC<{
   storeId: string; orders: BoardOrder[]; readOnly: boolean; msg: string; canDelete?: boolean;
   onAdd: () => void; onEdit: (o: BoardOrder) => void; onStatus: (o: BoardOrder, s: string) => void | Promise<void>;
-  onPrint: (kind: 'sticker' | 'invoice', list: BoardOrder[]) => void; onReload: () => void;
+  onPrint: (kind: 'sticker' | 'invoice' | 'both', list: BoardOrder[]) => void; onReload: () => void;
 }> = ({ storeId, orders, readOnly, msg, canDelete = false, onAdd, onEdit, onStatus, onPrint, onReload }) => {
   // Dec 4 2026 16:01 (owner OK, order_delete_demo): 🗑 DELETE beside ✎ EDIT — owner only, asks first, cannot be undone
   const [askDel, setAskDel] = useState<BoardOrder | null>(null);
@@ -93,6 +99,10 @@ export const OrdersBoard: React.FC<{
   };
   const [when, setWhen] = useState('all');
   const [day, setDay] = useState('');
+  const [dayTo, setDayTo] = useState('');
+  const [drop, setDrop] = useState<'' | 'print'>('');
+  const [pInv, setPInv] = useState(true);
+  const [pStk, setPStk] = useState(true);
   const [status, setStatus] = useState('all');
   const [find, setFind] = useState('');
   const [sel, setSel] = useState<Set<string>>(new Set());
@@ -175,15 +185,19 @@ export const OrdersBoard: React.FC<{
     const t = new Date(o.created_at).getTime();
     if (when === 'today') return t >= dayStart(0);
     if (when === 'yesterday') return t >= dayStart(1) && t < dayStart(0);
+    if (when === '2') return t >= dayStart(1);
     if (when === '7') return t >= dayStart(6);
     if (when === '30') return t >= dayStart(29);
     if (when === 'day' && day) return o.created_at.slice(0, 10) === day || new Date(o.created_at).toLocaleDateString('en-CA') === day;
+    if (when === 'range' && day) { const d = new Date(o.created_at).toLocaleDateString('en-CA'); return d >= day && d <= (dayTo || day); }
     return true;
   };
-  const byWhen = useMemo(() => orders.filter(inWhen), [orders, when, day]); // eslint-disable-line react-hooks/exhaustive-deps
+  const byWhen = useMemo(() => orders.filter(inWhen), [orders, when, day, dayTo]); // eslint-disable-line react-hooks/exhaustive-deps
   const ft = find.trim().toLowerCase();
   const list = byWhen.filter((o) => (status === 'all' || o.status === status) && (!ft || `${o.order_no} ${o.customer_name} ${o.phone}`.toLowerCase().includes(ft)));
-  const count = (w: string) => orders.filter((o) => { const t = new Date(o.created_at).getTime(); return w === 'today' ? t >= dayStart(0) : w === 'yesterday' ? t >= dayStart(1) && t < dayStart(0) : true; }).length;
+  const count = (w: string) => orders.filter((o) => { const t = new Date(o.created_at).getTime(); return w === 'today' ? t >= dayStart(0) : w === 'yesterday' ? t >= dayStart(1) && t < dayStart(0) : w === '2' ? t >= dayStart(1) : w === '7' ? t >= dayStart(6) : w === '30' ? t >= dayStart(29) : true; }).length;
+  const WHEN_NAME: Record<string, string> = { today: 'TODAY', yesterday: 'YESTERDAY', '2': '2 DAYS', '7': '7 DAYS', '30': '30 DAYS', all: '', day: 'THIS DAY', range: 'THESE DAYS' };
+  const risk = useOrderRisk(storeId, orders);
   const chosen = list.filter((o) => sel.has(o.id));
   const allOn = list.length > 0 && list.every((o) => sel.has(o.id));
   const toggle = (id: string) => setSel((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
@@ -212,7 +226,7 @@ export const OrdersBoard: React.FC<{
   const timeText = (s: string) => new Date(s).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 
   return (
-    <div className="space-y-2 pb-20" data-testid="orders-board">
+    <div className="space-y-2 pb-6" data-testid="orders-board">
       {askDel && (
         <div className="fixed inset-0 z-[80] grid place-items-center bg-black/60 p-4" onClick={() => !delBusy && setAskDel(null)}>
           <div className="w-full max-w-[340px] border border-rose-500/60 bg-[#11151E] p-4" onClick={(e) => e.stopPropagation()} data-testid="order-delete-ask">
@@ -233,14 +247,24 @@ export const OrdersBoard: React.FC<{
           <button type="button" aria-label="New order" onClick={onAdd} data-testid="store-add-order" className="grid h-10 w-10 place-items-center bg-indigo-600 text-white"><Plus className="h-5 w-5" /></button>
         )}
       </div>
-      <div className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]">
-        {([['all', 'ALL'], ['today', `TODAY ${count('today')}`], ['yesterday', `YESTERDAY ${count('yesterday')}`], ['7', '7 DAYS'], ['30', '30 DAYS']] as Array<[string, string]>).map(([k, l]) => (
-          <button key={k} type="button" className={chip(when === k)} onClick={() => setWhen(k)}>{l}</button>
+      {/* Dec 7 2026 (owner OK): date cards in one row, each with its count */}
+      <div className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] lg:grid lg:grid-cols-7 lg:overflow-visible" data-testid="orders-date-cards">
+        {([['today', 'TODAY', 'আজ'], ['yesterday', 'YESTERDAY', 'গতকাল'], ['2', '2 DAYS', 'আজ + গতকাল'], ['7', '7 DAYS', 'এই সপ্তাহ'], ['30', '30 DAYS', 'এই মাস'], ['all', 'ALL', 'সব']] as Array<[string, string, string]>).map(([k, l, bn]) => (
+          <button key={k} type="button" onClick={() => { setWhen(k); setSel(new Set()); }} className={`min-w-[92px] shrink-0 border px-2.5 py-1.5 text-left ${when === k ? 'border-2 border-indigo-500 bg-indigo-500/20' : 'border-white/12 bg-[#151a26]'}`}>
+            <span className="block text-[10px] font-extrabold tracking-wider text-indigo-300">{l}</span>
+            <span className="block text-[19px] font-extrabold leading-tight text-white">{count(k).toLocaleString('en-IN')}</span>
+            <span className="block text-[10px] text-slate-400">{bn}</span>
+          </button>
         ))}
-        <label className={chip(when === 'day') + ' relative cursor-pointer'}>
-          📅 {when === 'day' && day ? new Date(day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : 'DATE'}
-          <input type="date" className="absolute inset-0 cursor-pointer opacity-0" value={day} onChange={(e) => { setDay(e.target.value); setWhen('day'); }} />
-        </label>
+        <div className={`min-w-[150px] shrink-0 border px-2.5 py-1.5 ${when === 'range' || when === 'day' ? 'border-2 border-indigo-500 bg-indigo-500/20' : 'border-white/12 bg-[#151a26]'}`}>
+          <span className="block text-[10px] font-extrabold tracking-wider text-indigo-300">📅 FROM – TO</span>
+          <span className="mt-0.5 flex items-center gap-1">
+            <input type="date" aria-label="From" className="w-full min-w-0 bg-transparent text-[11px] text-white [color-scheme:dark]" value={day} onChange={(e) => { setDay(e.target.value); if (!dayTo || dayTo < e.target.value) setDayTo(e.target.value); setWhen('range'); setSel(new Set()); }} />
+          </span>
+          <span className="flex items-center gap-1">
+            <input type="date" aria-label="To" className="w-full min-w-0 bg-transparent text-[11px] text-white [color-scheme:dark]" value={dayTo} onChange={(e) => { setDayTo(e.target.value); if (!day) setDay(e.target.value); setWhen('range'); setSel(new Set()); }} />
+          </span>
+        </div>
       </div>
       <div className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]">
         {['all', ...STATUSES].map((s) => (
@@ -275,11 +299,51 @@ export const OrdersBoard: React.FC<{
       {list.length > 0 && (
         <div className="flex items-center gap-2 border border-indigo-400/30 bg-indigo-500/10 px-3 py-2">
           <button type="button" onClick={() => setSel(allOn ? new Set() : new Set(list.map((o) => o.id)))} className="flex items-center gap-2 text-[12px] font-extrabold text-indigo-200" data-testid="orders-select-all">
-            <span className={`grid h-4 w-4 place-items-center border-2 border-indigo-600 text-[10px] text-white ${allOn ? 'bg-indigo-600' : ''}`}>{allOn ? '✓' : ''}</span> SELECT ALL
+            <span className={`grid h-4 w-4 place-items-center border-2 border-indigo-600 text-[10px] text-white ${allOn ? 'bg-indigo-600' : ''}`}>{allOn ? '✓' : ''}</span> SELECT ALL{WHEN_NAME[when] ? ` ${WHEN_NAME[when]}` : ''} ({list.length})
           </button>
-          <span className="ml-auto text-[11px] text-slate-400">{chosen.length} selected</span>
-          {chosen.length > 0 && <button type="button" onClick={() => onPrint('sticker', chosen)} className="text-[11px] font-bold text-indigo-200 underline">🏷️ STICKER</button>}
-          {chosen.length > 0 && <button type="button" onClick={() => onPrint('invoice', chosen)} className="text-[11px] font-bold text-indigo-200 underline">🧾 INVOICE</button>}
+          <span className="text-[11px] text-slate-400">{chosen.length} selected</span>
+          <span className="ml-auto" />
+          <button type="button" disabled={!chosen.length} onClick={() => setDrop(drop === 'print' ? '' : 'print')} className="bg-rose-600 px-2.5 py-1.5 text-[11.5px] font-extrabold text-white disabled:opacity-40" data-testid="orders-print-drop">🖨 PRINT ▾</button>
+          {!readOnly && <button type="button" disabled={!chosen.some(ready)} onClick={() => { setDrop(''); setSend(send ? null : chosen.filter(ready)); }} className="bg-emerald-600 px-2.5 py-1.5 text-[11.5px] font-extrabold text-white disabled:opacity-40" data-testid="send-selected">🚚 COURIER ▾</button>}
+        </div>
+      )}
+      {drop === 'print' && chosen.length > 0 && (
+        <div className="max-w-[420px] border border-rose-600 bg-[#1a1220] p-3" data-testid="orders-print-panel">
+          <p className="text-[13px] font-extrabold text-white">🖨 PRINT {chosen.length} order{chosen.length === 1 ? '' : 's'}</p>
+          {([[pInv, setPInv, '🧾 INVOICE'], [pStk, setPStk, '🏷️ COURIER STICKER']] as Array<[boolean, (v: boolean) => void, string]>).map(([on, setOn, l]) => (
+            <button key={l} type="button" onClick={() => setOn(!on)} className="flex w-full items-center gap-2 py-1.5 text-left text-[12.5px] font-bold text-white">
+              <span className={`grid h-4 w-4 place-items-center border-2 border-indigo-500 text-[10px] ${on ? 'bg-indigo-600' : ''}`}>{on ? '✓' : ''}</span>{l}
+            </button>
+          ))}
+          <p className="text-[10.5px] text-slate-400">Both ticked: each order's invoice, then its sticker, one after another.</p>
+          <button type="button" disabled={!pInv && !pStk} onClick={() => { onPrint(pInv && pStk ? 'both' : pInv ? 'invoice' : 'sticker', chosen); setDrop(''); }} className="mt-2 h-10 w-full bg-rose-600 text-[12.5px] font-extrabold text-white disabled:opacity-40" data-testid="orders-print-now">🖨 PRINT NOW</button>
+        </div>
+      )}
+      {send && (
+        <div data-testid="courier-drop">
+          <div className="w-full max-w-[420px] border border-emerald-600 bg-white text-slate-900" data-testid="courier-sheet">
+            <p className="bg-slate-900 px-4 py-3 text-[14px] font-extrabold text-white">🚚 Send {send.length} order{send.length === 1 ? '' : 's'} · {tk(send.reduce((a, o) => a + Number(o.total || 0), 0))}</p>
+            <p className="px-4 pt-2 text-[11.5px] text-slate-400">Choose a courier (your shop's couriers)</p>
+            {chosen.length > send.length && <p className="px-4 pt-1 text-[11px] font-bold text-amber-700">{chosen.length - send.length} not ready (short address, wrong phone or already sent) — left out</p>}
+            {couriers === null && <p className="px-4 py-3"><Loader2 className="h-5 w-5 animate-spin text-teal-600" /></p>}
+            {couriers?.map((c) => {
+              const [name, short, color] = COURIERS[c] || [c, c.slice(0, 2).toUpperCase(), '#475569'];
+              return (
+                <button key={c} type="button" onClick={() => setPick(c)} className="flex w-full items-center gap-3 border-b border-slate-100 px-4 py-3 text-left">
+                  <span className="grid h-9 w-9 place-items-center text-[13px] font-extrabold text-white" style={{ background: color }}>{short}</span>
+                  <span className="flex-1"><b className="block text-[13.5px]">{name}</b><span className="text-[11px] text-slate-400">{c === 'steadfast' ? 'Books by itself · tracking at once' : 'Marked SHIPPED · book it in the ' + name + ' panel'}</span></span>
+                  <span className={`h-4 w-4 rounded-full border-2 ${pick === c ? 'border-[5px] border-emerald-600' : 'border-slate-400'}`} />
+                </button>
+              );
+            })}
+            {couriers && couriers.length === 0 && <p className="px-4 py-3 text-[12.5px] text-amber-700">No courier added yet. Add one in DELIVERY & COURIER.</p>}
+            <div className="p-3">
+              <button type="button" disabled={busy || !pick} onClick={() => void doSend()} className="flex h-11 w-full items-center justify-center gap-2 bg-emerald-600 text-[13px] font-extrabold text-white disabled:opacity-50" data-testid="courier-send">
+                {busy && <Loader2 className="h-4 w-4 animate-spin" />} SEND TO {(COURIERS[pick]?.[0] || pick || 'COURIER').toUpperCase()}
+              </button>
+              <button type="button" disabled={busy} onClick={() => setSend(null)} className="mt-1 h-9 w-full text-[12px] font-bold text-slate-400">CANCEL</button>
+            </div>
+          </div>
         </div>
       )}
       {!readOnly && chosen.length > 0 && (
@@ -348,6 +412,7 @@ export const OrdersBoard: React.FC<{
                   <span className={`block ${short ? 'font-bold text-amber-600' : ''}`}>{short ? '⚠ Address short — EDIT first' : [o.address, o.upazila, o.district].filter(Boolean).join(', ')}</span>
                   <span className="block truncate text-[11px] text-slate-400">{(o.items || []).map((i) => i.name).join(', ')} · {o.area === 'outside' ? 'Outside Dhaka' : 'Inside Dhaka'}{o.tracking ? ` · 🚚 ${COURIERS[o.courier]?.[0] || o.courier} ${o.tracking}` : o.courier ? ` · 🚚 ${COURIERS[o.courier]?.[0] || o.courier}` : ''}</span>
                 </button>
+                {!readOnly && <OrderRiskLine storeId={storeId} order={o} info={risk} />}
                 <div className="mt-2 flex flex-wrap items-center justify-end gap-x-2 gap-y-1 border-t border-dashed border-white/10 pt-2">
                   <span className="px-2 py-0.5 text-[10px] font-bold text-white" style={{ background: ST_COLOR[o.status] || '#475569' }}>{o.status.toUpperCase()}</span>
                   <span className="text-[11px] text-slate-300">📅 <b className="text-white">{dateText(o.created_at)}</b> · 🕑 {timeText(o.created_at)}</span>
@@ -375,39 +440,8 @@ export const OrdersBoard: React.FC<{
         );
       })}
 
-      {!readOnly && list.length > 0 && (
-        <div className="fixed inset-x-0 bottom-[52px] z-10 flex gap-2 border-t border-white/10 bg-[#0B0E14] p-2 lg:static lg:border">
-          <button type="button" disabled={!chosen.some(ready)} onClick={() => setSend(chosen.filter(ready))} className="h-10 flex-1 bg-emerald-600 text-[12px] font-extrabold text-white disabled:opacity-40" data-testid="send-selected">🚚 SEND {chosen.filter(ready).length} SELECTED</button>
-          <button type="button" disabled={!list.some(ready)} onClick={() => setSend(list.filter(ready))} className="h-10 flex-1 bg-white text-[12px] font-extrabold text-slate-900 disabled:opacity-40" data-testid="send-all">🚚 SEND ALL READY ({list.filter(ready).length})</button>
-        </div>
-      )}
 
-      {send && (
-        <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/50 lg:items-center" onClick={() => !busy && setSend(null)}>
-          <div className="w-full max-w-[420px] bg-white text-slate-900" onClick={(e) => e.stopPropagation()} data-testid="courier-sheet">
-            <p className="bg-slate-900 px-4 py-3 text-[14px] font-extrabold text-white">🚚 Send {send.length} order{send.length === 1 ? '' : 's'} · {tk(send.reduce((a, o) => a + Number(o.total || 0), 0))}</p>
-            <p className="px-4 pt-2 text-[11.5px] text-slate-400">Choose a courier (your shop's couriers)</p>
-            {couriers === null && <p className="px-4 py-3"><Loader2 className="h-5 w-5 animate-spin text-teal-600" /></p>}
-            {couriers?.map((c) => {
-              const [name, short, color] = COURIERS[c] || [c, c.slice(0, 2).toUpperCase(), '#475569'];
-              return (
-                <button key={c} type="button" onClick={() => setPick(c)} className="flex w-full items-center gap-3 border-b border-slate-100 px-4 py-3 text-left">
-                  <span className="grid h-9 w-9 place-items-center text-[13px] font-extrabold text-white" style={{ background: color }}>{short}</span>
-                  <span className="flex-1"><b className="block text-[13.5px]">{name}</b><span className="text-[11px] text-slate-400">{c === 'steadfast' ? 'Books by itself · tracking at once' : 'Marked SHIPPED · book it in the ' + name + ' panel'}</span></span>
-                  <span className={`h-4 w-4 rounded-full border-2 ${pick === c ? 'border-[5px] border-emerald-600' : 'border-slate-400'}`} />
-                </button>
-              );
-            })}
-            {couriers && couriers.length === 0 && <p className="px-4 py-3 text-[12.5px] text-amber-700">No courier added yet. Add one in DELIVERY & COURIER.</p>}
-            <div className="p-3">
-              <button type="button" disabled={busy || !pick} onClick={() => void doSend()} className="flex h-11 w-full items-center justify-center gap-2 bg-emerald-600 text-[13px] font-extrabold text-white disabled:opacity-50" data-testid="courier-send">
-                {busy && <Loader2 className="h-4 w-4 animate-spin" />} SEND TO {(COURIERS[pick]?.[0] || pick || 'COURIER').toUpperCase()}
-              </button>
-              <button type="button" disabled={busy} onClick={() => setSend(null)} className="mt-1 h-9 w-full text-[12px] font-bold text-slate-400">CANCEL</button>
-            </div>
-          </div>
-        </div>
-      )}
+
     </div>
   );
 };

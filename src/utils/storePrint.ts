@@ -215,10 +215,17 @@ export function invoicePreviewHTML(o: PrintOrder, s: PrintSettings, st: PrintSto
   return `<div class="ivpv"><div style="zoom:${z.toFixed(3)}"><div class="ivpg" style="width:${w}mm;${h ? `height:${h}mm` : ''}">${invoiceHTML(o, s, st)}</div></div></div>`;
 }
 
-export function printPage(kind: 'sticker' | 'invoice', orders: PrintOrder[], s: PrintSettings, store: PrintStore): string {
+export function printPage(kind: 'sticker' | 'invoice' | 'both', orders: PrintOrder[], s: PrintSettings, store: PrintStore): string {
   const [w, h] = stickerSize(s);
   const inv = s.inv || 'a4';
   const [iw, ih] = invoiceDims(inv);
+  if (kind === 'both') {
+    // Dec 7 2026 22:24 (owner OK, orders_mockup_v2): INVOICE + STICKER together — for each order its invoice, then its
+    // sticker, one after another. Two page sizes in one print job (CSS named pages). A roll invoice prints 297 mm long.
+    const ipage = ih ? `${iw}mm ${ih}mm` : `${iw}mm 297mm`;
+    const body2 = orders.map((o) => `<div class="pg iv">${invoiceHTML(o, s, store)}</div><div class="pg st">${stickerHTML(o, s, store)}</div>`).join('');
+    return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Invoices + Stickers · ${esc(store.name)}</title><style>@page{size:${ipage};margin:0}@page stk{size:${w}mm ${h}mm;margin:0}@page inv{size:${ipage};margin:0}body{margin:0}.pg{page-break-after:always;break-after:page;overflow:hidden}.pg.st{page:stk}.pg.iv{page:inv}.pg:last-child{page-break-after:auto;break-after:auto}.ivc{border:0}${PRINT_CSS}</style></head><body>${body2}<script>window.onload=function(){setTimeout(function(){print()},400)}<\/script></body></html>`;
+  }
   const roll = kind === 'invoice' && !ih;
   const page = kind === 'sticker' ? `${w}mm ${h}mm` : roll ? `${iw}mm 297mm` : `${iw}mm ${ih}mm`;
   // A roll has no fixed length: measure the longest invoice and set the page to that length.
@@ -227,7 +234,7 @@ export function printPage(kind: 'sticker' | 'invoice', orders: PrintOrder[], s: 
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${kind === 'sticker' ? 'Stickers' : 'Invoices'} · ${esc(store.name)}</title><style>@page{size:${page};margin:0}body{margin:0}.pg{page-break-after:always;break-after:page;overflow:hidden}.pg:last-child{page-break-after:auto;break-after:auto}.ivc{border:0}${PRINT_CSS}</style></head><body>${body}<script>window.onload=function(){${fit}setTimeout(function(){print()},400)}<\/script></body></html>`;
 }
 
-export function printOrders(kind: 'sticker' | 'invoice', orders: PrintOrder[], s: PrintSettings, store: PrintStore): string | null {
+export function printOrders(kind: 'sticker' | 'invoice' | 'both', orders: PrintOrder[], s: PrintSettings, store: PrintStore): string | null {
   if (!orders.length) return 'No orders to print';
   const win = window.open('', '_blank');
   if (!win) return 'Allow pop-ups to print';

@@ -11,10 +11,12 @@ import { ShieldLookup } from './ShieldLookup';
  * so nothing here can be skipped from the browser.
  * Dec 2 2026 (owner OK): CHECK A CUSTOMER on top (ShieldLookup.tsx), today's numbers, then 7 numbered bars that open
  * under themselves (all closed at start). Same settings and rules as before; only the layout changed.
+ * Dec 7 2026 22:24 (owner OK, orders_mockup_v2): bar 08 ONE IP, MANY NUMBERS (limit per IP in 24 h, auto block for N days,
+ * ROSE voice alert) and the BLOCK LIST shows how long a block lasts (ROSE auto blocks end by themselves). LOCKED.
  */
 type Settings = Record<string, any>;
 type Check = { id: string; at: string; phone: string; email: string; name: string; ip: string; device: string; country: string; total: number; payment: string; risk: number; action: string; reasons: string[]; order_no: number | null; reviewed: string };
-type Block = { id: string; kind: string; value: string; reason: string; shared: boolean; added_by: string; created_at: string };
+type Block = { id: string; kind: string; value: string; reason: string; shared: boolean; added_by: string; created_at: string; until?: string | null };
 type Info = { settings: Settings; sms: { provider?: string; sender_id?: string; has_key: boolean; key_end?: string; custom_url?: string }; courier: boolean; today: Record<string, number>; boss: boolean };
 
 const box = 'rounded-xl border border-white/[0.08] bg-[#11151E] p-3';
@@ -312,7 +314,7 @@ export const OrderShieldTab: React.FC<{ store: { id: string; name: string } }> =
               <span className="w-14 shrink-0 text-[10px] font-bold text-slate-400">{b.kind === 'email' ? 'GMAIL' : b.kind.toUpperCase()}</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[12.5px] font-bold text-white">{b.value}</span>
-                <span className="block truncate text-[10.5px] text-slate-400">{b.reason || '—'}{b.shared ? ' · shared' : ''}</span>
+                <span className="block truncate text-[10.5px] text-slate-400">{b.reason || '—'}{b.shared ? ' · shared' : ''}{b.until ? ` · until ${new Date(b.until).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : ''}</span>
               </span>
               {boss && (
                 <button type="button" aria-label="Remove block" className="rounded-md bg-white/10 p-1.5 text-slate-200" onClick={() => void unblock(b.id)}>
@@ -323,6 +325,16 @@ export const OrderShieldTab: React.FC<{ store: { id: string; name: string } }> =
           ))}
           {blocks.length === 0 && <p className="py-2 text-[12px] text-slate-400">No one is blocked.</p>}
         </div>
+      </Bar>
+
+      <Bar n="08" title="ONE IP, MANY NUMBERS" sub="Many phones / Gmails from one IP" open={openBar === 'oneip'} toggle={tg('oneip')}
+        chip={<span className={`${chipCls} bg-white/10 text-slate-200`}>{(s.ip_ids ?? 4) > 0 ? `${s.ip_ids ?? 4} / 24h` : 'OFF'}</span>}>
+        <Num off={off} label="Most different numbers / Gmails from one IP in 24 hours (0 = off)" value={s.ip_ids ?? 4} set={(v) => set('ip_ids', v)} />
+        <Toggle off={off} on={s.ip_auto !== false} set={(v) => set('ip_auto', v)} label="Block that IP by itself" sub="Off = the order only gets more risk" />
+        <Num off={off} label="Block lasts (many people share one mobile IP, so not forever)" value={s.ip_days ?? 7} set={(v) => set('ip_days', v)} suffix="days" />
+        <Toggle off={off} on={s.ip_voice !== false} set={(v) => set('ip_voice', v)} label="ROSE tells you by voice" sub="Say “হ্যাঁ, ব্লক করো” to block when auto block is off" />
+        {saveBtn}
+        <p className="mt-2 text-[10.5px] text-slate-400">Blocked IPs are in 07 BLOCK LIST with the end date. Tap 🗑 to unblock.</p>
       </Bar>
     </div>
   );
