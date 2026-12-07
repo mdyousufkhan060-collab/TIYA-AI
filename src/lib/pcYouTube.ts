@@ -75,9 +75,12 @@ export function isNextSong(t: string): boolean {
 }
 
 // one song change at a time: voice, chat and ROSE's own tool can all ask at the same moment
-let nextBusyUntil = 0;
+let nextRun: Promise<{ ok: boolean; text: string }> | null = null;
+let nextDoneAt = 0;
+let nextLast: { ok: boolean; text: string } = { ok: false, text: '' };
 export async function ytNextOnce(): Promise<{ ok: boolean; text: string }> {
-  if (Date.now() < nextBusyUntil) return { ok: true, text: 'পরেরটা চালাচ্ছি।' };
-  nextBusyUntil = Date.now() + 25000;
-  try { return await ytNextHere(); } finally { nextBusyUntil = Date.now() + 3000; }
+  if (nextRun) return nextRun; // the same change already running → its own answer
+  if (Date.now() - nextDoneAt < 4000) return nextLast; // asked twice at once → one answer
+  nextRun = ytNextHere().then((r) => (r.ok || !/খোলা পাইনি/.test(r.text) ? r : { ok: false, text: 'এখন YouTube-এ কোনো গান চলছে না। কোন গান চালাব, নাম বলুন।' }));
+  try { nextLast = await nextRun; return nextLast; } finally { nextRun = null; nextDoneAt = Date.now(); }
 }

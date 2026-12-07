@@ -109,7 +109,7 @@ async function routePcInner(message: string): Promise<string | null> {
         const { ytNextOnce } = await import('./pcYouTube');
         const y = await ytNextOnce();
         void (window as unknown as { __TAURI__?: { core?: { invoke: (c: string) => Promise<unknown> } } }).__TAURI__?.core?.invoke('bubble_show').catch(() => undefined);
-        if (y.ok) return 'পরেরটা চালিয়ে দিয়েছি ✅';
+        return y.ok ? 'পরেরটা চালিয়ে দিয়েছি ✅' : y.text;
       }
     }
     if (choice && Date.now() - choice.at < 180000) {
