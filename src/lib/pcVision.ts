@@ -15,7 +15,7 @@ export async function clickByLooking(what: string, double = false): Promise<{ ok
   const pk = await pcStep('peek', { w: 1280 });
   if (!pk || pk.status !== 'done' || !pk.result?.img) return { ok: false, text: pk?.text || 'স্ক্রিন দেখা গেল না (ROSE.exe 1.5.0 লাগবে)।' };
   const { img, w, h, sw, sh, sx = 0, sy = 0 } = pk.result as { img: string; w: number; h: number; sw: number; sh: number; sx?: number; sy?: number };
-  const ask = `This is a ${w}x${h} screenshot of a Windows PC. Find: "${what}". Reply ONLY JSON {"x":<center x in this picture>,"y":<center y>} or {"none":true} if it is not visible.`;
+  const ask = `This is a screenshot of a Windows PC. Find: "${what}". Reply ONLY JSON {"x":<center x>,"y":<center y>} on a 0-1000 scale (0,0 = top-left, 1000,1000 = bottom-right of the picture), or {"none":true} if it is not visible.`;
   let ans = '';
   for (const model of (await pickChatModels(key)).slice(0, 2)) {
     try {
@@ -26,8 +26,9 @@ export async function clickByLooking(what: string, double = false): Promise<{ ok
   let j: { x?: number; y?: number; none?: boolean } | null = null;
   try { j = JSON.parse(String(ans).match(/\{[\s\S]*\}/)?.[0] || 'null'); } catch { j = null; }
   if (!j || j.none || typeof j.x !== 'number' || typeof j.y !== 'number') return { ok: false, text: `স্ক্রিনে "${what}" খুঁজে পাইনি।` };
-  const x = Math.round(sx + (j.x * sw) / w);
-  const y = Math.round(sy + (j.y * sh) / h);
+  // Dec 7 2026 (owner test: a right-click landed below the screen): Gemini gives places on a 0-1000 scale
+  const x = Math.round(sx + (Math.min(1000, Math.max(0, j.x)) * sw) / 1000);
+  const y = Math.round(sy + (Math.min(1000, Math.max(0, j.y)) * sh) / 1000);
   const r = await pcStep('click_xy', { x, y, double });
   return { ok: r?.status === 'done', text: r?.text || 'চাপা গেল না।' };
 }
@@ -56,11 +57,11 @@ export async function locate(what: string): Promise<{ x: number; y: number } | n
   const pk = await pcStep('peek', { w: 1280 });
   if (!pk || pk.status !== 'done' || !pk.result?.img) return null;
   const { img, w, h, sw, sh, sx = 0, sy = 0 } = pk.result as { img: string; w: number; h: number; sw: number; sh: number; sx?: number; sy?: number };
-  const ans = await askPicture(img, `This is a ${w}x${h} screenshot of a Windows PC. Find: "${what}". Reply ONLY JSON {"x":<center x in this picture>,"y":<center y>} or {"none":true} if it is not visible.`, 60);
+  const ans = await askPicture(img, `This is a screenshot of a Windows PC. Find: "${what}". Reply ONLY JSON {"x":<center x>,"y":<center y>} on a 0-1000 scale (0,0 = top-left, 1000,1000 = bottom-right of the picture), or {"none":true} if it is not visible.`, 60);
   let j: { x?: number; y?: number; none?: boolean } | null = null;
   try { j = JSON.parse(String(ans).match(/\{[\s\S]*\}/)?.[0] || 'null'); } catch { j = null; }
   if (!j || j.none || typeof j.x !== 'number' || typeof j.y !== 'number') return null;
-  return { x: Math.round(sx + (j.x * sw) / w), y: Math.round(sy + (j.y * sh) / h) };
+  return { x: Math.round(sx + (Math.min(1000, Math.max(0, j.x)) * sw) / 1000), y: Math.round(sy + (Math.min(1000, Math.max(0, j.y)) * sh) / 1000) };
 }
 
 /** a mouse job on a place found by looking: right-click, hover, or drag from one thing to another */
