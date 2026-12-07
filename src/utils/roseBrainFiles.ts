@@ -47,6 +47,7 @@ import { BUSINESS_MENU } from './roseFiles/businessMenu';
 import { STORE_ADMIN } from './roseFiles/storeAdmin';
 import { PC_WORK } from './roseFiles/pcWork';
 import { PC_LIKE_CLAUDE } from './roseFiles/pcLikeClaude';
+import { RESTRICTED_SETTINGS } from './roseFiles/restrictedSettings';
 import { CLEANUP_ZAYAN } from './roseFiles/cleanupZayan';
 import { CLEANUP_ARIN } from './roseFiles/cleanupArin';
 import { CLEANUP_MIRA } from './roseFiles/cleanupMira';
@@ -89,6 +90,7 @@ export function allFiles(): F[] {
     f('team-access', 'Website staff and team access', TEAM_ACCESS),
     f('meta-ads', 'Facebook & Instagram video ads: full guide and fixes', META_ADS),
     f('pc-work', 'ROSE on the PC: the 5 PC bars and what ROSE can do', PC_WORK),
+    f('restricted-settings', 'Android "Restricted setting" for ROSE Access: why and the one-time fix', RESTRICTED_SETTINGS),
     f('pc-like-claude', 'How ROSE works on the PC exactly like Claude: see, find, move the mouse, do, check, finish', PC_LIKE_CLAUDE),
     f('store-admin', 'Connect store admin: read-only API key of an own website → orders and customers come in', STORE_ADMIN),
     f('business-menu', 'Business menu: MY ROSE SHOP and MY WEBSITE bars, what ROSE takes from the shop', BUSINESS_MENU),

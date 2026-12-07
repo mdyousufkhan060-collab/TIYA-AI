@@ -493,6 +493,35 @@ export const PhoneControlPage: React.FC<PhoneControlPageProps> = ({
           </p>
         </div>
 
+        {/* 🔒 Dec 7 2026 12:35 (owner OK, rose_access_restricted_guide_mockup): Xiaomi / Realme / Vivo… block ROSE Access for an
+            APK from the website ("Restricted setting") — a 3-step guide + a button to ROSE's App info (ROSE 38: access_restricted) */}
+        {hasNativeBridge && !getPermissionStatus('tiya_accessibility').allowed &&
+          (nativeStatuses.access_restricted === 'Allowed' || (nativeStatuses.tiya_accessibility === 'Pending' && !/samsung|SM-[A-Z]/i.test(navigator.userAgent))) && (
+          <div data-testid="access-restricted-guide" className="rounded-2xl border-2 border-orange-500 bg-white p-3 text-slate-800">
+            <p className="text-[14px] font-extrabold text-orange-700">🔒 ROSE Access বন্ধ করে রেখেছে ফোন</p>
+            <p className="mt-1 text-[12.5px] leading-relaxed">ওয়েবসাইট থেকে নামানো অ্যাপে Android নিজে এই সুইচ আটকে রাখে। একবার খুলে দিলেই চলবে।</p>
+            <ol className="mt-2 space-y-1.5 text-[12.5px] leading-relaxed">
+              <li className="flex gap-2"><span className="shrink-0 rounded-md bg-orange-100 px-1.5 font-bold text-orange-700">1</span><span>নিচের বাটনে চাপুন — ROSE-এর App info খুলবে</span></li>
+              <li className="flex gap-2"><span className="shrink-0 rounded-md bg-orange-100 px-1.5 font-bold text-orange-700">2</span><span>উপরে ডান কোণে ⋮ চাপুন › <b>Allow restricted settings</b> › ফোনের PIN দিন</span></li>
+              <li className="flex gap-2"><span className="shrink-0 rounded-md bg-orange-100 px-1.5 font-bold text-orange-700">3</span><span>ROSE-এ ফিরে <b>ROSE Access › ALLOW</b> চাপুন</span></li>
+            </ol>
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  const raw = await window.TiyaNative!.run(JSON.stringify({ action: 'open_app_info' }));
+                  const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+                  if (parsed?.via === 'unsupported' || /নেই|not (yet )?(supported|available)/i.test(String(parsed?.message || ''))) setNotice('ফোনের Settings › Apps › ROSE খুলুন, তারপর ⋮ › Allow restricted settings।');
+                } catch { setNotice('ফোনের Settings › Apps › ROSE খুলুন, তারপর ⋮ › Allow restricted settings।'); }
+              }}
+              className="mt-3 h-10 w-full rounded-xl bg-orange-600 text-[12px] font-extrabold tracking-wide text-white active:scale-[0.99]"
+            >
+              OPEN ROSE APP INFO
+            </button>
+            <p className="mt-2 text-[11px] leading-relaxed text-slate-500">⋮ মেনুতে লেখাটা না পেলে আগে একবার ROSE Access চালু করার চেষ্টা করুন, তারপর আবার দেখুন।</p>
+          </div>
+        )}
+
         {[{ key: 'basic', title: 'BASIC · এক চাপে', rows: BASIC_PERMISSIONS }, { key: 'advanced', title: 'ADVANCED · দরকার হলে', rows: ADVANCED_PERMISSIONS }].map((grp) => (
           <div key={grp.key} className="space-y-1.5">
             <div className="rose-grp flex items-center gap-2 px-1">
