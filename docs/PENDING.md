@@ -305,6 +305,7 @@ C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO 
 - Users: 3 buttons CONNECT FACEBOOK PAGE / CONNECT WHATSAPP / CONNECT EMAIL. Public use after Meta verification + App Review; before that only his own Page/number for testing.
 - Built: DB (inbox_key, inbox_add_many, my_inbox_email, admin_inbox_overview), edge function inbox-email (deployed), web page + bars + admin, Android BizInbox.kt (on the PC, goes in the next APK, ROSE 39).
 - E-mail in: DONE Dec 7 — Hostinger MX inbox → inbound1 (10) / inbound2 (20).sendinblue.com; Brevo key MY ROSE BD got Webhooks Read/write (owner OK, SMS-verified by him).
-- TODO e-mail in: Brevo answers "Domain is not found or is inactive" for inbox.myrosebd.com → add inbox.myrosebd.com in Brevo › Senders, domains › Add a new domain (+ its TXT code in Hostinger), then call edge function brevo-inbound-setup again (idempotent). Afterwards owner may set Webhooks back to None.
+- DONE Dec 7 20:47: inbox.myrosebd.com added + authenticated in Brevo (TXT brevo-code + 2 DKIM CNAMEs in Hostinger); Brevo inbound webhook id 2724746 → inbox-email. Setup function switched off.
+- TEST: owner's address 0f99e1a624a6@inbox.myrosebd.com (business MY ROSE BD) → mail should land in business_messages channel email. Optional: Brevo key Webhooks back to None.
 - TODO after Meta verification + App Review: Page messages + WhatsApp Cloud API straight into the same list; reply from INBOX.
 - Test after deploy: owner's phone (ROSE 39) → WhatsApp Business message → INBOX; PC shows 3 lists side by side; Admin › Shops › All inbox.
