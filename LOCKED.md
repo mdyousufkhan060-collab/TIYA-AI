@@ -678,3 +678,7 @@ Each feature lives in its own file, so changing one never breaks another.
 - Live OK: volume up/down, screenshot (Pictures\ROSE), make folder, write file, list folder, open folder, Notepad open + type (now by paste — Bijoy ate letters), YouTube play, ROSE comes back and pauses, send to PC (clipboard), get from PC list, Live work / Safety / Writer pages, STOP during a Chrome job.
 - Fixed: typing by paste (pcAgent), half path "ডকুমেন্টস\X" (pcFiles), "থামাও" never becomes a YouTube search and a bare "থামো" never presses play (pcRoute), "থামো" goes through the chat while ROSE is busy (DesktopHub, ChatScreen), "Chrome-এ … খুলে … খোঁজো" is a PC job before the weather answer (pcFirstAsk in pcRoute, App, clientApi, usePremiumVoice).
 - Drag in File Explorer did NOT move the file → ROSE.exe 1.7.1.0 built (GitHub run 47751945743): slower real drag (vision.rs) + move_file (files.rs, "ফাইলটা X ফোল্ডারে সরাও"). Needs owner YES to submit in Partner Center.
+
+## Dec 7 2026 11:06 — faster YouTube + visible mouse (owner) 🔒
+- pcAgent.ts: the video is looked up while Chrome opens; an open Chrome gets a new tab (no picker); picker read every 0.6 s; for a song ROSE clicks the Gmail used last time (rose_chrome_profile) or the first.
+- ROSE.exe 1.7.1.0: vision::glide — the pointer glides to every place ROSE presses (click by name, click/right-click/hover by looking, drag start, typing into a box), so he sees where she works.

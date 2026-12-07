@@ -23,10 +23,40 @@ fn b64(d: &[u8]) -> String {
 #[link(name = "user32")]
 extern "system" {
     fn SetCursorPos(x: i32, y: i32) -> i32;
+    fn GetCursorPos(p: *mut [i32; 2]) -> i32;
     fn mouse_event(flags: u32, dx: u32, dy: u32, data: u32, extra: usize);
     fn GetForegroundWindow() -> isize;
     fn GetWindowTextW(h: isize, s: *mut u16, n: i32) -> i32;
 }
+
+/// Dec 7 2026 (owner: "ROSE should take the mouse and I should SEE where she presses"): the pointer glides to the
+/// place in about a quarter second (like a hand moving it), then ROSE presses there
+#[cfg(windows)]
+pub fn glide(x: i32, y: i32) {
+    if x <= 0 && y <= 0 {
+        return;
+    }
+    unsafe {
+        let mut p = [0i32; 2];
+        if GetCursorPos(&mut p) == 0 {
+            SetCursorPos(x, y);
+            return;
+        }
+        let (x0, y0) = (p[0], p[1]);
+        let steps = 18;
+        for i in 1..=steps {
+            // ease-out: fast start, gentle stop
+            let t = i as f32 / steps as f32;
+            let e = 1.0 - (1.0 - t) * (1.0 - t);
+            SetCursorPos(x0 + ((x - x0) as f32 * e) as i32, y0 + ((y - y0) as f32 * e) as i32);
+            std::thread::sleep(std::time::Duration::from_millis(14));
+        }
+        SetCursorPos(x, y);
+        std::thread::sleep(std::time::Duration::from_millis(120));
+    }
+}
+#[cfg(not(windows))]
+pub fn glide(_x: i32, _y: i32) {}
 
 #[cfg(windows)]
 fn fg_title() -> String {
@@ -98,8 +128,8 @@ pub fn run(kind: &str, p: &Value, blocked: &dyn Fn(&str) -> bool) -> Option<Out>
                 return Some(("failed", json!({}), "কোথায় চাপব বুঝিনি।".into()));
             }
             let double = p.get("double").and_then(|v| v.as_bool()).unwrap_or(false);
+            glide(x as i32, y as i32);
             unsafe {
-                SetCursorPos(x as i32, y as i32);
                 for _ in 0..(if double { 2 } else { 1 }) {
                     mouse_event(0x0002, 0, 0, 0, 0);
                     mouse_event(0x0004, 0, 0, 0, 0);
@@ -119,8 +149,8 @@ pub fn run(kind: &str, p: &Value, blocked: &dyn Fn(&str) -> bool) -> Option<Out>
             if x < 0 || y < 0 {
                 return Some(("failed", json!({}), "কোথায় বুঝিনি।".into()));
             }
+            glide(x as i32, y as i32);
             unsafe {
-                SetCursorPos(x as i32, y as i32);
                 if kind == "right_xy" {
                     mouse_event(0x0008, 0, 0, 0, 0);
                     mouse_event(0x0010, 0, 0, 0, 0);
@@ -141,7 +171,7 @@ pub fn run(kind: &str, p: &Value, blocked: &dyn Fn(&str) -> bool) -> Option<Out>
             unsafe {
                 // Dec 7 2026 (owner test: a file dragged in File Explorer did not move): hold, start with a small
                 // move past the drag threshold, move slowly with real mouse moves, rest on the target, then let go
-                SetCursorPos(x1 as i32, y1 as i32);
+                glide(x1 as i32, y1 as i32);
                 std::thread::sleep(std::time::Duration::from_millis(150));
                 mouse_event(0x0002, 0, 0, 0, 0);
                 std::thread::sleep(std::time::Duration::from_millis(200));

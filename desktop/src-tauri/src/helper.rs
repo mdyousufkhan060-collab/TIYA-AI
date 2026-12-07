@@ -562,6 +562,8 @@ impl Screen {
         if blocked(&el.name) || el.name == "(hidden)" {
             return Err(("নিরাপত্তার জন্য এটা ROSE চাপে না।".into(), false));
         }
+        // Dec 7 2026 (owner): the pointer glides to the button first, so he sees where ROSE presses
+        crate::vision::glide(el.x, el.y);
         let mut done = false;
         if !dbl {
             if let Ok(ip) = el.el.get_pattern::<uiautomation::patterns::UIInvokePattern>() {
@@ -581,6 +583,7 @@ impl Screen {
     fn type_text(&mut self, i: Option<usize>, text: &str, enter: bool) -> Result<(), String> {
         if let Some(i) = i {
             if let Some(el) = self.els.get(i) {
+                crate::vision::glide(el.x, el.y);
                 if el.el.set_focus().is_err() {
                     let _ = uiautomation::inputs::Mouse::new().click(uiautomation::types::Point::new(el.x, el.y));
                 }

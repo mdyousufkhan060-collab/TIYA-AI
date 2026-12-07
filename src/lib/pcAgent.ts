@@ -277,28 +277,70 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
     // Chrome opens first — several Gmails → the picker above asks which one; one Gmail → straight in — and every link
     // after that is typed into Chrome's address bar (inChrome), so ROSE can come back from it
     if (!inChrome && !/\bedge\b|এজ/i.test(task) && /ইউটিউব|youtube|গান|গজল|নাশিদ|ওয়াজ|ওয়াজ|তেলাওয়াত|ভিডিও|ভিডিও|song|video|waz|ফেসবুক|facebook|টিকটক|tiktok|https?:\/\/|ওয়েবসাইট|website|গুগল|google/i.test(task)) {
-      const o = await run(uid, pc.id, { type: 'open_app', payload: { name: 'chrome' } });
-      if (o.status === 'done') { inChrome = true; done.push(`open_app chrome → ${o.text}`); await new Promise((w) => setTimeout(w, 2500)); }
-      // Dec 6 2026 10:10 (owner test: only the results list opened, the song played in Edge from a second path):
-      // a song / video order finds the video first and opens it straight in this Chrome, so it plays at once.
-      // 10:28 (owner test: the URL was typed into "Who's using Chrome?" and nothing played): when Chrome shows its
-      // Gmail picker, the loop below asks which Gmail first (LOCKED), and the video opens right after his choice
-      if (inChrome && !/ফেসবুক|facebook|টিকটক|tiktok|https?:\/\/|গুগল|google|ওয়েবসাইট|website/i.test(task)) {
-        const q = ytQuery(task);
-        const vid = q ? await ytVideo(q) : null;
-        if (vid) {
-          ytPlay = async () => {
-            await run(uid, pc.id, { type: 'focus_app', payload: { name: 'chrome' } }); // 12:52: never type into ROSE's own box
-            await run(uid, pc.id, { type: 'key', payload: { keys: '^l' } });
+      // 🔒 Dec 7 2026 11:06 (owner: "গান চালাতে অনেক সময় নেয় — Gmail বাছতে"): faster —
+      //  1) the video is looked up WHILE Chrome opens (not after),
+      //  2) an open Chrome window gets a new tab (no new window, so no "Who's using Chrome?" at all),
+      //  3) the picker is read every 0.6 s instead of waiting 2.5 s, and for a song ROSE clicks the Gmail used last time
+      //     (else the first) at once.
+      const media = !/ফেসবুক|facebook|টিকটক|tiktok|https?:\/\/|গুগল|google|ওয়েবসাইট|website/i.test(task);
+      const q = media ? ytQuery(task) : '';
+      const vidP: Promise<string | null> = q ? ytVideo(q) : Promise.resolve(null);
+      const sleep = (ms: number) => new Promise((w) => setTimeout(w, ms));
+      const playUrl = async (url: string) => {
+        await run(uid, pc.id, { type: 'focus_app', payload: { name: 'chrome' } });
+        await run(uid, pc.id, { type: 'key', payload: { keys: '^l' } });
+        return run(uid, pc.id, { type: 'type_into', payload: { i: -1, text: url, enter: true } });
+      };
+      const said = (qq: string) => ({ ok: true, result: `YouTube-এ "${qq}" চালু করেছি (Chrome)।`, instruction: 'Say in one short Bengali line that it is playing in Chrome.' });
+      // 2) Chrome already open (and not the picker) → new tab there
+      const f0 = await run(uid, pc.id, { type: 'focus_app', payload: { name: 'chrome' } });
+      if (f0.status === 'done') {
+        const s1 = await run(uid, pc.id, { type: 'read_screen', payload: {} });
+        const e1 = (Array.isArray(s1.result?.elements) ? s1.result.elements : []) as Array<{ i: number; type: string; name: string }>;
+        if (s1.status === 'done' && /chrome/i.test(String(s1.result?.title || '')) && !PICKER.test(`${String(s1.result?.title || '')}\n${e1.map((e) => e.name).join('\n')}`)) {
+          inChrome = true; done.push('chrome already open → new tab');
+          await run(uid, pc.id, { type: 'key', payload: { keys: '^t' } });
+          await sleep(300);
+          const vid = await vidP;
+          if (vid) {
             const r = await run(uid, pc.id, { type: 'type_into', payload: { i: -1, text: `https://www.youtube.com/watch?v=${vid}`, enter: true } });
-            return r.status === 'done' ? { ok: true, result: `YouTube-এ "${q}" চালু করেছি (Chrome)।`, instruction: 'Say in one short Bengali line that it is playing in Chrome.' } : null;
-          };
-          const s0 = await run(uid, pc.id, { type: 'read_screen', payload: {} });
-          const els0 = (Array.isArray(s0.result?.elements) ? s0.result.elements : []) as Array<{ i: number; type: string; name: string; value?: string }>;
-          const all0 = `${String(s0.result?.title || '')}\n${els0.map((e) => e.name).join('\n')}`; // Dec 6: picker still loading counts too
-          if (s0.status === 'done' && !profilePicker(String(s0.result?.title || ''), els0) && !PICKER.test(all0)) {
-            const r = await ytPlay();
-            if (r) { okDone = true; return r; }
+            if (r.status === 'done') { okDone = true; return said(q); }
+          }
+        }
+      }
+      if (!inChrome) {
+        const o = await run(uid, pc.id, { type: 'open_app', payload: { name: 'chrome' } });
+        if (o.status === 'done') {
+          inChrome = true; done.push(`open_app chrome → ${o.text}`);
+          // 3) look every 0.6 s (up to ~4 s) — Chrome itself, or its Gmail picker
+          for (let t = 0; t < 7; t++) {
+            await sleep(600);
+            const s0 = await run(uid, pc.id, { type: 'read_screen', payload: {} });
+            const els0 = (Array.isArray(s0.result?.elements) ? s0.result.elements : []) as Array<{ i: number; type: string; name: string; value?: string }>;
+            const title0 = String(s0.result?.title || '');
+            const pk = profilePicker(title0, els0);
+            if (pk && media) {
+              let last = ''; try { last = localStorage.getItem('rose_chrome_profile') || ''; } catch { /* none */ }
+              const one = (last && pk.find((x) => x.name === last)) || pk[0];
+              await run(uid, pc.id, { type: 'click', payload: { i: one.i } });
+              done.push(`profile "${one.name}" (fast)`);
+              await sleep(1200);
+              break;
+            }
+            if (pk) break; // other jobs: the loop below asks which Gmail (LOCKED)
+            if (/chrome/i.test(title0) && !PICKER.test(`${title0}\n${els0.map((e) => e.name).join('\n')}`)) break;
+          }
+          if (media) {
+            const vid = await vidP;
+            if (vid) {
+              ytPlay = async () => { const r = await playUrl(`https://www.youtube.com/watch?v=${vid}`); return r.status === 'done' ? said(q) : null; };
+              const s2 = await run(uid, pc.id, { type: 'read_screen', payload: {} });
+              const e2 = (Array.isArray(s2.result?.elements) ? s2.result.elements : []) as Array<{ i: number; type: string; name: string }>;
+              if (s2.status === 'done' && !profilePicker(String(s2.result?.title || ''), e2) && !PICKER.test(`${String(s2.result?.title || '')}\n${e2.map((e) => e.name).join('\n')}`)) {
+                const r = await ytPlay();
+                if (r) { okDone = true; return r; }
+              }
+            }
           }
         }
       }
@@ -329,6 +371,7 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
         }
         profileAsk = null;
         const one = hit || pick[0];
+        try { localStorage.setItem('rose_chrome_profile', one.name); } catch { /* ignore */ }
         const r = await run(uid, pc.id, { type: 'click', payload: { i: one.i } });
         done.push(`profile "${one.name}" → ${r.text}`);
         inChrome = true;
