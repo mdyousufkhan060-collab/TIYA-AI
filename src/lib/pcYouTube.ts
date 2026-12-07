@@ -33,7 +33,12 @@ export async function youTubeInFront(): Promise<El[] | null> {
 export async function ytNextHere(): Promise<{ ok: boolean; text: string }> {
   await stepAside();
   if (!(await youTubeInFront())) return { ok: false, text: 'YouTube খোলা পাইনি।' };
-  const r = await clickByLooking('the first video thumbnail in the list of suggested videos on the RIGHT side of the YouTube page (not an ad)');
+  // ROSE 1.7.1+: YouTube's own "next video" key (Shift+N) — instant, right there
+  const k = await pcStep('key', { keys: '+n' });
+  if (k?.status === 'done') return { ok: true, text: 'পরের ভিডিওটা চালিয়ে দিয়েছি।' };
+  const look = 'a suggested video thumbnail of YouTube\'s "Up next" list — in the column on the RIGHT of the player, or BELOW the player when the window is narrow (not an ad, not Shorts)';
+  let r = await clickByLooking(look);
+  if (!r.ok) { await pcStep('scroll', { dir: 'down' }); await sleep(700); r = await clickByLooking(look); }
   return r.ok ? { ok: true, text: 'পরের ভিডিওটা চালিয়ে দিয়েছি।' } : { ok: false, text: r.text };
 }
 

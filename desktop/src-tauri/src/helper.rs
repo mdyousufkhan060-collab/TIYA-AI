@@ -414,6 +414,8 @@ fn run_job(screen: &mut Screen, j: &Value) -> (&'static str, Value, String) {
                 ("{LEFT}", "{left}"), ("{RIGHT}", "{right}"), ("{PGUP}", "{page_up}"), ("{PGDN}", "{page_down}"), ("{HOME}", "{home}"),
                 ("{END}", "{end}"), ("^a", "{ctrl}a"), ("^c", "{ctrl}c"), ("^v", "{ctrl}v"), ("^f", "{ctrl}f"), ("^t", "{ctrl}t"), ("^w", "{ctrl}w"),
                 ("^l", "{ctrl}l"), ("^s", "{ctrl}s"), ("^z", "{ctrl}z"), ("^n", "{ctrl}n"), ("^o", "{ctrl}o"), ("^h", "{ctrl}h"), ("{DELETE}", "{delete}"), ("%{TAB}", "{alt}{tab}"), ("%{F4}", "{alt}{F4}"), ("{F5}", "{F5}"),
+                // Dec 7 2026 (owner): YouTube next video (Shift+N) and its search box (/), right there on the page
+                ("+n", "{shift}n"), ("/", "/"), ("{F}", "f"), ("{K}", "k"),
             ];
             let Some((_, real)) = map.iter().find(|(a, _)| *a == k) else {
                 return no("এই কী ROSE চাপে না।");
