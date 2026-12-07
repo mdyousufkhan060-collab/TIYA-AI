@@ -96,7 +96,10 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = input.trim();
-    if (!trimmed || isSending) return;
+    if (!trimmed) return;
+    // Dec 7 2026: "থামো" always goes through while ROSE works on the PC (the job stops before its next step)
+    if (isSending && /^\s*(থামো|থামাও|থাম|থেমে যাও|বন্ধ করো|stop)\s*[।!.]?\s*$/i.test(trimmed)) { setInput(''); window.dispatchEvent(new Event('rose-pc-stop')); return; }
+    if (isSending) return;
     setInput('');
     await onSendMessage(trimmed);
   };

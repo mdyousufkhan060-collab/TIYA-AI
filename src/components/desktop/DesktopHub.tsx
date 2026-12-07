@@ -831,7 +831,10 @@ export const DesktopRosePanel: React.FC<{
 
   const send = () => {
     const v = text.trim();
-    if (!v || isSending) return;
+    if (!v) return;
+    // Dec 7 2026 (owner test: "থামো" stayed in the box while ROSE worked on the PC): a stop word always goes through
+    if (isSending && /^\s*(থামো|থামাও|থাম|থেমে যাও|বন্ধ করো|stop)\s*[।!.]?\s*$/i.test(v)) { setText(''); window.dispatchEvent(new Event('rose-pc-stop')); return; }
+    if (isSending) return;
     setText('');
     onSend(v);
   };
