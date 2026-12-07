@@ -772,3 +772,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - Dec 7 2026 23:06 (owner OK, inbox_livechat_mockup): INBOX — light look, coloured column heads (WhatsApp green · Page blue ·
   Email amber), rows with round letter / name / last message / time / NEW, CONNECT as one small line. LIVE CHAT — WhatsApp-Web
   look (list left, open chat right on PC; list → full chat on phone), ROSE line is one small strip. Demo has sample chats/messages.
+- Dec 7 2026 23:09 (owner OK, delivery_mockup): DELIVERY — charge as a small table (Inside/Outside × up to 1 kg / each extra kg) with the price list beside it; couriers as small cards (3 on PC, 2 on phone), keys box opens under them. LOCKED.

@@ -1335,45 +1335,53 @@ const DeliveryTab: React.FC<{ store: Store; onSaved: () => void; part?: 'deliver
       {part === 'delivery' && (<>
       <div className={box + ' space-y-2'}>
         <p className="text-[11px] font-bold tracking-wider text-teal-300">DELIVERY CHARGE BY WEIGHT</p>
-        <div className="grid grid-cols-2 gap-2">
-          <label className="text-[11px] text-slate-400">Inside Dhaka · up to 1 kg<input className={input} inputMode="numeric" value={inside} onChange={(e) => setInside(e.target.value.replace(/\D/g, ''))} /></label>
-          <label className="text-[11px] text-slate-400">Outside Dhaka · up to 1 kg<input className={input} inputMode="numeric" value={outside} onChange={(e) => setOutside(e.target.value.replace(/\D/g, ''))} /></label>
-          <label className="text-[11px] text-slate-400">Inside · each extra kg<input className={input} inputMode="numeric" value={kgIn} onChange={(e) => setKgIn(e.target.value.replace(/\D/g, ''))} /></label>
-          <label className="text-[11px] text-slate-400">Outside · each extra kg<input className={input} inputMode="numeric" value={kgOut} onChange={(e) => setKgOut(e.target.value.replace(/\D/g, ''))} /></label>
+        {/* Dec 7 2026 23:09 (owner OK, delivery_mockup): a small table instead of 4 long boxes; the price list beside it */}
+        <div className="flex flex-wrap items-start gap-4">
+          <table className="text-[12.5px] text-slate-300">
+            <thead><tr className="text-[9.5px] font-extrabold tracking-wider text-slate-400"><td className="pb-1 pr-3" /><td className="pb-1 pr-3">UP TO 1 KG</td><td className="pb-1">EACH EXTRA KG</td></tr></thead>
+            <tbody>
+              <tr className="border-t border-white/[0.08]"><td className="py-1.5 pr-3 font-bold text-white">Inside Dhaka</td><td className="pr-3"><input aria-label="Inside Dhaka up to 1 kg" className="h-8 w-[76px] border border-white/15 bg-black/30 px-2 text-[13px] text-white" inputMode="numeric" value={inside} onChange={(e) => setInside(e.target.value.replace(/\D/g, ''))} /> ৳</td><td><input aria-label="Inside each extra kg" className="h-8 w-[76px] border border-white/15 bg-black/30 px-2 text-[13px] text-white" inputMode="numeric" value={kgIn} onChange={(e) => setKgIn(e.target.value.replace(/\D/g, ''))} /> ৳</td></tr>
+              <tr className="border-t border-white/[0.08]"><td className="py-1.5 pr-3 font-bold text-white">Outside Dhaka</td><td className="pr-3"><input aria-label="Outside Dhaka up to 1 kg" className="h-8 w-[76px] border border-white/15 bg-black/30 px-2 text-[13px] text-white" inputMode="numeric" value={outside} onChange={(e) => setOutside(e.target.value.replace(/\D/g, ''))} /> ৳</td><td><input aria-label="Outside each extra kg" className="h-8 w-[76px] border border-white/15 bg-black/30 px-2 text-[13px] text-white" inputMode="numeric" value={kgOut} onChange={(e) => setKgOut(e.target.value.replace(/\D/g, ''))} /> ৳</td></tr>
+            </tbody>
+          </table>
+          <div className="min-w-0 overflow-x-auto lg:ml-auto">
+            <table className="text-[12px] text-slate-300">
+              <thead><tr className="text-[9.5px] font-extrabold tracking-wider text-slate-400"><td className="pb-1 pr-3">PARCEL</td>{[0.5, 1, 1.5, 2, 3, 5].map((wt) => <td key={wt} className="pb-1 pr-3">{kgText(wt).toUpperCase()}</td>)}</tr></thead>
+              <tbody>
+                <tr className="border-t border-white/[0.08]"><td className="py-1.5 pr-3">Inside</td>{[0.5, 1, 1.5, 2, 3, 5].map((wt) => <td key={wt} className="pr-3">{delByKg(Number(inside), Number(kgIn), wt)}</td>)}</tr>
+                <tr className="border-t border-white/[0.08]"><td className="py-1.5 pr-3">Outside</td>{[0.5, 1, 1.5, 2, 3, 5].map((wt) => <td key={wt} className="pr-3">{delByKg(Number(outside), Number(kgOut), wt)}</td>)}</tr>
+              </tbody>
+            </table>
+          </div>
         </div>
-        <table className="w-full text-[11px] text-slate-300">
-          <thead><tr className="text-slate-500"><td>Parcel</td><td>Inside Dhaka</td><td>Outside Dhaka</td></tr></thead>
-          <tbody>{[0.5, 1, 1.5, 2, 3, 5].map((wt) => <tr key={wt}><td>{kgText(wt)}</td><td>{delByKg(Number(inside), Number(kgIn), wt)} Tk</td><td>{delByKg(Number(outside), Number(kgOut), wt)} Tk</td></tr>)}</tbody>
-        </table>
-        <p className="text-[10.5px] text-slate-400">The store adds up the weight of the whole cart and charges the customer from this table. 1.2 kg counts as 2 kg, like the couriers count. Put a weight on every product (PRODUCTS → edit → WEIGHT).</p>
+        <p className="text-[10.5px] text-slate-400">Charged by the weight of the whole cart (৳). 1.2 kg counts as 2 kg, like the couriers. Put a weight on every product (PRODUCTS → edit → WEIGHT).</p>
       </div>
       <div className={box + ' space-y-2'}>
         <p className="text-[11px] font-bold tracking-wider text-teal-300">COURIERS</p>
-        {COURIERS.map(([id, name, note]) => (
-          <div key={id} className="rounded-lg bg-black/30 p-2">
-            <div className="flex items-center gap-2">
-              <span className="flex h-9 w-20 shrink-0 items-center justify-center rounded-md bg-white px-1">
+        {/* Dec 7 2026 23:09 (owner OK): small cards — 3 a row on PC, 2 on phone; CONNECT opens the keys under the cards */}
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
+          {COURIERS.map(([id, name, note]) => (
+            <div key={id} className={`flex flex-col items-start gap-1.5 border p-2 ${open === id ? 'border-teal-500' : 'border-white/[0.08]'}`}>
+              <span className="flex h-8 w-24 items-center justify-start bg-white px-1">
                 <img src={`/brand/${id}.png`} alt={name} className="max-h-7 max-w-full object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; const t = e.currentTarget.nextElementSibling as HTMLElement | null; if (t) t.style.display = 'inline'; }} />
-                <b className="hidden text-[11px] text-slate-900">{name}</b>
+                <b className="hidden text-[12px] text-slate-900">{name}</b>
               </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-[12.5px] font-bold text-white">{name} {conn.includes(id) && <span className="text-emerald-400">· CONNECTED</span>}</p>
-                <p className="text-[10.5px] text-slate-400">{note}</p>
-              </div>
+              <span className="text-[10.5px] leading-tight text-slate-400">{note}</span>
               {conn.includes(id)
-                ? <button type="button" className={btn + ' h-8 bg-white/10'} onClick={() => void saveKeys(id, true)}>REMOVE</button>
-                : <button type="button" className={btn + ' h-8'} onClick={() => { setOpen(open === id ? '' : id); setKey(''); setSecret(''); }}>CONNECT</button>}
+                ? <span className="flex w-full items-center gap-2"><span className="bg-emerald-100 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-700">✓ CONNECTED</span><button type="button" className="ml-auto text-[10px] font-bold text-slate-400" onClick={() => void saveKeys(id, true)}>REMOVE</button></span>
+                : <button type="button" className="border border-teal-600 px-2.5 py-1 text-[10.5px] font-extrabold text-teal-600" onClick={() => { setOpen(open === id ? '' : id); setKey(''); setSecret(''); }}>CONNECT</button>}
             </div>
-            {open === id && (
-              <div className="mt-2 space-y-2">
-                <input className={input} value={key} onChange={(e) => setKey(e.target.value)} placeholder={`${name} API key`} autoComplete="off" />
-                <input className={input} type="password" value={secret} onChange={(e) => setSecret(e.target.value)} placeholder={`${name} secret key`} autoComplete="off" />
-                <button type="button" className={btn + ' w-full'} onClick={() => void saveKeys(id)}>SAVE & CONNECT</button>
-                <p className="text-[10.5px] text-slate-400">Get the keys from your {name} merchant panel. You type them yourself; nobody can read them back, not even staff.</p>
-              </div>
-            )}
+          ))}
+        </div>
+        {open && !conn.includes(open) && (() => { const name = (COURIERS.find((c) => c[0] === open) || [open, open])[1]; return (
+          <div className="space-y-2 border border-teal-500/50 p-2">
+            <p className="text-[11px] font-bold text-teal-500">CONNECT {name.toUpperCase()}</p>
+            <input className={input} value={key} onChange={(e) => setKey(e.target.value)} placeholder={`${name} API key`} autoComplete="off" />
+            <input className={input} type="password" value={secret} onChange={(e) => setSecret(e.target.value)} placeholder={`${name} secret key`} autoComplete="off" />
+            <button type="button" className={btn + ' w-full'} onClick={() => void saveKeys(open)}>SAVE & CONNECT</button>
+            <p className="text-[10.5px] text-slate-400">Get the keys from your {name} merchant panel. You type them yourself; nobody can read them back, not even staff.</p>
           </div>
-        ))}
+        ); })()}
       </div>
       <div className={box + ' space-y-2'}>
         <p className="text-[11px] font-bold tracking-wider text-teal-300">DELIVERY NOTE</p>
