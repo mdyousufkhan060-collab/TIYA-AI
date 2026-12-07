@@ -37,6 +37,21 @@ function demoShield() {
   };
 }
 
+/** Dec 7 2026 22:58 (owner: no picture may be missing in the demo admin): a demo photo id → full Unsplash link */
+const demoImg = (id: string, w: number) => (/^(https?:|data:|\/)/.test(id) ? id : `https://images.unsplash.com/${id}?auto=format&fit=crop&q=70&w=${w}`);
+
+/** Dec 7 2026 22:58 (owner: the demo REVIEWS page was empty): sample buyer reviews, nothing is saved */
+const DEMO_REVIEWS: Array<[string, number, string, string]> = [
+  ['Rahim Uddin', 5, 'কাপড়ের মান খুব ভালো, ছবির মতোই পেয়েছি। ডেলিভারিও দ্রুত।', 'ধন্যবাদ! আবার আসবেন।'],
+  ['Nusrat Jahan', 4, 'সাইজ একদম ঠিক আছে, রংটা একটু হালকা মনে হয়েছে।', ''],
+  ['Karim Ahmed', 5, 'দামের তুলনায় অনেক ভালো। দ্বিতীয়বার অর্ডার করলাম।', ''],
+  ['Sadia Islam', 3, 'প্যাকেজিং আরও ভালো হতে পারত, তবে পণ্য ঠিক আছে।', 'পরামর্শের জন্য ধন্যবাদ, ঠিক করে নিচ্ছি।'],
+  ['Tanvir Hasan', 5, 'Perfect fit and fast delivery. Recommended!', ''],
+  ['Mitu Akter', 2, 'একটা বোতাম ঢিলা ছিল।', ''],
+  ['Jahid Hossain', 5, 'অসাধারণ! সবাইকে বলব।', ''],
+  ['Farhana Rahman', 4, 'ভালো, তবে ডেলিভারিতে একদিন দেরি হয়েছে।', ''],
+];
+
 export default function DemoAdminPage() {
   const key = (new URLSearchParams(window.location.search).get('s') || 'fashionhub').replace(/[^a-z0-9-]/gi, '');
   const [ready, setReady] = useState<'' | 'ok' | 'missing'>('');
@@ -52,7 +67,7 @@ export default function DemoAdminPage() {
       const store = {
         id: 'demo-store', owner_id: 'demo-owner', slug: key, name: d.name, tagline: d.tagline, logo: d.logo, logo_url: '', color: d.color, accent: d.accent, template: key,
         city: 'Dhaka', phone: '01700000000', email: 'demo@myrosebd.com', address: 'Dhaka, Bangladesh', licence: '', note: d.note, whatsapp: '01700000000',
-        delivery_inside: 60, delivery_outside: 120, delivery_kg_inside: 15, delivery_kg_outside: 20, banners: d.banners, trust: d.trust, offer_banners: [],
+        delivery_inside: 60, delivery_outside: 120, delivery_kg_inside: 15, delivery_kg_outside: 20, banners: (d.banners || []).map((b: any) => (b && b.img ? { ...b, img: demoImg(String(b.img), 1200) } : b)), trust: d.trust, offer_banners: [],
         pay_numbers: { bkash: '01700000000', nagad: '01700000000' }, published: true, suspended: false, print_settings: {}, subdomain_ready: true, custom_domain: null, domain_ready: false, seo: {},
         created_at: new Date(Date.now() - 90 * 864e5).toISOString(),
       };
@@ -60,7 +75,7 @@ export default function DemoAdminPage() {
       const prods = d.products.map((p, i) => ({
         id: `prod-${i}`, store_id: store.id, name: p[0], category_id: cats.find((c) => c.name === p[1])?.id || null, emoji: p[2], price: p[3], old_price: p[4] > p[3] ? p[4] : null,
         stock: [40, 25, 4, 0, 60, 12, 3, 30][i % 8], rx: p[5] === 'rx', options_label: d.options?.label || '', options: d.options?.values || [], sort: i,
-        images: p[6] ? [String(p[6])] : [], description: '', short_description: '', specs: {}, active: true, sku: '', seo: {}, weight_kg: 0.5,
+        images: p[6] ? [demoImg(String(p[6]), 600)] : [], // Dec 7 2026 22:58 (owner): full picture links so every admin picture shows description: '', short_description: '', specs: {}, active: true, sku: '', seo: {}, weight_kg: 0.5,
         created_at: new Date(Date.now() - (90 - i) * 864e5).toISOString(),
       }));
       // sample orders over the last 60 days, so the dashboard and reports have something to show
@@ -81,7 +96,10 @@ export default function DemoAdminPage() {
         };
       });
       (window as any).__roseDemoDb = makeDemoDb(
-        { stores: [store], store_categories: cats, store_customers: [], store_products: prods, store_orders: orders, site_settings: [], store_staff: [], store_reviews: [], store_coupons: [{ id: 'cp-rose', store_id: store.id, code: 'ROSE-4821', kind: 'tk', value: 20, min_total: 0, max_uses: 1, used: 1, active: true, ends_at: new Date(Date.now() + 864e5).toISOString(), source: 'rose', created_at: new Date().toISOString() }], store_expenses: [],
+        { stores: [store], store_categories: cats, store_customers: [], store_products: prods, store_orders: orders, site_settings: [], store_staff: [], store_reviews: DEMO_REVIEWS.map(([name, stars, body, reply], i) => ({
+            id: `rv-${i}`, store_id: store.id, product_id: prods[(i * 3) % prods.length]?.id || null, name, stars, body, reply, approved: i !== 1 && i !== 5,
+            created_at: new Date(Date.now() - (i * 2 + 1) * 864e5).toISOString(), order_no: 1040 - i * 3, source: i % 3 === 0 ? 'account' : 'order',
+            photos: i === 0 || i === 4 ? [prods[(i * 3) % prods.length]?.images?.[0]].filter(Boolean) : [] })), store_coupons: [{ id: 'cp-rose', store_id: store.id, code: 'ROSE-4821', kind: 'tk', value: 20, min_total: 0, max_uses: 1, used: 1, active: true, ends_at: new Date(Date.now() + 864e5).toISOString(), source: 'rose', created_at: new Date().toISOString() }], store_expenses: [],
           // AUTO-PILOT (BUSINESS PREMIUM) sample: two rules and three discount asks
           store_autopilot: [{ id: 'ap-1', store_id: store.id, discount_on: true, wait_min: 5, email_on: true, owner_whatsapp: '' }],
           store_discount_rules: prods.slice(0, 2).map((p, i) => ({ id: `dr-${i}`, store_id: store.id, product_id: p.id, max_pct: i ? null : 5, max_tk: i ? 50 : null })),
