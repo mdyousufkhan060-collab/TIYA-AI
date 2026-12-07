@@ -165,8 +165,12 @@ export async function ytVideo(q: string): Promise<string | null> {
  *  address bar): new tab → Ctrl+L (the address bar for sure) → link → look that the page really changed; once more if not */
 async function newTabOpen(uid: string, pcId: string, url: string): Promise<boolean> {
   const want = /youtube\.com/i.test(url) ? /youtube/i : /myrosebd/i.test(url) ? /rose|myrosebd/i : null;
-  await run(uid, pcId, { type: 'key', payload: { keys: '^t' } });
+  // a Chrome page about ROSE (our site) cannot be brought forward by ROSE 1.7.0 → go straight to a fresh window
+  const s0 = await run(uid, pcId, { type: 'read_screen', payload: {} });
+  const roseTitle = /rose/i.test(String(s0.result?.title || '')) && /chrome/i.test(String(s0.result?.title || ''));
+  if (!roseTitle) await run(uid, pcId, { type: 'key', payload: { keys: '^t' } });
   for (let tries = 0; tries < 2; tries++) {
+    if (roseTitle && tries === 0) { await freshChrome(uid, pcId); tries = 1; }
     await new Promise((w) => setTimeout(w, 500));
     await run(uid, pcId, { type: 'key', payload: { keys: '^l' } });
     const r = await run(uid, pcId, { type: 'type_into', payload: { i: -1, text: url, enter: true } });
@@ -180,26 +184,29 @@ async function newTabOpen(uid: string, pcId: string, url: string): Promise<boole
     }
     // ROSE 1.7.0 cannot bring back a Chrome window whose page title says "ROSE" (our own website): a fresh Chrome
     // window instead (its Gmail picker → the Gmail used last time), then the link there
-    if (tries === 0) {
-      const o = await run(uid, pcId, { type: 'open_app', payload: { name: 'chrome' } });
-      if (o.status !== 'done') return false;
-      for (let k = 0; k < 6; k++) {
-        await new Promise((w) => setTimeout(w, 700));
-        const s0 = await run(uid, pcId, { type: 'read_screen', payload: {} });
-        const els0 = (Array.isArray(s0.result?.elements) ? s0.result.elements : []) as Array<{ i: number; type: string; name: string }>;
-        const pk = profilePicker(String(s0.result?.title || ''), els0);
-        if (pk) {
-          let last = ''; try { last = localStorage.getItem('rose_chrome_profile') || ''; } catch { /* none */ }
-          const one = (last && pk.find((x) => x.name === last)) || pk[0];
-          await run(uid, pcId, { type: 'click', payload: { i: one.i } });
-          await new Promise((w) => setTimeout(w, 1500));
-          break;
-        }
-        if (/chrome/i.test(String(s0.result?.title || ''))) break;
-      }
-    }
+    if (tries === 0 && !(await freshChrome(uid, pcId))) return false;
   }
   return false;
+}
+/** a new Chrome window; its Gmail picker → the Gmail used last time (else the first) */
+async function freshChrome(uid: string, pcId: string): Promise<boolean> {
+  const o = await run(uid, pcId, { type: 'open_app', payload: { name: 'chrome' } });
+  if (o.status !== 'done') return false;
+  for (let k = 0; k < 6; k++) {
+    await new Promise((w) => setTimeout(w, 700));
+    const s0 = await run(uid, pcId, { type: 'read_screen', payload: {} });
+    const els0 = (Array.isArray(s0.result?.elements) ? s0.result.elements : []) as Array<{ i: number; type: string; name: string }>;
+    const pk = profilePicker(String(s0.result?.title || ''), els0);
+    if (pk) {
+      let last = ''; try { last = localStorage.getItem('rose_chrome_profile') || ''; } catch { /* none */ }
+      const one = (last && pk.find((x) => x.name === last)) || pk[0];
+      await run(uid, pcId, { type: 'click', payload: { i: one.i } });
+      await new Promise((w) => setTimeout(w, 1500));
+      return true;
+    }
+    if (/chrome/i.test(String(s0.result?.title || '')) && !/rose/i.test(String(s0.result?.title || ''))) return true;
+  }
+  return true;
 }
 let chromeBusyUntil = 0;
 export async function openInChrome(url: string, keepTour = false): Promise<boolean> {
