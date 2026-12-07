@@ -94,6 +94,9 @@ pub fn start(dir: PathBuf) {
     std::thread::spawn(move || {
         let mut screen = Screen::new();
         let mut fails = 0u64;
+        // Dec 7 2026 (owner: "অনেকটা সময় লাগে"): while ROSE is working (a job in the last 90 s) she asks for the next
+        // step every 0.3 s instead of every 2 s — each step was waiting up to 2 s for nothing
+        let mut last_job = std::time::Instant::now() - Duration::from_secs(600);
         loop {
             let Some((dev, tok)) = load_cfg(&dir) else {
                 std::thread::sleep(Duration::from_secs(3));
@@ -102,6 +105,9 @@ pub fn start(dir: PathBuf) {
             match rpc("rose_helper_poll", json!({ "p_device": dev, "p_token": tok })) {
                 Ok(Value::Array(jobs)) => {
                     fails = 0;
+                    if !jobs.is_empty() {
+                        last_job = std::time::Instant::now();
+                    }
                     for j in jobs {
                         let id = j.get("id").and_then(|x| x.as_str()).unwrap_or("").to_string();
                         if id.is_empty() {
@@ -128,7 +134,11 @@ pub fn start(dir: PathBuf) {
                     continue;
                 }
             }
-            std::thread::sleep(Duration::from_secs(2));
+            if last_job.elapsed() < Duration::from_secs(90) {
+                std::thread::sleep(Duration::from_millis(300));
+            } else {
+                std::thread::sleep(Duration::from_secs(2));
+            }
         }
     });
 }

@@ -120,6 +120,12 @@ export async function runScroll(m: string): Promise<{ ok: boolean; result: strin
   const s = await pcStep('read_screen', {});
   const all = `${String(s?.result?.title || '')}\n${(Array.isArray(s?.result?.elements) ? s!.result.elements : []).map((e: { name?: string }) => e.name || '').join('\n')}`;
   if (/who'?s using chrome|choose a profile/i.test(all)) return { ok: false, result: 'Chrome-এ এখন প্রোফাইল বাছাইয়ের জানালা সামনে, কোনো পাতা নয়। কী খুলব বলুন।' };
+  // Dec 7 2026 (owner: "স্ক্রল করেছি বলে, কিন্তু নড়ে না"): after a link was typed, the keys went to the address bar.
+  // The page itself gets the focus first (no click, so nothing on it is pressed), then Page Down / Up
+  const els = (Array.isArray(s?.result?.elements) ? s!.result.elements : []) as Array<{ i: number; type?: string; name?: string }>;
+  const doc = els.find((e) => /document/i.test(String(e.type || '')));
+  if (doc) await pcStep('type_into', { i: doc.i, text: '', enter: false });
+  else await pcStep('key', { keys: '{ESC}' });
   for (let k = 0; k < 2; k++) await pcStep('scroll', { dir: up ? 'up' : 'down' });
   return { ok: true, result: up ? 'উপরে নিয়েছি' : 'নিচে নামিয়েছি' };
 }

@@ -505,6 +505,11 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
         await new Promise((w) => setTimeout(w, 400));
         continue;
       }
+      // Dec 7 2026 (owner: scroll said done, the page did not move — the keys went to the address bar): the page gets focus first
+      if (a.do === 'scroll') {
+        const doc = els.find((e) => /document/i.test(String(e.type || '')));
+        if (doc) await run(uid, pc.id, { type: 'type_into', payload: { i: doc.i, text: '', enter: false } });
+      }
       if (a.do === 'click_at' && a.what) {
         const cr = await clickByLooking(String(a.what), !!a.double);
         done.push(`click_at "${a.what}" → ${cr.text}`);

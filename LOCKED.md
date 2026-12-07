@@ -692,3 +692,4 @@ Each feature lives in its own file, so changing one never breaks another.
 ## Dec 7 2026 12:35 — "Restricted setting" on non-Samsung phones (owner OK, rose_access_restricted_guide_mockup) 🔒
 - Web: Phone Control shows the orange 3-step guide + OPEN ROSE APP INFO when access_restricted (ROSE 38) or, on older apps, ROSE Access is pending on a non-Samsung phone. Knowledge: roseFiles/restrictedSettings.ts.
 - Android 38: RoseBridge open_app_info + access_restricted (appop android:access_restricted_settings); SessionInstall.kt — ROSE's own updates install through PackageInstaller session (source STORE), AppUpdater falls back to the old way. Play flavor untouched (updater off there).
+- Dec 7 2026 12:54 (owner): scroll on a page did nothing after a link was typed (Page Down went to the address bar) — pcTour.runScroll and the agent focus the page's Document first (type_into, no click). ROSE.exe 1.7.1: the helper asks for the next step every 0.3 s while working (was 2 s).
