@@ -32,13 +32,31 @@ export async function youTubeInFront(): Promise<El[] | null> {
 /** "গান বদলাও / পরেরটা" on the open YouTube page */
 export async function ytNextHere(): Promise<{ ok: boolean; text: string }> {
   await stepAside();
-  if (!(await youTubeInFront())) return { ok: false, text: 'YouTube খোলা পাইনি।' };
-  // ROSE 1.7.1+: YouTube's own "next video" key (Shift+N) — instant, right there
+  const f = await pcStep('focus_app', { name: 'chrome' });
+  if (!f || f.status !== 'done') return { ok: false, text: 'YouTube খোলা পাইনি।' };
+  const s = await pcStep('read_screen', {});
+  const title = String(s?.result?.title || '');
+  if (!/youtube/i.test(title)) return { ok: false, text: 'YouTube খোলা পাইনি।' };
+  // 1) ROSE 1.7.1+: YouTube's own "next video" key (Shift+N) — instant, right there
   const k = await pcStep('key', { keys: '+n' });
   if (k?.status === 'done') return { ok: true, text: 'পরের ভিডিওটা চালিয়ে দিয়েছি।' };
-  const look = 'the first video thumbnail (a small picture with a time like 5:01 on it) in the list of suggested videos on the right side of the page, or below the player if there is no right column'
-  let r = await clickByLooking(look);
-  if (!r.ok) { await pcStep('scroll', { dir: 'down' }); await sleep(700); r = await clickByLooking(look); }
+  // 2) (Dec 7 2026, owner test: in a narrow Chrome window the suggestions are hidden, looking failed) a song like
+  //    this one, opened in the SAME tab — never a new search page
+  const now = title.replace(/^\(\d+\)\s*/, '').replace(/\s*-\s*YouTube.*$/i, '').trim();
+  try {
+    const { supabase } = await import('./supabase');
+    const call = supabase.functions.invoke('rose-yt', { body: { query: now.slice(0, 120) } });
+    const res = (await Promise.race([call, new Promise<null>((r) => setTimeout(() => r(null), 6000))])) as { data?: { ids?: string[] } } | null;
+    const ids = (res?.data?.ids || []).slice(1); // [0] is the song on screen
+    if (ids.length) {
+      const id = ids[Math.floor(Math.random() * Math.min(ids.length, 3))];
+      await pcStep('key', { keys: '^l' });
+      const r = await pcStep('type_into', { i: -1, text: `https://www.youtube.com/watch?v=${id}`, enter: true });
+      if (r?.status === 'done') return { ok: true, text: 'পরের গানটা চালিয়ে দিয়েছি।' };
+    }
+  } catch { /* look instead */ }
+  // 3) last way: click a suggested video by looking
+  const r = await clickByLooking('the first video thumbnail (a small picture with a time like 5:01 on it) in the list of suggested videos on the right side of the page, or below the player if there is no right column');
   return r.ok ? { ok: true, text: 'পরের ভিডিওটা চালিয়ে দিয়েছি।' } : { ok: false, text: r.text };
 }
 
