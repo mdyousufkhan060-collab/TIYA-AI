@@ -93,6 +93,7 @@ async function routePcInner(message: string): Promise<string | null> {
       // "থামা" and played a film): a stop order never becomes a search
       if (STOP_MEDIA.test(m) && !PLAY_NAMED.test(m) && m.length <= 40) {
         if (pcMediaKnown()) return 'ভিডিওটা থামানোই আছে ✅ আবার চালাতে বলুন "আবার চালাও"।';
+        if (!MEDIA_WORD.test(m)) return 'এখন পিসিতে ROSE কোনো কাজ বা ভিডিও চালাচ্ছে না।'; // a bare "থামো" never toggles a paused video back on
         if (await pcOnline()) { const r = await pcStep('media', { action: 'play' }); return r?.status === 'done' ? 'পিসিতে থামিয়ে দিয়েছি ✅' : `পিসিতে কাজটা হয়নি: ${r?.text || 'আবার বলুন'}`; }
       }
       if (RESUME.test(m) && !PLAY_NAMED.test(m) && pcMediaResume()) return 'আবার চালিয়ে দিয়েছি ✅';
