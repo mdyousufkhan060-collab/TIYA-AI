@@ -761,3 +761,9 @@ Each feature lives in its own file, so changing one never breaks another.
 - ORDER SHIELD bar 08 ONE IP, MANY NUMBERS (ip_ids 4, ip_auto, ip_days 7, ip_voice); _shield_score rule 2b; blocks with
   `until` end by themselves; store_shield_alerts + useShieldVoice.ts (ROSE says it); shop_control risky_ips / block_ip (YES).
 - Speed: vercel.json cache headers (/brand, /agents 7 days; /demos/*.js 5 min + stale 1 day); demo card photos 420 px.
+
+## Dec 7 2026 23:00 — REVIEWS + OFFERS international look (owner OK, reviews_offers_mockup) — LOCKED
+- REVIEWS: average + 5★…1★ bars, chips ALL · WAITING · SHOWN · ★1–2 LOW · WITH PHOTO, rows with product picture, ✓ VERIFIED BUYER,
+  shop reply under the review, small SHOW/HIDE · ✎ REPLY · DELETE. Same data/rules.
+- OFFERS: banner tiles (4 on PC, 2 on phone) + dashed UPLOAD tile; offer products as a table (picture · name -% · OFFER PRICE ·
+  OLD PRICE · SAVE) with column names. Demo admin: full picture links + 8 sample reviews.

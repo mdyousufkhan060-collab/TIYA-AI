@@ -44,7 +44,7 @@ import { DomainAccess } from './DomainAccess';
 import { AddOrderForm } from './AddOrderForm';
 import { AddOrderPicker } from './AddOrderPicker';
 import { EditQty, EditPricing, CustomerContact, DeliveryZone, CourierNote, useShopProducts, toLine, recalcPromo, type EItem } from './OrderEditExtras';
-import { OrdersBoard, useProductPics, type BoardOrder } from './OrdersBoard';
+import { OrdersBoard, useProductPics, imgUrl, type BoardOrder } from './OrdersBoard';
 import { OrderShieldTab } from './OrderShieldTab';
 import { CategoryEditor } from './CategoryEditor';
 import { AddCustomerForm, type CustRow } from './AddCustomerForm';
@@ -2116,20 +2116,26 @@ const CustomersTab: React.FC<{ store: Store }> = ({ store }) => {
 };
 
 // ---------------------------------------------------------------- reviews (buyers write, the shop checks and replies)
+/**
+ * REVIEWS. Dec 7 2026 23:00 (owner OK, reviews_offers_mockup): international look — average + 5★…1★ bars on top, filter chips
+ * (ALL · WAITING · SHOWN · ★1–2 LOW · WITH PHOTO), each review with the product picture, stars, ✓ VERIFIED BUYER,
+ * the shop's reply under it and small SHOW/HIDE · REPLY · DELETE. Same data and rules as before. LOCKED.
+ */
 const ReviewsTab: React.FC<{ store: Store }> = ({ store }) => {
-  type Rev = { id: string; product_id: string | null; name: string; stars: number; body: string; reply: string; approved: boolean; created_at: string; order_no: number | null; source?: string };
+  type Rev = { id: string; product_id: string | null; name: string; stars: number; body: string; reply: string; approved: boolean; created_at: string; order_no: number | null; source?: string; photos?: string[] };
   const [rows, setRows] = useState<Rev[] | null>(null);
-  const [names, setNames] = useState<Record<string, string>>({});
+  const [prods, setProds] = useState<Record<string, { name: string; img: string }>>({});
   const [msg, setMsg] = useState('');
+  const [f, setF] = useState<'all' | 'wait' | 'shown' | 'low' | 'photo'>('all');
   const load = useCallback(async () => {
     const [{ data: r, error }, { data: p }] = await Promise.all([
       supabase.from('store_reviews').select('id,product_id,name,stars,body,reply,approved,created_at,order_no,source,photos').eq('store_id', store.id).order('created_at', { ascending: false }).limit(500),
-      supabase.from('store_products').select('id,name').eq('store_id', store.id).limit(5000),
+      supabase.from('store_products').select('id,name,images').eq('store_id', store.id).limit(5000),
     ]);
     if (error) setMsg(error.message);
-    const m: Record<string, string> = {};
-    ((p as Array<{ id: string; name: string }>) || []).forEach((x) => { m[x.id] = x.name; });
-    setNames(m);
+    const m: Record<string, { name: string; img: string }> = {};
+    ((p as Array<{ id: string; name: string; images: string[] | null }>) || []).forEach((x) => { m[x.id] = { name: x.name, img: imgUrl((x.images || [])[0], 160) }; });
+    setProds(m);
     setRows((r as Rev[]) || []);
   }, [store.id]);
   useEffect(() => { void load(); }, [load]);
@@ -2139,38 +2145,77 @@ const ReviewsTab: React.FC<{ store: Store }> = ({ store }) => {
     void load();
   };
   if (!rows) return <p className="px-1 text-xs text-slate-400">Loading…</p>;
-  const waiting = rows.filter((x) => !x.approved).length;
-  const avg = rows.filter((x) => x.approved).reduce((a, x, _i, all) => a + x.stars / all.length, 0);
+  const shown = rows.filter((x) => x.approved);
+  const waiting = rows.length - shown.length;
+  const avg = shown.length ? shown.reduce((a, x) => a + x.stars, 0) / shown.length : 0;
+  const per = [5, 4, 3, 2, 1].map((n) => rows.filter((x) => x.stars === n).length);
+  const list = rows.filter((x) => (f === 'wait' ? !x.approved : f === 'shown' ? x.approved : f === 'low' ? x.stars <= 2 : f === 'photo' ? !!x.photos?.length : true));
+  const chips: Array<[typeof f, string, number]> = [['all', 'ALL', rows.length], ['wait', '⏳ WAITING', waiting], ['shown', 'SHOWN', shown.length], ['low', '★1–2 LOW', rows.filter((x) => x.stars <= 2).length], ['photo', '📷 WITH PHOTO', rows.filter((x) => x.photos?.length).length]];
   return (
-    <div className="space-y-2">
-      <p className="px-1 text-[12px] text-slate-300">{rows.length} reviews · {waiting} waiting · average {avg ? avg.toFixed(1) : '–'} ★. Only buyers can write (the server checks their order phone). A review shows on the store after you press SHOW.</p>
+    <div className="space-y-2" data-testid="reviews-tab">
+      <div className={box + ' flex flex-wrap items-center gap-4'}>
+        <div className="text-center">
+          <p className="text-[38px] font-extrabold leading-none text-white">{avg ? avg.toFixed(1) : '–'}</p>
+          <p className="text-[15px] text-amber-400">{'★'.repeat(Math.round(avg))}<span className="text-slate-500">{'★'.repeat(5 - Math.round(avg))}</span></p>
+          <p className="text-[10.5px] text-slate-400">{shown.length} shown · {waiting} waiting</p>
+        </div>
+        <div className="min-w-[200px] flex-1 space-y-0.5">
+          {per.map((c, i) => (
+            <div key={i} className="flex items-center gap-1.5 text-[10.5px] text-slate-300">
+              <span className="w-6">{5 - i}★</span>
+              <span className="h-[7px] flex-1 bg-white/10"><span className="block h-full bg-amber-400" style={{ width: `${rows.length ? (c * 100) / rows.length : 0}%` }} /></span>
+              <span className="w-5 text-right">{c}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        {chips.map(([k, l, n]) => (
+          <button key={k} type="button" onClick={() => setF(k)} className={`border px-2.5 py-1 text-[11px] font-bold ${f === k ? 'border-teal-600 bg-teal-600 text-white' : 'border-white/20 text-slate-300'}`}>{l} {n}</button>
+        ))}
+      </div>
+      <p className="px-1 text-[10.5px] text-slate-400">Only buyers can write (the server checks their order phone). A review shows on the store after you press SHOW.</p>
       {msg && <p className="px-1 text-[12px] text-teal-200">{msg}</p>}
-      {rows.map((x) => (
-        <ReviewRow key={x.id} x={x} product={x.product_id ? names[x.product_id] || 'Product' : 'Store'}
-          onToggle={() => void patch(x.id, { approved: !x.approved }, x.approved ? 'Hidden from the store.' : 'Now shown on the store.')}
-          onReply={(t) => void patch(x.id, { reply: t.slice(0, 400) }, 'Reply saved.')}
-          onDelete={() => { if (window.confirm('Delete this review?')) void supabase.from('store_reviews').delete().eq('id', x.id).then(() => void load()); }} />
-      ))}
-      {rows.length === 0 && <p className="px-1 text-[12px] text-slate-400">No reviews yet. After an order, buyers can review the product on the product page.</p>}
+      <div className={box + ' divide-y divide-white/[0.08] !py-1'}>
+        {list.map((x) => (
+          <ReviewRow key={x.id} x={x} product={x.product_id ? prods[x.product_id]?.name || 'Product' : 'Store'} pic={x.product_id ? prods[x.product_id]?.img || '' : ''}
+            onToggle={() => void patch(x.id, { approved: !x.approved }, x.approved ? 'Hidden from the store.' : 'Now shown on the store.')}
+            onReply={(t) => void patch(x.id, { reply: t.slice(0, 400) }, 'Reply saved.')}
+            onDelete={() => { if (window.confirm('Delete this review?')) void supabase.from('store_reviews').delete().eq('id', x.id).then(() => void load()); }} />
+        ))}
+        {list.length === 0 && <p className="py-3 text-[12px] text-slate-400">{rows.length ? 'No reviews in this list.' : 'No reviews yet. After an order, buyers can review the product on the product page.'}</p>}
+      </div>
     </div>
   );
 };
-const ReviewRow: React.FC<{ x: { name: string; stars: number; body: string; reply: string; approved: boolean; created_at: string; order_no: number | null; source?: string; photos?: string[] }; product: string; onToggle: () => void; onReply: (t: string) => void; onDelete: () => void }> = ({ x, product, onToggle, onReply, onDelete }) => {
+const ReviewRow: React.FC<{ x: { name: string; stars: number; body: string; reply: string; approved: boolean; created_at: string; order_no: number | null; source?: string; photos?: string[] }; product: string; pic: string; onToggle: () => void; onReply: (t: string) => void; onDelete: () => void }> = ({ x, product, pic, onToggle, onReply, onDelete }) => {
   const [rep, setRep] = useState(x.reply || '');
+  const [editing, setEditing] = useState(false);
+  const sm = 'border px-2 py-1 text-[10.5px] font-extrabold';
   return (
-    <div className={box + ' space-y-1.5'}>
-      <div className="flex items-center gap-2">
-        <p className="min-w-0 flex-1 truncate text-[12.5px] font-bold text-white">{x.name} · <span className="text-amber-300">{'★'.repeat(x.stars)}</span></p>
-        <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${x.approved ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-black'}`}>{x.approved ? 'SHOWN' : 'WAITING'}</span>
-      </div>
-      <p className="text-[11px] text-slate-400">{product}{x.order_no ? ` · order #${x.order_no}` : ''}{x.source === 'account' ? ' · from customer account' : ''} · {new Date(x.created_at).toLocaleDateString('en-GB')}</p>
-      <p className="text-[12.5px] text-slate-200">{x.body}</p>
-      {!!x.photos?.length && <div className="flex gap-1.5">{x.photos.slice(0, 2).map((u, i) => <img key={i} src={u} alt="" className="h-16 w-16 object-cover" />)}</div>}
-      <input className={input} value={rep} onChange={(e) => setRep(e.target.value)} placeholder="Reply from the shop (optional)" />
-      <div className="grid grid-cols-3 gap-1.5">
-        <button type="button" className={btn} onClick={onToggle}>{x.approved ? 'HIDE' : 'SHOW'}</button>
-        <button type="button" className={btn + ' bg-white/10'} onClick={() => onReply(rep)}>SAVE REPLY</button>
-        <button type="button" className={btn + ' bg-rose-600/80'} onClick={onDelete}>DELETE</button>
+    <div className="flex gap-2.5 py-2.5">
+      {pic ? <img src={pic} alt="" className="h-[52px] w-[52px] shrink-0 bg-white/10 object-cover" /> : <span className="grid h-[52px] w-[52px] shrink-0 place-items-center bg-white/10 text-xl">⭐</span>}
+      <div className="min-w-0 flex-1">
+        <p className="flex flex-wrap items-center gap-1.5 text-[13px] font-bold text-white">
+          {x.name} <span className="text-[12px] text-amber-400">{'★'.repeat(x.stars)}<span className="text-slate-500">{'★'.repeat(Math.max(0, 5 - x.stars))}</span></span>
+          {x.order_no ? <span className="bg-emerald-100 px-1.5 text-[9.5px] font-bold text-emerald-700">✓ VERIFIED BUYER</span> : null}
+          {!x.approved && <span className="bg-amber-100 px-1.5 text-[9.5px] font-bold text-amber-700">⏳ WAITING</span>}
+        </p>
+        <p className="text-[11px] text-slate-400">{product}{x.order_no ? ` · order #${x.order_no}` : ''}{x.source === 'account' ? ' · customer account' : ''} · {new Date(x.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</p>
+        <p className="mt-0.5 text-[12.5px] text-slate-200">{x.body}</p>
+        {!!x.photos?.length && <div className="mt-1 flex gap-1.5">{x.photos.slice(0, 3).map((u, i) => <img key={i} src={imgUrl(u, 160)} alt="" className="h-14 w-14 object-cover" />)}</div>}
+        {x.reply && !editing && <p className="mt-1 border-l-[3px] border-teal-600 bg-white/5 px-2 py-1 text-[12px] text-slate-200"><b>Shop:</b> {x.reply}</p>}
+        {editing && (
+          <div className="mt-1 flex gap-1.5">
+            <input className={input + ' h-8 py-1 text-[12px]'} value={rep} onChange={(e) => setRep(e.target.value)} placeholder="Reply from the shop" autoFocus />
+            <button type="button" className={sm + ' border-teal-600 bg-teal-600 text-white'} onClick={() => { onReply(rep); setEditing(false); }}>SAVE</button>
+          </div>
+        )}
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
+          <button type="button" className={sm + (x.approved ? ' border-white/20 text-slate-200' : ' border-emerald-600 bg-emerald-600 text-white')} onClick={onToggle}>{x.approved ? 'HIDE' : '✓ SHOW ON STORE'}</button>
+          <button type="button" className={sm + ' border-white/20 text-slate-200'} onClick={() => setEditing(!editing)}>✎ REPLY</button>
+          <button type="button" className={sm + ' border-rose-300 text-rose-500'} onClick={onDelete}>DELETE</button>
+        </div>
       </div>
     </div>
   );
@@ -3544,11 +3589,13 @@ const OffersTab: React.FC<{ store: Store; limit: number; onSaved: () => void }> 
       <div className={box + ' space-y-2'}>
         <p className="text-[11px] font-bold tracking-wider text-teal-300">OFFER BANNERS · top of the Offers page</p>
         <p className="text-[10.5px] text-slate-400">{IMG_HINT.banner} Up to 5 banners.</p>
+        {/* Dec 7 2026 23:00 (owner OK): banners as small tiles in a row (4 on PC, 2 on phone) */}
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         {banners.map((b, i) => (
-          <div key={i} className="space-y-1.5 rounded-lg border border-white/10 p-2">
-            <img src={b.img} alt="" className="aspect-[8/3] w-full rounded-md bg-black/30 object-cover" />
-            <input className={input} value={b.title || ''} onChange={(e) => setBanners(banners.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} placeholder="Text on banner (optional), e.g. Eid Sale 30% OFF" />
-            <select className={input} value={b.link || ''} onChange={(e) => setBanners(banners.map((x, j) => (j === i ? { ...x, link: e.target.value } : x)))}>
+          <div key={i} className="space-y-1 border border-white/10 p-1.5">
+            <img src={imgUrl(b.img, 480)} alt="" className="aspect-[16/9] w-full bg-black/30 object-cover" />
+            <input className={input + ' h-8 px-2 py-1 text-[11.5px]'} value={b.title || ''} onChange={(e) => setBanners(banners.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} placeholder="Text on banner (optional)" />
+            <select className={input + ' h-8 px-2 py-1 text-[11.5px]'} value={b.link || ''} onChange={(e) => setBanners(banners.map((x, j) => (j === i ? { ...x, link: e.target.value } : x)))}>
               <option value="">Tap opens: nothing</option>
               {inOffers.map((p) => <option key={p.id} value={p.id}>Tap opens: {p.name}</option>)}
             </select>
@@ -3560,7 +3607,7 @@ const OffersTab: React.FC<{ store: Store; limit: number; onSaved: () => void }> 
           </div>
         ))}
         {banners.length < 5 && (
-          <label className={btn + ' cursor-pointer bg-white/10'}>
+          <label className="grid aspect-[16/9] cursor-pointer place-items-center border-2 border-dashed border-white/20 text-[11px] font-extrabold text-slate-300">
             {busy === 'img' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} UPLOAD OFFER BANNER
             <input type="file" accept="image/*" hidden onChange={async (e) => {
               const f = e.target.files?.[0]; e.target.value = '';
@@ -3569,12 +3616,18 @@ const OffersTab: React.FC<{ store: Store; limit: number; onSaved: () => void }> 
             }} />
           </label>
         )}
+        </div>
       </div>
 
       <div className={box + ' space-y-2'}>
         <p className="text-[11px] font-bold tracking-wider text-teal-300">OFFER PRODUCTS · {inOffers.length}</p>
         <p className="text-[10.5px] text-slate-400">A product with an old price (02 PRODUCTS) shows here by itself. You can also add a new offer product here, or put any product in Offers.</p>
-        {inOffers.map((p) => <OfferRow key={p.id} p={p} pct={offPct(p)} onPrice={setPrice} onRemove={p.on_offer ? () => void setOffer(p, false) : undefined} />)}
+        {inOffers.length > 0 && (
+          <div className="hidden grid-cols-[48px_1fr_96px_96px_auto] gap-2 text-[9.5px] font-extrabold tracking-wider text-slate-400 sm:grid">
+            <span /><span>PRODUCT</span><span>OFFER PRICE ৳</span><span>OLD PRICE ৳</span><span className="w-[52px]" />
+          </div>
+        )}
+        <div>{inOffers.map((p) => <OfferRow key={p.id} p={p} pct={offPct(p)} onPrice={setPrice} onRemove={p.on_offer ? () => void setOffer(p, false) : undefined} />)}</div>
         {!inOffers.length && <p className="text-[12px] text-slate-400">No offer products yet.</p>}
         {add ? (
           <div className="space-y-2 rounded-lg border border-teal-500/40 p-2">
@@ -3621,21 +3674,22 @@ const OffersTab: React.FC<{ store: Store; limit: number; onSaved: () => void }> 
   );
 };
 
+// Dec 7 2026 23:00 (owner OK, reviews_offers_mockup): a table row — picture · name + -% · OFFER PRICE · OLD PRICE · SAVE
 const OfferRow: React.FC<{ p: Prod; pct: number; onPrice: (p: Prod, price: string, old: string) => void; onRemove?: () => void }> = ({ p, pct, onPrice, onRemove }) => {
   const [price, setPrice] = useState(String(p.price));
   const [old, setOld] = useState(p.old_price ? String(p.old_price) : '');
+  const pic = imgUrl(p.images?.[0], 160);
   return (
-    <div className="flex items-center gap-2 rounded-lg border border-white/10 p-2">
-      {p.images?.[0] ? <img src={p.images[0]} alt="" className="h-11 w-11 shrink-0 rounded-md object-cover" /> : <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-black/30">{p.emoji}</span>}
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-[12.5px] font-bold text-white">{p.name}{pct ? <span className="ml-1 rounded bg-rose-600 px-1 text-[10px]">-{pct}%</span> : null}</p>
-        <div className="mt-1 flex items-center gap-1">
-          <input className={input + ' h-8 px-2 py-1 text-[12px]'} value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d.]/g, ''))} aria-label="Offer price" inputMode="decimal" />
-          <input className={input + ' h-8 px-2 py-1 text-[12px]'} value={old} onChange={(e) => setOld(e.target.value.replace(/[^\d.]/g, ''))} placeholder="Old" aria-label="Old price" inputMode="decimal" />
-          <button type="button" className="shrink-0 text-[11px] font-bold text-teal-300" onClick={() => onPrice(p, price, old)}>SAVE</button>
-        </div>
+    <div className="grid grid-cols-[44px_1fr_auto] items-center gap-2 border-t border-white/[0.08] py-2 sm:grid-cols-[48px_1fr_96px_96px_auto]">
+      {pic ? <img src={pic} alt="" className="h-11 w-11 bg-white/10 object-cover sm:h-12 sm:w-12" /> : <span className="grid h-11 w-11 place-items-center bg-white/10 text-xl">{p.emoji || '🏷️'}</span>}
+      <p className="min-w-0 truncate text-[12.5px] font-bold text-white">{p.name}{pct ? <span className="ml-1.5 bg-rose-600 px-1 text-[10px] text-white">-{pct}%</span> : null}
+        {onRemove && <button type="button" className="ml-2 text-[10px] font-bold text-rose-400" onClick={onRemove}>REMOVE</button>}
+      </p>
+      <div className="col-span-3 grid grid-cols-[1fr_1fr_auto] gap-1.5 sm:contents">
+        <input className={input + ' h-8 px-2 py-1 text-[12.5px]'} value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d.]/g, ''))} aria-label="Offer price" placeholder="Offer price" inputMode="decimal" />
+        <input className={input + ' h-8 px-2 py-1 text-[12.5px] text-slate-400 line-through'} value={old} onChange={(e) => setOld(e.target.value.replace(/[^\d.]/g, ''))} placeholder="Old price" aria-label="Old price" inputMode="decimal" />
+        <button type="button" className="h-8 bg-teal-700 px-3 text-[11px] font-extrabold text-white" onClick={() => onPrice(p, price, old)}>SAVE</button>
       </div>
-      {onRemove && <button type="button" className="shrink-0 text-[10.5px] font-bold text-rose-300" onClick={onRemove}>REMOVE</button>}
     </div>
   );
 };
