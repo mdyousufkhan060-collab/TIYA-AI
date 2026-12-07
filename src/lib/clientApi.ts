@@ -45,6 +45,7 @@ import { buildPcTool, runPcTool } from './pcTool';
 import { buildPcAgentTool, runPcAgent } from './pcAgent';
 import { buildPhoneAgentTool, runPhoneAgent } from './phoneAgent';
 import { routePcMessage, pcFirstAsk } from './pcRoute';
+import { languageAskFile } from '../utils/roseBrainFiles';
 import { lifeAnswer, isLifeAsk } from './lifeAnswer';
 import { routeVoiceNote, isVoiceAsk, hasPendingVoiceNote } from './voiceNote';
 import { pcBack } from './pcBubble';
@@ -284,6 +285,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
         .map((h: any) => ({ role: h.role === 'assistant' ? 'assistant' : 'user', text: String(h.text || '') }))
         .filter((h: any) => h.text.trim());
       let system = String(body?.systemInstruction || 'You are ROSE, a helpful Bengali-default AI assistant.');
+      { const lf = languageAskFile(message); if (lf) system += `\n\n${lf}`; } // Dec 7 2026: which languages ROSE speaks
       // ROSE Brain: a question about an earlier talk → look it up first, then answer from the real notes
       if (RECALL_HINT.test(message)) {
         const r = await brainRecall(message).catch(() => null);

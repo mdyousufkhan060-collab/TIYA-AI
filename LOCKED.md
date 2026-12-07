@@ -699,3 +699,7 @@ Each feature lives in its own file, so changing one never breaks another.
 ## Dec 7 2026 13:50 — PC voice: no double jobs, bent "scroll" (LOCKED)
 - usePremiumVoice.ts: a say-only turn (pc job result, map/weather, voice note, today's update, ad report) never starts a new action (ROSE had also sent her own wrong admin/customer link after the tour opened it).
 - pcTour.ts: the same tour asked again within 90 s does not open another Chrome window; isScrollJob also hears স্কুল/স্ক্রোল করে, নিচের দিকে, উপরের দিকে.
+
+## Dec 7 2026 14:05 — ROSE's languages file (LOCKED)
+- src/utils/roseFiles/roseLanguages.ts: the 22 languages (same as ALL_LANGUAGES in types/tiya.ts) with their countries, the 10 Bangla dialects, how to switch. Registered as brain file 'rose-languages'.
+- languageAskFile() in roseBrainFiles.ts gives it at once for a "which languages" question, in voice (pickBrainFiles) and typed chat (clientApi).

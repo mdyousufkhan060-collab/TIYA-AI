@@ -48,6 +48,7 @@ import { STORE_ADMIN } from './roseFiles/storeAdmin';
 import { PC_WORK } from './roseFiles/pcWork';
 import { PC_LIKE_CLAUDE } from './roseFiles/pcLikeClaude';
 import { RESTRICTED_SETTINGS } from './roseFiles/restrictedSettings';
+import { ROSE_LANGUAGES } from './roseFiles/roseLanguages';
 import { CLEANUP_ZAYAN } from './roseFiles/cleanupZayan';
 import { CLEANUP_ARIN } from './roseFiles/cleanupArin';
 import { CLEANUP_MIRA } from './roseFiles/cleanupMira';
@@ -90,6 +91,7 @@ export function allFiles(): F[] {
     f('team-access', 'Website staff and team access', TEAM_ACCESS),
     f('meta-ads', 'Facebook & Instagram video ads: full guide and fixes', META_ADS),
     f('pc-work', 'ROSE on the PC: the 5 PC bars and what ROSE can do', PC_WORK),
+    f('rose-languages', 'Which languages ROSE speaks: the 22 languages with their countries, Bangla dialects, how to switch', ROSE_LANGUAGES),
     f('restricted-settings', 'Android "Restricted setting" for ROSE Access: why and the one-time fix', RESTRICTED_SETTINGS),
     f('pc-like-claude', 'How ROSE works on the PC exactly like Claude: see, find, move the mouse, do, check, finish', PC_LIKE_CLAUDE),
     f('store-admin', 'Connect store admin: read-only API key of an own website → orders and customers come in', STORE_ADMIN),
@@ -142,12 +144,21 @@ export function warmBrainFiles(): void {
   void supabase.functions.invoke('rose-kb', { body: { action: 'warm' } }).catch(() => undefined);
 }
 
+/** Dec 7 2026 (owner): "কোন কোন ভাষা জানো" → the language file, for voice and typed chat alike ('' otherwise). LOCKED. */
+export function languageAskFile(q: string): string {
+  if (!(/ভাষা|language|লেঙ্গুয়েজ|ল্যাঙ্গুয়েজ/i.test(q) && /কোন|কয়টা|কয়টি|কতগুলো|কত|কি কি|কী কী|জানো|জান|পারো|পারেন|বলতে|which|how many|speak|know/i.test(q) && !/অনুবাদ|translate/i.test(q))) return '';
+  return 'KNOWLEDGE FOR THIS QUESTION (use it, never read it out word by word):\n## Which languages ROSE speaks\n' + ROSE_LANGUAGES;
+}
+
 const cache = new Map<string, string>();
 /** the 2-3 knowledge files that fit what he just said ('' when none / slow) */
 export async function pickBrainFiles(text: string, timeoutMs = 700): Promise<string> {
   const q = String(text || '').trim();
   if (q.length < 2) return '';
   // short small-talk ("হুম", "আচ্ছা", "কেমন আছো") needs no knowledge file: no wait at all
+  // Dec 7 2026 (owner: "কোন কোন দেশের ভাষা জানো" got no list): a languages question always gets the language file at once
+  const lang = languageAskFile(q);
+  if (lang) return lang;
   if (q.split(/\s+/).length < 3) return '';
   const key = q.toLowerCase().replace(/[\s?।!,.]+/g, ' ').trim();
   if (cache.has(key)) return cache.get(key) as string;
