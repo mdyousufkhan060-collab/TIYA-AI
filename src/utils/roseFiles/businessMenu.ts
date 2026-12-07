@@ -7,7 +7,7 @@ MAIN BARS (phone): 01 ROSE · 02 MY ROSE SHOP · 03 MY WEBSITE · 04 SUPPORT · 
 MY ROSE SHOP (our shops on <name>.myrosebd.com):
  1. <shop name> · admin — the whole shop admin: Dashboard, Orders, Order Shield, Invoice, Delivery & Courier, Customers, Live Chat, Products, Categories, Offers & Coupons, Reviews, Payments, Reports, Homepage & Banners, Domain, SEO, Tracking & Pixels (META BUSINESS & ADS), Visitors, Staff, Auto-pilot, Ask ROSE, Support. OPEN STORE is inside it.
  2. WHAT ROSE KNOWS — what ROSE has learnt (✓ / missing, %); FAQ and WhatsApp · Messenger inside. Its small line "from the shop · synced N min ago · ↻ sync": ROSE takes the shop by herself every 10 minutes; ↻ sync takes it at once (the old green box is gone).
- 3. PAGE INBOX — Facebook Page comments ROSE answers. 4. TEAM LIVE — MIRA, ARIN, ZAYAN, NAIRA. 5. TEAM IDEAS — ideas from the shop's numbers; YES DO IT / LATER / NO.
+ 3. INBOX — business WhatsApp, Page messages and website e-mail in one place (biz-inbox file). PAGE INBOX — Facebook Page comments ROSE answers. 4. TEAM LIVE — MIRA, ARIN, ZAYAN, NAIRA. 5. TEAM IDEAS — ideas from the shop's numbers; YES DO IT / LATER / NO.
  No shop yet: MY ROSE SHOP holds only OPEN MY SHOP (make a shop on myrosebd.com).
 MY WEBSITE (a business's own other website — WordPress, Shopify or self-made; a bar of its own, never inside the shop bar):
  Shop owners: 1. CONNECT MY WEBSITE 2. CONNECT STORE ADMIN.

@@ -735,3 +735,10 @@ Each feature lives in its own file, so changing one never breaks another.
 ## Dec 7 2026 17:15 — Battery ALLOW opens ROSE's App info (LOCKED)
 - AboutLookPhonePages.tsx: Battery ALLOW / turn off → open_app_info (ROSE 38+), notice "Battery › Unrestricted". The Android battery list did not show ROSE on Infinix XOS.
 - RoseBridge.kt on the PC (F:\ROSE Studio\ROSE-Android-New): battery_unrestricted → App info too (in ROSE 39).
+
+## INBOX — business WhatsApp · Page messages · website e-mail (owner OK Dec 7 2026 19:47, mockup rose_business_inbox_mockup) 🔒
+- Business users only (RLS can_use_business). Never personal WhatsApp / Messenger / SMS.
+- Page: src/components/workspace/BusinessInbox.tsx — phone: chips ALL · WHATSAPP · PAGE · EMAIL + one list; PC (panel ≥ 860 px): 3 lists side by side; CONNECT WHATSAPP / FACEBOOK PAGE / EMAIL at the bottom.
+- Where: ROSE MY ROSE SHOP / MY WEBSITE › INBOX (PcMenu shared, view biz_inbox) · shop admin bar INBOX after LIVE CHAT (StorePanel, owner only) · Admin › Shops › All inbox (AdminInbox.tsx, rpc admin_inbox_overview; looking does not mark seen).
+- In: phone queue (Android BizInbox.kt: com.whatsapp.w4b + com.facebook.pages.app → bridge "biz_inbox_take" → src/lib/bizInboxSync.ts → rpc inbox_add_many) · e-mail forward to <inbox_key>@inbox.myrosebd.com → edge function inbox-email (verify_jwt false, unknown keys ignored).
+- Voice: src/hooks/useInboxVoice.ts (TELL THE OWNER › VOICE, not in text-only reply style). ROSE file: roseFiles/bizInbox.ts (biz-inbox).

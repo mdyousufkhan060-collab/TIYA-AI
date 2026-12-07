@@ -3,6 +3,7 @@ import { StoreAdminLink } from '../premium/StoreAdminLink';
 import { MetaAdsBox } from './MetaAdsBox';
 import { ShopDashboard } from './ShopDashboard';
 import { PageInbox } from '../team/PageInbox';
+import { BusinessInbox } from './BusinessInbox';
 import { BizAccordion, type AccItem } from './BizAccordion';
 import { TeamLive } from '../team/TeamLive';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -439,6 +440,7 @@ type View =
   | 'grp_biz'
   | 'team'
   | 'page_inbox'
+  | 'biz_inbox'
   | 'visitors'
   | 'fb_ads'
   | 'shop_analytics'
@@ -467,6 +469,8 @@ const TITLES: Record<View, string> = {
   grp_biz: 'BUSINESS',
   team: 'TEAM LIVE',
   page_inbox: 'PAGE INBOX · LIVE',
+  // Dec 7 2026 19:47 (owner OK, rose_business_inbox_mockup): business WhatsApp · Page messages · website e-mail
+  biz_inbox: 'INBOX · WHATSAPP · PAGE · EMAIL',
   visitors: 'VISITORS',
   fb_ads: 'FACEBOOK · ADS',
   shop_analytics: 'SHOP DASHBOARD',
@@ -1291,6 +1295,8 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
   else if (view === 'team') body = <TeamLive userId={userId} compact />;
   // LOCKED (Nov 29 11:45 PM): PAGE INBOX · LIVE (PageInbox.tsx, Meta webhook fb-webhook) — replaced PAGE VIDEO · REELS
   else if (view === 'page_inbox') body = <PageInbox userId={userId} onOpenRules={() => setView('biz_ai')} />;
+  // Dec 7 2026 19:47 (owner OK): INBOX — Business users only (BusinessInbox.tsx)
+  else if (view === 'biz_inbox') body = <BusinessInbox />;
   // LOCKED (Nov 30): VISITORS (approved mockup) — the shop's visitor board, same page as WEBSITE ADMIN → VISITORS
   else if (view === 'visitors') body = <StorePanel userId={userId} startTab="visitors" />;
   // Dec 6 2026 00:50 (owner): every Business user connects his OWN Facebook pages + ad account and sees his ads here —

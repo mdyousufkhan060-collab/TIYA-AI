@@ -100,6 +100,7 @@ import { FB_RETURN_PATH, finishFbConnect } from './lib/fbConnect';
 import { catchReplyMode, getReplyMode, replyModeLine, setReplyMode } from './lib/replyMode';
 import { speakText } from './lib/feedback';
 import { useOwnerAlerts } from './hooks/useOwnerAlerts';
+import { useInboxVoice } from './hooks/useInboxVoice';
 import { MyAccountPage } from './components/settings/MyAccountPage';
 import {
   AboutGuidePage,
@@ -766,6 +767,8 @@ export default function App() {
   const voiceStateRef = useRef(voiceState);
   voiceStateRef.current = voiceState;
   useOwnerAlerts({ userId: session?.user?.id, voiceName: settings.voiceName, apiKey: settings.apiKey, busy: () => voiceStateRef.current !== 'idle' });
+  // Dec 7 2026 (owner OK): INBOX — phone queue sync + ROSE says new WhatsApp / Page / e-mail messages (Business users only)
+  useInboxVoice({ userId: session?.user?.id, voiceName: settings.voiceName, apiKey: settings.apiKey, busy: () => voiceStateRef.current !== 'idle' });
   // LOCKED (owner, Nov 30 2026): REPLY STYLE "শুধু ভয়েস" — a typed chat answer is SAID aloud (its words are hidden in the
   // chat). Only new answers, never old ones; never over a running voice talk (replyMode.ts).
   const spokenUpToRef = useRef<string | null>(null);

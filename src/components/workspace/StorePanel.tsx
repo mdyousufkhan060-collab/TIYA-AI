@@ -23,6 +23,7 @@ import { CouponProducts } from './CouponProducts';
 import { OfferBannersBox } from './OfferBannersBox';
 import { AdminMenuBar, AdminMenuHead, AdminMenuSearch, AdminMenuShop, menuBtn } from './AdminMenuBars';
 import { AdminNav, type NavGroup, type NavItem } from '../admin/AdminNav';
+import { BusinessInbox } from './BusinessInbox';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ChevronRight, ExternalLink, Loader2, Menu, Moon, Plus, Sun, Trash2, X } from 'lucide-react';
 import { ShopPlanPage } from '../premium/MyPlans';
@@ -190,7 +191,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
   const [stores, setStores] = useState<Store[]>([]);
   const [store, setStore] = useState<Store | null>(null);
   const [demos, setDemos] = useState<Record<string, Demo>>({});
-  const [tab, setTab] = useState<'home' | 'dashboard' | 'orders' | 'shield' | 'products' | 'categories' | 'design' | 'customers' | 'reviews' | 'payments' | 'delivery' | 'print' | 'seo' | 'domain' | 'staff' | 'rose' | 'plan' | 'company' | 'reports' | 'expenses' | 'pixels' | 'visitors' | 'chat' | 'autopilot' | 'offers' | 'create' | 'viewas' | 'mydetails' | 'support' | 'askrose'>((startTab || (() => { try { const v = localStorage.getItem('rose_store_open_tab'); if (v) { localStorage.removeItem('rose_store_open_tab'); return v; } } catch { /* ignore */ } return ''; })() || 'home') as 'home');
+  const [tab, setTab] = useState<'home' | 'dashboard' | 'orders' | 'shield' | 'products' | 'categories' | 'design' | 'customers' | 'reviews' | 'payments' | 'delivery' | 'print' | 'seo' | 'domain' | 'staff' | 'rose' | 'plan' | 'company' | 'reports' | 'expenses' | 'pixels' | 'visitors' | 'chat' | 'inbox' | 'autopilot' | 'offers' | 'create' | 'viewas' | 'mydetails' | 'support' | 'askrose'>((startTab || (() => { try { const v = localStorage.getItem('rose_store_open_tab'); if (v) { localStorage.removeItem('rose_store_open_tab'); return v; } } catch { /* ignore */ } return ''; })() || 'home') as 'home');
   // Dec 3 2026 8:19 PM (owner): ROSE chat "অর্ডার পেজ খোলো" opens that bar here (even when this panel is already open)
   useEffect(() => {
     const go = (e: Event) => { const t = String((e as CustomEvent).detail || ''); if (t) { setTab(t as 'home'); try { localStorage.removeItem('rose_store_open_tab'); } catch { /* ignore */ } } };
@@ -338,6 +339,8 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
             [c('design'), 'delivery', 'DELIVERY & COURIER', '🚚', '#b45309', ''],
             [c('customers'), 'customers', 'CUSTOMERS', '👥', '#2563eb', ''],
             [c('chat'), 'chat', 'LIVE CHAT', '💬', '#059669', 'ROSE'],
+            // Dec 7 2026 19:47 (owner OK, rose_business_inbox_mockup): business WhatsApp · Page · e-mail in one place (Business only)
+            [r === 'owner', 'inbox', 'INBOX', '📥', '#0f766e', isAdmin || access?.plan === 'business' ? 'WHATSAPP · PAGE · EMAIL' : '🔒 BUSINESS'],
             [c('products') || c('productsView'), 'products', 'PRODUCTS', '📦', '#0d9488', ''],
             [c('categories'), 'categories', 'CATEGORIES', '🗂️', '#ca8a04', ''],
             [c('coupons'), 'offers', 'OFFERS & COUPONS', '🏷️', '#ea580c', ''],
@@ -558,6 +561,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
         {tab === 'pixels' && <PixelsTab store={store} onSaved={() => void load()} />}
         {tab === 'visitors' && <VisitorsTab storeId={store.id} pixels={store.pixels || null} onPixelsSaved={() => void load()} onUpgrade={can('owner') && !isAdmin ? () => setTab('plan') : undefined} />}
         {tab === 'chat' && <StoreChatTab store={store} />}
+        {tab === 'inbox' && <BusinessInbox ownerId={store.owner_id || userId} admin={isAdmin && store.owner_id !== userId} />}
         {tab === 'autopilot' && <AutoPilotTab store={store} owner={myRole === 'owner'} onUpgrade={() => setTab(isAdmin ? 'home' : 'plan')} onOpenChat={() => setTab('chat')} />}
         {tab === 'offers' && <OffersWithCoupons store={store} limit={isAdmin ? 100000 : access?.products_limit || 50} onSaved={() => void load()} />}
       </div>
@@ -1857,7 +1861,7 @@ const AdminFrame: React.FC<{
   const [q, setQ] = useState('');
   const GROUPS: Array<[string, string[]]> = [
     ['', ['dashboard']],
-    ['ORDER MANAGEMENT', ['orders', 'shield', 'customers', 'chat', 'autopilot', 'print']],
+    ['ORDER MANAGEMENT', ['orders', 'shield', 'customers', 'chat', 'inbox', 'autopilot', 'print']],
     ['PRODUCT MANAGEMENT', ['products', 'categories', 'offers', 'reviews']],
     ['WEBSITE', ['design', 'domain', 'seo', 'pixels', 'visitors']],
     ['MONEY & DELIVERY', ['payments', 'delivery', 'reports']],

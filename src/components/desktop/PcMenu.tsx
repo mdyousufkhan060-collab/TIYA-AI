@@ -157,6 +157,8 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
     // The green sync box is gone — "synced N min ago" is the small line of WHAT ROSE KNOWS (SiteSyncLine compact).
     if (showBusiness) {
       const shared: PcNode[] = [
+        // Dec 7 2026 19:47 (owner OK, rose_business_inbox_mockup): one INBOX — business WhatsApp · Page messages · website e-mail
+        ws('biz_inbox', 'INBOX', Inbox, '#0f766e'),
         ws('page_inbox', 'PAGE INBOX', Inbox, '#db2777'),
         ws('team', 'TEAM LIVE', Bot, '#7c3aed'),
         ws('team_ideas', 'TEAM IDEAS', Bot, '#9333ea'),

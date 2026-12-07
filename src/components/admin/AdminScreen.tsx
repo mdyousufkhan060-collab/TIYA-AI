@@ -47,6 +47,7 @@ import { AdminSmsPage } from './AdminSmsPage';
 import { AdminBrandCard, AdminBrandPage, AdminSiteSwitchesPage } from './AdminBrandPage';
 import { AdsAnalysis, AdsBusinessInfo, AdsCampaigns, AdsLeads, AdsPlatform, AdsTracking } from './AdminAds';
 import { AdminAutoPilot } from './AdminAutoPilot';
+import { AdminInbox } from './AdminInbox';
 import { AdminSiteReviews } from './AdminSiteReviews';
 import { AdminDeletionRequestsPage, AdminOverviewTiles } from './AdminSystemPages';
 import { AdminAiKeyPage } from './AdminAiKeyPage';
@@ -102,6 +103,7 @@ type AdminView =
   | 'brand'
   | 'site_switches'
   | 'autopilot'
+  | 'all_inbox'
   | 'site_studio'
   | 'ai_key'
   | 'support_id'
@@ -782,6 +784,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
               site_reviews: '9.5 Site Reviews',
               admin_sms: '11.2 Admin SMS',
               autopilot: '8.1 Auto-pilot',
+              all_inbox: 'All inbox',
               site_studio: '9.3 Site Studio',
               guide: '1.2 Admin Guide',
               ext_sites: '6.5 Connected Other Sites',
@@ -967,6 +970,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         {view === 'm_other' && <AdminMerged tabs={[['Connected sites', <AdminExtSites key="s" mode="sites" />], ['Setup code', <AdminExtSites key="c" mode="code" />], ['Pixel & analytics', <AdminExtSites key="p" mode="pixel" />]]} />}
         {view === 'site_switches' && <AdminSiteSwitchesPage />}
         {view === 'autopilot' && <AdminAutoPilot />}
+        {view === 'all_inbox' && <AdminInbox />}
         {view === 'site_studio' && <AdminSiteStudio />}
         {view === 'ai_key' && <AdminAiKeyPage />}
         {view === 'support_id' && <AdminSupportOpen />}

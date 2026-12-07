@@ -84,6 +84,7 @@ const GUIDE_NOTE: Record<string, string> = {
   ext_pixel: 'Sites whose Facebook Pixel / Google Analytics ROSE adds.',
   autopilot: 'Every BUSINESS PREMIUM shop: discount rules, discount asks waiting, open the shop admin.',
   wb_chats: 'Website live chats.',
+  all_inbox: 'Every business: new WhatsApp, Facebook Page and website e-mail messages; tap a business to open its INBOX.',
   wb_alerts: 'Alerts from the shops.',
   site_switches: 'Made with ROSE master switch, ROSE support cards, download links.',
   support_id: 'Open a shop by its support ID.',

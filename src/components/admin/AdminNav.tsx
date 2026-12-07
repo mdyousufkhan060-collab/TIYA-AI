@@ -28,6 +28,8 @@ export function adminGroups(b: { pay: number; yearly: number; reports: number; h
       { v: 'm_plans', ic: '📝', t: 'Sign-ups, plans & access', s: 'Gmail · plan · days' },
       { v: 'm_visitors', ic: '👀', t: 'Live now & visitors', s: 'stores · sales · visits' },
       { v: 'wb_chats', ic: '💬', t: 'Live chats', s: 'shop chats' },
+      // Dec 7 2026 19:47 (owner OK, rose_business_inbox_mockup): every business's WhatsApp · Page · e-mail (AdminInbox.tsx)
+      { v: 'all_inbox', ic: '📥', t: 'All inbox', s: 'WhatsApp · Page · email' },
       { v: 'wb_alerts', ic: '🔔', t: 'Store alerts', s: 'problems' },
       { v: 'autopilot', ic: '🤖', t: 'Auto-pilot', s: 'all businesses' },
       { v: 'wb_demos', ic: '🎨', t: 'Demo stores', s: 'designs to pick' },

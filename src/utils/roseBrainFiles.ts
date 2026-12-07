@@ -27,6 +27,7 @@ import { WHATS_NEW_USER } from './roseFiles/whatsNewUser';
 import { plansFile } from './roseFiles/plansAndModes';
 import { plansGuideFile } from './roseFiles/plansGuide';
 import { AUTO_PILOT } from './roseFiles/autoPilot';
+import { BIZ_INBOX } from './roseFiles/bizInbox';
 import { STORE_BUILDER } from './roseFiles/storeBuilder';
 import { ORDER_SHIELD } from './roseFiles/orderShield';
 import { premiumFile } from './roseFiles/premiumPlan';
@@ -98,6 +99,8 @@ export function allFiles(): F[] {
     f('pc-like-claude', 'How ROSE works on the PC exactly like Claude: see, find, move the mouse, do, check, finish', PC_LIKE_CLAUDE),
     f('store-admin', 'Connect store admin: read-only API key of an own website → orders and customers come in', STORE_ADMIN),
     f('business-menu', 'Business menu: MY ROSE SHOP and MY WEBSITE bars, what ROSE takes from the shop', BUSINESS_MENU),
+    // Dec 7 2026 (owner OK): INBOX — business WhatsApp · Page messages · website e-mail in one place
+    f('biz-inbox', 'INBOX: business WhatsApp, Facebook Page messages and website e-mail in one place; who gets it, where, how to connect each', BIZ_INBOX),
     // Dec 6 2026 21:12 (owner): clean-up — the map + one file per team member (admin only)
     f('cleanup-guide', 'Clean-up: who checks what, where, and how ROSE deletes after YES (admin)', CLEANUP_GUIDE, 'admin'),
     f('cleanup-zayan', 'Clean-up · ZAYAN: sent-up videos (admin)', CLEANUP_ZAYAN, 'admin'),
