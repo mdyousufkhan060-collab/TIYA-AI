@@ -21,6 +21,7 @@ import { loadSettings } from '../utils/storage';
 import { afterPcJob } from './pcBubble';
 import { bestProfile } from './profileMatch';
 import { quickGemini } from './geminiQuick';
+import { PC_LIKE_CLAUDE } from '../utils/roseFiles/pcLikeClaude';
 
 // Dec 2 2026 20:50: the server pool needs Premium (402), so ROSE thinks with the user's own Gemini key first, then Groq, then the pool.
 export async function think(sys: string, user: string, maxTokens = 300): Promise<string> {
@@ -106,6 +107,8 @@ RIGHT-CLICK / HOVER ONLY (Dec 7 2026): when the job is only to right-click or ho
 SOCIAL VIDEOS: Facebook (facebook.com/watch or /reel), Instagram (instagram.com/reels), TikTok (tiktok.com) work like YouTube: open the site with open_url, click the first real video (not an ad); next video = key {DOWN}.
 Rules: if the open window is ROSE itself, first open or focus the app the job needs; prefer open_url for websites; use "type" with i of the box; in a search box type ONLY what to find, in clean words (e.g. "Mizanur Rahman Azhari waz") — never the words ROSE, রোজ, YouTube, ইউটিউব, play, চালাও, Gmail or a profile name; to play a YouTube video open https://www.youtube.com/results?search_query=... directly and click the first real video (not an ad / Sponsored); never touch bank, bKash, Nagad, password or payment screens;
 if the next step would send, post, pay, buy, delete or close something and the job was not confirmed, reply {"do":"ask","say":"short Bengali question"}.`;
+// Dec 7 2026 12:15 (owner): the agent thinks with the full "work like Claude" map (roseFiles/pcLikeClaude.ts)
+const SYS_FULL = `${SYS}\n\n${PC_LIKE_CLAUDE}\nReply ONLY with the JSON step described above.`;
 
 // Dec 6 2026 (owner OK, pc_bar_before_after): longer jobs (was 12 steps) and a STOP from PC › Live work or "থামো"
 const MAX_STEPS = 30;
@@ -414,8 +417,8 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
       const view = `WINDOW: ${scr.result?.title || ''}\n` + els.map((e) => `[${e.i}] ${e.type} "${e.name}"${e.value ? ' =' + e.value : ''}`).join('\n');
       const ask = `JOB: ${task}\nCONFIRMED: ${yes ? 'yes' : 'no'}\n${/সেভ|save|ফাইল|file|লিখে রাখ|নোট/i.test(task) && lastReply() ? `ROSE'S LAST REPLY:\n${lastReply().slice(0, 6000)}\n` : ''}DONE SO FAR:\n${done.join('\n') || '(nothing)'}\n\n${view}`;
       // Dec 7 2026 (owner test): an empty or broken answer gets one more try with more room before ROSE says she is stuck
-      let a = parse(await think(SYS, ask));
-      if (!a || !a.do) a = parse(await think(SYS, ask, 800));
+      let a = parse(await think(SYS_FULL, ask));
+      if (!a || !a.do) a = parse(await think(SYS_FULL, ask, 800));
       // the last step worked and nothing more came: the job is done (e.g. text put on the clipboard)
       if ((!a || !a.do) && done.length && / → (done|ঠিক|✓|ok)/i.test(done[done.length - 1])) return { ok: true, steps: done, result: 'কাজ শেষ', instruction: 'Say the result in one short Bengali line.' };
       if (!a || !a.do) return { ok: false, steps: done, instruction: 'Say in one short Bengali line that ROSE got stuck on the PC.' };

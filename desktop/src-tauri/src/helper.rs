@@ -592,6 +592,20 @@ impl Screen {
                 std::thread::sleep(Duration::from_millis(250));
             }
         }
+        // Dec 7 2026 (owner: "the mouse stays in one place and the writing happens somewhere else"): with no box
+        // named, the pointer glides to the box that has the focus (address bar, search box) before ROSE writes
+        if i.is_none() {
+            if let Some(ua) = self.ua.as_ref() {
+                if let Ok(f) = ua.get_focused_element() {
+                    if let Ok(r) = f.get_bounding_rectangle() {
+                        let (x, y) = (r.get_left() + r.get_width() / 2, r.get_top() + r.get_height() / 2);
+                        if r.get_width() > 4 && r.get_height() > 4 {
+                            crate::vision::glide(x, y);
+                        }
+                    }
+                }
+            }
+        }
         let kb = uiautomation::inputs::Keyboard::new();
         kb.send_text(text).map_err(|e| e.to_string())?;
         if enter {

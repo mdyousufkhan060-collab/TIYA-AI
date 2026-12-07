@@ -42,7 +42,8 @@ import { META_CONNECT } from './roseFiles/metaConnect';
 import { PAGE_SCHEDULE } from './roseFiles/pageScheduleGuide'; // Dec 6 2026: schedule a Page video
 import { CLEANUP_GUIDE } from './roseFiles/cleanupGuide';
 import { BUSINESS_MENU } from './roseFiles/businessMenu';
-import { PC_WORK } from './roseFiles/pcWork'; // Dec 6 2026 21:37: the 5 PC bars + what ROSE does on the PC // Dec 6 2026 21:26: the 5 Business bars + what comes from the shop // Dec 6 2026 21:12: admin clean-up (+ one file per team member)
+import { PC_WORK } from './roseFiles/pcWork';
+import { PC_LIKE_CLAUDE } from './roseFiles/pcLikeClaude'; // Dec 6 2026 21:37: the 5 PC bars + what ROSE does on the PC // Dec 6 2026 21:26: the 5 Business bars + what comes from the shop // Dec 6 2026 21:12: admin clean-up (+ one file per team member)
 import { CLEANUP_ZAYAN } from './roseFiles/cleanupZayan';
 import { CLEANUP_ARIN } from './roseFiles/cleanupArin';
 import { CLEANUP_MIRA } from './roseFiles/cleanupMira';
@@ -120,7 +121,7 @@ export function getRoseGuide(mode: string | null | undefined, isAdmin: boolean, 
     all || mode === 'business' || /pixel|পিক্সেল|analytics|অ্যানালিটিক্স|wordpress|ওয়ার্ডপ্রেস|shopify|wix|নিজের ওয়েবসাইট|অন্য ওয়েবসাইট|connect|কানেক্ট|যুক্ত/i.test(t) ? CONNECT_SITES : '',
     all || WANTS_STORE.test(t) || mode === 'business' ? STORE_BUILDER : '',
     all || mode === 'business' ? BUSINESS_MENU : '',
-    /পিসি|পিসিতে|কম্পিউটার|computer|\bpc\b|ল্যাপটপ|laptop|ড্র্যাগ|drag|টেনে|রাইট ক্লিক|right.?click|স্ক্রিন পড়|read the screen|কপি করা|clipboard|থামো/i.test(t) ? (mode === 'business' ? PC_WORK : 'ROSE ON THE PC (PC control) is a BUSINESS plan feature: say so in one line and how to take Business; Personal/Student have WRITER.') : '',
+    /পিসি|পিসিতে|কম্পিউটার|computer|\bpc\b|ল্যাপটপ|laptop|ড্র্যাগ|drag|টেনে|রাইট ক্লিক|right.?click|স্ক্রিন পড়|read the screen|কপি করা|clipboard|থামো/i.test(t) ? (mode === 'business' ? `${PC_WORK}\n${PC_LIKE_CLAUDE}` : 'ROSE ON THE PC (PC control) is a BUSINESS plan feature: say so in one line and how to take Business; Personal/Student have WRITER.') : '',
     all || WANTS_STORE.test(t) || /দেখাও|ঘুরিয়ে|ঘুরাই|স্ক্রল|scroll|নিচে যাও|ঢোকো|tour/i.test(t) ? SITE_TOUR : '',
     all || WANTS_STORE.test(t) || /দেখাও|ঘুরিয়ে|ডিজাইন|design/i.test(t) ? roseShopsFile(false) : '',
     all || WANTS_STORE.test(t) || mode === 'business' || /ফেক|fake|ব্লক|block|shield|শিল্ড|ডুপ্লিকেট|duplicate|otp|ওটিপি/i.test(t) ? ORDER_SHIELD : '',
