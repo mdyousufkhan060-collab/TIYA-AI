@@ -59,7 +59,8 @@ export const VisitorsTab: React.FC<{
   const [fb, setFb] = useState((pixels && pixels.fb) || '');
   const [pmsg, setPmsg] = useState('');
   const load = useCallback(async () => {
-    const { data, error } = await supabase.rpc('store_visitor_stats', { p_store: storeId, p_days: days });
+    // Dec 7 2026: never spin forever — a failed call shows a message
+    const { data, error } = await Promise.resolve(supabase.rpc('store_visitor_stats', { p_store: storeId, p_days: days })).catch((e) => ({ data: null, error: { message: String((e as Error)?.message || e) } }));
     if (error) return setErr(error.message.includes('not allowed') ? 'Only the shop owner, a Manager or ROSE admin can see VISITORS.' : error.message);
     setErr('');
     if (!data) return setErr('VISITORS এখন আনা গেল না, একটু পরে আবার দেখুন।');

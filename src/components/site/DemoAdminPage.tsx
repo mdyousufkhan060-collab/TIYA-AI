@@ -125,10 +125,12 @@ export default function DemoAdminPage() {
               visitors: r(3482), views: r(9120), carts: r(412), orders: r(96), signups: r(58), logins: r(211),
               prev: { visitors: r(2950), views: r(7480), carts: r(378), orders: r(73), sl: r(240) },
               funnel: { visited: r(3482), product: r(2190), cart: r(412), ordered: r(96) },
-              daily: Array.from({ length: d === 1 ? 1 : Math.min(d, 30) }, (_, i, arr) => {
-                const day = new Date(now - (arr.length - 1 - i) * 864e5).toISOString().slice(0, 10);
-                const v = 380 + ((i * 97) % 260) + (i === arr.length - 1 ? 240 : 0);
-                return { day, v, ad: i === arr.length - 1 ? 260 : (i % 3) * 40 };
+              // Dec 7 2026 22:51 (owner photo: VISITORS stayed loading in the demo): Array.from gives no 3rd argument → own length
+              daily: Array.from({ length: d === 1 ? 1 : Math.min(d, 30) }, (_, i) => {
+                const len = d === 1 ? 1 : Math.min(d, 30);
+                const day = new Date(now - (len - 1 - i) * 864e5).toISOString().slice(0, 10);
+                const v = 380 + ((i * 97) % 260) + (i === len - 1 ? 240 : 0);
+                return { day, v, ad: i === len - 1 ? 260 : (i % 3) * 40 };
               }),
               sources: [{ s: 'facebook', n: r(2124), ad: true }, { s: 'google', n: r(627), ad: false }, { s: 'whatsapp', n: r(453), ad: false }, { s: 'direct', n: r(278), ad: false }],
               top: names.map((n: string, i: number) => ({ name: n, n: r(1240 - i * 190) })),
