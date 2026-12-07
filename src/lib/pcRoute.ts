@@ -202,7 +202,7 @@ async function routePcInner(message: string): Promise<string | null> {
     // so his next "হ্যাঁ" really runs it (before, the chat said "বন্ধ করে দিচ্ছি" and nothing happened)
     if (r?.needs_yes) { pending = { cmd: m, single: Boolean(single && !MULTI.test(m)), at: Date.now() }; return String(r?.question || '').trim() || (single?.type === 'shutdown' ? 'পিসি বন্ধ করে দেব? হ্যাঁ বললে ৩০ সেকেন্ড পর বন্ধ হবে।' : single?.type === 'restart' ? 'পিসি রিস্টার্ট করব? হ্যাঁ বললে ৩০ সেকেন্ড পর হবে।' : `পিসিতে এটা করব? ("${m}") — হ্যাঁ বললে করে দেব।`); }
     const said = String(r?.result || r?.question || '').trim();
-    if (r?.ok) return said && said !== 'sent' ? `${said} ✅` : 'পিসিতে করে দিয়েছি ✅';
+    if (r?.ok) return said && said !== 'sent' ? (said.includes('✅') ? said : `${said} ✅`) : 'পিসিতে করে দিয়েছি ✅';
     // Dec 5 2026: an older PC app does not know a new job yet → say so plainly
     if (/এখনো জানে না/.test(said)) return 'এই কাজটা পিসির ROSE-এর নতুন আপডেট (Microsoft Store, 1.7.0.0) এলে চালু হবে।';
     // Dec 7 2026 (owner test): say the last thing ROSE tried, not a guess that the app is off

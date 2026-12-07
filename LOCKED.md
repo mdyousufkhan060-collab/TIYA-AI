@@ -669,3 +669,7 @@ Each feature lives in its own file, so changing one never breaks another.
 - Edge function store-admin (verify_jwt off, own auth): connect (tests the key first) / sync / cron (job store-admin-sync every 15 min) / ?hook=<token> for Other sites. Read-only; never overwrites courier fields.
 - Table store_admin_links: key1/key2 write-only (no select grant to the app). business_orders / business_customers got ext_ref (+ partial unique index).
 - Knowledge: roseFiles/storeAdmin.ts (store-admin), businessMenu.ts updated.
+
+## Dec 7 2026 09:20–10:00 — PC 1.7.0 checked live on his ThinkPad 🔒
+- Works: copy to clipboard (fast path), read clipboard (fast path), read the screen (one look → answer), right-click by looking, hover by looking. Not tested: drag (needs a safe file), STOP mid-job.
+- Fixes: pcRoute LOOK_JOB (clipboard/right-click/hover/drag/read-screen always to the agent; both ড় forms), geminiQuick.ts (minimal thinking, no empty answers), pcVision places on Gemini's 0-1000 scale, agent finishes a read-only question after one look, right-click/hover jobs never pick a menu item or open an app, unfinished job says the last step tried.
