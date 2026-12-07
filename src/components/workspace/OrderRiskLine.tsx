@@ -85,20 +85,22 @@ export const OrderRiskLine: React.FC<{ storeId: string; order: { order_no: numbe
   };
   if (!open && !ipi?.ip) return null;
   const pct = rec && 'd' in rec ? Math.round((rec.d * 100) / Math.max(1, rec.n)) : 0;
-  const tone = rec && 'd' in rec ? (rec.n < 2 ? 'border-white/15 text-slate-300' : pct >= 80 ? 'border-emerald-600 bg-emerald-950/60 text-emerald-200' : pct >= 60 ? 'border-amber-500 bg-amber-950/50 text-amber-200' : 'border-rose-500 bg-rose-950/60 text-rose-200') : 'border-white/15 text-slate-400';
+  // Dec 7 22:38 (owner photo): soft colour chips that read well in the light and the dark look (index.css .orl)
+  const tone = rec && 'd' in rec ? (rec.n < 2 ? '#64748b' : pct >= 80 ? '#059669' : pct >= 60 ? '#d97706' : '#e11d48') : '#64748b';
+  const cv = (c: string) => ({ ['--c' as string]: c } as React.CSSProperties);
   const label = rec && 'd' in rec ? (rec.n < 2 ? 'new buyer' : pct >= 80 ? '✓ good buyer' : pct >= 60 ? '⚠ careful' : '⚠ HIGH RISK') : '';
   const manyIp = ipi && ipi.ip_ids >= 3;
   return (
     <div className="mt-1.5 flex flex-wrap gap-1.5 text-[11px]" data-testid="order-risk">
       {open && (
-        <span className={`border px-1.5 py-0.5 ${tone}`}>
+        <span className="orl px-1.5 py-0.5" style={cv(tone)}>
           📦 {!rec ? 'Courier record…' : 'none' in rec ? 'Courier record: no parcels yet' : `Courier record: ${rec.d}/${rec.n} delivered · ${pct}% · ${label}`}
         </span>
       )}
       {ipi?.ip && (
-        <span className={`flex items-center gap-1.5 border px-1.5 py-0.5 ${manyIp ? 'border-rose-500 bg-rose-950/60 text-rose-200' : 'border-white/15 text-slate-400'}`}>
+        <span className="orl flex items-center gap-1.5 px-1.5 py-0.5" style={cv(manyIp ? '#e11d48' : '#64748b')}>
           🌐 IP {ipi.ip}{ipi.ip_ids > 1 ? ` · ${manyIp ? '⚠ ' : ''}${ipi.ip_ids} numbers in 24h` : ''}
-          {ipi.ip_blocked || done === 'Blocked 7 days' ? <b className="text-rose-300">· BLOCKED</b> : manyIp && (
+          {ipi.ip_blocked || done === 'Blocked 7 days' ? <b>· BLOCKED</b> : manyIp && (
             <button type="button" disabled={busy} onClick={() => void blockIp()} className="bg-rose-600 px-1.5 py-px text-[10px] font-extrabold text-white" data-testid="order-block-ip">⛔ BLOCK</button>
           )}
         </span>

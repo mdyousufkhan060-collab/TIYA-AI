@@ -306,3 +306,20 @@ main.pc-admin-page{zoom:.88} /* its left margin is zoomed too: 503px x .88 = 442
 .adm-light .pk-r em { color: #db2777; }
 .adm-light .pk-st div { background: #f1f5f9; } .adm-light .pk-st span { color: #0f172a; } .adm-light .pk-st small { color: #64748b; }
 .adm-light .pk-open { color: #be185d; }
+
+/* Dec 7 2026 22:38 (owner, his PC photo: cards were big and black in the light look): ORDERS date cards, print panel and the
+   courier-record / IP chips — small, each with its own soft colour, light inside white (light look) and tinted (dark look). LOCKED. */
+.odc { background: color-mix(in srgb, var(--c) 9%, #ffffff); border: 1px solid color-mix(in srgb, var(--c) 28%, #ffffff); border-top: 3px solid var(--c); color: #0f172a; }
+.odc .odl { color: var(--c); }
+.odc .ods { color: #64748b; }
+.odc.on { background: var(--c); border-color: var(--c); color: #ffffff; box-shadow: 0 2px 8px color-mix(in srgb, var(--c) 35%, transparent); }
+.odc.on .odl, .odc.on .ods { color: #ffffff; opacity: .95; }
+.odc input { background: transparent !important; border: 0 !important; color: inherit !important; padding: 0 !important; }
+.rose-adm:not(.adm-light) .odc:not(.on) { background: color-mix(in srgb, var(--c) 14%, #11151E); border-color: color-mix(in srgb, var(--c) 35%, #11151E); color: #f1f5f9; }
+.rose-adm:not(.adm-light) .odc:not(.on) .odl { color: color-mix(in srgb, var(--c) 55%, #ffffff); }
+.rose-adm:not(.adm-light) .odc:not(.on) .ods { color: #94a3b8; }
+.rose-adm:not(.adm-light) .odc input { color-scheme: dark; }
+.odp { background: color-mix(in srgb, var(--c) 6%, #ffffff); border: 1px solid color-mix(in srgb, var(--c) 45%, #ffffff); color: #0f172a; }
+.rose-adm:not(.adm-light) .odp { background: color-mix(in srgb, var(--c) 10%, #11151E); border-color: color-mix(in srgb, var(--c) 45%, #11151E); color: #f1f5f9; }
+.orl { background: color-mix(in srgb, var(--c) 10%, #ffffff); border: 1px solid color-mix(in srgb, var(--c) 40%, #ffffff); color: color-mix(in srgb, var(--c) 80%, #000000); }
+.rose-adm:not(.adm-light) .orl { background: color-mix(in srgb, var(--c) 14%, #11151E); border-color: color-mix(in srgb, var(--c) 45%, #11151E); color: color-mix(in srgb, var(--c) 45%, #ffffff); }

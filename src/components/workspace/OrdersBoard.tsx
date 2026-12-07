@@ -247,23 +247,20 @@ export const OrdersBoard: React.FC<{
           <button type="button" aria-label="New order" onClick={onAdd} data-testid="store-add-order" className="grid h-10 w-10 place-items-center bg-indigo-600 text-white"><Plus className="h-5 w-5" /></button>
         )}
       </div>
-      {/* Dec 7 2026 (owner OK): date cards in one row, each with its count */}
+      {/* Dec 7 2026 (owner OK): date cards in one row, each with its count.
+          22:38 (owner photo): smaller, own soft colour each, light inside white (index.css .odc) */}
       <div className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] lg:grid lg:grid-cols-7 lg:overflow-visible" data-testid="orders-date-cards">
-        {([['today', 'TODAY', 'আজ'], ['yesterday', 'YESTERDAY', 'গতকাল'], ['2', '2 DAYS', 'আজ + গতকাল'], ['7', '7 DAYS', 'এই সপ্তাহ'], ['30', '30 DAYS', 'এই মাস'], ['all', 'ALL', 'সব']] as Array<[string, string, string]>).map(([k, l, bn]) => (
-          <button key={k} type="button" onClick={() => { setWhen(k); setSel(new Set()); }} className={`min-w-[92px] shrink-0 border px-2.5 py-1.5 text-left ${when === k ? 'border-2 border-indigo-500 bg-indigo-500/20' : 'border-white/12 bg-[#151a26]'}`}>
-            <span className="block text-[10px] font-extrabold tracking-wider text-indigo-300">{l}</span>
-            <span className="block text-[19px] font-extrabold leading-tight text-white">{count(k).toLocaleString('en-IN')}</span>
-            <span className="block text-[10px] text-slate-400">{bn}</span>
+        {([['today', 'TODAY', 'আজ', '#2563eb'], ['yesterday', 'YESTERDAY', 'গতকাল', '#7c3aed'], ['2', '2 DAYS', 'আজ + গতকাল', '#0d9488'], ['7', '7 DAYS', 'এই সপ্তাহ', '#d97706'], ['30', '30 DAYS', 'এই মাস', '#db2777'], ['all', 'ALL', 'সব', '#475569']] as Array<[string, string, string, string]>).map(([k, l, bn, c]) => (
+          <button key={k} type="button" onClick={() => { setWhen(k); setSel(new Set()); }} className={`odc ${when === k ? 'on' : ''} min-w-[78px] shrink-0 px-2 py-1 text-left`} style={{ ['--c' as string]: c } as React.CSSProperties}>
+            <span className="odl block text-[9.5px] font-extrabold tracking-wider">{l}</span>
+            <span className="block text-[16px] font-extrabold leading-tight">{count(k).toLocaleString('en-IN')}</span>
+            <span className="ods block text-[9.5px] leading-tight">{bn}</span>
           </button>
         ))}
-        <div className={`min-w-[150px] shrink-0 border px-2.5 py-1.5 ${when === 'range' || when === 'day' ? 'border-2 border-indigo-500 bg-indigo-500/20' : 'border-white/12 bg-[#151a26]'}`}>
-          <span className="block text-[10px] font-extrabold tracking-wider text-indigo-300">📅 FROM – TO</span>
-          <span className="mt-0.5 flex items-center gap-1">
-            <input type="date" aria-label="From" className="w-full min-w-0 bg-transparent text-[11px] text-white [color-scheme:dark]" value={day} onChange={(e) => { setDay(e.target.value); if (!dayTo || dayTo < e.target.value) setDayTo(e.target.value); setWhen('range'); setSel(new Set()); }} />
-          </span>
-          <span className="flex items-center gap-1">
-            <input type="date" aria-label="To" className="w-full min-w-0 bg-transparent text-[11px] text-white [color-scheme:dark]" value={dayTo} onChange={(e) => { setDayTo(e.target.value); if (!day) setDay(e.target.value); setWhen('range'); setSel(new Set()); }} />
-          </span>
+        <div className={`odc ${when === 'range' || when === 'day' ? 'on' : ''} min-w-[128px] shrink-0 px-2 py-1`} style={{ ['--c' as string]: '#059669' } as React.CSSProperties}>
+          <span className="odl block text-[9.5px] font-extrabold tracking-wider">📅 FROM – TO</span>
+          <input type="date" aria-label="From" className="block w-full min-w-0 text-[10.5px]" value={day} onChange={(e) => { setDay(e.target.value); if (!dayTo || dayTo < e.target.value) setDayTo(e.target.value); setWhen('range'); setSel(new Set()); }} />
+          <input type="date" aria-label="To" className="block w-full min-w-0 text-[10.5px]" value={dayTo} onChange={(e) => { setDayTo(e.target.value); if (!day) setDay(e.target.value); setWhen('range'); setSel(new Set()); }} />
         </div>
       </div>
       <div className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]">
@@ -308,11 +305,11 @@ export const OrdersBoard: React.FC<{
         </div>
       )}
       {drop === 'print' && chosen.length > 0 && (
-        <div className="max-w-[420px] border border-rose-600 bg-[#1a1220] p-3" data-testid="orders-print-panel">
-          <p className="text-[13px] font-extrabold text-white">🖨 PRINT {chosen.length} order{chosen.length === 1 ? '' : 's'}</p>
+        <div className="odp max-w-[420px] p-3" style={{ ['--c' as string]: '#e11d48' } as React.CSSProperties} data-testid="orders-print-panel">
+          <p className="text-[13px] font-extrabold">🖨 PRINT {chosen.length} order{chosen.length === 1 ? '' : 's'}</p>
           {([[pInv, setPInv, '🧾 INVOICE'], [pStk, setPStk, '🏷️ COURIER STICKER']] as Array<[boolean, (v: boolean) => void, string]>).map(([on, setOn, l]) => (
-            <button key={l} type="button" onClick={() => setOn(!on)} className="flex w-full items-center gap-2 py-1.5 text-left text-[12.5px] font-bold text-white">
-              <span className={`grid h-4 w-4 place-items-center border-2 border-indigo-500 text-[10px] ${on ? 'bg-indigo-600' : ''}`}>{on ? '✓' : ''}</span>{l}
+            <button key={l} type="button" onClick={() => setOn(!on)} className="flex w-full items-center gap-2 py-1.5 text-left text-[12.5px] font-bold">
+              <span className={`grid h-4 w-4 place-items-center border-2 border-indigo-500 text-[10px] ${on ? 'bg-indigo-600 text-white' : ''}`}>{on ? '✓' : ''}</span>{l}
             </button>
           ))}
           <p className="text-[10.5px] text-slate-400">Both ticked: each order's invoice, then its sticker, one after another.</p>
