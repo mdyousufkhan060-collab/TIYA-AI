@@ -185,6 +185,29 @@ export const Landing: React.FC = () => {
     return () => box.removeEventListener('scroll', on);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // Dec 7 2026 (owner: ROSE on the PC said "scrolled" and the page did not move): this page scrolls inside its own box,
+  // so Page Down / arrows / Space and a #section link (ROSE's website tour) now move that box too
+  useEffect(() => {
+    const box = scrollRef.current;
+    if (!box) return;
+    const toHash = () => { const h = decodeURIComponent(window.location.hash.replace(/^#/, '')); if (h) window.setTimeout(() => go(h), 300); };
+    toHash();
+    window.addEventListener('hashchange', toHash);
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+      if (box.contains(t) && t !== box && t !== document.body) return; // the box handles its own keys
+      const page = box.clientHeight * 0.85;
+      const by: Record<string, number> = { PageDown: page, PageUp: -page, ArrowDown: 80, ArrowUp: -80, ' ': e.shiftKey ? -page : page };
+      if (e.key === 'Home') { box.scrollTo({ top: 0, behavior: 'smooth' }); e.preventDefault(); return; }
+      if (e.key === 'End') { box.scrollTo({ top: box.scrollHeight, behavior: 'smooth' }); e.preventDefault(); return; }
+      const d = by[e.key];
+      if (d) { box.scrollBy({ top: d, behavior: 'smooth' }); e.preventDefault(); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => { window.removeEventListener('hashchange', toHash); window.removeEventListener('keydown', onKey); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => {
     const chip = chipsRef.current?.querySelector(`[data-id="${active}"]`) as HTMLElement | null;
     chip?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
