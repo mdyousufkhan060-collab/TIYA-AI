@@ -749,3 +749,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - UI: PC › 02.6 MY RECIPES (PcControl part 'recipes', PcMenu pc:recipes, App pc_recipes) · PHONE CONTROL › ACTIONS › 02 MY RECIPES (subpage 'recipes') — src/components/settings/MyRecipes.tsx (RUN → window event rose-send-chat → handleSendChat, so all YES rules stay; TEACH NEW; delete).
 - Memory list itself stays the existing ROSE BRAIN in CHATS & MEMORY (no new bar). Windows element list (read_screen) was already there (Dec 2).
 - ROSE file: roseFiles/myRecipes.ts (my-recipes).
+- Dec 7 2026 21:15 (owner: "চোখ দিয়ে দেখে নিখুঁতভাবে"): pcVision.ts — clickByLooking tries SET-OF-MARKS first (read_screen boxes "r" drawn as numbered marks on the peek picture, AI picks a number, UIA click; YES-buttons never pressed another way), then locate() = look + ZOOM-IN second look (640×400 around the first answer). helper.rs read_screen returns "r": [left, top, w, h] (needs ROSE.exe 1.7.2; version bumped).

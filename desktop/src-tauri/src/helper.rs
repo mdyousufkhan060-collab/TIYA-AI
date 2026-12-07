@@ -560,7 +560,9 @@ impl Screen {
                 name = "(hidden)".into();
             }
             let i = self.els.len();
-            out.push(json!({ "i": i, "type": t, "name": name, "value": val }));
+            // Dec 7 2026 (owner OK): the box of each element (screen pixels) so ROSE can draw numbered marks on the picture
+            // (Set-of-Marks, Microsoft) and pick a NUMBER instead of guessing a spot
+            out.push(json!({ "i": i, "type": t, "name": name, "value": val, "r": [r.get_left(), r.get_top(), r.get_width(), r.get_height()] }));
             self.els.push(El { x: r.get_left() + r.get_width() / 2, y: r.get_top() + r.get_height() / 2, name, el: e });
         }
         Ok(json!({ "title": title, "elements": out }))

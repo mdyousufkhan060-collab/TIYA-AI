@@ -314,3 +314,4 @@ C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO 
 - Live with the next web deploy (phone agent is web-side too, so the APK needs nothing new). PC .exe needs nothing new.
 - Test after deploy: PC job twice ("Chrome-এ YouTube খুলে … চালাও") → PC › MY RECIPES shows it; TEACH NEW; RUN; phone job in the APK → PHONE CONTROL › MY RECIPES.
 - Later (needs PC app work): TEACH by watching (record his own mouse/keys) — not built.
+- Dec 7 21:15 EYES upgrade: zoom-in second look is web-side (live with the deploy). Numbered marks need ROSE.exe 1.7.2 (helper.rs "r" boxes; version bumped in tauri.conf + Cargo) → build windows-build + Partner Center submit only after owner's YES (1.7.1.0 still in certification). Later ideas not built: OmniParser V2 (needs Python/GPU on the PC), several monitors (peek takes the main screen only).

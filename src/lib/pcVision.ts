@@ -12,12 +12,69 @@ import { quickGemini } from './geminiQuick';
 export async function clickByLooking(what: string, double = false): Promise<{ ok: boolean; text: string }> {
   const key = String(loadSettings()?.apiKey || '').split(',')[0].trim();
   if (!key) return { ok: false, text: 'ছবি দেখে চাপতে নিজের Gemini key লাগে (Settings › CONNECTIONS)।' };
+  // Dec 7 2026 21:15 (owner: "চোখ দিয়ে দেখে নিখুঁতভাবে"): 1) NUMBERED MARKS first — when the PC app gives the boxes of
+  // the buttons (ROSE.exe 1.7.2+), ROSE draws a number on each, the AI picks a NUMBER, and the exact button is pressed
+  // (Set-of-Marks, Microsoft Research). 2) Else look + ZOOM (locate below) and click that spot.
+  const n = await markPick(what);
+  if (n !== null) {
+    const r = await pcStep('click', { i: n, double });
+    if (r?.status === 'done') return { ok: true, text: r.text || 'চাপলাম।' };
+    // a Send / Delete / Pay … button: the PC asks for his YES — never pressed another way
+    if (r?.result?.needs_yes) return { ok: false, text: `${r.text} (আপনার হ্যাঁ দরকার)` };
+  }
   // Dec 7 2026 (owner test: YouTube's next video was on screen but this never clicked): the same looking as
   // right-click / hover (locate → 0-1000 scale), which works
   const c = await locate(what);
   if (!c) return { ok: false, text: `স্ক্রিনে "${what.slice(0, 60)}" খুঁজে পাইনি।` };
   const r = await pcStep('click_xy', { x: c.x, y: c.y, double });
   return { ok: r?.status === 'done', text: r?.text || 'চাপা গেল না।' };
+}
+
+/**
+ * Dec 7 2026 21:15 (owner OK): SET-OF-MARKS — the open window's buttons (with their boxes) are drawn as numbered red
+ * boxes on a picture of the screen; the AI answers with a number, never a guessed spot. Returns the element index or
+ * null (old ROSE.exe without boxes, nothing matched, or no key). Drawing happens here in ROSE, nothing extra on the PC.
+ */
+type MarkEl = { i: number; type: string; name: string; r?: [number, number, number, number] };
+async function markPick(what: string): Promise<number | null> {
+  try {
+    const scr = await pcStep('read_screen', {});
+    const els = ((scr?.result?.elements as MarkEl[]) || []).filter((e) => Array.isArray(e.r) && e.r[2] > 3 && e.r[3] > 3 && e.name !== '(hidden)');
+    if (els.length < 1 || typeof document === 'undefined') return null;
+    const pk = await pcStep('peek', { w: 1400 });
+    if (!pk || pk.status !== 'done' || !pk.result?.img) return null;
+    const { img, w, h, sw, sh, sx = 0, sy = 0 } = pk.result as { img: string; w: number; h: number; sw: number; sh: number; sx?: number; sy?: number };
+    const pic = await new Promise<HTMLImageElement | null>((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = `data:image/jpeg;base64,${img}`; });
+    if (!pic) return null;
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const g = cv.getContext('2d');
+    if (!g) return null;
+    g.drawImage(pic, 0, 0, w, h);
+    const kx = w / sw, ky = h / sh;
+    const shown: MarkEl[] = [];
+    g.lineWidth = 2; g.font = 'bold 13px Arial';
+    for (const e of els.slice(0, 120)) {
+      const [l, t, ew, eh] = e.r as [number, number, number, number];
+      const x = (l - sx) * kx, y = (t - sy) * ky, bw = ew * kx, bh = eh * ky;
+      if (x + bw < 0 || y + bh < 0 || x > w || y > h) continue;
+      g.strokeStyle = '#ff1744'; g.strokeRect(x, y, bw, bh);
+      const label = String(e.i);
+      const tw = g.measureText(label).width + 6;
+      g.fillStyle = '#ff1744'; g.fillRect(x, Math.max(0, y - 15), tw, 15);
+      g.fillStyle = '#fff'; g.fillText(label, x + 3, Math.max(12, y - 3));
+      shown.push(e);
+    }
+    if (!shown.length) return null;
+    const marked = cv.toDataURL('image/jpeg', 0.7).split(',')[1];
+    const legend = shown.map((e) => `${e.i}: ${e.type} "${e.name}"`).join('\n').slice(0, 5000);
+    const ans = await askPicture(marked, `This is a Windows PC screen. Red boxes with numbers mark its buttons and boxes.\nLegend:\n${legend}\nWhich NUMBER is: "${what}"? Look at the picture, not only the names. Reply ONLY JSON {"n":<number>} or {"none":true} if no box is it.`, 60);
+    const j = JSON.parse(String(ans).match(/\{[\s\S]*\}/)?.[0] || 'null') as { n?: number; none?: boolean } | null;
+    if (!j || j.none || typeof j.n !== 'number' || !shown.some((e) => e.i === j.n)) return null;
+    return j.n;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -41,10 +98,21 @@ async function askPicture(img: string, ask: string, maxTokens: number): Promise<
 
 /** screen x / y of a thing on the PC screen, or null */
 export async function locate(what: string): Promise<{ x: number; y: number } | null> {
-  const pk = await pcStep('peek', { w: 1280 });
+  const first = await locateIn(what, { w: 1280 });
+  if (!first) return null;
+  // Dec 7 2026 21:15 (owner: "এক জায়গা আরেক জায়গায় না দেখায়"): ZOOM IN, CLICK OUT — a second look at a small part
+  // around the first answer, shown bigger, fixes a spot that was a little off (ZoomClick / MEGA-GUI, training-free).
+  // If the second look does not see it, the first answer stays.
+  const RW = 640, RH = 400;
+  const fine = await locateIn(what, { w: 1280, rx: first.x - RW / 2, ry: first.y - RH / 2, rw: RW, rh: RH }, true);
+  return fine || first;
+}
+
+async function locateIn(what: string, payload: Record<string, unknown>, zoomed = false): Promise<{ x: number; y: number } | null> {
+  const pk = await pcStep('peek', payload);
   if (!pk || pk.status !== 'done' || !pk.result?.img) return null;
-  const { img, w, h, sw, sh, sx = 0, sy = 0 } = pk.result as { img: string; w: number; h: number; sw: number; sh: number; sx?: number; sy?: number };
-  const ans = await askPicture(img, `This is a screenshot of a Windows PC. Find: "${what}". Reply ONLY JSON {"x":<center x>,"y":<center y>} on a 0-1000 scale (0,0 = top-left, 1000,1000 = bottom-right of the picture), or {"none":true} if it is not visible.`, 60);
+  const { img, sw, sh, sx = 0, sy = 0 } = pk.result as { img: string; w: number; h: number; sw: number; sh: number; sx?: number; sy?: number };
+  const ans = await askPicture(img, `This is ${zoomed ? 'a ZOOMED-IN part of' : 'a screenshot of'} a Windows PC screen. Find: "${what}". Point at the CENTER of the clickable thing itself (not its label next to it). Reply ONLY JSON {"x":<center x>,"y":<center y>} on a 0-1000 scale (0,0 = top-left, 1000,1000 = bottom-right of the picture), or {"none":true} if it is not visible.`, 60);
   let j: { x?: number; y?: number; none?: boolean } | null = null;
   try { j = JSON.parse(String(ans).match(/\{[\s\S]*\}/)?.[0] || 'null'); } catch { j = null; }
   if (!j || j.none || typeof j.x !== 'number' || typeof j.y !== 'number') return null;

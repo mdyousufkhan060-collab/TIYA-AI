@@ -4,7 +4,7 @@
  */
 export const MY_RECIPES = `SMARTER PC AND PHONE JOBS (answer in short Bangla; bar names in English).
 BRAIN: for PC and phone jobs ROSE thinks with the newest Gemini first (Gemini 3.5 Flash, which has computer use built in), with the user's own free Gemini key; then the usual models. Nothing extra to buy.
-EYES: ROSE reads the button names of the open window (PC) or screen (phone) first and clicks by name; only when a thing has no name she looks at a picture of the screen.
+EYES: ROSE reads the button names of the open window (PC) or screen (phone) first and clicks by name. When she must look at the picture: (1) NUMBERED MARKS — she draws a numbered box on every button of the window and the AI picks a number, so the exact button is pressed (ROSE.exe 1.7.2+); (2) else she looks, then ZOOMS IN on that part and looks again before clicking, so the click does not land a little off. Send / Delete / Pay buttons still need his YES, even when found by looking.
 MY RECIPES: every job ROSE finishes on the PC or phone is kept by itself as a recipe (its steps). Next time the same kind of job comes, ROSE follows those steps — faster — but still checks the screen at every step.
  Where: PC › 02.6 MY RECIPES (computer) · PHONE CONTROL › 02 MY RECIPES (phone). Each recipe: RUN (ROSE does it again), delete, tap to see its steps.
  TEACH NEW: write the job name and its steps in your own words, one per line ("Chrome-এ steadfast.com.bd খোলো", "Add Parcel চাপো" …). ROSE follows a taught recipe first.
