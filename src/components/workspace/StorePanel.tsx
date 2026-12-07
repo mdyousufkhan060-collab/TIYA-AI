@@ -1193,7 +1193,7 @@ const OrdersTab: React.FC<{ store: Store; readOnly?: boolean; canDelete?: boolea
     if (err) return setMsg(String(err));
     setMsg(`Booked with Steadfast · tracking ${(data as any).tracking}`); void load();
   };
-  const print = (kind: 'sticker' | 'invoice' | 'both', list: Order[]) => { const e = printOrders(kind, list, ps, store); if (e) setMsg(e); };
+  const print = (kind: 'sticker' | 'invoice' | 'both', list: Order[], size?: { inv?: string; stk?: string }) => { const e = printOrders(kind, list, { ...ps, ...(size?.inv ? { inv: size.inv } : {}), ...(size?.stk ? { stk: size.stk } : {}) }, store); if (e) setMsg(e); };
 
   if (loading) return <p className="text-xs text-slate-400">Loading…</p>;
   const today = orders.filter((o) => new Date(o.created_at).toDateString() === new Date().toDateString());
@@ -1281,7 +1281,8 @@ const OrdersTab: React.FC<{ store: Store; readOnly?: boolean; canDelete?: boolea
       onAdd={() => { setMsg(''); setAdding(true); }}
       onEdit={(o) => { setMsg(''); setEdit({ ...(o as unknown as Order), items: (o as unknown as Order).items.map((x) => ({ ...x })) }); }}
       onStatus={(o, st) => setStatus(o as unknown as Order, st)}
-      onPrint={(kind, l) => print(kind, l as unknown as Order[])}
+      onPrint={(kind, l, size) => print(kind, l as unknown as Order[], size)}
+      printSizes={{ inv: ps.inv, stk: ps.stk }}
       onReload={() => void load()}
     />
     </>

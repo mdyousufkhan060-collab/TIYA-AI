@@ -19,6 +19,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Loader2, Plus } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { INVOICE_SIZES, STICKER_SIZES } from '../../utils/storePrint';
 import { OrderRiskLine, useOrderRisk } from './OrderRiskLine';
 
 const WA_BADGE: Record<string, [string, string]> = {
@@ -81,8 +82,8 @@ const ready = (o: BoardOrder) => /^01[3-9]\d{8}$/.test(o.phone) && String(o.addr
 export const OrdersBoard: React.FC<{
   storeId: string; orders: BoardOrder[]; readOnly: boolean; msg: string; canDelete?: boolean;
   onAdd: () => void; onEdit: (o: BoardOrder) => void; onStatus: (o: BoardOrder, s: string) => void | Promise<void>;
-  onPrint: (kind: 'sticker' | 'invoice' | 'both', list: BoardOrder[]) => void; onReload: () => void;
-}> = ({ storeId, orders, readOnly, msg, canDelete = false, onAdd, onEdit, onStatus, onPrint, onReload }) => {
+  onPrint: (kind: 'sticker' | 'invoice' | 'both', list: BoardOrder[], size?: { inv?: string; stk?: string }) => void; printSizes?: { inv?: string; stk?: string }; onReload: () => void;
+}> = ({ storeId, orders, readOnly, msg, canDelete = false, onAdd, onEdit, onStatus, onPrint, onReload, printSizes }) => {
   // Dec 4 2026 16:01 (owner OK, order_delete_demo): 🗑 DELETE beside ✎ EDIT — owner only, asks first, cannot be undone
   const [askDel, setAskDel] = useState<BoardOrder | null>(null);
   const [delMsg, setDelMsg] = useState('');
@@ -103,6 +104,8 @@ export const OrdersBoard: React.FC<{
   const [drop, setDrop] = useState<'' | 'print'>('');
   const [pInv, setPInv] = useState(true);
   const [pStk, setPStk] = useState(true);
+  const [pinvSize, setPinvSize] = useState(printSizes?.inv || 'a4');
+  const [pstkSize, setPstkSize] = useState(printSizes?.stk || '100x70');
   const barRef = React.useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState('all');
   const [find, setFind] = useState('');
@@ -116,11 +119,11 @@ export const OrdersBoard: React.FC<{
   const picOf = useProductPics(storeId);
   // the courier list closes when tapping outside the bar
   useEffect(() => {
-    if (!send) return;
-    const off = (e: MouseEvent | TouchEvent) => { if (!busy && barRef.current && !barRef.current.contains(e.target as Node)) setSend(null); };
+    if (!send && !drop) return;
+    const off = (e: MouseEvent | TouchEvent) => { if (!busy && barRef.current && !barRef.current.contains(e.target as Node)) { setSend(null); setDrop(''); } };
     document.addEventListener('mousedown', off); document.addEventListener('touchstart', off);
     return () => { document.removeEventListener('mousedown', off); document.removeEventListener('touchstart', off); };
-  }, [send, busy]);
+  }, [send, drop, busy]);
 
   useEffect(() => {
     void supabase.rpc('courier_status', { p_store: storeId }).then(({ data }) => {
@@ -308,8 +311,36 @@ export const OrdersBoard: React.FC<{
           </button>
           <span className="text-[11px] text-slate-400">{chosen.length} selected</span>
           <span className="ml-auto" />
-          <button type="button" disabled={!chosen.length} onClick={() => setDrop(drop === 'print' ? '' : 'print')} className="bg-rose-600 px-2.5 py-1.5 text-[11.5px] font-extrabold text-white disabled:opacity-40" data-testid="orders-print-drop">🖨 PRINT ▾</button>
+          <button type="button" disabled={!chosen.length} onClick={() => { setSend(null); setDrop(drop === 'print' ? '' : 'print'); }} className="bg-rose-600 px-2.5 py-1.5 text-[11.5px] font-extrabold text-white disabled:opacity-40" data-testid="orders-print-drop">🖨 PRINT ▾</button>
           {!readOnly && <button type="button" disabled={!chosen.some(ready)} onClick={() => { setDrop(''); setSend(send ? null : chosen.filter(ready)); }} className="bg-emerald-600 px-2.5 py-1.5 text-[11.5px] font-extrabold text-white disabled:opacity-40" data-testid="send-selected">🚚 COURIER ▾</button>}
+          {/* Dec 7 2026 22:46 (owner): PRINT works like COURIER — a small box right under it: INVOICE and/or STICKER, each with
+              its sizes (the shop's saved size is chosen first); both = each order's invoice then its sticker. */}
+          {drop === 'print' && chosen.length > 0 && (
+            <div className="basis-full lg:absolute lg:right-[108px] lg:top-full lg:z-30 lg:mt-1 lg:w-[250px]" data-testid="orders-print-panel">
+              <div className="border border-rose-600 bg-white text-slate-900 shadow-xl">
+                <p className="bg-rose-600 px-3 py-1.5 text-[12px] font-extrabold text-white">🖨 {chosen.length} order{chosen.length === 1 ? '' : 's'}</p>
+                {([['inv', pInv, setPInv, '🧾 INVOICE', INVOICE_SIZES.map(([k, l]) => [k, l.split(' · ')[0].replace('POS roll ', 'POS ')] as [string, string]), pinvSize, setPinvSize],
+                   ['stk', pStk, setPStk, '🏷️ STICKER', STICKER_SIZES.filter(([k]) => k !== 'custom' || pstkSize === 'custom').map(([k, l]) => [k, k === 'custom' ? 'Custom' : l.split(' mm')[0].replace(/ /g, '')] as [string, string]), pstkSize, setPstkSize]] as Array<[string, boolean, (v: boolean) => void, string, Array<[string, string]>, string, (v: string) => void]>).map(([id, on, setOn, l, sizes, size, setSize]) => (
+                  <div key={id} className="border-b border-slate-100 px-3 py-1.5">
+                    <button type="button" onClick={() => setOn(!on)} className="flex w-full items-center gap-2 text-left text-[12.5px] font-bold" data-testid={`print-pick-${id}`}>
+                      <span className={`grid h-4 w-4 place-items-center border-2 border-rose-500 text-[10px] ${on ? 'bg-rose-600 text-white' : ''}`}>{on ? '✓' : ''}</span>{l}
+                    </button>
+                    {on && (
+                      <div className="mt-1 flex flex-wrap gap-1 pl-6">
+                        {sizes.map(([k, t]) => (
+                          <button key={k} type="button" onClick={() => setSize(k)} className={`border px-1.5 py-0.5 text-[10px] font-bold ${size === k ? 'border-rose-600 bg-rose-600 text-white' : 'border-slate-300 text-slate-600'}`}>{t}</button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+                {pInv && pStk && <p className="px-3 pt-1 text-[10px] text-slate-500">Each order: invoice, then its sticker</p>}
+                <div className="p-2">
+                  <button type="button" disabled={!pInv && !pStk} onClick={() => { onPrint(pInv && pStk ? 'both' : pInv ? 'invoice' : 'sticker', chosen, { inv: pinvSize, stk: pstkSize }); setDrop(''); }} className="h-9 w-full bg-rose-600 text-[12px] font-extrabold text-white disabled:opacity-40" data-testid="orders-print-now">🖨 PRINT {chosen.length}</button>
+                </div>
+              </div>
+            </div>
+          )}
           {/* Dec 7 2026 22:44 (owner): the courier list opens right under COURIER (PC: small box on the right; phone: full width
               under the bar) — only each courier's logo + name; tap one = chosen; SEND below. Couriers not added are faded with ADD. */}
           {send && (
@@ -338,18 +369,6 @@ export const OrdersBoard: React.FC<{
               </div>
             </div>
           )}
-        </div>
-      )}
-      {drop === 'print' && chosen.length > 0 && (
-        <div className="odp max-w-[420px] p-3" style={{ ['--c' as string]: '#e11d48' } as React.CSSProperties} data-testid="orders-print-panel">
-          <p className="text-[13px] font-extrabold">🖨 PRINT {chosen.length} order{chosen.length === 1 ? '' : 's'}</p>
-          {([[pInv, setPInv, '🧾 INVOICE'], [pStk, setPStk, '🏷️ COURIER STICKER']] as Array<[boolean, (v: boolean) => void, string]>).map(([on, setOn, l]) => (
-            <button key={l} type="button" onClick={() => setOn(!on)} className="flex w-full items-center gap-2 py-1.5 text-left text-[12.5px] font-bold">
-              <span className={`grid h-4 w-4 place-items-center border-2 border-indigo-500 text-[10px] ${on ? 'bg-indigo-600 text-white' : ''}`}>{on ? '✓' : ''}</span>{l}
-            </button>
-          ))}
-          <p className="text-[10.5px] text-slate-400">Both ticked: each order's invoice, then its sticker, one after another.</p>
-          <button type="button" disabled={!pInv && !pStk} onClick={() => { onPrint(pInv && pStk ? 'both' : pInv ? 'invoice' : 'sticker', chosen); setDrop(''); }} className="mt-2 h-10 w-full bg-rose-600 text-[12.5px] font-extrabold text-white disabled:opacity-40" data-testid="orders-print-now">🖨 PRINT NOW</button>
         </div>
       )}
       {!readOnly && chosen.length > 0 && (
