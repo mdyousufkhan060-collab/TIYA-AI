@@ -322,3 +322,5 @@ C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO 
       record chips, IP chip + BLOCK, Shield bar 08 save, ROSE voice alert, "IP ব্লক করো" by voice
 - [ ] Pathao courier record: Pathao gives it only with the merchant login (not the API key) — later, if owner wants
 - [ ] Bigger speed step later (only with OK): move store.html's 210 KB inline script into a cached file
+
+- Dec 7: trial 15 days + token prices done (757c06d). Waiting for Vercel deploy to show the new texts live; then verify all pages changed today.
