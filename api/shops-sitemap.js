@@ -13,7 +13,9 @@ export default async function handler(req, res) {
     rows = [];
   }
   const urls = (Array.isArray(rows) ? rows : [])
-    .filter((s) => s && s.slug && !DEMOS.includes(s.slug))
+    // Dec 7 2026: Search Console said "URL not allowed" — a shop on its own domain (iyabd.com) is not myrosebd.com;
+    // it has its own /store-sitemap.xml on its domain, so it is left out here
+    .filter((s) => s && s.slug && !DEMOS.includes(s.slug) && !(s.custom_domain && s.domain_ready))
     .map((s) => `  <url><loc>${esc(shopUrl(s))}</loc>${s.updated_at ? `<lastmod>${new Date(s.updated_at).toISOString().slice(0, 10)}</lastmod>` : ''}<changefreq>daily</changefreq></url>`)
     .join('\n');
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
