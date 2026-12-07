@@ -36,7 +36,7 @@ export async function ytNextHere(): Promise<{ ok: boolean; text: string }> {
   // ROSE 1.7.1+: YouTube's own "next video" key (Shift+N) — instant, right there
   const k = await pcStep('key', { keys: '+n' });
   if (k?.status === 'done') return { ok: true, text: 'পরের ভিডিওটা চালিয়ে দিয়েছি।' };
-  const look = 'a suggested video thumbnail of YouTube\'s "Up next" list — in the column on the RIGHT of the player, or BELOW the player when the window is narrow (not an ad, not Shorts)';
+  const look = 'the first video thumbnail (a small picture with a time like 5:01 on it) in the list of suggested videos on the right side of the page, or below the player if there is no right column'
   let r = await clickByLooking(look);
   if (!r.ok) { await pcStep('scroll', { dir: 'down' }); await sleep(700); r = await clickByLooking(look); }
   return r.ok ? { ok: true, text: 'পরের ভিডিওটা চালিয়ে দিয়েছি।' } : { ok: false, text: r.text };
@@ -62,6 +62,6 @@ export async function ytSearchHere(q: string): Promise<{ ok: boolean; text: stri
   const was = String(old?.result?.text ?? '');
   if (old?.status === 'done' && was) void pcStep('set_clipboard', { text: was });
   await sleep(2500);
-  const r = await clickByLooking('the first real video in the YouTube search results list (its thumbnail; skip ads, "Sponsored" and Shorts)');
+  const r = await clickByLooking('the thumbnail picture of the first video in the search results (a picture with a time like 4:35 on it; not an ad, not Shorts)');
   return r.ok ? { ok: true, text: `YouTube-এ "${q}" খুঁজে চালিয়ে দিয়েছি।` } : { ok: false, text: `"${q}" সার্চ করেছি, কিন্তু প্রথম ভিডিওতে চাপতে পারিনি: ${r.text}` };
 }
