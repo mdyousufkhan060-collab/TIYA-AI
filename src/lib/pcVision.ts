@@ -6,7 +6,8 @@
  */
 import { pcStep } from './pcAgent';
 import { loadSettings } from '../utils/storage';
-import { generateContent, pickChatModels, responseText } from './geminiRest';
+import { pickChatModels } from './geminiRest';
+import { quickGemini } from './geminiQuick';
 
 export async function clickByLooking(what: string, double = false): Promise<{ ok: boolean; text: string }> {
   const key = String(loadSettings()?.apiKey || '').split(',')[0].trim();
@@ -18,11 +19,7 @@ export async function clickByLooking(what: string, double = false): Promise<{ ok
   let ans = '';
   for (const model of (await pickChatModels(key)).slice(0, 2)) {
     try {
-      const res = await generateContent(key, model, {
-        contents: [{ role: 'user', parts: [{ inlineData: { mimeType: 'image/jpeg', data: img } }, { text: ask }] }],
-        generationConfig: { temperature: 0, maxOutputTokens: 60 },
-      });
-      ans = responseText(res);
+      ans = await quickGemini(key, model, { contents: [{ role: 'user', parts: [{ inlineData: { mimeType: 'image/jpeg', data: img } }, { text: ask }] }], generationConfig: { temperature: 0 } }, 60);
       if (ans) break;
     } catch { /* next model */ }
   }
@@ -44,11 +41,7 @@ async function askPicture(img: string, ask: string, maxTokens: number): Promise<
   if (!key) return '';
   for (const model of (await pickChatModels(key)).slice(0, 2)) {
     try {
-      const res = await generateContent(key, model, {
-        contents: [{ role: 'user', parts: [{ inlineData: { mimeType: 'image/jpeg', data: img } }, { text: ask }] }],
-        generationConfig: { temperature: 0, maxOutputTokens: maxTokens },
-      });
-      const t = responseText(res);
+      const t = await quickGemini(key, model, { contents: [{ role: 'user', parts: [{ inlineData: { mimeType: 'image/jpeg', data: img } }, { text: ask }] }], generationConfig: { temperature: 0 } }, maxTokens);
       if (t) return t;
     } catch { /* next model */ }
   }

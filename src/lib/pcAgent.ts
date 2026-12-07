@@ -16,10 +16,11 @@ import { lastReply } from './lastReply';
  */
 import { supabase } from './supabase';
 import { askPool } from './aiPool';
-import { generateContent, pickChatModels, responseText, groqChat, getGroqKey } from './geminiRest';
+import { pickChatModels, groqChat, getGroqKey } from './geminiRest';
 import { loadSettings } from '../utils/storage';
 import { afterPcJob } from './pcBubble';
 import { bestProfile } from './profileMatch';
+import { quickGemini } from './geminiQuick';
 
 // Dec 2 2026 20:50: the server pool needs Premium (402), so ROSE thinks with the user's own Gemini key first, then Groq, then the pool.
 export async function think(sys: string, user: string, maxTokens = 300): Promise<string> {
@@ -28,8 +29,7 @@ export async function think(sys: string, user: string, maxTokens = 300): Promise
     if (key) {
       for (const model of (await pickChatModels(key)).slice(0, 3)) {
         try {
-          const res = await generateContent(key, model, { contents: [{ role: 'user', parts: [{ text: user }] }], systemInstruction: { parts: [{ text: sys }] }, generationConfig: { temperature: 0.1, maxOutputTokens: maxTokens } });
-          const t = responseText(res);
+          const t = await quickGemini(key, model, { contents: [{ role: 'user', parts: [{ text: user }] }], systemInstruction: { parts: [{ text: sys }] }, generationConfig: { temperature: 0.1 } }, maxTokens); // Dec 7: no empty answers from thinking models
           if (t) return t;
         } catch { /* next model */ }
       }
