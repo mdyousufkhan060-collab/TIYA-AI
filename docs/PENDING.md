@@ -293,3 +293,5 @@ C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO 
 - Android ROSE 37 (AppUpdater fix) written to F:\ROSE Studio\ROSE-Android-New — owner builds signed APK, then rose-37.apk + beta 37.
 
 - Dec 7 08:22: PC on → check with ROSE every bar of 02 MY ROSE SHOP and 03 MY WEBSITE (phone + PC), sync line, back button.
+- Dec 7 11:05: ROSE.exe 1.7.1.0 built (drag fix + move_file) — submit in Partner Center after owner YES; then test drag + 'ফাইলটা X ফোল্ডারে সরাও'.
+- Dec 7: test files left on PC: Documents\ROSE Test (drag-test.txt, Inside), Documents\counting_1_to_10.txt and a few Notepad tabs — owner deletes if he wants (ROSE never deletes).

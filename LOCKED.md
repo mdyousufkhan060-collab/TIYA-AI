@@ -673,3 +673,8 @@ Each feature lives in its own file, so changing one never breaks another.
 ## Dec 7 2026 09:20–10:00 — PC 1.7.0 checked live on his ThinkPad 🔒
 - Works: copy to clipboard (fast path), read clipboard (fast path), read the screen (one look → answer), right-click by looking, hover by looking. Not tested: drag (needs a safe file), STOP mid-job.
 - Fixes: pcRoute LOOK_JOB (clipboard/right-click/hover/drag/read-screen always to the agent; both ড় forms), geminiQuick.ts (minimal thinking, no empty answers), pcVision places on Gemini's 0-1000 scale, agent finishes a read-only question after one look, right-click/hover jobs never pick a menu item or open an app, unfinished job says the last step tried.
+
+## Dec 7 2026 10:28–11:05 — full PC check (owner: "100% সব চেক") 🔒
+- Live OK: volume up/down, screenshot (Pictures\ROSE), make folder, write file, list folder, open folder, Notepad open + type (now by paste — Bijoy ate letters), YouTube play, ROSE comes back and pauses, send to PC (clipboard), get from PC list, Live work / Safety / Writer pages, STOP during a Chrome job.
+- Fixed: typing by paste (pcAgent), half path "ডকুমেন্টস\X" (pcFiles), "থামাও" never becomes a YouTube search and a bare "থামো" never presses play (pcRoute), "থামো" goes through the chat while ROSE is busy (DesktopHub, ChatScreen), "Chrome-এ … খুলে … খোঁজো" is a PC job before the weather answer (pcFirstAsk in pcRoute, App, clientApi, usePremiumVoice).
+- Drag in File Explorer did NOT move the file → ROSE.exe 1.7.1.0 built (GitHub run 47751945743): slower real drag (vision.rs) + move_file (files.rs, "ফাইলটা X ফোল্ডারে সরাও"). Needs owner YES to submit in Partner Center.
