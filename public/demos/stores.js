@@ -457,3 +457,120 @@ window.ROSE_LOGO = function (key, h, bare) {
 
 // ROSE / myrosebd.com contact (shown in every store and on the demos page)
 window.ROSE_CONTACT = { phones: ['01719188777', '01777885978'], emails: ['info@myrosebd.com', 'md.yousuf.khan060@gmail.com'], admin: 'MD YOUSUF KHAN', site: 'myrosebd.com' };
+
+/* Dec 7 2026 23:20 (owner): every demo category shows 6 products, so people see how a full shop looks. Extra demo
+   products only (8th field 'x'); a new real shop made from a design does NOT get them (StartStorePage skips 'x').
+   Photos: the same category's own demo photos (then the shop's other photos), so no product is ever without a picture. */
+(function () {
+  var M = {
+    foodbazaar: {
+      'Burger': ['Chicken Zinger Burger|250|300', 'Mushroom Swiss Burger|340|', 'BBQ Bacon Burger|360|420'],
+      'Pizza': ['Pepperoni Pizza 10"|650|720', 'Veggie Supreme Pizza 10"|520|', 'BBQ Chicken Pizza 12"|850|950', 'Margherita Pizza 8"|390|'],
+      'Fried Chicken': ['Crispy Chicken Bucket 8 pcs|690|790', 'Hot & Spicy Drumsticks 4 pcs|320|', 'Chicken Strips with Dip|280|', 'Family Chicken Box|1190|1350'],
+      'Biryani': ['Beef Tehari|240|', 'Mutton Kacchi (Full)|520|580', 'Morog Polao|300|', 'Biryani Family Pack (4)|1450|1600'],
+      'Drinks': ['Mango Lassi|120|', 'Fresh Lemon Mint|90|', 'Chocolate Milkshake|190|220', 'Borhani 500 ml|80|'],
+      'Desserts': ['Brownie with Ice Cream|220|', 'Firni Bowl|90|', 'Rasmalai (4 pcs)|180|', 'Red Velvet Slice|160|190', 'Caramel Pudding|120|'],
+    },
+    fashionhub: {
+      'T-Shirts': ['Striped Cotton Tee|459|650', 'Oversized Drop Shoulder Tee|549|799', 'V-Neck Basic Tee|379|'],
+      'Polo Shirts': ['Navy Polo Shirt|749|990', 'White Pique Polo|690|', 'Striped Polo Shirt|799|1050', 'Slim Fit Polo Maroon|720|', 'Sports Polo Dry-Fit|650|850'],
+      'Shirts': ['White Formal Shirt|990|1290', 'Check Casual Shirt|920|', 'Denim Shirt|1190|1490', 'Linen Summer Shirt|1090|', 'Black Party Shirt|1150|1390'],
+      'Hoodies': ['Grey Zip Hoodie|1450|1790', 'Navy Pullover Hoodie|1350|', 'Oversized Hoodie Beige|1490|1890', 'Kids Hoodie|890|'],
+      'Jeans': ['Black Skinny Jeans|1250|1590', 'Light Wash Straight Jeans|1190|', 'Ripped Denim Jeans|1390|1690', 'Relaxed Fit Jeans|1290|'],
+    },
+    sotadari: {
+      'Vegetables': ['Tomatoes 1kg|80|', 'Carrots 1kg|70|90'],
+      'Groceries': ['Miniket Rice 5kg|420|460', 'Soybean Oil 2L|360|', 'Red Lentils 1kg|120|135', 'Brown Sugar 1kg|150|', 'Tea Leaves 400g|210|240'],
+    },
+    shopshotoi: {
+      'Audio': ['Neckband Earphones|690|890', 'Bluetooth Speaker Mini|990|'],
+      'Watches': ['Classic Leather Watch|1890|2390', 'Kids Smart Watch|1490|', 'Steel Chain Watch|2290|', 'Sports Digital Watch|990|1290'],
+      'Computers': ['Wireless Mouse|450|590', 'Mechanical Keyboard|2490|', 'Laptop Stand Aluminium|1290|1590', 'USB Hub 4 Port|590|'],
+      'Home & Living': ['Ceramic Vase Set|990|', 'Wall Clock Modern|1190|1490', 'Scented Candle Set|690|', 'Table Lamp Wooden|1590|'],
+      'Beauty': ['Face Wash 100 ml|350|', 'Hair Dryer Compact|1490|1790', 'Lip Care Set|450|', 'Electric Trimmer|1690|1990', 'Sunscreen SPF 50|590|'],
+    },
+    homenest: {
+      'Sofas': ['L-Shape Sofa Grey|56500|62000', 'Two Seater Loveseat|24500|', 'Sofa Bed Blue|31500|35500'],
+      'Dining': ['6 Seat Dining Set Oak|48500|54000', 'Glass Top Dining Table|26500|', 'Dining Chair (2 pcs)|9800|11500', 'Breakfast Table Set|15500|', 'Bench for Dining|7200|'],
+      'Chairs': ['Rocking Chair|11500|13500', 'Folding Chair (2 pcs)|4200|'],
+      'Office': ['Office Desk 4 ft|14500|16500', 'Executive Chair|18900|', 'File Cabinet 3 Drawer|9500|', 'Bookshelf 5 Tier|8900|10500', 'Computer Table|7800|'],
+      'Decor': ['Wall Mirror Round|3900|4500', 'Floor Rug 5×7 ft|5500|', 'Photo Frame Set|1290|', 'Artificial Plant Tall|1890|2290'],
+    },
+    medicare: {
+      'Medicine': ['Diabetes Tablet (Rx)|150|rx', 'Cholesterol Tablet (Rx)|210|rx', 'Asthma Inhaler (Rx)|480|rx', 'Thyroid Tablet (Rx)|160|rx'],
+      'OTC': ['ORS Saline (10 packs)|60|', 'Cough Syrup 100 ml|95|', 'Antiseptic Liquid 100 ml|110|', 'Allergy Tablet (strip)|40|'],
+      'Vitamins': ['Calcium + D3 (30)|320|380', 'Zinc Tablets (30)|210|', 'Iron Folic Acid (30)|180|'],
+      'Personal Care': ['Sanitary Pads (pack)|160|', 'Hand Sanitizer 250 ml|180|220', 'Baby Diaper M (40)|1150|', 'Toothpaste Sensitive|160|', 'Face Mask (50 pcs)|250|'],
+      'Devices': ['Digital Thermometer|350|', 'BP Monitor|2490|2990', 'Pulse Oximeter|1290|', 'Glucometer Kit|1690|1990', 'Nebulizer Machine|3290|'],
+    },
+    printpack: {
+      'Stickers': ['Holographic Stickers (100 pcs)|690|', 'Product Seal Stickers (500 pcs)|850|990', 'Transparent Logo Stickers (100 pcs)|590|', 'QR Code Stickers (200 pcs)|520|'],
+      'Labels': ['Barcode Labels (1000 pcs)|1250|', 'Jar Labels (200 pcs)|690|820', 'Shipping Labels A6 (500)|1450|', 'Clothing Tags (500 pcs)|990|', 'Price Tags (1000 pcs)|450|'],
+      'Paper Bags': ['White Paper Bag Medium (100 pcs)|2100|', 'Food Paper Bag (500 pcs)|1600|1850'],
+      'Boxes': ['Pizza Box 10" (100 pcs)|2900|', 'Cake Box 1 lb (50 pcs)|1350|1550', 'Gift Box with Ribbon (25 pcs)|1990|'],
+      'Cards': ['Gift Vouchers (100 pcs)|990|', 'Loyalty Cards (500 pcs)|1150|1350', 'Flyers A5 (1000 pcs)|1900|', 'Envelopes with Logo (100 pcs)|850|'],
+      'Tape & Wrap': ['Bubble Wrap Roll 50 m|990|1150', 'Fragile Tape (6 rolls)|650|', 'Stretch Film Roll|890|', 'Tissue Paper (100 sheets)|420|'],
+    },
+    glowbeauty: {
+      'Makeup': ['Compact Powder|650|790', 'Mascara Waterproof|590|'],
+      'Skincare': ['Gentle Face Wash 150 ml|420|', 'Niacinamide Serum 30 ml|790|950', 'Sunscreen Gel SPF 50|650|', 'Night Repair Cream|890|1090'],
+      'Hair Care': ['Hair Oil 200 ml|350|', 'Hair Mask 250 g|690|850', 'Anti-Dandruff Shampoo|480|', 'Wooden Hair Comb|250|'],
+      'Fragrance': ['Body Mist Vanilla 200 ml|690|', 'Men Perfume Aqua 100 ml|2490|2890', 'Perfume Gift Set (3)|2190|', 'Rollerball Perfume 10 ml|450|'],
+      'Body Care': ['Body Wash 250 ml|480|', 'Body Scrub Coffee|590|720', 'Foot Cream 100 g|350|', 'Body Butter 200 g|650|'],
+      'Combo Offers': ['Hair Care Combo|1690|1990', 'Bridal Makeup Combo|4990|5990', 'Daily Skincare Trio|1490|', 'Gift Combo for Her|2490|2890'],
+    },
+    gadgetzone: {
+      'Mobile Phones': ['Mid Range Phone 6.6" 6/128GB|16990|18990', 'Camera Phone 8/256GB|29990|', 'Foldable Smartphone|98990|105000'],
+      'Earbuds & Headphones': ['Gaming Headset with Mic|2290|2690', 'Kids Headphones|990|', 'Wired Earphones with Mic|290|'],
+      'Smart Watches': ['AMOLED Smart Watch|4990|5990', 'Kids GPS Watch|2690|', 'Rugged Outdoor Watch|5490|', 'Smart Ring|6990|7990'],
+      'Power Banks': ['Magnetic Wireless Power Bank|2690|', '30000mAh Power Bank|2990|3490', 'Mini Power Bank 5000mAh|990|', 'Laptop Power Bank 65W|5490|'],
+      'Speakers': ['Party Speaker with Lights|5990|6990', 'Soundbar for TV|7490|', 'Waterproof Speaker|2290|', 'Smart Speaker|3990|4590'],
+      'Chargers & Cables': ['65W GaN Fast Charger|1890|2290', 'Car Charger Dual USB|490|', 'Wireless Charging Pad|990|', 'Lightning Cable 1 m|350|', '3-in-1 Charging Cable|450|'],
+    },
+    noorislamic: {
+      'Attar': ['White Musk Attar 6 ml|450|', 'Amber Attar 6 ml|550|650', 'Attar Gift Box (6 bottles)|1890|'],
+      'Prayer Mats': ['Travel Prayer Mat with Compass|690|', 'Kids Prayer Mat|490|', 'Thick Foam Prayer Mat|1490|1790', 'Turkish Prayer Mat|1690|'],
+      'Tasbih': ['Digital Tasbih Counter|290|', 'Crystal Tasbih 99|550|690', 'Olive Wood Tasbih|450|', 'Ring Tasbih Counter|390|'],
+      'Islamic Books': ['Seerah (Life of the Prophet ﷺ)|650|', 'Dua Book Pocket Size|180|', 'Kids Islamic Stories|350|420'],
+      'Hijab & Abaya': ['Jersey Hijab|390|', 'Niqab with Band|350|', 'Black Simple Abaya|2490|2890', 'Kids Hijab Set|450|'],
+      'Gift Sets': ['Eid Gift Box|1890|2190', 'Attar & Tasbih Set|990|', 'Prayer Mat & Quran Set|2890|', 'Hajj Gift Pack|3490|3990', 'Islamic Calligraphy Frame|1290|'],
+    },
+    boighor: {
+      'Novels': ['Detective Thriller Novel|380|', 'Romantic Novel (Hardcover)|450|520', 'Historical Novel|420|', 'Bestseller Box Set (5)|1650|1890'],
+      'Academic': ['HSC Chemistry Guide|540|', 'SSC English Grammar|320|', 'Admission Test Question Bank|650|750', 'Class 8 All Subjects Guide|590|'],
+      'Self-help': ['Time Management Book|330|', 'Public Speaking Made Easy|360|420', 'Money Basics for Beginners|380|', 'Mindfulness Daily|300|'],
+      'Children': ['Bangla Alphabet Book|180|', 'Rhymes Picture Book|220|', 'Colouring Book (big)|160|', 'Fairy Tales Collection|450|520', 'Science for Kids|350|'],
+      'English Books': ['Spoken English Guide|420|', 'Short Stories in English|350|', 'IELTS Practice Book|890|990', 'English Idioms Book|280|'],
+      'Stationery': ['Gel Pen Set (10)|180|', 'Sketchbook A4|220|', 'Geometry Box|250|300'],
+    },
+    cakehouse: {
+      'Birthday Cakes': ['Red Velvet Cake (2 lb)|1490|1650', 'Kids Cartoon Cake (3 lb)|2690|'],
+      'Cupcakes': ['Red Velvet Cupcakes (6)|790|', 'Vanilla Sprinkle Cupcakes (6)|690|', 'Oreo Cupcakes (6)|820|950', 'Mini Cupcakes Box (12)|990|'],
+      'Cookies': ['Oatmeal Raisin Cookies (12)|480|', 'Double Chocolate Cookies (12)|520|590', 'Almond Biscotti (250 g)|450|', 'Sugar-free Cookies|490|'],
+      'Chocolates': ['Dark Chocolate Truffles (12)|990|', 'Chocolate Covered Almonds|690|790', 'Heart Chocolate Box|1290|', 'Hazelnut Pralines|1190|'],
+      'Flowers': ['Red Roses Bouquet (12)|1290|1490', 'Mixed Flower Basket|1890|', 'Single Rose with Card|290|', 'Sunflower Bouquet|1490|', 'Flowers & Chocolate Combo|2190|2490'],
+      'Gift Boxes': ['Birthday Surprise Box|1890|', 'Anniversary Gift Hamper|3490|3990', 'Mini Treat Box|790|', 'Corporate Gift Box|2490|'],
+    },
+    tour: {
+      'Beach': ['Kuakata Sunrise 2 Days|6900|7900', 'Inani & Himchari Day Trip|3500|', 'Cox’s Bazar Family 4 Days|21500|', 'Sonadia Island Camping|5900|'],
+      'Hills': ['Rangamati Lake 2 Days|5800|', 'Khagrachari Alutila 2 Days|5600|6500', 'Bandarban Boga Lake 4 Days|9900|', 'Sajek & Khagrachari 3 Days|8900|'],
+      'Nature': ['Srimangal Tea Trail 2 Days|5400|', 'Tanguar Haor Boat 2 Days|6900|7900', 'Bichanakandi Day Trip|2900|', 'Lalakhal & Jaflong 2 Days|5200|'],
+      'International': ['Darjeeling & Gangtok 6 Days|36500|', 'Malaysia 5 Days|56000|62000', 'Maldives 4 Days|89000|', 'Dubai 5 Days|98000|110000'],
+      'Honeymoon': ['Saint Martin Honeymoon 3 Days|22500|', 'Sajek Honeymoon 2 Days|16500|18500', 'Bali Honeymoon 6 Days|145000|', 'Maldives Honeymoon 4 Days|175000|', 'Sylhet Resort Honeymoon 3 Days|24500|'],
+    },
+  };
+  var S = window.ROSE_STORES || {};
+  Object.keys(M).forEach(function (k) {
+    var st = S[k]; if (!st || !st.products) return;
+    var all = st.products.map(function (p) { return p[6]; }).filter(Boolean);
+    Object.keys(M[k]).forEach(function (cat) {
+      var own = st.products.filter(function (p) { return p[1] === cat && p[6]; }).map(function (p) { return p[6]; });
+      var pics = own.concat(all.filter(function (x) { return own.indexOf(x) < 0; }));
+      var emo = (st.products.find(function (p) { return p[1] === cat; }) || [])[2] || ((st.categories.find(function (c) { return c[0] === cat; }) || [])[1]) || '🛍️';
+      M[k][cat].forEach(function (line, i) {
+        var f = line.split('|'); var price = Number(f[1]) || 0; var rx = f[2] === 'rx'; var old = rx ? 0 : Number(f[2]) || 0;
+        st.products.push([f[0], cat, emo, price, old > price ? old : 0, rx ? 'rx' : '', pics.length ? pics[(i + 1) % pics.length] : '', 'x']);
+      });
+    });
+  });
+})();

@@ -175,8 +175,9 @@ export default function StartStorePage() {
         const { data: made } = await supabase.from('store_categories').insert(cats).select('id,name');
         const byName = new Map(((made as Array<{ id: string; name: string }>) || []).map((c) => [c.name, c.id]));
         await supabase.from('store_products').insert(
-          d.products.map((p, i) => ({
-            store_id: id, name: p[0], category_id: byName.get(p[1]) || null, emoji: p[2], price: p[3], old_price: p[4], stock: 50,
+          // Dec 7 2026: extra demo-only products (8th field 'x') are not copied into a new real shop
+          d.products.filter((p) => (p as unknown as unknown[])[7] !== 'x').map((p, i) => ({
+            store_id: id, name: p[0], category_id: byName.get(p[1]) || null, emoji: p[2], price: p[3], old_price: p[4] || null, stock: 50,
             rx: p[5] === 'rx', options_label: d.options?.label || '', options: d.options?.values || [], sort: i, images: p[6] ? [String(p[6])] : [],
           })),
         );
