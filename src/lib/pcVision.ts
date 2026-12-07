@@ -6,7 +6,7 @@
  */
 import { pcStep } from './pcAgent';
 import { loadSettings } from '../utils/storage';
-import { pickChatModels } from './geminiRest';
+import { agentModels } from './agentSkills'; // Dec 7 2026 (owner OK): Gemini 3.5 Flash (computer use) first
 import { quickGemini } from './geminiQuick';
 
 export async function clickByLooking(what: string, double = false): Promise<{ ok: boolean; text: string }> {
@@ -29,7 +29,7 @@ async function askPicture(img: string, ask: string, maxTokens: number): Promise<
   const key = String(loadSettings()?.apiKey || '').split(',')[0].trim();
   lastPicErr = key ? '' : 'নিজের Gemini key নেই';
   if (!key) return '';
-  for (const model of (await pickChatModels(key)).slice(0, 3)) {
+  for (const model of (await agentModels(key)).slice(0, 3)) {
     try {
       const t = await quickGemini(key, model, { contents: [{ role: 'user', parts: [{ inlineData: { mimeType: 'image/jpeg', data: img } }, { text: ask }] }], generationConfig: { temperature: 0 } }, maxTokens);
       if (t) return t;

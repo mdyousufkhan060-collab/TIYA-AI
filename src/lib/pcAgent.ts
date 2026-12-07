@@ -16,20 +16,22 @@ import { lastReply } from './lastReply';
  */
 import { supabase } from './supabase';
 import { askPool } from './aiPool';
-import { pickChatModels, groqChat, getGroqKey } from './geminiRest';
+import { groqChat, getGroqKey } from './geminiRest';
 import { loadSettings } from '../utils/storage';
 import { afterPcJob } from './pcBubble';
 import { bestProfile } from './profileMatch';
 import { quickGemini } from './geminiQuick';
 import { stopPcTour } from './pcTour';
 import { PC_LIKE_CLAUDE } from '../utils/roseFiles/pcLikeClaude';
+// Dec 7 2026 20:55 (owner OK): newest Gemini first, MY RECIPES and his memory in every PC job (agentSkills.ts)
+import { agentMemory, agentModels, recipeHint, saveRecipe } from './agentSkills';
 
 // Dec 2 2026 20:50: the server pool needs Premium (402), so ROSE thinks with the user's own Gemini key first, then Groq, then the pool.
 export async function think(sys: string, user: string, maxTokens = 300): Promise<string> {
   try {
     const key = String(loadSettings()?.apiKey || '').split(',')[0].trim();
     if (key) {
-      for (const model of (await pickChatModels(key)).slice(0, 3)) {
+      for (const model of (await agentModels(key)).slice(0, 3)) {
         try {
           const t = await quickGemini(key, model, { contents: [{ role: 'user', parts: [{ text: user }] }], systemInstruction: { parts: [{ text: sys }] }, generationConfig: { temperature: 0.1 } }, maxTokens); // Dec 7: no empty answers from thinking models
           if (t) return t;
@@ -425,6 +427,8 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
       }
     }
     pcStopAsked = false;
+    // Dec 7 2026 (owner OK): the recipe of this kind of job (if ROSE did it before or he taught it) and what he asked her to remember
+    const helpLines = `${await recipeHint('pc', task)}${agentMemory()}`;
     for (let step = 0; step < MAX_STEPS; step++) {
       // Dec 6 2026 (owner OK): STOP in PC › Live work (or "থামো") ends the job before the next step
       if (pcStopAsked) { pcStopAsked = false; return { ok: false, steps: done, result: 'থামিয়েছি।', instruction: 'Say in one short Bengali line that ROSE stopped the PC job as he asked.' }; }
@@ -459,7 +463,7 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
         continue;
       }
       const view = `WINDOW: ${scr.result?.title || ''}\n` + els.map((e) => `[${e.i}] ${e.type} "${e.name}"${e.value ? ' =' + e.value : ''}`).join('\n');
-      const ask = `JOB: ${task}\nCONFIRMED: ${yes ? 'yes' : 'no'}\n${/সেভ|save|ফাইল|file|লিখে রাখ|নোট/i.test(task) && lastReply() ? `ROSE'S LAST REPLY:\n${lastReply().slice(0, 6000)}\n` : ''}DONE SO FAR:\n${done.join('\n') || '(nothing)'}\n\n${view}`;
+      const ask = `JOB: ${task}\nCONFIRMED: ${yes ? 'yes' : 'no'}\n${/সেভ|save|ফাইল|file|লিখে রাখ|নোট/i.test(task) && lastReply() ? `ROSE'S LAST REPLY:\n${lastReply().slice(0, 6000)}\n` : ''}${helpLines}DONE SO FAR:\n${done.join('\n') || '(nothing)'}\n\n${view}`;
       // Dec 7 2026 (owner test): an empty or broken answer gets one more try with more room before ROSE says she is stuck
       let a = parse(await think(SYS_FULL, ask));
       if (!a || !a.do) a = parse(await think(SYS_FULL, ask, 800));
@@ -568,7 +572,9 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
       job.yes = yes;
       const r = await run(uid, pc.id, job);
       if (r.result?.needs_yes) return { ok: false, needs_yes: true, steps: done, question: r.text, instruction: 'Ask him this in one short Bengali line; call pc_task again with confirmed=true only if he says yes.' };
-      const line = `${a.do}${a.i !== undefined ? ' [' + a.i + ']' : ''}${a.name ? ' ' + a.name : ''}${a.url ? ' ' + a.url : ''} → ${r.text}`;
+      // Dec 7 2026 (MY RECIPES): the button's name goes with its number, so a kept recipe still means something next time
+      const elName = a.i !== undefined ? els.find((e) => e.i === Number(a.i))?.name : '';
+      const line = `${a.do}${a.i !== undefined ? ' [' + a.i + ']' : ''}${elName ? ' "' + String(elName).slice(0, 50) + '"' : ''}${a.name ? ' ' + a.name : ''}${a.url ? ' ' + a.url : ''}${a.keys ? ' ' + a.keys : ''} → ${r.text}`;
       const extra = r.result?.items ? ` ITEMS: ${(r.result.items as string[]).slice(0, 60).join(', ')}` : r.result?.options ? ` OPTIONS: ${(r.result.options as string[]).join(' | ')}` : '';
       done.push(line + extra); onStep?.(r.text);
       if (a.do === 'open_app' || a.do === 'open_url') await new Promise((s) => setTimeout(s, 1500));
@@ -576,6 +582,7 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
     return { ok: false, steps: done, instruction: `Say ROSE did ${MAX_STEPS} steps but the job may not be finished; ask him to check the PC.` };
     } finally {
       // Dec 3 2026 (owner): a waz / song / video keeps playing in front; ROSE waits as the small bubble (pcBubble.ts)
+      if (okDone && done.length) void saveRecipe('pc', task, done); // MY RECIPES: a finished job is kept for next time
       if (tauri) {
         if (okDone) afterPcJob(task);
         else if (asking) void tauri.invoke('bubble_show').catch(() => undefined); // she asks by voice; the Gmail list stays in front

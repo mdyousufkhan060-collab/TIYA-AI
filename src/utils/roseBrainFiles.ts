@@ -28,6 +28,7 @@ import { plansFile } from './roseFiles/plansAndModes';
 import { plansGuideFile } from './roseFiles/plansGuide';
 import { AUTO_PILOT } from './roseFiles/autoPilot';
 import { BIZ_INBOX } from './roseFiles/bizInbox';
+import { MY_RECIPES } from './roseFiles/myRecipes';
 import { STORE_BUILDER } from './roseFiles/storeBuilder';
 import { ORDER_SHIELD } from './roseFiles/orderShield';
 import { premiumFile } from './roseFiles/premiumPlan';
@@ -100,6 +101,8 @@ export function allFiles(): F[] {
     f('store-admin', 'Connect store admin: read-only API key of an own website → orders and customers come in', STORE_ADMIN),
     f('business-menu', 'Business menu: MY ROSE SHOP and MY WEBSITE bars, what ROSE takes from the shop', BUSINESS_MENU),
     // Dec 7 2026 (owner OK): INBOX — business WhatsApp · Page messages · website e-mail in one place
+    // Dec 7 2026 20:55 (owner OK): newest Gemini, MY RECIPES and memory in PC / phone jobs
+    f('my-recipes', 'Smarter PC and phone jobs: newest Gemini, MY RECIPES (teach once, ROSE repeats), memory in jobs, safety', MY_RECIPES),
     f('biz-inbox', 'INBOX: business WhatsApp, Facebook Page messages and website e-mail in one place; who gets it, where, how to connect each', BIZ_INBOX),
     // Dec 6 2026 21:12 (owner): clean-up — the map + one file per team member (admin only)
     f('cleanup-guide', 'Clean-up: who checks what, where, and how ROSE deletes after YES (admin)', CLEANUP_GUIDE, 'admin'),

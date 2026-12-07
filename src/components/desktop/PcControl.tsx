@@ -4,6 +4,7 @@
  * (public/pc-helper/ROSE-Helper.zip). Shutdown / restart / close app always ask YES first.
  * Its own file — change only when the owner asks.
  */
+import { MyRecipes } from '../settings/MyRecipes';
 import React, { useCallback, useEffect, useState } from 'react';
 import { AppWindow, Camera, ClipboardCopy, Folder, Keyboard, ListChecks, MousePointer2, Volume2, ZoomIn } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -15,7 +16,7 @@ type Cmd = { id: string; type: string; status: string; result_text: string | nul
 
 const online = (d: Device) => d.paired && !!d.last_seen && Date.now() - new Date(d.last_seen).getTime() < 45000;
 
-export type PcPart = 'status' | 'live' | 'files' | 'safety';
+export type PcPart = 'status' | 'live' | 'files' | 'safety' | 'recipes';
 export const PcControlPage: React.FC<{ userId: string; embedded?: boolean; part?: PcPart }> = ({ userId, embedded = false, part = 'status' }) => {
   const [devices, setDevices] = useState<Device[]>([]);
   const [cmds, setCmds] = useState<Cmd[]>([]);
@@ -59,7 +60,7 @@ export const PcControlPage: React.FC<{ userId: string; embedded?: boolean; part?
   // command box are gone (ROSE's chat on the right does every PC job, typed or said).
   const card = 'flex flex-col gap-2 rounded-2xl border border-white/15 bg-white/5 p-4 text-left text-white transition hover:bg-white/10';
   const chip = 'rounded-lg bg-white/15 px-3 py-1.5 text-[13px] font-bold hover:bg-white/25';
-  const TITLE: Record<string, string> = { status: '02.1 PC STATUS', live: '02.2 LIVE WORK', files: '02.3 FILES', safety: '02.5 SAFETY · YES LIST' };
+  const TITLE: Record<string, string> = { status: '02.1 PC STATUS', live: '02.2 LIVE WORK', files: '02.3 FILES', safety: '02.5 SAFETY · YES LIST', recipes: '02.6 MY RECIPES' };
   return (
     <section data-testid="pc-control" className={`${embedded ? 'h-full rounded-[14px]' : 'h-[100dvh]'} min-w-0 flex-1 overflow-y-auto bg-[#0e0a1a] px-[4%] py-6 text-white`}>
       <h1 className="text-[18px] font-extrabold tracking-wide">{TITLE[part] || 'PC'}</h1>
@@ -138,6 +139,8 @@ export const PcControlPage: React.FC<{ userId: string; embedded?: boolean; part?
 
       {part === 'files' && <PcControlBars isOn={isOn} only={['send', 'get']} start="send" />}
 
+      {/* Dec 7 2026 20:55 (owner OK, rose_memory_and_recipes_mockup): MY RECIPES — jobs ROSE learnt on this PC */}
+      {part === 'recipes' && <div className="mt-4"><MyRecipes device="pc" /></div>}
       {part === 'safety' && (
         <>
           <div className="mt-4 rounded-2xl border border-red-300/60 bg-red-900/50 px-4 py-3 text-[13.5px] leading-relaxed">

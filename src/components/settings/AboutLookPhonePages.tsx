@@ -1,3 +1,4 @@
+import { MyRecipes } from './MyRecipes';
 import React, { useEffect, useState } from 'react';
 import { Lock, RefreshCw, Mic, Camera, Contact, Phone, MessageSquare, Bell, Hand, Layers, BatteryFull, ShieldCheck } from 'lucide-react';
 import { TiyaSettings, VoiceState } from '../../types/tiya';
@@ -477,6 +478,14 @@ export const PhoneControlPage: React.FC<PhoneControlPageProps> = ({
     return { text: 'App only', allowed: false };
   };
 
+  // Dec 7 2026 20:55 (owner OK, rose_memory_and_recipes_mockup): MY RECIPES — jobs ROSE learnt on this phone
+  if (subpage === 'recipes') {
+    return (
+      <SettingsShell title="MY RECIPES" onBack={() => onSelectSubpage(null)}>
+        <MyRecipes device="phone" />
+      </SettingsShell>
+    );
+  }
   if (subpage === 'quick_actions') {
     const actionsList = [
       ...SUPPORTED_PHONE_ACTIONS_META.map((a) => ({
@@ -654,6 +663,13 @@ export const PhoneControlPage: React.FC<PhoneControlPageProps> = ({
             value="8 actions"
             onClick={() => onSelectSubpage('quick_actions')}
             testId="phone-bar-quick_actions"
+          />
+          <SettingsBar
+            badge="02"
+            title="MY RECIPES"
+            value="SHOW ONCE · ROSE REPEATS"
+            onClick={() => onSelectSubpage('recipes')}
+            testId="phone-bar-recipes"
           />
         </div>
       </div>

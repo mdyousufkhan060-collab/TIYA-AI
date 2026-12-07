@@ -132,6 +132,8 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
           { key: 'pc:files', title: 'FILES', icon: ic(FolderOpen), color: '#0891b2', onPick: () => onPc!('pc_files') },
           { key: 'pc:projects', title: 'WRITER · DOCUMENTS', icon: ic(FileText), color: '#d97706', onPick: () => onPc!('projects') },
           { key: 'pc:safety', title: 'SAFETY · YES LIST', icon: ic(Shield), color: '#dc2626', onPick: () => onPc!('pc_safety') },
+          // Dec 7 2026 20:55 (owner OK, rose_memory_and_recipes_mockup): MY RECIPES — teach once, ROSE repeats
+          { key: 'pc:recipes', title: 'MY RECIPES', icon: ic(Bot), color: '#0f766e', onPick: () => onPc!('pc_recipes') },
         ],
       } as PcNode] : []),
       // 🔒 Dec 2 2026 21:47 (owner OK on settings-flat-demo): no ROSE folder any more — its bars stand one by one,

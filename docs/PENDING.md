@@ -309,3 +309,8 @@ C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO 
 - TEST: owner's address 0f99e1a624a6@inbox.myrosebd.com (business MY ROSE BD) → mail should land in business_messages channel email. Optional: Brevo key Webhooks back to None.
 - TODO after Meta verification + App Review: Page messages + WhatsApp Cloud API straight into the same list; reply from INBOX.
 - Test after deploy: owner's phone (ROSE 39) → WhatsApp Business message → INBOX; PC shows 3 lists side by side; Admin › Shops › All inbox.
+
+## SMARTER HANDS (owner OK Dec 7 20:55) — BUILT, web part waits for the Vercel reset
+- Live with the next web deploy (phone agent is web-side too, so the APK needs nothing new). PC .exe needs nothing new.
+- Test after deploy: PC job twice ("Chrome-এ YouTube খুলে … চালাও") → PC › MY RECIPES shows it; TEACH NEW; RUN; phone job in the APK → PHONE CONTROL › MY RECIPES.
+- Later (needs PC app work): TEACH by watching (record his own mouse/keys) — not built.

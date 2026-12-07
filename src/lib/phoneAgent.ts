@@ -6,10 +6,12 @@
  * Safety: Send / Post / Pay / Delete / Buy / Confirm need his YES (confirmed=true); bank / wallet apps are never touched
  * (BankGuard turns Access off there); passwords are never typed. Own file; clientApi / usePremiumVoice only pass it on.
  */
-import { generateContent, pickChatModels, responseText, groqChat, getGroqKey } from './geminiRest';
+import { generateContent, responseText, groqChat, getGroqKey } from './geminiRest';
 import { isPlayApp } from './playApp';
 import { askPool } from './aiPool';
 import { loadSettings } from '../utils/storage';
+// Dec 7 2026 20:55 (owner OK): newest Gemini first, MY RECIPES and his memory in every phone job (agentSkills.ts)
+import { agentMemory, agentModels, recipeHint, saveRecipe } from './agentSkills';
 
 type Native = { run: (json: string) => unknown };
 const native = (): Native | null => {
@@ -59,7 +61,7 @@ async function think(sys: string, user: string): Promise<string> {
   try {
     const key = String(loadSettings()?.apiKey || '').split(',')[0].trim();
     if (key) {
-      for (const model of (await pickChatModels(key)).slice(0, 3)) {
+      for (const model of (await agentModels(key)).slice(0, 3)) {
         try {
           const t = responseText(await generateContent(key, model, { contents: [{ role: 'user', parts: [{ text: user }] }], systemInstruction: { parts: [{ text: sys }] }, generationConfig: { temperature: 0.1, maxOutputTokens: 300 } }));
           if (t) return t;
@@ -92,13 +94,14 @@ export async function runPhoneAgent(args: any): Promise<Record<string, unknown>>
     if (!task) return { ok: false, instruction: 'Ask what he wants done on the phone.' };
     const yes = args?.confirmed === true;
     const done: string[] = [];
+    const helpLines = `${await recipeHint('phone', task)}${agentMemory()}`;
     for (let step = 0; step < 15; step++) {
       const scr = await phone('screen items');
       if (!scr.ok) return { ok: false, steps: done, result: scr.text, instruction: 'Say in one short Bengali line what blocked it (ROSE Access may be off).' };
       const lines = scr.text.split('\n');
-      const a = parse(await think(SYS, `JOB: ${task}\nCONFIRMED: ${yes ? 'yes' : 'no'}\nDONE SO FAR:\n${done.join('\n') || '(nothing)'}\n\nSCREEN:\n${scr.text}`));
+      const a = parse(await think(SYS, `JOB: ${task}\nCONFIRMED: ${yes ? 'yes' : 'no'}\n${helpLines}DONE SO FAR:\n${done.join('\n') || '(nothing)'}\n\nSCREEN:\n${scr.text}`));
       if (!a?.do) return { ok: false, steps: done, instruction: 'Say in one short Bengali line that ROSE got stuck on the phone.' };
-      if (a.do === 'done') return { ok: true, steps: done, result: a.say || 'কাজ শেষ', instruction: 'Say the result in one short Bengali line.' };
+      if (a.do === 'done') { if (done.length) void saveRecipe('phone', task, done); return { ok: true, steps: done, result: a.say || 'কাজ শেষ', instruction: 'Say the result in one short Bengali line.' }; }
       if (a.do === 'stop') return { ok: false, steps: done, result: a.say, instruction: 'Say this in one short Bengali line.' };
       if (a.do === 'ask') return { ok: false, needs_yes: true, steps: done, question: a.say, instruction: 'Ask him this; call phone_task again with confirmed=true only if he says yes.' };
       let cmd = '';
@@ -113,7 +116,9 @@ export async function runPhoneAgent(args: any): Promise<Record<string, unknown>>
       else if (a.do === 'back') cmd = 'back';
       if (!cmd) return { ok: false, steps: done, instruction: 'Say ROSE got stuck on the phone.' };
       const r = await phone(cmd);
-      done.push(`${cmd} → ${r.ok ? 'ok' : 'failed'}: ${r.text.split('\n')[0].slice(0, 80)}`);
+      // Dec 7 2026 (MY RECIPES): a tap is kept with the button's name, not only its number
+      const tapName = a.do === 'tap' || a.do === 'type' ? (lines.find((l) => l.startsWith(`${Number(a.n)}. `)) || '').replace(/^\d+\.\s*/, '').slice(0, 50) : '';
+      done.push(`${cmd}${tapName ? ` "${tapName}"` : ''} → ${r.ok ? 'ok' : 'failed'}: ${r.text.split('\n')[0].slice(0, 80)}`);
       await new Promise((s) => setTimeout(s, a.do === 'open' ? 2500 : 900));
     }
     return { ok: false, steps: done, instruction: 'Say ROSE did 15 steps but the job may not be finished; ask him to look at the phone.' };

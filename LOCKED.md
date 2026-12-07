@@ -742,3 +742,10 @@ Each feature lives in its own file, so changing one never breaks another.
 - Where: ROSE MY ROSE SHOP / MY WEBSITE › INBOX (PcMenu shared, view biz_inbox) · shop admin bar INBOX after LIVE CHAT (StorePanel, owner only) · Admin › Shops › All inbox (AdminInbox.tsx, rpc admin_inbox_overview; looking does not mark seen).
 - In: phone queue (Android BizInbox.kt: com.whatsapp.w4b + com.facebook.pages.app → bridge "biz_inbox_take" → src/lib/bizInboxSync.ts → rpc inbox_add_many) · e-mail forward to <inbox_key>@inbox.myrosebd.com → edge function inbox-email (verify_jwt false, unknown keys ignored).
 - Voice: src/hooks/useInboxVoice.ts (TELL THE OWNER › VOICE, not in text-only reply style). ROSE file: roseFiles/bizInbox.ts (biz-inbox).
+
+## SMARTER HANDS — newest Gemini · MY RECIPES · memory in jobs (owner OK Dec 7 2026 20:55, mockup rose_memory_and_recipes_mockup) 🔒
+- src/lib/agentSkills.ts: agentModels() (Gemini 3.5 Flash / computer use first, then the usual), recipeHint / saveRecipe / findRecipe (table agent_recipes, rpc agent_recipe_save, RLS own rows, 60 per device, taught kept), agentMemory() (ROSE BRAIN notes).
+- Used by pcAgent.ts (think + every step's prompt + save on done; step lines carry the button name), pcVision.ts (looking uses agentModels), phoneAgent.ts (same as PC).
+- UI: PC › 02.6 MY RECIPES (PcControl part 'recipes', PcMenu pc:recipes, App pc_recipes) · PHONE CONTROL › ACTIONS › 02 MY RECIPES (subpage 'recipes') — src/components/settings/MyRecipes.tsx (RUN → window event rose-send-chat → handleSendChat, so all YES rules stay; TEACH NEW; delete).
+- Memory list itself stays the existing ROSE BRAIN in CHATS & MEMORY (no new bar). Windows element list (read_screen) was already there (Dec 2).
+- ROSE file: roseFiles/myRecipes.ts (my-recipes).
