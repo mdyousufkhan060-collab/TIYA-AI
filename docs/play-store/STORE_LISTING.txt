@@ -1,0 +1,71 @@
+ROSE — GOOGLE PLAY STORE LISTING (copy-paste ready)
+Play Console › Grow users › Store presence › Main store listing
+Default language: Bengali (bn-BD). Add English (en-US) as a 2nd language with the English texts below.
+
+APP NAME (max 30)
+ROSE – Bangla Voice AI
+
+SHORT DESCRIPTION (max 80)
+Bengali: বাংলায় কথা বলা AI সহকারী: গান, কল, মেসেজ, পড়াশোনা আর ব্যবসায় সাহায্য
+English: Your Bangla voice AI assistant for music, calls, study and business
+
+FULL DESCRIPTION (Bengali)
+ROSE হলো বাংলাদেশে তৈরি বাংলা ভয়েস AI সহকারী। মুখে বলুন, ROSE বাংলায় উত্তর দেবে আর কাজ করে দেবে।
+
+🎙️ বাংলায় কথা বলুন — প্রশ্ন করুন, গল্প করুন, পরামর্শ নিন। ২২টা ভাষা আর বাংলার আঞ্চলিক ভাষাও বোঝে।
+🎵 বললেই গান — "ইউটিউবে একটা গান চালাও", "গানটা বদলাও"।
+📞 কল ও মেসেজ — নাম বললে কল, মেসেজ লিখে পড়ে শোনায়, আপনি "হ্যাঁ" বললে তবেই পাঠায়।
+📚 শিক্ষার্থীদের জন্য — প্রথম শ্রেণি থেকে বিশ্ববিদ্যালয় পর্যন্ত প্রশ্নের সহজ ধাপে ধাপে উত্তর।
+🛍️ ব্যবসার জন্য — নিজের অনলাইন দোকান (myrosebd.com), অর্ডার, কুরিয়ার, ভুয়া অর্ডার আটকানো, Facebook পেজের সাহায্য।
+
+🔒 আপনার নিরাপত্তা:
+• ROSE Access (Accessibility) শুধু আপনি বললে কাজ করে — অ্যাপ খোলা, গান চালানো, স্ক্রল। স্ক্রিনের তথ্য জমা বা শেয়ার করে না।
+• ব্যাংক, পাসওয়ার্ড আর পেমেন্ট অ্যাপ এড়িয়ে চলে।
+• কল, মেসেজ আর টাকা-সংক্রান্ত কাজ সবসময় আপনার "হ্যাঁ"-র অপেক্ষা করে।
+• যেকোনো অনুমতি যেকোনো সময় বন্ধ করা যায় (Settings › Phone control)।
+
+Personal আর Student ব্যবহার ফ্রি। Business মোডে ১০ দিনের ফ্রি ট্রায়াল।
+তৈরি করেছে MY ROSE BD, বাংলাদেশ · myrosebd.com
+
+FULL DESCRIPTION (English)
+ROSE is a Bangla voice AI assistant made in Bangladesh. Speak naturally — ROSE answers in Bangla and gets things done.
+
+🎙️ Talk in Bangla — ask, chat, get advice. Understands 22 languages and Bangla dialects.
+🎵 Music by voice — "play a song on YouTube", "change the song".
+📞 Calls and messages — call by name; messages are read back and sent only after your YES.
+📚 For students — easy step-by-step answers from class one to university.
+🛍️ For business — your own online shop (myrosebd.com), orders, courier, fake-order protection, Facebook Page help.
+
+🔒 Your safety:
+• ROSE Access (Accessibility) works only when you ask — open apps, play songs, scroll. Screen content is never stored or shared.
+• Banking, password and payment apps are skipped.
+• Calls, messages and anything with money always wait for your YES.
+• Turn any permission off any time (Settings › Phone control).
+
+Free for Personal and Student use. Business mode has a 10-day free trial.
+Made by MY ROSE BD, Bangladesh · myrosebd.com
+
+CATEGORY: Productivity  ·  TAGS: Assistant, Voice
+CONTACT EMAIL: info@myrosebd.com  ·  WEBSITE: https://www.myrosebd.com
+PRIVACY POLICY: https://www.myrosebd.com/privacy.html
+DELETE ACCOUNT URL (Data safety): https://www.myrosebd.com/delete-account.html
+
+GRAPHICS (this folder)
+- App icon: app_icon_512.png (512x512 PNG)
+- Feature graphic: F:\ROSE Studio\rose-feature-graphic-1024x500.png
+- Phone screenshots (1080x1920, upload in this order): screenshot_1.png … screenshot_6.png
+
+APP ACCESS (for Google reviewers) — App content › App access › "All or some functionality is restricted"
+Text: "Sign in with any Google account (Continue with Google). Choose Personal, enter an age of 18 or more, tap START ROSE. Tap the round button to talk. Phone features: Settings › Phone control."
+(If Google asks for a fixed login, make a test Gmail for reviewers — the owner creates it himself; never put a real password in chat.)
+
+ACCESSIBILITY API DECLARATION — App content › Sensitive permissions and APIs › Accessibility API
+- Video links: YouTube (Unlisted) of 1_permissions_setup.mp4 and 2_rose_access_in_use_and_turn_off.mp4
+- Purpose text: "ROSE Access lets the user control the phone by voice: when the user asks, ROSE opens an app, plays a song on YouTube, searches, scrolls and reads the words on the screen to answer. It runs only on the user's request, skips banking/password/payment apps, never collects or shares screen content, and calls/messages/payments always wait for the user's YES. The user can turn it off at any time."
+
+STILL TO DO BY THE OWNER (only he can)
+1. Upload the 2 videos to YouTube as Unlisted (titles/descriptions given in chat).
+2. Identity verification in Play Console.
+3. Data safety form and Content rating questionnaire (answer from what ROSE really collects; Claude can draft answers on request).
+4. Closed testing with 12 testers for 14 days (Personal developer account rule — check in Play Console).
+5. The signed AAB (play build) — made in Android Studio when ready.
