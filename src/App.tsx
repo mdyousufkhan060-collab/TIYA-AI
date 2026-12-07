@@ -1351,6 +1351,15 @@ export default function App() {
       // YouTube / song: find the first video and PLAY it (not just a results list).
       if (action.action === 'web_search') {
         const site = normalizeSearchSite(action.site);
+        // 🔒 Dec 7 2026 11:50 (owner voice test: "গান পরিবর্তন করো" opened youtube.com/results?search_query=another in a
+        // new tab, again and again, and no song played): on the PC a song change is done right there (pcYouTube.ts)
+        if (site === 'youtube_next' && isPcApp()) {
+          const { ytNextOnce } = await import('./lib/pcYouTube');
+          const y = await ytNextOnce();
+          updateMessages((prev) => prev.map((m) => (m.id === msgId ? { ...m, actionStatus: y.ok ? 'executed' : 'failed', actionNote: y.text } : m)));
+          sendActionFeedback(`Action result: ${y.ok ? 'SUCCESS — the next song is playing on YouTube.' : y.text}`);
+          return;
+        }
         if (site === 'youtube' || site === 'music') {
           let videoId: string | null = null;
           try {
