@@ -391,6 +391,8 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
       if (a.do === 'read' && a.q) {
         const rr = await readByLooking(String(a.q), String(a.part || ''));
         done.push(`read "${a.q}" → ${rr.text.slice(0, 1500)}`); onStep?.('স্ক্রিন পড়েছি');
+        // Dec 7 2026 (owner test): a job that only asks what is on the screen ends with the answer (no second look)
+        if (rr.ok && !/ক্লিক|click|খোল|খুল|open|টাইপ|type|লেখো|লিখে|চাপ|press|টেনে|drag|কপি কর|copy|সেভ|save/i.test(task)) { okDone = true; return { ok: true, steps: done, result: rr.text, instruction: 'Say this answer in short natural Bengali.' }; }
         continue;
       }
       if (a.do === 'copy_text') {
