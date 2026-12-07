@@ -791,62 +791,95 @@ const ReportsTab: React.FC<{ store: Store }> = ({ store }) => {
   const gross = r ? r.sales - r.cogs : 0;
   const net = r ? gross + r.delivery_collected - r.courier_cost - r.expenses_total : 0;
   const card = (label: string, v: string | number, tone = 'text-white', sub = '') => (
-    <div className="rounded-lg bg-black/30 p-2">
-      <p className="text-[10px] font-bold tracking-wider text-slate-400">{label}</p>
-      <p className={`text-[16px] font-extrabold ${tone}`}>{v}</p>
+    <div className="border border-white/[0.08] bg-white/5 px-2 py-1.5">
+      <p className="text-[9.5px] font-extrabold tracking-wider text-slate-400">{label}</p>
+      <p className={`text-[15px] font-extrabold ${tone}`}>{v}</p>
       {sub && <p className="text-[10px] text-slate-500">{sub}</p>}
     </div>
   );
   const st = r?.by_status || {};
   const done = (st.delivered || 0) + (st.returned || 0);
   const maxSale = Math.max(1, ...(r?.months || []).map((m) => m.sales));
+  const cv = (c: string) => ({ ['--c' as string]: c } as React.CSSProperties);
+  const ST_C: Record<string, string> = { new: '#2563eb', confirmed: '#d97706', packed: '#0891b2', shipped: '#7c3aed', delivered: '#059669', cancelled: '#64748b', returned: '#be123c' };
+  const pl = (label: React.ReactNode, v: number, sign: '' | '+' | '−') => (
+    <div className="flex items-center justify-between gap-2 border-b border-white/[0.06] py-1.5 text-[12.5px] text-slate-300">
+      <span className="min-w-0">{label}</span>
+      <b className={sign === '−' ? 'text-rose-500' : sign === '+' ? 'text-emerald-600' : 'text-white'}>{sign ? `${sign} ` : ''}{tk(v)}</b>
+    </div>
+  );
+  // Dec 7 2026 23:17 (owner OK, reports_mockup): international look — range chips on the title line, 4 KPI cards, P&L like a
+  // ledger next to a month bar chart, order status cards; MONEY and EXPENSES stay below. Same numbers and rules. LOCKED.
   return (
     <div className="space-y-2">
-      <div className={box + ' space-y-2'}>
-        <div className="flex flex-wrap gap-1">
-          {RANGES.map(([k, l]) => (
-            <button key={k} type="button" onClick={() => setRange(k)} className={`rounded-md px-2 py-1 text-[11px] font-bold ${range === k ? 'bg-teal-600 text-white' : 'bg-white/10 text-slate-300'}`}>{l}</button>
-          ))}
-        </div>
-        {range === 'custom' && (
-          <div className="grid grid-cols-2 gap-2">
-            <label className="text-[10.5px] text-slate-400">From<input type="date" className={input} value={from} onChange={(e) => setFrom(e.target.value)} /></label>
-            <label className="text-[10.5px] text-slate-400">To<input type="date" className={input} value={to} onChange={(e) => setTo(e.target.value)} /></label>
-          </div>
-        )}
-        <p className="text-[10.5px] text-slate-400">{from} → {to}</p>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <p className="mr-auto px-1 text-[17px] font-extrabold text-white">Reports</p>
+        {RANGES.map(([k, l]) => (
+          <button key={k} type="button" onClick={() => setRange(k)} className={`border px-2.5 py-1 text-[11px] font-extrabold ${range === k ? 'border-teal-600 bg-teal-600 text-white' : 'border-white/20 text-slate-300'}`}>{k === 'custom' ? '📅 ' : ''}{l}</button>
+        ))}
       </div>
+      {range === 'custom' && (
+        <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
+          From <input type="date" className={input + ' h-8 w-auto py-1'} value={from} onChange={(e) => setFrom(e.target.value)} />
+          To <input type="date" className={input + ' h-8 w-auto py-1'} value={to} onChange={(e) => setTo(e.target.value)} />
+        </div>
+      )}
+      <p className="px-1 text-[10.5px] text-slate-400">{from} → {to}</p>
       {err && <p className="text-[12px] text-rose-300">{err}</p>}
       {r && (
         <>
-          <div className={box + ' space-y-2'}>
-            <p className="text-[11px] font-bold tracking-wider text-teal-300">PROFIT & LOSS</p>
-            <div className="grid grid-cols-2 gap-2">
-              {card('SALES (DELIVERED)', tk(r.sales))}
-              {card('PRODUCT COST', tk(r.cogs), 'text-slate-200', r.missing_cost ? `${r.missing_cost} products have no purchase price` : '')}
-              {card('GROSS PROFIT', tk(gross), gross >= 0 ? 'text-emerald-300' : 'text-rose-300')}
-              {card('DELIVERY CHARGE TAKEN', tk(r.delivery_collected))}
-              {card('COURIER COST', tk(r.courier_cost), 'text-slate-200', r.return_loss ? `returns cost ${tk(r.return_loss)}` : '')}
-              {card('OTHER EXPENSES', tk(r.expenses_total))}
+          <div className="grid grid-cols-2 gap-1.5 lg:grid-cols-4">
+            {([['SALES (DELIVERED)', tk(r.sales), 'delivered only', '#2563eb'], ['GROSS PROFIT', tk(gross), r.sales ? `${Math.round((gross * 100) / r.sales)}% margin` : '', '#0d9488'], [net >= 0 ? 'NET PROFIT' : 'NET LOSS', tk(Math.abs(net)), 'after all costs', net >= 0 ? '#059669' : '#e11d48'], ['ORDERS', String(r.orders), r.orders ? `avg ${tk(r.sales / Math.max(1, st.delivered || 0) || 0)}` : '', '#7c3aed']] as Array<[string, string, string, string]>).map(([l, v, sub, c]) => (
+              <div key={l} className="odc px-3 py-2" style={cv(c)}>
+                <p className="odl text-[9.5px] font-extrabold tracking-wider">{l}</p>
+                <p className="text-[21px] font-extrabold leading-tight">{v}</p>
+                {sub && <p className="ods text-[10.5px]">{sub}</p>}
+              </div>
+            ))}
+          </div>
+          <div className="grid gap-2 lg:grid-cols-[1.1fr_1fr]">
+            <div className={box}>
+              <p className="mb-1 text-[11px] font-bold tracking-wider text-teal-300">PROFIT & LOSS</p>
+              {pl('Sales (delivered)', r.sales, '')}
+              {pl(<>Product cost{r.missing_cost ? <span className="text-[10px] text-slate-500"> · {r.missing_cost} products have no purchase price</span> : null}</>, r.cogs, '−')}
+              {pl('Delivery charge taken', r.delivery_collected, '+')}
+              {pl(<>Courier cost{r.return_loss ? <span className="text-[10px] text-slate-500"> · returns cost {tk(r.return_loss)}</span> : null}</>, r.courier_cost, '−')}
+              {pl('Other expenses', r.expenses_total, '−')}
+              <div className={`mt-2 flex items-center justify-between border px-3 py-2 ${net >= 0 ? 'border-emerald-400/50 bg-emerald-500/10' : 'border-rose-400/50 bg-rose-500/10'}`}>
+                <b className={`text-[13px] ${net >= 0 ? 'text-emerald-600' : 'text-rose-500'}`}>{net >= 0 ? 'NET PROFIT' : 'NET LOSS'}</b>
+                <b className={`text-[18px] ${net >= 0 ? 'text-emerald-600' : 'text-rose-500'}`}>{tk(Math.abs(net))}</b>
+              </div>
+              <p className="mt-1 text-[10px] text-slate-400">Only DELIVERED orders count as sales.</p>
             </div>
-            <div className={`rounded-lg p-3 ${net >= 0 ? 'bg-emerald-500/15' : 'bg-rose-500/15'}`}>
-              <p className="text-[10.5px] font-bold tracking-wider text-slate-300">{net >= 0 ? 'NET PROFIT' : 'NET LOSS'}</p>
-              <p className={`text-[22px] font-extrabold ${net >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>{tk(Math.abs(net))}</p>
-              <p className="text-[10px] text-slate-400">Sales − product cost + delivery charge − courier cost − expenses. Only DELIVERED orders count as sales.</p>
+            <div className={box}>
+              <p className="mb-1 text-[11px] font-bold tracking-wider text-teal-300">SALES BY MONTH</p>
+              {r.months.length === 0 ? <p className="py-6 text-center text-[12px] text-slate-400">No sales in these days.</p> : (
+                <div className="flex h-[170px] items-end gap-2 border-b border-white/10 pt-2">
+                  {r.months.slice(-12).map((m) => (
+                    <div key={m.mon} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1" title={`${m.mon}: ${tk(m.sales)} · ${m.orders} orders · profit ${tk(m.gross)}`}>
+                      <span className="text-[9px] text-slate-400">{m.sales >= 1000 ? `${Math.round(m.sales / 1000)}k` : Math.round(m.sales)}</span>
+                      <div className="w-full bg-teal-600" style={{ height: `${Math.max(3, (m.sales / maxSale) * 130)}px` }} />
+                      <span className="text-[9.5px] text-slate-400">{new Date(m.mon + '-01').toLocaleDateString('en-GB', { month: 'short' })}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
-          <div className={box + ' space-y-2'}>
-            <p className="text-[11px] font-bold tracking-wider text-teal-300">ORDERS · {r.orders}</p>
-            <div className="grid grid-cols-4 gap-1.5">
-              {STATUSES.map((s) => card(s.toUpperCase(), st[s] || 0))}
-              {card('SUCCESS', done ? `${Math.round(((st.delivered || 0) / done) * 100)}%` : '-', 'text-emerald-300')}
-            </div>
+          <p className="px-1 pt-1 text-[11px] font-bold tracking-wider text-teal-300">ORDERS · {r.orders}{done ? ` · ${Math.round(((st.delivered || 0) / done) * 100)}% delivered` : ''}</p>
+          <div className="grid grid-cols-4 gap-1.5 lg:grid-cols-7">
+            {STATUSES.map((x) => (
+              <div key={x} className="border border-white/[0.08] bg-[#11151E] px-2 py-1" style={{ borderLeft: `3px solid ${ST_C[x] || '#64748b'}` }}>
+                <p className="truncate text-[9px] font-extrabold" style={{ color: ST_C[x] || '#64748b' }}>{x.toUpperCase()}</p>
+                <p className="text-[15px] font-extrabold text-white">{st[x] || 0}</p>
+              </div>
+            ))}
           </div>
           <div className={box + ' space-y-2'}>
             <p className="text-[11px] font-bold tracking-wider text-teal-300">MONEY</p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-1.5 lg:grid-cols-4">
               {card('COD COLLECTED', tk(r.cod_collected))}
-              {card('COD WITH COURIER', tk(r.cod_waiting), 'text-amber-300', 'shipped, not delivered yet')}
+              {card('COD WITH COURIER', tk(r.cod_waiting), 'text-amber-500', 'shipped, not delivered yet')}
               {card('ORDERS IN PROGRESS', tk(r.pipeline))}
               {card('STOCK VALUE', tk(r.stock_value), 'text-white', `${r.stock} pcs · ${r.products} products`)}
             </div>
@@ -856,17 +889,6 @@ const ReportsTab: React.FC<{ store: Store }> = ({ store }) => {
               <p className="text-[11px] font-bold tracking-wider text-teal-300">EXPENSES</p>
               {Object.entries(r.expenses).map(([k, v]) => (
                 <p key={k} className="flex text-[12px] text-slate-300"><span className="flex-1">{EXP_KINDS.find((x) => x[0] === k)?.[1] || k}</span><b>{tk(v)}</b></p>
-              ))}
-            </div>
-          )}
-          {r.months.length > 1 && (
-            <div className={box + ' space-y-2'}>
-              <p className="text-[11px] font-bold tracking-wider text-teal-300">MONTH BY MONTH</p>
-              {r.months.map((m) => (
-                <div key={m.mon} className="space-y-0.5">
-                  <p className="flex text-[11px] text-slate-300"><span className="flex-1">{m.mon} · {m.orders} orders</span><span>{tk(m.sales)} · profit {tk(m.gross)}</span></p>
-                  <div className="h-2 rounded bg-white/10"><div className="h-2 rounded bg-teal-500" style={{ width: `${(m.sales / maxSale) * 100}%` }} /></div>
-                </div>
               ))}
             </div>
           )}
@@ -2388,9 +2410,10 @@ const ReportsWithExpenses: React.FC<{ store: Store }> = ({ store }) => {
   const [part, setPart] = useState<'reports' | 'expenses'>('reports');
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-2 gap-1.5">
+      {/* Dec 7 2026 23:17 (owner OK, reports_mockup): two small tabs */}
+      <div className="flex gap-1 border-b border-white/[0.08]">
         {(['reports', 'expenses'] as const).map((k) => (
-          <button key={k} type="button" onClick={() => setPart(k)} className={btn + (part === k ? '' : ' bg-white/10')}>{k === 'reports' ? 'REPORTS & PROFIT' : 'EXPENSES & PURCHASES'}</button>
+          <button key={k} type="button" onClick={() => setPart(k)} className={`border-b-[3px] px-3 py-1.5 text-[11.5px] font-extrabold ${part === k ? 'border-teal-600 text-white' : 'border-transparent text-slate-400'}`}>{k === 'reports' ? '📊 REPORTS & PROFIT' : '🧾 EXPENSES & PURCHASES'}</button>
         ))}
       </div>
       {part === 'reports' ? <ReportsTab store={store} /> : <ExpensesTab store={store} />}
