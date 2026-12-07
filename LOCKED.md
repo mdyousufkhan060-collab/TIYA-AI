@@ -710,3 +710,6 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## Dec 7 2026 14:50 — PHONE CONTROL: turn a permission off (LOCKED)
 - AboutLookPhonePages.tsx: an allowed bar shows "✓ ON · tap to turn off". Tap → ROSE Access / Notification access / Display over apps / Battery open their own Android Settings page (request_permission); Microphone / Camera / Contacts open ROSE's App info (open_app_info, ROSE 38+) → Permissions; Phone calls / SMS take no permission (a note says so). Status refreshes on return. Works with ROSE 38 — no new APK needed.
+
+## Dec 7 2026 15:45 — promo-voice function (LOCKED)
+- supabase/functions/promo-voice: ROSE's voice (same code as guide-voice) for promo videos; guide "pixel1" = Pixel/GA4/TikTok explainer (11 lines). Files in bucket guide/pixel1/, fetch with guide-voice-fetch (guide=pixel1).
