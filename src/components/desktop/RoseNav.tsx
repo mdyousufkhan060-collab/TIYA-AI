@@ -44,7 +44,7 @@ const SUB: Record<string, string> = {
   'grp:rose': 'all ROSE settings', 'grp:pc': 'chat · tools · PC control',
   // Dec 7 2026 (owner OK): MY ROSE SHOP · MY WEBSITE
   'biz': 'your shop on myrosebd.com', 'web': 'your own site · connect to ROSE', 'ws:store': 'make your shop on myrosebd.com',
-  'ws:ext_site': 'code · Pixel · visitors · read my website', 'web:info': 'products · FAQ · couriers · offers', 'web:sell': 'orders · customer check · sales',
+  'ws:ext_site': 'code · Pixel · visitors · read my website', 'ws:store_admin': 'orders · customers · stock (API key)', 'web:info': 'products · FAQ · couriers · offers', 'web:sell': 'orders · customer check · sales',
   'ws:fb_ads': 'page · ad account · reports', 'ws:biz_profile': 'name · phone · address', 'ws:products': 'items · prices', 'ws:couriers': 'Steadfast · Pathao · RedX',
   'ws:discounts': 'offers · coupons', 'ws:orders': 'new · sent · done', 'ws:customers': 'who bought', 'ws:customer_check': 'courier history',
   'ws:approvals': 'YES / NO', 'ws:biz_dashboard': 'sales · profit', 'ws:expenses': 'costs',

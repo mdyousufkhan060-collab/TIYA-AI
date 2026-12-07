@@ -44,6 +44,7 @@ import { META_ADS } from './roseFiles/metaAds';
 import { META_CONNECT } from './roseFiles/metaConnect';
 import { CLEANUP_GUIDE } from './roseFiles/cleanupGuide';
 import { BUSINESS_MENU } from './roseFiles/businessMenu';
+import { STORE_ADMIN } from './roseFiles/storeAdmin';
 import { PC_WORK } from './roseFiles/pcWork';
 import { CLEANUP_ZAYAN } from './roseFiles/cleanupZayan';
 import { CLEANUP_ARIN } from './roseFiles/cleanupArin';
@@ -87,6 +88,7 @@ export function allFiles(): F[] {
     f('team-access', 'Website staff and team access', TEAM_ACCESS),
     f('meta-ads', 'Facebook & Instagram video ads: full guide and fixes', META_ADS),
     f('pc-work', 'ROSE on the PC: the 5 PC bars and what ROSE can do', PC_WORK),
+    f('store-admin', 'Connect store admin: read-only API key of an own website → orders and customers come in', STORE_ADMIN),
     f('business-menu', 'Business menu: MY ROSE SHOP and MY WEBSITE bars, what ROSE takes from the shop', BUSINESS_MENU),
     // Dec 6 2026 21:12 (owner): clean-up — the map + one file per team member (admin only)
     f('cleanup-guide', 'Clean-up: who checks what, where, and how ROSE deletes after YES (admin)', CLEANUP_GUIDE, 'admin'),

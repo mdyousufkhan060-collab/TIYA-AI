@@ -663,3 +663,9 @@ Each feature lives in its own file, so changing one never breaks another.
 - MY ROSE SHOP: shop admin · WHAT ROSE KNOWS (small line "from the shop · synced N min ago · ↻ sync", SiteSyncLine compact — green box gone) · PAGE INBOX · TEAM LIVE · TEAM IDEAS. No shop: OPEN MY SHOP only.
 - MY WEBSITE (own other website, own bar): shop owners CONNECT MY WEBSITE only; no shop: CONNECT MY WEBSITE · WHAT ROSE KNOWS (7) · ORDERS & CUSTOMERS (6) · FACEBOOK · ADS · PAGE INBOX · TEAM LIVE · TEAM IDEAS. Domain · DNS removed (shop admin only). No button twice.
 - Inside bars are the same size as the main bars (RoseNav rows). Files: PcMenu.tsx (buildMenuTree), RoseNav.tsx (title, noteNode, SUB), SiteSyncLine.tsx (compact), App.tsx, roseFiles/businessMenu.ts.
+
+## Dec 7 2026 08:38 — CONNECT STORE ADMIN (owner OK, connect_store_admin_bar_mockup) 🔒
+- Bar MY WEBSITE › CONNECT STORE ADMIN (shop owners: 03.2; no shop: 03.2 after CONNECT MY WEBSITE). Page src/components/premium/StoreAdminLink.tsx (Bangla "এই বারটা কিসের জন্য", platform WordPress/Shopify/Wix/Other, how to get the key, CONNECT, connected card SYNC NOW / DISCONNECT).
+- Edge function store-admin (verify_jwt off, own auth): connect (tests the key first) / sync / cron (job store-admin-sync every 15 min) / ?hook=<token> for Other sites. Read-only; never overwrites courier fields.
+- Table store_admin_links: key1/key2 write-only (no select grant to the app). business_orders / business_customers got ext_ref (+ partial unique index).
+- Knowledge: roseFiles/storeAdmin.ts (store-admin), businessMenu.ts updated.

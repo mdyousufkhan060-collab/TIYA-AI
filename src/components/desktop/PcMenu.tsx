@@ -172,6 +172,8 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
       t.push({
         key: 'web', title: 'MY WEBSITE', icon: ic(Globe), color: '#2563eb', children: [
           ws('ext_site', 'CONNECT MY WEBSITE', Globe, '#0d9488'),
+          // Dec 7 2026 08:38 (owner OK, connect_store_admin_bar_mockup): read-only key of the site's admin → orders + customers
+          ws('store_admin', 'CONNECT STORE ADMIN', KeyRound, '#2563eb'),
           ...(shopOwner ? [] : [
             {
               key: 'web:info', title: 'WHAT ROSE KNOWS', icon: ic(BookOpen), color: '#7c3aed', children: [

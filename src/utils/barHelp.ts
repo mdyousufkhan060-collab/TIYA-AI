@@ -152,6 +152,7 @@ const STORE: Record<string, BarHelp> = {
   domain: ['নিজের ডোমেইন দোকানে লাগান।'],
   reports: ['মাসের বিক্রি, খরচ আর লাভ।'],
   ext_site: ['অন্য জায়গায় বানানো ওয়েবসাইট (WordPress, Shopify…) ROSE-এর সাথে যুক্ত করুন — ROSE PREMIUM।', 'ঠিকানা দিয়ে GET MY CODE চাপুন', 'কোডটা সাইটের Header-এ বসান, Pixel / GA ID দিয়ে SAVE'],
+  store_admin: ['নিজের ওয়েবসাইটের অর্ডার আর কাস্টমার ROSE-এ আনুন — পাসওয়ার্ড না, শুধু দেখার চাবি (API key)।', 'প্ল্যাটফর্ম বাছুন (WordPress, Shopify, Wix, Other)', 'চাবি বসিয়ে CONNECT চাপুন — অর্ডার Orders & customers-এ আসবে'],
   visitors: ['কে আসছে, কোথা থেকে, কী দেখছে আর কিনছে।', 'Facebook Pixel ID বসিয়ে SAVE দিন'],
 };
 

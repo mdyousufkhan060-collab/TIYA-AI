@@ -1,4 +1,5 @@
 import { ConnectMySite } from '../premium/ConnectSites';
+import { StoreAdminLink } from '../premium/StoreAdminLink';
 import { MetaAdsBox } from './MetaAdsBox';
 import { ShopDashboard } from './ShopDashboard';
 import { PageInbox } from '../team/PageInbox';
@@ -442,6 +443,7 @@ type View =
   | 'fb_ads'
   | 'shop_analytics'
   | 'ext_site'
+  | 'store_admin'
   | 'team_ideas'
   | 'grp_personal'
   | 'grp_student'
@@ -469,6 +471,7 @@ const TITLES: Record<View, string> = {
   fb_ads: 'FACEBOOK · ADS',
   shop_analytics: 'SHOP DASHBOARD',
   ext_site: 'CONNECT MY WEBSITE',
+  store_admin: 'CONNECT STORE ADMIN',
   team_ideas: 'TEAM IDEAS',
   grp_personal: 'PERSONAL',
   grp_student: 'STUDENT',
@@ -1297,6 +1300,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
   else if (view === 'shop_analytics') body = <ShopDashboard userId={userId} />;
   // Nov 30 (owner): a website made elsewhere joins ROSE with one line of code (premium/ConnectSites.tsx)
   else if (view === 'ext_site') body = <ConnectMySite />;
+  else if (view === 'store_admin') body = <StoreAdminLink />; // Dec 7 2026 (owner OK): own file
   // LOCKED (Nov 30): TEAM IDEAS (approved mockup) — the team's ideas 2–3 times a day, YES / LATER / NO (TeamIdeas.tsx)
   else if (view === 'team_ideas') body = <TeamIdeas userId={userId} />;
   else if (view === 'store') body = <StorePanel userId={userId} />;
