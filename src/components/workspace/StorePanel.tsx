@@ -160,9 +160,17 @@ export async function uploadImage(storeId: string, file: File, max = 1200): Prom
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(src, 0, 0, W, H);
   URL.revokeObjectURL(url);
-  const blob = await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('Could not convert the photo'))), 'image/webp', 0.85));
-  const path = `${storeId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.webp`;
-  const { error } = await supabase.storage.from('store-media').upload(path, blob, { contentType: 'image/webp', upsert: false, cacheControl: '31536000' });
+  // Dec 7 2026 23:35 (owner: any size photo becomes small by itself, same look): international practice — WebP at
+  // quality 82 (looks the same), a photo still over ~200 KB is saved again a little smaller (75, then 68); a browser
+  // without WebP saving gets JPEG; an already small JPEG/WebP that needed no resize is kept as it is if that is smaller.
+  const enc = (type: string, q: number) => new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('Could not convert the photo'))), type, q));
+  let blob = await enc('image/webp', 0.82);
+  let type = blob.type === 'image/webp' ? 'image/webp' : 'image/jpeg';
+  if (type === 'image/jpeg') blob = await enc('image/jpeg', 0.85);
+  for (const q of [0.75, 0.68]) { if (blob.size <= 200 * 1024) break; blob = await enc(type, q); }
+  if (k === 1 && /^image\/(jpeg|webp)$/.test(file.type) && file.size < blob.size) { blob = file; type = file.type; }
+  const path = `${storeId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${type === 'image/webp' ? 'webp' : 'jpg'}`;
+  const { error } = await supabase.storage.from('store-media').upload(path, blob, { contentType: type, upsert: false, cacheControl: '31536000' });
   if (error) throw new Error(error.message);
   return supabase.storage.from('store-media').getPublicUrl(path).data.publicUrl;
 }
