@@ -15,7 +15,7 @@ import { AskHost, askType, askYes, tell } from './AskDialog';
 import { STORE_PLANS, STORE_TOTALS, TRIAL_DAYS, type StorePlanId } from '../../utils/storePlans';
 
 export const VOICE_RATE_TK = 8; // 🔒 owner OK Dec 4 2026 12:03: 1 voice minute = 8 Tk (Gemini 3.8 Live ≈ 3.7 Tk + long-talk, VAT, card, bKash, server)
-const TEXT_RATE_TK = 79 / 250; // from the Text Pack (79 Tk = 250 texts)
+const TEXT_RATE_TK = 99 / 250; // from the Mini top-up (99 Tk = 250 texts, Dec 7 2026)
 
 type Store = { id: string; name: string; slug: string; domain: string | null; suspended: boolean; published: boolean; logo: string; city: string | null; support_code: string | null };
 type Cust = {

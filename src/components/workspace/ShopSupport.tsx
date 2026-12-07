@@ -47,7 +47,7 @@ export const ShopSupport: React.FC<{ supportId?: string; onPlan?: () => void }> 
       </div>
       <div className="rounded-xl border border-emerald-400/30 bg-[#11151E] p-3" data-testid="support-website-plans">
         <p className="text-[11px] font-bold tracking-[0.2em] text-emerald-300">WEBSITE PLANS</p>
-        <p className="mt-1 text-[13px] leading-relaxed text-slate-200">১০ দিন ফ্রি ট্রায়াল, তারপর PERSONAL · STUDENT, BUSINESS PREMIUM (৩টা ওয়েবসাইট পর্যন্ত) বা একবারের LIFETIME ওয়েবসাইট। বেশি মাসে বেশি ছাড়, ১২ মাসে ডোমেইন ফ্রি।</p>
+        <p className="mt-1 text-[13px] leading-relaxed text-slate-200">১৫ দিন ফ্রি ট্রায়াল, তারপর PERSONAL · STUDENT, BUSINESS PREMIUM (৩টা ওয়েবসাইট পর্যন্ত) বা একবারের LIFETIME ওয়েবসাইট। বেশি মাসে বেশি ছাড়, ১২ মাসে ডোমেইন ফ্রি।</p>
         {onPlan && <button type="button" onClick={onPlan} className="mt-2 flex h-10 w-full items-center justify-center rounded-lg bg-emerald-600 text-[13px] font-extrabold text-white">PLAN &amp; PAYMENT ›</button>}
       </div>
       <button type="button" onClick={() => setBook(true)} data-testid="open-policies" className="flex w-full items-center gap-3 rounded-xl bg-teal-700 px-3 py-3.5 text-left text-white">

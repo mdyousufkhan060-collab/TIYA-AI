@@ -39,7 +39,7 @@ REPLIES ON SOCIAL MEDIA (with the ROSE Android app):
 
 WEBSITE (any option can take a website; selling is 18+):
 - A full online shop at yourshop.myrosebd.com or your own domain: products, categories, cart, checkout, cash on delivery, bKash / Nagad, courier booking, invoices and stickers, staff by Gmail with roles, customer live chat, orders and reports. 13 designs to choose from (food, fashion, grocery, marketplace, furniture, pharmacy, printing, beauty, electronics, Islamic store, books, cake & gifts, tours & travel): myrosebd.com/demos.
-- FREE TRIAL: 10 days, once per Gmail, no payment. Sign up: myrosebd.com/start.
+- FREE TRIAL: 15 days, once per Gmail, no payment. Sign up: myrosebd.com/start.
 - When a plan is bought, it starts on THAT day. The unused free-trial days are not added and are not charged (for example: used 8 of the 10 free days and bought on day 9 → the plan starts on day 9). Renewing the same running plan adds the new months after its end date.
 
 WEBSITE PRICES WITH ROSE:

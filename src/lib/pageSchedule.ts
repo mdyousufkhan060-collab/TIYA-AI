@@ -138,7 +138,7 @@ async function makePlan(words: string): Promise<string> {
   // Dec 6 2026 20:42 (owner: "লিখতে পারে না কেন"): the video goes up FIRST, so ZAYAN can watch it before writing
   const up = await uploadVideo(uid, v);
   if ('error' in up) return up.error;
-  const brief = `Video file: ${v.name}. Owner's words: ${words.slice(0, 300)}. ` + (/rose/i.test(page.name) ? 'Facts you may use (only if the video matches): ROSE AI — Bangladeshi AI assistant (voice + chat in Bangla); businesses get their own online shop in minutes with orders, courier, fake-order protection (Order Shield), tracking (Google Analytics, Facebook / TikTok Pixel), SEO; first 10 days free; website www.myrosebd.com.' : '');
+  const brief = `Video file: ${v.name}. Owner's words: ${words.slice(0, 300)}. ` + (/rose/i.test(page.name) ? 'Facts you may use (only if the video matches): ROSE AI — Bangladeshi AI assistant (voice + chat in Bangla); businesses get their own online shop in minutes with orders, courier, fake-order protection (Order Shield), tracking (Google Analytics, Facebook / TikTok Pixel), SEO; first 15 days free; website www.myrosebd.com.' : '');
   const cap = await fb({ action: 'reel_caption', brief, page: page.name, path: up.key });
   const caption = cap?.ok ? String(cap.caption) : `${page.name} 🌹`;
   save({ at: Date.now(), page_id: page.page_id, page: page.name, when: when.iso, video: v, caption, key: up.key });

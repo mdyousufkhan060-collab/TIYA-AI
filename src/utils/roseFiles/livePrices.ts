@@ -9,11 +9,11 @@ export type LivePrices = { premium: PremiumRow[]; store: Record<string, number> 
 
 const DEFAULTS: LivePrices = {
   premium: [
-    { name: 'Basic', price: 249, months: 1, text: 0, voice: 0, tokens: 2500 },
-    { name: 'Pro', price: 599, months: 1, text: 0, voice: 0, tokens: 6000 },
-    { name: 'Premium', price: 1199, months: 1, text: 0, voice: 0, tokens: 12000 },
-    { name: 'Mini top-up', price: 79, months: 1, text: 0, voice: 0, tokens: 790 },
-    { name: 'Top-up', price: 99, months: 1, text: 0, voice: 0, tokens: 1000 },
+    { name: 'Basic', price: 299, months: 1, text: 0, voice: 0, tokens: 2500 },
+    { name: 'Pro', price: 699, months: 1, text: 0, voice: 0, tokens: 6000 },
+    { name: 'Premium', price: 1399, months: 1, text: 0, voice: 0, tokens: 12000 },
+    { name: 'Mini top-up', price: 99, months: 1, text: 0, voice: 0, tokens: 790 },
+    { name: 'Top-up', price: 129, months: 1, text: 0, voice: 0, tokens: 1000 },
   ],
   store: {
     starter: 1500, pro: 1999, business: 3000, lifetime: 26000,

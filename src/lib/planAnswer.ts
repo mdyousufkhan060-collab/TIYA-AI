@@ -25,7 +25,7 @@ export async function planAnswer(m: string): Promise<string | null> {
     `• Personal / Student: ${row('starter')}।`,
     `• Business Premium: ${row('business')}। এতে Auto-Pilot আর ডিজাইন বদলানোর সুবিধা আছে।`,
     st.lifetime ? `• Lifetime ওয়েবসাইট: একবারে ${taka(st.lifetime)}।` : '',
-    'শুরুতে ১০ দিন সম্পূর্ণ ফ্রি, কোনো টাকা লাগে না।',
+    'শুরুতে ১৫ দিন সম্পূর্ণ ফ্রি, কোনো টাকা লাগে না।',
     'নেওয়ার নিয়ম: myrosebd.com/demos থেকে পছন্দের ডিজাইন বেছে "Use this design" চাপুন, Gmail দিয়ে ঢুকুন, দোকানের নাম দিন — কয়েক মিনিটে দোকান চালু। পরে bKash / Nagad / Rocket দিয়ে প্ল্যান কেনা যায়।',
   ].filter(Boolean).join('\n');
 }

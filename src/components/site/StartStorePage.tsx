@@ -11,7 +11,7 @@ import StartMyStores, { type MyStore } from './StartMyStores';
 
 /**
  * myrosebd.com/start?d=foodbazaar — take a demo store as your own:
- * Google sign-in with the company Gmail → company details → 10-day free trial starts → the store is live.
+ * Google sign-in with the company Gmail → company details → 15-day free trial starts → the store is live.
  */
 const KEY = 'rose_start_store';
 const DISTRICTS = ['Dhaka', 'Bagerhat', 'Bandarban', 'Barguna', 'Barishal', 'Bhola', 'Bogura', 'Brahmanbaria', 'Chandpur', 'Chapainawabganj', 'Chattogram', 'Chuadanga', "Cox's Bazar", 'Cumilla', 'Dinajpur', 'Faridpur', 'Feni', 'Gaibandha', 'Gazipur', 'Gopalganj', 'Habiganj', 'Jamalpur', 'Jashore', 'Jhalokati', 'Jhenaidah', 'Joypurhat', 'Khagrachhari', 'Khulna', 'Kishoreganj', 'Kurigram', 'Kushtia', 'Lakshmipur', 'Lalmonirhat', 'Madaripur', 'Magura', 'Manikganj', 'Meherpur', 'Moulvibazar', 'Munshiganj', 'Mymensingh', 'Naogaon', 'Narail', 'Narayanganj', 'Narsingdi', 'Natore', 'Netrokona', 'Nilphamari', 'Noakhali', 'Pabna', 'Panchagarh', 'Patuakhali', 'Pirojpur', 'Rajbari', 'Rajshahi', 'Rangamati', 'Rangpur', 'Satkhira', 'Shariatpur', 'Sherpur', 'Sirajganj', 'Sunamganj', 'Sylhet', 'Tangail', 'Thakurgaon'];
@@ -46,7 +46,7 @@ export default function StartStorePage() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [done, setDone] = useState<{ url: string; ends: string } | null>(null);
-  // plan chosen here: 10-day free trial, PERSONAL · STUDENT or BUSINESS PREMIUM (1-12 months) or the one-time LIFETIME website
+  // plan chosen here: 15-day free trial, PERSONAL · STUDENT or BUSINESS PREMIUM (1-12 months) or the one-time LIFETIME website
   // Dec 3 2026 5:54 PM (owner asked): the chosen plan is kept through Google sign-in (sessionStorage)
   const savedPlan = (() => { try { return JSON.parse(sessionStorage.getItem('rose_start_plan') || 'null'); } catch { return null; } })();
   const [choice, setChoice] = useState<'trial' | 'monthly' | 'lifetime'>(qs.get('plan') === 'lifetime' ? 'lifetime' : savedPlan?.choice || 'trial');
@@ -97,7 +97,7 @@ export default function StartStorePage() {
   };
 
   // Dec 3 2026 5:30 PM (owner OK, mockup): from a demo's "Use this design" — no design list again; Google, or no Google:
-  // Gmail + password + shop details on the same page, then the store opens at once (10-day free trial)
+  // Gmail + password + shop details on the same page, then the store opens at once (15-day free trial)
   const fromDemo = Boolean(qs.get('d'));
   const [pw, setPw] = useState('');
   const [mail, setMail] = useState('');
@@ -210,7 +210,7 @@ export default function StartStorePage() {
       <div className="w-full flex-1 bg-[linear-gradient(180deg,#fbd3e3_0,#fde8f0_260px)] px-[clamp(14px,3vw,48px)] pt-[18px]">
         <a href="/demos" className="text-[13px] font-bold text-[#e5337f]">‹ All designs</a>
         <h1 className="mb-0.5 mt-2 text-[clamp(24px,3vw,38px)] font-extrabold tracking-tight text-[#6d0f3f]">Get your own store</h1>
-        <p className="mb-4 text-[clamp(14px,1.4vw,17px)] font-semibold text-[#e5337f]">নিজের অনলাইন দোকান খুলুন · ১০ দিন ফ্রি</p>
+        <p className="mb-4 text-[clamp(14px,1.4vw,17px)] font-semibold text-[#e5337f]">নিজের অনলাইন দোকান খুলুন · ১৫ দিন ফ্রি</p>
         {body}
         <p className="mt-7 pb-3.5 text-center text-[12.5px] text-[#6b5160]">ROSE · myrosebd.com · Help: WhatsApp 01719188777 · <a className="underline" href="/policies.html">Policies</a></p>
       </div>
@@ -282,7 +282,7 @@ export default function StartStorePage() {
       {step(3, 'Choose a plan', 'প্ল্যান বাছুন')}
       <div className="grid gap-2 sm:grid-cols-3">
         {([
-          ['trial', '10-day free trial', '0 Tk · pay later'],
+          ['trial', '15-day free trial', '0 Tk · pay later'],
           ['monthly', 'Monthly plan', `from ${tk(livePrice(live, 'starter', 1))} / month`],
           ['lifetime', 'Lifetime website', `${tk(lifePrice)} once`],
         ] as Array<['trial' | 'monthly' | 'lifetime', string, string]>).map(([k, t, sub]) => (
@@ -339,7 +339,7 @@ export default function StartStorePage() {
       <button type="button" onClick={() => setShowPlans((v) => !v)} className="flex h-[48px] w-full items-center justify-center gap-2 border-2 border-[#6d0f3f] bg-white text-[14.5px] font-extrabold tracking-wide text-[#6d0f3f]" data-testid="start-plans-btn">
         📋 PLANS & PRICES · প্ল্যান বাছুন {showPlans ? '▴' : '▾'}
       </button>
-      {!showPlans && <p className="text-center text-[12px] font-semibold text-[#16a34a]">✓ এখন: {choice === 'trial' ? '১০ দিন ফ্রি ট্রায়াল' : choice === 'lifetime' ? 'LIFETIME website' : `${STORE_PLANS[tier].label} · ${months} মাস`}</p>}
+      {!showPlans && <p className="text-center text-[12px] font-semibold text-[#16a34a]">✓ এখন: {choice === 'trial' ? '১৫ দিন ফ্রি ট্রায়াল' : choice === 'lifetime' ? 'LIFETIME website' : `${STORE_PLANS[tier].label} · ${months} মাস`}</p>}
       {showPlans && plans}
     </div>
   );
@@ -355,7 +355,7 @@ export default function StartStorePage() {
         {choice !== 'trial' && (
           <div className="space-y-2 border-[1.5px] border-[#e5337f] bg-[#fde3ed] p-3">
             <p className="text-[14px] font-extrabold text-[#6d0f3f]">Now pay for your {choice === 'lifetime' ? 'LIFETIME website' : `${STORE_PLANS[tier].label} plan (${months} months)`}: {tk(planPrice)}</p>
-            <p className="text-[12.5px] text-[#3b0a24]">Your store is already open with the 10-day trial. When the payment is checked, your plan starts by itself.</p>
+            <p className="text-[12.5px] text-[#3b0a24]">Your store is already open with the 15-day trial. When the payment is checked, your plan starts by itself.</p>
             <BuyPlan startPlan={choice === 'lifetime' ? 'lifetime' : tier} startMonths={months} />
           </div>
         )}
@@ -412,7 +412,7 @@ export default function StartStorePage() {
       </div>
       <div className="flex gap-3 border-t border-dashed border-[#f3b8cf] px-3.5 py-2.5 text-[12.5px] font-semibold">
         <a href={`/demos/store.html?s=${key}`} target="_blank" rel="noreferrer" className="text-[#e5337f] underline">Open demo ↗</a>
-        <span className="text-[#16a34a]">✓ ১০ দিন সম্পূর্ণ ফ্রি</span>
+        <span className="text-[#16a34a]">✓ ১৫ দিন সম্পূর্ণ ফ্রি</span>
       </div>
     </div>
   );
@@ -422,7 +422,7 @@ export default function StartStorePage() {
         <section className="space-y-3 lg:sticky lg:top-[18px]">
           {chosenCard}
           <div className={panel + ' space-y-3'}>
-            <p className="bg-[linear-gradient(120deg,#e5337f,#a3134f)] -m-[18px] mb-0 px-[18px] py-3 text-[17px] font-extrabold text-white lg:-m-[26px] lg:mb-0 lg:px-[26px]">আপনার দোকান খুলুন · ১০ দিন ফ্রি</p>
+            <p className="bg-[linear-gradient(120deg,#e5337f,#a3134f)] -m-[18px] mb-0 px-[18px] py-3 text-[17px] font-extrabold text-white lg:-m-[26px] lg:mb-0 lg:px-[26px]">আপনার দোকান খুলুন · ১৫ দিন ফ্রি</p>
             <button type="button" onClick={() => void google()} className="flex h-[56px] w-full items-center justify-center gap-3 border-[1.5px] border-[#e2d5db] bg-white text-[16px] font-bold text-[#222]" data-testid="start-google">
               <img src="/brand/google.svg" alt="" className="h-6 w-6" onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')} /> Continue with Google
             </button>
@@ -439,7 +439,7 @@ export default function StartStorePage() {
           {plansToggle}
           {msg && <p className="border-l-4 border-[#e5337f] bg-[#fde3ed] px-3 py-2 text-[13px] font-semibold text-[#b0205f]">{msg}</p>}
           <button type="button" disabled={busy} onClick={() => void direct()} className={btnMain} data-testid="start-direct-go">
-            {busy && <Loader2 className="h-4 w-4 animate-spin" />} {choice === 'trial' ? 'START 10-DAY FREE STORE' : `START STORE · THEN PAY ${tk(planPrice)}`}
+            {busy && <Loader2 className="h-4 w-4 animate-spin" />} {choice === 'trial' ? 'START 15-DAY FREE STORE' : `START STORE · THEN PAY ${tk(planPrice)}`}
           </button>
           <p className="text-center text-[12px] text-[#6b5160]">লোগো, ব্যানার, আরও ফোন পরে Settings-এ · <a className="underline" href="/terms.html">Terms</a></p>
         </section>
@@ -470,7 +470,7 @@ export default function StartStorePage() {
               <img src="/brand/google.svg" alt="" className="h-6 w-6" onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')} /> Continue with Google
             </button>
             <ul className="space-y-2.5">
-              {ok('১০ দিন সম্পূর্ণ ফ্রি', '— এখন কোনো টাকা লাগবে না')}
+              {ok('১৫ দিন সম্পূর্ণ ফ্রি', '— এখন কোনো টাকা লাগবে না')}
               {ok('প্রতি Gmail-এ একবার', 'ফ্রি ট্রায়াল')}
               {ok('আগে লগইন করা থাকলে', 'নিজে থেকেই পরের ধাপে চলে যাবেন')}
             </ul>
@@ -537,7 +537,7 @@ export default function StartStorePage() {
         <div className="space-y-1.5 pt-1">
           {msg && <p className="border-l-4 border-[#e5337f] bg-[#fde3ed] px-3 py-2 text-[13px] font-semibold text-[#b0205f]">{msg}</p>}
           <button type="button" disabled={busy || !d} onClick={() => void create()} className={btnMain}>
-            {busy && <Loader2 className="h-4 w-4 animate-spin" />} {choice === 'trial' ? 'START 10-DAY FREE STORE' : `START STORE · THEN PAY ${tk(planPrice)}`}
+            {busy && <Loader2 className="h-4 w-4 animate-spin" />} {choice === 'trial' ? 'START 15-DAY FREE STORE' : `START STORE · THEN PAY ${tk(planPrice)}`}
           </button>
           <p className="text-center text-[12px] text-[#6b5160]">Logo, banners, more phones and emails: add later in Settings · <a className="underline" href="/terms.html">Terms</a></p>
         </div>

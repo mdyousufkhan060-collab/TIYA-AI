@@ -1,6 +1,6 @@
 /**
  * LOCKED (owner MD YOUSUF KHAN asked, Dec 3 2026 5:54 PM): the website plans & prices, open for everyone to see.
- * One button "PLANS & PRICES"; tapping it opens the table right under it: 10-day free trial, every plan for
+ * One button "PLANS & PRICES"; tapping it opens the table right under it: 15-day free trial, every plan for
  * 1 · 3 · 6 · 9 · 12 months, and the one-time LIFETIME website. Prices are the live ones (admin can change them).
  * Own file; used in the myrosebd.com footer (SiteFooter) and on /start before sign-in.
  */
@@ -21,7 +21,7 @@ export const StorePlansTable: React.FC<{ dark?: boolean; startOpen?: boolean }> 
       </button>
       {open && (
         <div className={`mt-2 space-y-2 border-[1.5px] p-3 text-[13px] ${c.box}`}>
-          <p className="font-extrabold"><span className={c.head}>১০ দিন সম্পূর্ণ ফ্রি</span> · প্রথমে কোনো টাকা লাগে না</p>
+          <p className="font-extrabold"><span className={c.head}>১৫ দিন সম্পূর্ণ ফ্রি</span> · প্রথমে কোনো টাকা লাগে না</p>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[300px] text-left">
               <thead>

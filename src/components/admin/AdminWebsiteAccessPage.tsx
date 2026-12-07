@@ -169,7 +169,7 @@ const PlanPrices: React.FC = () => {
       ))}
       <button type="button" onClick={() => void save()} className="h-9 w-full rounded-lg bg-teal-600 text-[12px] font-bold text-white">SAVE PRICES</button>
       {msg && <p className="text-[12px] text-teal-200">{msg}</p>}
-      <p className="text-[10.5px] text-slate-400">Months: 1 · 3 · 6 · 9 · 12. BUSINESS PREMIUM = PERSONAL · STUDENT + 1,500 Tk. Free trial: 10 days, once per Gmail. A bought plan starts on the day it is bought.</p>
+      <p className="text-[10.5px] text-slate-400">Months: 1 · 3 · 6 · 9 · 12. BUSINESS PREMIUM = PERSONAL · STUDENT + 1,500 Tk. Free trial: 15 days, once per Gmail. A bought plan starts on the day it is bought.</p>
     </div>
   );
 };

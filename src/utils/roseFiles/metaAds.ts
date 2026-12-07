@@ -76,7 +76,7 @@ PROBLEMS WE MET AND THE FIX:
 REAL EXAMPLE — the ROSE website ad, Dec 5 2026 (the map of every step that was done):
 1. Video: 9:16, 39 s, ROSE's voice, hook in the first line; the file was imported with Media → Video URL (direct .mp4 link) → Encoding → ticked.
 2. Ad account 1465959468054561 (BDT): Create → Traffic → Manual → name "ROSE Website Ad – Dec 2026" → ad set: Website, landing page views, daily ৳127 (minimum ৳126.16), start now, end 10 Dec 7:20 PM, Locations: UK removed, Bangladesh country added (type + Enter), 18+.
-3. Ad: Page MY ROSE BD (chosen from the page list), Video ad, Primary text (hook + ✅ benefits + 10-day free + myrosebd.com), Headline "কয়েক মিনিটে নিজের অনলাইন দোকান", Learn more, URL myrosebd.com/demos with utm, Video touch-ups OFF.
+3. Ad: Page MY ROSE BD (chosen from the page list), Video ad, Primary text (hook + ✅ benefits + 15-day free + myrosebd.com), Headline "কয়েক মিনিটে নিজের অনলাইন দোকান", Learn more, URL myrosebd.com/demos with utm, Video touch-ups OFF.
 4. Blocks met: verified phone missing (#3858013) → owner verified; no payment method → published but no delivery; AmEx refused on BDT account; AmEx "used by too many accounts" on the USD account; IYABD's USD account had the AmEx but not the MY ROSE BD page → needs Business Partners access for that page.
 5. The IYABD ad in the same visit: start time read as 12:01 (noon) → changed to 00:01 (night) → Publish → checked again in Review.
 

@@ -65,6 +65,6 @@ export function roseShopsFile(isAdmin: boolean): string {
     ...DEMOS.map(([k, n, w]) => `- ${n} (${k}) · ${w}`),
     '2 SHOPS USING ROSE (real customers who took our website; this list updates by itself): these shops belong to their owners. Never open them as "our" shop. After showing our designs you may say e.g. "আমাদের ওয়েবসাইট নিয়ে এখন <name> ব্যবহার করছেন, তাঁরা <what they sell> বিক্রি করেন; চাইলে সেখানে গিয়ে দেখতে পারেন।" Open one only when the person asks to see it ("দেখাও", "নিয়ে যাও"), then follow SITE TOUR and show how it is arranged.',
     real,
-    'Anyone can get a shop like these: https://www.myrosebd.com/start (10-day free trial).',
+    'Anyone can get a shop like these: https://www.myrosebd.com/start (15-day free trial).',
   ].join('\n');
 }
