@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { dialectize } from '../utils/roseFiles/dialects';
 import { setMicLevel } from '../lib/micLevel';
 import { pickBrainFiles, warmBrainFiles } from '../utils/roseBrainFiles';
+import { isTrackingAsk, trackingAnswer } from '../lib/trackingCheck';
 import { memoryForTurn, rememberIfAsked } from '../lib/voiceMemory';
 import { nativeSttResult, nativeSttUsable } from '../lib/nativeSttGuard';
 import type { LanguageOption, VoiceState } from '../types/tiya';
@@ -439,6 +440,11 @@ export function usePremiumVoice(opts: Options) {
         const pcSaid = await routePcMessage(input);
         if (pcSaid) { await runTurn(`pc job "${input}" was run on his computer → ${pcSaid}. Say this real result in one short line.`, true); return; }
       }
+      // Dec 7 2026 (owner): "আমার পিক্সেল ঠিক আছে কিনা দেখো" → the shop's real Tracking & Pixels check (trackingCheck.ts)
+      if (!note && !web && isTrackingAsk(input)) {
+        const tr = await trackingAnswer().catch(() => null);
+        if (tr) { postReviewText(tr); if (activeRef.current) await runTurn(`shop tracking check from his own shop data: ${tr}\nSay it in 3-5 short spoken Bangla sentences: what is done, what is missing and the next step. Nothing added.`, true); return; }
+      }
       // Dec 4 2026 (owner): "আজকের আপডেট" → the real summary from his own data is read out (digestIntent.ts)
       if (!note && !web && detectDigestAsk(input)) {
         const said = await digestAnswer().catch(() => '');
@@ -553,7 +559,7 @@ export function usePremiumVoice(opts: Options) {
       // Dec 7 2026 13:45 (owner PC test: "এডমিন প্যানেল খুলো" — the PC tour had already opened it, then ROSE, only asked to
       // SAY the result, also sent her own link (the customer store / a wrong admin link) and a 2nd Chrome job ran): a turn
       // that only reports a job that already ran never starts another job. LOCKED.
-      const sayOnly = note && /^(pc job "|real map \/ weather|voice message job|today's update|his ad report)/.test(input);
+      const sayOnly = note && /^(pc job "|real map \/ weather|voice message job|today's update|his ad report|shop tracking check)/.test(input);
       if (sayOnly) action = null;
       if (!note && !sayOnly && wantsMyPostCheck(input) && !(action && action.action === 'open_app' && /comments/i.test(String((action as { app?: string }).app || '')))) {
         action = { action: 'open_app', app: 'open latest post comments' } as PhoneAction; // never a person search (wantsMyPostCheck)

@@ -49,6 +49,7 @@ import { PC_WORK } from './roseFiles/pcWork';
 import { PC_LIKE_CLAUDE } from './roseFiles/pcLikeClaude';
 import { RESTRICTED_SETTINGS } from './roseFiles/restrictedSettings';
 import { ROSE_LANGUAGES } from './roseFiles/roseLanguages';
+import { SHOP_TRACKING } from './roseFiles/shopTracking';
 import { CLEANUP_ZAYAN } from './roseFiles/cleanupZayan';
 import { CLEANUP_ARIN } from './roseFiles/cleanupArin';
 import { CLEANUP_MIRA } from './roseFiles/cleanupMira';
@@ -91,6 +92,7 @@ export function allFiles(): F[] {
     f('team-access', 'Website staff and team access', TEAM_ACCESS),
     f('meta-ads', 'Facebook & Instagram video ads: full guide and fixes', META_ADS),
     f('pc-work', 'ROSE on the PC: the 5 PC bars and what ROSE can do', PC_WORK),
+    f('shop-tracking', 'Shop website Facebook Pixel, Google Analytics 4, TikTok Pixel, Search Console: why, where to get each ID, where to put it, and which team member does what', SHOP_TRACKING),
     f('rose-languages', 'Which languages ROSE speaks: the 22 languages with their countries, Bangla dialects, how to switch', ROSE_LANGUAGES),
     f('restricted-settings', 'Android "Restricted setting" for ROSE Access: why and the one-time fix', RESTRICTED_SETTINGS),
     f('pc-like-claude', 'How ROSE works on the PC exactly like Claude: see, find, move the mouse, do, check, finish', PC_LIKE_CLAUDE),

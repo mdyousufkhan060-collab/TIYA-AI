@@ -716,3 +716,8 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## Dec 7 2026 15:55 — "my video's views / comments" (LOCKED)
 - usePremiumVoice.ts wantsMyPostCheck(): a question about HIS OWN Facebook post/video (views, comments, likes, অবস্থা) always becomes open_app "open latest post comments" (his latest post's comments on the phone), and never a Facebook person search (wantsFbPerson returns false for it). YouTube/TikTok/Instagram stay with the model.
+
+## Dec 7 2026 16:25 — Shop tracking guide + live check (LOCKED)
+- src/utils/roseFiles/shopTracking.ts (brain file 'shop-tracking'): why Pixel/GA4/TikTok/Search Console, where to get each ID, where to put it (shop admin › PIXELS), safety, and the team roadmap — ROSE leads, MIRA guides step by step, ARIN checks orders were sent, ZAYAN writes ad texts, NAIRA checks before "done".
+- src/lib/trackingCheck.ts: "আমার পিক্সেল ঠিক আছে কিনা দেখো" → reads the owner's own shop pixels + store_tracking_status and answers ✅/❌ with the next step (typed chat in clientApi, voice in usePremiumVoice, say-only). Never reads tokens back.
+- api/shops-sitemap.js: only *.myrosebd.com shops (custom domains have their own store-sitemap) and never empty (gallery /demos/ always listed).

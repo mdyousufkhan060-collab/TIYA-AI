@@ -46,6 +46,7 @@ import { buildPcAgentTool, runPcAgent } from './pcAgent';
 import { buildPhoneAgentTool, runPhoneAgent } from './phoneAgent';
 import { routePcMessage, pcFirstAsk } from './pcRoute';
 import { languageAskFile } from '../utils/roseBrainFiles';
+import { isTrackingAsk, trackingAnswer } from './trackingCheck';
 import { lifeAnswer, isLifeAsk } from './lifeAnswer';
 import { routeVoiceNote, isVoiceAsk, hasPendingVoiceNote } from './voiceNote';
 import { pcBack } from './pcBubble';
@@ -280,6 +281,8 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
       if (lifeSaid) return ok({ ok: true, text: lifeSaid, action: null, navigate: null, needsMotivation: false, model: 'life' });
       const pcSaid = body?.image ? null : await routePcMessage(message);
       if (pcSaid) return ok({ ok: true, text: pcSaid, action: null, navigate: null, needsMotivation: false, model: 'pc' });
+      // Dec 7 2026 (owner): "আমার পিক্সেল ঠিক আছে কিনা দেখো" → the shop's real Tracking & Pixels check (trackingCheck.ts)
+      if (!body?.image && isTrackingAsk(message)) { const tr = await trackingAnswer(); if (tr) return ok({ ok: true, text: tr, action: null, navigate: null, needsMotivation: false, model: 'tracking' }); }
       const history: Array<{ role: 'user' | 'assistant'; text: string }> = (Array.isArray(body?.history) ? body.history : [])
         .slice(-16)
         .map((h: any) => ({ role: h.role === 'assistant' ? 'assistant' : 'user', text: String(h.text || '') }))
