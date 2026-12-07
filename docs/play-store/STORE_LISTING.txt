@@ -60,7 +60,7 @@ Text: "Sign in with any Google account (Continue with Google). Choose Personal, 
 (If Google asks for a fixed login, make a test Gmail for reviewers — the owner creates it himself; never put a real password in chat.)
 
 ACCESSIBILITY API DECLARATION — App content › Sensitive permissions and APIs › Accessibility API
-- Video links: https://youtube.com/shorts/cswF_lse32Q (video 1) · https://youtube.com/shorts/Y9IkKQ-CByI (video 2)
+- Video links: https://youtube.com/shorts/2nWynxR163Y (video 1) · https://youtube.com/shorts/cswF_lse32Q (video 2)
 - Purpose text: "ROSE Access lets the user control the phone by voice: when the user asks, ROSE opens an app, plays a song on YouTube, searches, scrolls and reads the words on the screen to answer. It runs only on the user's request, skips banking/password/payment apps, never collects or shares screen content, and calls/messages/payments always wait for the user's YES. The user can turn it off at any time."
 
 STILL TO DO BY THE OWNER (only he can)

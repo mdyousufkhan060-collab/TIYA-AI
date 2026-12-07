@@ -30,6 +30,6 @@ ADDED 7 Dec 2026 (everything ready for Play):
 - screenshot_1.png … screenshot_6.png — phone screenshots 1080x1920 (made from his own recordings; Settings account email blurred).
 
 YOUTUBE LINKS (uploaded 7 Dec 2026 by the owner) — put these in Play Console › App content › Accessibility API › Video link
-1. https://youtube.com/shorts/cswF_lse32Q   (video 1: disclosure + setup)
-2. https://youtube.com/shorts/Y9IkKQ-CByI   (new upload, Dec 7 — video 2: in use + turn off; old BiUwWKYg0Sk deleted)
+1. https://youtube.com/shorts/2nWynxR163Y   (video 1: disclosure + consent — clean re-upload, Gmail list blurred)
+2. https://youtube.com/shorts/cswF_lse32Q   (video 2: in use + how to turn off, 1:16)
 Check: both must be Unlisted or Public (not Private) so Google's reviewers can open them.
