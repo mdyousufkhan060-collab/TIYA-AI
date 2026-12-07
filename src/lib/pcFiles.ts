@@ -22,6 +22,7 @@ Step kinds (use names exactly):
 Rules: keep the folder / file names exactly as he said them (Bangla or English). A file with no extension gets .txt.
 "এটা / this / এই লেখাটা" to save = ROSE'S LAST REPLY (copy it fully as text). "ডেস্কটপে X ফোল্ডার" = make_folder parent desktop.
 If a file goes into a folder that he asks to create in the same sentence, make the folder first, then write_file with folder = that new folder name.
+A folder inside a known folder ("ডকুমেন্টসের ROSE Test ফোল্ডারে") = folder "ROSE Test" (only the last folder name, never a half path).
 Never delete anything.`;
 
 type Out = { ok: boolean; result?: string; needs_yes?: boolean; question?: string; items?: string[] };
@@ -45,6 +46,12 @@ export async function runPcFiles(task: string, confirmed = false): Promise<Out> 
     const type = String(st.type || '');
     const { type: _t, ...payload } = st;
     void _t;
+    // Dec 7 2026 (owner test: "ডকুমেন্টস\\ROSE Test" was not found): a half path → its last folder name (the ROSE app
+    // finds a folder by name inside his folders); full paths like C:\\… stay as they are
+    for (const k of ['folder', 'parent', 'path']) {
+      const v = String((payload as Record<string, unknown>)[k] ?? '');
+      if (v && /[\\/]/.test(v) && !/^[a-z]:[\\/]/i.test(v)) (payload as Record<string, unknown>)[k] = v.split(/[\\/]+/).filter(Boolean).pop() || v;
+    }
     const r = await pcStep(type, payload, confirmed);
     if (!r) return { ok: false, result: 'পিসিতে ROSE চালু নেই।' };
     if (r.result?.needs_yes) return { ok: false, needs_yes: true, question: r.text };
