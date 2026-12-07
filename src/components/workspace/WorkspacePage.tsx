@@ -1038,6 +1038,10 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
   const isList = (v: View) => v === 'hub' || v === 'grp_biz' || isAdminGroup(v);
   const back = () => {
     if (view === 'hub') return onBack();
+    // Dec 7 2026 (owner: Settings › Business › Page inbox, then ‹ showed the old 19-bar BUSINESS list): a page opened
+    // straight from a Settings bar goes back to Settings; a page opened inside it goes back to that page first
+    const startPage = subpage && subpage in TITLES ? (subpage as View) : null;
+    if (startPage && !pcSplit && !isList(startPage)) return view === startPage ? onBack() : setView(startPage);
     if (allModes && !siteOwner && view !== 'rose_support' && view !== 'mode') {
       const g = adminGroupOf(view);
       if (g) return setView(g);

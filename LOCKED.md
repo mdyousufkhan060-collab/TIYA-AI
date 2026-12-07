@@ -656,3 +656,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - ROSE.exe 1.7.0 (src-tauri): right_xy, hover_xy, drag_xy, peek crop (rx/ry/rw/rh), get_clipboard.
 - Knowledge: roseFiles/pcWork.ts (pc-work).
 - Dec 6 2026 21:49: update stuck at "UPDATING 0%" → BetaPages UpdateButton: after 45 s at 0% → DOWNLOAD IN BROWSER (go.myrosebd.com, works on old apps); MB shown. Android ROSE 37 AppUpdater.kt: 40 s watchdog + ROSE's own download (written to F:\ROSE Studio\ROSE-Android-New, versionCode 37).
+- Dec 7 2026: WorkspacePage back — a page opened straight from a Settings bar (subpage) goes back to Settings, not the old 19-bar BUSINESS list; a page opened inside it goes back to that page first (phone; PC split unchanged).
