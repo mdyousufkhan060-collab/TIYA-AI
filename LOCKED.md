@@ -713,3 +713,6 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## Dec 7 2026 15:45 — promo-voice function (LOCKED)
 - supabase/functions/promo-voice: ROSE's voice (same code as guide-voice) for promo videos; guide "pixel1" = Pixel/GA4/TikTok explainer (11 lines). Files in bucket guide/pixel1/, fetch with guide-voice-fetch (guide=pixel1).
+
+## Dec 7 2026 15:55 — "my video's views / comments" (LOCKED)
+- usePremiumVoice.ts wantsMyPostCheck(): a question about HIS OWN Facebook post/video (views, comments, likes, অবস্থা) always becomes open_app "open latest post comments" (his latest post's comments on the phone), and never a Facebook person search (wantsFbPerson returns false for it). YouTube/TikTok/Instagram stay with the model.

@@ -131,8 +131,18 @@ interface Options {
 }
 
 /** Nov 30 7:15 PM (owner): "ফেসবুকে … খোঁজো / খুঁজে বের করো / আইডি / প্রোফাইল" (mic slips like "খুজো", "পল্ডা") */
+/** Dec 7 2026 15:47 (owner: "আমার ভিডিওটা ছাড়ছি, কত ভিউ, কে কে কমেন্ট করেছে দেখো" → ROSE searched another person's
+ *  Facebook ID): a question about HIS OWN Facebook post / video (views, comments, likes) always opens his latest post's
+ *  comments on the phone, never a person search. YouTube / TikTok / Instagram stay with the model. LOCKED. */
+export function wantsMyPostCheck(t: string): boolean {
+  const s = t.toLowerCase();
+  return /আমার|আমি|আমাদের|\bmy\b/.test(s) && /ভিডিও|পোস্ট|রিল|video|post|reel/.test(s) &&
+    /কমেন্ট|comment|ভিউ|view|লাইক|like|রিয়েক্ট|রিঅ্যাক্ট|react|শেয়ার|share|অবস্থা|কেমন চল|কত জন|কতজন|কয়জন|কে কে/.test(s) &&
+    !/ইউটিউব|youtube|টিকটক|tiktok|ইনস্টা|instagram/.test(s);
+}
 export function wantsFbPerson(t: string): boolean {
   const s = t.toLowerCase();
+  if (wantsMyPostCheck(t)) return false;
   return /ফেসবুক|facebook|fb/.test(s) && /খোঁজ|খুঁজ|খুজ|খোজ|সার্চ|search|বের কর|আইডি|আইডিটা|প্রোফাইল|প্রোফাইলটা|profile/.test(s) && !/পোস্ট|post|কমেন্ট|comment|ভিডিও|video|রিল|reel|পেজ|page|গ্রুপ|group|মেসেজ|message|গান|song|music|মিউজিক|নাটক|ওয়াজ|রেসিপি|recipe|খবর|news/.test(s);
 }
 /** the name to search. "<X> নামে / নামের …" → X; else the words after "ফেসবুকে". Filler words (আমার, আইডিতে, যাইয়া,
@@ -545,6 +555,9 @@ export function usePremiumVoice(opts: Options) {
       // that only reports a job that already ran never starts another job. LOCKED.
       const sayOnly = note && /^(pc job "|real map \/ weather|voice message job|today's update|his ad report)/.test(input);
       if (sayOnly) action = null;
+      if (!note && !sayOnly && wantsMyPostCheck(input) && !(action && action.action === 'open_app' && /comments/i.test(String((action as { app?: string }).app || '')))) {
+        action = { action: 'open_app', app: 'open latest post comments' } as PhoneAction; // never a person search (wantsMyPostCheck)
+      }
       // Dec 1 2026 4:37 PM (owner: a free model sent "গান চালাও" to YouTube Music, which asked to sign in and played
       // nothing): songs always play on YouTube, unless he asked for YouTube Music / Spotify by name. LOCKED.
       if (action && action.action === 'web_search' && /^music$/i.test(String((action as { site?: string }).site || '')) && !/youtube ?music|ইউটিউব ?মিউজিক|spotify|স্পটিফাই/i.test(input)) (action as { site?: string }).site = 'youtube';
