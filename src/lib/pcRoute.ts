@@ -22,6 +22,9 @@ import { afterPcJob, isMediaJob, pcBack, pcMediaKnown, pcMediaNext, pcMediaPause
 
 const PC_WORD = /পিসি|কম্পিউটার|ল্যাপটপ|\bpc\b|computer|laptop/i;
 const JOB = /ইনস্টল|ইন্সটল|install|প্রিন্ট|print|লক কর|লক দাও|\block\b|স্লিপ|\bsleep\b|ব্রাইটনেস|brightness|উজ্জ্বল|স্ক্রিনের আলো|ব্যাটারি|battery|চার্জ কত|চার্জ আছে|ব্লুটুথ|bluetooth|ওয়াই ?ফাই|wi-?fi|ট্যাব|tab|জানালা|উইন্ডো|window|ডেস্কটপ দেখাও|ফাইল|file|সেভ|save|নোট বানাও|ফোল্ডার বানাও|ফেসবুক|facebook|ইনস্টাগ্রাম|instagram|টিকটক|tiktok|রিল|reels|সাটডাউন|শাটডাউন|খোল|খুল|ওপেন|open|বন্ধ কর|আওয়াজ|ভলিউম|volume|মিউট|mute|স্ক্রিনশট|screenshot|লেখো|লিখে দাও|লিখো|টাইপ|type|পরের গান|আগের গান|গান চালাও|শাটডাউন|shutdown|রিস্টার্ট|restart|ফোল্ডার|folder|ক্রোম|chrome|নোটপ্যাড|notepad|সেটিংস|settings|ইউটিউব|youtube|খোঁজো|খুঁজে দাও|search|ওয়াজ|ওয়াজ|গজল|নাশিদ|তেলাওয়াত|ভিডিও|ভিডিও|ছাড়ো|ছাড়ো|চালাও|বাজাও/i;
+// Dec 7 2026 (owner test: "ক্লিপবোর্ডে কপি করো" went to the chat): the 1.7.0 jobs — clipboard, right-click, hover, drag,
+// reading the screen — always go to the PC agent (see → think → act), never the one-step path
+const LOOK_JOB = /ক্লিপবোর্ড|clipboard|কপি কর|কপি করা|\bcopy\b|পেস্ট|\bpaste\b|রাইট ?ক্লিক|right[- ]?click|হোভার|\bhover\b|মাউস রাখ|টেনে|ড্র্যাগ|\bdrag\b|(স্ক্রিন|screen|পর্দা)\S*.{0,30}(পড়|read|কী লেখা|কি লেখা)/i;
 const NOT_PC = /ফোনে|মোবাইলে|কল দাও|কল কর|মেসেজ পাঠা|এসএমএস|রোজের|রোজ অ্যাপ|এই অ্যাপের|অ্যাপের সেটিং|rose app|rose settings/i;
 const MULTI = /(খুলে|খোলার পর|ওপেন করে|open .* and|তারপর|এরপর|then)/i;
 
@@ -166,7 +169,7 @@ async function routePcInner(message: string): Promise<string | null> {
       if (d.needs_yes) { pending = { cmd: m, single: false, at: Date.now(), kind: 'doc' }; return d.question || 'আগের ফাইলটা বদলে দেব?'; }
       return d.ok ? `${d.result} ✅` : `পিসিতে কাজটা হয়নি: ${d.result}`;
     }
-    if (!m || m.length > 300 || NOT_PC.test(m) || !JOB.test(m)) return null;
+    if (!m || m.length > 300 || NOT_PC.test(m) || (!JOB.test(m) && !LOOK_JOB.test(m))) return null;
     if (!inRoseDesktop() && !PC_WORD.test(m)) return null;
     // Dec 5 2026 (owner "2", "অনেক সময় লাগায়"): PC not reachable → say so at once, no slow AI answer
     if (!(await pcOnline())) return pcBlocked ? PC_BIZ_ONLY : pcNone ? 'এই অ্যাকাউন্টে কোনো পিসি যুক্ত নেই। পিসিতে এই অ্যাকাউন্টে ROSE খুলে PC › PC CONTROL থেকে যুক্ত করুন।' : 'পিসিতে ROSE এখন চালু নেই। পিসিতে ROSE অ্যাপ খুলুন (চার্জারে রাখলে ভালো), তারপর আবার বলুন।';
@@ -178,7 +181,7 @@ async function routePcInner(message: string): Promise<string | null> {
     }
     // Dec 3 2026 (owner): a file / folder job ("ডকুমেন্টস ফোল্ডারে ফাইল বানাও") goes to the agent, not "open the folder"
     const FILE_JOB = /ফাইল|file|সেভ|save|বানাও|তৈরি|create|লিখে রাখ/i;
-    const single = (PLAY_NAMED.test(m) && !/পরের|আগের|next|previous/i.test(m)) || FILE_JOB.test(m) ? null : parsePcCommand(m);
+    const single = LOOK_JOB.test(m) ? null : (PLAY_NAMED.test(m) && !/পরের|আগের|next|previous/i.test(m)) || FILE_JOB.test(m) ? null : parsePcCommand(m);
     const r: any = single && !MULTI.test(m) ? await runPcTool({ command: m }) : await runPcAgent({ task: m });
     if (r?.needs_choice && Array.isArray(r.options)) { choice = { cmd: m, options: r.options.map(String), at: Date.now() }; return String(r.question || 'কোন Gmail-এ চালাব?'); }
     // a single PC step that plays something (YouTube / song): ROSE waits as the bubble (pcBubble.ts)
