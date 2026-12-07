@@ -178,6 +178,26 @@ async function newTabOpen(uid: string, pcId: string, url: string): Promise<boole
       const t = String(s.result?.title || '');
       if (want.test(t) && !/new tab|নতুন ট্যাব/i.test(t)) return true;
     }
+    // ROSE 1.7.0 cannot bring back a Chrome window whose page title says "ROSE" (our own website): a fresh Chrome
+    // window instead (its Gmail picker → the Gmail used last time), then the link there
+    if (tries === 0) {
+      const o = await run(uid, pcId, { type: 'open_app', payload: { name: 'chrome' } });
+      if (o.status !== 'done') return false;
+      for (let k = 0; k < 6; k++) {
+        await new Promise((w) => setTimeout(w, 700));
+        const s0 = await run(uid, pcId, { type: 'read_screen', payload: {} });
+        const els0 = (Array.isArray(s0.result?.elements) ? s0.result.elements : []) as Array<{ i: number; type: string; name: string }>;
+        const pk = profilePicker(String(s0.result?.title || ''), els0);
+        if (pk) {
+          let last = ''; try { last = localStorage.getItem('rose_chrome_profile') || ''; } catch { /* none */ }
+          const one = (last && pk.find((x) => x.name === last)) || pk[0];
+          await run(uid, pcId, { type: 'click', payload: { i: one.i } });
+          await new Promise((w) => setTimeout(w, 1500));
+          break;
+        }
+        if (/chrome/i.test(String(s0.result?.title || ''))) break;
+      }
+    }
   }
   return false;
 }

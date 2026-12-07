@@ -219,7 +219,10 @@ pub(crate) mod win {
         let list = FOUND.lock().map(|v| v.clone()).unwrap_or_default();
         for (h, t) in list {
             let tl = t.to_lowercase();
-            if tl.contains(&n) && !tl.contains("rose") && !blocked(&t) {
+            // Dec 7 2026 (owner test: Chrome showing myrosebd.com — title "ROSE – … - Google Chrome" — was never brought
+            // to the front, so every key went elsewhere): only ROSE's OWN window is skipped, not a browser page about ROSE
+            let rose_app = tl.contains("rose") && !(tl.contains("chrome") || tl.contains("edge") || tl.contains("firefox") || tl.contains("opera"));
+            if tl.contains(&n) && !rose_app && !blocked(&t) {
                 unsafe {
                     if IsIconic(h) != 0 { ShowWindow(h, 9); }
                     keybd_event(0x12, 0, 0, 0);
