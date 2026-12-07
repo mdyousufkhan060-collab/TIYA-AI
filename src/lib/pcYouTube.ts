@@ -15,6 +15,21 @@ const tauri = (): Tauri | undefined => (window as unknown as { __TAURI__?: Tauri
 const sleep = (ms: number) => new Promise((w) => setTimeout(w, ms));
 type El = { i: number; type: string; name: string; value?: string };
 
+// 🔒 Dec 7 2026 12:15 (owner voice test: "গান পরিবর্তন করো" brought another VERSION of the same song, so it felt
+// unchanged): ROSE remembers what kind of song he asked for and which videos already played; a change takes a NEW
+// song of that kind, never the same song again
+let lastQuery = '';
+const played = new Set<string>();
+export function rememberSong(q: string, id?: string | null) { if (q) lastQuery = q; if (id) played.add(id); }
+async function ytIds(q: string): Promise<string[]> {
+  try {
+    const { supabase } = await import('./supabase');
+    const call = supabase.functions.invoke('rose-yt', { body: { query: q.slice(0, 120) } });
+    const res = (await Promise.race([call, new Promise<null>((r) => setTimeout(() => r(null), 6000))])) as { data?: { ids?: string[] } } | null;
+    return res?.data?.ids || [];
+  } catch { return []; }
+}
+
 async function stepAside() {
   const t = tauri()?.core;
   if (t) { await t.invoke('win_min').catch(() => undefined); await sleep(400); }
@@ -40,21 +55,22 @@ export async function ytNextHere(): Promise<{ ok: boolean; text: string }> {
   // 1) ROSE 1.7.1+: YouTube's own "next video" key (Shift+N) — instant, right there
   const k = await pcStep('key', { keys: '+n' });
   if (k?.status === 'done') return { ok: true, text: 'পরের ভিডিওটা চালিয়ে দিয়েছি।' };
-  // 2) (Dec 7 2026, owner test: in a narrow Chrome window the suggestions are hidden, looking failed) a song like
-  //    this one, opened in the SAME tab — never a new search page
+  // 2) a NEW song of the kind he asked for (not this one, not one already played), opened in the SAME tab
   const now = title.replace(/^\(\d+\)\s*/, '').replace(/\s*-\s*YouTube.*$/i, '').trim();
-  try {
-    const { supabase } = await import('./supabase');
-    const call = supabase.functions.invoke('rose-yt', { body: { query: now.slice(0, 120) } });
-    const res = (await Promise.race([call, new Promise<null>((r) => setTimeout(() => r(null), 6000))])) as { data?: { ids?: string[] } } | null;
-    const ids = (res?.data?.ids || []).slice(1); // [0] is the song on screen
-    if (ids.length) {
-      const id = ids[Math.floor(Math.random() * Math.min(ids.length, 3))];
-      await pcStep('key', { keys: '^l' });
-      const r = await pcStep('type_into', { i: -1, text: `https://www.youtube.com/watch?v=${id}`, enter: true });
-      if (r?.status === 'done') return { ok: true, text: 'পরের গানটা চালিয়ে দিয়েছি।' };
-    }
-  } catch { /* look instead */ }
+  const nowWords = now.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2).slice(0, 3);
+  const kinds = [lastQuery || 'বাংলা গান', `${lastQuery || 'বাংলা'} new song`, 'bangla song', 'বাংলা জনপ্রিয় গান'];
+  for (const q of kinds) {
+    const ids = (await ytIds(q)).filter((id) => !played.has(id));
+    if (!ids.length) continue;
+    // skip a result that is the same song (its id is unknown, so the first result of a query made from this title is skipped too)
+    const pick = ids[Math.floor(Math.random() * Math.min(ids.length, 4))];
+    if (nowWords.length && q === now) continue;
+    played.add(pick);
+    await pcStep('key', { keys: '^l' });
+    const r = await pcStep('type_into', { i: -1, text: `https://www.youtube.com/watch?v=${pick}`, enter: true });
+    if (r?.status === 'done') return { ok: true, text: 'নতুন একটা গান চালিয়ে দিয়েছি।' };
+    break;
+  }
   // 3) last way: click a suggested video by looking
   const r = await clickByLooking('the first video thumbnail (a small picture with a time like 5:01 on it) in the list of suggested videos on the right side of the page, or below the player if there is no right column');
   return r.ok ? { ok: true, text: 'পরের ভিডিওটা চালিয়ে দিয়েছি।' } : { ok: false, text: r.text };

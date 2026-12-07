@@ -1381,7 +1381,7 @@ export default function App() {
             } else if (isPcApp()) {
               // Dec 6 2026 10:10 (owner test): in the ROSE PC app a song never opens in Edge — it goes to Chrome,
               // and not at all while the PC job (pc_task) is already playing it there
-              if (!pcJobBusy()) void openInChrome(url);
+              if (!pcJobBusy()) { void import('./lib/pcYouTube').then((m) => m.rememberSong(String(action.query || ''), videoId)); void openInChrome(url); }
             } else {
               openTracked(url);
             }
