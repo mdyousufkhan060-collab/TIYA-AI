@@ -703,3 +703,7 @@ Each feature lives in its own file, so changing one never breaks another.
 ## Dec 7 2026 14:05 — ROSE's languages file (LOCKED)
 - src/utils/roseFiles/roseLanguages.ts: the 22 languages (same as ALL_LANGUAGES in types/tiya.ts) with their countries, the 10 Bangla dialects, how to switch. Registered as brain file 'rose-languages'.
 - languageAskFile() in roseBrainFiles.ts gives it at once for a "which languages" question, in voice (pickBrainFiles) and typed chat (clientApi).
+
+## Dec 7 2026 14:35 — PC "come back" (LOCKED)
+- pcRoute BACK and pcWake MEDIA_ORDER also hear "বেকা/ব্যাকা আসো" and "হোম পেজে আসো" (ROSE's home; "ইউটিউবের হোম পেজে যাও" is not).
+- pcBubble.pcBack: if ROSE's window did not get the focus in 0.5 s (Windows focus lock), minimize then restore it so it comes in front.

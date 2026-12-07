@@ -76,9 +76,17 @@ export function pcMediaResume(): boolean {
 }
 /** "ফিরে আসো": video paused, the bubble goes, ROSE comes to the front */
 export function pcBack(): boolean {
-  if (!tauri()?.core) return false;
+  const t = tauri()?.core;
+  if (!t) return false;
   const paused = pcMediaPause();
   act('home');
+  // Dec 7 2026 14:27 (owner: "বেকা আসো" → ROSE stayed behind Chrome): Windows often refuses focus to a window while
+  // another app is in front; a minimized window that is restored comes to the front. LOCKED.
+  window.setTimeout(() => {
+    if (document.hasFocus()) return;
+    void t.invoke('win_min').catch(() => undefined);
+    window.setTimeout(() => act('home'), 350);
+  }, 500);
   return paused;
 }
 
