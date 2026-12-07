@@ -162,7 +162,11 @@ fn show(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.show();
         let _ = w.unminimize();
+        // Dec 7 2026 (owner: "বেকা আসো" while Chrome played a song → ROSE stayed behind): Windows refuses focus to a
+        // background app; on top for a moment + focus brings it in front for sure. LOCKED.
+        let _ = w.set_always_on_top(true);
         let _ = w.set_focus();
+        let _ = w.set_always_on_top(false);
     }
 }
 
