@@ -298,7 +298,15 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
         const s1 = await run(uid, pc.id, { type: 'read_screen', payload: {} });
         const e1 = (Array.isArray(s1.result?.elements) ? s1.result.elements : []) as Array<{ i: number; type: string; name: string }>;
         if (s1.status === 'done' && /chrome/i.test(String(s1.result?.title || '')) && !PICKER.test(`${String(s1.result?.title || '')}\n${e1.map((e) => e.name).join('\n')}`)) {
-          inChrome = true; done.push('chrome already open → new tab');
+          inChrome = true;
+          // 🔒 Dec 7 2026 11:07 (owner): YouTube already open + a named song → YouTube's own search box, right there
+          if (media && q && /youtube/i.test(String(s1.result?.title || ''))) {
+            const { ytSearchHere } = await import('./pcYouTube');
+            const y = await ytSearchHere(q);
+            if (y.ok) { okDone = true; return { ok: true, result: y.text, instruction: 'Say in one short Bengali line that it is playing.' }; }
+            done.push(`youtube search box → ${y.text}`);
+          }
+          done.push('chrome already open → new tab');
           await run(uid, pc.id, { type: 'key', payload: { keys: '^t' } });
           await sleep(300);
           const vid = await vidP;

@@ -50,11 +50,16 @@ export function pcMediaNext(): boolean {
       await pcStep('focus_app', { name: site });
       await pcStep('key', { keys: '{DOWN}' });
     })();
-  } else if (wasPaused) {
-    // a paused video: play first, then Next (Next on a paused YouTube already starts the new one; a play/pause
-    // AFTER it would stop it again)
-    act('stop'); window.setTimeout(() => act('next'), 400);
-  } else act('next');
+  } else {
+    // 🔒 Dec 7 2026 11:07 (owner test: the media Next key left the same song on): on YouTube ROSE clicks the first
+    // "Up next" video right there (pcYouTube.ts); only if that fails, the old Next key
+    void (async () => {
+      const { ytNextHere } = await import('./pcYouTube');
+      const r = await ytNextHere().catch(() => ({ ok: false }));
+      if (!r.ok) { if (wasPaused) { act('stop'); window.setTimeout(() => act('next'), 400); } else act('next'); }
+      void tauri()?.core?.invoke('bubble_show').catch(() => undefined);
+    })();
+  }
   mediaOn = true;
   startAdSkip();
   window.dispatchEvent(new Event('rose-pc-media-on'));

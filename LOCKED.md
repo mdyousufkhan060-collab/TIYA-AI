@@ -682,3 +682,4 @@ Each feature lives in its own file, so changing one never breaks another.
 ## Dec 7 2026 11:06 — faster YouTube + visible mouse (owner) 🔒
 - pcAgent.ts: the video is looked up while Chrome opens; an open Chrome gets a new tab (no picker); picker read every 0.6 s; for a song ROSE clicks the Gmail used last time (rose_chrome_profile) or the first.
 - ROSE.exe 1.7.1.0: vision::glide — the pointer glides to every place ROSE presses (click by name, click/right-click/hover by looking, drag start, typing into a box), so he sees where she works.
+- Dec 7 2026 11:07 (owner): YouTube right there — pcYouTube.ts: "গান বদলাও" clicks the first Up-next video on the open page (pcBubble.pcMediaNext, pcRoute next paths); a named song with YouTube open goes into YouTube's own search box (paste) → Enter → first real video (pcAgent media block). Never a new search for "change".
