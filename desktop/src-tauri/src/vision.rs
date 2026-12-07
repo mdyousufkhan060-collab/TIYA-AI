@@ -26,6 +26,7 @@ extern "system" {
     fn GetCursorPos(p: *mut [i32; 2]) -> i32;
     fn mouse_event(flags: u32, dx: u32, dy: u32, data: u32, extra: usize);
     fn GetForegroundWindow() -> isize;
+    fn GetWindowRect(h: isize, r: *mut [i32; 4]) -> i32;
     fn GetWindowTextW(h: isize, s: *mut u16, n: i32) -> i32;
 }
 
@@ -57,6 +58,25 @@ pub fn glide(x: i32, y: i32) {
 }
 #[cfg(not(windows))]
 pub fn glide(_x: i32, _y: i32) {}
+
+/// Dec 7 2026 (owner: "scroll করেছি বলে, পাতা নড়ে না"): pages that scroll inside a box ignore Page Down — the mouse
+/// wheel over the middle of the front window moves them (the pointer glides there first)
+#[cfg(windows)]
+pub fn wheel_fg(up: bool) {
+    unsafe {
+        let h = GetForegroundWindow();
+        let mut r = [0i32; 4];
+        if h != 0 && GetWindowRect(h, &mut r) != 0 && r[2] > r[0] && r[3] > r[1] {
+            glide((r[0] + r[2]) / 2, (r[1] + r[3]) / 2 + 40);
+            for _ in 0..5 {
+                mouse_event(0x0800, 0, 0, if up { 120 } else { (-120i32) as u32 }, 0);
+                std::thread::sleep(std::time::Duration::from_millis(40));
+            }
+        }
+    }
+}
+#[cfg(not(windows))]
+pub fn wheel_fg(_up: bool) {}
 
 #[cfg(windows)]
 fn fg_title() -> String {

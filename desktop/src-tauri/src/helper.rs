@@ -443,7 +443,7 @@ fn run_job(screen: &mut Screen, j: &Value) -> (&'static str, Value, String) {
         }
         "scroll" => {
             let up = s(&p, "dir") == "up";
-            let _ = uiautomation::inputs::Keyboard::new().send_keys(if up { "{page_up}" } else { "{page_down}" });
+            crate::vision::wheel_fg(up);
             ok("স্ক্রল করেছি।")
         }
         "focus_app" => {
