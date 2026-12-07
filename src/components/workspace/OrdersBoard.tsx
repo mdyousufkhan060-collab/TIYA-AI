@@ -103,6 +103,7 @@ export const OrdersBoard: React.FC<{
   const [drop, setDrop] = useState<'' | 'print'>('');
   const [pInv, setPInv] = useState(true);
   const [pStk, setPStk] = useState(true);
+  const barRef = React.useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState('all');
   const [find, setFind] = useState('');
   const [sel, setSel] = useState<Set<string>>(new Set());
@@ -113,6 +114,13 @@ export const OrdersBoard: React.FC<{
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
   const picOf = useProductPics(storeId);
+  // the courier list closes when tapping outside the bar
+  useEffect(() => {
+    if (!send) return;
+    const off = (e: MouseEvent | TouchEvent) => { if (!busy && barRef.current && !barRef.current.contains(e.target as Node)) setSend(null); };
+    document.addEventListener('mousedown', off); document.addEventListener('touchstart', off);
+    return () => { document.removeEventListener('mousedown', off); document.removeEventListener('touchstart', off); };
+  }, [send, busy]);
 
   useEffect(() => {
     void supabase.rpc('courier_status', { p_store: storeId }).then(({ data }) => {
@@ -294,7 +302,7 @@ export const OrdersBoard: React.FC<{
       <input className="w-full border border-white/10 bg-black/30 px-3 py-2 text-sm text-white" value={find} onChange={(e) => setFind(e.target.value)} placeholder="🔍 Search phone, name, order no" data-testid="orders-search" />
 
       {list.length > 0 && (
-        <div className="flex items-center gap-2 border border-indigo-400/30 bg-indigo-500/10 px-3 py-2">
+        <div ref={barRef} className="relative flex flex-wrap items-center gap-2 border border-indigo-400/30 bg-indigo-500/10 px-3 py-2">
           <button type="button" onClick={() => setSel(allOn ? new Set() : new Set(list.map((o) => o.id)))} className="flex items-center gap-2 text-[12px] font-extrabold text-indigo-200" data-testid="orders-select-all">
             <span className={`grid h-4 w-4 place-items-center border-2 border-indigo-600 text-[10px] text-white ${allOn ? 'bg-indigo-600' : ''}`}>{allOn ? '✓' : ''}</span> SELECT ALL{WHEN_NAME[when] ? ` ${WHEN_NAME[when]}` : ''} ({list.length})
           </button>
@@ -302,6 +310,34 @@ export const OrdersBoard: React.FC<{
           <span className="ml-auto" />
           <button type="button" disabled={!chosen.length} onClick={() => setDrop(drop === 'print' ? '' : 'print')} className="bg-rose-600 px-2.5 py-1.5 text-[11.5px] font-extrabold text-white disabled:opacity-40" data-testid="orders-print-drop">🖨 PRINT ▾</button>
           {!readOnly && <button type="button" disabled={!chosen.some(ready)} onClick={() => { setDrop(''); setSend(send ? null : chosen.filter(ready)); }} className="bg-emerald-600 px-2.5 py-1.5 text-[11.5px] font-extrabold text-white disabled:opacity-40" data-testid="send-selected">🚚 COURIER ▾</button>}
+          {/* Dec 7 2026 22:44 (owner): the courier list opens right under COURIER (PC: small box on the right; phone: full width
+              under the bar) — only each courier's logo + name; tap one = chosen; SEND below. Couriers not added are faded with ADD. */}
+          {send && (
+            <div className="basis-full lg:absolute lg:right-2 lg:top-full lg:z-30 lg:mt-1 lg:w-[230px]" data-testid="courier-drop">
+              <div className="border border-emerald-600 bg-white text-slate-900 shadow-xl" data-testid="courier-sheet">
+                <p className="bg-emerald-600 px-3 py-1.5 text-[12px] font-extrabold text-white">🚚 {send.length} order{send.length === 1 ? '' : 's'}</p>
+                {couriers === null && <p className="px-3 py-2"><Loader2 className="h-4 w-4 animate-spin text-teal-600" /></p>}
+                {couriers !== null && Object.keys(COURIERS).map((c) => {
+                  const [name, short, color] = COURIERS[c];
+                  const has = couriers.includes(c);
+                  return (
+                    <button key={c} type="button" onClick={() => { if (has) setPick(c); else window.dispatchEvent(new CustomEvent('rose-store-tab', { detail: 'delivery' })); }}
+                      className={`flex w-full items-center gap-2 border-b border-slate-100 px-3 py-1.5 text-left ${has ? (pick === c ? 'bg-emerald-50' : '') : 'opacity-50'}`} data-testid={`courier-pick-${c}`}>
+                      <span className="grid h-6 w-6 shrink-0 place-items-center text-[10px] font-extrabold text-white" style={{ background: color }}>{short}</span>
+                      <b className="flex-1 text-[12.5px]">{name}</b>
+                      {has ? <span className={`h-3.5 w-3.5 rounded-full border-2 ${pick === c ? 'border-[4px] border-emerald-600' : 'border-slate-300'}`} /> : <span className="text-[9.5px] font-extrabold text-teal-700">ADD ›</span>}
+                    </button>
+                  );
+                })}
+                {chosen.length > send.length && <p className="px-3 pt-1 text-[10px] font-bold text-amber-700">{chosen.length - send.length} not ready — left out</p>}
+                <div className="p-2">
+                  <button type="button" disabled={busy || !pick || !send.length} onClick={() => void doSend()} className="flex h-9 w-full items-center justify-center gap-1.5 bg-emerald-600 text-[12px] font-extrabold text-white disabled:opacity-40" data-testid="courier-send">
+                    {busy && <Loader2 className="h-4 w-4 animate-spin" />} SEND {send.length} → {(COURIERS[pick]?.[0] || 'COURIER').toUpperCase()}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
       {drop === 'print' && chosen.length > 0 && (
@@ -314,33 +350,6 @@ export const OrdersBoard: React.FC<{
           ))}
           <p className="text-[10.5px] text-slate-400">Both ticked: each order's invoice, then its sticker, one after another.</p>
           <button type="button" disabled={!pInv && !pStk} onClick={() => { onPrint(pInv && pStk ? 'both' : pInv ? 'invoice' : 'sticker', chosen); setDrop(''); }} className="mt-2 h-10 w-full bg-rose-600 text-[12.5px] font-extrabold text-white disabled:opacity-40" data-testid="orders-print-now">🖨 PRINT NOW</button>
-        </div>
-      )}
-      {send && (
-        <div data-testid="courier-drop">
-          <div className="w-full max-w-[420px] border border-emerald-600 bg-white text-slate-900" data-testid="courier-sheet">
-            <p className="bg-slate-900 px-4 py-3 text-[14px] font-extrabold text-white">🚚 Send {send.length} order{send.length === 1 ? '' : 's'} · {tk(send.reduce((a, o) => a + Number(o.total || 0), 0))}</p>
-            <p className="px-4 pt-2 text-[11.5px] text-slate-400">Choose a courier (your shop's couriers)</p>
-            {chosen.length > send.length && <p className="px-4 pt-1 text-[11px] font-bold text-amber-700">{chosen.length - send.length} not ready (short address, wrong phone or already sent) — left out</p>}
-            {couriers === null && <p className="px-4 py-3"><Loader2 className="h-5 w-5 animate-spin text-teal-600" /></p>}
-            {couriers?.map((c) => {
-              const [name, short, color] = COURIERS[c] || [c, c.slice(0, 2).toUpperCase(), '#475569'];
-              return (
-                <button key={c} type="button" onClick={() => setPick(c)} className="flex w-full items-center gap-3 border-b border-slate-100 px-4 py-3 text-left">
-                  <span className="grid h-9 w-9 place-items-center text-[13px] font-extrabold text-white" style={{ background: color }}>{short}</span>
-                  <span className="flex-1"><b className="block text-[13.5px]">{name}</b><span className="text-[11px] text-slate-400">{c === 'steadfast' ? 'Books by itself · tracking at once' : 'Marked SHIPPED · book it in the ' + name + ' panel'}</span></span>
-                  <span className={`h-4 w-4 rounded-full border-2 ${pick === c ? 'border-[5px] border-emerald-600' : 'border-slate-400'}`} />
-                </button>
-              );
-            })}
-            {couriers && couriers.length === 0 && <p className="px-4 py-3 text-[12.5px] text-amber-700">No courier added yet. Add one in DELIVERY & COURIER.</p>}
-            <div className="p-3">
-              <button type="button" disabled={busy || !pick} onClick={() => void doSend()} className="flex h-11 w-full items-center justify-center gap-2 bg-emerald-600 text-[13px] font-extrabold text-white disabled:opacity-50" data-testid="courier-send">
-                {busy && <Loader2 className="h-4 w-4 animate-spin" />} SEND TO {(COURIERS[pick]?.[0] || pick || 'COURIER').toUpperCase()}
-              </button>
-              <button type="button" disabled={busy} onClick={() => setSend(null)} className="mt-1 h-9 w-full text-[12px] font-bold text-slate-400">CANCEL</button>
-            </div>
-          </div>
         </div>
       )}
       {!readOnly && chosen.length > 0 && (
