@@ -247,6 +247,36 @@ pub fn run(kind: &str, p: &Value, yes: bool) -> Option<Out> {
                 }
             }
         },
+        // Dec 7 2026 (owner test: dragging a file in File Explorer did not move it): move a file into another folder
+        // without the mouse. Never overwrites; never deletes.
+        "move_file" => match folder(p) {
+            Err(e) => e,
+            Ok(src_dir) => {
+                let name = clean_name(&s(p, "name"));
+                if name.is_empty() {
+                    return Some(no("কোন ফাইল সরাব বুঝিনি।"));
+                }
+                let src = src_dir.join(&name);
+                if !src.exists() {
+                    return Some(no(&format!("\"{}\" ফাইলটা {}-এ পাইনি।", name, src_dir.to_string_lossy())));
+                }
+                let dest_dir = match folder(&json!({ "folder": s(p, "to") })) {
+                    Err(e) => return Some(e),
+                    Ok(d) => d,
+                };
+                let dest = dest_dir.join(&name);
+                if !allowed(&src) || !allowed(&dest) {
+                    return Some(no("নিরাপত্তার জন্য এখানে ফাইল সরাই না।"));
+                }
+                if dest.exists() {
+                    return Some(no(&format!("{}-এ এই নামে একটা ফাইল আগেই আছে, তাই সরাইনি।", dest_dir.to_string_lossy())));
+                }
+                match std::fs::rename(&src, &dest) {
+                    Ok(_) => ok(format!("সরিয়েছি: {} → {}", name, dest_dir.to_string_lossy()), json!({ "file": dest.to_string_lossy() })),
+                    Err(e) => no(&format!("সরানো গেল না: {}", e)),
+                }
+            }
+        },
         "open_path" => match folder(p) {
             Err(e) => e,
             Ok(f) => {

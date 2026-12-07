@@ -8,7 +8,7 @@ import { think, pcStep } from './pcAgent';
 import { lastReply } from './lastReply';
 
 export const FILE_WORDS = /ফাইল|file|ফোল্ডার|folder|সেভ|save|লিখে রাখ|নোট রাখ/i;
-export const FILE_ACT = /বানাও|বানা|তৈরি|create|make|সেভ|save|লেখো|লিখে|যোগ কর|add|কী কী আছে|কি কি আছে|দেখাও|list|খোলো|খুলো|open|খুঁজ|find|প্রিন্ট|print/i;
+export const FILE_ACT = /সরাও|সরিয়ে|টেনে|\bmove\b|বানাও|বানা|তৈরি|create|make|সেভ|save|লেখো|লিখে|যোগ কর|add|কী কী আছে|কি কি আছে|দেখাও|list|খোলো|খুলো|open|খুঁজ|find|প্রিন্ট|print/i;
 
 const SYS = `You turn a Bangla / English request about folders and files on his Windows PC into steps. Reply ONLY JSON:
 {"steps":[ ... ],"say":"one short Bengali line saying what was done"}
@@ -18,6 +18,7 @@ Step kinds (use names exactly):
 {"type":"write_file", ... ,"append":true}  ← "শেষে যোগ করো / add to the end"
 {"type":"open_file","name":"part of the file name"}  ← open a file when he gives its name but no folder (ROSE searches his folders)
 {"type":"print_file","name":"part of the file name"}  ← "প্রিন্ট করো / print"
+{"type":"move_file","folder":"folder the file is in","name":"file name","to":"folder to move it into"}  ← "সরাও / টেনে দাও / move" a file into another folder (needs ROSE 1.7.1)
 {"type":"list_folder","folder":"..."}   {"type":"open_path","folder":"...","name":"optional file name"}   {"type":"find_folder","name":"..."}
 Rules: keep the folder / file names exactly as he said them (Bangla or English). A file with no extension gets .txt.
 "এটা / this / এই লেখাটা" to save = ROSE'S LAST REPLY (copy it fully as text). "ডেস্কটপে X ফোল্ডার" = make_folder parent desktop.
@@ -55,7 +56,7 @@ export async function runPcFiles(task: string, confirmed = false): Promise<Out> 
     const r = await pcStep(type, payload, confirmed);
     if (!r) return { ok: false, result: 'পিসিতে ROSE চালু নেই।' };
     if (r.result?.needs_yes) return { ok: false, needs_yes: true, question: r.text };
-    if (r.status !== 'done' && /এখনো জানে না/.test(r.text)) return { ok: false, result: 'এই কাজটা পিসির ROSE-এর নতুন আপডেট (Microsoft Store, 1.7.0.0) এলে চালু হবে।' };
+    if (r.status !== 'done' && /এখনো জানে না/.test(r.text)) return { ok: false, result: 'এই কাজটা পিসির ROSE-এর নতুন আপডেট (Microsoft Store) এলে চালু হবে।' };
     if (r.status !== 'done') {
       const opts = r.result?.options as string[] | undefined;
       return { ok: false, result: opts ? `${r.text} ${opts.map((o, n) => `${n + 1}. ${o}`).join(', ')}` : r.text };

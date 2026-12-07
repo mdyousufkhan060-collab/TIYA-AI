@@ -139,15 +139,26 @@ pub fn run(kind: &str, p: &Value, blocked: &dyn Fn(&str) -> bool) -> Option<Out>
                 return Some(("failed", json!({}), "কোথা থেকে কোথায় টানব বুঝিনি।".into()));
             }
             unsafe {
+                // Dec 7 2026 (owner test: a file dragged in File Explorer did not move): hold, start with a small
+                // move past the drag threshold, move slowly with real mouse moves, rest on the target, then let go
                 SetCursorPos(x1 as i32, y1 as i32);
-                std::thread::sleep(std::time::Duration::from_millis(120));
+                std::thread::sleep(std::time::Duration::from_millis(150));
                 mouse_event(0x0002, 0, 0, 0, 0);
-                for i in 1..=20 {
-                    let xi = x1 + (x2 - x1) * i / 20;
-                    let yi = y1 + (y2 - y1) * i / 20;
-                    SetCursorPos(xi as i32, yi as i32);
-                    std::thread::sleep(std::time::Duration::from_millis(25));
+                std::thread::sleep(std::time::Duration::from_millis(200));
+                for d in 1..=6 {
+                    mouse_event(0x0001, 2, 2, 0, 0);
+                    let _ = d;
+                    std::thread::sleep(std::time::Duration::from_millis(30));
                 }
+                let (sx, sy) = (x1 + 12, y1 + 12);
+                for i in 1..=30 {
+                    let xi = sx + (x2 - sx) * i / 30;
+                    let yi = sy + (y2 - sy) * i / 30;
+                    SetCursorPos(xi as i32, yi as i32);
+                    mouse_event(0x0001, 0, 0, 0, 0);
+                    std::thread::sleep(std::time::Duration::from_millis(30));
+                }
+                std::thread::sleep(std::time::Duration::from_millis(500));
                 mouse_event(0x0004, 0, 0, 0, 0);
             }
             std::thread::sleep(std::time::Duration::from_millis(300));
