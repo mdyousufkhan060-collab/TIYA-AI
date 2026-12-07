@@ -36,14 +36,17 @@ export async function clickByLooking(what: string, double = false): Promise<{ ok
  * Dec 6 2026 (owner OK, pc_bar_before_after — "ROSE should work on the PC the way Claude does"): the same looking, for
  * any job — find a place (right-click / hover / drag) and READ the screen or a zoomed part of it. Needs ROSE.exe 1.7.0.
  */
+let lastPicErr = '';
 async function askPicture(img: string, ask: string, maxTokens: number): Promise<string> {
   const key = String(loadSettings()?.apiKey || '').split(',')[0].trim();
+  lastPicErr = key ? '' : 'নিজের Gemini key নেই';
   if (!key) return '';
-  for (const model of (await pickChatModels(key)).slice(0, 2)) {
+  for (const model of (await pickChatModels(key)).slice(0, 3)) {
     try {
       const t = await quickGemini(key, model, { contents: [{ role: 'user', parts: [{ inlineData: { mimeType: 'image/jpeg', data: img } }, { text: ask }] }], generationConfig: { temperature: 0 } }, maxTokens);
       if (t) return t;
-    } catch { /* next model */ }
+      lastPicErr = `${model}: খালি উত্তর`;
+    } catch (e) { lastPicErr = `${model}: ${String((e as Error)?.message || e).slice(0, 120)}`; }
   }
   return '';
 }
@@ -86,5 +89,5 @@ export async function readByLooking(question: string, part = ''): Promise<{ ok: 
   const pk = await pcStep('peek', payload);
   if (!pk || pk.status !== 'done' || !pk.result?.img) return { ok: false, text: pk?.text || 'স্ক্রিন দেখা গেল না।' };
   const t = await askPicture(String(pk.result.img), `This is ${part ? 'a zoomed part' : 'a screenshot'} of a Windows PC screen. ${question}\nAnswer briefly with exactly what is written / shown. If it is not visible, say so.`, 600);
-  return t ? { ok: true, text: t.trim() } : { ok: false, text: 'স্ক্রিন পড়া গেল না।' };
+  return t ? { ok: true, text: t.trim() } : { ok: false, text: `স্ক্রিন পড়া গেল না (${lastPicErr || 'AI উত্তর দেয়নি'})।` };
 }
