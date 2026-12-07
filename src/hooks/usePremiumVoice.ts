@@ -540,6 +540,11 @@ export function usePremiumVoice(opts: Options) {
       }
       const parsed = extractActionFromText(res.text || '');
       if (!action) action = parsed.action;
+      // Dec 7 2026 13:45 (owner PC test: "এডমিন প্যানেল খুলো" — the PC tour had already opened it, then ROSE, only asked to
+      // SAY the result, also sent her own link (the customer store / a wrong admin link) and a 2nd Chrome job ran): a turn
+      // that only reports a job that already ran never starts another job. LOCKED.
+      const sayOnly = note && /^(pc job "|real map \/ weather|voice message job|today's update|his ad report)/.test(input);
+      if (sayOnly) action = null;
       // Dec 1 2026 4:37 PM (owner: a free model sent "গান চালাও" to YouTube Music, which asked to sign in and played
       // nothing): songs always play on YouTube, unless he asked for YouTube Music / Spotify by name. LOCKED.
       if (action && action.action === 'web_search' && /^music$/i.test(String((action as { site?: string }).site || '')) && !/youtube ?music|ইউটিউব ?মিউজিক|spotify|স্পটিফাই/i.test(input)) (action as { site?: string }).site = 'youtube';
@@ -561,7 +566,7 @@ export function usePremiumVoice(opts: Options) {
       if (!action && !note && wantsYoutubePlay(input)) action = { action: 'web_search', site: /আরেকটা|অন্যটা|পরের|ভালো লাগে না|next|another/i.test(input) ? 'youtube_next' : 'youtube', query: playQuery(input, reply) } as PhoneAction;
       // the model wrote the phone steps as words ("facebook খোলা হচ্ছে… screen items…") instead of calling the tool:
       // ask once more, telling it to really call the tool
-      if (!action && fakeRef.current < 1 && /খোলা হচ্ছে|screen items|tap item|scroll (down|up)|open latest post comments|reply all comments/i.test(res.text || '')) {
+      if (!action && !sayOnly && fakeRef.current < 1 && /খোলা হচ্ছে|screen items|tap item|scroll (down|up)|open latest post comments|reply all comments/i.test(res.text || '')) {
         fakeRef.current += 1;
         await runTurn('You wrote the phone steps as words, so nothing happened on the phone. Call the trigger_phone_action tool now for the first step only.', true);
         return;

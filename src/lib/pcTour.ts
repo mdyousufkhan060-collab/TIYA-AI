@@ -75,7 +75,12 @@ export function isTourJob(m: string): boolean {
 let running = 0;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** starts a tour in Chrome in the background and returns the lines to say, in order */
+let lastTour = { kind: '', at: 0 };
 export async function runPcTour(kind: 'site' | 'shops' | 'admin' = 'site'): Promise<{ ok: boolean; result: string }> {
+  // Dec 7 2026 13:45 (owner said "এডমিন প্যানেল খুলো" 3 times while it opened → 3 Chrome windows/jobs at once):
+  // the same tour asked again within 90 s is already open — no second window. LOCKED.
+  if (lastTour.kind === kind && Date.now() - lastTour.at < 90000) return { ok: true, result: kind === 'admin' ? 'এডমিন প্যানেল (ডেমো) Chrome-এ খোলা আছে, দেখুন।' : 'Chrome-এ খোলা আছে, দেখুন।' };
+  lastTour = { kind, at: Date.now() };
   const url = kind === 'shops' ? SHOPS_URL : kind === 'admin' ? ADMIN_URL : SITE;
   const opened = await openInChrome(url, true);
   if (!opened) {
@@ -106,14 +111,15 @@ export async function runPcTour(kind: 'site' | 'shops' | 'admin' = 'site'): Prom
   return { ok: true, result: lines.map((say, i) => `${i + 1}. ${say}`).join('\n') };
 }
 
-export function stopPcTour() { running++; }
+export function stopPcTour() { running++; lastTour = { kind: '', at: 0 }; }
 
 // Dec 6 2026 (PC test: "ক্রোমে নিচে স্ক্রল করো" opened a new Chrome window instead): scroll the page that is already
 // open in Chrome, no new window. LOCKED.
-export const isScrollJob = (m: string) => m.length <= 120 && /স্ক্রল|scroll|নিচে যাও|নিচে নামো|আরো নিচে|আরও নিচে|উপরে যাও|উপরে ওঠো|আরো দেখাও|আরও দেখাও|page ?down|page ?up/i.test(m) && !/ফেসবুক|facebook|টিকটক|tiktok|ফোনে|মোবাইলে|দোকান|ডিজাইন|ওয়েবসাইট|সাইট|myrosebd|এডমিন|অ্যাডমিন|admin|shop|store|website/i.test(m);
+// Dec 7 2026 (owner voice: "স্কুল করে নিচের দিকে যাও" → the listener bent স্ক্রল, ROSE "opened" an app named scroll down)
+export const isScrollJob = (m: string) => m.length <= 120 && /স্ক্রল|স্ক্রোল|স্ক্রুল|স্কোল|scroll|(ই?স্কুল|স্কল)\s*(করে|করো|কর)|নিচের দিকে|উপরের দিকে|নিচে নামাও|নিচে যাও|নিচে নামো|আরো নিচে|আরও নিচে|উপরে যাও|উপরে ওঠো|আরো দেখাও|আরও দেখাও|page ?down|page ?up/i.test(m) && !/ফেসবুক|facebook|টিকটক|tiktok|ফোনে|মোবাইলে|দোকান|ডিজাইন|ওয়েবসাইট|সাইট|myrosebd|এডমিন|অ্যাডমিন|admin|shop|store|website/i.test(m);
 export async function runScroll(m: string): Promise<{ ok: boolean; result: string }> {
   stopPcTour();
-  const up = /উপরে|up\b|page ?up/i.test(m);
+  const up = /উপরে|উপরের|up\b|page ?up/i.test(m);
   const f = await pcStep('focus_app', { name: 'chrome' });
   if (!f) return { ok: false, result: 'পিসিতে ROSE চালু নেই।' };
   if (f.status !== 'done') return { ok: false, result: 'Chrome খোলা নেই।' };

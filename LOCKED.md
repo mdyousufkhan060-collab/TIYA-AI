@@ -695,3 +695,7 @@ Each feature lives in its own file, so changing one never breaks another.
 - Dec 7 2026 12:54 (owner): scroll on a page did nothing after a link was typed (Page Down went to the address bar) — pcTour.runScroll and the agent focus the page's Document first (type_into, no click). ROSE.exe 1.7.1: the helper asks for the next step every 0.3 s while working (was 2 s).
 - Dec 7 2026 13:00: myrosebd.com home (Landing.tsx) scrolls inside its own box — Page Down / arrows / Space / Home / End and #section links now move that box (ROSE's PC scroll and website tour work).
 - Dec 7 2026 13:11 (owner voice test: "চালিয়ে দিচ্ছি" and nothing): newTabOpen (pcAgent) — Ctrl+T → Ctrl+L → link → checks the page title really changed, retries once. A new PC job / page stops an old website or shops tour (it kept scrolling over the new page). Tours pass keepTour.
+
+## Dec 7 2026 13:50 — PC voice: no double jobs, bent "scroll" (LOCKED)
+- usePremiumVoice.ts: a say-only turn (pc job result, map/weather, voice note, today's update, ad report) never starts a new action (ROSE had also sent her own wrong admin/customer link after the tour opened it).
+- pcTour.ts: the same tour asked again within 90 s does not open another Chrome window; isScrollJob also hears স্কুল/স্ক্রোল করে, নিচের দিকে, উপরের দিকে.
