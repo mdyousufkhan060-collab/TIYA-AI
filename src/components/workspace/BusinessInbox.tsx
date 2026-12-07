@@ -13,15 +13,20 @@ import { startFbConnect } from '../../lib/fbConnect';
  *  · WhatsApp Business app + Meta Business Suite app on the owner's phone (ROSE Android, Notification access)
  *  · e-mail forwarded to <key>@inbox.myrosebd.com (edge function inbox-email)
  * After Meta verification the Page and WhatsApp come straight from Meta (fb-webhook) into the same list.
+ * Dec 7 2026 23:06 (owner OK, inbox_livechat_mockup): light, international look — each column with its own coloured head
+ * (WhatsApp green · Page blue · Email amber), rows with a round letter, name, last message, time and a blue NEW count;
+ * CONNECT is one small line under the lists. Works in the light and the dark admin look. LOCKED.
  */
 type Msg = { id: string; channel: string; body: string; customer_name: string | null; status: string | null; created_at: string };
 type Ch = 'all' | 'whatsapp' | 'messenger' | 'email';
 
-const CH: Record<Exclude<Ch, 'all'>, { label: string; dot: string; short: string }> = {
-  whatsapp: { label: 'WHATSAPP', dot: 'bg-green-600', short: 'W' },
-  messenger: { label: 'FACEBOOK PAGE', dot: 'bg-[#1877f2]', short: 'f' },
-  email: { label: 'EMAIL', dot: 'bg-amber-600', short: '@' },
+const CH: Record<Exclude<Ch, 'all'>, { label: string; dot: string; short: string; color: string }> = {
+  whatsapp: { label: 'WHATSAPP', dot: 'bg-green-600', short: 'W', color: '#16a34a' },
+  messenger: { label: 'FACEBOOK PAGE', dot: 'bg-[#1877f2]', short: 'f', color: '#2563eb' },
+  email: { label: 'EMAIL', dot: 'bg-amber-600', short: '@', color: '#d97706' },
 };
+const AV = ['#16a34a', '#0891b2', '#2563eb', '#7c3aed', '#be185d', '#d97706', '#475569'];
+const avColor = (n: string) => AV[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % AV.length];
 const ORDER: Array<Exclude<Ch, 'all'>> = ['whatsapp', 'messenger', 'email'];
 const when = (s: string) => {
   const d = new Date(s);
@@ -105,8 +110,8 @@ export const BusinessInbox: React.FC<{ ownerId?: string; businessId?: string; ad
     }
   };
 
-  const card = 'rounded-2xl border border-[#22336e] bg-gradient-to-b from-[#0b1640] to-[#081233] p-3';
-  const lab = 'mb-2 flex items-center gap-2 text-[11px] font-extrabold tracking-[0.14em] text-[#8ea0c8]';
+  const card = 'border border-white/[0.08] bg-[#11151E] p-3';
+  const lab = 'mb-2 flex items-center gap-2 text-[11px] font-extrabold tracking-[0.14em] text-slate-400';
 
   if (!loaded) return <p className="flex items-center gap-2 p-4 text-[13px] text-slate-400"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</p>;
   if (!bid) {
@@ -124,23 +129,24 @@ export const BusinessInbox: React.FC<{ ownerId?: string; businessId?: string; ad
     const c = CH[m.channel as Exclude<Ch, 'all'>] || CH.whatsapp;
     const isNew = m.status === 'new';
     const isOpen = openId === m.id;
+    const nm = (m.customer_name || 'Customer').split(' · ')[0];
     return (
-      <button key={m.id} type="button" onClick={() => void open(m)} className={`flex w-full items-start gap-2.5 rounded-xl border p-2.5 text-left ${isNew ? 'border-sky-400/60 bg-[#0f2160]' : 'border-[#22336e] bg-[#0d1c52]'}`}>
-        <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-[14px] font-extrabold text-white">
-          {(m.customer_name || '?').slice(0, 1).toUpperCase()}
-          <i className={`absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full border-2 border-[#0d1c52] text-[8px] font-bold not-italic text-white ${c.dot}`}>{c.short}</i>
+      <button key={m.id} type="button" onClick={() => void open(m)} className={`flex w-full items-start gap-2.5 border-b border-white/[0.06] px-3 py-2 text-left last:border-b-0 ${isNew ? 'bg-sky-500/10' : ''}`}>
+        <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full text-[13px] font-extrabold text-[#fff]" style={{ background: avColor(nm) }}>
+          {nm.slice(0, 1).toUpperCase()}
+          <i className={`absolute -bottom-0.5 -right-0.5 grid h-4 w-4 place-items-center rounded-full border-2 border-white text-[8px] font-bold not-italic text-white ${c.dot}`}>{c.short}</i>
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline gap-2">
-            <b className="truncate text-[13px] text-white">{(m.customer_name || 'Customer').split(' · ')[0]}</b>
-            <span className="ml-auto shrink-0 text-[11px] text-[#8ea0c8]">{when(m.created_at)}</span>
+            <b className="truncate text-[12.5px] text-white">{nm}</b>
+            <span className="ml-auto shrink-0 text-[10px] text-slate-400">{when(m.created_at)}</span>
           </span>
-          <span className={`block text-[12.5px] leading-snug text-slate-200 ${isOpen ? 'whitespace-pre-wrap break-words' : 'truncate'}`}>{m.body}</span>
+          <span className={`block text-[12px] leading-snug text-slate-300 ${isOpen ? 'whitespace-pre-wrap break-words' : 'truncate'}`}>{m.body}</span>
           {isOpen && m.channel === 'email' && (m.customer_name || '').includes(' · ') && (
-            <span className="mt-1 block truncate text-[11px] text-[#8ea0c8]">{(m.customer_name || '').split(' · ')[1]}</span>
+            <span className="mt-1 block truncate text-[11px] text-slate-400">{(m.customer_name || '').split(' · ')[1]}</span>
           )}
         </span>
-        {isNew && <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-sky-400" aria-label="new" />}
+        {isNew && <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-sky-500" aria-label="new" />}
       </button>
     );
   };
@@ -168,59 +174,52 @@ export const BusinessInbox: React.FC<{ ownerId?: string; businessId?: string; ad
   };
 
   const connect = !admin && (
-    <div className={card}>
-      <p className={lab}>CONNECT · ONE TIME</p>
-      <div className={wide ? 'grid grid-cols-3 gap-2' : 'space-y-2'}>
-        <button type="button" onClick={() => void connectNotify()} className="w-full rounded-xl bg-green-700 px-3 py-2.5 text-left text-[12.5px] font-extrabold text-white">
-          CONNECT WHATSAPP<small className="block font-normal text-green-100">{isPhone ? 'business number · this phone' : 'on the phone app'}</small>
-        </button>
-        <button type="button" onClick={() => void connectPage()} className="w-full rounded-xl bg-[#1877f2] px-3 py-2.5 text-left text-[12.5px] font-extrabold text-white">
-          CONNECT FACEBOOK PAGE<small className="block font-normal text-blue-100">page messages</small>
-        </button>
-        <div className="rounded-xl bg-amber-700 px-3 py-2.5 text-[12.5px] font-extrabold text-white">
-          CONNECT EMAIL<small className="block font-normal text-amber-100">forward your website e-mail to</small>
-          {mail && (
-            <button type="button" onClick={() => void copyMail()} className="mt-1.5 flex w-full items-center gap-2 rounded-lg bg-black/25 px-2 py-1.5 text-left font-mono text-[11.5px] font-normal">
-              <span className="min-w-0 flex-1 truncate">{mail}</span><Copy className="h-3.5 w-3.5 shrink-0" />
-            </button>
-          )}
-        </div>
+    <div className="border border-dashed border-white/20 px-3 py-2">
+      <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+        <b className="mr-1 text-slate-400">🔗 CONNECT</b>
+        <button type="button" onClick={() => void connectNotify()} className="border border-green-600 px-2 py-1 font-extrabold text-green-600">WhatsApp {isPhone ? '· this phone' : '· phone app'}</button>
+        <button type="button" onClick={() => void connectPage()} className="border border-[#2563eb] px-2 py-1 font-extrabold text-[#2563eb]">Facebook Page ＋</button>
+        {mail && (
+          <button type="button" onClick={() => void copyMail()} className="flex min-w-0 items-center gap-1.5 border border-amber-600 px-2 py-1 font-extrabold text-amber-600">
+            Email · <span className="min-w-0 truncate font-mono font-normal">{mail}</span><Copy className="h-3 w-3 shrink-0" />
+          </button>
+        )}
       </div>
-      {note && <p className="mt-2 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-[12px] leading-relaxed text-amber-100">{note}</p>}
+      {note && <p className="mt-2 border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-[12px] leading-relaxed text-amber-700">{note}</p>}
     </div>
   );
 
   const list = (c: Ch) => {
     const l = msgs.filter((m) => c === 'all' || m.channel === c);
-    return <div className="max-h-[620px] space-y-1.5 overflow-y-auto pr-0.5">{l.length ? l.map(row) : empty(c)}</div>;
+    return <div className="max-h-[620px] overflow-y-auto">{l.length ? l.map(row) : <div className="px-3">{empty(c)}</div>}</div>;
   };
 
+  const total = msgs.length;
   return (
-    <div ref={boxRef} className="space-y-3 text-white">
+    <div ref={boxRef} className="space-y-2" data-testid="business-inbox">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <p className="flex-1 px-1 text-[17px] font-extrabold text-white">Inbox</p>
+        {!wide && (['all', ...ORDER] as Ch[]).map((c) => (
+          <button key={c} type="button" onClick={() => setChan(c)} className={`border px-2.5 py-1 text-[11px] font-extrabold ${chan === c ? 'border-teal-600 bg-teal-600 text-white' : 'border-white/20 text-slate-300'}`}>
+            {c === 'all' ? `ALL ${total}` : c === 'messenger' ? 'PAGE' : CH[c].label}{c !== 'all' && count[c] ? ` · ${count[c]}` : ''}
+          </button>
+        ))}
+        {wide && <span className="border border-white/20 px-2.5 py-1 text-[11px] font-extrabold text-slate-300">ALL {total} · <span className="text-sky-500">NEW {count.all}</span></span>}
+      </div>
       {wide ? (
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 gap-2.5">
           {ORDER.map((c) => (
-            <div key={c} className={card + ' min-w-0'}>
-              <p className={lab}>
-                <span className={`flex h-5 w-5 items-center justify-center rounded-md text-[10px] text-white ${CH[c].dot}`}>{CH[c].short}</span>
-                {CH[c].label}
-                <span className={`ml-auto rounded-full px-2 text-[11px] ${count[c] ? 'bg-sky-500 text-white' : 'bg-slate-700 text-slate-300'}`}>{count[c]}</span>
+            <div key={c} className="min-w-0 border border-white/[0.08] bg-[#11151E]">
+              <p className="flex items-center gap-2 px-3 py-2 text-[11.5px] font-extrabold tracking-wider text-[#fff]" style={{ background: CH[c].color }}>
+                {CH[c].label} · {msgs.filter((m) => m.channel === c).length}
+                {count[c] > 0 && <span className="ml-auto rounded-full bg-white px-2 text-[10.5px] font-extrabold" style={{ color: CH[c].color }}>{count[c]} NEW</span>}
               </p>
               {list(c)}
             </div>
           ))}
         </div>
       ) : (
-        <div className={card}>
-          <div className="mb-2.5 flex flex-wrap gap-1.5">
-            {(['all', ...ORDER] as Ch[]).map((c) => (
-              <button key={c} type="button" onClick={() => setChan(c)} className={`rounded-lg border px-2.5 py-1 text-[11.5px] font-extrabold ${chan === c ? 'border-sky-400 bg-sky-500/20 text-sky-100' : 'border-[#22336e] bg-[#0d1c52] text-slate-300'}`}>
-                {c === 'all' ? 'ALL' : c === 'messenger' ? 'PAGE' : CH[c].label} {count[c] ? `· ${count[c]}` : ''}
-              </button>
-            ))}
-          </div>
-          {list(chan)}
-        </div>
+        <div className="border border-white/[0.08] bg-[#11151E]">{list(chan)}</div>
       )}
       {connect}
     </div>

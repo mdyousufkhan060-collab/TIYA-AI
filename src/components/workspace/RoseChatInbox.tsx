@@ -41,44 +41,68 @@ export const RoseChatInbox: React.FC<{ storeId?: string; businessId?: string; na
     if (error) setErr(error.message);
     void load();
   };
-  const th = threads.find((x) => x.v === open);
-  if (th)
-    return (
-      <div className={box + ' space-y-2'}>
-        <button type="button" onClick={() => setOpen('')} className="text-[11px] font-bold text-teal-300">‹ ALL CHATS</button>
-        <p className="text-[11px] text-slate-400">Customer {th.v.slice(-6).toUpperCase()} · {th.l.length} messages</p>
-        <div className="max-h-[55vh] space-y-1.5 overflow-y-auto rounded-lg bg-black/30 p-2">
-          {th.l.map((m) => (
-            <div key={m.id} className={`flex ${m.sender === 'customer' ? 'justify-start' : 'justify-end'}`}>
-              <div className={`max-w-[85%] rounded-xl px-2.5 py-1.5 text-[12.5px] ${m.sender === 'customer' ? 'bg-white/10 text-white' : m.sender === 'rose' ? 'bg-fuchsia-600/30 text-fuchsia-50' : 'bg-teal-600 text-white'}`}>
-                <span className="block text-[9.5px] opacity-70">{m.sender === 'customer' ? 'Customer' : m.sender === 'rose' ? '🌹 ROSE' : name} · {ago(m.created_at)}</span>
-                {m.body}
-              </div>
-            </div>
-          ))}
-        </div>
-        <div className="flex gap-2">
-          <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void send(); }} placeholder="Write a reply…" className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-[13px] text-white" />
-          <button type="button" onClick={() => void send()} className="rounded-lg bg-teal-600 px-3 text-[12px] font-bold text-white">SEND</button>
-        </div>
-        <p className="text-[10.5px] text-slate-500">The customer sees your reply in the chat box within a few seconds while it is open.</p>
+  // Dec 7 2026 23:06 (owner OK, inbox_livechat_mockup): WhatsApp-Web look — chat list on the left, the open chat on the
+  // right (PC, this box ≥ 760 px); phone: the list, a tap opens the chat full width, ‹ goes back. Same data. LOCKED.
+  const boxRef = React.useRef<HTMLDivElement | null>(null);
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(([e]) => setWide(e.contentRect.width >= 760));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const cur = open || (wide ? threads[0]?.v || '' : '');
+  const th = threads.find((x) => x.v === cur);
+  const who = (v: string) => `Customer ${v.slice(-4).toUpperCase()}`;
+  const COLORS = ['#0f766e', '#be185d', '#2563eb', '#7c3aed', '#d97706', '#0891b2'];
+  const col = (v: string) => COLORS[[...v].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+  const listPane = (
+    <div className={`min-w-0 ${wide ? 'border-r border-white/[0.08]' : ''}`}>
+      <p className="border-b border-white/[0.08] px-3 py-2 text-[10.5px] font-extrabold tracking-wider text-slate-400">CONVERSATIONS · {threads.length}</p>
+      {err && <p className="px-3 py-1 text-[11px] text-rose-300">{err}</p>}
+      {threads.length === 0 && <p className="px-3 py-3 text-[12px] text-slate-400">No chats yet. Customers write from the chat button on your website.</p>}
+      <div className="max-h-[520px] overflow-y-auto">
+        {threads.map((t) => (
+          <button key={t.v} type="button" onClick={() => setOpen(t.v)} className={`flex w-full items-center gap-2.5 border-b border-white/[0.06] px-3 py-2 text-left ${cur === t.v && wide ? 'border-l-[3px] border-l-teal-600 bg-teal-500/10' : ''}`}>
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[12px] font-extrabold text-[#fff]" style={{ background: col(t.v) }}>{t.v.slice(-1).toUpperCase()}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[12.5px] font-bold text-white">{who(t.v)}</span>
+              <span className="block truncate text-[12px] text-slate-400">{t.last.sender === 'customer' ? '' : t.last.sender === 'rose' ? 'ROSE: ' : 'You: '}{t.last.body}</span>
+            </span>
+            <span className="shrink-0 text-right text-[10px] text-slate-400">{ago(t.last.created_at)}{t.last.sender === 'customer' && <span className="mt-0.5 block"><span className="inline-block h-2 w-2 rounded-full bg-sky-500" /></span>}</span>
+          </button>
+        ))}
       </div>
-    );
+    </div>
+  );
+  const threadPane = th ? (
+    <div className="flex min-w-0 flex-col">
+      <div className="flex items-center gap-2 border-b border-white/[0.08] px-3 py-2">
+        {!wide && <button type="button" onClick={() => setOpen('')} className="text-[16px] font-bold text-teal-500" aria-label="All chats">‹</button>}
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[11px] font-extrabold text-[#fff]" style={{ background: col(th.v) }}>{th.v.slice(-1).toUpperCase()}</span>
+        <b className="min-w-0 flex-1 truncate text-[13px] text-white">{who(th.v)} <span className="text-[10.5px] font-normal text-slate-400">· {th.l.length} messages</span></b>
+      </div>
+      <div className="max-h-[420px] min-h-[260px] flex-1 space-y-2 overflow-y-auto bg-white/5 p-3">
+        {th.l.map((m) => (
+          <div key={m.id} className={`flex ${m.sender === 'customer' ? 'justify-start' : 'justify-end'}`}>
+            <div className={`max-w-[75%] rounded-xl px-2.5 py-1.5 text-[12.5px] ${m.sender === 'customer' ? 'border border-white/[0.08] bg-[#11151E] text-white' : 'bg-teal-600 text-white'}`}>
+              {m.sender !== 'customer' && <span className="block text-[9.5px] font-extrabold opacity-80">{m.sender === 'rose' ? 'ROSE' : name}</span>}
+              {m.body}
+              <span className="block text-right text-[9px] opacity-60">{ago(m.created_at)}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="flex gap-2 border-t border-white/[0.08] p-2">
+        <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void send(); }} placeholder="Write a reply…" className="min-w-0 flex-1 border border-white/15 bg-black/30 px-3 py-2 text-[13px] text-white" />
+        <button type="button" onClick={() => void send()} className="bg-teal-600 px-4 text-[12px] font-extrabold text-white">SEND</button>
+      </div>
+    </div>
+  ) : wide ? <div className="grid place-items-center p-6 text-[12px] text-slate-400">Choose a chat on the left</div> : null;
   return (
-    <div className={box + ' space-y-1.5'}>
-      <p className="text-[11px] font-bold tracking-wider text-teal-300">CONVERSATIONS · {threads.length}</p>
-      {err && <p className="text-[11px] text-rose-300">{err}</p>}
-      {threads.length === 0 && <p className="text-[12px] text-slate-400">No chats yet. Customers write from the chat button on your website.</p>}
-      {threads.map((t) => (
-        <button key={t.v} type="button" onClick={() => setOpen(t.v)} className="flex w-full items-center gap-2 rounded-lg bg-black/30 p-2 text-left">
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-teal-600/40 text-[11px] font-bold text-white">{t.v.slice(-2).toUpperCase()}</span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[12.5px] text-white">{t.last.sender === 'customer' ? '' : t.last.sender === 'rose' ? '🌹 ' : 'You: '}{t.last.body}</span>
-            <span className="block text-[10.5px] text-slate-400">{t.l.length} messages · {ago(t.last.created_at)}</span>
-          </span>
-          {t.last.sender === 'customer' && <span className="h-2 w-2 rounded-full bg-amber-400" />}
-        </button>
-      ))}
+    <div ref={boxRef} className="border border-white/[0.08] bg-[#11151E]" data-testid="live-chat">
+      {wide ? <div className="grid grid-cols-[320px_1fr]">{listPane}{threadPane}</div> : th ? threadPane : listPane}
     </div>
   );
 };
@@ -97,21 +121,17 @@ export const StoreChatTab: React.FC<{ store: { id: string; name: string; chat_ai
   };
   return (
     <div className="space-y-2">
-      <div className={box + ' space-y-1'}>
-        <div className="flex items-center gap-2">
-          <span className="flex-1">
-            <span className="block text-[12.5px] font-bold text-white">🌹 ROSE answers customers by herself</span>
-            <span className="block text-[11px] text-slate-400">
-              {ready === null ? 'Checking…' : ready ? 'In Bangla or English, from your products, prices and delivery info, day and night.' : 'Needs ROSE Business. Now customers can chat and you reply here yourself.'}
-            </span>
-          </span>
-          {ready && (
-            <button type="button" role="switch" aria-checked={on} onClick={() => void flip()} className={`relative h-7 w-12 shrink-0 ${on ? 'bg-teal-500' : 'bg-slate-600'}`}>
-              <span className={`absolute top-1 h-5 w-5 bg-white transition-all ${on ? 'left-6' : 'left-1'}`} />
-            </button>
-          )}
-        </div>
-        {ready === false && <p className="text-[10.5px] text-amber-300">Turn on ROSE Business: Settings → WORKSPACE → M MODE → BUSINESS (18+).</p>}
+      {/* Dec 7 2026 23:06 (owner OK): the ROSE auto-answer line is one small strip on top */}
+      <div className="flex flex-wrap items-center gap-2 border border-pink-300/50 bg-pink-500/10 px-3 py-1.5">
+        <span className="min-w-0 flex-1 text-[11.5px] text-slate-300">
+          <b className="text-white">🌹 ROSE answers customers by herself</b>
+          {' · '}{ready === null ? 'Checking…' : ready ? 'Bangla or English, from your products, prices and delivery info, day and night.' : 'needs ROSE Business. Turn on: Settings → WORKSPACE → M MODE → BUSINESS (18+).'}
+        </span>
+        {ready && (
+          <button type="button" role="switch" aria-checked={on} onClick={() => void flip()} className={`relative h-6 w-11 shrink-0 rounded-full ${on ? 'bg-teal-500' : 'bg-slate-500'}`}>
+            <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${on ? 'left-[22px]' : 'left-0.5'}`} />
+          </button>
+        )}
       </div>
       <RoseChatInbox storeId={store.id} name={store.name} />
     </div>

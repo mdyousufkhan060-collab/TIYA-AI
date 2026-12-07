@@ -354,7 +354,7 @@ export const OrdersBoard: React.FC<{
                   return (
                     <button key={c} type="button" onClick={() => { if (has) setPick(c); else window.dispatchEvent(new CustomEvent('rose-store-tab', { detail: 'delivery' })); }}
                       className={`flex w-full items-center gap-2 border-b border-slate-100 px-3 py-1.5 text-left ${has ? (pick === c ? 'bg-emerald-50' : '') : 'opacity-50'}`} data-testid={`courier-pick-${c}`}>
-                      <span className="grid h-6 w-6 shrink-0 place-items-center text-[10px] font-extrabold text-white" style={{ background: color }}>{short}</span>
+                      <span className="grid h-6 w-6 shrink-0 place-items-center text-[10px] font-extrabold text-[#fff]" style={{ background: color }}>{short}</span>
                       <b className="flex-1 text-[12.5px]">{name}</b>
                       {has ? <span className={`h-3.5 w-3.5 rounded-full border-2 ${pick === c ? 'border-[4px] border-emerald-600' : 'border-slate-300'}`} /> : <span className="text-[9.5px] font-extrabold text-teal-700">ADD ›</span>}
                     </button>

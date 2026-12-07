@@ -52,6 +52,22 @@ const DEMO_REVIEWS: Array<[string, number, string, string]> = [
   ['Farhana Rahman', 4, 'ভালো, তবে ডেলিভারিতে একদিন দেরি হয়েছে।', ''],
 ];
 
+/** Dec 7 2026 23:06: sample website chats (visitor, minutes ago, lines) and INBOX messages for the demo admin */
+const DEMO_CHAT: Array<[string, number, Array<['customer' | 'rose' | 'owner', string]>]> = [
+  ['v-rahim-01r', 3, [['customer', 'White Cotton T-Shirt টা কি পাওয়া যাবে?'], ['rose', 'জি, S থেকে XXL সব সাইজ আছে। দাম ৩৯৯ টাকা।'], ['customer', 'এটা কি কটন?']]],
+  ['v-visitor-42a', 12, [['customer', 'ক্যাশ অন ডেলিভারি আছে?'], ['rose', 'জি, সারা দেশে ক্যাশ অন ডেলিভারি আছে।']]],
+  ['v-farhana-9f', 70, [['customer', 'ঢাকার বাইরে কতদিন লাগে?'], ['owner', '২–৩ দিন লাগে আপা।'], ['customer', 'ঠিক আছে, অর্ডার দিচ্ছি']]],
+];
+const DEMO_INBOX: Array<['whatsapp' | 'messenger' | 'email', string, string, number, boolean]> = [
+  ['whatsapp', 'Rahim Uddin', 'ভাই, লাল শার্টটা M সাইজে আছে?', 2, true],
+  ['whatsapp', 'Nusrat', 'ডেলিভারি কবে পাবো?', 15, true],
+  ['whatsapp', 'Karim', 'ধন্যবাদ, পেয়েছি 👍', 60, false],
+  ['messenger', 'Sadia Islam', 'Price koto?', 5, true],
+  ['messenger', 'Tanvir', 'ঢাকার বাইরে ডেলিভারি চার্জ কত?', 40, false],
+  ['email', 'Jahid Traders · jahid@example.com', 'Wholesale price list please', 180, true],
+  ['email', 'Mitu · mitu@example.com', 'Return request for order #1031', 1440, false],
+];
+
 export default function DemoAdminPage() {
   const key = (new URLSearchParams(window.location.search).get('s') || 'fashionhub').replace(/[^a-z0-9-]/gi, '');
   const [ready, setReady] = useState<'' | 'ok' | 'missing'>('');
@@ -107,12 +123,16 @@ export default function DemoAdminPage() {
             const pr = Number(p.price) || 0;
             return { id: `dq-${i}`, store_id: store.id, product_id: p.id, product_name: p.name, price: pr, asked_price: Math.round(pr * (i === 2 ? 0.7 : 0.85)), limit_price: i < 2 ? pr - (i ? 50 : Math.floor(pr * 0.05)) : null, status: i === 1 ? 'approved' : 'pending', answer_price: i === 1 ? Math.round(pr * 0.85) : null, decided_via: i === 1 ? 'app' : null, emailed_at: null, created_at: new Date(Date.now() - (i + 1) * 9e5).toISOString() };
           }),
-          rose_chat: [] },
+          // Dec 7 2026 23:06 (owner OK): sample LIVE CHAT and INBOX so both pages show how they work
+          rose_chat: DEMO_CHAT.flatMap(([visitor, mins, lines]) => lines.map(([sender, body], j) => ({ id: `rc-${visitor}-${j}`, store_id: store.id, visitor, sender, body, created_at: new Date(Date.now() - (mins - j) * 60e3).toISOString() }))),
+          businesses: [{ id: 'demo-biz', owner_id: 'demo-owner', name: d.name }],
+          business_messages: DEMO_INBOX.map(([channel, customer_name, body, mins, fresh], i) => ({ id: `bm-${i}`, business_id: 'demo-biz', direction: 'in', channel, customer_name, body, status: fresh ? 'new' : 'seen', created_at: new Date(Date.now() - mins * 60e3).toISOString() })) },
         {
           is_admin: false, my_staff_stores: [], store_staff_list: [], courier_status: [], get_payment_info: { bkash: '01700000000' },
           // Ask ROSE in the demo: the design shows at once (nothing is saved)
           store_set_design: (x: { p_design?: Record<string, string> }) => x.p_design || {}, store_undo_design: {}, store_design_allowed: true,
           store_autopilot_allowed: true,
+          store_ai_ready: true, my_inbox_email: 'fashionhub@inbox.myrosebd.com',
           store_rose_contact_get: { whatsapp: '', email: '' },
           store_rose_contact_save: (x: { p_whatsapp?: string; p_email?: string }) => ({ whatsapp: x.p_whatsapp || '', email: x.p_email || '' }),
           store_answer_discount: (x: { p_id?: string; p_decision?: string }, t: Record<string, any[]>) => {

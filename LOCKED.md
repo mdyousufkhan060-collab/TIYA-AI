@@ -769,3 +769,6 @@ Each feature lives in its own file, so changing one never breaks another.
   OLD PRICE · SAVE) with column names. Demo admin: full picture links + 8 sample reviews.
 - Dec 7 2026 23:03 (owner OK, products_mockup): PRODUCTS — title + small ADD PRODUCT, 4 small number cards in one row, search +
   filters in one row, products as a table (picture · name · STOCK · PRICE · ON · EDIT · 🗑; phone: compact rows). LOCKED.
+- Dec 7 2026 23:06 (owner OK, inbox_livechat_mockup): INBOX — light look, coloured column heads (WhatsApp green · Page blue ·
+  Email amber), rows with round letter / name / last message / time / NEW, CONNECT as one small line. LIVE CHAT — WhatsApp-Web
+  look (list left, open chat right on PC; list → full chat on phone), ROSE line is one small strip. Demo has sample chats/messages.
