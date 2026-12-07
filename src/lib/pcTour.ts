@@ -55,7 +55,7 @@ export function oneShopUrl(m: string): string | null {
   return null;
 }
 export async function openOneShop(url: string): Promise<{ ok: boolean; result: string }> {
-  const ok = await openInChrome(url);
+  const ok = await openInChrome(url, true);
   return ok ? { ok: true, result: `পিসিতে Chrome-এ দোকানটা খুলে দিয়েছি: ${url.replace(/^https:\/\//, '').replace(/\/$/, '')}` } : { ok: false, result: 'Chrome-এ খোলা গেল না।' };
 }
 
@@ -77,7 +77,7 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** starts a tour in Chrome in the background and returns the lines to say, in order */
 export async function runPcTour(kind: 'site' | 'shops' | 'admin' = 'site'): Promise<{ ok: boolean; result: string }> {
   const url = kind === 'shops' ? SHOPS_URL : kind === 'admin' ? ADMIN_URL : SITE;
-  const opened = await openInChrome(url);
+  const opened = await openInChrome(url, true);
   if (!opened) {
     const o = await pcStep('open_url', { url });
     if (!o) return { ok: false, result: 'পিসিতে ROSE চালু নেই।' };

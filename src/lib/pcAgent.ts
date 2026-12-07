@@ -21,6 +21,7 @@ import { loadSettings } from '../utils/storage';
 import { afterPcJob } from './pcBubble';
 import { bestProfile } from './profileMatch';
 import { quickGemini } from './geminiQuick';
+import { stopPcTour } from './pcTour';
 import { PC_LIKE_CLAUDE } from '../utils/roseFiles/pcLikeClaude';
 
 // Dec 2 2026 20:50: the server pool needs Premium (402), so ROSE thinks with the user's own Gemini key first, then Groq, then the pool.
@@ -160,11 +161,32 @@ export async function ytVideo(q: string): Promise<string | null> {
   } catch { return null; }
 }
 /** Dec 6 2026 10:10: opens a link in Chrome on his PC (ROSE's chat path for YouTube used window.open → Edge) */
+/** 🔒 Dec 7 2026 13:11 (owner voice test: "চালিয়ে দিচ্ছি" and nothing — the link after Ctrl+T did not land in the
+ *  address bar): new tab → Ctrl+L (the address bar for sure) → link → look that the page really changed; once more if not */
+async function newTabOpen(uid: string, pcId: string, url: string): Promise<boolean> {
+  const want = /youtube\.com/i.test(url) ? /youtube/i : /myrosebd/i.test(url) ? /rose|myrosebd/i : null;
+  await run(uid, pcId, { type: 'key', payload: { keys: '^t' } });
+  for (let tries = 0; tries < 2; tries++) {
+    await new Promise((w) => setTimeout(w, 500));
+    await run(uid, pcId, { type: 'key', payload: { keys: '^l' } });
+    const r = await run(uid, pcId, { type: 'type_into', payload: { i: -1, text: url, enter: true } });
+    if (r.status !== 'done') continue;
+    if (!want) return true;
+    for (let k = 0; k < 4; k++) {
+      await new Promise((w) => setTimeout(w, 900));
+      const s = await run(uid, pcId, { type: 'read_screen', payload: {} });
+      const t = String(s.result?.title || '');
+      if (want.test(t) && !/new tab|নতুন ট্যাব/i.test(t)) return true;
+    }
+  }
+  return false;
+}
 let chromeBusyUntil = 0;
-export async function openInChrome(url: string): Promise<boolean> {
+export async function openInChrome(url: string, keepTour = false): Promise<boolean> {
   // Dec 7 2026 (owner voice test: one "গান চালাও" opened Chrome twice and typed two songs): while this opens a page,
   // ROSE's PC job does not open Chrome again (runPcAgent checks chromeBusyUntil)
   chromeBusyUntil = Date.now() + 30000;
+  if (!keepTour) stopPcTour(); // an old website / shops tour never keeps scrolling over the new page
   const m = url.match(/[?&]v=([\w-]{11})/);
   if (m) void import('./pcYouTube').then((y) => y.rememberSong('', m[1]));
   try { return await openInChromeInner(url); } finally { chromeBusyUntil = Date.now() + 3000; }
@@ -184,10 +206,7 @@ async function openInChromeInner(url: string): Promise<boolean> {
       const e1 = (Array.isArray(s1.result?.elements) ? s1.result.elements : []) as Array<{ i: number; type: string; name: string }>;
       const t1 = `${String(s1.result?.title || '')}\n${e1.map((e) => e.name).join('\n')}`;
       if (s1.status === 'done' && /chrome/i.test(String(s1.result?.title || '')) && !PICKER.test(t1)) {
-        await run(uid, pc.id, { type: 'key', payload: { keys: '^t' } });
-        await new Promise((w) => setTimeout(w, 600));
-        const r1 = await run(uid, pc.id, { type: 'type_into', payload: { i: -1, text: url, enter: true } });
-        if (r1.status === 'done') return true;
+        if (await newTabOpen(uid, pc.id, url)) return true;
       }
     }
     const o = await run(uid, pc.id, { type: 'open_app', payload: { name: 'chrome' } });
@@ -227,6 +246,7 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
   if (agentRuns > 0 && !args?.confirmed && !args?.profile) return { ok: true, result: 'কাজটা করছি…', instruction: 'Say in a few Bengali words that ROSE is already doing it on the PC. Do not start it again.' };
   if (norm && norm === lastTask.t && Date.now() - lastTask.at < 6000) return { ok: true, result: 'কাজটা করে দিয়েছি।', instruction: 'Say in a few Bengali words that it is done.' };
   agentRuns++;
+  stopPcTour(); // Dec 7: a running tour stops when a new PC job starts
   busyUntil = Date.now() + 150000;
   try { return await runPcAgentInner(args, onStep); } finally { agentRuns = Math.max(0, agentRuns - 1); lastTask = { t: norm, at: Date.now() }; busyUntil = Date.now() + 4000; }
 }
@@ -332,14 +352,11 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
             done.push(`youtube search box → ${y.text}`);
           }
           done.push('chrome already open → new tab');
-          await run(uid, pc.id, { type: 'key', payload: { keys: '^t' } });
-          await sleep(300);
           const vid = await vidP;
           if (vid) {
             void import('./pcYouTube').then((m) => m.rememberSong(q, vid));
-            const r = await run(uid, pc.id, { type: 'type_into', payload: { i: -1, text: `https://www.youtube.com/watch?v=${vid}`, enter: true } });
-            if (r.status === 'done') { okDone = true; return said(q); }
-          }
+            if (await newTabOpen(uid, pc.id, `https://www.youtube.com/watch?v=${vid}`)) { okDone = true; return said(q); }
+          } else await run(uid, pc.id, { type: 'key', payload: { keys: '^t' } });
         }
       }
       if (!inChrome) {
