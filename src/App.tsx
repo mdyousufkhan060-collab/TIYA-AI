@@ -1965,11 +1965,11 @@ export default function App() {
           // Dec 6 2026 10:45 (owner PC test: with Premium on, typed "আওয়াজ বাড়াও / স্ক্রিনশট নাও" got "বাড়িয়ে দিচ্ছি"
           // and nothing ran): PC jobs and the ad report run for real first, the same as the normal chat (pcRoute.ts)
           try {
-            const { routePcMessage } = await import('./lib/pcRoute');
+            const { routePcMessage, pcFirstAsk } = await import('./lib/pcRoute');
             const { detectAdsAsk, adsAnswer } = await import('./lib/adsIntent');
             const ask = detectAdsAsk(text);
             const { lifeAnswer } = await import('./lib/lifeAnswer');
-            const realSaid = (ask ? await adsAnswer(ask) : null) || (await lifeAnswer(text)) || (await routePcMessage(text));
+            const realSaid = (ask ? await adsAnswer(ask) : null) || (pcFirstAsk(text) ? null : await lifeAnswer(text)) || (await routePcMessage(text));
             if (realSaid) {
               updateMessages((prev) => [...prev, { id: makeId(), role: 'assistant', text: realSaid, timestamp: Date.now(), source: 'chat' }]);
               return;

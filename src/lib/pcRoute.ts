@@ -25,6 +25,9 @@ const JOB = /ইনস্টল|ইন্সটল|install|প্রিন্ট
 // Dec 7 2026 (owner test: "ক্লিপবোর্ডে কপি করো" went to the chat): the 1.7.0 jobs — clipboard, right-click, hover, drag,
 // reading the screen — always go to the PC agent (see → think → act), never the one-step path
 const LOOK_JOB = /ক্লিপবোর্ড|clipboard|কপি কর|কপি করা|\bcopy\b|পেস্ট|\bpaste\b|রাইট ?ক্লিক|right[- ]?click|হোভার|\bhover\b|মাউস রাখ|টেনে|ড্র্যাগ|\bdrag\b|(স্ক্রিন|screen|পর্দা)\S*.{0,30}(প\u09dc|প\u09a1\u09bc|read|কী লেখা|কি লেখা)/i;
+// Dec 7 2026 (owner test: "Chrome-এ google.com খুলে Dhaka weather খোঁজো" got the weather in chat, nothing on the PC):
+// a job that names a browser / site and an action is a PC job before any weather / map answer
+export const pcFirstAsk = (t: string) => /(ক্রোম|chrome|ব্রাউজার|browser|এজ|\bedge\b|\.com\b|পিসিতে|পিসির|কম্পিউটারে).{0,60}(খুল|খোল|ওপেন|open|খোঁজ|খুঁজ|search|লিখে|ক্লিক|click)/i.test(t || '');
 const NOT_PC = /ফোনে|মোবাইলে|কল দাও|কল কর|মেসেজ পাঠা|এসএমএস|রোজের|রোজ অ্যাপ|এই অ্যাপের|অ্যাপের সেটিং|rose app|rose settings/i;
 const MULTI = /(খুলে|খোলার পর|ওপেন করে|open .* and|তারপর|এরপর|then)/i;
 

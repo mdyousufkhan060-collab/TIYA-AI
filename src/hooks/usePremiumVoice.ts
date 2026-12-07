@@ -36,7 +36,7 @@ import { buildPcTool, runPcTool } from '../lib/pcTool';
 import { buildPcAgentTool, runPcAgent } from '../lib/pcAgent';
 import { inAppSearch } from '../lib/currentApp';
 import { buildPhoneAgentTool, runPhoneAgent } from '../lib/phoneAgent';
-import { routePcMessage } from '../lib/pcRoute';
+import { routePcMessage, pcFirstAsk } from '../lib/pcRoute';
 import { lifeAnswer, isLifeAsk } from '../lib/lifeAnswer';
 import { detectAdsAsk, adsAnswer } from '../lib/adsIntent';
 import { routeVoiceNote } from '../lib/voiceNote';
@@ -416,7 +416,7 @@ export function usePremiumVoice(opts: Options) {
       // 🔒 Dec 2 2026 22:34 (owner): in the ROSE Windows app (or "পিসিতে…") a PC job runs FIRST, then ROSE says the real
       // result in her own words — she never says "opened" when nothing ran (pcRoute.ts)
       // Dec 6 2026 11:06 (owner): map (where am I, how long to go, traffic) and the weather where he is (lifeAnswer.ts)
-      if (!note && isLifeAsk(input)) {
+      if (!note && isLifeAsk(input) && !pcFirstAsk(input)) {
         const said = await lifeAnswer(input);
         if (said) { await runTurn(`real map / weather data for "${input}" right now:\n${said}\nSay it in short, natural spoken Bangla with the real numbers; nothing invented.`, true); return; }
       }

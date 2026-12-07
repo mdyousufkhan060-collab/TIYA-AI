@@ -44,7 +44,7 @@ import { detectDigestAsk, digestAnswer } from './digestIntent';
 import { buildPcTool, runPcTool } from './pcTool';
 import { buildPcAgentTool, runPcAgent } from './pcAgent';
 import { buildPhoneAgentTool, runPhoneAgent } from './phoneAgent';
-import { routePcMessage } from './pcRoute';
+import { routePcMessage, pcFirstAsk } from './pcRoute';
 import { lifeAnswer, isLifeAsk } from './lifeAnswer';
 import { routeVoiceNote, isVoiceAsk, hasPendingVoiceNote } from './voiceNote';
 import { pcBack } from './pcBubble';
@@ -275,7 +275,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
       const vnSaid = body?.image ? null : await routeVoiceNote(message);
       if (vnSaid) return ok({ ok: true, text: vnSaid, action: null, navigate: null, needsMotivation: false, model: 'voice-note' });
       // Dec 6 2026 11:06 (owner): map (where am I, how long to go, traffic) and the weather where he is — real data first
-      const lifeSaid = body?.image ? null : await lifeAnswer(message);
+      const lifeSaid = body?.image || pcFirstAsk(message) ? null : await lifeAnswer(message);
       if (lifeSaid) return ok({ ok: true, text: lifeSaid, action: null, navigate: null, needsMotivation: false, model: 'life' });
       const pcSaid = body?.image ? null : await routePcMessage(message);
       if (pcSaid) return ok({ ok: true, text: pcSaid, action: null, navigate: null, needsMotivation: false, model: 'pc' });
@@ -1511,7 +1511,7 @@ export class LocalLiveSocket {
         }).catch(() => undefined);
       }
       // Dec 6 2026 11:06 (owner): a map / weather question by voice → the real answer (lifeAnswer.ts), said by ROSE
-      if (heard && isLifeAsk(heard) && !this.turnMuted) {
+      if (heard && isLifeAsk(heard) && !pcFirstAsk(heard) && !this.turnMuted) {
         void lifeAnswer(heard).then((said) => {
           if (said && this.session && !this.closedByClient) {
             try { this.session.sendRealtimeInput({ text: `[App result, not his words] real map / weather data for "${heard}" right now:\n${said}\nSay this to him now in short, natural spoken Bangla with the real numbers; nothing invented.` }); } catch { /* ignore */ }
@@ -1684,7 +1684,7 @@ export class LocalLiveSocket {
         try {
           const ask = detectAdsAsk(typed);
           if (ask) { said = await adsAnswer(ask); kind = 'ad report from Facebook'; }
-          if (!said && isLifeAsk(typed)) { said = await lifeAnswer(typed); kind = 'map / weather lookup'; }
+          if (!said && isLifeAsk(typed) && !pcFirstAsk(typed)) { said = await lifeAnswer(typed); kind = 'map / weather lookup'; }
           if (!said) said = await routePcMessage(typed);
         } catch { said = null; }
         if (!this.session || this.closedByClient) return;
