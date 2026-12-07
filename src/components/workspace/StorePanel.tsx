@@ -3849,7 +3849,8 @@ const DesignTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, onS
         <p className="text-[11px] font-bold tracking-wider text-teal-300">STORE</p>
         {/* Dec 3 2026 12:16 (owner OK): the LOGO is uploaded in MY DETAILS › SHOP DETAILS (CompanyTab), not here */}
         <div className="flex gap-2">
-          <input className={input + ' w-14 text-center'} value={s.logo} onChange={(e) => set('logo', e.target.value)} aria-label="Icon if no logo" />
+          {/* Dec 7 2026 22:55 (owner photo: a huge empty box): the icon box keeps its small size; the note stays beside it */}
+          <input className={input.replace('w-full', '') + ' w-14 shrink-0 text-center'} value={s.logo} onChange={(e) => set('logo', e.target.value)} aria-label="Icon if no logo" />
           <p className="flex-1 self-center text-[11px] text-slate-400">Icon shown when there is no logo. The logo and the store name are in MY DETAILS.</p>
         </div>
         {field('tagline', 'Tagline')}
@@ -3863,17 +3864,20 @@ const DesignTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, onS
         <p className="text-[10.5px] text-slate-400">{IMG_HINT.banner} Up to 8 banners. They slide by themselves every 3 seconds. Text on a photo is optional.</p>
         {s.banners.map((b, i) => (
           <div key={i} className="space-y-1 rounded-lg bg-black/30 p-2">
-            {/* Dec 4 2026 (owner OK, LOCKED): a photo banner = the whole photo; two optional words on it */}
+            {/* Dec 4 2026 (owner OK, LOCKED): a photo banner = the whole photo; two optional words on it.
+                Dec 7 2026 22:55 (owner photo: boxes too big): a small picture with the two words beside it */}
             {b.img ? (
-              <>
-                <img src={b.img} alt="" className="w-full rounded-md object-cover" style={{ aspectRatio: '16 / 9' }} />
-                <input className={input} value={b.h || ''} onChange={(e) => setBanner(i, 'h', e.target.value)} placeholder="Big text on photo (optional)" />
-                <input className={input} value={b.sub || ''} onChange={(e) => setBanner(i, 'sub', e.target.value)} placeholder="Small text (optional)" />
-              </>
+              <div className="flex gap-2">
+                <img src={/^(https?:|data:|\/)/.test(b.img) ? b.img : `https://images.unsplash.com/${b.img}?auto=format&fit=crop&q=70&w=480`} alt="" className="w-[150px] shrink-0 rounded-md object-cover sm:w-[200px]" style={{ aspectRatio: '16 / 9' }} />
+                <div className="min-w-0 flex-1 space-y-1">
+                  <input className={input} value={b.h || ''} onChange={(e) => setBanner(i, 'h', e.target.value)} placeholder="Big text on photo (optional)" />
+                  <input className={input} value={b.sub || ''} onChange={(e) => setBanner(i, 'sub', e.target.value)} placeholder="Small text (optional)" />
+                </div>
+              </div>
             ) : (
               <>
                 <div className="flex gap-2">
-                  <input className={input + ' w-14 text-center'} value={b.icon} onChange={(e) => setBanner(i, 'icon', e.target.value)} aria-label="Icon" />
+                  <input className={input.replace('w-full', '') + ' w-14 shrink-0 text-center'} value={b.icon} onChange={(e) => setBanner(i, 'icon', e.target.value)} aria-label="Icon" />
                   <input className={input} value={b.title} onChange={(e) => setBanner(i, 'title', e.target.value)} placeholder="Banner title" />
                 </div>
                 <input className={input} value={b.badge} onChange={(e) => setBanner(i, 'badge', e.target.value)} placeholder="Offer text (Up to 50% OFF)" />

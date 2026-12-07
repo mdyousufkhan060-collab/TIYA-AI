@@ -20,7 +20,7 @@ export const OfferBannersBox: React.FC<{ storeId: string; value?: OB[] | null; u
     <div className="space-y-2 rounded-xl border border-white/[0.08] bg-[#11151E] p-3" data-testid="design-offer-banners">
       <p className="text-[11px] font-bold tracking-wider text-teal-300">OFFER BANNERS · big, top of the Offers page</p>
       <p className="text-[10.5px] text-slate-400">Size 1600 × 600. Full width on phones and computers. Up to 5; they turn one after another. Same banners as OFFERS & COUPONS.</p>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         {list.map((b, i) => (
           <div key={b.img + i} className="relative">
             <img src={b.img} alt="" className="aspect-[8/3] w-full bg-black/30 object-cover" />
