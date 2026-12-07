@@ -26,8 +26,16 @@ export function buildPcTool(): Record<string, unknown> {
 }
 
 let lastYesJob = { type: '', at: 0 };
+let lastCmd = { t: '', at: 0 };
 export async function runPcTool(args: any): Promise<Record<string, unknown>> {
   try {
+    // Dec 7 2026 (owner test): a song change is done right there; the same command twice within 4 s (voice + tool) runs once
+    const cmd0 = String(args?.command || '').trim();
+    const { isNextSong, ytNextOnce } = await import('./pcYouTube');
+    if (isNextSong(cmd0)) { const y = await ytNextOnce(); return { ok: y.ok, result: y.text, instruction: 'Say this in one short Bengali line.' }; }
+    const n0 = cmd0.replace(/\s+/g, ' ').toLowerCase();
+    if (n0 && n0 === lastCmd.t && Date.now() - lastCmd.at < 4000 && !args?.confirmed) return { ok: true, result: 'করে দিয়েছি।', instruction: 'Say in a few Bengali words that it is done.' };
+    lastCmd = { t: n0, at: Date.now() };
     const { data: u } = await supabase.auth.getUser();
     const uid = u?.user?.id;
     if (!uid) return { ok: false, instruction: 'Tell him to sign in first.' };

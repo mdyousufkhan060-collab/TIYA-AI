@@ -65,3 +65,19 @@ export async function ytSearchHere(q: string): Promise<{ ok: boolean; text: stri
   const r = await clickByLooking('the thumbnail picture of the first video in the search results (a picture with a time like 4:35 on it; not an ad, not Shorts)');
   return r.ok ? { ok: true, text: `YouTube-এ "${q}" খুঁজে চালিয়ে দিয়েছি।` } : { ok: false, text: `"${q}" সার্চ করেছি, কিন্তু প্রথম ভিডিওতে চাপতে পারিনি: ${r.text}` };
 }
+
+/** "গান বদলাও / অন্য গান / পরেরটা / next song" — a song CHANGE, never a new search (Dec 7 2026, owner test) */
+export function isNextSong(t: string): boolean {
+  const m = String(t || '').trim();
+  if (m.length > 60) return false;
+  if (/next song|another song|different song|change (the )?(song|video)|next video|skip (the )?song/i.test(m)) return true;
+  return /(অন্য|পরের|পরেরটা|আরেকটা|আরেক|next|চেঞ্জ|change|পরিবর্তন|বদল|বদলাও|পাল্টাও|পাল্টে)/i.test(m) && /(গান|গজল|নাশিদ|ওয়াজ|ওয়াজ|ভিডিও|ভিডিও|song|video)/i.test(m) && !/(\S+র)\s+(গান|গজল|ওয়াজ)/.test(m);
+}
+
+// one song change at a time: voice, chat and ROSE's own tool can all ask at the same moment
+let nextBusyUntil = 0;
+export async function ytNextOnce(): Promise<{ ok: boolean; text: string }> {
+  if (Date.now() < nextBusyUntil) return { ok: true, text: 'পরেরটা চালাচ্ছি।' };
+  nextBusyUntil = Date.now() + 25000;
+  try { return await ytNextHere(); } finally { nextBusyUntil = Date.now() + 3000; }
+}

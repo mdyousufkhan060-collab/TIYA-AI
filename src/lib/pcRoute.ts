@@ -106,8 +106,8 @@ async function routePcInner(message: string): Promise<string | null> {
       // Dec 7 2026 (owner test: after ROSE was reopened "গান পরিবর্তন করো" searched YouTube for "another"): a song
       // change with YouTube open is done right there — the first "Up next" video, never a new search
       if (NEXT_MEDIA.test(m) && MEDIA_WORD.test(m) && m.length <= 45 && !/(\S+র)\s+(ওয়াজ|ওয়াজ|গান|গজল)/.test(m) && (await pcOnline())) {
-        const { ytNextHere } = await import('./pcYouTube');
-        const y = await ytNextHere();
+        const { ytNextOnce } = await import('./pcYouTube');
+        const y = await ytNextOnce();
         void (window as unknown as { __TAURI__?: { core?: { invoke: (c: string) => Promise<unknown> } } }).__TAURI__?.core?.invoke('bubble_show').catch(() => undefined);
         if (y.ok) return 'পরেরটা চালিয়ে দিয়েছি ✅';
       }
@@ -134,7 +134,7 @@ async function routePcInner(message: string): Promise<string | null> {
           const scr = await pcStep('read_screen', {});
           if (/facebook|instagram|tiktok/i.test(String(scr?.result?.title || ''))) r = await pcStep('key', { keys: '{DOWN}' });
         }
-        if (!r && act === 'next') { const { ytNextHere } = await import('./pcYouTube'); const y = await ytNextHere(); if (y.ok) return 'পিসিতে পরেরটা চালিয়ে দিয়েছি ✅'; } // Dec 7: right there on YouTube
+        if (!r && act === 'next') { const { ytNextOnce } = await import('./pcYouTube'); const y = await ytNextOnce(); if (y.ok) return 'পিসিতে পরেরটা চালিয়ে দিয়েছি ✅'; } // Dec 7: right there on YouTube
         if (!r) r = await pcStep('media', { action: act });
         if (r) return r.status === 'done' ? (act === 'next' ? 'পিসিতে পরেরটা চালিয়ে দিয়েছি ✅' : 'পিসিতে করে দিয়েছি ✅') : `পিসিতে কাজটা হয়নি: ${r.text}`;
       }

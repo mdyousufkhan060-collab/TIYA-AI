@@ -201,9 +201,21 @@ export async function openInChrome(url: string): Promise<boolean> {
 }
 let busyUntil = 0;
 export const pcJobBusy = () => Date.now() < busyUntil;
+let agentRuns = 0;
+let lastTask = { t: '', at: 0 };
 export async function runPcAgent(args: any, onStep?: (line: string) => void): Promise<Record<string, unknown>> {
+  const task = String(args?.task || '').trim();
+  // 🔒 Dec 7 2026 11:32 (owner test by voice: "গান পরিবর্তন করো" → two jobs at once, searches for "another" /
+  // "next song", the song never changed): a song change is done right there on YouTube, never searched, and a
+  // second PC job that arrives while one is running (voice + ROSE's own tool for the same words) is not started again
+  const { isNextSong, ytNextOnce } = await import('./pcYouTube');
+  if (isNextSong(task)) { const y = await ytNextOnce(); return { ok: y.ok, result: y.text, instruction: 'Say this in one short Bengali line.' }; }
+  const norm = task.replace(/\s+/g, ' ').toLowerCase();
+  if (agentRuns > 0 && !args?.confirmed && !args?.profile) return { ok: true, result: 'কাজটা করছি…', instruction: 'Say in a few Bengali words that ROSE is already doing it on the PC. Do not start it again.' };
+  if (norm && norm === lastTask.t && Date.now() - lastTask.at < 6000) return { ok: true, result: 'কাজটা করে দিয়েছি।', instruction: 'Say in a few Bengali words that it is done.' };
+  agentRuns++;
   busyUntil = Date.now() + 150000;
-  try { return await runPcAgentInner(args, onStep); } finally { busyUntil = Date.now() + 4000; }
+  try { return await runPcAgentInner(args, onStep); } finally { agentRuns = Math.max(0, agentRuns - 1); lastTask = { t: norm, at: Date.now() }; busyUntil = Date.now() + 4000; }
 }
 async function runPcAgentInner(args: any, onStep?: (line: string) => void): Promise<Record<string, unknown>> {
   try {

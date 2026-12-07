@@ -54,8 +54,8 @@ export function pcMediaNext(): boolean {
     // 🔒 Dec 7 2026 11:07 (owner test: the media Next key left the same song on): on YouTube ROSE clicks the first
     // "Up next" video right there (pcYouTube.ts); only if that fails, the old Next key
     void (async () => {
-      const { ytNextHere } = await import('./pcYouTube');
-      const r = await ytNextHere().catch(() => ({ ok: false }));
+      const { ytNextOnce } = await import('./pcYouTube');
+      const r = await ytNextOnce().catch(() => ({ ok: false }));
       if (!r.ok) { if (wasPaused) { act('stop'); window.setTimeout(() => act('next'), 400); } else act('next'); }
       void tauri()?.core?.invoke('bubble_show').catch(() => undefined);
     })();
