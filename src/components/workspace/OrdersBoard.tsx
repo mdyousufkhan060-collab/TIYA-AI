@@ -335,6 +335,7 @@ export const OrdersBoard: React.FC<{
                   </div>
                 ))}
                 {pInv && pStk && <p className="px-3 pt-1 text-[10px] text-slate-500">Each order: invoice, then its sticker</p>}
+                <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('rose-store-tab', { detail: 'print' }))} className="px-3 pt-1 text-[10.5px] font-bold text-teal-700 underline">⚙ Settings: logo, name, note…</button>
                 <div className="p-2">
                   <button type="button" disabled={!pInv && !pStk} onClick={() => { onPrint(pInv && pStk ? 'both' : pInv ? 'invoice' : 'sticker', chosen, { inv: pinvSize, stk: pstkSize }); setDrop(''); }} className="h-9 w-full bg-rose-600 text-[12px] font-extrabold text-white disabled:opacity-40" data-testid="orders-print-now">🖨 PRINT {chosen.length}</button>
                 </div>

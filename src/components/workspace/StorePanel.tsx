@@ -195,7 +195,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
   // Dec 3 2026 8:19 PM (owner): ROSE chat "অর্ডার পেজ খোলো" opens that bar here (even when this panel is already open)
   // Dec 7 2026 22:44: ORDERS › COURIER ▾ › ADD › opens DELIVERY & COURIER
   useEffect(() => {
-    const go = (e: Event) => { const t = String((e as CustomEvent).detail || ''); if (t === 'delivery') setTab('delivery'); };
+    const go = (e: Event) => { const t = String((e as CustomEvent).detail || ''); if (t === 'delivery') setTab('delivery'); else if (t === 'orders') setTab('orders'); else if (t === 'print') setTab('print'); };
     window.addEventListener('rose-store-tab', go);
     return () => window.removeEventListener('rose-store-tab', go);
   }, []);
@@ -1309,6 +1309,18 @@ const DeliveryTab: React.FC<{ store: Store; onSaved: () => void; part?: 'deliver
   const [kgOut, setKgOut] = useState(String(store.delivery_kg_outside ?? 25));
   const [ps, setPs] = useState<PrintSettings>({ stk: '100x70', inv: 'a4', photos: true, sender: store.name, phone: store.phone, logo: true, cod: true, items: true, bar: true, note: 'Handle with care', ...(store.print_settings || {}) });
   const [msg, setMsg] = useState('');
+  // Dec 7 2026 23:12 (owner OK, invoice_mockup): INVOICE / STICKER tabs, "with the other one too", PRINT ORDERS from here
+  const [view, setView] = useState<'invoice' | 'sticker'>('invoice');
+  const [both, setBoth] = useState(false);
+  const [pWhen, setPWhen] = useState<'today' | 'yesterday' | 'new' | 'range'>('today');
+  const [pFrom, setPFrom] = useState('');
+  const [pTo, setPTo] = useState('');
+  const [pOrders, setPOrders] = useState<PrintOrder[] | null>(null);
+  useEffect(() => {
+    if (part !== 'print') return;
+    void supabase.from('store_orders').select('*').eq('store_id', store.id).gte('created_at', new Date(Date.now() - 62 * 864e5).toISOString()).order('created_at', { ascending: false }).limit(1000)
+      .then(({ data }) => setPOrders((data as PrintOrder[]) || []));
+  }, [part, store.id]);
   const loadConn = useCallback(async () => {
     const { data } = await supabase.rpc('courier_status', { p_store: store.id });
     setConn(((data as Array<{ courier: string }>) || []).map((x) => x.courier));
@@ -1388,43 +1400,107 @@ const DeliveryTab: React.FC<{ store: Store; onSaved: () => void; part?: 'deliver
         <textarea className={input} rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Shown on product pages, e.g. Delivery in 1–3 days" />
       </div>
       </>)}
-      {part === 'print' && (
-      <div className={box + ' space-y-2'}>
-        <p className="text-[11px] font-bold tracking-wider text-teal-300">INVOICE & STICKER</p>
-        <select className={input} value={ps.stk} onChange={(e) => setPs({ ...ps, stk: e.target.value })}>
-          {STICKER_SIZES.map((s) => <option key={s[0]} value={s[0]}>Sticker: {s[1]}</option>)}
-        </select>
-        {ps.stk === 'custom' && (
-          <div className="grid grid-cols-2 gap-2">
-            <input className={input} inputMode="numeric" value={ps.cw || ''} onChange={(e) => setPs({ ...ps, cw: Number(e.target.value.replace(/\D/g, '')) })} placeholder="Width mm" />
-            <input className={input} inputMode="numeric" value={ps.ch || ''} onChange={(e) => setPs({ ...ps, ch: Number(e.target.value.replace(/\D/g, '')) })} placeholder="Height mm" />
+      {part === 'print' && (() => {
+        // Dec 7 2026 23:12 (owner OK, invoice_mockup): PRINT ORDERS from here (same settings as ORDERS › PRINT), then
+        // INVOICE / STICKER tabs — the tapped one shows its sizes, its paper options and its preview; "+ the other one too"
+        // prints both together (each order: invoice, then its sticker). Same page in every admin. LOCKED.
+        const day0 = (o: number) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - o); return d.getTime(); };
+        const pick = (pOrders || []).filter((o: any) => {
+          const t = new Date(o.created_at).getTime();
+          if (pWhen === 'today') return t >= day0(0);
+          if (pWhen === 'yesterday') return t >= day0(1) && t < day0(0);
+          if (pWhen === 'new') return o.status === 'new';
+          const d = new Date(o.created_at).toLocaleDateString('en-CA');
+          return !!pFrom && d >= pFrom && d <= (pTo || pFrom);
+        });
+        const cnt = (k: typeof pWhen) => (pOrders || []).filter((o: any) => { const t = new Date(o.created_at).getTime(); return k === 'today' ? t >= day0(0) : k === 'yesterday' ? t >= day0(1) && t < day0(0) : k === 'new' ? o.status === 'new' : false; }).length;
+        const kind: 'invoice' | 'sticker' | 'both' = both ? 'both' : view;
+        const chip = (on: boolean) => `border px-2.5 py-1 text-[11px] font-extrabold ${on ? 'border-rose-600 bg-rose-600 text-white' : 'border-white/20 text-slate-300'}`;
+        const tgl = (on: boolean) => `border px-2.5 py-1 text-[11px] font-bold ${on ? 'border-teal-600 bg-teal-500/10 text-teal-600' : 'border-white/20 text-slate-400'}`;
+        const other = view === 'invoice' ? '🏷️ Sticker' : '🧾 Invoice';
+        return (
+        <>
+        <div className="space-y-2 border border-rose-300/60 bg-rose-500/5 p-3" data-testid="print-orders-here">
+          <p className="text-[11px] font-extrabold tracking-wider text-rose-600">🖨 PRINT ORDERS FROM HERE</p>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {([['today', 'TODAY'], ['yesterday', 'YESTERDAY'], ['new', 'NEW']] as Array<[typeof pWhen, string]>).map(([k, l]) => (
+              <button key={k} type="button" onClick={() => setPWhen(k)} className={chip(pWhen === k)}>{l} {pOrders ? cnt(k) : ''}</button>
+            ))}
+            <span className={chip(pWhen === 'range') + ' flex items-center gap-1'}>📅
+              <input type="date" aria-label="From" className="w-[118px] bg-transparent text-[11px]" value={pFrom} onChange={(e) => { setPFrom(e.target.value); if (!pTo || pTo < e.target.value) setPTo(e.target.value); setPWhen('range'); }} />–
+              <input type="date" aria-label="To" className="w-[118px] bg-transparent text-[11px]" value={pTo} onChange={(e) => { setPTo(e.target.value); if (!pFrom) setPFrom(e.target.value); setPWhen('range'); }} />
+            </span>
+            <span className="ml-auto flex flex-wrap gap-1.5">
+              <button type="button" disabled={!pick.length} onClick={() => { const e = printOrders(kind, pick, ps, store); setMsg(e || ''); }} className="bg-rose-600 px-3 py-1.5 text-[12px] font-extrabold text-white disabled:opacity-40" data-testid="print-orders-now">
+                🖨 PRINT {pick.length} · {kind === 'both' ? 'INVOICE + STICKER' : kind.toUpperCase()}
+              </button>
+              <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('rose-store-tab', { detail: 'orders' }))} className="border border-white/20 px-3 py-1.5 text-[11px] font-extrabold text-slate-300">OPEN ORDERS ›</button>
+            </span>
           </div>
-        )}
-        <select className={input} value={ps.inv} onChange={(e) => setPs({ ...ps, inv: e.target.value })}>
-          {INVOICE_SIZES.map((s) => <option key={s[0]} value={s[0]}>Invoice: {s[1]}</option>)}
-        </select>
-        <input className={input} value={ps.sender || ''} onChange={(e) => setPs({ ...ps, sender: e.target.value })} placeholder="Company name on the sticker" />
-        <input className={input} value={ps.phone || ''} onChange={(e) => setPs({ ...ps, phone: e.target.value })} placeholder="Sender phone" />
-        <input className={input} value={ps.note || ''} onChange={(e) => setPs({ ...ps, note: e.target.value })} placeholder="Bottom note" />
-        <div className="grid grid-cols-2 gap-1 text-[12px] text-slate-300">
-          {([['logo', 'Logo'], ['cod', 'COD amount'], ['items', 'Product name'], ['bar', 'Barcode'], ['photos', 'Product photos on invoice']] as Array<[keyof PrintSettings, string]>).map(([k, l]) => (
-            <label key={k} className="flex items-center gap-2"><input type="checkbox" checked={ps[k] !== false} onChange={(e) => setPs({ ...ps, [k]: e.target.checked })} /> {l}</label>
+          <p className="text-[10.5px] text-slate-400">What prints follows the tab below: {view === 'invoice' ? 'INVOICE' : 'STICKER'}{both ? ` + ${other.slice(3)}` : ''}. ORDERS › PRINT uses these same sizes.</p>
+        </div>
+        <div className="grid grid-cols-2 gap-1.5">
+          {([['invoice', `🧾 INVOICE · ${invoiceDims(ps.inv)[2]}`], ['sticker', `🏷️ STICKER · ${w}×${h}`]] as Array<['invoice' | 'sticker', string]>).map(([k, l]) => (
+            <button key={k} type="button" onClick={() => setView(k)} className={`h-10 border text-[12px] font-extrabold ${view === k ? 'border-teal-600 bg-teal-600 text-white' : 'border-white/20 text-slate-300'}`} data-testid={`print-tab-${k}`}>{l}</button>
           ))}
         </div>
-        <input className={input} value={ps.terms || ''} onChange={(e) => setPs({ ...ps, terms: e.target.value })} placeholder="Invoice terms (e.g. 7-day return with this invoice)" />
-        <p className="text-[10.5px] text-slate-400">Your logo, name, WhatsApp, bKash number, emails and address come on the invoice and sticker by themselves (HOMEPAGE & DESIGN, MY DETAILS). Best sticker: 100 × 70 mm.</p>
-        <style>{PRINT_CSS}</style>
-        <p className="text-[11px] font-bold tracking-wider text-slate-300">INVOICE PREVIEW · {invoiceDims(ps.inv)[2]}</p>
-        <div dangerouslySetInnerHTML={{ __html: invoicePreviewHTML(sample, ps, store, 280) }} />
-        <p className="text-[10.5px] text-slate-400">{invoiceDims(ps.inv)[1] ? `Prints on ${invoiceDims(ps.inv)[2]} paper. If the print window shows another paper (Letter), change Paper size to ${(ps.inv || 'a4').toUpperCase()}.` : 'For a POS roll printer. The paper length fits the items by itself.'}</p>
-        <button type="button" className={btn + ' w-full bg-white/10'} onClick={() => { const e = printOrders('invoice', [sample], ps, store); if (e) setMsg(e); }}>TEST PRINT 1 INVOICE</button>
-        <p className="text-[11px] font-bold tracking-wider text-slate-300">STICKER PREVIEW</p>
-        <div className="overflow-hidden rounded-lg bg-slate-200 p-2" style={{ height: Math.round(h * 3.78 * scale + 16) }}>
-          <div style={{ transform: `scale(${scale})`, transformOrigin: '0 0' }} dangerouslySetInnerHTML={{ __html: stickerHTML(sample, ps, store) }} />
+        <div className="grid gap-2 lg:grid-cols-2">
+          <div className={box + ' space-y-2'}>
+            <p className="text-[10px] font-extrabold tracking-wider text-slate-400">SIZE</p>
+            <div className="flex flex-wrap gap-1.5">
+              {view === 'invoice'
+                ? INVOICE_SIZES.map(([k, l]) => <button key={k} type="button" onClick={() => setPs({ ...ps, inv: k })} className={chip(ps.inv === k)}>{l.split(' · ')[0].replace('POS roll ', 'POS ')}</button>)
+                : STICKER_SIZES.map(([k, l]) => <button key={k} type="button" onClick={() => setPs({ ...ps, stk: k })} className={chip(ps.stk === k)}>{k === 'custom' ? 'Custom' : l.split(' mm')[0].replace(/ /g, '')}{k === '100x70' ? ' ★' : ''}</button>)}
+            </div>
+            {view === 'sticker' && ps.stk === 'custom' && (
+              <div className="grid grid-cols-2 gap-1.5">
+                <input className={input + ' h-9 py-1.5'} inputMode="numeric" value={ps.cw || ''} onChange={(e) => setPs({ ...ps, cw: Number(e.target.value.replace(/\D/g, '')) })} placeholder="Width mm" />
+                <input className={input + ' h-9 py-1.5'} inputMode="numeric" value={ps.ch || ''} onChange={(e) => setPs({ ...ps, ch: Number(e.target.value.replace(/\D/g, '')) })} placeholder="Height mm" />
+              </div>
+            )}
+            <p className="text-[10px] font-extrabold tracking-wider text-slate-400">ON THE PAPER</p>
+            {view === 'sticker' ? (
+              <div className="grid grid-cols-2 gap-1.5">
+                <input className={input + ' h-9 py-1.5'} value={ps.sender || ''} onChange={(e) => setPs({ ...ps, sender: e.target.value })} placeholder="Company name" />
+                <input className={input + ' h-9 py-1.5'} value={ps.phone || ''} onChange={(e) => setPs({ ...ps, phone: e.target.value })} placeholder="Sender phone" />
+                <input className={input + ' col-span-2 h-9 py-1.5'} value={ps.note || ''} onChange={(e) => setPs({ ...ps, note: e.target.value })} placeholder="Bottom note (Handle with care)" />
+              </div>
+            ) : (
+              <input className={input + ' h-9 py-1.5'} value={ps.terms || ''} onChange={(e) => setPs({ ...ps, terms: e.target.value })} placeholder="Invoice terms (e.g. 7-day return with this invoice)" />
+            )}
+            <div className="flex flex-wrap gap-1.5">
+              {((view === 'sticker' ? [['logo', 'Logo'], ['cod', 'COD amount'], ['items', 'Product name'], ['bar', 'Barcode']] : [['logo', 'Logo'], ['photos', 'Product photos']]) as Array<[keyof PrintSettings, string]>).map(([k, l]) => (
+                <button key={k} type="button" onClick={() => setPs({ ...ps, [k]: ps[k] === false })} className={tgl(ps[k] !== false)}>{ps[k] !== false ? '✓ ' : ''}{l}</button>
+              ))}
+            </div>
+            <button type="button" onClick={() => setBoth(!both)} className={`flex w-full items-center gap-2 border px-2.5 py-2 text-left text-[12px] font-bold ${both ? 'border-rose-600 bg-rose-500/10 text-rose-600' : 'border-dashed border-white/25 text-slate-300'}`} data-testid="print-both">
+              <span className={`grid h-4 w-4 place-items-center border-2 border-rose-500 text-[10px] ${both ? 'bg-rose-600 text-white' : ''}`}>{both ? '✓' : ''}</span>
+              + {other} too — print both together
+            </button>
+            <p className="text-[10px] text-slate-400">Your logo, name, WhatsApp, bKash number and address come on the paper by themselves (HOMEPAGE & DESIGN, MY DETAILS).</p>
+          </div>
+          <div className={box + ' space-y-2'}>
+            <style>{PRINT_CSS}</style>
+            {view === 'invoice' ? (
+              <>
+                <p className="text-[10px] font-extrabold tracking-wider text-slate-400">INVOICE PREVIEW · {invoiceDims(ps.inv)[2]}</p>
+                <div dangerouslySetInnerHTML={{ __html: invoicePreviewHTML(sample, ps, store, 280) }} />
+                <p className="text-[10px] text-slate-400">{invoiceDims(ps.inv)[1] ? `Prints on ${invoiceDims(ps.inv)[2]} paper. If the print window shows Letter, change Paper size to ${(ps.inv || 'a4').toUpperCase()}.` : 'For a POS roll printer. The paper length fits the items by itself.'}</p>
+              </>
+            ) : (
+              <>
+                <p className="text-[10px] font-extrabold tracking-wider text-slate-400">STICKER PREVIEW · {w}×{h} mm</p>
+                <div className="overflow-hidden bg-slate-200 p-2" style={{ height: Math.round(h * 3.78 * scale + 16) }}>
+                  <div style={{ transform: `scale(${scale})`, transformOrigin: '0 0' }} dangerouslySetInnerHTML={{ __html: stickerHTML(sample, ps, store) }} />
+                </div>
+              </>
+            )}
+            <button type="button" className={btn + ' w-full bg-white/10'} onClick={() => { const e = printOrders(kind, [sample], ps, store); if (e) setMsg(e); }}>TEST PRINT 1 · {kind === 'both' ? 'INVOICE + STICKER' : kind.toUpperCase()}</button>
+          </div>
         </div>
-        <button type="button" className={btn + ' w-full bg-white/10'} onClick={() => { const e = printOrders('sticker', [sample], ps, store); if (e) setMsg(e); }}>TEST PRINT 1 STICKER</button>
-      </div>
-      )}
+        </>
+        );
+      })()}
       <button type="button" className={btn + ' w-full'} onClick={() => void saveStore()}>SAVE</button>
       {msg && <p className="px-1 text-[12px] text-teal-200">{msg}</p>}
     </div>
