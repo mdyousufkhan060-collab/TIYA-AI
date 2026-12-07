@@ -767,3 +767,5 @@ Each feature lives in its own file, so changing one never breaks another.
   shop reply under the review, small SHOW/HIDE · ✎ REPLY · DELETE. Same data/rules.
 - OFFERS: banner tiles (4 on PC, 2 on phone) + dashed UPLOAD tile; offer products as a table (picture · name -% · OFFER PRICE ·
   OLD PRICE · SAVE) with column names. Demo admin: full picture links + 8 sample reviews.
+- Dec 7 2026 23:03 (owner OK, products_mockup): PRODUCTS — title + small ADD PRODUCT, 4 small number cards in one row, search +
+  filters in one row, products as a table (picture · name · STOCK · PRICE · ON · EDIT · 🗑; phone: compact rows). LOCKED.

@@ -44,7 +44,7 @@ import { DomainAccess } from './DomainAccess';
 import { AddOrderForm } from './AddOrderForm';
 import { AddOrderPicker } from './AddOrderPicker';
 import { EditQty, EditPricing, CustomerContact, DeliveryZone, CourierNote, useShopProducts, toLine, recalcPromo, type EItem } from './OrderEditExtras';
-import { OrdersBoard, useProductPics, imgUrl, type BoardOrder } from './OrdersBoard';
+import { OrdersBoard, useProductPics, type BoardOrder } from './OrdersBoard';
 import { OrderShieldTab } from './OrderShieldTab';
 import { CategoryEditor } from './CategoryEditor';
 import { AddCustomerForm, type CustRow } from './AddCustomerForm';
@@ -2992,7 +2992,7 @@ const CategoriesTab: React.FC<{ store: Store }> = ({ store }) => {
 // ---------------------------------------------------------------- products
 type Seo = { title?: string; description?: string; slug?: string; tags?: string[]; alt?: string; catalog?: boolean; brand?: string; condition?: string; ptype?: string; catalog_image?: string };
 const emptyProd = (): Partial<Prod> => ({ name: '', price: 0, old_price: null, stock: 10, emoji: '📦', description: '', images: [], options_label: 'Size', options: [], rx: false, active: true, category_id: null, short_description: '', specs: {}, sku: '', seo: {} });
-const imgUrl = (u: string, w: number) => (u.startsWith('http') ? u : `https://images.unsplash.com/${u}?w=${w}&q=60&auto=format&fit=crop`);
+const imgUrl = (u?: string | null, w = 240) => (!u ? '' : /^(https?:|data:|\/)/.test(u) ? u : `https://images.unsplash.com/${u}?w=${w}&q=60&auto=format&fit=crop`);
 const stockOf = (p: Partial<Prod>) => (Number(p.stock) <= 0 ? 'out' : Number(p.stock) <= 5 ? 'low' : 'in');
 const STOCK_CHIP: Record<string, [string, string]> = {
   in: ['In stock', 'bg-emerald-500/15 text-emerald-300'],
@@ -3455,62 +3455,78 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
           </button>
         </div>
       )}
-      {canEdit ? (
-        <button type="button" onClick={() => { setMsg(''); setEdit({ ...emptyProd(), options_label: optOf(kind).labels[0] }); }} className={btn + ' w-full'}>
-          <Plus className="h-4 w-4" /> ADD PRODUCT
-        </button>
-      ) : (
-        <p className="px-1 text-[11.5px] font-bold text-amber-300">View only · prices and stock to tell customers</p>
-      )}
-      <div className="grid grid-cols-2 gap-2">
-        {stats.map(([l, n, c]) => (
-          <div key={l} className="rounded-xl border border-white/[0.08] bg-[#11151E] px-3 py-2">
-            <p className="text-[10px] font-bold tracking-wider text-slate-400">{l}</p>
-            <p className={`text-[20px] font-bold ${c}`}>{n}</p>
+      {/* Dec 7 2026 23:03 (owner OK, products_mockup): international look — title + small ADD on one line, 4 small number
+          cards in one row, search + filters in one row, products as a table (picture · name · STOCK · PRICE · ON · EDIT). LOCKED. */}
+      <div className="flex items-center gap-2">
+        <p className="flex-1 px-1 text-[17px] font-extrabold text-white">Products</p>
+        {canEdit ? (
+          <button type="button" onClick={() => { setMsg(''); setEdit({ ...emptyProd(), options_label: optOf(kind).labels[0] }); }} className="flex h-9 items-center gap-1 bg-teal-700 px-3 text-[12px] font-extrabold text-white" data-testid="product-add">
+            <Plus className="h-4 w-4" /> ADD PRODUCT
+          </button>
+        ) : (
+          <p className="text-[11.5px] font-bold text-amber-300">View only</p>
+        )}
+      </div>
+      <div className="grid grid-cols-4 gap-1.5">
+        {stats.map(([l, n], i) => (
+          <div key={l} className="odc px-2 py-1" style={{ ['--c' as string]: ['#2563eb', '#059669', '#e11d48', '#d97706'][i] } as React.CSSProperties}>
+            <p className="odl truncate text-[9.5px] font-extrabold tracking-wider">{l.replace('TOTAL PRODUCTS', 'TOTAL')}</p>
+            <p className="text-[17px] font-extrabold leading-tight">{n}</p>
           </div>
         ))}
       </div>
-      <input className={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name, SKU…" />
-      <div className="grid grid-cols-2 gap-2">
-        <select className={input} value={fCat} onChange={(e) => setFCat(e.target.value)}>
+      <div className="flex flex-wrap gap-1.5">
+        <input className={input + ' h-9 min-w-[160px] flex-1 py-1.5'} value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 Search by name, SKU…" />
+        <select className={input + ' h-9 w-auto py-1.5'} value={fCat} onChange={(e) => setFCat(e.target.value)}>
           <option value="">All category</option>
           {cats.map((c) => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
           <option value="none">No category</option>
         </select>
-        <select className={input} value={fSt} onChange={(e) => setFSt(e.target.value)}>
+        <select className={input + ' h-9 w-auto py-1.5'} value={fSt} onChange={(e) => setFSt(e.target.value)}>
           <option value="">All status</option>
           <option value="in">In stock</option><option value="low">Low stock</option><option value="out">Out of stock</option>
           <option value="active">Shown in store</option><option value="hidden">Hidden</option>
         </select>
       </div>
-      <p className="px-1 text-[11px] text-slate-400">{prods.length} / {limit > 10000 ? 'unlimited' : limit} products{shown.length !== prods.length ? ` · showing ${shown.length}` : ''}. Tip: tell ROSE "add a product" by voice (coming next).</p>
       {msg && <p className="px-1 text-[12px] text-teal-200">{msg}</p>}
-      {shown.map((p) => {
-        const [lbl, cls] = STOCK_CHIP[stockOf(p)];
-        return (
-          <div key={p.id} className={box + ' flex items-center gap-2.5'}>
-            <button type="button" onClick={() => { if (!canEdit) return; setMsg(''); setEdit(p); }} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
-              {p.images?.[0] ? <img src={imgUrl(p.images[0], 120)} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" /> : <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-white/5 text-2xl">{p.emoji}</span>}
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[13px] font-semibold text-white">{p.name}</p>
-                <p className="truncate text-[10.5px] text-slate-500">{p.sku ? `SKU ${p.sku} · ` : ''}{catName(p.category_id)}{(p.options || []).length ? ` · ${(p.options || []).slice(0, 5).join(' ')}` : ''}{Number(p.weight_kg) > 0 ? ` · ⚖️ ${kgText(Number(p.weight_kg))}` : ''}</p>
-                <div className="mt-1 flex items-center gap-2">
-                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${cls}`}>{lbl} · {p.stock}</span>
-                  <span className="text-[12.5px] font-bold text-white">{tk(Number(p.price))}</span>
-                  {p.old_price ? <s className="text-[10.5px] text-slate-500">{tk(Number(p.old_price))}</s> : null}
-                </div>
-              </div>
-            </button>
-            <div className="flex shrink-0 flex-col items-end gap-3">
-              <button type="button" role="switch" aria-checked={p.active} aria-label={p.active ? 'Shown in store' : 'Hidden'} disabled={!canEdit} onClick={() => void toggleActive(p)} className={`relative h-5 w-9 rounded-full transition ${p.active ? 'bg-emerald-500' : 'bg-white/15'}`}>
-                <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${p.active ? 'left-[18px]' : 'left-0.5'}`} />
-              </button>
-              {/* Dec 1 11:53 AM (owner): ON/OFF on top, EDIT and DELETE lower and far apart (EditDelete.tsx) */}
-              <EditDelete onEdit={canEdit ? () => { setMsg(''); setEdit(p); } : undefined} onDelete={canDelete ? () => void remove(p) : undefined} />
-            </div>
+      <div className={box + ' !p-0'} data-testid="products-table">
+        {shown.length > 0 && (
+          <div className="hidden grid-cols-[48px_1fr_110px_90px_44px_130px] gap-3 border-b border-white/[0.08] px-3 py-1.5 text-[9.5px] font-extrabold tracking-wider text-slate-400 lg:grid">
+            <span /><span>PRODUCT</span><span>STOCK</span><span>PRICE</span><span>ON</span><span />
           </div>
-        );
-      })}
+        )}
+        {shown.map((p) => {
+          const [lbl, cls] = STOCK_CHIP[stockOf(p)];
+          const pic = imgUrl(p.images?.[0], 120);
+          return (
+            <div key={p.id} className="grid grid-cols-[44px_1fr_auto] items-center gap-2.5 border-b border-white/[0.06] px-3 py-2 last:border-b-0 lg:grid-cols-[48px_1fr_110px_90px_44px_130px] lg:gap-3">
+              <button type="button" onClick={() => { if (!canEdit) return; setMsg(''); setEdit(p); }} className="contents text-left">
+                {pic ? <img src={pic} alt="" className="h-11 w-11 bg-white/10 object-cover lg:h-12 lg:w-12" /> : <span className="grid h-11 w-11 place-items-center bg-white/5 text-2xl lg:h-12 lg:w-12">{p.emoji}</span>}
+                <span className="min-w-0">
+                  <span className="block truncate text-[13px] font-bold text-white">{p.name}</span>
+                  <span className="block truncate text-[10.5px] text-slate-500">{p.sku ? `SKU ${p.sku} · ` : ''}{catName(p.category_id)}{(p.options || []).length ? ` · ${(p.options || []).slice(0, 5).join(' ')}` : ''}{Number(p.weight_kg) > 0 ? ` · ${kgText(Number(p.weight_kg))}` : ''}</span>
+                  <span className="mt-0.5 flex items-center gap-1.5 lg:hidden">
+                    <span className={`rounded-full px-1.5 py-px text-[9.5px] font-bold ${cls}`}>{lbl} · {p.stock}</span>
+                    <b className="text-[12px] text-white">{tk(Number(p.price))}</b>{p.old_price ? <s className="text-[10px] text-slate-500">{tk(Number(p.old_price))}</s> : null}
+                  </span>
+                </span>
+              </button>
+              <span className="hidden lg:block"><span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${cls}`}>{lbl} · {p.stock}</span></span>
+              <span className="hidden lg:block"><b className="block text-[13px] text-white">{tk(Number(p.price))}</b>{p.old_price ? <s className="text-[10.5px] text-slate-500">{tk(Number(p.old_price))}</s> : null}</span>
+              <span className="flex items-center gap-2 lg:contents">
+                <button type="button" role="switch" aria-checked={p.active} aria-label={p.active ? 'Shown in store' : 'Hidden'} disabled={!canEdit} onClick={() => void toggleActive(p)} className={`relative h-5 w-9 shrink-0 rounded-full transition ${p.active ? 'bg-emerald-500' : 'bg-slate-400/40'}`}>
+                  <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${p.active ? 'left-[18px]' : 'left-0.5'}`} />
+                </button>
+                <span className="flex justify-end gap-1">
+                  {canEdit && <button type="button" onClick={() => { setMsg(''); setEdit(p); }} className="border border-white/20 px-2 py-1 text-[10.5px] font-extrabold text-slate-200" data-testid="product-edit">✎<span className="hidden lg:inline"> EDIT</span></button>}
+                  {canDelete && <button type="button" onClick={() => void remove(p)} className="border border-rose-300 px-2 py-1 text-[10.5px] font-extrabold text-rose-500" aria-label="Delete product">🗑</button>}
+                </span>
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      <p className="px-1 text-[10.5px] text-slate-400">{prods.length} / {limit > 10000 ? 'unlimited' : limit} products{shown.length !== prods.length ? ` · showing ${shown.length}` : ''}.</p>
       {prods.length > 0 && (
         <div className={box + ' space-y-1'}>
           <p className="text-[10.5px] font-bold tracking-wider text-slate-300">META CATALOG LINK · FACEBOOK / INSTAGRAM SHOP</p>
