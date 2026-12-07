@@ -336,7 +336,12 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
         continue;
       }
       const view = `WINDOW: ${scr.result?.title || ''}\n` + els.map((e) => `[${e.i}] ${e.type} "${e.name}"${e.value ? ' =' + e.value : ''}`).join('\n');
-      const a = parse(await think(SYS, `JOB: ${task}\nCONFIRMED: ${yes ? 'yes' : 'no'}\n${/সেভ|save|ফাইল|file|লিখে রাখ|নোট/i.test(task) && lastReply() ? `ROSE'S LAST REPLY:\n${lastReply().slice(0, 6000)}\n` : ''}DONE SO FAR:\n${done.join('\n') || '(nothing)'}\n\n${view}`));
+      const ask = `JOB: ${task}\nCONFIRMED: ${yes ? 'yes' : 'no'}\n${/সেভ|save|ফাইল|file|লিখে রাখ|নোট/i.test(task) && lastReply() ? `ROSE'S LAST REPLY:\n${lastReply().slice(0, 6000)}\n` : ''}DONE SO FAR:\n${done.join('\n') || '(nothing)'}\n\n${view}`;
+      // Dec 7 2026 (owner test): an empty or broken answer gets one more try with more room before ROSE says she is stuck
+      let a = parse(await think(SYS, ask));
+      if (!a || !a.do) a = parse(await think(SYS, ask, 800));
+      // the last step worked and nothing more came: the job is done (e.g. text put on the clipboard)
+      if ((!a || !a.do) && done.length && / → (done|ঠিক|✓|ok)/i.test(done[done.length - 1])) return { ok: true, steps: done, result: 'কাজ শেষ', instruction: 'Say the result in one short Bengali line.' };
       if (!a || !a.do) return { ok: false, steps: done, instruction: 'Say in one short Bengali line that ROSE got stuck on the PC.' };
       if (a.do === 'done') { okDone = true; return { ok: true, steps: done, result: a.say || 'কাজ শেষ', instruction: 'Say the result in one short Bengali line.' }; }
       if (a.do === 'stop') return { ok: false, steps: done, result: a.say, instruction: 'Say this in one short Bengali line.' };

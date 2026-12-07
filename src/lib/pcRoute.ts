@@ -179,6 +179,18 @@ async function routePcInner(message: string): Promise<string | null> {
       if (f.needs_yes) { pending = { cmd: m, single: false, at: Date.now(), file: true }; return f.question || 'আগের ফাইলটা বদলে দেব?'; }
       return f.ok ? `${f.result} ✅` : `পিসিতে কাজটা হয়নি: ${f.result || 'আবার বলুন'}`;
     }
+    // Dec 7 2026 (owner test): the clipboard the fast way — one step, no screen reading
+    const clipText = (m.match(/[:：]\s*([\s\S]+)$/) || m.match(/["“'‘]([^"”'’]+)["”'’]/) || [])[1];
+    if (/ক্লিপবোর্ড|clipboard|কপি কর/i.test(m) && clipText && !/পড়|পড়|দেখাও|read/i.test(m.replace(clipText, ''))) {
+      const r = await pcStep('set_clipboard', { text: clipText.trim() });
+      return r?.status === 'done' ? `পিসির ক্লিপবোর্ডে রেখেছি: "${clipText.trim().slice(0, 80)}" — এখন যেকোনো জায়গায় Ctrl+V দিলে বসবে ✅` : `পিসিতে কাজটা হয়নি: ${r?.text || 'আবার বলুন'}`;
+    }
+    if (/(কপি করা|ক্লিপবোর্ড|clipboard|copied).{0,30}(পড়|পড়|দেখাও|কী আছে|কি আছে|বলো|read|show)/i.test(m)) {
+      const r = await pcStep('get_clipboard', {});
+      const t = String(r?.result?.text || '').trim();
+      if (r?.status !== 'done') return /unknown|জানে না/i.test(String(r?.text || '')) ? 'এই কাজটা পিসির ROSE-এর নতুন আপডেট (Microsoft Store, 1.7.0.0) এলে চালু হবে।' : `পিসিতে কাজটা হয়নি: ${r?.text || 'আবার বলুন'}`;
+      return t ? `পিসিতে কপি করা লেখা: "${t.slice(0, 600)}" ✅` : 'পিসির ক্লিপবোর্ডে এখন কোনো লেখা নেই।';
+    }
     // Dec 3 2026 (owner): a file / folder job ("ডকুমেন্টস ফোল্ডারে ফাইল বানাও") goes to the agent, not "open the folder"
     const FILE_JOB = /ফাইল|file|সেভ|save|বানাও|তৈরি|create|লিখে রাখ/i;
     const single = LOOK_JOB.test(m) ? null : (PLAY_NAMED.test(m) && !/পরের|আগের|next|previous/i.test(m)) || FILE_JOB.test(m) ? null : parsePcCommand(m);
