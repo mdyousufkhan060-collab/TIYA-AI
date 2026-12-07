@@ -409,6 +409,39 @@ export const PhoneControlPage: React.FC<PhoneControlPageProps> = ({
     setNotice('Phone control works in the ROSE Android app.');
   };
 
+  // Dec 7 2026 14:46 (owner OK, Play review: "after ALLOW it can't be turned off"): an app can never switch its own
+  // permission off — Android allows that only in its Settings. Tapping ✓ ON opens the exact Settings page for it. LOCKED.
+  const handleTurnOff = async (id: PermissionItemId, label: string) => {
+    setNotice('');
+    if (!hasNativeBridge || !window.TiyaNative) {
+      setNotice(`${label} বন্ধ করতে ব্রাউজারের ঠিকানার ঘরের বাঁয়ে 🔒 চিহ্ন চাপুন › Permissions।`);
+      return;
+    }
+    if (id === 'phone_calls' || id === 'sms') {
+      setNotice(id === 'sms'
+        ? 'SMS-এর জন্য ROSE কোনো অনুমতি নেয় না: শুধু Messages খুলে লেখা তৈরি রাখে, পাঠান আপনি। বন্ধ করার কিছু নেই।'
+        : 'কলের জন্য ROSE কোনো অনুমতি নেয় না: শুধু ডায়ালার খোলে, কল দেন আপনি। বন্ধ করার কিছু নেই।');
+      return;
+    }
+    const run = async (action: object) => {
+      const raw = await window.TiyaNative!.run(JSON.stringify(action));
+      return (typeof raw === 'string' ? JSON.parse(raw) : raw) as { success?: boolean; via?: string; message?: string } | null;
+    };
+    try {
+      if (id === 'microphone' || id === 'camera' || id === 'contacts') {
+        const r = await run({ action: 'open_app_info' });
+        if (r?.via === 'unsupported' || /নেই|not (yet )?(supported|available)/i.test(String(r?.message || ''))) {
+          setNotice(`ফোনের Settings › Apps › ROSE › Permissions › ${label} › Don't allow।`);
+        } else setNotice(`ROSE-এর App info খুলেছে: Permissions › ${label} › Don't allow চাপুন, তারপর ফিরে আসুন।`);
+        return;
+      }
+      await run({ action: 'request_permission', permission: id }); // opens that permission's own Settings page
+      setNotice(`${label}-এর সেটিং খুলেছে: ROSE বন্ধ করে ফিরে আসুন।`);
+    } catch {
+      setNotice(`ফোনের Settings থেকে ROSE-এর ${label} বন্ধ করুন।`);
+    }
+  };
+
   const getPermissionStatus = (id: PermissionItemId): { text: string; allowed: boolean } => {
     // ROSE Android app: the phone's own answer for the microphone and camera (the web view always says "prompt")
     if ((id === 'camera' || id === 'microphone') && hasNativeBridge && nativeStatuses[id]) {
@@ -548,7 +581,15 @@ export const PhoneControlPage: React.FC<PhoneControlPageProps> = ({
                       <p className="perm-w truncate text-[11px]">{perm.why}</p>
                     </div>
                     {status.allowed ? (
-                      <span className="perm-ok flex h-7 shrink-0 items-center gap-1 rounded-md px-2.5 text-[10.5px] font-extrabold tracking-wide">✓ ALLOWED</span>
+                      <button
+                        type="button"
+                        onClick={() => handleTurnOff(perm.id, perm.label)}
+                        className="flex shrink-0 flex-col items-center gap-0.5 active:scale-[0.98]"
+                        aria-label={`${perm.label} is on, tap to turn off`}
+                      >
+                        <span className="perm-ok flex h-7 items-center gap-1 rounded-md px-2.5 text-[10.5px] font-extrabold tracking-wide">✓ ON</span>
+                        <span className="text-[9.5px] text-slate-400">tap to turn off</span>
+                      </button>
                     ) : (
                       <button
                         type="button"

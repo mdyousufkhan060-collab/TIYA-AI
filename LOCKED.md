@@ -707,3 +707,6 @@ Each feature lives in its own file, so changing one never breaks another.
 ## Dec 7 2026 14:35 — PC "come back" (LOCKED)
 - pcRoute BACK and pcWake MEDIA_ORDER also hear "বেকা/ব্যাকা আসো" and "হোম পেজে আসো" (ROSE's home; "ইউটিউবের হোম পেজে যাও" is not).
 - pcBubble.pcBack: if ROSE's window did not get the focus in 0.5 s (Windows focus lock), minimize then restore it so it comes in front.
+
+## Dec 7 2026 14:50 — PHONE CONTROL: turn a permission off (LOCKED)
+- AboutLookPhonePages.tsx: an allowed bar shows "✓ ON · tap to turn off". Tap → ROSE Access / Notification access / Display over apps / Battery open their own Android Settings page (request_permission); Microphone / Camera / Contacts open ROSE's App info (open_app_info, ROSE 38+) → Permissions; Phone calls / SMS take no permission (a note says so). Status refreshes on return. Works with ROSE 38 — no new APK needed.
