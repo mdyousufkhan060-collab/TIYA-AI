@@ -727,3 +727,7 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## Dec 7 2026 16:50 — Page video posting/schedule OFF (LOCKED)
 - pageSchedule.ts PAGE_POSTING_OFF: any "ভিডিও পোস্ট/সিডিউল/আপলোড দাও" answers that ROSE posting is off; he posts himself; ROSE can run an ad on the video (paused, after YES). pageScheduleGuide.ts says the same. Turn on again only when the owner asks.
+
+## Dec 7 2026 17:00 — NEW VIDEO AD on a Page video (LOCKED, owner OK mockup "rose_new_video_ad_page_video_mockup")
+- NewVideoAd.tsx: GALLERY / COMPUTER removed; a list of videos already posted on the connected Page (page_videos, read from Facebook, nothing stored), newest pre-selected; page picker when there are several. Link / ZAYAN text hidden for a post ad. Voice "একটা অ্যাড চালাও" now picks the Page's newest video.
+- fb-ad-create (deployed v3): page_videos; plan.post_id → creative object_story_id; ENGAGEMENT / THRUPLAY / ON_VIDEO; default 1 USD (130 Tk) a day; all PAUSED; ad_start only with YES.

@@ -6,6 +6,9 @@
  * starts ONLY after his YES to the plan and total. Payment / phone number are never touched: ROSE shows the link and the
  * exact box. His other ads are never changed. Voice: "একটা অ্যাড চালাও" (adVoice.ts). Own file; used by MetaAdsBox.tsx.
  */
+// Dec 7 2026 16:54 (owner OK, mockup "rose_new_video_ad_page_video_mockup"): the GALLERY / COMPUTER buttons are gone. The ad
+// is made on a video ALREADY POSTED on his Facebook Page (list read from Facebook, nothing stored), 1 USD a day by default,
+// built PAUSED, started only after his YES. LOCKED.
 import React, { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { pcStep } from '../../lib/pcAgent';
@@ -19,7 +22,8 @@ type Plan = {
 };
 type Fix = { message?: string; fix_url?: string; fix_step?: string };
 type PcFile = { name: string; path: string; size: number; at: number };
-type Vid = { kind: 'file'; file: File; url: string } | { kind: 'pc'; f: PcFile };
+type PageVid = { post_id: string; text: string; at: string; link: string; picture: string };
+type Vid = { kind: 'file'; file: File; url: string } | { kind: 'pc'; f: PcFile } | { kind: 'post'; p: PageVid };
 
 const VIDEO = /\.(mp4|mov|m4v|avi|mkv|webm|3gp)$/i;
 const call = async (body: Record<string, unknown>) => {
@@ -53,6 +57,25 @@ export const NewVideoAd: React.FC<{ input: string; btn: string; link: string }> 
   const [msg, setMsg] = useState('');
   const [ask, setAsk] = useState(false);
   const pick = useRef<HTMLInputElement>(null);
+  const [pageVids, setPageVids] = useState<PageVid[] | null>(null);
+  const [pages, setPages] = useState<Array<{ page_id: string; name: string }>>([]);
+  const [pageId, setPageId] = useState('');
+  const [pageName, setPageName] = useState('');
+
+  /** his Page's posted videos, newest first (read from Facebook; nothing is stored) */
+  const loadPageVids = async (pid = '', name = ''): Promise<void> => {
+    setMsg('পেজের ভিডিও দেখছি…');
+    const r = await call({ action: 'page_videos', page_id: pid || undefined });
+    if (!r?.ok) { setMsg(r?.message || 'পেজের ভিডিও পাওয়া গেল না।'); setFix(r?.fix_step ? r : null); setPageVids([]); return; }
+    setPages(r.pages || []); setPageId(r.page?.id || ''); setPageName(r.page?.name || '');
+    const list = (r.videos || []) as PageVid[];
+    setPageVids(list);
+    if (!list.length) { setMsg('এই পেজে এখনো কোনো ভিডিও পোস্ট নেই। আগে Facebook-এ পেজে ভিডিওটা ছাড়ুন, তারপর এখানে আসবে।'); setVid(null); return; }
+    const hit = name ? list.find((v) => v.text.toLowerCase().includes(name.toLowerCase())) : null;
+    setVid({ kind: 'post', p: hit || list[0] }); setAsk(false); setMsg('');
+  };
+  useEffect(() => { if (open && pageVids === null) void loadPageVids(); // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   useEffect(() => setLink((l) => l || defLink), [defLink]);
 
@@ -104,10 +127,7 @@ export const NewVideoAd: React.FC<{ input: string; btn: string; link: string }> 
       if (bm) setBudget(bm[1]);
       const dm = w.match(/(\d+)\s*(?:দিন|days?)(?!\S*\s*(?:ডলার|টাকা|\$))/i);
       if (dm && !/দিনে\s*$/.test(w.slice(0, (dm.index || 0) + dm[0].length).replace(/\d+\s*$/, ''))) setDays(dm[1]);
-      const onPc = Boolean((window as unknown as { __TAURI__?: unknown }).__TAURI__) || /Windows NT/.test(navigator.userAgent);
-      if (a.from === 'pc' || (a.from !== 'phone' && onPc)) void findOnPc(a.name);
-      else if (inAndroidApp()) void findOnPhone(a.name);
-      else setMsg('Gallery চাপুন, ভিডিওটা বাছুন। (পিসির ভিডিও হলে Computer চাপুন।)');
+      void loadPageVids('', a.name); // Dec 7 2026: only a video already posted on his Page
       setTimeout(() => document.querySelector('[data-testid="new-video-ad"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
     };
     go(takeAdAsk());
@@ -130,7 +150,7 @@ export const NewVideoAd: React.FC<{ input: string; btn: string; link: string }> 
     setState('plan'); setMsg('ZAYAN লেখা লিখছে, ROSE অ্যাকাউন্ট দেখছে…'); setFix(null);
     // Dec 6 2026 (test): ZAYAN guessed "skin care" for ROSE's own ad → tell it what ROSE is when the ad goes to myrosebd.com
     const aboutRose = /\/\/(www\.)?myrosebd\.com\/?$/.test(link) ? 'Product: ROSE AI — a Bangladeshi AI assistant app (voice + chat in Bangla) for Personal, Student and Business users; businesses get their own online shop, orders, courier and Facebook help. Free to start at myrosebd.com. ' : '';
-    const r = await call({ action: 'ad_plan', link, budget: Number(budget) || undefined, days: Number(days) || 5, start, brief: aboutRose + brief, page_id: plan?.page.id, text: plan?.text, headline: plan?.headline });
+    const r = await call({ action: 'ad_plan', link, budget: Number(budget) || undefined, days: Number(days) || 5, start, brief: aboutRose + brief, page_id: pageId || plan?.page.id, text: plan?.text, headline: plan?.headline, post_id: vid.kind === 'post' ? vid.p.post_id : undefined });
     setState('');
     if (!r?.ok) { setMsg(r?.message || 'হয়নি।'); setFix(r?.fix_step || r?.fix_url ? r : null); return; }
     setPlan(r.plan); setNotes(r.notes || []); setFix(r.fix || null); setBudget(String(r.plan.budget)); setMsg('');
@@ -178,6 +198,9 @@ export const NewVideoAd: React.FC<{ input: string; btn: string; link: string }> 
     if (resume) {
       setState('build'); setMsg('আগের কাজটা থেকেই আবার শুরু করছি (বন্ধ অবস্থায়)…');
       r = await call({ action: 'ad_build', job_id: resume });
+    } else if (vid?.kind === 'post') {
+      setState('build'); setMsg('ZAYAN পেজের ভিডিও দিয়ে অ্যাড বানাচ্ছে (বন্ধ অবস্থায়)…');
+      r = await call({ action: 'ad_build', plan });
     } else {
       setState('upload'); setMsg('ভিডিও তুলছি…');
       const path = await upload();
@@ -218,13 +241,27 @@ export const NewVideoAd: React.FC<{ input: string; btn: string; link: string }> 
       </button>
       {open && (
         <div className="space-y-2 px-2.5 pb-2.5">
-          <input ref={pick} type="file" accept="video/*" className="hidden" onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ''; }} />
-          <div className="flex gap-1.5">
-            <button type="button" disabled={busy} onClick={() => pick.current?.click()} className={btn + ' flex-1'}>GALLERY</button>
-            <button type="button" disabled={busy} onClick={() => { reset(); void findOnPc(); }} className={btn + ' flex-1'}>COMPUTER</button>
+          <div className="flex items-center gap-1.5 text-[10.5px] text-slate-400">
+            <span>PAGE</span>
+            {pages.length > 1
+              ? <select value={pageId} disabled={busy} onChange={(e) => { reset(); void loadPageVids(e.target.value); }} className={input + ' flex-1'}>{pages.map((p) => <option key={p.page_id} value={p.page_id}>{p.name}</option>)}</select>
+              : <b className="text-white">{pageName || '…'}</b>}
           </div>
+          {(pageVids || []).length > 0 && (
+            <div className="space-y-1">
+              {(pageVids || []).slice(0, 6).map((v) => {
+                const on = vid?.kind === 'post' && vid.p.post_id === v.post_id;
+                return (
+                  <button key={v.post_id} type="button" disabled={busy || !!check} onClick={() => { setVid({ kind: 'post', p: v }); reset(); }} className={`flex w-full items-center gap-2 p-1 text-left ${on ? 'border-2 border-sky-400' : 'border border-white/10'}`}>
+                    {v.picture ? <img src={v.picture} alt="" className="h-9 w-14 shrink-0 object-cover" /> : <span className="flex h-9 w-14 shrink-0 items-center justify-center bg-slate-700 text-[11px]">▶</span>}
+                    <span className="min-w-0 flex-1 text-[11px] leading-tight"><span className="block truncate text-white">{v.text || 'Video'}</span><span className="text-slate-400">{when(v.at)}</span></span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
-          {vid && (
+          {vid && vid.kind !== 'post' && (
             <div className="border border-white/10 p-2 text-[11.5px] text-slate-300">
               {vid.kind === 'file'
                 ? <video src={vid.url} muted controls playsInline className="max-h-56 w-full bg-black" />
@@ -244,7 +281,7 @@ export const NewVideoAd: React.FC<{ input: string; btn: string; link: string }> 
           {vid && !ask && state !== 'active' && (
             <>
               <div className="grid grid-cols-2 gap-1.5">
-                <label className="text-[10.5px] text-slate-400">BUDGET / DAY {plan ? `(${plan.currency})` : ''}<input value={budget} onChange={(e) => { setBudget(e.target.value.replace(/[^\d.]/g, '')); setPlan(null); setCheck(null); }} placeholder="auto" inputMode="decimal" className={input + ' w-full'} /></label>
+                <label className="text-[10.5px] text-slate-400">BUDGET / DAY {plan ? `(${plan.currency})` : ''}<input value={budget} onChange={(e) => { setBudget(e.target.value.replace(/[^\d.]/g, '')); setPlan(null); setCheck(null); }} placeholder="1 USD" inputMode="decimal" className={input + ' w-full'} /></label>
                 <label className="text-[10.5px] text-slate-400">DAYS<input value={days} onChange={(e) => { setDays(e.target.value.replace(/\D/g, '')); setPlan(null); setCheck(null); }} inputMode="numeric" className={input + ' w-full'} /></label>
               </div>
               <div className="flex gap-1.5 text-[11px]">
@@ -252,8 +289,8 @@ export const NewVideoAd: React.FC<{ input: string; btn: string; link: string }> 
                   <button key={s} type="button" onClick={() => { setStart(s); setPlan(null); setCheck(null); }} className={`flex-1 px-2 py-1 font-bold ${start === s ? 'bg-sky-600 text-white' : 'border border-white/15 text-slate-300'}`}>{s === 'now' ? 'START NOW' : 'START 00:01 (রাত ১২টা)'}</button>
                 ))}
               </div>
-              <label className="block text-[10.5px] text-slate-400">LINK<input value={link} onChange={(e) => { setLink(e.target.value.trim()); setPlan(null); }} placeholder="https://myrosebd.com" className={input + ' w-full'} /></label>
-              {!plan && <label className="block text-[10.5px] text-slate-400">WHAT IS THE VIDEO ABOUT? (optional, for ZAYAN)<textarea value={brief} onChange={(e) => setBrief(e.target.value)} rows={2} className={input + ' w-full'} /></label>}
+              {vid.kind !== 'post' && <label className="block text-[10.5px] text-slate-400">LINK<input value={link} onChange={(e) => { setLink(e.target.value.trim()); setPlan(null); }} placeholder="https://myrosebd.com" className={input + ' w-full'} /></label>}
+              {!plan && vid.kind !== 'post' && <label className="block text-[10.5px] text-slate-400">WHAT IS THE VIDEO ABOUT? (optional, for ZAYAN)<textarea value={brief} onChange={(e) => setBrief(e.target.value)} rows={2} className={input + ' w-full'} /></label>}
               {!plan && <button type="button" disabled={busy} onClick={() => void makePlan()} className={btn + ' w-full'}>{state === 'plan' ? '…' : 'MAKE PLAN'}</button>}
             </>
           )}
@@ -267,11 +304,13 @@ export const NewVideoAd: React.FC<{ input: string; btn: string; link: string }> 
               <Row k="Budget" v={`${plan.budget} ${plan.currency} / day`} />
               <Row k="Days" v={`${plan.days} · ${when(plan.start_at)} → ${when(plan.end_at)}`} />
               <Row k="Area · Age" v="Bangladesh · 18+" />
-              <Row k="Button · Link" v={`Learn more · ${plan.link.replace(/^https?:\/\//, '').slice(0, 30)}`} />
+              {vid?.kind === 'post' ? <Row k="Video" v="Page post (its text, likes, comments)" /> : <Row k="Button · Link" v={`Learn more · ${plan.link.replace(/^https?:\/\//, '').slice(0, 30)}`} />}
               <Row k="Pixel" v="Auto (UTM link)" />
+              {vid?.kind !== 'post' && <>
               <p className="pt-1 text-[10.5px] text-slate-400">TEXT (ZAYAN)</p>
               <textarea value={plan.text} disabled={!!check} onChange={(e) => setPlan({ ...plan, text: e.target.value })} rows={4} className={input + ' w-full'} />
               <input value={plan.headline} disabled={!!check} onChange={(e) => setPlan({ ...plan, headline: e.target.value })} placeholder="Headline" className={input + ' w-full'} />
+              </>}
               <p className="text-[12px] font-bold text-white">TOTAL: {plan.total} {plan.currency}</p>
               {notes.map((n) => <p key={n} className="text-[11px] text-amber-200">• {n}</p>)}
               {!check && <button type="button" disabled={busy} onClick={() => void build()} className={btn + ' w-full'}>{busy ? '…' : 'BUILD AD (PAUSED)'}</button>}
