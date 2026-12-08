@@ -4,19 +4,20 @@
  *   1 summary: success-rate ring, TOTAL / DELIVERED / CANCELLED / COURIERS tiles, SAFE · CAREFUL · RISK in Bangla, buttons
  *   2 courier-wise table: Steadfast (shop keys, else ROSE's central keys), ROSE shops, and the other couriers
  *     ("connect to see" until a central ratio key is added), TOTAL row; scrolls sideways on phones
- *   3 where the last order came from: IP, country, device, delivery place, numbers from the same IP (24 h)
+ *   3 where the order came from (ShieldWhere.tsx: map, IP city + company, address, device, came from, time on site, same device/IP)
  *   4 this buyer in your shop (full) · 5 reports by other shops (shop names hidden)
  * Edge function shield-lookup (counts + courier) and RPC shield_lookup_detail (lists). Same in every admin.
  */
 import React, { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { ShieldWhere, type Where } from './ShieldWhere';
 
 type Part = { orders: number; delivered: number; returned: number; blocked?: boolean; warned?: boolean };
 type Res = { ok: boolean; message?: string; phone?: string; shop?: Part; network?: Part; couriers?: Array<{ id: string; total: number; delivered: number; cancelled: number }>; courier?: { source: string; total?: number; delivered?: number; cancelled?: number; failed?: boolean } };
 type Mine = { order_no: number; created_at: string; total: number; payment_method: string; courier: string | null; tracking: string | null; status: string; place: string; products: string | null };
 type Other = { created_at: string; total: number; courier: string | null; status: string; district: string | null };
-type Detail = { ok: boolean; name?: string | null; mine?: Mine[]; others?: Other[]; reports?: Array<{ reason: string; created_at: string }>; where?: { ip: string; country: string | null; device: string | null; at: string; order_no: number | null; same_ip_numbers: number } | null };
+type Detail = { ok: boolean; name?: string | null; mine?: Mine[]; others?: Other[]; reports?: Array<{ reason: string; created_at: string }>; where?: Where | null };
 
 const COLORS: Record<string, string> = { steadfast: '#16a34a', pathao: '#e11d48', redx: '#dc2626', paperfly: '#2563eb', ecourier: '#6d28d9', carrybee: '#f59e0b', rose: '#ec4899' };
 const NAMES: Record<string, string> = { steadfast: 'Steadfast', pathao: 'Pathao', redx: 'RedX', paperfly: 'Paperfly', ecourier: 'eCourier', carrybee: 'Carrybee', rose: 'ROSE shops' };
@@ -32,7 +33,6 @@ const stTone = (s: string) => (s === 'delivered' ? '#16a34a' : s === 'returned' 
 const Logo: React.FC<{ id: string }> = ({ id }) => (
   <span className="inline-flex h-6 min-w-[66px] items-center justify-center rounded-md px-1.5 text-[10.5px] font-extrabold text-[#fff]" style={{ background: COLORS[id] || '#64748b' }}>{NAMES[id] || id}</span>
 );
-const deviceText = (d: string | null) => { if (!d) return '—'; const s = d.toLowerCase(); const os = /iphone|ipad|ios/.test(s) ? 'iPhone' : /android/.test(s) ? 'Android phone' : /windows/.test(s) ? 'Windows PC' : /mac/.test(s) ? 'Mac' : 'Device'; const br = /edg/.test(s) ? 'Edge' : /chrome|crios/.test(s) ? 'Chrome' : /firefox/.test(s) ? 'Firefox' : /safari/.test(s) ? 'Safari' : ''; return br ? `${os} · ${br}` : os; };
 
 export const ShieldLookup: React.FC<{ storeId: string; onBlock?: (phone: string) => void; initialPhone?: string }> = ({ storeId, onBlock, initialPhone }) => {
   // Dec 7 2026 23:14 (owner OK, shield_mockup): a number sent from ORDERS (🛡 SHIELD ›) is checked by itself
@@ -152,22 +152,8 @@ export const ShieldLookup: React.FC<{ storeId: string; onBlock?: (phone: string)
         </div>
       )}
 
-      {r?.ok && d?.ok && d.where && (
-        <div className={box} data-testid="shield-where">
-          <p className={head}>📍 WHERE IS THE LAST ORDER COMING FROM{d.where.order_no ? ` · order #${d.where.order_no}` : ''}</p>
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {([
-              ['📶 INTERNET (IP)', `${d.where.country === 'BD' ? 'Bangladesh' : d.where.country || 'Unknown country'}`, d.where.ip],
-              ['📦 DELIVERY ADDRESS', d.mine?.[0]?.place || '—', 'from the order form'],
-              ['📱 DEVICE', deviceText(d.where.device), new Date(d.where.at).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })],
-              ['🔁 SAME IP (24 h)', `${d.where.same_ip_numbers} number${d.where.same_ip_numbers === 1 ? '' : 's'}`, d.where.same_ip_numbers >= 3 ? 'many numbers from one internet — careful' : 'normal'],
-            ] as Array<[string, string, string]>).map(([l, v, s]) => (
-              <div key={l} className="rounded-lg border border-white/[0.08] p-2.5"><small className="block text-[9.5px] font-extrabold tracking-wider text-slate-400">{l}</small><b className="block text-[13.5px] text-white">{v}</b><span className="text-[11px] text-slate-400">{s}</span></div>
-            ))}
-          </div>
-          {d.where.country && d.where.country !== 'BD' && <p className="mt-2 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-[12.5px] font-bold text-rose-400">⚠ Ordered from outside Bangladesh ({d.where.country}) or through a VPN — call before sending.</p>}
-        </div>
-      )}
+      {/* Dec 8 2026 13:05 (owner, approved mockup): full WHERE IS THIS ORDER COMING FROM — own file ShieldWhere.tsx */}
+      {r?.ok && d?.ok && d.where && <ShieldWhere w={d.where} fallbackPlace={d.mine?.[0]?.place} box={box} head={head} />}
 
       {r?.ok && d?.ok && (
         <div className="grid gap-2">

@@ -232,7 +232,10 @@ export default function DemoAdminPage() {
             mine: mine.map((x) => ({ order_no: x.order_no, created_at: x.created_at, total: x.total, payment_method: x.payment_method, courier: x.status === 'delivered' || x.status === 'shipped' ? 'steadfast' : null, tracking: null, status: x.status, place: `${x.upazila}, ${x.district}`, products: x.items.map((i: any) => `${i.name} ×${i.q}`).join(', ') })),
             others: [{ created_at: new Date(Date.now() - 20 * 864e5).toISOString(), total: 1250, courier: 'redx', status: 'returned', district: 'Dhaka' }, { created_at: new Date(Date.now() - 41 * 864e5).toISOString(), total: 690, courier: 'steadfast', status: 'delivered', district: 'Dhaka' }],
             reports: [{ reason: 'Did not receive, phone off', created_at: new Date(Date.now() - 20 * 864e5).toISOString() }],
-            where: { ip: '103.92.84.10', country: 'BD', device: 'Mozilla/5.0 (Linux; Android 14) Chrome/131 Mobile', at: mine[0]?.created_at || new Date().toISOString(), order_no: mine[0]?.order_no || null, same_ip_numbers: 1 } }, error: null };
+            where: { ip: '103.92.84.10', country: 'BD', device: 'dk3x9-demo', at: mine[0]?.created_at || new Date().toISOString(), order_no: mine[0]?.order_no || null, same_ip_numbers: 1, same_device_numbers: 1,
+              city: 'Dhaka', isp: 'Grameenphone mobile data', screen: '412x915', ua: 'Mozilla/5.0 (Linux; Android 14) Chrome/131 Mobile', vpn: false,
+              source: 'facebook', ad: true, campaign: 'Winter Hoodie', form_secs: 52, time_on_site_secs: 260, products_viewed: 5, visits: 3,
+              address: 'House 12, Road 5', area: 'outside', upazila: 'Narayanganj Sadar', district: 'Narayanganj' } }, error: null };
         };
       }
       setReady('ok');

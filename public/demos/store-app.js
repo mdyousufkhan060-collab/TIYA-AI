@@ -358,9 +358,9 @@ function start(S, P, liveId) {
         : /google/.test(us) || q.get('gclid') || /google\./.test(ref) ? 'google'
         : !ref || ref.indexOf(location.host) >= 0 ? 'direct' : 'other';
       var ad = !!(q.get('gclid') || /cpc|paid|ads?$|ppc|boost/.test((q.get('utm_medium') || '').toLowerCase()) || q.get('utm_campaign') || q.get('ad_id') || q.get('fb_ad'));
-      ss = { s: src, ad: ad }; try { sessionStorage.setItem('rose_vsrc', JSON.stringify(ss)); } catch (e) {}
+      ss = { s: src, ad: ad, c: (q.get('utm_campaign') || '').slice(0, 80) }; try { sessionStorage.setItem('rose_vsrc', JSON.stringify(ss)); } catch (e) {}
     }
-    v.src = ss.s; v.ad = ss.ad; v.dev = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '') ? 'phone' : 'computer';
+    v.src = ss.s; v.ad = ss.ad; v.camp = ss.c || ''; v.dev = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '') ? 'phone' : 'computer';
     try { v.city = sessionStorage.getItem('rose_vcity'); } catch (e) {}
     v.geo = v.city != null ? Promise.resolve() : fetch('/api/geo', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { v.city = (j && j.city) || ''; try { sessionStorage.setItem('rose_vcity', v.city); } catch (e) {} }).catch(function () { v.city = ''; });
     return v;
@@ -1221,7 +1221,9 @@ function start(S, P, liveId) {
   // returns a pass for the order, or '' (the reason is shown on the page)
   function shieldCheck(O) {
     return shieldCall({ action: 'check', slug: S.slug, phone: O.phone, email: O.email, name: O.name, address: O.address, device: shieldDevice(),
-      ms: window.__coStart ? Date.now() - window.__coStart : 0, trap: (document.getElementById('fWebsite') || {}).value || '', total: O.total, payment: O.pay })
+      ms: window.__coStart ? Date.now() - window.__coStart : 0, trap: (document.getElementById('fWebsite') || {}).value || '', total: O.total, payment: O.pay,
+      // Dec 8 2026 13:05 (owner): where the order came from, for the shop's CHECK A CUSTOMER (shop team only)
+      visitor: VIS ? VIS.id : '', city: VIS ? VIS.city || '' : '', src: VIS ? VIS.src : '', ad: VIS ? !!VIS.ad : false, campaign: VIS ? VIS.camp || '' : '', screen: (screen && screen.width ? screen.width + 'x' + screen.height : '') })
       .then(function (r) {
         shieldNote('');
         if (r.action === 'allow') return r.pass || '';
