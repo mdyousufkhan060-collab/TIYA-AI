@@ -792,3 +792,5 @@ Each feature lives in its own file, so changing one never breaks another.
 - Dec 8 2026 11:45 (owner OK, grp_mock2 C): AdminNav — bars inside an open part hang on branch lines (part colour), same size; open part bar tinted. Applies to the shop admins and the ROSE admin (one bar design). LOCKED.
 
 - Dec 8 2026 12:11 (owner OK, shield_full): CHECK A CUSTOMER redesigned (ShieldLookup.tsx): success ring + 4 tiles + SAFE/CAREFUL/RISK in Bangla + buttons; courier-wise table (Steadfast live, others "connect to see", ROSE shops, your shop, TOTAL); where the last order came from (IP, country, device, same-IP numbers); this buyer in your shop; other ROSE shops + shared reports (names hidden). RPC shield_lookup_detail. Demo has a full sample. LOCKED.
+
+- Dec 8 2026 12:45 (owner): order EDIT › FRAUD CHECK ▾ opens the full CHECK A CUSTOMER (ShieldLookup) right under it with the order number already in it, auto-checked, number editable; tap again closes. ROSE voice: shop_control check_customer (phone or order_no). ROSE file orderShield.ts says where every check is. LOCKED.

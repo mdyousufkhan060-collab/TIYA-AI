@@ -14,6 +14,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Loader2, Minus, Phone, Plus, ShieldCheck } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import type { PickP, PickLine } from './AddOrderPicker';
+import { ShieldLookup } from './ShieldLookup';
 
 export type EItem = { id?: string; name: string; q: number; price: number; old?: number; opt?: string; img?: string; kg?: number; cost?: number };
 type ShopP = PickP & { old_price?: number | null; option_prices?: Record<string, number> | null; cost_price?: number | null; weight_kg?: number | null };
@@ -82,18 +83,7 @@ type Shield = { ok?: boolean; message?: string; courier?: { source: string; tota
 export const CustomerContact: React.FC<{ storeId: string; phone: string }> = ({ storeId, phone }) => {
   const ph = String(phone || '').replace(/\D/g, '');
   const ok = /^01[3-9]\d{8}$/.test(ph);
-  const [busy, setBusy] = useState(false);
-  const [r, setR] = useState<Shield | null>(null);
-  useEffect(() => setR(null), [ph]);
-  const check = async () => {
-    setBusy(true); setR(null);
-    const { data, error } = await supabase.functions.invoke('shield-lookup', { body: { store_id: storeId, phone: ph } });
-    setBusy(false);
-    setR(error ? { ok: false, message: error.message } : ((data || {}) as Shield));
-  };
-  const c = r?.courier;
-  const pct = c && c.total ? Math.round(((c.delivered || 0) * 100) / c.total) : 0;
-  const tone = (p: number) => (p >= 80 ? 'bg-emerald-600 text-white' : p >= 60 ? 'bg-amber-500 text-black' : 'bg-rose-600 text-white');
+  const [open, setOpen] = useState(false);
   const btn = 'flex h-10 items-center justify-center gap-1.5 rounded-lg text-[12px] font-bold';
   return (
     <div className="border-t border-white/10 pt-2" data-testid="edit-order-contact">
@@ -105,23 +95,12 @@ export const CustomerContact: React.FC<{ storeId: string; phone: string }> = ({ 
         </a>
         <a href={ok ? `tel:${ph}` : undefined} aria-disabled={!ok} className={`${btn} bg-blue-600 text-white ${ok ? '' : 'pointer-events-none opacity-40'}`}><Phone className="h-4 w-4" /> Call</a>
       </div>
-      <button type="button" disabled={!ok || busy} onClick={() => void check()} className={`${btn} mt-2 w-full bg-amber-500 text-black disabled:opacity-50`}>
-        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />} FRAUD CHECK
+      {/* Dec 8 2026 12:45 (owner): FRAUD CHECK opens the full CHECK A CUSTOMER right here, under the button, with this
+          order's number already in it (it checks by itself; the number can be changed). Tap again to close. LOCKED. */}
+      <button type="button" disabled={!ok} onClick={() => setOpen((v) => !v)} data-testid="edit-fraud-check" className={`${btn} mt-2 w-full bg-amber-500 text-black disabled:opacity-50`}>
+        <ShieldCheck className="h-4 w-4" /> FRAUD CHECK {open ? '▴' : '▾'}
       </button>
-      {r && (
-        <div className="mt-2 rounded-lg bg-white/[0.04] p-2 text-[12px] text-slate-200">
-          {r.ok === false ? <p className="text-rose-300">{r.message || 'Could not check now. Try again.'}</p> : (
-            <>
-              {c && c.source !== 'none' && !c.failed && (c.total || 0) > 0
-                ? <div className="flex justify-between py-0.5"><span>Courier: {c.total} orders, {c.delivered || 0} delivered, {c.cancelled || 0} returned</span><span className={`rounded px-1.5 text-[10.5px] font-extrabold ${tone(pct)}`}>{pct}%</span></div>
-                : <p className="py-0.5 text-slate-400">Courier: no record for this number</p>}
-              {r.network?.warned ? <p className="py-0.5 text-rose-300">Blocked by another ROSE shop</p>
-                : r.network && r.network.orders > 0 ? <p className="py-0.5">All ROSE shops: {r.network.orders} orders, {r.network.delivered} delivered, {r.network.returned} returned</p> : null}
-              {r.shop?.blocked ? <p className="py-0.5 text-rose-300">Blocked in this shop</p> : r.shop && r.shop.orders > 0 ? <p className="py-0.5">This shop: {r.shop.orders} orders before</p> : null}
-            </>
-          )}
-        </div>
-      )}
+      {open && ok && <div className="mt-2"><ShieldLookup key={ph} storeId={storeId} initialPhone={ph} /></div>}
     </div>
   );
 };

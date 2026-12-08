@@ -34,9 +34,9 @@ const Logo: React.FC<{ id: string }> = ({ id }) => (
 );
 const deviceText = (d: string | null) => { if (!d) return '—'; const s = d.toLowerCase(); const os = /iphone|ipad|ios/.test(s) ? 'iPhone' : /android/.test(s) ? 'Android phone' : /windows/.test(s) ? 'Windows PC' : /mac/.test(s) ? 'Mac' : 'Device'; const br = /edg/.test(s) ? 'Edge' : /chrome|crios/.test(s) ? 'Chrome' : /firefox/.test(s) ? 'Firefox' : /safari/.test(s) ? 'Safari' : ''; return br ? `${os} · ${br}` : os; };
 
-export const ShieldLookup: React.FC<{ storeId: string; onBlock?: (phone: string) => void }> = ({ storeId, onBlock }) => {
+export const ShieldLookup: React.FC<{ storeId: string; onBlock?: (phone: string) => void; initialPhone?: string }> = ({ storeId, onBlock, initialPhone }) => {
   // Dec 7 2026 23:14 (owner OK, shield_mockup): a number sent from ORDERS (🛡 SHIELD ›) is checked by itself
-  const [phone, setPhone] = useState(() => { try { const v = sessionStorage.getItem('rose_shield_phone') || ''; sessionStorage.removeItem('rose_shield_phone'); return v; } catch { return ''; } });
+  const [phone, setPhone] = useState(() => { if (initialPhone) return initialPhone; try { const v = sessionStorage.getItem('rose_shield_phone') || ''; sessionStorage.removeItem('rose_shield_phone'); return v; } catch { return ''; } });
   const [busy, setBusy] = useState(false);
   const [r, setR] = useState<Res | null>(null);
   const [d, setD] = useState<Detail | null>(null);

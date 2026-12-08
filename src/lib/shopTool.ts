@@ -14,16 +14,17 @@ export function buildShopTool(): Record<string, unknown> {
   return {
     name: 'shop_control',
     description:
-      'The owner\'s own shop WEBSITE (myrosebd.com shop): read its numbers and run it. Use when he asks about his shop/website sales, orders, customers, stock ("আজ কত বিক্রি হলো", "নতুন অর্ডার কয়টা", "স্টক কত"), or asks to confirm/ship/cancel an order, change a product price or stock, or turn the website on/off, or block an IP that sent orders from many numbers ("IP ব্লক করো" after ROSE warned him: call risky_ips, then block_ip). For ANY change: first tell him exactly what will change and ask; call with confirmed=true only after he clearly says yes.',
+      'The owner\'s own shop WEBSITE (myrosebd.com shop): read its numbers and run it. Use when he asks about his shop/website sales, orders, customers, stock ("আজ কত বিক্রি হলো", "নতুন অর্ডার কয়টা", "স্টক কত"), or asks to confirm/ship/cancel an order, change a product price or stock, or turn the website on/off, or block an IP that sent orders from many numbers ("IP ব্লক করো" after ROSE warned him: call risky_ips, then block_ip), or check a customer before sending ("এই নাম্বারটা চেক করো", "১০৪৮ অর্ডারের কাস্টমার ভালো কিনা দেখো": check_customer). For ANY change: first tell him exactly what will change and ask; call with confirmed=true only after he clearly says yes.',
     parameters: {
       type: 'OBJECT',
       properties: {
-        action: { type: 'STRING', description: 'summary, products (count, out of stock, best sellers), list_orders, set_order_status, set_price, set_stock, publish, risky_ips or block_ip' },
+        action: { type: 'STRING', description: 'summary, products (count, out of stock, best sellers), list_orders, set_order_status, set_price, set_stock, publish, risky_ips, block_ip or check_customer (courier record of a phone number, or of an order\'s number)' },
         days: { type: 'NUMBER', description: 'For summary: 1 (today), 7, 30 or 90. Default 1' },
         status: { type: 'STRING', description: 'For list_orders: new, confirmed, packed, shipped, delivered, cancelled, returned, pending (= not delivered yet) or all. For set_order_status: the new status' },
         order_no: { type: 'NUMBER', description: 'For set_order_status: the order number, e.g. 1045. Use 0 with status confirmed to confirm ALL new orders' },
         product: { type: 'STRING', description: 'For set_price / set_stock: product name in his words' },
         value: { type: 'NUMBER', description: 'For set_price: new price in Taka. For set_stock: new stock count' },
+        phone: { type: 'STRING', description: 'For check_customer: the 11-digit number. Empty + order_no = that order\'s number' },
         ip: { type: 'STRING', description: 'For block_ip: the IP from risky_ips. Empty = the riskiest IP today' },
         on: { type: 'BOOLEAN', description: 'For publish: true = website on, false = off' },
         confirmed: { type: 'BOOLEAN', description: 'true ONLY after the owner said yes to this exact change' },
@@ -133,6 +134,23 @@ export async function runShopTool(args: any): Promise<Record<string, unknown>> {
       if (args?.confirmed !== true) return ask(on ? 'ওয়েবসাইট চালু' : 'ওয়েবসাইট বন্ধ (কাস্টমার আর দেখতে পাবে না)');
       const { error } = await supabase.from('stores').update({ published: on, updated_at: new Date().toISOString() }).eq('id', shop.id);
       return error ? { ok: false, error: error.message } : { ok: true, done: on ? 'website is on' : 'website is off' };
+    }
+    // Dec 8 2026 12:45 (owner): CHECK A CUSTOMER by voice — the same check as ORDER SHIELD and the order's FRAUD CHECK
+    if (act === 'check_customer') {
+      let ph = String(args?.phone || '').replace(/\D/g, '').replace(/^88/, '');
+      if (!/^01[3-9]\d{8}$/.test(ph) && Number(args?.order_no) > 0) {
+        const { data: o } = await supabase.from('store_orders').select('phone').eq('store_id', shop.id).eq('order_no', Number(args.order_no)).maybeSingle();
+        ph = String((o as { phone?: string } | null)?.phone || '');
+      }
+      if (!/^01[3-9]\d{8}$/.test(ph)) return { ok: false, instruction: 'Ask him for the 11-digit number or the order number.' };
+      const { data, error } = await supabase.functions.invoke('shield-lookup', { body: { store_id: shop.id, phone: ph } });
+      if (error) return { ok: false, error: error.message };
+      const r = (data || {}) as { ok?: boolean; courier?: { total?: number; delivered?: number; cancelled?: number; failed?: boolean; source?: string }; network?: { orders: number; delivered: number; returned: number; warned?: boolean }; shop?: { orders: number; delivered: number; returned: number; blocked?: boolean } };
+      const d = (r.courier && !r.courier.failed ? Number(r.courier.delivered || 0) : 0) + Number(r.network?.delivered || 0) + Number(r.shop?.delivered || 0);
+      const c = (r.courier && !r.courier.failed ? Number(r.courier.cancelled || 0) : 0) + Number(r.network?.returned || 0) + Number(r.shop?.returned || 0);
+      const pct = d + c ? Math.round((d * 100) / (d + c)) : null;
+      return { ok: true, phone: ph, delivered: d, returned: c, success_pct: pct, verdict: pct === null ? 'NEW' : pct >= 80 ? 'SAFE' : pct >= 50 ? 'CAREFUL' : 'RISK', blocked_here: !!r.shop?.blocked, reported_by_other_shop: !!r.network?.warned,
+        instruction: 'Say in 1–2 short Bengali lines: how many parcels delivered and returned, the success %, and SAFE (পাঠাতে পারেন) / CAREFUL (ফোন করে নিশ্চিত হোন) / RISK (অগ্রিম ছাড়া পাঠাবেন না) / NEW (আগে কোনো রেকর্ড নেই). Mention a block or a report if true. Do not read the full number aloud.' };
     }
     // Dec 7 2026 22:24 (owner OK): ORDER SHIELD 08 ONE IP, MANY NUMBERS
     if (act === 'risky_ips' || act === 'block_ip') {
