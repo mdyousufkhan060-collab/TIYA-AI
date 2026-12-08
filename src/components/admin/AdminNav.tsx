@@ -114,10 +114,13 @@ export const AdminNav: React.FC<{
   // and the parts below move down. The small numbers are for videos / guiding people ("go to 02, then 2.3").
   // 🔒 Dec 4 2026 12:03 (owner OK): the bar you are in shows itself — its colour glow + "● Open"; the part that holds it
   // is tinted, so you always see "inside 02, at 2.3"
-  const bar = (key: string, c: string, ic: string, no: string, title: string, sub: string | undefined, right: React.ReactNode, onClick: () => void, on: boolean, testId: string, holder = false) => (
+  // Dec 8 2026 11:45 (owner OK, grp_mock2 C): the bars inside an open part hang on BRANCH LINES — one line in the part's
+  // colour comes down from the part, a short branch goes to each bar inside; the bars keep the SAME size. LOCKED.
+  const bar = (key: string, c: string, ic: string, no: string, title: string, sub: string | undefined, right: React.ReactNode, onClick: () => void, on: boolean, testId: string, holder = false, kid = false) => (
     <button key={key} type="button" onClick={onClick} data-testid={testId} aria-current={on ? 'page' : undefined}
-      className="flex min-h-[58px] w-full items-center gap-2.5 rounded-2xl px-3 py-2 text-left transition-all"
-      style={{ background: on ? `${c}2e` : holder ? `${c}14` : P.card, border: `${on ? 2 : 1}px solid ${on ? c : holder ? `${c}66` : P.line}`, borderLeft: `${on ? 6 : 4}px solid ${c}`, boxShadow: on ? `0 0 14px -2px ${c}aa` : undefined }}>
+      className="relative flex min-h-[58px] w-full items-center gap-2.5 rounded-2xl px-3 py-2 text-left transition-all"
+      style={{ background: on ? `${c}2e` : holder ? `${c}14` : P.card, border: `${on ? 2 : 1}px solid ${on ? c : holder ? `${c}66` : P.line}`, borderLeft: kid && !on ? `1px solid ${P.line}` : `${on ? 6 : 4}px solid ${c}`, boxShadow: on ? `0 0 14px -2px ${c}aa` : undefined, paddingLeft: kid ? 40 : undefined }}>
+      {kid && <span aria-hidden className="pointer-events-none absolute left-[13px] top-1/2 h-[3px] w-[22px] -translate-y-1/2 rounded-full" style={{ background: c }} />}
       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-[17px]" style={{ background: `${c}26` }}>{ic}</span>
       <span className="shrink-0 rounded-md px-1.5 py-0.5 text-[10.5px] font-bold tabular-nums" style={{ background: P.tile, color: P.sub }}>{no}</span>
       <span className="min-w-0 flex-1">
@@ -145,12 +148,17 @@ export const AdminNav: React.FC<{
               <>
                 {waits > 0 && <span className="rounded-full bg-[#e0566b] px-2 py-0.5 text-[11px] font-bold text-white">{waits}</span>}
                 {isOpen ? <ChevronUp size={17} style={{ color: P.sub }} /> : <ChevronDown size={17} style={{ color: P.sub }} />}
-              </>, () => setOpen(isOpen ? '' : g.k), false, `admin-part-${g.k}`, g.items.some((i) => i.v === cur))}
-            {isOpen && g.items.map((i, ii) => bar(i.v, g.c, i.ic || g.ic, `${gi + 1}.${ii + 1}`, i.t, i.s,
-              <>
-                {(i.badge || 0) > 0 && <span className="rounded-full bg-[#e0566b] px-1.5 text-[10.5px] font-bold text-white">{i.badge}</span>}
-                <ChevronRight size={16} style={{ color: P.sub }} />
-              </>, () => go(i), cur === i.v, `admin-go-${i.v}`))}
+              </>, () => setOpen(isOpen ? '' : g.k), false, `admin-part-${g.k}`, isOpen || g.items.some((i) => i.v === cur))}
+            {isOpen && (
+              <div className="relative space-y-2" data-testid={`admin-kids-${g.k}`}>
+                <span aria-hidden className="pointer-events-none absolute left-[12px] top-[-10px] z-[1] w-[3px] rounded-full" style={{ background: g.c, bottom: 27 }} />
+                {g.items.map((i, ii) => bar(i.v, g.c, i.ic || g.ic, `${gi + 1}.${ii + 1}`, i.t, i.s,
+                  <>
+                    {(i.badge || 0) > 0 && <span className="rounded-full bg-[#e0566b] px-1.5 text-[10.5px] font-bold text-white">{i.badge}</span>}
+                    <ChevronRight size={16} style={{ color: P.sub }} />
+                  </>, () => go(i), cur === i.v, `admin-go-${i.v}`, false, true))}
+              </div>
+            )}
           </React.Fragment>
         );
       })}
