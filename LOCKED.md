@@ -784,3 +784,5 @@ Each feature lives in its own file, so changing one never breaks another.
 - Dec 8 2026 (owner OK): store.html shop app moved to public/demos/store-app.js (classic script, same place, preload in head). When store-app.js changes, bump ?v= in store.html (2 places). store.html 282 KB → 73 KB. LOCKED.
 
 - Dec 8 2026: ROSE Android 39 (BizInbox) built signed in Android Studio (webRelease, versionCode 39), public/apk/rose-39.apk, /android → rose-39, apk_url + beta_apk_url → rose-39. LOCKED.
+
+- Dec 8 2026 (owner OK, courier_mock2): 05 DELIVERY & COURIER › COURIERS = CourierTabs.tsx (tabs, each courier its own boxes, where-to-get steps, default tick, SAVE/MAKE DEFAULT/DISCONNECT). DB: store_courier_keys.extra + is_default, RPCs save_courier_fields / set_default_courier / courier_status2. Default courier saved to stores.print_settings.courier → its logo + name print on stickers and invoices (storePrint courierCell; print.js rebuilt with bun). Demo: Steadfast connected + default. ROSE file roseFiles/courierTabs.ts. LOCKED.

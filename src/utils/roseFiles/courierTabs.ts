@@ -1,0 +1,5 @@
+// Dec 8 2026 (owner): ROSE's knowledge for 05 DELIVERY & COURIER › COURIERS (CourierTabs.tsx). Own file.
+export const COURIER_TABS = `COURIER SETUP (shop admin › 05 DELIVERY & COURIER › COURIERS): a row of courier tabs (Steadfast, Pathao, RedX, Paperfly, eCourier) — green dot = connected. Tap one: its own boxes on the left, "Where to get these" steps on the right, a "default courier" tick and SAVE.
+What each asks for: Steadfast = API Key + Secret Key · Pathao = Client ID, Client Secret, merchant email, merchant password, Store ID · RedX = API Access Token + Pickup store ID · Paperfly = Username, Password, API Key · eCourier = API Key, API Secret, User ID.
+The owner types the keys himself; they are kept hidden on the server and can never be read back (never ask anyone to tell you keys).
+The DEFAULT courier's logo and name print automatically on courier stickers and invoices (ORDERS › PRINT and 04 INVOICE & STICKER), when an order has no courier yet. Booking from ROSE works with Steadfast now; the others save keys now, booking comes next.`;

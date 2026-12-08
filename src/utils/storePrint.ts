@@ -8,6 +8,7 @@ export type PrintSettings = {
   stk?: string; cw?: number; ch?: number; inv?: string;
   sender?: string; phone?: string; note?: string;
   logo?: boolean; cod?: boolean; items?: boolean; bar?: boolean; photos?: boolean; terms?: string;
+  courier?: string; // Dec 8 2026: the shop's default courier (05 DELIVERY & COURIER) — its logo + name print when an order has none yet
 };
 export type PrintItem = { name: string; q: number; price: number; old?: number; opt?: string; img?: string; id?: string; kg?: number };
 export type PrintOrder = {
@@ -89,6 +90,19 @@ export function orderKg(o: PrintOrder) {
   return Math.round(w * 1000) / 1000;
 }
 
+
+// Dec 8 2026 (owner OK): the courier's own logo and name on stickers and invoices — the order's courier, else the
+// shop's default courier (print_settings.courier). Logos: myrosebd.com/brand/<id>.png. LOCKED.
+const COURIER_NAME: Record<string, string> = { steadfast: 'Steadfast', pathao: 'Pathao', redx: 'RedX', paperfly: 'Paperfly', ecourier: 'eCourier' };
+const courierOf = (o: PrintOrder, s: PrintSettings) => String(o.courier || s.courier || '').toLowerCase();
+function courierCell(o: PrintOrder, s: PrintSettings, h = '5mm') {
+  const id = courierOf(o, s);
+  if (!id) return '—';
+  const name = COURIER_NAME[id] || id.replace(/^\w/, (c) => c.toUpperCase());
+  const logo = COURIER_NAME[id] ? `<img src="https://www.myrosebd.com/brand/${id}.png" alt="" style="height:${h};max-width:22mm;object-fit:contain;vertical-align:middle;margin-right:1.5mm" onerror="this.remove()">` : '';
+  return `${logo}${esc(name)}`;
+}
+
 // ---------------------------------------------------------------- courier sticker
 export function stickerHTML(o: PrintOrder, s: PrintSettings, st: PrintStore) {
   const [w, h] = stickerSize(s);
@@ -108,7 +122,7 @@ export function stickerHTML(o: PrintOrder, s: PrintSettings, st: PrintStore) {
       ${s.cod !== false ? `<div class="scod"><small>${cod ? 'COD' : 'PAID'}</small><b>${tk(cod ? o.total : 0)}</b></div>` : ''}
     </div>
     ${s.items !== false && !tiny ? `<div class="sit">${o.items.map((i) => `${esc(i.name)}${i.opt ? ` (${esc(i.opt)})` : ''} ×${i.q}`).join(' · ')}</div>` : ''}
-    <div class="s3"><div><small>COURIER PARTNER</small><b>${esc(o.courier ? o.courier.replace(/^\w/, (c) => c.toUpperCase()) : '—')}</b></div><div><small>TRACKING NO</small><b>${esc(o.tracking || '—')}</b></div></div>
+    <div class="s3"><div><small>COURIER PARTNER</small><b>${courierCell(o, s, tall ? '6mm' : '4mm')}</b></div><div><small>TRACKING NO</small><b>${esc(o.tracking || '—')}</b></div></div>
     ${tall && o.tracking && s.bar !== false ? `<div class="sbar2">${barcodeSVG(o.tracking, 12)}<b>${esc(o.tracking)}</b></div>` : ''}
     <div class="s4"><div><small>WEIGHT</small><b>${kgText(orderKg(o)) || '____ kg'}</b></div><div><small>PACKAGE</small><b>1/1 · ${qty} pcs</b></div><div><small>ORDER TYPE</small><b>${cod ? 'COD' : 'PREPAID'}</b></div></div>
     ${s.note && !tiny ? `<div class="snote">${esc(s.note)}</div>` : ''}
@@ -158,7 +172,7 @@ export function invoiceHTML(o: PrintOrder, s: PrintSettings, st: PrintStore) {
       ${o.items.map((i) => `<tr><td><div class="ip">${photos && i.img ? `<img src="${esc(i.img)}" alt="">` : ''}<span><b>${esc(i.name)}</b>${pos && i.opt ? ` (${esc(i.opt)})` : ''}${Number(i.kg) > 0 ? `<small class="ikg">⚖️ ${kgText(Number(i.kg) * (Number(i.q) || 1))}</small>` : ''}</span></div></td>${pos ? '' : `<td align="center">${esc(i.opt || '—')}</td>`}<td align="center">${i.q}</td>${pos ? '' : `<td align="center">${tk(i.price)}</td>`}<td align="right">${tk(i.price * i.q)}</td></tr>`).join('')}
     </tbody></table>
     <div class="ibot">
-      ${pos ? '' : `<div class="ibox"><div class="ibh">🚚 COURIER INFORMATION</div><p><span>Courier:</span><b>${esc(o.courier ? o.courier.replace(/^\w/, (c) => c.toUpperCase()) : '—')}</b></p><p><span>Status:</span><b>${esc(STATUS[o.status || 'new'] || 'Pending')}</b></p><p><span>Tracking ID:</span><b>${esc(o.tracking || '—')}</b></p><p><span>Delivery area:</span><b>${o.area === 'outside' ? 'Outside Dhaka' : o.area === 'inside' ? 'Inside Dhaka' : esc(o.district || '—')}</b></p>${wt ? `<p><span>Total weight:</span><b>${wt}</b></p>` : ''}</div>`}
+      ${pos ? '' : `<div class="ibox"><div class="ibh">🚚 COURIER INFORMATION</div><p><span>Courier:</span><b>${courierCell(o, s, '4.5mm')}</b></p><p><span>Status:</span><b>${esc(STATUS[o.status || 'new'] || 'Pending')}</b></p><p><span>Tracking ID:</span><b>${esc(o.tracking || '—')}</b></p><p><span>Delivery area:</span><b>${o.area === 'outside' ? 'Outside Dhaka' : o.area === 'inside' ? 'Inside Dhaka' : esc(o.district || '—')}</b></p>${wt ? `<p><span>Total weight:</span><b>${wt}</b></p>` : ''}</div>`}
       <div class="ibox"><div class="ibh">🧾 BILLING SUMMARY</div>${offer > 0 ? `<p><span>Regular price:</span><b>${tk(sub + offer)}</b></p><p><span>Offer discount:</span><b>- ${tk(offer)}</b></p>` : ''}<p><span>Subtotal:</span><b>${tk(sub)}</b></p><p><span>Delivery${pos && wt ? ` (${wt})` : ''}:</span><b>${tk(del)}</b></p>${o.discount ? `<p><span>${o.coupon && !/^ROSE-/i.test(o.coupon) ? 'Promo code' : 'Discount'}${o.coupon ? ` (${esc(o.coupon)}${/^ROSE-/i.test(o.coupon) ? ' · ROSE chat' : ''})` : ''}:</span><b>- ${tk(o.discount)}</b></p>` : ''}<p class="gt"><span>GRAND TOTAL:</span><b>${tk(o.total)}</b></p>${isCod(o) ? `<p><span>Collect (COD):</span><b>${tk(o.total)}</b></p>` : ''}</div>
     </div>
     ${pos ? '' : `<div class="ibot"><div class="ibox"><div class="ibh">📝 NOTES</div><div class="small">${esc(o.note || 'পণ্য বুঝে নিয়ে চেক করে পেমেন্ট করবেন।')}</div></div><div class="ibox"><div class="ibh">📄 TERMS & CONDITIONS</div><div class="small">${esc(s.terms || 'This is a computer generated invoice. No physical signature required.')}</div></div></div>`}

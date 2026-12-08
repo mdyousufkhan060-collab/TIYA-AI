@@ -28,6 +28,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ChevronRight, ExternalLink, Loader2, Menu, Moon, Plus, Sun, Trash2, X } from 'lucide-react';
 import { ShopPlanPage } from '../premium/MyPlans';
 import { supabase } from '../../lib/supabase';
+import { CourierTabs } from './CourierTabs';
 import { loadSettings } from '../../utils/storage';
 import { WEBSITE_DESIGN_GUIDE, WEBSITE_RULES } from '../../utils/websiteGuides';
 import { SettingsBar } from '../settings/SettingsShell';
@@ -1405,30 +1406,8 @@ const DeliveryTab: React.FC<{ store: Store; onSaved: () => void; part?: 'deliver
       </div>
       <div className={box + ' space-y-2'}>
         <p className="text-[11px] font-bold tracking-wider text-teal-300">COURIERS</p>
-        {/* Dec 7 2026 23:09 (owner OK): small cards — 3 a row on PC, 2 on phone; CONNECT opens the keys under the cards */}
-        <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
-          {COURIERS.map(([id, name, note]) => (
-            <div key={id} className={`flex flex-col items-start gap-1.5 border p-2 ${open === id ? 'border-teal-500' : 'border-white/[0.08]'}`}>
-              <span className="flex h-8 w-24 items-center justify-start bg-white px-1">
-                <img src={`/brand/${id}.png`} alt={name} className="max-h-7 max-w-full object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; const t = e.currentTarget.nextElementSibling as HTMLElement | null; if (t) t.style.display = 'inline'; }} />
-                <b className="hidden text-[12px] text-slate-900">{name}</b>
-              </span>
-              <span className="text-[10.5px] leading-tight text-slate-400">{note}</span>
-              {conn.includes(id)
-                ? <span className="flex w-full items-center gap-2"><span className="bg-emerald-100 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-700">✓ CONNECTED</span><button type="button" className="ml-auto text-[10px] font-bold text-slate-400" onClick={() => void saveKeys(id, true)}>REMOVE</button></span>
-                : <button type="button" className="border border-teal-600 px-2.5 py-1 text-[10.5px] font-extrabold text-teal-600" onClick={() => { setOpen(open === id ? '' : id); setKey(''); setSecret(''); }}>CONNECT</button>}
-            </div>
-          ))}
-        </div>
-        {open && !conn.includes(open) && (() => { const name = (COURIERS.find((c) => c[0] === open) || [open, open])[1]; return (
-          <div className="space-y-2 border border-teal-500/50 p-2">
-            <p className="text-[11px] font-bold text-teal-500">CONNECT {name.toUpperCase()}</p>
-            <input className={input} value={key} onChange={(e) => setKey(e.target.value)} placeholder={`${name} API key`} autoComplete="off" />
-            <input className={input} type="password" value={secret} onChange={(e) => setSecret(e.target.value)} placeholder={`${name} secret key`} autoComplete="off" />
-            <button type="button" className={btn + ' w-full'} onClick={() => void saveKeys(open)}>SAVE & CONNECT</button>
-            <p className="text-[10.5px] text-slate-400">Get the keys from your {name} merchant panel. You type them yourself; nobody can read them back, not even staff.</p>
-          </div>
-        ); })()}
+        {/* Dec 8 2026 (owner OK, courier_mock2): courier TABS like INVOICE & STICKER — each courier's own boxes, where-to-get steps, default courier (CourierTabs.tsx) */}
+        <CourierTabs storeId={store.id} inputCls={input} onDefault={(id) => { const next = { ...ps, courier: id }; setPs(next); void supabase.from('stores').update({ print_settings: next, updated_at: new Date().toISOString() }).eq('id', store.id).then(() => onSaved()); void loadConn(); }} />
       </div>
       <div className={box + ' space-y-2'}>
         <p className="text-[11px] font-bold tracking-wider text-teal-300">DELIVERY NOTE</p>

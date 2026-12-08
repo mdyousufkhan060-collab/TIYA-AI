@@ -84,7 +84,7 @@ export default function DemoAdminPage() {
         id: 'demo-store', owner_id: 'demo-owner', slug: key, name: d.name, tagline: d.tagline, logo: d.logo, logo_url: '', color: d.color, accent: d.accent, template: key,
         city: 'Dhaka', phone: '01700000000', email: 'demo@myrosebd.com', address: 'Dhaka, Bangladesh', licence: '', note: d.note, whatsapp: '01700000000',
         delivery_inside: 60, delivery_outside: 120, delivery_kg_inside: 15, delivery_kg_outside: 20, banners: (d.banners || []).map((b: any) => (b && b.img ? { ...b, img: demoImg(String(b.img), 1200) } : b)), trust: d.trust, offer_banners: [],
-        pay_numbers: { bkash: '01700000000', nagad: '01700000000' }, published: true, suspended: false, print_settings: {}, subdomain_ready: true, custom_domain: null, domain_ready: false, seo: {},
+        pay_numbers: { bkash: '01700000000', nagad: '01700000000' }, published: true, suspended: false, print_settings: { courier: 'steadfast' }, subdomain_ready: true, custom_domain: null, domain_ready: false, seo: {},
         created_at: new Date(Date.now() - 90 * 864e5).toISOString(),
       };
       const cats = d.categories.map((c, i) => ({ id: `cat-${i}`, store_id: store.id, name: c[0], icon: c[1], sort: i }));
@@ -113,6 +113,7 @@ export default function DemoAdminPage() {
           created_at: new Date(Date.now() - (i * 1.25 + 0.1) * 864e5).toISOString(),
         };
       });
+      const demoCouriers: Array<{ courier: string; is_default: boolean; connected_at: string; filled: string[] }> = [{ courier: 'steadfast', is_default: true, connected_at: new Date().toISOString(), filled: [] }];
       (window as any).__roseDemoDb = makeDemoDb(
         { stores: [store], store_categories: cats, store_customers: [], store_products: prods, store_orders: orders, site_settings: [], store_staff: [], store_reviews: DEMO_REVIEWS.map(([name, stars, body, reply], i) => ({
             id: `rv-${i}`, store_id: store.id, product_id: prods[(i * 3) % prods.length]?.id || null, name, stars, body, reply, approved: i !== 1 && i !== 5,
@@ -130,7 +131,12 @@ export default function DemoAdminPage() {
           businesses: [{ id: 'demo-biz', owner_id: 'demo-owner', name: d.name }],
           business_messages: DEMO_INBOX.map(([channel, customer_name, body, mins, fresh], i) => ({ id: `bm-${i}`, business_id: 'demo-biz', direction: 'in', channel, customer_name, body, status: fresh ? 'new' : 'seen', created_at: new Date(Date.now() - mins * 60e3).toISOString() })) },
         {
-          is_admin: false, my_staff_stores: [], store_staff_list: [], courier_status: [], get_payment_info: { bkash: '01700000000' },
+          is_admin: false, my_staff_stores: [], store_staff_list: [], courier_status: () => demoCouriers.map((c) => ({ courier: c.courier, connected_at: c.connected_at })),
+          // Dec 8 2026: courier tabs in the demo — Steadfast shown connected + default; saving works in memory only
+          courier_status2: () => demoCouriers.map((c) => ({ ...c })),
+          save_courier_fields: (x: any) => { const i = demoCouriers.findIndex((c) => c.courier === x.p_courier); if (x.p_default) demoCouriers.forEach((c) => { c.is_default = false; }); const row = { courier: x.p_courier, is_default: !!x.p_default, connected_at: new Date().toISOString(), filled: [] }; if (i >= 0) demoCouriers[i] = row; else demoCouriers.push(row); return null; },
+          set_default_courier: (x: any) => { demoCouriers.forEach((c) => { c.is_default = c.courier === x.p_courier; }); return null; },
+          save_courier_keys: (x: any) => { if (!x.p_key) { const i = demoCouriers.findIndex((c) => c.courier === x.p_courier); if (i >= 0) demoCouriers.splice(i, 1); } return null; }, get_payment_info: { bkash: '01700000000' },
           // Ask ROSE in the demo: the design shows at once (nothing is saved)
           store_set_design: (x: { p_design?: Record<string, string> }) => x.p_design || {}, store_undo_design: {}, store_design_allowed: true,
           store_autopilot_allowed: true,
