@@ -263,6 +263,8 @@ main.pc-admin-page{zoom:.88} /* its left margin is zoomed too: 503px x .88 = 442
 
 /* Dec 2 2026 13:39 (owner OK): every shop admin (demo, live shops, inside ROSE) — square corners everywhere, no round shapes. LOCKED */
 .rose-adm *,.rose-adm *::before,.rose-adm *::after{border-radius:0!important}
+/* Dec 8 2026: round things that must stay round inside the square admin (success ring, dots) */
+.rose-adm .is-round{border-radius:9999px!important}
 /* Dec 2 2026 14:23: the Search menu box stays navy in light and dark */
 .rose-adm input.menu-search-in{background:transparent!important;color:#fff!important;border:0!important;box-shadow:none!important}
 .rose-adm input.menu-search-in::placeholder{color:#94a3b8!important}

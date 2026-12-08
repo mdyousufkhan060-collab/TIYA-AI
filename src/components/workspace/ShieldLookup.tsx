@@ -13,7 +13,7 @@ import { Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 
 type Part = { orders: number; delivered: number; returned: number; blocked?: boolean; warned?: boolean };
-type Res = { ok: boolean; message?: string; phone?: string; shop?: Part; network?: Part; courier?: { source: string; total?: number; delivered?: number; cancelled?: number; failed?: boolean } };
+type Res = { ok: boolean; message?: string; phone?: string; shop?: Part; network?: Part; couriers?: Array<{ id: string; total: number; delivered: number; cancelled: number }>; courier?: { source: string; total?: number; delivered?: number; cancelled?: number; failed?: boolean } };
 type Mine = { order_no: number; created_at: string; total: number; payment_method: string; courier: string | null; tracking: string | null; status: string; place: string; products: string | null };
 type Other = { created_at: string; total: number; courier: string | null; status: string; district: string | null };
 type Detail = { ok: boolean; name?: string | null; mine?: Mine[]; others?: Other[]; reports?: Array<{ reason: string; created_at: string }>; where?: { ip: string; country: string | null; device: string | null; at: string; order_no: number | null; same_ip_numbers: number } | null };
@@ -59,7 +59,9 @@ export const ShieldLookup: React.FC<{ storeId: string; onBlock?: (phone: string)
   const rows: Array<{ id: string; total: number; del: number; can: number; live: boolean }> = [];
   if (c && c.source !== 'none' && !c.failed) rows.push({ id: 'steadfast', total: c.total || 0, del: c.delivered || 0, can: c.cancelled || 0, live: true });
   else rows.push({ id: 'steadfast', total: 0, del: 0, can: 0, live: false });
-  ['pathao', 'redx', 'paperfly', 'ecourier'].forEach((id) => rows.push({ id, total: 0, del: 0, can: 0, live: false }));
+  // other couriers: numbers when the check brings them (a central ratio key later), else "connect to see"
+  const extra = r?.couriers || [];
+  ['pathao', 'redx', 'carrybee', 'paperfly', 'ecourier'].forEach((id) => { const e = extra.find((x) => x.id === id); rows.push(e ? { id, total: e.total, del: e.delivered, can: e.cancelled, live: true } : { id, total: 0, del: 0, can: 0, live: false }); });
   if (n) rows.push({ id: 'rose', total: n.orders, del: n.delivered, can: n.returned, live: true });
   const live = rows.filter((x) => x.live);
   const T = live.reduce((a, x) => ({ t: a.t + x.total, d: a.d + x.del, c: a.c + x.can }), { t: 0, d: 0, c: 0 });
@@ -87,8 +89,8 @@ export const ShieldLookup: React.FC<{ storeId: string; onBlock?: (phone: string)
         {r?.ok && (
           <div className="mt-3 grid gap-3 lg:grid-cols-[190px_1fr]">
             <div className="flex flex-col items-center justify-center">
-              <div className="grid h-[160px] w-[160px] place-items-center" style={{ borderRadius: '50%', background: allD + allC ? `conic-gradient(#16a34a 0 ${pct}%, #f87171 ${pct}% 100%)` : '#334155' }}>
-                <div className="grid h-[118px] w-[118px] place-items-center bg-[#11151E] text-center" style={{ borderRadius: '50%' }}>
+              <div className="is-round grid h-[160px] w-[160px] place-items-center" style={{ borderRadius: '50%', background: allD + allC ? `conic-gradient(#16a34a 0 ${pct}%, #f87171 ${pct}% 100%)` : '#334155' }}>
+                <div className="is-round grid h-[118px] w-[118px] place-items-center bg-[#11151E] text-center" style={{ borderRadius: '50%' }}>
                   <div><b className="block text-[32px] leading-none" style={{ color: allD + allC ? pc(pct) : '#94a3b8' }}>{allD + allC ? `${pct}%` : '—'}</b><small className="text-[10px] font-extrabold text-slate-400">SUCCESS RATE</small></div>
                 </div>
               </div>
@@ -127,12 +129,12 @@ export const ShieldLookup: React.FC<{ storeId: string; onBlock?: (phone: string)
                   const p = rate(x.del, x.del + x.can);
                   return (
                     <tr key={x.id} className="border-t border-white/[0.06]">
-                      <td className="py-2 pr-2"><Logo id={x.id} /></td>
+                      <td className="py-2 pr-2"><span className="flex items-center gap-2"><Logo id={x.id} /><span className="text-[12.5px] text-white">{NAMES[x.id] || x.id}</span></span></td>
                       {x.live ? (<>
                         <td className="pr-2 font-bold text-white">{x.total}</td>
                         <td className="pr-2 font-bold text-emerald-500">{x.del}</td>
                         <td className="pr-2 font-bold text-rose-500">{x.can}</td>
-                        <td className="pr-2">{x.del + x.can ? <span className="flex items-center gap-2"><span className="h-2.5 w-40 overflow-hidden rounded-full bg-rose-500/20"><i className="block h-full rounded-full" style={{ width: `${p}%`, background: pc(p) }} /></span><b style={{ color: pc(p) }}>{p}%</b></span> : <span className="text-slate-500">no parcels</span>}</td>
+                        <td className="pr-2">{x.del + x.can ? <span className="flex items-center gap-2"><span className="is-round h-2.5 w-40 overflow-hidden bg-rose-500/20"><i className="is-round block h-full" style={{ width: `${p}%`, background: pc(p) }} /></span><b style={{ color: pc(p) }}>{p}%</b></span> : <span className="text-slate-500">no parcels</span>}</td>
                         <td>{x.del + x.can ? `${100 - p}%` : '—'}</td>
                       </>) : (
                         <td colSpan={5} className="text-[11.5px] text-slate-500">{x.id === 'steadfast' && c?.failed ? 'no answer now — try again' : 'connect to see (courier ratio key)'}</td>
