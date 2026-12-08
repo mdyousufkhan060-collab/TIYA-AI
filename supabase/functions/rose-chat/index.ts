@@ -7,7 +7,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { handleDiscount, type Prod } from './disc.ts';
 import { salesTalk } from '../_shared/salesTalk.ts';
-import { managerLine } from '../_shared/shopManager.ts'; // Dec 8 2026 (owner): owner-name question -> manager's name
+import { managerLine, placesLine } from '../_shared/shopManager.ts'; // Dec 8 2026 (owner): owner-name question -> manager's name
 import { NO_REPEAT, noRepeat } from '../_shared/noRepeat.ts'; // Dec 8 2026 (owner): no line twice in one chat
 
 const CORS = {
@@ -94,6 +94,7 @@ Deno.serve(async (req) => {
     const info = [
       `Shop: ${s.name}${s.name_bn ? ' (' + s.name_bn + ')' : ''}. ${s.tagline || ''}`,
       `Address: ${s.address || s.city || ''}. WhatsApp: ${s.whatsapp || s.phone || ''}. Email: ${s.email || ''}.`,
+      placesLine(s),
       `Delivery charge: ${s.delivery_inside} Tk inside Dhaka, ${s.delivery_outside} Tk outside Dhaka. Payment: Cash on Delivery${pay ? ', ' + pay : ''}.`,
       s.note ? `Shop note: ${s.note}` : '',
       'Products (name · price Tk · old price · stock · options):',

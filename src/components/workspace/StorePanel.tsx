@@ -1,3 +1,4 @@
+import { ShopPlaces, type Places } from './ShopPlaces'; // Dec 8 2026 (owner OK): owner name, showrooms, online shop
 import { WaAutoConfirm } from './WaAutoConfirm';
 import { openOutside } from '../../lib/openOutside';
 import { isPlayApp, PLAY_NO_BUY } from '../../lib/playApp';
@@ -990,6 +991,9 @@ const CompanyTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, on
     name: store.name || '', name_bn: store.name_bn || '', email: store.email || '', email2: store.email2 || '',
     whatsapp: store.whatsapp || store.phone || '', phone2: store.phone2 || '', address: store.address || '', city: store.city || '', licence: store.licence || '',
   });
+  // Dec 8 2026 17:13 (owner OK): OWNER NAME · SHOWROOM list · ONLINE SHOP (ShopPlaces.tsx), saved with SAVE below
+  const sx = store as Store & { owner_name?: string | null; showrooms?: string[] | null; online_shop?: boolean | null };
+  const [places, setPlaces] = useState<Places>({ owner_name: sx.owner_name || '', showrooms: Array.isArray(sx.showrooms) ? sx.showrooms : [], online_shop: sx.online_shop !== false });
   const [msg, setMsg] = useState('');
   // Dec 3 2026 12:16 (owner OK): the shop LOGO is uploaded here with the other shop details (saved at once)
   // Dec 3 2026 2:36 PM (owner OK): THREE logos in one row — MAIN (top of the shop), FOOTER (white, dark footer),
@@ -1009,7 +1013,7 @@ const CompanyTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, on
     if (!ph(s.whatsapp) || !ph(s.phone2)) return setMsg('Phone numbers must be 11 digits (01XXXXXXXXX).');
     const { error } = await supabase
       .from('stores')
-      .update({ ...s, name: s.name.trim(), phone: s.whatsapp || store.phone, updated_at: new Date().toISOString() })
+      .update({ ...s, name: s.name.trim(), phone: s.whatsapp || store.phone, owner_name: places.owner_name.trim() || null, showrooms: places.showrooms.map((x) => x.trim()).filter(Boolean), online_shop: places.online_shop, updated_at: new Date().toISOString() })
       .eq('id', store.id);
     setMsg(error ? error.message : 'Saved. Your store shows the new details now.');
     if (!error) onSaved();
@@ -1069,6 +1073,7 @@ const CompanyTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, on
         {row('city', 'CITY / DISTRICT')}
         {row('licence', 'LICENCE NO.', 'optional')}
       </div>
+      <ShopPlaces value={places} onChange={setPlaces} input={input} />
       <button type="button" onClick={() => void save()} className={btn + ' w-full'}>SAVE</button>
       {msg && <p className="text-[12px] text-teal-200">{msg}</p>}
     </div>

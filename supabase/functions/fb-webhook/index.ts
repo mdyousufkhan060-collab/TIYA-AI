@@ -11,7 +11,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 import { roseMail } from "../_shared/roseMail.ts";
 import { salesTalk } from "../_shared/salesTalk.ts"; // Dec 8 2026 (owner): talk like a caring human salesperson
-import { managerLine } from "../_shared/shopManager.ts"; // Dec 8 2026 (owner): owner-name question -> manager's name
+import { managerLine, placesLine } from "../_shared/shopManager.ts"; // Dec 8 2026 (owner): owner-name question -> manager's name
 import { NO_REPEAT, noRepeat } from "../_shared/noRepeat.ts"; // Dec 8 2026 (owner): no line twice in one chat
 
 const G = "https://graph.facebook.com/v25.0";
@@ -143,7 +143,7 @@ async function businessData(bid: string) {
   // payment ways in its Website Admin — MIRA reads them from there, nothing has to be typed twice.
   let shop = "";
   if (b?.owner_id) {
-    const { data: st } = await db.from("stores").select("id,name,slug,custom_domain,delivery_inside,delivery_outside,pay_methods").eq("owner_id", b.owner_id).order("created_at").limit(1).maybeSingle();
+    const { data: st } = await db.from("stores").select("id,name,slug,custom_domain,delivery_inside,delivery_outside,pay_methods,showrooms,online_shop").eq("owner_id", b.owner_id).order("created_at").limit(1).maybeSingle();
     if (st) {
       const [{ data: sp }, { data: rules0 }, { data: ap }] = await Promise.all([
         db.from("store_products").select("id,name,price,old_price,stock,options_label,options,on_offer,short_description").eq("store_id", st.id).eq("active", true).order("sort").limit(150),
@@ -161,6 +161,7 @@ async function businessData(bid: string) {
       shop = [
         `WEBSITE SHOP: ${st.name || ""} · ${link} (customers can order there)`,
         await managerLine(db, st.id),
+        placesLine(st),
         st.delivery_inside || st.delivery_outside ? `WEBSITE DELIVERY CHARGE: inside Dhaka ৳${st.delivery_inside ?? "?"}, outside ৳${st.delivery_outside ?? "?"}` : "",
         pay ? `WEBSITE PAYMENT: ${pay}` : "",
         (sp || []).length ? "WEBSITE PRODUCTS:\n" + (sp || []).map((p: any) => `- ${p.name}: ৳${p.price}${p.old_price && Number(p.old_price) > Number(p.price) ? ` (was ৳${p.old_price})` : ""}${p.stock === 0 ? " · OUT OF STOCK" : ""}${Array.isArray(p.options) && p.options.length ? ` · ${p.options_label || "options"}: ${p.options.slice(0, 8).join("/")}` : ""}${p.short_description ? ` · ${String(p.short_description).slice(0, 100)}` : ""}${lim(ruleOf(p.id))}`).join("\n") : "",
