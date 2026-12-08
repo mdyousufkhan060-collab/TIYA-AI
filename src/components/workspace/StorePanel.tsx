@@ -1659,7 +1659,7 @@ export const AdminDashboard: React.FC<{ store: Store; seeOrders: boolean; onOpen
         ))}
       </div>
       {seeOrders && (
-        <div className="grid gap-3 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-3 [&>*]:min-w-0">
         <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:col-span-2">
           <div className="flex items-center justify-between">
             <p className="text-[15px] font-extrabold text-slate-900">📊 Sales Overview</p>
@@ -1695,7 +1695,7 @@ export const AdminDashboard: React.FC<{ store: Store; seeOrders: boolean; onOpen
       {seeOrders && <ShopCalendar storeId={store.id} orders={orders} onOrders={() => onOpen('orders')} />}
       {/* Dec 4 2026 11:01 (owner OK, shop_dashboard_demo): Recent orders (with the WhatsApp answer) + 6 coloured Quick actions,
           side by side on PC. The same file shows in the website admin and in ROSE › Shop dashboard. */}
-      <div className="grid gap-3 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3 [&>*]:min-w-0">
       {seeOrders && (
         <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:col-span-2">
           <div className="mb-1 flex items-center justify-between">
@@ -2119,7 +2119,7 @@ const AdminFrame: React.FC<{
       <div className="flex min-h-0 flex-1">
         {/* computer: the bars stay open on the left */}
         <aside className={`${sideOn ? 'lg:flex' : ''} hidden w-[270px] shrink-0 flex-col overflow-y-auto border-r border-[#1f2740] p-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`} style={{ background: light ? '#f4f1ea' : '#121826' }}><div className="mb-2 flex">{shopCard}</div>{side}</aside>
-        <div className="adm-body min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#05070B] px-3 pt-3 pb-24 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:px-8 lg:pt-6 lg:pb-24">{/* Dec 2 2026 (owner): room at the bottom so the last box is never hidden under the demo bar */}
+        <div className="adm-body min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain bg-[#05070B] px-3 pt-3 pb-24 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:px-8 lg:pt-6 lg:pb-24">{/* Dec 2 2026 (owner): room at the bottom so the last box is never hidden under the demo bar */}
           <div className="mx-auto w-full max-w-[1200px]">{children}</div>
         </div>
       </div>

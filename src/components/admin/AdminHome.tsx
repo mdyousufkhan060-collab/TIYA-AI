@@ -110,7 +110,7 @@ export const AdminHome: React.FC<{ onOpen?: (view: string) => void; compact?: bo
           </button>
         ))}
       </div>
-      <div className="grid gap-3 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3 [&>*]:min-w-0">
         <div className={`${box} lg:col-span-2`}>
           <div className="flex items-center justify-between">
             <p className="text-[15px] font-extrabold">📈 Daily — new shops & income</p>
@@ -135,7 +135,7 @@ export const AdminHome: React.FC<{ onOpen?: (view: string) => void; compact?: bo
           <p className="flex justify-between py-1 text-[13px]"><span>Ended / unpaid</span><b className="text-rose-600">{s.ended}</b></p>
         </div>
       </div>
-      <div className="grid gap-3 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3 [&>*]:min-w-0">
         <div className={`${box} lg:col-span-2`}>
           <div className="mb-1 flex items-center justify-between">
             <p className="text-[15px] font-extrabold">🏬 Newest shops</p>
