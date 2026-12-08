@@ -780,3 +780,5 @@ Each feature lives in its own file, so changing one never breaks another.
 - Dec 7 2026: website free trial = 15 days everywhere (DB start_website_trial, storePlans TRIAL_DAYS, all texts, ROSE files). ROSE token packages: Basic 299 · Pro 699 · Premium 1399 · Mini top-up 99 · Top-up 129 (tokens unchanged). Shop plan prices unchanged. LOCKED.
 
 - Dec 8 2026: old WhatsApp 01777885978 banned by Meta; 01719188777 is now the only call + WhatsApp number everywhere (code, policy pages, demos, DB site_settings.biz_whatsapp, MY ROSE BD business). LOCKED.
+
+- Dec 8 2026 (owner OK): store.html shop app moved to public/demos/store-app.js (classic script, same place, preload in head). When store-app.js changes, bump ?v= in store.html (2 places). store.html 282 KB → 73 KB. LOCKED.
