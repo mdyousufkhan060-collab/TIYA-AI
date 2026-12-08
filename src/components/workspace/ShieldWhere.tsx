@@ -4,10 +4,12 @@
  * demo admin, every shop's admin, the admin inside ROSE).
  *   map (ordered-from dot → deliver-to dot) · INTERNET LOCATION (IP) city + company · DELIVERY ADDRESS · DEVICE + screen ·
  *   CAME FROM (Facebook / ad / campaign, visits) · TIME ON SITE (products seen, form time) · SAME DEVICE / IP · one warning line
+ * Dec 8 2026 13:20 (owner): tap the small map → a real Google map opens IN THE SAME BOX (no new page): route from the
+ *   ordered-from city to the full delivery address, zoom / move inside; ✕ goes back to the small map.
  * Data: store-shield keeps it with each order check; RPC shield_lookup_detail returns it (shop team only).
  * Anything not known is shown as "—" (never made up).
  */
-import React from 'react';
+import React, { useState } from 'react';
 
 export type Where = {
   ip: string; country: string | null; device: string | null; at: string; order_no: number | null;
@@ -111,6 +113,13 @@ export const ShieldWhere: React.FC<{ w: Where; fallbackPlace?: string; box: stri
       : fromP && toP && !same ? [`⚠ Ordered from ${fromName}, delivery to ${toName} — usually fine (office / family). A different country or a VPN shows in red here.`, 'amber']
         : fromP && toP ? [`✓ Ordered from the same area as the delivery (${toName}).`, 'green'] : null;
   const tone = { rose: 'border-rose-500/40 bg-rose-500/10 text-rose-400', amber: 'border-amber-500/40 bg-amber-500/10 text-amber-500', green: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-500' };
+  const [big, setBig] = useState(false);
+  // Google map inside the box (no key needed): route city → full delivery address, or just the address
+  const dest = [w.address, w.upazila, w.district].filter(Boolean).join(', ') || deliv;
+  const orig = !abroad && w.city ? `${nameOf(w.city)}, Bangladesh` : '';
+  const mapSrc = dest ? (orig
+    ? `https://maps.google.com/maps?saddr=${encodeURIComponent(orig)}&daddr=${encodeURIComponent(dest + ', Bangladesh')}&output=embed`
+    : `https://maps.google.com/maps?q=${encodeURIComponent(dest + ', Bangladesh')}&z=13&output=embed`) : '';
   const cells: Array<[string, string, string, React.ReactNode?]> = [
     ['📶 INTERNET LOCATION (IP)', [nameOf(w.city), country].filter(Boolean).join(', ') || '—', [w.ip, w.isp].filter(Boolean).join(' · ')],
     ['📦 DELIVERY ADDRESS', deliv || '—', [w.address, inOut ? `Inside/outside: ${inOut}` : ''].filter(Boolean).join(' · ') || 'from the order form'],
@@ -123,7 +132,17 @@ export const ShieldWhere: React.FC<{ w: Where; fallbackPlace?: string; box: stri
     <div className={box} data-testid="shield-where">
       <p className={head}>📍 WHERE IS THIS ORDER COMING FROM{w.order_no ? ` · order #${w.order_no}` : ''}</p>
       <div className="grid gap-2 lg:grid-cols-[minmax(220px,300px)_1fr]">
-        <BdMap from={fromP} to={toP} fromName={fromName} toName={toName} abroad={abroad} />
+        {big && mapSrc ? (
+          <div className="relative h-[230px] overflow-hidden rounded-lg" data-testid="shield-map-live">
+            <iframe title="map" src={mapSrc} className="h-full w-full border-0" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+            <button type="button" onClick={() => setBig(false)} className="absolute right-1.5 top-1.5 rounded-md bg-[#0f172a] px-2 py-1 text-[11px] font-extrabold text-[#fff] shadow">✕ SMALL MAP</button>
+          </div>
+        ) : (
+          <button type="button" onClick={() => mapSrc && setBig(true)} className="relative block w-full text-left" data-testid="shield-map-open" title="Open the map here">
+            <BdMap from={fromP} to={toP} fromName={fromName} toName={toName} abroad={abroad} />
+            {mapSrc && <span className="absolute bottom-1.5 right-1.5 rounded-md bg-[#2563eb] px-2 py-1 text-[11px] font-extrabold text-[#fff] shadow">🗺 TAP TO OPEN MAP</span>}
+          </button>
+        )}
         <div>
           <div className="grid gap-2 sm:grid-cols-2">
             {cells.map(([l, v, s, extra]) => (
