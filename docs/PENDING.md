@@ -328,3 +328,17 @@ C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO 
 - Dec 8 live check (demo admin, fashion): 15-day text live; Orders date cards, SELECT ALL, COURIER and PRINT dropdowns OK; Shield, Invoice, Delivery, Live Chat, Inbox, Offers, Reviews, Reports, Design, Visitors, Customers, Auto-pilot open with no errors or broken pictures. Fixed: demo Total Products 0 (fields hidden in a comment), Courier record… spinning forever when the check fails (demo shows a sample, real shops hide the chip), Reports "100% delivered" wording.
 
 - Dec 8 2026 11:07: ROSE.exe 1.7.2.0 SUBMITTED (submission 6, owner YES) — "Update in certification" (1–3 days). After it passes: test numbered marks (set-of-marks clicking).
+
+## কালকের কাজ (Dec 9 2026 — owner said "আগামীকাল এগুলো সব করব")
+1. ROSE 40 APK: Android Studio › Build › Generate Signed APK (E:\ROSE Studio\rose-key.jks, owner types password) → upload as rose-40.apk + beta 40.
+2. Phone test ROSE 40: SCAM SMS WARNING, INBOX (WhatsApp Business → INBOX), update without "Restricted setting".
+3. Phone Control ALLOW: open inside the ROSE app (not Chrome) → 04 PHONE CONTROL › ALLOW ALL.
+4. Morning report: check it spoke this morning (Dec 9).
+5. Fraud-check video (ROSE voice + thumbnail) → owner checks, then posts himself.
+6. Play Console: wait for the appeal (up to 7 days) — change nothing meanwhile.
+7. Steadfast: ask support to activate Fraud Check / Courier Score API.
+8. info@ forwarding: check Gmail `in:anywhere Steadfast Ownership` + Hostinger Email Logs.
+9. ROSE.exe 1.7.2.0 in certification → then test numbered marks.
+10. PC app mockup first: App update page shows only Store version + PC notes; About shows 1.7.2 (not V1.0).
+11. Older: mall images to our CDN (needs OK), drop _img_check (needs OK), manager details, Firebase push, Meta Business verification, Pathao/RedX booking, later-buyers list (mockup), smaller PC bubble, voice tests (check_customer / send_courier).
+12. Ideas not chosen yet: auto-call COD confirm (costs money), order status SMS, PC screen explain, voice PC settings.
