@@ -124,6 +124,12 @@
 /* fill-in boxes have square corners, like a professional shop admin */
 .rose-adm input, .rose-adm select, .rose-adm textarea { border-radius: 0 !important; }
 .rose-adm .adm-sec:last-of-type { border-bottom: 0; }
+/* Dec 8 2026 (owner): phone — a grid with no column rule (only lg:grid-cols-…) may not grow wider than the screen;
+   its boxes shrink to fit, so nothing is cut at the right edge (Order Shield, every admin page) */
+@media (max-width: 1023px) {
+  .rose-adm .grid:not([class*=" grid-cols-"]):not([class^="grid-cols-"]) { grid-template-columns: minmax(0, 1fr); }
+  .rose-adm .grid > * { min-width: 0; }
+}
 
 /* light look (default): the dark classes of the admin pages turn light */
 .adm-light .bg-\[\#0B0E14\], .adm-light .bg-\[\#11151E\], .adm-light .bg-\[\#11151e\] { background-color: #ffffff !important; }
