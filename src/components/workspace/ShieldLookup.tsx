@@ -87,8 +87,8 @@ export const ShieldLookup: React.FC<{ storeId: string; onBlock?: (phone: string)
         {r?.ok && (
           <div className="mt-3 grid gap-3 lg:grid-cols-[190px_1fr]">
             <div className="flex flex-col items-center justify-center">
-              <div className="grid h-[160px] w-[160px] place-items-center rounded-full" style={{ background: allD + allC ? `conic-gradient(#16a34a 0 ${pct}%, #f87171 ${pct}% 100%)` : '#334155' }}>
-                <div className="grid h-[118px] w-[118px] place-items-center rounded-full bg-[#11151E] text-center">
+              <div className="grid h-[160px] w-[160px] place-items-center" style={{ borderRadius: '50%', background: allD + allC ? `conic-gradient(#16a34a 0 ${pct}%, #f87171 ${pct}% 100%)` : '#334155' }}>
+                <div className="grid h-[118px] w-[118px] place-items-center bg-[#11151E] text-center" style={{ borderRadius: '50%' }}>
                   <div><b className="block text-[32px] leading-none" style={{ color: allD + allC ? pc(pct) : '#94a3b8' }}>{allD + allC ? `${pct}%` : '—'}</b><small className="text-[10px] font-extrabold text-slate-400">SUCCESS RATE</small></div>
                 </div>
               </div>

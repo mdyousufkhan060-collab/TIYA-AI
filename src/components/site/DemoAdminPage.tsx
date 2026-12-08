@@ -221,7 +221,7 @@ export default function DemoAdminPage() {
           const ph = String(o?.body?.phone || '').replace(/^88/, ''); const mine = orders.filter((x) => x.phone === ph);
           const k = Number(ph.slice(-2)) || 7;
           return { data: { ok: true, phone: ph, shop: { orders: mine.length, delivered: mine.filter((x) => x.status === 'delivered').length, returned: mine.filter((x) => /returned|cancelled/.test(x.status)).length, blocked: false },
-            network: { orders: 3 + (k % 4), delivered: 2 + (k % 4), returned: 1, warned: false }, courier: { source: 'shop', total: 8 + (k % 9), delivered: 7 + (k % 7), cancelled: 1 + (k % 2) } }, error: null };
+            network: { orders: 3 + (k % 4), delivered: 2 + (k % 4), returned: 1, warned: false }, courier: { source: 'shop', total: 9 + (k % 9), delivered: 8 + (k % 9) - (k % 2), cancelled: 1 + (k % 2) } }, error: null };
         };
         const rp = ddb.rpc;
         ddb.rpc = async (name: string, a?: any) => {
