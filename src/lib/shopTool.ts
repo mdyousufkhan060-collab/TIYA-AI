@@ -106,8 +106,11 @@ export async function runShopTool(args: any): Promise<Record<string, unknown>> {
       if (error) return { ok: false as const, error: error.message };
       const r = (data || {}) as { courier?: { total?: number; delivered?: number; cancelled?: number; failed?: boolean }; couriers?: Record<string, { total?: number; delivered?: number; cancelled?: number }>; network?: { orders: number; delivered: number; returned: number; warned?: boolean }; shop?: { orders: number; delivered: number; returned: number; blocked?: boolean } };
       const cOk = !!r.courier && !r.courier.failed && (r.courier as { source?: string }).source !== 'none';
-      const d = (cOk ? Number(r.courier!.delivered || 0) : 0) + Number(r.network?.delivered || 0) + Number(r.shop?.delivered || 0);
-      const c = (cOk ? Number(r.courier!.cancelled || 0) : 0) + Number(r.network?.returned || 0) + Number(r.shop?.returned || 0);
+      // Dec 8 2026 (owner): other couriers from BD Courier count too
+      const ex = Object.values(r.couriers || {}) as Array<{ delivered?: number; cancelled?: number }>;
+      const exD = ex.reduce((a, x) => a + Number(x?.delivered || 0), 0), exC = ex.reduce((a, x) => a + Number(x?.cancelled || 0), 0);
+      const d = (cOk ? Number(r.courier!.delivered || 0) : 0) + exD + Number(r.network?.delivered || 0) + Number(r.shop?.delivered || 0);
+      const c = (cOk ? Number(r.courier!.cancelled || 0) : 0) + exC + Number(r.network?.returned || 0) + Number(r.shop?.returned || 0);
       const pct = d + c ? Math.round((d * 100) / (d + c)) : null;
       const dt = ((det as { data?: unknown })?.data || {}) as { name?: string; recent?: Recent; mine?: Array<Record<string, unknown>>; reports?: Array<Record<string, unknown>>; where?: Record<string, unknown> };
       return { ok: true as const, delivered: d, returned: c, success_pct: pct,

@@ -1,4 +1,4 @@
-// LOCKED (owner MD YOUSUF KHAN, Dec 2 2026): ORDER SHIELD › CHECK A CUSTOMER. Own function (store-shield is untouched).
+// LOCKED (owner MD YOUSUF KHAN, Dec 2 2026; Dec 8 2026 owner asked: + BD Courier all-courier record): ORDER SHIELD › CHECK A CUSTOMER. Own function (store-shield is untouched).
 // {store_id, phone} with the shop team's login →
 //   shop + ROSE network counts (RPC shield_lookup, counts only) and the courier record (Steadfast fraud_check):
 //   the shop's own Steadfast keys first; otherwise ROSE's central keys (secrets STEADFAST_API_KEY / STEADFAST_SECRET_KEY,
@@ -31,6 +31,31 @@ async function steadfast(apiKey: string, secret: string, phone: string): Promise
   return null;
 }
 
+// Dec 8 2026 (owner): BD Courier (bdcourier.com) — one key for every courier (Steadfast, Pathao, RedX, Paperfly…).
+// Secret BDCOURIER_API_KEY is set by the owner only. Returns per-courier rows; null when no key or no answer.
+type Row = { id: string; total: number; delivered: number; cancelled: number };
+async function bdCourier(phone: string): Promise<Row[] | null> {
+  const key = Deno.env.get('BDCOURIER_API_KEY');
+  if (!key) return null;
+  try {
+    const r = await fetch('https://api.bdcourier.com/courier-check', {
+      method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ phone }), signal: AbortSignal.timeout(7000),
+    });
+    if (!r.ok) return null;
+    const j = await r.json();
+    const data = (j?.courierData || j?.data?.courierData || j?.data || j) as Record<string, any>;
+    const num = (o: any, re: RegExp) => { for (const [k, v] of Object.entries(o || {})) if (re.test(k) && typeof v === 'number') return v; for (const [k, v] of Object.entries(o || {})) if (re.test(k) && typeof v === 'string' && /^\d+$/.test(v)) return Number(v); return 0; };
+    const rows: Row[] = [];
+    for (const [k, v] of Object.entries(data || {})) {
+      if (!v || typeof v !== 'object' || /summary|total|status/i.test(k)) continue;
+      const total = num(v, /^total/i), delivered = num(v, /success|deliver/i), cancelled = num(v, /cancel|return/i);
+      if (total || delivered || cancelled) rows.push({ id: k.toLowerCase().replace(/[^a-z]/g, ''), total: total || delivered + cancelled, delivered, cancelled });
+    }
+    return rows;
+  } catch { return null; }
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   try {
@@ -45,7 +70,15 @@ Deno.serve(async (req) => {
     const ck = Deno.env.get('STEADFAST_API_KEY');
     if (k?.api_key) courier = { source: 'shop', ...(await steadfast(k.api_key, k.secret_key || '', r.phone) || { failed: true }) };
     else if (ck) courier = { source: 'rose', ...(await steadfast(ck, Deno.env.get('STEADFAST_SECRET_KEY') || '', r.phone) || { failed: true }) };
-    return out({ ...r, courier });
+    // BD Courier rows: Steadfast fills the Steadfast line when the shop's own Steadfast check gave nothing
+    const bd = await bdCourier(r.phone);
+    let couriers: Row[] | undefined;
+    if (bd) {
+      couriers = bd.filter((x) => x.id !== 'steadfast');
+      const sf = bd.find((x) => x.id === 'steadfast');
+      if (sf && (courier.source === 'none' || courier.failed)) courier = { source: 'bdcourier', total: sf.total, delivered: sf.delivered, cancelled: sf.cancelled };
+    }
+    return out({ ...r, courier, ...(couriers ? { couriers } : {}) });
   } catch (e) {
     return out({ ok: false, message: String((e as Error)?.message || e).slice(0, 200) });
   }

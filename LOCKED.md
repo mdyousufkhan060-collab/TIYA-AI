@@ -813,3 +813,6 @@ Each feature lives in its own file, so changing one never breaks another.
 ## Shop buttons: one tap works (Dec 8 2026, owner) — LOCKED
 - public/demos/tapfix.js (own file): instant press look on touch, no double-tap wait (touch-action: manipulation).
 - store-app.js: ad pixels run just after the tap (track → trackNow); Confirm Order shows a spinner "অর্ডার হচ্ছে…" on both buttons and ignores extra taps.
+
+## Check a customer: BD Courier all-courier record (Dec 8 2026, owner) — LOCKED
+- shield-lookup (v2): with secret BDCOURIER_API_KEY (owner sets it), adds every courier's record (Pathao, RedX, Paperfly…) and fills Steadfast when the shop's own Steadfast check gives nothing. ROSE (shopTool) counts them in the success %.
