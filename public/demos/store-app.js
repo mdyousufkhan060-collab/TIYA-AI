@@ -314,7 +314,9 @@ function start(S, P, liveId) {
     TRK.on = Boolean(fb || ga || tt);
   }
   var GA_NAME = { ViewContent: 'view_item', AddToCart: 'add_to_cart', InitiateCheckout: 'begin_checkout', Purchase: 'purchase' };
-  function track(ev, d) {
+  // Dec 8 2026 (owner): ad pixels run just AFTER the tap is shown, so buttons answer at once (one tap works)
+  function track(ev, d) { setTimeout(function () { trackNow(ev, d); }, 60); }
+  function trackNow(ev, d) {
     d = d || {};
     vlog(VEV[ev], { name: d.items && d.items[0] && d.items.length === 1 ? d.items[0].name : '', id: d.ids && d.ids[0], amount: ev === 'Purchase' || ev === 'InitiateCheckout' ? d.value : null });
     if (!TRK.on) return;
@@ -1084,7 +1086,7 @@ function start(S, P, liveId) {
     window.__coStart = Date.now();
     var sub = st.cart.reduce(function (a, c) { return a + upr(c) * c.q; }, 0);
     var $ = function (x) { return document.getElementById(x); };
-    showBar('<div class="bbp show"><div><small>' + t('total') + '</small><b id="bbTot" style="font-size:18px;color:#dc2626">' + tk(sub) + '</b></div></div><button class="btn" style="flex:1.4" onclick="placeOrder()">' + t('confirm') + '</button>', 'cob');
+    showBar('<div class="bbp show"><div><small>' + t('total') + '</small><b id="bbTot" style="font-size:18px;color:#dc2626">' + tk(sub) + '</b></div></div><button class="btn" id="placeBtn2" style="flex:1.4" onclick="placeOrder()">' + t('confirm') + '</button>', 'cob');
     var ph = $('fPhone');
     ph.oninput = function () { var v = ph.value.replace(/[০-৯]/g, function (d) { return '০১২৩৪৫৬৭৮৯'.indexOf(d); }).replace(/^\+?88/, '').replace(/\D/g, '').slice(0, 11); ph.value = v; if (v.length === 11) check('phone'); };
     var dv = $('fDiv'), ds = $('fDist'), up = $('fUpz'), upt = $('fUpzT');
@@ -1258,6 +1260,7 @@ function start(S, P, liveId) {
     }, 1500);
   }, true);
   window.placeOrder = function () {
+    if (window.__placing) return; // Dec 8 2026 (owner): a second tap while the order is going does nothing
     var keys = ['name', 'phone', 'addr', 'div', 'dist', 'upz', 'email', 'trx', 'proof'], bad = keys.filter(function (k) { return !check(k); });
     if (bad.length) { var w = document.getElementById('w_' + bad[0]); if (w) { w.scrollIntoView({ behavior: 'smooth', block: 'center' }); var i = w.querySelector('input,select,textarea'); if (i) setTimeout(function () { i.focus(); }, 300); } toast(LANG === 'bn' ? 'লাল দাগ দেওয়া ঘরগুলো ঠিক করুন' : 'Please fix the fields in red'); return; }
     var v = function (x) { return document.getElementById(x).value.trim(); };
@@ -1267,9 +1270,11 @@ function start(S, P, liveId) {
     var O = { no: 0, date: new Date().toISOString(), name: v('fName').replace(/\s+/g, ' '), phone: v('fPhone'), email: v('fEmail'), division: di ? di[0] : '', district: d ? d[0] : '', upazila: u || '', address: v('fAddr'), zone: coState.zone, pay: coState.pay, trx: /bkash|nagad|rocket|bank/.test(coState.pay) ? v('fTrx') : '',
       items: st.cart.map(function (c) { var p = P[c.id]; return { name: p.name, opt: c.opt, q: c.q, price: upr(c), old: Math.max(p.old || p.price, p.price) + optX(p, c.opt), img: p.img, kg: itemKg(c.id, c.opt) }; }), sub: sub, del: del, disc: coState.disc || 0, coupon: coState.coupon || '', total: sub + del - (coState.disc || 0), kg: W, status: 'new' };
     if (document.getElementById('fSave').checked) { cust.name = O.name; cust.phone = O.phone; cust.division = O.division; cust.district = O.district; cust.upazila = O.upazila; cust.address = O.address; if (O.email && !cust.email) cust.emailTyped = O.email; saveCust(); }
-    var finish = function () { var all = myOrders(); all.unshift(O); try { localStorage.setItem(OKEY, JSON.stringify(all.slice(0, 30))); } catch (e) {} st.cart = []; save(); location.hash = '#/invoice/' + O.no; };
+    var finish = function () { window.__placing = false; var all = myOrders(); all.unshift(O); try { localStorage.setItem(OKEY, JSON.stringify(all.slice(0, 30))); } catch (e) {} st.cart = []; save(); location.hash = '#/invoice/' + O.no; };
     if (!S.live) { O.no = 1025 + myOrders().length; return finish(); }
-    var b = document.getElementById('placeBtn'); if (b) { b.disabled = true; b.textContent = 'Placing…'; }
+    var b = document.getElementById('placeBtn'), b2 = document.getElementById('placeBtn2');
+    window.__placing = true;
+    [b, b2].forEach(function (x) { if (x) { x.disabled = true; x.innerHTML = '<span class="tap-spin"></span>' + (LANG === 'bn' ? 'অর্ডার হচ্ছে…' : 'Placing order…'); } });
     var pf = document.getElementById('fProof'), file = /bkash|nagad|rocket/.test(O.pay) && pf && pf.files ? pf.files[0] : null;
     var pass = '';
     shieldCheck(O).then(function (ps) {
@@ -1280,7 +1285,7 @@ function start(S, P, liveId) {
       p_slug: S.slug, p_name: O.name, p_phone: O.phone, p_email: O.email, p_division: O.division, p_district: O.district, p_upazila: O.upazila, p_address: O.address,
       p_items: st.cart.map(function (c) { return { id: P[c.id].uuid, q: c.q, opt: c.opt }; }), p_payment: O.pay, p_trx: O.trx, p_note: O.pay === 'bank' ? 'Bank ref: ' + O.trx : '', p_proof: path || '', p_coupon: coState.coupon || '', p_pass: pass,
     }); }).then(function (r) { O.no = r.order_no; O.payState = r.payment_status || ''; if (r.discount) O.disc = +r.discount; if (r.total) { O.total = +r.total; O.del = r.delivery != null ? +r.delivery : O.total - O.sub + (O.disc || 0); } if (r.weight_kg != null) O.kg = +r.weight_kg; if (/^ROSE-/.test(O.coupon || '')) { try { localStorage.removeItem('rose_cp_' + (S.slug || id)); } catch (e) {} } track('Purchase', { value: O.total, order: String(O.no), items: st.cart.map(function (c) { return { id: c.id, name: P[c.id].name, price: upr(c), q: c.q }; }) }); finish(); })
-      .catch(function (e) { if (b) { b.disabled = false; b.textContent = t('confirm'); } if (!e.quiet) toast(e.message); });
+      .catch(function (e) { window.__placing = false; [b, b2].forEach(function (x) { if (x) { x.disabled = false; x.textContent = t('confirm'); } }); if (!e.quiet) toast(e.message); });
   };
 
   // ---------------- payment check after the order (ROSE matches the money SMS) ----------------

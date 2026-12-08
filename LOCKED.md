@@ -809,3 +809,7 @@ Each feature lives in its own file, so changing one never breaks another.
 - CourierTabs.tsx: saved keys show in their boxes masked (first 4 ••• last 4) with 👁 to see (owner/admin only, rpc courier_keys_view).
 - save_courier_fields keeps the saved value for any box left as it is (no re-typing to save, change default or edit one key).
 - Demo admin uses sample keys only.
+
+## Shop buttons: one tap works (Dec 8 2026, owner) — LOCKED
+- public/demos/tapfix.js (own file): instant press look on touch, no double-tap wait (touch-action: manipulation).
+- store-app.js: ad pixels run just after the tap (track → trackNow); Confirm Order shows a spinner "অর্ডার হচ্ছে…" on both buttons and ignores extra taps.
