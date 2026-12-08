@@ -136,10 +136,10 @@ export const ShieldWhere: React.FC<{ w: Where; fallbackPlace?: string; box: stri
           <div className="relative h-[230px] overflow-hidden rounded-lg" data-testid="shield-map-live">
             <iframe title="map" src={mapSrc} className="h-full w-full border-0" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
             <div className="absolute left-1.5 top-1.5 flex gap-1">
-              <button type="button" onClick={() => setPin('to')} className={`rounded-md px-2 py-1 text-[11px] font-extrabold text-[#fff] shadow ${pin === 'to' ? 'bg-[#e11d48]' : 'bg-[#64748b]'}`}>📦 DELIVER TO</button>
-              {orig && <button type="button" onClick={() => setPin('from')} className={`rounded-md px-2 py-1 text-[11px] font-extrabold text-[#fff] shadow ${pin === 'from' ? 'bg-[#2563eb]' : 'bg-[#64748b]'}`}>📶 ORDERED FROM</button>}
+              <button type="button" onClick={() => setPin('to')} className={`rounded-md px-2 py-1 text-[11px] font-extrabold text-[#fff] shadow ${pin === 'to' ? 'bg-[#e11d48]' : 'bg-[#64748b]'}`}>📦 DELIVERY</button>
+              {orig && <button type="button" onClick={() => setPin('from')} className={`rounded-md px-2 py-1 text-[11px] font-extrabold text-[#fff] shadow ${pin === 'from' ? 'bg-[#2563eb]' : 'bg-[#64748b]'}`}>📶 FROM</button>}
             </div>
-            <button type="button" onClick={() => setBig(false)} className="absolute right-1.5 top-1.5 rounded-md bg-[#0f172a] px-2 py-1 text-[11px] font-extrabold text-[#fff] shadow">✕ SMALL MAP</button>
+            <button type="button" onClick={() => setBig(false)} className="absolute right-1.5 top-1.5 rounded-md bg-[#0f172a] px-2 py-1 text-[11px] font-extrabold text-[#fff] shadow" title="Back to the small map">✕</button>
           </div>
         ) : (
           <button type="button" onClick={() => { if (mapSrc) { setPin('to'); setBig(true); } }} className="relative block w-full text-left leading-[0]" data-testid="shield-map-open" title="Open the map here">
