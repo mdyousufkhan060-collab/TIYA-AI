@@ -215,7 +215,8 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
     return () => window.removeEventListener('rose-store-tab', go);
   }, []);
   useEffect(() => {
-    const go = (e: Event) => { const t = String((e as CustomEvent).detail || ''); if (t) { setTab(t as 'home'); try { localStorage.removeItem('rose_store_open_tab'); } catch { /* ignore */ } } };
+    // Dec 9 2026: 'shield:<phone>' / 'orders:<x>' are handled above — setting them as a tab name left a blank page (SHIELD › bug)
+    const go = (e: Event) => { const t = String((e as CustomEvent).detail || ''); if (t && !t.includes(':')) { setTab(t as 'home'); try { localStorage.removeItem('rose_store_open_tab'); } catch { /* ignore */ } } };
     window.addEventListener('rose-store-tab', go);
     return () => window.removeEventListener('rose-store-tab', go);
   }, []);
