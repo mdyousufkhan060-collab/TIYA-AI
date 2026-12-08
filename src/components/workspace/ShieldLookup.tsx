@@ -170,7 +170,7 @@ export const ShieldLookup: React.FC<{ storeId: string; onBlock?: (phone: string)
       )}
 
       {r?.ok && d?.ok && (
-        <div className="grid gap-2 lg:grid-cols-2">
+        <div className="grid gap-2">
           <div className={box}>
             <p className={head}>🧾 THIS BUYER IN YOUR SHOP · {d.mine?.length || 0}</p>
             {!d.mine?.length ? <p className="text-[12px] text-slate-400">No orders in your shop yet.</p> : (
