@@ -782,3 +782,5 @@ Each feature lives in its own file, so changing one never breaks another.
 - Dec 8 2026: old WhatsApp 01777885978 banned by Meta; 01719188777 is now the only call + WhatsApp number everywhere (code, policy pages, demos, DB site_settings.biz_whatsapp, MY ROSE BD business). LOCKED.
 
 - Dec 8 2026 (owner OK): store.html shop app moved to public/demos/store-app.js (classic script, same place, preload in head). When store-app.js changes, bump ?v= in store.html (2 places). store.html 282 KB → 73 KB. LOCKED.
+
+- Dec 8 2026: ROSE Android 39 (BizInbox) built signed in Android Studio (webRelease, versionCode 39), public/apk/rose-39.apk, /android → rose-39, apk_url + beta_apk_url → rose-39. LOCKED.
