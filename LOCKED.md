@@ -827,3 +827,6 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## PC › LIVE WORK › THIS JOB checklist (Dec 8 2026, owner OK) — LOCKED
 - PcJobSteps.tsx: the steps of the current job (sent <2 min apart, last 30 min) as ✓ / ⏳ / ✕ with Bangla names and done/total.
+
+## SCAM SMS WARNING (Dec 8 2026, owner OK rose_four_free_features_mockup) — LOCKED
+- Settings › SMART CARE › SCAM SMS WARNING (own switch, on by default; care_set "scam"). Android (ROSE repo): ScamGuard.kt, hooked in RoseNotifyService — warns by voice + notice on PIN/OTP asks, lottery, "money by mistake", "account will be blocked". Real code SMS with "do not share" are skipped. Comes with the next APK.

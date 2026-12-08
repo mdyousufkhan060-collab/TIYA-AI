@@ -35,6 +35,8 @@ export const SmartCarePage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
         <Switch on={c.on && c.phone} disabled={!c.on} onFlip={() => set({ phone: !c.phone })} title="ফোনে কী চলছে দেখবে" text="কোন অ্যাপ খোলা ও কতক্ষণ (ROSE Android অ্যাপ · Accessibility)" testId="care-phone" />
         <Switch on={c.on && c.pc} disabled={!c.on} onFlip={() => set({ pc: !c.pc })} title="পিসিতে কী চলছে দেখবে" text="কোন জানালা খোলা (ROSE পিসি অ্যাপ)" testId="care-pc" />
         <Switch on={c.on && c.pcShutdown} disabled={!c.on} onFlip={() => set({ pcShutdown: !c.pcShutdown })} title="নিজে থেকে পিসি বন্ধ করতে পারবে" text="৩০ সেকেন্ড গোনার পর; “না” বললে থামবে" testId="care-pc-off" />
+        {/* Dec 8 2026 (owner OK, rose_four_free_features_mockup): SCAM SMS WARNING — phone app (ScamGuard.kt), on by default */}
+        <Switch on={c.scam !== false} onFlip={() => set({ scam: c.scam === false })} title="SCAM SMS WARNING" text="কেউ SMS বা মেসেজে bKash/Nagad-এর PIN বা OTP চাইলে, লটারির লোভ দেখালে বা 'ভুলে টাকা গেছে, ফেরত দিন' বললে ROSE সাথে সাথে সাবধান করবে। মেসেজ ফোনেই থাকে, কোথাও যায় না।" />
         <div className="flex items-center gap-2 rounded-2xl border-2 border-slate-100 bg-white p-3">
           <b className="flex-1 text-[13px] text-slate-900">কতক্ষণ পর মনে করাবে</b>
           {[15, 30, 60].map((m) => (

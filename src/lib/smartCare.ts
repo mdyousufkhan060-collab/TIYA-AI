@@ -10,9 +10,10 @@
 import { supabase } from './supabase';
 import { loadSettings } from '../utils/storage';
 
-export type CareConfig = { on: boolean; phone: boolean; pc: boolean; pcShutdown: boolean; minutes: number };
+export type CareConfig = { on: boolean; phone: boolean; pc: boolean; pcShutdown: boolean; minutes: number; scam: boolean };
 const KEY = 'rose_smart_care_v1';
-export const CARE_DEFAULT: CareConfig = { on: false, phone: true, pc: true, pcShutdown: false, minutes: 30 };
+// Dec 8 2026 (owner OK): scam = SCAM SMS WARNING — its own switch, on by default (works even when the reminders are off)
+export const CARE_DEFAULT: CareConfig = { on: false, phone: true, pc: true, pcShutdown: false, minutes: 30, scam: true };
 
 export function loadCare(): CareConfig {
   try { return { ...CARE_DEFAULT, ...(JSON.parse(localStorage.getItem(KEY) || '{}') as Partial<CareConfig>) }; } catch { return CARE_DEFAULT; }
@@ -68,7 +69,7 @@ export async function syncCare(): Promise<void> {
     if (!n?.run) return;
     const c = loadCare();
     const items = c.on && c.phone ? await upcomingCare() : [];
-    n.run(JSON.stringify({ action: 'care_set', on: c.on && c.phone, minutes: c.minutes, items }));
+    n.run(JSON.stringify({ action: 'care_set', on: c.on && c.phone, minutes: c.minutes, items, scam: c.scam !== false }));
   } catch { /* the phone app is older than SMART CARE */ }
 }
 
