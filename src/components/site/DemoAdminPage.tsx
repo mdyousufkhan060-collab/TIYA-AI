@@ -91,7 +91,9 @@ export default function DemoAdminPage() {
       const prods = d.products.map((p, i) => ({
         id: `prod-${i}`, store_id: store.id, name: p[0], category_id: cats.find((c) => c.name === p[1])?.id || null, emoji: p[2], price: p[3], old_price: p[4] > p[3] ? p[4] : null,
         stock: [40, 25, 4, 0, 60, 12, 3, 30][i % 8], rx: p[5] === 'rx', options_label: d.options?.label || '', options: d.options?.values || [], sort: i,
-        images: p[6] ? [demoImg(String(p[6]), 600)] : [], // Dec 7 2026 22:58 (owner): full picture links so every admin picture shows description: '', short_description: '', specs: {}, active: true, sku: '', seo: {}, weight_kg: 0.5,
+        // Dec 7 2026 22:58 (owner): full picture links so every admin picture shows
+        // Dec 8 fix: the fields below had slipped into that comment (Total Products showed 0, active was missing)
+        images: p[6] ? [demoImg(String(p[6]), 600)] : [], description: '', short_description: '', specs: {}, active: true, sku: '', seo: {}, weight_kg: 0.5,
         created_at: new Date(Date.now() - (90 - i) * 864e5).toISOString(),
       }));
       // sample orders over the last 60 days, so the dashboard and reports have something to show

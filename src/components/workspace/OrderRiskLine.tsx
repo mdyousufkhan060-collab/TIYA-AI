@@ -10,7 +10,7 @@ import React, { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 
 export type RiskInfo = Record<number, { ip: string; ip_ids: number; ip_blocked: boolean; risk: number; reasons: string[] | null }>;
-type Rec = { d: number; n: number; at: number } | { none: true; at: number };
+type Rec = { d: number; n: number; at: number } | { none: true; at: number } | { fail: true; at: number };
 
 /** IP + shield result of the orders on screen (one call for the list) */
 export function useOrderRisk(storeId: string, orders: Array<{ order_no: number }>): { info: RiskInfo; reload: () => void } {
@@ -56,7 +56,12 @@ function useRecord(storeId: string, phone: string, active: boolean): Rec | null 
       if (mem[phone]) { if (live) setRec(mem[phone]); return; }
       const { data } = await supabase.functions.invoke('shield-lookup', { body: { store_id: storeId, phone } });
       const r = (data || {}) as { ok?: boolean; network?: { delivered: number; returned: number }; courier?: { total?: number; delivered?: number; cancelled?: number; failed?: boolean } };
-      if (!r.ok) return;
+      if (!r.ok) {
+        // Dec 8 2026: a failed check no longer spins forever. Demo shops show a sample record; real shops hide the chip.
+        if (storeId === 'demo-store') { const k = Number(phone.slice(-2)); const n = 2 + (k % 9); const out: Rec = { d: k % 5 === 0 ? 1 : n - (k % 3), n, at: Date.now() }; mem[phone] = out; if (live) setRec(out); }
+        else if (live) setRec({ fail: true, at: Date.now() });
+        return;
+      }
       const cd = Number(r.courier?.delivered || 0); const cn = Number(r.courier?.total || 0) || cd + Number(r.courier?.cancelled || 0);
       const nd = Number(r.network?.delivered || 0); const nn = nd + Number(r.network?.returned || 0);
       const out: Rec = cn + nn > 0 ? { d: cd + nd, n: cn + nn, at: Date.now() } : { none: true, at: Date.now() };
@@ -92,7 +97,7 @@ export const OrderRiskLine: React.FC<{ storeId: string; order: { order_no: numbe
   const manyIp = ipi && ipi.ip_ids >= 3;
   return (
     <div className="mt-1.5 flex flex-wrap gap-1.5 text-[11px]" data-testid="order-risk">
-      {open && (
+      {open && !(rec && 'fail' in rec) && (
         <span className="orl px-1.5 py-0.5" style={cv(tone)}>
           📦 {!rec ? 'Courier record…' : 'none' in rec ? 'Courier record: no parcels yet' : `Courier record: ${rec.d}/${rec.n} delivered · ${pct}% · ${label}`}
         </span>

@@ -874,7 +874,7 @@ const ReportsTab: React.FC<{ store: Store }> = ({ store }) => {
               )}
             </div>
           </div>
-          <p className="px-1 pt-1 text-[11px] font-bold tracking-wider text-teal-300">ORDERS · {r.orders}{done ? ` · ${Math.round(((st.delivered || 0) / done) * 100)}% delivered` : ''}</p>
+          <p className="px-1 pt-1 text-[11px] font-bold tracking-wider text-teal-300">ORDERS · {r.orders}{done ? ` · ${Math.round(((st.delivered || 0) / done) * 100)}% success (delivered vs returned)` : ''}</p>
           <div className="grid grid-cols-4 gap-1.5 lg:grid-cols-7">
             {STATUSES.map((x) => (
               <div key={x} className="border border-white/[0.08] bg-[#11151E] px-2 py-1" style={{ borderLeft: `3px solid ${ST_C[x] || '#64748b'}` }}>
