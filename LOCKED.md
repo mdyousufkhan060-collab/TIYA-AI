@@ -790,3 +790,5 @@ Each feature lives in its own file, so changing one never breaks another.
 - Dec 8 2026 11:38 (owner OK, menu_mock): shop admin ☰ menu in GROUPS (AdminFrame navGroups): Dashboard · 01 Products (upload, categories, offers, reviews) · 02 Orders (orders, shield, invoice & sticker, delivery & courier, customers, payments) · Messages · Website · Reports & visitors · ROSE (auto-pilot, ask ROSE) · staff · Support. Sub-bars the same size (AdminNav), group bar stays in place. Same in every admin. LOCKED.
 
 - Dec 8 2026 11:45 (owner OK, grp_mock2 C): AdminNav — bars inside an open part hang on branch lines (part colour), same size; open part bar tinted. Applies to the shop admins and the ROSE admin (one bar design). LOCKED.
+
+- Dec 8 2026 12:11 (owner OK, shield_full): CHECK A CUSTOMER redesigned (ShieldLookup.tsx): success ring + 4 tiles + SAFE/CAREFUL/RISK in Bangla + buttons; courier-wise table (Steadfast live, others "connect to see", ROSE shops, your shop, TOTAL); where the last order came from (IP, country, device, same-IP numbers); this buyer in your shop; other ROSE shops + shared reports (names hidden). RPC shield_lookup_detail. Demo has a full sample. LOCKED.

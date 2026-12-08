@@ -214,6 +214,26 @@ export default function DemoAdminPage() {
           my_website_access: { email: 'demo@myrosebd.com', plan: 'business', ends_at: new Date(Date.now() + 365 * 864e5).toISOString(), products_limit: 1000, staff_limit: 5, stores_limit: 1 },
         },
       );
+      // Dec 8 2026 (owner OK, shield_full): CHECK A CUSTOMER shows a full sample in the demo (courier record + lists)
+      { const ddb = (window as any).__roseDemoDb; const inv0 = ddb.functions.invoke;
+        ddb.functions.invoke = async (name: string, o?: any) => {
+          if (name !== 'shield-lookup') return inv0(name, o);
+          const ph = String(o?.body?.phone || '').replace(/^88/, ''); const mine = orders.filter((x) => x.phone === ph);
+          const k = Number(ph.slice(-2)) || 7;
+          return { data: { ok: true, phone: ph, shop: { orders: mine.length, delivered: mine.filter((x) => x.status === 'delivered').length, returned: mine.filter((x) => /returned|cancelled/.test(x.status)).length, blocked: false },
+            network: { orders: 3 + (k % 4), delivered: 2 + (k % 4), returned: 1, warned: false }, courier: { source: 'shop', total: 8 + (k % 9), delivered: 7 + (k % 7), cancelled: 1 + (k % 2) } }, error: null };
+        };
+        const rp = ddb.rpc;
+        ddb.rpc = async (name: string, a?: any) => {
+          if (name !== 'shield_lookup_detail') return rp(name, a);
+          const ph = String(a?.p_phone || '').replace(/^88/, ''); const mine = orders.filter((x) => x.phone === ph);
+          return { data: { ok: true, name: mine[0]?.customer_name || 'Rahim Uddin',
+            mine: mine.map((x) => ({ order_no: x.order_no, created_at: x.created_at, total: x.total, payment_method: x.payment_method, courier: x.status === 'delivered' || x.status === 'shipped' ? 'steadfast' : null, tracking: null, status: x.status, place: `${x.upazila}, ${x.district}`, products: x.items.map((i: any) => `${i.name} ×${i.q}`).join(', ') })),
+            others: [{ created_at: new Date(Date.now() - 20 * 864e5).toISOString(), total: 1250, courier: 'redx', status: 'returned', district: 'Dhaka' }, { created_at: new Date(Date.now() - 41 * 864e5).toISOString(), total: 690, courier: 'steadfast', status: 'delivered', district: 'Dhaka' }],
+            reports: [{ reason: 'Did not receive, phone off', created_at: new Date(Date.now() - 20 * 864e5).toISOString() }],
+            where: { ip: '103.92.84.10', country: 'BD', device: 'Mozilla/5.0 (Linux; Android 14) Chrome/131 Mobile', at: mine[0]?.created_at || new Date().toISOString(), order_no: mine[0]?.order_no || null, same_ip_numbers: 1 } }, error: null };
+        };
+      }
       setReady('ok');
     });
   }, [key]);
