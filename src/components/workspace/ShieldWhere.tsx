@@ -58,7 +58,7 @@ const BdMap: React.FC<{ from: [number, number] | null; to: [number, number] | nu
   let vb = [0, 0, 300, 280];
   if (pts.length) {
     const xs = pts.map((p) => X(p[1])), ys = pts.map((p) => Y(p[0]));
-    const span = Math.max(110, Math.max(...xs) - Math.min(...xs) + 90, (Math.max(...ys) - Math.min(...ys) + 90) * (300 / 280));
+    const span = Math.max(170, Math.max(...xs) - Math.min(...xs) + 90, (Math.max(...ys) - Math.min(...ys) + 90) * (300 / 280));
     const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
     const w = Math.min(300, span), h = (w * 280) / 300;
     vb = [cx - w / 2, cy - h / 2, w, h];
