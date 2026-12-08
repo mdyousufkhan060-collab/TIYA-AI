@@ -52,17 +52,35 @@ const BD: Array<[number, number]> = [[88.1, 26.4], [88.55, 26.6], [89.05, 26.2],
 const X = (lng: number) => ((lng - 87.9) / 4.9) * 300;
 const Y = (lat: number) => ((26.7 - lat) / 5.7) * 280;
 
-const BdMap: React.FC<{ from: [number, number] | null; to: [number, number] | null; fromName: string; toName: string; abroad: boolean }> = ({ from, to, fromName, toName, abroad }) => (
-  <svg viewBox="0 0 300 280" className="h-[210px] w-full rounded-lg bg-sky-500/[0.06]" role="img" aria-label="map">
-    <polygon points={BD.map(([a, b]) => `${X(a)},${Y(b)}`).join(' ')} fill="rgba(34,197,94,.22)" stroke="#22c55e" strokeWidth="2" />
-    {from && to && <line x1={X(from[1])} y1={Y(from[0])} x2={X(to[1])} y2={Y(to[0])} stroke="#64748b" strokeWidth="1.5" strokeDasharray="4 4" />}
-    {from && !abroad && <g><circle cx={X(from[1])} cy={Y(from[0])} r="11" fill="rgba(37,99,235,.2)" /><circle cx={X(from[1])} cy={Y(from[0])} r="6" fill="#2563eb" />
-      <text x={X(from[1])} y={Y(from[0]) - 15} textAnchor="middle" fontSize="11" fontWeight="800" fill="#2563eb">Ordered from: {fromName}</text></g>}
-    {to && <g><circle cx={X(to[1])} cy={Y(to[0])} r="6" fill="#e11d48" />
-      <text x={X(to[1])} y={Y(to[0]) + 20} textAnchor="middle" fontSize="11" fontWeight="800" fill="#e11d48">Deliver to: {toName}</text></g>}
-    {abroad && <text x="150" y="20" textAnchor="middle" fontSize="12" fontWeight="800" fill="#dc2626">Ordered from outside Bangladesh</text>}
-  </svg>
-);
+const BdMap: React.FC<{ from: [number, number] | null; to: [number, number] | null; fromName: string; toName: string; abroad: boolean }> = ({ from, to, fromName, toName, abroad }) => {
+  // zoom in on the two dots (like the approved mockup); whole country when only one or none is known
+  const pts = [from && !abroad ? from : null, to].filter(Boolean) as Array<[number, number]>;
+  let vb = [0, 0, 300, 280];
+  if (pts.length) {
+    const xs = pts.map((p) => X(p[1])), ys = pts.map((p) => Y(p[0]));
+    const span = Math.max(110, Math.max(...xs) - Math.min(...xs) + 90, (Math.max(...ys) - Math.min(...ys) + 90) * (300 / 280));
+    const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
+    const w = Math.min(300, span), h = (w * 280) / 300;
+    vb = [cx - w / 2, cy - h / 2, w, h];
+  }
+  const k = vb[2] / 300; // keeps text and dots the same size when zoomed
+  const tag = (x: number, y: number, text: string, color: string, key: string) => {
+    const wv = (text.length * 6.3 + 14) * k, hv = 18 * k;
+    return <g key={key}><rect x={x - wv / 2} y={y - hv / 2} width={wv} height={hv} rx={4 * k} fill="#fff" stroke={color} strokeWidth={1 * k} />
+      <text x={x} y={y + 4 * k} textAnchor="middle" fontSize={11 * k} fontWeight="800" fill={color}>{text}</text></g>;
+  };
+  const fx = from ? X(from[1]) : 0, fy = from ? Y(from[0]) : 0, tx = to ? X(to[1]) : 0, ty = to ? Y(to[0]) : 0;
+  const toBelow = !from || ty >= fy;
+  return (
+    <svg viewBox={vb.join(' ')} className="h-[230px] w-full rounded-lg bg-sky-500/[0.06]" role="img" aria-label="map">
+      <polygon points={BD.map(([a, b]) => `${X(a)},${Y(b)}`).join(' ')} fill="rgba(34,197,94,.22)" stroke="#22c55e" strokeWidth={2 * k} />
+      {from && to && !abroad && <line x1={fx} y1={fy} x2={tx} y2={ty} stroke="#64748b" strokeWidth={1.5 * k} strokeDasharray={`${4 * k} ${4 * k}`} />}
+      {from && !abroad && <g><circle cx={fx} cy={fy} r={12 * k} fill="rgba(37,99,235,.2)" /><circle cx={fx} cy={fy} r={6 * k} fill="#2563eb" />{tag(fx, fy - (toBelow ? 24 : -26) * k, `📶 Ordered from: ${fromName}`, '#2563eb', 'f')}</g>}
+      {to && <g><circle cx={tx} cy={ty} r={6 * k} fill="#e11d48" />{tag(tx, ty + (toBelow ? 26 : -24) * k, `📦 Deliver to: ${toName}`, '#e11d48', 't')}</g>}
+      {abroad && tag(vb[0] + vb[2] / 2, vb[1] + 16 * k, 'Ordered from outside Bangladesh / VPN', '#dc2626', 'a')}
+    </svg>
+  );
+};
 
 const os = (u: string) => (/iphone|ipad|ios/i.test(u) ? 'iPhone' : /android/i.test(u) ? 'Android phone' : /windows/i.test(u) ? 'Windows PC' : /mac os|macintosh/i.test(u) ? 'Mac' : /linux/i.test(u) ? 'Linux PC' : '');
 const br = (u: string) => (/FBAN|FBAV|FB_IAB/.test(u) ? 'Facebook app' : /Instagram/.test(u) ? 'Instagram app' : /edg/i.test(u) ? 'Edge' : /chrome|crios/i.test(u) ? 'Chrome' : /firefox|fxios/i.test(u) ? 'Firefox' : /safari/i.test(u) ? 'Safari' : '');
