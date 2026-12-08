@@ -456,7 +456,7 @@ window.ROSE_LOGO = function (key, h, bare) {
 };
 
 // ROSE / myrosebd.com contact (shown in every store and on the demos page)
-window.ROSE_CONTACT = { phones: ['01719188777', '01777885978'], emails: ['info@myrosebd.com', 'md.yousuf.khan060@gmail.com'], admin: 'MD YOUSUF KHAN', site: 'myrosebd.com' };
+window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', 'md.yousuf.khan060@gmail.com'], admin: 'MD YOUSUF KHAN', site: 'myrosebd.com' };
 
 /* Dec 7 2026 23:20 (owner): every demo category shows 6 products, so people see how a full shop looks. Extra demo
    products only (8th field 'x'); a new real shop made from a design does NOT get them (StartStorePage skips 'x').

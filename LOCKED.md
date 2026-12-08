@@ -778,3 +778,5 @@ Each feature lives in its own file, so changing one never breaks another.
 - Dec 7 2026 23:17 (owner OK, reports_mockup): REPORTS — small tabs, range chips on the title line, 4 KPI cards, P&L as a ledger beside a month bar chart, 7 order-status cards; MONEY and EXPENSES stay below. Same numbers. LOCKED.
 
 - Dec 7 2026: website free trial = 15 days everywhere (DB start_website_trial, storePlans TRIAL_DAYS, all texts, ROSE files). ROSE token packages: Basic 299 · Pro 699 · Premium 1399 · Mini top-up 99 · Top-up 129 (tokens unchanged). Shop plan prices unchanged. LOCKED.
+
+- Dec 8 2026: old WhatsApp 01777885978 banned by Meta; 01719188777 is now the only call + WhatsApp number everywhere (code, policy pages, demos, DB site_settings.biz_whatsapp, MY ROSE BD business). LOCKED.

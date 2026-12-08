@@ -9,7 +9,7 @@ import { PoliciesBook } from './PoliciesBook';
  */
 const PHONE = '01719188777';
 // Dec 5 2026 (owner): MY ROSE BD's WhatsApp Business number (linked to the Facebook Page)
-const WHATSAPP = '01777885978';
+const WHATSAPP = '01719188777';
 const MAIL = 'info@myrosebd.com';
 const SUPPORT_MAIL = 'md.yousuf.khan060@gmail.com'; // Dec 3 2026 (owner): support Gmail under the main email
 

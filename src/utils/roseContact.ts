@@ -5,7 +5,7 @@ export const ROSE_CONTACT = {
   url: 'https://www.myrosebd.com',
   admin: 'MD YOUSUF KHAN',
   role: 'Founder & Admin',
-  phones: ['01719188777', '01777885978'],
+  phones: ['01719188777'],
   // Dec 3 2026 (owner): info@myrosebd.com first (main), the Gmail under it as SUPPORT — everywhere
   emails: ['info@myrosebd.com', 'md.yousuf.khan060@gmail.com'],
   supportEmail: 'md.yousuf.khan060@gmail.com',
