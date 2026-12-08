@@ -80,7 +80,19 @@ export function detectStoreOpen(raw: string): { tab: string; label: string } | n
   return null;
 }
 
+// Dec 8 2026 13:00 (owner): customer check in plain Bangla (check_customer, and the check before CONFIRM)
+function checkLine(c: Record<string, unknown>): string {
+  const bn = (x: unknown) => String(x).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
+  const v = String(c.verdict || '');
+  if (v === 'NEW') return 'এই নাম্বারে আগে কোনো পার্সেলের রেকর্ড নেই (নতুন কাস্টমার)।';
+  const say = v === 'SAFE' ? 'পাঠাতে পারেন' : v === 'CAREFUL' ? 'ফোন করে নিশ্চিত হয়ে পাঠান' : 'অগ্রিম ছাড়া পাঠাবেন না';
+  const extra = `${c.blocked_here ? ' আপনার দোকানে নাম্বারটা ব্লক করা।' : ''}${c.reported_by_other_shop ? ' অন্য দোকান রিপোর্ট করেছে।' : ''}`;
+  return `ডেলিভারি ${bn(c.delivered)}টা, ফেরত ${bn(c.returned)}টা — সফলতা ${bn(c.success_pct)}% (${v}), ${say}।${extra}`;
+}
+
 export function shopPlainLine(r: Record<string, unknown>): string {
+  if (r && r.customer_check && typeof r.customer_check === 'object') return `${checkLine(r.customer_check as Record<string, unknown>)} অর্ডারটা কনফার্ম করব?`;
+  if (r && r.ok !== false && r.verdict !== undefined) return checkLine(r);
   if (!r || r.ok === false) return String(r?.instruction || 'দুঃখিত, দোকানের তথ্য আনা গেল না।').replace(/^Say /, '');
   if (r.products !== undefined) {
     const bn = (x: unknown) => String(x).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
