@@ -3,8 +3,9 @@
  * One row of courier tabs (logo + name + green dot when connected); the tapped courier opens below, full width:
  * its own boxes on the left (each courier asks for different things), "where to get these" on the right,
  * "default courier" switch and SAVE. The default courier's logo and name go on the sticker and the invoice
- * automatically (print_settings.courier). Keys are written to the server only (save_courier_fields) and are
- * never read back. Same file for the demo admin, the shop's own admin and the admin inside ROSE. LOCKED.
+ * automatically (print_settings.courier). Same file for the demo admin, the shop's own admin and the admin inside ROSE. LOCKED.
+ * Dec 8 2026 (owner): saved keys now SHOW in their boxes masked (first 4 ••• last 4) with an 👁 button to see them
+ * (owner/admin only, courier_keys_view). A box left as it is keeps the saved value — no re-typing to save or change default.
  */
 import React, { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
@@ -47,6 +48,8 @@ export const CourierLogo: React.FC<{ id: string; size?: number }> = ({ id, size 
 };
 
 type Status = { courier: string; is_default: boolean };
+type Saved = { courier: string; api_key: string; secret_key: string; extra: Record<string, string> | null };
+const mask = (v: string) => (!v ? '' : v.length <= 8 ? v.slice(0, 2) + '••••' : v.slice(0, 4) + '•'.repeat(Math.min(v.length - 8, 16)) + v.slice(-4));
 
 export const CourierTabs: React.FC<{ storeId: string; inputCls: string; onDefault: (id: string) => void }> = ({ storeId, inputCls, onDefault }) => {
   const [st, setSt] = useState<Status[]>([]);
@@ -55,27 +58,33 @@ export const CourierTabs: React.FC<{ storeId: string; inputCls: string; onDefaul
   const [def, setDef] = useState(false);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState<Saved[]>([]);
+  const [show, setShow] = useState<Record<string, boolean>>({});
   const load = useCallback(async () => {
     const { data } = await supabase.rpc('courier_status2', { p_store: storeId });
     const rows = ((data as Status[]) || []);
     setSt(rows);
+    const kv = await supabase.rpc('courier_keys_view', { p_store: storeId });
+    setSaved(((kv.data as Saved[]) || []));
     return rows;
   }, [storeId]);
   useEffect(() => { void load().then((rows) => { const d = rows.find((r) => r.is_default) || rows[0]; if (d) setTab(d.courier); }); }, [load]);
   const c = COURIER_LIST.find((x) => x.id === tab) || COURIER_LIST[0];
   const mine = st.find((x) => x.courier === c.id);
-  useEffect(() => { setVals({}); setMsg(''); setDef(!!mine?.is_default || (!st.length)); }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
+  const sv = saved.find((x) => x.courier === c.id);
+  const savedOf = (f: Field) => (!sv ? '' : f.to === 'key' ? sv.api_key || '' : f.to === 'secret' ? sv.secret_key || '' : String((sv.extra || {})[f.k] || ''));
+  useEffect(() => { setVals({}); setShow({}); setMsg(''); setDef(!!mine?.is_default || (!st.length)); }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
   const save = async () => {
-    const miss = c.fields.find((f) => !(vals[f.k] || '').trim());
+    const miss = c.fields.find((f) => !(vals[f.k] || '').trim() && !savedOf(f));
     if (miss) return setMsg(`Fill "${miss.label}".`);
-    const get = (to: Field['to']) => c.fields.filter((f) => f.to === to).map((f) => vals[f.k].trim());
+    const get = (to: Field['to']) => c.fields.filter((f) => f.to === to).map((f) => (vals[f.k] || '').trim());
     const extra: Record<string, string> = {};
-    c.fields.filter((f) => f.to === 'extra').forEach((f) => { extra[f.k] = vals[f.k].trim(); });
+    c.fields.filter((f) => f.to === 'extra').forEach((f) => { extra[f.k] = (vals[f.k] || '').trim(); });
     setBusy(true);
     const { error } = await supabase.rpc('save_courier_fields', { p_store: storeId, p_courier: c.id, p_key: get('key')[0] || '', p_secret: get('secret')[0] || '', p_extra: extra, p_default: def });
     setBusy(false);
     if (error) return setMsg(error.message);
-    setVals({}); setMsg(`${c.name} connected. The keys are kept on the server only.`);
+    setVals({}); setShow({}); setMsg(`${c.name} saved and connected.`);
     if (def) onDefault(c.id);
     void load();
   };
@@ -118,15 +127,32 @@ export const CourierTabs: React.FC<{ storeId: string; inputCls: string; onDefaul
               : <span className="rounded-full bg-slate-500/15 px-2 py-0.5 text-[10px] font-extrabold text-slate-400">NOT CONNECTED</span>}
             <span className="text-[10.5px] text-slate-400">{c.note}</span>
           </div>
-          {mine && <p className="text-[11px] text-slate-400">Saved keys are hidden. To change them, fill the boxes again and SAVE.</p>}
+          {mine && <p className="text-[11px] text-slate-400">Your saved keys are below. Tap 👁 to see one. To change one, tap its box and type the new one.</p>}
           <div className="grid gap-2 sm:grid-cols-2">
-            {c.fields.map((f) => (
-              <label key={f.k} className="block">
-                <span className="mb-0.5 block text-[11px] font-bold text-slate-300">{f.label}</span>
-                <input className={inputCls} type={f.secret ? 'password' : 'text'} autoComplete="off" value={vals[f.k] || ''} placeholder={mine ? 'saved · hidden' : f.ph}
-                  onChange={(e) => setVals((v) => ({ ...v, [f.k]: e.target.value }))} />
-              </label>
-            ))}
+            {c.fields.map((f) => {
+              const keep = savedOf(f);
+              const typed = vals[f.k] !== undefined;
+              const see = !!show[f.k];
+              const value = typed ? vals[f.k] : keep ? (see ? keep : mask(keep)) : '';
+              return (
+                <label key={f.k} className="block">
+                  <span className="mb-0.5 block text-[11px] font-bold text-slate-300">{f.label}</span>
+                  <span className="relative block">
+                    <input className={inputCls + (keep || f.secret ? ' pr-10' : '')} type={typed && f.secret && !see ? 'password' : 'text'} autoComplete="off" value={value} placeholder={f.ph}
+                      data-testid={`courier-field-${f.k}`}
+                      onFocus={() => { if (!typed && keep) setVals((v) => ({ ...v, [f.k]: keep })); }}
+                      onChange={(e) => setVals((v) => ({ ...v, [f.k]: e.target.value }))} />
+                    {(keep || (typed && f.secret)) && (
+                      <button type="button" aria-label={see ? 'Hide' : 'Show'} title={see ? 'Hide' : 'Show'} data-testid={`courier-eye-${f.k}`}
+                        onClick={() => setShow((x) => ({ ...x, [f.k]: !x[f.k] }))}
+                        className="absolute right-1 top-1/2 -translate-y-1/2 px-2 py-1 text-[15px] leading-none text-slate-400">
+                        {see ? '🙈' : '👁'}
+                      </button>
+                    )}
+                  </span>
+                </label>
+              );
+            })}
           </div>
           <label className="flex items-center gap-2 text-[12px] text-slate-300">
             <input type="checkbox" checked={def} onChange={(e) => setDef(e.target.checked)} /> Use as default courier (its logo and name go on stickers and invoices)
@@ -137,7 +163,7 @@ export const CourierTabs: React.FC<{ storeId: string; inputCls: string; onDefaul
             {mine && <button type="button" onClick={() => void remove()} className="ml-auto text-[11px] font-bold text-slate-400">DISCONNECT</button>}
           </div>
           {msg && <p className="text-[11.5px] font-bold text-teal-400">{msg}</p>}
-          <p className="text-[10.5px] text-slate-400">You type the keys yourself. They are kept hidden on our server; nobody can read them back, not even staff.</p>
+          <p className="text-[10.5px] text-slate-400">You type the keys yourself. Only you (the shop owner) can see them here; staff and customers never can.</p>
         </div>
         <div className="border border-white/[0.08] bg-black/10 p-3 text-[12px] text-slate-300">
           <b className="text-white">Where to get these ({c.name})</b>

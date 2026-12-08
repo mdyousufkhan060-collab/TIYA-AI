@@ -114,6 +114,7 @@ export default function DemoAdminPage() {
         };
       });
       const demoCouriers: Array<{ courier: string; is_default: boolean; connected_at: string; filled: string[] }> = [{ courier: 'steadfast', is_default: true, connected_at: new Date().toISOString(), filled: [] }];
+      const demoKeys: Record<string, { courier: string; api_key: string; secret_key: string; extra: Record<string, string> }> = { steadfast: { courier: 'steadfast', api_key: 'demo7k2q9sample4x8wn0yo', secret_key: 'demo3vb81samplestrh', extra: {} } };
       (window as any).__roseDemoDb = makeDemoDb(
         { stores: [store], store_categories: cats, store_customers: [], store_products: prods, store_orders: orders, site_settings: [], store_staff: [], store_reviews: DEMO_REVIEWS.map(([name, stars, body, reply], i) => ({
             id: `rv-${i}`, store_id: store.id, product_id: prods[(i * 3) % prods.length]?.id || null, name, stars, body, reply, approved: i !== 1 && i !== 5,
@@ -134,7 +135,10 @@ export default function DemoAdminPage() {
           is_admin: false, my_staff_stores: [], store_staff_list: [], courier_status: () => demoCouriers.map((c) => ({ courier: c.courier, connected_at: c.connected_at })),
           // Dec 8 2026: courier tabs in the demo — Steadfast shown connected + default; saving works in memory only
           courier_status2: () => demoCouriers.map((c) => ({ ...c })),
-          save_courier_fields: (x: any) => { const i = demoCouriers.findIndex((c) => c.courier === x.p_courier); if (x.p_default) demoCouriers.forEach((c) => { c.is_default = false; }); const row = { courier: x.p_courier, is_default: !!x.p_default, connected_at: new Date().toISOString(), filled: [] }; if (i >= 0) demoCouriers[i] = row; else demoCouriers.push(row); return null; },
+          // Dec 8 2026 (owner): demo shows sample saved keys (masked, 👁 to see) — sample values only, never real keys
+          courier_keys_view: () => demoCouriers.map((c) => demoKeys[c.courier] || { courier: c.courier, api_key: 'demoKEY0000sample', secret_key: 'demoSECRET0000sample', extra: {} }),
+          save_courier_fields: (x: any) => { const o = demoKeys[x.p_courier] || { courier: x.p_courier, api_key: '', secret_key: '', extra: {} }; const ex = { ...(o.extra || {}) }; Object.entries(x.p_extra || {}).forEach(([k, v]) => { if (String(v || '').trim()) ex[k] = String(v).trim(); }); demoKeys[x.p_courier] = { courier: x.p_courier, api_key: String(x.p_key || '').trim() || o.api_key, secret_key: String(x.p_secret || '').trim() || o.secret_key, extra: ex };
+            const i = demoCouriers.findIndex((c) => c.courier === x.p_courier); if (x.p_default) demoCouriers.forEach((c) => { c.is_default = false; }); const row = { courier: x.p_courier, is_default: !!x.p_default, connected_at: new Date().toISOString(), filled: [] }; if (i >= 0) demoCouriers[i] = row; else demoCouriers.push(row); return null; },
           set_default_courier: (x: any) => { demoCouriers.forEach((c) => { c.is_default = c.courier === x.p_courier; }); return null; },
           save_courier_keys: (x: any) => { if (!x.p_key) { const i = demoCouriers.findIndex((c) => c.courier === x.p_courier); if (i >= 0) demoCouriers.splice(i, 1); } return null; }, get_payment_info: { bkash: '01700000000' },
           // Ask ROSE in the demo: the design shows at once (nothing is saved)
