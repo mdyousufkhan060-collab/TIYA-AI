@@ -50,7 +50,7 @@ async function bdCourier(phone: string): Promise<Row[] | null> {
     for (const [k, v] of Object.entries(data || {})) {
       if (!v || typeof v !== 'object' || /summary|total|status/i.test(k)) continue;
       const total = num(v, /^total/i), delivered = num(v, /success|deliver/i), cancelled = num(v, /cancel|return/i);
-      if (total || delivered || cancelled) rows.push({ id: k.toLowerCase().replace(/[^a-z]/g, ''), total: total || delivered + cancelled, delivered, cancelled });
+      if (total || delivered || cancelled || 'total_parcel' in v) rows.push({ id: k.toLowerCase().replace(/[^a-z]/g, ''), total: total || delivered + cancelled, delivered, cancelled });
     }
     return rows;
   } catch { return null; }
