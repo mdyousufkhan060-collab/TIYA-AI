@@ -231,10 +231,11 @@ export default function DemoAdminPage() {
           // Dec 8 2026 17:26 (owner OK): the sample check agrees with RISKY & BLOCKED ORDERS for the same number
           const ck = (((await rp('shield_checks', { p_all: true }).catch(() => null)) as any)?.data || []).filter((c: any) => c.phone === ph && Date.now() - new Date(c.at || c.created_at).getTime() < 864e5);
           const recent = { blocked: ck.filter((c: any) => c.action === 'block' && c.reviewed !== 'real').length, risky: ck.filter((c: any) => Number(c.risk) >= 50 && c.reviewed !== 'real').length, attempts: ck.length, last_name: ck[0]?.name || null, reasons: ck[0]?.reasons || null };
-          return { data: { ok: true, name: mine[0]?.customer_name || ck[0]?.name || 'Rahim Uddin', recent,
+          return { data: { ok: true, name: mine[0]?.customer_name || ck[0]?.name || 'Sample customer (demo)', recent,
             mine: mine.map((x) => ({ order_no: x.order_no, created_at: x.created_at, total: x.total, payment_method: x.payment_method, courier: x.status === 'delivered' || x.status === 'shipped' ? 'steadfast' : null, tracking: null, status: x.status, place: `${x.upazila}, ${x.district}`, products: x.items.map((i: any) => `${i.name} ×${i.q}`).join(', ') })),
-            others: [{ created_at: new Date(Date.now() - 20 * 864e5).toISOString(), total: 1250, courier: 'redx', status: 'returned', district: 'Dhaka' }, { created_at: new Date(Date.now() - 41 * 864e5).toISOString(), total: 690, courier: 'steadfast', status: 'delivered', district: 'Dhaka' }],
-            reports: [{ reason: 'Did not receive, phone off', created_at: new Date(Date.now() - 20 * 864e5).toISOString() }],
+            others: !(ck.length || mine.length) ? [] : [{ created_at: new Date(Date.now() - 20 * 864e5).toISOString(), total: 1250, courier: 'redx', status: 'returned', district: 'Dhaka' }, { created_at: new Date(Date.now() - 41 * 864e5).toISOString(), total: 690, courier: 'steadfast', status: 'delivered', district: 'Dhaka' }],
+            // Dec 8 2026 17:32 (owner): the sample report shows only for the demo's own sample numbers, never for a real number typed in
+            reports: ck.length || mine.length ? [{ reason: 'Did not receive, phone off', created_at: new Date(Date.now() - 20 * 864e5).toISOString() }] : [],
             where: { ip: '103.92.84.10', country: 'BD', device: 'dk3x9-demo', at: mine[0]?.created_at || new Date().toISOString(), order_no: mine[0]?.order_no || null, same_ip_numbers: 1, same_device_numbers: 1,
               city: 'Dhaka', isp: 'Grameenphone mobile data', screen: '412x915', ua: 'Mozilla/5.0 (Linux; Android 14) Chrome/131 Mobile', vpn: false,
               source: 'facebook', ad: true, campaign: 'Winter Hoodie', form_secs: 52, time_on_site_secs: 260, products_viewed: 5, visits: 3,
