@@ -11,6 +11,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 import { roseMail } from "../_shared/roseMail.ts";
 import { salesTalk } from "../_shared/salesTalk.ts"; // Dec 8 2026 (owner): talk like a caring human salesperson
+import { managerLine } from "../_shared/shopManager.ts"; // Dec 8 2026 (owner): owner-name question -> manager's name
 import { NO_REPEAT, noRepeat } from "../_shared/noRepeat.ts"; // Dec 8 2026 (owner): no line twice in one chat
 
 const G = "https://graph.facebook.com/v25.0";
@@ -159,6 +160,7 @@ async function businessData(bid: string) {
       const pay = Array.isArray(st.pay_methods) ? st.pay_methods.map((m: string) => ({ cod: "Cash on delivery", bkash: "bKash", nagad: "Nagad", rocket: "Rocket" }[m] || m)).join(", ") : "";
       shop = [
         `WEBSITE SHOP: ${st.name || ""} · ${link} (customers can order there)`,
+        await managerLine(db, st.id),
         st.delivery_inside || st.delivery_outside ? `WEBSITE DELIVERY CHARGE: inside Dhaka ৳${st.delivery_inside ?? "?"}, outside ৳${st.delivery_outside ?? "?"}` : "",
         pay ? `WEBSITE PAYMENT: ${pay}` : "",
         (sp || []).length ? "WEBSITE PRODUCTS:\n" + (sp || []).map((p: any) => `- ${p.name}: ৳${p.price}${p.old_price && Number(p.old_price) > Number(p.price) ? ` (was ৳${p.old_price})` : ""}${p.stock === 0 ? " · OUT OF STOCK" : ""}${Array.isArray(p.options) && p.options.length ? ` · ${p.options_label || "options"}: ${p.options.slice(0, 8).join("/")}` : ""}${p.short_description ? ` · ${String(p.short_description).slice(0, 100)}` : ""}${lim(ruleOf(p.id))}`).join("\n") : "",

@@ -2872,7 +2872,7 @@ const ROLES: Array<[string, string]> = [
   ['moderator', 'Moderator · adds and edits products, checks reviews'],
   ['support', 'Support · chats with customers, sees order status'],
 ];
-type StaffRow = { email: string; role: string; suspended: boolean; money_access: boolean; isRole?: boolean; added_at?: string; name?: string; pic?: string; joined?: boolean };
+type StaffRow = { email: string; role: string; suspended: boolean; money_access: boolean; isRole?: boolean; added_at?: string; name?: string; pic?: string; joined?: boolean; staff_name?: string | null; phone?: string | null };
 const StaffFace: React.FC<{ s: StaffRow; size?: number }> = ({ s, size = 36 }) =>
   s.pic ? (
     <img src={s.pic} alt="" referrerPolicy="no-referrer" className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />
@@ -2883,8 +2883,12 @@ const StaffTab: React.FC<{ store: Store; limit: number; barsOf?: (role: string, 
   const [list, setList] = useState<StaffRow[]>([]);
   // Dec 1 2026 (owner OK): tap a Gmail to see that person below (name, added, status, the bars they open); tap again to close
   const [openE, setOpenE] = useState('');
+  // Dec 8 2026 (owner): ADD STAFF = Name · Mobile (both optional) · Gmail (the only must) · role. LOCKED.
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [role, setRole] = useState('manager');
+  const [edit, setEdit] = useState<{ e: string; name: string; phone: string } | null>(null);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState('');
   const load = useCallback(async () => {
@@ -2898,10 +2902,12 @@ const StaffTab: React.FC<{ store: Store; limit: number; barsOf?: (role: string, 
   const add = async () => {
     setMsg('');
     setBusy('add');
-    const { error } = await supabase.rpc('add_store_staff', { p_store: store.id, p_email: email, p_role: role });
+    const { error } = await supabase.rpc('add_store_staff', { p_store: store.id, p_email: email, p_role: role, p_name: name.trim() || null, p_phone: phone.trim() || null });
     setBusy('');
     if (error) return setMsg(error.message);
     setEmail('');
+    setName('');
+    setPhone('');
     setMsg('Access given. Send them this link: www.myrosebd.com/app?open=store · they tap Continue with Google with this Gmail and the shop admin opens.');
     void load();
   };
@@ -2928,7 +2934,8 @@ const StaffTab: React.FC<{ store: Store; limit: number; barsOf?: (role: string, 
             <button type="button" onClick={() => setOpenE(openE === s.email ? '' : s.email)} data-testid="staff-toggle" className="flex w-full items-center gap-2 text-left">
               <StaffFace s={s} />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[12.5px] font-bold text-white">{s.email}</p>
+                <p className="truncate text-[12.5px] font-bold text-white">{s.staff_name || s.email}</p>
+                {s.staff_name && <p className="truncate text-[10.5px] text-slate-400">{s.email}</p>}
                 <p className="text-[10.5px] font-bold tracking-wider">
                   <span className="text-teal-300">{s.role.toUpperCase()}</span>
                   <span className={s.suspended ? 'text-rose-300' : 'text-emerald-300'}> · {s.suspended ? 'SUSPENDED' : 'ACTIVE'}</span>
@@ -2939,8 +2946,26 @@ const StaffTab: React.FC<{ store: Store; limit: number; barsOf?: (role: string, 
             </button>
             {openE === s.email && (<>
             <div className="space-y-1 rounded-md border border-white/10 bg-black/20 p-2 text-[12px] text-slate-200">
-              <p><span className="text-slate-400">Name:</span> {s.name || '—'}</p>
+              {edit?.e === s.email ? (
+                <div className="space-y-1.5">
+                  <input className={input} value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} placeholder="Name (optional)" />
+                  <input className={input} value={edit.phone} onChange={(e) => setEdit({ ...edit, phone: e.target.value })} placeholder="Mobile (optional)" type="tel" inputMode="tel" />
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button type="button" className={btn + ' h-8'} disabled={busy === s.email} onClick={async () => {
+                      setBusy(s.email);
+                      const { error } = await supabase.rpc('set_store_staff_info', { p_store: store.id, p_email: s.email, p_name: edit.name, p_phone: edit.phone });
+                      setBusy('');
+                      setMsg(error ? error.message : 'Saved.');
+                      if (!error) { setEdit(null); void load(); }
+                    }}>SAVE</button>
+                    <button type="button" className={btn + ' h-8'} style={{ background: '#475569' }} onClick={() => setEdit(null)}>CANCEL</button>
+                  </div>
+                </div>
+              ) : (<>
+              <p><span className="text-slate-400">Name:</span> {s.staff_name || s.name || '—'} <button type="button" data-testid="staff-edit-info" className="ml-1 rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-bold text-teal-200" onClick={() => setEdit({ e: s.email, name: s.staff_name || '', phone: s.phone || '' })}>EDIT</button></p>
+              <p><span className="text-slate-400">Mobile:</span> {s.phone || '—'}</p>
               <p><span className="text-slate-400">Gmail:</span> {s.email}</p>
+              </>)}
               <p><span className="text-slate-400">Added:</span> {s.added_at ? new Date(s.added_at).toLocaleDateString('en-GB') : '—'} · <span className="text-slate-400">Status:</span> {s.suspended ? 'SUSPENDED' : s.joined ? 'ACTIVE' : 'NOT SIGNED IN YET'}</p>
               {barsOf && (() => {
                 const b = barsOf(s.role, s.money_access);
@@ -2971,7 +2996,9 @@ const StaffTab: React.FC<{ store: Store; limit: number; barsOf?: (role: string, 
       </div>
       <div className={box + ' space-y-2'}>
         <p className="text-[11px] font-bold tracking-wider text-teal-300">ADD STAFF</p>
-        <input className={input} value={email} onChange={(e) => setEmail(e.target.value.trim())} placeholder="staff@gmail.com" type="email" autoCapitalize="off" />
+        <input className={input} value={name} onChange={(e) => setName(e.target.value)} placeholder="Name (optional)" data-testid="staff-add-name" />
+        <input className={input} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Mobile number (optional)" type="tel" inputMode="tel" data-testid="staff-add-phone" />
+        <input className={input} value={email} onChange={(e) => setEmail(e.target.value.trim())} placeholder="staff@gmail.com (must)" type="email" autoCapitalize="off" data-testid="staff-add-email" />
         <select className={input} value={role} onChange={(e) => setRole(e.target.value)}>
           {ROLES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </select>
