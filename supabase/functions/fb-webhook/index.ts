@@ -11,6 +11,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 import { roseMail } from "../_shared/roseMail.ts";
 import { salesTalk } from "../_shared/salesTalk.ts"; // Dec 8 2026 (owner): talk like a caring human salesperson
+import { NO_REPEAT, noRepeat } from "../_shared/noRepeat.ts"; // Dec 8 2026 (owner): no line twice in one chat
 
 const G = "https://graph.facebook.com/v25.0";
 const GEMINI = "https://generativelanguage.googleapis.com/v1beta";
@@ -307,6 +308,7 @@ async function onMessage(page: any, ev: any) {
     data.ai?.reply_style || data.b?.communication_style ? `Style: ${data.ai?.reply_style || data.b?.communication_style}` : "",
     "Write in the customer's language (Bengali if they wrote Bengali or Banglish). Chat replies: 1-5 short lines, friendly, at most two emoji. Never ask for passwords or card numbers.",
     TALK,
+    NO_REPEAT,
     "If this business is MY ROSE BD: it is the company behind ROSE, an AI voice and chat assistant app and website builder made in Bangladesh (myrosebd.com), founder MD YOUSUF KHAN. It is NOT a flower shop.",
     'Return ONLY JSON: {"action":"reply"|"ask_owner"|"ignore","reply":"the message (for ask_owner: a short holding line)","kind":"discount|complaint|refund|price|order|other","percent":number|null,"owner_note":"one short Bengali line for the owner"}',
     `BUSINESS DATA:\n${data.text}`,
@@ -315,7 +317,7 @@ async function onMessage(page: any, ev: any) {
   if (!j) { await db.from("business_messages").update({ needs_human: true, status: "ai_failed" }).eq("id", msg.id); return; }
   const action = ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner";
   if (action === "ignore") { await db.from("business_messages").update({ status: "ignored", handled: true }).eq("id", msg.id); return; }
-  const reply = String(j.reply || "").trim().slice(0, 1900);
+  const reply = noRepeat(String(j.reply || "").trim().slice(0, 1900), (hist || []).filter((h: any) => h.direction === "out").map((h: any) => String(h.body)), /whats|নম্বর|নাম্বার|ফোন|phone|number|contact|যোগাযোগ/i.test(text) ? [] : [String(data.b?.whatsapp || ""), String(data.b?.phone || "")]); // asked for the number again -> give it
   if (reply) {
     const r = await sendDm(page, psid, reply);
     await db.from("business_messages").insert({ business_id: biz.id, channel: "messenger", direction: "out", body: reply, ai_generated: true, customer_name: who, page_id: String(page.page_id), sender_id: psid, status: r.ok ? "sent" : "failed", handled: true });

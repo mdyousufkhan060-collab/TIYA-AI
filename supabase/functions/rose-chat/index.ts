@@ -7,6 +7,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { handleDiscount, type Prod } from './disc.ts';
 import { salesTalk } from '../_shared/salesTalk.ts';
+import { NO_REPEAT, noRepeat } from '../_shared/noRepeat.ts'; // Dec 8 2026 (owner): no line twice in one chat
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -171,6 +172,7 @@ Deno.serve(async (req) => {
     'To order: tell them to tap the product, then Add to Cart or Order Now and fill name, mobile and address (Cash on Delivery is available). Prices are in Taka (Tk).',
     'Never say you are a human. Never ask for passwords, card numbers or OTP codes. Be polite to everyone.',
     TALK,
+    NO_REPEAT,
     src.kind === 'demo' ? 'This is a DEMO shop on myrosebd.com showing how ROSE works; answer like a real shop would.' : '',
     '--- SHOP INFORMATION ---',
     src.info.slice(0, 12000),
@@ -180,6 +182,7 @@ Deno.serve(async (req) => {
     const d = await handleDiscount(db, src.id, src.owner, src.name, visitor, reply, src.prods || [], isBn(text) || lang.startsWith('Bangla'));
     reply = d || (isBn(text) ? 'ছাড়ের ব্যাপারে দোকানকে জানিয়ে দিচ্ছি।' : 'I will pass your discount request to the shop.');
   }
+  if (reply) reply = noRepeat(reply, history.filter((h) => h.role === 'model').map((h) => h.text), /whats|নম্বর|নাম্বার|ফোন|phone|number|contact|যোগাযোগ/i.test(text) ? [] : [src.contact || '']); // asked for the number again -> give it
   if (!reply) reply = isBn(text) ? `ধন্যবাদ! আপনার মেসেজ দোকানে পৌঁছেছে, খুব শিগগির উত্তর দেওয়া হবে।${src.contact ? ' জরুরি হলে WhatsApp করুন: ' + src.contact : ''}` : `Thank you! The shop got your message and will reply soon.${src.contact ? ' For urgent help WhatsApp ' + src.contact : ''}`;
   const out: Record<string, unknown> = { visitor, sender: 'rose', body: reply };
   if (src.kind === 'store') out.store_id = src.id; else if (src.kind === 'business') out.business_id = src.id; else out.demo = demo;
