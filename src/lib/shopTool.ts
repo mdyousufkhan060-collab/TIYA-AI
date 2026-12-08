@@ -96,6 +96,40 @@ export async function runShopTool(args: any): Promise<Record<string, unknown>> {
       const { data } = await q;
       return { ok: true, orders: ((data as any[]) || []).map((x) => `#${x.order_no} ${x.customer_name} ${tk(x.total)} ${x.status} ${String(x.payment_method).toUpperCase()}`), instruction: ((data as any[]) || []).length ? 'Read them briefly (number, name, Taka).' : 'Say there is no such order now.' };
     }
+    // Dec 8 2026 12:50 (owner): full customer check for ROSE — counts + where-from + this buyer's orders + reports. Read-only.
+    const checkPhone = async (ph: string) => {
+      const [{ data, error }, det] = await Promise.all([
+        supabase.functions.invoke('shield-lookup', { body: { store_id: shop.id, phone: ph } }),
+        supabase.rpc('shield_lookup_detail', { p_store: shop.id, p_phone: ph }).then((x) => x, () => ({ data: null })),
+      ]);
+      if (error) return { ok: false as const, error: error.message };
+      const r = (data || {}) as { courier?: { total?: number; delivered?: number; cancelled?: number; failed?: boolean }; couriers?: Record<string, { total?: number; delivered?: number; cancelled?: number }>; network?: { orders: number; delivered: number; returned: number; warned?: boolean }; shop?: { orders: number; delivered: number; returned: number; blocked?: boolean } };
+      const cOk = r.courier && !r.courier.failed;
+      const d = (cOk ? Number(r.courier!.delivered || 0) : 0) + Number(r.network?.delivered || 0) + Number(r.shop?.delivered || 0);
+      const c = (cOk ? Number(r.courier!.cancelled || 0) : 0) + Number(r.network?.returned || 0) + Number(r.shop?.returned || 0);
+      const pct = d + c ? Math.round((d * 100) / (d + c)) : null;
+      const dt = ((det as { data?: unknown })?.data || {}) as { name?: string; mine?: Array<Record<string, unknown>>; reports?: Array<Record<string, unknown>>; where?: Record<string, unknown> };
+      return { ok: true as const, delivered: d, returned: c, success_pct: pct,
+        verdict: pct === null ? 'NEW' : pct >= 80 ? 'SAFE' : pct >= 50 ? 'CAREFUL' : 'RISK',
+        steadfast: cOk ? { total: r.courier!.total, delivered: r.courier!.delivered, cancelled: r.courier!.cancelled } : 'not connected',
+        other_couriers: r.couriers || null,
+        rose_shops: r.network || null, your_shop: r.shop || null,
+        blocked_here: !!r.shop?.blocked, reported_by_other_shop: !!r.network?.warned,
+        name: dt.name || null, last_order_from: dt.where || null,
+        orders_in_your_shop: (dt.mine || []).slice(0, 5), reports: (dt.reports || []).slice(0, 3) };
+    };
+    const SAY_CHECK = 'Say in 1–2 short Bengali lines: delivered and returned, success %, and SAFE (পাঠাতে পারেন) / CAREFUL (ফোন করে নিশ্চিত হোন) / RISK (অগ্রিম ছাড়া পাঠাবেন না) / NEW (আগে কোনো রেকর্ড নেই). Mention a block, a report by another shop, or many numbers from the same IP if true. Give more detail (courier-wise, where the order came from, his past orders) only if he asks. Never read the full phone number aloud. He can also see it himself: order EDIT › FRAUD CHECK.';
+    // Dec 8 2026 12:45 (owner): CHECK A CUSTOMER by voice — the same check as ORDER SHIELD and the order's FRAUD CHECK
+    if (act === 'check_customer') {
+      let ph = String(args?.phone || '').replace(/\D/g, '').replace(/^88/, '');
+      if (!/^01[3-9]\d{8}$/.test(ph) && Number(args?.order_no) > 0) {
+        const { data: o } = await supabase.from('store_orders').select('phone').eq('store_id', shop.id).eq('order_no', Number(args.order_no)).maybeSingle();
+        ph = String((o as { phone?: string } | null)?.phone || '');
+      }
+      if (!/^01[3-9]\d{8}$/.test(ph)) return { ok: false, instruction: 'Ask him for the 11-digit number or the order number.' };
+      const res = await checkPhone(ph);
+      return res.ok ? { ...res, instruction: SAY_CHECK } : res;
+    }
     if (act === 'set_order_status') {
       const st = String(args?.status || '').toLowerCase();
       if (!STATUSES.includes(st)) return { ok: false, instruction: 'Ask which status: confirmed, packed, shipped, delivered, cancelled or returned.' };
@@ -108,9 +142,17 @@ export async function runShopTool(args: any): Promise<Record<string, unknown>> {
         const { error } = await supabase.from('store_orders').update({ status: 'confirmed', updated_at: new Date().toISOString() }).eq('store_id', shop.id).eq('status', 'new');
         return error ? { ok: false, error: error.message } : { ok: true, done: `${count} new orders confirmed` };
       }
-      const { data: o } = await supabase.from('store_orders').select('id,status,customer_name').eq('store_id', shop.id).eq('order_no', no).maybeSingle();
+      const { data: o } = await supabase.from('store_orders').select('id,status,customer_name,phone').eq('store_id', shop.id).eq('order_no', no).maybeSingle();
       if (!o) return { ok: false, instruction: `Say order #${no} was not found in his shop.` };
-      if (args?.confirmed !== true) return ask(`#${no} (${o.customer_name}) অর্ডার ${st.toUpperCase()}`);
+      if (args?.confirmed !== true) {
+        // Dec 8 2026 12:50 (owner): before CONFIRM, ROSE checks the buyer and tells him; he can also look himself (EDIT › FRAUD CHECK)
+        const ph = String((o as { phone?: string }).phone || '').replace(/\D/g, '').replace(/^88/, '');
+        if (st === 'confirmed' && /^01[3-9]\d{8}$/.test(ph)) {
+          const chk = await checkPhone(ph).catch(() => null);
+          if (chk && chk.ok) return { ...ask(`#${no} (${o.customer_name}) অর্ডার CONFIRMED`), customer_check: chk, instruction: `Nothing changed yet. First tell him this buyer's check (${SAY_CHECK}) Then ask in one short Bengali line: "#${no} (${o.customer_name}) অর্ডার কনফার্ম করব?" and call again with confirmed=true only if he says yes.` };
+        }
+        return ask(`#${no} (${o.customer_name}) অর্ডার ${st.toUpperCase()}`);
+      }
       const { error } = await supabase.from('store_orders').update({ status: st, updated_at: new Date().toISOString() }).eq('id', o.id);
       return error ? { ok: false, error: error.message } : { ok: true, done: `order #${no} is now ${st}` };
     }
@@ -134,23 +176,6 @@ export async function runShopTool(args: any): Promise<Record<string, unknown>> {
       if (args?.confirmed !== true) return ask(on ? 'ওয়েবসাইট চালু' : 'ওয়েবসাইট বন্ধ (কাস্টমার আর দেখতে পাবে না)');
       const { error } = await supabase.from('stores').update({ published: on, updated_at: new Date().toISOString() }).eq('id', shop.id);
       return error ? { ok: false, error: error.message } : { ok: true, done: on ? 'website is on' : 'website is off' };
-    }
-    // Dec 8 2026 12:45 (owner): CHECK A CUSTOMER by voice — the same check as ORDER SHIELD and the order's FRAUD CHECK
-    if (act === 'check_customer') {
-      let ph = String(args?.phone || '').replace(/\D/g, '').replace(/^88/, '');
-      if (!/^01[3-9]\d{8}$/.test(ph) && Number(args?.order_no) > 0) {
-        const { data: o } = await supabase.from('store_orders').select('phone').eq('store_id', shop.id).eq('order_no', Number(args.order_no)).maybeSingle();
-        ph = String((o as { phone?: string } | null)?.phone || '');
-      }
-      if (!/^01[3-9]\d{8}$/.test(ph)) return { ok: false, instruction: 'Ask him for the 11-digit number or the order number.' };
-      const { data, error } = await supabase.functions.invoke('shield-lookup', { body: { store_id: shop.id, phone: ph } });
-      if (error) return { ok: false, error: error.message };
-      const r = (data || {}) as { ok?: boolean; courier?: { total?: number; delivered?: number; cancelled?: number; failed?: boolean; source?: string }; network?: { orders: number; delivered: number; returned: number; warned?: boolean }; shop?: { orders: number; delivered: number; returned: number; blocked?: boolean } };
-      const d = (r.courier && !r.courier.failed ? Number(r.courier.delivered || 0) : 0) + Number(r.network?.delivered || 0) + Number(r.shop?.delivered || 0);
-      const c = (r.courier && !r.courier.failed ? Number(r.courier.cancelled || 0) : 0) + Number(r.network?.returned || 0) + Number(r.shop?.returned || 0);
-      const pct = d + c ? Math.round((d * 100) / (d + c)) : null;
-      return { ok: true, phone: ph, delivered: d, returned: c, success_pct: pct, verdict: pct === null ? 'NEW' : pct >= 80 ? 'SAFE' : pct >= 50 ? 'CAREFUL' : 'RISK', blocked_here: !!r.shop?.blocked, reported_by_other_shop: !!r.network?.warned,
-        instruction: 'Say in 1–2 short Bengali lines: how many parcels delivered and returned, the success %, and SAFE (পাঠাতে পারেন) / CAREFUL (ফোন করে নিশ্চিত হোন) / RISK (অগ্রিম ছাড়া পাঠাবেন না) / NEW (আগে কোনো রেকর্ড নেই). Mention a block or a report if true. Do not read the full number aloud.' };
     }
     // Dec 7 2026 22:24 (owner OK): ORDER SHIELD 08 ONE IP, MANY NUMBERS
     if (act === 'risky_ips' || act === 'block_ip') {
