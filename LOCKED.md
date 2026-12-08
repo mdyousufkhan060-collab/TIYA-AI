@@ -820,3 +820,7 @@ Each feature lives in its own file, so changing one never breaks another.
 ## Business menu grouping + ADDRESS CHECK (Dec 8 2026, owner OK rose_four_free_features_mockup) — LOCKED
 - PcMenu: MY ROSE SHOP / MY WEBSITE bars of one kind sit inside one bar — MESSAGES (INBOX · PAGE INBOX), TEAM (LIVE · IDEAS), CONNECT (MY WEBSITE · STORE ADMIN). Same on phone Settings (one menu tree).
 - ORDER SHIELD › 02 ROBOTS & REPEAT ORDERS › Address check (address_check, on by default). store-shield v9 returns action 'address' when the address has no house/road number or landmark; checkout shows the note and focuses the address box.
+
+## MORNING REPORT (Dec 8 2026, owner OK rose_four_free_features_mockup) — LOCKED
+- Shop admin › 07 ROSE › CONNECTIONS › MORNING REPORT (store_autopilot.morning_on / morning_time). Same in demo, shop and ROSE admin (one AutoPilot.tsx).
+- src/lib/morningReport.ts: once a Dhaka day, the first time ROSE is open after the time, sends ROSE the review words (dailyReview.ts answers).

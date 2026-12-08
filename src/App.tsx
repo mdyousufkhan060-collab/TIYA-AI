@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { startMorningReport } from './lib/morningReport';
 import { setSettingsDialect } from './utils/roseFiles/dialects';
 import { useMicLevel } from './lib/micLevel';
 import { createPortal } from 'react-dom';
@@ -2157,6 +2158,8 @@ export default function App() {
     window.addEventListener('rose-send-chat', on);
     return () => window.removeEventListener('rose-send-chat', on);
   }, [handleSendChat]);
+  // Dec 8 2026 (owner OK): MORNING REPORT — once a day after the shop owner's chosen time (morningReport.ts)
+  useEffect(() => startMorningReport(), []);
 
   const handleDeleteSessionMessages = useCallback(
     (ids: string[]) => {

@@ -15,7 +15,7 @@ type Store = { id: string; name: string; whatsapp?: string | null; phone?: strin
 type Prod = { id: string; name: string; price: number };
 type Rule = { product_id: string; max_pct: number | null; max_tk: number | null };
 type Ask = { id: string; product_name: string; price: number; asked_price: number | null; limit_price: number | null; status: string; answer_price: number | null; created_at: string; decided_via: string | null; emailed_at: string | null };
-type Settings = { discount_on: boolean; wait_min: number; email_on: boolean; owner_whatsapp: string; owner_email?: string | null };
+type Settings = { discount_on: boolean; wait_min: number; email_on: boolean; owner_whatsapp: string; owner_email?: string | null; morning_on?: boolean; morning_time?: string };
 
 const box = 'rounded-xl border border-white/[0.08] bg-[#11151E] p-3';
 const input = 'w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white';
@@ -56,7 +56,7 @@ export const AutoPilotTab: React.FC<{ store: Store; owner: boolean; onUpgrade: (
       supabase.from('store_discount_requests').select('*').eq('store_id', store.id).order('created_at', { ascending: false }).limit(40),
       supabase.from('rose_chat').select('sender,created_at').eq('store_id', store.id).gt('created_at', since).limit(1000),
     ]);
-    if (s.data) setSet({ discount_on: s.data.discount_on !== false, wait_min: Number(s.data.wait_min) || 5, email_on: s.data.email_on !== false, owner_whatsapp: s.data.owner_whatsapp || '', owner_email: s.data.owner_email ?? null });
+    if (s.data) setSet({ discount_on: s.data.discount_on !== false, wait_min: Number(s.data.wait_min) || 5, email_on: s.data.email_on !== false, owner_whatsapp: s.data.owner_whatsapp || '', morning_on: s.data.morning_on === true, morning_time: s.data.morning_time || '09:00', owner_email: s.data.owner_email ?? null });
     setProds(((p.data as Prod[]) || []).map((x) => ({ ...x, price: Number(x.price) || 0 })));
     setRules(Object.fromEntries(((r.data as Rule[]) || []).map((x) => [x.product_id, x])));
     const list = (a.data as Ask[]) || [];
@@ -127,6 +127,26 @@ export const AutoPilotTab: React.FC<{ store: Store; owner: boolean; onUpgrade: (
             <input className={input} inputMode="numeric" value={set.owner_whatsapp} onChange={(e) => setSet({ ...set, owner_whatsapp: e.target.value.replace(/\D/g, '').slice(0, 11) })} placeholder={store.whatsapp || '01XXXXXXXXX'} />
             <button type="button" className={btn + ' w-full bg-teal-600'} onClick={() => void saveSettings(set)}>SAVE</button>
             <p className="text-[10.5px] text-slate-400">WhatsApp alerts start with the WhatsApp Business step. Until then you get the app notice and e-mail.</p>
+          </div>
+        )}
+        {/* Dec 8 2026 (owner OK, rose_four_free_features_mockup): MORNING REPORT — once a day, after this time, ROSE tells
+            yesterday's orders, deliveries, returns and ad spend (morningReport.ts). Inside this bar, no new bar. */}
+        {owner && (
+          <div className={box + ' space-y-1.5'} data-testid="morning-report">
+            <div className="flex items-center gap-2">
+              <span className="text-xl">🌅</span>
+              <div className="flex-1"><p className="text-[13px] font-bold text-white">MORNING REPORT</p><p className="text-[11px] text-slate-400">When you open ROSE after this time, she tells yesterday's orders, deliveries, returns and ad spend.</p></div>
+              <button type="button" onClick={() => void saveSettings({ ...set, morning_on: !set.morning_on })} className={`h-6 w-11 rounded-full p-0.5 ${set.morning_on ? 'bg-emerald-500' : 'bg-slate-600'}`} aria-label="Morning report on or off">
+                <span className={`block h-5 w-5 rounded-full bg-white transition-transform ${set.morning_on ? 'translate-x-5' : ''}`} />
+              </button>
+            </div>
+            {set.morning_on && (
+              <div className="flex items-center gap-2">
+                <span className="text-[11.5px] text-slate-300">Time</span>
+                <input type="time" className={input + ' w-32'} value={set.morning_time || '09:00'} onChange={(e) => setSet({ ...set, morning_time: e.target.value || '09:00' })} />
+                <button type="button" className={btn + ' bg-teal-600'} onClick={() => void saveSettings(set)}>SAVE</button>
+              </div>
+            )}
           </div>
         )}
         {note}
@@ -200,7 +220,7 @@ export const AutoPilotTab: React.FC<{ store: Store; owner: boolean; onUpgrade: (
   return (
     <div className="space-y-1">
       <p className="px-1 pb-1 text-[11px] text-slate-400">BUSINESS PREMIUM · ROSE runs the shop by herself and asks you only when needed.</p>
-      {owner && <Bar n="01" icon="🔗" color="#2563eb" title="CONNECTIONS" value="CHAT ON · FB SOON" onClick={() => setPart('connections')} />}
+      {owner && <Bar n="01" icon="🔗" color="#2563eb" title="CONNECTIONS" value={set.morning_on ? `CHAT ON · REPORT ${set.morning_time || '09:00'}` : 'CHAT ON · FB SOON'} onClick={() => setPart('connections')} />}
       <Bar n={owner ? '02' : '01'} icon="🏷️" color="#ea580c" title="DISCOUNT RULES" value={set.discount_on ? `${Object.keys(rules).length} PRODUCTS` : 'OFF'} onClick={() => setPart('rules')} />
       <Bar n={owner ? '03' : '02'} icon="✅" color="#16a34a" title="APPROVALS" value={pending.length ? `${pending.length} WAITING` : 'NONE'} onClick={() => setPart('approvals')} />
       <Bar n={owner ? '04' : '03'} icon="📥" color="#7c3aed" title="INBOX & TODAY" value={`${today.replies} REPLIES`} onClick={() => setPart('inbox')} />
