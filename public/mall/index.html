@@ -15,6 +15,8 @@
 <meta property="og:description" content="দোকান, প্রোডাক্ট আর অ্যাডমিন প্যানেল ঘুরে দেখুন — পছন্দ হলে ১৫ দিন ফ্রি।" />
 <meta name="theme-color" content="#6d0f3f" />
 <link rel="icon" href="/icons/icon-192.png" />
+<link rel="preconnect" href="https://images.unsplash.com" crossorigin />
+<link rel="dns-prefetch" href="https://images.unsplash.com" />
 <style>
   :root { --m: #6d0f3f; --p: #e5337f; --pl: #fbd3e3; --bg: #fdf2f7; --line: #f3b8cf; --ink: #3b0a24; --mut: #6b4a5c; }
   * { box-sizing: border-box; }
@@ -62,7 +64,9 @@
   .row { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 10px 0 4px; -webkit-overflow-scrolling: touch; }
   .row::-webkit-scrollbar { height: 4px; } .row::-webkit-scrollbar-thumb { background: var(--line); border-radius: 2px; }
   .pr { flex: 0 0 128px; scroll-snap-align: start; border: 1px solid #f6d3e1; border-radius: 12px; overflow: hidden; background: #fff; }
-  .pr .im { height: 104px; background: #fde8f0 center/cover no-repeat; display: grid; place-items: center; font-size: 34px; }
+  .pr .im { height: 104px; background: #fde8f0; display: grid; place-items: center; font-size: 34px; position: relative; overflow: hidden; }
+  .pr .im img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .25s; }
+  .pr .im img.ok { opacity: 1; }
   .pr p { margin: 6px 8px 0; font-size: 12.5px; line-height: 1.3; height: 33px; overflow: hidden; }
   .pr .pp { white-space: nowrap; overflow: hidden; margin: 2px 8px 8px; font-weight: 800; color: var(--p); font-size: 13px; }
   .pr .pp s { color: #b08a9c; font-weight: 500; font-size: 11px; margin-left: 4px; }
@@ -164,7 +168,8 @@
   var SB_URL = 'https://ukgwipazzjstjkdfaozg.supabase.co', SB_KEY = 'sb_publishable_CRMgURG899vqIqUIsADWgw_p90ZliES';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var tk = function (n) { return Math.round(Number(n) || 0).toLocaleString('en-IN') + ' Tk'; };
-  var img = function (id, w) { return id ? (window.ROSE_IMG ? window.ROSE_IMG(id, w) : id) : ''; };
+  // Dec 8 2026 18:00 (owner: photos too slow): small WebP photos (q 55), only the ones on screen load (lazy), the banner loads only the slide shown and the next one
+  var img = function (id, w) { if (!id) return ''; if (/^https?:/.test(id)) return id; return 'https://images.unsplash.com/' + id + '?auto=format&fm=webp&fit=crop&q=55&w=' + (w || 240); };
   var S = window.ROSE_STORES || {};
   var keys = Object.keys(S);
 
@@ -178,8 +183,8 @@
     var d = document.createElement('a');
     d.className = 'slide' + (i === 0 ? ' on' : '');
     d.href = '/demos/store.html?s=' + encodeURIComponent(k);
-    if (pic) d.style.backgroundImage = 'url(' + img(pic, 900) + ')';
-    else d.style.background = s.color || '#6d0f3f';
+    d.style.background = s.color || '#6d0f3f';
+    if (pic) d.setAttribute('data-bg', img(pic, window.innerWidth > 760 ? 1100 : 640));
     d.innerHTML = '<div class="t"><div class="lg">' + esc(s.logo || '🛍️') + '</div><div><b>' + esc(s.name) + '</b><span>' + esc(s.type || '') + ' · ' + esc(s.tagline || '') + '</span></div><span class="go">VIEW SHOP ›</span></div>';
     ban.appendChild(d);
     var dot = document.createElement('i');
@@ -188,13 +193,16 @@
     dots.appendChild(dot);
   });
   var cur = 0, timer = null;
+  function load(i) { var el = ban.children[i]; if (el && el.getAttribute('data-bg')) { el.style.backgroundImage = 'url(' + el.getAttribute('data-bg') + ')'; el.removeAttribute('data-bg'); } }
   function go(n) {
     var sl = ban.children, dt = dots.children;
     if (!sl.length) return;
     sl[cur].classList.remove('on'); dt[cur].classList.remove('on');
     cur = (n + sl.length) % sl.length;
+    load(cur); load((cur + 1) % sl.length);
     sl[cur].classList.add('on'); dt[cur].classList.add('on');
   }
+  load(0); load(1);
   function restart() { clearInterval(timer); timer = setInterval(function () { go(cur + 1); }, 3000); }
   restart();
   var tx = 0;
@@ -206,8 +214,9 @@
   keys.forEach(function (k) {
     var s = S[k], q = encodeURIComponent(k);
     var prods = (s.products || []).slice(0, 8).map(function (p, i) {
-      var pic = p[6] ? img(p[6], 300) : '';
-      return '<a class="pr" href="/demos/store.html?s=' + q + '#/p/' + i + '"><div class="im"' + (pic ? ' style="background-image:url(' + esc(pic) + ')"' : '') + '>' + (pic ? '' : esc(p[2] || '📦')) + '</div>' +
+      var pic = p[6] ? img(p[6], 240) : '';
+      var first = list.children.length < 2 && i < 3;
+      return '<a class="pr" href="/demos/store.html?s=' + q + '#/p/' + i + '"><div class="im">' + esc(p[2] || '📦') + (pic ? '<img src="' + esc(pic) + '" alt="' + esc(p[0]) + '" width="128" height="104" decoding="async" ' + (first ? 'fetchpriority="high"' : 'loading="lazy"') + ' onload="this.className=\'ok\'" onerror="this.remove()">' : '') + '</div>' +
         '<p>' + esc(p[0]) + '</p><div class="pp">' + tk(p[3]) + (p[4] && Number(p[4]) > Number(p[3]) ? '<s>' + tk(p[4]) + '</s>' : '') + '</div></a>';
     }).join('');
     var c = document.createElement('div');
