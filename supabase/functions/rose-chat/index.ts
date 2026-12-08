@@ -1,0 +1,188 @@
+// ROSE live chat for stores (myrosebd.com) and for ROSE Business websites (widget.js).
+// Customers are not signed in. ROSE answers by itself only for ROSE Business owners;
+// other stores get the message and the owner replies from the store admin.
+// BUSINESS PREMIUM Auto-pilot (LOCKED Nov 28 2026): discount asks follow the shop's DISCOUNT RULES (disc.ts).
+// Dec 8 2026 16:30 (owner): ROSE talks like a caring human salesperson (../_shared/salesTalk.ts) — asks gently why a
+// customer wants to buy later (size, colour, price…) and answers only with what is true in the shop data. LOCKED.
+import { createClient } from 'npm:@supabase/supabase-js@2';
+import { handleDiscount, type Prod } from './disc.ts';
+import { salesTalk } from '../_shared/salesTalk.ts';
+
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } });
+const isBn = (t: string) => /[ঀ-৿]/.test(t);
+const clean = (t: unknown, n: number) => String(t ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, n);
+
+type Src = { kind: 'store' | 'business' | 'demo'; id: string | null; name: string; ai: boolean; owner: string | null; info: string; welcome: string; contact: string; autopilot?: boolean; prods?: Prod[] };
+
+// AI for the shop chat: the paid keys saved in Admin › 02 AI KEY & BILLING first, then the server secret; Groq if Gemini fails.
+async function keys(db: any) {
+  const { data } = await db.from('ai_server_keys').select('kind,value');
+  const m: Record<string, string> = {};
+  for (const r of (data as Array<{ kind: string; value: string }>) || []) m[r.kind] = r.value;
+  const { data: ps } = await db.from('premium_settings').select('text_model').limit(1).maybeSingle();
+  const model = String(ps?.text_model || '').trim();
+  return { gem: m.gemini || Deno.env.get('GEMINI_API_KEY') || '', groq: m.groq || Deno.env.get('GROQ_API_KEY') || '', model: /^gemini-[a-z0-9.-]+$/.test(model) && !/tts|live/.test(model) ? model : 'gemini-3.8-flash' };
+}
+async function gemini(db: any, system: string, history: Array<{ role: string; text: string }>) {
+  const k = await keys(db);
+  // the text model chosen in Admin › 05 PLANS & PRICES (AI models), then a current fallback
+  for (const model of k.gem ? [...new Set([k.model, 'gemini-3.8-flash', 'gemini-3.5-flash-lite'])] : []) {
+    try {
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + k.gem, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: system }] },
+          contents: history.map((h) => ({ role: h.role, parts: [{ text: h.text }] })),
+          generationConfig: { temperature: 0.6, maxOutputTokens: 600 },
+        }),
+      });
+      const j = await r.json();
+      const t = String(j?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || '').join('') || '').trim().slice(0, 1200);
+      if (t) return t;
+      console.error('rose-chat gemini', model, r.status, String(j?.error?.message || '').slice(0, 160));
+    } catch (e) {
+      console.error('rose-chat gemini failed', String((e as Error)?.message || e).slice(0, 160));
+    }
+  }
+  if (k.groq) {
+    try {
+      const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + k.groq },
+        body: JSON.stringify({ model: 'openai/gpt-oss-120b', temperature: 0.6, max_tokens: 400, messages: [{ role: 'system', content: system }, ...history.map((h) => ({ role: h.role === 'model' ? 'assistant' : 'user', content: h.text }))] }),
+      });
+      const j = await r.json();
+      const t = String(j?.choices?.[0]?.message?.content || '').trim().slice(0, 1200);
+      if (t) return t;
+      console.error('rose-chat groq', r.status, String(j?.error?.message || '').slice(0, 160));
+    } catch (e) {
+      console.error('rose-chat groq failed', String((e as Error)?.message || e).slice(0, 160));
+    }
+  }
+  return '';
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  if (req.method !== 'POST') return json({ error: 'POST only' }, 405);
+  const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+  let body: Record<string, unknown> = {};
+  try { body = await req.json(); } catch { return json({ error: 'Bad request' }, 400); }
+  const action = String(body.action || '');
+  const visitor = clean(body.visitor, 64);
+  if (!/^[a-zA-Z0-9_-]{8,64}$/.test(visitor)) return json({ error: 'Bad visitor' }, 400);
+
+  let src: Src | null = null;
+  const slug = clean(body.slug, 60).toLowerCase();
+  const key = clean(body.key, 64);
+  const demo = clean(body.demo, 30).toLowerCase();
+  if (slug) {
+    const { data: s } = await db.from('stores').select('*').eq('slug', slug).eq('published', true).eq('suspended', false).maybeSingle();
+    if (!s) return json({ error: 'Store not found' }, 404);
+    const { data: biz } = await db.rpc('can_use_business', { p_user: s.owner_id });
+    const { data: auto } = await db.rpc('store_autopilot_plan_ok', { p_store: s.id });
+    const { data: prods } = await db.from('store_products').select('id,name,price,old_price,stock,short_description,options_label,options').eq('store_id', s.id).eq('active', true).order('sort').limit(150);
+    const pay = Object.entries((s.pay_numbers || {}) as Record<string, string>).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(', ');
+    const info = [
+      `Shop: ${s.name}${s.name_bn ? ' (' + s.name_bn + ')' : ''}. ${s.tagline || ''}`,
+      `Address: ${s.address || s.city || ''}. WhatsApp: ${s.whatsapp || s.phone || ''}. Email: ${s.email || ''}.`,
+      `Delivery charge: ${s.delivery_inside} Tk inside Dhaka, ${s.delivery_outside} Tk outside Dhaka. Payment: Cash on Delivery${pay ? ', ' + pay : ''}.`,
+      s.note ? `Shop note: ${s.note}` : '',
+      'Products (name · price Tk · old price · stock · options):',
+      ...(prods || []).map((p: any) => `- ${p.name} · ${p.price}${p.old_price ? ' (was ' + p.old_price + ')' : ''} · ${p.stock > 0 ? 'in stock' : 'out of stock'}${p.options?.length ? ' · ' + (p.options_label || 'options') + ': ' + p.options.join('/') : ''}${p.short_description ? ' · ' + p.short_description : ''}`),
+    ].filter(Boolean).join('\n');
+    const autopilot = Boolean(auto);
+    src = { kind: 'store', id: s.id, name: s.name, ai: (Boolean(biz) || autopilot) && s.chat_ai !== false, owner: s.owner_id, info, welcome: '', contact: s.whatsapp || s.phone || '', autopilot, prods: (prods || []).map((p: any) => ({ id: p.id, name: p.name, price: Number(p.price) || 0 })) };
+  } else if (key) {
+    const { data: b } = await db.from('businesses').select('*').eq('chat_key', key).maybeSingle();
+    if (!b) return json({ error: 'Chat not found' }, 404);
+    const { data: biz } = await db.rpc('can_use_business', { p_user: b.owner_id });
+    if (!biz) return json({ error: 'This chat needs ROSE Business.' }, 403);
+    const [{ data: prods }, { data: faqs }, { data: ai }] = await Promise.all([
+      db.from('business_products').select('name,price,stock,description,category').eq('business_id', b.id).eq('is_active', true).limit(150),
+      db.from('business_faqs').select('question,answer').eq('business_id', b.id).order('sort').limit(60),
+      db.from('business_ai_settings').select('*').eq('business_id', b.id).maybeSingle(),
+    ]);
+    const info = [
+      `Business: ${b.name}. ${b.description || ''} Category: ${b.category || ''}.`,
+      `Address: ${b.address || ''} ${b.city || ''}. Phone: ${b.phone || ''}. WhatsApp: ${b.whatsapp || ''}. Website: ${b.website || ''}.`,
+      `Opening hours: ${b.opening_hours_text || ''}. Delivery: ${b.delivery_info || ''}. Payment: ${b.payment_methods || ''}. Returns: ${b.return_policy || ''}. Support: ${b.support_info || ''}.`,
+      b.business_rules ? `Rules: ${b.business_rules}` : '',
+      ai?.restricted_topics ? `Do not discuss: ${ai.restricted_topics}` : '',
+      'Products:', ...(prods || []).map((p: any) => `- ${p.name} · ${p.price ?? ''} Tk · ${Number(p.stock) > 0 ? 'in stock' : 'ask'}${p.description ? ' · ' + String(p.description).slice(0, 120) : ''}`),
+      'FAQ:', ...(faqs || []).map((f: any) => `Q: ${f.question} A: ${f.answer}`),
+    ].filter(Boolean).join('\n');
+    src = { kind: 'business', id: b.id, name: b.name, ai: ai?.auto_reply !== false, owner: b.owner_id, info, welcome: ai?.welcome_message || '', contact: b.whatsapp || b.phone || '' };
+  } else if (demo) {
+    const name = clean(body.name, 60) || 'Demo shop';
+    src = { kind: 'demo', id: null, name, ai: true, owner: null, info: clean(body.info, 4000), welcome: '', contact: '' };
+  }
+  if (!src) return json({ error: 'No chat' }, 400);
+
+  const where = (q: any) => (src!.kind === 'store' ? q.eq('store_id', src!.id) : src!.kind === 'business' ? q.eq('business_id', src!.id) : q.eq('demo', demo));
+
+  if (action === 'info') return json({ name: src.name, ai: src.ai, welcome: src.welcome });
+
+  if (action === 'poll') {
+    const after = clean(body.after, 40) || '1970-01-01T00:00:00Z';
+    const { data } = await where(db.from('rose_chat').select('id,sender,body,created_at').eq('visitor', visitor).gt('created_at', after)).order('created_at').limit(50);
+    return json({ messages: data || [], ai: src.ai });
+  }
+
+  if (action !== 'send') return json({ error: 'Unknown action' }, 400);
+  const text = clean(body.text, 1000);
+  if (!text) return json({ error: 'Empty' }, 400);
+
+  const since = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+  const { count } = await db.from('rose_chat').select('id', { count: 'exact', head: true }).eq('visitor', visitor).eq('sender', 'customer').gt('created_at', since);
+  if ((count || 0) >= 20) return json({ error: isBn(text) ? 'একটু পরে আবার লিখুন।' : 'Please wait a little and try again.' }, 429);
+  if (src.kind === 'demo') {
+    const hr = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const { count: dc } = await db.from('rose_chat').select('id', { count: 'exact', head: true }).not('demo', 'is', null).gt('created_at', hr);
+    if ((dc || 0) >= 600) return json({ error: isBn(text) ? 'ডেমো চ্যাট এখন ব্যস্ত, একটু পরে চেষ্টা করুন।' : 'The demo chat is busy, please try later.' }, 429);
+  }
+
+  const row: Record<string, unknown> = { visitor, sender: 'customer', body: text };
+  if (src.kind === 'store') row.store_id = src.id; else if (src.kind === 'business') row.business_id = src.id; else row.demo = demo;
+  const { data: last } = await where(db.from('rose_chat').select('created_at').eq('visitor', visitor)).order('created_at', { ascending: false }).limit(1);
+  await db.from('rose_chat').insert(row);
+
+  if (src.owner && (!last?.length || Date.now() - new Date(last[0].created_at).getTime() > 30 * 60 * 1000)) {
+    await db.from('notifications').insert({ user_id: src.owner, title: `New chat · ${src.name}`, body: text.slice(0, 140) });
+  }
+
+  if (!src.ai) return json({ ok: true, ai: false });
+
+  const { data: hist } = await where(db.from('rose_chat').select('sender,body').eq('visitor', visitor)).order('created_at', { ascending: false }).limit(12);
+  const history = (hist || []).reverse().map((m: any) => ({ role: m.sender === 'customer' ? 'user' : 'model', text: m.body }));
+  const lang = isBn(text) ? 'Bangla (Bengali script)' : /\b(ami|apni|apnar|ache|koto|dam|kivabe|chai|lagbe|deliveri|taka|kemon|ki)\b/i.test(text) ? 'Bangla written in English letters (Banglish), the same way the customer writes' : 'English';
+  const TALK = await salesTalk(db);
+  const system = [
+    `You are ROSE, the AI shop assistant of "${src.name}". You chat with a customer on the shop's website.`,
+    `Reply ONLY in ${lang}. Short and friendly: 1 to 4 sentences. Use the customer's words. No markdown, no lists unless they ask for many items.`,
+    'Answer only from the shop information below. Never invent products, prices, stock, discounts or promises. If something is not in the information, say you will pass it to the shop and give the WhatsApp number if there is one.',
+    src.autopilot ? 'DISCOUNT ASKS: when the customer asks for a lower price, a discount or "কম রাখা যায়?" for a product, reply with ONLY this JSON and nothing else: {"discount":{"product":"<exact product name from the list>","price":<the price in Tk they asked for, or null>}}. If they ask a percent, work out the price in Tk. Never promise or refuse a discount yourself.' : '',
+    'To order: tell them to tap the product, then Add to Cart or Order Now and fill name, mobile and address (Cash on Delivery is available). Prices are in Taka (Tk).',
+    'Never say you are a human. Never ask for passwords, card numbers or OTP codes. Be polite to everyone.',
+    TALK,
+    src.kind === 'demo' ? 'This is a DEMO shop on myrosebd.com showing how ROSE works; answer like a real shop would.' : '',
+    '--- SHOP INFORMATION ---',
+    src.info.slice(0, 12000),
+  ].filter(Boolean).join('\n');
+  let reply = await gemini(db, system, history);
+  if (src.autopilot && src.id && /"discount"/.test(reply)) {
+    const d = await handleDiscount(db, src.id, src.owner, src.name, visitor, reply, src.prods || [], isBn(text) || lang.startsWith('Bangla'));
+    reply = d || (isBn(text) ? 'ছাড়ের ব্যাপারে দোকানকে জানিয়ে দিচ্ছি।' : 'I will pass your discount request to the shop.');
+  }
+  if (!reply) reply = isBn(text) ? `ধন্যবাদ! আপনার মেসেজ দোকানে পৌঁছেছে, খুব শিগগির উত্তর দেওয়া হবে।${src.contact ? ' জরুরি হলে WhatsApp করুন: ' + src.contact : ''}` : `Thank you! The shop got your message and will reply soon.${src.contact ? ' For urgent help WhatsApp ' + src.contact : ''}`;
+  const out: Record<string, unknown> = { visitor, sender: 'rose', body: reply };
+  if (src.kind === 'store') out.store_id = src.id; else if (src.kind === 'business') out.business_id = src.id; else out.demo = demo;
+  const { data: saved } = await db.from('rose_chat').insert(out).select('id,sender,body,created_at').single();
+  return json({ ok: true, ai: true, reply: saved });
+});

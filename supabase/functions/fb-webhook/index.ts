@@ -10,6 +10,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 import { roseMail } from "../_shared/roseMail.ts";
+import { salesTalk } from "../_shared/salesTalk.ts"; // Dec 8 2026 (owner): talk like a caring human salesperson
 
 const G = "https://graph.facebook.com/v25.0";
 const GEMINI = "https://generativelanguage.googleapis.com/v1beta";
@@ -288,6 +289,7 @@ async function onMessage(page: any, ev: any) {
     await db.from("notifications").insert({ user_id: page.user_id, title: `ROSE · ${page.name}: Messenger`, body: `${who}: ${text.slice(0, 200)} · ROSE Premium চালু নেই, তাই মিরা উত্তর দেয়নি।` });
     return;
   }
+  const TALK = await salesTalk(db);
   // the last few lines of this chat, so MIRA keeps the thread
   const { data: hist } = await db.from("business_messages").select("direction,body").eq("business_id", biz.id).eq("channel", "messenger").eq("sender_id", psid).order("created_at", { ascending: false }).limit(8);
   const thread = (hist || []).slice(0, 8).reverse().map((h: any) => `${h.direction === "in" ? "CUSTOMER" : "MIRA"}: ${String(h.body).slice(0, 300)}`).join("\n");
@@ -304,6 +306,7 @@ async function onMessage(page: any, ev: any) {
     data.ai?.restricted_topics ? `Never talk about: ${data.ai.restricted_topics}` : "",
     data.ai?.reply_style || data.b?.communication_style ? `Style: ${data.ai?.reply_style || data.b?.communication_style}` : "",
     "Write in the customer's language (Bengali if they wrote Bengali or Banglish). Chat replies: 1-5 short lines, friendly, at most two emoji. Never ask for passwords or card numbers.",
+    TALK,
     "If this business is MY ROSE BD: it is the company behind ROSE, an AI voice and chat assistant app and website builder made in Bangladesh (myrosebd.com), founder MD YOUSUF KHAN. It is NOT a flower shop.",
     'Return ONLY JSON: {"action":"reply"|"ask_owner"|"ignore","reply":"the message (for ask_owner: a short holding line)","kind":"discount|complaint|refund|price|order|other","percent":number|null,"owner_note":"one short Bengali line for the owner"}',
     `BUSINESS DATA:\n${data.text}`,
