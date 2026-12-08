@@ -816,3 +816,7 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## Check a customer: BD Courier all-courier record (Dec 8 2026, owner) — LOCKED
 - shield-lookup (v2): with secret BDCOURIER_API_KEY (owner sets it), adds every courier's record (Pathao, RedX, Paperfly…) and fills Steadfast when the shop's own Steadfast check gives nothing. ROSE (shopTool) counts them in the success %.
+
+## Business menu grouping + ADDRESS CHECK (Dec 8 2026, owner OK rose_four_free_features_mockup) — LOCKED
+- PcMenu: MY ROSE SHOP / MY WEBSITE bars of one kind sit inside one bar — MESSAGES (INBOX · PAGE INBOX), TEAM (LIVE · IDEAS), CONNECT (MY WEBSITE · STORE ADMIN). Same on phone Settings (one menu tree).
+- ORDER SHIELD › 02 ROBOTS & REPEAT ORDERS › Address check (address_check, on by default). store-shield v9 returns action 'address' when the address has no house/road number or landmark; checkout shows the note and focuses the address box.

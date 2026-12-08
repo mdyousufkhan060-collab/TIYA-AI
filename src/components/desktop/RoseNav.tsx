@@ -41,6 +41,7 @@ const SUB: Record<string, string> = {
   'set:privacy_controls': 'my data', 'set:app_update': 'version', 'pc:chat': 'write to ROSE', 'pc:tools': 'agents · team', 'pc:pc': 'helper · this PC · what ROSE can do', 'pc:live': 'each step · STOP', 'pc:files': 'send to PC · get from PC', 'pc:safety': 'history of YES · shutdown · system', 'pc:recipes': 'show once · ROSE does it next time',
   'pc:analytics': 'my numbers', 'pc:projects': 'documents · CV · bills', 'ws:shop_analytics': 'today · sales · orders', 'ws:domain': 'my address',
   'biz:info': 'what ROSE knows · FAQ', 'ws:rose_info': 'from the shop · FAQ · WhatsApp', 'ws:page_inbox': 'Facebook comments', 'ws:biz_inbox': 'WhatsApp · Page · email', 'ws:team': 'MIRA · ARIN · ZAYAN · NAIRA', 'ws:team_ideas': 'ideas from your data', 'biz:page': 'inbox · team · visitors', 'biz:sell': 'orders · customers', 'set:help_feedback': 'call · WhatsApp · report',
+  'grp:messages': 'inbox · page inbox', 'grp:team': 'live · ideas', 'web:connect': 'website · store admin',
   'grp:rose': 'all ROSE settings', 'grp:pc': 'chat · tools · PC control',
   // Dec 7 2026 (owner OK): MY ROSE SHOP · MY WEBSITE
   'biz': 'your shop on myrosebd.com', 'web': 'your own site · connect to ROSE', 'ws:store': 'make your shop on myrosebd.com',

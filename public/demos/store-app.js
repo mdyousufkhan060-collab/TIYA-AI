@@ -1237,6 +1237,8 @@ function start(S, P, liveId) {
           var pays = document.getElementById('pays'); if (pays) pays.scrollIntoView({ behavior: 'smooth', block: 'center' });
           return '';
         }
+        // Dec 8 2026 (owner): ADDRESS CHECK — ask for house/road number or a landmark, then Confirm again
+        if (r.action === 'address') { shieldNote('📍 ' + esc(msg || ''), true); var fa = document.getElementById('fAddr'); if (fa) { fa.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { fa.focus(); }, 350); } return ''; }
         if (r.action === 'block' || r.action === 'duplicate') { shieldNote('⛔ ' + esc(msg || ''), true); return ''; }
         shieldNote('⚠️ ' + (LANG === 'bn' ? 'একটু সমস্যা হয়েছে, আবার Confirm চাপুন।' : 'Something went wrong. Please press Confirm again.'), true);
         return '';

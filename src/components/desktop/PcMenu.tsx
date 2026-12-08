@@ -158,12 +158,22 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
     // No button twice: Page inbox · Team live · Team ideas sit in MY ROSE SHOP for shop owners, in MY WEBSITE otherwise.
     // The green sync box is gone — "synced N min ago" is the small line of WHAT ROSE KNOWS (SiteSyncLine compact).
     if (showBusiness) {
+      // 🔒 Dec 8 2026 (owner OK, rose_four_free_features_mockup): bars of one kind sit inside one bar, like the shop admin —
+      // MESSAGES (INBOX · PAGE INBOX) and TEAM (LIVE · IDEAS). No bar removed, only grouped.
       const shared: PcNode[] = [
-        // Dec 7 2026 19:47 (owner OK, rose_business_inbox_mockup): one INBOX — business WhatsApp · Page messages · website e-mail
-        ws('biz_inbox', 'INBOX', Inbox, '#0f766e'),
-        ws('page_inbox', 'PAGE INBOX', Inbox, '#db2777'),
-        ws('team', 'TEAM LIVE', Bot, '#7c3aed'),
-        ws('team_ideas', 'TEAM IDEAS', Bot, '#9333ea'),
+        {
+          key: 'grp:messages', title: 'MESSAGES', icon: ic(Inbox), color: '#0f766e', children: [
+            // Dec 7 2026 19:47 (owner OK, rose_business_inbox_mockup): one INBOX — business WhatsApp · Page messages · website e-mail
+            ws('biz_inbox', 'INBOX', Inbox, '#0f766e'),
+            ws('page_inbox', 'PAGE INBOX', Inbox, '#db2777'),
+          ],
+        } as PcNode,
+        {
+          key: 'grp:team', title: 'TEAM', icon: ic(Bot), color: '#7c3aed', children: [
+            ws('team', 'TEAM LIVE', Bot, '#7c3aed'),
+            ws('team_ideas', 'TEAM IDEAS', Bot, '#9333ea'),
+          ],
+        } as PcNode,
       ];
       t.push({
         key: 'biz', title: 'MY ROSE SHOP', icon: ic(Store), color: '#ea580c', children: shopOwner ? [
@@ -175,9 +185,13 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
       });
       t.push({
         key: 'web', title: 'MY WEBSITE', icon: ic(Globe), color: '#2563eb', children: [
-          ws('ext_site', 'CONNECT MY WEBSITE', Globe, '#0d9488'),
-          // Dec 7 2026 08:38 (owner OK, connect_store_admin_bar_mockup): read-only key of the site's admin → orders + customers
-          ws('store_admin', 'CONNECT STORE ADMIN', KeyRound, '#2563eb'),
+          {
+            key: 'web:connect', title: 'CONNECT', icon: ic(Globe), color: '#0d9488', children: [
+              ws('ext_site', 'CONNECT MY WEBSITE', Globe, '#0d9488'),
+              // Dec 7 2026 08:38 (owner OK, connect_store_admin_bar_mockup): read-only key of the site's admin → orders + customers
+              ws('store_admin', 'CONNECT STORE ADMIN', KeyRound, '#2563eb'),
+            ],
+          } as PcNode,
           ...(shopOwner ? [] : [
             {
               key: 'web:info', title: 'WHAT ROSE KNOWS', icon: ic(BookOpen), color: '#7c3aed', children: [

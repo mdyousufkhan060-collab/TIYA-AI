@@ -216,6 +216,8 @@ export const OrderShieldTab: React.FC<{ store: { id: string; name: string } }> =
         chip={<span className={`${chipCls} bg-white/10 text-slate-200`}>{[s.trap !== false, s.speed !== false, (s.one_per_hours ?? 24) > 0, (s.max_per_hour ?? 3) > 0].filter(Boolean).length}</span>}>
         <Toggle off={off} on={s.trap !== false} set={(v) => set('trap', v)} label="Robot trap" sub="A hidden field only robots fill" />
         <Toggle off={off} on={s.speed !== false} set={(v) => set('speed', v)} label="Too-fast form" sub="Filled in under 6 seconds = robot" />
+        {/* Dec 8 2026 (owner OK, rose_four_free_features_mockup): ADDRESS CHECK — no house/road number or landmark → buyer is asked to add it */}
+        <Toggle off={off} on={s.address_check !== false} set={(v) => set('address_check', v)} label="Address check" sub="No house / road number or landmark → buyer is asked to add it" />
         <Num off={off} label="One running order per phone / Gmail" value={s.one_per_hours ?? 24} set={(v) => set('one_per_hours', v)} suffix="hours" />
         <Num off={off} label="Most orders per device / IP in an hour" value={s.max_per_hour ?? 3} set={(v) => set('max_per_hour', v)} />
         {saveBtn}
