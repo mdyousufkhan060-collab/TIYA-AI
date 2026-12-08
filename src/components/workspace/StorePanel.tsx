@@ -1991,13 +1991,43 @@ const AdminFrame: React.FC<{
   // 🔒 Dec 4 2026 12:23 (owner): the shop has only a few bars — they all stand open, one under another, numbered in the
   // order of the work (no bars inside bars); search keeps only the matching ones
   void GROUP_LOOK; void toItem;
-  const navGroups: NavGroup[] = [
-    ...bars.filter((b) => match(b[2])).map((b) => ({ k: b[1], go: b[1], t: nice(b[2]), s: b[5] || undefined, ic: b[3], c: b[4], items: [] })),
-    ...(q.trim() ? [] : [
-      { k: 'askrose', go: 'askrose', t: 'Ask ROSE', s: 'change my website design', ic: '🎨', c: '#059669', items: [] },
-      { k: 'support', go: 'support', t: 'Support', s: 'help · plans', ic: '🎧', c: '#0891b2', items: [] },
-    ]),
+  // Dec 8 2026 11:38 (owner OK, menu_mock): the shop admin bars in GROUPS — a group bar opens its bars right under it,
+  // the SAME size (1.1, 1.2 …), the group bar stays where it is and the rest move down. 01 Products (upload first),
+  // 02 Orders, then the others. A group with one bar the role may open is a plain bar. Search shows matching bars flat.
+  // Same in the demo admin, customers' own admin and the admin inside ROSE (all use this AdminFrame). LOCKED.
+  const SHOP_GROUPS: Array<{ k: string; t: string; s: string; ic: string; c: string; keys: string[] }> = [
+    { k: 'g_products', t: 'Products', s: 'upload · category · offer · review', ic: '📦', c: '#9333ea', keys: ['products', 'categories', 'offers', 'reviews'] },
+    { k: 'g_orders', t: 'Orders', s: 'orders · shield · print · courier', ic: '🧾', c: '#e11d48', keys: ['orders', 'shield', 'print', 'delivery', 'customers', 'payments'] },
+    { k: 'g_messages', t: 'Messages', s: 'live chat · inbox', ic: '💬', c: '#0d9488', keys: ['chat', 'inbox'] },
+    { k: 'g_website', t: 'Website', s: 'design · domain · SEO', ic: '🌐', c: '#c026d3', keys: ['design', 'domain', 'seo'] },
+    { k: 'g_growth', t: 'Reports & visitors', s: 'reports · visitors · pixels', ic: '📈', c: '#d97706', keys: ['reports', 'visitors', 'pixels'] },
+    { k: 'g_rose', t: 'ROSE', s: 'auto-pilot · ask ROSE', ic: '🤖', c: '#059669', keys: ['autopilot', 'askrose'] },
   ];
+  const barOf = (k: string) => bars.find((b) => b[1] === k);
+  const SUB_NAME: Record<string, [string, string]> = { products: ['Add / upload products', 'all products'], orders: ['All orders', 'today · new'] };
+  const extraItems: Record<string, NavItem> = { askrose: { v: 'askrose', ic: '🎨', t: 'Ask ROSE', s: 'change my website design' } };
+  const navGroups: NavGroup[] = (() => {
+    if (q.trim()) {
+      return [
+        ...bars.filter((b) => match(b[2])).map((b) => ({ k: b[1], go: b[1], t: nice(b[2]), s: b[5] || undefined, ic: b[3], c: b[4], items: [] })),
+        ...[['askrose', 'Ask ROSE'], ['support', 'Support']].filter(([, t]) => match(t)).map(([k, t]) => ({ k, go: k, t, ic: k === 'support' ? '🎧' : '🎨', c: k === 'support' ? '#0891b2' : '#059669', items: [] })),
+      ];
+    }
+    const used = new Set<string>();
+    const out: NavGroup[] = [];
+    const dash = barOf('dashboard');
+    if (dash) { used.add('dashboard'); out.push({ k: 'dashboard', go: 'dashboard', t: nice(dash[2]), s: dash[5] || undefined, ic: dash[3], c: dash[4], items: [] }); }
+    for (const g of SHOP_GROUPS) {
+      const items: NavItem[] = g.keys.flatMap((k) => { const b = barOf(k); if (b) { used.add(k); const rn = SUB_NAME[k]; return [{ v: k, ic: b[3], t: rn ? rn[0] : nice(b[2]), s: (rn && rn[1]) || b[5] || undefined }]; } return extraItems[k] ? [extraItems[k]] : []; });
+      if (!items.length) continue;
+      if (items.length === 1) { const i = items[0]; out.push({ k: g.k, go: i.v, t: i.t, s: i.s, ic: i.ic || g.ic, c: g.c, items: [] }); continue; }
+      out.push({ k: g.k, t: g.t, s: g.s, ic: g.ic, c: g.c, items });
+    }
+    // any bar not in a group (staff, plan …) stays a plain bar, then Support last
+    bars.filter((b) => !used.has(b[1])).forEach((b) => out.push({ k: b[1], go: b[1], t: nice(b[2]), s: b[5] || undefined, ic: b[3], c: b[4], items: [] }));
+    out.push({ k: 'support', go: 'support', t: 'Support', s: 'help · plans', ic: '🎧', c: '#0891b2', items: [] });
+    return out;
+  })();
   const grouped = (
     <AdminNav groups={navGroups} active={current === 'home' ? 'dashboard' : current} light={light} onGo={pick} label="" storeKey={`shop:${store.id}`} />
   );
