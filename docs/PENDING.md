@@ -326,3 +326,5 @@ C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO 
 - Dec 7: trial 15 days + token prices done (757c06d). Waiting for Vercel deploy to show the new texts live; then verify all pages changed today.
 
 - Dec 8 live check (demo admin, fashion): 15-day text live; Orders date cards, SELECT ALL, COURIER and PRINT dropdowns OK; Shield, Invoice, Delivery, Live Chat, Inbox, Offers, Reviews, Reports, Design, Visitors, Customers, Auto-pilot open with no errors or broken pictures. Fixed: demo Total Products 0 (fields hidden in a comment), Courier record… spinning forever when the check fails (demo shows a sample, real shops hide the chip), Reports "100% delivered" wording.
+
+- Dec 8 2026 11:07: ROSE.exe 1.7.2.0 SUBMITTED (submission 6, owner YES) — "Update in certification" (1–3 days). After it passes: test numbered marks (set-of-marks clicking).
