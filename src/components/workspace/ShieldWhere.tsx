@@ -131,7 +131,7 @@ export const ShieldWhere: React.FC<{ w: Where; fallbackPlace?: string; box: stri
   return (
     <div className={box} data-testid="shield-where">
       <p className={head}>📍 WHERE IS THIS ORDER COMING FROM{w.order_no ? ` · order #${w.order_no}` : ''}</p>
-      <div className="grid gap-2 lg:grid-cols-[minmax(220px,300px)_1fr]">
+      <div className="grid gap-2 lg:grid-cols-[minmax(220px,300px)_minmax(0,1fr)]">
         {big && mapSrc ? (
           <div className="relative h-[230px] overflow-hidden rounded-lg" data-testid="shield-map-live">
             <iframe title="map" src={mapSrc} className="h-full w-full border-0" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
@@ -147,7 +147,7 @@ export const ShieldWhere: React.FC<{ w: Where; fallbackPlace?: string; box: stri
             {mapSrc && <span className="absolute bottom-1.5 right-1.5 rounded-md bg-[#2563eb] px-2 py-1 text-[11px] font-extrabold text-[#fff] shadow">🗺 TAP TO OPEN MAP</span>}
           </button>
         )}
-        <div>
+        <div className="min-w-0">
           <div className="grid gap-2 sm:grid-cols-2">
             {cells.map(([l, v, s, extra]) => (
               <div key={l} className="rounded-lg border border-white/[0.08] p-2.5">

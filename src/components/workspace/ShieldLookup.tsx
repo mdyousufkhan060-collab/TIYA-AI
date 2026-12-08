@@ -71,14 +71,14 @@ export const ShieldLookup: React.FC<{ storeId: string; onBlock?: (phone: string)
   const pct = rate(allD, allD + allC);
   const [vTag, vColor, vText] = verdict(allD, allD + allC);
   const used = live.filter((x) => x.total > 0).length + ((S?.orders || 0) > 0 ? 1 : 0);
-  const box = 'rounded-xl border border-white/[0.08] bg-[#11151E] p-3';
+  const box = 'min-w-0 max-w-full rounded-xl border border-white/[0.08] bg-[#11151E] p-3';
   const head = 'mb-2 text-[11px] font-bold tracking-wider text-teal-300';
   return (
-    <div className="space-y-2" data-testid="shield-lookup">
+    <div className="min-w-0 max-w-full space-y-2" data-testid="shield-lookup">
       <div className={box}>
         <p className={head}>🛡 CHECK A CUSTOMER · COURIER RECORD</p>
-        <div className="flex gap-2">
-          <input className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-[15px] text-white" placeholder="01XXXXXXXXX" inputMode="numeric"
+        <div className="flex min-w-0 gap-2">
+          <input className="w-full min-w-0 flex-1 rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-[15px] text-white" placeholder="01XXXXXXXXX" inputMode="numeric"
             value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 13))} onKeyDown={(e) => { if (e.key === 'Enter') void check(); }} />
           <button type="button" disabled={busy || phone.length < 11} onClick={() => void check()}
             className="flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-teal-600 px-5 text-[12px] font-extrabold text-[#fff] disabled:opacity-60">
@@ -87,7 +87,7 @@ export const ShieldLookup: React.FC<{ storeId: string; onBlock?: (phone: string)
         </div>
         {r && !r.ok && <p className="mt-2 text-[12px] text-rose-300">{r.message}</p>}
         {r?.ok && (
-          <div className="mt-3 grid gap-3 lg:grid-cols-[190px_1fr]">
+          <div className="mt-3 grid gap-3 lg:grid-cols-[190px_minmax(0,1fr)]">
             <div className="flex flex-col items-center justify-center">
               <div className="is-round grid h-[160px] w-[160px] place-items-center" style={{ borderRadius: '50%', background: allD + allC ? `conic-gradient(#16a34a 0 ${pct}%, #f87171 ${pct}% 100%)` : '#334155' }}>
                 <div className="is-round grid h-[118px] w-[118px] place-items-center bg-[#11151E] text-center" style={{ borderRadius: '50%' }}>

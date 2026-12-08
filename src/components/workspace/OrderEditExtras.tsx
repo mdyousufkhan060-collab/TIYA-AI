@@ -100,7 +100,7 @@ export const CustomerContact: React.FC<{ storeId: string; phone: string }> = ({ 
       <button type="button" disabled={!ok} onClick={() => setOpen((v) => !v)} data-testid="edit-fraud-check" className={`${btn} mt-2 w-full bg-amber-500 text-black disabled:opacity-50`}>
         <ShieldCheck className="h-4 w-4" /> FRAUD CHECK {open ? '▴' : '▾'}
       </button>
-      {open && ok && <div className="mt-2"><ShieldLookup key={ph} storeId={storeId} initialPhone={ph} /></div>}
+      {open && ok && <div className="mt-2 min-w-0 max-w-full overflow-hidden"><ShieldLookup key={ph} storeId={storeId} initialPhone={ph} /></div>}
     </div>
   );
 };
