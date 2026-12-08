@@ -8,6 +8,7 @@
  * Only the signed-in owner's own shop (RLS). Own file; clientApi / usePremiumVoice only pass it on.
  * Dec 7 2026 22:24 (owner OK): risky_ips (IPs with many numbers today) · block_ip (7 days, asks YES first) — ORDER SHIELD 08.
  */
+import { shieldVerdict, type Recent } from './shieldVerdict';
 import { supabase } from './supabase';
 
 export function buildShopTool(): Record<string, unknown> {
@@ -108,9 +109,10 @@ export async function runShopTool(args: any): Promise<Record<string, unknown>> {
       const d = (cOk ? Number(r.courier!.delivered || 0) : 0) + Number(r.network?.delivered || 0) + Number(r.shop?.delivered || 0);
       const c = (cOk ? Number(r.courier!.cancelled || 0) : 0) + Number(r.network?.returned || 0) + Number(r.shop?.returned || 0);
       const pct = d + c ? Math.round((d * 100) / (d + c)) : null;
-      const dt = ((det as { data?: unknown })?.data || {}) as { name?: string; mine?: Array<Record<string, unknown>>; reports?: Array<Record<string, unknown>>; where?: Record<string, unknown> };
+      const dt = ((det as { data?: unknown })?.data || {}) as { name?: string; recent?: Recent; mine?: Array<Record<string, unknown>>; reports?: Array<Record<string, unknown>>; where?: Record<string, unknown> };
       return { ok: true as const, delivered: d, returned: c, success_pct: pct,
-        verdict: pct === null ? 'NEW' : pct >= 80 ? 'SAFE' : pct >= 50 ? 'CAREFUL' : 'RISK',
+        // Dec 8 2026 17:26 (owner OK): same verdict as the screen — a fresh block / reports pull SAFE down (shieldVerdict.ts)
+        ...(() => { const V = shieldVerdict(d, d + c, dt.recent, (dt.reports || []).length, dt.name); return { verdict: V.tag, warnings: [...V.why, ...(V.nameMismatch ? [V.nameMismatch] : [])] }; })(),
         steadfast: cOk ? { total: r.courier!.total, delivered: r.courier!.delivered, cancelled: r.courier!.cancelled } : 'not connected',
         other_couriers: r.couriers || null,
         rose_shops: r.network || null, your_shop: r.shop || null,
@@ -118,7 +120,7 @@ export async function runShopTool(args: any): Promise<Record<string, unknown>> {
         name: dt.name || null, last_order_from: dt.where || null,
         orders_in_your_shop: (dt.mine || []).slice(0, 5), reports: (dt.reports || []).slice(0, 3) };
     };
-    const SAY_CHECK = 'Say in 1–2 short Bengali lines: delivered and returned, success %, and SAFE (পাঠাতে পারেন) / CAREFUL (ফোন করে নিশ্চিত হোন) / RISK (অগ্রিম ছাড়া পাঠাবেন না) / NEW (আগে কোনো রেকর্ড নেই). Mention a block, a report by another shop, or many numbers from the same IP if true. Give more detail (courier-wise, where the order came from, his past orders) only if he asks. Never read the full phone number aloud. He can also see it himself: order EDIT › FRAUD CHECK.';
+    const SAY_CHECK = 'Say in 1–2 short Bengali lines: delivered and returned, success %, and SAFE (পাঠাতে পারেন) / CAREFUL (ফোন করে নিশ্চিত হোন) / RISK (অগ্রিম ছাড়া পাঠাবেন না) / NEW (আগে কোনো রেকর্ড নেই). Always say the warnings if there are any (a block today, reports, a name that does not match). Mention a block, a report by another shop, or many numbers from the same IP if true. Give more detail (courier-wise, where the order came from, his past orders) only if he asks. Never read the full phone number aloud. He can also see it himself: order EDIT › FRAUD CHECK.';
     // Dec 8 2026 12:45 (owner): CHECK A CUSTOMER by voice — the same check as ORDER SHIELD and the order's FRAUD CHECK
     if (act === 'check_customer') {
       let ph = String(args?.phone || '').replace(/\D/g, '').replace(/^88/, '');

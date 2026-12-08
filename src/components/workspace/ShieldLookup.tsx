@@ -8,6 +8,7 @@
  *   4 this buyer in your shop (full) · 5 reports by other shops (shop names hidden)
  * Edge function shield-lookup (counts + courier) and RPC shield_lookup_detail (lists). Same in every admin.
  */
+import { shieldVerdict, type Recent } from '../../lib/shieldVerdict';
 import React, { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -17,7 +18,7 @@ type Part = { orders: number; delivered: number; returned: number; blocked?: boo
 type Res = { ok: boolean; message?: string; phone?: string; shop?: Part; network?: Part; couriers?: Array<{ id: string; total: number; delivered: number; cancelled: number }>; courier?: { source: string; total?: number; delivered?: number; cancelled?: number; failed?: boolean } };
 type Mine = { order_no: number; created_at: string; total: number; payment_method: string; courier: string | null; tracking: string | null; status: string; place: string; products: string | null };
 type Other = { created_at: string; total: number; courier: string | null; status: string; district: string | null };
-type Detail = { ok: boolean; name?: string | null; mine?: Mine[]; others?: Other[]; reports?: Array<{ reason: string; created_at: string }>; where?: Where | null };
+type Detail = { ok: boolean; name?: string | null; recent?: Recent; mine?: Mine[]; others?: Other[]; reports?: Array<{ reason: string; created_at: string }>; where?: Where | null };
 
 const COLORS: Record<string, string> = { steadfast: '#16a34a', pathao: '#e11d48', redx: '#dc2626', paperfly: '#2563eb', ecourier: '#6d28d9', carrybee: '#f59e0b', rose: '#ec4899' };
 const NAMES: Record<string, string> = { steadfast: 'Steadfast', pathao: 'Pathao', redx: 'RedX', paperfly: 'Paperfly', ecourier: 'eCourier', carrybee: 'Carrybee', rose: 'ROSE shops' };
@@ -26,6 +27,7 @@ const verdict = (d: number, n: number): [string, string, string] => (n < 1 ? ['N
   : rate(d, n) >= 80 ? ['SAFE', '#16a34a', 'এই কাস্টমার বেশিরভাগ পার্সেল নিয়েছেন — অর্ডার পাঠাতে পারেন।']
     : rate(d, n) >= 50 ? ['CAREFUL', '#d97706', 'মাঝামাঝি রেকর্ড — পাঠানোর আগে ফোন করে নিশ্চিত হোন।']
       : ['RISK', '#dc2626', 'অনেক পার্সেল ফেরত দিয়েছেন — অগ্রিম ছাড়া পাঠাবেন না।']);
+void verdict; // kept for reference; the live verdict is src/lib/shieldVerdict.ts
 const pc = (p: number) => (p >= 80 ? '#16a34a' : p >= 50 ? '#d97706' : '#dc2626');
 const dt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 const tk = (n: number) => `${Math.round(Number(n) || 0).toLocaleString('en-IN')} Tk`;
@@ -69,7 +71,9 @@ export const ShieldLookup: React.FC<{ storeId: string; onBlock?: (phone: string)
   const S = r?.shop;
   const allT = T.t + (S?.orders || 0); const allD = T.d + (S?.delivered || 0); const allC = T.c + (S?.returned || 0);
   const pct = rate(allD, allD + allC);
-  const [vTag, vColor, vText] = verdict(allD, allD + allC);
+  // Dec 8 2026 17:26 (owner OK): never SAFE next to a fresh block / reports (src/lib/shieldVerdict.ts)
+  const V = shieldVerdict(allD, allD + allC, d?.recent, d?.reports?.length || 0, d?.name);
+  const [vTag, vColor, vText] = [V.tag, V.color, V.text];
   const used = live.filter((x) => x.total > 0).length + ((S?.orders || 0) > 0 ? 1 : 0);
   const box = 'min-w-0 max-w-full rounded-xl border border-white/[0.08] bg-[#11151E] p-3';
   const head = 'mb-2 text-[11px] font-bold tracking-wider text-teal-300';
@@ -104,6 +108,9 @@ export const ShieldLookup: React.FC<{ storeId: string; onBlock?: (phone: string)
                 ))}
               </div>
               <p className="mt-2 rounded-lg border px-3 py-2 text-[13px] font-bold" style={{ borderColor: `${vColor}66`, background: `${vColor}14`, color: vColor }}>{vText} <span className="text-[10.5px] font-semibold opacity-80">(৮০%+ = SAFE · ৫০–৮০% = সাবধান · ৫০%-এর নিচে = RISK)</span></p>
+              {(V.why.length > 0 || V.nameMismatch) && (
+                <p className="mt-1.5 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-[12px] font-bold text-rose-300" data-testid="shield-why">⚠ {[...V.why, ...(V.nameMismatch ? [V.nameMismatch] : [])].join(' · ')}</p>
+              )}
               {ok && (
                 <div className="mt-2 flex flex-wrap gap-1.5" data-testid="shield-lookup-actions">
                   <a href={`https://wa.me/88${ph}`} target="_blank" rel="noreferrer" className="rounded-md bg-green-600 px-3 py-1.5 text-[11px] font-extrabold text-[#fff]">💬 WhatsApp</a>
