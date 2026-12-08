@@ -10,6 +10,7 @@ import { AppWindow, Camera, ClipboardCopy, Folder, Keyboard, ListChecks, MousePo
 import { supabase } from '../../lib/supabase';
 import { type PcCmd } from './pcCommands';
 import { PcControlBars } from './PcControlBars';
+import { PcJobSteps } from './PcJobSteps';
 
 type Device = { id: string; name: string | null; os: string | null; paired: boolean; status: string; last_seen: string | null; pair_code: string | null; pair_code_expires: string | null };
 type Cmd = { id: string; type: string; status: string; result_text: string | null; created_at: string };
@@ -122,6 +123,8 @@ export const PcControlPage: React.FC<{ userId: string; embedded?: boolean; part?
             <button type="button" onClick={() => { window.dispatchEvent(new Event('rose-pc-stop')); setNote('থামাতে বলেছি — পরের ধাপের আগে ROSE থেমে যাবে।'); }} className="rounded-full bg-red-600 px-4 py-1.5 text-[13px] font-bold hover:bg-red-700" data-testid="pc-stop">■ STOP</button>
           </div>
           {note && <p className="mt-2 text-[13px] text-pink-100">{note}</p>}
+          {/* Dec 8 2026 (owner OK): the job ROSE is doing now as a ✓ checklist (PcJobSteps.tsx) */}
+          <PcJobSteps cmds={cmds} />
           <div className="mt-2 space-y-1.5">
             {cmds.length === 0 && <p className="text-[13px] text-slate-400">এখনো কোনো কাজ নেই।</p>}
             {cmds.map((c) => (

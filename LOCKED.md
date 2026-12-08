@@ -824,3 +824,6 @@ Each feature lives in its own file, so changing one never breaks another.
 ## MORNING REPORT (Dec 8 2026, owner OK rose_four_free_features_mockup) — LOCKED
 - Shop admin › 07 ROSE › CONNECTIONS › MORNING REPORT (store_autopilot.morning_on / morning_time). Same in demo, shop and ROSE admin (one AutoPilot.tsx).
 - src/lib/morningReport.ts: once a Dhaka day, the first time ROSE is open after the time, sends ROSE the review words (dailyReview.ts answers).
+
+## PC › LIVE WORK › THIS JOB checklist (Dec 8 2026, owner OK) — LOCKED
+- PcJobSteps.tsx: the steps of the current job (sent <2 min apart, last 30 min) as ✓ / ⏳ / ✕ with Bangla names and done/total.
