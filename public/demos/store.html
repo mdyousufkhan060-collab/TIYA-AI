@@ -161,7 +161,7 @@
   .look2 .rate2 small { color: #6b7280; letter-spacing: 0; margin-left: 3px; }
   .look2 .card .price b { color: var(--c); font-size: 18px; }
   .look2 .btn2 { border-radius: 0; text-transform: uppercase; letter-spacing: .08em; font-weight: 800; height: 42px; }
-  .look2 .trust2 { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #e5e7eb; margin: 22px -12px 0; background: #fff; }
+  .look2 .trust2 { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #e5e7eb; margin: 22px 0 0; background: #fff; }
   .look2 .trust2 div { display: flex; align-items: center; gap: 12px; padding: 14px; border-bottom: 1px solid #e5e7eb; }
   .look2 .trust2 div:nth-child(odd) { border-right: 1px solid #e5e7eb; }
   .look2 .trust2 i { font-style: normal; width: 40px; height: 40px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 12%, #fff); font-size: 20px; flex: none; }
@@ -591,7 +591,7 @@
   .payrow .paylogos img { height: 18px; width: auto; display: block; }
   @media (max-width: 760px) { .payrow { gap: 6px; } .payrow .pl { font-size: 10px; } .payrow .paylogos { gap: 3px; } .payrow .paylogos span { height: 21px; padding: 2px 4px; border-radius: 5px; } .payrow .paylogos img { height: 13px; } }
   /* phone fit (Nov 27): the page never slides sideways or zooms; only the product photo zooms */
-  html, body { overflow-x: hidden; max-width: 100%; }
+  html, body { overflow-x: hidden; overflow-x: clip; max-width: 100%; }
   body { touch-action: pan-x pan-y; }
   .pd { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .pd > *, .gal { min-width: 0; }
