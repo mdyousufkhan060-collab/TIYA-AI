@@ -43,6 +43,14 @@
       "destination": "/demos/index.html"
     },
     {
+      "source": "/mall",
+      "destination": "/mall/index.html"
+    },
+    {
+      "source": "/mall/",
+      "destination": "/mall/index.html"
+    },
+    {
       "source": "/shop/:slug",
       "destination": "/api/shop?slug=:slug"
     },

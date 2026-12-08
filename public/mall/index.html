@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<!-- LOCKED (owner MD YOUSUF KHAN OK, Dec 8 2026 17:53, mockups my_rose_mall_demo_page + my_rose_mall_shop_card_buttons):
+     MY ROSE MALL — one link (myrosebd.com/mall) with every ROSE demo shop:
+     banner that changes every 3 s · each shop with its demo products (tap = the product page inside that demo shop)
+     · VIEW SHOP (live demo shop) · VIEW ADMIN (demo admin, nothing saved) · I WANT THIS SHOP (/start?d=…, Gmail or FAST START)
+     · sticky FAST START + PURCHASE · plans with live prices (store_plan_totals) · TERMS & CONDITIONS (the same text as /start).
+     Data: /demos/stores.js (the 13 demo shops). Own file; nothing else changes. -->
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>MY ROSE MALL · সব ডেমো দোকান এক জায়গায়</title>
+<meta name="description" content="ROSE দিয়ে বানানো সব ডেমো অনলাইন দোকান এক জায়গায়: দোকান, প্রোডাক্ট আর অ্যাডমিন প্যানেল ঘুরে দেখুন, পছন্দ হলে নিজের দোকান খুলুন।" />
+<meta property="og:title" content="MY ROSE MALL · সব ডেমো দোকান এক জায়গায়" />
+<meta property="og:description" content="দোকান, প্রোডাক্ট আর অ্যাডমিন প্যানেল ঘুরে দেখুন — পছন্দ হলে ১৫ দিন ফ্রি।" />
+<meta name="theme-color" content="#6d0f3f" />
+<link rel="icon" href="/icons/icon-192.png" />
+<style>
+  :root { --m: #6d0f3f; --p: #e5337f; --pl: #fbd3e3; --bg: #fdf2f7; --line: #f3b8cf; --ink: #3b0a24; --mut: #6b4a5c; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: "Hind Siliguri", "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif; background: var(--bg); color: var(--ink); overflow-x: hidden; padding-bottom: 76px; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; cursor: pointer; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 14px; }
+  header { position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; gap: 10px; height: 56px; }
+  .menu { width: 36px; height: 36px; border: 0; background: none; font-size: 22px; color: var(--m); }
+  .logo { width: 34px; height: 34px; border-radius: 50%; }
+  .brand { font-weight: 800; color: var(--m); font-size: 17px; letter-spacing: .02em; flex: 1; }
+  .brand small { display: block; font-size: 11px; font-weight: 600; color: var(--p); letter-spacing: 0; }
+  .hdr-btn { border: 1.5px solid var(--m); color: var(--m); background: #fff; border-radius: 20px; padding: 6px 12px; font-size: 12.5px; font-weight: 800; }
+  .drawer { display: none; background: #fff; border-bottom: 1px solid var(--line); }
+  .drawer.on { display: block; }
+  .drawer a { display: block; padding: 12px 18px; font-weight: 700; color: var(--m); border-top: 1px solid #fae1ec; }
+
+  /* banner */
+  .ban { position: relative; margin: 14px 0 6px; border-radius: 18px; overflow: hidden; height: 210px; background: #3b0a24; }
+  .slide { position: absolute; inset: 0; opacity: 0; transition: opacity .6s; display: flex; align-items: flex-end; background-size: cover; background-position: center; }
+  .slide.on { opacity: 1; }
+  .slide::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(40,4,22,.85) 0%, rgba(40,4,22,.15) 70%); }
+  .slide .t { position: relative; z-index: 1; padding: 16px; color: #fff; width: 100%; display: flex; align-items: flex-end; gap: 12px; }
+  .slide .lg { width: 52px; height: 52px; border-radius: 14px; background: #fff; display: grid; place-items: center; font-size: 28px; flex-shrink: 0; }
+  .slide b { display: block; font-size: 22px; line-height: 1.15; }
+  .slide span { font-size: 13px; color: #fbd3e3; }
+  .slide .go { margin-left: auto; background: var(--p); color: #fff; border-radius: 20px; padding: 7px 12px; font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+  .dots { display: flex; justify-content: center; gap: 5px; margin: 6px 0 2px; }
+  .dots i { width: 7px; height: 7px; border-radius: 4px; background: var(--line); transition: width .3s; cursor: pointer; }
+  .dots i.on { width: 18px; background: var(--p); }
+  .lead { text-align: center; color: var(--mut); font-size: 14px; margin: 6px 0 14px; }
+
+  /* shops */
+  h2 { color: var(--m); font-size: 20px; margin: 18px 2px 10px; }
+  .shops { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 760px) { .shops { grid-template-columns: 1fr 1fr; } .ban { height: 300px; } }
+  @media (min-width: 1100px) { .shops { grid-template-columns: 1fr 1fr 1fr; } }
+  .shop { background: #fff; border: 1.5px solid var(--line); border-radius: 16px; padding: 12px; min-width: 0; }
+  .sh { display: flex; align-items: center; gap: 10px; }
+  .sh .lg { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 24px; flex-shrink: 0; }
+  .sh b { display: block; font-size: 16px; }
+  .sh small { color: var(--mut); font-size: 12.5px; }
+  .row { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 10px 0 4px; -webkit-overflow-scrolling: touch; }
+  .row::-webkit-scrollbar { height: 4px; } .row::-webkit-scrollbar-thumb { background: var(--line); border-radius: 2px; }
+  .pr { flex: 0 0 128px; scroll-snap-align: start; border: 1px solid #f6d3e1; border-radius: 12px; overflow: hidden; background: #fff; }
+  .pr .im { height: 104px; background: #fde8f0 center/cover no-repeat; display: grid; place-items: center; font-size: 34px; }
+  .pr p { margin: 6px 8px 0; font-size: 12.5px; line-height: 1.3; height: 33px; overflow: hidden; }
+  .pr .pp { white-space: nowrap; overflow: hidden; margin: 2px 8px 8px; font-weight: 800; color: var(--p); font-size: 13px; }
+  .pr .pp s { color: #b08a9c; font-weight: 500; font-size: 11px; margin-left: 4px; }
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .b { border: 1.5px solid var(--m); color: var(--m); background: #fff6f9; border-radius: 10px; padding: 9px 6px; font-weight: 800; font-size: 12.5px; text-align: center; }
+  .b.main { grid-column: 1 / -1; background: var(--p); border-color: var(--p); color: #fff; }
+
+  /* purchase */
+  .card { background: #fff; border: 1.5px solid var(--line); border-radius: 16px; padding: 14px; margin-top: 14px; }
+  .card h3 { margin: 0 0 8px; color: var(--m); font-size: 17px; }
+  .f { display: grid; gap: 8px; }
+  .f input { width: 100%; height: 42px; border: 1.5px solid var(--line); border-radius: 10px; padding: 0 12px; font: inherit; font-size: 14px; background: #fffafc; color: var(--ink); }
+  .f input:focus { outline: none; border-color: var(--p); }
+  .plans { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  @media (min-width: 760px) { .plans { grid-template-columns: 1fr 1fr; } .f { grid-template-columns: 1fr 1fr; } }
+  .plan { border: 1.5px solid var(--line); border-radius: 14px; padding: 12px; cursor: pointer; background: #fffafc; }
+  .plan.on { border: 2.5px solid var(--p); background: #fff; }
+  .plan b { color: var(--m); font-size: 15px; }
+  .plan .tag { float: right; background: #fde8f0; color: var(--m); font-size: 11px; font-weight: 800; border-radius: 20px; padding: 2px 8px; }
+  .plan p { margin: 4px 0 0; color: var(--mut); font-size: 12.5px; line-height: 1.5; }
+  .months { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+  .months button { border: 1.5px solid var(--line); background: #fff; border-radius: 20px; padding: 6px 12px; font-size: 13px; font-weight: 700; color: var(--m); }
+  .months button.on { background: var(--p); border-color: var(--p); color: #fff; }
+  .months button small { font-weight: 600; opacity: .85; }
+  .total { display: flex; justify-content: space-between; align-items: baseline; margin: 10px 0 2px; }
+  .total b { font-size: 26px; color: var(--m); }
+  .note { color: var(--mut); font-size: 12.5px; margin: 0 0 10px; }
+  .cta { display: block; width: 100%; border: 0; border-radius: 12px; padding: 13px; background: var(--p); color: #fff; font-weight: 800; font-size: 15px; text-align: center; }
+  .terms-b { display: block; width: 100%; margin-top: 8px; border: 1.5px solid var(--m); background: #fff6f9; color: var(--m); border-radius: 12px; padding: 10px; font-weight: 800; font-size: 13.5px; }
+  .terms { display: none; margin: 8px 0 0; padding-left: 18px; color: var(--mut); font-size: 13px; line-height: 1.6; }
+  .terms.on { display: block; }
+  footer { text-align: center; color: var(--mut); font-size: 12.5px; padding: 22px 0 8px; }
+  footer b { color: var(--m); }
+
+  /* sticky bar */
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: #fff; border-top: 1px solid var(--line); padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); }
+  .bar .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0; max-width: 560px; }
+  .bar a, .bar button { border-radius: 12px; padding: 12px 8px; font-weight: 800; font-size: 14px; text-align: center; border: 1.5px solid var(--m); }
+  .bar .fast { background: #fff6f9; color: var(--m); }
+  .bar .buy { background: var(--p); border-color: var(--p); color: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <button class="menu" aria-label="Menu" id="mBtn">☰</button>
+    <img class="logo" src="/icons/icon-192.png" alt="ROSE" />
+    <div class="brand">MY ROSE MALL<small>myrosebd.com</small></div>
+    <a class="hdr-btn" href="#buy">PLANS</a>
+  </div>
+  <nav class="drawer" id="drawer">
+    <a href="#shops">ALL DEMO SHOPS</a>
+    <a href="#buy">PLANS & PURCHASE</a>
+    <a href="/demos">DEMO DESIGNS</a>
+    <a href="/">MYROSEBD.COM</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="ban" id="ban"></div>
+  <div class="dots" id="dots"></div>
+  <p class="lead">ROSE দিয়ে বানানো সব দোকান এক জায়গায় — দোকান, প্রোডাক্ট আর অ্যাডমিন প্যানেল ঘুরে দেখুন। পছন্দ হলে এখনই নিজের দোকান খুলুন, ১৫ দিন ফ্রি।</p>
+
+  <h2 id="shops">সব ডেমো দোকান</h2>
+  <div class="shops" id="list"></div>
+
+  <section class="card" id="buy">
+    <h3>আপনার তথ্য</h3>
+    <div class="f">
+      <input id="nm" placeholder="আপনার নাম" autocomplete="name" />
+      <input id="ph" placeholder="মোবাইল নম্বর" inputmode="tel" autocomplete="tel" />
+      <input id="gm" placeholder="জিমেইল" type="email" autocomplete="email" />
+      <input id="ad" placeholder="ঠিকানা: বাড়ি, রোড, থানা, জেলা" autocomplete="street-address" />
+    </div>
+    <h3 style="margin-top:14px">প্ল্যান বেছে নিন</h3>
+    <div class="plans">
+      <div class="plan on" data-tier="starter"><span class="tag">জনপ্রিয়</span><b>PERSONAL · STUDENT</b><p>১টা দোকান · আনলিমিটেড প্রোডাক্ট · ৩ জন স্টাফ · নিজের ডোমেইন · ১০ GB ছবি</p></div>
+      <div class="plan" data-tier="business"><b>BUSINESS PREMIUM</b><p>৩টা দোকান · ১০ জন স্টাফ · ডিজাইন বদলানো যায় · ROSE অটো-পাইলট · ২৫ GB ছবি</p></div>
+    </div>
+    <div class="months" id="months"></div>
+    <div class="total"><span style="color:var(--mut)">মোট</span><b id="price">—</b></div>
+    <p class="note">প্রথম ১৫ দিন সম্পূর্ণ ফ্রি। প্ল্যান কেনার দিন থেকে শুরু হয়।</p>
+    <a class="cta" id="start" href="/start">START 15-DAY FREE TRIAL</a>
+    <button class="terms-b" id="tBtn" type="button">TERMS & CONDITIONS ▾</button>
+    <ol class="terms" id="terms"></ol>
+  </section>
+
+  <footer><b>MY ROSE BD</b> · Made in Bangladesh · <a href="https://wa.me/8801719188777">WhatsApp 01719188777</a> · info@myrosebd.com</footer>
+</main>
+
+<div class="bar"><div class="wrap">
+  <a class="fast" href="/start">⚡ FAST START</a>
+  <a class="buy" href="#buy">🛒 PURCHASE</a>
+</div></div>
+
+<script src="/demos/stores.js"></script>
+<script>
+(function () {
+  var SB_URL = 'https://ukgwipazzjstjkdfaozg.supabase.co', SB_KEY = 'sb_publishable_CRMgURG899vqIqUIsADWgw_p90ZliES';
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var tk = function (n) { return Math.round(Number(n) || 0).toLocaleString('en-IN') + ' Tk'; };
+  var img = function (id, w) { return id ? (window.ROSE_IMG ? window.ROSE_IMG(id, w) : id) : ''; };
+  var S = window.ROSE_STORES || {};
+  var keys = Object.keys(S);
+
+  document.getElementById('mBtn').onclick = function () { document.getElementById('drawer').classList.toggle('on'); };
+  document.querySelectorAll('#drawer a').forEach(function (a) { a.onclick = function () { document.getElementById('drawer').classList.remove('on'); }; });
+
+  // banner: one slide per demo shop, changes every 3 seconds
+  var ban = document.getElementById('ban'), dots = document.getElementById('dots');
+  keys.forEach(function (k, i) {
+    var s = S[k], b = (s.banners || [])[0] || {}, pic = b.img || ((s.products || [])[0] || [])[6] || '';
+    var d = document.createElement('a');
+    d.className = 'slide' + (i === 0 ? ' on' : '');
+    d.href = '/demos/store.html?s=' + encodeURIComponent(k);
+    if (pic) d.style.backgroundImage = 'url(' + img(pic, 900) + ')';
+    else d.style.background = s.color || '#6d0f3f';
+    d.innerHTML = '<div class="t"><div class="lg">' + esc(s.logo || '🛍️') + '</div><div><b>' + esc(s.name) + '</b><span>' + esc(s.type || '') + ' · ' + esc(s.tagline || '') + '</span></div><span class="go">VIEW SHOP ›</span></div>';
+    ban.appendChild(d);
+    var dot = document.createElement('i');
+    if (i === 0) dot.className = 'on';
+    dot.onclick = function () { go(i); restart(); };
+    dots.appendChild(dot);
+  });
+  var cur = 0, timer = null;
+  function go(n) {
+    var sl = ban.children, dt = dots.children;
+    if (!sl.length) return;
+    sl[cur].classList.remove('on'); dt[cur].classList.remove('on');
+    cur = (n + sl.length) % sl.length;
+    sl[cur].classList.add('on'); dt[cur].classList.add('on');
+  }
+  function restart() { clearInterval(timer); timer = setInterval(function () { go(cur + 1); }, 3000); }
+  restart();
+  var tx = 0;
+  ban.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  ban.addEventListener('touchend', function (e) { var dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 40) { go(cur + (dx < 0 ? 1 : -1)); restart(); } });
+
+  // every demo shop with its demo products
+  var list = document.getElementById('list');
+  keys.forEach(function (k) {
+    var s = S[k], q = encodeURIComponent(k);
+    var prods = (s.products || []).slice(0, 8).map(function (p, i) {
+      var pic = p[6] ? img(p[6], 300) : '';
+      return '<a class="pr" href="/demos/store.html?s=' + q + '#/p/' + i + '"><div class="im"' + (pic ? ' style="background-image:url(' + esc(pic) + ')"' : '') + '>' + (pic ? '' : esc(p[2] || '📦')) + '</div>' +
+        '<p>' + esc(p[0]) + '</p><div class="pp">' + tk(p[3]) + (p[4] && Number(p[4]) > Number(p[3]) ? '<s>' + tk(p[4]) + '</s>' : '') + '</div></a>';
+    }).join('');
+    var c = document.createElement('div');
+    c.className = 'shop';
+    c.innerHTML = '<div class="sh"><div class="lg" style="background:' + esc(s.color || '#6d0f3f') + '22">' + esc(s.logo || '🛍️') + '</div><div style="min-width:0"><b>' + esc(s.name) + '</b><small>' + esc(s.type || '') + ' · ' + esc(s.tagline || '') + '</small></div></div>' +
+      '<div class="row">' + prods + '</div>' +
+      '<div class="btns"><a class="b" href="/demos/store.html?s=' + q + '">🏪 VIEW SHOP</a><a class="b" href="/demo-admin?s=' + q + '">🧭 VIEW ADMIN</a>' +
+      '<a class="b main" href="/start?d=' + q + '">I WANT THIS SHOP ›</a></div>';
+    list.appendChild(c);
+  });
+
+  // plans: live prices from the database, the built-in ones if it can't be reached
+  var T = { starter: { 1: 1500, 3: 4000, 6: 5500, 9: 8000, 12: 10500 }, business: { 1: 3000, 3: 5500, 6: 7000, 9: 9500, 12: 12000 } };
+  var OFF = { 1: 0, 3: 11, 6: 39, 9: 41, 12: 42 };
+  var tier = 'starter', months = 12;
+  var mBox = document.getElementById('months'), price = document.getElementById('price'), start = document.getElementById('start');
+  function draw() {
+    mBox.innerHTML = '';
+    [1, 3, 6, 9, 12].forEach(function (m) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = m === months ? 'on' : '';
+      b.innerHTML = m + ' মাস' + (OFF[m] ? ' <small>−' + OFF[m] + '%</small>' : '');
+      b.onclick = function () { months = m; draw(); };
+      mBox.appendChild(b);
+    });
+    price.textContent = tk((T[tier] || {})[months]);
+  }
+  document.querySelectorAll('.plan').forEach(function (p) {
+    p.onclick = function () { document.querySelectorAll('.plan').forEach(function (x) { x.classList.remove('on'); }); p.classList.add('on'); tier = p.getAttribute('data-tier'); draw(); };
+  });
+  draw();
+  fetch(SB_URL + '/rest/v1/store_plan_totals?select=plan,months,price', { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } })
+    .then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (rows) { (rows || []).forEach(function (r) { if (T[r.plan] && Number(r.price) > 0) T[r.plan][r.months] = Number(r.price); }); draw(); })
+    .catch(function () {});
+
+  // START: keep the chosen plan and the details for /start (it reads rose_start_plan; Gmail sign-in fills the Gmail)
+  start.onclick = function () {
+    try {
+      sessionStorage.setItem('rose_start_plan', JSON.stringify({ choice: 'trial', tier: tier, months: months }));
+      sessionStorage.setItem('rose_mall_details', JSON.stringify({ name: document.getElementById('nm').value.trim(), phone: document.getElementById('ph').value.trim(), gmail: document.getElementById('gm').value.trim(), address: document.getElementById('ad').value.trim() }));
+    } catch (e) {}
+  };
+
+  // terms: the same conditions as /start and PLAN & PAYMENT
+  var TERMS = [
+    '১৫ দিন সম্পূর্ণ ফ্রি ট্রায়াল। প্ল্যান কিনলে সেটা কেনার দিন থেকে শুরু হয় (ট্রায়ালের বাকি দিন যোগ হয় না)।',
+    '12-month plan: 42% off, plus your own domain FREE for 1 year in any name you choose (.com worth 1,800 Tk) and hosting free for 1 year: about 47% total saving. Tell us the name, or we buy it for you.',
+    '1, 3, 6 and 9-month plans: hosting is free for up to 1 year, no hosting charge. Your own domain is paid separately, once, at the domain price (.com 1,800 Tk · .com.bd 1,500 Tk · .bd 2,200 Tk) and is registered in your name. The free address yourshop.myrosebd.com is always included.',
+    'Renewal: the plan price stays the same. It does not go up because of hosting.',
+    'Lifetime free service: fixes and small changes are free for life. A big change or a new design is charged separately.',
+    'After 1 year: every website pays the yearly domain and hosting fee.',
+    'ডেমো দোকানের প্রোডাক্ট নমুনা — আপনার দোকানে আপনি নিজের প্রোডাক্ট দেবেন।',
+  ];
+  document.getElementById('terms').innerHTML = TERMS.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+  document.getElementById('tBtn').onclick = function () {
+    var t = document.getElementById('terms'); t.classList.toggle('on');
+    this.textContent = t.classList.contains('on') ? 'TERMS & CONDITIONS ▴' : 'TERMS & CONDITIONS ▾';
+  };
+})();
+</script>
+</body>
+</html>
