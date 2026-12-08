@@ -14,11 +14,11 @@ export function buildShopTool(): Record<string, unknown> {
   return {
     name: 'shop_control',
     description:
-      'The owner\'s own shop WEBSITE (myrosebd.com shop): read its numbers and run it. Use when he asks about his shop/website sales, orders, customers, stock ("আজ কত বিক্রি হলো", "নতুন অর্ডার কয়টা", "স্টক কত"), or asks to confirm/ship/cancel an order, change a product price or stock, or turn the website on/off, or block an IP that sent orders from many numbers ("IP ব্লক করো" after ROSE warned him: call risky_ips, then block_ip), or check a customer before sending ("এই নাম্বারটা চেক করো", "১০৪৮ অর্ডারের কাস্টমার ভালো কিনা দেখো": check_customer). For ANY change: first tell him exactly what will change and ask; call with confirmed=true only after he clearly says yes.',
+      'The owner\'s own shop WEBSITE (myrosebd.com shop): read its numbers and run it. Use when he asks about his shop/website sales, orders, customers, stock ("আজ কত বিক্রি হলো", "নতুন অর্ডার কয়টা", "স্টক কত"), or asks to confirm/ship/cancel an order, change a product price or stock, or turn the website on/off, or block an IP that sent orders from many numbers ("IP ব্লক করো" after ROSE warned him: call risky_ips, then block_ip), or check a customer before sending ("এই নাম্বারটা চেক করো", "১০৪৮ অর্ডারের কাস্টমার ভালো কিনা দেখো": check_customer), or send ONE website order to the courier ("১০৪৮ কুরিয়ারে পাঠাও": send_courier — first call without confirmed, say the check + district/thana and ask; after he says yes call again with confirmed=true; then read the customer message it returns and ask before sending it with trigger_phone_action whatsapp_message / messenger_message). For ANY change: first tell him exactly what will change and ask; call with confirmed=true only after he clearly says yes.',
     parameters: {
       type: 'OBJECT',
       properties: {
-        action: { type: 'STRING', description: 'summary, products (count, out of stock, best sellers), list_orders, set_order_status, set_price, set_stock, publish, risky_ips, block_ip or check_customer (courier record of a phone number, or of an order\'s number)' },
+        action: { type: 'STRING', description: 'summary, products (count, out of stock, best sellers), list_orders, set_order_status, set_price, set_stock, publish, risky_ips, block_ip check_customer (courier record of a phone number, or of an order\'s number) or send_courier (book ONE website order with the shop\'s courier: ROSE checks the buyer and finds district + thana from the address first)' },
         days: { type: 'NUMBER', description: 'For summary: 1 (today), 7, 30 or 90. Default 1' },
         status: { type: 'STRING', description: 'For list_orders: new, confirmed, packed, shipped, delivered, cancelled, returned, pending (= not delivered yet) or all. For set_order_status: the new status' },
         order_no: { type: 'NUMBER', description: 'For set_order_status: the order number, e.g. 1045. Use 0 with status confirmed to confirm ALL new orders' },
@@ -129,6 +129,38 @@ export async function runShopTool(args: any): Promise<Record<string, unknown>> {
       if (!/^01[3-9]\d{8}$/.test(ph)) return { ok: false, instruction: 'Ask him for the 11-digit number or the order number.' };
       const res = await checkPhone(ph);
       return res.ok ? { ...res, instruction: SAY_CHECK } : res;
+    }
+    // Dec 8 2026 14:10 (owner): send ONE website order to the courier. Before asking YES, ROSE checks the buyer and finds the
+    // district + thana from the full address (RPC bd_guess_place). After booking it gives a customer message with the
+    // tracking code; ROSE reads it to the owner and sends it on WhatsApp / Messenger only after his YES.
+    if (act === 'send_courier') {
+      const no = Number(args?.order_no) || 0;
+      if (!no) return { ok: false, instruction: 'Ask which order number to send.' };
+      const { data: o } = await supabase.from('store_orders').select('id,order_no,customer_name,phone,address,district,upazila,tracking,courier,status,total').eq('store_id', shop.id).eq('order_no', no).maybeSingle();
+      const ord = o as { id: string; order_no: number; customer_name: string; phone: string; address: string | null; district: string | null; upazila: string | null; tracking: string | null; courier: string | null; status: string; total: number } | null;
+      if (!ord) return { ok: false, instruction: `Say order #${no} was not found in his shop.` };
+      if (ord.tracking) return { ok: false, instruction: `Say order #${no} is already with ${ord.courier || 'the courier'} (tracking ${ord.tracking}).` };
+      if (['cancelled', 'returned', 'delivered'].includes(ord.status)) return { ok: false, instruction: `Say order #${no} is ${ord.status}, so it cannot be sent.` };
+      let district = ord.district || '', upazila = ord.upazila || '', found = false;
+      if (!district && ord.address) {
+        const { data: g } = await supabase.rpc('bd_guess_place', { p_address: ord.address });
+        const gg = (g || {}) as { district?: string | null; upazila?: string | null };
+        if (gg.district) { district = gg.district; upazila = gg.upazila || ''; found = true; }
+      }
+      const ph = String(ord.phone || '').replace(/\D/g, '').replace(/^88/, '');
+      if (args?.confirmed !== true) {
+        const chk = /^01[3-9]\d{8}$/.test(ph) ? await checkPhone(ph).catch(() => null) : null;
+        const place = district ? `${upazila ? upazila + ', ' : ''}${district}` : 'জেলা/থানা বোঝা যায়নি';
+        return { ok: false, needs_yes: true, order_no: no, customer: ord.customer_name, district: district || null, upazila: upazila || null, place_found_by_rose: found, customer_check: chk && chk.ok ? chk : null,
+          instruction: `Nothing sent yet. In 1–2 short Bengali lines tell him: the buyer's check (${SAY_CHECK}) and the place (${place}${found ? ', ঠিকানা থেকে ROSE খুঁজে পেয়েছে' : ''}${upazila ? '' : '; থানা পরিষ্কার নয় — চাইলে কাস্টমারকে ফোন করে জেনে নিন'}). Then ask: "#${no} (${ord.customer_name}) Steadfast-এ পাঠাবো?" Call again with confirmed=true only if he clearly says yes.` };
+      }
+      if (found) await supabase.from('store_orders').update({ district, upazila: upazila || null, place_auto: upazila ? 'sure' : 'district' }).eq('id', ord.id);
+      const { data: b, error } = await supabase.functions.invoke('store-courier', { body: { order_id: ord.id, courier: 'steadfast' } });
+      const res = (b || {}) as { ok?: boolean; tracking?: string; error?: string; cod?: number };
+      if (error || !res.ok || !res.tracking) return { ok: false, instruction: `Say it could not be sent: ${res.error || error?.message || 'the courier did not accept it'}.` };
+      const msg = `আসসালামু আলাইকুম ${ord.customer_name}, ${shop.name}-এ আপনার অর্ডার #${no} Steadfast কুরিয়ারে পাঠানো হয়েছে। ট্র্যাকিং কোড: ${res.tracking}। পার্সেল এলে ${res.cod ? `${res.cod} টাকা দিয়ে ` : ''}বুঝে নেবেন। ধন্যবাদ।`;
+      return { ok: true, done: `order #${no} sent to Steadfast`, tracking: res.tracking, customer_phone: ph, customer_message: msg,
+        instruction: `Say in one Bengali line that #${no} went to Steadfast with tracking ${res.tracking}. Then read him this customer message exactly: "${msg}" and ask "কাস্টমারকে WhatsApp-এ পাঠাবো, নাকি Messenger-এ?" Send it only after he says yes, with trigger_phone_action (whatsapp_message or messenger_message, contact ${ph}, this exact text). Never send it without his yes.` };
     }
     if (act === 'set_order_status') {
       const st = String(args?.status || '').toLowerCase();

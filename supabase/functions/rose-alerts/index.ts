@@ -5,6 +5,9 @@
 //  · {daily:true} (cron 21:03 Dhaka): daily report to every shop owner who had orders today + the admin report. Once a day.
 // Mail: Brevo (BREVO_API_KEY) first, else Hostinger SMTP (SMTP_PASS) — the same as rose-welcome-run. One ROSE design (roseMail).
 // No input is trusted: it only sends what is in the queue. WhatsApp: the same number is the shop's owner-alert number.
+// Dec 8 2026 14:05 (owner): a NEW ORDER mail also carries ROSE's check made the moment the order came (RPC _order_alert_check):
+//   SAFE / CAREFUL / RISK / NEW with delivered-returned, other shops' reports, the district + thana ROSE found from the
+//   address, and where the order came from (city, VPN, ad). Works even when the ROSE app is closed.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 import { roseMail } from "../_shared/roseMail.ts";
@@ -63,15 +66,29 @@ async function sender() {
   };
 }
 
-function build(a: { kind: string; payload: Record<string, any> }, shop: string): Mail | null {
+function checkRows(c: Record<string, any> | null): { tag: string; rows: Array<[string, string]> } {
+  if (!c) return { tag: "", rows: [] };
+  const d = Number(c.delivered) || 0, r = Number(c.returned) || 0, pct = d + r ? Math.round((d * 100) / (d + r)) : -1;
+  const v = pct < 0 ? "NEW — আগে কোনো পার্সেলের রেকর্ড নেই, ফোন করে নিশ্চিত হোন" : pct >= 80 ? `SAFE ${pct}% — পাঠাতে পারেন` : pct >= 50 ? `CAREFUL ${pct}% — ফোন করে নিশ্চিত হোন` : `RISK ${pct}% — অগ্রিম ছাড়া পাঠাবেন না`;
+  const rows: Array<[string, string]> = [["ROSE check", `${v} (delivered ${d} · returned ${r}${c.reports ? ` · ${c.reports} report by other shops` : ""})`]];
+  if (c.district) rows.push(["District / thana", `${c.district}${c.upazila ? ` · ${c.upazila}` : " · thana not clear"}${c.place_auto ? " (ROSE found it from the address)" : ""}`]);
+  else rows.push(["District / thana", "ঠিকানা থেকে বোঝা গেল না — ফোন করে জেনে নিন"]);
+  const from = [c.city, c.country && c.country !== "BD" ? c.country : "", c.vpn ? "VPN ⚠" : "", c.source ? `${c.source}${c.ad ? " ad" : ""}${c.campaign ? ` (${c.campaign})` : ""}` : "", Number(c.same_ip) >= 3 ? `${c.same_ip} numbers from one internet ⚠` : ""].filter(Boolean).join(" · ");
+  if (from) rows.push(["Ordered from", from]);
+  if (Array.isArray(c.reasons) && c.reasons.length) rows.push(["ORDER SHIELD", c.reasons.slice(0, 3).join(" · ")]);
+  return { tag: pct < 0 ? "🆕" : pct >= 80 ? "✅" : pct >= 50 ? "⚠️" : "⛔", rows };
+}
+
+function build(a: { kind: string; payload: Record<string, any>; check?: Record<string, any> | null }, shop: string): Mail | null {
   const p = a.payload || {};
   if (a.kind === "order") {
+    const ck = checkRows(a.check || null);
     return {
-      to: "", subject: `New order #${p.order_no} - ${tk(p.total)} (${shop})`,
+      to: "", subject: `${ck.tag ? ck.tag + " " : ""}New order #${p.order_no} - ${tk(p.total)} (${shop})`,
       html: roseMail({ tag: "NEW ORDER", hello: `আসসালামু আলাইকুম, ${shop}`, title: `নতুন অর্ডার এসেছে #${p.order_no} · ${tk(p.total)}`,
-        rows: [["Customer", `${p.name || ""} · ${p.phone || ""}`], ["Address", p.address || "—"], ["Items", p.items || "—"], ["Payment", String(p.pay || "cod").toUpperCase()]],
+        rows: [["Customer", `${p.name || ""} · ${p.phone || ""}`], ["Address", p.address || "—"], ["Items", p.items || "—"], ["Payment", String(p.pay || "cod").toUpperCase()], ...ck.rows],
         primary: { label: "🛒 Open orders", url: `${SITE}/app` }, note: "ROSE নিজে থেকে এই মেইল পাঠিয়েছে। বন্ধ করতে চাইলে দোকানের অ্যাডমিন › Shop details › ROSE CONTACT থেকে ইমেইল মুছে দিন।" }),
-      text: `New order #${p.order_no} - ${tk(p.total)}\n${p.name} ${p.phone}\n${p.address}\n${p.items}\n${SITE}/app`,
+      text: `New order #${p.order_no} - ${tk(p.total)}\n${p.name} ${p.phone}\n${p.address}\n${p.items}\n${ck.rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n${SITE}/app`,
     };
   }
   if (a.kind === "new_shop") {
@@ -152,7 +169,11 @@ Deno.serve(async (req) => {
     if (!claimed?.length) continue;
     if (!a.to_email) { await db.from("rose_alerts").update({ sent_at: new Date().toISOString(), error: "no email" }).eq("id", a.id); continue; }
     if (a.store_id && !names[a.store_id]) { const { data: s } = await db.from("stores").select("name").eq("id", a.store_id).maybeSingle(); names[a.store_id] = s?.name || "your shop"; }
-    const m = build(a, names[a.store_id] || "your shop");
+    let check: Record<string, any> | null = null;
+    if (a.kind === "order" && a.store_id) {
+      try { const { data } = await db.rpc("_order_alert_check", { p_store: a.store_id, p_order_no: Number(a.payload?.order_no) || 0, p_phone: String(a.payload?.phone || "") }); check = data as any; } catch { /* mail still goes */ }
+    }
+    const m = build({ ...a, check }, names[a.store_id] || "your shop");
     if (!m) { await db.from("rose_alerts").update({ sent_at: new Date().toISOString(), error: "unknown kind" }).eq("id", a.id); continue; }
     try {
       await mail.send({ ...m, to: a.to_email });
