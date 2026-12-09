@@ -24,6 +24,8 @@ function byWords(m: string): AdminPlan {
 
 export async function understandAdmin(m: string): Promise<AdminPlan> {
   if (!mentionsAdmin(m)) return { mode: 'none' };
+  // Dec 9 2026 20:15: the brain just waited for the AI with no answer → no second wait, the word map decides now
+  if (Date.now() - (await import('./pcBrain')).brainSlowAt < 30000) return byWords(m);
   const map = ADMIN_VIEWS.map((v) => `${v.v} = ${v.name}: ${v.what}`).join('\n');
   const sys = 'You understand one spoken Bengali request about the SHOP ADMIN PANEL (demo) that ROSE opens in Chrome on the PC. Reply ONLY with JSON: {"mode":"tour"|"go"|"none","view":"<id>","scroll":true|false}. "tour" ONLY when he clearly wants ALL / every bar shown one by one. "go" when he names or describes ONE part (pick the closest id from the map; "এডমিন খোলো" alone = dashboard). scroll=true if he wants it scrolled / shown down. "none" if it is not about this admin. The words may be mis-heard (স্কুল = scroll, প্রডাক = product).';
   try {

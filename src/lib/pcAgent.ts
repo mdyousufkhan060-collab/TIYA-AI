@@ -33,9 +33,12 @@ export async function think(sys: string, user: string, maxTokens = 300): Promise
   try {
     const key = String(loadSettings()?.apiKey || '').split(',')[0].trim();
     if (key) {
-      for (const model of (await agentModels(key)).slice(0, 3)) {
+      // Dec 9 2026 20:15 (typed test: "এডমিনের অর্ডার বারে যাও" took 23 s — each slow model waited in turn): a model that
+      // has not answered in 4 s is passed over (the next model, then Groq, then the pool), so ROSE never hangs
+      const slow = <T,>(p: Promise<T>) => Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error('slow')), 4000))]);
+      for (const model of (await slow(agentModels(key)).catch(() => [] as string[])).slice(0, 2)) {
         try {
-          const t = await quickGemini(key, model, { contents: [{ role: 'user', parts: [{ text: user }] }], systemInstruction: { parts: [{ text: sys }] }, generationConfig: { temperature: 0.1 } }, maxTokens); // Dec 7: no empty answers from thinking models
+          const t = await slow(quickGemini(key, model, { contents: [{ role: 'user', parts: [{ text: user }] }], systemInstruction: { parts: [{ text: sys }] }, generationConfig: { temperature: 0.1 } }, maxTokens)); // Dec 7: no empty answers from thinking models
           if (t) return t;
         } catch { /* next model */ }
       }

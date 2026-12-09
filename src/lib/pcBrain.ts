@@ -10,6 +10,8 @@
  */
 import { ADMIN_VIEWS } from './adminViews';
 
+/** when the brain last got no answer in time — the admin check then uses its word map at once (no second wait) */
+export let brainSlowAt = 0;
 export type BrainPick = { skill: string; q?: string; view?: string; scroll?: boolean; dir?: string; url?: string; name?: string; task?: string };
 
 const SKILLS = `play_song {q}: play a song / waz / gojol / video on YouTube. q = ONLY what to find, clean (e.g. "Kumar Sanu romantic song", "Azhari waz"); if he named nothing specific, q = "bangla song" (or "bangla waz" / "islamic gojol").
@@ -38,7 +40,7 @@ Reply ONLY JSON: {"skill":"...", ...details}. If the words are garbled nonsense,
     const { think } = await import('./pcAgent');
     // Dec 9 2026 18:40: WORK HABITS — how the same words were done before (habits.ts) helps the brain choose
     const hint = (await import('./habits')).habitHint(heard);
-    const t = await Promise.race([think(sys, `ON THE PC NOW: ${state}\n${hint ? hint + '\n' : ''}HE SAID: ${heard}`, 160), new Promise<string>((r) => setTimeout(() => r(''), 6500))]);
+    const t = await Promise.race([think(sys, `ON THE PC NOW: ${state}\n${hint ? hint + '\n' : ''}HE SAID: ${heard}`, 160), new Promise<string>((r) => setTimeout(() => { brainSlowAt = Date.now(); r(''); }, 6500))]);
     const j = JSON.parse((t.match(/\{[\s\S]*\}/) || [''])[0]) as BrainPick;
     return j && typeof j.skill === 'string' ? j : null;
   } catch { return null; }
