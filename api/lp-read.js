@@ -68,18 +68,33 @@ export default async function handler(req, res) {
   const radius = radii.length ? Math.round(radii[Math.floor(radii.length / 2)]) : undefined;
   // Dec 9 2026 20:30 (owner's link: an elegant fashion page with soft beige and black, serif titles): quiet pages have no
   // strong colour — then black/dark is the main colour and the soft tone (beige, gold, rose) the second one
+  // site builders name their colours and fonts (CSS variables like --brand-color, --hero-title-font-family,
+  // --btn-border-radius): these are the page's real choices, so they come first (owner's link, Dec 9 2026 20:40)
+  const vars = [...css.matchAll(/--([\w-]+)\s*:\s*([^;}{]+)/g)].map((m) => [m[1].toLowerCase(), m[2].trim()]);
+  const vHex = (re) => { const v = vars.find(([n, x]) => re.test(n) && !/hover|active|light$|-light-|shadow|border|gradient|alt/.test(n) && /^#[0-9a-f]{3,6}$/i.test(x)); return v ? toHex(hex2(v[1])) : ''; };
+  const brandV = vHex(/brand|primary(-color)?$|main-color|theme-color/);
+  const darkV = vHex(/dark-(accent|shade)|dark-color|text-dark/);
+  const vFont = (vars.find(([n, x]) => /(hero|block)?-?(title|heading-lg|heading|display|h1|h2)[\w-]*font-family/.test(n) && /serif|[A-Z]/.test(x) && !/sans-serif/i.test(x)) || [])[1];
+  const vRad = vars.filter(([n, x]) => /(btn|button)[\w-]*radius/.test(n) && /^\d+px$/.test(x)).map(([, x]) => parseInt(x, 10));
   const dark = list.find((c) => c.s[2] < 0.3 && c.h !== '#000000');
   const soft = list.find((c) => c.s[1] > 0.12 && c.s[2] > 0.3 && c.s[2] < 0.82);
-  const P = primary || dark?.h || '#222222';
-  const A = (primary ? accent : soft?.h) || accent || soft?.h;
+  let P = primary || dark?.h || '#222222';
+  let A = (primary ? accent : soft?.h) || accent || soft?.h;
+  if (brandV) {
+    const bs = hsl(hex2(brandV));
+    // a soft brand colour (beige, gold, rose) with a dark colour beside it: dark buttons and titles, brand as the second colour
+    if (bs[1] < 0.5 && darkV) { P = darkV; A = brandV; } else { P = brandV; A = darkV || A; }
+  }
   // the STYLE of the page (not only colours): serif titles = an elegant page (titles "— Like This", white box on the
   // big picture, tall product photos); square buttons; a dark top bar
   const gf = [...html.matchAll(/fonts\.googleapis\.com\/css2?\?family=([^"'&:]+)/gi)].map((m) => decodeURIComponent(m[1]).replace(/\+/g, ' ').split('|')[0]);
   const headCss = [...css.matchAll(/(?:^|[},\s])h[12][^{]{0,60}\{[^}]*font-family\s*:\s*([^;}]+)/gi)].map((m) => m[1].split(',')[0].replace(/["']/g, '').trim());
   const SERIF = /rufina|playfair|lora|merriweather|cormorant|baskerville|prata|marcellus|dm serif|cinzel|bodoni|garamond|georgia|times|libre caslon|crimson|spectral|noto serif|abril|yeseva|italiana|bellefair|gilda/i;
-  const headFont = [...headCss, ...gf].find((f) => SERIF.test(f) && !/sans/i.test(f)) || '';
+  const vf = vFont ? vFont.split(',')[0].replace(/["']/g, '').trim() : '';
+  const headFont = [vf, ...headCss, ...gf].find((f) => f && SERIF.test(f) && !/sans/i.test(f)) || (vf && /serif/i.test(vFont) ? vf : '');
   const elegant = Boolean(headFont);
   const btnR = [...css.matchAll(/(?:btn|button)[^{]{0,80}\{[^}]*border-radius\s*:\s*(\d+)px/gi)].map((m) => +m[1]);
+  if (vRad.length) btnR.unshift(...vRad, ...vRad);
   const square = btnR.length ? btnR.sort((a, b) => a - b)[Math.floor(btnR.length / 2)] <= 4 : elegant;
   const headBg = [...css.matchAll(/(?:header|navbar|\.nav|\.menu|topbar)[^{]{0,80}\{[^}]*background(?:-color)?\s*:\s*(#[0-9a-f]{3,6}|rgba?\([^)]+\))/gi)].map((m) => (/^#/.test(m[1]) ? hex2(m[1]) : (m[1].match(/\d+/g) || []).slice(0, 3).map(Number)));
   const headDark = headBg.some((c) => c && c.length === 3 && hsl(c)[2] < 0.25);
