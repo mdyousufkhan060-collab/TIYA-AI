@@ -60,7 +60,7 @@ export const HomeDoors: React.FC<{ appUrl: string; signedIn: boolean }> = ({ app
         </div>
       </div>
 
-      <div className="relative overflow-hidden rounded-[28px] border border-[#13504a] p-6 md:min-h-[470px] md:p-8" style={{ background: 'radial-gradient(120% 90% at 80% 0%,#0d3b36 0%,#0b1c1d 55%,#090f12 100%)' }}>
+      <div className="relative overflow-hidden rounded-[28px] border border-[#13504a] p-6 md:min-h-[470px] md:p-8 md:pr-[300px]" style={{ background: 'radial-gradient(120% 90% at 80% 0%,#0d3b36 0%,#0b1c1d 55%,#090f12 100%)' }}>
         <p className="text-xs font-bold tracking-[0.22em] text-teal-300">ONLINE SHOP</p>
         <h2 className="mt-2 text-[26px] font-extrabold leading-[1.1] md:text-[34px]">Your shop.<br />Live in minutes.</h2>
         <p className="mt-2 max-w-[330px] text-[15px] text-slate-300">13 designs, your own domain, COD and bKash/Nagad, courier and fake-order check.</p>
