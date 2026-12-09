@@ -131,6 +131,9 @@ fn just_booted() -> bool {
 // bubble that stays on top of every window (drag it anywhere). Tap → TALK · STOP · NEXT · ROSE HOME · PC HOME. Locked.
 #[tauri::command]
 fn bubble_show(app: AppHandle) {
+    // Dec 9 2026 1.7.3 (owner test): the bubble shows WITHOUT taking the keyboard — the page he (or ROSE) is working
+    // in stays in front, so a song change / typing never lands in the bubble
+    let prev = helper::win::fg();
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.minimize();
     }
@@ -138,6 +141,7 @@ fn bubble_show(app: AppHandle) {
         let _ = b.show();
         let _ = b.set_always_on_top(true);
     }
+    helper::win::back_to(prev);
 }
 
 #[tauri::command]

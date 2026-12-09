@@ -65,6 +65,19 @@ export async function runBrain(heard: string): Promise<string | null> {
   return said;
 }
 
+/** Dec 9 2026 21:05 (owner: "প্রত্যেকটা কাজ স্ক্রিন দেখে নিশ্চিত করবে"): after a page opens, ROSE reads the window in
+ *  front and checks it really is that page (a few tries while it loads) */
+async function seen(re: RegExp): Promise<boolean> {
+  const { pcStep } = await import('./pcAgent');
+  for (let k = 0; k < 4; k++) {
+    await new Promise((r) => setTimeout(r, 1200));
+    const s = await pcStep('read_screen', {});
+    const t = String(s?.result?.title || '');
+    if (re.test(t)) return true;
+  }
+  return false;
+}
+
 async function doSkill(pick: BrainPick): Promise<string | null> {
   const b = await import('./pcBubble');
   const tour = await import('./pcTour');
@@ -98,7 +111,8 @@ async function doSkill(pick: BrainPick): Promise<string | null> {
     case 'admin_go': {
       if (!ADMIN_VIEWS.some((v) => v.v === pick.view)) return null;
       const g = await tour.runAdminGo(String(pick.view), !!pick.scroll);
-      return g.ok ? `${g.result} ✅` : `পিসিতে কাজটা হয়নি: ${g.result}`;
+      if (!g.ok) return `পিসিতে কাজটা হয়নি: ${g.result}`;
+      return (await seen(/rose|myrosebd|admin/i)) ? `${g.result} ✅` : `${g.result} — কিন্তু স্ক্রিনে এডমিন দেখতে পাইনি, Chrome-টা একবার দেখুন।`;
     }
     case 'admin_tour': case 'site_tour': case 'shops_tour': {
       const t = await tour.runPcTour(pick.skill === 'admin_tour' ? 'admin' : pick.skill === 'shops_tour' ? 'shops' : 'site');
@@ -118,7 +132,8 @@ async function doSkill(pick: BrainPick): Promise<string | null> {
       const url = String(pick.url || '');
       if (!/^https:\/\/[\w.-]+\.[a-z]{2,}/i.test(url)) return null;
       const ag = await import('./pcAgent');
-      return (await ag.openInChrome(url)) ? `Chrome-এ খুলেছি ✅` : 'পিসিতে খুলতে পারিনি — কম্পিউটারে ROSE খোলা আছে কিনা দেখুন।';
+      if (!(await ag.openInChrome(url))) return 'পিসিতে খুলতে পারিনি — কম্পিউটারে ROSE খোলা আছে কিনা দেখুন।';
+      return 'Chrome-এ খুলেছি ✅'; // a site's title rarely has its address, so only the open itself is checked here
     }
     case 'agent': return null; // the old path runs the full look-and-act loop (with its YES rules) for his own words
     default: return null;

@@ -200,6 +200,23 @@ pub(crate) mod win {
         fn SetForegroundWindow(h: isize) -> i32;
         fn ShowWindow(h: isize, c: i32) -> i32;
         fn IsIconic(h: isize) -> i32;
+        fn GetForegroundWindow() -> isize;
+    }
+    /// Dec 9 2026 (owner test: the bubble popped up and took the keyboard from Chrome in the middle of a song change):
+    /// the window in front now, and putting it back in front (not ROSE's own window, not a minimized one)
+    pub fn fg() -> isize { unsafe { GetForegroundWindow() } }
+    pub fn back_to(h: isize) {
+        if h == 0 { return; }
+        unsafe {
+            if IsIconic(h) != 0 { return; }
+            let mut b = [0u16; 512];
+            let n = GetWindowTextW(h, b.as_mut_ptr(), 512);
+            let t = if n > 0 { String::from_utf16_lossy(&b[..n as usize]).to_lowercase() } else { String::new() };
+            if t == "rose" || t.is_empty() { return; }
+            keybd_event(0x12, 0, 0, 0);
+            keybd_event(0x12, 0, 2, 0);
+            SetForegroundWindow(h);
+        }
     }
     static FOUND: std::sync::Mutex<Vec<(isize, String)>> = std::sync::Mutex::new(Vec::new());
     extern "system" fn each(h: isize, _l: isize) -> i32 {
@@ -257,6 +274,8 @@ pub(crate) mod win {
     pub fn win_d() {}
     pub fn tap(_vk: u8, _times: u32) {}
     pub fn focus_title(_n: &str, _b: impl Fn(&str) -> bool) -> bool { false }
+    pub fn fg() -> isize { 0 }
+    pub fn back_to(_h: isize) {}
 }
 
 fn run_job(screen: &mut Screen, j: &Value) -> (&'static str, Value, String) {
