@@ -68,14 +68,23 @@ const SCHEDULE_ASK = /সিডিউল|শিডিউল|schedule|কখন �
 const CLEANUP_ASK = /পরিষ্কার|পরিস্কার|ক্লিয়ার|ক্লিয়ার|clear|clean|জমে|ভরে|জায়গা|জায়গা|স্টোরেজ|storage|এরর|error|ক্র্যাশ|crash|delete request|ডিলিট রিকোয়েস্ট|ফেইল|failed|self-test|সেলফ টেস্ট|এআই হেলথ|ai health/i;
 const FB_PAGE_ASK = /(ফেসবুক|facebook|fb|এফবি).{0,25}(পেজ|পেইজ|page)|(পেজ|পেইজ|page).{0,25}(সাজা|প্রফেশনাল|professional|সেটিং|setting|চেক|check)/i;
 
+// 🔒 Dec 9 2026 (owner OK "খরচ কমাও"): the same files as a list, so live voice can send only the core and give the
+// rest on demand (roseFiles/guideOnDemand.ts). getRoseGuide() is unchanged: it joins this list.
 export function getRoseGuide(mode: string | null | undefined, isAdmin: boolean, recentText = ''): string {
+  return getRoseGuideParts(mode, isAdmin, recentText).join('\n\n');
+}
+/** The always-needed part for live voice: app settings, phone actions, the user's own mode file. */
+export function roseGuideCore(mode: string | null | undefined): string {
+  return [COMMON, ACTIONS, mode === 'business' ? BUSINESS : mode === 'student' ? STUDENT : PERSONAL].join('\n\n');
+}
+export function getRoseGuideParts(mode: string | null | undefined, isAdmin: boolean, recentText = ''): string[] {
   // Dec 1 2026 (owner: "চাপা পড়ে যায়"): the admin used to get ALL ~33 files with EVERY reply, so his Maya tone and
   // language were buried. Now he too gets only the files his words need (same picking as users, plus admin files).
   if (isAdmin) {
     const a = recentText || '';
     const asks = (re: RegExp) => re.test(a);
     return [
-      getRoseGuide('business', false, a || 'x'),
+      ...getRoseGuideParts('business', false, a || 'x'),
       ADMIN,
       asks(WANTS_NEW) ? WHATS_NEW_ADMIN : '',
       asks(/pitch|পিচ|বিক্রি|sell|মার্কেটিং|marketing|কাস্টমার আনা|প্রচার|বিজ্ঞাপন/i) ? ADMIN_PITCH : '',
@@ -87,7 +96,7 @@ export function getRoseGuide(mode: string | null | undefined, isAdmin: boolean, 
       asks(ADS_ASK) ? META_ADS + '\n\n' + META_CONNECT : '',
       asks(SCHEDULE_ASK) ? PAGE_SCHEDULE : '',
       asks(CLEANUP_ASK) ? [CLEANUP_GUIDE, CLEANUP_ZAYAN, CLEANUP_ARIN, CLEANUP_MIRA, CLEANUP_NAIRA].join('\n\n') : '',
-    ].filter(Boolean).join('\n\n');
+    ].filter(Boolean);
   }
   const own = mode === 'business' ? BUSINESS : mode === 'student' ? STUDENT : PERSONAL;
   const t = recentText || '';
@@ -134,5 +143,64 @@ export function getRoseGuide(mode: string | null | undefined, isAdmin: boolean, 
     all || /gmail|জিমেইল|জিমেল|google|গুগল|login|লগইন|লগিন|sign in|সাইন ইন/i.test(t) ? GMAIL_LOGIN : '',
     all || /update|আপডেট|apk|এপিকে|ডাউনলোড|download|beta|বেটা|সমস্যা|problem|report|রিপোর্ট|গ্রুপ|group|version|ভার্সন/i.test(t) ? BETA_UPDATE : '',
     'You may explain every mode and plan to anyone, but only DO the tools of this user\'s own mode. Never describe the Admin panel to normal users.',
-  ].filter(Boolean).join('\n\n');
+  ].filter(Boolean);
+}
+
+// 🔒 Dec 9 2026 (owner OK "খরচ কমাও"): one guide file by its name, for live voice's read_rose_guide tool
+// (roseFiles/guideOnDemand.ts). Business-only files give the same one line as before to Personal / Student users.
+export const GUIDE_TOPICS: Record<string, string> = {
+  app_settings: 'Settings bars and app buttons',
+  feature_tour: 'what ROSE gives, all bars in short',
+  can_do: 'what ROSE can do for this user',
+  personal_mode: 'Personal mode', student_mode: 'Student mode', business_mode: 'Business mode guide',
+  business_menu: 'Business menu bars', plans: 'plans, 3 modes, website prices', premium: 'ROSE Premium, free use, benefits, yearly',
+  auto_pilot: 'Auto-pilot, discount rules, approvals', store_builder: 'make a myrosebd.com website', ready_shops: 'our ready shop designs / demo shops',
+  site_tour: 'ROSE TOUR of a site', order_shield: 'Order Shield, fake / duplicate orders, OTP, block', customer_address: "how to address a shop's customers",
+  team_access: 'staff, manager, moderator, access', connect_sites: 'connect another website, pixel, WordPress/Shopify', voice_messages: 'voice messages on Messenger/WhatsApp',
+  maps: 'maps, route, traffic, weather', reply_style: 'voice vs typed replies', bank_guard: 'bank apps safety', community: 'community',
+  gmail_login: 'Gmail / Google login', updates: 'app update, APK, beta, problems', whats_new: "what's new",
+  fb_page_setup: 'Facebook page setup', ads: 'Facebook/Instagram ads, ad account, partner', schedule: 'schedule a Page video',
+  pc: 'ROSE on the PC', admin_panel: 'Admin panel bars (admin only)', admin_pitch: 'how to sell / market ROSE (admin)', site_studio: 'SITE STUDIO (admin)',
+  cleanup: 'clean-up, storage, errors, crashes (admin)',
+};
+export function guideByTopic(topic: string, mode: string | null | undefined, isAdmin: boolean): string {
+  const biz = isAdmin || mode === 'business';
+  const own = mode === 'business' ? BUSINESS : mode === 'student' ? STUDENT : PERSONAL;
+  const onlyBiz = (what: string) => `${what} is a BUSINESS plan feature: say so in one line and how to take Business.`;
+  switch (topic) {
+    case 'app_settings': return COMMON;
+    case 'feature_tour': return FEATURE_TOUR;
+    case 'can_do': return [CAN_DO_INTRO, own === BUSINESS ? CAN_DO_BUSINESS : own === STUDENT ? CAN_DO_STUDENT : CAN_DO_PERSONAL].join('\n');
+    case 'personal_mode': return PERSONAL;
+    case 'student_mode': return STUDENT;
+    case 'business_mode': return BUSINESS;
+    case 'business_menu': return BUSINESS_MENU;
+    case 'plans': return [plansFile(), plansGuideFile()].join('\n\n');
+    case 'premium': return [premiumFile(), premiumBenefitsFile(), YEARLY_PREMIUM].join('\n\n');
+    case 'auto_pilot': return AUTO_PILOT;
+    case 'store_builder': return STORE_BUILDER;
+    case 'ready_shops': return roseShopsFile(isAdmin);
+    case 'site_tour': return SITE_TOUR;
+    case 'order_shield': return ORDER_SHIELD;
+    case 'customer_address': return CUSTOMER_ADDRESS;
+    case 'team_access': return TEAM_ACCESS;
+    case 'connect_sites': return CONNECT_SITES;
+    case 'voice_messages': return VOICE_MESSAGES;
+    case 'maps': return ROSE_MAPS;
+    case 'reply_style': return REPLY_STYLE;
+    case 'bank_guard': return BANK_GUARD;
+    case 'community': return COMMUNITY;
+    case 'gmail_login': return GMAIL_LOGIN;
+    case 'updates': return BETA_UPDATE;
+    case 'whats_new': return isAdmin ? WHATS_NEW_ADMIN : WHATS_NEW_USER;
+    case 'fb_page_setup': return biz ? FB_PAGE_SETUP : onlyBiz('FACEBOOK PAGE SETUP');
+    case 'ads': return biz ? META_ADS + '\n\n' + META_CONNECT : onlyBiz('FACEBOOK / INSTAGRAM ADS by ROSE');
+    case 'schedule': return biz ? PAGE_SCHEDULE : onlyBiz('SCHEDULING PAGE VIDEOS by ROSE');
+    case 'pc': return biz ? `${PC_WORK}\n${PC_LIKE_CLAUDE}` : 'ROSE ON THE PC (PC control) is a BUSINESS plan feature: say so in one line and how to take Business; Personal/Student have WRITER.';
+    case 'admin_panel': return isAdmin ? ADMIN : 'Never describe the Admin panel to normal users.';
+    case 'admin_pitch': return isAdmin ? ADMIN_PITCH : '';
+    case 'site_studio': return isAdmin ? SITE_STUDIO : '';
+    case 'cleanup': return isAdmin ? [CLEANUP_GUIDE, CLEANUP_ZAYAN, CLEANUP_ARIN, CLEANUP_MIRA, CLEANUP_NAIRA].join('\n\n') : '';
+    default: return '';
+  }
 }

@@ -22,7 +22,8 @@ import { PAGE_INBOX } from './roseFiles/pageInbox';
 import { VISITORS_INFO } from './roseFiles/visitors';
 import { TEAM_IDEAS } from './roseFiles/teamIdeas';
 import { barHelpFor } from './barHelp';
-import { getRoseGuide } from './roseGuides';
+import { getRoseGuide, roseGuideCore } from './roseGuides';
+import { GUIDE_INDEX, guideMark, liveMark } from './roseFiles/guideOnDemand';
 import {
   ADULT_ONLY_PERSONALITIES,
   BENGALI_DIALECTS,
@@ -393,7 +394,12 @@ export function buildTiyaSystemPrompt(
     TIYA_SETTINGS_MAP_DESCRIPTION,
     // Dec 6 2026 (owner: after clearing the chat ROSE answered late / not at all): an empty chat used to load EVERY file
     // (twice the size) into the voice. Voice with an empty chat now gets the normal short set. LOCKED.
-    getRoseGuide(getTiyaMode(), Boolean(isOwner), recentMessages.slice(-6).map((m) => m.text || '').join(' ') || (mode === 'voice' ? 'x' : '')),
+    // 🔒 Dec 9 2026 (owner OK "খরচ কমাও"): in voice the full files are marked; live voice (billed per turn) sends only the
+    // core + GUIDE_INDEX and reads the rest with read_rose_guide (roseFiles/guideOnDemand.ts). Standard voice: as before.
+    mode === 'voice'
+      ? guideMark(getRoseGuide(getTiyaMode(), Boolean(isOwner), recentMessages.slice(-6).map((m) => m.text || '').join(' ') || 'x')) +
+        liveMark(`${roseGuideCore(getTiyaMode())}\n\n${GUIDE_INDEX}`)
+      : getRoseGuide(getTiyaMode(), Boolean(isOwner), recentMessages.slice(-6).map((m) => m.text || '').join(' ')),
   ];
 
   lines.push(`\n${ROSE_SKILLS_BLOCK}`);
@@ -440,11 +446,12 @@ export function buildTiyaSystemPrompt(
   // social media guide files (Facebook / YouTube / Instagram / TikTok): the ones he is talking about, all four in voice
   const socialText = recentMessages.slice(-8).map((m) => m.text || '').join(' ');
   const social = socialGuidesFor(socialText, mode);
-  if (social) lines.push(social);
+  const gm = (t: string) => (mode === 'voice' ? guideMark(t) : t); // Dec 9 2026: on demand in live voice
+  if (social) lines.push(gm(social));
   const web = websiteGuidesFor(socialText);
-  if (web) lines.push(web);
+  if (web) lines.push(gm(web));
   const live = knowledgeFor(socialText, Boolean(isOwner));
-  if (live) lines.push(live);
+  if (live) lines.push(gm(live));
 
   // Owner / admin: the partner persona goes LAST so it wins over every rule above
   // (all the task rules still apply, only the way of talking changes).

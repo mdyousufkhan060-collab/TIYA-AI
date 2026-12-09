@@ -864,3 +864,10 @@ Each feature lives in its own file, so changing one never breaks another.
 - supabase/functions/shop-brain: ROSE reads one shop (products, 60-day orders, chat, reviews, policies) and saves brief + FAQ + tone + ad angles + gaps in store_brain. Only the shop's own facts. Daily cron 'shop-brain-daily' (03:41 BD) for {all:true}.
 - rose-chat uses store_brain.brief (tone + answers); live product list stays the truth for price/stock.
 - src/lib/shopTool.ts: actions 'brain' / 'learn' — ROSE reads the brain before writing any ad, post, product text or reply.
+
+## 🔒 VOICE COST CUT (owner OK "খরচ কমাও", Dec 9 2026)
+- Gemini Live re-bills the whole prompt every turn: ~300k tokens a minute (~$1/min). Live voice now sends only the core
+  (owner tone, language, phone actions, own mode) + GUIDE_INDEX; other guide files come by topic through read_rose_guide
+  (src/utils/roseFiles/guideOnDemand.ts, guideByTopic in roseGuides.ts). Owner live prompt 98.6k → 54k letters.
+- Live context trims at 48k tokens (target 30k) instead of near the model limit.
+- Standard (turn) voice and text chat get exactly the same full prompt as before (promptForTurns).

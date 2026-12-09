@@ -1,4 +1,5 @@
 import { reportLiveUsage } from './liveToken';
+import { buildRoseGuideTool, promptForLive, promptForTurns, runRoseGuide } from '../utils/roseFiles/guideOnDemand';
 import { needsName, wakeOk, wakeFilter, strayWhileBusy, garbled } from './pcWake';
 import { voiceOnlyOn, isOwner, int16ToPcm, ownerTrustedNow } from './voiceLock';
 /**
@@ -986,9 +987,9 @@ export class LocalLiveSocket {
   /** fast voice: Live with the server token; any failure → error FAST_VOICE_FAIL (the app goes back to the old voice) */
   private async connectWithToken(voiceName: string, systemInstruction: string) {
     this.voiceName = voiceName || 'Zephyr';
-    this.systemInstruction = systemInstruction;
+    this.systemInstruction = promptForTurns(systemInstruction); // 🔒 Dec 9 2026: standard voice keeps every file
     const tools = [
-      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool()] },
+      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool()] }, // + read_rose_guide (Dec 9 2026, cost)
     ];
     const tries: Array<[string, string]> = [['', 'gemini-3.8-live'], ['a1:', 'gemini-3.8-live'], ['', 'gemini-2.5-flash-native-audio-preview-12-2025']];
     for (const [ver, modelId] of tries) {
@@ -1003,11 +1004,11 @@ export class LocalLiveSocket {
               responseModalities: ['AUDIO'],
               speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: this.voiceName } } },
             },
-            systemInstruction: { parts: [{ text: systemInstruction }] },
+            systemInstruction: { parts: [{ text: promptForLive(systemInstruction) }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts)
             tools,
             inputAudioTranscription: {},
             outputAudioTranscription: {},
-            contextWindowCompression: { slidingWindow: {} }, // Dec 6 2026: long talks stay fast (old turns are trimmed, the rules stay)
+            contextWindowCompression: { triggerTokens: 48000, slidingWindow: { targetTokens: 30000 } }, // Dec 6 2026: long talks stay fast; 🔒 Dec 9 2026 (cost): trim old talk at 48k, not near the model's limit — every turn re-bills the whole window
             realtimeInputConfig: {
               automaticActivityDetection: {
                 startOfSpeechSensitivity: 'START_SENSITIVITY_HIGH',
@@ -1053,7 +1054,7 @@ export class LocalLiveSocket {
     }
     this.apiKey = apiKey;
     this.voiceName = voiceName || 'Zephyr';
-    this.systemInstruction = systemInstruction;
+    this.systemInstruction = promptForTurns(systemInstruction); // 🔒 Dec 9 2026: standard voice keeps every file
     const groqKey = getGroqKey();
 
     if (!apiKey && this.liveToken) return this.connectWithToken(voiceName, systemInstruction);
@@ -1068,7 +1069,7 @@ export class LocalLiveSocket {
     const candidates = Array.from(new Set(models.filter(Boolean))).slice(0, 2);
     let badKey = false;
     const tools = [
-      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool()] },
+      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool()] }, // + read_rose_guide (Dec 9 2026, cost)
     ];
 
     for (const modelId of candidates) {
@@ -1086,11 +1087,11 @@ export class LocalLiveSocket {
               // "Extended Thinking" voice model: let it think a little before it talks (same as the server path)
               ...(/thinking/i.test(modelId) ? { thinkingConfig: { thinkingLevel: 'LOW' } } : {}),
             },
-            systemInstruction: { parts: [{ text: systemInstruction }] },
+            systemInstruction: { parts: [{ text: promptForLive(systemInstruction) }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts)
             tools,
             inputAudioTranscription: {},
             outputAudioTranscription: {},
-            contextWindowCompression: { slidingWindow: {} }, // Dec 6 2026: long talks stay fast (old turns are trimmed, the rules stay)
+            contextWindowCompression: { triggerTokens: 48000, slidingWindow: { targetTokens: 30000 } }, // Dec 6 2026: long talks stay fast; 🔒 Dec 9 2026 (cost): trim old talk at 48k, not near the model's limit — every turn re-bills the whole window
             // background noise should not count as the user talking
             realtimeInputConfig: {
               automaticActivityDetection: {
@@ -1607,6 +1608,9 @@ export class LocalLiveSocket {
       } else if (call.name === 'phone_task') {
         const id = call.id;
         void runPhoneAgent(call.args).then((resp) => this.sendTool(id, 'phone_task', resp));
+      } else if (call.name === 'read_rose_guide') {
+        // 🔒 Dec 9 2026 (owner OK "খরচ কমাও"): the guide file for this question, only when it is needed
+        this.sendTool(call.id, call.name, runRoseGuide(call.args, /FINAL REMINDER \(him\)/.test(this.systemInstruction)));
       } else if (call.name === 'brain_recall' || call.name === 'brain_remember') {
         const id = call.id;
         const name = call.name;
