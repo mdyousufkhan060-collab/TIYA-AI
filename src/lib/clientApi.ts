@@ -638,7 +638,8 @@ export function installClientApi(): void {
     let path = '';
     try {
       const u = new URL(url, window.location.origin);
-      if (u.origin === window.location.origin && u.pathname.startsWith('/api/')) path = u.pathname;
+      // Dec 9 2026 20:50: the site's own server functions (landing look reader, geo …) are real — never answered here
+      if (u.origin === window.location.origin && u.pathname.startsWith('/api/') && !/^\/api\/(lp-read|geo|geox|admin-manifest|gverify|robots|shop|sitemap|shops-sitemap)\b/.test(u.pathname)) path = u.pathname;
     } catch {
       path = '';
     }
