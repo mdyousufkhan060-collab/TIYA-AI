@@ -150,3 +150,18 @@ export async function runScroll(m: string): Promise<{ ok: boolean; result: strin
   for (let k = 0; k < 2; k++) await pcStep('scroll', { dir: up ? 'up' : 'down' });
   return { ok: true, result: up ? 'উপরে নিয়েছি' : 'নিচে নামিয়েছি' };
 }
+
+// 🔒 Dec 9 2026 17:20 (owner: "প্রোডাক্ট সেকশনে ঢোকো" opened the whole tour): ONE admin bar, the one he asked for
+// (pcUnderstand.ts decides which), opened by its id in the page (adminViews.ts), scrolled only if he asked
+export async function runAdminGo(view: string, scroll = false): Promise<{ ok: boolean; result: string }> {
+  const { ADMIN_VIEWS } = await import('./adminViews');
+  const v = ADMIN_VIEWS.find((x) => x.v === view) || ADMIN_VIEWS[0];
+  stopPcTour();
+  const url = `https://www.myrosebd.com/demo-admin?s=fashionhub&go=${v.v}${scroll ? '&scroll=1' : ''}`;
+  if (!(await openInChrome(url, true))) {
+    const o = await pcStep('open_url', { url });
+    if (!o) return { ok: false, result: 'পিসিতে ROSE চালু নেই।' };
+    if (o.status !== 'done') return { ok: false, result: o.text };
+  }
+  return { ok: true, result: `এডমিনের ${v.name} খুলেছি${scroll ? ', নিচে স্ক্রল করছে' : ''} — ${v.what.split('/')[0].trim()}।` };
+}

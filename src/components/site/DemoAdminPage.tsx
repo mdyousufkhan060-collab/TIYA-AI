@@ -78,6 +78,13 @@ export default function DemoAdminPage() {
     void import('../../lib/adminAutoTour').then((m) => { end = m.startAdminAutoTour(); });
     return () => end?.();
   }, [ready]);
+  // 🔒 Dec 9 2026 17:20 (owner): ?go=<bar> → ROSE opens only the bar he asked for (adminViews.ts), &scroll=1 scrolls it
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const go = sp.get('go');
+    if (ready !== 'ok' || !go) return;
+    void import('../../lib/adminViews').then((m) => m.openAdminView(go, sp.get('scroll') === '1'));
+  }, [ready]);
   useEffect(() => {
     const out = () => { window.location.href = '/demos'; };
     window.addEventListener('rose-admin-exit', out);

@@ -4,6 +4,8 @@ import { runPcFiles, FILE_WORDS, FILE_ACT } from './pcFiles';
 import { isDocJob, runPcDoc } from './pcDocs';
 import { isWaJob, runPcWhatsApp } from './pcWhatsApp';
 import { isFbPageJob, runFbPageAudit } from './fbPageAudit';
+import { mentionsAdmin, understandAdmin } from './pcUnderstand';
+import { runAdminGo } from './pcTour';
 import { isAdminTourJob, isScrollJob, isShopsJob, isTourJob, oneShopUrl, openOneShop, runPcTour, runScroll } from './pcTour';
 import { staffTurn, staffPending, STAFF_WORDS } from './staffIntent';
 import { lastReply } from './lastReply';
@@ -51,7 +53,7 @@ export function buildPcAgentTool(): Record<string, unknown> {
   return {
     name: 'pc_task',
     description:
-      'Do a multi-step job on the user\'s own COMPUTER like a person would: look at the open window, click buttons, fill boxes, type, switch apps (e.g. "Chrome-এ YouTube খুলে Bangla news চালাও", "Word-এ নতুন ফাইল খুলে এই লেখাটা লেখো", "Settings-এ গিয়ে dark mode চালু করো"). A CV, bill / invoice, receipt, quotation, application or letter "in Word / Notepad" also goes here as ONE task (ROSE writes the whole document and opens it). "Show me myrosebd.com / scroll our website" (a website tour) and "WhatsApp message to 01… : …" also go here as ONE task. SCROLL WORKS ON THE PC (Dec 9 2026): "স্ক্রল / স্কুল করে নিচে যাও / উপরে যাও / page down" = pc_task with his words — it scrolls the page open in Chrome; "এডমিন প্যানেল / প্রত্যেকটা বার দেখাও" = pc_task too (the admin opens its bars and scrolls by itself). Never say scrolling or clicking works only on the phone, and never open an app or a search called "scroll". Use pc_control for one simple job (open one app, volume). If the job would send, post, pay, buy or delete something, first ask him and call again with confirmed=true only after he says yes.',
+      'Do a multi-step job on the user\'s own COMPUTER like a person would: look at the open window, click buttons, fill boxes, type, switch apps (e.g. "Chrome-এ YouTube খুলে Bangla news চালাও", "Word-এ নতুন ফাইল খুলে এই লেখাটা লেখো", "Settings-এ গিয়ে dark mode চালু করো"). A CV, bill / invoice, receipt, quotation, application or letter "in Word / Notepad" also goes here as ONE task (ROSE writes the whole document and opens it). "Show me myrosebd.com / scroll our website" (a website tour) and "WhatsApp message to 01… : …" also go here as ONE task. SCROLL WORKS ON THE PC (Dec 9 2026): "স্ক্রল / স্কুল করে নিচে যাও / উপরে যাও / page down" = pc_task with his words — it scrolls the page open in Chrome; Anything about the shop ADMIN PANEL = pc_task with his exact words ("এডমিনের প্রোডাক্টে ঢোকো" opens only Products; "সব বার দেখাও" shows every bar) — ROSE understands which. Never say scrolling or clicking works only on the phone, and never open an app or a search called "scroll". Use pc_control for one simple job (open one app, volume). If the job would send, post, pay, buy or delete something, first ask him and call again with confirmed=true only after he says yes.',
     parameters: {
       type: 'OBJECT',
       properties: {
@@ -314,6 +316,19 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
       const a = await runFbPageAudit(task);
       return { ok: a.ok, result: a.result, instruction: 'Say this check result in short natural Bengali: what is done, what is missing, then offer to fill the missing ones one by one with his yes.' };
     }
+    // 🔒 Dec 9 2026 17:20 (owner): an admin job is UNDERSTOOD first (pcUnderstand.ts): whole tour only if he wants all
+    // bars; otherwise just the bar he asked for, opened by its id
+    if (mentionsAdmin(task)) {
+      const plan = await understandAdmin(task);
+      if (plan.mode === 'go' && plan.view) {
+        const g = await runAdminGo(plan.view, !!plan.scroll);
+        return { ok: g.ok, result: g.result, instruction: g.ok ? 'The PC now shows exactly this admin bar in Chrome. In 2-3 short warm Bengali sentences explain what this bar is for and what he can do there (from your admin guide), then ask what he wants to do in it. Do not describe other bars.' : 'Say the problem in one short Bengali line.' };
+      }
+      if (plan.mode === 'tour') {
+        const t = await runPcTour('admin');
+        return { ok: t.ok, result: t.result, instruction: t.ok ? 'The PC now shows the admin in Chrome; it opens the next bar and scrolls by itself about every 9 seconds. Say these lines in order, one per bar, warmly and naturally in Bengali (about 9 seconds each).' : 'Say the problem in one short Bengali line.' };
+      }
+    }
     if (isScrollJob(task)) { // Dec 6 2026: scroll the page already open in Chrome
       const s = await runScroll(task);
       return { ok: s.ok, result: s.result, instruction: 'Say in a few Bengali words what is on the page now, or the problem.' };
@@ -323,8 +338,8 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
       const o = await openOneShop(oneShop);
       return { ok: o.ok, result: o.result, instruction: o.ok ? 'Say in one short Bengali line that the shop is open in Chrome and what it sells; ask if he wants to see anything in it.' : 'Say the problem in one short Bengali line.' };
     }
-    if (isAdminTourJob(task) || isShopsJob(task)) { // Dec 6 2026 (owner): our 12 designs / the website admin, in Chrome
-      const t = await runPcTour(isAdminTourJob(task) ? 'admin' : 'shops');
+    if (isShopsJob(task)) { // Dec 6 2026 (owner): our 12 designs / the website admin, in Chrome
+      const t = await runPcTour('shops');
       return { ok: t.ok, result: t.result, instruction: t.ok ? (isAdminTourJob(task) ? 'The PC now shows the admin in Chrome; it opens the next bar and scrolls by itself about every 9 seconds. Say these lines in order, one per bar, warmly and naturally in Bengali (about 9 seconds each). Never say ROSE cannot scroll on the PC.' : 'The PC now shows it in Chrome (the shops page scrolls by itself about every 9 seconds). Say these lines in order, warmly and naturally in Bengali, then ask if he wants to open one.') : 'Say the problem in one short Bengali line.' };
     }
     if (isTourJob(task)) {

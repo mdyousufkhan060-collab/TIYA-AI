@@ -15,6 +15,8 @@ import { runPcFiles, FILE_WORDS, FILE_ACT } from './pcFiles';
 import { isDocJob, runPcDoc } from './pcDocs';
 import { isWaJob, runPcWhatsApp } from './pcWhatsApp';
 import { isFbPageJob, runFbPageAudit } from './fbPageAudit';
+import { mentionsAdmin, understandAdmin } from './pcUnderstand';
+import { runAdminGo } from './pcTour';
 import { isAdminTourJob, isScrollJob, isShopsJob, isTourJob, oneShopUrl, openOneShop, runPcTour, runScroll } from './pcTour';
 import { runPhoneFiles, phoneFilesReady } from './phoneFiles';
 import { capturePcShot } from './pcShot';
@@ -162,6 +164,18 @@ async function routePcInner(message: string): Promise<string | null> {
       const a = await runFbPageAudit(m);
       return a.result;
     }
+    // 🔒 Dec 9 2026 17:20 (owner): admin jobs are understood first (pcUnderstand.ts) — one bar, or the whole tour only if asked
+    if (m.length <= 300 && mentionsAdmin(m) && (inRoseDesktop() || PC_WORD.test(m)) && (await pcOnline())) {
+      const plan = await understandAdmin(m);
+      if (plan.mode === 'go' && plan.view) {
+        const g = await runAdminGo(plan.view, !!plan.scroll);
+        return g.ok ? `${g.result} ✅` : `পিসিতে কাজটা হয়নি: ${g.result}`;
+      }
+      if (plan.mode === 'tour') {
+        const t = await runPcTour('admin');
+        return t.ok ? `পিসিতে দোকানের এডমিন প্যানেল (ডেমো) খুলে দেখাচ্ছি:\n${t.result}` : `পিসিতে কাজটা হয়নি: ${t.result}`;
+      }
+    }
     if (isScrollJob(m) && (inRoseDesktop() || PC_WORD.test(m)) && (await pcOnline())) { // Dec 6 2026: scroll the open Chrome page
       const s = await runScroll(m);
       return s.ok ? `${s.result} ✅` : `পিসিতে কাজটা হয়নি: ${s.result}`;
@@ -171,7 +185,7 @@ async function routePcInner(message: string): Promise<string | null> {
       const o = await openOneShop(one);
       return o.ok ? `${o.result} ✅` : `পিসিতে কাজটা হয়নি: ${o.result}`;
     }
-    const tk = m.length > 300 ? null : isAdminTourJob(m) ? 'admin' : isShopsJob(m) ? 'shops' : isTourJob(m) ? 'site' : null;
+    const tk = m.length > 300 ? null : isShopsJob(m) ? 'shops' : isShopsJob(m) ? 'shops' : isTourJob(m) ? 'site' : null;
     if (tk && (inRoseDesktop() || PC_WORD.test(m)) && (await pcOnline())) {
       const t = await runPcTour(tk);
       const head = tk === 'shops' ? 'পিসিতে আমাদের রেডি দোকানগুলো খুলে স্ক্রল করে দেখাচ্ছি' : tk === 'admin' ? 'পিসিতে দোকানের এডমিন প্যানেল (ডেমো) খুলে দেখাচ্ছি' : 'পিসিতে আমাদের ওয়েবসাইট খুলে একটা একটা অংশ দেখাচ্ছি';
