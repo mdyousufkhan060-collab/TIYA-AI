@@ -77,6 +77,8 @@ export async function routePcMessage(message: string): Promise<string | null> {
 async function routePcInner(message: string): Promise<string | null> {
   try {
     const m = String(message || '').trim();
+    // Dec 9 2026 20:05: noise heard as words (a playing song: "কোকোওওো") never starts a PC job
+    if (m && (await import('./pcWake')).garbled(m)) return null;
     // his YES (or NO) to the PC job ROSE just asked about (within 2 minutes)
     if (pending && Date.now() - pending.at < 120000 && YES.test(m)) {
       const p = pending; pending = null;

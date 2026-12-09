@@ -42,7 +42,11 @@ export function wakeOk(heard: string): boolean {
 // broken Bengali (two vowel signs side by side, never in a real word) means the words were not heard clearly —
 // no PC job / phone action runs on them. ে+া / ে+ৗ (the split ো / ৌ) are real and allowed.
 export function garbled(heard: string): boolean {
-  return /[\u09BE\u09BF\u09C0\u09C1\u09C2\u09C3\u09C8\u09CB\u09CC][\u09BE-\u09CC]/.test(String(heard || ''));
+  const h = String(heard || '');
+  // Dec 9 2026 20:05 (test: a playing song was heard as "কোকোওওো" and ROSE started another song): a vowel letter after
+  // a vowel sign or itself ("ওো", "ওও"), or the same letter 3 times, never happens in real words — it is noise
+  return /[\u09BE\u09BF\u09C0\u09C1\u09C2\u09C3\u09C8\u09CB\u09CC][\u09BE-\u09CC]/.test(h) || /[\u0985-\u0994][\u09BE-\u09CC]/.test(h)
+    || /([\u0985-\u0994])\1/.test(h) || /(\S)\1\1/.test(h);
 }
 export function strayWhileBusy(heard: string): boolean {
   const h = String(heard || '').trim();
