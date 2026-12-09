@@ -81,7 +81,7 @@ export const LandingPagesPanel: React.FC<{ store: Store; demo?: boolean }> = ({ 
       const src = url.trim();
       if (src) {
         // the page's LOOK only (colours, font, corners); their photos, words and name are never copied
-        const r = await fetch(`/api/lp-read?url=${encodeURIComponent(src)}`).then((x) => x.json()).catch(() => null) as { ok?: boolean; theme?: LpData['theme']; error?: string } | null;
+        const r = await fetch(`https://www.myrosebd.com/api/lp-read?url=${encodeURIComponent(src)}`).then((x) => x.json()).catch(() => null) as { ok?: boolean; theme?: LpData['theme']; error?: string } | null;
         if (r?.ok && r.theme) theme = { ...theme, ...r.theme };
         else setMsg(`লিংকের পেজটা পড়া গেল না (${r?.error || 'সাইট বাইরে থেকে পড়তে দেয় না'}) — "${LOOKS.find((l) => l.k === look)?.n}" ডিজাইন দিয়ে বানালাম।`);
       }
@@ -180,7 +180,7 @@ const Editor: React.FC<{ row: Row; store: Store; prods: Prod[]; base: string; de
   const undoTheme = () => setD((x) => { const h = [...(x.theme_hist || [])]; const last = h.pop(); return last ? { ...x, theme: last, theme_hist: h } : x; });
   const fromLink = async () => {
     setBusy('look'); setMsg('');
-    const r = await fetch(`/api/lp-read?url=${encodeURIComponent(lookUrl.trim())}`).then((x) => x.json()).catch(() => null) as { ok?: boolean; theme?: LpData['theme']; error?: string } | null;
+    const r = await fetch(`https://www.myrosebd.com/api/lp-read?url=${encodeURIComponent(lookUrl.trim())}`).then((x) => x.json()).catch(() => null) as { ok?: boolean; theme?: LpData['theme']; error?: string } | null;
     setBusy('');
     if (r?.ok && r.theme) { applyTheme(r.theme); setMsg('✓ লিংকের ডিজাইন বসানো হয়েছে — পছন্দ হলে SAVE, না হলে UNDO।'); } else setMsg(`লিংকের পেজটা পড়া গেল না (${r?.error || 'সাইট বাইরে থেকে পড়তে দেয় না'})।`);
   };

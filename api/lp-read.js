@@ -42,6 +42,7 @@ function hsl([r, g, b]) {
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 's-maxage=600');
+  res.setHeader('Access-Control-Allow-Origin', '*'); // the admin runs on several addresses (apex, www, the ROSE app)
   const u = okUrl(String((req.query && req.query.url) || ''));
   if (!u) return res.status(200).json({ ok: false, error: 'লিংকটা ঠিক নেই' });
   const html = await grab(u.toString());
