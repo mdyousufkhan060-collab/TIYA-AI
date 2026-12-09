@@ -93,7 +93,9 @@ async function run(uid: string, pc: string, j: Job): Promise<Res> {
   if (error) return { status: 'failed', result: {}, text: error.message };
   const id = (data as { id: string }).id;
   // Dec 3 10:18 (owner: "একটু ফাস্ট কাজ করো"): ask quickly at first (most steps finish within a second)
-  for (let i = 0; i < 40; i++) {
+  // Dec 9 2026: a Python-helper job (py.*) may open ROSE's Chrome first — it gets up to ~65 s (pcPy.ts)
+  const max = j.type.startsWith('py.') ? 90 : 40;
+  for (let i = 0; i < max; i++) {
     await new Promise((r) => setTimeout(r, i < 10 ? 250 : 700));
     const { data: row } = await supabase.from('pc_commands').select('status,result,result_text').eq('id', id).maybeSingle();
     const r = row as { status: string; result: any; result_text: string | null } | null;

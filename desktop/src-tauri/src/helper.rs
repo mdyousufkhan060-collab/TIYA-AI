@@ -288,6 +288,10 @@ fn run_job(screen: &mut Screen, j: &Value) -> (&'static str, Value, String) {
     if ["shutdown", "restart", "close_app"].contains(&kind.as_str()) && !yes {
         return need_yes("এই কাজের জন্য আপনার 'হ্যাঁ' দরকার।".into());
     }
+    // 🔒 Dec 9 2026 (owner): "py.*" jobs → the sealed Python helper (pyhelper.rs + desktop/pyhelper)
+    if let Some(r) = crate::pyhelper::run(&kind, &p, yes, &|t: &str| blocked(t)) {
+        return r;
+    }
     // Dec 3 2026 (owner OK): folders & files (files.rs) — find / list / make folder / save a file / open
     if let Some(r) = crate::files::run(&kind, &p, yes) {
         return r;

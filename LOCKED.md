@@ -925,3 +925,6 @@ Each feature lives in its own file, so changing one never breaks another.
 - pcYouTube.ts stepAside(): no longer minimizes ROSE (minimizing stopped the Live voice). focus_app chrome brings YouTube in front.
 - pcBrain.ts play_song: always the video id + ROSE's own tab (openInChrome); the search-box way stayed on the results page.
 - ytSearchHere(): if the first video can't be clicked, the video id is opened in the same tab.
+
+## 🔒 Dec 9 2026 23:00 — web side of the Python helper
+- src/lib/pcPy.ts: py.yt_play / py.yt_next / py.volume; an older ROSE.exe → off for 10 min, the old way runs. pcBrain play_song and ytNextOnce try it first. pcAgent run(): py.* jobs wait up to ~65 s.

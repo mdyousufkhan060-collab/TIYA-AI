@@ -91,6 +91,11 @@ async function doSkill(pick: BrainPick): Promise<string | null> {
       const vid = await ag.ytVideo(q);
       if (!vid) return `"${q}" YouTube-এ খুঁজে পাইনি, অন্য নাম বলবেন?`;
       yt.rememberSong(q, vid);
+      // 🔒 Dec 9 2026 (owner): the sealed Python helper plays it in ROSE's own Chrome and checks it really plays (pcPy.ts)
+      const pyR = await (await import('./pcPy')).pyPlay(vid);
+      if (pyR.ok) { b.afterPcJob('গান চালাও'); return `YouTube-এ চালিয়ে দিয়েছি ✅ (${pyR.text})`; }
+      if (!pyR.off) return `গানটা চালাতে পারিনি: ${pyR.text}`;
+      (await import('./pcPy')).markTabSong();
       const ok = await ag.openInChrome(`https://www.youtube.com/watch?v=${vid}`);
       if (!ok) return 'পিসিতে খুলতে পারিনি — কম্পিউটারে ROSE খোলা আছে কিনা দেখুন।';
       b.afterPcJob('গান চালাও');

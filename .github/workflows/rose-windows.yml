@@ -19,6 +19,44 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
+      # 🔒 Dec 9 2026 (owner: "সিকিউরিটি থাকবে, ভাইরাস যেন না ঢুকতে পারে"): the sealed Python helper (desktop/pyhelper)
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Python helper — tests, known-hole check, signed Python, packages, seal
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check pip-audit==2.7.3
+          python -m unittest discover -s pyhelper/tests -v
+          if ($LASTEXITCODE -ne 0) { throw 'helper tests failed' }
+          python -m pip_audit -r pyhelper/requirements.txt --strict
+          if ($LASTEXITCODE -ne 0) { throw 'a package has a known security hole' }
+          $pv = '3.12.8'
+          Invoke-WebRequest "https://www.python.org/ftp/python/$pv/python-$pv-embed-amd64.zip" -OutFile py.zip
+          Expand-Archive py.zip -DestinationPath rose-py -Force
+          $sig = Get-AuthenticodeSignature rose-py/python.exe
+          if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'Python Software Foundation') { throw 'python.exe is not signed by the Python Software Foundation' }
+          python -m pip install --disable-pip-version-check --only-binary=:all: --no-compile --platform win_amd64 --python-version 3.12 --implementation cp --target rose-py/Lib/site-packages -r pyhelper/requirements.txt
+          if ($LASTEXITCODE -ne 0) { throw 'pip failed' }
+          Copy-Item rose-py/Lib/site-packages/pywin32_system32/*.dll rose-py/
+          "python312.zip`n.`nLib\site-packages`nLib\site-packages\win32`nLib\site-packages\win32\lib`nLib\site-packages\Pythonwin" | Set-Content rose-py/python312._pth -Encoding ascii
+          Copy-Item pyhelper/rose.py rose-py/
+          Copy-Item -Recurse pyhelper/rose_py rose-py/rose_py
+          Get-ChildItem rose-py -Recurse -Directory -Filter __pycache__ | Remove-Item -Recurse -Force
+          $base = (Resolve-Path rose-py).Path
+          $lines = Get-ChildItem rose-py -Recurse -File | Sort-Object FullName | ForEach-Object {
+            $rel = $_.FullName.Substring($base.Length + 1).Replace('\', '/')
+            "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $rel"
+          }
+          [System.IO.File]::WriteAllText("$base\MANIFEST.sha256", ($lines -join "`n") + "`n")
+          $seal = (Get-FileHash rose-py/MANIFEST.sha256 -Algorithm SHA256).Hash.ToLower()
+          "ROSE_PY_MANIFEST_SHA256=$seal" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          # the helper really starts and answers (sealed files, isolated Python)
+          $env:ROSE_PY_TOKEN = ('a' * 48)
+          $out = '{"id":1,"token":"' + ('a' * 48) + '","kind":"py.ping"}' | & rose-py/python.exe -I -B rose-py/rose.py
+          Write-Host $out
+          if ($out -notmatch 'READY') { throw 'helper did not start' }
+          Remove-Item Env:ROSE_PY_TOKEN
+          Get-ChildItem rose-py -Recurse -Directory -Filter __pycache__ | Remove-Item -Recurse -Force
       - name: Icons
         run: npx --yes @tauri-apps/cli@2 icon ../public/icons/icon-512.png -o src-tauri/icons
       - name: Build ROSE
@@ -30,6 +68,7 @@ jobs:
           $v = '${{ github.event.inputs.version }}'
           $pkg = 'pkg'; New-Item -ItemType Directory -Force $pkg | Out-Null
           Copy-Item src-tauri/target/release/rose-desktop.exe $pkg/
+          Copy-Item -Recurse rose-py $pkg/rose-py   # the sealed Python helper (pyhelper.rs checks its seal)
           Copy-Item -Recurse msix/Assets $pkg/Assets
           (Get-Content msix/AppxManifest.xml -Raw).Replace('__VERSION__', $v) | Set-Content $pkg/AppxManifest.xml -Encoding UTF8
           $mk = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin' -Recurse -Filter makeappx.exe | Where-Object { $_.FullName -match 'x64' } | Sort-Object FullName -Descending | Select-Object -First 1

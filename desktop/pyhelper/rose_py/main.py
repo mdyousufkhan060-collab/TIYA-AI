@@ -1,0 +1,77 @@
+"""
+🔒 ROSE Python helper — entry (Dec 9 2026, owner MD YOUSUF KHAN). LOCKED.
+Started ONLY by ROSE.exe (which first checks the SHA-256 of every file of this helper). It reads one JSON request per
+line from its stdin and writes one JSON answer per line to stdout. It opens NO network port. When ROSE.exe closes the
+pipe, the helper exits. Every request goes through security.Gate first and is written to the audit log.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+
+from . import VERSION
+from .audit import Audit
+from .security import Gate, Refused
+
+
+def _routes():
+    from . import apps, browser, files, office, system
+    return {
+        "py.ping": lambda p, y: ("done", {"version": VERSION}, f"Python helper {VERSION} READY"),
+        "py.system": system.info, "py.volume": system.volume, "py.apps": system.apps,
+        "py.find_files": files.find, "py.open_file": files.open_file,
+        "py.yt_play": browser.yt_play, "py.yt_next": browser.yt_next, "py.yt_pause": browser.yt_pause,
+        "py.yt_resume": browser.yt_resume, "py.yt_state": browser.yt_state, "py.open_url": browser.open_url,
+        "py.browser_close": browser.close,
+        "py.app_click": apps.click, "py.app_type": apps.type_text, "py.app_read": apps.read,
+        "py.word_write": office.word_write, "py.excel_write": office.excel_write,
+    }
+
+
+def _low_priority() -> None:
+    try:
+        import psutil
+        psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS if os.name == "nt" else 10)
+    except Exception:
+        pass
+
+
+def serve(stdin=None, stdout=None, token: str | None = None, audit: Audit | None = None) -> None:
+    stdin = stdin or sys.stdin
+    stdout = stdout or sys.stdout
+    token = token if token is not None else os.environ.pop("ROSE_PY_TOKEN", "")
+    gate = Gate(token)
+    log = audit or Audit()
+    routes = _routes()
+    _low_priority()
+    for line in stdin:
+        line = line.strip()
+        if not line:
+            continue
+        rid, kind = None, "?"
+        try:
+            if len(line) > 40000:
+                raise Refused("অনুরোধটা অনেক বড়।")
+            req = json.loads(line)
+            rid = req.get("id") if isinstance(req, dict) else None
+            kind, payload, yes = gate.check(req)
+            status, result, text = routes[kind](payload, yes)
+            log.write(kind, status, text)
+        except Refused as e:
+            status, result, text = "failed", {"refused": True}, str(e)
+            log.write(kind, "refused", text)
+        except Exception as e:  # never a stack trace to the outside
+            status, result, text = "failed", {}, "কাজটা হয়নি।"
+            log.write(kind, "error", type(e).__name__)
+        stdout.write(json.dumps({"id": rid, "status": status, "result": result, "text": text}, ensure_ascii=False) + "\n")
+        stdout.flush()
+    try:
+        from . import browser
+        browser.close()
+    except Exception:
+        pass
+
+
+if __name__ == "__main__":
+    serve()

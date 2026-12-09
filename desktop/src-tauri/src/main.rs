@@ -17,6 +17,7 @@ mod awake;
 mod system;
 mod transfer;
 mod findfile;
+mod pyhelper;
 
 fn data_dir(app: &AppHandle) -> PathBuf {
     let d = app.path().app_local_data_dir().unwrap_or_else(|_| std::env::temp_dir().join("ROSE"));

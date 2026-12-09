@@ -1,0 +1,7 @@
+# ROSE Python helper — exact versions only (Dec 9 2026). The build runs pip-audit on these and stops on any known hole.
+psutil==6.1.1
+pywin32==308
+comtypes==1.4.8
+pycaw==20240316
+pywinauto==0.6.9
+playwright==1.49.1

@@ -137,6 +137,13 @@ let nextDoneAt = 0;
 let nextLast: { ok: boolean; text: string } = { ok: false, text: '' };
 export async function ytNextOnce(): Promise<{ ok: boolean; text: string }> {
   if (nextRun) return nextRun; // the same change already running → its own answer
+  // 🔒 Dec 9 2026: a song the Python helper started is changed by the helper (checked: a new title really plays)
+  const { pyNext, songVia } = await import('./pcPy');
+  if (songVia() === 'py') {
+    const r = await pyNext();
+    if (r.ok) return { ok: true, text: r.text };
+    if (!r.off) return { ok: false, text: r.text };
+  }
   // Dec 9 2026 17:35: only a change that really WORKED a moment ago answers a repeat; a failed one is tried again
   if (nextLast.ok && Date.now() - nextDoneAt < 2500) return nextLast; // asked twice at once → one answer
   nextRun = ytNextHere().then((r) => (r.ok || !/খোলা পাইনি/.test(r.text) ? r : { ok: false, text: 'এখন YouTube-এ কোনো গান চলছে না। কোন গান চালাব, নাম বলুন।' }));
