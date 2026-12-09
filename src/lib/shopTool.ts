@@ -19,7 +19,7 @@ export function buildShopTool(): Record<string, unknown> {
     parameters: {
       type: 'OBJECT',
       properties: {
-        action: { type: 'STRING', description: 'summary, products (count, out of stock, best sellers), list_orders, set_order_status, set_price, set_stock, publish, risky_ips, block_ip check_customer (courier record of a phone number, or of an order\'s number) or send_courier (book ONE website order with the shop\'s courier: ROSE checks the buyer and finds district + thana from the address first)' },
+        action: { type: 'STRING', description: 'brain (what ROSE learned about his shop: read it BEFORE writing any ad, post, product text or customer reply for his shop; learn = read the shop again now), summary, products (count, out of stock, best sellers), list_orders, set_order_status, set_price, set_stock, publish, risky_ips, block_ip check_customer (courier record of a phone number, or of an order\'s number) or send_courier (book ONE website order with the shop\'s courier: ROSE checks the buyer and finds district + thana from the address first)' },
         days: { type: 'NUMBER', description: 'For summary: 1 (today), 7, 30 or 90. Default 1' },
         status: { type: 'STRING', description: 'For list_orders: new, confirmed, packed, shipped, delivered, cancelled, returned, pending (= not delivered yet) or all. For set_order_status: the new status' },
         order_no: { type: 'NUMBER', description: 'For set_order_status: the order number, e.g. 1045. Use 0 with status confirmed to confirm ALL new orders' },
@@ -47,6 +47,22 @@ export async function runShopTool(args: any): Promise<Record<string, unknown>> {
     if (!shop) return { ok: false, instruction: 'He has no shop website yet. Tell him he can make one in SHOP DASHBOARD › CREATE MY WEBSITE.' };
     const act = String(args?.action || 'summary').toLowerCase();
     const ask = (what: string) => ({ ok: false, needs_yes: true, instruction: `Nothing changed yet. Ask him in one short Bengali line: "${what} — করব?" and call again with confirmed=true only if he says yes.` });
+
+    // 🔒 Dec 9 2026 (owner OK "আমার দোকান শেখো"): what ROSE learned about his shop (shop-brain): brief, the shop's way of
+    // talking, customer questions + answers, true ad angles, and what customers ask that the shop has not written yet
+    if (act === 'brain' || act === 'learn') {
+      let { data: b } = await supabase.from('store_brain').select('brief,facts,updated_at').eq('store_id', shop.id).maybeSingle();
+      if (!b || act === 'learn') {
+        await supabase.functions.invoke('shop-brain', { body: { store_id: shop.id } }).catch(() => null);
+        ({ data: b } = await supabase.from('store_brain').select('brief,facts,updated_at').eq('store_id', shop.id).maybeSingle());
+      }
+      if (!b) return { ok: false, instruction: 'Say in one short Bengali line that ROSE could not read the shop just now; try again in a minute.' };
+      const f = (b.facts || {}) as { ad_angles?: string[]; gaps?: string[] };
+      return {
+        ok: true, shop: shop.name, learned_at: b.updated_at, brain: b.brief, ad_angles: f.ad_angles || [], missing_info: f.gaps || [],
+        instruction: 'Use this to write in THIS shop\'s own way (its words, tone, true prices and policies) — ads, posts, product text, customer replies. Never invent offers or prices. If he asked what you learned, say 3-5 short Bengali lines (what sells most, how customers talk, and the missing_info he should add).',
+      };
+    }
 
     if (act === 'summary') {
       const days = [1, 7, 30, 90].includes(Number(args?.days)) ? Number(args.days) : 1;

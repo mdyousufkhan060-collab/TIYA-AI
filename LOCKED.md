@@ -859,3 +859,8 @@ Each feature lives in its own file, so changing one never breaks another.
   bottom: UPDATE NOW (newer) / OPEN MICROSOFT STORE — opens ms-windows-store://pdp/?PFN=MYROSEBD.ROSE-BanglaAIAssistant_nzwjk1aapfawt.
 - The Settings bottom notice on PC shows UPDATE NOW when the Store has a newer version. ABOUT ROSE shows PC x / phone x / WEB.
 - Admin › BETA & UPDATE: ROSE PC STORE VERSION + PC WHAT'S NEW (set after the Store publishes). Phone APK parts unchanged.
+
+## 🔒 SHOP BRAIN — "আমার দোকান শেখো" (owner OK Dec 9 2026)
+- supabase/functions/shop-brain: ROSE reads one shop (products, 60-day orders, chat, reviews, policies) and saves brief + FAQ + tone + ad angles + gaps in store_brain. Only the shop's own facts. Daily cron 'shop-brain-daily' (03:41 BD) for {all:true}.
+- rose-chat uses store_brain.brief (tone + answers); live product list stays the truth for price/stock.
+- src/lib/shopTool.ts: actions 'brain' / 'learn' — ROSE reads the brain before writing any ad, post, product text or reply.

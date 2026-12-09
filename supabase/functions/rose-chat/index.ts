@@ -91,12 +91,16 @@ Deno.serve(async (req) => {
     const { data: auto } = await db.rpc('store_autopilot_plan_ok', { p_store: s.id });
     const { data: prods } = await db.from('store_products').select('id,name,price,old_price,stock,short_description,options_label,options').eq('store_id', s.id).eq('active', true).order('sort').limit(150);
     const pay = Object.entries((s.pay_numbers || {}) as Record<string, string>).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(', ');
+    // 🔒 Dec 9 2026 (owner OK "আমার দোকান শেখো"): what ROSE learned about this shop (shop-brain) — its way of talking,
+    // what customers ask and the true answers, return/exchange rules — so ROSE answers like THIS shop
+    const { data: brain } = await db.from('store_brain').select('brief').eq('store_id', s.id).maybeSingle();
     const info = [
       `Shop: ${s.name}${s.name_bn ? ' (' + s.name_bn + ')' : ''}. ${s.tagline || ''}`,
       `Address: ${s.address || s.city || ''}. WhatsApp: ${s.whatsapp || s.phone || ''}. Email: ${s.email || ''}.`,
       placesLine(s),
       `Delivery charge: ${s.delivery_inside} Tk inside Dhaka, ${s.delivery_outside} Tk outside Dhaka. Payment: Cash on Delivery${pay ? ', ' + pay : ''}.`,
       s.note ? `Shop note: ${s.note}` : '',
+      brain?.brief ? `${String(brain.brief).slice(0, 3500)}\n(Use the SHOP BRAIN for the shop's tone and answers; the product list below is the live truth for prices and stock.)` : '',
       'Products (name · price Tk · old price · stock · options):',
       ...(prods || []).map((p: any) => `- ${p.name} · ${p.price}${p.old_price ? ' (was ' + p.old_price + ')' : ''} · ${p.stock > 0 ? 'in stock' : 'out of stock'}${p.options?.length ? ' · ' + (p.options_label || 'options') + ': ' + p.options.join('/') : ''}${p.short_description ? ' · ' + p.short_description : ''}`),
     ].filter(Boolean).join('\n');
