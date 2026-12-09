@@ -27,6 +27,10 @@
       "destination": "/api/admin-manifest"
     },
     {
+      "source": "/:f(google[0-9a-f]+\\.html)",
+      "destination": "/api/gverify"
+    },
+    {
       "source": "/shops-sitemap.xml",
       "destination": "/api/shops-sitemap"
     },

@@ -884,3 +884,9 @@ Each feature lives in its own file, so changing one never breaks another.
 - shop.com/?p=<seo slug or id> → that product's own title, description, og:image, price and Product schema (api/_product_seo.js, hooked in api/shop.js).
 - /store-sitemap.xml lists every active product with its photos (api/sitemap.js). The page looks the same.
 - IndexNow (Bing/Yandex, no account): public/33d6a7f656a7e2c3f9595af9817c0cf6.txt + seo-ping function, cron every 30 min pings changed products of every shop host.
+
+## 🔒 OWN-DOMAIN SHOPS → MY ROSE BD SEARCH CONSOLE (owner, Dec 9 2026)
+- Robot account rose-seo@gen-lang-client-0979234790.iam.gserviceaccount.com (Gemini Project); key = secret GSC_SA_JSON (owner set it).
+- gsc-sync (daily cron): Site Verification FILE token → shop_seo.gfile, served by api/gverify.js (vercel rewrite /googleXXXX.html) → verified,
+  owner Gmail added as owner → Search Console site + /store-sitemap.xml (every 7 days) → weekly report in shop_seo.report.
+- Shop owners need no account. rpc seo_gfile is the only public read.
