@@ -1,6 +1,6 @@
 /**
  * 🔒 LOCKED (owner MD YOUSUF KHAN OK, Dec 9 2026 13:32 — mockups home_pc.jpg / home_phone_2col.jpg):
- * myrosebd.com homepage top (Dec 9 13:45 owner: admin screens bigger — one per row on phone, taller cards; 13:58: demo-shop banners bigger; 15:01: ROSE door = old site picture left + words right, phone shows all 12 shops in a loop; 15:32: INSIDE THE ADMIN = 8 blue banners) — big title, two "doors" (ROSE AI left, ONLINE SHOP right), quick facts, the demo-shop
+ * myrosebd.com homepage top (Dec 9 13:45 owner: admin screens bigger — one per row on phone, taller cards; 13:58: demo-shop banners bigger; 15:01: ROSE door = old site picture left + words right, phone shows all 12 shops in a loop; 15:32: INSIDE THE ADMIN = 8 blue banners; 15:39: smaller, one swipe row, moves by itself) — big title, two "doors" (ROSE AI left, ONLINE SHOP right), quick facts, the demo-shop
  * banners running in a line, and INSIDE THE ADMIN (real screens from public/seo). Own file; Landing.tsx shows it
  * as the #top section. Changes only when the owner asks.
  */
@@ -19,6 +19,40 @@ const BANNERS: Array<{ img: string; title: string; href: string }> = [
   { img: 'rose', title: 'ROSE auto-pilot', href: '/ecommerce-admin-panel' },
   { img: 'staff', title: 'Staff management', href: '/ecommerce-admin-panel' },
 ];
+
+/** Dec 9 15:39 owner: the 8 banners smaller, side by side in one row — swipe left/right; it also moves by itself every 3 s
+ *  (stops while a finger or the mouse is on it). */
+const BannerRow: React.FC = () => {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const hold = React.useRef(false);
+  React.useEffect(() => {
+    const t = window.setInterval(() => {
+      const el = ref.current;
+      if (!el || hold.current) return;
+      const card = el.firstElementChild as HTMLElement | null;
+      const step = (card?.offsetWidth || 300) + 14;
+      if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 8) el.scrollTo({ left: 0, behavior: 'smooth' });
+      else el.scrollBy({ left: step, behavior: 'smooth' });
+    }, 3000);
+    return () => window.clearInterval(t);
+  }, []);
+  const on = () => { hold.current = true; };
+  const off = () => { hold.current = false; };
+  const move = (d: number) => { const el = ref.current; if (el) el.scrollBy({ left: d * ((el.firstElementChild as HTMLElement | null)?.offsetWidth || 300), behavior: 'smooth' }); };
+  return (
+    <div className="relative mx-auto max-w-[1400px] pb-12 pt-4" onMouseEnter={on} onMouseLeave={off} onTouchStart={on} onTouchEnd={() => window.setTimeout(off, 4000)}>
+      <div ref={ref} className="flex snap-x snap-mandatory gap-3.5 overflow-x-auto scroll-smooth px-3 pb-2 md:px-7 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {BANNERS.map((c) => (
+          <a key={c.img} href={c.href} className="block w-[78%] shrink-0 snap-start overflow-hidden rounded-2xl border border-white/[0.08] sm:w-[46%] md:w-[31%]">
+            <img src={`/seo/banners/${c.img}.webp`} alt={`MY ROSE BD admin — ${c.title}`} width={1672} height={941} loading="lazy" className="block h-auto w-full" />
+          </a>
+        ))}
+      </div>
+      <button type="button" aria-label="Back" onClick={() => move(-1)} className="absolute left-2 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/70 text-xl text-white hover:bg-black md:flex">‹</button>
+      <button type="button" aria-label="Next" onClick={() => move(1)} className="absolute right-2 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/70 text-xl text-white hover:bg-black md:flex">›</button>
+    </div>
+  );
+};
 
 const CSS = `
 @keyframes hdOrb{0%,100%{transform:scale(1);box-shadow:0 0 70px #ec489977}50%{transform:scale(1.05);box-shadow:0 0 110px #ec4899aa}}
@@ -110,13 +144,7 @@ export const HomeDoors: React.FC<{ appUrl: string; signedIn: boolean }> = ({ app
       <p className="text-xs font-bold tracking-[0.25em] text-teal-300">INSIDE THE ADMIN</p>
       <h2 className="mt-1.5 text-[28px] font-extrabold md:text-[30px]">Real screens. Not promises.</h2>
     </div>
-    <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-4 px-3 pb-12 pt-4 md:grid-cols-2 md:gap-5 md:px-7">
-      {BANNERS.map((c) => (
-        <a key={c.img} href={c.href} className="group block overflow-hidden rounded-[22px] border border-white/[0.08] transition-transform hover:-translate-y-1">
-          <img src={`/seo/banners/${c.img}.webp`} alt={`MY ROSE BD admin — ${c.title}`} width={1672} height={941} loading="lazy" className="block h-auto w-full" />
-        </a>
-      ))}
-    </div>
+    <BannerRow />
   </div>
 );
 
