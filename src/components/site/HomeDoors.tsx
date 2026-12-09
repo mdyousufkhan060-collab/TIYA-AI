@@ -1,6 +1,6 @@
 /**
  * 🔒 LOCKED (owner MD YOUSUF KHAN OK, Dec 9 2026 13:32 — mockups home_pc.jpg / home_phone_2col.jpg):
- * myrosebd.com homepage top (Dec 9 13:45 owner: admin screens bigger — one per row on phone, taller cards) — big title, two "doors" (ROSE AI left, ONLINE SHOP right), quick facts, the demo-shop
+ * myrosebd.com homepage top (Dec 9 13:45 owner: admin screens bigger — one per row on phone, taller cards; 13:58: demo-shop banners bigger) — big title, two "doors" (ROSE AI left, ONLINE SHOP right), quick facts, the demo-shop
  * banners running in a line, and INSIDE THE ADMIN (real screens from public/seo). Own file; Landing.tsx shows it
  * as the #top section. Changes only when the owner asks.
  */
@@ -84,10 +84,10 @@ export const HomeDoors: React.FC<{ appUrl: string; signedIn: boolean }> = ({ app
 
     {/* DEMO SHOPS RUNNING IN A LINE (tap = open that demo shop) */}
     <div className="overflow-hidden py-2">
-      <div className="hd-marq flex w-max gap-3">
+      <div className="hd-marq flex w-max gap-3 md:gap-4">
         {[...SHOPS, ...SHOPS].map((s, i) => (
           <a key={i} href={`https://${s}.myrosebd.com/`} aria-label={`${s} demo shop`} tabIndex={i < SHOPS.length ? 0 : -1}>
-            <img src={`/banners/demo-${s}.jpg`} alt={i < SHOPS.length ? `${s} demo shop` : ''} className="h-[60px] w-auto rounded-xl md:h-[84px]" loading="lazy" />
+            <img src={`/banners/demo-${s}.jpg`} alt={i < SHOPS.length ? `${s} demo shop` : ''} className="h-[96px] w-auto rounded-2xl md:h-[150px]" loading="lazy" />
           </a>
         ))}
       </div>
