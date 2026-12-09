@@ -251,6 +251,9 @@ export function useTiyaLiveVoice({
     source.start(startAt);
     pacerRef.current?.audio(startAt);
     nextStartTimeRef.current = startAt + buffer.duration / source.playbackRate.value;
+    // Dec 9 2026 (owner, PC: his words broke into pieces + ROSE stopped after one word): while ROSE's own voice plays,
+    // the mic needs a clearly louder voice to count as him (echoGuard in clientApi.gateNoise)
+    try { (window as unknown as { __roseSpeakUntil?: number }).__roseSpeakUntil = Date.now() + Math.max(0, nextStartTimeRef.current - ctx.currentTime) * 1000 + 350; } catch { /* ignore */ }
 
     activeSourcesRef.current.add(source);
     source.onended = () => {

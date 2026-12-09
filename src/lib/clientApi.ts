@@ -887,13 +887,19 @@ export class LocalLiveSocket {
       const now = Date.now();
       // Low bar, so soft Bangla words and word starts are never cut (a high bar made ROSE miss
       // what he said and he had to say it 2-3 times). Fans and TV stay below it.
-      const threshold = Math.max(this.gateFloor * 2, 0.006);
+      let threshold = Math.max(this.gateFloor * 2, 0.006);
+      // 🔒 Dec 9 2026 (owner, PC: "আমার কথা কয়বার ভাঙছে, রোজ একটা শব্দ বলে থেমে যায়"): ROSE's own voice from the
+      // speaker came back into the mic (garbled words in his chat, and it cut her off). While she is talking, only a
+      // clearly louder voice — him talking over her — passes; her echo is sent as silence. ECHO GUARD, LOCKED.
+      const speakUntil = (globalThis as unknown as { __roseSpeakUntil?: number }).__roseSpeakUntil || 0;
+      const herVoice = now < speakUntil;
+      if (herVoice) threshold = Math.max(threshold, 0.035);
       if (rms > threshold) {
         this.gateOpenUntil = now + 900; // keep word endings and short pauses inside a sentence
         return b64;
       }
       // learn the room's background level only from clearly quiet frames, and never let it climb high
-      if (rms < threshold * 0.7) this.gateFloor = Math.min(0.018, this.gateFloor * 0.96 + rms * 0.04);
+      if (!herVoice && rms < threshold * 0.7) this.gateFloor = Math.min(0.018, this.gateFloor * 0.96 + rms * 0.04);
       if (now < this.gateOpenUntil) return b64;
       let silent = this.silentCache.get(bin.length);
       if (!silent) {

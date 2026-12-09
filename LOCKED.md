@@ -836,3 +836,8 @@ Each feature lives in its own file, so changing one never breaks another.
   and say something on her own now and then. rose_knowledge 'our_journey' (owner Gmail only) = what was built / researched /
   fixed by day + what is left — Claude updates it after each job. owner_ping / owner_hours = his hours with ROSE open (7 days).
 - Prompt: only in the owner block. Speaks of it on her own at most once a conversation, never mid-job, care never guilt.
+
+## Dec 9 2026 10:50 — ECHO GUARD 🔒 (clientApi.gateNoise + useTiyaLiveVoice.playPcmChunk)
+- Owner (PC): his one sentence came in pieces with strange words, and ROSE said one word and stopped. Cause: her own voice
+  from the speaker came back into the mic → garbled "his" words + it cut her off. While her voice plays (window.__roseSpeakUntil),
+  the gate needs rms > 0.035 (him clearly talking over her); her echo goes as silence; the room level is not learned from her voice.
