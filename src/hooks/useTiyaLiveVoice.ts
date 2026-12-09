@@ -30,6 +30,10 @@ function makeTo16k() {
 }
 import { catchReplyMode, getReplyMode, setReplyMode } from '../lib/replyMode';
 import { appendErrorLog } from '../utils/storage';
+import { playThroughEchoLoop, type EchoLoop } from '../lib/echoLoopback';
+
+// 🔒 Dec 9 2026: ROSE's voice plays through a local WebRTC loop so the browser removes it from the mic (echoLoopback.ts)
+let echoLoop: EchoLoop | null = null;
 
 import { NavigationCommand, parseNavigationCommand } from '../utils/tiyaNavigation';
 
@@ -154,6 +158,8 @@ export function useTiyaLiveVoice({
       }
     }
     activeSourcesRef.current.clear();
+    // Dec 9 2026: she stopped — the echo guard ends a moment later (what is left in the room)
+    try { (window as unknown as { __roseSpeakUntil?: number }).__roseSpeakUntil = Date.now() + 300; } catch { /* ignore */ }
     if (outputCtxRef.current) {
       nextStartTimeRef.current = outputCtxRef.current.currentTime;
     } else {
@@ -195,6 +201,8 @@ export function useTiyaLiveVoice({
       outputCtxRef.current.close().catch(() => {});
       outputCtxRef.current = null;
     }
+    try { echoLoop?.close(); } catch { /* ignore */ }
+    echoLoop = null;
     gainNodeRef.current = null;
 
     if (wsRef.current) {
@@ -253,7 +261,7 @@ export function useTiyaLiveVoice({
     nextStartTimeRef.current = startAt + buffer.duration / source.playbackRate.value;
     // Dec 9 2026 (owner, PC: his words broke into pieces + ROSE stopped after one word): while ROSE's own voice plays,
     // the mic needs a clearly louder voice to count as him (echoGuard in clientApi.gateNoise)
-    try { (window as unknown as { __roseSpeakUntil?: number }).__roseSpeakUntil = Date.now() + Math.max(0, nextStartTimeRef.current - ctx.currentTime) * 1000 + 350; } catch { /* ignore */ }
+    try { (window as unknown as { __roseSpeakUntil?: number }).__roseSpeakUntil = Date.now() + Math.max(0, nextStartTimeRef.current - ctx.currentTime) * 1000 + (echoLoop?.ok ? 650 : 350); } catch { /* ignore */ }
 
     activeSourcesRef.current.add(source);
     source.onended = () => {
@@ -361,7 +369,12 @@ export function useTiyaLiveVoice({
     const outputCtx = new AudioContext({ sampleRate: 24000 });
     const gainNode = outputCtx.createGain();
     gainNode.gain.value = currentSettings.volume;
-    gainNode.connect(outputCtx.destination);
+    try { echoLoop?.close(); } catch { /* ignore */ }
+    echoLoop = null;
+    void playThroughEchoLoop(outputCtx, gainNode).then((l) => {
+      if (outputCtxRef.current === outputCtx) echoLoop = l; else l.close();
+      (window as unknown as { __roseEchoLoop?: boolean }).__roseEchoLoop = l.ok;
+    });
 
     inputCtxRef.current = inputCtx;
     outputCtxRef.current = outputCtx;

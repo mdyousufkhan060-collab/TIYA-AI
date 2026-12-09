@@ -872,6 +872,10 @@ export class LocalLiveSocket {
   private gateFloor = 0.01;
   private gateOpenUntil = 0;
   private silentCache = new Map<number, string>();
+  private echoLvl = 0.02;
+  private loudRun = 0;
+  private herOn = false;
+  private herAt = 0;
   private gateNoise(b64: string): string {
     try {
       const bin = atob(b64);
@@ -894,10 +898,30 @@ export class LocalLiveSocket {
       // clearly louder voice — him talking over her — passes; her echo is sent as silence. ECHO GUARD, LOCKED.
       const speakUntil = (globalThis as unknown as { __roseSpeakUntil?: number }).__roseSpeakUntil || 0;
       const herVoice = now < speakUntil;
-      if (herVoice) threshold = Math.max(threshold, 0.035);
-      if (rms > threshold) {
-        this.gateOpenUntil = now + 900; // keep word endings and short pauses inside a sentence
-        return b64;
+      // 🔒 Dec 9 2026 16:17 (owner: "দুইবার বলেছি, ভয়েস ৬-৭ বার উঠছে"): the guard now LEARNS how loud her echo is in
+      // this room (it was one fixed bar, and the mic's auto-gain made her echo louder than it). While she talks, his
+      // voice must be clearly above her echo AND last two frames in a row (a word, not a click); the gate then stays
+      // open only briefly, so her next words are not let through after him. Outside her talk nothing changed.
+      if (herVoice) {
+        if (!this.herOn) { this.herOn = true; this.herAt = now; this.gateOpenUntil = 0; this.loudRun = 0; }
+        threshold = Math.max(threshold, 0.035, this.echoLvl * 2.5);
+        const loud = rms > threshold;
+        // learn her echo: follows it up quickly when it is not him, comes down slowly
+        this.echoLvl += (rms - this.echoLvl) * (loud ? 0.03 : rms > this.echoLvl ? 0.3 : 0.02);
+        this.echoLvl = Math.min(0.2, Math.max(0.01, this.echoLvl));
+        const learning = now - this.herAt < 500 && rms < 0.15; // her first half second: learn, let only a shout through
+        if (loud && !learning) {
+          this.loudRun += 1;
+          if (this.loudRun >= 3) { this.gateOpenUntil = now + 300; return b64; }
+        } else this.loudRun = 0;
+        if (now < this.gateOpenUntil) return b64;
+      } else {
+        this.loudRun = 0;
+        this.herOn = false;
+        if (rms > threshold) {
+          this.gateOpenUntil = now + 900; // keep word endings and short pauses inside a sentence
+          return b64;
+        }
       }
       // learn the room's background level only from clearly quiet frames, and never let it climb high
       if (!herVoice && rms < threshold * 0.7) this.gateFloor = Math.min(0.018, this.gateFloor * 0.96 + rms * 0.04);
