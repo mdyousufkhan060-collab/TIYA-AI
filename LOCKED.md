@@ -871,3 +871,11 @@ Each feature lives in its own file, so changing one never breaks another.
   (src/utils/roseFiles/guideOnDemand.ts, guideByTopic in roseGuides.ts). Owner live prompt 98.6k → 54k letters.
 - Live context trims at 48k tokens (target 30k) instead of near the model limit.
 - Standard (turn) voice and text chat get exactly the same full prompt as before (promptForTurns).
+
+## 🔒 ORDERS › LATER (owner OK mockup later_buyers_list_mockup, Dec 9 2026)
+- Customers who say "পরে নেব / বেতন পেলে / ভেবে দেখি / later" in the website chat or Messenger are noted by ROSE in
+  store_later_buyers (product, size, reason, their words, remind date, a draft message).
+- DB trigger (_later_words regex) → later-note → _shared/laterBuyer.ts (AI only when words match). Order from same mobile → removed.
+- src/components/workspace/LaterBuyers.tsx + 🕓 LATER chip beside INCOMPLETE in OrdersBoard (every shop admin).
+- SEND only after the shop confirms the exact text (later-send: website chat, or Messenger inside 24 h). WhatsApp opens with the text. DONE hides.
+- rose-chat: a returning visitor (6 h+) is reminded once of what they liked.

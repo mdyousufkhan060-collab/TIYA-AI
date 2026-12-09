@@ -9,6 +9,7 @@ import { handleDiscount, type Prod } from './disc.ts';
 import { salesTalk } from '../_shared/salesTalk.ts';
 import { managerLine, placesLine } from '../_shared/shopManager.ts'; // Dec 8 2026 (owner): owner-name question -> manager's name
 import { NO_REPEAT, noRepeat } from '../_shared/noRepeat.ts'; // Dec 8 2026 (owner): no line twice in one chat
+import { laterReminderLine } from '../_shared/laterBuyer.ts'; // 🔒 Dec 9 2026 (owner OK): ORDERS › LATER (noting is done by later-note)
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -171,6 +172,7 @@ Deno.serve(async (req) => {
   const lang = isBn(text) ? 'Bangla (Bengali script)' : /\b(ami|apni|apnar|ache|koto|dam|kivabe|chai|lagbe|deliveri|taka|kemon|ki)\b/i.test(text) ? 'Bangla written in English letters (Banglish), the same way the customer writes' : 'English';
   const TALK = await salesTalk(db);
   const MANAGER = src.kind === 'store' ? await managerLine(db, src.id) : '';
+  const LATER = src.kind === 'store' && src.id ? await laterReminderLine(db, src.id, visitor) : '';
   const system = [
     `You are ROSE, the AI shop assistant of "${src.name}". You chat with a customer on the shop's website.`,
     `Reply ONLY in ${lang}. Short and friendly: 1 to 4 sentences. Use the customer's words. No markdown, no lists unless they ask for many items.`,
@@ -181,6 +183,7 @@ Deno.serve(async (req) => {
     TALK,
     NO_REPEAT,
     MANAGER,
+    LATER,
     src.kind === 'demo' ? 'This is a DEMO shop on myrosebd.com showing how ROSE works; answer like a real shop would.' : '',
     '--- SHOP INFORMATION ---',
     src.info.slice(0, 12000),

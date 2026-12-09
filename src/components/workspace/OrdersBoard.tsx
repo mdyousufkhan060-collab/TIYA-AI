@@ -21,6 +21,7 @@ import { Loader2, Plus } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { INVOICE_SIZES, STICKER_SIZES } from '../../utils/storePrint';
 import { OrderRiskLine, useOrderRisk } from './OrderRiskLine';
+import { LaterBuyers, useLaterCount } from './LaterBuyers'; // 🔒 Dec 9 2026 (owner OK): ORDERS › LATER
 
 const WA_BADGE: Record<string, [string, string]> = {
   queued: ['💬 WA waiting', 'bg-slate-200 text-slate-700'], sending: ['💬 WA sending', 'bg-slate-200 text-slate-700'],
@@ -187,6 +188,8 @@ export const OrdersBoard: React.FC<{
       .then(({ data }) => setDrafts((data as Draft[]) || []));
   }, [storeId]);
   useEffect(() => { loadDrafts(); }, [loadDrafts, orders.length]);
+  const [laterN, loadLater] = useLaterCount(storeId); // "পরে নেব" customers (LaterBuyers.tsx)
+  useEffect(() => { loadLater(); }, [loadLater, orders.length]);
   const dropDraft = async (d: Draft) => {
     await supabase.from('store_checkout_drafts').delete().eq('id', d.id);
     loadDrafts();
@@ -279,6 +282,7 @@ export const OrdersBoard: React.FC<{
           <button key={s} type="button" className={chip(status === s)} onClick={() => setStatus(s)}>{s.toUpperCase()} {byWhen.filter((o) => s === 'all' || o.status === s).length}</button>
         ))}
         {!readOnly && <button type="button" className={chip(status === 'incomplete') + ' !border-amber-500'} onClick={() => setStatus('incomplete')} data-testid="orders-incomplete">⏳ INCOMPLETE {drafts.length}</button>}
+        <button type="button" className={chip(status === 'later') + ' !border-violet-500'} onClick={() => setStatus('later')} data-testid="orders-later">🕓 LATER {laterN}</button>
       </div>
       {fresh && (
         <button type="button" onClick={() => { setFresh(''); setWhen('all'); setStatus('new'); }} className="flex w-full items-center gap-2 border border-emerald-400 bg-emerald-500/15 px-3 py-2 text-left text-[13px] font-extrabold text-emerald-300" data-testid="orders-fresh">
@@ -382,6 +386,7 @@ export const OrdersBoard: React.FC<{
         </div>
       )}
       {(note || msg) && <p className="px-1 text-[12px] font-bold text-emerald-300">{note || msg}</p>}
+      {status === 'later' && <LaterBuyers storeId={storeId} readOnly={readOnly} onChange={loadLater} />}
       {status === 'incomplete' && (
         <div className="space-y-2" data-testid="incomplete-list">
           <p className="border border-amber-500/40 bg-amber-500/10 p-2.5 text-[12px] text-amber-200">These customers typed their mobile at checkout but did not press Confirm. Call or WhatsApp them — many still want to order. A row goes away by itself when that number orders.</p>
@@ -403,9 +408,9 @@ export const OrdersBoard: React.FC<{
           ))}
         </div>
       )}
-      {status !== 'incomplete' && list.length === 0 && <p className="border border-white/[0.08] bg-[#11151E] p-4 text-[12.5px] text-slate-400">No orders here{readOnly ? '' : ' — tap ＋ to add one'}.</p>}
+      {status !== 'incomplete' && status !== 'later' && list.length === 0 && <p className="border border-white/[0.08] bg-[#11151E] p-4 text-[12.5px] text-slate-400">No orders here{readOnly ? '' : ' — tap ＋ to add one'}.</p>}
 
-      {status !== 'incomplete' && list.map((o) => {
+      {status !== 'incomplete' && status !== 'later' && list.map((o) => {
         const qty = (o.items || []).reduce((a, i) => a + Number(i.q || 0), 0);
         const pic = (o.items || []).map((i) => picOf(i)).find(Boolean) || '';
         const admin = /^Added by admin/i.test(o.note || '');
