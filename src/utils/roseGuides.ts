@@ -160,7 +160,7 @@ export const GUIDE_TOPICS: Record<string, string> = {
   maps: 'maps, route, traffic, weather', reply_style: 'voice vs typed replies', bank_guard: 'bank apps safety', community: 'community',
   gmail_login: 'Gmail / Google login', updates: 'app update, APK, beta, problems', whats_new: "what's new",
   fb_page_setup: 'Facebook page setup', ads: 'Facebook/Instagram ads, ad account, partner', schedule: 'schedule a Page video',
-  pc: 'ROSE on the PC', admin_panel: 'Admin panel bars (admin only)', admin_pitch: 'how to sell / market ROSE (admin)', site_studio: 'SITE STUDIO (admin)',
+  pc: 'ROSE on the PC', admin_panel: 'ROSE company Admin panel bars (owner only; NOT a shop admin — for shop admin bars use website_admin)', admin_pitch: 'how to sell / market ROSE (admin)', site_studio: 'SITE STUDIO (admin)',
   cleanup: 'clean-up, storage, errors, crashes (admin)',
 };
 export function guideByTopic(topic: string, mode: string | null | undefined, isAdmin: boolean): string {
