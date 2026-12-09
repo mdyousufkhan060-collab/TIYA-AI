@@ -71,6 +71,13 @@ const DEMO_INBOX: Array<['whatsapp' | 'messenger' | 'email', string, string, num
 export default function DemoAdminPage() {
   const key = (new URLSearchParams(window.location.search).get('s') || 'fashionhub').replace(/[^a-z0-9-]/gi, '');
   const [ready, setReady] = useState<'' | 'ok' | 'missing'>('');
+  // 🔒 Dec 9 2026 (owner): ?tour=1 → the admin shows itself bar by bar and scrolls (adminAutoTour.ts; ROSE on the PC opens it so)
+  useEffect(() => {
+    if (ready !== 'ok' || new URLSearchParams(window.location.search).get('tour') !== '1') return;
+    let end: (() => void) | undefined;
+    void import('../../lib/adminAutoTour').then((m) => { end = m.startAdminAutoTour(); });
+    return () => end?.();
+  }, [ready]);
   useEffect(() => {
     const out = () => { window.location.href = '/demos'; };
     window.addEventListener('rose-admin-exit', out);

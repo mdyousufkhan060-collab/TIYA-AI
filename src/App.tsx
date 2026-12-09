@@ -1358,6 +1358,18 @@ export default function App() {
         sendActionFeedback(`Action result: ${said}`);
         return;
       }
+      // 🔒 Dec 9 2026 16:30 (owner PC test: "স্কুল করে নিচে যাও" → "scroll down খোলা হচ্ছে…", a search opened, then the
+      // shop opened again): on the PC a scroll heard as an app name or a search is a scroll of the page open in Chrome
+      if (isPcApp() && (action.action === 'open_app' || action.action === 'web_search')) {
+        const said = String((action as { app?: string; query?: string }).app || (action as { query?: string }).query || '');
+        if (/স্ক্রল|স্ক্রোল|স্ক্রুল|স্কোল|scroll|স্কুল|page ?(down|up)/i.test(said)) {
+          const { runScroll } = await import('./lib/pcTour');
+          const r = await runScroll(said);
+          updateMessages((prev) => prev.map((m) => (m.id === msgId ? { ...m, actionStatus: r.ok ? 'executed' : 'failed', actionNote: r.result } : m)));
+          sendActionFeedback(`Action result: ${r.ok ? 'SUCCESS — the page open in Chrome on the PC was scrolled (' + r.result + '). Scrolling on the PC works.' : r.result}`);
+          return;
+        }
+      }
       // YouTube / song: find the first video and PLAY it (not just a results list).
       if (action.action === 'web_search') {
         const site = normalizeSearchSite(action.site);

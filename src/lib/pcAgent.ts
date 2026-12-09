@@ -51,7 +51,7 @@ export function buildPcAgentTool(): Record<string, unknown> {
   return {
     name: 'pc_task',
     description:
-      'Do a multi-step job on the user\'s own COMPUTER like a person would: look at the open window, click buttons, fill boxes, type, switch apps (e.g. "Chrome-এ YouTube খুলে Bangla news চালাও", "Word-এ নতুন ফাইল খুলে এই লেখাটা লেখো", "Settings-এ গিয়ে dark mode চালু করো"). A CV, bill / invoice, receipt, quotation, application or letter "in Word / Notepad" also goes here as ONE task (ROSE writes the whole document and opens it). "Show me myrosebd.com / scroll our website" (a website tour) and "WhatsApp message to 01… : …" also go here as ONE task. Use pc_control for one simple job (open one app, volume). If the job would send, post, pay, buy or delete something, first ask him and call again with confirmed=true only after he says yes.',
+      'Do a multi-step job on the user\'s own COMPUTER like a person would: look at the open window, click buttons, fill boxes, type, switch apps (e.g. "Chrome-এ YouTube খুলে Bangla news চালাও", "Word-এ নতুন ফাইল খুলে এই লেখাটা লেখো", "Settings-এ গিয়ে dark mode চালু করো"). A CV, bill / invoice, receipt, quotation, application or letter "in Word / Notepad" also goes here as ONE task (ROSE writes the whole document and opens it). "Show me myrosebd.com / scroll our website" (a website tour) and "WhatsApp message to 01… : …" also go here as ONE task. SCROLL WORKS ON THE PC (Dec 9 2026): "স্ক্রল / স্কুল করে নিচে যাও / উপরে যাও / page down" = pc_task with his words — it scrolls the page open in Chrome; "এডমিন প্যানেল / প্রত্যেকটা বার দেখাও" = pc_task too (the admin opens its bars and scrolls by itself). Never say scrolling or clicking works only on the phone, and never open an app or a search called "scroll". Use pc_control for one simple job (open one app, volume). If the job would send, post, pay, buy or delete something, first ask him and call again with confirmed=true only after he says yes.',
     parameters: {
       type: 'OBJECT',
       properties: {
@@ -313,7 +313,7 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
     }
     if (isAdminTourJob(task) || isShopsJob(task)) { // Dec 6 2026 (owner): our 12 designs / the website admin, in Chrome
       const t = await runPcTour(isAdminTourJob(task) ? 'admin' : 'shops');
-      return { ok: t.ok, result: t.result, instruction: t.ok ? 'The PC now shows it in Chrome (the shops page scrolls by itself about every 9 seconds). Say these lines in order, warmly and naturally in Bengali, then ask if he wants to open one.' : 'Say the problem in one short Bengali line.' };
+      return { ok: t.ok, result: t.result, instruction: t.ok ? (isAdminTourJob(task) ? 'The PC now shows the admin in Chrome; it opens the next bar and scrolls by itself about every 9 seconds. Say these lines in order, one per bar, warmly and naturally in Bengali (about 9 seconds each). Never say ROSE cannot scroll on the PC.' : 'The PC now shows it in Chrome (the shops page scrolls by itself about every 9 seconds). Say these lines in order, warmly and naturally in Bengali, then ask if he wants to open one.') : 'Say the problem in one short Bengali line.' };
     }
     if (isTourJob(task)) {
       const t = await runPcTour();

@@ -30,14 +30,20 @@ export const SHOPS_TOUR: string[] = [
   'GadgetZone গ্যাজেটের, Noor Islamic ইসলামিক পণ্যের, BoiGhor বইয়ের আর CakeHouse কেক ও গিফটের।',
   'যেকোনো ডিজাইনে ঢুকে দেখা যায়, ADMIN চাপলে তার এডমিন প্যানেলও দেখা যায়। পছন্দ হলে Use this design চাপলেই কয়েক মিনিটে নিজের দোকান চালু।',
 ];
-const ADMIN_URL = 'https://www.myrosebd.com/demo-admin?s=fashionhub';
+const ADMIN_URL = 'https://www.myrosebd.com/demo-admin?s=fashionhub&tour=1'; // Dec 9 2026: shows itself bar by bar (adminAutoTour.ts)
+// Dec 9 2026 (owner): one line per bar, in the order the admin opens itself (about 9 s each) — the REAL bars
 export const ADMIN_TOUR: string[] = [
-  'এটা দোকানের এডমিন প্যানেল (ডেমো)। আসল দোকানেও ঠিক এটাই থাকে। উপরে ড্যাশবোর্ডে আজকের অর্ডার, বিক্রি আর লাভ।',
-  'অর্ডার ম্যানেজমেন্ট: Orders, ভুয়া অর্ডার আটকানোর Order Shield, Customers, ROSE দিয়ে Live Chat, Auto-Pilot আর Invoice ও কুরিয়ার স্টিকার।',
-  'প্রোডাক্ট ম্যানেজমেন্ট: Products, Categories, Offers ও Coupons আর Reviews।',
-  'ওয়েবসাইট: হোমপেজ, ব্যানার ও ডিজাইন, নিজের Domain, SEO, Facebook ও Google Pixel আর Visitors।',
-  'টাকা ও ডেলিভারি: bKash, Nagad সহ Payments, Steadfast, Pathao সহ Delivery ও Courier, আর Reports।',
-  'টিম: Staff, যেখানে ম্যানেজার, মডারেটর বা সাপোর্ট যোগ করা যায়। নতুন অর্ডার এলে ROSE নিজে বলে দেয়।',
+  'এটা দোকানের এডমিন প্যানেল, ডেমো। আসল দোকানেও ঠিক এটাই থাকে। প্রথমে 01 Dashboard: আজকের অর্ডার, বিক্রি, কাস্টমার, চার্ট আর অর্ডারের অবস্থা।',
+  '02 Products: এখানে পণ্য তোলা হয় — ছবি, দাম, স্টক, সাইজ; পাশে ক্যাটাগরি, অফার-কুপন আর রিভিউ।',
+  '03 Orders, 3.1 All orders: সব অর্ডার এক তালিকায় — আজ, ৭ দিন, ৩০ দিন; একসাথে প্রিন্ট আর কুরিয়ারে পাঠানো।',
+  '3.2 Order Shield: ভুয়া অর্ডার আসার আগেই ধরে — ঝুঁকি ০ থেকে ১০০, কুরিয়ার রেকর্ড, SMS কোড বা অগ্রিম, ব্লক।',
+  '3.3 Invoice: A4, A5, A6, POS মাপে ইনভয়েস আর পার্সেলের স্টিকার।',
+  '3.4 Delivery: ওজন অনুযায়ী ডেলিভারি চার্জ, Steadfast-এ সরাসরি বুকিং, Pathao, RedX, Paperfly, eCourier।',
+  '04 Messages: কাস্টমারের লাইভ চ্যাট — ROSE নিজে উত্তর দেয়, মালিকও দিতে পারে।',
+  '05 Website: ব্যানার, নিজের ডোমেইন আর SEO — Google-এ দোকান কেমন দেখাচ্ছে তার রিপোর্ট।',
+  '06 Reports & visitors: মাসের বিক্রি, খরচ, লাভ, ভিজিটর আর পিক্সেল।',
+  '07 ROSE: Auto-pilot — ROSE নিজে কাস্টমার সামলায়, ছাড়ের নিয়ম মেনে, দরকার হলে মালিককে জিজ্ঞেস করে।',
+  '08 Staff: Gmail দিয়ে ম্যানেজার, মডারেটর বা সাপোর্ট যোগ করা যায়, প্রত্যেকে শুধু নিজের অংশ দেখে।',
 ];
 // Dec 6 2026 (PC test: "GadgetZone দোকানটা খুলে দেখাও" opened the admin in Edge and failed): one shop by its name →
 // that shop itself in Chrome. Our 12 designs + shops using ROSE. LOCKED.
@@ -92,7 +98,7 @@ export async function runPcTour(kind: 'site' | 'shops' | 'admin' = 'site'): Prom
   const lines = kind === 'shops' ? SHOPS_TOUR : kind === 'admin' ? ADMIN_TOUR : TOUR.map(([, s]) => s);
   void (async () => {
     await wait(9000);
-    if (kind === 'admin') return; // the admin is read aloud bar by bar; the page stays on the menu
+    if (kind === 'admin') return; // Dec 9 2026: the admin page opens its bars and scrolls by itself (?tour=1)
     for (let i = 1; i < lines.length; i++) {
       if (id !== running) return; // a new tour (or stop) started
       await pcStep('focus_app', { name: 'chrome' }); // never type or scroll inside ROSE itself
@@ -116,7 +122,11 @@ export function stopPcTour() { running++; lastTour = { kind: '', at: 0 }; }
 // Dec 6 2026 (PC test: "ক্রোমে নিচে স্ক্রল করো" opened a new Chrome window instead): scroll the page that is already
 // open in Chrome, no new window. LOCKED.
 // Dec 7 2026 (owner voice: "স্কুল করে নিচের দিকে যাও" → the listener bent স্ক্রল, ROSE "opened" an app named scroll down)
-export const isScrollJob = (m: string) => m.length <= 120 && /স্ক্রল|স্ক্রোল|স্ক্রুল|স্কোল|scroll|(ই?স্কুল|স্কল)\s*(করে|করো|কর)|নিচের দিকে|উপরের দিকে|নিচে নামাও|নিচে যাও|নিচে নামো|আরো নিচে|আরও নিচে|উপরে যাও|উপরে ওঠো|আরো দেখাও|আরও দেখাও|page ?down|page ?up/i.test(m) && !/ফেসবুক|facebook|টিকটক|tiktok|ফোনে|মোবাইলে|দোকান|ডিজাইন|ওয়েবসাইট|সাইট|myrosebd|এডমিন|অ্যাডমিন|admin|shop|store|website/i.test(m);
+// Dec 9 2026 16:30 (owner: "স্কুল করে নিচে যাও এডমিন প্যানেল বারে" did not scroll — admin / website words blocked it):
+// a clear scroll word always scrolls the page open in Chrome (only phone apps are left to the phone)
+const SCROLL_WORD = /স্ক্রল|স্ক্রোল|স্ক্রুল|স্কোল|scroll|(ই?স্কুল|স্কল)\s*(করে|করো|কর)|নিচে নামাও|নিচে যাও|নিচে নামো|আরো নিচে|আরও নিচে|উপরে যাও|উপরে ওঠো|page ?down|page ?up/i;
+export const isScrollJob = (m: string) => m.length <= 140 && !/ফেসবুক|facebook|টিকটক|tiktok|ফোনে|মোবাইলে/i.test(m) && (SCROLL_WORD.test(m) ||
+  (/নিচের দিকে|উপরের দিকে|আরো দেখাও|আরও দেখাও/i.test(m) && !/দোকান|ডিজাইন|ওয়েবসাইট|সাইট|myrosebd|এডমিন|অ্যাডমিন|admin|shop|store|website/i.test(m)));
 export async function runScroll(m: string): Promise<{ ok: boolean; result: string }> {
   stopPcTour();
   const up = /উপরে|উপরের|up\b|page ?up/i.test(m);
