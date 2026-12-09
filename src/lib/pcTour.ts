@@ -69,8 +69,11 @@ export function isShopsJob(m: string): boolean {
   return /দোকান|ডিজাইন|শপ|shops?\b|stores?\b|demo/i.test(m) && /তোমাদের|আমাদের|তোমার|রেডি|ready|ডেমো|demo|সব|কি কি|কী কী/i.test(m) &&
     /দেখাও|দেখান|দেখতে|দেখা|স্ক্রল|scroll|show|ঘুরিয়ে/i.test(m) && !/এডমিন|অ্যাডমিন|admin|অর্ডার|পণ্য|প্রোডাক্ট|বিক্রি|order|product|sale/i.test(m);
 }
+// Dec 9 2026 16:37 (owner voice heard as "এডবেন পেনাল … বার … ইস্কুল কুরে দেখা"): the listener bends the words —
+// admin / panel in their bent forms count too, and an admin tour wins over a plain scroll
+const ADMIN_W = /এডমিন|অ্যাডমিন|অ্যাডমিন|এডবেন|এডমেন|অ্যাডবেন|এডমিল|admin|admen/i;
 export function isAdminTourJob(m: string): boolean {
-  return /এডমিন|অ্যাডমিন|admin/i.test(m) && /প্যানেল|panel|কি কি|কী কী|দেখাও|দেখান|কি আছে|কী আছে/i.test(m) && !/আমার দোকানের অর্ডার|আজকের অর্ডার/i.test(m);
+  return ADMIN_W.test(m) && /প্যানেল|পেনাল|প্যানাল|পেনেল|panel|বার|কি কি|কী কী|দেখাও|দেখান|দেখা|কি আছে|কী আছে|স্ক্রল|স্কুল|ইস্কুল|ঘুরে/i.test(m) && !/আমার দোকানের অর্ডার|আজকের অর্ডার/i.test(m);
 }
 
 export function isTourJob(m: string): boolean {
@@ -125,7 +128,7 @@ export function stopPcTour() { running++; lastTour = { kind: '', at: 0 }; }
 // Dec 9 2026 16:30 (owner: "স্কুল করে নিচে যাও এডমিন প্যানেল বারে" did not scroll — admin / website words blocked it):
 // a clear scroll word always scrolls the page open in Chrome (only phone apps are left to the phone)
 const SCROLL_WORD = /স্ক্রল|স্ক্রোল|স্ক্রুল|স্কোল|scroll|(ই?স্কুল|স্কল)\s*(করে|করো|কর)|নিচে নামাও|নিচে যাও|নিচে নামো|আরো নিচে|আরও নিচে|উপরে যাও|উপরে ওঠো|page ?down|page ?up/i;
-export const isScrollJob = (m: string) => m.length <= 140 && !/ফেসবুক|facebook|টিকটক|tiktok|ফোনে|মোবাইলে/i.test(m) && (SCROLL_WORD.test(m) ||
+export const isScrollJob = (m: string) => m.length <= 140 && !isAdminTourJob(m) && !/ফেসবুক|facebook|টিকটক|tiktok|ফোনে|মোবাইলে/i.test(m) && (SCROLL_WORD.test(m) ||
   (/নিচের দিকে|উপরের দিকে|আরো দেখাও|আরও দেখাও/i.test(m) && !/দোকান|ডিজাইন|ওয়েবসাইট|সাইট|myrosebd|এডমিন|অ্যাডমিন|admin|shop|store|website/i.test(m)));
 export async function runScroll(m: string): Promise<{ ok: boolean; result: string }> {
   stopPcTour();

@@ -115,6 +115,7 @@ import { PcControlPage } from './components/desktop/PcControl';
 import { DesktopAllow } from './components/desktop/DesktopAllow';
 import { startBubbleBridge, setMicRest, micResting, pcMediaPause } from './lib/pcBubble';
 import { startRoseWake, listenForName } from './lib/roseWakeBridge';
+import { startBubbleOnMinimize } from './lib/pcBubbleAuto';
 import { isQuietOrder, quietOn, setQuiet } from './lib/quietMode';
 import { echoAllActive } from './lib/echoAll';
 import { setLastReply } from './lib/lastReply';
@@ -838,6 +839,7 @@ export default function App() {
     window.addEventListener('rose-call-ended', onEnd);
     // Dec 3 2026 (owner OK): the PC ROSE bubble's "কথা বলো" opens ROSE and starts listening (lib/pcBubble.ts)
     startBubbleBridge();
+    startBubbleOnMinimize(); // Dec 9 2026: minimized → the round bubble on top (pcBubbleAuto.ts)
     // Dec 3 2026: "রোজ" wake word while ROSE's video plays on the PC (lib/roseWakeBridge.ts)
     startRoseWake();
     window.addEventListener('rose-bubble-talk', onEnd);
