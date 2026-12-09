@@ -89,6 +89,22 @@ class UrlTests(unittest.TestCase):
                 security.yt_id(v)
 
 
+class DocTests(unittest.TestCase):
+    def test_read_only_types(self):
+        from rose_py import docs
+        for f in ("a.docm", "b.xlsm", "c.exe", "d.ps1", "e.pptx"):
+            with self.assertRaises(Refused):
+                docs.check("D:\\Work\\" + f, ROOTS)
+        self.assertTrue(docs.check("D:\\Work\\sales.xlsx", ROOTS).endswith("sales.xlsx"))
+        with self.assertRaises(Refused):
+            docs.check("C:\\Windows\\a.txt", ROOTS)
+
+    def test_new_actions_known(self):
+        g = Gate(TOK)
+        for k in ("py.top", "py.media", "py.window", "py.read_file", "py.web_read", "py.health", "py.defender"):
+            self.assertEqual(g.check({"token": TOK, "kind": k})[0], k)
+
+
 class ServeTests(unittest.TestCase):
     def test_serve_and_audit_chain(self):
         from rose_py import main

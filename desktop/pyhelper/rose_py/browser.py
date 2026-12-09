@@ -164,6 +164,20 @@ def open_url(p: dict, _yes: bool):
     return "done", {"title": page.title()[:100]}, f"খুলেছি: {page.title()[:60]}"
 
 
+def web_read(p: dict, _yes: bool):
+    """the words of one web page, so ROSE can answer from it (a separate tab, closed after; no scripts of his run)"""
+    url = safe_url(str(p.get("url") or ""))
+    _get_page()
+    pg = _ctx.new_page()
+    try:
+        pg.goto(url, wait_until="domcontentloaded", timeout=25000)
+        text = pg.inner_text("body")[:6000]
+        title = pg.title()[:100]
+    finally:
+        pg.close()
+    return "done", {"title": title, "text": text}, f"পড়েছি: {title}"
+
+
 def close(_p: dict = None, _yes: bool = False):
     global _pw, _ctx, _page
     try:

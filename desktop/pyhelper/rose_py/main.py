@@ -16,7 +16,7 @@ from .security import Gate, Refused
 
 
 def _routes():
-    from . import apps, browser, files, office, system
+    from . import apps, browser, docs, files, media, office, system, windows
     return {
         "py.ping": lambda p, y: ("done", {"version": VERSION}, f"Python helper {VERSION} READY"),
         "py.system": system.info, "py.volume": system.volume, "py.apps": system.apps,
@@ -26,7 +26,26 @@ def _routes():
         "py.browser_close": browser.close,
         "py.app_click": apps.click, "py.app_type": apps.type_text, "py.app_read": apps.read,
         "py.word_write": office.word_write, "py.excel_write": office.excel_write,
+        "py.top": system.top, "py.disks": system.disks, "py.network": system.network, "py.defender": system.defender,
+        "py.media": media.control, "py.window": windows.control, "py.read_file": docs.read, "py.web_read": browser.web_read,
+        "py.health": health,
     }
+
+
+def health(_p: dict, _yes: bool):
+    """self-check: which parts can start on this PC (nothing is run, only loaded)"""
+    import importlib
+    parts = {"system": "psutil", "sound": "pycaw.pycaw", "apps": "pywinauto", "office": "win32com.client",
+             "browser": "playwright.sync_api", "media": "winrt.windows.media.control", "pdf": "pypdf", "word": "docx",
+             "excel": "openpyxl"}
+    ok, bad = [], []
+    for name, mod in parts.items():
+        try:
+            importlib.import_module(mod)
+            ok.append(name)
+        except Exception:
+            bad.append(name)
+    return "done", {"ok": ok, "bad": bad, "version": VERSION}, (f"সব {len(ok)}টা অংশ READY" if not bad else f"READY: {', '.join(ok)} — চালু হয়নি: {', '.join(bad)}")
 
 
 def _low_priority() -> None:

@@ -12,7 +12,7 @@ import { ADMIN_VIEWS } from './adminViews';
 
 /** when the brain last got no answer in time — the admin check then uses its word map at once (no second wait) */
 export let brainSlowAt = 0;
-export type BrainPick = { skill: string; q?: string; view?: string; scroll?: boolean; dir?: string; url?: string; name?: string; task?: string };
+export type BrainPick = { skill: string; q?: string; view?: string; scroll?: boolean; dir?: string; url?: string; name?: string; task?: string; what?: string; action?: string; level?: number };
 
 const SKILLS = `play_song {q}: play a song / waz / gojol / video on YouTube. q = ONLY what to find, clean (e.g. "Kumar Sanu romantic song", "Azhari waz"); if he named nothing specific, q = "bangla song" (or "bangla waz" / "islamic gojol").
 next_song: change / skip to another song or video (he does NOT name a new one).
@@ -26,6 +26,12 @@ shops_tour: show our ready-made shop designs.
 shop_open {name}: open one demo shop by its name.
 scroll {dir}: scroll the page that is open now (dir = down / up / top / bottom).
 open_site {url}: open one website (full https url).
+pc_info {what}: facts about THIS PC, read only. what = system (battery, CPU, RAM) | top (which apps make it slow) | disk (free space on each drive) | network (is the internet on, how fast) | security (Windows antivirus / virus protection status) | health (ROSE's own PC helper self-check).
+media_any {action}: ANY player on the PC (Spotify, VLC, a browser…), not only ROSE's song. action = now (what is playing now) | playpause | next | prev.
+volume {action, level}: computer sound. action = up | down | mute | unmute | get | set (level 0-100).
+window {action, name}: an open app's window. action = focus (bring to front) | min | max | restore (never close — closing is his own job). name = a word from its title (e.g. "word", "excel", "chrome").
+read_file {name}: read one of HIS documents (PDF, Word, Excel, CSV, TXT) and answer from it. name = words of the file name he said.
+web_read {url}: read one web page (full https url) and answer from it.
 agent {task}: any other job on the computer (apps, files, typing, Facebook, Gmail, Word…) — task = his words, cleaned.
 chat: not a computer job (a question, talk, advice) — ROSE just answers.`;
 
@@ -137,7 +143,44 @@ async function doSkill(pick: BrainPick): Promise<string | null> {
       if (!(await ag.openInChrome(url))) return 'পিসিতে খুলতে পারিনি — কম্পিউটারে ROSE খোলা আছে কিনা দেখুন।';
       return 'Chrome-এ খুলেছি ✅'; // a site's title rarely has its address, so only the open itself is checked here
     }
+    // 🔒 Dec 9 2026 23:05 (owner: "আরো শক্তিশালী"): jobs of the sealed Python helper (pcPy.ts; older ROSE.exe → honest line)
+    case 'pc_info': case 'media_any': case 'volume': case 'window': case 'read_file': case 'web_read': return pySkill(pick);
     case 'agent': return null; // the old path runs the full look-and-act loop (with its YES rules) for his own words
+    default: return null;
+  }
+}
+
+async function pySkill(pick: BrainPick & { what?: string; action?: string; level?: number }): Promise<string | null> {
+  const { pyCall, PY_NEEDS } = await import('./pcPy');
+  const say = (r: { ok: boolean; text: string; off?: boolean }) => (r.off ? PY_NEEDS : r.ok ? `${r.text} ✅` : r.text);
+  switch (pick.skill) {
+    case 'pc_info': {
+      const k = ({ system: 'py.system', top: 'py.top', disk: 'py.disks', network: 'py.network', security: 'py.defender', health: 'py.health' } as Record<string, string>)[String(pick.what || 'system')] || 'py.system';
+      return say(await pyCall(k));
+    }
+    case 'media_any': return say(await pyCall('py.media', { action: String(pick.action || 'now') }));
+    case 'volume': return say(await pyCall('py.volume', pick.level === undefined ? { action: String(pick.action || 'get') } : { action: 'set', level: Number(pick.level) }));
+    case 'window': {
+      const act = String(pick.action || 'focus');
+      // closing a window can lose unsaved work → the helper asks for his YES (needs_yes) and nothing is closed now
+      return say(await pyCall('py.window', { action: act, name: String(pick.name || '').slice(0, 60) }));
+    }
+    case 'read_file': {
+      const f = await pyCall('py.find_files', { name: String(pick.name || '').slice(0, 80) });
+      if (f.off) return PY_NEEDS;
+      const files = ((f.result?.files as string[]) || []).filter((x) => /\.(pdf|docx|xlsx|csv|txt|md)$/i.test(x));
+      if (!files.length) return `"${pick.name}" নামে পড়ার মতো কোনো ফাইল পাইনি।`;
+      const r = await pyCall('py.read_file', { path: files[0] });
+      if (!r.ok) return r.text;
+      return `📄 ${String(r.result?.name || '')} — ফাইলের লেখা (এখান থেকে উত্তর দাও, পুরোটা পড়ে শুনিও না):\n${String(r.result?.text || '').slice(0, 3500)}`;
+    }
+    case 'web_read': {
+      if (!/^https:\/\/[\w.-]+\.[a-z]{2,}/i.test(String(pick.url || ''))) return null;
+      const r = await pyCall('py.web_read', { url: String(pick.url) });
+      if (r.off) return PY_NEEDS;
+      if (!r.ok) return r.text;
+      return `🌐 ${String(r.result?.title || '')} — পেজের লেখা (এখান থেকে উত্তর দাও):\n${String(r.result?.text || '').slice(0, 3500)}`;
+    }
     default: return null;
   }
 }

@@ -34,6 +34,9 @@ ACTIONS = {
     "py.app_click", "py.app_type", "py.app_read",
     # Office
     "py.word_write", "py.excel_write",
+    # Dec 9 2026 23:05: PC health, any player, windows, reading documents and web pages, self-check (all read-only
+    # except media keys and window size; closing a window needs YES inside windows.py)
+    "py.top", "py.disks", "py.network", "py.defender", "py.media", "py.window", "py.read_file", "py.web_read", "py.health",
 }
 NEEDS_YES = {"py.app_click_danger"}  # a Send / Delete / Pay … button: app_click asks for YES itself (see apps.py)
 

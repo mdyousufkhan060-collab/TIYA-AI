@@ -54,3 +54,70 @@ def apps(_p: dict, _yes: bool):
         if t and not blocked(t) and t not in names:
             names.append(t[:80])
     return "done", {"windows": names[:40]}, f"খোলা আছে {len(names)}টা উইন্ডো।"
+
+
+def top(_p: dict, _yes: bool):
+    """which apps use the most CPU / memory right now (read only) — "PC স্লো কেন?" """
+    import psutil
+    procs = list(psutil.process_iter(["name", "memory_info"]))
+    for pr in procs:
+        try:
+            pr.cpu_percent(None)
+        except Exception:
+            pass
+    import time
+    time.sleep(0.8)
+    rows = []
+    for pr in procs:
+        try:
+            name = pr.info["name"] or "?"
+            if blocked(name) or name.lower() in ("system idle process", "idle"):
+                continue
+            rows.append((pr.cpu_percent(None), (pr.info["memory_info"].rss if pr.info["memory_info"] else 0) // (1024 * 1024), name))
+        except Exception:
+            continue
+    by_cpu = sorted(rows, reverse=True)[:5]
+    by_ram = sorted(rows, key=lambda r: r[1], reverse=True)[:5]
+    line = ", ".join(f"{n} {c:.0f}%" for c, _m, n in by_cpu)
+    return "done", {"cpu": [[n, round(c, 1)] for c, _m, n in by_cpu], "ram_mb": [[n, m] for _c, m, n in by_ram]}, f"সবচেয়ে বেশি CPU: {line}"
+
+
+def disks(_p: dict, _yes: bool):
+    import psutil
+    out = []
+    for part in psutil.disk_partitions(all=False):
+        try:
+            u = psutil.disk_usage(part.mountpoint)
+        except Exception:
+            continue
+        out.append({"drive": part.mountpoint, "free_gb": round(u.free / 1e9, 1), "total_gb": round(u.total / 1e9, 1)})
+    line = ", ".join(f"{d['drive'].rstrip(chr(92))} {d['free_gb']} GB খালি" for d in out)
+    return "done", {"drives": out}, line or "ড্রাইভ পাইনি।"
+
+
+def network(_p: dict, _yes: bool):
+    """internet on? how fast does a known server answer (read only; one fixed address, nothing he says is sent)"""
+    import socket
+    import time
+    t = time.monotonic()
+    try:
+        with socket.create_connection(("www.google.com", 443), timeout=4):
+            ms = round((time.monotonic() - t) * 1000)
+        return "done", {"online": True, "ms": ms}, f"ইন্টারনেট চালু আছে, সাড়া দিতে {ms} মিলিসেকেন্ড লাগছে।"
+    except OSError:
+        return "done", {"online": False}, "ইন্টারনেট পাচ্ছি না।"
+
+
+def defender(_p: dict, _yes: bool):
+    """Windows Security (Defender) status — read only"""
+    import win32com.client
+    wmi = win32com.client.GetObject("winmgmts:\\\\.\\root\\Microsoft\\Windows\\Defender")
+    st = list(wmi.ExecQuery("SELECT AntivirusEnabled, RealTimeProtectionEnabled, AntivirusSignatureAge, QuickScanAge FROM MSFT_MpComputerStatus"))
+    if not st:
+        return "failed", {}, "Windows Security-এর তথ্য পাইনি (অন্য অ্যান্টিভাইরাস চালু থাকতে পারে)।"
+    s = st[0]
+    on, rt = bool(s.AntivirusEnabled), bool(s.RealTimeProtectionEnabled)
+    age, scan = int(s.AntivirusSignatureAge or 0), int(s.QuickScanAge or 0)
+    ok = on and rt and age <= 3
+    text = ("PC সুরক্ষিত ✅ " if ok else "সতর্কতা: ") + f"অ্যান্টিভাইরাস {'চালু' if on else 'বন্ধ'}, রিয়েল-টাইম সুরক্ষা {'চালু' if rt else 'বন্ধ'}, ভাইরাস-তালিকা {age} দিন পুরনো, শেষ স্ক্যান {scan} দিন আগে।"
+    return "done", {"av": on, "realtime": rt, "sig_age": age, "scan_age": scan}, text

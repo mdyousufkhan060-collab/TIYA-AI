@@ -928,3 +928,7 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## 🔒 Dec 9 2026 23:00 — web side of the Python helper
 - src/lib/pcPy.ts: py.yt_play / py.yt_next / py.volume; an older ROSE.exe → off for 10 min, the old way runs. pcBrain play_song and ytNextOnce try it first. pcAgent run(): py.* jobs wait up to ~65 s.
+
+## 🔒 Dec 9 2026 23:10 — helper 1.1.0 powers (owner: "আরো শক্তিশালী, সব একসাথে")
+- pyhelper: system.top/disks/network/defender, media.py (Windows media controls, any player), windows.py (focus/min/max/restore; close needs YES), docs.py (read PDF/DOCX/XLSX/CSV/TXT, read only, macros refused), browser.web_read, main.health. CI fails if any part can't load on Windows.
+- pcBrain skills: pc_info, media_any, volume, window, read_file, web_read → pcPy.pyCall; an older ROSE.exe gets an honest "needs 1.8.0" line.

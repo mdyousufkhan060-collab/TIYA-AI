@@ -10,13 +10,13 @@ import { pcStep } from './pcAgent';
 let offUntil = 0;
 let via: 'py' | 'tab' | null = null;
 
-type R = { ok: boolean; text: string; off?: boolean };
+type R = { ok: boolean; text: string; off?: boolean; result?: Record<string, unknown> };
 
 async function py(kind: string, payload: Record<string, unknown> = {}): Promise<R> {
   if (Date.now() < offUntil) return { ok: false, text: '', off: true };
   const r = await pcStep(kind, payload);
   if (!r) return { ok: false, text: 'PC সংযোগ নেই।', off: true };
-  if (r.status === 'done') return { ok: true, text: r.text };
+  if (r.status === 'done') return { ok: true, text: r.text, result: (r.result || {}) as Record<string, unknown> };
   // an older ROSE.exe ("এখনো জানে না") or a helper that is not running / failed its seal → the old way for 10 min
   if (/এখনো জানে না|Python helper চালু নেই/.test(r.text || '') || (r.result as { py_off?: boolean })?.py_off) {
     offUntil = Date.now() + 10 * 60e3;
@@ -44,3 +44,7 @@ export async function pyNext(): Promise<R> {
 export async function pyVolume(action: 'up' | 'down' | 'mute' | 'unmute' | 'get' | 'set', level?: number): Promise<R> {
   return py('py.volume', level === undefined ? { action } : { action, level });
 }
+
+/** any allowed helper job (the helper's own gate decides; an older ROSE.exe → off) */
+export const pyCall = (kind: string, payload: Record<string, unknown> = {}) => py(kind, payload);
+export const PY_NEEDS = 'এটা ROSE for Windows 1.8.0-এর নতুন Python helper দিয়ে হয় — Store-এ নতুন ভার্সন এলে আপডেট করে নিন।';
