@@ -883,3 +883,4 @@ Each feature lives in its own file, so changing one never breaks another.
 ## 🔒 PRODUCT PAGES FOR GOOGLE (owner, Dec 9 2026: customers' own-domain shops must rank)
 - shop.com/?p=<seo slug or id> → that product's own title, description, og:image, price and Product schema (api/_product_seo.js, hooked in api/shop.js).
 - /store-sitemap.xml lists every active product with its photos (api/sitemap.js). The page looks the same.
+- IndexNow (Bing/Yandex, no account): public/33d6a7f656a7e2c3f9595af9817c0cf6.txt + seo-ping function, cron every 30 min pings changed products of every shop host.
