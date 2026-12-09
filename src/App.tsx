@@ -1408,7 +1408,7 @@ export default function App() {
         const site = normalizeSearchSite(action.site);
         // 🔒 Dec 7 2026 11:50 (owner voice test: "গান পরিবর্তন করো" opened youtube.com/results?search_query=another in a
         // new tab, again and again, and no song played): on the PC a song change is done right there (pcYouTube.ts)
-        if (site === 'youtube_next' && isPcApp()) {
+        if (isPcApp() && (site === 'youtube_next' || ((site === 'youtube' || site === 'music') && (await import('./lib/pcYouTube')).isChangeWordQuery(String(action.query || ''))))) {
           const { ytNextOnce } = await import('./lib/pcYouTube');
           const y = await ytNextOnce();
           updateMessages((prev) => prev.map((m) => (m.id === msgId ? { ...m, actionStatus: y.ok ? 'executed' : 'failed', actionNote: y.text } : m)));

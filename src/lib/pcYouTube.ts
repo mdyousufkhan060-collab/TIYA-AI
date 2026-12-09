@@ -52,9 +52,23 @@ export async function ytNextHere(): Promise<{ ok: boolean; text: string }> {
   const s = await pcStep('read_screen', {});
   const title = String(s?.result?.title || '');
   if (!/youtube/i.test(title)) return { ok: false, text: 'YouTube খোলা পাইনি।' };
-  // 1) ROSE 1.7.1+: YouTube's own "next video" key (Shift+N) — instant, right there
+  // 🔒 Dec 9 2026 17:35 (owner: "গান পরিবর্তন করো" → ROSE said done, the song stayed): every way is CHECKED — ROSE reads
+  // the title again and only says "changed" when the song really changed; else she tries the next way
+  const bare = (t: string) => t.replace(/^\(\d+\)\s*/, '').trim();
+  const changed = async () => {
+    for (let k = 0; k < 4; k++) {
+      await sleep(900);
+      const s2 = await pcStep('read_screen', {});
+      const t2 = String(s2?.result?.title || '');
+      if (/youtube/i.test(t2) && bare(t2) !== bare(title) && !/^youtube\.com\/watch/i.test(bare(t2))) return true;
+      if (/^youtube\.com\/watch/i.test(bare(t2)) && bare(t2) !== bare(title)) continue; // still loading
+    }
+    return false;
+  };
+  // 1) ROSE 1.7.1+: YouTube's own "next video" key (Shift+N) — the page gets the keys first (Esc leaves the address bar)
+  await pcStep('key', { keys: '{ESC}' });
   const k = await pcStep('key', { keys: '+n' });
-  if (k?.status === 'done') return { ok: true, text: 'পরের ভিডিওটা চালিয়ে দিয়েছি।' };
+  if (k?.status === 'done' && (await changed())) return { ok: true, text: 'পরের ভিডিওটা চালিয়ে দিয়েছি।' };
   // 2) a NEW song of the kind he asked for (not this one, not one already played), opened in the SAME tab
   const now = title.replace(/^\(\d+\)\s*/, '').replace(/\s*-\s*YouTube.*$/i, '').trim();
   const nowWords = now.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2).slice(0, 3);
@@ -68,12 +82,13 @@ export async function ytNextHere(): Promise<{ ok: boolean; text: string }> {
     played.add(pick);
     await pcStep('key', { keys: '^l' });
     const r = await pcStep('type_into', { i: -1, text: `https://www.youtube.com/watch?v=${pick}`, enter: true });
-    if (r?.status === 'done') return { ok: true, text: 'নতুন একটা গান চালিয়ে দিয়েছি।' };
+    if (r?.status === 'done' && (await changed())) return { ok: true, text: 'নতুন একটা গান চালিয়ে দিয়েছি।' };
     break;
   }
   // 3) last way: click a suggested video by looking
   const r = await clickByLooking('the first video thumbnail (a small picture with a time like 5:01 on it) in the list of suggested videos on the right side of the page, or below the player if there is no right column');
-  return r.ok ? { ok: true, text: 'পরের ভিডিওটা চালিয়ে দিয়েছি।' } : { ok: false, text: r.text };
+  if (r.ok && (await changed())) return { ok: true, text: 'পরের ভিডিওটা চালিয়ে দিয়েছি।' };
+  return { ok: false, text: 'গানটা বদলাতে পারিনি — তিনভাবে চেষ্টা করেছি। কোন গান চালাব, নামটা বলবেন?' };
 }
 
 /** a named song while YouTube is open: YouTube's own search box → first video */
@@ -114,7 +129,15 @@ let nextDoneAt = 0;
 let nextLast: { ok: boolean; text: string } = { ok: false, text: '' };
 export async function ytNextOnce(): Promise<{ ok: boolean; text: string }> {
   if (nextRun) return nextRun; // the same change already running → its own answer
-  if (Date.now() - nextDoneAt < 4000) return nextLast; // asked twice at once → one answer
+  // Dec 9 2026 17:35: only a change that really WORKED a moment ago answers a repeat; a failed one is tried again
+  if (nextLast.ok && Date.now() - nextDoneAt < 2500) return nextLast; // asked twice at once → one answer
   nextRun = ytNextHere().then((r) => (r.ok || !/খোলা পাইনি/.test(r.text) ? r : { ok: false, text: 'এখন YouTube-এ কোনো গান চলছে না। কোন গান চালাব, নাম বলুন।' }));
   try { nextLast = await nextRun; return nextLast; } finally { nextRun = null; nextDoneAt = Date.now(); }
+}
+
+/** 🔒 Dec 9 2026 17:35 (owner test: the voice model searched YouTube for "another"): a "song" that is only a change word
+ *  (another / next / অন্য / পরের / change …) is a song CHANGE, not a search */
+export function isChangeWordQuery(q: string): boolean {
+  const t = String(q || '').trim().toLowerCase();
+  return !t || /^(another|another one|another song|next|next song|change|different|other|new song|অন্য|অন্যটা|অন্য গান|পরের|পরেরটা|পরের গান|আরেকটা|নতুন গান|পরিবর্তন|বদল)$/.test(t);
 }
