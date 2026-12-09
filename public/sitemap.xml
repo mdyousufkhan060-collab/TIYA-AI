@@ -8,4 +8,12 @@
   <url><loc>https://www.myrosebd.com/refund.html</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://www.myrosebd.com/acceptable-use.html</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://www.myrosebd.com/delete-account.html</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
+  <url><loc>https://www.myrosebd.com/ecommerce-website-bangladesh</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.myrosebd.com/order-management</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.myrosebd.com/courier-management</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.myrosebd.com/courier-fraud-check</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.myrosebd.com/invoice-generator</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.myrosebd.com/ecommerce-admin-panel</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.myrosebd.com/pricing</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.myrosebd.com/mall</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
 </urlset>

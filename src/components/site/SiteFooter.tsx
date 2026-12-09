@@ -79,6 +79,13 @@ export const SiteFooter: React.FC = () => {
         <div className="mt-4 flex flex-wrap justify-center gap-2 border-t border-white/10 pt-4">
           {PAY.map(([src, name]) => <span key={name} title={name} className="flex h-9 w-[30%] max-w-[120px] items-center justify-center rounded-md bg-white px-2 md:w-auto md:min-w-[90px]"><img src={src} alt={name} className="max-h-6 max-w-[80px] object-contain" /></span>)}
         </div>
+        {/* 🔒 Dec 9 2026 (owner OK, seo_landing_page_mockup): one line of links to the 7 SEO pages (public/seo, tools/seo_pages.py) */}
+        <p className="mt-4 border-t border-white/10 pt-4 text-center text-xs leading-6 text-violet-200/70">
+          <span className="font-bold text-violet-100">Ecommerce: </span>
+          {([['ecommerce-website-bangladesh', 'Ecommerce Website'], ['order-management', 'Order Management'], ['courier-management', 'Courier Management'], ['courier-fraud-check', 'Courier Fraud Check'], ['invoice-generator', 'Invoice Generator'], ['ecommerce-admin-panel', 'Admin Panel'], ['pricing', 'Pricing']] as Array<[string, string]>).map(([h, t], i) => (
+            <React.Fragment key={h}>{i > 0 && ' · '}<a href={`/${h}`} className="hover:text-white">{t}</a></React.Fragment>
+          ))}
+        </p>
         <div className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 border-t border-white/10 pt-4 text-center text-xs text-violet-200/60 md:justify-between">
           <span>© {new Date().getFullYear()} myrosebd.com · MY ROSE BD · All rights reserved</span>
           <span>🔒 SSL Secure · Made in Bangladesh</span>

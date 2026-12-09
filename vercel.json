@@ -27,6 +27,41 @@
       "destination": "/api/admin-manifest"
     },
     {
+      "source": "/ecommerce-website-bangladesh",
+      "has": [{ "type": "host", "value": "(www\\.)?myrosebd\\.com" }],
+      "destination": "/seo/ecommerce-website-bangladesh.html"
+    },
+    {
+      "source": "/order-management",
+      "has": [{ "type": "host", "value": "(www\\.)?myrosebd\\.com" }],
+      "destination": "/seo/order-management.html"
+    },
+    {
+      "source": "/courier-management",
+      "has": [{ "type": "host", "value": "(www\\.)?myrosebd\\.com" }],
+      "destination": "/seo/courier-management.html"
+    },
+    {
+      "source": "/courier-fraud-check",
+      "has": [{ "type": "host", "value": "(www\\.)?myrosebd\\.com" }],
+      "destination": "/seo/courier-fraud-check.html"
+    },
+    {
+      "source": "/invoice-generator",
+      "has": [{ "type": "host", "value": "(www\\.)?myrosebd\\.com" }],
+      "destination": "/seo/invoice-generator.html"
+    },
+    {
+      "source": "/ecommerce-admin-panel",
+      "has": [{ "type": "host", "value": "(www\\.)?myrosebd\\.com" }],
+      "destination": "/seo/ecommerce-admin-panel.html"
+    },
+    {
+      "source": "/pricing",
+      "has": [{ "type": "host", "value": "(www\\.)?myrosebd\\.com" }],
+      "destination": "/seo/pricing.html"
+    },
+    {
       "source": "/:f(google[0-9a-f]+\\.html)",
       "destination": "/api/gverify"
     },
