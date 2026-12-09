@@ -1,18 +1,23 @@
 /**
  * 🔒 LOCKED (owner MD YOUSUF KHAN OK, Dec 9 2026 13:32 — mockups home_pc.jpg / home_phone_2col.jpg):
- * myrosebd.com homepage top (Dec 9 13:45 owner: admin screens bigger — one per row on phone, taller cards; 13:58: demo-shop banners bigger; 15:01: ROSE door = old site picture left + words right, phone shows all 12 shops in a loop) — big title, two "doors" (ROSE AI left, ONLINE SHOP right), quick facts, the demo-shop
+ * myrosebd.com homepage top (Dec 9 13:45 owner: admin screens bigger — one per row on phone, taller cards; 13:58: demo-shop banners bigger; 15:01: ROSE door = old site picture left + words right, phone shows all 12 shops in a loop; 15:32: INSIDE THE ADMIN = 8 blue banners) — big title, two "doors" (ROSE AI left, ONLINE SHOP right), quick facts, the demo-shop
  * banners running in a line, and INSIDE THE ADMIN (real screens from public/seo). Own file; Landing.tsx shows it
  * as the #top section. Changes only when the owner asks.
  */
 import React from 'react';
 
 const SHOPS = ['fashionhub', 'foodbazaar', 'gadgetzone', 'glowbeauty', 'cakehouse', 'boighor', 'homenest', 'medicare', 'noorislamic', 'printpack', 'shopshotoi', 'sotadari'];
-const SCREENS: Array<{ img: string; title: string; text: string; href: string; wide?: boolean }> = [
-  { img: 'orders', title: 'Every order in one list', text: 'Sound alert · incomplete · buy-later · bulk print', href: '/order-management', wide: true },
-  { img: 'shield', title: 'Order Shield', text: 'Risk 0–100 · block', href: '/courier-fraud-check' },
-  { img: 'courier', title: 'Courier', text: 'Steadfast booking', href: '/courier-management' },
-  { img: 'invoice', title: 'Invoice + sticker', text: 'A4 to POS 58 mm', href: '/invoice-generator', wide: true },
-  { img: 'admin', title: 'One admin, phone and PC', text: 'Staff · reports · pixels · ROSE voice', href: '/ecommerce-admin-panel', wide: true },
+// Dec 9 2026 15:32 (owner): INSIDE THE ADMIN = 8 banners in his blue "Admin Panel" style (public/seo/banners), made from
+// real demo-admin screens (staff = his own picture). Tap = that topic's page.
+const BANNERS: Array<{ img: string; title: string; href: string }> = [
+  { img: 'dashboard', title: 'Admin dashboard', href: '/ecommerce-admin-panel' },
+  { img: 'orders', title: 'All orders', href: '/order-management' },
+  { img: 'shield', title: 'Order Shield — fake order check', href: '/courier-fraud-check' },
+  { img: 'courier', title: 'Courier booking', href: '/courier-management' },
+  { img: 'invoice', title: 'Invoice and sticker', href: '/invoice-generator' },
+  { img: 'website', title: 'Website and SEO', href: '/ecommerce-website-bangladesh' },
+  { img: 'rose', title: 'ROSE auto-pilot', href: '/ecommerce-admin-panel' },
+  { img: 'staff', title: 'Staff management', href: '/ecommerce-admin-panel' },
 ];
 
 const CSS = `
@@ -105,12 +110,10 @@ export const HomeDoors: React.FC<{ appUrl: string; signedIn: boolean }> = ({ app
       <p className="text-xs font-bold tracking-[0.25em] text-teal-300">INSIDE THE ADMIN</p>
       <h2 className="mt-1.5 text-[28px] font-extrabold md:text-[30px]">Real screens. Not promises.</h2>
     </div>
-    <div className="mx-auto grid max-w-[1400px] auto-rows-[260px] grid-cols-1 gap-3.5 px-3 pb-12 pt-4 md:auto-rows-[300px] md:grid-cols-[2fr_1fr_1fr] md:px-7">
-      {SCREENS.map((c) => (
-        <a key={c.img} href={c.href} className={`relative overflow-hidden rounded-[22px] border border-white/[0.07] bg-[#0f141d] hover:border-white/20 ${c.img === 'admin' ? 'md:col-span-2' : ''}`}>
-          <h3 className="relative z-[1] px-4 pt-4 text-base font-bold">{c.title}</h3>
-          <p className="relative z-[1] px-4 text-xs text-slate-400">{c.text}</p>
-          <img src={`/seo/${c.img}.webp`} alt={c.title} loading="lazy" className="absolute left-4 top-[70px] w-[180%] max-w-none rounded-tl-[10px] md:w-[125%]" />
+    <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-4 px-3 pb-12 pt-4 md:grid-cols-2 md:gap-5 md:px-7">
+      {BANNERS.map((c) => (
+        <a key={c.img} href={c.href} className="group block overflow-hidden rounded-[22px] border border-white/[0.08] transition-transform hover:-translate-y-1">
+          <img src={`/seo/banners/${c.img}.webp`} alt={`MY ROSE BD admin — ${c.title}`} width={1672} height={941} loading="lazy" className="block h-auto w-full" />
         </a>
       ))}
     </div>
