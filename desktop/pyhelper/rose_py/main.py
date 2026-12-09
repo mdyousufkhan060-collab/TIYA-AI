@@ -57,6 +57,11 @@ def _low_priority() -> None:
 
 
 def serve(stdin=None, stdout=None, token: str | None = None, audit: Audit | None = None) -> None:
+    if stdin is None:  # python -I ignores PYTHONIOENCODING: the pipes are set to UTF-8 here (Bangla words)
+        try:
+            sys.stdin.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
     stdin = stdin or sys.stdin
     stdout = stdout or sys.stdout
     token = token if token is not None else os.environ.pop("ROSE_PY_TOKEN", "")
@@ -83,7 +88,8 @@ def serve(stdin=None, stdout=None, token: str | None = None, audit: Audit | None
         except Exception as e:  # never a stack trace to the outside
             status, result, text = "failed", {}, "কাজটা হয়নি।"
             log.write(kind, "error", type(e).__name__)
-        stdout.write(json.dumps({"id": rid, "status": status, "result": result, "text": text}, ensure_ascii=False) + "\n")
+        # pure ASCII on the pipe (Bangla as \\u escapes): no Windows code page can break it
+        stdout.write(json.dumps({"id": rid, "status": status, "result": result, "text": text}, ensure_ascii=True) + "\n")
         stdout.flush()
     try:
         from . import browser
