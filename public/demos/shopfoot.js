@@ -3,6 +3,8 @@
    number, the shop's two Gmails, and the OFFICIAL round Facebook · Instagram · YouTube · TikTok · WhatsApp logos (a link
    the owner added works; none = pale, does nothing). No payment logos here. PC: everything in ONE long row; phone: stacked.
    Last line: © shop · "Made with ROSE · MY ROSE BD" (.made-rose: the admin's switch hides only this).
+   🔒 Dec 9 2026 (owner, SEO): its href is the real https://www.myrosebd.com/ so every shop links to us for Google; a tap
+   still opens the same ROSE info box as before (onclick). Nothing else changed.
    Shop / help / policy links live in the customer's ACCOUNT page (shopacct.js). Own file; store.html foot2() calls it. */
 (function () {
   var css = document.createElement('style');
@@ -46,6 +48,6 @@
     return '<div class="sfz"><div class="row1">' +
       '<div class="bn">' + (logo ? '<img src="' + esc(logo) + '" alt="">' : '<span style="font-size:30px">' + S.logo + '</span>') + '<b>' + esc(S.name) + '</b></div>' +
       '<div class="ct">' + ct + '</div>' + social + '</div>' +
-      '<div class="cp"><span>© ' + new Date().getFullYear() + ' ' + esc(S.name) + ' · All rights reserved</span><a href="#" class="made-rose" onclick="roseInfo();return false">Made with ROSE · MY ROSE BD</a></div></div>';
+      '<div class="cp"><span>© ' + new Date().getFullYear() + ' ' + esc(S.name) + ' · All rights reserved</span><a href="https://www.myrosebd.com/" class="made-rose" onclick="roseInfo();return false">Made with ROSE · MY ROSE BD</a></div></div>';
   };
 })();
