@@ -1557,7 +1557,7 @@ export class LocalLiveSocket {
       const inApp = heard && !calledPhone && !calledPc ? inAppSearch(heard) : null;
       if (inApp) {
         this.emit({ type: 'phone_action', action: inApp as any });
-      } else if (heard && !calledPc) {
+      } else if (heard && !calledPc && !garbled(heard)) { // Dec 9 2026 20:18 (typed test: noise heard as words scrolled the page)
         void routePcMessage(heard).then((said) => {
           // Dec 9 2026 17:40 (owner: "ডাবল বলতেছে"): when ROSE already answered this turn with her own action, a job that
           // WORKED is not said a second time (a problem still is)
