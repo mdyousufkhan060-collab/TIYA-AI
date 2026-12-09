@@ -841,3 +841,12 @@ Each feature lives in its own file, so changing one never breaks another.
 - Owner (PC): his one sentence came in pieces with strange words, and ROSE said one word and stopped. Cause: her own voice
   from the speaker came back into the mic → garbled "his" words + it cut her off. While her voice plays (window.__roseSpeakUntil),
   the gate needs rms > 0.035 (him clearly talking over her); her echo goes as silence; the room level is not learned from her voice.
+
+## Dec 9 2026 11:05 — SECURITY LOCK 1 🔒 (migrations lock_img_check_rls, security_lock_login_only_functions_v1)
+- _img_check: row security ON (was the only table open to the internet; no data removed).
+- 57 server functions that only work for a signed-in user / admin / shop owner (admin_*, shield_*, staff, SMS, tracking
+  keys, ext sites, yearly plan, trims, triggers) can no longer be called without login (revoked from PUBLIC/anon; signed-in users
+  and the server keep them). Still open on purpose (43): checkout, track order, reviews, coupons, visit logs, ext-site
+  tracking, ROSE helper PC token calls, payment info, community, beta download, and functions used inside RLS rules.
+- Tested as an anonymous visitor: iyabd store + 13 products load, store_status open, track order works; shield_get refused.
+- New login-only functions must be created with: revoke execute ... from public, anon; grant ... to authenticated.
