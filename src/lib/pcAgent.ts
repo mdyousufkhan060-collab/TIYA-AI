@@ -86,6 +86,7 @@ export async function pcStep(type: string, payload: Record<string, unknown>, yes
 async function run(uid: string, pc: string, j: Job): Promise<Res> {
   // Dec 9 2026 17:50: while ROSE works on the PC the bubble never pops up (it took the keyboard from Chrome — pcBubbleAuto)
   (window as unknown as { __rosePcBusyUntil?: number }).__rosePcBusyUntil = Date.now() + 8000;
+  (window as unknown as { __rosePcLastRunAt?: number }).__rosePcLastRunAt = Date.now(); // promiseCheck.ts
   const { data, error } = await supabase.from('pc_commands').insert({
     user_id: uid, device_id: pc, type: j.type, payload: j.payload, ...(j.yes ? { confirmed_at: new Date().toISOString() } : {}),
   }).select('id').single();

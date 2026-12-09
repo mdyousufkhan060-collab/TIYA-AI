@@ -914,3 +914,9 @@ Each feature lives in its own file, so changing one never breaks another.
 - pcWake.ts garbled(): the Bangla full stop । / ॥ (U+0964/0965) is no longer counted as Hindi noise (every sentence ending in । was blocked).
 - currentApp.ts inAppSearch(): skipped on the PC app — the PC BRAIN handles "YouTube-এ নতুন গান ছাড়ো".
 - pageSchedule.ts isScheduleAsk(): song / YouTube / waz words are never a Page video; a bare "ছাড়ো" needs পেজ / ফেসবুক / রিল (posting stays OFF).
+
+## 🔒 Dec 9 2026 21:50 — permanent guard (owner: "পার্মানেন্ট সমাধান")
+- src/lib/voiceRules.ts (no imports): garbledText, notPagePost, promisesJob. pcWake.garbled and pageSchedule use it.
+- scripts/voice-check.mjs + scripts/voice-phrases.json run before every build ("build" script). A rule that breaks a real logged sentence stops the deploy. Add each new mis-heard sentence there.
+- src/lib/promiseCheck.ts: on the PC, ROSE said "…দিচ্ছি" but no PC step ran in 15 s → she says so honestly and the miss is saved in table rose_misses (RLS: own rows).
+- pcAgent run() sets window.__rosePcLastRunAt.

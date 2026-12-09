@@ -6,6 +6,7 @@
  * pauses the video first so she hears and speaks clearly, then does the job. Own file; used by usePremiumVoice.ts.
  */
 import { inRoseDesktop } from '../components/desktop/DesktopAllow';
+import { garbledText } from './voiceRules';
 import { echoAllActive } from './echoAll';
 import { pcMediaPause, pcMediaPlaying } from './pcBubble';
 import { wokeWithin } from './roseWake';
@@ -41,18 +42,8 @@ export function wakeOk(heard: string): boolean {
 // Dec 6 2026 10:10 (owner test: a song played loud, the mic heard "আনোর্যে তোাায়ে" and ROSE opened YouTube again):
 // broken Bengali (two vowel signs side by side, never in a real word) means the words were not heard clearly —
 // no PC job / phone action runs on them. ে+া / ে+ৗ (the split ো / ৌ) are real and allowed.
-export function garbled(heard: string): boolean {
-  const h = String(heard || '');
-  // Dec 9 2026 20:05 (test: a playing song was heard as "কোকোওওো" and ROSE started another song): a vowel letter after
-  // a vowel sign or itself ("ওো", "ওও"), or the same letter 3 times, never happens in real words — it is noise
-  return /[\u09BE\u09BF\u09C0\u09C1\u09C2\u09C3\u09C8\u09CB\u09CC][\u09BE-\u09CC]/.test(h) || /[\u0985-\u0994][\u09BE-\u09CC]/.test(h)
-    || /([\u0985-\u0994])\1/.test(h) || /(\S)\1\1/.test(h)
-    // Dec 9 2026 20:10 (typed test: a song playing in the room was heard as Hindi "कोई लिंगी सॉस" and ROSE opened YouTube
-    // "another song"): he speaks Bangla / English — Hindi, Urdu or other letters are the song or the TV, not him
-    // Dec 9 2026 21:34 (owner log: every clean sentence ending in "।" was called noise and nothing ran): the danda ।/॥
-    // (U+0964/0965) is Bangla's own full stop, so it is left out of the Hindi range
-    || /[\u0900-\u0963\u0966-\u097F\u0600-\u06FF\u0A00-\u0AFF\u0B80-\u0BFF\u0C00-\u0D7F]/.test(h);
-}
+// 🔒 Dec 9 2026 21:45: the noise rule lives in voiceRules.ts (no imports) so the build tests it on real phrases
+export function garbled(heard: string): boolean { return garbledText(heard); }
 export function strayWhileBusy(heard: string): boolean {
   const h = String(heard || '').trim();
   if (!h || !pcJobBusy()) return false;

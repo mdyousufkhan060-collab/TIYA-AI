@@ -1494,6 +1494,13 @@ export class LocalLiveSocket {
           this.session?.sendClientContent(`[ROSE's own inner note — not his words, never answer or read it out]\n${adminHeartContext(this.heartLog as any)}`);
         } catch { /* ignore */ }
       }
+      // 🔒 Dec 9 2026 21:45 (owner): said "…দিচ্ছি" on the PC but no job ran → she says so honestly (promiseCheck.ts)
+      if (heard && !this.turnMuted) {
+        const saidNow = this.turnSaid;
+        void import('./promiseCheck').then((p) => p.watchPromise(heard, saidNow, (text) => {
+          if (this.session && !this.closedByClient) { try { this.session.sendRealtimeInput({ text }); } catch { /* ignore */ } }
+        })).catch(() => undefined);
+      }
       this.turnSaid = '';
       const calledPc = this.turnPc;
       const calledPhone = this.turnPhone;
