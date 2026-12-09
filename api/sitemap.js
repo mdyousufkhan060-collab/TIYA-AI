@@ -1,5 +1,6 @@
 // /store-sitemap.xml on a shop's address: the list Google reads for that shop
-import { esc, loadShop, shopUrl, whichShop } from './_store.js';
+import { esc, loadShop, loadShopFull, shopUrl, whichShop } from './_store.js';
+import { productUrl } from './_product_seo.js'; // 🔒 Dec 9 2026 (owner): every product listed for Google
 
 export default async function handler(req, res) {
   const w = whichShop(req);
@@ -12,9 +13,17 @@ export default async function handler(req, res) {
   const { s, prods } = data;
   const last = [s.updated_at, ...prods.map((p) => p.updated_at)].filter(Boolean).sort().pop();
   const pics = prods.flatMap((p) => (p.images || []).slice(0, 1)).filter((u) => /^https?:\/\//.test(u)).slice(0, 100);
+  // 🔒 Dec 9 2026 (owner): each product's own page (?p=<slug or id>) with its photos, so Google finds every product
+  const full = await loadShopFull(w).catch(() => null);
+  const day = (d) => (d ? `<lastmod>${new Date(d).toISOString().slice(0, 10)}</lastmod>` : '');
+  const items = (full ? full.prods : []).slice(0, 5000).map((p) => {
+    const ims = (p.images || []).filter((u) => /^https?:\/\//.test(u)).slice(0, 5);
+    return `  <url><loc>${esc(productUrl(shopUrl(s), p))}</loc>${day(p.updated_at)}<changefreq>weekly</changefreq><priority>0.8</priority>${ims.map((u) => `<image:image><image:loc>${esc(u)}</image:loc></image:image>`).join('')}</url>`;
+  }).join('\n');
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url><loc>${esc(shopUrl(s))}</loc>${last ? `<lastmod>${new Date(last).toISOString().slice(0, 10)}</lastmod>` : ''}<changefreq>daily</changefreq><priority>1.0</priority>${pics.map((u) => `<image:image><image:loc>${esc(u)}</image:loc></image:image>`).join('')}</url>
+${items}
 </urlset>`;
   res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=86400');
   res.statusCode = 200;

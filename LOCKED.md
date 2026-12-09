@@ -879,3 +879,7 @@ Each feature lives in its own file, so changing one never breaks another.
 - src/components/workspace/LaterBuyers.tsx + 🕓 LATER chip beside INCOMPLETE in OrdersBoard (every shop admin).
 - SEND only after the shop confirms the exact text (later-send: website chat, or Messenger inside 24 h). WhatsApp opens with the text. DONE hides.
 - rose-chat: a returning visitor (6 h+) is reminded once of what they liked.
+
+## 🔒 PRODUCT PAGES FOR GOOGLE (owner, Dec 9 2026: customers' own-domain shops must rank)
+- shop.com/?p=<seo slug or id> → that product's own title, description, og:image, price and Product schema (api/_product_seo.js, hooked in api/shop.js).
+- /store-sitemap.xml lists every active product with its photos (api/sitemap.js). The page looks the same.

@@ -1,6 +1,7 @@
 // Every shop page: the same store.html, with the shop's own name, description, photo and products written in
 // before the browser runs anything, so Google (and Facebook / WhatsApp previews) read the real shop.
 import { esc, loadShop, loadShopFull, shopUrl, whichShop } from './_store.js';
+import { findProduct, productHead } from './_product_seo.js'; // 🔒 Dec 9 2026 (owner): each product its own page for Google
 
 let TPL = null;
 let TPL_AT = 0;
@@ -55,7 +56,7 @@ export default async function handler(req, res) {
           itemOffered: { '@type': 'Product', name: p.name, image: img((p.images || [])[0]) || undefined, description: (p.description || '').slice(0, 300) || undefined },
         })),
       };
-      const head = [
+      let head = [
         `<title>${esc(title)}</title>`,
         '<meta name="robots" content="index, follow" />',
         `<meta name="description" content="${esc(desc)}" />`,
@@ -70,6 +71,11 @@ export default async function handler(req, res) {
         `<meta name="twitter:card" content="${pic ? 'summary_large_image' : 'summary'}" />`,
         `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`,
       ].join('\n');
+      // 🔒 Dec 9 2026 (owner: customers' shops must rank too): shop.com/?p=<slug or id> → that product's own title,
+      // description, photo, price and Product schema (api/_product_seo.js); the page itself looks the same
+      const pKey = new URL(req.url, 'https://x').searchParams.get('p');
+      const prod = pKey ? findProduct(full ? full.prods : [], pKey) : null;
+      if (prod) head = productHead(s, prod, url).head;
       html = html
         .replace(/<title>[\s\S]*?<\/title>/, '')
         .replace(/<meta name="robots"[^>]*>/, '')
