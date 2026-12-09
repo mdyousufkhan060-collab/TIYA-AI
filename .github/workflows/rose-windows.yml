@@ -41,16 +41,8 @@ jobs:
           "python312.zip`n.`nLib\site-packages`nLib\site-packages\win32`nLib\site-packages\win32\lib`nLib\site-packages\Pythonwin" | Set-Content rose-py/python312._pth -Encoding ascii
           Copy-Item pyhelper/rose.py rose-py/
           Copy-Item -Recurse pyhelper/rose_py rose-py/rose_py
-          Get-ChildItem rose-py -Recurse -Directory -Filter __pycache__ | Remove-Item -Recurse -Force
-          $base = (Resolve-Path rose-py).Path
-          $lines = Get-ChildItem rose-py -Recurse -File | Sort-Object FullName | ForEach-Object {
-            $rel = $_.FullName.Substring($base.Length + 1).Replace('\', '/')
-            "$((Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLower())  $rel"
-          }
-          [System.IO.File]::WriteAllText("$base\MANIFEST.sha256", ($lines -join "`n") + "`n")
-          $seal = (Get-FileHash rose-py/MANIFEST.sha256 -Algorithm SHA256).Hash.ToLower()
-          "ROSE_PY_MANIFEST_SHA256=$seal" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          # the helper really starts and answers (sealed files, isolated Python)
+          # the helper really starts and answers (isolated Python) — BEFORE the seal, so the UI-automation code it makes
+          # once (comtypes/gen) is sealed too
           $env:ROSE_PY_TOKEN = ('a' * 48)
           $t = ('a' * 48)
           [System.IO.File]::WriteAllText("$PWD\req.txt", '{"id":1,"token":"' + $t + '","kind":"py.ping"}' + "`n" + '{"id":2,"token":"' + $t + '","kind":"py.health"}' + "`n")
@@ -60,7 +52,18 @@ jobs:
           if (($out -join ' ') -notmatch 'READY') { throw 'helper did not start' }
           if (($out -join ' ') -notmatch '"bad": \[\]') { throw 'a helper part could not load on Windows (see py.health above)' }
           Remove-Item Env:ROSE_PY_TOKEN
+          # MSIX refuses some file names: show any name with unusual letters (fails the build with the list)
+          $odd = Get-ChildItem rose-py -Recurse -File | Where-Object { $_.Name -notmatch '^[A-Za-z0-9._\-+ ]+$' } | ForEach-Object { $_.FullName }
+          if ($odd) { $odd | ForEach-Object { Write-Host "ODD NAME: $_" } }
           Get-ChildItem rose-py -Recurse -Directory -Filter __pycache__ | Remove-Item -Recurse -Force
+          $base = (Resolve-Path rose-py).Path
+          $lines = Get-ChildItem rose-py -Recurse -File | Sort-Object FullName | ForEach-Object {
+            $rel = $_.FullName.Substring($base.Length + 1).Replace('\', '/')
+            "$((Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLower())  $rel"
+          }
+          [System.IO.File]::WriteAllText("$base\MANIFEST.sha256", ($lines -join "`n") + "`n")
+          $seal = (Get-FileHash rose-py/MANIFEST.sha256 -Algorithm SHA256).Hash.ToLower()
+          "ROSE_PY_MANIFEST_SHA256=$seal" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - name: Icons
         run: npx --yes @tauri-apps/cli@2 icon ../public/icons/icon-512.png -o src-tauri/icons
       - name: Build ROSE
