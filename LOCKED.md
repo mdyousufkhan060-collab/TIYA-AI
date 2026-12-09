@@ -892,3 +892,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - Shop owners need no account. rpc seo_gfile is the only public read.
 - SEO › GOOGLE REPORT box (src/components/workspace/GoogleReportBox.tsx) at top of the existing SEO bar; reads shop_seo (owner/staff RLS). Owner OK Dec 9 13:00.
 - 7 SEO pages (owner OK Dec 9 13:05): tools/seo_pages.py → public/seo/*.html (+ screenshots public/seo/*.webp from the demo admin), vercel.json rewrites only on (www.)myrosebd.com, sitemap.xml, SiteFooter one-line links. Pricing page refreshes prices from store_plan_totals.
+- HOMEPAGE TOP (owner OK Dec 9 13:32, mockups home_pc / home_phone): HomeDoors.tsx — title, two doors (ROSE AI · ONLINE SHOP), quick facts, demo-shop banner line, INSIDE THE ADMIN real screens; Landing header = one row ☰ · logo · MY ROSE BD · sections (wide PC) · Sign in · GET STARTED. The old big banner picture is no longer shown (files kept).

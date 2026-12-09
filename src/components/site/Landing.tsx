@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { SiteFooter } from './SiteFooter';
+import { HomeDoors } from './HomeDoors';
 import { RoseLogo } from '../brand/RoseLogo';
 import {
   ArrowRight,
@@ -162,13 +163,14 @@ export const Landing: React.FC = () => {
     ['Contact', 'contact'],
   ];
   const [active, setActive] = useState('top');
+  const [menu, setMenu] = useState(false);
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const chipsRef = React.useRef<HTMLDivElement>(null);
   const go = (id: string) => {
     const box = scrollRef.current;
     const el = document.getElementById(id);
     if (!box || !el) return;
-    box.scrollTo({ top: id === 'top' ? 0 : el.offsetTop - 104, behavior: 'smooth' });
+    box.scrollTo({ top: id === 'top' ? 0 : el.offsetTop - 64, behavior: 'smooth' });
   };
   useEffect(() => {
     const box = scrollRef.current;
@@ -177,7 +179,7 @@ export const Landing: React.FC = () => {
       let cur = 'top';
       for (const [, id] of nav) {
         const el = document.getElementById(id);
-        if (el && el.offsetTop - 120 <= box.scrollTop) cur = id;
+        if (el && el.offsetTop - 80 <= box.scrollTop) cur = id;
       }
       setActive((a) => (a === cur ? a : cur));
     };
@@ -223,84 +225,42 @@ export const Landing: React.FC = () => {
     <div ref={scrollRef} className="h-[100dvh] overflow-y-auto overscroll-y-contain bg-black text-white [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ fontFamily: "'DM Sans', 'Noto Sans Bengali', sans-serif", WebkitOverflowScrolling: 'touch' }}>
       {/* NAV: logo row + the section buttons (they stay on top while scrolling) */}
       <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-black/85 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-[1760px] items-center justify-between px-5 lg:px-10">
+        {/* 🔒 Dec 9 2026 (owner OK, home mockup): one row — ☰ (all sections), logo, MY ROSE BD, the sections on wide PCs, then Sign in + GET STARTED */}
+        <div className="relative mx-auto flex h-14 max-w-[1760px] items-center gap-2.5 px-4 lg:px-10">
+          <button type="button" aria-label="Menu" onClick={() => setMenu((m) => !m)} className="text-[22px] leading-none text-white">☰</button>
           <button type="button" onClick={() => go('top')} className="flex items-center gap-2">
-            <RoseLogo size={32} className="text-white" />
-            <span className="text-lg font-extrabold tracking-[0.25em]">ROSE</span>
-            <span className="hidden text-[11px] text-slate-500 sm:inline">myrosebd.com</span>
+            <RoseLogo size={30} className="text-white" />
+            <span className="text-[15px] font-extrabold tracking-[0.14em]">MY ROSE BD</span>
           </button>
-          <div className="flex items-center gap-2">
+          <nav className="ml-auto hidden items-center gap-5 text-[13.5px] text-slate-400 xl:flex">
+            {nav.filter(([, id]) => id !== 'top').map(([l, id]) => (
+              <button key={id} type="button" data-id={id} onClick={() => go(id)} className={active === id ? 'text-pink-200' : 'hover:text-white'}>{l}</button>
+            ))}
+          </nav>
+          <div className="ml-auto flex items-center gap-2 xl:ml-4">
             {/* LOCKED (owner, Nov 30): Gmail sign-in on the website (GoogleAccount.tsx) */}
-            <GoogleChip back="/" />
+            <span className="hidden sm:inline-flex"><GoogleChip back="/" /></span>
             <a href={APP_URL} className="inline-flex h-9 items-center rounded-full bg-pink-500 px-5 text-xs font-bold text-white shadow-[0_0_24px_-6px_#FF4D8D] hover:bg-pink-400">
             {signedIn ? 'OPEN ROSE' : 'GET STARTED'}
             </a>
           </div>
+          {menu && (
+            <div className="absolute left-3 top-14 z-50 w-60 overflow-hidden rounded-2xl border border-white/10 bg-[#0d1017] py-1 shadow-2xl">
+              {nav.map(([l, id]) => (
+                <button key={id} type="button" onClick={() => { setMenu(false); go(id); }} className={`block w-full px-4 py-2.5 text-left text-sm ${active === id ? 'text-pink-200' : 'text-slate-300 hover:bg-white/5'}`}>{l}</button>
+              ))}
+              <div className="border-t border-white/10 px-3 py-2 sm:hidden"><GoogleChip back="/" /></div>
+            </div>
+          )}
         </div>
-        <HScroll innerRef={chipsRef} className="mx-auto flex max-w-[1760px] gap-2 overflow-x-auto px-5 lg:px-10 pb-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:justify-center">
-          {nav.map(([l, id]) => (
-            <button
-              key={id}
-              type="button"
-              data-id={id}
-              onClick={() => go(id)}
-              className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors ${active === id ? 'border-pink-400 bg-pink-500/15 text-pink-200' : 'border-white/15 text-slate-300 hover:text-white'}`}
-            >
-              {l}
-            </button>
-          ))}
-        </HScroll>
       </header>
 
-      {/* HERO */}
+      {/* HERO — 🔒 Dec 9 2026 (owner OK): the two doors, HomeDoors.tsx (replaces the big ROSE banner picture) */}
       <section id="top" className="relative overflow-hidden">
-        {/* BANNER: the whole picture on every screen (nothing is cut), a smaller file for phones */}
-        {/* banner: the wide ROSE picture fills the screen edge to edge, the whole picture shows (nothing cut) */}
-        <picture>
-          <source media="(max-width: 700px)" srcSet="/banner-m.jpg?v=4" />
-          <img src="/banner.jpg?v=4" alt="ROSE · your AI assistant, always here for you" width={1983} height={793} fetchPriority="high" className="block h-auto w-full" />
-        </picture>
-        <div className="relative">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_70%_20%,rgba(255,77,141,0.25),transparent_55%),radial-gradient(ellipse_at_20%_80%,rgba(45,212,191,0.15),transparent_50%)]" />
-        <div className="relative mx-auto max-w-[1760px] px-5 lg:px-10 pb-16 pt-6 text-center md:pt-12">
-          <div>
-            <p className="inline-flex items-center gap-2 rounded-[3px] border border-white/15 px-3 py-1 text-[11px] font-semibold tracking-widest text-pink-200">
-              <span className="h-1.5 w-1.5 rounded-full bg-pink-400" /> MADE IN BANGLADESH
-            </p>
-            <h1 className="mt-5 text-4xl font-extrabold leading-[1.1] md:text-6xl">
-              Your Bangla voice AI
-              <span className="block bg-gradient-to-r from-pink-400 via-rose-300 to-teal-300 bg-clip-text text-transparent">that talks like a friend.</span>
-            </h1>
-            <p className="mt-4 text-base text-slate-300">আপনার বাংলা AI সহকারী — কথা বলুন, লিখুন, কাজ করান। পড়াশোনা থেকে ব্যবসা, সব এক জায়গায়।</p>
-            {/* LOCKED (owner, Nov 29 4:15 PM): phone = two equal buttons side by side in each row, filling the width (no gaps
-                at the sides); the second row smaller. Computer: one centred row as before. */}
-            <div className="mt-7 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:justify-center sm:gap-3">
-              <a href={APP_URL} className={btnMain + ' w-full px-3 sm:w-auto sm:px-6'}>
-                {signedIn ? 'Open ROSE' : 'Start free'} <ArrowRight className="h-4 w-4" />
-              </a>
-              <a href="#pricing" className={btnGhost + ' w-full px-3 sm:w-auto sm:px-6'}>
-                See plans
-              </a>
-              <a href="/demos" className={btnGhost + ' !h-10 w-full px-2 text-[12.5px] sm:!h-12 sm:w-auto sm:px-6 sm:text-sm'}>
-                Online store demos
-              </a>
-              <a href="https://imtiazcreative.com/" target="_blank" rel="noopener noreferrer" className={btnGhost + ' !h-10 w-full px-2 text-[12.5px] sm:!h-12 sm:w-auto sm:px-6 sm:text-sm'}>
-                Developer Portfolio
-              </a>
-            </div>
-            <p className="mt-4 text-xs text-slate-500">Sign in with Google · No credit card · Works on any phone</p>
-            {/* quick facts */}
-            <div className="mx-auto mt-8 grid max-w-3xl grid-cols-2 gap-2 sm:grid-cols-4">
-              {([['22', 'Languages'], ['12', 'Personalities'], ['13', 'Store designs'], ['24/7', 'Always here']] as Array<[string, string]>).map(([n, l]) => (
-                <div key={l} className="rounded-2xl border border-white/[0.08] bg-white/[0.03] px-3 py-4">
-                  <p className="bg-gradient-to-r from-pink-300 to-teal-300 bg-clip-text text-2xl font-extrabold text-transparent md:text-3xl">{n}</p>
-                  <p className="mt-1 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">{l}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-        </div>
+        <HomeDoors appUrl={APP_URL} signedIn={signedIn} />
+        <p className="-mt-6 pb-8 text-center text-xs text-slate-500">
+          <a href="/demos" className="hover:text-white">Online store demos</a> · <a href="https://imtiazcreative.com/" target="_blank" rel="noopener noreferrer" className="hover:text-white">Developer Portfolio</a> · Sign in with Google · No credit card
+        </p>
       </section>
 
       {/* FEATURES */}
