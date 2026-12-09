@@ -36,7 +36,9 @@ ADMIN MAP: ${map}
 Reply ONLY JSON: {"skill":"...", ...details}. If the words are garbled nonsense, reply {"skill":"chat"}.`;
   try {
     const { think } = await import('./pcAgent');
-    const t = await Promise.race([think(sys, `ON THE PC NOW: ${state}\nHE SAID: ${heard}`, 160), new Promise<string>((r) => setTimeout(() => r(''), 6500))]);
+    // Dec 9 2026 18:40: WORK HABITS — how the same words were done before (habits.ts) helps the brain choose
+    const hint = (await import('./habits')).habitHint(heard);
+    const t = await Promise.race([think(sys, `ON THE PC NOW: ${state}\n${hint ? hint + '\n' : ''}HE SAID: ${heard}`, 160), new Promise<string>((r) => setTimeout(() => r(''), 6500))]);
     const j = JSON.parse((t.match(/\{[\s\S]*\}/) || [''])[0]) as BrainPick;
     return j && typeof j.skill === 'string' ? j : null;
   } catch { return null; }
@@ -55,6 +57,13 @@ export async function runBrain(heard: string): Promise<string | null> {
   const pick = await brainPick(heard, await pcStateLine());
   if (!pick || pick.skill === 'chat' || pick.skill === 'agent') return null;
   (await import('./pcAgent')).markPcBusy(20000);
+  const said = await doSkill(pick);
+  // Dec 9 2026 18:40: a skill that WORKED is learned (WORK HABITS), so the same words go faster and surer next time
+  if (said && /✅/.test(said)) void import('./habits').then((h) => h.noteHabit(heard, `BRAIN: ${JSON.stringify(pick).slice(0, 200)}`, 'pc'));
+  return said;
+}
+
+async function doSkill(pick: BrainPick): Promise<string | null> {
   const b = await import('./pcBubble');
   const tour = await import('./pcTour');
   switch (pick.skill) {

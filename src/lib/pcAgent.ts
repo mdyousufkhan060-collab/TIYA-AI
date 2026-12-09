@@ -479,6 +479,7 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
     pcStopAsked = false;
     // Dec 7 2026 (owner OK): the recipe of this kind of job (if ROSE did it before or he taught it) and what he asked her to remember
     const helpLines = `${await recipeHint('pc', task)}${agentMemory()}`;
+    let verified = false; // Dec 9 2026 18:40: the finish check runs once per job
     for (let step = 0; step < MAX_STEPS; step++) {
       // Dec 6 2026 (owner OK): STOP in PC › Live work (or "থামো") ends the job before the next step
       if (pcStopAsked) { pcStopAsked = false; return { ok: false, steps: done, result: 'থামিয়েছি।', instruction: 'Say in one short Bengali line that ROSE stopped the PC job as he asked.' }; }
@@ -520,6 +521,18 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
       // the last step worked and nothing more came: the job is done (e.g. text put on the clipboard)
       if ((!a || !a.do) && done.length && / → (done|ঠিক|✓|ok)/i.test(done[done.length - 1])) return { ok: true, steps: done, result: 'কাজ শেষ', instruction: 'Say the result in one short Bengali line.' };
       if (!a || !a.do) return { ok: false, steps: done, instruction: 'Say in one short Bengali line that ROSE got stuck on the PC.' };
+      // 🔒 Dec 9 2026 18:40 (owner: "ব্রেন দিয়ে কাজ"; research: a COMPLETENESS VERIFIER at every finish — VLAA-GUI, Agent S
+      // reflection): before ROSE says "done", a second look at the screen asks "is it really done?". Not done → the reason
+      // goes into the steps and she keeps working (once); so she never says done when it is not.
+      if (a.do === 'done' && done.length && !verified) {
+        verified = true;
+        const v = parse(await think('You check a PC job. From the JOB, the steps and the OPEN WINDOW now, is the job visibly finished? Reply ONLY JSON {"do":"yes"} or {"do":"no","say":"what is still missing, short English"}.', `JOB: ${task}
+STEPS:
+${done.slice(-8).join('\n')}
+
+${view.slice(0, 6000)}`, 120));
+        if (v && v.do === 'no') { done.push(`CHECK: not finished yet — ${String(v.say || '').slice(0, 200)}`); continue; }
+      }
       if (a.do === 'done') { okDone = true; return { ok: true, steps: done, result: a.say || 'কাজ শেষ', instruction: 'Say the result in one short Bengali line.' }; }
       if (a.do === 'stop') return { ok: false, steps: done, result: a.say, instruction: 'Say this in one short Bengali line.' };
       if (a.do === 'ask') return { ok: false, needs_yes: true, steps: done, question: a.say, instruction: 'Ask him this question; call pc_task again with confirmed=true only if he says yes.' };
