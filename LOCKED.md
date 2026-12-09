@@ -890,3 +890,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - gsc-sync (daily cron): Site Verification FILE token → shop_seo.gfile, served by api/gverify.js (vercel rewrite /googleXXXX.html) → verified,
   owner Gmail added as owner → Search Console site + /store-sitemap.xml (every 7 days) → weekly report in shop_seo.report.
 - Shop owners need no account. rpc seo_gfile is the only public read.
+- SEO › GOOGLE REPORT box (src/components/workspace/GoogleReportBox.tsx) at top of the existing SEO bar; reads shop_seo (owner/staff RLS). Owner OK Dec 9 13:00.

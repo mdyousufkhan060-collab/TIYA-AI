@@ -1,4 +1,5 @@
 import { ShopPlaces, type Places } from './ShopPlaces'; // Dec 8 2026 (owner OK): owner name, showrooms, online shop
+import { GoogleReportBox } from './GoogleReportBox'; // 🔒 Dec 9 2026: SEO › GOOGLE REPORT
 import { WaAutoConfirm } from './WaAutoConfirm';
 import { openOutside } from '../../lib/openOutside';
 import { isPlayApp, PLAY_NO_BUY } from '../../lib/playApp';
@@ -2394,6 +2395,8 @@ const SeoTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, onSave
   };
   return (
     <div className="space-y-2">
+      {/* 🔒 Dec 9 2026 (owner OK, shop_google_report_mockup): Google's weekly numbers, top of this bar */}
+      <GoogleReportBox storeId={store.id} ownDomain={Boolean(store.custom_domain && store.domain_ready)} box={box} />
       <div className={box + ' space-y-2'}>
         <p className="text-[11px] font-bold tracking-wider text-teal-300">SEO SCORE · {score} / 100</p>
         {checks.map(([t, ok]) => <p key={t} className={`text-[12px] ${ok ? 'text-emerald-300' : 'text-slate-400'}`}>{ok ? '✓' : '○'} {t}</p>)}
