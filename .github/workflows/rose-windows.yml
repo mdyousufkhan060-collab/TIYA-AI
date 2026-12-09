@@ -53,7 +53,9 @@ jobs:
           # the helper really starts and answers (sealed files, isolated Python)
           $env:ROSE_PY_TOKEN = ('a' * 48)
           $t = ('a' * 48)
-          $out = @('{"id":1,"token":"' + $t + '","kind":"py.ping"}', '{"id":2,"token":"' + $t + '","kind":"py.health"}') | & rose-py/python.exe -I -B rose-py/rose.py
+          [System.IO.File]::WriteAllText("$PWD\req.txt", '{"id":1,"token":"' + $t + '","kind":"py.ping"}' + "`n" + '{"id":2,"token":"' + $t + '","kind":"py.health"}' + "`n")
+          $out = cmd /c "rose-py\python.exe -I -B rose-py\rose.py < req.txt"
+          Remove-Item req.txt
           $out | ForEach-Object { Write-Host $_ }
           if (($out -join ' ') -notmatch 'READY') { throw 'helper did not start' }
           if (($out -join ' ') -notmatch '"bad": \[\]') { throw 'a helper part could not load on Windows (see py.health above)' }

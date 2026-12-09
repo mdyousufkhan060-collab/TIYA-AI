@@ -70,7 +70,7 @@ def serve(stdin=None, stdout=None, token: str | None = None, audit: Audit | None
     routes = _routes()
     _low_priority()
     for line in stdin:
-        line = line.strip()
+        line = line.strip().lstrip("\ufeff")  # a BOM some Windows pipes put first
         if not line:
             continue
         rid, kind = None, "?"
