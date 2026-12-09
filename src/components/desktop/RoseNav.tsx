@@ -93,16 +93,20 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
   const business: PcNode | null = bizKids.some((k) => !k.line) ? { key: 'biz', title: bizFolder?.title || 'MY ROSE SHOP', icon: bizFolder?.icon, color: bizFolder?.color || '#ea580c', children: bizKids } : null;
   const folders = tree.filter((n) => n.children && n.key !== 'pc' && n.key !== 'biz');
 
-  const bar = (n: PcNode, no: string, open: boolean, onTap: () => void) => {
+  // 🔒 Dec 9 2026 16:10 (owner): Business menu — the bars inside a group stay full width where they are; only their words
+  // move in, and a line in the group's colour joins them, like the shop admin (1.1, 1.2 …). Personal / Student unchanged.
+  const bar = (n: PcNode, no: string, open: boolean, onTap: () => void, tree?: { c: string; last: boolean }) => {
     const hasKids = Boolean(n.children?.length);
     const on = cur === n.key;
     const holder = !on && holds(n);
     const sub = values[n.key] ?? n.note ?? SUB[n.key];
     return (
       <button key={n.key} type="button" onClick={onTap} data-testid={`pcm-${n.key}`} title={niceTitle(n.title)}
-        className="flex min-h-[54px] w-full items-center gap-2.5 rounded-2xl px-2.5 py-1.5 text-left"
+        className={`relative flex min-h-[54px] w-full items-center gap-2.5 rounded-2xl py-1.5 pr-2.5 text-left ${tree ? 'pl-10' : 'pl-2.5'}`}
         aria-current={on ? 'page' : undefined}
         style={{ background: on ? `${n.color}2e` : holder ? `${n.color}14` : open ? P.on : P.card, border: `${on ? 2 : 1}px solid ${on ? n.color : holder ? `${n.color}66` : P.line}`, borderLeft: `${on ? 6 : 4}px solid ${n.color}`, boxShadow: on ? `0 0 14px -2px ${n.color}aa` : undefined, color: P.text }}>
+        {tree && <span aria-hidden className="pointer-events-none absolute left-3 w-[3px] rounded-full" style={{ background: tree.c, top: -8, bottom: tree.last ? '50%' : -8 }} />}
+        {tree && <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-[3px] w-5 -translate-y-1/2 rounded-full" style={{ background: tree.c }} />}
         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px]" style={{ background: n.color }}>{n.icon}</span>
         <span className="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold tabular-nums" style={{ background: P.tile, color: P.sub }}>{no}</span>
         <span className="min-w-0 flex-1">
@@ -116,19 +120,20 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
   };
 
   /** a bar and — when open — its bars right under it, one under another, the same size */
-  const rows = (items: PcNode[], depth: number, prefix: string): React.ReactNode => {
+  const rows = (items: PcNode[], depth: number, prefix: string, lineC?: string): React.ReactNode => {
     let i = 0;
+    const real = items.filter((x) => !x.line);
     return items.map((n) => {
       if (n.line) return <div key={n.key} className="rounded-2xl px-2 py-1.5" style={{ background: P.card, border: `1px solid ${P.line}` }}>{n.line}</div>;
       i += 1;
-      const no = prefix ? `${prefix}.${i}` : String(i).padStart(2, '0');
+      const no = prefix ? `${bizUser ? prefix.replace(/^0/, '') : prefix}.${i}` : String(i).padStart(2, '0');
       const open = path[depth] === n.key;
       const holds = Boolean(n.children?.length);
       const tap = () => { if (holds) setPath(open ? path.slice(0, depth) : [...path.slice(0, depth), n.key]); else { setLast(n.key); n.onPick?.(); } };
       return (
         <React.Fragment key={n.key}>
-          {bar(n, no, open && holds, tap)}
-          {open && holds && rows(n.children!, depth + 1, no)}
+          {bar(n, no, open && holds, tap, bizUser && lineC ? { c: lineC, last: n === real[real.length - 1] && !(open && holds) } : undefined)}
+          {open && holds && rows(n.children!, depth + 1, no, bizUser ? n.color : undefined)}
         </React.Fragment>
       );
     });
@@ -145,7 +150,7 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
     return (
       <React.Fragment key={n.key}>
         {bar(n, no, open && holds, tap)}
-        {open && holds && rows(n.children!, 1, no)}
+        {open && holds && rows(n.children!, 1, no, bizUser ? n.color : undefined)}
       </React.Fragment>
     );
   };
