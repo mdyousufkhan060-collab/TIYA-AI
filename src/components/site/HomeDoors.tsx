@@ -1,6 +1,6 @@
 /**
  * 🔒 LOCKED (owner MD YOUSUF KHAN OK, Dec 9 2026 13:32 — mockups home_pc.jpg / home_phone_2col.jpg):
- * myrosebd.com homepage top (Dec 9 13:45 owner: admin screens bigger — one per row on phone, taller cards; 13:58: demo-shop banners bigger) — big title, two "doors" (ROSE AI left, ONLINE SHOP right), quick facts, the demo-shop
+ * myrosebd.com homepage top (Dec 9 13:45 owner: admin screens bigger — one per row on phone, taller cards; 13:58: demo-shop banners bigger; 15:01: ROSE door = old site picture left + words right, phone shows all 12 shops in a loop) — big title, two "doors" (ROSE AI left, ONLINE SHOP right), quick facts, the demo-shop
  * banners running in a line, and INSIDE THE ADMIN (real screens from public/seo). Own file; Landing.tsx shows it
  * as the #top section. Changes only when the owner asks.
  */
@@ -19,10 +19,11 @@ const CSS = `
 @keyframes hdOrb{0%,100%{transform:scale(1);box-shadow:0 0 70px #ec489977}50%{transform:scale(1.05);box-shadow:0 0 110px #ec4899aa}}
 @keyframes hdToast{0%,8%{opacity:0;transform:translateY(18px)}14%,86%{opacity:1;transform:none}94%,100%{opacity:0;transform:translateY(-8px)}}
 @keyframes hdMarq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@keyframes hdPhone{0%,100%{transform:translateY(0)}50%{transform:translateY(-130px)}}
+@keyframes hdPhone{from{transform:translateY(0)}to{transform:translateY(-50%)}}
 .hd-orb{animation:hdOrb 3.2s ease-in-out infinite}.hd-toast{animation:hdToast 6s ease-in-out infinite}
-.hd-marq{animation:hdMarq 50s linear infinite}.hd-marq:hover{animation-play-state:paused}.hd-phone{animation:hdPhone 12s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.hd-orb,.hd-toast,.hd-marq,.hd-phone{animation:none}}`;
+.hd-marq{animation:hdMarq 50s linear infinite}.hd-marq:hover{animation-play-state:paused}.hd-phone{animation:hdPhone 36s linear infinite}.hd-phone:hover{animation-play-state:paused}
+@keyframes hdLive{0%,100%{opacity:1}50%{opacity:.35}}.hd-live{animation:hdLive 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.hd-orb,.hd-toast,.hd-marq,.hd-phone,.hd-live{animation:none}}`;
 
 export const HomeDoors: React.FC<{ appUrl: string; signedIn: boolean }> = ({ appUrl, signedIn }) => (
   <div className="relative">
@@ -39,17 +40,23 @@ export const HomeDoors: React.FC<{ appUrl: string; signedIn: boolean }> = ({ app
 
     {/* THE TWO DOORS */}
     <div className="mx-auto grid max-w-[1400px] gap-4 px-3 md:grid-cols-2 md:px-7">
-      <div className="relative overflow-hidden rounded-[28px] border border-[#5b1d3d] p-6 md:min-h-[470px] md:p-8" style={{ background: 'radial-gradient(120% 90% at 20% 0%,#4a1532 0%,#1a0d1f 55%,#0d0a14 100%)' }}>
-        <p className="text-xs font-bold tracking-[0.22em] text-pink-300">ROSE AI</p>
-        <h2 className="mt-2 text-[26px] font-extrabold leading-[1.1] md:text-[34px]">Talk in Bangla.<br />ROSE listens.</h2>
-        <p className="mt-2 max-w-[330px] text-[15px] text-slate-300">Voice and chat for daily life, study and business — 22 languages, 12 personalities.</p>
-        <div className="mt-3 flex flex-wrap gap-1.5">{['Personal', 'Student', 'Business'].map((c) => <span key={c} className="rounded-full border border-white/15 px-3 py-1 text-xs text-slate-200">{c}</span>)}</div>
-        <a href={appUrl} className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-pink-500 px-6 py-3 text-[15px] font-extrabold text-white hover:bg-pink-400">🎙 {signedIn ? 'Open ROSE' : 'Talk to ROSE'}</a>
-        <div aria-hidden className="hd-orb absolute right-4 top-4 h-[70px] w-[70px] rounded-full md:right-9 md:top-16 md:h-[230px] md:w-[230px]" style={{ background: 'radial-gradient(circle at 40% 35%,#f9a8d4 0%,#ec4899 35%,#6d28d9 75%)' }} />
-        <div aria-hidden className="mt-4 space-y-2 text-[13px] md:absolute md:bottom-7 md:right-7 md:mt-0 md:w-[300px]">
-          <p className="ml-14 rounded-2xl bg-pink-500 px-3.5 py-2.5">আজ আমার কী কী কাজ আছে?</p>
-          <p className="rounded-2xl border border-white/10 bg-white/[0.08] px-3.5 py-2.5">আজ ৩টা কাজ — সকালে ক্লাস, বিকেলে অর্ডার প্যাকিং…</p>
-          <p className="ml-14 hidden w-36 rounded-2xl bg-pink-500 px-3.5 py-2.5 md:block">ধন্যবাদ ROSE</p>
+      {/* ROSE door — Dec 9 15:01 owner: the website's old ROSE picture (with the robot doll) on the left, the words on the right */}
+      <div className="relative grid grid-cols-[0.8fr_1.2fr] overflow-hidden rounded-[28px] border border-[#5b1d3d] md:min-h-[470px] md:grid-cols-[0.9fr_1.1fr]" style={{ background: 'radial-gradient(120% 90% at 80% 0%,#4a1532 0%,#1a0d1f 55%,#0d0a14 100%)' }}>
+        <div className="relative min-h-[300px] overflow-hidden">
+          <img src="/rose-doll.webp" alt="ROSE, the Bangla voice AI assistant" className="absolute inset-0 h-full w-full object-cover object-[40%_20%]" />
+          <div aria-hidden className="absolute inset-y-0 right-0 w-1/4" style={{ background: 'linear-gradient(90deg,rgba(26,13,31,0),#1d0e21)' }} />
+          <span className="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-pink-400 bg-black/55 px-2.5 py-1 text-[9px] font-bold tracking-[0.15em] text-pink-100 md:bottom-5 md:px-3.5 md:py-1.5 md:text-xs"><span className="hd-live">●</span> LISTENING</span>
+        </div>
+        <div className="relative px-4 py-5 md:py-8 md:pl-4 md:pr-8">
+          <p className="text-xs font-bold tracking-[0.22em] text-pink-300">ROSE AI</p>
+          <h2 className="mt-2 text-[22px] font-extrabold leading-[1.1] md:text-[34px]">Talk in Bangla.<br />ROSE listens.</h2>
+          <p className="mt-2 text-[13px] text-slate-300 md:text-[15px]">Voice and chat for daily life, study and business — 22 languages, 12 personalities.</p>
+          <div className="mt-3 flex flex-wrap gap-1.5">{['Personal', 'Student', 'Business'].map((c) => <span key={c} className="rounded-full border border-white/15 px-2.5 py-1 text-[11px] text-slate-200 md:px-3 md:text-xs">{c}</span>)}</div>
+          <a href={appUrl} className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-pink-500 px-4 py-2.5 text-[13px] font-extrabold text-white hover:bg-pink-400 md:px-6 md:py-3 md:text-[15px]">🎙 {signedIn ? 'Open ROSE' : 'Talk to ROSE'}</a>
+          <div aria-hidden className="mt-5 space-y-2 text-[12px] md:text-[13px]">
+            <p className="ml-8 rounded-2xl bg-pink-500 px-3.5 py-2.5">আজ আমার কী কী কাজ আছে?</p>
+            <p className="rounded-2xl border border-white/10 bg-white/[0.08] px-3.5 py-2.5">আজ ৩টা কাজ — সকালে ক্লাস, বিকেলে অর্ডার প্যাকিং…</p>
+          </div>
         </div>
       </div>
 
@@ -66,10 +73,10 @@ export const HomeDoors: React.FC<{ appUrl: string; signedIn: boolean }> = ({ app
           <img src="/banners/demo-fashionhub.jpg" alt="FashionHub demo shop" className="w-full rounded-lg" loading="lazy" />
           <img src="/banners/demo-foodbazaar.jpg" alt="FoodBazaar demo shop" className="w-full rounded-lg" loading="lazy" />
         </div>
-        <div aria-hidden className="absolute right-8 top-7 hidden h-[420px] w-[210px] overflow-hidden rounded-[30px] border-[7px] border-[#1d2430] bg-white md:block">
-          <div className="hd-phone">{['glowbeauty', 'cakehouse', 'gadgetzone', 'sotadari', 'homenest', 'medicare'].map((s) => <img key={s} src={`/banners/demo-${s}.jpg`} alt="" className="mb-1.5 block w-full" loading="lazy" />)}</div>
+        <div aria-hidden className="absolute right-6 top-6 hidden h-[430px] w-[260px] overflow-hidden rounded-[32px] border-[7px] border-[#1d2430] bg-[#f1f5f9] md:block">
+          <div className="hd-phone px-1.5 pt-1.5">{[...SHOPS, ...SHOPS].map((s, i) => <img key={i} src={`/banners/demo-${s}.jpg`} alt="" className="mb-1.5 block w-full rounded-lg" loading="lazy" />)}</div>
         </div>
-        <div className="hd-toast mt-4 rounded-2xl bg-white px-4 py-3 text-[13px] text-slate-900 shadow-2xl md:absolute md:right-[190px] md:top-[300px] md:mt-0 md:w-[230px]">
+        <div className="hd-toast mt-4 rounded-2xl bg-white px-4 py-3 text-[13px] text-slate-900 shadow-2xl md:absolute md:right-[230px] md:top-[320px] md:mt-0 md:w-[230px]">
           🛍 New order · <span className="font-bold text-green-600">1,250 Tk</span><b className="block">Risk 8/100 · Safe ✓</b>
         </div>
       </div>
