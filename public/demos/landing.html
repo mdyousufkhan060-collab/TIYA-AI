@@ -73,6 +73,16 @@ footer .w{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
 .vb{padding:6px 16px 16px}.vb h1{font-size:22px}.vb .ds{font-size:14.5px;line-height:1.65;color:#374151;margin:8px 0;white-space:pre-line}
 .back{border:0;background:none;font-size:22px;cursor:pointer}
 .empty{padding:60px 20px;text-align:center;color:#6b7a6b}
+/* layouts (theme.hero / theme.card): split = text left, picture right on a soft colour (like SHAD SODAI); round = picture in a soft circle */
+.split .sl{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;background:linear-gradient(110deg,#fff,color-mix(in srgb,var(--p) 14%,#fff));min-height:260px}
+.split .sl img{aspect-ratio:4/3;object-fit:contain;padding:10px;order:2}
+.split .sl .noimg{order:2;aspect-ratio:4/3}
+.split .sl .tx{position:static;background:none;color:var(--ink);padding:24px 6%;order:1}
+.split .sl .tx.none{display:flex}
+.split .sl h2{max-width:none;color:var(--p);font-style:italic;font-family:Georgia,"Noto Serif Bengali",serif}
+.split .sl p{max-width:none;color:#374151}
+.round .card img,.round .card .ph{border-radius:50%;object-fit:cover;width:82%;margin:6px auto 0;box-shadow:0 8px 18px #0002}
+@media(max-width:560px){.split .sl{grid-template-columns:1fr 1fr;min-height:170px}.split .sl .tx{padding:12px}.split .sl h2{font-size:19px}.split .sl p{font-size:11px;margin:4px 0 8px}.split .hb{padding:7px 10px;font-size:11px}}
 @media(min-width:900px){.view .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px}}
 </style></head>
 <body>
@@ -110,6 +120,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
     var t = L.theme || {}, r = document.documentElement.style;
     if (t.primary) r.setProperty('--p', t.primary); if (t.bg) r.setProperty('--bg', t.bg); if (t.accent) r.setProperty('--a', t.accent);
     if (t.radius != null) r.setProperty('--r', (+t.radius) + 'px'); if (t.font) r.setProperty('--font', t.font + ',"Noto Sans Bengali",system-ui,sans-serif');
+    document.body.classList.toggle('split', t.hero === 'split'); document.body.classList.toggle('round', t.card === 'round');
   }
   function slider(list, id) {
     list = (list || []).filter(function (b) { return b && (b.img || b.title); });

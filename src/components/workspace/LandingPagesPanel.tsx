@@ -14,7 +14,7 @@ type Ban = { img?: string; title?: string; sub?: string; btn?: string };
 type Feat = { ic: string; t: string };
 export type LpData = {
   brand_name?: string; logo?: string; title?: string; top_note?: string;
-  theme?: { primary?: string; bg?: string; accent?: string; font?: string; radius?: number };
+  theme?: { primary?: string; bg?: string; accent?: string; font?: string; radius?: number; hero?: 'overlay' | 'split'; card?: 'square' | 'round' };
   banners_top: Ban[]; banners_mid: Ban[]; banners_bottom: Ban[];
   products: string[]; products_title?: string; products_desc?: string;
   features: Feat[]; show_reviews?: boolean; reviews_title?: string;
@@ -31,12 +31,13 @@ const lbl = 'block text-[11px] font-bold text-slate-300';
 
 /** our ready looks (colour, page colour, accent, corners) */
 export const LOOKS: Array<{ k: string; n: string; t: NonNullable<LpData['theme']> }> = [
-  { k: 'fresh', n: 'Fresh Green', t: { primary: '#15803d', bg: '#f6f8f3', accent: '#facc15', radius: 16 } },
-  { k: 'offer', n: 'Offer Bold', t: { primary: '#7c3aed', bg: '#faf5ff', accent: '#e11d48', radius: 14 } },
-  { k: 'gadget', n: 'Gadget Clean', t: { primary: '#0f766e', bg: '#f0fdfa', accent: '#111827', radius: 10 } },
-  { k: 'fashion', n: 'Fashion Soft', t: { primary: '#ea580c', bg: '#fff7ed', accent: '#9a3412', radius: 18 } },
-  { k: 'luxury', n: 'Luxury Dark', t: { primary: '#a16207', bg: '#fafaf9', accent: '#1c1917', radius: 6 } },
-  { k: 'beauty', n: 'Beauty Pink', t: { primary: '#db2777', bg: '#fdf2f8', accent: '#9d174d', radius: 20 } },
+  // Dec 9 2026 19:55 (owner: the designs must look like the landing page he showed — text left, picture right, round product photos)
+  { k: 'fresh', n: 'Fresh Food', t: { primary: '#15803d', bg: '#f6f8f3', accent: '#facc15', radius: 16, hero: 'split', card: 'round' } },
+  { k: 'offer', n: 'Big Offer', t: { primary: '#7c3aed', bg: '#faf5ff', accent: '#e11d48', radius: 14, hero: 'overlay', card: 'square' } },
+  { k: 'gadget', n: 'Gadget', t: { primary: '#0f766e', bg: '#f0fdfa', accent: '#111827', radius: 10, hero: 'split', card: 'square' } },
+  { k: 'fashion', n: 'Fashion', t: { primary: '#ea580c', bg: '#fff7ed', accent: '#9a3412', radius: 18, hero: 'overlay', card: 'square' } },
+  { k: 'luxury', n: 'Luxury', t: { primary: '#a16207', bg: '#fafaf9', accent: '#1c1917', radius: 6, hero: 'split', card: 'round' } },
+  { k: 'beauty', n: 'Beauty', t: { primary: '#db2777', bg: '#fdf2f8', accent: '#9d174d', radius: 20, hero: 'split', card: 'round' } },
 ];
 
 function starter(store: Store, prods: Prod[], theme: LpData['theme']): LpData {
@@ -101,15 +102,8 @@ export const LandingPagesPanel: React.FC<{ store: Store; demo?: boolean }> = ({ 
         <label className={lbl}>A · পছন্দের ল্যান্ডিং পেজের লিংক (ঐচ্ছিক)
           <input className={input + ' mt-1'} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" inputMode="url" /></label>
         <p className={lbl}>B · অথবা আমাদের ডিজাইন</p>
-        <div className="grid grid-cols-3 gap-2">
-          {LOOKS.map((l) => (
-            <button key={l.k} type="button" onClick={() => setLook(l.k)} className={`overflow-hidden rounded-lg border text-left ${look === l.k ? 'border-fuchsia-500 ring-1 ring-fuchsia-500' : 'border-white/10'}`}>
-              <div className="flex h-12 flex-col gap-1 p-1.5" style={{ background: l.t.bg }}>
-                <div className="h-3 rounded" style={{ background: l.t.primary }} /><div className="h-2 w-2/3 rounded" style={{ background: l.t.accent }} />
-              </div>
-              <p className="px-2 py-1 text-[10.5px] font-bold text-slate-200">{l.n}{look === l.k ? ' ✓' : ''}</p>
-            </button>
-          ))}
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
+          {LOOKS.map((l) => <LookCard key={l.k} look={l} on={look === l.k} store={store} prods={prods} onPick={() => setLook(l.k)} />)}
         </div>
         <p className="text-[11px] leading-relaxed text-slate-400">লিংক দিলে ওই পেজের রঙ, ফন্ট আর কোণের ধাঁচ আসবে। ওদের ছবি, লেখা আর নাম কপি হয় না — আপনার দোকানের নাম, পণ্য আর ব্যানার বসবে, তারপর সব বদলাতে পারবেন।</p>
         <button type="button" className={btn + ' w-full'} disabled={busy === 'create' || !prods.length} onClick={() => void create()}>{busy === 'create' ? 'তৈরি হচ্ছে…' : 'CREATE'}</button>
@@ -134,6 +128,33 @@ export const LandingPagesPanel: React.FC<{ store: Store; demo?: boolean }> = ({ 
         ))}
       </div>
     </div>
+  );
+};
+
+/** a design shown as the REAL landing page (small, live), with this shop's own banners and products */
+const LookCard: React.FC<{ look: (typeof LOOKS)[number]; on: boolean; store: Store; prods: Prod[]; onPick: () => void }> = ({ look, on, store, prods, onPick }) => {
+  const ref = useRef<HTMLIFrameElement>(null);
+  const send = () => {
+    const d = starter(store, prods, look.t);
+    ref.current?.contentWindow?.postMessage({ type: 'rose-lp-preview', store: { id: store.id, slug: store.slug, name: store.name, logo_url: store.logo_url, phone: store.phone, whatsapp: store.whatsapp, delivery_inside: store.delivery_inside, delivery_outside: store.delivery_outside },
+      products: d.products.map((id) => prods.find((p) => p.id === id)).filter(Boolean), reviews: [], data: d }, '*');
+  };
+  useEffect(() => { const t = window.setTimeout(send, 400); return () => window.clearTimeout(t); }, [prods.length]);
+  // the page is drawn at PC width (1100) and shrunk to the card's width
+  const box = useRef<HTMLDivElement>(null);
+  const [k, setK] = useState(0.25);
+  useEffect(() => {
+    const el = box.current; if (!el) return;
+    const fit = () => setK(Math.max(0.15, el.clientWidth / 1100));
+    fit(); const ro = new ResizeObserver(fit); ro.observe(el); return () => ro.disconnect();
+  }, []);
+  return (
+    <button type="button" onClick={onPick} className={`overflow-hidden rounded-xl border-2 text-left ${on ? 'border-fuchsia-500' : 'border-white/10'}`}>
+      <div ref={box} className="pointer-events-none relative overflow-hidden bg-white" style={{ height: Math.round(1100 * k * 0.62) }}>
+        <iframe ref={ref} title={look.n} src="/demos/landing.html?preview=1" onLoad={send} tabIndex={-1} className="absolute left-0 top-0 origin-top-left" style={{ width: 1100, height: 1100 * 0.62, transform: `scale(${k})` }} />
+      </div>
+      <p className="flex items-center justify-between px-2 py-1.5 text-[11px] font-bold text-slate-200"><span>{look.n}</span>{on && <span className="text-fuchsia-300">✓</span>}</p>
+    </button>
   );
 };
 
