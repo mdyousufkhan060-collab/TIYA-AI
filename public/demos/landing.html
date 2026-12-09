@@ -25,7 +25,7 @@ header .w{display:flex;align-items:center;gap:10px;padding:10px 14px}
 .hb{border:0;background:var(--p);color:#fff;font-weight:800;border-radius:999px;padding:9px 15px;font-size:13px;cursor:pointer;font-family:inherit}
 .slider{position:relative;margin:12px;border-radius:var(--r);overflow:hidden;background:#0001}
 .slides{display:flex;transition:transform .6s ease}
-.sl{min-width:100%;position:relative}
+.sl{min-width:100%;position:relative;overflow:hidden}
 .sl img{width:100%;aspect-ratio:16/6;object-fit:cover}
 .sl .tx{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 6%;background:linear-gradient(90deg,#000a,#0000 65%);color:#fff}
 .sl .tx.none{display:none}.sl .tx .box{display:contents}.hcard .sl .tx .box,.split .sl .tx .box{display:block}
@@ -75,7 +75,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
 .empty{padding:60px 20px;text-align:center;color:#6b7a6b}
 /* layouts (theme.hero / theme.card): split = text left, picture right on a soft colour (like SHAD SODAI); round = picture in a soft circle */
 .split .sl{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;background:linear-gradient(110deg,#fff,color-mix(in srgb,var(--p) 14%,#fff));min-height:260px}
-.split .sl img{aspect-ratio:4/3;object-fit:contain;padding:10px;order:2}
+.split .sl img{aspect-ratio:4/3;object-fit:cover;width:100%;height:100%;min-width:0;order:2}
 .split .sl .noimg{order:2;aspect-ratio:4/3}
 .split .sl .tx{position:static;background:none;color:var(--ink);padding:24px 6%;order:1}
 .split .sl .tx.none{display:flex}
@@ -222,7 +222,7 @@ nav.pill{display:none;gap:4px;background:#fff;border:1px solid #0001;border-radi
   function pair(list) {
     list = (list || []).filter(function (b) { return b && (b.img || b.title); }).slice(0, 2);
     if (!list.length) return '';
-    return '<div class="pair">' + list.map(function (b, i) {
+    return '<div class="pair"' + (list.length === 1 ? ' style="grid-template-columns:1fr"' : '') + '>' + list.map(function (b, i) {
       return '<div class="pb' + (i ? ' small' : '') + '">' + (b.img ? '<img src="' + esc(b.img) + '" alt="" loading="lazy">' : '') + '<div class="pt">' + (b.label ? '<small>' + esc(b.label) + '</small>' : '') + (b.title ? '<h4>' + esc(b.title) + '</h4>' : '') + (b.sub ? '<p>' + esc(b.sub) + '</p>' : '') + (b.btn !== '' ? '<button class="hb" data-go="co">' + esc(b.btn || 'অর্ডার করুন →') + '</button>' : '') + '</div></div>';
     }).join('') + '</div>';
   }
