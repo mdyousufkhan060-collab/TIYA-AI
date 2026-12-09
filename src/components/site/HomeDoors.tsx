@@ -100,7 +100,7 @@ export const HomeDoors: React.FC<{ appUrl: string; signedIn: boolean }> = ({ app
     </div>
     <div className="mx-auto grid max-w-[1400px] auto-rows-[150px] grid-cols-2 gap-3.5 px-3 pb-12 pt-4 md:auto-rows-[210px] md:grid-cols-[2fr_1fr_1fr] md:px-7">
       {SCREENS.map((c) => (
-        <a key={c.img} href={c.href} className={`relative overflow-hidden rounded-[22px] border border-white/[0.07] bg-[#0f141d] hover:border-white/20 ${c.wide ? 'col-span-2' : ''} ${c.img === 'invoice' ? 'md:col-span-1' : ''}`}>
+        <a key={c.img} href={c.href} className={`relative overflow-hidden rounded-[22px] border border-white/[0.07] bg-[#0f141d] hover:border-white/20 ${c.wide ? 'col-span-2' : ''} ${c.wide && c.img !== 'admin' ? 'md:col-span-1' : ''}`}>
           <h3 className="relative z-[1] px-4 pt-4 text-base font-bold">{c.title}</h3>
           <p className="relative z-[1] px-4 text-xs text-slate-400">{c.text}</p>
           <img src={`/seo/${c.img}.webp`} alt={c.title} loading="lazy" className="absolute left-4 top-[70px] w-[112%] max-w-none rounded-tl-[10px]" />
