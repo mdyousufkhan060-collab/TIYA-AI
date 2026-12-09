@@ -45,7 +45,7 @@ jobs:
           $base = (Resolve-Path rose-py).Path
           $lines = Get-ChildItem rose-py -Recurse -File | Sort-Object FullName | ForEach-Object {
             $rel = $_.FullName.Substring($base.Length + 1).Replace('\', '/')
-            "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $rel"
+            "$((Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLower())  $rel"
           }
           [System.IO.File]::WriteAllText("$base\MANIFEST.sha256", ($lines -join "`n") + "`n")
           $seal = (Get-FileHash rose-py/MANIFEST.sha256 -Algorithm SHA256).Hash.ToLower()
