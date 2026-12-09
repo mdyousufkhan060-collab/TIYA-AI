@@ -114,7 +114,8 @@ import { getSpeechRecognitionLang } from './utils/transcriptBuffer';
 import { PcControlPage } from './components/desktop/PcControl';
 import { DesktopAllow } from './components/desktop/DesktopAllow';
 import { startBubbleBridge, setMicRest, micResting, pcMediaPause } from './lib/pcBubble';
-import { startRoseWake } from './lib/roseWakeBridge';
+import { startRoseWake, listenForName } from './lib/roseWakeBridge';
+import { isQuietOrder, quietOn, setQuiet } from './lib/quietMode';
 import { echoAllActive } from './lib/echoAll';
 import { setLastReply } from './lib/lastReply';
 import { PcCare } from './components/desktop/PcCare';
@@ -532,6 +533,8 @@ export default function App() {
         ...(finalAction ? { pendingAction: finalAction, actionStatus: 'pending' as const } : {}),
       };
       updateMessages((prev) => [...prev, newMsg]);
+      // 🔒 Dec 9 2026 (owner): "চুপ থাকো / কথা বন্ধ করো" → QUIET MODE after her short reply; "রোজ" wakes her (quietMode.ts)
+      if (role === 'user' && isQuietOrder(text)) window.dispatchEvent(new Event('rose-go-quiet'));
     },
     [updateMessages],
   );
@@ -859,7 +862,8 @@ export default function App() {
     // again by herself (a click on the orb in that moment wins — she checks she is still idle first).
     let backT: number | undefined;
     const onFront = () => {
-      if (!micResting() || document.visibilityState === 'hidden') return;
+      if (!micResting() || quietOn() || document.visibilityState === 'hidden') return; // QUIET MODE waits for "রোজ"
+
       window.clearTimeout(backT);
       backT = window.setTimeout(() => {
         if (!micResting()) return;
@@ -868,7 +872,22 @@ export default function App() {
         if (!['connecting', 'listening', 'thinking', 'speaking'].includes(String(voiceStateNowRef.current))) toggleVoice();
       }, 600);
     };
-    const onTalk = () => setMicRest(false);
+    const onTalk = () => { setMicRest(false); setQuiet(false); };
+    // QUIET MODE: let her say her short "ঠিক আছে" first, then the voice stops and only "রোজ" is listened for
+    let qT: number | undefined;
+    const onQuiet = () => {
+      window.clearTimeout(qT);
+      let n = 0;
+      const go = () => {
+        if (String(voiceStateNowRef.current) === 'speaking' && n++ < 12) { qT = window.setTimeout(go, 700); return; }
+        stopVoice();
+        setMicRest(true);
+        setQuiet(true);
+        listenForName();
+      };
+      qT = window.setTimeout(go, 1500);
+    };
+    window.addEventListener('rose-go-quiet', onQuiet);
     window.addEventListener('focus', onFront);
     document.addEventListener('visibilitychange', onFront);
     window.addEventListener('rose-bubble-talk', onTalk);
@@ -882,8 +901,15 @@ export default function App() {
       window.removeEventListener('focus', onFront);
       document.removeEventListener('visibilitychange', onFront);
       window.removeEventListener('rose-bubble-talk', onTalk);
+      window.removeEventListener('rose-go-quiet', onQuiet);
+      window.clearTimeout(qT);
     };
   }, [stopVoice, toggleVoice, navigateTo]);
+
+  // Dec 9 2026: QUIET MODE ends when her voice is on again (orb tap or "রোজ")
+  useEffect(() => {
+    if (quietOn() && ['connecting', 'listening'].includes(String(voiceState))) setQuiet(false);
+  }, [voiceState]);
 
   // Dec 3 2026 (owner OK): "এটা ফোল্ডারে সেভ করো" — ROSE's last answer is what gets saved (lib/lastReply.ts)
   useEffect(() => {

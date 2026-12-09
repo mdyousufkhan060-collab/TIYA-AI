@@ -13,11 +13,14 @@ import { inRoseDesktop } from '../components/desktop/DesktopAllow';
 import { micResting, pcMediaPause, pcMediaPlaying } from './pcBubble';
 import { needsName } from './pcWake';
 import { markWake, startWake, stopWake, wakeOff, wakeRunning } from './roseWake';
+import { quietOn, setQuiet } from './quietMode';
 
 let timer: number | undefined;
 
 function onWake(score: number): void {
   console.info('[roseWake] রোজ', score.toFixed(2));
+  // Dec 9 2026: QUIET MODE — "রোজ" wakes her (quietMode.ts)
+  if (quietOn()) { setQuiet(false); window.dispatchEvent(new Event('rose-bubble-talk')); return; }
   if (micResting()) {
     pcMediaPause();
     window.dispatchEvent(new Event('rose-bubble-talk'));
@@ -30,8 +33,13 @@ export function startRoseWake(): void {
   if (timer !== undefined || typeof window === 'undefined') return;
   window.addEventListener('rose-native-wake', () => markWake());
   timer = window.setInterval(() => {
-    const want = !wakeOff() && inRoseDesktop() && pcMediaPlaying() && (micResting() || needsName());
+    const want = !wakeOff() && (quietOn() || (inRoseDesktop() && pcMediaPlaying() && (micResting() || needsName())));
     if (want && !wakeRunning()) void startWake(onWake);
     else if (!want && wakeRunning()) stopWake();
   }, 1000);
+}
+
+/** Dec 9 2026: QUIET MODE starts the "রোজ" listener at once (a minimized window slows the 1 s check) */
+export function listenForName(): void {
+  if (!wakeOff() && !wakeRunning()) void startWake(onWake);
 }

@@ -36,7 +36,8 @@ const EXTRA: Record<string, string> = {
 const TOPICS: Record<string, string> = { ...GUIDE_TOPICS, ...EXTRA };
 
 export const GUIDE_INDEX = `ROSE GUIDE FILES (read on demand): your full guide files are NOT in this prompt. Before you explain or do anything about one of these topics, FIRST call read_rose_guide with the topic names, then answer only from what it returns — never guess a button, bar, price or step. Do not say you are reading a file; just answer. Simple talk, feelings, calls, messages, songs and opening apps need no file.
-TOPICS: ${Object.entries(TOPICS).map(([k, v]) => `${k} = ${v}`).join('; ')}.`;
+TOPICS: ${Object.entries(TOPICS).map(([k, v]) => `${k} = ${v}`).join('; ')}.
+QUIET MODE (Dec 9 2026): when he says "চুপ থাকো / কথা বন্ধ করো / স্টপ থাকো" (not about a video or song), reply with ONE short line only: "ঠিক আছে, চুপ থাকলাম। দরকার হলে 'রোজ' বলে ডাকবেন।" — the app then rests and wakes when he says রোজ.`;
 
 export function buildRoseGuideTool(): Record<string, unknown> {
   return {
