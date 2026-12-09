@@ -52,6 +52,10 @@ jobs:
           if (($out -join ' ') -notmatch 'READY') { throw 'helper did not start' }
           if (($out -join ' ') -notmatch '"bad": \[\]') { throw 'a helper part could not load on Windows (see py.health above)' }
           Remove-Item Env:ROSE_PY_TOKEN
+          # python-docx ships an unpacked copy of its template with "[Content_Types].xml" (a name MSIX reserves); it only
+          # uses templates/default.docx, so the unpacked copy is left out
+          Remove-Item -Recurse -Force -LiteralPath rose-py/Lib/site-packages/docx/templates/default-docx-template
+          if (-not (Test-Path rose-py/Lib/site-packages/docx/templates/default.docx)) { throw 'python-docx template missing' }
           # MSIX refuses some file names: show any name with unusual letters (fails the build with the list)
           $odd = Get-ChildItem rose-py -Recurse -File | Where-Object { $_.Name -notmatch '^[A-Za-z0-9._\-+ ]+$' } | ForEach-Object { $_.FullName }
           if ($odd) { $odd | ForEach-Object { Write-Host "ODD NAME: $_" } }
