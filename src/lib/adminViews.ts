@@ -22,6 +22,7 @@ export const ADMIN_VIEWS: AdminView[] = [
   { v: 'design', part: 'g_website', name: '5.1 Design', what: 'website design, banner, logo, colours / ডিজাইন' },
   { v: 'domain', part: 'g_website', name: '5.2 Domain', what: 'own domain connect / ডোমেইন' },
   { v: 'seo', part: 'g_website', name: '5.3 SEO', what: 'Google ranking, SEO / গুগল, এসইও' },
+  { v: 'landing', part: 'g_website', name: '5.4 Landing pages', what: 'landing page for ads, one or more products / ল্যান্ডিং পেজ' },
   { v: 'reports', part: 'g_growth', name: '6.1 Reports', what: 'profit, sales reports / রিপোর্ট, লাভ' },
   { v: 'visitors', part: 'g_growth', name: '6.2 Visitors', what: 'live visitors / ভিজিটর' },
   { v: 'pixels', part: 'g_growth', name: '6.3 Pixels', what: 'Facebook / TikTok / Google pixel / পিক্সেল' },

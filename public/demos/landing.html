@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="bn"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Landing page</title>
+<!--
+  🔒 Dec 9 2026 (owner MD YOUSUF KHAN OK, landing_demo3): a shop's LANDING PAGE — shop.myrosebd.com/lp/<name> (or the
+  shop's own domain). Top banners (one or many, they change by themselves), products (any number, no categories),
+  features, middle banners, the shop's REAL reviews (from Reviews 2.4), bottom banner, and the order form at the very
+  end. A product opens its own view with ORDER NOW. Orders go through Order Shield into the shop's Orders.
+  The admin (5.4 Landing pages) shows a draft here by postMessage (preview). Own file.
+-->
+<link rel="preconnect" href="https://ukgwipazzjstjkdfaozg.supabase.co">
+<style>
+:root{--p:#15803d;--bg:#f6f8f3;--a:#facc15;--ink:#1f2a1f;--r:16px;--font:Inter,"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent}
+img{display:block;max-width:100%}
+.w{max-width:1120px;margin:0 auto}
+.strip{background:var(--p);color:#fff;font-size:12.5px;text-align:center;padding:7px 10px}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #0000000f}
+header .w{display:flex;align-items:center;gap:10px;padding:10px 14px}
+.lg{width:38px;height:38px;border-radius:10px;object-fit:cover;background:var(--p);color:#fff;display:grid;place-items:center;font-weight:900}
+.nm{font-weight:900;font-size:17px;color:var(--p)}
+.sp{flex:1}
+.hb{border:0;background:var(--p);color:#fff;font-weight:800;border-radius:999px;padding:9px 15px;font-size:13px;cursor:pointer;font-family:inherit}
+.slider{position:relative;margin:12px;border-radius:var(--r);overflow:hidden;background:#0001}
+.slides{display:flex;transition:transform .6s ease}
+.sl{min-width:100%;position:relative}
+.sl img{width:100%;aspect-ratio:16/6;object-fit:cover}
+.sl .tx{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 6%;background:linear-gradient(90deg,#000a,#0000 65%);color:#fff}
+.sl .tx.none{display:none}
+.sl h2{font-size:clamp(20px,4.2vw,44px);font-weight:900;line-height:1.1;max-width:60%}
+.sl p{margin:8px 0 14px;font-size:clamp(12px,1.6vw,17px);max-width:55%}
+.sl .noimg{aspect-ratio:16/6;background:linear-gradient(110deg,var(--p),var(--a))}
+.dots{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+.dots i{width:8px;height:8px;border-radius:9px;background:#fff9;cursor:pointer}.dots i.on{width:22px;background:#fff}
+h3.t{text-align:center;color:var(--p);font-size:clamp(19px,2.6vw,26px);margin:22px 12px 4px;font-weight:900}
+.sd{text-align:center;color:#6b7a6b;font-size:13.5px;margin:0 16px 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:0 12px}
+.card{background:#fff;border-radius:var(--r);padding:10px;text-align:center;border:1px solid #0000000d;cursor:pointer;display:flex;flex-direction:column}
+.card img,.card .ph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:calc(var(--r) - 4px);background:#f1f1f1}
+.card b{font-size:14.5px;margin-top:8px}.card .d{font-size:12px;color:#6b7a6b;min-height:16px}
+.pr{font-weight:900;color:var(--p);margin:5px 0 8px;font-size:16px}.old{text-decoration:line-through;color:#999;font-weight:400;font-size:12.5px;margin-left:4px}
+.ob{border:0;width:100%;background:var(--p);color:#fff;border-radius:10px;padding:9px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit;margin-top:auto}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));background:#fff;margin:16px 12px;border-radius:var(--r);border:1px solid #0000000d}
+.feat div{text-align:center;padding:14px 6px;font-size:13px;font-weight:800;color:var(--p)}
+.feat div span{display:block;font-size:24px;margin-bottom:4px}
+.revs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;padding:0 12px}
+.rv{background:#fff;border-radius:var(--r);padding:14px;border:1px solid #0000000d}
+.rv .st{color:#f59e0b;letter-spacing:2px}.rv p{font-size:14px;margin:6px 0}.rv small{color:#6b7a6b}
+.rv .pics{display:flex;gap:6px;margin-top:6px}.rv .pics img{width:54px;height:54px;border-radius:8px;object-fit:cover}
+.co{background:#fff;margin:18px 12px;border-radius:var(--r);border-top:4px solid var(--p);padding:16px}
+.co h3{color:var(--p);font-size:20px;margin-bottom:10px}
+.it{display:flex;align-items:center;gap:10px;border:1px solid #0000001a;border-radius:12px;padding:8px;margin-bottom:8px}
+.it img,.it .ph{width:52px;height:52px;border-radius:9px;object-fit:cover;background:#f1f1f1;flex:none}
+.it .n{flex:1;font-size:13.5px;font-weight:700}.it .n small{display:block;color:var(--p);font-weight:900}
+.q{display:flex;align-items:center;border:1px solid #0002;border-radius:9px;overflow:hidden}.q button{border:0;background:#f4f4f5;width:30px;height:30px;font-size:17px;cursor:pointer}.q span{min-width:28px;text-align:center;font-weight:800}
+.f{width:100%;border:1.5px solid #0000002a;border-radius:11px;padding:12px;font-size:15px;margin-top:9px;font-family:inherit;background:#fff}
+.f.bad{border-color:#dc2626}
+.zones{display:flex;gap:8px;margin-top:9px}.zones label{flex:1;border:1.5px solid #0000002a;border-radius:11px;padding:11px;font-size:13.5px;cursor:pointer;display:flex;gap:6px;align-items:center}
+.zones label.on{border-color:var(--p);background:color-mix(in srgb,var(--p) 8%,#fff)}
+.sum{margin-top:12px;font-size:14px}.sum div{display:flex;justify-content:space-between;margin:4px 0}.sum .tot{font-weight:900;font-size:17px}
+.big{border:0;width:100%;background:#dc2626;color:#fff;border-radius:12px;padding:15px;font-size:17px;font-weight:900;cursor:pointer;margin-top:12px;font-family:inherit}
+.big:disabled{opacity:.6}
+.cod{font-size:13px;color:#4b5f4b;margin-top:8px;text-align:center}
+.msg{margin-top:10px;font-size:13.5px;padding:10px;border-radius:10px;display:none}.msg.on{display:block}.msg.err{background:#fef2f2;color:#991b1b}.msg.ok{background:#f0fdf4;color:#166534}
+footer{background:var(--p);color:#fff;padding:18px 16px;font-size:13px;margin-top:10px}
+footer .w{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.wa{position:fixed;right:14px;bottom:16px;width:50px;height:50px;border-radius:50%;background:#16a34a;color:#fff;display:grid;place-items:center;font-size:24px;box-shadow:0 6px 18px #0003;text-decoration:none;z-index:6}
+.view{display:none;background:#fff}
+.view .main{width:100%;aspect-ratio:1;max-height:460px;object-fit:contain;background:#f6f6f6}
+.thumbs{display:flex;gap:8px;padding:10px 14px;overflow-x:auto}.thumbs img{width:58px;height:58px;border-radius:10px;object-fit:cover;border:2px solid transparent;cursor:pointer}.thumbs img.on{border-color:var(--p)}
+.vb{padding:6px 16px 16px}.vb h1{font-size:22px}.vb .ds{font-size:14.5px;line-height:1.65;color:#374151;margin:8px 0;white-space:pre-line}
+.back{border:0;background:none;font-size:22px;cursor:pointer}
+.empty{padding:60px 20px;text-align:center;color:#6b7a6b}
+@media(min-width:900px){.view .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px}}
+</style></head>
+<body>
+<div id="app"><div class="empty">লোড হচ্ছে…</div></div>
+<script>
+(function () {
+  var SB = 'https://ukgwipazzjstjkdfaozg.supabase.co', KEY = 'sb_publishable_CRMgURG899vqIqUIsADWgw_p90ZliES';
+  var NOT = ['www', 'app', 'api', 'admin', 'mail', 'webmail'];
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var tk = function (n) { return '৳' + Number(n || 0).toLocaleString('en-IN'); };
+  function get(path) { return fetch(SB + '/rest/v1/' + path, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } }).then(function (r) { return r.ok ? r.json() : []; }); }
+  function rpc(fn, body) { return fetch(SB + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || 'error'); return j; }); }); }
+  var q = new URLSearchParams(location.search), host = location.hostname.toLowerCase();
+  var m = host.match(/^([a-z0-9-]+)\.myrosebd\.com$/);
+  var shopSlug = (q.get('s') || (m && NOT.indexOf(m[1]) < 0 ? m[1] : '')).replace(/[^a-z0-9-]/g, '');
+  var ownDomain = !m && !/myrosebd\.com$|vercel\.app$|^localhost$/.test(host) ? host.replace(/^www\./, '') : '';
+  var lpSlug = (q.get('lp') || (location.pathname.match(/\/lp\/([^/?#]+)/) || [])[1] || '').toLowerCase();
+  var preview = q.get('preview') === '1';
+  var S = null, L = null, P = [], R = [], cart = {}, zone = 'inside', timer = 0, start = Date.now();
+
+  function shopRow() {
+    var cols = 'id,slug,name,logo_url,phone,whatsapp,delivery_inside,delivery_outside';
+    return get('stores?select=' + cols + '&' + (ownDomain ? 'custom_domain=eq.' + encodeURIComponent(ownDomain) : 'slug=eq.' + encodeURIComponent(shopSlug))).then(function (r) { return r[0] || null; });
+  }
+  function loadData(data) {
+    L = data || {};
+    var ids = (L.products || []).filter(Boolean);
+    if (!ids.length) { P = []; R = []; return Promise.resolve(); }
+    return Promise.all([
+      get('store_products?select=id,name,price,old_price,images,description,short_description,stock,options,options_label&active=eq.true&id=in.(' + ids.join(',') + ')'),
+      L.show_reviews === false ? Promise.resolve([]) : get('store_reviews?select=name,stars,body,photos,created_at,product_id&approved=eq.true&store_id=eq.' + S.id + '&product_id=in.(' + ids.join(',') + ')&order=created_at.desc&limit=12'),
+    ]).then(function (x) { P = ids.map(function (id) { return x[0].find(function (p) { return p.id === id; }); }).filter(Boolean); R = x[1] || []; });
+  }
+  function theme() {
+    var t = L.theme || {}, r = document.documentElement.style;
+    if (t.primary) r.setProperty('--p', t.primary); if (t.bg) r.setProperty('--bg', t.bg); if (t.accent) r.setProperty('--a', t.accent);
+    if (t.radius != null) r.setProperty('--r', (+t.radius) + 'px'); if (t.font) r.setProperty('--font', t.font + ',"Noto Sans Bengali",system-ui,sans-serif');
+  }
+  function slider(list, id) {
+    list = (list || []).filter(function (b) { return b && (b.img || b.title); });
+    if (!list.length) return '';
+    return '<div class="slider" id="' + id + '"><div class="slides">' + list.map(function (b) {
+      var hasTx = b.title || b.sub;
+      return '<div class="sl">' + (b.img ? '<img src="' + esc(b.img) + '" alt="' + esc(b.title || '') + '" loading="lazy">' : '<div class="noimg"></div>') +
+        '<div class="tx' + (hasTx ? '' : ' none') + '">' + (b.title ? '<h2>' + esc(b.title) + '</h2>' : '') + (b.sub ? '<p>' + esc(b.sub) + '</p>' : '') +
+        (b.btn !== '' ? '<div><button class="hb" data-go="co">' + esc(b.btn || 'অর্ডার করুন →') + '</button></div>' : '') + '</div></div>';
+    }).join('') + '</div>' + (list.length > 1 ? '<div class="dots">' + list.map(function (_, i) { return '<i data-i="' + i + '"' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</div>' : '') + '</div>';
+  }
+  function runSliders() {
+    clearInterval(timer);
+    var sls = Array.prototype.slice.call(document.querySelectorAll('.slider')).map(function (el) { return { el: el, i: 0, n: el.querySelectorAll('.sl').length }; });
+    var go = function (s, i) { s.i = (i + s.n) % s.n; s.el.querySelector('.slides').style.transform = 'translateX(-' + s.i * 100 + '%)'; s.el.querySelectorAll('.dots i').forEach(function (d, k) { d.className = k === s.i ? 'on' : ''; }); };
+    sls.forEach(function (s) { s.el.querySelectorAll('.dots i').forEach(function (d) { d.onclick = function () { go(s, +d.dataset.i); }; }); });
+    timer = setInterval(function () { sls.forEach(function (s) { if (s.n > 1) go(s, s.i + 1); }); }, 4500);
+  }
+  function pic(p) { return (p.images || [])[0] || ''; }
+  function card(p) {
+    return '<div class="card" data-p="' + p.id + '">' + (pic(p) ? '<img src="' + esc(pic(p)) + '" alt="' + esc(p.name) + '" loading="lazy">' : '<div class="ph"></div>') +
+      '<b>' + esc(p.name) + '</b><div class="d">' + esc((p.short_description || '').slice(0, 40)) + '</div>' +
+      '<div class="pr">' + tk(p.price) + (+p.old_price > +p.price ? '<span class="old">' + tk(p.old_price) + '</span>' : '') + '</div>' +
+      '<button class="ob" data-add="' + p.id + '">' + esc(L.order_btn || 'অর্ডার করুন') + '</button></div>';
+  }
+  function stars(n) { var s = ''; for (var i = 0; i < 5; i++) s += i < n ? '★' : '☆'; return s; }
+  function checkout() {
+    return '<div class="co" id="co"><h3>' + esc(L.checkout_title || 'অর্ডার করতে তথ্য দিন') + '</h3><div id="items"></div>' +
+      '<input class="f" id="fName" placeholder="আপনার নাম" autocomplete="name">' +
+      '<input class="f" id="fPhone" placeholder="মোবাইল নম্বর (01XXXXXXXXX)" inputmode="tel" autocomplete="tel">' +
+      '<textarea class="f" id="fAddr" rows="2" placeholder="সম্পূর্ণ ঠিকানা (বাসা, রোড, এলাকা, থানা, জেলা)"></textarea>' +
+      '<input id="fWebsite" style="display:none" tabindex="-1" autocomplete="off">' +
+      '<div class="zones"><label data-z="inside" class="on">◉ ঢাকার ভেতরে ' + tk(S.delivery_inside) + '</label><label data-z="outside">○ ঢাকার বাইরে ' + tk(S.delivery_outside) + '</label></div>' +
+      '<div class="sum" id="sum"></div><button class="big" id="place">' + esc(L.confirm_btn || 'অর্ডার কনফার্ম করুন') + '</button>' +
+      '<div class="cod">💵 পণ্য হাতে পেয়ে টাকা দিন (ক্যাশ অন ডেলিভারি)</div><div class="msg" id="msg"></div></div>';
+  }
+  function drawItems() {
+    var box = document.getElementById('items'); if (!box) return;
+    box.innerHTML = P.map(function (p) {
+      var n = cart[p.id] || 0;
+      return '<div class="it">' + (pic(p) ? '<img src="' + esc(pic(p)) + '" alt="">' : '<div class="ph"></div>') + '<div class="n">' + esc(p.name) + '<small>' + tk(p.price) + '</small></div>' +
+        '<div class="q"><button data-dec="' + p.id + '">−</button><span>' + n + '</span><button data-inc="' + p.id + '">+</button></div></div>';
+    }).join('');
+    var sub = P.reduce(function (a, p) { return a + (cart[p.id] || 0) * +p.price; }, 0), del = sub ? +(zone === 'inside' ? S.delivery_inside : S.delivery_outside) || 0 : 0;
+    document.getElementById('sum').innerHTML = '<div><span>পণ্যের দাম</span><span>' + tk(sub) + '</span></div><div><span>ডেলিভারি</span><span>' + tk(del) + '</span></div><div class="tot"><span>মোট</span><span>' + tk(sub + del) + '</span></div>';
+  }
+  function home() {
+    var feats = (L.features || []).filter(function (f) { return f && f.t; });
+    var brand = L.brand_name || S.name || '';
+    var logo = L.logo || S.logo_url;
+    var phone = S.whatsapp || S.phone || '';
+    return (L.top_note ? '<div class="strip">' + esc(L.top_note) + '</div>' : '') +
+      '<header><div class="w">' + (logo ? '<img class="lg" src="' + esc(logo) + '" alt="">' : '<div class="lg">' + esc(brand.slice(0, 1)) + '</div>') + '<div class="nm">' + esc(brand) + '</div><div class="sp"></div><button class="hb" data-go="co">' + esc(L.order_btn || 'অর্ডার করুন') + '</button></div></header>' +
+      '<div class="w">' + slider(L.banners_top, 'bTop') +
+      (P.length ? '<h3 class="t">' + esc(L.products_title || 'আমাদের পণ্য') + '</h3>' + (L.products_desc ? '<div class="sd">' + esc(L.products_desc) + '</div>' : '') + '<div class="grid">' + P.map(card).join('') + '</div>' : '') +
+      (feats.length ? '<div class="feat">' + feats.map(function (f) { return '<div><span>' + esc(f.ic || '✓') + '</span>' + esc(f.t) + '</div>'; }).join('') + '</div>' : '') +
+      slider(L.banners_mid, 'bMid') +
+      (R.length ? '<h3 class="t">' + esc(L.reviews_title || 'ক্রেতারা যা বলছেন') + '</h3><div class="revs">' + R.map(function (r) {
+        return '<div class="rv"><div class="st">' + stars(r.stars) + '</div><p>' + esc(r.body || '') + '</p><small>— ' + esc(r.name || 'ক্রেতা') + '</small>' + ((r.photos || []).length ? '<div class="pics">' + r.photos.slice(0, 3).map(function (u) { return '<img src="' + esc(u) + '" alt="" loading="lazy">'; }).join('') + '</div>' : '') + '</div>';
+      }).join('') + '</div>' : '') +
+      slider(L.banners_bottom, 'bBot') + checkout() + '</div>' +
+      '<footer><div class="w"><b style="font-size:15px">' + esc(brand) + '</b>' + (phone ? '<span>📞 ' + esc(phone) + '</span>' : '') + (L.footer_note ? '<span>' + esc(L.footer_note) + '</span>' : '') + '</div></footer>' +
+      (S.whatsapp ? '<a class="wa" href="https://wa.me/88' + esc(String(S.whatsapp).replace(/\D/g, '').replace(/^88/, '')) + '" target="_blank" rel="noopener">✆</a>' : '');
+  }
+  function view(p) {
+    var imgs = (p.images || []).filter(Boolean);
+    return '<header><div class="w"><button class="back" data-back="1">←</button><div class="nm">' + esc(L.brand_name || S.name) + '</div><div class="sp"></div></div></header>' +
+      '<div class="view" style="display:block"><div class="w wrap"><div>' + (imgs[0] ? '<img class="main" id="vMain" src="' + esc(imgs[0]) + '" alt="' + esc(p.name) + '">' : '<div class="main ph"></div>') +
+      (imgs.length > 1 ? '<div class="thumbs">' + imgs.map(function (u, i) { return '<img src="' + esc(u) + '" data-th="' + esc(u) + '"' + (i ? '' : ' class="on"') + ' alt="">'; }).join('') + '</div>' : '') + '</div>' +
+      '<div class="vb"><h1>' + esc(p.name) + '</h1><div class="pr" style="font-size:24px">' + tk(p.price) + (+p.old_price > +p.price ? '<span class="old">' + tk(p.old_price) + '</span>' : '') + '</div>' +
+      '<div class="ds">' + esc(p.description || p.short_description || '') + '</div><button class="big" style="background:var(--p)" data-add="' + p.id + '">' + esc(L.order_btn || 'অর্ডার করুন') + ' ↓</button></div></div></div>' +
+      '<div class="w">' + checkout() + '</div>';
+  }
+  function draw() {
+    theme();
+    var pid = (location.hash.match(/^#p\/(.+)$/) || [])[1];
+    var p = pid && P.find(function (x) { return x.id === pid; });
+    document.getElementById('app').innerHTML = p ? view(p) : home();
+    document.title = (L.title || L.brand_name || S.name || '') + (S.name && L.title ? ' · ' + S.name : '');
+    if (p && !cart[p.id]) cart[p.id] = 1;
+    drawItems(); runSliders(); if (p) scrollTo(0, 0);
+  }
+  function goCo() { var c = document.getElementById('co'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target : e.target.parentNode, x;
+    if ((x = t.closest('[data-add]'))) { e.stopPropagation(); var id = x.dataset.add; cart[id] = Math.max(1, cart[id] || 0); drawItems(); goCo(); return; }
+    if ((x = t.closest('[data-go]'))) { if (!Object.keys(cart).some(function (k) { return cart[k]; }) && P[0]) cart[P[0].id] = 1; drawItems(); goCo(); return; }
+    if ((x = t.closest('[data-inc]'))) { cart[x.dataset.inc] = (cart[x.dataset.inc] || 0) + 1; drawItems(); return; }
+    if ((x = t.closest('[data-dec]'))) { cart[x.dataset.dec] = Math.max(0, (cart[x.dataset.dec] || 0) - 1); drawItems(); return; }
+    if ((x = t.closest('[data-z]'))) { zone = x.dataset.z; document.querySelectorAll('[data-z]').forEach(function (l) { l.className = l.dataset.z === zone ? 'on' : ''; l.firstChild && (l.innerHTML = (l.dataset.z === zone ? '◉ ' : '○ ') + l.innerHTML.replace(/^[◉○]\s/, '')); }); drawItems(); return; }
+    if ((x = t.closest('[data-th]'))) { document.getElementById('vMain').src = x.dataset.th; document.querySelectorAll('[data-th]').forEach(function (i) { i.className = i === x ? 'on' : ''; }); return; }
+    if (t.closest('[data-back]')) { location.hash = ''; return; }
+    if ((x = t.closest('.card'))) { location.hash = '#p/' + x.dataset.p; return; }
+    if (t.closest('#place')) place();
+  });
+  window.addEventListener('hashchange', draw);
+  function say(txt, ok) { var m = document.getElementById('msg'); m.className = 'msg on ' + (ok ? 'ok' : 'err'); m.innerHTML = txt; m.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  function device() { var k = 'rose_dev', id = ''; try { id = localStorage.getItem(k) || ''; if (!id) { id = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem(k, id); } } catch (e) {} return 'lp-' + id.slice(0, 16); }
+  function place() {
+    var v = function (i) { return (document.getElementById(i).value || '').trim(); };
+    var items = P.filter(function (p) { return cart[p.id] > 0; }).map(function (p) { return { id: p.id, q: cart[p.id], opt: '' }; });
+    var name = v('fName'), phone = v('fPhone').replace(/[^\d]/g, '').replace(/^88/, ''), addr = v('fAddr');
+    ['fName', 'fPhone', 'fAddr'].forEach(function (i) { document.getElementById(i).classList.remove('bad'); });
+    if (!items.length) return say('অন্তত একটা পণ্য বাছুন (+ চাপুন)।');
+    if (name.split(/\s+/).length < 2 || name.replace(/\s/g, '').length < 5 || /\d/.test(name)) { document.getElementById('fName').classList.add('bad'); return say('আপনার পুরো নাম লিখুন (দুই শব্দ)।'); }
+    if (!/^01[3-9]\d{8}$/.test(phone)) { document.getElementById('fPhone').classList.add('bad'); return say('সঠিক মোবাইল নম্বর লিখুন (১১ সংখ্যা)।'); }
+    if (addr.length < 15) { document.getElementById('fAddr').classList.add('bad'); return say('পুরো ঠিকানা লিখুন।'); }
+    if (preview) return say('✓ প্রিভিউ — এখানে অর্ডার যায় না। PUBLISH করার পর আসল অর্ডার হবে।', true);
+    var b = document.getElementById('place'); b.disabled = true; b.textContent = 'অর্ডার হচ্ছে…';
+    // the server reads inside / outside Dhaka from the district (same as the shop checkout)
+    var district = zone === 'inside' ? 'Dhaka' : 'Outside Dhaka', division = zone === 'inside' ? 'Dhaka' : '';
+    var sub = P.reduce(function (a, p) { return a + (cart[p.id] || 0) * +p.price; }, 0);
+    var shield = function (body) { return fetch(SB + '/functions/v1/store-shield', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); };
+    // SMS code (Order Shield asks for it on a risky order): typed right here, then the order goes on
+    var otp = function (check, end) {
+      return new Promise(function (done) {
+        say('📱 ' + (end ? 'শেষে ' + esc(end) + ' নম্বরে' : 'আপনার মোবাইলে') + ' ৬ সংখ্যার কোড গেছে:<br><input class="f" id="otpIn" inputmode="numeric" maxlength="6" style="letter-spacing:6px;text-align:center;font-size:20px"><button class="big" id="otpOk" style="background:var(--p)">কোড দিয়ে কনফার্ম</button>', true);
+        document.getElementById('otpOk').onclick = function () {
+          var c = (document.getElementById('otpIn').value || '').replace(/\D/g, '');
+          if (c.length !== 6) return;
+          shield({ action: 'otp_verify', check: check, code: c }).then(function (r) { if (r.ok) done(r.pass); else say('কোড মেলেনি — আবার লিখুন বা দোকানে কল করুন।'); });
+        };
+      });
+    };
+    shield({ action: 'check', slug: S.slug, phone: phone, name: name, address: addr, device: device(), ms: Date.now() - start, trap: v('fWebsite'), total: sub, payment: 'cod', src: 'landing:' + (L.slug || lpSlug) })
+      .then(function (r) {
+        if (r.action === 'allow') return r.pass || null;
+        if (r.action === 'otp') return otp(r.check, r.phone_end || '');
+        var msg = r.message_bn || '';
+        if (r.action === 'address') { document.getElementById('fAddr').classList.add('bad'); say('📍 ' + esc(msg)); }
+        else if (r.action === 'advance') say('💳 ' + esc(msg) + (S.whatsapp ? ' <br>WhatsApp-এ দোকানের সাথে কথা বলুন।' : ''));
+        else say('⛔ ' + esc(msg || 'অর্ডারটা নেওয়া গেল না। দোকানে কল করুন।'));
+        throw Object.assign(new Error(''), { quiet: true });
+      })
+      .then(function (pass) {
+        return rpc('place_store_order_v5', { p_slug: S.slug, p_name: name, p_phone: phone, p_email: '', p_division: division, p_district: district, p_upazila: '', p_address: addr,
+          p_items: items, p_payment: 'cod', p_trx: '', p_note: 'Landing page: ' + (L.title || lpSlug), p_proof: '', p_coupon: '', p_pass: pass || null });
+      })
+      .then(function (r) {
+        b.textContent = '✓ অর্ডার হয়েছে';
+        say('✅ ধন্যবাদ! আপনার অর্ডার নম্বর <b>#' + esc(r.order_no) + '</b>। মোট ' + tk(r.total) + '। দোকান থেকে শীঘ্রই কল করা হবে।', true);
+        try { if (window.fbq) fbq('track', 'Purchase', { value: +r.total || sub, currency: 'BDT' }); } catch (e) {}
+        cart = {}; drawItems();
+      })
+      .catch(function (e) { b.disabled = false; b.textContent = L.confirm_btn || 'অর্ডার কনফার্ম করুন'; if (!e.quiet) say('⚠️ ' + esc(e.message || 'সমস্যা হয়েছে, আবার চাপুন।')); });
+  }
+  // PREVIEW from the admin (5.4 Landing pages): the draft comes by postMessage, nothing is saved here
+  window.addEventListener('message', function (e) {
+    var d = e.data || {};
+    if (!preview || !d || d.type !== 'rose-lp-preview') return; // only the preview frame listens (shows, never saves)
+    S = d.store; P = d.products || []; R = d.reviews || []; L = d.data || {};
+    draw();
+  });
+  if (preview) { try { parent.postMessage({ type: 'rose-lp-ready' }, '*'); } catch (e) {} return; }
+  if (!shopSlug && !ownDomain) { document.getElementById('app').innerHTML = '<div class="empty">দোকান পাওয়া যায়নি।</div>'; return; }
+  shopRow().then(function (s) {
+    if (!s) throw new Error('দোকান পাওয়া যায়নি।');
+    S = s;
+    return get('store_landing_pages?select=id,slug,title,data&published=eq.true&store_id=eq.' + s.id + '&slug=eq.' + encodeURIComponent(lpSlug));
+  }).then(function (rows) {
+    var row = rows && rows[0];
+    if (!row) throw new Error('এই পেজটা পাওয়া যায়নি।');
+    var d = row.data || {}; d.slug = row.slug; d.title = d.title || row.title;
+    rpc('landing_view', { p_id: row.id }).catch(function () {});
+    return loadData(d);
+  }).then(draw).catch(function (e) { document.getElementById('app').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+})();
+</script>
+</body></html>

@@ -19,6 +19,10 @@
       "destination": "/api/geo"
     },
     {
+      "source": "/api/lp-read",
+      "destination": "/api/lp-read"
+    },
+    {
       "source": "/api/geox",
       "destination": "/api/geox"
     },

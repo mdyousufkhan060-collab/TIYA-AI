@@ -1,0 +1,71 @@
+// 🔒 Dec 9 2026 (owner MD YOUSUF KHAN OK): LANDING PAGE LOOK READER for Website › 5.4 Landing pages.
+// GET /api/lp-read?url=https://… → { ok, theme: { primary, bg, accent, font, radius } }
+// Reads only the LOOK of a public page (colours, font, corner roundness) from its HTML and CSS. Never its photos,
+// words or name — the shop's own name, products and banners go into the new page. Public pages only; private
+// addresses (localhost, 10.x, 192.168.x …) are refused. Own file.
+const MAX = 1_500_000;
+const PRIVATE = /^(localhost|0\.0\.0\.0|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|\[?::1\]?|\[?f[cd]|metadata\.google)/i;
+
+function okUrl(u) {
+  try {
+    const x = new URL(/^https?:\/\//i.test(u) ? u : `https://${u}`);
+    if (!/^https?:$/.test(x.protocol) || PRIVATE.test(x.hostname) || !/\.[a-z]{2,}$/i.test(x.hostname)) return null;
+    return x;
+  } catch { return null; }
+}
+async function grab(url) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 8000);
+  try {
+    const r = await fetch(url, { signal: ctl.signal, redirect: 'follow', headers: { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36' } });
+    if (!r.ok) return '';
+    if (r.url && !okUrl(r.url)) return '';
+    const txt = await r.text();
+    return txt.slice(0, MAX);
+  } catch { return ''; } finally { clearTimeout(t); }
+}
+const hex2 = (h) => {
+  let s = h.replace('#', '').toLowerCase();
+  if (s.length === 3) s = s.split('').map((c) => c + c).join('');
+  if (s.length !== 6) return null;
+  return [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16));
+};
+const toHex = (rgb) => '#' + rgb.map((n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')).join('');
+function hsl([r, g, b]) {
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
+  const s = mx === mn ? 0 : l > 0.5 ? (mx - mn) / (2 - mx - mn) : (mx - mn) / (mx + mn);
+  let h = 0;
+  if (mx !== mn) h = mx === r ? ((g - b) / (mx - mn) + (g < b ? 6 : 0)) : mx === g ? (b - r) / (mx - mn) + 2 : (r - g) / (mx - mn) + 4;
+  return [h * 60, s, l];
+}
+
+export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 's-maxage=600');
+  const u = okUrl(String((req.query && req.query.url) || ''));
+  if (!u) return res.status(200).json({ ok: false, error: 'লিংকটা ঠিক নেই' });
+  const html = await grab(u.toString());
+  if (!html) return res.status(200).json({ ok: false, error: 'সাইট বাইরে থেকে পড়তে দেয় না' });
+  let css = (html.match(/<style[^>]*>[\s\S]*?<\/style>/gi) || []).join('\n') + '\n' + (html.match(/style="[^"]*"/gi) || []).join('\n');
+  const links = [...html.matchAll(/<link[^>]+rel=["']?stylesheet[^>]*>/gi)].map((m) => (m[0].match(/href=["']?([^"' >]+)/i) || [])[1]).filter(Boolean).slice(0, 3);
+  for (const l of links) { try { const x = okUrl(new URL(l, u).toString()); if (x) css += '\n' + (await grab(x.toString())).slice(0, 600_000); } catch { /* skip */ } }
+  const count = new Map();
+  const add = (rgb, w = 1) => { if (!rgb) return; const k = toHex(rgb); count.set(k, (count.get(k) || 0) + w); };
+  for (const m of css.matchAll(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi)) add(hex2(m[0]));
+  for (const m of css.matchAll(/rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)/gi)) add([+m[1], +m[2], +m[3]]);
+  const meta = (html.match(/<meta[^>]+name=["']theme-color["'][^>]*content=["']([^"']+)/i) || [])[1];
+  if (meta && /^#/.test(meta)) add(hex2(meta), 40);
+  for (const m of css.matchAll(/(?:background(?:-color)?|--[\w-]*(?:primary|brand|main|accent)[\w-]*)\s*:\s*(#[0-9a-f]{3,6})\b/gi)) add(hex2(m[1]), 3);
+  const list = [...count.entries()].map(([h, n]) => ({ h, n, s: hsl(hex2(h)) })).sort((a, b) => b.n - a.n);
+  const strong = list.filter((c) => c.s[1] > 0.35 && c.s[2] > 0.18 && c.s[2] < 0.62);
+  const primary = strong[0]?.h;
+  const accent = strong.find((c) => primary && Math.min(Math.abs(c.s[0] - hsl(hex2(primary))[0]), 360 - Math.abs(c.s[0] - hsl(hex2(primary))[0])) > 35)?.h || strong[1]?.h;
+  const light = list.find((c) => c.s[2] > 0.93 && c.s[2] < 0.995 && c.h !== '#ffffff');
+  const fonts = [...css.matchAll(/font-family\s*:\s*([^;}"]+)/gi)].map((m) => m[1].split(',')[0].replace(/["']/g, '').trim()).filter((f) => f && !/^(inherit|initial|sans-serif|serif|monospace|system-ui|-apple-system|var\()/i.test(f) && !/icon|awesome|material|dashicons|slick|swiper/i.test(f));
+  const fc = new Map(); fonts.forEach((f) => fc.set(f, (fc.get(f) || 0) + 1));
+  const font = [...fc.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || '';
+  const radii = [...css.matchAll(/border-radius\s*:\s*(\d+(?:\.\d+)?)px/gi)].map((m) => +m[1]).filter((n) => n >= 3 && n <= 32).sort((a, b) => a - b);
+  const radius = radii.length ? Math.round(radii[Math.floor(radii.length / 2)]) : undefined;
+  if (!primary) return res.status(200).json({ ok: false, error: 'পেজের রঙ বোঝা গেল না' });
+  return res.status(200).json({ ok: true, theme: { primary, accent: accent || undefined, bg: light ? light.h : '#ffffff', font: /^[\w .-]{2,40}$/.test(font) ? font : undefined, radius } });
+}

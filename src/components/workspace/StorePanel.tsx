@@ -195,6 +195,7 @@ export const slugify = (t: string) =>
 /** Names that cannot become yourshop.myrosebd.com (site pages, mail, demo stores). */
 export const RESERVED_SLUGS = ['www', 'app', 'api', 'admin', 'mail', 'webmail', 'shop', 'demos', 'demo', 'autodiscover', 'autoconfig', 'ftp', 'cpanel', 'ns1', 'ns2', 'rose', 'help', 'support', 'blog', 'foodbazaar', 'fashionhub', 'sotadari', 'shopshotoi', 'homenest', 'medicare', 'printpack', 'glowbeauty', 'gadgetzone', 'noorislamic', 'boighor', 'cakehouse'];
 
+const LandingLazy = React.lazy(() => import('./LandingPagesPanel').then((m) => ({ default: m.LandingPagesPanel })));
 export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; startTab?: string; onExit?: () => void; adminLook?: AdminStudio | null }> = ({ userId, forceStoreId, startTab, onExit, adminLook }) => {
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -202,7 +203,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
   const [stores, setStores] = useState<Store[]>([]);
   const [store, setStore] = useState<Store | null>(null);
   const [demos, setDemos] = useState<Record<string, Demo>>({});
-  const [tab, setTab] = useState<'home' | 'dashboard' | 'orders' | 'shield' | 'products' | 'categories' | 'design' | 'customers' | 'reviews' | 'payments' | 'delivery' | 'print' | 'seo' | 'domain' | 'staff' | 'rose' | 'plan' | 'company' | 'reports' | 'expenses' | 'pixels' | 'visitors' | 'chat' | 'inbox' | 'autopilot' | 'offers' | 'create' | 'viewas' | 'mydetails' | 'support' | 'askrose'>((startTab || (() => { try { const v = localStorage.getItem('rose_store_open_tab'); if (v) { localStorage.removeItem('rose_store_open_tab'); return v; } } catch { /* ignore */ } return ''; })() || 'home') as 'home');
+  const [tab, setTab] = useState<'home' | 'dashboard' | 'orders' | 'shield' | 'products' | 'categories' | 'design' | 'customers' | 'reviews' | 'payments' | 'delivery' | 'print' | 'seo' | 'domain' | 'staff' | 'rose' | 'plan' | 'company' | 'reports' | 'expenses' | 'pixels' | 'visitors' | 'chat' | 'inbox' | 'autopilot' | 'offers' | 'create' | 'viewas' | 'mydetails' | 'support' | 'askrose' | 'landing'>((startTab || (() => { try { const v = localStorage.getItem('rose_store_open_tab'); if (v) { localStorage.removeItem('rose_store_open_tab'); return v; } } catch { /* ignore */ } return ''; })() || 'home') as 'home');
   // Dec 3 2026 8:19 PM (owner): ROSE chat "অর্ডার পেজ খোলো" opens that bar here (even when this panel is already open)
   // Dec 7 2026 22:44: ORDERS › COURIER ▾ › ADD › opens DELIVERY & COURIER
   useEffect(() => {
@@ -373,6 +374,8 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
             [c('design'), 'design', 'HOMEPAGE, BANNERS & DESIGN', '🎨', '#db2777', 'BANNERS'],
             [c('owner'), 'domain', 'DOMAIN', '🌐', '#0891b2', store.custom_domain ? (store.domain_ready ? 'LIVE' : 'WAITING') : 'LINK'],
             [c('marketing'), 'seo', 'SEO', '🔍', '#16a34a', 'GOOGLE'],
+            // 🔒 Dec 9 2026 (owner OK, landing_demo3): one-product / few-products sales pages for ads (LandingPagesPanel.tsx)
+            [c('design'), 'landing', 'LANDING PAGES', '🚀', '#c026d3', 'ADS'],
             [c('marketing'), 'pixels', 'TRACKING & PIXELS', '📈', '#0284c7', 'ADS'],
             // LOCKED (owner, Nov 30): VISITORS (approved mockup) — full board for PREMIUM BUSINESS, total only for other plans
             [c('marketing'), 'visitors', 'VISITORS', '👁️', '#0ea5e9', isAdmin || access?.plan === 'business' ? 'LIVE' : 'TOTAL'],
@@ -562,6 +565,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
         {tab === 'payments' && <PaymentsTab store={store} onSaved={() => void load()} />}
         {tab === 'print' && <DeliveryTab store={store} part="print" onSaved={() => void load()} />}
         {tab === 'seo' && <SeoTab store={store} onSaved={() => void load()} />}
+        {tab === 'landing' && <React.Suspense fallback={null}><LandingLazy store={store} demo={Boolean((window as unknown as { __roseDemoDb?: unknown }).__roseDemoDb)} /></React.Suspense>}
         {myRole !== 'owner' && !previewRole && <StaffJobs storeId={store.id} owner={false} box={box} input={input} btn={btn} />}
         {tab === 'orders' && <OrdersTab store={store} readOnly={!can('ordersWrite')} canDelete={myRole === 'owner'} />}
         {tab === 'shield' && <OrderShieldTab store={store} />}
@@ -1975,7 +1979,7 @@ const AdminFrame: React.FC<{
     ['', ['dashboard']],
     ['ORDER MANAGEMENT', ['orders', 'shield', 'customers', 'chat', 'inbox', 'autopilot', 'print']],
     ['PRODUCT MANAGEMENT', ['products', 'categories', 'offers', 'reviews']],
-    ['WEBSITE', ['design', 'domain', 'seo', 'pixels', 'visitors']],
+    ['WEBSITE', ['design', 'domain', 'seo', 'landing', 'pixels', 'visitors']],
     ['MONEY & DELIVERY', ['payments', 'delivery', 'reports']],
     ['TEAM', ['staff']],
   ];
@@ -2006,7 +2010,7 @@ const AdminFrame: React.FC<{
     { k: 'g_products', t: 'Products', s: 'upload · category · offer · review', ic: '📦', c: '#9333ea', keys: ['products', 'categories', 'offers', 'reviews'] },
     { k: 'g_orders', t: 'Orders', s: 'orders · shield · print · courier', ic: '🧾', c: '#e11d48', keys: ['orders', 'shield', 'print', 'delivery', 'customers', 'payments'] },
     { k: 'g_messages', t: 'Messages', s: 'live chat · inbox', ic: '💬', c: '#0d9488', keys: ['chat', 'inbox'] },
-    { k: 'g_website', t: 'Website', s: 'design · domain · SEO', ic: '🌐', c: '#c026d3', keys: ['design', 'domain', 'seo'] },
+    { k: 'g_website', t: 'Website', s: 'design · domain · SEO · landing', ic: '🌐', c: '#c026d3', keys: ['design', 'domain', 'seo', 'landing'] },
     { k: 'g_growth', t: 'Reports & visitors', s: 'reports · visitors · pixels', ic: '📈', c: '#d97706', keys: ['reports', 'visitors', 'pixels'] },
     { k: 'g_rose', t: 'ROSE', s: 'auto-pilot · ask ROSE', ic: '🤖', c: '#059669', keys: ['autopilot', 'askrose'] },
   ];
