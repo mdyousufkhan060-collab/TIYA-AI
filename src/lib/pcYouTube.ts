@@ -80,6 +80,10 @@ export async function ytNextHere(): Promise<{ ok: boolean; text: string }> {
     const pick = ids[Math.floor(Math.random() * Math.min(ids.length, 4))];
     if (nowWords.length && q === now) continue;
     played.add(pick);
+    // Dec 9 2026 17:50 (owner test: the link was typed while ROSE's own window was in front): Chrome first, checked
+    await pcStep('focus_app', { name: 'chrome' });
+    const sc = await pcStep('read_screen', {});
+    if (!/chrome/i.test(String(sc?.result?.title || ''))) break;
     await pcStep('key', { keys: '^l' });
     const r = await pcStep('type_into', { i: -1, text: `https://www.youtube.com/watch?v=${pick}`, enter: true });
     if (r?.status === 'done' && (await changed())) return { ok: true, text: 'নতুন একটা গান চালিয়ে দিয়েছি।' };

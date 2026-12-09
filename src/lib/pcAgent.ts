@@ -81,6 +81,8 @@ export async function pcStep(type: string, payload: Record<string, unknown>, yes
 }
 
 async function run(uid: string, pc: string, j: Job): Promise<Res> {
+  // Dec 9 2026 17:50: while ROSE works on the PC the bubble never pops up (it took the keyboard from Chrome — pcBubbleAuto)
+  (window as unknown as { __rosePcBusyUntil?: number }).__rosePcBusyUntil = Date.now() + 8000;
   const { data, error } = await supabase.from('pc_commands').insert({
     user_id: uid, device_id: pc, type: j.type, payload: j.payload, ...(j.yes ? { confirmed_at: new Date().toISOString() } : {}),
   }).select('id').single();
@@ -151,7 +153,14 @@ function parse(t: string): any {
 // get no reply — pcWake.ts asks this; the job itself and real orders are untouched
 // Dec 6 2026 10:10: the words of a song order without "YouTube-এ … চালাও" → the search text; the video id from rose-yt
 export function ytQuery(task: string): string {
-  return String(task || '')
+  // 🔒 Dec 9 2026 17:50 (owner test: "রোজ এ একটি গান ছাড়ো" was typed into YouTube's search as the song name): ROSE's name,
+  // "a / one / any song" and polite words are not a song; nothing specific left → a good Bangla song
+  const q = ytQueryRaw(task).replace(/(^|\s)(রোজ|rose|এ|একটি|একটা|কোনো|কোন|একখান|একটু|প্লিজ|please|আমাকে|আমারে|তো|সুন্দর|ভালো|ভাল|গান|song|a|any|one|some|ছাড়ো|ছাড়ো|ছাড়|শোনাও|চালাও|চালাও|দাও|দেও|বাজাও|প্লে|play|করো)(?=\s|$)/gi, ' ').replace(/[।.!?,]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!q) return /ওয়াজ|ওয়াজ|waz/i.test(task) ? 'bangla waz' : /গজল|ghazal|নাশিদ/i.test(task) ? 'bangla islamic gojol' : 'bangla song';
+  return ytQueryRaw(task).replace(/(^|\s)(রোজ|rose)(?=\s|$)/gi, ' ').replace(/[।.!?]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function ytQueryRaw(task: string): string {
+  return String(task || '').replace(/[।.!?]+\s*$/, '')
     .replace(/(ইউটিউবে?|ইউটিউব থেকে|youtube(-?এ)?|ক্রোমে?|chrome)/gi, ' ')
     .replace(/(টা|টি)?\s*(চালাও|চালাও|চালিয়ে দাও|চালিয়ে দাও|চালু করো|চালু কর|প্লে করো|প্লে কর|play|শোনাও|লাগাও|দাও|খোলো|খোল|ছাড়ো|ছাড়)\s*$/i, ' ')
     .replace(/\s+/g, ' ').trim();

@@ -1437,7 +1437,11 @@ export default function App() {
             } else if (isPcApp()) {
               // Dec 6 2026 10:10 (owner test): in the ROSE PC app a song never opens in Edge — it goes to Chrome,
               // and not at all while the PC job (pc_task) is already playing it there
-              if (!pcJobBusy()) { void import('./lib/pcYouTube').then((m) => m.rememberSong(String(action.query || ''), videoId)); void openInChrome(url); }
+              if (!pcJobBusy()) {
+                void import('./lib/pcYouTube').then((m) => m.rememberSong(String(action.query || ''), videoId));
+                // Dec 9 2026 17:52 (owner: "ছেড়ে দিচ্ছি বলল, কিছুই হলো না"): a song that did not open is SAID honestly
+                void openInChrome(url).then((ok) => { if (!ok) sendActionFeedback('Action result: FAILED — the song could not be opened on the PC (ROSE on the computer did not answer). Say this honestly in one short Bengali line and ask him to check that ROSE is open on the PC.'); });
+              }
             } else {
               openTracked(url);
             }

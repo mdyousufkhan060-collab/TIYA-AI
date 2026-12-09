@@ -19,6 +19,8 @@ export function startBubbleOnMinimize(): void {
     if (!inRoseDesktop()) return;
     if (document.hasFocus()) { shown = false; return; }
     if (shown) return;
+    // Dec 9 2026 17:50 (owner test: the bubble popped up in the middle of a song change and took the keyboard from Chrome)
+    if (((window as unknown as { __rosePcBusyUntil?: number }).__rosePcBusyUntil || 0) > Date.now()) return;
     const t = (window as unknown as { __TAURI__?: T }).__TAURI__;
     let min = document.visibilityState === 'hidden';
     try { if (!min) min = Boolean(await t?.window?.getCurrentWindow?.()?.isMinimized?.()); } catch { /* ignore */ }
