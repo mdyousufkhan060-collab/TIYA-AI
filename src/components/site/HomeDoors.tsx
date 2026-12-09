@@ -115,7 +115,7 @@ export const HomeDoors: React.FC<{ appUrl: string; signedIn: boolean }> = ({ app
         <div aria-hidden className="absolute right-6 top-6 hidden h-[430px] w-[260px] overflow-hidden rounded-[32px] border-[7px] border-[#1d2430] bg-[#f1f5f9] md:block">
           <div className="hd-phone px-1.5 pt-1.5">{[...SHOPS, ...SHOPS].map((s, i) => <img key={i} src={`/banners/demo-${s}.jpg`} alt="" className="mb-1.5 block w-full rounded-lg" loading="lazy" />)}</div>
         </div>
-        <div className="hd-toast mt-4 rounded-2xl bg-white px-4 py-3 text-[13px] text-slate-900 shadow-2xl md:absolute md:right-[230px] md:top-[320px] md:mt-0 md:w-[230px]">
+        <div className="hd-toast mt-4 rounded-2xl bg-white px-4 py-3 text-[13px] text-slate-900 shadow-2xl md:absolute md:bottom-10 md:left-8 md:mt-0 md:w-[240px]">
           🛍 New order · <span className="font-bold text-green-600">1,250 Tk</span><b className="block">Risk 8/100 · Safe ✓</b>
         </div>
       </div>
