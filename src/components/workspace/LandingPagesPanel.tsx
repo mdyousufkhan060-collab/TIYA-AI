@@ -1,7 +1,7 @@
 /**
  * 🔒 Dec 9 2026 (owner MD YOUSUF KHAN OK, landing_demo3): Website › 5.4 LANDING PAGES. Own file.
- * Make a landing page for 1–many products (no categories): paste a landing page link you like (its look — colours,
- * font, corners, which parts it has — comes in; their photos/words/name never do) or pick one of our looks; then change
+ * Make a landing page for 1–many products (no categories): pick a ready design (Dec 9 2026 20:40, owner: no link —
+ * each business its own: Grocery Organic / Fresh, Fashion Elegant / Bright, Gadget, Beauty, Big Offer); then change
  * the name, top banners (one or many, they slide), middle and bottom banners, section titles and descriptions, features,
  * products and buttons. Reviews come from Products › Reviews (one place for the whole shop). Live preview on phone/PC.
  * Same in the demo admin, customers' own admin and the admin inside ROSE (StorePanel). Page: shop address /lp/<name>.
@@ -14,7 +14,7 @@ type Ban = { img?: string; title?: string; sub?: string; btn?: string; btn2?: st
 type Feat = { ic: string; t: string };
 export type LpData = {
   brand_name?: string; logo?: string; title?: string; top_note?: string;
-  theme?: { primary?: string; bg?: string; accent?: string; font?: string; radius?: number; hero?: 'overlay' | 'split' | 'card'; card?: 'square' | 'round' | 'portrait'; header?: 'light' | 'dark'; heading?: 'plain' | 'elegant'; btn?: 'round' | 'square'; fontHead?: string };
+  theme?: { primary?: string; bg?: string; accent?: string; font?: string; radius?: number; hero?: 'overlay' | 'split' | 'card'; card?: 'square' | 'round' | 'portrait'; header?: 'light' | 'dark'; layout?: 'organic' | 'fresh'; heading?: 'plain' | 'elegant'; btn?: 'round' | 'square'; fontHead?: string };
   theme_hist?: Array<NonNullable<LpData['theme']>>; products_label?: string;
   banners_top: Ban[]; banners_mid: Ban[]; banners_bottom: Ban[];
   products: string[]; products_title?: string; products_desc?: string;
@@ -32,15 +32,14 @@ const lbl = 'block text-[11px] font-bold text-slate-300';
 
 /** our ready looks (colour, page colour, accent, corners) */
 export const LOOKS: Array<{ k: string; n: string; t: NonNullable<LpData['theme']> }> = [
-  // Dec 9 2026 19:55 (owner: the designs must look like the landing page he showed — text left, picture right, round product photos)
-  { k: 'fresh', n: 'Fresh Food', t: { primary: '#15803d', bg: '#f6f8f3', accent: '#facc15', radius: 16, hero: 'split', card: 'round' } },
-  { k: 'offer', n: 'Big Offer', t: { primary: '#7c3aed', bg: '#faf5ff', accent: '#e11d48', radius: 14, hero: 'overlay', card: 'square' } },
+  // 🔒 Dec 9 2026 20:40 (owner: no link — ready designs, each business its own, like the two market pages he showed)
+  { k: 'organic', n: 'Grocery · Organic', t: { primary: '#5b6b2f', bg: '#fbf8ef', accent: '#c0392b', radius: 18, hero: 'split', card: 'round', layout: 'organic', fontHead: 'Playfair Display' } },
+  { k: 'freshmkt', n: 'Grocery · Fresh', t: { primary: '#43a316', bg: '#f4fbea', accent: '#e53935', radius: 16, hero: 'split', card: 'square', layout: 'fresh' } },
+  { k: 'elegant', n: 'Fashion · Elegant', t: { primary: '#383838', bg: '#ffffff', accent: '#c2a18a', radius: 2, hero: 'card', card: 'portrait', header: 'dark', heading: 'elegant', btn: 'square', fontHead: 'Rufina' } },
+  { k: 'fashion', n: 'Fashion · Bright', t: { primary: '#ea580c', bg: '#fff7ed', accent: '#9a3412', radius: 18, hero: 'overlay', card: 'square' } },
   { k: 'gadget', n: 'Gadget', t: { primary: '#0f766e', bg: '#f0fdfa', accent: '#111827', radius: 10, hero: 'split', card: 'square' } },
-  { k: 'fashion', n: 'Fashion', t: { primary: '#ea580c', bg: '#fff7ed', accent: '#9a3412', radius: 18, hero: 'overlay', card: 'square' } },
-  { k: 'luxury', n: 'Luxury', t: { primary: '#a16207', bg: '#fafaf9', accent: '#1c1917', radius: 6, hero: 'split', card: 'round' } },
   { k: 'beauty', n: 'Beauty', t: { primary: '#db2777', bg: '#fdf2f8', accent: '#9d174d', radius: 20, hero: 'split', card: 'round' } },
-  // Dec 9 2026 20:30 (owner's link fashion-house: black & beige, serif "— Titles", white box on the big picture, tall photos)
-  { k: 'elegant', n: 'Elegant', t: { primary: '#383838', bg: '#ffffff', accent: '#c2a18a', radius: 2, hero: 'card', card: 'portrait', header: 'dark', heading: 'elegant', btn: 'square', fontHead: 'Playfair Display' } },
+  { k: 'offer', n: 'Big Offer', t: { primary: '#7c3aed', bg: '#faf5ff', accent: '#e11d48', radius: 14, hero: 'overlay', card: 'square' } },
 ];
 
 function starter(store: Store, prods: Prod[], theme: LpData['theme']): LpData {
@@ -48,8 +47,8 @@ function starter(store: Store, prods: Prod[], theme: LpData['theme']): LpData {
     brand_name: store.name, title: '', top_note: `৳${Math.max(999, Number(store.delivery_inside || 0) * 10)}+ অর্ডারে ফ্রি ডেলিভারি`, theme,
     banners_top: (store.banners || []).filter((b) => b && b.img).slice(0, 3).map((b) => ({ img: b.img, title: b.title || '', sub: b.sub || '', btn: 'অর্ডার করুন →', ...(theme?.heading === 'elegant' ? { label: 'NEW COLLECTION', btn2: 'আরও দেখুন' } : {}) })),
     products_label: theme?.heading === 'elegant' ? 'COLLECTION' : '',
-    banners_mid: [], banners_bottom: [{ title: store.name, sub: store.tagline || '', btn: 'অর্ডার করুন →' }],
-    products: prods.filter((p) => p.active).slice(0, 3).map((p) => p.id), products_title: 'আমাদের পণ্য', products_desc: '',
+    banners_mid: theme?.layout ? (store.banners || []).filter((b) => b && b.img).slice(1, 3).map((b, i) => ({ img: b.img, title: b.title || (i ? 'নতুন পণ্য' : 'বিশেষ অফার'), sub: b.sub || '', btn: 'অর্ডার করুন →' })) : [], banners_bottom: [{ title: store.name, sub: store.tagline || '', btn: 'অর্ডার করুন →' }],
+    products: prods.filter((p) => p.active).slice(0, theme?.layout ? 8 : 4).map((p) => p.id), products_title: 'আমাদের পণ্য', products_desc: '',
     features: [{ ic: '✅', t: '১০০% আসল পণ্য' }, { ic: '🚚', t: 'দ্রুত ডেলিভারি' }, { ic: '💵', t: 'ক্যাশ অন ডেলিভারি' }, { ic: '🔄', t: 'সহজ ফেরত' }],
     show_reviews: true, reviews_title: 'ক্রেতারা যা বলছেন', checkout_title: 'অর্ডার করতে তথ্য দিন', order_btn: 'অর্ডার করুন', confirm_btn: 'অর্ডার কনফার্ম করুন', footer_note: '',
   };
@@ -59,8 +58,7 @@ export const LandingPagesPanel: React.FC<{ store: Store; demo?: boolean }> = ({ 
   const [rows, setRows] = useState<Row[] | null>(null);
   const [prods, setProds] = useState<Prod[]>([]);
   const [edit, setEdit] = useState<Row | null>(null);
-  const [url, setUrl] = useState('');
-  const [look, setLook] = useState('fresh');
+  const [look, setLook] = useState('organic');
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState('');
   const load = async () => {
@@ -77,20 +75,12 @@ export const LandingPagesPanel: React.FC<{ store: Store; demo?: boolean }> = ({ 
   const create = async () => {
     setBusy('create'); setMsg('');
     try {
-      let theme = LOOKS.find((l) => l.k === look)?.t;
-      const src = url.trim();
-      if (src) {
-        // the page's LOOK only (colours, font, corners); their photos, words and name are never copied
-        const r = await fetch(`https://www.myrosebd.com/api/lp-read?url=${encodeURIComponent(src)}`).then((x) => x.json()).catch(() => null) as { ok?: boolean; theme?: LpData['theme']; error?: string } | null;
-        if (r?.ok && r.theme) theme = { ...theme, ...r.theme };
-        else setMsg(`লিংকের পেজটা পড়া গেল না (${r?.error || 'সাইট বাইরে থেকে পড়তে দেয় না'}) — "${LOOKS.find((l) => l.k === look)?.n}" ডিজাইন দিয়ে বানালাম।`);
-      }
+      const theme = LOOKS.find((l) => l.k === look)?.t;
       const n = (rows?.length || 0) + 1;
       const slug = slugify(`offer-${n}`) || `offer-${n}`;
       const data = starter(store, prods, theme);
-      const { data: row, error } = await supabase.from('store_landing_pages').insert({ store_id: store.id, slug, title: `Landing page ${n}`, source_url: src || null, data }).select('*').single();
+      const { data: row, error } = await supabase.from('store_landing_pages').insert({ store_id: store.id, slug, title: `Landing page ${n}`, source_url: null, data }).select('*').single();
       if (error) throw new Error(error.message);
-      setUrl('');
       await load();
       setEdit(row as Row);
     } catch (e) { setMsg((e as Error).message); }
@@ -103,13 +93,10 @@ export const LandingPagesPanel: React.FC<{ store: Store; demo?: boolean }> = ({ 
     <div className="space-y-2">
       <div className={box + ' space-y-2'}>
         <p className="text-[11px] font-bold tracking-wider text-fuchsia-300">NEW LANDING PAGE</p>
-        <label className={lbl}>A · পছন্দের ল্যান্ডিং পেজের লিংক (ঐচ্ছিক)
-          <input className={input + ' mt-1'} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" inputMode="url" /></label>
-        <p className={lbl}>B · অথবা আমাদের ডিজাইন</p>
+        <p className={lbl}>ডিজাইন বাছুন — প্রতিটা ব্যবসার আলাদা ডিজাইন</p>
         <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
           {LOOKS.map((l) => <LookCard key={l.k} look={l} on={look === l.k} store={store} prods={prods} onPick={() => setLook(l.k)} />)}
         </div>
-        <p className="text-[11px] leading-relaxed text-slate-400">লিংক দিলে ওই পেজের রঙ, ফন্ট আর কোণের ধাঁচ আসবে। ওদের ছবি, লেখা আর নাম কপি হয় না — আপনার দোকানের নাম, পণ্য আর ব্যানার বসবে, তারপর সব বদলাতে পারবেন।</p>
         <button type="button" className={btn + ' w-full'} disabled={busy === 'create' || !prods.length} onClick={() => void create()}>{busy === 'create' ? 'তৈরি হচ্ছে…' : 'CREATE'}</button>
         {!prods.length && <p className="text-[11px] text-amber-300">আগে Products-এ অন্তত একটা পণ্য যোগ করুন।</p>}
         {msg && <p className="text-[11px] text-amber-300">{msg}</p>}
@@ -173,17 +160,11 @@ const Editor: React.FC<{ row: Row; store: Store; prods: Prod[]; base: string; de
   const [busy, setBusy] = useState('');
   const [reviews, setReviews] = useState<unknown[]>([]);
   const frame = useRef<HTMLIFrameElement>(null);
-  const [lookUrl, setLookUrl] = useState('');
   // a new look keeps the old one in a small history, so UNDO brings it back (up to 8)
   const applyTheme = (t: NonNullable<LpData['theme']>) => setD((x) => ({ ...x, theme: { ...t }, theme_hist: [...(x.theme_hist || []), ...(x.theme ? [x.theme] : [])].slice(-8),
     ...(t.heading === 'elegant' && !x.products_label ? { products_label: 'COLLECTION' } : {}) }));
   const undoTheme = () => setD((x) => { const h = [...(x.theme_hist || [])]; const last = h.pop(); return last ? { ...x, theme: last, theme_hist: h } : x; });
-  const fromLink = async () => {
-    setBusy('look'); setMsg('');
-    const r = await fetch(`https://www.myrosebd.com/api/lp-read?url=${encodeURIComponent(lookUrl.trim())}`).then((x) => x.json()).catch(() => null) as { ok?: boolean; theme?: LpData['theme']; error?: string } | null;
-    setBusy('');
-    if (r?.ok && r.theme) { applyTheme(r.theme); setMsg('✓ লিংকের ডিজাইন বসানো হয়েছে — পছন্দ হলে SAVE, না হলে UNDO।'); } else setMsg(`লিংকের পেজটা পড়া গেল না (${r?.error || 'সাইট বাইরে থেকে পড়তে দেয় না'})।`);
-  };
+
   const set = <K extends keyof LpData>(k: K, v: LpData[K]) => setD((x) => ({ ...x, [k]: v }));
   useEffect(() => {
     void supabase.from('store_reviews').select('name,stars,body,photos,created_at,product_id,approved').eq('store_id', store.id).limit(200)
@@ -269,11 +250,7 @@ const Editor: React.FC<{ row: Row; store: Store; prods: Prod[]; base: string; de
           </div>
           <div className={box + ' space-y-2'}>
             <p className="text-[11px] font-bold tracking-wider text-fuchsia-300">DESIGN</p>
-            <p className="text-[11px] text-slate-400">অন্য একটা পেজের লিংক দিন বা নিচের একটা ডিজাইন চাপুন — লেখা, পণ্য আর ব্যানার যেমন আছে তেমন থাকবে, শুধু দেখতে বদলাবে। পছন্দ না হলে UNDO।</p>
-            <div className="flex gap-2">
-              <input className={input} value={lookUrl} onChange={(e) => setLookUrl(e.target.value)} placeholder="https://…" inputMode="url" />
-              <button type="button" className={btn} disabled={!lookUrl.trim() || busy === 'look'} onClick={() => void fromLink()}>{busy === 'look' ? '…' : 'APPLY'}</button>
-            </div>
+            <p className="text-[11px] text-slate-400">নিচের একটা ডিজাইন চাপুন — লেখা, পণ্য আর ব্যানার যেমন আছে তেমন থাকবে, শুধু দেখতে বদলাবে। পছন্দ না হলে UNDO।</p>
             <div className="flex flex-wrap gap-1.5">
               {LOOKS.map((l) => <button key={l.k} type="button" className={ghost} onClick={() => applyTheme(l.t)}><span className="mr-1 inline-block h-3 w-3 rounded-full" style={{ background: l.t.primary }} />{l.n}</button>)}
             </div>

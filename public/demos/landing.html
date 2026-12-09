@@ -104,6 +104,26 @@ footer .w{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
 .cportrait .card b{font-weight:600}.cportrait .card .pr{color:var(--a)}
 .cportrait .card .ob{width:auto;align-self:flex-start;padding:9px 16px;background:#333}
 @media(max-width:560px){.hcard .sl img{aspect-ratio:4/5}.hcard .sl .tx .box{padding:16px;margin-right:18%}.hcard .sl h2{font-size:22px}}
+/* Dec 9 2026 20:40 — layout ORGANIC (olive & cream, rounded hero panel with a big circle behind the picture, two promo
+   cards, cream product cards with a corner ribbon, a compact list) and FRESH (bright green hero, a strip of small product
+   tiles, "deal of the day" big card + cards, two promo cards) */
+.card{position:relative}.rib{position:absolute;left:0;top:0;background:var(--a);color:#fff;font-style:normal;font-size:11px;font-weight:800;padding:4px 9px;border-radius:var(--r) 0 10px 0;z-index:1}
+nav.pill{display:none;gap:4px;background:#fff;border:1px solid #0001;border-radius:999px;padding:4px;margin-right:8px}nav.pill a{font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:999px;cursor:pointer;color:var(--ink)}nav.pill a:hover{background:color-mix(in srgb,var(--p) 12%,#fff)}
+.pair{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin:14px 12px}.pb{position:relative;border-radius:var(--r);overflow:hidden;background:color-mix(in srgb,var(--p) 14%,#fff);min-height:210px;display:flex;align-items:center}
+.pb img{position:absolute;right:0;top:0;width:55%;height:100%;object-fit:cover}.pb .pt{position:relative;padding:22px;max-width:55%}.pb.small img{width:100%;opacity:.35}.pb.small .pt{max-width:100%}
+.pb h4{font-size:22px;color:var(--p);font-weight:900;margin:4px 0}.pb p{font-size:13px;color:#444;margin-bottom:10px}.pb small{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--a);font-weight:800}
+.rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;padding:0 12px}.row{display:flex;align-items:center;gap:10px;background:#fff;border-radius:var(--r);padding:8px;border:1px solid #0000000d;cursor:pointer}
+.row img,.row .ph{width:64px;height:64px;border-radius:12px;object-fit:cover;background:#f1f1f1}.row>div{flex:1;font-size:13.5px}.row .pr{margin:3px 0 0}.row .ob{width:38px;height:38px;padding:0;font-size:20px;border-radius:50%}
+.pstrip{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin:-36px 24px 8px;position:relative;z-index:2}.ps{background:#fff;border-radius:var(--r);padding:6px;box-shadow:0 8px 20px #0001;cursor:pointer;position:relative}.ps img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:calc(var(--r) - 4px)}.ps i{position:absolute;top:8px;right:8px;background:var(--a);color:#fff;font-style:normal;font-size:10px;font-weight:800;border-radius:6px;padding:2px 6px}
+.deal{display:grid;grid-template-columns:1fr 3fr;gap:12px;padding:0 12px}.deal .grid{padding:0}.dl{background:linear-gradient(170deg,color-mix(in srgb,var(--p) 30%,#fff),#fff);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;cursor:pointer;border:2px solid color-mix(in srgb,var(--p) 40%,#fff)}
+.dl b{font-size:20px;color:var(--p);font-weight:900}.dl img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;margin:10px 0}.dl .dn{font-weight:800}
+.lorganic nav.pill,.lfresh nav.pill{display:flex}
+.lorganic .slider{border-radius:28px}.lorganic .split .sl,.lorganic .sl{background:color-mix(in srgb,var(--p) 55%,#fff)}
+.lorganic .sl img{border-radius:50% 0 0 50%;}
+.lorganic .card{background:color-mix(in srgb,var(--a) 6%,#fdf8ee);border:0}.lorganic footer{background:color-mix(in srgb,var(--p) 85%,#000)}
+.lfresh .slider{margin:0;border-radius:0 0 28px 28px}.lfresh .sl{background:linear-gradient(110deg,var(--p),color-mix(in srgb,var(--p) 60%,#fff))!important}.lfresh .sl .tx{color:#fff!important}.lfresh .sl h2{color:#fff!important;font-style:normal!important;font-family:inherit!important}.lfresh .sl p{color:#f0fdf4!important}.lfresh .sl .hb{background:#fff;color:var(--p)}
+.lfresh .card{border:1.5px solid color-mix(in srgb,var(--p) 25%,#fff)}.lfresh h3.t{text-align:left;margin-left:16px}
+@media(max-width:700px){.pair{grid-template-columns:1fr}.deal{grid-template-columns:1fr}.pb img{width:45%}.pb .pt{max-width:60%}nav.pill{display:none!important}.pstrip{margin:-24px 14px 6px;grid-template-columns:repeat(3,1fr)}}
 @media(min-width:900px){.view .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px}}
 </style></head>
 <body>
@@ -143,6 +163,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
     if (t.radius != null) r.setProperty('--r', (+t.radius) + 'px'); if (t.font) r.setProperty('--font', t.font + ',"Noto Sans Bengali",system-ui,sans-serif');
     var c = document.body.classList;
     c.toggle('split', t.hero === 'split'); c.toggle('round', t.card === 'round'); c.toggle('hcard', t.hero === 'card');
+    c.toggle('lorganic', t.layout === 'organic'); c.toggle('lfresh', t.layout === 'fresh');
     c.toggle('hdark', t.header === 'dark'); c.toggle('helegant', t.heading === 'elegant'); c.toggle('bsquare', t.btn === 'square'); c.toggle('cportrait', t.card === 'portrait');
     if (t.fontHead) {
       r.setProperty('--fh', '"' + t.fontHead + '"');
@@ -168,7 +189,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
   }
   function pic(p) { return (p.images || [])[0] || ''; }
   function card(p) {
-    return '<div class="card" data-p="' + p.id + '">' + (pic(p) ? '<img src="' + esc(pic(p)) + '" alt="' + esc(p.name) + '" loading="lazy">' : '<div class="ph"></div>') +
+    return '<div class="card" data-p="' + p.id + '">' + (pct(p) ? '<i class="rib">-' + pct(p) + '%</i>' : '') + (pic(p) ? '<img src="' + esc(pic(p)) + '" alt="' + esc(p.name) + '" loading="lazy">' : '<div class="ph"></div>') +
       '<b>' + esc(p.name) + '</b><div class="d">' + esc((p.short_description || '').slice(0, 40)) + '</div>' +
       '<div class="pr">' + tk(p.price) + (+p.old_price > +p.price ? '<span class="old">' + tk(p.old_price) + '</span>' : '') + '</div>' +
       '<button class="ob" data-add="' + p.id + '">' + esc(L.order_btn || 'অর্ডার করুন') + '</button></div>';
@@ -194,21 +215,53 @@ footer .w{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
     var sub = P.reduce(function (a, p) { return a + (cart[p.id] || 0) * +p.price; }, 0), del = sub ? +(zone === 'inside' ? S.delivery_inside : S.delivery_outside) || 0 : 0;
     document.getElementById('sum').innerHTML = '<div><span>পণ্যের দাম</span><span>' + tk(sub) + '</span></div><div><span>ডেলিভারি</span><span>' + tk(del) + '</span></div><div class="tot"><span>মোট</span><span>' + tk(sub + del) + '</span></div>';
   }
+  // 🔒 Dec 9 2026 20:40 (owner's two pictures — an organic market page and a fresh green market page): the page is built
+  // from blocks; each layout puts them in its own order and look. Same blocks, same data, so changing the design never
+  // loses a word, product or banner.
+  function pct(p) { return +p.old_price > +p.price ? Math.round((1 - p.price / p.old_price) * 100) : 0; }
+  function pair(list) {
+    list = (list || []).filter(function (b) { return b && (b.img || b.title); }).slice(0, 2);
+    if (!list.length) return '';
+    return '<div class="pair">' + list.map(function (b, i) {
+      return '<div class="pb' + (i ? ' small' : '') + '">' + (b.img ? '<img src="' + esc(b.img) + '" alt="" loading="lazy">' : '') + '<div class="pt">' + (b.label ? '<small>' + esc(b.label) + '</small>' : '') + (b.title ? '<h4>' + esc(b.title) + '</h4>' : '') + (b.sub ? '<p>' + esc(b.sub) + '</p>' : '') + (b.btn !== '' ? '<button class="hb" data-go="co">' + esc(b.btn || 'অর্ডার করুন →') + '</button>' : '') + '</div></div>';
+    }).join('') + '</div>';
+  }
+  function strip() { return P.length > 1 ? '<div class="pstrip">' + P.slice(0, 6).map(function (p) { return '<div class="ps" data-p="' + p.id + '">' + (pic(p) ? '<img src="' + esc(pic(p)) + '" alt="' + esc(p.name) + '" loading="lazy">' : '') + (pct(p) ? '<i>-' + pct(p) + '%</i>' : '') + '</div>'; }).join('') + '</div>' : ''; }
+  function deal() {
+    var p = P[0]; if (!p) return '';
+    return '<div class="deal"><div class="dl" data-p="' + p.id + '"><b>' + esc(L.deal_title || 'আজকের অফার') + '</b>' + (pic(p) ? '<img src="' + esc(pic(p)) + '" alt="' + esc(p.name) + '">' : '') + '<div class="dn">' + esc(p.name) + '</div><div class="pr">' + tk(p.price) + (+p.old_price > +p.price ? '<span class="old">' + tk(p.old_price) + '</span>' : '') + '</div><button class="ob" data-add="' + p.id + '">' + esc(L.order_btn || 'অর্ডার করুন') + '</button></div>' +
+      '<div class="grid">' + P.slice(1, 4).map(card).join('') + '</div></div>';
+  }
+  function rows() { return P.length > 1 ? '<div class="rows">' + P.slice(0, 8).map(function (p) { return '<div class="row" data-p="' + p.id + '">' + (pic(p) ? '<img src="' + esc(pic(p)) + '" alt="" loading="lazy">' : '<span class="ph"></span>') + '<div><b>' + esc(p.name) + '</b><div class="pr">' + tk(p.price) + (+p.old_price > +p.price ? '<span class="old">' + tk(p.old_price) + '</span>' : '') + '</div></div><button class="ob" data-add="' + p.id + '">+</button></div>'; }).join('') + '</div>' : ''; }
+  function head(t, d, lbl) { return (lbl ? '<span class="lbl">' + esc(lbl) + '</span>' : '') + '<h3 class="t">' + esc(t) + '</h3>' + (d ? '<div class="sd">' + esc(d) + '</div>' : ''); }
   function home() {
     var feats = (L.features || []).filter(function (f) { return f && f.t; });
     var brand = L.brand_name || S.name || '';
     var logo = L.logo || S.logo_url;
     var phone = S.whatsapp || S.phone || '';
-    return (L.top_note ? '<div class="strip">' + esc(L.top_note) + '</div>' : '') +
-      '<header><div class="w">' + (logo ? '<img class="lg" src="' + esc(logo) + '" alt="">' : '<div class="lg">' + esc(brand.slice(0, 1)) + '</div>') + '<div class="nm">' + esc(brand) + '</div><div class="sp"></div><button class="hb" data-go="co">' + esc(L.order_btn || 'অর্ডার করুন') + '</button></div></header>' +
-      '<div class="w">' + slider(L.banners_top, 'bTop') +
-      (P.length ? (L.products_label ? '<span class="lbl">' + esc(L.products_label) + '</span>' : '') + '<h3 class="t">' + esc(L.products_title || 'আমাদের পণ্য') + '</h3>' + (L.products_desc ? '<div class="sd">' + esc(L.products_desc) + '</div>' : '') + '<div class="grid">' + P.map(card).join('') + '</div>' : '') +
-      (feats.length ? '<div class="feat">' + feats.map(function (f) { return '<div><span>' + esc(f.ic || '✓') + '</span>' + esc(f.t) + '</div>'; }).join('') + '</div>' : '') +
-      slider(L.banners_mid, 'bMid') +
-      (R.length ? '<h3 class="t">' + esc(L.reviews_title || 'ক্রেতারা যা বলছেন') + '</h3><div class="revs">' + R.map(function (r) {
+    var lay = (L.theme || {}).layout || '';
+    var B = {
+      top: slider(L.banners_top, 'bTop'),
+      prods: P.length ? head(L.products_title || 'আমাদের পণ্য', L.products_desc, L.products_label) + '<div class="grid">' + P.map(card).join('') + '</div>' : '',
+      feats: feats.length ? '<div class="feat">' + feats.map(function (f) { return '<div><span>' + esc(f.ic || '✓') + '</span>' + esc(f.t) + '</div>'; }).join('') + '</div>' : '',
+      mid: slider(L.banners_mid, 'bMid'),
+      pair: pair(L.banners_mid),
+      revs: R.length ? head(L.reviews_title || 'ক্রেতারা যা বলছেন') + '<div class="revs">' + R.map(function (r) {
         return '<div class="rv"><div class="st">' + stars(r.stars) + '</div><p>' + esc(r.body || '') + '</p><small>— ' + esc(r.name || 'ক্রেতা') + '</small>' + ((r.photos || []).length ? '<div class="pics">' + r.photos.slice(0, 3).map(function (u) { return '<img src="' + esc(u) + '" alt="" loading="lazy">'; }).join('') + '</div>' : '') + '</div>';
-      }).join('') + '</div>' : '') +
-      slider(L.banners_bottom, 'bBot') + checkout() + '</div>' +
+      }).join('') + '</div>' : '',
+      bot: slider(L.banners_bottom, 'bBot'),
+      strip: strip(),
+      deal: P.length ? head(L.products_title || 'আমাদের পণ্য', L.products_desc) + deal() : '',
+      more: P.length > 4 ? '<div class="grid" style="margin-top:12px">' + P.slice(4).map(card).join('') + '</div>' : '',
+      rows: P.length > 1 ? head(L.list_title || 'সবচেয়ে বেশি বিক্রি') + rows() : '',
+    };
+    var order = lay === 'organic' ? ['top', 'pair', 'prods', 'feats', 'rows', 'revs', 'bot']
+      : lay === 'fresh' ? ['top', 'strip', 'deal', 'more', 'feats', 'pair', 'revs', 'bot']
+      : ['top', 'prods', 'feats', 'mid', 'revs', 'bot'];
+    var nav = lay ? '<nav class="pill"><a data-go="pr">পণ্য</a><a data-go="rv">রিভিউ</a><a data-go="co">অর্ডার</a></nav>' : '';
+    return (L.top_note ? '<div class="strip">' + esc(L.top_note) + '</div>' : '') +
+      '<header><div class="w">' + (logo ? '<img class="lg" src="' + esc(logo) + '" alt="">' : '<div class="lg">' + esc(brand.slice(0, 1)) + '</div>') + '<div class="nm">' + esc(brand) + '</div><div class="sp"></div>' + nav + '<button class="hb" data-go="co">' + esc(L.order_btn || 'অর্ডার করুন') + '</button></div></header>' +
+      '<div class="w">' + order.map(function (k) { return B[k] ? '<section data-b="' + k + '">' + B[k] + '</section>' : ''; }).join('') + checkout() + '</div>' +
       '<footer><div class="w"><b style="font-size:15px">' + esc(brand) + '</b>' + (phone ? '<span>📞 ' + esc(phone) + '</span>' : '') + (L.footer_note ? '<span>' + esc(L.footer_note) + '</span>' : '') + '</div></footer>' +
       (S.whatsapp ? '<a class="wa" href="https://wa.me/88' + esc(String(S.whatsapp).replace(/\D/g, '').replace(/^88/, '')) + '" target="_blank" rel="noopener">✆</a>' : '');
   }
@@ -234,13 +287,14 @@ footer .w{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
   document.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target : e.target.parentNode, x;
     if ((x = t.closest('[data-add]'))) { e.stopPropagation(); var id = x.dataset.add; cart[id] = Math.max(1, cart[id] || 0); drawItems(); goCo(); return; }
+    if ((x = t.closest('[data-go="pr"],[data-go="rv"]'))) { var sec = document.querySelector(x.dataset.go === 'pr' ? '[data-b="prods"],[data-b="deal"]' : '[data-b="revs"]'); if (sec) sec.scrollIntoView({ behavior: 'smooth' }); return; }
     if ((x = t.closest('[data-go]'))) { if (!Object.keys(cart).some(function (k) { return cart[k]; }) && P[0]) cart[P[0].id] = 1; drawItems(); goCo(); return; }
     if ((x = t.closest('[data-inc]'))) { cart[x.dataset.inc] = (cart[x.dataset.inc] || 0) + 1; drawItems(); return; }
     if ((x = t.closest('[data-dec]'))) { cart[x.dataset.dec] = Math.max(0, (cart[x.dataset.dec] || 0) - 1); drawItems(); return; }
     if ((x = t.closest('[data-z]'))) { zone = x.dataset.z; document.querySelectorAll('[data-z]').forEach(function (l) { l.className = l.dataset.z === zone ? 'on' : ''; l.firstChild && (l.innerHTML = (l.dataset.z === zone ? '◉ ' : '○ ') + l.innerHTML.replace(/^[◉○]\s/, '')); }); drawItems(); return; }
     if ((x = t.closest('[data-th]'))) { document.getElementById('vMain').src = x.dataset.th; document.querySelectorAll('[data-th]').forEach(function (i) { i.className = i === x ? 'on' : ''; }); return; }
     if (t.closest('[data-back]')) { location.hash = ''; return; }
-    if ((x = t.closest('.card'))) { location.hash = '#p/' + x.dataset.p; return; }
+    if ((x = t.closest('.card,.ps,.dl,.row'))) { location.hash = '#p/' + x.dataset.p; return; }
     if (t.closest('#place')) place();
   });
   window.addEventListener('hashchange', draw);
