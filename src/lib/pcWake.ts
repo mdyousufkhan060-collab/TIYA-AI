@@ -49,7 +49,9 @@ export function garbled(heard: string): boolean {
     || /([\u0985-\u0994])\1/.test(h) || /(\S)\1\1/.test(h)
     // Dec 9 2026 20:10 (typed test: a song playing in the room was heard as Hindi "कोई लिंगी सॉस" and ROSE opened YouTube
     // "another song"): he speaks Bangla / English — Hindi, Urdu or other letters are the song or the TV, not him
-    || /[\u0900-\u097F\u0600-\u06FF\u0A00-\u0AFF\u0B80-\u0BFF\u0C00-\u0D7F]/.test(h);
+    // Dec 9 2026 21:34 (owner log: every clean sentence ending in "।" was called noise and nothing ran): the danda ।/॥
+    // (U+0964/0965) is Bangla's own full stop, so it is left out of the Hindi range
+    || /[\u0900-\u0963\u0966-\u097F\u0600-\u06FF\u0A00-\u0AFF\u0B80-\u0BFF\u0C00-\u0D7F]/.test(h);
 }
 export function strayWhileBusy(heard: string): boolean {
   const h = String(heard || '').trim();

@@ -35,6 +35,9 @@ const DROP = /^(রোজ|রওজ|rose|এই|ওই|এখানে|ওখা
 
 /** his words → a search in the app ROSE opened, or null */
 export function inAppSearch(text: string): { action: 'web_search'; site: string; query: string } | null {
+  // Dec 9 2026 21:34 (owner log: "YouTube এ একটি ভিডিও গান ছাড়ো নতুন" on the PC became a phone search and nothing
+  // played): on the PC app the PC BRAIN (pcRoute → pcBrain) understands these words; this phone shortcut is skipped
+  if ((window as unknown as { __TAURI__?: unknown }).__TAURI__) return null;
   const site = currentApp();
   if (!site) return null;
   const t = String(text || '').trim();

@@ -909,3 +909,8 @@ Each feature lives in its own file, so changing one never breaks another.
 - ROSE FILE landingPages.ts (Dec 9 20:45): ROSE's knowledge of 5.4 Landing pages; read with the website files on landing words and as guide topic landing_pages (live voice).
 - ROSE FILE roseBrain.ts (Dec 9 20:50): PC brain, noise, WORK HABITS, QUIET MODE, MY VOICE, song lines — guide topic rose_brain (live voice) and text chat on those words.
 - ROSE.exe 1.7.3 (Dec 9 21:05, NOT built/submitted yet — waits for the owner's YES with the next Store batch): bubble_show puts the window that was in front back in front (helper::win::fg/back_to), so the bubble never takes the keyboard. pcBrain: admin_go is checked on the screen (seen()).
+
+## 🔒 Dec 9 2026 21:40 — voice log fixes (owner: "দেখো ওকে আমি কি বলি আর কি বলে")
+- pcWake.ts garbled(): the Bangla full stop । / ॥ (U+0964/0965) is no longer counted as Hindi noise (every sentence ending in । was blocked).
+- currentApp.ts inAppSearch(): skipped on the PC app — the PC BRAIN handles "YouTube-এ নতুন গান ছাড়ো".
+- pageSchedule.ts isScheduleAsk(): song / YouTube / waz words are never a Page video; a bare "ছাড়ো" needs পেজ / ফেসবুক / রিল (posting stays OFF).

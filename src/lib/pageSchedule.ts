@@ -28,6 +28,10 @@ const WHAT = /(ভিডিও|ভিডিওটা|রিল|reel|video)/i;
 
 export function isScheduleAsk(text: string): boolean {
   const t = String(text || '');
+  // Dec 9 2026 21:34 (owner log: "একটা ভিডিও নতুন একটা গান ছাড়ো" got the "page posting is off" answer): a song /
+  // YouTube ask is never a Page video; a bare "ছাড়ো" needs পেজ / ফেসবুক / রিল to mean the Page
+  if (/গান|song|ইউটিউব|youtube|ওয়াজ|ওয়াজ|গজল|নাটক|মুভি|সিনেমা/i.test(t)) return false;
+  if (!/সিডিউল|শিডিউল|schedule|পোস্ট|আপলোড/i.test(t) && !/পেজ|page|ফেসবুক|facebook|রিল|reel/i.test(t)) return false;
   return ASK.test(t) && WHAT.test(t) && !/কীভাবে|কিভাবে|কেমনে|how to/i.test(t) && !/অ্যাড চালা|বিজ্ঞাপন/.test(t);
 }
 export function hasPendingSchedule(): boolean {
