@@ -136,6 +136,7 @@ const LookCard: React.FC<{ look: (typeof LOOKS)[number]; on: boolean; store: Sto
   const ref = useRef<HTMLIFrameElement>(null);
   const send = () => {
     const d = starter(store, prods, look.t);
+    d.banners_top = d.banners_top.slice(0, 1); // a still picture in the small card (the real page slides)
     ref.current?.contentWindow?.postMessage({ type: 'rose-lp-preview', store: { id: store.id, slug: store.slug, name: store.name, logo_url: store.logo_url, phone: store.phone, whatsapp: store.whatsapp, delivery_inside: store.delivery_inside, delivery_outside: store.delivery_outside },
       products: d.products.map((id) => prods.find((p) => p.id === id)).filter(Boolean), reviews: [], data: d }, '*');
   };
@@ -151,7 +152,7 @@ const LookCard: React.FC<{ look: (typeof LOOKS)[number]; on: boolean; store: Sto
   return (
     <button type="button" onClick={onPick} className={`overflow-hidden rounded-xl border-2 text-left ${on ? 'border-fuchsia-500' : 'border-white/10'}`}>
       <div ref={box} className="pointer-events-none relative overflow-hidden bg-white" style={{ height: Math.round(1100 * k * 0.62) }}>
-        <iframe ref={ref} title={look.n} src="/demos/landing.html?preview=1" onLoad={send} tabIndex={-1} className="absolute left-0 top-0 origin-top-left" style={{ width: 1100, height: 1100 * 0.62, transform: `scale(${k})` }} />
+        <iframe ref={ref} title={look.n} src="/demos/landing.html?preview=1" onLoad={send} tabIndex={-1} scrolling="no" className="absolute left-0 top-0 origin-top-left" style={{ width: 1100, height: 1100 * 0.62, transform: `scale(${k})` }} />
       </div>
       <p className="flex items-center justify-between px-2 py-1.5 text-[11px] font-bold text-slate-200"><span>{look.n}</span>{on && <span className="text-fuchsia-300">✓</span>}</p>
     </button>
