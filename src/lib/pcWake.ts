@@ -46,7 +46,10 @@ export function garbled(heard: string): boolean {
   // Dec 9 2026 20:05 (test: a playing song was heard as "কোকোওওো" and ROSE started another song): a vowel letter after
   // a vowel sign or itself ("ওো", "ওও"), or the same letter 3 times, never happens in real words — it is noise
   return /[\u09BE\u09BF\u09C0\u09C1\u09C2\u09C3\u09C8\u09CB\u09CC][\u09BE-\u09CC]/.test(h) || /[\u0985-\u0994][\u09BE-\u09CC]/.test(h)
-    || /([\u0985-\u0994])\1/.test(h) || /(\S)\1\1/.test(h);
+    || /([\u0985-\u0994])\1/.test(h) || /(\S)\1\1/.test(h)
+    // Dec 9 2026 20:10 (typed test: a song playing in the room was heard as Hindi "कोई लिंगी सॉस" and ROSE opened YouTube
+    // "another song"): he speaks Bangla / English — Hindi, Urdu or other letters are the song or the TV, not him
+    || /[\u0900-\u097F\u0600-\u06FF\u0A00-\u0AFF\u0B80-\u0BFF\u0C00-\u0D7F]/.test(h);
 }
 export function strayWhileBusy(heard: string): boolean {
   const h = String(heard || '').trim();
