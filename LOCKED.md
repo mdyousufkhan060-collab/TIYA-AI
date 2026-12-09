@@ -850,3 +850,6 @@ Each feature lives in its own file, so changing one never breaks another.
   tracking, ROSE helper PC token calls, payment info, community, beta download, and functions used inside RLS rules.
 - Tested as an anonymous visitor: iyabd store + 13 products load, store_status open, track order works; shield_get refused.
 - New login-only functions must be created with: revoke execute ... from public, anon; grant ... to authenticated.
+
+## Dec 9 2026 11:10 — WEEKLY SECURITY CHECK 🔒 (security_weekly_report + cron "security-weekly-report", Fri 10:13 Dhaka)
+- Owner's ROSE notifications get: tables without row security, and the count of functions open without login (43 is normal).
