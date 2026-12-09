@@ -920,3 +920,8 @@ Each feature lives in its own file, so changing one never breaks another.
 - scripts/voice-check.mjs + scripts/voice-phrases.json run before every build ("build" script). A rule that breaks a real logged sentence stops the deploy. Add each new mis-heard sentence there.
 - src/lib/promiseCheck.ts: on the PC, ROSE said "…দিচ্ছি" but no PC step ran in 15 s → she says so honestly and the miss is saved in table rose_misses (RLS: own rows).
 - pcAgent run() sets window.__rosePcLastRunAt.
+
+## 🔒 Dec 9 2026 22:25 — song job kept the voice alive (owner: "ভয়েসে কথা বলে না")
+- pcYouTube.ts stepAside(): no longer minimizes ROSE (minimizing stopped the Live voice). focus_app chrome brings YouTube in front.
+- pcBrain.ts play_song: always the video id + ROSE's own tab (openInChrome); the search-box way stayed on the results page.
+- ytSearchHere(): if the first video can't be clicked, the video id is opened in the same tab.

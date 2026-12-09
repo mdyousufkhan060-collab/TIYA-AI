@@ -30,10 +30,9 @@ async function ytIds(q: string): Promise<string[]> {
   } catch { return []; }
 }
 
-async function stepAside() {
-  const t = tauri()?.core;
-  if (t) { await t.invoke('win_min').catch(() => undefined); await sleep(400); }
-}
+// 🔒 Dec 9 2026 22:20 (owner: "ভয়েসে কথা বলে না"): ROSE's window is never minimized for a song job any more — a
+// minimized window stopped her voice (mic + speaker) mid-talk. focus_app('chrome') alone brings YouTube in front.
+async function stepAside() { await sleep(50); }
 
 /** Chrome is open on a YouTube page → its elements, else null */
 export async function youTubeInFront(): Promise<El[] | null> {
@@ -116,7 +115,12 @@ export async function ytSearchHere(q: string): Promise<{ ok: boolean; text: stri
   if (old?.status === 'done' && was) void pcStep('set_clipboard', { text: was });
   await sleep(2500);
   const r = await clickByLooking('the thumbnail picture of the first video in the search results (a picture with a time like 4:35 on it; not an ad, not Shorts)');
-  return r.ok ? { ok: true, text: `YouTube-এ "${q}" খুঁজে চালিয়ে দিয়েছি।` } : { ok: false, text: `"${q}" সার্চ করেছি, কিন্তু প্রথম ভিডিওতে চাপতে পারিনি: ${r.text}` };
+  if (r.ok) return { ok: true, text: `YouTube-এ "${q}" খুঁজে চালিয়ে দিয়েছি।` };
+  // Dec 9 2026 22:20 (owner log: stayed on the results page): the video is found by its id and opened in the same tab
+  const ag = await import('./pcAgent');
+  const vid = await ag.ytVideo(q).catch(() => null);
+  if (vid && (await ag.openInChrome(`https://www.youtube.com/watch?v=${vid}`))) { rememberSong(q, vid); return { ok: true, text: `YouTube-এ "${q}" চালিয়ে দিয়েছি।` }; }
+  return { ok: false, text: `"${q}" সার্চ করেছি, কিন্তু ভিডিওটা চালাতে পারিনি: ${r.text}` };
 }
 
 /** "গান বদলাও / অন্য গান / পরেরটা / next song" — a song CHANGE, never a new search (Dec 7 2026, owner test) */

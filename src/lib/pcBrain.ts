@@ -86,11 +86,8 @@ async function doSkill(pick: BrainPick): Promise<string | null> {
       const q = String(pick.q || 'bangla song').slice(0, 100);
       const yt = await import('./pcYouTube');
       const ag = await import('./pcAgent');
-      // YouTube already in front → its own search box (checked by the skill); else ROSE's own tab gets the video
-      if (/youtube/i.test(String((window as unknown as { __rosePcLastTitle?: string }).__rosePcLastTitle || ''))) {
-        const y = await yt.ytSearchHere(q);
-        if (y.ok) { b.afterPcJob('গান চালাও'); return `${y.text} ✅`; }
-      }
+      // 🔒 Dec 9 2026 22:20 (owner log: the search-box way stayed on the results page and stopped the voice): a new
+      // song is always found by its id and opened in ROSE's own tab (the way that worked every time); yt kept for rememberSong
       const vid = await ag.ytVideo(q);
       if (!vid) return `"${q}" YouTube-এ খুঁজে পাইনি, অন্য নাম বলবেন?`;
       yt.rememberSong(q, vid);
