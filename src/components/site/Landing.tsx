@@ -163,7 +163,6 @@ export const Landing: React.FC = () => {
     ['Contact', 'contact'],
   ];
   const [active, setActive] = useState('top');
-  const [menu, setMenu] = useState(false);
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const chipsRef = React.useRef<HTMLDivElement>(null);
   const go = (id: string) => {
