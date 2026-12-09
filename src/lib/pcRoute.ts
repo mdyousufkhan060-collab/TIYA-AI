@@ -92,6 +92,13 @@ async function routePcInner(message: string): Promise<string | null> {
     if (pending && NO.test(m)) { pending = null; return 'ঠিক আছে, করলাম না।'; }
     // the Gmail question may have been asked here or by the voice / live model's own pc_task call (pcAgent.profileAsk)
     if (!choice && profileAsk && Date.now() - profileAsk.at < 180000) choice = { cmd: profileAsk.task, options: profileAsk.options, at: profileAsk.at };
+    // 🔒 Dec 9 2026 18:20 (owner: "ব্রেন দিয়ে কাজ করবে, মুখস্থ না"): on the PC the BRAIN understands first (pcBrain.ts:
+    // screen + his words → one skill → done and checked); the word rules below stay only as the fallback
+    if (inRoseDesktop() && m.length >= 3 && m.length <= 300 && !(choice && Date.now() - choice.at < 180000) && (await pcOnline())) {
+      const { runBrain } = await import('./pcBrain');
+      const said = await runBrain(m).catch(() => null);
+      if (said) return said;
+    }
     if (inRoseDesktop()) {
       if (BACK.test(m) && !PLAY_NAMED.test(m)) { const paused = pcBack(); return paused ? 'ফিরে এসেছি, ভিডিওটা থামিয়ে দিয়েছি ✅' : 'এই তো ফিরে এসেছি ✅'; }
       if (pcMediaPlaying() && STOP_MEDIA.test(m)) { pcMediaPause(); return 'থামিয়ে দিয়েছি ✅'; }

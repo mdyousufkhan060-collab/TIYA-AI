@@ -93,7 +93,11 @@ async function run(uid: string, pc: string, j: Job): Promise<Res> {
     await new Promise((r) => setTimeout(r, i < 10 ? 250 : 700));
     const { data: row } = await supabase.from('pc_commands').select('status,result,result_text').eq('id', id).maybeSingle();
     const r = row as { status: string; result: any; result_text: string | null } | null;
-    if (r && (r.status === 'done' || r.status === 'failed')) return { status: r.status, result: r.result || {}, text: r.result_text || r.status };
+    if (r && (r.status === 'done' || r.status === 'failed')) {
+      // Dec 9 2026 18:20: the brain (pcBrain.ts) knows which window is in front without one more PC step
+      if (j.type === 'read_screen' && r.status === 'done' && r.result?.title) (window as unknown as { __rosePcLastTitle?: string }).__rosePcLastTitle = String(r.result.title);
+      return { status: r.status, result: r.result || {}, text: r.result_text || r.status };
+    }
   }
   return { status: 'failed', result: {}, text: 'PC answered too late' };
 }
@@ -280,6 +284,8 @@ async function openInChromeInner(url: string): Promise<boolean> {
 }
 let busyUntil = 0;
 export const pcJobBusy = () => Date.now() < busyUntil;
+/** Dec 9 2026 18:20: the brain (pcBrain.ts) is doing a job — ROSE's own voice tool must not open the same thing again */
+export const markPcBusy = (ms: number) => { busyUntil = Math.max(busyUntil, Date.now() + ms); };
 let agentRuns = 0;
 let lastTask = { t: '', at: 0 };
 export async function runPcAgent(args: any, onStep?: (line: string) => void): Promise<Record<string, unknown>> {

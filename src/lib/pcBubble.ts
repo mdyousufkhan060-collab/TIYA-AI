@@ -63,7 +63,7 @@ export function pcMediaNext(): boolean {
   mediaOn = true;
   startAdSkip();
   window.dispatchEvent(new Event('rose-pc-media-on'));
-  void tauri()?.core?.invoke('bubble_show').catch(() => undefined);
+  // Dec 9 2026 18:20: no bubble here — it popped up while the song changed and took the keyboard (it comes after, above)
   return true;
 }
 export function pcMediaResume(): boolean {
