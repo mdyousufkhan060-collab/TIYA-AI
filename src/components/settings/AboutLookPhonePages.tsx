@@ -5,6 +5,8 @@ import { TiyaSettings, VoiceState } from '../../types/tiya';
 import { SUPPORTED_PHONE_ACTIONS_META } from '../../utils/phoneActions';
 import { useDevelopers } from '../site/DevelopersPage';
 import { SettingsBar, SettingsShell } from './SettingsShell';
+import { usePcVersion } from '../beta/PcUpdate';
+import { appVersion } from '../beta/BetaShared';
 
 interface AboutPageProps {
   settings: TiyaSettings;
@@ -61,6 +63,7 @@ export const AboutGuidePage: React.FC<AboutPageProps> = ({
   onOpenConnections,
   onBack,
 }) => {
+  const pcVer = usePcVersion();
   const [micState, setMicState] = useState<'granted' | 'denied' | 'prompt' | 'unknown'>('unknown');
   const [gemini, setGemini] = useState<{ state: CheckState; detail: string }>({ state: 'idle', detail: '' });
   const [groq, setGroq] = useState<{ state: CheckState; detail: string }>({ state: 'idle', detail: '' });
@@ -121,7 +124,8 @@ export const AboutGuidePage: React.FC<AboutPageProps> = ({
       value: canUseWithoutKey || settings.connectionStatus === 'ready' ? 'READY' : 'CHECK',
     },
     { num: '02', id: 'how_to_use', title: 'HOW TO USE' },
-    { num: '03', id: 'app_info', title: 'ABOUT ROSE', value: 'v1.0' },
+    // 🔒 Dec 9 2026 (owner OK): the real version (PC 1.7.2 / phone 40 / WEB), not v1.0
+    { num: '03', id: 'app_info', title: 'ABOUT ROSE', value: pcVer ? `PC ${pcVer}` : appVersion() || 'WEB' },
   ];
 
   // Old bar ids (developer, help_contact, about_tiya, contact_help) now live inside ABOUT ROSE

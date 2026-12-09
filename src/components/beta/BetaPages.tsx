@@ -15,6 +15,7 @@ import { RoseSupportView } from '../site/RoseSupportView';
 import { AdminBrandPage } from '../admin/AdminBrandPage';
 import { appVersion, BetaInfo, isAndroidApp, loadBeta, newer, openApk, updateLabel } from './BetaShared';
 import { useUpdateProgress } from './useUpdateProgress';
+import { loadPc, openPcStore, PcInfo, usePcVersion } from './PcUpdate';
 
 export const HelpFeedbackPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const [report, setReport] = useState(false);
@@ -95,7 +96,48 @@ const UpdateButton: React.FC<{ apk: string; version: string }> = ({ apk, version
   );
 };
 
+/** 🔒 Dec 9 2026 (owner OK): APP UPDATE on the ROSE PC app — this PC's version, the Store's, PC notes, ONE button at the bottom */
+const PcAppUpdate: React.FC<{ onBack: () => void; mine: string }> = ({ onBack, mine }) => {
+  const [p, setP] = useState<PcInfo | null>(null);
+  const [busy, setBusy] = useState(false);
+  const check = useCallback(async () => { setBusy(true); setP(await loadPc()); setBusy(false); }, []);
+  useEffect(() => { void check(); }, [check]);
+  const has = Boolean(p?.version && newer(p.version, mine));
+  return (
+    <SettingsShell title="APP UPDATE" onBack={onBack}>
+      <div className="space-y-3 pb-4" data-testid="pc-app-update">
+        <div className="grid grid-cols-2 gap-2 text-center">
+          <div className="border border-slate-300 py-3 dark:border-white/15">
+            <b className="block text-lg text-cyan-500">{mine}</b>
+            <span className="text-[10px] font-bold tracking-[0.12em] text-slate-500">THIS PC</span>
+          </div>
+          <div className="border border-slate-300 py-3 dark:border-white/15">
+            <b className="block text-lg" style={{ color: has ? '#fbbf24' : '#34d399' }}>{p?.version || mine}</b>
+            <span className="text-[10px] font-bold tracking-[0.12em] text-slate-500">STORE</span>
+          </div>
+        </div>
+        {p && (has
+          ? <p className="text-[12.5px] font-bold text-amber-500">🆕 নতুন সংস্করণ {p.version} এসেছে — নিচের UPDATE NOW চাপুন, Microsoft Store খুলবে, সেখানে Update চাপুন।</p>
+          : <p className="text-[12.5px] font-bold text-emerald-500">✓ ROSE PC নতুন সংস্করণে আছে।</p>)}
+        {p?.notes && (
+          <div className="border-l-4 border-cyan-500 bg-cyan-500/10 px-3 py-2 text-[12.5px] leading-relaxed text-slate-700 dark:text-slate-200">
+            <b className="text-[11px] tracking-[0.12em] text-cyan-600 dark:text-cyan-300">WHAT&apos;S NEW (PC)</b>
+            <p className="mt-1 whitespace-pre-line">{p.notes}</p>
+          </div>
+        )}
+        <button type="button" data-testid="pc-update-btn" disabled={busy} onClick={() => openPcStore()} className={`h-11 w-full text-[12px] font-extrabold tracking-[0.12em] ${has ? 'bg-amber-500 text-black' : 'border border-slate-300 text-slate-700 dark:border-white/15 dark:text-slate-200'}`}>{has ? `UPDATE NOW · ${p?.version}` : 'OPEN MICROSOFT STORE'}</button>
+      </div>
+    </SettingsShell>
+  );
+};
+
 export const AppUpdatePage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
+  const pcVer = usePcVersion();
+  if (pcVer) return <PcAppUpdate onBack={onBack} mine={pcVer} />;
+  return <AppUpdateOther onBack={onBack} />;
+};
+
+const AppUpdateOther: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const [b, setB] = useState<BetaInfo | null>(null);
   const [busy, setBusy] = useState(false);
   const mine = appVersion();
@@ -146,18 +188,26 @@ export const UpdateNotice: React.FC = () => {
   const [b, setB] = useState<BetaInfo | null>(null);
   const [open, setOpen] = useState(false);
   const [pcVer, setPcVer] = useState('');
+  const [pcStore, setPcStore] = useState<PcInfo | null>(null);
   useEffect(() => { void loadBeta().then(setB); }, []);
+  useEffect(() => { if (pcVer) void loadPc().then(setPcStore); }, [pcVer]);
   // Dec 2 2026 22:58 (owner): the ROSE Windows app shows its OWN version (not the phone app's); a browser says WEB
   useEffect(() => {
     const app = (window as unknown as { __TAURI__?: { app?: { getVersion?: () => Promise<string> } } }).__TAURI__?.app;
     if (app?.getVersion) void app.getVersion().then((v) => setPcVer(String(v || ''))).catch(() => undefined);
   }, []);
-  if (pcVer) return (
-    <div data-testid="update-notice" className="rounded-2xl border-2 border-emerald-300 bg-white p-3">
-      <b className="block text-[13px] tracking-wide text-emerald-700">✅ ROSE PC · {pcVer}</b>
-      <span className="block text-[11.5px] text-slate-500">পিসির ROSE। নতুন সংস্করণ এলে Microsoft Store নিজেই আপডেট করবে।</span>
-    </div>
-  );
+  // 🔒 Dec 9 2026 (owner OK): on the PC the notice compares with the Store version and has ONE UPDATE NOW button
+  if (pcVer) {
+    const pcHas = Boolean(pcStore?.version && newer(pcStore.version, pcVer));
+    return (
+      <div data-testid="update-notice" className={`rounded-2xl border-2 p-3 ${pcHas ? 'border-amber-400 bg-amber-50' : 'border-emerald-300 bg-white'}`}>
+        <b className={`block text-[13px] tracking-wide ${pcHas ? 'text-amber-700' : 'text-emerald-700'}`}>{pcHas ? `🆕 NEW UPDATE · ROSE PC ${pcStore!.version}` : `✅ ROSE PC · ${pcVer}`}</b>
+        <span className="block text-[11.5px] text-slate-500">{pcHas ? 'নিচের UPDATE NOW চাপুন — Microsoft Store খুলবে, সেখানে Update চাপুন।' : 'পিসির ROSE নতুন সংস্করণে আছে।'}</span>
+        {pcHas && pcStore?.notes && <p className="mt-2 whitespace-pre-line border-t border-slate-200 pt-2 text-[12.5px] leading-relaxed text-slate-700">{pcStore.notes}</p>}
+        {pcHas && <button type="button" onClick={() => openPcStore()} className="mt-2 h-10 w-full bg-amber-500 text-[11.5px] font-extrabold tracking-[0.12em] text-black">UPDATE NOW · {pcStore!.version}</button>}
+      </div>
+    );
+  }
   if (!b || !b.version) return null;
   const android = isAndroidApp();
   const mine = appVersion();
@@ -206,6 +256,8 @@ export const UpdatePopup: React.FC = () => {
 
 export const AdminBeta: React.FC = () => {
   const [f, setF] = useState<BetaInfo>({ version: '', apk: '', notes: '', force: false, group: '' });
+  const [pc, setPc] = useState<PcInfo>({ version: '', notes: '' });
+  useEffect(() => { void loadPc().then(setPc); }, []);
   const [st, setSt] = useState<Record<string, number> | null>(null);
   const [msg, setMsg] = useState('');
   useEffect(() => {
@@ -224,6 +276,8 @@ export const AdminBeta: React.FC = () => {
       { key: 'beta_notes', value: f.notes, updated_at: now },
       { key: 'beta_force', value: f.force, updated_at: now },
       { key: 'tester_group_url', value: f.group.trim(), updated_at: now },
+      { key: 'pc_version', value: pc.version.trim(), updated_at: now },
+      { key: 'pc_notes', value: pc.notes, updated_at: now },
     ];
     const { error } = await supabase.from('site_settings').upsert(rows);
     setMsg(error ? error.message : 'SAVED ✓ — every ROSE app sees it now.');
@@ -250,6 +304,10 @@ export const AdminBeta: React.FC = () => {
       </label>
       <span className={lbl}>MESSENGER TESTER GROUP LINK</span>
       <input className={inp} placeholder="https://m.me/j/..." value={f.group} onChange={(e) => setF({ ...f, group: e.target.value })} />
+      <span className={lbl}>ROSE PC · STORE VERSION (e.g. 1.7.3) — set it when the Store has published it</span>
+      <input className={inp} value={pc.version} onChange={(e) => setPc({ ...pc, version: e.target.value })} data-testid="admin-pc-version" />
+      <span className={lbl}>ROSE PC · WHAT&apos;S NEW (PC users see it)</span>
+      <textarea className={inp + ' h-20 py-2'} value={pc.notes} onChange={(e) => setPc({ ...pc, notes: e.target.value })} />
       <button type="button" onClick={() => void save()} className="mt-3 h-10 w-full bg-emerald-700 text-[11.5px] font-extrabold tracking-[0.12em] text-white">SAVE</button>
       {msg && <p className="text-[12px] font-bold text-teal-600 dark:text-teal-300">{msg}</p>}
       <p className="pt-2 text-[11px] text-slate-500">নতুন APK বানানো হলে: Hostinger-এ ফাইল রাখুন → এখানে নম্বর আর লিংক দিয়ে SAVE। সবার ROSE অ্যাপে UPDATE দেখাবে। গ্রুপের লিংক দিলে HELP & FEEDBACK, ROSE SUPPORT আর /beta পাতায় JOIN বোতাম আসবে।</p>

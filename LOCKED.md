@@ -853,3 +853,9 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## Dec 9 2026 11:10 — WEEKLY SECURITY CHECK 🔒 (security_weekly_report + cron "security-weekly-report", Fri 10:13 Dhaka)
 - Owner's ROSE notifications get: tables without row security, and the count of functions open without login (43 is normal).
+
+## Dec 9 2026 11:25 — ROSE PC UPDATE 🔒 (src/components/beta/PcUpdate.ts + BetaPages PcAppUpdate / UpdateNotice, AdminBeta)
+- PC APP UPDATE: THIS PC (Tauri version) · STORE (site_settings pc_version) · PC WHAT'S NEW (pc_notes) · ONE button at the
+  bottom: UPDATE NOW (newer) / OPEN MICROSOFT STORE — opens ms-windows-store://pdp/?PFN=MYROSEBD.ROSE-BanglaAIAssistant_nzwjk1aapfawt.
+- The Settings bottom notice on PC shows UPDATE NOW when the Store has a newer version. ABOUT ROSE shows PC x / phone x / WEB.
+- Admin › BETA & UPDATE: ROSE PC STORE VERSION + PC WHAT'S NEW (set after the Store publishes). Phone APK parts unchanged.
