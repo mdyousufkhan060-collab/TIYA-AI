@@ -1412,7 +1412,8 @@ export default function App() {
           const { ytNextOnce } = await import('./lib/pcYouTube');
           const y = await ytNextOnce();
           updateMessages((prev) => prev.map((m) => (m.id === msgId ? { ...m, actionStatus: y.ok ? 'executed' : 'failed', actionNote: y.text } : m)));
-          sendActionFeedback(`Action result: ${y.ok ? 'SUCCESS — the next song is playing on YouTube.' : y.text}`);
+          // Dec 9 2026 17:40 (owner: "ডাবল বলতেছে"): she already said it when she asked for it — a success is not said twice
+          if (!y.ok) sendActionFeedback(`Action result: ${y.text}`);
           return;
         }
         if (site === 'youtube' || site === 'music') {
@@ -1448,7 +1449,7 @@ export default function App() {
                   : m,
               ),
             );
-            sendActionFeedback(`Action result: SUCCESS — "${action.query}" is now playing on YouTube.`);
+            if (!isPcApp()) sendActionFeedback(`Action result: SUCCESS — "${action.query}" is now playing on YouTube.`); // PC: not said twice (Dec 9 2026)
             return;
           }
         }

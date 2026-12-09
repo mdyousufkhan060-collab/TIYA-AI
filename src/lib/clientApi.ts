@@ -1559,6 +1559,9 @@ export class LocalLiveSocket {
         this.emit({ type: 'phone_action', action: inApp as any });
       } else if (heard && !calledPc) {
         void routePcMessage(heard).then((said) => {
+          // Dec 9 2026 17:40 (owner: "ডাবল বলতেছে"): when ROSE already answered this turn with her own action, a job that
+          // WORKED is not said a second time (a problem still is)
+          if (said && calledPhone && /✅/.test(said)) return;
           if (said && this.session && !this.closedByClient) {
             try { this.session.sendRealtimeInput({ text: `[App result, not his words] pc job "${heard}" was run on his computer → ${said}. Say this real result in one short line.` }); } catch { /* ignore */ }
           }
