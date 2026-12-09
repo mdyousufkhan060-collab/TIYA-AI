@@ -138,6 +138,8 @@ export async function runScroll(m: string): Promise<{ ok: boolean; result: strin
   if (f.status !== 'done') return { ok: false, result: 'Chrome খোলা নেই।' };
   const s = await pcStep('read_screen', {});
   const all = `${String(s?.result?.title || '')}\n${(Array.isArray(s?.result?.elements) ? s!.result.elements : []).map((e: { name?: string }) => e.name || '').join('\n')}`;
+  // Dec 9 2026 16:37 (PC log: the scroll went to an empty New Tab and ROSE said she was showing the admin): say the truth
+  if (/^\s*new tab\b/i.test(String(s?.result?.title || ''))) return { ok: false, result: 'Chrome-এ এখন সামনে একটা খালি New Tab, কোনো পাতা নেই। কোন পাতাটা খুলে স্ক্রল করব বলুন।' };
   if (/who'?s using chrome|choose a profile/i.test(all)) return { ok: false, result: 'Chrome-এ এখন প্রোফাইল বাছাইয়ের জানালা সামনে, কোনো পাতা নয়। কী খুলব বলুন।' };
   // Dec 7 2026 (owner: "স্ক্রল করেছি বলে, কিন্তু নড়ে না"): after a link was typed, the keys went to the address bar.
   // The page itself gets the focus first (no click, so nothing on it is pressed), then Page Down / Up
