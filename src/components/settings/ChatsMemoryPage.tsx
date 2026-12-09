@@ -4,6 +4,7 @@ import { ChatMessage, MemoryItem } from '../../types/tiya';
 import { groupMessagesIntoChatSessions } from '../../utils/storage';
 import { SettingsShell } from './SettingsShell';
 import { RoseBrainPanel } from './RoseBrainPanel';
+import { WorkHabitsPanel } from './WorkHabitsPanel';
 
 interface ChatsMemoryPageProps {
   messages: ChatMessage[];
@@ -25,6 +26,8 @@ export const ChatsMemoryPage: React.FC<ChatsMemoryPageProps> = ({
   onBack,
 }) => {
   const [confirmClear, setConfirmClear] = useState(false);
+  // Dec 9 2026 (owner OK, habits_mock): MEMORY · CHATS · WORK HABITS
+  const [tab, setTab] = useState<'memory' | 'chats' | 'habits'>('memory');
 
   const sessions = useMemo(
     () => groupMessagesIntoChatSessions(messages),
@@ -33,6 +36,13 @@ export const ChatsMemoryPage: React.FC<ChatsMemoryPageProps> = ({
 
   return (
     <SettingsShell title="05 CHATS & MEMORY" onBack={onBack}>
+      <div className="mb-3 flex gap-2">
+        {([['memory', 'MEMORY'], ['chats', 'CHATS'], ['habits', 'WORK HABITS']] as const).map(([k, t]) => (
+          <button key={k} type="button" onClick={() => setTab(k)}
+            className={`rounded-xl border px-3.5 py-2 text-[12.5px] font-bold ${tab === k ? 'border-amber-500 bg-amber-500/15 text-amber-600 dark:text-amber-200' : 'border-slate-200 text-slate-500 dark:border-white/[0.1] dark:text-slate-400'}`}>{t}</button>
+        ))}
+      </div>
+      {tab === 'habits' ? <WorkHabitsPanel /> : (
       <div className="flex min-h-full flex-col justify-between gap-4 pb-3">
         <div className="space-y-3">
           {/* 3 Small Stat Cards */}
@@ -64,7 +74,7 @@ export const ChatsMemoryPage: React.FC<ChatsMemoryPageProps> = ({
           </div>
 
           {/* ROSE BRAIN: switches + what ROSE remembers (server) */}
-          <RoseBrainPanel />
+          {tab === 'memory' && <RoseBrainPanel />}
 
           {/* SAVED CHATS list */}
           <div className="space-y-1.5">
@@ -193,6 +203,7 @@ export const ChatsMemoryPage: React.FC<ChatsMemoryPageProps> = ({
           </div>
         )}
       </div>
+      )}
     </SettingsShell>
   );
 };

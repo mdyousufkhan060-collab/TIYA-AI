@@ -117,6 +117,7 @@ import { startBubbleBridge, setMicRest, micResting, pcMediaPause } from './lib/p
 import { startRoseWake, listenForName } from './lib/roseWakeBridge';
 import { startBubbleOnMinimize } from './lib/pcBubbleAuto';
 import { isQuietOrder, quietOn, setQuiet } from './lib/quietMode';
+import { correctLast, isCorrection, loadHabits, noteHabit } from './lib/habits';
 import { echoAllActive } from './lib/echoAll';
 import { setLastReply } from './lib/lastReply';
 import { PcCare } from './components/desktop/PcCare';
@@ -521,6 +522,7 @@ export default function App() {
     [handleNavigateBack, navigateTo],
   );
 
+  const lastSaidRef = useRef('');
   const handleAppendVoiceMessage = useCallback(
     (role: 'user' | 'assistant', text: string, action?: PhoneAction) => {
       const { cleanText, action: parsedAction } = extractActionFromText(text);
@@ -536,6 +538,8 @@ export default function App() {
       updateMessages((prev) => [...prev, newMsg]);
       // 🔒 Dec 9 2026 (owner): "চুপ থাকো / কথা বন্ধ করো" → QUIET MODE after her short reply; "রোজ" wakes her (quietMode.ts)
       if (role === 'user' && isQuietOrder(text)) window.dispatchEvent(new Event('rose-go-quiet'));
+      // Dec 9 2026 (owner OK): WORK HABITS — remember his words for the next job, and "এটা না, এভাবে করো" corrects the last one
+      if (role === 'user') { lastSaidRef.current = text; if (isCorrection(text)) void correctLast(text); }
     },
     [updateMessages],
   );
@@ -608,6 +612,7 @@ export default function App() {
   useEffect(() => {
     if (!session?.user) return;
     warmLiveToken();
+    void loadHabits(true).catch(() => undefined); // Dec 9 2026: WORK HABITS go into ROSE's instructions
     const vis = () => { if (document.visibilityState === 'visible') warmLiveToken(); };
     document.addEventListener('visibilitychange', vis);
     return () => document.removeEventListener('visibilitychange', vis);
@@ -1459,6 +1464,7 @@ export default function App() {
         },
       );
       if (action.action === 'courier_dispatch') void refreshParcelsContext(true);
+      if (result.success && lastSaidRef.current) void noteHabit(lastSaidRef.current, `PHONE: ${JSON.stringify(action).slice(0, 300)}`, 'phone'); // Dec 9 2026: WORK HABITS
       // the phone's step-by-step trace (what Facebook showed at each step) goes to the debug log, not the chat
       const tr = /TRACE<<([\s\S]*?)>>TRACE/.exec(result.messageBn || '');
       if (tr) {

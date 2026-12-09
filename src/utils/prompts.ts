@@ -24,6 +24,7 @@ import { TEAM_IDEAS } from './roseFiles/teamIdeas';
 import { barHelpFor } from './barHelp';
 import { getRoseGuide, roseGuideCore } from './roseGuides';
 import { GUIDE_INDEX, guideMark, liveMark } from './roseFiles/guideOnDemand';
+import { habitLines } from '../lib/habits';
 import {
   ADULT_ONLY_PERSONALITIES,
   BENGALI_DIALECTS,
@@ -403,6 +404,8 @@ export function buildTiyaSystemPrompt(
   ];
 
   lines.push(`\n${ROSE_SKILLS_BLOCK}`);
+  // 🔒 Dec 9 2026 (owner OK): WORK HABITS — how his jobs worked before (lib/habits.ts)
+  { const hl = habitLines(10); if (hl) lines.push(`\n${hl}`); }
   if (isOwner) {
     lines.push('ADMIN: the owner has full access. When he asks about AI tools, give the newest launches and updates, free vs paid, and what each is good for (the app searches the web for this).');
   }

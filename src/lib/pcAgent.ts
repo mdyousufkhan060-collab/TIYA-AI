@@ -277,7 +277,18 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
   agentRuns++;
   stopPcTour(); // Dec 7: a running tour stops when a new PC job starts
   busyUntil = Date.now() + 150000;
-  try { return await runPcAgentInner(args, onStep); } finally { agentRuns = Math.max(0, agentRuns - 1); lastTask = { t: norm, at: Date.now() }; busyUntil = Date.now() + 4000; }
+  // 🔒 Dec 9 2026 (owner OK): WORK HABITS — told how it worked before; a job that worked is learned (lib/habits.ts)
+  const hb = await import('./habits');
+  await hb.loadHabits().catch(() => []);
+  try {
+    const r = await runPcAgentInner(args, onStep);
+    if (r && (r as { ok?: boolean }).ok && !(r as { needs_yes?: boolean }).needs_yes) {
+      const steps = (r as { steps?: unknown }).steps;
+      const how = Array.isArray(steps) && steps.length ? `PC: ${steps.slice(0, 8).map((x) => String(x).slice(0, 90)).join(' · ')}` : `PC: ${String((r as { result?: unknown }).result || '').slice(0, 220)}`;
+      void hb.noteHabit(task, how, 'pc');
+    }
+    return r;
+  } finally { agentRuns = Math.max(0, agentRuns - 1); lastTask = { t: norm, at: Date.now() }; busyUntil = Date.now() + 4000; }
 }
 async function runPcAgentInner(args: any, onStep?: (line: string) => void): Promise<Record<string, unknown>> {
   try {
@@ -286,6 +297,7 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
     if (!uid) return { ok: false, instruction: 'Tell him to sign in first.' };
     const task = String(args?.task || '').trim();
     if (!task) return { ok: false, instruction: 'Ask what he wants done on the PC.' };
+    const habitHintText = (await import('./habits')).habitHint(task); // Dec 9 2026: how it worked before
     if (!(await pcAllowed())) return { ok: false, result: PC_BIZ_ONLY, instruction: `Say exactly: ${PC_BIZ_ONLY}` };
     const pc = await onlinePc();
     if (!pc) return { ok: false, instruction: 'Say ROSE is not running on his PC right now; he should open the ROSE app on the computer (or the ROSE Helper).' };
@@ -463,7 +475,7 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
         continue;
       }
       const view = `WINDOW: ${scr.result?.title || ''}\n` + els.map((e) => `[${e.i}] ${e.type} "${e.name}"${e.value ? ' =' + e.value : ''}`).join('\n');
-      const ask = `JOB: ${task}\nCONFIRMED: ${yes ? 'yes' : 'no'}\n${/সেভ|save|ফাইল|file|লিখে রাখ|নোট/i.test(task) && lastReply() ? `ROSE'S LAST REPLY:\n${lastReply().slice(0, 6000)}\n` : ''}${helpLines}DONE SO FAR:\n${done.join('\n') || '(nothing)'}\n\n${view}`;
+      const ask = `JOB: ${task}\nCONFIRMED: ${yes ? 'yes' : 'no'}\n${habitHintText ? habitHintText + '\n' : ''}${/সেভ|save|ফাইল|file|লিখে রাখ|নোট/i.test(task) && lastReply() ? `ROSE'S LAST REPLY:\n${lastReply().slice(0, 6000)}\n` : ''}${helpLines}DONE SO FAR:\n${done.join('\n') || '(nothing)'}\n\n${view}`;
       // Dec 7 2026 (owner test): an empty or broken answer gets one more try with more room before ROSE says she is stuck
       let a = parse(await think(SYS_FULL, ask));
       if (!a || !a.do) a = parse(await think(SYS_FULL, ask, 800));
