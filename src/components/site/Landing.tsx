@@ -169,7 +169,7 @@ export const Landing: React.FC = () => {
     const box = scrollRef.current;
     const el = document.getElementById(id);
     if (!box || !el) return;
-    box.scrollTo({ top: id === 'top' ? 0 : el.offsetTop - 64, behavior: 'smooth' });
+    box.scrollTo({ top: id === 'top' ? 0 : el.offsetTop - 76, behavior: 'smooth' });
   };
   useEffect(() => {
     const box = scrollRef.current;
@@ -243,6 +243,7 @@ export const Landing: React.FC = () => {
             {signedIn ? 'OPEN ROSE' : 'GET STARTED'}
             </a>
           </div>
+          {menu && <button type="button" aria-label="Close menu" onClick={() => setMenu(false)} className="fixed inset-0 z-40 cursor-default" />}
           {menu && (
             <div className="absolute left-3 top-14 z-50 w-60 overflow-hidden rounded-2xl border border-white/10 bg-[#0d1017] py-1 shadow-2xl">
               {nav.map(([l, id]) => (
