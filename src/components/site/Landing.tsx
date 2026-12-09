@@ -101,6 +101,13 @@ const LandingVideos: React.FC = () => {
 
 export const Landing: React.FC = () => {
   const [menu, setMenu] = useState(false);
+  // Dec 9 2026: the ☰ list closes on a tap anywhere else (the tap itself still works)
+  useEffect(() => {
+    if (!menu) return;
+    const off = (e: PointerEvent) => { if (!(e.target as HTMLElement | null)?.closest('[data-menu]')) setMenu(false); };
+    window.addEventListener('pointerdown', off, true);
+    return () => window.removeEventListener('pointerdown', off, true);
+  }, [menu]);
   const [open, setOpen] = useState<number | null>(0);
   const [plans, setPlans] = useState<Plan[]>([]);
   const [installEvt, setInstallEvt] = useState<any>(null);
@@ -226,7 +233,7 @@ export const Landing: React.FC = () => {
       <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-black/85 backdrop-blur-md">
         {/* 🔒 Dec 9 2026 (owner OK, home mockup): one row — ☰ (all sections), logo, MY ROSE BD, the sections on wide PCs, then Sign in + GET STARTED */}
         <div className="relative mx-auto flex h-14 max-w-[1760px] items-center gap-2.5 px-4 lg:px-10">
-          <button type="button" aria-label="Menu" onClick={() => setMenu((m) => !m)} className="text-[22px] leading-none text-white">☰</button>
+          <button type="button" aria-label="Menu" data-menu onClick={() => setMenu((m) => !m)} className="text-[22px] leading-none text-white">☰</button>
           <button type="button" onClick={() => go('top')} className="flex items-center gap-2">
             <RoseLogo size={30} className="text-white" />
             <span className="text-[15px] font-extrabold tracking-[0.14em]">MY ROSE BD</span>
@@ -243,9 +250,8 @@ export const Landing: React.FC = () => {
             {signedIn ? 'OPEN ROSE' : 'GET STARTED'}
             </a>
           </div>
-          {menu && <button type="button" aria-label="Close menu" onClick={() => setMenu(false)} className="fixed inset-0 z-40 cursor-default" />}
           {menu && (
-            <div className="absolute left-3 top-14 z-50 w-60 overflow-hidden rounded-2xl border border-white/10 bg-[#0d1017] py-1 shadow-2xl">
+            <div data-menu className="absolute left-3 top-14 z-50 w-60 overflow-hidden rounded-2xl border border-white/10 bg-[#0d1017] py-1 shadow-2xl">
               {nav.map(([l, id]) => (
                 <button key={id} type="button" onClick={() => { setMenu(false); go(id); }} className={`block w-full px-4 py-2.5 text-left text-sm ${active === id ? 'text-pink-200' : 'text-slate-300 hover:bg-white/5'}`}>{l}</button>
               ))}
