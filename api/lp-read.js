@@ -95,8 +95,7 @@ export default async function handler(req, res) {
   const headFont = [vf, ...headCss, ...gf].find((f) => f && SERIF.test(f) && !/sans/i.test(f)) || (vf && /serif/i.test(vFont) ? vf : '');
   const elegant = Boolean(headFont);
   const btnR = [...css.matchAll(/(?:btn|button)[^{]{0,80}\{[^}]*border-radius\s*:\s*(\d+)px/gi)].map((m) => +m[1]);
-  if (vRad.length) btnR.unshift(...vRad, ...vRad);
-  const square = btnR.length ? btnR.sort((a, b) => a - b)[Math.floor(btnR.length / 2)] <= 4 : elegant;
+  const square = vRad.length ? vRad.sort((a, b) => a - b)[Math.floor(vRad.length / 2)] <= 4 : btnR.length ? btnR.sort((a, b) => a - b)[Math.floor(btnR.length / 2)] <= 4 : elegant;
   const headBg = [...css.matchAll(/(?:header|navbar|\.nav|\.menu|topbar)[^{]{0,80}\{[^}]*background(?:-color)?\s*:\s*(#[0-9a-f]{3,6}|rgba?\([^)]+\))/gi)].map((m) => (/^#/.test(m[1]) ? hex2(m[1]) : (m[1].match(/\d+/g) || []).slice(0, 3).map(Number)));
   const headDark = headBg.some((c) => c && c.length === 3 && hsl(c)[2] < 0.25);
   return res.status(200).json({ ok: true, style: elegant ? 'elegant' : 'modern', theme: {
