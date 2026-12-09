@@ -66,6 +66,27 @@ export default async function handler(req, res) {
   const font = [...fc.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || '';
   const radii = [...css.matchAll(/border-radius\s*:\s*(\d+(?:\.\d+)?)px/gi)].map((m) => +m[1]).filter((n) => n >= 3 && n <= 32).sort((a, b) => a - b);
   const radius = radii.length ? Math.round(radii[Math.floor(radii.length / 2)]) : undefined;
-  if (!primary) return res.status(200).json({ ok: false, error: 'পেজের রঙ বোঝা গেল না' });
-  return res.status(200).json({ ok: true, theme: { primary, accent: accent || undefined, bg: light ? light.h : '#ffffff', font: /^[\w .-]{2,40}$/.test(font) ? font : undefined, radius } });
+  // Dec 9 2026 20:30 (owner's link: an elegant fashion page with soft beige and black, serif titles): quiet pages have no
+  // strong colour — then black/dark is the main colour and the soft tone (beige, gold, rose) the second one
+  const dark = list.find((c) => c.s[2] < 0.3 && c.h !== '#000000');
+  const soft = list.find((c) => c.s[1] > 0.12 && c.s[2] > 0.3 && c.s[2] < 0.82);
+  const P = primary || dark?.h || '#222222';
+  const A = (primary ? accent : soft?.h) || accent || soft?.h;
+  // the STYLE of the page (not only colours): serif titles = an elegant page (titles "— Like This", white box on the
+  // big picture, tall product photos); square buttons; a dark top bar
+  const gf = [...html.matchAll(/fonts\.googleapis\.com\/css2?\?family=([^"'&:]+)/gi)].map((m) => decodeURIComponent(m[1]).replace(/\+/g, ' ').split('|')[0]);
+  const headCss = [...css.matchAll(/(?:^|[},\s])h[12][^{]{0,60}\{[^}]*font-family\s*:\s*([^;}]+)/gi)].map((m) => m[1].split(',')[0].replace(/["']/g, '').trim());
+  const SERIF = /rufina|playfair|lora|merriweather|cormorant|baskerville|prata|marcellus|dm serif|cinzel|bodoni|garamond|georgia|times|libre caslon|crimson|spectral|noto serif|abril|yeseva|italiana|bellefair|gilda/i;
+  const headFont = [...headCss, ...gf].find((f) => SERIF.test(f) && !/sans/i.test(f)) || '';
+  const elegant = Boolean(headFont);
+  const btnR = [...css.matchAll(/(?:btn|button)[^{]{0,80}\{[^}]*border-radius\s*:\s*(\d+)px/gi)].map((m) => +m[1]);
+  const square = btnR.length ? btnR.sort((a, b) => a - b)[Math.floor(btnR.length / 2)] <= 4 : elegant;
+  const headBg = [...css.matchAll(/(?:header|navbar|\.nav|\.menu|topbar)[^{]{0,80}\{[^}]*background(?:-color)?\s*:\s*(#[0-9a-f]{3,6}|rgba?\([^)]+\))/gi)].map((m) => (/^#/.test(m[1]) ? hex2(m[1]) : (m[1].match(/\d+/g) || []).slice(0, 3).map(Number)));
+  const headDark = headBg.some((c) => c && c.length === 3 && hsl(c)[2] < 0.25);
+  return res.status(200).json({ ok: true, style: elegant ? 'elegant' : 'modern', theme: {
+    primary: P, accent: A || undefined, bg: light ? light.h : '#ffffff', font: /^[\w .-]{2,40}$/.test(font) && !SERIF.test(font) ? font : undefined,
+    radius: square ? 2 : radius,
+    ...(elegant ? { heading: 'elegant', hero: 'card', card: 'portrait', fontHead: headFont.slice(0, 40) } : {}),
+    ...(square ? { btn: 'square' } : {}), ...(headDark || elegant ? { header: 'dark' } : {}),
+  } });
 }

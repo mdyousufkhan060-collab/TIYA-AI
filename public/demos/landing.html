@@ -28,7 +28,7 @@ header .w{display:flex;align-items:center;gap:10px;padding:10px 14px}
 .sl{min-width:100%;position:relative}
 .sl img{width:100%;aspect-ratio:16/6;object-fit:cover}
 .sl .tx{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 6%;background:linear-gradient(90deg,#000a,#0000 65%);color:#fff}
-.sl .tx.none{display:none}
+.sl .tx.none{display:none}.sl .tx .box{display:contents}.hcard .sl .tx .box,.split .sl .tx .box{display:block}
 .sl h2{font-size:clamp(20px,4.2vw,44px);font-weight:900;line-height:1.1;max-width:60%}
 .sl p{margin:8px 0 14px;font-size:clamp(12px,1.6vw,17px);max-width:55%}
 .sl .noimg{aspect-ratio:16/6;background:linear-gradient(110deg,var(--p),var(--a))}
@@ -83,6 +83,27 @@ footer .w{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
 .split .sl p{max-width:none;color:#374151}
 .round .card img,.round .card .ph{border-radius:50%;object-fit:cover;width:82%;margin:6px auto 0;box-shadow:0 8px 18px #0002}
 @media(max-width:560px){.split .sl{grid-template-columns:1fr 1fr;min-height:170px}.split .sl .tx{padding:12px}.split .sl h2{font-size:19px}.split .sl p{font-size:11px;margin:4px 0 8px}.split .hb{padding:7px 10px;font-size:11px}}
+/* Dec 9 2026 20:30 (owner's link: an elegant fashion page) — style switches read from a link or a ready look:
+   header dark · hero card (a white box with the words on the picture) · heading elegant (serif, "— Title", small label)
+   · btn square · card portrait (tall photo, text left, price in the second colour) */
+.hdark header{background:#1f1f1f;border:0}.hdark header .nm{color:#fff}.hdark .strip{background:#000}
+.hcard .sl img{aspect-ratio:16/7}
+.hcard .sl .tx{background:none;justify-content:center}
+.hcard .sl .tx>*{max-width:420px}
+.hcard .sl .tx{align-items:flex-start}
+.hcard .sl .tx .box{background:#fff;color:var(--ink);padding:28px 30px;max-width:420px;box-shadow:0 10px 30px #0002}
+.hcard .sl .tx .box h2{max-width:none;color:var(--ink)}.hcard .sl .tx .box p{max-width:none;color:#555}
+.helegant h3.t,.helegant .sl h2,.helegant .vb h1,.helegant .co h3{font-family:var(--fh,Georgia),"Noto Serif Bengali",serif;font-weight:500;color:var(--ink)}
+.helegant h3.t:before,.helegant .sl h2:before{content:"— ";color:var(--a)}
+.helegant .lbl{display:block;text-align:center;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#777;margin-top:26px}
+.helegant .lbl+h3.t{margin-top:6px}
+.bsquare .hb,.bsquare .ob,.bsquare .big{border-radius:2px}
+.bsquare .hb.alt{background:transparent;border:1.5px solid currentColor;color:inherit}
+.cportrait .card{text-align:left;border:0;background:transparent;padding:0}
+.cportrait .card img,.cportrait .card .ph{aspect-ratio:3/4;border-radius:0}
+.cportrait .card b{font-weight:600}.cportrait .card .pr{color:var(--a)}
+.cportrait .card .ob{width:auto;align-self:flex-start;padding:9px 16px;background:#333}
+@media(max-width:560px){.hcard .sl img{aspect-ratio:4/5}.hcard .sl .tx .box{padding:16px;margin-right:18%}.hcard .sl h2{font-size:22px}}
 @media(min-width:900px){.view .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px}}
 </style></head>
 <body>
@@ -120,7 +141,13 @@ footer .w{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
     var t = L.theme || {}, r = document.documentElement.style;
     if (t.primary) r.setProperty('--p', t.primary); if (t.bg) r.setProperty('--bg', t.bg); if (t.accent) r.setProperty('--a', t.accent);
     if (t.radius != null) r.setProperty('--r', (+t.radius) + 'px'); if (t.font) r.setProperty('--font', t.font + ',"Noto Sans Bengali",system-ui,sans-serif');
-    document.body.classList.toggle('split', t.hero === 'split'); document.body.classList.toggle('round', t.card === 'round');
+    var c = document.body.classList;
+    c.toggle('split', t.hero === 'split'); c.toggle('round', t.card === 'round'); c.toggle('hcard', t.hero === 'card');
+    c.toggle('hdark', t.header === 'dark'); c.toggle('helegant', t.heading === 'elegant'); c.toggle('bsquare', t.btn === 'square'); c.toggle('cportrait', t.card === 'portrait');
+    if (t.fontHead) {
+      r.setProperty('--fh', '"' + t.fontHead + '"');
+      if (!document.getElementById('fh') && /^[\w ]{2,40}$/.test(t.fontHead)) { var l = document.createElement('link'); l.id = 'fh'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(t.fontHead) + ':wght@400;500;700&display=swap'; document.head.appendChild(l); }
+    }
   }
   function slider(list, id) {
     list = (list || []).filter(function (b) { return b && (b.img || b.title); });
@@ -128,8 +155,8 @@ footer .w{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
     return '<div class="slider" id="' + id + '"><div class="slides">' + list.map(function (b) {
       var hasTx = b.title || b.sub;
       return '<div class="sl">' + (b.img ? '<img src="' + esc(b.img) + '" alt="' + esc(b.title || '') + '" loading="lazy">' : '<div class="noimg"></div>') +
-        '<div class="tx' + (hasTx ? '' : ' none') + '">' + (b.title ? '<h2>' + esc(b.title) + '</h2>' : '') + (b.sub ? '<p>' + esc(b.sub) + '</p>' : '') +
-        (b.btn !== '' ? '<div><button class="hb" data-go="co">' + esc(b.btn || 'অর্ডার করুন →') + '</button></div>' : '') + '</div></div>';
+        '<div class="tx' + (hasTx ? '' : ' none') + '"><div class="box">' + (b.label ? '<span class="lbl" style="text-align:left;margin:0 0 6px">' + esc(b.label) + '</span>' : '') + (b.title ? '<h2>' + esc(b.title) + '</h2>' : '') + (b.sub ? '<p>' + esc(b.sub) + '</p>' : '') +
+        (b.btn !== '' ? '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="hb" data-go="co">' + esc(b.btn || 'অর্ডার করুন →') + '</button>' + (b.btn2 ? '<button class="hb alt" data-go="co">' + esc(b.btn2) + '</button>' : '') + '</div>' : '') + '</div></div></div>';
     }).join('') + '</div>' + (list.length > 1 ? '<div class="dots">' + list.map(function (_, i) { return '<i data-i="' + i + '"' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</div>' : '') + '</div>';
   }
   function runSliders() {
@@ -175,7 +202,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
     return (L.top_note ? '<div class="strip">' + esc(L.top_note) + '</div>' : '') +
       '<header><div class="w">' + (logo ? '<img class="lg" src="' + esc(logo) + '" alt="">' : '<div class="lg">' + esc(brand.slice(0, 1)) + '</div>') + '<div class="nm">' + esc(brand) + '</div><div class="sp"></div><button class="hb" data-go="co">' + esc(L.order_btn || 'অর্ডার করুন') + '</button></div></header>' +
       '<div class="w">' + slider(L.banners_top, 'bTop') +
-      (P.length ? '<h3 class="t">' + esc(L.products_title || 'আমাদের পণ্য') + '</h3>' + (L.products_desc ? '<div class="sd">' + esc(L.products_desc) + '</div>' : '') + '<div class="grid">' + P.map(card).join('') + '</div>' : '') +
+      (P.length ? (L.products_label ? '<span class="lbl">' + esc(L.products_label) + '</span>' : '') + '<h3 class="t">' + esc(L.products_title || 'আমাদের পণ্য') + '</h3>' + (L.products_desc ? '<div class="sd">' + esc(L.products_desc) + '</div>' : '') + '<div class="grid">' + P.map(card).join('') + '</div>' : '') +
       (feats.length ? '<div class="feat">' + feats.map(function (f) { return '<div><span>' + esc(f.ic || '✓') + '</span>' + esc(f.t) + '</div>'; }).join('') + '</div>' : '') +
       slider(L.banners_mid, 'bMid') +
       (R.length ? '<h3 class="t">' + esc(L.reviews_title || 'ক্রেতারা যা বলছেন') + '</h3><div class="revs">' + R.map(function (r) {

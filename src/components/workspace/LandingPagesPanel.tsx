@@ -10,11 +10,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { uploadImage, slugify, type Store } from './StorePanel';
 
-type Ban = { img?: string; title?: string; sub?: string; btn?: string };
+type Ban = { img?: string; title?: string; sub?: string; btn?: string; btn2?: string; label?: string };
 type Feat = { ic: string; t: string };
 export type LpData = {
   brand_name?: string; logo?: string; title?: string; top_note?: string;
-  theme?: { primary?: string; bg?: string; accent?: string; font?: string; radius?: number; hero?: 'overlay' | 'split'; card?: 'square' | 'round' };
+  theme?: { primary?: string; bg?: string; accent?: string; font?: string; radius?: number; hero?: 'overlay' | 'split' | 'card'; card?: 'square' | 'round' | 'portrait'; header?: 'light' | 'dark'; heading?: 'plain' | 'elegant'; btn?: 'round' | 'square'; fontHead?: string };
+  theme_hist?: Array<NonNullable<LpData['theme']>>; products_label?: string;
   banners_top: Ban[]; banners_mid: Ban[]; banners_bottom: Ban[];
   products: string[]; products_title?: string; products_desc?: string;
   features: Feat[]; show_reviews?: boolean; reviews_title?: string;
@@ -38,12 +39,15 @@ export const LOOKS: Array<{ k: string; n: string; t: NonNullable<LpData['theme']
   { k: 'fashion', n: 'Fashion', t: { primary: '#ea580c', bg: '#fff7ed', accent: '#9a3412', radius: 18, hero: 'overlay', card: 'square' } },
   { k: 'luxury', n: 'Luxury', t: { primary: '#a16207', bg: '#fafaf9', accent: '#1c1917', radius: 6, hero: 'split', card: 'round' } },
   { k: 'beauty', n: 'Beauty', t: { primary: '#db2777', bg: '#fdf2f8', accent: '#9d174d', radius: 20, hero: 'split', card: 'round' } },
+  // Dec 9 2026 20:30 (owner's link fashion-house: black & beige, serif "— Titles", white box on the big picture, tall photos)
+  { k: 'elegant', n: 'Elegant', t: { primary: '#383838', bg: '#ffffff', accent: '#c2a18a', radius: 2, hero: 'card', card: 'portrait', header: 'dark', heading: 'elegant', btn: 'square', fontHead: 'Playfair Display' } },
 ];
 
 function starter(store: Store, prods: Prod[], theme: LpData['theme']): LpData {
   return {
     brand_name: store.name, title: '', top_note: `৳${Math.max(999, Number(store.delivery_inside || 0) * 10)}+ অর্ডারে ফ্রি ডেলিভারি`, theme,
-    banners_top: (store.banners || []).filter((b) => b && b.img).slice(0, 3).map((b) => ({ img: b.img, title: b.title || '', sub: b.sub || '', btn: 'অর্ডার করুন →' })),
+    banners_top: (store.banners || []).filter((b) => b && b.img).slice(0, 3).map((b) => ({ img: b.img, title: b.title || '', sub: b.sub || '', btn: 'অর্ডার করুন →', ...(theme?.heading === 'elegant' ? { label: 'NEW COLLECTION', btn2: 'আরও দেখুন' } : {}) })),
+    products_label: theme?.heading === 'elegant' ? 'COLLECTION' : '',
     banners_mid: [], banners_bottom: [{ title: store.name, sub: store.tagline || '', btn: 'অর্ডার করুন →' }],
     products: prods.filter((p) => p.active).slice(0, 3).map((p) => p.id), products_title: 'আমাদের পণ্য', products_desc: '',
     features: [{ ic: '✅', t: '১০০% আসল পণ্য' }, { ic: '🚚', t: 'দ্রুত ডেলিভারি' }, { ic: '💵', t: 'ক্যাশ অন ডেলিভারি' }, { ic: '🔄', t: 'সহজ ফেরত' }],
@@ -169,6 +173,17 @@ const Editor: React.FC<{ row: Row; store: Store; prods: Prod[]; base: string; de
   const [busy, setBusy] = useState('');
   const [reviews, setReviews] = useState<unknown[]>([]);
   const frame = useRef<HTMLIFrameElement>(null);
+  const [lookUrl, setLookUrl] = useState('');
+  // a new look keeps the old one in a small history, so UNDO brings it back (up to 8)
+  const applyTheme = (t: NonNullable<LpData['theme']>) => setD((x) => ({ ...x, theme: { ...t }, theme_hist: [...(x.theme_hist || []), ...(x.theme ? [x.theme] : [])].slice(-8),
+    ...(t.heading === 'elegant' && !x.products_label ? { products_label: 'COLLECTION' } : {}) }));
+  const undoTheme = () => setD((x) => { const h = [...(x.theme_hist || [])]; const last = h.pop(); return last ? { ...x, theme: last, theme_hist: h } : x; });
+  const fromLink = async () => {
+    setBusy('look'); setMsg('');
+    const r = await fetch(`/api/lp-read?url=${encodeURIComponent(lookUrl.trim())}`).then((x) => x.json()).catch(() => null) as { ok?: boolean; theme?: LpData['theme']; error?: string } | null;
+    setBusy('');
+    if (r?.ok && r.theme) { applyTheme(r.theme); setMsg('✓ লিংকের ডিজাইন বসানো হয়েছে — পছন্দ হলে SAVE, না হলে UNDO।'); } else setMsg(`লিংকের পেজটা পড়া গেল না (${r?.error || 'সাইট বাইরে থেকে পড়তে দেয় না'})।`);
+  };
   const set = <K extends keyof LpData>(k: K, v: LpData[K]) => setD((x) => ({ ...x, [k]: v }));
   useEffect(() => {
     void supabase.from('store_reviews').select('name,stars,body,photos,created_at,product_id,approved').eq('store_id', store.id).limit(200)
@@ -218,6 +233,8 @@ const Editor: React.FC<{ row: Row; store: Store; prods: Prod[]; base: string; de
           </div>
           <input className={input} placeholder="বড় লেখা (না দিলে শুধু ছবি)" value={b.title || ''} onChange={(e) => set(k, (d[k] || []).map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} />
           <input className={input} placeholder="ছোট লেখা" value={b.sub || ''} onChange={(e) => set(k, (d[k] || []).map((x, j) => (j === i ? { ...x, sub: e.target.value } : x)))} />
+          <input className={input} placeholder="ছোট লেবেল (ঐচ্ছিক)" value={b.label || ''} onChange={(e) => set(k, (d[k] || []).map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))} />
+          <input className={input} placeholder="দ্বিতীয় বাটন (ঐচ্ছিক)" value={b.btn2 || ''} onChange={(e) => set(k, (d[k] || []).map((x, j) => (j === i ? { ...x, btn2: e.target.value } : x)))} />
           <input className={input} placeholder="বাটনের লেখা (খালি = বাটন নেই)" value={b.btn ?? ''} onChange={(e) => set(k, (d[k] || []).map((x, j) => (j === i ? { ...x, btn: e.target.value } : x)))} />
         </div>
       ))}
@@ -250,9 +267,22 @@ const Editor: React.FC<{ row: Row; store: Store; prods: Prod[]; base: string; de
               ))}
             </div>
           </div>
+          <div className={box + ' space-y-2'}>
+            <p className="text-[11px] font-bold tracking-wider text-fuchsia-300">DESIGN</p>
+            <p className="text-[11px] text-slate-400">অন্য একটা পেজের লিংক দিন বা নিচের একটা ডিজাইন চাপুন — লেখা, পণ্য আর ব্যানার যেমন আছে তেমন থাকবে, শুধু দেখতে বদলাবে। পছন্দ না হলে UNDO।</p>
+            <div className="flex gap-2">
+              <input className={input} value={lookUrl} onChange={(e) => setLookUrl(e.target.value)} placeholder="https://…" inputMode="url" />
+              <button type="button" className={btn} disabled={!lookUrl.trim() || busy === 'look'} onClick={() => void fromLink()}>{busy === 'look' ? '…' : 'APPLY'}</button>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {LOOKS.map((l) => <button key={l.k} type="button" className={ghost} onClick={() => applyTheme(l.t)}><span className="mr-1 inline-block h-3 w-3 rounded-full" style={{ background: l.t.primary }} />{l.n}</button>)}
+            </div>
+            <button type="button" className={ghost + ' w-full'} disabled={!(d.theme_hist || []).length} onClick={undoTheme}>↶ UNDO — আগের ডিজাইনে ফিরুন ({(d.theme_hist || []).length})</button>
+          </div>
           {banners('banners_top', 'TOP BANNERS', 'একাধিক দিলে একটার পর একটা নিজে বদলাবে; একটা দিলে একটাই থাকবে।')}
           <div className={box + ' space-y-2'}>
             <p className="text-[11px] font-bold tracking-wider text-fuchsia-300">PRODUCTS · {chosen.length}টা</p>
+            <input className={input} placeholder="ছোট লেবেল (উপরে, যেমন COLLECTION)" value={d.products_label || ''} onChange={(e) => set('products_label', e.target.value)} />
             <input className={input} placeholder="অংশের নাম" value={d.products_title || ''} onChange={(e) => set('products_title', e.target.value)} />
             <input className={input} placeholder="অংশের বর্ণনা (ঐচ্ছিক)" value={d.products_desc || ''} onChange={(e) => set('products_desc', e.target.value)} />
             <div className="max-h-64 space-y-1 overflow-y-auto">
