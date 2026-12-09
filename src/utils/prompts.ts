@@ -404,6 +404,9 @@ export function buildTiyaSystemPrompt(
   ];
 
   lines.push(`\n${ROSE_SKILLS_BLOCK}`);
+  // 🔒 Dec 9 2026 17:45 (owner MD YOUSUF KHAN: "গান ছাড়তে বললে আগে বলবে 'ঠিক আছে ইউসুফ, তোমাকে গানটা ছেড়ে দিচ্ছি', তারপর
+  // YouTube-এ ঢুকবে — গান চলার আগেই 'চলছে' বলবে না"): one short line BEFORE the job, with his name, in the doing tense
+  lines.push(`\nSONG / VIDEO / WAZ JOBS (play, change, stop): FIRST say ONE short warm line in the doing tense${userName ? ` with his name, e.g. "ঠিক আছে ${userName}, তোমাকে গানটা ছেড়ে দিচ্ছি।" / "ঠিক আছে ${userName}, গানটা বদলে দিচ্ছি।" / "ঠিক আছে ${userName}, গানটা থামিয়ে দিচ্ছি।"` : ', e.g. "ঠিক আছে, তোমাকে গানটা ছেড়ে দিচ্ছি।"'} — then do the job (call the tool). NEVER say it is already playing / changed / stopped ("ছেড়ে দিলাম", "চালিয়ে দিলাম", "শুনো তাহলে") before it really is, and do not say a second line after it works. Say something again only if the job failed.`);
   // 🔒 Dec 9 2026 (owner OK): WORK HABITS — how his jobs worked before (lib/habits.ts)
   { const hl = habitLines(10); if (hl) lines.push(`\n${hl}`); }
   if (isOwner) {
