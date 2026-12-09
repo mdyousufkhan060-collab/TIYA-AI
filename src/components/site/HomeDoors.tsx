@@ -1,6 +1,6 @@
 /**
  * 🔒 LOCKED (owner MD YOUSUF KHAN OK, Dec 9 2026 13:32 — mockups home_pc.jpg / home_phone_2col.jpg):
- * myrosebd.com homepage top — big title, two "doors" (ROSE AI left, ONLINE SHOP right), quick facts, the demo-shop
+ * myrosebd.com homepage top (Dec 9 13:45 owner: admin screens bigger — one per row on phone, taller cards) — big title, two "doors" (ROSE AI left, ONLINE SHOP right), quick facts, the demo-shop
  * banners running in a line, and INSIDE THE ADMIN (real screens from public/seo). Own file; Landing.tsx shows it
  * as the #top section. Changes only when the owner asks.
  */
@@ -98,12 +98,12 @@ export const HomeDoors: React.FC<{ appUrl: string; signedIn: boolean }> = ({ app
       <p className="text-xs font-bold tracking-[0.25em] text-teal-300">INSIDE THE ADMIN</p>
       <h2 className="mt-1.5 text-[28px] font-extrabold md:text-[30px]">Real screens. Not promises.</h2>
     </div>
-    <div className="mx-auto grid max-w-[1400px] auto-rows-[150px] grid-cols-2 gap-3.5 px-3 pb-12 pt-4 md:auto-rows-[210px] md:grid-cols-[2fr_1fr_1fr] md:px-7">
+    <div className="mx-auto grid max-w-[1400px] auto-rows-[260px] grid-cols-1 gap-3.5 px-3 pb-12 pt-4 md:auto-rows-[300px] md:grid-cols-[2fr_1fr_1fr] md:px-7">
       {SCREENS.map((c) => (
-        <a key={c.img} href={c.href} className={`relative overflow-hidden rounded-[22px] border border-white/[0.07] bg-[#0f141d] hover:border-white/20 ${c.wide ? 'col-span-2' : ''} ${c.wide && c.img !== 'admin' ? 'md:col-span-1' : ''}`}>
+        <a key={c.img} href={c.href} className={`relative overflow-hidden rounded-[22px] border border-white/[0.07] bg-[#0f141d] hover:border-white/20 ${c.img === 'admin' ? 'md:col-span-2' : ''}`}>
           <h3 className="relative z-[1] px-4 pt-4 text-base font-bold">{c.title}</h3>
           <p className="relative z-[1] px-4 text-xs text-slate-400">{c.text}</p>
-          <img src={`/seo/${c.img}.webp`} alt={c.title} loading="lazy" className="absolute left-4 top-[70px] w-[112%] max-w-none rounded-tl-[10px]" />
+          <img src={`/seo/${c.img}.webp`} alt={c.title} loading="lazy" className="absolute left-4 top-[70px] w-[180%] max-w-none rounded-tl-[10px] md:w-[125%]" />
         </a>
       ))}
     </div>
