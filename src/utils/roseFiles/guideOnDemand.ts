@@ -31,7 +31,7 @@ export function promptForTurns(prompt: string): string {
 
 const EXTRA: Record<string, string> = {
   facebook: 'Facebook app on the phone (comments, messages, moving inside)', youtube: 'YouTube app on the phone', instagram: 'Instagram app on the phone', tiktok: 'TikTok app on the phone',
-  website_admin: 'myrosebd.com store admin, products, banners, design, orders', news: 'world news / AI tools news',
+  website_admin: 'myrosebd.com store admin, products, banners, design, orders', landing_pages: 'shop landing pages for ads (Website › 5.4): designs, edit, order form', news: 'world news / AI tools news',
 };
 const TOPICS: Record<string, string> = { ...GUIDE_TOPICS, ...EXTRA };
 
@@ -60,6 +60,7 @@ export function runRoseGuide(args: unknown, isOwner: boolean): { ok: boolean; gu
   const texts = topics.map((t) => {
     if (t === 'facebook' || t === 'youtube' || t === 'instagram' || t === 'tiktok') return socialGuidesFor(t, 'chat');
     if (t === 'website_admin') return websiteGuidesFor('website admin design how');
+    if (t === 'landing_pages') return websiteGuidesFor('website landing'); // Dec 9 2026
     if (t === 'news') return knowledgeFor('news ai tools খবর', isOwner);
     return guideByTopic(t, mode, isOwner);
   }).filter(Boolean);
