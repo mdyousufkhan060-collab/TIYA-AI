@@ -171,8 +171,16 @@ async function newTabOpen(uid: string, pcId: string, url: string): Promise<boole
   const want = /youtube\.com/i.test(url) ? /youtube/i : /myrosebd/i.test(url) ? /rose|myrosebd/i : null;
   // a Chrome page about ROSE (our site) cannot be brought forward by ROSE 1.7.0 → go straight to a fresh window
   const s0 = await run(uid, pcId, { type: 'read_screen', payload: {} });
-  const roseTitle = /rose/i.test(String(s0.result?.title || '')) && /chrome/i.test(String(s0.result?.title || ''));
-  if (!roseTitle) await run(uid, pcId, { type: 'key', payload: { keys: '^t' } });
+  // 🔒 Dec 9 2026 17:30 (owner: "ইউটিউবে ঢুকতে বললে কতগুলো ট্যাব/উইন্ডো খুলে দোকান স্ক্রল করতাছে"): every job opened one
+  // more tab or a whole new window (+ Gmail picker) and old tours kept scrolling. Now: any old tour stops; when the tab in
+  // front is ROSE's own page (our site / admin / shops / YouTube) — and the PC says it really is Chrome — the new page
+  // opens IN THAT SAME TAB; a fresh window only when the front window is not Chrome at all.
+  stopPcTour();
+  const t0 = String(s0.result?.title || '');
+  const isChrome = /google chrome\s*$/i.test(t0);
+  const ownTab = isChrome && /rose|myrosebd|youtube/i.test(t0);
+  const roseTitle = /rose/i.test(t0) && /chrome/i.test(t0) && !isChrome;
+  if (!roseTitle && !ownTab) await run(uid, pcId, { type: 'key', payload: { keys: '^t' } });
   for (let tries = 0; tries < 2; tries++) {
     if (roseTitle && tries === 0) { await freshChrome(uid, pcId); tries = 1; }
     await new Promise((w) => setTimeout(w, 500));
