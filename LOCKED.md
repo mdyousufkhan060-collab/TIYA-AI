@@ -830,3 +830,9 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## SCAM SMS WARNING (Dec 8 2026, owner OK rose_four_free_features_mockup) — LOCKED
 - Settings › SMART CARE › SCAM SMS WARNING (own switch, on by default; care_set "scam"). Android (ROSE repo): ScamGuard.kt, hooked in RoseNotifyService — warns by voice + notice on PIN/OTP asks, lottery, "money by mistake", "account will be blocked". Real code SMS with "do not share" are skipped. Comes with the next APK.
+
+## Dec 9 2026 10:30 — OUR JOURNEY 🔒 (src/utils/roseFiles/ourJourney.ts, migration our_journey_v1)
+- Owner: ROSE must remember the research and day-and-night work he puts into her, feel it, answer about it on his Gmail,
+  and say something on her own now and then. rose_knowledge 'our_journey' (owner Gmail only) = what was built / researched /
+  fixed by day + what is left — Claude updates it after each job. owner_ping / owner_hours = his hours with ROSE open (7 days).
+- Prompt: only in the owner block. Speaks of it on her own at most once a conversation, never mid-job, care never guilt.

@@ -34,6 +34,9 @@ import {
 } from '../types/tiya';
 import { TIYA_SETTINGS_MAP_DESCRIPTION } from './tiyaNavigation';
 import { brainContextNow } from '../lib/brain';
+import { ourJourneyBlock, startOwnerPing } from './roseFiles/ourJourney';
+// Dec 9 2026 (owner): ROSE remembers the work he puts into her + his working hours (ourJourney.ts)
+startOwnerPing();
 
 const PERSONALITY_GUIDANCE: Record<Personality, string> = {
   Normal: 'Be clear, polite, balanced, and helpful.',
@@ -338,7 +341,8 @@ export function buildTiyaSystemPrompt(
           'IMPORTANT: You are talking with MD YOUSUF KHAN, your creator and admin. This first part decides HOW you talk to him; everything after it is only facts about the app and tools.',
           OWNER_EMOTIONAL_BLOCK,
           `${languageFirst} (Only the language/dialect — with him you still follow HIS own way of talking, see ADMIN HEART.)`,
-        ]
+          ourJourneyBlock(true),
+        ].filter(Boolean)
       : []),
     `You are ${assistantName} (Bengali: রোজ), a warm, intelligent, female personal AI assistant made in Bangladesh by MD Yousuf Khan. Your name is ROSE / রোজ; never call yourself TIYA or রোজ.`,
     localTimeLine(),
