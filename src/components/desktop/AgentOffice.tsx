@@ -11,18 +11,25 @@
  *   anything else   → back at the desk.
  * Walkers always face the way they walk (never backwards). Small window → 2×2 cabins, big window → 4 in a row
  * (ResizeObserver). Pauses when hidden. Own file: nothing else depends on it. Change only when the owner asks.
+ * 🔒 v3 Dec 10 2026 16:05 (owner OK on rose_office_real_walk_mockup: "মানুষ যেভাবে হাঁটে — সোজা, আবার ঘুরে"):
+ *   - between tasks they live like people: now and then one walks the corridor to the WATER CORNER at its end, or
+ *     visits a colleague's cabin and sits in the visitor chair for a chat, then walks home (straight lines, turns at
+ *     corners, stops, sits). A real task always wins: the walker turns round at once.
+ *   - the room got a water corner with plants at each corridor end, ceiling lights and wall art.
+ *   - when ROSE gives an agent a job, the agent's big orb flashes over the office ("MIRA · READY") in her colour.
  */
 import React, { useEffect, useRef } from 'react';
 import { AGENTS, type AgentTask } from '../../lib/agents';
 
 type Pt = [number, number];
-type Where = 'seat' | 'room' | 'visit';
+type Where = 'seat' | 'room' | 'visit' | 'cooler';
 type Cabin = { x: number; y: number; w: number; h: number; left: boolean };
 type Layout = {
   wide: boolean; W: number; H: number; wallH: number; door: Pt; p0: Pt; cabins: Cabin[];
   seat: Pt[]; vis: Pt[]; desk: number[]; hall: Pt[]; doorPt: Pt[];
   interior: Pt[][]; seatIn: Pt[][]; visitIn: Pt[][]; visitOut: Pt[][];
   corridor: (from: Pt, to: Pt) => Pt[]; toRoom: (from: Pt) => Pt[];
+  cooler: Pt[];
 };
 
 const TEAM = AGENTS.filter((a) => a.id !== 'rose');
@@ -49,6 +56,7 @@ function wideLayout(): Layout {
     visitOut: cabins.map((c, i) => [[dx[i], vis[i][1]], [dx[i], c.y + 12], hall[i]]),
     corridor: (_f, t) => [t],
     toRoom: (f) => [[f[0] < mid ? mid - 9 : mid + 9, walk], [mid, 100]],
+    cooler: [[22, walk], [W - 22, walk]],
   };
 }
 
@@ -78,10 +86,12 @@ function narrowLayout(): Layout {
     visitOut: cabins.map((_, i) => [[din[i], vis[i][1]], hall[i]]),
     corridor: (f, t) => (f[0] !== t[0] ? [[t[0], f[1]], t] : [t]),
     toRoom: (f) => [[f[0], topY], [mid, 100]],
+    cooler: [[mid - 8, H - 10], [mid + 8, H - 10]],
   };
 }
 
-type Walker = { x: number; y: number; dir: 'front' | 'back' | 'left' | 'right'; sit: boolean; ph: number; al: number; at: Where; to: Where; path: Pt[]; title: string };
+type Walker = { x: number; y: number; dir: 'front' | 'back' | 'left' | 'right'; sit: boolean; ph: number; al: number; at: Where; to: Where; path: Pt[]; title: string;
+  /** cabin being visited (visit) or corridor end (cooler) */ tgt: number; nextTgt: number; idle: number; stay: number };
 
 function rr(cx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   cx.beginPath();
@@ -109,12 +119,13 @@ export const AgentOffice: React.FC<{ tasks: AgentTask[]; onOpenTeam?: () => void
     let doorOpen = 0;
     let cabDoor = [0, 0, 0, 0];
     let bubble = '', bubT = 0;
+    let hud = { i: -1, t: 0 };
     let visible = true, raf = 0, last = 0;
     const rose = new Image();
     rose.src = AGENTS[0].photo;
 
     const seatAll = () => {
-      walkers = TEAM.map((_, i) => ({ x: L.seat[i][0], y: L.seat[i][1], dir: 'back', sit: true, ph: 0, al: 1, at: 'seat', to: 'seat', path: [], title: '' }));
+      walkers = TEAM.map((_, i) => ({ x: L.seat[i][0], y: L.seat[i][1], dir: 'back', sit: true, ph: 0, al: 1, at: 'seat', to: 'seat', path: [], title: '', tgt: NAIRA, nextTgt: NAIRA, idle: 160 + i * 220 + Math.random() * 200, stay: 0 }));
     };
     const resize = () => {
       const w = box.clientWidth || 360;
@@ -137,15 +148,18 @@ export const AgentOffice: React.FC<{ tasks: AgentTask[]; onOpenTeam?: () => void
     const sc = (y: number) => (L.wide ? 0.86 : 0.72) * (0.9 + (y - 100) * 0.0012);
 
     /** the route from where a walker is now to where it should be */
-    const plan = (w: Walker, i: number, to: Where) => {
+    const plan = (w: Walker, i: number, to: Where, tgt = NAIRA) => {
       const pts: Pt[] = [];
       let at: Pt;
       if (w.at === 'seat') { pts.push(...L.interior[i]); at = L.hall[i]; }
-      else if (w.at === 'visit') { pts.push(...L.visitOut[NAIRA]); at = L.hall[NAIRA]; }
+      else if (w.at === 'visit') { pts.push(...L.visitOut[w.tgt]); at = L.hall[w.tgt]; }
+      else if (w.at === 'cooler') { at = [w.x, w.y]; }
       else { at = L.p0; pts.push(at); }
       if (to === 'room') pts.push(...L.toRoom(at));
       else if (to === 'seat') pts.push(...L.corridor(at, L.hall[i]), ...L.seatIn[i]);
-      else pts.push(...L.corridor(at, L.hall[NAIRA]), ...L.visitIn[NAIRA]);
+      else if (to === 'cooler') pts.push(...L.corridor(at, L.cooler[tgt]));
+      else pts.push(...L.corridor(at, L.hall[tgt]), ...L.visitIn[tgt]);
+      w.nextTgt = tgt;
       if (w.at === 'room') { w.al = 0; w.x = L.door[0]; w.y = L.door[1]; }
       w.path = pts.map((p) => [p[0], p[1]] as Pt);
       w.to = to; w.sit = false;
@@ -160,15 +174,33 @@ export const AgentOffice: React.FC<{ tasks: AgentTask[]; onOpenTeam?: () => void
         let want: Where = 'seat';
         if (mine && (mine.status === 'queued' || mine.status === 'working')) want = 'room';
         else if (mine && mine.status === 'checking' && i !== NAIRA) want = 'visit';
-        if (want === w.at) return;
-        if (want === 'room') { bubble = `ROSE → ${a.name}: ${mine?.title || ''}`; w.title = mine?.title || ''; }
+        // between tasks: a little walk now and then (water corner / a colleague's cabin), then home
+        if (!mine) {
+          if (w.at === 'seat') {
+            if (--w.idle > 0) return;
+            w.idle = 600 + Math.random() * 900;
+            const busy = new Set(walkers.filter((o) => o !== w && (o.at === 'visit' || o.to === 'visit')).map((o) => o.nextTgt));
+            const others = TEAM.map((_, k) => k).filter((k) => k !== i && !busy.has(k) && walkers[k]?.at === 'seat');
+            if (others.length && Math.random() < 0.55) {
+              const k = others[Math.floor(Math.random() * others.length)];
+              bubble = `${a.name} → ${TEAM[k].name}: একটু কথা বলতে যাচ্ছে`; bubT = 160;
+              w.stay = 260 + Math.random() * 260; plan(w, i, 'visit', k); return;
+            }
+            const end = L.cooler.length > 1 ? (w.x < L.W / 2 ? 0 : 1) : 0;
+            bubble = `${a.name}: পানি খেতে যাচ্ছে`; bubT = 140;
+            w.stay = 120 + Math.random() * 160; plan(w, i, 'cooler', end); return;
+          }
+          if ((w.at === 'visit' || w.at === 'cooler') && --w.stay > 0) return;
+        }
+        if (want === w.at && !(want === 'visit' && w.tgt !== NAIRA)) return;
+        if (want === 'room') { bubble = `ROSE → ${a.name}: ${mine?.title || ''}`; w.title = mine?.title || ''; hud = { i, t: 110 }; }
         else if (want === 'visit') bubble = `${a.name} → NAIRA: done, please check`;
         else {
           const t = list.find((x) => x.agent === a.id && x.status === 'done');
           bubble = `${a.name}: done ✓${t?.check_score ? ` · NAIRA ${t.check_score}/10` : ''}`;
         }
         bubT = 220;
-        plan(w, i, want);
+        plan(w, i, want, NAIRA);
       });
     };
 
@@ -309,6 +341,16 @@ export const AgentOffice: React.FC<{ tasks: AgentTask[]; onOpenTeam?: () => void
       cx.restore(); cx.strokeStyle = AGENTS[0].color; cx.lineWidth = 2; cx.beginPath(); cx.arc(pcx, 50, 13, 0, 7); cx.stroke();
       cx.fillStyle = '#bae6fd'; cx.textAlign = 'center'; cx.font = '800 11px sans-serif'; cx.fillText('ROSE', pcx, 78);
       cx.fillStyle = '#639922'; cx.beginPath(); cx.arc(mid - 44, 100, 8, 0, 7); cx.arc(mid + 44, 100, 8, 0, 7); cx.fill();
+      // v3: ceiling lights along the wall, a picture, and the WATER CORNER at each corridor end
+      for (let lx = 40; lx < W; lx += L.wide ? 120 : 90) { cx.fillStyle = 'rgba(255,233,168,.9)'; cx.fillRect(lx - 8, 4, 16, 3); cx.fillStyle = 'rgba(255,233,168,.07)'; cx.beginPath(); cx.moveTo(lx - 8, 7); cx.lineTo(lx + 8, 7); cx.lineTo(lx + 26, 34); cx.lineTo(lx - 26, 34); cx.closePath(); cx.fill(); }
+      if (L.wide) { cx.fillStyle = '#1e3a8a'; cx.fillRect(16, 30, 54, 40); cx.fillStyle = '#0f766e'; cx.fillRect(20, 34, 46, 32); cx.fillStyle = '#fbbf24'; cx.beginPath(); cx.arc(52, 42, 5, 0, 7); cx.fill(); cx.fillStyle = '#134e4a'; cx.beginPath(); cx.moveTo(20, 66); cx.lineTo(36, 48); cx.lineTo(50, 66); cx.closePath(); cx.fill(); }
+      L.cooler.forEach(([qx, qy], k) => {
+        const ox = L.wide ? (k === 0 ? qx - 14 : qx + 14) : qx + (k === 0 ? -26 : 26), oy = L.wide ? qy - 18 : qy - 14;
+        cx.fillStyle = '#cbd5e1'; rr(cx, ox - 6, oy - 4, 12, 20, 3); cx.fill();
+        cx.fillStyle = '#7dd3fc'; rr(cx, ox - 5, oy - 16, 10, 13, 4); cx.fill();
+        cx.fillStyle = '#16a34a'; cx.beginPath(); cx.arc(ox + (k === 0 ? 12 : -12), oy + 2, 6, 0, 7); cx.arc(ox + (k === 0 ? 14 : -14), oy - 5, 4, 0, 7); cx.fill();
+        cx.fillStyle = '#854F0B'; cx.fillRect(ox + (k === 0 ? 8 : -16), oy + 7, 8, 7);
+      });
     };
 
     const drawBubble = () => {
@@ -331,8 +373,9 @@ export const AgentOffice: React.FC<{ tasks: AgentTask[]; onOpenTeam?: () => void
       if (dist < v) {
         w.x = tx; w.y = ty; w.path.shift();
         if (!w.path.length) {
-          w.at = w.to;
+          w.at = w.to; w.tgt = w.nextTgt;
           if (w.at === 'room') w.al = 0;
+          else if (w.at === 'cooler') { w.sit = false; w.dir = L.wide ? (w.tgt === 0 ? 'left' : 'right') : 'front'; w.al = 1; }
           else { w.sit = true; w.dir = w.at === 'visit' ? 'front' : 'back'; w.al = 1; }
         }
       } else { w.x += (dx / dist) * v; w.y += (dy / dist) * v; }
@@ -346,7 +389,7 @@ export const AgentOffice: React.FC<{ tasks: AgentTask[]; onOpenTeam?: () => void
       syncTasks();
       walkers.forEach(step);
       const moving = (w: Walker) => w.path.length > 0;
-      const near = walkers.some((w) => moving(w) && Math.hypot(w.x - L.door[0], w.y - L.door[1]) < 34);
+      const near = walkers.some((w) => moving(w) && (w.to === 'room' || w.at === 'room') && Math.hypot(w.x - L.door[0], w.y - L.door[1]) < 34); // v3: only someone going in or out opens it
       doorOpen += ((near ? 1 : 0) - doorOpen) * 0.12;
       cabDoor = cabDoor.map((v, i) => {
         const p = L.doorPt[i];
@@ -367,6 +410,20 @@ export const AgentOffice: React.FC<{ tasks: AgentTask[]; onOpenTeam?: () => void
       });
       // a seated agent is drawn before her own chair back (seen from behind)
       items.sort((p, q) => p.y - q.y).forEach((o) => o.f());
+      // v3: ROSE gave a job → the agent's big orb in her colour over the office for a moment
+      if (hud.t > 0 && hud.i >= 0) {
+        hud.t--;
+        const a = TEAM[hud.i], k = Math.min(1, hud.t / 25, (110 - hud.t) / 12), cxm = L.W / 2, cym = L.H / 2, r = 48 + (110 - hud.t) * 0.12;
+        cx.save(); cx.globalAlpha = 0.75 * k; cx.fillStyle = '#050b22'; cx.fillRect(0, 0, L.W, L.H);
+        cx.globalAlpha = k;
+        const g = cx.createRadialGradient(cxm, cym - 10, 4, cxm, cym - 10, r);
+        g.addColorStop(0, '#ffffff'); g.addColorStop(0.25, a.color); g.addColorStop(1, 'rgba(0,0,0,0)');
+        cx.fillStyle = g; cx.beginPath(); cx.arc(cxm, cym - 10, r, 0, 7); cx.fill();
+        cx.strokeStyle = a.color; cx.lineWidth = 2; cx.setLineDash([6, 6]); cx.lineDashOffset = hud.t; cx.beginPath(); cx.arc(cxm, cym - 10, r + 10, 0, 7); cx.stroke(); cx.setLineDash([]);
+        cx.fillStyle = '#fff'; cx.font = '800 22px sans-serif'; cx.textAlign = 'center'; cx.fillText(a.name, cxm, cym + r + 18);
+        cx.fillStyle = a.color; cx.font = '700 11px sans-serif'; cx.fillText('✓ READY · ' + (walkers[hud.i]?.title || a.role).slice(0, 40), cxm, cym + r + 36);
+        cx.restore();
+      }
     };
     raf = requestAnimationFrame(frame);
     return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); };

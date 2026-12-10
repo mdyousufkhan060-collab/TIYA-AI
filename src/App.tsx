@@ -2627,7 +2627,7 @@ export default function App() {
     return () => window.removeEventListener('rose-go-home', home);
   }, [navigateTo]);
   // PC left menu: ☰ shows / hides it
-  const [pcMenu, setPcMenu] = useState(true);
+  const [pcMenu, setPcMenu] = useState(false); // 🔒 Dec 10 2026 (owner): the ☰ menu starts closed; tap ☰ to open
   const PC_SIDE_LISTS = false; // Dec 2 2026: the old 2nd-column bar lists (admin / settings) — replaced by PcMenu
   const [writerInbox, setWriterInbox] = useState<string | null>(null);
   const [adminView, setAdminView] = useState<string>(() => { try { return localStorage.getItem('rose_pc_admin_view') || 'dashboard'; } catch { return 'dashboard'; } });

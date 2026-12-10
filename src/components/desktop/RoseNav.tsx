@@ -37,7 +37,7 @@ function useMyShop(on: boolean) {
 /** small line under a bar's name */
 const SUB: Record<string, string> = {
   'pc:dashboard': 'start page', 'set:about': 'how to use ROSE', 'set:connections': 'Gemini · Groq key', 'set:voice_language': 'language · speed',
-  'set:phone_control': 'calls · apps', 'set:chats_memory': 'what ROSE remembers', 'set:workspace': 'tasks · notes', 'set:smart_care': 'water · rest · reminders',
+  'set:phone_control': 'calls · apps', 'set:chats_memory': 'old chats · clear · delete · memory', 'set:workspace': 'tasks · notes', 'set:smart_care': 'water · rest · reminders',
   'set:privacy_controls': 'my data', 'set:app_update': 'version', 'pc:chat': 'write to ROSE', 'pc:tools': 'agents · team', 'pc:pc': 'helper · this PC · what ROSE can do', 'pc:live': 'each step · STOP', 'pc:files': 'send to PC · get from PC', 'pc:safety': 'history of YES · shutdown · system', 'pc:recipes': 'show once · ROSE does it next time',
   'pc:analytics': 'my numbers', 'pc:projects': 'documents · CV · bills', 'ws:shop_analytics': 'today · sales · orders', 'ws:domain': 'my address',
   'biz:info': 'what ROSE knows · FAQ', 'ws:rose_info': 'from the shop · FAQ · WhatsApp', 'ws:page_inbox': 'Facebook comments', 'ws:biz_inbox': 'WhatsApp · Page · email', 'ws:team': 'MIRA · ARIN · ZAYAN · NAIRA', 'ws:team_ideas': 'ideas from your data', 'biz:page': 'inbox · team · visitors', 'biz:sell': 'orders · customers', 'set:help_feedback': 'call · WhatsApp · report',
@@ -79,7 +79,11 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
 
   // ROSE (always open): every single bar; ROSE HOME first. PC buttons stand open too.
   const rose = tree.filter((n) => !n.children && !n.custom && !n.line && n.key !== 'ws:shop_analytics');
-  rose.sort((a, b) => (a.key === 'pc:dashboard' ? -1 : b.key === 'pc:dashboard' ? 1 : 0));
+  // 🔒 Dec 10 2026 (owner): ROSE HOME first, CHATS (open · clear · delete) second, then ROSE's other bars
+  const firstOf = (k: string) => (k === 'pc:dashboard' ? 0 : k === 'set:chats_memory' ? 1 : 2);
+  rose.sort((a, b) => firstOf(a.key) - firstOf(b.key));
+  const homeBar = rose.find((n) => n.key === 'pc:dashboard');
+  const chatBar = rose.find((n) => n.key === 'set:chats_memory');
   const pc = tree.find((n) => n.key === 'pc')?.children || [];
   const bizFolder = tree.find((n) => n.key === 'biz');
   const shopDash = tree.find((n) => n.key === 'ws:shop_analytics');
@@ -165,7 +169,10 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
   const pcList = bizUser ? pc : pc.filter((n) => n.key === 'pc:projects');
   if (bizUser) {
     const groups: PcNode[] = [
-      { key: 'grp:rose', title: 'ROSE', icon: <img src="/agents/rose.png?v=4" alt="" className="h-8 w-8 rounded-[10px] object-cover" />, color: '#e0447c', children: rose },
+      // 🔒 Dec 10 2026 (owner): HOME on top, then the CHATS bar, then ROSE's main bar
+      ...(homeBar ? [homeBar] : []),
+      ...(chatBar ? [chatBar] : []),
+      { key: 'grp:rose', title: 'ROSE', icon: <img src="/agents/rose.png?v=4" alt="" className="h-8 w-8 rounded-[10px] object-cover" />, color: '#e0447c', children: rose.filter((n) => n !== homeBar && n !== chatBar) },
       ...(pcList.length ? [{ key: 'grp:pc', title: 'PC', icon: <Monitor size={18} color="#fff" />, color: '#a855f7', children: pcList } as PcNode] : []),
       ...(business ? [business] : []),
       ...folders,

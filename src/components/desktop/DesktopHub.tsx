@@ -662,13 +662,45 @@ export const DesktopDashboard: React.FC<{
   };
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {/* 🔒 Dec 10 2026 (owner OK, Maya-office look): the team cards on top, then the office, then the tools row */}
+      <section className={`${panel} shrink-0 px-3 py-2.5`}>
+        <div className="grid grid-cols-5 gap-2">
+          {agentStats.map(({ a, total, working, pct }) => (
+            <button
+              key={a.id}
+              type="button"
+              onClick={onOpenTeam}
+              className="flex items-center gap-2 rounded-[10px] border border-sky-400/15 bg-[#0A1430] px-2 py-1.5 text-left hover:border-sky-300/50"
+              style={working ? { borderColor: a.color, boxShadow: `0 0 18px -8px ${a.color}` } : undefined}
+            >
+              <span className="relative shrink-0">
+                <img src={a.photo} alt={a.name} className="h-9 w-9 rounded-full border-2 object-cover" style={{ borderColor: a.color }} />
+                <span className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#081233] ${working ? 'animate-pulse bg-amber-300' : 'bg-emerald-400'}`} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center justify-between gap-1">
+                  <span className="truncate text-[11px] font-extrabold tracking-wider text-white">{a.name}</span>
+                  <span className="text-[9.5px] text-slate-400">{total}</span>
+                </span>
+                <span className="block truncate text-[9.5px] text-slate-400">{working ? 'Working…' : a.role}</span>
+                <span className="mt-1 block h-1 overflow-hidden rounded-full bg-white/10">
+                  <span className="block h-full rounded-full" style={{ width: `${pct}%`, background: a.color }} />
+                </span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
       {/* LOCKED (owner OK, Dec 10 2026): the team office (AgentOffice.tsx) replaces the banner, the 4 numbers and
           Analytics Overview. Quick Tools stay, as one row under the office. */}
       <section className="shrink-0">
         <AgentOffice tasks={tasks} onOpenTeam={onOpenTeam} />
       </section>
-      <section className={`${panel} shrink-0 p-3`}>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
+      {/* 🔒 Dec 10 2026 (owner OK, rose_home_office_hud_mockup): one row under the office — QUICK TOOLS · RECENT ACTIVITY · SYSTEM STATUS */}
+      <div className="grid shrink-0 grid-cols-1 gap-3 lg:grid-cols-3">
+      <section className={`${panel} min-w-0 p-3`}>
+        <h3 className="mb-2 text-[12px] font-extrabold tracking-[0.14em] text-sky-300">QUICK TOOLS</h3>
+        <div className="grid grid-cols-1 gap-2 2xl:grid-cols-2">
           {quick.map(([k, label, icon, grad]) => (
             <button key={k} type="button" onClick={() => quickGo(k)} className="flex h-11 w-full items-center gap-3 rounded-[10px] border border-sky-400/15 bg-[#0A1430] pr-3 text-left text-[13px] font-semibold text-white hover:border-sky-300/50">
               <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-l-[10px] bg-gradient-to-br ${grad}`}>{icon}</span>
@@ -678,8 +710,6 @@ export const DesktopDashboard: React.FC<{
         </div>
       </section>
 
-      {/* recent activity + system status */}
-      <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-3">
         <section className={`${panel} p-4`}>
           <div className="mb-2 flex items-center gap-2">
             <Activity className="h-5 w-5 text-sky-400" />
@@ -719,35 +749,6 @@ export const DesktopDashboard: React.FC<{
         </section>
       </div>
 
-      {/* team: ROSE, MIRA, ARIN, ZAYAN, NAIRA */}
-      <section className={`${panel} shrink-0 px-3 py-2.5`}>
-        <div className="grid grid-cols-5 gap-2">
-          {agentStats.map(({ a, total, working, pct }) => (
-            <button
-              key={a.id}
-              type="button"
-              onClick={onOpenTeam}
-              className="flex items-center gap-2 rounded-[10px] border border-sky-400/15 bg-[#0A1430] px-2 py-1.5 text-left hover:border-sky-300/50"
-              style={working ? { borderColor: a.color, boxShadow: `0 0 18px -8px ${a.color}` } : undefined}
-            >
-              <span className="relative shrink-0">
-                <img src={a.photo} alt={a.name} className="h-9 w-9 rounded-full border-2 object-cover" style={{ borderColor: a.color }} />
-                <span className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#081233] ${working ? 'animate-pulse bg-amber-300' : 'bg-emerald-400'}`} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center justify-between gap-1">
-                  <span className="truncate text-[11px] font-extrabold tracking-wider text-white">{a.name}</span>
-                  <span className="text-[9.5px] text-slate-400">{total}</span>
-                </span>
-                <span className="block truncate text-[9.5px] text-slate-400">{working ? 'Working…' : a.role}</span>
-                <span className="mt-1 block h-1 overflow-hidden rounded-full bg-white/10">
-                  <span className="block h-full rounded-full" style={{ width: `${pct}%`, background: a.color }} />
-                </span>
-              </span>
-            </button>
-          ))}
-        </div>
-      </section>
     </div>
   );
 };

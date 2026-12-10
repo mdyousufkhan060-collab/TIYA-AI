@@ -143,7 +143,7 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
           st('connections', 'CONNECTIONS', KeyRound, '#0ea5e9'),
           st('voice_language', 'VOICE & LANGUAGE', Mic, '#6366f1'),
           st('phone_control', 'PHONE CONTROL', Phone, '#16a34a'),
-          st('chats_memory', 'CHATS & MEMORY', MessageCircle, '#d97706'),
+          st('chats_memory', 'CHATS', MessageCircle, '#d97706'), // Dec 10 2026 (owner): the chat bar — open, clear, delete
           ...(showBusiness ? [] : [st('workspace', 'MY WORK · TASKS · NOTES', FolderOpen, '#7c3aed')]),
           st('smart_care', 'SMART CARE', Heart, '#db2777'), // Dec 2 2026 21:47 (owner OK on smart-care-demo)
           st('privacy_controls', 'PRIVACY CONTROLS', Shield, '#64748b'),
@@ -286,7 +286,7 @@ export const PcMenu: React.FC<{
           <RoseNav tree={tree} activeKey={activeKey} shopOwner={shopOwner} onShop={onWebsite} business={isAdmin || showBusiness || shopOwner} />
           {/* 🔒 Dec 4 2026 11:01 (owner OK): the version card moved inside ROSE › APP UPDATE */}
         </>
-      ) : (
+      ) : false ? ( /* 🔒 Dec 10 2026 (owner): every button lives inside ☰ — closed shows only ☰ and ROSE */
         <nav className="flex flex-col gap-1.5">
           {tree.map((n) => (
             <button key={n.key} type="button" title={n.title} onClick={() => { onToggle(); setPath([n.key]); }} className="rose-bar !w-11 !min-h-[2.75rem] !justify-center !p-0" style={{ ['--c' as string]: n.color }}>
@@ -294,7 +294,7 @@ export const PcMenu: React.FC<{
             </button>
           ))}
         </nav>
-      )}
+      ) : null}
     </aside>
   );
 };
