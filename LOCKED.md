@@ -955,3 +955,8 @@ Each feature lives in its own file, so changing one never breaks another.
 - Dec 10 12:15 orb v2: level flows in every state except ROSE speaking (rms×10), noise floor 0.06, sqrt boost, whole ball grows + trembles (canvas transform).
 - Dec 10 12:35 ROSE Android: any scroll word that arrives as open_app/web_search (স্কুল/স্ক্রল/নিচে যাও) = one real 'scroll down'/'scroll up' via ROSE Access (App.tsx handleConfirmAction); phoneTools.ts rule: never say যাচ্ছি without the call.
 - Dec 10 12:40 pcAdSkip: never clicks visit/site/sponsor/navigation; if the window leaves YouTube after a skip click → Alt+Left. pcRoute: named song plays at once (before the brain). pyhelper.rs (next MSIX): helper stderr → %LOCALAPPDATA%\\com.myrosebd.rose\\pyhelper-err.log.
+
+## 🔒 Dec 10 2026 13:20 — shop admin SEO bar = ONE Google checklist (owner OK, shop_admin_seo_google_checklist_mockup)
+- StorePanel SeoTab: "GOOGLE READY x/11" + bar; every line not done has **Fix ›** (opens design / products / domain / company, or scrolls to the search box). No new bar.
+- New line "Google Business Profile" opens GoogleBusinessBox.tsx (own file): name, category (from the shop type), phone, website, WhatsApp link, area, description with COPY; MAKE 3 PHOTOS (cover 1600×900, logo 800×800, products 1200×900, from the shop's own logo/products, downloaded); OPEN GOOGLE ↗; I'M DONE ✓ → stores.seo.gbp_done. SEO save now merges seo (keeps gbp_done).
+- websiteGuides.ts: ROSE knows the checklist and the Google steps.

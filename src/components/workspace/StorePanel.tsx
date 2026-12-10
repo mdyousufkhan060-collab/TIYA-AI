@@ -1,5 +1,6 @@
 import { ShopPlaces, type Places } from './ShopPlaces'; // Dec 8 2026 (owner OK): owner name, showrooms, online shop
 import { GoogleReportBox } from './GoogleReportBox'; // 🔒 Dec 9 2026: SEO › GOOGLE REPORT
+import { GoogleBusinessBox } from './GoogleBusinessBox'; // 🔒 Dec 10 2026: SEO › Google Business Profile step
 import { WaAutoConfirm } from './WaAutoConfirm';
 import { openOutside } from '../../lib/openOutside';
 import { isPlayApp, PLAY_NO_BUY } from '../../lib/playApp';
@@ -564,7 +565,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
         {tab === 'reviews' && <ReviewsTab store={store} />}
         {tab === 'payments' && <PaymentsTab store={store} onSaved={() => void load()} />}
         {tab === 'print' && <DeliveryTab store={store} part="print" onSaved={() => void load()} />}
-        {tab === 'seo' && <SeoTab store={store} onSaved={() => void load()} />}
+        {tab === 'seo' && <SeoTab store={store} onSaved={() => void load()} onGo={(t) => setTab(t as typeof tab)} />}
         {tab === 'landing' && <React.Suspense fallback={null}><LandingLazy store={store} demo={Boolean((window as unknown as { __roseDemoDb?: unknown }).__roseDemoDb)} /></React.Suspense>}
         {myRole !== 'owner' && !previewRole && <StaffJobs storeId={store.id} owner={false} box={box} input={input} btn={btn} />}
         {tab === 'orders' && <OrdersTab store={store} readOnly={!can('ordersWrite')} canDelete={myRole === 'owner'} />}
@@ -2368,7 +2369,13 @@ const PaymentsTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, o
 );
 
 // ---------------------------------------------------------------- SEO (Google search)
-const SeoTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, onSaved }) => {
+// 🔒 Dec 10 2026 (owner OK, shop_admin_seo_google_checklist_mockup): ONE Google checklist in this bar — every line not yet
+// done has "Fix ›" that opens the bar where it is done; the Google Business Profile step opens right here
+// (GoogleBusinessBox.tsx). No new bar. Same in the demo admin, customers' own admin and the admin inside ROSE.
+const SeoTab: React.FC<{ store: Store; onSaved: () => void; onGo?: (tab: string) => void }> = ({ store, onSaved, onGo }) => {
+  const [gbpOpen, setGbpOpen] = useState(false);
+  const [gbpDone, setGbpDone] = useState(store.seo?.gbp_done === '1');
+  const [pics, setPics] = useState<string[]>([]);
   const [title, setTitle] = useState(store.seo?.title || '');
   const [desc, setDesc] = useState(store.seo?.description || '');
   const [info, setInfo] = useState<{ prods: number; withPic: number; withText: number } | null>(null);
@@ -2377,23 +2384,36 @@ const SeoTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, onSave
     void supabase.from('store_products').select('images,description,active').eq('store_id', store.id).limit(5000).then(({ data }) => {
       const p = ((data as Array<{ images: string[]; description: string; active: boolean }>) || []).filter((x) => x.active);
       setInfo({ prods: p.length, withPic: p.filter((x) => (x.images || []).length > 0).length, withText: p.filter((x) => (x.description || '').length >= 40).length });
+      setPics(p.map((x) => (x.images || [])[0]).filter(Boolean).slice(0, 4));
     });
   }, [store.id]);
-  const checks: Array<[string, boolean]> = [
-    ['Search title written (30–60 letters)', title.trim().length >= 30 && title.trim().length <= 60],
-    ['Search description written (80–160 letters)', desc.trim().length >= 80 && desc.trim().length <= 160],
-    ['Logo uploaded', Boolean(store.logo_url)],
-    ['Banner with a photo', (store.banners || []).some((b) => b.img)],
-    ['At least 5 products', (info?.prods || 0) >= 5],
-    ['Every product has a photo', Boolean(info && info.prods > 0 && info.withPic === info.prods)],
-    ['Every product has a description (40+ letters)', Boolean(info && info.prods > 0 && info.withText === info.prods)],
-    ['Store is published', store.published],
-    ['Own address (shop.myrosebd.com or own domain)', Boolean(store.subdomain_ready || store.domain_ready)],
-    ['Phone and address in COMPANY INFO', Boolean((store.whatsapp || store.phone) && store.address)],
+  const checks: Array<[string, boolean, string]> = [
+    ['Search title written (30–60 letters)', title.trim().length >= 30 && title.trim().length <= 60, 'here'],
+    ['Search description written (80–160 letters)', desc.trim().length >= 80 && desc.trim().length <= 160, 'here'],
+    ['Logo uploaded', Boolean(store.logo_url), 'design'],
+    ['Banner with a photo', (store.banners || []).some((b) => b.img), 'design'],
+    ['At least 5 products', (info?.prods || 0) >= 5, 'products'],
+    [`Every product has a photo${info && info.prods > info.withPic ? ` · ${info.prods - info.withPic} left` : ''}`, Boolean(info && info.prods > 0 && info.withPic === info.prods), 'products'],
+    [`Every product has a description (40+ letters)${info && info.prods > info.withText ? ` · ${info.prods - info.withText} left` : ''}`, Boolean(info && info.prods > 0 && info.withText === info.prods), 'products'],
+    ['Store is published', store.published, 'design'],
+    ['Own address (shop.myrosebd.com or own domain)', Boolean(store.subdomain_ready || store.domain_ready), 'domain'],
+    ['Phone and address in COMPANY INFO', Boolean((store.whatsapp || store.phone) && store.address), 'company'],
+    ['Google Business Profile', gbpDone, 'gbp'],
   ];
+  const markGbp = async (v: boolean) => {
+    setGbpDone(v);
+    await supabase.from('stores').update({ seo: { ...(store.seo || {}), title: title.trim().slice(0, 70), description: desc.trim().slice(0, 180), gbp_done: v ? '1' : '' }, updated_at: new Date().toISOString() }).eq('id', store.id);
+    if (v) setGbpOpen(false);
+    onSaved();
+  };
+  const fix = (to: string) => {
+    if (to === 'gbp') setGbpOpen((o) => !o);
+    else if (to === 'here') document.getElementById('seo-search-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    else onGo?.(to);
+  };
   const score = Math.round((checks.filter((c) => c[1]).length / checks.length) * 100);
   const save = async () => {
-    const { error } = await supabase.from('stores').update({ seo: { title: title.trim().slice(0, 70), description: desc.trim().slice(0, 180) }, updated_at: new Date().toISOString() }).eq('id', store.id);
+    const { error } = await supabase.from('stores').update({ seo: { ...(store.seo || {}), title: title.trim().slice(0, 70), description: desc.trim().slice(0, 180) }, updated_at: new Date().toISOString() }).eq('id', store.id);
     setMsg(error ? error.message : 'Saved. Google reads the new title and description on its next visit.');
     if (!error) onSaved();
   };
@@ -2402,10 +2422,21 @@ const SeoTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, onSave
       {/* 🔒 Dec 9 2026 (owner OK, shop_google_report_mockup): Google's weekly numbers, top of this bar */}
       <GoogleReportBox storeId={store.id} ownDomain={Boolean(store.custom_domain && store.domain_ready)} box={box} />
       <div className={box + ' space-y-2'}>
-        <p className="text-[11px] font-bold tracking-wider text-teal-300">SEO SCORE · {score} / 100</p>
-        {checks.map(([t, ok]) => <p key={t} className={`text-[12px] ${ok ? 'text-emerald-300' : 'text-slate-400'}`}>{ok ? '✓' : '○'} {t}</p>)}
+        <p className="text-[11px] font-bold tracking-wider text-teal-300">GOOGLE READY · {checks.filter((c) => c[1]).length} / {checks.length}</p>
+        <div className="h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${score}%` }} /></div>
+        {checks.map(([t, ok, to]) => (
+          <div key={to + t}>
+            <button type="button" onClick={() => (!ok || to === 'gbp' ? fix(to) : undefined)} className={`flex w-full items-center justify-between gap-2 border-b border-white/[0.06] py-1.5 text-left text-[12px] ${ok ? 'text-emerald-300' : to === 'gbp' ? 'text-amber-200' : 'text-slate-300'}`}>
+              <span>{ok ? '✓' : '○'} {t}</span>
+              {to === 'gbp' ? <span className="shrink-0 text-[11px] font-bold text-pink-400">{gbpOpen ? 'Close ⌃' : 'Open ⌄'}</span> : !ok ? <span className="shrink-0 text-[11px] font-bold text-pink-400">Fix ›</span> : null}
+            </button>
+            {to === 'gbp' && gbpOpen && (
+              <GoogleBusinessBox shop={store} productImgs={pics} done={gbpDone} onDone={(v) => void markGbp(v)} />
+            )}
+          </div>
+        ))}
       </div>
-      <div className={box + ' space-y-2'}>
+      <div id="seo-search-box" className={box + ' space-y-2'}>
         <p className="text-[11px] font-bold tracking-wider text-teal-300">GOOGLE SEARCH</p>
         <label className="block text-[11px] font-bold text-slate-300">Search title · {title.trim().length} letters
           <input className={input + ' mt-1'} value={title} maxLength={70} onChange={(e) => setTitle(e.target.value)} placeholder={`${store.name} · ${store.tagline || 'Online shop in Bangladesh'}`} /></label>
