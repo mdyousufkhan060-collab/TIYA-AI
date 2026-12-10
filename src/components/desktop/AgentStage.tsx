@@ -31,6 +31,15 @@ const ASK: Record<string, string> = {
   'Find problems': 'কোথায় সমস্যা আছে খুঁজে বলো', 'Daily report': 'আজকের রিপোর্ট দাও',
 };
 
+// 🔒 Dec 10 2026 17:09: her way of thinking, shown on her screen (the same steps are in her brain, agentBrains.ts)
+const BRAIN_STEPS: Record<string, string[]> = {
+  rose: ['Understand what he really wants', 'Pick the right teammate', 'Check the real data', 'Tell him the honest result'],
+  mira: ['Read the customer\'s feeling', 'Find the real need', 'Answer from shop facts', 'Close kindly · ask nothing extra'],
+  arin: ['Look at the real orders', 'Spot late · risky orders', 'Courier · stock next step', 'Money needs his YES'],
+  zayan: ['Who watches · what hooks them', 'First 3 seconds hook', 'Caption · title · tags', 'Best time to post'],
+  naira: ['Check facts and numbers', 'Score the work 0-10', 'Find the weak point', 'Report short and true'],
+};
+
 const Gauge: React.FC<{ v: number; label: string; text: string; c: string }> = ({ v, label, text, c }) => {
   const r = 26, len = 2 * Math.PI * r, p = Math.max(0, Math.min(1, v));
   return (
@@ -91,7 +100,9 @@ export const AgentStage: React.FC<{ userId: string; level?: number; onAsk?: (tex
         <span className="absolute -inset-2 rounded-full border-2 border-dashed" style={{ borderColor: a.color, animation: 'st-spin 8s linear infinite' }} />
         <span className="relative text-[10px] font-extrabold tracking-widest text-white">CHAT</span>
       </button>
-      <style>{`@keyframes st-spin{to{transform:rotate(360deg)}} @keyframes st-in{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}} @keyframes st-flash{0%{opacity:0;transform:scale(.2)}25%{opacity:1}100%{opacity:0;transform:scale(2.4)}}`}</style>
+      <style>{`@keyframes st-spin{to{transform:rotate(360deg)}} @keyframes st-in{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}} @keyframes st-orb{to{transform:rotate(360deg)}} @keyframes st-orbr{to{transform:rotate(-360deg)}} @keyframes st-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}} @keyframes st-flash{0%{opacity:0;transform:scale(.2)}25%{opacity:1}100%{opacity:0;transform:scale(2.4)}}`}</style>
+      {/* 🔒 Dec 10 2026 17:09 (owner: "আরো সুন্দর"): her big soft picture behind everything */}
+      <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[120vmin] w-[120vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-cover bg-center opacity-[0.09] blur-[6px]" style={{ backgroundImage: `url(${a.photo})` }} />
       <button type="button" aria-label="Back to the office" onClick={() => setTalkAgent(null)} className="absolute right-4 top-3 z-30 rounded-full border border-white/15 px-2.5 py-0.5 text-[12px] font-bold text-slate-200 hover:bg-white/10">× ROSE</button>
       {intro ? (
         <div className="flex h-full flex-col items-center justify-center" style={{ animation: 'st-in .5s ease-out' }}>
@@ -108,7 +119,7 @@ export const AgentStage: React.FC<{ userId: string; level?: number; onAsk?: (tex
           <p className="mt-4 text-[15px] font-bold text-white/90">{(userName || 'ইউসুফ')}, বলো, আমি এসেছি।</p>
         </div>
       ) : (
-        <div className="grid h-full grid-cols-1 grid-rows-[minmax(0,1fr)_auto] gap-2 overflow-y-auto p-3 pb-28 pt-12 sm:pb-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)] sm:grid-rows-1 sm:p-6 sm:pt-14" style={{ animation: 'st-in .4s ease-out' }}>
+        <div className="flex h-full flex-col gap-3 overflow-y-auto p-3 pb-28 pt-14 sm:grid sm:gap-2 sm:pb-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)] sm:grid-rows-1 sm:p-6 sm:pt-14" style={{ animation: 'st-in .4s ease-out' }}>
           {/* LEFT: only her vitals and skills (PC; hidden on a phone) */}
           <div className="hidden min-h-0 flex-col sm:flex gap-2 rounded-[12px] border p-2.5" style={{ borderColor: `${a.color}44`, background: '#0a1430cc' }}>
             <p className="text-[10px] font-extrabold tracking-[0.16em]" style={{ color: a.color }}>{a.name} · VITALS</p>
@@ -122,23 +133,58 @@ export const AgentStage: React.FC<{ userId: string; level?: number; onAsk?: (tex
             <div className="min-h-0 space-y-1 overflow-y-auto">
               {skills.map((s) => <p key={s} className="truncate rounded-md bg-white/[0.04] px-2 py-1 text-[11px] text-slate-200">• {s}</p>)}
             </div>
-          </div>
-          {/* CENTRE: the big orb */}
-          <div className="order-first flex min-h-0 flex-col items-center justify-center sm:order-none">
-            <div className="relative grid aspect-square w-[min(72%,230px)] place-items-center">
-              <span className="absolute inset-0 rounded-full border-2 border-dashed" style={{ borderColor: `${a.color}aa`, animation: 'st-spin 14s linear infinite' }} />
-              <span className="absolute inset-3 rounded-full border-2" style={{ borderColor: 'transparent', borderTopColor: a.color, borderBottomColor: a.color, animation: 'st-spin 5s linear infinite reverse' }} />
-              <span className="absolute inset-8 rounded-full" style={{ background: `radial-gradient(circle,#ffffff 0%, ${a.color} 26%, ${a.color}22 60%, transparent 72%)`, boxShadow: `0 0 ${50 + lv * 60}px ${a.color}`, transform: `scale(${1 + lv * 0.12})`, transition: 'transform .09s' }} />
-              <img src={a.photo} alt={a.name} className="relative h-[34%] w-[34%] rounded-full border-2 object-cover opacity-90" style={{ borderColor: a.color }} />
+            <p className="mt-1 text-[10px] font-extrabold tracking-[0.16em]" style={{ color: a.color }}>HOW I THINK</p>
+            <div className="space-y-1">
+              {(BRAIN_STEPS[a.id] || []).map((x, i) => (
+                <p key={x} className="flex items-center gap-2 rounded-md bg-white/[0.04] px-2 py-1 text-[11px] text-slate-200">
+                  <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full text-[9px] font-extrabold text-black" style={{ background: a.color }}>{i + 1}</span>{x}
+                </p>
+              ))}
             </div>
-            <p className="mt-2 text-[26px] font-extrabold tracking-[0.3em] text-white" style={{ textShadow: `0 0 16px ${a.color}` }}>{a.name}</p>
-            <p className="text-[10px] font-bold tracking-[0.22em]" style={{ color: a.color }}>● SYSTEM ONLINE · {a.role.toUpperCase()}</p>
+          </div>
+          {/* CENTRE (🔒 Dec 10 2026 17:09, owner: "মাঝখানে বড়, চারপাশে ওদের ছবি"): her big picture in rings, her own small
+              pictures orbit slowly with her work names (tap = ask her), the team below (tap = call that one) */}
+          <div className="order-first flex shrink-0 flex-col items-center justify-center sm:order-none sm:min-h-0">
+            <div className="relative grid aspect-square w-[min(84vw,56vh,520px)] place-items-center sm:w-[min(100%,64vh,540px)]">
+              <span className="absolute inset-[4%] rounded-full border-2 border-dashed" style={{ borderColor: `${a.color}55`, animation: 'st-spin 30s linear infinite' }} />
+              {/* orbit of her small pictures */}
+              <div className="absolute inset-0" style={{ animation: 'st-orb 60s linear infinite' }}>
+                {(MODULES[a.id] || []).map((m, i, arr) => {
+                  const ang = (i / arr.length) * Math.PI * 2 - Math.PI / 2;
+                  return (
+                    <button key={m} type="button" onClick={() => onAsk?.(`${a.nameBn}, ${ASK[m] || m}`)} title={m}
+                      className="absolute flex w-[22%] flex-col items-center" style={{ left: `${50 + Math.cos(ang) * 41}%`, top: `${50 + Math.sin(ang) * 41}%`, transform: 'translate(-50%,-50%)' }}>
+                      <span className="flex flex-col items-center" style={{ animation: 'st-orbr 60s linear infinite' }}>
+                        <img src={a.photo} alt="" className="aspect-square w-[62%] rounded-full border-2 object-cover" style={{ borderColor: a.color, boxShadow: `0 0 16px ${a.color}aa` }} />
+                        <span className="mt-1 whitespace-nowrap rounded-full bg-black/40 px-1.5 text-[9px] font-bold tracking-wide text-slate-100 sm:text-[10px]">{m}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              {/* the big picture */}
+              <span className="absolute inset-[22%] rounded-full" style={{ boxShadow: `0 0 ${50 + lv * 70}px ${a.color}`, transform: `scale(${1 + lv * 0.06})`, transition: 'transform .09s' }} />
+              <span className="absolute inset-[20%] rounded-full border-2" style={{ borderColor: 'transparent', borderTopColor: a.color, borderBottomColor: a.color, animation: 'st-spin 6s linear infinite reverse' }} />
+              <img src={a.photo} alt={a.name} className="relative aspect-square w-[52%] rounded-full border-[3px] object-cover" style={{ borderColor: a.color, transform: `scale(${1 + lv * 0.05})`, transition: 'transform .09s', animation: 'st-float 5s ease-in-out infinite' }} />
+            </div>
+            <p className="mt-1 text-[28px] font-extrabold tracking-[0.3em] text-white sm:text-[32px]" style={{ textShadow: `0 0 16px ${a.color}` }}>{a.name}</p>
+            <p className="text-center text-[10px] font-bold tracking-[0.22em]" style={{ color: a.color }}>● SYSTEM ONLINE · {a.role.toUpperCase()}</p>
             <div className="mt-2 flex h-9 items-end gap-[3px]" aria-hidden>
               {dots.map((h, i) => <i key={i} className="block w-[5px] rounded-full" style={{ height: h, background: a.color, opacity: 0.45 + h / 70 }} />)}
             </div>
+            {/* the team: tap a picture → that one comes */}
+            <div className="mt-2 flex items-center gap-2.5">
+              <span className="text-[9px] font-bold tracking-[0.2em] text-slate-400">TEAM</span>
+              {AGENTS.filter((x) => x.id !== a.id).map((x) => (
+                <button key={x.id} type="button" onClick={() => setTalkAgent(x.id)} title={`${x.name} — ${x.role}`} className="flex flex-col items-center opacity-70 transition hover:opacity-100">
+                  <img src={x.photo} alt={x.name} className="h-10 w-10 rounded-full border object-cover" style={{ borderColor: x.color }} />
+                  <span className="text-[8.5px] font-bold" style={{ color: x.color }}>{x.name}</span>
+                </button>
+              ))}
+            </div>
           </div>
           {/* RIGHT: only her modules and her tasks */}
-          <div className="flex min-h-0 flex-col gap-2 rounded-[12px] border p-2.5" style={{ borderColor: `${a.color}44`, background: '#0a1430cc' }}>
+          <div className="flex shrink-0 flex-col gap-2 rounded-[12px] border p-2.5 sm:min-h-0 sm:shrink" style={{ borderColor: `${a.color}44`, background: '#0a1430cc' }}>
             <p className="text-[10px] font-extrabold tracking-[0.16em]" style={{ color: a.color }}>{a.name} · MODULES</p>
             <div className="space-y-1">
               {(MODULES[a.id] || []).map((m) => (
