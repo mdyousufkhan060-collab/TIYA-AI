@@ -52,6 +52,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { loadProfilesByEmail, loadProfilesById } from '../admin/UserAvatar';
+import { AgentOffice } from './AgentOffice';
 import { AGENTS, AgentTask, agentById } from '../../lib/agents';
 import { ChatMessage, VoiceState } from '../../types/tiya';
 import { TeamLive } from '../team/TeamLive';
@@ -661,58 +662,21 @@ export const DesktopDashboard: React.FC<{
   };
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      {/* banner */}
-      <section className={`${panel} relative flex min-h-[190px] shrink-0 overflow-hidden`}>
-        <img src="/tiya-home.jpg?v=4" alt="ROSE" className="absolute inset-y-0 left-0 h-full w-[46%] object-cover object-[center_28%]" />
-        <span className="pointer-events-none absolute inset-y-0 left-[30%] w-[22%] bg-gradient-to-r from-transparent to-[#081233]" />
-        <p className="absolute bottom-5 left-6 text-[26px] italic leading-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]" style={{ fontFamily: 'cursive' }}>Smarter AI.<br />Better Tomorrow.</p>
-        <div className="relative ml-auto flex w-[50%] flex-col justify-center gap-1.5 p-6">
-          <p className="text-[22px] font-extrabold text-white">Hello, {(userName || 'there').toUpperCase()}! 👋</p>
-          <p className="text-[15px] font-semibold text-slate-100">Welcome back to your AI Dashboard</p>
-          <p className="text-[13px] text-slate-300">Let's make something amazing together.</p>
-          <button type="button" onClick={() => quickGo('chat')} className="mt-3 inline-flex h-11 w-fit items-center gap-2 rounded-full border border-sky-300/60 bg-[#0A1640] px-6 text-sm font-bold text-white shadow-[0_0_24px_-6px_#38bdf8] hover:bg-sky-500/20">
-            <Send className="h-4 w-4" /> Start Chat
-          </button>
+      {/* LOCKED (owner OK, Dec 10 2026): the team office (AgentOffice.tsx) replaces the banner, the 4 numbers and
+          Analytics Overview. Quick Tools stay, as one row under the office. */}
+      <section className="shrink-0">
+        <AgentOffice tasks={tasks} onOpenTeam={onOpenTeam} />
+      </section>
+      <section className={`${panel} shrink-0 p-3`}>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
+          {quick.map(([k, label, icon, grad]) => (
+            <button key={k} type="button" onClick={() => quickGo(k)} className="flex h-11 w-full items-center gap-3 rounded-[10px] border border-sky-400/15 bg-[#0A1430] pr-3 text-left text-[13px] font-semibold text-white hover:border-sky-300/50">
+              <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-l-[10px] bg-gradient-to-br ${grad}`}>{icon}</span>
+              <span className="min-w-0 flex-1 truncate">{label}</span>
+            </button>
+          ))}
         </div>
       </section>
-
-      {/* 4 numbers */}
-      <div className="grid shrink-0 grid-cols-4 gap-3">
-        {stat('Total Chats', String(chatCount), <MessageCircle className="h-6 w-6" />, 'from-blue-600 to-sky-400', '#38bdf8')}
-        {stat('AI Tasks', String(tasks.length), <Zap className="h-6 w-6" />, 'from-violet-600 to-fuchsia-500', '#c084fc')}
-        {stat('Orders', String(ordersTile), <CheckCircle2 className="h-6 w-6" />, 'from-emerald-600 to-green-400', '#34d399')}
-        {stat('Success Rate', `${success}%`, <Star className="h-6 w-6" />, 'from-orange-500 to-amber-400', '#fbbf24')}
-      </div>
-
-      {/* analytics + quick tools */}
-      <div className="grid shrink-0 grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)] gap-3">
-        <section className={`${panel} flex min-h-[290px] flex-col p-4`}>
-          <div className="flex items-center gap-2">
-            <BarChart3 className="h-5 w-5 text-sky-400" />
-            <h3 className="text-[16px] font-bold text-white">Analytics Overview</h3>
-            <select value={range} onChange={(e) => setRange(Number(e.target.value) as 7 | 30)} className="ml-auto h-9 rounded-[10px] border border-sky-400/30 bg-[#0A1430] px-3 text-sm text-white">
-              <option value={7}>Last 7 Days</option>
-              <option value={30}>Last 30 Days</option>
-            </select>
-          </div>
-          <div className="mt-1 flex justify-center gap-5 text-[12px] text-slate-200">
-            {chart.lines.map((l) => <span key={l.name} className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: l.color }} />{l.name}</span>)}
-          </div>
-          <div className="mt-1 min-h-[210px] flex-1"><MultiLine labels={chart.labels} lines={chart.lines} /></div>
-        </section>
-        <section className={`${panel} p-4`}>
-          <h3 className="mb-3 flex items-center gap-2 text-[16px] font-bold text-white"><Wand2 className="h-5 w-5 text-sky-400" /> Quick Tools</h3>
-          <div className="space-y-2">
-            {quick.map(([k, label, icon, grad]) => (
-              <button key={k} type="button" onClick={() => quickGo(k)} className="flex h-11 w-full items-center gap-3 rounded-[10px] border border-sky-400/15 bg-[#0A1430] pr-3 text-left text-[14px] font-semibold text-white hover:border-sky-300/50">
-                <span className={`flex h-11 w-12 shrink-0 items-center justify-center rounded-l-[10px] bg-gradient-to-br ${grad}`}>{icon}</span>
-                <span className="flex-1">{label}</span>
-                <ChevronRight className="h-4 w-4 text-slate-300" />
-              </button>
-            ))}
-          </div>
-        </section>
-      </div>
 
       {/* recent activity + system status */}
       <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-3">

@@ -940,3 +940,9 @@ Each feature lives in its own file, so changing one never breaks another.
 - supabase/functions/wa-shop: sync (store_products → Meta catalog items_batch), products (multi-product message, up to 30, sections by category), saveOrder (WhatsApp cart → wa_orders WAITING; owner confirms). NOT deployed; needs Meta Business verification + WA_TOKEN / WA_PHONE_ID (owner sets) + stores.wa_catalog_id.
 - DB: stores.wa_catalog_id, table wa_orders (RLS: store owner read/update).
 - Admin UI "2.9 WHATSAPP SHOP" mockup shown Dec 10 — build only after owner OK.
+
+## 🔒 Dec 10 2026 11:50 — TEAM OFFICE on the PC dashboard (owner OK on "glass cabins" mockup)
+- `src/components/desktop/AgentOffice.tsx` (own file): canvas office, MIRA · ARIN · ZAYAN · NAIRA each in a glass cabin with desk, PC, chair, plant; TASK ROOM door at the top, "Tasks today" screen + ROSE screen.
+- Driven by real `agent_tasks`: queued/working/checking → the agent stands, walks out of the cabin door, along the corridor into TASK ROOM; not busy any more → walks back and sits. Always faces the way it walks (front/back/left/right), never backwards.
+- Auto layout by width (ResizeObserver): < 620px → 2×2 cabins, ≥ 620px → 4 cabins in one row. Pauses when off screen or hidden.
+- DesktopHub `DesktopDashboard`: the banner, the 4 numbers and Analytics Overview are replaced by the office; Quick Tools became one row under it. Recent Activity, System Status and the team row unchanged.
