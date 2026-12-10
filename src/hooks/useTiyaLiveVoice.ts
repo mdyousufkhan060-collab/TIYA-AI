@@ -1,3 +1,4 @@
+import { voiceNow } from '../lib/agentTalk';
 import { isVoiceMuted } from '../lib/voiceMute';
 import { CaptionPacer } from '../lib/captionPacer';
 import { ECHO_ALL, noteEcho } from '../lib/echoAll';
@@ -426,7 +427,7 @@ export function useTiyaLiveVoice({
           model: primaryModel,
           fallbackModels,
           autoFallback: true,
-          voiceName: settingsRef.current.voiceName,
+          voiceName: voiceNow(settingsRef.current.voiceName), // 🔒 Dec 10 2026: a called agent's own voice (agentTalk.ts)
           language: settingsRef.current.language,
           systemInstruction,
         }),

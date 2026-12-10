@@ -35,7 +35,10 @@ export const AgentArrive: React.FC<{ userId: string }> = ({ userId }) => {
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'agent_tasks', filter: `user_id=eq.${userId}` }, () => void look())
       .subscribe();
     const iv = window.setInterval(() => { if (!document.hidden) void look(); }, 6000); // backup when realtime is off
-    return () => { stop = true; window.clearInterval(iv); void supabase.removeChannel(ch); };
+    // 🔒 Dec 10 2026 (owner): "মিরাকে ডাকো" on the phone → she arrives with light too (agentTalk.ts)
+    const called = (e: Event) => { const id = (e as CustomEvent).detail?.id as string | null; if (id) setShow({ id: `call-${Date.now()}`, agent: id, title: 'আপনার সাথে কথা বলছে' }); };
+    window.addEventListener('rose-agent-stage', called);
+    return () => { stop = true; window.clearInterval(iv); void supabase.removeChannel(ch); window.removeEventListener('rose-agent-stage', called); };
   }, [userId]);
 
   useEffect(() => {

@@ -126,6 +126,7 @@ import { startCareSync } from './lib/smartCare';
 import { PcLiteHome, PcLiteSide, usePcLight, type PcLiteNav } from './components/desktop/PcLite';
 import { PcBizMenu } from './components/desktop/PcBizMenu';
 import { AgentArrive } from './components/AgentArrive';
+import { agentPersona, talkAgent, AGENT_VOICE } from './lib/agentTalk';
 import { DESKTOP_NAV_ITEMS, DesktopDashboard, DesktopNav, DesktopRosePanel, DesktopSideNav, DesktopTab, DesktopTeam, DesktopTopBar } from './components/desktop/DesktopHub';
 import { PcMenu } from './components/desktop/PcMenu';
 import { SiteSyncLine } from './components/workspace/SiteSyncLine';
@@ -716,12 +717,20 @@ export default function App() {
   const fastVoice = (premium.voice || ownGeminiVoice) && !fastBroken && fastVoiceAllowed();
   fastWantedRef.current = fastVoice && premium.voice && !fastNoToken; // token only for Premium; own key connects with the key
   ownKeyFastRef.current = ownGeminiVoice;
+  // 🔒 Dec 10 2026 (owner): a called agent (MIRA, ARIN, ZAYAN, NAIRA) speaks in her own voice and as herself (agentTalk.ts)
+  const [talkId, setTalkId] = useState<string | null>(() => talkAgent());
+  useEffect(() => {
+    const on = (e: Event) => setTalkId(((e as CustomEvent).detail?.id as string | null) || null);
+    window.addEventListener('rose-agent-stage', on);
+    return () => window.removeEventListener('rose-agent-stage', on);
+  }, []);
+  const voiceNameNow = (talkId && AGENT_VOICE[talkId]) || settings.voiceName;
   const premiumVoice = usePremiumVoice({
     language: settings.language,
-    voiceName: settings.voiceName,
+    voiceName: voiceNameNow,
     volume: settings.volume,
     speechSpeed: settings.speechSpeed,
-    buildSystemPrompt: () => buildTiyaSystemPrompt(settings, messages, 'chat', userAge, memories, isOwner),
+    buildSystemPrompt: () => buildTiyaSystemPrompt(settings, messages, 'chat', userAge, memories, isOwner) + agentPersona(),
     yourName: settings.yourName,
     getHistory: () =>
       messages
@@ -793,7 +802,8 @@ export default function App() {
     if (spokenUpToRef.current === last.id) return;
     spokenUpToRef.current = last.id;
     if (getReplyMode() !== 'voice' || last.source === 'voice' || voiceStateRef.current !== 'idle' || !last.text.trim()) return;
-    void speakText(last.text.slice(0, 900), settings.voiceName, undefined, settings.apiKey);
+    void speakText(last.text.slice(0, 900), voiceNameNow, undefined, settings.apiKey);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages, settings.voiceName, settings.apiKey]);
   // LOCKED (Nov 29 10:10 PM, Nov 29 11:45 PM): back from Facebook's permission page → save the Pages on the server, open PAGE INBOX
   const fbDoneRef = useRef(false);
@@ -2956,6 +2966,8 @@ export default function App() {
             <div className="col-start-2 row-start-2 min-h-0">
               {desktopTab === 'dashboard' ? (
                 <DesktopDashboard
+                  level={orbLevel}
+                  onAsk={(t) => void handleSendChat(t)}
                   userId={session.user.id}
                   isAdmin={isAdmin}
                   userName={settings.yourName || profile?.full_name || (session.user.user_metadata as any)?.full_name || ''}

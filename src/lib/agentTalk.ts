@@ -1,0 +1,54 @@
+// 🔒 CALL AN AGENT (owner MD YOUSUF KHAN, Dec 10 2026 16:07: "যখন যারে ডাক দিব সে গোল আকারে বলে আসবে, সে কি কি কাজ করে
+// দুই সাইডে দেখাবে — শুধু তার গুলোই"). "মিরাকে ডাকো" → MIRA comes (PC: big orb stage over the office, AgentStage.tsx;
+// phone: she arrives with light, AgentArrive.tsx) and the text chat answers AS her (her job, her way) until he says
+// "রোজকে ডাকো" / "ফিরে আসো". Own file. Read-only: calling never starts a task by itself.
+import { AGENTS } from './agents';
+
+const KEY = 'rose_talk_agent';
+const NAMES: Array<[string, RegExp]> = [
+  ['mira', /(মিরা|মীরা|মিরার|\bmira\b)/i],
+  ['arin', /(আরিন|আরিফ|\barin\b)/i],
+  ['zayan', /(জায়ান|জায়ান|জাইয়ান|জায়ন|জায়ন|\bzayan\b)/i],
+  ['naira', /(নাইরা|নায়রা|নায়রা|\bnaira\b)/i],
+];
+const CALL = /(কে|কেও)?\s*(ডাকো|ডাক|ডেকে দাও|ডেকে দাও|ডাকেন|পাঠাও|পাঠাও|নিয়ে আসো|আসতে বলো|সামনে আনো|দেখাও|সাথে কথা বলব|সাথে কথা বলতে চাই|\bcall\b|\bopen\b)/i;
+const BACK = /((রোজ|রোজা|\brose\b)(কে)?\s*(ডাকো|ডাক|ফিরে আসো|ফিরে এসো|ফেরাও|আসো))|^(ফিরে আসো|ফিরে এসো|বিদায়|বাই|bye|close)\s*[।!.]?$/i;
+
+export function talkAgent(): string | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY) || 'null') as { id: string; at: number } | null;
+    return v && Date.now() - v.at < 30 * 60 * 1000 ? v.id : null;
+  } catch { return null; }
+}
+
+export function setTalkAgent(id: string | null) {
+  try { if (id) localStorage.setItem(KEY, JSON.stringify({ id, at: Date.now() })); else localStorage.removeItem(KEY); } catch { /* blocked storage */ }
+  window.dispatchEvent(new CustomEvent('rose-agent-stage', { detail: { id } }));
+}
+
+/** "মিরাকে ডাকো" → MIRA comes; "রোজকে ডাকো" → back to ROSE. Returns the line to say, or null (not a call). */
+export function agentCall(message: string): string | null {
+  const m = String(message || '').trim();
+  if (!m || m.length > 60) return null;
+  const now = talkAgent();
+  if (now && BACK.test(m)) { setTalkAgent(null); return 'ROSE ফিরে এসেছে ✅ বলুন, কী করব?'; }
+  if (!CALL.test(m)) return null;
+  const hit = NAMES.find(([, re]) => re.test(m));
+  if (!hit) return null;
+  const a = AGENTS.find((x) => x.id === hit[0]);
+  if (!a) return null;
+  setTalkAgent(a.id);
+  return `${a.name} এসেছে ✅ ${a.nameBn} এখন আপনার সাথে কথা বলবে — ${a.role}। ফিরতে বলুন "রোজকে ডাকো"।`;
+}
+
+/** the chat speaks AS the called agent (added to the system prompt while she is here) */
+export function agentPersona(): string {
+  const id = talkAgent();
+  const a = id ? AGENTS.find((x) => x.id === id) : null;
+  if (!a || a.id === 'rose') return '';
+  return `\n\nNOW SPEAKING: you are ${a.name} (${a.nameBn}), a member of ROSE's team — ${a.role}. ${a.skills} The owner called you to talk directly. Answer as ${a.name} in first person, in Bangla, short and warm, about your own work; for anything outside your work, say ROSE or the right teammate will do it. Never claim you did work you did not do.`;
+}
+
+/** 🔒 Dec 10 2026 (owner: "প্রত্যেকের কন্ঠ আলাদা আলাদা হবে"): each agent's own Gemini voice; ROSE keeps his chosen voice */
+export const AGENT_VOICE: Record<string, string> = { mira: 'Aoede', arin: 'Charon', zayan: 'Puck', naira: 'Kore' };
+export const voiceNow = (fallback: string) => { const id = talkAgent(); return (id && AGENT_VOICE[id]) || fallback; };
