@@ -33,6 +33,7 @@ type Layout = {
 };
 
 const TEAM = AGENTS.filter((a) => a.id !== 'rose');
+const IDLE_WALKS = false; // owner Dec 10 16:13: walking only for real work
 const NAIRA = TEAM.findIndex((a) => a.id === 'naira');
 const HAIR = ['#4B1528', '#2C2C2A', '#2C2C2A', '#412402'];
 const SKIN = '#F0C8A8';
@@ -175,7 +176,8 @@ export const AgentOffice: React.FC<{ tasks: AgentTask[]; onOpenTeam?: () => void
         if (mine && (mine.status === 'queued' || mine.status === 'working')) want = 'room';
         else if (mine && mine.status === 'checking' && i !== NAIRA) want = 'visit';
         // between tasks: a little walk now and then (water corner / a colleague's cabin), then home
-        if (!mine) {
+        // 🔒 Dec 10 2026 16:13 (owner: "অযথা হাঁটাহাঁটি না"): NO idle walks — they move only for real work (IDLE_WALKS off)
+        if (!mine && IDLE_WALKS) {
           if (w.at === 'seat') {
             if (--w.idle > 0) return;
             w.idle = 600 + Math.random() * 900;

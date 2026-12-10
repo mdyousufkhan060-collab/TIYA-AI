@@ -52,3 +52,6 @@ export function agentPersona(): string {
 /** 🔒 Dec 10 2026 (owner: "প্রত্যেকের কন্ঠ আলাদা আলাদা হবে"): each agent's own Gemini voice; ROSE keeps his chosen voice */
 export const AGENT_VOICE: Record<string, string> = { mira: 'Aoede', arin: 'Charon', zayan: 'Puck', naira: 'Kore' };
 export const voiceNow = (fallback: string) => { const id = talkAgent(); return (id && AGENT_VOICE[id]) || fallback; };
+
+/** 🔒 Dec 10 2026 16:13 (owner: "মিরাকে ডাকো" → ROSE asked "কী করাতে হবে?" — no question): what ROSE says */
+export const AGENT_CALL_RULE = `\n\nCALLING A TEAM MEMBER: when he only says to call / bring / send MIRA, ARIN, ZAYAN or NAIRA (e.g. "মিরাকে ডাকো", "জায়ানকে পাঠাও"), say ONLY one short line like "ঠিক আছে, আমি মিরাকে ডেকে দিচ্ছি।" and stop — ask nothing, call no tool; the app brings her on screen and she talks with him herself. When he says "রোজকে ডাকো" / "ফিরে আসো", say only "এই তো আমি ফিরে এসেছি।".`;

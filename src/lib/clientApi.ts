@@ -1,5 +1,6 @@
 import { reportLiveUsage } from './liveToken';
 import { buildRoseGuideTool, promptForLive, promptForTurns, runRoseGuide } from '../utils/roseFiles/guideOnDemand';
+import { agentCall, agentPersona, AGENT_CALL_RULE } from './agentTalk';
 import { needsName, wakeOk, wakeFilter, strayWhileBusy, garbled } from './pcWake';
 import { voiceOnlyOn, isOwner, int16ToPcm, ownerTrustedNow } from './voiceLock';
 /**
@@ -289,7 +290,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
         .map((h: any) => ({ role: h.role === 'assistant' ? 'assistant' : 'user', text: String(h.text || '') }))
         .filter((h: any) => h.text.trim());
       let system = String(body?.systemInstruction || 'You are ROSE, a helpful Bengali-default AI assistant.');
-      system += (await import('./agentTalk')).agentPersona(); // 🔒 Dec 10 2026 (owner): the called agent answers as herself
+      system += AGENT_CALL_RULE + agentPersona(); // 🔒 Dec 10 2026 (owner): the called agent answers as herself
       { const lf = languageAskFile(message); if (lf) system += `\n\n${lf}`; } // Dec 7 2026: which languages ROSE speaks
       // ROSE Brain: a question about an earlier talk → look it up first, then answer from the real notes
       if (RECALL_HINT.test(message)) {
@@ -894,7 +895,9 @@ export class LocalLiveSocket {
       const now = Date.now();
       // Low bar, so soft Bangla words and word starts are never cut (a high bar made ROSE miss
       // what he said and he had to say it 2-3 times). Fans and TV stay below it.
-      let threshold = Math.max(this.gateFloor * 2, 0.006);
+      // 🔒 Dec 10 2026 16:14 (owner: "চিল্লাইয়া বললে শোনে"): in a noisy room the learned floor (up to 0.018 → bar 0.036)
+      // cut his normal voice; the floor now stays ≤ 0.011 (bar ≤ 0.022), so a normal speaking voice always passes
+      let threshold = Math.max(this.gateFloor * 2, 0.005);
       // 🔒 Dec 9 2026 (owner, PC: "আমার কথা কয়বার ভাঙছে, রোজ একটা শব্দ বলে থেমে যায়"): ROSE's own voice from the
       // speaker came back into the mic (garbled words in his chat, and it cut her off). While she is talking, only a
       // clearly louder voice — him talking over her — passes; her echo is sent as silence. ECHO GUARD, LOCKED.
@@ -926,7 +929,7 @@ export class LocalLiveSocket {
         }
       }
       // learn the room's background level only from clearly quiet frames, and never let it climb high
-      if (!herVoice && rms < threshold * 0.7) this.gateFloor = Math.min(0.018, this.gateFloor * 0.96 + rms * 0.04);
+      if (!herVoice && rms < threshold * 0.7) this.gateFloor = Math.min(0.011, this.gateFloor * 0.96 + rms * 0.04);
       if (now < this.gateOpenUntil) return b64;
       let silent = this.silentCache.get(bin.length);
       if (!silent) {
@@ -1030,7 +1033,7 @@ export class LocalLiveSocket {
               responseModalities: ['AUDIO'],
               speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: this.voiceName } } },
             },
-            systemInstruction: { parts: [{ text: promptForLive(systemInstruction) }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts)
+            systemInstruction: { parts: [{ text: promptForLive(systemInstruction) + AGENT_CALL_RULE + agentPersona() }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts); Dec 10: calling a team member
             tools,
             inputAudioTranscription: {},
             outputAudioTranscription: {},
@@ -1115,7 +1118,7 @@ export class LocalLiveSocket {
               // "Extended Thinking" voice model: let it think a little before it talks (same as the server path)
               ...(/thinking/i.test(modelId) ? { thinkingConfig: { thinkingLevel: 'LOW' } } : {}),
             },
-            systemInstruction: { parts: [{ text: promptForLive(systemInstruction) }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts)
+            systemInstruction: { parts: [{ text: promptForLive(systemInstruction) + AGENT_CALL_RULE + agentPersona() }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts); Dec 10: calling a team member
             tools,
             inputAudioTranscription: {},
             outputAudioTranscription: {},
@@ -1567,10 +1570,12 @@ export class LocalLiveSocket {
           }
         }).catch(() => undefined);
       }
-      const inApp = heard && !calledPhone && !calledPc ? inAppSearch(heard) : null;
+      // 🔒 Dec 10 2026 (owner): "মিরাকে ডাকো" by voice → she comes on screen at once, whatever else the turn did
+      const agentCalled = heard ? agentCall(heard) : null;
+      const inApp = heard && !agentCalled && !calledPhone && !calledPc ? inAppSearch(heard) : null;
       if (inApp) {
         this.emit({ type: 'phone_action', action: inApp as any });
-      } else if (heard && !calledPc && !garbled(heard)) { // Dec 9 2026 20:18 (typed test: noise heard as words scrolled the page)
+      } else if (heard && !agentCalled && !calledPc && !garbled(heard)) { // Dec 9 2026 20:18 (typed test: noise heard as words scrolled the page)
         void routePcMessage(heard).then((said) => {
           // Dec 9 2026 17:40 (owner: "ডাবল বলতেছে"): when ROSE already answered this turn with her own action, a job that
           // WORKED is not said a second time (a problem still is)
