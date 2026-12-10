@@ -125,6 +125,7 @@ import { SmartCarePage } from './components/settings/SmartCarePage';
 import { startCareSync } from './lib/smartCare';
 import { PcLiteHome, PcLiteSide, usePcLight, type PcLiteNav } from './components/desktop/PcLite';
 import { PcBizMenu } from './components/desktop/PcBizMenu';
+import { AgentArrive } from './components/AgentArrive';
 import { DESKTOP_NAV_ITEMS, DesktopDashboard, DesktopNav, DesktopRosePanel, DesktopSideNav, DesktopTab, DesktopTeam, DesktopTopBar } from './components/desktop/DesktopHub';
 import { PcMenu } from './components/desktop/PcMenu';
 import { SiteSyncLine } from './components/workspace/SiteSyncLine';
@@ -2825,6 +2826,8 @@ export default function App() {
         onHome={desktopMode ? desktopTab === 'dashboard' : pcLite ? pcLiteHome : activeTab === 'home' && !showAdminScreen && !showMotivationScreen}
         onTap={() => window.dispatchEvent(new Event('rose-go-home'))}
       />}
+      {/* 🔒 Dec 10 2026 (owner): on the phone an agent who gets a job arrives with light (AgentArrive.tsx); the PC shows it in the office */}
+      {!desktopMode && !pcLite && session?.user?.id && <AgentArrive userId={session.user.id} />}
       {/* 🔒 Dec 2 2026 (owner OK): ROSE Windows app asks ALLOW PC CONTROL? once (DesktopAllow.tsx) */}
       <DesktopAllow signedIn={Boolean(session?.user?.id)} />
       {/* 🔒 Dec 2 2026 22:34 (owner OK): SMART CARE on the PC (PcCare.tsx) */}
