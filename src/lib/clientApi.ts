@@ -821,7 +821,9 @@ type LiveSession = RawLiveSession;
  * the 2.5 spare). If a server ever refuses these fields, this device turns them off by itself and connects without them.
  */
 const EXTRAS_KEY = 'rose_live_extras_off';
-const liveExtrasOn = () => { try { return localStorage.getItem(EXTRAS_KEY) !== '1'; } catch { return true; } };
+// 🔒 Dec 10 2026 21:30 (owner: "আমার কথা শুনো না কিছু বলো না … ভয়েসটা বারবার কেন চেঞ্জ"): proactive audio let the model
+// stay silent when unsure (with a TV on: no reply at all) and affective dialog changed her tone — both OFF, voice locked
+const liveExtrasOn = () => false && (() => { try { return localStorage.getItem(EXTRAS_KEY) !== '1'; } catch { return true; } })();
 const liveExtrasOff = () => { try { localStorage.setItem(EXTRAS_KEY, '1'); } catch { /* ignore */ } };
 
 export class LocalLiveSocket {
