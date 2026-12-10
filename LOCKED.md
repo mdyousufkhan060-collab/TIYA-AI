@@ -1004,3 +1004,6 @@ Each feature lives in its own file, so changing one never breaks another.
 ## 🔒 Dec 10 2026 17:25 — barge-in + smart outside the lane
 - clientApi gateNoise: while she talks, his voice passes at echo×1.7 (min 0.022) for ~0.25 s; then she stops at once on this side (interrupted + her rest of the turn dropped until the server's interrupted/turnComplete). Hook clears __roseSpeakUntil on interrupted.
 - laneRule: lanes limit only business work/data; everyday talk, knowledge, advice, feelings → each one answers herself with real thinking.
+
+## 🔒 Dec 10 2026 17:39 — hand-off note + team log (handoffNote.ts)
+- On every speaker swap the new one gets the last 8 lines of the talk (HIM / who spoke) and today's agent_tasks log in her prompt, and continues without asking him to repeat. Free key and Premium alike.

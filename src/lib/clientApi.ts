@@ -1,6 +1,9 @@
 import { getLiveToken, reportLiveUsage } from './liveToken';
 import { HEARING_RULE } from './hearingRule';
+import { talkNote, teamLogToday, type TalkLine } from './handoffNote';
 import { buildRoseGuideTool, promptForLive, promptForTurns, runRoseGuide } from '../utils/roseFiles/guideOnDemand';
+import { AGENTS as TEAM } from './agents';
+const AGENTS_NAME = (id: string) => TEAM.find((x) => x.id === id)?.name || 'ROSE';
 import { agentPersona, agentTop, AGENT_CALL_RULE, buildSwitchSpeakerTool, runSwitchSpeaker, switchLine, talkAgent, voiceNow, workLine } from './agentTalk';
 import { needsName, wakeOk, wakeFilter, strayWhileBusy, garbled } from './pcWake';
 import { voiceOnlyOn, isOwner, int16ToPcm, ownerTrustedNow } from './voiceLock';
@@ -997,6 +1000,8 @@ export class LocalLiveSocket {
    */
   private startArgs: { apiKey: string; models: string[]; baseVoice: string; sys: string; name: string } | null = null;
   private swapWanted = false;
+  private talkLog: TalkLine[] = []; // the last turns, for the hand-off note
+  private speakerName = 'ROSE';
   private swapping = false;
   private modelBusy = false;
   private lastTurnEnd = 0;
@@ -1029,12 +1034,16 @@ export class LocalLiveSocket {
       key = `tok:${t.token}`;
     }
     if (this.closedByClient) { this.swapping = false; return; }
-    await this.connect(key, st.models, voiceNow(st.baseVoice), st.sys);
+    // 🔒 Dec 10 2026 17:39: she comes with the hand-off note + today's team log (handoffNote.ts)
+    const from = this.speakerName;
+    const who = talkAgent() || 'rose';
+    this.speakerName = AGENTS_NAME(who);
+    const extra = [talkNote(this.talkLog, from), await teamLogToday()].filter(Boolean).join('\n\n');
+    await this.connect(key, st.models, voiceNow(st.baseVoice), extra ? `${st.sys}\n\n${extra}` : st.sys);
     this.swapping = false;
     // she says hello by his saved name as soon as she is on the line
     if (this.session && !this.closedByClient) {
       const nm = st.name || 'ইউসুফ';
-      const who = talkAgent();
       const line = who && who !== 'rose' ? `${nm}, বলো, আমি এসেছি।` : `${nm}, এই তো আমি ফিরে এসেছি।`;
       try { this.session.sendRealtimeInput({ text: `[App note, not his words] You have just come on his screen. Say only this one short line now, warmly: "${line}" Then wait for him.` }); } catch { /* ignore */ }
     }
@@ -1585,6 +1594,11 @@ export class LocalLiveSocket {
           if (this.session && !this.closedByClient) { try { this.session.sendRealtimeInput({ text }); } catch { /* ignore */ } }
         })).catch(() => undefined);
       }
+      if (heard || this.turnSaid.trim()) {
+        if (heard) this.talkLog.push({ who: 'HIM', text: heard });
+        if (this.turnSaid.trim() && !this.turnMuted) this.talkLog.push({ who: this.speakerName, text: this.turnSaid.trim() });
+        this.talkLog = this.talkLog.slice(-12);
+      }
       this.turnSaid = '';
       const calledPc = this.turnPc;
       const calledPhone = this.turnPhone;
@@ -1771,6 +1785,7 @@ export class LocalLiveSocket {
           : [primary];
       this.language = String(msg.language || 'Bengali');
       this.startArgs = { apiKey: String(msg.apiKey || '').trim(), models: candidates, baseVoice: String(msg.baseVoice || msg.voiceName || 'Zephyr'), sys: msg.systemInstruction || 'You are ROSE.', name: String(msg.yourName || '') };
+      this.speakerName = AGENTS_NAME(talkAgent() || 'rose');
       this.watchSpeaker();
       void this.connect(String(msg.apiKey || '').trim(), candidates, msg.voiceName || 'Zephyr', msg.systemInstruction || 'You are ROSE.');
     } else if (msg.type === 'motivation_response' && msg.callId && this.session) {
