@@ -1029,3 +1029,6 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## 🔒 Dec 10 2026 18:50 — end_talk tool (quietMode.ts)
 - The AI understands "রেখে দাও / কেটে দাও / পরে কথা বলবো / বাই…" and calls end_talk → QUIET MODE (voice off, only the on-device "রোজ" listener). Waking keeps the one who was talking (talkAgent) — she answers. Other names as wake words need new wake models (tools/wakeword).
+
+## 🔒 Dec 10 2026 18:55 — proactive audio + affective dialog (clientApi liveExtras)
+- Live setup gets proactivity.proactiveAudio (setup level) and generationConfig.enableAffectiveDialog — both verified accepted by Google on Dec 10 (live-probe). If a server refuses them, the device turns them off (localStorage rose_live_extras_off=1) and connects without.

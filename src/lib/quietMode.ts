@@ -22,7 +22,7 @@ export const isQuietOrder = (t: string) => { const s = String(t || '').trim(); r
 export function buildEndTalkTool(): Record<string, unknown> {
   return {
     name: 'end_talk',
-    description: 'He wants to END or pause this voice talk now (any wording: "আচ্ছা রেখে দাও", "কেটে দাও", "ফোন রাখো", "পরে কথা বলবো", "আজ এই পর্যন্ত", "বাই", "চুপ থাকো", "ঘুমাও"). Not for stopping a song / video / PC job. Say one short warm goodbye line (e.g. "ঠিক আছে, দরকার হলে 'রোজ' বলে ডেকো।") and call this; the app turns the voice off and listens only for her name.',
+    description: 'He wants to END or pause this voice talk now (any wording: "আচ্ছা রেখে দাও", "কেটে দাও", "ফোন রাখো", "পরে কথা বলবো", "আজ এই পর্যন্ত", "বাই", "চুপ থাকো", "ঘুমাও"). Not for stopping a song / video / PC job. Say one short warm goodbye line (e.g. "ঠিক আছে, দরকার হলে “রোজ” বলে ডেকো।") and call this; the app turns the voice off and listens only for her name.',
     parameters: { type: 'OBJECT', properties: {}, required: [] },
   };
 }

@@ -811,6 +811,16 @@ function openRawLive(
 
 type LiveSession = RawLiveSession;
 
+/**
+ * 🔒 Dec 10 2026 18:55 (owner OK, research item 1): PROACTIVE AUDIO + AFFECTIVE DIALOG on the live voice. Proactive audio
+ * lets the model itself stay silent when the sound is not meant for her (TV, people talking to each other); affective
+ * dialog lets her hear his mood in his voice. Checked on Google's server on Dec 10 (setup accepted by gemini-3.8-live and
+ * the 2.5 spare). If a server ever refuses these fields, this device turns them off by itself and connects without them.
+ */
+const EXTRAS_KEY = 'rose_live_extras_off';
+const liveExtrasOn = () => { try { return localStorage.getItem(EXTRAS_KEY) !== '1'; } catch { return true; } };
+const liveExtrasOff = () => { try { localStorage.setItem(EXTRAS_KEY, '1'); } catch { /* ignore */ } };
+
 export class LocalLiveSocket {
   readyState = 0; // CONNECTING
   onopen: ((ev: Event) => void) | null = null;
@@ -1137,7 +1147,9 @@ export class LocalLiveSocket {
             generationConfig: {
               responseModalities: ['AUDIO'],
               speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: this.voiceName } } },
+              ...(liveExtrasOn() ? { enableAffectiveDialog: true } : {}), // 🔒 Dec 10 2026: hears his feeling in his voice
             },
+            ...(liveExtrasOn() ? { proactivity: { proactiveAudio: true } } : {}), // 🔒 Dec 10 2026: TV / other people → no reply
             systemInstruction: { parts: [{ text: agentTop() + promptForLive(systemInstruction) + AGENT_CALL_RULE + HEARING_RULE + LEARN_RULE + agentPersona() }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts); Dec 10: calling a team member
             tools,
             inputAudioTranscription: {},
@@ -1176,7 +1188,8 @@ export class LocalLiveSocket {
         this.session = session;
         this.emit({ type: 'ready', model: `${modelId} (fast)` });
         return;
-      } catch {
+      } catch (err) {
+        if (/Unknown name|Cannot find field|proactiv|affective/i.test(errMsg(err))) liveExtrasOff(); // next try goes without them
         /* next way */
       }
     }
@@ -1223,7 +1236,9 @@ export class LocalLiveSocket {
               speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: this.voiceName } } },
               // "Extended Thinking" voice model: let it think a little before it talks (same as the server path)
               ...(/thinking/i.test(modelId) ? { thinkingConfig: { thinkingLevel: 'LOW' } } : {}),
+              ...(liveExtrasOn() ? { enableAffectiveDialog: true } : {}), // 🔒 Dec 10 2026: hears his feeling in his voice
             },
+            ...(liveExtrasOn() ? { proactivity: { proactiveAudio: true } } : {}), // 🔒 Dec 10 2026: TV / other people → no reply
             systemInstruction: { parts: [{ text: agentTop() + promptForLive(systemInstruction) + AGENT_CALL_RULE + HEARING_RULE + LEARN_RULE + agentPersona() }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts); Dec 10: calling a team member
             tools,
             inputAudioTranscription: {},
@@ -1262,6 +1277,7 @@ export class LocalLiveSocket {
         this.emit({ type: 'ready', model: modelId });
         return;
       } catch (err) {
+        if (/Unknown name|Cannot find field|proactiv|affective/i.test(errMsg(err))) liveExtrasOff();
         const c = classifyGeminiError(errMsg(err));
         if (c.label === 'Invalid API key') {
           badKey = true;
