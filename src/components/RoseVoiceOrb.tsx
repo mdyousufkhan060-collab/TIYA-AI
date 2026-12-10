@@ -46,6 +46,7 @@ export const RoseVoiceOrb: React.FC<{
       return { x: s * Math.cos(t) * r, y: u * r, z: s * Math.sin(t) * r, w: 0.6 + Math.random() * 1.2 };
     });
     let a = 0;
+    let sm = 0;
     let raf = 0;
     let t0 = performance.now();
     const draw = (now: number) => {
@@ -53,10 +54,13 @@ export const RoseVoiceOrb: React.FC<{
       t0 = now;
       const st = live.current.state;
       const lv = Math.max(0, Math.min(1, live.current.level || 0));
-      const speed = st === 'thinking' ? 2.2 : st === 'speaking' ? 1.2 : st === 'listening' ? 0.9 : st === 'connecting' ? 1.6 : 0.35;
+      const speed = st === 'thinking' ? 2.2 : st === 'speaking' ? 1.2 : st === 'listening' ? 0.9 + sm * 2.4 : st === 'connecting' ? 1.6 : 0.35;
       a += dt * speed;
       // Dec 5 2026 (owner): the ball jumps only with HIS voice; while ROSE talks it just turns softly
-      const beat = st === 'listening' ? Math.min(0.32, lv * 0.34) : st === 'speaking' ? 0.015 * Math.sin(now / 600) : 0.03 * Math.sin(now / 900);
+      // Dec 10 2026 (owner): shake MORE while he talks, so he can see ROSE is hearing him
+      sm += ((st === 'listening' ? lv : 0) - sm) * (lv > sm ? 0.6 : 0.18);
+      const beat = st === 'listening' ? Math.min(0.42, sm * 0.55) + 0.02 * Math.sin(now / 500) : st === 'speaking' ? 0.015 * Math.sin(now / 600) : 0.03 * Math.sin(now / 900);
+      const shake = st === 'listening' ? sm * 0.16 : 0;
       const R = (S / 2) * (0.82 + beat);
       g.clearRect(0, 0, S, S);
       const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(a * 0.6), sb = Math.sin(a * 0.6);
@@ -70,7 +74,8 @@ export const RoseVoiceOrb: React.FC<{
         g.globalAlpha = 0.25 + depth * 0.75;
         g.fillStyle = st === 'error' ? '#fda4af' : depth > 0.7 ? '#cffafe' : '#22d3ee';
         const d = p.w * (0.6 + depth * 0.8);
-        g.fillRect(S / 2 + x * R - d / 2, S / 2 + y * R - d / 2, d, d);
+        const jx = shake ? (Math.random() - 0.5) * shake : 0, jy = shake ? (Math.random() - 0.5) * shake : 0;
+        g.fillRect(S / 2 + (x + jx) * R - d / 2, S / 2 + (y + jy) * R - d / 2, d * (1 + sm * 0.5), d * (1 + sm * 0.5));
       }
       g.globalAlpha = 1;
       raf = requestAnimationFrame(draw);

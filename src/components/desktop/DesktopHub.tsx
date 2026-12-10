@@ -774,7 +774,9 @@ export const DesktopRosePanel: React.FC<{
   userName?: string;
   apiKey?: string;
   voiceName?: string;
-}> = ({ messages, isSending, voiceState, onSend, onVoice, onToWriter, onClear, userAvatar, userName, apiKey, voiceName }) => {
+  /** Dec 10 2026 (owner): his mic level, so the orb shakes while he talks on PC too */
+  level?: number;
+}> = ({ messages, isSending, voiceState, onSend, onVoice, onToWriter, onClear, userAvatar, userName, apiKey, voiceName, level }) => {
   const [reportOpen, setReportOpen] = useState(false);
   const [text, setText] = useState('');
   const listRef = useRef<HTMLDivElement | null>(null);
@@ -896,7 +898,7 @@ export const DesktopRosePanel: React.FC<{
 
       {/* Dec 4 2026 (owner OK, LOCKED): the gold voice orb on ROSE's picture; the words rise above it */}
       <div className="relative flex shrink-0 justify-center pb-2 pt-1">
-        <RoseVoiceOrb state={voiceState} onClick={onVoice} size={104} muted={isVoiceMuted()} />
+        <RoseVoiceOrb state={voiceState} onClick={onVoice} size={104} level={level} muted={isVoiceMuted()} />
       </div>
       <ReportSheet open={reportOpen} onClose={() => setReportOpen(false)} page="pc-chat" />
       <div className="relative flex shrink-0 gap-2 border-t border-white/[0.08] p-3 backdrop-blur-sm">

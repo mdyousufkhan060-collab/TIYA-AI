@@ -7,6 +7,10 @@ import { AGENTS, AgentId, AgentTask, agentById, runAgentTask } from '../../lib/a
  * LOCKED (owner, Nov 29 2026 9:15 PM): TEAM LIVE — the approved design (PC: 4 cards · 5-column board · ROSE SAYS ·
  * CONNECTIONS; phone: 4 cards · NEEDS YOU with YES / NO · ROSE SAYS). The team works on the server (rose-team); this
  * page only shows it live (agent_tasks + team_log, realtime) and lets him give a job. Its own file.
+ * Dec 10 2026 (owner OK on the redesign mockup): the PC board's 5 narrow columns are replaced by ONE task list —
+ * each job shows its steps (Queued → Working → NAIRA check → Done), the full text, View result and Copy, with
+ * All / Running / Needs you / Done filters. The give-job bar sits on top. Agent cards: 2×2 on a small window,
+ * 4 in a row on a big one. ROSE SAYS + CONNECTIONS on the right (below on a small window). LOCKED again.
  */
 type Log = { id: number; from_who: string; to_who: string; text: string; created_at: string };
 
@@ -38,6 +42,8 @@ export const TeamLive: React.FC<{ userId: string; compact?: boolean }> = ({ user
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
+  const [filter, setFilter] = useState<'all' | 'run' | 'you' | 'done'>('all');
+  const [copied, setCopied] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const [{ data: t }, { data: l }] = await Promise.all([
@@ -111,7 +117,7 @@ export const TeamLive: React.FC<{ userId: string; compact?: boolean }> = ({ user
   };
 
   const agentCards = (
-    <div className={`grid gap-3 ${compact ? 'grid-cols-2' : 'grid-cols-4'}`}>
+    <div className={`grid gap-3 ${compact ? 'grid-cols-2' : 'grid-cols-2 xl:grid-cols-4'}`}>
       {cards.map(({ a, cur, today }) => (
         <div key={a.id} className={`${panel} ${compact ? 'p-3' : 'p-4'}`}>
           <div className="flex items-center gap-2.5">
@@ -188,52 +194,88 @@ export const TeamLive: React.FC<{ userId: string; compact?: boolean }> = ({ user
         {agentCards}
         {needsBox}
         {giveRow}
+        {taskList}
         {roseSays}
-        <p className="text-center text-[11px] text-slate-500">DONE today {doneToday.length} · open on PC for the full board</p>
       </div>
     );
 
-  const colBox = (title: string, color: string, list: AgentTask[], extra?: React.ReactNode) => (
-    <div className={`${panel} min-h-[220px] p-2.5`}>
-      <p className="mb-2 flex justify-between text-[11px] font-black tracking-[0.12em]" style={{ color }}>{title} <span>{list.length}</span></p>
-      {extra}
-      {list.slice(0, 8).map(card)}
+  const STEPS: Array<[string, AgentTask['status'][]]> = [['Queued', ['queued']], ['Working', ['working']], ['NAIRA check', ['checking']], ['Done', ['done']]];
+  const stepOf = (t: AgentTask) => (t.status === 'done' ? 3 : t.status === 'checking' ? 2 : t.status === 'working' ? 1 : 0);
+  const running = tasks.filter((t) => ['queued', 'working', 'checking'].includes(t.status));
+  const doneList = doneToday.length ? doneToday : col(['done']).slice(0, 12);
+  const shown = filter === 'run' ? running : filter === 'you' ? needs : filter === 'done' ? doneList : tasks.slice(0, 20);
+  const copy = (t: AgentTask) => {
+    void navigator.clipboard?.writeText(t.result || t.title).then(() => { setCopied(t.id); window.setTimeout(() => setCopied(null), 1500); });
+  };
+  const taskRow = (t: AgentTask) => {
+    const a = agentById(t.agent);
+    const bad = t.status === 'failed' || t.status === 'needs_you';
+    const at = stepOf(t);
+    return (
+      <div key={t.id} className="rounded-[12px] border border-[#20316a] bg-[#0b1a47] p-3 text-[12.5px] text-slate-100">
+        <div className="flex items-center gap-2">
+          <b className="text-[12px] font-black" style={{ color: a.color }}>{a.name}{t.task_no ? ` · #${a.name[0]}${t.task_no}` : ''}</b>
+          {t.status === 'done' && <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[10.5px] font-extrabold text-emerald-300">DONE{t.check_score ? ` · NAIRA ${t.check_score}/10` : ''}</span>}
+          {bad && <Badge s={t.status} />}
+          {from(t.source) && <span className="rounded bg-pink-500/15 px-1.5 py-px text-[9.5px] font-bold text-pink-300">{from(t.source)}</span>}
+          <span className="ml-auto shrink-0 text-[10.5px] text-slate-400">{time(t.updated_at || t.created_at)}</span>
+        </div>
+        <p className="mt-1.5 leading-snug">{t.title}</p>
+        {!bad && t.status !== 'done' && (
+          <div className="mt-2.5 flex items-center gap-1 text-[10.5px] font-bold">
+            {STEPS.map(([label], k) => (
+              <React.Fragment key={label}>
+                {k > 0 && <span className={`h-[2px] min-w-[10px] flex-1 rounded ${k <= at ? 'bg-emerald-500' : 'bg-slate-700'}`} />}
+                <span className={`shrink-0 rounded-full px-2 py-0.5 ${k < at ? 'bg-emerald-500/20 text-emerald-300' : k === at ? 'bg-violet-500/25 text-violet-200' : 'border border-slate-700 text-slate-500'}`}>
+                  {k < at ? '✓ ' : k === at ? '● ' : ''}{label}
+                </span>
+              </React.Fragment>
+            ))}
+          </div>
+        )}
+        {bad && <p className="mt-1 line-clamp-2 text-[11px] font-bold text-rose-300">{t.status === 'failed' ? String(t.result || 'FAILED') : 'waiting for your YES'}</p>}
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {t.result && t.status !== 'failed' && (
+            <button type="button" onClick={() => setOpen(open === t.id ? null : t.id)} className="rounded-lg border border-[#2c3d73] px-3 py-1 text-[11px] font-bold text-slate-200 hover:border-sky-400/60">{open === t.id ? 'Hide result' : 'View result'}</button>
+          )}
+          {t.result && t.status !== 'failed' && (
+            <button type="button" onClick={() => copy(t)} className="rounded-lg border border-[#2c3d73] px-3 py-1 text-[11px] font-bold text-slate-200 hover:border-sky-400/60">{copied === t.id ? 'Copied' : 'Copy'}</button>
+          )}
+          {t.status === 'failed' && <button type="button" onClick={() => void retry(t)} className="rounded-lg bg-sky-500 px-3 py-1 text-[11px] font-black text-white">TRY AGAIN</button>}
+          {t.status === 'needs_you' && (
+            <>
+              <button type="button" onClick={() => void answer(t, true)} className="rounded-lg bg-emerald-400 px-4 py-1 text-[11px] font-black text-emerald-950">YES</button>
+              <button type="button" onClick={() => void answer(t, false)} className="rounded-lg bg-[#1b2a5c] px-4 py-1 text-[11px] font-black text-white">NO</button>
+            </>
+          )}
+        </div>
+        {open === t.id && t.result && <p className="mt-2 whitespace-pre-wrap border-t border-[#20316a] pt-2 text-[12px] leading-relaxed text-slate-300">{t.result}</p>}
+      </div>
+    );
+  };
+  const chips: Array<['all' | 'run' | 'you' | 'done', string, number]> = [['all', 'All', tasks.length], ['run', 'Running', running.length], ['you', 'Needs you', needs.length], ['done', 'Done', doneList.length]];
+  const taskList = (
+    <div className={`${panel} p-3`}>
+      <div className="mb-2.5 flex flex-wrap gap-1.5">
+        {chips.map(([k, label, n]) => (
+          <button key={k} type="button" onClick={() => setFilter(k)} className={`rounded-full px-3 py-1 text-[11.5px] font-bold ${filter === k ? 'bg-sky-500 text-white' : 'border border-[#2c3d73] text-slate-300 hover:border-sky-400/60'}`}>
+            {label} {n}
+          </button>
+        ))}
+      </div>
+      <div className="space-y-2">
+        {shown.length === 0 ? <p className="py-6 text-center text-[12px] text-slate-500">Nothing here. Give a job above.</p> : shown.map(taskRow)}
+      </div>
     </div>
   );
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto p-1 text-white [scrollbar-width:none]">
       <p className="flex items-center justify-between text-[15px] font-extrabold tracking-[0.1em] text-sky-400">TEAM LIVE <span className="rounded-full border border-emerald-400/40 bg-emerald-400/10 px-3 py-1 text-[11px] text-emerald-300">● ROSE SERVER · phone free</span></p>
+      {giveRow}
       {agentCards}
-      <div className="grid grid-cols-[minmax(0,1fr)_330px] gap-3">
-        <div className="space-y-3">
-          <div className="grid grid-cols-5 gap-2.5">
-            {colBox('QUEUED', '#60a5fa', col(['queued']))}
-            {colBox('WORKING', '#fbbf24', col(['working']))}
-            {colBox('NAIRA CHECK', '#a78bfa', col(['checking']))}
-            {colBox('DONE', '#34d399', doneToday.length ? doneToday : col(['done']).slice(0, 8))}
-            <div className={`${panel} min-h-[220px] p-2.5`}>
-              <p className="mb-2 flex justify-between text-[11px] font-black tracking-[0.12em] text-rose-300">NEEDS YOU <span>{needs.length}</span></p>
-              {needs.slice(0, 6).map((t) => (
-                <div key={t.id} className="mb-2 rounded-[10px] border border-[#20316a] bg-[#0b1a47] p-2.5 text-[12px]">
-                  <p className="line-clamp-2">{t.title}</p>
-                  <p className="mt-1 line-clamp-2 text-[10.5px] font-bold text-rose-300">{agentById(t.agent).name} · {t.status === 'failed' ? String(t.result || 'FAILED') : 'waiting for your YES'}</p>
-                  <div className="mt-2 flex gap-1.5">
-                    {t.status === 'failed' ? (
-                      <button type="button" onClick={() => void retry(t)} className="flex-1 rounded-md bg-sky-500 py-1.5 text-[11px] font-black">TRY AGAIN</button>
-                    ) : (
-                      <>
-                        <button type="button" onClick={() => void answer(t, true)} className="flex-1 rounded-md bg-emerald-400 py-1.5 text-[11px] font-black text-emerald-950">YES</button>
-                        <button type="button" onClick={() => void answer(t, false)} className="flex-1 rounded-md bg-[#1b2a5c] py-1.5 text-[11px] font-black">NO</button>
-                      </>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-          {giveRow}
-        </div>
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_320px]">
+        {taskList}
         <div className="space-y-3">
           {roseSays}
           <div className={`${panel} p-4`}>

@@ -68,7 +68,7 @@ def _skip_ads(page, wait: float = 0) -> None:
             return
         if time.monotonic() > end:
             return
-        time.sleep(0.5)
+        time.sleep(0.3)
 
 
 def _playing(page, secs: float = 8) -> dict | None:
@@ -88,7 +88,7 @@ def _playing(page, secs: float = 8) -> dict | None:
             except Exception:
                 pass
         last = st
-        time.sleep(0.7)
+        time.sleep(0.35)  # Dec 10 2026: check twice as often, the song is reported playing sooner
     return None
 
 

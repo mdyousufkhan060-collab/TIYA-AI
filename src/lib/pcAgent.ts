@@ -175,12 +175,36 @@ function ytQueryRaw(task: string): string {
     .replace(/(টা|টি)?\s*(চালাও|চালাও|চালিয়ে দাও|চালিয়ে দাও|চালু করো|চালু কর|প্লে করো|প্লে কর|play|শোনাও|লাগাও|দাও|খোলো|খোল|ছাড়ো|ছাড়)\s*$/i, ' ')
     .replace(/\s+/g, ' ').trim();
 }
+// 🔒 Dec 10 2026 (owner: "গান ছাড়তে বললে আরো স্পিডে"): a song found once is remembered on this PC for 14 days,
+// so the same ask skips the YouTube lookup (about 1–2 s) and goes straight to playing
+const YT_CACHE = 'rose_yt_cache_v1';
+const ytKey = (q: string) => q.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+function ytCacheGet(q: string): string | null {
+  try {
+    const m = JSON.parse(localStorage.getItem(YT_CACHE) || '{}') as Record<string, [string, number]>;
+    const hit = m[ytKey(q)];
+    return hit && Date.now() - hit[1] < 14 * 864e5 ? hit[0] : null;
+  } catch { return null; }
+}
+function ytCachePut(q: string, id: string) {
+  try {
+    const m = JSON.parse(localStorage.getItem(YT_CACHE) || '{}') as Record<string, [string, number]>;
+    m[ytKey(q)] = [id, Date.now()];
+    const keys = Object.keys(m);
+    if (keys.length > 200) keys.sort((a, b) => m[a][1] - m[b][1]).slice(0, keys.length - 200).forEach((k) => delete m[k]);
+    localStorage.setItem(YT_CACHE, JSON.stringify(m));
+  } catch { /* storage full or blocked: just skip the cache */ }
+}
 export async function ytVideo(q: string): Promise<string | null> {
+  const cached = ytCacheGet(q);
+  if (cached) return cached;
   try {
     const call = supabase.functions.invoke('rose-yt', { body: { query: q } });
     const t = new Promise<null>((r) => setTimeout(() => r(null), 6000));
     const res = (await Promise.race([call, t])) as { data?: { videoId?: string | null } } | null;
-    return res?.data?.videoId || null;
+    const id = res?.data?.videoId || null;
+    if (id) ytCachePut(q, id);
+    return id;
   } catch { return null; }
 }
 /** Dec 6 2026 10:10: opens a link in Chrome on his PC (ROSE's chat path for YouTube used window.open → Edge) */

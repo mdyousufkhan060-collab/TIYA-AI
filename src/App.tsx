@@ -3434,6 +3434,7 @@ export default function App() {
             messages={messages}
             isSending={isSendingChat}
             voiceState={voiceState}
+            level={orbLevel}
             onSend={(t) => void handleSendChat(t)}
             onVoice={toggleVoice}
             onClear={handleClearAllChats}

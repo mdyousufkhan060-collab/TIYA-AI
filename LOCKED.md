@@ -946,3 +946,9 @@ Each feature lives in its own file, so changing one never breaks another.
 - Driven by real `agent_tasks`: queued/working/checking → the agent stands, walks out of the cabin door, along the corridor into TASK ROOM; not busy any more → walks back and sits. Always faces the way it walks (front/back/left/right), never backwards.
 - Auto layout by width (ResizeObserver): < 620px → 2×2 cabins, ≥ 620px → 4 cabins in one row. Pauses when off screen or hidden.
 - DesktopHub `DesktopDashboard`: the banner, the 4 numbers and Analytics Overview are replaced by the office; Quick Tools became one row under it. Recent Activity, System Status and the team row unchanged.
+
+## 🔒 Dec 10 2026 12:30 — office v2, TEAM LIVE redesign, orb, speed (owner asks 11:52)
+- AgentOffice.tsx v2: no name plates on the glass (name small in the cabin's top strip); each agent sits FACING HER CABIN DOOR with a visitor chair across the desk; monitor faces her (we see the screen). `checking` → the agent walks into NAIRA's cabin and sits in her visitor chair while NAIRA checks, then walks home.
+- TeamLive.tsx: give-job bar on top; agent cards 2×2 / 4 in a row; ONE task list with steps (Queued → Working → NAIRA check → Done), View result, Copy, TRY AGAIN / YES / NO, filters All / Running / Needs you / Done; ROSE SAYS + CONNECTIONS right (below on a small window). Phone (compact) also gets the task list.
+- RoseVoiceOrb: PC orb now gets his mic level (DesktopRosePanel `level`); listening = bigger beat + shake + faster turn with his voice.
+- Speed: Live voice silenceDurationMs 800 → 650 (END_SENSITIVITY_LOW kept; if sentences split again → 750). ytVideo remembers found songs 14 days (localStorage `rose_yt_cache_v1`). Helper browser.py polls faster (ships with the next MSIX).

@@ -1041,7 +1041,9 @@ export class LocalLiveSocket {
                 // every small Bangla pause → a reply per piece. 0.8 s + LOW keeps one sentence one turn (LOCKED)
                 endOfSpeechSensitivity: 'END_SENSITIVITY_LOW',
                 prefixPaddingMs: 200,
-                silenceDurationMs: 800,
+                // Dec 10 2026 (owner: "জবাবটা একটু দেরিতে আসে"): 800 → 650 ms; LOW end-sensitivity stays, so a small
+                // Bangla pause still does not split one sentence into two turns. If splitting comes back → 750.
+                silenceDurationMs: 650,
               },
             },
           },
@@ -1124,7 +1126,9 @@ export class LocalLiveSocket {
                 // Dec 6 2026 (owner: his sentence came in 2-3 pieces and ROSE answered each): one sentence = one turn (LOCKED)
                 endOfSpeechSensitivity: 'END_SENSITIVITY_LOW',
                 prefixPaddingMs: 200,
-                silenceDurationMs: 800,
+                // Dec 10 2026 (owner: "জবাবটা একটু দেরিতে আসে"): 800 → 650 ms; LOW end-sensitivity stays, so a small
+                // Bangla pause still does not split one sentence into two turns. If splitting comes back → 750.
+                silenceDurationMs: 650,
               },
             },
           },
