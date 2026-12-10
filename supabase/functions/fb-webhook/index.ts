@@ -13,6 +13,7 @@ import { roseMail } from "../_shared/roseMail.ts";
 import { salesTalk } from "../_shared/salesTalk.ts"; // Dec 8 2026 (owner): talk like a caring human salesperson
 import { managerLine, placesLine } from "../_shared/shopManager.ts"; // Dec 8 2026 (owner): owner-name question -> manager's name
 import { NO_REPEAT, noRepeat } from "../_shared/noRepeat.ts"; // Dec 8 2026 (owner): no line twice in one chat
+import { isOwnerPsid, ownerFacts, OWNER_TALK, tryLinkOwner } from "../_shared/ownerTalk.ts"; // 🔒 Dec 10 2026 (owner): the shop owner himself on Messenger
 
 const G = "https://graph.facebook.com/v25.0";
 const GEMINI = "https://generativelanguage.googleapis.com/v1beta";
@@ -276,6 +277,17 @@ async function onMessage(page: any, ev: any) {
   if (prof?.name) who = String(prof.name);
   if (!biz) {
     await db.from("notifications").insert({ user_id: page.user_id, title: `ROSE · ${page.name}: Messenger`, body: `${who}: ${text.slice(0, 200)} · আগে WORKSPACE › Business Profile পূরণ করুন, তাহলে মিরা উত্তর দেবে।` });
+    return;
+  }
+  // 🔒 Dec 10 2026 (owner): the SHOP OWNER himself — linked once with his ROSE SUPPORT code (RS-…) → boss talk, his numbers
+  const pid = String(page.page_id);
+  const linked = await tryLinkOwner(db, page.user_id, pid, psid, text);
+  if (linked) { await sendDm(page, psid, linked); return; }
+  if (text && await isOwnerPsid(db, page.user_id, pid, psid)) {
+    await loadKeys();
+    const facts = await ownerFacts(db, page.user_id, biz.id);
+    const ans = await ask(null, `${OWNER_TALK}\nFACTS (now):\n${facts}`, `OWNER WROTE: ${text}`);
+    await sendDm(page, psid, String(ans || "এখন উত্তর বানাতে পারছি না — ROSE অ্যাপে দেখুন।").slice(0, 1900));
     return;
   }
   const { data: msg, error } = await db.from("business_messages").insert({
