@@ -932,3 +932,6 @@ Each feature lives in its own file, so changing one never breaks another.
 ## 🔒 Dec 9 2026 23:10 — helper 1.1.0 powers (owner: "আরো শক্তিশালী, সব একসাথে")
 - pyhelper: system.top/disks/network/defender, media.py (Windows media controls, any player), windows.py (focus/min/max/restore; close needs YES), docs.py (read PDF/DOCX/XLSX/CSV/TXT, read only, macros refused), browser.web_read, main.health. CI fails if any part can't load on Windows.
 - pcBrain skills: pc_info, media_any, volume, window, read_file, web_read → pcPy.pyCall; an older ROSE.exe gets an honest "needs 1.8.0" line.
+
+## 🔒 Dec 10 2026 08:40 — web side of helper 1.2.0
+- pcBrain skill "screen" (read / shot). pcPy.isPyYesJob/runPyYes: tidy Downloads + print through pc_task with confirmed (YES flow).

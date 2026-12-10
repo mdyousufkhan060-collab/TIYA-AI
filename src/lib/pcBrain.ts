@@ -31,6 +31,7 @@ media_any {action}: ANY player on the PC (Spotify, VLC, a browser…), not only 
 volume {action, level}: computer sound. action = up | down | mute | unmute | get | set (level 0-100).
 window {action, name}: an open app's window. action = focus (bring to front) | min | max | restore (never close — closing is his own job). name = a word from its title (e.g. "word", "excel", "chrome").
 read_file {name}: read one of HIS documents (PDF, Word, Excel, CSV, TXT) and answer from it. name = words of the file name he said.
+screen {action}: action = read (read the words on his screen now and answer from them, e.g. "স্ক্রিনে কী লেখা", "এটা পড়ে শোনাও") | shot (save a picture of the screen, "স্ক্রিনশট নাও").
 web_read {url}: read one web page (full https url) and answer from it.
 agent {task}: any other job on the computer (apps, files, typing, Facebook, Gmail, Word…) — task = his words, cleaned.
 chat: not a computer job (a question, talk, advice) — ROSE just answers.`;
@@ -144,8 +145,15 @@ async function doSkill(pick: BrainPick): Promise<string | null> {
       return 'Chrome-এ খুলেছি ✅'; // a site's title rarely has its address, so only the open itself is checked here
     }
     // 🔒 Dec 9 2026 23:05 (owner: "আরো শক্তিশালী"): jobs of the sealed Python helper (pcPy.ts; older ROSE.exe → honest line)
-    case 'pc_info': case 'media_any': case 'volume': case 'window': case 'read_file': case 'web_read': return pySkill(pick);
+    case 'pc_info': case 'media_any': case 'volume': case 'window': case 'read_file': case 'web_read': case 'screen': return pySkill(pick);
     case 'agent': return null; // the old path runs the full look-and-act loop (with its YES rules) for his own words
+    case 'screen': {
+      if (String(pick.action) === 'shot') return say(await pyCall('py.screenshot'));
+      const r = await pyCall('py.read_screen');
+      if (r.off) return PY_NEEDS;
+      if (!r.ok) return r.text;
+      return `🖥 স্ক্রিনের লেখা (এখান থেকে উত্তর দাও, পুরোটা পড়ে শুনিও না):\n${String(r.result?.text || '').slice(0, 3500)}`;
+    }
     default: return null;
   }
 }

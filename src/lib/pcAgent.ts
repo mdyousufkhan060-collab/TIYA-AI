@@ -387,6 +387,15 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
       if (d.needs_yes) return { ok: false, needs_yes: true, question: d.question, instruction: 'Ask him this in one short Bengali line; call pc_task again with confirmed=true only if he says yes.' };
       return { ok: d.ok, result: d.result, instruction: 'Say the result in one short Bengali line.' };
     }
+    // 🔒 Dec 10 2026 (owner): tidy Downloads / print a file — the sealed Python helper, only with his YES (pcPy.ts)
+    {
+      const py = await import('./pcPy');
+      if (py.isPyYesJob(task)) {
+        const r = await py.runPyYes(task, yes);
+        if (r.needs_yes) return { ok: false, needs_yes: true, question: r.question, instruction: 'Ask him this in one short Bengali line; call pc_task again with the SAME task and confirmed=true only if he says yes.' };
+        return { ok: r.ok, result: r.result, instruction: 'Say the result in one short Bengali line.' };
+      }
+    }
     // Dec 3 12:01 (owner): folders & files never need the screen — the fast way (pcFiles.ts), also for live voice
     if (FILE_WORDS.test(task) && FILE_ACT.test(task) && !/ইউটিউব|youtube|ক্রোম|chrome|ফেসবুক|facebook|ওয়েবসাইট|website/i.test(task)) {
       const f = await runPcFiles(task, yes);

@@ -1,6 +1,6 @@
 [package]
 name = "rose-desktop"
-version = "1.8.0"
+version = "1.8.1"
 edition = "2021"
 description = "ROSE - Bangla AI Assistant (MY ROSE BD)"
 

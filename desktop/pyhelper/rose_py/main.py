@@ -16,7 +16,7 @@ from .security import Gate, Refused
 
 
 def _routes():
-    from . import apps, browser, docs, files, media, office, system, windows
+    from . import apps, browser, docs, files, media, office, printer, screen, system, tidy, windows
     return {
         "py.ping": lambda p, y: ("done", {"version": VERSION}, f"Python helper {VERSION} READY"),
         "py.system": system.info, "py.volume": system.volume, "py.apps": system.apps,
@@ -29,6 +29,8 @@ def _routes():
         "py.top": system.top, "py.disks": system.disks, "py.network": system.network, "py.defender": system.defender,
         "py.media": media.control, "py.window": windows.control, "py.read_file": docs.read, "py.web_read": browser.web_read,
         "py.health": health,
+        "py.screenshot": screen.screenshot, "py.read_screen": screen.read_screen, "py.tidy_downloads": tidy.tidy,
+        "py.print": printer.print_file,
     }
 
 
@@ -37,7 +39,7 @@ def health(_p: dict, _yes: bool):
     import importlib
     parts = {"system": "psutil", "sound": "pycaw.pycaw", "apps": "pywinauto", "office": "win32com.client",
              "browser": "playwright.sync_api", "media": "winrt.windows.media.control", "pdf": "pypdf", "word": "docx",
-             "excel": "openpyxl"}
+             "excel": "openpyxl", "screen": "mss", "ocr": "winrt.windows.media.ocr"}
     ok, bad = [], []
     for name, mod in parts.items():
         try:

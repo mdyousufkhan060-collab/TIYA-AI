@@ -105,6 +105,30 @@ class DocTests(unittest.TestCase):
             self.assertEqual(g.check({"token": TOK, "kind": k})[0], k)
 
 
+class TidyPrintTests(unittest.TestCase):
+    def test_tidy_needs_yes_and_never_deletes(self):
+        from rose_py import tidy
+        with tempfile.TemporaryDirectory() as d:
+            for f in ("a.jpg", "b.pdf", "c.exe", "a.mp3", "x.zip"):
+                open(os.path.join(d, f), "w").write("1")
+            os.makedirs(os.path.join(d, "Pictures")); open(os.path.join(d, "Pictures", "a.jpg"), "w").write("old")
+            st, res, _ = tidy.tidy({}, False, d)
+            self.assertEqual(st, "failed"); self.assertTrue(res["needs_yes"])
+            self.assertEqual(len(os.listdir(d)), 6)  # nothing moved without YES
+            st, res, _ = tidy.tidy({}, True, d)
+            self.assertEqual(res["moved"], 4)
+            self.assertTrue(os.path.exists(os.path.join(d, "c.exe")))  # programs stay
+            self.assertEqual(sorted(os.listdir(os.path.join(d, "Pictures"))), ["a (2).jpg", "a.jpg"])  # no overwrite
+            self.assertEqual(open(os.path.join(d, "Pictures", "a.jpg")).read(), "old")
+
+    def test_print_needs_yes_and_documents_only(self):
+        from rose_py import printer
+        with self.assertRaises(Refused):
+            printer.print_file({"path": "D:\\a\\setup.exe"}, True, ROOTS)
+        with self.assertRaises(Refused):
+            printer.print_file({"path": "D:\\a\\song.mp3"}, True, ROOTS)
+
+
 class ServeTests(unittest.TestCase):
     def test_serve_and_audit_chain(self):
         from rose_py import main

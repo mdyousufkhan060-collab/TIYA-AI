@@ -37,6 +37,8 @@ ACTIONS = {
     # Dec 9 2026 23:05: PC health, any player, windows, reading documents and web pages, self-check (all read-only
     # except media keys and window size; closing a window needs YES inside windows.py)
     "py.top", "py.disks", "py.network", "py.defender", "py.media", "py.window", "py.read_file", "py.web_read", "py.health",
+    # Dec 10 2026: screen picture + reading its words, tidy Downloads (moves only with YES, never deletes), print (YES)
+    "py.screenshot", "py.read_screen", "py.tidy_downloads", "py.print",
 }
 NEEDS_YES = {"py.app_click_danger"}  # a Send / Delete / Pay … button: app_click asks for YES itself (see apps.py)
 
