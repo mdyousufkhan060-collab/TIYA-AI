@@ -1026,3 +1026,6 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## 🔒 Dec 10 2026 18:35 — learn from his corrections (learnRule.ts)
 - After a correction she fixes it, then asks "এখন থেকে এভাবেই করবো — মনে রাখবো?"; only on yes → brain_remember "RULE: …" (preference, importance 5), which comes back in every prompt for all five. Live, text chat, premium voice.
+
+## 🔒 Dec 10 2026 18:50 — end_talk tool (quietMode.ts)
+- The AI understands "রেখে দাও / কেটে দাও / পরে কথা বলবো / বাই…" and calls end_talk → QUIET MODE (voice off, only the on-device "রোজ" listener). Waking keeps the one who was talking (talkAgent) — she answers. Other names as wake words need new wake models (tools/wakeword).

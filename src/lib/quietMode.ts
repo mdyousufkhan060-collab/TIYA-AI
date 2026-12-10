@@ -13,3 +13,20 @@ export const setQuiet = (on: boolean) => { quiet = on; try { window.dispatchEven
 const QUIET = /(চুপ(চাপ)?\s*(হয়ে\s*)?(থাকো|থাক|করো|কর|থাকেন|করেন)|স্টপ\s*হয়ে\s*থাক|থেমে\s*যাও|কথা\s*বলো\s*না|কথা\s*বলবা\s*না|আর\s*কথা\s*না|কথা\s*(বলা\s*)?বন্ধ\s*(করো|কর|রাখো|করেন)|স্টপ\s*(থাকো|থাক|হও)|থেমে\s*থাকো|বিশ্রাম\s*(নাও|নেও|করো)|ঘুমাও|ঘুমিয়ে\s*পড়ো|শোনা\s*বন্ধ|stop\s*(listening|talking)|go\s*to\s*sleep|be\s*quiet|quiet\s*mode)/i;
 const NOT_THIS = /ভিডিও|গান|ওয়াজ|ইউটিউব|youtube|song|video|মিউজিক|music|কল|call|অ্যাপ|app|পিসি|কম্পিউটার|লাইট|ফ্যান/i;
 export const isQuietOrder = (t: string) => { const s = String(t || '').trim(); return s.length > 0 && s.length <= 60 && QUIET.test(s) && !NOT_THIS.test(s); };
+
+/**
+ * 🔒 Dec 10 2026 18:44 (owner: "আচ্ছা রেখে দাও / কেটে দাও বললে ভয়েসটা বন্ধ করে চুপ থাকবে, আবার নাম ধরে ডাকলে আসবে"):
+ * the AI itself understands when he ends the talk, in any wording ("রেখে দাও", "কেটে দাও", "পরে কথা বলবো", "বাই", "আজ এই পর্যন্ত")
+ * and calls end_talk → the same QUIET MODE as above (voice off, nothing sent, only the on-device "রোজ" listener stays).
+ */
+export function buildEndTalkTool(): Record<string, unknown> {
+  return {
+    name: 'end_talk',
+    description: 'He wants to END or pause this voice talk now (any wording: "আচ্ছা রেখে দাও", "কেটে দাও", "ফোন রাখো", "পরে কথা বলবো", "আজ এই পর্যন্ত", "বাই", "চুপ থাকো", "ঘুমাও"). Not for stopping a song / video / PC job. Say one short warm goodbye line (e.g. "ঠিক আছে, দরকার হলে 'রোজ' বলে ডেকো।") and call this; the app turns the voice off and listens only for her name.',
+    parameters: { type: 'OBJECT', properties: {}, required: [] },
+  };
+}
+export function runEndTalk(): Record<string, unknown> {
+  try { window.dispatchEvent(new Event('rose-go-quiet')); } catch { /* ignore */ }
+  return { ok: true, instruction: 'Say only your one short goodbye line now (if not said yet), then nothing more.' };
+}
