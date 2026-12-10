@@ -42,6 +42,8 @@ ACTIONS = {
     # Dec 10 2026 (owner): see every button / box / menu by name, also below the visible part (see.py); no plain
     # button press here, password boxes never, a Send / Delete / Pay … item asks YES inside see.py
     "py.ui_find", "py.ui_menu", "py.ui_set", "py.ui_state", "py.ui_wait", "py.ui_map", "py.ui_press",
+    # Dec 10 2026: where a word is on the screen (offline OCR, read-only; ROSE.exe clicks, not this helper)
+    "py.ocr_find",
 }
 NEEDS_YES = {"py.app_click_danger"}  # a Send / Delete / Pay … button: app_click asks for YES itself (see apps.py)
 

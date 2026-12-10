@@ -1041,3 +1041,6 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## 🔒 Dec 10 2026 19:40 — SHOP SHOWCASE (shopShow.ts + ShopShowcase.tsx)
 - show_shops tool (live, text, premium): start / next / prev / goto <name or kind> / visit / use_design (/start?d=key) / close — the AI decides by meaning. Big card with the real photo, name, kind, link, VISIT · PREV · NEXT · USE THIS DESIGN; the one talking on the left; 13 shops on the right (phone: a row under). Mockup shops-mockup.png.
+
+## 🔒 Dec 10 2026 19:50 — PC: FREE WORD CLICK (py.ocr_find, pyhelper 1.2.1)
+- screen.find_text / best_span: Windows OCR (offline) gives each word's box; the named word is found and ROSE.exe click_xy presses it. pcVision.clickByLooking tries this FIRST (no AI, no key), then the AI look. Send / Delete / Pay … never go this way. Tests: tests/test_ocr.py.

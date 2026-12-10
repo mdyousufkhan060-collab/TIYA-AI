@@ -10,6 +10,18 @@ import { agentModels } from './agentSkills'; // Dec 7 2026 (owner OK): Gemini 3.
 import { quickGemini } from './geminiQuick';
 
 export async function clickByLooking(what: string, double = false): Promise<{ ok: boolean; text: string }> {
+  // 🔒 Dec 10 2026 (owner: "পিসি আরো শক্তিশালী… খরচ কমাও"; free = premium): WORDS FIRST, FREE — when the thing has a
+  // word on it, Windows' own OCR on the PC finds that word's place (pyhelper py.ocr_find, offline, no AI, no key) and it
+  // is clicked at once. Only when no word matches does ROSE look with the AI (below). Send / Delete / Pay … never go
+  // this way (they keep the YES check of the numbered path).
+  if (!/send|delete|remove|pay|buy|order|confirm|submit|post|publish|transfer|uninstall|share|পাঠা|মুছ|ডিলিট|পেমেন্ট|কিন|অর্ডার|কনফার্ম|পোস্ট|সাবমিট|শেয়ার/i.test(what)) {
+    const o = await pcStep('py.ocr_find', { text: what.slice(0, 120) });
+    const x = Number(o?.result?.x), y = Number(o?.result?.y);
+    if (o?.status === 'done' && Number(o?.result?.score) >= 2 && Number.isFinite(x) && Number.isFinite(y)) {
+      const r = await pcStep('click_xy', { x, y, double });
+      if (r?.status === 'done') return { ok: true, text: r.text || 'চাপলাম।' };
+    }
+  }
   const key = String(loadSettings()?.apiKey || '').split(',')[0].trim();
   if (!key) return { ok: false, text: 'ছবি দেখে চাপতে নিজের Gemini key লাগে (Settings › CONNECTIONS)।' };
   // Dec 7 2026 21:15 (owner: "চোখ দিয়ে দেখে নিখুঁতভাবে"): 1) NUMBERED MARKS first — when the PC app gives the boxes of
