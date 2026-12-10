@@ -127,7 +127,7 @@ import { PcLiteHome, PcLiteSide, usePcLight, type PcLiteNav } from './components
 import { PcBizMenu } from './components/desktop/PcBizMenu';
 import { AgentArrive } from './components/AgentArrive';
 import { AgentStage } from './components/desktop/AgentStage';
-import { agentPersona, talkAgent, AGENT_VOICE } from './lib/agentTalk';
+import { agentPersona, agentTop, talkAgent, AGENT_VOICE } from './lib/agentTalk';
 import { DESKTOP_NAV_ITEMS, DesktopDashboard, DesktopNav, DesktopRosePanel, DesktopSideNav, DesktopTab, DesktopTeam, DesktopTopBar } from './components/desktop/DesktopHub';
 import { PcMenu } from './components/desktop/PcMenu';
 import { SiteSyncLine } from './components/workspace/SiteSyncLine';
@@ -731,7 +731,7 @@ export default function App() {
     voiceName: voiceNameNow,
     volume: settings.volume,
     speechSpeed: settings.speechSpeed,
-    buildSystemPrompt: () => buildTiyaSystemPrompt(settings, messages, 'chat', userAge, memories, isOwner) + agentPersona(),
+    buildSystemPrompt: () => agentTop() + buildTiyaSystemPrompt(settings, messages, 'chat', userAge, memories, isOwner) + agentPersona(),
     yourName: settings.yourName,
     getHistory: () =>
       messages

@@ -976,3 +976,6 @@ Each feature lives in its own file, so changing one never breaks another.
 ## 🔒 Dec 10 2026 16:50 — voice never silently off
 - Turning the voice talk on always sets REPLY STYLE back from "Text" to "Both" (useTiyaLiveVoice startVoice).
 - In voice talk, "words only" changes only with a clear শুধু / কেবল / only (live + premium). Cause of "কোন ভয়েস নাই": a misheard "…ভয়েস…বন্ধ" had turned her voice off, and the PC chat has no style sign.
+
+## 🔒 Dec 10 2026 16:52 — the one who talks says her own name
+- agentTop() goes FIRST in every prompt (live, text chat, premium voice) and a FINAL IDENTITY RULE goes last: a called agent says "আমি মিরা…", never "আমি রোজ". "রোজকে ডাকো" switches back to ROSE (agentTalk.ts).

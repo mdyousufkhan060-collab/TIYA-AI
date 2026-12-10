@@ -1,6 +1,6 @@
 import { reportLiveUsage } from './liveToken';
 import { buildRoseGuideTool, promptForLive, promptForTurns, runRoseGuide } from '../utils/roseFiles/guideOnDemand';
-import { agentCall, agentFromSaid, agentPersona, AGENT_CALL_RULE } from './agentTalk';
+import { agentCall, agentFromSaid, agentPersona, agentTop, AGENT_CALL_RULE } from './agentTalk';
 import { needsName, wakeOk, wakeFilter, strayWhileBusy, garbled } from './pcWake';
 import { voiceOnlyOn, isOwner, int16ToPcm, ownerTrustedNow } from './voiceLock';
 /**
@@ -290,7 +290,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
         .map((h: any) => ({ role: h.role === 'assistant' ? 'assistant' : 'user', text: String(h.text || '') }))
         .filter((h: any) => h.text.trim());
       let system = String(body?.systemInstruction || 'You are ROSE, a helpful Bengali-default AI assistant.');
-      system += AGENT_CALL_RULE + agentPersona(); // 🔒 Dec 10 2026 (owner): the called agent answers as herself
+      system = agentTop() + system + AGENT_CALL_RULE + agentPersona(); // 🔒 Dec 10 2026 (owner): the called agent answers as herself
       { const lf = languageAskFile(message); if (lf) system += `\n\n${lf}`; } // Dec 7 2026: which languages ROSE speaks
       // ROSE Brain: a question about an earlier talk → look it up first, then answer from the real notes
       if (RECALL_HINT.test(message)) {
@@ -1039,7 +1039,7 @@ export class LocalLiveSocket {
               responseModalities: ['AUDIO'],
               speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: this.voiceName } } },
             },
-            systemInstruction: { parts: [{ text: promptForLive(systemInstruction) + AGENT_CALL_RULE + agentPersona() }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts); Dec 10: calling a team member
+            systemInstruction: { parts: [{ text: agentTop() + promptForLive(systemInstruction) + AGENT_CALL_RULE + agentPersona() }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts); Dec 10: calling a team member
             tools,
             inputAudioTranscription: {},
             outputAudioTranscription: {},
@@ -1124,7 +1124,7 @@ export class LocalLiveSocket {
               // "Extended Thinking" voice model: let it think a little before it talks (same as the server path)
               ...(/thinking/i.test(modelId) ? { thinkingConfig: { thinkingLevel: 'LOW' } } : {}),
             },
-            systemInstruction: { parts: [{ text: promptForLive(systemInstruction) + AGENT_CALL_RULE + agentPersona() }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts); Dec 10: calling a team member
+            systemInstruction: { parts: [{ text: agentTop() + promptForLive(systemInstruction) + AGENT_CALL_RULE + agentPersona() }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts); Dec 10: calling a team member
             tools,
             inputAudioTranscription: {},
             outputAudioTranscription: {},
