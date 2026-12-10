@@ -1010,3 +1010,6 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## 🔒 Dec 10 2026 17:45 — live prompt smaller (cost)
 - In live voice COMMENT_SAFETY, SPEAKING TO SOMEONE, TEAM_REPORT, PAGE_INBOX, TEAM_IDEAS are read on demand (read_rose_guide topics comment_safety, speak_to_someone, team_work, page_inbox). Text chat / standard voice unchanged. Live core 57.7k → 51.6k letters.
+
+## 🔒 Dec 10 2026 17:48 — ads_report tool (adsIntent.ts)
+- Live voice (free key + Premium): the AI calls ads_report itself in any wording (read only). The old word check runs only when the tool was not used that turn. Work line "অ্যাডের আসল রিপোর্ট দেখছে".

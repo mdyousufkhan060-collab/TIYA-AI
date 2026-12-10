@@ -40,7 +40,7 @@ import { brainRecall, buildBrainTools, RECALL_HINT, runBrainTool } from './brain
 import { buildSaveItemTool, runSaveItem } from './saveItemTool';
 import { buildShopTool, runShopTool } from './shopTool';
 import { detectShopAsk, detectStoreOpen, shopPlainLine } from './shopIntent';
-import { detectAdsAsk, adsAnswer } from './adsIntent';
+import { detectAdsAsk, adsAnswer, buildAdsReportTool, runAdsReport } from './adsIntent';
 import { isReviewAsk, reviewData, postReviewText } from './dailyReview'; // Dec 6 2026: daily business review
 import { getTiyaMode } from '../utils/modeContext';
 import { isScheduleAsk, hasPendingSchedule, pageScheduleTurn } from './pageSchedule'; // Dec 6 2026
@@ -872,6 +872,7 @@ export class LocalLiveSocket {
   private rep: { held: Array<() => void>; buf: string; done: boolean; at?: number } | null = null;
   private turnMuted = false;
   private turnSwitched = false;
+  private turnAds = false;
   private turnGateDone = false;
   private turnPc = false;
   private turnPhone = false;
@@ -1096,7 +1097,7 @@ export class LocalLiveSocket {
     this.voiceName = voiceName || 'Zephyr';
     this.systemInstruction = promptForTurns(systemInstruction); // 🔒 Dec 9 2026: standard voice keeps every file
     const tools = [
-      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool()] }, // + read_rose_guide (Dec 9 2026, cost)
+      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildAdsReportTool()] }, // + read_rose_guide (Dec 9 2026, cost)
     ];
     const tries: Array<[string, string]> = [['', 'gemini-3.8-live'], ['a1:', 'gemini-3.8-live'], ['', 'gemini-2.5-flash-native-audio-preview-12-2025']];
     for (const [ver, modelId] of tries) {
@@ -1178,7 +1179,7 @@ export class LocalLiveSocket {
     const candidates = Array.from(new Set(models.filter(Boolean))).slice(0, 2);
     let badKey = false;
     const tools = [
-      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool()] }, // + read_rose_guide (Dec 9 2026, cost)
+      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildAdsReportTool()] }, // + read_rose_guide (Dec 9 2026, cost)
     ];
 
     for (const modelId of candidates) {
@@ -1644,7 +1645,8 @@ export class LocalLiveSocket {
           }
         }).catch(() => undefined);
       }
-      const adsAskLive = heard && !cleanupLive && !isReviewAsk(heard) ? detectAdsAsk(heard) : null;
+      const adsAskLive = heard && !this.turnAds && !cleanupLive && !isReviewAsk(heard) ? detectAdsAsk(heard) : null; // the AI's own ads_report wins
+      this.turnAds = false;
       if (adsAskLive && !adsAskLive.run) {
         void adsAnswer(adsAskLive).then((said) => {
           if (said && this.session && !this.closedByClient) {
@@ -1745,6 +1747,10 @@ export class LocalLiveSocket {
       } else if (call.name === 'phone_task') {
         const id = call.id;
         void runPhoneAgent(call.args).then((resp) => this.sendTool(id, 'phone_task', resp));
+      } else if (call.name === 'ads_report') {
+        this.turnAds = true;
+        const id = call.id;
+        void runAdsReport(call.args).then((r) => this.sendTool(id, 'ads_report', r));
       } else if (call.name === 'switch_speaker') {
         // 🔒 Dec 10 2026 16:57 (owner): the AI understood he wants someone else → she comes on screen (App restarts the voice as her)
         this.turnSwitched = true;

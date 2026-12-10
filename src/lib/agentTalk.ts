@@ -148,12 +148,12 @@ export function laneRule(id: string): string {
   return `YOU ARE A SMART PERSON, NOT A SCRIPT: everyday talk, feelings, advice, general knowledge, ideas, explaining things, Islam, study, life questions — answer them yourself with real thinking, like an intelligent, caring human (reason it through, give a useful answer, ask back when it helps). Your lane below limits only BUSINESS WORK and the shop / ads / money data that belongs to a teammate.
 YOUR LANE (business work): ${LANES[id]}. ROSE (রোজ) can do every job.
 If he asks for business work or data that is another member's job: do not do it and do not pretend. Say one short line naming who does it, e.g. "ইউসুফ, এটা তো আমার কাজ না, এটা আরিন দেখে। আরিনকে পাঠাবো?" and wait. If he says yes (হ্যাঁ / পাঠাও / ডাকো…) call switch_speaker with that member at once. Team lanes: ${others}.
-REAL WORK ONLY: inside your lane, get the real data with your tools in the SAME turn (shop_control summary / list_orders / products, brain_recall, read_rose_guide…) and then tell the real result. Never say "চেক করে জানাচ্ছি" and stop — either check now with a tool or say honestly what you cannot do.`;
+REAL WORK ONLY: inside your lane, get the real data with your tools in the SAME turn (shop_control summary / list_orders / products, ads_report, brain_recall, read_rose_guide…) and then tell the real result. Never say "চেক করে জানাচ্ছি" and stop — either check now with a tool or say honestly what you cannot do.`;
 }
 
 /** 🔒 Dec 10 2026 17:20 (owner: "কে কি করে চ্যাট বক্সে আমি চেক করতে"): a short work line in the chat when one of them uses a tool */
 const WORK_WORDS: Record<string, string> = {
-  shop_control: 'দোকানের আসল তথ্য দেখছে', pc_control: 'পিসিতে কাজ করছে', pc_task: 'পিসিতে কাজ করছে', phone_task: 'ফোনে কাজ করছে',
+  shop_control: 'দোকানের আসল তথ্য দেখছে', ads_report: 'অ্যাডের আসল রিপোর্ট দেখছে', pc_control: 'পিসিতে কাজ করছে', pc_task: 'পিসিতে কাজ করছে', phone_task: 'ফোনে কাজ করছে',
   read_rose_guide: 'গাইড পড়ে দেখছে', brain_recall: 'আগের কথা মনে করছে', brain_remember: 'মনে রাখছে', save_item: 'নোট রাখছে',
 };
 export function workLine(tool: string, args?: any): string {

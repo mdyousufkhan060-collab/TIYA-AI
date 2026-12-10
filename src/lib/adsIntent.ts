@@ -71,3 +71,30 @@ export async function adsAnswer(a: { days: number; run: boolean; q?: string }): 
   }
   return parts.join('\n');
 }
+
+/**
+ * 🔒 Dec 10 2026 17:45 (owner: "বুঝে কাজ করবে, শব্দ দেখে না"): the ad report as a TOOL the AI chooses itself, in any
+ * wording ("বুস্টের খবর", "ফেসবুকে টাকা কত গেল", "১ নম্বর অ্যাড কেমন"). Read only — never starts, stops or changes an ad.
+ */
+export function buildAdsReportTool(): Record<string, unknown> {
+  return {
+    name: 'ads_report',
+    description: 'Reads his real Facebook / Meta ad report right now (read only): which ads run, in review, rejected, budgets, money spent, messages / results, today and since each ad started. Call it whenever he asks anything about his ads, boosts, campaigns or ad money, in any wording. Then say the real numbers shortly. It never starts, stops or changes an ad.',
+    parameters: {
+      type: 'OBJECT',
+      properties: {
+        question: { type: 'STRING', description: 'His question in his own words (it can pick an ad by number, name or day)' },
+        days: { type: 'NUMBER', description: '1 = today, 7 = this week, 30 = this month (default 7)' },
+      },
+      required: ['question'],
+    },
+  };
+}
+export async function runAdsReport(args: any): Promise<Record<string, unknown>> {
+  try {
+    const said = await adsAnswer({ days: Number(args?.days) || 7, run: false, q: String(args?.question || '') });
+    return { ok: true, report: said, instruction: 'Say this in short, warm spoken Bangla with the real numbers; add nothing.' };
+  } catch {
+    return { ok: false, instruction: 'The ad report could not be read now. Say so honestly in one line.' };
+  }
+}
