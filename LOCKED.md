@@ -990,3 +990,7 @@ Each feature lives in its own file, so changing one never breaks another.
 ## 🔒 Dec 10 2026 17:09 — agent stage v2 + brains
 - AgentStage: her big picture in the middle (rings, float), her small pictures orbit with her work names (tap = ask her), soft big picture behind, TEAM row (tap = call that one), left panel adds HOW I THINK. Phone: one scrolling column, same look.
 - src/lib/agentBrains/{rose,mira,arin,zayan,naira}.ts — each one's way of thinking, added to her prompt (agentPersona).
+
+## 🔒 Dec 10 2026 17:14 — stage v3 + hearing rule
+- Around her: her WORK cards (icon, work, how she does it; tap = ask) instead of small pictures. Left adds MY RULES; right (PC) DONE LATELY + TOOLS I USE; phone keeps MODULES buttons.
+- hearingRule.ts: she judges what she heard; broken / other-language words → "ঠিক বুঝিনি, আর একবার বলবে?", TV/others → silent, never invents facts. In live, text chat and premium voice.

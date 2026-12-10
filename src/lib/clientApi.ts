@@ -1,4 +1,5 @@
 import { getLiveToken, reportLiveUsage } from './liveToken';
+import { HEARING_RULE } from './hearingRule';
 import { buildRoseGuideTool, promptForLive, promptForTurns, runRoseGuide } from '../utils/roseFiles/guideOnDemand';
 import { agentPersona, agentTop, AGENT_CALL_RULE, buildSwitchSpeakerTool, runSwitchSpeaker, switchLine, talkAgent, voiceNow } from './agentTalk';
 import { needsName, wakeOk, wakeFilter, strayWhileBusy, garbled } from './pcWake';
@@ -1093,7 +1094,7 @@ export class LocalLiveSocket {
               responseModalities: ['AUDIO'],
               speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: this.voiceName } } },
             },
-            systemInstruction: { parts: [{ text: agentTop() + promptForLive(systemInstruction) + AGENT_CALL_RULE + agentPersona() }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts); Dec 10: calling a team member
+            systemInstruction: { parts: [{ text: agentTop() + promptForLive(systemInstruction) + AGENT_CALL_RULE + HEARING_RULE + agentPersona() }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts); Dec 10: calling a team member
             tools,
             inputAudioTranscription: {},
             outputAudioTranscription: {},
@@ -1178,7 +1179,7 @@ export class LocalLiveSocket {
               // "Extended Thinking" voice model: let it think a little before it talks (same as the server path)
               ...(/thinking/i.test(modelId) ? { thinkingConfig: { thinkingLevel: 'LOW' } } : {}),
             },
-            systemInstruction: { parts: [{ text: agentTop() + promptForLive(systemInstruction) + AGENT_CALL_RULE + agentPersona() }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts); Dec 10: calling a team member
+            systemInstruction: { parts: [{ text: agentTop() + promptForLive(systemInstruction) + AGENT_CALL_RULE + HEARING_RULE + agentPersona() }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts); Dec 10: calling a team member
             tools,
             inputAudioTranscription: {},
             outputAudioTranscription: {},

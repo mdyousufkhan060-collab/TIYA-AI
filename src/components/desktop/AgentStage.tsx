@@ -11,6 +11,64 @@ import { createPortal } from 'react-dom';
 import { AGENTS, type AgentTask } from '../../lib/agents';
 import { setTalkAgent, talkAgent } from '../../lib/agentTalk';
 import { supabase } from '../../lib/supabase';
+import { BarChart3, Bell, BookOpen, Briefcase, Calendar, CheckCircle2, ClipboardCheck, Cpu, Film, Hash, Heart, Lightbulb, MessageCircle, MessagesSquare, Newspaper, Package, PenLine, Receipt, Search, Send, ShieldCheck, Store, TrendingUp, Truck, Users, Wallet } from 'lucide-react';
+
+type Work = { m: string; how: string; I: React.ComponentType<{ className?: string; style?: React.CSSProperties }> };
+// 🔒 Dec 10 2026 17:14 (owner: "ছবি না দিয়ে ওরা কী কাজ করে আর কিভাবে করে ওগুলো উপরে বুঝাও"): around her, her works —
+// an icon, the work and in a few words HOW she does it. Tap = ask her to do it.
+const WORKS: Record<string, Work[]> = {
+  rose: [
+    { m: 'Team task', how: 'বুঝে ঠিক জনকে দেয়', I: Users },
+    { m: 'PC control', how: 'পিসিতে অ্যাপ খোলে, চালায়', I: Cpu },
+    { m: 'My shop today', how: 'আসল অর্ডার-বিক্রি দেখে', I: Store },
+    { m: 'News today', how: 'আজকের খবর ছোট করে', I: Newspaper },
+    { m: 'Talk with me', how: 'মন দিয়ে শোনে, কথা বলে', I: Heart },
+  ],
+  mira: [
+    { m: 'Customer replies', how: 'মন বুঝে সত্যি তথ্যে উত্তর', I: MessageCircle },
+    { m: 'Facebook comments', how: 'কমেন্ট বাছাই করে জবাব', I: MessagesSquare },
+    { m: 'Offers · FAQ', how: 'দোকানের তথ্য থেকে লেখে', I: BookOpen },
+    { m: 'Follow-up messages', how: 'নরম করে, দুইবারের বেশি না', I: Send },
+    { m: 'Stories · poems', how: 'অনুভূতি আর ছোট মোড়', I: PenLine },
+  ],
+  arin: [
+    { m: 'Orders today', how: 'নতুন, অপেক্ষা, দেরি দেখে', I: Package },
+    { m: 'Stock check', how: 'বিক্রি দেখে কম স্টক ধরে', I: ClipboardCheck },
+    { m: 'Courier booking', how: 'ঝুঁকি দেখে কুরিয়ারে দেয়', I: Truck },
+    { m: 'Sales summary', how: 'সংখ্যায় পরিষ্কার হিসাব', I: TrendingUp },
+    { m: 'Ad plan (paused)', how: 'প্ল্যান বানায়, টাকা আপনার YES-এ', I: Briefcase },
+  ],
+  zayan: [
+    { m: 'Reel captions', how: 'প্রথম ৩ সেকেন্ডের হুক', I: Film },
+    { m: 'Titles · hashtags', how: 'কৌতূহল জাগানো টাইটেল', I: Hash },
+    { m: 'Post plan', how: 'সেরা সময় ধরে সাজায়', I: Calendar },
+    { m: 'Video ideas', how: '৩টা আইডিয়া, আপনি বাছবেন', I: Lightbulb },
+    { m: 'Social check', how: 'কোন পোস্ট চলছে দেখে', I: Search },
+  ],
+  naira: [
+    { m: 'Check work', how: '০-১০ নম্বর, কারণসহ', I: CheckCircle2 },
+    { m: 'Profit report', how: 'আসল সংখ্যা মিলিয়ে', I: BarChart3 },
+    { m: 'Expenses', how: 'কোথায় খরচ বেশি', I: Wallet },
+    { m: 'Find problems', how: 'দুর্বল জায়গা খুঁজে বলে', I: Search },
+    { m: 'Daily report', how: '৩টা জরুরি সংখ্যা আগে', I: Receipt },
+  ],
+};
+// her own rules, shown on her screen (the same are in her brain)
+const RULES: Record<string, string[]> = {
+  rose: ['Real data before answers', 'Money · send · delete need your YES', 'Never pretends work is done'],
+  mira: ['Nothing sent without your YES', 'Never invents price or stock', 'Stops follow-ups when they reply'],
+  arin: ['Ads always built PAUSED', 'Spending needs your YES', 'Flags risky COD orders'],
+  zayan: ['Never posts or boosts by himself', 'Hook first, then caption', 'Gives 3 options to pick'],
+  naira: ['Marks unproven facts', 'Never hides bad news', 'Short and true reports'],
+};
+const TOOLS: Record<string, string[]> = {
+  rose: ['ROSE brain', 'PC helper', 'Shop data', 'News search'],
+  mira: ['Meta Messenger / comments', 'Shop facts', 'Customer memory'],
+  arin: ['Orders', 'Steadfast · Pathao · RedX', 'Order Shield', 'Meta Ads (paused)'],
+  zayan: ['Page insights', 'Caption writer', 'Post planner'],
+  naira: ['Orders · money data', 'Team work log', 'Score sheet'],
+};
+void Bell; void ShieldCheck;
 
 const MODULES: Record<string, string[]> = {
   rose: ['Team task', 'PC control', 'My shop today', 'News today', 'Talk with me'],
@@ -141,6 +199,10 @@ export const AgentStage: React.FC<{ userId: string; level?: number; onAsk?: (tex
                 </p>
               ))}
             </div>
+            <p className="mt-1 text-[10px] font-extrabold tracking-[0.16em]" style={{ color: a.color }}>MY RULES</p>
+            <div className="space-y-1">
+              {(RULES[a.id] || []).map((x) => <p key={x} className="flex items-center gap-1.5 rounded-md bg-white/[0.04] px-2 py-1 text-[11px] text-slate-200"><ShieldCheck className="h-3.5 w-3.5 shrink-0" style={{ color: a.color }} />{x}</p>)}
+            </div>
           </div>
           {/* CENTRE (🔒 Dec 10 2026 17:09, owner: "মাঝখানে বড়, চারপাশে ওদের ছবি"): her big picture in rings, her own small
               pictures orbit slowly with her work names (tap = ask her), the team below (tap = call that one) */}
@@ -149,14 +211,15 @@ export const AgentStage: React.FC<{ userId: string; level?: number; onAsk?: (tex
               <span className="absolute inset-[4%] rounded-full border-2 border-dashed" style={{ borderColor: `${a.color}55`, animation: 'st-spin 30s linear infinite' }} />
               {/* orbit of her small pictures */}
               <div className="absolute inset-0" style={{ animation: 'st-orb 60s linear infinite' }}>
-                {(MODULES[a.id] || []).map((m, i, arr) => {
+                {(WORKS[a.id] || []).map((w, i, arr) => {
                   const ang = (i / arr.length) * Math.PI * 2 - Math.PI / 2;
                   return (
-                    <button key={m} type="button" onClick={() => onAsk?.(`${a.nameBn}, ${ASK[m] || m}`)} title={m}
-                      className="absolute flex w-[22%] flex-col items-center" style={{ left: `${50 + Math.cos(ang) * 41}%`, top: `${50 + Math.sin(ang) * 41}%`, transform: 'translate(-50%,-50%)' }}>
-                      <span className="flex flex-col items-center" style={{ animation: 'st-orbr 60s linear infinite' }}>
-                        <img src={a.photo} alt="" className="aspect-square w-[62%] rounded-full border-2 object-cover" style={{ borderColor: a.color, boxShadow: `0 0 16px ${a.color}aa` }} />
-                        <span className="mt-1 whitespace-nowrap rounded-full bg-black/40 px-1.5 text-[9px] font-bold tracking-wide text-slate-100 sm:text-[10px]">{m}</span>
+                    <button key={w.m} type="button" onClick={() => onAsk?.(`${a.nameBn}, ${ASK[w.m] || w.m}`)} title={w.m}
+                      className="absolute w-[30%] sm:w-[27%]" style={{ left: `${50 + Math.cos(ang) * 40}%`, top: `${50 + Math.sin(ang) * 40}%`, transform: 'translate(-50%,-50%)' }}>
+                      <span className="flex flex-col items-center gap-0.5 rounded-xl border px-1.5 py-1.5 text-center backdrop-blur-sm" style={{ animation: 'st-orbr 60s linear infinite', borderColor: `${a.color}88`, background: '#07112bcc', boxShadow: `0 0 14px ${a.color}55` }}>
+                        <span className="grid h-7 w-7 place-items-center rounded-full sm:h-8 sm:w-8" style={{ background: `${a.color}26` }}><w.I className="h-4 w-4" style={{ color: a.color }} /></span>
+                        <span className="text-[9.5px] font-extrabold leading-tight text-white sm:text-[11px]">{w.m}</span>
+                        <span className="text-[8.5px] leading-tight text-slate-300 sm:text-[10px]">{w.how}</span>
                       </span>
                     </button>
                   );
@@ -185,13 +248,24 @@ export const AgentStage: React.FC<{ userId: string; level?: number; onAsk?: (tex
           </div>
           {/* RIGHT: only her modules and her tasks */}
           <div className="flex shrink-0 flex-col gap-2 rounded-[12px] border p-2.5 sm:min-h-0 sm:shrink" style={{ borderColor: `${a.color}44`, background: '#0a1430cc' }}>
-            <p className="text-[10px] font-extrabold tracking-[0.16em]" style={{ color: a.color }}>{a.name} · MODULES</p>
-            <div className="space-y-1">
+            {/* PC: her works are already around her in the middle → here what she did today; phone keeps the buttons */}
+            <p className="hidden text-[10px] font-extrabold tracking-[0.16em] sm:block" style={{ color: a.color }}>{a.name} · DONE LATELY</p>
+            <div className="hidden space-y-1 sm:block">
+              {mine.filter((t) => t.status === 'done').length === 0 ? <p className="text-[11px] text-slate-400">এখনো কোনো কাজ শেষ হয়নি।</p> : mine.filter((t) => t.status === 'done').slice(0, 5).map((t) => (
+                <p key={t.id} className="flex items-center gap-1.5 truncate rounded-md bg-white/[0.04] px-2 py-1 text-[11px] text-slate-200"><CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" /><span className="truncate">{t.title}</span></p>
+              ))}
+            </div>
+            <p className="text-[10px] font-extrabold tracking-[0.16em] sm:hidden" style={{ color: a.color }}>{a.name} · MODULES</p>
+            <div className="space-y-1 sm:hidden">
               {(MODULES[a.id] || []).map((m) => (
                 <button key={m} type="button" onClick={() => onAsk?.(`${a.nameBn}, ${ASK[m] || m}`)} className="flex w-full items-center justify-between rounded-md border px-2 py-1 text-left text-[11px] font-semibold text-slate-100 hover:bg-white/[0.06]" style={{ borderColor: `${a.color}33` }}>
                   <span className="truncate">{m}</span><span className="rounded px-1.5 text-[9px] font-extrabold" style={{ background: `${a.color}33`, color: a.color }}>RUN</span>
                 </button>
               ))}
+            </div>
+            <p className="mt-1 text-[10px] font-extrabold tracking-[0.16em]" style={{ color: a.color }}>TOOLS I USE</p>
+            <div className="flex flex-wrap gap-1">
+              {(TOOLS[a.id] || []).map((x) => <span key={x} className="rounded-full border px-2 py-0.5 text-[10px] font-semibold text-slate-200" style={{ borderColor: `${a.color}55`, background: `${a.color}14` }}>{x}</span>)}
             </div>
             <p className="mt-1 text-[10px] font-extrabold tracking-[0.16em]" style={{ color: a.color }}>ACTIVE TASKS</p>
             <div className="min-h-0 flex-1 space-y-1 overflow-y-auto">

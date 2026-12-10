@@ -88,6 +88,7 @@ import { setOwnKeys } from './lib/ownKeyVoice';
 import { premiumChat, setServerAllowed } from './lib/premium';
 import { RoseTalkingFace } from './components/RoseTalkingFace';
 import { asksHangupHome, asksMicMute, asksVoiceStop, goPhoneHome, muteMicByVoice, stopGoesHome } from './lib/voiceHandsFree';
+import { HEARING_RULE } from './lib/hearingRule';
 import { fastVoiceAllowed, getLiveToken, payLiveMinute, warmLiveToken } from './lib/liveToken';
 import { detectShopAsk, detectStoreOpen, shopPlainLine } from './lib/shopIntent';
 import { detectAdsAsk, adsAnswer } from './lib/adsIntent';
@@ -731,7 +732,7 @@ export default function App() {
     voiceName: voiceNameNow,
     volume: settings.volume,
     speechSpeed: settings.speechSpeed,
-    buildSystemPrompt: () => agentTop() + buildTiyaSystemPrompt(settings, messages, 'chat', userAge, memories, isOwner) + agentPersona(),
+    buildSystemPrompt: () => agentTop() + buildTiyaSystemPrompt(settings, messages, 'chat', userAge, memories, isOwner) + HEARING_RULE + agentPersona(),
     yourName: settings.yourName,
     getHistory: () =>
       messages
