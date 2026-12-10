@@ -1049,7 +1049,9 @@ export function usePremiumVoice(opts: Options) {
       }
       // LOCKED (owner, Nov 30): "শুধু টাইপ করে বলো" / "শুধু মুখে বলো" / "দুটোই দাও" changes REPLY STYLE (replyMode.ts);
       // the latest order wins over the Settings button. The new style is used for this confirmation already.
-      const rm = catchReplyMode(heard);
+      const rm0 = catchReplyMode(heard);
+      // 🔒 Dec 10 2026: in voice talk "words only" needs a clear "শুধু / কেবল / only"
+      const rm = rm0 === 'text' && !/শুধু|শুধুমাত্র|কেবল|only/i.test(heard) ? null : rm0;
       if (rm) {
         setReplyMode(rm);
         await speakLine(replyModeLine(rm, callNameOf(optsRef.current.yourName)));
