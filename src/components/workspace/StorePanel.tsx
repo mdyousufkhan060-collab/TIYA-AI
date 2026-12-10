@@ -2426,9 +2426,10 @@ const SeoTab: React.FC<{ store: Store; onSaved: () => void; onGo?: (tab: string)
         <div className="h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${score}%` }} /></div>
         {checks.map(([t, ok, to]) => (
           <div key={to + t}>
-            <button type="button" onClick={() => (!ok || to === 'gbp' ? fix(to) : undefined)} className={`flex w-full items-center justify-between gap-2 border-b border-white/[0.06] py-1.5 text-left text-[12px] ${ok ? 'text-emerald-300' : to === 'gbp' ? 'text-amber-200' : 'text-slate-300'}`}>
+            <button type="button" onClick={() => (!ok || to === 'gbp' ? fix(to) : undefined)} className={`flex w-full flex-wrap items-center gap-2 border-b border-white/[0.06] py-1.5 text-left text-[12.5px] ${ok ? 'text-emerald-300' : to === 'gbp' ? 'text-amber-200' : 'text-slate-300'}`}>
               <span>{ok ? '✓' : '○'} {t}</span>
-              {to === 'gbp' ? <span className="shrink-0 text-[11px] font-bold text-pink-400">{gbpOpen ? 'Close ⌃' : 'Open ⌄'}</span> : !ok ? <span className="shrink-0 text-[11px] font-bold text-pink-400">Fix ›</span> : null}
+              {/* Dec 10 2026 13:16 (owner: "চাপ দেওয়ার মতো কিছু দেখছি না"): a solid pink pill right after the text, seen in light and dark */}
+              {to === 'gbp' ? <span className="shrink-0 rounded-full bg-[#db2777] px-2.5 py-0.5 text-[11px] font-extrabold text-white">{gbpOpen ? 'CLOSE ⌃' : 'OPEN ⌄'}</span> : !ok ? <span className="shrink-0 rounded-full bg-[#db2777] px-2.5 py-0.5 text-[11px] font-extrabold text-white">FIX ›</span> : null}
             </button>
             {to === 'gbp' && gbpOpen && (
               <GoogleBusinessBox shop={store} productImgs={pics} done={gbpDone} onDone={(v) => void markGbp(v)} />
