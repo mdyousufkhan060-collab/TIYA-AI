@@ -994,3 +994,9 @@ Each feature lives in its own file, so changing one never breaks another.
 ## 🔒 Dec 10 2026 17:14 — stage v3 + hearing rule
 - Around her: her WORK cards (icon, work, how she does it; tap = ask) instead of small pictures. Left adds MY RULES; right (PC) DONE LATELY + TOOLS I USE; phone keeps MODULES buttons.
 - hearingRule.ts: she judges what she heard; broken / other-language words → "ঠিক বুঝিনি, আর একবার বলবে?", TV/others → silent, never invents facts. In live, text chat and premium voice.
+
+## 🔒 Dec 10 2026 17:20 — lanes, who-said-it, work lines, stepped arrival
+- agentTalk LANES + laneRule(): ROSE answers everything; MIRA/ARIN/ZAYAN/NAIRA answer only their lane, otherwise "এটা আমার কাজ না, এটা X দেখে, Xকে পাঠাবো?" → on yes switch_speaker. Real data with tools in the same turn, never "চেক করে জানাচ্ছি" and stop.
+- Each new assistant chat message carries agent (App updateMessages); chat shows her name + photo (phone ChatScreen, PC DesktopHub).
+- workLine(): "⚙️ ARIN · দোকানের আসল তথ্য দেখছে…" in the chat when one of them uses a tool (kept out of the AI's history).
+- Stage intro: small ball grows in steps into her big picture (st-grow).

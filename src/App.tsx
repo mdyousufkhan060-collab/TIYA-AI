@@ -377,7 +377,13 @@ export default function App() {
 
   const updateMessages = useCallback((updater: (prev: ChatMessage[]) => ChatMessage[]) => {
     setMessages((prev) => {
-      const next = updater(prev);
+      let next = updater(prev);
+      // 🔒 Dec 10 2026 17:20 (owner: "কে কি করে চ্যাট বক্সে আমি চেক করতে"): each new answer carries who said it
+      const had = new Set(prev.map((m) => m.id));
+      if (next.some((m) => m.role === 'assistant' && !m.agent && !had.has(m.id))) {
+        const who = talkAgent() || 'rose';
+        next = next.map((m) => (m.role === 'assistant' && !m.agent && !had.has(m.id) ? { ...m, agent: who } : m));
+      }
       saveChats(next);
       return next;
     });
@@ -738,7 +744,7 @@ export default function App() {
       messages
         // phone-step cards ("facebook খোলা হচ্ছে…") are left out: seeing them, the model starts writing those lines
         // instead of really calling the phone tool
-        .filter((m) => (m.role === 'user' || m.role === 'assistant') && !m.pendingAction && !/খোলা হচ্ছে…?\s*$/.test(m.text || ''))
+        .filter((m) => (m.role === 'user' || m.role === 'assistant') && !m.pendingAction && !/খোলা হচ্ছে…?\s*$/.test(m.text || '') && !/^⚙️/.test(m.text || ''))
         .map((m) => ({ role: m.role as 'user' | 'assistant', text: m.text, at: m.timestamp })),
     onAppend: (role, text, action) => handleAppendVoiceMessage(role, text, action),
     onCredits: (v, t) =>

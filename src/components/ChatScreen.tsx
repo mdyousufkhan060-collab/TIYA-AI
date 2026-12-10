@@ -2,6 +2,7 @@ import { BoldText } from './chat/BoldText';
 import { useReplyMode } from '../lib/replyMode';
 import { SpokenOnly } from './ui/SpokenOnly';
 import { ReplyStylePill } from './ui/ReplyStylePill';
+import { AGENTS } from '../lib/agents';
 import React, { useEffect, useRef, useState } from 'react';
 import { Flag, Home, Mic, MicOff, Send, Square, Trash2 } from 'lucide-react';
 import { ChatMessage, PhoneAction, TiyaSettings } from '../types/tiya';
@@ -308,7 +309,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           messages.map((msg) => (
             <div key={msg.id} className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
               <div className="mb-1 flex items-center gap-1.5 text-[10px] font-medium text-cyan-100/60">
-                <span>{msg.role === 'user' ? settings.yourName.trim() || 'You' : assistantTitle}</span>
+                <span>{msg.role === 'user' ? settings.yourName.trim() || 'You' : (msg.agent && msg.agent !== 'rose' ? AGENTS.find((x) => x.id === msg.agent)?.name : null) || assistantTitle}</span>
                 <span aria-hidden="true">·</span>
                 <span>{msg.source === 'voice' ? 'Voice' : 'Text'}</span>
               </div>
@@ -316,7 +317,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
               {msg.role === 'user' ? (
                 pcMode ? null : <MiniFace src={userAvatar} name={settings.yourName || 'You'} />
               ) : (
-                <MiniFace src="/agents/rose.png?v=4" name="ROSE" rose />
+                (() => { const ag = msg.agent && msg.agent !== 'rose' ? AGENTS.find((x) => x.id === msg.agent) : null; return ag ? <MiniFace src={ag.photo} name={ag.name} /> : <MiniFace src="/agents/rose.png?v=4" name="ROSE" rose />; })()
               )}
               {!(msg.pendingAction && phoneStepTitle(msg.pendingAction) && /খোলা হচ্ছে…?$/.test(msg.text.trim())) && <div
                 className={pcMode

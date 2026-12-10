@@ -125,7 +125,7 @@ export const AgentStage: React.FC<{ userId: string; level?: number; onAsk?: (tex
     window.addEventListener('rose-agent-stage', on);
     return () => window.removeEventListener('rose-agent-stage', on);
   }, []);
-  useEffect(() => { if (!intro) return; const t = window.setTimeout(() => setIntro(false), 2300); return () => window.clearTimeout(t); }, [intro, id]);
+  useEffect(() => { if (!intro) return; const t = window.setTimeout(() => setIntro(false), 2800); return () => window.clearTimeout(t); }, [intro, id]);
   useEffect(() => {
     if (!open || !userId) return;
     const load = () => void supabase.from('agent_tasks').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(80).then(({ data }) => setTasks((data as AgentTask[]) || []));
@@ -158,7 +158,7 @@ export const AgentStage: React.FC<{ userId: string; level?: number; onAsk?: (tex
         <span className="absolute -inset-2 rounded-full border-2 border-dashed" style={{ borderColor: a.color, animation: 'st-spin 8s linear infinite' }} />
         <span className="relative text-[10px] font-extrabold tracking-widest text-white">CHAT</span>
       </button>
-      <style>{`@keyframes st-spin{to{transform:rotate(360deg)}} @keyframes st-in{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}} @keyframes st-orb{to{transform:rotate(360deg)}} @keyframes st-orbr{to{transform:rotate(-360deg)}} @keyframes st-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}} @keyframes st-flash{0%{opacity:0;transform:scale(.2)}25%{opacity:1}100%{opacity:0;transform:scale(2.4)}}`}</style>
+      <style>{`@keyframes st-spin{to{transform:rotate(360deg)}} @keyframes st-in{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}} @keyframes st-orb{to{transform:rotate(360deg)}} @keyframes st-orbr{to{transform:rotate(-360deg)}} @keyframes st-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}} @keyframes st-grow{0%{transform:scale(.08);opacity:0}12%{transform:scale(.18);opacity:1}28%{transform:scale(.18)}40%{transform:scale(.42)}55%{transform:scale(.42)}68%{transform:scale(.72)}82%{transform:scale(.72)}100%{transform:scale(1)}} @keyframes st-flash{0%{opacity:0;transform:scale(.2)}25%{opacity:1}100%{opacity:0;transform:scale(2.4)}}`}</style>
       {/* 🔒 Dec 10 2026 17:09 (owner: "আরো সুন্দর"): her big soft picture behind everything */}
       <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[120vmin] w-[120vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-cover bg-center opacity-[0.09] blur-[6px]" style={{ backgroundImage: `url(${a.photo})` }} />
       <button type="button" aria-label="Back to the office" onClick={() => setTalkAgent(null)} className="absolute right-4 top-3 z-30 rounded-full border border-white/15 px-2.5 py-0.5 text-[12px] font-bold text-slate-200 hover:bg-white/10">× ROSE</button>
@@ -167,9 +167,11 @@ export const AgentStage: React.FC<{ userId: string; level?: number; onAsk?: (tex
           {/* 🔒 16:45 (owner): she comes in with a burst of light first */}
           <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[60vmin] w-[60vmin] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: `radial-gradient(circle, #ffffff 0%, ${a.color} 30%, transparent 70%)`, animation: 'st-flash 1.1s ease-out forwards' }} />
           <p className="mb-3 text-[10px] font-bold tracking-[0.3em]" style={{ color: a.color }}>LINK SECURE</p>
-          <div className="relative grid h-36 w-36 place-items-center">
+          {/* 🔒 Dec 10 2026 17:20 (owner: "বলটা ছোট থেকে ধাপে ধাপে বড়"): a small ball grows in steps into her big picture */}
+          <div className="relative grid h-[min(46vh,70vw)] w-[min(46vh,70vw)] place-items-center" style={{ animation: 'st-grow 1.9s cubic-bezier(.3,1.4,.5,1) forwards' }}>
             <span className="absolute inset-0 rounded-full border-2 border-dashed" style={{ borderColor: a.color, animation: 'st-spin 6s linear infinite' }} />
-            <span className="absolute inset-4 rounded-full" style={{ background: `radial-gradient(circle,#fff 0%, ${a.color} 30%, transparent 70%)`, boxShadow: `0 0 60px ${a.color}` }} />
+            <span className="absolute inset-[6%] rounded-full" style={{ background: `radial-gradient(circle,#fff 0%, ${a.color} 30%, transparent 70%)`, boxShadow: `0 0 80px ${a.color}` }} />
+            <img src={a.photo} alt={a.name} className="relative aspect-square w-[62%] rounded-full border-[3px] object-cover" style={{ borderColor: a.color }} />
           </div>
           <p className="mt-5 text-[40px] font-extrabold tracking-[0.35em] text-white" style={{ textShadow: `0 0 22px ${a.color}` }}>{a.name}</p>
           <div className="my-1 h-[2px] w-64" style={{ background: a.color }} />

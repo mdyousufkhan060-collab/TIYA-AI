@@ -853,7 +853,7 @@ export const DesktopRosePanel: React.FC<{
               {m.role === 'user' ? (
                 <MiniFace src={userAvatar} name={userName} />
               ) : (
-                <MiniFace src={talkA ? talkA.photo : "/agents/rose.png?v=4"} name={talkA ? talkA.name : "ROSE"} rose={!talkA} />
+                (() => { const ag = m.agent && m.agent !== 'rose' ? AGENTS.find((x) => x.id === m.agent) : null; return ag ? <MiniFace src={ag.photo} name={ag.name} /> : <MiniFace src="/agents/rose.png?v=4" name="ROSE" rose />; })()
               )}
               <div className="max-w-[82%]">
                 <p

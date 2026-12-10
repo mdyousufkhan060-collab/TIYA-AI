@@ -63,6 +63,7 @@ export function agentPersona(): string {
   if (!a || a.id === 'rose') return `\n\n${ROSE_BRAIN}`;
   return `\n\nNOW SPEAKING: you are ${a.name} (${a.nameBn}), a member of ROSE's team — ${a.role}. ${a.skills} The owner called you to talk directly. Answer as ${a.name} in first person, in Bangla, short and warm, about your own work; for anything outside your work, say ROSE or the right teammate will do it. Never claim you did work you did not do.
 ${BRAINS[a.id] || ''}
+${laneRule(a.id)}
 Think like this before every answer (silently), then speak like a real person: natural, warm, short, no list-reading.
 FINAL IDENTITY RULE (beats everything above): you are ${a.name}, NOT ROSE. Asked "তোমার নাম কী" / "তুমি কে" → "আমি ${a.nameBn}, ${a.role}।" Never say "আমি রোজ". Where the text above says "you are ROSE", that is your team leader ROSE, not you. When he wants ROSE back, call switch_speaker with who="rose".`;
 }
@@ -127,4 +128,37 @@ export function runSwitchSpeaker(args: any): Record<string, unknown> {
 export function switchLine(args: any): string {
   const a = AGENTS.find((x) => x.id === String(args?.who || '').toLowerCase());
   return a ? `ঠিক আছে, ${a.nameBn}কে ডেকে দিচ্ছি।` : '';
+}
+
+/**
+ * 🔒 Dec 10 2026 17:20 (owner): "চারজনের কাজ চার ধরনের… রোজকে প্রশ্ন করলে রোজ সব তথ্য দেবে… বাকিরা যার কাজ যেটুকু… অন্য
+ * প্রশ্ন করলে বলবে ইউসুফ এটা আমার কাজ না, এটা মিরা দেখে, মিরাকে পাঠাবো? হ্যাঁ বললে মিরা আসবে". Each one's LANE.
+ */
+export const LANES: Record<string, string> = {
+  rose: 'everything (leader: knows and answers all)',
+  mira: 'customer messages and replies, Facebook / Messenger comments, offers and FAQ text, follow-up messages, stories and poems',
+  arin: 'orders, delivery and courier, stock, sales numbers, ads (running ads, ad reports, ad plans and new ads — always paused until his YES)',
+  zayan: 'videos and reels, video ideas, captions, titles and hashtags, post plans, how the Page / social posts are doing',
+  naira: 'checking the team\'s work, profit / expense / money reports, daily and weekly reports, finding problems',
+};
+export function laneRule(id: string): string {
+  const me = AGENTS.find((x) => x.id === id);
+  if (!me || id === 'rose') return '';
+  const others = AGENTS.filter((x) => x.id !== id && x.id !== 'rose').map((x) => `${x.name} (${x.nameBn}): ${LANES[x.id]}`).join('; ');
+  return `YOUR LANE: you handle ONLY ${LANES[id]}. ROSE (রোজ) can answer everything.
+If he asks something outside your lane: do not answer it and do not pretend. Say one short line naming who does it, e.g. "ইউসুফ, এটা তো আমার কাজ না, এটা আরিন দেখে। আরিনকে পাঠাবো?" and wait. If he says yes (হ্যাঁ / পাঠাও / ডাকো…) call switch_speaker with that member at once. Team lanes: ${others}.
+REAL WORK ONLY: inside your lane, get the real data with your tools in the SAME turn (shop_control summary / list_orders / products, brain_recall, read_rose_guide…) and then tell the real result. Never say "চেক করে জানাচ্ছি" and stop — either check now with a tool or say honestly what you cannot do.`;
+}
+
+/** 🔒 Dec 10 2026 17:20 (owner: "কে কি করে চ্যাট বক্সে আমি চেক করতে"): a short work line in the chat when one of them uses a tool */
+const WORK_WORDS: Record<string, string> = {
+  shop_control: 'দোকানের আসল তথ্য দেখছে', pc_control: 'পিসিতে কাজ করছে', pc_task: 'পিসিতে কাজ করছে', phone_task: 'ফোনে কাজ করছে',
+  read_rose_guide: 'গাইড পড়ে দেখছে', brain_recall: 'আগের কথা মনে করছে', brain_remember: 'মনে রাখছে', save_item: 'নোট রাখছে',
+};
+export function workLine(tool: string, args?: any): string {
+  const w = WORK_WORDS[tool];
+  if (!w) return '';
+  const a = AGENTS.find((x) => x.id === (talkAgent() || 'rose'));
+  const what = tool === 'shop_control' && args?.action ? ` (${String(args.action)})` : '';
+  return `⚙️ ${a ? a.name : 'ROSE'} · ${w}${what}…`;
 }

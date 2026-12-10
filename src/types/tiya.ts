@@ -278,6 +278,8 @@ export interface ChatMessage {
   pendingAction?: PhoneAction;
   actionStatus?: ActionStatus;
   actionNote?: string;
+  /** 🔒 Dec 10 2026 17:20: who said it — rose / mira / arin / zayan / naira (the chat shows her name and photo) */
+  agent?: string;
 }
 
 export type VoiceState =

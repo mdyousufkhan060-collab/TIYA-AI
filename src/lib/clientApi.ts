@@ -1,7 +1,7 @@
 import { getLiveToken, reportLiveUsage } from './liveToken';
 import { HEARING_RULE } from './hearingRule';
 import { buildRoseGuideTool, promptForLive, promptForTurns, runRoseGuide } from '../utils/roseFiles/guideOnDemand';
-import { agentPersona, agentTop, AGENT_CALL_RULE, buildSwitchSpeakerTool, runSwitchSpeaker, switchLine, talkAgent, voiceNow } from './agentTalk';
+import { agentPersona, agentTop, AGENT_CALL_RULE, buildSwitchSpeakerTool, runSwitchSpeaker, switchLine, talkAgent, voiceNow, workLine } from './agentTalk';
 import { needsName, wakeOk, wakeFilter, strayWhileBusy, garbled } from './pcWake';
 import { voiceOnlyOn, isOwner, int16ToPcm, ownerTrustedNow } from './voiceLock';
 /**
@@ -1674,6 +1674,7 @@ export class LocalLiveSocket {
         this.sendTool(call.id, call.name, { ok: false, instruction: 'Nothing done: his answer was not a clear yes. Ask once more in a few words, e.g. "পরিষ্কার করে হ্যাঁ বা না বলুন।", and wait.' });
         continue;
       }
+      { const wl = workLine(call.name, call.args); if (wl) this.emit({ type: 'notice', text: wl }); } // 🔒 Dec 10 2026 17:20: who is doing what, in the chat
       if (call.name === 'pc_control' || call.name === 'pc_task') this.turnPc = true;
       if (call.name === 'trigger_phone_action') this.turnPhone = true;
       // Dec 5 2026 (owner): "ওকে একটা ভয়েস দাও" — a VOICE message, not a text one (voiceNote.ts; his YES first)
