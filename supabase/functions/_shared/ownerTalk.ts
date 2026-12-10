@@ -58,3 +58,13 @@ export async function ownerFacts(db: any, userId: string, businessId: string | n
   }
   return lines.join("\n") || "NO SHOP DATA";
 }
+
+/** 🔒 Dec 10 2026 (owner): a WhatsApp number (8801…) or e-mail that is the owner's own (owner_links) → his user id, else null.
+ *  The admin's personal WhatsApp was linked by hand on his request; WhatsApp replies use this when WhatsApp goes live. */
+export async function ownerOf(db: any, channel: "whatsapp" | "email", from: string): Promise<string | null> {
+  let id = String(from || "").trim().toLowerCase();
+  if (channel === "whatsapp") { id = id.replace(/\D/g, ""); if (/^01\d{9}$/.test(id)) id = `88${id}`; }
+  if (!id) return null;
+  const { data } = await db.from("owner_links").select("user_id").eq("channel", channel).eq("ext_id", id).limit(1).maybeSingle();
+  return data?.user_id || null;
+}

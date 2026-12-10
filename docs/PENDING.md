@@ -10,6 +10,11 @@
 - browser.py দ্রুত গান · pyhelper-err.log · SEE EVERYTHING (see.py: find / menu / set / state / wait)
 - 1.8.2-এর পর পরীক্ষা: "Chrome-এর Settings-এ নিচের দিকে Downloads খুঁজে দাও", "Notepad-এর File মেনুতে কী কী আছে বলো", "Word-এ Bold টিক দাও"
 
+## Meta অনুমতি আগে (Dec 10 2026)
+- এখন মনোযোগ: Meta Business verification আবার জমা + App Review ভিডিও (11টা অনুমতি) + Tech Provider
+- অনুমতি পেলে: fb-webhook ডিপ্লয় (OWNER TALK সহ), WhatsApp-এ ownerOf() জুড়ে দেওয়া, প্রথমে নিজের পেজে পরীক্ষা
+- আপাতত বাদ: পিসির সহকারী মোড (অনুমতি না পাওয়া দোকানের জন্য, পরে দরকার হলে)
+
 ## নতুন PC ড্যাশবোর্ড (ডেমো, সকালে মালিক দেখবেন)
 - https://claude.ai/artifact/SjDAFMLiTqFwmnLcwZnJVW — মালিকের ছবির মতো: বাম মেনু, ৫ এজেন্ট কার্ড (ছোট ছবি), সংখ্যা, চার্ট, Recent, Top products, Channel, Quick actions, এখন সাইটে / অ্যাড / সিডিউল / হ্যাঁ লাগবে; ডানে চ্যাট: Mic ON/OFF (OFF = ROSE শুধু বলে), বলে লিখুন, Voice Mode, Clear; উপরে Mic, ROSE voice, ক্যামেরা, নোটিফিকেশন। PC-তে গোল বল নেই, মোবাইলে থাকবে। ঠিক বললে আসলটা বানানো।
 
