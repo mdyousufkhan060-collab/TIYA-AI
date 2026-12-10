@@ -25,6 +25,13 @@ const VOL_UP = /(ভলিউম|volume|আওয়াজ|আওয়াজ|�
 const VOL_DOWN = /(ভলিউম|volume|আওয়াজ|আওয়াজ|সাউন্ড|sound).{0,12}(কমা|কমিয়ে|কম কর|down|আস্তে)/i;
 const MUTE = /^(মিউট|mute|আওয়াজ বন্ধ|আওয়াজ বন্ধ|সাউন্ড বন্ধ|ভলিউম বন্ধ)(\s*কর[োে]?|\s*দাও)?\s*[।!.]?$/i;
 
+// 🔒 Dec 10 2026 19:50 (owner "ঠিক আছে করো"): screen light, charge, desktop, screenshot — also instant, all harmless
+const BRIGHT_UP = /(স্ক্রিনের?\s*)?(আলো|ব্রাইটনেস|brightness|উজ্জ্বলতা).{0,12}(বাড়া|বাড়া|বাড়িয়ে|বাড়িয়ে|বেশি|up)/i;
+const BRIGHT_DOWN = /(স্ক্রিনের?\s*)?(আলো|ব্রাইটনেস|brightness|উজ্জ্বলতা).{0,12}(কমা|কমিয়ে|কম কর|down)/i;
+const BATTERY = /(চার্জ|ব্যাটারি|ব্যাটারি|battery).{0,14}(কত|কেমন|আছে|কতো|\?)|^(চার্জ|ব্যাটারি|battery)\s*[?？]?$/i;
+const DESKTOP = /^(ডেস্কটপ|desktop)\s*(দেখাও|দেখাও|এ যাও|এ যাও|খোলো)\s*[।!.]?$|^সব (জানালা|উইন্ডো|উইন্ডো) (ছোট|সরিয়ে|লুকা)/i;
+const SHOT = /^(স্ক্রিনশট|screenshot|স্ক্রিন শট)\s*(নাও|নেও|তোলো|দাও|নিয়ে রাখো|take)?\s*[।!.]?$/i;
+
 const STOP = /^((গান|ভিডিও|ভিডিও|ওয়াজ|ওয়াজ)(টা)?\s*)?(থামাও|থামো|বন্ধ করো|পজ করো|pause|stop)\s*[।!.]?$/i;
 const RESUME = /^(আবার|আবারো)\s*(চালাও|চালু করো|play)\s*[।!.]?$/i;
 const BACK = /^(রোজ\s*)?(ফিরে আসো|ফিরে এসো|ব্যাকে আসো|ব্যাক আসো|come back)\s*[।!.]?$/i;
@@ -44,6 +51,14 @@ export async function fastPc(message: string): Promise<string | null> {
   if (vol) {
     const r = await pcStep('volume', { action: vol });
     if (r?.status === 'done') return `${vol === 'up' ? 'আওয়াজ বাড়িয়েছি' : vol === 'down' ? 'আওয়াজ কমিয়েছি' : 'মিউট/আনমিউট করেছি'} ✅`;
+    return null; // PC did not answer → the normal way
+  }
+
+  const br = BRIGHT_UP.test(m) ? 'up' : BRIGHT_DOWN.test(m) ? 'down' : '';
+  const one = br ? ['brightness', { action: br }] : BATTERY.test(m) && !/ফোন|মোবাইল|phone/i.test(m) ? ['battery', {}] : DESKTOP.test(m) ? ['desktop', {}] : SHOT.test(m) ? ['screenshot', {}] : null;
+  if (one) {
+    const r = await pcStep(one[0] as string, one[1] as Record<string, unknown>);
+    if (r?.text && (r.status === 'done' || one[0] !== 'screenshot')) return r.status === 'done' ? `${r.text} ✅` : r.text;
     return null; // PC did not answer → the normal way
   }
 

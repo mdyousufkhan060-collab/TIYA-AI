@@ -1044,3 +1044,6 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## 🔒 Dec 10 2026 19:50 — PC: FREE WORD CLICK (py.ocr_find, pyhelper 1.2.1)
 - screen.find_text / best_span: Windows OCR (offline) gives each word's box; the named word is found and ROSE.exe click_xy presses it. pcVision.clickByLooking + mouseByLooking (right-click, hover, drag) try this FIRST (wordSpot) (no AI, no key), then the AI look. Send / Delete / Pay … never go this way. Tests: tests/test_ocr.py.
+
+## 🔒 Dec 10 2026 19:55 — PC FAST LANE + screen light / charge / desktop / screenshot (pcFast.ts)
+- "স্ক্রিনের আলো বাড়াও/কমাও", "চার্জ কত আছে" (not phone), "ডেস্কটপ দেখাও", "স্ক্রিনশট নাও" go straight to ROSE.exe (brightness, battery, desktop, screenshot) with no AI step. Lock / sleep stay out (they ask YES).
