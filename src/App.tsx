@@ -838,6 +838,23 @@ export default function App() {
   // call ends, the Android app brings ROSE back and sends 'rose-call-ended': ROSE listens again.
   const voiceStateNowRef = useRef(voiceState);
   voiceStateNowRef.current = voiceState;
+  // 🔒 Dec 10 2026 16:29 (owner: "মিরা আইসা সরে যায়, রোজ কথা বলে — প্রত্যেকের কথা আলাদা, রোজ কোনো কথা বলবে না"): when an
+  // agent is called (or ROSE is called back) during a LIVE voice talk, the talk restarts by itself after ROSE's short line,
+  // now with the agent's own voice and persona (useTiyaLiveVoice → voiceNow, clientApi → agentPersona), until he calls ROSE
+  const agentSwapRef = useRef(0);
+  useEffect(() => {
+    const on = () => {
+      if (!fastVoice || !['connecting', 'listening', 'thinking', 'speaking'].includes(String(voiceStateNowRef.current))) return;
+      const my = ++agentSwapRef.current;
+      window.setTimeout(() => {
+        if (my !== agentSwapRef.current) return;
+        liveStopVoice();
+        window.setTimeout(() => { if (my === agentSwapRef.current) liveToggleVoice(); }, 700);
+      }, 1600);
+    };
+    window.addEventListener('rose-agent-stage', on);
+    return () => window.removeEventListener('rose-agent-stage', on);
+  }, [fastVoice, liveStopVoice, liveToggleVoice]);
   useEffect(() => {
     let t: number | undefined;
     const onStart = () => {

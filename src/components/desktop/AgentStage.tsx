@@ -45,7 +45,7 @@ export const AgentStage: React.FC<{ tasks: AgentTask[]; level?: number; onAsk?: 
   const [id, setId] = useState<string | null>(() => talkAgent());
   const [intro, setIntro] = useState(false);
   useEffect(() => {
-    const on = (e: Event) => { const v = ((e as CustomEvent).detail?.id as string | null) || null; setId(v); if (v) setIntro(true); };
+    const on = (e: Event) => { const v = ((e as CustomEvent).detail?.id as string | null) || null; setId((old) => { if (v && v !== old) setIntro(true); return v; }); };
     window.addEventListener('rose-agent-stage', on);
     return () => window.removeEventListener('rose-agent-stage', on);
   }, []);

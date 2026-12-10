@@ -16,6 +16,8 @@ const JOB = /(লিখ|লেখ|উত্তর|রিপ্লাই|পো�
 const CALL = /(কে|কেও)?\s*(ডাকো|ডাক|ডেকে দাও|ডেকে দাও|ডাকেন|পাঠাও|পাঠাও|নিয়ে আসো|আসতে বলো|সামনে আনো|দেখাও|সাথে কথা বলব|সাথে কথা বলতে চাই|\bcall\b|\bopen\b)/i;
 const BACK = /((রোজ|রোজা|\brose\b)(কে)?\s*(ডাকো|ডাক|ফিরে আসো|ফিরে এসো|ফেরাও|আসো))|^(ফিরে আসো|ফিরে এসো|বিদায়|বাই|bye|close)\s*[।!.]?$/i;
 
+function talkAgentRaw(): string | null { try { return (JSON.parse(localStorage.getItem(KEY) || 'null') as { id: string } | null)?.id || null; } catch { return null; } }
+
 export function talkAgent(): string | null {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) || 'null') as { id: string; at: number } | null;
@@ -24,6 +26,7 @@ export function talkAgent(): string | null {
 }
 
 export function setTalkAgent(id: string | null) {
+  if (id === talkAgentRaw()) { try { localStorage.setItem(KEY, JSON.stringify({ id, at: Date.now() })); } catch { /* */ } return; } // same agent again: stay, no new intro / restart
   try { if (id) localStorage.setItem(KEY, JSON.stringify({ id, at: Date.now() })); else localStorage.removeItem(KEY); } catch { /* blocked storage */ }
   window.dispatchEvent(new CustomEvent('rose-agent-stage', { detail: { id } }));
 }
