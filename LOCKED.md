@@ -1023,3 +1023,6 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## 🔒 Dec 10 2026 18:30 — PC background press + green frame (see.py press, 1.8.2)
 - py.ui_press: presses by name through UI Automation only (invoke / toggle / select / expand), never the mouse or keyboard; a green frame flashes around the thing first (also on find / set). Password / bank refused; danger words need YES. pcAgent {"do":"press"} preferred over click when the name is known.
+
+## 🔒 Dec 10 2026 18:35 — learn from his corrections (learnRule.ts)
+- After a correction she fixes it, then asks "এখন থেকে এভাবেই করবো — মনে রাখবো?"; only on yes → brain_remember "RULE: …" (preference, importance 5), which comes back in every prompt for all five. Live, text chat, premium voice.
