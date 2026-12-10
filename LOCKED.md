@@ -1000,3 +1000,7 @@ Each feature lives in its own file, so changing one never breaks another.
 - Each new assistant chat message carries agent (App updateMessages); chat shows her name + photo (phone ChatScreen, PC DesktopHub).
 - workLine(): "⚙️ ARIN · দোকানের আসল তথ্য দেখছে…" in the chat when one of them uses a tool (kept out of the AI's history).
 - Stage intro: small ball grows in steps into her big picture (st-grow).
+
+## 🔒 Dec 10 2026 17:25 — barge-in + smart outside the lane
+- clientApi gateNoise: while she talks, his voice passes at echo×1.7 (min 0.022) for ~0.25 s; then she stops at once on this side (interrupted + her rest of the turn dropped until the server's interrupted/turnComplete). Hook clears __roseSpeakUntil on interrupted.
+- laneRule: lanes limit only business work/data; everyday talk, knowledge, advice, feelings → each one answers herself with real thinking.

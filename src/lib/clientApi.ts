@@ -883,6 +883,7 @@ export class LocalLiveSocket {
   private echoLvl = 0.02;
   private loudRun = 0;
   private herOn = false;
+  private bargedIn = false; // he talked over her: her remaining audio of this turn is dropped
   private herAt = 0;
   private gateNoise(b64: string): string {
     try {
@@ -915,15 +916,22 @@ export class LocalLiveSocket {
       // open only briefly, so her next words are not let through after him. Outside her talk nothing changed.
       if (herVoice) {
         if (!this.herOn) { this.herOn = true; this.herAt = now; this.gateOpenUntil = 0; this.loudRun = 0; }
-        threshold = Math.max(threshold, 0.035, this.echoLvl * 2.5);
+        // 🔒 Dec 10 2026 17:25 (owner: "মাঝখানে কথা বলি ওদের কথা বন্ধ হয় না"): the bar for him over her was too high
+        // (0.035 / echo×2.5, 3 frames) — now echo×1.7 (min 0.022) for ~0.25 s, and when he really talks over her she
+        // stops AT ONCE on this side (BARGE-IN), without waiting for the server
+        threshold = Math.max(threshold, 0.022, this.echoLvl * 1.7);
         const loud = rms > threshold;
         // learn her echo: follows it up quickly when it is not him, comes down slowly
         this.echoLvl += (rms - this.echoLvl) * (loud ? 0.03 : rms > this.echoLvl ? 0.3 : 0.02);
         this.echoLvl = Math.min(0.2, Math.max(0.01, this.echoLvl));
         const learning = now - this.herAt < 500 && rms < 0.15; // her first half second: learn, let only a shout through
         if (loud && !learning) {
-          this.loudRun += 1;
-          if (this.loudRun >= 3) { this.gateOpenUntil = now + 300; return b64; }
+          this.loudRun += n / 16000; // seconds of loud voice (16 kHz frames)
+          if (this.loudRun >= 0.25) {
+            this.gateOpenUntil = now + 900;
+            if (!this.bargedIn) { this.bargedIn = true; this.emit({ type: 'interrupted' }); }
+            return b64;
+          }
         } else this.loudRun = 0;
         if (now < this.gateOpenUntil) return b64;
       } else {
@@ -1537,10 +1545,11 @@ export class LocalLiveSocket {
     // 🔒 Dec 10 2026 16:25 (owner screen: ROSE said "আমি মিরাকে ডেকে দিচ্ছি" 3 times and nothing came): her OWN words
     // "…কে ডেকে দিচ্ছি" bring the agent on screen too
     for (const part of content?.modelTurn?.parts ?? []) {
-      if (part.inlineData?.data && !this.turnMuted) { const d = part.inlineData.data; vlHold(() => this.emit({ type: 'audio', data: d })); }
+      if (part.inlineData?.data && !this.turnMuted && !this.bargedIn) { const d = part.inlineData.data; vlHold(() => this.emit({ type: 'audio', data: d })); }
     }
     if (content?.interrupted) this.emit({ type: 'interrupted' });
     if (content?.outputTranscription?.text || content?.modelTurn) this.modelBusy = true;
+    if (content?.interrupted || content?.turnComplete) this.bargedIn = false;
     if (content?.turnComplete) {
       this.modelBusy = false;
       this.lastTurnEnd = Date.now();

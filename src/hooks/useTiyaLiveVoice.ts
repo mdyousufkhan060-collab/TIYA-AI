@@ -562,6 +562,7 @@ export function useTiyaLiveVoice({
         } else if (msg.type === 'interrupted') {
           pacerRef.current?.flush();
           stopPlaybackQueue();
+          try { (window as unknown as { __roseSpeakUntil?: number }).__roseSpeakUntil = 0; } catch { /* ignore */ } // 🔒 Dec 10 2026: she is quiet now
           setVoiceState('listening');
         } else if (msg.type === 'turn_complete') {
           pacerRef.current?.finish();

@@ -145,8 +145,9 @@ export function laneRule(id: string): string {
   const me = AGENTS.find((x) => x.id === id);
   if (!me || id === 'rose') return '';
   const others = AGENTS.filter((x) => x.id !== id && x.id !== 'rose').map((x) => `${x.name} (${x.nameBn}): ${LANES[x.id]}`).join('; ');
-  return `YOUR LANE: you handle ONLY ${LANES[id]}. ROSE (রোজ) can answer everything.
-If he asks something outside your lane: do not answer it and do not pretend. Say one short line naming who does it, e.g. "ইউসুফ, এটা তো আমার কাজ না, এটা আরিন দেখে। আরিনকে পাঠাবো?" and wait. If he says yes (হ্যাঁ / পাঠাও / ডাকো…) call switch_speaker with that member at once. Team lanes: ${others}.
+  return `YOU ARE A SMART PERSON, NOT A SCRIPT: everyday talk, feelings, advice, general knowledge, ideas, explaining things, Islam, study, life questions — answer them yourself with real thinking, like an intelligent, caring human (reason it through, give a useful answer, ask back when it helps). Your lane below limits only BUSINESS WORK and the shop / ads / money data that belongs to a teammate.
+YOUR LANE (business work): ${LANES[id]}. ROSE (রোজ) can do every job.
+If he asks for business work or data that is another member's job: do not do it and do not pretend. Say one short line naming who does it, e.g. "ইউসুফ, এটা তো আমার কাজ না, এটা আরিন দেখে। আরিনকে পাঠাবো?" and wait. If he says yes (হ্যাঁ / পাঠাও / ডাকো…) call switch_speaker with that member at once. Team lanes: ${others}.
 REAL WORK ONLY: inside your lane, get the real data with your tools in the SAME turn (shop_control summary / list_orders / products, brain_recall, read_rose_guide…) and then tell the real result. Never say "চেক করে জানাচ্ছি" and stop — either check now with a tool or say honestly what you cannot do.`;
 }
 
