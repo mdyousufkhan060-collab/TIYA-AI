@@ -27,8 +27,15 @@ export function startAdSkip(): void {
       const sm = title.match(/facebook|instagram|tiktok/i);
       if (yt) site = ''; else if (sm) site = sm[0];
       if (yt) {
-        const btn = els.find((e) => /button/i.test(e.type) && SKIP.test(String(e.name || '').trim()));
-        if (btn) await pcStep('click', { i: btn.i });
+        // 🔒 Dec 10 2026 (owner PC test: an ad page "SaladCloud" opened after a song): never a "visit site / sponsored /
+        // navigation" element; after the click, if the window is no longer YouTube, go straight back (Alt+Left)
+        const btn = els.find((e) => /button/i.test(e.type) && SKIP.test(String(e.name || '').trim()) && !/navigation|visit|site|sponsor|learn|ভিজিট|সাইট/i.test(String(e.name || '')));
+        if (btn) {
+          await pcStep('click', { i: btn.i });
+          await new Promise((w) => setTimeout(w, 1200));
+          const after = await pcStep('read_screen', {});
+          if (!/youtube/i.test(String(after?.result?.title || ''))) await pcStep('key', { keys: '%{LEFT}' });
+        }
       }
     } catch { /* try again next time */ }
     // Dec 3 11:37 (owner test log): YouTube behind another window for 30 min was read every 7 s for nothing —

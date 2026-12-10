@@ -114,7 +114,10 @@ fn spawn() -> Result<Py, String> {
         cmd.env("PATH", format!("{}\\System32;{}", r, d.display()));
     }
     cmd.env("ROSE_PY_TOKEN", &tok).env("PYTHONIOENCODING", "utf-8");
-    cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());
+    // Dec 10 2026: the helper's own error text goes to a small log beside helper.log (it died on YouTube with no reason shown)
+    let err = std::env::var("LOCALAPPDATA").ok().map(|l| std::path::Path::new(&l).join("com.myrosebd.rose").join("pyhelper-err.log"))
+        .and_then(|f| std::fs::OpenOptions::new().create(true).append(true).open(f).ok());
+    cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(match err { Some(f) => Stdio::from(f), None => Stdio::null() });
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
