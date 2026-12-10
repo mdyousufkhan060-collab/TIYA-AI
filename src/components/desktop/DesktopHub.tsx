@@ -53,7 +53,6 @@ import {
 import { supabase } from '../../lib/supabase';
 import { loadProfilesByEmail, loadProfilesById } from '../admin/UserAvatar';
 import { AgentOffice } from './AgentOffice'
-import { AgentStage } from './AgentStage'
 import { talkAgent } from '../../lib/agentTalk';
 import { AGENTS, AgentTask, agentById } from '../../lib/agents';
 import { ChatMessage, VoiceState } from '../../types/tiya';
@@ -593,7 +592,7 @@ export const DesktopDashboard: React.FC<{
   onOpenTeam: () => void; onAction?: (k: 'product' | 'orders' | 'shop' | 'bars') => void; onQuick?: (k: QuickKey) => void;
   /** 🔒 Dec 10 2026: the voice level (the called agent's orb dots) and a way to ask her from her modules */
   level?: number; onAsk?: (text: string) => void;
-}> = ({ userId, isAdmin, userName, chatCount = 0, hasAiKey, onOpenTeam, onAction, onQuick, level, onAsk }) => {
+}> = ({ userId, isAdmin, userName, chatCount = 0, hasAiKey, onOpenTeam, onAction, onQuick }) => {
   const { tiles, tasks, feed } = useDashboardData(userId, isAdmin);
   const [range, setRange] = useState<7 | 30>(30);
   const [orders, setOrders] = useState<Array<{ created_at: string; total: number }>>([]);
@@ -699,8 +698,6 @@ export const DesktopDashboard: React.FC<{
           Analytics Overview. Quick Tools stay, as one row under the office. */}
       <section className="relative shrink-0">
         <AgentOffice tasks={tasks} onOpenTeam={onOpenTeam} />
-        {/* 🔒 Dec 10 2026 (owner): a called agent's big-orb screen over the office (AgentStage.tsx) */}
-        <AgentStage tasks={tasks} level={level} onAsk={onAsk} />
       </section>
       {/* 🔒 Dec 10 2026 (owner OK, rose_home_office_hud_mockup): one row under the office — QUICK TOOLS · RECENT ACTIVITY · SYSTEM STATUS */}
       <div className="grid shrink-0 grid-cols-1 gap-3 lg:grid-cols-3">

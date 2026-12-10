@@ -36,7 +36,8 @@ export function agentCall(message: string): string | null {
   const m = String(message || '').trim();
   if (!m || m.length > 60) return null;
   const now = talkAgent();
-  if (now && BACK.test(m)) { setTalkAgent(null); return 'এই তো আমি ফিরে এসেছি।'; }
+  // 🔒 16:35 (owner): ROSE called back comes full screen like the others (her own stage)
+  if (now && now !== 'rose' && BACK.test(m)) { setTalkAgent('rose'); return 'এই তো আমি ফিরে এসেছি।'; }
   const hit = NAMES.find(([, re]) => re.test(m));
   const soft = hit && m.length <= 45 && !JOB.test(m) && /(বলো|বল|আসো|আসতে|এসো|কোথায়|দাও|আনো)/.test(m);
   if (!CALL.test(m) && !soft) return null;

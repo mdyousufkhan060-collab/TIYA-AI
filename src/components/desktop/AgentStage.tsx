@@ -7,16 +7,20 @@
  * (event rose-agent-stage). Own file.
  */
 import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AGENTS, type AgentTask } from '../../lib/agents';
 import { setTalkAgent, talkAgent } from '../../lib/agentTalk';
+import { supabase } from '../../lib/supabase';
 
 const MODULES: Record<string, string[]> = {
+  rose: ['Team task', 'PC control', 'My shop today', 'News today', 'Talk with me'],
   mira: ['Customer replies', 'Facebook comments', 'Offers · FAQ', 'Follow-up messages', 'Stories · poems'],
   arin: ['Orders today', 'Stock check', 'Courier booking', 'Sales summary', 'Ad plan (paused)'],
   zayan: ['Reel captions', 'Titles · hashtags', 'Post plan', 'Video ideas', 'Social check'],
   naira: ['Check work', 'Profit report', 'Expenses', 'Find problems', 'Daily report'],
 };
 const ASK: Record<string, string> = {
+  'Team task': 'টিমকে আজকের একটা কাজ দাও', 'PC control': 'পিসিতে কী কী করতে পারো বলো', 'My shop today': 'আজ দোকানের অবস্থা কী', 'News today': 'আজকের খবর বলো', 'Talk with me': 'একটু গল্প করি',
   'Customer replies': 'নতুন কাস্টমার মেসেজগুলোর উত্তর লেখো', 'Facebook comments': 'আজকের ফেসবুক কমেন্টগুলোর উত্তর লেখো',
   'Offers · FAQ': 'একটা নতুন অফার আর FAQ লেখো', 'Follow-up messages': 'আগ্রহী কাস্টমারদের ফলো-আপ মেসেজ লেখো', 'Stories · poems': 'একটা ছোট গল্প শোনাও',
   'Orders today': 'আজকের অর্ডারগুলো বলো', 'Stock check': 'কোন প্রোডাক্টের স্টক কম দেখো', 'Courier booking': 'কোন অর্ডার কুরিয়ারে দেওয়া বাকি দেখো',
@@ -41,34 +45,54 @@ const Gauge: React.FC<{ v: number; label: string; text: string; c: string }> = (
   );
 };
 
-export const AgentStage: React.FC<{ tasks: AgentTask[]; level?: number; onAsk?: (text: string) => void }> = ({ tasks, level = 0, onAsk }) => {
+// 🔒 Dec 10 2026 16:35 (owner: "মোবাইল পিসি দুই জায়গায় একরকম"): mounted once in App for PC AND phone; reads its own tasks
+export const AgentStage: React.FC<{ userId: string; level?: number; onAsk?: (text: string) => void }> = ({ userId, level = 0, onAsk }) => {
+  const [tasks, setTasks] = useState<AgentTask[]>([]);
   const [id, setId] = useState<string | null>(() => talkAgent());
   const [intro, setIntro] = useState(false);
+  // 🔒 Dec 10 2026 16:35 (owner): the called one fills the WHOLE screen (the chat panel is gone); the small floating orb
+  // takes him back to the home page with the chat. A page load never opens it by itself.
+  const [open, setOpen] = useState(false);
   useEffect(() => {
-    const on = (e: Event) => { const v = ((e as CustomEvent).detail?.id as string | null) || null; setId((old) => { if (v && v !== old) setIntro(true); return v; }); };
+    const on = (e: Event) => { const v = ((e as CustomEvent).detail?.id as string | null) || null; setOpen(!!v); setId((old) => { if (v && v !== old) setIntro(true); return v; }); };
     window.addEventListener('rose-agent-stage', on);
     return () => window.removeEventListener('rose-agent-stage', on);
   }, []);
   useEffect(() => { if (!intro) return; const t = window.setTimeout(() => setIntro(false), 1700); return () => window.clearTimeout(t); }, [intro, id]);
+  useEffect(() => {
+    if (!open || !userId) return;
+    const load = () => void supabase.from('agent_tasks').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(80).then(({ data }) => setTasks((data as AgentTask[]) || []));
+    load();
+    const t = window.setInterval(load, 10000);
+    return () => window.clearInterval(t);
+  }, [open, userId, id]);
   const [tick, setTick] = useState(0);
   useEffect(() => { if (!id) return; const t = window.setInterval(() => setTick((x) => x + 1), 90); return () => window.clearInterval(t); }, [id]);
 
-  const a = AGENTS.find((x) => x.id === id && x.id !== 'rose');
+  const a = AGENTS.find((x) => x.id === id);
   const mine = useMemo(() => tasks.filter((t) => t.agent === id), [tasks, id]);
-  if (!a) return null;
+  if (!a || !open) return null;
   const done = mine.filter((t) => t.status === 'done').length;
   const working = mine.filter((t) => t.status === 'working' || t.status === 'queued').length;
   const scores = mine.map((t) => Number(t.check_score) || 0).filter(Boolean);
   const avg = scores.length ? scores.reduce((x, y) => x + y, 0) / scores.length : 0;
   const pct = mine.length ? done / mine.length : 0;
   const skills = a.skills.split(/[;.]/).map((x) => x.trim()).filter((x) => x.length > 3).slice(0, 4);
-  const lv = Math.min(1, level * 1.6);
+  // her voice: while the app plays the reply (window.__roseSpeakUntil) the dots dance even when the mic level is 0
+  const talking = Date.now() < ((window as unknown as { __roseSpeakUntil?: number }).__roseSpeakUntil || 0);
+  const lv = Math.max(Math.min(1, level * 1.6), talking ? 0.35 + Math.abs(Math.sin(tick / 3)) * 0.4 : 0);
   const dots = Array.from({ length: 25 }, (_, i) => 5 + Math.abs(Math.sin(tick / 2.2 + i * 0.7)) * (lv > 0.03 ? 6 + lv * 30 : 3));
 
   return (
-    <div className="absolute inset-0 z-20 overflow-hidden rounded-[14px] border" style={{ borderColor: `${a.color}66`, background: 'radial-gradient(ellipse at center, #0b1638 0%, #050b22 70%)' }}>
+    createPortal(<div className="fixed inset-0 z-[60] overflow-hidden" style={{ background: 'radial-gradient(ellipse at center, #0b1638 0%, #050b22 70%)' }}>
+      {/* the floating orb: tap → back to the home page and the chat (she keeps talking) */}
+      <button type="button" onClick={() => setOpen(false)} aria-label="Open the chat and home" title="Chat · Home"
+        className="fixed bottom-6 right-6 z-[61] grid h-20 w-20 place-items-center rounded-full" style={{ background: `radial-gradient(circle,#fff 0%, ${a.color} 32%, ${a.color}33 62%, transparent 72%)`, boxShadow: `0 0 ${30 + lv * 40}px ${a.color}`, transform: `scale(${1 + lv * 0.1})` }}>
+        <span className="absolute -inset-2 rounded-full border-2 border-dashed" style={{ borderColor: a.color, animation: 'st-spin 8s linear infinite' }} />
+        <span className="relative text-[10px] font-extrabold tracking-widest text-white">CHAT</span>
+      </button>
       <style>{`@keyframes st-spin{to{transform:rotate(360deg)}} @keyframes st-in{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}`}</style>
-      <button type="button" aria-label="Back to the office" onClick={() => setTalkAgent(null)} className="absolute right-3 top-2 z-30 rounded-full border border-white/15 px-2.5 py-0.5 text-[12px] font-bold text-slate-200 hover:bg-white/10">× ROSE</button>
+      <button type="button" aria-label="Back to the office" onClick={() => setTalkAgent(null)} className="absolute right-4 top-3 z-30 rounded-full border border-white/15 px-2.5 py-0.5 text-[12px] font-bold text-slate-200 hover:bg-white/10">× ROSE</button>
       {intro ? (
         <div className="flex h-full flex-col items-center justify-center" style={{ animation: 'st-in .5s ease-out' }}>
           <p className="mb-3 text-[10px] font-bold tracking-[0.3em]" style={{ color: a.color }}>LINK SECURE</p>
@@ -81,9 +105,9 @@ export const AgentStage: React.FC<{ tasks: AgentTask[]; level?: number; onAsk?: 
           <p className="text-[12px] font-bold tracking-[0.5em]" style={{ color: a.color }}>• ONLINE</p>
         </div>
       ) : (
-        <div className="grid h-full grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)] gap-2 p-3" style={{ animation: 'st-in .4s ease-out' }}>
-          {/* LEFT: only her vitals and skills */}
-          <div className="flex min-h-0 flex-col gap-2 rounded-[12px] border p-2.5" style={{ borderColor: `${a.color}44`, background: '#0a1430cc' }}>
+        <div className="grid h-full grid-cols-1 grid-rows-[minmax(0,1fr)_auto] gap-2 overflow-y-auto p-3 pb-28 pt-12 sm:pb-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)] sm:grid-rows-1 sm:p-6 sm:pt-14" style={{ animation: 'st-in .4s ease-out' }}>
+          {/* LEFT: only her vitals and skills (PC; hidden on a phone) */}
+          <div className="hidden min-h-0 flex-col sm:flex gap-2 rounded-[12px] border p-2.5" style={{ borderColor: `${a.color}44`, background: '#0a1430cc' }}>
             <p className="text-[10px] font-extrabold tracking-[0.16em]" style={{ color: a.color }}>{a.name} · VITALS</p>
             <div className="grid grid-cols-2 gap-1">
               <Gauge v={Math.min(1, mine.length / 20)} label="JOBS" text={String(mine.length)} c={a.color} />
@@ -97,7 +121,7 @@ export const AgentStage: React.FC<{ tasks: AgentTask[]; level?: number; onAsk?: 
             </div>
           </div>
           {/* CENTRE: the big orb */}
-          <div className="flex min-h-0 flex-col items-center justify-center">
+          <div className="order-first flex min-h-0 flex-col items-center justify-center sm:order-none">
             <div className="relative grid aspect-square w-[min(72%,230px)] place-items-center">
               <span className="absolute inset-0 rounded-full border-2 border-dashed" style={{ borderColor: `${a.color}aa`, animation: 'st-spin 14s linear infinite' }} />
               <span className="absolute inset-3 rounded-full border-2" style={{ borderColor: 'transparent', borderTopColor: a.color, borderBottomColor: a.color, animation: 'st-spin 5s linear infinite reverse' }} />
@@ -132,7 +156,7 @@ export const AgentStage: React.FC<{ tasks: AgentTask[]; level?: number; onAsk?: 
           </div>
         </div>
       )}
-    </div>
+    </div>, document.body)
   );
 };
 

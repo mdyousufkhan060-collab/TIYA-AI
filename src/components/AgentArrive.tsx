@@ -37,8 +37,8 @@ export const AgentArrive: React.FC<{ userId: string }> = ({ userId }) => {
     const iv = window.setInterval(() => { if (!document.hidden) void look(); }, 6000); // backup when realtime is off
     // 🔒 Dec 10 2026 (owner): "মিরাকে ডাকো" on the phone → she arrives with light too (agentTalk.ts)
     const called = (e: Event) => { const id = (e as CustomEvent).detail?.id as string | null; if (id) setShow({ id: `call-${Date.now()}`, agent: id, title: 'আপনার সাথে কথা বলছে' }); };
-    window.addEventListener('rose-agent-stage', called);
-    return () => { stop = true; window.clearInterval(iv); void supabase.removeChannel(ch); window.removeEventListener('rose-agent-stage', called); };
+    void called; // 16:35: a call now opens the full-screen stage (AgentStage) on the phone too; jobs keep this light
+    return () => { stop = true; window.clearInterval(iv); void supabase.removeChannel(ch); };
   }, [userId]);
 
   useEffect(() => {

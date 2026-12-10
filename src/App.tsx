@@ -126,6 +126,7 @@ import { startCareSync } from './lib/smartCare';
 import { PcLiteHome, PcLiteSide, usePcLight, type PcLiteNav } from './components/desktop/PcLite';
 import { PcBizMenu } from './components/desktop/PcBizMenu';
 import { AgentArrive } from './components/AgentArrive';
+import { AgentStage } from './components/desktop/AgentStage';
 import { agentPersona, talkAgent, AGENT_VOICE } from './lib/agentTalk';
 import { DESKTOP_NAV_ITEMS, DesktopDashboard, DesktopNav, DesktopRosePanel, DesktopSideNav, DesktopTab, DesktopTeam, DesktopTopBar } from './components/desktop/DesktopHub';
 import { PcMenu } from './components/desktop/PcMenu';
@@ -2855,6 +2856,8 @@ export default function App() {
       />}
       {/* 🔒 Dec 10 2026 (owner): on the phone an agent who gets a job arrives with light (AgentArrive.tsx); the PC shows it in the office */}
       {!desktopMode && !pcLite && session?.user?.id && <AgentArrive userId={session.user.id} />}
+      {/* 🔒 Dec 10 2026 16:35 (owner): a called agent (or ROSE) fills the whole screen, PC and phone alike (AgentStage.tsx) */}
+      {session?.user?.id && <AgentStage userId={session.user.id} level={orbLevel} onAsk={(t) => void handleSendChat(t)} />}
       {/* 🔒 Dec 2 2026 (owner OK): ROSE Windows app asks ALLOW PC CONTROL? once (DesktopAllow.tsx) */}
       <DesktopAllow signedIn={Boolean(session?.user?.id)} />
       {/* 🔒 Dec 2 2026 22:34 (owner OK): SMART CARE on the PC (PcCare.tsx) */}
