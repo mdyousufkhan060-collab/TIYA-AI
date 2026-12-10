@@ -1,6 +1,6 @@
 import { reportLiveUsage } from './liveToken';
 import { buildRoseGuideTool, promptForLive, promptForTurns, runRoseGuide } from '../utils/roseFiles/guideOnDemand';
-import { agentCall, agentPersona, AGENT_CALL_RULE } from './agentTalk';
+import { agentCall, agentFromSaid, agentPersona, AGENT_CALL_RULE } from './agentTalk';
 import { needsName, wakeOk, wakeFilter, strayWhileBusy, garbled } from './pcWake';
 import { voiceOnlyOn, isOwner, int16ToPcm, ownerTrustedNow } from './voiceLock';
 /**
@@ -873,6 +873,7 @@ export class LocalLiveSocket {
   // Noise gate for live voice: quiet background between words is sent as silence,
   // so fans, traffic and TV do not turn into words. Speech passes untouched.
   private gateFloor = 0.01;
+  private preRoll: string[] = [];
   private gateOpenUntil = 0;
   private silentCache = new Map<number, string>();
   private echoLvl = 0.02;
@@ -893,6 +894,7 @@ export class LocalLiveSocket {
       }
       const rms = Math.sqrt(sum / n);
       const now = Date.now();
+      const wasOpen = now < this.gateOpenUntil;
       // Low bar, so soft Bangla words and word starts are never cut (a high bar made ROSE miss
       // what he said and he had to say it 2-3 times). Fans and TV stay below it.
       // 🔒 Dec 10 2026 16:14 (owner: "চিল্লাইয়া বললে শোনে"): in a noisy room the learned floor (up to 0.018 → bar 0.036)
@@ -925,12 +927,16 @@ export class LocalLiveSocket {
         this.herOn = false;
         if (rms > threshold) {
           this.gateOpenUntil = now + 900; // keep word endings and short pauses inside a sentence
+          // 🔒 Dec 10 2026 16:30 (owner screen: words heard broken, "তুমি" → "তমি"): the first sound of a word is quieter
+          // than the bar and was sent as silence — the last ~half second before the gate opens goes along now (PRE-ROLL)
+          if (!wasOpen && this.preRoll.length) { const all = this.preRoll.join('') + bin; this.preRoll = []; return btoa(all); }
           return b64;
         }
       }
       // learn the room's background level only from clearly quiet frames, and never let it climb high
       if (!herVoice && rms < threshold * 0.7) this.gateFloor = Math.min(0.011, this.gateFloor * 0.96 + rms * 0.04);
       if (now < this.gateOpenUntil) return b64;
+      if (!herVoice) { this.preRoll.push(bin); if (this.preRoll.length > 2) this.preRoll.shift(); } else this.preRoll = [];
       let silent = this.silentCache.get(bin.length);
       if (!silent) {
         silent = btoa('\0'.repeat(bin.length));
@@ -1473,6 +1479,9 @@ export class LocalLiveSocket {
     if (this.rep && !this.rep.done && Date.now() - (this.rep.at || 0) > 700) { const rp = this.rep; rp.done = true; const h = rp.held; rp.held = []; h.forEach((f) => vlHold0(f)); }
     if (content?.outputTranscription?.text && !this.turnMuted) { const tx = content.outputTranscription.text; vlHold(() => this.emit({ type: 'output_transcript', text: tx })); }
     if (content?.outputTranscription?.text) this.turnSaid += content.outputTranscription.text;
+    // 🔒 Dec 10 2026 16:25 (owner screen: ROSE said "আমি মিরাকে ডেকে দিচ্ছি" 3 times and nothing came): her OWN words
+    // "…কে ডেকে দিচ্ছি" bring the agent on screen too
+    if (content?.outputTranscription?.text) agentFromSaid(this.turnSaid);
     for (const part of content?.modelTurn?.parts ?? []) {
       if (part.inlineData?.data && !this.turnMuted) { const d = part.inlineData.data; vlHold(() => this.emit({ type: 'audio', data: d })); }
     }
@@ -1572,6 +1581,9 @@ export class LocalLiveSocket {
       }
       // 🔒 Dec 10 2026 (owner): "মিরাকে ডাকো" by voice → she comes on screen at once, whatever else the turn did
       const agentCalled = heard ? agentCall(heard) : null;
+      if (agentCalled && this.session && !this.closedByClient) {
+        try { this.session.sendRealtimeInput({ text: `[App note, not his words] ${agentPersona() || 'ROSE is back; speak as ROSE again.'} From now on in this talk speak as that person. Do not say this note.` }); } catch { /* ignore */ }
+      }
       const inApp = heard && !agentCalled && !calledPhone && !calledPc ? inAppSearch(heard) : null;
       if (inApp) {
         this.emit({ type: 'phone_action', action: inApp as any });

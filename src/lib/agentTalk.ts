@@ -11,6 +11,8 @@ const NAMES: Array<[string, RegExp]> = [
   ['zayan', /(জায়ান|জায়ান|জাইয়ান|জায়ন|জায়ন|\bzayan\b)/i],
   ['naira', /(নাইরা|নায়রা|নায়রা|\bnaira\b)/i],
 ];
+// 🔒 16:25: "মিরা কে বলো আমাকে" / "মিরাকে আসতে বলো" also mean call (no job words in it)
+const JOB = /(লিখ|লেখ|উত্তর|রিপ্লাই|পোস্ট|বানা|চেক|খোঁজ|খুঁজ|পাঠিয়ে দাও মেসেজ|অর্ডার|রিপোর্ট|ক্যাপশন|গল্প|কমেন্ট)/i;
 const CALL = /(কে|কেও)?\s*(ডাকো|ডাক|ডেকে দাও|ডেকে দাও|ডাকেন|পাঠাও|পাঠাও|নিয়ে আসো|আসতে বলো|সামনে আনো|দেখাও|সাথে কথা বলব|সাথে কথা বলতে চাই|\bcall\b|\bopen\b)/i;
 const BACK = /((রোজ|রোজা|\brose\b)(কে)?\s*(ডাকো|ডাক|ফিরে আসো|ফিরে এসো|ফেরাও|আসো))|^(ফিরে আসো|ফিরে এসো|বিদায়|বাই|bye|close)\s*[।!.]?$/i;
 
@@ -32,8 +34,9 @@ export function agentCall(message: string): string | null {
   if (!m || m.length > 60) return null;
   const now = talkAgent();
   if (now && BACK.test(m)) { setTalkAgent(null); return 'ROSE ফিরে এসেছে ✅ বলুন, কী করব?'; }
-  if (!CALL.test(m)) return null;
   const hit = NAMES.find(([, re]) => re.test(m));
+  const soft = hit && m.length <= 45 && !JOB.test(m) && /(বলো|বল|আসো|আসতে|এসো|কোথায়|দাও|আনো)/.test(m);
+  if (!CALL.test(m) && !soft) return null;
   if (!hit) return null;
   const a = AGENTS.find((x) => x.id === hit[0]);
   if (!a) return null;
@@ -55,3 +58,14 @@ export const voiceNow = (fallback: string) => { const id = talkAgent(); return (
 
 /** 🔒 Dec 10 2026 16:13 (owner: "মিরাকে ডাকো" → ROSE asked "কী করাতে হবে?" — no question): what ROSE says */
 export const AGENT_CALL_RULE = `\n\nCALLING A TEAM MEMBER: when he only says to call / bring / send MIRA, ARIN, ZAYAN or NAIRA (e.g. "মিরাকে ডাকো", "জায়ানকে পাঠাও"), say ONLY one short line like "ঠিক আছে, আমি মিরাকে ডেকে দিচ্ছি।" and stop — ask nothing, call no tool; the app brings her on screen and she talks with him herself. When he says "রোজকে ডাকো" / "ফিরে আসো", say only "এই তো আমি ফিরে এসেছি।".`;
+
+/** ROSE's own live words "…মিরাকে ডেকে দিচ্ছি" → bring her (once per call) */
+let lastSaidCall = '';
+export function agentFromSaid(said: string) {
+  const t = String(said || '');
+  if (!/ডেকে দিচ্ছি|ডেকে দিলাম|ডাকছি|নিয়ে আসছি/.test(t)) return;
+  const hit = NAMES.find(([, re]) => re.test(t));
+  if (!hit || talkAgent() === hit[0] || lastSaidCall === t) return;
+  lastSaidCall = t;
+  setTalkAgent(hit[0]);
+}
