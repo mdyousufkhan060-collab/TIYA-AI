@@ -61,3 +61,16 @@ def test_map_lines_limit():
     from rose_py.see import map_lines
     rows = [("Button", f"b{i}", "") for i in range(300)]
     assert map_lines(rows, limit=10)[0].count("·") == 9
+
+
+def test_press_way_never_uses_mouse():
+    from rose_py.see import press_way
+    for k in ("Button", "Hyperlink", "CheckBox", "RadioButton", "ListItem", "MenuItem", "TreeItem", "TabItem", "Image"):
+        ways = press_way(k)
+        assert ways and not any("click" in w or "mouse" in w for w in ways)
+    assert press_way("CheckBox") == ["toggle"]
+
+
+def test_press_needs_yes_for_danger():
+    from rose_py.security import danger
+    assert danger("Send") and danger("Delete")

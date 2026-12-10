@@ -7,7 +7,7 @@
 4. "কিছু জমে আছে কিনা দেখো" → রিপোর্ট → হ্যাঁ/না
 5. Business ৫ বার · PC ৫ বার · অ্যাডমিন পেজের নম্বর দেখা
 ## ROSE for Windows 1.8.2 (আগামী সপ্তাহের Store ব্যাচ) — যা যাবে
-- browser.py দ্রুত গান · pyhelper-err.log · SEE EVERYTHING (see.py (+ py.ui_map: পুরো জানালা একবারে পড়া, Dec 10 17:50): find / menu / set / state / wait)
+- browser.py দ্রুত গান · pyhelper-err.log · SEE EVERYTHING (see.py (+ py.ui_map: পুরো জানালা একবারে পড়া; py.ui_press: মাউস না ছুঁয়ে পেছনে চাপা + সবুজ ফ্রেম, Dec 10): find / menu / set / state / wait)
 - 1.8.2-এর পর পরীক্ষা: "Chrome-এর Settings-এ নিচের দিকে Downloads খুঁজে দাও", "Notepad-এর File মেনুতে কী কী আছে বলো", "Word-এ Bold টিক দাও"
 
 ## Meta অনুমতি আগে (Dec 10 2026)

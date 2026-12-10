@@ -8,7 +8,7 @@ ROSE's normal look (ROSE.exe read_screen) sees only the visible part of the wind
   py.ui_state — whether a thing is ON/OFF, open/closed, chosen, or greyed out
   py.ui_wait  — waits (max 10 s) until a word appears / disappears on the window, instead of a fixed sleep (faster)
 Safety (same as the rest of the helper): bank / password windows and password boxes are never read or touched; a
-Send / Delete / Pay / Post … item needs his YES; nothing here presses a plain button (ROSE.exe's click does that).
+Send / Delete / Pay / Post … item needs his YES. py.ui_press (Dec 10 18:23) presses by name in the background.
 """
 from __future__ import annotations
 
@@ -151,6 +151,7 @@ def find(p: dict, _yes: bool):
     if c is None:
         return "failed", {}, f'"{want}" এই জানালায় কোথাও পাইনি।'
     _into_view(c)
+    _flash(c)
     time.sleep(0.3)
     return _found(c, "পেয়েছি, সামনে এনেছি")
 
@@ -220,6 +221,7 @@ def set_(p: dict, yes: bool):
     if k in ("ListItem", "TabItem", "TreeItem", "MenuItem", "DataItem") and danger(t) and not yes:
         return "failed", {"needs_yes": True}, f'"{t[:40]}" বাছার আগে আপনার "হ্যাঁ" দরকার।'
     _into_view(c)
+    _flash(c)
     low = norm(to)
     if k == "CheckBox":
         st = c.get_toggle_state()
@@ -322,3 +324,59 @@ def map_(_p: dict, _yes: bool):
     if not lines:
         return "failed", {}, "এই জানালায় নাম পড়ার মতো কিছু পাইনি (ছবি দেখে কাজ করুন)।"
     return "done", {"items": lines, "title": win.window_text()[:80]}, f"পুরো জানালা পড়েছি: {len(rows)}টা জিনিস।"
+
+
+# 🔒 Dec 10 2026 18:23 (owner OK, PC-1 + PC-2): WORK IN THE BACKGROUND + SHOW WHERE.
+# py.ui_press presses a button / link / item BY NAME through UI Automation (Invoke / Toggle / Select / Expand) — the
+# mouse and keyboard are never touched, so he can keep working while ROSE works. Before it presses, a coloured frame
+# flashes around the thing (the "ghost" highlight), so he sees where ROSE acts. Read-only things are never pressed;
+# password / bank boxes are refused; Send / Delete / Pay / Post … need his YES (same as the rest of the helper).
+PRESS_TYPES = {"Button", "Hyperlink", "MenuItem", "ListItem", "TabItem", "TreeItem", "CheckBox", "RadioButton", "SplitButton", "DataItem", "Image", "Text"}
+
+
+def press_way(kind: str) -> list[str]:
+    """Which UI Automation actions to try, in order, for this kind of thing (no mouse anywhere)."""
+    if kind in ("CheckBox",):
+        return ["toggle"]
+    if kind in ("RadioButton", "ListItem", "TabItem", "DataItem"):
+        return ["select", "invoke"]
+    if kind in ("TreeItem", "MenuItem", "SplitButton"):
+        return ["invoke", "expand", "select"]
+    return ["invoke"]
+
+
+def _flash(c) -> None:
+    try:
+        c.draw_outline(colour="green", thickness=4)
+    except Exception:
+        pass
+
+
+def press(p: dict, yes: bool):
+    want = str(p.get("name") or "").strip()
+    if not want:
+        raise Refused("কোনটা চাপব, নামটা বলুন।")
+    win = _front()
+    c = pick(want, _named(win, PRESS_TYPES))
+    if c is None:
+        for w in _popups(win.element_info.process_id):
+            c = pick(want, _named(w, PRESS_TYPES))
+            if c is not None:
+                break
+    if c is None:
+        return "failed", {}, f'"{want}" নামে চাপার মতো কিছু পাইনি।'
+    k, t = _info(c)
+    if _is_password(c) or blocked(t):
+        raise Refused("পাসওয়ার্ড বা ব্যাংকের ঘরে ROSE হাত দেয় না।")
+    if danger(t) and not yes:
+        return "failed", {"needs_yes": True}, f'"{t[:40]}" চাপার আগে আপনার "হ্যাঁ" দরকার।'
+    _into_view(c)
+    _flash(c)
+    for way in press_way(k):
+        try:
+            getattr(c, way)()
+            time.sleep(0.35)
+            return _found(c, "চাপ দিয়েছি (পেছনে, মাউস না ছুঁয়ে)")
+        except Exception:
+            continue
+    return "failed", {"no_background": True}, f'"{t[:40]}" পেছন থেকে চাপা গেল না — click দিয়ে চাপুন।'

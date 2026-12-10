@@ -1020,3 +1020,6 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## 🔒 Dec 10 2026 18:20 — self-healing live talk (clientApi tryHeal / trySwapQuiet)
 - Unexpected close (network blip, Google's time limit) → the same talk reconnects in the background (same speaker + voice + hand-off note), max 4 in 3 min; quota/key/policy errors keep the old behaviour. goAway → moves to a fresh talk when she is quiet. Phone + PC, free key + Premium.
+
+## 🔒 Dec 10 2026 18:30 — PC background press + green frame (see.py press, 1.8.2)
+- py.ui_press: presses by name through UI Automation only (invoke / toggle / select / expand), never the mouse or keyboard; a green frame flashes around the thing first (also on find / set). Password / bank refused; danger words need YES. pcAgent {"do":"press"} preferred over click when the name is known.
