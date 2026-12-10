@@ -1,6 +1,6 @@
-import { reportLiveUsage } from './liveToken';
+import { getLiveToken, reportLiveUsage } from './liveToken';
 import { buildRoseGuideTool, promptForLive, promptForTurns, runRoseGuide } from '../utils/roseFiles/guideOnDemand';
-import { agentPersona, agentTop, AGENT_CALL_RULE, buildSwitchSpeakerTool, runSwitchSpeaker, switchLine } from './agentTalk';
+import { agentPersona, agentTop, AGENT_CALL_RULE, buildSwitchSpeakerTool, runSwitchSpeaker, switchLine, talkAgent, voiceNow } from './agentTalk';
 import { needsName, wakeOk, wakeFilter, strayWhileBusy, garbled } from './pcWake';
 import { voiceOnlyOn, isOwner, int16ToPcm, ownerTrustedNow } from './voiceLock';
 /**
@@ -980,6 +980,57 @@ export class LocalLiveSocket {
     }
   }
 
+  /**
+   * 🔒 Dec 10 2026 17:05 (owner: "ভালো কাজ করতেছে না"): SPEAKER SWAP INSIDE THE SAME TALK. Before, the app switched the
+   * whole voice off and on (the mic and speaker were rebuilt → sometimes no sound, sometimes the voice stayed OFF, and the
+   * new one kept the old name). Now only the AI line under the talk is renewed with the new member's voice + identity;
+   * the mic, the speaker and the chat stay as they are. The swap waits until the hand-over line has been said.
+   */
+  private startArgs: { apiKey: string; models: string[]; baseVoice: string; sys: string; name: string } | null = null;
+  private swapWanted = false;
+  private swapping = false;
+  private modelBusy = false;
+  private lastTurnEnd = 0;
+  private onSpeakerEvt: (() => void) | null = null;
+  private watchSpeaker() {
+    if (this.onSpeakerEvt || typeof window === 'undefined') return;
+    this.onSpeakerEvt = () => { if (!this.turnMode && this.session) { this.swapWanted = true; this.trySwap(0); } };
+    window.addEventListener('rose-agent-stage', this.onSpeakerEvt);
+  }
+  private trySwap(waited: number) {
+    if (!this.swapWanted || this.swapping || this.closedByClient) return;
+    const quietFor = Date.now() - this.lastTurnEnd;
+    // still saying the hand-over line → wait (max 8 s)
+    if (waited < 8000 && (this.modelBusy || quietFor < 1400)) { window.setTimeout(() => this.trySwap(waited + 250), 250); return; }
+    void this.swapSpeaker();
+  }
+  private async swapSpeaker() {
+    const st = this.startArgs;
+    if (!st || this.closedByClient) return;
+    this.swapping = true;
+    this.swapWanted = false;
+    this.liveAttempt++; // the old line's close is not an error
+    this.closeSession();
+    this.vl = null; this.rep = null; this.turnMuted = false; this.turnGateDone = false; this.turnHeard = ''; this.turnSaid = '';
+    this.liveUserText = ''; this.modelBusy = false;
+    let key = st.apiKey;
+    if (key.startsWith('tok:') || (!key && this.liveToken)) {
+      const t = await getLiveToken();
+      if (!t.token) { this.swapping = false; this.liveBroke('FAST_VOICE_FAIL', String(t.reason || 'token')); return; }
+      key = `tok:${t.token}`;
+    }
+    if (this.closedByClient) { this.swapping = false; return; }
+    await this.connect(key, st.models, voiceNow(st.baseVoice), st.sys);
+    this.swapping = false;
+    // she says hello by his saved name as soon as she is on the line
+    if (this.session && !this.closedByClient) {
+      const nm = st.name || 'ইউসুফ';
+      const who = talkAgent();
+      const line = who && who !== 'rose' ? `${nm}, বলো, আমি এসেছি।` : `${nm}, এই তো আমি ফিরে এসেছি।`;
+      try { this.session.sendRealtimeInput({ text: `[App note, not his words] You have just come on his screen. Say only this one short line now, warmly: "${line}" Then wait for him.` }); } catch { /* ignore */ }
+    }
+  }
+
   private usageIn = 0;
   private usageOut = 0;
   private usageStart = 0;
@@ -1488,7 +1539,11 @@ export class LocalLiveSocket {
       if (part.inlineData?.data && !this.turnMuted) { const d = part.inlineData.data; vlHold(() => this.emit({ type: 'audio', data: d })); }
     }
     if (content?.interrupted) this.emit({ type: 'interrupted' });
+    if (content?.outputTranscription?.text || content?.modelTurn) this.modelBusy = true;
     if (content?.turnComplete) {
+      this.modelBusy = false;
+      this.lastTurnEnd = Date.now();
+      if (this.swapWanted) this.trySwap(0);
       repDecide();
       this.rep = null;
       if (this.turnSaid.trim() && !this.turnMuted) this.lastReply = { text: this.turnSaid.trim(), at: Date.now() };
@@ -1704,6 +1759,8 @@ export class LocalLiveSocket {
           ? [primary, ...msg.fallbackModels.filter((m: string) => m !== primary)]
           : [primary];
       this.language = String(msg.language || 'Bengali');
+      this.startArgs = { apiKey: String(msg.apiKey || '').trim(), models: candidates, baseVoice: String(msg.baseVoice || msg.voiceName || 'Zephyr'), sys: msg.systemInstruction || 'You are ROSE.', name: String(msg.yourName || '') };
+      this.watchSpeaker();
       void this.connect(String(msg.apiKey || '').trim(), candidates, msg.voiceName || 'Zephyr', msg.systemInstruction || 'You are ROSE.');
     } else if (msg.type === 'motivation_response' && msg.callId && this.session) {
       const pending = this.pendingMotivation.get(msg.callId);
@@ -1788,6 +1845,7 @@ export class LocalLiveSocket {
 
   close() {
     if (this.readyState === 3) return;
+    if (this.onSpeakerEvt) { try { window.removeEventListener('rose-agent-stage', this.onSpeakerEvt); } catch { /* ignore */ } this.onSpeakerEvt = null; }
     this.closedByClient = true;
     this.closeSession();
     this.readyState = 3; // CLOSED

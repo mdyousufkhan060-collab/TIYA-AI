@@ -845,7 +845,8 @@ export default function App() {
   const agentSwapRef = useRef(0);
   useEffect(() => {
     const on = () => {
-      if (!fastVoice || !['connecting', 'listening', 'thinking', 'speaking'].includes(String(voiceStateNowRef.current))) return;
+      // 🔒 Dec 10 2026 17:05: the live talk now swaps the speaker itself (clientApi swapSpeaker) — no off/on here any more
+      if (fastVoice || 1) return;
       const my = ++agentSwapRef.current;
       window.setTimeout(() => {
         if (my !== agentSwapRef.current) return;

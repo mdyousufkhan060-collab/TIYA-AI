@@ -983,3 +983,6 @@ Each feature lives in its own file, so changing one never breaks another.
 ## 🔒 Dec 10 2026 16:57 — WHO TALKS is decided by the AI (no word lists)
 - Tool switch_speaker {who: rose|mira|arin|zayan|naira} in live voice, text chat and premium voice (agentTalk.ts). The model understands any wording ("এই রোজ", "তুমি রোজকে ডাকবে?") and calls it; that is the only way the speaker changes. Old regex calls (agentCall in live/pcRoute, agentFromSaid) are no longer used.
 - Swap restart waits 2.4 s for the hand-over line and never toggles a running talk OFF.
+
+## 🔒 Dec 10 2026 17:05 — speaker swap inside the same talk
+- clientApi LocalLiveSocket.swapSpeaker(): on 'rose-agent-stage' it waits for the hand-over line, closes only the AI line, gets a fresh token (Premium) and reconnects with the new member's voice + identity; mic, speaker and chat stay. She greets him by his saved name. App.tsx no longer switches voice off/on.

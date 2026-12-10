@@ -431,6 +431,8 @@ export function useTiyaLiveVoice({
           fallbackModels,
           autoFallback: true,
           voiceName: voiceNow(settingsRef.current.voiceName), // 🔒 Dec 10 2026: a called agent's own voice (agentTalk.ts)
+          baseVoice: settingsRef.current.voiceName, // ROSE's own voice, for a swap back inside the same talk
+          yourName: settingsRef.current.yourName || '',
           language: settingsRef.current.language,
           systemInstruction,
         }),
