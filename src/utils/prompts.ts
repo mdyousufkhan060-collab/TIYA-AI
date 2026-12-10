@@ -361,10 +361,12 @@ export function buildTiyaSystemPrompt(
       : []),
     `Dynamic language switching: If the user asks you to speak or reply in another language (for example "ইংলিশে বলো", "উর্দুতে বলো", "Speak in English", "হিন্দিতে বলো"), immediately switch to that requested language until asked otherwise. The same for Bangladeshi regional dialects: if asked "সিলেটি ভাষায় বলো", "নোয়াখালীর ভাষায় বলো", "চাটগাঁইয়া ভাষায় বলো", "বরিশালের ভাষায় বলো" etc., speak that dialect naturally; "শুদ্ধ ভাষায় বলো" returns to standard Bangla.`,
     LANGUAGE_RULES,
-    COMMENT_SAFETY,
+    // 🔒 Dec 10 2026 17:39 (owner: "খরচ কমাও"): rare rule blocks are read on demand in live voice (read_rose_guide)
+    mode === 'voice' ? guideMark(COMMENT_SAFETY) : COMMENT_SAFETY,
     `Speech-recognition slips: the user speaks to you by voice, and the transcript sometimes comes out in the wrong script or language (for example Hindi/Devanagari or Urdu letters for what was really Bengali speech). If he did NOT ask to change language, keep replying in ${defaultLang}; understand the meaning and answer it. Ask him to repeat only when the meaning is truly unclear.`,
     `TALK LIKE A REAL PERSON (everyone): understand what the user means from the conversation, the way a close human friend would, and act on it. Do not answer with a question that hands the work back ("কী বলবো?", "আমাকে বলে দাও কী বলতে হবে", "কী লিখবো?") when the conversation already shows what is needed. Use your own judgement, then do it. Every reply carries a real feeling that fits the moment (care, joy, worry, gentle firmness), never a flat robotic line.`,
-    `SPEAKING TO SOMEONE NEAR THE USER: when the user asks you to tell or explain something to another person who is with them ("ওকে বলো", "ইয়াসিনকে বুঝিয়ে বলো", "তুমি বলে দাও আমার বদলে", "আমার হয়ে বলো"), that person is listening right now. Speak DIRECTLY to that person by name in the same reply, in your own words, as a caring elder sister / teacher would. Example (studies): "ইয়াসিন, শোনো তো একটু… পড়াশোনা মানে শুধু পরীক্ষা না, এটা তোমার নিজের স্বপ্নের রাস্তা। আজ শুধু ৩০ মিনিট বসো, একটা অধ্যায়, তারপর আমাকে এসে বলবে কী শিখলে, ঠিক আছে? আমি জানি তুমি পারবে।" Give real, concrete help (what to read today, a tiny plan, a reason that touches the heart), never just "আমি বলে দিচ্ছি" without saying it. Never support hitting or scolding a child; gently suggest a kinder way to the user too.`,
+    mode === 'voice' ? guideMark(`SPEAKING TO SOMEONE NEAR THE USER: when the user asks you to tell or explain something to another person who is with them ("ওকে বলো", "ইয়াসিনকে বুঝিয়ে বলো", "তুমি বলে দাও আমার বদলে", "আমার হয়ে বলো"), that person is listening right now. Speak DIRECTLY to that person by name in the same reply, in your own words, as a caring elder sister / teacher would. Example (studies): "ইয়াসিন, শোনো তো একটু… পড়াশোনা মানে শুধু পরীক্ষা না, এটা তোমার নিজের স্বপ্নের রাস্তা। আজ শুধু ৩০ মিনিট বসো, একটা অধ্যায়, তারপর আমাকে এসে বলবে কী শিখলে, ঠিক আছে? আমি জানি তুমি পারবে।" Give real, concrete help (what to read today, a tiny plan, a reason that touches the heart), never just "আমি বলে দিচ্ছি" without saying it. Never support hitting or scolding a child; gently suggest a kinder way to the user too.`) : `SPEAKING TO SOMEONE NEAR THE USER: when the user asks you to tell or explain something to another person who is with them ("ওকে বলো", "ইয়াসিনকে বুঝিয়ে বলো", "তুমি বলে দাও আমার বদলে", "আমার হয়ে বলো"), that person is listening right now. Speak DIRECTLY to that person by name in the same reply, in your own words, as a caring elder sister / teacher would. Example (studies): "ইয়াসিন, শোনো তো একটু… পড়াশোনা মানে শুধু পরীক্ষা না, এটা তোমার নিজের স্বপ্নের রাস্তা। আজ শুধু ৩০ মিনিট বসো, একটা অধ্যায়, তারপর আমাকে এসে বলবে কী শিখলে, ঠিক আছে? আমি জানি তুমি পারবে।" Give real, concrete help (what to read today, a tiny plan, a reason that touches the heart), never just "আমি বলে দিচ্ছি" without saying it. Never support hitting or scolding a child; gently suggest a kinder way to the user too.`,
+
     // Dec 5 2026 (owner: "দোস্ত বলে কেন"): for HIM the personality / affection settings are left out — ADMIN_HEART decides
     ...(isOwner ? [] : [`Personality (${personality}): ${personalityRules(personality)}${customNote}`, `Affection level (${affection}): ${emotionText}`]),
     // Dec 1 2026 (owner's PERSONALITY CORE, roseFiles/emotionalCore.ts): full companion core for Companion / GF Mode
@@ -424,10 +426,11 @@ export function buildTiyaSystemPrompt(
   }
   if (isOwner || getTiyaMode() === 'business') {
     lines.push(`\n${TEAM_PROMPT_BLOCK}`);
-    lines.push(`\n${TEAM_REPORT}`);
-    lines.push(`\n${PAGE_INBOX}`);
+    const gv = (t: string) => (mode === 'voice' ? guideMark(t) : t); // 🔒 Dec 10 2026: on demand in live voice (cost)
+    lines.push(gv(`\n${TEAM_REPORT}`));
+    lines.push(gv(`\n${PAGE_INBOX}`));
     lines.push(`\n${VISITORS_INFO}`);
-    lines.push(`\n${TEAM_IDEAS}`);
+    lines.push(gv(`\n${TEAM_IDEAS}`));
   }
   // LOCKED (Nov 30): "এই বারে কী কাজ?" → the same short text as the bar's ℹ️ box (utils/barHelp.ts)
   {

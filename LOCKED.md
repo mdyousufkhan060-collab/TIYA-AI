@@ -1007,3 +1007,6 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## 🔒 Dec 10 2026 17:39 — hand-off note + team log (handoffNote.ts)
 - On every speaker swap the new one gets the last 8 lines of the talk (HIM / who spoke) and today's agent_tasks log in her prompt, and continues without asking him to repeat. Free key and Premium alike.
+
+## 🔒 Dec 10 2026 17:45 — live prompt smaller (cost)
+- In live voice COMMENT_SAFETY, SPEAKING TO SOMEONE, TEAM_REPORT, PAGE_INBOX, TEAM_IDEAS are read on demand (read_rose_guide topics comment_safety, speak_to_someone, team_work, page_inbox). Text chat / standard voice unchanged. Live core 57.7k → 51.6k letters.

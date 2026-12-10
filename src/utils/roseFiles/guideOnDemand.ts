@@ -9,6 +9,10 @@ import { websiteGuidesFor } from '../websiteGuides';
 import { knowledgeFor } from './liveKnowledge';
 import { getTiyaMode } from '../modeContext';
 import { ROSE_BRAIN } from './roseBrain';
+import { COMMENT_SAFETY } from './commentSafety';
+import { TEAM_REPORT } from './teamReport';
+import { PAGE_INBOX } from './pageInbox';
+import { TEAM_IDEAS } from './teamIdeas';
 
 /** Marks the parts of the voice prompt: GUIDE = full files (standard voice only), LIVE = short core (live voice only). */
 export const G_OPEN = '⟦G⟧';
@@ -33,6 +37,7 @@ export function promptForTurns(prompt: string): string {
 const EXTRA: Record<string, string> = {
   facebook: 'Facebook app on the phone (comments, messages, moving inside)', youtube: 'YouTube app on the phone', instagram: 'Instagram app on the phone', tiktok: 'TikTok app on the phone',
   website_admin: 'myrosebd.com store admin, products, banners, design, orders', landing_pages: 'shop landing pages for ads (Website › 5.4): designs, edit, order form', rose_brain: 'how ROSE understands PC jobs, WORK HABITS, QUIET MODE, MY VOICE, noise', news: 'world news / AI tools news',
+  comment_safety: 'rules for comment work on the phone (no comments, wrong post, safety)', team_work: 'team reports and team ideas (how the helpers report and suggest ideas)', page_inbox: 'PAGE INBOX · LIVE (Facebook Page messages inside ROSE)', speak_to_someone: 'when he asks you to tell or explain something to another person near him',
 };
 const TOPICS: Record<string, string> = { ...GUIDE_TOPICS, ...EXTRA };
 
@@ -63,6 +68,10 @@ export function runRoseGuide(args: unknown, isOwner: boolean): { ok: boolean; gu
     if (t === 'website_admin') return websiteGuidesFor('website admin design how');
     if (t === 'landing_pages') return websiteGuidesFor('website landing'); // Dec 9 2026
     if (t === 'rose_brain') return ROSE_BRAIN;
+    if (t === 'comment_safety') return COMMENT_SAFETY;
+    if (t === 'team_work') return `${TEAM_REPORT}\n\n${TEAM_IDEAS}`;
+    if (t === 'page_inbox') return PAGE_INBOX;
+    if (t === 'speak_to_someone') return 'SPEAKING TO SOMEONE NEAR THE USER: when he asks you to tell or explain something to another person who is with him ("ওকে বলো", "ইয়াসিনকে বুঝিয়ে বলো", "আমার হয়ে বলো"), that person is listening now. Speak DIRECTLY to that person by name, in your own words, as a caring elder sister / teacher would, with real concrete help (what to do today, a tiny plan, a reason that touches the heart). Never support hitting or scolding a child; gently suggest a kinder way.';
     if (t === 'news') return knowledgeFor('news ai tools খবর', isOwner);
     return guideByTopic(t, mode, isOwner);
   }).filter(Boolean);
