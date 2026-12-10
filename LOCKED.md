@@ -1032,3 +1032,6 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## 🔒 Dec 10 2026 18:55 — proactive audio + affective dialog (clientApi liveExtras)
 - Live setup gets proactivity.proactiveAudio (setup level) and generationConfig.enableAffectiveDialog — both verified accepted by Google on Dec 10 (live-probe). If a server refuses them, the device turns them off (localStorage rose_live_extras_off=1) and connects without.
+
+## 🔒 Dec 10 2026 19:15 — PC live prompt: phone-only rules on demand
+- OWNER_PHONE_RULES (roseFiles/ownerPhoneRules.ts, moved as-is): in the PC app's live voice read on demand (topic phone_control); phone app, text chat and standard voice unchanged. PC live 51.6k → 43.2k letters.
