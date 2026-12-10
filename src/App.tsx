@@ -1403,6 +1403,21 @@ export default function App() {
           return;
         }
       }
+      // 🔒 Dec 10 2026 (owner, ROSE Android: "ফেসবুকে ঢুকে স্কুল করে নিচের দিকে যাও" → she said "যাচ্ছি" and nothing
+      // moved): the listener bends স্ক্রল into স্কুল / স্কোল, so the model sent it as an app name or a search. On the phone any
+      // scroll word is now ONE real swipe in the app on screen ("scroll down" / "scroll up" through ROSE Access).
+      if (!isPcApp() && typeof window !== 'undefined' && window.TiyaNative && (action.action === 'open_app' || action.action === 'web_search')) {
+        const said = String((action as { app?: string; query?: string }).app || (action as { query?: string }).query || '');
+        if (/স্ক্রল|স্ক্রোল|স্ক্রুল|স্কোল|স্কুল|scroll|নিচে যাও|নিচের দিকে|উপরে যাও|উপরের দিকে|page ?(down|up)/i.test(said) && !/school ?app|স্কুলের অ্যাপ/i.test(said)) {
+          const up = /উপর|up/i.test(said);
+          let r: { success?: boolean; message?: string } = {};
+          try { const raw = await window.TiyaNative.run(JSON.stringify({ action: 'open_app', app: up ? 'scroll up' : 'scroll down' })); r = typeof raw === 'string' ? (JSON.parse(raw || '{}') as typeof r) : ((raw || {}) as typeof r); } catch { r = { success: false, message: 'scroll failed' }; }
+          const ok = r.success !== false;
+          updateMessages((prev) => prev.map((m) => (m.id === msgId ? { ...m, actionStatus: ok ? 'executed' : 'failed', actionNote: ok ? (up ? 'উপরে গেলাম' : 'নিচে গেলাম') : String(r.message || '') } : m)));
+          sendActionFeedback(`Action result: ${ok ? `SUCCESS — the phone screen was scrolled ${up ? 'up' : 'down'} once. Say it in 2-3 words; if he wants more, scroll again.` : `Scroll failed: ${r.message || ''}. ROSE Access may be off — ask softly.`}`);
+          return;
+        }
+      }
       // YouTube / song: find the first video and PLAY it (not just a results list).
       if (action.action === 'web_search') {
         const site = normalizeSearchSite(action.site);

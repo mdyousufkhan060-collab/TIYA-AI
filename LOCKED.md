@@ -953,3 +953,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - RoseVoiceOrb: PC orb now gets his mic level (DesktopRosePanel `level`); listening = bigger beat + shake + faster turn with his voice.
 - Speed: Live voice silenceDurationMs 800 → 650 (END_SENSITIVITY_LOW kept; if sentences split again → 750). ytVideo remembers found songs 14 days (localStorage `rose_yt_cache_v1`). Helper browser.py polls faster (ships with the next MSIX).
 - Dec 10 12:15 orb v2: level flows in every state except ROSE speaking (rms×10), noise floor 0.06, sqrt boost, whole ball grows + trembles (canvas transform).
+- Dec 10 12:35 ROSE Android: any scroll word that arrives as open_app/web_search (স্কুল/স্ক্রল/নিচে যাও) = one real 'scroll down'/'scroll up' via ROSE Access (App.tsx handleConfirmAction); phoneTools.ts rule: never say যাচ্ছি without the call.
