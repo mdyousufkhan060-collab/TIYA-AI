@@ -45,3 +45,19 @@ class SeeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_map_lines_groups_and_dedupes():
+    from rose_py.see import map_lines
+    rows = [("Button", "Save", ""), ("Edit", "Name", ""), ("Button", "save", ""), ("CheckBox", "Dark mode", "ON"), ("Pane", "x", "")]
+    out = map_lines(rows)
+    assert out[0] == "Button: Save"
+    assert out[1] == "Edit: Name"
+    assert out[2] == "CheckBox: Dark mode (ON)"
+    assert out[3] == "Pane: x"
+
+
+def test_map_lines_limit():
+    from rose_py.see import map_lines
+    rows = [("Button", f"b{i}", "") for i in range(300)]
+    assert map_lines(rows, limit=10)[0].count("·") == 9

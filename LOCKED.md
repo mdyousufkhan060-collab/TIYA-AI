@@ -1013,3 +1013,7 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## 🔒 Dec 10 2026 17:48 — ads_report tool (adsIntent.ts)
 - Live voice (free key + Premium): the AI calls ads_report itself in any wording (read only). The old word check runs only when the tool was not used that turn. Work line "অ্যাডের আসল রিপোর্ট দেখছে".
+
+## 🔒 Dec 10 2026 17:50 — PC: map + check before done
+- see.py map_ (py.ui_map, allowlisted, read only, no password boxes): the whole front window by name grouped by kind with state; pcAgent {"do":"map"}. Ships in ROSE for Windows 1.8.2 (older helper → "do it the old way").
+- pcAgent rule CHECK BEFORE DONE: before done she checks the result is really on screen; one other way; else honest stop. Live now.

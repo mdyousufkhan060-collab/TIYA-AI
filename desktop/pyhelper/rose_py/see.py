@@ -282,3 +282,43 @@ def wait(p: dict, _yes: bool):
             return "done", {}, f'"{want[:40]}" {"চলে গেছে" if gone else "এসেছে"}।'
         time.sleep(0.4)
     return "failed", {}, f'{int(secs)} সেকেন্ডেও "{want[:40]}" {"যায়নি" if gone else "আসেনি"}।'
+
+
+# 🔒 Dec 10 2026 17:50 (owner: "পিসি আরো শক্তিশালী, নিখুঁত"): MAP — the whole front window by name in one go (also the
+# parts below the visible area), grouped by kind with each one's state, so ROSE plans before she clicks. Read only;
+# password boxes are never listed.
+KINDS_ORDER = ["Button", "Edit", "CheckBox", "RadioButton", "ComboBox", "TabItem", "MenuItem", "ListItem", "Hyperlink", "TreeItem"]
+
+
+def map_lines(items: list[tuple[str, str, str]], limit: int = 140) -> list[str]:
+    """items = (kind, name, state) → 'Button: Save · Cancel (greyed)' lines, kinds in a fixed order, names once."""
+    groups: dict[str, list[str]] = {}
+    seen: set[tuple[str, str]] = set()
+    n = 0
+    for kind, name, st in items:
+        key = (kind, norm(name))
+        if key in seen or not name.strip():
+            continue
+        seen.add(key)
+        groups.setdefault(kind, []).append(f"{name.strip()[:40]}{f' ({st})' if st else ''}")
+        n += 1
+        if n >= limit:
+            break
+    order = [k for k in KINDS_ORDER if k in groups] + sorted(k for k in groups if k not in KINDS_ORDER)
+    return [f"{k}: " + " · ".join(groups[k]) for k in order]
+
+
+def map_(_p: dict, _yes: bool):
+    win = _front()
+    rows = []
+    for t, c in _named(win, set(KINDS_ORDER)):
+        k, _ = _info(c)
+        try:
+            st = _state(c, k)
+        except Exception:
+            st = ""
+        rows.append((k, t, st if st not in ("", "ON?", "enabled") else ""))
+    lines = map_lines(rows)
+    if not lines:
+        return "failed", {}, "এই জানালায় নাম পড়ার মতো কিছু পাইনি (ছবি দেখে কাজ করুন)।"
+    return "done", {"items": lines, "title": win.window_text()[:80]}, f"পুরো জানালা পড়েছি: {len(rows)}টা জিনিস।"

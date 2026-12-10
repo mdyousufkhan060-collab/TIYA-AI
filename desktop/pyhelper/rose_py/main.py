@@ -32,7 +32,7 @@ def _routes():
         "py.screenshot": screen.screenshot, "py.read_screen": screen.read_screen, "py.tidy_downloads": tidy.tidy,
         "py.print": printer.print_file,
         # Dec 10 2026: see every button by name (see.py)
-        "py.ui_find": see.find, "py.ui_menu": see.menu, "py.ui_set": see.set_, "py.ui_state": see.state, "py.ui_wait": see.wait,
+        "py.ui_find": see.find, "py.ui_menu": see.menu, "py.ui_set": see.set_, "py.ui_state": see.state, "py.ui_wait": see.wait, "py.ui_map": see.map_,
     }
 
 
