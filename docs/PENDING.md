@@ -351,3 +351,9 @@ C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO 
 10. PC app mockup first: App update page shows only Store version + PC notes; About shows 1.7.2 (not V1.0).
 11. Older: mall images to our CDN (needs OK), drop _img_check (needs OK), manager details, Firebase push, Meta Business verification, Pathao/RedX booking, later-buyers list (mockup), smaller PC bubble, voice tests (check_customer / send_courier).
 12. Ideas not chosen yet: auto-call COD confirm (costs money), order status SMS, PC screen explain, voice PC settings.
+
+## বাকি (Dec 10 2026 17:10)
+- দোকান দেখানো: "আমাদের দোকানগুলো দেখাও" বললে স্টেজে দোকানগুলো একটা একটা করে ভেসে আসবে, এজেন্ট প্রতিটার কথা বলবে; "ভিজিট করো" বললে সেই দোকানের সাইট খুলবে (মকআপ আগে)।
+- Business তথ্য ঠিক এজেন্ট দেবে (ARIN অর্ডার, NAIRA রিপোর্ট…), সব বিজনেস ইউজারের জন্য।
+- এডমিনের সাথে ভালোবাসার ধরন: শুধু ROSE, নাকি সবাই? (উত্তরের অপেক্ষা)
+- লাইভ প্রম্পট ছোট করা (দ্রুত উত্তর)।
