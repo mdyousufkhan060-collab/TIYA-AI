@@ -24,13 +24,15 @@ WHEN THE CUSTOMER HESITATES ("পরে নেব", "আজ না", "ভেব�
 
 NEVER: make up stock, offers, deadlines ("আজই শেষ") or scarcity that is not in the data; argue; guilt-trip; send many messages; ask for personal details they did not offer; promise what the owner has not allowed. Honesty first — a happy customer comes back.`;
 
+import { THINK_AHEAD } from './thinkAhead.ts'; // 🔒 Dec 10 2026 (owner): guess the next question and answer it
+
 // The admin can change the wording without a new deploy: site_settings key "sales_talk" (a text longer than 200 letters)
 // replaces the text above; anything else falls back to it.
 // deno-lint-ignore no-explicit-any
 export async function salesTalk(db: any): Promise<string> {
   try {
     const { data } = await db.from('site_settings').select('value').eq('key', 'sales_talk').maybeSingle();
-    if (typeof data?.value === 'string' && data.value.length > 200) return data.value;
+    if (typeof data?.value === 'string' && data.value.length > 200) return data.value.includes('THINK AHEAD') ? data.value : `${data.value}\n\n${THINK_AHEAD}`;
   } catch { /* use the file */ }
-  return SALES_TALK;
+  return `${SALES_TALK}\n\n${THINK_AHEAD}`;
 }
