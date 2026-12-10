@@ -103,6 +103,13 @@ async function routePcInner(message: string): Promise<string | null> {
       const said = await runSkill({ skill: 'play_song', q }).catch(() => null);
       if (said) return said;
     }
+    // 🔒 Dec 10 2026 (owner "1/2 ওকে"): short clear one-step orders (open a known app, volume, stop / resume / come back)
+    // run at once without the AI step (pcFast.ts); anything else goes to the brain as before
+    if (inRoseDesktop() && m.length <= 40 && !(choice && Date.now() - choice.at < 180000)) {
+      const { fastPc } = await import('./pcFast');
+      const fast = await fastPc(m).catch(() => null);
+      if (fast) return fast;
+    }
     // 🔒 Dec 9 2026 18:20 (owner: "ব্রেন দিয়ে কাজ করবে, মুখস্থ না"): on the PC the BRAIN understands first (pcBrain.ts:
     // screen + his words → one skill → done and checked); the word rules below stay only as the fallback
     if (inRoseDesktop() && m.length >= 3 && m.length <= 300 && !(choice && Date.now() - choice.at < 180000) && (await pcOnline())) {
