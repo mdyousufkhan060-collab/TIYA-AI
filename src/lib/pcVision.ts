@@ -15,10 +15,9 @@ export async function clickByLooking(what: string, double = false): Promise<{ ok
   // is clicked at once. Only when no word matches does ROSE look with the AI (below). Send / Delete / Pay … never go
   // this way (they keep the YES check of the numbered path).
   if (!/send|delete|remove|pay|buy|order|confirm|submit|post|publish|transfer|uninstall|share|পাঠা|মুছ|ডিলিট|পেমেন্ট|কিন|অর্ডার|কনফার্ম|পোস্ট|সাবমিট|শেয়ার/i.test(what)) {
-    const o = await pcStep('py.ocr_find', { text: what.slice(0, 120) });
-    const x = Number(o?.result?.x), y = Number(o?.result?.y);
-    if (o?.status === 'done' && Number(o?.result?.score) >= 2 && Number.isFinite(x) && Number.isFinite(y)) {
-      const r = await pcStep('click_xy', { x, y, double });
+    const w = await wordSpot(what);
+    if (w) {
+      const r = await pcStep('click_xy', { x: w.x, y: w.y, double });
       if (r?.status === 'done') return { ok: true, text: r.text || 'চাপলাম।' };
     }
   }
@@ -131,13 +130,22 @@ async function locateIn(what: string, payload: Record<string, unknown>, zoomed =
   return { x: Math.round(sx + (Math.min(1000, Math.max(0, j.x)) * sw) / 1000), y: Math.round(sy + (Math.min(1000, Math.max(0, j.y)) * sh) / 1000) };
 }
 
+/** 🔒 Dec 10 2026: the place of a word on the PC screen, found by the PC's own OCR (free, no AI); null if not there */
+export async function wordSpot(t: string): Promise<{ x: number; y: number } | null> {
+  const o = await pcStep('py.ocr_find', { text: t.slice(0, 120) });
+  const x = Number(o?.result?.x), y = Number(o?.result?.y);
+  return o?.status === 'done' && Number(o?.result?.score) >= 2 && Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null;
+}
+
 /** a mouse job on a place found by looking: right-click, hover, or drag from one thing to another */
 export async function mouseByLooking(kind: 'right' | 'hover' | 'drag', what: string, to = ''): Promise<{ ok: boolean; text: string }> {
-  if (!String(loadSettings()?.apiKey || '').trim()) return { ok: false, text: 'ছবি দেখে কাজ করতে নিজের Gemini key লাগে (Settings › CONNECTIONS)।' };
-  const a = await locate(what);
-  if (!a) return { ok: false, text: `স্ক্রিনে "${what}" খুঁজে পাইনি।` };
+  // 🔒 Dec 10 2026: words first, free (wordSpot = py.ocr_find on the PC); the AI look only when no word matches
+  const hasKey = !!String(loadSettings()?.apiKey || '').trim();
+  const find = async (t: string) => (await wordSpot(t)) || (hasKey ? await locate(t) : null);
+  const a = await find(what);
+  if (!a) return { ok: false, text: hasKey ? `স্ক্রিনে "${what}" খুঁজে পাইনি।` : 'ছবি দেখে কাজ করতে নিজের Gemini key লাগে (Settings › CONNECTIONS)।' };
   if (kind === 'drag') {
-    const b = await locate(to);
+    const b = await find(to);
     if (!b) return { ok: false, text: `স্ক্রিনে "${to}" খুঁজে পাইনি।` };
     const r = await pcStep('drag_xy', { x: a.x, y: a.y, x2: b.x, y2: b.y });
     return { ok: r?.status === 'done', text: r?.text || 'টানা গেল না।' };
