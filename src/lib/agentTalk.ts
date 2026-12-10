@@ -33,7 +33,7 @@ export function agentCall(message: string): string | null {
   const m = String(message || '').trim();
   if (!m || m.length > 60) return null;
   const now = talkAgent();
-  if (now && BACK.test(m)) { setTalkAgent(null); return 'ROSE ফিরে এসেছে ✅ বলুন, কী করব?'; }
+  if (now && BACK.test(m)) { setTalkAgent(null); return 'এই তো আমি ফিরে এসেছি।'; }
   const hit = NAMES.find(([, re]) => re.test(m));
   const soft = hit && m.length <= 45 && !JOB.test(m) && /(বলো|বল|আসো|আসতে|এসো|কোথায়|দাও|আনো)/.test(m);
   if (!CALL.test(m) && !soft) return null;
@@ -41,7 +41,7 @@ export function agentCall(message: string): string | null {
   const a = AGENTS.find((x) => x.id === hit[0]);
   if (!a) return null;
   setTalkAgent(a.id);
-  return `${a.name} এসেছে ✅ ${a.nameBn} এখন আপনার সাথে কথা বলবে — ${a.role}। ফিরতে বলুন "রোজকে ডাকো"।`;
+  return `ঠিক আছে, আমি ${a.nameBn}কে ডেকে দিচ্ছি।`; // 🔒 Dec 10 2026 (owner's exact wording)
 }
 
 /** the chat speaks AS the called agent (added to the system prompt while she is here) */
