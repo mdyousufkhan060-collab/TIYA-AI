@@ -935,3 +935,8 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## 🔒 Dec 10 2026 08:40 — web side of helper 1.2.0
 - pcBrain skill "screen" (read / shot). pcPy.isPyYesJob/runPyYes: tidy Downloads + print through pc_task with confirmed (YES flow).
+
+## 🔒 Dec 10 2026 08:50 — WhatsApp shop READY, NOT LIVE (owner: WhatsApp-এ পুরো প্রোডাক্ট লিস্ট / অর্ডার)
+- supabase/functions/wa-shop: sync (store_products → Meta catalog items_batch), products (multi-product message, up to 30, sections by category), saveOrder (WhatsApp cart → wa_orders WAITING; owner confirms). NOT deployed; needs Meta Business verification + WA_TOKEN / WA_PHONE_ID (owner sets) + stores.wa_catalog_id.
+- DB: stores.wa_catalog_id, table wa_orders (RLS: store owner read/update).
+- Admin UI "2.9 WHATSAPP SHOP" mockup shown Dec 10 — build only after owner OK.
