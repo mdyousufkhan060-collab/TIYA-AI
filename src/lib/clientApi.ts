@@ -1012,6 +1012,13 @@ export class LocalLiveSocket {
     this.onSpeakerEvt = () => { if (!this.turnMode && this.session) { this.swapWanted = true; this.trySwap(0); } };
     window.addEventListener('rose-agent-stage', this.onSpeakerEvt);
   }
+  private trySwapQuiet(waited: number) {
+    if (!this.swapWanted || this.swapping || this.closedByClient) return;
+    if (waited < 20000 && (this.modelBusy || Date.now() - this.lastTurnEnd < 800)) { window.setTimeout(() => this.trySwapQuiet(waited + 300), 300); return; }
+    this.swapWanted = false;
+    this.heals.push(Date.now());
+    void this.swapSpeaker(false);
+  }
   private trySwap(waited: number) {
     if (!this.swapWanted || this.swapping || this.closedByClient) return;
     const quietFor = Date.now() - this.lastTurnEnd;
@@ -1019,7 +1026,24 @@ export class LocalLiveSocket {
     if (waited < 8000 && (this.modelBusy || quietFor < 1400)) { window.setTimeout(() => this.trySwap(waited + 250), 250); return; }
     void this.swapSpeaker();
   }
-  private async swapSpeaker() {
+  /**
+   * 🔒 Dec 10 2026 18:20 (owner: "আর কি কি আপডেট… শক্তিশালী"): SELF-HEALING TALK. Google closes a live talk after some
+   * minutes (goAway) or on a network blip; before, the voice then stopped (TAP TO TALK) or fell to the slow voice. Now the
+   * same talk reconnects by itself in the background — same speaker, same voice, with the hand-off note of what was just
+   * said — at most 4 times in 3 minutes (then the old behaviour). Phone and PC, free key and Premium alike.
+   */
+  private heals: number[] = [];
+  private tryHeal(reason?: string): boolean {
+    if (this.closedByClient || this.turnMode || this.swapping || !this.startArgs) return false;
+    if (/quota|exhausted|billing|permission|invalid|api key|1008|policy/i.test(String(reason || ''))) return false;
+    const now = Date.now();
+    this.heals = this.heals.filter((t) => now - t < 180000);
+    if (this.heals.length >= 4) return false;
+    this.heals.push(now);
+    void this.swapSpeaker(false);
+    return true;
+  }
+  private async swapSpeaker(greet = true) {
     const st = this.startArgs;
     if (!st || this.closedByClient) return;
     this.swapping = true;
@@ -1042,8 +1066,8 @@ export class LocalLiveSocket {
     const extra = [talkNote(this.talkLog, from), await teamLogToday()].filter(Boolean).join('\n\n');
     await this.connect(key, st.models, voiceNow(st.baseVoice), extra ? `${st.sys}\n\n${extra}` : st.sys);
     this.swapping = false;
-    // she says hello by his saved name as soon as she is on the line
-    if (this.session && !this.closedByClient) {
+    // she says hello by his saved name as soon as she is on the line (not when the talk only healed itself)
+    if (greet && this.session && !this.closedByClient) {
       const nm = st.name || 'ইউসুফ';
       const line = who && who !== 'rose' ? `${nm}, বলো, আমি এসেছি।` : `${nm}, এই তো আমি ফিরে এসেছি।`;
       try { this.session.sendRealtimeInput({ text: `[App note, not his words] You have just come on his screen. Say only this one short line now, warmly: "${line}" Then wait for him.` }); } catch { /* ignore */ }
@@ -1137,6 +1161,7 @@ export class LocalLiveSocket {
             onClose: (reason) => {
               if (this.closedByClient || attempt !== this.liveAttempt) return;
               this.session = null;
+              if (this.tryHeal(reason)) return; // 🔒 Dec 10 2026 18:20: the talk goes on by itself
               this.emit({ type: 'error', label: 'FAST_VOICE_FAIL', detail: reason || 'Live closed' });
             },
           },
@@ -1222,6 +1247,7 @@ export class LocalLiveSocket {
             onClose: (reason) => {
               if (this.closedByClient || attempt !== this.liveAttempt) return;
               const c = classifyGeminiError(reason || 'Live session closed');
+              if (c.label !== 'Invalid API key' && c.label !== 'No API key') { this.session = null; if (this.tryHeal(reason)) return; } // 🔒 Dec 10 2026 18:20
               this.liveBroke(c.label, c.detail);
             },
           },
@@ -1502,6 +1528,8 @@ export class LocalLiveSocket {
       this.usageOut += Number(um.responseTokenCount ?? um.candidatesTokenCount ?? 0);
       if (!this.usageStart) this.usageStart = Date.now();
     }
+    // 🔒 Dec 10 2026 18:20: Google says this talk will close soon → move to a fresh one when she is quiet
+    if (message?.goAway && !this.swapping) { this.swapWanted = true; this.trySwapQuiet(0); }
     const content = message.serverContent;
     if (content?.inputTranscription?.text) {
       this.liveUserText += content.inputTranscription.text;

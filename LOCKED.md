@@ -1017,3 +1017,6 @@ Each feature lives in its own file, so changing one never breaks another.
 ## 🔒 Dec 10 2026 17:50 — PC: map + check before done
 - see.py map_ (py.ui_map, allowlisted, read only, no password boxes): the whole front window by name grouped by kind with state; pcAgent {"do":"map"}. Ships in ROSE for Windows 1.8.2 (older helper → "do it the old way").
 - pcAgent rule CHECK BEFORE DONE: before done she checks the result is really on screen; one other way; else honest stop. Live now.
+
+## 🔒 Dec 10 2026 18:20 — self-healing live talk (clientApi tryHeal / trySwapQuiet)
+- Unexpected close (network blip, Google's time limit) → the same talk reconnects in the background (same speaker + voice + hand-off note), max 4 in 3 min; quota/key/policy errors keep the old behaviour. goAway → moves to a fresh talk when she is quiet. Phone + PC, free key + Premium.
