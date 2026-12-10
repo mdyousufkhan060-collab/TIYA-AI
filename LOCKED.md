@@ -1035,3 +1035,6 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## 🔒 Dec 10 2026 19:15 — PC live prompt: phone-only rules on demand
 - OWNER_PHONE_RULES (roseFiles/ownerPhoneRules.ts, moved as-is): in the PC app's live voice read on demand (topic phone_control); phone app, text chat and standard voice unchanged. PC live 51.6k → 43.2k letters.
+
+## 🔒 Dec 10 2026 19:28 — business address on the site = trade license (Meta verification)
+- roseContact.address + legalName MY ROSE BD; footer shows "MY ROSE BD" over the address; the five policy pages' last line: MY ROSE BD · ROSE · MD YOUSUF KHAN · House 31/2, Dakshin Janatabag, Rais Nagar, Ward 60, Kadamtali, Dhaka 1236 · +8801719188777 (was the Moghbazar ID address). Same as the Meta portfolio.

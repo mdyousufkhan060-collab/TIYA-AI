@@ -48,6 +48,7 @@ export const SiteFooter: React.FC = () => {
             <p className="mt-3 leading-relaxed">Bangla voice AI assistant, online shops and business tools — made in Bangladesh.</p>
           </div>
           <Col title="Contact">
+            <p className="font-semibold text-white">{ROSE_CONTACT.legalName}</p>
             <p>📍 {ROSE_CONTACT.address}, Bangladesh</p>
             {ROSE_CONTACT.phones.map((n) => <a key={n} className={link} href={`https://wa.me/${bdIntl(n)}`} target="_blank" rel="noreferrer">📞 {n} · WhatsApp</a>)}
             <a className={link} href="mailto:info@myrosebd.com">✉ info@myrosebd.com</a>
