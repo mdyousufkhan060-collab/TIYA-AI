@@ -483,8 +483,10 @@ export function useTiyaLiveVoice({
             const channelData = inputCtx.sampleRate === 48000 ? to16k(denoiser ? denoiser.process(new Float32Array(raw)) : raw) : raw;
             const sensitivity = settingsRef.current.micListening?.sensitivity ?? 1.0;
             const rms = computeRmsEnergy(channelData) * sensitivity;
-            if (voiceStateRef.current === 'listening') {
-              setAudioLevel(Math.min(1, rms * 6));
+            // Dec 10 2026 (owner: "বলটা এখনো হয় না"): the level also flows while ROSE is thinking/connecting (only her own
+            // talking is left out, so her voice never shakes the ball), and quiet voices count more (rms × 10)
+            if (voiceStateRef.current !== 'speaking') {
+              setAudioLevel(Math.min(1, rms * 10));
             }
             const base64 = float32ToPcm16Base64(channelData);
             // MUTE: ROSE stays on but does not hear him

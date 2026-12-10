@@ -952,3 +952,4 @@ Each feature lives in its own file, so changing one never breaks another.
 - TeamLive.tsx: give-job bar on top; agent cards 2×2 / 4 in a row; ONE task list with steps (Queued → Working → NAIRA check → Done), View result, Copy, TRY AGAIN / YES / NO, filters All / Running / Needs you / Done; ROSE SAYS + CONNECTIONS right (below on a small window). Phone (compact) also gets the task list.
 - RoseVoiceOrb: PC orb now gets his mic level (DesktopRosePanel `level`); listening = bigger beat + shake + faster turn with his voice.
 - Speed: Live voice silenceDurationMs 800 → 650 (END_SENSITIVITY_LOW kept; if sentences split again → 750). ytVideo remembers found songs 14 days (localStorage `rose_yt_cache_v1`). Helper browser.py polls faster (ships with the next MSIX).
+- Dec 10 12:15 orb v2: level flows in every state except ROSE speaking (rms×10), noise floor 0.06, sqrt boost, whole ball grows + trembles (canvas transform).

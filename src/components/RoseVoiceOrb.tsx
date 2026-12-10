@@ -58,9 +58,13 @@ export const RoseVoiceOrb: React.FC<{
       a += dt * speed;
       // Dec 5 2026 (owner): the ball jumps only with HIS voice; while ROSE talks it just turns softly
       // Dec 10 2026 (owner): shake MORE while he talks, so he can see ROSE is hearing him
-      sm += ((st === 'listening' ? lv : 0) - sm) * (lv > sm ? 0.6 : 0.18);
-      const beat = st === 'listening' ? Math.min(0.42, sm * 0.55) + 0.02 * Math.sin(now / 500) : st === 'speaking' ? 0.015 * Math.sin(now / 600) : 0.03 * Math.sin(now / 900);
-      const shake = st === 'listening' ? sm * 0.16 : 0;
+      const boosted = Math.min(1, Math.sqrt(Math.max(0, lv - 0.06) / 0.94) * 1.5); // room noise is ignored; a soft voice still shakes the ball clearly
+      const hearing = st !== 'speaking' && st !== 'idle' && st !== 'error';
+      sm += ((hearing ? boosted : 0) - sm) * (boosted > sm ? 0.65 : 0.2);
+      const beat = hearing && sm > 0.04 ? Math.min(0.17, sm * 0.22) + 0.02 * Math.sin(now / 500) : st === 'listening' ? 0.02 * Math.sin(now / 500) : st === 'speaking' ? 0.015 * Math.sin(now / 600) : 0.03 * Math.sin(now / 900);
+      const shake = hearing ? sm * 0.3 : 0;
+      // the whole ball also grows and trembles with his voice (canvas transform, no React re-render)
+      cv.style.transform = sm > 0.04 ? `translate(${((Math.random() - 0.5) * sm * 6).toFixed(1)}px, ${((Math.random() - 0.5) * sm * 6).toFixed(1)}px) scale(${(1 + sm * 0.14).toFixed(3)})` : '';
       const R = (S / 2) * (0.82 + beat);
       g.clearRect(0, 0, S, S);
       const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(a * 0.6), sb = Math.sin(a * 0.6);
