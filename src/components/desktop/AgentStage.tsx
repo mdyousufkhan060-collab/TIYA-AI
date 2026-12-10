@@ -46,7 +46,7 @@ const Gauge: React.FC<{ v: number; label: string; text: string; c: string }> = (
 };
 
 // 🔒 Dec 10 2026 16:35 (owner: "মোবাইল পিসি দুই জায়গায় একরকম"): mounted once in App for PC AND phone; reads its own tasks
-export const AgentStage: React.FC<{ userId: string; level?: number; onAsk?: (text: string) => void }> = ({ userId, level = 0, onAsk }) => {
+export const AgentStage: React.FC<{ userId: string; level?: number; onAsk?: (text: string) => void; userName?: string }> = ({ userId, level = 0, onAsk, userName }) => {
   const [tasks, setTasks] = useState<AgentTask[]>([]);
   const [id, setId] = useState<string | null>(() => talkAgent());
   const [intro, setIntro] = useState(false);
@@ -58,7 +58,7 @@ export const AgentStage: React.FC<{ userId: string; level?: number; onAsk?: (tex
     window.addEventListener('rose-agent-stage', on);
     return () => window.removeEventListener('rose-agent-stage', on);
   }, []);
-  useEffect(() => { if (!intro) return; const t = window.setTimeout(() => setIntro(false), 1700); return () => window.clearTimeout(t); }, [intro, id]);
+  useEffect(() => { if (!intro) return; const t = window.setTimeout(() => setIntro(false), 2300); return () => window.clearTimeout(t); }, [intro, id]);
   useEffect(() => {
     if (!open || !userId) return;
     const load = () => void supabase.from('agent_tasks').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(80).then(({ data }) => setTasks((data as AgentTask[]) || []));
@@ -91,10 +91,12 @@ export const AgentStage: React.FC<{ userId: string; level?: number; onAsk?: (tex
         <span className="absolute -inset-2 rounded-full border-2 border-dashed" style={{ borderColor: a.color, animation: 'st-spin 8s linear infinite' }} />
         <span className="relative text-[10px] font-extrabold tracking-widest text-white">CHAT</span>
       </button>
-      <style>{`@keyframes st-spin{to{transform:rotate(360deg)}} @keyframes st-in{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}`}</style>
+      <style>{`@keyframes st-spin{to{transform:rotate(360deg)}} @keyframes st-in{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}} @keyframes st-flash{0%{opacity:0;transform:scale(.2)}25%{opacity:1}100%{opacity:0;transform:scale(2.4)}}`}</style>
       <button type="button" aria-label="Back to the office" onClick={() => setTalkAgent(null)} className="absolute right-4 top-3 z-30 rounded-full border border-white/15 px-2.5 py-0.5 text-[12px] font-bold text-slate-200 hover:bg-white/10">× ROSE</button>
       {intro ? (
         <div className="flex h-full flex-col items-center justify-center" style={{ animation: 'st-in .5s ease-out' }}>
+          {/* 🔒 16:45 (owner): she comes in with a burst of light first */}
+          <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[60vmin] w-[60vmin] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: `radial-gradient(circle, #ffffff 0%, ${a.color} 30%, transparent 70%)`, animation: 'st-flash 1.1s ease-out forwards' }} />
           <p className="mb-3 text-[10px] font-bold tracking-[0.3em]" style={{ color: a.color }}>LINK SECURE</p>
           <div className="relative grid h-36 w-36 place-items-center">
             <span className="absolute inset-0 rounded-full border-2 border-dashed" style={{ borderColor: a.color, animation: 'st-spin 6s linear infinite' }} />
@@ -103,6 +105,7 @@ export const AgentStage: React.FC<{ userId: string; level?: number; onAsk?: (tex
           <p className="mt-5 text-[40px] font-extrabold tracking-[0.35em] text-white" style={{ textShadow: `0 0 22px ${a.color}` }}>{a.name}</p>
           <div className="my-1 h-[2px] w-64" style={{ background: a.color }} />
           <p className="text-[12px] font-bold tracking-[0.5em]" style={{ color: a.color }}>• ONLINE</p>
+          <p className="mt-4 text-[15px] font-bold text-white/90">{(userName || 'ইউসুফ')}, বলো, আমি এসেছি।</p>
         </div>
       ) : (
         <div className="grid h-full grid-cols-1 grid-rows-[minmax(0,1fr)_auto] gap-2 overflow-y-auto p-3 pb-28 pt-12 sm:pb-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)] sm:grid-rows-1 sm:p-6 sm:pt-14" style={{ animation: 'st-in .4s ease-out' }}>

@@ -850,12 +850,29 @@ export default function App() {
       window.setTimeout(() => {
         if (my !== agentSwapRef.current) return;
         liveStopVoice();
-        window.setTimeout(() => { if (my === agentSwapRef.current) liveToggleVoice(); }, 700);
+        // 🔒 16:45 (owner screen: after the swap the mic stayed OFF — "TAP TO TALK", no voice): start again only once the
+        // old talk is really closed (a toggle while it was still closing switched it off), then the one who came says hello
+        let tries = 0;
+        const again = () => {
+          if (my !== agentSwapRef.current) return;
+          if (String(voiceStateNowRef.current) !== 'idle' && tries++ < 30) { window.setTimeout(again, 150); return; }
+          liveToggleVoice();
+          let w = 0;
+          const hello = () => {
+            if (my !== agentSwapRef.current) return;
+            if (String(voiceStateNowRef.current) !== 'listening' && w++ < 40) { window.setTimeout(hello, 200); return; }
+            const nm = settings.yourName || 'ইউসুফ';
+            sendActionFeedbackToLive(`[App note, not his words] You have just arrived on his screen. Say only this one short line now, warmly, in Bangla: "${nm}, বলো, আমি এসেছি।"`);
+          };
+          window.setTimeout(hello, 400);
+        };
+        window.setTimeout(again, 300);
       }, 1600);
     };
     window.addEventListener('rose-agent-stage', on);
     return () => window.removeEventListener('rose-agent-stage', on);
-  }, [fastVoice, liveStopVoice, liveToggleVoice]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fastVoice, liveStopVoice, liveToggleVoice, sendActionFeedbackToLive, settings.yourName]);
   useEffect(() => {
     let t: number | undefined;
     const onStart = () => {
@@ -2857,7 +2874,7 @@ export default function App() {
       {/* 🔒 Dec 10 2026 (owner): on the phone an agent who gets a job arrives with light (AgentArrive.tsx); the PC shows it in the office */}
       {!desktopMode && !pcLite && session?.user?.id && <AgentArrive userId={session.user.id} />}
       {/* 🔒 Dec 10 2026 16:35 (owner): a called agent (or ROSE) fills the whole screen, PC and phone alike (AgentStage.tsx) */}
-      {session?.user?.id && <AgentStage userId={session.user.id} level={orbLevel} onAsk={(t) => void handleSendChat(t)} />}
+      {session?.user?.id && <AgentStage userId={session.user.id} level={orbLevel} onAsk={(t) => void handleSendChat(t)} userName={settings.yourName} />}
       {/* 🔒 Dec 2 2026 (owner OK): ROSE Windows app asks ALLOW PC CONTROL? once (DesktopAllow.tsx) */}
       <DesktopAllow signedIn={Boolean(session?.user?.id)} />
       {/* 🔒 Dec 2 2026 22:34 (owner OK): SMART CARE on the PC (PcCare.tsx) */}
