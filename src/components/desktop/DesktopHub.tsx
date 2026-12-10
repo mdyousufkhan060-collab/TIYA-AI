@@ -53,7 +53,8 @@ import {
 import { supabase } from '../../lib/supabase';
 import { loadProfilesByEmail, loadProfilesById } from '../admin/UserAvatar';
 import { AgentOffice } from './AgentOffice'
-import { AgentStage } from './AgentStage';
+import { AgentStage } from './AgentStage'
+import { talkAgent } from '../../lib/agentTalk';
 import { AGENTS, AgentTask, agentById } from '../../lib/agents';
 import { ChatMessage, VoiceState } from '../../types/tiya';
 import { TeamLive } from '../team/TeamLive';
@@ -783,6 +784,10 @@ export const DesktopRosePanel: React.FC<{
   /** Dec 10 2026 (owner): his mic level, so the orb shakes while he talks on PC too */
   level?: number;
 }> = ({ messages, isSending, voiceState, onSend, onVoice, onToWriter, onClear, userAvatar, userName, apiKey, voiceName, level }) => {
+  // 🔒 Dec 10 2026 (owner): while an agent is called, the chat header shows HER (agentTalk.ts)
+  const [talkId, setTalkId] = useState<string | null>(() => talkAgent());
+  useEffect(() => { const on = (e: Event) => setTalkId(((e as CustomEvent).detail?.id as string | null) || null); window.addEventListener('rose-agent-stage', on); return () => window.removeEventListener('rose-agent-stage', on); }, []);
+  const talkA = talkId ? AGENTS.find((x) => x.id === talkId && x.id !== 'rose') : undefined;
   const [reportOpen, setReportOpen] = useState(false);
   const [text, setText] = useState('');
   const listRef = useRef<HTMLDivElement | null>(null);
@@ -818,9 +823,9 @@ export const DesktopRosePanel: React.FC<{
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#120F22]/75 via-[#120F22]/25 to-[#120F22]/90" />
 
       <div className="relative flex shrink-0 items-center gap-3 border-b border-white/[0.08] px-3 py-2.5 backdrop-blur-sm">
-        <img src="/agents/rose.png?v=4" alt="ROSE" className="h-10 w-10 rounded-full border-2 border-fuchsia-400 object-cover" />
+        <img src={talkA ? talkA.photo : "/agents/rose.png?v=4"} alt={talkA ? talkA.name : "ROSE"} className="h-10 w-10 rounded-full border-2 border-fuchsia-400 object-cover" style={talkA ? { borderColor: talkA.color } : undefined} />
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-extrabold tracking-[0.25em] text-white">ROSE</p>
+          <p className="text-sm font-extrabold tracking-[0.25em] text-white" style={talkA ? { color: talkA.color } : undefined}>{talkA ? talkA.name : 'ROSE'}</p>
           <p className="flex items-center gap-1.5 text-[11px] text-emerald-300">
             <span className={`h-1.5 w-1.5 rounded-full bg-emerald-400 ${voiceOn ? 'animate-pulse' : ''}`} />
             {voiceOn ? voiceState.toUpperCase() : 'ONLINE'}
@@ -851,7 +856,7 @@ export const DesktopRosePanel: React.FC<{
               {m.role === 'user' ? (
                 <MiniFace src={userAvatar} name={userName} />
               ) : (
-                <MiniFace src="/agents/rose.png?v=4" name="ROSE" rose />
+                <MiniFace src={talkA ? talkA.photo : "/agents/rose.png?v=4"} name={talkA ? talkA.name : "ROSE"} rose={!talkA} />
               )}
               <div className="max-w-[82%]">
                 <p

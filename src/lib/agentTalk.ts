@@ -6,10 +6,10 @@ import { AGENTS } from './agents';
 
 const KEY = 'rose_talk_agent';
 const NAMES: Array<[string, RegExp]> = [
-  ['mira', /(মিরা|মীরা|মিরার|\bmira\b)/i],
+  ['mira', /(মিরা|মীরা|মিরার|মিড়া|মেরা|\bmira\b|\bmeera\b)/i],
   ['arin', /(আরিন|আরিফ|\barin\b)/i],
-  ['zayan', /(জায়ান|জায়ান|জাইয়ান|জায়ন|জায়ন|\bzayan\b)/i],
-  ['naira', /(নাইরা|নায়রা|নায়রা|\bnaira\b)/i],
+  ['zayan', /(জায়ান|জায়ান|জাইয়ান|জায়ন|জায়ন|জিয়ান|জিয়ান|জিয়ন|জাহান|যায়ান|যায়ান|জয়ান|জয়ান|\bzayan\b|\bjayan\b)/i],
+  ['naira', /(নাইরা|নায়রা|নায়রা|নায়েরা|নাহিরা|নাইরে|\bnaira\b)/i],
 ];
 // 🔒 16:25: "মিরা কে বলো আমাকে" / "মিরাকে আসতে বলো" also mean call (no job words in it)
 const JOB = /(লিখ|লেখ|উত্তর|রিপ্লাই|পোস্ট|বানা|চেক|খোঁজ|খুঁজ|পাঠিয়ে দাও মেসেজ|অর্ডার|রিপোর্ট|ক্যাপশন|গল্প|কমেন্ট)/i;
@@ -66,9 +66,10 @@ export const AGENT_CALL_RULE = `\n\nCALLING A TEAM MEMBER: when he only says to 
 let lastSaidCall = '';
 export function agentFromSaid(said: string) {
   const t = String(said || '');
-  if (!/ডেকে দিচ্ছি|ডেকে দিলাম|ডাকছি|নিয়ে আসছি/.test(t)) return;
-  const hit = NAMES.find(([, re]) => re.test(t));
-  if (!hit || talkAgent() === hit[0] || lastSaidCall === t) return;
+  if (!/ডেকে দিচ্ছি|ডেকে দিলাম|ডাকছি|নিয়ে আসছি|আসছে|পাঠাচ্ছি|পাঠিয়ে দিচ্ছি|পাঠিয়ে দিলাম/.test(t)) return;
+  const cur = talkAgent();
+  const hit = NAMES.find(([id, re]) => id !== cur && re.test(t)); // another agent named by the one speaking now
+  if (!hit || lastSaidCall === t) return;
   lastSaidCall = t;
   setTalkAgent(hit[0]);
 }
