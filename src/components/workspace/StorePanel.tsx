@@ -2439,9 +2439,9 @@ const SeoTab: React.FC<{ store: Store; onSaved: () => void; onGo?: (tab: string)
       </div>
       <div id="seo-search-box" className={box + ' space-y-2'}>
         <p className="text-[11px] font-bold tracking-wider text-teal-300">GOOGLE SEARCH</p>
-        <label className="block text-[11px] font-bold text-slate-300">Search title · {title.trim().length} letters
+        <label className="block text-[11px] font-bold text-slate-300">Search title · write 30–60 letters · now <span className={title.trim().length >= 30 && title.trim().length <= 60 ? 'text-emerald-400' : 'text-pink-400'}>{title.trim().length}</span>
           <input className={input + ' mt-1'} value={title} maxLength={70} onChange={(e) => setTitle(e.target.value)} placeholder={`${store.name} · ${store.tagline || 'Online shop in Bangladesh'}`} /></label>
-        <label className="block text-[11px] font-bold text-slate-300">Search description · {desc.trim().length} letters
+        <label className="block text-[11px] font-bold text-slate-300">Search description · write 80–160 letters · now <span className={desc.trim().length >= 80 && desc.trim().length <= 160 ? 'text-emerald-400' : 'text-pink-400'}>{desc.trim().length}</span>
           <textarea className={input + ' mt-1'} rows={3} maxLength={180} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="What you sell, where you deliver, how to pay. Example: Cotton T-shirts and polo shirts. Home delivery all over Bangladesh, cash on delivery." /></label>
         <div className="rounded-lg bg-white p-2.5">
           <p className="truncate text-[14px] text-[#1a0dab]">{title.trim() || `${store.name}${store.tagline ? ' · ' + store.tagline : ''}`}</p>
