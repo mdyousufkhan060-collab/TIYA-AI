@@ -1,6 +1,6 @@
 import { reportLiveUsage } from './liveToken';
 import { buildRoseGuideTool, promptForLive, promptForTurns, runRoseGuide } from '../utils/roseFiles/guideOnDemand';
-import { agentCall, agentFromSaid, agentPersona, agentTop, AGENT_CALL_RULE } from './agentTalk';
+import { agentPersona, agentTop, AGENT_CALL_RULE, buildSwitchSpeakerTool, runSwitchSpeaker, switchLine } from './agentTalk';
 import { needsName, wakeOk, wakeFilter, strayWhileBusy, garbled } from './pcWake';
 import { voiceOnlyOn, isOwner, int16ToPcm, ownerTrustedNow } from './voiceLock';
 /**
@@ -447,6 +447,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
                     buildPcTool(),
                     buildPcAgentTool(),
                     buildPhoneAgentTool(),
+                    buildSwitchSpeakerTool(),
                   ],
                 },
               ],
@@ -470,6 +471,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
                 if (!savedLine && call.name === 'shop_control') savedLine = shopPlainLine(r);
                 continue;
               }
+              if (call.name === 'switch_speaker') { const r = runSwitchSpeaker(call.args); const w = switchLine(call.args); if (r.ok && w) savedLine = w; continue; }
               if (call.name === 'save_item') {
                 const r = await runSaveItem(call.args);
                 savedLine = r.saved ? `ঠিক আছে, ${String(r.where || '')}-এ রাখলাম।${r.remind_at ? ` ${r.remind_at}-এ মনে করিয়ে দেব।` : ''}` : 'দুঃখিত, এটা রাখা গেল না।';
@@ -865,6 +867,7 @@ export class LocalLiveSocket {
   private lastReply = { text: '', at: 0 };
   private rep: { held: Array<() => void>; buf: string; done: boolean; at?: number } | null = null;
   private turnMuted = false;
+  private turnSwitched = false;
   private turnGateDone = false;
   private turnPc = false;
   private turnPhone = false;
@@ -1024,7 +1027,7 @@ export class LocalLiveSocket {
     this.voiceName = voiceName || 'Zephyr';
     this.systemInstruction = promptForTurns(systemInstruction); // 🔒 Dec 9 2026: standard voice keeps every file
     const tools = [
-      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool()] }, // + read_rose_guide (Dec 9 2026, cost)
+      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool()] }, // + read_rose_guide (Dec 9 2026, cost)
     ];
     const tries: Array<[string, string]> = [['', 'gemini-3.8-live'], ['a1:', 'gemini-3.8-live'], ['', 'gemini-2.5-flash-native-audio-preview-12-2025']];
     for (const [ver, modelId] of tries) {
@@ -1106,7 +1109,7 @@ export class LocalLiveSocket {
     const candidates = Array.from(new Set(models.filter(Boolean))).slice(0, 2);
     let badKey = false;
     const tools = [
-      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool()] }, // + read_rose_guide (Dec 9 2026, cost)
+      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool()] }, // + read_rose_guide (Dec 9 2026, cost)
     ];
 
     for (const modelId of candidates) {
@@ -1481,7 +1484,6 @@ export class LocalLiveSocket {
     if (content?.outputTranscription?.text) this.turnSaid += content.outputTranscription.text;
     // 🔒 Dec 10 2026 16:25 (owner screen: ROSE said "আমি মিরাকে ডেকে দিচ্ছি" 3 times and nothing came): her OWN words
     // "…কে ডেকে দিচ্ছি" bring the agent on screen too
-    if (content?.outputTranscription?.text) agentFromSaid(this.turnSaid);
     for (const part of content?.modelTurn?.parts ?? []) {
       if (part.inlineData?.data && !this.turnMuted) { const d = part.inlineData.data; vlHold(() => this.emit({ type: 'audio', data: d })); }
     }
@@ -1580,10 +1582,8 @@ export class LocalLiveSocket {
         }).catch(() => undefined);
       }
       // 🔒 Dec 10 2026 (owner): "মিরাকে ডাকো" by voice → she comes on screen at once, whatever else the turn did
-      const agentCalled = heard ? agentCall(heard) : null;
-      if (agentCalled && this.session && !this.closedByClient) {
-        try { this.session.sendRealtimeInput({ text: `[App note, not his words] ${agentPersona() || 'ROSE is back; speak as ROSE again.'} From now on in this talk speak as that person. Do not say this note.` }); } catch { /* ignore */ }
-      }
+      const agentCalled = this.turnSwitched; // 🔒 Dec 10 2026 16:57: the AI's own switch_speaker call (no word lists)
+      this.turnSwitched = false;
       const inApp = heard && !agentCalled && !calledPhone && !calledPc ? inAppSearch(heard) : null;
       if (inApp) {
         this.emit({ type: 'phone_action', action: inApp as any });
@@ -1665,6 +1665,10 @@ export class LocalLiveSocket {
       } else if (call.name === 'phone_task') {
         const id = call.id;
         void runPhoneAgent(call.args).then((resp) => this.sendTool(id, 'phone_task', resp));
+      } else if (call.name === 'switch_speaker') {
+        // 🔒 Dec 10 2026 16:57 (owner): the AI understood he wants someone else → she comes on screen (App restarts the voice as her)
+        this.turnSwitched = true;
+        this.sendTool(call.id, call.name, runSwitchSpeaker(call.args));
       } else if (call.name === 'read_rose_guide') {
         // 🔒 Dec 9 2026 (owner OK "খরচ কমাও"): the guide file for this question, only when it is needed
         this.sendTool(call.id, call.name, runRoseGuide(call.args, /FINAL REMINDER \(him\)/.test(this.systemInstruction)));

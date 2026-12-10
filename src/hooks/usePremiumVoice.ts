@@ -34,6 +34,7 @@ import { phoneActionToolDeclaration } from '../lib/clientApi';
 import { buildSaveItemTool, runSaveItem } from '../lib/saveItemTool';
 import { buildShopTool, runShopTool } from '../lib/shopTool';
 import { buildPcTool, runPcTool } from '../lib/pcTool';
+import { buildSwitchSpeakerTool, runSwitchSpeaker } from '../lib/agentTalk';
 import { buildPcAgentTool, runPcAgent } from '../lib/pcAgent';
 import { inAppSearch } from '../lib/currentApp';
 import { buildPhoneAgentTool, runPhoneAgent } from '../lib/phoneAgent';
@@ -516,7 +517,7 @@ export function usePremiumVoice(opts: Options) {
           ...(lastLanguageLine() ? [{ role: 'system' as const, content: lastLanguageLine() }] : []),
           { role: 'user', content: note ? `[App result, not his words] ${input}` : input },
         ],
-        web ? { forVoice: true, maxTokens: 500, live: true } : { forVoice: true, maxTokens: 300, tools: [phoneActionToolDeclaration(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool()] },
+        web ? { forVoice: true, maxTokens: 500, live: true } : { forVoice: true, maxTokens: 300, tools: [phoneActionToolDeclaration(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildSwitchSpeakerTool()] },
       );
       if (!activeRef.current) return;
       if (typeof res.voiceLeft === 'number' || typeof res.textLeft === 'number') {
@@ -545,6 +546,14 @@ export function usePremiumVoice(opts: Options) {
         const r = shopCall.name === 'phone_task' ? await runPhoneAgent(shopCall.args) : shopCall.name === 'pc_task' ? await runPcAgent(shopCall.args) : shopCall.name === 'pc_control' ? await runPcTool(shopCall.args) : await runShopTool(shopCall.args);
         if (talkAtAsk !== talkRef.current || !activeRef.current) return;
         await runTurn(`${shopCall.name} result: ${JSON.stringify(r)}`, true);
+        return;
+      }
+      // 🔒 Dec 10 2026 16:57 (owner): the AI decides who talks (switch_speaker) — no word lists
+      const swCall = !note ? (res.calls || []).find((c) => c.name === 'switch_speaker') : undefined;
+      if (swCall) {
+        const r = runSwitchSpeaker(swCall.args);
+        if (talkAtAsk !== talkRef.current || !activeRef.current) return;
+        await runTurn(`switch_speaker result: ${JSON.stringify(r)}`, true);
         return;
       }
       const saveCall = !action && !note ? (res.calls || []).find((c) => c.name === 'save_item') : undefined;

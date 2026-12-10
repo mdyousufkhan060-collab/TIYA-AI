@@ -66,8 +66,7 @@ async function pcOnline(): Promise<boolean> {
 /** Returns ROSE's honest one-line answer when the message was a PC job that ran; null = let the normal chat answer. */
 /** Dec 3 2026 1:25 PM (owner OK): a PC job sent from the PHONE brings a small picture of the PC screen (pcShot.ts) */
 export async function routePcMessage(message: string): Promise<string | null> {
-  // 🔒 Dec 10 2026 (owner): "মিরাকে ডাকো" → MIRA comes (big orb on the PC, light on the phone); "রোজকে ডাকো" → back
-  { const called = (await import('./agentTalk')).agentCall(message || ''); if (called) return called; }
+  // (Dec 10 2026 16:57: who talks is now decided by the AI itself — switch_speaker tool, agentTalk.ts)
   // Dec 6 2026 (owner OK): "থামো / stop" while ROSE is working on the PC → the job stops before its next step
   if (pcJobBusy() && /^\s*(থামো|থামাও|থাম|থেমে যাও|বন্ধ করো|stop)\s*[।!.]?\s*$/i.test(message || '')) { stopPcJob(); return 'ঠিক আছে, পিসির কাজ থামাচ্ছি।'; }
   const at = Date.now();

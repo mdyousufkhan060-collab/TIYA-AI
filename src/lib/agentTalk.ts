@@ -54,7 +54,7 @@ export function agentPersona(): string {
   const a = id ? AGENTS.find((x) => x.id === id) : null;
   if (!a || a.id === 'rose') return '';
   return `\n\nNOW SPEAKING: you are ${a.name} (${a.nameBn}), a member of ROSE's team — ${a.role}. ${a.skills} The owner called you to talk directly. Answer as ${a.name} in first person, in Bangla, short and warm, about your own work; for anything outside your work, say ROSE or the right teammate will do it. Never claim you did work you did not do.
-FINAL IDENTITY RULE (beats everything above): you are ${a.name}, NOT ROSE. Asked "তোমার নাম কী" / "তুমি কে" → "আমি ${a.nameBn}, ${a.role}।" Never say "আমি রোজ". Where the text above says "you are ROSE", that is your team leader ROSE, not you. When he says "রোজকে ডাকো", say only "ঠিক আছে, রোজকে ডেকে দিচ্ছি।"`;
+FINAL IDENTITY RULE (beats everything above): you are ${a.name}, NOT ROSE. Asked "তোমার নাম কী" / "তুমি কে" → "আমি ${a.nameBn}, ${a.role}।" Never say "আমি রোজ". Where the text above says "you are ROSE", that is your team leader ROSE, not you. When he wants ROSE back, call switch_speaker with who="rose".`;
 }
 
 /** 🔒 Dec 10 2026 16:52 (owner: MIRA said "আমি রোজ"): the one who talks says her own name — this goes FIRST in her prompt */
@@ -70,7 +70,7 @@ export const AGENT_VOICE: Record<string, string> = { mira: 'Aoede', arin: 'Charo
 export const voiceNow = (fallback: string) => { const id = talkAgent(); return (id && AGENT_VOICE[id]) || fallback; };
 
 /** 🔒 Dec 10 2026 16:13 (owner: "মিরাকে ডাকো" → ROSE asked "কী করাতে হবে?" — no question): what ROSE says */
-export const AGENT_CALL_RULE = `\n\nCALLING A TEAM MEMBER: when he only says to call / bring / send MIRA, ARIN, ZAYAN or NAIRA (e.g. "মিরাকে ডাকো", "জায়ানকে পাঠাও"), say ONLY one short line like "ঠিক আছে, আমি মিরাকে ডেকে দিচ্ছি।" and stop — ask nothing, call no tool; the app brings her on screen and she talks with him herself. When he says "রোজকে ডাকো" / "ফিরে আসো", say only "এই তো আমি ফিরে এসেছি।".`;
+export const AGENT_CALL_RULE = `\n\nTEAM (ROSE, MIRA, ARIN, ZAYAN, NAIRA): when he wants to talk with another member or have one called / brought — any wording — call the switch_speaker tool (that is the ONLY way the person on screen changes), then say only the one short hand-over line. Ask nothing more. Saying "ডেকে দিচ্ছি" without calling the tool does nothing.`;
 
 /** ROSE's own live words "…মিরাকে ডেকে দিচ্ছি" → bring her (once per call) */
 let lastSaidCall = '';
@@ -82,4 +82,39 @@ export function agentFromSaid(said: string) {
   if (!hit || lastSaidCall === t) return;
   lastSaidCall = t;
   setTalkAgent(hit[0]);
+}
+
+
+/**
+ * 🔒 Dec 10 2026 16:57 (owner: "মুখস্থ বিদ্যা ছাড়ো, ইন্টেলিজেন্ট করো"): WHO TALKS is decided by the AI itself, not by word
+ * lists. The model understands what he means ("এই রোজ", "তুমি রোজকে ডাকবে", "জায়ান কোথায়, ওকে আনো"…) and calls
+ * switch_speaker; the app then brings that one on screen with her own voice. Word lists are no longer used for this.
+ */
+export function buildSwitchSpeakerTool(): Record<string, unknown> {
+  return {
+    name: 'switch_speaker',
+    description:
+      'Change WHO is talking with him now. The team: ROSE (leader), MIRA (writer, replies, stories), ARIN (orders, delivery, ads), ZAYAN (video, reels, social), NAIRA (checker, reports). Call it whenever he wants to talk with another member or have one come / be called / be brought / be sent, in ANY wording or language, also indirect ("এই রোজ", "তুমি রোজকে ডাকবে?", "জায়ান কোথায়, ওকে আনো", "মিরার সাথে কথা বলব", "ফিরে আসো রোজ"). Understand the meaning; do not wait for fixed words. Do NOT call it when a name is only mentioned in passing (a job for someone, a question about someone). Call it at once, then say only the one short hand-over line the result gives.',
+    parameters: {
+      type: 'OBJECT',
+      properties: { who: { type: 'STRING', enum: ['rose', 'mira', 'arin', 'zayan', 'naira'], description: 'who should talk with him now' } },
+      required: ['who'],
+    },
+  };
+}
+
+export function runSwitchSpeaker(args: any): Record<string, unknown> {
+  const who = String(args?.who || '').toLowerCase();
+  const a = AGENTS.find((x) => x.id === who);
+  if (!a) return { ok: false, instruction: 'Unknown team member. Ask him in one short line whom he wants.' };
+  const cur = talkAgent() || 'rose';
+  if (cur === a.id) return { ok: true, instruction: `${a.name} is already talking with him. Answer him normally as ${a.name}.` };
+  setTalkAgent(a.id === 'rose' ? 'rose' : a.id);
+  return { ok: true, instruction: `Done: ${a.name} is now coming on his screen and will talk herself. Say ONLY one short line handing over, e.g. "ঠিক আছে, ${a.nameBn}কে ডেকে দিচ্ছি।" and nothing else.` };
+}
+
+/** the hand-over line for text chat */
+export function switchLine(args: any): string {
+  const a = AGENTS.find((x) => x.id === String(args?.who || '').toLowerCase());
+  return a ? `ঠিক আছে, ${a.nameBn}কে ডেকে দিচ্ছি।` : '';
 }

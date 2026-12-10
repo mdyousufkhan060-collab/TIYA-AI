@@ -855,7 +855,7 @@ export default function App() {
         let tries = 0;
         const again = () => {
           if (my !== agentSwapRef.current) return;
-          if (String(voiceStateNowRef.current) !== 'idle' && tries++ < 30) { window.setTimeout(again, 150); return; }
+          if (String(voiceStateNowRef.current) !== 'idle') { if (tries++ < 40) window.setTimeout(again, 150); return; } // never toggle a running talk OFF
           liveToggleVoice();
           let w = 0;
           const hello = () => {
@@ -867,7 +867,7 @@ export default function App() {
           window.setTimeout(hello, 400);
         };
         window.setTimeout(again, 300);
-      }, 1600);
+      }, 2400); // her hand-over line ("…ডেকে দিচ্ছি") finishes first
     };
     window.addEventListener('rose-agent-stage', on);
     return () => window.removeEventListener('rose-agent-stage', on);
