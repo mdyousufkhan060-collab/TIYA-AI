@@ -904,8 +904,6 @@ export class LocalLiveSocket {
   private herOn = false;
   private bargedIn = false; // he talked over her: her remaining audio of this turn is dropped
   private herAt = 0;
-  private lvlLog: number[] = []; // TV GUARD: loudness of the last ~4 s of mic frames
-  private tvOn = false;
   private gateNoise(b64: string): string {
     try {
       const bin = atob(b64);
@@ -926,17 +924,6 @@ export class LocalLiveSocket {
       // 🔒 Dec 10 2026 16:14 (owner: "চিল্লাইয়া বললে শোনে"): in a noisy room the learned floor (up to 0.018 → bar 0.036)
       // cut his normal voice; the floor now stays ≤ 0.011 (bar ≤ 0.022), so a normal speaking voice always passes
       let threshold = Math.max(this.gateFloor * 2, 0.005);
-      // 🔒 Dec 10 2026 21:25 (owner: "টিভির শব্দ আর আমার শব্দ মিলে … কোনটাই নিচ্ছে না"): a TV talks all the time, so the
-      // gate stayed open and the server never heard him STOP (no reply at all). TV GUARD: the quiet part of the last 6 s
-      // (15th percentile) is the room's steady sound; when it is high (TV / radio on), only a voice clearly above it —
-      // him, near the mic — passes, and the TV between his words goes as silence, so his turn ends and ROSE answers.
-      const keep = Math.max(12, Math.round((6 * 16000) / n)); // ~6 s of frames (his own talk never fills 85% of it), whatever the frame size
-      this.lvlLog.push(rms); while (this.lvlLog.length > keep) this.lvlLog.shift();
-      if (this.lvlLog.length >= Math.ceil(keep / 2)) {
-        const q = [...this.lvlLog].sort((a, b) => a - b)[Math.floor(this.lvlLog.length * 0.15)];
-        this.tvOn = q > 0.006;
-        if (this.tvOn) threshold = Math.max(threshold, Math.min(0.05, q * 2.6));
-      }
       // 🔒 Dec 9 2026 (owner, PC: "আমার কথা কয়বার ভাঙছে, রোজ একটা শব্দ বলে থেমে যায়"): ROSE's own voice from the
       // speaker came back into the mic (garbled words in his chat, and it cut her off). While she is talking, only a
       // clearly louder voice — him talking over her — passes; her echo is sent as silence. ECHO GUARD, LOCKED.
