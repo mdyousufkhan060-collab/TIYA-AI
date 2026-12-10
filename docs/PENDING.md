@@ -6,6 +6,10 @@
 3. Microsoft: ROSE 1.7.0 certification (১–৩ দিন) — পাস হলে PC-তে আপডেট → drag/right-click/read/STOP পরীক্ষা
 4. "কিছু জমে আছে কিনা দেখো" → রিপোর্ট → হ্যাঁ/না
 5. Business ৫ বার · PC ৫ বার · অ্যাডমিন পেজের নম্বর দেখা
+## ROSE for Windows 1.8.2 (আগামী সপ্তাহের Store ব্যাচ) — যা যাবে
+- browser.py দ্রুত গান · pyhelper-err.log · SEE EVERYTHING (see.py: find / menu / set / state / wait)
+- 1.8.2-এর পর পরীক্ষা: "Chrome-এর Settings-এ নিচের দিকে Downloads খুঁজে দাও", "Notepad-এর File মেনুতে কী কী আছে বলো", "Word-এ Bold টিক দাও"
+
 ## নতুন PC ড্যাশবোর্ড (ডেমো, সকালে মালিক দেখবেন)
 - https://claude.ai/artifact/SjDAFMLiTqFwmnLcwZnJVW — মালিকের ছবির মতো: বাম মেনু, ৫ এজেন্ট কার্ড (ছোট ছবি), সংখ্যা, চার্ট, Recent, Top products, Channel, Quick actions, এখন সাইটে / অ্যাড / সিডিউল / হ্যাঁ লাগবে; ডানে চ্যাট: Mic ON/OFF (OFF = ROSE শুধু বলে), বলে লিখুন, Voice Mode, Clear; উপরে Mic, ROSE voice, ক্যামেরা, নোটিফিকেশন। PC-তে গোল বল নেই, মোবাইলে থাকবে। ঠিক বললে আসলটা বানানো।
 

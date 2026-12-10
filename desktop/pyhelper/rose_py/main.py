@@ -16,7 +16,7 @@ from .security import Gate, Refused
 
 
 def _routes():
-    from . import apps, browser, docs, files, media, office, printer, screen, system, tidy, windows
+    from . import apps, browser, docs, files, media, office, printer, screen, see, system, tidy, windows
     return {
         "py.ping": lambda p, y: ("done", {"version": VERSION}, f"Python helper {VERSION} READY"),
         "py.system": system.info, "py.volume": system.volume, "py.apps": system.apps,
@@ -31,6 +31,8 @@ def _routes():
         "py.health": health,
         "py.screenshot": screen.screenshot, "py.read_screen": screen.read_screen, "py.tidy_downloads": tidy.tidy,
         "py.print": printer.print_file,
+        # Dec 10 2026: see every button by name (see.py)
+        "py.ui_find": see.find, "py.ui_menu": see.menu, "py.ui_set": see.set_, "py.ui_state": see.state, "py.ui_wait": see.wait,
     }
 
 

@@ -39,6 +39,9 @@ ACTIONS = {
     "py.top", "py.disks", "py.network", "py.defender", "py.media", "py.window", "py.read_file", "py.web_read", "py.health",
     # Dec 10 2026: screen picture + reading its words, tidy Downloads (moves only with YES, never deletes), print (YES)
     "py.screenshot", "py.read_screen", "py.tidy_downloads", "py.print",
+    # Dec 10 2026 (owner): see every button / box / menu by name, also below the visible part (see.py); no plain
+    # button press here, password boxes never, a Send / Delete / Pay … item asks YES inside see.py
+    "py.ui_find", "py.ui_menu", "py.ui_set", "py.ui_state", "py.ui_wait",
 }
 NEEDS_YES = {"py.app_click_danger"}  # a Send / Delete / Pay … button: app_click asks for YES itself (see apps.py)
 
