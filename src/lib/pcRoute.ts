@@ -94,6 +94,15 @@ async function routePcInner(message: string): Promise<string | null> {
     if (pending && NO.test(m)) { pending = null; return 'ঠিক আছে, করলাম না।'; }
     // the Gmail question may have been asked here or by the voice / live model's own pc_task call (pcAgent.profileAsk)
     if (!choice && profileAsk && Date.now() - profileAsk.at < 180000) choice = { cmd: profileAsk.task, options: profileAsk.options, at: profileAsk.at };
+    // 🔒 Dec 10 2026 (owner PC test: "ইউটিউবে আতিফ আসলামের একটা গান চালাও" → ROSE said "চালিয়ে দিচ্ছি" and NOTHING ran —
+    // the brain was slow, and no word rule caught a named song): a song / waz / video to PLAY runs play_song AT ONCE (before the
+    // brain, so it is also faster; the q is cleaned and rose-yt finds the video, then the helper plays it)
+    if (inRoseDesktop() && m.length <= 200 && (PLAY_NAMED.test(m) || /(ইউটিউব|youtube).{0,60}(চালা|ছাড়|ছাড়|বাজা|শোনা|play)/i.test(m)) && !STOP_MEDIA.test(m) && !RESUME.test(m) && !(NEXT_MEDIA.test(m) && !/(\S+র)\s+(ওয়াজ|ওয়াজ|গান|গজল)/.test(m)) && (await pcOnline())) {
+      const q = m.replace(/ইউটিউবে|ইউটিউব|youtube|পিসিতে|কম্পিউটারে|একটা|একটি|টা|চালাও|চালিয়ে দাও|চালিয়ে দাও|চালা|ছাড়ো|ছাড়ো|ছেড়ে দাও|ছেড়ে দাও|বাজাও|শোনাও|শুনাও|দাও|প্লিজ|please|play|রোজ|রোজা|তো|[?।.!,]/gi, ' ').replace(/\s+/g, ' ').trim() || 'bangla song';
+      const { runSkill } = await import('./pcBrain');
+      const said = await runSkill({ skill: 'play_song', q }).catch(() => null);
+      if (said) return said;
+    }
     // 🔒 Dec 9 2026 18:20 (owner: "ব্রেন দিয়ে কাজ করবে, মুখস্থ না"): on the PC the BRAIN understands first (pcBrain.ts:
     // screen + his words → one skill → done and checked); the word rules below stay only as the fallback
     if (inRoseDesktop() && m.length >= 3 && m.length <= 300 && !(choice && Date.now() - choice.at < 180000) && (await pcOnline())) {

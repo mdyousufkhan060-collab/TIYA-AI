@@ -85,6 +85,9 @@ async function seen(re: RegExp): Promise<boolean> {
   return false;
 }
 
+/** 🔒 Dec 10 2026: run one skill directly (the word-rule fallback uses it when the brain was slow or unsure) */
+export const runSkill = (pick: BrainPick) => doSkill(pick);
+
 async function doSkill(pick: BrainPick): Promise<string | null> {
   const b = await import('./pcBubble');
   const tour = await import('./pcTour');
