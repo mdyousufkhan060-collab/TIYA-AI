@@ -1047,3 +1047,6 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## 🔒 Dec 10 2026 19:55 — PC FAST LANE + screen light / charge / desktop / screenshot (pcFast.ts)
 - "স্ক্রিনের আলো বাড়াও/কমাও", "চার্জ কত আছে" (not phone), "ডেস্কটপ দেখাও", "স্ক্রিনশট নাও" go straight to ROSE.exe (brightness, battery, desktop, screenshot) with no AI step. Lock / sleep stay out (they ask YES).
+
+## 🔒 Dec 10 2026 21:30 — TV GUARD in the live-voice noise gate (clientApi.ts gateNoise)
+- The 15th-percentile loudness of the last ~6 s = the room's steady sound. When it is above 0.006 (TV / radio on), the gate bar becomes min(0.05, that × 2.6): his near voice passes, the TV between his words goes as silence, so the server hears him stop and ROSE answers. A quiet room is unchanged.
