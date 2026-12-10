@@ -35,6 +35,7 @@ import { buildSaveItemTool, runSaveItem } from '../lib/saveItemTool';
 import { buildShopTool, runShopTool } from '../lib/shopTool';
 import { buildPcTool, runPcTool } from '../lib/pcTool';
 import { buildSwitchSpeakerTool, runSwitchSpeaker } from '../lib/agentTalk';
+import { buildShowShopsTool, runShowShops } from '../lib/shopShow';
 import { buildPcAgentTool, runPcAgent } from '../lib/pcAgent';
 import { inAppSearch } from '../lib/currentApp';
 import { buildPhoneAgentTool, runPhoneAgent } from '../lib/phoneAgent';
@@ -517,7 +518,7 @@ export function usePremiumVoice(opts: Options) {
           ...(lastLanguageLine() ? [{ role: 'system' as const, content: lastLanguageLine() }] : []),
           { role: 'user', content: note ? `[App result, not his words] ${input}` : input },
         ],
-        web ? { forVoice: true, maxTokens: 500, live: true } : { forVoice: true, maxTokens: 300, tools: [phoneActionToolDeclaration(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildSwitchSpeakerTool()] },
+        web ? { forVoice: true, maxTokens: 500, live: true } : { forVoice: true, maxTokens: 300, tools: [phoneActionToolDeclaration(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildSwitchSpeakerTool(), buildShowShopsTool()] },
       );
       if (!activeRef.current) return;
       if (typeof res.voiceLeft === 'number' || typeof res.textLeft === 'number') {
@@ -549,6 +550,13 @@ export function usePremiumVoice(opts: Options) {
         return;
       }
       // 🔒 Dec 10 2026 16:57 (owner): the AI decides who talks (switch_speaker) — no word lists
+      const shCall = !note ? (res.calls || []).find((c) => c.name === 'show_shops') : undefined;
+      if (shCall) {
+        const r = runShowShops(shCall.args);
+        if (talkAtAsk !== talkRef.current || !activeRef.current) return;
+        await runTurn(`show_shops result: ${JSON.stringify(r)}`, true);
+        return;
+      }
       const swCall = !note ? (res.calls || []).find((c) => c.name === 'switch_speaker') : undefined;
       if (swCall) {
         const r = runSwitchSpeaker(swCall.args);

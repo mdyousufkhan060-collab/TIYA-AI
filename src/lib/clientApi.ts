@@ -2,6 +2,7 @@ import { getLiveToken, reportLiveUsage } from './liveToken';
 import { HEARING_RULE } from './hearingRule';
 import { LEARN_RULE } from './learnRule';
 import { buildEndTalkTool, runEndTalk } from './quietMode';
+import { buildShowShopsTool, runShowShops } from './shopShow';
 import { talkNote, teamLogToday, type TalkLine } from './handoffNote';
 import { buildRoseGuideTool, promptForLive, promptForTurns, runRoseGuide } from '../utils/roseFiles/guideOnDemand';
 import { AGENTS as TEAM } from './agents';
@@ -454,6 +455,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
                     buildPcAgentTool(),
                     buildPhoneAgentTool(),
                     buildSwitchSpeakerTool(),
+                    buildShowShopsTool(),
                   ],
                 },
               ],
@@ -477,6 +479,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
                 if (!savedLine && call.name === 'shop_control') savedLine = shopPlainLine(r);
                 continue;
               }
+              if (call.name === 'show_shops') { const r = runShowShops(call.args); savedLine = String((r as any).showing || ((r as any).opened ? 'খুলে দিচ্ছি।' : 'ঠিক আছে।')); continue; }
               if (call.name === 'switch_speaker') { const r = runSwitchSpeaker(call.args); const w = switchLine(call.args); if (r.ok && w) savedLine = w; continue; }
               if (call.name === 'save_item') {
                 const r = await runSaveItem(call.args);
@@ -1133,7 +1136,7 @@ export class LocalLiveSocket {
     this.voiceName = voiceName || 'Zephyr';
     this.systemInstruction = promptForTurns(systemInstruction); // 🔒 Dec 9 2026: standard voice keeps every file
     const tools = [
-      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildAdsReportTool(), buildEndTalkTool()] }, // + read_rose_guide (Dec 9 2026, cost)
+      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool()] }, // + read_rose_guide (Dec 9 2026, cost)
     ];
     const tries: Array<[string, string]> = [['', 'gemini-3.8-live'], ['a1:', 'gemini-3.8-live'], ['', 'gemini-2.5-flash-native-audio-preview-12-2025']];
     for (const [ver, modelId] of tries) {
@@ -1219,7 +1222,7 @@ export class LocalLiveSocket {
     const candidates = Array.from(new Set(models.filter(Boolean))).slice(0, 2);
     let badKey = false;
     const tools = [
-      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildAdsReportTool(), buildEndTalkTool()] }, // + read_rose_guide (Dec 9 2026, cost)
+      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool()] }, // + read_rose_guide (Dec 9 2026, cost)
     ];
 
     for (const modelId of candidates) {
@@ -1793,6 +1796,8 @@ export class LocalLiveSocket {
       } else if (call.name === 'phone_task') {
         const id = call.id;
         void runPhoneAgent(call.args).then((resp) => this.sendTool(id, 'phone_task', resp));
+      } else if (call.name === 'show_shops') {
+        this.sendTool(call.id, call.name, runShowShops(call.args));
       } else if (call.name === 'end_talk') {
         this.sendTool(call.id, call.name, runEndTalk());
       } else if (call.name === 'ads_report') {
