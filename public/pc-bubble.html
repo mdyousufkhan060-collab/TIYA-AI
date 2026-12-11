@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <!--
+  🔒 Dec 11 2026: ball = the same ball as inside ROSE and on the phone, in the talker's colour; new talker arrives (owner: PC = mobile).
   LOCKED (owner MD YOUSUF KHAN OK, Dec 3 2026 9:32 AM): the ROSE bubble on the PC (ROSE Windows app window "bubble").
   While a waz / song / video plays, ROSE is a small round bubble on top of every window. Drag it anywhere.
   Dec 6 2026 10:12 (owner): the text menu (কথা বলো · বন্ধ করো · অন্য ওয়াজ · ROSE হোম · পিসির হোম) is removed —
@@ -12,19 +13,66 @@
 <title>ROSE</title>
 <style>
   html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-family:system-ui,"Segoe UI",sans-serif;user-select:none}
-  #ball{position:fixed;right:14px;bottom:14px;width:62px;height:62px;border-radius:50%;border:3px solid #f9a8d4;
-    background:#be185d url('/agents/rose.png?v=4') center/cover;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
-  #ball.pulse{animation:p 1.6s infinite}
-  @keyframes p{0%,100%{box-shadow:0 0 0 0 rgba(236,72,153,.55)}50%{box-shadow:0 0 0 10px rgba(236,72,153,0)}}
+  /* 🔒 Dec 11 2026 (owner: "পিসি মোবাইল সেম টু সেম"): the same ball as inside ROSE and on the phone (ROSE 41 BallView) —
+     ring + turning cloud of light dots, in the colour of whoever talks; a new talker arrives with light, photo, NAME · ONLINE */
+  #ball{position:fixed;right:10px;bottom:10px;width:84px;height:84px;border-radius:50%;cursor:pointer;display:grid;place-items:center;
+    border:2px solid var(--ring);background:radial-gradient(circle,var(--soft),#050816f2 75%);box-shadow:0 0 22px var(--glow),inset 0 0 14px var(--glow);transition:border-color .4s,box-shadow .4s}
+  #ball canvas{width:62px;height:62px;pointer-events:none}
+  #arrive{position:fixed;left:0;right:0;top:4px;display:none;flex-direction:column;align-items:center;pointer-events:none}
+  #arrive.on{display:flex;animation:fade 3.2s forwards}
+  #arrive .ph{width:116px;height:116px;border-radius:50%;background:#050816 center/cover;border:3px solid var(--ring);box-shadow:0 0 34px 10px var(--glow);animation:grow .55s cubic-bezier(.2,.9,.3,1.2)}
+  #arrive b{margin-top:10px;color:#fff;font-size:21px;letter-spacing:.5px;text-shadow:0 0 10px var(--ring)}
+  #arrive i{font-style:normal;font-size:11px;letter-spacing:3px;color:var(--ring);margin-top:2px}
+  @keyframes grow{from{transform:scale(.1);opacity:0}to{transform:scale(1);opacity:1}}
+  @keyframes fade{0%,85%{opacity:1}100%{opacity:0}}
 </style>
 </head>
 <body>
-  <div id="ball" class="pulse" title="ROSE"></div>
+  <div id="arrive"><div class="ph"></div><b></b><i>● ONLINE</i></div>
+  <div id="ball" title="ROSE"><canvas width="124" height="124"></canvas></div>
 <script>
   (function () {
     var T = window.__TAURI__ || {};
     var invoke = function (c, a) { try { return T.core.invoke(c, a || {}); } catch (e) { return Promise.resolve(); } };
     var ball = document.getElementById('ball');
+    // ── the ball: same colours as the phone (BallView.java) ──
+    var COL = { rose: ['#f5c35b', '#22d3ee', '#cffafe'], mira: ['#2DD4BF', '#2DD4BF', '#ccfbf1'], arin: ['#60A5FA', '#60A5FA', '#dbeafe'], zayan: ['#FBBF24', '#FBBF24', '#fef3c7'], naira: ['#A78BFA', '#A78BFA', '#ede9fe'] };
+    var who = null, col = COL.rose;
+    function paint(id, arrive) {
+      col = COL[id] || COL.rose;
+      var st = document.documentElement.style;
+      st.setProperty('--ring', col[0]); st.setProperty('--soft', col[1] + '30'); st.setProperty('--glow', col[0] + '77');
+      if (!arrive) return;
+      var ar = document.getElementById('arrive');
+      ar.querySelector('.ph').style.backgroundImage = "url('/agents/" + id + ".png" + (id === 'rose' ? '?v=4' : '') + "')";
+      ar.querySelector('b').textContent = id.toUpperCase();
+      ar.classList.remove('on'); void ar.offsetWidth; ar.classList.add('on');
+      clearTimeout(paint.t); paint.t = setTimeout(function () { ar.classList.remove('on'); }, 3200);
+    }
+    function current() {
+      try { var v = JSON.parse(localStorage.getItem('rose_talk_agent') || 'null'); return v && Date.now() - v.at < 30 * 60 * 1000 && COL[v.id] ? v.id : 'rose'; } catch (e) { return 'rose'; }
+    }
+    function check() { var id = current(); if (id !== who) { var first = who === null; who = id; paint(id, !first); } }
+    check();
+    window.addEventListener('storage', check);
+    setInterval(check, 1000);
+    var cv = ball.querySelector('canvas'), g = cv.getContext('2d'), S = 62, P = [];
+    g.scale(2, 2);
+    for (var i = 0; i < 260; i++) { var u = Math.random() * 2 - 1, t = Math.random() * 6.283, r = Math.cbrt(Math.random()), q = Math.sqrt(1 - u * u); P.push([q * Math.cos(t) * r, u * r, q * Math.sin(t) * r, 0.6 + Math.random() * 1.2]); }
+    var ang = 0, t0 = performance.now();
+    (function draw(now) {
+      ang += Math.min(0.05, (now - t0) / 1000) * 0.45; t0 = now;
+      var R = (S / 2) * (0.82 + 0.03 * Math.sin(now / 900)), ca = Math.cos(ang), sa = Math.sin(ang), cb = Math.cos(ang * 0.6), sb = Math.sin(ang * 0.6);
+      g.clearRect(0, 0, S, S);
+      for (var k = 0; k < P.length; k++) {
+        var p = P[k], x = p[0] * ca - p[2] * sa, z = p[0] * sa + p[2] * ca, y = p[1] * cb - z * sb; z = p[1] * sb + z * cb;
+        var d = (z + 1) / 2, w = p[3] * (0.6 + d * 0.8);
+        g.globalAlpha = 0.25 + d * 0.75; g.fillStyle = d > 0.7 ? col[2] : col[1];
+        g.fillRect(S / 2 + x * R - w / 2, S / 2 + y * R - w / 2, w, w);
+      }
+      g.globalAlpha = 1;
+      requestAnimationFrame(draw);
+    })(t0);
     // drag the bubble anywhere: press and move = drag; a short tap = back to ROSE
     var down = null;
     ball.addEventListener('mousedown', function (e) { down = { x: e.screenX, y: e.screenY }; });

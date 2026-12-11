@@ -1082,3 +1082,6 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## 🔒 Dec 11 2026 10:40 — phone floating ball colour (ROSE 41)
 - App.tsx voiceLevel effect also sends TiyaNative.voiceAgent(talkAgent()||'rose') when the talker changes → Android ball colour + her arrival on the empty screen. Older APKs: ignored.
+
+## 🔒 Dec 11 2026 10:50 — PC bubble = phone ball (owner: "পিসি মোবাইল সেম টু সেম")
+- public/pc-bubble.html: the round ROSE photo bubble → the same ball as inside ROSE / ROSE 41 phone (ring + turning light dots, 84 px), colour of whoever talks (reads localStorage rose_talk_agent, same origin, storage event + 1 s check); a new talker arrives above the ball: photo grows in a glowing ring + NAME + ● ONLINE, 3.2 s. Drag / tap unchanged. Live from the website (no MSIX needed).
