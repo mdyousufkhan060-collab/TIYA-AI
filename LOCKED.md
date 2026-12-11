@@ -1061,3 +1061,7 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## 🔒 Dec 11 2026 09:10 — /demos App-Store style shop blocks (public/demos/index.html; owner OK on shop-page-mockup-pc/phone.png)
 - Each of the 13 demo shops: icon + name + OPEN DEMO / PHONE + PC / USE THIS DESIGN, a facts row (1 min · COD·bKash · 15 days · Courier · বাংলা·EN), feature chips, then 5 tall phone screens drawn from the shop's own data in stores.js (home, product, checkout, receipt, admin), side-scroll with › on PC. Screens open the demo / demo admin. Trial text fixed 10 → 15 days (TRIAL_DAYS = 15).
+
+## 🔒 Dec 11 2026 09:20 — homepage: tall demo-shop phones up top, wide banners down (owner screenshots)
+- ShopPhoneRail.tsx: 13 tall phone screens (from public/demos/stores.js: colour, banner, categories, products) with OPEN · ADMIN, side-scroll, right under the quick facts in HomeDoors.tsx (replaces the running banner row there).
+- The running wide banner row (/banners/demo-*.jpg) moved down into WEBSITE BUILDER in Landing.tsx, replacing the old square photo cards.

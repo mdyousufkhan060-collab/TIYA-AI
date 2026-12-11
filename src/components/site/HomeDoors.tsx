@@ -4,9 +4,10 @@
  * banners running in a line, and INSIDE THE ADMIN (real screens from public/seo). Own file; Landing.tsx shows it
  * as the #top section. Changes only when the owner asks.
  */
+import { ShopPhoneRail } from './ShopPhoneRail';
 import React from 'react';
 
-const SHOPS = ['fashionhub', 'foodbazaar', 'gadgetzone', 'glowbeauty', 'cakehouse', 'boighor', 'homenest', 'medicare', 'noorislamic', 'printpack', 'shopshotoi', 'sotadari'];
+export const SHOPS = ['fashionhub', 'foodbazaar', 'gadgetzone', 'glowbeauty', 'cakehouse', 'boighor', 'homenest', 'medicare', 'noorislamic', 'printpack', 'shopshotoi', 'sotadari'];
 // Dec 9 2026 15:32 (owner): INSIDE THE ADMIN = 8 banners in his blue "Admin Panel" style (public/seo/banners), made from
 // real demo-admin screens (staff = his own picture). Tap = that topic's page.
 const BANNERS: Array<{ img: string; title: string; href: string }> = [
@@ -128,16 +129,8 @@ export const HomeDoors: React.FC<{ appUrl: string; signedIn: boolean }> = ({ app
       ))}
     </div>
 
-    {/* DEMO SHOPS RUNNING IN A LINE (tap = open that demo shop) */}
-    <div className="overflow-hidden py-2">
-      <div className="hd-marq flex w-max gap-3 md:gap-4">
-        {[...SHOPS, ...SHOPS].map((s, i) => (
-          <a key={i} href={`https://${s}.myrosebd.com/`} aria-label={`${s} demo shop`} tabIndex={i < SHOPS.length ? 0 : -1}>
-            <img src={`/banners/demo-${s}.jpg`} alt={i < SHOPS.length ? `${s} demo shop` : ''} className="h-[96px] w-auto rounded-2xl md:h-[150px]" loading="lazy" />
-          </a>
-        ))}
-      </div>
-    </div>
+    {/* 🔒 Dec 11 2026 (owner): the demo shops as tall phone screens here (ShopPhoneRail.tsx); the wide banner row moved down to WEBSITE BUILDER */}
+    <div className="py-2"><ShopPhoneRail /></div>
 
     {/* INSIDE THE ADMIN — real screens */}
     <div className="mx-auto max-w-[1400px] px-3 pt-8 md:px-7">
