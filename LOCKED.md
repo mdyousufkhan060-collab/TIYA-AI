@@ -1113,3 +1113,5 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## 🔒 Voice check-up (Dec 11 2026 20:20) — src/lib/voiceDiag.ts
 While the live voice is on, every 15 s one line of numbers (mic blocks, passed/silenced by the gate, loudness, bar, what Gemini heard, closes, errors, worklet/script, sample rate, model) goes to system_logs (source voice_diag; admin-only RLS). Read only; the gate and mic are unchanged. Hooks: clientApi.gateNoise wrapper, emit, onClose; micTap setup.
+## 🔒 Mic tap zero-guard (Dec 11 2026 20:25) — src/lib/micTap.ts
+PC check-up showed the AudioWorklet giving pure zeros (maxRms 0, 176 blocks). If the worklet's first ~3 s are all exact zeros, it is dropped and the ScriptProcessor takes over. Phone with a working worklet is unchanged.

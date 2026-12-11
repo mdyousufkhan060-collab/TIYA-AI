@@ -18,22 +18,40 @@ export type MicTap = { disconnect(): void };
 
 /** source → onBlock(4096 samples) every block; worklet first, ScriptProcessor if the device cannot */
 export async function startMicTap(ctx: AudioContext, source: MediaStreamAudioSourceNode, onBlock: (raw: Float32Array) => void): Promise<MicTap> {
+  const script = (why: string): MicTap => {
+    const sp = ctx.createScriptProcessor(4096, 1, 1);
+    sp.onaudioprocess = (ev) => onBlock(ev.inputBuffer.getChannelData(0));
+    source.connect(sp);
+    sp.connect(ctx.destination);
+    diag.setup(why, ctx.sampleRate);
+    return { disconnect: () => { try { sp.onaudioprocess = null; sp.disconnect(); } catch { /* gone */ } } };
+  };
   try {
     if (!ctx.audioWorklet) throw new Error('no worklet');
     const url = URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' }));
     await ctx.audioWorklet.addModule(url);
     URL.revokeObjectURL(url);
     const node = new AudioWorkletNode(ctx, 'rose-mic-tap', { numberOfInputs: 1, numberOfOutputs: 0, channelCount: 1 });
-    node.port.onmessage = (e) => { try { onBlock(e.data as Float32Array); } catch { /* one block */ } };
+    // 🔒 Dec 11 2026 20:25 (owner PC: ball LISTENING, nothing heard — the check-up showed the worklet handing over pure
+    // zeros on the Windows app): if the first ~3 s from the worklet are all exact zeros, it is dropped and the old
+    // ScriptProcessor (which worked on PC for weeks) takes over at once. A real mic is never exactly 0 for 3 s.
+    let blocks = 0; let anySound = false; let swapped: MicTap | null = null;
+    node.port.onmessage = (e) => {
+      const b = e.data as Float32Array;
+      if (!anySound) {
+        for (let i = 0; i < b.length; i++) if (b[i] !== 0) { anySound = true; break; }
+        if (!anySound && ++blocks >= 35 && !swapped) {
+          try { node.port.onmessage = null; source.disconnect(node); node.disconnect(); } catch { /* gone */ }
+          swapped = script('worklet-zero→script');
+          return;
+        }
+      }
+      try { onBlock(b); } catch { /* one block */ }
+    };
     source.connect(node);
     diag.setup('worklet', ctx.sampleRate);
-    return { disconnect: () => { try { node.port.onmessage = null; source.disconnect(node); node.disconnect(); } catch { /* gone */ } } };
+    return { disconnect: () => { if (swapped) { swapped.disconnect(); return; } try { node.port.onmessage = null; source.disconnect(node); node.disconnect(); } catch { /* gone */ } } };
   } catch {
-    const sp = ctx.createScriptProcessor(4096, 1, 1);
-    sp.onaudioprocess = (ev) => onBlock(ev.inputBuffer.getChannelData(0));
-    source.connect(sp);
-    sp.connect(ctx.destination);
-    diag.setup('script', ctx.sampleRate);
-    return { disconnect: () => { try { sp.onaudioprocess = null; sp.disconnect(); } catch { /* gone */ } } };
+    return script('script');
   }
 }
