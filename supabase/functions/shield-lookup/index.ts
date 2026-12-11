@@ -4,6 +4,7 @@
 //   the shop's own Steadfast keys first; otherwise ROSE's central keys (secrets STEADFAST_API_KEY / STEADFAST_SECRET_KEY,
 //   set by the owner only). Shops never see the central keys, only the result.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { ownCourierRows } from '../_shared/courierCheck.ts'; // Dec 12 2026: ROSE's own courier accounts (Pathao …)
 
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const out = (b: Record<string, unknown>) => new Response(JSON.stringify(b), { headers: { ...cors, 'Content-Type': 'application/json' } });
@@ -71,10 +72,12 @@ Deno.serve(async (req) => {
     if (k?.api_key) courier = { source: 'shop', ...(await steadfast(k.api_key, k.secret_key || '', r.phone) || { failed: true }) };
     else if (ck) courier = { source: 'rose', ...(await steadfast(ck, Deno.env.get('STEADFAST_SECRET_KEY') || '', r.phone) || { failed: true }) };
     // BD Courier rows: Steadfast fills the Steadfast line when the shop's own Steadfast check gave nothing
-    const bd = await bdCourier(r.phone);
+    const [bd, own] = await Promise.all([bdCourier(r.phone), ownCourierRows(r.phone)]);
     let couriers: Row[] | undefined;
+    // 🔒 Dec 12 2026 (owner): a courier ROSE has its own account for (Pathao …) gives its own line; BD Courier fills the rest
+    if (own.length) couriers = [...own];
     if (bd) {
-      couriers = bd.filter((x) => x.id !== 'steadfast');
+      couriers = [...(couriers || []), ...bd.filter((x) => x.id !== 'steadfast' && !own.some((o) => o.id === x.id))];
       const sf = bd.find((x) => x.id === 'steadfast');
       if (sf && (courier.source === 'none' || courier.failed)) courier = { source: 'bdcourier', total: sf.total, delivered: sf.delivered, cancelled: sf.cancelled };
     }
