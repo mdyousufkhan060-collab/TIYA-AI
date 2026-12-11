@@ -139,8 +139,10 @@ export function voiceCheck(bin: string): 'pass' | 'block' {
   // block only when TWO signs agree (other band shape AND clearly other pitch), or the shape is far off — never on one weak sign
   // 🔒 Dec 11 2026 14:50 (owner, phone: after learning, MIRA did not hear him): the LIGHT phone print is not sure enough to
   // shut his voice out, so on the PHONE it never blocks (his voice always goes through, like before learning). PC keeps the check.
-  if (!isPc()) return (last = 'pass');
-  if (win.length >= 2 && (sim < notMe || pitchFar || (!pitchOk && sim < me))) return (last = 'block');
+  // 🔒 Dec 11 2026 14:52 (owner, PC too: "চিল্লাইতাছি, আমার কথা নিচ্ছে না"): blocking is OFF everywhere until a real
+  // speaker model is in place — the print only recognises him (far-voice lift). His voice ALWAYS goes through.
+  void notMe; void pitchFar;
+  return (last = 'pass');
   return (last = 'pass'); // not sure → let it through (never lose his words)
 }
 
