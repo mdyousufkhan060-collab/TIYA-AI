@@ -37,6 +37,7 @@ import {
   responseText,
 } from './geminiRest';
 import { offlineAnswer } from './offlineAi';
+import { diag } from './voiceDiag';
 import { buildVoiceLearnTool, runVoiceLearn, voiceCheck, voiceIsMe } from './voicePrint';
 import { classifyGeminiError } from '../utils/errorClassifier';
 import { parsePostCheck, POST_CHECK_PROMPT } from './postCheck';
@@ -920,7 +921,18 @@ export class LocalLiveSocket {
   private herOn = false;
   private bargedIn = false; // he talked over her: her remaining audio of this turn is dropped
   private herAt = 0;
+  // 🔒 Dec 11 2026 20:20: voice check-up numbers (voiceDiag.ts) — read only, the gate itself is unchanged
+  private dRms = 0; private dBar = 0; private dHer = false;
   private gateNoise(b64: string): string {
+    const res = this.gateNoiseInner(b64);
+    try {
+      let silent = res === '';
+      if (!silent) for (const v of this.silentCache.values()) if (v === res) { silent = true; break; }
+      diag.gate(this.dRms, !silent, this.dHer, this.gateFloor, this.dBar);
+    } catch { /* ignore */ }
+    return res;
+  }
+  private gateNoiseInner(b64: string): string {
     try {
       const bin = atob(b64);
       const n = bin.length >> 1;
@@ -945,6 +957,7 @@ export class LocalLiveSocket {
       // clearly louder voice — him talking over her — passes; her echo is sent as silence. ECHO GUARD, LOCKED.
       const speakUntil = (globalThis as unknown as { __roseSpeakUntil?: number }).__roseSpeakUntil || 0;
       const herVoice = now < speakUntil;
+      this.dRms = rms; this.dHer = herVoice; this.dBar = threshold;
       // 🔒 Dec 9 2026 16:17 (owner: "দুইবার বলেছি, ভয়েস ৬-৭ বার উঠছে"): the guard now LEARNS how loud her echo is in
       // this room (it was one fixed bar, and the mic's auto-gain made her echo louder than it). While she talks, his
       // voice must be clearly above her echo AND last two frames in a row (a word, not a click); the gate then stays
@@ -1036,6 +1049,7 @@ export class LocalLiveSocket {
   }
 
   private emit(payload: Record<string, unknown>) {
+    try { if (payload.type === 'error') diag.error(`${payload.label || ''} ${payload.detail || ''}`); else if (payload.type === 'ready') diag.model(String(payload.model || '')); else if (payload.type === 'turn_complete') diag.reply(); } catch { /* ignore */ }
     if (this.readyState !== 1) return;
     try {
       this.onmessage?.(new MessageEvent('message', { data: JSON.stringify(payload) }));
@@ -1214,6 +1228,7 @@ export class LocalLiveSocket {
             onClose: (reason) => {
               if (this.closedByClient || attempt !== this.liveAttempt) return;
               this.session = null;
+              diag.close(reason);
               if (this.tryHeal(reason)) return; // 🔒 Dec 10 2026 18:20: the talk goes on by itself
               this.emit({ type: 'error', label: 'FAST_VOICE_FAIL', detail: reason || 'Live closed' });
             },
@@ -1594,6 +1609,7 @@ export class LocalLiveSocket {
       this.liveUserText += content.inputTranscription.text;
       this.turnHeard += content.inputTranscription.text;
       this.emit({ type: 'input_transcript', text: content.inputTranscription.text });
+      diag.heard(content.inputTranscription.text);
     }
     // Dec 2 2026 (owner: after Maps directions "ব্যাগে আসো" — ROSE said she came back but stayed in Maps): "come back"
     // words bring ROSE to the front by themselves, whatever the live model does (quickOpenApp.ts, LOCKED)

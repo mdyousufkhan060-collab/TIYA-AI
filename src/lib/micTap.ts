@@ -1,3 +1,4 @@
+import { diag } from './voiceDiag';
 /**
  * 🔒 Dec 11 2026 08:40 (owner: "মোবাইলে… একই কথা অনেকবার বলতে হয়… অনেকদিন ধরেই প্রবলেমটা সমাধান হচ্ছে না"): MIC TAP OFF
  * THE MAIN THREAD. The live voice read the mic with a ScriptProcessor, which runs on the page's main thread: on a phone,
@@ -25,12 +26,14 @@ export async function startMicTap(ctx: AudioContext, source: MediaStreamAudioSou
     const node = new AudioWorkletNode(ctx, 'rose-mic-tap', { numberOfInputs: 1, numberOfOutputs: 0, channelCount: 1 });
     node.port.onmessage = (e) => { try { onBlock(e.data as Float32Array); } catch { /* one block */ } };
     source.connect(node);
+    diag.setup('worklet', ctx.sampleRate);
     return { disconnect: () => { try { node.port.onmessage = null; source.disconnect(node); node.disconnect(); } catch { /* gone */ } } };
   } catch {
     const sp = ctx.createScriptProcessor(4096, 1, 1);
     sp.onaudioprocess = (ev) => onBlock(ev.inputBuffer.getChannelData(0));
     source.connect(sp);
     sp.connect(ctx.destination);
+    diag.setup('script', ctx.sampleRate);
     return { disconnect: () => { try { sp.onaudioprocess = null; sp.disconnect(); } catch { /* gone */ } } };
   }
 }

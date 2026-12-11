@@ -1110,3 +1110,6 @@ Each feature lives in its own file, so changing one never breaks another.
 - 🔒 Dec 11 2026 14:50 (owner, phone: after "আমার কণ্ঠ শেখো" MIRA did not hear him / call ARIN failed): on the PHONE the voice print NEVER blocks (it only recognises him to lift a far voice); blocking stays on the PC app only. Website side, no APK needed.
 - 🔒 Dec 11 2026 14:52 (owner, PC: "চিল্লাইতাছি, আমার কথা নিচ্ছে না"): voice-print blocking OFF on PC too — nothing is ever blocked; only the far-voice lift remains. A real speaker model comes later with the owner's YES.
 - 🔒 Dec 11 2026 16:55 (owner phone screen: garbled words after MIRA came): far-voice lift OFF. The voice print now changes NOTHING in what is sent (only saved for a later real speaker model). The gate is exactly as before Dec 11.
+
+## 🔒 Voice check-up (Dec 11 2026 20:20) — src/lib/voiceDiag.ts
+While the live voice is on, every 15 s one line of numbers (mic blocks, passed/silenced by the gate, loudness, bar, what Gemini heard, closes, errors, worklet/script, sample rate, model) goes to system_logs (source voice_diag; admin-only RLS). Read only; the gate and mic are unchanged. Hooks: clientApi.gateNoise wrapper, emit, onClose; micTap setup.
