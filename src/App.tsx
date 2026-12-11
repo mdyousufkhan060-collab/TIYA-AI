@@ -1386,6 +1386,7 @@ export default function App() {
 
   // Android app: voice state + loudness for the floating ROSE rings shown outside the app
   const nativeLevelAtRef = useRef(0);
+  const nativeAgentRef = useRef<string>('rose');
   const nativeStateRef = useRef('');
   useEffect(() => {
     const nat = typeof window !== 'undefined' ? ((window as any).TiyaNative as any) : undefined;
@@ -1397,6 +1398,9 @@ export default function App() {
     nativeLevelAtRef.current = now;
     try {
       nat.voiceLevel(String(voiceState), Number(audioLevel) || 0);
+      // 🔒 Dec 11 2026 (ROSE 41): who is talking → the floating ball's colour + her arrival on the phone screen
+      const who = talkAgent() || 'rose';
+      if (typeof nat.voiceAgent === 'function' && nativeAgentRef.current !== who) { nativeAgentRef.current = who; nat.voiceAgent(who); }
     } catch {
       /* older Android app */
     }

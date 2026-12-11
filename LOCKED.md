@@ -1079,3 +1079,6 @@ Each feature lives in its own file, so changing one never breaks another.
 - src/lib/offlineAi.ts: when Gemini and Groq both fail (no internet, quota, no key) chat answers come from Ollama on this PC; reply ends "(অফলাইন ROSE · এই পিসির AI)". No switch, no button. Text only; voice stays Gemini.
 - Way 1 Python helper py.local_ai (desktop/pyhelper/rose_py/local_ai.py, helper 1.2.2, fixed 127.0.0.1:11434 only, tests pass) — ships with the next ROSE for Windows build.
 - Way 2 direct fetch to 127.0.0.1:11434 (needs OLLAMA_ORIGINS to allow myrosebd.com). Nothing found → retries after 2 min.
+
+## 🔒 Dec 11 2026 10:40 — phone floating ball colour (ROSE 41)
+- App.tsx voiceLevel effect also sends TiyaNative.voiceAgent(talkAgent()||'rose') when the talker changes → Android ball colour + her arrival on the empty screen. Older APKs: ignored.
