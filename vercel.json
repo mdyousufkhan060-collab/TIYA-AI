@@ -133,7 +133,7 @@
       "destination": "/api/shop?slug=:slug"
     },
     {
-      "source": "/((?:app|developers|rose-support|demo-admin|start)(?:/.*)?|videos/?|reviews/?|community/?)",
+      "source": "/((?:app|developers|rose-support|demo-admin|start)(?:/.*)?|videos/?|reviews/?|community/?|beta/?)",
       "has": [
         {
           "type": "host",
