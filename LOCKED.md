@@ -1089,3 +1089,7 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## 🔒🔒 Dec 11 2026 11:35 — OWNER CONFIRMED ON HIS PHONE ("খুব সুন্দর কাজ করে … ব্লক করে ফেল"): DO NOT CHANGE
 - ROSE 41 floating ball (BallView, colour of the talker), agent arrival on the empty phone screen (ArriveView), PC bubble = same ball (pc-bubble.html), App.tsx voiceAgent, and the WHO HE IS TALKING TO rule in agentPersona. Change only when the owner asks.
+
+## 🔒 Dec 11 2026 11:55 — COURIER DAY BOOK (owner: "আজকে কয়টা কুরিয়ার… কালকে কোনগুলো… রাতে যা এসেছে")
+- DB: store_orders.courier_sent_at + trigger trg_store_orders_courier_sent (set when a tracking code first appears, any path: ROSE, admin, store-courier). Old rows back-filled from updated_at.
+- shopTool.ts action courier_day (read only, Dhaka days): sent today / yesterday, last send time, to-send-now split by older / last night after the last send / today, not confirmed yet. ARIN brain rule 6.

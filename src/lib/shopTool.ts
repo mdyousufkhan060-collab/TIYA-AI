@@ -15,11 +15,11 @@ export function buildShopTool(): Record<string, unknown> {
   return {
     name: 'shop_control',
     description:
-      'The owner\'s own shop WEBSITE (myrosebd.com shop): read its numbers and run it. Use when he asks about his shop/website sales, orders, customers, stock ("আজ কত বিক্রি হলো", "নতুন অর্ডার কয়টা", "স্টক কত"), or asks to confirm/ship/cancel an order, change a product price or stock, or turn the website on/off, or block an IP that sent orders from many numbers ("IP ব্লক করো" after ROSE warned him: call risky_ips, then block_ip), or check a customer before sending ("এই নাম্বারটা চেক করো", "১০৪৮ অর্ডারের কাস্টমার ভালো কিনা দেখো": check_customer), or send ONE website order to the courier ("১০৪৮ কুরিয়ারে পাঠাও": send_courier — first call without confirmed, say the check + district/thana and ask; after he says yes call again with confirmed=true; then read the customer message it returns and ask before sending it with trigger_phone_action whatsapp_message / messenger_message). For ANY change: first tell him exactly what will change and ask; call with confirmed=true only after he clearly says yes.',
+      'The owner\'s own shop WEBSITE (myrosebd.com shop): read its numbers and run it. Use when he asks about his shop/website sales, orders, customers, stock ("আজ কত বিক্রি হলো", "নতুন অর্ডার কয়টা", "স্টক কত"), or asks about the courier day ("আজ কয়টা কুরিয়ারে গেল", "কাল কোনগুলো যায়নি", "রাতে যে অর্ডার এসেছে ওগুলো গেছে?", "আজ কুরিয়ারে কী কী দিতে হবে": courier_day), or asks to confirm/ship/cancel an order, change a product price or stock, or turn the website on/off, or block an IP that sent orders from many numbers ("IP ব্লক করো" after ROSE warned him: call risky_ips, then block_ip), or check a customer before sending ("এই নাম্বারটা চেক করো", "১০৪৮ অর্ডারের কাস্টমার ভালো কিনা দেখো": check_customer), or send ONE website order to the courier ("১০৪৮ কুরিয়ারে পাঠাও": send_courier — first call without confirmed, say the check + district/thana and ask; after he says yes call again with confirmed=true; then read the customer message it returns and ask before sending it with trigger_phone_action whatsapp_message / messenger_message). For ANY change: first tell him exactly what will change and ask; call with confirmed=true only after he clearly says yes.',
     parameters: {
       type: 'OBJECT',
       properties: {
-        action: { type: 'STRING', description: 'brain (what ROSE learned about his shop: read it BEFORE writing any ad, post, product text or customer reply for his shop; learn = read the shop again now), summary, products (count, out of stock, best sellers), list_orders, set_order_status, set_price, set_stock, publish, risky_ips, block_ip check_customer (courier record of a phone number, or of an order\'s number) or send_courier (book ONE website order with the shop\'s courier: ROSE checks the buyer and finds district + thana from the address first)' },
+        action: { type: 'STRING', description: 'courier_day (the courier day book: what went to the courier today / yesterday, last send time, which orders are still to send — left from yesterday, came last night after the last send, came today — and which are not confirmed; use for any question about today\'s / yesterday\'s courier), brain (what ROSE learned about his shop: read it BEFORE writing any ad, post, product text or customer reply for his shop; learn = read the shop again now), summary, products (count, out of stock, best sellers), list_orders, set_order_status, set_price, set_stock, publish, risky_ips, block_ip check_customer (courier record of a phone number, or of an order\'s number) or send_courier (book ONE website order with the shop\'s courier: ROSE checks the buyer and finds district + thana from the address first)' },
         days: { type: 'NUMBER', description: 'For summary: 1 (today), 7, 30 or 90. Default 1' },
         status: { type: 'STRING', description: 'For list_orders: new, confirmed, packed, shipped, delivered, cancelled, returned, pending (= not delivered yet) or all. For set_order_status: the new status' },
         order_no: { type: 'NUMBER', description: 'For set_order_status: the order number, e.g. 1045. Use 0 with status confirmed to confirm ALL new orders' },
@@ -150,6 +150,38 @@ export async function runShopTool(args: any): Promise<Record<string, unknown>> {
       if (!/^01[3-9]\d{8}$/.test(ph)) return { ok: false, instruction: 'Ask him for the 11-digit number or the order number.' };
       const res = await checkPhone(ph);
       return res.ok ? { ...res, instruction: SAY_CHECK } : res;
+    }
+    // 🔒 Dec 11 2026 (owner: "আজকে কয়টা কুরিয়ার আছে, কালকে কোনগুলো গেছে, রাতে যা এসেছে…"): the COURIER DAY BOOK.
+    // Every order that got a tracking code has courier_sent_at (DB trigger). Days are Dhaka days. Read only.
+    if (act === 'courier_day') {
+      const DAY = 864e5, off = 6 * 36e5;
+      const dayStart = (t: number) => Math.floor((t + off) / DAY) * DAY - off;
+      const today = dayStart(Date.now()), yest = today - DAY;
+      const since = new Date(today - 7 * DAY).toISOString();
+      const { data: rows } = await supabase.from('store_orders').select('order_no,customer_name,status,total,courier,tracking,courier_sent_at,created_at,district')
+        .eq('store_id', shop.id).or(`created_at.gte.${since},courier_sent_at.gte.${since},tracking.is.null`).order('created_at', { ascending: true }).limit(400);
+      type R = { order_no: number; customer_name: string; status: string; total: number; courier: string | null; tracking: string | null; courier_sent_at: string | null; created_at: string; district: string | null };
+      const all = (rows as R[]) || [];
+      const ts = (x: string | null) => (x ? Date.parse(x) : 0);
+      const sent = all.filter((o) => o.tracking && o.courier_sent_at);
+      const sentToday = sent.filter((o) => ts(o.courier_sent_at) >= today);
+      const sentYest = sent.filter((o) => ts(o.courier_sent_at) >= yest && ts(o.courier_sent_at) < today);
+      const lastSend = sent.reduce((m, o) => Math.max(m, ts(o.courier_sent_at)), 0);
+      const open = all.filter((o) => !o.tracking && !['cancelled', 'returned', 'delivered'].includes(o.status));
+      const fmt = (t: number) => (t ? new Date(t).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }) : null);
+      const tag = (o: R) => { const c = ts(o.created_at); return c < yest ? 'older' : c < today ? (lastSend && c > lastSend ? 'last_night_after_last_send' : 'yesterday') : 'today'; };
+      const brief = (o: R) => ({ no: o.order_no, name: o.customer_name, status: o.status, total: o.total, came: fmt(ts(o.created_at)), when: tag(o), district: o.district });
+      const waitConfirmed = open.filter((o) => o.status !== 'new');
+      const waitNew = open.filter((o) => o.status === 'new');
+      return { ok: true,
+        sent_today: { count: sentToday.length, orders: sentToday.map((o) => ({ no: o.order_no, name: o.customer_name, courier: o.courier, tracking: o.tracking, at: fmt(ts(o.courier_sent_at)) })) },
+        sent_yesterday: { count: sentYest.length, orders: sentYest.map((o) => o.order_no) },
+        last_courier_send: fmt(lastSend),
+        to_send_now: { count: waitConfirmed.length, orders: waitConfirmed.map(brief) },
+        not_confirmed_yet: { count: waitNew.length, orders: waitNew.map(brief) },
+        carried_over_from_before_today: open.filter((o) => ts(o.created_at) < today).length,
+        came_after_last_send: lastSend ? open.filter((o) => ts(o.created_at) > lastSend).length : open.length,
+        instruction: 'Tell him the courier day in 3–5 short Bengali lines, numbers first: আজ কয়টা গেছে (কোন কুরিয়ারে), কাল কয়টা গিয়েছিল, শেষ কখন পাঠানো হয়েছে, এখন পাঠানোর বাকি কয়টা (কোনগুলো কাল থেকে বাকি, কোনগুলো রাতে শেষ পাঠানোর পরে এসেছে, কোনগুলো আজ এসেছে), আর কয়টা এখনো কনফার্ম হয়নি. Name order numbers when 6 or fewer. Then offer the one next step (e.g. "বাকি Xটা কুরিয়ারে পাঠাবো?") — never send without his yes.' };
     }
     // Dec 8 2026 14:10 (owner): send ONE website order to the courier. Before asking YES, ROSE checks the buyer and finds the
     // district + thana from the full address (RPC bd_guess_place). After booking it gives a customer message with the
