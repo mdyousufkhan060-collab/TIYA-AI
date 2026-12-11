@@ -1070,3 +1070,7 @@ Each feature lives in its own file, so changing one never breaks another.
 - HomeV2.tsx: hero (Your business, run by AI. In Bangla. + Start free · 15 days, two shop phones, order + Order Shield bubbles), numbers, TWO POWERS (ROSE AI / Online Shop), TEMPLATES (ShopPhoneRail, 13 tall phones), HOW IT WORKS (3), INSIDE THE ADMIN (6 real screens). Then Pricing, Download, FAQ, CTA, footer (same 1200 px width, one dark style).
 - Nav: ROSE AI · Online Shop · Templates · Pricing · Download · FAQ; ☰ also lists own pages /videos, /reviews, /community, /developers, /demos, /rose-support (Landing shows those sections alone on those paths).
 - Removed from the home: old two doors (HomeDoors.tsx kept, unused), FEATURES, MODES, TAGLINE, old WEBSITE BUILDER block, DEVELOPERS card.
+
+## 🔒 Dec 11 2026 09:31 — FOOTER REDESIGN (owner OK on footer-mockup-pc/phone.png)
+- SiteFooter.tsx: gradient "Start your shop in 1 minute" band over the footer edge; 5 columns (brand + social · PRODUCT · ECOMMERCE 7 SEO pages · POLICIES · CONTACT + Plans & prices button that opens StorePlansTable below, also opens on /#plans); bottom row © · bKash/Nagad/Rocket · SSL. Same 1200 px width as the homepage.
+- ShopPhoneRail: ‹ › arrows for laptop users, scrollbar line hidden.
