@@ -1134,3 +1134,7 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 
 ## Trial text 15 days everywhere (Dec 12 2026, owner) — LOCKED
 - Banner public/banners/trial.jpg now "15 DAYS FREE / ১৫ দিন সম্পূর্ণ ফ্রি"; ROSE's knowledge file, terms, refund page and the FB caption example say 15 days (TRIAL_DAYS = 15).
+
+## 301 redirects — one address per shop and product (Dec 12 2026, owner SEO "4") — LOCKED
+- api/shop.js: name-link → own domain (when ready), www/shop/<slug> → <slug>.myrosebd.com, ?p=<id> → product name-link; 301, other query kept.
+- tiya-ai.vercel.app answers X-Robots-Tag noindex (not redirected: logins use it). myrosebd.com → www and www.<domain> → <domain> are 308 in Vercel.

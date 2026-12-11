@@ -1,7 +1,7 @@
 // Every shop page: the same store.html, with the shop's own name, description, photo and products written in
 // before the browser runs anything, so Google (and Facebook / WhatsApp previews) read the real shop.
 import { esc, loadShop, loadShopFull, shopUrl, whichShop } from './_store.js';
-import { findProduct, productHead } from './_product_seo.js'; // 🔒 Dec 9 2026 (owner): each product its own page for Google
+import { findProduct, productHead, productKey } from './_product_seo.js'; // 🔒 Dec 9 2026 (owner): each product its own page for Google
 
 let TPL = null;
 let TPL_AT = 0;
@@ -83,6 +83,28 @@ export default async function handler(req, res) {
       const prod = pKey ? findProduct(full ? full.prods : [], pKey) : null;
       if (prod) head = productHead(s, prod, url).head;
       if (pKey && !prod && full) notFound = true;
+      // 🔒 Dec 12 2026 00:45 (owner: SEO "4" — 301 redirects): ONE address per shop and per product, so Google never
+      // splits the ranking. The shop's own name-link (iyabd.myrosebd.com) moves to its own domain (iyabd.com) once that
+      // is ready; www.myrosebd.com/shop/<slug> moves to <slug>.myrosebd.com; ?p=<id> moves to the product's name-link.
+      // Other parts of the address (?utm…, ?fbclid…) are kept. Wrong addresses stay 404 (above).
+      if (!notFound && !/^\/api\//.test(path) && (req.method || 'GET') === 'GET') {
+        try {
+          const want = new URL(url);
+          const q = new URL(req.url, 'https://x').searchParams;
+          q.delete('slug');
+          if (prod) q.set('p', productKey(prod));
+          const host = String(w.host || '').replace(/:\d+$/, '');
+          const samePlace = host === want.host && (want.pathname === '/' ? /^\/(?:index\.html)?$/.test(path) : path.replace(/\/$/, '') === want.pathname.replace(/\/$/, ''));
+          const keyMoved = prod && pKey !== productKey(prod);
+          if (host && !/vercel\.app$|^localhost$/.test(host) && (!samePlace || keyMoved)) {
+            const qs = q.toString();
+            res.statusCode = 301;
+            res.setHeader('Location', `${want.origin}${want.pathname}${qs ? '?' + qs : ''}`);
+            res.setHeader('Cache-Control', 'public, s-maxage=300');
+            return res.end();
+          }
+        } catch { /* never block the shop */ }
+      }
       if (notFound) head = head.replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex" />');
       html = html
         .replace(/<title>[\s\S]*?<\/title>/, '')
