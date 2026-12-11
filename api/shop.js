@@ -18,6 +18,12 @@ const img = (u) => (u && /^https?:\/\//.test(u) ? u : '');
 
 export default async function handler(req, res) {
   let html = '';
+  // 🔒 Dec 11 2026 23:35 (owner: "মানুষ ওয়েবসাইট নিলে যেন র‍্যাংকিং-এ থাকে"): a shop has ONE real page address ("/", or
+  // /shop/<slug> on www) — its pages live after "#". A wrong address, a product that no longer exists (?p=…) or a shop that
+  // does not exist now answers 404 + noindex to Google (no soft 404s pulling the shop down). People still see the shop.
+  let notFound = false;
+  const path = (() => { try { return new URL(req.url, 'https://x').pathname; } catch { return '/'; } })();
+  if (!/^\/(?:index\.html|shop\/[a-z0-9-]+\/?|api\/shop\/?)?$/i.test(path)) notFound = true;
   const t0 = Date.now(); let tT = 0, tD = 0;
   try {
     html = await template();
@@ -76,6 +82,8 @@ export default async function handler(req, res) {
       const pKey = new URL(req.url, 'https://x').searchParams.get('p');
       const prod = pKey ? findProduct(full ? full.prods : [], pKey) : null;
       if (prod) head = productHead(s, prod, url).head;
+      if (pKey && !prod && full) notFound = true;
+      if (notFound) head = head.replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex" />');
       html = html
         .replace(/<title>[\s\S]*?<\/title>/, '')
         .replace(/<meta name="robots"[^>]*>/, '')
@@ -108,6 +116,7 @@ export default async function handler(req, res) {
       res.setHeader('Cache-Control', full ? 'public, s-maxage=30, stale-while-revalidate=86400' : 'public, s-maxage=300, stale-while-revalidate=86400');
     } else {
       res.setHeader('Cache-Control', 'public, s-maxage=60');
+      if (w.slug || w.domain) notFound = true; // no such shop
     }
   } catch (e) {
     if (!html) {
@@ -116,9 +125,9 @@ export default async function handler(req, res) {
       return res.end();
     }
   }
-  try { res.setHeader('X-Rose-Path', String(req.url || '').slice(0, 120) + ' | ' + String(req.headers['x-forwarded-uri'] || '').slice(0, 120) + ' | ' + String(req.headers['x-matched-path'] || '')); } catch { /* debug */ }
   res.setHeader('Server-Timing', `tpl;dur=${tT}, db;dur=${tD}, all;dur=${Date.now() - t0}`);
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.statusCode = 200;
+  if (notFound) res.setHeader('X-Robots-Tag', 'noindex');
+  res.statusCode = notFound ? 404 : 200;
   res.end(html);
 }

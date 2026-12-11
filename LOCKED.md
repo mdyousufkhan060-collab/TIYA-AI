@@ -1121,3 +1121,5 @@ PC check-up: the mic stream gave pure zeros (worklet and ScriptProcessor). If th
 Check-up: on PC her voice from the speaker came back into the mic up to 0.39 and cut her mid-sentence. On PC only, talking over her needs echo×2.6 (min 0.05) for ~0.45 s. Phone unchanged. Barge-ins are counted in voice_diag.
 ## 🔒 Real 404 for wrong addresses (Dec 11 2026 23:20) — api/spa.js + vercel.json
 Known pages on www (/, /app…, /start…, /developers…, /rose-support…, /demo-admin…, /videos, /reviews, /community, /beta, SEO pages, shops, files) go straight to their files as before. Any other address on www goes to api/spa.js: people still see the normal ROSE site, Google gets 404 + noindex (no more soft 404). A new website page must be added to the known list in vercel.json.
+## 🔒 Real 404 for shops too (Dec 11 2026 23:35) — api/shop.js
+Every customer shop (name.myrosebd.com, own domain, /shop/<slug>): "/" stays 200. A wrong path, a deleted product link (?p=…), or a shop that does not exist → 404 + noindex for Google; people still see the shop. Shop pages live after "#", so nothing real changes.
