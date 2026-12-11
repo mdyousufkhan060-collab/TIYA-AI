@@ -32,37 +32,72 @@
     },
     {
       "source": "/ecommerce-website-bangladesh",
-      "has": [{ "type": "host", "value": "(www\\.)?myrosebd\\.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "(www\\.)?myrosebd\\.com"
+        }
+      ],
       "destination": "/seo/ecommerce-website-bangladesh.html"
     },
     {
       "source": "/order-management",
-      "has": [{ "type": "host", "value": "(www\\.)?myrosebd\\.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "(www\\.)?myrosebd\\.com"
+        }
+      ],
       "destination": "/seo/order-management.html"
     },
     {
       "source": "/courier-management",
-      "has": [{ "type": "host", "value": "(www\\.)?myrosebd\\.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "(www\\.)?myrosebd\\.com"
+        }
+      ],
       "destination": "/seo/courier-management.html"
     },
     {
       "source": "/courier-fraud-check",
-      "has": [{ "type": "host", "value": "(www\\.)?myrosebd\\.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "(www\\.)?myrosebd\\.com"
+        }
+      ],
       "destination": "/seo/courier-fraud-check.html"
     },
     {
       "source": "/invoice-generator",
-      "has": [{ "type": "host", "value": "(www\\.)?myrosebd\\.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "(www\\.)?myrosebd\\.com"
+        }
+      ],
       "destination": "/seo/invoice-generator.html"
     },
     {
       "source": "/ecommerce-admin-panel",
-      "has": [{ "type": "host", "value": "(www\\.)?myrosebd\\.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "(www\\.)?myrosebd\\.com"
+        }
+      ],
       "destination": "/seo/ecommerce-admin-panel.html"
     },
     {
       "source": "/pricing",
-      "has": [{ "type": "host", "value": "(www\\.)?myrosebd\\.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "(www\\.)?myrosebd\\.com"
+        }
+      ],
       "destination": "/seo/pricing.html"
     },
     {
@@ -98,7 +133,7 @@
       "destination": "/api/shop?slug=:slug"
     },
     {
-      "source": "/((?!.*\\.).*)",
+      "source": "/((?:app|developers|rose-support|demo-admin|start)(?:/.*)?|videos/?|reviews/?|community/?)",
       "has": [
         {
           "type": "host",
@@ -106,6 +141,16 @@
         }
       ],
       "destination": "/index.html"
+    },
+    {
+      "source": "/((?!.*\\.).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.myrosebd.com"
+        }
+      ],
+      "destination": "/api/spa"
     },
     {
       "source": "/((?!.*\\.).*)",
