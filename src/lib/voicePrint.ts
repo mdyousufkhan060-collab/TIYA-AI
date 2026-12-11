@@ -115,6 +115,9 @@ export function voiceCheck(bin: string): 'pass' | 'block' {
     }
     return 'pass';
   }
+  // 🔒 Dec 11 2026 16:55: while blocking/lift are off, do no work at all on the live mic (no extra phone CPU)
+  return 'pass';
+  // eslint-disable-next-line no-unreachable
   const p = voicePrint();
   if (!p) return 'pass';
   const now = Date.now();
