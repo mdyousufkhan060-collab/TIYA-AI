@@ -88,6 +88,7 @@ let openUntil = 0;
 let tick = 0;
 let last: 'pass' | 'block' = 'pass';
 let lastAt = 0;
+let pausedUntil = 0; // reserved: pause the print (0 = never paused)
 /**
  * Called for a block that is LOUD enough to pass the gate (not her echo). Returns:
  *   'pass'  → send it (his voice, or not sure),
@@ -117,6 +118,7 @@ export function voiceCheck(bin: string): 'pass' | 'block' {
   const p = voicePrint();
   if (!p) return 'pass';
   const now = Date.now();
+  if (now < pausedUntil) return 'pass';
   if (now < openUntil) return 'pass'; // he was recognised: keep his whole sentence
   if (!isPc() && (tick++ & 1) && now - lastAt < 800) return last; // phone: look at every 2nd block (light), the other keeps the last decision
   if (now - lastAt > 800) { win = []; pw = []; last = 'pass'; } // a new sound after a pause: judge it fresh
@@ -133,7 +135,11 @@ export function voiceCheck(bin: string): 'pass' | 'block' {
   const pitchOk = !med || !p.pitch || Math.abs(Math.log(med / p.pitch)) < 0.42;
   const pitchFar = pw.length >= 2 && !!p.pitch && Math.abs(Math.log(med / p.pitch)) > 0.5; // a clearly other voice (most TV / women / children for a man, and the reverse)
   const me = isPc() ? 0.8 : 0.75, notMe = isPc() ? 0.55 : 0.45;
-  if (sim >= me && pitchOk) { openUntil = now + 3000; return (last = 'pass'); }
+  if (sim >= me && pitchOk) { openUntil = now + 3000; blockedSec = []; return (last = 'pass'); }
+  // block only when TWO signs agree (other band shape AND clearly other pitch), or the shape is far off — never on one weak sign
+  // 🔒 Dec 11 2026 14:50 (owner, phone: after learning, MIRA did not hear him): the LIGHT phone print is not sure enough to
+  // shut his voice out, so on the PHONE it never blocks (his voice always goes through, like before learning). PC keeps the check.
+  if (!isPc()) return (last = 'pass');
   if (win.length >= 2 && (sim < notMe || pitchFar || (!pitchOk && sim < me))) return (last = 'block');
   return (last = 'pass'); // not sure → let it through (never lose his words)
 }

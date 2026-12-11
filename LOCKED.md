@@ -1107,3 +1107,4 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## 🔒 Dec 11 2026 14:30 — BANGLA NAMES + BRIGHTER ARRIVAL (owner OK agent-name-mockup.png: "আগের কোন কিছু যেন পরিবর্তন না হয়")
 - Bangla name small beside each member's name (agents.ts nameBn): AgentArrive, AgentStage (intro, big picture, team strip), ShopShowcase, DesktopHub team cards, AgentOffice cabin tags, PC bubble arrival, phone ArriveView (ROSE 43). Arrival light brighter (white core + double glow) in AgentArrive, AgentStage intro, PC bubble, ArriveView. Nothing else changed.
+- 🔒 Dec 11 2026 14:50 (owner, phone: after "আমার কণ্ঠ শেখো" MIRA did not hear him / call ARIN failed): on the PHONE the voice print NEVER blocks (it only recognises him to lift a far voice); blocking stays on the PC app only. Website side, no APK needed.
