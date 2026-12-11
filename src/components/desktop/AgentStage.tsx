@@ -170,10 +170,10 @@ export const AgentStage: React.FC<{ userId: string; level?: number; onAsk?: (tex
           {/* 🔒 Dec 10 2026 17:20 (owner: "বলটা ছোট থেকে ধাপে ধাপে বড়"): a small ball grows in steps into her big picture */}
           <div className="relative grid h-[min(46vh,70vw)] w-[min(46vh,70vw)] place-items-center" style={{ animation: 'st-grow 1.9s cubic-bezier(.3,1.4,.5,1) forwards' }}>
             <span className="absolute inset-0 rounded-full border-2 border-dashed" style={{ borderColor: a.color, animation: 'st-spin 6s linear infinite' }} />
-            <span className="absolute inset-[6%] rounded-full" style={{ background: `radial-gradient(circle,#fff 0%, ${a.color} 30%, transparent 70%)`, boxShadow: `0 0 80px ${a.color}` }} />
-            <img src={a.photo} alt={a.name} className="relative aspect-square w-[62%] rounded-full border-[3px] object-cover" style={{ borderColor: a.color }} />
+            <span className="absolute inset-[6%] rounded-full" style={{ background: `radial-gradient(circle,#fff 0%, ${a.color} 32%, ${a.color}99 52%, transparent 72%)`, boxShadow: `0 0 110px 30px ${a.color}, 0 0 220px 80px ${a.color}77` }} />{/* 🔒 Dec 11 2026 14:26 (owner): brighter */}
+            <img src={a.photo} alt={a.name} className="relative aspect-square w-[62%] rounded-full border-[3px] object-cover" style={{ borderColor: a.color, boxShadow: `0 0 34px 14px ${a.color}` }} />
           </div>
-          <p className="mt-5 text-[40px] font-extrabold tracking-[0.35em] text-white" style={{ textShadow: `0 0 22px ${a.color}` }}>{a.name}</p>
+          <p className="mt-5 text-[40px] font-extrabold tracking-[0.35em] text-white" style={{ textShadow: `0 0 22px ${a.color}` }}>{a.name}<span className="ml-2 align-middle text-[0.5em] font-semibold tracking-normal text-white/80">{a.nameBn}</span></p>
           <div className="my-1 h-[2px] w-64" style={{ background: a.color }} />
           <p className="text-[12px] font-bold tracking-[0.5em]" style={{ color: a.color }}>• ONLINE</p>
           <p className="mt-4 text-[15px] font-bold text-white/90">{(userName || 'ইউসুফ')}, বলো, আমি এসেছি।</p>
@@ -232,7 +232,7 @@ export const AgentStage: React.FC<{ userId: string; level?: number; onAsk?: (tex
               <span className="absolute inset-[20%] rounded-full border-2" style={{ borderColor: 'transparent', borderTopColor: a.color, borderBottomColor: a.color, animation: 'st-spin 6s linear infinite reverse' }} />
               <img src={a.photo} alt={a.name} className="relative aspect-square w-[52%] rounded-full border-[3px] object-cover" style={{ borderColor: a.color, transform: `scale(${1 + lv * 0.05})`, transition: 'transform .09s', animation: 'st-float 5s ease-in-out infinite' }} />
             </div>
-            <p className="mt-1 text-[28px] font-extrabold tracking-[0.3em] text-white sm:text-[32px]" style={{ textShadow: `0 0 16px ${a.color}` }}>{a.name}</p>
+            <p className="mt-1 text-[28px] font-extrabold tracking-[0.3em] text-white sm:text-[32px]" style={{ textShadow: `0 0 16px ${a.color}` }}>{a.name}<span className="ml-2 align-middle text-[0.5em] font-semibold tracking-normal text-white/80">{a.nameBn}</span></p>
             <p className="text-center text-[10px] font-bold tracking-[0.22em]" style={{ color: a.color }}>● SYSTEM ONLINE · {a.role.toUpperCase()}</p>
             <div className="mt-2 flex h-9 items-end gap-[3px]" aria-hidden>
               {dots.map((h, i) => <i key={i} className="block w-[5px] rounded-full" style={{ height: h, background: a.color, opacity: 0.45 + h / 70 }} />)}
@@ -243,7 +243,7 @@ export const AgentStage: React.FC<{ userId: string; level?: number; onAsk?: (tex
               {AGENTS.filter((x) => x.id !== a.id).map((x) => (
                 <button key={x.id} type="button" onClick={() => setTalkAgent(x.id)} title={`${x.name} — ${x.role}`} className="flex flex-col items-center opacity-70 transition hover:opacity-100">
                   <img src={x.photo} alt={x.name} className="h-10 w-10 rounded-full border object-cover" style={{ borderColor: x.color }} />
-                  <span className="text-[8.5px] font-bold" style={{ color: x.color }}>{x.name}</span>
+                  <span className="text-[8.5px] font-bold" style={{ color: x.color }}>{x.name} <span className="font-semibold opacity-80">{x.nameBn}</span></span>
                 </button>
               ))}
             </div>

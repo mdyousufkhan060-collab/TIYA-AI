@@ -61,11 +61,11 @@ export const AgentArrive: React.FC<{ userId: string }> = ({ userId }) => {
         @keyframes aa-pulse{from{transform:scale(.94);opacity:.75}to{transform:scale(1.06);opacity:1}}
       `}</style>
       <div className="relative grid h-44 w-44 place-items-center">
-        <span className="aa-glow absolute inset-0 rounded-full" style={{ background: `radial-gradient(circle, ${a.color}cc 0%, ${a.color}33 55%, transparent 72%)`, boxShadow: `0 0 70px ${a.color}` }} />
+        <span className="aa-glow absolute inset-0 rounded-full" style={{ background: `radial-gradient(circle, #ffffff 0%, ${a.color} 28%, ${a.color}88 52%, transparent 74%)`, boxShadow: `0 0 90px 24px ${a.color}, 0 0 180px 60px ${a.color}88` }} />{/* 🔒 Dec 11 2026 14:26 (owner OK agent-name-mockup.png): much brighter light when she comes */}
         <span className="aa-ring absolute -inset-3 rounded-full border-2 border-dashed" style={{ borderColor: a.color }} />
-        <img src={a.photo} alt={a.name} className="relative h-28 w-28 rounded-full border-4 object-cover" style={{ borderColor: a.color }} />
+        <img src={a.photo} alt={a.name} className="relative h-28 w-28 rounded-full border-4 object-cover" style={{ borderColor: a.color, boxShadow: `0 0 30px 12px ${a.color}` }} />
       </div>
-      <p className="mt-6 text-[28px] font-extrabold tracking-[0.3em] text-white" style={{ textShadow: `0 0 18px ${a.color}` }}>{a.name}</p>
+      <p className="mt-6 text-[28px] font-extrabold tracking-[0.3em] text-white" style={{ textShadow: `0 0 18px ${a.color}` }}>{a.name}<span className="ml-2 align-middle text-[0.5em] font-semibold tracking-normal text-white/80">{a.nameBn}</span></p>
       <p className="mt-1 max-w-[86vw] truncate px-4 text-center text-[13px] font-bold tracking-wider" style={{ color: a.color }}>✓ READY · {show.title || a.role}</p>
     </div>
   );

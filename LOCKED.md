@@ -1104,3 +1104,6 @@ Each feature lives in its own file, so changing one never breaks another.
 - src/lib/voicePrint.ts: tool learn_my_voice (live voice; any wording, also "ভুলে যাও") → ~20 s of his talk → voice print (band shape + pitch) saved only on this device (localStorage rose_voiceprint_v1). Phone LIGHT (16 bands, every 2nd block keeps the last decision); PC app FULL (32 bands, 2× windows, bands weighted by his steadiness, stricter bars).
 - clientApi.gateNoise: with a print, a loud block that is clearly not him (other band shape, or a clearly other pitch over the last blocks — most TV, women/children for a man) is sent as silence and closes the gate; not sure = passes as before; once recognised his sentence stays open 3 s; his quiet/far voice is lifted up to ×2.2. No print = nothing changed.
 - Next (needs the owner's YES + MSIX): a real neural speaker model in the PC Python helper.
+
+## 🔒 Dec 11 2026 14:30 — BANGLA NAMES + BRIGHTER ARRIVAL (owner OK agent-name-mockup.png: "আগের কোন কিছু যেন পরিবর্তন না হয়")
+- Bangla name small beside each member's name (agents.ts nameBn): AgentArrive, AgentStage (intro, big picture, team strip), ShopShowcase, DesktopHub team cards, AgentOffice cabin tags, PC bubble arrival, phone ArriveView (ROSE 43). Arrival light brighter (white core + double glow) in AgentArrive, AgentStage intro, PC bubble, ArriveView. Nothing else changed.

@@ -20,7 +20,8 @@
   #ball canvas{width:62px;height:62px;pointer-events:none}
   #arrive{position:fixed;left:0;right:0;top:4px;display:none;flex-direction:column;align-items:center;pointer-events:none}
   #arrive.on{display:flex;animation:fade 3.2s forwards}
-  #arrive .ph{width:116px;height:116px;border-radius:50%;background:#050816 center/cover;border:3px solid var(--ring);box-shadow:0 0 34px 10px var(--glow);animation:grow .55s cubic-bezier(.2,.9,.3,1.2)}
+  #arrive::before{content:'';position:absolute;left:50%;top:58px;width:230px;height:230px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#fff 0%,var(--ring) 26%,var(--glow) 48%,transparent 70%);z-index:-1} /* 🔒 Dec 11 2026: brighter */
+  #arrive .ph{width:116px;height:116px;border-radius:50%;background:#050816 center/cover;border:3px solid var(--ring);box-shadow:0 0 30px 12px var(--ring),0 0 80px 34px var(--glow);animation:grow .55s cubic-bezier(.2,.9,.3,1.2)}
   #arrive b{margin-top:10px;color:#fff;font-size:21px;letter-spacing:.5px;text-shadow:0 0 10px var(--ring)}
   #arrive i{font-style:normal;font-size:11px;letter-spacing:3px;color:var(--ring);margin-top:2px}
   @keyframes grow{from{transform:scale(.1);opacity:0}to{transform:scale(1);opacity:1}}
@@ -45,7 +46,7 @@
       if (!arrive) return;
       var ar = document.getElementById('arrive');
       ar.querySelector('.ph').style.backgroundImage = "url('/agents/" + id + ".png" + (id === 'rose' ? '?v=4' : '') + "')";
-      ar.querySelector('b').textContent = id.toUpperCase();
+      ar.querySelector('b').innerHTML = id.toUpperCase() + ' <small style="font-size:12px;font-weight:600;opacity:.85">' + ({ rose: 'রোজ', mira: 'মিরা', arin: 'আরিন', zayan: 'জায়ান', naira: 'নাইরা' }[id] || '') + '</small>';
       ar.classList.remove('on'); void ar.offsetWidth; ar.classList.add('on');
       clearTimeout(paint.t); paint.t = setTimeout(function () { ar.classList.remove('on'); }, 3200);
     }

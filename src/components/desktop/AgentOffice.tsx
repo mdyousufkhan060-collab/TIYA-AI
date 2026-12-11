@@ -295,6 +295,8 @@ export const AgentOffice: React.FC<{ tasks: AgentTask[]; onOpenTeam?: () => void
       const nx = L.wide ? (c.left ? c.x + 8 : c.x + c.w - 62) : c.left ? c.x + 8 : c.x + c.w - 62;
       cx.fillStyle = a.color; rr(cx, nx, c.y + 5, 54, 12, 3); cx.fill();
       cx.fillStyle = '#0b0b18'; cx.font = '800 9px sans-serif'; cx.textAlign = 'center'; cx.fillText(a.name, nx + 27, c.y + 14);
+      // 🔒 Dec 11 2026 (owner): Bangla name small beside the name tag
+      cx.fillStyle = '#e2e8f0'; cx.font = '700 9px sans-serif'; cx.textAlign = c.left ? 'left' : 'right'; cx.fillText(a.nameBn, c.left ? nx + 58 : nx - 4, c.y + 14);
       cx.strokeStyle = 'rgba(186,230,253,.55)'; cx.lineWidth = 2;
       if (L.wide) {
         const dx = L.doorPt[i][0];

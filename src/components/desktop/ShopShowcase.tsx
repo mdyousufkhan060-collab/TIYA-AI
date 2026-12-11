@@ -29,7 +29,7 @@ export const ShopShowcase: React.FC = () => {
         {/* the one talking */}
         <div className="flex items-center gap-3 sm:flex-col">
           <img src={a.photo} alt={a.name} className="h-16 w-16 rounded-full border-[3px] object-cover sm:h-36 sm:w-36" style={{ borderColor: c, boxShadow: `0 0 40px ${c}` }} />
-          <div className="text-left sm:text-center"><p className="text-[16px] font-extrabold tracking-[0.2em] text-white">{a.name}</p><p className="text-[11px] font-bold" style={{ color: c }}>● SHOWING OUR SHOPS</p></div>
+          <div className="text-left sm:text-center"><p className="text-[16px] font-extrabold tracking-[0.2em] text-white">{a.name}<span className="ml-2 align-middle text-[0.5em] font-semibold tracking-normal text-white/80">{a.nameBn}</span></p><p className="text-[11px] font-bold" style={{ color: c }}>● SHOWING OUR SHOPS</p></div>
         </div>
         {/* the big card */}
         <div key={s.key} className="w-full max-w-[560px] overflow-hidden rounded-[22px] border-2 bg-[#0d1838]" style={{ borderColor: c, boxShadow: `0 0 60px ${c}55`, animation: 'ss-in .45s ease-out' }}>

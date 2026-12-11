@@ -682,7 +682,7 @@ export const DesktopDashboard: React.FC<{
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-center justify-between gap-1">
-                  <span className="truncate text-[11px] font-extrabold tracking-wider text-white">{a.name}</span>
+                  <span className="truncate text-[11px] font-extrabold tracking-wider text-white">{a.name} <span className="text-[9.5px] font-semibold tracking-normal text-white/75">{a.nameBn}</span></span>
                   <span className="text-[9.5px] text-slate-400">{total}</span>
                 </span>
                 <span className="block truncate text-[9.5px] text-slate-400">{working ? 'Working…' : a.role}</span>
