@@ -1050,3 +1050,8 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## 🔒 Dec 10 2026 21:32 — live voice: proactive audio + affective dialog OFF (owner: no reply, voice keeps changing); TV guard reverted
 - liveExtrasOn() returns false: the model always answers him and keeps one steady voice. The TV guard (21:25) was reverted at once.
+
+## 🔒 Dec 11 2026 08:50 — LIVE MIC: audio-thread tap + no-duplicate word start (owner: phone hears him wrong, has to repeat)
+- His chat log 08:22–08:24 showed Gemini getting broken sound ("বর বর ব বো…", Italian, Cyrillic). Two causes fixed:
+  1. micTap.ts: the mic is read by an AudioWorklet (audio thread), not a ScriptProcessor on the busy main thread — no lost pieces on phones while the screen animates. ScriptProcessor stays as fallback.
+  2. gateNoise look-ahead: a quiet frame is held one step (sent as sound if the next frame opens the gate, else as silence). The old pre-roll sent those frames twice (silence, then sound) and put the stream out of step at every word start.

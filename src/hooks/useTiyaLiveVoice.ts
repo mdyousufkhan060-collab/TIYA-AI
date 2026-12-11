@@ -2,6 +2,7 @@ import { voiceNow } from '../lib/agentTalk';
 import { isVoiceMuted } from '../lib/voiceMute';
 import { CaptionPacer } from '../lib/captionPacer';
 import { ECHO_ALL, noteEcho } from '../lib/echoAll';
+import { startMicTap, type MicTap } from '../lib/micTap';
 import { createLiveSocket } from '../lib/clientApi';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChatMessage, MemoryItem, PhoneAction, TiyaSettings, VoiceState } from '../types/tiya';
@@ -105,7 +106,7 @@ export function useTiyaLiveVoice({
   const outputCtxRef = useRef<AudioContext | null>(null);
   const gainNodeRef = useRef<GainNode | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
-  const processorRef = useRef<ScriptProcessorNode | null>(null);
+  const processorRef = useRef<MicTap | null>(null);
   const activeSourcesRef = useRef<Set<AudioBufferSourceNode>>(new Set());
   const nextStartTimeRef = useRef<number>(0);
   const connectWatchdogRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -179,7 +180,6 @@ export function useTiyaLiveVoice({
     if (processorRef.current) {
       try {
         processorRef.current.disconnect();
-        processorRef.current.onaudioprocess = null;
       } catch {
         // ignore
       }
@@ -476,15 +476,9 @@ export function useTiyaLiveVoice({
 
           // Begin continuous 16kHz mic streaming
           const source = inputCtx.createMediaStreamSource(stream);
-          const processor = inputCtx.createScriptProcessor(4096, 1, 1);
-          processorRef.current = processor;
-
-          source.connect(processor);
-          processor.connect(inputCtx.destination);
-
-          processor.onaudioprocess = (audioEvent) => {
+          // 🔒 Dec 11 2026: the mic is read on the audio thread (micTap.ts), so no piece of his voice is lost on a busy phone
+          const onBlock = (raw: Float32Array) => {
             if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) return;
-            const raw = audioEvent.inputBuffer.getChannelData(0);
             // 48 kHz: clean it (AI noise filter), then every 3 samples → 1 (16 kHz for Gemini Live)
             const channelData = inputCtx.sampleRate === 48000 ? to16k(denoiser ? denoiser.process(new Float32Array(raw)) : raw) : raw;
             const sensitivity = settingsRef.current.micListening?.sensitivity ?? 1.0;
@@ -498,6 +492,9 @@ export function useTiyaLiveVoice({
             // MUTE: ROSE stays on but does not hear him
             if (!isVoiceMuted()) wsRef.current.send(JSON.stringify({ type: 'audio', data: base64 }));
           };
+          void startMicTap(inputCtx, source, onBlock).then((tap) => {
+            if (wsRef.current) processorRef.current = tap; else tap.disconnect();
+          });
         } else if (msg.type === 'input_transcript' && msg.text) {
           pacerRef.current?.flush();
           hasStartedAssistantBubbleRef.current = false;

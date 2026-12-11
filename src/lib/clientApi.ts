@@ -898,7 +898,7 @@ export class LocalLiveSocket {
   // Noise gate for live voice: quiet background between words is sent as silence,
   // so fans, traffic and TV do not turn into words. Speech passes untouched.
   private gateFloor = 0.01;
-  private preRoll: string[] = [];
+  private pend: string | null = null; // quiet frame held one step (look-ahead), never sent twice
   private gateOpenUntil = 0;
   private silentCache = new Map<number, string>();
   private echoLvl = 0.02;
@@ -935,6 +935,13 @@ export class LocalLiveSocket {
       // this room (it was one fixed bar, and the mic's auto-gain made her echo louder than it). While she talks, his
       // voice must be clearly above her echo AND last two frames in a row (a word, not a click); the gate then stays
       // open only briefly, so her next words are not let through after him. Outside her talk nothing changed.
+      // 🔒 Dec 11 2026 (owner: "একই কথা অনেকবার বলতে হয়"): the old PRE-ROLL sent the quiet frame before a word TWICE (once as
+      // silence, then again as sound), so the sound Gemini got was out of step at every word start. Now a quiet frame is
+      // HELD one frame: if the next frame opens the gate it goes out as sound (word start kept), else as silence. No frame
+      // is ever sent twice; the extra wait is one frame (~85 ms) and only in silence.
+      let pre = '';
+      if (herVoice && this.pend !== null) { pre = '\0'.repeat(this.pend.length); this.pend = null; }
+      const out = (x: string) => (pre ? btoa(pre + atob(x)) : x);
       if (herVoice) {
         if (!this.herOn) { this.herOn = true; this.herAt = now; this.gateOpenUntil = 0; this.loudRun = 0; }
         // 🔒 Dec 10 2026 17:25 (owner: "মাঝখানে কথা বলি ওদের কথা বন্ধ হয় না"): the bar for him over her was too high
@@ -951,10 +958,10 @@ export class LocalLiveSocket {
           if (this.loudRun >= 0.25) {
             this.gateOpenUntil = now + 900;
             if (!this.bargedIn) { this.bargedIn = true; this.emit({ type: 'interrupted' }); }
-            return b64;
+            return out(b64);
           }
         } else this.loudRun = 0;
-        if (now < this.gateOpenUntil) return b64;
+        if (now < this.gateOpenUntil) return out(b64);
       } else {
         this.loudRun = 0;
         this.herOn = false;
@@ -962,20 +969,20 @@ export class LocalLiveSocket {
           this.gateOpenUntil = now + 900; // keep word endings and short pauses inside a sentence
           // 🔒 Dec 10 2026 16:30 (owner screen: words heard broken, "তুমি" → "তমি"): the first sound of a word is quieter
           // than the bar and was sent as silence — the last ~half second before the gate opens goes along now (PRE-ROLL)
-          if (!wasOpen && this.preRoll.length) { const all = this.preRoll.join('') + bin; this.preRoll = []; return btoa(all); }
+          if (this.pend !== null) { const all = this.pend + bin; this.pend = null; return btoa(all); }
           return b64;
         }
       }
       // learn the room's background level only from clearly quiet frames, and never let it climb high
       if (!herVoice && rms < threshold * 0.7) this.gateFloor = Math.min(0.011, this.gateFloor * 0.96 + rms * 0.04);
-      if (now < this.gateOpenUntil) return b64;
-      if (!herVoice) { this.preRoll.push(bin); if (this.preRoll.length > 2) this.preRoll.shift(); } else this.preRoll = [];
-      let silent = this.silentCache.get(bin.length);
-      if (!silent) {
-        silent = btoa('\0'.repeat(bin.length));
-        this.silentCache.set(bin.length, silent);
-      }
-      return silent;
+      if (now < this.gateOpenUntil) { if (this.pend !== null) { const all = this.pend + bin; this.pend = null; return btoa(all); } return b64; }
+      const silentOf = (len: number) => {
+        let sl = this.silentCache.get(len);
+        if (!sl) { sl = btoa('\0'.repeat(len)); this.silentCache.set(len, sl); }
+        return sl;
+      };
+      if (!herVoice) { const prev = this.pend; this.pend = bin; return prev === null ? '' : silentOf(prev.length); }
+      return out(silentOf(bin.length));
     } catch {
       return b64;
     }
@@ -1892,7 +1899,8 @@ export class LocalLiveSocket {
       })();
     } else if (msg.type === 'audio' && msg.data && this.session) {
       this.keepUserAudio(String(msg.data));
-      this.session.sendRealtimeInput({ audio: { data: this.gateNoise(String(msg.data)), mimeType: 'audio/pcm;rate=16000' } });
+      const gated = this.gateNoise(String(msg.data));
+      if (gated) this.session.sendRealtimeInput({ audio: { data: gated, mimeType: 'audio/pcm;rate=16000' } });
     } else if (msg.type === 'text' && msg.text && this.session) {
       // Dec 6 2026 10:35 (owner test: typed "স্ক্রিনশট নাও / আওয়াজ বাড়াও / গুগলে খোঁজো / অ্যাডের কী অবস্থা" while the
       // live voice was on → the live model only TALKED ("বাড়িয়ে দিচ্ছি") and nothing ran). A typed message now goes the
