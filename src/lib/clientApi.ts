@@ -975,6 +975,11 @@ export class LocalLiveSocket {
         // (0.035 / echo×2.5, 3 frames) — now echo×1.7 (min 0.022) for ~0.25 s, and when he really talks over her she
         // stops AT ONCE on this side (BARGE-IN), without waiting for the server
         threshold = Math.max(threshold, 0.022, this.echoLvl * 1.7);
+        // 🔒 Dec 11 2026 21:30 (owner PC: "একটা বলে আরেকটা ওঠে" — check-up: her voice from the laptop speaker came back
+        // into the mic loud, up to 0.39, and cut her off): on PC the bar to talk over her is higher (echo×2.6, min 0.05)
+        // and needs ~0.45 s of voice, so her own echo no longer stops her mid-sentence. Phone unchanged.
+        const pc = !/Android|iPhone|iPad/i.test(navigator.userAgent);
+        if (pc) threshold = Math.max(threshold, 0.05, this.echoLvl * 2.6);
         const loud = rms > threshold;
         // learn her echo: follows it up quickly when it is not him, comes down slowly
         this.echoLvl += (rms - this.echoLvl) * (loud ? 0.03 : rms > this.echoLvl ? 0.3 : 0.02);
@@ -982,9 +987,9 @@ export class LocalLiveSocket {
         const learning = now - this.herAt < 500 && rms < 0.15; // her first half second: learn, let only a shout through
         if (loud && !learning) {
           this.loudRun += n / 16000; // seconds of loud voice (16 kHz frames)
-          if (this.loudRun >= 0.25) {
+          if (this.loudRun >= (pc ? 0.45 : 0.25)) {
             this.gateOpenUntil = now + 900;
-            if (!this.bargedIn) { this.bargedIn = true; this.emit({ type: 'interrupted' }); }
+            if (!this.bargedIn) { this.bargedIn = true; diag.barge(); this.emit({ type: 'interrupted' }); }
             return out(b64);
           }
         } else this.loudRun = 0;

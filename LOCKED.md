@@ -1117,3 +1117,5 @@ While the live voice is on, every 15 s one line of numbers (mic blocks, passed/s
 PC check-up showed the AudioWorklet giving pure zeros (maxRms 0, 176 blocks). If the worklet's first ~3 s are all exact zeros, it is dropped and the ScriptProcessor takes over. Phone with a working worklet is unchanged.
 ## 🔒 Silent-mic reopen (Dec 11 2026 21:25) — src/hooks/useTiyaLiveVoice.ts
 PC check-up: the mic stream gave pure zeros (worklet and ScriptProcessor). If the first ~3 s are all exact zeros, the mic is reopened once with plain echoCancellation:true (system "all" echo cancel can mute the mic on new Edge WebView2). A working mic is never touched.
+## 🔒 PC echo bar (Dec 11 2026 21:30) — src/lib/clientApi.ts gateNoise
+Check-up: on PC her voice from the speaker came back into the mic up to 0.39 and cut her mid-sentence. On PC only, talking over her needs echo×2.6 (min 0.05) for ~0.45 s. Phone unchanged. Barge-ins are counted in voice_diag.
