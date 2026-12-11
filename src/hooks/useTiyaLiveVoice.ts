@@ -3,6 +3,7 @@ import { isVoiceMuted } from '../lib/voiceMute';
 import { CaptionPacer } from '../lib/captionPacer';
 import { ECHO_ALL, noteEcho } from '../lib/echoAll';
 import { startMicTap, type MicTap } from '../lib/micTap';
+import { diag } from '../lib/voiceDiag';
 import { createLiveSocket } from '../lib/clientApi';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChatMessage, MemoryItem, PhoneAction, TiyaSettings, VoiceState } from '../types/tiya';
@@ -477,7 +478,30 @@ export function useTiyaLiveVoice({
           // Begin continuous 16kHz mic streaming
           const source = inputCtx.createMediaStreamSource(stream);
           // 🔒 Dec 11 2026: the mic is read on the audio thread (micTap.ts), so no piece of his voice is lost on a busy phone
+          // 🔒 Dec 11 2026 21:25 (owner PC: "রোজ আমার কথা রিসিভ করতে পারছে না"; check-up: the mic stream itself gave pure
+          // zeros, worklet AND ScriptProcessor): the system-wide echo cancel ("all") on the new Edge WebView2 can mute the
+          // whole mic. If the first ~3 s are all exact zeros, the mic is opened again with plain echo cancel (as before
+          // Dec 3) and the talk goes on. Once per talk; a working mic is never touched.
+          let zeroBlocks = 0; let gotSound = false; let reopened = false;
+          const reopenPlain = async () => {
+            try {
+              const st2 = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+              if (!wsRef.current) { st2.getTracks().forEach((t) => t.stop()); return; }
+              try { processorRef.current?.disconnect(); } catch { /* gone */ }
+              try { mediaStreamRef.current?.getTracks().forEach((t: MediaStreamTrack) => t.stop()); } catch { /* gone */ }
+              mediaStreamRef.current = st2;
+              noteEcho(st2);
+              const src2 = inputCtx.createMediaStreamSource(st2);
+              const tap2 = await startMicTap(inputCtx, src2, onBlock);
+              if (wsRef.current) processorRef.current = tap2; else tap2.disconnect();
+              diag.setup('plainEcho', inputCtx.sampleRate);
+            } catch { /* keep the old mic */ }
+          };
           const onBlock = (raw: Float32Array) => {
+            if (!gotSound) {
+              for (let i = 0; i < raw.length; i++) if (raw[i] !== 0) { gotSound = true; break; }
+              if (!gotSound && ++zeroBlocks >= 40 && !reopened) { reopened = true; void reopenPlain(); }
+            }
             if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) return;
             // 48 kHz: clean it (AI noise filter), then every 3 samples → 1 (16 kHz for Gemini Live)
             const channelData = inputCtx.sampleRate === 48000 ? to16k(denoiser ? denoiser.process(new Float32Array(raw)) : raw) : raw;

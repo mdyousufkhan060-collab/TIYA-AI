@@ -1115,3 +1115,5 @@ Each feature lives in its own file, so changing one never breaks another.
 While the live voice is on, every 15 s one line of numbers (mic blocks, passed/silenced by the gate, loudness, bar, what Gemini heard, closes, errors, worklet/script, sample rate, model) goes to system_logs (source voice_diag; admin-only RLS). Read only; the gate and mic are unchanged. Hooks: clientApi.gateNoise wrapper, emit, onClose; micTap setup.
 ## 🔒 Mic tap zero-guard (Dec 11 2026 20:25) — src/lib/micTap.ts
 PC check-up showed the AudioWorklet giving pure zeros (maxRms 0, 176 blocks). If the worklet's first ~3 s are all exact zeros, it is dropped and the ScriptProcessor takes over. Phone with a working worklet is unchanged.
+## 🔒 Silent-mic reopen (Dec 11 2026 21:25) — src/hooks/useTiyaLiveVoice.ts
+PC check-up: the mic stream gave pure zeros (worklet and ScriptProcessor). If the first ~3 s are all exact zeros, the mic is reopened once with plain echoCancellation:true (system "all" echo cancel can mute the mic on new Edge WebView2). A working mic is never touched.
