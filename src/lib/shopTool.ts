@@ -15,11 +15,11 @@ export function buildShopTool(): Record<string, unknown> {
   return {
     name: 'shop_control',
     description:
-      'The owner\'s own shop WEBSITE (myrosebd.com shop): read its numbers and run it. Use when he asks about his shop/website sales, orders, customers, stock ("আজ কত বিক্রি হলো", "নতুন অর্ডার কয়টা", "স্টক কত"), or about incomplete orders ("অসম্পূর্ণ অর্ডার", "কারা অর্ডার করতে গিয়ে করেনি": incomplete), or to change an order\'s address / phone / discount (edit_order), or to send ALL ready orders to the courier ("সব কুরিয়ারে দাও": send_courier_all), or asks about the courier day ("আজ কয়টা কুরিয়ারে গেল", "কাল কোনগুলো যায়নি", "রাতে যে অর্ডার এসেছে ওগুলো গেছে?", "আজ কুরিয়ারে কী কী দিতে হবে": courier_day), or asks to confirm/ship/cancel an order, change a product price or stock, or turn the website on/off, or block an IP that sent orders from many numbers ("IP ব্লক করো" after ROSE warned him: call risky_ips, then block_ip), or check a customer before sending ("এই নাম্বারটা চেক করো", "১০৪৮ অর্ডারের কাস্টমার ভালো কিনা দেখো": check_customer), or send ONE website order to the courier ("১০৪৮ কুরিয়ারে পাঠাও": send_courier — first call without confirmed, say the check + district/thana and ask; after he says yes call again with confirmed=true; then read the customer message it returns and ask before sending it with trigger_phone_action whatsapp_message / messenger_message). For ANY change: first tell him exactly what will change and ask; call with confirmed=true only after he clearly says yes.',
+      'The owner\'s own shop WEBSITE (myrosebd.com shop): read its numbers and run it. Use when he asks about his shop/website sales, orders, customers, stock ("আজ কত বিক্রি হলো", "নতুন অর্ডার কয়টা", "স্টক কত"), or for the whole order picture ("অর্ডারের কী অবস্থা", "আজকের রিপোর্ট": order_report), or delivered / returned parcels (delivery_status), or bKash/Nagad money (payments), or to SMS customers (customer_sms), or about incomplete orders ("অসম্পূর্ণ অর্ডার", "কারা অর্ডার করতে গিয়ে করেনি": incomplete), or to change an order\'s address / phone / discount (edit_order), or to send ALL ready orders to the courier ("সব কুরিয়ারে দাও": send_courier_all), or asks about the courier day ("আজ কয়টা কুরিয়ারে গেল", "কাল কোনগুলো যায়নি", "রাতে যে অর্ডার এসেছে ওগুলো গেছে?", "আজ কুরিয়ারে কী কী দিতে হবে": courier_day), or asks to confirm/ship/cancel an order, change a product price or stock, or turn the website on/off, or block an IP that sent orders from many numbers ("IP ব্লক করো" after ROSE warned him: call risky_ips, then block_ip), or check a customer before sending ("এই নাম্বারটা চেক করো", "১০৪৮ অর্ডারের কাস্টমার ভালো কিনা দেখো": check_customer), or send ONE website order to the courier ("১০৪৮ কুরিয়ারে পাঠাও": send_courier — first call without confirmed, say the check + district/thana and ask; after he says yes call again with confirmed=true; then read the customer message it returns and ask before sending it with trigger_phone_action whatsapp_message / messenger_message). For ANY change: first tell him exactly what will change and ask; call with confirmed=true only after he clearly says yes.',
     parameters: {
       type: 'OBJECT',
       properties: {
-        action: { type: 'STRING', description: 'incomplete (checkout started but never ordered: who to call), edit_order (change ONE order: fields = address/district/upazila/phone/customer_name/note/discount/delivery; asks first), send_courier_all (all confirmed orders to the courier at once: list + checks first, then his yes; skip = numbers to leave out), courier_day (the courier day book: what went to the courier today / yesterday, last send time, which orders are still to send — left from yesterday, came last night after the last send, came today — and which are not confirmed; use for any question about today\'s / yesterday\'s courier), brain (what ROSE learned about his shop: read it BEFORE writing any ad, post, product text or customer reply for his shop; learn = read the shop again now), summary, products (count, out of stock, best sellers), list_orders, set_order_status, set_price, set_stock, publish, risky_ips, block_ip check_customer (courier record of a phone number, or of an order\'s number) or send_courier (book ONE website order with the shop\'s courier: ROSE checks the buyer and finds district + thana from the address first)' },
+        action: { type: 'STRING', description: 'order_report (everything about today\'s orders in one look — use for "অর্ডারের কী অবস্থা" / morning report), delivery_status (courier delivery: on the way / delivered / returned, synced now), payments (online bKash/Nagad orders whose money has not come, and money that came with no order), customer_sms (SMS to his own customers by order numbers from the shop\'s own SMS account; text + his yes first), incomplete (checkout started but never ordered: who to call), edit_order (change ONE order: fields = address/district/upazila/phone/customer_name/note/discount/delivery; asks first), send_courier_all (all confirmed orders to the courier at once: list + checks first, then his yes; skip = numbers to leave out), courier_day (the courier day book: what went to the courier today / yesterday, last send time, which orders are still to send — left from yesterday, came last night after the last send, came today — and which are not confirmed; use for any question about today\'s / yesterday\'s courier), brain (what ROSE learned about his shop: read it BEFORE writing any ad, post, product text or customer reply for his shop; learn = read the shop again now), summary, products (count, out of stock, best sellers), list_orders, set_order_status, set_price, set_stock, publish, risky_ips, block_ip check_customer (courier record of a phone number, or of an order\'s number) or send_courier (book ONE website order with the shop\'s courier: ROSE checks the buyer and finds district + thana from the address first)' },
         days: { type: 'NUMBER', description: 'For summary: 1 (today), 7, 30 or 90. Default 1' },
         status: { type: 'STRING', description: 'For list_orders: new, confirmed, packed, shipped, delivered, cancelled, returned, pending (= not delivered yet) or all. For set_order_status: the new status' },
         order_no: { type: 'NUMBER', description: 'For set_order_status: the order number, e.g. 1045. Use 0 with status confirmed to confirm ALL new orders' },
@@ -29,6 +29,9 @@ export function buildShopTool(): Record<string, unknown> {
         ip: { type: 'STRING', description: 'For block_ip: the IP from risky_ips. Empty = the riskiest IP today' },
         on: { type: 'BOOLEAN', description: 'For publish: true = website on, false = off' },
         fields: { type: 'OBJECT', description: 'For edit_order: only the fields to change', properties: { address: { type: 'STRING' }, district: { type: 'STRING' }, upazila: { type: 'STRING' }, phone: { type: 'STRING' }, customer_name: { type: 'STRING' }, note: { type: 'STRING' }, discount: { type: 'NUMBER' }, delivery: { type: 'NUMBER' } } },
+        text: { type: 'STRING', description: 'For customer_sms: the exact SMS text he approved' },
+        order_nos: { type: 'ARRAY', items: { type: 'NUMBER' }, description: 'For customer_sms: the orders whose customers get the SMS' },
+        phones: { type: 'ARRAY', items: { type: 'STRING' }, description: 'For customer_sms: extra customer numbers (e.g. from incomplete)' },
         skip: { type: 'ARRAY', items: { type: 'NUMBER' }, description: 'For send_courier_all: order numbers to leave out' },
         confirmed: { type: 'BOOLEAN', description: 'true ONLY after the owner said yes to this exact change' },
       },
@@ -185,6 +188,59 @@ export async function runShopTool(args: any): Promise<Record<string, unknown>> {
         came_after_last_send: lastSend ? open.filter((o) => ts(o.created_at) > lastSend).length : open.length,
         instruction: 'Tell him the courier day in 3–5 short Bengali lines, numbers first: আজ কয়টা গেছে (কোন কুরিয়ারে), কাল কয়টা গিয়েছিল, শেষ কখন পাঠানো হয়েছে, এখন পাঠানোর বাকি কয়টা (কোনগুলো কাল থেকে বাকি, কোনগুলো রাতে শেষ পাঠানোর পরে এসেছে, কোনগুলো আজ এসেছে), আর কয়টা এখনো কনফার্ম হয়নি. Name order numbers when 6 or fewer. Then offer the one next step (e.g. "বাকি Xটা কুরিয়ারে পাঠাবো?") — never send without his yes.' };
     }
+    // 🔒 Dec 11 2026 — DELIVERY STATUS from the courier (Steadfast sync), then on the way / delivered / returned.
+    if (act === 'delivery_status') {
+      const sync = await supabase.functions.invoke('store-courier', { body: { action: 'sync', store_id: shop.id } }).catch(() => null);
+      const changed = Number(((sync?.data || {}) as { changed?: number }).changed || 0);
+      const since = new Date(Date.now() - 7 * 864e5).toISOString();
+      const { data: rs } = await supabase.from('store_orders').select('order_no,customer_name,status,total,courier_sent_at,updated_at').eq('store_id', shop.id).not('tracking', 'is', null).gte('updated_at', since).limit(300);
+      const r = (rs as Array<{ order_no: number; customer_name: string; status: string; total: number; updated_at: string }>) || [];
+      const by = (st: string) => r.filter((o) => o.status === st);
+      const onWay = r.filter((o) => ['packed', 'shipped'].includes(o.status)), del = by('delivered'), ret = by('returned');
+      return { ok: true, updated_now: changed, on_the_way: onWay.length, delivered_7d: del.length, delivered_money_7d: del.reduce((a, o) => a + Number(o.total || 0), 0), returned_7d: ret.map((o) => ({ no: o.order_no, name: o.customer_name, total: o.total })),
+        instruction: 'In 2–3 short Bengali lines: কয়টা পথে আছে, ৭ দিনে কয়টা ডেলিভারি হয়েছে (মোট টাকা), কয়টা রিটার্ন (order numbers + names if ≤5). If returns exist, suggest checking those buyers (check_customer) and calling them. Say how many changed just now from the courier.' };
+    }
+    // 🔒 Dec 11 2026 — PAYMENTS: bKash / Nagad money already matches orders by itself (TrxID SMS). This reads what is left.
+    if (act === 'payments') {
+      const since = new Date(Date.now() - 7 * 864e5).toISOString();
+      const { data: wo } = await supabase.from('store_orders').select('order_no,customer_name,total,payment_method,trx_id,payment_status,paid_amount,status').eq('store_id', shop.id).gte('created_at', since).neq('payment_method', 'cod').limit(200);
+      const online = (wo as Array<{ order_no: number; customer_name: string; total: number; payment_method: string; trx_id: string | null; payment_status: string | null; paid_amount: number | null; status: string }>) || [];
+      const waiting = online.filter((o) => o.payment_status !== 'paid' && !['cancelled', 'returned'].includes(o.status));
+      const { data: sm } = await supabase.from('store_payment_sms').select('method,trx_id,amount,received_at').eq('store_id', shop.id).is('order_id', null).gte('received_at', since).limit(50);
+      const lonely = (sm as Array<{ method: string; trx_id: string; amount: number; received_at: string }>) || [];
+      return { ok: true, paid_ok: online.length - waiting.length,
+        waiting_or_partial: waiting.map((o) => ({ no: o.order_no, name: o.customer_name, total: o.total, paid: o.paid_amount || 0, method: o.payment_method, trx_given: !!o.trx_id, state: o.payment_status || 'none' })),
+        money_without_order: lonely.map((x) => ({ method: x.method, amount: x.amount, trx: x.trx_id })),
+        instruction: 'In 2–3 short Bengali lines: কয়টা অনলাইন পেমেন্ট মিলে গেছে, কয়টা টাকা আসেনি / কম এসেছে (order numbers, how much short), আর কোনো টাকা এসেছে কিন্তু অর্ডার নেই কিনা (method + amount). Never mark money as received yourself; matching is automatic from the payment SMS.' };
+    }
+    // 🔒 Dec 11 2026 — SMS to the shop's own customers through the shop's own SMS account (store-customer-sms). YES first.
+    if (act === 'customer_sms') {
+      const text = String(args?.text || '').trim();
+      let phones = ((args?.phones as string[]) || []).map(String);
+      const nos = ((args?.order_nos as number[]) || []).map(Number).filter(Boolean);
+      if (nos.length) {
+        const { data: os } = await supabase.from('store_orders').select('phone').eq('store_id', shop.id).in('order_no', nos);
+        phones = phones.concat(((os as Array<{ phone: string }>) || []).map((x) => x.phone));
+      }
+      phones = Array.from(new Set(phones.map((x) => x.replace(/\D/g, '').slice(-11)).filter((x) => /^01[3-9]\d{8}$/.test(x))));
+      if (!phones.length) return { ok: false, instruction: 'Ask which order numbers (or customers) to send the SMS to.' };
+      if (!text || text.length > 320) return { ok: false, instruction: 'Write the SMS text first (Bangla, short, ≤ 320 letters, with the shop name) and read it to him.' };
+      if (args?.confirmed !== true) return { ok: false, needs_yes: true, count: phones.length, instruction: `Nothing sent yet. Read him the exact SMS: "${text}" and say it goes to ${phones.length} customer(s) from the shop's own SMS account. Ask "পাঠাবো?" Call again with confirmed=true and the same text only after his clear yes.` };
+      const { data: r, error } = await supabase.functions.invoke('store-customer-sms', { body: { store_id: shop.id, phones, text } });
+      const rr = (r || {}) as { ok?: boolean; sent?: number; failed?: Array<{ to: string; why: string }>; error?: string };
+      if (error || !rr.ok) return { ok: false, instruction: `Say the SMS could not go: ${rr.error || error?.message || 'unknown'}. If no SMS account is saved, it is set in ORDER SHIELD › SMS account.` };
+      return { ok: true, sent: rr.sent, failed: rr.failed, instruction: `Say in one line: ${rr.sent}টা SMS গেছে${rr.failed?.length ? `, ${rr.failed.length}টা যায়নি` : ''}.` };
+    }
+    // 🔒 Dec 11 2026 — MORNING ORDER REPORT: one look at everything for today (also when he asks "আজকের অর্ডারের অবস্থা").
+    if (act === 'order_report') {
+      const parts = await Promise.all(['courier_day', 'incomplete', 'payments', 'delivery_status'].map((a) => runShopTool({ action: a }).catch(() => ({ ok: false }))));
+      const [courier, incomplete, payments, delivery] = parts as Array<Record<string, unknown>>;
+      const { data: tn } = await supabase.from('store_orders').select('total,status').eq('store_id', shop.id).gte('created_at', new Date(Math.floor((Date.now() + 216e5) / 864e5) * 864e5 - 216e5).toISOString());
+      const today = (tn as Array<{ total: number; status: string }>) || [];
+      return { ok: true, today_orders: today.length, today_sales: today.filter((o) => !['cancelled'].includes(o.status)).reduce((a, o) => a + Number(o.total || 0), 0),
+        courier: { ...courier, instruction: undefined }, incomplete: { count: (incomplete as { count?: number }).count || 0 }, payments: { ...payments, instruction: undefined }, delivery: { ...delivery, instruction: undefined },
+        instruction: 'Give him the ORDER REPORT in 5–7 short Bengali lines, most urgent first: আজ কয়টা অর্ডার ও কত টাকা; কুরিয়ারে পাঠানো বাকি কয়টা (কাল/রাত/আজ); কনফার্ম বাকি; অসম্পূর্ণ অর্ডার (ফোন করার মতো); টাকা না আসা অনলাইন অর্ডার; পথে / ডেলিভারি / রিটার্ন. End with ONE next step he can say yes to.' };
+    }
     // 🔒 Dec 11 2026 (owner: website orders fully handled by the team, no Facebook needed) — INCOMPLETE ORDERS:
     // a mobile was typed at checkout but the order was never placed (store_checkout_drafts). Read only.
     if (act === 'incomplete') {
@@ -288,7 +344,7 @@ export async function runShopTool(args: any): Promise<Record<string, unknown>> {
       if (error || !res.ok || !res.tracking) return { ok: false, instruction: `Say it could not be sent: ${res.error || error?.message || 'the courier did not accept it'}.` };
       const msg = `আসসালামু আলাইকুম ${ord.customer_name}, ${shop.name}-এ আপনার অর্ডার #${no} Steadfast কুরিয়ারে পাঠানো হয়েছে। ট্র্যাকিং কোড: ${res.tracking}। পার্সেল এলে ${res.cod ? `${res.cod} টাকা দিয়ে ` : ''}বুঝে নেবেন। ধন্যবাদ।`;
       return { ok: true, done: `order #${no} sent to Steadfast`, tracking: res.tracking, customer_phone: ph, customer_message: msg,
-        instruction: `Say in one Bengali line that #${no} went to Steadfast with tracking ${res.tracking}. Then read him this customer message exactly: "${msg}" and ask "কাস্টমারকে WhatsApp-এ পাঠাবো, নাকি Messenger-এ?" Send it only after he says yes, with trigger_phone_action (whatsapp_message or messenger_message, contact ${ph}, this exact text). Never send it without his yes.` };
+        instruction: `Say in one Bengali line that #${no} went to Steadfast with tracking ${res.tracking}. Then read him this customer message exactly: "${msg}" and ask "কাস্টমারকে SMS-এ পাঠাবো (দোকানের নিজের SMS), নাকি WhatsApp-এ?" Send it only after he says yes: SMS = shop_control customer_sms (order_nos [${no}], this exact text, confirmed=true); WhatsApp = trigger_phone_action whatsapp_message (contact ${ph}, this exact text). Never send it without his yes.` };
     }
     if (act === 'set_order_status') {
       const st = String(args?.status || '').toLowerCase();
