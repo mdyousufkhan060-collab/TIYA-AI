@@ -4,7 +4,7 @@
  * shop's own data (public/demos/stores.js: colour, logo, banner, categories, products), with OPEN and ADMIN under it.
  * The wide banner row that was here moved down to WEBSITE BUILDER. Own file; HomeDoors.tsx shows it.
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 type P = [string, string, string, number, number, string, string];
 type Store = { name: string; type: string; tagline: string; logo?: string; color?: string; accent?: string; banners: Array<{ title?: string; badge?: string; img?: string; bg?: string }>; categories: Array<[string, string]>; products: P[] };
@@ -27,11 +27,20 @@ const tk = (n: number) => '৳' + Number(n).toLocaleString('en-IN');
 
 export const ShopPhoneRail: React.FC<{ only?: string[]; bare?: boolean }> = ({ only, bare }) => {
   const [stores, setStores] = useState<Record<string, Store> | null>(null);
+  const rail = useRef<HTMLDivElement>(null);
+  const [edge, setEdge] = useState<[boolean, boolean]>([true, false]);
+  const onScroll = () => { const r = rail.current; if (r) setEdge([r.scrollLeft < 8, r.scrollLeft + r.clientWidth > r.scrollWidth - 8]); };
+  const slide = (d: number) => { const r = rail.current; if (r) r.scrollBy({ left: d * Math.max(260, r.clientWidth * 0.8), behavior: 'smooth' }); };
   useEffect(() => { void loadStores().then(() => setStores((window as W).ROSE_STORES || null)); }, []);
+  useEffect(() => { onScroll(); }, [stores]);
   if (!stores) return <div className={bare ? 'h-full' : 'h-[520px]'} aria-hidden />;
   const img = (id: string, w: number) => ((window as W).ROSE_IMG ? (window as W).ROSE_IMG!(id, w) : id);
-  return (
-    <div className={bare ? 'relative h-full' : '-mx-1 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 md:px-8 [scrollbar-width:thin]'}>
+  const arrow = (d: number, off: boolean) => (
+    <button type="button" aria-label={d < 0 ? 'Previous shops' : 'Next shops'} onClick={() => slide(d)} disabled={off}
+      className={`absolute top-[215px] z-10 grid h-11 w-11 place-items-center rounded-full border border-white/20 bg-black/70 text-2xl font-bold text-white shadow-xl backdrop-blur transition hover:bg-pink-500 disabled:pointer-events-none disabled:opacity-0 ${d < 0 ? 'left-1 md:left-2' : 'right-1 md:right-2'}`}>{d < 0 ? '‹' : '›'}</button>
+  );
+  const list = (
+    <div ref={bare ? undefined : rail} onScroll={bare ? undefined : onScroll} className={bare ? 'relative h-full' : '-mx-1 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-1 md:px-14 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'}>
       {Object.keys(stores).filter((k) => !only || only.includes(k)).map((k, idx) => {
         const s = stores[k];
         const c = s.color || '#e5337f';
@@ -68,4 +77,6 @@ export const ShopPhoneRail: React.FC<{ only?: string[]; bare?: boolean }> = ({ o
       })}
     </div>
   );
+  // 🔒 Dec 11 2026 (owner): ‹ › arrows so laptop users can move the row; the scrollbar line under it is hidden.
+  return bare ? list : <div className="relative">{arrow(-1, edge[0])}{list}{arrow(1, edge[1])}</div>;
 };
