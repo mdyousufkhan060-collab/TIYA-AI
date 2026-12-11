@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { SiteFooter } from './SiteFooter';
-import { HomeDoors, SHOPS } from './HomeDoors';
+import { HomeV2 } from './HomeV2';
 import { RoseLogo } from '../brand/RoseLogo';
 import {
   ArrowRight,
@@ -156,22 +156,23 @@ export const Landing: React.FC = () => {
   };
 
   // one long page: every button jumps to its part, and plain scrolling shows everything in this order
+  // 🔒 Dec 11 2026 (owner OK): the new homepage sections; Videos / Reviews / Community / Developers are own pages (menu)
+  const extra = (() => { const m = window.location.pathname.match(/^\/(videos|reviews|community)\/?$/); return m ? m[1] : ''; })();
   const nav: Array<[string, string]> = [
     ['Home', 'top'],
-    ['ROSE AI', 'features'],
-    ['Modes', 'modes'],
-    ['Website Builder', 'store'],
-    ['Videos', 'videos'],
+    ['ROSE AI', 'rose'],
+    ['Online Shop', 'shop'],
+    ['Templates', 'templates'],
     ['Pricing', 'pricing'],
     ['Download', 'download'],
-    ['Reviews', 'reviews'],
     ['FAQ', 'faq'],
-    ['Contact', 'contact'],
   ];
+  const pages: Array<[string, string]> = [['Videos', '/videos'], ['Reviews', '/reviews'], ['Community', '/community'], ['Developers', '/developers'], ['Shop demos', '/demos'], ['Contact', '/rose-support']];
   const [active, setActive] = useState('top');
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const chipsRef = React.useRef<HTMLDivElement>(null);
   const go = (id: string) => {
+    if (extra) { window.location.href = id === 'top' ? '/' : `/#${id}`; return; }
     const box = scrollRef.current;
     const el = document.getElementById(id);
     if (!box || !el) return;
@@ -254,108 +255,28 @@ export const Landing: React.FC = () => {
               {nav.map(([l, id]) => (
                 <button key={id} type="button" onClick={() => { setMenu(false); go(id); }} className={`block w-full px-4 py-2.5 text-left text-sm ${active === id ? 'text-pink-200' : 'text-slate-300 hover:bg-white/5'}`}>{l}</button>
               ))}
+              <div className="border-t border-white/10 py-1">{pages.map(([l, h]) => <a key={h} href={h} className="block px-4 py-2.5 text-sm text-slate-300 hover:bg-white/5">{l}</a>)}</div>
               <div className="border-t border-white/10 px-3 py-2 sm:hidden"><GoogleChip back="/" /></div>
             </div>
           )}
         </div>
       </header>
 
-      {/* HERO — 🔒 Dec 9 2026 (owner OK): the two doors, HomeDoors.tsx (replaces the big ROSE banner picture) */}
-      <section id="top" className="relative overflow-hidden">
-        <HomeDoors appUrl={APP_URL} signedIn={signedIn} />
-        <p className="-mt-6 pb-8 text-center text-xs text-slate-500">
-          <a href="/demos" className="hover:text-white">Online store demos</a> · <a href="https://imtiazcreative.com/" target="_blank" rel="noopener noreferrer" className="hover:text-white">Developer Portfolio</a> · Sign in with Google · No credit card
-        </p>
-      </section>
+      {/* 🔒 Dec 11 2026 (owner OK, homepage-mockup.png): new clean homepage top (HomeV2.tsx). Videos, Reviews and Community have
+          their own pages now (/videos, /reviews, /community — same Landing, page view below) */}
+      {extra ? (
+        <section id="top" className="pt-6">
+          {extra === 'videos' && <LandingVideos />}
+          {extra === 'reviews' && <SiteReviews />}
+          {extra === 'community' && <RoseCommunity />}
+        </section>
+      ) : (
+        <HomeV2 appUrl={APP_URL} signedIn={signedIn} />
+      )}
 
-      {/* FEATURES */}
-      <section id="features" className="mx-auto max-w-[1760px] px-5 lg:px-10 py-16">
-        <p className="text-xs font-bold tracking-[0.3em] text-pink-300">MEET ROSE</p>
-        <h2 className="mt-2 text-3xl font-extrabold md:text-4xl">More than a chatbot.</h2>
-        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
-          {FEATURES.map((f) => (
-            <div key={f.title} className="rounded-[4px] border border-white/[0.08] bg-white/[0.03] p-5">
-              <span className="flex h-10 w-10 items-center justify-center rounded-[4px] bg-pink-500/15 text-pink-300">{f.icon}</span>
-              <h3 className="mt-4 text-base font-bold">{f.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-400">{f.text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* MODES */}
-      <section id="modes" className="border-y border-white/[0.06] bg-[#06070B]">
-        <div className="mx-auto max-w-[1760px] px-5 lg:px-10 py-16">
-          <p className="text-xs font-bold tracking-[0.3em] text-teal-300">THREE MODES</p>
-          <h2 className="mt-2 text-3xl font-extrabold md:text-4xl">One ROSE, made for you.</h2>
-          <div className="mt-8 grid gap-3 md:grid-cols-3">
-            {MODES.map((m) => (
-              <div key={m.title} className="rounded-[4px] border border-white/[0.08] bg-black p-5" style={{ boxShadow: `inset 0 2px 0 ${m.color}` }}>
-                <span className="flex h-12 w-12 items-center justify-center rounded-[4px]" style={{ background: `${m.color}22`, color: m.color }}>
-                  {m.icon}
-                </span>
-                <h3 className="mt-4 text-sm font-extrabold tracking-[0.2em]">{m.title}</h3>
-                <p className="mt-1 text-sm text-slate-300">{m.bn}</p>
-                <ul className="mt-4 space-y-2">
-                  {m.points.map((p) => (
-                    <li key={p} className="flex gap-2 text-sm text-slate-400">
-                      <span className="mt-2 h-1 w-3 shrink-0" style={{ background: m.color }} />
-                      {p}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* TAGLINE */}
-      <section className="mx-auto max-w-4xl px-5 lg:px-10 py-20 text-center">
-        <p className="text-2xl font-extrabold leading-snug md:text-4xl">
-          "It isn't a feature list.
-          <span className="block text-pink-300">It's someone who listens."</span>
-        </p>
-      </section>
-
-      {/* WEBSITE BUILDER */}
-      <section id="store" className="border-y border-white/[0.06] bg-[#06070B]">
-        <div className="mx-auto max-w-[1760px] px-5 lg:px-10 py-16">
-          <p className="text-xs font-bold tracking-[0.3em] text-teal-300">WEBSITE BUILDER</p>
-          <h2 className="mt-2 text-3xl font-extrabold md:text-4xl">Your online store, ready in minutes.</h2>
-          <p className="mt-2 text-sm text-slate-300">Cash on delivery, bKash, Nagad and courier booking. আপনার নিজের অনলাইন দোকান, কয়েক মিনিটে।</p>
-          <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
-            {['Pick a design you like', 'Start the 15-day free trial', 'Add your logo and products', 'Go live on yourshop.myrosebd.com or your own domain'].map((t, i) => (
-              <div key={t} className="rounded-[4px] border border-white/[0.08] bg-black p-4">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-400 text-sm font-extrabold text-black">{i + 1}</span>
-                <p className="mt-3 text-sm font-semibold">{t}</p>
-              </div>
-            ))}
-          </div>
-          {/* 🔒 Dec 11 2026 (owner): the wide demo-shop banners running in a line (moved here from the top; the tall phone row is up there now) */}
-          <div className="-mx-5 mt-6 overflow-hidden py-2 lg:-mx-10">
-            <style>{'.lp-marq{animation:lpMarq 50s linear infinite}.lp-marq:hover{animation-play-state:paused}@keyframes lpMarq{from{transform:translateX(0)}to{transform:translateX(-50%)}}@media (prefers-reduced-motion:reduce){.lp-marq{animation:none}}'}</style>
-            <div className="lp-marq flex w-max gap-3 md:gap-4">
-              {[...SHOPS, ...SHOPS].map((s, i) => (
-                <a key={i} href={`/demos/store.html?s=${s}`} aria-label={`${s} demo shop`} tabIndex={i < SHOPS.length ? 0 : -1}>
-                  <img src={`/banners/demo-${s}.jpg`} alt={i < SHOPS.length ? `${s} demo shop` : ''} className="h-[96px] w-auto rounded-2xl md:h-[150px]" loading="lazy" />
-                </a>
-              ))}
-            </div>
-          </div>
-          {/* LOCKED (owner, Nov 29 4:15 PM): side by side on a phone, filling the width */}
-          <div className="mt-6 grid grid-cols-[1.5fr_1fr] gap-2.5 sm:flex sm:flex-wrap sm:gap-3">
-            <a href="/start" className={btnMain + ' w-full px-2 text-[12.5px] sm:w-auto sm:px-6 sm:text-sm'}>Start 15-day free trial <ArrowRight className="h-4 w-4" /></a>
-            <a href="/demos" className={btnGhost + ' w-full px-2 text-[12.5px] sm:w-auto sm:px-6 sm:text-sm'}>See all demos</a>
-          </div>
-        </div>
-      </section>
-
-      {/* VIDEOS */}
-      <LandingVideos />
-
+      {!extra && (<>
       {/* PRICING */}
-      <section id="pricing" className="mx-auto max-w-[1760px] px-5 lg:px-10 pb-16">
+      <section id="pricing" className="mx-auto max-w-[1200px] border-t border-white/[0.06] px-5 py-16 md:px-10 md:py-24">
         <p className="text-xs font-bold tracking-[0.3em] text-pink-300">PRICING</p>
         <h2 className="mt-2 text-3xl font-extrabold md:text-4xl">Start free. Go Premium anytime.</h2>
         {(() => {
@@ -458,7 +379,7 @@ export const Landing: React.FC = () => {
 
       {/* DOWNLOAD */}
       <section id="download" className="border-y border-white/[0.06] bg-[#06070B]">
-        <div className="mx-auto max-w-[1760px] px-5 lg:px-10 py-16">
+        <div className="mx-auto max-w-[1200px] px-5 py-16 md:px-10 md:py-24">
           <p className="text-xs font-bold tracking-[0.3em] text-teal-300">DOWNLOAD</p>
           <h2 className="mt-2 text-3xl font-extrabold md:text-4xl">Use ROSE everywhere.</h2>
           <div className="mt-8 grid gap-3 md:grid-cols-3">
@@ -512,32 +433,8 @@ export const Landing: React.FC = () => {
         </div>
       </section>
 
-      {/* DEVELOPERS */}
-      <section className="mx-auto max-w-[1760px] px-5 lg:px-10 py-16">
-        <a
-          href="/developers"
-          className="group grid items-center gap-6 rounded-[4px] border border-white/[0.08] bg-white/[0.03] p-6 hover:border-pink-400/50 md:grid-cols-[auto_1fr_auto]"
-        >
-          <img src="/team/devs-round.jpg" alt="ROSE developers" className="h-20 w-20 rounded-full border-2 border-pink-400/60 object-cover shadow-[0_0_30px_-8px_#FF4D8D]" />
-          <div>
-            <p className="text-xs font-bold tracking-[0.3em] text-pink-300">THE DEVELOPERS</p>
-            <h3 className="mt-1 text-xl font-extrabold">{(devs || []).map((d) => (d.full_name || '').toUpperCase()).join(' · ') || 'MD YOUSUF KHAN'}</h3>
-            <p className="mt-1 text-sm text-slate-400">Web Developers · Made in Bangladesh</p>
-          </div>
-          <span className="inline-flex h-11 items-center justify-center rounded-[4px] border border-pink-400/60 px-5 text-xs font-bold tracking-widest text-pink-200 group-hover:bg-pink-500/10">
-            MEET THE DEVELOPERS →
-          </span>
-        </a>
-      </section>
-
-      {/* ROSE COMMUNITY (own file: RoseCommunity.tsx; LOCKED Nov 30) */}
-      <RoseCommunity />
-
-      {/* REVIEWS (own file: SiteReviews.tsx) */}
-      <SiteReviews />
-
       {/* FAQ */}
-      <section id="faq" className="mx-auto max-w-3xl px-5 lg:px-10 pb-16">
+      <section id="faq" className="mx-auto max-w-[1200px] px-5 py-16 md:px-10 md:py-24">
         <p className="text-xs font-bold tracking-[0.3em] text-pink-300">FAQ</p>
         <h2 className="mt-2 text-3xl font-extrabold">Questions</h2>
         <div className="mt-6 space-y-2">
@@ -564,6 +461,8 @@ export const Landing: React.FC = () => {
           </a>
         </div>
       </section>
+
+      </>)}
 
       {/* CONTACT + POLICIES */}
       {/* Dec 3 2026 2:14 PM (owner OK, mockup v3): the new footer (SiteFooter.tsx) */}

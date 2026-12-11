@@ -1065,3 +1065,8 @@ Each feature lives in its own file, so changing one never breaks another.
 ## 🔒 Dec 11 2026 09:20 — homepage: tall demo-shop phones up top, wide banners down (owner screenshots)
 - ShopPhoneRail.tsx: 13 tall phone screens (from public/demos/stores.js: colour, banner, categories, products) with OPEN · ADMIN, side-scroll, right under the quick facts in HomeDoors.tsx (replaces the running banner row there).
 - The running wide banner row (/banners/demo-*.jpg) moved down into WEBSITE BUILDER in Landing.tsx, replacing the old square photo cards.
+
+## 🔒 Dec 11 2026 09:45 — NEW HOMEPAGE (owner OK on homepage-mockup.png, "ইন্টারন্যাশনাল ভাবে গোছাও")
+- HomeV2.tsx: hero (Your business, run by AI. In Bangla. + Start free · 15 days, two shop phones, order + Order Shield bubbles), numbers, TWO POWERS (ROSE AI / Online Shop), TEMPLATES (ShopPhoneRail, 13 tall phones), HOW IT WORKS (3), INSIDE THE ADMIN (6 real screens). Then Pricing, Download, FAQ, CTA, footer (same 1200 px width, one dark style).
+- Nav: ROSE AI · Online Shop · Templates · Pricing · Download · FAQ; ☰ also lists own pages /videos, /reviews, /community, /developers, /demos, /rose-support (Landing shows those sections alone on those paths).
+- Removed from the home: old two doors (HomeDoors.tsx kept, unused), FEATURES, MODES, TAGLINE, old WEBSITE BUILDER block, DEVELOPERS card.
