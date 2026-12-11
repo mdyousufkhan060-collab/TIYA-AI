@@ -16,7 +16,7 @@ from .security import Gate, Refused
 
 
 def _routes():
-    from . import apps, browser, docs, files, media, office, printer, screen, see, system, tidy, windows
+    from . import apps, browser, docs, files, local_ai, media, office, printer, screen, see, system, tidy, windows
     return {
         "py.ping": lambda p, y: ("done", {"version": VERSION}, f"Python helper {VERSION} READY"),
         "py.system": system.info, "py.volume": system.volume, "py.apps": system.apps,
@@ -34,6 +34,8 @@ def _routes():
         # Dec 10 2026: see every button by name (see.py)
         "py.ui_find": see.find, "py.ui_menu": see.menu, "py.ui_set": see.set_, "py.ui_state": see.state, "py.ui_wait": see.wait, "py.ui_map": see.map_, "py.ui_press": see.press,
         "py.ocr_find": screen.find_text,
+        # Dec 11 2026: offline brain (Ollama on this PC, fixed 127.0.0.1:11434)
+        "py.local_ai": local_ai.chat,
     }
 
 

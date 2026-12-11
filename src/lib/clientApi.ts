@@ -36,6 +36,7 @@ import {
   responseCalls,
   responseText,
 } from './geminiRest';
+import { offlineAnswer } from './offlineAi';
 import { classifyGeminiError } from '../utils/errorClassifier';
 import { parsePostCheck, POST_CHECK_PROMPT } from './postCheck';
 import { brainRecall, buildBrainTools, RECALL_HINT, runBrainTool } from './brain';
@@ -517,6 +518,11 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
         } catch (err) {
           lastErr = lastErr || err;
         }
+      }
+      // 🔒 Dec 11 2026 (owner): every online way failed → ROSE's offline brain on this PC (offlineAi.ts), no button
+      if (!image) {
+        const off = await offlineAnswer(system, history, message).catch(() => '');
+        if (off) return ok({ ok: true, text: `${off}\n\n(অফলাইন ROSE · এই পিসির AI)`, action: null, navigate: null, needsMotivation: false, model: 'offline' });
       }
       if (!key && !groqBackup) return fail(401, 'No API key', 'Add your Gemini or Groq API key in Settings > Connections.');
       return failFromError(lastErr);

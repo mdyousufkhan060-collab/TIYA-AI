@@ -1074,3 +1074,8 @@ Each feature lives in its own file, so changing one never breaks another.
 ## 🔒 Dec 11 2026 09:31 — FOOTER REDESIGN (owner OK on footer-mockup-pc/phone.png)
 - SiteFooter.tsx: gradient "Start your shop in 1 minute" band over the footer edge; 5 columns (brand + social · PRODUCT · ECOMMERCE 7 SEO pages · POLICIES · CONTACT + Plans & prices button that opens StorePlansTable below, also opens on /#plans); bottom row © · bKash/Nagad/Rocket · SSL. Same 1200 px width as the homepage.
 - ShopPhoneRail: ‹ › arrows for laptop users, scrollbar line hidden.
+
+## 🔒 Dec 11 2026 09:45 — OFFLINE ROSE (owner: "কোন বাটন অতিরিক্ত দেওয়ার দরকার নাই যেন কাজ করে")
+- src/lib/offlineAi.ts: when Gemini and Groq both fail (no internet, quota, no key) chat answers come from Ollama on this PC; reply ends "(অফলাইন ROSE · এই পিসির AI)". No switch, no button. Text only; voice stays Gemini.
+- Way 1 Python helper py.local_ai (desktop/pyhelper/rose_py/local_ai.py, helper 1.2.2, fixed 127.0.0.1:11434 only, tests pass) — ships with the next ROSE for Windows build.
+- Way 2 direct fetch to 127.0.0.1:11434 (needs OLLAMA_ORIGINS to allow myrosebd.com). Nothing found → retries after 2 min.
