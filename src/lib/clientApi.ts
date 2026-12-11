@@ -986,7 +986,8 @@ export class LocalLiveSocket {
         if (rms > threshold && !notHim) {
           this.gateOpenUntil = now + 900; // keep word endings and short pauses inside a sentence
           // his voice recognised but quiet (far from the phone / PC): lift it a little, never above clipping
-          if (voiceIsMe() && rms < 0.04 && rms > 0.004) {
+          // 🔒 Dec 11 2026 16:55 (owner phone: words came garbled — "Dr.", "াবা কেড়ার…"): the far-voice lift is OFF (it raised noise too)
+          if (false && voiceIsMe() && rms < 0.04 && rms > 0.004) {
             const g = Math.min(2.2, 0.05 / rms);
             let o = '';
             for (let i = 0; i < n; i++) { let v = (bin.charCodeAt(i * 2 + 1) << 8) | bin.charCodeAt(i * 2); if (v >= 0x8000) v -= 0x10000; v = Math.max(-32768, Math.min(32767, Math.round(v * g))) & 0xffff; o += String.fromCharCode(v & 255, v >> 8); }
