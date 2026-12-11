@@ -1085,3 +1085,4 @@ Each feature lives in its own file, so changing one never breaks another.
 
 ## 🔒 Dec 11 2026 10:50 — PC bubble = phone ball (owner: "পিসি মোবাইল সেম টু সেম")
 - public/pc-bubble.html: the round ROSE photo bubble → the same ball as inside ROSE / ROSE 41 phone (ring + turning light dots, 84 px), colour of whoever talks (reads localStorage rose_talk_agent, same origin, storage event + 1 s check); a new talker arrives above the ball: photo grows in a glowing ring + NAME + ● ONLINE, 3.2 s. Drag / tap unchanged. Live from the website (no MSIX needed).
+- 🔒 Dec 11 2026 11:30 (owner phone test: MIRA here, "এই রোজ কেমন আছো" → she said "মিরাকে ডেকে দিচ্ছি"): agentPersona adds WHO HE IS TALKING TO — addressing another member by name (even a greeting) = switch_speaker to her; asking for the one already talking = "আমি তো আছি", no tool; never "নিজেকে ডেকে দিচ্ছি", never copy old hand-over lines.
