@@ -824,6 +824,13 @@ const EXTRAS_KEY = 'rose_live_extras_off';
 // 🔒 Dec 10 2026 21:30 (owner: "আমার কথা শুনো না কিছু বলো না … ভয়েসটা বারবার কেন চেঞ্জ"): proactive audio let the model
 // stay silent when unsure (with a TV on: no reply at all) and affective dialog changed her tone — both OFF, voice locked
 const liveExtrasOn = () => false && (() => { try { return localStorage.getItem(EXTRAS_KEY) !== '1'; } catch { return true; } })();
+// 🔒 Dec 11 2026 08:45 (owner: "ইনফরমেশন পুরো ভুল পাচ্ছি"): Gemini Live understood him (its answers fitted) but the separate
+// "what he said" text came out in random languages ("dos que de dos", Hindi, Cyrillic) — a known Live API issue when the
+// language is left to guess. The heard-text now asks for Bangla (+ English words); if a model refuses the field, the next
+// try goes without it, once, and remembers (rose_tx_lang_off).
+const TX_KEY = 'rose_tx_lang_off';
+const txConfig = () => { try { return localStorage.getItem(TX_KEY) === '1' ? {} : { languageCodes: ['bn-BD', 'en-US'] }; } catch { return {}; } };
+const txLangOff = (e: unknown) => { if (/languageCodes|language_codes|input_audio_transcription|inputAudioTranscription/i.test(errMsg(e))) { try { localStorage.setItem(TX_KEY, '1'); } catch { /* ignore */ } } };
 const liveExtrasOff = () => { try { localStorage.setItem(EXTRAS_KEY, '1'); } catch { /* ignore */ } };
 
 export class LocalLiveSocket {
@@ -1164,7 +1171,7 @@ export class LocalLiveSocket {
             ...(liveExtrasOn() ? { proactivity: { proactiveAudio: true } } : {}), // 🔒 Dec 10 2026: TV / other people → no reply
             systemInstruction: { parts: [{ text: agentTop() + promptForLive(systemInstruction) + AGENT_CALL_RULE + HEARING_RULE + LEARN_RULE + agentPersona() }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts); Dec 10: calling a team member
             tools,
-            inputAudioTranscription: {},
+            inputAudioTranscription: txConfig(),
             outputAudioTranscription: {},
             contextWindowCompression: { triggerTokens: 48000, slidingWindow: { targetTokens: 30000 } }, // Dec 6 2026: long talks stay fast; 🔒 Dec 9 2026 (cost): trim old talk at 48k, not near the model's limit — every turn re-bills the whole window
             realtimeInputConfig: {
@@ -1201,6 +1208,7 @@ export class LocalLiveSocket {
         this.emit({ type: 'ready', model: `${modelId} (fast)` });
         return;
       } catch (err) {
+        txLangOff(err);
         if (/Unknown name|Cannot find field|proactiv|affective/i.test(errMsg(err))) liveExtrasOff(); // next try goes without them
         /* next way */
       }
@@ -1253,7 +1261,7 @@ export class LocalLiveSocket {
             ...(liveExtrasOn() ? { proactivity: { proactiveAudio: true } } : {}), // 🔒 Dec 10 2026: TV / other people → no reply
             systemInstruction: { parts: [{ text: agentTop() + promptForLive(systemInstruction) + AGENT_CALL_RULE + HEARING_RULE + LEARN_RULE + agentPersona() }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts); Dec 10: calling a team member
             tools,
-            inputAudioTranscription: {},
+            inputAudioTranscription: txConfig(),
             outputAudioTranscription: {},
             contextWindowCompression: { triggerTokens: 48000, slidingWindow: { targetTokens: 30000 } }, // Dec 6 2026: long talks stay fast; 🔒 Dec 9 2026 (cost): trim old talk at 48k, not near the model's limit — every turn re-bills the whole window
             // background noise should not count as the user talking
@@ -1289,6 +1297,7 @@ export class LocalLiveSocket {
         this.emit({ type: 'ready', model: modelId });
         return;
       } catch (err) {
+        txLangOff(err);
         if (/Unknown name|Cannot find field|proactiv|affective/i.test(errMsg(err))) liveExtrasOff();
         const c = classifyGeminiError(errMsg(err));
         if (c.label === 'Invalid API key') {

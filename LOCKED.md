@@ -1055,3 +1055,6 @@ Each feature lives in its own file, so changing one never breaks another.
 - His chat log 08:22–08:24 showed Gemini getting broken sound ("বর বর ব বো…", Italian, Cyrillic). Two causes fixed:
   1. micTap.ts: the mic is read by an AudioWorklet (audio thread), not a ScriptProcessor on the busy main thread — no lost pieces on phones while the screen animates. ScriptProcessor stays as fallback.
   2. gateNoise look-ahead: a quiet frame is held one step (sent as sound if the next frame opens the gate, else as silence). The old pre-roll sent those frames twice (silence, then sound) and put the stream out of step at every word start.
+
+## 🔒 Dec 11 2026 08:55 — heard-text language: inputAudioTranscription.languageCodes ['bn-BD','en-US'] (clientApi.ts txConfig)
+- Gemini Live understood him, but the "what he said" text came in random languages (known Live API issue). Probe Dec 11: gemini-3.8-live and the 2.5 native-audio model both accept languageCodes. If a model ever refuses, rose_tx_lang_off turns it off by itself.
