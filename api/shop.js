@@ -116,6 +116,7 @@ export default async function handler(req, res) {
       return res.end();
     }
   }
+  try { res.setHeader('X-Rose-Path', String(req.url || '').slice(0, 120) + ' | ' + String(req.headers['x-forwarded-uri'] || '').slice(0, 120) + ' | ' + String(req.headers['x-matched-path'] || '')); } catch { /* debug */ }
   res.setHeader('Server-Timing', `tpl;dur=${tT}, db;dur=${tD}, all;dur=${Date.now() - t0}`);
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.statusCode = 200;
