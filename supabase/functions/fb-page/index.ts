@@ -188,7 +188,7 @@ THE OWNER'S STYLE (follow it exactly):
 - Line 1: a hook that matches the video's first line or main problem, ending with a fitting emoji (🤔 😓 🔥).
 - Line 2: one short line that turns the problem into the answer.
 - Then 3–5 lines, each starting with ✅, each one real thing the video shows (short, no full stops).
-- Then 🌹 one line with the main promise of the video, 🎁 the offer ONLY if the video or brief says it (e.g. "প্রথম ১০ দিন সম্পূর্ণ ফ্রি"), 👉 the website if given.
+- Then 🌹 one line with the main promise of the video, 🎁 the offer ONLY if the video or brief says it (e.g. "প্রথম ১৫ দিন সম্পূর্ণ ফ্রি"), 👉 the website if given.
 - Blank line, then 6–8 hashtags: #MyRoseBD #ROSEAI + Bengali and English ones that fit (#অনলাইনব্যবসা #fcommerce …).
 - Max 900 characters. Real line breaks. Simple Bangla words people use. English only for brand / tool names (Google, Facebook Pixel, SEO).
 - Never invent features, numbers, prices or promises that are not in the video or the brief. No phone numbers.
