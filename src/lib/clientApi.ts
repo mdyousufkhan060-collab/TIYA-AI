@@ -37,6 +37,7 @@ import {
   responseText,
 } from './geminiRest';
 import { offlineAnswer } from './offlineAi';
+import { buildVoiceLearnTool, runVoiceLearn, voiceCheck, voiceIsMe } from './voicePrint';
 import { classifyGeminiError } from '../utils/errorClassifier';
 import { parsePostCheck, POST_CHECK_PROMPT } from './postCheck';
 import { brainRecall, buildBrainTools, RECALL_HINT, runBrainTool } from './brain';
@@ -978,8 +979,20 @@ export class LocalLiveSocket {
       } else {
         this.loudRun = 0;
         this.herOn = false;
-        if (rms > threshold) {
+        // 🔒 Dec 11 2026 (owner: TV / other people's talk taken as his): with his saved voice print, a loud sound that is
+        // clearly NOT him is treated as background (voicePrint.ts; no print / not sure = passes as before)
+        const notHim = rms > threshold && voiceCheck(bin) === 'block';
+        if (notHim) this.gateOpenUntil = 0; // TV / someone else: the gate does not stay open for it
+        if (rms > threshold && !notHim) {
           this.gateOpenUntil = now + 900; // keep word endings and short pauses inside a sentence
+          // his voice recognised but quiet (far from the phone / PC): lift it a little, never above clipping
+          if (voiceIsMe() && rms < 0.04 && rms > 0.004) {
+            const g = Math.min(2.2, 0.05 / rms);
+            let o = '';
+            for (let i = 0; i < n; i++) { let v = (bin.charCodeAt(i * 2 + 1) << 8) | bin.charCodeAt(i * 2); if (v >= 0x8000) v -= 0x10000; v = Math.max(-32768, Math.min(32767, Math.round(v * g))) & 0xffff; o += String.fromCharCode(v & 255, v >> 8); }
+            if (this.pend !== null) { const all = this.pend + o; this.pend = null; return btoa(all); }
+            return btoa(o);
+          }
           // 🔒 Dec 10 2026 16:30 (owner screen: words heard broken, "তুমি" → "তমি"): the first sound of a word is quieter
           // than the bar and was sent as silence — the last ~half second before the gate opens goes along now (PRE-ROLL)
           if (this.pend !== null) { const all = this.pend + bin; this.pend = null; return btoa(all); }
@@ -1158,7 +1171,7 @@ export class LocalLiveSocket {
     this.voiceName = voiceName || 'Zephyr';
     this.systemInstruction = promptForTurns(systemInstruction); // 🔒 Dec 9 2026: standard voice keeps every file
     const tools = [
-      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool()] }, // + read_rose_guide (Dec 9 2026, cost)
+      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildVoiceLearnTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
     ];
     const tries: Array<[string, string]> = [['', 'gemini-3.8-live'], ['a1:', 'gemini-3.8-live'], ['', 'gemini-2.5-flash-native-audio-preview-12-2025']];
     for (const [ver, modelId] of tries) {
@@ -1245,7 +1258,7 @@ export class LocalLiveSocket {
     const candidates = Array.from(new Set(models.filter(Boolean))).slice(0, 2);
     let badKey = false;
     const tools = [
-      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool()] }, // + read_rose_guide (Dec 9 2026, cost)
+      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildVoiceLearnTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
     ];
 
     for (const modelId of candidates) {
@@ -1828,6 +1841,11 @@ export class LocalLiveSocket {
         this.turnAds = true;
         const id = call.id;
         void runAdsReport(call.args).then((r) => this.sendTool(id, 'ads_report', r));
+      } else if (call.name === 'learn_my_voice') {
+        // 🔒 Dec 11 2026: ROSE learns his voice (voicePrint.ts); when done she says so through the live talk
+        this.sendTool(call.id, call.name, runVoiceLearn(call.args, (ok) => {
+          if (this.session && !this.closedByClient) { try { this.session.sendRealtimeInput({ text: ok ? '[App note, not his words] His voice is learned and saved on this device. Tell him in one short warm line: এখন থেকে আপনার কণ্ঠ চিনব, টিভি বা অন্যের কথা কম ধরব।' : '[App note, not his words] Not enough of his voice was heard. Ask him in one line to say "আমার কণ্ঠ শেখো" again and talk for 20 seconds.' }); } catch { /* closed */ } }
+        }));
       } else if (call.name === 'switch_speaker') {
         // 🔒 Dec 10 2026 16:57 (owner): the AI understood he wants someone else → she comes on screen (App restarts the voice as her)
         this.turnSwitched = true;

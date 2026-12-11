@@ -1099,3 +1099,8 @@ Each feature lives in its own file, so changing one never breaks another.
 ## 🔒 Dec 11 2026 12:35 — TEAM SMARTER, inside their lanes (owner: "আরো ইন্টেলিজেন্ট … বাইন্ডিং-এর ভিতর")
 - src/lib/agentBrains/method.ts WORK_METHOD (understand → plan small → act with real tools → check before speaking → YES for changes → learn from corrections via brain_remember "শিক্ষা (name)" → speak like a person). Added after every member's brain in agentPersona (ROSE too); lanes unchanged.
 - Brains grown: ROSE (split big jobs, NAIRA checks numbers/texts, 3 most important first), MIRA (shop brain first, one next step, SMS text ready), ZAYAN (build on what worked, ready-to-make idea), NAIRA (checks orders/money with order_report/payments/delivery_status, cost in Taka), ARIN (courier day, orders, SMS, payments).
+
+## 🔒 Dec 11 2026 12:45 — ROSE LEARNS HIS VOICE (owner OK: "মোবাইলে হালকা, পিসিতে বড়")
+- src/lib/voicePrint.ts: tool learn_my_voice (live voice; any wording, also "ভুলে যাও") → ~20 s of his talk → voice print (band shape + pitch) saved only on this device (localStorage rose_voiceprint_v1). Phone LIGHT (16 bands, every 2nd block keeps the last decision); PC app FULL (32 bands, 2× windows, bands weighted by his steadiness, stricter bars).
+- clientApi.gateNoise: with a print, a loud block that is clearly not him (other band shape, or a clearly other pitch over the last blocks — most TV, women/children for a man) is sent as silence and closes the gate; not sure = passes as before; once recognised his sentence stays open 3 s; his quiet/far voice is lifted up to ×2.2. No print = nothing changed.
+- Next (needs the owner's YES + MSIX): a real neural speaker model in the PC Python helper.
