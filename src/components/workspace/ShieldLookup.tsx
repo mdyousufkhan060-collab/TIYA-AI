@@ -15,7 +15,7 @@ import { supabase } from '../../lib/supabase';
 import { ShieldWhere, type Where } from './ShieldWhere';
 
 type Part = { orders: number; delivered: number; returned: number; blocked?: boolean; warned?: boolean };
-type Res = { ok: boolean; message?: string; phone?: string; shop?: Part; network?: Part; couriers?: Array<{ id: string; total: number; delivered: number; cancelled: number }>; courier?: { source: string; total?: number; delivered?: number; cancelled?: number; failed?: boolean } };
+type Res = { ok: boolean; message?: string; phone?: string; shop?: Part; network?: Part; couriers?: Array<{ id: string; total: number; delivered: number; cancelled: number; rating?: string }>; courier?: { source: string; total?: number; delivered?: number; cancelled?: number; failed?: boolean } };
 type Mine = { order_no: number; created_at: string; total: number; payment_method: string; courier: string | null; tracking: string | null; status: string; place: string; products: string | null };
 type Other = { created_at: string; total: number; courier: string | null; status: string; district: string | null };
 type Detail = { ok: boolean; name?: string | null; recent?: Recent; mine?: Mine[]; others?: Other[]; reports?: Array<{ reason: string; created_at: string }>; where?: Where | null };
@@ -58,12 +58,12 @@ export const ShieldLookup: React.FC<{ storeId: string; onBlock?: (phone: string)
   const c = r?.courier;
   const n = r?.network;
   // courier rows: real numbers where we have them, the rest "connect to see"
-  const rows: Array<{ id: string; total: number; del: number; can: number; live: boolean }> = [];
+  const rows: Array<{ id: string; total: number; del: number; can: number; live: boolean; rating?: string }> = [];
   if (c && c.source !== 'none' && !c.failed) rows.push({ id: 'steadfast', total: c.total || 0, del: c.delivered || 0, can: c.cancelled || 0, live: true });
   else rows.push({ id: 'steadfast', total: 0, del: 0, can: 0, live: false });
   // other couriers: numbers when the check brings them (a central ratio key later), else "connect to see"
   const extra = r?.couriers || [];
-  ['pathao', 'redx', 'carrybee', 'paperfly', 'ecourier'].forEach((id) => { const e = extra.find((x) => x.id === id); rows.push(e ? { id, total: e.total, del: e.delivered, can: e.cancelled, live: true } : { id, total: 0, del: 0, can: 0, live: false }); });
+  ['pathao', 'redx', 'carrybee', 'paperfly', 'ecourier'].forEach((id) => { const e = extra.find((x) => x.id === id); rows.push(e && e.total ? { id, total: e.total, del: e.delivered, can: e.cancelled, live: true } : { id, total: 0, del: 0, can: 0, live: false, rating: e?.rating }); });
   if (n) rows.push({ id: 'rose', total: n.orders, del: n.delivered, can: n.returned, live: true });
   const live = rows.filter((x) => x.live);
   const T = live.reduce((a, x) => ({ t: a.t + x.total, d: a.d + x.del, c: a.c + x.can }), { t: 0, d: 0, c: 0 });
@@ -74,6 +74,9 @@ export const ShieldLookup: React.FC<{ storeId: string; onBlock?: (phone: string)
   // Dec 8 2026 17:26 (owner OK): never SAFE next to a fresh block / reports (src/lib/shieldVerdict.ts)
   const V = shieldVerdict(allD, allD + allC, d?.recent, d?.reports?.length || 0, d?.name);
   const [vTag, vColor, vText] = [V.tag, V.color, V.text];
+  // 🔒 Dec 12 2026 (owner): a courier that rates this buyer FRAUD / RISKY says so in the warning line
+  const badRate = extra.filter((x) => /fraud|risk|poor/.test(String(x.rating || ''))).map((x) => `${NAMES[x.id] || x.id}: ${String(x.rating).replace(/_customer$/, '').toUpperCase()}`);
+  if (badRate.length) V.why = [...V.why, ...badRate];
   const used = live.filter((x) => x.total > 0).length + ((S?.orders || 0) > 0 ? 1 : 0);
   const box = 'min-w-0 max-w-full rounded-xl border border-white/[0.08] bg-[#11151E] p-3';
   const head = 'mb-2 text-[11px] font-bold tracking-wider text-teal-300';
@@ -144,7 +147,7 @@ export const ShieldLookup: React.FC<{ storeId: string; onBlock?: (phone: string)
                         <td className="pr-2">{x.del + x.can ? <span className="flex items-center gap-2"><span className="is-round h-2.5 w-40 overflow-hidden bg-rose-500/20"><i className="is-round block h-full" style={{ width: `${p}%`, background: pc(p) }} /></span><b style={{ color: pc(p) }}>{p}%</b></span> : <span className="text-slate-500">no parcels</span>}</td>
                         <td>{x.del + x.can ? `${100 - p}%` : '—'}</td>
                       </>) : (
-                        <td colSpan={5} className="text-[11.5px] text-slate-500">{x.id === 'steadfast' && c?.failed ? 'no answer now — try again' : 'connect to see (courier ratio key)'}</td>
+                        <td colSpan={5} className="text-[11.5px] text-slate-500">{x.rating ? <RatingTag r={x.rating} /> : x.id === 'steadfast' && c?.failed ? 'no answer now — try again' : 'connect to see (courier ratio key)'}</td>
                       )}
                     </tr>
                   );
@@ -189,3 +192,11 @@ export const ShieldLookup: React.FC<{ storeId: string; onBlock?: (phone: string)
     </div>
   );
 };
+
+// 🔒 Dec 12 2026 (owner, live Pathao check): a courier's own rating of this buyer (Pathao gives a rating, not counts)
+const RATE: Record<string, [string, string]> = { excellent: ['EXCELLENT', '#16a34a'], good: ['GOOD', '#22c55e'], moderate: ['MODERATE', '#f59e0b'], risky: ['RISKY', '#f97316'], poor: ['POOR', '#f97316'], fraud: ['FRAUD', '#dc2626'], new: ['NEW CUSTOMER', '#64748b'] };
+function RatingTag({ r }: { r: string }) {
+  const k = String(r).replace(/_customer$/, '');
+  const [t, col] = RATE[k] || [k.toUpperCase(), '#64748b'];
+  return <span className="inline-flex items-center gap-1.5"><span className="rounded-md px-2 py-0.5 text-[10.5px] font-extrabold text-[#fff]" style={{ background: col }}>{t}</span><span className="text-[11px] text-slate-400">courier rating</span></span>;
+}

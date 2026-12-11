@@ -1125,3 +1125,9 @@ Known pages on www (/, /app…, /start…, /developers…, /rose-support…, /de
 Every customer shop (name.myrosebd.com, own domain, /shop/<slug>): "/" stays 200. A wrong path, a deleted product link (?p=…), or a shop that does not exist → 404 + noindex for Google; people still see the shop. Shop pages live after "#", so nothing real changes.
 ## 🔒 ROSE's own courier record (Dec 12 2026 00:15) — supabase/functions/_shared/courierCheck.ts
 Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own merchant account, one courier at a time. Pathao: secrets PATHAO_MERCHANT_EMAIL + PATHAO_MERCHANT_PASSWORD (set by the owner in Supabase only). shield-lookup (CHECK A CUSTOMER) shows a Pathao line from it; BD Courier fills the other couriers. store-shield (checkout score) adds it too, with a 3.5 s cap — deploy store-shield only after the Pathao check is tested live. No secret = skipped, errors = skipped.
+
+## Pathao rating in Order Shield (Dec 12 2026, owner) — LOCKED
+- Pathao's merchant check gives a customer RATING (new / excellent / good / moderate / risky / fraud), not counts.
+- CHECK A CUSTOMER shows it as a coloured tag on the Pathao line; FRAUD/RISKY also goes in the red warning line.
+- Checkout score (store-shield, now deployed) turns the rating into a small stand-in record; never slows checkout (3.5 s cap).
+- If BD Courier gives Pathao numbers, the Pathao line keeps those numbers. pathao-probe test function retired.

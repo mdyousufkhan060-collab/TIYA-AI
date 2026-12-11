@@ -77,6 +77,8 @@ Deno.serve(async (req) => {
     // 🔒 Dec 12 2026 (owner): a courier ROSE has its own account for (Pathao …) gives its own line; BD Courier fills the rest
     if (own.length) couriers = [...own];
     if (bd) {
+      // a rating-only own line (Pathao gives a rating, not counts) takes BD Courier's numbers for the same courier
+      for (const o of own) { const m = bd.find((x) => x.id === o.id); if (m && !o.total) Object.assign(o, { total: m.total, delivered: m.delivered, cancelled: m.cancelled }); }
       couriers = [...(couriers || []), ...bd.filter((x) => x.id !== 'steadfast' && !own.some((o) => o.id === x.id))];
       const sf = bd.find((x) => x.id === 'steadfast');
       if (sf && (courier.source === 'none' || courier.failed)) courier = { source: 'bdcourier', total: sf.total, delivered: sf.delivered, cancelled: sf.cancelled };

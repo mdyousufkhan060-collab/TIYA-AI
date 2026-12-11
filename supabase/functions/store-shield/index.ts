@@ -7,7 +7,7 @@
 // screen, browser, came from (Facebook / ad / campaign), visitor id (time on site + products seen), form time. LOCKED.
 // Dec 8 2026 (owner OK, rose_four_free_features_mockup): ADDRESS CHECK — an address with no house/road number and no
 // landmark is sent back to the buyer to fill in (setting address_check, on by default). LOCKED.
-import { ownCourierRows } from '../_shared/courierCheck.ts'; // Dec 12 2026: ROSE's own courier accounts (Pathao …)
+import { ownCourierRows, ratingAsRecord } from '../_shared/courierCheck.ts'; // Dec 12 2026: ROSE's own courier accounts (Pathao …)
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
@@ -123,7 +123,7 @@ Deno.serve(async (req) => {
           const own = await Promise.race([ownCourierRows(String(b.phone || '')).catch(() => []), new Promise<never[]>((r) => setTimeout(() => r([]), 3500))]); // never slows checkout
           if (!own.length) return sf;
           const t = { total: Number(sf.total || 0), delivered: Number(sf.delivered || 0), cancelled: Number(sf.cancelled || 0) };
-          for (const o of own) { t.total += o.total; t.delivered += o.delivered; t.cancelled += o.cancelled; }
+          for (const o of own) { const v = o.total ? o : ratingAsRecord(o.rating); t.total += v.total; t.delivered += v.delivered; t.cancelled += v.cancelled; }
           return t.total ? t : sf;
         }) : Promise.resolve({}),
       ]);
