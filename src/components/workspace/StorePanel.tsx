@@ -52,6 +52,7 @@ import { OrdersBoard, useProductPics, type BoardOrder } from './OrdersBoard';
 import { OrderShieldTab } from './OrderShieldTab';
 import { CategoryEditor } from './CategoryEditor';
 import { AddCustomerForm, type CustRow } from './AddCustomerForm';
+import { saveSmallCopy, backfillSmallCopies } from '../../lib/shopThumbs';
 import { INVOICE_SIZES, PRINT_CSS, invoiceDims, kgText, invoicePreviewHTML, STICKER_SIZES, printOrders, stickerHTML, stickerSize, type PrintOrder, type PrintSettings } from '../../utils/storePrint';
 
 /**
@@ -171,11 +172,12 @@ export async function uploadImage(storeId: string, file: File, max = 1200): Prom
   let blob = await enc('image/webp', 0.82);
   let type = blob.type === 'image/webp' ? 'image/webp' : 'image/jpeg';
   if (type === 'image/jpeg') blob = await enc('image/jpeg', 0.85);
-  for (const q of [0.75, 0.68]) { if (blob.size <= 200 * 1024) break; blob = await enc(type, q); }
+  for (const q of [0.75, 0.68]) { if (blob.size <= 160 * 1024) break; blob = await enc(type, q); } // Dec 12 2026: 160 KB aim (was 200)
   if (k === 1 && /^image\/(jpeg|webp)$/.test(file.type) && file.size < blob.size) { blob = file; type = file.type; }
   const path = `${storeId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${type === 'image/webp' ? 'webp' : 'jpg'}`;
   const { error } = await supabase.storage.from('store-media').upload(path, blob, { contentType: type, upsert: false, cacheControl: '31536000' });
   if (error) throw new Error(error.message);
+  if (max >= 800) void saveSmallCopy(path, blob); // 🔒 Dec 12 2026: small copy for cards and lists (shopThumbs.ts)
   return supabase.storage.from('store-media').getPublicUrl(path).data.publicUrl;
 }
 
@@ -223,6 +225,8 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
     window.addEventListener('rose-store-tab', go);
     return () => window.removeEventListener('rose-store-tab', go);
   }, []);
+  // 🔒 Dec 12 2026 (owner): older photos of the open shop get their small copy by themselves (shopThumbs.ts)
+  useEffect(() => { if (store?.id && !store.id.startsWith('demo')) { const t = setTimeout(() => { void backfillSmallCopies(store.id); }, 4000); return () => clearTimeout(t); } return undefined; }, [store?.id]);
   const [roles, setRoles] = useState<Record<string, string>>({});
   // WEBSITE ADMIN look: light by default, the ☀️/🌙 button switches (kept on this device)
   // Dec 3 2026 4:43 PM (owner): navy (dark) by default; ☀️ turns it white

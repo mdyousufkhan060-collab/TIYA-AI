@@ -6,6 +6,9 @@ import { findProduct, productHead, productKey } from './_product_seo.js'; // ðŸ”
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+// ðŸ”’ Dec 12 2026 (owner): first-screen cards use the photo's small copy (name-s.webp); the big one if it is missing
+const small = (u) => (/\/storage\/v1\/object\/public\/store-media\/[0-9a-f-]{36}\/[^?#]+\.(webp|jpe?g)$/i.test(String(u)) && !/-s\.webp$/i.test(String(u)) ? String(u).replace(/\.(webp|jpe?g)$/i, '-s.webp') : u);
+
 let TPL = null;
 let TPL_AT = 0;
 async function template() {
@@ -143,7 +146,7 @@ export default async function handler(req, res) {
         const cards = full.prods.slice(0, 8).map((p) => {
           const im = ui((p.images || [])[0], 600);
           const old = Number(p.old_price) > Number(p.price);
-          return `<div class="card" style="text-decoration:none"><div style="aspect-ratio:1;background:#f1f5f9;overflow:hidden">${im ? `<img src="${esc(im)}" alt="${esc(p.name)}" style="width:100%;height:100%;object-fit:cover">` : ''}</div><div style="padding:8px 10px 12px"><div style="font-weight:700;font-size:14px;line-height:1.25;color:#0f172a;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${esc(p.name)}</div><div style="margin-top:4px;font-weight:800;color:${esc(full.r.color || '#16a34a')}">${tk(p.price)}${old ? ` <s style="color:#64748b;font-weight:500;font-size:12px">${tk(p.old_price)}</s>` : ''}</div></div></div>`;
+          return `<div class="card" style="text-decoration:none"><div style="aspect-ratio:1;background:#f1f5f9;overflow:hidden">${im ? `<img src="${esc(small(im))}" alt="${esc(p.name)}" decoding="async" style="width:100%;height:100%;object-fit:cover"${small(im) !== im ? ` onerror="this.onerror=null;this.src='${esc(im)}'"` : ''}>` : ''}</div><div style="padding:8px 10px 12px"><div style="font-weight:700;font-size:14px;line-height:1.25;color:#0f172a;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${esc(p.name)}</div><div style="margin-top:4px;font-weight:800;color:${esc(full.r.color || '#16a34a')}">${tk(p.price)}${old ? ` <s style="color:#64748b;font-weight:500;font-size:12px">${tk(p.old_price)}</s>` : ''}</div></div></div>`;
         }).join('');
         quick = `<div id="ssrQuick">${ban ? `<div class="slider picsl" style="margin-bottom:12px;height:auto;aspect-ratio:16/9;max-height:420px"><img src="${esc(ui(ban.img, 1600))}" alt="${esc(name)}" fetchpriority="high" style="width:100%;height:100%;object-fit:cover;display:block"></div>` : `<section class="panel" style="text-align:center;padding:22px 18px">${pic ? `<img src="${esc(pic)}" alt="" style="width:56px;height:56px;object-fit:contain;border-radius:12px">` : ''}<h1 style="margin:6px 0 0;font-size:22px">${esc(name)}</h1></section>`}${cards ? `<div class="grid" style="margin-top:12px">${cards}</div>` : ''}<div style="${sr}"><h1>${esc(name)}</h1><p>${esc(desc)}</p>${list ? `<ul>${list}</ul>` : ''}</div></div>`;
       }

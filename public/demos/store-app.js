@@ -228,7 +228,11 @@ function start(S, P, liveId) {
   var tk = function (n) { return '৳ ' + n.toLocaleString('en-IN'); };
   var off = function (p) { return p.old > p.price ? Math.round((1 - p.price / p.old) * 100) : 0; };
   var bimg = function (u) { return /^https?:/.test(u) ? u : window.ROSE_IMG(u, 900); };
-  var pic = function (p, big) { return p.img ? '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;font-size:12px" onerror="this.parentNode.textContent=\'' + p.e + '\'">' : p.e; };
+  // 🔒 Dec 12 2026 (owner: photos small and fast, never broken): cards use the photo's SMALL COPY (name-s.webp, 480 px);
+  // if a shop's small copy is not made yet, the big photo loads instead, then the emoji. LOCKED.
+  var sm = window.ROSE_SM = function (u) { u = String(u || ''); return /\/storage\/v1\/object\/public\/store-media\/[0-9a-f-]{36}\/[^?#]+\.(webp|jpe?g)$/i.test(u) && !/-s\.webp$/i.test(u) ? u.replace(/\.(webp|jpe?g)$/i, '-s.webp') : u; };
+  window.__imgf = function (el, e) { var o = el.getAttribute('data-o'); if (o && el.src.indexOf(o) < 0) { el.removeAttribute('data-o'); el.src = o; } else el.parentNode.textContent = e; };
+  var pic = function (p, big) { if (!p.img) return p.e; var s = sm(p.img); return '<img src="' + esc(s) + '"' + (s !== p.img ? ' data-o="' + esc(p.img) + '"' : '') + ' alt="' + esc(p.name) + '" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;font-size:12px" onerror="__imgf(this,\'' + p.e + '\')">'; };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 
   var KIND = window.ROSE_KINDS[window.ROSE_KIND_OF[S.template || id] || 'fashion'] || window.ROSE_KINDS.fashion;

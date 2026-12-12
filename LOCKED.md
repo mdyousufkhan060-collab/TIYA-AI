@@ -1143,3 +1143,8 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - api/_store.js loadShopFull: shop + categories + products in ONE database trip (embedded select); old 2-trip way stays as fallback.
 - api/shop.js: page design and shop rows fetched at the same time; the short shop record comes from the same answer (no second query).
 - The design file (public/demos/store.html) ships inside the shop function (vercel.json functions.includeFiles) and is read from disk; fetch is the fallback.
+
+## Small copy of every shop photo (Dec 12 2026, owner) — LOCKED
+- src/lib/shopThumbs.ts: every uploaded shop photo (max ≥ 800 px) also gets name-s.webp (480 px, WebP 0.8); older photos get theirs in the background when the shop admin is opened (60 at a time).
+- Shop pages (store-app.js pic(), api/shop.js first cards) show the small copy; missing → big photo → emoji. Product page/zoom keep the big photo.
+- Big photo aim lowered to 160 KB (quality never below 0.68, 1200 px).
