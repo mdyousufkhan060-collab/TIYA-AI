@@ -2992,7 +2992,7 @@ export default function App() {
             open={pcMenu}
             onToggle={() => setPcMenu((v) => !v)}
             isAdmin={isAdmin}
-            showBusiness={isAdmin || profile?.account_mode === 'business' || (profile as { business_access?: boolean | null } | null)?.business_access === true || Boolean(shopUser)}
+            showBusiness={isAdmin || profile?.account_mode === 'business' || Boolean(shopUser)} /* 🔒 Dec 12 2026: business_access is only the admin's on/off switch (default on), never Business itself */
             shopOwner={hasShop}
             syncLine={hasShop ? <SiteSyncLine userId={session.user.id} compact /> : undefined}
             activeKey={pcMenuKey}
@@ -3343,7 +3343,7 @@ export default function App() {
                 onBackToWebsite={shopUser ? () => navigateTo('settings', 'workspace', 'store') /* Dec 1 2026 (owner): the admin itself, not the old WORKSPACE page */ : undefined}
                 onWorkspace={(sub) => navigateTo('settings', 'workspace', sub)}
                 onWebsite={() => navigateTo('settings', 'workspace', 'store')}
-                showBusiness={profile?.account_mode === 'business' || (profile as { business_access?: boolean | null } | null)?.business_access === true || Boolean(shopUser)}
+                showBusiness={profile?.account_mode === 'business' || Boolean(shopUser)}
                 shopOwner={hasShop}
                 syncLine={hasShop ? <SiteSyncLine userId={session.user.id} compact /> : undefined}
                 adminBars={isAdmin ? (

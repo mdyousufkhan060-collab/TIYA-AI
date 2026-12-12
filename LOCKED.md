@@ -1199,3 +1199,9 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - src/lib/shopTool.ts: admin without an own shop → args.shop picks a shop; reports with no shop run for every live shop (one block each); changes ask which shop.
 - src/utils/spokenName.ts: "YOUSUF" → "ইউসুফ" in the agent hello (App.tsx, clientApi.ts, AgentStage.tsx).
 - src/lib/pcBrain.ts (Dec 12 2026): admin_go/admin_tour only when he names the admin or says open/show; order questions go to ROSE's answer (shop tool).
+
+## 🔒 Personal / Student menu + Business only by admin — Dec 12 2026 (owner)
+- business_access = the admin's on/off switch (default ON) — it never makes a user Business. Business = admin, account_mode business, or a shop (App.tsx showBusiness, bizAccess.ts).
+- RoseNav.tsx: non-Business users get no MY ROSE SHOP / MY WEBSITE; ROSE bars in one list; SUPPORT · POLICY · PLAN.
+- SettingsHub.tsx: the Gmail card is at the very bottom (after the update card), for everyone.
+- DB: set_account_mode + protect_profile — Personal/Student → Business only via admin_set_account_mode (shop owners/staff still switch); birth year never changes; under-18 never Business.

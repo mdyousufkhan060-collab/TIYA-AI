@@ -195,7 +195,6 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
             PC menu (ROSE · BUSINESS · ADMIN · SUPPORT · POLICY · PLAN, no PC bar); every bar opens its bars right under it */}
         {phoneMenu && (
           <div className="pc-menu space-y-2 pb-2">
-            <AccountCard admin={isAdmin} onOpen={() => onOpenPage('my_account')} />
             {/* Dec 3 2026 3:00 PM (owner OK, pink demo): pink MY ROSE panel; MY SHOP on top replaces the STORE ADMIN button */}
             {/* 🔒 Dec 4 2026 11:51 (owner OK): the admin's bar design for ROSE too (RoseNav.tsx) */}
             <RoseNav
@@ -207,6 +206,8 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
             />
             {/* 🔒 Dec 2 2026 22:06 (owner): the update message, last of all */}
             <UpdateNotice />
+            {/* 🔒 Dec 12 2026 (owner): the Gmail card at the very bottom, for every user (was on top) */}
+            <AccountCard admin={isAdmin} onOpen={() => onOpenPage('my_account')} />
           </div>
         )}
         {!phoneMenu && roseOn && !only && !hide && (

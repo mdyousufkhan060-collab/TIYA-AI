@@ -21,7 +21,8 @@ export async function pcAllowed(): Promise<boolean> {
   const prof = p.data as { account_mode?: string | null; business_access?: boolean | null } | null;
   // a failed check never takes PC control away from someone who had it a moment ago
   if (p.error && a.error && cache?.uid === uid) return cache.ok;
-  const ok = a.data === true || prof?.account_mode === 'business' || prof?.business_access === true || Boolean((s.data as unknown[] | null)?.length);
+  // 🔒 Dec 12 2026: business_access is the admin's on/off switch (default ON for everyone) — it never makes someone Business
+  const ok = a.data === true || (prof?.account_mode === 'business' && prof?.business_access !== false) || Boolean((s.data as unknown[] | null)?.length);
   cache = { uid, ok, at: Date.now() };
   return ok;
 }

@@ -94,8 +94,9 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
     // Dec 6 2026 21:26 (owner OK): no OPEN SHOP bar — the shop admin has OPEN STORE (shopUrl stays for the admin bar note)
     ...(bizFolder?.children || []),
   ];
-  const business: PcNode | null = bizKids.some((k) => !k.line) ? { key: 'biz', title: bizFolder?.title || 'MY ROSE SHOP', icon: bizFolder?.icon, color: bizFolder?.color || '#ea580c', children: bizKids } : null;
-  const folders = tree.filter((n) => n.children && n.key !== 'pc' && n.key !== 'biz');
+  // 🔒 Dec 12 2026 (owner): Personal / Student see NO business bars (MY ROSE SHOP, MY WEBSITE) — they come by themselves once the admin makes them Business
+  const business: PcNode | null = bizUser && bizKids.some((k) => !k.line) ? { key: 'biz', title: bizFolder?.title || 'MY ROSE SHOP', icon: bizFolder?.icon, color: bizFolder?.color || '#ea580c', children: bizKids } : null;
+  const folders = tree.filter((n) => n.children && n.key !== 'pc' && n.key !== 'biz' && (bizUser || n.key !== 'web'));
 
   // 🔒 Dec 9 2026 16:10 (owner): Business menu — the bars inside a group stay full width where they are; only their words
   // move in, and a line in the group's colour joins them, like the shop admin (1.1, 1.2 …). Personal / Student unchanged.
