@@ -1951,6 +1951,17 @@ export default function App() {
             return;
           }
         }
+        // 🔒 Dec 12 2026: order questions are answered from the real shop data (adminOrderAsk.ts), never guessed
+        const oa = await import('./lib/adminOrderAsk');
+        if (!bt.isBillTalk(text) && oa.isOrderAsk(text)) {
+          const said = await oa.adminOrderAnswer(text).catch(() => null);
+          if (said) {
+            updateMessages((prev) => [...prev,
+              { id: makeId(), role: 'user', text, timestamp: Date.now(), source: 'chat' },
+              { id: makeId(), role: 'assistant', text: said, timestamp: Date.now() + 1, source: 'chat' }]);
+            return;
+          }
+        }
       }
 
       // Check deterministic navigation commands first (works offline/without wasting reply quota)

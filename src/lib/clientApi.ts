@@ -352,6 +352,8 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
         // 🔒 Dec 12 2026 (owner): MY ROSE BD bill talk, step by step (billTool.ts) — admin only
         { const { billConversation } = await import('./billTool'); const said = await billConversation(message).catch(() => null);
           if (said) return ok({ ok: true, text: said, action: null, navigate: null, needsMotivation: false, model: 'bill' }); }
+        { const { adminOrderAnswer } = await import('./adminOrderAsk'); const said = await adminOrderAnswer(message).catch(() => null);
+          if (said) return ok({ ok: true, text: said, action: null, navigate: null, needsMotivation: false, model: 'orders' }); }
         const shopAsk = detectShopAsk(message);
         const storeOpen = shopAsk ? null : detectStoreOpen(message);
         if (storeOpen) {
@@ -903,6 +905,7 @@ export class LocalLiveSocket {
   // Dec 3 2026 (owner list #7): his words of this live turn + whether the model called a PC tool in it
   private turnHeard = '';
   private billNoted = false;
+  private orderNoted = false; // 🔒 Dec 12 2026: one real order report per spoken turn
   // Dec 4 2026 20:46 (owner: "ইমোশনাল … এখনো কিছুই হয় না"): his LIVE talk, so ROSE's heart follows him turn by turn
   private heartLog: Array<{ role: 'user' | 'assistant'; text: string; timestamp: number }> = [];
   private turnSaid = '';
@@ -1626,6 +1629,16 @@ export class LocalLiveSocket {
         this.billNoted = true;
         try { this.session.sendRealtimeInput({ text: '[App note, not his words] He is asking about a MY ROSE BD bill / invoice (admin). Call the make_bill tool — ask every missing fact first, one short question at a time; never open a page.' }); } catch { /* ignore */ }
       }
+      // 🔒 Dec 12 2026: a spoken order question (admin) → read the real order report and hand it to her once per turn
+      if (!this.orderNoted && this.session && !this.closedByClient) {
+        const heard = this.turnHeard;
+        void import('./adminOrderAsk').then(async ({ isOrderAsk, adminOrderAnswer }) => {
+          if (this.orderNoted || !isOrderAsk(heard)) return;
+          this.orderNoted = true;
+          const rep = await adminOrderAnswer(heard).catch(() => null);
+          if (rep && this.session && !this.closedByClient) { try { this.session.sendRealtimeInput({ text: `[App note, not his words] REAL order report from the shop data — say THIS, do not guess: ${rep}` }); } catch { /* ignore */ } }
+        });
+      }
       this.emit({ type: 'input_transcript', text: content.inputTranscription.text });
       diag.heard(content.inputTranscription.text);
     }
@@ -1728,6 +1741,7 @@ export class LocalLiveSocket {
       this.turnGateDone = false;
       this.turnHeard = '';
       this.billNoted = false;
+      this.orderNoted = false;
       this.turnPc = false;
       this.turnPhone = false;
       // Dec 4 2026 17:32 (owner): in the app ROSE opened (YouTube / Instagram / TikTok / Facebook), "… সার্চ করো" that the
@@ -1986,6 +2000,7 @@ export class LocalLiveSocket {
           if (ask) { said = await adsAnswer(ask); kind = 'ad report from Facebook'; }
           if (!said && isLifeAsk(typed) && !pcFirstAsk(typed)) { said = await lifeAnswer(typed); kind = 'map / weather lookup'; }
           if (!said) { const { billConversation } = await import('./billTool'); const b = await billConversation(typed).catch(() => null); if (b) { said = b; kind = 'bill step'; } }
+          if (!said) { const { adminOrderAnswer } = await import('./adminOrderAsk'); const o = await adminOrderAnswer(typed).catch(() => null); if (o) { said = o; kind = 'real order report from the shops'; } }
           if (!said) said = await routePcMessage(typed);
         } catch { said = null; }
         if (!this.session || this.closedByClient) return;
