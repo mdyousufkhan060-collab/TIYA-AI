@@ -223,8 +223,11 @@ export default function App() {
     const mode = profile.account_mode || '';
     // Dec 12 2026 7:10 PM (owner): Business too (from the phone now, Meta's official way later — both kept); no daily cap,
     // instead a calm human pace (about 5–8 s between replies) so it looks like a person, never in a hurry
-    void mode;
-    try { n.run(JSON.stringify({ action: 'replies_allow', on: true, cap: 0, gap: isAdmin ? 450 : 5000 })); } catch { /* older phone app */ }
+    // Dec 12 7:17 PM (owner): Business = automatic at once on every new comment (bizCommentReply.ts, MIRA);
+    // Personal / Student = only when they ask by voice. The two never work the same way.
+    const biz = mode === 'business';
+    try { n.run(JSON.stringify({ action: 'replies_allow', on: true, cap: 0, gap: isAdmin ? 450 : 5000, biz })); } catch { /* older phone app */ }
+    if (biz) void import('./lib/bizCommentReply').then((m) => m.startBizCommentReplies());
   }, [profile, isAdmin]);
 
   // Notifications state
