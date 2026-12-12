@@ -8,7 +8,24 @@
  */
 import type { PhoneAction } from '../utils/phoneActions';
 import { matchProfile, plainName } from './pageRequest';
-import { postAgeMinutes } from './replyRequest';
+import { ageWords, postAgeMinutes, saysNo, saysYes } from './replyRequest';
+
+// 🔒 Dec 12 2026 22:09 (owner: "৩ দিন আগের ভিডিও না থাকলে কবের ভিডিও আছে, কী লেখা আছে বলবে; আমি হ্যাঁ বললে তখন কমেন্ট করবে")
+let offerAt = 0;
+let acceptedAt = 0;
+/** ROSE offered the nearest video and is waiting for his yes */
+export function offerWaiting(): boolean { return Date.now() - offerAt < 5 * 60000; }
+/** his short yes to that offer: true once (the app then opens those comments) */
+export function takeOfferYes(said: string): boolean {
+  if (!offerWaiting()) return false;
+  const t = String(said || '').trim();
+  if (saysNo(t)) { offerAt = 0; return false; }
+  if (t.split(/\s+/).length > 8 || !saysYes(t)) return false;
+  offerAt = 0; acceptedAt = Date.now();
+  return true;
+}
+/** he said yes to the offered video a moment ago: its replies count as asked for */
+export function offerAccepted(): boolean { return Date.now() - acceptedAt < 3 * 60000; }
 
 type Run = (app: string) => Promise<{ success: boolean; messageBn: string }>;
 const OPEN = /^open (latest post comments|post \d+ comments)$/i;
@@ -41,6 +58,7 @@ const NAMES_ACCOUNT = /পেজ|পেইজ|page|আইডি|আইডিত�
 
 export async function prepareCommentJob(action: PhoneAction, said: string, run: Run): Promise<{ action: PhoneAction; stop?: string }> {
   const app = String((action as { app?: string }).app || '').trim();
+  if (action.action === 'open_app' && app === 'open comments here' && offerWaiting()) { takeOfferYes(String(said || '')); return { action }; }
   if (action.action !== 'open_app' || !OPEN.test(app)) return { action };
   const t = String(said || '');
   // 1) the ID or Page he named. 🔒 Dec 12 2026 21:30 (owner: "ইসলাম বলছে বললাম, তবুও ওই পেজে না গিয়ে আইডির পোস্টে
@@ -71,11 +89,21 @@ export async function prepareCommentJob(action: PhoneAction, said: string, run: 
     }
   }
   // 2) "একদিন আগের ভিডিও" → that video, not the newest
+  // his yes to the nearest video ROSE offered: that video's comments (ROSE is still standing at it)
+  if (offerWaiting() && takeOfferYes(t)) return { action: { action: 'open_app', app: 'open comments here' } as PhoneAction };
   const age = /নম্বর|নাম্বার|number|প্রথম|দ্বিতীয়|তৃতীয়/.test(t) ? null : postAgeMinutes(t);
   if (age !== null && age > 0) {
     const r = await run(`find post age ${age}`);
     if (!r.success || !/AGE_(EXACT|CLOSEST)/.test(r.messageBn)) {
       return { action, stop: String(r.messageBn || '').replace(/TRACE<<[\s\S]*?>>TRACE/, '').trim() || 'ওই সময়ের ভিডিওটা খুঁজে পাইনি।' };
+    }
+    const found = r.messageBn.match(/AGE_(EXACT|CLOSEST):\s*([^"\n]*)/) || [];
+    if (found[1] === 'CLOSEST') {
+      // no video of exactly that day: say which one is nearest and what Facebook writes on it, then wait for his yes
+      const [agePart, datePart] = String(found[2] || '').split('|').map((x) => (x || '').trim());
+      const there = datePart ? `${datePart} তারিখের` : agePart ? `${agePart} আগের` : 'কাছাকাছি সময়ের';
+      offerAt = Date.now();
+      return { action, stop: `ঠিক ${ageWords(age, t)} আগের কোনো ভিডিও নেই। সবচেয়ে কাছের ভিডিওটা ${there} (Facebook-এ লেখা আছে "${datePart || agePart}")। আমি এখন ওটার কাছেই আছি। এটাতে রিপ্লাই করবো? WAIT for his answer; do not call any tool now.` };
     }
     return { action: { action: 'open_app', app: 'open comments here' } as PhoneAction };
   }

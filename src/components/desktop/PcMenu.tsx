@@ -9,7 +9,6 @@
  */
 import { openOutside } from '../../lib/openOutside';
 import { userMode } from '../../lib/userMode';
-import { openHowToVideo } from '../../lib/howToVideo';
 import React, { useMemo, useState } from 'react';
 import { UpdateNotice } from '../beta/BetaPages';
 import { RoseNav } from './RoseNav';
@@ -164,7 +163,7 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
           st('privacy_controls', 'PRIVACY CONTROLS', Shield, '#64748b'),
           st('app_update', 'APP UPDATE', RefreshCw, '#059669'),
           // 🔒 Dec 12 2026 21:56 (owner OK, how-to-setup-mockup): HOW TO SET UP — his YouTube how-to, Personal / Student only
-          ...(showBusiness ? [] : [{ key: 'set:how_to_setup', title: 'HOW TO SET UP', icon: ic(PlayCircle), color: '#ff0000', onPick: () => openHowToVideo() } as PcNode]),
+          ...(showBusiness ? [] : [{ key: 'set:how_to_setup', title: 'HOW TO SET UP', icon: ic(PlayCircle), color: '#ff0000', onPick: () => onSettings('how_to_setup') } as PcNode]),
       ],
     ];
     // 🔒 Dec 4 2026 11:01 (owner OK, menu_demo): anyone with a ROSE shop — the admin too — gets the short BUSINESS: the shop

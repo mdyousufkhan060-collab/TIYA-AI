@@ -24,6 +24,8 @@ const VIDEOS: CrudConfig = {
       defaultValue: 'all',
       options: [
         { value: 'all', label: 'EVERYONE (WEBSITE + APP)' },
+        // 🔒 Dec 12 2026 22:09 (owner OK): the HOW TO SET UP page of Personal / Student users
+        { value: 'setup', label: 'PERSONAL + STUDENT (HOW TO SET UP)' },
         { value: 'personal', label: 'PERSONAL USERS' },
         { value: 'student', label: 'STUDENTS' },
         { value: 'business', label: 'BUSINESS USERS' },

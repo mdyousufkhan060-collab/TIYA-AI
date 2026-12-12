@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { prepareCommentJob, replyEndNote } from './lib/commentPrep';
+import { prepareCommentJob, replyEndNote, offerWaiting, takeOfferYes } from './lib/commentPrep';
 import { replyChainNext, isCommentJob, commentJobStart, commentJobEnd, noteOwnOpen, shouldRetryAsMine } from './lib/replyChain';
 import AdminBillAsk from './components/admin/AdminBillAsk';
 import BillViewer from './components/admin/BillViewer';
@@ -73,6 +73,7 @@ import { AppUpdatePage, HelpFeedbackPage, UpdatePopup } from './components/beta/
 import { usePremiumVoice } from './hooks/usePremiumVoice';
 import { TeamChecklist } from './components/settings/TeamChecklist';
 import { SettingsShell } from './components/settings/SettingsShell';
+import { HowToSetupPage } from './components/settings/HowToSetupPage';
 import { ForgotPasswordFlow, usePwResetFlag } from './components/auth/ForgotPasswordFlow';
 import { LoginScreen } from './components/auth/LoginScreen';
 import { AgeCheckScreen } from './components/auth/AgeCheckScreen';
@@ -1603,7 +1604,7 @@ export default function App() {
         if (prep.stop) {
           commentJobEnd();
           updateMessages((prev) => prev.map((m) => (m.id === msgId ? { ...m, actionStatus: 'failed', actionNote: prep.stop } : m)));
-          sendActionFeedback(`Action result: FAILED — ${prep.stop} Say this to him honestly in one short line.`);
+          sendActionFeedback(`Action result: ${/করবো\?/.test(prep.stop) ? 'ASK HIM' : 'FAILED'} — ${prep.stop} Say this to him honestly in one or two short lines.`);
           return;
         }
         action = prep.action;
@@ -1685,6 +1686,21 @@ export default function App() {
     },
     [sendActionFeedback, updateMessages],
   );
+
+  // 🔒 Dec 12 2026 22:09: ROSE offered the nearest video ("এটাতে রিপ্লাই করবো?") and he said yes → its comments are
+  // opened and answered (commentPrep.ts); the AI does not have to remember it
+  const offerSeenRef = useRef('');
+  useEffect(() => {
+    if (!offerWaiting()) return;
+    const lastUser = [...messages].reverse().find((m) => m.role === 'user');
+    if (!lastUser || offerSeenRef.current === lastUser.id || Date.now() - lastUser.timestamp > 60000) return;
+    const t = setTimeout(() => {
+      offerSeenRef.current = lastUser.id;
+      if (!takeOfferYes(lastSaidRef.current || lastUser.text)) return;
+      updateMessages((prev) => [...prev, { id: makeId(), role: 'assistant', text: 'open comments here খোলা হচ্ছে…', timestamp: Date.now(), pendingAction: { action: 'open_app', app: 'open comments here' } as PhoneAction, actionStatus: 'pending' as const } as (typeof prev)[number]]);
+    }, 1500); // his whole short answer first
+    return () => clearTimeout(t);
+  }, [messages, updateMessages]);
 
   // Safe actions (open app, search YouTube/Google/Maps, close tabs) run at once.
   // Calls and messages still wait for the user's Confirm.
@@ -3611,6 +3627,12 @@ export default function App() {
             {activeTab === 'settings' && settingsPage === 'policies' && (
               <SettingsShell title="POLICIES" onBack={() => { setSettingsPage('hub'); setSettingsSubpage(null); }}>
                 <iframe title="ROSE policies" src="/policies.html" className="h-[calc(100dvh-140px)] min-h-[420px] w-full rounded-lg border-0 bg-white" />
+              </SettingsShell>
+            )}
+            {/* 🔒 Dec 12 2026 22:09 (owner OK): HOW TO SET UP — why-watch note + YouTube buttons (Admin › Tutorial videos) */}
+            {activeTab === 'settings' && settingsPage === 'how_to_setup' && (
+              <SettingsShell title="HOW TO SET UP" onBack={() => { setSettingsPage('hub'); setSettingsSubpage(null); }}>
+                <HowToSetupPage mode={profile?.account_mode || ''} />
               </SettingsShell>
             )}
             {activeTab === 'settings' && settingsPage === 'team_list' && (

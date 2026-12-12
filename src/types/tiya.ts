@@ -311,7 +311,8 @@ export type SettingsPageId =
   | 'smart_care'
   | 'scan_learn'
   | 'my_day' | 'reminders' | 'prayer_times' | 'expenses' | 'read_paper' | 'class_routine' | 'quiz_me' | 'study_timer'
-  | 'policies';
+  | 'policies'
+  | 'how_to_setup';
 
 export interface UserProfile {
   id: string;

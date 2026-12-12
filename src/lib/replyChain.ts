@@ -6,6 +6,7 @@
  */
 import type { PhoneAction } from '../utils/phoneActions';
 import { asksCommentReplies } from './replyRequest';
+import { offerAccepted } from './commentPrep';
 
 const OPEN_COMMENTS = /^open (latest post comments|post \d+ comments|comments here)$/i;
 
@@ -14,7 +15,7 @@ export function replyChainNext(action: PhoneAction, ok: boolean, resultText: str
   if (!ok || action.action !== 'open_app') return null;
   const app = String((action as { app?: string }).app || '').trim();
   if (!OPEN_COMMENTS.test(app)) return null;
-  if (!asksCommentReplies(String(lastSaid || ''))) return null;
+  if (!asksCommentReplies(String(lastSaid || '')) && !offerAccepted()) return null;
   // nothing waiting ("রিপ্লাই বাকি (0") → nothing to do
   if (/রিপ্লাই বাকি\s*\(\s*[0০]\b/.test(resultText || '')) return null;
   return { action: 'open_app', app: 'reply all comments' } as PhoneAction;
