@@ -5,6 +5,7 @@
  * straight away (desktop/src-tauri/src/files.rs). Own file; used by pcRoute.ts.
  */
 import { think, pcStep } from './pcAgent';
+import { brainContextNow } from './brain';
 import { lastReply } from './lastReply';
 
 export const FILE_WORDS = /ফাইল|file|ফোল্ডার|folder|সেভ|save|লিখে রাখ|নোট রাখ/i;
@@ -31,7 +32,11 @@ type Out = { ok: boolean; result?: string; needs_yes?: boolean; question?: strin
 /** his words → file steps (one AI call); also used by the phone (phoneFiles.ts) */
 export async function planFileSteps(task: string, where = ''): Promise<{ steps: Array<Record<string, unknown>>; say?: string }> {
   const lr = lastReply();
-  const plan = await think(SYS + where, `REQUEST: ${task}\n${lr ? `ROSE'S LAST REPLY:\n${lr.slice(0, 6000)}` : ''}`, 3000);
+  // 🔒 Dec 12 2026 23:15 (owner: "আমার পুরো হিস্ট্রি, কী কী তথ্য তোমার কাছে আছে, সুন্দর করে লেখো"): for a file about HIM, ROSE's
+  // own notes about him are given too, so the file holds his real story — never a status line
+  const aboutMe = /হিস্ট্রি|history|আমার (সম্পর্কে|তথ্য|ইতিহাস|সব)|কী কী তথ্য|কি কি তথ্য|about me|my info/i.test(task);
+  const notes = aboutMe ? (brainContextNow() || '') : '';
+  const plan = await think(SYS + where, `REQUEST: ${task}\n${notes ? `WHAT ROSE KNOWS ABOUT HIM (write the file from this, neatly, with headings; never write a status line like "কাজ করছে"):\n${notes.slice(0, 8000)}\n` : ''}${lr && !aboutMe ? `ROSE'S LAST REPLY:\n${lr.slice(0, 6000)}` : ''}`, 3000);
   let j: { steps?: Array<Record<string, unknown>>; say?: string } | null = null;
   try { j = JSON.parse(String(plan).match(/\{[\s\S]*\}/)?.[0] || 'null'); } catch { j = null; }
   return { steps: Array.isArray(j?.steps) ? j!.steps!.slice(0, 6) : [], say: j?.say };

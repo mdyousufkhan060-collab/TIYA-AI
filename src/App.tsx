@@ -1018,7 +1018,9 @@ export default function App() {
   useEffect(() => {
     for (let i = messages.length - 1; i >= 0; i--) {
       const m = messages[i];
-      if (m.role === 'assistant' && m.text && m.text.trim().length > 20) { setLastReply(m.text); break; }
+      // 🔒 Dec 12 2026 23:15 (owner PC: "ওয়ার্কশিটে আমার হিস্ট্রি লেখো" → the file got "⚙️ ROSE · পিসিতে কাজ করছে…"): work notices,
+      // phone-step cards and action cards are never "her last answer"
+      if (m.role === 'assistant' && m.text && m.text.trim().length > 20 && !m.pendingAction && !/^\s*⚙️/.test(m.text) && !/খোলা হচ্ছে…?\s*$/.test(m.text)) { setLastReply(m.text); break; }
     }
   }, [messages]);
 
