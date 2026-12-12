@@ -918,6 +918,9 @@ export class LocalLiveSocket {
   // Dec 4 2026 20:46 (owner: "ইমোশনাল … এখনো কিছুই হয় না"): his LIVE talk, so ROSE's heart follows him turn by turn
   private heartLog: Array<{ role: 'user' | 'assistant'; text: string; timestamp: number }> = [];
   private turnSaid = '';
+  // 🔒 Dec 12 2026 20:35 (owner): she SAYS what she is going to do first, then the phone job starts
+  private spokenTotal = 0;
+  private lastSpokeAt = 0;
   // 🔒 Dec 6 2026 01:35 (owner: "একই কথা দুই-তিনবার বলে"): right after ROSE asked a question, an unclear answer made her
   // ask the SAME question again. Such a reply is held until its first words are known; the same question again = dropped.
   private lastReply = { text: '', at: 0 };
@@ -1719,7 +1722,7 @@ export class LocalLiveSocket {
     // Dec 6 2026 (owner: "দেরিতে বলে"): the same-question check never holds her voice more than 0.7 s
     if (this.rep && !this.rep.done && Date.now() - (this.rep.at || 0) > 700) { const rp = this.rep; rp.done = true; const h = rp.held; rp.held = []; h.forEach((f) => vlHold0(f)); }
     if (content?.outputTranscription?.text && !this.turnMuted) { const tx = content.outputTranscription.text; vlHold(() => this.emit({ type: 'output_transcript', text: tx })); }
-    if (content?.outputTranscription?.text) this.turnSaid += content.outputTranscription.text;
+    if (content?.outputTranscription?.text) { this.turnSaid += content.outputTranscription.text; this.spokenTotal += content.outputTranscription.text.length; this.lastSpokeAt = Date.now(); }
     // 🔒 Dec 10 2026 16:25 (owner screen: ROSE said "আমি মিরাকে ডেকে দিচ্ছি" 3 times and nothing came): her OWN words
     // "…কে ডেকে দিচ্ছি" bring the agent on screen too
     for (const part of content?.modelTurn?.parts ?? []) {
@@ -1884,7 +1887,22 @@ export class LocalLiveSocket {
       if (call.name === 'trigger_phone_action' && call.args) {
         const valid = validatePhoneAction(call.args);
         if (valid) {
-          this.emit({ type: 'phone_action', action: valid });
+          // 🔒 Dec 12 2026 20:35 (owner: "আমি বলার সাথে সাথে যেন বলে আচ্ছা ঠিক আছে প্রথম ভিডিওতে রিপ্লাই কমেন্ট করে দিচ্ছি …
+          // প্রত্যেকটা জিনিস যেন বলে এর পরে যায়"): a job that needs no yes starts only after her short "doing it" line
+          // (when she has not said one yet this turn); at most 7 s wait
+          const sayFirst = !requiresConfirmation(valid) && !this.turnSaid.trim();
+          if (!sayFirst) this.emit({ type: 'phone_action', action: valid });
+          else {
+            const from = this.spokenTotal;
+            const t0 = Date.now();
+            const tick = () => {
+              const spoke = this.spokenTotal > from;
+              if ((spoke && Date.now() - this.lastSpokeAt > 1300) || Date.now() - t0 > 7000) this.emit({ type: 'phone_action', action: valid });
+              else window.setTimeout(tick, 200);
+            };
+            window.setTimeout(tick, 400);
+          }
+          const startLine = 'FIRST say ONE short warm Bengali line that you are starting it, naming what (e.g. "আচ্ছা ঠিক আছে, প্রথম ভিডিওর কমেন্টগুলোতে রিপ্লাই দিচ্ছি।"); the phone starts right after your line. ';
           // Dec 4 2026 23:41 (owner: "ঠিক আছে চালায় দিলাম… এক কথা দুইবার বলে"): an instant job (song, app, search) is
           // already running — if she already said her line this turn she stays quiet, else one short line. Calls and
           // messages still wait for his yes as before.
@@ -1892,10 +1910,10 @@ export class LocalLiveSocket {
           // 🔒 Dec 12 2026 (owner phone: "আটটার অ্যালার্ম বন্ধ করে দাও" → she said done, it was not): an alarm job tells the
           // truth only after the phone answers — the "Action result" note comes in a moment
           // Dec 12 7:16 PM (owner): Facebook comment jobs too — she said "করে দিচ্ছি" while the phone said it failed
-          else if (valid.action === 'open_app' && /alarm|comment|reply|friend post|post \d+|video \d+/i.test(valid.app)) this.sendTool(call.id, call.name, { status: 'running', instruction: 'Started on his phone. Do NOT say it is done yet. Say nothing now; in a moment an "Action result" note comes — then say ONLY what it says, in one short line.' });
+          else if (valid.action === 'open_app' && /alarm|comment|reply|friend post|post \d+|video \d+/i.test(valid.app)) this.sendTool(call.id, call.name, { status: 'running', instruction: (sayFirst ? startLine : 'Say nothing now. ') + 'Do NOT say it is done yet; in a while an "Action result" note comes — then say ONLY what it says, in one short line.' });
           else this.sendTool(call.id, call.name, this.turnSaid.trim()
             ? { status: 'done', instruction: 'Done on his phone. You ALREADY told him in this turn — do not say it again. Say nothing now.' }
-            : { status: 'done', instruction: 'Done on his phone. Say ONE very short line (3-5 words), once.' });
+            : { status: 'starting', instruction: startLine + 'Say it once only.' });
         } else {
           this.sendTool(call.id, call.name, { status: 'invalid_action' });
         }
