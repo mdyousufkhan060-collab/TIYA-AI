@@ -14,6 +14,8 @@ const DOC_ACT = /বানাও|বানা|বানিয়ে|তৈরি
 const NOTEPAD = /নোটপ্যাড|notepad|\.txt|টেক্সট ফাইল/i;
 
 export function isDocJob(m: string): boolean {
+  // 🔒 Dec 12 2026 (owner): a MY ROSE BD bill / invoice is ROSE's bill tool (billTool.ts), never a Word document
+  if (/বিল|ইনভয়েস|ইনভয়েজ|invoice|\bbill\b/i.test(m)) return false;
   return DOC_WORDS.test(m) && DOC_ACT.test(m) && !/ইউটিউব|youtube|ফেসবুক|facebook|ওয়েবসাইটে পোস্ট|সেন্ড|পাঠাও|ইমেইল কর|email it/i.test(m);
 }
 
