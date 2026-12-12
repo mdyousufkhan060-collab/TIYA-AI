@@ -74,13 +74,16 @@ export async function buildAlarms(): Promise<Alarm[]> {
 }
 
 /** true when this phone app can ring alarms by itself (ROSE 44+) */
-export const phoneCanRing = () => Boolean(native()?.run) && Boolean((window as unknown as { __roseAlarms?: boolean }).__roseAlarms !== false);
+export const phoneCanRing = () => (window as unknown as { __roseAlarms?: boolean }).__roseAlarms === true;
 
 export async function syncAlarms(): Promise<void> {
   try {
     const n = native();
     if (!n?.run) return;
-    n.run(JSON.stringify({ action: 'alarms_set', items: await buildAlarms() }));
+    const r = n.run(JSON.stringify({ action: 'alarms_set', items: await buildAlarms() }));
+    let okRing = false;
+    try { okRing = Boolean((JSON.parse(String(r)) as { success?: boolean }).success); } catch { okRing = false; }
+    (window as unknown as { __roseAlarms?: boolean }).__roseAlarms = okRing;
   } catch { /* older phone app */ }
 }
 
