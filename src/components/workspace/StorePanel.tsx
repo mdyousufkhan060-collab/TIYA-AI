@@ -87,6 +87,7 @@ type Prod = {
   short_description: string; specs: Record<string, string>; cost_price?: number; on_offer?: boolean; sort?: number; weight_kg?: number | string;
   sku?: string; seo?: Record<string, any>; videos?: string[]; size_kg?: Record<string, string>; option_prices?: Record<string, number>;
   return_days?: number | null; // Dec 12 2026: null = shop rule, 0 = no return (ReturnRule.tsx)
+  return_note?: string | null; // Dec 12 2026: this product's own return text (null = the shop's text)
 };
 type Order = {
   id: string; order_no: number; customer_name: string; phone: string; address: string; area: string;
@@ -3338,6 +3339,7 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
       sku: (edit.sku || '').trim() || autoSku(edit.name), seo,
       videos: (edit.videos || []).filter(Boolean).slice(0, 10), size_kg: edit.size_kg || {}, option_prices: cleanOptionPrices((edit.options || []).filter(Boolean), edit.option_prices),
       return_days: edit.return_days === undefined ? null : edit.return_days, // Dec 12 2026: ReturnRule.tsx
+      return_note: edit.return_note && edit.return_note.trim() ? edit.return_note.trim().slice(0, 4000) : null,
       updated_at: new Date().toISOString(),
     };
     const { error } = edit.id ? await supabase.from('store_products').update(row).eq('id', edit.id) : await supabase.from('store_products').insert({ ...row, sort: prods.length });
@@ -3565,7 +3567,10 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
         {/* Dec 2 2026 (owner OK): size → kg and YouTube videos — own file */}
         {/* 🔒 Dec 12 2026 (owner OK, return-mockup): this product's return rule (ReturnRule.tsx) */}
         <div className={card}>
-          <ProductReturnPick value={edit.return_days} capCls={cap} shopDays={(() => { const d = Number(((store as Store & { policies?: { return_days?: number } }).policies || {}).return_days); return Number.isFinite(d) ? d : 7; })()} onChange={(v) => setEdit({ ...edit, return_days: v })} />
+          <ProductReturnPick value={edit.return_days} note={edit.return_note} capCls={cap} inputCls={input}
+            shopDays={(() => { const d = Number(((store as Store & { policies?: { return_days?: number } }).policies || {}).return_days); return Number.isFinite(d) ? d : 7; })()}
+            shopText={String(((store as Store & { policies?: { return?: string } }).policies || {}).return || '')}
+            onChange={(v) => setEdit({ ...edit, return_days: v })} onNote={(t) => setEdit({ ...edit, return_note: t })} />
         </div>
         <SizeKg options={edit.options || []} label={edit.options_label || ''} value={edit.size_kg || {}} onChange={(v) => setEdit({ ...edit, size_kg: v })} />
         <VideoLinks value={edit.videos || []} onChange={(v) => setEdit({ ...edit, videos: v })} />

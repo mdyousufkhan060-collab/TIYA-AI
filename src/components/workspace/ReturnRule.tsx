@@ -53,19 +53,44 @@ export function DEMO_RETURN(days: number): string {
 const chip = (on: boolean) =>
   `rounded-full border px-3 py-1.5 text-[12px] font-bold transition ${on ? 'border-teal-500 bg-teal-600 text-white' : 'border-white/15 text-slate-300 hover:border-teal-500/60'}`;
 
-/** PRODUCTS › ADD / EDIT: this product follows the shop rule unless changed */
-export const ProductReturnPick: React.FC<{ value: number | null | undefined; shopDays: number; onChange: (v: number | null) => void; capCls: string }> = ({ value, shopDays, onChange, capCls }) => {
+/** typed number of days (1–90) beside the chips — "Other" */
+const DaysBox: React.FC<{ value: number | null; onChange: (d: number) => void }> = ({ value, onChange }) => {
+  const other = value !== null && !RETURN_CHOICES.includes(value);
+  return (
+    <label className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[12px] font-bold ${other ? 'border-teal-500 bg-teal-600/20 text-white' : 'border-white/15 text-slate-300'}`}>
+      <input type="number" min={1} max={90} inputMode="numeric" aria-label="Return days" placeholder="__" className="h-7 w-11 bg-transparent text-center outline-none" value={other ? String(value) : ''}
+        onChange={(e) => { const n = Math.round(Number(e.target.value)); if (n >= 1 && n <= 90) onChange(n); }} />
+      days
+    </label>
+  );
+};
+
+/** PRODUCTS › ADD / EDIT: this product follows the shop rule unless changed; its own return text is optional.
+ *  Dec 12 2026 11:47 (owner): typed days (e.g. 10) + the return text box, filled in already; what the shop writes there shows on this product. */
+export const ProductReturnPick: React.FC<{
+  value: number | null | undefined; note: string | null | undefined; shopDays: number; shopText: string;
+  onChange: (v: number | null) => void; onNote: (t: string | null) => void; capCls: string; inputCls: string;
+}> = ({ value, note, shopDays, shopText, onChange, onNote, capCls, inputCls }) => {
   const cur = value === undefined ? null : value;
+  const eff = cur === null ? shopDays : cur;
+  const ready = cur === null && shopText.trim() ? shopText : DEMO_RETURN(eff);
+  const own = note != null && note.trim() !== '';
   return (
     <div className="space-y-1.5" data-testid="product-return">
       <p className={capCls}>↩ RETURN · ফেরত</p>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap items-center gap-1.5">
         <button type="button" className={chip(cur === null)} onClick={() => onChange(null)}>Shop rule · {returnLabel(shopDays)}</button>
         {RETURN_CHOICES.map((d) => (
           <button key={d} type="button" className={chip(cur === d)} onClick={() => onChange(d)}>{returnLabel(d)}</button>
         ))}
+        <DaysBox value={cur} onChange={onChange} />
       </div>
-      <p className="text-[10.5px] text-slate-400">Most products: leave on Shop rule. Change only when this product is different (food, inner wear → No return).</p>
+      <textarea data-testid="product-return-note" className={inputCls + ' min-h-[130px] text-[12.5px] leading-relaxed'} maxLength={4000}
+        value={own ? (note as string) : ready} onChange={(e) => onNote(e.target.value === ready ? null : e.target.value)} />
+      <div className="flex flex-wrap items-center gap-3 text-[10.5px] text-slate-400">
+        <span>{own ? 'This product shows your own text.' : 'Ready text — edit or replace it; what you write shows on this product.'}</span>
+        {own && <button type="button" className="font-bold underline" onClick={() => onNote(null)}>Use the ready text again</button>}
+      </div>
     </div>
   );
 };
@@ -94,10 +119,11 @@ export const ShopReturnBox: React.FC<{ storeId: string; policies: Pol | null | u
   return (
     <div className={box + ' space-y-2'} data-testid="shop-return">
       <p className="text-[11px] font-bold tracking-wider text-teal-300">↩ RETURN RULE · ALL PRODUCTS</p>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap items-center gap-1.5">
         {RETURN_CHOICES.map((d) => (
           <button key={d} type="button" className={chip(days === d)} onClick={() => pick(d)}>{returnLabel(d)}</button>
         ))}
+        <DaysBox value={days} onChange={pick} />
       </div>
       <p className="text-[10.5px] text-slate-400">Most shops in Bangladesh give 3–7 days; big marketplaces give 14. A product can have its own rule (PRODUCTS → edit → RETURN).</p>
       <p className="pt-1 text-[11px] font-bold tracking-wider text-teal-300">RETURN &amp; REFUND POLICY · ready text, edit freely</p>

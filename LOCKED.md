@@ -1187,3 +1187,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - Storefront store-app.js: retOf/retLine — green line near ORDER buttons, Return row tag + full text, checkout line (shortest window), default return page text from the rule. CSS .retl/.rtag in store.html.
 - SEO: _product_seo.js shipReturn(s, p) — product rule over shop rule (0 = MerchantReturnNotPermitted).
 - ROSE knowledge: src/utils/roseFiles/returnRule.ts.
+- Dec 12 2026 11:47 (owner): typed days box (1–90) on shop + product; product's own return text (store_products.return_note, prefilled, null = shop text) shown in that product's Return row.

@@ -154,7 +154,7 @@ if (liveSlug || ownDomain) {
       var P = prods.map(function (p, i) {
         return { id: i, uuid: p.id, name: p.name, cat: byId[p.category_id] || 'Others', sub: subOf[p.category_id] || '', e: p.emoji || '📦', img: fullImg((p.images || [])[0], 600), imgs: (p.images || []).map(function (u) { return fullImg(u, 900); }),
           price: +p.price, old: +(p.old_price || p.price), rx: p.rx, desc: p.description || '', short: p.short_description || '', long: p.description || '', specs: p.specs || {}, stock: p.stock, optLabel: p.options_label, opts: p.options || [],
-          rating: (4 + ((i * 7) % 10) / 10).toFixed(1), sold: 0, of: !!p.on_offer, kg: +p.weight_kg || 0, sku: p.sku || '', seo: p.seo || {}, vids: p.videos || [], sizeKg: p.size_kg || {}, optPrice: p.option_prices || {}, ret: p.return_days == null ? null : +p.return_days };
+          rating: (4 + ((i * 7) % 10) / 10).toFixed(1), sold: 0, of: !!p.on_offer, kg: +p.weight_kg || 0, sku: p.sku || '', seo: p.seo || {}, vids: p.videos || [], sizeKg: p.size_kg || {}, optPrice: p.option_prices || {}, ret: p.return_days == null ? null : +p.return_days, retNote: p.return_note || '' };
       });
       if (P.some(function (p) { return p.cat === 'Others'; }) && !S.categories.some(function (c) { return c[0] === 'Others'; })) S.categories.push(['Others', '🏷️']);
       start(S, P, r.slug);
@@ -853,7 +853,7 @@ function start(S, P, liveId) {
     // highlights; photos; size (+kg) and quantity; Delivery / Return / Security rows; Description (See more),
     // details, size chart; reviews (write with up to 2 photos, list with photos); same-category and other-category products.
     // Dec 2 2026 17:05 (owner): Delivery / Return / Security open right under the row; opening one closes the other
-    var prow = function (k, ic, head) { var pg = PAGES[k] || ['', '']; return '<div class="pacc" data-k="' + k + '"><button type="button" class="pah" onclick="__rose.acc(this)"><i>' + ic + '</i><span>' + head + '</span><u>⌄</u></button><div class="pab" hidden>' + esc(pg[1]).replace(/\n/g, '<br>') + '</div></div>'; };
+    var prow = function (k, ic, head) { var pg = PAGES[k] || ['', '']; if (k === 'return' && p.retNote) pg = [pg[0], p.retNote]; /* Dec 12 2026: this product's own return text */ return '<div class="pacc" data-k="' + k + '"><button type="button" class="pah" onclick="__rose.acc(this)"><i>' + ic + '</i><span>' + head + '</span><u>⌄</u></button><div class="pab" hidden>' + esc(pg[1]).replace(/\n/g, '<br>') + '</div></div>'; };
     var gl = gallery(p).split('<!--TH-->');
     var wsh = st.wish.indexOf(p.id) >= 0;
     var hi = (/\n/.test(short(p)) ? short(p).split(/\n/) : short(p).split(/\.\s+/)).map(function (x) { return x.replace(/^[•\-\s]+/, '').trim(); }).filter(Boolean);
