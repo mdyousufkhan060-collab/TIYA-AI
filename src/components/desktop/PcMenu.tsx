@@ -9,13 +9,14 @@
  */
 import { openOutside } from '../../lib/openOutside';
 import { userMode } from '../../lib/userMode';
+import { openHowToVideo } from '../../lib/howToVideo';
 import React, { useMemo, useState } from 'react';
 import { UpdateNotice } from '../beta/BetaPages';
 import { RoseNav } from './RoseNav';
 import { PinkMenu } from './PinkMenu';
 import {
   AlarmClock, BarChart3, BookOpen, CalendarClock, CalendarDays, Camera, Moon, Timer, Wallet, Bot, Briefcase, ChevronDown, ChevronRight, ChevronUp, Crown, FileText, FolderOpen, Globe, HelpCircle, Inbox, KeyRound,
-  Heart, LayoutDashboard, LifeBuoy, Megaphone, Menu, MessageCircle, Mic, Monitor, Package, Phone, RefreshCw, Settings, Shield, ShoppingCart, Store, Truck,
+  Heart, LayoutDashboard, LifeBuoy, PlayCircle, Megaphone, Menu, MessageCircle, Mic, Monitor, Package, Phone, RefreshCw, Settings, Shield, ShoppingCart, Store, Truck,
 } from 'lucide-react';
 
 export type PcNode = {
@@ -162,6 +163,8 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
           st('smart_care', 'SMART CARE', Heart, '#db2777'), // Dec 2 2026 21:47 (owner OK on smart-care-demo)
           st('privacy_controls', 'PRIVACY CONTROLS', Shield, '#64748b'),
           st('app_update', 'APP UPDATE', RefreshCw, '#059669'),
+          // 🔒 Dec 12 2026 21:56 (owner OK, how-to-setup-mockup): HOW TO SET UP — his YouTube how-to, Personal / Student only
+          ...(showBusiness ? [] : [{ key: 'set:how_to_setup', title: 'HOW TO SET UP', icon: ic(PlayCircle), color: '#ff0000', onPick: () => openHowToVideo() } as PcNode]),
       ],
     ];
     // 🔒 Dec 4 2026 11:01 (owner OK, menu_demo): anyone with a ROSE shop — the admin too — gets the short BUSINESS: the shop
