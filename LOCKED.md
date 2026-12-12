@@ -1148,3 +1148,8 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - src/lib/shopThumbs.ts: every uploaded shop photo (max ≥ 800 px) also gets name-s.webp (480 px, WebP 0.8); older photos get theirs in the background when the shop admin is opened (60 at a time).
 - Shop pages (store-app.js pic(), api/shop.js first cards) show the small copy; missing → big photo → emoji. Product page/zoom keep the big photo.
 - Big photo aim lowered to 160 KB (quality never below 0.68, 1200 px).
+
+## List pages for Google — pagination (Dec 12 2026, owner SEO "6") — LOCKED
+- Shop ?page=2,3… = 24 products each (home = page 1): own title "– Page n", canonical, rel prev/next, card links to each product (?p=), Previous/Next links; ?page=1 → 301 home; wrong page → 404.
+- Home first cards are real product links; hidden product list for Google is links too. store-sitemap.xml lists the pages.
+- The app opens ALL PRODUCTS for a ?page= address. What visitors see otherwise is unchanged.

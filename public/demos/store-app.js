@@ -1645,6 +1645,8 @@ function start(S, P, liveId) {
   }
   window.addEventListener('hashchange', function () { if (S.live && !/^#\/p\//.test(location.hash)) { document.title = baseTitle; if (mdEl) mdEl.setAttribute('content', baseDesc); var l = document.getElementById('roseLd'); if (l) l.remove(); } });
   // links like shop.myrosebd.com/?p=green-cotton-hoodie open that product (Google and the Facebook catalog use these)
+  // 🔒 Dec 12 2026 (owner: SEO "6"): a list page Google found (?page=2 …) opens the shop's ALL PRODUCTS list
+  (function () { try { var q = new URLSearchParams(location.search); if (q.get('page') && !q.get('p') && (!location.hash || location.hash === '#/')) location.hash = '#/all'; } catch (e) {} })();
   (function () { try { var ps = new URLSearchParams(location.search).get('p'); if (!ps) return; var hit = P.filter(function (x) { return (x.seo && x.seo.slug) === ps || x.uuid === ps; })[0]; if (hit && !/^#\/p\//.test(location.hash)) location.hash = '#/p/' + hit.id; } catch (e) {} })();
   window.route = function () {
     var h = decodeURIComponent((location.hash || '#/').slice(1));

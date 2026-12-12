@@ -1,7 +1,7 @@
 // Every shop page: the same store.html, with the shop's own name, description, photo and products written in
 // before the browser runs anything, so Google (and Facebook / WhatsApp previews) read the real shop.
 import { esc, loadShop, loadShopFull, shopUrl, whichShop } from './_store.js';
-import { findProduct, productHead, productKey } from './_product_seo.js'; // 🔒 Dec 9 2026 (owner): each product its own page for Google
+import { findProduct, productHead, productKey, productUrl } from './_product_seo.js'; // 🔒 Dec 9 2026 (owner): each product its own page for Google
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -100,6 +100,28 @@ export default async function handler(req, res) {
       const prod = pKey ? findProduct(full ? full.prods : [], pKey) : null;
       if (prod) head = productHead(s, prod, url).head;
       if (pKey && !prod && full) notFound = true;
+      // 🔒 Dec 12 2026 (owner: SEO "6" — pagination): a big shop's products are also listed 24 per page at ?page=2, 3 …
+      // (the home is page 1), each page with its own title and canonical and links to the next/previous page, so Google
+      // reaches every product even without the sitemap. The page the visitor sees is the shop's ALL PRODUCTS list.
+      const PER = 24;
+      const allP = full ? full.prods : prods;
+      const pages = Math.max(1, Math.ceil(allP.length / PER));
+      const pageRaw = pKey ? null : new URL(req.url, 'https://x').searchParams.get('page');
+      let page = 1;
+      if (pageRaw != null) { page = /^\d{1,4}$/.test(pageRaw) ? Number(pageRaw) : 0; if ((page < 1 || page > pages) && full) notFound = true; }
+      const pageUrl = (n) => (n <= 1 ? url : `${url}${url.includes('?') ? '&' : '?'}page=${n}`);
+      if (!prod && !notFound) {
+        if (page > 1) {
+          const t2 = `${title.slice(0, 55)} – Page ${page}`;
+          head = head
+            .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(t2)}</title>`)
+            .replace(/<meta property="og:title"[^>]*>/, `<meta property="og:title" content="${esc(t2)}" />`)
+            .replace(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${esc(pageUrl(page))}" />`)
+            .replace(/<meta property="og:url"[^>]*>/, `<meta property="og:url" content="${esc(pageUrl(page))}" />`);
+          head += `\n<link rel="prev" href="${esc(pageUrl(page - 1))}" />`;
+        }
+        if (page < pages) head += `\n<link rel="next" href="${esc(pageUrl(page + 1))}" />`;
+      }
       // 🔒 Dec 12 2026 00:45 (owner: SEO "4" — 301 redirects): ONE address per shop and per product, so Google never
       // splits the ranking. The shop's own name-link (iyabd.myrosebd.com) moves to its own domain (iyabd.com) once that
       // is ready; www.myrosebd.com/shop/<slug> moves to <slug>.myrosebd.com; ?p=<id> moves to the product's name-link.
@@ -112,7 +134,8 @@ export default async function handler(req, res) {
           if (prod) q.set('p', productKey(prod));
           const host = String(w.host || '').replace(/:\d+$/, '');
           const samePlace = host === want.host && (want.pathname === '/' ? /^\/(?:index\.html)?$/.test(path) : path.replace(/\/$/, '') === want.pathname.replace(/\/$/, ''));
-          const keyMoved = prod && pKey !== productKey(prod);
+          const keyMoved = (prod && pKey !== productKey(prod)) || (!prod && q.get('page') === '1');
+          if (q.get('page') === '1') q.delete('page');
           if (host && !/vercel\.app$|^localhost$/.test(host) && (!samePlace || keyMoved)) {
             const qs = q.toString();
             res.statusCode = 301;
@@ -130,9 +153,8 @@ export default async function handler(req, res) {
         .replace(pic ? /<link rel="icon"[^>]*id="shopIcon"[^>]*>/ : /$^/, '') // Dec 6 2026: the shop's own logo in the browser tab, LOCKED
         .replace('</head>', `${head}\n</head>`);
       // what Google reads first; the shop app replaces it as soon as it opens
-      const list = prods
-        .slice(0, 40)
-        .map((p) => `<li><b>${esc(p.name)}</b> · ${tk(p.price)}${Number(p.old_price) > Number(p.price) ? ` <s>${tk(p.old_price)}</s>` : ''}</li>`)
+      const list = (page > 1 && !prod ? allP.slice((page - 1) * PER, page * PER) : allP.slice(0, PER))
+        .map((p) => `<li><a href="${esc(productUrl(url, p))}">${esc(p.name)}</a> · ${tk(p.price)}${Number(p.old_price) > Number(p.price) ? ` <s>${tk(p.old_price)}</s>` : ''}</li>`)
         .join('');
       // looks like a short loading screen with the shop's name; the full text is there for Google and screen readers
       const sr = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap';
@@ -143,12 +165,15 @@ export default async function handler(req, res) {
       if (full) {
         const ui = (u, w) => (!u ? '' : /^https?:\/\//.test(u) ? u : `https://images.unsplash.com/${u}?auto=format&fit=crop&q=70&w=${w}`);
         const ban = (full.r.banners || []).find((b) => b && b.img);
-        const cards = full.prods.slice(0, 8).map((p) => {
+        const onList = page > 1 && !prod;
+        const cards = (onList ? full.prods.slice((page - 1) * PER, page * PER) : full.prods.slice(0, 8)).map((p) => {
           const im = ui((p.images || [])[0], 600);
           const old = Number(p.old_price) > Number(p.price);
-          return `<div class="card" style="text-decoration:none"><div style="aspect-ratio:1;background:#f1f5f9;overflow:hidden">${im ? `<img src="${esc(small(im))}" alt="${esc(p.name)}" decoding="async" style="width:100%;height:100%;object-fit:cover"${small(im) !== im ? ` onerror="this.onerror=null;this.src='${esc(im)}'"` : ''}>` : ''}</div><div style="padding:8px 10px 12px"><div style="font-weight:700;font-size:14px;line-height:1.25;color:#0f172a;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${esc(p.name)}</div><div style="margin-top:4px;font-weight:800;color:${esc(full.r.color || '#16a34a')}">${tk(p.price)}${old ? ` <s style="color:#64748b;font-weight:500;font-size:12px">${tk(p.old_price)}</s>` : ''}</div></div></div>`;
+          return `<a class="card" href="${esc(productUrl(url, p))}" style="text-decoration:none;color:inherit;display:block"><div style="aspect-ratio:1;background:#f1f5f9;overflow:hidden">${im ? `<img src="${esc(small(im))}" alt="${esc(p.name)}" decoding="async" style="width:100%;height:100%;object-fit:cover"${small(im) !== im ? ` onerror="this.onerror=null;this.src='${esc(im)}'"` : ''}>` : ''}</div><div style="padding:8px 10px 12px"><div style="font-weight:700;font-size:14px;line-height:1.25;color:#0f172a;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${esc(p.name)}</div><div style="margin-top:4px;font-weight:800;color:${esc(full.r.color || '#16a34a')}">${tk(p.price)}${old ? ` <s style="color:#64748b;font-weight:500;font-size:12px">${tk(p.old_price)}</s>` : ''}</div></div></a>`;
         }).join('');
-        quick = `<div id="ssrQuick">${ban ? `<div class="slider picsl" style="margin-bottom:12px;height:auto;aspect-ratio:16/9;max-height:420px"><img src="${esc(ui(ban.img, 1600))}" alt="${esc(name)}" fetchpriority="high" style="width:100%;height:100%;object-fit:cover;display:block"></div>` : `<section class="panel" style="text-align:center;padding:22px 18px">${pic ? `<img src="${esc(pic)}" alt="" style="width:56px;height:56px;object-fit:contain;border-radius:12px">` : ''}<h1 style="margin:6px 0 0;font-size:22px">${esc(name)}</h1></section>`}${cards ? `<div class="grid" style="margin-top:12px">${cards}</div>` : ''}<div style="${sr}"><h1>${esc(name)}</h1><p>${esc(desc)}</p>${list ? `<ul>${list}</ul>` : ''}</div></div>`;
+        // list pages: Previous / Next links (the shop app shows its own list right after)
+        const pager = pages > 1 && !prod ? `<nav aria-label="Pages" style="display:flex;justify-content:center;gap:14px;margin:14px 0;font-weight:700;font-size:14px">${page > 1 ? `<a href="${esc(pageUrl(page - 1))}" rel="prev">← ${page - 1 === 1 ? 'Home' : 'Page ' + (page - 1)}</a>` : ''}<span>Page ${page} / ${pages}</span>${page < pages ? `<a href="${esc(pageUrl(page + 1))}" rel="next">Page ${page + 1} →</a>` : ''}</nav>` : '';
+        quick = `<div id="ssrQuick">${ban ? `<div class="slider picsl" style="margin-bottom:12px;height:auto;aspect-ratio:16/9;max-height:420px"><img src="${esc(ui(ban.img, 1600))}" alt="${esc(name)}" fetchpriority="high" style="width:100%;height:100%;object-fit:cover;display:block"></div>` : `<section class="panel" style="text-align:center;padding:22px 18px">${pic ? `<img src="${esc(pic)}" alt="" style="width:56px;height:56px;object-fit:contain;border-radius:12px">` : ''}<h1 style="margin:6px 0 0;font-size:22px">${esc(name)}</h1></section>`}${cards ? `<div class="grid" style="margin-top:12px">${cards}</div>` : ''}${onList ? pager : ''}<div style="${sr}">${onList ? '' : pager}<h1>${esc(name)}</h1><p>${esc(desc)}</p>${list ? `<ul>${list}</ul>` : ''}</div></div>`;
       }
       html = html.replace('<div class="wrap" id="view"></div>', () => `<div class="wrap" id="view">${quick}</div>`);
       // Dec 6 2026: the cached copy is served at once and refreshed in the background (a change shows within ~30 s)

@@ -20,10 +20,15 @@ export default async function handler(req, res) {
     const ims = (p.images || []).filter((u) => /^https?:\/\//.test(u)).slice(0, 5);
     return `  <url><loc>${esc(productUrl(shopUrl(s), p))}</loc>${day(p.updated_at)}<changefreq>weekly</changefreq><priority>0.8</priority>${ims.map((u) => `<image:image><image:loc>${esc(u)}</image:loc></image:image>`).join('')}</url>`;
   }).join('\n');
+  // 🔒 Dec 12 2026 (owner: SEO "6"): the shop's list pages (24 products each; the home is page 1)
+  const base = shopUrl(s);
+  const nPages = Math.ceil((full ? full.prods.length : 0) / 24);
+  const pageLocs = Array.from({ length: Math.max(0, Math.min(nPages, 200) - 1) }, (_, i) => `  <url><loc>${esc(`${base}${base.includes('?') ? '&' : '?'}page=${i + 2}`)}</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>`).join('\n');
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url><loc>${esc(shopUrl(s))}</loc>${last ? `<lastmod>${new Date(last).toISOString().slice(0, 10)}</lastmod>` : ''}<changefreq>daily</changefreq><priority>1.0</priority>${pics.map((u) => `<image:image><image:loc>${esc(u)}</image:loc></image:image>`).join('')}</url>
 ${items}
+${pageLocs}
 </urlset>`;
   res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=86400');
   res.statusCode = 200;
