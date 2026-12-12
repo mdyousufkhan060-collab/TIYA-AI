@@ -697,6 +697,7 @@ export default function App() {
         return;
       }
       setFastBroken(true);
+      void import('./lib/voiceTrace').then((m) => m.vtrace('fast_failed_to_step_voice')); // 🔒 Dec 12 2026
       window.dispatchEvent(new Event('rose-fast-voice-failed'));
     },
   });

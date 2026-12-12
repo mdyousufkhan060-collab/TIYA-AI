@@ -1907,6 +1907,7 @@ export function usePremiumVoice(opts: Options) {
     if (activeRef.current) return;
     setErrorText('');
     warmBrainFiles(); // Dec 1: wake the knowledge server now, so the first answer is not slow
+    void import('../lib/voiceTrace').then((m) => m.vtrace('step_voice_started', 'ROSE PREMIUM step voice (slow path)')); // 🔒 Dec 12 2026
     activeRef.current = true;
     talkRef.current += 1;
     const talk = talkRef.current;

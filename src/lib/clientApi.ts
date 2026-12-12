@@ -39,6 +39,7 @@ import {
 } from './geminiRest';
 import { offlineAnswer } from './offlineAi';
 import { diag } from './voiceDiag';
+import { vtrace } from './voiceTrace';
 import { buildVoiceLearnTool, runVoiceLearn, voiceCheck, voiceIsMe } from './voicePrint';
 import { classifyGeminiError } from '../utils/errorClassifier';
 import { parsePostCheck, POST_CHECK_PROMPT } from './postCheck';
@@ -893,6 +894,7 @@ export class LocalLiveSocket {
     } catch {
       // ignore
     }
+    vtrace('live_lost_to_standard', `attempt ${this.liveAttempt}`);
     this.turnMode = true;
     this.turnChunks = [];
     this.turnSpeech = false;
@@ -1078,6 +1080,8 @@ export class LocalLiveSocket {
 
   private emit(payload: Record<string, unknown>) {
     try { if (payload.type === 'error') diag.error(`${payload.label || ''} ${payload.detail || ''}`); else if (payload.type === 'ready') diag.model(String(payload.model || '')); else if (payload.type === 'turn_complete') diag.reply(); } catch { /* ignore */ }
+    // 🔒 Dec 12 2026 22:27: which voice it became and why (voiceTrace.ts)
+    try { if (payload.type === 'error') vtrace('error', `${payload.label || ''} ${payload.detail || ''}`); else if (payload.type === 'ready') vtrace('ready', String(payload.model || '')); } catch { /* ignore */ }
     if (this.readyState !== 1) return;
     try {
       this.onmessage?.(new MessageEvent('message', { data: JSON.stringify(payload) }));

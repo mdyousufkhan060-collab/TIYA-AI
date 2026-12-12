@@ -1,5 +1,6 @@
 import { voiceNow } from '../lib/agentTalk';
 import { isVoiceMuted } from '../lib/voiceMute';
+import { vtrace } from '../lib/voiceTrace';
 import { CaptionPacer } from '../lib/captionPacer';
 import { ECHO_ALL, noteEcho } from '../lib/echoAll';
 import { startMicTap, type MicTap } from '../lib/micTap';
@@ -116,6 +117,7 @@ export function useTiyaLiveVoice({
   const currentAssistantTurnRef = useRef<string>('');
   const hasStartedUserBubbleRef = useRef<boolean>(false);
   const hasStartedAssistantBubbleRef = useRef<boolean>(false);
+  const heardAtRef = useRef(0);
   // 🔒 Dec 12 2026 21:27: chat cleared → his next words start a new bubble (the old one is gone)
   useEffect(() => {
     const on = () => { hasStartedUserBubbleRef.current = false; hasStartedAssistantBubbleRef.current = false; currentUserTurnRef.current = ''; currentAssistantTurnRef.current = ''; };
@@ -531,6 +533,7 @@ export function useTiyaLiveVoice({
         } else if (msg.type === 'input_transcript' && msg.text && isVoiceMuted()) {
           // muted: words already on the way are dropped too (Dec 12 2026)
         } else if (msg.type === 'input_transcript' && msg.text) {
+          heardAtRef.current = Date.now(); // 🔒 Dec 12 2026: his last word (voiceTrace.ts)
           pacerRef.current?.flush();
           hasStartedAssistantBubbleRef.current = false;
           currentAssistantTurnRef.current = '';
@@ -586,6 +589,7 @@ export function useTiyaLiveVoice({
           }
           pacerRef.current.add(msg.text);
         } else if (msg.type === 'audio' && msg.data) {
+          if (heardAtRef.current) { vtrace('turn', undefined, Date.now() - heardAtRef.current); heardAtRef.current = 0; }
           // LOCKED (owner, Nov 30): REPLY STYLE "শুধু লেখা" — her words still come in the chat, her voice is not played
           if (getReplyMode() !== 'text') {
             setVoiceState('speaking');
