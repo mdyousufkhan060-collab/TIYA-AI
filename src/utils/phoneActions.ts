@@ -299,12 +299,40 @@ export function getConfirmationPromptText(action: PhoneAction): string {
   }
 }
 
+/** "18:00", "6:00 PM", "৬টা সন্ধ্যা", "সাড়ে ৭টা সকাল" → "HH:MM" (24 h), or null */
+export function alarmTime(raw: string): string | null {
+  const t = raw.replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d))).toLowerCase();
+  const m = t.match(/(\d{1,2})(?:\s*[:.]\s*(\d{2}))?/);
+  if (!m) return null;
+  let h = Number(m[1]); let mi = m[2] ? Number(m[2]) : 0;
+  if (/সাড়ে|সাড়ে/.test(t) && !m[2]) mi = 30;
+  if (/পৌনে/.test(t) && !m[2]) { h -= 1; mi = 45; }
+  if (/সোয়া|সওয়া/.test(t) && !m[2]) mi = 15;
+  const pm = /\bpm\b|বিকাল|বিকেল|সন্ধ্যা|সন্ধা|রাত/.test(t) || (/দুপুর/.test(t) && h < 12 && h !== 12 && h <= 4);
+  const am = /\bam\b|সকাল|ভোর/.test(t);
+  if (pm && h < 12 && !(/রাত/.test(t) && h <= 3)) h += 12;
+  if (am && h === 12) h = 0;
+  if (h > 23 || mi > 59 || h < 0) return null;
+  return `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}`;
+}
+
 export function validatePhoneAction(raw: unknown): PhoneAction | null {
   if (!raw || typeof raw !== 'object') return null;
   const obj = raw as Record<string, unknown>;
   const actionType = obj.action;
   if (typeof actionType !== 'string') return null;
 
+  // 🔒 Dec 12 2026 (owner phone: "সন্ধ্যা ছয়টায় একটা এলার্ম সেট করে দাও" → she said "দিচ্ছি", then "ঠিক বুঝিনি" and no alarm):
+  // the model asked for an alarm action the app did not know. Alarms now map to the phone app's own alarm (RosePhoneExtras).
+  if (/^(set_alarm|alarm|set alarm|cancel_alarm|stop_alarm|show_alarms)$/i.test(actionType.trim())) {
+    const kind = actionType.toLowerCase().replace(' ', '_');
+    if (kind === 'stop_alarm') return { action: 'open_app', app: 'stop alarm' };
+    if (kind === 'show_alarms') return { action: 'open_app', app: 'show alarms' };
+    const hm = alarmTime(String(obj.time || obj.text || obj.app || obj.query || ''));
+    if (!hm) return null;
+    const label = kind === 'cancel_alarm' ? '' : String(obj.text || '').replace(/\d{1,2}[:.]\d{2}|\b(am|pm)\b/gi, '').trim().slice(0, 40);
+    return { action: 'open_app', app: `${kind === 'cancel_alarm' ? 'cancel' : 'set'} alarm ${hm}${label ? ` ${label}` : ''}` };
+  }
   switch (actionType) {
     case 'open_app':
       if (typeof obj.app === 'string' && /^(camera|ক্যামেরা|ক্যামেরা)$/i.test(obj.app.trim())) {

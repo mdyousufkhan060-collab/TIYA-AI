@@ -96,14 +96,18 @@ function buildPhoneActionTool(nonBlocking: boolean): Record<string, unknown> {
   return {
     name: 'trigger_phone_action',
     description:
-      'Requests a structured phone action (open_app, call, whatsapp_call, whatsapp_message, messenger_message, messenger_call, web_search). Always call this when the user wants to open an app, call someone, send a WhatsApp/Messenger message, or search / play something on Google, YouTube, YouTube Music, Facebook videos, Google Maps, directions, flights or hotels (web_search with site + query), or close what ROSE opened and come back (close_opened). Business owners: send open parcels to couriers (courier_dispatch, put the plan in text) or e-mail the parcel list (parcels_email). Turn the ROSE camera on or off so ROSE can see the user (camera_on / camera_off) whenever the user asks to open, start, close or stop the camera.',
+      'Requests a structured phone action (open_app, call, whatsapp_call, whatsapp_message, messenger_message, messenger_call, web_search). Always call this when the user wants to open an app, call someone, send a WhatsApp/Messenger message, or search / play something on Google, YouTube, YouTube Music, Facebook videos, Google Maps, directions, flights or hotels (web_search with site + query), or close what ROSE opened and come back (close_opened). Business owners: send open parcels to couriers (courier_dispatch, put the plan in text) or e-mail the parcel list (parcels_email). Turn the ROSE camera on or off so ROSE can see the user (camera_on / camera_off) whenever the user asks to open, start, close or stop the camera. ALARM on the phone ("সন্ধ্যা ৬টায় অ্যালার্ম দাও"): set_alarm with time (24-hour HH:MM; সকাল ৫টা = 05:00, দুপুর ২টা = 14:00, বিকেল ৪টা = 16:00, সন্ধ্যা ৬টা = 18:00, রাত ১০টা = 22:00) and an optional short label in text; cancel_alarm with time; stop_alarm (a ringing alarm); show_alarms.',
     ...(nonBlocking ? { behavior: 'NON_BLOCKING' } : {}),
     parameters: {
       type: 'OBJECT',
       properties: {
         action: {
           type: 'STRING',
-          description: 'One of: open_app, call, whatsapp_call, whatsapp_video_call, whatsapp_message, messenger_message, messenger_call, web_search, close_opened (come back to ROSE), go_home (phone home screen), end_call (end the running WhatsApp/Messenger call), courier_dispatch, parcels_email, camera_on, camera_off',
+          description: 'One of: open_app, call, whatsapp_call, whatsapp_video_call, whatsapp_message, messenger_message, messenger_call, web_search, close_opened (come back to ROSE), go_home (phone home screen), end_call (end the running WhatsApp/Messenger call), courier_dispatch, parcels_email, camera_on, camera_off, set_alarm, cancel_alarm, stop_alarm, show_alarms',
+        },
+        time: {
+          type: 'STRING',
+          description: 'For set_alarm / cancel_alarm: the time, 24-hour HH:MM (সন্ধ্যা ৬টা = 18:00)',
         },
         site: { type: 'STRING', description: 'For web_search (if he is inside YouTube / Instagram / TikTok / Facebook that ROSE opened and says "এখানে … সার্চ করো", use THAT app): google, youtube, music, facebook, instagram, tiktok, maps, directions, flights, hotels, images, news, wikipedia, store (open the store sign-up with a design: query = foodbazaar, fashionhub, sotadari, shopshotoi, homenest, medicare or printpack) or demo (show that demo store)' },
         query: { type: 'STRING', description: 'For web_search: what to search or play' },
