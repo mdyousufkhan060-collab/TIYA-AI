@@ -55,6 +55,7 @@ export function adminGroups(b: { pay: number; yearly: number; reports: number; h
     { k: 'team', t: 'Team & send', ic: '🤝', c: '#9b86e8', items: [
       { v: 'team_activity', ic: '📋', t: 'Team activity', s: 'who did what' },
       { v: 'team_ideas', ic: '💡', t: 'Team ideas', s: 'app updates too' },
+      { v: 'study_brain', ic: '🧠', t: 'Study brain', s: 'what ROSE learned · check' }, // 🔒 Dec 12 2026: AdminStudyBrain.tsx
       { v: 'team_list', ic: '✅', t: 'Imtiaz list', s: 'PC & app' },
       { v: 'notify_all', ic: '📣', t: 'Notify all', s: 'to every user' },
       { v: 'admin_sms', ic: '✉️', t: 'Admin SMS', s: 'my own SMS' },

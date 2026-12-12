@@ -1,5 +1,6 @@
 import { AccountCard } from '../ui/AccountCard';
 import AdminBills from './AdminBills';
+import AdminStudyBrain from './AdminStudyBrain';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useBackHandler } from '../../lib/backStack';
 import {
@@ -93,6 +94,7 @@ type AdminView =
   | 'gifts'
   | 'app_yearly'
   | 'bills'
+  | 'study_brain'
   | 'beta'
   | 'ext_sites'
   | 'ext_code'
@@ -792,6 +794,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
               deletions: '1.5 Delete Requests',
               site_visitors: '7.2 Site Visitors · All',
               team_ideas: '10.2 Team Ideas',
+              study_brain: 'Study Brain',
               ai_health: '13.1 AI Health',
               beta: '12.1 Beta & Update',
               dev_profile: '1.4 Developers',
@@ -955,6 +958,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         {view === 'beta' && <AdminBeta />}
         {view === 'app_yearly' && <AdminAppYearly mode="yearly" onPendingChange={setYearlyPending} />}
         {view === 'bills' && <AdminBills />}
+        {view === 'study_brain' && <AdminStudyBrain />}
         {view === 'lifetime_gifts' && <AdminAppYearly mode="gifts" />}
         {view === 'ext_sites' && <AdminExtSites mode="sites" />}
         {view === 'ext_code' && <AdminExtSites mode="code" />}
