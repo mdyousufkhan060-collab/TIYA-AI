@@ -2779,6 +2779,13 @@ export default function App() {
     window.addEventListener('rose-page-back-to-menu', on);
     return () => window.removeEventListener('rose-page-back-to-menu', on);
   }, []);
+  // any page → menu change while the PC shows that page is a Back (pages call their own onBack → 'hub')
+  const pcWasPage = useRef<{ desk: string; page: string }>({ desk: '', page: '' });
+  useEffect(() => {
+    const was = pcWasPage.current;
+    pcWasPage.current = { desk: desktopTab, page: activeTab === 'settings' ? settingsPage : activeTab };
+    if (desktopMode && desktopTab === 'app' && was.desk === 'app' && was.page && was.page !== 'hub' && activeTab === 'settings' && settingsPage === 'hub') pcBackHome.current = true;
+  }, [desktopMode, desktopTab, activeTab, settingsPage]);
   useEffect(() => {
     if (!desktopMode || desktopTab !== 'app' || showAdminScreen || showMotivationScreen) return;
     if (pcBackHome.current && activeTab === 'settings' && settingsPage === 'hub') { pcBackHome.current = false; deskBack(); return; }
