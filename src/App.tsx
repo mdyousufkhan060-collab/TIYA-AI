@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { prepareCommentJob, replyEndNote, offerWaiting, takeOfferYes } from './lib/commentPrep';
-import { replyChainNext, isCommentJob, commentJobStart, commentJobEnd, noteOwnOpen, shouldRetryAsMine } from './lib/replyChain';
+import { replyChainNext, isCommentJob, commentJobStart, commentJobEnd, noteOwnOpen, shouldRetryAsMine, openFirstIfNeeded, autoCommentAction, lastCommentJobAt } from './lib/replyChain';
+import { asksCommentReplies } from './lib/replyRequest';
 import AdminBillAsk from './components/admin/AdminBillAsk';
 import BillViewer from './components/admin/BillViewer';
 import { spokenName } from './utils/spokenName';
@@ -1587,9 +1588,12 @@ export default function App() {
         }
       }
       // 🔒 Dec 12 2026 20:19: one comment job at a time (replyChain.ts)
+      // 🔒 Dec 12 2026 22:50: a lone "reply all" with no comments open → open them first (the reply follows by itself)
+      action = openFirstIfNeeded(action, lastSaidRef.current || '');
       const commentJob = isCommentJob(action);
       if (commentJob && !commentJobStart(action)) {
         updateMessages((prev) => prev.filter((m) => m.id !== msgId));
+        sendActionFeedback('Action result: ALREADY RUNNING — the same comment job started a few seconds ago. Do not call it again; wait for its result.');
         return;
       }
       // 🔒 Dec 12 2026 21:21: the ID / Page he named and "একদিন আগের ভিডিও" are done first (commentPrep.ts)
@@ -1687,6 +1691,24 @@ export default function App() {
     },
     [sendActionFeedback, updateMessages],
   );
+
+  // 🔒 Dec 12 2026 22:50 (owner screenshot: "রিপ্লাই করে দিচ্ছি" said three times, nothing happened — the AI only TALKED):
+  // when he asks for comment replies in his own words and no comment job starts within 6 s, the app starts it itself
+  const autoReplySeenRef = useRef('');
+  useEffect(() => {
+    const lastUser = [...messages].reverse().find((m) => m.role === 'user');
+    if (!lastUser || autoReplySeenRef.current === lastUser.id || Date.now() - lastUser.timestamp > 60000) return;
+    const t = setTimeout(() => {
+      if (autoReplySeenRef.current === lastUser.id) return;
+      const said = lastSaidRef.current || lastUser.text;
+      if (premiumVoiceModeRef.current && !fastVoice) return; // ROSE PREMIUM step voice runs its own reply steps
+      if (!asksCommentReplies(said) || lastCommentJobAt() >= lastUser.timestamp) return;
+      autoReplySeenRef.current = lastUser.id;
+      const a = autoCommentAction(said);
+      updateMessages((prev) => [...prev, { id: makeId(), role: 'assistant', text: `${(a as { app?: string }).app} খোলা হচ্ছে…`, timestamp: Date.now(), pendingAction: a, actionStatus: 'pending' as const } as (typeof prev)[number]]);
+    }, 6000);
+    return () => clearTimeout(t);
+  }, [messages, updateMessages]);
 
   // 🔒 Dec 12 2026 22:09: ROSE offered the nearest video ("এটাতে রিপ্লাই করবো?") and he said yes → its comments are
   // opened and answered (commentPrep.ts); the AI does not have to remember it

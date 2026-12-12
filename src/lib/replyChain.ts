@@ -5,7 +5,7 @@
  * it no longer waits for the AI to remember the second step. Own file; App.tsx only calls it.
  */
 import type { PhoneAction } from '../utils/phoneActions';
-import { asksCommentReplies } from './replyRequest';
+import { asksCommentReplies, postNumber } from './replyRequest';
 import { offerAccepted } from './commentPrep';
 
 const OPEN_COMMENTS = /^open (latest post comments|post \d+ comments|comments here)$/i;
@@ -27,17 +27,39 @@ export function replyChainNext(action: PhoneAction, ok: boolean, resultText: str
  */
 const COMMENT_JOB = /^(open (latest post comments|post \d+ comments|comments here|first video comments)|reply (to )?all comments)$/i;
 let busyUntil = 0;
+let startedAt = 0;
+let lastJobAt = 0;
 export function isCommentJob(action: PhoneAction): boolean {
   return action.action === 'open_app' && COMMENT_JOB.test(String((action as { app?: string }).app || '').trim());
 }
-/** true = it may start now (and is marked running); false = another comment job is still running */
+/** when the last comment job started (the app starts one itself if the AI did not) */
+export function lastCommentJobAt(): number { return lastJobAt; }
+/**
+ * true = it may start now. 🔒 Dec 12 2026 22:50 (owner: "বলছে কাজ করছে, কিছুই হচ্ছে না"): only a DOUBLE call within 20 s is
+ * dropped now; a long-running or stuck old job never blocks a new request of his any more.
+ */
 export function commentJobStart(action: PhoneAction): boolean {
-  if (Date.now() < busyUntil) return false;
+  if (Date.now() < busyUntil && Date.now() - startedAt < 20000) return false;
+  startedAt = Date.now(); lastJobAt = startedAt;
   busyUntil = Date.now() + (/reply/i.test(String((action as { app?: string }).app || '')) ? 15 * 60000 : 100000);
   return true;
 }
 export function commentJobEnd(): void { busyUntil = 0; }
 
+/**
+ * 🔒 Dec 12 2026 22:50 (trace: "reply all comments" was called alone with no comment list open, so nothing happened):
+ * "reply all" with no comments opened in the last 3 minutes becomes "open the comments" first (the reply follows by itself).
+ */
+export function openFirstIfNeeded(action: PhoneAction, said: string): PhoneAction {
+  const app = String((action as { app?: string }).app || '').trim();
+  if (action.action !== 'open_app' || !/^reply (to )?all comments$/i.test(app) || Date.now() - ownOpenAt < 3 * 60000) return action;
+  return autoCommentAction(said);
+}
+/** the first step for a reply job he asked for in his own words */
+export function autoCommentAction(said: string): PhoneAction {
+  const n = postNumber(String(said || ''));
+  return { action: 'open_app', app: n && n > 1 ? `open post ${n} comments` : 'open latest post comments' } as PhoneAction;
+}
 /**
  * 🔒 Dec 12 2026 20:49 (owner: page replies worked, on his ID "reply all" stopped at once): the phone kept the Page's name
  * as "him" and called his own ID post "someone else's". When ROSE herself opened this post from HIS profile a moment
