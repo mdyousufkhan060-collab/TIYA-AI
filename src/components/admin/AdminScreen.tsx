@@ -1,5 +1,6 @@
 import { AccountCard } from '../ui/AccountCard';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useBackHandler } from '../../lib/backStack';
 import {
   Bell,
   ChevronLeft,
@@ -133,6 +134,8 @@ interface AdminScreenProps {
   heading?: string;
   /** Dec 2 2026 (owner OK): just the admin bar list, placed inside Settings › ADMIN (no header, no Gmail card) */
   barsOnly?: boolean;
+  /** Dec 12 2026: Back went to an earlier admin page → the parent follows (left menu light, PC / phone) */
+  onViewBack?: (view: string) => void;
 }
 
 export const AdminScreen: React.FC<AdminScreenProps> = ({
@@ -150,9 +153,21 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
   onlyTestIds,
   heading,
   barsOnly = false,
+  onViewBack,
 }) => {
   const aiHealthBadge = useAiHealthBadge(); // Dec 1: "ALL OK" / "CHECK" next to 29 AI HEALTH
   const [view, setView] = useState<AdminView>((controlledView as AdminView) || 'hub');
+  // 🔒 Dec 12 2026 (owner): each admin page remembers the admin page it was opened from (Back + phone back). LOCKED.
+  const vHist = useRef<string[]>([]);
+  const prevV = useRef<string>(view);
+  const backing = useRef(false);
+  useEffect(() => {
+    const was = prevV.current;
+    prevV.current = view;
+    if (view === 'hub') { vHist.current = []; backing.current = false; return; }
+    if (backing.current) { backing.current = false; return; }
+    if (was && was !== 'hub' && was !== view && view !== 'user_detail') vHist.current = [...vHist.current.filter((x) => x !== view), was].slice(-20);
+  }, [view]);
   const [light, flipLight] = usePanelLight();
   const [pendingPayments, setPendingPayments] = useState(0);
   const [yearlyPending, setYearlyPending] = useState(0);
@@ -721,14 +736,25 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
   ) : null;
 
   const handleHeaderBack = () => {
+    // 🔒 Dec 12 2026 (owner: Back on 2.1 ALL STORES left the admin) — Back goes to the admin page you came from first
+    const h = vHist.current;
     if (view === 'user_detail') {
       setView('users');
+    } else if (view !== 'hub' && h.length) {
+      const to = h[h.length - 1];
+      vHist.current = h.slice(0, -1);
+      backing.current = true;
+      setView(to as AdminView);
+      onViewBack?.(to);
     } else if (view !== 'hub') {
       setView('hub');
     } else {
       onBackToHome();
     }
   };
+
+  // 🔒 Dec 12 2026: the phone / browser back button = this page's Back (lib/backStack.ts)
+  useBackHandler(!navOnly && !barsOnly && view !== 'hub', handleHeaderBack, 5);
 
   // Dec 6 2026 (owner's admin check): the page title shows the SAME number as its bar (01 … 07, 2.3 …) — the old fixed
   // titles still had the numbers from before the Dec 4 menu (e.g. "3.1 Income" on bar 1.1, two "7.1" pages)

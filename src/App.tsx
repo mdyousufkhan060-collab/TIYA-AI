@@ -421,6 +421,7 @@ export default function App() {
     if (cur.tab === 'settings' && cur.page !== 'hub') {
       setSettingsPage('hub');
       setSettingsSubpage(null);
+      window.dispatchEvent(new Event('rose-page-back-to-menu')); // Dec 12 2026: PC goes back to its home, not 01 ABOUT
       return;
     }
     const prev = navHistoryRef.current.pop();
@@ -2708,6 +2709,28 @@ export default function App() {
   }, 0);
   // LOCKED (owner, Nov 30 — approved demos Nav-A / Nav-B): which left-menu section is open on PC (its own bars only)
   const [pcSection, setPcSection] = useState<DesktopNav>('settings');
+  // 🔒 Dec 12 2026 (owner: PC pages had no Back): the PC remembers where each page was opened from; ‹ BACK on the PC,
+  // WRITER and TEAM pages (and the phone/browser back) returns there — the office home if nothing came before. LOCKED.
+  const deskHist = useRef<Array<{ t: DesktopTab; s: DesktopNav }>>([]);
+  const deskPrev = useRef<{ t: DesktopTab; s: DesktopNav } | null>(null);
+  const deskBacking = useRef(false);
+  useEffect(() => {
+    const was = deskPrev.current;
+    deskPrev.current = { t: desktopTab, s: pcSection };
+    if (desktopTab === 'dashboard') { deskHist.current = []; deskBacking.current = false; return; }
+    if (deskBacking.current) { deskBacking.current = false; return; }
+    if (was && (was.t !== desktopTab || was.s !== pcSection)) deskHist.current = [...deskHist.current, was].slice(-20);
+  }, [desktopTab, pcSection]);
+  const deskBack = useCallback(() => {
+    const h = deskHist.current;
+    const to = h.length ? h[h.length - 1] : { t: 'dashboard' as DesktopTab, s: pcSection };
+    deskHist.current = h.slice(0, -1);
+    deskBacking.current = true;
+    if (to.t !== 'admin') setShowAdminScreen(false);
+    setPcSection(to.s);
+    setDesktopTab(to.t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pcSection]);
   const PC_ANALYTICS = ['admin-bar-dashboard', 'admin-bar-income', 'admin-bar-site-visitors', 'admin-bar-team-ideas', 'admin-bar-logins'];
   // PC (wide window) shows the PC dashboard he designed; phones and small windows keep the mobile app (Nov 27)
   // Dec 2 2026 1:21 AM (owner, his screenshot of the old PC dashboard): "this design back, for everyone" — DesktopHub
@@ -2720,6 +2743,7 @@ export default function App() {
     profileLoaded &&
     !needsOnboarding &&
     !needsAgeCheck;
+  useBackHandler(desktopMode && (desktopTab === 'pc' || desktopTab === 'writer' || desktopTab === 'team'), deskBack, 1);
   // 🔒 Dec 4 2026 11:01 (owner OK, shop_dashboard_demo): on the PC a shop owner first lands on the SHOP DASHBOARD
   // (the same page as the website admin) — once per visit; after that ROSE stays where he goes.
   useEffect(() => {
@@ -2747,8 +2771,18 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [desktopMode, isAdmin, profileLoaded]);
 
+  // 🔒 Dec 12 2026 (owner: Back on 02 CONNECTIONS opened 01 ABOUT): on PC the menu is always on the left, so a page's
+  // Back goes to the PC home (office) the person came from, instead of opening the first page
+  const pcBackHome = useRef(false);
+  useEffect(() => {
+    const on = () => { pcBackHome.current = true; };
+    window.addEventListener('rose-page-back-to-menu', on);
+    return () => window.removeEventListener('rose-page-back-to-menu', on);
+  }, []);
   useEffect(() => {
     if (!desktopMode || desktopTab !== 'app' || showAdminScreen || showMotivationScreen) return;
+    if (pcBackHome.current && activeTab === 'settings' && settingsPage === 'hub') { pcBackHome.current = false; deskBack(); return; }
+    pcBackHome.current = false;
     if (activeTab !== 'settings' || settingsPage === 'hub') {
       setActiveTab('settings');
       setSettingsPage('about');
@@ -3051,11 +3085,20 @@ export default function App() {
                   }}
                 />
               ) : desktopTab === 'pc' ? (
+                <div className="flex h-full min-h-0 flex-col gap-1.5">
+                <button type="button" onClick={deskBack} data-testid="pc-back" className="self-start px-1 text-[11px] font-bold tracking-wider text-teal-400">‹ BACK</button>
                 <PcControlPage userId={session.user.id} embedded part={pcSection === 'pc_live' ? 'live' : pcSection === 'pc_files' ? 'files' : pcSection === 'pc_safety' ? 'safety' : pcSection === 'pc_recipes' ? 'recipes' : 'status'} />
+                </div>
               ) : desktopTab === 'writer' ? (
-                <WriterPanel initialText={writerInbox} onUsed={() => setWriterInbox(null)} />
+                <div className="flex h-full min-h-0 flex-col gap-1.5">
+                  <button type="button" onClick={deskBack} data-testid="writer-back" className="self-start px-1 text-[11px] font-bold tracking-wider text-teal-400">‹ BACK</button>
+                  <div className="min-h-0 flex-1"><WriterPanel initialText={writerInbox} onUsed={() => setWriterInbox(null)} /></div>
+                </div>
               ) : (
-                <DesktopTeam userId={session.user.id} email={session.user.email} />
+                <div className="flex h-full min-h-0 flex-col gap-1.5">
+                  <button type="button" onClick={deskBack} data-testid="team-back" className="self-start px-1 text-[11px] font-bold tracking-wider text-teal-400">‹ BACK</button>
+                  <div className="min-h-0 flex-1"><DesktopTeam userId={session.user.id} email={session.user.email} /></div>
+                </div>
               )}
             </div>
           )}
@@ -3209,6 +3252,7 @@ export default function App() {
             }}
             onLogout={handleSignOut}
             controlledView={desktopMode && desktopTab === 'admin' ? adminView : adminPick}
+            onViewBack={(v) => { if (desktopMode && desktopTab === 'admin') setAdminView(v); else setAdminPick(v); }}
           />
         ) : showMotivationScreen && isAdmin ? (
           <MotivationScreen
