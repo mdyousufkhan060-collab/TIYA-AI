@@ -435,7 +435,7 @@ function start(S, P, liveId) {
       var pc = document.getElementById('navOfPic'), tg = document.getElementById('navOfTag'); if (!pc) return;
       var L = P.filter(function (p) { return off(p) >= 10 && (p.img || p.e); }).sort(function (a, b) { return off(b) - off(a); }).slice(0, 15); if (L.length < 2) return;
       navOfK = (navOfK + 1) % L.length; var q = L[navOfK];
-      pc.classList.add('fade'); setTimeout(function () { pc.innerHTML = q.img ? '<img src="' + esc(q.img) + '" alt="" onerror="this.outerHTML=\'' + q.e + '\'">' : q.e; tg.textContent = '-' + off(q) + '% OFF'; pc.classList.remove('fade'); }, 200);
+      pc.classList.add('fade'); setTimeout(function () { pc.innerHTML = q.img ? '<img src="' + esc(q.img) + '" alt="' + esc(q.name) + '" onerror="this.outerHTML=\'' + q.e + '\'">' : q.e; tg.textContent = '-' + off(q) + '% OFF'; pc.classList.remove('fade'); }, 200);
     }, 3000);
   }
   setTimeout(navOfTick, 500);
@@ -450,8 +450,8 @@ function start(S, P, liveId) {
     items.splice(2, 0, ['#/offers', '', '']);
     document.getElementById('nav').innerHTML = '<div class="in has5">' + items.map(function (it) {
       var on = it[0] === '#/' ? (h === '#/' || h === '#' || h === '') : h.indexOf(it[0]) === 0;
-      if (it[0] === '#/offers' && !OFS.length) { var bn = (S.offerBanners || [])[0]; return '<a href="#/offers" class="ofb2' + (on ? ' on' : '') + '" aria-label="Offers"><span class="obub' + (bn ? '' : ' gift') + '">' + (bn ? '<img src="' + esc(bn.img) + '" alt="" onerror="this.outerHTML=\'🎁\'">' : '🎁') + '</span><b>OFFERS</b></a>'; }
-      if (it[0] === '#/offers') { var q = OFS[(navOfK || 0) % OFS.length]; return '<a href="#/offers" class="ofb2' + (on ? ' on' : '') + '" aria-label="Offers"><span class="obub" id="navOfPic">' + (q.img ? '<img src="' + esc(q.img) + '" alt="" onerror="this.outerHTML=\'' + q.e + '\'">' : q.e) + '</span><b id="navOfTag">-' + off(q) + '% OFF</b></a>'; }
+      if (it[0] === '#/offers' && !OFS.length) { var bn = (S.offerBanners || [])[0]; return '<a href="#/offers" class="ofb2' + (on ? ' on' : '') + '" aria-label="Offers"><span class="obub' + (bn ? '' : ' gift') + '">' + (bn ? '<img src="' + esc(bn.img) + '" alt="' + esc(S.name) + ' offers" onerror="this.outerHTML=\'🎁\'">' : '🎁') + '</span><b>OFFERS</b></a>'; }
+      if (it[0] === '#/offers') { var q = OFS[(navOfK || 0) % OFS.length]; return '<a href="#/offers" class="ofb2' + (on ? ' on' : '') + '" aria-label="Offers"><span class="obub" id="navOfPic">' + (q.img ? '<img src="' + esc(q.img) + '" alt="' + esc(q.name) + '" onerror="this.outerHTML=\'' + q.e + '\'">' : q.e) + '</span><b id="navOfTag">-' + off(q) + '% OFF</b></a>'; }
       if (it[0] === '#/offers') return '<a href="#/offers" class="mid' + (on ? ' on' : '') + '"><span class="mi">' + it[1] + '</span>' + it[2] + '</a>';
       return '<a href="' + it[0] + '" class="' + (on ? 'on' : '') + '">' + it[1] + it[2] + (it[0] === '#/cart' && c ? '<i>' + c + '</i>' : '') + '</a>';
     }).join('') + '</div>';
@@ -505,7 +505,7 @@ function start(S, P, liveId) {
     var wa = S.live ? (S.whatsapp || S.phone || '') : '01XXXXXXXXX', mail = S.live ? (S.email || '') : 'hello@' + id + '.myrosebd.com';
     var addr = S.live ? (S.address || '') : 'House 12, Road 5, ' + S.city + ' (demo address)';
     return '<div class="news"><h4>Get exclusive offers</h4><p>Subscribe for new arrivals &amp; discounts</p><form onsubmit="this.querySelector(\'input\').value=\'\';__rose.toast(\'Thank you!\');return false"><input type="email" required placeholder="Your email address"><button>SUBSCRIBE</button></form></div>' +
-      '<div class="brand"><span class="lg">' + (S.logoUrl ? '<img class="cutbg" crossorigin="anonymous" src="' + esc(S.logoUrl) + '" alt="">' : '<span style="font-size:34px">' + S.logo + '</span>') + '</span><span><b>' + esc(S.name) + '</b><small>' + (S.nameBn ? esc(S.nameBn) + ' · ' : '') + esc(S.tagline || '') + '</small></span></div>' +
+      '<div class="brand"><span class="lg">' + (S.logoUrl ? '<img class="cutbg" crossorigin="anonymous" src="' + esc(S.logoUrl) + '" alt="' + esc(S.name) + ' logo">' : '<span style="font-size:34px">' + S.logo + '</span>') + '</span><span><b>' + esc(S.name) + '</b><small>' + (S.nameBn ? esc(S.nameBn) + ' · ' : '') + esc(S.tagline || '') + '</small></span></div>' +
       (wa || mail ? '<div class="two">' + (wa ? '<a href="https://wa.me/88' + esc(String(wa).replace(/\D/g, '').replace(/^88/, '')) + '" target="_blank" rel="noopener"><small>WHATSAPP</small>' + esc(wa) + '</a>' : '<span></span>') + (mail ? '<a href="mailto:' + esc(mail) + '"><small>E-MAIL</small>' + esc(mail) + '</a>' : '') + '</div>' : '') +
       '<div class="soc">' + ['facebook', 'instagram', 'youtube', 'tiktok'].map(function (k) { return '<a href="' + link(k) + '" target="_blank" rel="noopener" aria-label="' + k + '">' + SOC[k] + '</a>'; }).join('') + '</div>' +
       '<details><summary>🛍 SHOP</summary><div class="in"><a href="#/categories">All categories</a><a href="#/wishlist">Wishlist</a><a href="#/cart">Cart</a><a href="#/account">My orders</a></div></details>' +
@@ -537,7 +537,7 @@ function start(S, P, liveId) {
   function catTiles(withMore) {
     return '<div class="cats' + (withMore ? '' : ' wrapall') + '">' + S.categories.map(function (c) {
       var first = P.filter(function (p) { return p.cat === c[0] && p.img; })[0];
-      return '<a class="cat" href="#/c/' + encodeURIComponent(c[0]) + '"><span class="ci">' + (c[3] || first ? '<img src="' + esc(c[3] || first.img) + '" alt="" loading="lazy" onerror="this.parentNode.textContent=\'' + c[1] + '\'">' : c[1]) + '</span>' + esc(c[0]) + '</a>';
+      return '<a class="cat" href="#/c/' + encodeURIComponent(c[0]) + '"><span class="ci">' + (c[3] || first ? '<img src="' + esc(c[3] || first.img) + '" alt="' + esc(c[0]) + '" loading="lazy" onerror="this.parentNode.textContent=\'' + c[1] + '\'">' : c[1]) + '</span>' + esc(c[0]) + '</a>';
     }).join('') + (withMore ? '<a class="cat more" href="#/categories"><span class="ci">' + IC.more + '</span>More</a>' : '') + '</div>';
   }
   var slideTimer;
@@ -549,7 +549,7 @@ function start(S, P, liveId) {
     var html = '<div class="slider' + (allPic ? ' picsl' : '') + '" id="slider">' + b.map(function (x, i) {
       if (x.img) return '<a class="slide pic ' + (i ? '' : 'on') + '" href="#/categories"><img class="full" src="' + bimg(x.img) + '" alt="' + esc(x.h || S.name) + '"' + (i ? ' loading="lazy"' : ' fetchpriority="high"') + ' onerror="this.style.display=\'none\'">' +
         (x.h || x.sub ? '<span class="ptx">' + (x.h ? '<b>' + esc(x.h) + '</b>' : '') + (x.sub ? '<i>' + esc(x.sub) + '</i>' : '') + '<em>Shop Now ' + IC.arrow + '</em></span>' : '') + '</a>';
-      return '<div class="slide ' + (i ? '' : 'on') + '" style="background:' + x.bg + '"><div style="flex:1;min-width:0"><h2>' + esc(x.title) + '</h2><span class="badge">' + esc(x.badge) + '</span><div style="margin-top:14px"><a class="btn" style="width:auto;padding:10px 20px;border-radius:999px;background:color-mix(in srgb,var(--c) 75%,#000)" href="#/categories">Shop Now ' + IC.arrow + '</a></div></div>' + (x.img ? '<img class="bpic" src="' + bimg(x.img) + '" alt="" onerror="this.style.display=\'none\'">' : '<div class="big">' + x.icon + '</div>') + '</div>';
+      return '<div class="slide ' + (i ? '' : 'on') + '" style="background:' + x.bg + '"><div style="flex:1;min-width:0"><h2>' + esc(x.title) + '</h2><span class="badge">' + esc(x.badge) + '</span><div style="margin-top:14px"><a class="btn" style="width:auto;padding:10px 20px;border-radius:999px;background:color-mix(in srgb,var(--c) 75%,#000)" href="#/categories">Shop Now ' + IC.arrow + '</a></div></div>' + (x.img ? '<img class="bpic" src="' + bimg(x.img) + '" alt="' + esc(x.title || S.name) + '" onerror="this.style.display=\'none\'">' : '<div class="big">' + x.icon + '</div>') + '</div>';
     }).join('') + '<div class="dots">' + b.map(function (x, i) { return '<b class="' + (i ? '' : 'on') + '"></b>'; }).join('') + '</div></div>';
     html = html + catTiles(true);
     if (!LOOK2) html += '<div class="trust">' + S.trust.map(function (t) { var x = t.replace(/^[^A-Za-z0-9]+/, ''), sp = x.indexOf(' '); return '<div>' + trustIcon(x) + '<span>' + esc(sp > 0 ? x.slice(0, sp) : x) + '<br>' + esc(sp > 0 ? x.slice(sp + 1) : '') + '</span></div>'; }).join('') + '</div>';
@@ -796,7 +796,7 @@ function start(S, P, liveId) {
     var first = vids.length ? ytPoster(vids[0], vids.length, imgs.length) : one(imgs[0], '');
     return '<div class="gmain" id="gMain">' + first + (off(p) ? '<span class="off" style="font-size:14px">-' + off(p) + '%</span>' : '') + '</div><!--TH-->' +
       '<div class="gthumbs" id="gThumbs">' + vids.map(function (v, i) { return '<button class="ytt' + (i ? '' : ' on') + '" data-yt="' + v + '" data-k="' + (i + 1) + '"><img src="https://img.youtube.com/vi/' + v + '/mqdefault.jpg" alt=""><i>▶</i></button>'; }).join('') +
-      imgs.map(function (u, i) { return '<button class="' + (i || vids.length ? '' : 'on') + '" data-i="' + i + '">' + one(u, '') + '</button>'; }).join('') + '</div>';
+      imgs.map(function (u, i) { return '<button class="' + (i || vids.length ? '' : 'on') + '" data-i="' + i + '">' + one(u, '').replace('alt="' + esc(p.name) + '"', 'alt="' + esc(p.name) + ' – photo ' + (i + 1) + '"') + '</button>'; }).join('') + '</div>';
   }
   var DEMO_REV = [['Rahim Uddin', 5, 'Good quality and fast delivery. Same as the photo.'], ['Nusrat Jahan', 4, 'Nice product, packing was good. Will order again.'], ['Tanvir Ahmed', 5, 'Price is fair. Delivery man was polite.']];
   // live shops: approved reviews from the server (buyers only, checked by the shop)
@@ -817,7 +817,7 @@ function start(S, P, liveId) {
       (S.live ? '<div class="field"><span>Phone used for the order</span><input id="rPhone" inputmode="numeric" maxlength="11" value="' + esc(cust.phone || ((myOrders()[0] || {}).phone) || '') + '"></div>' : '') +
       '<div class="field"><span>Your review</span><textarea id="rText" rows="3" placeholder="How was the product and delivery?"></textarea></div>' +
       '<div class="field"><span>' + (LANG === 'bn' ? 'ছবি (সর্বোচ্চ ২টা, ইচ্ছা হলে)' : 'Photos (up to 2, optional)') + '</span><input type="file" id="rPic" accept="image/*" multiple></div>' + '<button class="btn" id="revSend">Post review</button><p class="small">Only real buyers can review. The shop can reply.</p></div>' +
-      R.map(function (r) { return '<div class="review"><div class="ravatar">' + esc(r.n.charAt(0)) + '</div><div style="flex:1"><b>' + esc(r.n) + '</b><span class="vb">✓ Verified Buyer</span><div>' + stars(r.s) + ' <small style="color:var(--mute)">' + esc(r.d || 'today') + '</small></div><p style="margin:4px 0 0">' + esc(r.t) + '</p>' + ((r.pics && r.pics.length) || r.pic ? '<div class="revpics">' + (r.pics && r.pics.length ? r.pics : [r.pic]).filter(function (u) { return /^data:image\/|^https:\/\//.test(u); }).slice(0, 2).map(function (u) { return '<img src="' + esc(u) + '" alt="" onclick="window.__rzoom&&__rzoom(this.src)">'; }).join('') + '</div>' : '') + (r.reply ? '<p class="small" style="margin:6px 0 0;padding:6px 8px;background:#f1f5f9;border-radius:8px"><b>' + esc(S.name) + ':</b> ' + esc(r.reply) + '</p>' : '') + '</div></div>'; }).join('') + '</div>';
+      R.map(function (r) { return '<div class="review"><div class="ravatar">' + esc(r.n.charAt(0)) + '</div><div style="flex:1"><b>' + esc(r.n) + '</b><span class="vb">✓ Verified Buyer</span><div>' + stars(r.s) + ' <small style="color:var(--mute)">' + esc(r.d || 'today') + '</small></div><p style="margin:4px 0 0">' + esc(r.t) + '</p>' + ((r.pics && r.pics.length) || r.pic ? '<div class="revpics">' + (r.pics && r.pics.length ? r.pics : [r.pic]).filter(function (u) { return /^data:image\/|^https:\/\//.test(u); }).slice(0, 2).map(function (u) { return '<img src="' + esc(u) + '" alt="Customer photo" loading="lazy" onclick="window.__rzoom&&__rzoom(this.src)">'; }).join('') + '</div>' : '') + (r.reply ? '<p class="small" style="margin:6px 0 0;padding:6px 8px;background:#f1f5f9;border-radius:8px"><b>' + esc(S.name) + ':</b> ' + esc(r.reply) + '</p>' : '') + '</div></div>'; }).join('') + '</div>';
   }
   // Dec 2 2026 (owner OK): who can wear each size; the shop can change a range per product (size_kg)
   var SIZE_KG = { XS: '35–40', S: '40–45', M: '45–52', L: '52–60', XL: '60–67', '2XL': '67–75', '3XL': '75–85', '4XL': '85–95', '5XL': '95–105', '6XL': '105–115', '7XL': '115–125', '8XL': '125–130', '9XL': '130–140' };
@@ -1660,7 +1660,7 @@ function start(S, P, liveId) {
     else if (h.indexOf('/c/') === 0) {
       var cp = h.slice(3).split('/'), cat = cp[0], sc = cp.slice(1).join('/'), subl = (S.subs || {})[cat] || [], so = subl.filter(function (x) { return x[0] === sc; })[0];
       var cb = so && so[2] ? so[2] : (S.categories.filter(function (c) { return c[0] === cat; })[0] || [])[2], ds = (S.catDesc || {})[sc ? cat + '/' + sc : cat];
-      var chips = (ds ? '<p class="catdesc">' + esc(ds) + '</p>' : '') + (subl.length ? '<div class="subchips"><a class="' + (sc ? '' : 'on') + '" href="#/c/' + encodeURIComponent(cat) + '">All</a>' + subl.map(function (x) { return '<a class="' + (x[0] === sc ? 'on' : '') + '" href="#/c/' + encodeURIComponent(cat + '/' + x[0]) + '">' + (x[3] ? '<img src="' + esc(x[3]) + '" alt="">' : x[1] + ' ') + esc(x[0]) + '</a>'; }).join('') + '</div>' : '');
+      var chips = (ds ? '<p class="catdesc">' + esc(ds) + '</p>' : '') + (subl.length ? '<div class="subchips"><a class="' + (sc ? '' : 'on') + '" href="#/c/' + encodeURIComponent(cat) + '">All</a>' + subl.map(function (x) { return '<a class="' + (x[0] === sc ? 'on' : '') + '" href="#/c/' + encodeURIComponent(cat + '/' + x[0]) + '">' + (x[3] ? '<img src="' + esc(x[3]) + '" alt="' + esc(x[0]) + '">' : x[1] + ' ') + esc(x[0]) + '</a>'; }).join('') + '</div>' : '');
       html = list(sc ? cat + ' › ' + sc : cat, P.filter(function (p) { return p.cat === cat && (!sc || p.sub === sc); }), cb, chips);
     }
     else if (h === '/all') html = list('All products', P);

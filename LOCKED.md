@@ -1153,3 +1153,6 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - Shop ?page=2,3… = 24 products each (home = page 1): own title "– Page n", canonical, rel prev/next, card links to each product (?p=), Previous/Next links; ?page=1 → 301 home; wrong page → 404.
 - Home first cards are real product links; hidden product list for Google is links too. store-sitemap.xml lists the pages.
 - The app opens ALL PRODUCTS for a ?page= address. What visitors see otherwise is unchanged.
+
+## Photo descriptions for Google — alt-text (Dec 12 2026, owner SEO "7") — LOCKED
+- Shop pages: product photos = product name (gallery "name – photo n"), category/sub-category pictures = category name, banners = banner title, offer pictures = product name, logo = "<shop> logo", review photos = "Customer photo".
