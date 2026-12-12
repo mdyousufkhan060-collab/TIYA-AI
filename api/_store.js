@@ -46,6 +46,18 @@ export async function loadShop(w) {
  * for 2-3 trips to the database. Only the public key (RLS shows only open shops). LOCKED.
  */
 export async function loadShopFull(w) {
+  // 🔒 Dec 12 2026 08:30 (owner: SEO "5", faster shops): shop + categories + products in ONE trip to the database
+  // (was 2 trips one after the other). Same public key and RLS. If this ever fails, the old 2-trip way below runs.
+  try {
+    const f = w.slug ? `slug=eq.${encodeURIComponent(w.slug)}` : w.domain ? `custom_domain=eq.${encodeURIComponent(w.domain)}` : '';
+    if (f) {
+      const res = await fetch(`${SB_URL}/rest/v1/stores?select=*,cats:store_categories!store_categories_store_id_fkey(*),prods:store_products!store_products_store_id_fkey(*)&${f}&prods.active=eq.true&prods.order=sort&cats.order=sort`, { headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` } });
+      const one = res.ok ? await res.json() : null;
+      const x = Array.isArray(one) ? one[0] : null;
+      if (Array.isArray(one) && !x) return null; // a real "no such shop" answer
+      if (x && Array.isArray(x.cats) && Array.isArray(x.prods)) { const { cats, prods, ...r } = x; return { r, cats, prods }; }
+    }
+  } catch { /* old way below */ }
   let st = [];
   if (w.slug) st = await sb(`stores?select=*&slug=eq.${encodeURIComponent(w.slug)}`);
   else if (w.domain) st = await sb(`stores?select=*&custom_domain=eq.${encodeURIComponent(w.domain)}`);

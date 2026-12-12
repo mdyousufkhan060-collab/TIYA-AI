@@ -26,11 +26,16 @@ export default async function handler(req, res) {
   if (!/^\/(?:index\.html|shop\/[a-z0-9-]+\/?|api\/shop\/?)?$/i.test(path)) notFound = true;
   const t0 = Date.now(); let tT = 0, tD = 0;
   try {
-    html = await template();
-    tT = Date.now() - t0;
     const w = whichShop(req);
-    const [data, full] = w.slug || w.domain ? await Promise.all([loadShop(w), loadShopFull(w).catch(() => null)]) : [null, null];
-    tD = Date.now() - t0 - tT;
+    // 🔒 Dec 12 2026 (SEO "5"): the page design and the shop's rows are fetched at the same time (were one after the
+    // other), and the rows come in one database trip; the short shop record comes from the same answer
+    const [tpl, full] = await Promise.all([
+      template().then((x) => { tT = Date.now() - t0; return x; }),
+      w.slug || w.domain ? loadShopFull(w).catch(() => null) : Promise.resolve(null),
+    ]);
+    html = tpl;
+    const data = full ? { s: full.r, prods: full.prods.slice(0, 60) } : w.slug || w.domain ? await loadShop(w) : null;
+    tD = Date.now() - t0;
     // Dec 4 2026 (LOCKED): the shop's own rows go into the page → it opens at once, no waiting for the database
     if (full) {
       const emb = JSON.stringify({ t: Date.now(), slug: w.slug || '', domain: w.domain || '', ...full }).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
