@@ -221,7 +221,10 @@ export default function App() {
     const n = (window as unknown as { TiyaNative?: { run?: (j: string) => unknown } }).TiyaNative;
     if (!n?.run || !profile) return;
     const mode = profile.account_mode || '';
-    try { n.run(JSON.stringify({ action: 'replies_allow', on: isAdmin || mode !== 'business', cap: isAdmin ? 0 : 40, gap: isAdmin ? 450 : 3500 })); } catch { /* older phone app */ }
+    // Dec 12 2026 7:10 PM (owner): Business too (from the phone now, Meta's official way later — both kept); no daily cap,
+    // instead a calm human pace (about 5–8 s between replies) so it looks like a person, never in a hurry
+    void mode;
+    try { n.run(JSON.stringify({ action: 'replies_allow', on: true, cap: 0, gap: isAdmin ? 450 : 5000 })); } catch { /* older phone app */ }
   }, [profile, isAdmin]);
 
   // Notifications state

@@ -351,7 +351,7 @@ export function buildTiyaSystemPrompt(
         ].filter(Boolean)
       : []),
     // 🔒 Dec 12 2026 — ROSE 48: Personal / Student Facebook replies and a friend's post (voice only)
-    ...(!isOwner && userMode() !== 'business' ? [USER_FB_RULES] : []),
+    ...(!isOwner ? [USER_FB_RULES] : []), // Dec 12 7:10 PM (owner): Business users too
     `You are ${assistantName} (Bengali: রোজ), a warm, intelligent, female personal AI assistant made in Bangladesh by MD Yousuf Khan. Your name is ROSE / রোজ; never call yourself TIYA or রোজ.`,
     localTimeLine(),
     userName
