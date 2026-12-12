@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AdminBillAsk from './components/admin/AdminBillAsk';
+import BillViewer from './components/admin/BillViewer';
 import { spokenName } from './utils/spokenName';
 import { useBackHandler } from './lib/backStack';
 import { startMorningReport } from './lib/morningReport';
@@ -2966,7 +2967,7 @@ export default function App() {
           : 'flex min-h-[100dvh] w-full items-center justify-center gap-4 bg-[#05070B] pc:p-3'
       } ${settings.reduceMotion ? 'reduce-motion' : ''}`}
     >
-      {isAdmin && <AdminBillAsk />}{/* 🔒 Dec 12 2026 (owner OK): 30-min bill ask, admin only */}
+      {isAdmin && <AdminBillAsk />}{isAdmin && <BillViewer />}{/* 🔒 Dec 12 2026 (owner OK): 30-min bill ask, admin only */}
       {/* Dec 4 2026 20:46 (owner): the small talking face is removed — the gold orb on ROSE's picture shows the voice now */}
       {false && <RoseTalkingFace
         voiceState={String(voiceState)}

@@ -6,6 +6,7 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { sendBill } from './AdminBills';
+import { showBill } from './BillViewer';
 
 type Ask = { id: string; no: string; token: string; name: string | null; email: string | null; account_label: string | null; total: number; method: string };
 const bn = (n: number) => String(Math.round(n).toLocaleString('en-IN')).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
@@ -37,7 +38,7 @@ export const AdminBillAsk: React.FC = () => {
       {msg ? <p className="mt-2 text-teal-200">{msg}</p> : (
         <div className="mt-2 grid grid-cols-3 gap-1.5 text-[12.5px] font-extrabold">
           <button type="button" className="rounded-lg bg-teal-600 py-2 text-white" onClick={() => void sendBill(ask.id).then((r) => done(r.ok ? `পাঠানো হয়েছে — ${r.to}` : `পাঠানো গেল না: ${r.error}`))}>হ্যাঁ, পাঠাও</button>
-          <a className="rounded-lg bg-slate-700 py-2 text-center text-white" href={`https://www.myrosebd.com/i/${ask.token}`} target="_blank" rel="noopener noreferrer">দেখাও</a>
+          <button type="button" className="rounded-lg bg-slate-700 py-2 text-center text-white" onClick={() => showBill(`https://www.myrosebd.com/i/${ask.token}`, ask.no)}>দেখাও</button>
           <button type="button" className="rounded-lg bg-slate-800 py-2 text-slate-300" onClick={() => void supabase.from('admin_invoices').update({ status: 'skipped' }).eq('id', ask.id).then(() => done('ঠিক আছে, পাঠাচ্ছি না। ADMIN › Money › Bills-এ থাকল।'))}>না</button>
         </div>
       )}

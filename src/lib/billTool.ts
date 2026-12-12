@@ -5,6 +5,7 @@
  * Premium voice alike. ROSE never guesses: the payment method and the amount always come from him.
  */
 import { supabase } from './supabase';
+import { showBill } from '../components/admin/BillViewer';
 
 type A = Record<string, any>;
 const METHODS: Record<string, string> = {
@@ -45,7 +46,7 @@ async function findGmail(name: string): Promise<{ email: string; name: string } 
 export function buildBillTool(): Record<string, unknown> {
   return {
     name: 'make_bill',
-    description: 'ADMIN ONLY — MY ROSE BD bill / invoice for someone who bought ROSE Premium or a website from the admin ("শাদ সদাই নামে একটা বিল তৈরি করো", "বিলটা দেখাও", "বিলটা পাঠাও", "বিলগুলো দেখাও"). Call it right away with whatever he said; it answers which fact to ask him next (who, what, amount, how paid — bKash / Nagad / Cash / Bank / Card). Never guess the amount or how he was paid.',
+    description: 'ADMIN ONLY — MY ROSE BD bill (it LOOKS UP the plan, months, dates and plan price itself — never ask him those) / invoice for someone who bought ROSE Premium or a website from the admin ("শাদ সদাই নামে একটা বিল তৈরি করো", "বিলটা দেখাও", "বিলটা পাঠাও", "বিলগুলো দেখাও"). Call it right away with whatever he said; it answers which fact to ask him next (who, what, amount, how paid — bKash / Nagad / Cash / Bank / Card). Never guess the amount or how he was paid.',
     parameters: {
       type: 'OBJECT',
       properties: {
@@ -56,7 +57,9 @@ export function buildBillTool(): Record<string, unknown> {
         months: { type: 'NUMBER', description: 'plan months' },
         amount: { type: 'NUMBER', description: 'taka paid — only from him' },
         full_price: { type: 'NUMBER', description: 'full price before a discount' },
-        method: { type: 'STRING', description: 'how paid: bkash, nagad, cash, bank, card — only from him' },
+        method: { type: 'STRING', description: 'how paid — only from him: bkash (বিকাশ), nagad (নগদ = the Nagad mobile wallet, NOT cash), cash (ক্যাশ / হাতে), bank, card, rocket' },
+        rest: { type: 'STRING', description: 'when he paid less than the plan price: "discount" (ছাড়) or "due" (বাকি, pays later) — only from him' },
+        account: { type: 'STRING', description: 'for bKash / Nagad / Bank: "personal" or "business" (which of his accounts got it) — only from him' },
         trx: { type: 'STRING', description: 'transaction ID / bank reference' },
         paid_from: { type: 'STRING', description: 'number or bank it came from' },
         discount_note: { type: 'STRING', description: 'how the discount came' },
@@ -86,8 +89,8 @@ export async function runBillTool(args: A): Promise<Record<string, unknown>> {
     if (!b) return { ok: false, instruction: 'No such bill. Ask him which bill number.' };
     const link = `${SITE}/i/${b.token}`;
     if (act === 'bill_show') {
-      try { window.open(link, '_blank', 'noopener'); } catch { /* the link is still told */ }
-      return { ok: true, opened: true, no: b.no, link, instruction: `Say in one Bengali line that bill ${b.no} is open on the screen, then ask: "ঠিক আছে? ${b.email}-এ পাঠিয়ে দেব?" Send ONLY after his yes (bill_send with confirmed true).` };
+      showBill(link, b.no); // 🔒 Dec 12: in-app sheet (window.open was blocked from voice)
+      return { ok: true, opened: true, no: b.no, link, instruction: `The bill ${b.no} is now open full-screen inside the ROSE app. Say in one Bengali line that it is open on the screen, then ask: "ঠিক আছে? ${b.email}-এ পাঠিয়ে দেব?" Send ONLY after his yes (bill_send with confirmed true).` };
     }
     if (args?.confirmed !== true) return { ok: false, needs_yes: true, instruction: `Ask him first: "${b.no} বিলটা ${b.email}-এ পাঠিয়ে দেব?" — send only after his yes.` };
     const { data: r, error } = await supabase.functions.invoke('admin-invoice', { body: { id: b.id } });
@@ -97,34 +100,50 @@ export async function runBillTool(args: A): Promise<Record<string, unknown>> {
   }
 
   if (act === 'bill_make') {
-    // every fact from HIM — ask one at a time, never guess
+    // 🔒 Dec 12: ROSE looks up the plan herself (admin_bill_lookup); every money fact comes from HIM, one question at a time
     let email = String(args?.bill_to || '').trim();
     let name = String(args?.bill_name || '').trim();
     if (!email.includes('@') && name) {
       const g = await findGmail(name);
-      if (g) { email = g.email; if (!name) name = g.name; }
+      if (g) { email = g.email; name = g.name || name; }
     }
-    const method = pickMethod(args?.method);
+    if (!email.includes('@')) return { ok: false, instruction: 'Do NOT make the bill yet. Ask him in one short Bengali line: কার নামে / কোন Gmail-এ বিল হবে?' };
+    const { data: lk } = await supabase.rpc('admin_bill_lookup', { p_email: email });
+    const L = lk as { name?: string; website?: { plan: string; months: number; starts: string; ends: string; amount: number; plan_price: number | null } | null;
+      last_payment?: { amount: number; method: string; trx_id: string; sender_number: string } | null } | null;
+    const w = L?.website && L.website.plan !== 'trial' ? L.website : null;
+    if (!name && L?.name) name = L.name;
+    const months = Number(args?.months) || w?.months || 0;
+    let what = String(args?.what || '').trim();
+    if (w && (!what || /website|ওয়েবসাইট/i.test(what))) what = `Website — ${w.plan[0].toUpperCase()}${w.plan.slice(1)} plan${months ? ` · ${months} months` : ''}`;
+    const full = Number(args?.full_price) || Number(w?.plan_price || w?.amount) || 0;
+    const lp = L?.last_payment;
     const amount = Number(args?.amount) || 0;
-    const what = String(args?.what || '').trim();
-    const missing: string[] = [];
-    if (!email.includes('@')) missing.push('কার নামে / কোন Gmail-এ বিল হবে');
-    if (!what) missing.push('কী নিয়েছে (ROSE Premium, ওয়েবসাইট — কোন প্ল্যান, কত মাস)');
-    if (!(amount > 0)) missing.push('কত টাকা দিয়েছে');
-    if (!method) missing.push('টাকা কিসে দিয়েছে — বিকাশ, নগদ, ক্যাশ, ব্যাংক না কার্ড');
-    if (missing.length) {
-      return { ok: false, ask: missing, found_gmail: email || null,
-        instruction: `Do NOT make the bill yet. Ask him ONLY the first missing thing, one short Bengali question: ${missing[0]}.${email ? ` (Gmail found: ${email} — say it so he can check.)` : ''} After all are known also ask once: TrxID / কোন নম্বর থেকে, আর কোনো ছাড় ছিল কিনা (আসল দাম কত, কিসের ছাড়).` };
-    }
-    const { data, error } = await supabase.rpc('admin_create_invoice', {
-      p_email: email, p_title: what, p_months: Number(args?.months) || 0, p_amount: amount, p_list: Number(args?.full_price) || null,
-      p_method: method, p_trx: args?.trx ? String(args.trx) : null, p_from: args?.paid_from ? String(args.paid_from) : null,
-      p_discount_note: args?.discount_note ? String(args.discount_note) : null, p_name: name || null,
+    const method = pickMethod(args?.method);
+    const found = w ? `Found inside: ${name} — ${what}, ${w.starts} to ${w.ends}, plan price ${full} taka.` : '';
+    const ask = (q: string) => ({ ok: false, found_plan: found || null, last_payment: lp || null,
+      instruction: `Do NOT make the bill yet.${found ? ` First tell him briefly what you found (${found}) — in Bengali.` : ''} Then ask ONLY: ${q} (one short Bengali question). Never guess.` });
+    if (!what) return ask('কী নিয়েছে — ROSE Premium, নাকি ওয়েবসাইট (কোন প্ল্যান, কত মাস)?');
+    if (!(amount > 0)) return ask(lp ? `শেষ পেমেন্ট ছিল ৳${lp.amount} (${lp.method}) — এটাই কি, নাকি কত টাকা দিয়েছে?` : 'কত টাকা দিয়েছে?');
+    if (!method) return ask('টাকাটা কিসে দিয়েছে — বিকাশ, নগদ (Nagad), ক্যাশ (হাতে), ব্যাংক না কার্ড?');
+    const rest = String(args?.rest || '').toLowerCase();
+    const gap = full > amount ? (/disc|ছাড়/.test(rest) ? 'discount' : /due|বাকি/.test(rest) ? 'due' : '') : 'none';
+    if (!gap) return ask(`প্ল্যানের দাম ৳${full}, দিয়েছে ৳${amount} — বাকি ৳${full - amount} কি ছাড় (কিসের ছাড়), নাকি পরে দেবে (বাকি)?`);
+    const acc = String(args?.account || '').toLowerCase();
+    const EN: Record<string, string> = { bkash: 'bKash', nagad: 'Nagad', bank: 'Bank', card: 'Card', rocket: 'Rocket' };
+    let payTo = method === 'cash' ? 'Cash received by MY ROSE BD' : /personal|পার্সোনাল|নিজ/.test(acc) ? `${EN[method]} · Personal account` : /business|বিজনেস|merchant/.test(acc) ? `${EN[method]} · MY ROSE BD business account` : '';
+    if (method === 'card') payTo = payTo || 'Card';
+    if (!payTo) return ask(`${EN[method]}-এ নিয়েছেন — পার্সোনাল অ্যাকাউন্টে, নাকি MY ROSE BD-র বিজনেস অ্যাকাউন্টে?`);
+    const { data, error } = await supabase.rpc('admin_create_invoice2', {
+      p_email: email, p_title: what, p_months: months, p_list: Math.max(full, amount), p_paid: amount, p_discount: gap === 'discount' ? full - amount : 0,
+      p_method: method, p_pay_to: payTo, p_trx: args?.trx ? String(args.trx) : (lp?.trx_id || null), p_from: args?.paid_from ? String(args.paid_from) : null,
+      p_discount_note: args?.discount_note ? String(args.discount_note) : null, p_name: name || null, p_period_from: w?.starts || null, p_period_to: w?.ends || null,
     });
-    const r = data as { ok?: boolean; no?: string; token?: string; error?: string } | null;
+    const r = data as { ok?: boolean; no?: string; token?: string; total?: number; paid?: number; error?: string } | null;
     if (error || !r?.ok) return { ok: false, instruction: `Tell him the bill was not made: ${error?.message || r?.error || 'unknown'}` };
-    return { ok: true, made: true, no: r.no, to: email, amount, link: `${SITE}/i/${r.token}`,
-      instruction: `Say in Bengali: "${r.no} বিলটা তৈরি করেছি — ${name || email}, ৳${bnNum(amount)}। ${email}-এ পাঠিয়ে দেব, নাকি আগে দেখাব?" If he says দেখাও → bill_show. Send (bill_send, confirmed true) only after his yes.` };
+    const due = Math.max(0, Number(r.total) - Number(r.paid));
+    return { ok: true, made: true, no: r.no, to: email, amount, due, link: `${SITE}/i/${r.token}`,
+      instruction: `Say in Bengali: "${r.no} বিলটা তৈরি করেছি — ${name || email}, দিয়েছে ৳${bnNum(amount)}${due ? `, বাকি ৳${bnNum(due)}` : ''}। পাঠিয়ে দেব, নাকি আগে দেখাব?" If he says দেখাও → call make_bill with action bill_show. Send (bill_send, confirmed true) ONLY after his clear yes. Never say a bill is on the screen unless bill_show returned opened true.` };
   }
   return { ok: false, instruction: 'Unknown bill action.' };
 }
