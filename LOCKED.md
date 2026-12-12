@@ -1165,3 +1165,7 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 
 ## Back goes to where you came from (Dec 12 2026, owner) — LOCKED
 - StorePanel (every shop admin, demo admin, admin inside ROSE): each bar remembers the bar it was opened from; ‹ BACK shows that bar's name and goes there (phone back button too, via history entries); from the first bar it goes to the admin home as before.
+
+## One back rule for the whole app (Dec 12 2026, owner) — LOCKED
+- src/lib/backStack.ts: useBackHandler(active, onBack, prio). Phone back (Android app / phone browser) and browser back run the deepest open screen's back; only ROSE home leaves the app.
+- App.tsx (prio 0): notifications → motivation → admin screen → handleNavigateBack (sub-page → page → menu → before). StorePanel (prio 10): bar → the bar it came from (‹ BACK shows its name).

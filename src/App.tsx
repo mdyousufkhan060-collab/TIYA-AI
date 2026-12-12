@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useBackHandler } from './lib/backStack';
 import { startMorningReport } from './lib/morningReport';
 import { setSettingsDialect } from './utils/roseFiles/dialects';
 import { useMicLevel } from './lib/micLevel';
@@ -2696,6 +2697,15 @@ export default function App() {
   useEffect(() => { if (desktopTab === 'app') try { localStorage.setItem('rose_pc_set', JSON.stringify([settingsPage, settingsSubpage])); } catch { /* ignore */ } }, [desktopTab, settingsPage, settingsSubpage]);
   // Dec 2 2026 (owner OK): phone — an admin bar picked inside Settings › ADMIN opens straight to its page
   const [adminPick, setAdminPick] = useState<string | null>(null);
+  // 🔒 Dec 12 2026 (owner): the phone's back button steps back one place in ROSE (sub-page → page → menu → home),
+  // the same as the ‹ BACK on screen; only from ROSE home does it leave the app (lib/backStack.ts). LOCKED.
+  const notRoot = notifOpen || showMotivationScreen || showAdminScreen || activeTab !== 'home';
+  useBackHandler(notRoot, () => {
+    if (notifOpen) { setNotifOpen(false); return; }
+    if (showMotivationScreen) { setShowMotivationScreen(false); return; }
+    if (showAdminScreen) { setShowAdminScreen(false); setAdminPick(null); return; }
+    handleNavigateBack();
+  }, 0);
   // LOCKED (owner, Nov 30 — approved demos Nav-A / Nav-B): which left-menu section is open on PC (its own bars only)
   const [pcSection, setPcSection] = useState<DesktopNav>('settings');
   const PC_ANALYTICS = ['admin-bar-dashboard', 'admin-bar-income', 'admin-bar-site-visitors', 'admin-bar-team-ideas', 'admin-bar-logins'];

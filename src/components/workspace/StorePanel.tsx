@@ -53,6 +53,7 @@ import { OrderShieldTab } from './OrderShieldTab';
 import { CategoryEditor } from './CategoryEditor';
 import { AddCustomerForm, type CustRow } from './AddCustomerForm';
 import { saveSmallCopy, backfillSmallCopies } from '../../lib/shopThumbs';
+import { useBackHandler } from '../../lib/backStack';
 import { INVOICE_SIZES, PRINT_CSS, invoiceDims, kgText, invoicePreviewHTML, STICKER_SIZES, printOrders, stickerHTML, stickerSize, type PrintOrder, type PrintSettings } from '../../utils/storePrint';
 
 /**
@@ -238,10 +239,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
     prevTab.current = tab;
     if (tab === 'home') { tabHist.current = []; goingBack.current = false; return; }
     if (goingBack.current) { goingBack.current = false; return; }
-    if (was && was !== tab) {
-      tabHist.current = [...tabHist.current.filter((x) => x !== tab), was].slice(-20);
-      try { window.history.pushState({ roseTab: tab }, ''); } catch { /* ignore */ }
-    } else if (!was) { try { window.history.pushState({ roseTab: tab }, ''); } catch { /* ignore */ } }
+    if (was && was !== tab) tabHist.current = [...tabHist.current.filter((x) => x !== tab), was].slice(-20);
   }, [tab]);
   const goBackTab = useCallback(() => {
     const h = tabHist.current;
@@ -251,11 +249,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
     setPreviewRole('');
     setTab(to as 'home');
   }, []);
-  useEffect(() => {
-    const onPop = () => { if (prevTab.current && prevTab.current !== 'home') goBackTab(); };
-    window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
-  }, [goBackTab]);
+  useBackHandler(tab !== 'home', goBackTab, 10); // phone / browser back = the same ‹ BACK (lib/backStack.ts)
   const [roles, setRoles] = useState<Record<string, string>>({});
   // WEBSITE ADMIN look: light by default, the ☀️/🌙 button switches (kept on this device)
   // Dec 3 2026 4:43 PM (owner): navy (dark) by default; ☀️ turns it white
@@ -499,7 +493,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
           <button type="button" onClick={() => setStaffSel(null)} className="px-1 text-[11px] font-bold tracking-wider text-teal-400">‹ ALL STAFF</button>
         ) : null
       ) : (
-        <button type="button" onClick={() => { try { window.history.back(); } catch { goBackTab(); } }} className="px-1 text-[11px] font-bold tracking-wider text-teal-400" data-testid="admin-back">
+        <button type="button" onClick={goBackTab} className="px-1 text-[11px] font-bold tracking-wider text-teal-400" data-testid="admin-back">
           ‹ {(() => { const pv = tabHist.current[tabHist.current.length - 1]; const t2 = pv && pv !== 'home' ? barsFor('owner').find((b) => b[1] === pv)?.[2] : ''; return String(t2 || store.name).toUpperCase(); })()}
         </button>
       )
