@@ -10,14 +10,17 @@ import { BusinessInbox } from '../workspace/BusinessInbox';
 
 type Row = { business_id: string; name: string; owner_email: string | null; wa_new: number; page_new: number; mail_new: number; total: number; last_at: string | null };
 
+// Dec 12 2026 (owner: pages slow): the last list shows at once while a fresh one loads
+let INBOX_CACHE: Row[] | null = null;
 export const AdminInbox: React.FC = () => {
-  const [rows, setRows] = useState<Row[] | null>(null);
+  const [rows, setRows] = useState<Row[] | null>(INBOX_CACHE);
   const [open, setOpen] = useState('');
   const [err, setErr] = useState('');
   useEffect(() => {
     void supabase.rpc('admin_inbox_overview').then(({ data, error }) => {
       if (error) setErr(error.message);
-      setRows((data as Row[]) || []);
+      INBOX_CACHE = (data as Row[]) || [];
+      setRows(INBOX_CACHE);
     });
   }, []);
   if (!rows) return <div className="grid h-24 place-items-center"><Loader2 className="h-5 w-5 animate-spin text-teal-300" /></div>;

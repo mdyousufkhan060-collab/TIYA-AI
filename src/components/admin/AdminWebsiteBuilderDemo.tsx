@@ -65,23 +65,29 @@ const INFO: Record<Page, { what: string[]; example?: string[] }> = {
 
 // Dec 1 2026 11:49 AM (owner): 07 WEBSITE BUILDER opens in the Admin list like 05 (its parts 7.1–7.9 drop down below it);
 // each part opens straight here: startPage = 'live' shows only LIVE NOW, otherwise that list (no inner menu)
+// 🔒 Dec 12 2026 (owner: 2.2 / 2.3 / 2.5 / 2.7 took 3–8 s): the last answer is kept while ROSE is open, so these pages
+// show at once and refresh quietly in the background; the sign-in check uses the saved session (no extra trip). LOCKED.
+type HubCache = { stores: HubStore[]; orders: HubOrder[]; access: Access[]; users: number; pays: Pay[]; sms: Sms[]; chats: Chat[]; alerts: Alert[] };
+let HUB_CACHE: HubCache | null = null;
+
 export const AdminWebsiteBuilderDemo: React.FC<{ startPage?: Page | 'live' }> = ({ startPage }) => {
   const fixed = Boolean(startPage);
   const [page, setPage] = useState<Page | null>(startPage && startPage !== 'live' ? startPage : null);
-  const [loading, setLoading] = useState(true);
-  const [stores, setStores] = useState<HubStore[]>([]);
-  const [orders, setOrders] = useState<HubOrder[]>([]);
-  const [access, setAccess] = useState<Access[]>([]);
-  const [users, setUsers] = useState(0);
-  const [pays, setPays] = useState<Pay[]>([]);
-  const [sms, setSms] = useState<Sms[]>([]);
-  const [chats, setChats] = useState<Chat[]>([]);
-  const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [loading, setLoading] = useState(!HUB_CACHE);
+  const [stores, setStores] = useState<HubStore[]>(HUB_CACHE?.stores || []);
+  const [orders, setOrders] = useState<HubOrder[]>(HUB_CACHE?.orders || []);
+  const [access, setAccess] = useState<Access[]>(HUB_CACHE?.access || []);
+  const [users, setUsers] = useState(HUB_CACHE?.users || 0);
+  const [pays, setPays] = useState<Pay[]>(HUB_CACHE?.pays || []);
+  const [sms, setSms] = useState<Sms[]>(HUB_CACHE?.sms || []);
+  const [chats, setChats] = useState<Chat[]>(HUB_CACHE?.chats || []);
+  const [alerts, setAlerts] = useState<Alert[]>(HUB_CACHE?.alerts || []);
   const [q, setQ] = useState('');
 
   const load = useCallback(async () => {
-    setLoading(true);
-    const { data: me } = await supabase.auth.getUser();
+    if (!HUB_CACHE) setLoading(true);
+    const { data: ses } = await supabase.auth.getSession();
+    const me = { user: ses.session?.user || null };
     const [s, o, a, u, p, m, c, n] = await Promise.all([
       supabase.rpc('admin_store_list'),
       supabase.from('store_orders').select('id,store_id,order_no,customer_name,phone,district,total,payment_method,status,created_at,items').order('created_at', { ascending: false }).limit(300),
@@ -100,6 +106,7 @@ export const AdminWebsiteBuilderDemo: React.FC<{ startPage?: Page | 'live' }> = 
     setSms((m.data as Sms[]) || []);
     setChats((c.data as Chat[]) || []);
     setAlerts((n.data as Alert[]) || []);
+    HUB_CACHE = { stores: (s.data as HubStore[]) || [], orders: (o.data as HubOrder[]) || [], access: (a.data as Access[]) || [], users: u.count || 0, pays: (p.data as Pay[]) || [], sms: (m.data as Sms[]) || [], chats: (c.data as Chat[]) || [], alerts: (n.data as Alert[]) || [] };
     setLoading(false);
   }, []);
   useEffect(() => { void load(); }, [load]);
