@@ -327,7 +327,10 @@ export default function App() {
     };
     window.addEventListener(PREMIUM_CHANGED, again);
     document.addEventListener('visibilitychange', vis);
+    // 🔒 Dec 12 2026 (owner): the admin turned this Gmail into Business → the Business bars come by themselves within 2 minutes
+    const tick = window.setInterval(() => { if (document.visibilityState === 'visible') again(); }, 120000);
     return () => {
+      window.clearInterval(tick);
       window.removeEventListener(PREMIUM_CHANGED, again);
       document.removeEventListener('visibilitychange', vis);
     };
