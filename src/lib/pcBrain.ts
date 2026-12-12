@@ -19,7 +19,7 @@ next_song: change / skip to another song or video (he does NOT name a new one).
 pause: stop / pause the song or video.
 resume: play the paused song again.
 back_home: come back to ROSE's own window / home (leave YouTube etc.).
-admin_go {view, scroll}: open ONE bar of the shop admin panel (demo). view is one id from ADMIN MAP.
+admin_go {view, scroll}: open ONE bar of the DEMO shop admin panel in Chrome — ONLY when he asks to open / show the admin. A QUESTION about his real shops (\"অর্ডারের কী অবস্থা\", \"আজ কত বিক্রি\", stock) is chat, never admin_go. view is one id from ADMIN MAP.
 admin_tour: show EVERY admin bar one by one (only if he clearly wants all of them).
 site_tour: show our website myrosebd.com part by part.
 shops_tour: show our ready-made shop designs.
@@ -65,6 +65,10 @@ export async function pcStateLine(): Promise<string> {
 export async function runBrain(heard: string): Promise<string | null> {
   const pick = await brainPick(heard, await pcStateLine());
   if (!pick || pick.skill === 'chat' || pick.skill === 'agent') return null;
+  // 🔒 Dec 12 2026 (owner: "আজকের অর্ডারের কী অবস্থা?" opened the DEMO admin in Chrome): a question about his real shops'
+  // orders / sales is answered by ROSE (shop tool), never by opening the demo admin — that needs "এডমিন" or an open word.
+  if ((pick.skill === 'admin_go' || pick.skill === 'admin_tour') && !(await import('./pcUnderstand')).mentionsAdmin(heard)
+    && !/খোল|খুল|দেখাও|নিয়ে যাও|নিয়ে চলো|ওপেন|open|show/i.test(heard)) return null;
   (await import('./pcAgent')).markPcBusy(20000);
   const said = await doSkill(pick);
   // Dec 9 2026 18:40: a skill that WORKED is learned (WORK HABITS), so the same words go faster and surer next time

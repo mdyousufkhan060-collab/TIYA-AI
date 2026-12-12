@@ -1198,3 +1198,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 ## 🔒 Admin shop reports + spoken name — Dec 12 2026
 - src/lib/shopTool.ts: admin without an own shop → args.shop picks a shop; reports with no shop run for every live shop (one block each); changes ask which shop.
 - src/utils/spokenName.ts: "YOUSUF" → "ইউসুফ" in the agent hello (App.tsx, clientApi.ts, AgentStage.tsx).
+- src/lib/pcBrain.ts (Dec 12 2026): admin_go/admin_tour only when he names the admin or says open/show; order questions go to ROSE's answer (shop tool).
