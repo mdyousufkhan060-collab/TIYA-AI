@@ -912,7 +912,8 @@ export class LocalLiveSocket {
   private turnHeard = '';
   private billNoted = false;
   private orderNoted = false;
-  private expenseNoted = false; // 🔒 Dec 12 2026: one MY EXPENSES save per spoken turn
+  private expenseNoted = false;
+  private jobStopNoted = false; // ROSE 47: one job stop per spoken turn // 🔒 Dec 12 2026: one MY EXPENSES save per spoken turn
   private expenseTimer: number | null = null; // 🔒 Dec 12 2026: one real order report per spoken turn
   // Dec 4 2026 20:46 (owner: "ইমোশনাল … এখনো কিছুই হয় না"): his LIVE talk, so ROSE's heart follows him turn by turn
   private heartLog: Array<{ role: 'user' | 'assistant'; text: string; timestamp: number }> = [];
@@ -1637,6 +1638,15 @@ export class LocalLiveSocket {
         this.billNoted = true;
         try { this.session.sendRealtimeInput({ text: '[App note, not his words] He is asking about a MY ROSE BD bill / invoice (admin). Call the make_bill tool — ask every missing fact first, one short question at a time; never open a page.' }); } catch { /* ignore */ }
       }
+      // 🔒 Dec 12 2026 — ROSE 47: "রোজ" / "থামো" while she works inside another app → the job stops and she listens
+      if (!this.jobStopNoted) {
+        const heardNow = this.turnHeard;
+        void import('./jobInterrupt').then(({ stopJobIfCalled }) => {
+          if (this.jobStopNoted || !stopJobIfCalled(heardNow)) return;
+          this.jobStopNoted = true;
+          if (this.session && !this.closedByClient) { try { this.session.sendRealtimeInput({ text: '[App note, not his words] He called you while you were working on his phone, so the job was STOPPED. Do not say it finished. Listen and answer what he says now, short.' }); } catch { /* ignore */ } }
+        });
+      }
       // 🔒 Dec 12 2026 (owner OK): a spoken spending line ("আজ বাজারে ২০০ টাকা খরচ হলো") → saved once per turn, 1.5 s after he stops
       if (!this.expenseNoted && this.session && !this.closedByClient) {
         if (this.expenseTimer) window.clearTimeout(this.expenseTimer);
@@ -1765,6 +1775,7 @@ export class LocalLiveSocket {
       this.billNoted = false;
       this.orderNoted = false;
       this.expenseNoted = false;
+      this.jobStopNoted = false;
       this.turnPc = false;
       this.turnPhone = false;
       // Dec 4 2026 17:32 (owner): in the app ROSE opened (YouTube / Instagram / TikTok / Facebook), "… সার্চ করো" that the

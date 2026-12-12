@@ -320,13 +320,14 @@ export function usePremiumVoice(opts: Options) {
       function onEv(e: Event) {
         const d = ((e as CustomEvent).detail || {}) as { kind?: string; text?: string; code?: string };
         if (!activeRef.current || recRef.current !== token) { window.removeEventListener('rose-stt', onEv); return; }
-        if (d.kind === 'partial') { if (d.text) voiceCaptions.setUserLive(d.text); return; }
+        if (d.kind === 'partial') { if (d.text) { voiceCaptions.setUserLive(d.text); void import('../lib/jobInterrupt').then((j) => j.stopJobIfCalled(String(d.text))); } return; } // ROSE 47: "রোজ" / "থামো" stops a running phone job
         nativeSttResult(String(d.kind || ''), d.code); // Dec 1: too many failures → ROSE's own listening (nativeSttGuard.ts)
         if (!nativeSttUsable()) { window.removeEventListener('rose-stt', onEv); recRef.current = null; window.dispatchEvent(new CustomEvent('rose-stt-switch')); return; }
         window.removeEventListener('rose-stt', onEv);
         recRef.current = null;
         const text = (d.text || '').trim();
         if (d.kind === 'final' && text) {
+          void import('../lib/jobInterrupt').then((j) => j.stopJobIfCalled(text)); // ROSE 47
           voiceCaptions.clearUserLive();
           setState('thinking');
           void answer(text);
