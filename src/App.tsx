@@ -167,6 +167,9 @@ function shortActionNote(text: string): string {
   return [first, name && `${name}-এর স্ক্রিন দেখলাম`, items ? `${items}টা বাটন` : ''].filter(Boolean).join(' · ');
 }
 
+// 🔒 Dec 12 2026: message / call already done (key → time), so one ask never runs twice
+const SENT_ONCE = new Map<string, number>();
+
 export default function App() {
   const [settings, setSettings] = useState<TiyaSettings>(() => loadSettings());
   // Dec 5 2026 (owner: "প্রথমবার শুদ্ধ ভাষা বলে"): the Settings dialect is known from the start, so even her first
@@ -1450,6 +1453,18 @@ export default function App() {
 
   const handleConfirmAction = useCallback(
     async (msgId: string, action: PhoneAction) => {
+      // 🔒 Dec 12 2026 (owner, WhatsApp test: the message went out twice, and "হোমে আসো" sent it AGAIN instead of going
+      // home): the same message / call to the same person runs only once in 3 minutes, however many times it is asked.
+      if (/^(whatsapp_message|messenger_message|call|whatsapp_call|whatsapp_video_call|messenger_call)$/.test(action.action)) {
+        const key = JSON.stringify(action);
+        const at = SENT_ONCE.get(key);
+        if (at && Date.now() - at < 180000) {
+          updateMessages((prev) => prev.map((m) => (m.id === msgId ? { ...m, actionStatus: 'executed', actionNote: 'আগেই হয়ে গেছে' } : m)));
+          sendActionFeedback('Action result: ALREADY DONE a moment ago — nothing was sent again. Do not send or call again. If he asked to come home / back, do close_opened now.');
+          return;
+        }
+        SENT_ONCE.set(key, Date.now());
+      }
       // Dec 5 2026 18:11 (owner): a VOICE message goes out in ROSE's voice after his yes, never as text (voiceTag.ts)
       if ((action.action === 'whatsapp_message' || action.action === 'messenger_message') && isVoiceText(action.text)) {
         const said = await sendVoiceNow(action.contact, action.action === 'messenger_message' ? 'messenger' : 'whatsapp', stripVoiceTag(action.text));
@@ -1670,6 +1685,9 @@ export default function App() {
       messages
         .filter((m) => m.pendingAction && (m.actionStatus === 'pending' || !m.actionStatus) && m.timestamp <= lastUser!.timestamp && lastUser!.timestamp - m.timestamp < 120000)
         .forEach((m) => handleCancelAction(m.id));
+    } else if (/হোম|হোমপেজ|ফিরে আস|ফিরে যাও|চলে আস|back|home/i.test(said)) {
+      // 🔒 Dec 12 2026: "হোমে আসো" is never a yes for a waiting message
+      voiceDecidedRef.current.add(lastUser.id);
     } else if (starts(YES)) {
       voiceDecidedRef.current.add(lastUser.id);
       void handleConfirmAction(pending.id, pending.pendingAction);
