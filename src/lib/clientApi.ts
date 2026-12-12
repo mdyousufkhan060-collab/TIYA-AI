@@ -46,6 +46,7 @@ import { brainRecall, buildBrainTools, RECALL_HINT, runBrainTool } from './brain
 // Dec 2 2026 (owner): tasks / notes / ideas from chat and live voice (saveItemTool.ts, LOCKED)
 import { buildSaveItemTool, runSaveItem } from './saveItemTool';
 import { buildShopTool, runShopTool } from './shopTool';
+import { buildBillTool, runBillTool } from './billTool';
 import { detectShopAsk, detectStoreOpen, shopPlainLine } from './shopIntent';
 import { detectAdsAsk, adsAnswer, buildAdsReportTool, runAdsReport } from './adsIntent';
 import { isReviewAsk, reviewData, postReviewText } from './dailyReview'; // Dec 6 2026: daily business review
@@ -454,7 +455,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
                     buildGetLatestMotivationTool(false),
                     ...buildBrainTools().filter((t) => t.name === 'brain_remember'),
                     buildSaveItemTool(),
-                    buildShopTool(),
+                    buildShopTool(), buildBillTool(),
                     buildPcTool(),
                     buildPcAgentTool(),
                     buildPhoneAgentTool(),
@@ -471,8 +472,8 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
             let savedLine = '';
             for (const call of responseCalls(res)) {
               // Dec 2 2026 14:40 (owner): ROSE reads / runs his shop website; she then says the result in her own words
-              if (call.name === 'shop_control' || call.name === 'pc_control' || call.name === 'pc_task' || call.name === 'phone_task') {
-                const r = call.name === 'phone_task' ? await runPhoneAgent(call.args) : call.name === 'pc_task' ? await runPcAgent(call.args) : call.name === 'pc_control' ? await runPcTool(call.args) : await runShopTool(call.args);
+              if (call.name === 'shop_control' || call.name === 'make_bill' || call.name === 'pc_control' || call.name === 'pc_task' || call.name === 'phone_task') {
+                const r = call.name === 'make_bill' ? await runBillTool(call.args) : call.name === 'phone_task' ? await runPhoneAgent(call.args) : call.name === 'pc_task' ? await runPcAgent(call.args) : call.name === 'pc_control' ? await runPcTool(call.args) : await runShopTool(call.args);
                 try {
                   const again = await generateContent(key, model, {
                     contents: [...contents, { role: 'user', parts: [{ text: `[App result, not his words] ${call.name} ${JSON.stringify(call.args || {})} → ${JSON.stringify(r).slice(0, 4000)}` }] }],
@@ -1193,7 +1194,7 @@ export class LocalLiveSocket {
     this.voiceName = voiceName || 'Zephyr';
     this.systemInstruction = promptForTurns(systemInstruction); // 🔒 Dec 9 2026: standard voice keeps every file
     const tools = [
-      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildVoiceLearnTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
+      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildVoiceLearnTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
     ];
     const tries: Array<[string, string]> = [['', 'gemini-3.8-live'], ['a1:', 'gemini-3.8-live'], ['', 'gemini-2.5-flash-native-audio-preview-12-2025']];
     for (const [ver, modelId] of tries) {
@@ -1281,7 +1282,7 @@ export class LocalLiveSocket {
     const candidates = Array.from(new Set(models.filter(Boolean))).slice(0, 2);
     let badKey = false;
     const tools = [
-      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildVoiceLearnTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
+      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildVoiceLearnTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
     ];
 
     for (const modelId of candidates) {
@@ -1618,7 +1619,7 @@ export class LocalLiveSocket {
       // 🔒 Dec 12 2026: a spoken MY ROSE BD bill ask → tell the model once which tool (billTool.ts)
       if (!this.billNoted && /বিল|ইনভয়েস|invoice/i.test(this.turnHeard) && /তৈরি|বানা|দেখা|পাঠা|make|send|show/i.test(this.turnHeard) && this.session && !this.closedByClient) {
         this.billNoted = true;
-        try { this.session.sendRealtimeInput({ text: '[App note, not his words] He is asking about a MY ROSE BD bill / invoice (admin). Use shop_control action bill_make / bill_show / bill_send — ask every missing fact first, one short question at a time; never open a page.' }); } catch { /* ignore */ }
+        try { this.session.sendRealtimeInput({ text: '[App note, not his words] He is asking about a MY ROSE BD bill / invoice (admin). Call the make_bill tool — ask every missing fact first, one short question at a time; never open a page.' }); } catch { /* ignore */ }
       }
       this.emit({ type: 'input_transcript', text: content.inputTranscription.text });
       diag.heard(content.inputTranscription.text);
@@ -1848,6 +1849,9 @@ export class LocalLiveSocket {
       } else if (call.name === 'save_item') {
         const id = call.id;
         void runSaveItem(call.args).then((resp) => this.sendTool(id, 'save_item', resp));
+      } else if (call.name === 'make_bill') {
+        const id = call.id;
+        void runBillTool(call.args || {}).then((resp) => this.sendTool(id, 'make_bill', resp));
       } else if (call.name === 'shop_control') {
         const id = call.id;
         void runShopTool(call.args).then((resp) => this.sendTool(id, 'shop_control', resp));
@@ -1983,7 +1987,7 @@ export class LocalLiveSocket {
           if (said) this.session.sendRealtimeInput({ text: `[App result, not his words] he TYPED: "${typed}". The ${kind} already ran for real → ${said}. Say only this real result in one short spoken Bangla line; do not call any tool for it again.` });
           else if (/বিল|ইনভয়েস|invoice/i.test(typed)) {
             // 🔒 Dec 12 2026 (owner): "শাদ সদাই নামে একটা বিল তৈরি করো" → MY ROSE BD bill (billTool.ts), never a page or a document
-            this.session.sendRealtimeInput({ text: `${typed}\n[App note, not his words] This is a MY ROSE BD bill / invoice (admin). Call shop_control with action bill_make (bill_name = the buyer or shop he named), or bill_show / bill_send / bill_list. Do NOT open any page. bill_make itself tells you which fact to ask him next — ask one short question at a time; never guess the amount or how he was paid.` });
+            this.session.sendRealtimeInput({ text: `${typed}\n[App note, not his words] This is a MY ROSE BD bill / invoice (admin). Call the make_bill tool now (bill_name = the buyer or shop he named; action bill_show / bill_send / bill_list for those). Do NOT open any page. bill_make itself tells you which fact to ask him next — ask one short question at a time; never guess the amount or how he was paid.` });
           } else this.session.sendRealtimeInput({ text: typed });
         } catch { /* ignore */ }
       })();

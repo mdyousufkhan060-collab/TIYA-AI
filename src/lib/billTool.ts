@@ -41,10 +41,36 @@ async function findGmail(name: string): Promise<{ email: string; name: string } 
   return pu?.email ? { email: pu.email, name: pu.full_name } : null;
 }
 
+/** its own short tool, so the model picks it at once (a sub-action inside shop_control was missed) */
+export function buildBillTool(): Record<string, unknown> {
+  return {
+    name: 'make_bill',
+    description: 'ADMIN ONLY — MY ROSE BD bill / invoice for someone who bought ROSE Premium or a website from the admin ("শাদ সদাই নামে একটা বিল তৈরি করো", "বিলটা দেখাও", "বিলটা পাঠাও", "বিলগুলো দেখাও"). Call it right away with whatever he said; it answers which fact to ask him next (who, what, amount, how paid — bKash / Nagad / Cash / Bank / Card). Never guess the amount or how he was paid.',
+    parameters: {
+      type: 'OBJECT',
+      properties: {
+        action: { type: 'STRING', description: 'bill_make (default), bill_show, bill_send, bill_list' },
+        bill_name: { type: 'STRING', description: 'buyer or shop name in his words, e.g. শাদ সদাই' },
+        bill_to: { type: 'STRING', description: 'buyer Gmail if he said it' },
+        what: { type: 'STRING', description: 'what was bought, e.g. "Website — Business plan · 12 months"' },
+        months: { type: 'NUMBER', description: 'plan months' },
+        amount: { type: 'NUMBER', description: 'taka paid — only from him' },
+        full_price: { type: 'NUMBER', description: 'full price before a discount' },
+        method: { type: 'STRING', description: 'how paid: bkash, nagad, cash, bank, card — only from him' },
+        trx: { type: 'STRING', description: 'transaction ID / bank reference' },
+        paid_from: { type: 'STRING', description: 'number or bank it came from' },
+        discount_note: { type: 'STRING', description: 'how the discount came' },
+        bill_no: { type: 'STRING', description: 'for bill_show / bill_send: e.g. INV-2026-0003, empty = newest' },
+        confirmed: { type: 'BOOLEAN', description: 'bill_send: true only after he said yes' },
+      },
+    },
+  };
+}
+
 export async function runBillTool(args: A): Promise<Record<string, unknown>> {
   const { data: adm } = await supabase.rpc('is_admin');
   if (adm !== true) return { ok: false, instruction: 'Bills are only for the ROSE admin. Say so in one short Bengali line.' };
-  const act = String(args?.action || '');
+  const act = String(args?.action || 'bill_make').replace(/^(make|show|send|list)$/, 'bill_$1');
 
   if (act === 'bill_list') {
     const { data } = await supabase.from('admin_invoices').select('no,name,email,account_label,total,method,status,created_at').order('created_at', { ascending: false }).limit(8);

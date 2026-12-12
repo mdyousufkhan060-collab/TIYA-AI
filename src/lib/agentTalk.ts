@@ -156,7 +156,7 @@ REAL WORK ONLY: inside your lane, get the real data with your tools in the SAME 
 
 /** 🔒 Dec 10 2026 17:20 (owner: "কে কি করে চ্যাট বক্সে আমি চেক করতে"): a short work line in the chat when one of them uses a tool */
 const WORK_WORDS: Record<string, string> = {
-  shop_control: 'দোকানের আসল তথ্য দেখছে', ads_report: 'অ্যাডের আসল রিপোর্ট দেখছে', pc_control: 'পিসিতে কাজ করছে', pc_task: 'পিসিতে কাজ করছে', phone_task: 'ফোনে কাজ করছে',
+  shop_control: 'দোকানের আসল তথ্য দেখছে', make_bill: 'বিল তৈরি করছে', ads_report: 'অ্যাডের আসল রিপোর্ট দেখছে', pc_control: 'পিসিতে কাজ করছে', pc_task: 'পিসিতে কাজ করছে', phone_task: 'ফোনে কাজ করছে',
   read_rose_guide: 'গাইড পড়ে দেখছে', brain_recall: 'আগের কথা মনে করছে', brain_remember: 'মনে রাখছে', save_item: 'নোট রাখছে',
 };
 export function workLine(tool: string, args?: any): string {

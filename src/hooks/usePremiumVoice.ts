@@ -33,6 +33,7 @@ import { phoneActionToolDeclaration } from '../lib/clientApi';
 // Dec 2 2026 (owner): ROSE saves tasks / notes / ideas from voice (lib/saveItemTool.ts, LOCKED)
 import { buildSaveItemTool, runSaveItem } from '../lib/saveItemTool';
 import { buildShopTool, runShopTool } from '../lib/shopTool';
+import { buildBillTool, runBillTool } from '../lib/billTool';
 import { buildPcTool, runPcTool } from '../lib/pcTool';
 import { buildSwitchSpeakerTool, runSwitchSpeaker } from '../lib/agentTalk';
 import { buildShowShopsTool, runShowShops } from '../lib/shopShow';
@@ -518,7 +519,7 @@ export function usePremiumVoice(opts: Options) {
           ...(lastLanguageLine() ? [{ role: 'system' as const, content: lastLanguageLine() }] : []),
           { role: 'user', content: note ? `[App result, not his words] ${input}` : input },
         ],
-        web ? { forVoice: true, maxTokens: 500, live: true } : { forVoice: true, maxTokens: 300, tools: [phoneActionToolDeclaration(), buildSaveItemTool(), buildShopTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildSwitchSpeakerTool(), buildShowShopsTool()] },
+        web ? { forVoice: true, maxTokens: 500, live: true } : { forVoice: true, maxTokens: 300, tools: [phoneActionToolDeclaration(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildSwitchSpeakerTool(), buildShowShopsTool()] },
       );
       if (!activeRef.current) return;
       if (typeof res.voiceLeft === 'number' || typeof res.textLeft === 'number') {
@@ -542,9 +543,9 @@ export function usePremiumVoice(opts: Options) {
       }
       // Dec 2 2026: save_item → save it, then ROSE says the result in her own words (same "[App result]" turn as phone steps)
       // Dec 2 2026 14:40 (owner): shop_control → read / run his shop website, then ROSE says the result
-      const shopCall = !action && !note ? (res.calls || []).find((c) => c.name === 'shop_control' || c.name === 'pc_control' || c.name === 'pc_task' || c.name === 'phone_task') : undefined;
+      const shopCall = !action && !note ? (res.calls || []).find((c) => c.name === 'shop_control' || c.name === 'make_bill' || c.name === 'pc_control' || c.name === 'pc_task' || c.name === 'phone_task') : undefined;
       if (shopCall) {
-        const r = shopCall.name === 'phone_task' ? await runPhoneAgent(shopCall.args) : shopCall.name === 'pc_task' ? await runPcAgent(shopCall.args) : shopCall.name === 'pc_control' ? await runPcTool(shopCall.args) : await runShopTool(shopCall.args);
+        const r = shopCall.name === 'make_bill' ? await runBillTool(shopCall.args) : shopCall.name === 'phone_task' ? await runPhoneAgent(shopCall.args) : shopCall.name === 'pc_task' ? await runPcAgent(shopCall.args) : shopCall.name === 'pc_control' ? await runPcTool(shopCall.args) : await runShopTool(shopCall.args);
         if (talkAtAsk !== talkRef.current || !activeRef.current) return;
         await runTurn(`${shopCall.name} result: ${JSON.stringify(r)}`, true);
         return;
