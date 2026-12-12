@@ -1142,3 +1142,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 ## Faster shop pages (Dec 12 2026, owner SEO "5") — LOCKED
 - api/_store.js loadShopFull: shop + categories + products in ONE database trip (embedded select); old 2-trip way stays as fallback.
 - api/shop.js: page design and shop rows fetched at the same time; the short shop record comes from the same answer (no second query).
+- The design file (public/demos/store.html) ships inside the shop function (vercel.json functions.includeFiles) and is read from disk; fetch is the fallback.

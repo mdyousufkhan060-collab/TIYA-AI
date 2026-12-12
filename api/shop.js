@@ -3,10 +3,19 @@
 import { esc, loadShop, loadShopFull, shopUrl, whichShop } from './_store.js';
 import { findProduct, productHead, productKey } from './_product_seo.js'; // 🔒 Dec 9 2026 (owner): each product its own page for Google
 
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 let TPL = null;
 let TPL_AT = 0;
 async function template() {
   if (TPL && Date.now() - TPL_AT < 5 * 60 * 1000) return TPL;
+  // 🔒 Dec 12 2026 (SEO "5"): the design file ships with this function (vercel.json includeFiles), so a fresh start
+  // reads it from disk at once instead of fetching it over the internet; the fetch stays as the fallback
+  try {
+    const t = readFileSync(join(process.cwd(), 'public/demos/store.html'), 'utf8');
+    if (t && t.includes('id="view"')) { TPL = t; TPL_AT = Date.now(); return TPL; }
+  } catch { /* fetch below */ }
   const r = await fetch('https://www.myrosebd.com/demos/store.html', { headers: { 'x-rose-ssr': '1' } });
   TPL = await r.text();
   TPL_AT = Date.now();
