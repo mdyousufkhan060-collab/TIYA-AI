@@ -34,6 +34,7 @@ export function buildShopTool(): Record<string, unknown> {
         phones: { type: 'ARRAY', items: { type: 'STRING' }, description: 'For customer_sms: extra customer numbers (e.g. from incomplete)' },
         skip: { type: 'ARRAY', items: { type: 'NUMBER' }, description: 'For send_courier_all: order numbers to leave out' },
         confirmed: { type: 'BOOLEAN', description: 'true ONLY after the owner said yes to this exact change' },
+        shop: { type: 'STRING', description: 'ADMIN only: which shop (name or slug, e.g. IYABD, SHAD SODAI). Empty = every shop for reports' },
       },
       required: ['action'],
     },
@@ -48,7 +49,28 @@ export async function runShopTool(args: any): Promise<Record<string, unknown>> {
     const { data: u } = await supabase.auth.getUser();
     const uid = u?.user?.id;
     if (!uid) return { ok: false, instruction: 'Tell him to sign in first.' };
-    const { data: shop } = await supabase.from('stores').select('id,name,published').eq('owner_id', uid).order('created_at').limit(1).maybeSingle();
+    let { data: shop } = await supabase.from('stores').select('id,name,published').eq('owner_id', uid).order('created_at').limit(1).maybeSingle();
+    // 🔒 Dec 12 2026 (owner: ARIN said "no website" to the admin): the ADMIN owns no shop himself — he runs every ROSE shop.
+    // He can name one (args.shop); a report with no name runs for every live shop, one block per shop.
+    if (!shop || args?.__shopId || args?.shop) {
+      const { data: adm } = await supabase.rpc('is_admin');
+      if (adm === true) {
+        const { data: all } = await supabase.from('stores').select('id,name,slug,published').eq('published', true).order('created_at');
+        const list = (all || []) as Array<{ id: string; name: string; slug: string; published: boolean }>;
+        const want = String(args?.shop || '').trim().toLowerCase().replace(/\s+/g, '');
+        const pick = args?.__shopId ? list.find((x) => x.id === args.__shopId)
+          : want ? list.find((x) => x.slug.replace(/-/g, '') === want.replace(/-/g, '') || (x.name || '').toLowerCase().replace(/\s+/g, '') === want || (x.name || '').toLowerCase().includes(want)) : undefined;
+        if (pick) shop = { id: pick.id, name: pick.name, published: pick.published };
+        else if (!want && !args?.__shopId) {
+          const act0 = String(args?.action || 'summary').toLowerCase();
+          const READ = ['order_report', 'summary', 'courier_day', 'delivery_status', 'payments', 'incomplete', 'products', 'list_orders', 'risky_ips'];
+          if (!READ.includes(act0)) return { ok: false, instruction: `Ask him in one short Bengali line which shop: ${list.map((x) => x.name).join(', ')}. Then call again with shop.` };
+          const shops = [];
+          for (const x of list) shops.push({ shop: x.name, result: await runShopTool({ ...args, __shopId: x.id }) });
+          return { ok: true, admin: true, shops, instruction: 'He is the ROSE admin: report each shop by its name, short, in Bengali.' };
+        } else return { ok: false, instruction: `No live shop named "${args?.shop}". Shops: ${list.map((x) => x.name).join(', ')}.` };
+      }
+    }
     if (!shop) return { ok: false, instruction: 'He has no shop website yet. Tell him he can make one in SHOP DASHBOARD › CREATE MY WEBSITE.' };
     const act = String(args?.action || 'summary').toLowerCase();
     const ask = (what: string) => ({ ok: false, needs_yes: true, instruction: `Nothing changed yet. Ask him in one short Bengali line: "${what} — করব?" and call again with confirmed=true only if he says yes.` });

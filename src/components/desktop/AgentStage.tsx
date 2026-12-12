@@ -6,6 +6,7 @@
  * ONLY her things — never another agent's. "রোজকে ডাকো" / × → the office again. Opened by agentTalk.ts
  * (event rose-agent-stage). Own file.
  */
+import { spokenName } from '../../utils/spokenName';
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AGENTS, type AgentTask } from '../../lib/agents';
@@ -176,7 +177,7 @@ export const AgentStage: React.FC<{ userId: string; level?: number; onAsk?: (tex
           <p className="mt-5 text-[40px] font-extrabold tracking-[0.35em] text-white" style={{ textShadow: `0 0 22px ${a.color}` }}>{a.name}<span className="ml-2 align-middle text-[0.5em] font-semibold tracking-normal text-white/80">{a.nameBn}</span></p>
           <div className="my-1 h-[2px] w-64" style={{ background: a.color }} />
           <p className="text-[12px] font-bold tracking-[0.5em]" style={{ color: a.color }}>• ONLINE</p>
-          <p className="mt-4 text-[15px] font-bold text-white/90">{(userName || 'ইউসুফ')}, বলো, আমি এসেছি।</p>
+          <p className="mt-4 text-[15px] font-bold text-white/90">{spokenName(userName)}, বলো, আমি এসেছি।</p>
         </div>
       ) : (
         <div className="flex h-full flex-col gap-3 overflow-y-auto p-3 pb-28 pt-14 sm:grid sm:gap-2 sm:pb-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)] sm:grid-rows-1 sm:p-6 sm:pt-14" style={{ animation: 'st-in .4s ease-out' }}>

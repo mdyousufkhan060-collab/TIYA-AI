@@ -1,4 +1,5 @@
 import { getLiveToken, reportLiveUsage } from './liveToken';
+import { spokenName } from '../utils/spokenName';
 import { HEARING_RULE } from './hearingRule';
 import { LEARN_RULE } from './learnRule';
 import { buildEndTalkTool, runEndTalk } from './quietMode';
@@ -1138,7 +1139,7 @@ export class LocalLiveSocket {
     this.swapping = false;
     // she says hello by his saved name as soon as she is on the line (not when the talk only healed itself)
     if (greet && this.session && !this.closedByClient) {
-      const nm = st.name || 'ইউসুফ';
+      const nm = spokenName(st.name); // Dec 12 2026: Bangla name, not "YOUSUF"
       const line = who && who !== 'rose' ? `${nm}, বলো, আমি এসেছি।` : `${nm}, এই তো আমি ফিরে এসেছি।`;
       try { this.session.sendRealtimeInput({ text: `[App note, not his words] You have just come on his screen. Say only this one short line now, warmly: "${line}" Then wait for him.` }); } catch { /* ignore */ }
     }

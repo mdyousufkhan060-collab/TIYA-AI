@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { spokenName } from './utils/spokenName';
 import { useBackHandler } from './lib/backStack';
 import { startMorningReport } from './lib/morningReport';
 import { setSettingsDialect } from './utils/roseFiles/dialects';
@@ -873,7 +874,7 @@ export default function App() {
           const hello = () => {
             if (my !== agentSwapRef.current) return;
             if (String(voiceStateNowRef.current) !== 'listening' && w++ < 40) { window.setTimeout(hello, 200); return; }
-            const nm = settings.yourName || 'ইউসুফ';
+            const nm = spokenName(settings.yourName); // Dec 12 2026: Bangla name, not "YOUSUF"
             sendActionFeedbackToLive(`[App note, not his words] You have just arrived on his screen. Say only this one short line now, warmly, in Bangla: "${nm}, বলো, আমি এসেছি।"`);
           };
           window.setTimeout(hello, 400);

@@ -1194,3 +1194,7 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - Storefront: public/demos/rewards.js (window.__roseRw: catchRef, reviewHint, afterReview, trackCards, accountBox); hooks in store-app.js.
 - DB (migration store_rewards): stores.rewards, store_coupons.phone/ref_order/ref_code, store_referrers, _reward_coupon, _review_reward (inside add_store_review + add_store_review_order), store_my_rewards, a_reward_guard (phone-bound + refer first-order/not-own), zz_reward_delivered (giver coupon), rewards_sync, store_rewards_report; store_public_coupons hides reward coupons.
 - ROSE knowledge: src/utils/roseFiles/rewards.ts.
+
+## 🔒 Admin shop reports + spoken name — Dec 12 2026
+- src/lib/shopTool.ts: admin without an own shop → args.shop picks a shop; reports with no shop run for every live shop (one block each); changes ask which shop.
+- src/utils/spokenName.ts: "YOUSUF" → "ইউসুফ" in the agent hello (App.tsx, clientApi.ts, AgentStage.tsx).
