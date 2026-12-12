@@ -45,7 +45,7 @@ const nat = () => (window as unknown as { TiyaNative?: Nat }).TiyaNative;
  *  screen opens; older apps / the browser open the link as before */
 export function openApk(url: string, version = '') {
   if (!url) return;
-  try { void supabase.rpc('log_beta_download', { p_version: version }); } catch { /* ignore */ }
+  try { void supabase.rpc('log_beta_download', { p_version: version }).then(() => undefined, () => undefined); } catch { /* ignore */ }
   const n = nat();
   const st = updateNow().state;
   if (n?.updateInstall && (st === 'need_permission' || st === 'installing' || st === 'downloaded')) { n.updateInstall(); return; }

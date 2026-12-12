@@ -61,7 +61,7 @@ export const PcControlPage: React.FC<{ userId: string; embedded?: boolean; part?
   // command box are gone (ROSE's chat on the right does every PC job, typed or said).
   const card = 'flex flex-col gap-2 rounded-2xl border border-white/15 bg-white/5 p-4 text-left text-white transition hover:bg-white/10';
   const chip = 'rounded-lg bg-white/15 px-3 py-1.5 text-[13px] font-bold hover:bg-white/25';
-  const TITLE: Record<string, string> = { status: '4.1 PC STATUS', live: '4.2 LIVE WORK', files: '4.3 FILES', safety: '4.5 SAFETY · YES LIST', recipes: '4.6 MY RECIPES' }; // Dec 12 2026: same numbers as the menu bars (04 PC)
+  const TITLE: Record<string, string> = { status: 'PC STATUS', live: 'LIVE WORK', files: 'FILES', safety: 'SAFETY · YES LIST', recipes: 'MY RECIPES' }; // Dec 12 2026: name only (menu numbers differ by user type)
   return (
     <section data-testid="pc-control" className={`${embedded ? 'h-full rounded-[14px]' : 'h-[100dvh]'} min-w-0 flex-1 overflow-y-auto bg-[#0e0a1a] px-[4%] py-6 text-white`}>
       <h1 className="text-[18px] font-extrabold tracking-wide">{TITLE[part] || 'PC'}</h1>

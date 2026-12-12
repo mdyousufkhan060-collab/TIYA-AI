@@ -1171,3 +1171,7 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - App.tsx (prio 0): notifications → motivation → admin screen → handleNavigateBack (sub-page → page → menu → before). StorePanel (prio 10): bar → the bar it came from (‹ BACK shows its name).
 - (Dec 12 2026, owner check on PC) Admin pages: Back goes to the admin page you came from (AdminScreen view history, onViewBack keeps the left menu light in step); only the first admin page leaves the admin.
 - PC: a ROSE page's Back returns to the PC place it was opened from (office home, PC, admin…), not 01 ABOUT. PC / WRITER / TEAM pages got ‹ BACK. PC page titles use the menu numbers 4.1 … 4.6.
+- (Dec 12 2026 admin check) Motivation's Back returns to the admin page it came from. Admin dashboard title has no number (1.1 is Income). Old "04 PLANS & PRICES › 4.2" pointers now say 2.3 SIGN-UPS, PLANS & ACCESS / 3.2 AI CREDIT PACKAGES / 4.2 SITE SWITCHES.
+- Page titles show the name only (SettingsShell strips the number; PC titles too) — menu numbers differ by user type.
+- POLICIES opens inside ROSE (settings page 'policies', iframe /policies.html) with Back.
+- myrosebd.com visit counting (site_visit_log) and beta download log now really run (.then) — before, nothing was ever saved, so 7.3 Analysis showed 0.

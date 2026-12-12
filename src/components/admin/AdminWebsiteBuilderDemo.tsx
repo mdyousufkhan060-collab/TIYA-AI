@@ -6,7 +6,7 @@ import { supabase } from '../../lib/supabase';
 /**
  * Admin > 07 WEBSITE BUILDER: the full live history of ROSE Store Builder.
  * Every bar opens real data from Supabase (stores, orders, sign-ups, payments, chats, alerts).
- * Giving access and plan prices live in 04 PLANS & PRICES › 4.2 WEBSITE PLANS & ACCESS. ROSE (app) history stays in its own bars.
+ * Giving access and plan prices live in 2.3 SIGN-UPS, PLANS & ACCESS. ROSE (app) history stays in its own bars.
  */
 type HubStore = {
   id: string; slug: string; name: string; owner_email?: string; published: boolean; suspended: boolean; custom_domain?: string | null;
@@ -157,7 +157,7 @@ export const AdminWebsiteBuilderDemo: React.FC<{ startPage?: Page | 'live' }> = 
             {stat(tk(sales), 'SALES', 'orders')}
             {stat(pending.length, 'TO CHECK', 'payments')}
           </div>
-          <p className="text-[10.5px] text-slate-400">Every Gmail and GIVE ACCESS: 04 PLANS & PRICES › 4.2 WEBSITE PLANS & ACCESS. ROSE branding and download links: 09 SITE SWITCHES.</p>
+          <p className="text-[10.5px] text-slate-400">Every Gmail and GIVE ACCESS: 2.3 SIGN-UPS, PLANS & ACCESS. ROSE branding and download links: 4.2 SITE SWITCHES.</p>
           <div className="grid grid-cols-2 gap-2">
             {ext('/demos/', 'DEMO STORES')}
             {ext('/start', 'STORE SIGN-UP PAGE')}
@@ -234,7 +234,7 @@ export const AdminWebsiteBuilderDemo: React.FC<{ startPage?: Page | 'live' }> = 
 
       {page === 'signups' && (
         <div className="space-y-1.5">
-          <p className="px-1 text-[10.5px] text-slate-400">Everyone who got the Store Builder (free trial from /start, paid, or given by you). To give access to a new Gmail, use 04 PLANS & PRICES › 4.2 WEBSITE PLANS & ACCESS.</p>
+          <p className="px-1 text-[10.5px] text-slate-400">Everyone who got the Store Builder (free trial from /start, paid, or given by you). To give access to a new Gmail, use 2.3 SIGN-UPS, PLANS & ACCESS.</p>
           {!access.length && empty('Nobody has website access yet.')}
           {access.filter((a) => has(a.email, a.plan, a.note)).map((a) => {
             const on = new Date(a.ends_at) > new Date();
@@ -255,7 +255,7 @@ export const AdminWebsiteBuilderDemo: React.FC<{ startPage?: Page | 'live' }> = 
 
       {page === 'payments' && (
         <div className="space-y-1.5">
-          <p className="px-1 text-[10.5px] text-slate-400">APPROVE / REJECT is in 04 PLANS & PRICES › 4.2 WEBSITE PLANS & ACCESS → PAYMENTS TO CHECK. This is the full history.</p>
+          <p className="px-1 text-[10.5px] text-slate-400">APPROVE / REJECT is in 2.3 SIGN-UPS, PLANS & ACCESS → PAYMENTS TO CHECK. This is the full history.</p>
           {!pays.length && empty('No store payments yet.')}
           {pays.filter((p) => has(p.email, p.trx_id, p.sender_number, p.method)).map((p) => (
             <div key={p.id} className={rowCls}>

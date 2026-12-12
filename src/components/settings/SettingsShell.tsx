@@ -257,7 +257,9 @@ export const SettingsShell: React.FC<SettingsShellProps> = ({
         </button>
 
         <h1 className="font-display truncate px-2 text-xs font-semibold tracking-wider text-slate-900 uppercase dark:text-[#F4F5F7]">
-          {title}
+          {/* 🔒 Dec 12 2026 (owner: page numbers did not match the menu, e.g. 05 CHATS under menu 02): the menu numbers
+              differ for Personal / Business, so a page shows its name only; the menu bar keeps its number */}
+          {typeof title === 'string' ? title.replace(/^\s*\d{1,2}(\.\d{1,2})?\s+/, '') : title}
         </h1>
 
         <div className="flex min-w-[40px] justify-end pr-1">{rightAction}</div>

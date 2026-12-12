@@ -774,7 +774,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         ? selectedUser?.full_name || selectedUser?.email || 'User Detail'
         : (
             {
-              dashboard: '1.1 Stats',
+              dashboard: 'Admin dashboard', // Dec 12 2026: not a menu bar, so no number (1.1 is Income)
               users: '02 Users',
               customers: '02 Customers',
               give_premium: '02 Give Premium',

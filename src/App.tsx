@@ -2703,7 +2703,7 @@ export default function App() {
   const notRoot = notifOpen || showMotivationScreen || showAdminScreen || activeTab !== 'home';
   useBackHandler(notRoot, () => {
     if (notifOpen) { setNotifOpen(false); return; }
-    if (showMotivationScreen) { setShowMotivationScreen(false); return; }
+    if (showMotivationScreen) { setShowMotivationScreen(false); if (isAdmin && adminPick !== null) setShowAdminScreen(true); return; }
     if (showAdminScreen) { setShowAdminScreen(false); setAdminPick(null); return; }
     handleNavigateBack();
   }, 0);
@@ -3263,7 +3263,7 @@ export default function App() {
           />
         ) : showMotivationScreen && isAdmin ? (
           <MotivationScreen
-            onBack={() => setShowMotivationScreen(false)}
+            onBack={() => { setShowMotivationScreen(false); if (isAdmin && (desktopTab === 'admin' || adminPick !== null)) setShowAdminScreen(true); } } /* Dec 12 2026: back to the admin page it came from, not the Settings list */
             onBroadcastSaved={() => {
               if (session?.user?.id) {
                 loadAccountData(session.user.id);
@@ -3449,6 +3449,12 @@ export default function App() {
               />
             )}
 
+            {/* 🔒 Dec 12 2026 (owner): POLICIES open inside ROSE (with Back), not in an outside browser window */}
+            {activeTab === 'settings' && settingsPage === 'policies' && (
+              <SettingsShell title="POLICIES" onBack={() => { setSettingsPage('hub'); setSettingsSubpage(null); }}>
+                <iframe title="ROSE policies" src="/policies.html" className="h-[calc(100dvh-140px)] min-h-[420px] w-full rounded-lg border-0 bg-white" />
+              </SettingsShell>
+            )}
             {activeTab === 'settings' && settingsPage === 'team_list' && (
               <SettingsShell title="MY TASK LIST" onBack={() => { setSettingsPage('hub'); setSettingsSubpage(null); }}>
                 <div className="pb-4">

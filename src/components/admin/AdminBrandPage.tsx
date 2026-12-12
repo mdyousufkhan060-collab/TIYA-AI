@@ -50,7 +50,7 @@ export const AdminBrandPage: React.FC = () => <RoseSupportView />;
 
 /** 09 SITE SWITCHES: the admin turns ROSE branding on stores on or off. */
 const SWITCHES: Array<[string, string, string]> = [
-  ['store_footer_made_with_rose', 'MADE WITH ROSE IN STORE FOOTER', 'Master switch for ALL stores. To hide it for one store only, open 04 PLANS & PRICES › 4.2 WEBSITE PLANS & ACCESS and use the switch under that store.'],
+  ['store_footer_made_with_rose', 'MADE WITH ROSE IN STORE FOOTER', 'Master switch for ALL stores. To hide it for one store only, open 2.3 SIGN-UPS, PLANS & ACCESS and use the switch under that store.'],
   ['store_admin_rose_card', 'ROSE SUPPORT CARD IN STORE ADMIN', 'Big ROSE card at the top of every store owner’s admin, with your numbers and WhatsApp.'],
   ['app_rose_card', 'ROSE SUPPORT CARD IN THE APP', 'ROSE card at the top of Settings for every Personal, Student and Business user.'],
   ['site_community', 'ROSE COMMUNITY ON MYROSEBD.COM', 'Real user counts and side-scrolling cards on the homepage. Photos and names only for users who switched it on in MY ACCOUNT.'],

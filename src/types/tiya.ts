@@ -308,7 +308,8 @@ export type SettingsPageId =
   | 'team_list'
   | 'help_feedback'
   | 'app_update'
-  | 'smart_care';
+  | 'smart_care'
+  | 'policies';
 
 export interface UserProfile {
   id: string;

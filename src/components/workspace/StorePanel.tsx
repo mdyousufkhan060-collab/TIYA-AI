@@ -59,7 +59,7 @@ import { INVOICE_SIZES, PRINT_CSS, invoiceDims, kgText, invoicePreviewHTML, STIC
 /**
  * Workspace > MY STORE: the ROSE Store Builder for the store owner.
  * Pick a demo design, then manage Products, Categories, Orders and Homepage.
- * Access comes from Admin > 04 PLANS & PRICES › 4.2 WEBSITE PLANS & ACCESS (or the 15-day free trial).
+ * Access comes from Admin > 2.3 SIGN-UPS, PLANS & ACCESS (or the 15-day free trial).
  */
 type Access = { plan: StorePlanId; ends_at: string; stores_limit: number; products_limit: number } | null;
 export type Store = {

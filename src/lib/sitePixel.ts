@@ -104,7 +104,7 @@ export async function loadSitePixel(): Promise<void> {
     }
     const s = source();
     const device = /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'phone' : 'pc';
-    void supabase.rpc('site_visit_log', { p_visitor: visitor(), p_ev: 'view', p_path: location.pathname, p_source: s.src, p_ad: s.ad, p_device: device });
+    void supabase.rpc('site_visit_log', { p_visitor: visitor(), p_ev: 'view', p_path: location.pathname, p_source: s.src, p_ad: s.ad, p_device: device }).then(() => undefined, () => undefined); // Dec 12 2026: a Supabase call runs only when .then is called — visits were never saved
   } catch {
     /* never break the site */
   }
