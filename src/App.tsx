@@ -1674,6 +1674,11 @@ export default function App() {
         if (w) wx = `\nREAL WEATHER NOW (say this in short Bangla): ${w}`;
       }
       const endNote = commentJob && /reply (to )?all comments/i.test(String((action as { app?: string }).app || '')) ? replyEndNote(result.messageBn || '', result.success) : '';
+      // 🔒 Dec 12 2026 21:34 (owner: "রিপ্লাই শেষ হলে প্রোফাইল থেকে বের হতে পারে না"): replies done → ROSE leaves Facebook
+      // and comes back to her own screen, then says it is finished and asks what next (not when he stopped her)
+      if (endNote && !/USER_BACK|he came back/i.test(String(result.messageBn || ''))) {
+        try { await executePhoneAction({ action: 'close_opened' } as PhoneAction, typeof window !== 'undefined' ? window.TiyaNative : undefined, () => undefined); } catch { /* stays where it is */ }
+      }
       sendActionFeedback(
         `Action result: ${result.success ? 'SUCCESS' : 'FAILED'} — ${result.messageBn}${wx}${endNote}`,
       );
