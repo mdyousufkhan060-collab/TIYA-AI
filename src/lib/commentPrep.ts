@@ -43,27 +43,31 @@ export async function prepareCommentJob(action: PhoneAction, said: string, run: 
   const app = String((action as { app?: string }).app || '').trim();
   if (action.action !== 'open_app' || !OPEN.test(app)) return { action };
   const t = String(said || '');
-  // 1) the ID or Page he named
-  if (NAMES_ACCOUNT.test(t)) {
-    let names = known();
-    if (!names.length) {
-      const r = await run('list my profiles');
-      if (r.success) names = saveProfiles(r.messageBn);
-    }
+  // 1) the ID or Page he named. 🔒 Dec 12 2026 21:30 (owner: "ইসলাম বলছে বললাম, তবুও ওই পেজে না গিয়ে আইডির পোস্টে
+  // রিপ্লাই করছে"): the remembered "where Facebook is now" was old, so no switch happened. Now, whenever a name is heard,
+  // the phone's own switcher is read FRESH (its first row, with the ✓, is where Facebook is right now), then ROSE
+  // switches if needed — a page name alone is enough, no "পেজ" word needed.
+  const cached = known();
+  const namedCached = cached.length ? matchProfile(t, cached) : null;
+  if (NAMES_ACCOUNT.test(t) || namedCached || !cached.length) {
+    const r = await run('list my profiles');
+    const names = r.success ? saveProfiles(r.messageBn) : cached;
+    const nowRow = (r.messageBn.match(/PROFILES:\s*([^|"\n]+)/) || [])[1]?.replace(/^P:/, '').trim() || '';
     const named = names.length ? matchProfile(t, names) : null;
     if (named) {
-      const main = names[0];
-      const active = ls.get('rose_fb_active'); // '' = his own ID, a name = that Page, null = not known
-      const need = named === main ? active !== '' : active !== plainName(named);
-      if (need) {
-        const r = await run(`switch profile ${plainName(named)}`);
-        const sw = (r.messageBn.match(/SWITCHED:\s*([^"\n]+)/) || [])[1];
-        if (!r.success || !sw) {
+      if (plainName(nowRow) !== plainName(named)) {
+        const s2 = await run(`switch profile ${plainName(named)}`);
+        const sw = (s2.messageBn.match(/SWITCHED:\s*([^"\n]+)/) || [])[1];
+        if (!s2.success || !sw) {
           return { action, stop: `${plainName(named)}-এ ঢুকতে পারিনি। এই ফোনের Facebook-এ ওই আইডি বা পেজটা লগইন করা নেই মনে হচ্ছে; আমি পাসওয়ার্ড লিখি না, তাই একবার নিজে লগইন করে দিন, তারপর আবার বলুন।` };
         }
-        ls.set('rose_fb_active', plainName(sw) === plainName(main) ? '' : plainName(sw));
-        await new Promise((r2) => setTimeout(r2, 4000)); // Facebook opens that profile
+        ls.set('rose_fb_active', plainName(sw) === plainName(names[0]) ? '' : plainName(sw));
+        await new Promise((r2) => setTimeout(r2, 5000)); // Facebook opens that profile / page
+      } else if (r.success) {
+        await run('facebook home'); // already there: close the switcher list
       }
+    } else if (r.success) {
+      await run('facebook home');
     }
   }
   // 2) "একদিন আগের ভিডিও" → that video, not the newest

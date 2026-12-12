@@ -1592,6 +1592,9 @@ export default function App() {
         const nat0 = typeof window !== 'undefined' ? window.TiyaNative : undefined;
         const prep = await prepareCommentJob(action, lastSaidRef.current || '', async (app) => {
           const r = await executePhoneAction({ action: 'open_app', app } as PhoneAction, nat0, () => undefined);
+          // every step before the comments is logged too, so a wrong turn can be seen later (Dec 12 2026)
+          const trp = /TRACE<<([\s\S]*?)>>TRACE/.exec(String(r.messageBn || ''));
+          void supabase.from('rose_phone_trace').insert({ step: `prep · ${app}`.slice(0, 120), trace: `${r.success ? 'ok' : 'failed'} · heard: ${String(lastSaidRef.current || '').slice(0, 300)}\n${trp ? trp[1].slice(0, 6000) : String(r.messageBn || '').slice(0, 1500)}` }).then(() => undefined, () => undefined);
           return { success: r.success, messageBn: String(r.messageBn || '') };
         });
         if (prep.stop) {
