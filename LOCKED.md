@@ -1215,3 +1215,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - ROSE knowledge: src/utils/roseFiles/bills.ts.
 - src/lib/billTool.ts (Dec 12 2026): shop_control bill_make/show/send/list — admin only; asks every fact (method never guessed); send only after his yes.
 - 🔒 Dec 12 2026 21:21 — Personal/Student Facebook replies by voice (owner: "খুব সুন্দরভাবে করছে … লক করো"): replyChain.ts (open comments → reply all by itself, one comment job at a time, own post retried as mine), commentPrep.ts (the ID / Page he names is entered first; "একদিন আগের ভিডিও" found by age; end line "তোমার রিপ্লাই কমেন্টগুলো শেষ হয়ে গেছে… এখন কী করবো?"), jobInterrupt.ts (only a short call stops a job). Business stays a separate system (bizCommentReply.ts, notifications).
+- 🔒 Dec 12 2026 21:56 — HOW TO SET UP bar (Personal/Student only, after APP UPDATE): opens https://youtube.com/shorts/E1upGrDT5l0 (lib/howToVideo.ts).
