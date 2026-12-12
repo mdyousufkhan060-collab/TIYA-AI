@@ -754,7 +754,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
   };
 
   // 🔒 Dec 12 2026: the phone / browser back button = this page's Back (lib/backStack.ts)
-  useBackHandler(!navOnly && !barsOnly && view !== 'hub', handleHeaderBack, 5);
+  useBackHandler(!navOnly && !barsOnly && view !== 'hub', () => { if (view === 'developer_tools' && devSubpage) setDevSubpage(null); else handleHeaderBack(); }, 5);
 
   // Dec 6 2026 (owner's admin check): the page title shows the SAME number as its bar (01 … 07, 2.3 …) — the old fixed
   // titles still had the numbers from before the Dec 4 menu (e.g. "3.1 Income" on bar 1.1, two "7.1" pages)
@@ -878,7 +878,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         onClearErrorLog={onClearErrorLog}
         onBack={() => {
           setDevSubpage(null);
-          setView('hub');
+          handleHeaderBack(); // Dec 12 2026: back to the admin page it was opened from
         }}
       />
     );
