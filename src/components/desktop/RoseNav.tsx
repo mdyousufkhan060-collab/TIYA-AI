@@ -49,7 +49,7 @@ const SUB: Record<string, string> = {
   'ws:fb_ads': 'page · ad account · reports', 'ws:biz_profile': 'name · phone · address', 'ws:products': 'items · prices', 'ws:couriers': 'Steadfast · Pathao · RedX',
   'ws:discounts': 'offers · coupons', 'ws:orders': 'new · sent · done', 'ws:customers': 'who bought', 'ws:customer_check': 'courier history',
   'ws:approvals': 'YES / NO', 'ws:biz_dashboard': 'sales · profit', 'ws:expenses': 'costs',
-  'policy': 'privacy · terms', 'set:premium': 'my plan · credits', 'ws:channels': 'WhatsApp · Messenger', 'ws:faqs': 'questions & answers',
+  'set:policies': 'privacy · terms', 'set:premium': 'my plan · credits', 'ws:channels': 'WhatsApp · Messenger', 'ws:faqs': 'questions & answers',
 };
 const THEME_KEY = 'rose_menu_light';
 
