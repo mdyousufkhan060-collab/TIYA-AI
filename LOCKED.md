@@ -1213,3 +1213,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - Mail: edge function admin-invoice (Brevo, roseMail design).
 - UI: src/components/admin/AdminBills.tsx (Money › 1.5 Bills), AdminBillAsk.tsx (30-min ask, mounted in App for admins).
 - ROSE knowledge: src/utils/roseFiles/bills.ts.
+- src/lib/billTool.ts (Dec 12 2026): shop_control bill_make/show/send/list — admin only; asks every fact (method never guessed); send only after his yes.

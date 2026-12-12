@@ -15,11 +15,12 @@ export function buildShopTool(): Record<string, unknown> {
   return {
     name: 'shop_control',
     description:
+      'ADMIN: MY ROSE BD bills / invoices ("বিল তৈরি করো", "বিল দেখাও", "বিল পাঠাও") use action bill_make / bill_show / bill_send. ' +
       'The owner\'s own shop WEBSITE (myrosebd.com shop): read its numbers and run it. Use when he asks about his shop/website sales, orders, customers, stock ("আজ কত বিক্রি হলো", "নতুন অর্ডার কয়টা", "স্টক কত"), or for the whole order picture ("অর্ডারের কী অবস্থা", "আজকের রিপোর্ট": order_report), or delivered / returned parcels (delivery_status), or bKash/Nagad money (payments), or to SMS customers (customer_sms), or about incomplete orders ("অসম্পূর্ণ অর্ডার", "কারা অর্ডার করতে গিয়ে করেনি": incomplete), or to change an order\'s address / phone / discount (edit_order), or to send ALL ready orders to the courier ("সব কুরিয়ারে দাও": send_courier_all), or asks about the courier day ("আজ কয়টা কুরিয়ারে গেল", "কাল কোনগুলো যায়নি", "রাতে যে অর্ডার এসেছে ওগুলো গেছে?", "আজ কুরিয়ারে কী কী দিতে হবে": courier_day), or asks to confirm/ship/cancel an order, change a product price or stock, or turn the website on/off, or block an IP that sent orders from many numbers ("IP ব্লক করো" after ROSE warned him: call risky_ips, then block_ip), or check a customer before sending ("এই নাম্বারটা চেক করো", "১০৪৮ অর্ডারের কাস্টমার ভালো কিনা দেখো": check_customer), or send ONE website order to the courier ("১০৪৮ কুরিয়ারে পাঠাও": send_courier — first call without confirmed, say the check + district/thana and ask; after he says yes call again with confirmed=true; then read the customer message it returns and ask before sending it with trigger_phone_action whatsapp_message / messenger_message). For ANY change: first tell him exactly what will change and ask; call with confirmed=true only after he clearly says yes.',
     parameters: {
       type: 'OBJECT',
       properties: {
-        action: { type: 'STRING', description: 'order_report (everything about today\'s orders in one look — use for "অর্ডারের কী অবস্থা" / morning report), delivery_status (courier delivery: on the way / delivered / returned, synced now), payments (online bKash/Nagad orders whose money has not come, and money that came with no order), customer_sms (SMS to his own customers by order numbers from the shop\'s own SMS account; text + his yes first), incomplete (checkout started but never ordered: who to call), edit_order (change ONE order: fields = address/district/upazila/phone/customer_name/note/discount/delivery; asks first), send_courier_all (all confirmed orders to the courier at once: list + checks first, then his yes; skip = numbers to leave out), courier_day (the courier day book: what went to the courier today / yesterday, last send time, which orders are still to send — left from yesterday, came last night after the last send, came today — and which are not confirmed; use for any question about today\'s / yesterday\'s courier), brain (what ROSE learned about his shop: read it BEFORE writing any ad, post, product text or customer reply for his shop; learn = read the shop again now), summary, products (count, out of stock, best sellers), list_orders, set_order_status, set_price, set_stock, publish, risky_ips, block_ip check_customer (courier record of a phone number, or of an order\'s number) or send_courier (book ONE website order with the shop\'s courier: ROSE checks the buyer and finds district + thana from the address first)' },
+        action: { type: 'STRING', description: 'ADMIN ONLY bills of MY ROSE BD (ROSE Premium / website sold by the admin): bill_make (asks him every fact first — who, what, amount, HOW paid: bKash/Nagad/Cash/Bank/Card), bill_show (opens the A4 bill), bill_send (to the buyer Gmail, only after his yes), bill_list. Shop: order_report (everything about today\'s orders in one look — use for "অর্ডারের কী অবস্থা" / morning report), delivery_status (courier delivery: on the way / delivered / returned, synced now), payments (online bKash/Nagad orders whose money has not come, and money that came with no order), customer_sms (SMS to his own customers by order numbers from the shop\'s own SMS account; text + his yes first), incomplete (checkout started but never ordered: who to call), edit_order (change ONE order: fields = address/district/upazila/phone/customer_name/note/discount/delivery; asks first), send_courier_all (all confirmed orders to the courier at once: list + checks first, then his yes; skip = numbers to leave out), courier_day (the courier day book: what went to the courier today / yesterday, last send time, which orders are still to send — left from yesterday, came last night after the last send, came today — and which are not confirmed; use for any question about today\'s / yesterday\'s courier), brain (what ROSE learned about his shop: read it BEFORE writing any ad, post, product text or customer reply for his shop; learn = read the shop again now), summary, products (count, out of stock, best sellers), list_orders, set_order_status, set_price, set_stock, publish, risky_ips, block_ip check_customer (courier record of a phone number, or of an order\'s number) or send_courier (book ONE website order with the shop\'s courier: ROSE checks the buyer and finds district + thana from the address first)' },
         days: { type: 'NUMBER', description: 'For summary: 1 (today), 7, 30 or 90. Default 1' },
         status: { type: 'STRING', description: 'For list_orders: new, confirmed, packed, shipped, delivered, cancelled, returned, pending (= not delivered yet) or all. For set_order_status: the new status' },
         order_no: { type: 'NUMBER', description: 'For set_order_status: the order number, e.g. 1045. Use 0 with status confirmed to confirm ALL new orders' },
@@ -35,6 +36,17 @@ export function buildShopTool(): Record<string, unknown> {
         skip: { type: 'ARRAY', items: { type: 'NUMBER' }, description: 'For send_courier_all: order numbers to leave out' },
         confirmed: { type: 'BOOLEAN', description: 'true ONLY after the owner said yes to this exact change' },
         shop: { type: 'STRING', description: 'ADMIN only: which shop (name or slug, e.g. IYABD, SHAD SODAI). Empty = every shop for reports' },
+        bill_to: { type: 'STRING', description: 'ADMIN BILL: the buyer Gmail (empty = ROSE finds it from bill_name)' },
+        bill_name: { type: 'STRING', description: 'ADMIN BILL: the buyer or shop name in his words, e.g. শাদ সদাই' },
+        what: { type: 'STRING', description: 'ADMIN BILL: what was bought, e.g. "Website — Business plan · 12 months" or "ROSE Premium — Yearly plan"' },
+        months: { type: 'NUMBER', description: 'ADMIN BILL: months of the plan' },
+        amount: { type: 'NUMBER', description: 'ADMIN BILL: taka actually paid (from HIM, never guessed)' },
+        full_price: { type: 'NUMBER', description: 'ADMIN BILL: the full price before discount (only if there was a discount)' },
+        method: { type: 'STRING', description: 'ADMIN BILL: how he was paid — bkash, nagad, cash, bank, card (from HIM, never guessed)' },
+        trx: { type: 'STRING', description: 'ADMIN BILL: transaction ID / bank reference' },
+        paid_from: { type: 'STRING', description: 'ADMIN BILL: the number or bank it came from' },
+        discount_note: { type: 'STRING', description: 'ADMIN BILL: how the discount came, e.g. "Coupon NEWYEAR · New Year offer"' },
+        bill_no: { type: 'STRING', description: 'ADMIN BILL: bill number for bill_show / bill_send, e.g. INV-2026-0003 (empty = the newest)' },
       },
       required: ['action'],
     },
@@ -45,6 +57,8 @@ const STATUSES = ['new', 'confirmed', 'packed', 'shipped', 'delivered', 'cancell
 const tk = (n: number) => `${Math.round(n).toLocaleString('en-IN')} Tk`;
 
 export async function runShopTool(args: any): Promise<Record<string, unknown>> {
+  // 🔒 Dec 12 2026 (owner): MY ROSE BD bills (admin only) — billTool.ts
+  if (/^bill_/.test(String(args?.action || ''))) return (await import('./billTool')).runBillTool(args);
   try {
     const { data: u } = await supabase.auth.getUser();
     const uid = u?.user?.id;
