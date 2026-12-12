@@ -1599,6 +1599,8 @@ export class LocalLiveSocket {
     // Dec 3 2026 (owner): in the ROSE Windows app "ফিরে আসো" pauses the waz / video and brings ROSE back (pcBubble.ts)
     if (inRoseDesktop()) { pcBack(); return; }
     this.emit({ type: 'phone_action', action: { action: 'close_opened' } as any });
+    // Dec 12 7:16 PM (owner: "ঠিক আছে বেরো" → she said "দরকার হলে রোজ বলে ডেকো"): coming back is not goodbye
+    if (this.session && !this.closedByClient) { try { this.session.sendRealtimeInput({ text: '[App note, not his words] He asked to leave that app and come back: ROSE is on the screen again and still listening. Say one short line like "এই যে, ফিরে এলাম।" — never say goodbye or "ডেকো".' }); } catch { /* ignore */ } }
   }
 
   /** The reply started: if the user's Bangla words came out in other letters, write them again in Bangla. */
@@ -1889,7 +1891,8 @@ export class LocalLiveSocket {
           if (requiresConfirmation(valid)) this.sendTool(call.id, call.name, { status: 'awaiting_user_confirmation', prompt: getConfirmationPromptText(valid) });
           // 🔒 Dec 12 2026 (owner phone: "আটটার অ্যালার্ম বন্ধ করে দাও" → she said done, it was not): an alarm job tells the
           // truth only after the phone answers — the "Action result" note comes in a moment
-          else if (valid.action === 'open_app' && /alarm/i.test(valid.app)) this.sendTool(call.id, call.name, { status: 'running', instruction: 'Started on his phone. Do NOT say it is done yet. Say nothing now; in a moment an "Action result" note comes — then say ONLY what it says, in one short line.' });
+          // Dec 12 7:16 PM (owner): Facebook comment jobs too — she said "করে দিচ্ছি" while the phone said it failed
+          else if (valid.action === 'open_app' && /alarm|comment|reply|friend post|post \d+|video \d+/i.test(valid.app)) this.sendTool(call.id, call.name, { status: 'running', instruction: 'Started on his phone. Do NOT say it is done yet. Say nothing now; in a moment an "Action result" note comes — then say ONLY what it says, in one short line.' });
           else this.sendTool(call.id, call.name, this.turnSaid.trim()
             ? { status: 'done', instruction: 'Done on his phone. You ALREADY told him in this turn — do not say it again. Say nothing now.' }
             : { status: 'done', instruction: 'Done on his phone. Say ONE very short line (3-5 words), once.' });
