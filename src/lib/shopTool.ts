@@ -65,8 +65,18 @@ export async function runShopTool(args: any): Promise<Record<string, unknown>> {
           const act0 = String(args?.action || 'summary').toLowerCase();
           const READ = ['order_report', 'summary', 'courier_day', 'delivery_status', 'payments', 'incomplete', 'products', 'list_orders', 'risky_ips'];
           if (!READ.includes(act0)) return { ok: false, instruction: `Ask him in one short Bengali line which shop: ${list.map((x) => x.name).join(', ')}. Then call again with shop.` };
-          const shops = [];
-          for (const x of list) shops.push({ shop: x.name, result: await runShopTool({ ...args, __shopId: x.id }) });
+          const shops: Array<{ shop: string; result: Record<string, unknown> }> = [];
+          if (act0 === 'order_report') {
+            // Dec 12 2026: fast for the admin — two small reads per shop (the full courier sync per shop was too slow for the live voice)
+            const since = new Date(Math.floor((Date.now() + 216e5) / 864e5) * 864e5 - 216e5).toISOString();
+            for (const x of list) {
+              const [{ data: tn }, { data: op }] = await Promise.all([
+                supabase.from('store_orders').select('total,status').eq('store_id', x.id).gte('created_at', since),
+                supabase.from('store_orders').select('order_no,status,created_at').eq('store_id', x.id).in('status', ['new', 'confirmed', 'packed']).order('created_at').limit(30),
+              ]);
+              shops.push({ shop: x.name, result: { today_orders: (tn || []).length, open_orders: ((op as Array<{ order_no: number; status: string; created_at: string }>) || []).map((o) => ({ no: o.order_no, status: o.status, days_old: Math.floor((Date.now() - new Date(o.created_at).getTime()) / 864e5) })) } });
+            }
+          } else for (const x of list) shops.push({ shop: x.name, result: await runShopTool({ ...args, __shopId: x.id }) });
           // Dec 12 2026: one plain line per shop built here, so the open (unshipped) orders are never left out
           const bn = (n: number) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
           const lines = shops.map(({ shop: nm, result }) => {
