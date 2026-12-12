@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { replyChainNext } from './lib/replyChain';
 import AdminBillAsk from './components/admin/AdminBillAsk';
 import BillViewer from './components/admin/BillViewer';
 import { spokenName } from './utils/spokenName';
@@ -1612,6 +1613,15 @@ export default function App() {
         ),
       );
 
+      // 🔒 Dec 12 2026 (owner): comments opened for a REPLY job → "reply all comments" runs next by itself (replyChain.ts)
+      const chain = replyChainNext(action, result.success, result.messageBn || '', lastSaidRef.current || '');
+      if (chain) {
+        updateMessages((prev) => [
+          ...prev,
+          { id: makeId(), role: 'assistant', text: 'reply all comments খোলা হচ্ছে…', timestamp: Date.now(), pendingAction: chain, actionStatus: 'pending' as const } as (typeof prev)[number],
+        ]);
+        return;
+      }
       // Dec 6 2026 10:53 (owner): a weather search also brings the real weather now (lib/weatherNow.ts)
       let wx = '';
       if (action.action === 'web_search' && WEATHER_Q.test(String((action as { query?: string }).query || '').normalize('NFC'))) {
