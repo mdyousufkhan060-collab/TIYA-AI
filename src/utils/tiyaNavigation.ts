@@ -578,6 +578,7 @@ export function validateNavigateToolArgs(args: unknown): NavigationCommand | nul
     'team_list',
     'help_feedback',
     'smart_care',
+    'scan_learn',
     'app_update',
   ];
 

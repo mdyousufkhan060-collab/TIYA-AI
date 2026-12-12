@@ -129,6 +129,7 @@ import { echoAllActive } from './lib/echoAll';
 import { setLastReply } from './lib/lastReply';
 import { PcCare } from './components/desktop/PcCare';
 import { SmartCarePage } from './components/settings/SmartCarePage';
+import { ScanLearnPage } from './components/settings/ScanLearnPage';
 import { startCareSync } from './lib/smartCare';
 import { PcLiteHome, PcLiteSide, usePcLight, type PcLiteNav } from './components/desktop/PcLite';
 import { PcBizMenu } from './components/desktop/PcBizMenu';
@@ -3537,6 +3538,9 @@ export default function App() {
             )}
             {activeTab === 'settings' && settingsPage === 'smart_care' && (
               <SmartCarePage onBack={() => { setSettingsPage('hub'); setSettingsSubpage(null); }} />
+            )}
+            {activeTab === 'settings' && settingsPage === 'scan_learn' && (
+              <ScanLearnPage onBack={() => { setSettingsPage('hub'); setSettingsSubpage(null); }} />
             )}
             {activeTab === 'settings' && settingsPage === 'app_update' && (
               <AppUpdatePage onBack={() => { setSettingsPage('hub'); setSettingsSubpage(null); }} />

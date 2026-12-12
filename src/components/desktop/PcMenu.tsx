@@ -13,7 +13,7 @@ import { UpdateNotice } from '../beta/BetaPages';
 import { RoseNav } from './RoseNav';
 import { PinkMenu } from './PinkMenu';
 import {
-  BarChart3, BookOpen, Bot, Briefcase, ChevronDown, ChevronRight, ChevronUp, Crown, FileText, FolderOpen, Globe, HelpCircle, Inbox, KeyRound,
+  BarChart3, BookOpen, Camera, Bot, Briefcase, ChevronDown, ChevronRight, ChevronUp, Crown, FileText, FolderOpen, Globe, HelpCircle, Inbox, KeyRound,
   Heart, LayoutDashboard, LifeBuoy, Megaphone, Menu, MessageCircle, Mic, Monitor, Package, Phone, RefreshCw, Settings, Shield, ShoppingCart, Store, Truck,
 } from 'lucide-react';
 
@@ -139,6 +139,7 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
       // 🔒 Dec 2 2026 21:47 (owner OK on settings-flat-demo): no ROSE folder any more — its bars stand one by one,
       // the same for Personal / Student / Business / Admin, on phone and PC. BUSINESS / ADMIN / SUPPORT stay folders.
       ...[
+          st('scan_learn', 'SCAN & LEARN', Camera, '#e11d48'), // 🔒 Dec 12 2026 (owner OK): scan a page → ROSE teaches it
           st('about', 'ABOUT & GUIDE', BookOpen, '#0891b2'),
           st('connections', 'CONNECTIONS', KeyRound, '#0ea5e9'),
           st('voice_language', 'VOICE & LANGUAGE', Mic, '#6366f1'),

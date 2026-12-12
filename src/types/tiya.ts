@@ -309,6 +309,7 @@ export type SettingsPageId =
   | 'help_feedback'
   | 'app_update'
   | 'smart_care'
+  | 'scan_learn'
   | 'policies';
 
 export interface UserProfile {

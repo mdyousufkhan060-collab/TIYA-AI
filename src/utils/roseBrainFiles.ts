@@ -34,6 +34,7 @@ import { COURIER_TABS } from './roseFiles/courierTabs';
 import { RETURN_RULE } from './roseFiles/returnRule';
 import { REWARDS } from './roseFiles/rewards';
 import { BILLS } from './roseFiles/bills';
+import { SCAN_LEARN } from './roseFiles/scanLearn';
 import { ORDER_SHIELD } from './roseFiles/orderShield';
 import { premiumFile } from './roseFiles/premiumPlan';
 import { roseShopsFile } from './roseFiles/roseShops';
@@ -89,6 +90,7 @@ export function allFiles(): F[] {
     f('return-rule', 'Return rule and return policy of a shop', RETURN_RULE),
     f('rewards', 'Review coupon and refer a friend rewards', REWARDS),
     f('bills', 'MY ROSE BD bills / invoices for the admin', BILLS),
+    f('scan_learn', 'SCAN & LEARN: scan a page, ROSE teaches it step by step; study brain', SCAN_LEARN),
     f('order-shield', 'Fake order protection', ORDER_SHIELD),
     f('premium', 'ROSE Premium credits', premiumFile()),
     f('rose-shops', 'ROSE demo shops and designs', roseShopsFile(false)),
