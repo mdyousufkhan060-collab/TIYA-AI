@@ -23,7 +23,11 @@ export const StorePolicies: React.FC<{ storeId: string; value?: Pol | null }> = 
   const [busy, setBusy] = useState(false);
   const save = async () => {
     setBusy(true);
-    const clean: Pol = {};
+    // Dec 12 2026: keep the shop's return rule (return_days, set in DELIVERY & COURIER) when the texts are saved
+    const { data: cur } = await supabase.from('stores').select('policies').eq('id', storeId).maybeSingle();
+    const keep = ((cur as { policies?: Record<string, unknown> } | null)?.policies || {}) as Record<string, unknown>;
+    const clean: Pol & Record<string, unknown> = {};
+    Object.keys(keep).forEach((k) => { if (!ITEMS.some(([x]) => x === k)) clean[k] = keep[k]; });
     ITEMS.forEach(([k]) => { const v = (p[k] || '').trim(); if (v) clean[k] = v.slice(0, 4000); });
     const { error } = await supabase.from('stores').update({ policies: clean, updated_at: new Date().toISOString() }).eq('id', storeId);
     setBusy(false);

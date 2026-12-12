@@ -1179,3 +1179,11 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 ## Delivery charges in Google results + faster search-engine pings (Dec 12 2026, owner "3 আর 4") — LOCKED
 - api/_product_seo.js shipReturn(s): each product (and the shop's offers) carries the shop's DELIVERY & COURIER charges as OfferShippingDetails (BD = outside-Dhaka rate, Dhaka = inside rate). Return policy only when the shop set policies.return_days (or returns=false) — never guessed.
 - seo-ping (IndexNow → Bing, ChatGPT search, Yandex…) now every 10 min, and also sends products just turned OFF, shops whose details changed, and the ?page= list pages.
+
+## 🔒 Return rule — Dec 12 2026 (owner OK, return-mockup)
+- src/components/workspace/ReturnRule.tsx (own file): DEMO_RETURN Bangla template, ShopReturnBox (05 DELIVERY & COURIER › RETURN RULE · ALL PRODUCTS: No return / 3 / 7 / 14 + policy text), ProductReturnPick (PRODUCTS › edit › RETURN · ফেরত).
+- DB: store_products.return_days (null = shop rule, 0 = no return); stores.policies.return_days + .return.
+- StorePolicies.save keeps non-text keys (return_days).
+- Storefront store-app.js: retOf/retLine — green line near ORDER buttons, Return row tag + full text, checkout line (shortest window), default return page text from the rule. CSS .retl/.rtag in store.html.
+- SEO: _product_seo.js shipReturn(s, p) — product rule over shop rule (0 = MerchantReturnNotPermitted).
+- ROSE knowledge: src/utils/roseFiles/returnRule.ts.

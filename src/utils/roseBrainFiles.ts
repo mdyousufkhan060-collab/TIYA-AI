@@ -31,6 +31,7 @@ import { BIZ_INBOX } from './roseFiles/bizInbox';
 import { MY_RECIPES } from './roseFiles/myRecipes';
 import { STORE_BUILDER } from './roseFiles/storeBuilder';
 import { COURIER_TABS } from './roseFiles/courierTabs';
+import { RETURN_RULE } from './roseFiles/returnRule';
 import { ORDER_SHIELD } from './roseFiles/orderShield';
 import { premiumFile } from './roseFiles/premiumPlan';
 import { roseShopsFile } from './roseFiles/roseShops';
@@ -83,6 +84,7 @@ export function allFiles(): F[] {
     f('auto-pilot', 'Business auto-pilot and discount approvals', AUTO_PILOT),
     f('store-builder', 'Website and store builder', STORE_BUILDER),
     f('courier-tabs', 'Courier setup and courier logo on stickers', COURIER_TABS),
+    f('return-rule', 'Return rule and return policy of a shop', RETURN_RULE),
     f('order-shield', 'Fake order protection', ORDER_SHIELD),
     f('premium', 'ROSE Premium credits', premiumFile()),
     f('rose-shops', 'ROSE demo shops and designs', roseShopsFile(false)),

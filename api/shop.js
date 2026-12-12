@@ -77,7 +77,7 @@ export default async function handler(req, res) {
           priceCurrency: 'BDT',
           availability: Number(p.stock) > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
           itemOffered: { '@type': 'Product', name: p.name, image: img((p.images || [])[0]) || undefined, description: (p.description || '').slice(0, 300) || undefined },
-          ...shipReturn(s), // Dec 12 2026: delivery charges for Google
+          ...shipReturn(s, p), // Dec 12 2026: delivery charges + return rule for Google
         })),
       };
       let head = [

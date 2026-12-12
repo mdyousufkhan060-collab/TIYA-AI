@@ -452,6 +452,11 @@
   .hil { margin: 8px 0 0; padding-left: 18px; color: #334155; font-size: 14px; line-height: 1.6; }
   .prow { padding: 0 14px; } .prow a { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid #f1f5f9; color: #111827; }
   .pacc { border-bottom: 1px solid #f1f5f9; } .pacc:last-child { border-bottom: 0; }
+  /* Dec 12 2026 (owner OK, return-mockup): the return rule — a short line near the buttons and a tag in the Return row */
+  .retl { margin: 10px 0 2px; font-size: 13px; font-weight: 700; color: #15803d; text-decoration: none; }
+  .rtag { display: inline-block; margin-left: 2px; padding: 1px 8px; border-radius: 6px; background: #dcfce7; color: #166534; font-size: 12.5px; }
+  .rtag.no { background: #fee2e2; color: #991b1b; }
+  body.dark .retl { color: #4ade80; } body.dark .rtag { background: #14532d; color: #bbf7d0; } body.dark .rtag.no { background: #450a0a; color: #fecaca; }
   .pah { display: flex; width: 100%; gap: 12px; align-items: flex-start; padding: 12px 0; border: 0; background: none; text-align: left; color: #111827; font: inherit; cursor: pointer; }
   .pah i { font-style: normal; font-size: 19px; width: 24px; text-align: center; } .pah span { flex: 1; min-width: 0; } .pah b { display: block; font-size: 14px; } .pah small { color: #64748b; font-size: 12.5px; }
   .pah u { text-decoration: none; color: var(--mute); font-size: 18px; transition: transform .2s; } .pacc.on .pah u { transform: rotate(180deg); color: var(--c); }
@@ -626,7 +631,7 @@
   #zoomV .zx { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 12px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.18); color: #fff; font-size: 26px; line-height: 1; }
   #zoomV .zn { position: absolute; bottom: calc(16px + env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; color: #fff; font: 500 13px system-ui, sans-serif; opacity: .8; }
 </style>
-<link rel="preload" as="script" href="/demos/store-app.js?v=d73af044" />
+<link rel="preload" as="script" href="/demos/store-app.js?v=512fa6e3" />
 </head>
 <body>
 <div class="demo" id="demoBar"><div class="wrap"><span><b>DEMO STORE</b> · sample products · <b>ROSE Store Builder</b></span><span style="display:flex;gap:6px"><a id="adminLink" href="/demos/admin.html" style="background:#fff">See admin</a></span></div></div>
@@ -669,7 +674,7 @@
 <script src="/demos/shopacct.js"></script>
 <script src="/demos/tapfix.js"></script>
 <script src="/hscroll.js" defer></script>
-<script src="/demos/store-app.js?v=d73af044"></script>
+<script src="/demos/store-app.js?v=512fa6e3"></script>
 <script>
 (function () {
   try {

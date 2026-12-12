@@ -54,6 +54,7 @@ import { CategoryEditor } from './CategoryEditor';
 import { AddCustomerForm, type CustRow } from './AddCustomerForm';
 import { saveSmallCopy, backfillSmallCopies } from '../../lib/shopThumbs';
 import { useBackHandler } from '../../lib/backStack';
+import { ProductReturnPick, ShopReturnBox } from './ReturnRule';
 import { INVOICE_SIZES, PRINT_CSS, invoiceDims, kgText, invoicePreviewHTML, STICKER_SIZES, printOrders, stickerHTML, stickerSize, type PrintOrder, type PrintSettings } from '../../utils/storePrint';
 
 /**
@@ -85,6 +86,7 @@ type Prod = {
   description: string; images: string[]; options_label: string; options: string[]; rx: boolean; active: boolean;
   short_description: string; specs: Record<string, string>; cost_price?: number; on_offer?: boolean; sort?: number; weight_kg?: number | string;
   sku?: string; seo?: Record<string, any>; videos?: string[]; size_kg?: Record<string, string>; option_prices?: Record<string, number>;
+  return_days?: number | null; // Dec 12 2026: null = shop rule, 0 = no return (ReturnRule.tsx)
 };
 type Order = {
   id: string; order_no: number; customer_name: string; phone: string; address: string; area: string;
@@ -1443,6 +1445,8 @@ const DeliveryTab: React.FC<{ store: Store; onSaved: () => void; part?: 'deliver
         </div>
         <p className="text-[10.5px] text-slate-400">Charged by the weight of the whole cart (৳). 1.2 kg counts as 2 kg, like the couriers. Put a weight on every product (PRODUCTS → edit → WEIGHT).</p>
       </div>
+      {/* 🔒 Dec 12 2026 (owner OK, return-mockup): the shop's return rule + its policy text (ReturnRule.tsx) */}
+      <ShopReturnBox storeId={store.id} policies={(store as Store & { policies?: Record<string, unknown> }).policies} box={box} input={input} btn={btn} onSaved={onSaved} />
       <div className={box + ' space-y-2'}>
         <p className="text-[11px] font-bold tracking-wider text-teal-300">COURIERS</p>
         {/* Dec 8 2026 (owner OK, courier_mock2): courier TABS like INVOICE & STICKER — each courier's own boxes, where-to-get steps, default courier (CourierTabs.tsx) */}
@@ -3333,6 +3337,7 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
       short_description: (edit.short_description || '').slice(0, 160), specs: edit.specs || {}, cost_price: Number(edit.cost_price) || 0, on_offer: Boolean(edit.on_offer), weight_kg: Math.min(1000, Number(edit.weight_kg) || 0),
       sku: (edit.sku || '').trim() || autoSku(edit.name), seo,
       videos: (edit.videos || []).filter(Boolean).slice(0, 10), size_kg: edit.size_kg || {}, option_prices: cleanOptionPrices((edit.options || []).filter(Boolean), edit.option_prices),
+      return_days: edit.return_days === undefined ? null : edit.return_days, // Dec 12 2026: ReturnRule.tsx
       updated_at: new Date().toISOString(),
     };
     const { error } = edit.id ? await supabase.from('store_products').update(row).eq('id', edit.id) : await supabase.from('store_products').insert({ ...row, sort: prods.length });
@@ -3558,6 +3563,10 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
           <OptionPrices options={edit.options || []} value={edit.option_prices || {}} price={Number(edit.price) || 0} onChange={(v) => setEdit({ ...edit, option_prices: v })} />
         </div>
         {/* Dec 2 2026 (owner OK): size → kg and YouTube videos — own file */}
+        {/* 🔒 Dec 12 2026 (owner OK, return-mockup): this product's return rule (ReturnRule.tsx) */}
+        <div className={card}>
+          <ProductReturnPick value={edit.return_days} capCls={cap} shopDays={(() => { const d = Number(((store as Store & { policies?: { return_days?: number } }).policies || {}).return_days); return Number.isFinite(d) ? d : 7; })()} onChange={(v) => setEdit({ ...edit, return_days: v })} />
+        </div>
         <SizeKg options={edit.options || []} label={edit.options_label || ''} value={edit.size_kg || {}} onChange={(v) => setEdit({ ...edit, size_kg: v })} />
         <VideoLinks value={edit.videos || []} onChange={(v) => setEdit({ ...edit, videos: v })} />
 

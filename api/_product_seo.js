@@ -26,7 +26,7 @@ export function findProduct(prods, key) {
  * inside Dhaka / outside Dhaka) as Google's shipping markup, so search results can show the delivery cost next to the
  * product. A return window is added only when the shop has set one (policies.return_days) — nothing is guessed. LOCKED.
  */
-export function shipReturn(s) {
+export function shipReturn(s, p) {
   const out = {};
   const inD = Number(s && s.delivery_inside);
   const outD = Number(s && s.delivery_outside);
@@ -35,8 +35,13 @@ export function shipReturn(s) {
   if (outD > 0) ship.push({ '@type': 'OfferShippingDetails', shippingRate: rate(outD), shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'BD' } });
   if (inD > 0) ship.push({ '@type': 'OfferShippingDetails', shippingRate: rate(inD), shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'BD', addressRegion: 'Dhaka' } });
   if (ship.length) out.shippingDetails = ship.length === 1 ? ship[0] : ship;
-  const days = Number(s && s.policies && s.policies.return_days);
-  if (days > 0) {
+  // Dec 12 2026: the product's own rule first (store_products.return_days: null = shop rule, 0 = no return)
+  const own = p && p.return_days != null ? Number(p.return_days) : null;
+  const shopD = s && s.policies && s.policies.return_days != null && s.policies.return_days !== '' ? Number(s.policies.return_days) : null;
+  const days = own != null ? own : shopD;
+  if (days === 0) {
+    out.hasMerchantReturnPolicy = { '@type': 'MerchantReturnPolicy', applicableCountry: 'BD', returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted' };
+  } else if (days > 0) {
     out.hasMerchantReturnPolicy = { '@type': 'MerchantReturnPolicy', applicableCountry: 'BD', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: days };
   } else if (s && s.policies && s.policies.returns === false) {
     out.hasMerchantReturnPolicy = { '@type': 'MerchantReturnPolicy', applicableCountry: 'BD', returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted' };
@@ -72,7 +77,7 @@ export function productHead(s, p, shopUrl) {
       availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
       itemCondition: 'https://schema.org/NewCondition',
       seller: { '@type': 'Organization', name: shopName },
-      ...shipReturn(s),
+      ...shipReturn(s, p),
     },
   };
   const head = [

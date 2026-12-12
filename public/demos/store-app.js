@@ -154,7 +154,7 @@ if (liveSlug || ownDomain) {
       var P = prods.map(function (p, i) {
         return { id: i, uuid: p.id, name: p.name, cat: byId[p.category_id] || 'Others', sub: subOf[p.category_id] || '', e: p.emoji || '📦', img: fullImg((p.images || [])[0], 600), imgs: (p.images || []).map(function (u) { return fullImg(u, 900); }),
           price: +p.price, old: +(p.old_price || p.price), rx: p.rx, desc: p.description || '', short: p.short_description || '', long: p.description || '', specs: p.specs || {}, stock: p.stock, optLabel: p.options_label, opts: p.options || [],
-          rating: (4 + ((i * 7) % 10) / 10).toFixed(1), sold: 0, of: !!p.on_offer, kg: +p.weight_kg || 0, sku: p.sku || '', seo: p.seo || {}, vids: p.videos || [], sizeKg: p.size_kg || {}, optPrice: p.option_prices || {} };
+          rating: (4 + ((i * 7) % 10) / 10).toFixed(1), sold: 0, of: !!p.on_offer, kg: +p.weight_kg || 0, sku: p.sku || '', seo: p.seo || {}, vids: p.videos || [], sizeKg: p.size_kg || {}, optPrice: p.option_prices || {}, ret: p.return_days == null ? null : +p.return_days };
       });
       if (P.some(function (p) { return p.cat === 'Others'; }) && !S.categories.some(function (c) { return c[0] === 'Others'; })) S.categories.push(['Others', '🏷️']);
       start(S, P, r.slug);
@@ -234,6 +234,11 @@ function start(S, P, liveId) {
   window.__imgf = function (el, e) { var o = el.getAttribute('data-o'); if (o && el.src.indexOf(o) < 0) { el.removeAttribute('data-o'); el.src = o; } else el.parentNode.textContent = e; };
   var pic = function (p, big) { if (!p.img) return p.e; var s = sm(p.img); return '<img src="' + esc(s) + '"' + (s !== p.img ? ' data-o="' + esc(p.img) + '"' : '') + ' alt="' + esc(p.name) + '" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;font-size:12px" onerror="__imgf(this,\'' + p.e + '\')">'; };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  // 🔒 Dec 12 2026 (owner OK, return-mockup): a product's return window — its own (ReturnRule.tsx) or the shop's rule;
+  // null when the shop never set one. Shown as a short line near the price, in the Return row and on checkout. LOCKED.
+  var retOf = function (p) { var d = p && p.ret != null ? +p.ret : (S.policies && S.policies.return_days != null && S.policies.return_days !== '' ? +S.policies.return_days : null); return isFinite(d) ? d : null; };
+  var bnNum = function (n) { return LANG === 'bn' ? String(n).replace(/\d/g, function (x) { return '০১২৩৪৫৬৭৮৯'[+x]; }) : String(n); };
+  var retLine = function (d) { return d == null ? '' : d > 0 ? (LANG === 'bn' ? bnNum(d) + ' দিনে ফেরত' : d + '-day returns') : (LANG === 'bn' ? 'ফেরত নেওয়া হয় না' : 'No returns'); };
 
   var KIND = window.ROSE_KINDS[window.ROSE_KIND_OF[S.template || id] || 'fashion'] || window.ROSE_KINDS.fashion;
   var DIN = S.delIn != null ? +S.delIn : 70, DOUT = S.delOut != null ? +S.delOut : 130;
@@ -848,7 +853,7 @@ function start(S, P, liveId) {
     // highlights; photos; size (+kg) and quantity; Delivery / Return / Security rows; Description (See more),
     // details, size chart; reviews (write with up to 2 photos, list with photos); same-category and other-category products.
     // Dec 2 2026 17:05 (owner): Delivery / Return / Security open right under the row; opening one closes the other
-    var prow = function (k, ic, head) { var pg = PAGES[k] || ['', '']; return '<div class="pacc" data-k="' + k + '"><button type="button" class="pah" onclick="__rose.acc(this)"><i>' + ic + '</i><span>' + head + '</span><u>⌄</u></button><div class="pab" hidden>' + esc(pg[1]) + '</div></div>'; };
+    var prow = function (k, ic, head) { var pg = PAGES[k] || ['', '']; return '<div class="pacc" data-k="' + k + '"><button type="button" class="pah" onclick="__rose.acc(this)"><i>' + ic + '</i><span>' + head + '</span><u>⌄</u></button><div class="pab" hidden>' + esc(pg[1]).replace(/\n/g, '<br>') + '</div></div>'; };
     var gl = gallery(p).split('<!--TH-->');
     var wsh = st.wish.indexOf(p.id) >= 0;
     var hi = (/\n/.test(short(p)) ? short(p).split(/\n/) : short(p).split(/\.\s+/)).map(function (x) { return x.replace(/^[•\-\s]+/, '').trim(); }).filter(Boolean);
@@ -875,12 +880,13 @@ function start(S, P, liveId) {
       (gl[1] ? '<div class="psec"><div class="sh"><b>' + (LANG === 'bn' ? 'ছবি' : 'Photos') + '</b><small>' + (LANG === 'bn' ? 'চাপলে বড় হবে' : 'tap to see') + '</small></div>' + gl[1] + '</div>' : '') +
       '<div class="psec">' +
       opt + '<div style="display:flex;gap:12px;align-items:center"><b style="font-size:14px">' + t('qty') + '</b><div class="qty"><button id="qm">−</button><span id="qv">1</span><button id="qp">+</button></div><span style="color:' + (stock ? '#16a34a' : '#dc2626') + ';font-size:13px;font-weight:600">● ' + (stock ? t('inStock') : t('outStock')) + '</span>' + (itemKg(p.id, (p.opts && p.opts[0]) || (S.options ? S.options.values[0] : '')) > 0 ? '<span id="pKg" style="font-size:13px;font-weight:600;color:#475569">⚖️ ' + t('weight') + ': ' + kgT(itemKg(p.id, (p.opts && p.opts[0]) || (S.options ? S.options.values[0] : ''))) + '</span>' : '') + '</div>' +
+      (retOf(p) != null ? '<div class="retl">↩ ' + retLine(retOf(p)) + ' · 💵 ' + (LANG === 'bn' ? 'ক্যাশ অন ডেলিভারি' : 'Cash on delivery') + '</div>' : '') +
       '<div class="pbtns"><button class="btn alt" id="addBtn2">' + IC.cart + t('addCart') + '</button><button class="btn" id="buyBtn2">' + t('orderNow') + '</button></div>' +
       '<button class="linkb" onclick="__rose.wish(' + p.id + ');route()">' + (st.wish.indexOf(p.id) >= 0 ? '❤️ Saved' : '🤍 Save to wishlist') + '</button>' +
       '</div>' +
       '<div class="psec prow">' +
         prow('delivery', '🚚', '<b>' + (LANG === 'bn' ? 'ডেলিভারি' : 'Delivery') + ': ' + t('inside') + ' ৳' + DIN + ' · ' + t('outside') + ' ৳' + DOUT + '</b><small>💵 Cash on delivery · ' + t('upTo1') + ' · +৳' + DKIN + '/' + DKOUT + ' ' + t('perKg') + '</small>') +
-        prow('return', '↩', '<b>Return &amp; refund policy</b>') +
+        prow('return', '↩', (function () { var d = retOf(p); return d == null ? '<b>Return &amp; refund policy</b>' : '<b>' + (LANG === 'bn' ? 'ফেরত: ' : 'Returns: ') + '<span class="rtag' + (d > 0 ? '' : ' no') + '">' + (d > 0 ? (LANG === 'bn' ? bnNum(d) + ' দিনের মধ্যে' : 'within ' + d + ' days') : (LANG === 'bn' ? 'ফেরত নেওয়া হয় না' : 'no returns')) + '</span></b><small>' + (d > 0 ? (LANG === 'bn' ? 'পুরো নিয়ম দেখতে চাপুন' : 'Tap for the full policy') : (LANG === 'bn' ? 'ভুল বা ভাঙা পণ্য ডেলিভারির সময় বদলে দেওয়া হয়' : 'Wrong or damaged items are replaced at delivery')) + '</small>'; })()) +
         prow('privacy', '🛡', '<b>Security &amp; Privacy</b><small>' + (LANG === 'bn' ? 'আপনার তথ্য শুধু এই দোকানের কাছে থাকে' : 'Your details stay only with this shop') + '</small>') +
       '</div>' +
       '<div class="psec"><div class="sh"><b>' + (LANG === 'bn' ? 'বিবরণ' : 'Description') + '</b></div><div class="ldesc" id="lDesc">' + lg + '</div>' +
@@ -1058,7 +1064,9 @@ function start(S, P, liveId) {
     var divOpts = '<option value="">' + t('choose') + ' ' + t('division') + '</option>' + BD.map(function (d, i) { return '<option value="' + i + '">' + esc(d[0]) + ' · ' + d[1] + '</option>'; }).join('');
     var pays = PAYLIST.map(function (m, i) { return '<label class="paycard"><input type="radio" name="pay" value="' + m[0] + '"' + (i ? '' : ' checked') + '><span class="pl">' + (m[0] === 'card' ? window.ROSE_LOGO('visa', 20, 1) + window.ROSE_LOGO('mastercard', 20, 1) : window.ROSE_LOGO(m[0], 30, 1)) + '</span><span><b>' + esc(m[0] === 'cod' ? (LANG === 'bn' ? 'ক্যাশ অন ডেলিভারি' : 'Cash on Delivery') : m[0] === 'card' ? (LANG === 'bn' ? 'কার্ড' : 'Card') : m[2]) + '</b>' + (m[0] === 'cod' ? '<small>' + (LANG === 'bn' ? 'হাতে পেয়ে টাকা' : 'Pay on delivery') + '</small>' : m[0] === 'card' ? '<small>VISA · Mastercard</small>' : '') + '</span></label>'; }).join('');
     var nums = S.live ? S.payNumbers || {} : { bkash: '01XXXXXXXXX', nagad: '01XXXXXXXXX', rocket: '01XXXXXXXXX' };
-    return '<div class="crumb"><a href="#/cart">' + t('cart') + '</a> › ' + t('checkout') + '</div><div class="co"><div>' +
+    // Dec 12 2026: the return rule on checkout too (the shortest window among the cart's products)
+    var coRet = (function () { var ds = st.cart.map(function (c) { return P[c.id] ? retOf(P[c.id]) : null; }).filter(function (d) { return d != null; }); return ds.length ? Math.min.apply(null, ds) : null; })();
+    return '<div class="crumb"><a href="#/cart">' + t('cart') + '</a> › ' + t('checkout') + '</div>' + (coRet != null ? '<a class="retl" href="#/page/return" style="display:block;margin:0 0 10px">↩ ' + retLine(coRet) + ' · ' + (LANG === 'bn' ? 'পুরো নিয়ম ›' : 'full policy ›') + '</a>' : '') + '<div class="co"><div>' +
       sec(1, t('details'),
         fld('name', t('fullName'), '<input id="fName" autocomplete="name" placeholder="' + t('namePh') + '" value="' + esc(cust.name || '') + '">', 1) +
         fld('phone', t('mobile'), '<input id="fPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="11" placeholder="01XXXXXXXXX" value="' + esc(cust.phone || '') + '">', 1) +
@@ -1630,6 +1638,8 @@ function start(S, P, liveId) {
   };
   // Dec 2 2026 (owner): each shop writes its own policies in ADMIN › SHOP INFO › POLICIES; empty ones keep the text above
   (function () { var po = S.policies || {}; ['delivery', 'return', 'about', 'privacy', 'terms'].forEach(function (k) { if (po[k] && String(po[k]).trim()) PAGES[k] = [PAGES[k][0], String(po[k]).trim()]; }); })();
+  // Dec 12 2026: a shop that chose a return rule but wrote no text yet shows a plain line built from that rule
+  (function () { var po = S.policies || {}; var d = po.return_days; if ((!po.return || !String(po.return).trim()) && d != null && d !== '') { d = +d; PAGES.return = [PAGES.return[0], d > 0 ? (LANG === 'bn' ? 'পণ্য হাতে পাওয়ার ' + bnNum(d) + ' দিনের মধ্যে অব্যবহৃত অবস্থায়, ট্যাগ ও প্যাকেটসহ ফেরত বা বদল করা যাবে। ভুল বা ভাঙা পণ্য পেলে ডেলিভারির সময়ই জানান।' : 'Return or exchange within ' + d + ' days of delivery, unused, with tags and packet. Tell us at delivery if an item is wrong or damaged.') : (LANG === 'bn' ? 'এই দোকানে পছন্দ না হলে ফেরত নেওয়া হয় না। ভুল বা ভাঙা পণ্য ডেলিভারির সময় জানালে বদলে দেওয়া হয়।' : 'No returns for change of mind. Wrong or damaged items are replaced when reported at delivery.')]; } })();
 
   // Google: each product sets its own title, description and Product data (price, stock) while it is open
   var baseTitle = document.title, mdEl = document.querySelector('meta[name="description"]'), baseDesc = mdEl ? mdEl.getAttribute('content') : '';
