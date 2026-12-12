@@ -123,8 +123,65 @@ export async function runBillTool(args: A): Promise<Record<string, unknown>> {
     });
     const r = data as { ok?: boolean; no?: string; token?: string; error?: string } | null;
     if (error || !r?.ok) return { ok: false, instruction: `Tell him the bill was not made: ${error?.message || r?.error || 'unknown'}` };
-    return { ok: true, made: true, no: r.no, to: email, link: `${SITE}/i/${r.token}`,
+    return { ok: true, made: true, no: r.no, to: email, amount, link: `${SITE}/i/${r.token}`,
       instruction: `Say in Bengali: "${r.no} বিলটা তৈরি করেছি — ${name || email}, ৳${bnNum(amount)}। ${email}-এ পাঠিয়ে দেব, নাকি আগে দেখাব?" If he says দেখাও → bill_show. Send (bill_send, confirmed true) only after his yes.` };
   }
   return { ok: false, instruction: 'Unknown bill action.' };
+}
+
+/* ───────────── 🔒 Dec 12 2026: the bill talk, step by step (chat and typed), so no model can skip it ───────────── */
+type Draft = { name?: string; email?: string; what?: string; months?: number; amount?: number; full?: number; method?: string; trx?: string; from?: string; note?: string; extrasAsked?: boolean; made?: { no: string } };
+let draft: Draft | null = null;
+const bnToEn = (s: string) => s.replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d)));
+
+export function isBillTalk(text: string): boolean {
+  return Boolean(draft) || (/বিল|ইনভয়েস|ইনভয়েজ|invoice/i.test(text) && /তৈরি|বানা|কর|দেখা|পাঠা|make|send|show/i.test(text));
+}
+
+function fill(d: Draft, raw: string) {
+  const t = bnToEn(raw);
+  const mail = t.match(/[\w.+-]+@[\w-]+\.[\w.]+/); if (mail) d.email = mail[0].toLowerCase();
+  const nm = raw.match(/(.+?)\s*(?:নামে|এর নামে|-এর|এর জন্য)\s/); if (nm && !d.name) d.name = nm[1].replace(/^(রোজ|rose)[,\s]*/i, '').trim();
+  const mo = t.match(/(\d{1,2})\s*(মাস|month)/i); if (mo) d.months = Number(mo[1]);
+  if (/বছর|year|yearly/i.test(t) && !d.months) d.months = 12;
+  if (/প্রিমিয়াম|premium/i.test(t)) d.what = `ROSE Premium${d.months ? ` · ${d.months} months` : ''}`;
+  if (/ওয়েবসাইট|website|সাইট|দোকান|shop/i.test(t) && !/নামে একটা বিল/.test(t)) d.what = `Website${/business|বিজনেস/i.test(t) ? ' — Business plan' : /starter|স্টার্টার/i.test(t) ? ' — Starter plan' : ''}${d.months ? ` · ${d.months} months` : ''}`;
+  const full = t.match(/(?:আসল দাম|পুরো দাম|full price)\D{0,6}(\d[\d,]*)/i); if (full) d.full = Number(full[1].replace(/,/g, ''));
+  const amt = t.replace(/(?:আসল দাম|পুরো দাম|full price)\D{0,6}\d[\d,]*/gi, '').match(/(\d[\d,]{2,})\s*(টাকা|tk|taka|৳)?/i);
+  if (amt && !(mo && amt[1] === mo[1])) d.amount = Number(amt[1].replace(/,/g, ''));
+  const m = pickMethod(t); if (m) d.method = m;
+  const trx = raw.match(/\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{8,12}\b/i); if (trx && !mail) d.trx = trx[0].toUpperCase();
+  const from = t.match(/\b01[3-9]\d{8}\b/); if (from) d.from = from[0];
+  const dn = raw.match(/(?:কুপন|coupon|অফার|offer|ছাড়)[^।\n]{0,40}/i); if (dn && d.full) d.note = dn[0].trim();
+}
+
+/** returns ROSE's reply line, or null when it is not bill talk */
+export async function billConversation(text: string): Promise<string | null> {
+  if (!isBillTalk(text)) return null;
+  const { data: adm } = await supabase.rpc('is_admin');
+  if (adm !== true) return null;
+  const t = text.trim();
+  if (draft?.made) {
+    if (/দেখা|show|খোল/i.test(t)) { const r = await runBillTool({ action: 'bill_show', bill_no: draft.made.no }); return r.ok ? `${draft.made.no} বিলটা খুলে দিলাম। ঠিক আছে? পাঠিয়ে দেব?` : 'বিলটা খুলতে পারলাম না।'; }
+    if (/পাঠা|send|হ্যাঁ|হ্যা|জি|ok|ওকে/i.test(t)) { const no = draft.made.no; draft = null; const r = await runBillTool({ action: 'bill_send', bill_no: no, confirmed: true }); return r.ok ? `${no} বিলটা ${(r as { to?: string }).to}-এ পাঠিয়ে দিলাম। ✅` : `পাঠানো গেল না — ${String((r as { instruction?: string }).instruction || '')}`; }
+    if (/না|থাক|বাদ|পরে/i.test(t)) { const no = draft.made.no; draft = null; return `ঠিক আছে, ${no} পাঠালাম না। ADMIN › Money › Bills-এ রইল।`; }
+    draft = null;
+  }
+  if (!draft) {
+    if (/বিল(গুলো)?\s*(দেখাও|লিস্ট)|সব বিল/i.test(t) && !/নামে/.test(t)) { const r = await runBillTool({ action: 'bill_list' }); const b = (r.bills as Array<{ no: string; name: string; total: number; status: string }>) || []; return b.length ? b.slice(0, 5).map((x) => `${x.no} · ${x.name} · ৳${x.total} · ${x.status === 'sent' ? 'পাঠানো' : 'বাকি'}`).join('\n') : 'এখনো কোনো বিল নেই।'; }
+    draft = {};
+  }
+  if (/বাতিল|বাদ দাও|থাক|cancel/i.test(t)) { draft = null; return 'ঠিক আছে, বিলটা বানালাম না।'; }
+  fill(draft, t);
+  if (!draft.email && draft.name) { const g = await findGmail(draft.name); if (g) { draft.email = g.email; draft.name = g.name; } }
+  if (!draft.email) return `কার নামে বিল হবে? নাম বা Gmail বলুন।`;
+  if (!draft.what) return `${draft.name || draft.email}-এর বিল — কী নিয়েছে? (ROSE Premium, নাকি ওয়েবসাইট — কোন প্ল্যান, কত মাস)`;
+  if (!draft.amount) return `কত টাকা দিয়েছে?`;
+  if (!draft.method) return `টাকাটা কিসে দিয়েছে — বিকাশ, নগদ, ক্যাশ, ব্যাংক না কার্ড?`;
+  if (!draft.extrasAsked) { draft.extrasAsked = true; return `Transaction ID বা কোন নম্বর থেকে দিয়েছে? আর কোনো ছাড় ছিল কি (আসল দাম কত, কিসের ছাড়)? না থাকলে "নাই" বলুন।`; }
+  const r = await runBillTool({ action: 'bill_make', bill_to: draft.email, bill_name: draft.name, what: draft.what, months: draft.months, amount: draft.amount,
+    full_price: draft.full, method: draft.method, trx: draft.trx, paid_from: draft.from, discount_note: draft.note });
+  if (!r.ok) { draft = null; return `বিলটা বানাতে পারলাম না — ${String(r.instruction || '')}`; }
+  draft = { made: { no: String(r.no) } };
+  return `${r.no} বিলটা তৈরি করেছি — ${r.to}, ৳${bnNum(Number((r as { amount?: number }).amount) || 0) || ''}। পাঠিয়ে দেব, নাকি আগে দেখাব?`.replace(', ৳০।', '।').replace(', ৳।', '।');
 }

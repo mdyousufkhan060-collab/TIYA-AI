@@ -347,6 +347,9 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
         if (detectDigestAsk(message)) return ok({ ok: true, text: await digestAnswer(), action: null, navigate: null, needsMotivation: false, model: 'digest' });
         const adsAsk = detectAdsAsk(message);
         if (adsAsk) return ok({ ok: true, text: await adsAnswer(adsAsk), action: null, navigate: null, needsMotivation: false, model: 'ads' });
+        // 🔒 Dec 12 2026 (owner): MY ROSE BD bill talk, step by step (billTool.ts) — admin only
+        { const { billConversation } = await import('./billTool'); const said = await billConversation(message).catch(() => null);
+          if (said) return ok({ ok: true, text: said, action: null, navigate: null, needsMotivation: false, model: 'bill' }); }
         const shopAsk = detectShopAsk(message);
         const storeOpen = shopAsk ? null : detectStoreOpen(message);
         if (storeOpen) {
@@ -1980,6 +1983,7 @@ export class LocalLiveSocket {
           const ask = detectAdsAsk(typed);
           if (ask) { said = await adsAnswer(ask); kind = 'ad report from Facebook'; }
           if (!said && isLifeAsk(typed) && !pcFirstAsk(typed)) { said = await lifeAnswer(typed); kind = 'map / weather lookup'; }
+          if (!said) { const { billConversation } = await import('./billTool'); const b = await billConversation(typed).catch(() => null); if (b) { said = b; kind = 'bill step'; } }
           if (!said) said = await routePcMessage(typed);
         } catch { said = null; }
         if (!this.session || this.closedByClient) return;
