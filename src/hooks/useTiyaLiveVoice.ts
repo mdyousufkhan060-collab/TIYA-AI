@@ -116,6 +116,12 @@ export function useTiyaLiveVoice({
   const currentAssistantTurnRef = useRef<string>('');
   const hasStartedUserBubbleRef = useRef<boolean>(false);
   const hasStartedAssistantBubbleRef = useRef<boolean>(false);
+  // 🔒 Dec 12 2026 21:27: chat cleared → his next words start a new bubble (the old one is gone)
+  useEffect(() => {
+    const on = () => { hasStartedUserBubbleRef.current = false; hasStartedAssistantBubbleRef.current = false; currentUserTurnRef.current = ''; currentAssistantTurnRef.current = ''; };
+    window.addEventListener('rose-chat-cleared', on);
+    return () => window.removeEventListener('rose-chat-cleared', on);
+  }, []);
   // Dec 5 2026 (owner): her words type along with her voice, not all at once first (captionPacer.ts)
   const pacerRef = useRef<CaptionPacer | null>(null);
   const lastNavHandledRef = useRef<string>('');

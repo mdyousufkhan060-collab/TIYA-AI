@@ -1309,6 +1309,7 @@ export default function App() {
   }, [session?.user?.id]);
   const chatSyncReadyRef = useRef(false);
   const chatSyncedRef = useRef<Set<string>>(new Set());
+  const clearedAtRef = useRef(0); // 🔒 Dec 12 2026: when he cleared the chat
   const chatTextRef = useRef<Map<string, string>>(new Map());
   const [chatSyncTick, setChatSyncTick] = useState(0);
   const chatSyncedKey = (uid: string) => `rose_chat_synced_${uid}`;
@@ -1320,6 +1321,7 @@ export default function App() {
     }
   };
   const pullChats = useCallback(async (uid: string) => {
+    if (Date.now() - clearedAtRef.current < 20000) return; // 🔒 Dec 12 2026: just cleared — never bring the old chat back
     const { data, error } = await supabase
       .from('user_chat_messages')
       .select('id,role,text,source,ts')
@@ -2428,11 +2430,24 @@ export default function App() {
     [updateMessages],
   );
 
+  // 🔒 Dec 12 2026 21:27 (owner: "চ্যাট ডিলিট করার পরে ভয়েসে ৩০-৪০ সেকেন্ড পরে উত্তর … ডাবল কথা বলে"): the old chat came
+  // back from the cloud a moment after it was cleared (the cloud delete went 200 at a time, a pull ran in between), so the
+  // old talk was in ROSE's way again. Now: the cloud copy is cleared in one go, pulls wait 20 s, and the voice starts a
+  // fresh bubble for his next words.
   const handleClearAllChats = useCallback(() => {
     clearAllChatsStorage();
+    clearedAtRef.current = Date.now();
     setMessages([]);
     setActionLinks({});
-  }, []);
+    const uid = session?.user?.id;
+    if (uid) {
+      chatSyncedRef.current = new Set();
+      chatTextRef.current = new Map();
+      persistChatSynced(uid);
+      void supabase.from('user_chat_messages').delete().eq('user_id', uid).then(() => undefined, () => undefined);
+    }
+    try { window.dispatchEvent(new Event('rose-chat-cleared')); } catch { /* ignore */ }
+  }, [session?.user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleAddMemory = useCallback((text: string) => {
     const clean = text.trim();
