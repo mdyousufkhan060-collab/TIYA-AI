@@ -519,7 +519,14 @@ export function useTiyaLiveVoice({
             // talking is left out, so her voice never shakes the ball), and quiet voices count more (rms × 10)
             // 🔒 Dec 12 2026 20:49 (owner: mic muted on top, yet the ball still jumped to voices around him): muted = the ball
             // stays still and nothing he or anyone near says goes anywhere
-            if (isVoiceMuted()) { setAudioLevel(0); return; }
+            // 🔒 Dec 12 2026 22:48 (owner: "কথা বলেই মাইক বন্ধ করলে ৩৫ সেকেন্ডেও লেখা ওঠে না"): sending NOTHING while muted left
+            // Google waiting for the end of his sentence, so the answer hung. Muted now sends SILENCE instead: his last
+            // sentence ends at once and is answered, and nothing new (no voice around him) is heard.
+            if (isVoiceMuted()) {
+              setAudioLevel(0);
+              wsRef.current.send(JSON.stringify({ type: 'audio', data: float32ToPcm16Base64(new Float32Array(channelData.length)) }));
+              return;
+            }
             if (voiceStateRef.current !== 'speaking') {
               setAudioLevel(Math.min(1, rms * 10));
             }
@@ -530,8 +537,6 @@ export function useTiyaLiveVoice({
           void startMicTap(inputCtx, source, onBlock).then((tap) => {
             if (wsRef.current) processorRef.current = tap; else tap.disconnect();
           });
-        } else if (msg.type === 'input_transcript' && msg.text && isVoiceMuted()) {
-          // muted: words already on the way are dropped too (Dec 12 2026)
         } else if (msg.type === 'input_transcript' && msg.text) {
           heardAtRef.current = Date.now(); // 🔒 Dec 12 2026: his last word (voiceTrace.ts)
           pacerRef.current?.flush();
