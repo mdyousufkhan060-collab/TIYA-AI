@@ -1162,3 +1162,6 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - FIX on a product page sets sessionStorage rose_open_product → PRODUCTS opens that product; home/other pages → DESIGN.
 - GOOGLE READY (with the GBP OPEN button) and GOOGLE SEARCH below are unchanged.
 - store-app.js logs the first page after ?p= / ?page= set it (setTimeout), so Google landings count on the right page.
+
+## Back goes to where you came from (Dec 12 2026, owner) — LOCKED
+- StorePanel (every shop admin, demo admin, admin inside ROSE): each bar remembers the bar it was opened from; ‹ BACK shows that bar's name and goes there (phone back button too, via history entries); from the first bar it goes to the admin home as before.

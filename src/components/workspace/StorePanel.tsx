@@ -27,7 +27,7 @@ import { OfferBannersBox } from './OfferBannersBox';
 import { AdminMenuBar, AdminMenuHead, AdminMenuSearch, AdminMenuShop, menuBtn } from './AdminMenuBars';
 import { AdminNav, type NavGroup, type NavItem } from '../admin/AdminNav';
 import { BusinessInbox } from './BusinessInbox';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronRight, ExternalLink, Loader2, Menu, Moon, Plus, Sun, Trash2, X } from 'lucide-react';
 import { ShopPlanPage } from '../premium/MyPlans';
 import { supabase } from '../../lib/supabase';
@@ -227,6 +227,35 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
   }, []);
   // 🔒 Dec 12 2026 (owner): older photos of the open shop get their small copy by themselves (shopThumbs.ts)
   useEffect(() => { if (store?.id && !store.id.startsWith('demo')) { const t = setTimeout(() => { void backfillSmallCopies(store.id); }, 4000); return () => clearTimeout(t); } return undefined; }, [store?.id]);
+  // 🔒 Dec 12 2026 10:30 (owner: "যে পেজ থেকে ঢুকবে, ব্যাক চাপলে সেখানেই ফিরবে, সব জায়গায়") — one rule for every bar:
+  // each opened bar remembers the bar it was opened from. ‹ BACK (top of every bar) and the phone's own back button go
+  // there; from the first bar they go to the admin home, as before. LOCKED.
+  const tabHist = useRef<string[]>([]);
+  const prevTab = useRef<string>('');
+  const goingBack = useRef(false);
+  useEffect(() => {
+    const was = prevTab.current;
+    prevTab.current = tab;
+    if (tab === 'home') { tabHist.current = []; goingBack.current = false; return; }
+    if (goingBack.current) { goingBack.current = false; return; }
+    if (was && was !== tab) {
+      tabHist.current = [...tabHist.current.filter((x) => x !== tab), was].slice(-20);
+      try { window.history.pushState({ roseTab: tab }, ''); } catch { /* ignore */ }
+    } else if (!was) { try { window.history.pushState({ roseTab: tab }, ''); } catch { /* ignore */ } }
+  }, [tab]);
+  const goBackTab = useCallback(() => {
+    const h = tabHist.current;
+    const to = h.length ? h[h.length - 1] : 'home';
+    tabHist.current = h.slice(0, -1);
+    goingBack.current = true;
+    setPreviewRole('');
+    setTab(to as 'home');
+  }, []);
+  useEffect(() => {
+    const onPop = () => { if (prevTab.current && prevTab.current !== 'home') goBackTab(); };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [goBackTab]);
   const [roles, setRoles] = useState<Record<string, string>>({});
   // WEBSITE ADMIN look: light by default, the ☀️/🌙 button switches (kept on this device)
   // Dec 3 2026 4:43 PM (owner): navy (dark) by default; ☀️ turns it white
@@ -470,8 +499,8 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
           <button type="button" onClick={() => setStaffSel(null)} className="px-1 text-[11px] font-bold tracking-wider text-teal-400">‹ ALL STAFF</button>
         ) : null
       ) : (
-        <button type="button" onClick={() => setTab('home')} className="px-1 text-[11px] font-bold tracking-wider text-teal-400">
-          ‹ {store.name.toUpperCase()}
+        <button type="button" onClick={() => { try { window.history.back(); } catch { goBackTab(); } }} className="px-1 text-[11px] font-bold tracking-wider text-teal-400" data-testid="admin-back">
+          ‹ {(() => { const pv = tabHist.current[tabHist.current.length - 1]; const t2 = pv && pv !== 'home' ? barsFor('owner').find((b) => b[1] === pv)?.[2] : ''; return String(t2 || store.name).toUpperCase(); })()}
         </button>
       )
     );
