@@ -34,28 +34,37 @@ function json<T>(raw: string): T | null {
   try { return JSON.parse(m[0]) as T; } catch { return null; }
 }
 
-/** one AI call with the page photo (key → Google directly; no key → ROSE Premium server) */
-async function ask(img: string, prompt: string): Promise<string> {
+/** a tiny white picture for text-only asks on the Premium server (rose-vision needs one picture) */
+function blank(): string {
+  const c = document.createElement('canvas'); c.width = c.height = 8;
+  const g = c.getContext('2d'); if (g) { g.fillStyle = '#fff'; g.fillRect(0, 0, 8, 8); }
+  return c.toDataURL('image/jpeg', 0.5).split(',')[1] || '';
+}
+
+/** one AI call, with a photo or text only (key → Google directly; no key → ROSE Premium server). Used by every daily page. */
+export async function askAi(prompt: string, img?: string): Promise<string> {
   const key = loadSettings().apiKey?.trim() || '';
   if (key) {
     let last: unknown = null;
+    const parts: unknown[] = img ? [{ inlineData: { mimeType: 'image/jpeg', data: img } }, { text: prompt }] : [{ text: prompt }];
     for (const model of (await pickChatModels(key)).slice(0, 4)) {
       try {
-        const res = await generateContent(key, model, {
-          contents: [{ role: 'user', parts: [{ inlineData: { mimeType: 'image/jpeg', data: img } }, { text: prompt }] }],
-          generationConfig: { temperature: 0.2, maxOutputTokens: 4096 },
-        } as never);
+        const res = await generateContent(key, model, { contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.2, maxOutputTokens: 4096 } }, 45000);
         const t = responseText(res);
         if (t) return t;
       } catch (e) { last = e; }
     }
-    throw new Error(last ? String((last as Error).message || last) : 'ROSE পড়তে পারল না।');
+    throw new Error(last ? String((last as Error).message || last) : 'ROSE উত্তর দিতে পারল না।');
   }
-  const { data, error } = await supabase.functions.invoke('rose-vision', { body: { frames: [img], prompt } });
+  const frame = img || blank();
+  const { data, error } = await supabase.functions.invoke('rose-vision', { body: { frames: [frame], prompt: img ? prompt : `${prompt}
+(Ignore the blank picture.)` } });
   const d = data as { ok?: boolean; text?: string; message?: string } | null;
   if (error || !d?.ok || !d.text) throw new Error(d?.message || 'CONNECTIONS-এ Gemini key দিন, অথবা ROSE Premium চালু করুন।');
   return d.text;
 }
+const ask = (img: string, prompt: string) => askAi(prompt, img);
+export { json as parseJson };
 
 /** 1) read the page: which questions are on it */
 export async function readPage(img: string): Promise<Read> {
@@ -78,9 +87,9 @@ export async function explain(img: string, question: string, read: Read): Promis
     return { level: hit.level, subject: hit.subject, chapter: hit.chapter, topic: hit.topic, question: hit.question, steps: hit.steps, answer: hit.answer,
       verified: true, concept: hit.concept, practical: hit.practical, brainId: hit.id, fromBrain: true };
   }
-  const hint = hit && hit.score > 0.6 ? `\nROSE's study brain has a similar solved question (check it, use it only if it is right): ${JSON.stringify({ q: hit.question, answer: hit.answer, steps: hit.steps })}` : '';
+  const hint = hit && hit.score > 0.6 ? `\nROSE's study brain has a similar solved question (check it, use it only if it is right): ${JSON.stringify({ q: hit.question, answer: hit.answer, steps: hit.steps }).slice(0, 900)}` : '';
   const raw = await ask(img, `${TEACHER}
-The student does not understand this question from the photo: "${question}"
+The student does not understand this question from the photo: "${question.slice(0, 600)}"
 (Level: ${read.level || '?'}, subject: ${read.subject || '?'}, chapter: ${read.chapter || '?'}).${hint}
 Solve it correctly and teach it step by step like a kind private tutor. Then CHECK your answer yourself (put the answer back, check units, or reason again). Return ONLY JSON:
 {"level":"…","subject":"…","chapter":"…","topic":"short topic name",
@@ -91,7 +100,7 @@ Solve it correctly and teach it step by step like a kind private tutor. Then CHE
  "concept":"the main idea / formula to remember, 2-3 Bangla lines",
  "practical":"how this is used in real life, the lab or the workshop (for Diploma / BSc: the practical steps, instruments and common mistakes), 1-3 lines",
  "practice":"one similar small question for the student to try"}
-3 to 8 steps. If it is a theory question, the steps are the points of a full exam answer.`);
+3 to 7 short steps; keep the whole JSON compact (under 700 words). If it is a theory question, the steps are the points of a full exam answer.`);
   const s = json<Solved>(raw);
   if (!s || !Array.isArray(s.steps) || !s.steps.length) throw new Error('ROSE প্রশ্নটা ঠিকমতো পড়তে পারল না। আরেকটু কাছ থেকে, আলোতে স্ক্যান করুন।');
   s.question = s.question || question;

@@ -8,12 +8,13 @@
  * brightly. A bar's page opens on the right.
  */
 import { openOutside } from '../../lib/openOutside';
+import { userMode } from '../../lib/userMode';
 import React, { useMemo, useState } from 'react';
 import { UpdateNotice } from '../beta/BetaPages';
 import { RoseNav } from './RoseNav';
 import { PinkMenu } from './PinkMenu';
 import {
-  BarChart3, BookOpen, Camera, Bot, Briefcase, ChevronDown, ChevronRight, ChevronUp, Crown, FileText, FolderOpen, Globe, HelpCircle, Inbox, KeyRound,
+  AlarmClock, BarChart3, BookOpen, CalendarClock, CalendarDays, Camera, Moon, Timer, Wallet, Bot, Briefcase, ChevronDown, ChevronRight, ChevronUp, Crown, FileText, FolderOpen, Globe, HelpCircle, Inbox, KeyRound,
   Heart, LayoutDashboard, LifeBuoy, Megaphone, Menu, MessageCircle, Mic, Monitor, Package, Phone, RefreshCw, Settings, Shield, ShoppingCart, Store, Truck,
 } from 'lucide-react';
 
@@ -111,6 +112,17 @@ export type MenuOpts = {
   syncLine?: React.ReactNode;
 };
 
+/** 🔒 Dec 12 2026 (owner OK, personal-student-mockup): Personal → MY DAY, REMINDERS, PRAYER TIMES, MY EXPENSES, READ A PAPER, SCAN & LEARN;
+ * Student → MY DAY, CLASS ROUTINE, SCAN & LEARN, QUIZ ME, STUDY TIMER, REMINDERS; Business → SCAN & LEARN; admin → all. */
+function dailyBars(st: (k: string, t: string, I: Parameters<typeof ic>[0], c: string) => PcNode, isAdmin: boolean, showBusiness: boolean): PcNode[] {
+  const m = userMode();
+  const P: Array<[string, string, Parameters<typeof ic>[0], string]> = [['my_day', 'MY DAY', CalendarDays, '#0ea5e9'], ['reminders', 'REMINDERS', AlarmClock, '#f59e0b'], ['prayer_times', 'PRAYER TIMES', Moon, '#10b981'], ['expenses', 'MY EXPENSES', Wallet, '#a855f7'], ['read_paper', 'READ A PAPER', FileText, '#ef4444'], ['scan_learn', 'SCAN & LEARN', Camera, '#e11d48']];
+  const S: Array<[string, string, Parameters<typeof ic>[0], string]> = [['my_day', 'MY DAY', CalendarDays, '#0ea5e9'], ['class_routine', 'CLASS ROUTINE', CalendarClock, '#f59e0b'], ['scan_learn', 'SCAN & LEARN', Camera, '#e11d48'], ['quiz_me', 'QUIZ ME', HelpCircle, '#10b981'], ['study_timer', 'STUDY TIMER', Timer, '#a855f7'], ['reminders', 'REMINDERS', AlarmClock, '#f59e0b']];
+  const pick = isAdmin ? [...P, ...S] : m === 'student' ? S : showBusiness ? [P[5]] : P;
+  const seen = new Set<string>();
+  return pick.filter(([k]) => (seen.has(k) ? false : (seen.add(k), true))).map(([k, t, I, c]) => st(k, t, I, c));
+}
+
 /** the one menu tree — the PC left menu and the phone's Settings use the same bars (phone: without the PC bar) */
 export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite, shopOwner = false, syncLine }: MenuOpts): PcNode[] {
     const ws = (key: string, title: string, I: Parameters<typeof ic>[0], color: string): PcNode => ({ key: `ws:${key}`, title, icon: ic(I), color, onPick: () => onWorkspace(key) });
@@ -139,7 +151,8 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
       // 🔒 Dec 2 2026 21:47 (owner OK on settings-flat-demo): no ROSE folder any more — its bars stand one by one,
       // the same for Personal / Student / Business / Admin, on phone and PC. BUSINESS / ADMIN / SUPPORT stay folders.
       ...[
-          st('scan_learn', 'SCAN & LEARN', Camera, '#e11d48'), // 🔒 Dec 12 2026 (owner OK): scan a page → ROSE teaches it
+          // 🔒 Dec 12 2026 (owner OK, personal-student-mockup): daily bars first — Personal and Student each get their own set
+          ...dailyBars(st, isAdmin, showBusiness),
           st('about', 'ABOUT & GUIDE', BookOpen, '#0891b2'),
           st('connections', 'CONNECTIONS', KeyRound, '#0ea5e9'),
           st('voice_language', 'VOICE & LANGUAGE', Mic, '#6366f1'),
@@ -252,7 +265,8 @@ export const PcMenu: React.FC<{
   adminMode?: boolean;
   onLeaveAdmin?: () => void;
 }> = ({ open, onToggle, isAdmin, showBusiness, activeKey, onPc, onSettings, onWorkspace, onWebsite, adminBars, shopOwner = false, syncLine, adminMode = false, onLeaveAdmin }) => {
-  const tree = useMemo<PcNode[]>(() => buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite, shopOwner, syncLine }), [isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite, shopOwner, syncLine]);
+  const mode = userMode(); // 🔒 Dec 12 2026: Personal / Student daily bars
+  const tree = useMemo<PcNode[]>(() => buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite, shopOwner, syncLine }), [isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite, shopOwner, syncLine, mode]);
 
   // Dec 2 2026 11:25 (owner): every bar starts CLOSED (after a refresh, after a reply, when you come back); a bar opens
   // only when you tap it, and stays as you left it while you work. ROSE never opens a bar by herself.

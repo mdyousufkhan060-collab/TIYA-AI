@@ -310,6 +310,7 @@ export type SettingsPageId =
   | 'app_update'
   | 'smart_care'
   | 'scan_learn'
+  | 'my_day' | 'reminders' | 'prayer_times' | 'expenses' | 'read_paper' | 'class_routine' | 'quiz_me' | 'study_timer'
   | 'policies';
 
 export interface UserProfile {

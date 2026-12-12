@@ -352,6 +352,8 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
         // 🔒 Dec 12 2026 (owner): MY ROSE BD bill talk, step by step (billTool.ts) — admin only
         { const { billConversation } = await import('./billTool'); const said = await billConversation(message).catch(() => null);
           if (said) return ok({ ok: true, text: said, action: null, navigate: null, needsMotivation: false, model: 'bill' }); }
+        { const ex = await import('./expenseTalk'); if (!/দোকান|অর্ডার|ইনভয়েস|বিল.*(তৈরি|বানা|পাঠা|দেখা)/.test(message) && (ex.parseExpense(message) || ex.isTotalAsk(message))) { const said = await ex.expenseAnswer(message).catch(() => null);
+          if (said) return ok({ ok: true, text: said, action: null, navigate: null, needsMotivation: false, model: 'expenses' }); } }
         { const { adminOrderAnswer } = await import('./adminOrderAsk'); const said = await adminOrderAnswer(message).catch(() => null);
           if (said) return ok({ ok: true, text: said, action: null, navigate: null, needsMotivation: false, model: 'orders' }); }
         const shopAsk = detectShopAsk(message);
@@ -905,7 +907,9 @@ export class LocalLiveSocket {
   // Dec 3 2026 (owner list #7): his words of this live turn + whether the model called a PC tool in it
   private turnHeard = '';
   private billNoted = false;
-  private orderNoted = false; // 🔒 Dec 12 2026: one real order report per spoken turn
+  private orderNoted = false;
+  private expenseNoted = false; // 🔒 Dec 12 2026: one MY EXPENSES save per spoken turn
+  private expenseTimer: number | null = null; // 🔒 Dec 12 2026: one real order report per spoken turn
   // Dec 4 2026 20:46 (owner: "ইমোশনাল … এখনো কিছুই হয় না"): his LIVE talk, so ROSE's heart follows him turn by turn
   private heartLog: Array<{ role: 'user' | 'assistant'; text: string; timestamp: number }> = [];
   private turnSaid = '';
@@ -1629,6 +1633,20 @@ export class LocalLiveSocket {
         this.billNoted = true;
         try { this.session.sendRealtimeInput({ text: '[App note, not his words] He is asking about a MY ROSE BD bill / invoice (admin). Call the make_bill tool — ask every missing fact first, one short question at a time; never open a page.' }); } catch { /* ignore */ }
       }
+      // 🔒 Dec 12 2026 (owner OK): a spoken spending line ("আজ বাজারে ২০০ টাকা খরচ হলো") → saved once per turn, 1.5 s after he stops
+      if (!this.expenseNoted && this.session && !this.closedByClient) {
+        if (this.expenseTimer) window.clearTimeout(this.expenseTimer);
+        this.expenseTimer = window.setTimeout(() => {
+          const heard = this.turnHeard;
+          if (this.expenseNoted || /দোকান|অর্ডার|ইনভয়েস|বিল.*(তৈরি|বানা|পাঠা|দেখা)/.test(heard)) return;
+          void import('./expenseTalk').then(async (ex) => {
+            if (this.expenseNoted || !(ex.parseExpense(heard) || ex.isTotalAsk(heard))) return;
+            this.expenseNoted = true;
+            const said = await ex.expenseAnswer(heard).catch(() => null);
+            if (said && this.session && !this.closedByClient) { try { this.session.sendRealtimeInput({ text: `[App note, not his words] Done in MY EXPENSES — tell him this in one short line: ${said}` }); } catch { /* ignore */ } }
+          });
+        }, 1500);
+      }
       // 🔒 Dec 12 2026: a spoken order question (admin) → read the real order report and hand it to her once per turn
       if (!this.orderNoted && this.session && !this.closedByClient) {
         const heard = this.turnHeard;
@@ -1742,6 +1760,7 @@ export class LocalLiveSocket {
       this.turnHeard = '';
       this.billNoted = false;
       this.orderNoted = false;
+      this.expenseNoted = false;
       this.turnPc = false;
       this.turnPhone = false;
       // Dec 4 2026 17:32 (owner): in the app ROSE opened (YouTube / Instagram / TikTok / Facebook), "… সার্চ করো" that the
@@ -2001,6 +2020,7 @@ export class LocalLiveSocket {
           if (!said && isLifeAsk(typed) && !pcFirstAsk(typed)) { said = await lifeAnswer(typed); kind = 'map / weather lookup'; }
           if (!said) { const { billConversation } = await import('./billTool'); const b = await billConversation(typed).catch(() => null); if (b) { said = b; kind = 'bill step'; } }
           if (!said) { const { adminOrderAnswer } = await import('./adminOrderAsk'); const o = await adminOrderAnswer(typed).catch(() => null); if (o) { said = o; kind = 'real order report from the shops'; } }
+          if (!said && !/দোকান|অর্ডার|ইনভয়েস|বিল.*(তৈরি|বানা|পাঠা|দেখা)/.test(typed)) { const ex = await import('./expenseTalk'); if (ex.parseExpense(typed) || ex.isTotalAsk(typed)) { const e = await ex.expenseAnswer(typed).catch(() => null); if (e) { said = e; kind = 'his own spending list (MY EXPENSES)'; } } }
           if (!said) said = await routePcMessage(typed);
         } catch { said = null; }
         if (!this.session || this.closedByClient) return;

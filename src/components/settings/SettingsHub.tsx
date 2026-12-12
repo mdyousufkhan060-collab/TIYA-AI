@@ -1,3 +1,4 @@
+import { userMode } from '../../lib/userMode';
 import React from 'react';
 import { useAppUpdateBadge } from '../beta/useAppUpdateBadge';
 import { SettingsPageId, TiyaSettings, UserProfile } from '../../types/tiya';
@@ -104,7 +105,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
         syncLine,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isAdmin, showBusiness, adminBars, shopOwner, syncLine],
+    [isAdmin, showBusiness, adminBars, shopOwner, syncLine, userMode()],
   );
   const [roseOn, setRoseOn] = React.useState(true);
   React.useEffect(() => {

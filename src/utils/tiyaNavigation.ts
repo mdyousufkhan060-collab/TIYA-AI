@@ -579,6 +579,7 @@ export function validateNavigateToolArgs(args: unknown): NavigationCommand | nul
     'help_feedback',
     'smart_care',
     'scan_learn',
+    'my_day', 'reminders', 'prayer_times', 'expenses', 'read_paper', 'class_routine', 'quiz_me', 'study_timer',
     'app_update',
   ];
 

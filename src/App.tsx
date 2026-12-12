@@ -130,6 +130,9 @@ import { setLastReply } from './lib/lastReply';
 import { PcCare } from './components/desktop/PcCare';
 import { SmartCarePage } from './components/settings/SmartCarePage';
 import { ScanLearnPage } from './components/settings/ScanLearnPage';
+import { DailyRouter, DAILY_PAGES } from './components/daily/DailyRouter';
+import { setUserMode } from './lib/userMode';
+import { startAlarmSync } from './lib/phoneAlarms';
 import { startCareSync } from './lib/smartCare';
 import { PcLiteHome, PcLiteSide, usePcLight, type PcLiteNav } from './components/desktop/PcLite';
 import { PcBizMenu } from './components/desktop/PcBizMenu';
@@ -185,6 +188,7 @@ export default function App() {
   const [errorLog, setErrorLog] = useState<ErrorLogEntry[]>(() => loadErrorLog());
   const [activeTab, setActiveTab] = useState<MainTab>('home');
   const [settingsPage, setSettingsPage] = useState<SettingsPageId>('hub');
+  const [dailyFrom, setDailyFrom] = useState<string | null>(null); // 🔒 Dec 12 2026: MY DAY → a page → back to MY DAY
   const [settingsSubpage, setSettingsSubpage] = useState<string | null>(null);
   const [showAdminScreen, setShowAdminScreen] = useState(false);
   const [showMotivationScreen, setShowMotivationScreen] = useState(false);
@@ -207,6 +211,7 @@ export default function App() {
   const [authReady, setAuthReady] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
+  useEffect(() => { setUserMode(profile?.account_mode); }, [profile?.account_mode]);
   const [profileLoaded, setProfileLoaded] = useState(false);
   const [cachedBirthYear, setCachedBirthYearState] = useState<number | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -348,6 +353,7 @@ export default function App() {
   // 🔒 Dec 2 2026 21:47 (owner OK): SMART CARE — hand his coming tasks to the phone app; "পড়তে বসি" opens TASKS & NOTES
   useEffect(() => {
     if (session?.user?.id) startCareSync(() => { setActiveTab('settings'); setSettingsPage('workspace'); });
+    if (session?.user?.id) startAlarmSync(); // 🔒 Dec 12 2026: reminders, azan, class alerts → ROSE 44 phone alarms
   }, [session?.user?.id]);
 
   useEffect(() => {
@@ -1940,6 +1946,19 @@ export default function App() {
         }
       }
 
+      // 🔒 Dec 12 2026 (owner OK): MY EXPENSES — "আজ বাজারে ২০০ টাকা খরচ হলো" is saved; "এই মাসে কত খরচ?" (expenseTalk.ts)
+      if (!/দোকান|অর্ডার|ইনভয়েস|বিল.*(তৈরি|বানা|পাঠা|দেখা)/.test(text) && !(isAdmin && (await import('./lib/billTool')).isBillTalk(text))) {
+        const ex = await import('./lib/expenseTalk');
+        if (ex.parseExpense(text) || ex.isTotalAsk(text)) {
+          const said = await ex.expenseAnswer(text).catch(() => null);
+          if (said) {
+            updateMessages((prev) => [...prev,
+              { id: makeId(), role: 'user', text, timestamp: Date.now(), source: 'chat' },
+              { id: makeId(), role: 'assistant', text: said, timestamp: Date.now() + 1, source: 'chat' }]);
+            return;
+          }
+        }
+      }
       // 🔒 Dec 12 2026 (owner): MY ROSE BD bill talk, step by step, admin only (billTool.ts) — before any page / model
       if (isAdmin) {
         const bt = await import('./lib/billTool');
@@ -3538,6 +3557,11 @@ export default function App() {
             )}
             {activeTab === 'settings' && settingsPage === 'smart_care' && (
               <SmartCarePage onBack={() => { setSettingsPage('hub'); setSettingsSubpage(null); }} />
+            )}
+            {activeTab === 'settings' && DAILY_PAGES.includes(settingsPage) && (
+              <DailyRouter page={settingsPage} student={profile?.account_mode === 'student'}
+                onBack={() => { const f = dailyFrom; setDailyFrom(null); if (f) navigateTo('settings', f as SettingsPageId, null); else { setSettingsPage('hub'); setSettingsSubpage(null); } }}
+                onOpen={(p) => { setDailyFrom(settingsPage); navigateTo('settings', p as SettingsPageId, null); }} />
             )}
             {activeTab === 'settings' && settingsPage === 'scan_learn' && (
               <ScanLearnPage onBack={() => { setSettingsPage('hub'); setSettingsSubpage(null); }} />
