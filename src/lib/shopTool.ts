@@ -255,13 +255,16 @@ export async function runShopTool(args: any): Promise<Record<string, unknown>> {
     }
     // 🔒 Dec 11 2026 — MORNING ORDER REPORT: one look at everything for today (also when he asks "আজকের অর্ডারের অবস্থা").
     if (act === 'order_report') {
-      const parts = await Promise.all(['courier_day', 'incomplete', 'payments', 'delivery_status'].map((a) => runShopTool({ action: a }).catch(() => ({ ok: false }))));
+      const parts = await Promise.all(['courier_day', 'incomplete', 'payments', 'delivery_status'].map((a) => runShopTool({ action: a, __shopId: args?.__shopId }).catch(() => ({ ok: false }))));
       const [courier, incomplete, payments, delivery] = parts as Array<Record<string, unknown>>;
       const { data: tn } = await supabase.from('store_orders').select('total,status').eq('store_id', shop.id).gte('created_at', new Date(Math.floor((Date.now() + 216e5) / 864e5) * 864e5 - 216e5).toISOString());
       const today = (tn as Array<{ total: number; status: string }>) || [];
-      return { ok: true, today_orders: today.length, today_sales: today.filter((o) => !['cancelled'].includes(o.status)).reduce((a, o) => a + Number(o.total || 0), 0),
+      // Dec 12 2026: orders still waiting from ANY day (an old unconfirmed order was missed)
+      const { data: op } = await supabase.from('store_orders').select('order_no,status,customer_name,created_at').eq('store_id', shop.id).in('status', ['new', 'confirmed', 'packed']).order('created_at').limit(30);
+      const openOrders = ((op as Array<{ order_no: number; status: string; customer_name: string; created_at: string }>) || []).map((o) => ({ no: o.order_no, status: o.status, name: o.customer_name, days_old: Math.floor((Date.now() - new Date(o.created_at).getTime()) / 864e5) }));
+      return { ok: true, today_orders: today.length, open_orders: openOrders, today_sales: today.filter((o) => !['cancelled'].includes(o.status)).reduce((a, o) => a + Number(o.total || 0), 0),
         courier: { ...courier, instruction: undefined }, incomplete: { count: (incomplete as { count?: number }).count || 0 }, payments: { ...payments, instruction: undefined }, delivery: { ...delivery, instruction: undefined },
-        instruction: 'Give him the ORDER REPORT in 5–7 short Bengali lines, most urgent first: আজ কয়টা অর্ডার ও কত টাকা; কুরিয়ারে পাঠানো বাকি কয়টা (কাল/রাত/আজ); কনফার্ম বাকি; অসম্পূর্ণ অর্ডার (ফোন করার মতো); টাকা না আসা অনলাইন অর্ডার; পথে / ডেলিভারি / রিটার্ন. End with ONE next step he can say yes to.' };
+        instruction: 'Give him the ORDER REPORT in 5–7 short Bengali lines, most urgent first (open_orders = still not shipped from ANY day: say how many and the oldest by number and days): আজ কয়টা অর্ডার ও কত টাকা; কুরিয়ারে পাঠানো বাকি কয়টা (কাল/রাত/আজ); কনফার্ম বাকি; অসম্পূর্ণ অর্ডার (ফোন করার মতো); টাকা না আসা অনলাইন অর্ডার; পথে / ডেলিভারি / রিটার্ন. End with ONE next step he can say yes to.' };
     }
     // 🔒 Dec 11 2026 (owner: website orders fully handled by the team, no Facebook needed) — INCOMPLETE ORDERS:
     // a mobile was typed at checkout but the order was never placed (store_checkout_drafts). Read only.
