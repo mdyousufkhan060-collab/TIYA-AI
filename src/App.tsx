@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { prepareCommentJob, replyEndNote } from './lib/commentPrep';
 import { replyChainNext, isCommentJob, commentJobStart, commentJobEnd, noteOwnOpen, shouldRetryAsMine } from './lib/replyChain';
 import AdminBillAsk from './components/admin/AdminBillAsk';
 import BillViewer from './components/admin/BillViewer';
@@ -1584,6 +1585,21 @@ export default function App() {
         updateMessages((prev) => prev.filter((m) => m.id !== msgId));
         return;
       }
+      // 🔒 Dec 12 2026 21:21: the ID / Page he named and "একদিন আগের ভিডিও" are done first (commentPrep.ts)
+      if (commentJob) {
+        const nat0 = typeof window !== 'undefined' ? window.TiyaNative : undefined;
+        const prep = await prepareCommentJob(action, lastSaidRef.current || '', async (app) => {
+          const r = await executePhoneAction({ action: 'open_app', app } as PhoneAction, nat0, () => undefined);
+          return { success: r.success, messageBn: String(r.messageBn || '') };
+        });
+        if (prep.stop) {
+          commentJobEnd();
+          updateMessages((prev) => prev.map((m) => (m.id === msgId ? { ...m, actionStatus: 'failed', actionNote: prep.stop } : m)));
+          sendActionFeedback(`Action result: FAILED — ${prep.stop} Say this to him honestly in one short line.`);
+          return;
+        }
+        action = prep.action;
+      }
       const result = await executePhoneAction(
         action,
         typeof window !== 'undefined' ? window.TiyaNative : undefined,
@@ -1649,8 +1665,9 @@ export default function App() {
         const w = await weatherNow();
         if (w) wx = `\nREAL WEATHER NOW (say this in short Bangla): ${w}`;
       }
+      const endNote = commentJob && /reply (to )?all comments/i.test(String((action as { app?: string }).app || '')) ? replyEndNote(result.messageBn || '', result.success) : '';
       sendActionFeedback(
-        `Action result: ${result.success ? 'SUCCESS' : 'FAILED'} — ${result.messageBn}${wx}`,
+        `Action result: ${result.success ? 'SUCCESS' : 'FAILED'} — ${result.messageBn}${wx}${endNote}`,
       );
     },
     [sendActionFeedback, updateMessages],
