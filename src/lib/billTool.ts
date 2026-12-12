@@ -236,6 +236,14 @@ export async function billConversation(text: string): Promise<string | null> {
     if (/না|থাক|বাদ|পরে/i.test(t)) { const no = draft.made.no; draft = null; return `ঠিক আছে, ${no} পাঠালাম না। ADMIN › Money › Bills-এ রইল।`; }
     draft = null;
   }
+  // 🔒 Dec 12: "INV-2026-0001 বিলটা দেখাও" / "বিলটা দেখাও" → open it in the app (no new draft)
+  const invNo = bnToEn(t).match(/INV[-\s]?\d{4}[-\s]?\d{1,5}/i)?.[0].toUpperCase().replace(/\s/g, '-');
+  if (/দেখা|show|খোল/i.test(t) && !/নামে|তৈরি|বানা/.test(t) && (invNo || /বিলটা|শেষ বিল|নতুন বিল/.test(t)) && !/বিলগুলো|সব বিল/.test(t)) {
+    draft = null;
+    const r = await runBillTool({ action: 'bill_show', bill_no: invNo || '' });
+    if (r.ok) { draft = { made: { no: String(r.no) } }; return `${String(r.no)} বিলটা স্ক্রিনে খুলে দিলাম। ঠিক আছে? পাঠিয়ে দেব?`; }
+    return 'এই নম্বরের কোনো বিল পেলাম না — নম্বরটা আবার বলুন।';
+  }
   if (!draft) {
     if (/বিল(গুলো)?\s*(দেখাও|লিস্ট)|সব বিল/i.test(t) && !/নামে/.test(t)) { const r = await runBillTool({ action: 'bill_list' }); const b = (r.bills as Array<{ no: string; name: string; total: number; status: string }>) || []; return b.length ? b.slice(0, 5).map((x) => `${x.no} · ${x.name} · ৳${x.total} · ${x.status === 'sent' ? 'পাঠানো' : 'বাকি'}`).join('\n') : 'এখনো কোনো বিল নেই।'; }
     draft = {};
