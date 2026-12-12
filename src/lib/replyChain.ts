@@ -19,3 +19,20 @@ export function replyChainNext(action: PhoneAction, ok: boolean, resultText: str
   if (/রিপ্লাই বাকি\s*\(\s*[0০]\b/.test(resultText || '')) return null;
   return { action: 'open_app', app: 'reply all comments' } as PhoneAction;
 }
+
+/**
+ * 🔒 Dec 12 2026 20:19 (owner screenshot: "open post 1 comments" ran twice while the replies were starting): only ONE
+ * comment job (open comments / reply all) runs at a time; a second one asked meanwhile is dropped, not run on top.
+ */
+const COMMENT_JOB = /^(open (latest post comments|post \d+ comments|comments here|first video comments)|reply (to )?all comments)$/i;
+let busyUntil = 0;
+export function isCommentJob(action: PhoneAction): boolean {
+  return action.action === 'open_app' && COMMENT_JOB.test(String((action as { app?: string }).app || '').trim());
+}
+/** true = it may start now (and is marked running); false = another comment job is still running */
+export function commentJobStart(action: PhoneAction): boolean {
+  if (Date.now() < busyUntil) return false;
+  busyUntil = Date.now() + (/reply/i.test(String((action as { app?: string }).app || '')) ? 15 * 60000 : 100000);
+  return true;
+}
+export function commentJobEnd(): void { busyUntil = 0; }

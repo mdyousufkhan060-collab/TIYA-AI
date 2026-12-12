@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { replyChainNext } from './lib/replyChain';
+import { replyChainNext, isCommentJob, commentJobStart, commentJobEnd } from './lib/replyChain';
 import AdminBillAsk from './components/admin/AdminBillAsk';
 import BillViewer from './components/admin/BillViewer';
 import { spokenName } from './utils/spokenName';
@@ -1578,6 +1578,12 @@ export default function App() {
           }
         }
       }
+      // 🔒 Dec 12 2026 20:19: one comment job at a time (replyChain.ts)
+      const commentJob = isCommentJob(action);
+      if (commentJob && !commentJobStart(action)) {
+        updateMessages((prev) => prev.filter((m) => m.id !== msgId));
+        return;
+      }
       const result = await executePhoneAction(
         action,
         typeof window !== 'undefined' ? window.TiyaNative : undefined,
@@ -1588,6 +1594,7 @@ export default function App() {
           if (/^https?:\/\//.test(url)) { if (isPcApp()) { if (!pcJobBusy()) void openInChrome(url); } else openTracked(url); }
         },
       );
+      if (commentJob) commentJobEnd();
       if (action.action === 'courier_dispatch') void refreshParcelsContext(true);
       if (result.success && lastSaidRef.current) void noteHabit(lastSaidRef.current, `PHONE: ${JSON.stringify(action).slice(0, 300)}`, 'phone'); // Dec 9 2026: WORK HABITS
       // the phone's step-by-step trace (what Facebook showed at each step) goes to the debug log, not the chat

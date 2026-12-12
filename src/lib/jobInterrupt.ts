@@ -4,16 +4,20 @@
  * stops the job at once (phone app: RoseBridge "job_stop" → WorkOverlay shows "শুনছি…"); then she answers what he says.
  */
 type Native = { run?: (json: string) => unknown };
-const CALL = /(^|\s)(রোজ|রোস|রোজা|rose|roj)(\s|$|,|!|\?)|থামো|থাম |থামাও|থেমে যাও|দাঁড়াও|দাড়াও|ওয়েট|wait|স্টপ|stop|শোনো|শুনো|এক মিনিট|থামো তো/i;
+// 🔒 Dec 12 2026 20:19 (owner: "কমেন্টগুলো দেখার পরে স্কিনটা ছেড়ে দিচ্ছে … ওইখান থেকেই সব বন্ধ হয়ে যায়"): the open video's
+// own sound (his ROSE video says "রোজ"), or his long first order ("রোজ আমার ফেসবুকে…") stopped the reply job.
+// Now only a SHORT call on its own stops it: "রোজ", "রোজ থামো", "থামো", "স্টপ" (at most 4 words, nothing else said).
+const CALL = /^(রোজ|রোস|রোজা|rose|roj)?[\s,!।?]*(থামো|থাম|থামাও|থেমে যাও|দাঁড়াও|দাড়াও|ওয়েট|wait|স্টপ|stop|শোনো|শুনো|এক মিনিট)?[\s,!।?]*(তো)?[\s,!।?]*$/i;
 let lastAt = 0;
 
 /** call with what he is saying right now (voice transcript); returns true when a running job was stopped */
 export function stopJobIfCalled(heard: string): boolean {
-  if (!CALL.test(heard.normalize('NFC')) || Date.now() - lastAt < 3000) return false;
+  const h = heard.normalize('NFC').trim();
+  if (!h || h.split(/\s+/).length > 4 || !CALL.test(h) || Date.now() - lastAt < 3000) return false;
   const n = (window as unknown as { TiyaNative?: Native }).TiyaNative;
   if (!n?.run) return false;
   try {
-    const r = JSON.parse(String(n.run(JSON.stringify({ action: 'job_stop' })))) as { stopped?: boolean };
+    const r = JSON.parse(String(n.run(JSON.stringify({ action: 'job_stop', voice: true })))) as { stopped?: boolean };
     if (r.stopped) { lastAt = Date.now(); return true; }
   } catch { /* older phone app */ }
   return false;
