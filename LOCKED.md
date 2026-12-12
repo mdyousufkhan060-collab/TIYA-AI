@@ -1156,3 +1156,9 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 
 ## Photo descriptions for Google — alt-text (Dec 12 2026, owner SEO "7") — LOCKED
 - Shop pages: product photos = product name (gallery "name – photo n"), category/sub-category pictures = category name, banners = banner title, offer pictures = product name, logo = "<shop> logo", review photos = "Customer photo".
+
+## GOOGLE REPORT, tidy 4 parts (Dec 12 2026, owner OK google-report-mockup-3, SEO "8") — LOCKED
+- GoogleReportBox.tsx: ON GOOGLE (seen · clicks · CTR · position) · PEOPLE SEARCHED (bars) · IN YOUR SHOP (rpc store_google_visits) · PAGES THEY OPENED (GOOD / pink FIX ›).
+- FIX on a product page sets sessionStorage rose_open_product → PRODUCTS opens that product; home/other pages → DESIGN.
+- GOOGLE READY (with the GBP OPEN button) and GOOGLE SEARCH below are unchanged.
+- store-app.js logs the first page after ?p= / ?page= set it (setTimeout), so Google landings count on the right page.

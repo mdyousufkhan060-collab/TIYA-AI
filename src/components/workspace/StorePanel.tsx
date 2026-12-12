@@ -2424,7 +2424,7 @@ const SeoTab: React.FC<{ store: Store; onSaved: () => void; onGo?: (tab: string)
   return (
     <div className="space-y-2">
       {/* 🔒 Dec 9 2026 (owner OK, shop_google_report_mockup): Google's weekly numbers, top of this bar */}
-      <GoogleReportBox storeId={store.id} ownDomain={Boolean(store.custom_domain && store.domain_ready)} box={box} />
+      <GoogleReportBox storeId={store.id} ownDomain={Boolean(store.custom_domain && store.domain_ready)} box={box} onGo={onGo} />
       <div className={box + ' space-y-2'}>
         <p className="text-[11px] font-bold tracking-wider text-teal-300">GOOGLE READY · {checks.filter((c) => c[1]).length} / {checks.length}</p>
         <div className="h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${score}%` }} /></div>
@@ -3279,6 +3279,17 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
     void load();
   }, [load]);
   const catName = (id?: string | null) => cats.find((c) => c.id === id)?.name || 'Others';
+  // 🔒 Dec 12 2026 (owner OK, google-report-mockup-3): GOOGLE REPORT › FIX on a product opens that product here
+  useEffect(() => {
+    if (!prods.length || !canEdit) return;
+    let want = '';
+    try { want = sessionStorage.getItem('rose_open_product') || ''; } catch { /* ignore */ }
+    if (!want) return;
+    try { sessionStorage.removeItem('rose_open_product'); } catch { /* ignore */ }
+    const w = want.trim().toLowerCase();
+    const hit = prods.find((x) => x.id === want) || prods.find((x) => String(x.name || '').trim().toLowerCase() === w) || prods.find((x) => w.startsWith(String(x.name || '').trim().toLowerCase()));
+    if (hit) { setMsg(''); setEdit(hit); }
+  }, [prods, canEdit]);
   // "Add Product" from the dashboard opens the empty form at once
   useEffect(() => {
     if (addSignal && canEdit) { setMsg(''); setEdit({ ...emptyProd(), options_label: optOf(kind).labels[0] }); }

@@ -1,0 +1,3 @@
+-- 🔒 Dec 12 2026 (owner OK, google-report-mockup-3): applied live via MCP as migration store_google_visits.
+-- public.store_google_visits(p_store uuid, p_days int) → visitors from Google search (not ads), % left at once,
+-- pages per visit, orders + amount, top 6 landing pages with % left. Owner / marketing staff / admin only.

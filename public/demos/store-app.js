@@ -382,7 +382,8 @@ function start(S, P, liveId) {
   window.roseVisit = vlog;
   var lastView = '';
   function vview() { var h = (location.hash || '#/').split('?')[0]; if (h === lastView || /access_token=/.test(h)) return; lastView = h; vlog('view'); }
-  vview(); window.addEventListener('hashchange', vview);
+  // Dec 12 2026: first page logged after ?p= / ?page= set their page, so a Google landing is counted on the right page
+  setTimeout(vview, 0); window.addEventListener('hashchange', vview);
   if (S.live) loadPixels(S.pixels);
   if (S.hideRose) { var hr = document.createElement('style'); hr.textContent = '.made-rose{display:none!important}'; document.head.appendChild(hr); }
   function addCart(pid, opt, q) {
