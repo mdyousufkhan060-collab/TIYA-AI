@@ -593,6 +593,9 @@ export default function App() {
   const handleUpdateLastVoiceMessage = useCallback(
     (role: 'user' | 'assistant', text: string) => {
       const { cleanText, action: parsedAction } = extractActionFromText(text);
+      // 🔒 Dec 12 2026 21:30: his WHOLE sentence (it grows piece by piece in voice) — the page / ID name and "৫ দিন আগের"
+      // were often in the later pieces, and only the first piece was kept
+      if (role === 'user' && text.trim()) lastSaidRef.current = text;
       updateMessages((prev) => {
         if (prev.length === 0) return prev;
         const copy = [...prev];
