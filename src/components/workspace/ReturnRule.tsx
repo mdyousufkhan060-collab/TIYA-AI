@@ -58,7 +58,7 @@ const DaysBox: React.FC<{ value: number | null; onChange: (d: number) => void }>
   const other = value !== null && !RETURN_CHOICES.includes(value);
   return (
     <label className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[12px] font-bold ${other ? 'border-teal-500 bg-teal-600/20 text-white' : 'border-white/15 text-slate-300'}`}>
-      <input type="number" min={1} max={90} inputMode="numeric" aria-label="Return days" placeholder="__" className="h-7 w-11 bg-transparent text-center outline-none" value={other ? String(value) : ''}
+      <input type="number" min={1} max={90} inputMode="numeric" aria-label="Return days" placeholder="__" className="h-7 w-12 bg-transparent text-center outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" value={other ? String(value) : ''}
         onChange={(e) => { const n = Math.round(Number(e.target.value)); if (n >= 1 && n <= 90) onChange(n); }} />
       days
     </label>
@@ -74,7 +74,7 @@ export const ProductReturnPick: React.FC<{
   const cur = value === undefined ? null : value;
   const eff = cur === null ? shopDays : cur;
   const ready = cur === null && shopText.trim() ? shopText : DEMO_RETURN(eff);
-  const own = note != null && note.trim() !== '';
+  const own = note != null; // '' = the owner cleared it to write fresh (saved as the ready text if left empty)
   return (
     <div className="space-y-1.5" data-testid="product-return">
       <p className={capCls}>↩ RETURN · ফেরত</p>
@@ -88,7 +88,7 @@ export const ProductReturnPick: React.FC<{
       <textarea data-testid="product-return-note" className={inputCls + ' min-h-[130px] text-[12.5px] leading-relaxed'} maxLength={4000}
         value={own ? (note as string) : ready} onChange={(e) => onNote(e.target.value === ready ? null : e.target.value)} />
       <div className="flex flex-wrap items-center gap-3 text-[10.5px] text-slate-400">
-        <span>{own ? 'This product shows your own text.' : 'Ready text — edit or replace it; what you write shows on this product.'}</span>
+        <span>{own ? (note!.trim() ? 'This product shows your own text.' : 'Write your own text — left empty, the ready text shows.') : 'Ready text — edit or replace it; what you write shows on this product.'}</span>
         {own && <button type="button" className="font-bold underline" onClick={() => onNote(null)}>Use the ready text again</button>}
       </div>
     </div>
