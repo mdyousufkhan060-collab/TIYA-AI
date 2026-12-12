@@ -86,6 +86,8 @@ const GROQ_ACTION_RULE =
 const errMsg = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
 /** The phone-action tool, for ROSE PREMIUM (the server passes it to Gemini so actions come back as real calls). */
+const lastWork = { t: '', at: 0 }; // 🔒 Dec 12 2026: the same work line is not repeated within 20 s
+
 export function phoneActionToolDeclaration(): Record<string, unknown> {
   return buildPhoneActionTool(false);
 }
@@ -1819,7 +1821,7 @@ export class LocalLiveSocket {
         this.sendTool(call.id, call.name, { ok: false, instruction: 'Nothing done: his answer was not a clear yes. Ask once more in a few words, e.g. "পরিষ্কার করে হ্যাঁ বা না বলুন।", and wait.' });
         continue;
       }
-      { const wl = workLine(call.name, call.args); if (wl) this.emit({ type: 'notice', text: wl }); } // 🔒 Dec 10 2026 17:20: who is doing what, in the chat
+      { const wl = workLine(call.name, call.args); const now = Date.now(); if (wl && !(wl === lastWork.t && now - lastWork.at < 20000)) { lastWork.t = wl; lastWork.at = now; this.emit({ type: 'notice', text: wl }); } } // 🔒 Dec 10 2026 17:20: who is doing what, in the chat
       if (call.name === 'pc_control' || call.name === 'pc_task') this.turnPc = true;
       if (call.name === 'trigger_phone_action') this.turnPhone = true;
       // Dec 5 2026 (owner): "ওকে একটা ভয়েস দাও" — a VOICE message, not a text one (voiceNote.ts; his YES first)

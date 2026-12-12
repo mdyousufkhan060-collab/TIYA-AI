@@ -90,13 +90,13 @@ export async function runBillTool(args: A): Promise<Record<string, unknown>> {
     const link = `${SITE}/i/${b.token}`;
     if (act === 'bill_show') {
       showBill(link, b.no); // 🔒 Dec 12: in-app sheet (window.open was blocked from voice)
-      return { ok: true, opened: true, no: b.no, link, instruction: `The bill ${b.no} is now open full-screen inside the ROSE app. Say in one Bengali line that it is open on the screen, then ask: "ঠিক আছে? ${b.email}-এ পাঠিয়ে দেব?" Send ONLY after his yes (bill_send with confirmed true).` };
+      return { ok: true, opened: true, no: b.no, link, instruction: `The bill ${b.no} is now open full-screen inside the ROSE app. Say in one Bengali line that it is open on the screen, then ask: "ঠিক আছে? ${b.name || 'ওনার'} Gmail-এ পাঠিয়ে দেব?" (do not read the Gmail address aloud) Send ONLY after his yes (bill_send with confirmed true).` };
     }
-    if (args?.confirmed !== true) return { ok: false, needs_yes: true, instruction: `Ask him first: "${b.no} বিলটা ${b.email}-এ পাঠিয়ে দেব?" — send only after his yes.` };
+    if (args?.confirmed !== true) return { ok: false, needs_yes: true, instruction: `Ask him first: "${b.no} বিলটা ${b.name || 'ওনার'} Gmail-এ পাঠিয়ে দেব?" — send only after his yes.` };
     const { data: r, error } = await supabase.functions.invoke('admin-invoice', { body: { id: b.id } });
     const res = (r as { ok?: boolean; error?: string; to?: string } | null) || {};
     if (error || !res.ok) return { ok: false, instruction: `Tell him the bill could not be sent: ${error?.message || res.error || 'unknown'}` };
-    return { ok: true, sent: true, to: res.to, instruction: `Say in one Bengali line: ${b.no} বিলটা ${res.to}-এ পাঠানো হয়েছে।` };
+    return { ok: true, sent: true, to: res.to, instruction: `Say in one short Bengali line: ${b.no} বিলটা ${b.name || ''} Gmail-এ পাঠিয়ে দিয়েছি। (Do not read the Gmail address aloud.)` };
   }
 
   if (act === 'bill_make') {
@@ -232,7 +232,7 @@ export async function billConversation(text: string): Promise<string | null> {
   const t = text.trim();
   if (draft?.made) {
     if (/দেখা|show|খোল/i.test(t)) { const r = await runBillTool({ action: 'bill_show', bill_no: draft.made.no }); return r.ok ? `${draft.made.no} বিলটা খুলে দিলাম। ঠিক আছে? পাঠিয়ে দেব?` : 'বিলটা খুলতে পারলাম না।'; }
-    if (/পাঠা|send|হ্যাঁ|হ্যা|জি|ok|ওকে/i.test(t)) { const no = draft.made.no; draft = null; const r = await runBillTool({ action: 'bill_send', bill_no: no, confirmed: true }); return r.ok ? `${no} বিলটা ${(r as { to?: string }).to}-এ পাঠিয়ে দিলাম। ✅` : `পাঠানো গেল না — ${String((r as { instruction?: string }).instruction || '')}`; }
+    if (/পাঠা|send|হ্যাঁ|হ্যা|জি|ok|ওকে/i.test(t)) { const no = draft.made.no; draft = null; const r = await runBillTool({ action: 'bill_send', bill_no: no, confirmed: true }); return r.ok ? `${no} বিলটা পাঠিয়ে দিলাম ✅ (${(r as { to?: string }).to})` : `পাঠানো গেল না — ${String((r as { instruction?: string }).instruction || '')}`; }
     if (/না|থাক|বাদ|পরে/i.test(t)) { const no = draft.made.no; draft = null; return `ঠিক আছে, ${no} পাঠালাম না। ADMIN › Money › Bills-এ রইল।`; }
     draft = null;
   }

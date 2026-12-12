@@ -160,7 +160,9 @@ const WORK_WORDS: Record<string, string> = {
   read_rose_guide: 'গাইড পড়ে দেখছে', brain_recall: 'আগের কথা মনে করছে', brain_remember: 'মনে রাখছে', save_item: 'নোট রাখছে',
 };
 export function workLine(tool: string, args?: any): string {
-  const w = WORK_WORDS[tool];
+  let w = WORK_WORDS[tool];
+  // 🔒 Dec 12 2026 (owner: "দুইবার তিনবার করে উঠে… ক্লিয়ার করো"): a bill question/answer gets no work line; only sending shows one
+  if (tool === 'make_bill') { const act = String(args?.action || ''); if (!/send/.test(act)) return ''; w = 'বিলটা পাঠাচ্ছে'; }
   if (!w) return '';
   const a = AGENTS.find((x) => x.id === (talkAgent() || 'rose'));
   const what = tool === 'shop_control' && args?.action ? ` (${String(args.action)})` : '';
