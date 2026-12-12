@@ -1,5 +1,5 @@
 // 🔒 LOCKED (owner MD YOUSUF KHAN, Dec 9 2026 — shops on their own domains must be found without any account):
-// every 30 minutes (cron) the products that were added or changed are told to Bing / Yandex / Seznam / Naver through
+// every 10 minutes (cron, Dec 12 2026; was 30) the products that were added or changed are told to Bing / Yandex / Seznam / Naver through
 // IndexNow (free, no account). The key file is public/33d6a7f656a7e2c3f9595af9817c0cf6.txt, served on every shop
 // address by the same site. Google reads the shops' /store-sitemap.xml. Own function.
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -10,10 +10,14 @@ const shopUrl = (s: any) => (s.custom_domain && s.domain_ready ? `https://${s.cu
 
 Deno.serve(async (req) => {
   const b = await req.json().catch(() => ({}));
-  const mins = Math.min(Math.max(Number(b.minutes) || 35, 5), 60 * 24 * 30);
+  const mins = Math.min(Math.max(Number(b.minutes) || 13, 5), 60 * 24 * 30); // Dec 12 2026: runs every 10 min (was 30)
   const since = new Date(Date.now() - mins * 60000).toISOString();
-  const { data: prods } = await db.from("store_products").select("id,seo,store_id,updated_at").eq("active", true).gte("updated_at", since).limit(2000);
-  const ids = [...new Set((prods || []).map((p: any) => p.store_id))];
+  // 🔒 Dec 12 2026 (owner: SEO "4" — new things reach search engines by themselves): also products just turned OFF (their
+  // address now answers 404, so engines drop it), shops whose own details changed (home page), and the shop's list pages
+  // (?page=2 …, 24 products each) when products were added or removed. LOCKED.
+  const { data: prods } = await db.from("store_products").select("id,seo,store_id,updated_at,active").gte("updated_at", since).limit(2000);
+  const { data: changedShops } = await db.from("stores").select("id").gte("updated_at", since).limit(500);
+  const ids = [...new Set([...(prods || []).map((p: any) => p.store_id), ...(changedShops || []).map((x: any) => x.id)])];
   const { data: shops } = ids.length ? await db.from("stores").select("id,slug,custom_domain,domain_ready,subdomain_ready,published,suspended").in("id", ids) : { data: [] };
   const byHost = new Map<string, string[]>();
   for (const s of shops || []) {
@@ -21,7 +25,13 @@ Deno.serve(async (req) => {
     const base = shopUrl(s);
     const host = new URL(base).host;
     const list = byHost.get(host) || [base];
-    for (const p of (prods || []).filter((x: any) => x.store_id === s.id)) list.push(`${base}${base.includes("?") ? "&" : "?"}p=${encodeURIComponent((p.seo && p.seo.slug) || p.id)}`);
+    const mine = (prods || []).filter((x: any) => x.store_id === s.id);
+    for (const p of mine) list.push(`${base}${base.includes("?") ? "&" : "?"}p=${encodeURIComponent((p.seo && p.seo.slug) || p.id)}`);
+    if (mine.length) {
+      const { count } = await db.from("store_products").select("id", { count: "exact", head: true }).eq("store_id", s.id).eq("active", true);
+      const pages = Math.min(Math.ceil((count || 0) / 24), 200);
+      for (let n = 2; n <= pages; n++) list.push(`${base}${base.includes("?") ? "&" : "?"}page=${n}`);
+    }
     byHost.set(host, list);
   }
   const done: string[] = [];

@@ -1175,3 +1175,7 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - Page titles show the name only (SettingsShell strips the number; PC titles too) — menu numbers differ by user type.
 - POLICIES opens inside ROSE (settings page 'policies', iframe /policies.html) with Back.
 - myrosebd.com visit counting (site_visit_log) and beta download log now really run (.then) — before, nothing was ever saved, so 7.3 Analysis showed 0.
+
+## Delivery charges in Google results + faster search-engine pings (Dec 12 2026, owner "3 আর 4") — LOCKED
+- api/_product_seo.js shipReturn(s): each product (and the shop's offers) carries the shop's DELIVERY & COURIER charges as OfferShippingDetails (BD = outside-Dhaka rate, Dhaka = inside rate). Return policy only when the shop set policies.return_days (or returns=false) — never guessed.
+- seo-ping (IndexNow → Bing, ChatGPT search, Yandex…) now every 10 min, and also sends products just turned OFF, shops whose details changed, and the ?page= list pages.

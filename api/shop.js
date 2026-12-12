@@ -1,7 +1,7 @@
 // Every shop page: the same store.html, with the shop's own name, description, photo and products written in
 // before the browser runs anything, so Google (and Facebook / WhatsApp previews) read the real shop.
 import { esc, loadShop, loadShopFull, shopUrl, whichShop } from './_store.js';
-import { findProduct, productHead, productKey, productUrl } from './_product_seo.js'; // 🔒 Dec 9 2026 (owner): each product its own page for Google
+import { findProduct, productHead, productKey, productUrl, shipReturn } from './_product_seo.js'; // 🔒 Dec 9 2026 (owner): each product its own page for Google
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -77,6 +77,7 @@ export default async function handler(req, res) {
           priceCurrency: 'BDT',
           availability: Number(p.stock) > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
           itemOffered: { '@type': 'Product', name: p.name, image: img((p.images || [])[0]) || undefined, description: (p.description || '').slice(0, 300) || undefined },
+          ...shipReturn(s), // Dec 12 2026: delivery charges for Google
         })),
       };
       let head = [

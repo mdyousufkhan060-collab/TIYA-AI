@@ -21,6 +21,29 @@ export function findProduct(prods, key) {
 }
 
 /** <head> lines for one product: title, description, canonical, Open Graph (Facebook / WhatsApp previews) and Product schema. */
+/**
+ * 🔒 Dec 12 2026 (owner: SEO "3" — show delivery in Google results): the shop's own delivery charges (DELIVERY & COURIER:
+ * inside Dhaka / outside Dhaka) as Google's shipping markup, so search results can show the delivery cost next to the
+ * product. A return window is added only when the shop has set one (policies.return_days) — nothing is guessed. LOCKED.
+ */
+export function shipReturn(s) {
+  const out = {};
+  const inD = Number(s && s.delivery_inside);
+  const outD = Number(s && s.delivery_outside);
+  const rate = (v) => ({ '@type': 'MonetaryAmount', value: v, currency: 'BDT' });
+  const ship = [];
+  if (outD > 0) ship.push({ '@type': 'OfferShippingDetails', shippingRate: rate(outD), shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'BD' } });
+  if (inD > 0) ship.push({ '@type': 'OfferShippingDetails', shippingRate: rate(inD), shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'BD', addressRegion: 'Dhaka' } });
+  if (ship.length) out.shippingDetails = ship.length === 1 ? ship[0] : ship;
+  const days = Number(s && s.policies && s.policies.return_days);
+  if (days > 0) {
+    out.hasMerchantReturnPolicy = { '@type': 'MerchantReturnPolicy', applicableCountry: 'BD', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: days };
+  } else if (s && s.policies && s.policies.returns === false) {
+    out.hasMerchantReturnPolicy = { '@type': 'MerchantReturnPolicy', applicableCountry: 'BD', returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted' };
+  }
+  return out;
+}
+
 export function productHead(s, p, shopUrl) {
   const sd = p.seo || {};
   const shopName = s.name || s.slug;
@@ -49,6 +72,7 @@ export function productHead(s, p, shopUrl) {
       availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
       itemCondition: 'https://schema.org/NewCondition',
       seller: { '@type': 'Organization', name: shopName },
+      ...shipReturn(s),
     },
   };
   const head = [
