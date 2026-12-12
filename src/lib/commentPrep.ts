@@ -113,6 +113,8 @@ export async function prepareCommentJob(action: PhoneAction, said: string, run: 
 /** the last line after "reply all comments" (owner: "শেষ হয়ে গেলে … বলবে … এখন কী করব?") */
 export function replyEndNote(resultText: string, ok: boolean): string {
   const n = (resultText.match(/(\d+)টা কমেন্টে রিপ্লাই/) || [])[1];
-  if (!ok) return '';
+  // 🔒 Dec 12 2026 22:54 (trace: the comment list was not open, nothing was done, yet ROSE said "শেষ" and pulled herself
+  // to the front in the middle of the next job): only a real finish gets the end line
+  if (!ok || /কোনো রিপ্লাই দেওয়া হয়নি|বন্ধ হয়ে গেছে|NO_COMMENTS|USER_BACK/.test(resultText) || !(n || /কমপ্লিট/.test(resultText))) return '';
   return `\nSAY THIS (one or two short Bengali lines, warm, by his name): তোমার রিপ্লাই কমেন্টগুলো শেষ হয়ে গেছে${n ? ` — ${n}টা কমেন্টে রিপ্লাই দিয়েছি` : ''}। এখন কী করবো?`;
 }
