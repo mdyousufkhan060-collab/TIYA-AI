@@ -896,6 +896,7 @@ export class LocalLiveSocket {
   private liveUserText = '';
   // Dec 3 2026 (owner list #7): his words of this live turn + whether the model called a PC tool in it
   private turnHeard = '';
+  private billNoted = false;
   // Dec 4 2026 20:46 (owner: "ইমোশনাল … এখনো কিছুই হয় না"): his LIVE talk, so ROSE's heart follows him turn by turn
   private heartLog: Array<{ role: 'user' | 'assistant'; text: string; timestamp: number }> = [];
   private turnSaid = '';
@@ -1614,6 +1615,11 @@ export class LocalLiveSocket {
     if (content?.inputTranscription?.text) {
       this.liveUserText += content.inputTranscription.text;
       this.turnHeard += content.inputTranscription.text;
+      // 🔒 Dec 12 2026: a spoken MY ROSE BD bill ask → tell the model once which tool (billTool.ts)
+      if (!this.billNoted && /বিল|ইনভয়েস|invoice/i.test(this.turnHeard) && /তৈরি|বানা|দেখা|পাঠা|make|send|show/i.test(this.turnHeard) && this.session && !this.closedByClient) {
+        this.billNoted = true;
+        try { this.session.sendRealtimeInput({ text: '[App note, not his words] He is asking about a MY ROSE BD bill / invoice (admin). Use shop_control action bill_make / bill_show / bill_send — ask every missing fact first, one short question at a time; never open a page.' }); } catch { /* ignore */ }
+      }
       this.emit({ type: 'input_transcript', text: content.inputTranscription.text });
       diag.heard(content.inputTranscription.text);
     }
@@ -1715,6 +1721,7 @@ export class LocalLiveSocket {
       this.turnMuted = false;
       this.turnGateDone = false;
       this.turnHeard = '';
+      this.billNoted = false;
       this.turnPc = false;
       this.turnPhone = false;
       // Dec 4 2026 17:32 (owner): in the app ROSE opened (YouTube / Instagram / TikTok / Facebook), "… সার্চ করো" that the
@@ -1974,7 +1981,10 @@ export class LocalLiveSocket {
         if (!this.session || this.closedByClient) return;
         try {
           if (said) this.session.sendRealtimeInput({ text: `[App result, not his words] he TYPED: "${typed}". The ${kind} already ran for real → ${said}. Say only this real result in one short spoken Bangla line; do not call any tool for it again.` });
-          else this.session.sendRealtimeInput({ text: typed });
+          else if (/বিল|ইনভয়েস|invoice/i.test(typed)) {
+            // 🔒 Dec 12 2026 (owner): "শাদ সদাই নামে একটা বিল তৈরি করো" → MY ROSE BD bill (billTool.ts), never a page or a document
+            this.session.sendRealtimeInput({ text: `${typed}\n[App note, not his words] This is a MY ROSE BD bill / invoice (admin). Call shop_control with action bill_make (bill_name = the buyer or shop he named), or bill_show / bill_send / bill_list. Do NOT open any page. bill_make itself tells you which fact to ask him next — ask one short question at a time; never guess the amount or how he was paid.` });
+          } else this.session.sendRealtimeInput({ text: typed });
         } catch { /* ignore */ }
       })();
     } else if (msg.type === 'video' && msg.data) {
