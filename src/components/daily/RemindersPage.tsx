@@ -7,6 +7,7 @@ import { SettingsShell } from '../settings/SettingsShell';
 import { supabase } from '../../lib/supabase';
 import { phoneCanRing, syncAlarms } from '../../lib/phoneAlarms';
 import { btn, card, dayName, hm, input, Label, Note } from './ui';
+import { ExactAlarmNote } from './ExactAlarmNote';
 
 type T = { id: string; title: string; remind_at: string | null; done: boolean };
 
@@ -35,6 +36,7 @@ export const RemindersPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
     <SettingsShell title="REMINDERS" onBack={onBack}>
       <div className="space-y-2 pb-6">
         <Note>মুখে বললেও হবে: “রোজ, কাল সকাল ৭টায় ওষুধ খাওয়ার কথা মনে করিয়ে দিও”।{phoneCanRing() ? ' ফোনে ROSE বন্ধ থাকলেও অ্যালার্ম বাজবে।' : ''}</Note>
+        <ExactAlarmNote />
         <div className={card}>
           <Label>NEW REMINDER</Label>
           <input className={`${input} mt-2`} placeholder="কী মনে করাব? যেমন: ওষুধ খাওয়া" value={title} onChange={(e) => setTitle(e.target.value)} />

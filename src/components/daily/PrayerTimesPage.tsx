@@ -4,6 +4,7 @@ import { SettingsShell } from '../settings/SettingsShell';
 import { PRAYERS, PRAYER_BN, clock, findPlace, loadPlace, prayerTimes, type Place } from '../../lib/prayerTimes';
 import { loadAzan, phoneCanRing, saveAzan } from '../../lib/phoneAlarms';
 import { card, Label, Note } from './ui';
+import { ExactAlarmNote } from './ExactAlarmNote';
 
 export const PrayerTimesPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const [pl, setPl] = useState<Place>(loadPlace);
@@ -15,7 +16,8 @@ export const PrayerTimesPage: React.FC<{ onBack: () => void }> = ({ onBack }) =>
   return (
     <SettingsShell title="PRAYER TIMES" onBack={onBack}>
       <div className="space-y-2 pb-6">
-        <Note>📍 {pl.name} · ইসলামিক ফাউন্ডেশনের নিয়মে (ফজর-এশা ১৮°, আসর হানাফি)। সুইচ চালু করলে ওই ওয়াক্তে ফোনে জানাবে{phoneCanRing() ? '' : ' (ROSE 44 অ্যাপে)'}।</Note>
+        <Note>📍 {pl.name} · ইসলামিক ফাউন্ডেশনের নিয়মে (ফজর-এশা ১৮°, আসর হানাফি)। সুইচ চালু করলে ওই ওয়াক্তে ফোনে জানাবে{phoneCanRing() ? '' : ' (ROSE 44+ অ্যাপে)'}।</Note>
+        <ExactAlarmNote />
         <div className={card}>
           <Label>TODAY</Label>
           <div className="mt-1 divide-y divide-slate-100">

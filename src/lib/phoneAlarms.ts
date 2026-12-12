@@ -82,7 +82,7 @@ export async function syncAlarms(): Promise<void> {
     if (!n?.run) return;
     const r = n.run(JSON.stringify({ action: 'alarms_set', items: await buildAlarms() }));
     let okRing = false;
-    try { okRing = Boolean((JSON.parse(String(r)) as { success?: boolean }).success); } catch { okRing = false; }
+    try { const j = JSON.parse(String(r)) as { success?: boolean; exact?: boolean }; okRing = Boolean(j.success); (window as unknown as { __roseExact?: boolean }).__roseExact = j.exact !== false; } catch { okRing = false; }
     (window as unknown as { __roseAlarms?: boolean }).__roseAlarms = okRing;
   } catch { /* older phone app */ }
 }
@@ -93,4 +93,16 @@ export function startAlarmSync() {
   started = true;
   void syncAlarms();
   window.setInterval(() => void syncAlarms(), 10 * 60000);
+}
+
+/** ROSE 45+: Android 12+ may ring a few minutes late until ROSE has the exact-time switch */
+export const phoneNeedsExact = () => phoneCanRing() && (window as unknown as { __roseExact?: boolean }).__roseExact === false;
+export function askExact(): string {
+  try {
+    const n = native();
+    const r = n?.run?.(JSON.stringify({ action: 'alarms_exact' }));
+    const j = JSON.parse(String(r)) as { success?: boolean; exact?: boolean; message?: string };
+    if (j.exact) (window as unknown as { __roseExact?: boolean }).__roseExact = true;
+    return j.message || (j.success ? '' : 'এই অ্যাপে এখনো নেই — ROSE 45 লাগবে।');
+  } catch { return 'এই অ্যাপে এখনো নেই — ROSE 45 লাগবে।'; }
 }
