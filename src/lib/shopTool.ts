@@ -67,7 +67,16 @@ export async function runShopTool(args: any): Promise<Record<string, unknown>> {
           if (!READ.includes(act0)) return { ok: false, instruction: `Ask him in one short Bengali line which shop: ${list.map((x) => x.name).join(', ')}. Then call again with shop.` };
           const shops = [];
           for (const x of list) shops.push({ shop: x.name, result: await runShopTool({ ...args, __shopId: x.id }) });
-          return { ok: true, admin: true, shops, instruction: 'He is the ROSE admin: report each shop by its name, short, in Bengali.' };
+          // Dec 12 2026: one plain line per shop built here, so the open (unshipped) orders are never left out
+          const bn = (n: number) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
+          const lines = shops.map(({ shop: nm, result }) => {
+            const r = result as { today_orders?: number; open_orders?: Array<{ no: number; status: string; days_old: number }> };
+            if (!Array.isArray(r?.open_orders)) return '';
+            const op = r.open_orders;
+            const st: Record<string, string> = { new: 'কনফার্ম হয়নি', confirmed: 'কনফার্ম, পাঠানো হয়নি', packed: 'প্যাক করা, পাঠানো হয়নি' };
+            return `${nm}: আজ ${bn(r.today_orders || 0)}টা নতুন অর্ডার; ` + (op.length ? `পাঠানো বাকি ${bn(op.length)}টা — ${op.slice(0, 3).map((o) => `#${o.no} (${st[o.status] || o.status}, ${bn(o.days_old)} দিন আগের)`).join(', ')}` : 'পাঠানো বাকি কোনো অর্ডার নেই');
+          }).filter(Boolean);
+          return { ok: true, admin: true, report_lines: lines, shops, instruction: lines.length ? `He is the ROSE admin. Say these lines first, exactly, then anything urgent from shops (courier / money): ${lines.join(' | ')}` : 'He is the ROSE admin: report each shop by its name, short, in Bengali.' };
         } else return { ok: false, instruction: `No live shop named "${args?.shop}". Shops: ${list.map((x) => x.name).join(', ')}.` };
       }
     }
