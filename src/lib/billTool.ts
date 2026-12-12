@@ -129,13 +129,30 @@ export async function runBillTool(args: A): Promise<Record<string, unknown>> {
   return { ok: false, instruction: 'Unknown bill action.' };
 }
 
-/* ───────────── 🔒 Dec 12 2026: the bill talk, step by step (chat and typed), so no model can skip it ───────────── */
-type Draft = { name?: string; email?: string; what?: string; months?: number; amount?: number; full?: number; method?: string; trx?: string; from?: string; note?: string; extrasAsked?: boolean; made?: { no: string } };
+/* ───────────── 🔒 Dec 12 2026: the bill talk, step by step (chat and typed), so no model can skip it ─────────────
+ * Dec 12 (owner: "রোজ ভিতর থেকে দেখতে পারে কি প্লান নিছে… এক মাস, তিন মাস… পেমেন্ট বিকাশ নগদে দিলে তথ্য কাছে আসবে… না থাকলে
+ * জিজ্ঞেস করবে… পার্সোনাল নাকি… বিজনেস একাউন্ট… টোটাল বিলটা তৈরি করে"): ROSE first LOOKS UP the plan (admin_bill_lookup:
+ * website plan + months + dates + plan price, Premium, the last approved payment) and asks only what is still unknown.
+ * Paid less than the plan price → asks: ছাড় নাকি বাকি (due). bKash/Nagad/Bank → asks personal or business account. */
+type Draft = { name?: string; email?: string; what?: string; months?: number; amount?: number; full?: number; method?: string; trx?: string; from?: string; note?: string;
+  pFrom?: string; pTo?: string; looked?: boolean; found?: string; gap?: 'discount' | 'due'; disc?: number; payTo?: string; extrasAsked?: boolean; made?: { no: string } };
 let draft: Draft | null = null;
 const bnToEn = (s: string) => s.replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d)));
+const PLAN_BN: Record<string, string> = { starter: 'Starter', business: 'Business', pro: 'Pro', lifetime: 'Lifetime' };
+const bnDate = (d?: string) => { if (!d) return ''; const x = new Date(d + 'T00:00:00'); return `${bnNum(x.getDate())} ${['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'][x.getMonth()]} ${bnNum(x.getFullYear()).replace(/,/g, '')}`; };
+const WORD_N: Record<string, number> = { এক: 1, দুই: 2, দু: 2, তিন: 3, চার: 4, পাঁচ: 5, সাত: 7, আট: 8, দশ: 10 };
+WORD_N['ছয়'] = 6; WORD_N['ছয়'] = 6; WORD_N['নয়'] = 9; WORD_N['নয়'] = 9;
+const METHOD_BN: Record<string, string> = { bkash: 'বিকাশ', nagad: 'নগদ', cash: 'ক্যাশ', bank: 'ব্যাংক', card: 'কার্ড', rocket: 'রকেট' };
+const METHOD_EN: Record<string, string> = { bkash: 'bKash', nagad: 'Nagad', bank: 'Bank', card: 'Card', rocket: 'Rocket', cash: 'Cash' };
 
 export function isBillTalk(text: string): boolean {
   return Boolean(draft) || (/বিল|ইনভয়েস|ইনভয়েজ|invoice/i.test(text) && /তৈরি|বানা|কর|দেখা|পাঠা|make|send|show/i.test(text));
+}
+
+function wordAmount(raw: string): number | null {
+  const m = raw.match(/(এক|দুই|দু|তিন|চার|পাঁচ|ছয়|ছয়|সাত|আট|নয়|নয়|দশ)\s*(শ|শো|শত|হাজার)/);
+  if (!m) return null;
+  return WORD_N[m[1]] * (m[2] === 'হাজার' ? 1000 : 100);
 }
 
 function fill(d: Draft, raw: string) {
@@ -145,14 +162,47 @@ function fill(d: Draft, raw: string) {
   const mo = t.match(/(\d{1,2})\s*(মাস|month)/i); if (mo) d.months = Number(mo[1]);
   if (/বছর|year|yearly/i.test(t) && !d.months) d.months = 12;
   if (/প্রিমিয়াম|premium/i.test(t)) d.what = `ROSE Premium${d.months ? ` · ${d.months} months` : ''}`;
-  if (/ওয়েবসাইট|website|সাইট|দোকান|shop/i.test(t) && !/নামে একটা বিল/.test(t)) d.what = `Website${/business|বিজনেস/i.test(t) ? ' — Business plan' : /starter|স্টার্টার/i.test(t) ? ' — Starter plan' : ''}${d.months ? ` · ${d.months} months` : ''}`;
+  if (/ওয়েবসাইট|website|সাইট/i.test(t) && !/নামে একটা বিল/.test(t) && !d.looked) d.what = `Website${/business|বিজনেস/i.test(t) ? ' — Business plan' : /starter|স্টার্টার/i.test(t) ? ' — Starter plan' : ''}${d.months ? ` · ${d.months} months` : ''}`;
   const full = t.match(/(?:আসল দাম|পুরো দাম|full price)\D{0,6}(\d[\d,]*)/i); if (full) d.full = Number(full[1].replace(/,/g, ''));
-  const amt = t.replace(/(?:আসল দাম|পুরো দাম|full price)\D{0,6}\d[\d,]*/gi, '').match(/(\d[\d,]{2,})\s*(টাকা|tk|taka|৳)?/i);
-  if (amt && !(mo && amt[1] === mo[1])) d.amount = Number(amt[1].replace(/,/g, ''));
-  const m = pickMethod(t); if (m) d.method = m;
+  const amt = t.replace(/(?:আসল দাম|পুরো দাম|full price)\D{0,6}\d[\d,]*/gi, '').replace(/\b01[3-9]\d{8}\b/g, '').match(/(\d[\d,]{1,})\s*(টাকা|tk|taka|৳)?/i);
+  const wn = wordAmount(raw);
+  if (d.gap === undefined && d.amount === undefined) {
+    if (amt && !(mo && amt[1] === mo[1]) && Number(amt[1].replace(/,/g, '')) >= 50) d.amount = Number(amt[1].replace(/,/g, ''));
+    else if (wn) d.amount = wn;
+  }
+  const m = pickMethod(t); if (m && !d.method) d.method = m;
   const trx = raw.match(/\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{8,12}\b/i); if (trx && !mail) d.trx = trx[0].toUpperCase();
   const from = t.match(/\b01[3-9]\d{8}\b/); if (from) d.from = from[0];
-  const dn = raw.match(/(?:কুপন|coupon|অফার|offer|ছাড়)[^।\n]{0,40}/i); if (dn && d.full) d.note = dn[0].trim();
+}
+
+async function lookUp(d: Draft) {
+  d.looked = true;
+  const { data } = await supabase.rpc('admin_bill_lookup', { p_email: d.email });
+  const r = data as { name?: string; website?: { plan: string; months: number; starts: string; ends: string; amount: number; plan_price: number | null };
+    premium?: { plan: string; paid_until: string | null }; last_payment?: { kind: string; plan: string; months: number | null; amount: number; method: string; sender_number: string; trx_id: string } | null } | null;
+  if (!r) return;
+  if (r.name && !d.name) d.name = r.name;
+  const bits: string[] = [];
+  const w = r.website;
+  if (w && w.plan !== 'trial' && (!d.what || d.what.startsWith('Website'))) {
+    const mo = w.months || (w.starts && w.ends ? Math.round((new Date(w.ends).getTime() - new Date(w.starts).getTime()) / (30.4 * 864e5)) : 0);
+    d.months = d.months || mo || undefined;
+    d.what = `Website — ${PLAN_BN[w.plan] || w.plan} plan${d.months ? ` · ${d.months} months` : ''}`;
+    d.pFrom = w.starts; d.pTo = w.ends;
+    if (!d.full) d.full = Number(w.plan_price || w.amount) || undefined;
+    bits.push(`ওয়েবসাইট ${PLAN_BN[w.plan] || w.plan} প্ল্যান${d.months ? `, ${bnNum(d.months)} মাসের` : ''} (${bnDate(w.starts)} – ${bnDate(w.ends)})${d.full ? `, প্ল্যানের দাম ৳${bnNum(d.full)}` : ''}`);
+  } else if (r.premium && !d.what) {
+    d.what = `ROSE Premium`; bits.push(`ROSE Premium${r.premium.paid_until ? ` (${bnDate(String(r.premium.paid_until).slice(0, 10))} পর্যন্ত)` : ''}`);
+  }
+  const p = r.last_payment;
+  if (p && p.amount > 0) {
+    if (!d.amount) d.amount = Number(p.amount);
+    if (!d.method) d.method = pickMethod(p.method) || undefined;
+    if (!d.trx && p.trx_id) d.trx = p.trx_id;
+    if (!d.from && p.sender_number) d.from = p.sender_number;
+    bits.push(`শেষ পেমেন্ট ৳${bnNum(p.amount)} ${METHOD_BN[pickMethod(p.method) || ''] || p.method}-এ${p.trx_id ? ` (TrxID ${p.trx_id})` : ''}`);
+  }
+  if (bits.length) d.found = `ভেতরে দেখলাম — ${d.name || d.email}: ${bits.join('; ')}।`;
 }
 
 /** returns ROSE's reply line, or null when it is not bill talk */
@@ -171,17 +221,41 @@ export async function billConversation(text: string): Promise<string | null> {
     if (/বিল(গুলো)?\s*(দেখাও|লিস্ট)|সব বিল/i.test(t) && !/নামে/.test(t)) { const r = await runBillTool({ action: 'bill_list' }); const b = (r.bills as Array<{ no: string; name: string; total: number; status: string }>) || []; return b.length ? b.slice(0, 5).map((x) => `${x.no} · ${x.name} · ৳${x.total} · ${x.status === 'sent' ? 'পাঠানো' : 'বাকি'}`).join('\n') : 'এখনো কোনো বিল নেই।'; }
     draft = {};
   }
-  if (/বাতিল|বাদ দাও|থাক|cancel/i.test(t)) { draft = null; return 'ঠিক আছে, বিলটা বানালাম না।'; }
-  fill(draft, t);
-  if (!draft.email && draft.name) { const g = await findGmail(draft.name); if (g) { draft.email = g.email; draft.name = g.name; } }
-  if (!draft.email) return `কার নামে বিল হবে? নাম বা Gmail বলুন।`;
-  if (!draft.what) return `${draft.name || draft.email}-এর বিল — কী নিয়েছে? (ROSE Premium, নাকি ওয়েবসাইট — কোন প্ল্যান, কত মাস)`;
-  if (!draft.amount) return `কত টাকা দিয়েছে?`;
-  if (!draft.method) return `টাকাটা কিসে দিয়েছে — বিকাশ, নগদ, ক্যাশ, ব্যাংক না কার্ড?`;
-  if (!draft.extrasAsked) { draft.extrasAsked = true; return `Transaction ID বা কোন নম্বর থেকে দিয়েছে? আর কোনো ছাড় ছিল কি (আসল দাম কত, কিসের ছাড়)? না থাকলে "নাই" বলুন।`; }
-  const r = await runBillTool({ action: 'bill_make', bill_to: draft.email, bill_name: draft.name, what: draft.what, months: draft.months, amount: draft.amount,
-    full_price: draft.full, method: draft.method, trx: draft.trx, paid_from: draft.from, discount_note: draft.note });
-  if (!r.ok) { draft = null; return `বিলটা বানাতে পারলাম না — ${String(r.instruction || '')}`; }
+  if (/বাতিল|বাদ দাও|cancel/i.test(t)) { draft = null; return 'ঠিক আছে, বিলটা বানালাম না।'; }
+  const d = draft;
+  const before = { method: d.method };
+  fill(d, t);
+
+  // answers to ROSE's own last questions
+  if (d.amount && d.full && d.amount < d.full && !d.gap) {
+    if (/ছাড়|ডিসকাউন্ট|discount|অফার|কুপন/i.test(t) && !/বাকি|due|পরে দেব/i.test(t)) { d.gap = 'discount'; d.disc = d.full - d.amount; const why = t.replace(/(এটা|ছাড়|ডিসকাউন্ট|discount|দিয়েছি|দিছি)[,।\s]*/gi, ' ').replace(/\s+/g, ' ').trim(); d.note = why && why.length > 2 ? why.slice(0, 60) : undefined; }
+    else if (/বাকি|due|পরে দেব|পরে দিবে|বাকী/i.test(t)) { d.gap = 'due'; d.disc = 0; }
+  }
+  if (d.method && d.method !== 'cash' && !d.payTo && before.method) {
+    if (/পার্সোনাল|personal|নিজের|ব্যক্তিগত/i.test(t)) d.payTo = `${METHOD_EN[d.method]} · Personal account`;
+    else if (/বিজনেস|business|মার্চেন্ট|merchant|কোম্পানি|my rose/i.test(t)) d.payTo = `${METHOD_EN[d.method]} · MY ROSE BD business account`;
+  }
+  if (d.method === 'cash') d.payTo = 'Cash received by MY ROSE BD';
+
+  if (!d.email && d.name) { const g = await findGmail(d.name); if (g) { d.email = g.email; d.name = g.name; } }
+  if (!d.email) return `কার নামে বিল হবে? নাম বা Gmail বলুন।`;
+  let lead = '';
+  if (!d.looked) { await lookUp(d); if (d.found) lead = d.found + '\n'; }
+  if (!d.what) return `${lead}${d.name || d.email}-এর বিল — কী নিয়েছে? (ROSE Premium, নাকি ওয়েবসাইট — কোন প্ল্যান, কত মাস)`;
+  if (!d.amount) return `${lead}কত টাকা দিয়েছে?`;
+  if (!d.method) return `${lead}৳${bnNum(d.amount)} — টাকাটা কিসে দিয়েছে? বিকাশ, নগদ, ক্যাশ, ব্যাংক না কার্ড?`;
+  if (d.full && d.amount < d.full && !d.gap) return `${lead}প্ল্যানের দাম ৳${bnNum(d.full)}, দিয়েছে ৳${bnNum(d.amount)} — বাকি ৳${bnNum(d.full - d.amount)}। এটা কি ছাড় (কিসের ছাড় বলুন), নাকি পরে দেবে (বাকি থাকবে)?`;
+  if (!d.payTo) return `${lead}${METHOD_BN[d.method]}-এ নিয়েছেন — আপনার পার্সোনাল অ্যাকাউন্টে, নাকি MY ROSE BD-র বিজনেস অ্যাকাউন্টে?`;
+  if (!d.extrasAsked) { d.extrasAsked = true; if (!d.trx && d.method !== 'cash') return `${lead}Transaction ID আর কোন নম্বর থেকে দিয়েছে? না জানলে "নাই" বলুন।`; }
+  const list = d.full && d.full > d.amount ? d.full : d.amount;
+  const { data, error } = await supabase.rpc('admin_create_invoice2', {
+    p_email: d.email, p_title: d.what, p_months: d.months || 0, p_list: list, p_paid: d.amount, p_discount: d.gap === 'discount' ? (d.disc || 0) : 0,
+    p_method: d.method, p_pay_to: d.payTo || null, p_trx: d.trx || null, p_from: d.from || null, p_discount_note: d.note || null, p_name: d.name || null,
+    p_period_from: d.pFrom || null, p_period_to: d.pTo || null,
+  });
+  const r = data as { ok?: boolean; no?: string; total?: number; paid?: number; error?: string } | null;
+  if (error || !r?.ok) { draft = null; return `বিলটা বানাতে পারলাম না — ${error?.message || r?.error || 'unknown'}`; }
   draft = { made: { no: String(r.no) } };
-  return `${r.no} বিলটা তৈরি করেছি — ${r.to}, ৳${bnNum(Number((r as { amount?: number }).amount) || 0) || ''}। পাঠিয়ে দেব, নাকি আগে দেখাব?`.replace(', ৳০।', '।').replace(', ৳।', '।');
+  const due = Math.max(0, Number(r.total) - Number(r.paid));
+  return `${r.no} বিলটা তৈরি করেছি — ${d.name || d.email}, ${d.what}, মোট ৳${bnNum(Number(r.total))}, দিয়েছে ৳${bnNum(Number(r.paid))} (${METHOD_BN[d.method]})${due ? `, বাকি ৳${bnNum(due)}` : ''}${d.gap === 'discount' ? `, ছাড় ৳${bnNum(d.disc || 0)}` : ''}। ${d.email}-এ পাঠিয়ে দেব, নাকি আগে দেখাব?`;
 }
