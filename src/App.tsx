@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { replyChainNext, isCommentJob, commentJobStart, commentJobEnd } from './lib/replyChain';
+import { replyChainNext, isCommentJob, commentJobStart, commentJobEnd, noteOwnOpen, shouldRetryAsMine } from './lib/replyChain';
 import AdminBillAsk from './components/admin/AdminBillAsk';
 import BillViewer from './components/admin/BillViewer';
 import { spokenName } from './utils/spokenName';
@@ -1594,7 +1594,17 @@ export default function App() {
           if (/^https?:\/\//.test(url)) { if (isPcApp()) { if (!pcJobBusy()) void openInChrome(url); } else openTracked(url); }
         },
       );
-      if (commentJob) commentJobEnd();
+      if (commentJob) {
+        noteOwnOpen(action, result.success);
+        // 🔒 Dec 12 2026 20:49: his own post called "someone else's" → "post is mine", then the replies once more
+        if (shouldRetryAsMine(action, result.messageBn || '')) {
+          const nat = typeof window !== 'undefined' ? window.TiyaNative : undefined;
+          await executePhoneAction({ action: 'open_app', app: 'post is mine' } as PhoneAction, nat, () => undefined);
+          const again = await executePhoneAction(action, nat, () => undefined);
+          result.success = again.success; result.messageBn = again.messageBn;
+        }
+        commentJobEnd();
+      }
       if (action.action === 'courier_dispatch') void refreshParcelsContext(true);
       if (result.success && lastSaidRef.current) void noteHabit(lastSaidRef.current, `PHONE: ${JSON.stringify(action).slice(0, 300)}`, 'phone'); // Dec 9 2026: WORK HABITS
       // the phone's step-by-step trace (what Facebook showed at each step) goes to the debug log, not the chat
@@ -1605,6 +1615,10 @@ export default function App() {
           .from('rose_phone_trace')
           .insert({ step: String((action as { app?: string }).app || action.action).slice(0, 120), trace: tr[1].slice(0, 8000) })
           .then(() => undefined, () => undefined);
+      }
+      // 🔒 Dec 12 2026: a comment job that came back without a trace (stopped at once, "not my post"…) is logged too
+      else if (commentJob) {
+        void supabase.from('rose_phone_trace').insert({ step: String((action as { app?: string }).app || action.action).slice(0, 120), trace: `NO TRACE · ${result.success ? 'ok' : 'failed'} · ${String(result.messageBn || '').slice(0, 1500)}` }).then(() => undefined, () => undefined);
       }
 
       updateMessages((prev) =>

@@ -36,3 +36,17 @@ export function commentJobStart(action: PhoneAction): boolean {
   return true;
 }
 export function commentJobEnd(): void { busyUntil = 0; }
+
+/**
+ * 🔒 Dec 12 2026 20:49 (owner: page replies worked, on his ID "reply all" stopped at once): the phone kept the Page's name
+ * as "him" and called his own ID post "someone else's". When ROSE herself opened this post from HIS profile a moment
+ * ago, the app tells the phone "post is mine" and runs the replies once more.
+ */
+let ownOpenAt = 0;
+export function noteOwnOpen(action: PhoneAction, ok: boolean): void {
+  if (ok && action.action === 'open_app' && /^open (latest post comments|post \d+ comments|comments here)$/i.test(String((action as { app?: string }).app || '').trim())) ownOpenAt = Date.now();
+}
+export function shouldRetryAsMine(action: PhoneAction, resultText: string): boolean {
+  return action.action === 'open_app' && /^reply (to )?all comments$/i.test(String((action as { app?: string }).app || '').trim())
+    && /অন্য কারো পোস্ট মনে হলো/.test(resultText || '') && Date.now() - ownOpenAt < 10 * 60000;
+}
