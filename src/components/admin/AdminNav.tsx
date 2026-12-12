@@ -21,6 +21,7 @@ export function adminGroups(b: { pay: number; yearly: number; reports: number; h
       { v: 'wb_payments', ic: '💳', t: 'Website payments', s: 'shop plans paid' },
       { v: 'payments', ic: '🪙', t: 'AI credit payments', s: 'credits', badge: b.pay },
       { v: 'app_yearly', ic: '👑', t: 'Premium yearly', s: 'approve', badge: b.yearly },
+      { v: 'bills', ic: '🧾', t: 'Bills', s: 'invoice · send' }, // 🔒 Dec 12 2026 (owner OK): AdminBills.tsx
     ] },
     { k: 'shops', t: 'Shops', ic: '🏬', c: '#3a9fc4', items: [
       { v: 'wb_stores', ic: '🏪', t: 'All stores', s: 'every shop' },

@@ -1206,3 +1206,10 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - SettingsHub.tsx: the Gmail card is at the very bottom (after the update card), for everyone.
 - DB: set_account_mode + protect_profile — Personal/Student → Business only via admin_set_account_mode (shop owners/staff still switch); birth year never changes; under-18 never Business.
 - App.tsx (Dec 12 2026): SENT_ONCE — the same message/call runs once in 3 min; home/back words never count as a yes for a waiting message.
+
+## 🔒 MY ROSE BD bills (invoices) — Dec 12 2026 (owner OK, invoice-A4-mockup) — ADMIN ONLY
+- DB: admin_invoices (+ seq, token), _make_invoice, triggers on app_yearly_payments / payment_requests / store_payment_requests (approved) and premium_payments, admin_create_invoice, invoice_by_token, admin_invoices_to_ask.
+- A4 page: api/invoice.js at /i/<token> (vercel.json rewrite), QR via npm qrcode, print = PDF.
+- Mail: edge function admin-invoice (Brevo, roseMail design).
+- UI: src/components/admin/AdminBills.tsx (Money › 1.5 Bills), AdminBillAsk.tsx (30-min ask, mounted in App for admins).
+- ROSE knowledge: src/utils/roseFiles/bills.ts.

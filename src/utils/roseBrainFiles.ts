@@ -33,6 +33,7 @@ import { STORE_BUILDER } from './roseFiles/storeBuilder';
 import { COURIER_TABS } from './roseFiles/courierTabs';
 import { RETURN_RULE } from './roseFiles/returnRule';
 import { REWARDS } from './roseFiles/rewards';
+import { BILLS } from './roseFiles/bills';
 import { ORDER_SHIELD } from './roseFiles/orderShield';
 import { premiumFile } from './roseFiles/premiumPlan';
 import { roseShopsFile } from './roseFiles/roseShops';
@@ -87,6 +88,7 @@ export function allFiles(): F[] {
     f('courier-tabs', 'Courier setup and courier logo on stickers', COURIER_TABS),
     f('return-rule', 'Return rule and return policy of a shop', RETURN_RULE),
     f('rewards', 'Review coupon and refer a friend rewards', REWARDS),
+    f('bills', 'MY ROSE BD bills / invoices for the admin', BILLS),
     f('order-shield', 'Fake order protection', ORDER_SHIELD),
     f('premium', 'ROSE Premium credits', premiumFile()),
     f('rose-shops', 'ROSE demo shops and designs', roseShopsFile(false)),

@@ -3,6 +3,7 @@
     "hnd1"
   ],
   "rewrites": [
+    { "source": "/i/:t", "destination": "/api/invoice?t=:t" },
     {
       "source": "/beta",
       "has": [
