@@ -221,7 +221,9 @@ export function requiresConfirmation(action: PhoneAction): boolean {
     action.action === 'whatsapp_message' ||
     action.action === 'messenger_message' ||
     action.action === 'messenger_call' ||
-    action.action === 'courier_dispatch'
+    action.action === 'courier_dispatch' ||
+    // 🔒 Dec 12 2026 — ROSE 48: a comment on a friend's post goes only after his yes
+    (action.action === 'open_app' && /^comment friend /i.test(action.app))
   );
 }
 
@@ -279,6 +281,7 @@ export function getConfirmationPromptText(action: PhoneAction): string {
     case 'messenger_message':
       return `${action.contact}-কে মেসেঞ্জারে "${action.text}" পাঠাবো?`;
     case 'open_app':
+      if (/^comment friend /i.test(action.app)) { const m = action.app.match(/^comment friend ([^:]+):\s*(.+)$/i); if (m) return `${m[1].trim()}-এর পোস্টে "${m[2].trim()}" কমেন্ট করবো?`; }
       return `${action.app} খোলা হচ্ছে…`;
     case 'courier_dispatch':
       return `${describeDispatch(action.plan)}। পাঠিয়ে দেবো?`;

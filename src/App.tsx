@@ -215,6 +215,14 @@ export default function App() {
   const [profileLoaded, setProfileLoaded] = useState(false);
   const [cachedBirthYear, setCachedBirthYearState] = useState<number | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  // 🔒 Dec 12 2026 — ROSE 48 (owner OK): Personal / Student / admin may reply on their own Facebook posts from the phone
+  // (Personal / Student: 40 a day, a calm gap); Business waits for Meta's approval. Older phone apps ignore it.
+  useEffect(() => {
+    const n = (window as unknown as { TiyaNative?: { run?: (j: string) => unknown } }).TiyaNative;
+    if (!n?.run || !profile) return;
+    const mode = profile.account_mode || '';
+    try { n.run(JSON.stringify({ action: 'replies_allow', on: isAdmin || mode !== 'business', cap: isAdmin ? 0 : 40, gap: isAdmin ? 450 : 3500 })); } catch { /* older phone app */ }
+  }, [profile, isAdmin]);
 
   // Notifications state
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);

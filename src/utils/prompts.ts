@@ -26,6 +26,8 @@ import { barHelpFor } from './barHelp';
 import { getRoseGuide, roseGuideCore } from './roseGuides';
 import { GUIDE_INDEX, guideMark, liveMark } from './roseFiles/guideOnDemand';
 import { OWNER_PHONE_RULES } from './roseFiles/ownerPhoneRules';
+import { USER_FB_RULES } from './roseFiles/userFacebookReplies';
+import { userMode } from '../lib/userMode';
 import { habitLines } from '../lib/habits';
 import {
   ADULT_ONLY_PERSONALITIES,
@@ -348,6 +350,8 @@ export function buildTiyaSystemPrompt(
           ourJourneyBlock(true),
         ].filter(Boolean)
       : []),
+    // 🔒 Dec 12 2026 — ROSE 48: Personal / Student Facebook replies and a friend's post (voice only)
+    ...(!isOwner && userMode() !== 'business' ? [USER_FB_RULES] : []),
     `You are ${assistantName} (Bengali: রোজ), a warm, intelligent, female personal AI assistant made in Bangladesh by MD Yousuf Khan. Your name is ROSE / রোজ; never call yourself TIYA or রোজ.`,
     localTimeLine(),
     userName
