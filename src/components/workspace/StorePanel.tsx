@@ -55,6 +55,7 @@ import { AddCustomerForm, type CustRow } from './AddCustomerForm';
 import { saveSmallCopy, backfillSmallCopies } from '../../lib/shopThumbs';
 import { useBackHandler } from '../../lib/backStack';
 import { ProductReturnPick, ShopReturnBox } from './ReturnRule';
+import { RewardsBox } from './RewardsBox';
 import { INVOICE_SIZES, PRINT_CSS, invoiceDims, kgText, invoicePreviewHTML, STICKER_SIZES, printOrders, stickerHTML, stickerSize, type PrintOrder, type PrintSettings } from '../../utils/storePrint';
 
 /**
@@ -2516,15 +2517,16 @@ const ReportsWithExpenses: React.FC<{ store: Store }> = ({ store }) => {
 };
 
 const OffersWithCoupons: React.FC<{ store: Store; limit: number; onSaved: () => void }> = ({ store, limit, onSaved }) => {
-  const [part, setPart] = useState<'offers' | 'coupons'>('offers');
+  // Dec 12 2026 (owner OK, rewards-mockup): third tab REWARDS (RewardsBox.tsx)
+  const [part, setPart] = useState<'offers' | 'coupons' | 'rewards'>('offers');
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-2 gap-1.5">
-        {(['offers', 'coupons'] as const).map((k) => (
-          <button key={k} type="button" onClick={() => setPart(k)} className={btn + (part === k ? '' : ' bg-white/10')}>{k === 'offers' ? 'OFFERS' : 'COUPONS'}</button>
+      <div className="grid grid-cols-3 gap-1.5">
+        {(['offers', 'coupons', 'rewards'] as const).map((k) => (
+          <button key={k} type="button" onClick={() => setPart(k)} className={btn + (part === k ? '' : ' bg-white/10')}>{k.toUpperCase()}</button>
         ))}
       </div>
-      {part === 'offers' ? <OffersTab store={store} limit={limit} onSaved={onSaved} /> : <CouponsTab store={store} />}
+      {part === 'offers' ? <OffersTab store={store} limit={limit} onSaved={onSaved} /> : part === 'coupons' ? <CouponsTab store={store} /> : <RewardsBox storeId={store.id} box={box} btn={btn} />}
     </div>
   );
 };
@@ -2538,7 +2540,8 @@ const CouponsTab: React.FC<{ store: Store }> = ({ store }) => {
   const [msg, setMsg] = useState('');
   const load = useCallback(async () => {
     const { data } = await supabase.from('store_coupons').select('*').eq('store_id', store.id).order('created_at', { ascending: false });
-    setRows((data as Cp[]) || []);
+    // Dec 12 2026: reward coupons (review / refer) live in REWARDS, not in this list
+    setRows(((data as Cp[]) || []).filter((c) => !['review', 'refer_friend', 'refer_giver'].includes(c.source || '')));
   }, [store.id]);
   useEffect(() => { void load(); }, [load]);
   const add = async () => {

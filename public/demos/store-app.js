@@ -149,7 +149,7 @@ if (liveSlug || ownDomain) {
         design: r.design || {}, studio: r.studio || null,
         categories: tops.map(function (c) { return [c.name, c.icon || '🏷️', c.banner_url || '', c.logo_url || '']; }), subs: subs, catDesc: cdesc, sectionTitle: 'Popular Products',
         note: r.note || ('Delivery: ' + r.delivery_inside + ' Tk inside Dhaka, ' + r.delivery_outside + ' Tk outside.'),
-        delIn: r.delivery_inside, delOut: r.delivery_outside, delKgIn: r.delivery_kg_inside, delKgOut: r.delivery_kg_outside, payNumbers: r.pay_numbers || {}, pixels: r.pixels || {}, social: r.social || {}, policies: r.policies || {}, hideRose: !!r.hide_rose, offerBanners: (r.offer_banners || []).filter(function (b) { return b && b.img; }),
+        delIn: r.delivery_inside, delOut: r.delivery_outside, delKgIn: r.delivery_kg_inside, delKgOut: r.delivery_kg_outside, payNumbers: r.pay_numbers || {}, pixels: r.pixels || {}, social: r.social || {}, policies: r.policies || {}, rewards: r.rewards || {}, hideRose: !!r.hide_rose, offerBanners: (r.offer_banners || []).filter(function (b) { return b && b.img; }),
       };
       var P = prods.map(function (p, i) {
         return { id: i, uuid: p.id, name: p.name, cat: byId[p.category_id] || 'Others', sub: subOf[p.category_id] || '', e: p.emoji || '📦', img: fullImg((p.images || [])[0], 600), imgs: (p.images || []).map(function (u) { return fullImg(u, 900); }),
@@ -261,6 +261,7 @@ function start(S, P, liveId) {
   window.__roseCp = {};
   window.__roseCp.cpCopy = function (code, b) { try { navigator.clipboard.writeText(code); } catch (e) {} try { localStorage.setItem('rose_cp_pick_' + (S.slug || id), code); } catch (e) {} if (b) b.textContent = '✓'; };
   window.__roseCp.cpUse = function (code) { var f = document.getElementById('fCoupon'); if (f) { f.value = code; if (window.applyCoupon) window.applyCoupon(); } };
+  if (S.live && S.slug && window.__roseRw) window.__roseRw.catchRef(S, S.slug || id); // Dec 12 2026: refer link (rewards.js)
   if (S.live && S.slug) sb('rpc/store_public_coupons', { p_slug: S.slug }).then(function (r) { CPN = Array.isArray(r) ? r : []; if (CPN.length && typeof route === 'function') { try { route(); } catch (e) {} } }, function () {});
   function itemKg(pid, opt) { var k = window.ROSE_KG(opt); return k != null ? k : (P[pid] ? +P[pid].kg || 0 : 0); }
   function cartKg() { return Math.round(st.cart.reduce(function (a, c) { return a + itemKg(c.id, c.opt) * c.q; }, 0) * 1000) / 1000; }
@@ -1014,7 +1015,7 @@ function start(S, P, liveId) {
         var ph = (document.getElementById('rPhone').value || '').replace(/\D/g, ''); if (!/^01[3-9]\d{8}$/.test(ph)) return toast('Write the phone number used for the order');
         var sbtn = this; sbtn.disabled = true;
         Promise.all(fs.map(small)).then(function (pics) { return sb('rpc/add_store_review', { p_slug: S.slug, p_product: P[pid].uuid, p_phone: ph, p_name: n, p_stars: rs, p_text: tx, p_photos: pics.filter(Boolean) }); })
-          .then(function () { toast('Thanks! Your review shows after the shop checks it.'); rf.hidden = true; })
+          .then(function (r) { if (!(window.__roseRw && window.__roseRw.afterReview(r, LANG, toast))) toast('Thanks! Your review shows after the shop checks it.'); rf.hidden = true; })
           .catch(function (e) { toast(e.message); })
           .then(function () { sbtn.disabled = false; });
         return;
@@ -1421,7 +1422,7 @@ function start(S, P, liveId) {
   function drawMyRev() {
     var box = document.getElementById('myRev'); if (!box) return;
     var todo = MYREV.filter(function (x) { return !x.review; }), done = MYREV.filter(function (x) { return x.review; });
-    var h = '<p style="font-weight:700;font-size:12px;letter-spacing:.06em;color:var(--c);margin:4px 0 8px">WAITING FOR YOUR REVIEW</p>' + (todo.length ? todo.map(function (x, i) {
+    var h = (window.__roseRw ? window.__roseRw.reviewHint(S, LANG) : '') + '<p style="font-weight:700;font-size:12px;letter-spacing:.06em;color:var(--c);margin:4px 0 8px">WAITING FOR YOUR REVIEW</p>' + (todo.length ? todo.map(function (x, i) {
       return '<div class="row" style="flex-wrap:wrap;align-items:center;gap:10px">' + revThumb(x) + '<div style="flex:1;min-width:0"><b>' + esc(x.name) + '</b><div style="font-size:12px;color:#64748b">Order #' + x.no + '</div></div><button class="btn alt" style="width:auto;padding:8px 12px" onclick="openMyRev(' + i + ')">★ ' + t('writeRev') + '</button><div id="mrf' + i + '" style="flex-basis:100%"></div></div>';
     }).join('') : '<p class="small">Nothing to review right now.</p>');
     h += '<p style="font-weight:700;font-size:12px;letter-spacing:.06em;color:var(--c);margin:16px 0 8px">YOUR REVIEWS</p>' + (done.length ? done.map(function (x) {
@@ -1442,7 +1443,7 @@ function start(S, P, liveId) {
       var o = myOrders().filter(function (q) { return String(q.no) === String(x.no); })[0]; if (!o) return;
       btn.disabled = true;
       sb('rpc/add_store_review_order', { p_slug: S.slug, p_product: x.product, p_order_no: +x.no, p_phone: o.phone, p_name: n, p_stars: rs, p_text: tx })
-        .then(function () { toast('Thanks! Your review shows after the shop checks it.'); x.review = { stars: rs, body: tx, approved: false, reply: '' }; if (!cust.name) { cust.name = n; saveCust(); } drawMyRev(); })
+        .then(function (r) { if (!(window.__roseRw && window.__roseRw.afterReview(r, LANG, toast))) toast('Thanks! Your review shows after the shop checks it.'); x.review = { stars: rs, body: tx, approved: false, reply: '' }; if (!cust.name) { cust.name = n; saveCust(); } drawMyRev(); })
         .catch(function (e) { toast(e.message); btn.disabled = false; });
     };
   };
@@ -1460,8 +1461,9 @@ function start(S, P, liveId) {
     if (k === 'returns') { var r = list.filter(function (o) { return o.status === 'returned'; }); return back + '<div class="panel"><h3 style="margin-top:0">↩️ ' + t('myReturns') + '</h3>' + orderRows(r) + '<p class="small">' + esc(PAGES.return[1]) + '</p>' + (S.whatsapp || S.phone ? '<a class="btn" href="https://wa.me/88' + esc(S.whatsapp || S.phone) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '</div>'; }
     if (k === 'reviews' && S.live) { setTimeout(loadMyRev, 0); return back + '<div class="panel"><h3 style="margin-top:0">⭐ ' + t('myReviews') + '</h3><div id="myRev"><p class="small">Loading…</p></div></div>'; }
     if (k === 'reviews') { var mine = []; Object.keys(st.rev || {}).forEach(function (pid) { (st.rev[pid] || []).forEach(function (x) { if (P[+pid]) mine.push('<a class="row" href="#/p/' + pid + '"><span class="e">⭐</span><div style="flex:1"><b>' + esc(P[+pid].name) + '</b><div style="font-size:12px;color:#64748b">' + '★'.repeat(x.s) + ' · ' + esc(x.t) + '</div></div></a>'); }); }); return back + '<div class="panel"><h3 style="margin-top:0">⭐ ' + t('myReviews') + '</h3>' + (mine.join('') || '<p class="small">No reviews yet.</p>') + '</div>'; }
-    if (k === 'coupons' && CPN.length) return back + '<div class="panel"><h3 style="margin-top:0">🎟️ ' + t('myCoupons') + '</h3>' + CPN.map(function (c) { var n = c.products && c.products.length ? P.filter(function (x) { return c.products.indexOf(x.uuid) >= 0; }).map(function (x) { return x.name; }) : []; return '<div class="cpbox" style="margin:8px 0"><span style="font-size:20px">🏷️</span><div style="flex:1;min-width:0"><b>' + esc(c.code) + '</b><small>' + cpOff(c) + (LANG === 'bn' ? ' ছাড়' : ' off') + ' · ' + (n.length ? esc(n.slice(0, 3).join(', ')) + (n.length > 3 ? ' +' + (n.length - 3) : '') : (LANG === 'bn' ? 'সব পণ্যে' : 'all products')) + (c.min > 0 ? ' · min ' + tk(+c.min) : '') + (c.ends ? ' · ' + (LANG === 'bn' ? 'শেষ ' : 'until ') + new Date(c.ends).toLocaleDateString('en-GB') : '') + '</small></div><button class="btn" style="width:auto;padding:8px 14px;background:#16a34a" onclick="__roseCp.cpCopy(\'' + esc(c.code) + '\',this)">' + (LANG === 'bn' ? 'কপি' : 'COPY') + '</button></div>'; }).join('') + '</div>';
-    if (k === 'coupons') return back + '<div class="panel" style="text-align:center"><h3 style="margin-top:0">🎟️ ' + t('myCoupons') + '</h3><p class="small">No coupons yet. See today\'s offers.</p><a class="btn" style="width:auto;display:inline-flex;padding:10px 18px" href="#/offers">' + t('offers') + '</a></div>';
+    var rwBox = k === 'coupons' && window.__roseRw ? window.__roseRw.accountBox(S, LANG, list, sb) : ''; // Dec 12 2026: reward coupons + my refer link (rewards.js)
+    if (k === 'coupons' && CPN.length) return back + rwBox + '<div class="panel"><h3 style="margin-top:0">🎟️ ' + t('myCoupons') + '</h3>' + CPN.map(function (c) { var n = c.products && c.products.length ? P.filter(function (x) { return c.products.indexOf(x.uuid) >= 0; }).map(function (x) { return x.name; }) : []; return '<div class="cpbox" style="margin:8px 0"><span style="font-size:20px">🏷️</span><div style="flex:1;min-width:0"><b>' + esc(c.code) + '</b><small>' + cpOff(c) + (LANG === 'bn' ? ' ছাড়' : ' off') + ' · ' + (n.length ? esc(n.slice(0, 3).join(', ')) + (n.length > 3 ? ' +' + (n.length - 3) : '') : (LANG === 'bn' ? 'সব পণ্যে' : 'all products')) + (c.min > 0 ? ' · min ' + tk(+c.min) : '') + (c.ends ? ' · ' + (LANG === 'bn' ? 'শেষ ' : 'until ') + new Date(c.ends).toLocaleDateString('en-GB') : '') + '</small></div><button class="btn" style="width:auto;padding:8px 14px;background:#16a34a" onclick="__roseCp.cpCopy(\'' + esc(c.code) + '\',this)">' + (LANG === 'bn' ? 'কপি' : 'COPY') + '</button></div>'; }).join('') + '</div>';
+    if (k === 'coupons') return back + rwBox + '<div class="panel" style="text-align:center"><h3 style="margin-top:0">🎟️ ' + t('myCoupons') + '</h3><p class="small">No coupons yet. See today\'s offers.</p><a class="btn" style="width:auto;display:inline-flex;padding:10px 18px" href="#/offers">' + t('offers') + '</a></div>';
     if (k === 'address') return back + '<div class="panel"><h3 style="margin-top:0">📍 ' + t('addresses') + '</h3><p>' + (cust.address ? esc([cust.address, cust.upazila, cust.district, cust.division].filter(Boolean).join(', ')) + '<br>📞 ' + esc(cust.phone || '') : 'Your address is saved after your first order.') + '</p><button class="btn alt" onclick="editProfile()">' + t('editProfile') + '</button></div>';
     var ph = S.live ? (S.whatsapp || S.phone || '') : '';
     return back + '<div class="panel"><h3 style="margin-top:0">🎧 ' + t('help') + '</h3>' + (ph ? '<a class="row" href="https://wa.me/88' + esc(ph) + '" target="_blank" rel="noopener"><span class="e">💬</span><b>WhatsApp ' + esc(ph) + '</b></a><a class="row" href="tel:' + esc(ph) + '"><span class="e">📞</span><b>' + esc(ph) + '</b></a>' : '') + (S.live && S.email ? '<a class="row" href="mailto:' + esc(S.email) + '"><span class="e">✉️</span><b>' + esc(S.email) + '</b></a>' : '') + '<p class="small">Or use the live chat at the bottom right.</p></div>';
@@ -1584,6 +1586,7 @@ function start(S, P, liveId) {
     return '<div class="accw">' + back + '<div class="acard"><div class="th"><span class="ti">' + (it.img ? '<img src="' + esc(it.img) + '" alt="">' : '📦') + '</span><span><b>' + esc(it.name || '') + (o.items.length > 1 ? ' +' + (o.items.length - 1) : '') + ' · ' + tk(o.total) + '</b><small>Order #' + o.no + (o.courier ? ' · ' + esc(o.courier) : '') + (o.tracking ? ' · ' + esc(o.tracking) : '') + '</small></span></div></div>' +
       '<div class="acard">' + (cx ? '<p style="color:#dc2626;font-weight:700;margin:0 0 10px">✕ ' + stn('cancelled') + '</p>' : '') + tl + '</div>' +
       (tu ? '<a class="btn alt" style="margin:8px 0" href="' + tu + '" target="_blank" rel="noopener">📍 ' + (LANG === 'bn' ? 'কুরিয়ারের সাইটে লাইভ দেখুন' : 'Live on the courier site') + '</a>' : '') +
+      (window.__roseRw && S.live ? window.__roseRw.trackCards(S, LANG, k === 4) : '') +
       '<a class="btn alt" style="margin:8px 0" href="#/invoice/' + o.no + '">🧾 ' + t('invoice') + '</a>' +
       (ph ? '<a class="btn alt" style="margin:8px 0" href="https://wa.me/88' + esc(ph) + '" target="_blank" rel="noopener">💬 ' + (LANG === 'bn' ? 'দোকানকে মেসেজ দিন' : 'Message the shop') + '</a>' : '') + '</div>';
   }
