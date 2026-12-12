@@ -1876,6 +1876,9 @@ export class LocalLiveSocket {
           // already running — if she already said her line this turn she stays quiet, else one short line. Calls and
           // messages still wait for his yes as before.
           if (requiresConfirmation(valid)) this.sendTool(call.id, call.name, { status: 'awaiting_user_confirmation', prompt: getConfirmationPromptText(valid) });
+          // 🔒 Dec 12 2026 (owner phone: "আটটার অ্যালার্ম বন্ধ করে দাও" → she said done, it was not): an alarm job tells the
+          // truth only after the phone answers — the "Action result" note comes in a moment
+          else if (valid.action === 'open_app' && /alarm/i.test(valid.app)) this.sendTool(call.id, call.name, { status: 'running', instruction: 'Started on his phone. Do NOT say it is done yet. Say nothing now; in a moment an "Action result" note comes — then say ONLY what it says, in one short line.' });
           else this.sendTool(call.id, call.name, this.turnSaid.trim()
             ? { status: 'done', instruction: 'Done on his phone. You ALREADY told him in this turn — do not say it again. Say nothing now.' }
             : { status: 'done', instruction: 'Done on his phone. Say ONE very short line (3-5 words), once.' });
