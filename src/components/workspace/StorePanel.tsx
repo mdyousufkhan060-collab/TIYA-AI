@@ -2164,7 +2164,7 @@ const AdminFrame: React.FC<{
         {/* computer: the bars stay open on the left */}
         <aside className={`${sideOn ? 'lg:flex' : ''} hidden w-[270px] shrink-0 flex-col overflow-y-auto border-r border-[#1f2740] p-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`} style={{ background: light ? '#f4f1ea' : '#121826' }}><div className="mb-2 flex">{shopCard}</div>{side}</aside>
         <div className="adm-body min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain bg-[#05070B] px-3 pt-3 pb-24 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:px-8 lg:pt-6 lg:pb-24">{/* Dec 2 2026 (owner): room at the bottom so the last box is never hidden under the demo bar */}
-          <div className="mx-auto w-full max-w-[1200px]">{children}</div>
+          <div className="mx-auto w-full">{children}</div>{/* 🔒 Dec 13 2026 (owner): admin pages fill the whole screen on PC, no empty side */}
         </div>
       </div>
       <div className="grid shrink-0 grid-cols-4 border-t border-white/10 bg-[#0B0E14] pb-[max(6px,env(safe-area-inset-bottom))] pt-1.5 lg:hidden">
@@ -3752,7 +3752,7 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
       {msg && <p className="px-1 text-[12px] text-teal-200">{msg}</p>}
       <div className={box + ' !p-0'} data-testid="products-table">
         {shown.length > 0 && (
-          <div className="hidden grid-cols-[48px_1fr_110px_90px_44px_130px] gap-3 border-b border-white/[0.08] px-3 py-1.5 text-[9.5px] font-extrabold tracking-wider text-slate-400 lg:grid">
+          <div className="hidden grid-cols-[48px_1fr_110px_90px_44px_230px] gap-3 border-b border-white/[0.08] px-3 py-1.5 text-[9.5px] font-extrabold tracking-wider text-slate-400 lg:grid">
             <span /><span>PRODUCT</span><span>STOCK</span><span>PRICE</span><span>ON</span><span />
           </div>
         )}
@@ -3760,7 +3760,7 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
           const [lbl, cls] = STOCK_CHIP[stockOf(p)];
           const pic = imgUrl(p.images?.[0], 120);
           return (
-            <div key={p.id} className="grid grid-cols-[44px_1fr_auto] items-center gap-2.5 border-b border-white/[0.06] px-3 py-2 last:border-b-0 lg:grid-cols-[48px_1fr_110px_90px_44px_130px] lg:gap-3">
+            <div key={p.id} className="grid grid-cols-[44px_1fr_auto] items-center gap-2.5 border-b border-white/[0.06] px-3 py-2 last:border-b-0 lg:grid-cols-[48px_1fr_110px_90px_44px_230px] lg:gap-3">
               <button type="button" onClick={() => { if (!canEdit) return; setMsg(''); setEdit(p); }} className="contents text-left">
                 {pic ? <img src={pic} alt="" className="h-11 w-11 bg-white/10 object-cover lg:h-12 lg:w-12" /> : <span className="grid h-11 w-11 place-items-center bg-white/5 text-2xl lg:h-12 lg:w-12">{p.emoji}</span>}
                 <span className="min-w-0">
@@ -3778,9 +3778,9 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
                 <button type="button" role="switch" aria-checked={p.active} aria-label={p.active ? 'Shown in store' : 'Hidden'} disabled={!canEdit} onClick={() => void toggleActive(p)} className={`relative h-5 w-9 shrink-0 rounded-full transition ${p.active ? 'bg-emerald-500' : 'bg-slate-400/40'}`}>
                   <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${p.active ? 'left-[18px]' : 'left-0.5'}`} />
                 </button>
-                <span className="flex justify-end gap-1">
-                  {canEdit && <button type="button" onClick={() => { setMsg(''); setEdit(p); }} className="border border-white/20 px-2 py-1 text-[10.5px] font-extrabold text-slate-200" data-testid="product-edit">✎<span className="hidden lg:inline"> EDIT</span></button>}
-                  {canDelete && <button type="button" onClick={() => void remove(p)} className="border border-rose-300 px-2 py-1 text-[10.5px] font-extrabold text-rose-500" aria-label="Delete product">🗑</button>}
+                <span className="flex justify-end gap-2 lg:justify-start">
+                  {canEdit && <button type="button" onClick={() => { setMsg(''); setEdit(p); }} className="border border-white/25 px-3 py-1.5 text-[12px] font-extrabold text-slate-100 lg:min-w-[92px]" data-testid="product-edit">✎ EDIT</button>}
+                  {canDelete && <button type="button" onClick={() => void remove(p)} className="border border-rose-500 bg-rose-500/10 px-3 py-1.5 text-[12px] font-extrabold text-rose-500 lg:min-w-[106px]" aria-label="Delete product">🗑<span className="hidden lg:inline"> DELETE</span></button>}{/* 🔒 Dec 13 2026 (owner OK, mockup admin_products_row_edit_delete_mockup): EDIT left next to ON, DELETE big and red with its name */}
                 </span>
               </span>
             </div>
