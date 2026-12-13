@@ -10,6 +10,7 @@ import { salesTalk } from '../_shared/salesTalk.ts';
 import { managerLine, placesLine } from '../_shared/shopManager.ts'; // Dec 8 2026 (owner): owner-name question -> manager's name
 import { NO_REPEAT, noRepeat } from '../_shared/noRepeat.ts'; // Dec 8 2026 (owner): no line twice in one chat
 import { laterReminderLine } from '../_shared/laterBuyer.ts'; // 🔒 Dec 9 2026 (owner OK): ORDERS › LATER (noting is done by later-note)
+import { wrongMoney } from '../_shared/priceGuard.ts'; // 🔒 Dec 13 2026: price check before sending
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -189,9 +190,24 @@ Deno.serve(async (req) => {
     src.info.slice(0, 12000),
   ].filter(Boolean).join('\n');
   let reply = await gemini(db, system, history);
+  let discountDone = false;
   if (src.autopilot && src.id && /"discount"/.test(reply)) {
     const d = await handleDiscount(db, src.id, src.owner, src.name, visitor, reply, src.prods || [], isBn(text) || lang.startsWith('Bangla'));
     reply = d || (isBn(text) ? 'ছাড়ের ব্যাপারে দোকানকে জানিয়ে দিচ্ছি।' : 'I will pass your discount request to the shop.');
+    discountDone = true;
+  }
+  // 🔒 Dec 13 2026 (owner OK): PRICE CHECK before the reply goes out (../_shared/priceGuard.ts) — every ৳ / টাকা amount
+  // must be in the shop's own information; otherwise ROSE writes it again once, and if still wrong a safe line goes out
+  if (reply && !discountDone) {
+    const bad = wrongMoney(reply, src.info);
+    if (bad.length) {
+      const again = await gemini(db, system + `\nPRICE CHECK: your last draft said ${bad.join(', ')} Tk, which is NOT in the shop information. Write the reply again using ONLY the prices and charges written above. If a price is not listed, say you will confirm it with the shop.`, history);
+      if (again && !/"discount"/.test(again) && !wrongMoney(again, src.info).length) reply = again;
+      else {
+        reply = isBn(text) || lang.startsWith('Bangla') ? 'দামটা দোকান থেকে নিশ্চিত হয়ে জানাচ্ছি, একটু অপেক্ষা করুন।' : 'Let me confirm the exact price with the shop, please wait a moment.';
+        if (src.owner) await db.from('notifications').insert({ user_id: src.owner, title: `NAIRA · ${src.name}: দাম আটকানো হয়েছে`, body: `কাস্টমার লিখেছেন: "${text.slice(0, 80)}" — ROSE ভুল দাম (${bad.join(', ')} টাকা) বলতে যাচ্ছিল, পাঠানো হয়নি। চ্যাটে ঠিক দামটা জানিয়ে দিন।` });
+      }
+    }
   }
   if (reply) reply = noRepeat(reply, history.filter((h) => h.role === 'model').map((h) => h.text), /whats|নম্বর|নাম্বার|ফোন|phone|number|contact|যোগাযোগ/i.test(text) ? [] : [src.contact || '']); // asked for the number again -> give it
   if (!reply) reply = isBn(text) ? `ধন্যবাদ! আপনার মেসেজ দোকানে পৌঁছেছে, খুব শিগগির উত্তর দেওয়া হবে।${src.contact ? ' জরুরি হলে WhatsApp করুন: ' + src.contact : ''}` : `Thank you! The shop got your message and will reply soon.${src.contact ? ' For urgent help WhatsApp ' + src.contact : ''}`;
