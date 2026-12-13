@@ -6,8 +6,10 @@
  * Missing facts are left as [ ] blanks and ROSE says which ones to fill — never invented.
  * Own file; used by pcRoute.ts (typed / chat) and pcAgent.ts (voice tool).
  */
-import { think, pcStep } from './pcAgent';
+import { pcStep } from './pcAgent';
 import { lastReply } from './lastReply';
+import { thinkLong } from './longThink'; // Dec 13 2026: a whole document needs more than think()'s 4 s
+import { brainContext } from './brain'; // Dec 13 2026: his own CV / biodata from what ROSE knows about him
 
 export const DOC_WORDS = /সিভি|\bcv\b|resume|রিজিউম|বায়োডাটা|বায়োডাটা|biodata|বিল|\bbill\b|invoice|ইনভয়েস|ইনভয়েস|রসিদ|রিসিট|receipt|চালান|কোটেশন|quotation|দরখাস্ত|আবেদন|application|চিঠি|letter|নোটিশ|notice|প্রত্যয়নপত্র|সার্টিফিকেট|certificate|এগ্রিমেন্ট|চুক্তি/i;
 const DOC_ACT = /বানাও|বানা|বানিয়ে|তৈরি|লিখে দাও|লিখে দে|লিখে দিন|লেখো|লিখো|লিখ|কর[ে]? দাও|create|make|write|draft|generate/i;
@@ -45,7 +47,11 @@ type Out = { ok: boolean; result: string; needs_yes?: boolean; question?: string
 export async function runPcDoc(task: string, confirmed = false): Promise<Out> {
   const lr = lastReply();
   const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-  const raw = await think(SYS, `TODAY: ${today}\nREQUEST: ${task}\n${lr ? `ROSE'S LAST REPLY (may hold his details):\n${lr.slice(0, 5000)}` : ''}`, 6000);
+  // 🔒 Dec 13 2026 (owner PC test: "তোমার কাছে আমার যে তথ্য আছে ওগুলো দিয়ে সিভি তৈরি করো" — ROSE said she only knew his name):
+  // a CV / biodata / anything about HIM gets ROSE's own notes about him (education, work, address, skills he told her)
+  const aboutHim = /সিভি|\bcv\b|resume|রিজিউম|বায়োডাটা|বায়োডাটা|biodata|আমার (তথ্য|সম্পর্কে|ডিটেইল|বিস্তারিত|সব)|my (info|details)/i.test(task);
+  const notes = aboutHim ? String((await brainContext().catch(() => '')) || '').slice(0, 8000) : '';
+  const raw = await thinkLong(SYS, `TODAY: ${today}\nREQUEST: ${task}\n${notes ? `HIS NOTES (what ROSE knows about him — use these facts for the document; never invent others):\n${notes}\n` : ''}${lr ? `ROSE'S LAST REPLY (may hold his details):\n${lr.slice(0, 5000)}` : ''}`, 8000);
   let j: { file?: string; title?: string; html?: string; text?: string; blanks?: string[]; say?: string } | null = null;
   try { j = JSON.parse(String(raw).match(/\{[\s\S]*\}/)?.[0] || 'null'); } catch { j = null; }
   if (!j || !(j.html || j.text)) return { ok: false, result: 'ডকুমেন্টটা বানাতে পারিনি, আরেকবার বলুন।' };
