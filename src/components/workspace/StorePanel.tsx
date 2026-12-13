@@ -1,3 +1,4 @@
+import { fillPrivate } from '../../lib/storePrivate'; // 🔒 Dec 13 2026: private shop fields
 import { VerifiedTick } from '../site/VerifiedTick'; // 🔒 Dec 13 2026: verified badge in the admin header
 import { fixProductPhoto, zayanNote, type FixedPhoto } from '../../lib/productPhoto'; // 🔒 Dec 13 2026: ZAYAN photo fix
 import { ShopPlaces, type Places } from './ShopPlaces'; // Dec 8 2026 (owner OK): owner name, showrooms, online shop
@@ -285,7 +286,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
     const [{ data: adm }, { data: acc }, { data: st }, d, { data: mine }, { data: flags }] = await Promise.all([
       supabase.rpc('is_admin'),
       supabase.rpc('my_website_access'),
-      forceStoreId ? supabase.from('stores').select('*').eq('id', forceStoreId) : supabase.from('stores').select('*').eq('owner_id', userId).order('created_at'),
+      (forceStoreId ? supabase.from('stores').select('*').eq('id', forceStoreId) : supabase.from('stores').select('*').eq('owner_id', userId).order('created_at')).then((x) => fillPrivate(x as never)), // 🔒 Dec 13: Support ID / alert no. from store_private
       loadDemos(),
       forceStoreId ? Promise.resolve({ data: [] as unknown[] }) : supabase.rpc('my_staff_stores'),
       supabase.from('site_settings').select('key, value'),
@@ -295,7 +296,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
     staffRows.forEach((x) => { r[x.store_id] = x.role; });
     let staffStores: Store[] = [];
     if (staffRows.length) {
-      const { data: ss } = await supabase.from('stores').select('*').in('id', staffRows.map((x) => x.store_id));
+      const { data: ss } = await supabase.from('stores').select('*').in('id', staffRows.map((x) => x.store_id)).then((x) => fillPrivate(x as never));
       staffStores = ((ss as Store[]) || []).filter((x) => x.owner_id !== userId);
     }
     setRoles(r);
@@ -2675,7 +2676,7 @@ export const SiteProfile: React.FC<{ userId: string }> = ({ userId }) => {
     const md = (u.user?.user_metadata || {}) as Record<string, string>;
     setMe({ email: u.user?.email || '', name: md.full_name || md.name || '', pic: md.avatar_url || md.picture || '' });
     const [{ data: st }, { data: sf }] = await Promise.all([
-      supabase.from('stores').select('*').eq('owner_id', userId).order('created_at').limit(1),
+      supabase.from('stores').select('*').eq('owner_id', userId).order('created_at').limit(1).then((x) => fillPrivate(x as never)),
       supabase.rpc('my_staff_stores'),
     ]);
     setOwn(((st as Store[]) || [])[0] || null);

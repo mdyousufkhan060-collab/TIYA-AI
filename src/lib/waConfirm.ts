@@ -14,6 +14,7 @@
  * Own file; main.tsx only starts it. Change only when the owner asks.
  */
 import { supabase } from './supabase';
+import { fillPrivate } from './storePrivate';
 import { sendViaWeb, readChatViaWeb } from './pcWhatsApp';
 import { inRoseDesktop } from '../components/desktop/DesktopAllow';
 
@@ -115,8 +116,8 @@ async function myStores(): Promise<S[]> {
   // the owner's shops + shops where this person is staff (the PC staff send too); never anybody else's shop
   const { data: staff } = await supabase.rpc('my_staff_stores');
   const ids = ((staff as Array<{ store_id: string }>) || []).map((x) => x.store_id);
-  const { data } = await supabase.from('stores').select('id,name,wa_template,wa_owner_alert,owner_id').eq('wa_auto_on', true)
-    .or(`owner_id.eq.${u.user.id}${ids.length ? `,id.in.(${ids.join(',')})` : ''}`);
+  const { data } = await supabase.from('stores').select('id,name,wa_template,owner_id').eq('wa_auto_on', true)
+    .or(`owner_id.eq.${u.user.id}${ids.length ? `,id.in.(${ids.join(',')})` : ''}`).then((x) => fillPrivate(x as never)); // 🔒 Dec 13 2026: alert no. from store_private
   return (data as S[]) || [];
 }
 

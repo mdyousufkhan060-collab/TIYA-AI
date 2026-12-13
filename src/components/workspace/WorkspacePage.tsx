@@ -1,4 +1,5 @@
 import { ConnectMySite } from '../premium/ConnectSites';
+import { fillPrivate } from '../../lib/storePrivate';
 import { StoreAdminLink } from '../premium/StoreAdminLink';
 import { MetaAdsBox } from './MetaAdsBox';
 import { ShopDashboard } from './ShopDashboard';
@@ -921,7 +922,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
     let gone = false;
     void (async () => {
       const [{ data: own }, { data: staff }, { data: u }, { data: flags }] = await Promise.all([
-        supabase.from('stores').select('id,slug,subdomain_ready,custom_domain,domain_ready,support_code').eq('owner_id', userId).limit(1),
+        supabase.from('stores').select('id,slug,subdomain_ready,custom_domain,domain_ready').eq('owner_id', userId).limit(1).then((x) => fillPrivate(x as never)), // 🔒 Dec 13: Support ID from store_private
         supabase.rpc('my_staff_stores'),
         supabase.auth.getUser(),
         supabase.from('site_settings').select('key,value').eq('key', 'store_admin_rose_card'),
