@@ -19,6 +19,10 @@
   <h1>YOU ARE OFFLINE</h1>
   <p>ROSE needs the internet to talk and work. Check Wi-Fi or mobile data, then try again.</p>
   <button onclick="location.reload()">TRY AGAIN</button>
+  <script>/* 🔒 Dec 13 2026: comes back by itself when the internet returns, and tries once more after 4 s */
+    addEventListener('online', function () { location.reload(); });
+    if (!sessionStorage.getItem('rose_off_retry')) { sessionStorage.setItem('rose_off_retry', '1'); setTimeout(function () { if (navigator.onLine) location.reload(); }, 4000); }
+    else { setTimeout(function () { sessionStorage.removeItem('rose_off_retry'); }, 60000); }</script>
 </div>
 </body>
 </html>
