@@ -34,6 +34,7 @@ import { ChevronRight, ExternalLink, Loader2, Menu, Moon, Plus, Sun, Trash2, X }
 import { ShopPlanPage } from '../premium/MyPlans';
 import { supabase } from '../../lib/supabase';
 import { CourierTabs } from './CourierTabs';
+import { CourierModeBox } from './CourierModeBox'; // 🔒 Dec 13 2026: ARIN · WHICH COURIER
 import { loadSettings } from '../../utils/storage';
 import { WEBSITE_DESIGN_GUIDE, WEBSITE_RULES } from '../../utils/websiteGuides';
 import { SettingsBar } from '../settings/SettingsShell';
@@ -1383,8 +1384,8 @@ const OrdersTab: React.FC<{ store: Store; readOnly?: boolean; canDelete?: boolea
 // ---------------------------------------------------------------- delivery & courier + printing
 const COURIERS: Array<[string, string, string]> = [
   ['steadfast', 'Steadfast', 'Book parcels from ROSE (works now)'],
-  ['pathao', 'Pathao', 'Save keys now, booking comes next'],
-  ['redx', 'RedX', 'Save keys now, booking comes next'],
+  ['pathao', 'Pathao', 'Book parcels from ROSE (works now)'],
+  ['redx', 'RedX', 'Book parcels from ROSE (works now)'],
   ['paperfly', 'Paperfly', 'Save keys now, booking comes next'],
   ['ecourier', 'eCourier', 'Save keys now, booking comes next'],
 ];
@@ -1465,6 +1466,7 @@ const DeliveryTab: React.FC<{ store: Store; onSaved: () => void; part?: 'deliver
         <p className="text-[11px] font-bold tracking-wider text-teal-300">COURIERS</p>
         {/* Dec 8 2026 (owner OK, courier_mock2): courier TABS like INVOICE & STICKER — each courier's own boxes, where-to-get steps, default courier (CourierTabs.tsx) */}
         <CourierTabs storeId={store.id} inputCls={input} onDefault={(id) => { const next = { ...ps, courier: id }; setPs(next); void supabase.from('stores').update({ print_settings: next, updated_at: new Date().toISOString() }).eq('id', store.id).then(() => onSaved()); void loadConn(); }} />
+        <CourierModeBox storeId={store.id} />
       </div>
       <div className={box + ' space-y-2'}>
         <p className="text-[11px] font-bold tracking-wider text-teal-300">DELIVERY NOTE</p>

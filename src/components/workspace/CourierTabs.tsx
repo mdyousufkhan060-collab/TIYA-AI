@@ -17,7 +17,7 @@ export const COURIER_LIST: Courier[] = [
   { id: 'steadfast', name: 'Steadfast', color: '#16a34a', note: 'Book parcels from ROSE (works now)',
     fields: [{ k: 'api_key', label: 'API Key', ph: 'API key', to: 'key' }, { k: 'secret_key', label: 'Secret Key', ph: '••••••••', secret: true, to: 'secret' }],
     steps: ['Log in to your Steadfast merchant panel (steadfast.com.bd)', 'Open API / Settings', 'Copy the API Key and the Secret Key here'] },
-  { id: 'pathao', name: 'Pathao', color: '#e11d48', note: 'Save keys now, booking comes next',
+  { id: 'pathao', name: 'Pathao', color: '#e11d48', note: 'Book parcels from ROSE (works now)',
     fields: [
       { k: 'client_id', label: 'Client ID', ph: 'Client ID', to: 'key' },
       { k: 'client_secret', label: 'Client Secret', ph: '••••••••', secret: true, to: 'secret' },
@@ -26,7 +26,7 @@ export const COURIER_LIST: Courier[] = [
       { k: 'store_id', label: 'Store ID', ph: 'e.g. 148293', to: 'extra' },
     ],
     steps: ['Log in at merchant.pathao.com', 'Developers API → copy the Client ID and Client Secret', 'Use your merchant login email and password', 'Stores → copy your Store ID'] },
-  { id: 'redx', name: 'RedX', color: '#dc2626', note: 'Save keys now, booking comes next',
+  { id: 'redx', name: 'RedX', color: '#dc2626', note: 'Book parcels from ROSE (works now)',
     fields: [{ k: 'token', label: 'API Access Token', ph: 'token', secret: true, to: 'key' }, { k: 'pickup_store_id', label: 'Pickup store ID', ph: 'e.g. 1234', to: 'extra' }],
     steps: ['Log in to the RedX merchant panel', 'Developer API → create an API access token', 'Pickup stores → copy the ID of the store you send from'] },
   { id: 'paperfly', name: 'Paperfly', color: '#2563eb', note: 'Save keys now, booking comes next',

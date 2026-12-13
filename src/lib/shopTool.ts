@@ -34,6 +34,8 @@ export function buildShopTool(): Record<string, unknown> {
         order_nos: { type: 'ARRAY', items: { type: 'NUMBER' }, description: 'For customer_sms: the orders whose customers get the SMS' },
         phones: { type: 'ARRAY', items: { type: 'STRING' }, description: 'For customer_sms: extra customer numbers (e.g. from incomplete)' },
         skip: { type: 'ARRAY', items: { type: 'NUMBER' }, description: 'For send_courier_all: order numbers to leave out' },
+        courier: { type: 'STRING', description: 'For send_courier / send_courier_all: steadfast, pathao or redx — the courier HE named. Empty = ask him when the shop has more than one' },
+        split: { type: 'ARRAY', description: 'For send_courier_all when he splits orders between couriers, e.g. "1021 আর 1022 Pathao-তে, বাকিগুলো Steadfast-এ" → [{courier:"pathao",order_nos:[1021,1022]}] and courier="steadfast" for the rest', items: { type: 'OBJECT', properties: { courier: { type: 'STRING' }, order_nos: { type: 'ARRAY', items: { type: 'NUMBER' } } } } },
         confirmed: { type: 'BOOLEAN', description: 'true ONLY after the owner said yes to this exact change' },
         shop: { type: 'STRING', description: 'ADMIN only: which shop (name or slug, e.g. IYABD, SHAD SODAI). Empty = every shop for reports' },
         bill_to: { type: 'STRING', description: 'ADMIN BILL: the buyer Gmail (empty = ROSE finds it from bill_name)' },
@@ -55,6 +57,14 @@ export function buildShopTool(): Record<string, unknown> {
 
 const STATUSES = ['new', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled', 'returned'];
 const tk = (n: number) => `${Math.round(n).toLocaleString('en-IN')} Tk`;
+// 🔒 Dec 13 2026 15:09 (owner OK, courier-mockup): ARIN picks the courier HE says — Steadfast, Pathao or RedX — and can split.
+const CN: Record<string, string> = { steadfast: 'Steadfast', pathao: 'Pathao', redx: 'RedX' };
+const normC = (c: unknown) => { const t = String(c || '').toLowerCase(); return /path|পাঠাও/.test(t) ? 'pathao' : /red\s*x|রেড/.test(t) ? 'redx' : /stead|স্টেড|স্টিড/.test(t) ? 'steadfast' : ''; };
+async function shopCouriers(storeId: string): Promise<{ list: string[]; def: string }> {
+  const { data } = await supabase.rpc('courier_status', { p_store: storeId });
+  const rows = ((data as Array<{ courier: string; is_default: boolean }>) || []).filter((r) => CN[r.courier]);
+  return { list: rows.map((r) => r.courier), def: (rows.find((r) => r.is_default) || rows[0])?.courier || '' };
+}
 
 export async function runShopTool(args: any): Promise<Record<string, unknown>> {
   // 🔒 Dec 12 2026 (owner): MY ROSE BD bills (admin only) — billTool.ts
@@ -339,6 +349,14 @@ export async function runShopTool(args: any): Promise<Record<string, unknown>> {
       const { data: rs } = await supabase.from('store_orders').select('id,order_no,customer_name,phone,address,district,upazila,status,total').eq('store_id', shop.id).in('status', ['confirmed', 'packed']).is('tracking', null).order('created_at').limit(40);
       const ready = (rs as Array<{ id: string; order_no: number; customer_name: string; phone: string; address: string | null; district: string | null; upazila: string | null; status: string; total: number }>) || [];
       if (!ready.length) return { ok: true, instruction: 'Say there is no confirmed order waiting for the courier (new orders must be confirmed first).' };
+      const cs = await shopCouriers(shop.id);
+      if (!cs.list.length) return { ok: false, instruction: 'Say no courier is connected yet: Orders › DELIVERY & COURIER › COURIERS (Steadfast, Pathao or RedX).' };
+      const splitMap = new Map<number, string>();
+      for (const g of ((args?.split as Array<{ courier?: string; order_nos?: number[] }>) || [])) for (const n of g.order_nos || []) { const c = normC(g.courier); if (c) splitMap.set(Number(n), c); }
+      const rest = normC(args?.courier) || (cs.list.length === 1 ? cs.list[0] : '');
+      const courierOf = (no: number) => splitMap.get(no) || rest;
+      const bad = [...new Set([...splitMap.values(), rest].filter((c) => c && !cs.list.includes(c)))];
+      if (bad.length) return { ok: false, instruction: `Say ${bad.map((c) => CN[c]).join(', ')} is not connected in his shop; connected: ${cs.list.map((c) => CN[c]).join(', ')}. Ask which to use.` };
       if (args?.confirmed !== true) {
         // fast: 5 buyers checked at the same time (owner: "কাজ করতে যেন এত সময় না নেয়")
         const one = async (o: typeof ready[number]) => {
@@ -353,24 +371,26 @@ export async function runShopTool(args: any): Promise<Record<string, unknown>> {
         for (let i = 0; i < list.length; i += 5) rows.push(...(await Promise.all(list.slice(i, i + 5).map(one))));
         const risky = rows.filter((r) => r.verdict === 'RISK' || r.verdict === 'CAREFUL').map((r) => r.no);
         return { ok: false, needs_yes: true, count: ready.length, orders: rows, risky,
-          instruction: `Nothing sent yet. Tell him in 2–3 short Bengali lines: ${ready.length}টা কনফার্ম অর্ডার কুরিয়ারের জন্য তৈরি; name the risky ones (${risky.join(', ') || 'নেই'}) and any with no district. Ask: "সবগুলো Steadfast-এ পাঠাবো${risky.length ? ', নাকি ঝুঁকিরগুলো বাদ দিয়ে' : ''}?" Then call again with confirmed=true (and skip = the order numbers he wants left out) only after his clear yes.` };
+          instruction: `Nothing sent yet. Tell him in 2–3 short Bengali lines: ${ready.length}টা কনফার্ম অর্ডার কুরিয়ারের জন্য তৈরি; name the risky ones (${risky.join(', ') || 'নেই'}) and any with no district. ${ready.every((o) => courierOf(o.order_no)) ? `Read him the plan: ${[...new Set(ready.map((o) => courierOf(o.order_no)))].map((c) => `${CN[c]} → ${ready.filter((o) => courierOf(o.order_no) === c).map((o) => '#' + o.order_no).join(', ')}`).join('; ')}. Ask: "এভাবে পাঠাবো${risky.length ? ', নাকি ঝুঁকিরগুলো বাদ দিয়ে' : ''}?"` : `The shop has ${cs.list.length} couriers (${cs.list.map((c) => CN[c]).join(', ')}). Ask: "কোন কুরিয়ারে পাঠাবো? সব একটায়, নাকি ভাগ করে দেবেন?" — he may split by order numbers.`} Then call again with confirmed=true, courier (and split for his groups, skip for the ones left out) only after his clear yes to that exact plan.` };
       }
       const skip = new Set(((args?.skip as number[]) || []).map(Number));
-      const sentOk: Array<{ no: number; tracking: string }> = [], failed: Array<{ no: number; why: string }> = [];
+      if (ready.some((o) => !skip.has(o.order_no) && !courierOf(o.order_no))) return { ok: false, instruction: `Nothing sent. Ask which courier (${cs.list.map((c) => CN[c]).join(', ')}) — all in one, or split by order numbers.` };
+      const sentOk: Array<{ no: number; tracking: string; courier: string }> = [], failed: Array<{ no: number; why: string }> = [];
       const sendOne = async (o: typeof ready[number]) => {
         if (!o.district && o.address) {
           const { data: g } = await supabase.rpc('bd_guess_place', { p_address: o.address });
           const gg = (g || {}) as { district?: string | null; upazila?: string | null };
           if (gg.district) await supabase.from('store_orders').update({ district: gg.district, upazila: gg.upazila || null, place_auto: gg.upazila ? 'sure' : 'district' }).eq('id', o.id);
         }
-        const { data: b, error } = await supabase.functions.invoke('store-courier', { body: { order_id: o.id, courier: 'steadfast' } });
+        const c = courierOf(o.order_no);
+        const { data: b, error } = await supabase.functions.invoke('store-courier', { body: { order_id: o.id, courier: c } });
         const r = (b || {}) as { ok?: boolean; tracking?: string; error?: string };
-        if (!error && r.ok && r.tracking) sentOk.push({ no: o.order_no, tracking: r.tracking }); else failed.push({ no: o.order_no, why: r.error || error?.message || 'courier refused' });
+        if (!error && r.ok && r.tracking) sentOk.push({ no: o.order_no, tracking: r.tracking, courier: CN[c] }); else failed.push({ no: o.order_no, why: r.error || error?.message || 'courier refused' });
       };
       const go = ready.filter((x) => !skip.has(x.order_no));
       for (let i = 0; i < go.length; i += 4) await Promise.all(go.slice(i, i + 4).map(sendOne)); // 4 at a time
       return { ok: true, sent: sentOk, failed, skipped: Array.from(skip),
-        instruction: `Say in 1–2 Bengali lines: ${sentOk.length}টা Steadfast-এ গেছে${failed.length ? `, ${failed.length}টা যায়নি (${failed.map((f) => `#${f.no}: ${f.why}`).join('; ')})` : ''}. Offer to send the customers their tracking SMS/messages — only after his yes.` };
+        instruction: `Say in 1–2 Bengali lines: ${[...new Set(sentOk.map((x) => x.courier))].map((c) => `${sentOk.filter((x) => x.courier === c).length}টা ${c}-এ`).join(', ') || '০টা'} গেছে${failed.length ? `, ${failed.length}টা যায়নি (${failed.map((f) => `#${f.no}: ${f.why}`).join('; ')})` : ''}. Offer to send the customers their tracking SMS/messages — only after his yes.` };
     }
     // Dec 8 2026 14:10 (owner): send ONE website order to the courier. Before asking YES, ROSE checks the buyer and finds the
     // district + thana from the full address (RPC bd_guess_place). After booking it gives a customer message with the
@@ -390,19 +410,24 @@ export async function runShopTool(args: any): Promise<Record<string, unknown>> {
         if (gg.district) { district = gg.district; upazila = gg.upazila || ''; found = true; }
       }
       const ph = String(ord.phone || '').replace(/\D/g, '').replace(/^88/, '');
+      const cs1 = await shopCouriers(shop.id);
+      if (!cs1.list.length) return { ok: false, instruction: 'Say no courier is connected yet: Orders › DELIVERY & COURIER › COURIERS.' };
+      const cc = normC(args?.courier) || (cs1.list.length === 1 ? cs1.list[0] : '');
+      if (cc && !cs1.list.includes(cc)) return { ok: false, instruction: `Say ${CN[cc]} is not connected; connected: ${cs1.list.map((c) => CN[c]).join(', ')}.` };
+      if (!cc) return { ok: false, instruction: `Nothing sent. Ask which courier for #${no}: ${cs1.list.map((c) => CN[c]).join(', ')}. Then call again with courier.` };
       if (args?.confirmed !== true) {
         const chk = /^01[3-9]\d{8}$/.test(ph) ? await checkPhone(ph).catch(() => null) : null;
         const place = district ? `${upazila ? upazila + ', ' : ''}${district}` : 'জেলা/থানা বোঝা যায়নি';
         return { ok: false, needs_yes: true, order_no: no, customer: ord.customer_name, district: district || null, upazila: upazila || null, place_found_by_rose: found, customer_check: chk && chk.ok ? chk : null,
-          instruction: `Nothing sent yet. In 1–2 short Bengali lines tell him: the buyer's check (${SAY_CHECK}) and the place (${place}${found ? ', ঠিকানা থেকে ROSE খুঁজে পেয়েছে' : ''}${upazila ? '' : '; থানা পরিষ্কার নয় — চাইলে কাস্টমারকে ফোন করে জেনে নিন'}). Then ask: "#${no} (${ord.customer_name}) Steadfast-এ পাঠাবো?" Call again with confirmed=true only if he clearly says yes.` };
+          instruction: `Nothing sent yet. In 1–2 short Bengali lines tell him: the buyer's check (${SAY_CHECK}) and the place (${place}${found ? ', ঠিকানা থেকে ROSE খুঁজে পেয়েছে' : ''}${upazila ? '' : '; থানা পরিষ্কার নয় — চাইলে কাস্টমারকে ফোন করে জেনে নিন'}). Then ask: "#${no} (${ord.customer_name}) ${CN[cc]}-এ পাঠাবো?" Call again with confirmed=true only if he clearly says yes.` };
       }
       if (found) await supabase.from('store_orders').update({ district, upazila: upazila || null, place_auto: upazila ? 'sure' : 'district' }).eq('id', ord.id);
-      const { data: b, error } = await supabase.functions.invoke('store-courier', { body: { order_id: ord.id, courier: 'steadfast' } });
+      const { data: b, error } = await supabase.functions.invoke('store-courier', { body: { order_id: ord.id, courier: cc } });
       const res = (b || {}) as { ok?: boolean; tracking?: string; error?: string; cod?: number };
       if (error || !res.ok || !res.tracking) return { ok: false, instruction: `Say it could not be sent: ${res.error || error?.message || 'the courier did not accept it'}.` };
-      const msg = `আসসালামু আলাইকুম ${ord.customer_name}, ${shop.name}-এ আপনার অর্ডার #${no} Steadfast কুরিয়ারে পাঠানো হয়েছে। ট্র্যাকিং কোড: ${res.tracking}। পার্সেল এলে ${res.cod ? `${res.cod} টাকা দিয়ে ` : ''}বুঝে নেবেন। ধন্যবাদ।`;
-      return { ok: true, done: `order #${no} sent to Steadfast`, tracking: res.tracking, customer_phone: ph, customer_message: msg,
-        instruction: `Say in one Bengali line that #${no} went to Steadfast with tracking ${res.tracking}. Then read him this customer message exactly: "${msg}" and ask "কাস্টমারকে SMS-এ পাঠাবো (দোকানের নিজের SMS), নাকি WhatsApp-এ?" Send it only after he says yes: SMS = shop_control customer_sms (order_nos [${no}], this exact text, confirmed=true); WhatsApp = trigger_phone_action whatsapp_message (contact ${ph}, this exact text). Never send it without his yes.` };
+      const msg = `আসসালামু আলাইকুম ${ord.customer_name}, ${shop.name}-এ আপনার অর্ডার #${no} ${CN[cc]} কুরিয়ারে পাঠানো হয়েছে। ট্র্যাকিং কোড: ${res.tracking}। পার্সেল এলে ${res.cod ? `${res.cod} টাকা দিয়ে ` : ''}বুঝে নেবেন। ধন্যবাদ।`;
+      return { ok: true, done: `order #${no} sent to ${CN[cc]}`, tracking: res.tracking, customer_phone: ph, customer_message: msg,
+        instruction: `Say in one Bengali line that #${no} went to ${CN[cc]} with tracking ${res.tracking}. Then read him this customer message exactly: "${msg}" and ask "কাস্টমারকে SMS-এ পাঠাবো (দোকানের নিজের SMS), নাকি WhatsApp-এ?" Send it only after he says yes: SMS = shop_control customer_sms (order_nos [${no}], this exact text, confirmed=true); WhatsApp = trigger_phone_action whatsapp_message (contact ${ph}, this exact text). Never send it without his yes.` };
     }
     if (act === 'set_order_status') {
       const st = String(args?.status || '').toLowerCase();

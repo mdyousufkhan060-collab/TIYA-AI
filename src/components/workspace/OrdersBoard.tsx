@@ -221,8 +221,8 @@ export const OrdersBoard: React.FC<{
     setBusy(true); setNote('');
     let ok = 0; const bad: string[] = [];
     for (const o of send) {
-      if (pick === 'steadfast') {
-        const { data, error } = await supabase.functions.invoke('store-courier', { body: { order_id: o.id, courier: 'steadfast' } });
+      if (pick === 'steadfast' || pick === 'pathao' || pick === 'redx') { // 🔒 Dec 13 2026: Pathao, RedX book for real too
+        const { data, error } = await supabase.functions.invoke('store-courier', { body: { order_id: o.id, courier: pick } });
         if (error || !(data as { ok?: boolean })?.ok) bad.push(`#${o.order_no}`); else ok++;
       } else {
         const { error } = await supabase.from('store_orders').update({ courier: pick, status: 'shipped', updated_at: new Date().toISOString() }).eq('id', o.id);
@@ -231,7 +231,7 @@ export const OrdersBoard: React.FC<{
     }
     setBusy(false); setSend(null); setSel(new Set());
     const name = COURIERS[pick]?.[0] || pick;
-    setNote(`${ok} order${ok === 1 ? '' : 's'} sent to ${name}${pick === 'steadfast' ? ' (tracking added)' : ' — book them in the ' + name + ' panel'}.${bad.length ? ` Not sent: ${bad.join(', ')}` : ''}`);
+    setNote(`${ok} order${ok === 1 ? '' : 's'} sent to ${name}${['steadfast', 'pathao', 'redx'].includes(pick) ? ' (tracking added)' : ' — book them in the ' + name + ' panel'}.${bad.length ? ` Not sent: ${bad.join(', ')}` : ''}`);
     onReload();
   };
 

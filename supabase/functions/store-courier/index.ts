@@ -1,4 +1,4 @@
-// Books a store order with the store owner's courier (Steadfast now), and (Dec 3 2026) brings Steadfast's delivery
+// Books a store order with the store owner's courier (Steadfast, Pathao, RedX — Dec 13 2026), and (Dec 3 2026) brings Steadfast's delivery
 // status back to the shop's orders (action "sync"). Courier keys never leave the server: the app cannot read
 // store_courier_keys.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -50,32 +50,91 @@ Deno.serve(async (req) => {
       return out({ ok: true, checked: (list || []).length, changed });
     }
 
-    const { order_id, courier = 'steadfast', note = '' } = body;
+    // 🔒 Dec 13 2026 15:09 (owner OK, courier-mockup): Steadfast, Pathao and RedX all book for real. ARIN's server job
+    // (courier-arin) calls this with the service key for shops whose owner chose "Always send" (internal:true).
+    const { order_id, note = '' } = body;
     if (!order_id) return out({ error: 'order_id is needed' }, 400);
+    const internal = auth === `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`;
     // RLS: the caller sees the order only if they own the store or work there.
-    const { data: o, error } = await user.from('store_orders').select('*').eq('id', order_id).maybeSingle();
+    const { data: o, error } = await (internal ? admin : user).from('store_orders').select('*').eq('id', order_id).maybeSingle();
     if (error || !o) return out({ error: 'Order not found' }, 404);
     // only the owner or staff allowed to change orders (MANAGER) may book a courier
-    if (!(await allowed(o.store_id))) return out({ error: 'Your role cannot book a courier' }, 403);
+    if (!internal && !(await allowed(o.store_id))) return out({ error: 'Your role cannot book a courier' }, 403);
     if (o.tracking) return out({ error: 'Already booked: ' + o.tracking }, 409);
+    let courier = String(body.courier || '');
+    if (!courier) { // no courier named → the shop's DEFAULT one
+      const { data: d } = await admin.from('store_courier_keys').select('courier').eq('store_id', o.store_id).order('is_default', { ascending: false }).limit(1).maybeSingle();
+      courier = (d as { courier?: string } | null)?.courier || 'steadfast';
+    }
     const { data: k } = await admin.from('store_courier_keys').select('*').eq('store_id', o.store_id).eq('courier', courier).maybeSingle();
     if (!k) return out({ error: 'Connect ' + courier + ' first in DELIVERY & COURIER' }, 400);
-    if (courier !== 'steadfast') return out({ error: 'Only Steadfast booking works now. Others come next.' }, 400);
+    if (!['steadfast', 'pathao', 'redx'].includes(courier)) return out({ error: courier + ' booking comes next. Use Steadfast, Pathao or RedX.' }, 400);
     // Dec 3 2026: the courier collects only what is still unpaid (an advance / paid order is not charged twice)
     const total = Number(o.total) || 0;
     const cod = o.payment_status === 'paid' ? 0 : Math.max(0, Math.round(total - (Number(o.paid_amount) || 0)));
-    const address = [o.address, o.upazila, o.district].filter(Boolean).join(', ').slice(0, 250);
-    const r = await fetch(`${SF}/create_order`, {
-      method: 'POST',
-      headers: { 'Api-Key': k.api_key, 'Secret-Key': k.secret_key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ invoice: String(o.order_no) + '-' + String(o.id).slice(0, 6), recipient_name: o.customer_name, recipient_phone: o.phone, recipient_address: address, cod_amount: cod, note: String(note || o.note || '').slice(0, 200) }),
-    });
-    const j = await r.json().catch(() => ({}));
-    const c = (j && (j as any).consignment) || {};
-    if (!r.ok || !c.tracking_code) return out({ error: (j as any).message || 'Steadfast did not accept the parcel' }, 502);
-    const tracking = String(c.tracking_code);
-    await admin.from('store_orders').update({ courier: 'steadfast', tracking, status: o.status === 'new' || o.status === 'confirmed' ? 'packed' : o.status, updated_at: new Date().toISOString() }).eq('id', o.id);
-    return out({ ok: true, courier: 'steadfast', tracking, consignment_id: c.consignment_id, cod });
+    const address = [o.address, o.upazila, o.district].filter(Boolean).join(', ').slice(0, 220);
+    const invoice = String(o.order_no) + '-' + String(o.id).slice(0, 6);
+    const items = Array.isArray(o.items) ? o.items as Array<{ name?: string; q?: number }> : [];
+    const qty = Math.max(1, items.reduce((n, i) => n + (Number(i.q) || 1), 0));
+    const kg = Math.min(10, Math.max(0.5, Number(o.weight_kg) || 0.5));
+    const what = items.map((i) => `${i.name || ''}${Number(i.q) > 1 ? ' x' + i.q : ''}`).join(', ').slice(0, 200);
+    const ex = (k.extra || {}) as Record<string, string>;
+    let tracking = '', consignment = '';
+    if (courier === 'steadfast') {
+      const r = await fetch(`${SF}/create_order`, {
+        method: 'POST',
+        headers: { 'Api-Key': k.api_key, 'Secret-Key': k.secret_key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ invoice, recipient_name: o.customer_name, recipient_phone: o.phone, recipient_address: address, cod_amount: cod, note: String(note || o.note || '').slice(0, 200) }),
+      });
+      const j = await r.json().catch(() => ({}));
+      const c = (j && (j as any).consignment) || {};
+      if (!r.ok || !c.tracking_code) return out({ error: (j as any).message || 'Steadfast did not accept the parcel' }, 502);
+      tracking = String(c.tracking_code); consignment = String(c.consignment_id || '');
+    } else if (courier === 'pathao') {
+      // Pathao merchant API: token from the shop's own Client ID / Secret + merchant login, then the order.
+      // City / zone / area are left out: Pathao finds them from the address.
+      if (!ex.username || !ex.password || !ex.store_id) return out({ error: 'Pathao: fill Merchant email, password and Store ID in DELIVERY & COURIER' }, 400);
+      const PA = 'https://api-hermes.pathao.com/aladdin/api/v1';
+      const t = await fetch(`${PA}/issue-token`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ client_id: k.api_key, client_secret: k.secret_key, grant_type: 'password', username: ex.username, password: ex.password }) });
+      const tj = await t.json().catch(() => ({}));
+      const token = (tj as any).access_token;
+      if (!t.ok || !token) return out({ error: 'Pathao login failed — check the Pathao keys in DELIVERY & COURIER' }, 502);
+      const r = await fetch(`${PA}/orders`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ store_id: Number(ex.store_id), merchant_order_id: invoice, recipient_name: String(o.customer_name || '').slice(0, 100),
+          recipient_phone: String(o.phone || '').replace(/\D/g, '').replace(/^88/, ''), recipient_address: address.length >= 10 ? address : address + ', Bangladesh',
+          delivery_type: 48, item_type: 2, item_quantity: qty, item_weight: kg, amount_to_collect: cod, item_description: what, special_instruction: String(note || o.note || '').slice(0, 200) }),
+      });
+      const j = await r.json().catch(() => ({}));
+      const d = (j as any).data || {};
+      if (!r.ok || !d.consignment_id) return out({ error: (j as any).message || 'Pathao did not accept the parcel' }, 502);
+      tracking = String(d.consignment_id); consignment = tracking;
+    } else {
+      // RedX open API: the delivery area id comes from RedX's own area list for the order's district (thana name matched).
+      const RX = 'https://openapi.redx.com.bd/v1.0.0-beta';
+      const tok = /^bearer /i.test(k.api_key) ? k.api_key : `Bearer ${k.api_key}`;
+      const h = { 'API-ACCESS-TOKEN': tok, 'Content-Type': 'application/json' };
+      const dist = String(o.district || '').trim();
+      if (!dist) return out({ error: 'RedX needs the district — set it on the order first' }, 400);
+      const ar = await fetch(`${RX}/areas?district_name=${encodeURIComponent(dist)}`, { headers: h });
+      const aj = await ar.json().catch(() => ({}));
+      const areas = ((aj as any).areas || []) as Array<{ id: number; name: string }>;
+      if (!areas.length) return out({ error: `RedX has no area list for ${dist}` }, 502);
+      const up = String(o.upazila || '').toLowerCase().replace(/[^a-z]/g, '');
+      const area = (up && areas.find((a) => a.name.toLowerCase().replace(/[^a-z]/g, '').includes(up))) || areas[0];
+      const r = await fetch(`${RX}/parcel`, {
+        method: 'POST', headers: h,
+        body: JSON.stringify({ customer_name: o.customer_name, customer_phone: String(o.phone || '').replace(/\D/g, '').replace(/^88/, ''), delivery_area: area.name, delivery_area_id: area.id,
+          customer_address: address, merchant_invoice_id: invoice, cash_collection_amount: String(cod), parcel_weight: Math.round(kg * 1000), instruction: String(note || o.note || '').slice(0, 200),
+          value: Math.round(total), ...(ex.pickup_store_id ? { pickup_store_id: Number(ex.pickup_store_id) } : {}) }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !(j as any).tracking_id) return out({ error: (j as any).message || 'RedX did not accept the parcel' }, 502);
+      tracking = String((j as any).tracking_id); consignment = tracking;
+    }
+    await admin.from('store_orders').update({ courier, tracking, status: o.status === 'new' || o.status === 'confirmed' ? 'packed' : o.status, updated_at: new Date().toISOString() }).eq('id', o.id);
+    return out({ ok: true, courier, tracking, consignment_id: consignment, cod });
   } catch (e) {
     return out({ error: String((e as Error).message || e) }, 500);
   }
