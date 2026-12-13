@@ -26,7 +26,11 @@ const MODEL_DIR = '/models/';
 /** score 0..1 needed to count as "রোজ" (model v1, Dec 3: 0.6 = few false wakes; Android WakeWord.kt uses the same) */
 export const WAKE_THRESHOLD = 0.6;
 const COOL_MS = 2000; // one call = one wake
-const NEAR = 0.3; // 🔒 Dec 13 2026: a weak "রোজ" (counted when said twice)
+const NEAR = 0.3; // 🔒 Dec 13 2026: a weak sound (noted only)
+// 🔒 Dec 13 2026 23:45 (owner: "অফ থাকলে না ডাকলেও কতক্ষণ পর খুলে যাচ্ছে — নাম ধরে না ডাকা পর্যন্ত টোটাল স্টপ"):
+// room sound scored 0.30–0.41 twice and woke her. Now a call said twice counts only if BOTH are strong (0.5+) within 4 s.
+const TWICE_MIN = 0.5;
+const TWICE_MS = 4000;
 let peak = 0;
 let lastNear = 0;
 
@@ -161,18 +165,18 @@ export async function startWake(onWake: (score: number) => void): Promise<boolea
           await feats.push1280(queue.shift()!);
           const s = await feats.score();
           // 🔒 Dec 13 2026 17:36 (owner: "পাঁচ ছয়বার ডাকার পরে রোজ উত্তর দিচ্ছে"): a clear "রোজ" (0.6) wakes at once;
-          // a weaker "রোজ" said TWICE within 5 s (he calls again) wakes too. Every wake / near-miss is noted (voice_trace)
+          // a weaker "রোজ" said TWICE within 4 s wakes too only if both are 0.5+ (Dec 13 23:45). Every wake / near-miss is noted (voice_trace)
           const now = Date.now();
           if (s >= NEAR && s > peak) peak = s;
           if (s < NEAR && peak > 0) { // one call ended: decide on its highest score
             const p = peak; peak = 0;
             if (now - lastWake > COOL_MS) {
-              const again = p < WAKE_THRESHOLD && now - lastNear < 5000;
+              const again = p < WAKE_THRESHOLD && p >= TWICE_MIN && lastNear > 0 && now - lastNear < TWICE_MS;
               if (p >= WAKE_THRESHOLD || again) {
                 lastWake = now; lastNear = 0;
                 vtrace('wake', `${again ? 'twice ' : ''}${p.toFixed(2)}`);
                 try { onWake(p); } catch (e) { console.warn('[roseWake] onWake', e); }
-              } else { lastNear = now; vtrace('wake_near', p.toFixed(2)); }
+              } else { if (p >= TWICE_MIN) lastNear = now; vtrace('wake_near', p.toFixed(2)); }
             }
           }
         }
