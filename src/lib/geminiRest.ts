@@ -74,13 +74,17 @@ export async function pickChatModels(key: string, preferred?: string): Promise<s
   const text = models
     .filter((m) => has(m, 'generateContent') && !/tts|live|native-audio|image|embedding|aqa|veo|imagen|robotics|computer-use/i.test(m.id))
     .map((m) => m.id);
-  const known = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+  // 🔒 Dec 13 2026 (owner PC test: "স্ক্রিন পড়া গেল না (gemini-2.5-flash: 404 … no longer available to new users)"): Google
+  // closed the 2.x models to newer keys while still listing them, so the current models come first and 2.x is never
+  // put in front by name any more (it can still appear from the key's own list, at the end)
+  const known = ['gemini-3.5-flash', 'gemini-flash-latest', 'gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest'];
   const score = (id: string) => {
     let s = 0;
     if (/flash/.test(id)) s += 10;
     if (/lite/.test(id)) s -= 2;
     if (/latest/.test(id)) s += 3;
     if (/preview|exp/.test(id)) s -= 4;
+    if (/^gemini-[12]\./.test(id)) s -= 20; // Dec 13 2026: closed to newer keys
     return s;
   };
   const sorted = [...text].sort((a, b) => score(b) - score(a));

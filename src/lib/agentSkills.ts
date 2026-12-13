@@ -13,7 +13,7 @@ import { supabase } from './supabase';
 import { listGeminiModels, pickChatModels } from './geminiRest';
 import { brainContextNow } from './brain';
 
-const BEST = [/^gemini-3\.5-flash$/, /^gemini-3\.5-flash-latest$/, /^gemini-3\.5-flash-preview[-\d]*$/, /^gemini-3(\.\d)?-flash$/, /^gemini-flash-latest$/];
+const BEST = [/^gemini-3\.8-flash$/, /^gemini-3\.5-flash$/, /^gemini-3\.5-flash-latest$/, /^gemini-3\.5-flash-preview[-\d]*$/, /^gemini-3(\.\d)?-flash$/, /^gemini-flash-latest$/];
 
 /** Gemini models for screen jobs: the newest flash with computer use first, then ROSE's normal choice */
 export async function agentModels(key: string): Promise<string[]> {
