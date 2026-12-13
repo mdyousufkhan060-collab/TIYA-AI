@@ -895,6 +895,7 @@ function start(S, P, liveId) {
         (specRows ? '<div class="sh" style="margin-top:12px"><b>' + (LANG === 'bn' ? 'বিস্তারিত তথ্য' : 'Specifications') + '</b></div><table class="tbl kv2">' + specRows + '</table>' : '') +
         (sizeTbl ? '<div class="sh" id="sizeChart" style="margin-top:12px"><b>📏 ' + t('sizeGuide') + '</b></div>' + sizeTbl : '') +
       '</div>' +
+      (window.__pfaq ? window.__pfaq(p, { lang: LANG, num: bnNum, din: DIN, dout: DOUT, ret: retOf(p), options: S.options, pay: S.live ? S.payNumbers : { bkash: 1 } }) : '') + /* 🔒 Dec 13 2026: PRODUCT QUESTIONS (pfaq.js) */
       '</div></div>' +
       reviewsBox(p) +
       (same.length ? '<div class="head"><h3>' + t('youMay') + '</h3><a href="#/c/' + encodeURIComponent(p.cat) + '">See All →</a></div><div class="grid">' + same.map(card).join('') + '</div>' : '') +
