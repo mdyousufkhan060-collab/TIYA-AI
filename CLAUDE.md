@@ -27,6 +27,7 @@ Rules from the owner, MD YOUSUF KHAN. Read this and `LOCKED.md` before any chang
 - ROSE replies to users in Bangla; she acts by understanding, not by fixed keyword scripts.
 - Free Gemini key users get the same abilities as paid users.
 - Business mode (automatic replies to customers) is a separate system and never mixes with Personal / Student (voice only).
+- Business jobs are split by lane, never all on ROSE: MIRA = writing and customer replies, ARIN = orders, courier, ads, ZAYAN = video and social, NAIRA = checking and reports, ROSE = leader who hands work out (`src/lib/agentBrains/`).
 - Answers about a shop come only from that shop's real data (products, prices, stock, policies). Never invent prices.
 
 ## 5. Safety
