@@ -57,7 +57,7 @@ import { useBackHandler } from '../../lib/backStack';
 import { ProductReturnPick, ShopReturnBox } from './ReturnRule';
 import { RewardsBox } from './RewardsBox';
 import { INVOICE_SIZES, PRINT_CSS, invoiceDims, kgText, invoicePreviewHTML, STICKER_SIZES, printOrders, stickerHTML, stickerSize, type PrintOrder, type PrintSettings } from '../../utils/storePrint';
-import { ShopReferralCard, ShopReferralLines } from './ShopReferral'; // 🔒 Dec 13 2026 REFER & EARN
+import { ShopReferralCard, ShopReferralLines, useRefDiscount, withRef } from './ShopReferral'; // 🔒 Dec 13 2026 REFER & EARN
 import { NairaTips } from './NairaTips'; // 🔒 Dec 13 2026 (owner OK): NAIRA · TODAY'S TIPS on the Dashboard
 
 /**
@@ -708,7 +708,9 @@ export const BuyPlan: React.FC<{ current?: Access; onPaid?: () => void; startPla
   useEffect(() => { void supabase.auth.getUser().then(({ data }) => setMyEmail(data.user?.email || '')); }, []);
   const life = plan === 'lifetime';
   const row = prices.find((p) => p.plan === plan);
-  const total = life ? lifePrice : row ? livePrice(live, row.plan, months) : 0;
+  const refPct = useRefDiscount(); // 🔒 Dec 13 2026: REFER & EARN discount (server takes the same %)
+  const refOn = !life && months === 12 ? refPct : 0; // only the 12-month plan gets the friend discount
+  const total = withRef(life ? lifePrice : row ? livePrice(live, row.plan, months) : 0, refOn);
   const number = method === 'bKash' ? pay.bkash : method === 'Nagad' ? pay.nagad : pay.rocket;
   const send = async () => {
     setBusy(true);
@@ -771,7 +773,7 @@ export const BuyPlan: React.FC<{ current?: Access; onPaid?: () => void; startPla
         )}
         <div className="flex items-center border border-amber-400/40 bg-amber-500/10 p-2">
           <span className="flex-1 text-[12px] text-amber-100">{life ? 'LIFETIME WEBSITE · one-time' : `${STORE_PLANS[plan as StorePlanId]?.label} · ${months} months`}</span>
-          <span className="text-[17px] font-extrabold text-amber-300">{tk(total)}</span>
+          {refOn > 0 && <span className="mr-2 text-[11px] font-bold text-emerald-300">-{refOn}% friends</span>}{refPct > 0 && !refOn && <span className="mr-2 text-[10.5px] text-emerald-300">12 months = -{refPct}%</span>}<span className="text-[17px] font-extrabold text-amber-300">{tk(total)}</span>
         </div>
       </div>
       <div className={box + ' space-y-2'}>

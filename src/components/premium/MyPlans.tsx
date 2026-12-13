@@ -6,6 +6,7 @@
  * the plan turns on by itself once the payment is matched (the admin's auto-payment SMS) or approved.
  * When the bKash merchant account is ready, PAY WITH bKash opens bKash checkout (edge function bkash-pay) — see docs/PENDING.md.
  */
+import { useRefDiscount, withRef } from '../workspace/ShopReferral';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, Crown, Globe, Sparkles } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -88,7 +89,10 @@ export const WebsitePlanBox: React.FC<{ web: Access; bkash: string; totals: Reco
   const [wBusy, setWBusy] = useState(false);
   const [wMsg, setWMsg] = useState('');
   useEffect(() => { if (web && (web.plan === 'business' || web.plan === 'starter')) setWPlan(web.plan as StorePlanId); }, [web]);
-  const wPrice = wLife ? lifePrice : totals[`${wPlan}:${wMonths}`] ?? STORE_PLANS[wPlan].monthly * wMonths;
+  const wFull = wLife ? lifePrice : totals[`${wPlan}:${wMonths}`] ?? STORE_PLANS[wPlan].monthly * wMonths;
+  const refPct = useRefDiscount(); // 🔒 Dec 13 2026: REFER & EARN discount
+  const refOn = !wLife && wMonths === 12 ? refPct : 0; // only the 12-month plan gets the friend discount
+  const wPrice = withRef(wFull, refOn);
   const wKeep = !wLife && Boolean(web && live(web.ends_at) && web.plan === wPlan && !isLife(web.ends_at));
   const wEnds = useMemo(() => {
     if (wLife) return 'Never (lifetime)';
@@ -132,6 +136,8 @@ export const WebsitePlanBox: React.FC<{ web: Access; bkash: string; totals: Reco
       <Line k="PLAN" v={web ? `${(STORE_PLANS[web.plan as StorePlanId]?.label || web.plan).toUpperCase()}` : 'none'} to={wLife ? 'LIFETIME WEBSITE' : `${STORE_PLANS[wPlan].label} · ${wMonths} M`} />
       <Line k="ENDS" v={web ? day(web.ends_at) : '—'} to={wEnds} />
       <Line k="PRICE" v="—" to={`${wPrice.toLocaleString('en-US')} Tk${!wLife && offOf(wMonths) ? ` (-${offOf(wMonths)}%)` : ''}`} />
+      {refOn > 0 && <Line k="FRIEND DISCOUNT" v="—" to={`-${refOn}% (was ${wFull.toLocaleString('en-US')} Tk)`} />}
+      {refPct > 0 && !refOn && <p className="text-[11.5px] font-bold text-emerald-700">Choose 12 months to get your {refPct}% friend discount.</p>}
       {wLife && <p className="text-[11px] font-semibold text-emerald-700">LIFETIME website: ROSE PREMIUM 1 year free is added by itself.</p>}
       <PayBkash amount={wPrice} number={bkash} busy={wBusy} onSend={(sx, t) => void payWeb(sx, t)} msg={wMsg} />
     </div>
