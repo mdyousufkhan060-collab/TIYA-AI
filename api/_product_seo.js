@@ -50,7 +50,7 @@ export function shipReturn(s, p) {
 }
 
 // Dec 13 2026 (owner): `extra` = real customer star rating from api/_product_rating.js (empty when none)
-export function productHead(s, p, shopUrl, extra = {}) {
+export function productHead(s, p, shopUrl, extra = {}, offerMore = {}) { // Dec 13 2026: offerMore = strikethrough old price (_product_extra.js)
   const sd = p.seo || {};
   const shopName = s.name || s.slug;
   const url = productUrl(shopUrl, p);
@@ -79,6 +79,7 @@ export function productHead(s, p, shopUrl, extra = {}) {
       itemCondition: 'https://schema.org/NewCondition',
       seller: { '@type': 'Organization', name: shopName },
       ...shipReturn(s, p),
+      ...(offerMore || {}),
     },
     ...(extra || {}),
   };
