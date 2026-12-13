@@ -32,7 +32,7 @@ export const ShopReferralCard: React.FC<{ storeId: string }> = ({ storeId }) => 
         <button type="button" onClick={copy} className="ml-auto border border-violet-400 bg-white px-3 py-1.5 text-[12px] font-bold text-violet-800">{copied ? 'COPIED ✓' : 'COPY LINK'}</button>
         <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer" className="bg-emerald-600 px-3 py-1.5 text-[12px] font-bold text-white">WHATSAPP</a>
       </div>
-      <p className="mt-1.5 text-[12.5px] leading-snug">আপনার কোড দিয়ে কেউ ওয়েবসাইট কিনলে দামের <b>৫%</b> আপনার কয়েনে জমা হবে। কয়েনে পরের নবায়নে ছাড়।</p>
+      <p className="mt-1.5 text-[12.5px] leading-snug">আপনার কোড দিয়ে কেউ ওয়েবসাইট কিনলে দামের <b>5%</b> আপনার কয়েনে জমা হবে (1 কয়েন = 1 টাকা)। যেমন: 2,000 টাকার ওয়েবসাইট বিক্রি হলে আপনি পাবেন <b>100 টাকা</b>। কয়েনে পরের নবায়নে ছাড়।</p>
       <div className="mt-2 flex justify-between border-t border-violet-200 pt-2 text-[13px]">
         <span>Shops with your code: <b>{r.shops.length}</b></span><span>Coins: <b>{r.coins}</b></span>
       </div>
