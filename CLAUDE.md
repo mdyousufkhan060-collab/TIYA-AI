@@ -36,6 +36,7 @@ Rules from the owner, MD YOUSUF KHAN. Read this and `LOCKED.md` before any chang
 - Messages, posts and comments are sent only after the user's yes to the exact text. No mass commenting.
 - No spending without the owner's YES; ads are created PAUSED.
 - Supabase deletes need the owner's confirmation. Never delete old projects, DNS records or files.
+- Every new feature is safe from the start (owner, Dec 13 2026): before saying done, check who can read and change it (RLS, function grants, owner-only fields guarded, public functions keyed or limited) and log the job in ROSE-Work-List.
 
 ## 6. Verify before saying done
 - Run the build (`npm run build`) and fix every error before pushing.
