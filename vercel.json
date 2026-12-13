@@ -114,6 +114,10 @@
       "destination": "/api/sitemap"
     },
     {
+      "source": "/google-products.xml",
+      "destination": "/api/google-feed"
+    },
+    {
       "source": "/demos",
       "destination": "/demos/index.html"
     },
