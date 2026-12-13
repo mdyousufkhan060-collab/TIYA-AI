@@ -57,6 +57,7 @@ import { useBackHandler } from '../../lib/backStack';
 import { ProductReturnPick, ShopReturnBox } from './ReturnRule';
 import { RewardsBox } from './RewardsBox';
 import { INVOICE_SIZES, PRINT_CSS, invoiceDims, kgText, invoicePreviewHTML, STICKER_SIZES, printOrders, stickerHTML, stickerSize, type PrintOrder, type PrintSettings } from '../../utils/storePrint';
+import { NairaTips } from './NairaTips'; // 🔒 Dec 13 2026 (owner OK): NAIRA · TODAY'S TIPS on the Dashboard
 
 /**
  * Workspace > MY STORE: the ROSE Store Builder for the store owner.
@@ -1698,6 +1699,7 @@ export const AdminDashboard: React.FC<{ store: Store; seeOrders: boolean; onOpen
           </button>
         ))}
       </div>
+      <NairaTips storeId={store.id} onOpen={onOpen} />
       {seeOrders && (
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-3 [&>*]:min-w-0">
         <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:col-span-2">

@@ -1,0 +1,1 @@
+-- Applied Dec 13 2026 via Supabase MCP (copy for the record): see function public.shop_naira_tips(uuid) in the database.
