@@ -3,6 +3,7 @@
  * While ROSE works inside another app (WhatsApp, Facebook…), his voice saying her name or "থামো / দাঁড়াও / stop"
  * stops the job at once (phone app: RoseBridge "job_stop" → WorkOverlay shows "শুনছি…"); then she answers what he says.
  */
+import { pcWorkActive } from './pcWorkBar';
 type Native = { run?: (json: string) => unknown };
 // 🔒 Dec 12 2026 20:19 (owner: "কমেন্টগুলো দেখার পরে স্কিনটা ছেড়ে দিচ্ছে … ওইখান থেকেই সব বন্ধ হয়ে যায়"): the open video's
 // own sound (his ROSE video says "রোজ"), or his long first order ("রোজ আমার ফেসবুকে…") stopped the reply job.
@@ -14,6 +15,8 @@ let lastAt = 0;
 export function stopJobIfCalled(heard: string): boolean {
   const h = heard.normalize('NFC').trim();
   if (!h || h.split(/\s+/).length > 4 || !CALL.test(h) || Date.now() - lastAt < 3000) return false;
+  // Dec 13 2026 (owner OK, PC work bar): on the PC a short "রোজ / থামো" stops the PC job the same way (before its next step)
+  if (pcWorkActive()) { window.dispatchEvent(new Event('rose-pc-stop')); lastAt = Date.now(); return true; }
   const n = (window as unknown as { TiyaNative?: Native }).TiyaNative;
   if (!n?.run) return false;
   try {

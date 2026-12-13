@@ -160,6 +160,41 @@ fn bubble_action(app: AppHandle, kind: String) {
     }
 }
 
+// ---- PC WORK BAR (owner OK, Dec 13 2026, mockup pc-work-strip-mockup): while ROSE does a job on the PC, a thin bar at the
+// top centre of the screen ("ROSE কাজ করছে · … · STOP", window "strip") and a thin pink line round the screen (window
+// "frame", clicks pass through). Shown WITHOUT taking the keyboard (the app he / ROSE works in stays in front).
+#[tauri::command]
+fn work_bar(app: AppHandle, on: bool) {
+    let prev = helper::win::fg();
+    for label in ["frame", "strip"] {
+        if let Some(w) = app.get_webview_window(label) {
+            if on {
+                let _ = w.show();
+                let _ = w.set_always_on_top(true);
+                if label == "frame" {
+                    let _ = w.set_ignore_cursor_events(true);
+                }
+            } else {
+                let _ = w.hide();
+            }
+        }
+    }
+    if on {
+        helper::win::back_to(prev);
+    }
+}
+
+/// STOP on the bar: the bar goes away and ROSE (main window) is told to stop the PC job before its next step
+#[tauri::command]
+fn work_stop(app: AppHandle) {
+    for label in ["frame", "strip"] {
+        if let Some(w) = app.get_webview_window(label) {
+            let _ = w.hide();
+        }
+    }
+    let _ = app.emit_to("main", "rose-work-stop", "stop");
+}
+
 fn show(app: &AppHandle) {
     if let Some(b) = app.get_webview_window("bubble") {
         let _ = b.hide();
@@ -178,7 +213,7 @@ fn show(app: &AppHandle) {
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show(app)))
-        .invoke_handler(tauri::generate_handler![helper_status, helper_pair, open_external, fg_window, care_show, care_shutdown, win_min, bubble_show, bubble_action])
+        .invoke_handler(tauri::generate_handler![helper_status, helper_pair, open_external, fg_window, care_show, care_shutdown, win_min, bubble_show, bubble_action, work_bar, work_stop])
         .setup(|app| {
             let h = app.handle().clone();
             // Dec 3 2026 (owner OK): Ctrl+Shift+Space anywhere on the PC = the video pauses and ROSE listens
@@ -219,6 +254,41 @@ fn main() {
                 .title("ROSE")
                 .inner_size(bw, bh)
                 .position(bx, by)
+                .decorations(false)
+                .transparent(true)
+                .shadow(false)
+                .always_on_top(true)
+                .skip_taskbar(true)
+                .resizable(false)
+                .focused(false)
+                .visible(false)
+                .build();
+            // Dec 13 2026: PC WORK BAR windows, hidden until ROSE starts a PC job (work_bar)
+            let (mut sw, mut sh) = (1366.0, 768.0);
+            if let Ok(Some(m)) = h.primary_monitor() {
+                let sf = m.scale_factor();
+                sw = m.size().width as f64 / sf;
+                sh = m.size().height as f64 / sf;
+            }
+            let (stw, sth) = (640.0_f64.min(sw - 20.0), 46.0);
+            let _ = WebviewWindowBuilder::new(app, "frame", WebviewUrl::External("https://www.myrosebd.com/pc-frame.html".parse().unwrap()))
+                .title("ROSE")
+                .inner_size(sw, sh)
+                .position(0.0, 0.0)
+                .decorations(false)
+                .transparent(true)
+                .shadow(false)
+                .always_on_top(true)
+                .skip_taskbar(true)
+                .resizable(false)
+                .focused(false)
+                .visible(false)
+                .build()
+                .map(|w| { let _ = w.set_ignore_cursor_events(true); w });
+            let _ = WebviewWindowBuilder::new(app, "strip", WebviewUrl::External("https://www.myrosebd.com/pc-strip.html".parse().unwrap()))
+                .title("ROSE")
+                .inner_size(stw, sth)
+                .position((sw - stw) / 2.0, 0.0)
                 .decorations(false)
                 .transparent(true)
                 .shadow(false)

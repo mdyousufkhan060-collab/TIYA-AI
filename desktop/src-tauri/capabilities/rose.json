@@ -3,7 +3,9 @@
   "description": "myrosebd.com may ask the app whether PC control is on, pair the built-in helper, and show the ROSE bubble. Nothing else.",
   "windows": [
     "main",
-    "bubble"
+    "bubble",
+    "strip",
+    "frame"
   ],
   "remote": {
     "urls": [
@@ -22,6 +24,8 @@
     "allow-win-min",
     "allow-bubble-show",
     "allow-bubble-action",
+    "allow-work-bar",
+    "allow-work-stop",
     "core:window:allow-start-dragging"
   ]
 }

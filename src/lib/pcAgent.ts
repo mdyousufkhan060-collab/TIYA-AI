@@ -9,6 +9,7 @@ import { runAdminGo } from './pcTour';
 import { isAdminTourJob, isScrollJob, isShopsJob, isTourJob, oneShopUrl, openOneShop, runPcTour, runScroll } from './pcTour';
 import { staffTurn, staffPending, STAFF_WORDS } from './staffIntent';
 import { lastReply } from './lastReply';
+import { pcWorkStart, pcWorkStep, pcWorkEnd } from './pcWorkBar'; // Dec 13 2026 (owner OK): bar + STOP on the PC screen while ROSE works
 /**
  * LOCKED (owner MD YOUSUF KHAN OK, Dec 2 2026 19:32): PC "see → think → act" agent (idea from Microsoft UFO /
  * Windows-Use). ROSE reads the open window on his PC (read_screen), the AI picks ONE step (click / type / key /
@@ -337,15 +338,16 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
   // 🔒 Dec 9 2026 (owner OK): WORK HABITS — told how it worked before; a job that worked is learned (lib/habits.ts)
   const hb = await import('./habits');
   await hb.loadHabits().catch(() => []);
+  pcWorkStart(task);
   try {
-    const r = await runPcAgentInner(args, onStep);
+    const r = await runPcAgentInner(args, (l: string) => { pcWorkStep(l); onStep?.(l); });
     if (r && (r as { ok?: boolean }).ok && !(r as { needs_yes?: boolean }).needs_yes) {
       const steps = (r as { steps?: unknown }).steps;
       const how = Array.isArray(steps) && steps.length ? `PC: ${steps.slice(0, 8).map((x) => String(x).slice(0, 90)).join(' · ')}` : `PC: ${String((r as { result?: unknown }).result || '').slice(0, 220)}`;
       void hb.noteHabit(task, how, 'pc');
     }
     return r;
-  } finally { agentRuns = Math.max(0, agentRuns - 1); lastTask = { t: norm, at: Date.now() }; busyUntil = Date.now() + 4000; }
+  } finally { pcWorkEnd(); agentRuns = Math.max(0, agentRuns - 1); lastTask = { t: norm, at: Date.now() }; busyUntil = Date.now() + 4000; }
 }
 async function runPcAgentInner(args: any, onStep?: (line: string) => void): Promise<Record<string, unknown>> {
   try {

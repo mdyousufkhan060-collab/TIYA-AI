@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<!--
+  Dec 13 2026 (owner MD YOUSUF KHAN OK, mockup pc-work-strip-mockup): the PC WORK BAR (ROSE Windows app window "strip",
+  top centre of the screen, above every app). Shows what ROSE is doing on the PC and a STOP button. It reads
+  localStorage "rose_pc_work" written by src/lib/pcWorkBar.ts (same site). STOP → work_stop (the app tells ROSE to stop).
+-->
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<title>ROSE</title>
+<style>
+  html,body{margin:0;height:100%;background:transparent;overflow:hidden;user-select:none;font-family:"Nirmala UI","Segoe UI",sans-serif}
+  #bar{position:fixed;left:50%;top:0;transform:translateX(-50%);max-width:calc(100% - 8px);height:42px;box-sizing:border-box;display:flex;align-items:center;gap:12px;
+    padding:0 8px 0 12px;background:rgba(20,10,30,.94);border:1px solid #ff4f8b;border-top:0;border-radius:0 0 14px 14px;color:#fff;
+    box-shadow:0 6px 20px rgba(255,79,139,.45);white-space:nowrap}
+  #dot{width:24px;height:24px;flex:none;border-radius:50%;background:linear-gradient(135deg,#ff4f8b,#c4001a);display:grid;place-items:center;font:700 12px "Segoe UI";animation:pulse 1.4s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 5px rgba(255,79,139,.25)}}
+  #ttl{font-weight:600;font-size:15px;flex:none}
+  #st{font-size:13px;color:#f9a8d4;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  #stop{flex:none;border:0;cursor:pointer;background:#e0102a;color:#fff;font:700 13px "Segoe UI";letter-spacing:1px;border-radius:8px;padding:6px 14px}
+  #stop:hover{background:#ff2038}
+</style>
+</head>
+<body>
+  <div id="bar"><div id="dot">R</div><div id="ttl">ROSE কাজ করছে</div><div id="st"></div><button id="stop" type="button">STOP</button></div>
+<script>
+  (function () {
+    var T = window.__TAURI__ || {};
+    var invoke = function (c, a) { try { return T.core.invoke(c, a || {}); } catch (e) { return Promise.resolve(); } };
+    var st = document.getElementById('st');
+    function read() {
+      var v = null;
+      try { v = JSON.parse(localStorage.getItem('rose_pc_work') || 'null'); } catch (e) { v = null; }
+      if (!v || !v.on || Date.now() - (v.at || 0) > 10 * 60 * 1000) { st.textContent = ''; return; }
+      st.textContent = (v.job ? v.job + ' · ' : '') + (v.step || '') + (v.n ? ' · ধাপ ' + String(v.n).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }) : '');
+    }
+    read();
+    window.addEventListener('storage', read);
+    setInterval(read, 700);
+    document.getElementById('stop').addEventListener('click', function () {
+      try { localStorage.removeItem('rose_pc_work'); } catch (e) { /* ignore */ }
+      invoke('work_stop');
+    });
+  })();
+</script>
+</body>
+</html>
