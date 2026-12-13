@@ -7,8 +7,12 @@ import { SB_URL, SB_KEY } from './_store.js';
 const plain = (t, n) => String(t || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 
 /** { aggregateRating, review } for the Product schema, or {} when the product has no approved reviews. */
-export async function productRating(storeId, productId) {
+// Dec 13 2026 (Google's review rule of 24 Jul 2026: "Don't include fake or undisclosed incentivized reviews"): a shop that
+// gives a coupon for a review (rewards.review on) gets NO stars in the markup until those reviews are shown as rewarded,
+// so the shop can never be punished by Google for it.
+export async function productRating(storeId, productId, rewards) {
   if (!storeId || !productId) return {};
+  if (rewards && rewards.review && rewards.review.on) return {};
   try {
     const q = `${SB_URL}/rest/v1/store_reviews?select=name,stars,body,created_at&store_id=eq.${encodeURIComponent(storeId)}&product_id=eq.${encodeURIComponent(productId)}&approved=eq.true&order=created_at.desc&limit=200`;
     const ctl = new AbortController();
