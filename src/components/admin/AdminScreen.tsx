@@ -29,7 +29,7 @@ import { calculateAge, computePaidUntilIso } from '../../utils/authErrors';
 import { DeveloperToolsPage } from '../settings/DeveloperPrivacyPages';
 import { PremiumGrantCard } from './PremiumGrantCard';
 import { AdminGiftCodesPage, AdminIncomePage, AdminPaymentsPage, AdminPlansPage } from './AdminSalesPages';
-import { AdminGivePremiumPage, AdminLoginActivityPage, ForceLogoutButton } from './AdminUserControl';
+import { AdminGivePremiumPage, ForceLogoutButton } from './AdminUserControl';
 import { AdminDeveloperProfilePage } from './AdminDeveloperProfilePage';
 import { AdminBusinessesPage, AdminTeamActivityPage } from './AdminBusinessPages';
 import { UserAvatar } from './UserAvatar';
@@ -51,6 +51,7 @@ import { AdminBrandCard, AdminBrandPage, AdminSiteSwitchesPage } from './AdminBr
 import { AdsAnalysis, AdsBusinessInfo, AdsCampaigns, AdsLeads, AdsPlatform, AdsTracking } from './AdminAds';
 import { AdminAutoPilot } from './AdminAutoPilot';
 import { AdminInbox } from './AdminInbox';
+import { AdminLoginGrouped } from './AdminLoginGrouped';
 import { AdminSiteReviews } from './AdminSiteReviews';
 import { AdminDeletionRequestsPage, AdminOverviewTiles } from './AdminSystemPages';
 import { AdminAiKeyPage } from './AdminAiKeyPage';
@@ -965,7 +966,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         {view === 'ext_pixel' && <AdminExtSites mode="pixel" />}
         {view === 'income' && <AdminIncomePage />}
         {view === 'give_premium' && <AdminGivePremiumPage />}
-        {view === 'logins' && <AdminLoginActivityPage />}
+        {view === 'logins' && <AdminLoginGrouped />}{/* Dec 13 2026 (owner OK): one row per Gmail, 30-day auto clean */}
         {view === 'deletions' && <AdminDeletionRequestsPage />}
         {view === 'dev_profile' && <AdminDeveloperProfilePage />}
         {view === 'businesses' && <AdminBusinessesPage />}
