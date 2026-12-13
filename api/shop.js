@@ -1,6 +1,7 @@
 // Every shop page: the same store.html, with the shop's own name, description, photo and products written in
 // before the browser runs anything, so Google (and Facebook / WhatsApp previews) read the real shop.
 import { esc, loadShop, loadShopFull, shopUrl, whichShop } from './_store.js';
+import { productRating } from './_product_rating.js'; // Dec 13 2026 (owner): real customer stars for Google
 import { findProduct, productHead, productKey, productUrl, shipReturn } from './_product_seo.js'; // 🔒 Dec 9 2026 (owner): each product its own page for Google
 
 import { readFileSync } from 'node:fs';
@@ -99,7 +100,7 @@ export default async function handler(req, res) {
       // description, photo, price and Product schema (api/_product_seo.js); the page itself looks the same
       const pKey = new URL(req.url, 'https://x').searchParams.get('p');
       const prod = pKey ? findProduct(full ? full.prods : [], pKey) : null;
-      if (prod) head = productHead(s, prod, url).head;
+      if (prod) head = productHead(s, prod, url, await productRating(s.id, prod.id)).head; // Dec 13 2026: real star rating (own file)
       if (pKey && !prod && full) notFound = true;
       // 🔒 Dec 12 2026 (owner: SEO "6" — pagination): a big shop's products are also listed 24 per page at ?page=2, 3 …
       // (the home is page 1), each page with its own title and canonical and links to the next/previous page, so Google

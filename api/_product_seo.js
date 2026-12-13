@@ -49,7 +49,8 @@ export function shipReturn(s, p) {
   return out;
 }
 
-export function productHead(s, p, shopUrl) {
+// Dec 13 2026 (owner): `extra` = real customer star rating from api/_product_rating.js (empty when none)
+export function productHead(s, p, shopUrl, extra = {}) {
   const sd = p.seo || {};
   const shopName = s.name || s.slug;
   const url = productUrl(shopUrl, p);
@@ -79,6 +80,7 @@ export function productHead(s, p, shopUrl) {
       seller: { '@type': 'Organization', name: shopName },
       ...shipReturn(s, p),
     },
+    ...(extra || {}),
   };
   const head = [
     `<title>${esc(title)}</title>`,
