@@ -15,68 +15,39 @@ export type NavItem = { v: string; ic?: string; t: string; s?: string; badge?: n
 export type NavGroup = { k: string; t: string; ic: string; c: string; items: NavItem[]; go?: string; s?: string };
 
 export function adminGroups(b: { pay: number; yearly: number; reports: number; health?: string }): NavGroup[] {
+  // Dec 13 2026 22:35 (owner OK, mockup admin_menu_45_to_18_mockup): 45 bars → 18. Every old page is still here, as a
+  // tab inside one of these bars (AdminMerged in AdminScreen.tsx); old view names still open (AdminHome links, ROSE).
   return [
     { k: 'money', t: 'Money', ic: '💰', c: '#3fae7a', items: [
-      { v: 'income', ic: '📈', t: 'Income', s: 'day · month' },
-      { v: 'wb_payments', ic: '💳', t: 'Website payments', s: 'shop plans paid' },
-      { v: 'payments', ic: '🪙', t: 'AI credit payments', s: 'credits', badge: b.pay },
-      { v: 'app_yearly', ic: '👑', t: 'Premium yearly', s: 'approve', badge: b.yearly },
-      { v: 'bills', ic: '🧾', t: 'Bills', s: 'invoice · send' }, // 🔒 Dec 12 2026 (owner OK): AdminBills.tsx
+      { v: 'g_income', ic: '📈', t: 'Income', s: 'income · bills' },
+      { v: 'g_pay', ic: '💳', t: 'Payments to approve', s: 'website · AI credits · Premium yearly', badge: b.pay + b.yearly },
+      { v: 'g_prices', ic: '🔑', t: 'Prices & AI keys', s: 'credit packages · AI key · gift codes' },
     ] },
-    { k: 'shops', t: 'Shops', ic: '🏬', c: '#3a9fc4', items: [
-      { v: 'wb_stores', ic: '🏪', t: 'All stores', s: 'every shop' },
-      { v: 'wb_orders', ic: '🧾', t: 'All orders', s: 'every shop' },
-      { v: 'm_plans', ic: '📝', t: 'Sign-ups, plans & access', s: 'Gmail · plan · days' },
-      { v: 'm_visitors', ic: '👀', t: 'Live now & visitors', s: 'stores · sales · visits' },
-      { v: 'wb_chats', ic: '💬', t: 'Live chats', s: 'shop chats' },
-      // Dec 7 2026 19:47 (owner OK, rose_business_inbox_mockup): every business's WhatsApp · Page · e-mail (AdminInbox.tsx)
-      { v: 'all_inbox', ic: '📥', t: 'All inbox', s: 'WhatsApp · Page · email' },
-      { v: 'wb_alerts', ic: '🔔', t: 'Store alerts', s: 'problems' },
-      { v: 'autopilot', ic: '🤖', t: 'Auto-pilot', s: 'all businesses' },
-      { v: 'wb_demos', ic: '🎨', t: 'Demo stores', s: 'designs to pick' },
-    ] },
-    { k: 'users', t: 'ROSE users', ic: '👥', c: '#6b8cf0', items: [
-      { v: 'customers', ic: '👤', t: 'Customers', s: 'Gmail · plans' },
-      { v: 'plans', ic: '📦', t: 'AI credit packages', s: 'prices' },
-      { v: 'ai_key', ic: '🔑', t: 'AI key & billing', s: 'Gemini · Groq' },
-      { v: 'm_gifts', ic: '🎁', t: 'Gift codes & lifetime gift', s: 'free months' },
-      { v: 'logins', ic: '🚪', t: 'Login activity', s: 'who came in' },
-      { v: 'deletions', ic: '🗑️', t: 'Delete requests', s: 'account delete' },
+    { k: 'people', t: 'Customers & shops', ic: '🏬', c: '#3a9fc4', items: [
+      { v: 'g_customers', ic: '👤', t: 'Customers', s: 'plans · Business · Premium · logins · delete' },
+      { v: 'g_shops', ic: '🏪', t: 'Shops', s: 'all stores · alerts · auto-pilot · demos · Support ID' },
+      { v: 'wb_orders', ic: '🧾', t: 'Orders', s: 'every shop' },
+      { v: 'g_messages', ic: '📥', t: 'ALL MESSAGES', s: 'WhatsApp · Page · email · website chat' },
+      { v: 'g_visitors', ic: '👀', t: 'Visitors & analysis', s: 'live now · visitors · analysis · leads' },
     ] },
     { k: 'site', t: 'myrosebd.com site', ic: '🎨', c: '#c07ad6', items: [
       { v: 'site_studio', ic: '🖌️', t: 'Site studio', s: 'ROSE · big changes' },
-      { v: 'site_switches', ic: '🎚️', t: 'Site switches', s: 'ROSE branding' },
-      { v: 'shop_banners', ic: '🪧', t: 'All shops banner', s: 'every shop admin' },
-      { v: 'site_reviews', ic: '⭐', t: 'Site reviews', s: 'myrosebd.com' },
-      { v: 'support_id', ic: '🆔', t: 'Support ID', s: 'open a shop' },
-      { v: 'dev_profile', ic: '👨‍💻', t: 'Developers', s: 'public profile' },
+      { v: 'g_site', ic: '🎚️', t: 'Site settings', s: 'switches · business info · banner · reviews · developers' },
       { v: 'm_other', ic: '🔗', t: 'Other sites', s: 'connect · code · pixel' },
     ] },
     { k: 'team', t: 'Team & send', ic: '🤝', c: '#9b86e8', items: [
-      { v: 'team_activity', ic: '📋', t: 'Team activity', s: 'who did what' },
-      { v: 'team_ideas', ic: '💡', t: 'Team ideas', s: 'app updates too' },
-      { v: 'study_brain', ic: '🧠', t: 'Study brain', s: 'what ROSE learned · check' }, // 🔒 Dec 12 2026: AdminStudyBrain.tsx
-      { v: 'team_list', ic: '✅', t: 'Imtiaz list', s: 'PC & app' },
-      { v: 'notify_all', ic: '📣', t: 'Notify all', s: 'to every user' },
-      { v: 'admin_sms', ic: '✉️', t: 'Admin SMS', s: 'my own SMS' },
-      { v: 'motivation', ic: '✨', t: 'Motivation', s: 'quotes' },
-      { v: 'videos', ic: '▶️', t: 'Tutorial videos', s: 'YouTube' },
+      { v: 'g_team', ic: '📋', t: 'Team', s: 'activity · ideas · study brain · Imtiaz list' },
+      { v: 'g_send', ic: '📣', t: 'Send to users', s: 'notify all · SMS · motivation · videos' },
     ] },
     { k: 'app', t: 'App & health', ic: '🛠', c: '#4fb39a', items: [
-      { v: 'beta', ic: '🚀', t: 'Beta & update', s: 'APK · testers' },
-      { v: 'store', ic: '🏬', t: 'Store readiness', s: 'Play · Microsoft' },
-      { v: 'ai_health', ic: '❤️', t: 'AI health', s: b.health || 'check AI' },
-      { v: 'reports', ic: '🚩', t: 'Reports & feedback', s: 'from users', badge: b.reports },
-      { v: 'developer_tools', ic: '🛠️', t: 'Developer tools', s: 'errors · tests' },
+      { v: 'g_health', ic: '❤️', t: 'Health & problems', s: b.health ? `AI ${b.health} · reports · developer tools` : 'AI health · reports · developer tools', badge: b.reports },
+      { v: 'g_release', ic: '🚀', t: 'App releases', s: 'beta & update · store readiness' },
       { v: 'guide', ic: '📘', t: 'Admin guide', s: 'what is where' },
     ] },
     // 🔒 Dec 4 2026 15:31 (owner OK, ads_bar_demo): MY ROSE BD's own website · tracking · ads (AdminAds.tsx)
-    { k: 'ads', t: 'myrosebd.com · Ads', s: 'website · tracking · ads', ic: '📣', c: '#e0882f', items: [
-      { v: 'ads_info', ic: '🪪', t: 'Business info', s: 'IDs · WhatsApp · Gmail' },
+    { k: 'ads', t: 'Ads', s: 'pixels · campaigns', ic: '📣', c: '#e0882f', items: [
       { v: 'ads_tracking', ic: '📈', t: 'Tracking & Pixels', s: 'Facebook · TikTok · Google' },
-      { v: 'ads_analysis', ic: '📊', t: 'Analysis', s: 'visits · leads · sales' },
       { v: 'ads_campaigns', ic: '📢', t: 'Campaigns', s: 'spend · results · YES' },
-      { v: 'ads_leads', ic: '📋', t: 'Leads', s: 'follow up on WhatsApp' },
     ] },
   ];
 }

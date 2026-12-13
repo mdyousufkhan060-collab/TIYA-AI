@@ -117,6 +117,8 @@ type AdminView =
   | 'admin_sms'
   // 🔒 Dec 4 2026 11:28 (owner OK): one button for 2–3 pages of one job (AdminMerged)
   | 'm_plans' | 'm_visitors' | 'm_gifts' | 'm_other'
+  // Dec 13 2026 22:35 (owner OK, admin_menu_45_to_18_mockup): 18 bars, old pages as tabs
+  | 'g_income' | 'g_pay' | 'g_prices' | 'g_customers' | 'g_shops' | 'g_messages' | 'g_visitors' | 'g_site' | 'g_team' | 'g_send' | 'g_health' | 'g_release'
   | 'ads_info' | 'ads_tracking' | 'ads_meta' | 'ads_tiktok' | 'ads_google' | 'ads_analysis' | 'ads_campaigns' | 'ads_leads';
 
 interface AdminScreenProps {
@@ -874,6 +876,59 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
     );
   }
 
+  // Dec 13 2026 (owner OK): pages used both as their own view and as a tab of the 18-bar menu
+  const customersEl = custStore ? (
+    <StorePanel userId="" forceStoreId={custStore} onExit={() => setCustStore('')} />
+  ) : (
+    <AdminCustomers
+      onOpenStore={(id) => setCustStore(id)}
+      onOpenRose={(email) => { setSearchQuery(email); setView('users'); }}
+      onOpenWebsitePlans={() => setView('website_access')}
+    />
+  );
+  const notifyEl = (
+          <form
+            onSubmit={handleNotifyAll}
+            className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#11151E]"
+          >
+            <p className="text-xs font-semibold tracking-wide text-slate-900 dark:text-slate-100">
+              BROADCAST TO ALL USERS
+            </p>
+            <input
+              type="text"
+              value={allTitle}
+              onChange={(e) => setAllTitle(e.target.value)}
+              placeholder="Title"
+              className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 focus:border-teal-500 focus:outline-none dark:border-white/10 dark:bg-[#090B10] dark:text-white"
+            />
+            <textarea
+              rows={4}
+              value={allBody}
+              onChange={(e) => setAllBody(e.target.value)}
+              placeholder="Message"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-900 focus:border-teal-500 focus:outline-none dark:border-white/10 dark:bg-[#090B10] dark:text-white"
+            />
+            {allStatus && (
+              <p className="text-xs text-teal-600 dark:text-teal-400">{allStatus}</p>
+            )}
+            <button
+              type="submit"
+              disabled={sendingAll}
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-teal-600 text-xs font-semibold text-white hover:bg-teal-500 disabled:opacity-60"
+            >
+              {sendingAll && <Loader2 className="h-4 w-4 animate-spin" />}
+              <span>SEND TO ALL</span>
+            </button>
+          </form>
+  );
+  const openCard = (title: string, note: string, onOpen?: () => void) => (
+    <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#11151E]">
+      <p className="text-[13px] font-bold text-slate-900 dark:text-white">{title}</p>
+      <p className="mt-1 text-[12px] text-slate-500 dark:text-slate-400">{note}</p>
+      {onOpen && <button type="button" onClick={onOpen} className="mt-3 min-h-[40px] w-full rounded-xl bg-teal-600 text-[12px] font-bold text-white hover:bg-teal-500">OPEN ›</button>}
+    </div>
+  );
+
   if (view === 'developer_tools') {
     return (
       <DeveloperToolsPage
@@ -1003,21 +1058,26 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         {view === 'm_visitors' && <AdminMerged tabs={[['Live now', <AdminWebsiteBuilderDemo key="l" startPage="live" />], ['All visitors', <AllSiteVisitors key="v" />]]} />}
         {view === 'm_gifts' && <AdminMerged tabs={[['Gift codes', <AdminGiftCodesPage key="g" />], ['Lifetime gift', <AdminAppYearly key="y" mode="gifts" />]]} />}
         {view === 'm_other' && <AdminMerged tabs={[['Connected sites', <AdminExtSites key="s" mode="sites" />], ['Setup code', <AdminExtSites key="c" mode="code" />], ['Pixel & analytics', <AdminExtSites key="p" mode="pixel" />]]} />}
+        {/* Dec 13 2026 22:35 (owner OK, admin_menu_45_to_18_mockup): the 18-bar menu — old pages as tabs */}
+        {view === 'g_income' && <AdminMerged tabs={[['Income', <AdminIncomePage key="i" />], ['Bills', <AdminBills key="b" />]]} />}
+        {view === 'g_pay' && <AdminMerged tabs={[['Website plans', <AdminWebsiteBuilderDemo key="w" startPage="payments" />], ['AI credits', <AdminPaymentsPage key="a" onCountChange={setPendingPayments} />], ['Premium yearly', <AdminAppYearly key="y" mode="yearly" onPendingChange={setYearlyPending} />]]} />}
+        {view === 'g_prices' && <AdminMerged tabs={[['AI credit packages', <AdminPlansPage key="p" />], ['AI key & billing', <AdminAiKeyPage key="k" />], ['Gift codes', <AdminGiftCodesPage key="g" />], ['Lifetime gift', <AdminAppYearly key="l" mode="gifts" />]]} />}
+        {view === 'g_customers' && <AdminMerged tabs={[['All customers', <React.Fragment key="c">{customersEl}</React.Fragment>], ['Sign-ups', <AdminWebsiteBuilderDemo key="s" startPage="signups" />], ['Plans & access', <AdminWebsiteAccessPage key="a" />], ['Logins', <AdminLoginGrouped key="l" />], ['Delete requests', <AdminDeletionRequestsPage key="d" />]]} />}
+        {view === 'g_shops' && <AdminMerged tabs={[['All stores', <AdminWebsiteBuilderDemo key="s" startPage="stores" />], ['Alerts', <AdminWebsiteBuilderDemo key="a" startPage="alerts" />], ['Auto-pilot', <AdminAutoPilot key="p" />], ['Demo stores', <AdminWebsiteBuilderDemo key="d" startPage="demos" />], ['Support ID', <AdminSupportOpen key="i" />]]} />}
+        {view === 'g_messages' && <AdminMerged tabs={[['Inbox', <AdminInbox key="i" />], ['Website chats', <AdminWebsiteBuilderDemo key="c" startPage="chats" />]]} />}
+        {view === 'g_visitors' && <AdminMerged tabs={[['Live now', <AdminWebsiteBuilderDemo key="l" startPage="live" />], ['Shop visitors', <AllSiteVisitors key="v" />], ['myrosebd.com', <AdsAnalysis key="a" />], ['Leads', <AdsLeads key="d" />]]} />}
+        {view === 'g_site' && <AdminMerged tabs={[['Switches', <AdminSiteSwitchesPage key="s" />], ['Business info', <AdsBusinessInfo key="i" />], ['Contact page', <AdminBrandPage key="b" />], ['Shops banner', <AdminShopBanners key="n" />], ['Reviews', <AdminSiteReviews key="r" />], ['Developers', <AdminDeveloperProfilePage key="d" />]]} />}
+        {view === 'g_team' && <AdminMerged tabs={[['Activity', <AdminTeamActivityPage key="a" />], ['Ideas', <AdminTeamIdeas key="i" />], ['Study brain', <AdminStudyBrain key="s" />], ['Imtiaz list', <TeamChecklist key="t" canEdit listName="IMTIAZ LIST" />]]} />}
+        {view === 'g_send' && <AdminMerged tabs={[['Notify all', <React.Fragment key="n">{notifyEl}</React.Fragment>], ['Admin SMS', <AdminSmsPage key="s" />], ['Motivation', <React.Fragment key="m">{openCard('MOTIVATION', 'Daily quotes for every user.', onOpenMotivation)}</React.Fragment>], ['Tutorial videos', <AdminVideosPage key="v" />]]} />}
+        {view === 'g_health' && <AdminMerged tabs={[['AI health', <AdminAiHealth key="h" />], ['Reports', <AdminReportsPage key="r" />], ['Developer tools', <React.Fragment key="d">{openCard('DEVELOPER TOOLS', 'Error log · app status · find problems · system info.', () => { setDevSubpage(null); go('developer_tools'); })}</React.Fragment>]]} />}
+        {view === 'g_release' && <AdminMerged tabs={[['Beta & update', <AdminBeta key="b" />], ['Store readiness', <TeamChecklist key="s" canEdit listName="STORE READINESS" />]]} />}
         {view === 'site_switches' && <AdminSiteSwitchesPage />}
         {view === 'autopilot' && <AdminAutoPilot />}
         {view === 'all_inbox' && <AdminInbox />}
         {view === 'site_studio' && <AdminSiteStudio />}
         {view === 'ai_key' && <AdminAiKeyPage />}
         {view === 'support_id' && <AdminSupportOpen />}
-        {view === 'customers' && (custStore ? (
-          <StorePanel userId="" forceStoreId={custStore} onExit={() => setCustStore('')} />
-        ) : (
-          <AdminCustomers
-            onOpenStore={(id) => setCustStore(id)}
-            onOpenRose={(email) => { setSearchQuery(email); setView('users'); }}
-            onOpenWebsitePlans={() => setView('website_access')}
-          />
-        ))}
+        {view === 'customers' && customersEl}
         {view === 'site_reviews' && <AdminSiteReviews />}
         {view === 'guide' && <AdminGuidePage onOpen={(v) => setView(v as AdminView)} />}
 
@@ -1141,41 +1201,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         )}
 
 
-        {view === 'notify_all' && (
-          <form
-            onSubmit={handleNotifyAll}
-            className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#11151E]"
-          >
-            <p className="text-xs font-semibold tracking-wide text-slate-900 dark:text-slate-100">
-              BROADCAST TO ALL USERS
-            </p>
-            <input
-              type="text"
-              value={allTitle}
-              onChange={(e) => setAllTitle(e.target.value)}
-              placeholder="Title"
-              className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 focus:border-teal-500 focus:outline-none dark:border-white/10 dark:bg-[#090B10] dark:text-white"
-            />
-            <textarea
-              rows={4}
-              value={allBody}
-              onChange={(e) => setAllBody(e.target.value)}
-              placeholder="Message"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-900 focus:border-teal-500 focus:outline-none dark:border-white/10 dark:bg-[#090B10] dark:text-white"
-            />
-            {allStatus && (
-              <p className="text-xs text-teal-600 dark:text-teal-400">{allStatus}</p>
-            )}
-            <button
-              type="submit"
-              disabled={sendingAll}
-              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-teal-600 text-xs font-semibold text-white hover:bg-teal-500 disabled:opacity-60"
-            >
-              {sendingAll && <Loader2 className="h-4 w-4 animate-spin" />}
-              <span>SEND TO ALL</span>
-            </button>
-          </form>
-        )}
+        {view === 'notify_all' && notifyEl}
       </div>
     </div>
   );
