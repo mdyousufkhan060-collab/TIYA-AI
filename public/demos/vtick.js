@@ -3,7 +3,7 @@
    explains how a real shop gets it. Own file; store-app.js only calls window.__vtick(S). */
 (function () {
   var css = document.createElement('style');
-  css.textContent = '.vtick{display:inline-block!important;width:18px;height:18px;margin-left:3px;vertical-align:0;line-height:0;cursor:default;border-radius:0!important;background:none!important}' +
+  css.textContent = '.vtick{display:inline-block!important;width:18px;height:18px;margin-left:3px;vertical-align:-0.07em;line-height:0;cursor:default;border-radius:0!important;background:none!important}' +
     '.vtip{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:9999;max-width:340px;background:#0f172a;color:#fff;padding:12px 14px;font-size:13.5px;line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,.35)}' +
     '.vtip b{color:#7cc6ff}';
   document.head.appendChild(css);
