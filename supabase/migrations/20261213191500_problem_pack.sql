@@ -1,0 +1,4 @@
+-- Dec 13 2026 19:05-19:15 (applied live via MCP): security_hardening_dec13 (trigger functions not callable from outside,
+-- admin_* not callable by anon, fixed search_path on 10 helpers); problem_complaints_spike (problem_app_errors adds
+-- rage_clicks, complaints_to_rose, complaints_in_shop_chat; problem_spike_check + cron problem-spike-check hourly :07);
+-- problem_memory_lessons (fixed_on, lesson, trigger _problem_memory_lesson).

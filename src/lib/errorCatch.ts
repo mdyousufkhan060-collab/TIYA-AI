@@ -38,9 +38,28 @@ function send(msg: string, stack?: string): void {
 export const reportAppError = (msg: string, stack?: string) => send(msg, stack);
 
 let started = false;
+// 🔒 Dec 13 2026 19:10 (owner: "যা ভালো মনে হয় সব করো"): RAGE CLICK — the same button / link pressed 4 times within
+// 1.2 s means it did not answer and the person got annoyed. Only the button's own short label (≤40 letters) is sent.
+function watchRage(): void {
+  let last: Element | null = null;
+  let times: number[] = [];
+  document.addEventListener('click', (e) => {
+    const el = (e.target as Element | null)?.closest?.('button,a,[role="button"],input[type="submit"],label');
+    if (!el) return;
+    const now = Date.now();
+    if (el !== last) { last = el; times = []; }
+    times = [...times.filter((t) => now - t < 1200), now];
+    if (times.length === 4) {
+      const label = ((el.getAttribute('aria-label') || el.getAttribute('title') || (el as HTMLElement).innerText || el.tagName) + '').replace(/\s+/g, ' ').trim().slice(0, 40);
+      send(`RAGE CLICK: ${label}`);
+    }
+  }, { capture: true, passive: true });
+}
+
 export function startErrorCatch(): void {
   if (started || typeof window === 'undefined') return;
   started = true;
+  try { watchRage(); } catch { /* never disturbs the app */ }
   window.addEventListener('error', (e) => send(e.message || String(e.error || ''), (e.error as Error | undefined)?.stack || `${e.filename || ''}:${e.lineno || ''}`));
   window.addEventListener('unhandledrejection', (e) => {
     const r = e.reason as { message?: string; stack?: string } | string | undefined;
