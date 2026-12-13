@@ -51,7 +51,7 @@ export async function runPcDoc(task: string, confirmed = false): Promise<Out> {
   // a CV / biodata / anything about HIM gets ROSE's own notes about him (education, work, address, skills he told her)
   const aboutHim = /সিভি|\bcv\b|resume|রিজিউম|বায়োডাটা|বায়োডাটা|biodata|আমার (তথ্য|সম্পর্কে|ডিটেইল|বিস্তারিত|সব)|my (info|details)/i.test(task);
   const notes = aboutHim ? String((await brainContext().catch(() => '')) || '').slice(0, 8000) : '';
-  const raw = await thinkLong(SYS, `TODAY: ${today}\nREQUEST: ${task}\n${notes ? `HIS NOTES (what ROSE knows about him — use these facts for the document; never invent others):\n${notes}\n` : ''}${lr ? `ROSE'S LAST REPLY (may hold his details):\n${lr.slice(0, 5000)}` : ''}`, 8000);
+  const raw = await thinkLong(SYS, `TODAY: ${today}\nREQUEST: ${task}\n${notes ? `HIS NOTES (what ROSE knows about him — use these facts for the document; never invent others):\n${notes}\n` : ''}${lr ? `ROSE'S LAST REPLY (may hold his details):\n${lr.slice(0, 5000)}` : ''}`, 8000, (t) => { try { const x = JSON.parse(String(t).match(/\{[\s\S]*\}/)?.[0] || 'null'); return !!(x && (x.html || x.text)); } catch { return false; } });
   let j: { file?: string; title?: string; html?: string; text?: string; blanks?: string[]; say?: string } | null = null;
   try { j = JSON.parse(String(raw).match(/\{[\s\S]*\}/)?.[0] || 'null'); } catch { j = null; }
   if (!j || !(j.html || j.text)) return { ok: false, result: 'ডকুমেন্টটা বানাতে পারিনি, আরেকবার বলুন।' };
