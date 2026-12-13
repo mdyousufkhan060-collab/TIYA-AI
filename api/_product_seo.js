@@ -56,8 +56,11 @@ export function productHead(s, p, shopUrl, extra = {}, offerMore = {}) { // Dec 
   const url = productUrl(shopUrl, p);
   const title = plain(sd.title || `${p.name} | ${shopName}`, 70);
   const price = Number(p.price || 0);
+  // 🔒 Dec 13 2026 (owner: "দাম পরিবর্তন করলে যেন অটোমেটিক আপডেট হয়"; iyabd's saved text said "Price 700 Tk" while the price
+  // was 670): a price written inside the saved description always shows TODAY's price
+  const fixPrice = (t) => String(t || '').replace(/((?:price|দাম|মূল্য)\s*:?\s*(?:৳|tk\.?|bdt)?\s*)[0-9০-৯][0-9০-৯,]*(\s*(?:tk|taka|টাকা|৳)?)/gi, (m, a, b) => `${a}${/[০-৯]/.test(m) ? String(price).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d]) : price}${b}`);
   const desc = plain(
-    sd.description || p.short_description || p.description || `${p.name} · ৳${price.toLocaleString('en-IN')} · ${shopName}. Home delivery all over Bangladesh, cash on delivery.`,
+    fixPrice(sd.description || p.short_description || p.description || `${p.name} · ৳${price.toLocaleString('en-IN')} · ${shopName}. Home delivery all over Bangladesh, cash on delivery.`),
     180,
   );
   const pics = (p.images || []).map(img).filter(Boolean).slice(0, 6);
