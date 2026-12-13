@@ -124,7 +124,11 @@ export const AgentStage: React.FC<{ userId: string; level?: number; onAsk?: (tex
   useEffect(() => {
     const on = (e: Event) => { const v = ((e as CustomEvent).detail?.id as string | null) || null; setOpen(!!v); const wake = !!(e as CustomEvent).detail?.wake; setId((old) => { if (v && (v !== old || wake)) setIntro(true); return v; }); }; // 🔒 Dec 13 2026: "রোজ" wake → the glowing arrival every time
     window.addEventListener('rose-agent-stage', on);
-    return () => window.removeEventListener('rose-agent-stage', on);
+    // 🔒 Dec 13 2026 17:41 (owner): a PC job starts → the big stage closes (ROSE becomes the small ball, pcBubble.ts)
+    const hide = () => setOpen(false);
+    window.addEventListener('rose-stage-hide', hide);
+    window.addEventListener('rose-stage-show', on); // only shows the stage (the live talk is not restarted)
+    return () => { window.removeEventListener('rose-agent-stage', on); window.removeEventListener('rose-stage-hide', hide); window.removeEventListener('rose-stage-show', on); };
   }, []);
   useEffect(() => { if (!intro) return; const t = window.setTimeout(() => setIntro(false), 2800); return () => window.clearTimeout(t); }, [intro, id]);
   useEffect(() => {

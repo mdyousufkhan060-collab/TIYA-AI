@@ -265,7 +265,12 @@ export function useTiyaLiveVoice({
     source.connect(gainNode);
 
     const now = ctx.currentTime;
-    const startAt = Math.max(now, nextStartTimeRef.current);
+    // 🔒 Dec 13 2026 17:41 (owner: "মোবাইলে কথা ভেঙে ভেঙে আসছে"): pieces were played back to back with no cushion, so a
+    // piece arriving a moment late left a hole in her voice. When the queue has run dry, playing starts a little later
+    // (phone 0.22 s, PC 0.08 s) so the next pieces arrive in time; every hole in the middle of a reply is noted (voice_trace)
+    const dry = nextStartTimeRef.current < now;
+    if (dry && activeSourcesRef.current.size > 0) vtrace('gap', /Android/i.test(navigator.userAgent) ? 'phone' : 'pc');
+    const startAt = dry ? now + (/Android/i.test(navigator.userAgent) ? 0.22 : 0.08) : nextStartTimeRef.current;
     source.start(startAt);
     pacerRef.current?.audio(startAt);
     nextStartTimeRef.current = startAt + buffer.duration / source.playbackRate.value;

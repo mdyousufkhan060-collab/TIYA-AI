@@ -35,7 +35,7 @@ function onWake(score: number): void {
   if (inRoseDesktop() && !voiceActive() && !isVoiceMuted()) {
     // front, glow, listen (rose-bubble-talk: App goes home and starts the voice)
     void ((window as unknown as { __TAURI__?: TauriCore }).__TAURI__?.core?.invoke('care_show').catch(() => undefined));
-    window.dispatchEvent(new CustomEvent('rose-agent-stage', { detail: { id: talkAgent() || 'rose', wake: true } }));
+    window.dispatchEvent(new CustomEvent('rose-stage-show', { detail: { id: talkAgent() || 'rose', wake: true } }));
     pcMediaPause();
     window.dispatchEvent(new Event('rose-bubble-talk'));
     return;
@@ -60,6 +60,14 @@ export function startRoseWake(): void {
   if (timer !== undefined || typeof window === 'undefined') return;
   window.addEventListener('rose-native-wake', () => markWake());
   timer = window.setInterval(wakeCheckNow, 1000);
+  // 🔒 Dec 13 2026 17:41 (owner: "শুরুতে যখন আসবে একবারে বড় হয়ে"): when the PC ROSE app opens, ROSE comes in BIG with
+  // her glowing stage first (once per app window; a refresh in the same window does not repeat it)
+  try {
+    if (inRoseDesktop() && !sessionStorage.getItem('rose_pc_hello')) {
+      sessionStorage.setItem('rose_pc_hello', '1');
+      window.setTimeout(() => window.dispatchEvent(new CustomEvent('rose-stage-show', { detail: { id: talkAgent() || 'rose', wake: true } })), 1800);
+    }
+  } catch { /* blocked storage: no hello */ }
   // 🔒 Dec 13 2026 17:36 (owner: "পাঁচ ছয়বার ডাকার পরে উত্তর দিচ্ছে"): a minimized / bubble ROSE window slows its own
   // 1 s timer to about once a minute, so after a job the listener started very late. A small worker ticks every second
   // even then (workers are not slowed), so "রোজ" is listened for at once.

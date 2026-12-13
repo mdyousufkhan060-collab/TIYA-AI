@@ -6,6 +6,7 @@
  */
 import { startAdSkip, mediaSite } from './pcAdSkip';
 import { pcStep } from './pcAgent';
+import { talkAgent } from './agentTalk';
 
 type Tauri = { core?: { invoke: (c: string, a?: unknown) => Promise<unknown> }; event?: { listen: (n: string, f: (e: { payload: unknown }) => void) => Promise<() => void> } };
 const tauri = (): Tauri | undefined => (window as unknown as { __TAURI__?: Tauri }).__TAURI__;
@@ -102,6 +103,7 @@ export function afterPcJob(task: string): void {
   }
   // 🔒 Dec 13 2026 15:23 (owner: "কোনো কিছু ওপেন করলে ছোট বল হয়ে যাবে"): every PC job that opens something → ROSE becomes
   // the small round bubble on top, the opened app stays in front (before: only media; other jobs brought ROSE back)
+  window.dispatchEvent(new Event('rose-stage-hide')); // 🔒 Dec 13 2026 (owner): going to work → the big stage closes, she is the small ball
   void t.invoke('bubble_show').catch(() => {
     // an older ROSE.exe without the bubble: bring ROSE back as before
     void t.invoke('care_show').catch(() => undefined);
@@ -118,6 +120,8 @@ export function startBubbleBridge(): void {
   void ev.listen('rose-bubble', (e) => {
     if (e?.payload === 'talk') {
       pcMediaPause(); // his voice is heard clearly only when the video is quiet
+      // 🔒 Dec 13 2026 17:41 (owner): ROSE comes back BIG — her full glowing stage (works around her on both sides)
+      window.dispatchEvent(new CustomEvent('rose-stage-show', { detail: { id: talkAgent() || 'rose', wake: true } }));
       window.dispatchEvent(new Event('rose-bubble-talk'));
     }
   }).catch(() => { started = false; });
