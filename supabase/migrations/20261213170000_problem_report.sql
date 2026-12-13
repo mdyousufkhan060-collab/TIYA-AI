@@ -1,0 +1,3 @@
+-- Dec 13 2026: DAILY PROBLEM REPORT (problem-report function, cron problem-report-daily 16:30 UTC = 22:30 Dhaka).
+-- Applied live via MCP: table problem_reports (RLS, admin read only), _mask(text), problem_report_data() (service role only).
+-- See supabase/functions/problem-report/index.ts for the full design.
