@@ -45,6 +45,9 @@ export default function StartStorePage() {
   const [banners] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
+  // 🔒 Dec 13 2026 (owner OK): optional promo code (another shop's code, e.g. IYABD); kept across the Google login
+  const [promo, setPromo] = useState(() => (new URLSearchParams(window.location.search).get('ref') || (() => { try { return localStorage.getItem('rose_start_promo') || ''; } catch { return ''; } })()).toUpperCase());
+  const setPromoKeep = (v: string) => { const t = v.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 40); setPromo(t); try { localStorage.setItem('rose_start_promo', t); } catch { /* ignore */ } };
   const [done, setDone] = useState<{ url: string; ends: string } | null>(null);
   // plan chosen here: 15-day free trial, PERSONAL · STUDENT or BUSINESS PREMIUM (1-12 months) or the one-time LIFETIME website
   // Dec 3 2026 5:54 PM (owner asked): the chosen plan is kept through Google sign-in (sessionStorage)
@@ -164,7 +167,7 @@ export default function StartStorePage() {
         .insert({
           slug, template: key, name: f.name.trim(), name_bn: f.nameBn.trim(), tagline: d.tagline, logo: d.logo, color: d.color, accent: d.accent,
           city: f.city.trim(), phone: f.whatsapp, whatsapp: f.whatsapp, phone2: '', email: (emailOverride || f.email || email || '').trim(), email2: '',
-          address: f.address.trim(), banners: d.banners, trust: d.trust, note: d.note, published: true,
+          address: f.address.trim(), banners: d.banners, trust: d.trust, note: d.note, published: true, ref_by: promo || null,
         })
         .select('id, slug')
         .single();
@@ -396,6 +399,8 @@ export default function StartStorePage() {
         <input className={inp} value={f.address} onChange={(e) => set('address', e.target.value)} placeholder="House, road, area" /></label>
       <label className={lab}>Web address
         <span className="flex items-center gap-1.5"><input className={inp} value={f.slug || slugify(f.name)} onChange={(e) => set('slug', slugify(e.target.value))} placeholder="rahim-fashion" /><span className="mt-1.5 shrink-0 text-[12.5px] text-[#6b5160]">.myrosebd.com</span></span></label>
+      <label className={lab}>Promo code <span className="font-normal text-[#6b5160]">(optional — না থাকলে খালি রাখুন)</span>
+        <input className={inp} value={promo} onChange={(e) => setPromoKeep(e.target.value)} placeholder="IYABD" autoCapitalize="characters" /></label>
     </>
   );
   // the chosen design, big, with বদলান (back to all demos)

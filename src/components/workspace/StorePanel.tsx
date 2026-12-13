@@ -57,6 +57,7 @@ import { useBackHandler } from '../../lib/backStack';
 import { ProductReturnPick, ShopReturnBox } from './ReturnRule';
 import { RewardsBox } from './RewardsBox';
 import { INVOICE_SIZES, PRINT_CSS, invoiceDims, kgText, invoicePreviewHTML, STICKER_SIZES, printOrders, stickerHTML, stickerSize, type PrintOrder, type PrintSettings } from '../../utils/storePrint';
+import { ShopReferralCard, ShopReferralLines } from './ShopReferral'; // 🔒 Dec 13 2026 REFER & EARN
 import { NairaTips } from './NairaTips'; // 🔒 Dec 13 2026 (owner OK): NAIRA · TODAY'S TIPS on the Dashboard
 
 /**
@@ -614,6 +615,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
         {tab === 'mydetails' && (forceStoreId === 'demo-store' ? <CompanyTab store={store} onSaved={() => void load()} /> : <SiteProfile userId={store.owner_id || userId} />)}
         {tab === 'rose' && <AdminBrandPage />}
         {/* Dec 2 2026 12:34 (owner): the same WEBSITE plan chooser as ROSE › MY PLAN (MyPlans.tsx ShopPlanPage) */}
+        {tab === 'plan' && <ShopReferralCard storeId={store.id} />}{/* 🔒 Dec 13 2026: REFER & EARN (ShopReferral.tsx) */}
         {tab === 'plan' && <ShopPlanPage onPaid={() => void load()} />}
         {tab === 'company' && <CompanyTab store={store} onSaved={() => void load()} />}
         {tab === 'reports' && <ReportsWithExpenses store={store} />}
@@ -2818,6 +2820,7 @@ export const AdminSupportOpen: React.FC = () => {
                   {shop.phone ? <a href={`tel:${shop.phone}`} className={btn + ' bg-white/10'}>CALL</a> : <span />}
                   {wa ? <a href={wa} target="_blank" rel="noreferrer" className={btn + ' bg-white/10'}>WHATSAPP</a> : <span />}
                 </div>
+              <ShopReferralLines storeId={shop.id} box={box} />{/* 🔒 Dec 13 2026: REFERRALS under the Gmail (ShopReferral.tsx) */}
               </div>
               <PlansCard rose={rose} web={shop.access || null} />
               {/* ROSE admin only: lifetime website plan, and the "Made with ROSE" footer bar on this customer's website */}
