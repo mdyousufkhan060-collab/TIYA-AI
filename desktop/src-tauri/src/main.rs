@@ -18,6 +18,7 @@ mod system;
 mod transfer;
 mod findfile;
 mod pyhelper;
+mod cursor; // Dec 13 2026: ROSE's pink mouse (1.8.5)
 
 fn data_dir(app: &AppHandle) -> PathBuf {
     let d = app.path().app_local_data_dir().unwrap_or_else(|_| std::env::temp_dir().join("ROSE"));
@@ -166,7 +167,9 @@ fn bubble_action(app: AppHandle, kind: String) {
 #[tauri::command]
 fn work_bar(app: AppHandle, on: bool) {
     let prev = helper::win::fg();
-    for label in ["frame", "strip"] {
+    // Dec 13 2026 20:26 (owner OK, 1.8.5): no bar / STOP any more — only the "frame" window with ROSE's pink mouse
+    cursor::follow(&app, on);
+    for label in ["frame"] {
         if let Some(w) = app.get_webview_window(label) {
             if on {
                 let _ = w.show();
@@ -187,6 +190,7 @@ fn work_bar(app: AppHandle, on: bool) {
 /// STOP on the bar: the bar goes away and ROSE (main window) is told to stop the PC job before its next step
 #[tauri::command]
 fn work_stop(app: AppHandle) {
+    cursor::follow(&app, false);
     for label in ["frame", "strip"] {
         if let Some(w) = app.get_webview_window(label) {
             let _ = w.hide();

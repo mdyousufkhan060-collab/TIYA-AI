@@ -135,6 +135,11 @@ const MAX_STEPS = 30;
 let pcStopAsked = false;
 export function stopPcJob(): void { pcStopAsked = true; }
 if (typeof window !== 'undefined') window.addEventListener('rose-pc-stop', () => { pcStopAsked = true; });
+// Dec 13 2026 20:26 (owner OK): "রোজ স্টপ / দাঁড়াও" (or his own mouse) PAUSES — ROSE keeps the screen, listens and goes on
+// with what he says next; "রোজ ছেড়ে দাও" ends the job and gives the screen back (pcWorkBar.ts, jobInterrupt.ts)
+let pcReleaseAsked = false;
+let pcPausedNow = false;
+if (typeof window !== 'undefined') window.addEventListener('rose-pc-release', () => { pcStopAsked = true; pcReleaseAsked = true; });
 
 /** the Gmail question ROSE asked last (text, premium voice and live voice all answer it through pcRoute) */
 export let profileAsk: { task: string; options: string[]; at: number } | null = null;
@@ -339,6 +344,7 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
   const hb = await import('./habits');
   await hb.loadHabits().catch(() => []);
   pcWorkStart(task);
+  pcPausedNow = false;
   try {
     const r = await runPcAgentInner(args, (l: string) => { pcWorkStep(l); onStep?.(l); });
     if (r && (r as { ok?: boolean }).ok && !(r as { needs_yes?: boolean }).needs_yes) {
@@ -347,7 +353,7 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
       void hb.noteHabit(task, how, 'pc');
     }
     return r;
-  } finally { pcWorkEnd(); agentRuns = Math.max(0, agentRuns - 1); lastTask = { t: norm, at: Date.now() }; busyUntil = Date.now() + 4000; }
+  } finally { const wasPaused = pcPausedNow; pcWorkEnd(wasPaused); pcPausedNow = false; agentRuns = Math.max(0, agentRuns - 1); lastTask = wasPaused ? { t: '', at: 0 } : { t: norm, at: Date.now() }; busyUntil = Date.now() + (wasPaused ? 0 : 4000); }
 }
 async function runPcAgentInner(args: any, onStep?: (line: string) => void): Promise<Record<string, unknown>> {
   try {
@@ -525,7 +531,12 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
     let verified = false; // Dec 9 2026 18:40: the finish check runs once per job
     for (let step = 0; step < MAX_STEPS; step++) {
       // Dec 6 2026 (owner OK): STOP in PC › Live work (or "থামো") ends the job before the next step
-      if (pcStopAsked) { pcStopAsked = false; return { ok: false, steps: done, result: 'থামিয়েছি।', instruction: 'Say in one short Bengali line that ROSE stopped the PC job as he asked.' }; }
+      if (pcStopAsked) {
+        pcStopAsked = false;
+        if (pcReleaseAsked) { pcReleaseAsked = false; return { ok: false, steps: done, result: 'থামিয়েছি, স্ক্রিন ছেড়ে দিলাম।', instruction: 'Say in one short Bengali line that ROSE stopped the PC job and gave the screen back to him.' }; }
+        pcPausedNow = true; // 20:26: paused, the screen stays with ROSE
+        return { ok: false, paused: true, steps: done, result: 'থেমেছি, শুনছি।', instruction: `He said stop / wait (or moved his mouse) while ROSE was working on his PC. ROSE PAUSED and still holds the screen — do NOT say the job is finished or cancelled. Say only a very short "জি, বলুন" and listen. When he says what to do now, call pc_task with his new words, adding what is needed from the earlier job (if he says go on / চালিয়ে যাও / ঠিক আছে করো, call pc_task with the earlier job). If he says ছেড়ে দাও, do nothing more on the PC. Earlier job: "${task.slice(0, 160)}". Done so far: ${done.slice(-4).map((x) => String(x).slice(0, 70)).join(' · ') || 'nothing yet'}.` };
+      }
       const scr = await run(uid, pc.id, { type: 'read_screen', payload: {} });
       if (scr.status !== 'done') return { ok: false, result: scr.text, instruction: 'Say in one short Bengali line that the PC could not be read.' };
       const els = (Array.isArray(scr.result?.elements) ? scr.result.elements : []) as Array<{ i: number; type: string; name: string; value?: string }>;

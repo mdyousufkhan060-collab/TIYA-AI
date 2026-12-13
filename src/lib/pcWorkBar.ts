@@ -1,55 +1,80 @@
 /**
- * Dec 13 2026 (owner MD YOUSUF KHAN OK, mockup pc-work-strip-mockup): PC WORK BAR — while ROSE does a job on the PC,
- * a thin bar sits at the top centre of the whole screen (above every app): "ROSE কাজ করছে · <job> · <step>" + STOP,
- * and a thin pink line runs round the screen edges (clicks pass through it). STOP, or a short "রোজ / থামো", stops the
- * job before its next step. Both go away by themselves when the job ends. Same idea as the phone's WorkOverlay.
- * Needs ROSE for Windows 1.8.4 (windows "strip" + "frame", commands work_bar / work_stop); an older app simply shows
- * nothing. The bar page (public/pc-strip.html) reads localStorage "rose_pc_work" (same site as ROSE). Own file.
+ * Dec 13 2026 (owner MD YOUSUF KHAN OK): PC WORK SCREEN. Own file.
+ * 20:26 update (owner: "স্টপ বাটন কেন লাগবে… মুখ দিয়ে বলবো… মার্ক দিয়ে কাজ করার প্রয়োজন নেই"): while ROSE works on the
+ * PC there is NO bar, NO STOP button and NO marks — only ROSE's small pink mouse (public/pc-frame.html, ROSE for Windows
+ * 1.8.5: window "frame" + cursor.rs). He stops her by voice ("রোজ স্টপ / দাঁড়াও", jobInterrupt.ts) or by moving his own
+ * mouse: she PAUSES but keeps the screen, listens, and does what he says next. "রোজ ছেড়ে দাও" ends it and gives the
+ * screen back. An older Windows app (1.8.4 or less) shows nothing (its bar with STOP is never opened any more).
  */
 type Tauri = { core?: { invoke: (c: string, a?: unknown) => Promise<unknown> }; event?: { listen: (n: string, f: (e: { payload: unknown }) => void) => Promise<() => void> } };
 const tauri = (): Tauri | undefined => (typeof window !== 'undefined' ? (window as unknown as { __TAURI__?: Tauri }).__TAURI__ : undefined);
 
-const KEY = 'rose_pc_work';
+const HOLD_MS = 90_000; // after "স্টপ" ROSE keeps the screen this long while she listens
 let active = false;
-let job = '';
-let steps = 0;
+let held = false;
+let holdTimer: ReturnType<typeof setTimeout> | null = null;
+let newApp: Promise<boolean> | null = null;
 
-function save(v: Record<string, unknown> | null) {
-  try { if (v) localStorage.setItem(KEY, JSON.stringify({ ...v, at: Date.now() })); else localStorage.removeItem(KEY); } catch { /* private mode */ }
+/** only ROSE for Windows 1.8.5 or newer has the pink mouse */
+function hasPinkMouse(): Promise<boolean> {
+  if (!newApp) {
+    newApp = (async () => {
+      try {
+        const v = String(await tauri()?.core?.invoke('plugin:app|version') || '');
+        const [a, b, c] = v.split('.').map((x) => parseInt(x, 10) || 0);
+        return a > 1 || (a === 1 && (b > 8 || (b === 8 && c >= 5)));
+      } catch { return false; }
+    })();
+  }
+  return newApp;
 }
-const bar = (on: boolean) => { void tauri()?.core?.invoke('work_bar', { on }).catch(() => undefined); };
+const show = (on: boolean) => { void hasPinkMouse().then((ok) => { if (ok) void tauri()?.core?.invoke('work_bar', { on }).catch(() => undefined); }); };
+const clearHold = () => { if (holdTimer) clearTimeout(holdTimer); holdTimer = null; held = false; };
 
-/** a PC job started — the bar and the pink edge come up */
-export function pcWorkStart(task: string): void {
+/** a PC job started (or goes on after a pause) — the pink mouse comes up */
+export function pcWorkStart(_task: string): void {
   if (!tauri()?.core) return;
+  const wasHeld = held;
+  clearHold();
   active = true;
-  steps = 0;
-  job = String(task || '').replace(/\s+/g, ' ').trim().slice(0, 48);
-  save({ on: true, job, step: 'শুরু করছি…', n: 0 });
-  bar(true);
+  if (!wasHeld) show(true);
 }
 
-/** one step of the job done — the bar shows it */
-export function pcWorkStep(line: string): void {
-  if (!active) return;
-  steps++;
-  save({ on: true, job, step: String(line || '').replace(/\s+/g, ' ').trim().slice(0, 60), n: steps });
-}
+/** kept for the callers; the steps are no longer shown on the screen */
+export function pcWorkStep(_line: string): void { /* nothing to show */ }
 
-/** the job ended (done, failed or stopped) — the bar goes away */
-export function pcWorkEnd(): void {
+/** the job ended. paused = he said "স্টপ / দাঁড়াও" (or moved his mouse): ROSE keeps the screen and listens */
+export function pcWorkEnd(paused = false): void {
   if (!active) return;
   active = false;
-  save(null);
-  bar(false);
+  if (paused) {
+    held = true;
+    holdTimer = setTimeout(() => { held = false; holdTimer = null; show(false); }, HOLD_MS);
+    return;
+  }
+  show(false);
+}
+
+/** "রোজ ছেড়ে দাও" — the screen goes back to him */
+export function pcWorkRelease(): void {
+  const was = active || held;
+  clearHold();
+  active = false;
+  if (was) show(false);
 }
 
 export const pcWorkActive = () => active;
+export const pcWorkHeld = () => held;
 
-// STOP on the bar → the same stop as PC › Live work and "থামো" in chat (pcAgent listens to "rose-pc-stop")
 if (typeof window !== 'undefined') {
+  window.addEventListener('rose-pc-release', () => { if (!active) pcWorkRelease(); });
+  // his own hand on the mouse during a job → same as "দাঁড়াও" (cursor.rs in the Windows app tells us)
+  void tauri()?.event?.listen('rose-owner-move', () => {
+    if (active) window.dispatchEvent(new CustomEvent('rose-pc-stop', { detail: 'pause' }));
+  }).catch(() => undefined);
+  // 1.8.4's STOP button (never opened now, kept so nothing breaks)
   void tauri()?.event?.listen('rose-work-stop', () => {
     window.dispatchEvent(new Event('rose-pc-stop'));
-    pcWorkEnd();
+    pcWorkRelease();
   }).catch(() => undefined);
 }

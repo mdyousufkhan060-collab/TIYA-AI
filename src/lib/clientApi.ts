@@ -1650,10 +1650,14 @@ export class LocalLiveSocket {
       // 🔒 Dec 12 2026 — ROSE 47: "রোজ" / "থামো" while she works inside another app → the job stops and she listens
       if (!this.jobStopNoted) {
         const heardNow = this.turnHeard;
-        void import('./jobInterrupt').then(({ stopJobIfCalled }) => {
-          if (this.jobStopNoted || !stopJobIfCalled(heardNow)) return;
+        void import('./jobInterrupt').then((ji) => {
+          if (this.jobStopNoted || !ji.stopJobIfCalled(heardNow)) return;
           this.jobStopNoted = true;
-          if (this.session && !this.closedByClient) { try { this.session.sendRealtimeInput({ text: '[App note, not his words] He called you while you were working on his phone, so the job was STOPPED. Do not say it finished. Listen and answer what he says now, short.' }); } catch { /* ignore */ } }
+          // Dec 13 2026 20:26 (owner OK): on the PC she PAUSES and keeps the screen, then does what he says next
+          const note = ji.lastStopPc
+            ? '[App note, not his words] He called you while you were working on his PC, so the PC job is PAUSED (you still hold the screen). Do not say it finished. Say only "জি, বলুন", listen, then call pc_task with what he says now (go on = the earlier job). If he said ছেড়ে দাও, the screen is given back; just say ok.'
+            : '[App note, not his words] He called you while you were working on his phone, so the job was STOPPED. Do not say it finished. Listen and answer what he says now, short.';
+          if (this.session && !this.closedByClient) { try { this.session.sendRealtimeInput({ text: note }); } catch { /* ignore */ } }
         });
       }
       // 🔒 Dec 12 2026 (owner OK): a spoken spending line ("আজ বাজারে ২০০ টাকা খরচ হলো") → saved once per turn, 1.5 s after he stops

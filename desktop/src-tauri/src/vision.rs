@@ -37,6 +37,7 @@ pub fn glide(x: i32, y: i32) {
     if x <= 0 && y <= 0 {
         return;
     }
+    crate::cursor::rose_moving(); // Dec 13 2026: ROSE's own move is never taken as his hand (cursor.rs)
     unsafe {
         let mut p = [0i32; 2];
         if GetCursorPos(&mut p) == 0 {
@@ -53,6 +54,7 @@ pub fn glide(x: i32, y: i32) {
             std::thread::sleep(std::time::Duration::from_millis(14));
         }
         SetCursorPos(x, y);
+        crate::cursor::rose_moving();
         std::thread::sleep(std::time::Duration::from_millis(120));
     }
 }
@@ -197,6 +199,7 @@ pub fn run(kind: &str, p: &Value, blocked: &dyn Fn(&str) -> bool) -> Option<Out>
                 std::thread::sleep(std::time::Duration::from_millis(200));
                 for d in 1..=6 {
                     mouse_event(0x0001, 2, 2, 0, 0);
+                    crate::cursor::rose_moving();
                     let _ = d;
                     std::thread::sleep(std::time::Duration::from_millis(30));
                 }
@@ -205,6 +208,7 @@ pub fn run(kind: &str, p: &Value, blocked: &dyn Fn(&str) -> bool) -> Option<Out>
                     let xi = sx + (x2 - sx) * i / 30;
                     let yi = sy + (y2 - sy) * i / 30;
                     SetCursorPos(xi as i32, yi as i32);
+                    crate::cursor::rose_moving();
                     mouse_event(0x0001, 0, 0, 0, 0);
                     std::thread::sleep(std::time::Duration::from_millis(30));
                 }
