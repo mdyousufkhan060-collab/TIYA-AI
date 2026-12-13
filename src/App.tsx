@@ -1057,13 +1057,18 @@ export default function App() {
       muteMicByVoice();
       return;
     }
+    // 🔒 Dec 13 2026 17:45 (owner PC: "লাইন কেটে হোমপেজে চলে যাও" → she said "চলে আসছি" but stayed full screen):
+    // "হোমপেজে / হোমে যাও" → the big stage closes and the PC goes to ROSE's home page (office) after her short reply
+    if (/(হোম ?পেজে|হোমে|home ?page|হোম স্ক্রিনে)\s*(চলে\s*)?(যাও|যান|যা|আসো|চলো|নিয়ে যাও)/i.test(t)) {
+      window.setTimeout(() => { window.dispatchEvent(new Event('rose-stage-hide')); window.dispatchEvent(new Event('rose-go-home')); }, 1500);
+    }
     if (
       asksVoiceStop(t) ||
-      /(কেটে দাও|কেটে দেও|কেটে দে|কাইটা দাও|ফোন রাখো|ফোন রাখ|এখন রাখি|রাখি এখন|রাখলাম|পরে কথা বলব|পরে কথা হবে|কল কাটো|কল কেটে|ভয়েস বন্ধ|বাই বাই|আল্লাহ হাফেজ|তুমি ঘুমাও|ঘুমিয়ে পড়ো|এখন ঘুমাও|kete dao|kete dau|bye bye|allah hafez|काट दो|काट दे|बंद करो|फोन रखो)/i.test(t)
+      /(কেটে দাও|কেটে দেও|কেটে দে|কাইটা দাও|লাইন কাট|লাইন কেটে|লাইনটা কেটে|লাইনটা কাট|ফোন রাখো|ফোন রাখ|এখন রাখি|রাখি এখন|রাখলাম|পরে কথা বলব|পরে কথা হবে|কল কাটো|কল কেটে|ভয়েস বন্ধ|বাই বাই|আল্লাহ হাফেজ|তুমি ঘুমাও|ঘুমিয়ে পড়ো|এখন ঘুমাও|kete dao|kete dau|bye bye|allah hafez|काट दो|काट दे|बंद करो|फोन रखो)/i.test(t)
     ) {
       hangupHandledRef.current = lastUser.id;
       hangupMsgIdRef.current = lastUser.id;
-      hangupHomeRef.current = asksHangupHome(t) || (asksVoiceStop(t) && stopGoesHome(t)); // Dec 4: "কেটে দাও" / "সরে যাও" → also the phone's home screen
+      hangupHomeRef.current = asksHangupHome(t) || /লাইন|হোম/.test(t) || (asksVoiceStop(t) && stopGoesHome(t)); // Dec 4: "কেটে দাও" / "সরে যাও" → also the phone's home screen
       if (hangupTimerRef.current) clearTimeout(hangupTimerRef.current);
       // safety: if no goodbye comes within 15 s, end anyway
       hangupTimerRef.current = setTimeout(() => {

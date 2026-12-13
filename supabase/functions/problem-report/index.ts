@@ -5,7 +5,8 @@
 //   ARIN  orders + courier + payments waiting
 //   ZAYAN shop pages (no products, no logo, domain not ready) + this function opens every live page itself
 //   NAIRA answer checks (naira_checks)
-// Then the SENIOR (the strongest Gemini model) reads it all with the CODE MAP and writes: what to fix first, where it shows
+// Then the SENIOR (the strongest Gemini model) reads it all with the CODE MAP and its MEMORY (problem_memory: every problem
+// of the last 30 days, days / times / gone — Dec 13 2026 17:43 owner) and yesterday's numbers (early warnings), and writes: what to fix first, where it shows
 // (page / button) and which code file to change. Saved in problem_reports (admin read only), mailed to the ROSE CONTACT
 // Gmail (site_private.rose_contact_email) in the one ROSE mail design, plus a notification for the admins.
 // Never sends anyone's phone, e-mail or password (masked in SQL). Never changes anything — it only reports.
@@ -38,14 +39,14 @@ async function pageCheck(urls: string[]) {
   }));
 }
 
-async function senior(db: Any, data: Any, yesterday: string[]): Promise<Any | null> {
+async function senior(db: Any, data: Any, yesterday: string[], memory: Any[], prevData: Any): Promise<Any | null> {
   const split = (v?: string) => String(v || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
   const { data: ks } = await db.from("ai_server_keys").select("kind,value");
   const gem = [...new Set([...(ks || []).filter((r: Any) => r.kind === "gemini" || r.kind === "gemini_more").flatMap((r: Any) => split(r.value)), ...split(Deno.env.get("GEMINI_API_KEY"))])];
   const groq = (ks || []).find((r: Any) => r.kind === "groq")?.value || Deno.env.get("GROQ_API_KEY") || "";
   const { data: ps } = await db.from("premium_settings").select("text_model").limit(1).maybeSingle();
   const chosen = String(ps?.text_model || "").trim();
-  const models = [...new Set(["gemini-3.8-pro", "gemini-3.5-pro", chosen, "gemini-3.8-flash"].filter((m) => /^gemini-[a-z0-9.-]+$/.test(m) && !/tts|live/.test(m)))];
+  const models = [...new Set(["gemini-3.8-pro", "gemini-3.5-pro", "gemini-3.8-flash", chosen].filter((m) => /^gemini-[a-z0-9.-]+$/.test(m) && !/tts|live/.test(m)))];
   const prompt = `You are the SENIOR agent of ROSE's team (ROSE leader, MIRA chat, ARIN orders/courier, ZAYAN pages/social, NAIRA checking).
 Every night you read what each agent found in the last 24 hours on myrosebd.com (ROSE app, PC app, shop websites, shop admin) and
 write ONE short report for the admin MD YOUSUF KHAN. He reads on a phone and wants VERY SIMPLE Bangla with no technical words,
@@ -58,9 +59,20 @@ Rules:
 - "new": true if it is not in YESTERDAY'S PROBLEMS.
 - "lanes": one short Bangla line per agent about its own lane (numbers from the data; "আজ কোনো সমস্যা নেই" if none).
 - "quotes": up to 3 short real user words from user_reports / thumbs_down (already masked), with who/where; else [].
-Return ONLY JSON: {"summary":"one Bangla line","total":<number of problems>,"new":<number new>,"top":[{"title","count","where","fix","code","level","new"}],"lanes":{"rose":"","mira":"","arin":"","zayan":"","naira":""},"quotes":[""]}
+- MEMORY: PAST PROBLEMS are what you found on earlier days (key, title, days seen, times, status). If today's problem is the
+  same thing, reuse its "key" exactly and say in "fix" that it keeps coming back. Each top item gets a short English "key"
+  (lower-case words joined by -, e.g. "pc-wake-late").
+- "gone": keys of PAST PROBLEMS whose numbers are now zero / fine in today's DATA (only when the data clearly shows it).
+- "idea": for each top problem, the BEST way to really solve it for good — you may suggest something new (a better tool,
+  service, setting or method) even if it is not used yet, and say in plain Bangla why it would be better. One line.
+- "check": one plain Bangla line: how the admin can see it is really fixed.
+- "watch": up to 3 early warnings — numbers getting worse vs YESTERDAY'S NUMBERS, or small signs that may become a
+  problem (slow pages, rising AI errors, many unanswered customers). Each {"title","why"}. Only from the data.
+Return ONLY JSON: {"summary":"one Bangla line","total":<number of problems>,"new":<number new>,"top":[{"key","title","count","where","fix","idea","check","code","level","new"}],"gone":[""],"watch":[{"title","why"}],"lanes":{"rose":"","mira":"","arin":"","zayan":"","naira":""},"quotes":[""]}
 ${CODE_MAP}
 YESTERDAY'S PROBLEMS: ${yesterday.join(" | ") || "none"}
+PAST PROBLEMS (memory, last 30 days): ${JSON.stringify(memory).slice(0, 6000)}
+YESTERDAY'S NUMBERS: ${JSON.stringify(prevData || {}).slice(0, 8000)}
 DATA: ${JSON.stringify(data).slice(0, 30000)}`;
   for (const model of models) {
     for (const key of gem.slice(0, 3)) {
@@ -138,6 +150,10 @@ Deno.serve(async (req) => {
   const { data: lanes, error } = await db.rpc("problem_report_data");
   if (error) return json({ error: "data " + error.message }, 500);
   const data: Any = lanes || {};
+  // every complaint people sent that is still open (not only today's), with how old it is — numbers / e-mails hidden
+  const hide = (t: string) => String(t || "").replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "[email]").replace(/(\+?[0-9০-৯][0-9০-৯\s-]{6,}[0-9০-৯])/g, "[number]");
+  const { data: openRep } = await db.from("user_reports").select("category,page,message,created_at").neq("status", "closed").order("created_at", { ascending: false }).limit(15);
+  data.rose = { ...(data.rose || {}), open_complaints: (openRep || []).map((r: Any) => `${r.category || ""} · ${r.page || ""} · ${Math.round((Date.now() - Date.parse(r.created_at)) / 86400000)} দিন আগে: ${hide(String(r.message || "")).slice(0, 220)}`) };
 
   // 2) ZAYAN opens every page herself
   const pages = [SITE + "/", SITE + "/app", ...((data.live_domains || []) as string[]).map((d) => "https://" + d + "/")];
@@ -148,10 +164,33 @@ Deno.serve(async (req) => {
 
   // 3) the senior reads it all
   const yd = new Date(Date.parse(day) - 86400000).toISOString().slice(0, 10);
-  const { data: prev } = await db.from("problem_reports").select("report").eq("day", yd).maybeSingle();
+  const { data: prev } = await db.from("problem_reports").select("report,data").eq("day", yd).maybeSingle();
   const yesterday = ((prev?.report?.top || []) as Any[]).map((x) => String(x.title || "")).filter(Boolean);
-  const rep: Any = (await senior(db, data, yesterday)) || plain(data);
+  // 🔒 Dec 13 2026 17:43 (owner: "স্মৃতিশক্তি অনেক"): the senior remembers every problem of the last 30 days
+  const since30 = new Date(Date.parse(day) - 30 * 86400000).toISOString().slice(0, 10);
+  const { data: mem } = await db.from("problem_memory").select("key,title,area,first_seen,last_seen,days,times,status,idea").gte("last_seen", since30).order("last_seen", { ascending: false }).limit(40);
+  const memory = (mem || []) as Any[];
+  const prevData = prev?.data ? { rose: prev.data.rose, mira: prev.data.mira, arin: prev.data.arin, zayan: prev.data.zayan, pages: prev.data.pages } : null;
+  const rep: Any = (await senior(db, data, yesterday, memory, prevData)) || plain(data);
   rep.top = (Array.isArray(rep.top) ? rep.top : []).slice(0, 5);
+  rep.watch = (Array.isArray(rep.watch) ? rep.watch : []).slice(0, 3);
+
+  // memory: today's problems are added / counted, the ones that went away are marked "gone"
+  const slug = (t: string) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+  for (const x of rep.top as Any[]) {
+    const key = slug(x.key) || slug(String(x.title || "").normalize("NFKD")) || "p-" + Math.abs([...String(x.title)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7));
+    x.key = key;
+    const old = memory.find((m) => m.key === key);
+    x.days = old ? Number(old.days) + (old.last_seen === day ? 0 : 1) : 1;
+    x.since = old?.first_seen || day;
+    await db.from("problem_memory").upsert({
+      key, title: String(x.title || "").slice(0, 200), area: String(x.where || "").slice(0, 200), first_seen: x.since, last_seen: day,
+      days: x.days, times: (old ? Number(old.times) || 0 : 0) + (Number(x.count) || 1), status: "open", idea: String(x.idea || x.fix || "").slice(0, 400), updated_at: new Date().toISOString(),
+    }, { onConflict: "key" });
+  }
+  const gone = ((Array.isArray(rep.gone) ? rep.gone : []) as string[]).map(slug).filter((k) => k && !(rep.top as Any[]).some((x) => x.key === k));
+  if (gone.length) await db.from("problem_memory").update({ status: "gone", updated_at: new Date().toISOString() }).in("key", gone);
+  rep.gone_titles = memory.filter((m) => gone.includes(m.key)).map((m) => m.title);
 
   await db.from("problem_reports").upsert({ day, data, report: rep }, { onConflict: "day" });
 
@@ -167,11 +206,16 @@ Deno.serve(async (req) => {
   rep.top.forEach((x: Any, i: number) => {
     rows.push([`${bnDigits(i + 1)}. ${x.title}${x.count ? ` — ${bnDigits(x.count)} বার` : ""}${x.new ? " (নতুন)" : ""}`, `${x.level || ""}`]);
     if (x.where) rows.push(["কোথায়", String(x.where)]);
+    if (x.days > 1) rows.push(["কতদিন ধরে", `${bnDigits(x.days)} দিন (প্রথম দেখা ${x.since})`]);
     if (x.fix) rows.push(["কীভাবে ঠিক", String(x.fix)]);
+    if (x.idea) rows.push(["💡 সবচেয়ে ভালো উপায়", String(x.idea)]);
+    if (x.check) rows.push(["ঠিক হলো কিনা বুঝবেন", String(x.check)]);
     if (x.code) rows.push(["কোড", String(x.code)]);
   });
   rows[0][1] = pagesLine;
   for (const q of quotes) rows.push(["💬 মানুষের কথা", `"${q}"`]);
+  for (const w of rep.watch as Any[]) rows.push(["⚠️ নজর রাখুন", `${w.title || ""}${w.why ? " — " + w.why : ""}`]);
+  for (const g of (rep.gone_titles || []) as string[]) rows.push(["✅ আর দেখা যাচ্ছে না", g]);
   const steps: Array<[string, boolean]> = [["rose", "ROSE"], ["mira", "MIRA"], ["arin", "ARIN"], ["zayan", "ZAYAN"], ["naira", "NAIRA"]]
     .filter(([k]) => L[k]).map(([k, n]) => [`${n}: ${L[k]}`, /নেই|ঠিক/.test(String(L[k]))]);
   let mailed = false;

@@ -42,7 +42,11 @@ export function muteMicByVoice(): void {
 
 export function goPhoneHome(): void {
   const nat = typeof window !== 'undefined' ? (window as unknown as { TiyaNative?: Parameters<typeof executePhoneAction>[1] }).TiyaNative : undefined;
-  if (!nat) return; // web / PC: stay where we are
+  if (!nat) {
+    // 🔒 Dec 13 2026 17:45 (owner PC): web / PC — the big stage closes and ROSE's own home page (office) opens
+    if (typeof window !== 'undefined') setTimeout(() => { window.dispatchEvent(new Event('rose-stage-hide')); window.dispatchEvent(new Event('rose-go-home')); }, 300);
+    return;
+  }
   setTimeout(() => {
     void executePhoneAction({ action: 'go_home' } as PhoneAction, nat).catch(() => undefined);
   }, 700);
