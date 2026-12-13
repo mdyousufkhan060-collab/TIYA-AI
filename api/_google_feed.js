@@ -1,3 +1,4 @@
+// (served by api/sitemap.js for /google-products.xml — the plan allows no new function)
 // Dec 13 2026 (owner "1" — Google Shopping free listings; Bangladesh / BDT is a supported Merchant Center country):
 // /google-products.xml on every shop's address = the shop's products in Google Merchant Center's feed format
 // (RSS 2.0 + g: fields). The shop owner (or ROSE for him) adds this ONE link in Merchant Center once; Google then reads
@@ -9,7 +10,7 @@ import { productHead, productUrl } from './_product_seo.js';
 const img = (u) => (u && /^https?:\/\//.test(u) ? u : '');
 const money = (n) => `${Number(n).toFixed(2)} BDT`;
 
-export default async function handler(req, res) {
+export default async function googleFeed(req, res) {
   const w = whichShop(req);
   const full = w.slug || w.domain ? await loadShopFull(w).catch(() => null) : null;
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
