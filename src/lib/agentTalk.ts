@@ -108,7 +108,7 @@ export function buildSwitchSpeakerTool(): Record<string, unknown> {
   return {
     name: 'switch_speaker',
     description:
-      'Change WHO is talking with him now. The team: ROSE (leader), MIRA (writer, replies, stories), ARIN (orders, delivery, ads), ZAYAN (video, reels, social), NAIRA (checker, reports). Call it whenever he wants to talk with another member or have one come / be called / be brought / be sent, in ANY wording or language, also indirect ("এই রোজ", "তুমি রোজকে ডাকবে?", "জায়ান কোথায়, ওকে আনো", "মিরার সাথে কথা বলব", "ফিরে আসো রোজ"). Understand the meaning; do not wait for fixed words. Do NOT call it when a name is only mentioned in passing (a job for someone, a question about someone). Call it at once, then say only the one short hand-over line the result gives.',
+      'Change WHO is talking with him now. The team: ROSE (leader), MIRA (writer, replies, stories), ARIN (orders, delivery, ads), ZAYAN (video, reels, social), NAIRA (checker, reports). Call it whenever he wants to talk with another member or have one come / be called / be brought / be sent, in ANY wording or language, also indirect ("এই রোজ", "তুমি রোজকে ডাকবে?", "জায়ান কোথায়, ওকে আনো", "মিরার সাথে কথা বলব", "ফিরে আসো রোজ"). Only the name said as a call ("মিরা", "ও আরিন", "নাইরা?") also means bring that one (owner, Dec 13 2026). Understand the meaning; do not wait for fixed words. Do NOT call it when a name is only mentioned in passing (a job for someone, a question about someone). Call it at once, then say only the one short hand-over line the result gives.',
     parameters: {
       type: 'OBJECT',
       properties: { who: { type: 'STRING', enum: ['rose', 'mira', 'arin', 'zayan', 'naira'], description: 'who should talk with him now' } },

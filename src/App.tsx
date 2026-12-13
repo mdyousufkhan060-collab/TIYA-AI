@@ -125,7 +125,7 @@ import { getSpeechRecognitionLang } from './utils/transcriptBuffer';
 import { PcControlPage } from './components/desktop/PcControl';
 import { DesktopAllow } from './components/desktop/DesktopAllow';
 import { startBubbleBridge, setMicRest, micResting, pcMediaPause } from './lib/pcBubble';
-import { startRoseWake, listenForName } from './lib/roseWakeBridge';
+import { startRoseWake, listenForName, setVoiceStateGetter } from './lib/roseWakeBridge';
 import { startBubbleOnMinimize } from './lib/pcBubbleAuto';
 import { isQuietOrder, quietOn, setQuiet } from './lib/quietMode';
 import { correctLast, isCorrection, loadHabits, noteHabit } from './lib/habits';
@@ -942,6 +942,7 @@ export default function App() {
     startBubbleBridge();
     startBubbleOnMinimize(); // Dec 9 2026: minimized → the round bubble on top (pcBubbleAuto.ts)
     // Dec 3 2026: "রোজ" wake word while ROSE's video plays on the PC (lib/roseWakeBridge.ts)
+    setVoiceStateGetter(() => String(voiceStateNowRef.current)); // 🔒 Dec 13 2026: "রোজ" also wakes her when the voice is off
     startRoseWake();
     window.addEventListener('rose-bubble-talk', onEnd);
     // Dec 3 2026 9:52 (owner): while a waz / video plays on the PC the mic rests (the speakers drowned his voice)

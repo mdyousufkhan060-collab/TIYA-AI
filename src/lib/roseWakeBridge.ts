@@ -14,6 +14,17 @@ import { micResting, pcMediaPause, pcMediaPlaying } from './pcBubble';
 import { needsName } from './pcWake';
 import { markWake, startWake, stopWake, wakeOff, wakeRunning } from './roseWake';
 import { quietOn, setQuiet } from './quietMode';
+import { isVoiceMuted } from './voiceMute';
+import { talkAgent } from './agentTalk';
+
+// 🔒 Dec 13 2026 15:23 (owner: "প্রথমবার রোজ ডাকলে শোনে, কাজের পরে আবার ডাকলে আর শোনে না… মিনিমাইজ করে রাখলেও ডাকলে যেন আসে"):
+// on the PC the "রোজ" listener now also runs whenever ROSE's voice is NOT on (after a job, after the talk ended, minimized)
+// and the mic is not switched off. "রোজ" → ROSE's window comes to the front, the one he talks with (ROSE, or the agent he
+// called last) comes with her full glowing stage, and she listens. App tells the voice state (setVoiceStateGetter).
+let voiceState: () => string = () => 'idle';
+export const setVoiceStateGetter = (f: () => string) => { voiceState = f; };
+const voiceActive = () => ['connecting', 'listening', 'thinking', 'speaking'].includes(String(voiceState()));
+type TauriCore = { core?: { invoke: (c: string) => Promise<unknown> } };
 
 let timer: number | undefined;
 
@@ -21,6 +32,14 @@ function onWake(score: number): void {
   console.info('[roseWake] রোজ', score.toFixed(2));
   // Dec 9 2026: QUIET MODE — "রোজ" wakes her (quietMode.ts)
   if (quietOn()) { setQuiet(false); window.dispatchEvent(new Event('rose-bubble-talk')); return; }
+  if (inRoseDesktop() && !voiceActive() && !isVoiceMuted()) {
+    // front, glow, listen (rose-bubble-talk: App goes home and starts the voice)
+    void ((window as unknown as { __TAURI__?: TauriCore }).__TAURI__?.core?.invoke('care_show').catch(() => undefined));
+    window.dispatchEvent(new CustomEvent('rose-agent-stage', { detail: { id: talkAgent() || 'rose', wake: true } }));
+    pcMediaPause();
+    window.dispatchEvent(new Event('rose-bubble-talk'));
+    return;
+  }
   if (micResting()) {
     pcMediaPause();
     window.dispatchEvent(new Event('rose-bubble-talk'));
@@ -33,7 +52,8 @@ export function startRoseWake(): void {
   if (timer !== undefined || typeof window === 'undefined') return;
   window.addEventListener('rose-native-wake', () => markWake());
   timer = window.setInterval(() => {
-    const want = !wakeOff() && (quietOn() || (inRoseDesktop() && pcMediaPlaying() && (micResting() || needsName())));
+    const want = !wakeOff() && (quietOn() || (inRoseDesktop() && pcMediaPlaying() && (micResting() || needsName()))
+      || (inRoseDesktop() && !voiceActive() && !isVoiceMuted())); // 🔒 Dec 13 2026: ROSE's voice is off → wait for "রোজ"
     if (want && !wakeRunning()) void startWake(onWake);
     else if (!want && wakeRunning()) stopWake();
   }, 1000);

@@ -90,7 +90,7 @@ export function pcBack(): boolean {
   return paused;
 }
 
-/** after a PC job: media → the bubble; anything else → ROSE comes back (as before) */
+/** after a PC job: ROSE becomes the bubble (media also rests the mic) */
 export function afterPcJob(task: string): void {
   const t = tauri()?.core;
   if (!t) return;
@@ -100,7 +100,9 @@ export function afterPcJob(task: string): void {
     window.dispatchEvent(new Event('rose-pc-media-on')); // App rests the mic while it plays
     startAdSkip(); // Dec 3 10:13 (owner): YouTube "Skip Ad" is pressed by itself (pcAdSkip.ts)
   }
-  void t.invoke(isMediaJob(task) ? 'bubble_show' : 'care_show').catch(() => {
+  // 🔒 Dec 13 2026 15:23 (owner: "কোনো কিছু ওপেন করলে ছোট বল হয়ে যাবে"): every PC job that opens something → ROSE becomes
+  // the small round bubble on top, the opened app stays in front (before: only media; other jobs brought ROSE back)
+  void t.invoke('bubble_show').catch(() => {
     // an older ROSE.exe without the bubble: bring ROSE back as before
     void t.invoke('care_show').catch(() => undefined);
   });

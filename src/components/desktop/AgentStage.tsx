@@ -122,7 +122,7 @@ export const AgentStage: React.FC<{ userId: string; level?: number; onAsk?: (tex
   // takes him back to the home page with the chat. A page load never opens it by itself.
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    const on = (e: Event) => { const v = ((e as CustomEvent).detail?.id as string | null) || null; setOpen(!!v); setId((old) => { if (v && v !== old) setIntro(true); return v; }); };
+    const on = (e: Event) => { const v = ((e as CustomEvent).detail?.id as string | null) || null; setOpen(!!v); const wake = !!(e as CustomEvent).detail?.wake; setId((old) => { if (v && (v !== old || wake)) setIntro(true); return v; }); }; // 🔒 Dec 13 2026: "রোজ" wake → the glowing arrival every time
     window.addEventListener('rose-agent-stage', on);
     return () => window.removeEventListener('rose-agent-stage', on);
   }, []);
