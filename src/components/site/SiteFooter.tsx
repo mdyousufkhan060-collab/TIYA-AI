@@ -54,7 +54,7 @@ export const SiteFooter: React.FC = () => {
             <div className="col-span-2 md:col-span-1">
               <div className="flex items-center gap-2.5">
                 <img src="/brand/rose-mark.png" alt="" className="h-11 w-11 rounded-full border border-[#3a3360] bg-[#1c1830] object-contain p-1" />
-                <div className="text-lg font-extrabold leading-tight text-white">ROSE AI<span className="block text-[11px] tracking-[0.2em] text-pink-300">MY ROSE BD<VerifiedTick size={13} /></span></div>
+                <div className="text-lg font-extrabold leading-tight text-white">ROSE AI<span className="block text-[11px] tracking-[0.2em] text-pink-300">MY ROSE BD<span className="-ml-[0.2em] inline-flex"><VerifiedTick size={13} /></span></span></div>
               </div>
               <p className="mb-4 mt-3.5 max-w-[300px] leading-relaxed">Bangla voice AI assistant, online shops and business tools — made in Bangladesh.</p>
               <div className="flex gap-2.5">
