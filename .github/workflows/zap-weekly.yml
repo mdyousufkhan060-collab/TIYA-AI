@@ -1,0 +1,42 @@
+# 🔒 Dec 13 2026 (owner MD YOUSUF KHAN OK): WEEKLY SECURITY LOOK with OWASP ZAP (baseline = it only LOOKS, never attacks,
+# safe on the live site). Every Sunday 20:00 UTC (Monday 2 AM Dhaka) and by hand (Actions → ZAP weekly → Run workflow).
+# The spider never sends forms (no orders / chats are made). Findings go to ROSE's app_errors (public RPC log_app_error,
+# the publishable key is public anyway) as "ZAP: …", so the senior puts them in the nightly problem report.
+name: ZAP weekly
+on:
+  schedule: [{ cron: '0 20 * * 0' }]
+  workflow_dispatch: {}
+permissions: { contents: read }
+jobs:
+  zap:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ['https://www.myrosebd.com', 'https://shadsodai.com']
+    steps:
+      - name: ZAP baseline (look only)
+        uses: zaproxy/action-baseline@v0.15.0
+        with:
+          target: ${{ matrix.target }}
+          allow_issue_writing: false
+          fail_action: false
+          cmd_options: '-m 3 -z "-config spider.postform=false -config spider.processform=false"'
+      - name: Send findings to the nightly problem report
+        if: always()
+        env:
+          TARGET: ${{ matrix.target }}
+          SB_URL: https://ukgwipazzjstjkdfaozg.supabase.co
+          SB_KEY: sb_publishable_CRMgURG899vqIqUIsADWgw_p90ZliES
+        run: |
+          f=report_json.json
+          [ -f "$f" ] || { echo "no report"; exit 0; }
+          jq -c '[.site[].alerts[] | select((.riskcode|tonumber) >= 1)] | unique_by(.alertRef) | .[:20][] | {name, risk: .riskdesc, n: (.instances|length), url: (.instances[0].uri // "")}' "$f" > alerts.jsonl || true
+          echo "### ZAP $TARGET" >> "$GITHUB_STEP_SUMMARY"
+          while read -r a; do
+            name=$(echo "$a" | jq -r .name); risk=$(echo "$a" | jq -r .risk); n=$(echo "$a" | jq -r .n); url=$(echo "$a" | jq -r .url)
+            echo "- $risk · $name · $n place(s)" >> "$GITHUB_STEP_SUMMARY"
+            body=$(jq -n --arg page "$url" --arg msg "ZAP: $name ($risk, $n places) on $TARGET" '{p_app:"site", p_page:$page, p_msg:$msg, p_stack:null, p_slug:null, p_ua:"zap-weekly"}')
+            curl -s -o /dev/null -X POST "$SB_URL/rest/v1/rpc/log_app_error" -H "apikey: $SB_KEY" -H "Authorization: Bearer $SB_KEY" -H "Content-Type: application/json" -d "$body" || true
+          done < alerts.jsonl
+          echo "sent $(wc -l < alerts.jsonl) findings"
