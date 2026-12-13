@@ -6,6 +6,29 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 
+// Dec 13 2026 (owner): "scanner" — the photo is cleaned like a scan: turned upright by the browser, made at most 1600 px,
+// and its light/dark stretched so the writing is clear. The owner sees it first, can retake, and sends only with SAVE.
+async function scanPhoto(f: File): Promise<Blob> {
+  const url = URL.createObjectURL(f);
+  try {
+    const img = await new Promise<HTMLImageElement>((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = url; });
+    const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'); if (!g) return f;
+    g.drawImage(img, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h), px = d.data, hist = new Array(256).fill(0);
+    for (let i = 0; i < px.length; i += 4) hist[Math.round(px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114)]++;
+    const n = w * h; let lo = 0, hi = 255, acc = 0;
+    for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc > n * 0.02) { lo = v; break; } }
+    acc = 0; for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc > n * 0.02) { hi = v; break; } }
+    const span = Math.max(30, hi - lo);
+    for (let i = 0; i < px.length; i += 4) for (let j = 0; j < 3; j++) px[i + j] = Math.max(0, Math.min(255, ((px[i + j] - lo) * 255) / span));
+    g.putImageData(d, 0, 0);
+    return await new Promise<Blob>((ok) => c.toBlob((b) => ok(b || f), 'image/jpeg', 0.88));
+  } catch { return f; } finally { URL.revokeObjectURL(url); }
+}
+
 type V = { status: string; doc: string; path: string; note: string | null } | null;
 const DOCS: Array<[string, string]> = [['licence', 'Trade licence'], ['nid', 'NID (voter ID)'], ['passport', 'Passport']];
 
@@ -19,17 +42,28 @@ export const ShopVerifyBox: React.FC<{ storeId: string; verified?: boolean }> = 
   // Dec 13 2026 (owner): the badge opens only after the shop has run 6 months
   const [waitDays, setWaitDays] = useState(0);
   useEffect(() => { void supabase.from('stores').select('created_at').eq('id', storeId).maybeSingle().then(({ data }) => { const c = (data as { created_at?: string } | null)?.created_at; if (c) { const open = new Date(c); open.setMonth(open.getMonth() + 6); setWaitDays(Math.max(0, Math.ceil((open.getTime() - Date.now()) / 864e5))); } }); }, [storeId]);
-  if (storeId === 'demo-store') return null;
-  const send = async (f: File) => {
-    if (!/^image\//.test(f.type) && f.type !== 'application/pdf') return setMsg('Send a photo or a PDF.');
-    if (f.size > 8 * 1024 * 1024) return setMsg('The file is too big (max 8 MB).');
+  const demo = storeId === 'demo-store';
+  const [shot, setShot] = useState<{ blob: Blob; url: string; pdf?: File } | null>(null);
+  const pick = async (f: File) => {
+    setMsg('');
+    if (f.type === 'application/pdf') { if (f.size > 8 * 1024 * 1024) return setMsg('The file is too big (max 8 MB).'); return setShot({ blob: f, url: '', pdf: f }); }
+    if (!/^image\//.test(f.type)) return setMsg('Send a photo or a PDF.');
+    const b = await scanPhoto(f);
+    setShot({ blob: b, url: URL.createObjectURL(b) });
+  };
+  const retake = () => { if (shot?.url) URL.revokeObjectURL(shot.url); setShot(null); setMsg(''); };
+  const send = async () => {
+    if (!shot) return;
+    if (demo) return setMsg('Demo only: in a real shop this is sent to MY ROSE BD.');
     setBusy(true); setMsg('');
-    const path = `${storeId}/${Date.now()}-${doc}.${(f.name.split('.').pop() || 'jpg').toLowerCase()}`;
-    const up = await supabase.storage.from('shop-licences').upload(path, f, { upsert: false });
+    const ext = shot.pdf ? 'pdf' : 'jpg';
+    const path = `${storeId}/${Date.now()}-${doc}.${ext}`;
+    const up = await supabase.storage.from('shop-licences').upload(path, shot.blob, { upsert: false, contentType: shot.pdf ? 'application/pdf' : 'image/jpeg' });
     if (up.error) { setBusy(false); return setMsg(up.error.message); }
     const { data } = await supabase.rpc('submit_shop_licence', { p_store: storeId, p_path: path, p_doc: doc });
     setBusy(false);
     setMsg((data as { message?: string } | null)?.message || '');
+    retake();
     load();
   };
   const st = verified ? 'approved' : v?.status;
@@ -40,21 +74,36 @@ export const ShopVerifyBox: React.FC<{ storeId: string; verified?: boolean }> = 
         ? <p className="mt-1 text-[13px] font-bold text-emerald-400">✓ Your shop is Verified. Customers see the badge.</p>
         : st === 'pending'
           ? <p className="mt-1 text-[13px] text-amber-300">Sent · waiting for MY ROSE BD to check.</p>
-          : waitDays > 0
+          : waitDays > 0 && !demo
             ? <p className="mt-1 text-[12.5px] leading-snug text-slate-300">দোকান ৬ মাস চালানোর পর Verified ব্যাজের জন্য আবেদন করা যাবে। আর <b>{waitDays}</b> দিন বাকি।</p>
           : (
             <>
               <p className="mt-1 text-[12px] leading-snug text-slate-300">ট্রেড লাইসেন্স, অথবা মালিকের NID বা পাসপোর্টের ছবি দিন। শুধু MY ROSE BD দেখবে, কাস্টমার দেখবে না। যাচাইয়ের পর ছবিটা মুছে ফেলা হয়।</p>
               {v?.status === 'rejected' && <p className="mt-1 text-[12px] text-rose-400">Not accepted{v.note ? `: ${v.note}` : ''}. Please send a clear photo again.</p>}
-              <div className="mt-2 flex flex-wrap items-center gap-2">
-                <select value={doc} onChange={(e) => setDoc(e.target.value)} className="border border-white/20 bg-black/30 px-2 py-1.5 text-[12.5px] text-white">
-                  {DOCS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}
-                </select>
-                <label className={`cursor-pointer border border-teal-400 px-3 py-1.5 text-[12.5px] font-bold text-teal-200 ${busy ? 'opacity-50' : ''}`}>
-                  {busy ? 'Sending…' : 'Upload photo'}
-                  <input type="file" accept="image/*,application/pdf" className="hidden" disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; if (f) void send(f); e.target.value = ''; }} />
-                </label>
-              </div>
+              {!shot ? (
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <select value={doc} onChange={(e) => setDoc(e.target.value)} className="border border-white/20 bg-black/30 px-2 py-1.5 text-[12.5px] text-white">
+                    {DOCS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}
+                  </select>
+                  <label className="cursor-pointer border border-teal-400 bg-teal-500/10 px-3 py-1.5 text-[12.5px] font-bold text-teal-200">
+                    📷 Take photo
+                    <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void pick(f); e.target.value = ''; }} />
+                  </label>
+                  <label className="cursor-pointer text-[12px] text-slate-400 underline">
+                    or choose a file
+                    <input type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void pick(f); e.target.value = ''; }} />
+                  </label>
+                </div>
+              ) : (
+                <div className="mt-2 space-y-2" data-testid="shop-verify-preview">
+                  {shot.url ? <img src={shot.url} alt="Scanned document" className="max-h-[320px] w-full border border-white/15 bg-white object-contain" /> : <p className="text-[12.5px] text-slate-200">📄 PDF ready to send</p>}
+                  <p className="text-[12px] text-slate-300">লেখা পরিষ্কার পড়া যাচ্ছে? না হলে আবার তুলুন।</p>
+                  <div className="flex gap-2">
+                    <button type="button" onClick={retake} className="flex-1 border border-white/25 py-2 text-[12.5px] font-bold text-slate-100">↺ RETAKE</button>
+                    <button type="button" disabled={busy} onClick={() => void send()} className="flex-1 bg-emerald-600 py-2 text-[12.5px] font-extrabold text-white disabled:opacity-50">{busy ? 'Sending…' : '✓ SAVE & SEND'}</button>
+                  </div>
+                </div>
+              )}
             </>
           )}
       {msg && <p className="mt-1 text-[12px] text-slate-300">{msg}</p>}
