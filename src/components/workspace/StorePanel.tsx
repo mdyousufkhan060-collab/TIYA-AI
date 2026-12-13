@@ -3779,7 +3779,7 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
                   <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${p.active ? 'left-[18px]' : 'left-0.5'}`} />
                 </button>
                 <span className="flex justify-end gap-2 lg:justify-start">
-                  {canEdit && <button type="button" onClick={() => { setMsg(''); setEdit(p); }} className="border border-white/25 px-3 py-1.5 text-[12px] font-extrabold text-slate-100 lg:min-w-[92px]" data-testid="product-edit">✎ EDIT</button>}
+                  {canEdit && <button type="button" onClick={() => { setMsg(''); setEdit(p); }} className="border border-slate-400 bg-slate-500/10 px-3 py-1.5 text-[12px] font-extrabold text-slate-100 lg:min-w-[92px]" data-testid="product-edit">✎ EDIT</button>}
                   {canDelete && <button type="button" onClick={() => void remove(p)} className="border border-rose-500 bg-rose-500/10 px-3 py-1.5 text-[12px] font-extrabold text-rose-500 lg:min-w-[106px]" aria-label="Delete product">🗑<span className="hidden lg:inline"> DELETE</span></button>}{/* 🔒 Dec 13 2026 (owner OK, mockup admin_products_row_edit_delete_mockup): EDIT left next to ON, DELETE big and red with its name */}
                 </span>
               </span>
