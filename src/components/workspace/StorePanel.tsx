@@ -58,6 +58,7 @@ import { ProductReturnPick, ShopReturnBox } from './ReturnRule';
 import { RewardsBox } from './RewardsBox';
 import { INVOICE_SIZES, PRINT_CSS, invoiceDims, kgText, invoicePreviewHTML, STICKER_SIZES, printOrders, stickerHTML, stickerSize, type PrintOrder, type PrintSettings } from '../../utils/storePrint';
 import { ShopReferralCard, ShopReferralLines, useRefDiscount, withRef } from './ShopReferral'; // 🔒 Dec 13 2026 REFER & EARN
+import { ShopVerifyBox, AdminShopVerify } from './ShopVerify'; // 🔒 Dec 13 2026 VERIFIED SHOP
 import { NairaTips } from './NairaTips'; // 🔒 Dec 13 2026 (owner OK): NAIRA · TODAY'S TIPS on the Dashboard
 
 /**
@@ -1124,6 +1125,8 @@ const CompanyTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, on
     <RoseContactBox storeId={store.id} />
     {/* Dec 2 2026 (owner OK): POLICIES bar — its own file */}
     <StorePolicies storeId={store.id} value={(store as Store & { policies?: Record<string, string> }).policies} />
+    {/* 🔒 Dec 13 2026 (owner OK): VERIFIED SHOP — licence / NID / passport photo (ShopVerify.tsx) */}
+    <ShopVerifyBox storeId={store.id} verified={(store as Store & { verified?: boolean }).verified} />
     </div>
   );
 };
@@ -2823,6 +2826,7 @@ export const AdminSupportOpen: React.FC = () => {
                   {wa ? <a href={wa} target="_blank" rel="noreferrer" className={btn + ' bg-white/10'}>WHATSAPP</a> : <span />}
                 </div>
               <ShopReferralLines storeId={shop.id} box={box} />{/* 🔒 Dec 13 2026: REFERRALS under the Gmail (ShopReferral.tsx) */}
+              <AdminShopVerify storeId={shop.id} box={box} />{/* 🔒 Dec 13 2026: VERIFIED SHOP approve / reject (ShopVerify.tsx) */}
               </div>
               <PlansCard rose={rose} web={shop.access || null} />
               {/* ROSE admin only: lifetime website plan, and the "Made with ROSE" footer bar on this customer's website */}
