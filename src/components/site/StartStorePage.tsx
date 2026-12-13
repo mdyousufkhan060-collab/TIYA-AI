@@ -3,6 +3,7 @@ import { LifetimeGift, useLifetimeGift } from '../premium/LifetimeGift';
 import React, { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { OneLineShop } from './OneLineShop'; // 🔒 Dec 13 2026: ROSE · ONE LINE
 import { BuyPlan, lifetimeTerms, RESERVED_SLUGS, loadDemos, slugify, uploadImage, type Demo } from '../workspace/StorePanel';
 import { BUSINESS_EXTRA, SELL_PLANS, STORE_DURATIONS, STORE_PLANS, tk, type StorePlanId } from '../../utils/storePlans';
 import { livePrice, useLiveStorePrices } from '../../utils/liveStorePrices';
@@ -35,7 +36,7 @@ export default function StartStorePage() {
     return {
       name: v('name', 'name'), nameBn: v('nameBn', 'bn'), slug: v('slug', 'slug'), email: '', email2: v('email2', 'e2'),
       whatsapp: v('whatsapp', 'wa').replace(/\D/g, '').slice(0, 11), phone2: v('phone2', 'ph2').replace(/\D/g, '').slice(0, 11),
-      address: v('address', 'addr'), city: v('city', 'city', 'Dhaka'), sample: true,
+      address: v('address', 'addr'), city: v('city', 'city', 'Dhaka'), sample: true, cats: v('cats', 'cats'),
     };
   });
   useEffect(() => {
@@ -173,7 +174,11 @@ export default function StartStorePage() {
         .single();
       if (error || !st) throw new Error(error?.message.includes('duplicate') ? 'This web address is taken. Try another.' : error?.message || 'Could not create the store.');
       const id = (st as { id: string }).id;
-      if (f.sample) {
+      const oneLineCats = String(f.cats || '').split('|').map((c) => c.trim()).filter(Boolean).slice(0, 6);
+      if (oneLineCats.length) {
+        // 🔒 Dec 13 2026: ROSE · ONE LINE gave the shop's own categories → those, no demo products (prices are the owner's)
+        await supabase.from('store_categories').insert(oneLineCats.map((c, i) => ({ store_id: id, name: c, icon: d.categories[i % d.categories.length]?.[1] || '🛍️', sort: i })));
+      } else if (f.sample) {
         const cats = d.categories.map((c, i) => ({ store_id: id, name: c[0], icon: c[1], sort: i }));
         const { data: made } = await supabase.from('store_categories').insert(cats).select('id,name');
         const byName = new Map(((made as Array<{ id: string; name: string }>) || []).map((c) => [c.name, c.id]));
@@ -385,6 +390,7 @@ export default function StartStorePage() {
   const lab = 'block text-[13px] font-bold text-[#6d0f3f]';
   const shopFields = (
     <>
+      <OneLineShop onFill={(r) => setF((x) => ({ ...x, name: r.name || x.name, nameBn: r.name_bn || x.nameBn, slug: '', city: r.district || x.city, address: r.area || x.address, cats: r.categories.join('|') }))} />
       <label className={lab}>Company name (English) *
         <input className={inp} value={f.name} onChange={(e) => set('name', e.target.value)} placeholder="Rahim Fashion" /></label>
       <div className="grid grid-cols-2 gap-2.5">
@@ -494,7 +500,7 @@ export default function StartStorePage() {
         autoGo={fromGoogle}
         onAnother={() => {
           // a brand-new website: nothing carried over from the old one
-          setF((x) => ({ ...x, name: '', nameBn: '', slug: '', whatsapp: '', phone2: '', address: '', email2: '', city: 'Dhaka', sample: true }));
+          setF((x) => ({ ...x, name: '', nameBn: '', slug: '', whatsapp: '', phone2: '', address: '', email2: '', city: 'Dhaka', sample: true, cats: '' }));
           setMsg('');
           setAnother(true);
           window.setTimeout(() => window.scrollTo({ top: 0 }), 0);
