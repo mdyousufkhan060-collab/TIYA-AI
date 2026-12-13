@@ -7,6 +7,8 @@
  * price comes by itself (1 voice = 1.10 Tk, owner Dec 2). OPEN THEIR WEBSITE ADMIN / OPEN THEIR ROSE for support.
  * Search: Gmail, name, phone, order no, support ID, shop link. Server: admin_customers / admin_customer_switch.
  */
+import { ShopReferralLines } from '../workspace/ShopReferral';
+import { AdminShopVerify } from '../workspace/ShopVerify';
 import { PREMIUM_CHANGED } from '../../lib/premiumSwitch';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, Crown, Globe, Loader2, LogIn, Menu, Search, Sparkles, Trash2 } from 'lucide-react';
@@ -438,6 +440,13 @@ const CustomerCard: React.FC<{
             ) : <p className="text-slate-500">No website plan.</p>}
             {c.stores.map((s) => (
               <Line key={s.id} k="SHOP" v={`${s.name} · ${s.domain || s.slug + '.myrosebd.com'} · ${s.suspended ? 'OFF' : s.published ? 'LIVE' : 'DRAFT'}`} />
+            ))}
+            {/* 🔒 Dec 13 2026 (owner): REFERRALS + VERIFIED SHOP under the Gmail, for each of their shops (ShopReferral.tsx, ShopVerify.tsx) */}
+            {c.stores.map((s) => (
+              <div key={'rv' + s.id} className="mt-1.5 space-y-1.5">
+                <ShopReferralLines storeId={s.id} box="bg-slate-800 px-2.5 py-2" />
+                <AdminShopVerify storeId={s.id} box="bg-slate-800 px-2.5 py-2" />
+              </div>
             ))}
             {c.stores.length > 0 && <Line k="WEBSITE ON/OFF" v={webOn ? 'Open for buyers' : 'Closed'} right={<Switch on={webOn} busy={busy === c.id + 'website'} onChange={(v) => void flip(c, 'website', v)} testId="cust-website" />} />}
             <GiveWebsite c={c} onDone={reload} onPreview={setWebPrev} />
