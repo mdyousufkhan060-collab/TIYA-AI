@@ -48,15 +48,25 @@ function onWake(score: number): void {
   }
 }
 
+/** start / stop the "রোজ" listener now, by the rules (also called by App the moment the voice state changes) */
+export function wakeCheckNow(): void {
+  const want = !wakeOff() && (quietOn() || (inRoseDesktop() && pcMediaPlaying() && (micResting() || needsName()))
+    || (inRoseDesktop() && !voiceActive() && !isVoiceMuted())); // 🔒 Dec 13 2026: ROSE's voice is off → wait for "রোজ"
+  if (want && !wakeRunning()) void startWake(onWake);
+  else if (!want && wakeRunning()) stopWake();
+}
+
 export function startRoseWake(): void {
   if (timer !== undefined || typeof window === 'undefined') return;
   window.addEventListener('rose-native-wake', () => markWake());
-  timer = window.setInterval(() => {
-    const want = !wakeOff() && (quietOn() || (inRoseDesktop() && pcMediaPlaying() && (micResting() || needsName()))
-      || (inRoseDesktop() && !voiceActive() && !isVoiceMuted())); // 🔒 Dec 13 2026: ROSE's voice is off → wait for "রোজ"
-    if (want && !wakeRunning()) void startWake(onWake);
-    else if (!want && wakeRunning()) stopWake();
-  }, 1000);
+  timer = window.setInterval(wakeCheckNow, 1000);
+  // 🔒 Dec 13 2026 17:36 (owner: "পাঁচ ছয়বার ডাকার পরে উত্তর দিচ্ছে"): a minimized / bubble ROSE window slows its own
+  // 1 s timer to about once a minute, so after a job the listener started very late. A small worker ticks every second
+  // even then (workers are not slowed), so "রোজ" is listened for at once.
+  try {
+    const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000)'], { type: 'application/javascript' })));
+    w.onmessage = () => wakeCheckNow();
+  } catch { /* the page timer above still works */ }
 }
 
 /** Dec 9 2026: QUIET MODE starts the "রোজ" listener at once (a minimized window slows the 1 s check) */

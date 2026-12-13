@@ -125,7 +125,7 @@ import { getSpeechRecognitionLang } from './utils/transcriptBuffer';
 import { PcControlPage } from './components/desktop/PcControl';
 import { DesktopAllow } from './components/desktop/DesktopAllow';
 import { startBubbleBridge, setMicRest, micResting, pcMediaPause } from './lib/pcBubble';
-import { startRoseWake, listenForName, setVoiceStateGetter } from './lib/roseWakeBridge';
+import { startRoseWake, listenForName, setVoiceStateGetter, wakeCheckNow } from './lib/roseWakeBridge';
 import { startBubbleOnMinimize } from './lib/pcBubbleAuto';
 import { isQuietOrder, quietOn, setQuiet } from './lib/quietMode';
 import { correctLast, isCorrection, loadHabits, noteHabit } from './lib/habits';
@@ -888,6 +888,7 @@ export default function App() {
   // call ends, the Android app brings ROSE back and sends 'rose-call-ended': ROSE listens again.
   const voiceStateNowRef = useRef(voiceState);
   voiceStateNowRef.current = voiceState;
+  useEffect(() => { wakeCheckNow(); }, [voiceState]); // 🔒 Dec 13 2026: voice ended → listen for "রোজ" at once (roseWakeBridge)
   // 🔒 Dec 10 2026 16:29 (owner: "মিরা আইসা সরে যায়, রোজ কথা বলে — প্রত্যেকের কথা আলাদা, রোজ কোনো কথা বলবে না"): when an
   // agent is called (or ROSE is called back) during a LIVE voice talk, the talk restarts by itself after ROSE's short line,
   // now with the agent's own voice and persona (useTiyaLiveVoice → voiceNow, clientApi → agentPersona), until he calls ROSE
@@ -2866,9 +2867,15 @@ export default function App() {
   useEffect(() => {
     const mq = window.matchMedia?.('(min-width: 1100px)');
     if (!mq) return;
-    const on = () => setIsWide(mq.matches);
+    // 🔒 Dec 13 2026 17:36 (owner: after "রোজ" brought the PC window back it showed the PHONE page; only a refresh brought
+    // the office back): a minimized window is tiny for a moment, and the restore did not always tell the page. Now a
+    // hidden / minimized window never switches to the phone page, and the size is checked again on every return.
+    const on = () => { if (document.visibilityState === 'hidden' || window.innerWidth < 200) return; setIsWide(mq.matches); };
     mq.addEventListener?.('change', on);
-    return () => mq.removeEventListener?.('change', on);
+    window.addEventListener('resize', on);
+    window.addEventListener('focus', on);
+    document.addEventListener('visibilitychange', on);
+    return () => { mq.removeEventListener?.('change', on); window.removeEventListener('resize', on); window.removeEventListener('focus', on); document.removeEventListener('visibilitychange', on); };
   }, []);
   // Dec 2 2026 11:21 (owner): after a refresh the PC page you were on comes back (admin page too)
   const [desktopTab, setDesktopTab] = useState<DesktopTab>(() => {
