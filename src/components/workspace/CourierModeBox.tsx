@@ -33,11 +33,11 @@ export const CourierModeBox: React.FC<{ storeId: string }> = ({ storeId }) => {
       <p className="text-[11px] font-extrabold tracking-wider text-pink-300">🚚 ARIN · WHICH COURIER <span className="text-pink-300/70">(PREMIUM)</span></p>
       <button type="button" onClick={() => void save('ask')} className="flex w-full items-start gap-2 text-left">
         <span className={dot(mode === 'ask')} />
-        <span className="text-[12.5px] leading-snug"><b>Ask me every time</b><span className="block text-slate-400">ARIN জিজ্ঞেস করবে কোন কুরিয়ারে দেবে (ভাগ করেও বলতে পারবেন)</span></span>
+        <span className="text-[12.5px] leading-snug text-white"><b>Ask me every time</b><span className="block text-slate-400">ARIN জিজ্ঞেস করবে কোন কুরিয়ারে দেবে (ভাগ করেও বলতে পারবেন)</span></span>
       </button>
       <button type="button" onClick={() => void save('always')} className="flex w-full items-start gap-2 text-left">
         <span className={dot(mode === 'always')} />
-        <span className="text-[12.5px] leading-snug"><b>Always send to {NAMES[def] || 'the default courier'}</b>{def ? ' (default)' : ''}<span className="block text-slate-400">ARIN আর জিজ্ঞেস করবে না, WhatsApp-এ নিশ্চিত হলেই সরাসরি পাঠাবে</span></span>
+        <span className="text-[12.5px] leading-snug text-white"><b>Always send to {NAMES[def] || 'the default courier'}</b>{def ? ' (default)' : ''}<span className="block text-slate-400">ARIN আর জিজ্ঞেস করবে না, WhatsApp-এ নিশ্চিত হলেই সরাসরি পাঠাবে</span></span>
       </button>
       {prem === false && <p className="text-[11px] text-amber-300">ROSE premium ছাড়া ARIN নিজে কাজ করে না — তখন Orders › 🚚 COURIER ▾ থেকে নিজে পাঠান।</p>}
       {msg && <p className="text-[11px] text-teal-300">{msg}</p>}
