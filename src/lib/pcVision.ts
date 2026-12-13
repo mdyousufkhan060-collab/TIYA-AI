@@ -8,6 +8,7 @@ import { pcStep } from './pcAgent';
 import { loadSettings } from '../utils/storage';
 import { agentModels } from './agentSkills'; // Dec 7 2026 (owner OK): Gemini 3.5 Flash (computer use) first
 import { quickGemini } from './geminiQuick';
+import { supabase } from './supabase'; // Dec 13 2026: ROSE's server look when his own key can't
 
 export async function clickByLooking(what: string, double = false): Promise<{ ok: boolean; text: string }> {
   // 🔒 Dec 10 2026 (owner: "পিসি আরো শক্তিশালী… খরচ কমাও"; free = premium): WORDS FIRST, FREE — when the thing has a
@@ -96,14 +97,22 @@ let lastPicErr = '';
 async function askPicture(img: string, ask: string, maxTokens: number): Promise<string> {
   const key = String(loadSettings()?.apiKey || '').split(',')[0].trim();
   lastPicErr = key ? '' : 'নিজের Gemini key নেই';
-  if (!key) return '';
-  for (const model of (await agentModels(key)).slice(0, 3)) {
-    try {
-      const t = await quickGemini(key, model, { contents: [{ role: 'user', parts: [{ inlineData: { mimeType: 'image/jpeg', data: img } }, { text: ask }] }], generationConfig: { temperature: 0 } }, maxTokens);
-      if (t) return t;
-      lastPicErr = `${model}: খালি উত্তর`;
-    } catch (e) { lastPicErr = `${model}: ${String((e as Error)?.message || e).slice(0, 120)}`; }
+  if (key) {
+    for (const model of (await agentModels(key)).slice(0, 3)) {
+      try {
+        const t = await quickGemini(key, model, { contents: [{ role: 'user', parts: [{ inlineData: { mimeType: 'image/jpeg', data: img } }, { text: ask }] }], generationConfig: { temperature: 0 } }, maxTokens);
+        if (t) return t;
+        lastPicErr = `${model}: খালি উত্তর`;
+      } catch (e) { lastPicErr = `${model}: ${String((e as Error)?.message || e).slice(0, 120)}`; }
+    }
   }
+  // 🔒 Dec 13 2026 (owner PC test: his free key hit today's limit → "স্ক্রিন পড়া গেল না (429)"): his own key first, then
+  // ROSE's server (rose-vision, the admin's keys) for ROSE Premium users — the screen is never left unread
+  try {
+    const { data } = await supabase.functions.invoke('rose-vision', { body: { frames: [img], prompt: ask } });
+    if (data?.ok && data?.text) return String(data.text);
+    if (data?.message && !key) lastPicErr = String(data.message);
+  } catch { /* keep the key's error */ }
   return '';
 }
 
@@ -156,7 +165,6 @@ export async function mouseByLooking(kind: 'right' | 'hover' | 'drag', what: str
 
 /** READ the screen (or one part of it, zoomed in) and answer a question about it — small text, numbers, a picture */
 export async function readByLooking(question: string, part = ''): Promise<{ ok: boolean; text: string }> {
-  if (!String(loadSettings()?.apiKey || '').trim()) return { ok: false, text: 'স্ক্রিন পড়তে নিজের Gemini key লাগে (Settings › CONNECTIONS)।' };
   let payload: Record<string, unknown> = { w: 1400 };
   if (part) {
     const c = await locate(part);
