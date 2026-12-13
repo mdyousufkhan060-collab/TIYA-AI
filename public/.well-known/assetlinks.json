@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.myrosebd.rose",
+      "sha256_cert_fingerprints": ["00:96:A8:31:18:B8:B4:80:07:2D:E5:FA:C0:1E:BA:AA:5F:94:AE:21:F2:0D:54:86:81:1C:4E:CA:5B:9C:C5:7A"]
+    }
+  }
+]
