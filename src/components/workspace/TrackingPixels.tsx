@@ -8,6 +8,7 @@
  *  - Tokens / secrets go once to the server (store_tracking_save) and are NEVER shown again — only "saved ✓". The Meta
  *    token is then checked against the Pixel on Meta (store-track › verify). Orders are sent by store-track.
  */
+import { RealSalesBox } from './RealSalesBox';
 import React, { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -145,6 +146,7 @@ export const TrackingPixels: React.FC<{ storeId: string; pixels: Record<string, 
                 </label>
               );
             })}
+            {p.id === 'meta' && <RealSalesBox storeId={storeId} />}{/* 🔒 Dec 13 2026 (owner OK): REAL SALES → META */}
           </div>
         );
       })}

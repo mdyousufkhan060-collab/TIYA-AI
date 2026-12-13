@@ -24,6 +24,7 @@ import { plansGuideFile } from './roseFiles/plansGuide';
 import { AUTO_PILOT } from './roseFiles/autoPilot';
 import { STORE_BUILDER } from './roseFiles/storeBuilder';
 import { ORDER_SHIELD } from './roseFiles/orderShield';
+import { FAKE_ORDERS_META } from './roseFiles/fakeOrdersMeta';
 import { premiumFile } from './roseFiles/premiumPlan';
 import { refreshLivePrices } from './roseFiles/livePrices';
 import { roseShopsFile } from './roseFiles/roseShops';
@@ -134,6 +135,7 @@ export function getRoseGuideParts(mode: string | null | undefined, isAdmin: bool
     all || WANTS_STORE.test(t) || /দেখাও|ঘুরিয়ে|ঘুরাই|স্ক্রল|scroll|নিচে যাও|ঢোকো|tour/i.test(t) ? SITE_TOUR : '',
     all || WANTS_STORE.test(t) || /দেখাও|ঘুরিয়ে|ডিজাইন|design/i.test(t) ? roseShopsFile(false) : '',
     all || WANTS_STORE.test(t) || mode === 'business' || /ফেক|fake|ব্লক|block|shield|শিল্ড|ডুপ্লিকেট|duplicate|otp|ওটিপি/i.test(t) ? ORDER_SHIELD : '',
+    /ফেক|fake|এক্সক্লুড|exclude|বাদ.?তালিকা|conversion|কনভার্শন|পিক্সেল|pixel|অ্যাডস? ম্যানেজার|ads manager|রিটার্ন কাস্টমার|confirmedpurchase|real sales/i.test(t) ? FAKE_ORDERS_META : '', // 🔒 Dec 13 2026
     all || WANTS_NEW.test(t) ? WHATS_NEW_USER : '',
     // Dec 6 2026 (owner): Facebook page setup — Business only (others get the one-line answer inside the file's first line)
     FB_PAGE_ASK.test(t) ? (mode === 'business' ? FB_PAGE_SETUP : 'FACEBOOK PAGE SETUP is a BUSINESS plan feature: say so in one line and how to take Business.') : '',
@@ -182,6 +184,7 @@ export function guideByTopic(topic: string, mode: string | null | undefined, isA
     case 'ready_shops': return roseShopsFile(isAdmin);
     case 'site_tour': return SITE_TOUR;
     case 'order_shield': return ORDER_SHIELD;
+    case 'fake_orders_meta': return FAKE_ORDERS_META;
     case 'customer_address': return CUSTOMER_ADDRESS;
     case 'team_access': return TEAM_ACCESS;
     case 'connect_sites': return CONNECT_SITES;

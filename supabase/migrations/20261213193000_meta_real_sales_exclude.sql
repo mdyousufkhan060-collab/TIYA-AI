@@ -1,0 +1,2 @@
+-- Dec 13 2026 (applied live via MCP): store_real_sales (+RLS owner/marketing/admin), store_real_sales_stats, _bd_phone,
+-- store_exclude_list (owner/manager via _shield_staff), cron real-sales-run every 10 min → function real-sales.

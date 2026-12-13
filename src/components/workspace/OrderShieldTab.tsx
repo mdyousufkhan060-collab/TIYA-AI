@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { ExcludeListBar } from './ExcludeListBar';
 import { Loader2, ShieldCheck, Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { ChevronDown } from 'lucide-react';
@@ -337,6 +338,8 @@ export const OrderShieldTab: React.FC<{ store: { id: string; name: string } }> =
           {blocks.length === 0 && <p className="py-2 text-[12px] text-slate-400">No one is blocked.</p>}
         </div>
       </Bar>
+      {/* 🔒 Dec 13 2026 (owner OK): 08 FACEBOOK EXCLUDE LIST (ExcludeListBar.tsx) */}
+      <ExcludeListBar storeId={store.id} storeName={store.name} open={openBar === 'exclude'} toggle={tg('exclude')} />
       </div>
     </div>
   );
