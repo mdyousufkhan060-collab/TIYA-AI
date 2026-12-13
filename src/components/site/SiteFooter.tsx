@@ -83,6 +83,8 @@ export const SiteFooter: React.FC = () => {
             </Col>
             <Col title="CONTACT" className="col-span-2 md:col-span-1">
               <p className="font-bold text-white">{ROSE_CONTACT.legalName}</p>
+              {/* 🔒 Dec 13 2026 (owner OK, mockup myrosebd_registered_business_footer_mockup): registered-business trust line (no licence number) */}
+              <p className="!mt-1.5 flex items-start gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1.5 text-[12px] leading-snug text-emerald-300" data-testid="registered-business"><span className="font-extrabold">✓</span><span><b>Registered business · নিবন্ধিত প্রতিষ্ঠান</b><br />Trade licence · Dhaka South City Corporation</span></p>
               <p>📍 {ROSE_CONTACT.address}, Bangladesh</p>
               {ROSE_CONTACT.phones.map((n) => <a key={n} className={link} href={`https://wa.me/${bdIntl(n)}`} target="_blank" rel="noreferrer">📞 {n} · WhatsApp</a>)}
               <a className={link} href="mailto:info@myrosebd.com">✉ info@myrosebd.com</a>
