@@ -3,7 +3,10 @@
     "hnd1"
   ],
   "rewrites": [
-    { "source": "/i/:t", "destination": "/api/invoice?t=:t" },
+    {
+      "source": "/i/:t",
+      "destination": "/api/invoice?t=:t"
+    },
     {
       "source": "/beta",
       "has": [
@@ -213,6 +216,23 @@
     }
   ],
   "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'self' https://myrosebd.com https://*.myrosebd.com tauri://localhost https://tauri.localhost http://tauri.localhost"
+        }
+      ]
+    },
     {
       "source": "/(.*)",
       "has": [

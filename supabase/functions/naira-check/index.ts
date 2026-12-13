@@ -108,6 +108,10 @@ Deno.serve(async (req) => {
   if (!ks.length) return json({ ok: false, message: "no AI key" }, 500);
 
   if (b.all === true) {
+    // 🔒 Dec 13 2026 (safety check): the every-shop run only from the daily schedule (key in cron_keys) — nobody else can
+    // make it run again and again and use up the AI quota
+    const { data: ck } = await db.from("cron_keys").select("value").eq("name", "jobs").maybeSingle();
+    if (!ck?.value || req.headers.get("x-cron-key") !== ck.value) return json({ ok: false, message: "not allowed" }, 401);
     const days = Math.min(30, Math.max(1, Number(b.days) || 1));
     let q = db.from("stores").select("id,slug,name,owner_id,address,city,whatsapp,phone,email,delivery_inside,delivery_outside,pay_numbers,policies,note").eq("published", true);
     if (b.only) q = q.eq("slug", String(b.only));
