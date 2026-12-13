@@ -12,8 +12,11 @@ import { isProfilePremium } from '../components/settings/PremiumPage';
 
 export type PremiumUse = { on: boolean; voice: boolean; text: boolean };
 
-export function premiumUse(profile: UserProfile | null, isAdmin: boolean): PremiumUse {
+export function premiumUse(profile: UserProfile | null, isAdmin: boolean, sharedByShop = false): PremiumUse {
   const p = (profile || {}) as UserProfile & { ai_gemini?: boolean | null; ai_groq?: boolean | null; ai_paused?: boolean | null };
+  // Dec 13 2026 (owner OK): a shop's MANAGER / FULL ACCESS with SHARE ROSE PREMIUM on runs on the owner's Premium
+  // (the server checks it again in premium_consume, so this only picks the road; rpc my_shared_premium)
+  if (sharedByShop && !isAdmin && p.ai_paused !== true && !isProfilePremium(profile)) return { on: true, voice: true, text: true };
   // LOCKED (owner, Dec 1 9:05 PM): the admin's GEMINI / GROQ switch ON for a Gmail = that Gmail uses the ROSE server,
   // even without a bought Premium (premium_consume allows it too). Every Gmail starts OFF.
   const switchedOn = !isAdmin && (p.ai_gemini === true || p.ai_groq === true);

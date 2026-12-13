@@ -47,6 +47,7 @@ import { premiumBenefitsFile } from './roseFiles/premiumBenefits';
 import { CUSTOMER_ADDRESS } from './roseFiles/customerAddress';
 import { VOICE_MESSAGES } from './roseFiles/voiceMessages';
 import { TEAM_ACCESS } from './roseFiles/teamAccess';
+import { FULL_ACCESS_PREMIUM } from './roseFiles/fullAccessPremium';
 import { STUDY_FILES } from './roseFiles/study';
 import { META_ADS } from './roseFiles/metaAds';
 import { META_CONNECT } from './roseFiles/metaConnect';
@@ -105,6 +106,7 @@ export function allFiles(): F[] {
     f('customer-address', 'How to address customers (স্যার/ম্যাডাম)', CUSTOMER_ADDRESS),
     f('voice-messages', 'Voice messages on Messenger and WhatsApp', VOICE_MESSAGES),
     f('team-access', 'Website staff and team access', TEAM_ACCESS),
+    f('full-access-premium', 'Shop FULL ACCESS staff and shared ROSE Premium', FULL_ACCESS_PREMIUM),
     f('meta-ads', 'Facebook & Instagram video ads: full guide and fixes', META_ADS),
     f('pc-work', 'ROSE on the PC: the 5 PC bars and what ROSE can do', PC_WORK),
     f('fake-orders-meta', 'Fake orders and Facebook ads: REAL SALES to Meta (ConfirmedPurchase) and the FACEBOOK EXCLUDE LIST of return / fake buyers — where, what it does, steps in Ads Manager', FAKE_ORDERS_META),

@@ -734,7 +734,15 @@ export default function App() {
   const ownGeminiVoice = Boolean(settings.apiKey.trim()) && settings.connectionStatus !== 'error';
   // LOCKED (owner, Nov 29 12:05 PM): Premium (allowed by the Gmail's switches) goes first; the phone's own free key is
   // used only when Premium is off for this Gmail (premiumSwitch.ts)
-  const premium = premiumUse(profile, isAdmin);
+  // Dec 13 2026 (owner OK): shop staff whose owner shares ROSE Premium (StaffExtras.tsx, rpc my_shared_premium)
+  const [shopPremium, setShopPremium] = useState(false);
+  useEffect(() => {
+    if (!session?.user?.id) { setShopPremium(false); return; }
+    let gone = false;
+    void supabase.rpc('my_shared_premium').then(({ data }) => { if (!gone) setShopPremium(data === true); });
+    return () => { gone = true; };
+  }, [session?.user?.id]);
+  const premium = premiumUse(profile, isAdmin, shopPremium);
   // LOCKED (owner, Dec 1 2026 10:32 AM: "তাজুমার্ট বিডি দিয়ে লগইন করলাম, ROSE-এর হোম পেজে নিয়ে গেল"): a Gmail that has
   // a website but no ROSE plan opens straight in the website admin, once per visit (OPEN ROSE still takes it to ROSE)
   useEffect(() => {

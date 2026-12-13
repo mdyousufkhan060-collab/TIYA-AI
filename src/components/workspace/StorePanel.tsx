@@ -34,6 +34,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronRight, ExternalLink, Loader2, Menu, Moon, Plus, Sun, Trash2, X } from 'lucide-react';
 import { ShopPlanPage } from '../premium/MyPlans';
 import { supabase } from '../../lib/supabase';
+import { OwnerLockRow, StaffPremiumSwitch, roleLabel } from './StaffExtras'; // Dec 13 2026: FULL ACCESS + SHARE ROSE PREMIUM
 import { CourierTabs } from './CourierTabs';
 import { CourierModeBox } from './CourierModeBox'; // 🔒 Dec 13 2026: ARIN · WHICH COURIER
 import { loadSettings } from '../../utils/storage';
@@ -382,6 +383,8 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
     manager: ['orders', 'ordersWrite', 'chat', 'autopilot', 'products', 'categories', 'design', 'marketing', 'reviews', 'coupons', 'customers'],
     moderator: ['orders', 'products', 'reviews', 'customers'],
     support: ['orders', 'productsView', 'chat', 'customers'],
+    // Dec 13 2026 (owner OK): FULL ACCESS (1 per shop) = all the owner's bars except STAFF (and plan / delete, which have no bar)
+    full: ['orders', 'ordersWrite', 'chat', 'autopilot', 'products', 'categories', 'design', 'marketing', 'reviews', 'coupons', 'customers', 'money', 'domain'],
   };
   const areasOf = (r: string, money: boolean) => [...(ROLE_AREAS[r] || []), ...(r === 'manager' && money ? ['money'] : [])];
   const myMoneyOn = previewRole ? Boolean(staffSel?.money_access) : Boolean(myMoney[store.id]);
@@ -412,7 +415,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
             [r === 'owner', 'payments', 'PAYMENTS', '💳', '#4f46e5', ''],
             [c('money'), 'reports', 'REPORTS', '📑', '#64748b', 'MONTH'],
             [c('design'), 'design', 'HOMEPAGE, BANNERS & DESIGN', '🎨', '#db2777', 'BANNERS'],
-            [c('owner'), 'domain', 'DOMAIN', '🌐', '#0891b2', store.custom_domain ? (store.domain_ready ? 'LIVE' : 'WAITING') : 'LINK'],
+            [c('domain'), 'domain', 'DOMAIN', '🌐', '#0891b2', store.custom_domain ? (store.domain_ready ? 'LIVE' : 'WAITING') : 'LINK'],
             [c('marketing'), 'seo', 'SEO', '🔍', '#16a34a', 'GOOGLE'],
             // 🔒 Dec 9 2026 (owner OK, landing_demo3): one-product / few-products sales pages for ads (LandingPagesPanel.tsx)
             [c('design'), 'landing', 'LANDING PAGES', '🚀', '#c026d3', 'ADS'],
@@ -533,7 +536,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[12.5px] font-bold text-slate-100">{s2.email}</span>
                   <span className="block text-[10.5px] font-bold tracking-wider">
-                    <span className="text-teal-300">{s2.role.toUpperCase()}</span>
+                    <span className="text-teal-300">{roleLabel(s2.role)}</span>
                     {s2.suspended && <span className="text-rose-300"> · SUSPENDED</span>}
                     {s2.role === 'manager' && s2.money_access && !s2.suspended && <span className="text-amber-300"> · MONEY</span>}
                   </span>
@@ -542,8 +545,8 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
               </button>
             ))}
             <p className="px-1 pt-3 text-[11px] font-bold tracking-wider text-teal-300">ROLES · WHAT EACH ONE CAN OPEN</p>
-            {([['manager', '🧑‍💼', '#38bdf8'], ['moderator', '🛡️', '#a78bfa'], ['support', '🎧', '#34d399']] as Array<[string, string, string]>).map(([rk, ic, col], i) => (
-              <DemoBar key={rk} n={i + 1} icon={ic} color={col} title={rk.toUpperCase()} value={`${barsFor(rk).length} BARS`} onClick={() => setStaffSel({ email: rk.toUpperCase(), role: rk, suspended: false, money_access: false, isRole: true })} testId={`role-${rk}`} />
+            {([['manager', '🧑‍💼', '#38bdf8'], ['moderator', '🛡️', '#a78bfa'], ['support', '🎧', '#34d399'], ['full', '🔑', '#f472b6']] as Array<[string, string, string]>).map(([rk, ic, col], i) => (
+              <DemoBar key={rk} n={i + 1} icon={ic} color={col} title={roleLabel(rk)} value={`${barsFor(rk).length} BARS`} onClick={() => setStaffSel({ email: rk.toUpperCase(), role: rk, suspended: false, money_access: false, isRole: true })} testId={`role-${rk}`} />
             ))}
           </div>
         )}
@@ -586,6 +589,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
                 </button>
               </div>
             )}
+            {!staffSel.isRole && <StaffPremiumSwitch storeId={store.id} email={staffSel.email} role={staffSel.role} owner />}
             {msg && <p className="px-1 text-[12px] text-teal-200">{msg}</p>}
             {staffSel.suspended && (
               <div className="rounded-xl border border-rose-500/40 bg-rose-950/40 p-2.5 text-[11.5px] text-rose-200">
@@ -2970,6 +2974,7 @@ const ROLES: Array<[string, string]> = [
   ['manager', 'Manager · runs the shop: orders, products, design, chat'],
   ['moderator', 'Moderator · adds and edits products, checks reviews'],
   ['support', 'Support · chats with customers, sees order status'],
+  ['full', 'Full access · everything except staff and plan (only 1 person)'],
 ];
 type StaffRow = { email: string; role: string; suspended: boolean; money_access: boolean; isRole?: boolean; added_at?: string; name?: string; pic?: string; joined?: boolean; staff_name?: string | null; phone?: string | null };
 const StaffFace: React.FC<{ s: StaffRow; size?: number }> = ({ s, size = 36 }) =>
@@ -3027,6 +3032,7 @@ const StaffTab: React.FC<{ store: Store; limit: number; barsOf?: (role: string, 
     <div className="space-y-2">
       <div className={box + ' space-y-2'}>
         <p className="text-[11px] font-bold tracking-wider text-teal-300">STAFF · {list.length} / {limit}</p>
+        <OwnerLockRow ownerId={store.owner_id || ""} />
         {list.length === 0 && <p className="text-[12px] text-slate-400">No staff yet.</p>}
         {list.map((s) => (
           <div key={s.email} className={'space-y-2 rounded-lg p-2 ' + (s.suspended ? 'bg-rose-950/40' : 'bg-black/30')}>
@@ -3036,7 +3042,7 @@ const StaffTab: React.FC<{ store: Store; limit: number; barsOf?: (role: string, 
                 <p className="truncate text-[12.5px] font-bold text-white">{s.staff_name || s.email}</p>
                 {s.staff_name && <p className="truncate text-[10.5px] text-slate-400">{s.email}</p>}
                 <p className="text-[10.5px] font-bold tracking-wider">
-                  <span className="text-teal-300">{s.role.toUpperCase()}</span>
+                  <span className="text-teal-300">{roleLabel(s.role)}</span>
                   <span className={s.suspended ? 'text-rose-300' : 'text-emerald-300'}> · {s.suspended ? 'SUSPENDED' : 'ACTIVE'}</span>
                   {!s.joined && <span className="text-slate-500"> · NOT SIGNED IN YET</span>}
                 </p>
@@ -3085,6 +3091,7 @@ const StaffTab: React.FC<{ store: Store; limit: number; barsOf?: (role: string, 
                 MONEY ACCESS · reports, expenses, payment SMS
               </label>
             )}
+            <StaffPremiumSwitch storeId={store.id} email={s.email} role={s.role} owner />
             <div className="grid grid-cols-2 gap-1.5">
               <button type="button" disabled={busy === s.email} onClick={() => void change(s.email, { p_suspended: !s.suspended })} className={btn + ' h-8'} style={{ background: s.suspended ? '#0d9488' : '#d97706' }}>{s.suspended ? '▶ RESUME' : '⏸ SUSPEND'}</button>
               <button type="button" onClick={() => void remove(s.email)} className={btn + ' h-8'} style={{ background: '#e11d48' }}>✕ REMOVE</button>

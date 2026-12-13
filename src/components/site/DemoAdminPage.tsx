@@ -146,7 +146,7 @@ export default function DemoAdminPage() {
           businesses: [{ id: 'demo-biz', owner_id: 'demo-owner', name: d.name }],
           business_messages: DEMO_INBOX.map(([channel, customer_name, body, mins, fresh], i) => ({ id: `bm-${i}`, business_id: 'demo-biz', direction: 'in', channel, customer_name, body, status: fresh ? 'new' : 'seen', created_at: new Date(Date.now() - mins * 60e3).toISOString() })) },
         {
-          is_admin: false, my_staff_stores: [], store_staff_list: [], courier_status: () => demoCouriers.map((c) => ({ courier: c.courier, connected_at: c.connected_at })),
+          is_admin: false, my_staff_stores: [], store_staff_list: [], store_staff_premium_list: [], set_staff_premium: null, my_shared_premium: false, courier_status: () => demoCouriers.map((c) => ({ courier: c.courier, connected_at: c.connected_at })),
           // Dec 8 2026: courier tabs in the demo — Steadfast shown connected + default; saving works in memory only
           courier_status2: () => demoCouriers.map((c) => ({ ...c })),
           // Dec 8 2026 (owner): demo shows sample saved keys (masked, 👁 to see) — sample values only, never real keys

@@ -36,6 +36,7 @@ import { premiumBenefitsFile } from './roseFiles/premiumBenefits';
 import { CUSTOMER_ADDRESS } from './roseFiles/customerAddress';
 import { VOICE_MESSAGES } from './roseFiles/voiceMessages';
 import { TEAM_ACCESS } from './roseFiles/teamAccess';
+import { FULL_ACCESS_PREMIUM } from './roseFiles/fullAccessPremium';
 import { ROSE_MAPS } from './roseFiles/roseMaps';
 import { FB_PAGE_SETUP } from './roseFiles/fbPageSetup'; // Dec 6 2026: Facebook page setup (Business + admin, LOCKED)
 import { META_ADS } from './roseFiles/metaAds'; // Dec 6 2026 (owner): ads guide straight in the prompt (the KB sync had missed it)
@@ -127,6 +128,7 @@ export function getRoseGuideParts(mode: string | null | undefined, isAdmin: bool
     all || /premium|প্রিমিয়াম|প্রিমিয়াম|প্রিমিয়ার|সুবিধা|লাভ|বাড়তি|অতিরিক্ত|নিলাম|কিনলাম/i.test(t) ? premiumBenefitsFile() : '',
     all || mode === 'business' || /কাস্টমার|customer|ক্রেতা|স্যার|ম্যাডাম/i.test(t) ? CUSTOMER_ADDRESS : '',
     all || /staff|স্টাফ|টিম|team|ম্যানেজার|manager|সাপোর্ট|support|moderator|মডারেটর|অ্যাক্সেস|access|কয়জন|কতজন/i.test(t) ? TEAM_ACCESS : '',
+    all || /full access|ফুল অ্যাক্সেস|ফুল এক্সেস|staff|স্টাফ|কর্মী|ম্যানেজার|manager|premium|প্রিমিয়াম/i.test(t) ? FULL_ACCESS_PREMIUM : '',
     all || /ভয়েস মেসেজ|ভয়েজ মেসেজ|voice message|voice note|অডিও|audio|মেসেঞ্জার|messenger|হোয়াটসঅ্যাপ|whatsapp/i.test(t) ? VOICE_MESSAGES : '',
     all || mode === 'business' || /pixel|পিক্সেল|analytics|অ্যানালিটিক্স|wordpress|ওয়ার্ডপ্রেস|shopify|wix|নিজের ওয়েবসাইট|অন্য ওয়েবসাইট|connect|কানেক্ট|যুক্ত/i.test(t) ? CONNECT_SITES : '',
     all || WANTS_STORE.test(t) || mode === 'business' ? STORE_BUILDER : '',
