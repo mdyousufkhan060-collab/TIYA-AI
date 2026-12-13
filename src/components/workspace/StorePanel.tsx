@@ -1,3 +1,4 @@
+import { VerifiedTick } from '../site/VerifiedTick'; // 🔒 Dec 13 2026: verified badge in the admin header
 import { fixProductPhoto, zayanNote, type FixedPhoto } from '../../lib/productPhoto'; // 🔒 Dec 13 2026: ZAYAN photo fix
 import { ShopPlaces, type Places } from './ShopPlaces'; // Dec 8 2026 (owner OK): owner name, showrooms, online shop
 import { GoogleReportBox } from './GoogleReportBox'; // 🔒 Dec 9 2026: SEO › GOOGLE REPORT
@@ -2147,9 +2148,10 @@ const AdminFrame: React.FC<{
           onClick={inRoseApp ? () => window.dispatchEvent(new Event('rose-admin-exit')) : openRose}
           className="flex shrink-0 items-center gap-2 pr-1.5 text-left"
         >
-          <RoseLogo size={36} className="text-white" />
+          <RoseLogo size={32} className="text-white" />
           <span className="leading-none">
-            <span className="block text-[13px] font-extrabold tracking-wide text-white">MYROSEBD<span className="text-emerald-400">.COM</span></span>
+            {/* 🔒 Dec 13 2026 15:04 (owner): blue→ROSE-red verified badge after MYROSEBD.COM in every shop admin; text a little smaller */}
+            <span className="flex items-center text-[12px] font-extrabold tracking-wide text-white">MYROSEBD<span className="text-emerald-400">.COM</span><VerifiedTick size={13} /></span>
             <span className="mt-0.5 block text-[10.5px] font-bold tracking-[0.25em] text-pink-400">{inRoseApp ? '‹ ROSE' : 'ROSE'}</span>
           </span>
         </button>

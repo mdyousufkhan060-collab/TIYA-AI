@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { VerifiedTick } from '../site/VerifiedTick'; // 🔒 Dec 13 2026: verified badge after MYROSEBD.COM
 import { Copy, Globe, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { ROSE_CONTACT as C, bdIntl } from '../../utils/roseContact';
 import { supabase } from '../../lib/supabase';
@@ -15,7 +16,7 @@ export const AdminBrandCard: React.FC<{ onOpen: () => void }> = ({ onOpen }) => 
     <img src="/team/devs-square.jpg" alt="ROSE developers" className="h-14 w-14 shrink-0 rounded-full border-2 border-teal-400 object-cover object-top" />
     <span className="min-w-0 flex-1">
       <span className="block text-[11px] font-bold tracking-[0.18em] text-teal-300">ADMIN · ROSE</span>
-      <span className="block text-[20px] font-extrabold tracking-wide text-white">MYROSEBD.COM</span>
+      <span className="flex items-center text-[20px] font-extrabold tracking-wide text-white">MYROSEBD.COM<VerifiedTick size={18} /></span>
       <span className="block truncate text-[11.5px] text-slate-300">{C.admin} · {C.phones.join(' · ')}</span>
     </span>
     <span className="shrink-0 border border-teal-400/60 px-2 py-1 text-[10px] font-bold tracking-wider text-teal-200">OPEN ›</span>
@@ -129,7 +130,7 @@ export const RoseSupportCard: React.FC<{ onOpen: () => void; open?: boolean }> =
     <img src="/team/devs-square.jpg" alt="ROSE developers" className="h-12 w-12 shrink-0 rounded-full border-2 border-teal-400 object-cover object-top" />
     <span className="min-w-0 flex-1">
       <span className="block text-[10.5px] font-bold tracking-[0.16em] text-teal-700 dark:text-teal-300">ROSE SUPPORT</span>
-      <span className="block text-[16px] font-extrabold text-slate-900 dark:text-white">MYROSEBD.COM</span>
+      <span className="flex items-center text-[16px] font-extrabold text-slate-900 dark:text-white">MYROSEBD.COM<VerifiedTick size={15} /></span>
       <span className="block text-[11px] text-slate-500 dark:text-slate-300">Help · call or WhatsApp ROSE · plans</span>
     </span>
     <span className="text-[10px] font-bold text-teal-700 dark:text-teal-200">{open ? 'CLOSE ×' : 'OPEN ›'}</span>
