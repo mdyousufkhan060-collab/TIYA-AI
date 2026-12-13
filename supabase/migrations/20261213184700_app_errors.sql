@@ -1,0 +1,2 @@
+-- Dec 13 2026: app_errors table (admin read only), log_app_error RPC (anon/auth, masked, dedupe 6 h, 300 new kinds/hour),
+-- problem_app_errors() merged into problem_report_data() (service role only). Applied live via MCP.

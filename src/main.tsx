@@ -3,10 +3,12 @@ import { lazy, Suspense } from 'react';
 import App from './App.tsx';
 import { installClientApi } from './lib/clientApi';
 import { installLastBar } from './lib/lastBar';
+import { startErrorCatch } from './lib/errorCatch';
 import './index.css';
 
 // AI calls run on the device (works on Vercel and in the Android app)
 installClientApi();
+startErrorCatch(); // 🔒 Dec 13 2026: app errors are noted by themselves for the nightly problem report (lib/errorCatch.ts)
 
 const Landing = lazy(() => import('./components/site/Landing'));
 const DevelopersPage = lazy(() => import('./components/site/DevelopersPage'));
