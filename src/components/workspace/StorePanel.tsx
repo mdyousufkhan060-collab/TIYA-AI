@@ -1,3 +1,4 @@
+import { fixProductPhoto, zayanNote, type FixedPhoto } from '../../lib/productPhoto'; // 🔒 Dec 13 2026: ZAYAN photo fix
 import { ShopPlaces, type Places } from './ShopPlaces'; // Dec 8 2026 (owner OK): owner name, showrooms, online shop
 import { GoogleReportBox } from './GoogleReportBox'; // 🔒 Dec 9 2026: SEO › GOOGLE REPORT
 import { GoogleBusinessBox } from './GoogleBusinessBox'; // 🔒 Dec 10 2026: SEO › Google Business Profile step
@@ -3303,6 +3304,8 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
   const [edit, setEdit] = useState<Partial<Prod> | null>(null);
   const [msg, setMsg] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [zNote, setZNote] = useState(''); // ZAYAN photo fix line (src/lib/productPhoto.ts)
+  useEffect(() => setZNote(''), [edit?.id]);
   const [optIn, setOptIn] = useState('');
   const [tagIn, setTagIn] = useState('');
   const [seoBusy, setSeoBusy] = useState('');
@@ -3463,8 +3466,10 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
                 setMsg('');
                 try {
                   const urls: string[] = [];
-                  for (const f of files) urls.push(await uploadImage(store.id, f, 1200));
+                  const fixed: FixedPhoto[] = [];
+                  for (const f of files) { const fx = await fixProductPhoto(f); fixed.push(fx); urls.push(await uploadImage(store.id, fx.file, 1200)); }
                   setEdit((x) => ({ ...(x || {}), images: [...((x?.images || []).filter(Boolean)), ...urls].slice(0, 8) }));
+                  setZNote(zayanNote(fixed));
                 } catch (err: any) {
                   setMsg(String(err?.message || err));
                 } finally {
@@ -3473,6 +3478,7 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
               }} />
             </label>
           )}
+          {zNote && <p className="text-[12px] leading-snug text-teal-300">{zNote}</p>}
           <p className="text-[10.5px] text-slate-400">{IMG_HINT.product}</p>
         </div>
 
@@ -3924,7 +3930,7 @@ const OffersTab: React.FC<{ store: Store; limit: number; onSaved: () => void }> 
                 <input type="file" accept="image/*" hidden onChange={async (e) => {
                   const f = e.target.files?.[0]; e.target.value = '';
                   if (!f) return;
-                  try { const url = await upload(f, 1200); setAdd((a) => (a ? { ...a, img: url } : a)); } catch (err: any) { setMsg(String(err?.message || err)); }
+                  try { const url = await upload((await fixProductPhoto(f)).file, 1200); setAdd((a) => (a ? { ...a, img: url } : a)); } catch (err: any) { setMsg(String(err?.message || err)); }
                 }} />
               </label>
             </div>
