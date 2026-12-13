@@ -16,6 +16,9 @@ export const ShopVerifyBox: React.FC<{ storeId: string; verified?: boolean }> = 
   const [msg, setMsg] = useState('');
   const load = () => void supabase.from('shop_verifications').select('status,doc,path,note').eq('store_id', storeId).maybeSingle().then(({ data }) => setV(data as V));
   useEffect(load, [storeId]);
+  // Dec 13 2026 (owner): the badge opens only after the shop has run 6 months
+  const [waitDays, setWaitDays] = useState(0);
+  useEffect(() => { void supabase.from('stores').select('created_at').eq('id', storeId).maybeSingle().then(({ data }) => { const c = (data as { created_at?: string } | null)?.created_at; if (c) { const open = new Date(c); open.setMonth(open.getMonth() + 6); setWaitDays(Math.max(0, Math.ceil((open.getTime() - Date.now()) / 864e5))); } }); }, [storeId]);
   if (storeId === 'demo-store') return null;
   const send = async (f: File) => {
     if (!/^image\//.test(f.type) && f.type !== 'application/pdf') return setMsg('Send a photo or a PDF.');
@@ -37,6 +40,8 @@ export const ShopVerifyBox: React.FC<{ storeId: string; verified?: boolean }> = 
         ? <p className="mt-1 text-[13px] font-bold text-emerald-400">✓ Your shop is Verified. Customers see the badge.</p>
         : st === 'pending'
           ? <p className="mt-1 text-[13px] text-amber-300">Sent · waiting for MY ROSE BD to check.</p>
+          : waitDays > 0
+            ? <p className="mt-1 text-[12.5px] leading-snug text-slate-300">দোকান ৬ মাস চালানোর পর Verified ব্যাজের জন্য আবেদন করা যাবে। আর <b>{waitDays}</b> দিন বাকি।</p>
           : (
             <>
               <p className="mt-1 text-[12px] leading-snug text-slate-300">ট্রেড লাইসেন্স, অথবা মালিকের NID বা পাসপোর্টের ছবি দিন। শুধু MY ROSE BD দেখবে, কাস্টমার দেখবে না। যাচাইয়ের পর ছবিটা মুছে ফেলা হয়।</p>
