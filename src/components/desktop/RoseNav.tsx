@@ -38,6 +38,7 @@ function useMyShop(on: boolean) {
 const SUB: Record<string, string> = {
   'pc:dashboard': 'start page', 'set:about': 'how to use ROSE', 'set:connections': 'Gemini · Groq key', 'set:voice_language': 'language · speed',
   'set:phone_control': 'calls · apps', 'set:chats_memory': 'old chats · clear · delete · memory', 'set:workspace': 'tasks · notes', 'set:smart_care': 'water · rest · reminders', 'set:scan_learn': 'scan a page → step by step', 'set:my_day': 'today on one page', 'set:reminders': 'rings on the phone', 'set:prayer_times': 'times · azan alert', 'set:expenses': 'say it → saved · totals', 'set:read_paper': 'form · letter → in Bangla', 'set:class_routine': 'scan routine · class alert · exams', 'set:quiz_me': '5 questions · score', 'set:study_timer': '25 min focus · totals',
+  'grpd:myday': 'today · reminders · and more', 'grpd:study': 'routine · scan · quiz · timer', 'grpd:settings': 'connections · voice · phone · care · privacy · update',
   'set:privacy_controls': 'my data', 'set:app_update': 'version', 'pc:chat': 'write to ROSE', 'pc:tools': 'agents · team', 'pc:pc': 'helper · this PC · what ROSE can do', 'pc:live': 'each step · STOP', 'pc:files': 'send to PC · get from PC', 'pc:safety': 'history of YES · shutdown · system', 'pc:recipes': 'show once · ROSE does it next time',
   'pc:analytics': 'my numbers', 'pc:projects': 'documents · CV · bills', 'ws:shop_analytics': 'today · sales · orders', 'ws:domain': 'my address',
   'biz:info': 'what ROSE knows · FAQ', 'ws:rose_info': 'from the shop · FAQ · WhatsApp', 'ws:page_inbox': 'Facebook comments', 'ws:biz_inbox': 'WhatsApp · Page · email', 'ws:team': 'MIRA · ARIN · ZAYAN · NAIRA', 'ws:team_ideas': 'ideas from your data', 'biz:page': 'inbox · team · visitors', 'biz:sell': 'orders · customers', 'set:help_feedback': 'call · WhatsApp · report',
@@ -78,7 +79,8 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
     : { bg: 'transparent', card: '#182032', line: '#243049', tile: '#121a29', text: '#e8ecf3', sub: '#9aa7bb', on: '#1f2b44' };
 
   // ROSE (always open): every single bar; ROSE HOME first. PC buttons stand open too.
-  const rose = tree.filter((n) => !n.children && !n.custom && !n.line && n.key !== 'ws:shop_analytics');
+  // Dec 13 2026 (owner OK): 'grpd:' groups (MY DAY · STUDY · SETTINGS) stay inside ROSE, opening their bars under them
+  const rose = tree.filter((n) => (!n.children || n.key.startsWith('grpd:')) && !n.custom && !n.line && n.key !== 'ws:shop_analytics');
   // 🔒 Dec 10 2026 (owner): ROSE HOME first, CHATS (open · clear · delete) second, then ROSE's other bars
   const firstOf = (k: string) => (k === 'pc:dashboard' ? 0 : k === 'set:chats_memory' ? 1 : 2);
   rose.sort((a, b) => firstOf(a.key) - firstOf(b.key));
@@ -96,7 +98,7 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
   ];
   // 🔒 Dec 12 2026 (owner): Personal / Student see NO business bars (MY ROSE SHOP, MY WEBSITE) — they come by themselves once the admin makes them Business
   const business: PcNode | null = bizUser && bizKids.some((k) => !k.line) ? { key: 'biz', title: bizFolder?.title || 'MY ROSE SHOP', icon: bizFolder?.icon, color: bizFolder?.color || '#ea580c', children: bizKids } : null;
-  const folders = tree.filter((n) => n.children && n.key !== 'pc' && n.key !== 'biz' && (bizUser || n.key !== 'web'));
+  const folders = tree.filter((n) => n.children && !n.key.startsWith('grpd:') && n.key !== 'pc' && n.key !== 'biz' && (bizUser || n.key !== 'web'));
 
   // 🔒 Dec 9 2026 16:10 (owner): Business menu — the bars inside a group stay full width where they are; only their words
   // move in, and a line in the group's colour joins them, like the shop admin (1.1, 1.2 …). Personal / Student unchanged.

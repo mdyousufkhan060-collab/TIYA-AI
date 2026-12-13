@@ -113,14 +113,20 @@ export type MenuOpts = {
 };
 
 /** 🔒 Dec 12 2026 (owner OK, personal-student-mockup): Personal → MY DAY, REMINDERS, PRAYER TIMES, MY EXPENSES, READ A PAPER, SCAN & LEARN;
- * Student → MY DAY, CLASS ROUTINE, SCAN & LEARN, QUIZ ME, STUDY TIMER, REMINDERS; Business → SCAN & LEARN; admin → all. */
+ * Student → MY DAY, CLASS ROUTINE, SCAN & LEARN, QUIZ ME, STUDY TIMER, REMINDERS.
+ * Dec 13 2026 23:02 (owner OK, mockup rose_menu_16_to_4_mockup): the daily bars sit INSIDE one bar each — Personal: MY DAY;
+ * Student: MY DAY + STUDY. Business (and the admin) get none of them (owner: "বিজনেসে এগুলো আসবে না"). Keys 'grpd:' =
+ * groups that stay inside ROSE (RoseNav). */
 function dailyBars(st: (k: string, t: string, I: Parameters<typeof ic>[0], c: string) => PcNode, isAdmin: boolean, showBusiness: boolean): PcNode[] {
+  if (isAdmin || showBusiness) return [];
   const m = userMode();
-  const P: Array<[string, string, Parameters<typeof ic>[0], string]> = [['my_day', 'MY DAY', CalendarDays, '#0ea5e9'], ['reminders', 'REMINDERS', AlarmClock, '#f59e0b'], ['prayer_times', 'PRAYER TIMES', Moon, '#10b981'], ['expenses', 'MY EXPENSES', Wallet, '#a855f7'], ['read_paper', 'READ A PAPER', FileText, '#ef4444'], ['scan_learn', 'SCAN & LEARN', Camera, '#e11d48']];
-  const S: Array<[string, string, Parameters<typeof ic>[0], string]> = [['my_day', 'MY DAY', CalendarDays, '#0ea5e9'], ['class_routine', 'CLASS ROUTINE', CalendarClock, '#f59e0b'], ['scan_learn', 'SCAN & LEARN', Camera, '#e11d48'], ['quiz_me', 'QUIZ ME', HelpCircle, '#10b981'], ['study_timer', 'STUDY TIMER', Timer, '#a855f7'], ['reminders', 'REMINDERS', AlarmClock, '#f59e0b']];
-  const pick = isAdmin ? [...P, ...S] : m === 'student' ? S : showBusiness ? [P[5]] : P;
-  const seen = new Set<string>();
-  return pick.filter(([k]) => (seen.has(k) ? false : (seen.add(k), true))).map(([k, t, I, c]) => st(k, t, I, c));
+  if (m === 'student') return [
+    { key: 'grpd:myday', title: 'MY DAY', icon: ic(CalendarDays), color: '#0ea5e9', children: [st('my_day', 'TODAY', CalendarDays, '#0ea5e9'), st('reminders', 'REMINDERS', AlarmClock, '#f59e0b')] } as PcNode,
+    { key: 'grpd:study', title: 'STUDY', icon: ic(BookOpen), color: '#10b981', children: [st('class_routine', 'CLASS ROUTINE', CalendarClock, '#f59e0b'), st('scan_learn', 'SCAN & LEARN', Camera, '#e11d48'), st('quiz_me', 'QUIZ ME', HelpCircle, '#10b981'), st('study_timer', 'STUDY TIMER', Timer, '#a855f7')] } as PcNode,
+  ];
+  return [
+    { key: 'grpd:myday', title: 'MY DAY', icon: ic(CalendarDays), color: '#0ea5e9', children: [st('my_day', 'TODAY', CalendarDays, '#0ea5e9'), st('reminders', 'REMINDERS', AlarmClock, '#f59e0b'), st('prayer_times', 'PRAYER TIMES', Moon, '#10b981'), st('expenses', 'MY EXPENSES', Wallet, '#a855f7'), st('read_paper', 'READ A PAPER', FileText, '#ef4444'), st('scan_learn', 'SCAN & LEARN', Camera, '#e11d48'), st('workspace', 'MY WORK · TASKS · NOTES', FolderOpen, '#7c3aed')] } as PcNode,
+  ];
 }
 
 /** the one menu tree — the PC left menu and the phone's Settings use the same bars (phone: without the PC bar) */
@@ -153,15 +159,17 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
       ...[
           // 🔒 Dec 12 2026 (owner OK, personal-student-mockup): daily bars first — Personal and Student each get their own set
           ...dailyBars(st, isAdmin, showBusiness),
-          st('about', 'ABOUT & GUIDE', BookOpen, '#0891b2'),
-          st('connections', 'CONNECTIONS', KeyRound, '#0ea5e9'),
-          st('voice_language', 'VOICE & LANGUAGE', Mic, '#6366f1'),
-          st('phone_control', 'PHONE CONTROL', Phone, '#16a34a'),
           st('chats_memory', 'CHATS', MessageCircle, '#d97706'), // Dec 10 2026 (owner): the chat bar — open, clear, delete
-          ...(showBusiness ? [] : [st('workspace', 'MY WORK · TASKS · NOTES', FolderOpen, '#7c3aed')]),
-          st('smart_care', 'SMART CARE', Heart, '#db2777'), // Dec 2 2026 21:47 (owner OK on smart-care-demo)
-          st('privacy_controls', 'PRIVACY CONTROLS', Shield, '#64748b'),
-          st('app_update', 'APP UPDATE', RefreshCw, '#059669'),
+          // Dec 13 2026 23:02 (owner OK, rose_menu_16_to_4_mockup): the settings bars inside one SETTINGS bar
+          { key: 'grpd:settings', title: 'SETTINGS', icon: ic(KeyRound), color: '#6366f1', children: [
+            st('connections', 'CONNECTIONS', KeyRound, '#0ea5e9'),
+            st('voice_language', 'VOICE & LANGUAGE', Mic, '#6366f1'),
+            st('phone_control', 'PHONE CONTROL', Phone, '#16a34a'),
+            st('smart_care', 'SMART CARE', Heart, '#db2777'), // Dec 2 2026 21:47 (owner OK on smart-care-demo)
+            st('privacy_controls', 'PRIVACY CONTROLS', Shield, '#64748b'),
+            st('app_update', 'APP UPDATE', RefreshCw, '#059669'),
+          ] } as PcNode,
+          st('about', 'ABOUT & GUIDE', BookOpen, '#0891b2'),
           // 🔒 Dec 12 2026 21:56 (owner OK, how-to-setup-mockup): HOW TO SET UP — his YouTube how-to, Personal / Student only
           ...(showBusiness ? [] : [{ key: 'set:how_to_setup', title: 'HOW TO SET UP', icon: ic(PlayCircle), color: '#ff0000', onPick: () => onSettings('how_to_setup') } as PcNode]),
       ],
