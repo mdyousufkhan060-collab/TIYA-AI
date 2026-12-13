@@ -59,6 +59,7 @@ import { RewardsBox } from './RewardsBox';
 import { INVOICE_SIZES, PRINT_CSS, invoiceDims, kgText, invoicePreviewHTML, STICKER_SIZES, printOrders, stickerHTML, stickerSize, type PrintOrder, type PrintSettings } from '../../utils/storePrint';
 import { ShopReferralCard, ShopReferralLines, useRefDiscount, withRef } from './ShopReferral'; // 🔒 Dec 13 2026 REFER & EARN
 import { ShopVerifyBox, AdminShopVerify } from './ShopVerify'; // 🔒 Dec 13 2026 VERIFIED SHOP
+import { ReviewAskSwitch } from './ReviewAsk'; // 🔒 Dec 13 2026 REVIEW ASK
 import { NairaTips } from './NairaTips'; // 🔒 Dec 13 2026 (owner OK): NAIRA · TODAY'S TIPS on the Dashboard
 
 /**
@@ -1359,6 +1360,7 @@ const OrdersTab: React.FC<{ store: Store; readOnly?: boolean; canDelete?: boolea
     <>
     {/* Dec 4 2026 (owner OK): WHATSAPP AUTO CONFIRM switch + message (WaAutoConfirm.tsx) */}
     <WaAutoConfirm store={store} readOnly={readOnly} />
+    <ReviewAskSwitch store={store as Store & { review_ask?: boolean }} readOnly={readOnly} />{/* 🔒 Dec 13 2026: review ask after delivery (ReviewAsk.tsx) */}
     <OrdersBoard
       storeId={store.id}
       orders={orders as unknown as BoardOrder[]}

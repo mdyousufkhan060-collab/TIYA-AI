@@ -107,3 +107,5 @@ try {
 installLastBar();
 // Dec 4 2026 (owner OK): WHATSAPP AUTO CONFIRM for shop orders — only inside the owner's ROSE Android app (waConfirm.ts)
 try { void import('./lib/waConfirm').then((m) => m.startWaConfirm()); } catch { /* ignore */ }
+// 🔒 Dec 13 2026 (owner OK): review ask after delivery — same devices as WhatsApp auto confirm (waReviewAsk.ts)
+try { void import('./lib/waReviewAsk').then((m) => m.startReviewAsk()); } catch { /* ignore */ }
