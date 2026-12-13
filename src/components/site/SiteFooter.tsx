@@ -5,6 +5,7 @@
  * Contact, Quick links, Policies; (Dec 3 5:54 PM: + PLANS & PRICES button, StorePlansTable.tsx); then the OFFICIAL social logos (a page with a link works, no link = pale, does
  * nothing; Dec 4 2026: Facebook link -> new Page facebook.com/myrosebd.official, old Page removed by Meta); then the payment logos we take (pictures only, never links); last line © · SSL Secure. Own file; Landing uses it.
  */
+import { VerifiedTick } from './VerifiedTick';
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { ROSE_CONTACT, bdIntl } from '../../utils/roseContact';
@@ -53,7 +54,7 @@ export const SiteFooter: React.FC = () => {
             <div className="col-span-2 md:col-span-1">
               <div className="flex items-center gap-2.5">
                 <img src="/brand/rose-mark.png" alt="" className="h-11 w-11 rounded-full border border-[#3a3360] bg-[#1c1830] object-contain p-1" />
-                <div className="text-lg font-extrabold leading-tight text-white">ROSE AI<span className="block text-[11px] tracking-[0.2em] text-pink-300">MY ROSE BD</span></div>
+                <div className="text-lg font-extrabold leading-tight text-white">ROSE AI<span className="block text-[11px] tracking-[0.2em] text-pink-300">MY ROSE BD<VerifiedTick size={13} /></span></div>
               </div>
               <p className="mb-4 mt-3.5 max-w-[300px] leading-relaxed">Bangla voice AI assistant, online shops and business tools — made in Bangladesh.</p>
               <div className="flex gap-2.5">
@@ -82,7 +83,7 @@ export const SiteFooter: React.FC = () => {
               <a className={link} href="/delete-account.html">Delete account</a>
             </Col>
             <Col title="CONTACT" className="col-span-2 md:col-span-1">
-              <p className="font-bold text-white">{ROSE_CONTACT.legalName}</p>
+              <p className="flex items-center font-bold text-white">{ROSE_CONTACT.legalName}<VerifiedTick size={15} /></p>
               {/* 🔒 Dec 13 2026 (owner OK, mockup myrosebd_registered_business_footer_mockup): registered-business trust line (no licence number) */}
               <p className="!mt-1.5 flex items-start gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1.5 text-[12px] leading-snug text-emerald-300" data-testid="registered-business"><span className="font-extrabold">✓</span><span><b>Registered business · নিবন্ধিত প্রতিষ্ঠান</b><br />Trade licence · Dhaka South City Corporation</span></p>
               <p>📍 {ROSE_CONTACT.address}, Bangladesh</p>

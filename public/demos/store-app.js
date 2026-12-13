@@ -416,6 +416,7 @@ function start(S, P, liveId) {
   if (S.logoUrl) { document.getElementById('logoIc').innerHTML = '<img crossorigin="anonymous" src="' + esc(S.logoUrl) + '" alt="' + esc(S.name) + ' logo" style="height:38px;width:auto;max-width:90px;object-fit:contain">'; var hl = document.querySelector('#logoIc img'); hl.onload = function () { if (window.__cutBg) window.__cutBg(hl); }; }
   else document.getElementById('logoIc').textContent = S.logo;
   document.getElementById('logoName').textContent = S.name;
+  if (window.__vtick) window.__vtick(S); /* 🔒 Dec 13 2026: blue verified tick after the name (vtick.js) */
   document.getElementById('logoTag').textContent = S.tagline;
   document.getElementById('city').innerHTML = IC.pin + esc(S.city) + IC.down;
   document.getElementById('hWish').insertAdjacentHTML('afterbegin', IC.heart);

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { VerifiedTick } from './VerifiedTick';
 import { SiteFooter } from './SiteFooter';
 import { HomeV2 } from './HomeV2';
 import { RoseLogo } from '../brand/RoseLogo';
@@ -236,7 +237,7 @@ export const Landing: React.FC = () => {
           <button type="button" aria-label="Menu" data-menu onClick={() => setMenu((m) => !m)} className="text-[22px] leading-none text-white">☰</button>
           <button type="button" onClick={() => go('top')} className="flex items-center gap-2">
             <RoseLogo size={30} className="text-white" />
-            <span className="text-[15px] font-extrabold tracking-[0.14em]">MY ROSE BD</span>
+            <span className="text-[15px] font-extrabold tracking-[0.14em]">MY ROSE BD</span><VerifiedTick />
           </button>
           <nav className="ml-auto hidden items-center gap-5 text-[13.5px] text-slate-400 xl:flex">
             {nav.filter(([, id]) => id !== 'top').map(([l, id]) => (
