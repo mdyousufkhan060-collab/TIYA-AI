@@ -24,6 +24,6 @@
       setTimeout(function () { tip.remove(); }, 6000);
       tip.addEventListener('click', function () { tip.remove(); });
     });
-    nm.insertAdjacentElement('afterend', t);
+    nm.appendChild(t); // inside the name, so it sits right after it on the same line
   };
 })();
