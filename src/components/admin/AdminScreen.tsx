@@ -52,6 +52,7 @@ import { AdsAnalysis, AdsBusinessInfo, AdsCampaigns, AdsLeads, AdsPlatform, AdsT
 import { AdminAutoPilot } from './AdminAutoPilot';
 import { AdminInbox } from './AdminInbox';
 import { AdminLoginGrouped } from './AdminLoginGrouped';
+import { AdminShopReviews } from './AdminShopReviews'; // Dec 13 2026: 2.2 Shops › All shop reviews
 import { AdminSiteReviews } from './AdminSiteReviews';
 import { AdminDeletionRequestsPage, AdminOverviewTiles } from './AdminSystemPages';
 import { AdminAiKeyPage } from './AdminAiKeyPage';
@@ -1063,7 +1064,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         {view === 'g_pay' && <AdminMerged tabs={[['Website plans', <AdminWebsiteBuilderDemo key="w" startPage="payments" />], ['AI credits', <AdminPaymentsPage key="a" onCountChange={setPendingPayments} />], ['Premium yearly', <AdminAppYearly key="y" mode="yearly" onPendingChange={setYearlyPending} />]]} />}
         {view === 'g_prices' && <AdminMerged tabs={[['AI credit packages', <AdminPlansPage key="p" />], ['AI key & billing', <AdminAiKeyPage key="k" />], ['Gift codes', <AdminGiftCodesPage key="g" />], ['Lifetime gift', <AdminAppYearly key="l" mode="gifts" />]]} />}
         {view === 'g_customers' && <AdminMerged tabs={[['All customers', <React.Fragment key="c">{customersEl}</React.Fragment>], ['Sign-ups', <AdminWebsiteBuilderDemo key="s" startPage="signups" />], ['Plans & access', <AdminWebsiteAccessPage key="a" />], ['Logins', <AdminLoginGrouped key="l" />], ['Delete requests', <AdminDeletionRequestsPage key="d" />]]} />}
-        {view === 'g_shops' && <AdminMerged tabs={[['All stores', <AdminWebsiteBuilderDemo key="s" startPage="stores" />], ['Alerts', <AdminWebsiteBuilderDemo key="a" startPage="alerts" />], ['Auto-pilot', <AdminAutoPilot key="p" />], ['Demo stores', <AdminWebsiteBuilderDemo key="d" startPage="demos" />], ['Support ID', <AdminSupportOpen key="i" />]]} />}
+        {view === 'g_shops' && <AdminMerged tabs={[['All stores', <AdminWebsiteBuilderDemo key="s" startPage="stores" />], ['Alerts', <AdminWebsiteBuilderDemo key="a" startPage="alerts" />], ['Auto-pilot', <AdminAutoPilot key="p" />], ['Demo stores', <AdminWebsiteBuilderDemo key="d" startPage="demos" />], ['Support ID', <AdminSupportOpen key="i" />], ['All shop reviews', <AdminShopReviews key="r" onOpenShop={(id) => { setCustStore(id); setView('customers'); }} />]]} />}
         {view === 'g_messages' && <AdminMerged tabs={[['Inbox', <AdminInbox key="i" />], ['Website chats', <AdminWebsiteBuilderDemo key="c" startPage="chats" />]]} />}
         {view === 'g_visitors' && <AdminMerged tabs={[['Live now', <AdminWebsiteBuilderDemo key="l" startPage="live" />], ['Shop visitors', <AllSiteVisitors key="v" />], ['myrosebd.com', <AdsAnalysis key="a" />], ['Leads', <AdsLeads key="d" />]]} />}
         {view === 'g_site' && <AdminMerged tabs={[['Switches', <AdminSiteSwitchesPage key="s" />], ['Business info', <AdsBusinessInfo key="i" />], ['Contact page', <AdminBrandPage key="b" />], ['Shops banner', <AdminShopBanners key="n" />], ['Reviews', <AdminSiteReviews key="r" />], ['Developers', <AdminDeveloperProfilePage key="d" />]]} />}

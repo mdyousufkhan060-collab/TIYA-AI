@@ -25,7 +25,7 @@ export function adminGroups(b: { pay: number; yearly: number; reports: number; h
     ] },
     { k: 'people', t: 'Customers & shops', ic: '🏬', c: '#3a9fc4', items: [
       { v: 'g_customers', ic: '👤', t: 'Customers', s: 'plans · Business · Premium · logins · delete' },
-      { v: 'g_shops', ic: '🏪', t: 'Shops', s: 'all stores · alerts · auto-pilot · demos · Support ID' },
+      { v: 'g_shops', ic: '🏪', t: 'Shops', s: 'all stores · alerts · auto-pilot · demos · Support ID · reviews' },
       { v: 'wb_orders', ic: '🧾', t: 'Orders', s: 'every shop' },
       { v: 'g_messages', ic: '📥', t: 'ALL MESSAGES', s: 'WhatsApp · Page · email · website chat' },
       { v: 'g_visitors', ic: '👀', t: 'Visitors & analysis', s: 'live now · visitors · analysis · leads' },
