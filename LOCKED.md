@@ -1239,3 +1239,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - Dec 13 2026 13:00 (owner): REFERRALS and VERIFIED SHOP also show under each Gmail in Admin › Customers › WEBSITE bar (AdminCustomers.tsx, per shop). LOCKED.
 - Dec 13 2026 13:02 (owner OK): myrosebd.com footer (SiteFooter.tsx CONTACT) and /demos page show 'Registered business · Trade licence · Dhaka South City Corporation' — no licence number. LOCKED.
 - Dec 13 2026 13:06 (owner): VERIFIED SHOP upload = 📷 Take photo (phone camera) or choose a file → cleaned like a scan (upright, max 1600 px, light/dark stretched) → preview with ↺ RETAKE / ✓ SAVE & SEND; nothing is sent before SAVE. Demo admin shows the box (SAVE says demo only). Place: ☰ menu → shop card at the top → My details → bottom. LOCKED.
+- Dec 13 2026 13:10 (owner): demo shops show the Verified shop badge as a 'demo example' so buyers see what they get. LOCKED.
