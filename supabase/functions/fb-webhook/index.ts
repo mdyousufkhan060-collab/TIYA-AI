@@ -13,7 +13,8 @@ import { roseMail } from "../_shared/roseMail.ts";
 import { salesTalk } from "../_shared/salesTalk.ts"; // Dec 8 2026 (owner): talk like a caring human salesperson
 import { managerLine, placesLine } from "../_shared/shopManager.ts"; // Dec 8 2026 (owner): owner-name question -> manager's name
 import { NO_REPEAT, noRepeat } from "../_shared/noRepeat.ts"; // Dec 8 2026 (owner): no line twice in one chat
-import { isOwnerPsid, ownerFacts, OWNER_TALK, tryLinkOwner } from "../_shared/ownerTalk.ts"; // 🔒 Dec 10 2026 (owner): the shop owner himself on Messenger
+import { isOwnerPsid, ownerFacts, OWNER_TALK, tryLinkOwner } from "../_shared/ownerTalk.ts";
+import { hearVoice, sendVoiceDm } from "../_shared/miraVoice.ts"; // Dec 13 2026 (owner): MIRA hears customer voice messages // 🔒 Dec 10 2026 (owner): the shop owner himself on Messenger
 
 const G = "https://graph.facebook.com/v25.0";
 const GEMINI = "https://generativelanguage.googleapis.com/v1beta";
@@ -269,7 +270,14 @@ async function onMessage(page: any, ev: any) {
   const psid = String(ev.sender?.id || "");
   const mid = String(ev.message?.mid || "");
   if (!psid || !mid || ev.message?.is_echo || psid === String(page.page_id)) return;
-  const text = String(ev.message?.text || "").trim();
+  let text = String(ev.message?.text || "").trim();
+  // Dec 13 2026 (owner): a customer VOICE message → MIRA hears the words (own file _shared/miraVoice.ts)
+  let isVoice = false;
+  if (!text && Array.isArray(ev.message?.attachments) && ev.message.attachments.some((x: any) => x?.type === "audio")) {
+    await loadKeys();
+    const heard = await hearVoice(ev.message.attachments, keys.gemini || []).catch(() => null);
+    if (heard) { text = heard; isVoice = true; }
+  }
   const ad = ev.message?.referral?.ad_id || ev.referral?.ad_id || ev.postback?.referral?.ad_id || "";
   const { data: biz } = await db.from("businesses").select("id,name,owner_id,owner_email,notify_email").eq("owner_id", page.user_id).maybeSingle();
   let who = "Customer";
@@ -291,7 +299,7 @@ async function onMessage(page: any, ev: any) {
     return;
   }
   const { data: msg, error } = await db.from("business_messages").insert({
-    business_id: biz.id, channel: "messenger", direction: "in", body: (text || "[ছবি / ফাইল]").slice(0, 4000), customer_name: who,
+    business_id: biz.id, channel: "messenger", direction: "in", body: (isVoice ? `🎤 ${text}` : text || "[ছবি / ফাইল]").slice(0, 4000), customer_name: who,
     page_id: String(page.page_id), post_id: ad ? `ad:${ad}` : "", ext_id: mid, sender_id: psid, status: "new", handled: false,
   }).select().single();
   if (error || !msg) return;
@@ -336,6 +344,7 @@ async function onMessage(page: any, ev: any) {
   if (reply) {
     const r = await sendDm(page, psid, reply);
     await db.from("business_messages").insert({ business_id: biz.id, channel: "messenger", direction: "out", body: reply, ai_generated: true, customer_name: who, page_id: String(page.page_id), sender_id: psid, status: r.ok ? "sent" : "failed", handled: true });
+    if (r.ok && isVoice) await sendVoiceDm(page, psid, reply, keys.gemini || []).catch(() => false); // he spoke → MIRA also speaks
   }
   if (action === "reply") { await db.from("business_messages").update({ status: "auto_replied", handled: true }).eq("id", msg.id); return; }
   const kind = ["discount", "refund"].includes(String(j.kind)) ? String(j.kind) : "other";
