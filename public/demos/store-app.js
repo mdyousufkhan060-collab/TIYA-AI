@@ -814,10 +814,16 @@ function start(S, P, liveId) {
     // Dec 2 2026 (owner OK): the product's YouTube videos come first; one tap plays here, two taps open YouTube
     var vids = (p.vids || []).map(ytId).filter(Boolean);
     if (!imgs.length && !vids.length) return '<div class="gmain"><span>' + p.e + '</span></div>';
-    var first = vids.length ? ytPoster(vids[0], vids.length, imgs.length) : one(imgs[0], '');
+    // 🔒 Dec 14 2026 (owner: "শুরুতে না রেখে… দুই তিনডা পিছনে"): a photo FIRST, the YouTube videos after the first 2 photos
+    // (one tap still plays here, two taps open YouTube). No photo → the video shows first, as before.
+    var first = imgs.length ? one(imgs[0], '') : ytPoster(vids[0], vids.length, 0);
     return '<div class="gmain" id="gMain">' + first + (off(p) ? '<span class="off" style="font-size:14px">-' + off(p) + '%</span>' : '') + '</div><!--TH-->' +
-      '<div class="gthumbs" id="gThumbs">' + vids.map(function (v, i) { return '<button class="ytt' + (i ? '' : ' on') + '" data-yt="' + v + '" data-k="' + (i + 1) + '"><img src="https://img.youtube.com/vi/' + v + '/mqdefault.jpg" alt=""><i>▶</i></button>'; }).join('') +
-      imgs.map(function (u, i) { return '<button class="' + (i || vids.length ? '' : 'on') + '" data-i="' + i + '">' + one(u, '').replace('alt="' + esc(p.name) + '"', 'alt="' + esc(p.name) + ' – photo ' + (i + 1) + '"') + '</button>'; }).join('') + '</div>';
+      '<div class="gthumbs" id="gThumbs">' + (function () {
+        // owner 19:47: "দুই তিনডা পিছনে রাখ" — the videos come right after the first 2 photos (3rd place); fewer photos → after them
+        var ph = imgs.map(function (u, i) { return '<button class="' + (i ? '' : 'on') + '" data-i="' + i + '">' + one(u, '').replace('alt="' + esc(p.name) + '"', 'alt="' + esc(p.name) + ' – photo ' + (i + 1) + '"') + '</button>'; });
+        var vd = vids.map(function (v, i) { return '<button class="ytt' + (i || imgs.length ? '' : ' on') + '" data-yt="' + v + '" data-k="' + (i + 1) + '"><img src="https://img.youtube.com/vi/' + v + '/mqdefault.jpg" alt=""><i>▶</i></button>'; });
+        return ph.slice(0, 2).concat(vd, ph.slice(2)).join('');
+      })() + '</div>';
   }
   var DEMO_REV = [['Rahim Uddin', 5, 'Good quality and fast delivery. Same as the photo.'], ['Nusrat Jahan', 4, 'Nice product, packing was good. Will order again.'], ['Tanvir Ahmed', 5, 'Price is fair. Delivery man was polite.']];
   // live shops: approved reviews from the server (buyers only, checked by the shop)
