@@ -41,6 +41,7 @@ import { offlineAnswer } from './offlineAi';
 import { diag } from './voiceDiag';
 import { vtrace } from './voiceTrace';
 import { buildVoiceLearnTool, runVoiceLearn, voiceCheck, voiceIsMe } from './voicePrint';
+import { PLACE_Q, buildPlaceSearchTool, runPlaceSearch } from './placeSearch'; // 🔒 Dec 14 2026: where-is / viral place answers
 import { classifyGeminiError } from '../utils/errorClassifier';
 import { parsePostCheck, POST_CHECK_PROMPT } from './postCheck';
 import { brainRecall, buildBrainTools, RECALL_HINT, runBrainTool } from './brain';
@@ -399,7 +400,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
       const smallTalk = /^(এই |হ্যালো |হাই )?(রোজ,? )?(কী|কি) খবর( তোমার)?[?।!\s]*$|কেমন আছ/i.test(message.trim()) && message.length < 40;
       // Dec 5 2026 (owner test): a link or an install/click job is not a web search ("Get/Install/Update চাপো" waited 30 s)
       const notSearch = /https?:\/\/|www\.|install|ইনস্টল|চাপো|চাপ দাও|ক্লিক|লিংক|লিঙ্ক|link/i.test(message);
-      if (key && needsSearch && !image && !smallTalk && !notSearch) {
+      if (key && (needsSearch || PLACE_Q.test(message)) && !image && !smallTalk && !notSearch) {
         for (const model of await pickChatModels(key, body?.model)) {
           try {
             const res = await generateContent(
@@ -1219,7 +1220,7 @@ export class LocalLiveSocket {
     this.voiceName = voiceName || 'Zephyr';
     this.systemInstruction = promptForTurns(systemInstruction); // 🔒 Dec 9 2026: standard voice keeps every file
     const tools = [
-      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildVoiceLearnTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
+      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildVoiceLearnTool(), buildPlaceSearchTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
     ];
     const tries: Array<[string, string]> = [['', 'gemini-3.8-live'], ['a1:', 'gemini-3.8-live'], ['', 'gemini-2.5-flash-native-audio-preview-12-2025']];
     for (const [ver, modelId] of tries) {
@@ -1307,7 +1308,7 @@ export class LocalLiveSocket {
     const candidates = Array.from(new Set(models.filter(Boolean))).slice(0, 2);
     let badKey = false;
     const tools = [
-      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildVoiceLearnTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
+      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildVoiceLearnTool(), buildPlaceSearchTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
     ];
 
     for (const modelId of candidates) {
@@ -1974,6 +1975,10 @@ export class LocalLiveSocket {
       } else if (call.name === 'read_rose_guide') {
         // 🔒 Dec 9 2026 (owner OK "খরচ কমাও"): the guide file for this question, only when it is needed
         this.sendTool(call.id, call.name, runRoseGuide(call.args, /FINAL REMINDER \(him\)/.test(this.systemInstruction)));
+      } else if (call.name === 'find_place') {
+        // 🔒 Dec 14 2026 (owner): live Google search for places / viral food spots (placeSearch.ts)
+        const id = call.id;
+        void runPlaceSearch(call.args).then((r) => this.sendTool(id, 'find_place', r));
       } else if (call.name === 'brain_recall' || call.name === 'brain_remember') {
         const id = call.id;
         const name = call.name;
