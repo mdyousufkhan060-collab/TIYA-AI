@@ -7,6 +7,7 @@ interface NotificationsSheetProps {
   notifications: NotificationItem[];
   loading: boolean;
   onClose: () => void;
+  onPick?: (item: NotificationItem) => void; // Dec 14 2026: tap → the page it is about (lib/notifyJump.ts)
 }
 
 export const NotificationsSheet: React.FC<NotificationsSheetProps> = ({
@@ -14,6 +15,7 @@ export const NotificationsSheet: React.FC<NotificationsSheetProps> = ({
   notifications,
   loading,
   onClose,
+  onPick,
 }) => {
   if (!open) return null;
 
@@ -57,7 +59,10 @@ export const NotificationsSheet: React.FC<NotificationsSheetProps> = ({
               {notifications.map((item) => (
                 <div
                   key={item.id}
-                  className="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 dark:border-white/[0.08] dark:bg-[#090B10]"
+                  role={onPick ? 'button' : undefined}
+                  tabIndex={onPick ? 0 : undefined}
+                  onClick={onPick ? () => onPick(item) : undefined}
+                  className="cursor-pointer rounded-2xl border border-slate-200 bg-slate-50 p-3.5 dark:border-white/[0.08] dark:bg-[#090B10]"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">

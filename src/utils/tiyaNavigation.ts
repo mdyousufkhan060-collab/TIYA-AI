@@ -1,7 +1,7 @@
 import { MainTab, SettingsPageId } from '../types/tiya';
 import { isNewAdAsk, rememberAdAsk } from '../lib/adVoice';
 
-const STORE_TAB_IDS = ['dashboard', 'orders', 'shield', 'products', 'categories', 'design', 'customers', 'reviews', 'payments', 'delivery', 'print', 'seo', 'domain', 'staff', 'plan', 'reports', 'pixels', 'visitors', 'chat', 'autopilot', 'offers', 'mydetails', 'support', 'askrose'];
+const STORE_TAB_IDS = ['dashboard', 'orders', 'shield', 'products', 'categories', 'design', 'customers', 'reviews', 'payments', 'delivery', 'print', 'seo', 'domain', 'staff', 'plan', 'reports', 'pixels', 'visitors', 'chat', 'autopilot', 'offers', 'mydetails', 'support', 'askrose', 'inbox'];
 
 export type NavigationCommand =
   | { type: 'back'; confirmBn: string }

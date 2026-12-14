@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Copy, Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { startFbConnect } from '../../lib/fbConnect';
-import { MiraDraft, RoseInboxLine, useWebChats } from './InboxExtras'; // 🔒 Dec 14 2026: website chat + ROSE line + MIRA DRAFT
+import { MiraDraft, RoseInboxLine, takeInboxOpen, useInboxOpenEvent, useWebChats } from './InboxExtras'; // 🔒 Dec 14 2026: website chat + ROSE line + MIRA DRAFT
 
 /**
  * INBOX (owner MD YOUSUF KHAN OK, Dec 7 2026 19:47, mockup rose_business_inbox_mockup). Its own file.
@@ -43,7 +43,8 @@ export const BusinessInbox: React.FC<{ ownerId?: string; businessId?: string; ad
   const [dbMsgs, setMsgs] = useState<Msg[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [chan, setChan] = useState<Ch>('all');
-  const [openId, setOpenId] = useState('');
+  const [openId, setOpenId] = useState(takeInboxOpen);
+  useInboxOpenEvent(setOpenId);
   const [mail, setMail] = useState('');
   const [note, setNote] = useState('');
   const boxRef = useRef<HTMLDivElement | null>(null);

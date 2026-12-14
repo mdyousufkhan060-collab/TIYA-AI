@@ -81,6 +81,8 @@ export const MiraDraft: React.FC<{ m: AnyMsg; canSend: boolean }> = ({ m, canSen
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
+  const boxRef = React.useRef<HTMLDivElement | null>(null);
+  useEffect(() => { try { boxRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch { /* ignore */ } }, []);
   const ask = async (fresh = false) => {
     setBusy(true); setNote('');
     const body = { ...(m.channel === 'website' ? { store_id: m.storeId, visitor: m.visitor } : { message_id: m.id }), fresh };
@@ -102,7 +104,7 @@ export const MiraDraft: React.FC<{ m: AnyMsg; canSend: boolean }> = ({ m, canSen
     setNote(error ? 'পাঠানো যায়নি: ' + error.message : 'পাঠানো হয়েছে ✓');
   };
   return (
-    <div className="mx-3 mb-2 ml-14 border border-violet-500/30 bg-violet-500/[0.06] p-2.5" data-testid="mira-draft">
+    <div ref={boxRef} className="mx-3 mb-2 ml-14 border border-violet-500/30 bg-violet-500/[0.06] p-2.5" data-testid="mira-draft">
       <p className="mb-1 text-[10.5px] font-extrabold tracking-wider text-violet-300">MIRA DRAFT</p>
       {busy && !draft ? (
         <p className="flex items-center gap-2 text-[12px] text-slate-400"><Loader2 className="h-3.5 w-3.5 animate-spin" /> MIRA লিখছে…</p>
@@ -124,3 +126,16 @@ export const MiraDraft: React.FC<{ m: AnyMsg; canSend: boolean }> = ({ m, canSen
     </div>
   );
 };
+
+/** 🔒 Dec 14 2026: a bell tap asked to open one message (lib/notifyJump.ts) — read once */
+export function takeInboxOpen(): string {
+  try { const v = sessionStorage.getItem('rose_inbox_open') || ''; if (v) sessionStorage.removeItem('rose_inbox_open'); return v; } catch { return ''; }
+}
+/** the INBOX is already on screen and a bell tap asks for another message */
+export function useInboxOpenEvent(setOpenId: (id: string) => void): void {
+  useEffect(() => {
+    const go = (e: Event) => { const id = String((e as CustomEvent).detail || ''); if (id) { setOpenId(id); try { sessionStorage.removeItem('rose_inbox_open'); } catch { /* ignore */ } } };
+    window.addEventListener('rose-inbox-open', go);
+    return () => window.removeEventListener('rose-inbox-open', go);
+  }, [setOpenId]);
+}

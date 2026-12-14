@@ -113,6 +113,7 @@ import { catchReplyMode, getReplyMode, replyModeLine, setReplyMode } from './lib
 import { speakText } from './lib/feedback';
 import { useOwnerAlerts } from './hooks/useOwnerAlerts';
 import { useInboxVoice } from './hooks/useInboxVoice';
+import { doJump, jumpOf } from './lib/notifyJump'; // 🔒 Dec 14 2026: bell tap → orders / inbox
 import { useShieldVoice } from './hooks/useShieldVoice';
 import { MyAccountPage } from './components/settings/MyAccountPage';
 import {
@@ -3804,6 +3805,7 @@ export default function App() {
               notifications={notifications}
               loading={notifLoading}
               onClose={() => setNotifOpen(false)}
+              onPick={(item) => { const j = jumpOf(item); if (!j) return; setNotifOpen(false); doJump(j, (t) => { const nav = validateNavigateToolArgs({ action: 'open', store_tab: t }); if (nav) handleNavigateCommand(nav); }); }}
             />
           </>
         )}

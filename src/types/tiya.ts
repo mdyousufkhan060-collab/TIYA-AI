@@ -344,6 +344,7 @@ export interface NotificationItem {
   body: string;
   read_at: string | null;
   created_at: string;
+  link?: string | null; // Dec 14 2026: where a tap goes (lib/notifyJump.ts)
 }
 
 export interface MotivationPost {
