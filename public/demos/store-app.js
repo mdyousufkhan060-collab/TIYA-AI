@@ -572,6 +572,7 @@ function start(S, P, liveId) {
         (x.h || x.sub ? '<span class="ptx">' + (x.h ? '<b>' + esc(x.h) + '</b>' : '') + (x.sub ? '<i>' + esc(x.sub) + '</i>' : '') + '<em>Shop Now ' + IC.arrow + '</em></span>' : '') + '</a>';
       return '<div class="slide ' + (i ? '' : 'on') + '" style="background:' + x.bg + '"><div style="flex:1;min-width:0"><h2>' + esc(x.title) + '</h2><span class="badge">' + esc(x.badge) + '</span><div style="margin-top:14px"><a class="btn" style="width:auto;padding:10px 20px;border-radius:999px;background:color-mix(in srgb,var(--c) 75%,#000)" href="#/categories">Shop Now ' + IC.arrow + '</a></div></div>' + (x.img ? '<img class="bpic" src="' + bimg(x.img) + '" alt="' + esc(x.title || S.name) + '" onerror="this.style.display=\'none\'">' : '<div class="big">' + x.icon + '</div>') + '</div>';
     }).join('') + '<div class="dots">' + b.map(function (x, i) { return '<b class="' + (i ? '' : 'on') + '"></b>'; }).join('') + '</div></div>';
+    if (window.__recent) html += window.__recent.row(S.slug || S.name, P, null, { lang: LANG, pic: pic, tk: tk }); /* 🔒 Dec 14 2026: RECENTLY VIEWED under the banner (recent.js) */
     html = html + catTiles(true);
     if (!LOOK2) html += '<div class="trust">' + S.trust.map(function (t) { var x = t.replace(/^[^A-Za-z0-9]+/, ''), sp = x.indexOf(' '); return '<div>' + trustIcon(x) + '<span>' + esc(sp > 0 ? x.slice(0, sp) : x) + '<br>' + esc(sp > 0 ? x.slice(sp + 1) : '') + '</span></div>'; }).join('') + '</div>';
     html += '<div class="head"><h3>' + IC.bolt + esc(S.sectionTitle) + '</h3><a href="#/all">See All →</a></div><div class="grid">' + P.slice(0, 8).map(card).join('') + '</div>';
@@ -850,6 +851,7 @@ function start(S, P, liveId) {
   var SIZE_KG = { XS: '35–40', S: '40–45', M: '45–52', L: '52–60', XL: '60–67', '2XL': '67–75', '3XL': '75–85', '4XL': '85–95', '5XL': '95–105', '6XL': '105–115', '7XL': '115–125', '8XL': '125–130', '9XL': '130–140' };
   function kgOf(p, v) { if (p.sizeKg && p.sizeKg[v]) return String(p.sizeKg[v]); var s = String(v).trim().toUpperCase().replace(/\s+/g, ''), x = s.match(/^(X+)L$/); if (x && x[1].length > 1) s = x[1].length + 'XL'; return SIZE_KG[s] || ''; }
   function product(p) {
+    if (window.__recent) window.__recent.see(S.slug || S.name, p); /* 🔒 Dec 14 2026: remember it on this phone (recent.js) */
     track('ViewContent', { value: p.price, ids: [String(p.id)], items: [{ id: p.id, name: p.name, price: p.price, q: 1 }] });
     var O = p.opts && p.opts.length ? { label: p.optLabel || 'Option', values: p.opts } : S.options;
     var isSize = O && /size|সাইজ/i.test(O.label) && KIND.tabs.some(function (x) { return x[0] === 'size'; });
@@ -921,7 +923,7 @@ function start(S, P, liveId) {
       '</div></div>' +
       reviewsBox(p) +
       (same.length ? '<div class="head"><h3>' + t('youMay') + '</h3><a href="#/c/' + encodeURIComponent(p.cat) + '">See All →</a></div><div class="grid">' + same.map(card).join('') + '</div>' : '') +
-      (others.length ? '<div class="head"><h3>' + (LANG === 'bn' ? 'অন্য ক্যাটাগরির পণ্য' : 'More from other categories') + '</h3><a href="#/all">See All →</a></div><div class="grid">' + others.map(card).join('') + '</div>' : '');
+      (others.length ? '<div class="head"><h3>' + (LANG === 'bn' ? 'অন্য ক্যাটাগরির পণ্য' : 'More from other categories') + '</h3><a href="#/all">See All →</a></div><div class="grid">' + others.map(card).join('') + '</div>' : '') + (window.__recent ? window.__recent.row(S.slug || S.name, P, p, { lang: LANG, pic: pic, tk: tk }) : ''); /* 🔒 Dec 14 2026: RECENTLY VIEWED at the bottom (recent.js) */
   }
   // full-screen photo: two fingers zoom only the photo, one finger moves it, double tap zooms, swipe for the next photo
   window.__rzoom = function (u) { openZoom([u], 0); };
