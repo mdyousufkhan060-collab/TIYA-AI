@@ -6,6 +6,7 @@
 // thrown away and the next model asked; Whisper only says "nothing was said" (noise) or is the last fallback.
 // Same Premium check as tiya-premium's old "stt" (premium_consume kind tts, no credit used).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
@@ -16,13 +17,14 @@ let dbKeys: Record<string, string> = {};
 let dbAt = 0;
 async function loadKeys(db: any) {
   if (Date.now() - dbAt < 60000) return;
+  await loadAiSwitch(db);
   const { data } = await db.from("ai_server_keys").select("kind,value");
   dbKeys = {};
   for (const r of data || []) dbKeys[r.kind] = r.value;
   dbAt = Date.now();
 }
 const split = (v?: string) => String(v || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
-const keysOf = (kind: "gemini" | "groq", env: string) => [...new Set([...split(dbKeys[kind]), ...split(dbKeys[kind + "_more"]), ...split(Deno.env.get(env))])];
+const keysOf = (kind: "gemini" | "groq", env: string) => [...new Set([...split(dbKeys[kind]), ...split(dbKeys[kind + "_more"]), ...split(envIfOn(env))])];
 const isBn = (l: string) => /^(bengali|bangla|bn)/i.test(l || "bengali");
 
 async function post(url: string, headers: Record<string, string>, body: unknown, ms: number) {

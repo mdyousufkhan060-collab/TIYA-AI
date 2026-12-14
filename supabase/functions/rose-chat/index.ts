@@ -5,6 +5,7 @@
 // Dec 8 2026 16:30 (owner): ROSE talks like a caring human salesperson (../_shared/salesTalk.ts) — asks gently why a
 // customer wants to buy later (size, colour, price…) and answers only with what is true in the shop data. LOCKED.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
 import { handleDiscount, type Prod } from './disc.ts';
 import { salesTalk } from '../_shared/salesTalk.ts';
 import { managerLine, placesLine } from '../_shared/shopManager.ts'; // Dec 8 2026 (owner): owner-name question -> manager's name
@@ -26,12 +27,13 @@ type Src = { kind: 'store' | 'business' | 'demo'; id: string | null; name: strin
 
 // AI for the shop chat: the paid keys saved in Admin › 02 AI KEY & BILLING first, then the server secret; Groq if Gemini fails.
 async function keys(db: any) {
+  await loadAiSwitch(db);
   const { data } = await db.from('ai_server_keys').select('kind,value');
   const m: Record<string, string> = {};
   for (const r of (data as Array<{ kind: string; value: string }>) || []) m[r.kind] = r.value;
   const { data: ps } = await db.from('premium_settings').select('text_model').limit(1).maybeSingle();
   const model = String(ps?.text_model || '').trim();
-  return { gem: m.gemini || Deno.env.get('GEMINI_API_KEY') || '', groq: m.groq || Deno.env.get('GROQ_API_KEY') || '', model: /^gemini-[a-z0-9.-]+$/.test(model) && !/tts|live/.test(model) ? model : 'gemini-3.8-flash' };
+  return { gem: m.gemini || envIfOn("GEMINI_API_KEY") || '', groq: m.groq || envIfOn("GROQ_API_KEY") || '', model: /^gemini-[a-z0-9.-]+$/.test(model) && !/tts|live/.test(model) ? model : 'gemini-3.8-flash' };
 }
 async function gemini(db: any, system: string, history: Array<{ role: string; text: string }>) {
   const k = await keys(db);

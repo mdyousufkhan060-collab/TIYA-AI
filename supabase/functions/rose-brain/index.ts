@@ -3,18 +3,21 @@
 // ROSE Brain: long-term memory + Smart Recall for every signed-in user.
 // Each user only ever reaches their own rows (the user id comes from their login token).
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
 
 const URL_ = Deno.env.get('SUPABASE_URL')!;
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const ANON = Deno.env.get('SUPABASE_ANON_KEY')!;
-const ENV_KEYS = (Deno.env.get('GEMINI_API_KEY') || '').split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
+// Dec 14 2026: the old secret key only while the SERVER AI switch is ON (../_shared/aiSwitch.ts)
+const ENV_KEYS = () => (envIfOn('GEMINI_API_KEY') || '').split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
 // the key the admin pasted inside ROSE (Admin → 02 AI KEY & BILLING) comes first
-let KEYS: string[] = ENV_KEYS;
+let KEYS: string[] = [];
 let keysAt = 0;
 async function loadKeys() {
   if (Date.now() - keysAt < 60000) return;
+  await loadAiSwitch(db);
   const { data } = await db.from('ai_server_keys').select('value').eq('kind', 'gemini').maybeSingle();
-  KEYS = [...new Set([...(data?.value ? [data.value] : []), ...ENV_KEYS])];
+  KEYS = [...new Set([...(data?.value ? [data.value] : []), ...ENV_KEYS()])];
   keysAt = Date.now();
 }
 const EMB_MODELS = ['gemini-embedding-001', 'text-embedding-004'];
@@ -105,7 +108,7 @@ Deno.serve(async (req) => {
   if (action === 'ping') {
     if (body.kind === 'groq') {
       const { data: g } = await db.from('ai_server_keys').select('value').eq('kind', 'groq').maybeSingle();
-      const gk = [...(g?.value ? [g.value] : []), ...(Deno.env.get('GROQ_API_KEY') || '').split(/[,\s]+/).filter(Boolean)];
+      const gk = [...(g?.value ? [g.value] : []), ...(envIfOn('GROQ_API_KEY') || '').split(/[,\s]+/).filter(Boolean)];
       if (!gk.length) return json({ ok: false, error: 'No Groq key yet' });
       const r = await fetch('https://api.groq.com/openai/v1/models', { headers: { Authorization: `Bearer ${gk[0]}` } });
       const d = await r.json().catch(() => ({}));

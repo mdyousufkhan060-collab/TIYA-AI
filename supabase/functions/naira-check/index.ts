@@ -8,6 +8,7 @@
 //   {all:true, only:"<slug>", days}               → the same for one shop (admin test), days = how far back (max 30)
 //   {store_id} + owner's login                    → check that shop now
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
@@ -28,8 +29,9 @@ Return ONLY JSON: {"items":[{"n":<pair number>,"status":"ok"|"wrong"|"unsure","w
 
 async function keys(): Promise<string[]> {
   const split = (v?: string) => String(v || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
+  await loadAiSwitch(db);
   const { data } = await db.from("ai_server_keys").select("kind,value");
-  return [...new Set([...split(Deno.env.get("GEMINI_API_KEY")), ...(data || []).filter((r: any) => r.kind === "gemini" || r.kind === "gemini_more").flatMap((r: any) => split(r.value))])];
+  return [...new Set([...split(envIfOn("GEMINI_API_KEY")), ...(data || []).filter((r: any) => r.kind === "gemini" || r.kind === "gemini_more").flatMap((r: any) => split(r.value))])];
 }
 
 async function ask(prompt: string, ks: string[]): Promise<any | null> {

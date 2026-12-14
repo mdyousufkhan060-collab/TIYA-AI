@@ -2,6 +2,7 @@
 // it) is understood with the admin's Gemini keys (Admin → 04 AI KEY & BILLING), so Premium users need no key of their
 // own. Only logged-in users with ROSE Premium (or the admin) and the GEMINI switch on. Its own function, so nothing else changes.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
@@ -25,11 +26,12 @@ Deno.serve(async (req) => {
     if (!parts.length) return json({ ok: false, message: "ভিডিও পাওয়া যায়নি।" }, 400);
     parts.push({ text: String(body?.prompt || "Describe this video.").slice(0, 4000) });
 
+    await loadAiSwitch(service);
     const { data: rows } = await service.from("ai_server_keys").select("kind,value");
     const split = (v?: string) => String(v || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
     const keys = [...new Set([
       ...(rows || []).filter((r: any) => r.kind === "gemini" || r.kind === "gemini_more").flatMap((r: any) => split(r.value)),
-      ...split(Deno.env.get("GEMINI_API_KEY")),
+      ...split(envIfOn("GEMINI_API_KEY")),
     ])];
     for (const key of keys) {
       for (const model of ["gemini-3.5-flash", "gemini-flash-latest", "gemini-3.5-flash-lite", "gemini-2.5-flash"]) {

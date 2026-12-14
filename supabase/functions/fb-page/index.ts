@@ -3,6 +3,7 @@
 // → reel (upload from ROSE storage, post now or schedule, Reel). Page tokens never go to the app. App secret: Supabase
 // secret FB_APP_SECRET (he sets it himself); App ID / login configuration ID are public.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
@@ -171,8 +172,9 @@ Deno.serve(async (req) => {
       // Dec 6 2026 20:42 (owner: "লিখতে পারে না কেন… শিখাইলা না কেন"): ZAYAN now WATCHES the video (Gemini reads the
       // file from ROSE storage when it is under ~19 MB) and writes in the owner's own caption style
       const brief = String(body?.brief || "").slice(0, 1200), page = String(body?.page || "").slice(0, 80), path = String(body?.path || "");
+      await loadAiSwitch(db);
       const { data: kr } = await db.from("ai_server_keys").select("kind,value").in("kind", ["gemini", "gemini_more"]);
-      const keys = [...(kr || []).flatMap((r: any) => String(r.value || "").split(/[,\s]+/)), ...String(Deno.env.get("GEMINI_API_KEY") || "").split(/[,\s]+/)].map((k) => k.trim()).filter(Boolean);
+      const keys = [...(kr || []).flatMap((r: any) => String(r.value || "").split(/[,\s]+/)), ...String(envIfOn("GEMINI_API_KEY") || "").split(/[,\s]+/)].map((k) => k.trim()).filter(Boolean);
       let video: { mime: string; b64: string } | null = null;
       if (path.startsWith(uid + "/")) {
         const { data: sg } = await db.storage.from("reel-uploads").createSignedUrl(path, 600);

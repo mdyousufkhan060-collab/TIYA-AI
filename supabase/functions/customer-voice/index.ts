@@ -4,13 +4,15 @@
 // note for WhatsApp. Meta's rule: only within 24 h of the customer's last message. Only the signed-in page owner can call.
 // body: { channel: "messenger" | "whatsapp", page_id?, psid?, phone?, text }
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 const G = "https://graph.facebook.com/v25.0";
 
 async function voice(db: any, text: string, enc: "MP3" | "OGG_OPUS"): Promise<Uint8Array | null> {
+  await loadAiSwitch(db);
   const { data } = await db.from("ai_server_keys").select("value").in("kind", ["gemini", "gemini_more"]);
-  const keys = [...new Set([...(data || []).flatMap((r: any) => String(r.value || "").split(/[,\s]+/)), ...String(Deno.env.get("GEMINI_API_KEY") || "").split(/[,\s]+/)].map((k) => k.trim()).filter(Boolean))];
+  const keys = [...new Set([...(data || []).flatMap((r: any) => String(r.value || "").split(/[,\s]+/)), ...String(envIfOn("GEMINI_API_KEY") || "").split(/[,\s]+/)].map((k) => k.trim()).filter(Boolean))];
   for (const key of keys) {
     const r = await fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${key}`, {
       method: "POST", headers: { "Content-Type": "application/json" },

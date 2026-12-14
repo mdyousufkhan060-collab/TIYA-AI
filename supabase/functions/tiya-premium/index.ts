@@ -4,6 +4,7 @@
 // SPEED (v17-20): thinking off for voice, settings cached, user/settings fetched together, Groq Whisper STT,
 // and every step logs how long it took. STT writes only the main speaker (no TV, traffic, far voices).
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { ttsFailed, ttsModelsFor, ttsUsable } from "./ttsGuard.ts";
 import { joinPcm, liveReadAny } from "./liveTts.ts";
@@ -25,6 +26,7 @@ let dbKeys: Record<string, string> = {};
 let dbKeysAt = 0;
 async function loadKeys(service: any) {
   if (Date.now() - dbKeysAt < 60000) return;
+  await loadAiSwitch(service);
   const { data } = await service.from("ai_server_keys").select("kind,value");
   dbKeys = {};
   for (const r of data || []) dbKeys[r.kind] = r.value;
@@ -44,7 +46,7 @@ const keyList = (name: string) => {
   // LOCKED (owner, Nov 29 2026): many keys — the main one, the extra ones added in Admin (kind "<x>_more"), then secrets
   const split = (v?: string) => String(v || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
   const fromAdmin = kind ? [...split(dbKeys[kind]), ...split(dbKeys[kind + "_more"])] : [];
-  const fromEnv = split(Deno.env.get(name));
+  const fromEnv = split(envIfOn(name));
   return [...new Set([...fromAdmin, ...fromEnv])];
 };
 

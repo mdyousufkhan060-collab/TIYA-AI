@@ -4,6 +4,7 @@
 // and writes the short report. Nothing is done without his YES (team_idea_decide makes a TEAM LIVE job). He is told by
 // voice (notification "ROSE · TEAM IDEAS") and Gmail (Brevo). Uses the admin's AI keys; ROSE Premium or admin only.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
@@ -13,12 +14,13 @@ const SITE = "https://www.myrosebd.com";
 
 let keys: Record<string, string[]> = {};
 async function loadKeys(db: any) {
+  await loadAiSwitch(db);
   const { data } = await db.from("ai_server_keys").select("kind,value");
   const split = (v?: string) => String(v || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
   const by = (k: string) => (data || []).filter((r: any) => r.kind === k || r.kind === k + "_more").flatMap((r: any) => split(r.value));
   keys = {
-    gemini: [...new Set([...by("gemini"), ...split(Deno.env.get("GEMINI_API_KEY"))])],
-    groq: [...new Set([...by("groq"), ...split(Deno.env.get("GROQ_API_KEY"))])],
+    gemini: [...new Set([...by("gemini"), ...split(envIfOn("GEMINI_API_KEY"))])],
+    groq: [...new Set([...by("groq"), ...split(envIfOn("GROQ_API_KEY"))])],
   };
 }
 async function askGroq(system: string, user: string, max = 1400): Promise<string | null> {

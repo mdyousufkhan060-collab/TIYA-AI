@@ -5,6 +5,7 @@
 // action "usage" = log what the talk really cost (Admin › Money).
 // Its own function, so the old voice (tiya-premium) keeps working as the backup.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const cors = {
@@ -15,10 +16,11 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
 async function geminiKeys(service: any): Promise<string[]> {
+  await loadAiSwitch(service);
   const { data } = await service.from("ai_server_keys").select("kind,value").in("kind", ["gemini", "gemini_more"]);
   const split = (v?: string) => String(v || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
   const fromDb = (data || []).flatMap((r: any) => split(r.value));
-  return [...new Set([...fromDb, ...split(Deno.env.get("GEMINI_API_KEY"))])];
+  return [...new Set([...fromDb, ...split(envIfOn("GEMINI_API_KEY"))])];
 }
 
 serve(async (req) => {

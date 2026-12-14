@@ -1,3 +1,4 @@
+import { loadAiSwitch, envIfOn } from "./aiSwitch.ts";
 // 🔒 LOCKED (owner MD YOUSUF KHAN, Dec 9 2026 11:52 — mockup OK, task 4 "LATER"): when a shop's customer says they will
 // buy later ("পরে নেব", "বেতন পেলে নেব", "ভেবে দেখি", "later"…) in the website chat or on Messenger, ROSE keeps them in
 // ORDERS › LATER: the product + size they liked, why they stopped, their words, the date they asked to be reminded, and a
@@ -15,8 +16,9 @@ const phoneIn = (t: string) => (String(t || '').replace(/[০-৯]/g, (d) => Str
 
 async function ai(db: any, prompt: string): Promise<any | null> {
   const split = (v?: string) => String(v || '').split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
+  await loadAiSwitch(db);
   const { data } = await db.from('ai_server_keys').select('kind,value');
-  const ks = [...new Set([...(data || []).filter((r: any) => r.kind === 'gemini' || r.kind === 'gemini_more').flatMap((r: any) => split(r.value)), ...split(Deno.env.get('GEMINI_API_KEY'))])];
+  const ks = [...new Set([...(data || []).filter((r: any) => r.kind === 'gemini' || r.kind === 'gemini_more').flatMap((r: any) => split(r.value)), ...split(envIfOn("GEMINI_API_KEY"))])];
   const { data: ps } = await db.from('premium_settings').select('text_model').limit(1).maybeSingle();
   const models = [...new Set([String(ps?.text_model || '').trim(), 'gemini-3.5-flash-lite'].filter((m) => /^gemini-[a-z0-9.-]+$/.test(m) && !/tts|live/.test(m)))];
   for (const model of models) {

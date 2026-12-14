@@ -12,6 +12,7 @@
 // Never sends anyone's phone, e-mail or password (masked in SQL). Never changes anything — it only reports.
 // Who can run it: the cron (header x-cron-key = cron_keys 'jobs') or a signed-in admin ({force:true} to send again).
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
 import { roseMail } from "../_shared/roseMail.ts";
 import { CODE_MAP } from "./codeMap.ts";
 
@@ -41,9 +42,10 @@ async function pageCheck(urls: string[]) {
 
 async function senior(db: Any, data: Any, yesterday: string[], memory: Any[], prevData: Any): Promise<Any | null> {
   const split = (v?: string) => String(v || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
+  await loadAiSwitch(db);
   const { data: ks } = await db.from("ai_server_keys").select("kind,value");
-  const gem = [...new Set([...(ks || []).filter((r: Any) => r.kind === "gemini" || r.kind === "gemini_more").flatMap((r: Any) => split(r.value)), ...split(Deno.env.get("GEMINI_API_KEY"))])];
-  const groq = (ks || []).find((r: Any) => r.kind === "groq")?.value || Deno.env.get("GROQ_API_KEY") || "";
+  const gem = [...new Set([...(ks || []).filter((r: Any) => r.kind === "gemini" || r.kind === "gemini_more").flatMap((r: Any) => split(r.value)), ...split(envIfOn("GEMINI_API_KEY"))])];
+  const groq = (ks || []).find((r: Any) => r.kind === "groq")?.value || envIfOn("GROQ_API_KEY") || "";
   const { data: ps } = await db.from("premium_settings").select("text_model").limit(1).maybeSingle();
   const chosen = String(ps?.text_model || "").trim();
   const models = [...new Set(["gemini-3.8-pro", "gemini-3.5-pro", "gemini-3.8-flash", chosen].filter((m) => /^gemini-[a-z0-9.-]+$/.test(m) && !/tts|live/.test(m)))];

@@ -8,6 +8,7 @@
 // Dec 7 2026 16:46 (owner): ads only on a video ALREADY POSTED on his Page (page_videos → plan.post_id → the ad uses that
 // post itself, its likes and comments stay). Default budget 1 USD (130 Tk) a day; always built PAUSED; start only after YES.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
@@ -39,8 +40,9 @@ function fix(d: any, act: string) {
 let keys: string[] = [];
 async function zayan(db: any, brief: string): Promise<{ text: string; headline: string } | null> {
   if (!keys.length) {
+    await loadAiSwitch(db);
     const { data } = await db.from("ai_server_keys").select("kind,value").in("kind", ["gemini", "gemini_more"]);
-    keys = [...(data || []).flatMap((r: any) => String(r.value || "").split(/[,\s]+/)), ...String(Deno.env.get("GEMINI_API_KEY") || "").split(/[,\s]+/)].map((k) => k.trim()).filter(Boolean);
+    keys = [...(data || []).flatMap((r: any) => String(r.value || "").split(/[,\s]+/)), ...String(envIfOn("GEMINI_API_KEY") || "").split(/[,\s]+/)].map((k) => k.trim()).filter(Boolean);
   }
   const sys = `You are ZAYAN, ROSE's marketing writer. Write a Facebook / Instagram video ad in Bengali for Bangladesh. Reply ONLY JSON {"text":"primary text, 2-4 short lines, a hook first, 1-2 fitting emoji, no hashtags spam, max 400 chars","headline":"max 40 chars"}. Never promise things the brief does not say. No prices unless the brief gives them.`;
   for (const k of keys.slice(0, 4)) {

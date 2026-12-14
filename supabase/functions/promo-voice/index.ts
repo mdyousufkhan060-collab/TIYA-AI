@@ -1,6 +1,7 @@
 // LOCKED (owner MD YOUSUF KHAN, Dec 7 2026): ROSE's voice for promo / explainer videos — same voice code as guide-voice,
 // own file so the locked guide-voice never changes. {action:"make", guide:"pixel1"} → public bucket guide/pixel1/<n>.mp3
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 const json = (b: unknown) => new Response(JSON.stringify(b), { headers: { ...cors, "Content-Type": "application/json" } });
@@ -13,8 +14,9 @@ const GUIDES: Record<string, string[]> = {
 
 async function keys(): Promise<string[]> {
   const split = (v?: string) => String(v || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
+  await loadAiSwitch(db);
   const { data } = await db.from("ai_server_keys").select("kind,value");
-  return [...new Set([...split(Deno.env.get("GEMINI_API_KEY")), ...(data || []).filter((r: any) => r.kind === "gemini" || r.kind === "gemini_more").flatMap((r: any) => split(r.value))])];
+  return [...new Set([...split(envIfOn("GEMINI_API_KEY")), ...(data || []).filter((r: any) => r.kind === "gemini" || r.kind === "gemini_more").flatMap((r: any) => split(r.value))])];
 }
 
 const GEMINI = "https://generativelanguage.googleapis.com/v1beta";

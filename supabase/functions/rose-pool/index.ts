@@ -5,6 +5,7 @@
 // once. Every try is written to ai_calls (provider, model, ok, time, error) for Admin → AI monitor. No key is ever
 // returned or logged. Only signed-in Premium / admin users may use it (premium_consume check, no credit used here).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
@@ -14,13 +15,14 @@ let dbKeys: Record<string, string> = {};
 let dbAt = 0;
 async function loadKeys(db: any) {
   if (Date.now() - dbAt < 60000) return;
+  await loadAiSwitch(db);
   const { data } = await db.from("ai_server_keys").select("kind,value");
   dbKeys = {};
   for (const r of data || []) dbKeys[r.kind] = r.value;
   dbAt = Date.now();
 }
 const split = (v?: string) => String(v || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
-const keysOf = (kind: string) => [...new Set([...split(dbKeys[kind]), ...split(dbKeys[kind + "_more"]), ...split(Deno.env.get(kind.toUpperCase() + "_API_KEY"))])];
+const keysOf = (kind: string) => [...new Set([...split(dbKeys[kind]), ...split(dbKeys[kind + "_more"]), ...split(envIfOn(kind.toUpperCase() + "_API_KEY"))])];
 
 // the pool, best first. Names that a provider retires simply fail, rest, and show up in the monitor.
 const POOL: Array<{ p: string; kind: string; models: string[] }> = [

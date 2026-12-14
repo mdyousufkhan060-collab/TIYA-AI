@@ -5,6 +5,7 @@
 //   {action:"search", query}  → { files:[{slug,title,body,score}] }   (user's own login; admin files only for admins)
 //   {action:"embed"}          → embeds files whose embedding is missing (after a sync, and by cron)
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
@@ -14,9 +15,10 @@ let keys: string[] = [];
 let keysAt = 0;
 async function loadKeys(db: any) {
   if (Date.now() - keysAt < 60000 && keys.length) return;
+  await loadAiSwitch(db);
   const { data } = await db.from("ai_server_keys").select("kind,value");
   const split = (v?: string) => String(v || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
-  keys = [...new Set([...(data || []).filter((r: any) => r.kind === "gemini" || r.kind === "gemini_more").flatMap((r: any) => split(r.value)), ...split(Deno.env.get("GEMINI_API_KEY"))])];
+  keys = [...new Set([...(data || []).filter((r: any) => r.kind === "gemini" || r.kind === "gemini_more").flatMap((r: any) => split(r.value)), ...split(envIfOn("GEMINI_API_KEY"))])];
   keysAt = Date.now();
 }
 

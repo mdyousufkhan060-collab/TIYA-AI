@@ -4,6 +4,7 @@
 // (score out of 10, small fixes) before it is "done". Every step is written to team_log, so ROSE can tell the owner and
 // the TEAM LIVE page shows it live. Uses the admin's keys (Admin → AI KEY & BILLING); ROSE Premium or admin only.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
@@ -22,12 +23,13 @@ let keys: Record<string, string[]> = {};
 let keysAt = 0;
 async function loadKeys(db: any) {
   if (Date.now() - keysAt < 60000) return;
+  await loadAiSwitch(db);
   const { data } = await db.from("ai_server_keys").select("kind,value");
   const split = (v?: string) => String(v || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
   const by = (k: string) => (data || []).filter((r: any) => r.kind === k || r.kind === k + "_more").flatMap((r: any) => split(r.value));
   keys = {
-    gemini: [...new Set([...by("gemini"), ...split(Deno.env.get("GEMINI_API_KEY"))])],
-    groq: [...new Set([...by("groq"), ...split(Deno.env.get("GROQ_API_KEY"))])],
+    gemini: [...new Set([...by("gemini"), ...split(envIfOn("GEMINI_API_KEY"))])],
+    groq: [...new Set([...by("groq"), ...split(envIfOn("GROQ_API_KEY"))])],
   };
   keysAt = Date.now();
 }
