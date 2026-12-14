@@ -7,10 +7,11 @@
 import type { NotificationItem } from '../types/tiya';
 import { supabase } from './supabase';
 
-export type Jump = { tab: 'orders' | 'inbox'; find?: string; open?: string } | null;
+export type Jump = { tab: 'orders' | 'inbox' | 'dashboard'; find?: string; open?: string } | null;
 
 export function jumpOf(n: Pick<NotificationItem, 'title' | 'body'> & { link?: string | null }): Jump {
   const link = String(n.link || '');
+  if (link === 'renew') return { tab: 'dashboard' }; // 🔒 Dec 14 2026: website plan ending → the shop admin (RENEW line on top)
   const m = link.match(/^inbox:([0-9a-f-]{36})$/i);
   if (m) return { tab: 'inbox', open: m[1] };
   const title = String(n.title || '');
@@ -32,7 +33,7 @@ export async function doJump(j: NonNullable<Jump>, open: (args: Record<string, s
     shop = Boolean((data as unknown[] | null)?.length);
   } catch { /* keep the shop path */ }
   if (shop) open({ action: 'open', store_tab: j.tab });
-  else open({ action: 'open', page: 'workspace', subpage: j.tab === 'inbox' ? 'biz_inbox' : 'orders' });
+  else if (j.tab !== 'dashboard') open({ action: 'open', page: 'workspace', subpage: j.tab === 'inbox' ? 'biz_inbox' : 'orders' });
   window.setTimeout(() => {
     if (shop && j.tab === 'orders' && j.find) window.dispatchEvent(new CustomEvent('rose-store-tab', { detail: 'orders:' + j.find }));
     if (j.tab === 'inbox' && j.open) window.dispatchEvent(new CustomEvent('rose-inbox-open', { detail: j.open }));

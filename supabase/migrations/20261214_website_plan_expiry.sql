@@ -1,0 +1,4 @@
+-- 🔒 Dec 14 2026 14:15 (owner OK, mockup shop_plan_expiry_mockup) — applied live via MCP (migration website_plan_expiry).
+-- store_owner_active: website_access.ends_at + 3 days (grace). website_expiry_notes (service only) + _website_expiry_reminders()
+-- (cron website-expiry-reminders 03:11 UTC daily): bell '⏳ Website plan · …' link 'renew' at 7/3/1 days and on the end day.
+-- store_paused_info(slug, domain) (anon): name + shop WhatsApp only while paused. push_pull also sends '⏳ Website plan'.

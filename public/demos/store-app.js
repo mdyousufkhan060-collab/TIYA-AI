@@ -128,7 +128,11 @@ if (liveSlug || ownDomain) {
     return st;
   }).then(function (st) {
     var r = st[0];
-    if (!r) return sb('rpc/store_status', ownDomain ? { p_domain: ownDomain } : { p_slug: liveSlug }).then(function (x) { throw new Error(x === 'paused' ? 'This store is paused right now. The owner can renew the plan at myrosebd.com.' : 'This store is not open yet.'); }, function () { throw new Error('This store is not open yet.'); });
+    // 🔒 Dec 14 2026 (owner OK, shop_plan_expiry_mockup): a paused shop says so in Bangla, with the shop's own WhatsApp
+    if (!r) return sb('rpc/store_status', ownDomain ? { p_domain: ownDomain } : { p_slug: liveSlug }).then(function (x) {
+      if (x !== 'paused') throw new Error('This store is not open yet.');
+      return sb('rpc/store_paused_info', ownDomain ? { p_domain: ownDomain } : { p_slug: liveSlug }).then(function (i) { var e = new Error('paused'); e.paused = i || {}; throw e; }, function () { var e = new Error('paused'); e.paused = {}; throw e; });
+    }, function (e) { if (e && e.paused) throw e; throw new Error('This store is not open yet.'); });
     return (EMB && EMB.r.id === r.id ? Promise.resolve([EMB.cats, EMB.prods]) : Promise.all([sb('store_categories?select=*&store_id=eq.' + r.id + '&order=sort', null, PREVIEW_TOK), sb('store_products?select=*&store_id=eq.' + r.id + '&active=eq.true&order=sort', null, PREVIEW_TOK)])).then(function (x) {
       var cats = x[0], prods = x[1], byId = {}, subOf = {}, idx = {};
       cats.forEach(function (c) { idx[c.id] = c; });
@@ -163,6 +167,14 @@ if (liveSlug || ownDomain) {
     var dbar = document.getElementById('demoBar'); if (dbar) dbar.style.display = 'none';
     var ft0 = document.querySelector('footer'); if (ft0) ft0.style.display = 'none';
     var net = /fetch|network|load failed|Failed/i.test(String(e && e.message));
+    if (e && e.paused) {
+      var pw = String(e.paused.whatsapp || '').replace(/\D/g, ''); if (/^01\d{9}$/.test(pw)) pw = '88' + pw;
+      var pn = String(e.paused.name || '').replace(/[<>&"]/g, '');
+      document.getElementById('view').innerHTML = '<div class="panel" style="text-align:center;padding:40px">🛍️<h3>' + (pn ? pn + ' — ' : '') + 'দোকানটি সাময়িক বন্ধ আছে</h3><p style="color:#64748b;font-size:14px">অর্ডার বা খোঁজখবরের জন্য দোকানে সরাসরি যোগাযোগ করুন।</p>' +
+        (pw ? '<a class="btn" style="display:inline-block;width:auto;padding:10px 18px;background:#0f6e56;color:#fff;text-decoration:none" href="https://wa.me/' + pw + '" target="_blank" rel="noopener">WHATSAPP THE SHOP</a>' : '') +
+        '<p style="margin-top:14px;font-size:13px;color:#64748b">Store owner? <a style="color:var(--c);font-weight:700" href="https://www.myrosebd.com/app?open=store">Open your admin</a> to renew.</p></div>';
+      return;
+    }
     document.getElementById('view').innerHTML = '<div class="panel" style="text-align:center;padding:40px">🛍️<h3>' + (net ? 'Could not load the store. Check the internet and try again.' : (e.message || 'Store not found')) + '</h3>' +
       '<button class="btn" style="display:inline-block;width:auto;padding:10px 18px" onclick="location.reload()">Try again</button>' +
       (net ? '' : '<p style="margin-top:14px;font-size:13px;color:#64748b">Store owner? <a style="color:var(--c);font-weight:700" href="https://www.myrosebd.com/app?open=store">Open your admin</a> to preview or publish.</p>') + '</div>';

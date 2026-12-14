@@ -33,6 +33,8 @@ import { BusinessInbox } from './BusinessInbox';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronRight, ExternalLink, Loader2, Menu, Moon, Plus, Sun, Trash2, X } from 'lucide-react';
 import { ShopPlanPage } from '../premium/MyPlans';
+import { ShopPlanBar } from './ShopPlanBar'; // 🔒 Dec 14 2026 plan end
+import { ClosedShopOrders } from './ClosedShopOrders'; // 🔒 Dec 14 2026 plan end
 import { supabase } from '../../lib/supabase';
 import { OwnerLockRow, StaffPremiumSwitch, roleLabel } from './StaffExtras'; // Dec 13 2026: FULL ACCESS + SHARE ROSE PREMIUM
 import { CourierTabs } from './CourierTabs';
@@ -328,7 +330,8 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
     void supabase.rpc('store_staff_list', { p_store: store.id }).then(({ data }) => setStaffList((data as StaffRow[]) || []));
   }, [tab, store?.id]);
 
-  const active = isAdmin || (access && new Date(access.ends_at) > new Date()) || Object.keys(roles).length > 0;
+  // 🔒 Dec 14 2026 (owner OK): 3 extra days after the end date (the server's store_owner_active uses the same 3 days)
+  const active = isAdmin || (access && new Date(access.ends_at).getTime() + 3 * 864e5 > Date.now()) || Object.keys(roles).length > 0;
 
   if (loading) return (
     <div className={`rose-adm ${light ? 'adm-light' : ''} fixed inset-0 z-[60] grid place-items-center bg-[#05070B]`}>
@@ -366,6 +369,8 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
           {msg && <p className="mt-2 text-[12px] text-teal-200">{msg}</p>}
         </div>
         <ShopPlanPage onPaid={() => void load()} />
+        {/* 🔒 Dec 14 2026 (owner OK): a paused shop's owner still sees the orders and can finish deliveries (ClosedShopOrders.tsx) */}
+        {stores[0] && stores[0].owner_id === userId && <ClosedShopOrders storeId={stores[0].id} />}
       </div>
     );
   }
@@ -650,6 +655,8 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
         </select>
       )}
       {/* LOCKED (owner OK, Dec 1 2026 10:40 AM): MY DETAILS card · ROSE SUPPORT · 00 INSTALL ADMIN APP on top (StoreOwnerTop.tsx) */}
+      {/* 🔒 Dec 14 2026 (owner OK, shop_plan_expiry_mockup): plan ending / ended line + RENEW (ShopPlanBar.tsx) */}
+      {myRole === 'owner' && !previewRole && !isAdmin && <ShopPlanBar endsAt={access?.ends_at} onPaid={() => void load()} />}
       {myRole === 'owner' && !previewRole && (
         <StoreOwnerTop
           store={store as unknown as Parameters<typeof StoreOwnerTop>[0]['store']}
@@ -658,7 +665,8 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
           status={(() => {
             const left = access && !isAdmin ? Math.ceil((new Date(access.ends_at).getTime() - Date.now()) / 864e5) : null;
             if (store.suspended) return 'SUSPENDED';
-            if (left !== null && left <= 0) return 'PAUSED · plan ended';
+            if (left !== null && left <= -3) return 'PAUSED · plan ended';
+            if (left !== null && left <= 0) return 'LIVE · plan ended · RENEW';
             if (!store.published) return 'DRAFT · not published';
             return `LIVE${left !== null ? ` · ${left} days left` : ''}`;
           })()}
