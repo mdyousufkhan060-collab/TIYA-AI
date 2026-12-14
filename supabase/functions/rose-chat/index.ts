@@ -88,6 +88,7 @@ Deno.serve(async (req) => {
   if (slug) {
     const { data: s } = await db.from('stores').select('*').eq('slug', slug).eq('published', true).eq('suspended', false).maybeSingle();
     if (!s) return json({ error: 'Store not found' }, 404);
+    const { data: biz } = await db.rpc('can_use_business', { p_user: s.owner_id });
     const { data: auto } = await db.rpc('store_autopilot_plan_ok', { p_store: s.id });
     const { data: prods } = await db.from('store_products').select('id,name,price,old_price,stock,short_description,options_label,options').eq('store_id', s.id).eq('active', true).order('sort').limit(150);
     const pay = Object.entries((s.pay_numbers || {}) as Record<string, string>).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(', ');
@@ -107,7 +108,19 @@ Deno.serve(async (req) => {
     const autopilot = Boolean(auto);
     // 🔒 Dec 14 2026 (owner: "একজন চ্যাট ওইখানে পার্মানেন্ট ভাবে বসে দাও… শুধু কাস্টমারের সাথে কথা"): EVERY published shop's
     // chat is answered by MIRA (chat only: no orders, nothing else), not only ROSE Business shops; the owner can still turn it off
-    src = { kind: 'store', id: s.id, name: s.name, ai: s.chat_ai !== false, owner: s.owner_id, info, welcome: '', contact: s.whatsapp || s.phone || '', autopilot, prods: (prods || []).map((p: any) => ({ id: p.id, name: p.name, price: Number(p.price) || 0 })) };
+    // 🔒 Dec 14 2026 12:49 (owner: "আমার ফ্রি কী যেন শেষ না হয়"): a website-only shop (no ROSE Business / auto-pilot) gets
+    // MIRA's AI replies up to N a day (site_settings shop_chat_ai_daily, default 30); after that the shop owner replies
+    let ai = s.chat_ai !== false;
+    if (ai && !biz && !autopilot) {
+      const { data: lim } = await db.from('site_settings').select('value').eq('key', 'shop_chat_ai_daily').maybeSingle();
+      const raw = Number(lim?.value);
+      const cap = Number.isFinite(raw) ? Math.max(0, Math.min(1000, Math.round(raw))) : 30;
+      const day = new Date(Date.now() + 6 * 3600000); day.setUTCHours(0, 0, 0, 0);
+      const since = new Date(day.getTime() - 6 * 3600000).toISOString(); // Bangladesh midnight
+      const { count: used } = await db.from('rose_chat').select('id', { count: 'exact', head: true }).eq('store_id', s.id).eq('sender', 'rose').gt('created_at', since);
+      if ((used || 0) >= cap) ai = false;
+    }
+    src = { kind: 'store', id: s.id, name: s.name, ai, owner: s.owner_id, info, welcome: '', contact: s.whatsapp || s.phone || '', autopilot, prods: (prods || []).map((p: any) => ({ id: p.id, name: p.name, price: Number(p.price) || 0 })) };
   } else if (key) {
     const { data: b } = await db.from('businesses').select('*').eq('chat_key', key).maybeSingle();
     if (!b) return json({ error: 'Chat not found' }, 404);
