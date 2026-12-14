@@ -35,6 +35,7 @@ function makeTo16k() {
 import { catchReplyMode, getReplyMode, setReplyMode } from '../lib/replyMode';
 import { appendErrorLog } from '../utils/storage';
 import { playThroughEchoLoop, type EchoLoop } from '../lib/echoLoopback';
+import { roseLocked } from '../lib/businessLock';
 
 // 🔒 Dec 9 2026: ROSE's voice plays through a local WebRTC loop so the browser removes it from the mic (echoLoopback.ts)
 let echoLoop: EchoLoop | null = null;
@@ -293,6 +294,7 @@ export function useTiyaLiveVoice({
   }, []);
 
   const startVoice = useCallback(async () => {
+    if (roseLocked()) return; // 🔒 Dec 14 2026: Business free month over (lib/businessLock.ts)
     // 🔒 Dec 10 2026 16:50 (owner: "কোন ভয়েস নাই"): "words only" had been switched on (a misheard "…ভয়েস…বন্ধ"), and the
     // PC chat shows no sign of it — turning the voice talk on always brings her voice back
     if (getReplyMode() === 'text') setReplyMode('both');

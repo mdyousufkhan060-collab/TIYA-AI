@@ -7,6 +7,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { isPlayApp } from '../../lib/playApp';
 import { supabase } from '../../lib/supabase';
+import { BIZ_CONTACT } from '../../lib/businessLock';
 
 type Info = { on_sale: boolean; price: number; trial_days: number; features: string; lifetime_gift_months: number; active: boolean; status: string | null; ends_at: string | null; days_left: number; trial_available: boolean; pending: number };
 
@@ -68,6 +69,13 @@ export const YearlyPremiumCard: React.FC = () => {
         {feats.map((x) => <li key={x}>✓ {x}</li>)}
         {i.lifetime_gift_months > 0 && <li className="text-emerald-700">🎁 LIFETIME ওয়েবসাইট নিলে {i.lifetime_gift_months} মাস ROSE PREMIUM ফ্রি</li>}
       </ul>
+      {/* 🔒 Dec 14 2026 (owner): not paid yet (free month or nothing) → how to reach us; once paid this goes, days left stay above */}
+      {(!i.active || i.status === 'trial') && (
+        <div className="mt-2 rounded-lg border border-amber-300 bg-white p-2 text-[12px] text-slate-800">
+          Premium নিতে চাইলে যোগাযোগ করুন: <b>{BIZ_CONTACT.phone}</b> (ফোন / WhatsApp) · {BIZ_CONTACT.email}
+          <a href={`https://wa.me/${BIZ_CONTACT.whatsapp}`} target="_blank" rel="noreferrer" className="mt-1.5 flex h-9 items-center justify-center bg-emerald-700 text-[11px] font-extrabold tracking-[0.12em] text-white">WHATSAPP</a>
+        </div>
+      )}
       {i.pending > 0 && <p className="mt-2 text-[11.5px] font-bold text-amber-700">আপনার পেমেন্ট যাচাই হচ্ছে…</p>}
       {!buy && (
         <div className="mt-3 flex gap-2">

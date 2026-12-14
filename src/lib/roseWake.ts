@@ -19,6 +19,7 @@ export type Ort = {
 };
 
 import { vtrace } from './voiceTrace';
+import { roseLocked } from './businessLock';
 
 const ORT_VER = '1.22.0';
 const ORT_CDNS = [`https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VER}/dist/`, `https://unpkg.com/onnxruntime-web@${ORT_VER}/dist/`];
@@ -141,6 +142,7 @@ export const wakeRunning = () => running;
 export async function startWake(onWake: (score: number) => void): Promise<boolean> {
   if (running) return true;
   if (wakeOff()) return false;
+  if (roseLocked()) return false; // 🔒 Dec 14 2026: Business free month over (lib/businessLock.ts)
   running = true;
   peak = 0;
   try {

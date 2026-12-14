@@ -77,6 +77,9 @@ import { SettingsShell } from './components/settings/SettingsShell';
 import { HowToSetupPage } from './components/settings/HowToSetupPage';
 import { ForgotPasswordFlow, usePwResetFlag } from './components/auth/ForgotPasswordFlow';
 import { LoginScreen } from './components/auth/LoginScreen';
+import { BusinessLockCard } from './components/premium/BusinessLockCard'; // 🔒 Dec 14 2026 business lock
+import { checkBusinessLock, clearBusinessLock, forgetLockedSignOut, markLockedSignOut, takeLockedSignOut, type LockState } from './lib/businessLock';
+import { stopWake } from './lib/roseWake';
 import { AgeCheckScreen } from './components/auth/AgeCheckScreen';
 import { OnboardingScreen } from './components/auth/OnboardingScreen';
 import { HomeScreen } from './components/HomeScreen';
@@ -2632,6 +2635,27 @@ export default function App() {
     navHistoryRef.current = [];
   }, [stopVoice]);
 
+  // 🔒 Dec 14 2026 (owner OK): BUSINESS LOCK — 30 free days, then ROSE PREMIUM · YEARLY or ROSE locks (lib/businessLock.ts)
+  const [bizLock, setBizLock] = useState<LockState | null>(null);
+  useEffect(() => {
+    const uid = session?.user?.id;
+    if (!uid || !profileLoaded) { clearBusinessLock(); setBizLock(null); return; }
+    let gone = false;
+    const run = async () => {
+      const st = await checkBusinessLock();
+      if (gone) return;
+      setBizLock(st);
+      if (!st?.locked) { if (st) forgetLockedSignOut(); return; }
+      stopVoice();
+      stopWake();
+      if (!st.has_shop) { markLockedSignOut(); void handleSignOut(); }
+    };
+    void run();
+    const t = window.setInterval(() => void run(), 10 * 60 * 1000);
+    return () => { gone = true; window.clearInterval(t); };
+  }, [session?.user?.id, profileLoaded, profile?.account_mode, stopVoice, handleSignOut]);
+  const bizLockedHere = Boolean(bizLock?.locked && bizLock.has_shop) && !(activeTab === 'settings' && settingsPage === 'workspace' && settingsSubpage === 'store');
+
   // Log the login once, then check every minute whether Admin logged this user out.
   useEffect(() => {
     const uid = session?.user?.id;
@@ -3158,6 +3182,11 @@ export default function App() {
           : 'flex min-h-[100dvh] w-full items-center justify-center gap-4 bg-[#05070B] pc:p-3'
       } ${settings.reduceMotion ? 'reduce-motion' : ''}`}
     >
+      {bizLockedHere && (
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/90 p-4" data-testid="business-lock">
+          <BusinessLockCard onOpenShop={() => navigateTo('settings', 'workspace', 'store')} onSignOut={() => void handleSignOut()} />
+        </div>
+      )}
       {isAdmin && <AdminBillAsk />}{isAdmin && <BillViewer />}{/* 🔒 Dec 12 2026 (owner OK): 30-min bill ask, admin only */}
       {/* Dec 4 2026 20:46 (owner): the small talking face is removed — the gold orb on ROSE's picture shows the voice now */}
       {false && <RoseTalkingFace
@@ -3411,7 +3440,12 @@ export default function App() {
             Loading ROSE...
           </div>
         ) : !session ? (
-          <LoginScreen />
+          takeLockedSignOut() ? (
+            <div className="flex flex-1 flex-col items-center overflow-y-auto">
+              <div className="w-full px-4 pt-4 flex justify-center"><BusinessLockCard /></div>
+              <LoginScreen />
+            </div>
+          ) : <LoginScreen />
         ) : gateWaiting ? (
           <div className="flex flex-1 items-center justify-center text-xs text-slate-500 dark:text-slate-400" data-testid="account-gate">
             আপনার অ্যাকাউন্ট দেখা হচ্ছে…

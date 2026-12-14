@@ -197,6 +197,7 @@ export function nativeSttOn(): boolean {
 
 export { wantsDirections, directionsPlace } from '../lib/mapIntent';
 import { wantsDirections, directionsPlace } from '../lib/mapIntent';
+import { roseLocked } from '../lib/businessLock';
 
 export function wantsYoutubePlay(t: string): boolean {
   const s = t.toLowerCase();
@@ -1905,6 +1906,7 @@ export function usePremiumVoice(opts: Options) {
 
   const start = useCallback(() => {
     if (activeRef.current) return;
+    if (roseLocked()) return; // 🔒 Dec 14 2026: Business free month over (lib/businessLock.ts)
     setErrorText('');
     warmBrainFiles(); // Dec 1: wake the knowledge server now, so the first answer is not slow
     void import('../lib/voiceTrace').then((m) => m.vtrace('step_voice_started', 'ROSE PREMIUM step voice (slow path)')); // 🔒 Dec 12 2026
