@@ -17,3 +17,5 @@
 **Test:** myrosebd.com loads, 2 hero phones + 13 phones in the row show; only one stores.js script tag; /app viewport still has user-scalable=no; PageSpeed mobile.
 **Security:** front-end only, no data/permissions touched.
 **Undo:** revert commit 17248cf.
+
+**Follow-up (owner OK on mockup):** header GET STARTED / OPEN ROSE button bg-pink-500 → bg-pink-600 (hover pink-500); white-text contrast 3.5 → 6.0. Undo: change it back in Landing.tsx.

@@ -247,7 +247,8 @@ export const Landing: React.FC = () => {
           <div className="ml-auto flex items-center gap-2 xl:ml-4">
             {/* LOCKED (owner, Nov 30): Gmail sign-in on the website (GoogleAccount.tsx) */}
             <span className="hidden sm:inline-flex"><GoogleChip back="/" /></span>
-            <a href={APP_URL} className="inline-flex h-9 items-center rounded-full bg-pink-500 px-5 text-xs font-bold text-white shadow-[0_0_24px_-6px_#FF4D8D] hover:bg-pink-400">
+            {/* 🔒 Dec 14 2026 (owner OK, contrast mockup): a bit darker pink (pink-600) so the white text reads clearly */}
+            <a href={APP_URL} className="inline-flex h-9 items-center rounded-full bg-pink-600 px-5 text-xs font-bold text-white shadow-[0_0_24px_-6px_#FF4D8D] hover:bg-pink-500">
             {signedIn ? 'OPEN ROSE' : 'GET STARTED'}
             </a>
           </div>
