@@ -136,6 +136,7 @@
       "source": "/store-sitemap.xml",
       "destination": "/api/sitemap"
     },
+    { "source": "/BingSiteAuth.xml", "destination": "/api/sitemap?feed=bingauth" },
     { "source": "/llms.txt", "has": [{ "type": "host", "value": "(www\\.)?myrosebd\\.com" }], "destination": "/seo/llms-main.txt" },
     { "source": "/llms.txt", "destination": "/api/sitemap?feed=llms" },
     {
