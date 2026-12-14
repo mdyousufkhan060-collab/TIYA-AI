@@ -1306,3 +1306,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-14 · Product page video place (owner): YouTube videos after the first 2 photos, big picture = first photo; one tap plays / two taps YouTube kept · store-app.js gallery() · note docs/work-notes/2026-12-14-product-video-order.md
 - 2026-12-14 · RECENTLY VIEWED row (owner OK on mockup) · public/demos/recent.js + 3 lines in store-app.js (home under banner, product page bottom), per phone only · note docs/work-notes/2026-12-14-recently-viewed.md
 - 2026-12-14 · BING for every shop (owner) · bing-sync function + cron bing-sync-hourly, /BingSiteAuth.xml on every host (api/_bing_auth.js), secret BING_WEBMASTER_API_KEY set by the owner · note docs/work-notes/2026-12-14-bing-sync.md
+- 2026-12-14 · Shop link NAME PLATE (owner OK on mockup) · src/lib/shopNamePlate.ts, StorePanel useEffect, api/shop.js og:image (home link) · note docs/work-notes/2026-12-14-name-plate.md
