@@ -3184,7 +3184,7 @@ export default function App() {
     >
       {bizLockedHere && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/90 p-4" data-testid="business-lock">
-          <BusinessLockCard onOpenShop={() => navigateTo('settings', 'workspace', 'store')} onSignOut={() => void handleSignOut()} />
+          <BusinessLockCard onOpenShop={() => navigateTo('settings', 'workspace', 'store')}  />
         </div>
       )}
       {isAdmin && <AdminBillAsk />}{isAdmin && <BillViewer />}{/* 🔒 Dec 12 2026 (owner OK): 30-min bill ask, admin only */}
