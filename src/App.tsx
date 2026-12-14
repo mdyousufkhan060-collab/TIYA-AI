@@ -3805,7 +3805,7 @@ export default function App() {
               notifications={notifications}
               loading={notifLoading}
               onClose={() => setNotifOpen(false)}
-              onPick={(item) => { const j = jumpOf(item); if (!j) return; setNotifOpen(false); doJump(j, (t) => { const nav = validateNavigateToolArgs({ action: 'open', store_tab: t }); if (nav) handleNavigateCommand(nav); }); }}
+              onPick={(item) => { const j = jumpOf(item); if (!j) return; setNotifOpen(false); void doJump(j, (args) => { const nav = validateNavigateToolArgs(args); if (nav) handleNavigateCommand(nav); }); }}
             />
           </>
         )}

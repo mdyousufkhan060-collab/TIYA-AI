@@ -5,6 +5,7 @@
  * Only these fixed shapes are read; a bell item never opens an outside link.
  */
 import type { NotificationItem } from '../types/tiya';
+import { supabase } from './supabase';
 
 export type Jump = { tab: 'orders' | 'inbox'; find?: string; open?: string } | null;
 
@@ -19,14 +20,21 @@ export function jumpOf(n: Pick<NotificationItem, 'title' | 'body'> & { link?: st
   return null;
 }
 
-/** open it: the shop admin bar first, then the order search / the message */
-export function doJump(j: NonNullable<Jump>, openStoreTab: (tab: string) => void): void {
+/** open it: the shop admin bar first (or, for a Business user with no shop, WORKSPACE › INBOX / ORDERS), then the order / message */
+export async function doJump(j: NonNullable<Jump>, open: (args: Record<string, string>) => void): Promise<void> {
   try {
     if (j.open) sessionStorage.setItem('rose_inbox_open', j.open);
   } catch { /* storage blocked: the INBOX still opens */ }
-  openStoreTab(j.tab);
+  let shop = true;
+  try {
+    const { data: u } = await supabase.auth.getUser();
+    const { data } = await supabase.from('stores').select('id').eq('owner_id', u.user?.id || '').limit(1);
+    shop = Boolean((data as unknown[] | null)?.length);
+  } catch { /* keep the shop path */ }
+  if (shop) open({ action: 'open', store_tab: j.tab });
+  else open({ action: 'open', page: 'workspace', subpage: j.tab === 'inbox' ? 'biz_inbox' : 'orders' });
   window.setTimeout(() => {
-    if (j.tab === 'orders' && j.find) window.dispatchEvent(new CustomEvent('rose-store-tab', { detail: 'orders:' + j.find }));
+    if (shop && j.tab === 'orders' && j.find) window.dispatchEvent(new CustomEvent('rose-store-tab', { detail: 'orders:' + j.find }));
     if (j.tab === 'inbox' && j.open) window.dispatchEvent(new CustomEvent('rose-inbox-open', { detail: j.open }));
   }, 700);
 }
