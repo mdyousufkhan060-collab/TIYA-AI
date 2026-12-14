@@ -67,6 +67,12 @@ if (!isBetaPage && !isDemoAdmin && !shouldOpenApp()) {
   if (document.readyState === 'complete') startPixel(); else window.addEventListener('load', startPixel, { once: true });
 }
 
+// 🔒 Dec 14 2026 (PageSpeed: the demo-shop phones were the slowest thing on the home page): start fetching the demo
+// shops' data at once on the home page, so ShopPhoneRail finds it ready (same file, no second download)
+if (window.location.pathname === '/' && !shouldOpenApp() && !isStartPage) {
+  try { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = '/demos/stores.js'; document.head.appendChild(l); } catch { /* ignore */ }
+}
+
 createRoot(document.getElementById('root')!).render(
   isBetaPage ? (
     <Suspense fallback={<div style={{ background: '#05070d', height: '100dvh' }} />}>
