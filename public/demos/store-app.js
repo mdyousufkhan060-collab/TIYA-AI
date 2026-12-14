@@ -1769,7 +1769,7 @@ function start(S, P, liveId) {
       if (m.sender === 'customer') say(m.body, 'u'); else say(m.body, 'b', m.sender === 'rose' ? '🌹 MIRA' : S.name);
     });
   }
-  var hello = function () { return LANG === 'bn' ? 'হ্যালো! 👋 ' + S.name + '-এ স্বাগতম। দাম, স্টক, ডেলিভারি বা অর্ডার নিয়ে যা জানতে চান লিখুন।' : 'Hi! 👋 Welcome to ' + S.name + '. Ask me about price, stock, delivery or your order.'; };
+  var hello = function () { return LANG === 'bn' ? 'হ্যালো! 👋 ' + S.name + '-এ স্বাগতম। দাম, স্টক, ডেলিভারি বা কীভাবে অর্ডার করবেন — লিখুন অথবা 🎤 চেপে বলুন।' : 'Hi! 👋 Welcome to ' + S.name + '. Ask about price, stock, delivery or how to order — type or tap 🎤 to speak.'; };
   var opened = false;
   function openChat() {
     chat.classList.add('on'); chatSub();
