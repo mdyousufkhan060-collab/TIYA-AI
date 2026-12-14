@@ -1311,3 +1311,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-14 MIRA learns the owner's own replies (_shared/ownerStyle.ts, rose-chat v40) — locked
 - 2026-12-14 21:10 Shop chat on the owner's own free key (owner_ai_keys + Vault, set_my_shop_ai_key, useShopKeySync.ts, rose-chat v41, owner-only key-finished notice) — locked
 - 2026-12-14 21:35 /start OPEN IN CHROME in app browsers (inAppBrowser.ts, InAppBar.tsx, StartStorePage +4 lines) — locked
+- 2026-12-14 21:50 /shops ad landing page (public/shops/index.html, vercel rewrites) — locked
