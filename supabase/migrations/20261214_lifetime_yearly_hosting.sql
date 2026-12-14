@@ -1,0 +1,5 @@
+-- 🔒 Dec 14 2026 14:55 (owner OK) — applied live via MCP (migration lifetime_yearly_hosting).
+-- website_access.hosting_until (LIFETIME yearly domain & hosting; NULL = no fee, e.g. the owner's IYABD).
+-- lifetime price 44,999; site_settings.lifetime_hosting_yearly = 7999; store_plan_price('hosting');
+-- submit_store_payment: 'hosting' only for a LIFETIME website with hosting_until; _approve_store_payment: 'hosting' → +1 year,
+-- new LIFETIME → hosting_until = start + 1 year; store_owner_active also needs hosting_until + 3 days; reminders use it.

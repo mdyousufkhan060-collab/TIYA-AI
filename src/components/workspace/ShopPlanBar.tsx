@@ -8,6 +8,7 @@
  */
 import React, { useEffect, useState } from 'react';
 import { ShopPlanPage } from '../premium/MyPlans';
+import { HostingRenew } from '../premium/HostingRenew';
 import { speakText } from '../../lib/feedback';
 import { AGENT_VOICE } from '../../lib/agentTalk';
 import { roseLocked } from '../../lib/businessLock';
@@ -15,16 +16,19 @@ import { roseLocked } from '../../lib/businessLock';
 const GRACE_DAYS = 3;
 const bn = (n: number) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
 
-export const ShopPlanBar: React.FC<{ endsAt?: string | null; onPaid: () => void }> = ({ endsAt, onPaid }) => {
+export const ShopPlanBar: React.FC<{ endsAt?: string | null; hostingUntil?: string | null; onPaid: () => void }> = ({ endsAt, hostingUntil, onPaid }) => {
   const [open, setOpen] = useState(false);
-  const end = endsAt ? new Date(endsAt).getTime() : NaN;
+  // 🔒 Dec 14 2026: a LIFETIME website (ends 2099) counts its yearly domain & hosting instead (no fee set → no line)
+  const life = Boolean(endsAt && new Date(endsAt).getFullYear() >= 2099);
+  const realEnd = life ? hostingUntil : endsAt;
+  const end = realEnd ? new Date(realEnd).getTime() : NaN;
   const left = Number.isFinite(end) ? Math.ceil((end - Date.now()) / 864e5) : 99;
   const graceLeft = Number.isFinite(end) ? Math.ceil((end + GRACE_DAYS * 864e5 - Date.now()) / 864e5) : 0;
   const show = left <= 7 && graceLeft > 0;
   const ended = left <= 0;
   const text = ended
-    ? `মেয়াদ শেষ — ${bn(graceLeft)} দিনের মধ্যে RENEW করুন, নইলে দোকান সাময়িক বন্ধ হবে`
-    : `ওয়েবসাইটের মেয়াদ আর ${bn(left)} দিন`;
+    ? `${life ? 'ডোমেইন ও হোস্টিং ভাড়া শেষ' : 'মেয়াদ শেষ'} — ${bn(graceLeft)} দিনের মধ্যে RENEW করুন, নইলে দোকান সাময়িক বন্ধ হবে`
+    : `${life ? 'ডোমেইন ও হোস্টিং ভাড়া' : 'ওয়েবসাইটের মেয়াদ'} আর ${bn(left)} দিন`;
 
   useEffect(() => {
     if (!show || roseLocked()) return;
@@ -58,7 +62,7 @@ export const ShopPlanBar: React.FC<{ endsAt?: string | null; onPaid: () => void 
         <div className="fixed inset-0 z-[80] overflow-y-auto bg-[#05070B]/95 p-3">
           <div className="mx-auto max-w-[640px]">
             <button type="button" onClick={close} className="mb-2 h-9 border border-white/20 px-3 text-[11.5px] font-bold text-white">‹ BACK</button>
-            <ShopPlanPage onPaid={() => { close(); onPaid(); }} />
+            {life && realEnd ? <HostingRenew hostingUntil={realEnd} onPaid={() => { close(); onPaid(); }} /> : <ShopPlanPage onPaid={() => { close(); onPaid(); }} />}
           </div>
         </div>
       )}

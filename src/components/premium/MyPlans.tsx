@@ -6,6 +6,8 @@
  * the plan turns on by itself once the payment is matched (the admin's auto-payment SMS) or approved.
  * When the bKash merchant account is ready, PAY WITH bKash opens bKash checkout (edge function bkash-pay) — see docs/PENDING.md.
  */
+import { LifetimeBreakdown } from './LifetimeBreakdown';
+import { HostingRenew } from './HostingRenew';
 import { useRefDiscount, withRef } from '../workspace/ShopReferral';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, Crown, Globe, Sparkles } from 'lucide-react';
@@ -54,7 +56,7 @@ const Line: React.FC<{ k: string; v: React.ReactNode; to?: React.ReactNode }> = 
 );
 
 /** bKash pay box: Send Money to the number, then the TrxID (bKash only for now) */
-const PayBkash: React.FC<{ amount: number; number: string; busy: boolean; onSend: (sender: string, trx: string) => void; msg: string }> = ({ amount, number, busy, onSend, msg }) => {
+export const PayBkash: React.FC<{ amount: number; number: string; busy: boolean; onSend: (sender: string, trx: string) => void; msg: string }> = ({ amount, number, busy, onSend, msg }) => {
   const [sender, setSender] = useState('');
   const [trx, setTrx] = useState('');
   const inp = 'h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-[13px] text-slate-900';
@@ -116,7 +118,8 @@ export const WebsitePlanBox: React.FC<{ web: Access; bkash: string; totals: Reco
     const t = totals[`${wPlan}:${m}`] ?? one * m;
     return one * m > 0 ? Math.max(0, Math.round((1 - t / (one * m)) * 100)) : 0;
   };
-  if (isLife(web?.ends_at)) return <p className="font-semibold text-emerald-700">Lifetime website — nothing to pay.</p>;
+  // 🔒 Dec 14 2026 (owner OK): a LIFETIME website pays only the yearly domain & hosting (HostingRenew.tsx)
+  if (isLife(web?.ends_at)) return (web as Access & { hosting_until?: string | null })?.hosting_until ? <HostingRenew hostingUntil={(web as Access & { hosting_until?: string | null }).hosting_until as string} onPaid={onPaid} /> : <p className="font-semibold text-emerald-700">Lifetime website — nothing to pay.</p>;
   return (
     <div className="space-y-2 text-[12px] text-slate-700">
       {showGmail && email && <p className="rounded-lg bg-white px-3 py-2 text-[12px] text-slate-700">Gmail: <b className="text-slate-900">{email}</b> · the plan is added to this Gmail's shop.</p>}
@@ -138,7 +141,7 @@ export const WebsitePlanBox: React.FC<{ web: Access; bkash: string; totals: Reco
       <Line k="PRICE" v="—" to={`${wPrice.toLocaleString('en-US')} Tk${!wLife && offOf(wMonths) ? ` (-${offOf(wMonths)}%)` : ''}`} />
       {refOn > 0 && <Line k="FRIEND DISCOUNT" v="—" to={`-${refOn}% (was ${wFull.toLocaleString('en-US')} Tk)`} />}
       {refPct > 0 && !refOn && <p className="text-[11.5px] font-bold text-emerald-700">Choose 12 months to get your {refPct}% friend discount.</p>}
-      {wLife && <p className="text-[11px] font-semibold text-emerald-700">LIFETIME website: ROSE PREMIUM 1 year free is added by itself.</p>}
+      {wLife && <LifetimeBreakdown lifePrice={lifePrice} />}{/* 🔒 Dec 14 2026 (owner OK) */}
       <PayBkash amount={wPrice} number={bkash} busy={wBusy} onSend={(sx, t) => void payWeb(sx, t)} msg={wMsg} />
     </div>
   );

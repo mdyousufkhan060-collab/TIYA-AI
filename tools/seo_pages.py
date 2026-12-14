@@ -7,7 +7,7 @@ import json, html, os
 SITE = "https://www.myrosebd.com"
 TRIAL = SITE + "/start"
 DEMO = SITE + "/mall"
-PRICES = {"starter": [1500, 4200, 7800, 11250, 14400], "business": [3000, 8400, 15600, 22500, 28800], "lifetime": 45000}  # Dec 14 2026 (owner OK)
+PRICES = {"starter": [1500, 4200, 7800, 11250, 14400], "business": [3000, 8400, 15600, 22500, 28800], "lifetime": 44999}  # Dec 14 2026 (owner OK)
 MONTHS = [1, 3, 6, 9, 12]
 tk = lambda n: f"{n:,} Tk"
 
@@ -106,7 +106,7 @@ def nav_links(cur):
 
 def price_table():
   rows = "".join(f'<tr><td>{m} month{"s" if m>1 else ""}</td><td data-p="starter:{m}">{tk(PRICES["starter"][i])}</td><td data-p="business:{m}">{tk(PRICES["business"][i])}</td></tr>' for i, m in enumerate(MONTHS))
-  return f'<h2>Website plans</h2><table><thead><tr><th>Plan length</th><th>Personal · Student</th><th>Business Premium</th></tr></thead><tbody>{rows}</tbody></table><p>Lifetime website: <b>{tk(PRICES["lifetime"])}</b> once. After 12 months every website pays only the yearly domain and hosting fee.</p>'
+  return f'<h2>Website plans</h2><table><thead><tr><th>Plan length</th><th>Personal · Student</th><th>Business Premium</th></tr></thead><tbody>{rows}</tbody></table><p>Lifetime website: <b>{tk(PRICES["lifetime"])}</b> once — your website for life + domain &amp; hosting 1 year + ROSE 1 year (32,000 + 7,999 + 5,000). From year 2: domain &amp; hosting 7,999 Tk a year; ROSE 5,000 Tk a year only if you want it. Monthly and yearly plans: just renew, hosting included. Small fixes free for life; a big change is charged separately, agreed with you first.</p>'
 
 def page(p):
   url = f"{SITE}/{p['slug']}"

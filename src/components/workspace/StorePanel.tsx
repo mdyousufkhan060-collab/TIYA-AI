@@ -33,7 +33,8 @@ import { BusinessInbox } from './BusinessInbox';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronRight, ExternalLink, Loader2, Menu, Moon, Plus, Sun, Trash2, X } from 'lucide-react';
 import { ShopPlanPage } from '../premium/MyPlans';
-import { ShopPlanBar } from './ShopPlanBar'; // 🔒 Dec 14 2026 plan end
+import { ShopPlanBar } from './ShopPlanBar';
+import { LifetimeBreakdown } from '../premium/LifetimeBreakdown'; // 🔒 Dec 14 2026 plan end
 import { ClosedShopOrders } from './ClosedShopOrders'; // 🔒 Dec 14 2026 plan end
 import { supabase } from '../../lib/supabase';
 import { OwnerLockRow, StaffPremiumSwitch, roleLabel } from './StaffExtras'; // Dec 13 2026: FULL ACCESS + SHARE ROSE PREMIUM
@@ -331,7 +332,8 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
   }, [tab, store?.id]);
 
   // 🔒 Dec 14 2026 (owner OK): 3 extra days after the end date (the server's store_owner_active uses the same 3 days)
-  const active = isAdmin || (access && new Date(access.ends_at).getTime() + 3 * 864e5 > Date.now()) || Object.keys(roles).length > 0;
+  const effEnd = access ? (new Date(access.ends_at).getFullYear() >= 2099 && (access as Access & { hosting_until?: string | null }).hosting_until ? (access as Access & { hosting_until?: string | null }).hosting_until as string : access.ends_at) : null; // LIFETIME: the yearly domain & hosting
+  const active = isAdmin || (effEnd && new Date(effEnd).getTime() + 3 * 864e5 > Date.now()) || Object.keys(roles).length > 0;
 
   if (loading) return (
     <div className={`rose-adm ${light ? 'adm-light' : ''} fixed inset-0 z-[60] grid place-items-center bg-[#05070B]`}>
@@ -656,7 +658,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
       )}
       {/* LOCKED (owner OK, Dec 1 2026 10:40 AM): MY DETAILS card · ROSE SUPPORT · 00 INSTALL ADMIN APP on top (StoreOwnerTop.tsx) */}
       {/* 🔒 Dec 14 2026 (owner OK, shop_plan_expiry_mockup): plan ending / ended line + RENEW (ShopPlanBar.tsx) */}
-      {myRole === 'owner' && !previewRole && !isAdmin && <ShopPlanBar endsAt={access?.ends_at} onPaid={() => void load()} />}
+      {myRole === 'owner' && !previewRole && !isAdmin && <ShopPlanBar endsAt={access?.ends_at} hostingUntil={(access as (Access & { hosting_until?: string | null }) | null)?.hosting_until} onPaid={() => void load()} />}
       {myRole === 'owner' && !previewRole && (
         <StoreOwnerTop
           store={store as unknown as Parameters<typeof StoreOwnerTop>[0]['store']}
@@ -691,8 +693,9 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
 // ---------------------------------------------------------------- buy / renew a plan (bKash · Nagad · Rocket)
 type PriceRow = { plan: StorePlanId; monthly: number; stores: number; products: number; storage_gb: number; staff: number; own_domain: boolean };
 /** Terms of the one-time LIFETIME website (also shown on myrosebd.com/start) */
+// 🔒 Dec 14 2026 (owner OK): LIFETIME terms — the full step-by-step breakdown is LifetimeBreakdown.tsx (shown next to this)
 export const lifetimeTerms = (price: number, giftMonths = 0) =>
-  `One payment of ${tk(price)}, the website is yours for life on myrosebd.com (1 store, PRO features). Domain and hosting are billed separately every year; the yearly amount is agreed with ROSE before payment (subject to conditions). Small problems and fixes on the website are solved free for life. Big changes or a new design are charged separately. ${giftMonths > 0 ? `ROSE PREMIUM · YEARLY is free for the first ${giftMonths} months. AI voice and chat credits are not included.` : 'ROSE app plans (voice and chat credits) are not included.'}`;
+  `One payment of ${tk(price)}: your website for life + domain & hosting for the first year + ROSE ${giftMonths || 12} months. From year 2: domain & hosting 7,999 Tk a year (needed to keep the shop open); ROSE 5,000 Tk a year only if you want it. Small fixes are free for life; a big change or new design is charged separately, agreed with you first.`;
 export const BuyPlan: React.FC<{ current?: Access; onPaid?: () => void; startPlan?: string; startMonths?: number }> = ({ current, onPaid, startPlan, startMonths }) => {
   const [prices, setPrices] = useState<PriceRow[]>([]);
   const [lifePrice, setLifePrice] = useState(0);
@@ -772,6 +775,7 @@ export const BuyPlan: React.FC<{ current?: Access; onPaid?: () => void; startPla
           </button>
         )}
         {life && <LifetimeGift lifePrice={lifePrice} theme="dark" />}
+        {life && <LifetimeBreakdown lifePrice={lifePrice} dark />}
         {!life && <p className="pt-1 text-[11px] font-bold tracking-wider text-teal-300">2 · HOW LONG</p>}
         {!life && <div className="grid grid-cols-5 gap-1">
           {STORE_DURATIONS.map((d) => (
@@ -782,7 +786,7 @@ export const BuyPlan: React.FC<{ current?: Access; onPaid?: () => void; startPla
             </button>
           ))}
         </div>}
-        <p className="text-[11px] leading-snug text-slate-300"><b className="text-white">Lifetime free service:</b> no more charges unless you ask for a big change. After 12 months, only the yearly hosting and domain fee is paid.</p>
+        <p className="text-[11px] leading-snug text-slate-300"><b className="text-white">Service:</b> Free service for life: small problems, fixes and small changes cost nothing. A big change or a new design is charged separately — the amount is agreed with you first. Monthly / yearly plans: just renew, hosting is included. LIFETIME: from year 2 only the yearly domain &amp; hosting (7,999 Tk); ROSE only if you want it.</p>
         <button type="button" onClick={() => setCond((v) => !v)} className="text-[11.5px] font-bold tracking-wide text-teal-300 underline">CONDITIONS {cond ? '▾' : '›'}</button>
         {cond && (
           <ol className="list-decimal space-y-1 border border-white/10 bg-black/30 py-2 pl-6 pr-2 text-[11px] leading-snug text-slate-200">

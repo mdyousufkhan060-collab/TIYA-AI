@@ -7,7 +7,7 @@ import { STORE_PLANS, STORE_TOTALS } from './storePlans';
  * Keys: 'starter' / 'business' / 'lifetime' (1-month or one-time price) and 'plan:months' totals, e.g. 'business:12'.
  */
 export function useLiveStorePrices(): Record<string, number> {
-  const [m, setM] = useState<Record<string, number>>({ starter: STORE_PLANS.starter.monthly, pro: STORE_PLANS.pro.monthly, business: STORE_PLANS.business.monthly, lifetime: 45000, ...STORE_TOTALS });
+  const [m, setM] = useState<Record<string, number>>({ starter: STORE_PLANS.starter.monthly, pro: STORE_PLANS.pro.monthly, business: STORE_PLANS.business.monthly, lifetime: 44999, ...STORE_TOTALS });
   useEffect(() => {
     void supabase.from('store_plan_prices').select('plan,monthly').then(({ data }) => {
       const rows = (data as Array<{ plan: string; monthly: number }>) || [];

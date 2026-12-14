@@ -24,10 +24,10 @@ export const BUSINESS_EXTRA = 1500;
 /** Months you can buy and the discount for each (worked out against 1,500 Tk a month). */
 export const STORE_DURATIONS: Array<{ months: number; off: number }> = [
   { months: 1, off: 0 },
-  { months: 3, off: 11 },
-  { months: 6, off: 39 },
-  { months: 9, off: 41 },
-  { months: 12, off: 42 },
+  { months: 3, off: 7 }, // Dec 14 2026 new prices
+  { months: 6, off: 13 },
+  { months: 9, off: 17 },
+  { months: 12, off: 20 },
 ];
 
 /** Built-in totals (the live ones come from the database table store_plan_totals). */
