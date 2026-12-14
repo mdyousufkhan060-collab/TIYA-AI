@@ -1172,13 +1172,14 @@ export class LocalLiveSocket {
   }
 
   private usageIn = 0;
+  private usageInAudio = 0; // 🔒 Dec 14 2026: audio part of the input (billed 4x text) — real cost, not a guess
   private usageOut = 0;
   private usageStart = 0;
   private closeSession() {
     if (this.liveToken && this.usageIn + this.usageOut > 0) {
-      reportLiveUsage(this.usageIn, this.usageOut, 'gemini-3.8-live', Math.max(1, Math.round((Date.now() - this.usageStart) / 60000)));
+      reportLiveUsage(this.usageIn, this.usageOut, 'gemini-3.8-live', Math.max(1, Math.round((Date.now() - this.usageStart) / 60000)), this.usageInAudio);
     }
-    this.usageIn = 0; this.usageOut = 0; this.usageStart = 0;
+    this.usageIn = 0; this.usageInAudio = 0; this.usageOut = 0; this.usageStart = 0;
     if (this.connectTimer) {
       clearTimeout(this.connectTimer);
       this.connectTimer = null;
@@ -1239,7 +1240,7 @@ export class LocalLiveSocket {
             tools,
             inputAudioTranscription: txConfig(),
             outputAudioTranscription: {},
-            contextWindowCompression: { triggerTokens: 48000, slidingWindow: { targetTokens: 30000 } }, // Dec 6 2026: long talks stay fast; 🔒 Dec 9 2026 (cost): trim old talk at 48k, not near the model's limit — every turn re-bills the whole window
+            contextWindowCompression: { triggerTokens: 24000, slidingWindow: { targetTokens: 16000 } } /* 🔒 Dec 14 2026 (owner: cut voice cost): 48k/30k → 24k/16k (core prompt + tools stay; older talk trimmed sooner) */, // Dec 6 2026: long talks stay fast; 🔒 Dec 9 2026 (cost): trim old talk at 48k, not near the model's limit — every turn re-bills the whole window
             realtimeInputConfig: {
               automaticActivityDetection: {
                 startOfSpeechSensitivity: 'START_SENSITIVITY_HIGH',
@@ -1330,7 +1331,7 @@ export class LocalLiveSocket {
             tools,
             inputAudioTranscription: txConfig(),
             outputAudioTranscription: {},
-            contextWindowCompression: { triggerTokens: 48000, slidingWindow: { targetTokens: 30000 } }, // Dec 6 2026: long talks stay fast; 🔒 Dec 9 2026 (cost): trim old talk at 48k, not near the model's limit — every turn re-bills the whole window
+            contextWindowCompression: { triggerTokens: 24000, slidingWindow: { targetTokens: 16000 } } /* 🔒 Dec 14 2026 (owner: cut voice cost): 48k/30k → 24k/16k (core prompt + tools stay; older talk trimmed sooner) */, // Dec 6 2026: long talks stay fast; 🔒 Dec 9 2026 (cost): trim old talk at 48k, not near the model's limit — every turn re-bills the whole window
             // background noise should not count as the user talking
             realtimeInputConfig: {
               automaticActivityDetection: {
@@ -1633,6 +1634,7 @@ export class LocalLiveSocket {
     const um = message?.usageMetadata;
     if (um) {
       this.usageIn += Number(um.promptTokenCount || 0);
+      for (const d of (Array.isArray(um.promptTokensDetails) ? um.promptTokensDetails : [])) if (String(d?.modality || '').toUpperCase() === 'AUDIO') this.usageInAudio += Number(d?.tokenCount || 0);
       this.usageOut += Number(um.responseTokenCount ?? um.candidatesTokenCount ?? 0);
       if (!this.usageStart) this.usageStart = Date.now();
     }

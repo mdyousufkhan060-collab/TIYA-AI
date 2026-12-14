@@ -40,9 +40,10 @@ export function fastVoiceAllowed(): boolean {
 
 /** 🔒 Dec 4 2026 12:03 (owner OK): after a fast-voice talk on the server key, tell the server what it really cost
  *  (tokens from Gemini's usageMetadata) — shown in Admin › Money. Fire-and-forget. */
-export function reportLiveUsage(tin: number, tout: number, model: string, minutes: number): void {
+export function reportLiveUsage(tin: number, tout: number, model: string, minutes: number, ta = 0): void {
   if (!(tin + tout > 0)) return;
-  void supabase.functions.invoke('rose-live-token', { body: { action: 'usage', tin, tout, model, minutes } }).catch(() => undefined);
+  // 🔒 Dec 14 2026: ta = the audio part of tin (Google bills text input $0.75, audio $3 per 1M on 3.8 Live)
+  void supabase.functions.invoke('rose-live-token', { body: { action: 'usage', tin, ta, tout, model, minutes } }).catch(() => undefined);
 }
 
 /** Dec 5 2026 18:25 (owner): wake the voice server when the app opens / comes back, so the FIRST talk starts fast (free, no token) */

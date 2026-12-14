@@ -43,10 +43,13 @@ serve(async (req) => {
     if (action === "usage") {
       const n = (v: unknown, max: number) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
       const tin = n(body?.tin, 20_000_000), tout = n(body?.tout, 5_000_000);
+      // 🔒 Dec 14 2026 (Google's real bill was ~half our old guess): text input $0.75, audio input $3, output $12 per 1M.
+      // Old apps send no audio split → all input counted as audio (safe side).
+      const ta = body?.ta == null ? tin : Math.min(tin, n(body?.ta, 20_000_000));
       if (tin + tout > 0) {
         await service.from("api_usage_logs").insert({
           user_id: u.user.id, provider: "gemini", model: String(body?.model || "gemini-3.8-live").slice(0, 60), kind: "voice_live",
-          tokens_in: tin, tokens_out: tout, cost_usd: (tin * 3 + tout * 12) / 1_000_000, ok: true,
+          tokens_in: tin, tokens_out: tout, cost_usd: ((tin - ta) * 0.75 + ta * 3 + tout * 12) / 1_000_000, ok: true,
           error: body?.minutes ? `minutes:${n(body.minutes, 600)}` : null,
         });
       }
