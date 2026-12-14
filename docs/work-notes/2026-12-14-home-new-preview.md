@@ -13,3 +13,9 @@ Next (after owner OK): make it the "/" page, keep Landing.tsx for undo; remove n
 
 ## Update 23:55 — owner: "same to same as my sample, only fix the prices"
 public/home-new/index.html rebuilt from his sample file with only these changes: author in capitals + noindex, token prices 359/839/1,679 and top-ups 119/159 (= database), APK link rose-59, two FAQ answers corrected (free/Business facts, account deletion by request). Website-plan cards I had added are removed. Layout identical to the sample.
+
+## Update 00:00 Dec 15 — owner OK: the new design is now the main home page
+- middleware.js: www.myrosebd.com/ (and bare domain) → /home-new/index.html, except ?code= / ?error= / ?tour= / ?open= / ?buy= (those still open the React app page).
+- home-new: noindex removed; a sign-in coming back (#access_token) or the installed app (standalone) is sent to /app; Meta Pixel added (2 s after load, same id as before).
+- Old home (src/components/site/Landing.tsx) untouched. Undo: remove the 2 marked lines in middleware.js.
+- Test: open www.myrosebd.com in a private window → new design; Google login → /app works; shop subdomains unchanged.

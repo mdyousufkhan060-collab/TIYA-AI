@@ -6,7 +6,7 @@
 <title>ROSE – Bangla Voice AI Assistant | myrosebd.com</title>
 <meta name="description" content="ROSE is a Bangla voice AI assistant made in Bangladesh. Talk or type in Bengali for daily life, study and business: chat, voice, writing, search, YouTube, WhatsApp, online shop and more.">
 <meta name="author" content="MD YOUSUF KHAN">
-<meta name="robots" content="noindex">
+<script>/* 🔒 Dec 14 2026: a Google sign-in coming back, or the installed app, goes to ROSE (/app), not this page */try{var h=location.hash,q=location.search;if(/access_token|refresh_token|error_description|error=/.test(h)||/[?&](code|error)=/.test(q)||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)){location.replace("/app"+q+h)}}catch(e){}</script>
 <meta name="theme-color" content="#090B10">
 <link rel="canonical" href="https://www.myrosebd.com/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="ROSE"><meta property="og:locale" content="bn_BD">
@@ -904,5 +904,6 @@ const FAQ=[['Is ROSE free?','Yes. You can start free. Personal and Student use i
 $('#faqL').innerHTML=FAQ.map(([q,a],i)=>`<div class="fq rv${i===0?' on':''}"><button type="button" aria-expanded="${i===0}"><b>0${i+1}</b><span>${q}</span><i>+</i></button><div><p>${a}</p></div></div>`).join('');
 $$('#faqL .fq').forEach(f=>{io.observe(f);f.querySelector('button').onclick=()=>{const on=!f.classList.contains('on');$$('#faqL .fq').forEach(x=>{x.classList.remove('on');x.querySelector('button').setAttribute('aria-expanded','false')});if(on){f.classList.add('on');f.querySelector('button').setAttribute('aria-expanded','true')}}});
 </script>
+<script>/* Meta Pixel after the page has shown (same pixel as the old home page) */addEventListener('load',function(){setTimeout(function(){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','2363643251125495');fbq('track','PageView')},2000)});</script>
 </body>
 </html>

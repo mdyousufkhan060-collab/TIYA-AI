@@ -9,6 +9,11 @@ const NOT_SHOPS = ['www', 'app', 'api', 'admin', 'mail', 'webmail'];
 export default function middleware(request) {
   const url = new URL(request.url);
   const host = url.hostname.toLowerCase();
+  // 🔒 Dec 14 2026 23:57 (owner OK): the main home page www.myrosebd.com/ shows the new design (public/home-new/index.html,
+  // also at /new). A sign-in coming back (?code= / ?error=), ROSE TOUR (?tour=1), ?open= and ?buy= still go to the app page.
+  // Undo: delete these 2 lines (the old React home page, Landing.tsx, is untouched).
+  if ((host === 'www.myrosebd.com' || host === 'myrosebd.com') && url.pathname === '/' && !/[?&](code|error|tour|open|buy)=/.test(url.search))
+    return new Response(null, { headers: { 'x-middleware-rewrite': new URL('/home-new/index.html' + url.search, request.url).toString() } });
   if (ROSE_HOSTS.includes(host) || host.endsWith('.vercel.app')) return undefined;
   const sub = (host.match(/^([a-z0-9-]+)\.myrosebd\.com$/) || [])[1];
   if (sub && NOT_SHOPS.includes(sub)) return undefined;
