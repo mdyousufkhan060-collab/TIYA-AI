@@ -1,0 +1,27 @@
+# MY ROSE BD (myrosebd.com)
+
+> MY ROSE BD is a Bangladeshi company that makes ready online shop websites (ecommerce websites) for small businesses and ROSE, a Bangla voice AI assistant. Made in Bangladesh by MD YOUSUF KHAN and MD IMTIAZ KHAN.
+
+## What we offer
+- Online shop website in minutes: pick a ready design, the shop goes live on name.myrosebd.com or the shop's own .com domain. No coding. Cash on delivery, bKash, Nagad.
+- Shop admin panel: orders, products, categories, customers, invoices, reports, staff with roles.
+- Courier booking from the order (Steadfast, Pathao, RedX) and Order Shield: checks a customer's courier delivery / return record before sending, to stop fake orders.
+- INBOX: business WhatsApp, Facebook Page messages, e-mail and website chat in one place; the AI writes ready replies from the shop's real prices (nothing is sent without the owner).
+- ROSE AI assistant (Android app and Windows app): talks in Bangla; Personal, Student and Business modes; a team of AI helpers (MIRA replies, ARIN orders and courier, ZAYAN video and social, NAIRA checks and reports).
+- 15-day free trial for a shop website, once per Gmail.
+
+## Key pages
+- [Ecommerce website in Bangladesh](https://www.myrosebd.com/ecommerce-website-bangladesh)
+- [Plans and prices](https://www.myrosebd.com/pricing) — current prices are always on this page.
+- [Order management](https://www.myrosebd.com/order-management)
+- [Courier management](https://www.myrosebd.com/courier-management)
+- [Courier fraud check](https://www.myrosebd.com/courier-fraud-check)
+- [Invoice generator](https://www.myrosebd.com/invoice-generator)
+- [Ecommerce admin panel](https://www.myrosebd.com/ecommerce-admin-panel)
+- [Start free trial](https://www.myrosebd.com/start)
+- [ROSE Android app](https://www.myrosebd.com/android)
+
+## Contact
+- Website: https://www.myrosebd.com
+- Facebook Page: https://www.facebook.com/myrosebd.official
+- E-mail: info@myrosebd.com

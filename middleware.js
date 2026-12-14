@@ -1,7 +1,7 @@
 // Vercel routing middleware: the home page "/" of a shop address (shop.myrosebd.com or the shop's own domain)
 // must open the shop, not the ROSE app. "/" is a real file (index.html), so vercel.json rewrites never reach it;
 // this runs first. Other paths are handled by vercel.json.
-export const config = { matcher: ['/', '/robots.txt', '/lp/:path*'] };
+export const config = { matcher: ['/', '/robots.txt', '/lp/:path*', '/llms.txt'] };
 
 const ROSE_HOSTS = ['www.myrosebd.com', 'myrosebd.com', 'localhost'];
 const NOT_SHOPS = ['www', 'app', 'api', 'admin', 'mail', 'webmail'];
@@ -12,6 +12,8 @@ export default function middleware(request) {
   if (ROSE_HOSTS.includes(host) || host.endsWith('.vercel.app')) return undefined;
   const sub = (host.match(/^([a-z0-9-]+)\.myrosebd\.com$/) || [])[1];
   if (sub && NOT_SHOPS.includes(sub)) return undefined;
+  // Dec 14 2026: /llms.txt describes MY ROSE BD for AI search — not on a shop's address (it is not about that shop)
+  if (url.pathname === '/llms.txt') return new Response('Not found', { status: 404 });
   // Dec 6 2026: a shop's address gets its own robots.txt (its own sitemap), LOCKED
   // 🔒 Dec 9 2026 (owner OK): a shop's LANDING PAGE /lp/<name> → the landing page file (it reads the shop from the address)
   if (url.pathname.startsWith('/lp/')) return new Response(null, { headers: { 'x-middleware-rewrite': new URL('/demos/landing.html', request.url).toString() } });

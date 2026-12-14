@@ -3,6 +3,7 @@
 // (the shop app already opens these links). Before, Google saw only the shop's home page — products were behind "#/p/…",
 // which search engines ignore. This file only builds the words in <head>; the page looks exactly the same. Own file.
 import { esc } from './_store.js';
+import { breadcrumbLd } from './_breadcrumb.js'; // Dec 14 2026: Shop › Category › Product for Google
 
 const img = (u) => (u && /^https?:\/\//.test(u) ? u : '');
 const plain = (t, n) => String(t || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -102,6 +103,7 @@ export function productHead(s, p, shopUrl, extra = {}, offerMore = {}) { // Dec 
     `<meta property="product:availability" content="${inStock ? 'in stock' : 'out of stock'}" />`,
     `<meta name="twitter:card" content="${pics[0] ? 'summary_large_image' : 'summary'}" />`,
     `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`,
+    breadcrumbLd(shopName, shopUrl, (extra && extra.category) || '', p.name, url),
   ].filter(Boolean).join('\n');
   return { head, title, desc, url };
 }
