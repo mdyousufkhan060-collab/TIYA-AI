@@ -1,0 +1,6 @@
+-- Dec 14 2026 (owner OK, mockup naira_morning_report_email_mockup): applied as migrations naira_morning_report + _fix.
+-- public._naira_morning(p_store uuid) → jsonb: yesterday (Dhaka) orders/total, delivered/returned, risky waiting orders
+-- (_order_alert_check < 80%), shield blocks, low stock (≤3, top 3), most-viewed-no-order product (14 d, ≥15 people),
+-- NAIRA wrong/unsure. SECURITY DEFINER, read-only; EXECUTE revoked from public/anon/authenticated, granted to service_role.
+-- Cron: naira-morning-daily '57 1 * * *' (07:57 Dhaka) → edge function naira-morning with x-cron-key.
+-- Full body: see the live database (pg_get_functiondef('public._naira_morning'::regproc)).

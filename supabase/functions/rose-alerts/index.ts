@@ -131,7 +131,9 @@ Deno.serve(async (req) => {
     const by: Record<string, { n: number; sum: number; done: number }> = {};
     for (const o of orders || []) { const x = (by[o.store_id] ||= { n: 0, sum: 0, done: 0 }); x.n++; x.sum += Number(o.total) || 0; if (o.status === "delivered") x.done++; }
     const ids = Object.keys(by);
-    const { data: shops } = ids.length ? await db.from("stores").select("id,name").in("id", ids) : { data: [] as any[] };
+    // 🔒 Dec 14 2026 (owner OK): shop owners now get NAIRA's MORNING REPORT at 07:57 instead (naira-morning) — one mail a
+    // day, not two. Only the admin's daily report below is still sent from here.
+    const shops: any[] = []; void ids;
     for (const s of shops || []) {
       const { data: to } = await db.rpc("_store_owner_email", { p_store: s.id });
       if (!to) continue;
