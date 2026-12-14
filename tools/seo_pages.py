@@ -7,7 +7,7 @@ import json, html, os
 SITE = "https://www.myrosebd.com"
 TRIAL = SITE + "/start"
 DEMO = SITE + "/mall"
-PRICES = {"starter": [1500, 4000, 5500, 8000, 10500], "business": [3000, 5500, 7000, 9500, 12000], "lifetime": 26000}
+PRICES = {"starter": [1500, 4200, 7800, 11250, 14400], "business": [3000, 8400, 15600, 22500, 28800], "lifetime": 45000}  # Dec 14 2026 (owner OK)
 MONTHS = [1, 3, 6, 9, 12]
 tk = lambda n: f"{n:,} Tk"
 
@@ -76,7 +76,7 @@ PAGES = [
          ("Facebook Pixel বসানো যায়?","হ্যাঁ, অ্যাডমিনের PIXELS-এ ID বসালেই হয়।")]),
   dict(slug="pricing", nav="Pricing",
     title="Ecommerce Website Price in Bangladesh — Plans | MY ROSE BD",
-    desc="Website plans from 1,500 Tk a month; 12 months 10,500 Tk with a free .com domain for a year. Lifetime option. 15-day free trial, no payment.",
+    desc="Website plans from 1,500 Tk a month; 12 months 14,400 Tk with a free .com domain for a year. Lifetime option. 15-day free trial, no payment.",
     h1="Ecommerce Website Price — প্ল্যান আর দাম",
     lead="১৫ দিন ফ্রি, কোনো পেমেন্ট ছাড়া। তারপর যে প্ল্যান সুবিধা — দাম সবসময় একই থাকে, হোস্টিংয়ের জন্য বাড়ে না।",
     feats=[("15-day free trial","প্রতি Gmail-এ একবার"),("12 months","নিজের .com ডোমেইন ১ বছর ফ্রি"),("Lifetime option","একবার পেমেন্ট"),("bKash / Nagad / Rocket","পেমেন্ট দিলেই চালু")],

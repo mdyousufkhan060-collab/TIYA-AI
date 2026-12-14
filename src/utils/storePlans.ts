@@ -2,7 +2,7 @@
 export type StorePlanId = 'trial' | 'starter' | 'pro' | 'business';
 
 // LOCKED (owner, Nov 28 2026 8:36 PM): website plans with ROSE. Do not change unless the owner asks.
-//   PERSONAL · STUDENT ('starter'): 1m 1,500 · 3m 4,000 · 6m 5,500 · 9m 8,000 · 12m 10,500 Tk.
+//   PERSONAL · STUDENT ('starter'): 1m 1,500 · 3m 4,200 · 6m 7,800 · 9m 11,250 · 12m 14,400 Tk (Dec 14 2026, owner OK).
 //   BUSINESS PREMIUM ('business'): the same + 1,500 Tk once per plan; only Business can change the website design.
 //   Free trial: 15 days. A bought plan starts on the day it is bought (unused trial days are not added).
 //   'pro' stays only for older accounts and the LIFETIME website; it is not sold any more.
@@ -32,8 +32,8 @@ export const STORE_DURATIONS: Array<{ months: number; off: number }> = [
 
 /** Built-in totals (the live ones come from the database table store_plan_totals). */
 export const STORE_TOTALS: Record<string, number> = {
-  'starter:1': 1500, 'starter:3': 4000, 'starter:6': 5500, 'starter:9': 8000, 'starter:12': 10500,
-  'business:1': 3000, 'business:3': 5500, 'business:6': 7000, 'business:9': 9500, 'business:12': 12000,
+  'starter:1': 1500, 'starter:3': 4200, 'starter:6': 7800, 'starter:9': 11250, 'starter:12': 14400,
+  'business:1': 3000, 'business:3': 8400, 'business:6': 15600, 'business:9': 22500, 'business:12': 28800,
 };
 
 export function storePrice(plan: StorePlanId, months: number): number {

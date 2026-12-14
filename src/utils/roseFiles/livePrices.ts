@@ -16,9 +16,9 @@ const DEFAULTS: LivePrices = {
     { name: 'Top-up', price: 129, months: 1, text: 0, voice: 0, tokens: 1000 },
   ],
   store: {
-    starter: 1500, pro: 1999, business: 3000, lifetime: 26000,
-    'starter:1': 1500, 'starter:3': 4000, 'starter:6': 5500, 'starter:9': 8000, 'starter:12': 10500,
-    'business:1': 3000, 'business:3': 5500, 'business:6': 7000, 'business:9': 9500, 'business:12': 12000,
+    starter: 1500, pro: 1999, business: 3000, lifetime: 45000,
+    'starter:1': 1500, 'starter:3': 4200, 'starter:6': 7800, 'starter:9': 11250, 'starter:12': 14400,
+    'business:1': 3000, 'business:3': 8400, 'business:6': 15600, 'business:9': 22500, 'business:12': 28800,
   },
 };
 let cache: LivePrices = DEFAULTS;

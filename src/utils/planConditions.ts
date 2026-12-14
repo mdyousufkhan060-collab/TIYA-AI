@@ -3,7 +3,7 @@
  * LOCKED (owner MD YOUSUF KHAN, Nov 28 2026 9:03 PM). Same text on /start, PLAN & PAYMENT, /demos and in ROSE's PLANS GUIDE.
  */
 export const PLAN_CONDITIONS: string[] = [
-  '12-month plan: 42% off, plus your own domain FREE for 1 year in any name you choose (.com worth 1,800 Tk) and hosting free for 1 year: about 47% total saving. Tell us the name, or we buy it for you.',
+  '12-month plan: 20% off, plus your own domain FREE for 1 year in any name you choose (.com worth 1,800 Tk) and hosting free for 1 year: about 27% total saving. Tell us the name, or we buy it for you.', // Dec 14 2026 new prices
   '1, 3, 6 and 9-month plans: hosting is free for up to 1 year, no hosting charge. Your own domain is paid separately, once, at the domain price (.com 1,800 Tk · .com.bd 1,500 Tk · .bd 2,200 Tk) and is registered in your name. The free address yourshop.myrosebd.com is always included.',
   'Renewal: the plan price stays the same. It does not go up because of hosting.',
   'Lifetime free service: fixes and small changes are free for life. A big change or a new design is charged separately.',

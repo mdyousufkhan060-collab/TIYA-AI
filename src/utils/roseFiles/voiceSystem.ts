@@ -149,7 +149,7 @@
  *     DB store_autopilot / store_discount_rules / store_discount_requests / store_answer_discount, edge rose-chat (disc.ts) + store-discount (cron every minute). Do not change.
  *   LOCKED (Nov 28 9:30 PM, owner): 12 demo designs in public/demos/stores.js (new: glowbeauty, gadgetzone, noorislamic, boighor, cakehouse with kinds beauty, electronics, islamic, books, cake). Do not change.
  *   LOCKED (Nov 28 9:13 PM, owner): public/demos/view.html preview (PHONE + COMPUTER / PHONE / COMPUTER, fills the screen, no black edges). Do not change.
- *   LOCKED (Nov 28 9:10 PM, owner, FINAL): BUSINESS PREMIUM = PERSONAL · STUDENT + 1,500 Tk (1m 3,000 · 3m 5,500 · 6m 7,000 · 9m 9,500 · 12m 12,000),
+ *   LOCKED (Dec 14 2026, owner OK — replaces Nov 28): STARTER 1m 1,500 · 3m 4,200 · 6m 7,800 · 9m 11,250 · 12m 14,400; BUSINESS PREMIUM 1m 3,000 · 3m 8,400 · 6m 15,600 · 9m 22,500 · 12m 28,800; LIFETIME 45,000 (website only),
  *     only Business changes the website design; same CONDITIONS (src/utils/planConditions.ts) for every plan. Do not change.
  *   LOCKED (Nov 28 8:36 PM, owner): website plans + ROSE PLANS GUIDE: src/utils/storePlans.ts, liveStorePrices.ts, roseFiles/plansGuide.ts,
  *     DB store_plan_totals / store_plan_price / start_website_trial (15 days) / _approve_store_payment (plan starts on the purchase day) /
