@@ -1,11 +1,14 @@
 // /store-sitemap.xml on a shop's address: the list Google reads for that shop
 import { esc, loadShop, loadShopFull, shopUrl, whichShop } from './_store.js';
 import { productUrl } from './_product_seo.js';
+import shopLlms from './_shop_llms.js'; // Dec 14 2026
 import googleFeed from './_google_feed.js'; // Dec 13 2026 // 🔒 Dec 9 2026 (owner): every product listed for Google
 
 export default async function handler(req, res) {
   // Dec 13 2026 (owner "1"): /google-products.xml (Google Shopping feed) comes through here — own file _google_feed.js
   if (/[?&]feed=google/.test(String(req.url || ''))) return googleFeed(req, res);
+  // 🔒 Dec 14 2026 (owner OK, idea 5): /llms.txt on a shop's address — own file _shop_llms.js
+  if (/[?&]feed=llms/.test(String(req.url || ''))) return shopLlms(req, res);
   const w = whichShop(req);
   const data = w.slug || w.domain ? await loadShop(w).catch(() => null) : null;
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');

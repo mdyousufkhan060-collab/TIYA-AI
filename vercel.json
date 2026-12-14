@@ -136,6 +136,8 @@
       "source": "/store-sitemap.xml",
       "destination": "/api/sitemap"
     },
+    { "source": "/llms.txt", "has": [{ "type": "host", "value": "(www\\.)?myrosebd\\.com" }], "destination": "/seo/llms-main.txt" },
+    { "source": "/llms.txt", "destination": "/api/sitemap?feed=llms" },
     {
       "source": "/google-products.xml",
       "destination": "/api/sitemap?feed=google"
