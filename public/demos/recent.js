@@ -31,7 +31,7 @@
         '.rvi{display:grid;place-items:center;height:78px;font-size:30px;background:#f1f5f9;overflow:hidden}.rvn{display:block;margin:4px 6px 0;font-size:11.5px;line-height:1.25;height:2.5em;overflow:hidden}.rvc b{display:block;margin:0 6px 6px;font-size:12.5px;color:var(--accent,#db2777)}' +
         '.rva{display:none;position:absolute;top:56px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:18px;cursor:pointer;z-index:2}.rva.l{left:-6px}.rva.r{right:-6px}@media(min-width:900px){.rva{display:block}.rvc{flex-basis:132px}.rvi{height:96px}}</style>' +
         '<div class="rvw"><div class="rvh"><b>🕘 ' + (bn ? 'সম্প্রতি দেখা পণ্য' : 'Recently viewed') + '</b><small>' + (bn ? 'শুধু আপনার ফোনে' : 'only on your device') + '</small></div>' +
-        arrow(-1) + '<div class="rvr">' + cards + '</div>' + arrow(1) + '</div>';
+        (list.length > 6 ? arrow(-1) : '') + '<div class="rvr">' + cards + '</div>' + (list.length > 6 ? arrow(1) : '') + '</div>'; // arrows only when the row is longer than a PC screen
     },
   };
 })();
