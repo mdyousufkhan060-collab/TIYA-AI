@@ -5,7 +5,7 @@
 // Dec 8 2026 16:30 (owner): ROSE talks like a caring human salesperson (../_shared/salesTalk.ts) — asks gently why a
 // customer wants to buy later (size, colour, price…) and answers only with what is true in the shop data. LOCKED.
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
+import { loadAiSwitch, envIfOn } from '../_shared/aiSwitch.ts'; // 🔒 Dec 14 2026: SERVER AI switch OFF = our keys not used
 import { handleDiscount, type Prod } from './disc.ts';
 import { salesTalk } from '../_shared/salesTalk.ts';
 import { managerLine, placesLine } from '../_shared/shopManager.ts'; // Dec 8 2026 (owner): owner-name question -> manager's name
@@ -24,7 +24,9 @@ const isBn = (t: string) => /[ঀ-৿]/.test(t);
 const clean = (t: unknown, n: number) => String(t ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, n);
 
 const DEMO_IDS = new Set('foodbazaar fashionhub sotadari shopshotoi homenest medicare printpack glowbeauty gadgetzone noorislamic boighor cakehouse tour food fashion grocery market furniture pharmacy packaging beauty electronics islamic books cake'.split(' '));
-type Src = { kind: 'store' | 'business' | 'demo'; id: string | null; name: string; ai: boolean; owner: string | null; info: string; welcome: string; contact: string; autopilot?: boolean; prods?: Prod[] };
+type Src = { kind: 'store' | 'business' | 'demo'; id: string | null; name: string; ai: boolean; owner: string | null; info: string; welcome: string; contact: string; autopilot?: boolean; prods?: Prod[]; own?: { gem: string; groq: string } | null };
+// 🔒 Dec 14 2026 21:10 (owner): why the shop owner's OWN key gave no answer this time: 'quota' (today's free limit used up) or 'bad'
+let ownFail: '' | 'quota' | 'bad' = '';
 
 // AI for the shop chat: the paid keys saved in Admin › 02 AI KEY & BILLING first, then the server secret; Groq if Gemini fails.
 async function keys(db: any) {
@@ -34,10 +36,12 @@ async function keys(db: any) {
   for (const r of (data as Array<{ kind: string; value: string }>) || []) m[r.kind] = r.value;
   const { data: ps } = await db.from('premium_settings').select('text_model').limit(1).maybeSingle();
   const model = String(ps?.text_model || '').trim();
-  return { gem: m.gemini || envIfOn("GEMINI_API_KEY") || '', groq: m.groq || envIfOn("GROQ_API_KEY") || '', model: /^gemini-[a-z0-9.-]+$/.test(model) && !/tts|live/.test(model) ? model : 'gemini-3.8-flash' };
+  return { gem: m.gemini || envIfOn('GEMINI_API_KEY') || '', groq: m.groq || envIfOn('GROQ_API_KEY') || '', model: /^gemini-[a-z0-9.-]+$/.test(model) && !/tts|live/.test(model) ? model : 'gemini-3.8-flash' };
 }
-async function gemini(db: any, system: string, history: Array<{ role: string; text: string }>) {
-  const k = await keys(db);
+async function gemini(db: any, system: string, history: Array<{ role: string; text: string }>, own?: { gem: string; groq: string } | null) {
+  // 🔒 Dec 14 2026 21:10 (owner): a shop that runs on its owner's OWN free key uses only that key (never ours)
+  const k = own ? { gem: own.gem, groq: own.groq, model: (await keys(db)).model } : await keys(db);
+  if (own) ownFail = '';
   // the text model chosen in Admin › 05 PLANS & PRICES (AI models), then a current fallback
   for (const model of k.gem ? [...new Set([k.model, 'gemini-3.8-flash', 'gemini-3.5-flash-lite'])] : []) {
     try {
@@ -53,6 +57,7 @@ async function gemini(db: any, system: string, history: Array<{ role: string; te
       const j = await r.json();
       const t = String(j?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || '').join('') || '').trim().slice(0, 1200);
       if (t) return t;
+      if (own) { const msg = String(j?.error?.message || '') + ' ' + String(j?.error?.status || ''); ownFail = r.status === 429 || /RESOURCE_EXHAUSTED|quota/i.test(msg) ? 'quota' : (r.status === 400 || r.status === 403) && /API key|API_KEY|permission|PERMISSION_DENIED/i.test(msg) ? 'bad' : ownFail; }
       console.error('rose-chat gemini', model, r.status, String(j?.error?.message || '').slice(0, 160));
     } catch (e) {
       console.error('rose-chat gemini failed', String((e as Error)?.message || e).slice(0, 160));
@@ -74,6 +79,23 @@ async function gemini(db: any, system: string, history: Array<{ role: string; te
     }
   }
   return '';
+}
+
+// 🔒 Dec 14 2026 21:10 (owner: "শুধুমাত্র দোকানদারের কাছেই মেসেজ… প্রিমিয়াম নিতে পারেন"): the owner's own key gave no
+// answer → ONLY the shop owner is told (bell notification, at most once in 12 hours). The customer never sees this; they
+// get the normal "your message reached the shop" line and the owner answers from INBOX.
+async function ownKeyFailed(db: any, storeId: string, shop: string, kind: 'quota' | 'bad') {
+  try {
+    const { data: s } = await db.from('stores').select('owner_id').eq('id', storeId).maybeSingle();
+    if (!s?.owner_id) return;
+    const { data: k } = await db.from('owner_ai_keys').select('fail_notified_at').eq('user_id', s.owner_id).maybeSingle();
+    if (k?.fail_notified_at && Date.now() - new Date(k.fail_notified_at).getTime() < 12 * 3600000) return;
+    await db.from('owner_ai_keys').update({ fail_kind: kind, fail_notified_at: new Date().toISOString() }).eq('user_id', s.owner_id);
+    const body = kind === 'bad'
+      ? `আপনার Gemini key কাজ করছে না, তাই MIRA এখন ${shop}-এর কাস্টমারদের উত্তর দিতে পারছে না। ROSE › Settings › CONNECTIONS-এ ঠিক key দিন। কাস্টমারের মেসেজ INBOX-এ আছে, নিজে উত্তর দিন। সবসময় নিজে নিজে উত্তর চালু রাখতে চাইলে আমাদের কাছ থেকে ROSE Premium নিতে পারেন (ROSE › MY PLAN)।`
+      : `আপনার ফ্রি Gemini key-এর আজকের সীমা শেষ, তাই MIRA এখন ${shop}-এর কাস্টমারদের উত্তর দিতে পারছে না। কাস্টমারের মেসেজ INBOX-এ আছে, নিজে উত্তর দিন। কাল আবার নিজে থেকে চালু হবে। সবসময় চালু রাখতে চাইলে আমাদের কাছ থেকে ROSE Premium নিতে পারেন (ROSE › MY PLAN)।`;
+    await db.from('notifications').insert({ user_id: s.owner_id, title: kind === "bad" ? `MIRA · ${shop}: key কাজ করছে না` : `MIRA · ${shop}: আজকের key শেষ`, body });
+  } catch (e) { console.error('own key notice', String((e as Error)?.message || e).slice(0, 120)); }
 }
 
 Deno.serve(async (req) => {
@@ -117,8 +139,16 @@ Deno.serve(async (req) => {
     // chat is answered by MIRA (chat only: no orders, nothing else), not only ROSE Business shops; the owner can still turn it off
     // 🔒 Dec 14 2026 12:49 (owner: "আমার ফ্রি কী যেন শেষ না হয়"): a website-only shop (no ROSE Business / auto-pilot) gets
     // MIRA's AI replies up to N a day (site_settings shop_chat_ai_daily, default 30); after that the shop owner replies
+    // 🔒 Dec 14 2026 21:10 (owner: "যারা কি দিবে… অটোমেটিক… ওইটা দিয়েই কাজগুলো করে"): the owner's own free key (sent by
+    // the ROSE app by itself, kept in Vault) answers this shop's chat. Our server key only when SERVER AI is ON and the shop is paid.
+    const serverOn = await loadAiSwitch(db);
+    const { data: ok } = await db.rpc('_store_owner_ai_keys', { p_store: s.id });
+    const ownRow = Array.isArray(ok) ? ok[0] : ok;
+    const useServer = serverOn && Boolean(biz || auto);
+    const own = !useServer && (ownRow?.gem || ownRow?.groq) ? { gem: String(ownRow.gem || ''), groq: String(ownRow.groq || '') } : null;
     let ai = s.chat_ai !== false;
-    if (ai && !biz && !autopilot) {
+    if (ai && !useServer && !own) ai = false; // no key anywhere → the shop's own AUTO REPLIES, the owner answers by hand
+    if (ai && !own && !biz && !autopilot) {
       const { data: lim } = await db.from('site_settings').select('value').eq('key', 'shop_chat_ai_daily').maybeSingle();
       const raw = Number(lim?.value);
       const cap = Number.isFinite(raw) ? Math.max(0, Math.min(1000, Math.round(raw))) : 0; // now 0 = no AI for website-only shops
@@ -133,7 +163,7 @@ Deno.serve(async (req) => {
     // 🔒 Dec 14 2026 12:56 (owner): no AI for a website-only shop → its own AUTO REPLIES (store_auto_replies) answer instead
     let welcome = '';
     if (!ai) { const { data: w } = await db.rpc('store_auto_welcome', { p_store: s.id }); welcome = String(w || ''); }
-    src = { kind: 'store', id: s.id, name: s.name, ai, owner: s.owner_id, info, welcome, contact: s.whatsapp || s.phone || '', autopilot, prods: (prods || []).map((p: any) => ({ id: p.id, name: p.name, price: Number(p.price) || 0 })) };
+    src = { kind: 'store', id: s.id, name: s.name, ai, owner: s.owner_id, info, welcome, contact: s.whatsapp || s.phone || '', autopilot, own, prods: (prods || []).map((p: any) => ({ id: p.id, name: p.name, price: Number(p.price) || 0 })) };
   } else if (key) {
     const { data: b } = await db.from('businesses').select('*').eq('chat_key', key).maybeSingle();
     if (!b) return json({ error: 'Chat not found' }, 404);
@@ -230,7 +260,8 @@ Deno.serve(async (req) => {
     '--- SHOP INFORMATION ---',
     src.info.slice(0, 12000),
   ].filter(Boolean).join('\n');
-  let reply = await gemini(db, system, history);
+  let reply = await gemini(db, system, history, src.own);
+  if (!reply && src.own && src.id) await ownKeyFailed(db, src.id, src.name, ownFail || 'quota');
   let discountDone = false;
   if (src.autopilot && src.id && /"discount"/.test(reply)) {
     const d = await handleDiscount(db, src.id, src.owner, src.name, visitor, reply, src.prods || [], isBn(text) || lang.startsWith('Bangla'));
@@ -242,7 +273,7 @@ Deno.serve(async (req) => {
   if (reply && !discountDone) {
     const bad = wrongMoney(reply, src.info);
     if (bad.length) {
-      const again = await gemini(db, system + `\nPRICE CHECK: your last draft said ${bad.join(', ')} Tk, which is NOT in the shop information. Write the reply again using ONLY the prices and charges written above. If a price is not listed, say you will confirm it with the shop.`, history);
+      const again = await gemini(db, system + `\nPRICE CHECK: your last draft said ${bad.join(', ')} Tk, which is NOT in the shop information. Write the reply again using ONLY the prices and charges written above. If a price is not listed, say you will confirm it with the shop.`, history, src.own);
       if (again && !/"discount"/.test(again) && !wrongMoney(again, src.info).length) reply = again;
       else {
         reply = isBn(text) || lang.startsWith('Bangla') ? 'দামটা দোকান থেকে নিশ্চিত হয়ে জানাচ্ছি, একটু অপেক্ষা করুন।' : 'Let me confirm the exact price with the shop, please wait a moment.';

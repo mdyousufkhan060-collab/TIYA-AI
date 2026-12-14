@@ -1309,3 +1309,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-14 · Shop link NAME PLATE (owner OK on mockup) · src/lib/shopNamePlate.ts, StorePanel useEffect, api/shop.js og:image (home link) · note docs/work-notes/2026-12-14-name-plate.md · + og-plates server function + cron og-plates-hourly (every published shop, no admin opening needed)
 - 2026-12-14 Link picture = shop's FIRST banner (og-plates v4, api/shop.js, shopNamePlate.ts off) — locked
 - 2026-12-14 MIRA learns the owner's own replies (_shared/ownerStyle.ts, rose-chat v40) — locked
+- 2026-12-14 21:10 Shop chat on the owner's own free key (owner_ai_keys + Vault, set_my_shop_ai_key, useShopKeySync.ts, rose-chat v41, owner-only key-finished notice) — locked
