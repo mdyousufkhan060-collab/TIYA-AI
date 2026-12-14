@@ -36,6 +36,9 @@ Deno.serve(async (req) => {
   if (body?.check) return json({ ok: true, sites: sites.length, verified: sites.filter((s) => s?.IsVerified).length, code: Boolean(code), urls: sites.map((s) => s?.Url) });
 
   const have = new Map(sites.map((s) => [norm(s?.Url), s]));
+  // hosts whose sitemap Bing already has (so a verified shop is not touched again)
+  const { data: dn } = await db.from("site_settings").select("value").eq("key", "bing_done").maybeSingle();
+  const done: string[] = Array.isArray(dn?.value) ? dn.value : [];
   const { data: shops } = await db.from("stores").select("slug,custom_domain,domain_ready,subdomain_ready,published").eq("published", true).limit(500);
   const out: any[] = [];
   let n = 0;
@@ -44,15 +47,16 @@ Deno.serve(async (req) => {
     if (!host || n >= 20) continue;
     const url = `https://${host}/`;
     const was = have.get(norm(url));
-    if (was?.IsVerified) continue;
+    if (was?.IsVerified && done.includes(host)) continue;
     n++;
     const row: any = { url };
     if (!was) { const a = await call(key, "AddSite", { siteUrl: url }); row.add = a.ok ? "ok" : `${a.status}`; }
-    const v = await call(key, "VerifySite", { siteUrl: url });
-    row.verify = v.ok ? (v.d === true ? "ok" : String(v.d)) : `${v.status}`;
-    const sm = await call(key, "SubmitSiteMap", { siteUrl: url, feedUrl: `https://${host}/store-sitemap.xml` });
+    if (!was?.IsVerified) { const v = await call(key, "VerifySite", { siteUrl: url }); row.verify = v.ok ? (v.d === true ? "ok" : String(v.d)) : `${v.status}`; }
+    const sm = await call(key, "SubmitFeed", { siteUrl: url, feedUrl: `https://${host}/store-sitemap.xml` });
     row.sitemap = sm.ok ? "ok" : `${sm.status}`;
+    if (sm.ok && (was?.IsVerified || row.verify === "ok")) done.push(host);
     out.push(row);
   }
+  await db.from("site_settings").upsert({ key: "bing_done", value: [...new Set(done)].slice(-2000) });
   return json({ ok: true, done: out });
 });
