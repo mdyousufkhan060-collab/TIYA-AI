@@ -5,3 +5,8 @@ Files: public/home-new/index.html (new), vercel.json (+1 rewrite /new).
 Test: open /new on phone and PC; intro shows once (localStorage roseIntroV2).
 Undo: delete public/home-new and the /new rewrite.
 Next (after owner OK): make it the "/" page, keep Landing.tsx for undo; remove noindex.
+
+## Update 23:50 — ROSE token plans (owner: "set a bit higher, I adjust with customers")
+- premium_plans prices raised ~20% in the database (live everywhere): Basic 299→359, Pro 699→839, Premium 1,399→1,679, Mini top-up 99→119, Top-up 129→159 (tokens unchanged). Undo: set the old price_bdt back for the same ids.
+- livePrices.ts defaults changed to match. /new shows ROSE AI plans + top-ups first, then the 3 website plans (grid .plans.p3).
+- Server AI switch stays OFF until the owner turns it on (bought tokens work only after that).

@@ -481,6 +481,8 @@ footer.in .stem path{stroke-dashoffset:0}
  .arw{display:none}
 }
 @media(max-width:440px){.gbtn{display:none}.logo b{font-size:14px}}
+.plans.p3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:1000px){.plans.p3{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -692,10 +694,24 @@ footer.in .stem path{stroke-dashoffset:0}
   <div class="wrap">
     <div class="kick rv">Pricing</div>
     <h2 class="big rv d1">Start free. <em>Grow when you're ready.</em></h2>
-    <p class="lead rv d2">Every shop starts with a 15-day free trial. Longer plans cost less per month.</p>
-    <div class="plans" id="plans">
-      <div class="pl rv" style="--c:var(--grn)"><small>ROSE · FREE</small><div class="pr2">৳0</div><div class="tk"><i style="--w:12%"></i></div>
-        <ul><li>ROSE voice and chat in Bangla</li><li>Personal and Student use</li><li>Works with your own free Gemini key</li></ul><a class="btn g" href="/app">START FREE</a></div>
+    <div class="mono rv" style="margin-top:34px;font-size:12px;letter-spacing:.14em;color:var(--mute)">ROSE AI · TALK + TYPE · NO API KEY NEEDED</div>
+    <div class="plans" id="plans" style="margin-top:14px">
+      <div class="pl rv" style="--c:var(--grn)"><small>FREE</small><div class="pr2">৳0</div><div class="tk"><i style="--w:12%"></i></div>
+        <ul><li>Text + voice with your own free key</li><li>Personal, Student, Business modes</li><li>Business work free for the first month</li></ul><a class="btn g" href="/app">START FREE</a></div>
+      <div class="pl rv d1" style="--c:var(--sky)"><small>BASIC</small><div class="pr2">৳359 <span>/ month</span></div><div class="tk"><i style="--w:21%"></i></div>
+        <ul><li>2,500 ROSE tokens</li><li>Talk + type from one balance</li><li>No API key needed</li></ul><a class="btn g" href="/app?buy=f0de424e-d0be-4213-9218-03b5982b2ce3">GET BASIC</a></div>
+      <div class="pl hot rv d2" style="--c:var(--rose)"><small>PRO</small><div class="pr2">৳839 <span>/ month</span></div><div class="tk"><i style="--w:50%"></i></div>
+        <ul><li>6,000 ROSE tokens</li><li>Talk + type from one balance</li><li>No API key needed</li></ul><a class="btn p" href="/app?buy=0ce2b39d-1cbb-4012-9be4-9984c1d40c0b">GET PRO</a></div>
+      <div class="pl rv d3" style="--c:var(--amb)"><small>PREMIUM</small><div class="pr2">৳1,679 <span>/ month</span></div><div class="tk"><i style="--w:100%"></i></div>
+        <ul><li>12,000 ROSE tokens</li><li>Talk + type from one balance</li><li>No API key needed</li></ul><a class="btn g" href="/app?buy=8dcb23dc-0993-4b2c-b23a-8768ef2d5046">GET PREMIUM</a></div>
+    </div>
+    <div class="mono rv" style="margin-top:30px;font-size:12px;letter-spacing:.14em;color:var(--mute)">NEED MORE? TOP-UP PACKS</div>
+    <div class="tops rv">
+      <a class="top1" href="/app?buy=d40290a0-dae3-41a6-99da-16e8736ecb16"><span><b>MINI TOP-UP</b><small>790 ROSE tokens</small></span><strong>৳119</strong></a>
+      <a class="top1" href="/app?buy=599cd051-b91b-41b5-ab42-1ea1877c4226"><span><b>TOP-UP</b><small>1,000 ROSE tokens</small></span><strong>৳159</strong></a>
+    </div>
+    <div class="mono rv" style="margin-top:46px;font-size:12px;letter-spacing:.14em;color:var(--mute)">SHOP WEBSITE PLANS · 15-DAY FREE TRIAL</div>
+    <div class="plans p3" style="margin-top:14px">
       <div class="pl rv d1" style="--c:var(--sky)"><small>PERSONAL · STUDENT</small><div class="pr2">৳1,500 <span>/ month</span></div><div class="tk"><i style="--w:30%"></i></div>
         <ul><li>1 shop website with its admin</li><li>12 months ৳14,400 · .com domain free for a year</li><li>Order Shield, courier, invoices</li></ul><a class="btn g" href="/start">15 DAYS FREE</a></div>
       <div class="pl hot rv d2" style="--c:var(--rose)"><small>BUSINESS PREMIUM</small><div class="pr2">৳3,000 <span>/ month</span></div><div class="tk"><i style="--w:60%"></i></div>
@@ -826,7 +842,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')openD(false)});
 /* reveal */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);
   e.target.querySelectorAll&&e.target.querySelectorAll('[data-count]').forEach(countUp)}}),{threshold:.18});
-$$('.rv,#pw,#steps,#plans,footer').forEach(el=>io.observe(el));
+$$('.rv,#pw,#steps,.plans,footer').forEach(el=>io.observe(el));
 function countUp(el){const t=+el.dataset.count;let s=null;const f=ts=>{s=s||ts;const p=Math.min(1,(ts-s)/1200);el.textContent=Math.round(t*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 /* clock + wave */
 setInterval(()=>{$('#clk').textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})},1000);
