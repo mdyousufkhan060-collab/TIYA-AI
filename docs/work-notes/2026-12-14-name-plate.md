@@ -16,3 +16,12 @@ published shop — supabase/functions/og-plates (cron og-plates-hourly 41 * * * 
 an empty JPEG, so it saves PNG (~110–140 KB) and never an empty file (a first try saved 0-byte JPEGs for 2 minutes; the
 seo fields were cleared at once and remade). api/shop.js og:image:type follows the file type. Same key as the browser
 version, so the two never fight. Live: iyabd.com and shadsodai.com home links now carry the plate.
+
+## Update — first banner is the link picture (Dec 14 2026, owner: "প্রথম যে ব্যানারটা আপলোড দিবো ওই ব্যানারটাই যাবে")
+- supabase/functions/og-plates v4: if the shop has a banner, its FIRST banner (banners[0].img) becomes the 1200×630 PNG.
+  The whole banner is shown (fitted), the empty space above/below is the same banner dimmed. No banner → old name plate.
+- Key = hash(banner,"b2"): a new first banner makes a new picture on the next hourly run (cron og-plates-hourly).
+- If PNG > 550 KB it is drawn at 800×420 so WhatsApp still shows it.
+- src/lib/shopNamePlate.ts ensureNamePlate() now does nothing (server makes it). api/shop.js: width/height meta removed.
+- Test: open https://iyabd.com/ source → og:image = .../og-plate-<key>.png; paste the link in WhatsApp.
+- Undo: deploy og-plates v2 (name plate only) and set seo.og_plate via one forced run.

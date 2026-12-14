@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
       // 🔒 Dec 14 2026 20:36 (owner: "প্রথম যে ব্যানারটা আপলোড দিবো ওই ব্যানারটাই যাবে"): the shop's FIRST banner is the
       // shared-link picture (made a 1200×630 PNG so WhatsApp shows it); no banner → the name plate below.
       const banner = String(((s.banners || []).find((b: any) => b && /^https?:\/\//.test(String(b.img || ""))) || {}).img || "");
-      const key = banner ? hash([banner, "b1"].join("|")) : hash([s.name, s.tagline, s.logo_url, color, s.verified ? 1 : 0, sells, host, "v1"].join("|"));
+      const key = banner ? hash([banner, "b2"].join("|")) : hash([s.name, s.tagline, s.logo_url, color, s.verified ? 1 : 0, sells, host, "v1"].join("|"));
       const seo = (s.seo || {}) as Record<string, unknown>;
       if (seo.og_plate && seo.og_plate_key === key && !body?.force) continue;
       made++;
@@ -50,7 +50,11 @@ Deno.serve(async (req) => {
         try {
           bi = await loadImage(banner);
           const k = Math.max(1200 / bi.width(), 630 / bi.height()); const w = bi.width() * k, h = bi.height() * k;
-          x.drawImage(bi, (1200 - w) / 2, (630 - h) / 2, w, h); bannerOk = true;
+          x.drawImage(bi, (1200 - w) / 2, (630 - h) / 2, w, h);
+          // whole banner must show (no cut words): dim the filled back, then draw the full banner fitted on top
+          x.fillStyle = "rgba(0,0,0,0.72)"; x.fillRect(0, 0, 1200, 630);
+          const f = Math.min(1200 / bi.width(), 630 / bi.height()); const fw = bi.width() * f, fh = bi.height() * f;
+          x.drawImage(bi, (1200 - fw) / 2, (630 - fh) / 2, fw, fh); bannerOk = true;
         } catch { /* name plate below */ }
       }
       if (!bannerOk) {
@@ -88,7 +92,10 @@ Deno.serve(async (req) => {
       if (bannerOk && type === "image/png" && bytes.length > 550000) {
         const c2 = createCanvas(800, 420); const x2 = c2.getContext("2d");
         const k2 = Math.max(800 / bi.width(), 420 / bi.height()); const w2 = bi.width() * k2, h2 = bi.height() * k2;
-        x2.drawImage(bi, (800 - w2) / 2, (420 - h2) / 2, w2, h2); bytes = c2.toBuffer("image/png");
+        x2.drawImage(bi, (800 - w2) / 2, (420 - h2) / 2, w2, h2);
+        x2.fillStyle = "rgba(0,0,0,0.72)"; x2.fillRect(0, 0, 800, 420);
+        const f2 = Math.min(800 / bi.width(), 420 / bi.height()); const fw2 = bi.width() * f2, fh2 = bi.height() * f2;
+        x2.drawImage(bi, (800 - fw2) / 2, (420 - fh2) / 2, fw2, fh2); bytes = c2.toBuffer("image/png");
       }
       if (body?.probe) { out.push({ slug: s.slug, type, size: bytes.length }); continue; }
       if (!bytes || bytes.length < 5000) { out.push({ slug: s.slug, error: "empty picture" }); continue; }
