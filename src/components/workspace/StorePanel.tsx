@@ -30,7 +30,8 @@ import { OfferBannersBox } from './OfferBannersBox';
 import { AdminMenuBar, AdminMenuHead, AdminMenuSearch, AdminMenuShop, menuBtn } from './AdminMenuBars';
 import { AdminNav, type NavGroup, type NavItem } from '../admin/AdminNav';
 import { BusinessInbox } from './BusinessInbox';
-import { RestockRow } from './RestockRow'; // 🔒 Dec 14 2026: back-in-stock waiting customers
+import { RestockRow } from './RestockRow';
+import { miraDescribe } from '../../lib/miraDescribe'; // 🔒 Dec 14 2026: MIRA writes empty descriptions // 🔒 Dec 14 2026: back-in-stock waiting customers
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronRight, ExternalLink, Loader2, Menu, Moon, Plus, Sun, Trash2, X } from 'lucide-react';
 import { ShopPlanPage } from '../premium/MyPlans';
@@ -3446,6 +3447,17 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
           slug: (e?.seo as Seo)?.slug || base.slug,
         },
       }));
+      // 🔒 Dec 14 2026 (owner OK, mockup mira_product_description_mockup): MIRA fills EMPTY descriptions (miraDescribe.ts)
+      const mk = loadSettings().apiKey?.trim();
+      if (mk && (!edit.short_description?.trim() || !edit.description?.trim())) {
+        const shopRet = Number(((store as Store & { policies?: { return_days?: number } }).policies || {}).return_days);
+        const d = await miraDescribe(mk, { shop: store.name, name: edit.name || '', price: Number(edit.price) || 0, oldPrice: edit.old_price != null ? Number(edit.old_price) : null,
+          category: catName(edit.category_id), optionsLabel: edit.options_label || '', options: (edit.options || []).filter(Boolean), specs: edit.specs || {},
+          din: store.delivery_inside, dout: store.delivery_outside, returnDays: edit.return_days != null ? edit.return_days : Number.isFinite(shopRet) ? shopRet : null });
+        if (d) setEdit((e) => ({ ...(e || {}),
+          ...(!e?.short_description?.trim() && d.short ? { short_description: d.short.slice(0, 160) } : {}),
+          ...(!e?.description?.trim() && d.full ? { description: d.full } : {}) }));
+      }
       setSeoBusy('');
     };
     const makeCatalogPic = async () => {
