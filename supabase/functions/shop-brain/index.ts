@@ -105,7 +105,13 @@ Deno.serve(async (req) => {
     const { data: shops } = await db.from("stores").select("id").eq("published", true).eq("suspended", false).limit(500);
     const { data: have } = await db.from("store_brain").select("store_id,updated_at");
     const fresh = new Set((have || []).filter((h: any) => Date.now() - new Date(h.updated_at).getTime() < 20 * 3600000).map((h: any) => h.store_id));
-    const todo = (shops || []).map((s: any) => s.id).filter((id: string) => !fresh.has(id)).slice(0, 25);
+    // 🔒 Dec 14 2026: the server's AI only for paid shops (server_ai_ok_store)
+    const todo: string[] = [];
+    for (const id of (shops || []).map((s: any) => s.id).filter((id: string) => !fresh.has(id))) {
+      if (todo.length >= 25) break;
+      const { data: ok } = await db.rpc("server_ai_ok_store", { p_store: id });
+      if (ok) todo.push(id);
+    }
     const done: string[] = [];
     for (const id of todo) { const r = await build(id, ks); done.push(`${id.slice(0, 8)} ${r.ok ? "ok" : r.message}`); }
     return json({ ok: true, done });
@@ -117,5 +123,7 @@ Deno.serve(async (req) => {
   const { data: s } = await db.from("stores").select("id,owner_id").eq("id", storeId).maybeSingle();
   const { data: adm } = await db.from("admins").select("email").eq("email", String(u.user.email || "").toLowerCase()).maybeSingle();
   if (!s || (s.owner_id !== u.user.id && !adm)) return json({ ok: false, message: "not your shop" }, 403);
+  const { data: paid } = await db.rpc("server_ai_ok_store", { p_store: storeId });
+  if (!paid && !adm) return json({ ok: false, message: "ROSE Business দরকার — শুধু ওয়েবসাইটের দোকানে AI নেই" }, 403);
   return json(await build(storeId, ks));
 });

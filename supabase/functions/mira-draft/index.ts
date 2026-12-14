@@ -132,6 +132,19 @@ Deno.serve(async (req) => {
     sId = storeId; channel = 'website'; ref = 'w:' + lastCust.id;
   } else return json({ error: 'Bad request' }, 400);
 
+  // 🔒 Dec 14 2026 13:12 (owner security check): MIRA DRAFT uses the server's AI key → only for PAID use (ROSE Premium,
+  // BUSINESS website plan, admin, or a shop in site_settings.shop_ai_free_slugs). A website-only shop uses its AUTO REPLIES.
+  let paid = false;
+  if (sId) paid = Boolean((await db.rpc('server_ai_ok_store', { p_store: sId })).data);
+  else if (ownerId) {
+    paid = Boolean((await db.rpc('server_ai_ok_user', { p_user: ownerId })).data);
+    if (!paid) {
+      const { data: st } = await db.from('stores').select('id').eq('owner_id', ownerId).limit(5);
+      for (const x of st || []) { if ((await db.rpc('server_ai_ok_store', { p_store: x.id })).data) { paid = true; break; } }
+    }
+  }
+  if (!paid) return json({ error: 'MIRA-র লেখা উত্তর ROSE Business-এ পাওয়া যায়। শুধু ওয়েবসাইটের দোকানে AUTO REPLIES ব্যবহার করুন।' }, 403);
+
   const fresh = body.fresh === true;
   const { data: cached } = fresh ? { data: null } : await db.from('mira_drafts').select('body').eq('ref', ref).gt('created_at', new Date(Date.now() - 864e5).toISOString()).order('created_at', { ascending: false }).limit(1).maybeSingle();
   if (cached?.body) return json({ draft: cached.body, cached: true });

@@ -21,6 +21,7 @@ const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: 
 const isBn = (t: string) => /[ঀ-৿]/.test(t);
 const clean = (t: unknown, n: number) => String(t ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, n);
 
+const DEMO_IDS = new Set('foodbazaar fashionhub sotadari shopshotoi homenest medicare printpack glowbeauty gadgetzone noorislamic boighor cakehouse tour food fashion grocery market furniture pharmacy packaging beauty electronics islamic books cake'.split(' '));
 type Src = { kind: 'store' | 'business' | 'demo'; id: string | null; name: string; ai: boolean; owner: string | null; info: string; welcome: string; contact: string; autopilot?: boolean; prods?: Prod[] };
 
 // AI for the shop chat: the paid keys saved in Admin › 02 AI KEY & BILLING first, then the server secret; Groq if Gemini fails.
@@ -89,7 +90,9 @@ Deno.serve(async (req) => {
   if (slug) {
     const { data: s } = await db.from('stores').select('*').eq('slug', slug).eq('published', true).eq('suspended', false).maybeSingle();
     if (!s) return json({ error: 'Store not found' }, 404);
-    const { data: biz } = await db.rpc('can_use_business', { p_user: s.owner_id });
+    // 🔒 Dec 14 2026 13:10 (owner security check): MIRA's AI (server key) only for a PAID shop — ROSE Premium owner, BUSINESS
+    // website plan, admin, or a shop in site_settings.shop_ai_free_slugs (server_ai_ok_store). Choosing Business mode alone is not enough.
+    const { data: biz } = await db.rpc('server_ai_ok_store', { p_store: s.id });
     const { data: auto } = await db.rpc('store_autopilot_plan_ok', { p_store: s.id });
     const { data: prods } = await db.from('store_products').select('id,name,price,old_price,stock,short_description,options_label,options').eq('store_id', s.id).eq('active', true).order('sort').limit(150);
     const pay = Object.entries((s.pay_numbers || {}) as Record<string, string>).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(', ');
@@ -131,7 +134,7 @@ Deno.serve(async (req) => {
   } else if (key) {
     const { data: b } = await db.from('businesses').select('*').eq('chat_key', key).maybeSingle();
     if (!b) return json({ error: 'Chat not found' }, 404);
-    const { data: biz } = await db.rpc('can_use_business', { p_user: b.owner_id });
+    const { data: biz } = await db.rpc('server_ai_ok_user', { p_user: b.owner_id }); // 🔒 Dec 14 2026: paid only
     if (!biz) return json({ error: 'This chat needs ROSE Business.' }, 403);
     const [{ data: prods }, { data: faqs }, { data: ai }] = await Promise.all([
       db.from('business_products').select('name,price,stock,description,category').eq('business_id', b.id).eq('is_active', true).limit(150),
@@ -149,6 +152,8 @@ Deno.serve(async (req) => {
     ].filter(Boolean).join('\n');
     src = { kind: 'business', id: b.id, name: b.name, ai: ai?.auto_reply !== false, owner: b.owner_id, info, welcome: ai?.welcome_message || '', contact: b.whatsapp || b.phone || '' };
   } else if (demo) {
+    // 🔒 Dec 14 2026: only our own demo designs (public/demos/stores.js), so nobody uses the demo as a free AI
+    if (!DEMO_IDS.has(demo)) return json({ error: 'No chat' }, 400);
     const name = clean(body.name, 60) || 'Demo shop';
     src = { kind: 'demo', id: null, name, ai: true, owner: null, info: clean(body.info, 4000), welcome: '', contact: '' };
   }
@@ -174,7 +179,7 @@ Deno.serve(async (req) => {
   if (src.kind === 'demo') {
     const hr = new Date(Date.now() - 60 * 60 * 1000).toISOString();
     const { count: dc } = await db.from('rose_chat').select('id', { count: 'exact', head: true }).not('demo', 'is', null).gt('created_at', hr);
-    if ((dc || 0) >= 600) return json({ error: isBn(text) ? 'ডেমো চ্যাট এখন ব্যস্ত, একটু পরে চেষ্টা করুন।' : 'The demo chat is busy, please try later.' }, 429);
+    if ((dc || 0) >= 200) return json({ error: isBn(text) ? 'ডেমো চ্যাট এখন ব্যস্ত, একটু পরে চেষ্টা করুন।' : 'The demo chat is busy, please try later.' }, 429);
   }
 
   const row: Record<string, unknown> = { visitor, sender: 'customer', body: text };
