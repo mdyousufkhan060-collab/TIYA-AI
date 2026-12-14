@@ -25,3 +25,4 @@ version, so the two never fight. Live: iyabd.com and shadsodai.com home links no
 - src/lib/shopNamePlate.ts ensureNamePlate() now does nothing (server makes it). api/shop.js: width/height meta removed.
 - Test: open https://iyabd.com/ source → og:image = .../og-plate-<key>.png; paste the link in WhatsApp.
 - Undo: deploy og-plates v2 (name plate only) and set seo.og_plate via one forced run.
+- v5: WhatsApp skips pictures over ~300 KB (shows the old one) → banner drawn smaller (800/640/520 wide) until ≤ 280 KB. IYABD now 236 KB.

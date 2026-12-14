@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
       // 🔒 Dec 14 2026 20:36 (owner: "প্রথম যে ব্যানারটা আপলোড দিবো ওই ব্যানারটাই যাবে"): the shop's FIRST banner is the
       // shared-link picture (made a 1200×630 PNG so WhatsApp shows it); no banner → the name plate below.
       const banner = String(((s.banners || []).find((b: any) => b && /^https?:\/\//.test(String(b.img || ""))) || {}).img || "");
-      const key = banner ? hash([banner, "b2"].join("|")) : hash([s.name, s.tagline, s.logo_url, color, s.verified ? 1 : 0, sells, host, "v1"].join("|"));
+      const key = banner ? hash([banner, "b3"].join("|")) : hash([s.name, s.tagline, s.logo_url, color, s.verified ? 1 : 0, sells, host, "v1"].join("|"));
       const seo = (s.seo || {}) as Record<string, unknown>;
       if (seo.og_plate && seo.og_plate_key === key && !body?.force) continue;
       made++;
@@ -88,14 +88,17 @@ Deno.serve(async (req) => {
       let bytes: Uint8Array = new Uint8Array(0), type = "image/jpeg", ext = "jpg";
       try { bytes = c.toBuffer("image/jpeg"); } catch { bytes = new Uint8Array(0); }
       if (!bytes || bytes.length < 5000) { bytes = c.toBuffer("image/png"); type = "image/png"; ext = "png"; }
-      // a photo banner as PNG can be big; WhatsApp skips big pictures → draw it smaller (800×420) when over ~550 KB
-      if (bannerOk && type === "image/png" && bytes.length > 550000) {
-        const c2 = createCanvas(800, 420); const x2 = c2.getContext("2d");
-        const k2 = Math.max(800 / bi.width(), 420 / bi.height()); const w2 = bi.width() * k2, h2 = bi.height() * k2;
-        x2.drawImage(bi, (800 - w2) / 2, (420 - h2) / 2, w2, h2);
-        x2.fillStyle = "rgba(0,0,0,0.72)"; x2.fillRect(0, 0, 800, 420);
-        const f2 = Math.min(800 / bi.width(), 420 / bi.height()); const fw2 = bi.width() * f2, fh2 = bi.height() * f2;
-        x2.drawImage(bi, (800 - fw2) / 2, (420 - fh2) / 2, fw2, fh2); bytes = c2.toBuffer("image/png");
+      // WhatsApp shows NO picture when it is over ~300 KB (then the old one stays) → draw the banner smaller until it fits
+      if (bannerOk && type === "image/png" && bytes.length > 280000) {
+        for (const [W, H] of [[800, 420], [640, 336], [520, 273]]) {
+          const c2 = createCanvas(W, H); const x2 = c2.getContext("2d");
+          const k2 = Math.max(W / bi.width(), H / bi.height()); const w2 = bi.width() * k2, h2 = bi.height() * k2;
+          x2.drawImage(bi, (W - w2) / 2, (H - h2) / 2, w2, h2);
+          x2.fillStyle = "rgba(0,0,0,0.72)"; x2.fillRect(0, 0, W, H);
+          const f2 = Math.min(W / bi.width(), H / bi.height()); const fw2 = bi.width() * f2, fh2 = bi.height() * f2;
+          x2.drawImage(bi, (W - fw2) / 2, (H - fh2) / 2, fw2, fh2); bytes = c2.toBuffer("image/png");
+          if (bytes.length <= 280000) break;
+        }
       }
       if (body?.probe) { out.push({ slug: s.slug, type, size: bytes.length }); continue; }
       if (!bytes || bytes.length < 5000) { out.push({ slug: s.slug, error: "empty picture" }); continue; }
