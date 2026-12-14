@@ -2,3 +2,4 @@
 -- store_owner_active: website_access.ends_at + 3 days (grace). website_expiry_notes (service only) + _website_expiry_reminders()
 -- (cron website-expiry-reminders 03:11 UTC daily): bell '⏳ Website plan · …' link 'renew' at 7/3/1 days and on the end day.
 -- store_paused_info(slug, domain) (anon): name + shop WhatsApp only while paused. push_pull also sends '⏳ Website plan'.
+-- 14:20 update: reminders every day with exact days: 7, then 3 → 2 → 1, then grace (red '⛔ Website plan · মেয়াদ শেষ · আর N দিন খোলা') 3 → 2 → 1; push_pull includes ⛔.
