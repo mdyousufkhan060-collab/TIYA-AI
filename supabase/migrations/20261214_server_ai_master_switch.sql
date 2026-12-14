@@ -1,0 +1,8 @@
+-- Dec 14 2026 (owner MD YOUSUF KHAN): master switch for every AI that runs on OUR keys. Applied as migration
+-- "server_ai_master_switch". OFF (default) = no server AI for anyone (admin included), token packages can't be bought.
+-- * site_settings 'server_ai_on' (jsonb true/false), read by public._server_ai_on() (service only)
+-- * table ai_server_keys renamed to ai_server_keys_vault; view ai_server_keys = vault rows only while ON
+--   (every edge function reads the view, so with OFF they find no server key). Admin key RPCs write the vault.
+-- * server_ai_ok_user / server_ai_ok_store / premium_consume / submit_payment_request check the switch first.
+-- * set_server_ai_on(boolean): admins only.
+-- Full SQL is in the Supabase migration history (name above).
