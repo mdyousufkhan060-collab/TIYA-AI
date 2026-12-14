@@ -1774,8 +1774,9 @@ function start(S, P, liveId) {
   function openChat() {
     chat.classList.add('on'); chatSub();
     if (!opened) {
-      opened = true; say(hello(), 'b', chatAI ? '🌹 MIRA' : S.name);
-      chatCall({ action: 'info' }).then(function (r) { if (r && typeof r.ai === 'boolean') { chatAI = r.ai; chatSub(); } }).catch(function () {});
+      opened = true; var hi = say(hello(), 'b', chatAI ? '🌹 MIRA' : S.name);
+      // 🔒 Dec 14 2026: a website-only shop's own welcome (AUTO REPLIES) replaces the default hello
+      chatCall({ action: 'info' }).then(function (r) { if (r && typeof r.ai === 'boolean') { chatAI = r.ai; chatSub(); } if (r && r.welcome && hi) { hi.textContent = r.welcome; if (hi.previousSibling && hi.previousSibling.className === 'who') hi.previousSibling.textContent = S.name; } }).catch(function () {});
       chatCall({ action: 'poll', after: '' }).then(function (r) { showMsgs(r && r.messages); }).catch(function () {});
     }
     clearInterval(pollT);
@@ -1792,7 +1793,7 @@ function start(S, P, liveId) {
     chatCall({ action: 'send', text: t }).then(function (r) {
       if (typing) { typing.remove(); typing = null; }
       if (r && r.error) return say(r.error, 'b');
-      if (r && r.reply) { seen[r.reply.id] = 1; lastAt = r.reply.created_at; keepCode(r.reply.body); say(r.reply.body, 'b', '🌹 MIRA'); }
+      if (r && r.reply) { seen[r.reply.id] = 1; lastAt = r.reply.created_at; keepCode(r.reply.body); say(r.reply.body, 'b', r.auto ? S.name : '🌹 MIRA'); }
       else if (r && r.ai === false) say(bn ? 'ধন্যবাদ! আপনার মেসেজ দোকানে পৌঁছেছে, খুব শিগগির উত্তর দেওয়া হবে।' + (S.whatsapp || S.phone ? ' জরুরি হলে WhatsApp: ' + (S.whatsapp || S.phone) : '') : 'Thanks! The shop got your message and will reply soon.' + (S.whatsapp || S.phone ? ' Urgent? WhatsApp ' + (S.whatsapp || S.phone) : ''), 'b', S.name);
     }).catch(function () {
       if (typing) { typing.remove(); typing = null; }

@@ -1,5 +1,6 @@
 // ROSE live chat for stores (myrosebd.com) and for ROSE Business websites (widget.js).
-// Customers are not signed in. Dec 14 2026: every published shop's chat is answered by MIRA (chat only).
+// Customers are not signed in. Dec 14 2026: ROSE Business / auto-pilot shops → MIRA answers (chat only); a website-only
+// shop has no AI: its own AUTO REPLIES answer (store_auto_replies), otherwise the owner replies by hand.
 // BUSINESS PREMIUM Auto-pilot (LOCKED Nov 28 2026): discount asks follow the shop's DISCOUNT RULES (disc.ts).
 // Dec 8 2026 16:30 (owner): ROSE talks like a caring human salesperson (../_shared/salesTalk.ts) — asks gently why a
 // customer wants to buy later (size, colour, price…) and answers only with what is true in the shop data. LOCKED.
@@ -114,13 +115,19 @@ Deno.serve(async (req) => {
     if (ai && !biz && !autopilot) {
       const { data: lim } = await db.from('site_settings').select('value').eq('key', 'shop_chat_ai_daily').maybeSingle();
       const raw = Number(lim?.value);
-      const cap = Number.isFinite(raw) ? Math.max(0, Math.min(1000, Math.round(raw))) : 30;
-      const day = new Date(Date.now() + 6 * 3600000); day.setUTCHours(0, 0, 0, 0);
-      const since = new Date(day.getTime() - 6 * 3600000).toISOString(); // Bangladesh midnight
-      const { count: used } = await db.from('rose_chat').select('id', { count: 'exact', head: true }).eq('store_id', s.id).eq('sender', 'rose').gt('created_at', since);
-      if ((used || 0) >= cap) ai = false;
+      const cap = Number.isFinite(raw) ? Math.max(0, Math.min(1000, Math.round(raw))) : 0; // now 0 = no AI for website-only shops
+      if (cap <= 0) ai = false;
+      else {
+        const day = new Date(Date.now() + 6 * 3600000); day.setUTCHours(0, 0, 0, 0);
+        const since = new Date(day.getTime() - 6 * 3600000).toISOString(); // Bangladesh midnight
+        const { count: used } = await db.from('rose_chat').select('id', { count: 'exact', head: true }).eq('store_id', s.id).eq('sender', 'rose').gt('created_at', since);
+        if ((used || 0) >= cap) ai = false;
+      }
     }
-    src = { kind: 'store', id: s.id, name: s.name, ai, owner: s.owner_id, info, welcome: '', contact: s.whatsapp || s.phone || '', autopilot, prods: (prods || []).map((p: any) => ({ id: p.id, name: p.name, price: Number(p.price) || 0 })) };
+    // 🔒 Dec 14 2026 12:56 (owner): no AI for a website-only shop → its own AUTO REPLIES (store_auto_replies) answer instead
+    let welcome = '';
+    if (!ai) { const { data: w } = await db.rpc('store_auto_welcome', { p_store: s.id }); welcome = String(w || ''); }
+    src = { kind: 'store', id: s.id, name: s.name, ai, owner: s.owner_id, info, welcome, contact: s.whatsapp || s.phone || '', autopilot, prods: (prods || []).map((p: any) => ({ id: p.id, name: p.name, price: Number(p.price) || 0 })) };
   } else if (key) {
     const { data: b } = await db.from('businesses').select('*').eq('chat_key', key).maybeSingle();
     if (!b) return json({ error: 'Chat not found' }, 404);
@@ -179,7 +186,17 @@ Deno.serve(async (req) => {
     await db.from('notifications').insert({ user_id: src.owner, title: `New chat · ${src.name}`, body: text.slice(0, 140) });
   }
 
-  if (!src.ai) return json({ ok: true, ai: false });
+  if (!src.ai) {
+    // 🔒 Dec 14 2026: the shop's own AUTO REPLY (plain word match, no AI); nothing matched → the shop answers by hand
+    if (src.kind === 'store' && src.id) {
+      const { data: a } = await db.rpc('store_auto_answer', { p_store: src.id, p_text: text });
+      if (a) {
+        const { data: saved } = await db.from('rose_chat').insert({ visitor, sender: 'owner', body: String(a).slice(0, 1000), store_id: src.id }).select('id,sender,body,created_at').single();
+        return json({ ok: true, ai: false, auto: true, reply: saved });
+      }
+    }
+    return json({ ok: true, ai: false });
+  }
 
   const { data: hist } = await where(db.from('rose_chat').select('sender,body').eq('visitor', visitor)).order('created_at', { ascending: false }).limit(12);
   const history = (hist || []).reverse().map((m: any) => ({ role: m.sender === 'customer' ? 'user' : 'model', text: m.body }));

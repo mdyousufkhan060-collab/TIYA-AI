@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ShopAutoReplies } from './ShopAutoReplies';
 import { supabase } from '../../lib/supabase';
 
 /** Website live chat inbox: every customer conversation, ROSE's answers, and the owner's replies. */
@@ -108,7 +109,7 @@ export const RoseChatInbox: React.FC<{ storeId?: string; businessId?: string; na
 };
 
 /** Store admin: ROSE auto-answer switch + inbox. ROSE answers only for ROSE Business owners. */
-export const StoreChatTab: React.FC<{ store: { id: string; name: string; chat_ai?: boolean } }> = ({ store }) => {
+export const StoreChatTab: React.FC<{ store: { id: string; name: string; chat_ai?: boolean; delivery_inside?: number; delivery_outside?: number; address?: string; city?: string } }> = ({ store }) => {
   const [ready, setReady] = useState<boolean | null>(null);
   const [on, setOn] = useState(store.chat_ai !== false);
   useEffect(() => {
@@ -133,6 +134,8 @@ export const StoreChatTab: React.FC<{ store: { id: string; name: string; chat_ai
           </button>
         )}
       </div>
+      {/* 🔒 Dec 14 2026 (owner): a website-only shop (no ROSE) → its own AUTO REPLIES, no AI (ShopAutoReplies.tsx) */}
+      {ready === false && <ShopAutoReplies store={store} />}
       <RoseChatInbox storeId={store.id} name={store.name} />
     </div>
   );
