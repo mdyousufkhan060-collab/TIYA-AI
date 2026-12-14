@@ -1,6 +1,5 @@
 import { createRoot } from 'react-dom/client';
 import { lazy, Suspense } from 'react';
-import App from './App.tsx';
 import { installClientApi } from './lib/clientApi';
 import { installLastBar } from './lib/lastBar';
 import { startErrorCatch } from './lib/errorCatch';
@@ -10,6 +9,9 @@ import './index.css';
 installClientApi();
 startErrorCatch(); // 🔒 Dec 13 2026: app errors are noted by themselves for the nightly problem report (lib/errorCatch.ts)
 
+// 🔒 Dec 14 2026 (owner: site speed / PageSpeed): the big ROSE app loads only when it is opened, so the website
+// (myrosebd.com home and pages) no longer downloads ~760 KB of app code first
+const App = lazy(() => import('./App.tsx'));
 const Landing = lazy(() => import('./components/site/Landing'));
 const DevelopersPage = lazy(() => import('./components/site/DevelopersPage'));
 const StartStorePage = lazy(() => import('./components/site/StartStorePage'));
@@ -60,7 +62,9 @@ const isStartPage = (() => {
 
 // Dec 4 2026: Meta Pixel only on the public website pages (sitePixel.ts), never in the app or admin
 if (!isBetaPage && !isDemoAdmin && !shouldOpenApp()) {
-  try { void import('./lib/sitePixel').then((m) => m.loadSitePixel()); } catch { /* ignore */ }
+  // 🔒 Dec 14 2026 (PageSpeed): pixels load after the page has shown (2 s after load), so they don't slow the first view
+  const startPixel = () => setTimeout(() => { try { void import('./lib/sitePixel').then((m) => m.loadSitePixel()); } catch { /* ignore */ } }, 2000);
+  if (document.readyState === 'complete') startPixel(); else window.addEventListener('load', startPixel, { once: true });
 }
 
 createRoot(document.getElementById('root')!).render(
@@ -85,7 +89,9 @@ createRoot(document.getElementById('root')!).render(
       <DevelopersPage />
     </Suspense>
   ) : shouldOpenApp() ? (
-    <App />
+    <Suspense fallback={<div style={{ background: '#05070B', height: '100dvh' }} />}>
+      <App />
+    </Suspense>
   ) : (
     <Suspense fallback={<div style={{ background: '#000', height: '100dvh' }} />}>
       <Landing />
