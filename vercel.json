@@ -144,6 +144,10 @@
       "destination": "/api/sitemap?feed=google"
     },
     {
+      "source": "/new",
+      "destination": "/home-new/index.html"
+    },
+    {
       "source": "/shops",
       "destination": "/shops/index.html"
     },
