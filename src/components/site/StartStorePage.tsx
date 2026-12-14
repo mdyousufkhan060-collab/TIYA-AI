@@ -2,6 +2,8 @@ import { SignedInCard } from './GoogleAccount';
 import { LifetimeBreakdown } from '../premium/LifetimeBreakdown'; // 🔒 Dec 14 2026
 import { LifetimeGift, useLifetimeGift } from '../premium/LifetimeGift';
 import React, { useEffect, useState } from 'react';
+import InAppBar from './InAppBar'; // 🔒 Dec 14 2026: Facebook app browser → OPEN IN CHROME
+import { openOutside } from '../../lib/inAppBrowser';
 import { Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { OneLineShop } from './OneLineShop'; // 🔒 Dec 13 2026: ROSE · ONE LINE
@@ -97,6 +99,7 @@ export default function StartStorePage() {
   const set = (k: keyof typeof f, v: string | boolean) => setF((x) => ({ ...x, [k]: v }));
   const google = async () => {
     if (key) localStorage.setItem(KEY, key);
+    { const u = new URL(window.location.href); if (key) u.searchParams.set('d', key); if (openOutside(u.toString())) return; } // 🔒 Dec 14 2026: Google login is blocked inside the Facebook app
     try { sessionStorage.setItem('rose_start_google', '1'); } catch { /* ignore */ }
     await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/start?d=${encodeURIComponent(key)}`, queryParams: { prompt: 'select_account' } } });
   };
@@ -220,6 +223,7 @@ export default function StartStorePage() {
         <a href="/demos" className="text-[13px] font-bold text-[#e5337f]">‹ All designs</a>
         <h1 className="mb-0.5 mt-2 text-[clamp(24px,3vw,38px)] font-extrabold tracking-tight text-[#6d0f3f]">Get your own store</h1>
         <p className="mb-4 text-[clamp(14px,1.4vw,17px)] font-semibold text-[#e5337f]">নিজের অনলাইন দোকান খুলুন · ১৫ দিন ফ্রি</p>
+        <InAppBar design={key} />
         {body}
         <p className="mt-7 pb-3.5 text-center text-[12.5px] text-[#6b5160]">ROSE · myrosebd.com · Help: WhatsApp 01719188777 · <a className="underline" href="/policies.html">Policies</a></p>
       </div>
