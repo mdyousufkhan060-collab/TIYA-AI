@@ -23,7 +23,8 @@ export default async function shopLlms(req, res) {
   const prods = (full.prods || []).filter((p) => p && p.name && Number(p.price) > 0);
   const din = Number(s.delivery_inside), dout = Number(s.delivery_outside);
   const ret = pol.return_days != null && pol.return_days !== '' ? Number(pol.return_days) : null;
-  const pays = Object.entries(s.pay_numbers || {}).filter(([, v]) => v).map(([k]) => k.charAt(0).toUpperCase() + k.slice(1));
+  const PAY = { bkash: 'bKash', nagad: 'Nagad', rocket: 'Rocket', upay: 'Upay', bank: 'Bank' }; // only the real methods (no *_type keys)
+  const pays = Object.entries(s.pay_numbers || {}).filter(([k, v]) => v && !k.includes('_')).map(([k]) => PAY[k] || k.charAt(0).toUpperCase() + k.slice(1));
   const contact = [s.whatsapp && `WhatsApp ${line(s.whatsapp)}`, s.phone && `Phone ${line(s.phone)}`, s.email && `Email ${line(s.email)}`].filter(Boolean);
   const out = [];
   out.push(`# ${name}`, '');
