@@ -32,7 +32,7 @@ export function useWebChats(bid: string | null): { web: WebMsg[]; reload: () => 
       const k = r.store_id + ':' + r.visitor;
       if (!lastSender.has(k)) lastSender.set(k, r.sender);
       if (r.sender === 'customer' && !seen.has(k)) {
-        seen.set(k, { id: 'web:' + r.id, channel: 'website', body: r.body, customer_name: 'Visitor ' + r.visitor.slice(-4).toUpperCase(), status: lastSender.get(k) === 'customer' ? 'new' : 'seen', created_at: r.created_at, storeId: r.store_id, visitor: r.visitor });
+        seen.set(k, { id: 'web:' + r.id, channel: 'website', body: r.body, customer_name: 'Visitor ' + r.visitor.replace(/[^a-zA-Z0-9]/g, '').slice(-4).toUpperCase(), status: lastSender.get(k) === 'customer' ? 'new' : 'seen', created_at: r.created_at, storeId: r.store_id, visitor: r.visitor });
       }
     }
     setWeb([...seen.values()].slice(0, 100));
