@@ -144,6 +144,14 @@
       "destination": "/api/sitemap?feed=google"
     },
     {
+      "source": "/shops",
+      "destination": "/shops/index.html"
+    },
+    {
+      "source": "/shops/",
+      "destination": "/shops/index.html"
+    },
+    {
       "source": "/demos",
       "destination": "/demos/index.html"
     },

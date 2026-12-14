@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<!-- 🔒 Dec 14 2026 21:37 (owner MD YOUSUF KHAN OK, mockup all_shops_ad_landing_mockup: "সবগুলো দোকান যেন দেখা যায়… আকর্ষণীয়"):
+     the page Facebook ads send people to. Phone-first, Bangla, no login: all demo shops as moving phone screens + cards
+     (data from /demos/stores.js), tap = open that live demo shop. Bottom bar: WHATSAPP · GET FREE STORE (/start, which has
+     OPEN IN CHROME inside the Facebook app). Logs view / shop_open / wa / start (site_visit_log) + Meta Pixel. Own file. -->
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>আপনার দোকান দেখতে এমন হবে · MY ROSE BD</title>
+<meta name="description" content="১৩টা নমুনা অনলাইন দোকান — নিজে ঢুকে কিনে দেখুন। ক্যাশ অন ডেলিভারি, বিকাশ, নগদ, কুরিয়ার। ১৫ দিন ফ্রি। MY ROSE BD" />
+<meta property="og:title" content="আপনার দোকান দেখতে এমন হবে · MY ROSE BD" />
+<meta property="og:description" content="১৩টা নমুনা দোকান — নিজে ঢুকে দেখুন। ১৫ দিন সম্পূর্ণ ফ্রি।" />
+<meta property="og:image" content="https://www.myrosebd.com/banners/mrb-designs.jpg" />
+<link rel="icon" type="image/png" href="/brand/rose-favicon-32.png?v=1" />
+<link rel="canonical" href="https://www.myrosebd.com/shops" />
+<link rel="preconnect" href="https://images.unsplash.com" />
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Poppins,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;background:#fde8f0;color:#3b0a24;padding-bottom:84px}
+a{color:inherit;text-decoration:none}
+.hd{display:flex;align-items:center;gap:10px;padding:12px clamp(14px,3vw,40px);background:#fff6f9;border-bottom:1.5px solid #f3b8cf;position:sticky;top:0;z-index:5}
+.hd button{background:none;border:0;font-size:24px;line-height:1;color:#6d0f3f;cursor:pointer}
+.hd img{width:30px;height:30px}
+.hd b{font-size:16px;font-weight:800;color:#6d0f3f;letter-spacing:.3px}
+.menu{display:none;position:absolute;left:12px;top:56px;background:#fff;border:1.5px solid #f3b8cf;min-width:200px}
+.menu a{display:block;padding:12px 16px;font-size:14px;font-weight:600;border-bottom:1px solid #fde3ed}
+.hero{background:linear-gradient(180deg,#fbd3e3,#fde8f0);padding:22px clamp(14px,3vw,40px) 10px}
+.hero h1{font-size:clamp(25px,6vw,40px);font-weight:800;color:#6d0f3f;line-height:1.25}
+.hero p{margin-top:6px;font-size:14.5px;font-weight:600;color:#e5337f}
+.rail{display:flex;gap:14px;overflow-x:auto;padding:16px clamp(14px,3vw,40px) 8px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.ph{flex:0 0 200px;height:400px;border-radius:28px;padding:12px 9px 0;scroll-snap-align:start;overflow:hidden;display:block}
+.ph .nm{color:#fff;text-align:center;font-weight:800;font-size:16px}
+.ph .tp{color:rgba(255,255,255,.8);text-align:center;font-size:12px;margin-bottom:8px}
+.sc{background:#fff;border-radius:18px 18px 0 0;height:100%;overflow:hidden;font-size:10px;color:#1e293b}
+.sc .lg{padding:8px 10px 4px;font-weight:800;font-size:12px}
+.sc .bn{margin:0 8px 6px;height:92px;border-radius:12px;background-size:cover;background-position:center;display:flex;align-items:flex-end;padding:6px;color:#fff;font-weight:700;font-size:11px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.sc .gr{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:0 8px}
+.sc .gr div{border:1px solid #f1f5f9;border-radius:8px;overflow:hidden}
+.sc .gr img{width:100%;height:62px;object-fit:cover;background:#f1f5f9;display:block}
+.sc .gr p{padding:3px 5px 5px;line-height:1.25}
+.hint{font-size:12px;color:#993556;padding:0 clamp(14px,3vw,40px)}
+.sec{padding:18px clamp(14px,3vw,40px) 6px}
+.sec h2{font-size:17px;font-weight:800;color:#6d0f3f;margin-bottom:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.cd{background:#fff6f9;border:1.5px solid #f3b8cf;display:block;overflow:hidden}
+.cd .im{height:96px;background-size:cover;background-position:center}
+.cd p{padding:7px 9px 9px;font-size:13px;font-weight:700;line-height:1.3}
+.cd span{display:block;font-size:11.5px;font-weight:600;color:#e5337f}
+.pts{list-style:none;padding:14px clamp(14px,3vw,40px) 6px;display:grid;gap:8px}
+.pts li{background:#fff6f9;border-left:4px solid #e5337f;padding:9px 12px;font-size:14px;font-weight:600}
+.ft{text-align:center;font-size:12px;color:#6b5160;padding:16px}
+.bar{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1.25fr;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff6f9;border-top:1.5px solid #f3b8cf;z-index:6}
+.bar a{display:flex;align-items:center;justify-content:center;gap:6px;height:48px;font-size:14.5px;font-weight:800;letter-spacing:.3px}
+.bar .wa{border:2px solid #16a34a;color:#15803d;background:#fff}
+.bar .go{background:#e5337f;color:#fff}
+</style>
+</head>
+<body>
+<header class="hd">
+  <button type="button" aria-label="Menu" onclick="var m=document.getElementById('mn');m.style.display=m.style.display==='block'?'none':'block'">☰</button>
+  <img src="/brand/rose-favicon-192.png?v=1" alt="" />
+  <b>MY ROSE BD</b>
+  <nav class="menu" id="mn"><a href="/">Home</a><a href="/demos">All designs</a><a href="/blog">গাইড (ব্লগ)</a><a href="https://wa.me/8801719188777" data-ev="wa">Help · WhatsApp</a></nav>
+</header>
+
+<section class="hero">
+  <h1>আপনার দোকান দেখতে এমন হবে</h1>
+  <p>নিচের যেকোনো দোকানে ঢুকে নিজে কিনে দেখুন · লগইন লাগবে না</p>
+</section>
+
+<div class="rail" id="rail" aria-label="Demo shops"></div>
+<p class="hint">ফোনগুলো নিজে নিজে সরে · চাপলে দোকান খোলে</p>
+
+<section class="sec">
+  <h2 id="cnt">আপনার ব্যবসা বাছুন</h2>
+  <div class="cards" id="cards"></div>
+</section>
+
+<ul class="pts">
+  <li>✓ ক্যাশ অন ডেলিভারি, বিকাশ, নগদ</li>
+  <li>✓ কুরিয়ারে এক চাপে পার্সেল পাঠানো</li>
+  <li>✓ ভুয়া অর্ডার ধরা পড়ে নিজে থেকে</li>
+  <li>✓ নিজের নাম দিয়ে ওয়েবসাইট · ১৫ দিন সম্পূর্ণ ফ্রি</li>
+</ul>
+<p class="ft">ROSE · myrosebd.com · MD YOUSUF KHAN · MD IMTIAZ KHAN · <a href="/policies.html" style="text-decoration:underline">Policies</a></p>
+
+<div class="bar">
+  <a class="wa" data-ev="wa" href="https://wa.me/8801719188777?text=%E0%A6%86%E0%A6%AE%E0%A6%BF%20%E0%A6%85%E0%A6%A8%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%A8%20%E0%A6%A6%E0%A7%8B%E0%A6%95%E0%A6%BE%E0%A6%A8%20%E0%A6%96%E0%A7%81%E0%A6%B2%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87">WHATSAPP</a>
+  <a class="go" data-ev="start" href="/start">GET FREE STORE</a>
+</div>
+
+<script src="/demos/stores.js"></script>
+<script>
+(function () {
+  var BN = { foodbazaar: 'খাবার', fashionhub: 'কাপড়', sotadari: 'মুদি বাজার', shopshotoi: 'সব ধরনের পণ্য', homenest: 'ফার্নিচার', medicare: 'ফার্মেসি', printpack: 'প্রিন্টিং ও প্যাকেজিং', glowbeauty: 'বিউটি ও কসমেটিকস', gadgetzone: 'গ্যাজেট', noorislamic: 'ইসলামিক পণ্য', boighor: 'বই ও স্টেশনারি', cakehouse: 'কেক ও গিফট', tour: 'ট্যুর ও ট্রাভেল' };
+  var S = window.ROSE_STORES || {}, IMG = window.ROSE_IMG || function (x) { return x; };
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var tk = function (n) { return '৳' + Number(n || 0).toLocaleString('en-IN'); };
+  var keys = Object.keys(S);
+  var rail = document.getElementById('rail'), cards = document.getElementById('cards'), r = '', c = '';
+  keys.forEach(function (k) {
+    var s = S[k], col = s.color || '#e5337f', b = (s.banners || [])[0] || {};
+    var bimg = b.img ? 'url(' + IMG(b.img, 360) + ')' : (b.bg || col);
+    var prods = (s.products || []).slice(0, 4).map(function (p) {
+      return '<div>' + (p[6] ? '<img loading="lazy" alt="" src="' + esc(IMG(p[6], 200)) + '">' : '<img alt="">') + '<p>' + esc(p[0]) + '<b style="display:block;color:' + esc(col) + '">' + tk(p[3]) + '</b></p></div>';
+    }).join('');
+    r += '<a class="ph" data-ev="shop_open" href="/demos/store.html?s=' + k + '" style="background:linear-gradient(165deg,' + esc(col) + ' 0%,#14161c 80%)">' +
+      '<p class="nm">' + esc(s.name) + '</p><p class="tp">' + esc(BN[k] || s.type) + '</p>' +
+      '<div class="sc"><p class="lg" style="color:' + esc(col) + '">' + esc(s.logo || '') + ' ' + esc(s.name) + '</p>' +
+      '<div class="bn" style="background-image:linear-gradient(0deg,rgba(0,0,0,.55),rgba(0,0,0,0) 65%),' + esc(bimg) + '">' + esc(b.title || s.tagline || '') + '</div>' +
+      '<div class="gr">' + prods + '</div></div></a>';
+    c += '<a class="cd" data-ev="shop_open" href="/demos/store.html?s=' + k + '"><div class="im" style="background-image:' + esc(bimg) + ';background-color:' + esc(col) + '"></div><p>' + esc(s.name) + '<span>' + esc(BN[k] || s.type) + '</span></p></a>';
+  });
+  rail.innerHTML = r; cards.innerHTML = c;
+  document.getElementById('cnt').textContent = keys.length + 'টা দোকান · আপনার ব্যবসা বাছুন';
+
+  // the phones move by themselves; a touch stops them for 8 s
+  var hold = 0;
+  ['touchstart', 'pointerdown', 'wheel'].forEach(function (e) { rail.addEventListener(e, function () { hold = Date.now() + 8000; }, { passive: true }); });
+  setInterval(function () {
+    if (Date.now() < hold || document.hidden) return;
+    var end = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 10;
+    rail.scrollTo({ left: end ? 0 : rail.scrollLeft + 214, behavior: 'smooth' });
+  }, 2600);
+
+  // visits for 7.5 Analysis (site_visit_log: one row per visitor per event per 30 min) + Meta Pixel
+  var SB = 'https://ukgwipazzjstjkdfaozg.supabase.co/rest/v1/rpc/site_visit_log', KEY = 'sb_publishable_CRMgURG899vqIqUIsADWgw_p90ZliES';
+  var q = new URLSearchParams(location.search), ref = document.referrer.toLowerCase(), utm = (q.get('utm_source') || '').toLowerCase();
+  var src = q.get('fbclid') || /facebook|fb|instagram|ig|meta/.test(utm) || /facebook\.com|instagram\.com|messenger/.test(ref) ? 'facebook' : q.get('gclid') || /google/.test(ref) ? 'google' : q.get('ttclid') || /tiktok/.test(ref) ? 'tiktok' : (utm || 'direct').slice(0, 30);
+  var ad = (q.get('utm_campaign') || q.get('ad') || '').slice(0, 120);
+  var vid; try { vid = localStorage.getItem('rose_site_vid'); if (!vid) { vid = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('rose_site_vid', vid); } } catch (e) { vid = Math.random().toString(36).slice(2); }
+  var dev = /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'phone' : 'pc';
+  function log(ev) {
+    try { fetch(SB, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY }, body: JSON.stringify({ p_visitor: vid, p_ev: ev, p_path: '/shops', p_source: src, p_ad: ad, p_device: dev }) }); } catch (e) { /* never break the page */ }
+  }
+  log('view');
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-ev]');
+    if (!a) return;
+    var ev = a.getAttribute('data-ev'); log(ev);
+    try { if (window.fbq) window.fbq('track', ev === 'start' ? 'Lead' : ev === 'wa' ? 'Contact' : 'ViewContent'); } catch (x) { /* ignore */ }
+  });
+  // keep fbclid / utm when going on to /start, so the visit source stays right
+  var go = document.querySelector('.bar .go'); if (location.search) go.href = '/start' + location.search;
+  !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '2363643251125495'); fbq('track', 'PageView');
+})();
+</script>
+</body>
+</html>
