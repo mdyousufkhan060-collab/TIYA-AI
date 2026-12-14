@@ -113,7 +113,8 @@ import { catchReplyMode, getReplyMode, replyModeLine, setReplyMode } from './lib
 import { speakText } from './lib/feedback';
 import { useOwnerAlerts } from './hooks/useOwnerAlerts';
 import { useInboxVoice } from './hooks/useInboxVoice';
-import { doJump, jumpOf } from './lib/notifyJump'; // 🔒 Dec 14 2026: bell tap → orders / inbox
+import { doJump, jumpOf } from './lib/notifyJump';
+import { startPushBridge } from './lib/pushBridge'; // 🔒 Dec 14 2026: bell tap → orders / inbox
 import { useShieldVoice } from './hooks/useShieldVoice';
 import { MyAccountPage } from './components/settings/MyAccountPage';
 import {
@@ -849,6 +850,12 @@ export default function App() {
   useOwnerAlerts({ userId: session?.user?.id, voiceName: settings.voiceName, apiKey: settings.apiKey, busy: () => voiceStateRef.current !== 'idle' });
   // Dec 7 2026 (owner OK): INBOX — phone queue sync + ROSE says new WhatsApp / Page / e-mail messages (Business users only)
   useInboxVoice({ userId: session?.user?.id, voiceName: settings.voiceName, apiKey: settings.apiKey, busy: () => voiceStateRef.current !== 'idle' });
+  // 🔒 Dec 14 2026 (ROSE 59): phone notifications for orders / messages while ROSE is closed; a tap opens that page (lib/pushBridge.ts)
+  useEffect(() => {
+    const uid = session?.user?.id;
+    if (!uid) return undefined;
+    return startPushBridge(uid, (args) => { const nav = validateNavigateToolArgs(args); if (nav) handleNavigateCommand(nav); });
+  }, [session?.user?.id, handleNavigateCommand]);
   // Dec 7 2026 22:24 (owner OK): ORDER SHIELD 08 — ROSE says when many numbers ordered from one IP (useShieldVoice.ts)
   useShieldVoice({ userId: session?.user?.id, voiceName: settings.voiceName, apiKey: settings.apiKey, busy: () => voiceStateRef.current !== 'idle' });
   // LOCKED (owner, Nov 30 2026): REPLY STYLE "শুধু ভয়েস" — a typed chat answer is SAID aloud (its words are hidden in the
