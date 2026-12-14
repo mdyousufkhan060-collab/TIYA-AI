@@ -31,6 +31,7 @@ import { AdminMenuBar, AdminMenuHead, AdminMenuSearch, AdminMenuShop, menuBtn } 
 import { AdminNav, type NavGroup, type NavItem } from '../admin/AdminNav';
 import { BusinessInbox } from './BusinessInbox';
 import { RestockRow } from './RestockRow';
+import { ensureNamePlate } from '../../lib/shopNamePlate'; // 🔒 Dec 14 2026: link name plate
 import { ZayanPostCard, type NewPost } from './ZayanPostCard'; // 🔒 Dec 14 2026: ZAYAN post after a new product
 import { miraDescribe } from '../../lib/miraDescribe'; // 🔒 Dec 14 2026: MIRA writes empty descriptions // 🔒 Dec 14 2026: back-in-stock waiting customers
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -329,6 +330,8 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
   useEffect(() => {
     void load();
   }, [load]);
+  // 🔒 Dec 14 2026 (owner OK, mockup shop_link_name_plate_mockup): the shop's link NAME PLATE is made / renewed by itself (shopNamePlate.ts)
+  useEffect(() => { if (store?.id && forceStoreId !== 'demo-store') void ensureNamePlate(store as never); }, [store, forceStoreId]);
   useEffect(() => {
     if (tab !== 'viewas' || !store?.id) return;
     void supabase.rpc('store_staff_list', { p_store: store.id }).then(({ data }) => setStaffList((data as StaffRow[]) || []));
