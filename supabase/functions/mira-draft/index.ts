@@ -1,0 +1,161 @@
+// 🔒 MIRA DRAFT (owner MD YOUSUF KHAN OK, Dec 14 2026 09:55, mockup rose_all_messages_inbox_mockup). Own file.
+// INBOX › a customer's message → MIRA writes a ready reply from the shop's REAL data (products, prices, stock, delivery,
+// shop brain). Nothing is sent from here: the owner copies it to WhatsApp / Page, or presses SEND for website chat.
+// Who may ask: the signed-in user must be able to READ that message under its own RLS (business owner, shop staff with
+// chat, or ROSE admin) — the row is read with the caller's own token, so nobody can draft for another shop.
+// Cost guard: 60 drafts per user per hour; the same message is not drafted twice in 24 h (mira_drafts, service only).
+import { createClient } from 'npm:@supabase/supabase-js@2';
+import { wrongMoney } from '../_shared/priceGuard.ts';
+
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } });
+const isBn = (t: string) => /[ঀ-৿]/.test(t);
+const clean = (t: unknown, n: number) => String(t ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, n);
+const UUID = /^[0-9a-f-]{36}$/i;
+
+async function keys(db: any) {
+  const { data } = await db.from('ai_server_keys').select('kind,value');
+  const m: Record<string, string> = {};
+  for (const r of (data as Array<{ kind: string; value: string }>) || []) m[r.kind] = r.value;
+  const { data: ps } = await db.from('premium_settings').select('text_model').limit(1).maybeSingle();
+  const model = String(ps?.text_model || '').trim();
+  return { gem: m.gemini || Deno.env.get('GEMINI_API_KEY') || '', groq: m.groq || Deno.env.get('GROQ_API_KEY') || '', model: /^gemini-[a-z0-9.-]+$/.test(model) && !/tts|live/.test(model) ? model : 'gemini-3.8-flash' };
+}
+
+async function ai(db: any, system: string, user: string): Promise<string> {
+  const k = await keys(db);
+  for (const model of k.gem ? [...new Set([k.model, 'gemini-3.8-flash', 'gemini-3.5-flash-lite'])] : []) {
+    try {
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + k.gem, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { temperature: 0.5, maxOutputTokens: 400 } }),
+      });
+      const j = await r.json();
+      const t = String(j?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || '').join('') || '').trim().slice(0, 900);
+      if (t) return t;
+    } catch (_) { /* next model */ }
+  }
+  if (k.groq) {
+    try {
+      const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + k.groq },
+        body: JSON.stringify({ model: 'openai/gpt-oss-120b', temperature: 0.5, max_tokens: 400, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }),
+      });
+      const j = await r.json();
+      return String(j?.choices?.[0]?.message?.content || '').trim().slice(0, 900);
+    } catch (_) { /* none */ }
+  }
+  return '';
+}
+
+/** the shop's real facts: the owner's shop (products, delivery, brain) and the Business Profile */
+async function shopInfo(db: any, ownerId: string | null, storeId: string | null, bizId: string | null): Promise<{ name: string; info: string }> {
+  let s: any = null;
+  if (storeId) ({ data: s } = await db.from('stores').select('*').eq('id', storeId).maybeSingle());
+  else if (ownerId) ({ data: s } = await db.from('stores').select('*').eq('owner_id', ownerId).order('created_at').limit(1).maybeSingle());
+  const out: string[] = [];
+  let name = '';
+  if (s) {
+    name = s.name;
+    const [{ data: prods }, { data: brain }] = await Promise.all([
+      db.from('store_products').select('name,price,old_price,stock,short_description,options_label,options').eq('store_id', s.id).eq('active', true).order('sort').limit(150),
+      db.from('store_brain').select('brief').eq('store_id', s.id).maybeSingle(),
+    ]);
+    out.push(
+      `Shop: ${s.name}. ${s.tagline || ''}`,
+      `Address: ${s.address || s.city || ''}. WhatsApp: ${s.whatsapp || s.phone || ''}.`,
+      `Delivery charge: ${s.delivery_inside} Tk inside Dhaka, ${s.delivery_outside} Tk outside Dhaka. Payment: Cash on Delivery.`,
+      s.note ? `Shop note: ${s.note}` : '',
+      brain?.brief ? String(brain.brief).slice(0, 3000) : '',
+      'Products (name · price Tk · old price · stock · options):',
+      ...(prods || []).map((p: any) => `- ${p.name} · ${p.price}${p.old_price ? ' (was ' + p.old_price + ')' : ''} · ${p.stock > 0 ? 'in stock ' + p.stock : 'out of stock'}${p.options?.length ? ' · ' + (p.options_label || 'options') + ': ' + p.options.join('/') : ''}${p.short_description ? ' · ' + String(p.short_description).slice(0, 100) : ''}`),
+    );
+  }
+  if (bizId) {
+    const { data: b } = await db.from('businesses').select('*').eq('id', bizId).maybeSingle();
+    if (b) {
+      name = name || b.name;
+      out.push(
+        `Business profile: ${b.name}. ${b.description || ''}`,
+        `Delivery: ${b.delivery_info || ''}. Payment: ${b.payment_methods || ''}. Returns: ${b.return_policy || ''}. Hours: ${b.opening_hours_text || ''}.`,
+        b.business_rules ? `Rules: ${b.business_rules}` : '',
+      );
+    }
+  }
+  return { name: name || 'the shop', info: out.filter(Boolean).join('\n').slice(0, 12000) };
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  if (req.method !== 'POST') return json({ error: 'POST only' }, 405);
+  const auth = req.headers.get('authorization') || '';
+  const me = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: auth } } });
+  const { data: u } = await me.auth.getUser();
+  const uid = u?.user?.id;
+  if (!uid) return json({ error: 'Sign in first' }, 401);
+  const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+
+  let body: Record<string, unknown> = {};
+  try { body = await req.json(); } catch { return json({ error: 'Bad request' }, 400); }
+  const messageId = clean(body.message_id, 40);
+  const storeId = clean(body.store_id, 40);
+  const visitor = clean(body.visitor, 64);
+
+  // read with the caller's own token: RLS decides who may see this conversation
+  let text = '';
+  let history = '';
+  let ref = '';
+  let ownerId: string | null = null;
+  let bizId: string | null = null;
+  let sId: string | null = null;
+  let channel = '';
+  if (UUID.test(messageId)) {
+    const { data: m } = await me.from('business_messages').select('id,business_id,channel,body,customer_name,created_at').eq('id', messageId).maybeSingle();
+    if (!m) return json({ error: 'Not allowed' }, 403);
+    const { data: b } = await db.from('businesses').select('owner_id').eq('id', m.business_id).maybeSingle();
+    ownerId = b?.owner_id || null; bizId = m.business_id; channel = m.channel; text = String(m.body || '');
+    ref = 'm:' + m.id;
+  } else if (UUID.test(storeId) && /^[a-zA-Z0-9_-]{8,64}$/.test(visitor)) {
+    const { data: rows } = await me.from('rose_chat').select('id,sender,body,created_at').eq('store_id', storeId).eq('visitor', visitor).order('created_at', { ascending: false }).limit(10);
+    if (!rows?.length) return json({ error: 'Not allowed' }, 403);
+    const list = [...rows].reverse();
+    const lastCust = [...list].reverse().find((r: any) => r.sender === 'customer');
+    if (!lastCust) return json({ error: 'No customer message' }, 400);
+    text = String(lastCust.body || '');
+    history = list.map((r: any) => `${r.sender === 'customer' ? 'Customer' : r.sender === 'rose' ? 'ROSE' : 'Shop'}: ${String(r.body).slice(0, 300)}`).join('\n');
+    sId = storeId; channel = 'website'; ref = 'w:' + lastCust.id;
+  } else return json({ error: 'Bad request' }, 400);
+
+  const fresh = body.fresh === true;
+  const { data: cached } = fresh ? { data: null } : await db.from('mira_drafts').select('body').eq('ref', ref).gt('created_at', new Date(Date.now() - 864e5).toISOString()).order('created_at', { ascending: false }).limit(1).maybeSingle();
+  if (cached?.body) return json({ draft: cached.body, cached: true });
+  const { count } = await db.from('mira_drafts').select('id', { count: 'exact', head: true }).eq('user_id', uid).gt('created_at', new Date(Date.now() - 36e5).toISOString());
+  if ((count || 0) >= 60) return json({ error: 'এক ঘণ্টায় ৬০টার বেশি উত্তর হয় না, একটু পরে চেষ্টা করুন।' }, 429);
+
+  const { name, info } = await shopInfo(db, ownerId, sId, bizId);
+  const lang = isBn(text) ? 'Bangla (Bengali script)' : /\b(ami|apni|apnar|ache|koto|dam|chai|lagbe|taka|ki)\b/i.test(text) ? 'Banglish (Bangla in English letters), like the customer' : 'English';
+  const system = [
+    `You are MIRA, the reply writer of "${name}". Write ONE reply the shop owner will send to this customer (${channel}).`,
+    `Reply ONLY in ${lang}. 1 to 3 short lines, warm and natural, like a caring human seller. No markdown, no greeting essay.`,
+    'Read the feeling first (angry, in a hurry, ready to buy) and answer the real need first (price, stock, delivery, size, trust).',
+    'Use ONLY the shop facts below. Never invent a price, offer, stock or promise. If a fact is missing, say you will check and tell them.',
+    'End with one easy next step (send address to order, which size, etc.). Never ask for passwords, card numbers or OTP.',
+    'Write only the reply text, nothing else.',
+    '--- SHOP FACTS ---', info,
+  ].join('\n');
+  const user = (history ? 'Conversation so far:\n' + history + '\n\n' : '') + 'Customer message:\n' + text.slice(0, 1500);
+  let draft = await ai(db, system, user);
+  if (draft && wrongMoney(draft, info).length) {
+    const again = await ai(db, system + '\nPRICE CHECK: use ONLY prices written in the shop facts. If a price is not listed, say you will confirm it.', user);
+    draft = again && !wrongMoney(again, info).length ? again : (isBn(text) ? 'দামটা নিশ্চিত হয়ে এখনই জানাচ্ছি, একটু অপেক্ষা করুন।' : 'Let me confirm the exact price and get back to you shortly.');
+  }
+  if (!draft) return json({ error: 'MIRA এখন উত্তর লিখতে পারছে না, একটু পরে চেষ্টা করুন।' }, 503);
+  await db.from('mira_drafts').insert({ user_id: uid, ref, body: draft });
+  return json({ draft });
+});

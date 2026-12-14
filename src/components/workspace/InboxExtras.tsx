@@ -1,0 +1,126 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { Copy, ExternalLink, Loader2, Send, Volume2 } from 'lucide-react';
+import { supabase } from '../../lib/supabase';
+import { speakText } from '../../lib/feedback';
+
+/**
+ * 🔒 INBOX EXTRAS (owner MD YOUSUF KHAN OK, Dec 14 2026 09:55, mockup rose_all_messages_inbox_mockup). Own file; the
+ * locked BusinessInbox.tsx only wires it in. Same INBOX everywhere (shop admin, ROSE, main admin › All inbox):
+ *  · WEBSITE CHAT joins the list (the shop's live-chat conversations, one row per customer, newest customer line)
+ *  · ROSE line on top: how many new messages on each channel; 🔊 = ROSE says it aloud
+ *  · MIRA DRAFT under an opened message: a ready reply from the shop's real data (edge function mira-draft)
+ *    COPY · OPEN (the WhatsApp Business / Business Suite app, or e-mail) · website chat: SEND after his tap
+ * Nothing is ever sent by itself. Messages from personal WhatsApp / Messenger never come here.
+ */
+export type WebMsg = { id: string; channel: 'website'; body: string; customer_name: string | null; status: string | null; created_at: string; storeId: string; visitor: string };
+
+/** the shop's website chats, one row per customer (new = the customer wrote last) */
+export function useWebChats(bid: string | null): { web: WebMsg[]; reload: () => void } {
+  const [web, setWeb] = useState<WebMsg[]>([]);
+  const load = useCallback(async () => {
+    if (!bid) { setWeb([]); return; }
+    const { data: b } = await supabase.from('businesses').select('owner_id').eq('id', bid).maybeSingle();
+    const owner = (b as { owner_id?: string } | null)?.owner_id;
+    if (!owner) return;
+    const { data: st } = await supabase.from('stores').select('id').eq('owner_id', owner).limit(5);
+    const ids = ((st as Array<{ id: string }>) || []).map((s) => s.id);
+    if (!ids.length) { setWeb([]); return; }
+    const { data } = await supabase.from('rose_chat').select('id,store_id,visitor,sender,body,created_at').in('store_id', ids).order('created_at', { ascending: false }).limit(400);
+    const seen = new Map<string, WebMsg>();
+    const lastSender = new Map<string, string>();
+    for (const r of (data as Array<{ id: string; store_id: string; visitor: string; sender: string; body: string; created_at: string }>) || []) {
+      const k = r.store_id + ':' + r.visitor;
+      if (!lastSender.has(k)) lastSender.set(k, r.sender);
+      if (r.sender === 'customer' && !seen.has(k)) {
+        seen.set(k, { id: 'web:' + r.id, channel: 'website', body: r.body, customer_name: 'Visitor ' + r.visitor.slice(-4).toUpperCase(), status: lastSender.get(k) === 'customer' ? 'new' : 'seen', created_at: r.created_at, storeId: r.store_id, visitor: r.visitor });
+      }
+    }
+    setWeb([...seen.values()].slice(0, 100));
+  }, [bid]);
+  useEffect(() => {
+    void load();
+    const t = window.setInterval(() => void load(), 15000);
+    return () => window.clearInterval(t);
+  }, [load]);
+  return { web, reload: () => void load() };
+}
+
+const NAME: Record<string, string> = { whatsapp: 'WhatsApp', messenger: 'Page', email: 'Email', website: 'Website chat' };
+
+/** ROSE's line on top: new messages by channel, and 🔊 to hear it */
+export const RoseInboxLine: React.FC<{ counts: Record<string, number> }> = ({ counts }) => {
+  const total = (counts.whatsapp || 0) + (counts.messenger || 0) + (counts.email || 0) + (counts.website || 0);
+  const parts = ['whatsapp', 'messenger', 'email', 'website'].filter((c) => counts[c]).map((c) => `${NAME[c]} ${counts[c]}`);
+  const line = total ? `${total}টা নতুন মেসেজ এসেছে — ${parts.join(', ')}। খুলে দেখলে MIRA উত্তর লিখে দেবে।` : 'নতুন কোনো মেসেজ নেই।';
+  return (
+    <div className="flex items-center gap-2 border border-violet-500/40 bg-violet-500/10 px-3 py-2 text-[12.5px] leading-snug text-violet-200" data-testid="rose-inbox-line">
+      <b className="shrink-0 text-violet-300">ROSE</b>
+      <span className="min-w-0 flex-1">{line}</span>
+      <button type="button" aria-label="ROSE বলুক" onClick={() => void speakText(line.replace('—', ','))} className="shrink-0 border border-violet-400/50 p-1.5 text-violet-200"><Volume2 className="h-3.5 w-3.5" /></button>
+    </div>
+  );
+};
+
+type AnyMsg = { id: string; channel: string; body: string; customer_name: string | null; storeId?: string; visitor?: string };
+
+function openApp(channel: string, customer: string | null) {
+  const native = typeof window !== 'undefined' ? window.TiyaNative : undefined;
+  if (channel === 'email') {
+    const addr = (customer || '').split(' · ')[1] || '';
+    window.location.href = 'mailto:' + addr;
+    return;
+  }
+  if (native?.run) {
+    try { void native.run(JSON.stringify({ action: 'open_app', app: channel === 'whatsapp' ? 'WhatsApp Business' : 'Meta Business Suite' })); return; } catch { /* web fallback below */ }
+  }
+  window.open(channel === 'whatsapp' ? 'https://web.whatsapp.com/' : 'https://business.facebook.com/latest/inbox', '_blank', 'noopener');
+}
+
+/** MIRA's ready reply under an opened message */
+export const MiraDraft: React.FC<{ m: AnyMsg; canSend: boolean }> = ({ m, canSend }) => {
+  const [draft, setDraft] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState('');
+  const ask = async (fresh = false) => {
+    setBusy(true); setNote('');
+    const body = { ...(m.channel === 'website' ? { store_id: m.storeId, visitor: m.visitor } : { message_id: m.id }), fresh };
+    const { data, error } = await supabase.functions.invoke('mira-draft', { body });
+    const d = data as { draft?: string; error?: string } | null;
+    if (d?.draft) setDraft(d.draft);
+    else setNote(d?.error || (error ? 'MIRA এখন উত্তর লিখতে পারছে না।' : ''));
+    setBusy(false);
+  };
+  useEffect(() => { void ask(); }, [m.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(draft); setNote('কপি হয়েছে। এখন অ্যাপ খুলে পেস্ট করে পাঠান।'); } catch { setNote(draft); }
+  };
+  const send = async () => {
+    if (!draft.trim() || !m.storeId || !m.visitor) return;
+    setBusy(true);
+    const { error } = await supabase.from('rose_chat').insert({ store_id: m.storeId, visitor: m.visitor, sender: 'owner', body: draft.trim().slice(0, 1000) });
+    setBusy(false);
+    setNote(error ? 'পাঠানো যায়নি: ' + error.message : 'পাঠানো হয়েছে ✓');
+  };
+  return (
+    <div className="mx-3 mb-2 ml-14 border border-violet-500/30 bg-violet-500/[0.06] p-2.5" data-testid="mira-draft">
+      <p className="mb-1 text-[10.5px] font-extrabold tracking-wider text-violet-300">MIRA DRAFT</p>
+      {busy && !draft ? (
+        <p className="flex items-center gap-2 text-[12px] text-slate-400"><Loader2 className="h-3.5 w-3.5 animate-spin" /> MIRA লিখছে…</p>
+      ) : (
+        <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} className="w-full resize-y border border-white/10 bg-black/20 p-2 text-[12.5px] leading-relaxed text-slate-100" />
+      )}
+      <div className="mt-1.5 flex flex-wrap gap-1.5 text-[11px]">
+        {m.channel === 'website' && canSend ? (
+          <button type="button" disabled={busy || !draft} onClick={() => void send()} className="flex items-center gap-1 border border-teal-500 bg-teal-600 px-2.5 py-1 font-extrabold text-white"><Send className="h-3 w-3" /> SEND</button>
+        ) : (
+          <>
+            <button type="button" disabled={!draft} onClick={() => void copy()} className="flex items-center gap-1 border border-white/25 px-2.5 py-1 font-extrabold text-slate-200"><Copy className="h-3 w-3" /> COPY</button>
+            {m.channel !== 'website' && <button type="button" onClick={() => openApp(m.channel, m.customer_name)} className="flex items-center gap-1 border border-white/25 px-2.5 py-1 font-extrabold text-slate-200"><ExternalLink className="h-3 w-3" /> OPEN {NAME[m.channel] || ''}</button>}
+          </>
+        )}
+        {!busy && <button type="button" onClick={() => void ask(true)} className="border border-white/15 px-2.5 py-1 text-slate-400">AGAIN</button>}
+      </div>
+      {note && <p className="mt-1.5 text-[11.5px] text-amber-400">{note}</p>}
+    </div>
+  );
+};

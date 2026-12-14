@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Copy, Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { startFbConnect } from '../../lib/fbConnect';
+import { MiraDraft, RoseInboxLine, useWebChats } from './InboxExtras'; // 🔒 Dec 14 2026: website chat + ROSE line + MIRA DRAFT
 
 /**
  * INBOX (owner MD YOUSUF KHAN OK, Dec 7 2026 19:47, mockup rose_business_inbox_mockup). Its own file.
@@ -17,17 +18,19 @@ import { startFbConnect } from '../../lib/fbConnect';
  * (WhatsApp green · Page blue · Email amber), rows with a round letter, name, last message, time and a blue NEW count;
  * CONNECT is one small line under the lists. Works in the light and the dark admin look. LOCKED.
  */
-type Msg = { id: string; channel: string; body: string; customer_name: string | null; status: string | null; created_at: string };
-type Ch = 'all' | 'whatsapp' | 'messenger' | 'email';
+type Msg = { id: string; channel: string; body: string; customer_name: string | null; status: string | null; created_at: string; storeId?: string; visitor?: string };
+type Ch = 'all' | 'whatsapp' | 'messenger' | 'email' | 'website';
 
 const CH: Record<Exclude<Ch, 'all'>, { label: string; dot: string; short: string; color: string }> = {
   whatsapp: { label: 'WHATSAPP', dot: 'bg-green-600', short: 'W', color: '#16a34a' },
   messenger: { label: 'FACEBOOK PAGE', dot: 'bg-[#1877f2]', short: 'f', color: '#2563eb' },
   email: { label: 'EMAIL', dot: 'bg-amber-600', short: '@', color: '#d97706' },
+  website: { label: 'WEBSITE CHAT', dot: 'bg-violet-600', short: 'W', color: '#7c3aed' },
 };
 const AV = ['#16a34a', '#0891b2', '#2563eb', '#7c3aed', '#be185d', '#d97706', '#475569'];
 const avColor = (n: string) => AV[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % AV.length];
-const ORDER: Array<Exclude<Ch, 'all'>> = ['whatsapp', 'messenger', 'email'];
+const ORDER: Array<Exclude<Ch, 'all'>> = ['whatsapp', 'messenger', 'email', 'website'];
+const DB_CH = ['whatsapp', 'messenger', 'email'];
 const when = (s: string) => {
   const d = new Date(s);
   return d.toDateString() === new Date().toDateString()
@@ -37,7 +40,7 @@ const when = (s: string) => {
 
 export const BusinessInbox: React.FC<{ ownerId?: string; businessId?: string; admin?: boolean }> = ({ ownerId, businessId, admin = false }) => {
   const [bid, setBid] = useState<string | null>(businessId || null);
-  const [msgs, setMsgs] = useState<Msg[]>([]);
+  const [dbMsgs, setMsgs] = useState<Msg[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [chan, setChan] = useState<Ch>('all');
   const [openId, setOpenId] = useState('');
@@ -71,7 +74,7 @@ export const BusinessInbox: React.FC<{ ownerId?: string; businessId?: string; ad
         .select('id,channel,body,customer_name,status,created_at')
         .eq('business_id', id)
         .eq('direction', 'in')
-        .in('channel', ORDER)
+        .in('channel', DB_CH)
         .order('created_at', { ascending: false })
         .limit(300);
       setMsgs((data as Msg[]) || []);
@@ -95,8 +98,10 @@ export const BusinessInbox: React.FC<{ ownerId?: string; businessId?: string; ad
     return () => { void supabase.removeChannel(ch); };
   }, [bid, load]);
 
+  const { web } = useWebChats(bid);
+  const msgs = useMemo(() => [...dbMsgs, ...web].sort((a, b) => b.created_at.localeCompare(a.created_at)), [dbMsgs, web]);
   const count = useMemo(() => {
-    const c: Record<string, number> = { all: 0, whatsapp: 0, messenger: 0, email: 0 };
+    const c: Record<string, number> = { all: 0, whatsapp: 0, messenger: 0, email: 0, website: 0 };
     msgs.forEach((m) => { if (m.status === 'new') { c.all++; c[m.channel]++; } });
     return c;
   }, [msgs]);
@@ -104,7 +109,7 @@ export const BusinessInbox: React.FC<{ ownerId?: string; businessId?: string; ad
   const open = async (m: Msg) => {
     setOpenId(openId === m.id ? '' : m.id);
     // admin looking at a shop does not mark the owner's messages as seen
-    if (m.status === 'new' && !admin) {
+    if (m.status === 'new' && !admin && m.channel !== 'website') {
       setMsgs((l) => l.map((x) => (x.id === m.id ? { ...x, status: 'seen' } : x)));
       await supabase.from('business_messages').update({ status: 'seen' }).eq('id', m.id).eq('status', 'new');
     }
@@ -131,7 +136,8 @@ export const BusinessInbox: React.FC<{ ownerId?: string; businessId?: string; ad
     const isOpen = openId === m.id;
     const nm = (m.customer_name || 'Customer').split(' · ')[0];
     return (
-      <button key={m.id} type="button" onClick={() => void open(m)} className={`flex w-full items-start gap-2.5 border-b border-white/[0.06] px-3 py-2 text-left last:border-b-0 ${isNew ? 'bg-sky-500/10' : ''}`}>
+      <React.Fragment key={m.id}>
+      <button type="button" onClick={() => void open(m)} className={`flex w-full items-start gap-2.5 border-b border-white/[0.06] px-3 py-2 text-left last:border-b-0 ${isNew ? 'bg-sky-500/10' : ''}`}>
         <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full text-[13px] font-extrabold text-[#fff]" style={{ background: avColor(nm) }}>
           {nm.slice(0, 1).toUpperCase()}
           <i className={`absolute -bottom-0.5 -right-0.5 grid h-4 w-4 place-items-center rounded-full border-2 border-white text-[8px] font-bold not-italic text-white ${c.dot}`}>{c.short}</i>
@@ -148,12 +154,14 @@ export const BusinessInbox: React.FC<{ ownerId?: string; businessId?: string; ad
         </span>
         {isNew && <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-sky-500" aria-label="new" />}
       </button>
+      {isOpen && <MiraDraft m={m} canSend={!admin} />}
+      </React.Fragment>
     );
   };
 
   const empty = (c: Ch) => (
     <p className="px-1 py-2 text-[12px] text-slate-400">
-      {c === 'whatsapp' ? 'ব্যবসার WhatsApp-এ নতুন মেসেজ এলে এখানে দেখাবে।' : c === 'messenger' ? 'Facebook Page-এ কেউ মেসেজ দিলে এখানে দেখাবে।' : c === 'email' ? 'ওয়েবসাইটের ই-মেইলে মেইল এলে এখানে দেখাবে।' : 'এখনো কোনো মেসেজ আসেনি।'}
+      {c === 'whatsapp' ? 'ব্যবসার WhatsApp-এ নতুন মেসেজ এলে এখানে দেখাবে।' : c === 'messenger' ? 'Facebook Page-এ কেউ মেসেজ দিলে এখানে দেখাবে।' : c === 'email' ? 'ওয়েবসাইটের ই-মেইলে মেইল এলে এখানে দেখাবে।' : c === 'website' ? 'দোকানের ওয়েবসাইটের চ্যাটে কেউ লিখলে এখানে দেখাবে।' : 'এখনো কোনো মেসেজ আসেনি।'}
     </p>
   );
 
@@ -206,8 +214,9 @@ export const BusinessInbox: React.FC<{ ownerId?: string; businessId?: string; ad
         ))}
         {wide && <span className="border border-white/20 px-2.5 py-1 text-[11px] font-extrabold text-slate-300">ALL {total} · <span className="text-sky-500">NEW {count.all}</span></span>}
       </div>
+      <RoseInboxLine counts={count} />
       {wide ? (
-        <div className="grid grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-4 gap-2.5">
           {ORDER.map((c) => (
             <div key={c} className="min-w-0 border border-white/[0.08] bg-[#11151E]">
               <p className="flex items-center gap-2 px-3 py-2 text-[11.5px] font-extrabold tracking-wider text-[#fff]" style={{ background: CH[c].color }}>
