@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
+import { loadServerAiSwitch } from '../../lib/serverAiSwitch';
 
 /**
  * 🔒 Dec 14 2026 16:27 (owner MD YOUSUF KHAN OK, mockup server_ai_switch_mockup): SERVER AI master switch.
@@ -29,6 +30,7 @@ export const ServerAiSwitch: React.FC = () => {
     setBusy(false);
     if (error || !data?.ok) { setMsg('Could not change. Try again.'); return; }
     setOn(next);
+    void loadServerAiSwitch(); // this phone follows at once
     setMsg(next ? 'SERVER AI is ON.' : 'SERVER AI is OFF. ৳0 spending.');
   };
 

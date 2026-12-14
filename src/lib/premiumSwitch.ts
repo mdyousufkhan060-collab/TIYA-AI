@@ -9,11 +9,14 @@
  */
 import type { UserProfile } from '../types/tiya';
 import { isProfilePremium } from '../components/settings/PremiumPage';
+import { serverAiOn } from './serverAiSwitch';
 
 export type PremiumUse = { on: boolean; voice: boolean; text: boolean };
 
 export function premiumUse(profile: UserProfile | null, isAdmin: boolean, sharedByShop = false): PremiumUse {
   const p = (profile || {}) as UserProfile & { ai_gemini?: boolean | null; ai_groq?: boolean | null; ai_paused?: boolean | null };
+  // 🔒 Dec 14 2026 (owner OK): SERVER AI switch OFF = everyone (admin too) runs on their own free key (serverAiSwitch.ts)
+  if (!serverAiOn()) return { on: false, voice: false, text: false };
   // Dec 13 2026 (owner OK): a shop's MANAGER / FULL ACCESS with SHARE ROSE PREMIUM on runs on the owner's Premium
   // (the server checks it again in premium_consume, so this only picks the road; rpc my_shared_premium)
   if (sharedByShop && !isAdmin && p.ai_paused !== true && !isProfilePremium(profile)) return { on: true, voice: true, text: true };
@@ -22,6 +25,8 @@ export function premiumUse(profile: UserProfile | null, isAdmin: boolean, shared
   const switchedOn = !isAdmin && (p.ai_gemini === true || p.ai_groq === true);
   const base = isAdmin || isProfilePremium(profile) || switchedOn;
   if (!base || p.ai_paused === true) return { on: false, voice: false, text: false };
+  // 🔒 Dec 14 2026 (owner OK): Premium tokens used up → the own free key takes over by itself (no stop)
+  if (!isAdmin && !switchedOn && isProfilePremium(profile) && (p.premium_voice_left ?? 1) <= 0 && (p.premium_text_left ?? 1) <= 0) return { on: false, voice: false, text: false };
   if (switchedOn && !isProfilePremium(profile)) {
     const gemOn = p.ai_gemini === true;
     return { on: true, voice: gemOn, text: true };

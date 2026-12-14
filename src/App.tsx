@@ -95,6 +95,7 @@ import { VoiceLanguagePage } from './components/settings/VoiceLanguagePage';
 import { ChatsMemoryPage } from './components/settings/ChatsMemoryPage';
 import { PremiumPage, isProfilePremium } from './components/settings/PremiumPage';
 import { premiumUse, PREMIUM_CHANGED } from './lib/premiumSwitch';
+import { useServerAiSwitch } from './lib/serverAiSwitch';
 import { setOwnKeys } from './lib/ownKeyVoice';
 import { premiumChat, setServerAllowed } from './lib/premium';
 import { RoseTalkingFace } from './components/RoseTalkingFace';
@@ -748,6 +749,7 @@ export default function App() {
     void supabase.rpc('my_shared_premium').then(({ data }) => { if (!gone) setShopPremium(data === true); });
     return () => { gone = true; };
   }, [session?.user?.id]);
+  useServerAiSwitch(); // Dec 14 2026 (owner OK): follow the SERVER AI switch (serverAiSwitch.ts)
   const premium = premiumUse(profile, isAdmin, shopPremium);
   // LOCKED (owner, Dec 1 2026 10:32 AM: "তাজুমার্ট বিডি দিয়ে লগইন করলাম, ROSE-এর হোম পেজে নিয়ে গেল"): a Gmail that has
   // a website but no ROSE plan opens straight in the website admin, once per visit (OPEN ROSE still takes it to ROSE)
