@@ -9,6 +9,9 @@ import { productHead, productUrl } from './_product_seo.js';
 
 const img = (u) => (u && /^https?:\/\//.test(u) ? u : '');
 const money = (n) => `${Number(n).toFixed(2)} BDT`;
+// 🔒 Dec 14 2026 (owner: "যারা দোকান নিবে তাদের কোন কাজ যেন না করতে হয়, ১০০% অটোমেটিক"): Google refuses emoji and
+// gimmick symbols in titles, so the feed drops them by itself (the shop page keeps them). Bangla letters stay.
+const clean = (t) => String(t || '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim();
 
 export default async function googleFeed(req, res) {
   const w = whichShop(req);
@@ -22,6 +25,12 @@ export default async function googleFeed(req, res) {
   const base = shopUrl(s);
   const brand = (s.seo && s.seo.brand) || s.name || s.slug;
   const catName = (id) => { const c = (full.cats || []).find((x) => x && x.id === id); return c ? String(c.name || c.name_bn || '') : ''; };
+  // 🔒 Dec 14 2026: delivery charge goes inside the feed from the shop's own settings, so nobody has to type shipping in
+  // Merchant Center. Whole Bangladesh = the outside-Dhaka charge (the one most buyers pay); none set → left out.
+  const outD = Number(s.delivery_outside);
+  const inD = Number(s.delivery_inside);
+  const shipFee = outD > 0 ? outD : inD > 0 ? inD : 0;
+  const ship = shipFee > 0 ? `<g:shipping><g:country>BD</g:country><g:price>${money(shipFee)}</g:price></g:shipping>` : '';
   const items = (full.prods || []).slice(0, 5000).map((p) => {
     const price = Number(p.price);
     const pics = (p.images || []).map(img).filter(Boolean);
@@ -30,11 +39,12 @@ export default async function googleFeed(req, res) {
     const sale = old > price;
     const h = productHead(s, p, base); // same title / description Google sees on the page (price in the text kept current)
     const cat = catName(p.category_id);
+    const title = clean(p.name) || String(p.name);
     return [
       '<item>',
       `<g:id>${esc(String(p.sku || p.id).slice(0, 50))}</g:id>`,
-      `<g:title>${esc(String(p.name).slice(0, 150))}</g:title>`,
-      `<g:description>${esc(String(p.description || p.short_description || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 5000) || h.desc)}</g:description>`,
+      `<g:title>${esc(title.slice(0, 150))}</g:title>`,
+      `<g:description>${esc(clean(String(p.description || p.short_description || '').replace(/<[^>]*>/g, ' ')).slice(0, 5000) || clean(h.desc))}</g:description>`,
       `<g:link>${esc(productUrl(base, p))}</g:link>`,
       `<g:image_link>${esc(pics[0])}</g:image_link>`,
       ...pics.slice(1, 10).map((u) => `<g:additional_image_link>${esc(u)}</g:additional_image_link>`),
@@ -44,6 +54,7 @@ export default async function googleFeed(req, res) {
       `<g:brand>${esc(String(brand).slice(0, 70))}</g:brand>`,
       '<g:condition>new</g:condition>',
       '<g:identifier_exists>no</g:identifier_exists>',
+      ship,
       cat ? `<g:product_type>${esc(cat.slice(0, 750))}</g:product_type>` : '',
       '</item>',
     ].filter(Boolean).join('');
