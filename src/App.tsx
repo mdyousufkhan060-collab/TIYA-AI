@@ -114,7 +114,8 @@ import { speakText } from './lib/feedback';
 import { useOwnerAlerts } from './hooks/useOwnerAlerts';
 import { useInboxVoice } from './hooks/useInboxVoice';
 import { doJump, jumpOf } from './lib/notifyJump';
-import { startPushBridge } from './lib/pushBridge'; // 🔒 Dec 14 2026: bell tap → orders / inbox
+import { startPushBridge } from './lib/pushBridge';
+import { startVoiceIdle } from './lib/voiceIdle'; // 🔒 Dec 14 2026: bell tap → orders / inbox
 import { useShieldVoice } from './hooks/useShieldVoice';
 import { MyAccountPage } from './components/settings/MyAccountPage';
 import {
@@ -960,6 +961,7 @@ export default function App() {
     startBubbleOnMinimize(); // Dec 9 2026: minimized → the round bubble on top (pcBubbleAuto.ts)
     // Dec 3 2026: "রোজ" wake word while ROSE's video plays on the PC (lib/roseWakeBridge.ts)
     setVoiceStateGetter(() => String(voiceStateNowRef.current)); // 🔒 Dec 13 2026: "রোজ" also wakes her when the voice is off
+    startVoiceIdle(() => String(voiceStateNowRef.current)); // 🔒 Dec 14 2026: 60 s of no talk → QUIET (lib/voiceIdle.ts)
     startRoseWake();
     window.addEventListener('rose-bubble-talk', onEnd);
     // Dec 3 2026 9:52 (owner): while a waz / video plays on the PC the mic rests (the speakers drowned his voice)
