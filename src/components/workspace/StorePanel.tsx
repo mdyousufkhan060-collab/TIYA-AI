@@ -30,6 +30,7 @@ import { OfferBannersBox } from './OfferBannersBox';
 import { AdminMenuBar, AdminMenuHead, AdminMenuSearch, AdminMenuShop, menuBtn } from './AdminMenuBars';
 import { AdminNav, type NavGroup, type NavItem } from '../admin/AdminNav';
 import { BusinessInbox } from './BusinessInbox';
+import { RestockRow } from './RestockRow'; // 🔒 Dec 14 2026: back-in-stock waiting customers
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronRight, ExternalLink, Loader2, Menu, Moon, Plus, Sun, Trash2, X } from 'lucide-react';
 import { ShopPlanPage } from '../premium/MyPlans';
@@ -3798,7 +3799,8 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
           const [lbl, cls] = STOCK_CHIP[stockOf(p)];
           const pic = imgUrl(p.images?.[0], 120);
           return (
-            <div key={p.id} className="grid grid-cols-[44px_1fr_auto] items-center gap-2.5 border-b border-white/[0.06] px-3 py-2 last:border-b-0 lg:grid-cols-[48px_1fr_110px_90px_44px_230px] lg:gap-3">
+            <React.Fragment key={p.id}>
+            <div className="grid grid-cols-[44px_1fr_auto] items-center gap-2.5 border-b border-white/[0.06] px-3 py-2 last:border-b-0 lg:grid-cols-[48px_1fr_110px_90px_44px_230px] lg:gap-3">
               <button type="button" onClick={() => { if (!canEdit) return; setMsg(''); setEdit(p); }} className="contents text-left">
                 {pic ? <img src={pic} alt="" className="h-11 w-11 bg-white/10 object-cover lg:h-12 lg:w-12" /> : <span className="grid h-11 w-11 place-items-center bg-white/5 text-2xl lg:h-12 lg:w-12">{p.emoji}</span>}
                 <span className="min-w-0">
@@ -3822,6 +3824,8 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
                 </span>
               </span>
             </div>
+            <RestockRow store={store} product={p} />{/* 🔒 Dec 14 2026: NOTIFY ME waiting customers (RestockRow.tsx) */}
+            </React.Fragment>
           );
         })}
       </div>

@@ -63,7 +63,9 @@ Deno.serve(async (req) => {
     // only this shop's own buyers / checkout starters
     const { data: o } = await db.from('store_orders').select('phone').eq('store_id', store).limit(5000);
     const { data: d } = await db.from('store_checkout_drafts').select('phone').eq('store_id', store).limit(5000);
-    const mine = new Set([...(o || []), ...(d || [])].map((x: { phone: string }) => last11(x.phone)));
+    // 🔒 Dec 14 2026 (owner OK, restock_notify_mockup): people who asked "Notify me" on this shop's product are also allowed
+    const { data: w } = await db.from('store_restock_wait').select('phone').eq('store_id', store).is('notified_at', null).limit(5000);
+    const mine = new Set([...(o || []), ...(d || []), ...(w || [])].map((x: { phone: string }) => last11(x.phone)));
     const { data: a } = await db.rpc('_shield_sms_of', { p_store: store });
     const sms = (a || {}) as Sms;
     if (!sms.api_key && sms.provider !== 'custom') return out({ ok: false, error: 'No SMS account saved. ORDER SHIELD › SMS account.' });

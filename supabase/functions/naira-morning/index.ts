@@ -43,17 +43,19 @@ async function sender() { // same mail road as rose-alerts: Brevo first, else Ho
 export function build(name: string, d: Record<string, any>): Omit<Mail, "to"> | null {
   const orders = Number(d.orders) || 0, del = Number(d.delivered) || 0, ret = Number(d.returned) || 0;
   const risky = Number(d.risky) || 0, blocked = Number(d.blocked) || 0, lowN = Number(d.low_n) || 0;
-  const wrong = Number(d.wrong) || 0, unsure = Number(d.unsure) || 0;
+  const wrong = Number(d.wrong) || 0, unsure = Number(d.unsure) || 0, restock = Number(d.restock) || 0; // Dec 14: NOTIFY ME waiting
   const views = d.views && d.views.name ? d.views : null;
-  if (!orders && !del && !ret && !risky && !blocked && !lowN && !wrong && !unsure && !views) return null;
+  if (!orders && !del && !ret && !risky && !blocked && !lowN && !wrong && !unsure && !views && !restock) return null;
   const rows: Array<[string, string]> = [];
   if (risky) rows.push(["🛡 ঝুঁকির অর্ডার", `${bn(risky)}টা — Order Shield ধরেছে, পাঠানোর আগে কল করে কনফার্ম করুন`]);
   if (blocked) rows.push(["🚫 ভুয়া অর্ডারের চেষ্টা আটকানো", `${bn(blocked)}টা`]);
   if (lowN) rows.push(["📦 স্টক কম", `${bn(lowN)}টা পণ্য — ${(d.low || []).map((p: any) => `${p.name} (${bn(p.stock)} বাকি)`).join(" · ")}${lowN > 3 ? " · …" : ""}`]);
+  if (restock) rows.push(["🔔 স্টক এসেছে, কাস্টমার অপেক্ষায়", `${bn(restock)} জন — Products-এ \"WAITING · SEND SMS\" চাপুন`]);
   if (views) rows.push(["👀 দেখছে কিন্তু কিনছে না", `"${views.name}" — ১৪ দিনে ${bn(views.n)} জন দেখেছে, অর্ডার নেই। দাম, ছবি বা লেখা দেখুন`]);
   rows.push(["💬 কাস্টমারকে দেওয়া উত্তর", wrong ? `${bn(wrong)}টা উত্তরে ভুল — Live chat দেখুন` : unsure ? `${bn(unsure)}টা প্রশ্নের উত্তর দোকানের তথ্যে নেই — COMPANY INFO-তে যোগ করুন` : "সব উত্তর ঠিক ছিল"]);
   const todo: string[] = [];
   if (risky) todo.push(`${bn(risky)}টা ঝুঁকির অর্ডারে কল করুন`);
+  if (restock) todo.push(`অপেক্ষায় থাকা ${bn(restock)} জনকে জানান`);
   if (lowN) todo.push(`${bn(Math.min(lowN, 3))}টা পণ্যের স্টক আনুন`);
   if (wrong) todo.push("চ্যাটের ভুল উত্তর ঠিক করুন");
   else if (unsure) todo.push("দোকানের তথ্যে না-থাকা উত্তর যোগ করুন");

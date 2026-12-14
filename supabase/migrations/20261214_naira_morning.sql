@@ -4,3 +4,4 @@
 -- NAIRA wrong/unsure. SECURITY DEFINER, read-only; EXECUTE revoked from public/anon/authenticated, granted to service_role.
 -- Cron: naira-morning-daily '57 1 * * *' (07:57 Dhaka) → edge function naira-morning with x-cron-key.
 -- Full body: see the live database (pg_get_functiondef('public._naira_morning'::regproc)).
+-- + Dec 14 2026: _naira_morning also returns 'restock' (Notify-me customers waiting on products back in stock).

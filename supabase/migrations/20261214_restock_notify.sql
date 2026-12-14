@@ -1,0 +1,7 @@
+-- Dec 14 2026 (owner OK, mockup restock_notify_mockup): applied as migration restock_notify.
+-- table store_restock_wait (store_id, product_id, phone, created_at, notified_at), RLS on, no anon/authenticated access.
+-- unique (product_id, phone) while not notified.
+-- rpc restock_wait_add(store, product, phone)  anon OK: BD mobile only, product must be active + out of stock,
+--     limits: 300/shop/day, 5/phone/day, 500 waiting/product.
+-- rpc restock_waiting(store) / restock_phones(store, product) / restock_done(store, product): owner, staff or admin only.
+-- store-customer-sms v7 also accepts phones waiting in store_restock_wait for that shop.
