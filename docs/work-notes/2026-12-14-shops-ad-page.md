@@ -10,3 +10,11 @@ Owner OK (mockup all_shops_ad_landing_mockup): "সবগুলো দোকা�
 - `vercel.json`: /shops and /shops/ → /shops/index.html. /demos unchanged.
 Test: live page on phone width (screenshot shops-page-live.jpg), 13 phones/cards, view logged.
 Undo: delete public/shops and the two rewrites.
+
+## New ad (PAUSED) — Dec 14 2026 22:00 (owner: "যেটা ভালো মনে হয় তুমি করো")
+IYABD ad account 2131903534108985: duplicated "ROSE Shops Tour - Website Traffic - Dec 12" → campaign
+"ROSE /shops page - Feed only - Dec 14", ad set "BD 20-50 - Business owners" ($2/day), ad "ROSE Shops Tour Video".
+Changes: placements = Feeds + Search results only (removed Stories/Reels/Status, In-stream, Apps and sites = the cheap
+accidental taps); URL = https://www.myrosebd.com/shops?utm_source=facebook&utm_campaign=shops_feed_dec14.
+Published with the AD OFF → no spending until the owner turns it on (Ads Manager › Ads › toggle).
+Page post on MY ROSE BD 21:53 (13-shop picture, link in first comment; page is out of monthly link quota → link not clickable).
