@@ -12,6 +12,7 @@ import { managerLine, placesLine } from '../_shared/shopManager.ts'; // Dec 8 20
 import { NO_REPEAT, noRepeat } from '../_shared/noRepeat.ts'; // Dec 8 2026 (owner): no line twice in one chat
 import { laterReminderLine } from '../_shared/laterBuyer.ts'; // 🔒 Dec 9 2026 (owner OK): ORDERS › LATER (noting is done by later-note)
 import { wrongMoney } from '../_shared/priceGuard.ts'; // 🔒 Dec 13 2026: price check before sending
+import { ownerStyleLine } from '../_shared/ownerStyle.ts'; // 🔒 Dec 14 2026: MIRA learns the owner's own way of replying
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -211,6 +212,7 @@ Deno.serve(async (req) => {
   const TALK = await salesTalk(db);
   const MANAGER = src.kind === 'store' ? await managerLine(db, src.id) : '';
   const LATER = src.kind === 'store' && src.id ? await laterReminderLine(db, src.id, visitor) : '';
+  const STYLE = src.kind === 'demo' ? '' : await ownerStyleLine(db, src.kind === 'store' ? 'store_id' : 'business_id', src.id);
   const system = [
     `You are MIRA, the AI shop assistant of "${src.name}" (made by ROSE · MY ROSE BD). You chat with a customer on the shop's website, by text or by voice.`,
     'You ONLY chat with the customer about the shop: products, prices, stock, sizes, delivery, how to order. You cannot see orders, payments or any customer data; if they ask about an order they already placed, ask them to message the shop on WhatsApp (number below).',
@@ -223,6 +225,7 @@ Deno.serve(async (req) => {
     NO_REPEAT,
     MANAGER,
     LATER,
+    STYLE,
     src.kind === 'demo' ? 'This is a DEMO shop on myrosebd.com showing how ROSE works; answer like a real shop would.' : '',
     '--- SHOP INFORMATION ---',
     src.info.slice(0, 12000),
