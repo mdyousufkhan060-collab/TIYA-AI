@@ -1756,7 +1756,7 @@ function start(S, P, liveId) {
   var chatCall = function (extra) { return fetch(CHAT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }, body: JSON.stringify(chatBody(extra)) }).then(function (r) { return r.json(); }); };
   document.getElementById('chatTitle').textContent = S.name;
   document.getElementById('chatLogo').innerHTML = S.logoUrl ? '<img src="' + esc(S.logoUrl) + '" alt="">' : S.logo;
-  function chatSub() { document.getElementById('chatSub').textContent = chatAI ? (LANG === 'bn' ? '🌹 ROSE AI · সাথে সাথে উত্তর' : '🌹 ROSE AI · replies at once') : (LANG === 'bn' ? 'সাধারণত দ্রুত উত্তর দেয়' : 'Usually replies soon'); }
+  function chatSub() { document.getElementById('chatSub').textContent = chatAI ? (LANG === 'bn' ? '🌹 MIRA · ROSE AI · লিখুন বা 🎤 বলুন' : '🌹 MIRA · ROSE AI · type or 🎤 speak') : (LANG === 'bn' ? 'সাধারণত দ্রুত উত্তর দেয়' : 'Usually replies soon'); }
   function say(t, who, label) {
     if (label) { var w = document.createElement('div'); w.className = 'who'; w.textContent = label; cm.appendChild(w); }
     var d = document.createElement('div'); d.className = who; d.textContent = t; cm.appendChild(d); cm.scrollTop = 99999; return d;
@@ -1766,7 +1766,7 @@ function start(S, P, liveId) {
   function showMsgs(list) {
     (list || []).forEach(function (m) {
       if (seen[m.id]) return; seen[m.id] = 1; lastAt = m.created_at; if (m.sender === 'rose') keepCode(m.body);
-      if (m.sender === 'customer') say(m.body, 'u'); else say(m.body, 'b', m.sender === 'rose' ? '🌹 ROSE' : S.name);
+      if (m.sender === 'customer') say(m.body, 'u'); else say(m.body, 'b', m.sender === 'rose' ? '🌹 MIRA' : S.name);
     });
   }
   var hello = function () { return LANG === 'bn' ? 'হ্যালো! 👋 ' + S.name + '-এ স্বাগতম। দাম, স্টক, ডেলিভারি বা অর্ডার নিয়ে যা জানতে চান লিখুন।' : 'Hi! 👋 Welcome to ' + S.name + '. Ask me about price, stock, delivery or your order.'; };
@@ -1774,7 +1774,7 @@ function start(S, P, liveId) {
   function openChat() {
     chat.classList.add('on'); chatSub();
     if (!opened) {
-      opened = true; say(hello(), 'b', chatAI ? '🌹 ROSE' : S.name);
+      opened = true; say(hello(), 'b', chatAI ? '🌹 MIRA' : S.name);
       chatCall({ action: 'info' }).then(function (r) { if (r && typeof r.ai === 'boolean') { chatAI = r.ai; chatSub(); } }).catch(function () {});
       chatCall({ action: 'poll', after: '' }).then(function (r) { showMsgs(r && r.messages); }).catch(function () {});
     }
@@ -1792,7 +1792,7 @@ function start(S, P, liveId) {
     chatCall({ action: 'send', text: t }).then(function (r) {
       if (typing) { typing.remove(); typing = null; }
       if (r && r.error) return say(r.error, 'b');
-      if (r && r.reply) { seen[r.reply.id] = 1; lastAt = r.reply.created_at; keepCode(r.reply.body); say(r.reply.body, 'b', '🌹 ROSE'); }
+      if (r && r.reply) { seen[r.reply.id] = 1; lastAt = r.reply.created_at; keepCode(r.reply.body); say(r.reply.body, 'b', '🌹 MIRA'); }
       else if (r && r.ai === false) say(bn ? 'ধন্যবাদ! আপনার মেসেজ দোকানে পৌঁছেছে, খুব শিগগির উত্তর দেওয়া হবে।' + (S.whatsapp || S.phone ? ' জরুরি হলে WhatsApp: ' + (S.whatsapp || S.phone) : '') : 'Thanks! The shop got your message and will reply soon.' + (S.whatsapp || S.phone ? ' Urgent? WhatsApp ' + (S.whatsapp || S.phone) : ''), 'b', S.name);
     }).catch(function () {
       if (typing) { typing.remove(); typing = null; }
@@ -1801,5 +1801,7 @@ function start(S, P, liveId) {
     mine.title = new Date().toLocaleTimeString();
   };
 
+  // 🔒 Dec 14 2026 (owner): 🎤 voice for customers in the shop chat (chatvoice.js, own file)
+  try { var cv = document.createElement('script'); cv.src = '/demos/chatvoice.js?v=1'; cv.defer = true; document.body.appendChild(cv); } catch (e) {}
   counts(); route();
 }

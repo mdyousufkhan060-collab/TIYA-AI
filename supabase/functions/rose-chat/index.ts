@@ -1,6 +1,5 @@
 // ROSE live chat for stores (myrosebd.com) and for ROSE Business websites (widget.js).
-// Customers are not signed in. ROSE answers by itself only for ROSE Business owners;
-// other stores get the message and the owner replies from the store admin.
+// Customers are not signed in. Dec 14 2026: every published shop's chat is answered by MIRA (chat only).
 // BUSINESS PREMIUM Auto-pilot (LOCKED Nov 28 2026): discount asks follow the shop's DISCOUNT RULES (disc.ts).
 // Dec 8 2026 16:30 (owner): ROSE talks like a caring human salesperson (../_shared/salesTalk.ts) — asks gently why a
 // customer wants to buy later (size, colour, price…) and answers only with what is true in the shop data. LOCKED.
@@ -89,7 +88,6 @@ Deno.serve(async (req) => {
   if (slug) {
     const { data: s } = await db.from('stores').select('*').eq('slug', slug).eq('published', true).eq('suspended', false).maybeSingle();
     if (!s) return json({ error: 'Store not found' }, 404);
-    const { data: biz } = await db.rpc('can_use_business', { p_user: s.owner_id });
     const { data: auto } = await db.rpc('store_autopilot_plan_ok', { p_store: s.id });
     const { data: prods } = await db.from('store_products').select('id,name,price,old_price,stock,short_description,options_label,options').eq('store_id', s.id).eq('active', true).order('sort').limit(150);
     const pay = Object.entries((s.pay_numbers || {}) as Record<string, string>).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(', ');
@@ -107,7 +105,9 @@ Deno.serve(async (req) => {
       ...(prods || []).map((p: any) => `- ${p.name} · ${p.price}${p.old_price ? ' (was ' + p.old_price + ')' : ''} · ${p.stock > 0 ? 'in stock' : 'out of stock'}${p.options?.length ? ' · ' + (p.options_label || 'options') + ': ' + p.options.join('/') : ''}${p.short_description ? ' · ' + p.short_description : ''}`),
     ].filter(Boolean).join('\n');
     const autopilot = Boolean(auto);
-    src = { kind: 'store', id: s.id, name: s.name, ai: (Boolean(biz) || autopilot) && s.chat_ai !== false, owner: s.owner_id, info, welcome: '', contact: s.whatsapp || s.phone || '', autopilot, prods: (prods || []).map((p: any) => ({ id: p.id, name: p.name, price: Number(p.price) || 0 })) };
+    // 🔒 Dec 14 2026 (owner: "একজন চ্যাট ওইখানে পার্মানেন্ট ভাবে বসে দাও… শুধু কাস্টমারের সাথে কথা"): EVERY published shop's
+    // chat is answered by MIRA (chat only: no orders, nothing else), not only ROSE Business shops; the owner can still turn it off
+    src = { kind: 'store', id: s.id, name: s.name, ai: s.chat_ai !== false, owner: s.owner_id, info, welcome: '', contact: s.whatsapp || s.phone || '', autopilot, prods: (prods || []).map((p: any) => ({ id: p.id, name: p.name, price: Number(p.price) || 0 })) };
   } else if (key) {
     const { data: b } = await db.from('businesses').select('*').eq('chat_key', key).maybeSingle();
     if (!b) return json({ error: 'Chat not found' }, 404);
@@ -175,7 +175,8 @@ Deno.serve(async (req) => {
   const MANAGER = src.kind === 'store' ? await managerLine(db, src.id) : '';
   const LATER = src.kind === 'store' && src.id ? await laterReminderLine(db, src.id, visitor) : '';
   const system = [
-    `You are ROSE, the AI shop assistant of "${src.name}". You chat with a customer on the shop's website.`,
+    `You are MIRA, the AI shop assistant of "${src.name}" (made by ROSE · MY ROSE BD). You chat with a customer on the shop's website, by text or by voice.`,
+    'You ONLY chat with the customer about the shop: products, prices, stock, sizes, delivery, how to order. You cannot see orders, payments or any customer data; if they ask about an order they already placed, ask them to message the shop on WhatsApp (number below).',
     `Reply ONLY in ${lang}. Short and friendly: 1 to 4 sentences. Use the customer's words. No markdown, no lists unless they ask for many items.`,
     'Answer only from the shop information below. Never invent products, prices, stock, discounts or promises. If something is not in the information, say you will pass it to the shop and give the WhatsApp number if there is one.',
     src.autopilot ? 'DISCOUNT ASKS: when the customer asks for a lower price, a discount or "কম রাখা যায়?" for a product, reply with ONLY this JSON and nothing else: {"discount":{"product":"<exact product name from the list>","price":<the price in Tk they asked for, or null>}}. If they ask a percent, work out the price in Tk. Never promise or refuse a discount yourself.' : '',
