@@ -60,6 +60,12 @@ const isStartPage = (() => {
   }
 })();
 
+// 🔒 Dec 14 2026 (mobile speed + accessibility): on the public website pages people may pinch-zoom (Google asks for it);
+// the ROSE app itself keeps the no-zoom setting from index.html
+if (!isBetaPage && !isDemoAdmin && !shouldOpenApp()) {
+  try { document.querySelector('meta[name="viewport"]')?.setAttribute('content', 'width=device-width, initial-scale=1.0, viewport-fit=cover'); } catch { /* ignore */ }
+}
+
 // Dec 4 2026: Meta Pixel only on the public website pages (sitePixel.ts), never in the app or admin
 if (!isBetaPage && !isDemoAdmin && !shouldOpenApp()) {
   // 🔒 Dec 14 2026 (PageSpeed): pixels load after the page has shown (2 s after load), so they don't slow the first view
@@ -70,7 +76,8 @@ if (!isBetaPage && !isDemoAdmin && !shouldOpenApp()) {
 // 🔒 Dec 14 2026 (PageSpeed: the demo-shop phones were the slowest thing on the home page): start fetching the demo
 // shops' data at once on the home page, so ShopPhoneRail finds it ready (same file, no second download)
 if (window.location.pathname === '/' && !shouldOpenApp() && !isStartPage) {
-  try { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = '/demos/stores.js'; document.head.appendChild(l); } catch { /* ignore */ }
+  // Dec 14 2026 (mobile speed): run it as soon as it arrives (async script), so the hero phones draw in the first render
+  try { const s = document.createElement('script'); s.async = true; s.src = '/demos/stores.js'; s.charset = 'utf-8'; s.setAttribute('data-rose-stores', '1'); document.head.appendChild(s); } catch { /* ignore */ }
 }
 
 createRoot(document.getElementById('root')!).render(

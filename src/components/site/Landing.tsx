@@ -266,7 +266,7 @@ export const Landing: React.FC = () => {
       {/* 🔒 Dec 11 2026 (owner OK, homepage-mockup.png): new clean homepage top (HomeV2.tsx). Videos, Reviews and Community have
           their own pages now (/videos, /reviews, /community — same Landing, page view below) */}
       {extra ? (
-        <section id="top" className="pt-6">
+        <section id="top" role="main" className="pt-6">
           {extra === 'videos' && <LandingVideos />}
           {extra === 'reviews' && <SiteReviews />}
           {extra === 'community' && <RoseCommunity />}

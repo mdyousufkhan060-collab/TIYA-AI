@@ -15,6 +15,9 @@ function loadStores(): Promise<void> {
   const w = window as W;
   if (w.ROSE_STORES) return Promise.resolve();
   return (loading ||= new Promise((ok) => {
+    // 🔒 Dec 14 2026 (mobile speed): main.tsx already starts this script on the home page; wait for that one, no 2nd copy
+    const had = document.querySelector<HTMLScriptElement>('script[data-rose-stores]');
+    if (had) { had.addEventListener('load', () => ok()); had.addEventListener('error', () => ok()); if (w.ROSE_STORES) ok(); return; }
     const s = document.createElement('script');
     s.src = '/demos/stores.js';
     s.charset = 'utf-8';
@@ -26,7 +29,7 @@ function loadStores(): Promise<void> {
 const tk = (n: number) => '৳' + Number(n).toLocaleString('en-IN');
 
 export const ShopPhoneRail: React.FC<{ only?: string[]; bare?: boolean }> = ({ only, bare }) => {
-  const [stores, setStores] = useState<Record<string, Store> | null>(null);
+  const [stores, setStores] = useState<Record<string, Store> | null>(() => (window as W).ROSE_STORES || null);
   const rail = useRef<HTMLDivElement>(null);
   const [edge, setEdge] = useState<[boolean, boolean]>([true, false]);
   const onScroll = () => { const r = rail.current; if (r) setEdge([r.scrollLeft < 8, r.scrollLeft + r.clientWidth > r.scrollWidth - 8]); };
@@ -34,7 +37,9 @@ export const ShopPhoneRail: React.FC<{ only?: string[]; bare?: boolean }> = ({ o
   useEffect(() => { void loadStores().then(() => setStores((window as W).ROSE_STORES || null)); }, []);
   useEffect(() => { onScroll(); }, [stores]);
   if (!stores) return <div className={bare ? 'h-full' : 'h-[520px]'} aria-hidden />;
-  const img = (id: string, w: number) => ((window as W).ROSE_IMG ? (window as W).ROSE_IMG!(id, w) : id);
+  // 🔒 Dec 14 2026 (mobile speed, PageSpeed "improve image delivery"): these phones are small previews, so their photos are
+  // asked smaller and lighter (q=55) than inside the real shop. Only this preview; the shops themselves are unchanged.
+  const img = (id: string, w: number) => { const u = (window as W).ROSE_IMG ? (window as W).ROSE_IMG!(id, w) : id; return u.includes('images.unsplash.com') ? u.replace(/([?&])q=\d+/, '$1q=55') : u; };
   const arrow = (d: number, off: boolean) => (
     <button type="button" aria-label={d < 0 ? 'Previous shops' : 'Next shops'} onClick={() => slide(d)} disabled={off}
       className={`absolute top-[215px] z-10 grid h-11 w-11 place-items-center rounded-full border border-white/20 bg-black/70 text-2xl font-bold text-white shadow-xl backdrop-blur transition hover:bg-pink-500 disabled:pointer-events-none disabled:opacity-0 ${d < 0 ? 'left-1 md:left-2' : 'right-1 md:right-2'}`}>{d < 0 ? '‹' : '›'}</button>
@@ -47,13 +52,13 @@ export const ShopPhoneRail: React.FC<{ only?: string[]; bare?: boolean }> = ({ o
         const b0 = s.banners[0] || {};
         return (
           <div key={k} className={bare ? `absolute w-[175px] md:w-[240px] ${idx ? 'right-0 top-[50px] rotate-[5deg]' : 'left-0 top-0 -rotate-[5deg]'} drop-shadow-2xl` : 'w-[230px] shrink-0 snap-start md:w-[250px]'}>
-            <a href={`/demos/store.html?s=${k}`} className={`block overflow-hidden rounded-[30px] px-3 pt-4 ${bare ? 'h-[360px] md:h-[480px]' : 'h-[470px] md:h-[500px]'}`} style={{ background: `linear-gradient(165deg,${c} 0%,#14161c 80%)` }}>
+            <a href={`/demos/store.html?s=${k}`} tabIndex={bare ? -1 : undefined} className={`block overflow-hidden rounded-[30px] px-3 pt-4 ${bare ? 'h-[360px] md:h-[480px]' : 'h-[470px] md:h-[500px]'}`} style={{ background: `linear-gradient(165deg,${c} 0%,#14161c 80%)` }}>
               <p className="truncate text-center text-[19px] font-extrabold leading-tight text-white">{s.name}</p>
               <p className="mb-3 text-center text-[12.5px] text-white/75">{s.type}</p>
               <div className="h-full overflow-hidden rounded-t-[20px] bg-white text-[10.5px] text-slate-900 shadow-2xl">
                 <div className="px-3 pb-1.5 pt-2.5 text-[13px] font-extrabold" style={{ color: c }}>{s.logo} {s.name}</div>
                 <div className="mx-2.5 mb-2 rounded-full border border-slate-200 px-3 py-1.5 text-slate-400">Search products…</div>
-                <div className="mx-2.5 flex h-[112px] flex-col justify-end rounded-xl bg-cover bg-center p-2 text-white" style={{ backgroundImage: `linear-gradient(0deg,rgba(0,0,0,.55),rgba(0,0,0,0) 65%),${b0.img ? `url(${img(b0.img, 420)})` : b0.bg || c}` }}>
+                <div className="mx-2.5 flex h-[112px] flex-col justify-end rounded-xl bg-cover bg-center p-2 text-white" style={{ backgroundImage: `linear-gradient(0deg,rgba(0,0,0,.55),rgba(0,0,0,0) 65%),${b0.img ? `url(${img(b0.img, 360)})` : b0.bg || c}` }}>
                   <b className="text-[12.5px] leading-tight [text-shadow:0_1px_4px_rgba(0,0,0,.6)]">{b0.title || s.tagline}</b>
                   {b0.badge && <i className="mt-1 self-start rounded px-1.5 py-0.5 text-[9.5px] font-extrabold not-italic text-slate-900" style={{ background: s.accent || '#facc15' }}>{b0.badge}</i>}
                 </div>
@@ -61,7 +66,7 @@ export const ShopPhoneRail: React.FC<{ only?: string[]; bare?: boolean }> = ({ o
                 <div className="grid grid-cols-2 gap-1.5 px-2.5">
                   {s.products.slice(0, 4).map((p) => (
                     <div key={p[0]} className="overflow-hidden rounded-lg border border-slate-100">
-                      {p[6] ? <img src={img(p[6], 240)} alt={p[0]} loading="lazy" className="h-[74px] w-full bg-slate-100 object-cover" /> : <div className="grid h-[74px] place-items-center text-3xl">{p[2]}</div>}
+                      {p[6] ? <img src={img(p[6], 200)} alt={p[0]} loading="lazy" className="h-[74px] w-full bg-slate-100 object-cover" /> : <div className="grid h-[74px] place-items-center text-3xl">{p[2]}</div>}
                       <p className="px-1.5 pb-1.5 pt-1 leading-tight">{p[0]}<b className="block" style={{ color: c }}>{tk(p[3])}</b></p>
                     </div>
                   ))}

@@ -27,7 +27,7 @@ const ADMIN: Array<[string, string, string]> = [
 export const HomeV2: React.FC<{ appUrl: string; signedIn: boolean }> = ({ appUrl, signedIn }) => (
   <>
     {/* HERO */}
-    <section id="top" className="relative overflow-hidden">
+    <section id="top" role="main" className="relative overflow-hidden">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_75%_30%,rgba(236,72,153,.18),transparent_70%)]" />
       <div className="relative mx-auto grid max-w-[1200px] items-center gap-10 px-5 pb-16 pt-12 md:grid-cols-[1.1fr_.9fr] md:px-10 md:pb-24 md:pt-20">
         <div>
