@@ -31,6 +31,7 @@ import { AdminMenuBar, AdminMenuHead, AdminMenuSearch, AdminMenuShop, menuBtn } 
 import { AdminNav, type NavGroup, type NavItem } from '../admin/AdminNav';
 import { BusinessInbox } from './BusinessInbox';
 import { RestockRow } from './RestockRow';
+import { ZayanPostCard, type NewPost } from './ZayanPostCard'; // 🔒 Dec 14 2026: ZAYAN post after a new product
 import { miraDescribe } from '../../lib/miraDescribe'; // 🔒 Dec 14 2026: MIRA writes empty descriptions // 🔒 Dec 14 2026: back-in-stock waiting customers
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronRight, ExternalLink, Loader2, Menu, Moon, Plus, Sun, Trash2, X } from 'lucide-react';
@@ -3331,6 +3332,7 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
   const [msg, setMsg] = useState('');
   const [uploading, setUploading] = useState(false);
   const [zNote, setZNote] = useState(''); // ZAYAN photo fix line (src/lib/productPhoto.ts)
+  const [newPost, setNewPost] = useState<NewPost | null>(null); // 🔒 Dec 14 2026: ZAYAN Facebook post after a NEW product
   useEffect(() => setZNote(''), [edit?.id]);
   const [optIn, setOptIn] = useState('');
   const [tagIn, setTagIn] = useState('');
@@ -3389,6 +3391,7 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
     };
     const { error } = edit.id ? await supabase.from('store_products').update(row).eq('id', edit.id) : await supabase.from('store_products').insert({ ...row, sort: prods.length });
     if (error) return setMsg(error.message);
+    if (!edit.id && row.active && row.images[0]) setNewPost({ name: row.name, price: row.price, old_price: row.old_price, options: row.options, image: row.images[0], key: seo.slug || '' }); // 🔒 Dec 14 2026 ZayanPostCard
     setEdit(null);
     setMsg('Saved.');
     void load();
@@ -3779,6 +3782,7 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
           <p className="text-[11.5px] font-bold text-amber-300">View only</p>
         )}
       </div>
+      {newPost && <ZayanPostCard store={store} post={newPost} onClose={() => setNewPost(null)} />}{/* 🔒 Dec 14 2026: ZAYAN post (ZayanPostCard.tsx) */}
       <div className="grid grid-cols-4 gap-1.5">
         {stats.map(([l, n], i) => (
           <div key={l} className="odc px-2 py-1" style={{ ['--c' as string]: ['#2563eb', '#059669', '#e11d48', '#d97706'][i] } as React.CSSProperties}>

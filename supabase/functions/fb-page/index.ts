@@ -218,6 +218,24 @@ Reply ONLY JSON {"caption":"..."}.`;
       return json({ ok: true });
     }
 
+    // 🔒 Dec 14 2026 (owner OK, mockup zayan_new_product_facebook_post_mockup): a NEW PRODUCT photo post on his Page.
+    // Called only after his "YES, POST" on the exact text. The photo must be his own shop's product photo in ROSE
+    // storage (store-media); the Page must be one he connected (fb_pages of this user). Nothing else is posted.
+    if (action === "photo_post") {
+      const pageId = String(body?.page_id || ""), image = String(body?.image_url || ""), message = String(body?.message || "").slice(0, 2000);
+      const store = String(body?.store_id || "");
+      if (!message.trim()) return json({ ok: false, message: "লেখা খালি।" }, 400);
+      const base = `${Deno.env.get("SUPABASE_URL")}/storage/v1/object/public/store-media/${store}/`;
+      if (!store || !image.startsWith(base)) return json({ ok: false, message: "এই ছবিটা আপনার দোকানের নয়।" }, 400);
+      const { data: owns } = await db.from("stores").select("id").eq("id", store).eq("owner_id", uid).maybeSingle();
+      if (!owns) return json({ ok: false, message: "শুধু দোকানের মালিক পোস্ট দিতে পারেন।" }, 403);
+      const { data: pg } = await db.from("fb_pages").select("name,token").eq("user_id", uid).eq("page_id", pageId).maybeSingle();
+      if (!pg) return json({ ok: false, message: "এই পেজটা ROSE-এ যুক্ত করা নেই। আগে CONNECT FACEBOOK চাপুন।" }, 400);
+      const r = await gpost(`${pageId}/photos`, { url: image, message, published: "true", access_token: pg.token });
+      if (!r.ok || !(r.d?.post_id || r.d?.id)) return json({ ok: false, message: "Facebook পোস্ট করতে দেয়নি: " + err(r.d) }, 400);
+      return json({ ok: true, post_id: String(r.d.post_id || r.d.id), page: pg.name });
+    }
+
     if (action === "reel") {
       const pageId = String(body?.page_id || ""), path = String(body?.path || "");
       const caption = String(body?.caption || "").slice(0, 2200);
