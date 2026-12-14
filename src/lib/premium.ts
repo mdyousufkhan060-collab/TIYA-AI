@@ -15,6 +15,8 @@ let serverAllowed = true;
 /** 🔒 Dec 4 2026 12:23 (owner OK): one balance — ROSE tokens. The server's old "credit" words are said as tokens. */
 export function tokenWords(reason?: string, message?: string): string | undefined {
   if (reason === 'no_voice_credits' || reason === 'no_text_credits') return 'আপনার ROSE টোকেন শেষ। Settings → MY PLAN → ROSE TOKENS থেকে টোকেন কিনুন, অথবা Connections-এ নিজের ফ্রি API key দিন।';
+  // Dec 14 2026 (owner OK): SERVER AI master switch is OFF (admin › Prices & AI keys)
+  if (reason === 'server_ai_off') return 'দ্রুত ভয়েস এখন বন্ধ আছে। Settings → CONNECTIONS-এ নিজের ফ্রি Gemini key দিয়ে ROSE-এর সব কাজ চালিয়ে যান।';
   if (reason === 'not_premium') return 'আপনার ROSE টোকেন চালু নেই বা মেয়াদ শেষ। Settings → MY PLAN থেকে টোকেন কিনুন, অথবা Connections-এ নিজের ফ্রি API key দিন।';
   return message;
 }

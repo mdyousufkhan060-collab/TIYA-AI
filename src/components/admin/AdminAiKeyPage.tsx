@@ -3,6 +3,7 @@ import { AdminCostProfit } from './AdminCostProfit';
 import { Eye, EyeOff } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { AdminLiveFiles } from './AdminLiveFiles';
+import { ServerAiSwitch } from './ServerAiSwitch';
 
 /**
  * 04 AI KEY & BILLING (admin only): the server keys every ROSE PREMIUM customer uses.
@@ -139,6 +140,8 @@ export const AdminAiKeyPage: React.FC = () => {
   }, []);
   return (
     <div className="space-y-2.5">
+      {/* Dec 14 2026 (owner OK): SERVER AI master switch, first line (ServerAiSwitch.tsx) */}
+      <ServerAiSwitch />
       <p className="px-1 text-[11.5px] leading-relaxed text-slate-600 dark:text-slate-300">
         Paste your paid keys here. Only Gmails you give <b>ROSE PREMIUM</b> in <b>03 USERS</b> (with Gemini / Groq switched ON under their Gmail) can use them.
         Nobody can see these keys, not even on this page. Your own key in Settings → CONNECTIONS is separate and stays on your phone.
