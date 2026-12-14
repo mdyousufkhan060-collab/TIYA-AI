@@ -23,7 +23,7 @@ Deno.serve(async (req) => {
   const { data: ck } = await db.from("cron_keys").select("value").eq("name", "jobs").maybeSingle();
   if (!ck?.value || req.headers.get("x-cron-key") !== ck.value) return json({ ok: false, message: "not allowed" }, 401);
   const body = await req.json().catch(() => ({}));
-  let q = db.from("stores").select("id,name,slug,tagline,logo_url,color,verified,custom_domain,domain_ready,seo").eq("published", true).limit(200);
+  let q = db.from("stores").select("id,name,slug,tagline,logo_url,color,verified,custom_domain,domain_ready,seo,banners").eq("published", true).limit(200);
   if (body?.only) q = q.eq("slug", String(body.only));
   const { data: shops } = await q;
   const out: any[] = [];
@@ -35,20 +35,31 @@ Deno.serve(async (req) => {
       const sells = (cats || []).map((c: any) => c.name).filter(Boolean).join(" · ");
       const host = s.custom_domain && s.domain_ready ? s.custom_domain : `${s.slug}.myrosebd.com`;
       const color = /^#[0-9a-f]{6}$/i.test(String(s.color || "")) ? String(s.color) : "#0f172a";
-      const key = hash([s.name, s.tagline, s.logo_url, color, s.verified ? 1 : 0, sells, host, "v1"].join("|"));
+      // 🔒 Dec 14 2026 20:36 (owner: "প্রথম যে ব্যানারটা আপলোড দিবো ওই ব্যানারটাই যাবে"): the shop's FIRST banner is the
+      // shared-link picture (made a 1200×630 PNG so WhatsApp shows it); no banner → the name plate below.
+      const banner = String(((s.banners || []).find((b: any) => b && /^https?:\/\//.test(String(b.img || ""))) || {}).img || "");
+      const key = banner ? hash([banner, "b1"].join("|")) : hash([s.name, s.tagline, s.logo_url, color, s.verified ? 1 : 0, sells, host, "v1"].join("|"));
       const seo = (s.seo || {}) as Record<string, unknown>;
       if (seo.og_plate && seo.og_plate_key === key && !body?.force) continue;
       made++;
       const c = createCanvas(1200, 630);
       await fonts(c);
       const x = c.getContext("2d");
+      let bannerOk = false, logoOk = false, bi: any = null;
+      if (banner) {
+        try {
+          bi = await loadImage(banner);
+          const k = Math.max(1200 / bi.width(), 630 / bi.height()); const w = bi.width() * k, h = bi.height() * k;
+          x.drawImage(bi, (1200 - w) / 2, (630 - h) / 2, w, h); bannerOk = true;
+        } catch { /* name plate below */ }
+      }
+      if (!bannerOk) {
       const g = x.createLinearGradient(0, 0, 1200, 630); g.addColorStop(0, color); g.addColorStop(1, "#0b0b10");
       x.fillStyle = g; x.fillRect(0, 0, 1200, 630);
       x.fillStyle = "rgba(255,255,255,0.06)"; x.beginPath(); x.arc(1080, 80, 260, 0, Math.PI * 2); x.fill();
       const L = 190, lx = 90, ly = 150, r = 36;
       x.fillStyle = "#ffffff"; x.beginPath();
       x.moveTo(lx + r, ly); x.arcTo(lx + L, ly, lx + L, ly + L, r); x.arcTo(lx + L, ly + L, lx, ly + L, r); x.arcTo(lx, ly + L, lx, ly, r); x.arcTo(lx, ly, lx + L, ly, r); x.closePath(); x.fill();
-      let logoOk = false;
       if (s.logo_url) {
         try {
           const im = await loadImage(String(s.logo_url));
@@ -68,10 +79,17 @@ Deno.serve(async (req) => {
       if (s.tagline) { x.fillStyle = "rgba(255,255,255,0.85)"; fit(String(s.tagline), tw, 40, "PopS"); x.fillText(String(s.tagline), tx, y + 22); }
       x.fillStyle = "rgba(255,255,255,0.75)"; const line = `${sells ? sells + " · " : ""}Cash on delivery`; fit(line, 760, 32, "PopS"); x.fillText(line, 90, 545);
       x.fillStyle = "#ffffff"; fit(host, 360, 32, "PopB"); const hw = x.measureText(host).width; x.fillText(host, 1130 - hw, 545);
+      }
       // JPEG first (small, WhatsApp-safe); this canvas build may give an empty JPEG → PNG then. Never save an empty file.
       let bytes: Uint8Array = new Uint8Array(0), type = "image/jpeg", ext = "jpg";
       try { bytes = c.toBuffer("image/jpeg"); } catch { bytes = new Uint8Array(0); }
       if (!bytes || bytes.length < 5000) { bytes = c.toBuffer("image/png"); type = "image/png"; ext = "png"; }
+      // a photo banner as PNG can be big; WhatsApp skips big pictures → draw it smaller (800×420) when over ~550 KB
+      if (bannerOk && type === "image/png" && bytes.length > 550000) {
+        const c2 = createCanvas(800, 420); const x2 = c2.getContext("2d");
+        const k2 = Math.max(800 / bi.width(), 420 / bi.height()); const w2 = bi.width() * k2, h2 = bi.height() * k2;
+        x2.drawImage(bi, (800 - w2) / 2, (420 - h2) / 2, w2, h2); bytes = c2.toBuffer("image/png");
+      }
       if (body?.probe) { out.push({ slug: s.slug, type, size: bytes.length }); continue; }
       if (!bytes || bytes.length < 5000) { out.push({ slug: s.slug, error: "empty picture" }); continue; }
       const path = `${s.id}/og-plate-${key}.${ext}`;
@@ -79,7 +97,7 @@ Deno.serve(async (req) => {
       if (up.error) { out.push({ slug: s.slug, error: up.error.message }); continue; }
       const url = db.storage.from("store-media").getPublicUrl(path).data.publicUrl;
       await db.from("stores").update({ seo: { ...seo, og_plate: url, og_plate_key: key } }).eq("id", s.id);
-      out.push({ slug: s.slug, url, logo: logoOk });
+      out.push({ slug: s.slug, url, banner: bannerOk, logo: logoOk });
     } catch (e) { out.push({ slug: s.slug, error: String((e as Error).message).slice(0, 160) }); }
   }
   return json({ ok: true, made: out });

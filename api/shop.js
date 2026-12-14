@@ -93,7 +93,7 @@ export default async function handler(req, res) {
         `<meta property="og:description" content="${esc(desc)}" />`,
         `<meta property="og:url" content="${esc(url)}" />`,
         // 🔒 Dec 14 2026 (owner OK): the shop's NAME PLATE (logo, name, ✓ verified, JPEG 1200×630, src/lib/shopNamePlate.ts) for a shared home link
-        seo.og_plate && img(String(seo.og_plate)) ? `<meta property="og:image" content="${esc(String(seo.og_plate))}" />\n<meta property="og:image:width" content="1200" />\n<meta property="og:image:height" content="630" />\n<meta property="og:image:type" content="image/${/\.png$/i.test(String(seo.og_plate)) ? 'png' : 'jpeg'}" />` : pic ? `<meta property="og:image" content="${esc(pic)}" />` : '',
+        seo.og_plate && img(String(seo.og_plate)) ? `<meta property="og:image" content="${esc(String(seo.og_plate))}" />\n<meta property="og:image:type" content="image/${/\.png$/i.test(String(seo.og_plate)) ? 'png' : 'jpeg'}" />` : pic ? `<meta property="og:image" content="${esc(pic)}" />` : '',
         pic ? `<link rel="icon" href="${esc(pic)}" />\n<link rel="apple-touch-icon" href="${esc(pic)}" />` : '',
         `<meta name="twitter:card" content="${pic ? 'summary_large_image' : 'summary'}" />`,
         `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`,

@@ -23,6 +23,9 @@ function fit(x: CanvasRenderingContext2D, t: string, max: number, size: number, 
 }
 
 export async function ensureNamePlate(s: S): Promise<void> {
+  // Dec 14 2026 20:36 (owner: first banner = link picture): the SERVER (og-plates, hourly) now makes every shop's picture,
+  // so the browser no longer makes one (two makers would fight). Kept for reference.
+  if (s || !s) return;
   if (!s?.id || busy.has(s.id)) return;
   busy.add(s.id);
   try {
