@@ -105,6 +105,26 @@
       "destination": "/seo/pricing.html"
     },
     {
+      "source": "/blog",
+      "has": [
+        {
+          "type": "host",
+          "value": "(www\\.)?myrosebd\\.com"
+        }
+      ],
+      "destination": "/seo/blog.html"
+    },
+    {
+      "source": "/blog/:slug([a-z0-9-]+)",
+      "has": [
+        {
+          "type": "host",
+          "value": "(www\\.)?myrosebd\\.com"
+        }
+      ],
+      "destination": "/seo/blog-:slug.html"
+    },
+    {
       "source": "/:f(google[0-9a-f]+\\.html)",
       "destination": "/api/gverify"
     },
