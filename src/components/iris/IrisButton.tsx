@@ -15,7 +15,7 @@ import { setIrisAllowed, setIrisReport } from '../../lib/agentBrains/iris';
 import { IrisEntrance } from './IrisEntrance';
 import { IrisScreen } from './IrisScreen';
 import { IrisStage } from './IrisStage';
-import { irisAudio, preloadLaugh, speakReport } from './irisVoice';
+import { irisAudio, preloadLaugh, speakReport, stopIris } from './irisVoice';
 
 /** phone home + PC bar can both be on screen: only one of them runs the entrance */
 let holder: symbol | null = null;
@@ -47,7 +47,8 @@ export const IrisButton: React.FC<{ pc?: boolean }> = ({ pc }) => {
       setIrisReport([r.summary, 'SITE: ' + r.site.map((x) => x.text).join('; '), 'NEWS: ' + r.news.map((x) => `${x.title} — ${x.bn}`).join('; '), 'IDEAS: ' + r.ideas.map((x) => `(${x.lane}) ${x.text}`).join('; ')].join('\n'));
     });
     const call = () => { if (!take()) return; irisAudio(); mode.current = 'stage'; setStep((s) => (s === '' ? 'enter' : s)); };
-    const swap = (e: Event) => { if (((e as CustomEvent).detail?.id || null) !== 'iris') { setStep((s) => (s === 'stage' ? '' : s)); if (holder === me.current) holder = null; } };
+    const swap = (e: Event) => { if (((e as CustomEvent).detail?.id || null) !== 'iris') { stopIris(); // 23:05 (owner): IRIS never keeps talking behind ROSE
+      setStep((s) => (s === 'stage' ? '' : s)); if (holder === me.current) holder = null; } };
     window.addEventListener('rose-agent-stage', swap);
     window.addEventListener('iris-call', call);
     return () => { window.removeEventListener('iris-call', call); window.removeEventListener('rose-agent-stage', swap); };
@@ -56,7 +57,8 @@ export const IrisButton: React.FC<{ pc?: boolean }> = ({ pc }) => {
   const toChat = () => { setStep(''); holder = null; window.dispatchEvent(new Event('iris-open-chat')); };
   const arrived = () => {
     setTalkAgent('iris'); // the chat (and a live talk) now belongs to IRIS
-    if (repId.current) void speakReport(repId.current);
+    // 23:05 (owner: "কথা ডাবল ডাবল"): in a live voice talk IRIS greets with the live voice itself, so no recorded greeting then
+    if (repId.current && !(window as unknown as { __roseVoiceOn?: boolean }).__roseVoiceOn) void speakReport(repId.current);
     if (mode.current === 'stage') setStep('stage'); else toChat();
   };
   return (

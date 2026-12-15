@@ -28,7 +28,7 @@ export function useIrisCall(messages: Msg[], isOwner: boolean, openedAt: number,
     // Dec 15 2026 22:58 (owner test): while IRIS talks, "চলে যাও / রোজকে ডেকে দাও / রোজ আসো" → ROSE comes back
     if (talkAgent() === 'iris' && (/(চলে যাও|বিদায়|\bbye\b)/i.test(t) || /(রোজ|\brose\b)[^।?!]{0,12}(ডাক|ডেকে|আসো|এসো|ফিরে|পাঠাও|দাও)/i.test(t))) {
       done.current = last.id;
-      window.setTimeout(() => setTalkAgent('rose'), 1200);
+      window.setTimeout(() => setTalkAgent('rose'), 300); // 23:05 (owner: "দেরি করে আসে")
       return;
     }
     if (NAME.test(t) && CALL.test(t) && !/(রোজ|\brose\b|চলে যাও|বিদায়)/i.test(t)) { // "আইরিস চলে যাও, রোজকে ডাকো" is ROSE's call
