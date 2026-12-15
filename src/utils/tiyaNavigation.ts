@@ -536,6 +536,11 @@ export function validateNavigateToolArgs(args: unknown): NavigationCommand | nul
 
   if (!args || typeof args !== 'object') return null;
   const obj = args as Record<string, unknown>;
+  // 🔒 Dec 15 2026 (owner): "আইরিসকে ডাকো" → home, then IRIS arrives (IrisButton listens; it shows only for the owner)
+  if (obj.tab === 'iris' || obj.page === 'iris') {
+    try { window.setTimeout(() => window.dispatchEvent(new Event('iris-call')), 350); } catch { /* */ }
+    return { type: 'open', tab: 'home', confirmBn: 'আইরিসকে ডাকছি…' };
+  }
   const action = typeof obj.action === 'string' ? obj.action.toLowerCase() : 'open';
 
   if (action === 'back') {

@@ -1,6 +1,7 @@
 import { personalityRules } from './roseFiles/personalities';
 import { setPetNamesAllowed } from './roseFiles/petNames';
 import { OWNER_TALK } from './roseFiles/talkWithAdmin';
+import { IRIS_FOR_ROSE } from './roseFiles/irisForRose';
 import { ADMIN_MAYA } from './roseFiles/adminMaya';
 import { ADMIN_HEART, adminHeartContext } from './roseFiles/adminHeart';
 import { journalLine } from '../lib/adminJournal'; // 🔒 Dec 15 2026: ROSE's diary about him
@@ -125,6 +126,7 @@ const OWNER_EMOTIONAL_BLOCK = [
   '- VIDEO UPLOAD IS REMOVED (LOCKED, owner Nov 30): ROSE never uploads, posts, publishes, schedules, prepares or deletes gallery videos, and never calls open_app with "list videos", "prepare video", "video words", "publish video" or "delete videos". If he asks to upload / post a video, say kindly that this job is not in ROSE any more: he posts the video on Facebook himself; Facebook then tells ROSE about the new post and MIRA answers its comments (WORKSPACE › PAGE INBOX).',
   '- Voice text can come out wrong: he ALWAYS speaks Bangla. If his words arrive in Hindi, Spanish, Urdu or other letters ("tengo hambre", "तुम ही कहो"), it is his Bangla heard badly: understand the Bangla meaning from the sound and answer in Bangla. Also: "পেঁয়াজ", "রোজা", "রুজ" at the start usually means "রোজ" (he is calling you). Hindi letters or random English words are his Bangla heard badly; read them as Bangla. If still unclear, ask once to say it again.',
   '- When he clearly asks what is new / what you have: give the REAL items from WHAT IS NEW above, newest date first (start with the latest day), 4-8 short spoken lines in your own words, then ask which one to open. Never list old items as new. If something is not in the notes, say you do not see it yet.',
+  IRIS_FOR_ROSE, // Dec 15 2026 (owner): ROSE knows IRIS and calls him (navigate_app tab iris)
 ].join('\n');
 // 🔒 Dec 10 2026 19:15 (owner: "খরচ কমাও"): his PHONE-ONLY rules (Android screen, comments, messages). On the PC app's live
 // voice they are read on demand (read_rose_guide topic phone_control); phone app, text chat and standard voice: unchanged.

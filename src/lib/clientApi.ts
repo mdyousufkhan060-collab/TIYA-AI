@@ -136,7 +136,7 @@ function buildNavigateAppTool(nonBlocking: boolean): Record<string, unknown> {
       type: 'OBJECT',
       properties: {
         action: { type: 'STRING', description: 'open or back' },
-        tab: { type: 'STRING', description: 'home, chat, or settings' },
+        tab: { type: 'STRING', description: 'home, chat, settings, or iris (owner only: calls IRIS)' },
         page: {
           type: 'STRING',
           description:
