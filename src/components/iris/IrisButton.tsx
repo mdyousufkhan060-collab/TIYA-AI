@@ -15,7 +15,7 @@ import { setIrisAllowed, setIrisReport } from '../../lib/agentBrains/iris';
 import { IrisEntrance } from './IrisEntrance';
 import { IrisScreen } from './IrisScreen';
 import { IrisStage } from './IrisStage';
-import { irisAudio, preloadLaugh, speakReport, stopIris } from './irisVoice';
+import { irisAudio, preloadLaugh, stopIris } from './irisVoice';
 
 /** phone home + PC bar can both be on screen: only one of them runs the entrance */
 let holder: symbol | null = null;
@@ -57,8 +57,8 @@ export const IrisButton: React.FC<{ pc?: boolean }> = ({ pc }) => {
   const toChat = () => { setStep(''); holder = null; window.dispatchEvent(new Event('iris-open-chat')); };
   const arrived = () => {
     setTalkAgent('iris'); // the chat (and a live talk) now belongs to IRIS
-    // 23:05 (owner: "কথা ডাবল ডাবল"): in a live voice talk IRIS greets with the live voice itself, so no recorded greeting then
-    if (repId.current && !(window as unknown as { __roseVoiceOn?: boolean }).__roseVoiceOn) void speakReport(repId.current);
+    // 23:05 (owner: "কোন রেকর্ড না, ওর নিজের কন্ঠ"): IRIS greets with the LIVE voice only (useIrisArrive in App.tsx)
+    window.dispatchEvent(new Event('iris-arrived'));
     if (mode.current === 'stage') setStep('stage'); else toChat();
   };
   return (

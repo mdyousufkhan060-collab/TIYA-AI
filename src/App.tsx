@@ -47,6 +47,7 @@ import {
 } from './utils/authErrors';
 import { buildTiyaSystemPrompt, isTiyaOwnerEmail } from './utils/prompts';
 import { useIrisCall } from './hooks/useIrisCall';
+import { useIrisArrive } from './hooks/useIrisArrive';
 import {
   executePhoneAction,
   openTracked,
@@ -915,6 +916,7 @@ export default function App() {
   // call ends, the Android app brings ROSE back and sends 'rose-call-ended': ROSE listens again.
   const voiceStateNowRef = useRef(voiceState);
   voiceStateNowRef.current = voiceState;
+  useIrisArrive(toggleVoice, sendActionFeedbackToLive, voiceStateNowRef); // Dec 15 2026 23:05 (owner): IRIS talks live, never recorded
   useEffect(() => { wakeCheckNow(); }, [voiceState]); // 🔒 Dec 13 2026: voice ended → listen for "রোজ" at once (roseWakeBridge)
   // 🔒 Dec 10 2026 16:29 (owner: "মিরা আইসা সরে যায়, রোজ কথা বলে — প্রত্যেকের কথা আলাদা, রোজ কোনো কথা বলবে না"): when an
   // agent is called (or ROSE is called back) during a LIVE voice talk, the talk restarts by itself after ROSE's short line,
