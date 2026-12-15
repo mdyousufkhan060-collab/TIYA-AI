@@ -8,7 +8,6 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { supabase } from '../../lib/supabase';
 import { setTalkAgent } from '../../lib/agentTalk';
-import { irisSpeaking } from './irisVoice';
 
 type Rep = { summary: string; site: Array<{ level: string; text: string; lane: string }>; news: Array<{ title: string; bn: string; lane: string; free: boolean }>; ideas: Array<{ text: string; lane: string }>; users?: Array<{ problem: string; count: number; fix: string; lane: string }> };
 const DOT: Record<string, string> = { ok: '#34d399', warn: '#fbbf24', bad: '#f87171' };
@@ -23,7 +22,7 @@ export const IrisStage: React.FC<{ onChat: () => void }> = ({ onChat }) => {
     const t = window.setInterval(() => setTick((x) => x + 1), 90);
     return () => window.clearInterval(t);
   }, []);
-  const talking = irisSpeaking();
+  const talking = Date.now() < ((window as unknown as { __roseSpeakUntil?: number }).__roseSpeakUntil || 0); // live voice speaking
   const dots = Array.from({ length: 25 }, (_, i) => 4 + Math.abs(Math.sin(tick / 2.2 + i * 0.7)) * (talking ? 26 : 4));
 
   return createPortal(
