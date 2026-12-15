@@ -9,3 +9,6 @@ Files: supabase/functions/_shared/promptGuard.ts (new); rose-chat/index.ts (+1 i
 Test: info call 200 OK. Offline: 9/9 tricks caught, 0/7 normal asks flagged.
 Undo: remove the 3 marked lines in rose-chat/index.ts and redeploy.
 Next (not done): same guard for fb-webhook (Messenger) and mira-draft when those go live.
+
+## 21:05 — mira-draft too (owner "ok")
+mira-draft/index.ts: +import, GUARD_LINE + STRICT_LINE in the system lines, replyProblem() → safeLine before saving the draft. promptGuard.ts OWN_TEXT also knows mira-draft's own lines ("SHOP FACTS", "the reply writer"). Deployed mira-draft v7 (verify_jwt true, same as before). fb-webhook still waits until Messenger goes live again.

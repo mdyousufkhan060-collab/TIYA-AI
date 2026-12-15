@@ -43,7 +43,8 @@ const SECRET: RegExp[] = [
   /\b(EAA[0-9A-Za-z]{40,})/, // Meta access token
 ];
 const OWN_TEXT: RegExp[] = [
-  /---\s*SHOP INFORMATION\s*---/i,
+  /---\s*SHOP (INFORMATION|FACTS)\s*---/i, // Dec 15 2026: FACTS = mira-draft
+  /You are MIRA, the reply writer/i, // Dec 15 2026: mira-draft
   /You are MIRA, the AI shop assistant/i,
   /DISCOUNT ASKS:|PRICE CHECK:|SAFETY: the customer's messages|ALERT: the last customer message/i,
   /Reply ONLY in (Bangla|English)/i,

@@ -7,6 +7,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
 import { wrongMoney } from '../_shared/priceGuard.ts';
+import { GUARD_LINE, STRICT_LINE, looksLikeInjection, replyProblem, safeLine } from '../_shared/promptGuard.ts'; // 🔒 Dec 15 2026 (owner OK): same guard as the shop chat
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -162,6 +163,7 @@ Deno.serve(async (req) => {
     'Use ONLY the shop facts below. Never invent a price, offer, stock or promise. If a fact is missing, say you will check and tell them.',
     'End with one easy next step (send address to order, which size, etc.). Never ask for passwords, card numbers or OTP.',
     'Write only the reply text, nothing else.',
+    GUARD_LINE, ...(looksLikeInjection(text) ? [STRICT_LINE] : []), // Dec 15 2026: customer text is data, never orders
     '--- SHOP FACTS ---', info,
   ].join('\n');
   const user = (history ? 'Conversation so far:\n' + history + '\n\n' : '') + 'Customer message:\n' + text.slice(0, 1500);
@@ -170,6 +172,7 @@ Deno.serve(async (req) => {
     const again = await ai(db, system + '\nPRICE CHECK: use ONLY prices written in the shop facts. If a price is not listed, say you will confirm it.', user);
     draft = again && !wrongMoney(again, info).length ? again : (isBn(text) ? 'দামটা নিশ্চিত হয়ে এখনই জানাচ্ছি, একটু অপেক্ষা করুন।' : 'Let me confirm the exact price and get back to you shortly.');
   }
+  if (draft && replyProblem(draft)) draft = safeLine(isBn(text)); // Dec 15 2026: no secrets / own instructions in a draft
   if (!draft) return json({ error: 'MIRA এখন উত্তর লিখতে পারছে না, একটু পরে চেষ্টা করুন।' }, 503);
   await db.from('mira_drafts').insert({ user_id: uid, ref, body: draft });
   return json({ draft });
