@@ -28,11 +28,30 @@ type TauriCore = { core?: { invoke: (c: string) => Promise<unknown> } };
 
 let timer: number | undefined;
 
+// 🔒 Dec 16 2026 00:15 (owner: "গোলটা চাপ দিয়ে বন্ধ করে দেই কিন্তু নিজের থেকে আবার চালু হয়ে যাচ্ছে… অন্য জায়গায় চাপ দেওয়া শুরু"):
+// voice_trace showed false wakes (0.61–0.79) every few minutes from room sound. Now:
+//  1. OFF means OFF: his tap on the orb that STOPS the voice puts the "রোজ" listener to sleep (kept after a restart);
+//     his next tap on the orb (start) wakes it again. The video / quiet-mode name-call is not affected.
+//  2. In that resting listener only a very clear "রোজ" (0.85+) wakes her; the "said twice" rule does not count there.
+const SLEEP_KEY = 'rose_wake_sleep';
+const IDLE_WAKE_MIN = 0.85;
+const wakeSleeping = () => { try { return localStorage.getItem(SLEEP_KEY) === '1'; } catch { return false; } };
+function watchOrb(): void {
+  document.addEventListener('click', (e) => {
+    const orb = (e.target as Element | null)?.closest?.('[data-testid="rose-orb"]');
+    if (!orb) return;
+    const stopping = voiceActive();
+    try { if (stopping) localStorage.setItem(SLEEP_KEY, '1'); else localStorage.removeItem(SLEEP_KEY); } catch { /* */ }
+    if (stopping && wakeRunning()) stopWake();
+  }, true);
+}
+
 function onWake(score: number): void {
   console.info('[roseWake] রোজ', score.toFixed(2));
   // Dec 9 2026: QUIET MODE — "রোজ" wakes her (quietMode.ts)
   if (quietOn()) { setQuiet(false); window.dispatchEvent(new Event('rose-bubble-talk')); return; }
   if (inRoseDesktop() && !voiceActive() && !isVoiceMuted()) {
+    if (wakeSleeping() || score < IDLE_WAKE_MIN) return; // 00:15: off means off; only a clear call
     // front, glow, listen (rose-bubble-talk: App goes home and starts the voice)
     void ((window as unknown as { __TAURI__?: TauriCore }).__TAURI__?.core?.invoke('care_show').catch(() => undefined));
     window.dispatchEvent(new CustomEvent('rose-stage-show', { detail: { id: talkAgent() || 'rose', wake: true } }));
@@ -51,13 +70,14 @@ function onWake(score: number): void {
 /** start / stop the "রোজ" listener now, by the rules (also called by App the moment the voice state changes) */
 export function wakeCheckNow(): void {
   const want = !wakeOff() && (quietOn() || (inRoseDesktop() && pcMediaPlaying() && (micResting() || needsName()))
-    || (inRoseDesktop() && !voiceActive() && !isVoiceMuted())); // 🔒 Dec 13 2026: ROSE's voice is off → wait for "রোজ"
+    || (inRoseDesktop() && !voiceActive() && !isVoiceMuted() && !wakeSleeping())); // 🔒 Dec 13 2026: ROSE's voice is off → wait for "রোজ" (00:15: not after he switched her off)
   if (want && !wakeRunning()) void startWake(onWake);
   else if (!want && wakeRunning()) stopWake();
 }
 
 export function startRoseWake(): void {
   if (timer !== undefined || typeof window === 'undefined') return;
+  watchOrb();
   window.addEventListener('rose-native-wake', () => markWake());
   timer = window.setInterval(wakeCheckNow, 1000);
   // 🔒 Dec 13 2026 17:41 (owner: "শুরুতে যখন আসবে একবারে বড় হয়ে"): when the PC ROSE app opens, ROSE comes in BIG with
