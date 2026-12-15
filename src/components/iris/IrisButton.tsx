@@ -1,38 +1,69 @@
 /**
- * 🔒 Dec 15 2026 (owner MD YOUSUF KHAN: "এডমিনের বারটার পাশে একটা বার… শুধু আমার জিমেইল দিয়ে লগইন করলে"):
- * the 👁 IRIS button beside 👑 ADMIN (phone home + PC top bar). Shows ONLY for the owner's Gmail
- * (isTiyaOwnerEmail); the data behind it is owner-only on the server too (RLS). Tap → scary entrance → IRIS page.
+ * 🔒 Dec 15 2026 (owner MD YOUSUF KHAN): the 👁 IRIS button beside 👑 ADMIN (phone home + PC top bar). ONLY the owner's
+ * Gmail (isTiyaOwnerEmail); the data behind it is owner-only on the server too (RLS).
+ * 22:50 (owner: "চ্যাট বক্সে রোজ সরে যাবে ওর লোগো চলে আসবে… রোজকে ডেকে দাও বললে রোজ চলে আসবে"):
+ *  tap (or "আইরিসকে ডাকো") → scary entrance → the laugh, then IRIS takes the chat (his logo, his voice) and greets the boss
+ *  with today's report in his own voice. Tap again while IRIS is talking → the full report page.
+ *  "চলে যাও / রোজকে ডাকো" → ROSE comes back (agentTalk switch_speaker / agentCall).
  * Own file; HomeScreen and DesktopHub only place <IrisButton />.
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { isTiyaOwnerEmail } from '../../utils/prompts';
+import { setTalkAgent, talkAgent } from '../../lib/agentTalk';
+import { setIrisAllowed, setIrisReport } from '../../lib/agentBrains/iris';
 import { IrisEntrance } from './IrisEntrance';
 import { IrisScreen } from './IrisScreen';
-import { irisAudio, preloadLaugh } from './irisVoice';
+import { irisAudio, preloadLaugh, speakReport } from './irisVoice';
+
+/** phone home + PC bar can both be on screen: only one of them runs the entrance */
+let holder: symbol | null = null;
+
+type Rep = { id: string; summary: string; site: Array<{ text: string }>; news: Array<{ title: string; bn: string }>; ideas: Array<{ text: string; lane: string }> };
 
 export const IrisButton: React.FC<{ pc?: boolean }> = ({ pc }) => {
   const [owner, setOwner] = useState(false);
   const [step, setStep] = useState<'' | 'enter' | 'open'>('');
+  const repId = useRef('');
+  const me = useRef(Symbol('iris'));
+  const take = () => { if (holder && holder !== me.current) return false; holder = me.current; return true; };
   useEffect(() => {
-    void supabase.auth.getSession().then(({ data }) => setOwner(isTiyaOwnerEmail(data.session?.user?.email)));
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setOwner(isTiyaOwnerEmail(s?.user?.email)));
-    const call = () => setStep('enter'); // ROSE: "আইরিসকে ডাকো"
-    window.addEventListener('iris-call', call);
-    return () => { sub.subscription.unsubscribe(); window.removeEventListener('iris-call', call); };
+    const set = (email?: string | null) => { const o = isTiyaOwnerEmail(email); setOwner(o); setIrisAllowed(o); };
+    void supabase.auth.getSession().then(({ data }) => set(data.session?.user?.email));
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => set(s?.user?.email));
+    return () => sub.subscription.unsubscribe();
   }, []);
-  useEffect(() => { if (owner) preloadLaugh(); }, [owner]);
+  useEffect(() => {
+    if (!owner) return;
+    preloadLaugh();
+    // the latest report, so IRIS can greet with it and talk about it in the chat
+    void supabase.from('iris_reports').select('id,summary,site,news,ideas').order('created_at', { ascending: false }).limit(1).maybeSingle().then(({ data }) => {
+      const r = data as Rep | null;
+      if (!r) return;
+      repId.current = r.id;
+      setIrisReport([r.summary, 'SITE: ' + r.site.map((x) => x.text).join('; '), 'NEWS: ' + r.news.map((x) => `${x.title} — ${x.bn}`).join('; '), 'IDEAS: ' + r.ideas.map((x) => `(${x.lane}) ${x.text}`).join('; ')].join('\n'));
+    });
+    const call = () => { if (!take()) return; irisAudio(); setStep((s) => (s === '' ? 'enter' : s)); };
+    window.addEventListener('iris-call', call);
+    return () => window.removeEventListener('iris-call', call);
+  }, [owner]);
   if (!owner) return null;
+  const arrived = () => {
+    setStep(''); holder = null;
+    setTalkAgent('iris'); // the chat (and a live talk) now belongs to IRIS
+    if (repId.current) void speakReport(repId.current);
+  };
   return (
     <>
-      <button type="button" onClick={() => { irisAudio(); setStep('enter'); }} data-testid={pc ? 'pc-iris-btn' : 'home-iris-bar'} title="IRIS (only you)"
+      <button type="button" data-testid={pc ? 'pc-iris-btn' : 'home-iris-bar'} title="IRIS (only you)"
+        onClick={() => { if (!take()) return; irisAudio(); setStep(talkAgent() === 'iris' ? 'open' : 'enter'); }}
         className={pc
           ? 'flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-700 px-4 text-[12.5px] font-extrabold tracking-wide text-white shadow-[0_4px_16px_-6px_#8b5cf6]'
           : 'ml-1.5 flex h-7 items-center gap-1 rounded-full border border-violet-300/50 bg-[#140a28]/80 px-2.5 text-[10px] font-bold tracking-wider text-violet-200 backdrop-blur-sm active:scale-95'}>
         👁 <span className="flex flex-col items-start leading-none">IRIS<span className={pc ? 'mt-0.5 text-[9px] font-semibold tracking-normal' : 'mt-px text-[7.5px] font-semibold tracking-normal'}>আইরিস</span></span>
       </button>
-      {step === 'enter' && <IrisEntrance onDone={() => setStep('open')} />}
-      {step === 'open' && <IrisScreen onClose={() => setStep('')} />}
+      {step === 'enter' && <IrisEntrance onDone={arrived} />}
+      {step === 'open' && <IrisScreen onClose={() => { setStep(''); holder = null; }} />}
     </>
   );
 };

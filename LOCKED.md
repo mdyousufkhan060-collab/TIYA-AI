@@ -1333,3 +1333,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - Dec 15 2026 22:25 (owner): ROSE knows IRIS (src/utils/roseFiles/irisForRose.ts, owner prompt only) and calls him: navigate_app tab "iris" → home + window event iris-call (tiyaNavigation.ts). LOCKED.
 - Dec 15 2026 22:30 (owner PC test): his own words "আইরিসকে ডাকো" call IRIS directly (src/hooks/useIrisCall.ts, 1 line in App.tsx). LOCKED.
 - Dec 15 2026 22:40 (owner): IRIS voice — iris-voice function (owner only; laugh voice Algenib, speech voice Algieba; clips kept in private bucket 'iris'), src/components/iris/irisVoice.ts; entrance plays the laugh, IRIS page reads the summary (🔊 / ■ in the header). LOCKED.
+- Dec 15 2026 22:55 (owner): IRIS takes the chat after his entrance (logo, voice Algieba, persona src/lib/agentBrains/iris.ts, owner only via setIrisAllowed); "চলে যাও / রোজকে ডাকো" → ROSE back; laugh first, then IRIS speaks; 2nd tap while IRIS talks = report page. LOCKED.

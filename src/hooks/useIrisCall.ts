@@ -16,7 +16,7 @@ export function useIrisCall(messages: Msg[], isOwner: boolean, openedAt: number)
     const last = [...messages].reverse().find((m) => m.role === 'user');
     if (!last || done.current === last.id || last.timestamp < openedAt) return;
     const t = String(last.text || '').normalize('NFC');
-    if (NAME.test(t) && CALL.test(t)) {
+    if (NAME.test(t) && CALL.test(t) && !/(রোজ|\brose\b|চলে যাও|বিদায়)/i.test(t)) { // "আইরিস চলে যাও, রোজকে ডাকো" is ROSE's call
       done.current = last.id;
       window.dispatchEvent(new Event('iris-call'));
     }

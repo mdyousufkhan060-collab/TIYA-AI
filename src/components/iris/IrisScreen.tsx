@@ -38,7 +38,7 @@ export const IrisScreen: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const [talking, setTalking] = useState(false);
   const spoken = React.useRef('');
   const say = useCallback((id: string) => { setTalking(true); void speakReport(id, () => setTalking(false)).then((ok) => { if (!ok) setTalking(false); }); }, []);
-  useEffect(() => { if (rep?.id && spoken.current !== rep.id) { spoken.current = rep.id; say(rep.id); } }, [rep?.id, say]);
+  void spoken; // Dec 15 2026 22:50: IRIS greets on arrival (IrisButton); here only 🔊 plays it again
   useEffect(() => () => stopIris(), []);
 
   // phone back button closes IRIS and returns to the same page

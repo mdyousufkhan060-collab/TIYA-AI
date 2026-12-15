@@ -9,6 +9,8 @@ import { supabase } from '../../lib/supabase';
 let ctx: AudioContext | null = null;
 const clips = new Map<string, Promise<AudioBuffer | null>>();
 let current: AudioBufferSourceNode | null = null;
+/** resolves when the laugh has finished (so IRIS speaks only after it) */
+let laughDone: Promise<void> = Promise.resolve();
 
 export function irisAudio(): AudioContext | null {
   try {
@@ -42,7 +44,11 @@ export const preloadLaugh = () => void load('laugh');
 export function stopIris() { try { current?.stop(); } catch { /* */ } current = null; }
 
 /** the monster laugh: slower, louder, with a dark echo */
-export async function playLaugh(): Promise<void> {
+export function playLaugh(): Promise<void> {
+  laughDone = playLaughNow();
+  return laughDone;
+}
+async function playLaughNow(): Promise<void> {
   const buf = await load('laugh');
   const ac = irisAudio();
   if (!buf || !ac) return;
@@ -56,11 +62,12 @@ export async function playLaugh(): Promise<void> {
   const t = ac.currentTime; // at most ~7 s, then fade out
   g.gain.setValueAtTime(1.25, t + 5.8); g.gain.linearRampToValueAtTime(0.0001, t + 7);
   src.start(); src.stop(t + 7.2);
+  await new Promise<void>((r) => { src.onended = () => r(); window.setTimeout(r, 7600); });
 }
 
 /** IRIS speaks the report's summary; returns false if there is no voice now */
 export async function speakReport(id: string, onEnd?: () => void): Promise<boolean> {
-  const buf = await load('speak', id);
+  const [buf] = await Promise.all([load('speak', id), Promise.race([laughDone, new Promise((r) => window.setTimeout(r, 9000))])]); // never over the laugh
   const ac = irisAudio();
   if (!buf || !ac) return false;
   stopIris();

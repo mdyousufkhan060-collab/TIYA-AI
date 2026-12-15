@@ -9,6 +9,7 @@ import { ZAYAN_BRAIN } from './agentBrains/zayan';
 import { NAIRA_BRAIN } from './agentBrains/naira';
 import { ROSE_BRAIN } from './agentBrains/rose';
 import { WORK_METHOD } from './agentBrains/method';
+import { irisAllowed, irisPersona, irisTop } from './agentBrains/iris';
 
 /** 🔒 Dec 10 2026 17:09: each one's own way of thinking (agentBrains/, one file each) */
 export const BRAINS: Record<string, string> = { rose: ROSE_BRAIN, mira: MIRA_BRAIN, arin: ARIN_BRAIN, zayan: ZAYAN_BRAIN, naira: NAIRA_BRAIN };
@@ -60,6 +61,7 @@ export function agentCall(message: string): string | null {
 /** the chat speaks AS the called agent (added to the system prompt while she is here) */
 export function agentPersona(): string {
   const id = talkAgent();
+  if (id === 'iris') return irisAllowed() ? irisPersona() : `\n\n${ROSE_BRAIN}\n${WORK_METHOD}`; // Dec 15 2026: owner only
   const a = id ? AGENTS.find((x) => x.id === id) : null;
   if (!a || a.id === 'rose') return `\n\n${ROSE_BRAIN}\n${WORK_METHOD}`;
   return `\n\nNOW SPEAKING: you are ${a.name} (${a.nameBn}), a member of ROSE's team — ${a.role}. ${a.skills} The owner called you to talk directly. Answer as ${a.name} in first person, in Bangla, short and warm, about your own work; for anything outside your work, say ROSE or the right teammate will do it. Never claim you did work you did not do.
@@ -74,13 +76,14 @@ WHO HE IS TALKING TO (🔒 Dec 11 2026, owner's phone test): if he calls or addr
 /** 🔒 Dec 10 2026 16:52 (owner: MIRA said "আমি রোজ"): the one who talks says her own name — this goes FIRST in her prompt */
 export function agentTop(): string {
   const id = talkAgent();
+  if (id === 'iris') return irisAllowed() ? irisTop() : '';
   const a = id ? AGENTS.find((x) => x.id === id) : null;
   if (!a || a.id === 'rose') return '';
   return `IDENTITY (highest priority, for this whole talk): you are ${a.name} (${a.nameBn}) — ${a.role} — NOT ROSE. Everything below written for "ROSE" is about your team leader; take her rules and knowledge, but your name is ${a.nameBn}.\n\n`;
 }
 
 /** 🔒 Dec 10 2026 (owner: "প্রত্যেকের কন্ঠ আলাদা আলাদা হবে"): each agent's own Gemini voice; ROSE keeps his chosen voice */
-export const AGENT_VOICE: Record<string, string> = { mira: 'Aoede', arin: 'Charon', zayan: 'Puck', naira: 'Kore' };
+export const AGENT_VOICE: Record<string, string> = { mira: 'Aoede', arin: 'Charon', zayan: 'Puck', naira: 'Kore', iris: 'Algieba' }; // iris: Dec 15 2026, owner only
 export const voiceNow = (fallback: string) => { const id = talkAgent(); return (id && AGENT_VOICE[id]) || fallback; };
 
 /** 🔒 Dec 10 2026 16:13 (owner: "মিরাকে ডাকো" → ROSE asked "কী করাতে হবে?" — no question): what ROSE says */
@@ -111,7 +114,7 @@ export function buildSwitchSpeakerTool(): Record<string, unknown> {
       'Change WHO is talking with him now. The team: ROSE (leader), MIRA (writer, replies, stories), ARIN (orders, delivery, ads), ZAYAN (video, reels, social), NAIRA (checker, reports). Call it whenever he wants to talk with another member or have one come / be called / be brought / be sent, in ANY wording or language, also indirect ("এই রোজ", "তুমি রোজকে ডাকবে?", "জায়ান কোথায়, ওকে আনো", "মিরার সাথে কথা বলব", "ফিরে আসো রোজ"). Only the name said as a call ("মিরা", "ও আরিন", "নাইরা?") also means bring that one (owner, Dec 13 2026). Understand the meaning; do not wait for fixed words. Do NOT call it when a name is only mentioned in passing (a job for someone, a question about someone). Call it at once, then say only the one short hand-over line the result gives.',
     parameters: {
       type: 'OBJECT',
-      properties: { who: { type: 'STRING', enum: ['rose', 'mira', 'arin', 'zayan', 'naira'], description: 'who should talk with him now' } },
+      properties: { who: { type: 'STRING', enum: ['rose', 'mira', 'arin', 'zayan', 'naira', ...(irisAllowed() ? ['iris'] : [])], description: 'who should talk with him now' + (irisAllowed() ? ' (iris = IRIS, the owner\'s hidden watcher)' : '') } },
       required: ['who'],
     },
   };
@@ -119,6 +122,11 @@ export function buildSwitchSpeakerTool(): Record<string, unknown> {
 
 export function runSwitchSpeaker(args: any): Record<string, unknown> {
   const who = String(args?.who || '').toLowerCase();
+  if (who === 'iris' && irisAllowed()) { // Dec 15 2026: IRIS comes with his entrance (IrisButton)
+    if (talkAgent() === 'iris') return { ok: true, instruction: 'IRIS is already talking with him. Answer as IRIS.' };
+    window.dispatchEvent(new Event('iris-call'));
+    return { ok: true, instruction: 'Done: IRIS is coming on his screen. Say ONLY one short line like "আইরিসকে ডাকছি… সাবধান!" and nothing else.' };
+  }
   const a = AGENTS.find((x) => x.id === who);
   if (!a) return { ok: false, instruction: 'Unknown team member. Ask him in one short line whom he wants.' };
   const cur = talkAgent() || 'rose';

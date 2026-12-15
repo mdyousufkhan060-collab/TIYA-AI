@@ -55,6 +55,7 @@ import { supabase } from '../../lib/supabase';
 import { loadProfilesByEmail, loadProfilesById } from '../admin/UserAvatar';
 import { AgentOffice } from './AgentOffice'
 import { talkAgent } from '../../lib/agentTalk';
+import { IRIS_INFO } from '../../lib/agentBrains/iris';
 import { AGENTS, AgentTask, agentById } from '../../lib/agents';
 import { ChatMessage, VoiceState } from '../../types/tiya';
 import { TeamLive } from '../team/TeamLive';
@@ -787,7 +788,7 @@ export const DesktopRosePanel: React.FC<{
   // 🔒 Dec 10 2026 (owner): while an agent is called, the chat header shows HER (agentTalk.ts)
   const [talkId, setTalkId] = useState<string | null>(() => talkAgent());
   useEffect(() => { const on = (e: Event) => setTalkId(((e as CustomEvent).detail?.id as string | null) || null); window.addEventListener('rose-agent-stage', on); return () => window.removeEventListener('rose-agent-stage', on); }, []);
-  const talkA = talkId ? AGENTS.find((x) => x.id === talkId && x.id !== 'rose') : undefined;
+  const talkA = talkId === 'iris' ? (IRIS_INFO as unknown as typeof AGENTS[number]) : talkId ? AGENTS.find((x) => x.id === talkId && x.id !== 'rose') : undefined; // iris: Dec 15 2026, owner only
   const [reportOpen, setReportOpen] = useState(false);
   const [text, setText] = useState('');
   const listRef = useRef<HTMLDivElement | null>(null);
@@ -856,7 +857,7 @@ export const DesktopRosePanel: React.FC<{
               {m.role === 'user' ? (
                 <MiniFace src={userAvatar} name={userName} />
               ) : (
-                (() => { const ag = m.agent && m.agent !== 'rose' ? AGENTS.find((x) => x.id === m.agent) : null; return ag ? <MiniFace src={ag.photo} name={ag.name} /> : <MiniFace src="/agents/rose.png?v=4" name="ROSE" rose />; })()
+                (() => { const ag = (m.agent as string) === 'iris' ? IRIS_INFO : m.agent && m.agent !== 'rose' ? AGENTS.find((x) => x.id === m.agent) : null; return ag ? <MiniFace src={ag.photo} name={ag.name} /> : <MiniFace src="/agents/rose.png?v=4" name="ROSE" rose />; })()
               )}
               <div className="max-w-[82%]">
                 <p
