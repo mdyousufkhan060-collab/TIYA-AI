@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { User } from '@supabase/supabase-js';
-import { KeyRound, Loader2, Lock } from 'lucide-react';
+import { Eye, EyeOff, KeyRound, Loader2, Lock } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { UserProfile } from '../../types/tiya';
 import { SettingsShell } from './SettingsShell';
@@ -24,6 +24,8 @@ export const MyAccountPage: React.FC<MyAccountPageProps> = ({
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [pwLoading, setPwLoading] = useState(false);
+  const [showPw1, setShowPw1] = useState(false); // owner Dec 15 2026: eye icon to see the password
+  const [showPw2, setShowPw2] = useState(false);
   const [pwStatus, setPwStatus] = useState<{ ok: boolean; text: string } | null>(null);
 
 
@@ -120,24 +122,30 @@ export const MyAccountPage: React.FC<MyAccountPageProps> = ({
           <label className="flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 dark:border-white/10 dark:bg-[#090B10]">
             <Lock className="h-4 w-4 shrink-0 text-slate-400" />
             <input
-              type="password"
+              type={showPw1 ? 'text' : 'password'}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)"
               autoComplete="new-password"
               className="h-full min-w-0 flex-1 bg-transparent text-[13px] text-slate-900 focus:outline-none dark:text-white"
             />
+            <button type="button" onClick={() => setShowPw1((v) => !v)} aria-label={showPw1 ? 'Hide password' : 'Show password'} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+              {showPw1 ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
           </label>
           <label className="flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 dark:border-white/10 dark:bg-[#090B10]">
             <Lock className="h-4 w-4 shrink-0 text-slate-400" />
             <input
-              type="password"
+              type={showPw2 ? 'text' : 'password'}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="আবার লিখুন"
               autoComplete="new-password"
               className="h-full min-w-0 flex-1 bg-transparent text-[13px] text-slate-900 focus:outline-none dark:text-white"
             />
+            <button type="button" onClick={() => setShowPw2((v) => !v)} aria-label={showPw2 ? 'Hide password' : 'Show password'} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+              {showPw2 ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
           </label>
           {pwStatus && (
             <p className={`text-[12px] ${pwStatus.ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>{pwStatus.text}</p>
