@@ -1331,3 +1331,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - Dec 15 2026 22:05 (owner OK): IRIS — owner-only 👁 IRIS button beside ADMIN (phone + PC), entrance, report page, iris-daily 3x/day, owner-only tables. Files: src/components/iris/*, supabase/functions/iris-daily. LOCKED.
 - Dec 15 2026 22:15 (owner: "আরো ভয়ংকর"): IRIS entrance v2 = public/iris/entrance.html (full-screen canvas, ~7 s), opened by IrisEntrance.tsx. LOCKED.
 - Dec 15 2026 22:25 (owner): ROSE knows IRIS (src/utils/roseFiles/irisForRose.ts, owner prompt only) and calls him: navigate_app tab "iris" → home + window event iris-call (tiyaNavigation.ts). LOCKED.
+- Dec 15 2026 22:30 (owner PC test): his own words "আইরিসকে ডাকো" call IRIS directly (src/hooks/useIrisCall.ts, 1 line in App.tsx). LOCKED.

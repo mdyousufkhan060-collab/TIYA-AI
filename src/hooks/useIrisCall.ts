@@ -1,0 +1,24 @@
+/**
+ * 🔒 Dec 15 2026 (owner's PC test: ROSE said "আইরিসকে ডাকছি" but IRIS did not come): his own words call IRIS
+ * directly, voice or chat — "আইরিসকে ডাকো / আনো / খোলো / আইরিস কোথায় / আইরিস এসো". Owner only; new messages only.
+ * Own file; App.tsx calls useIrisCall(messages, isOwner, openedAt). IrisButton listens for 'iris-call'.
+ */
+import { useEffect, useRef } from 'react';
+
+type Msg = { id: string; role: string; text: string; timestamp: number };
+const NAME = /(আইরিস|আইরিশ|আইরীস|ইরিস|\biris\b)/i;
+const CALL = /(ডাক|আন|খোল|খুল|কই|কোথায়|এসো|আসো|দেখাও|open|call|come)/i;
+
+export function useIrisCall(messages: Msg[], isOwner: boolean, openedAt: number): void {
+  const done = useRef('');
+  useEffect(() => {
+    if (!isOwner) return;
+    const last = [...messages].reverse().find((m) => m.role === 'user');
+    if (!last || done.current === last.id || last.timestamp < openedAt) return;
+    const t = String(last.text || '').normalize('NFC');
+    if (NAME.test(t) && CALL.test(t)) {
+      done.current = last.id;
+      window.dispatchEvent(new Event('iris-call'));
+    }
+  }, [messages, isOwner, openedAt]);
+}
