@@ -65,7 +65,7 @@ export const IrisScreen: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     <div className="fixed inset-0 z-[250] flex flex-col bg-[#07050d] text-[#ece8f7]" data-testid="iris-screen">
       <header className="flex shrink-0 items-center gap-3 border-b border-[#2a2440] px-4 pt-[env(safe-area-inset-top)] [min-height:calc(3.5rem+env(safe-area-inset-top))]">
         <button type="button" onClick={goBack} aria-label="Back" className="text-2xl text-[#a78bfa]">‹</button>
-        <b className="tracking-[0.2em] text-[#a78bfa]">IRIS</b>
+        <span className="flex flex-col leading-none"><b className="tracking-[0.2em] text-[#a78bfa]">IRIS</b><span className="mt-0.5 text-[10px] text-[#b9aee0]">আইরিস</span></span>
         <span className="ml-auto rounded-lg border border-[#4b3a85] px-2 py-0.5 text-[11px] text-[#b9aee0]">{rep ? when(rep.created_at) : '—'}</span>
       </header>
       <div className="mx-auto w-full max-w-2xl flex-1 overflow-y-auto pb-8 pt-3">

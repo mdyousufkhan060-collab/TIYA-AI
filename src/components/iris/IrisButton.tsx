@@ -27,7 +27,7 @@ export const IrisButton: React.FC<{ pc?: boolean }> = ({ pc }) => {
         className={pc
           ? 'flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-700 px-4 text-[12.5px] font-extrabold tracking-wide text-white shadow-[0_4px_16px_-6px_#8b5cf6]'
           : 'ml-1.5 flex h-7 items-center gap-1 rounded-full border border-violet-300/50 bg-[#140a28]/80 px-2.5 text-[10px] font-bold tracking-wider text-violet-200 backdrop-blur-sm active:scale-95'}>
-        👁 IRIS
+        👁 <span className="flex flex-col items-start leading-none">IRIS<span className={pc ? 'mt-0.5 text-[9px] font-semibold tracking-normal' : 'mt-px text-[7.5px] font-semibold tracking-normal'}>আইরিস</span></span>
       </button>
       {step === 'enter' && <IrisEntrance onDone={() => setStep('open')} />}
       {step === 'open' && <IrisScreen onClose={() => setStep('')} />}

@@ -108,6 +108,7 @@ export const IrisEntrance: React.FC<{ onDone: () => void }> = ({ onDone }) => {
       )}
       <div className="absolute inset-x-0 bottom-[14%] text-center" style={{ opacity: name, transform: `scale(${1.3 - name * 0.3})` }}>
         <p className="pl-[0.45em] text-6xl font-black tracking-[0.45em] text-white [text-shadow:0_0_30px_#b21dff,0_0_70px_#ff1f5a,5px_0_#ff1f5aaa,-5px_0_#00e5ffaa] sm:text-8xl">IRIS</p>
+        <p className="-mt-1 text-xl font-bold tracking-[0.3em] text-[#f5d0fe] [text-shadow:0_0_14px_#b21dff] sm:text-2xl">আইরিস</p>
         <p className="mt-3 font-mono text-[11px] font-bold tracking-[0.22em] text-[#ff6b9a] sm:text-sm">I SEE THE WHOLE WORLD · I REPORT ONLY TO YOU</p>
       </div>
       <p className="absolute bottom-3 right-4 text-[10px] text-white/30">tap to skip</p>
