@@ -169,7 +169,7 @@ export const PremiumPage: React.FC<PremiumPageProps> = ({ profile, isAdmin = fal
         {/* LOCKED (owner, Dec 2 2026 11:50 AM, approved demo): MY PLAN = the Gmail card + 3 plan bars (ROSE PREMIUM · YEARLY,
             WEBSITE, AI CREDITS), chosen and paid with bKash right under each bar (MyPlans.tsx). The old BUY PREMIUM list is inside AI CREDITS. */}
         <AccountCard admin={isAdmin} />
-        <MyPlans isAdmin={isAdmin} profile={profile as never} onChanged={() => onRefreshProfile?.()} />
+        <MyPlans isAdmin={isAdmin} profile={profile as never} onChanged={() => onRefreshProfile?.()} showBiz={isAdmin || (profile as { account_mode?: string | null } | null)?.account_mode === 'business'} />
         <p className="rounded-[4px] border border-white/[0.08] bg-[#11151E] px-3 py-2 text-[10.5px] leading-relaxed text-slate-300">
           <b className="text-amber-300">How credits work:</b> 1 typed reply = 1 text credit, 1 voice reply = 1 voice credit. If text runs out you can still talk by voice, and if voice runs out you can still type.
         </p>

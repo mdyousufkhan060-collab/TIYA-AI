@@ -215,7 +215,8 @@ export function resolveEffectivePersona(
   affection: AffectionLevel;
   isMinor: boolean;
 } {
-  const isMinor = typeof userAge === 'number' && userAge < 18;
+  // 🔒 Dec 15 2026 (owner): adult-only modes need a KNOWN age of 18+ — an unknown age is treated like under 18
+  const isMinor = typeof userAge !== 'number' || userAge < 18;
   const requestedPersonality = settings.personality || 'Friendly';
   const personality: Personality =
     isMinor && ADULT_ONLY_PERSONALITIES.includes(requestedPersonality)

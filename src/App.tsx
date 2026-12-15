@@ -3668,7 +3668,7 @@ export default function App() {
               <VoiceLanguagePage
                 settings={settings}
                 premiumOn={premium.voice}
-                isMinorUser={typeof userAge === 'number' && userAge < 18}
+                isMinorUser={!(typeof userAge === 'number' && userAge >= 18)} /* 🔒 Dec 15 2026: unknown age = GF Mode / Companion locked */
                 subpage={settingsSubpage}
                 onSelectSubpage={handleSelectSettingsSubpage}
                 onUpdateSettings={updateSettings}

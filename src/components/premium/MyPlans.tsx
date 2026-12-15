@@ -148,7 +148,7 @@ export const WebsitePlanBox: React.FC<{ web: Access; bkash: string; totals: Reco
 };
 
 
-export const MyPlans: React.FC<{ email?: string | null; isAdmin?: boolean; profile: { paid_until?: string | null; premium_voice_left?: number | null; premium_text_left?: number | null; premium_tokens?: number | null } | null; onChanged?: () => void }> = ({ isAdmin = false, profile, onChanged }) => {
+export const MyPlans: React.FC<{ email?: string | null; isAdmin?: boolean; profile: { paid_until?: string | null; premium_voice_left?: number | null; premium_text_left?: number | null; premium_tokens?: number | null } | null; onChanged?: () => void; showBiz?: boolean }> = ({ isAdmin = false, profile, onChanged, showBiz = true }) => {
   const [web, setWeb] = useState<Access>(null);
   const [year, setYear] = useState<{ active?: boolean; status?: string; ends_at?: string; days_left?: number } | null>(null);
   const [bkash, setBkash] = useState('');
@@ -195,21 +195,23 @@ export const MyPlans: React.FC<{ email?: string | null; isAdmin?: boolean; profi
 
   return (
     <div className="space-y-2" data-testid="my-plans">
+      {/* 🔒 Dec 15 2026 (owner OK, mockup rose_my_plan_by_mode_mockup): Personal / Student see only ROSE TOKENS (+ WEBSITE
+          if they already own one, to renew); Business and admin see all three */}
       {/* 1 · ROSE PREMIUM · YEARLY */}
-      <Bar icon={<Crown className="h-6 w-6" />} color="#db2777" testId="myplan-rose" title="ROSE PREMIUM · YEARLY"
+      {showBiz && <Bar icon={<Crown className="h-6 w-6" />} color="#db2777" testId="myplan-rose" title="ROSE PREMIUM · YEARLY"
         chip={isAdmin ? 'ADMIN' : year?.active ? `${year.status === 'gift' ? 'FREE GIFT' : year.status === 'trial' ? 'FREE TRIAL' : 'PREMIUM'} · ${year.days_left ?? daysLeft(year.ends_at)} DAYS LEFT` : 'FREE PLAN'}
         chipOn={isAdmin || Boolean(year?.active)}
         info={year?.active ? `ends ${day(year.ends_at)}` : 'business features in ROSE'}>
         <YearlyPremiumCard />
-      </Bar>
+      </Bar>}
 
       {/* 2 · WEBSITE */}
-      <Bar icon={<Globe className="h-6 w-6" />} color="#2563eb" testId="myplan-website" title="WEBSITE"
+      {(showBiz || web) && <Bar icon={<Globe className="h-6 w-6" />} color="#2563eb" testId="myplan-website" title="WEBSITE"
         chip={!web ? 'NO WEBSITE' : isLife(web.ends_at) ? 'LIFETIME' : !live(web.ends_at) ? 'ENDED' : /trial/i.test(web.plan) ? `FREE TRIAL · ${daysLeft(web.ends_at)} DAYS LEFT` : `${web.months} MONTHS · ${daysLeft(web.ends_at)} DAYS LEFT`}
         chipOn={Boolean(web && live(web.ends_at))}
         info={web ? `${(STORE_PLANS[web.plan as StorePlanId]?.label || web.plan).toUpperCase()} · ends ${isLife(web.ends_at) ? 'never' : day(web.ends_at)}` : 'your own online shop with ROSE'}>
         <WebsitePlanBox web={web} bkash={bkash} totals={totals} lifePrice={lifePrice} onPaid={() => { void load(); onChanged?.(); }} />
-      </Bar>
+      </Bar>}
 
       {/* 3 · ROSE TOKENS (Dec 4 2026 12:11, owner OK) */}
       <Bar icon={<Sparkles className="h-6 w-6" />} color="#7c3aed" testId="myplan-credits" title="ROSE TOKENS"
