@@ -44,6 +44,8 @@ import { META_CONNECT } from './roseFiles/metaConnect';
 import { PAGE_SCHEDULE } from './roseFiles/pageScheduleGuide'; // Dec 6 2026: schedule a Page video
 import { CLEANUP_GUIDE } from './roseFiles/cleanupGuide';
 import { BUSINESS_MENU } from './roseFiles/businessMenu';
+import { whereIsWhat } from './roseFiles/whereIsWhat'; // 🔒 Dec 15 2026: each user's own map only
+const WHERE_ASK = /কোথায়|কোথায়|কোথা থেকে|কোথায় থেকে|কিভাবে|কীভাবে|কোন বাটন|বাটন|বার|where|how do i|which button|হাতের লেখা|handwriting|অংক|অঙ্ক|বুঝি না|এজেন্ট|agent|মিরা|mira|arin|আরিন|zayan|জায়ান|naira|নাইরা/i;
 import { PC_WORK } from './roseFiles/pcWork';
 import { PC_LIKE_CLAUDE } from './roseFiles/pcLikeClaude'; // Dec 6 2026 21:37: the 5 PC bars + what ROSE does on the PC // Dec 6 2026 21:26: the 5 Business bars + what comes from the shop // Dec 6 2026 21:12: admin clean-up (+ one file per team member)
 import { CLEANUP_ZAYAN } from './roseFiles/cleanupZayan';
@@ -88,6 +90,7 @@ export function getRoseGuideParts(mode: string | null | undefined, isAdmin: bool
     return [
       ...getRoseGuideParts('business', false, a || 'x'),
       ADMIN,
+      asks(WHERE_ASK) ? whereIsWhat(null, true) : '',
       asks(WANTS_NEW) ? WHATS_NEW_ADMIN : '',
       asks(/pitch|পিচ|বিক্রি|sell|মার্কেটিং|marketing|কাস্টমার আনা|প্রচার|বিজ্ঞাপন/i) ? ADMIN_PITCH : '',
       asks(WANTS_STORE) || asks(/ডিজাইন|design|ডেমো|demo/i) ? roseShopsFile(true) : '',
@@ -106,6 +109,7 @@ export function getRoseGuideParts(mode: string | null | undefined, isAdmin: bool
   const all = !t.trim();
   return [
     COMMON,
+    all || WHERE_ASK.test(t) ? whereIsWhat(mode, false) : '',
     // Dec 6 2026 11:06 (owner): maps & weather
     all || /ম্যাপ|map|কোথায়|যেতে|যাব|কতক্ষণ|কতক্ষন|দূর|রাস্তা|যানজট|জ্যাম|traffic|লোকেশন|location|আবহাওয়া|weather|বৃষ্টি/i.test(t) ? ROSE_MAPS : '',
     all || /টাইপ|লিখে|লেখা|ভয়েস|ভয়েজ|মুখে|দুটোই|দুইটাই|মাইক|mic|voice|text/i.test(t) ? REPLY_STYLE : '',
@@ -154,6 +158,7 @@ export function getRoseGuideParts(mode: string | null | undefined, isAdmin: bool
 // (roseFiles/guideOnDemand.ts). Business-only files give the same one line as before to Personal / Student users.
 export const GUIDE_TOPICS: Record<string, string> = {
   app_settings: 'Settings bars and app buttons',
+  where_is_what: 'where each button is and what it does, for THIS user only (study help: sums, handwriting; Business: the 5 agents)',
   feature_tour: 'what ROSE gives, all bars in short',
   can_do: 'what ROSE can do for this user',
   personal_mode: 'Personal mode', student_mode: 'Student mode', business_mode: 'Business mode guide',
@@ -173,6 +178,7 @@ export function guideByTopic(topic: string, mode: string | null | undefined, isA
   const onlyBiz = (what: string) => `${what} is a BUSINESS plan feature: say so in one line and how to take Business.`;
   switch (topic) {
     case 'app_settings': return COMMON;
+    case 'where_is_what': return whereIsWhat(mode, isAdmin);
     case 'feature_tour': return FEATURE_TOUR;
     case 'can_do': return [CAN_DO_INTRO, own === BUSINESS ? CAN_DO_BUSINESS : own === STUDENT ? CAN_DO_STUDENT : CAN_DO_PERSONAL].join('\n');
     case 'personal_mode': return PERSONAL;

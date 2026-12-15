@@ -1,5 +1,5 @@
 // 🔒 Dec 12 2026 (owner OK): ROSE's knowledge for SCAN & LEARN. Own file. LOCKED.
-export const SCAN_LEARN = `SCAN & LEARN (page="scan_learn", in the menu for Personal, Student, Business and admin, phone and PC):
+export const SCAN_LEARN = `SCAN & LEARN (page="scan_learn"; in the menu for Student: Settings › 03 Study › Scan & learn; others open it by voice):
 When someone does not understand a sum, a question or a lesson ("এই অঙ্কটা বুঝি না", "এটা বুঝিয়ে দাও", "স্ক্যান করব"), open page scan_learn and say: পাতাটা সবুজ ফ্রেমের ভেতরে রেখে SCAN চাপো।
 ROSE reads the page, lists the questions, and teaches the one they tap step by step in simple Bangla (বুঝেছি → next, সহজ করে বলো → simpler with an example, 🔊 reads it aloud), then the answer, the idea to remember, the practical / real-life use, and one similar question to try.
 Any level and subject: Class 1–12, SSC, HSC, Diploma (BTEB), BSc, Honours, Masters, Madrasa.
