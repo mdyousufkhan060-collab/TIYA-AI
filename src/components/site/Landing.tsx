@@ -25,6 +25,7 @@ import { supabase } from '../../lib/supabase';
 import { useDevelopers } from './DevelopersPage';
 import { YouTubeCard, useTutorialVideos } from '../TutorialVideos';
 import { SiteReviews } from './SiteReviews';
+import { useFaqLd } from './homeFaqLd'; // Dec 15 2026: FAQ schema for AI answers
 import { RoseCommunity } from './RoseCommunity';
 import { GoogleChip } from './GoogleAccount';
 
@@ -71,6 +72,9 @@ const FAQ = [
   ['Which devices?', 'Any phone or computer browser. Windows app on the Microsoft Store, Android app (APK) from this site; Play Store coming.'],
   ['Is my data safe?', 'Your account uses Google sign-in; we never see your Gmail password. You can delete your account and all data any time from Settings.'],
   ['Can my shop use it?', 'Yes. Choose Business mode, add your products and prices, and ROSE answers customer questions and tracks orders.'],
+  // 🔒 Dec 15 2026 (owner: AI-answer SEO "1-2-3"): two more real answers; the same words are in index.html FAQPage schema — change both together
+  ['How much does a shop website cost?', 'From 1,500 Tk a month (Personal · Student) or 3,000 Tk a month (Business Premium), with a 15-day free trial. Longer plans cost less per month, and your shop uses your own domain.'],
+  ['How does it stop fake orders?', 'Before you ship, Order Shield checks the customer’s past courier deliveries and returns, so you can confirm or skip risky cash-on-delivery orders.'],
 ];
 
 interface Plan {
@@ -100,6 +104,7 @@ const LandingVideos: React.FC = () => {
 };
 
 export const Landing: React.FC = () => {
+  useFaqLd(FAQ);
   const [menu, setMenu] = useState(false);
   // Dec 9 2026: the ☰ list closes on a tap anywhere else (the tap itself still works)
   useEffect(() => {

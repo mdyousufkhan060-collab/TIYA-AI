@@ -1,0 +1,46 @@
+# MY ROSE BD
+
+> MY ROSE BD (myrosebd.com) is a Bangladeshi software company. It makes ROSE, a Bangla-first voice and chat AI assistant, and ready-made online shop websites for Bangladeshi sellers, with order management, courier booking and fake-order checks built in. Founded by MD YOUSUF KHAN; web developer MD IMTIAZ KHAN. Based in Kadamtali, Dhaka 1236, Bangladesh.
+
+Prices are in Bangladeshi Taka (Tk). Payment by bKash, Nagad or Rocket.
+
+## ROSE — Bangla AI assistant
+
+- Talks and chats in Bangla by default (English and other languages on request); works by understanding the request, not fixed keywords.
+- Three modes: Personal, Student and Business (Business is for adults 18+).
+- Free to start with the user's own free Google Gemini key. Optional ROSE tokens (one balance for voice and typing): Basic 2,500 tokens 359 Tk · Pro 6,000 tokens 839 Tk · Premium 12,000 tokens 1,679 Tk (1 month), top-ups from 119 Tk.
+- ROSE Business (shop work by a team of AI agents: MIRA writes customer replies, ARIN handles orders, courier and ads, ZAYAN video and social, NAIRA checks and reports): first month free, then 5,000 Tk a year.
+- ROSE never sends a message, post or comment, never spends money and never types passwords without the user's yes.
+- Apps: Android APK from https://www.myrosebd.com/android · Windows app on the Microsoft Store (ROSE - Bangla AI Assistant) · works in any phone or computer browser at https://www.myrosebd.com/app · Google Play version coming.
+
+## Shop websites for Bangladeshi sellers
+
+- 15-day free trial. Personal · Student plan: 1,500 Tk for 1 month, 4,200 Tk for 3 months, 7,800 Tk for 6 months, 11,250 Tk for 9 months, 14,400 Tk for 12 months.
+- Business Premium plan: 3,000 Tk for 1 month, up to 28,800 Tk for 12 months; only Business Premium can change the website design.
+- Lifetime website: 44,999 Tk once (includes the first year of domain and hosting and 1 year of ROSE); after that 7,999 Tk a year for domain and hosting; ROSE optional at 5,000 Tk a year.
+- Each shop uses its own domain. Every product gets its own search-friendly page with price, delivery charge and return rule.
+- Built in: order management, invoices, courier booking, a fake-order check from the customer's courier history (Order Shield), customer messages in one inbox, sales and profit reports.
+
+## Main pages
+
+- [Home](https://www.myrosebd.com/)
+- [Pricing](https://www.myrosebd.com/pricing)
+- [E-commerce website in Bangladesh](https://www.myrosebd.com/ecommerce-website-bangladesh)
+- [Order management](https://www.myrosebd.com/order-management)
+- [Courier management](https://www.myrosebd.com/courier-management)
+- [Courier fraud check](https://www.myrosebd.com/courier-fraud-check)
+- [Free invoice generator](https://www.myrosebd.com/invoice-generator)
+- [E-commerce admin panel](https://www.myrosebd.com/ecommerce-admin-panel)
+- [Shops built on MY ROSE BD](https://www.myrosebd.com/mall)
+- [Blog (Bangla guides for online sellers)](https://www.myrosebd.com/blog)
+- [Developers](https://www.myrosebd.com/developers)
+
+## Policies
+
+- [Terms](https://www.myrosebd.com/terms.html) · [Privacy](https://www.myrosebd.com/privacy.html) · [Refund](https://www.myrosebd.com/refund.html) · [Delete account](https://www.myrosebd.com/delete-account.html)
+
+## Contact
+
+- Email: info@myrosebd.com
+- Phone and WhatsApp: +8801719188777 (9 AM–7 PM, Saturday–Thursday)
+- Facebook: https://www.facebook.com/myrosebd.official · YouTube: https://www.youtube.com/@myrosebd · TikTok: https://www.tiktok.com/@myrosebd
