@@ -19,6 +19,7 @@ mod transfer;
 mod findfile;
 mod pyhelper;
 mod cursor; // Dec 13 2026: ROSE's pink mouse (1.8.5)
+mod loadguard; // Dec 15 2026: reload by itself if the window stays black (1.8.6)
 
 fn data_dir(app: &AppHandle) -> PathBuf {
     let d = app.path().app_local_data_dir().unwrap_or_else(|_| std::env::temp_dir().join("ROSE"));
@@ -243,7 +244,10 @@ fn main() {
                 .min_inner_size(900.0, 600.0)
                 .center()
                 .initialization_script(LINKS_JS)
+                .initialization_script(loadguard::EMPTY_JS)
+                .on_page_load(loadguard::on_load)
                 .build()?;
+            loadguard::start(&h);
             // the ROSE bubble window: hidden until a waz / song / video plays (bubble_show)
             let (bw, bh) = (230.0, 300.0);
             let mut bx = 0.0;

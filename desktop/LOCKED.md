@@ -9,3 +9,7 @@
 - tidy.py: py.tidy_downloads — plan first, moves only with YES, never deletes/overwrites, programs stay.
 - printer.py: py.print — documents only, YES only.
 - Tests: TidyPrintTests. CI py.health now also checks mss + OCR.
+
+## 🔒 Dec 15 2026 17:35 — ROSE 1.8.6: LOAD GUARD (owner: "হ্যাঁ ঠিক আছে এটা করে রাখো")
+- src-tauri/src/loadguard.rs: main window not loaded in 15 s → load myrosebd.com/app again (4 tries); page loaded but #root empty 12 s → reload (max 3 per session). Fixes the black window after a fresh Store install (F5 was needed).
+- main.rs: only `mod loadguard`, the init script, `.on_page_load`, `loadguard::start(&h)`. Not uploaded to Microsoft yet (batch with tonight's update).
