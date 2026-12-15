@@ -4,6 +4,7 @@
  * Own file; App.tsx calls useIrisCall(messages, isOwner, openedAt). IrisButton listens for 'iris-call'.
  */
 import { useEffect, useRef } from 'react';
+import { setTalkAgent, talkAgent } from '../lib/agentTalk';
 
 type Msg = { id: string; role: string; text: string; timestamp: number };
 const NAME = /(আইরিস|আইরিশ|আইরীস|ইরিস|\biris\b)/i;
@@ -16,6 +17,12 @@ export function useIrisCall(messages: Msg[], isOwner: boolean, openedAt: number)
     const last = [...messages].reverse().find((m) => m.role === 'user');
     if (!last || done.current === last.id || last.timestamp < openedAt) return;
     const t = String(last.text || '').normalize('NFC');
+    // Dec 15 2026 22:58 (owner test): while IRIS talks, "চলে যাও / রোজকে ডেকে দাও / রোজ আসো" → ROSE comes back
+    if (talkAgent() === 'iris' && (/(চলে যাও|বিদায়|\bbye\b)/i.test(t) || /(রোজ|\brose\b)[^।?!]{0,12}(ডাক|ডেকে|আসো|এসো|ফিরে|পাঠাও|দাও)/i.test(t))) {
+      done.current = last.id;
+      window.setTimeout(() => setTalkAgent('rose'), 1200);
+      return;
+    }
     if (NAME.test(t) && CALL.test(t) && !/(রোজ|\brose\b|চলে যাও|বিদায়)/i.test(t)) { // "আইরিস চলে যাও, রোজকে ডাকো" is ROSE's call
       done.current = last.id;
       window.dispatchEvent(new Event('iris-call'));
