@@ -3641,6 +3641,7 @@ export default function App() {
                 subpage={settingsSubpage}
                 onSelectSubpage={handleSelectSettingsSubpage}
                 onOpenConnections={() => handleOpenSettingsPage('connections')}
+                onOpenHowTo={isAdmin || profile?.account_mode === 'business' ? undefined : () => handleOpenSettingsPage('how_to_setup')}
                 onBack={() => {
                   setSettingsPage('hub');
                   setSettingsSubpage(null);
@@ -3727,7 +3728,7 @@ export default function App() {
             )}
             {/* 🔒 Dec 12 2026 22:09 (owner OK): HOW TO SET UP — why-watch note + YouTube buttons (Admin › Tutorial videos) */}
             {activeTab === 'settings' && settingsPage === 'how_to_setup' && (
-              <SettingsShell title="HOW TO SET UP" onBack={() => { setSettingsPage('hub'); setSettingsSubpage(null); }}>
+              <SettingsShell title="HOW TO SET UP" onBack={() => { setSettingsPage(isAdmin || profile?.account_mode === 'business' ? 'hub' : 'about'); setSettingsSubpage(null); } /* 🔒 Dec 15 2026: back to GUIDE · SET UP */}>
                 <HowToSetupPage mode={profile?.account_mode || ''} />
               </SettingsShell>
             )}

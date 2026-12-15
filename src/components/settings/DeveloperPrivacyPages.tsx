@@ -438,10 +438,13 @@ export const PrivacyControlsPage: React.FC<PrivacyControlsPageProps> = ({
       <SettingsShell title="API KEY SECURITY" onBack={() => onSelectSubpage(null)}>
         <div className="space-y-2 rounded-2xl border border-slate-200 bg-white p-4 text-xs leading-relaxed text-slate-700 dark:border-white/[0.08] dark:bg-[#11151E] dark:text-slate-200">
           <p className="font-semibold text-teal-600 dark:text-teal-400">
-            Keys stay only on this phone.
+            Your keys are kept safe.
           </p>
           <p>
-            Your Gemini and Groq API keys are saved strictly inside your device localStorage and never stored in remote ROSE databases.
+            Personal and Student: your Gemini and Groq keys stay only on this device.
+          </p>
+          <p>
+            Business and shop owners: so the team agents can reply to your customers while the app is closed, your Gemini key is also kept on the ROSE server, locked (encrypted). It is used only for your own shop's work and is never shown on any screen. Delete your account and it is removed.
           </p>
         </div>
       </SettingsShell>
@@ -489,29 +492,20 @@ export const PrivacyControlsPage: React.FC<PrivacyControlsPageProps> = ({
   return (
     <SettingsShell title="PRIVACY CONTROLS" onBack={onBack}>
       <div className="space-y-1.5 pb-3">
+        {/* 🔒 Dec 15 2026 (owner OK): MICROPHONE PERMISSION (= PHONE CONTROL › Microphone) and PRIVACY POLICY & TERMS
+            (= SUPPORT › POLICIES) bars removed — no button twice; their pages still open by voice */}
         <SettingsBar
           badge="01"
-          title="MICROPHONE PERMISSION"
-          value={micLabel}
-          onClick={() => onSelectSubpage('mic_permission')}
-        />
-        <SettingsBar
-          badge="02"
           title="STORED INFO"
           onClick={() => onSelectSubpage('stored_info')}
         />
         <SettingsBar
-          badge="03"
+          badge="02"
           title="API KEY SECURITY"
           onClick={() => onSelectSubpage('api_key_security')}
         />
         <SettingsBar
-          badge="04"
-          title="PRIVACY POLICY & TERMS"
-          onClick={() => onSelectSubpage('policy_terms')}
-        />
-        <SettingsBar
-          badge="05"
+          badge="03"
           title="ACCOUNT & DATA DELETE"
           tone="danger"
           onClick={() => onSelectSubpage('account_delete')}

@@ -14,6 +14,7 @@ import { ChevronDown, ChevronRight, ChevronUp, LayoutDashboard, Monitor, Store }
 import { supabase } from '../../lib/supabase';
 import type { PcNode } from './PcMenu';
 import { niceTitle } from './PinkMenu';
+import { usePanelLight } from '../../hooks/usePanelLight';
 
 type Shop = { name: string; slug: string; custom_domain?: string | null; domain_ready?: boolean | null };
 
@@ -50,11 +51,11 @@ const SUB: Record<string, string> = {
   'ws:fb_ads': 'page · ad account · reports', 'ws:biz_profile': 'name · phone · address', 'ws:products': 'items · prices', 'ws:couriers': 'Steadfast · Pathao · RedX',
   'ws:discounts': 'offers · coupons', 'ws:orders': 'new · sent · done', 'ws:customers': 'who bought', 'ws:customer_check': 'courier history',
   'ws:approvals': 'YES / NO', 'ws:biz_dashboard': 'sales · profit', 'ws:expenses': 'costs',
-  'set:policies': 'privacy · terms', 'set:premium': 'my plan · credits', 'ws:channels': 'WhatsApp · Messenger', 'ws:faqs': 'questions & answers',
+  'ws:notes': 'class notes', 'ws:writer': 'essays · letters', 'ws:tasks': 'my tasks', 'set:policies': 'privacy · terms', 'set:premium': 'my plan · credits', 'ws:channels': 'WhatsApp · Messenger', 'ws:faqs': 'questions & answers',
 };
 const THEME_KEY = 'rose_menu_light';
 
-export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, onShop, business: bizUser = false }: {
+export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, onShop, business: bizUser = false, noSun = false }: {
   tree: PcNode[];
   activeKey?: string;
   values?: Record<string, string | undefined>;
@@ -62,8 +63,12 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
   onShop?: () => void;
   /** Dec 6 2026 (owner): Business users (and admin) see 4 bars — ROSE · PC · BUSINESS · SUPPORT; Personal/Student keep one list without PC control */
   business?: boolean;
+  /** 🔒 Dec 15 2026 (owner OK): phone Settings already has ☀ in its header — no second ☀ here; follow the header's light */
+  noSun?: boolean;
 }) {
-  const [light, setLight] = useState(() => { try { return localStorage.getItem(THEME_KEY) === '1'; } catch { return false; } });
+  const [ownLight, setLight] = useState(() => { try { return localStorage.getItem(THEME_KEY) === '1'; } catch { return false; } });
+  const [panelLight] = usePanelLight();
+  const light = noSun ? panelLight : ownLight;
   const flip = () => setLight((v) => { try { localStorage.setItem(THEME_KEY, v ? '0' : '1'); } catch { /* ignore */ } return !v; });
   const [path, setPathRaw] = useState<string[]>(() => { try { return JSON.parse(sessionStorage.getItem('rose_nav_path') || '[]'); } catch { return []; } });
   const setPath = (p: string[]) => { setPathRaw(p); try { sessionStorage.setItem('rose_nav_path', JSON.stringify(p)); } catch { /* ignore */ } };
@@ -182,7 +187,7 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
     ];
     return (
       <div className="space-y-1.5 rounded-2xl" style={{ background: P.bg, padding: light ? 8 : 0 }} data-testid="rose-nav">
-        {label('MENU', <button type="button" onClick={flip} aria-label="Light or dark" className="rounded-full px-2 py-0.5 text-[13px]" style={{ background: P.tile }}>{light ? '🌙' : '☀️'}</button>)}
+        {label('MENU', noSun ? undefined : <button type="button" onClick={flip} aria-label="Light or dark" className="rounded-full px-2 py-0.5 text-[13px]" style={{ background: P.tile }}>{light ? '🌙' : '☀️'}</button>)}
         {groups.map(top)}
       </div>
     );
@@ -190,7 +195,7 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
 
   return (
     <div className="space-y-1.5 rounded-2xl" style={{ background: P.bg, padding: light ? 8 : 0 }} data-testid="rose-nav">
-      {label('ROSE', <button type="button" onClick={flip} aria-label="Light or dark" className="rounded-full px-2 py-0.5 text-[13px]" style={{ background: P.tile }}>{light ? '🌙' : '☀️'}</button>)}
+      {label('ROSE', noSun ? undefined : <button type="button" onClick={flip} aria-label="Light or dark" className="rounded-full px-2 py-0.5 text-[13px]" style={{ background: P.tile }}>{light ? '🌙' : '☀️'}</button>)}
       {rose.map(top)}
       {pcList.length > 0 && label('PC')}
       {pcList.map(top)}

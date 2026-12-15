@@ -17,6 +17,8 @@ interface AboutPageProps {
   subpage: string | null;
   onSelectSubpage: (subpage: string | null) => void;
   onOpenConnections?: () => void;
+  /** 🔒 Dec 15 2026 (owner OK): Personal / Student — HOW TO SET UP videos live inside this page (one GUIDE · SET UP bar) */
+  onOpenHowTo?: () => void;
   onBack: () => void;
 }
 
@@ -61,6 +63,7 @@ export const AboutGuidePage: React.FC<AboutPageProps> = ({
   subpage,
   onSelectSubpage,
   onOpenConnections,
+  onOpenHowTo,
   onBack,
 }) => {
   const pcVer = usePcVersion();
@@ -254,7 +257,7 @@ export const AboutGuidePage: React.FC<AboutPageProps> = ({
   }
 
   return (
-    <SettingsShell title="01 ABOUT & GUIDE" onBack={onBack}>
+    <SettingsShell title={onOpenHowTo ? 'GUIDE · SET UP' : '01 ABOUT & GUIDE'} onBack={onBack}>
       <div className="space-y-1.5 pb-3">
         {bars.map((bar) => (
           <SettingsBar
@@ -266,6 +269,7 @@ export const AboutGuidePage: React.FC<AboutPageProps> = ({
             testId={`about-bar-${bar.id}`}
           />
         ))}
+        {onOpenHowTo && <SettingsBar badge={String(bars.length + 1).padStart(2, '0')} title="HOW TO SET UP" value="VIDEOS" onClick={onOpenHowTo} testId="about-bar-how_to_setup" />}
       </div>
     </SettingsShell>
   );

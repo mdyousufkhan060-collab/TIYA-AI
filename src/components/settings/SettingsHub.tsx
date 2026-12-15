@@ -199,6 +199,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
             {/* Dec 3 2026 3:00 PM (owner OK, pink demo): pink MY ROSE panel; MY SHOP on top replaces the STORE ADMIN button */}
             {/* 🔒 Dec 4 2026 11:51 (owner OK): the admin's bar design for ROSE too (RoseNav.tsx) */}
             <RoseNav
+              noSun
               tree={menuTree}
               shopOwner={Boolean(onBackToWebsite)}
               onShop={onBackToWebsite}
