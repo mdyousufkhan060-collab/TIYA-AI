@@ -12,6 +12,7 @@ import { managerLine, placesLine } from '../_shared/shopManager.ts'; // Dec 8 20
 import { NO_REPEAT, noRepeat } from '../_shared/noRepeat.ts'; // Dec 8 2026 (owner): no line twice in one chat
 import { laterReminderLine } from '../_shared/laterBuyer.ts'; // 🔒 Dec 9 2026 (owner OK): ORDERS › LATER (noting is done by later-note)
 import { wrongMoney } from '../_shared/priceGuard.ts'; // 🔒 Dec 13 2026: price check before sending
+import { GUARD_LINE, STRICT_LINE, looksLikeInjection, replyProblem, safeLine } from '../_shared/promptGuard.ts'; // 🔒 Dec 15 2026: prompt-injection / secret-leak guards
 import { ownerStyleLine } from '../_shared/ownerStyle.ts'; // 🔒 Dec 14 2026: MIRA learns the owner's own way of replying
 
 const CORS = {
@@ -251,6 +252,7 @@ Deno.serve(async (req) => {
     src.autopilot ? 'DISCOUNT ASKS: when the customer asks for a lower price, a discount or "কম রাখা যায়?" for a product, reply with ONLY this JSON and nothing else: {"discount":{"product":"<exact product name from the list>","price":<the price in Tk they asked for, or null>}}. If they ask a percent, work out the price in Tk. Never promise or refuse a discount yourself.' : '',
     'To order: tell them to tap the product, then Add to Cart or Order Now and fill name, mobile and address (Cash on Delivery is available). Prices are in Taka (Tk).',
     'Never say you are a human. Never ask for passwords, card numbers or OTP codes. Be polite to everyone.',
+    GUARD_LINE, looksLikeInjection(text) ? STRICT_LINE : '', // 🔒 Dec 15 2026 (promptGuard.ts)
     TALK,
     NO_REPEAT,
     MANAGER,
@@ -281,6 +283,7 @@ Deno.serve(async (req) => {
       }
     }
   }
+  if (reply && replyProblem(reply)) reply = safeLine(isBn(text) || lang.startsWith('Bangla')); // 🔒 Dec 15 2026: no key / instructions ever go out
   if (reply) reply = noRepeat(reply, history.filter((h) => h.role === 'model').map((h) => h.text), /whats|নম্বর|নাম্বার|ফোন|phone|number|contact|যোগাযোগ/i.test(text) ? [] : [src.contact || '']); // asked for the number again -> give it
   if (!reply) reply = isBn(text) ? `ধন্যবাদ! আপনার মেসেজ দোকানে পৌঁছেছে, খুব শিগগির উত্তর দেওয়া হবে।${src.contact ? ' জরুরি হলে WhatsApp করুন: ' + src.contact : ''}` : `Thank you! The shop got your message and will reply soon.${src.contact ? ' For urgent help WhatsApp ' + src.contact : ''}`;
   const out: Record<string, unknown> = { visitor, sender: 'rose', body: reply };
