@@ -580,7 +580,7 @@ export const PhoneControlPage: React.FC<PhoneControlPageProps> = ({
           </div>
         )}
 
-        {[{ key: 'basic', title: 'BASIC · এক চাপে', rows: BASIC_PERMISSIONS }, { key: 'advanced', title: 'ADVANCED · দরকার হলে', rows: ADVANCED_PERMISSIONS }].map((grp) => (
+        {[{ key: 'basic', title: 'BASIC · এক চাপে', rows: BASIC_PERMISSIONS }, { key: 'advanced', title: 'ADVANCED · দরকার হলে', rows: nativeStatuses.access_available === 'Off' ? ADVANCED_PERMISSIONS.filter((r) => r.id !== 'tiya_accessibility') : ADVANCED_PERMISSIONS /* 🔒 Dec 15 2026: Play build has no ROSE Access */ }].map((grp) => (
           <div key={grp.key} className="space-y-1.5">
             <div className="rose-grp flex items-center gap-2 px-1">
               <span className="h-3.5 w-[3px] bg-pink-400" />

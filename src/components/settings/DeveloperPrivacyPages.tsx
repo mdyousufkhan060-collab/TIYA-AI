@@ -1,4 +1,5 @@
 import { CommunityToggle } from '../site/RoseCommunity';
+import { DeleteMyAccount } from './DeleteMyAccount';
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Loader2, Plus, Trash2, AlertTriangle } from 'lucide-react';
 import {
@@ -467,7 +468,7 @@ export const PrivacyControlsPage: React.FC<PrivacyControlsPageProps> = ({
       <SettingsShell title="ACCOUNT & DATA DELETE" onBack={() => onSelectSubpage(null)}>
         <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#11151E]">
           <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-            Delete local chats & memories here, or open MY ACCOUNT to permanently delete your ROSE account.
+            Delete local chats & memories, or delete your ROSE account and all its data for good.
           </p>
           <button
             type="button"
@@ -479,13 +480,7 @@ export const PrivacyControlsPage: React.FC<PrivacyControlsPageProps> = ({
           >
             CLEAR LOCAL CHATS & MEMORIES
           </button>
-          <button
-            type="button"
-            onClick={() => onOpenPage('my_account')}
-            className="h-10 w-full rounded-xl bg-teal-600 text-xs font-semibold text-white"
-          >
-            OPEN MY ACCOUNT
-          </button>
+          <DeleteMyAccount /> {/* 🔒 Dec 15 2026: in-app account delete (Play) — DeleteMyAccount.tsx */}
         </div>
       </SettingsShell>
     );
