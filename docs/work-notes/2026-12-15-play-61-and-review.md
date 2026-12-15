@@ -23,3 +23,9 @@
 ## Still open
 - Website APK still 58 on myrosebd.com; APK 61 ("ROSE AI") goes out only when the owner says so.
 - After review passes: closed-test join link + Bangla tester message; 14 days; then production; SERVER AI OFF.
+
+## 16:50 — Website APK 61 released (owner named 61)
+- Built webRelease APK 61 in Android Studio (com.myrosebd.rose, name "ROSE AI", same signing key as 58).
+- `public/apk/rose-61.apk`, vercel.json `/android` → rose-61.apk (commit ee19474, Vercel success).
+- site_settings: beta_version 61, apk_url + beta_apk_url → rose-61.apk (in-app update notice).
+- Undo: point `/android` and the three site_settings back to rose-58.apk / 58.
