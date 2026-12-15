@@ -3722,7 +3722,7 @@ export default function App() {
             {/* 🔒 Dec 12 2026 (owner): POLICIES open inside ROSE (with Back), not in an outside browser window */}
             {activeTab === 'settings' && settingsPage === 'policies' && (
               <SettingsShell title="POLICIES" onBack={() => { setSettingsPage('hub'); setSettingsSubpage(null); }}>
-                <iframe title="ROSE policies" src="/policies.html" className="h-[calc(100dvh-140px)] min-h-[420px] w-full rounded-lg border-0 bg-white" />
+                <iframe title="ROSE policies" src="/policies.html" className="h-[calc(100dvh-140px)] min-h-[420px] w-full rounded-lg border-0 bg-[#090B10]" /* 🔒 Dec 15 2026: dark behind, no white flash */ />
               </SettingsShell>
             )}
             {/* 🔒 Dec 12 2026 22:09 (owner OK): HOW TO SET UP — why-watch note + YouTube buttons (Admin › Tutorial videos) */}

@@ -17,3 +17,7 @@
 
 ## Undo
 - Revert this commit (frontend only).
+
+## Policies white flash (Dec 15 2026 09:35)
+- Settings › 06 › Policies: the iframe was bg-white, so each tap on All policies / Terms / Privacy… flashed white while the
+  next page loaded. iframe now dark (App.tsx), and the 6 policy pages say color-scheme dark + html background dark.
