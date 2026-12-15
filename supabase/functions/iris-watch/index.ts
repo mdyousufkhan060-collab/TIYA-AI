@@ -9,14 +9,22 @@ const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: 
 const G = "https://generativelanguage.googleapis.com/v1beta/models";
 const YT = /https?:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/;
 
+let lastLinks: string[] = [];
 async function gem(key: string, body: unknown, ms: number): Promise<string> {
   for (const m of ["gemini-3.5-flash", "gemini-flash-latest", "gemini-3.5-flash-lite"]) {
     const r = await fetch(`${G}/${m}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify(body), signal: AbortSignal.timeout(ms) }).catch(() => null);
     const d = r?.ok ? await r.json().catch(() => null) : null;
     const t = (d?.candidates?.[0]?.content?.parts || []).map((p: any) => p?.text || "").join("");
+    lastLinks = (d?.candidates?.[0]?.groundingMetadata?.groundingChunks || []).map((c: any) => String(c?.web?.uri || "")).filter(Boolean);
     if (t) return t;
   }
   return "";
+}
+/** Google's search links are short redirect links: follow one step to see the real address */
+async function realUrl(u: string): Promise<string> {
+  if (YT.test(u)) return u;
+  const r = await fetch(u, { redirect: "manual", signal: AbortSignal.timeout(8000) }).catch(() => null);
+  return r?.headers.get("location") || "";
 }
 
 Deno.serve(async (req) => {
@@ -48,7 +56,8 @@ Deno.serve(async (req) => {
     tools: [{ google_search: {} }], generationConfig: { temperature: 0.2, maxOutputTokens: 800 },
   }, 60000);
   const picks: Array<{ id: string; url: string; title: string }> = [];
-  for (const line of find.split("\n")) {
+  const resolved = await Promise.all(lastLinks.slice(0, 12).map(realUrl)); // 23:50: the video links usually come only as sources
+  for (const line of [...find.split("\n"), ...resolved]) {
     const m = line.match(YT);
     if (!m || seen.has(m[1]) || picks.some((p) => p.id === m[1])) continue;
     picks.push({ id: m[1], url: `https://www.youtube.com/watch?v=${m[1]}`, title: line.split("|").slice(1).join("|").trim().slice(0, 140) });
