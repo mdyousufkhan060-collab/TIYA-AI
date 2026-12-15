@@ -9,11 +9,12 @@ import { createPortal } from 'react-dom';
 import { Loader2, RefreshCw } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { stopIris } from './irisVoice';
+import { runAgentTask, type AgentId } from '../../lib/agents';
 
 type Site = { level: 'ok' | 'warn' | 'bad'; text: string; lane: string };
 type News = { title: string; bn: string; lane: string; free: boolean; link: string };
 type Idea = { id: string; text: string; lane: string; kind: 'small' | 'big'; status: string };
-type Report = { id: string; created_at: string; slot: string; summary: string; site: Site[]; news: News[]; ideas: Idea[]; users?: Array<{ problem: string; count: number; fix: string; lane: string }> };
+type Report = { id: string; created_at: string; slot: string; summary: string; site: Site[]; news: News[]; ideas: Idea[]; users?: Array<{ problem: string; count: number; fix: string; lane: string }>; videos?: Array<{ id: string; url: string; title: string; speaker: string; points: string[]; for_us: string; lane: string }> };
 
 const DOT: Record<string, string> = { ok: '#34d399', warn: '#fbbf24', bad: '#f87171' };
 const card = 'mx-3 mb-3 rounded-2xl border border-[#2a2440] bg-[#120f1f] p-3';
@@ -54,7 +55,14 @@ export const IrisScreen: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const decide = async (idea: Idea, status: 'yes' | 'later') => {
     if (!rep) return;
     await supabase.rpc('iris_decide', { p_report: rep.id, p_idea: idea.id, p_status: status });
-    setMsg(status === 'yes' ? (idea.kind === 'small' ? 'IRIS will prepare a preview first.' : 'Saved for MD YOUSUF KHAN / MD IMTIAZ KHAN.') : 'Saved for later.');
+    // 23:40 (owner: "নিজেও কাজ করবে"): YES → IRIS hands the job to the agent whose lane it is (team task). The agent prepares a
+    // ready draft / plan; nothing is sent, posted, spent or changed live — the result waits in TEAM LIVE and the chat for his OK.
+    if (status === 'yes') {
+      const lane = (['mira', 'arin', 'zayan', 'naira'].includes(idea.lane.toLowerCase()) ? idea.lane.toLowerCase() : 'rose') as AgentId;
+      const { data: u } = await supabase.auth.getUser();
+      if (u.user) void runAgentTask(u.user.id, lane, `IRIS-এর প্রস্তাব, বস হ্যাঁ বলেছেন: ${idea.text}\nএকটা তৈরি খসড়া / পরিকল্পনা বানাও (কী, কোথায়, ঠিক কোন লেখা বা ধাপ)। নিজে কিছু পাঠাবে না, পোস্ট করবে না, টাকা খরচ করবে না, লাইভ কিছু বদলাবে না।`, 'iris');
+      setMsg(`IRIS gave it to ${lane.toUpperCase()} — the draft will come in TEAM LIVE and the chat for your OK.`);
+    } else setMsg('Saved for later.');
     void load();
   };
   const checkNow = async () => {
@@ -111,6 +119,19 @@ export const IrisScreen: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 </div>
               ))}
             </section>
+            {!!rep.videos?.length && (
+              <section className={card}>
+                <h5 className="mb-2 text-[11px] font-extrabold tracking-[0.12em] text-[#a78bfa]">02b · VIDEOS IRIS WATCHED</h5>
+                {rep.videos.map((v) => (
+                  <div key={v.id} className="my-2 text-[13px]">
+                    <p className="font-semibold">▶ {v.title} <span className="text-[10px] font-normal text-[#8a8fa3]">{v.speaker ? `· ${v.speaker} ` : ''}· {v.lane}</span></p>
+                    <ul className="ml-4 list-disc text-[12.5px] text-[#c9c3dd]">{v.points.map((x, i) => <li key={i}>{x}</li>)}</ul>
+                    <p className="text-[12.5px] text-[#e9ddff]">→ {v.for_us}</p>
+                    <a href={v.url} target="_blank" rel="noreferrer noopener" className="text-[11px] text-[#a78bfa] underline">Watch</a>
+                  </div>
+                ))}
+              </section>
+            )}
             <section className={card}>
               <h5 className="mb-2 text-[11px] font-extrabold tracking-[0.12em] text-[#a78bfa]">03 · IDEAS FOR YOU</h5>
               {rep.ideas.map((d) => (

@@ -20,7 +20,7 @@ import { irisAudio, preloadLaugh, stopIris } from './irisVoice';
 /** phone home + PC bar can both be on screen: only one of them runs the entrance */
 let holder: symbol | null = null;
 
-type Rep = { id: string; summary: string; site: Array<{ text: string }>; news: Array<{ title: string; bn: string }>; ideas: Array<{ text: string; lane: string }> };
+type Rep = { id: string; summary: string; videos?: Array<{ title: string; points: string[]; for_us: string }>; site: Array<{ text: string }>; news: Array<{ title: string; bn: string }>; ideas: Array<{ text: string; lane: string }> };
 
 export const IrisButton: React.FC<{ pc?: boolean }> = ({ pc }) => {
   const [owner, setOwner] = useState(false);
@@ -40,11 +40,11 @@ export const IrisButton: React.FC<{ pc?: boolean }> = ({ pc }) => {
     if (!owner) return;
     preloadLaugh();
     // the latest report, so IRIS can greet with it and talk about it in the chat
-    void supabase.from('iris_reports').select('id,summary,site,news,ideas').order('created_at', { ascending: false }).limit(1).maybeSingle().then(({ data }) => {
+    void supabase.from('iris_reports').select('id,summary,site,news,ideas,videos').order('created_at', { ascending: false }).limit(1).maybeSingle().then(({ data }) => {
       const r = data as Rep | null;
       if (!r) return;
       repId.current = r.id;
-      setIrisReport([r.summary, 'SITE: ' + r.site.map((x) => x.text).join('; '), 'NEWS: ' + r.news.map((x) => `${x.title} — ${x.bn}`).join('; '), 'IDEAS: ' + r.ideas.map((x) => `(${x.lane}) ${x.text}`).join('; ')].join('\n'));
+      setIrisReport([r.summary, 'SITE: ' + r.site.map((x) => x.text).join('; '), 'NEWS: ' + r.news.map((x) => `${x.title} — ${x.bn}`).join('; '), 'IDEAS: ' + r.ideas.map((x) => `(${x.lane}) ${x.text}`).join('; '), 'VIDEOS WATCHED: ' + (r.videos || []).map((v) => `${v.title}: ${v.points.join('; ')} → ${v.for_us}`).join(' || ')].join('\n'));
     });
     const call = () => { if (!take()) return; irisAudio(); mode.current = 'stage'; setStep((s) => (s === '' ? 'enter' : s)); };
     const swap = (e: Event) => { if (((e as CustomEvent).detail?.id || null) !== 'iris') { stopIris(); // 23:05 (owner): IRIS never keeps talking behind ROSE

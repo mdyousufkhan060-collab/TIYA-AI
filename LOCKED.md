@@ -1338,3 +1338,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - Dec 15 2026 23:10 (owner): IRIS stops talking the moment ROSE is called (stopIris on swap); no recorded greeting during a live voice talk (no double voice); ROSE comes back faster (300 ms). LOCKED.
 - Dec 15 2026 23:15 (owner: "কোন রেকর্ড না, ন্যাচারাল"): IRIS speaks only with the LIVE voice (useIrisArrive starts/greets live as IRIS, voice Algieba like the team); recorded greeting and 🔊 removed. LOCKED.
 - Dec 15 2026 23:30 (owner: "আরো ইন্টেলিজেন্ট"): iris-daily v4 — memory of his Yes/Later + already reported, llms.txt facts, GitHub rising projects, separate CHECK step; IRIS chat persona thinks step by step and checks with tools. LOCKED.
+- Dec 15 2026 23:45 (owner OK): IRIS watches YouTube (supabase/functions/iris-watch, daily 7:43 Dhaka, iris_reports.videos) and 'Yes, do it' hands the idea to the lane agent as a team task (draft only, nothing live). LOCKED.
