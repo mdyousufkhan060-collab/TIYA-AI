@@ -14,6 +14,7 @@ import { setTalkAgent, talkAgent } from '../../lib/agentTalk';
 import { setIrisAllowed, setIrisReport } from '../../lib/agentBrains/iris';
 import { IrisEntrance } from './IrisEntrance';
 import { IrisScreen } from './IrisScreen';
+import { IrisStage } from './IrisStage';
 import { irisAudio, preloadLaugh, speakReport } from './irisVoice';
 
 /** phone home + PC bar can both be on screen: only one of them runs the entrance */
@@ -23,7 +24,9 @@ type Rep = { id: string; summary: string; site: Array<{ text: string }>; news: A
 
 export const IrisButton: React.FC<{ pc?: boolean }> = ({ pc }) => {
   const [owner, setOwner] = useState(false);
-  const [step, setStep] = useState<'' | 'enter' | 'open'>('');
+  const [step, setStep] = useState<'' | 'enter' | 'open' | 'stage'>('');
+  // 22:50 (owner): called by voice / ROSE → big screen (stage); his tap on the button → the chat
+  const mode = useRef<'chat' | 'stage'>('chat');
   const repId = useRef('');
   const me = useRef(Symbol('iris'));
   const take = () => { if (holder && holder !== me.current) return false; holder = me.current; return true; };
@@ -43,26 +46,30 @@ export const IrisButton: React.FC<{ pc?: boolean }> = ({ pc }) => {
       repId.current = r.id;
       setIrisReport([r.summary, 'SITE: ' + r.site.map((x) => x.text).join('; '), 'NEWS: ' + r.news.map((x) => `${x.title} — ${x.bn}`).join('; '), 'IDEAS: ' + r.ideas.map((x) => `(${x.lane}) ${x.text}`).join('; ')].join('\n'));
     });
-    const call = () => { if (!take()) return; irisAudio(); setStep((s) => (s === '' ? 'enter' : s)); };
+    const call = () => { if (!take()) return; irisAudio(); mode.current = 'stage'; setStep((s) => (s === '' ? 'enter' : s)); };
+    const swap = (e: Event) => { if (((e as CustomEvent).detail?.id || null) !== 'iris') { setStep((s) => (s === 'stage' ? '' : s)); if (holder === me.current) holder = null; } };
+    window.addEventListener('rose-agent-stage', swap);
     window.addEventListener('iris-call', call);
-    return () => window.removeEventListener('iris-call', call);
+    return () => { window.removeEventListener('iris-call', call); window.removeEventListener('rose-agent-stage', swap); };
   }, [owner]);
   if (!owner) return null;
+  const toChat = () => { setStep(''); holder = null; window.dispatchEvent(new Event('iris-open-chat')); };
   const arrived = () => {
-    setStep(''); holder = null;
     setTalkAgent('iris'); // the chat (and a live talk) now belongs to IRIS
     if (repId.current) void speakReport(repId.current);
+    if (mode.current === 'stage') setStep('stage'); else toChat();
   };
   return (
     <>
       <button type="button" data-testid={pc ? 'pc-iris-btn' : 'home-iris-bar'} title="IRIS (only you)"
-        onClick={() => { if (!take()) return; irisAudio(); setStep(talkAgent() === 'iris' ? 'open' : 'enter'); }}
+        onClick={() => { if (!take()) return; irisAudio(); mode.current = 'chat'; setStep(talkAgent() === 'iris' ? 'open' : 'enter'); }}
         className={pc
           ? 'flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-700 px-4 text-[12.5px] font-extrabold tracking-wide text-white shadow-[0_4px_16px_-6px_#8b5cf6]'
           : 'ml-1.5 flex h-7 items-center gap-1 rounded-full border border-violet-300/50 bg-[#140a28]/80 px-2.5 text-[10px] font-bold tracking-wider text-violet-200 backdrop-blur-sm active:scale-95'}>
         👁 <span className="flex flex-col items-start leading-none">IRIS<span className={pc ? 'mt-0.5 text-[9px] font-semibold tracking-normal' : 'mt-px text-[7.5px] font-semibold tracking-normal'}>আইরিস</span></span>
       </button>
       {step === 'enter' && <IrisEntrance onDone={arrived} />}
+      {step === 'stage' && <IrisStage onChat={toChat} />}
       {step === 'open' && <IrisScreen onClose={() => { setStep(''); holder = null; }} />}
     </>
   );

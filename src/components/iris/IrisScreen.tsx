@@ -13,7 +13,7 @@ import { speakReport, stopIris } from './irisVoice';
 type Site = { level: 'ok' | 'warn' | 'bad'; text: string; lane: string };
 type News = { title: string; bn: string; lane: string; free: boolean; link: string };
 type Idea = { id: string; text: string; lane: string; kind: 'small' | 'big'; status: string };
-type Report = { id: string; created_at: string; slot: string; summary: string; site: Site[]; news: News[]; ideas: Idea[] };
+type Report = { id: string; created_at: string; slot: string; summary: string; site: Site[]; news: News[]; ideas: Idea[]; users?: Array<{ problem: string; count: number; fix: string; lane: string }> };
 
 const DOT: Record<string, string> = { ok: '#34d399', warn: '#fbbf24', bad: '#f87171' };
 const card = 'mx-3 mb-3 rounded-2xl border border-[#2a2440] bg-[#120f1f] p-3';
@@ -96,6 +96,13 @@ export const IrisScreen: React.FC<{ onClose: () => void }> = ({ onClose }) => {
               <h5 className="mb-2 text-[11px] font-extrabold tracking-[0.12em] text-[#a78bfa]">01 · SITE CHECK</h5>
               {rep.site.map((s, i) => (
                 <p key={i} className="my-1 flex gap-2 text-[13px]"><span style={{ color: DOT[s.level] }}>●</span><span className="flex-1">{s.text}</span><span className="text-[10px] text-[#8a8fa3]">{s.lane}</span></p>
+              ))}
+            </section>
+            <section className={card}>
+              <h5 className="mb-2 text-[11px] font-extrabold tracking-[0.12em] text-[#a78bfa]">01b · PEOPLE'S PROBLEMS</h5>
+              {!rep.users?.length && <p className="text-[13px] text-[#8a8fa3]">No problems reported lately.</p>}
+              {(rep.users || []).map((u, i) => (
+                <div key={i} className="my-2 text-[13px]"><p className="font-semibold">⚠ {u.problem} <span className="text-[10px] font-normal text-[#8a8fa3]">×{u.count} · {u.lane}</span></p><p className="text-[12.5px] text-[#c9c3dd]">→ {u.fix}</p></div>
               ))}
             </section>
             <section className={card}>

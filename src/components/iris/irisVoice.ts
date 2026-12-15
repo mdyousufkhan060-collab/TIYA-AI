@@ -41,6 +41,9 @@ function load(action: 'laugh' | 'speak', id = ''): Promise<AudioBuffer | null> {
 
 export const preloadLaugh = () => void load('laugh');
 
+/** is IRIS speaking right now (for the stage's voice dots) */
+export const irisSpeaking = () => current !== null;
+
 export function stopIris() { try { current?.stop(); } catch { /* */ } current = null; }
 
 /** the monster laugh: slower, louder, with a dark echo */

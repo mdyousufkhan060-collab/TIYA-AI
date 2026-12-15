@@ -1154,7 +1154,7 @@ export default function App() {
     return () => window.removeEventListener('rose-error-log-cleared', on);
   }, []);
 
-  useIrisCall(messages, isOwner, appOpenedAtRef.current); // Dec 15 2026 (owner): "আইরিসকে ডাকো" → IRIS comes
+  useIrisCall(messages, isOwner, appOpenedAtRef.current, () => navigateTo('chat', 'hub', null)); // Dec 15 2026 (owner): "আইরিসকে ডাকো" → IRIS comes
   // "camera on / off" by voice or chat turns the camera on or off
   const cameraCmdHandledRef = useRef<string>('');
   useEffect(() => {

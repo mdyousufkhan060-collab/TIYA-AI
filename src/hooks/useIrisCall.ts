@@ -10,8 +10,16 @@ type Msg = { id: string; role: string; text: string; timestamp: number };
 const NAME = /(আইরিস|আইরিশ|আইরীস|ইরিস|\biris\b)/i;
 const CALL = /(ডাক|আন|খোল|খুল|কই|কোথায়|এসো|আসো|দেখাও|open|call|come)/i;
 
-export function useIrisCall(messages: Msg[], isOwner: boolean, openedAt: number): void {
+export function useIrisCall(messages: Msg[], isOwner: boolean, openedAt: number, openChat?: () => void): void {
   const done = useRef('');
+  // 22:50 (owner): his tap on 👁 IRIS → the chat with IRIS opens by itself (phone; on PC the chat is always beside)
+  const chatRef = useRef(openChat);
+  chatRef.current = openChat;
+  useEffect(() => {
+    const go = () => { const pc = Boolean((window as unknown as { __TAURI__?: unknown }).__TAURI__) || window.innerWidth >= 1024; if (!pc) chatRef.current?.(); };
+    window.addEventListener('iris-open-chat', go);
+    return () => window.removeEventListener('iris-open-chat', go);
+  }, []);
   useEffect(() => {
     if (!isOwner) return;
     const last = [...messages].reverse().find((m) => m.role === 'user');

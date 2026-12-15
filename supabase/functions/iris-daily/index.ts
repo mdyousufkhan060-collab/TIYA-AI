@@ -2,7 +2,8 @@
 // Runs 3 times a day (cron, x-cron-key from cron_keys 'jobs') or when the owner taps "Check now" (his own login).
 //  1. SITE CHECK: myrosebd.com pages + every published shop open? how fast? new orders waiting > 24 h,
 //     ROSE's nightly self-test, AI calls that failed in the last 24 h.
-//  2. WORLD CHECK: Gemini WITH Google Search — new free AI models/tools, GitHub projects, YouTube talks, what
+//  1b. PEOPLE (Dec 15 22:50): anonymous 👎 votes, problem reports, failed AI calls → "users" (what people struggle with)
+//  2. WORLD CHECK (worldwide + Bangladesh): Gemini WITH Google Search — new free AI models/tools, GitHub projects, YouTube talks, what
 //     shop owners / AI users want now — only what can help ROSE, MIRA, ARIN, ZAYAN, NAIRA.
 //  3. One Bangla report with ideas (each idea: which agent's lane, small = IRIS may do it after his YES and a preview,
 //     big = only a plan for MD YOUSUF KHAN / MD IMTIAZ KHAN). Saved in iris_reports (only the owner can read it).
@@ -61,6 +62,23 @@ Deno.serve(async (req) => {
     db.from("ai_calls").select("provider,ok").gte("at", since).limit(5000),
   ]);
   const failCalls = (calls || []).filter((c: any) => !c.ok).length;
+  // 🔒 Dec 15 2026 22:50 (owner: "মানুষ ব্যবহার করে কি কি প্রবলেম পাচ্ছে"): what people told us themselves — 👎 on a reply,
+  // problem reports — and which AI calls failed. No names, no emails, no user ids leave this function.
+  const since3 = new Date(Date.now() - 3 * 86400000).toISOString();
+  const [{ data: votes }, { data: reports }, { data: errs }] = await Promise.all([
+    db.from("message_feedback").select("vote,question_text,reply_text,created_at").gte("created_at", since3).order("created_at", { ascending: false }).limit(40),
+    db.from("user_reports").select("category,message,page,status,created_at").gte("created_at", since3).order("created_at", { ascending: false }).limit(30),
+    db.from("ai_calls").select("provider,model,err,kind").eq("ok", false).gte("at", since).limit(300),
+  ]);
+  const clip = (x: unknown, n: number) => String(x || "").replace(/\S+@\S+/g, "[email]").replace(/\+?\d[\d\s-]{8,}\d/g, "[phone]").slice(0, n);
+  const down = (votes || []).filter((v: any) => String(v.vote) === "down" || Number(v.vote) < 0);
+  const errGroups: Record<string, number> = {};
+  for (const e of errs || []) { const k = `${e.provider}/${e.kind || e.model}: ${clip(e.err, 60)}`; errGroups[k] = (errGroups[k] || 0) + 1; }
+  const peopleFacts = [
+    ...down.slice(0, 15).map((v: any) => `👎 asked: "${clip(v.question_text, 120)}" → ROSE said: "${clip(v.reply_text, 140)}"`),
+    ...(reports || []).slice(0, 15).map((r: any) => `REPORT [${r.category}${r.page ? " · " + clip(r.page, 30) : ""}] ${clip(r.message, 180)} (${r.status})`),
+    ...Object.entries(errGroups).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, n]) => `AI ERROR x${n}: ${k}`),
+  ];
   const site: any[] = [];
   const bad = probes.filter((p) => !p.ok);
   const slow = probes.filter((p) => p.ok && p.ms > 4000);
@@ -89,16 +107,20 @@ Our stack: React web on Vercel, Supabase (Postgres + edge functions), Gemini (Li
 TODAY'S SITE CHECK (real facts):
 ${facts}
 
-USE GOOGLE SEARCH NOW. Find only REAL items from the last 14 days:
+WHAT PEOPLE MET WHILE USING ROSE (last 3 days, anonymous; their own 👎 votes and reports, plus failed AI calls):
+${peopleFacts.length ? peopleFacts.join("\n") : "(nothing reported)"}
+
+USE GOOGLE SEARCH NOW (think like a careful researcher: search several times from different angles, prefer original sources, keep only what two sources agree on). Find only REAL items from the last 14 days, worldwide and in Bangladesh:
 a) new or cheaper/free AI models and API features (Google Gemini, Groq, open models) that could make ROSE's Bangla voice or chat better or cheaper,
 b) new popular free open-source projects on GitHub or new free tools useful for our agents (shop replies, courier, ads, video, checking),
 c) useful YouTube/blog talks by developers about AI assistants or AI for online shops — give the main point,
-d) what shop owners / AI users are asking for now.
+d) what shop owners / AI users are asking for now (worldwide and Bangladesh),
+e) important international tech, AI and e-commerce news (rules, payment, Facebook/Meta, Google, courier) that can affect our users.
 Never invent. If unsure, leave it out. Max 6 news items.
-Then give max 5 IDEAS to make MY ROSE BD better (from the site check and the news). kind "small" = a text/setting/image change IRIS can prepare for a preview; kind "big" = needs the developers.
+Group the people's problems into max 5 clear USER PROBLEMS (what went wrong, how many times, how to fix, whose lane). Then give max 5 IDEAS to make MY ROSE BD better (from the site check and the news). kind "small" = a text/setting/image change IRIS can prepare for a preview; kind "big" = needs the developers.
 
 Answer ONLY this JSON (no markdown):
-{"summary":"2-3 short sentences in simple Bangla for the owner, start with 'বস,'","news":[{"title":"short English","bn":"one simple Bangla line why it matters","lane":"ROSE|MIRA|ARIN|ZAYAN|NAIRA","free":true,"link":"source url"}],"ideas":[{"text":"simple Bangla","lane":"ROSE|MIRA|ARIN|ZAYAN|NAIRA|IRIS","kind":"small|big"}]}`;
+{"summary":"2-3 short sentences in simple Bangla for the owner, start with 'বস,' (mention the biggest user problem if any)","users":[{"problem":"simple Bangla: what people struggled with","count":1,"fix":"simple Bangla: how to fix it","lane":"ROSE|MIRA|ARIN|ZAYAN|NAIRA"}],"news":[{"title":"short English","bn":"one simple Bangla line why it matters","lane":"ROSE|MIRA|ARIN|ZAYAN|NAIRA","free":true,"link":"source url"}],"ideas":[{"text":"simple Bangla","lane":"ROSE|MIRA|ARIN|ZAYAN|NAIRA|IRIS","kind":"small|big"}]}`;
 
   let out: any = null;
   let lastErr = "no key";
@@ -107,7 +129,7 @@ Answer ONLY this JSON (no markdown):
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: ask }] }], tools: [{ google_search: {} }], generationConfig: { temperature: 0.3, maxOutputTokens: 3000 } }),
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: ask }] }], tools: [{ google_search: {} }], generationConfig: { temperature: 0.3, maxOutputTokens: 4000 } }),
         signal: AbortSignal.timeout(90000),
       }).catch(() => null);
       const d = r ? await r.json().catch(() => null) : null;
@@ -134,9 +156,13 @@ Answer ONLY this JSON (no markdown):
     id: `i${k + 1}`, text: String(i?.text || "").slice(0, 280), lane: lanes.includes(i?.lane) ? i.lane : "IRIS",
     kind: i?.kind === "small" ? "small" : "big", status: "new",
   })).filter((i: any) => i.text);
+  const users = (Array.isArray(out?.users) ? out.users : []).slice(0, 5).map((u: any) => ({
+    problem: String(u?.problem || "").slice(0, 240), count: Math.max(1, Number(u?.count) || 1), fix: String(u?.fix || "").slice(0, 240),
+    lane: lanes.includes(u?.lane) ? u.lane : "ROSE",
+  })).filter((u: any) => u.problem);
   const summary = String(out?.summary || (out ? "" : `বস, আজ সাইট চেক হয়েছে, কিন্তু বাইরের খোঁজ নিতে পারিনি (${lastErr})।`)).slice(0, 600);
 
-  const { data: row, error } = await db.from("iris_reports").insert({ slot, summary, site, news, ideas }).select("id").single();
+  const { data: row, error } = await db.from("iris_reports").insert({ slot, summary, site, news, ideas, users }).select("id").single();
   if (error) return json({ ok: false, message: error.message }, 500);
-  return json({ ok: true, id: row.id, site: site.length, news: news.length, ideas: ideas.length });
+  return json({ ok: true, id: row.id, site: site.length, news: news.length, ideas: ideas.length, users: users.length });
 });
