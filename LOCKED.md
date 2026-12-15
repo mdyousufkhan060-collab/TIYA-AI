@@ -1329,3 +1329,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - Dec 15 2026 21:25 (owner OK, "আগেরটা রেখো"): home page light colours ON by default (html.lt CSS block, colours only, same layout). The old dark colours are kept: www.myrosebd.com/?dark=1 shows them; to switch back for everyone, change the one <script> line in public/home-new/index.html <head>. LOCKED.
 - Dec 15 2026 21:30 (owner): home AI team cards show the 5 agents' own pictures (public/agents/sm/*.webp, 160px) instead of R/M/A/Z/N letters. LOCKED.
 - Dec 15 2026 22:05 (owner OK): IRIS — owner-only 👁 IRIS button beside ADMIN (phone + PC), entrance, report page, iris-daily 3x/day, owner-only tables. Files: src/components/iris/*, supabase/functions/iris-daily. LOCKED.
+- Dec 15 2026 22:15 (owner: "আরো ভয়ংকর"): IRIS entrance v2 = public/iris/entrance.html (full-screen canvas, ~7 s), opened by IrisEntrance.tsx. LOCKED.
