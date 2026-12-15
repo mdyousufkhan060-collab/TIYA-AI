@@ -590,6 +590,7 @@ html.lt footer{background:#f1e9e0!important}
 html.lt .steps:before{border-top-color:#d9cfc5!important}
 html.lt header.top{background:#fbf7f3e8!important;border-color:#e6dccf!important}
 
+.ag .av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block} /* Dec 15 2026 (owner): the 5 agents' own small pictures instead of letters */
 </style>
 <script>/* Dec 15 2026 21:25 (owner OK): light colours ON for everyone; the old dark colours stay — open /?dark=1 to see them, or delete this line to go back */try{if(!/[?&]dark=1/.test(location.search))document.documentElement.classList.add('lt')}catch(e){}</script>
 </head>
@@ -1009,7 +1010,7 @@ $('#scnL').addEventListener('click',async e=>{const b=e.target.closest('[data-s]
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* team */
 const TEAM=[['ROSE','R','#ff4d8d','LEADER','Talks with you and hands every job to the right agent.','Giving MIRA 3 new chats'],['MIRA','M','#ff8fb8','WRITING · REPLIES','Writes and answers customer messages and comments.','Replying on Messenger'],['ARIN','A','#ffbe0b','ORDERS · COURIER · ADS','Confirms orders, books courier and watches ads.','Booking Pathao for #1043'],['ZAYAN','Z','#c77dff','VIDEO · SOCIAL','Checks new posts and videos and gives ideas.','Reading new post comments'],['NAIRA','N','#06d6a0','CHECKS · REPORTS','Checks the work and makes your daily report.','Preparing tonight’s report']];
-$('#teamGrid').innerHTML=TEAM.map(([n,l,c,lane,txt,job],i)=>`<button type="button" class="ag rv d${Math.min(i,4)}${i===0?' on':''}" style="--c:${c}"><div class="av">${l}</div><h4>${n}</h4><small>${lane}</small><p>${txt}</p><div class="bar"><i style="animation-delay:${-i*.4}s"></i></div><div class="job">${job}</div></button>`).join('');
+$('#teamGrid').innerHTML=TEAM.map(([n,l,c,lane,txt,job],i)=>`<button type="button" class="ag rv d${Math.min(i,4)}${i===0?' on':''}" style="--c:${c}"><div class="av"><img src="/agents/sm/${n.toLowerCase()}.webp" alt="${n}" width="58" height="58" loading="lazy" decoding="async"></div><h4>${n}</h4><small>${lane}</small><p>${txt}</p><div class="bar"><i style="animation-delay:${-i*.4}s"></i></div><div class="job">${job}</div></button>`).join('');
 $$('#teamGrid .ag').forEach(a=>{io.observe(a);a.onclick=()=>{$$('#teamGrid .ag').forEach(x=>x.classList.remove('on'));a.classList.add('on')}});
 /* admin tabs */
 const AT=[['Orders','Every order in one place','#4cc9f0','≡'],['Order Shield','Fake orders flagged','#06d6a0','◆'],['Courier in one tap','Steadfast · Pathao · RedX','#ffbe0b','➜'],['Invoices','Printable receipts','#c77dff','▤'],['Dashboard','Sales, visitors, ads','#ff4d8d','▮'],['ROSE autopilot','Answers, asks you first','#ff8fb8','✦']];
