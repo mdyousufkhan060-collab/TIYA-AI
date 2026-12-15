@@ -1,0 +1,5 @@
+-- Dec 15 2026 (owner OK): IRIS — the owner's own hidden agent. Applied via MCP as "iris_owner_only".
+-- iris_config (1 row: owner_uid copied from the owner check inside owner_ping, talk_on switch)
+-- iris_reports (summary, site, news, ideas) — RLS: only _iris_is_owner() can read; only the server (service role) writes.
+-- RPCs (owner only): iris_decide(report, idea, 'yes'|'later'|'done'), iris_set_talk(bool).
+-- See docs/work-notes/2026-12-15-iris.md for the full SQL and how to undo.

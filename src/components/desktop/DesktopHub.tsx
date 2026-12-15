@@ -1,3 +1,4 @@
+import { IrisButton } from '../iris/IrisButton';
 import { RoseVoiceOrb } from '../RoseVoiceOrb';
 import { useReplyMode } from '../../lib/replyMode';
 import { setVoiceMuted, isVoiceMuted, onVoiceMuted } from '../../lib/voiceMute';
@@ -197,6 +198,8 @@ export const DesktopTopBar: React.FC<{
           👑 ADMIN
         </button>
       )}
+      {/* Dec 15 2026 (owner): 👁 IRIS beside ADMIN, only his Gmail */}
+      {onAdmin && <IrisButton pc />}
       <div className={`${onAdmin ? '' : 'ml-auto '}flex shrink-0 items-center gap-2 rounded-full border border-[#2a3a73] bg-gradient-to-b from-[#101a3f] to-[#0a1230] px-2 py-1.5 shadow-[0_8px_30px_-12px_#38bdf8aa]`} data-testid="pc-topstrip">
         <span className={`flex h-[38px] items-center gap-2 rounded-full border px-3.5 text-[13px] font-bold ${online ? 'border-emerald-400/40 bg-emerald-500/10 text-emerald-300' : 'border-rose-400/50 bg-rose-500/10 text-rose-300'}`}>
           <span className={`h-2.5 w-2.5 rounded-full ${online ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-rose-400'}`} /> {online ? 'Online' : 'Offline'}

@@ -1,3 +1,4 @@
+import { IrisButton } from './iris/IrisButton';
 import { RoseVoiceOrb } from './RoseVoiceOrb';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Bell, Camera, CameraOff, Crown, Mic, MicOff } from 'lucide-react';
@@ -142,6 +143,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               ADMIN
             </button>
           )}
+          {/* Dec 15 2026 (owner): 👁 IRIS beside ADMIN, only his Gmail */}
+          {isAdmin && <IrisButton />}
         </div>
         <h1 className="font-display text-center text-lg font-bold tracking-[0.35em] text-white drop-shadow-[0_0_10px_rgba(56,189,248,0.75)]">
           {assistantTitle}
