@@ -1241,7 +1241,7 @@ export class LocalLiveSocket {
             tools,
             inputAudioTranscription: txConfig(),
             outputAudioTranscription: {},
-            contextWindowCompression: { triggerTokens: 24000, slidingWindow: { targetTokens: 16000 } } /* 🔒 Dec 14 2026 (owner: cut voice cost): 48k/30k → 24k/16k (core prompt + tools stay; older talk trimmed sooner) */, // Dec 6 2026: long talks stay fast; 🔒 Dec 9 2026 (cost): trim old talk at 48k, not near the model's limit — every turn re-bills the whole window
+            contextWindowCompression: { triggerTokens: 20000, slidingWindow: { targetTokens: 15000 } } /* 🔒 Dec 15 2026 (owner: "খরচ কমাও"): 24k/16k → 20k/15k; measured ~22k billed per turn at 24k. Dec 14: 48k/30k → 24k/16k (core prompt + tools stay; older talk trimmed sooner) */, // Dec 6 2026: long talks stay fast; 🔒 Dec 9 2026 (cost): trim old talk at 48k, not near the model's limit — every turn re-bills the whole window
             realtimeInputConfig: {
               automaticActivityDetection: {
                 startOfSpeechSensitivity: 'START_SENSITIVITY_HIGH',
@@ -1332,7 +1332,7 @@ export class LocalLiveSocket {
             tools,
             inputAudioTranscription: txConfig(),
             outputAudioTranscription: {},
-            contextWindowCompression: { triggerTokens: 24000, slidingWindow: { targetTokens: 16000 } } /* 🔒 Dec 14 2026 (owner: cut voice cost): 48k/30k → 24k/16k (core prompt + tools stay; older talk trimmed sooner) */, // Dec 6 2026: long talks stay fast; 🔒 Dec 9 2026 (cost): trim old talk at 48k, not near the model's limit — every turn re-bills the whole window
+            contextWindowCompression: { triggerTokens: 20000, slidingWindow: { targetTokens: 15000 } } /* 🔒 Dec 15 2026 (owner: "খরচ কমাও"): 24k/16k → 20k/15k; measured ~22k billed per turn at 24k. Dec 14: 48k/30k → 24k/16k (core prompt + tools stay; older talk trimmed sooner) */, // Dec 6 2026: long talks stay fast; 🔒 Dec 9 2026 (cost): trim old talk at 48k, not near the model's limit — every turn re-bills the whole window
             // background noise should not count as the user talking
             realtimeInputConfig: {
               automaticActivityDetection: {

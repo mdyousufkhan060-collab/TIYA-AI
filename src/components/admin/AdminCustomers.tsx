@@ -28,9 +28,9 @@ type Cust = {
   business: { name: string | null; logo: string | null; city: string | null } | null;
 };
 type Plan = { name: string; price_bdt: number; months: number; voice_credits: number; text_credits: number; tokens?: number | null };
-/** 🔒 Dec 4 2026 12:11 (owner OK): ONE balance of ROSE tokens. 1 token = 10 paisa; voice 80 a minute, text 3 a reply */
+/** 🔒 Dec 4 2026 12:11 (owner OK): ONE balance of ROSE tokens. 1 token = 10 paisa; voice 112 a minute (Dec 15, was 80), text 3 a reply */
 export const TOKEN_TK = 0.1;
-export const VOICE_TOKENS = 80;
+export const VOICE_TOKENS = 112; // 🔒 Dec 15 2026 (owner): voice 80 → 112 tokens a minute (+40%, measured cost ~11 Tk a billed minute)
 export const TEXT_TOKENS = 3;
 const planTokens = (p: Plan) => Number(p.tokens ?? (p.voice_credits * VOICE_TOKENS + p.text_credits * TEXT_TOKENS)) || 0;
 const tkn = (n: number) => Math.round(n).toLocaleString('en-IN');

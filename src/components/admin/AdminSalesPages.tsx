@@ -328,7 +328,7 @@ export const AdminPlansPage: React.FC = () => {
               [
                 ['price_bdt', 'PRICE ৳'],
                 ['months', 'MONTHS'],
-                ['tokens', 'ROSE TOKENS (voice 80/min · text 3/reply)'],
+                ['tokens', 'ROSE TOKENS (voice 112/min · text 3/reply)'],
               ] as const
             ).map(([k, l]) => (
               <div key={k} className={k === 'tokens' ? 'col-span-2' : ''}>
@@ -340,7 +340,7 @@ export const AdminPlansPage: React.FC = () => {
           {(() => {
             // 🔒 Dec 4 2026 12:11 (owner OK): ROSE tokens — worst case every token used for fast voice (৳ 6.5 real cost a minute)
             const tk = Number(pl.tokens ?? Number(pl.voice_credits || 0) * 80 + Number(pl.text_credits || 0) * 3);
-            const cost = (tk / 80) * 6.5;
+            const cost = (tk / 112) * 11.5; // Dec 15 2026: measured ~11.3 Tk a billed voice minute (was 6.5)
             const fee = Number(pl.price_bdt || 0) * 0.02;
             const profit = Number(pl.price_bdt || 0) - cost - fee;
             return (
