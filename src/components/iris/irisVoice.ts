@@ -53,7 +53,9 @@ export async function playLaugh(): Promise<void> {
   const fb = ac.createGain(); fb.gain.value = 0.38;
   src.connect(lp).connect(g).connect(ac.destination);
   g.connect(d); d.connect(fb).connect(d); d.connect(ac.destination);
-  src.start();
+  const t = ac.currentTime; // at most ~7 s, then fade out
+  g.gain.setValueAtTime(1.25, t + 5.8); g.gain.linearRampToValueAtTime(0.0001, t + 7);
+  src.start(); src.stop(t + 7.2);
 }
 
 /** IRIS speaks the report's summary; returns false if there is no voice now */

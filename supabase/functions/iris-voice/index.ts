@@ -1,5 +1,5 @@
 // 🔒 Dec 15 2026 (owner MD YOUSUF KHAN: "আসার পরে ওর কোন হাসি নেই, কোন কথা নাই"): IRIS's own voice. Owner only.
-//  {action:"laugh"}           → a deep, scary monster laugh (made once, kept in the private bucket "iris")
+//  {action:"laugh"}           → a deep, scary monster laugh (v2: Bangla laugh only, no English instruction) (made once, kept in the private bucket "iris")
 //  {action:"speak", id}       → IRIS (a young man, soft sweet voice "Algieba") greets the boss and reads that report's
 //                               summary (made once per report, kept in the bucket)
 // Answer: {ok, b64, type}. Key: the owner's own Gemini key first, then MY ROSE BD's server keys.
@@ -51,14 +51,15 @@ Deno.serve(async (req) => {
 
   let path = "", text = "", voice = "Algieba";
   if (b.action === "laugh") {
-    path = "laugh-v1.wav"; voice = "Algenib";
-    text = "Perform this as a huge ancient monster waking up: a very deep, slow, rumbling, menacing evil laugh that grows louder, with breath between each laugh. Laugh only, no words: Hhhh… হা… হা… হা… হা হা হা হাআআআ!";
+    // v2: no English instruction (the voice model can read it aloud); the app makes it deeper and adds the echo
+    path = "laugh-v2.wav"; voice = "Algenib";
+    text = "হা… হা… হা… হা হা হা হা… হাআআআ!";
   } else if (b.action === "speak" && /^[0-9a-f-]{36}$/.test(String(b.id || ""))) {
     const { data: rep } = await db.from("iris_reports").select("id,summary").eq("id", b.id).maybeSingle();
     if (!rep) return json({ ok: false, message: "no report" }, 404);
-    path = `say-${rep.id}.wav`;
+    path = `say2-${rep.id}.wav`;
     const s = String(rep.summary || "").replace(/^বস,\s*/, "");
-    text = `Speak in Bangla as a young Bangladeshi man with a soft, sweet, calm, confident voice, warmly greeting his boss: আসসালামু আলাইকুম বস। আমি আইরিস, জেগে উঠেছি। ${s} বাকিটা নিচে লিখে রেখেছি।`;
+    text = `আসসালামু আলাইকুম বস। আমি আইরিস, জেগে উঠেছি। ${s} বাকিটা নিচে লিখে রেখেছি।`;
   } else return json({ ok: false, message: "unknown" }, 400);
 
   const { data: have } = await db.storage.from("iris").download(path).catch(() => ({ data: null } as any));
