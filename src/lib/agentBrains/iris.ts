@@ -7,6 +7,15 @@ export const IRIS_INFO = { id: 'iris', name: 'IRIS', nameBn: 'আইরিস', 
 
 let allowed = false;
 let report = '';
+let lanes: Record<string, string[]> = {};
+/** 00:20 (owner: "ওদের ৫ জনকেও দাও"): IRIS's findings split by lane, so each teammate knows what IRIS found for HER work (owner only) */
+export function setIrisLanes(l: Record<string, string[]>) { lanes = l; }
+export function irisForLane(id: string): string {
+  if (!allowed) return '';
+  const k = id.toUpperCase();
+  const mine = (lanes[k] || []).slice(0, 6);
+  return mine.length ? `\nIRIS (the boss's hidden watcher) FOUND FOR YOUR LANE (real, use it when it helps; say \"আইরিস খুঁজে পেয়েছে\" only to the boss): ${mine.join(' | ')}` : '';
+}
 export const irisAllowed = () => allowed;
 export function setIrisAllowed(v: boolean) { allowed = v; }
 /** the latest report in short text, so IRIS can talk about it */

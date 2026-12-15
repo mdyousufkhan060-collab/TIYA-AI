@@ -11,7 +11,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { isTiyaOwnerEmail } from '../../utils/prompts';
 import { setTalkAgent, talkAgent } from '../../lib/agentTalk';
-import { setIrisAllowed, setIrisReport } from '../../lib/agentBrains/iris';
+import { setIrisAllowed, setIrisLanes, setIrisReport } from '../../lib/agentBrains/iris';
 import { IrisEntrance } from './IrisEntrance';
 import { IrisScreen } from './IrisScreen';
 import { IrisStage } from './IrisStage';
@@ -20,7 +20,7 @@ import { irisAudio, preloadLaugh, stopIris } from './irisVoice';
 /** phone home + PC bar can both be on screen: only one of them runs the entrance */
 let holder: symbol | null = null;
 
-type Rep = { id: string; summary: string; videos?: Array<{ title: string; points: string[]; for_us: string }>; site: Array<{ text: string }>; news: Array<{ title: string; bn: string }>; ideas: Array<{ text: string; lane: string }> };
+type Rep = { id: string; summary: string; users?: Array<{ problem: string; fix: string; lane: string }>; videos?: Array<{ title: string; points: string[]; for_us: string; lane?: string }>; site: Array<{ text: string }>; news: Array<{ title: string; bn: string }>; ideas: Array<{ text: string; lane: string }> };
 
 export const IrisButton: React.FC<{ pc?: boolean }> = ({ pc }) => {
   const [owner, setOwner] = useState(false);
@@ -40,10 +40,17 @@ export const IrisButton: React.FC<{ pc?: boolean }> = ({ pc }) => {
     if (!owner) return;
     preloadLaugh();
     // the latest report, so IRIS can greet with it and talk about it in the chat
-    void supabase.from('iris_reports').select('id,summary,site,news,ideas,videos').order('created_at', { ascending: false }).limit(1).maybeSingle().then(({ data }) => {
+    void supabase.from('iris_reports').select('id,summary,site,news,ideas,videos,users').order('created_at', { ascending: false }).limit(1).maybeSingle().then(({ data }) => {
       const r = data as Rep | null;
       if (!r) return;
       repId.current = r.id;
+      const L: Record<string, string[]> = {};
+      const add = (lane: string | undefined, t: string) => { const k = String(lane || 'ROSE').toUpperCase(); (L[k] = L[k] || []).push(t); };
+      r.news.forEach((x: { title: string; bn: string; lane?: string }) => add(x.lane, `NEWS: ${x.title} — ${x.bn}`));
+      r.ideas.forEach((x) => add(x.lane, `IDEA: ${x.text}`));
+      (r.users || []).forEach((x) => add(x.lane, `PEOPLE'S PROBLEM: ${x.problem} → ${x.fix}`));
+      (r.videos || []).forEach((x) => add(x.lane, `VIDEO: ${x.title} → ${x.for_us}`));
+      setIrisLanes(L);
       setIrisReport([r.summary, 'SITE: ' + r.site.map((x) => x.text).join('; '), 'NEWS: ' + r.news.map((x) => `${x.title} — ${x.bn}`).join('; '), 'IDEAS: ' + r.ideas.map((x) => `(${x.lane}) ${x.text}`).join('; '), 'VIDEOS WATCHED: ' + (r.videos || []).map((v) => `${v.title}: ${v.points.join('; ')} → ${v.for_us}`).join(' || ')].join('\n'));
     });
     const call = () => { if (!take()) return; irisAudio(); mode.current = 'stage'; setStep((s) => (s === '' ? 'enter' : s)); };

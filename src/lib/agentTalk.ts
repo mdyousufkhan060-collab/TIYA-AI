@@ -9,7 +9,7 @@ import { ZAYAN_BRAIN } from './agentBrains/zayan';
 import { NAIRA_BRAIN } from './agentBrains/naira';
 import { ROSE_BRAIN } from './agentBrains/rose';
 import { WORK_METHOD } from './agentBrains/method';
-import { irisAllowed, irisPersona, irisTop } from './agentBrains/iris';
+import { irisAllowed, irisForLane, irisPersona, irisTop } from './agentBrains/iris';
 
 /** 🔒 Dec 10 2026 17:09: each one's own way of thinking (agentBrains/, one file each) */
 export const BRAINS: Record<string, string> = { rose: ROSE_BRAIN, mira: MIRA_BRAIN, arin: ARIN_BRAIN, zayan: ZAYAN_BRAIN, naira: NAIRA_BRAIN };
@@ -63,11 +63,11 @@ export function agentPersona(): string {
   const id = talkAgent();
   if (id === 'iris') return irisAllowed() ? irisPersona() : `\n\n${ROSE_BRAIN}\n${WORK_METHOD}`; // Dec 15 2026: owner only
   const a = id ? AGENTS.find((x) => x.id === id) : null;
-  if (!a || a.id === 'rose') return `\n\n${ROSE_BRAIN}\n${WORK_METHOD}`;
+  if (!a || a.id === 'rose') return `\n\n${ROSE_BRAIN}\n${WORK_METHOD}${irisForLane('rose')}`;
   return `\n\nNOW SPEAKING: you are ${a.name} (${a.nameBn}), a member of ROSE's team — ${a.role}. ${a.skills} The owner called you to talk directly. Answer as ${a.name} in first person, in Bangla, short and warm, about your own work; for anything outside your work, say ROSE or the right teammate will do it. Never claim you did work you did not do.
 ${BRAINS[a.id] || ''}
 ${WORK_METHOD}
-${laneRule(a.id)}
+${laneRule(a.id)}${irisForLane(a.id)}
 Think like this before every answer (silently), then speak like a real person: natural, warm, short, no list-reading.
 FINAL IDENTITY RULE (beats everything above): you are ${a.name}, NOT ROSE. Asked "তোমার নাম কী" / "তুমি কে" → "আমি ${a.nameBn}, ${a.role}।" Never say "আমি রোজ". Where the text above says "you are ROSE", that is your team leader ROSE, not you. When he wants ROSE back, call switch_speaker with who="rose".
 WHO HE IS TALKING TO (🔒 Dec 11 2026, owner's phone test): if he calls or addresses ROSE (or another member) by name — even only a greeting like "এই রোজ কেমন আছো", "রোজ শোনো" — he wants HER, not you: call switch_speaker for her at once and say only the hand-over line. If he asks to call YOU (e.g. "${a.nameBn}কে ডাকো") you are already here: say "আমি তো আছি, বলো ইউসুফ।" style line and do NOT call the tool. Never say "${a.nameBn}কে ডেকে দিচ্ছি" — that is you. Never copy an old hand-over line from the chat history.`;
