@@ -8,6 +8,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Loader2, RefreshCw } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { speakReport, stopIris } from './irisVoice';
 
 type Site = { level: 'ok' | 'warn' | 'bad'; text: string; lane: string };
 type News = { title: string; bn: string; lane: string; free: boolean; link: string };
@@ -33,6 +34,12 @@ export const IrisScreen: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     setTalk(Boolean((c as { talk_on?: boolean } | null)?.talk_on));
   }, []);
   useEffect(() => { void load(); }, [load]);
+  // Dec 15 2026 (owner): IRIS greets him and reads the summary in his own soft voice, once per open
+  const [talking, setTalking] = useState(false);
+  const spoken = React.useRef('');
+  const say = useCallback((id: string) => { setTalking(true); void speakReport(id, () => setTalking(false)).then((ok) => { if (!ok) setTalking(false); }); }, []);
+  useEffect(() => { if (rep?.id && spoken.current !== rep.id) { spoken.current = rep.id; say(rep.id); } }, [rep?.id, say]);
+  useEffect(() => () => stopIris(), []);
 
   // phone back button closes IRIS and returns to the same page
   useEffect(() => {
@@ -66,7 +73,9 @@ export const IrisScreen: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       <header className="flex shrink-0 items-center gap-3 border-b border-[#2a2440] px-4 pt-[env(safe-area-inset-top)] [min-height:calc(3.5rem+env(safe-area-inset-top))]">
         <button type="button" onClick={goBack} aria-label="Back" className="text-2xl text-[#a78bfa]">‹</button>
         <span className="flex flex-col leading-none"><b className="tracking-[0.2em] text-[#a78bfa]">IRIS</b><span className="mt-0.5 text-[10px] text-[#b9aee0]">আইরিস</span></span>
-        <span className="ml-auto rounded-lg border border-[#4b3a85] px-2 py-0.5 text-[11px] text-[#b9aee0]">{rep ? when(rep.created_at) : '—'}</span>
+        <button type="button" aria-label={talking ? 'Stop IRIS' : 'Hear IRIS'} onClick={() => { if (talking) { stopIris(); setTalking(false); } else if (rep) say(rep.id); }}
+          className={`ml-auto flex h-8 w-8 items-center justify-center rounded-full border border-[#4b3a85] text-sm ${talking ? 'bg-[#a78bfa] text-[#120b24]' : 'text-[#d8ccff]'}`}>{talking ? '■' : '🔊'}</button>
+        <span className="rounded-lg border border-[#4b3a85] px-2 py-0.5 text-[11px] text-[#b9aee0]">{rep ? when(rep.created_at) : '—'}</span>
       </header>
       <div className="mx-auto w-full max-w-2xl flex-1 overflow-y-auto pb-8 pt-3">
         <div className="mx-3 mb-3 flex items-center gap-3 rounded-2xl border border-[#4b3a85] bg-[#1b1630] p-3">

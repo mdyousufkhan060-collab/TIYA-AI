@@ -9,6 +9,7 @@ import { supabase } from '../../lib/supabase';
 import { isTiyaOwnerEmail } from '../../utils/prompts';
 import { IrisEntrance } from './IrisEntrance';
 import { IrisScreen } from './IrisScreen';
+import { irisAudio, preloadLaugh } from './irisVoice';
 
 export const IrisButton: React.FC<{ pc?: boolean }> = ({ pc }) => {
   const [owner, setOwner] = useState(false);
@@ -20,10 +21,11 @@ export const IrisButton: React.FC<{ pc?: boolean }> = ({ pc }) => {
     window.addEventListener('iris-call', call);
     return () => { sub.subscription.unsubscribe(); window.removeEventListener('iris-call', call); };
   }, []);
+  useEffect(() => { if (owner) preloadLaugh(); }, [owner]);
   if (!owner) return null;
   return (
     <>
-      <button type="button" onClick={() => setStep('enter')} data-testid={pc ? 'pc-iris-btn' : 'home-iris-bar'} title="IRIS (only you)"
+      <button type="button" onClick={() => { irisAudio(); setStep('enter'); }} data-testid={pc ? 'pc-iris-btn' : 'home-iris-bar'} title="IRIS (only you)"
         className={pc
           ? 'flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-700 px-4 text-[12.5px] font-extrabold tracking-wide text-white shadow-[0_4px_16px_-6px_#8b5cf6]'
           : 'ml-1.5 flex h-7 items-center gap-1 rounded-full border border-violet-300/50 bg-[#140a28]/80 px-2.5 text-[10px] font-bold tracking-wider text-violet-200 backdrop-blur-sm active:scale-95'}>

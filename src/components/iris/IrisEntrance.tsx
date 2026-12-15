@@ -5,6 +5,7 @@
  * Own file. Sound is made in the browser (no files): low rumble + thunder crack.
  */
 import React, { useEffect, useRef, useState } from 'react';
+import { playLaugh } from './irisVoice';
 
 function playThunder() {
   try {
@@ -35,11 +36,12 @@ export const IrisEntrance: React.FC<{ onDone: () => void }> = ({ onDone }) => {
   useEffect(() => {
     playThunder();
     const again = window.setTimeout(playThunder, 2900);
+    const laugh = window.setTimeout(() => void playLaugh(), 2950); // Dec 15 2026 (owner): the real laugh
     try { navigator.vibrate?.([140, 90, 300, 140, 500, 200, 120, 80, 120, 80, 600]); } catch { /* */ }
     const onMsg = (e: MessageEvent) => { if (e.origin === window.location.origin && e.data === 'iris-done') finish(); };
     window.addEventListener('message', onMsg);
     const safety = window.setTimeout(finish, 9000);
-    return () => { window.clearTimeout(again); window.clearTimeout(safety); window.removeEventListener('message', onMsg); };
+    return () => { window.clearTimeout(laugh); window.clearTimeout(again); window.clearTimeout(safety); window.removeEventListener('message', onMsg); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
