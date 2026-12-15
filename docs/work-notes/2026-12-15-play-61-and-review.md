@@ -29,3 +29,7 @@
 - `public/apk/rose-61.apk`, vercel.json `/android` → rose-61.apk (commit ee19474, Vercel success).
 - site_settings: beta_version 61, apk_url + beta_apk_url → rose-61.apk (in-app update notice).
 - Undo: point `/android` and the three site_settings back to rose-58.apk / 58.
+
+## Dec 16 2026 00:05 — Windows 1.8.6.0 submitted
+- Partner Center › ROSE - Bangla AI Assistant › Start update (Submission 9) › Packages: owner uploaded ROSE-1.8.6.0.msixbundle
+  (62.4 MB, Validated; 1.8.3.0 replaced) › Save › Submit for certification. Status: "Update in certification".
