@@ -1316,3 +1316,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-14/15 · New home page (owner's design) at www.myrosebd.com/ via middleware.js → public/home-new/index.html; token prices 359/839/1,679, top-ups 119/159 · note docs/work-notes/2026-12-14-home-new-preview.md
 - 2026-12-15 · MIRA guards (prompt injection, secret/instruction leak) · _shared/promptGuard.ts + 3 lines in rose-chat (v42) · docs/work-notes/2026-12-15-prompt-guard.md
 - 2026-12-15 · ROSE's diary about the admin (care with memory) · src/lib/adminJournal.ts, hooks/useAdminJournal.ts, table admin_journal (RLS own rows) · docs/work-notes/2026-12-15-admin-diary.md
+- 2026-12-15 · ZAYAN/ARIN key rules (Business only; Premium tokens → server key; else own key) + NAIRA text check · _shared/agentKeys.ts, _shared/nairaCheck.ts, fb-ad-create v12, fb-page v24, migration 20261215_user_agent_keys · docs/work-notes/2026-12-15-agent-keys-naira.md

@@ -8,7 +8,8 @@
 // Dec 7 2026 16:46 (owner): ads only on a video ALREADY POSTED on his Page (page_videos → plan.post_id → the ad uses that
 // post itself, its likes and comments stay). Default budget 1 USD (130 Tk) a day; always built PAUSED; start only after YES.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
+import { agentKeys, noKeyLine } from "../_shared/agentKeys.ts"; // 🔒 Dec 15 2026: Business only · Premium tokens or own key
+import { nairaProblem } from "../_shared/nairaCheck.ts"; // 🔒 Dec 15 2026: NAIRA checks ZAYAN's text
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
@@ -37,14 +38,13 @@ function fix(d: any, act: string) {
   return { message: m, fix_url: "", fix_step: "", raw: m };
 }
 
-let keys: string[] = [];
-async function zayan(db: any, brief: string): Promise<{ text: string; headline: string } | null> {
-  if (!keys.length) {
-    await loadAiSwitch(db);
-    const { data } = await db.from("ai_server_keys").select("kind,value").in("kind", ["gemini", "gemini_more"]);
-    keys = [...(data || []).flatMap((r: any) => String(r.value || "").split(/[,\s]+/)), ...String(envIfOn("GEMINI_API_KEY") || "").split(/[,\s]+/)].map((k) => k.trim()).filter(Boolean);
-  }
-  const sys = `You are ZAYAN, ROSE's marketing writer. Write a Facebook / Instagram video ad in Bengali for Bangladesh. Reply ONLY JSON {"text":"primary text, 2-4 short lines, a hook first, 1-2 fitting emoji, no hashtags spam, max 400 chars","headline":"max 40 chars"}. Never promise things the brief does not say. No prices unless the brief gives them.`;
+// 🔒 Dec 15 2026 (owner OK): ZAYAN writes with the RIGHT key (_shared/agentKeys.ts: Business only; Premium → our server key
+// from his tokens; else his own key; never ours for free) and NAIRA checks the text (_shared/nairaCheck.ts) before he sees it.
+async function zayan(db: any, brief: string, uid: string, email: string): Promise<{ text: string; headline: string } | { error: string } | null> {
+  const k = await agentKeys(db, uid, email);
+  if (!k.keys.length) return { error: noKeyLine(k.why) };
+  const keys = k.keys;
+  const sys = `You are ZAYAN, ROSE's marketing writer. Write a Facebook / Instagram video ad in Bengali for Bangladesh. Reply ONLY JSON {"text":"primary text, 2-4 short lines, a hook first, 1-2 fitting emoji, no hashtags spam, max 400 chars","headline":"max 40 chars"}. Never promise things the brief does not say. No prices unless the brief gives them. No phone numbers unless the brief gives them.`;
   for (const k of keys.slice(0, 4)) {
     for (const model of ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"]) { // Dec 6 2026: old 2.x models gave no text → "এখনই দেখুন" only
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${k}`, {
@@ -53,7 +53,10 @@ async function zayan(db: any, brief: string): Promise<{ text: string; headline: 
       }).catch(() => null);
       const d = r ? await r.json().catch(() => null) : null;
       const t = d?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("") || "";
-      try { const j = JSON.parse(t.match(/\{[\s\S]*\}/)?.[0] || "null"); if (j?.text) return { text: String(j.text).slice(0, 600), headline: String(j.headline || "").slice(0, 60) }; } catch { /* next */ }
+      try {
+        const j = JSON.parse(t.match(/\{[\s\S]*\}/)?.[0] || "null");
+        if (j?.text && !nairaProblem(`${j.text} ${j.headline || ""}`, brief)) return { text: String(j.text).slice(0, 600), headline: String(j.headline || "").slice(0, 60) };
+      } catch { /* next */ }
     }
   }
   return null;
@@ -120,8 +123,9 @@ Deno.serve(async (req) => {
       let text = String(body?.text || "").trim(), headline = String(body?.headline || "").trim();
       if (postAd && !text) text = "(Page post-এর নিজের লেখাই থাকবে)";
       if (!text) {
-        const z = await zayan(db, `Business: ${page.name}. Website: ${link}. What the video shows / owner's words: ${String(body?.brief || "").slice(0, 600) || "(none)"}`);
-        if (z) { text = z.text; headline = headline || z.headline; void log("ZAYAN", `অ্যাডের লেখা লিখেছি: ${z.headline}`); }
+        const z = await zayan(db, `Business: ${page.name}. Website: ${link}. What the video shows / owner's words: ${String(body?.brief || "").slice(0, 600) || "(none)"}`, uid, String(u.user.email || ""));
+        if (z && "error" in z) return json({ ok: false, message: z.error });
+        if (z) { text = z.text; headline = headline || z.headline; void log("ZAYAN", `অ্যাডের লেখা লিখেছি (NAIRA দেখেছে): ${z.headline}`); }
         else text = `${page.name} — এখনই দেখুন 👇`;
       }
       const funded = Boolean(a.d.funding_source_details?.id || a.d.funding_source_details?.display_string);

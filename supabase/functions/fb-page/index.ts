@@ -3,7 +3,8 @@
 // → reel (upload from ROSE storage, post now or schedule, Reel). Page tokens never go to the app. App secret: Supabase
 // secret FB_APP_SECRET (he sets it himself); App ID / login configuration ID are public.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
+import { agentKeys, noKeyLine } from "../_shared/agentKeys.ts"; // 🔒 Dec 15 2026: Business only · Premium tokens or own key
+import { nairaProblem } from "../_shared/nairaCheck.ts"; // 🔒 Dec 15 2026: NAIRA checks ZAYAN's caption
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
@@ -172,9 +173,10 @@ Deno.serve(async (req) => {
       // Dec 6 2026 20:42 (owner: "লিখতে পারে না কেন… শিখাইলা না কেন"): ZAYAN now WATCHES the video (Gemini reads the
       // file from ROSE storage when it is under ~19 MB) and writes in the owner's own caption style
       const brief = String(body?.brief || "").slice(0, 1200), page = String(body?.page || "").slice(0, 80), path = String(body?.path || "");
-      await loadAiSwitch(db);
-      const { data: kr } = await db.from("ai_server_keys").select("kind,value").in("kind", ["gemini", "gemini_more"]);
-      const keys = [...(kr || []).flatMap((r: any) => String(r.value || "").split(/[,\s]+/)), ...String(envIfOn("GEMINI_API_KEY") || "").split(/[,\s]+/)].map((k) => k.trim()).filter(Boolean);
+      // 🔒 Dec 15 2026 (owner OK): Business only · Premium → our server key from his tokens · else his own key (agentKeys.ts)
+      const ak = await agentKeys(db, uid, String(u.user.email || ""));
+      if (!ak.keys.length) return json({ ok: false, message: noKeyLine(ak.why) });
+      const keys = ak.keys;
       let video: { mime: string; b64: string } | null = null;
       if (path.startsWith(uid + "/")) {
         const { data: sg } = await db.storage.from("reel-uploads").createSignedUrl(path, 600);
@@ -203,7 +205,7 @@ Reply ONLY JSON {"caption":"..."}.`;
           body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts }], generationConfig: { temperature: 0.6, maxOutputTokens: 2000, responseMimeType: "application/json" } }) }).catch(() => null);
         const dd = r ? await r.json().catch(() => null) : null;
         const t = dd?.candidates?.[0]?.content?.parts?.map((x: any) => x.text || "").join("") || "";
-        try { const j = JSON.parse(t.match(/\{[\s\S]*\}/)?.[0] || "null"); if (j?.caption) return json({ ok: true, caption: String(j.caption).slice(0, 2000), watched: Boolean(video) }); } catch { /* next */ }
+        try { const j = JSON.parse(t.match(/\{[\s\S]*\}/)?.[0] || "null"); if (j?.caption && !nairaProblem(String(j.caption), brief, !video)) return json({ ok: true, caption: String(j.caption).slice(0, 2000), watched: Boolean(video) }); /* NAIRA check (nairaCheck.ts) */ } catch { /* next */ }
       }
       return json({ ok: false, message: "ক্যাপশন লেখা গেল না।" });
     }
