@@ -42,6 +42,7 @@ SUPPORT · POLICY · PLAN (Support · Contact · Policies · My plan with all 3 
 ## MAIN ADMIN (MD YOUSUF KHAN, MD IMTIAZ KHAN)
 Everything Business has, plus: PC only: ROSE HOME · PC (PC status · Live work · Files · Writer · Safety · My recipes) · SHOP DASHBOARD
 👑 ADMIN button (top corner) → 18 bars:
+👁 IRIS button beside 👑 ADMIN (phone home + PC top bar) — ONLY the owner's Gmail (not MD IMTIAZ KHAN). Dec 15 2026.
   Money: Income · Payments to approve · Prices & AI keys
   Customers & shops: Customers · Shops · Orders · ALL MESSAGES · Visitors & analysis
   myrosebd.com site: Site studio · Site settings · Other sites
