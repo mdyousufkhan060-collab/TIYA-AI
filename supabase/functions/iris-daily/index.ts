@@ -5,6 +5,7 @@
 //  1b. PEOPLE (Dec 15 22:50): anonymous 👎 votes, problem reports, failed AI calls → "users" (what people struggle with)
 //  2. WORLD CHECK (worldwide + Bangladesh): Gemini WITH Google Search — new free AI models/tools, GitHub projects, YouTube talks, what
 //     shop owners / AI users want now — only what can help ROSE, MIRA, ARIN, ZAYAN, NAIRA.
+//  2b. (23:20) memory of his Yes/Later + already reported, our llms.txt facts, GitHub rising projects, then a strict CHECK step.
 //  3. One Bangla report with ideas (each idea: which agent's lane, small = IRIS may do it after his YES and a preview,
 //     big = only a plan for MD YOUSUF KHAN / MD IMTIAZ KHAN). Saved in iris_reports (only the owner can read it).
 // IRIS never spends money, never deletes, never installs a new tool by itself. Key: the owner's own Gemini key first
@@ -28,6 +29,7 @@ async function probe(url: string) {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  const T0 = Date.now();
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const { data: cfg } = await db.from("iris_config").select("owner_uid").eq("id", 1).maybeSingle();
   const owner = String(cfg?.owner_uid || "");
@@ -97,6 +99,25 @@ Deno.serve(async (req) => {
   const { data: sk } = await db.from("ai_server_keys").select("value").eq("kind", "gemini").maybeSingle();
   for (const k of String(sk?.value || "").split(/[,\s]+/)) if (k.trim()) keys.push(k.trim());
 
+  // 🔒 Dec 15 2026 23:20 (owner: "আরো ইন্টেলিজেন্ট"): IRIS now (1) remembers the boss's Yes / Later and what he already
+  // reported, (2) knows MY ROSE BD's real facts (llms.txt), (3) reads GitHub's fastest-rising new AI projects itself,
+  // (4) researches first, then checks every finding in a second, separate step before writing.
+  const { data: past } = await db.from("iris_reports").select("created_at,news,ideas").order("created_at", { ascending: false }).limit(10);
+  const yes: string[] = [], later: string[] = [], seen: string[] = [];
+  for (const r of past || []) {
+    for (const i of (r.ideas || []) as any[]) { if (i.status === "yes" || i.status === "done") yes.push(i.text); else if (i.status === "later") later.push(i.text); }
+    for (const n of (r.news || []) as any[]) seen.push(n.title);
+  }
+  const memory = `BOSS SAID YES TO: ${yes.slice(0, 8).join(" | ") || "(nothing yet)"}\nBOSS SAID LATER TO: ${later.slice(0, 8).join(" | ") || "(nothing yet)"}\nALREADY REPORTED (do not repeat unless there is real new news): ${[...new Set(seen)].slice(0, 25).join(" | ")}`;
+  const product = await fetch("https://www.myrosebd.com/llms.txt", { signal: AbortSignal.timeout(10000) }).then((r) => (r.ok ? r.text() : "")).catch(() => "");
+  const since14 = new Date(Date.now() - 14 * 86400000).toISOString().slice(0, 10);
+  const gh: string[] = [];
+  for (const q of [`topic:ai-agents created:>${since14}`, `topic:llm created:>${since14}`, `topic:e-commerce created:>${since14}`]) {
+    const r = await fetch(`https://api.github.com/search/repositories?q=${encodeURIComponent(q)}&sort=stars&order=desc&per_page=5`, { headers: { "User-Agent": "IRIS-myrosebd", Accept: "application/vnd.github+json" }, signal: AbortSignal.timeout(10000) }).catch(() => null);
+    const d = r?.ok ? await r.json().catch(() => null) : null;
+    for (const it of d?.items || []) gh.push(`${it.full_name} ★${it.stargazers_count} — ${String(it.description || "").slice(0, 120)} (${it.html_url})`);
+  }
+
   const today = new Date().toISOString().slice(0, 10);
   const facts = site.map((s) => `- [${s.level}] ${s.text}`).join("\n");
   const ask = `You are IRIS, the hidden research and checking agent of MY ROSE BD (Bangladesh). Owner: MD YOUSUF KHAN. Today is ${today}.
@@ -109,6 +130,15 @@ ${facts}
 
 WHAT PEOPLE MET WHILE USING ROSE (last 3 days, anonymous; their own 👎 votes and reports, plus failed AI calls):
 ${peopleFacts.length ? peopleFacts.join("\n") : "(nothing reported)"}
+
+WHAT YOU REMEMBER (learn from it: suggest more of what he says yes to, less of what he postpones):
+${memory}
+
+MY ROSE BD REAL FACTS (from our own site, use them; never contradict them):
+${product.slice(0, 2500) || "(not available now)"}
+
+GITHUB — NEW PROJECTS RISING FAST (real, last 14 days; pick only what truly helps us):
+${gh.slice(0, 15).join("\n") || "(not available now)"}
 
 USE GOOGLE SEARCH NOW (think like a careful researcher: search several times from different angles, prefer original sources, keep only what two sources agree on). Find only REAL items from the last 14 days, worldwide and in Bangladesh:
 a) new or cheaper/free AI models and API features (Google Gemini, Groq, open models) that could make ROSE's Bangla voice or chat better or cheaper,
@@ -130,7 +160,7 @@ Answer ONLY this JSON (no markdown):
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
         body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: ask }] }], tools: [{ google_search: {} }], generationConfig: { temperature: 0.3, maxOutputTokens: 4000 } }),
-        signal: AbortSignal.timeout(90000),
+        signal: AbortSignal.timeout(75000),
       }).catch(() => null);
       const d = r ? await r.json().catch(() => null) : null;
       if (!r?.ok) { lastErr = `${m} ${r?.status || 0}`; if (r?.status === 400 || r?.status === 403) continue outer; continue; }
@@ -139,11 +169,34 @@ Answer ONLY this JSON (no markdown):
       const mm = text.match(/\{[\s\S]*\}/);
       try { out = mm ? JSON.parse(mm[0]) : null; } catch { out = null; }
       if (out) {
-        const src = (cand?.groundingMetadata?.groundingChunks || []).map((c: any) => c?.web?.uri).filter(Boolean);
-        out._src = src.slice(0, 10);
+        const src = (cand?.groundingMetadata?.groundingChunks || []).map((c: any) => [c?.web?.title, c?.web?.uri].filter(Boolean).join(" ")).filter(Boolean);
+        out._src = src.slice(0, 15);
         break outer;
       }
       lastErr = `${m} bad json`;
+    }
+  }
+
+  // ---------- 2b. CHECK STEP: a separate, strict reviewer looks at the draft and the real sources ----------
+  if (out && Date.now() - T0 < 100000) { // stay inside the time limit
+    const review = `You are a strict fact-checker for IRIS. Below is IRIS's draft report (JSON) and the list of web sources Google actually returned.
+Remove a news item only if it is clearly made up (no source title fits it), clearly older than 14 days, the same as an ALREADY REPORTED item with nothing new, or useless for MY ROSE BD. If no news is left, the summary must say plainly that there is no big new news this time. Make every idea concrete and doable (who does it, what exactly). Keep Bangla simple. Keep the same JSON shape and answer ONLY the JSON.
+ALREADY REPORTED: ${[...new Set(seen)].slice(0, 25).join(" | ")}
+SOURCES: ${(out._src || []).join(" ")}
+DRAFT: ${JSON.stringify({ summary: out.summary, users: out.users, news: out.news, ideas: out.ideas }).slice(0, 9000)}`;
+    for (const key of keys.slice(0, 2)) {
+      let done = false;
+      for (const m of ["gemini-3.5-flash", "gemini-flash-latest", "gemini-3.5-flash-lite"]) {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+          method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+          body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: review }] }], generationConfig: { temperature: 0.1, maxOutputTokens: 4000, responseMimeType: "application/json" } }),
+          signal: AbortSignal.timeout(45000),
+        }).catch(() => null);
+        const d = r?.ok ? await r.json().catch(() => null) : null;
+        const t = (d?.candidates?.[0]?.content?.parts || []).map((p: any) => p?.text || "").join("");
+        try { const v = JSON.parse((t.match(/\{[\s\S]*\}/) || [""])[0]); if (v && (v.news || v.ideas)) { out = { ...out, ...v }; done = true; break; } } catch { /* keep the draft */ }
+      }
+      if (done) break;
     }
   }
 
