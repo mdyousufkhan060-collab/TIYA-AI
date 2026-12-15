@@ -3,6 +3,7 @@ import { setPetNamesAllowed } from './roseFiles/petNames';
 import { OWNER_TALK } from './roseFiles/talkWithAdmin';
 import { ADMIN_MAYA } from './roseFiles/adminMaya';
 import { ADMIN_HEART, adminHeartContext } from './roseFiles/adminHeart';
+import { journalLine } from '../lib/adminJournal'; // 🔒 Dec 15 2026: ROSE's diary about him
 import { EMOTIONAL_CORE, EMOTIONAL_LIGHT } from './roseFiles/emotionalCore';
 import { currentDialect, dialectGuide, setSettingsDialect } from './roseFiles/dialects';
 import { companionNow } from '../lib/companionMemory';
@@ -478,6 +479,7 @@ export function buildTiyaSystemPrompt(
     const recent = ownerRecentLines(recentMessages);
     if (recent) lines.push(recent);
     lines.push(adminHeartContext(recentMessages));
+    const diary = journalLine(); if (diary) lines.push(diary); // 🔒 Dec 15 2026 (adminJournal.ts)
     lines.push(languageFirst);
     lines.push('FINAL REMINDER (him): no ready lines — hear HIS words, feel the moment, answer in HIS way of talking with the one feeling YOUR HEART NOW shows, in fresh words; quick and clear when he works; honest always. Call him only "ইউসুফ", rarely.');
   } else {

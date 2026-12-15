@@ -118,6 +118,7 @@ import { speakText } from './lib/feedback';
 import { useOwnerAlerts } from './hooks/useOwnerAlerts';
 import { useInboxVoice } from './hooks/useInboxVoice';
 import { useShopKeySync } from './hooks/useShopKeySync'; // 🔒 Dec 14 2026: own key → shop chat (server)
+import { useAdminJournal } from './hooks/useAdminJournal'; // 🔒 Dec 15 2026: ROSE's diary about the admin
 import { doJump, jumpOf } from './lib/notifyJump';
 import { startPushBridge } from './lib/pushBridge';
 import { startVoiceIdle } from './lib/voiceIdle'; // 🔒 Dec 14 2026: bell tap → orders / inbox
@@ -858,6 +859,7 @@ export default function App() {
   // Dec 7 2026 (owner OK): INBOX — phone queue sync + ROSE says new WhatsApp / Page / e-mail messages (Business users only)
   useInboxVoice({ userId: session?.user?.id, voiceName: settings.voiceName, apiKey: settings.apiKey, busy: () => voiceStateRef.current !== 'idle' });
   useShopKeySync(session?.user?.id, settings.apiKey, settings.providerConnections?.groq?.apiKey);
+  useAdminJournal(session?.user?.id, isOwner);
   // 🔒 Dec 14 2026 (ROSE 59): phone notifications for orders / messages while ROSE is closed; a tap opens that page (lib/pushBridge.ts)
   useEffect(() => {
     const uid = session?.user?.id;
