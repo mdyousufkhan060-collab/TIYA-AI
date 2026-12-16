@@ -37,17 +37,43 @@ header .r span{padding:9px 16px;border-radius:8px;font-family:Poppins;font-weigh
 .view{flex:1;position:relative;overflow:hidden}
 .view iframe{position:absolute;left:0;top:0;width:1440px;height:1100px;border:0;transform-origin:0 0}
 .tag{position:absolute;left:18px;bottom:18px;background:rgba(31,21,48,.82);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;font-size:15px}
+.hero{max-width:1440px;margin:0 auto;padding:34px 28px 40px;display:grid;grid-template-columns:minmax(330px,420px) 1fr;gap:44px;align-items:center}
+.txt .kick{display:inline-block;font-size:13px;font-weight:600;color:#4b3f5c;background:#fff;border:1px solid #e6dccf;border-radius:999px;padding:6px 14px;margin-bottom:16px}
+.txt .kick{color:#059669}
+.txt h1{font-size:38px;line-height:1.2;font-weight:700;margin-bottom:16px}
+.txt h1 i{font-style:normal;color:#e11d74}
+.txt .lead{font-size:17px;line-height:1.6;color:#3d3350;margin-bottom:14px}
+.txt ol{margin:0 0 14px 22px;font-size:16.5px;line-height:1.55;color:#3d3350}
+.txt ol li{margin:4px 0}
+.txt .tip{font-size:15px;color:#5b4f6b;margin-bottom:22px}
+.txt .cta{display:flex;gap:12px;flex-wrap:wrap}
+.txt .cta span{padding:13px 22px;border-radius:999px;font-weight:700;font-size:16px}
+.txt .cta .p{background:#db2777;color:#fff}
+.txt .cta .g{border:1.5px solid #d9cfc5;background:#fff}
+.txt .small{margin-top:14px;font-size:13px;color:#7a6b8a}
+.hero .win{margin:0;max-width:none}
+.hero .in{height:600px}
+.hero .side{width:290px}
 .note{max-width:1280px;margin:0 auto 30px;padding:0 24px;color:#7a6b8a;font-size:14px}
 </style></head><body>
 <header><span class="m">☰</span><b>🌹 MY ROSE BD</b><span style="color:#777;font-size:13px;margin-left:14px">Shop Designs · Talk to ROSE · Team · Pricing · Download</span>
 <div class="r"><span style="border:1px solid #ddd;background:#fff">Sign in with Google</span><span style="background:#db2777;color:#fff">GET STARTED</span></div></header>
 
-<div class="top">
- <h1>আপনার অনলাইন দোকান, অর্ডার থেকে ডেলিভারি, <i>এক অ্যাপে।</i></h1>
- <div class="cta"><span style="background:#db2777;color:#fff">৩০ দিন ফ্রি শুরু করুন</span><span style="border:1px solid #d9cfc5;background:#fff">দোকানের ডিজাইন দেখুন</span></div>
-</div>
-
-<div class="win"><div class="in">
+<div class="hero">
+ <div class="txt">
+  <p class="kick">● ঢাকা থেকে বানানো · বাংলায় কথা বলে</p>
+  <h1>আপনার অনলাইন দোকান, অর্ডার থেকে ডেলিভারি, <i>এক অ্যাপে।</i></h1>
+  <p class="lead">ওয়েবসাইট, অর্ডার, কুরিয়ার, ভুয়া অর্ডার চেক — সব এক জায়গায়। কাস্টমারের মেসেজের উত্তর ROSE লিখে দেয়, পাঠানোর আগে আপনাকে জিজ্ঞেস করে।</p>
+  <ol>
+   <li>Gmail দিয়ে ঢুকুন, দোকানের নাম দিন।</li>
+   <li>পছন্দের ডিজাইন বাছুন — দোকান তৈরি কয়েক মিনিটে।</li>
+   <li>পণ্য তুলুন — অর্ডার আসে ফোনে, কুরিয়ার আর উত্তর ROSE সামলায়।</li>
+  </ol>
+  <p class="tip">টিপ: ফোন আর কম্পিউটার — একই দোকান, একই অ্যাডমিন, সব জায়গায় এক সাথে বদলায়।</p>
+  <div class="cta"><span class="p">১৫ দিন ফ্রি শুরু করুন ↗</span><span class="g">দোকানের ডিজাইন দেখুন</span></div>
+  <p class="small">মাসে ১,৫০০ টাকা থেকে · নিজের ডোমেইন · Android, Windows, ওয়েব</p>
+ </div>
+ <div class="win"><div class="in">
  <div class="side">
   <div class="ic"><span>🛒</span><span>📦</span><span>🚚</span><span>🤖</span></div>
   <div class="phone"><div class="notch"></div><div class="scr"><iframe id="ph" loading="lazy"></iframe></div></div>
@@ -58,6 +84,7 @@ header .r span{padding:9px 16px;border-radius:8px;font-family:Poppins;font-weigh
   <div class="view" id="view"><iframe id="pc" loading="lazy"></iframe><div class="tag" id="tag"></div></div>
  </div>
 </div></div>
+</div>
 <p class="note">MOCKUP ONLY — বামে ফোনে দোকান, ডানে কম্পিউটারে একই দোকান; প্রতি ৬ সেকেন্ডে পরের দোকান। নিচের চিপে চাপলে সেই দোকান।</p>
 <script>
 const S=[['fashionhub','FashionHub','পোশাকের দোকান'],['foodbazaar','FoodBazaar','খাবারের দোকান'],['glowbeauty','GlowBeauty','বিউটি শপ'],['gadgetzone','GadgetZone','গ্যাজেট শপ'],['cakehouse','CakeHouse','কেকের দোকান'],['sotadari','Sotadari','মুদি দোকান']];
