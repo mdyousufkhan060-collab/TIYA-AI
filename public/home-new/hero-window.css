@@ -20,4 +20,4 @@
 .hw-view{flex:1;position:relative;overflow:hidden;display:block}
 @media (max-width:1100px){.nh-in.hw-on{grid-template-columns:1fr}}
 
-@media (max-width:820px){.nh-in.hw-on h1{font-size:32px}.hw{padding:12px;border-radius:26px;max-width:380px;margin:0 auto}.hw-main{display:none}.hw-side{width:100%}.hw-in{height:640px}}
+@media (max-width:820px){.nh-in.hw-on h1{font-size:32px}.hw{padding:10px;border-radius:26px;width:100%;max-width:360px;margin:0 auto;box-sizing:border-box}.hw-main{display:none}.hw-side{width:auto;flex:1}.hw-in{height:600px}}
