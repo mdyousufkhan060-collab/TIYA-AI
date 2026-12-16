@@ -563,6 +563,7 @@ function start(S, P, liveId) {
   }
   var slideTimer;
   function home() {
+    if (!S.live && window.__human && window.__human.has(id)) return window.__human.home({ key: id, S: S, P: P, pic: pic, tk: tk, card: card, bimg: bimg, trust: LOOK2 ? trust2 : null, recent: window.__recent ? window.__recent.row(S.slug || S.name, P, null, { lang: LANG, pic: pic, tk: tk }) : '' }); /* 🔒 Dec 16 2026: human-made look for demo shops (humanlook.js) */
     var b = S.banners;
     // Dec 4 2026 (owner, LOCKED): a banner with a photo = the whole photo fills the banner; the two optional words
     // (big h, small sub) sit on the photo with a soft shade and Shop Now. Old title/badge are not shown on photos.
