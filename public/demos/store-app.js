@@ -508,7 +508,7 @@ function start(S, P, liveId) {
   if (LOOK2) { var card1 = card; card = function (p) { return card2(p); }; void card1; }
   function trust2() {
     return '<div class="trust2">' + [['🚚', 'Fast Delivery', 'All over Bangladesh'], ['💵', 'Cash on Delivery', 'Pay when you receive'], ['↺', 'Easy Return', '7-day return policy'], ['🔒', 'Secure Payment', '100% protected']]
-      .map(function (x) { return '<div><i>' + x[0] + '</i><span><b>' + x[1] + '</b>' + x[2] + '</span></div>'; }).join('') + '</div>';
+      .map(function (x, j) { return '<div><i>' + ((window.__shopTrustIcons || [])[j] || x[0]) + '</i><span><b>' + x[1] + '</b>' + x[2] + '</span></div>'; }).join('') + '</div>';
   }
   // official logos (Facebook, Instagram, YouTube, TikTok), always in this order
   var SOC = {
