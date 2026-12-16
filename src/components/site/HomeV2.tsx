@@ -88,7 +88,7 @@ export const HomeV2: React.FC<{ appUrl: string; signedIn: boolean }> = ({ appUrl
         <p className="mt-3 text-[17px] text-slate-400">Tap a design to open the live demo — or its admin panel.</p>
       </div>
       <div className="mx-auto mt-9 max-w-[1440px]"><ShopPhoneRail /></div>
-      <div className="mx-auto mt-6 max-w-[1200px] px-5 md:px-10"><a href="/demos" className={btnGhost}>See all 13 designs →</a></div>
+      <div className="mx-auto mt-6 max-w-[1200px] px-5 md:px-10"><a href="/demos" className={btnGhost}>See all 16 designs →</a></div>
     </section>
 
     {/* HOW IT WORKS */}
@@ -96,7 +96,7 @@ export const HomeV2: React.FC<{ appUrl: string; signedIn: boolean }> = ({ appUrl
       <K>HOW IT WORKS</K>
       <H2>Live in three steps.</H2>
       <div className="mt-10 grid gap-5 md:grid-cols-3">
-        {([['Pick a design', '13 designs for food, fashion, grocery, pharmacy and more.'], ['Add name & phone', 'Your logo and products — or let ROSE add them by voice.'], ['Start selling', 'yourshop.myrosebd.com or your own domain, in 1 minute.']] as Array<[string, string]>).map(([t, d], i) => (
+        {([['Pick a design', '16 designs for food, fashion, grocery, pharmacy, computer parts, industrial and more.'], ['Add name & phone', 'Your logo and products — or let ROSE add them by voice.'], ['Start selling', 'yourshop.myrosebd.com or your own domain, in 1 minute.']] as Array<[string, string]>).map(([t, d], i) => (
           <div key={t} className="rounded-3xl border border-white/[0.08] bg-[#0d0e13] p-7">
             <span className="grid h-11 w-11 place-items-center rounded-full bg-pink-400 text-lg font-extrabold text-black">{i + 1}</span>
             <h3 className="mt-4 text-[21px] font-bold">{t}</h3>

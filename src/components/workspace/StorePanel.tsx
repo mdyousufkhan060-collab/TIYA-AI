@@ -217,7 +217,7 @@ export const slugify = (t: string) =>
     .replace(/^-+|-+$/g, '')
     .slice(0, 32);
 /** Names that cannot become yourshop.myrosebd.com (site pages, mail, demo stores). */
-export const RESERVED_SLUGS = ['www', 'app', 'api', 'admin', 'mail', 'webmail', 'shop', 'demos', 'demo', 'autodiscover', 'autoconfig', 'ftp', 'cpanel', 'ns1', 'ns2', 'rose', 'help', 'support', 'blog', 'foodbazaar', 'fashionhub', 'sotadari', 'shopshotoi', 'homenest', 'medicare', 'printpack', 'glowbeauty', 'gadgetzone', 'noorislamic', 'boighor', 'cakehouse'];
+export const RESERVED_SLUGS = ['www', 'app', 'api', 'admin', 'mail', 'webmail', 'shop', 'demos', 'demo', 'autodiscover', 'autoconfig', 'ftp', 'cpanel', 'ns1', 'ns2', 'rose', 'help', 'support', 'blog', 'foodbazaar', 'fashionhub', 'sotadari', 'shopshotoi', 'homenest', 'medicare', 'printpack', 'glowbeauty', 'gadgetzone', 'noorislamic', 'boighor', 'cakehouse', 'dapperclub', 'bytebuild', 'powertech'];
 
 const LandingLazy = React.lazy(() => import('./LandingPagesPanel').then((m) => ({ default: m.LandingPagesPanel })));
 export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; startTab?: string; onExit?: () => void; adminLook?: AdminStudio | null }> = ({ userId, forceStoreId, startTab, onExit, adminLook }) => {

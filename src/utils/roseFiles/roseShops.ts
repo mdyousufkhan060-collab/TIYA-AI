@@ -2,7 +2,7 @@ import { supabase } from '../../lib/supabase';
 
 /**
  * ROSE file: OUR SHOPS (everyone). Two lists ROSE keeps apart:
- * 1 OUR DESIGNS: the 13 demo shops on myrosebd.com (these are "our shops / our websites" when people ask).
+ * 1 OUR DESIGNS: the 16 demo shops on myrosebd.com (these are "our shops / our websites" when people ask).
  * 2 SHOPS USING ROSE: real customers' shops, filled AUTOMATICALLY from the database every 10 minutes (name, what
  *   they sell, link). They belong to those customers: mention them, open one only when asked.
  * LOCKED (owner, Nov 29 2026 8:30 AM). Do not change unless the owner asks.
@@ -20,6 +20,9 @@ const DEMOS: Array<[string, string, string]> = [
   ['noorislamic', 'Noor Islamic', 'Islamic items: attar, prayer mats, tasbih, Islamic books, hijab & abaya, gift sets'],
   ['boighor', 'BoiGhor', 'books: novels, academic, self-help, children, English books, stationery'],
   ['cakehouse', 'CakeHouse', 'cakes & gifts: birthday cakes, cupcakes, cookies, chocolates, flowers, gift boxes'],
+  ['dapperclub', 'Dapper Club', 'watches, sunglasses, wallets, smart watches, gift sets'],
+  ['bytebuild', 'ByteBuild', 'computer parts: processors, motherboards, RAM, SSD/HDD, graphics cards, casings, monitors'],
+  ['powertech', 'PowerTech Industrial', 'factory automation for garment & textile: VFD inverters (Delta, Danfoss, Siemens, INVT, Mitsubishi, Schneider), PLC, HMI, servo motors, sewing machine servo & control box, IGBT & boards, panels & sensors'],
   ['tour', 'Double Line Tours', 'tours & travel agency: tour packages in Bangladesh and abroad, bookings, visa help'],
 ];
 
@@ -61,7 +64,7 @@ export function roseShopsFile(isAdmin: boolean): string {
     : '- (none yet, or the list is still loading)';
   return [
     'OUR SHOPS AND WEBSITES (ROSE / myrosebd.com):',
-    '1 OUR DESIGNS: the 13 ready shop websites we built to show what ROSE makes. When anyone asks "তোমাদের কি কি দোকান / ওয়েবসাইট আছে", "দোকানগুলো দেখাও", "ওয়েবসাইটগুলো দেখাও", these are the answer: say there are 13 designs, name them short (what each sells), then open https://www.myrosebd.com/demos/ (all designs together) and follow SITE TOUR. To show one: https://<key>.myrosebd.com/',
+    '1 OUR DESIGNS: the 16 ready shop websites we built to show what ROSE makes. When anyone asks "তোমাদের কি কি দোকান / ওয়েবসাইট আছে", "দোকানগুলো দেখাও", "ওয়েবসাইটগুলো দেখাও", these are the answer: say there are 13 designs, name them short (what each sells), then open https://www.myrosebd.com/demos/ (all designs together) and follow SITE TOUR. To show one: https://<key>.myrosebd.com/',
     ...DEMOS.map(([k, n, w]) => `- ${n} (${k}) · ${w}`),
     '2 SHOPS USING ROSE (real customers who took our website; this list updates by itself): these shops belong to their owners. Never open them as "our" shop. After showing our designs you may say e.g. "আমাদের ওয়েবসাইট নিয়ে এখন <name> ব্যবহার করছেন, তাঁরা <what they sell> বিক্রি করেন; চাইলে সেখানে গিয়ে দেখতে পারেন।" Open one only when the person asks to see it ("দেখাও", "নিয়ে যাও"), then follow SITE TOUR and show how it is arranged.',
     real,

@@ -1,3 +1,4 @@
+/* Dec 16 2026: MERGED into stores.js (bottom). This file is no longer loaded — kept only for history. */
 /* Dec 16 2026 (owner: "আরো ২–৩টা ওয়েবসাইট রেডি করো: চশমা-ঘড়ি-মানিব্যাগ, কম্পিউটার পার্টস-মনিটর, ইন্ডাস্ট্রিয়াল ইনভার্টার-IGBT-IC"):
    3 NEW demo designs — PREVIEW ONLY until the owner says OK (then they join the demo list, home page and the agents' knowledge).
    Same data shape as stores.js. Photos: Unsplash (free under the Unsplash License). Own file; store.html loads it after stores.js. */

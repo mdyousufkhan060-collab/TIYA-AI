@@ -21,6 +21,9 @@ export const SHOPS: Shop[] = [
   S('noorislamic', '🕌', 'Noor Islamic', 'Islamic', 'ইসলামিক পণ্য', 'photo-1587617425953-9075d28b8c46'),
   S('boighor', '📚', 'BoiGhor', 'Books', 'বই', 'photo-1495446815901-a7297e633e8d'),
   S('cakehouse', '🎂', 'CakeHouse', 'Cake & Gifts', 'কেক ও গিফট', 'photo-1606983340126-99ab4feaa64a'),
+  S('dapperclub', '⌚', 'Dapper Club', 'Watches & Accessories', 'ঘড়ি, চশমা ও মানিব্যাগ', 'photo-1524805444758-089113d48a6d'),
+  S('bytebuild', '🖥️', 'ByteBuild', 'Computer Parts', 'কম্পিউটার পার্টস ও মনিটর', 'photo-1587302912306-cf1ed9c33146'),
+  S('powertech', '⚡', 'PowerTech Industrial', 'Industrial', 'ইনভার্টার, PLC ও কারখানার যন্ত্রাংশ', 'photo-1636986056375-184676d8ca14'),
   S('tour', '✈️', 'Double Line Tours', 'Tours & Travel', 'ট্যুর ও ট্রাভেল', 'https://ukgwipazzjstjkdfaozg.supabase.co/storage/v1/object/public/public-assets/demos/tour/coxsbazar.jpg', 'https://www.myrosebd.com/demos/tour.html'),
 ];
 

@@ -7,7 +7,7 @@
 import { ShopPhoneRail } from './ShopPhoneRail';
 import React from 'react';
 
-export const SHOPS = ['fashionhub', 'foodbazaar', 'gadgetzone', 'glowbeauty', 'cakehouse', 'boighor', 'homenest', 'medicare', 'noorislamic', 'printpack', 'shopshotoi', 'sotadari'];
+export const SHOPS = ['fashionhub', 'foodbazaar', 'gadgetzone', 'glowbeauty', 'cakehouse', 'boighor', 'homenest', 'medicare', 'noorislamic', 'printpack', 'shopshotoi', 'sotadari', 'dapperclub', 'bytebuild', 'powertech'];
 // Dec 9 2026 15:32 (owner): INSIDE THE ADMIN = 8 banners in his blue "Admin Panel" style (public/seo/banners), made from
 // real demo-admin screens (staff = his own picture). Tap = that topic's page.
 const BANNERS: Array<{ img: string; title: string; href: string }> = [
@@ -103,7 +103,7 @@ export const HomeDoors: React.FC<{ appUrl: string; signedIn: boolean }> = ({ app
       <div className="relative overflow-hidden rounded-[28px] border border-[#13504a] p-6 md:min-h-[470px] md:p-8 md:pr-[300px]" style={{ background: 'radial-gradient(120% 90% at 80% 0%,#0d3b36 0%,#0b1c1d 55%,#090f12 100%)' }}>
         <p className="text-xs font-bold tracking-[0.22em] text-teal-300">ONLINE SHOP</p>
         <h2 className="mt-2 text-[26px] font-extrabold leading-[1.1] md:text-[34px]">Your shop.<br />Live in minutes.</h2>
-        <p className="mt-2 max-w-[330px] text-[15px] text-slate-300">13 designs, your own domain, COD and bKash/Nagad, courier and fake-order check.</p>
+        <p className="mt-2 max-w-[330px] text-[15px] text-slate-300">16 designs, your own domain, COD and bKash/Nagad, courier and fake-order check.</p>
         <div className="mt-3 flex flex-wrap gap-1.5">{['Order Shield', 'Steadfast', 'Invoice'].map((c) => <span key={c} className="rounded-full border border-white/15 px-3 py-1 text-xs text-slate-200">{c}</span>)}</div>
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <a href="/start" className="inline-flex rounded-2xl bg-teal-500 px-6 py-3 text-[15px] font-extrabold text-[#04211e] hover:bg-teal-400">Start free · 15 days</a>
@@ -124,7 +124,7 @@ export const HomeDoors: React.FC<{ appUrl: string; signedIn: boolean }> = ({ app
 
     {/* QUICK FACTS */}
     <div className="mx-auto grid max-w-[700px] grid-cols-2 gap-4 px-4 py-7 text-center text-[13px] text-slate-400 md:grid-cols-4">
-      {([['22', 'languages'], ['13', 'shop designs'], ['15 days', 'free trial'], ['24/7', 'ROSE']] as Array<[string, string]>).map(([n, l]) => (
+      {([['22', 'languages'], ['16', 'shop designs'], ['15 days', 'free trial'], ['24/7', 'ROSE']] as Array<[string, string]>).map(([n, l]) => (
         <div key={l}><b className="block text-[26px] font-extrabold text-white">{n}</b>{l}</div>
       ))}
     </div>
