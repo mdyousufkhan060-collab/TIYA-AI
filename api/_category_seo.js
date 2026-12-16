@@ -1,3 +1,4 @@
+import { cutWords, fitTitle } from './_seo_fit.js'; // Dec 16 2026: 60 / 160 characters
 // Dec 16 2026 (owner: "দোকানগুলো যেন র‍্যাঙ্কিং-এ থাকে" — research: category pages rank for searches like
 // "hoodie price in Bangladesh"). Every shop category gets its own address Google can read: shop.com/?c=<category>.
 // The page looks the same (the shop app opens that category); only <head> and the hidden first-screen list change.
@@ -34,9 +35,9 @@ export function catHead(s, c, cats, prods, shopUrl) {
   const prices = list.map((p) => Number(p.price)).filter((n) => n > 0);
   const from = prices.length ? Math.min(...prices) : 0;
   const url = catUrl(shopUrl, c);
-  const title = `${c.name} price in Bangladesh | ${name}`.slice(0, 70);
+  const title = fitTitle(`${c.name} price in Bangladesh`, name);
   const own = String(c.description || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-  const desc = (own || `Buy ${c.name} online from ${name}: ${list.length} item${list.length === 1 ? '' : 's'}${from ? ` from ৳${from.toLocaleString('en-IN')}` : ''}. Home delivery all over Bangladesh, cash on delivery.`).slice(0, 180);
+  const desc = (own || `Buy ${c.name} online from ${name}: ${list.length} item${list.length === 1 ? '' : 's'}${from ? ` from ৳${from.toLocaleString('en-IN')}` : ''}. Home delivery all over Bangladesh, cash on delivery.`); const descCut = cutWords(desc, 160);
   const pic = (list.find((p) => (p.images || [])[0]) || {}).images?.[0] || c.banner_url || '';
   const ld = [
     {
@@ -51,12 +52,12 @@ export function catHead(s, c, cats, prods, shopUrl) {
   const head = [
     `<title>${esc(title)}</title>`,
     '<meta name="robots" content="index, follow" />',
-    `<meta name="description" content="${esc(desc)}" />`,
+    `<meta name="description" content="${esc(descCut)}" />`,
     `<link rel="canonical" href="${esc(url)}" />`,
     '<meta property="og:type" content="website" />',
     `<meta property="og:site_name" content="${esc(name)}" />`,
     `<meta property="og:title" content="${esc(title)}" />`,
-    `<meta property="og:description" content="${esc(desc)}" />`,
+    `<meta property="og:description" content="${esc(descCut)}" />`,
     `<meta property="og:url" content="${esc(url)}" />`,
     /^https?:\/\//.test(pic) ? `<meta property="og:image" content="${esc(pic)}" />` : '',
     `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`,

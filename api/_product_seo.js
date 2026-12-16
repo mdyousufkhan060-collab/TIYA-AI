@@ -6,6 +6,7 @@ import { esc } from './_store.js';
 import { breadcrumbLd } from './_breadcrumb.js'; // Dec 14 2026: Shop › Category › Product for Google
 
 const img = (u) => (u && /^https?:\/\//.test(u) ? u : '');
+import { cutWords, fitTitle } from './_seo_fit.js'; // Dec 16 2026: 60 / 160 characters
 const plain = (t, n) => String(t || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 
 /** The product's address key: its SEO slug if the shop set one, else its id. */
@@ -55,15 +56,16 @@ export function productHead(s, p, shopUrl, extra = {}, offerMore = {}) { // Dec 
   const sd = p.seo || {};
   const shopName = s.name || s.slug;
   const url = productUrl(shopUrl, p);
-  const title = plain(sd.title || `${p.name} | ${shopName}`, 70);
+  const title = sd.title ? plain(sd.title, 70) : fitTitle(plain(p.name, 120), shopName);
   const price = Number(p.price || 0);
   // 🔒 Dec 13 2026 (owner: "দাম পরিবর্তন করলে যেন অটোমেটিক আপডেট হয়"; iyabd's saved text said "Price 700 Tk" while the price
   // was 670): a price written inside the saved description always shows TODAY's price
   const fixPrice = (t) => String(t || '').replace(/((?:price|দাম|মূল্য)\s*:?\s*(?:৳|tk\.?|bdt)?\s*)[0-9০-৯][0-9০-৯,]*(\s*(?:tk|taka|টাকা|৳)?)/gi, (m, a, b) => `${a}${/[০-৯]/.test(m) ? String(price).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d]) : price}${b}`);
   const desc = plain(
     fixPrice(sd.description || p.short_description || p.description || `${p.name} · ৳${price.toLocaleString('en-IN')} · ${shopName}. Home delivery all over Bangladesh, cash on delivery.`),
-    180,
+    400,
   );
+  const descCut = cutWords(desc, 160);
   const pics = (p.images || []).map(img).filter(Boolean).slice(0, 6);
   const inStock = Number(p.stock) > 0;
   const ld = {
@@ -90,12 +92,12 @@ export function productHead(s, p, shopUrl, extra = {}, offerMore = {}) { // Dec 
   const head = [
     `<title>${esc(title)}</title>`,
     '<meta name="robots" content="index, follow, max-image-preview:large" />',
-    `<meta name="description" content="${esc(desc)}" />`,
+    `<meta name="description" content="${esc(descCut)}" />`,
     `<link rel="canonical" href="${esc(url)}" />`,
     '<meta property="og:type" content="product" />',
     `<meta property="og:site_name" content="${esc(shopName)}" />`,
     `<meta property="og:title" content="${esc(title)}" />`,
-    `<meta property="og:description" content="${esc(desc)}" />`,
+    `<meta property="og:description" content="${esc(descCut)}" />`,
     `<meta property="og:url" content="${esc(url)}" />`,
     pics[0] ? `<meta property="og:image" content="${esc(pics[0])}" />` : '',
     `<meta property="product:price:amount" content="${price}" />`,

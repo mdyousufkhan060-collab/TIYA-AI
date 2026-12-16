@@ -7,6 +7,7 @@ import { findProduct, productHead, productKey, productUrl, shipReturn } from './
 import { catHead, catKey, catLinks, findCat } from './_category_seo.js'; // Dec 16 2026 (owner: ranking): category pages ?c= // 🔒 Dec 9 2026 (owner): each product its own page for Google
 
 import { readFileSync } from 'node:fs';
+import { cutWords, fitTitle } from './_seo_fit.js'; // Dec 16 2026: 60 / 160 characters
 import { join } from 'node:path';
 
 // 🔒 Dec 12 2026 (owner): first-screen cards use the photo's small copy (name-s.webp); the big one if it is missing
@@ -61,8 +62,8 @@ export default async function handler(req, res) {
       const url = shopUrl(s);
       const seo = s.seo || {};
       const name = s.name || s.slug;
-      const title = (seo.title || `${name}${s.name_bn ? ' · ' + s.name_bn : ''}${s.tagline ? ' · ' + s.tagline : ''}`).slice(0, 70);
-      const desc = (seo.description || `${name}${s.name_bn ? ' (' + s.name_bn + ')' : ''}: ${s.tagline || 'online shop'}. Home delivery all over Bangladesh${s.city ? ', from ' + s.city : ''}. Cash on delivery.`).slice(0, 180);
+      const title = seo.title ? String(seo.title).slice(0, 70) : fitTitle(name, s.tagline || s.name_bn || '');
+      const desc = (seo.description || `${name}${s.name_bn ? ' (' + s.name_bn + ')' : ''}: ${s.tagline || 'online shop'}. Home delivery all over Bangladesh${s.city ? ', from ' + s.city : ''}. Cash on delivery.`); const descCut = cutWords(desc, 160);
       const pic = img(s.logo_url) || img((s.banners || []).find((b) => b && b.img)?.img) || img(prods.find((p) => (p.images || [])[0])?.images[0]);
       const ld = {
         '@context': 'https://schema.org',
@@ -86,12 +87,12 @@ export default async function handler(req, res) {
       let head = [
         `<title>${esc(title)}</title>`,
         '<meta name="robots" content="index, follow" />',
-        `<meta name="description" content="${esc(desc)}" />`,
+        `<meta name="description" content="${esc(descCut)}" />`,
         `<link rel="canonical" href="${esc(url)}" />`,
         `<meta property="og:type" content="website" />`,
         `<meta property="og:site_name" content="${esc(name)}" />`,
         `<meta property="og:title" content="${esc(title)}" />`,
-        `<meta property="og:description" content="${esc(desc)}" />`,
+        `<meta property="og:description" content="${esc(descCut)}" />`,
         `<meta property="og:url" content="${esc(url)}" />`,
         // 🔒 Dec 14 2026 (owner OK): the shop's NAME PLATE (logo, name, ✓ verified, JPEG 1200×630, src/lib/shopNamePlate.ts) for a shared home link
         seo.og_plate && img(String(seo.og_plate)) ? `<meta property="og:image" content="${esc(String(seo.og_plate))}" />\n<meta property="og:image:type" content="image/${/\.png$/i.test(String(seo.og_plate)) ? 'png' : 'jpeg'}" />` : pic ? `<meta property="og:image" content="${esc(pic)}" />` : '',
@@ -185,7 +186,7 @@ export default async function handler(req, res) {
         }).join('');
         // list pages: Previous / Next links (the shop app shows its own list right after)
         const pager = pages > 1 && !prod ? `<nav aria-label="Pages" style="display:flex;justify-content:center;gap:14px;margin:14px 0;font-weight:700;font-size:14px">${page > 1 ? `<a href="${esc(pageUrl(page - 1))}" rel="prev">← ${page - 1 === 1 ? 'Home' : 'Page ' + (page - 1)}</a>` : ''}<span>Page ${page} / ${pages}</span>${page < pages ? `<a href="${esc(pageUrl(page + 1))}" rel="next">Page ${page + 1} →</a>` : ''}</nav>` : '';
-        quick = `<div id="ssrQuick">${ban ? `<div class="slider picsl" style="margin-bottom:12px;height:auto;aspect-ratio:16/9;max-height:420px"><img src="${esc(ui(ban.img, 1600))}" alt="${esc(name)}" fetchpriority="high" style="width:100%;height:100%;object-fit:cover;display:block"></div>` : `<section class="panel" style="text-align:center;padding:22px 18px">${pic ? `<img src="${esc(pic)}" alt="" style="width:56px;height:56px;object-fit:contain;border-radius:12px">` : ''}<h1 style="margin:6px 0 0;font-size:22px">${esc(name)}</h1></section>`}${cards ? `<div class="grid" style="margin-top:12px">${cards}</div>` : ''}${onList ? pager : ''}<div style="${sr}">${onList ? '' : pager}<h1>${esc(name)}</h1><p>${esc(desc)}</p>${list ? `<ul>${list}</ul>` : ''}</div></div>`;
+        quick = `<div id="ssrQuick">${ban ? `<div class="slider picsl" style="margin-bottom:12px;height:auto;aspect-ratio:16/9;max-height:420px"><img src="${esc(ui(ban.img, 1600))}" alt="${esc(name)}" fetchpriority="high" style="width:100%;height:100%;object-fit:cover;display:block"></div>` : `<section class="panel" style="text-align:center;padding:22px 18px">${pic ? `<img src="${esc(pic)}" alt="" style="width:56px;height:56px;object-fit:contain;border-radius:12px">` : ''}<h1 style="margin:6px 0 0;font-size:22px">${esc(name)}</h1></section>`}${cards ? `<div class="grid" style="margin-top:12px">${cards}</div>` : ''}${onList ? pager : ''}<div style="${sr}">${onList ? '' : pager}${ban ? `<h1>${esc(name)}</h1>` : `<h2>${esc(name)}</h2>`}<p>${esc(desc)}</p>${list ? `<ul>${list}</ul>` : ''}</div></div>`;
       }
       html = html.replace('<div class="wrap" id="view"></div>', () => `<div class="wrap" id="view">${quick}</div>`);
       // Dec 6 2026: the cached copy is served at once and refreshed in the background (a change shows within ~30 s)
