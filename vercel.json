@@ -180,7 +180,7 @@
     },
     {
       "source": "/shop/:slug/about",
-      "destination": "/api/shop?slug=:slug"
+      "destination": "/api/shop?slug=:slug&about=1"
     },
     {
       "source": "/((?:app|developers|rose-support|demo-admin|start)(?:/.*)?|videos/?|reviews/?|community/?|beta/?)",
@@ -202,6 +202,8 @@
       ],
       "destination": "/api/spa"
     },
+    { "source": "/about", "has": [{ "type": "host", "value": "(?<sub>[a-z0-9-]+)\\.myrosebd\\.com" }], "missing": [{ "type": "host", "value": "www\\.myrosebd\\.com" }], "destination": "/api/shop?about=1" },
+    { "source": "/about", "missing": [{ "type": "host", "value": "(.*\\.)?myrosebd\\.com" }, { "type": "host", "value": ".*\\.vercel\\.app" }, { "type": "host", "value": "localhost" }], "destination": "/api/shop?about=1" },
     {
       "source": "/((?!.*\\.).*)",
       "has": [

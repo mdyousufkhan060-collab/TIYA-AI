@@ -112,7 +112,7 @@ export default async function handler(req, res) {
       const cat = cRaw && full ? findCat(full.cats, cRaw) : null;
       const catInfo = cat ? catHead(s, cat, full.cats, full.prods, url) : null;
       if (catInfo) head = catInfo.head;
-      if (!prod && !catInfo && isAboutPath(path)) head = aboutHead(full ? full.r : s, url, pic); // 🔒 Dec 16 2026 (owner OK): About · Contact page
+      if (!prod && !catInfo && (isAboutPath(path) || new URL(req.url, 'https://x').searchParams.get('about') === '1')) head = aboutHead(full ? full.r : s, url, pic); // 🔒 Dec 16 2026 (owner OK): About · Contact page
       if (cRaw && !cat && full) notFound = true;
       // 🔒 Dec 12 2026 (owner: SEO "6" — pagination): a big shop's products are also listed 24 per page at ?page=2, 3 …
       // (the home is page 1), each page with its own title and canonical and links to the next/previous page, so Google
