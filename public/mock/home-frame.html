@@ -23,9 +23,9 @@ header .r span{padding:9px 16px;border-radius:8px;font-family:Poppins;font-weigh
 .side{width:330px;background:#d9e6fb;padding:16px 14px;display:flex;flex-direction:column;gap:10px}
 .side .ic{display:flex;gap:8px}
 .side .ic span{flex:1;height:40px;border-radius:10px;background:#fff;display:grid;place-items:center;font-size:18px}
-.phone{margin:6px auto 0;width:250px;height:490px;border-radius:38px;background:#111;padding:10px;box-shadow:0 18px 40px rgba(0,0,0,.25);position:relative}
+.phone{margin:4px 0 0;width:100%;flex:1;min-height:0;border-radius:38px;background:#111;padding:10px;box-shadow:0 18px 40px rgba(0,0,0,.25);position:relative}
 .phone .scr{width:100%;height:100%;border-radius:30px;overflow:hidden;background:#fff;position:relative}
-.phone iframe{width:390px;height:732px;border:0;transform:scale(.590);transform-origin:0 0;position:absolute;left:0;top:0}
+.phone iframe{width:390px;height:844px;border:0;transform-origin:0 0;position:absolute;left:0;top:0}
 .notch{position:absolute;top:14px;left:50%;width:80px;height:18px;margin-left:-40px;background:#111;border-radius:12px;z-index:2}
 .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .chips b{font-family:Poppins;font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;background:#fff;color:#334;cursor:pointer;border:1px solid #c9d6ef}
@@ -52,7 +52,7 @@ header .r span{padding:9px 16px;border-radius:8px;font-family:Poppins;font-weigh
 .txt .cta .g{border:1.5px solid #d9cfc5;background:#fff}
 .txt .small{margin-top:14px;font-size:13px;color:#7a6b8a}
 .hero .win{margin:0;max-width:none}
-.hero .in{height:600px}
+.hero .in{height:620px}
 .hero .side{width:290px}
 .note{max-width:1280px;margin:0 auto 30px;padding:0 24px;color:#7a6b8a;font-size:14px}
 </style></head><body>
@@ -77,11 +77,10 @@ header .r span{padding:9px 16px;border-radius:8px;font-family:Poppins;font-weigh
  <div class="side">
   <div class="ic"><span>🛒</span><span>📦</span><span>🚚</span><span>🤖</span></div>
   <div class="phone"><div class="notch"></div><div class="scr"><iframe id="ph" loading="lazy"></iframe></div></div>
-  <div class="chips" id="chips"></div>
  </div>
  <div class="main">
   <div class="bar">← → ⟳ <div class="url">🔒 <em id="dom">fashionhub</em>.myrosebd.com</div> ☆ ⋮</div>
-  <div class="view" id="view"><iframe id="pc" loading="lazy"></iframe><div class="tag" id="tag"></div></div>
+  <div class="view" id="view"><iframe id="pc" loading="lazy"></iframe></div>
  </div>
 </div></div>
 </div>
@@ -89,14 +88,11 @@ header .r span{padding:9px 16px;border-radius:8px;font-family:Poppins;font-weigh
 <script>
 const S=[['fashionhub','FashionHub','পোশাকের দোকান'],['foodbazaar','FoodBazaar','খাবারের দোকান'],['glowbeauty','GlowBeauty','বিউটি শপ'],['gadgetzone','GadgetZone','গ্যাজেট শপ'],['cakehouse','CakeHouse','কেকের দোকান'],['sotadari','Sotadari','মুদি দোকান']];
 let k=0,timer;
-const chips=document.getElementById('chips');
-chips.innerHTML=S.map((s,i)=>`<b data-i="${i}">${s[1]}</b>`).join('');
-chips.onclick=e=>{const i=e.target.dataset.i;if(i!==undefined){show(+i);restart();}};
-function fit(){const v=document.getElementById('view'),f=document.getElementById('pc'),k=v.clientWidth/1280;f.style.width='1280px';f.style.height=(v.clientHeight/k)+'px';f.style.transform=`scale(${k})`;}
+function fit(){const sc=document.querySelector('.phone .scr'),p=document.getElementById('ph'),q=sc.clientWidth/390;p.style.height=(sc.clientHeight/q)+'px';p.style.transform=`scale(${q})`;const v=document.getElementById('view'),f=document.getElementById('pc'),k=v.clientWidth/1280;f.style.width='1280px';f.style.height=(v.clientHeight/k)+'px';f.style.transform=`scale(${k})`;}
 function show(i){k=i;const [s,n,t]=S[i];const u='/demos/store.html?s='+s;
  document.getElementById('pc').src=u;document.getElementById('ph').src=u;
- document.getElementById('dom').textContent=s;document.getElementById('tag').textContent=n+' · '+t;
- [...chips.children].forEach((c,j)=>c.classList.toggle('on',j===i));}
+ document.getElementById('dom').textContent=s;
+}
 function restart(){clearInterval(timer);timer=setInterval(()=>show((k+1)%S.length),6000);}
 addEventListener('resize',fit);fit();show(0);restart();
 </script></body></html>
