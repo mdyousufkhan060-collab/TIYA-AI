@@ -1811,9 +1811,15 @@ function start(S, P, liveId) {
   }
   document.getElementById('chatBtn').onclick = function () { if (chat.classList.contains('on')) chat.classList.remove('on'); else openChat(); };
   document.getElementById('chatX').onclick = function () { chat.classList.remove('on'); };
+  var chatLastT = '', chatLastAt = 0;
   document.getElementById('chatF').onsubmit = function (e) {
     e.preventDefault();
     var i = document.getElementById('chatI'), t = i.value.trim(); if (!t) return; i.value = '';
+    // 🔒 Dec 16 2026 (owner: one message went twice): the Bangla keyboard put the sent text back into the box after it was
+    // emptied, so the next tap sent it again. Now the same text inside 5 s is not sent twice, and the box is emptied again
+    // when the keyboard puts the sent text back.
+    var now = Date.now(); if (t === chatLastT && now - chatLastAt < 5000) return; chatLastT = t; chatLastAt = now;
+    [60, 250, 600].forEach(function (ms) { setTimeout(function () { if (i.value.trim() === t) i.value = ''; }, ms); });
     var mine = say(t, 'u');
     var bn = /[ঀ-৿]/.test(t);
     if (chatAI) { typing = say('• • •', 'b ty'); }
@@ -1829,6 +1835,7 @@ function start(S, P, liveId) {
     mine.title = new Date().toLocaleTimeString();
   };
 
+  ['compositionend', 'input'].forEach(function (ev) { document.getElementById('chatI').addEventListener(ev, function () { var i = this; if (chatLastT && Date.now() - chatLastAt < 5000 && i.value.trim() === chatLastT) i.value = ''; }); }); // Dec 16 2026: keyboard put the sent text back
   // 🔒 Dec 14 2026 (owner): 🎤 voice for customers in the shop chat (chatvoice.js, own file)
   try { var cv = document.createElement('script'); cv.src = '/demos/chatvoice.js?v=1'; cv.defer = true; document.body.appendChild(cv); } catch (e) {}
   counts(); route();
