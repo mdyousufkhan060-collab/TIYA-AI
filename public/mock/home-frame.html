@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="bn" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup — home top (window style)</title>
+<!-- Dec 16 2026 08:50 MOCKUP ONLY (owner: "শুরুটা এইভাবে… বাম পাশে মোবাইল, ডান পাশে দোকান"). Not linked anywhere. -->
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Hind Siliguri',Poppins,sans-serif;background:#f8f4ef;color:#1f1530}
+header{display:flex;align-items:center;gap:14px;padding:14px 28px;background:#fbf7f3;border-bottom:1px solid #e6dccf}
+header .m{width:38px;height:38px;border:1px solid #1f1530;display:grid;place-items:center;font-size:18px}
+header b{font-family:Poppins;font-weight:800;letter-spacing:.04em}
+header .r{margin-left:auto;display:flex;gap:10px}
+header .r span{padding:9px 16px;border-radius:8px;font-family:Poppins;font-weight:700;font-size:13px}
+.top{max-width:1280px;margin:0 auto;padding:26px 24px 10px;display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.top h1{font-size:44px;line-height:1.15;font-weight:700;flex:1;min-width:420px}
+.top h1 i{font-style:normal;color:#e11d74}
+.top .cta{display:flex;gap:10px}
+.top .cta span{padding:14px 22px;border-radius:12px;font-weight:700;font-size:16px}
+/* the window */
+.win{max-width:1280px;margin:18px auto 40px;background:#eef0f7;border-radius:34px;padding:18px;box-shadow:0 30px 90px rgba(31,21,48,.14)}
+.in{display:flex;gap:0;border-radius:22px;overflow:hidden;background:#fff;height:640px}
+.side{width:330px;background:#d9e6fb;padding:16px 14px;display:flex;flex-direction:column;gap:10px}
+.side .ic{display:flex;gap:8px}
+.side .ic span{flex:1;height:40px;border-radius:10px;background:#fff;display:grid;place-items:center;font-size:18px}
+.phone{margin:6px auto 0;width:250px;height:490px;border-radius:38px;background:#111;padding:10px;box-shadow:0 18px 40px rgba(0,0,0,.25);position:relative}
+.phone .scr{width:100%;height:100%;border-radius:30px;overflow:hidden;background:#fff;position:relative}
+.phone iframe{width:390px;height:732px;border:0;transform:scale(.590);transform-origin:0 0;position:absolute;left:0;top:0}
+.notch{position:absolute;top:14px;left:50%;width:80px;height:18px;margin-left:-40px;background:#111;border-radius:12px;z-index:2}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chips b{font-family:Poppins;font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;background:#fff;color:#334;cursor:pointer;border:1px solid #c9d6ef}
+.chips b.on{background:#1a73e8;color:#fff;border-color:#1a73e8}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.bar{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid #eef0f5;color:#555;font-size:18px}
+.bar .url{flex:1;height:34px;border-radius:999px;background:#f1f3f6;display:flex;align-items:center;padding:0 16px;font-family:Poppins;font-size:13px;color:#555}
+.bar .url em{font-style:normal;color:#1f1530;font-weight:700}
+.view{flex:1;position:relative;overflow:hidden}
+.view iframe{position:absolute;left:0;top:0;width:1440px;height:1100px;border:0;transform-origin:0 0}
+.tag{position:absolute;left:18px;bottom:18px;background:rgba(31,21,48,.82);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;font-size:15px}
+.note{max-width:1280px;margin:0 auto 30px;padding:0 24px;color:#7a6b8a;font-size:14px}
+</style></head><body>
+<header><span class="m">☰</span><b>🌹 MY ROSE BD</b><span style="color:#777;font-size:13px;margin-left:14px">Shop Designs · Talk to ROSE · Team · Pricing · Download</span>
+<div class="r"><span style="border:1px solid #ddd;background:#fff">Sign in with Google</span><span style="background:#db2777;color:#fff">GET STARTED</span></div></header>
+
+<div class="top">
+ <h1>আপনার অনলাইন দোকান, অর্ডার থেকে ডেলিভারি, <i>এক অ্যাপে।</i></h1>
+ <div class="cta"><span style="background:#db2777;color:#fff">৩০ দিন ফ্রি শুরু করুন</span><span style="border:1px solid #d9cfc5;background:#fff">দোকানের ডিজাইন দেখুন</span></div>
+</div>
+
+<div class="win"><div class="in">
+ <div class="side">
+  <div class="ic"><span>🛒</span><span>📦</span><span>🚚</span><span>🤖</span></div>
+  <div class="phone"><div class="notch"></div><div class="scr"><iframe id="ph" loading="lazy"></iframe></div></div>
+  <div class="chips" id="chips"></div>
+ </div>
+ <div class="main">
+  <div class="bar">← → ⟳ <div class="url">🔒 <em id="dom">fashionhub</em>.myrosebd.com</div> ☆ ⋮</div>
+  <div class="view" id="view"><iframe id="pc" loading="lazy"></iframe><div class="tag" id="tag"></div></div>
+ </div>
+</div></div>
+<p class="note">MOCKUP ONLY — বামে ফোনে দোকান, ডানে কম্পিউটারে একই দোকান; প্রতি ৬ সেকেন্ডে পরের দোকান। নিচের চিপে চাপলে সেই দোকান।</p>
+<script>
+const S=[['fashionhub','FashionHub','পোশাকের দোকান'],['foodbazaar','FoodBazaar','খাবারের দোকান'],['glowbeauty','GlowBeauty','বিউটি শপ'],['gadgetzone','GadgetZone','গ্যাজেট শপ'],['cakehouse','CakeHouse','কেকের দোকান'],['sotadari','Sotadari','মুদি দোকান']];
+let k=0,timer;
+const chips=document.getElementById('chips');
+chips.innerHTML=S.map((s,i)=>`<b data-i="${i}">${s[1]}</b>`).join('');
+chips.onclick=e=>{const i=e.target.dataset.i;if(i!==undefined){show(+i);restart();}};
+function fit(){const v=document.getElementById('view');document.getElementById('pc').style.transform=`scale(${v.clientWidth/1440})`;}
+function show(i){k=i;const [s,n,t]=S[i];const u='/demos/store.html?s='+s;
+ document.getElementById('pc').src=u;document.getElementById('ph').src=u;
+ document.getElementById('dom').textContent=s;document.getElementById('tag').textContent=n+' · '+t;
+ [...chips.children].forEach((c,j)=>c.classList.toggle('on',j===i));}
+function restart(){clearInterval(timer);timer=setInterval(()=>show((k+1)%S.length),6000);}
+addEventListener('resize',fit);fit();show(0);restart();
+</script></body></html>
