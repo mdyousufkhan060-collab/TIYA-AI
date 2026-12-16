@@ -22,6 +22,7 @@
     '.abx .so{display:flex;gap:8px;flex-wrap:wrap}.abx .so a{font-size:12.5px;border:1px solid var(--line,#e5e7eb);border-radius:99px!important;padding:5px 11px;color:inherit;text-decoration:none}</style>';
   window.__aboutPage = function (c) {
     var S = c.S, bn = c.lang === 'bn', L = function (b, e) { return bn ? b : e; };
+    try { setTimeout(function () { if (location.hash === '#/about') document.title = 'About & Contact | ' + S.name; }, 0); } catch (e) { /* ignore */ }
     var live = !!S.live;
     var wa = live ? (S.whatsapp || S.phone || '') : '01XXXXXXXXX';
     var ph = live ? (S.phone || '') : '01XXXXXXXXX';
