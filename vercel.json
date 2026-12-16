@@ -104,6 +104,8 @@
       ],
       "destination": "/seo/pricing.html"
     },
+    { "source": "/about", "has": [{ "type": "host", "value": "(www\\.)?myrosebd\\.com" }], "destination": "/seo/about.html" },
+    { "source": "/faq", "has": [{ "type": "host", "value": "(www\\.)?myrosebd\\.com" }], "destination": "/seo/faq.html" },
     {
       "source": "/blog",
       "has": [
