@@ -92,7 +92,7 @@ let k=0,timer;
 const chips=document.getElementById('chips');
 chips.innerHTML=S.map((s,i)=>`<b data-i="${i}">${s[1]}</b>`).join('');
 chips.onclick=e=>{const i=e.target.dataset.i;if(i!==undefined){show(+i);restart();}};
-function fit(){const v=document.getElementById('view');document.getElementById('pc').style.transform=`scale(${v.clientWidth/1440})`;}
+function fit(){const v=document.getElementById('view'),f=document.getElementById('pc'),k=v.clientWidth/1280;f.style.width='1280px';f.style.height=(v.clientHeight/k)+'px';f.style.transform=`scale(${k})`;}
 function show(i){k=i;const [s,n,t]=S[i];const u='/demos/store.html?s='+s;
  document.getElementById('pc').src=u;document.getElementById('ph').src=u;
  document.getElementById('dom').textContent=s;document.getElementById('tag').textContent=n+' · '+t;
