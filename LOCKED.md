@@ -1352,3 +1352,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-16 — /about and /faq pages (SEO trust + AI answers). Files: public/seo/about.html, faq.html, vercel.json, sitemap.xml, seo footers, home footer. Note: docs/work-notes/2026-12-16-about-faq-seo.md
 - 2026-12-16 — Blog: trade-license-korar-niyom (owner's points: home address works; rented = rent agreement, own house = electricity bill; agents for a small fee). Files: public/seo/blog-trade-license-korar-niyom.html, blog.html, sitemap.xml
 - 2026-12-16 — 4 more blog guides (olpo-pujite-online-business, chatro-obosthay-online-business, facebook-page-bondho-hole-ki-korben, bkash-merchant-account-kholar-niyom); builder /tmp/mkblog.py pattern
+- 2026-12-16 — SMART_WORK habits for all 6 agents (smartWork.ts → method.ts + iris.ts). Note: docs/work-notes/2026-12-16-smart-work-agents.md
