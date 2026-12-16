@@ -1354,3 +1354,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-16 — 4 more blog guides (olpo-pujite-online-business, chatro-obosthay-online-business, facebook-page-bondho-hole-ki-korben, bkash-merchant-account-kholar-niyom); builder /tmp/mkblog.py pattern
 - 2026-12-16 — SMART_WORK habits for all 6 agents (smartWork.ts → method.ts + iris.ts). Note: docs/work-notes/2026-12-16-smart-work-agents.md
 - 2026-12-16 — NAIRA pre-check on MIRA drafts (mira-draft v8). Note: docs/work-notes/2026-12-16-naira-checks-mira-drafts.md
+- 2026-12-16 — NAIRA badge in MIRA DRAFT box (ok / fixed / safe + reason line). Files: InboxExtras.tsx MiraDraft, mira-draft v9, DemoAdminPage mock. Mockup naira-badge-mockup.png

@@ -209,8 +209,9 @@ Deno.serve(async (req) => {
   if (naira?.status === 'wrong') {
     const fix = await ai(db, system + `\nNAIRA (checker) found a mistake in the last try: ${naira.why}${naira.truth ? ' — true fact: ' + naira.truth : ''}. Write the reply again using only the shop facts.`, user);
     const again = fix && !nairaProblem(fix, info) ? await nairaCheck(db, info, text, fix) : null;
-    if (fix && again?.status === 'ok') { draft = fix; naira = { ...again, why: 'আগের ভুল ঠিক করা হয়েছে' }; }
-    else { draft = isBn(text) ? 'তথ্যটা দোকান থেকে নিশ্চিত হয়ে এখনই জানাচ্ছি, একটু অপেক্ষা করুন।' : 'Let me confirm this with the shop and get back to you shortly.'; naira = { status: 'ok', why: 'নিশ্চিত না হওয়ায় নিরাপদ উত্তর', truth: '' }; }
+    const first = naira.why; // what was wrong in MIRA's first try (shown under the draft)
+    if (fix && again?.status === 'ok') { draft = fix; naira = { status: 'fixed', why: first, truth: '' }; }
+    else { draft = isBn(text) ? 'তথ্যটা দোকান থেকে নিশ্চিত হয়ে এখনই জানাচ্ছি, একটু অপেক্ষা করুন।' : 'Let me confirm this with the shop and get back to you shortly.'; naira = { status: 'safe', why: first, truth: '' }; }
   }
   await db.from('mira_drafts').insert({ user_id: uid, ref, body: draft });
   return json({ draft, naira: naira ? { status: naira.status, why: naira.why } : null });

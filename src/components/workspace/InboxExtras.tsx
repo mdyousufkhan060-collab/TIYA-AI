@@ -81,14 +81,15 @@ export const MiraDraft: React.FC<{ m: AnyMsg; canSend: boolean }> = ({ m, canSen
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
+  const [naira, setNaira] = useState<{ status: string; why: string } | null>(null); // 🔒 Dec 16 2026 (owner OK, naira-badge-mockup)
   const boxRef = React.useRef<HTMLDivElement | null>(null);
   useEffect(() => { try { boxRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch { /* ignore */ } }, []);
   const ask = async (fresh = false) => {
-    setBusy(true); setNote('');
+    setBusy(true); setNote(''); setNaira(null);
     const body = { ...(m.channel === 'website' ? { store_id: m.storeId, visitor: m.visitor } : { message_id: m.id }), fresh };
     const { data, error } = await supabase.functions.invoke('mira-draft', { body });
-    const d = data as { draft?: string; error?: string } | null;
-    if (d?.draft) setDraft(d.draft);
+    const d = data as { draft?: string; error?: string; naira?: { status: string; why: string } | null } | null;
+    if (d?.draft) { setDraft(d.draft); setNaira(d.naira || null); }
     else setNote(d?.error || (error ? 'MIRA এখন উত্তর লিখতে পারছে না।' : ''));
     setBusy(false);
   };
@@ -105,11 +106,19 @@ export const MiraDraft: React.FC<{ m: AnyMsg; canSend: boolean }> = ({ m, canSen
   };
   return (
     <div ref={boxRef} className="mx-3 mb-2 ml-14 border border-violet-500/30 bg-violet-500/[0.06] p-2.5" data-testid="mira-draft">
-      <p className="mb-1 text-[10.5px] font-extrabold tracking-wider text-violet-300">MIRA DRAFT</p>
+      <div className="mb-1 flex items-center justify-between gap-2">
+        <p className="text-[10.5px] font-extrabold tracking-wider text-violet-300">MIRA DRAFT</p>
+        {naira && !busy && (naira.status === 'ok'
+          ? <span className="border border-teal-400/50 bg-teal-400/10 px-1.5 py-0.5 text-[10.5px] font-bold text-teal-300">NAIRA ✓ মিলিয়ে দেখেছে</span>
+          : <span className="border border-amber-300/50 bg-amber-300/10 px-1.5 py-0.5 text-[10.5px] font-bold text-amber-300">{naira.status === 'fixed' ? 'NAIRA ✓ ভুল ঠিক করেছে' : 'NAIRA ⚠ নিরাপদ উত্তর'}</span>)}
+      </div>
       {busy && !draft ? (
         <p className="flex items-center gap-2 text-[12px] text-slate-400"><Loader2 className="h-3.5 w-3.5 animate-spin" /> MIRA লিখছে…</p>
       ) : (
         <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} className="w-full resize-y border border-white/10 bg-black/20 p-2 text-[12.5px] leading-relaxed text-slate-100" />
+      )}
+      {naira && !busy && naira.status !== 'ok' && naira.why && (
+        <p className="mt-1 text-[11px] text-slate-400">{naira.status === 'fixed' ? 'প্রথম লেখায় ছিল: ' + naira.why + ' — ঠিক করা হয়েছে।' : 'নিশ্চিত হওয়া যায়নি: ' + naira.why + ' — নিজে দেখে উত্তর বদলে দিন।'}</p>
       )}
       <div className="mt-1.5 flex flex-wrap gap-1.5 text-[11px]">
         {m.channel === 'website' && canSend ? (

@@ -236,7 +236,7 @@ export default function DemoAdminPage() {
       { const ddb = (window as any).__roseDemoDb; const inv0 = ddb.functions.invoke;
         ddb.functions.invoke = async (name: string, o?: any) => {
           // 🔒 Dec 14 2026: INBOX › MIRA DRAFT in the demo — a sample reply from the demo shop's own first product (nothing is sent)
-          if (name === 'mira-draft') { const p0: any = prods[0] || {}; return { data: { draft: `জি, ${p0.name || 'পণ্যটা'} স্টকে আছে, দাম ${p0.price || ''} টাকা। ঢাকার ভেতরে ডেলিভারি ${store.delivery_inside ?? 60} টাকা। ঠিকানা দিলে অর্ডার নিয়ে নিচ্ছি।` }, error: null }; }
+          if (name === 'mira-draft') { const p0: any = prods[0] || {}; return { data: { draft: `জি, ${p0.name || 'পণ্যটা'} স্টকে আছে, দাম ${p0.price || ''} টাকা। ঢাকার ভেতরে ডেলিভারি ${store.delivery_inside ?? 60} টাকা। ঠিকানা দিলে অর্ডার নিয়ে নিচ্ছি।`, naira: { status: 'ok', why: '' } }, error: null }; }
           if (name !== 'shield-lookup') return inv0(name, o);
           const ph = String(o?.body?.phone || '').replace(/^88/, ''); const mine = orders.filter((x) => x.phone === ph);
           const k = Number(ph.slice(-2)) || 7;

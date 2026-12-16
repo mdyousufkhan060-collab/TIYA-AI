@@ -5,3 +5,4 @@
 - Nothing is sent by this function; the owner still copies/sends. No new permissions.
 - Found while checking 2 and 3: daily self-test (rose-selftest) + NAIRA daily check of real shop-chat answers (naira-check) already exist; risky COD orders already get an advance request / SMS code (store-shield) and confirmed orders go to courier via ARIN (courier-arin). Not rebuilt.
 - Undo: redeploy mira-draft v7 (git 0a77302 version).
+- Dec 16 19:00: badge added (InboxExtras.tsx), mira-draft v9 returns status ok|fixed|safe with the first mistake as why.
