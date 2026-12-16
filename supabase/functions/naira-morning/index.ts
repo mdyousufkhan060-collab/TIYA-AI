@@ -45,13 +45,17 @@ export function build(name: string, d: Record<string, any>): Omit<Mail, "to"> | 
   const risky = Number(d.risky) || 0, blocked = Number(d.blocked) || 0, lowN = Number(d.low_n) || 0;
   const wrong = Number(d.wrong) || 0, unsure = Number(d.unsure) || 0, restock = Number(d.restock) || 0; // Dec 14: NOTIFY ME waiting
   const views = d.views && d.views.name ? d.views : null;
-  if (!orders && !del && !ret && !risky && !blocked && !lowN && !wrong && !unsure && !views && !restock) return null;
+  const slow = d.speed && (Number(d.speed.score) < 50 || Number(d.speed.lcp_ms) > 4000) ? d.speed : null; // 🔒 Dec 16 2026: speed-check
+  const search = d.search && Number(d.search.impressions) > 0 ? d.search : null; // 🔒 Dec 16 2026: Google Search Console (gsc-sync)
+  if (!orders && !del && !ret && !risky && !blocked && !lowN && !wrong && !unsure && !views && !restock && !slow && !search) return null;
   const rows: Array<[string, string]> = [];
   if (risky) rows.push(["🛡 ঝুঁকির অর্ডার", `${bn(risky)}টা — Order Shield ধরেছে, পাঠানোর আগে কল করে কনফার্ম করুন`]);
   if (blocked) rows.push(["🚫 ভুয়া অর্ডারের চেষ্টা আটকানো", `${bn(blocked)}টা`]);
   if (lowN) rows.push(["📦 স্টক কম", `${bn(lowN)}টা পণ্য — ${(d.low || []).map((p: any) => `${p.name} (${bn(p.stock)} বাকি)`).join(" · ")}${lowN > 3 ? " · …" : ""}`]);
   if (restock) rows.push(["🔔 স্টক এসেছে, কাস্টমার অপেক্ষায়", `${bn(restock)} জন — Products-এ \"WAITING · SEND SMS\" চাপুন`]);
   if (views) rows.push(["👀 দেখছে কিন্তু কিনছে না", `"${views.name}" — ১৪ দিনে ${bn(views.n)} জন দেখেছে, অর্ডার নেই। দাম, ছবি বা লেখা দেখুন`]);
+  if (slow) rows.push(["⚡ দোকান খুলতে দেরি", `মোবাইলে মূল ছবি আসতে ${(Number(slow.lcp_ms) / 1000).toFixed(1).replace(/\d/g, (x) => "০১২৩৪৫৬৭৮৯"[Number(x)])} সেকেন্ড (গুগলের মান ২.৫)। বড় ব্যানার বা অনেক ছবি থাকলে কমান — ROSE-কে বললে সে দেখে দেবে`]);
+  if (search) rows.push(["🔎 গুগল থেকে (২৮ দিন)", `${bn(search.clicks)} জন এসেছে, ${bn(search.impressions)} বার দেখা গেছে${(search.queries || []).length ? ` · বেশি খোঁজা: ${(search.queries || []).slice(0, 3).map((x: any) => `"${x.query || x.q || x}"`).join(", ")}` : ""}`]);
   rows.push(["💬 কাস্টমারকে দেওয়া উত্তর", wrong ? `${bn(wrong)}টা উত্তরে ভুল — Live chat দেখুন` : unsure ? `${bn(unsure)}টা প্রশ্নের উত্তর দোকানের তথ্যে নেই — COMPANY INFO-তে যোগ করুন` : "সব উত্তর ঠিক ছিল"]);
   const todo: string[] = [];
   if (risky) todo.push(`${bn(risky)}টা ঝুঁকির অর্ডারে কল করুন`);
@@ -59,6 +63,7 @@ export function build(name: string, d: Record<string, any>): Omit<Mail, "to"> | 
   if (lowN) todo.push(`${bn(Math.min(lowN, 3))}টা পণ্যের স্টক আনুন`);
   if (wrong) todo.push("চ্যাটের ভুল উত্তর ঠিক করুন");
   else if (unsure) todo.push("দোকানের তথ্যে না-থাকা উত্তর যোগ করুন");
+  if (slow) todo.push("দোকানের প্রথম পাতার ছবি হালকা করুন");
   if (!todo.length && views) todo.push(`"${views.name}"-এর দাম বা ছবি একবার দেখুন`);
   const note = todo.length ? `আজকের কাজ: ${todo.join(", ")}।` : "আজকের কাজ: সব ঠিক আছে, এভাবেই চালিয়ে যান।";
   return {
@@ -92,7 +97,16 @@ Deno.serve(async (req) => {
   for (const s of shops || []) {
     try {
       const { data: d } = await db.rpc("_naira_morning", { p_store: s.id });
-      const m = d ? build(String(s.name || s.slug), d as Record<string, any>) : null;
+      // 🔒 Dec 16 2026: speed (checked in the last 30 h) and Google search numbers (refreshed in the last 30 h), once each
+      const since = Date.now() - 30 * 3600e3;
+      const [{ data: sp }, { data: gs }] = await Promise.all([
+        db.from("shop_speed").select("score,lcp_ms,checked_at,error").eq("store_id", s.id).maybeSingle(),
+        db.from("shop_seo").select("report,updated_at").eq("store_id", s.id).maybeSingle(),
+      ]);
+      const extra: Record<string, unknown> = {};
+      if (sp && !sp.error && Date.parse(sp.checked_at) > since) extra.speed = sp;
+      if (gs?.report && Date.parse(String(gs.report.at || gs.updated_at)) > since) extra.search = gs.report;
+      const m = d ? build(String(s.name || s.slug), { ...(d as Record<string, any>), ...extra }) : null;
       if (!m) { quiet++; continue; }
       const to = test ? test.to : String((await db.rpc("_store_owner_email", { p_store: s.id })).data || "");
       if (!to) continue;
