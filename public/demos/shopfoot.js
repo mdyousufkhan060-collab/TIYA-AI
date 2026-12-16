@@ -48,6 +48,6 @@
     return '<div class="sfz"><div class="row1">' +
       '<div class="bn">' + (logo ? '<img src="' + esc(logo) + '" alt="">' : '<span style="font-size:30px">' + S.logo + '</span>') + '<b>' + esc(S.name) + '</b></div>' +
       '<div class="ct">' + ct + '</div>' + social + '</div>' +
-      '<div class="cp"><span>© ' + new Date().getFullYear() + ' ' + esc(S.name) + ' · All rights reserved</span><a href="https://www.myrosebd.com/" class="made-rose" onclick="roseInfo();return false">Made with ROSE · MY ROSE BD</a></div></div>';
+      '<div class="cp"><span>© ' + new Date().getFullYear() + ' ' + esc(S.name) + ' · All rights reserved</span><a href="https://www.myrosebd.com/" class="made-rose" target="_blank" rel="noopener">Made with ROSE · MY ROSE BD</a></div></div>';
   };
 })();
