@@ -145,6 +145,8 @@ export default async function handler(req, res) {
           const want = new URL(url);
           const q = new URL(req.url, 'https://x').searchParams;
           q.delete('slug');
+          // Dec 16 2026: the About · Contact page keeps its own address (<shop>/about), never sent back to the home
+          if (!prod && !cat && (isAboutPath(path) || q.get('about') === '1')) { q.delete('about'); want.pathname = want.pathname.replace(/\/?$/, '/about'); }
           if (prod) q.set('p', productKey(prod));
           if (cat) q.set('c', catKey(cat));
           const host = String(w.host || '').replace(/:\d+$/, '');
