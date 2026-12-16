@@ -1345,3 +1345,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-16 · Light-mode readability fixes on home (steps, OPEN SHOP, amber/green) + demo shop polish (letter-mark logos, line icons, no placeholder phones) · public/home-new/index.html, public/demos/polish.js, store-app.js trust2, shopfoot.js · note docs/work-notes/2026-12-16-site-check-and-shop-polish.md
 - 2026-12-16 · Shop CATEGORY PAGES for Google (?c=, CollectionPage, sitemap, internal links) · api/_category_seo.js, api/shop.js, api/sitemap.js, store-app.js · note docs/work-notes/2026-12-16-category-pages-seo.md
 - 2026-12-16 · ROSE/MY ROSE BD ads only in MY ROSE BD Ads (act_4679690045649759); ROSE ad in IYABD switched off · note docs/work-notes/2026-12-16-ads-account-switch.md
+- 2026-12-16 · PC folder browsing like a person (look inside, numbered list, ask which) · src/utils/roseFiles/pcBrowse.ts, pcAgent.ts, pcFiles.ts · note docs/work-notes/2026-12-16-pc-browse-folders.md
