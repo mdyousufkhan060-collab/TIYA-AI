@@ -154,6 +154,9 @@
   .look2 .card .img { height: 210px; }
   .look2 .card .off { border-radius: 0; left: 0; top: 0; }
   .look2 .card .heart { border-radius: 0; }
+  /* 🔒 Dec 16 2026 (owner chose B): wishlist heart on product cards = small round see-through dark circle, white heart; red when saved */
+  .card .heart, .look2 .card .heart { background: rgba(0,0,0,.35); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); border-radius: 99px; width: 32px; height: 32px; color: #fff; box-shadow: none; }
+  .card .heart.on, .look2 .card .heart.on { color: #ef4444; background: rgba(255,255,255,.9); }
   .look2 .card .body { padding: 12px 14px 14px; gap: 3px; }
   .look2 .cat2 { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #6b7280; }
   .look2 .card .t { font-size: 15px; font-weight: 700; color: #111827; }
