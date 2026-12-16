@@ -63,34 +63,35 @@
     options: { label: 'Model', values: ['Standard', 'Gaming', 'Pro'] },
     note: 'Tell us your budget — we suggest the parts that work together and assemble the PC free. Warranty card and invoice with every item.',
   };
+  // Dec 16 2026 12:55 (owner: "ইনভার্টার, পিএলসি — নিটিং/সুইং মেশিনে যেগুলো লাগে"): garment & textile factory automation parts
   S.powertech = {
-    name: 'PowerTech Industrial', tagline: 'Inverters · IGBT · IC · Panels', logo: '⚡', type: 'Industrial & electrical',
+    name: 'PowerTech Industrial', tagline: 'VFD · PLC · HMI · Servo for factories', logo: '⚡', type: 'Industrial automation',
     color: '#1e3a8a', accent: '#f59e0b', city: 'Dhaka',
     banners: [
-      { title: 'Industrial Inverters & Drives', badge: 'Factory price', icon: '⚡', bg: 'linear-gradient(120deg,#1e3a8a,#f59e0b)', img: 'photo-1509389807183-f0fbe962761a' },
-      { title: 'IGBT, IC & Spare Parts in Stock', badge: 'Bulk discount', icon: '🔌', bg: 'linear-gradient(120deg,#e0e7ff,#93c5fd)', img: 'photo-1518770660439-4636190af475' },
+      { title: 'VFD Inverters for Knitting & Dyeing Machines', badge: 'Delta · Siemens · INVT', icon: '⚡', bg: 'linear-gradient(120deg,#1e3a8a,#f59e0b)', img: 'photo-1636986056375-184676d8ca14' },
+      { title: 'Servo Motors for Sewing Lines', badge: 'Save up to 70% power', icon: '🧵', bg: 'linear-gradient(120deg,#e0e7ff,#93c5fd)', img: 'photo-1741176505800-caaa3a52631a' },
     ],
-    trust: ['🏭 For factories & workshops', '🧾 VAT invoice', '🚚 All over Bangladesh', '📞 Engineer support'],
-    categories: [['Inverters & Drives', '⚡'], ['IGBT Modules', '🔲'], ['ICs & Chips', '🧩'], ['Control Panels', '🎛️'], ['Breakers & Wires', '🔌'], ['Test Tools', '🔧']],
+    trust: ['🏭 For garment & textile factories', '🧾 VAT invoice', '🔧 Engineer sets it up', '🚚 Gazipur · Savar · Narayanganj'],
+    categories: [['VFD Inverters', '⚡'], ['PLC', '🧠'], ['HMI Screens', '📟'], ['Servo Motors', '⚙️'], ['Sewing Machine Parts', '🧵'], ['IGBT & Boards', '🔲'], ['Panels & Sensors', '🎛️']],
     sectionTitle: 'Popular Items',
     products: [
-      ['3-Phase Industrial Inverter 5.5 kW', 'Inverters & Drives', '⚡', 38500, 42000, '', 'photo-1509389807183-f0fbe962761a'],
-      ['Variable Frequency Drive 2.2 kW', 'Inverters & Drives', '⚡', 21500, 23900, '', 'photo-1544724569-5f546fd6f2b5'],
-      ['Power Transformer Unit', 'Inverters & Drives', '⚡', 96000, '', '', 'photo-1509390144018-eeaf65052242'],
-      ['IGBT Module 1200V 100A', 'IGBT Modules', '🔲', 6900, 7800, '', 'photo-1592659762303-90081d34b277'],
-      ['IGBT Module 600V 50A', 'IGBT Modules', '🔲', 3900, '', '', 'photo-1765256931300-ceeaed648d21'],
-      ['Microcontroller IC (pack of 10)', 'ICs & Chips', '🧩', 1450, 1690, '', 'photo-1640955785023-1854685dae05'],
-      ['Power Driver IC', 'ICs & Chips', '🧩', 690, '', '', 'photo-1675602488512-bdd631490fcb'],
-      ['Assorted Electronic Components Kit', 'ICs & Chips', '🧩', 2290, 2690, '', 'photo-1754572861240-5b3f5a5959ea'],
-      ['PLC Control Panel Board', 'Control Panels', '🎛️', 18500, 19900, '', 'photo-1783419752280-46a2073ef7dc'],
-      ['Inverter Control Board (PCB)', 'Control Panels', '🎛️', 7900, '', '', 'photo-1562408590-e32931084e23'],
-      ['MCB Circuit Breaker Set', 'Breakers & Wires', '🔌', 2490, 2890, '', 'photo-1635335874521-7987db781153'],
-      ['Industrial Cable Roll', 'Breakers & Wires', '🔌', 5900, '', '', 'photo-1761507320645-b11a00bfcc34'],
-      ['Digital Multimeter', 'Test Tools', '🔧', 1890, 2290, '', 'photo-1758101755915-462eddc23f57'],
-      ['Precision Tool Set', 'Test Tools', '🔧', 1490, '', '', 'photo-1621713827010-ed4f67435aca'],
+      ['VFD Inverter 2.2 kW 1-phase (MS300)', 'VFD Inverters', '⚡', 19900, 21500, '', 'photo-1544724569-5f546fd6f2b5'],
+      ['VFD Inverter 5.5 kW 3-phase for Knitting Machine', 'VFD Inverters', '⚡', 38500, 41900, '', 'photo-1780034766228-3fd70d9463c3'],
+      ['VFD Inverter 15 kW for Dyeing Machine', 'VFD Inverters', '⚡', 78500, '', '', 'photo-1509389807183-f0fbe962761a'],
+      ['PLC 16 I/O (DVP-SS2 type)', 'PLC', '🧠', 14500, 15900, '', 'photo-1753272691001-4d68806ac590'],
+      ['PLC 32 I/O with Ethernet', 'PLC', '🧠', 32900, '', '', 'photo-1697071612388-1d1a86fb8cc1'],
+      ['HMI Touch Screen 7"', 'HMI Screens', '📟', 18900, 20500, '', 'photo-1717386255773-a456c611dc4e'],
+      ['HMI Touch Screen 10"', 'HMI Screens', '📟', 29500, '', '', 'photo-1717386255773-1e3037c81788'],
+      ['AC Servo Motor 750 W + Drive', 'Servo Motors', '⚙️', 26500, 28900, '', 'photo-1524514587686-e2909d726e9b'],
+      ['Servo Motor for Sewing Machine 550 W', 'Sewing Machine Parts', '🧵', 4900, 5900, '', 'photo-1768746350424-ee28a364dcf5'],
+      ['Sewing Machine Control Box', 'Sewing Machine Parts', '🧵', 3200, '', '', 'photo-1741176505800-caaa3a52631a'],
+      ['IGBT Module 1200V 100A', 'IGBT & Boards', '🔲', 6900, 7800, '', 'photo-1592659762303-90081d34b277'],
+      ['Inverter Driver Board (PCB)', 'IGBT & Boards', '🔲', 7900, '', '', 'photo-1562408590-e32931084e23'],
+      ['Control Panel with MCB & Contactor', 'Panels & Sensors', '🎛️', 24500, 26900, '', 'photo-1783419752280-46a2073ef7dc'],
+      ['Proximity Sensor (pack of 5)', 'Panels & Sensors', '🎛️', 2490, '', '', 'photo-1697071354126-bbf6d7ea2acf'],
     ],
-    options: { label: 'Rating', values: ['Standard', 'Heavy duty'] },
-    note: 'Send the model number or a photo of the old part on WhatsApp — our engineer confirms the right one before delivery. Bulk orders get a quote.',
+    options: { label: 'Rating', values: ['0.75 kW', '2.2 kW', '5.5 kW', '7.5 kW', '15 kW'] },
+    note: 'Send your machine name and the old part’s model or a photo on WhatsApp — our engineer checks it fits, sets the VFD / PLC parameters and tests the machine. Repair and commissioning on request. Bulk orders get a quote.',
   };
   var K = window.ROSE_KINDS || {};
   K.accessories = { tabs: [['desc', 'Details', 'বিবরণ'], ['specs', 'Specs', 'স্পেক'], ['ship', 'Warranty', 'ওয়ারেন্টি']],
@@ -103,11 +104,11 @@
     ship: ['🛡️ Official warranty with the invoice', '🔧 Free PC assembly in our shop', '🚚 Same day in Dhaka, 2-4 days outside', '💳 EMI with bank cards, cash on delivery'],
     opt: { labels: ['Model', 'Capacity'], sets: [['Capacity', ['8GB', '16GB', '32GB']], ['Storage', ['256GB', '512GB', '1TB']], ['Monitor', ['22"', '24"', '27"']]],
       quick: { Model: [], Capacity: ['8GB', '16GB', '32GB', '256GB', '512GB', '1TB', '2TB'] } } };
-  K.industrial = { tabs: [['desc', 'Details', 'বিবরণ'], ['specs', 'Specs', 'স্পেক'], ['ship', 'Delivery', 'ডেলিভারি']],
-    specs: [['brand', 'Brand', 'ব্র্যান্ড', 'Original brand'], ['rating', 'Rating', 'রেটিং', 'See the datasheet'], ['voltage', 'Voltage', 'ভোল্টেজ', '220V / 380V'], ['warranty', 'Warranty', 'ওয়ারেন্টি', '1 year'], ['origin', 'Origin', 'উৎপত্তি', 'Imported']],
-    ship: ['🧾 VAT invoice for companies', '🚚 Courier or truck all over Bangladesh', '📞 Engineer checks the model before delivery', '💳 Bank transfer, bKash or cash on delivery'],
+  K.industrial = { tabs: [['desc', 'Details', 'বিবরণ'], ['specs', 'Specs', 'স্পেক'], ['ship', 'Setup', 'সেটআপ']],
+    specs: [['brand', 'Brand', 'ব্র্যান্ড', 'Delta / Siemens / Mitsubishi / INVT'], ['rating', 'Power', 'পাওয়ার', 'See the model'], ['voltage', 'Input', 'ইনপুট', '220V 1-phase / 380V 3-phase'], ['use', 'Used in', 'কোথায় লাগে', 'Knitting, dyeing, sewing, compressor, pump'], ['warranty', 'Warranty', 'ওয়ারেন্টি', '1 year'], ['origin', 'Origin', 'উৎপত্তি', 'Imported']],
+    ship: ['🔧 Our engineer sets the parameters and test-runs your machine', '🧾 VAT invoice for companies', '🚚 Same day to Gazipur, Savar, Narayanganj; courier all over Bangladesh', '💳 Bank transfer, bKash or cash on delivery'],
     opt: { labels: ['Rating', 'Pack'], sets: [['Power', ['1.5 kW', '2.2 kW', '5.5 kW', '7.5 kW']], ['Pack', ['1 pc', '5 pcs', '10 pcs']]],
-      quick: { Rating: ['1.5 kW', '2.2 kW', '5.5 kW', '7.5 kW', '600V 50A', '1200V 100A'], Pack: ['1 pc', '5 pcs', '10 pcs', '50 pcs', '100 pcs'] } } };
+      quick: { Rating: ['0.75 kW', '1.5 kW', '2.2 kW', '5.5 kW', '7.5 kW', '15 kW', '7" HMI', '10" HMI', '16 I/O', '32 I/O', '600V 50A', '1200V 100A'], Pack: ['1 pc', '5 pcs', '10 pcs', '50 pcs'] } } };
   var KO = window.ROSE_KIND_OF || (window.ROSE_KIND_OF = {});
   KO.dapperclub = 'accessories'; KO.bytebuild = 'computer'; KO.powertech = 'industrial';
   var KG = window.ROSE_DEMO_KG || (window.ROSE_DEMO_KG = {});
