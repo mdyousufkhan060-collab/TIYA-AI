@@ -1,6 +1,7 @@
 // /store-sitemap.xml on a shop's address: the list Google reads for that shop
 import { esc, loadShop, loadShopFull, shopUrl, whichShop } from './_store.js';
 import { productUrl } from './_product_seo.js';
+import { catUrl, liveCats } from './_category_seo.js'; // Dec 16 2026: category pages
 import shopLlms from './_shop_llms.js'; // Dec 14 2026
 import bingAuth from './_bing_auth.js'; // Dec 14 2026
 import googleFeed from './_google_feed.js'; // Dec 13 2026 // 🔒 Dec 9 2026 (owner): every product listed for Google
@@ -32,11 +33,13 @@ export default async function handler(req, res) {
   const base = shopUrl(s);
   const nPages = Math.ceil((full ? full.prods.length : 0) / 24);
   const pageLocs = Array.from({ length: Math.max(0, Math.min(nPages, 200) - 1) }, (_, i) => `  <url><loc>${esc(`${base}${base.includes('?') ? '&' : '?'}page=${i + 2}`)}</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>`).join('\n');
+  const catLocs = (full ? liveCats(full.cats, full.prods) : []).slice(0, 300).map((c) => `  <url><loc>${esc(catUrl(base, c))}</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>`).join('\n');
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url><loc>${esc(shopUrl(s))}</loc>${last ? `<lastmod>${new Date(last).toISOString().slice(0, 10)}</lastmod>` : ''}<changefreq>daily</changefreq><priority>1.0</priority>${pics.map((u) => `<image:image><image:loc>${esc(u)}</image:loc></image:image>`).join('')}</url>
 ${items}
 ${pageLocs}
+${catLocs}
 </urlset>`;
   res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=86400');
   res.statusCode = 200;

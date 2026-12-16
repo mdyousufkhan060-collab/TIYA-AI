@@ -3,7 +3,8 @@
 import { esc, loadShop, loadShopFull, shopUrl, whichShop } from './_store.js';
 import { productRating } from './_product_rating.js';
 import { productExtra, offerExtra } from './_product_extra.js'; // Dec 13 2026 (owner "2"): category + strikethrough old price // Dec 13 2026 (owner): real customer stars for Google
-import { findProduct, productHead, productKey, productUrl, shipReturn } from './_product_seo.js'; // 🔒 Dec 9 2026 (owner): each product its own page for Google
+import { findProduct, productHead, productKey, productUrl, shipReturn } from './_product_seo.js';
+import { catHead, catKey, catLinks, findCat } from './_category_seo.js'; // Dec 16 2026 (owner: ranking): category pages ?c= // 🔒 Dec 9 2026 (owner): each product its own page for Google
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -104,6 +105,12 @@ export default async function handler(req, res) {
       const prod = pKey ? findProduct(full ? full.prods : [], pKey) : null;
       if (prod) head = productHead(s, prod, url, { ...productExtra(prod, full && full.cats), ...(await productRating(s.id, prod.id, s.rewards)) }, offerExtra(prod)).head; // Dec 13 2026: real star rating (own file)
       if (pKey && !prod && full) notFound = true;
+      // Dec 16 2026 (owner: ranking): shop.com/?c=<category> → that category's own title, description and list (_category_seo.js)
+      const cRaw = prod ? null : new URL(req.url, 'https://x').searchParams.get('c');
+      const cat = cRaw && full ? findCat(full.cats, cRaw) : null;
+      const catInfo = cat ? catHead(s, cat, full.cats, full.prods, url) : null;
+      if (catInfo) head = catInfo.head;
+      if (cRaw && !cat && full) notFound = true;
       // 🔒 Dec 12 2026 (owner: SEO "6" — pagination): a big shop's products are also listed 24 per page at ?page=2, 3 …
       // (the home is page 1), each page with its own title and canonical and links to the next/previous page, so Google
       // reaches every product even without the sitemap. The page the visitor sees is the shop's ALL PRODUCTS list.
@@ -114,7 +121,7 @@ export default async function handler(req, res) {
       let page = 1;
       if (pageRaw != null) { page = /^\d{1,4}$/.test(pageRaw) ? Number(pageRaw) : 0; if ((page < 1 || page > pages) && full) notFound = true; }
       const pageUrl = (n) => (n <= 1 ? url : `${url}${url.includes('?') ? '&' : '?'}page=${n}`);
-      if (!prod && !notFound) {
+      if (!prod && !cat && !notFound) {
         if (page > 1) {
           const t2 = `${title.slice(0, 55)} – Page ${page}`;
           head = head
@@ -136,9 +143,10 @@ export default async function handler(req, res) {
           const q = new URL(req.url, 'https://x').searchParams;
           q.delete('slug');
           if (prod) q.set('p', productKey(prod));
+          if (cat) q.set('c', catKey(cat));
           const host = String(w.host || '').replace(/:\d+$/, '');
           const samePlace = host === want.host && (want.pathname === '/' ? /^\/(?:index\.html)?$/.test(path) : path.replace(/\/$/, '') === want.pathname.replace(/\/$/, ''));
-          const keyMoved = (prod && pKey !== productKey(prod)) || (!prod && q.get('page') === '1');
+          const keyMoved = (prod && pKey !== productKey(prod)) || (cat && cRaw !== catKey(cat)) || (!prod && q.get('page') === '1');
           if (q.get('page') === '1') q.delete('page');
           if (host && !/vercel\.app$|^localhost$/.test(host) && (!samePlace || keyMoved)) {
             const qs = q.toString();
@@ -157,12 +165,12 @@ export default async function handler(req, res) {
         .replace(pic ? /<link rel="icon"[^>]*id="shopIcon"[^>]*>/ : /$^/, '') // Dec 6 2026: the shop's own logo in the browser tab, LOCKED
         .replace('</head>', `${head}\n</head>`);
       // what Google reads first; the shop app replaces it as soon as it opens
-      const list = (page > 1 && !prod ? allP.slice((page - 1) * PER, page * PER) : allP.slice(0, PER))
+      const list = (catInfo ? catInfo.list.slice(0, 60) : page > 1 && !prod ? allP.slice((page - 1) * PER, page * PER) : allP.slice(0, PER))
         .map((p) => `<li><a href="${esc(productUrl(url, p))}">${esc(p.name)}</a> · ${tk(p.price)}${Number(p.old_price) > Number(p.price) ? ` <s>${tk(p.old_price)}</s>` : ''}</li>`)
         .join('');
       // looks like a short loading screen with the shop's name; the full text is there for Google and screen readers
       const sr = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap';
-      const first = `<section class="panel" style="text-align:center;padding:40px 18px">${pic ? `<img src="${esc(pic)}" alt="${esc(name)}" style="width:64px;height:64px;object-fit:contain;border-radius:14px;margin-bottom:8px">` : ''}<h1 style="margin:0;font-size:22px">${esc(name)}</h1>${s.name_bn ? `<p style="margin:2px 0 0;color:#64748b">${esc(s.name_bn)}</p>` : ''}<p style="margin:10px 0 0;color:#64748b;font-size:13px">Loading…</p><div style="${sr}"><p>${esc(desc)}</p>${list ? `<ul>${list}</ul>` : ''}</div></section>`;
+      const first = `<section class="panel" style="text-align:center;padding:40px 18px">${pic ? `<img src="${esc(pic)}" alt="${esc(name)}" style="width:64px;height:64px;object-fit:contain;border-radius:14px;margin-bottom:8px">` : ''}<h1 style="margin:0;font-size:22px">${esc(name)}</h1>${s.name_bn ? `<p style="margin:2px 0 0;color:#64748b">${esc(s.name_bn)}</p>` : ''}<p style="margin:10px 0 0;color:#64748b;font-size:13px">Loading…</p><div style="${sr}"><p>${esc(desc)}</p>${list ? `<ul>${list}</ul>` : ''}${full && !prod ? ((cl) => (cl ? `<ul>${cl}</ul>` : ''))(catLinks(full.cats, full.prods, url)) : ''}</div></section>`;
       // Dec 4 2026 (owner: no "Loading…" on ads, LOCKED): with the shop's rows in hand, the first screen is the real shop —
       // first banner photo and products with prices — painted at once; the shop app takes over when its code is in.
       let quick = first;
