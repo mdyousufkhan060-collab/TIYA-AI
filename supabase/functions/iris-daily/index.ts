@@ -87,7 +87,12 @@ Deno.serve(async (req) => {
   site.push({ level: bad.length ? "bad" : "ok", text: `${probes.length - bad.length}/${probes.length} pages open fine (${(stores || []).length} shops)`, lane: "NAIRA" });
   for (const p of bad) site.push({ level: "bad", text: `Not opening: ${p.url} (${p.status || "no answer"})`, lane: "NAIRA" });
   for (const p of slow) site.push({ level: "warn", text: `Slow: ${p.url} (${(p.ms / 1000).toFixed(1)} s)`, lane: "NAIRA" });
-  if (oldNew) site.push({ level: "bad", text: `${oldNew} new order(s) waiting more than 24 h`, lane: "ARIN" });
+  if (oldNew) {
+    // Dec 16 2026 (owner: smarter IRIS): say WHICH shop, how old and how much — no customer details
+    const { data: stuck } = await db.from("store_orders").select("total,created_at,stores(slug)").eq("status", "new").lt("created_at", since).order("created_at").limit(5);
+    const det = (stuck || []).map((o: any) => `${o.stores?.slug || "shop"} ৳${Number(o.total || 0)} · ${Math.floor((Date.now() - new Date(o.created_at).getTime()) / 86400000)} days`).join(", ");
+    site.push({ level: "bad", text: `${oldNew} new order(s) waiting more than 24 h${det ? " — " + det : ""}`, lane: "ARIN" });
+  }
   for (const t of tests || []) if (t.total && t.passed < t.total) site.push({ level: "warn", text: `ROSE self-test ${t.area}: ${t.passed}/${t.total}`, lane: "ROSE" });
   if ((calls || []).length) site.push({ level: failCalls / calls!.length > 0.2 ? "warn" : "ok", text: `AI calls 24 h: ${calls!.length - failCalls}/${calls!.length} OK`, lane: "ROSE" });
 
@@ -145,8 +150,9 @@ a) new or cheaper/free AI models and API features (Google Gemini, Groq, open mod
 b) new popular free open-source projects on GitHub or new free tools useful for our agents (shop replies, courier, ads, video, checking),
 c) useful YouTube/blog talks by developers about AI assistants or AI for online shops — give the main point,
 d) what shop owners / AI users are asking for now (worldwide and Bangladesh),
-e) important international tech, AI and e-commerce news (rules, payment, Facebook/Meta, Google, courier) that can affect our users.
-Never invent. If unsure, leave it out. Max 6 news items.
+e) important international tech, AI and e-commerce news (rules, payment, Facebook/Meta, Google, courier) that can affect our users,
+f) Bangladesh only: bKash/Nagad/bank card rules for online payment and ads, courier (Pathao, Steadfast, RedX) price or rule changes, Meta/Facebook rules for Bangladeshi advertisers and pages (ad account or business verification, page restrictions), Daraz/F-commerce trends.
+Never invent. If unsure, leave it out. Max 6 news items. If nothing is new in the last 14 days, give the 1-2 most useful items from the last 30 days and start their bn line with "(পুরনো খবর)".
 Group the people's problems into max 5 clear USER PROBLEMS (what went wrong, how many times, how to fix, whose lane). Then give max 5 IDEAS to make MY ROSE BD better (from the site check and the news). kind "small" = a text/setting/image change IRIS can prepare for a preview; kind "big" = needs the developers.
 
 Answer ONLY this JSON (no markdown):
@@ -180,7 +186,7 @@ Answer ONLY this JSON (no markdown):
   // ---------- 2b. CHECK STEP: a separate, strict reviewer looks at the draft and the real sources ----------
   if (out && Date.now() - T0 < 100000) { // stay inside the time limit
     const review = `You are a strict fact-checker for IRIS. Below is IRIS's draft report (JSON) and the list of web sources Google actually returned.
-Remove a news item only if it is clearly made up (no source title fits it), clearly older than 14 days, the same as an ALREADY REPORTED item with nothing new, or useless for MY ROSE BD. If no news is left, the summary must say plainly that there is no big new news this time. Make every idea concrete and doable (who does it, what exactly). Keep Bangla simple. Keep the same JSON shape and answer ONLY the JSON.
+Remove a news item only if it is clearly made up (no source title fits it), clearly older than 30 days (14 days unless its bn line starts with "(পুরনো খবর)"), the same as an ALREADY REPORTED item with nothing new, or useless for MY ROSE BD. If no news is left, the summary must say plainly that there is no big new news this time. Make every idea concrete and doable (who does it, what exactly). Keep Bangla simple. Keep the same JSON shape and answer ONLY the JSON.
 ALREADY REPORTED: ${[...new Set(seen)].slice(0, 25).join(" | ")}
 SOURCES: ${(out._src || []).join(" ")}
 DRAFT: ${JSON.stringify({ summary: out.summary, users: out.users, news: out.news, ideas: out.ideas }).slice(0, 9000)}`;
