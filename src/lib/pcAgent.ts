@@ -1,3 +1,4 @@
+import { PC_BROWSE } from '../utils/roseFiles/pcBrowse'; // Dec 16 2026 (owner): look inside folders and ask which
 import { clickByLooking, mouseByLooking, readByLooking } from './pcVision';
 import { pcAllowed, PC_BIZ_ONLY } from './bizAccess';
 import { runPcFiles, FILE_WORDS, FILE_ACT } from './pcFiles';
@@ -128,7 +129,7 @@ Rules: if the open window is ROSE itself, first open or focus the app the job ne
 CHECK BEFORE DONE (Dec 10 2026, owner: "নিখুঁতভাবে"): before {"do":"done"}, look at the newest window list (or use state / wait) and make sure the result is REALLY there (the setting shows ON, the file / page is open, the text is typed). If it is not, try ONE other way (find, map, click_at); if it still fails, stop and say honestly what did not work — never say done for something you did not see.
 if the next step would send, post, pay, buy, delete or close something and the job was not confirmed, reply {"do":"ask","say":"short Bengali question"}.`;
 // Dec 7 2026 12:15 (owner): the agent thinks with the full "work like Claude" map (roseFiles/pcLikeClaude.ts)
-const SYS_FULL = `${SYS}\n\n${PC_LIKE_CLAUDE}\nReply ONLY with the JSON step described above.`;
+const SYS_FULL = `${SYS}\n\n${PC_LIKE_CLAUDE}\n\n${PC_BROWSE}\nReply ONLY with the JSON step described above.`;
 
 // Dec 6 2026 (owner OK, pc_bar_before_after): longer jobs (was 12 steps) and a STOP from PC › Live work or "থামো"
 const MAX_STEPS = 30;

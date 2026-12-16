@@ -25,7 +25,8 @@ Rules: keep the folder / file names exactly as he said them (Bangla or English).
 "এটা / this / এই লেখাটা" to save = ROSE'S LAST REPLY (copy it fully as text). "ডেস্কটপে X ফোল্ডার" = make_folder parent desktop.
 If a file goes into a folder that he asks to create in the same sentence, make the folder first, then write_file with folder = that new folder name.
 A folder inside a known folder ("ডকুমেন্টসের ROSE Test ফোল্ডারে") = folder "ROSE Test" (only the last folder name, never a half path).
-Never delete anything.`;
+GOING INTO a drive or folder (Dec 16 2026, owner): "ঢুকো / যাও / ভিতরে / খোলো" a drive or folder, "মাই কম্পিউটার", "এফ ড্রাইভ / এফ ফোল্ডার / এফ এফ এ" (= F:\\, ডি = D:\\, ই = E:\\) → steps = list_folder, then open_path on the SAME folder (a drive as a full path like F:\\), so ROSE can say what is inside and ask which one to open. A number or half name after such a list ("তিন নম্বরটা", "রোজ স্টুডিও") = the item from ROSE'S LAST REPLY.
+Never delete anything.`
 
 type Out = { ok: boolean; result?: string; needs_yes?: boolean; question?: string; items?: string[] };
 
@@ -69,6 +70,9 @@ export async function runPcFiles(task: string, confirmed = false): Promise<Out> 
     if (Array.isArray(r.result?.items)) items = r.result.items as string[];
     said.push(r.text);
   }
-  const list = items ? ` ${items.length ? items.slice(0, 25).join(', ') : '(খালি)'}` : '';
+  // Dec 16 2026 (owner): folders first, numbered, then ROSE asks which one to open (she looked inside by herself)
+  const sorted = items ? [...items.filter((x) => /\\$/.test(x)), ...items.filter((x) => !/\\$/.test(x))] : undefined;
+  const opened = steps.some((x) => String(x.type) === 'open_path');
+  const list = sorted ? ` ${sorted.length ? sorted.slice(0, 25).map((x, n) => `${n + 1}. ${x.replace(/\\$/, ' (ফোল্ডার)')}`).join(', ') : '(খালি)'}${opened && sorted.length ? '। কোনটা খুলব?' : ''}` : '';
   return { ok: true, result: `${said[said.length - 1] || j?.say || 'করে দিয়েছি'}${list}`, items };
 }
