@@ -18,3 +18,9 @@ Rule: every SEO change must work for EVERY shop (any name / own domain), not onl
 8. Shop guide pages: 2–3 helpful articles per shop category (e.g. "how to choose a VFD"), written by ROSE from the shop's own products.
 9. Backlinks: every live shop listed on myrosebd.com/shops and its category page; the shop's Facebook page "About" link.
 10. Search report for the owner: which words bring visitors to his shop (Search Console data) in the NAIRA morning mail.
+
+## Added Dec 16 2026 20:07 (from "The Iceberg of SEO")
+11. Competitor gaps: once a month compare a shop's category pages with the top 3 Google results for the same words; list missing topics/products.
+12. AI search (GEO): check monthly whether ChatGPT / Gemini / Google AI answers mention MY ROSE BD or a shop for its main questions ("prompt tracking"); add clear Q&A where they don't.
+13. Brand mentions / digital PR: get MY ROSE BD named on Bangladeshi news, business directories and blogs (owner's job; list of sites to keep).
+14. Measurement: one weekly number sheet per shop — Google clicks, visitors, orders from search — in NAIRA's report (needs Search Console access per domain).
