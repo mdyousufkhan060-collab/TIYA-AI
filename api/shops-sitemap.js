@@ -1,8 +1,10 @@
 // /shops-sitemap.xml: every open shop, written fresh each time Google reads it.
 // Submit it once in Search Console; new shops join by themselves, paused or closed shops drop out.
 import { DEMOS, SB_KEY, SB_URL, esc, shopUrl } from './_store.js';
+import { shopsLivePage } from './_shops_live.js'; // Dec 16 2026: myrosebd.com/shops-live
 
 export default async function handler(req, res) {
+  if (new URL(req.url, 'https://x').searchParams.get('view') === 'live') return shopsLivePage(req, res);
   let rows = [];
   try {
     const r = await fetch(`${SB_URL}/rest/v1/stores?select=slug,custom_domain,domain_ready,subdomain_ready,updated_at&order=updated_at.desc&limit=5000`, {

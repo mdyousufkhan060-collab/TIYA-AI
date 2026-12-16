@@ -1,7 +1,7 @@
 // 🔒 Dec 16 2026 20:40 (owner OK, item 9): myrosebd.com/shops-live — every REAL customer shop that is open
 // (published, not suspended) joins this list by itself and leaves it by itself. A shop whose owner turned on
 // "hide Made with ROSE" (stores.hide_rose) is also left out — one switch, no new button.
-// Each card links to the shop (helps the shops on Google too). Own file; vercel.json rewrites /shops-live here.
+// Each card links to the shop (helps the shops on Google too). Own file; /shops-live → /api/shops-sitemap?view=live (Vercel Hobby allows only 12 functions).
 import { DEMOS, SB_KEY, SB_URL, esc, shopUrl } from './_store.js';
 
 const BN = '০১২৩৪৫৬৭৮৯';
@@ -10,7 +10,7 @@ const CSS = "<style>*{box-sizing:border-box}body{margin:0;background:#0B0E14;col
 const HDR = "<header><button class=\"mb\" aria-label=\"Menu\" onclick=\"document.getElementById('nav').classList.toggle('on')\">\u2630</button><img src=\"/brand/rose-mark.png\" alt=\"MY ROSE BD\"><b>MY ROSE BD</b><a href=\"https://www.myrosebd.com/start\" style=\"font-size:13px;font-weight:700;text-decoration:none;color:#f9a8d4\">FREE TRIAL</a></header>\n<nav id=\"nav\"><a href=\"/\">Home</a><a href=\"/blog\">Bangla Guides</a><a href=\"/ecommerce-website-bangladesh\">Ecommerce Website</a><a href=\"/order-management\">Order Management</a><a href=\"/courier-management\">Courier Management</a><a href=\"/courier-fraud-check\">Courier Fraud Check</a><a href=\"/invoice-generator\">Invoice Generator</a><a href=\"/ecommerce-admin-panel\">Admin Panel</a><a href=\"/pricing\">Pricing</a><a href=\"https://www.myrosebd.com/mall\">Demo stores</a><a href=\"/about\">About us</a><a href=\"/faq\">FAQ</a></nav>";
 const FTR = "<footer><div class=\"wrap\"><a href=\"/blog\">Bangla Guides</a><a href=\"/ecommerce-website-bangladesh\">Ecommerce Website</a><a href=\"/order-management\">Order Management</a><a href=\"/courier-management\">Courier Management</a><a href=\"/courier-fraud-check\">Courier Fraud Check</a><a href=\"/invoice-generator\">Invoice Generator</a><a href=\"/ecommerce-admin-panel\">Admin Panel</a><a href=\"/pricing\">Pricing</a><a href=\"https://www.myrosebd.com/mall\">Demo stores</a><a href=\"/about\">About us</a><a href=\"/faq\">FAQ</a><br>\u00a9 MY ROSE BD \u00b7 Made in Bangladesh \u00b7 MD YOUSUF KHAN \u00b7 MD IMTIAZ KHAN</div></footer>";
 
-export default async function handler(req, res) {
+export async function shopsLivePage(req, res) {
   let rows = [];
   try {
     const r = await fetch(`${SB_URL}/rest/v1/stores?select=slug,name,name_bn,tagline,city,logo_url,custom_domain,domain_ready,subdomain_ready,hide_rose,suspended,published,updated_at&published=eq.true&order=updated_at.desc&limit=500`, {
