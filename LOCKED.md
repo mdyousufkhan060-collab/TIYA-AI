@@ -1356,3 +1356,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-16 — NAIRA pre-check on MIRA drafts (mira-draft v8). Note: docs/work-notes/2026-12-16-naira-checks-mira-drafts.md
 - 2026-12-16 — NAIRA badge in MIRA DRAFT box (ok / fixed / safe + reason line). Files: InboxExtras.tsx MiraDraft, mira-draft v9, DemoAdminPage mock. Mockup naira-badge-mockup.png
 - 2026-12-16 — Shop SEO for every shop: title 60 / desc 160 (api/_seo_fit.js), one H1. Later list docs/seo/shop-seo-later.md
+- 🔒 Dec 16 2026 — Shop About · Contact page for every shop (<shop>/about, aboutpage.js, api/_about_seo.js, rewrites about=1) and myrosebd.com/shops-live (api/_shops_live.js via shops-sitemap ?view=live). Note: docs/work-notes/2026-12-16-shop-about-and-live-shops.md
