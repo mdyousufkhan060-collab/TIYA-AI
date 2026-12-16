@@ -1350,3 +1350,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-16 — Cart page (empty + with items, recommendations, bottom Checkout bar). Files: public/demos/cartplus.js, store-app.js cartPage/route, store.html. Note: docs/work-notes/2026-12-16-cart-page.md
 - 2026-12-16 — Human-made look for demo shops: FoodBazaar done (humanlook.js + 1 line in store-app home()). Note: docs/work-notes/2026-12-16-human-look-demos.md
 - 2026-12-16 — /about and /faq pages (SEO trust + AI answers). Files: public/seo/about.html, faq.html, vercel.json, sitemap.xml, seo footers, home footer. Note: docs/work-notes/2026-12-16-about-faq-seo.md
+- 2026-12-16 — Blog: trade-license-korar-niyom (owner's points: home address works; rented = rent agreement, own house = electricity bill; agents for a small fee). Files: public/seo/blog-trade-license-korar-niyom.html, blog.html, sitemap.xml
