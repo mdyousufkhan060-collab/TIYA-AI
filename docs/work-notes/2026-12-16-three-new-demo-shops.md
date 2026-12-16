@@ -17,3 +17,4 @@ Owner OK 13:10 ("এগুলো ঠিক আছে").
 
 ## Undo
 - Remove the appended block at the bottom of stores.js; revert the list lines; delete ourShops.ts and its two imports.
+- Update 13:25: owner wants Bangla digits on Bangla text. Home, tour.html, guide/apk.html now load Noto Sans Bengali digits only (Google Fonts text= subset) before Hind Siliguri, so ১৫ / ১,৫০০ read clearly. Poppins digit spans removed.

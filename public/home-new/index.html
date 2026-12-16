@@ -14,13 +14,14 @@
 <link rel="icon" href="https://www.myrosebd.com/brand/rose-favicon-32.png?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&family=Hind+Siliguri:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&text=%E0%A7%A6%E0%A7%A7%E0%A7%A8%E0%A7%A9%E0%A7%AA%E0%A7%AB%E0%A7%AC%E0%A7%AD%E0%A7%AE%E0%A7%AF&display=swap" rel="stylesheet"><!-- Dec 16 2026 (owner): Bangla digits from Noto (Hind Siliguri's ১ looks like ৯) -->
 <style>
 :root{--bg:#090b10;--card:#11131a;--panel:#0d0f15;--panel2:#171922;--line:#1f2230;--ink:#eef0f5;--mute:#9a9eab;--rose:#ff4d8d;--rose2:#ff8fb8;--amb:#ffbe0b;--vio:#c77dff;--grn:#06d6a0;--sky:#4cc9f0;--red:#ff5e3a}
 *{box-sizing:border-box;border-radius:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:clip}
 #rose{overflow-x:clip}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,"Hind Siliguri",system-ui,sans-serif;overflow-x:hidden}
-.bn{font-family:"Hind Siliguri",Archivo,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;overflow-x:hidden}
+.bn{font-family:"Noto Sans Bengali","Hind Siliguri",Archivo,sans-serif}
 a{color:inherit}
 img{max-width:100%;display:block}
 button{font:inherit;color:inherit}
@@ -453,7 +454,7 @@ footer.in .stem path{stroke-dashoffset:0}
 .sc b.n{font:700 12px "JetBrains Mono";color:var(--c);width:24px;flex:none}
 .sc .ic{width:44px;height:44px;flex:none;display:grid;place-items:center;border:1px solid var(--c);color:var(--c)}
 .sc.on .ic{background:var(--c);color:#000}
-.sc span.t{flex:1;min-width:0}.sc span.t strong{display:block;font:800 17px Archivo}.sc span.t small{display:block;color:var(--mute);font-size:14px;font-family:"Hind Siliguri",Archivo,sans-serif}
+.sc span.t{flex:1;min-width:0}.sc span.t strong{display:block;font:800 17px Archivo}.sc span.t small{display:block;color:var(--mute);font-size:14px;font-family:"Noto Sans Bengali","Hind Siliguri",Archivo,sans-serif}
 .sc .pl2{font-size:18px;color:var(--mute)}.sc.on .pl2{color:var(--c)}
 .sc .pb{position:absolute;left:0;bottom:0;height:3px;background:var(--c);width:0}
 .sc:disabled{cursor:default}.sc:disabled:not(.on){opacity:.45}
@@ -489,8 +490,8 @@ footer.in .stem path{stroke-dashoffset:0}
    and uncomment the old .htx block. */
 #top{padding-top:0!important}
 header.top{background:#090b10e8;backdrop-filter:blur(10px);border-color:var(--line)} /* readable over the light hero */
-.nh{padding-top:70px;background:#fbf7f3;color:#1d1a1f;font-family:Poppins,"Hind Siliguri",sans-serif;border-bottom:1px solid #ece4dc}
-.nh .bn{font-family:"Hind Siliguri",Poppins,sans-serif}
+.nh{padding-top:70px;background:#fbf7f3;color:#1d1a1f;font-family:Poppins,"Noto Sans Bengali","Hind Siliguri",sans-serif;border-bottom:1px solid #ece4dc}
+.nh .bn{font-family:"Noto Sans Bengali","Hind Siliguri",Poppins,sans-serif}
 .nh-in{max-width:1200px;margin:0 auto;padding:40px 24px 64px;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
 .nh-tag{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:#5f5a63;border:1px solid #ece4dc;background:#fff;padding:6px 12px;border-radius:999px}
 .nh-tag i{width:8px;height:8px;border-radius:50%;background:#16a34a}
@@ -658,8 +659,8 @@ html.lt header.top{background:#fbf7f3e8!important;border-color:#e6dccf!important
       <p class="nh-sub bn nh-r nh-d3">ওয়েবসাইট, অর্ডার, কুরিয়ার, ভুয়া অর্ডার চেক — সব এক জায়গায়। কাস্টমারের মেসেজের উত্তর ROSE লিখে দেয়, পাঠানোর আগে আপনাকে জিজ্ঞেস করে।</p>
       <ol class="nh-steps bn nh-r nh-d3"><li>Gmail দিয়ে ঢুকুন, দোকানের নাম দিন।</li><li>পছন্দের ডিজাইন বাছুন — দোকান তৈরি কয়েক মিনিটে।</li><li>পণ্য তুলুন — অর্ডার আসে ফোনে, কুরিয়ার আর উত্তর ROSE সামলায়।</li></ol>
       <p class="nh-tip bn nh-r nh-d3">টিপ: ফোন আর কম্পিউটার — একই দোকান, একই অ্যাডমিন, সব জায়গায় এক সাথে বদলায়।</p>
-      <div class="nh-cta nh-r nh-d4"><a class="nh-b m bn" href="/start"><span style="font-family:Poppins,sans-serif;font-weight:700">15</span> দিন ফ্রি শুরু করুন</a><a class="nh-b g bn" href="/demos">দোকানের ডিজাইন দেখুন</a></div>
-      <p class="nh-small bn nh-r nh-d4">মাসে <span style="font-family:Poppins,sans-serif;font-weight:600">1,500</span> টাকা থেকে · নিজের ডোমেইন · Android, Windows, ওয়েব</p>
+      <div class="nh-cta nh-r nh-d4"><a class="nh-b m bn" href="/start">১৫ দিন ফ্রি শুরু করুন</a><a class="nh-b g bn" href="/demos">দোকানের ডিজাইন দেখুন</a></div>
+      <p class="nh-small bn nh-r nh-d4">মাসে ১,৫০০ টাকা থেকে · নিজের ডোমেইন · Android, Windows, ওয়েব</p>
       <div class="nh-trust nh-r nh-d5"><span>bKash · Nagad</span><span>Pathao · Steadfast · RedX</span><span>Cash on Delivery</span><span class="bn">বাংলা + English</span></div>
     </div>
     <div class="hw nh-r nh-d3" id="hw" aria-label="Demo shop on a phone and a computer"></div>
