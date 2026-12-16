@@ -578,7 +578,9 @@ html.lt .ct p{color:#5f5a63!important}
 html.lt .sp .se{color:#6b6470!important}
 html.lt .ad a{color:#1d1a1f!important}
 html.lt .cnl{background:#ffffff!important}
-html.lt .plk a{border:1px solid #cfc4b8!important;background:#ffffff!important}
+html.lt .plk a{border:1px solid #cfc4b8!important;background:#ffffff!important;color:#1d1a1f!important}
+html.lt .plk a:first-child{background:var(--c)!important;border-color:var(--c)!important;color:#fff!important}
+html.lt .cnl{color:#1d1a1f!important}
 html.lt .sndb{background:#ffffff!important}
 html.lt .sc{background:#ffffff!important}
 html.lt .sc.on{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 18%,#ffffff),#ffffff)!important}
@@ -593,6 +595,7 @@ html.lt header.top{background:#fbf7f3e8!important;border-color:#e6dccf!important
 .ag .av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block} /* Dec 15 2026 (owner): the 5 agents' own small pictures instead of letters */
 </style>
 <script>/* Dec 15 2026 21:25 (owner OK): light colours ON for everyone; the old dark colours stay — open /?dark=1 to see them, or delete this line to go back */try{if(!/[?&]dark=1/.test(location.search))document.documentElement.classList.add('lt')}catch(e){}</script>
+<link rel="stylesheet" href="/home-new/hero-window.css">
 </head>
 <body>
 <div class="grid-bg" aria-hidden="true"></div>
@@ -644,22 +647,27 @@ html.lt header.top{background:#fbf7f3e8!important;border-color:#e6dccf!important
 <main>
 <!-- HERO: shops + admin -->
 <section id="top">
-  <div class="nh"><div class="nh-in">
+  <div class="nh"><div class="nh-in hw-on">
     <div>
       <span class="nh-tag nh-r nh-d1"><i aria-hidden="true"></i><span class="bn">ঢাকা থেকে বানানো · বাংলায় কথা বলে</span></span>
       <h1 class="bn nh-r nh-d2" id="hh">আপনার অনলাইন দোকান,<br>অর্ডার থেকে ডেলিভারি,<br><em>এক অ্যাপে।</em></h1>
       <p class="nh-sub bn nh-r nh-d3">ওয়েবসাইট, অর্ডার, কুরিয়ার, ভুয়া অর্ডার চেক — সব এক জায়গায়। কাস্টমারের মেসেজের উত্তর ROSE লিখে দেয়, পাঠানোর আগে আপনাকে জিজ্ঞেস করে।</p>
+      <ol class="nh-steps bn nh-r nh-d3"><li>Gmail দিয়ে ঢুকুন, দোকানের নাম দিন।</li><li>পছন্দের ডিজাইন বাছুন — দোকান তৈরি কয়েক মিনিটে।</li><li>পণ্য তুলুন — অর্ডার আসে ফোনে, কুরিয়ার আর উত্তর ROSE সামলায়।</li></ol>
+      <p class="nh-tip bn nh-r nh-d3">টিপ: ফোন আর কম্পিউটার — একই দোকান, একই অ্যাডমিন, সব জায়গায় এক সাথে বদলায়।</p>
       <div class="nh-cta nh-r nh-d4"><a class="nh-b m bn" href="/start">১৫ দিন ফ্রি শুরু করুন</a><a class="nh-b g bn" href="/demos">দোকানের ডিজাইন দেখুন</a></div>
       <p class="nh-small bn nh-r nh-d4">মাসে ১,৫০০ টাকা থেকে · নিজের ডোমেইন · Android, Windows, ওয়েব</p>
       <div class="nh-trust nh-r nh-d5"><span>bKash · Nagad</span><span>Pathao · Steadfast · RedX</span><span>Cash on Delivery</span><span class="bn">বাংলা + English</span></div>
     </div>
+    <div class="hw nh-r nh-d3" id="hw" aria-label="Demo shop on a phone and a computer"></div>
+    <!-- PHOTO HERO (kept for undo, Dec 16 2026):
     <div class="nh-pic nh-r nh-d3" aria-hidden="true">
-      <!-- free Unsplash License photo (Bench Accounting); replace with the owner's own photo when he has one -->
+      <!- - free Unsplash License photo (Bench Accounting); replace with the owner's own photo when he has one - ->
       <img class="nh-photo" src="https://unsplash.com/photos/MGaFENpDCsw/download?w=1000" alt="" loading="eager" width="800" height="1000">
       <div class="nh-card nh-c1 bn nh-r nh-d5">🛒 নতুন অর্ডার · ৳1,250<small>রহিম, মিরপুর · COD</small><div class="nh-yes"><span>কুরিয়ারে পাঠাও</span><span>পরে</span></div></div>
       <div class="nh-card nh-c2 bn nh-r nh-d6"><span class="nh-pill">Order Shield</span><br>নিরাপদ কাস্টমার<small>আগের ১২টা ডেলিভারি সফল</small></div>
       <div class="nh-card nh-c3 bn nh-r nh-d6">💬 ROSE-এর লেখা উত্তর<small>"জি আপু, M সাইজ আছে। ঠিকানা দিন?"</small></div>
     </div>
+    -->
   </div></div>
   <!-- OLD HERO (kept for undo, Dec 15 2026):
   <div class="wrap htx">
@@ -1036,5 +1044,6 @@ $('#faqL').innerHTML=FAQ.map(([q,a],i)=>`<div class="fq rv${i===0?' on':''}"><bu
 $$('#faqL .fq').forEach(f=>{io.observe(f);f.querySelector('button').onclick=()=>{const on=!f.classList.contains('on');$$('#faqL .fq').forEach(x=>{x.classList.remove('on');x.querySelector('button').setAttribute('aria-expanded','false')});if(on){f.classList.add('on');f.querySelector('button').setAttribute('aria-expanded','true')}}});
 </script>
 <script>/* Meta Pixel after the page has shown (same pixel as the old home page) */addEventListener('load',function(){setTimeout(function(){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','2363643251125495');fbq('track','PageView')},2000)});</script>
+<script src="/home-new/hero-window.js" defer></script>
 </body>
 </html>

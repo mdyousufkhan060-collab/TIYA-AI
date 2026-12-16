@@ -1,0 +1,21 @@
+/* Home top window (Dec 16 2026): phone left + desktop shop right, after the Chrome "What's New" layout. Own file; undo = remove the hw link/script and restore .nh-pic. */
+.nh-in.hw-on{max-width:1440px;grid-template-columns:minmax(330px,430px) 1fr;gap:44px}
+.nh-steps{margin:0 0 12px 22px;font-size:16px;line-height:1.55;color:#3d3350}
+.nh-steps li{margin:4px 0}
+.nh-tip{font-size:14.5px;color:#5b4f6b;margin:0 0 20px}
+.hw{background:#eef0f7;border-radius:34px;padding:18px;box-shadow:0 30px 90px rgba(31,21,48,.14)}
+.hw-in{display:flex;border-radius:22px;overflow:hidden;background:#fff;height:620px}
+.hw-side{width:290px;flex:none;background:#d9e6fb;padding:16px 14px;display:flex;flex-direction:column;gap:10px}
+.hw-ic{display:flex;gap:8px}
+.hw-ic span{flex:1;height:40px;border-radius:10px;background:#fff;display:grid;place-items:center;font-size:18px}
+.hw-phone{margin-top:4px;width:100%;flex:1;min-height:0;border-radius:38px;background:#111;padding:10px;box-shadow:0 18px 40px rgba(0,0,0,.25);position:relative}
+.hw-scr{width:100%;height:100%;border-radius:30px;overflow:hidden;background:#fff;position:relative}
+.hw-notch{position:absolute;top:14px;left:50%;width:80px;height:18px;margin-left:-40px;background:#111;border-radius:12px;z-index:2}
+.hw iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none}
+.hw-main{flex:1;display:flex;flex-direction:column;min-width:0}
+.hw-bar{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid #eef0f5;color:#555;font-size:18px}
+.hw-url{flex:1;height:34px;border-radius:999px;background:#f1f3f6;display:flex;align-items:center;padding:0 16px;font:13px Poppins,sans-serif;color:#555;white-space:nowrap;overflow:hidden}
+.hw-url em{font-style:normal;color:#1f1530;font-weight:700}
+.hw-view{flex:1;position:relative;overflow:hidden;display:block}
+@media (max-width:1100px){.nh-in.hw-on{grid-template-columns:1fr}}
+@media (max-width:820px){.hw{padding:12px;border-radius:26px;max-width:380px;margin:0 auto}.hw-main{display:none}.hw-side{width:100%}.hw-in{height:640px}}
