@@ -1052,6 +1052,8 @@ function start(S, P, liveId) {
 
   // ---------------- cart ----------------
   function cartPage() {
+    var cpx = window.__cartPlus ? { lang: LANG, cust: cust, P: P, cart: st.cart, wish: st.wish, orders: myOrders(), pic: pic, tk: tk, card: card, title: t('cart'), recent: window.__recent ? window.__recent.row(S.slug || S.name, P, null, { lang: LANG, pic: pic, tk: tk }) : '' } : null; /* 🔒 Dec 16 2026: cart like the big shops (cartplus.js) */
+    if (!st.cart.length && cpx) return window.__cartPlus.empty(cpx);
     if (!st.cart.length) return '<div class="panel" style="text-align:center;padding:40px">🛒<h3>Your cart is empty</h3><a class="btn" style="display:inline-flex;width:auto;padding:10px 20px" href="#/">Start shopping</a></div>';
     var sub = 0;
     var rows = st.cart.map(function (c, i) {
@@ -1059,10 +1061,10 @@ function start(S, P, liveId) {
       return '<div class="row"><span class="e" style="height:56px;overflow:hidden;border-radius:12px">' + (p.img ? '<img src="' + p.img + '" alt="" style="width:56px;height:56px;object-fit:cover">' : p.e) + '</span><div style="flex:1"><b style="font-size:14px">' + esc(p.name) + '</b><div style="font-size:12px;color:#64748b">' + esc(c.opt) + (p.rx ? ' · Rx' : '') + (itemKg(c.id, c.opt) > 0 ? ' · ⚖️ ' + kgT(itemKg(c.id, c.opt) * c.q) : '') + '</div><b style="color:#dc2626">' + tk(upr(c)) + '</b></div>' +
         '<div class="qty"><button onclick="cq(' + i + ',-1)">−</button><span>' + c.q + '</span><button onclick="cq(' + i + ',1)">+</button></div></div>';
     }).join('');
-    return '<div class="head"><h3>' + t('cart') + '</h3></div><div class="panel">' + rows +
+    return '<div class="head"><h3>' + t('cart') + ' (' + st.cart.length + ')</h3></div>' + (cpx ? window.__cartPlus.hello(cpx) : '') + '<div class="panel">' + rows +
       (cartKg() > 0 ? '<div style="display:flex;justify-content:space-between;margin-top:12px;font-size:14px;color:#475569"><span>⚖️ ' + t('totWeight') + '</span><b>' + kgT(cartKg()) + '</b></div>' : '') +
       '<div style="display:flex;justify-content:space-between;margin-top:12px;font-size:16px"><span>' + t('subtotal') + '</span><b>' + tk(sub) + '</b></div>' +
-      '<a class="btn" style="margin-top:12px;padding:13px" href="#/checkout">' + t('checkout') + ' →</a></div>';
+      '<a class="btn" style="margin-top:12px;padding:13px" href="#/checkout">' + t('checkout') + ' →</a>' + (cpx ? window.__cartPlus.below(cpx).split('<div class="cpx-h">')[0] : '') + '</div>' + (cpx ? window.__cartPlus.below(cpx).replace(/^<div class="cpx-note">[\s\S]*?<\/div>/, '') : '');
   }
   window.cq = function (i, d) { st.cart[i].q += d; if (st.cart[i].q <= 0) st.cart.splice(i, 1); save(); route(); };
 
@@ -1730,6 +1732,7 @@ function start(S, P, liveId) {
     bindMore();
     if (h.indexOf('/p/') === 0 && P[+h.slice(3)]) bindProduct(+h.slice(3));
     if (h === '/checkout' && st.cart.length) bindCheckout();
+    if (h === '/cart' && st.cart.length && window.__cartPlus) { var cTot = st.cart.reduce(function (a, c) { return a + (P[c.id] ? upr(c) * c.q : 0); }, 0); showBar(window.__cartPlus.bar({ lang: LANG, tk: tk, total: cTot, count: st.cart.reduce(function (a, c) { return a + c.q; }, 0), checkout: t('checkout') })); } /* 🔒 Dec 16 2026: total + Checkout bar (cartplus.js) */
     clearInterval(window.__obT); if (h === '/offers') { var obs = document.querySelector('.obs'); if (obs && obs.children.length > 1) window.__obT = setInterval(function () { if (!document.body.contains(obs)) return clearInterval(window.__obT); var w = obs.clientWidth, n = Math.round(obs.scrollLeft / w) + 1; obs.scrollTo({ left: (n >= obs.children.length ? 0 : n) * w, behavior: 'smooth' }); }, 3500); }
   };
   window.toast = toast;
