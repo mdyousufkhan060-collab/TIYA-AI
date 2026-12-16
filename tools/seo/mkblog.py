@@ -6,6 +6,9 @@ header=src[src.index('<header>'):src.index('</header>')+9]; nav=src[src.index('<
 RELALL={'online-dokan-kholar-niyom':'অনলাইন দোকান খোলার নিয়ম — ধাপে ধাপে সহজ গাইড','trade-license-korar-niyom':'অনলাইন ব্যবসার ট্রেড লাইসেন্স করার নিয়ম','website-na-facebook-page':'ওয়েবসাইট না ফেসবুক পেজ — কোনটা ভালো?','fake-order-komanor-upay':'ফেক অর্ডার কমানোর উপায় — ৭টি কাজের টিপস','facebook-page-theke-bikri-barano':'ফেসবুক পেজ থেকে বিক্রি বাড়ানোর উপায়','ponner-dam-thik-korar-niyom':'পণ্যের দাম ঠিক করার নিয়ম'}
 def build(d):
     slug=d['slug']; faq=d['faq']
+    # SEO laws (owner, Dec 16 2026): title <= 60 chars, description 70-160 chars, one H1
+    if len(d['title'])>60: raise SystemExit('title too long (%d > 60): %s'%(len(d['title']),d['title']))
+    if not 70<=len(d['desc'])<=160: raise SystemExit('description must be 70-160 chars (now %d)'%len(d['desc']))
     art={"@context":"https://schema.org","@graph":[{"@type":"Article","headline":d['h1'],"description":d['desc'],"inLanguage":"bn-BD","datePublished":"2026-12-16","dateModified":"2026-12-16","mainEntityOfPage":"https://www.myrosebd.com/blog/"+slug,"image":"https://www.myrosebd.com/og-image.jpg","author":{"@type":"Person","name":"MD YOUSUF KHAN","url":"https://www.myrosebd.com/about"},"publisher":{"@type":"Organization","name":"MY ROSE BD","url":"https://www.myrosebd.com/","logo":{"@type":"ImageObject","url":"https://www.myrosebd.com/brand/rose-mark.png"}}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in faq]}]}
     rel=''.join('<a href="/blog/'+k+'">'+v+'</a>' for k,v in RELALL.items() if k in d['rel'])
     body=('<p class="meta">MY ROSE BD · প্রকাশ: ১৬ ডিসেম্বর ২০২৬ · লিখেছেন MD YOUSUF KHAN-এর টিম</p><article>'+d['body']+'</article><h2>প্রশ্নোত্তর</h2>'+''.join('<details><summary>'+q+'</summary><p>'+a+'</p></details>' for q,a in faq)+
