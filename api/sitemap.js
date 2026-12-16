@@ -38,6 +38,7 @@ export default async function handler(req, res) {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url><loc>${esc(shopUrl(s))}</loc>${last ? `<lastmod>${new Date(last).toISOString().slice(0, 10)}</lastmod>` : ''}<changefreq>daily</changefreq><priority>1.0</priority>${pics.map((u) => `<image:image><image:loc>${esc(u)}</image:loc></image:image>`).join('')}</url>
 ${items}
+  <url><loc>${esc(base.replace(/\/?$/, '/about'))}</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
 ${pageLocs}
 ${catLocs}
 </urlset>`;

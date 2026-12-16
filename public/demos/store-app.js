@@ -445,7 +445,7 @@ function start(S, P, liveId) {
     (S.licence ? '<p><b>Licence:</b> ' + esc(S.licence) + '</p>' : '') +
     '<p>Facebook · YouTube · TikTok · Instagram</p></div>' +
     '<div><h4>Shop</h4><p><a href="#/categories">All categories</a></p><p><a href="#/wishlist">Wishlist</a></p><p><a href="#/cart">Cart</a></p><p><a href="#/account">My orders</a></p></div>' +
-    '<div><h4>Help</h4><p><a href="#/page/about">About us</a></p><p><a href="#/page/contact">Contact</a></p><p><a href="#/page/return">Return policy</a></p><p><a href="#/page/privacy">Privacy</a></p><p><a href="#/page/terms">Terms</a></p></div>' +
+    '<div><h4>Help</h4><p><a href="#/about">About us</a></p><p><a href="#/about">Contact</a></p><p><a href="#/page/return">Return policy</a></p><p><a href="#/page/privacy">Privacy</a></p><p><a href="#/page/terms">Terms</a></p></div>' +
     '<div><a href="https://www.myrosebd.com/" class="made-rose" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--mute)"><img src="/rose-face-80.jpg" alt="" style="width:20px;height:20px;border-radius:99px;object-fit:cover;object-position:center 30%">Made with ROSE · myrosebd.com</a><a href="https://www.myrosebd.com/policies.html" target="_blank" rel="noopener" style="display:block;margin-top:10px;font-size:11px;color:var(--mute)">Privacy · Terms · Refund</a><h4 style="margin-top:12px">Get the app</h4><span class="store-btn">▶ Google Play</span></div><div class="payrow"><span class="pl">We accept</span><div class="paylogos">' + ['bkash', 'nagad', 'rocket', 'visa', 'mastercard', 'cod'].map(function (k) { return '<span title="' + k + '">' + window.ROSE_LOGO(k, 18, true) + '</span>'; }).join('') + '</div>';
 
   var navOfK = 0, navOfT = null;
@@ -1723,6 +1723,7 @@ function start(S, P, liveId) {
     else if (h === '/offers') html = offersPage();
     else if (h === '/account') html = account();
     else if (h.indexOf('/account/') === 0) html = accSub(h.slice(9));
+    else if (h === '/about' && window.__aboutPage) html = window.__aboutPage({ S: S, id: id, lang: LANG, din: DIN, dout: DOUT }); /* 🔒 Dec 16 2026: About · Contact (aboutpage.js) */
     else if (h.indexOf('/page/') === 0) { var pg = PAGES[h.slice(6)] || PAGES.about; html = '<a class="crumb" href="#/account" onclick="if(history.length>1){history.back();return false}" style="display:block">‹ ' + (LANG === 'bn' ? 'পিছনে' : 'Back') + '</a><div class="panel"><h2 style="margin-top:0">' + esc(pg[0]) + '</h2><p style="white-space:pre-line">' + esc(pg[1]) + '</p></div>'; }
     else html = home();
     document.body.classList.remove('onp'); document.getElementById('buybar').innerHTML = ''; document.getElementById('authM').hidden = true; paintAcc();

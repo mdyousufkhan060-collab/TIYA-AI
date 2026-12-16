@@ -106,6 +106,7 @@
     },
     { "source": "/about", "has": [{ "type": "host", "value": "(www\\.)?myrosebd\\.com" }], "destination": "/seo/about.html" },
     { "source": "/faq", "has": [{ "type": "host", "value": "(www\\.)?myrosebd\\.com" }], "destination": "/seo/faq.html" },
+    { "source": "/shops-live", "has": [{ "type": "host", "value": "(www\\.)?myrosebd\\.com" }], "destination": "/api/shops-live" },
     {
       "source": "/blog",
       "has": [
@@ -175,6 +176,10 @@
     },
     {
       "source": "/shop/:slug",
+      "destination": "/api/shop?slug=:slug"
+    },
+    {
+      "source": "/shop/:slug/about",
       "destination": "/api/shop?slug=:slug"
     },
     {

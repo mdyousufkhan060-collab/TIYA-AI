@@ -7,7 +7,8 @@ import { findProduct, productHead, productKey, productUrl, shipReturn } from './
 import { catHead, catKey, catLinks, findCat } from './_category_seo.js'; // Dec 16 2026 (owner: ranking): category pages ?c= // 🔒 Dec 9 2026 (owner): each product its own page for Google
 
 import { readFileSync } from 'node:fs';
-import { cutWords, fitTitle } from './_seo_fit.js'; // Dec 16 2026: 60 / 160 characters
+import { cutWords, fitTitle } from './_seo_fit.js';
+import { aboutHead, isAboutPath } from './_about_seo.js'; // Dec 16 2026: shop.com/about // Dec 16 2026: 60 / 160 characters
 import { join } from 'node:path';
 
 // 🔒 Dec 12 2026 (owner): first-screen cards use the photo's small copy (name-s.webp); the big one if it is missing
@@ -39,7 +40,7 @@ export default async function handler(req, res) {
   // does not exist now answers 404 + noindex to Google (no soft 404s pulling the shop down). People still see the shop.
   let notFound = false;
   const path = (() => { try { return new URL(req.url, 'https://x').pathname; } catch { return '/'; } })();
-  if (!/^\/(?:index\.html|shop\/[a-z0-9-]+\/?|api\/shop\/?)?$/i.test(path)) notFound = true;
+  if (!/^\/(?:index\.html|shop\/[a-z0-9-]+\/?|api\/shop\/?)?$/i.test(path) && !isAboutPath(path)) notFound = true; // Dec 16 2026: + /about
   const t0 = Date.now(); let tT = 0, tD = 0;
   try {
     const w = whichShop(req);
@@ -111,6 +112,7 @@ export default async function handler(req, res) {
       const cat = cRaw && full ? findCat(full.cats, cRaw) : null;
       const catInfo = cat ? catHead(s, cat, full.cats, full.prods, url) : null;
       if (catInfo) head = catInfo.head;
+      if (!prod && !catInfo && isAboutPath(path)) head = aboutHead(full ? full.r : s, url, pic); // 🔒 Dec 16 2026 (owner OK): About · Contact page
       if (cRaw && !cat && full) notFound = true;
       // 🔒 Dec 12 2026 (owner: SEO "6" — pagination): a big shop's products are also listed 24 per page at ?page=2, 3 …
       // (the home is page 1), each page with its own title and canonical and links to the next/previous page, so Google

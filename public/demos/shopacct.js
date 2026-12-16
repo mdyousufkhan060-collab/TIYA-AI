@@ -25,7 +25,7 @@
     var S = c.S, bn = c.LANG === 'bn';
     var help = [['#/account/track', '🚚', bn ? 'অর্ডার ট্র্যাক' : 'Track order']]
       .concat(c.logged ? [['#/account/returns', '↩️', bn ? 'ফেরত' : 'Return order'], ['#/account/reviews', '⭐', bn ? 'আমার রিভিউ' : 'My reviews']] : [])
-      .concat([['#/page/delivery', '📦', bn ? 'ডেলিভারি' : 'Delivery'], ['#/page/contact', '📞', bn ? 'যোগাযোগ' : 'Contact'], ['#/page/privacy', '🔒', 'Privacy'], ['#/page/terms', '📄', 'Terms'], ['#/account/support', '🎧', bn ? 'সাহায্য লাগবে?' : 'Need help?']]);
+      .concat([['#/page/delivery', '📦', bn ? 'ডেলিভারি' : 'Delivery'], ['#/about', '📞', bn ? 'যোগাযোগ' : 'Contact'], ['#/page/privacy', '🔒', 'Privacy'], ['#/page/terms', '📄', 'Terms'], ['#/account/support', '🎧', bn ? 'সাহায্য লাগবে?' : 'Need help?']]);
     var qs = [['#/page/delivery', bn ? 'ডেলিভারি কতদিনে আসে, চার্জ কত?' : 'How long is delivery and what does it cost?'], ['#/page/return', bn ? 'কীভাবে ফেরত বা রিফান্ড পাব?' : 'How do I return an item or get a refund?'],
       ['#/account/track', bn ? 'আমার অর্ডার কোথায় আছে?' : 'Where is my order?'], ['#/page/privacy', bn ? 'আমার তথ্য কীভাবে রাখা হয়?' : 'How is my information kept?']];
     return '<div class="ahx"><h5>' + (bn ? 'হেল্প সেন্টার' : 'Help center') + '</h5><div class="g">' + help.map(function (x) { return '<a href="' + x[0] + '"><em>' + x[1] + '</em>' + x[2] + '</a>'; }).join('') + '</div></div>' +
