@@ -10,6 +10,7 @@
 // everyone else learns with their own key (sent for this one request, never saved) or not at all.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
+import { LEARN_EXTRA, weightFor, pickBest, reflectPrompt } from "../_shared/companionPlus.ts"; // 🔒 Dec 17 2026: think-over, importance, talk style
 
 const URL_ = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -21,7 +22,7 @@ const CORS = {
 };
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 const db = createClient(URL_, SERVICE, { auth: { persistSession: false } });
-const KINDS = ["profile", "relationship", "emotional", "event", "summary", "mood"] as const;
+const KINDS = ["profile", "relationship", "emotional", "event", "summary", "mood", "insight", "style"] as const;
 const today = () => new Date(Date.now() + 6 * 3600000).toISOString().slice(0, 10); // Dhaka
 
 async function serverKey(uid: string, token: string): Promise<string> {
@@ -65,24 +66,32 @@ ${lines}
 
 From the NEW TALK, take only what the USER really said that will matter in later talks. Write each item as one short Bangla line in third person ("ও ... ভালোবাসে"). Skip anything already known, guesses, ROSE's own words, phone commands, and small talk. Never store passwords, card or ID numbers, or anything sexual.
 Return JSON: {"profile":[likes, dislikes, dreams, goals, work, important people — new facts only],"relationship":[how he talks with ROSE, names he calls her, shared jokes, promises — only if new],"emotional":[a sad or happy moment he shared, what hurts or delights him],"event":[{"text":"…","day":"YYYY-MM-DD or empty"} — life events and future plans with a date if said],"mood":"his mood and way of talking in this talk in a few Bangla words","summary":"2-3 Bangla sentences about what this talk was about","update":[{"old":"exact known line that is now wrong","new":"corrected line"}]}
-Use empty lists when nothing new. Be strict: most talks add 0-2 items.`;
+Use empty lists when nothing new. Be strict: most talks add 0-2 items.${LEARN_EXTRA}`;
   const out = await ask(key, prompt);
   if (!out) return { ok: false, error: "no answer" };
   const rows: any[] = [];
   const seen = new Set((have || []).map((h: any) => norm(h.text)));
+  const heavy = (Array.isArray(out.heavy) ? out.heavy : []).map((h: any) => String(h || ""));
   for (const k of ["profile", "relationship", "emotional"] as const) {
     for (const t of (Array.isArray(out[k]) ? out[k] : []).slice(0, 5)) {
       const s = String(t || "").trim().slice(0, 300);
-      if (s.length > 3 && !seen.has(norm(s))) { seen.add(norm(s)); rows.push({ user_id: uid, kind: k, text: s }); }
+      if (s.length > 3 && !seen.has(norm(s))) { seen.add(norm(s)); rows.push({ user_id: uid, kind: k, text: s, weight: weightFor(k, s, heavy, norm) }); }
     }
   }
   for (const e of (Array.isArray(out.event) ? out.event : []).slice(0, 4)) {
     const s = String(e?.text || e || "").trim().slice(0, 300);
     const day = /^\d{4}-\d{2}-\d{2}$/.test(String(e?.day || "")) ? e.day : null;
-    if (s.length > 3 && !seen.has(norm(s))) { seen.add(norm(s)); rows.push({ user_id: uid, kind: "event", text: s, day }); }
+    if (s.length > 3 && !seen.has(norm(s))) { seen.add(norm(s)); rows.push({ user_id: uid, kind: "event", text: s, day, weight: weightFor("event", s, heavy, norm) }); }
   }
   const sum = String(out.summary || "").trim().slice(0, 500);
   if (sum.length > 10) rows.push({ user_id: uid, kind: "summary", text: sum, day: today() });
+  // 🔒 Dec 17 2026 (item 7): how he wants ROSE to talk, kept as rules
+  const { data: haveStyle } = await db.from("rose_companion").select("text").eq("user_id", uid).eq("kind", "style").limit(40);
+  for (const h of haveStyle || []) seen.add(norm((h as any).text));
+  for (const t of (Array.isArray(out.style) ? out.style : []).slice(0, 3)) {
+    const s = String(t || "").trim().slice(0, 200);
+    if (s.length > 3 && !seen.has(norm(s))) { seen.add(norm(s)); rows.push({ user_id: uid, kind: "style", text: s, weight: 5 }); }
+  }
   if (rows.length) await db.from("rose_companion").insert(rows);
   const mood = String(out.mood || "").trim().slice(0, 200);
   if (mood) {
@@ -95,30 +104,56 @@ Use empty lists when nothing new. Be strict: most talks add 0-2 items.`;
   }
   // keep it small: 60 summaries, 150 of each other kind
   for (const k of KINDS) {
-    const { data: old } = await db.from("rose_companion").select("id").eq("user_id", uid).eq("kind", k).order("updated_at", { ascending: false }).range(k === "summary" ? 60 : 150, 400);
+    const { data: old } = await db.from("rose_companion").select("id").eq("user_id", uid).eq("kind", k).order("updated_at", { ascending: false }).range(k === "summary" ? 60 : k === "insight" ? 13 : k === "style" ? 20 : 150, 400);
     if (old?.length) await db.from("rose_companion").delete().in("id", old.map((o: any) => o.id));
   }
   return { ok: true, added: rows.length };
 }
 
 async function get(uid: string) {
-  const { data } = await db.from("rose_companion").select("kind,text,day,updated_at").eq("user_id", uid).order("updated_at", { ascending: false }).limit(300);
+  const { data } = await db.from("rose_companion").select("kind,text,day,weight,updated_at").eq("user_id", uid).order("updated_at", { ascending: false }).limit(300);
   const by = (k: string, n: number) => (data || []).filter((r: any) => r.kind === k).slice(0, n);
+  const best = (k: string, n: number) => pickBest((data || []) as any[], k, n); // 🔒 Dec 17 2026: importance + freshness
   const t = today();
   const events = (data || []).filter((r: any) => r.kind === "event");
   const soon = events.filter((e: any) => e.day && e.day >= t).sort((a: any, b: any) => a.day.localeCompare(b.day)).slice(0, 5);
   const recentEv = events.filter((e: any) => !soon.includes(e)).slice(0, 5);
   const part = (title: string, rows: any[], withDay = false) => rows.length ? `${title}:\n${rows.map((r) => `- ${withDay && r.day ? r.day + ": " : ""}${r.text}`).join("\n")}` : "";
   const text = [
-    part("USER PROFILE (likes, dislikes, dreams, work, people)", by("profile", 20)),
-    part("RELATIONSHIP WITH ROSE", by("relationship", 8)),
-    part("EMOTIONAL MEMORY (what hurt or delighted him)", by("emotional", 8)),
+    part("HOW HE WANTS YOU TO TALK (his own corrections — follow these every time)", by("style", 20)),
+    part("USER PROFILE (likes, dislikes, dreams, work, people)", best("profile", 20)),
+    part("RELATIONSHIP WITH ROSE", best("relationship", 8)),
+    part("EMOTIONAL MEMORY (what hurt or delighted him)", best("emotional", 8)),
+    part("YOUR OWN UNDERSTANDING FROM THINKING OVER PAST TALKS (your impressions, not facts — let them guide your care quietly; never announce them)", (data || []).filter((r: any) => r.kind === "insight" && Number(r.weight) > 0).slice(0, 4)),
     part("COMING EVENTS AND PLANS", soon, true),
     part("IMPORTANT EVENTS", recentEv, true),
     part("LAST TALKS (summaries)", by("summary", 4), true),
     part("LAST MOOD", by("mood", 1), true),
   ].filter(Boolean).join("\n");
   return { ok: true, text, count: (data || []).length };
+}
+
+// 🔒 Dec 17 2026 (item 1): once a day ROSE thinks over the last days (marker row: insight, weight 0, day = today)
+async function reflect(uid: string, key: string) {
+  const t = today();
+  const { data: mark } = await db.from("rose_companion").select("id").eq("user_id", uid).eq("kind", "insight").eq("day", t).limit(1);
+  if (mark?.length) return { ok: true, skipped: "done today" };
+  await db.from("rose_companion").delete().eq("user_id", uid).eq("kind", "insight").eq("weight", 0); // only today's marker stays
+  await db.from("rose_companion").insert({ user_id: uid, kind: "insight", text: "(আজ ভাবা হয়েছে)", day: t, weight: 0 });
+  const since = new Date(Date.now() - 7 * 86400000).toISOString();
+  const { data: rows } = await db.from("rose_companion").select("kind,text,day,weight,updated_at").eq("user_id", uid).gte("updated_at", since).in("kind", ["summary", "emotional", "event", "mood"]).order("updated_at", { ascending: false }).limit(30);
+  if ((rows || []).filter((r: any) => r.kind === "summary").length < 2) return { ok: true, skipped: "too little" };
+  const { data: all } = await db.from("rose_companion").select("kind,text,weight,updated_at").eq("user_id", uid).in("kind", ["profile", "insight"]).order("updated_at", { ascending: false }).limit(80);
+  const recent = (rows || []).map((r: any) => `[${r.kind}${r.day ? " " + r.day : ""}] ${r.text}`).join("\n");
+  const known = pickBest((all || []) as any[], "profile", 15).map((r: any) => "- " + r.text).join("\n");
+  const ins = (all || []).filter((r: any) => r.kind === "insight" && Number(r.weight) > 0).slice(0, 12).map((r: any) => "- " + r.text).join("\n");
+  const out = await ask(key, reflectPrompt(t, recent, known, ins));
+  const seen = new Set((all || []).map((r: any) => norm(r.text)));
+  const add = (Array.isArray(out?.insight) ? out.insight : []).slice(0, 3).map((x: any) => String(x || "").trim().slice(0, 240)).filter((x: string) => x.length > 5 && !seen.has(norm(x)));
+  if (add.length) await db.from("rose_companion").insert(add.map((x: string) => ({ user_id: uid, kind: "insight", text: x, day: t, weight: 3 })));
+  const { data: old } = await db.from("rose_companion").select("id").eq("user_id", uid).eq("kind", "insight").order("updated_at", { ascending: false }).range(13, 400);
+  if (old?.length) await db.from("rose_companion").delete().in("id", old.map((o: any) => o.id));
+  return { ok: true, added: add.length };
 }
 
 Deno.serve(async (req) => {
@@ -129,7 +164,19 @@ Deno.serve(async (req) => {
     const uid = u?.user?.id;
     if (!uid) return json({ ok: false, error: "Not signed in" }, 401);
     const body = await req.json().catch(() => ({}));
-    if (body.action === "get") return json(await get(uid));
+    if (body.action === "get") {
+      // 🔒 Dec 17 2026: first open of the day → think over the last days in the background (same key rule as learn)
+      try {
+        const { data: mk } = await db.from("rose_companion").select("id").eq("user_id", uid).eq("kind", "insight").eq("day", today()).limit(1);
+        const { data: st } = mk?.length ? { data: { auto_memory: false } } : await db.from("rose_brain_settings").select("auto_memory").eq("user_id", uid).maybeSingle();
+        if (!(st && st.auto_memory === false)) {
+          const key = (await serverKey(uid, token)) || String(body.gkey || "").split(",")[0].trim();
+          // @ts-ignore EdgeRuntime exists on Supabase
+          if (key) EdgeRuntime.waitUntil(reflect(uid, key).catch(() => null));
+        }
+      } catch { /* never block the memory read */ }
+      return json(await get(uid));
+    }
     if (body.action === "learn") {
       const { data: st } = await db.from("rose_brain_settings").select("auto_memory").eq("user_id", uid).maybeSingle();
       if (st && st.auto_memory === false) return json({ ok: true, skipped: "auto memory off" });

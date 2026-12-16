@@ -1358,3 +1358,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-16 — Shop SEO for every shop: title 60 / desc 160 (api/_seo_fit.js), one H1. Later list docs/seo/shop-seo-later.md
 - 🔒 Dec 16 2026 — Shop About · Contact page for every shop (<shop>/about, aboutpage.js, api/_about_seo.js, rewrites about=1) and myrosebd.com/shops-live (api/_shops_live.js via shops-sitemap ?view=live). Note: docs/work-notes/2026-12-16-shop-about-and-live-shops.md
 - 🔒 Dec 16 2026 — Shop chat double-send fix (store-app.js chatF; note 2026-12-16-shop-chat-double-send.md)
+- 🔒 Dec 17 2026 — ROSE memory think-over / importance / talk style (rose-companion v12, _shared/companionPlus.ts, kinds insight+style). Note: docs/work-notes/2026-12-17-rose-memory-think-weight-style.md
