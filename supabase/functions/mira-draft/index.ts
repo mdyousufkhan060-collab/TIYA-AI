@@ -7,6 +7,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
 import { wrongMoney } from '../_shared/priceGuard.ts';
+import { nairaProblem } from '../_shared/nairaCheck.ts'; // Dec 16 2026: phone / price / secret check by code first
 import { GUARD_LINE, STRICT_LINE, looksLikeInjection, replyProblem, safeLine } from '../_shared/promptGuard.ts'; // 🔒 Dec 15 2026 (owner OK): same guard as the shop chat
 
 const CORS = {
@@ -55,6 +56,34 @@ async function ai(db: any, system: string, user: string): Promise<string> {
     } catch (_) { /* none */ }
   }
   return '';
+}
+
+/** 🔒 Dec 16 2026 (owner OK "১-২-৩"): NAIRA checks MIRA's draft BEFORE the owner sees it — a second, separate checker
+ *  (a self-check is weak). Facts only: price, stock, options, delivery, payment, promises. Returns null when no key. */
+async function nairaCheck(db: any, info: string, customer: string, draft: string): Promise<{ status: string; why: string; truth: string } | null> {
+  const k = await keys(db);
+  if (!k.gem) return null;
+  const prompt = [
+    'You are NAIRA, the honest checker of ROSE\'s team. Check ONE reply a shop is about to send to a customer, against the SHOP FACTS only.',
+    '"wrong": it states a price, old price, discount, stock, size/colour option, delivery charge, return rule, payment number, phone or promise that does NOT match the facts, or invents something as if true.',
+    '"ok": every fact in it matches, or it has no facts, or it honestly says it will check. Tone is never a mistake.',
+    'Return ONLY JSON {"status":"ok"|"wrong","why":"one short Bengali line","truth":"the correct fact, or empty"}.',
+    '--- SHOP FACTS ---', info.slice(0, 10000), '--- CUSTOMER ---', customer.slice(0, 800), '--- REPLY TO CHECK ---', draft,
+  ].join('\n');
+  for (const model of [...new Set([k.model, 'gemini-3.8-flash', 'gemini-3.5-flash-lite'])]) {
+    try {
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + k.gem, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0, maxOutputTokens: 300, responseMimeType: 'application/json' } }),
+        signal: AbortSignal.timeout(30000),
+      });
+      const j = await r.json();
+      const t = String(j?.candidates?.[0]?.content?.parts?.filter((x: any) => !x?.thought).map((x: { text?: string }) => x.text || '').join('') || '').trim();
+      const v = JSON.parse(t.replace(/^```(?:json)?|```$/g, ''));
+      if (v && (v.status === 'ok' || v.status === 'wrong')) return { status: v.status, why: clean(v.why, 200), truth: clean(v.truth, 200) };
+    } catch (_) { /* next model */ }
+  }
+  return null;
 }
 
 /** the shop's real facts: the owner's shop (products, delivery, brain) and the Business Profile */
@@ -174,6 +203,15 @@ Deno.serve(async (req) => {
   }
   if (draft && replyProblem(draft)) draft = safeLine(isBn(text)); // Dec 15 2026: no secrets / own instructions in a draft
   if (!draft) return json({ error: 'MIRA এখন উত্তর লিখতে পারছে না, একটু পরে চেষ্টা করুন।' }, 503);
+  // 🔒 Dec 16 2026: NAIRA's separate check before the owner sees it; one rewrite with her correction, else a safe line
+  const codeIssue = nairaProblem(draft, info);
+  let naira = codeIssue ? { status: 'wrong', why: codeIssue === 'phone' ? 'দোকানের তথ্যে নেই এমন ফোন নম্বর' : codeIssue === 'price' ? 'দোকানের তথ্যে নেই এমন দাম' : 'গোপন তথ্য', truth: '' } : await nairaCheck(db, info, text, draft);
+  if (naira?.status === 'wrong') {
+    const fix = await ai(db, system + `\nNAIRA (checker) found a mistake in the last try: ${naira.why}${naira.truth ? ' — true fact: ' + naira.truth : ''}. Write the reply again using only the shop facts.`, user);
+    const again = fix && !nairaProblem(fix, info) ? await nairaCheck(db, info, text, fix) : null;
+    if (fix && again?.status === 'ok') { draft = fix; naira = { ...again, why: 'আগের ভুল ঠিক করা হয়েছে' }; }
+    else { draft = isBn(text) ? 'তথ্যটা দোকান থেকে নিশ্চিত হয়ে এখনই জানাচ্ছি, একটু অপেক্ষা করুন।' : 'Let me confirm this with the shop and get back to you shortly.'; naira = { status: 'ok', why: 'নিশ্চিত না হওয়ায় নিরাপদ উত্তর', truth: '' }; }
+  }
   await db.from('mira_drafts').insert({ user_id: uid, ref, body: draft });
-  return json({ draft });
+  return json({ draft, naira: naira ? { status: naira.status, why: naira.why } : null });
 });
