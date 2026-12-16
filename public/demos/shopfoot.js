@@ -32,8 +32,8 @@
   /** c = { S, esc, id } from store.html */
   window.__shopFoot = function (c) {
     var S = c.S, esc = c.esc, so = S.social || {};
-    var wa = S.live ? (S.whatsapp || '') : '01XXXXXXXXX';
-    var ph = S.live ? (S.phone2 || (S.phone !== S.whatsapp ? S.phone : '') || '') : '01XXXXXXXXX';
+    var wa = S.live ? (S.whatsapp || '') : ''; /* Dec 16 2026: demo shops show no 01XXXXXXXXX placeholder */
+    var ph = S.live ? (S.phone2 || (S.phone !== S.whatsapp ? S.phone : '') || '') : '';
     var mails = (S.live ? [S.email, S.email2] : ['hello@' + c.id + '.myrosebd.com']).filter(Boolean);
     var digits = function (n) { return String(n || '').replace(/\D/g, '').replace(/^88/, ''); };
     var waLink = wa ? 'https://wa.me/88' + digits(wa) : '';
