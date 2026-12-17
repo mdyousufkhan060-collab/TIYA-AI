@@ -7,7 +7,7 @@ Copy into E:\ROSE Studio\ROSE-Work-List.html when the laptop is on.
 3. Meta Business verification — "Start verification" unlocks Dec 16–22; then ad account verification. Trade licence PDF: E:\Trade License Notaization.
 4. Google Business Profile — add photos, description, services (needs Chrome on his laptop).
 5. Reviews — ask the first real customers (Google + Facebook). Never fake reviews.
-6. Directory listings (other sites naming MY ROSE BD) — he opens the accounts.
+6. Accounts / listings (he opens each himself, one by one). DONE: Facebook page myrosebd.official, WhatsApp Business 01719188777, Instagram @myrosebd (contact info + website link still to add), Bing Webmaster. GOOGLE MAPS: suspended → appeal after sign + photos + trade licence. TO OPEN, in order: LinkedIn company page · Crunchbase · Product Hunt · Capterra/G2 · GoodFirms · Quora · Bing Places (after Google Maps).
 7. "গেঞ্জি" question for PowerTech — waiting for his meaning.
 8. School management dashboard picture — asked: new product / admin look / just keep? (no answer yet).
 9. Phone ROSE: wake from room sound (Android WakeWord 0.6 → 0.7 like PC) needs a new APK; goes to users only when he names the version.
