@@ -2,6 +2,8 @@
 // SHOP ADMIN APP — the install file for one shop's admin app (/api/admin-manifest?s=<slug>).
 // Icon = ROSE's logo, name under the icon = the shop's name, read fresh from the shop every time, so when the owner
 // changes the shop name, the phone picks up the new name on its next app check. Opens the shop admin directly.
+// 🔒 Dec 17 2026 (owner OK, ROSE-logo-plan.jpg): icon = MY ROSE BD's main logo (black rose on white), the name under the
+// icon = "MY ROSE BD" for every shop (was the shop's name); the app still opens straight into that owner's own shop admin.
 import { SB_KEY, SB_URL } from './_store.js';
 
 export default async function handler(req, res) {
@@ -16,23 +18,24 @@ export default async function handler(req, res) {
       shop = null;
     }
   }
-  const name = String(shop?.name || 'Shop Admin').trim().slice(0, 45);
+  const shopName = String(shop?.name || 'Shop Admin').trim().slice(0, 45);
+  const name = 'MY ROSE BD';
   const icons = [
-    { src: '/icons/icon-192.png?v=4', sizes: '192x192', type: 'image/png', purpose: 'any' },
-    { src: '/icons/icon-512.png?v=4', sizes: '512x512', type: 'image/png', purpose: 'any' },
-    { src: '/icons/maskable-192.png?v=4', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
-    { src: '/icons/maskable-512.png?v=4', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    { src: '/icons/shop-admin-192.png?v=1', sizes: '192x192', type: 'image/png', purpose: 'any' },
+    { src: '/icons/shop-admin-512.png?v=1', sizes: '512x512', type: 'image/png', purpose: 'any' },
+    { src: '/icons/shop-admin-maskable-192.png?v=1', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+    { src: '/icons/shop-admin-maskable-512.png?v=1', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
   ];
   const manifest = {
     id: `/shop-admin/${slug || 'none'}`,
     name,
     short_name: name,
-    description: `${name} — website admin (ROSE)`,
+    description: `${shopName} — website admin (MY ROSE BD)`,
     start_url: shop ? `/app?open=store&store=${shop.id}&from=adminapp` : '/app?open=store',
     scope: '/',
     display: 'standalone',
     orientation: 'portrait',
-    background_color: '#0f172a',
+    background_color: '#ffffff',
     theme_color: '#0f172a',
     lang: 'bn',
     icons,

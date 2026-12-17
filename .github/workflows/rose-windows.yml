@@ -69,7 +69,7 @@ jobs:
           $seal = (Get-FileHash rose-py/MANIFEST.sha256 -Algorithm SHA256).Hash.ToLower()
           "ROSE_PY_MANIFEST_SHA256=$seal" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - name: Icons
-        run: npx --yes @tauri-apps/cli@2 icon ../public/icons/icon-512.png -o src-tauri/icons
+        run: npx --yes @tauri-apps/cli@2 icon icon-rose-512.png -o src-tauri/icons  # Dec 17 2026 (owner OK): MY ROSE BD main logo (black rose on white)
       - name: Build ROSE
         run: npx --yes @tauri-apps/cli@2 build --no-bundle
         working-directory: desktop/src-tauri

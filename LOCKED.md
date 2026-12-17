@@ -1372,3 +1372,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-17 20:30 · New main-admin DASHBOARD (AdminDashboard.tsx + admin_dash), old AdminHome inside ব্যবসা card. Note: docs/work-notes/2026-12-17-new-admin-dashboard.md. LOCKED.
 - 2026-12-17: IRIS report delivery (notification + mail) — supabase/functions/_shared/irisSend.ts, iris-daily/index.ts (v7)
 - 2026-12-17: Smarter agents — IRIS watch list (_shared/irisWatch.ts) + news check fix (iris-daily v8), team-ideas memory of yes/no (v16), problem-report real pro models (v8), NAIRA weekly report (naira-weekly + _naira_weekly + cron). Note: docs/work-notes/2026-12-17-smarter-agents.md
+- 2026-12-17: Logos (owner OK) — black rose on white: shop admin app (api/admin-manifest.js, name MY ROSE BD, /icons/shop-admin-*), Windows/Microsoft Store (desktop/msix/Assets, desktop/icon-rose-512.png), Play icon docs/play/ROSE-icon-512-rose.png. Red rose: website APK (ROSE 62).
