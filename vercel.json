@@ -127,6 +127,8 @@
       ],
       "destination": "/seo/blog-:slug.html"
     },
+    { "source": "/online-dokan", "has": [{ "type": "host", "value": "(www\\.)?myrosebd\\.com" }], "destination": "/seo/area.html" },
+    { "source": "/online-dokan/:city(dhaka|chattogram|sylhet|rajshahi|khulna|barishal|rangpur|mymensingh|narayanganj|gazipur|bogura|cumilla)", "has": [{ "type": "host", "value": "(www\\.)?myrosebd\\.com" }], "destination": "/seo/area-:city.html" },
     {
       "source": "/:f(google[0-9a-f]+\\.html)",
       "destination": "/api/gverify"
