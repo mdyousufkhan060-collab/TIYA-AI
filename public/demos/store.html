@@ -24,9 +24,10 @@
   button, input, select, textarea { font: inherit; }
   button { cursor: pointer; }
   .wrap { max-width: 1100px; margin: 0 auto; padding: 0 14px; }
-  .demo { background: #0f172a; color: #e2e8f0; font-size: 12px; }
-  .demo .wrap { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 7px 14px; }
-  .demo a { background: var(--a); color: #111; border-radius: 999px; padding: 5px 10px; font-weight: 700; white-space: nowrap; }
+  .demo { background: #f1f5f9; color: #64748b; font-size: 10.5px; } /* 🔒 Dec 17 2026 (owner OK on Mockup-1): lighter, smaller DEMO STORE strip */
+  .demo b { font-weight: 600; }
+  .demo .wrap { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 3px 12px; }
+  .demo a { background: transparent !important; border: 1px solid #cbd5e1; color: #334155; border-radius: 999px; padding: 2px 8px; font-weight: 600; white-space: nowrap; }
   header.top { background: #fff; position: sticky; top: 0; z-index: 20; box-shadow: 0 1px 0 var(--line); }
   .bar { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
   .logo { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -163,7 +164,9 @@
   .look2 .rate2 { color: #d97706; font-size: 13px; letter-spacing: 1px; }
   .look2 .rate2 small { color: #6b7280; letter-spacing: 0; margin-left: 3px; }
   .look2 .card .price b { color: var(--c); font-size: 18px; }
-  .look2 .btn2 { border-radius: 0; text-transform: uppercase; letter-spacing: .08em; font-weight: 800; height: 42px; }
+  .look2 .btn2 { border-radius: 0; font-weight: 700; height: 42px; background: color-mix(in srgb, var(--c) 10%, #fff); color: var(--c); border: 1.5px solid var(--c); } /* 🔒 Dec 17 2026 (owner OK): softer Add to cart */
+  .look2 .sv2 { align-self: flex-start; font-size: 11px; font-weight: 700; color: #15803d; background: #dcfce7; padding: 2px 7px; margin-top: 2px; }
+  .look2 .cod2 { font-size: 11px; color: #64748b; margin: 1px 0 6px; }
   .look2 .trust2 { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #e5e7eb; margin: 22px 0 0; background: #fff; }
   .look2 .trust2 div { display: flex; align-items: center; gap: 12px; padding: 14px; border-bottom: 1px solid #e5e7eb; }
   .look2 .trust2 div:nth-child(odd) { border-right: 1px solid #e5e7eb; }
@@ -634,7 +637,7 @@
   #zoomV .zx { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 12px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.18); color: #fff; font-size: 26px; line-height: 1; }
   #zoomV .zn { position: absolute; bottom: calc(16px + env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; color: #fff; font: 500 13px system-ui, sans-serif; opacity: .8; }
 </style>
-<link rel="preload" as="script" href="/demos/store-app.js?v=cat167" />
+<link rel="preload" as="script" href="/demos/store-app.js?v=cat168" />
 </head>
 <body>
 <div class="demo" id="demoBar"><div class="wrap"><span><b>DEMO STORE</b> · sample products · <b>ROSE Store Builder</b></span><span style="display:flex;gap:6px"><a id="adminLink" href="/demos/admin.html" style="background:#fff">See admin</a></span></div></div>
@@ -687,7 +690,7 @@
 <script src="/demos/aboutpage.js?v=2"></script>
 <script src="/demos/humanlook.js?v=2"></script>
 <script src="/demos/vtick.js?v=7"></script>
-<script src="/demos/store-app.js?v=cat167"></script>
+<script src="/demos/store-app.js?v=cat168"></script>
 <script>
 (function () {
   try {

@@ -503,6 +503,9 @@ function start(S, P, liveId) {
       '<div class="body"><span class="cat2">' + esc(p.cat || '') + '</span><a class="t" href="#/p/' + p.id + '">' + esc(p.name) + '</a>' +
       (p.rating ? '<div class="rate2">' + stars2(p.rating) + (cnt ? ' <small>(' + cnt + ')</small>' : '') + '</div>' : '') +
       '<div class="price"><b>' + tk(p.price) + '</b>' + (off(p) ? '<s>' + tk(p.old) + '</s>' : '') + '</div>' +
+      /* 🔒 Dec 17 2026 (owner OK on Mockup-2): savings chip + COD line (only when the shop has COD on) + softer button */
+      (off(p) && p.old > p.price ? '<span class="sv2">Save ' + tk(p.old - p.price) + '</span>' : '') +
+      (((S.payNumbers || {}).off_cod === '1') ? '' : '<div class="cod2">💵 Cash on delivery</div>') +
       '<button class="btn btn2" onclick="__rose.add(' + p.id + ')">' + IC.cart + 'Add to cart</button></div></div>';
   }
   if (LOOK2) { var card1 = card; card = function (p) { return card2(p); }; void card1; }
