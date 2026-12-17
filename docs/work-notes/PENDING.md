@@ -27,4 +27,6 @@ Copy into E:\ROSE Studio\ROSE-Work-List.html when the laptop is on.
 17. ROSE-Tech-Map: CustomerReach.tsx + admin_customer_contact / admin_customer_msg_log / admin_customer_msgs.
 18. PC version ideas (owner's full-stack-marketer picture): NAIRA weekly report, ZAYAN one-tap post+banner+reel, orders to Excel — owner to pick, mockup first.
 
-19. Smarter agents plan (waiting for owner OK): IRIS news always 0 (checker too strict) · IRIS watch list of public sites (Prothom Alo tech, bKash/Nagad, courier, Meta news) · NAIRA checks MIRA's reply before send · each agent learns from owner's yes/no · hard jobs → stronger model, fix problem-report senior model 404 · weekly "what we learned" report.
+19. DONE Dec 17 23:00 (see 2026-12-17-smarter-agents.md) — was: Smarter agents plan: IRIS news always 0 (checker too strict) · IRIS watch list of public sites (Prothom Alo tech, bKash/Nagad, courier, Meta news) · NAIRA checks MIRA's reply before send · each agent learns from owner's yes/no · hard jobs → stronger model, fix problem-report senior model 404 · weekly "what we learned" report.
+
+20. Logos (waiting for owner OK on ROSE-logo-plan.jpg): red rose = website APK only; black rose on white = Play Store, Microsoft Store, shop admin app (label MY ROSE BD). Then ROSE 62 APK (wake 0.6→0.7 already on branch rose-62 in ROSE repo) + Play AAB + Windows Store build.

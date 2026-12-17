@@ -48,7 +48,8 @@ async function senior(db: Any, data: Any, yesterday: string[], memory: Any[], pr
   const groq = (ks || []).find((r: Any) => r.kind === "groq")?.value || envIfOn("GROQ_API_KEY") || "";
   const { data: ps } = await db.from("premium_settings").select("text_model").limit(1).maybeSingle();
   const chosen = String(ps?.text_model || "").trim();
-  const models = [...new Set(["gemini-3.8-pro", "gemini-3.5-pro", "gemini-3.8-flash", chosen].filter((m) => /^gemini-[a-z0-9.-]+$/.test(m) && !/tts|live/.test(m)))];
+  // Dec 17 2026: gemini-3.8-pro / 3.5-pro do not exist (404) — the real strongest models on this key, checked with the model list.
+  const models = [...new Set(["gemini-pro-latest", "gemini-3.1-pro-preview", "gemini-2.5-pro", "gemini-3.8-flash", chosen].filter((m) => /^gemini-[a-z0-9.-]+$/.test(m) && !/tts|live/.test(m)))];
   const prompt = `You are the SENIOR agent of ROSE's team (ROSE leader, MIRA chat, ARIN orders/courier, ZAYAN pages/social, NAIRA checking).
 Every night you read what each agent found in the last 24 hours on myrosebd.com (ROSE app, PC app, shop websites, shop admin) and
 write ONE short report for the admin MD YOUSUF KHAN. He reads on a phone and wants VERY SIMPLE Bangla with no technical words,

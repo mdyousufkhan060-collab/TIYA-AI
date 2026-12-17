@@ -13,6 +13,7 @@
 // deno-lint-ignore-file no-explicit-any
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { sendIrisReport } from "../_shared/irisSend.ts"; // 🔒 Dec 17 2026: report reaches the owner (notification + mail)
+import { irisWatch } from "../_shared/irisWatch.ts"; // 🔒 Dec 17 2026: real headlines (Google News) for bKash, courier, Meta, AI
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-cron-key" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
@@ -124,6 +125,7 @@ Deno.serve(async (req) => {
     for (const it of d?.items || []) gh.push(`${it.full_name} ★${it.stargazers_count} — ${String(it.description || "").slice(0, 120)} (${it.html_url})`);
   }
 
+  const watch = await irisWatch().catch(() => [] as string[]);
   const today = new Date().toISOString().slice(0, 10);
   const facts = site.map((s) => `- [${s.level}] ${s.text}`).join("\n");
   const ask = `You are IRIS, the hidden research and checking agent of MY ROSE BD (Bangladesh). Owner: MD YOUSUF KHAN. Today is ${today}.
@@ -146,6 +148,9 @@ ${product.slice(0, 2500) || "(not available now)"}
 GITHUB — NEW PROJECTS RISING FAST (real, last 14 days; pick only what truly helps us):
 ${gh.slice(0, 15).join("\n") || "(not available now)"}
 
+REAL HEADLINES FROM IRIS'S WATCH LIST (Google News, last 14 days; real titles + links — prefer these for news, keep the link):
+${watch.join("\n") || "(not available now)"}
+
 USE GOOGLE SEARCH NOW (think like a careful researcher: search several times from different angles, prefer original sources, keep only what two sources agree on). Find only REAL items from the last 14 days, worldwide and in Bangladesh:
 a) new or cheaper/free AI models and API features (Google Gemini, Groq, open models) that could make ROSE's Bangla voice or chat better or cheaper,
 b) new popular free open-source projects on GitHub or new free tools useful for our agents (shop replies, courier, ads, video, checking),
@@ -162,7 +167,7 @@ Answer ONLY this JSON (no markdown):
   let out: any = null;
   let lastErr = "no key";
   outer: for (const key of keys) {
-    for (const m of ["gemini-3.5-flash", "gemini-flash-latest", "gemini-3.5-flash-lite", "gemini-flash-lite-latest"]) {
+    for (const m of ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.5-flash-lite"]) { // Dec 17: newest flash first
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
@@ -187,13 +192,14 @@ Answer ONLY this JSON (no markdown):
   // ---------- 2b. CHECK STEP: a separate, strict reviewer looks at the draft and the real sources ----------
   if (out && Date.now() - T0 < 100000) { // stay inside the time limit
     const review = `You are a strict fact-checker for IRIS. Below is IRIS's draft report (JSON) and the list of web sources Google actually returned.
-Remove a news item only if it is clearly made up (no source title fits it), clearly older than 30 days (14 days unless its bn line starts with "(পুরনো খবর)"), the same as an ALREADY REPORTED item with nothing new, or useless for MY ROSE BD. If no news is left, the summary must say plainly that there is no big new news this time. Make every idea concrete and doable (who does it, what exactly). Keep Bangla simple. Keep the same JSON shape and answer ONLY the JSON.
+Keep every news item that has a link from the SOURCES or the WATCH LIST (those are real). Remove a news item only if it is clearly made up (no source, no watch-list title fits it), clearly older than 30 days (14 days unless its bn line starts with "(পুরনো খবর)"), the same as an ALREADY REPORTED item with nothing new, or useless for MY ROSE BD. If no news is left, the summary must say plainly that there is no big new news this time. Make every idea concrete and doable (who does it, what exactly). Keep Bangla simple. Keep the same JSON shape and answer ONLY the JSON.
 ALREADY REPORTED: ${[...new Set(seen)].slice(0, 25).join(" | ")}
 SOURCES: ${(out._src || []).join(" ")}
+WATCH LIST: ${watch.join(" | ").slice(0, 4000)}
 DRAFT: ${JSON.stringify({ summary: out.summary, users: out.users, news: out.news, ideas: out.ideas }).slice(0, 9000)}`;
     for (const key of keys.slice(0, 2)) {
       let done = false;
-      for (const m of ["gemini-3.5-flash", "gemini-flash-latest", "gemini-3.5-flash-lite"]) {
+      for (const m of ["gemini-pro-latest", "gemini-3.8-flash", "gemini-3.5-flash"]) { // Dec 17: the strongest model checks
         const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
           method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
           body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: review }] }], generationConfig: { temperature: 0.1, maxOutputTokens: 4000, responseMimeType: "application/json" } }),
@@ -201,7 +207,12 @@ DRAFT: ${JSON.stringify({ summary: out.summary, users: out.users, news: out.news
         }).catch(() => null);
         const d = r?.ok ? await r.json().catch(() => null) : null;
         const t = (d?.candidates?.[0]?.content?.parts || []).map((p: any) => p?.text || "").join("");
-        try { const v = JSON.parse((t.match(/\{[\s\S]*\}/) || [""])[0]); if (v && (v.news || v.ideas)) { out = { ...out, ...v }; done = true; break; } } catch { /* keep the draft */ }
+        try { const v = JSON.parse((t.match(/\{[\s\S]*\}/) || [""])[0]); if (v && (v.news || v.ideas)) {
+          // Dec 17 2026: the checker removed ALL news for days — a news item whose link is a real watch-list link stays
+          const keep = (Array.isArray(out.news) ? out.news : []).filter((n: any) => n?.link && watch.some((w) => w.includes(String(n.link))));
+          if (!(Array.isArray(v.news) && v.news.length) && keep.length) v.news = keep;
+          out = { ...out, ...v }; done = true; break;
+        } } catch { /* keep the draft */ }
       }
       if (done) break;
     }
