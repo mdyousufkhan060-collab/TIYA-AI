@@ -29,4 +29,9 @@ Copy into E:\ROSE Studio\ROSE-Work-List.html when the laptop is on.
 
 19. DONE Dec 17 23:00 (see 2026-12-17-smarter-agents.md) — was: Smarter agents plan: IRIS news always 0 (checker too strict) · IRIS watch list of public sites (Prothom Alo tech, bKash/Nagad, courier, Meta news) · NAIRA checks MIRA's reply before send · each agent learns from owner's yes/no · hard jobs → stronger model, fix problem-report senior model 404 · weekly "what we learned" report.
 
-20. Logos (waiting for owner OK on ROSE-logo-plan.jpg): red rose = website APK only; black rose on white = Play Store, Microsoft Store, shop admin app (label MY ROSE BD). Then ROSE 62 APK (wake 0.6→0.7 already on branch rose-62 in ROSE repo) + Play AAB + Windows Store build.
+20. DONE Dec 17 23:05 (owner OK) — Logos: red rose = website APK only; black rose on white = Play Store, Microsoft Store, shop admin app (label MY ROSE BD). Then ROSE 62 APK (wake 0.6→0.7 already on branch rose-62 in ROSE repo) + Play AAB + Windows Store build.
+21. ROSE 62 APK built and signed (E:\ROSE Studio\ROSE-62.apk, versionCode 62) — goes to all users only when the owner names it.
+22. Play: AAB E:\ROSE Studio\ROSE-Android-App\app\play\release\app-play-release.aab (62) + icon E:\ROSE Studio\Play Store\app_icon_512_ROSE-black-rose.png — owner submits (batch).
+23. Windows 1.8.7.0 msixbundle with the black rose icon: GitHub TIYA-AI › Actions › ROSE Windows run 50105194395 artifact — owner downloads + submits in Partner Center (batch).
+24. LinkedIn account temporarily restricted (Dec 17 23:00) — owner must verify identity (NID) before photo / company page.
+25. Laptop files updated Dec 17 23:05 (Work List, Button Map, Tech Map) — items 15–17 done.
