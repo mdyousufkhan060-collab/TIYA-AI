@@ -451,7 +451,7 @@ window.ROSE_LOGO = function (key, h, bare) {
   var fs = Math.max(10, Math.round(h * 0.42));
   var txt = '<b style=&quot;color:' + b[1] + ';font:800 ' + fs + 'px system-ui,sans-serif;white-space:nowrap&quot;>' + b[0] + '</b>';
   return '<span class="rlogo" style="height:' + h + 'px;display:inline-flex;align-items:center;justify-content:center;gap:4px">' +
-    '<img src="/brand/' + key + '.png" alt="' + b[0] + '" style="height:' + h + 'px;max-width:' + Math.round(h * 3.4) + 'px;object-fit:contain" onerror="this.outerHTML=\'' + txt.replace(/'/g, '') + '\';">' +
+    '<img src="/brand/' + key + '.png" alt="' + b[0] + '" loading="lazy" decoding="async" style="height:' + h + 'px;max-width:' + Math.round(h * 3.4) + 'px;object-fit:contain" onerror="this.outerHTML=\'' + txt.replace(/'/g, '') + '\';">' +
     (label && !bare ? '<b style="color:' + b[1] + ';font:800 ' + fs + 'px system-ui,sans-serif;white-space:nowrap">' + label + '</b>' : '') + '</span>';
 };
 

@@ -67,7 +67,7 @@ function loadUpazilas() {
   }).catch(function () { UPZ_LOADING = null; return null; });
   return UPZ_LOADING;
 }
-var fullImg = function (u, w) { return !u ? '' : /^https?:/.test(u) ? u : window.ROSE_IMG(u, w); };
+var fullImg = function (u, w) { return !u ? '' : /^https?:/.test(u) ? (window.__fit ? window.__fit(u, w || 600) : u) : window.ROSE_IMG(u, w); }; /* 🔒 Dec 17 2026: linked photos at the size needed (imgfit.js) */
 var qs = new URLSearchParams(location.search);
 function ownerSignIn() {
   try { var t = JSON.parse(localStorage.getItem('rose_shop_tok')); if (t && t.at && t.exp > Date.now()) return t.at; } catch (e) {}
@@ -239,7 +239,7 @@ function start(S, P, liveId) {
 
   var tk = function (n) { return '৳ ' + n.toLocaleString('en-IN'); };
   var off = function (p) { return p.old > p.price ? Math.round((1 - p.price / p.old) * 100) : 0; };
-  var bimg = function (u) { return /^https?:/.test(u) ? u : window.ROSE_IMG(u, 900); };
+  var bimg = function (u) { return /^https?:/.test(u) ? (window.__fit ? window.__fit(u, 900) : u) : window.ROSE_IMG(u, 900); }; /* 🔒 Dec 17 2026: same 900 as the server's first banner → one download (imgfit.js) */
   // 🔒 Dec 12 2026 (owner: photos small and fast, never broken): cards use the photo's SMALL COPY (name-s.webp, 480 px);
   // if a shop's small copy is not made yet, the big photo loads instead, then the emoji. LOCKED.
   var sm = window.ROSE_SM = function (u) { u = String(u || ''); return /\/storage\/v1\/object\/public\/store-media\/[0-9a-f-]{36}\/[^?#]+\.(webp|jpe?g)$/i.test(u) && !/-s\.webp$/i.test(u) ? u.replace(/\.(webp|jpe?g)$/i, '-s.webp') : u; };

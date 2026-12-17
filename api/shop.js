@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { cutWords, fitTitle } from './_seo_fit.js';
 import { aboutHead, isAboutPath } from './_about_seo.js'; // Dec 16 2026: shop.com/about // Dec 16 2026: 60 / 160 characters
 import { join } from 'node:path';
+import { fitImg } from './_imgfit.js'; // 🔒 Dec 17 2026
 
 // 🔒 Dec 12 2026 (owner): first-screen cards use the photo's small copy (name-s.webp); the big one if it is missing
 const small = (u) => (/\/storage\/v1\/object\/public\/store-media\/[0-9a-f-]{36}\/[^?#]+\.(webp|jpe?g)$/i.test(String(u)) && !/-s\.webp$/i.test(String(u)) ? String(u).replace(/\.(webp|jpe?g)$/i, '-s.webp') : u);
@@ -180,7 +181,7 @@ export default async function handler(req, res) {
       // first banner photo and products with prices — painted at once; the shop app takes over when its code is in.
       let quick = first;
       if (full) {
-        const ui = (u, w) => (!u ? '' : /^https?:\/\//.test(u) ? u : `https://images.unsplash.com/${u}?auto=format&fit=crop&q=70&w=${w}`);
+        const ui = (u, w) => (!u ? '' : /^https?:\/\//.test(u) ? fitImg(u, w, String(req.headers.host || '').replace(/:\d+$/, '')) : `https://images.unsplash.com/${u}?auto=format&fit=crop&q=70&w=${w}`); // 🔒 Dec 17 2026: linked photos resized (_imgfit.js)
         const ban = (full.r.banners || []).find((b) => b && b.img);
         const onList = page > 1 && !prod;
         const cards = (onList ? full.prods.slice((page - 1) * PER, page * PER) : full.prods.slice(0, 8)).map((p) => {
@@ -190,7 +191,7 @@ export default async function handler(req, res) {
         }).join('');
         // list pages: Previous / Next links (the shop app shows its own list right after)
         const pager = pages > 1 && !prod ? `<nav aria-label="Pages" style="display:flex;justify-content:center;gap:14px;margin:14px 0;font-weight:700;font-size:14px">${page > 1 ? `<a href="${esc(pageUrl(page - 1))}" rel="prev">← ${page - 1 === 1 ? 'Home' : 'Page ' + (page - 1)}</a>` : ''}<span>Page ${page} / ${pages}</span>${page < pages ? `<a href="${esc(pageUrl(page + 1))}" rel="next">Page ${page + 1} →</a>` : ''}</nav>` : '';
-        quick = `<div id="ssrQuick">${ban ? `<div class="slider picsl" style="margin-bottom:12px;height:auto;aspect-ratio:16/9;max-height:420px"><img src="${esc(ui(ban.img, 1600))}" alt="${esc(name)}" fetchpriority="high" style="width:100%;height:100%;object-fit:cover;display:block"></div>` : `<section class="panel" style="text-align:center;padding:22px 18px">${pic ? `<img src="${esc(pic)}" alt="" style="width:56px;height:56px;object-fit:contain;border-radius:12px">` : ''}<h1 style="margin:6px 0 0;font-size:22px">${esc(name)}</h1></section>`}${cards ? `<div class="grid" style="margin-top:12px">${cards}</div>` : ''}${onList ? pager : ''}<div style="${sr}">${onList ? '' : pager}${ban ? `<h1>${esc(name)}</h1>` : `<h2>${esc(name)}</h2>`}<p>${esc(desc)}</p>${list ? `<ul>${list}</ul>` : ''}</div></div>`;
+        quick = `<div id="ssrQuick">${ban ? `<div class="slider picsl" style="margin-bottom:12px;height:auto;aspect-ratio:16/9;max-height:420px"><img src="${esc(ui(ban.img, 900))}" alt="${esc(name)}" fetchpriority="high" style="width:100%;height:100%;object-fit:cover;display:block"></div>` : `<section class="panel" style="text-align:center;padding:22px 18px">${pic ? `<img src="${esc(pic)}" alt="" style="width:56px;height:56px;object-fit:contain;border-radius:12px">` : ''}<h1 style="margin:6px 0 0;font-size:22px">${esc(name)}</h1></section>`}${cards ? `<div class="grid" style="margin-top:12px">${cards}</div>` : ''}${onList ? pager : ''}<div style="${sr}">${onList ? '' : pager}${ban ? `<h1>${esc(name)}</h1>` : `<h2>${esc(name)}</h2>`}<p>${esc(desc)}</p>${list ? `<ul>${list}</ul>` : ''}</div></div>`;
       }
       html = html.replace('<div class="wrap" id="view"></div>', () => `<div class="wrap" id="view">${quick}</div>`);
       // Dec 6 2026: the cached copy is served at once and refreshed in the background (a change shows within ~30 s)
