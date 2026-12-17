@@ -25,7 +25,10 @@ const ORT_VER = '1.22.0';
 const ORT_CDNS = [`https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VER}/dist/`, `https://unpkg.com/onnxruntime-web@${ORT_VER}/dist/`];
 const MODEL_DIR = '/models/';
 /** score 0..1 needed to count as "রোজ" (model v1, Dec 3: 0.6 = few false wakes; Android WakeWord.kt uses the same) */
-export const WAKE_THRESHOLD = 0.6;
+// 🔒 Dec 17 2026 16:10 (owner: "মাঝেমধ্যে নিজে নিজেই কথা বলে"): the trace showed wrong wakes from room sound at 0.60–0.68
+// (then nothing said → idle_rest, or she answered room talk); his real calls scored 0.74–0.81. One call now needs 0.7;
+// "রোজ … রোজ" (two calls of 0.5+ within 4 s) still wakes her.
+export const WAKE_THRESHOLD = 0.7;
 const COOL_MS = 2000; // one call = one wake
 const NEAR = 0.3; // 🔒 Dec 13 2026: a weak sound (noted only)
 // 🔒 Dec 13 2026 23:45 (owner: "অফ থাকলে না ডাকলেও কতক্ষণ পর খুলে যাচ্ছে — নাম ধরে না ডাকা পর্যন্ত টোটাল স্টপ"):
