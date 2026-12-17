@@ -20,3 +20,9 @@ Copy into E:\ROSE Studio\ROSE-Work-List.html when the laptop is on.
 12. AEO for customer shops: an optional "কার জন্য / কীসে কাজে লাগে" line per product so AI answers can match products (needs a field in product edit — mockup first).
 13. District pages: add more districts only with real, different content (no copy-paste pages).
 14. WhatsApp About status expires after 1 month (set Dec 17) — remind him mid-January.
+
+## Laptop files to update when it is on (Dec 17 evening, laptop offline)
+15. ROSE-Work-List: tick — ROSE quiet unless called · shops faster round 2 · district pages · AEO answers · Customers CONTACT · MESSAGE.
+16. ROSE-Button-Map: main admin › Customers › Gmail → new 4th bar CONTACT · MESSAGE + stage filter chips; Users page SEND NOTIFICATION removed (moved).
+17. ROSE-Tech-Map: CustomerReach.tsx + admin_customer_contact / admin_customer_msg_log / admin_customer_msgs.
+18. PC version ideas (owner's full-stack-marketer picture): NAIRA weekly report, ZAYAN one-tap post+banner+reel, orders to Excel — owner to pick, mockup first.
