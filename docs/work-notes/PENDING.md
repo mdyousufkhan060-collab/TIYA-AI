@@ -35,3 +35,5 @@ Copy into E:\ROSE Studio\ROSE-Work-List.html when the laptop is on.
 23. Windows 1.8.7.0 msixbundle with the black rose icon: GitHub TIYA-AI › Actions › ROSE Windows run 50105194395 artifact — owner downloads + submits in Partner Center (batch).
 24. LinkedIn account temporarily restricted (Dec 17 23:00) — owner must verify identity (NID) before photo / company page.
 25. Laptop files updated Dec 17 23:05 (Work List, Button Map, Tech Map) — items 15–17 done.
+26. DONE Dec 17 23:15: website APK ROSE 62 live (myrosebd.com/android → rose-62.apk, site_settings 62).
+27. Owner (Dec 17 23:09): when he calls ROSE in the FLOATING ball and talks, she must stay floating and talk there — not jump into the chat page; and something "behind her" goes away when called. Waiting: phone or PC? then mockup → OK → build (pcBubble.ts / public/pc-bubble.html LOCKED; phone BallView in ROSE repo).
