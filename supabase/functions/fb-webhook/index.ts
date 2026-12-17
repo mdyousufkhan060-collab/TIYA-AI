@@ -12,6 +12,7 @@ import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 import { roseMail } from "../_shared/roseMail.ts";
 import { salesTalk } from "../_shared/salesTalk.ts"; // Dec 8 2026 (owner): talk like a caring human salesperson
 import { managerLine, placesLine } from "../_shared/shopManager.ts"; // Dec 8 2026 (owner): owner-name question -> manager's name
+import { designsReply, OUR_DESIGNS_LINE } from "../_shared/shopPicker.ts"; // 🔒 Dec 17 2026: MY ROSE BD inbox → matching demo designs
 import { NO_REPEAT, noRepeat } from "../_shared/noRepeat.ts"; // Dec 8 2026 (owner): no line twice in one chat
 import { isOwnerPsid, ownerFacts, OWNER_TALK, tryLinkOwner } from "../_shared/ownerTalk.ts";
 import { hearVoice, sendVoiceDm } from "../_shared/miraVoice.ts"; // Dec 13 2026 (owner): MIRA hears customer voice messages // 🔒 Dec 10 2026 (owner): the shop owner himself on Messenger
@@ -306,6 +307,15 @@ async function onMessage(page: any, ev: any) {
   const data = await businessData(biz.id);
   if (data.ai && data.ai.auto_reply === false) { await db.from("business_messages").update({ needs_human: true, status: "waiting" }).eq("id", msg.id); return; }
   if (!text) { await db.from("business_messages").update({ needs_human: true, status: "waiting" }).eq("id", msg.id); return; }
+  // 🔒 Dec 17 2026 (owner): MY ROSE BD's own inbox — they named their business → the matching demo designs go free (no AI)
+  const ourBiz = /my\s*rose\s*bd/i.test(String(biz.name || page.name || ""));
+  const dr = ourBiz ? designsReply(text) : null;
+  if (dr) {
+    const r0 = await sendDm(page, psid, dr);
+    await db.from("business_messages").insert({ business_id: biz.id, channel: "messenger", direction: "out", body: dr, ai_generated: false, customer_name: who, page_id: String(page.page_id), sender_id: psid, status: r0.ok ? "sent" : "failed" });
+    await db.from("business_messages").update({ status: "auto_replied", handled: true }).eq("id", msg.id);
+    return;
+  }
   await loadKeys();
   const { data: c } = await db.rpc("premium_consume", { p_user: page.user_id, p_kind: "text" });
   if (!c?.ok) {
@@ -333,6 +343,7 @@ async function onMessage(page: any, ev: any) {
     TALK,
     NO_REPEAT,
     "If this business is MY ROSE BD: it is the company behind ROSE, an AI voice and chat assistant app and website builder made in Bangladesh (myrosebd.com), founder MD YOUSUF KHAN. It is NOT a flower shop.",
+    ourBiz ? OUR_DESIGNS_LINE : "", // 🔒 Dec 17 2026
     'Return ONLY JSON: {"action":"reply"|"ask_owner"|"ignore","reply":"the message (for ask_owner: a short holding line)","kind":"discount|complaint|refund|price|order|other","percent":number|null,"owner_note":"one short Bengali line for the owner"}',
     `BUSINESS DATA:\n${data.text}`,
   ].filter(Boolean).join("\n");

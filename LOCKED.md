@@ -1361,3 +1361,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 🔒 Dec 17 2026 — ROSE memory think-over / importance / talk style (rose-companion v12, _shared/companionPlus.ts, kinds insight+style). Note: docs/work-notes/2026-12-17-rose-memory-think-weight-style.md
 - 🔒 Dec 17 2026 — Free first answers in shop chat (rose-chat v45, _shared/freeAnswers.ts, rose_chat.auto). Note: docs/work-notes/2026-12-17-free-first-answers.md
 - 🔒 Dec 17 2026 — Agents INTENT layer (src/lib/agentBrains/intent.ts, wired in method.ts + iris.ts). Note: docs/work-notes/2026-12-17-agents-understand-intent.md
+- Dec 17 2026 — MY ROSE BD inbox designs picker (_shared/shopPicker.ts + fb-webhook wiring) — in repo, deploy with Meta permission. Note: docs/work-notes/2026-12-17-myrosebd-inbox-designs.md
