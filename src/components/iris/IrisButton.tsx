@@ -63,6 +63,15 @@ export const IrisButton: React.FC<{ pc?: boolean }> = ({ pc }) => {
   if (!owner) return null;
   const toChat = () => { setStep(''); holder = null; window.dispatchEvent(new Event('iris-open-chat')); };
   const arrived = () => {
+    // 🔒 Dec 17 2026 23:20 (owner PC test: "রোজ ডেকে দিলে ভাসমান থেকেই কথা বলবে, চ্যাট বক্সে আসবে না"): on the PC, IRIS
+    // called by ROSE / by voice always stays on his own big floating stage and talks from there — never the chat box.
+    // His stage comes up FIRST, then the talk switches to him (so ROSE's stage never leaves an empty gap).
+    const onPc = Boolean(pc) || Boolean((window as unknown as { __TAURI__?: unknown }).__TAURI__) || window.innerWidth >= 1024;
+    if (onPc && mode.current === 'stage') {
+      setStep('stage');
+      window.setTimeout(() => { setTalkAgent('iris'); window.dispatchEvent(new Event('iris-arrived')); }, 60);
+      return;
+    }
     setTalkAgent('iris'); // the chat (and a live talk) now belongs to IRIS
     // 23:05 (owner: "কোন রেকর্ড না, ওর নিজের কন্ঠ"): IRIS greets with the LIVE voice only (useIrisArrive in App.tsx)
     window.dispatchEvent(new Event('iris-arrived'));
