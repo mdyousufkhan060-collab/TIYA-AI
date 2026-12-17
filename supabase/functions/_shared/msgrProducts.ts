@@ -21,11 +21,16 @@ function words(text: string) {
 
 const bn = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",").replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[+d]);
 
-/** the Messenger message (generic template) for this page owner's shop, or null when there is no shop / nothing to show */
-export async function productCards(db: Db, ownerId: string, text: string) {
+/** the shop of this page owner + up to 10 real products that match the customer's words (shared by Messenger + WhatsApp) */
+export async function shopPick(db: Db, ownerId: string, text: string) {
   const { data: st } = await db.from("stores").select("id,name,slug,custom_domain,domain_ready,published,suspended")
     .eq("owner_id", ownerId).order("created_at").limit(1).maybeSingle();
   if (!st || st.suspended) return null;
+  return pickInStore(db, st, text);
+}
+
+/** same, when the store row is already known (wa-shop) */
+export async function pickInStore(db: Db, st: any, text: string) {
   const host = st.custom_domain && st.domain_ready ? st.custom_domain : `${st.slug}.myrosebd.com`;
   const base = `https://${host}`;
   const pick = async (ws: string[]) => {
@@ -39,24 +44,32 @@ export async function productCards(db: Db, ownerId: string, text: string) {
   const matched = list.length > 0 || !ws.length;
   if (!list.length && ws.length) list = await pick([]);
   if (!list.length) return null;
-  const elements = list.slice(0, 10).map((p) => {
-    const sale = p.old_price && Number(p.old_price) > Number(p.price);
-    const out = p.stock === 0;
-    return {
-      title: String(p.name).slice(0, 80),
-      subtitle: `৳${bn(Number(p.price))}${sale ? ` (আগে ৳${bn(Number(p.old_price))})` : ""}${out ? " · এখন স্টকে নেই" : ""}`.slice(0, 80),
-      image_url: p.images[0],
-      default_action: { type: "web_url", url: `${base}/#p/${p.id}` },
-      buttons: [
-        { type: "web_url", url: `${base}/#p/${p.id}`, title: out ? "বিস্তারিত দেখুন" : "অর্ডার করুন" },
-        { type: "web_url", url: base, title: "দোকান দেখুন" },
-      ],
-    };
-  });
-  const intro = matched
-    ? `${st.name}-এর কিছু পণ্য 👇 পছন্দেরটায় "অর্ডার করুন" চাপুন।`
-    : `ঠিক ওই নামে পাইনি, তবে ${st.name}-এর এগুলো দেখুন 👇`;
-  return { intro, message: { attachment: { type: "template", payload: { template_type: "generic", image_aspect_ratio: "square", elements } } } };
+  return { name: String(st.name), base, list: list.slice(0, 10), matched };
+}
+
+export const priceLine = (p: any) => {
+  const sale = p.old_price && Number(p.old_price) > Number(p.price);
+  return `৳${bn(Number(p.price))}${sale ? ` (আগে ৳${bn(Number(p.old_price))})` : ""}${p.stock === 0 ? " · এখন স্টকে নেই" : ""}`;
+};
+export const introLine = (r: { name: string; matched: boolean }) => r.matched
+  ? `${r.name}-এর কিছু পণ্য 👇 পছন্দেরটায় "অর্ডার করুন" চাপুন।`
+  : `ঠিক ওই নামে পাইনি, তবে ${r.name}-এর এগুলো দেখুন 👇`;
+
+/** the Messenger message (generic template) for this page owner's shop, or null when there is no shop / nothing to show */
+export async function productCards(db: Db, ownerId: string, text: string) {
+  const r = await shopPick(db, ownerId, text);
+  if (!r) return null;
+  const elements = r.list.map((p) => ({
+    title: String(p.name).slice(0, 80),
+    subtitle: priceLine(p).slice(0, 80),
+    image_url: p.images[0],
+    default_action: { type: "web_url", url: `${r.base}/#p/${p.id}` },
+    buttons: [
+      { type: "web_url", url: `${r.base}/#p/${p.id}`, title: p.stock === 0 ? "বিস্তারিত দেখুন" : "অর্ডার করুন" },
+      { type: "web_url", url: r.base, title: "দোকান দেখুন" },
+    ],
+  }));
+  return { intro: introLine(r), message: { attachment: { type: "template", payload: { template_type: "generic", image_aspect_ratio: "square", elements } } } };
 }
 
 /** send the card list (text line first, then the cards) */

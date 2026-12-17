@@ -45,6 +45,34 @@ export function designsReply(text: string): string | null {
     : `Here are designs that fit your business — open a shop and try it yourself, no login needed 😊\n${lines}\nAll 16 designs: ${ALL_DESIGNS_URL}\n15 days free — tell us here if you like one.`;
 }
 
+// 🔒 Dec 17 2026 (owner: designs as picture cards in Messenger / WhatsApp, not only links): a picture for each design
+const PIC: Record<string, string> = {"foodbazaar": "photo-1568901346375-23c9450c58cd", "fashionhub": "photo-1521572163474-6864f9cf17ab", "sotadari": "photo-1488459716781-31db52582fe9", "shopshotoi": "photo-1788458131906-d0878ba5fa4d", "homenest": "photo-1583847268964-b28dc8f51f92", "medicare": "photo-1607874963930-2edecc67a25a", "printpack": "photo-1621252756235-7f37e5e5125e", "glowbeauty": "photo-1596462502278-27bfdc403348", "gadgetzone": "photo-1783890848515-c0dc28b25ef2", "noorislamic": "photo-1587617425953-9075d28b8c46", "boighor": "photo-1495446815901-a7297e633e8d", "cakehouse": "photo-1606983340126-99ab4feaa64a", "tour": "https://ukgwipazzjstjkdfaozg.supabase.co/storage/v1/object/public/public-assets/demos/tour/hero.jpg", "dapperclub": "photo-1524805444758-089113d48a6d", "bytebuild": "photo-1587302912306-cf1ed9c33146", "powertech": "photo-1636986056375-184676d8ca14"};
+const picUrl = (k: string) => { const v = PIC[k] || PIC.shopshotoi; return /^https?:/.test(v) ? v : `https://images.unsplash.com/${v}?auto=format&fit=crop&q=70&w=600`; };
+const bnN = (n: number) => String(n).replace(/\d/g, (x) => "০১২৩৪৫৬৭৮৯"[+x]);
+export const OUR_ALL = { img: picUrl("shopshotoi"), count: bnN(D.length), url: ALL_DESIGNS_URL };
+
+/** the matching designs as card data (null = business not recognised) */
+export function designList(text: string) {
+  const hits = pickDesigns(text);
+  if (!hits.length) return null;
+  return hits.map((d) => ({ key: d.key, name: d.name, what: d.bn, url: designUrl(d.key), img: picUrl(d.key), start: `https://www.myrosebd.com/start?d=${d.key}` }));
+}
+
+/** Messenger: intro line + swipe cards (picture, name, "ডিজাইন দেখুন", "এটা চাই") + an "all designs" card */
+export function designCardsMessenger(text: string) {
+  const d = designList(text);
+  if (!d) return null;
+  const elements = d.map((x) => ({
+    title: x.name, subtitle: `${x.what} · দোকানে ঢুকে নিজে কিনে দেখুন`, image_url: x.img,
+    default_action: { type: "web_url", url: x.url },
+    buttons: [{ type: "web_url", url: x.url, title: "ডিজাইন দেখুন" }, { type: "web_url", url: x.start, title: "এটা চাই" }],
+  }));
+  elements.push({ title: `সব ${bnN(D.length)}টা ডিজাইন`, subtitle: "এক জায়গায় সব দোকান ঘুরে দেখুন", image_url: OUR_ALL.img,
+    default_action: { type: "web_url", url: ALL_DESIGNS_URL }, buttons: [{ type: "web_url", url: ALL_DESIGNS_URL, title: "সব ডিজাইন" }] } as any);
+  return { intro: "আপনার ব্যবসার সাথে মিলিয়ে এই ডিজাইনগুলো দেখুন 😊 ১৫ দিন একদম ফ্রি — পছন্দ হলে এখানেই জানান, আমরা সাজিয়ে দেব।",
+    message: { attachment: { type: "template", payload: { template_type: "generic", image_aspect_ratio: "horizontal", elements } } } };
+}
+
 /** for MIRA's instructions when the business is MY ROSE BD */
 export const OUR_DESIGNS_LINE = `MY ROSE BD SELLS WEBSITES: when someone asks about a website / online shop / price and has not said their business, ask in one short friendly line what they sell. When they say it, send 1–3 matching demo designs with links (format: name + link) from this list, plus ${ALL_DESIGNS_URL} for all 16, and say 15 days are free:
 ${D.map((d) => `- ${d.name} (${d.bn}): ${designUrl(d.key)}`).join("\n")}`;

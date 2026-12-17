@@ -12,7 +12,7 @@ import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 import { roseMail } from "../_shared/roseMail.ts";
 import { salesTalk } from "../_shared/salesTalk.ts"; // Dec 8 2026 (owner): talk like a caring human salesperson
 import { managerLine, placesLine } from "../_shared/shopManager.ts"; // Dec 8 2026 (owner): owner-name question -> manager's name
-import { designsReply, OUR_DESIGNS_LINE } from "../_shared/shopPicker.ts"; // 🔒 Dec 17 2026: MY ROSE BD inbox → matching demo designs
+import { designsReply, designCardsMessenger, OUR_DESIGNS_LINE } from "../_shared/shopPicker.ts"; // 🔒 Dec 17 2026: MY ROSE BD inbox → matching demo designs
 import { wantsList, productCards, sendCards, shopFacts } from "../_shared/msgrProducts.ts";
 import { freeAnswer } from "../_shared/freeAnswers.ts"; // 🔒 Dec 17 2026: Messenger free first answers (no AI) // 🔒 Dec 17 2026: Messenger product cards (free)
 import { NO_REPEAT, noRepeat } from "../_shared/noRepeat.ts"; // Dec 8 2026 (owner): no line twice in one chat
@@ -313,7 +313,10 @@ async function onMessage(page: any, ev: any) {
   const ourBiz = /my\s*rose\s*bd/i.test(String(biz.name || page.name || ""));
   const dr = ourBiz ? designsReply(text) : null;
   if (dr) {
-    const r0 = await sendDm(page, psid, dr);
+    // 🔒 Dec 17 2026 (owner): designs as picture cards; if the cards can't be sent, the same text with links
+    const dc = designCardsMessenger(text);
+    const rc = dc ? await sendCards(G, page, psid, dc) : { ok: false };
+    const r0 = rc.ok ? rc : await sendDm(page, psid, dr);
     await db.from("business_messages").insert({ business_id: biz.id, channel: "messenger", direction: "out", body: dr, ai_generated: false, customer_name: who, page_id: String(page.page_id), sender_id: psid, status: r0.ok ? "sent" : "failed" });
     await db.from("business_messages").update({ status: "auto_replied", handled: true }).eq("id", msg.id);
     return;

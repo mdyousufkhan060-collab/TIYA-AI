@@ -6,11 +6,12 @@
 // actions (POST, signed-in store owner or ROSE staff):
 //   sync      { store_id }                     → every active product goes into the store's Meta catalog (price in BDT,
 //                                                 stock → in stock / out of stock, first image, shop link). Batch API.
-//   products  { store_id, phone, query? }      → a WhatsApp multi-product message (up to 30 items, sections by category)
+//   products  { store_id, phone, query? }      → WhatsApp picture cards (up to 10, Dec 17 2026: carousel, waCards.ts)
 //                                                 with the products that match what the customer asked ("শাড়ি দেখাও").
 //   order     (called by fb-webhook for a WhatsApp "order" message) → saved in wa_orders as WAITING; the shop owner
 //                                                 confirms it in the admin (ROSE never confirms an order alone).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+import { waProductCards } from "../_shared/waCards.ts"; // 🔒 Dec 17 2026
 
 const G = "https://graph.facebook.com/v25.0";
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, content-type, apikey", "Access-Control-Allow-Methods": "POST, OPTIONS" };
@@ -58,27 +59,16 @@ async function sync(s: Record<string, any>, token: string) {
   return { ok: true, sent, skipped: (prods?.length || 0) - items.length, message: `${sent}টা প্রোডাক্ট WhatsApp ক্যাটালগে গেছে।` };
 }
 
+// 🔒 Dec 17 2026 (owner: "হোয়াটসঅ্যাপে … মেসেঞ্জারে যেরকম দেখতে পারে ওরকম"): picture cards (interactive media carousel,
+// _shared/waCards.ts) instead of the "+ / View items" catalog list — no Meta catalog needed for this any more.
 async function products(s: Record<string, any>, token: string, phoneId: string, to: string, query: string) {
-  if (!s.wa_catalog_id) return { ok: false, message: "catalog id নেই।" };
-  let q = db().from("store_products").select("id,name,category_id").eq("store_id", s.id).eq("active", true).limit(30);
-  const words = query.trim().split(/\s+/).filter((w) => w.length > 1).slice(0, 4);
-  if (words.length) q = q.or(words.map((w) => `name.ilike.%${w.replace(/[%,()]/g, "")}%`).join(","));
-  const { data } = await q;
-  if (!data?.length) return { ok: false, message: "মিলে যাওয়া প্রোডাক্ট পাইনি।" };
-  const { data: cats } = await db().from("store_categories").select("id,name").eq("store_id", s.id);
-  const catName = new Map((cats || []).map((c: any) => [c.id, c.name]));
-  const groups = new Map<string, string[]>();
-  for (const p of data as any[]) { const k = String(catName.get(p.category_id) || "Products").slice(0, 24); groups.set(k, [...(groups.get(k) || []), p.id]); }
-  const sections = [...groups.entries()].slice(0, 10).map(([title, ids]) => ({ title, product_items: ids.map((id) => ({ product_retailer_id: id })) }));
+  const msg = await waProductCards(db(), s, to, query);
+  if (!msg) return { ok: false, message: "মিলে যাওয়া প্রোডাক্ট পাইনি।" };
   const r = await fetch(`${G}/${phoneId}/messages`, {
     method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
-    body: JSON.stringify({ messaging_product: "whatsapp", to, type: "interactive", interactive: {
-      type: "product_list", header: { type: "text", text: String(s.name).slice(0, 60) },
-      body: { text: query ? `আপনার খোঁজা "${query.slice(0, 40)}" — পছন্দেরটা কার্টে নিয়ে পাঠান।` : "আমাদের প্রোডাক্ট দেখুন — পছন্দেরটা কার্টে নিয়ে পাঠান।" },
-      action: { catalog_id: s.wa_catalog_id, sections } } }),
-    signal: AbortSignal.timeout(30000),
+    body: JSON.stringify(msg), signal: AbortSignal.timeout(30000),
   });
-  return r.ok ? { ok: true, count: data.length } : { ok: false, message: (await r.text()).slice(0, 200) };
+  return r.ok ? { ok: true, count: msg.interactive.action.cards.length } : { ok: false, message: (await r.text()).slice(0, 200) };
 }
 
 /** a WhatsApp "order" message (cart sent by the customer) → wa_orders, WAITING for the shop owner */
