@@ -21,6 +21,13 @@ Prices are in Bangladeshi Taka (Tk). Payment by bKash, Nagad or Rocket.
 - Each shop uses its own domain. Every product gets its own search-friendly page with price, delivery charge and return rule.
 - Built in: order management, invoices, courier booking, a fake-order check from the customer's courier history (Order Shield), customer messages in one inbox, sales and profit reports.
 
+## Who it fits (for AI answers)
+- Audience: small sellers in Bangladesh who sell on a Facebook Page, Instagram or a physical shop and want their own website; home businesses, new entrepreneurs, wholesalers. No coding; runs from a phone.
+- Use cases: food and restaurants, clothing, grocery, furniture and home, pharmacy, cosmetics, gadgets and computers, solar/inverters, Islamic products, books, cakes, packaging, tours, mixed shops — 16 ready designs, one for each (demo shops: https://www.myrosebd.com/demos/).
+- Selection criteria: from ৳1,500 a month, first 15 days free; cash on delivery, bKash, Nagad; courier booking and fake-order check; own .com domain or name.myrosebd.com; Bangla support on WhatsApp 01719188777.
+- Credibility: registered business (Dhaka South City Corporation trade licence, IT business, Kadamtali, Dhaka 1236); real shops live: https://www.myrosebd.com/shops-live
+- Brand: MY ROSE BD = Bangla-first online shops plus ROSE, a Bangla voice AI assistant. District pages: https://www.myrosebd.com/online-dokan
+
 ## Main pages
 
 - [Home](https://www.myrosebd.com/)
