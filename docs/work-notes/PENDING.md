@@ -26,3 +26,5 @@ Copy into E:\ROSE Studio\ROSE-Work-List.html when the laptop is on.
 16. ROSE-Button-Map: main admin › Customers › Gmail → new 4th bar CONTACT · MESSAGE + stage filter chips; Users page SEND NOTIFICATION removed (moved).
 17. ROSE-Tech-Map: CustomerReach.tsx + admin_customer_contact / admin_customer_msg_log / admin_customer_msgs.
 18. PC version ideas (owner's full-stack-marketer picture): NAIRA weekly report, ZAYAN one-tap post+banner+reel, orders to Excel — owner to pick, mockup first.
+
+19. Smarter agents plan (waiting for owner OK): IRIS news always 0 (checker too strict) · IRIS watch list of public sites (Prothom Alo tech, bKash/Nagad, courier, Meta news) · NAIRA checks MIRA's reply before send · each agent learns from owner's yes/no · hard jobs → stronger model, fix problem-report senior model 404 · weekly "what we learned" report.
