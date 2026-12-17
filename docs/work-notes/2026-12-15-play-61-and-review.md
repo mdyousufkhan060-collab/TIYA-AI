@@ -33,3 +33,8 @@
 ## Dec 16 2026 00:05 — Windows 1.8.6.0 submitted
 - Partner Center › ROSE - Bangla AI Assistant › Start update (Submission 9) › Packages: owner uploaded ROSE-1.8.6.0.msixbundle
   (62.4 MB, Validated; 1.8.3.0 replaced) › Save › Submit for certification. Status: "Update in certification".
+
+## Dec 17 2026 23:10 — Website APK 62 released (owner: "ওয়েবসাইটে দিয়ে দাও")
+- ROSE 62 webRelease built in Android Studio (same key rose-key.jks / alias rose), red rose icon, wake 0.7.
+- `public/apk/rose-62.apk`, vercel.json `/android` → rose-62.apk; site_settings beta_version 62, apk_url + beta_apk_url → rose-62.apk.
+- Undo: point `/android` and the three site_settings back to rose-61.apk / 61.
