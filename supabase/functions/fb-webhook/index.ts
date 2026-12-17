@@ -13,6 +13,8 @@ import { roseMail } from "../_shared/roseMail.ts";
 import { salesTalk } from "../_shared/salesTalk.ts"; // Dec 8 2026 (owner): talk like a caring human salesperson
 import { managerLine, placesLine } from "../_shared/shopManager.ts"; // Dec 8 2026 (owner): owner-name question -> manager's name
 import { designsReply, OUR_DESIGNS_LINE } from "../_shared/shopPicker.ts"; // 🔒 Dec 17 2026: MY ROSE BD inbox → matching demo designs
+import { wantsList, productCards, sendCards, shopFacts } from "../_shared/msgrProducts.ts";
+import { freeAnswer } from "../_shared/freeAnswers.ts"; // 🔒 Dec 17 2026: Messenger free first answers (no AI) // 🔒 Dec 17 2026: Messenger product cards (free)
 import { NO_REPEAT, noRepeat } from "../_shared/noRepeat.ts"; // Dec 8 2026 (owner): no line twice in one chat
 import { isOwnerPsid, ownerFacts, OWNER_TALK, tryLinkOwner } from "../_shared/ownerTalk.ts";
 import { hearVoice, sendVoiceDm } from "../_shared/miraVoice.ts"; // Dec 13 2026 (owner): MIRA hears customer voice messages // 🔒 Dec 10 2026 (owner): the shop owner himself on Messenger
@@ -315,6 +317,31 @@ async function onMessage(page: any, ev: any) {
     await db.from("business_messages").insert({ business_id: biz.id, channel: "messenger", direction: "out", body: dr, ai_generated: false, customer_name: who, page_id: String(page.page_id), sender_id: psid, status: r0.ok ? "sent" : "failed" });
     await db.from("business_messages").update({ status: "auto_replied", handled: true }).eq("id", msg.id);
     return;
+  }
+  // 🔒 Dec 17 2026 (owner): "শাড়ি দেখান" / "কি কি আছে" → the shop's real products as swipe cards, free (no AI)
+  if (!ourBiz && wantsList(text)) {
+    const card = await productCards(db, page.user_id, text).catch(() => null);
+    if (card) {
+      const r1 = await sendCards(G, page, psid, card);
+      await db.from("business_messages").insert({ business_id: biz.id, channel: "messenger", direction: "out", body: `${card.intro} [পণ্যের কার্ড]`, ai_generated: false, customer_name: who, page_id: String(page.page_id), sender_id: psid, status: r1.ok ? "sent" : "failed" });
+      await db.from("business_messages").update({ status: "auto_replied", handled: true }).eq("id", msg.id);
+      return;
+    }
+  }
+  // 🔒 Dec 17 2026 (owner): common questions (delivery charge, payment, return, price) answered free from the shop's data
+  if (!ourBiz) {
+    const facts = await shopFacts(db, page.user_id).catch(() => null);
+    if (facts) {
+      const since = new Date(Date.now() - 30 * 60000).toISOString();
+      const { count: recent } = await db.from("business_messages").select("id", { count: "exact", head: true }).eq("business_id", biz.id).eq("channel", "messenger").eq("sender_id", psid).eq("direction", "out").gt("created_at", since);
+      const fa = freeAnswer(text, facts, !recent);
+      if (fa) {
+        const r2 = await sendDm(page, psid, fa);
+        await db.from("business_messages").insert({ business_id: biz.id, channel: "messenger", direction: "out", body: fa, ai_generated: false, customer_name: who, page_id: String(page.page_id), sender_id: psid, status: r2.ok ? "sent" : "failed" });
+        await db.from("business_messages").update({ status: "auto_replied", handled: true }).eq("id", msg.id);
+        return;
+      }
+    }
   }
   await loadKeys();
   const { data: c } = await db.rpc("premium_consume", { p_user: page.user_id, p_kind: "text" });
