@@ -63,6 +63,7 @@ import { AdminHubGroup as HubGroupBase, HUB_ICONS, type HubRow } from './AdminHu
 import { AdminSiteStudio } from './AdminSiteStudio';
 import { AdminSupportOpen, StorePanel } from '../workspace/StorePanel';
 import { AdminHome } from './AdminHome';
+import { AdminDashboard } from './AdminDashboard';
 import { AdminMerged, AdminNav, adminGroups } from './AdminNav';
 import { AdminCustomers } from './AdminCustomers';
 import { UserAiAccess } from './UserAiAccess';
@@ -1051,8 +1052,8 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
 
         {view === 'dashboard' && (
           <div className="space-y-4">
-            {/* 🔒 Dec 4 2026 11:01 (owner OK, admin_dashboard_demo): the ADMIN dashboard first (AdminHome.tsx), the user stats below */}
-            <AdminHome onOpen={(v) => go(v as AdminView)} />
+            {/* 🔒 Dec 17 2026 (owner OK, Dashboard-demo): the NEW dashboard (AdminDashboard.tsx); the old AdminHome now lives inside its "ব্যবসা" card */}
+            <AdminDashboard onOpen={(v) => go(v as AdminView)} />
             {statsError && (
               <p className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-600 dark:text-rose-300">
                 {statsError}
