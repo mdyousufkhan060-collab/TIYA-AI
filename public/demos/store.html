@@ -49,6 +49,7 @@
   .search button svg { width: 22px; height: 22px; }
   .search button.cam { background: transparent; color: #334155; width: 46px; margin-right: 4px; }
   main { padding: 12px 0 90px; }
+  footer:has(> #foot:empty), nav.bottom:empty { display: none; } /* 🔒 Dec 17 2026 (no layout shift): footer + bottom bar appear when ready, never grow in place */
   .slider { position: relative; border-radius: 18px; overflow: hidden; height: 210px; }
   @media (min-width: 761px) { .slider { height: 320px; } }
   .slide { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; opacity: 0; transition: opacity .6s; }
@@ -639,7 +640,7 @@
 </style>
 <link rel="preload" as="script" href="/demos/store-app.js?v=cat169" />
 </head>
-<body>
+<body class="look2"><!-- 🔒 Dec 17 2026 (owner: no layout shift): LOOK 2 from the first paint, not after the code -->
 <div class="demo" id="demoBar"><div class="wrap"><span><b>DEMO STORE</b> · sample products · <b>ROSE Store Builder</b></span><span style="display:flex;gap:6px"><a id="adminLink" href="/demos/admin.html" style="background:#fff">See admin</a></span></div></div>
 <header class="top"><div class="wrap">
   <div class="bar">

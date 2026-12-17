@@ -43,6 +43,7 @@ ${CSS}<style>body{font-family:'Noto Sans Bengali','Hind Siliguri',system-ui,sans
 .sh span{display:flex;flex-direction:column;min-width:0}.sh b{color:#fff;font-size:16px}.sh em{font-style:normal;color:#cbd5e1;font-size:14px}.sh small{color:#94a3b8;font-size:13px}.sh u{text-decoration:none;color:#f9a8d4;font-size:13px;margin-top:2px}
 .yours{border:1px dashed rgba(249,168,212,.6);border-radius:12px;padding:16px;text-align:center}.yours b{color:#fff;display:block;font-size:17px}.yours p{color:#cbd5e1;margin:4px 0 12px}.yours a{display:inline-block;background:#e11d48;color:#fff;font-weight:700;padding:11px 20px;border-radius:10px;text-decoration:none}</style>
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.myrosebd.com/"},{"@type":"ListItem","position":2,"name":"Real shops","item":"https://www.myrosebd.com/shops-live"}]}</script>
 </head><body>
 ${HDR}
 <section class="hero"><div class="wrap"><p class="url">myrosebd.com/shops-live</p><h1>আসল দোকান — MY ROSE BD দিয়ে বানানো</h1><p class="lead">এগুলো ডেমো না, সত্যিকারের ব্যবসা। এখন <b>${bnd(shops.length)}টা</b> দোকান খোলা আছে — নতুন দোকান চালু হলে এখানে নিজে থেকেই যোগ হয়।</p></div></section>

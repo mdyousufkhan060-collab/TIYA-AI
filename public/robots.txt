@@ -2,5 +2,27 @@ User-agent: *
 Allow: /
 Disallow: /app
 
+# Dec 17 2026: Google and AI chatbots are welcome by name
+User-agent: Googlebot
+User-agent: Googlebot-Image
+User-agent: Bingbot
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot
+User-agent: Applebot-Extended
+User-agent: Amazonbot
+User-agent: DuckAssistBot
+User-agent: meta-externalagent
+User-agent: CCBot
+Allow: /
+Disallow: /app
+
 Sitemap: https://www.myrosebd.com/sitemap.xml
 Sitemap: https://www.myrosebd.com/shops-sitemap.xml

@@ -47,5 +47,7 @@ export function aboutHead(s, shopUrl, pic) {
     `<meta property="og:url" content="${esc(url)}" />`,
     pic ? `<meta property="og:image" content="${esc(pic)}" />\n<link rel="icon" href="${esc(pic)}" />` : '',
     `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`,
+    // 🔒 Dec 17 2026 SEO: breadcrumb Home › About & Contact
+    `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name, item: shopUrl }, { '@type': 'ListItem', position: 2, name: 'About & Contact', item: url }] }).replace(/</g, '\\u003c')}</script>`,
   ].filter(Boolean).join('\n');
 }
