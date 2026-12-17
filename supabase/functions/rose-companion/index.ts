@@ -11,6 +11,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
 import { LEARN_EXTRA, weightFor, pickBest, reflectPrompt } from "../_shared/companionPlus.ts"; // 🔒 Dec 17 2026: think-over, importance, talk style
+import { roseMood, humanWays, humanCheckPrompt } from "../_shared/companionHuman.ts"; // 🔒 Dec 17 2026: more human ROSE (mood, feelings, two speeds, listening, honest, NAIRA weekly)
 
 const URL_ = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -129,6 +130,7 @@ async function get(uid: string) {
     part("IMPORTANT EVENTS", recentEv, true),
     part("LAST TALKS (summaries)", by("summary", 4), true),
     part("LAST MOOD", by("mood", 1), true),
+    humanWays(roseMood(new Date(), String(by("mood", 1)[0]?.text || ""))),
   ].filter(Boolean).join("\n");
   return { ok: true, text, count: (data || []).length };
 }
@@ -156,6 +158,23 @@ async function reflect(uid: string, key: string) {
   return { ok: true, added: add.length };
 }
 
+// 🔒 Dec 17 2026 (item 9): once a week NAIRA looks at how human ROSE felt to this user → up to 2 small rules (insights)
+async function humanCheck(uid: string, key: string) {
+  const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString();
+  const { data: done } = await db.from("rose_companion").select("id").eq("user_id", uid).eq("kind", "insight").like("text", "NAIRA%").gte("updated_at", weekAgo).limit(1);
+  if (done?.length) return { ok: true, skipped: "done this week" };
+  const { data: rows } = await db.from("rose_companion").select("kind,text,day").eq("user_id", uid).in("kind", ["summary", "style"]).gte("updated_at", weekAgo).order("updated_at", { ascending: false }).limit(30);
+  const sums = (rows || []).filter((r: any) => r.kind === "summary");
+  if (sums.length < 3) return { ok: true, skipped: "too little" };
+  const out = await ask(key, humanCheckPrompt(sums.map((r: any) => `- ${r.day || ""} ${r.text}`).join("\n"), (rows || []).filter((r: any) => r.kind === "style").map((r: any) => "- " + r.text).join("\n")));
+  const score = Math.max(1, Math.min(10, Math.round(Number(out?.score) || 0)));
+  const fixes = (Array.isArray(out?.fix) ? out.fix : []).slice(0, 2).map((x: any) => String(x || "").trim().slice(0, 200)).filter((x: string) => x.length > 5);
+  const lines = fixes.length ? fixes : [String(out?.good || "keep going the same warm way").slice(0, 200)];
+  if (!out || !score) return { ok: false };
+  await db.from("rose_companion").insert(lines.map((x: string) => ({ user_id: uid, kind: "insight", text: `NAIRA (${score}/10): ${x}`, day: today(), weight: 4 })));
+  return { ok: true, score };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
@@ -172,7 +191,7 @@ Deno.serve(async (req) => {
         if (!(st && st.auto_memory === false)) {
           const key = (await serverKey(uid, token)) || String(body.gkey || "").split(",")[0].trim();
           // @ts-ignore EdgeRuntime exists on Supabase
-          if (key) EdgeRuntime.waitUntil(reflect(uid, key).catch(() => null));
+          if (key) EdgeRuntime.waitUntil(reflect(uid, key).catch(() => null).then(() => humanCheck(uid, key)).catch(() => null));
         }
       } catch { /* never block the memory read */ }
       return json(await get(uid));
