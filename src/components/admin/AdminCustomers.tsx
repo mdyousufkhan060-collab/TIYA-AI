@@ -11,10 +11,11 @@ import { ShopReferralLines } from '../workspace/ShopReferral';
 import { AdminShopVerify } from '../workspace/ShopVerify';
 import { PREMIUM_CHANGED } from '../../lib/premiumSwitch';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ChevronDown, ChevronRight, Crown, Globe, Loader2, LogIn, Menu, Search, Sparkles, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronRight, Crown, Globe, Loader2, LogIn, Menu, MessageCircle, Search, Sparkles, Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { AskHost, askType, askYes, tell } from './AskDialog';
 import { STORE_PLANS, STORE_TOTALS, TRIAL_DAYS, type StorePlanId } from '../../utils/storePlans';
+import { ReachBody, StageFilter, stageOf, type StageKey } from './CustomerReach'; // 🔒 Dec 17 2026: contact + message + stage (own file)
 
 export const VOICE_RATE_TK = 8; // 🔒 owner OK Dec 4 2026 12:03: 1 voice minute = 8 Tk (Gemini 3.8 Live ≈ 3.7 Tk + long-talk, VAT, card, bKash, server)
 const TEXT_RATE_TK = 99 / 250; // from the Mini top-up (99 Tk = 250 texts, Dec 7 2026)
@@ -372,6 +373,7 @@ const CustomerCard: React.FC<{
               {credits && <span className="rounded-full bg-violet-600 px-2 py-0.5 text-[9.5px] font-extrabold text-white">CREDITS</span>}
               {web && <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[9.5px] font-extrabold text-white">WEBSITE</span>}
               {year && <span className="rounded-full bg-pink-600 px-2 py-0.5 text-[9.5px] font-extrabold text-white">BUSINESS</span>}
+              {!isAdmin && (() => { const st = stageOf(c); return <span className={`rounded-full px-2 py-0.5 text-[9.5px] font-extrabold ${st.cls}`}>{st.label}</span>; })()}
             </span>
           </span>
           {open ? <ChevronDown className="h-5 w-5 shrink-0 text-pink-600" /> : <ChevronRight className="h-5 w-5 shrink-0 text-pink-600" />}
@@ -469,6 +471,14 @@ const CustomerCard: React.FC<{
             {aiPaid && <Line k="AI ON/OFF" v={c.ai_paused ? 'Paused' : 'Working'} right={<Switch on={!c.ai_paused} busy={busy === c.id + 'credits'} onChange={(v) => void flip(c, 'credits', v)} testId="cust-credits" />} />}
             <GiveCredits c={c} plans={plans} onDone={reload} onPreview={setAiPrev} />
           </PlanBar>
+          {/* 4 · 🔒 Dec 17 2026 (owner OK, Customers-Message-mockup): CONTACT + MESSAGE (MIRA's text, sent only on SEND) */}
+          {!isAdmin && (
+            <PlanBar icon={<MessageCircle className="h-6 w-6" />} color="#e11d48" testId="cust-reach-bar"
+              title="CONTACT · MESSAGE" chip={stageOf(c).label} chipOn
+              info={`last seen ${day(c.last_seen_at)} · WhatsApp / Email / App`}>
+              <ReachBody c={c} />
+            </PlanBar>
+          )}
         </div>
       )}
     </div>
@@ -484,6 +494,7 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
   const [loading, setLoading] = useState(true);
   const [msg, setMsg] = useState('');
   const [admins, setAdmins] = useState<string[]>([]);
+  const [stage, setStage] = useState<StageKey | 'all'>('all');
   useEffect(() => { void supabase.rpc('admin_list_admins').then(({ data }) => setAdmins(((data as string[]) || []).map((e) => e.toLowerCase()))); }, []);
 
   const load = useCallback(async (query: string) => {
@@ -550,11 +561,12 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search: Gmail · name · phone · order no · support ID" data-testid="customers-search"
           className="h-12 w-full rounded-2xl border border-slate-300 bg-white pr-3 pl-9 text-[13px] text-slate-900 focus:border-blue-500 focus:outline-none" />
       </div>
+      <StageFilter rows={rows} value={stage} onChange={setStage} />
       {msg && <p className="rounded-lg bg-rose-50 p-2 text-[12px] text-rose-700">{msg}</p>}
       {loading && <p className="flex items-center gap-2 text-[12px] text-slate-500"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</p>}
       {!loading && !rows.length && <p className="text-[12.5px] text-slate-500">No customer found.</p>}
       {/* 🔒 Dec 2 2026 21:28 (owner): the admin Gmails always stay at the top, so the admin can give plans to himself too */}
-      {[...rows].sort((a, b) => Number(admins.includes(b.email.toLowerCase())) - Number(admins.includes(a.email.toLowerCase()))).map((c) => (
+      {[...rows].filter((r) => stage === 'all' || stageOf(r).key === stage).sort((a, b) => Number(admins.includes(b.email.toLowerCase())) - Number(admins.includes(a.email.toLowerCase()))).map((c) => (
         <CustomerCard
           key={c.id}
           c={c}

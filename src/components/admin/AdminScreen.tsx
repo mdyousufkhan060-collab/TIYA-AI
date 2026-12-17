@@ -706,40 +706,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
             {/* FORCE LOGOUT */}
             <ForceLogoutButton user={selectedUser} />
 
-            {/* SEND NOTIFICATION TO USER */}
-            <form
-              onSubmit={handleSendUserNotification}
-              className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#11151E]"
-            >
-              <p className="text-xs font-semibold tracking-wide text-slate-900 dark:text-slate-100">
-                SEND NOTIFICATION
-              </p>
-              <input
-                type="text"
-                value={userNotifTitle}
-                onChange={(e) => setUserNotifTitle(e.target.value)}
-                placeholder="Notification title"
-                className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 focus:border-teal-500 focus:outline-none dark:border-white/10 dark:bg-[#090B10] dark:text-white"
-              />
-              <textarea
-                rows={2}
-                value={userNotifBody}
-                onChange={(e) => setUserNotifBody(e.target.value)}
-                placeholder="Notification message"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-900 focus:border-teal-500 focus:outline-none dark:border-white/10 dark:bg-[#090B10] dark:text-white"
-              />
-              {userNotifMsg && (
-                <p className="text-xs text-teal-600 dark:text-teal-400">{userNotifMsg}</p>
-              )}
-              <button
-                type="submit"
-                disabled={sendingUserNotif}
-                className="flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100 text-xs font-semibold text-slate-800 hover:bg-slate-200 disabled:opacity-60 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-100 dark:hover:bg-white/10"
-              >
-                <Send className="h-3.5 w-3.5" />
-                <span>Send Notification</span>
-              </button>
-            </form>
+            {/* 🔒 Dec 17 2026 (owner): SEND NOTIFICATION moved to Admin › Customers › Gmail › CONTACT · MESSAGE (CustomerReach.tsx) — one place to message a person */}
           </div>
   ) : null;
 
