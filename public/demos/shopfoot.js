@@ -5,7 +5,7 @@
    Last line: © shop · "Made with ROSE · MY ROSE BD" (.made-rose: the admin's switch hides only this).
    🔒 Dec 9 2026 (owner, SEO): its href is the real https://www.myrosebd.com/ so every shop links to us for Google; a tap
    still opens the same ROSE info box as before (onclick). Nothing else changed.
-   Shop / help / policy links live in the customer's ACCOUNT page (shopacct.js). 🔒 Dec 16 2026 (owner OK): + "About · Contact" (aboutpage.js). Own file; store.html foot2() calls it. */
+   Shop / help / policy links live in the customer's ACCOUNT page (shopacct.js). 🔒 Dec 16 2026 (owner OK): + "About · Contact" (aboutpage.js). 🔒 Dec 17 2026 (owner OK): on phones the logo + name sit in the left corner. Own file; store.html foot2() calls it. */
 (function () {
   var css = document.createElement('style');
   css.textContent =
@@ -26,7 +26,7 @@
     '.look2 .sfz .so a,.look2 .sfz .so span,.look2 .sfz .so img{border-radius:50%!important}' +
     '@media(min-width:760px){.sfz{margin:0;padding:20px 28px 16px}}' +
     '@media(max-width:1100px) and (min-width:760px){.sfz .ct{flex-wrap:wrap;gap:4px 14px}}' +
-    '@media(max-width:759px){.sfz .row1{flex-direction:column;gap:12px;text-align:center}.sfz .ct{flex-direction:column;gap:4px;white-space:normal}.sfz .cp{justify-content:center;text-align:center;padding-right:0}}';
+    '@media(max-width:759px){.sfz .row1{flex-direction:column;gap:12px;text-align:center}.sfz .ct{flex-direction:column;gap:4px;white-space:normal}.sfz .cp{justify-content:center;text-align:center;padding-right:0}.sfz .row1 .bn{align-self:flex-start;margin-left:2px}}'; /* 🔒 Dec 17 2026 (owner OK on mockup): phone = logo + name in the left corner */
   document.head.appendChild(css);
 
   /** c = { S, esc, id } from store.html */

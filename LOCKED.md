@@ -1362,3 +1362,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 🔒 Dec 17 2026 — Free first answers in shop chat (rose-chat v45, _shared/freeAnswers.ts, rose_chat.auto). Note: docs/work-notes/2026-12-17-free-first-answers.md
 - 🔒 Dec 17 2026 — Agents INTENT layer (src/lib/agentBrains/intent.ts, wired in method.ts + iris.ts). Note: docs/work-notes/2026-12-17-agents-understand-intent.md
 - Dec 17 2026 — MY ROSE BD inbox designs picker (_shared/shopPicker.ts + fb-webhook wiring) — in repo, deploy with Meta permission. Note: docs/work-notes/2026-12-17-myrosebd-inbox-designs.md
+- Dec 17 2026 13:24 (owner OK on mockup Footer-logo-mockup): SHOP FOOTER on phones — logo + shop name in the LEFT corner (public/demos/shopfoot.js media query .sfz .row1 .bn align-self:flex-start); email, social logos, © and Made with ROSE stay centred; PC unchanged. All shops (demo + customer). shopfoot.js?v=5. LOCKED.
