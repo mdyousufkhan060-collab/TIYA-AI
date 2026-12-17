@@ -12,6 +12,7 @@
 // (free), then MY ROSE BD's server key.
 // deno-lint-ignore-file no-explicit-any
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { sendIrisReport } from "../_shared/irisSend.ts"; // 🔒 Dec 17 2026: report reaches the owner (notification + mail)
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-cron-key" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
@@ -223,5 +224,6 @@ DRAFT: ${JSON.stringify({ summary: out.summary, users: out.users, news: out.news
 
   const { data: row, error } = await db.from("iris_reports").insert({ slot, summary, site, news, ideas, users }).select("id").single();
   if (error) return json({ ok: false, message: error.message }, 500);
-  return json({ ok: true, id: row.id, site: site.length, news: news.length, ideas: ideas.length, users: users.length });
+  const sent = /^(morning|noon|night)$/.test(slot) ? await sendIrisReport(db, slot, summary, site, news, ideas, users).catch(() => null) : null;
+  return json({ ok: true, id: row.id, sent, site: site.length, news: news.length, ideas: ideas.length, users: users.length });
 });

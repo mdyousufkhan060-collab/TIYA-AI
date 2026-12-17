@@ -1370,3 +1370,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-17 18:40 · Local SEO district pages (/online-dokan + 12 cities, tools/seo/mkarea.py). Note: docs/work-notes/2026-12-17-local-seo-area-pages.md. LOCKED.
 - 2026-12-17 20:10 · Admin › Customers: stage filter + tag, CONTACT · MESSAGE bar (CustomerReach.tsx), Users-page SEND NOTIFICATION moved here; admin-only RPCs. Note: docs/work-notes/2026-12-17-customers-contact-message.md. LOCKED.
 - 2026-12-17 20:30 · New main-admin DASHBOARD (AdminDashboard.tsx + admin_dash), old AdminHome inside ব্যবসা card. Note: docs/work-notes/2026-12-17-new-admin-dashboard.md. LOCKED.
+- 2026-12-17: IRIS report delivery (notification + mail) — supabase/functions/_shared/irisSend.ts, iris-daily/index.ts (v7)
