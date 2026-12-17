@@ -10,6 +10,7 @@
  * Same bars and actions as buildMenuTree (PcMenu.tsx) — only the look changed. Own file.
  */
 import React, { useEffect, useState } from 'react';
+import { innerOpen, innerToggle } from '../../lib/menuOpen'; // 🔒 Dec 17 2026: inner bars open by themselves
 import { ChevronDown, ChevronRight, ChevronUp, LayoutDashboard, Monitor, Store } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import type { PcNode } from './PcMenu';
@@ -139,9 +140,9 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
       if (n.line) return <div key={n.key} className="rounded-2xl px-2 py-1.5" style={{ background: P.card, border: `1px solid ${P.line}` }}>{n.line}</div>;
       i += 1;
       const no = prefix ? `${bizUser ? prefix.replace(/^0/, '') : prefix}.${i}` : String(i).padStart(2, '0');
-      const open = path[depth] === n.key;
       const holds = Boolean(n.children?.length);
-      const tap = () => { if (holds) setPath(open ? path.slice(0, depth) : [...path.slice(0, depth), n.key]); else { setLast(n.key); n.onPick?.(); } };
+      const open = depth >= 1 ? innerOpen(path, n.key) : path[depth] === n.key; // 🔒 Dec 17 2026 (owner): no double tap
+      const tap = () => { if (holds) setPath(depth >= 1 ? innerToggle(path, n.key) : open ? path.slice(0, depth) : [...path.slice(0, depth), n.key]); else { setLast(n.key); n.onPick?.(); } };
       return (
         <React.Fragment key={n.key}>
           {bar(n, no, open && holds, tap, bizUser && lineC ? { c: lineC, last: n === real[real.length - 1] && !(open && holds) } : undefined)}

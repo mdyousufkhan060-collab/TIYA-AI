@@ -6,6 +6,7 @@
  *   SUPPORT · POLICY · PLAN. A bar that holds bars opens them right under it, the same size. Same bars and actions as
  *   buildMenuTree (PcMenu.tsx) — only the look changed. Own file.
  */
+import { innerOpen, innerToggle } from '../../lib/menuOpen';
 import React, { useEffect, useState } from 'react';
 import { ChevronDown, ChevronRight, ChevronUp, ExternalLink, Home, Star, Store } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -90,11 +91,13 @@ function Rows({ items, depth, activeKey, values, path, setPath }: { items: PcNod
     <>
       {items.map((n) => {
         if (n.line) return <div key={n.key} className="px-3 py-1.5" style={{ borderTop: '1px solid #1f2740' }}>{n.line}</div>;
-        const open = path[depth] === n.key;
         const holds = Boolean(n.children?.length || n.custom);
+        const inner = depth >= 1 && Boolean(n.children?.length) && !n.custom; // 🔒 Dec 17 2026 (owner): inner bars open by themselves
+        const open = inner ? innerOpen(path, n.key) : path[depth] === n.key;
         const no = String(items.filter((x) => !x.line).indexOf(n) + 1).padStart(2, '0');
         const tap = () => {
-          if (holds) setPath(open ? path.slice(0, depth) : [...path.slice(0, depth), n.key]);
+          if (inner) setPath(innerToggle(path, n.key));
+          else if (holds) setPath(open ? path.slice(0, depth) : [...path.slice(0, depth), n.key]);
           else n.onPick?.();
         };
         return (

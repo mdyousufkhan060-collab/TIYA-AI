@@ -7,6 +7,7 @@
  * down; one open at a time on each level. A bar shows "N BARS" when it holds bars. The open / chosen bar is marked
  * brightly. A bar's page opens on the right.
  */
+import { innerOpen, innerToggle } from '../../lib/menuOpen';
 import { openOutside } from '../../lib/openOutside';
 import { userMode } from '../../lib/userMode';
 import React, { useMemo, useState } from 'react';
@@ -64,10 +65,12 @@ export function MenuLevel({ items, depth, activeKey, path, setPath }: { items: P
       {items.map((n) => {
         if (n.line) return <React.Fragment key={n.key}>{n.line}</React.Fragment>;
         const i = items.filter((x) => !x.line).indexOf(n);
-        const open = path[depth] === n.key;
         const holds = Boolean(n.children?.length || n.custom);
+        const inner = depth >= 1 && Boolean(n.children?.length) && !n.custom; // 🔒 Dec 17 2026 (owner): inner bars open by themselves
+        const open = inner ? innerOpen(path, n.key) : path[depth] === n.key;
         const tap = () => {
-          if (holds) setPath(open ? path.slice(0, depth) : [...path.slice(0, depth), n.key]);
+          if (inner) setPath(innerToggle(path, n.key));
+          else if (holds) setPath(open ? path.slice(0, depth) : [...path.slice(0, depth), n.key]);
           else { setPath(path.slice(0, depth)); n.onPick?.(); }
         };
         return (
