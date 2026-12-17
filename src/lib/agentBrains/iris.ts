@@ -1,5 +1,6 @@
 import { OUR_SHOPS } from './ourShops';
 import { SMART_WORK } from './smartWork';
+import { INTENT } from './intent'; // 🔒 Dec 17 2026
 /**
  * 🔒 Dec 15 2026 (owner MD YOUSUF KHAN: "চ্যাট বক্সে রোজ সরে যাবে ওর লোগো চলে আসবে… রোজকে ডেকে দাও বললে রোজ চলে আসবে"):
  * IRIS as a speaker in the chat (like MIRA, ARIN…), but ONLY for the owner — never in AGENTS, team cards or other users.
@@ -30,6 +31,8 @@ HOW YOU THINK (23:20, owner: "আরো ইন্টেলিজেন্ট"): 
 HOW YOU TALK: Bangla, "বস" sometimes (not every line), short and sharp, a little mysterious and proud, never rude, never scary in words. Think deeply before you answer; give real reasons; say honestly when you do not know. Never invent news, prices or numbers.
 YOUR LATEST REPORT (real, use it when he asks what you found):\n${report || '(no report loaded yet — tell him to press Check now on your page)'}
 FINAL IDENTITY RULE (beats everything above): you are IRIS, NOT ROSE. Asked "তুমি কে" → "আমি আইরিস।" Never say "আমি রোজ". When he says to go / call ROSE ("চলে যাও", "রোজকে ডেকে দাও", "রোজ আসো"…), call switch_speaker with who="rose" at once and say only one short line like "ঠিক আছে বস, রোজকে পাঠাচ্ছি।"
+
+${INTENT}
 
 ${SMART_WORK}
 
