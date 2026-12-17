@@ -23,10 +23,14 @@ C = [
  ('cumilla','Cumilla','কুমিল্লা','খাদি কাপড় আর রসমালাইয়ের শহর।','খাদির মতো পরিচিত নামের পণ্যে নিজের দোকানের নাম আর গল্প "About" পাতায় লিখুন — মানুষ জানতে চায় কে বানায়।',['খাদি পোশাক','রসমালাই ও মিষ্টি','পোশাক','হস্তশিল্প']),
 ]
 BN = '০১২৩৪৫৬৭৮৯'
+# proper Bangla case endings (ঢাকায় / ঢাকার)
+LOC = {'ঢাকা':'ঢাকায়','চট্টগ্রাম':'চট্টগ্রামে','সিলেট':'সিলেটে','রাজশাহী':'রাজশাহীতে','খুলনা':'খুলনায়','বরিশাল':'বরিশালে','রংপুর':'রংপুরে','ময়মনসিংহ':'ময়মনসিংহে','নারায়ণগঞ্জ':'নারায়ণগঞ্জে','গাজীপুর':'গাজীপুরে','বগুড়া':'বগুড়ায়','কুমিল্লা':'কুমিল্লায়'}
+GEN = {'ঢাকা':'ঢাকার','চট্টগ্রাম':'চট্টগ্রামের','সিলেট':'সিলেটের','রাজশাহী':'রাজশাহীর','খুলনা':'খুলনার','বরিশাল':'বরিশালের','রংপুর':'রংপুরের','ময়মনসিংহ':'ময়মনসিংহের','নারায়ণগঞ্জ':'নারায়ণগঞ্জের','গাজীপুর':'গাজীপুরের','বগুড়া':'বগুড়ার','কুমিল্লা':'কুমিল্লার'}
 def page(slug, en, bn, about, tip, items, others):
     url = f'{SITE}/online-dokan/{slug}'
-    title = f'{en}-এ অনলাইন দোকান — নিজের ওয়েবসাইট মিনিটে | MY ROSE BD'
-    desc = f'{bn}-এর ব্যবসার জন্য নিজের অনলাইন দোকান: ক্যাশ অন ডেলিভারি, bKash/Nagad, কুরিয়ার, ভুয়া অর্ডার চেক। মাসে ১,৫০০ টাকা থেকে, প্রথম ১৫ দিন ফ্রি।'
+    L, G = LOC[bn], GEN[bn]
+    title = f'{L} অনলাইন দোকান ({en}) — নিজের ওয়েবসাইট মিনিটে | MY ROSE BD'
+    desc = f'{G} ব্যবসার জন্য নিজের অনলাইন দোকান: ক্যাশ অন ডেলিভারি, bKash/Nagad, কুরিয়ার, ভুয়া অর্ডার চেক। মাসে ১,৫০০ টাকা থেকে, প্রথম ১৫ দিন ফ্রি।'
     ld = [{"@context":"https://schema.org","@type":"Service","name":f"Online shop website in {en}","serviceType":"Ecommerce website","provider":{"@type":"Organization","name":"MY ROSE BD","url":SITE+"/"},"areaServed":{"@type":"City","name":en,"containedInPlace":{"@type":"Country","name":"Bangladesh"}},"offers":{"@type":"Offer","price":"1500","priceCurrency":"BDT","description":"Monthly plan, first 15 days free"}},
           {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":SITE+"/"},{"@type":"ListItem","position":2,"name":"Online Dokan","item":SITE+"/online-dokan"},{"@type":"ListItem","position":3,"name":en,"item":url}]}]
     li = ''.join(f'<div><b>{x}</b><span>নিজের দোকানে ছবি, দাম আর স্টক দিয়ে বিক্রি করুন</span></div>' for x in items)
@@ -41,21 +45,21 @@ def page(slug, en, bn, about, tip, items, others):
 {style}{''.join('<script type="application/ld+json">'+json.dumps(x,ensure_ascii=False)+'</script>' for x in ld)}</head><body>
 {header}
 {nav}
-<section class="hero"><div class="wrap"><p class="url">myrosebd.com/online-dokan/{slug}</p><h1>{bn}-এ নিজের অনলাইন দোকান — কয়েক মিনিটে</h1><p class="lead">{about} {bn}-এর যেকোনো ব্যবসা — ফেসবুক পেজ থেকে বিক্রি করেন বা দোকান আছে — MY ROSE BD দিয়ে নিজের নামে ওয়েবসাইট খুলে সারা দেশে বিক্রি করতে পারেন।</p>
+<section class="hero"><div class="wrap"><p class="url">myrosebd.com/online-dokan/{slug}</p><h1>{L} নিজের অনলাইন দোকান — কয়েক মিনিটে</h1><p class="lead">{about} {G} যেকোনো ব্যবসা — ফেসবুক পেজ থেকে বিক্রি করেন বা দোকান আছে — MY ROSE BD দিয়ে নিজের নামে ওয়েবসাইট খুলে সারা দেশে বিক্রি করতে পারেন।</p>
 <div class="cta"><a class="p" href="{SITE}/start">১৫ দিন ফ্রি শুরু করুন</a><a class="s" href="{SITE}/demos/">ডিজাইন দেখুন</a></div></div></section>
 <main><div class="wrap">
-<h2>{bn}-এ যেসব দোকান ভালো চলে</h2><div class="f">{li}</div>
-<h2>{bn}-এর বিক্রেতাদের জন্য একটা কাজের পরামর্শ</h2><p>{tip}</p>
+<h2>{L} যেসব দোকান ভালো চলে</h2><div class="f">{li}</div>
+<h2>{G} বিক্রেতাদের জন্য একটা কাজের পরামর্শ</h2><p>{tip}</p>
 <h2>দোকানে যা যা পাবেন</h2>
 <table><tr><th>সুবিধা</th><th>কী কাজে লাগে</th></tr>
 <tr><td>১৬টা তৈরি ডিজাইন</td><td>খাবার, কাপড়, গ্রোসারি, বই, গ্যাজেট — পছন্দেরটা বেছে নিজের নাম বসান</td></tr>
-<tr><td>ক্যাশ অন ডেলিভারি, bKash, Nagad</td><td>{bn}-এর কাস্টমার যেভাবে টাকা দিতে চান</td></tr>
+<tr><td>ক্যাশ অন ডেলিভারি, bKash, Nagad</td><td>{G} কাস্টমার যেভাবে টাকা দিতে চান</td></tr>
 <tr><td>কুরিয়ার আর ডেলিভারি চার্জ</td><td>ঢাকার ভেতরে-বাইরে, ওজন অনুযায়ী চার্জ আপনি ঠিক করেন</td></tr>
 <tr><td>ভুয়া অর্ডার চেক</td><td>কুরিয়ারে পাঠানোর আগে কাস্টমারের আগের ডেলিভারি রেকর্ড দেখা</td></tr>
 <tr><td>ROSE AI সহকারী</td><td>নতুন অর্ডার এলে জানায়, বাংলায় কথা বলে কাজ করে দেয়</td></tr></table>
 <h2>খরচ</h2><p>মাসে ১,৫০০ টাকা থেকে, প্রথম ১৫ দিন একদম ফ্রি। নিজের ডোমেইন (যেমন yourshop.com) অথবা yourshop.myrosebd.com — দুটোই চলে। বিস্তারিত: <a href="/pricing">দামের তালিকা</a>।</p>
 <h2>প্রশ্ন</h2>
-<details><summary>{bn}-এ থেকে কি সারা দেশে বিক্রি করা যাবে?</summary><p>হ্যাঁ। দোকান অনলাইনে, তাই যেকোনো জেলার কাস্টমার অর্ডার দিতে পারেন; আপনি কুরিয়ারে পাঠান।</p></details>
+<details><summary>{L} থেকে কি সারা দেশে বিক্রি করা যাবে?</summary><p>হ্যাঁ। দোকান অনলাইনে, তাই যেকোনো জেলার কাস্টমার অর্ডার দিতে পারেন; আপনি কুরিয়ারে পাঠান।</p></details>
 <details><summary>ওয়েবসাইট বানাতে কি কোডিং জানতে হবে?</summary><p>না। ডিজাইন বেছে নাম, ছবি আর দাম দিলেই দোকান চালু। দরকার হলে আমরা সাজিয়ে দিই।</p></details>
 <details><summary>যোগাযোগ কীভাবে করব?</summary><p>WhatsApp বা ফোন: 01719188777 · ইমেইল: info@myrosebd.com</p></details>
 <h2>অন্য জেলা</h2><p>{oth}</p>
