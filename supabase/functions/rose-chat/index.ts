@@ -4,6 +4,7 @@
 // BUSINESS PREMIUM Auto-pilot (LOCKED Nov 28 2026): discount asks follow the shop's DISCOUNT RULES (disc.ts).
 // Dec 8 2026 16:30 (owner): ROSE talks like a caring human salesperson (../_shared/salesTalk.ts) — asks gently why a
 // customer wants to buy later (size, colour, price…) and answers only with what is true in the shop data. LOCKED.
+import { freeAnswer, demoShop, type FreeShop } from '../_shared/freeAnswers.ts'; // 🔒 Dec 17 2026: free first answers (no AI)
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { loadAiSwitch, envIfOn } from '../_shared/aiSwitch.ts'; // 🔒 Dec 14 2026: SERVER AI switch OFF = our keys not used
 import { handleDiscount, type Prod } from './disc.ts';
@@ -24,8 +25,8 @@ const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: 
 const isBn = (t: string) => /[ঀ-৿]/.test(t);
 const clean = (t: unknown, n: number) => String(t ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, n);
 
-const DEMO_IDS = new Set('foodbazaar fashionhub sotadari shopshotoi homenest medicare printpack glowbeauty gadgetzone noorislamic boighor cakehouse tour food fashion grocery market furniture pharmacy packaging beauty electronics islamic books cake'.split(' '));
-type Src = { kind: 'store' | 'business' | 'demo'; id: string | null; name: string; ai: boolean; owner: string | null; info: string; welcome: string; contact: string; autopilot?: boolean; prods?: Prod[]; own?: { gem: string; groq: string } | null };
+const DEMO_IDS = new Set('foodbazaar fashionhub sotadari shopshotoi homenest medicare printpack glowbeauty gadgetzone noorislamic boighor cakehouse tour dapperclub bytebuild powertech food fashion grocery market furniture pharmacy packaging beauty electronics islamic books cake'.split(' '));
+type Src = { free?: FreeShop; kind: 'store' | 'business' | 'demo'; id: string | null; name: string; ai: boolean; owner: string | null; info: string; welcome: string; contact: string; autopilot?: boolean; prods?: Prod[]; own?: { gem: string; groq: string } | null };
 // 🔒 Dec 14 2026 21:10 (owner): why the shop owner's OWN key gave no answer this time: 'quota' (today's free limit used up) or 'bad'
 let ownFail: '' | 'quota' | 'bad' = '';
 
@@ -164,7 +165,15 @@ Deno.serve(async (req) => {
     // 🔒 Dec 14 2026 12:56 (owner): no AI for a website-only shop → its own AUTO REPLIES (store_auto_replies) answer instead
     let welcome = '';
     if (!ai) { const { data: w } = await db.rpc('store_auto_welcome', { p_store: s.id }); welcome = String(w || ''); }
-    src = { kind: 'store', id: s.id, name: s.name, ai, owner: s.owner_id, info, welcome, contact: s.whatsapp || s.phone || '', autopilot, own, prods: (prods || []).map((p: any) => ({ id: p.id, name: p.name, price: Number(p.price) || 0 })) };
+    const po = (s.policies || {}) as Record<string, unknown>;
+    const rd = po.return_days;
+    const retTxt = String(po.return || '').trim() || (rd != null && rd !== '' ? (Number(rd) > 0 ? `পণ্য হাতে পাওয়ার ${Number(rd)} দিনের মধ্যে ফেরত বা বদল করা যায়।` : 'এই দোকানে ফেরত নেওয়া হয় না — নেওয়ার আগে রাইডারের সামনে দেখে নিন।') : '');
+    const pn = (s.pay_numbers || {}) as Record<string, string>;
+    const free: FreeShop = { name: s.name, address: s.address || s.city || '', contact: s.whatsapp || s.phone || '', inside: s.delivery_inside, outside: s.delivery_outside,
+      cod: Array.isArray(s.pay_methods) ? s.pay_methods.includes('cod') : true,
+      pay: (['bkash', 'nagad', 'rocket'] as const).filter((k) => pn[k] && (!Array.isArray(s.pay_methods) || s.pay_methods.includes(k))).map((k) => `${k === 'bkash' ? 'bKash' : k === 'nagad' ? 'Nagad' : 'Rocket'} ${pn[k]}`),
+      returnText: retTxt, prods: (prods || []).map((p: any) => ({ name: p.name, price: Number(p.price) || 0, stock: p.stock })) };
+    src = { free, kind: 'store', id: s.id, name: s.name, ai, owner: s.owner_id, info, welcome, contact: s.whatsapp || s.phone || '', autopilot, own, prods: (prods || []).map((p: any) => ({ id: p.id, name: p.name, price: Number(p.price) || 0 })) };
   } else if (key) {
     const { data: b } = await db.from('businesses').select('*').eq('chat_key', key).maybeSingle();
     if (!b) return json({ error: 'Chat not found' }, 404);
@@ -184,12 +193,13 @@ Deno.serve(async (req) => {
       'Products:', ...(prods || []).map((p: any) => `- ${p.name} · ${p.price ?? ''} Tk · ${Number(p.stock) > 0 ? 'in stock' : 'ask'}${p.description ? ' · ' + String(p.description).slice(0, 120) : ''}`),
       'FAQ:', ...(faqs || []).map((f: any) => `Q: ${f.question} A: ${f.answer}`),
     ].filter(Boolean).join('\n');
-    src = { kind: 'business', id: b.id, name: b.name, ai: ai?.auto_reply !== false, owner: b.owner_id, info, welcome: ai?.welcome_message || '', contact: b.whatsapp || b.phone || '' };
+    src = { free: { name: b.name, address: [b.address, b.city].filter(Boolean).join(', '), contact: b.whatsapp || b.phone || '', deliveryText: b.delivery_info || '', payText: b.payment_methods || '', returnText: b.return_policy || '', prods: (prods || []).map((p: any) => ({ name: p.name, price: Number(p.price) || 0, stock: p.stock })) }, kind: 'business', id: b.id, name: b.name, ai: ai?.auto_reply !== false, owner: b.owner_id, info, welcome: ai?.welcome_message || '', contact: b.whatsapp || b.phone || '' };
   } else if (demo) {
     // 🔒 Dec 14 2026: only our own demo designs (public/demos/stores.js), so nobody uses the demo as a free AI
     if (!DEMO_IDS.has(demo)) return json({ error: 'No chat' }, 400);
     const name = clean(body.name, 60) || 'Demo shop';
     src = { kind: 'demo', id: null, name, ai: true, owner: null, info: clean(body.info, 4000), welcome: '', contact: '' };
+    src.free = demoShop(name, src.info);
   }
   if (!src) return json({ error: 'No chat' }, 400);
 
@@ -220,6 +230,13 @@ Deno.serve(async (req) => {
   if (src.kind === 'store') row.store_id = src.id; else if (src.kind === 'business') row.business_id = src.id; else row.demo = demo;
   const { data: last } = await where(db.from('rose_chat').select('created_at').eq('visitor', visitor)).order('created_at', { ascending: false }).limit(1);
   await db.from('rose_chat').insert(row);
+  const fresh = !last?.length || Date.now() - new Date(last[0].created_at).getTime() > 30 * 60 * 1000; // 🔒 Dec 17 2026: free answers
+  // the same free answer never twice in one chat (owner's no-repeat rule) → the second time MIRA / the shop answers
+  const said = async (t: string | null) => {
+    if (!t) return null;
+    const { data: prev } = await where(db.from('rose_chat').select('body').eq('visitor', visitor).eq('auto', true)).eq('body', t).limit(1);
+    return prev?.length ? null : t;
+  };
 
   if (src.owner && (!last?.length || Date.now() - new Date(last[0].created_at).getTime() > 30 * 60 * 1000)) {
     await db.from('notifications').insert({ user_id: src.owner, title: `New chat · ${src.name}`, body: text.slice(0, 140) });
@@ -230,11 +247,32 @@ Deno.serve(async (req) => {
     if (src.kind === 'store' && src.id) {
       const { data: a } = await db.rpc('store_auto_answer', { p_store: src.id, p_text: text });
       if (a) {
-        const { data: saved } = await db.from('rose_chat').insert({ visitor, sender: 'owner', body: String(a).slice(0, 1000), store_id: src.id }).select('id,sender,body,created_at').single();
+        const { data: saved } = await db.from('rose_chat').insert({ visitor, sender: 'owner', auto: true, body: String(a).slice(0, 1000), store_id: src.id }).select('id,sender,body,created_at').single();
         return json({ ok: true, ai: false, auto: true, reply: saved });
       }
     }
+    const fa0 = await said(src.free ? freeAnswer(text, src.free, fresh) : null); // 🔒 Dec 17 2026: common questions answered free from the shop's data
+    if (fa0 && src.kind !== 'demo') {
+      const { data: saved } = await db.from('rose_chat').insert({ visitor, sender: 'owner', auto: true, body: fa0, ...(src.kind === 'store' ? { store_id: src.id } : { business_id: src.id }) }).select('id,sender,body,created_at').single();
+      return json({ ok: true, ai: false, auto: true, reply: saved });
+    }
     return json({ ok: true, ai: false });
+  }
+
+  // 🔒 Dec 17 2026 (owner: "টোকেন খরচ না হয়"): the shop's own auto replies, then FREE FIRST ANSWERS — no AI call for these
+  if (src.kind === 'store' && src.id) {
+    const { data: a } = await db.rpc('store_auto_answer', { p_store: src.id, p_text: text });
+    if (a) {
+      const { data: saved } = await db.from('rose_chat').insert({ visitor, sender: 'owner', auto: true, body: String(a).slice(0, 1000), store_id: src.id }).select('id,sender,body,created_at').single();
+      return json({ ok: true, ai: true, auto: true, reply: saved });
+    }
+  }
+  const fa = await said(src.free ? freeAnswer(text, src.free, fresh) : null);
+  if (fa) {
+    const row2: Record<string, unknown> = { visitor, sender: 'owner', auto: true, body: fa };
+    if (src.kind === 'store') row2.store_id = src.id; else if (src.kind === 'business') row2.business_id = src.id; else row2.demo = demo;
+    const { data: saved } = await db.from('rose_chat').insert(row2).select('id,sender,body,created_at').single();
+    return json({ ok: true, ai: true, auto: true, reply: saved });
   }
 
   const { data: hist } = await where(db.from('rose_chat').select('sender,body').eq('visitor', visitor)).order('created_at', { ascending: false }).limit(12);
