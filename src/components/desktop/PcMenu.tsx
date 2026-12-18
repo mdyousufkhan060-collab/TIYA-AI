@@ -282,7 +282,7 @@ export const PcMenu: React.FC<{
   onLeaveAdmin?: () => void;
 }> = ({ open, onToggle, isAdmin, showBusiness, activeKey, onPc, onSettings, onWorkspace, onWebsite, adminBars, shopOwner = false, syncLine, adminMode = false, onLeaveAdmin }) => {
   const mode = userMode(); // 🔒 Dec 12 2026: Personal / Student daily bars
-  const [panelLight] = usePanelLight();
+  const [panelLight, flipLight] = usePanelLight();
   const lightNav = panelLight; // Dec 18 2026: one ☀ / 🌙 for the menu, ROSE's pages and the admin
   const tree = useMemo<PcNode[]>(() => buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite, shopOwner, syncLine }), [isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite, shopOwner, syncLine, mode]);
 
@@ -309,7 +309,11 @@ export const PcMenu: React.FC<{
           <button type="button" onClick={onLeaveAdmin} data-testid="pc-admin-back" className="flex w-full items-center gap-2 rounded-[12px] border border-amber-400/40 bg-amber-500/10 px-3 py-2.5 text-left text-[13px] font-extrabold text-amber-200 hover:bg-amber-500/20">
             ← BACK TO ROSE
           </button>
-          <p className="px-1 text-[11px] font-extrabold tracking-[0.14em] text-amber-300">👑 ADMIN</p>
+          {/* Dec 18 2026 (owner: "মেইন এডমিনেও… চাপ দিয়ে কালো সাদা"): the one ☀ / 🌙 switch, right in the admin menu */}
+          <div className="flex items-center justify-between px-1">
+            <p className="text-[11px] font-extrabold tracking-[0.14em] text-amber-300">👑 ADMIN</p>
+            <button type="button" onClick={flipLight} data-testid="pc-admin-theme" aria-label="Light or dark" className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold ${panelLight ? 'bg-slate-900 text-white' : 'bg-white text-slate-900'}`}>{panelLight ? '🌙 DARK' : '☀️ LIGHT'}</button>
+          </div>
           <div className="adm-nav">{adminBars}</div>
         </div>
       ) : open ? (

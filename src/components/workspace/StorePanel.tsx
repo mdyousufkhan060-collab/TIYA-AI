@@ -274,8 +274,20 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
   const [roles, setRoles] = useState<Record<string, string>>({});
   // WEBSITE ADMIN look: light by default, the ☀️/🌙 button switches (kept on this device)
   // Dec 3 2026 4:43 PM (owner): navy (dark) by default; ☀️ turns it white
-  const [light, setLight] = useState(() => { try { return localStorage.getItem('rose_admin_theme') === 'light'; } catch { return false; } });
-  const flipTheme = () => setLight((v) => { try { localStorage.setItem('rose_admin_theme', v ? 'dark' : 'light'); } catch { /* ignore */ } return !v; });
+  // 🔒 Dec 18 2026 (owner: "সিস্টেম সব জায়গায় সেম… মেইন এডমিন, রোজের এডমিন, বিজনেস"): ONE ☀ / 🌙 — the shop admin, ROSE's menu,
+  // ROSE's pages and the main admin share it on this device (rose_panel_light + event); the old key stays in step
+  const [light, setLight] = useState(() => { try { const p = localStorage.getItem('rose_panel_light'); return p != null ? p === '1' : localStorage.getItem('rose_admin_theme') === 'light'; } catch { return false; } });
+  useEffect(() => {
+    const on = () => { try { setLight(localStorage.getItem('rose_panel_light') === '1'); } catch { /* ignore */ } };
+    window.addEventListener('rose-panel-theme', on);
+    return () => window.removeEventListener('rose-panel-theme', on);
+  }, []);
+  const flipTheme = () => {
+    const next = !light;
+    try { localStorage.setItem('rose_admin_theme', next ? 'light' : 'dark'); localStorage.setItem('rose_panel_light', next ? '1' : '0'); } catch { /* ignore */ }
+    setLight(next);
+    window.dispatchEvent(new Event('rose-panel-theme'));
+  };
   const [userName, setUserName] = useState('');
   const [addSignal, setAddSignal] = useState(0);
   useEffect(() => {

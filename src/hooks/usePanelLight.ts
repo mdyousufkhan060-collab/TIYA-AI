@@ -23,7 +23,9 @@ export function usePanelLight(): [boolean, () => void] {
   }, []);
   const flip = () => {
     try {
-      localStorage.setItem(KEY, read() ? '0' : '1');
+      const next = !read();
+      localStorage.setItem(KEY, next ? '1' : '0');
+      localStorage.setItem('rose_admin_theme', next ? 'light' : 'dark'); // Dec 18 2026: the shop admin follows too
     } catch {
       /* ignore */
     }
