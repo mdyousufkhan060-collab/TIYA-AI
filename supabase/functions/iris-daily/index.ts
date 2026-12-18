@@ -13,7 +13,8 @@
 // deno-lint-ignore-file no-explicit-any
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { sendIrisReport } from "../_shared/irisSend.ts"; // 🔒 Dec 17 2026: report reaches the owner (notification + mail)
-import { irisWatch } from "../_shared/irisWatch.ts"; // 🔒 Dec 17 2026: real headlines (Google News) for bKash, courier, Meta, AI
+import { irisWatch } from "../_shared/irisWatch.ts";
+import { irisTeamFacts } from "../_shared/irisTeam.ts"; // 🔒 Dec 18 2026: IRIS checks the 5 agents' work // 🔒 Dec 17 2026: real headlines (Google News) for bKash, courier, Meta, AI
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-cron-key" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
@@ -126,6 +127,7 @@ Deno.serve(async (req) => {
   }
 
   const watch = await irisWatch().catch(() => [] as string[]);
+  const teamFacts = await irisTeamFacts(db).catch(() => [] as string[]);
   const today = new Date().toISOString().slice(0, 10);
   const facts = site.map((s) => `- [${s.level}] ${s.text}`).join("\n");
   const ask = `You are IRIS, the hidden research and checking agent of MY ROSE BD (Bangladesh). Owner: MD YOUSUF KHAN. Today is ${today}.
@@ -138,6 +140,10 @@ ${facts}
 
 WHAT PEOPLE MET WHILE USING ROSE (last 3 days, anonymous; their own 👎 votes and reports, plus failed AI calls):
 ${peopleFacts.length ? peopleFacts.join("\n") : "(nothing reported)"}
+
+THE TEAM'S OWN WORK (last 3 days, real; owner Dec 18 2026: "ওরা ঠিকমতন কাজ করে কিনা, কোন জায়গায় ভুল করতেছে, সংশোধন লাগবে কিনা"):
+${teamFacts.length ? teamFacts.join("\n") : "(no team work recorded)"}
+Check it like a strict but fair supervisor: a failed or stuck task, a customer left without a reply, a reply in the wrong language, a wrong or invented price, a robotic or repeated line, a promise the shop can't keep, a weak self-check. For each real mistake you find (max 5), add an item to "team" — which agent, what went wrong (with the real example in short), and your PROPOSAL to fix it. You never change anything yourself; the boss decides.
 
 WHAT YOU REMEMBER (learn from it: suggest more of what he says yes to, less of what he postpones):
 ${memory}
@@ -163,7 +169,7 @@ Never invent. If unsure, leave it out. Max 8 news items. If nothing is new in th
 Group the people's problems into max 5 clear USER PROBLEMS (what went wrong, how many times, how to fix, whose lane). Then give max 5 IDEAS to make MY ROSE BD better (from the site check and the news). kind "small" = a text/setting/image change IRIS can prepare for a preview; kind "big" = needs the developers.
 
 Answer ONLY this JSON (no markdown):
-{"summary":"2-3 short sentences in simple Bangla for the owner, start with 'বস,' (mention the biggest user problem if any)","users":[{"problem":"simple Bangla: what people struggled with","count":1,"fix":"simple Bangla: how to fix it","lane":"ROSE|MIRA|ARIN|ZAYAN|NAIRA"}],"news":[{"title":"short English","bn":"one simple Bangla line why it matters","lane":"ROSE|MIRA|ARIN|ZAYAN|NAIRA","free":true,"link":"source url"}],"ideas":[{"text":"simple Bangla","lane":"ROSE|MIRA|ARIN|ZAYAN|NAIRA|IRIS","kind":"small|big"}]}`;
+{"summary":"2-3 short sentences in simple Bangla for the owner, start with 'বস,' (mention the biggest user problem if any, and any team mistake)","team":[{"agent":"ROSE|MIRA|ARIN|ZAYAN|NAIRA","wrong":"simple Bangla: what went wrong, with the short real example","fix":"simple Bangla: your proposal to fix it","size":"small|big"}],"users":[{"problem":"simple Bangla: what people struggled with","count":1,"fix":"simple Bangla: how to fix it","lane":"ROSE|MIRA|ARIN|ZAYAN|NAIRA"}],"news":[{"title":"short English","bn":"one simple Bangla line why it matters","lane":"ROSE|MIRA|ARIN|ZAYAN|NAIRA","free":true,"link":"source url"}],"ideas":[{"text":"simple Bangla","lane":"ROSE|MIRA|ARIN|ZAYAN|NAIRA|IRIS","kind":"small|big"}]}`;
 
   let out: any = null;
   let lastErr = "no key";
@@ -237,6 +243,9 @@ DRAFT: ${JSON.stringify({ summary: out.summary, users: out.users, news: out.news
     problem: String(u?.problem || "").slice(0, 240), count: Math.max(1, Number(u?.count) || 1), fix: String(u?.fix || "").slice(0, 240),
     lane: lanes.includes(u?.lane) ? u.lane : "ROSE",
   })).filter((u: any) => u.problem);
+  // 🔒 Dec 18 2026: IRIS's findings about the team become proposals the boss answers YES / LATER (nothing changes by itself)
+  const team = (Array.isArray(out?.team) ? out.team : []).slice(0, 5).filter((t: any) => t?.wrong && t?.fix && lanes.includes(t?.agent) && t.agent !== "IRIS");
+  for (const t of team) ideas.push({ id: `t${ideas.length + 1}`, text: `🔍 ${t.agent}-এর ভুল: ${String(t.wrong).slice(0, 150)} → প্রস্তাব: ${String(t.fix).slice(0, 150)}`, lane: t.agent, kind: t.size === "small" ? "small" : "big", status: "new" });
   const summary = String(out?.summary || (out ? "" : `বস, আজ সাইট চেক হয়েছে, কিন্তু বাইরের খোঁজ নিতে পারিনি (${lastErr})।`)).slice(0, 600);
 
   const { data: row, error } = await db.from("iris_reports").insert({ slot, summary, site, news, ideas, users }).select("id").single();
