@@ -18,6 +18,7 @@ import { STORE_PLANS, STORE_TOTALS, TRIAL_DAYS, type StorePlanId } from '../../u
 import { ReachBody, StageFilter, stageOf, type StageKey } from './CustomerReach';
 import { CustomerPageTop, GmailPic, shopHost } from './CustomerPageTop'; // 🔒 Dec 18 2026 (owner OK, Customers-page-mockup-v2): one Gmail = its own page
 import { useBackHandler } from '../../lib/backStack';
+import { ChannelMini, ConnectionsBody, channelsOn, useCustomerChannels } from './CustomerConnections'; // 🔒 Dec 18 2026 (owner OK, Admin-connections-mockup)
 import { CustomerSummary, MadeWithRose, PaymentsBody, useCustomerMoney } from './CustomerMoney'; // 🔒 Dec 18 2026 (owner OK, PC-admin-customer-mockup) // 🔒 Dec 17 2026: contact + message + stage (own file)
 
 export const VOICE_RATE_TK = 8; // 🔒 owner OK Dec 4 2026 12:03: 1 voice minute = 8 Tk (Gemini 3.8 Live ≈ 3.7 Tk + long-talk, VAT, card, bKash, server)
@@ -339,6 +340,7 @@ const CustomerCard: React.FC<{
   const showWeb = c.mode === 'business' || c.biz_access === true || c.stores.length > 0 || Boolean(c.website);
   const [bizNote, setBizNote] = useState(false);
   const money = useCustomerMoney(c.id, c.email, open);
+  const chans = useCustomerChannels(c.id, open && showWeb);
   const setMode = async (m: string) => {
     if (m === c.mode) return;
     if (!await askYes(`${c.email}: change ROSE to ${m.toUpperCase()}?`)) return;
@@ -396,6 +398,7 @@ const CustomerCard: React.FC<{
               {c.mode !== 'business' && c.biz_access === true && <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[9.5px] font-extrabold text-white">BUSINESS ACCESS</span>}
               <span className={`rounded-full px-2 py-0.5 text-[9.5px] font-extrabold text-white ${rosePrem ? 'bg-pink-600' : 'bg-slate-500'}`}>{rosePrem ? 'ROSE PREMIUM' : 'ROSE FREE'}</span>
               {web && <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[9.5px] font-extrabold text-white">WEBSITE</span>}
+              {showWeb && <ChannelMini userId={c.id} />}
               {!isAdmin && (() => { const st = stageOf(c); return <span className={`rounded-full px-2 py-0.5 text-[9.5px] font-extrabold ${st.cls}`}>{st.label}</span>; })()}
             </span>
           </span>
@@ -505,6 +508,14 @@ const CustomerCard: React.FC<{
             info={money ? (money.n ? `${money.n} payments` : 'no money yet') : 'loading…'}>
             <PaymentsBody money={money} />
           </PlanBar>
+          {/* 🔒 Dec 18 2026 (owner OK, Admin-connections-mockup): where this business gets its messages (read only) */}
+          {showWeb && (
+            <PlanBar n={++n} icon={<span className="text-[20px]">🔗</span>} color="#7c3aed" testId="cust-conn-bar" defaultOpen={wide}
+              title="CONNECTIONS" chip={chans ? `${channelsOn(chans)}/7` : '…'} chipOn={Boolean(chans && channelsOn(chans))}
+              info={chans ? (chans.noreply ? `${chans.noreply} not answered yet` : 'WhatsApp · Facebook · Website · Email') : 'loading…'}>
+              <ConnectionsBody d={chans} userId={c.id} />
+            </PlanBar>
+          )}
         </div>
       )}
     </div>
