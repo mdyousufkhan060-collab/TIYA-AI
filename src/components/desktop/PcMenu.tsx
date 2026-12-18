@@ -283,7 +283,7 @@ export const PcMenu: React.FC<{
 }> = ({ open, onToggle, isAdmin, showBusiness, activeKey, onPc, onSettings, onWorkspace, onWebsite, adminBars, shopOwner = false, syncLine, adminMode = false, onLeaveAdmin }) => {
   const mode = userMode(); // 🔒 Dec 12 2026: Personal / Student daily bars
   const [panelLight] = usePanelLight();
-  const lightNav = adminMode && isAdmin && panelLight;
+  const lightNav = panelLight; // Dec 18 2026: one ☀ / 🌙 for the menu, ROSE's pages and the admin
   const tree = useMemo<PcNode[]>(() => buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite, shopOwner, syncLine }), [isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite, shopOwner, syncLine, mode]);
 
   // Dec 2 2026 11:25 (owner): every bar starts CLOSED (after a refresh, after a reply, when you come back); a bar opens

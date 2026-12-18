@@ -67,10 +67,12 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
   /** 🔒 Dec 15 2026 (owner OK): phone Settings already has ☀ in its header — no second ☀ here; follow the header's light */
   noSun?: boolean;
 }) {
-  const [ownLight, setLight] = useState(() => { try { return localStorage.getItem(THEME_KEY) === '1'; } catch { return false; } });
-  const [panelLight] = usePanelLight();
-  const light = noSun ? panelLight : ownLight;
-  const flip = () => setLight((v) => { try { localStorage.setItem(THEME_KEY, v ? '0' : '1'); } catch { /* ignore */ } return !v; });
+  // 🔒 Dec 18 2026 (owner: "কালোর ভিতর সাদা কেন… কালোর ভিতর কালো, সাদার ভিতর সাদা"): ONE ☀ / 🌙 for everything — the menu,
+  // ROSE's pages and the admin follow the same switch (was: the menu had its own, so a white page sat in a dark menu)
+  const [panelLight, flipPanel] = usePanelLight();
+  const light = panelLight;
+  const flip = flipPanel;
+  void noSun; void THEME_KEY;
   const [path, setPathRaw] = useState<string[]>(() => { try { return JSON.parse(sessionStorage.getItem('rose_nav_path') || '[]'); } catch { return []; } });
   const setPath = (p: string[]) => { setPathRaw(p); try { sessionStorage.setItem('rose_nav_path', JSON.stringify(p)); } catch { /* ignore */ } };
   const shop = useMyShop(shopOwner);
@@ -181,7 +183,7 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
       // 🔒 Dec 10 2026 (owner): HOME on top, then the CHATS bar, then ROSE's main bar
       ...(homeBar ? [homeBar] : []),
       ...(chatBar ? [chatBar] : []),
-      { key: 'grp:rose', title: 'ROSE', icon: <img src="/agents/rose.png?v=4" alt="" className="h-8 w-8 rounded-[10px] object-cover" />, color: '#e0447c', children: rose.filter((n) => n !== homeBar && n !== chatBar) },
+      { key: 'grp:rose', title: 'ROSE', icon: <img src="/agents/rose.png?v=4" alt="" className="h-8 w-8 rounded-[10px] object-cover" />, color: '#e0447c', children: rose.filter((n) => n !== homeBar && n !== chatBar).flatMap((n) => (n.key === 'grpd:settings' ? n.children || [] : [n])) }, // Dec 18 2026 (owner): 03 ROSE already says "all ROSE settings" — no extra SETTINGS bar inside, its bars stand straight under 03
       ...(pcList.length ? [{ key: 'grp:pc', title: 'PC', icon: <Monitor size={18} color="#fff" />, color: '#a855f7', children: pcList } as PcNode] : []),
       ...(business ? [business] : []),
       ...folders,
