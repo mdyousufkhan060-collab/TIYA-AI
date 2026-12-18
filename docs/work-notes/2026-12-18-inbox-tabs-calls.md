@@ -10,3 +10,10 @@ Owner OK on Inbox-tabs-calls-mockup ("আমাদেরটা এভাবে �
 - Same everywhere: shop admin INBOX, ROSE › MY ROSE SHOP › INBOX, main admin INBOX › MY ROSE BD.
 - Security: nothing new on the server; orders are read with the signed-in owner's own RLS.
 Undo: git revert this commit.
+
+## Fixes after the live admin check (Dec 18 2026 16:55)
+- PC: the six tabs are one wide row over the whole INBOX (InboxTabBar `pc`), list column 380px; CALLS uses list + right side together.
+- Numbers written "+880 1712-345678" (how WhatsApp shows unsaved numbers) are now found (phoneOf / phoneIn join digits first).
+- Old app status lines and login codes saved before Dec 14 (from Facebook / WhatsApp Business senders) are hidden (InboxPro JUNK) and
+  the server now skips every message whose sender is Facebook / Meta / WhatsApp itself (migration inbox_add_many_skip_system).
+- A number-only name shows "WhatsApp customer" with ☎.

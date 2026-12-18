@@ -39,11 +39,14 @@ const CH: Record<string, { t: string; c: string; g: string }> = {
 const chOf = (k: string) => CH[k] || CH.website;
 const BUY = /(দাম|কত\s*টাকা|কত\?|price|prize|অর্ডার|order|নিব|নেব|নিতে চাই|available|আছে\s*\?|স্টক|stock|ডেলিভারি|delivery|কিনতে|buy|সাইজ|size|কালার|color|colour)/i;
 const UPSET = /(আসেনি|পাইনি|পাই নাই|খারাপ|নষ্ট|ফেরত|রিফান্ড|refund|ঠকা|বাজে|problem|সমস্যা|দেরি|late|ফালতু|ভুয়া|fake|কমপ্লেইন|complain|ভাঙ্গা|ভাঙা|broken|wrong|ভুল)/i;
+const SYS_WHO = /^(facebook|meta|meta business suite|whatsapp|whatsapp business|your product is approved)$/i;
+const CODE = /(\botp\b|one[- ]?time (pass|code)|verification code|security code|login code|reset code|password|confirmation code|ওটিপি|পাসওয়ার্ড|ভেরিফিকেশন কোড)/i;
+const JUNK = (m: ProMsg) => (m.channel === 'whatsapp' || m.channel === 'messenger') && (SYS_WHO.test((m.customer_name || '').trim()) || CODE.test(m.body || ''));
 const PIC = /(https?:\/\/\S+\.(?:jpe?g|png|webp|gif)(?:\?\S*)?)/i;
 const isPhoto = (b: string) => /📷|\[(photo|image|ছবি)\]|^ছবি$/i.test(b || '') || PIC.test(b || '');
 const picIn = (b: string) => ((b || '').match(PIC) || [null])[0];
 const nameOf = (m: ProMsg) => (m.customer_name || 'Customer').split(' · ')[0].replace(/(?:\+?88)?0?1[3-9]\d{8}/g, '').replace(/[\s,;:-]+$/, '').trim() || 'Customer';
-const phoneIn = (t: string) => ((t || '').replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d))).match(/(?:\+?88)?01[3-9]\d{8}/) || [''])[0].replace(/^\+?88/, '');
+const phoneIn = (t: string) => ((t || '').replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d))).replace(/(\d)[\s\u00a0-]+(?=\d)/g, '$1').match(/(?:\+?88)?01[3-9]\d{8}/) || [''])[0].replace(/^\+?88/, '');
 const emailIn = (t: string) => ((t || '').match(/[\w.+-]+@[\w-]+\.[\w.-]+/) || [''])[0];
 const bn = (n: number | string) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
 const tk = (n: number) => '৳' + Math.round(n).toLocaleString('en-IN');
@@ -116,6 +119,7 @@ export const InboxPro: React.FC<{
     for (const m of msgs) {
       // Dec 18 2026 (owner): from comments (Page / YouTube) only the ones asking to buy come in
       if ((m.channel === 'facebook_comment' || m.channel === 'youtube') && !BUY.test(m.body || '')) continue;
+      if (JUNK(m)) continue; // Dec 18 2026 (admin check): app status lines and login codes saved before Dec 14 are not customers
       const key = m.channel === 'website' ? `web:${m.storeId}:${m.visitor}` : `${m.channel}:${m.customer_name || m.id}`;
       let c = map.get(key);
       if (!c) { c = { key, ch: m.channel, name: nameOf(m), last: m, msgs: [], fresh: 0, buyer: false, upset: false, photo: null, pic: m.customer_pic || null }; map.set(key, c); }
@@ -131,10 +135,10 @@ export const InboxPro: React.FC<{
   }, [msgs]);
   const today = new Date().toDateString();
   const stats = {
-    fresh: msgs.filter((m) => m.status === 'new').length,
+    fresh: msgs.filter((m) => m.status === 'new' && !JUNK(m)).length,
     waiting: convs.filter((c) => c.fresh > 0 && Date.now() - new Date(c.last.created_at).getTime() > 10 * 60000).length,
     buyers: convs.filter((c) => c.buyer).length,
-    today: msgs.filter((m) => new Date(m.created_at).toDateString() === today).length,
+    today: msgs.filter((m) => !JUNK(m) && new Date(m.created_at).toDateString() === today).length,
   };
   const count = (x: K) => convs.filter((c) => fit(c, x)).length;
   function fit(c: Conv, x: K) {
@@ -235,13 +239,14 @@ export const InboxPro: React.FC<{
     return (
       <div ref={box} className="space-y-2" data-testid="inbox-pro" style={{ color: T.tx }}>
         {head}{top}
-        <div className="grid items-start gap-3" style={{ gridTemplateColumns: wide ? '210px 340px minmax(0,1fr)' : '300px minmax(0,1fr)' }}>
+        <InboxTabBar pc tab={tab} setTab={setTab} count={countTab} light={light} line={T.line} mut={T.mut} card={T.card} />
+        <div className="grid items-start gap-3" style={{ gridTemplateColumns: wide ? '210px 380px minmax(0,1fr)' : '320px minmax(0,1fr)' }}>
           {wide && nav}
-          <div className="min-w-0 rounded-2xl pt-4" style={{ background: light ? '#eef1f7' : 'rgba(255,255,255,.02)' }}>
-            {search}<div className="mt-1">{tabBar}</div>{!wide && tab !== 'calls' && chips}
+          <div className="min-w-0 rounded-2xl pt-4" style={{ gridColumn: tab === 'calls' ? 'span 2' : undefined, background: light ? '#eef1f7' : 'rgba(255,255,255,.02)' }}>
+            {search}{!wide && tab !== 'calls' && chips}
             <div className="mt-2 max-h-[calc(100dvh-260px)] overflow-y-auto">{body}</div>
           </div>
-          <div className="min-w-0">{customer || <div className="grid h-72 place-items-center rounded-3xl text-center font-['Hind_Siliguri'] text-[14px]" style={{ border: `2px dashed ${T.line}`, color: T.mut }}>বাঁ দিক থেকে একটা মেসেজ বেছে নিন — সেই কাস্টমারের সব কিছু এখানে আসবে</div>}</div>
+          {tab !== 'calls' && <div className="min-w-0">{customer || <div className="grid h-72 place-items-center rounded-3xl text-center font-['Hind_Siliguri'] text-[14px]" style={{ border: `2px dashed ${T.line}`, color: T.mut }}>বাঁ দিক থেকে একটা মেসেজ বেছে নিন — সেই কাস্টমারের সব কিছু এখানে আসবে</div>}</div>}
         </div>
         {bottom}
       </div>

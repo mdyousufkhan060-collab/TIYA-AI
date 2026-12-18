@@ -18,7 +18,8 @@ type ConvLike = { ch: string; name: string; fresh: number; upset: boolean; msgs:
 
 const ORDER = /(অর্ডার|order|কনফার্ম|confirm|ঠিকানা|address|পাঠিয়ে দিন|পাঠান|ক্যাশ অন|cash on|cod\b|ডেলিভারি চার্জ)/i;
 const toEn = (s: string) => String(s || '').replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d)));
-export const phoneOf = (t: string) => (toEn(t).match(/(?:\+?88)?01[3-9]\d{8}/) || [''])[0].replace(/^\+?88/, '');
+// Dec 18 2026 (admin check): WhatsApp shows an unsaved number as "+880 1712-345678" — join the digits first
+export const phoneOf = (t: string) => (toEn(t).replace(/(\d)[\s\u00a0-]+(?=\d)/g, '$1').match(/(?:\+?88)?01[3-9]\d{8}/) || [''])[0].replace(/^\+?88/, '');
 const bn = (n: number | string) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
 const nice = (p: string) => (p.length === 11 ? `${p.slice(0, 5)}-${p.slice(5)}` : p);
 
@@ -35,8 +36,24 @@ const TABS: Array<[InboxTab, string, string]> = [
   ['comments', '💭', 'COMMENTS'], ['calls', '📞', 'CALLS'], ['upset', '😟', 'UPSET'],
 ];
 
-export const InboxTabBar: React.FC<{ tab: InboxTab; setTab: (t: InboxTab) => void; count: (t: InboxTab) => number; light: boolean; line: string; mut: string }> = ({ tab, setTab, count, light, line, mut }) => {
+export const InboxTabBar: React.FC<{ tab: InboxTab; setTab: (t: InboxTab) => void; count: (t: InboxTab) => number; light: boolean; line: string; mut: string; pc?: boolean; card?: string }> = ({ tab, setTab, count, light, line, mut, pc, card }) => {
   const on = light ? '#ea580c' : '#fb923c';
+  // Dec 18 2026 (owner: "কম্পিউটারে কম্পিউটারের সেট"): on a computer one wide row of tabs over the whole INBOX, icon and name side by side
+  if (pc) return (
+    <div className="flex gap-1.5 rounded-2xl p-1.5" style={{ background: card, border: `1px solid ${line}` }} data-testid="inbox-tabs">
+      {TABS.map(([t, i, label]) => {
+        const n = t === 'messages' || t === 'calls' ? 0 : count(t);
+        const sel = tab === t;
+        return (
+          <button key={t} type="button" onClick={() => setTab(t)} data-testid={`inbox-tab-${t}`} className="flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-[12.5px] font-extrabold transition-colors"
+            style={sel ? { background: 'linear-gradient(135deg,#f97316,#ea580c)', color: '#fff', boxShadow: '0 6px 16px -6px #ea580c' } : { color: mut }}>
+            <span className="text-[16px] leading-none">{i}</span>{label}
+            {n > 0 && <b className="rounded-full px-1.5 text-[10px] leading-[16px]" style={{ background: sel ? 'rgba(255,255,255,.3)' : '#ef4444', color: '#fff' }}>{n > 99 ? '99+' : n}</b>}
+          </button>
+        );
+      })}
+    </div>
+  );
   return (
     <div className="flex overflow-x-auto px-1" style={{ borderBottom: `1px solid ${line}`, scrollbarWidth: 'none' }} data-testid="inbox-tabs">
       {TABS.map(([t, i, label]) => {
@@ -101,11 +118,11 @@ export const CallsList: React.FC<{ convs: ConvLike[]; storeIds: string[]; q: str
       {list.slice(0, 200).map((p) => (
         <div key={p.phone} className="flex items-center gap-2.5 rounded-[18px] p-2.5" style={{ background: T.card, border: `1px solid ${T.line}` }}>
           <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full text-[13px] font-extrabold text-white" style={{ background: 'linear-gradient(135deg,#f97316,#ea580c)' }}>
-            {(p.name || '?').trim().slice(0, 2).toUpperCase()}
+            {/\p{L}/u.test(p.name || '') ? p.name.trim().slice(0, 2).toUpperCase() : '☎'}
             {p.from === 'whatsapp' && <span className="absolute -right-1 -bottom-1"><BrandLogo k="whatsapp" size={17} ring={T.card} style={{ background: '#fff' }} /></span>}
           </span>
           <span className="min-w-0 flex-1">
-            <b className="block truncate text-[12.8px]" style={{ color: strong }}>{p.name}</b>
+            <b className="block truncate text-[12.8px]" style={{ color: strong }}>{/\p{L}/u.test(p.name || '') ? p.name : 'WhatsApp customer'}</b>
             <span className="block text-[12px] font-bold" style={{ color: strong }}>{nice(p.phone)}</span>
             <span className="block truncate font-['Hind_Siliguri'] text-[10.5px]" style={{ color: T.mut }}>{src(p)}</span>
           </span>
