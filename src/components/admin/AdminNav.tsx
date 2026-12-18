@@ -96,7 +96,7 @@ export const AdminNav: React.FC<{
         <b className="block truncate text-[15px] font-bold leading-tight">{title}</b>
         {sub && <small className="mt-0.5 block truncate text-[11px]" style={{ color: P.sub }}>{sub}</small>}
       </span>
-      {on && <span className="shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-bold text-white" style={{ background: c }}>● Open</span>}
+      {/* Dec 18 2026 (owner: "ওপেন দরকার নেই… পুরো লেখাটা দেখা যায় না"): no "● Open" chip — the glow + thick colour edge show the open bar, the full name fits */}
       {right}
     </button>
   );

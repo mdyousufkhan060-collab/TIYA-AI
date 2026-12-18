@@ -126,7 +126,7 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
           <b className="block truncate text-[14px] font-bold leading-tight">{niceTitle(n.title)}</b>
           {n.noteNode ? <small className="mt-0.5 block truncate text-[10.5px]" style={{ color: P.sub }}>{n.noteNode}</small> : sub && <small className="mt-0.5 block truncate text-[10.5px]" style={{ color: P.sub }}>{sub}</small>}
         </span>
-        {on && <span className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold text-white" style={{ background: n.color }}>● Open</span>}
+        {/* Dec 18 2026 (owner): no "● Open" chip — the glow shows the open bar and the full name fits */}
         {hasKids ? (open ? <ChevronUp size={16} style={{ color: P.sub }} /> : <ChevronDown size={16} style={{ color: P.sub }} />) : <ChevronRight size={15} style={{ color: P.sub }} />}
       </button>
     );
