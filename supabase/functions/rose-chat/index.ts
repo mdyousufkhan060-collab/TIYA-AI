@@ -14,6 +14,7 @@ import { NO_REPEAT, noRepeat } from '../_shared/noRepeat.ts'; // Dec 8 2026 (own
 import { laterReminderLine } from '../_shared/laterBuyer.ts'; // 🔒 Dec 9 2026 (owner OK): ORDERS › LATER (noting is done by later-note)
 import { wrongMoney } from '../_shared/priceGuard.ts'; // 🔒 Dec 13 2026: price check before sending
 import { GUARD_LINE, STRICT_LINE, looksLikeInjection, replyProblem, safeLine } from '../_shared/promptGuard.ts'; // 🔒 Dec 15 2026: prompt-injection / secret-leak guards
+import { moodLine, chatAlerts } from '../_shared/moodAlert.ts'; // 🔒 Dec 18 2026: upset customer + waiting customer → owner
 import { ownerStyleLine } from '../_shared/ownerStyle.ts'; // 🔒 Dec 14 2026: MIRA learns the owner's own way of replying
 
 const CORS = {
@@ -296,6 +297,7 @@ Deno.serve(async (req) => {
     MANAGER,
     LATER,
     STYLE,
+    moodLine(text),
     src.kind === 'demo' ? 'This is a DEMO shop on myrosebd.com showing how ROSE works; answer like a real shop would.' : '',
     '--- SHOP INFORMATION ---',
     src.info.slice(0, 12000),
@@ -327,5 +329,6 @@ Deno.serve(async (req) => {
   const out: Record<string, unknown> = { visitor, sender: 'rose', body: reply };
   if (src.kind === 'store') out.store_id = src.id; else if (src.kind === 'business') out.business_id = src.id; else out.demo = demo;
   const { data: saved } = await db.from('rose_chat').insert(out).select('id,sender,body,created_at').single();
+  if (src.kind === 'store') await chatAlerts(db, src.owner, src.name, visitor, text, reply);
   return json({ ok: true, ai: true, reply: saved });
 });

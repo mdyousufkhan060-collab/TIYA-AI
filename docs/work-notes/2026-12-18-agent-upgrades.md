@@ -33,3 +33,12 @@ Owner OK on mockup Agent-Upgrades-mockup + "অটোমেটিক ভাস�
   No phone → "returning customer" hint if they chatted before. Undo: remove the `customerMemory` line in mira-draft.
 - iris-upgrade v3: daily proposals now look for missing human habits (feeling/need first, remember, plan, self-check,
   ask when unsure, learn from mistakes).
+
+## Dec 18 12:45 — owner OK on 3 + 5 (shop live chat, rose-chat v47, _shared/moodAlert.ts)
+- 3 UPSET CUSTOMER: angry/complaint words → MIRA says sorry first (moodLine), owner gets ONE "জরুরি" notification per customer per 6 h.
+- 5 PROMISE: MIRA's reply says the shop will let them know → owner gets ONE "উত্তরের অপেক্ষায়" notification per customer per 6 h.
+- Flood guard: max 10 chat alerts an hour per owner. Demo shops never alert. notifications.link = chat:upset|wait:<visitor>.
+- Test: demo fashionhub "আমার পার্সেল এখনো পাইনি, খুব বিরক্ত লাগছে" → reply starts with a sincere sorry.
+- NOT done on purpose: customer memory by phone in the PUBLIC live chat — anyone could type another person's number
+  and see their orders. Safe way later: link an order to the device that placed it. (MIRA DRAFT for the owner keeps it.)
+- 4 (learn the owner's way of replying) already exists since Dec 14: _shared/ownerStyle.ts. 2 waits for Meta verification.
