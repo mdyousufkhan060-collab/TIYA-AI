@@ -15,6 +15,7 @@ import { supabase } from '../../lib/supabase';
 import { startFbConnect, onFbDone } from '../../lib/fbConnect';
 import { BrandLogo } from '../brand/BrandLogo'; // 🔒 Dec 18 2026 (owner OK): the companies' own logos
 import { photoUrl } from '../../lib/photoUrl';
+import { sayMetaWait } from '../../lib/metaWaitVoice'; // 🔒 Dec 18 2026: ROSE tells why it isn't on yet
 
 type St = { pages: Array<{ name: string; picture: string | null; page_id: string; at: string }>; last: Record<string, string>; shops: number; business: boolean };
 type K = 'whatsapp' | 'facebook' | 'messenger' | 'instagram' | 'youtube' | 'website' | 'email';
@@ -127,8 +128,8 @@ export const ConnectChannels: React.FC<{ mail: string; onClose: () => void }> = 
     if (k === 'facebook') return page ? [['DISCONNECT', () => void disconnectFb(), '']] : [[busy === 'fb' ? '◌ খুলছে…' : fbWait ? '◌ Facebook-এ অনুমতি দিন…' : 'CONNECT ＋', () => void connectFb(), '#1877f2']];
     if (k === 'whatsapp') return [[on(k) ? 'TEST ✓' : 'CONNECT ＋', () => void waPhone(), on(k) ? '' : '#25d366']];
     if (k === 'email') return mail ? [['COPY ADDRESS', () => void copyMail(), on(k) ? '' : '#f59e0b']] : [];
-    if (k === 'instagram' && !on(k)) return [['কীভাবে ›', () => setOpen(open === k ? '' : k), '']];
-    if (k === 'messenger' && !on(k)) return [['কীভাবে চলে ›', () => setOpen(open === k ? '' : k), '']];
+    if (k === 'instagram' && !on(k)) return [['কীভাবে ›', () => { setOpen(open === k ? '' : k); void sayMetaWait(k); }, '']];
+    if (k === 'messenger' && !on(k)) return [['কীভাবে চলে ›', () => { setOpen(open === k ? '' : k); void sayMetaWait(k); }, '']];
     if (k === 'youtube') return [['কীভাবে চলবে ›', () => setOpen(open === k ? '' : k), '']];
     return [];
   };
@@ -161,7 +162,7 @@ export const ConnectChannels: React.FC<{ mail: string; onClose: () => void }> = 
     const acts = action(k);
     return (
       <div key={k} className="overflow-hidden rounded-[22px]" style={{ background: T.card, border: `1px solid ${T.line}`, boxShadow: light ? '0 6px 18px rgba(15,23,42,.05)' : undefined }} data-testid={`connect-${k}`}>
-        <button type="button" onClick={() => setOpen(open === k ? '' : k)} className="flex w-full items-center gap-3 px-3 pt-3 pb-2.5 text-left">
+        <button type="button" onClick={() => { setOpen(open === k ? '' : k); if ((k === 'messenger' || k === 'instagram') && !on(k)) void sayMetaWait(k); }} className="flex w-full items-center gap-3 px-3 pt-3 pb-2.5 text-left">
           {k === 'website' || k === 'email'
             ? <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-[21px] font-black text-white" style={{ background: LOOK[k].bg, boxShadow: `0 8px 16px -6px ${LOOK[k].sh}` }}>{LOOK[k].g}</span>
             : <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl" style={{ background: light ? '#fff' : '#151b27', border: `1px solid ${T.line}`, boxShadow: '0 8px 18px -8px rgba(15,23,42,.35)' }}><BrandLogo k={k} size={34} /></span>}
