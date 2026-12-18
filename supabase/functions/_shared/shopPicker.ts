@@ -51,11 +51,14 @@ const picUrl = (k: string) => { const v = PIC[k] || PIC.shopshotoi; return /^htt
 const bnN = (n: number) => String(n).replace(/\d/g, (x) => "০১২৩৪৫৬৭৮৯"[+x]);
 export const OUR_ALL = { img: picUrl("shopshotoi"), count: bnN(D.length), url: ALL_DESIGNS_URL };
 
-/** the matching designs as card data (null = business not recognised) */
+/** the matching designs as card data (null = business not recognised).
+ * 🔒 Dec 18 2026 (owner: "যে কয়টা দেখানো যাবে ওই কয়টা যেন আসে … চাইলে অন্য দোকান দেখতে পারে"): the matching ones
+ * first, then the other designs, 9 in all (Messenger and WhatsApp show at most 10 cards; the 10th is "all designs"). */
 export function designList(text: string) {
   const hits = pickDesigns(text);
   if (!hits.length) return null;
-  return hits.map((d) => ({ key: d.key, name: d.name, what: d.bn, url: designUrl(d.key), img: picUrl(d.key), start: `https://www.myrosebd.com/start?d=${d.key}` }));
+  const all = [...hits, ...D.filter((d) => !hits.includes(d))].slice(0, 9);
+  return all.map((d) => ({ key: d.key, name: d.name, what: d.bn, url: designUrl(d.key), img: picUrl(d.key), start: `https://www.myrosebd.com/start?d=${d.key}` }));
 }
 
 /** Messenger: intro line + swipe cards (picture, name, "ডিজাইন দেখুন", "এটা চাই") + an "all designs" card */
