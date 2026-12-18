@@ -32,10 +32,12 @@ const ago = (d?: string | null) => {
 export function stageOf(c: ReachCust): { key: StageKey; label: string; cls: string; days: number } {
   const w = c.website;
   const trial = Boolean(w && /trial/i.test(String(w.plan)));
-  if ((w && !trial && live(w.ends_at)) || live(c.paid_until) || (c.yearly && c.yearly.status !== 'off' && live(c.yearly.ends_at)))
+  // 🔒 Dec 18 2026 (owner): ROSE Business free month (yearly status 'trial') is a TRIAL, never PAID
+  const yTrial = Boolean(c.yearly && c.yearly.status === 'trial' && live(c.yearly.ends_at));
+  if ((w && !trial && live(w.ends_at)) || live(c.paid_until) || (c.yearly && c.yearly.status !== 'off' && c.yearly.status !== 'trial' && live(c.yearly.ends_at)))
     return { key: 'paid', label: 'PAID', cls: 'bg-emerald-600 text-white', days: 0 };
-  if (w && trial && live(w.ends_at)) {
-    const d = daysLeft(w.ends_at);
+  if ((w && trial && live(w.ends_at)) || yTrial) {
+    const d = daysLeft(w && trial && live(w.ends_at) ? w.ends_at : c.yearly?.ends_at);
     return d <= 3 ? { key: 'ending', label: `TRIAL ENDING · ${d}D`, cls: 'bg-orange-500 text-white', days: d } : { key: 'trial', label: `TRIAL · ${d}D`, cls: 'bg-amber-200 text-amber-900', days: d };
   }
   if (w && !live(w.ends_at)) return { key: 'left', label: 'LEFT', cls: 'bg-rose-600 text-white', days: 0 };

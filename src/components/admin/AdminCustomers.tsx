@@ -336,7 +336,10 @@ const CustomerCard: React.FC<{
   const [aiPrev, setAiPrev] = useState<CreditPrev>(null);
   // 🔒 Dec 18 2026 (owner): ROSE PREMIUM when they took ROSE (tokens / server key / ROSE Business year), else ROSE FREE;
   // the WEBSITE · SHOP bar shows only for BUSINESS (or Business access / a shop / a website plan) — PERSONAL shows none
-  const rosePrem = aiPaid || year;
+  // 🔒 Dec 18 2026 (owner): ROSE free month = ROSE TRIAL, website free days = WEBSITE TRIAL — shown apart from paid
+  const yTrial = year && c.yearly?.status === 'trial';
+  const webTrial = Boolean(c.website && /trial/i.test(c.website.plan) && live(c.website.ends_at));
+  const rosePrem = aiPaid || (year && !yTrial);
   const showWeb = c.mode === 'business' || c.biz_access === true || c.stores.length > 0 || Boolean(c.website);
   const [bizNote, setBizNote] = useState(false);
   const money = useCustomerMoney(c.id, c.email, open);
@@ -396,10 +399,10 @@ const CustomerCard: React.FC<{
               {isAdmin && <span className="rounded-full bg-slate-900 px-2 py-0.5 text-[9.5px] font-extrabold text-white">ADMIN</span>}
               <span className={`rounded-full px-2 py-0.5 text-[9.5px] font-extrabold text-white ${c.mode === 'business' ? 'bg-amber-600' : c.mode === 'student' ? 'bg-indigo-600' : c.mode === 'personal' ? 'bg-teal-600' : 'bg-slate-400'}`}>{(c.mode || 'NOT CHOSEN').toUpperCase()}</span>
               {c.mode !== 'business' && c.biz_access === true && <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[9.5px] font-extrabold text-white">BUSINESS ACCESS</span>}
-              <span className={`rounded-full px-2 py-0.5 text-[9.5px] font-extrabold text-white ${rosePrem ? 'bg-pink-600' : 'bg-slate-500'}`}>{rosePrem ? 'ROSE PREMIUM' : 'ROSE FREE'}</span>
-              {web && <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[9.5px] font-extrabold text-white">WEBSITE</span>}
+              <span className={`rounded-full px-2 py-0.5 text-[9.5px] font-extrabold ${rosePrem ? 'bg-pink-600 text-white' : yTrial ? 'bg-amber-200 text-amber-900' : 'bg-slate-500 text-white'}`}>{rosePrem ? 'ROSE PREMIUM' : yTrial ? `ROSE TRIAL · ${daysLeft(c.yearly?.ends_at)}D` : 'ROSE FREE'}</span>
+              {web && <span className={`rounded-full px-2 py-0.5 text-[9.5px] font-extrabold ${webTrial ? 'bg-amber-200 text-amber-900' : 'bg-blue-600 text-white'}`}>{webTrial ? `WEBSITE TRIAL · ${daysLeft(c.website?.ends_at)}D` : 'WEBSITE'}</span>}
               {showWeb && <ChannelMini userId={c.id} />}
-              {!isAdmin && (() => { const st = stageOf(c); return <span className={`rounded-full px-2 py-0.5 text-[9.5px] font-extrabold ${st.cls}`}>{st.label}</span>; })()}
+              {!isAdmin && (() => { const st = stageOf(c); if (st.key === 'trial' || st.key === 'ending' || (st.key === 'paid' && (rosePrem || web))) return null; return <span className={`rounded-full px-2 py-0.5 text-[9.5px] font-extrabold ${st.cls}`}>{st.label}</span>; })()}
             </span>
           </span>
           <ChevronRight className="h-5 w-5 shrink-0 text-pink-600" />
@@ -412,8 +415,8 @@ const CustomerCard: React.FC<{
       <CustomerPageTop c={c} place={place} onBack={onToggle} onOpenRose={() => onOpenRose(c.email)} menu={menuEl} wide={wide}
         mode={c.mode} modeBusy={modeBusy} onMode={(m) => void setMode(m)} showModes
         summary={<CustomerSummary money={money} tiles={[
-          { k: 'ROSE', color: '#db2777', v: `${(c.mode || 'not chosen').toUpperCase()} · ${rosePrem ? 'PREMIUM' : 'FREE'}`,
-            sub: year ? (c.yearly?.source === 'lifetime' ? `ROSE Business ১ বছর ফ্রি (লাইফটাইম গিফট) · ${bnNum(daysLeft(c.yearly?.ends_at))} দিন বাকি` : `ROSE Business · ${bnNum(daysLeft(c.yearly?.ends_at))} দিন বাকি`) : rosePrem ? 'টোকেন / সার্ভার কী নেওয়া' : 'ফ্রি চালান' },
+          { k: 'ROSE', color: '#db2777', v: `${(c.mode || 'not chosen').toUpperCase()} · ${rosePrem ? 'PREMIUM' : yTrial ? 'FREE TRIAL' : 'FREE'}`,
+            sub: yTrial ? `ROSE Business ফ্রি মাস · ${bnNum(daysLeft(c.yearly?.ends_at))} দিন বাকি` : year ? (c.yearly?.source === 'lifetime' ? `ROSE Business ১ বছর ফ্রি (লাইফটাইম গিফট) · ${bnNum(daysLeft(c.yearly?.ends_at))} দিন বাকি` : `ROSE Business · ${bnNum(daysLeft(c.yearly?.ends_at))} দিন বাকি`) : rosePrem ? 'টোকেন / সার্ভার কী নেওয়া' : 'ফ্রি চালান' },
           { k: 'SHOP', color: '#2563eb', v: c.stores.length ? `${(c.stores[0].name || 'SHOP').toUpperCase()} · ${c.website ? (isLifetime(c.website.ends_at) ? 'LIFETIME' : !live(c.website.ends_at) ? 'ENDED' : /trial/i.test(c.website.plan) ? 'FREE TRIAL' : `${c.website.months} MONTHS`) : 'NO PLAN'}` : 'NO SHOP',
             sub: c.stores.length ? `দোকান নিয়েছেন · ${c.stores.some((x) => !x.suspended && x.published) ? 'চালু আছে' : 'বন্ধ'}` : c.website ? 'প্ল্যান আছে, দোকান এখনো বানাননি' : 'দোকান নেননি' },
           { k: 'AI', color: '#7c3aed', v: aiPaid ? 'PREMIUM' : 'FREE KEY', sub: aiPaid ? `${tkn(c.tokens ?? 0)} টোকেন বাকি` : 'নিজের ফ্রি Gemini কী দিয়ে চালান' },
@@ -426,7 +429,7 @@ const CustomerCard: React.FC<{
           {/* 1 · ROSE APP: which mode they use, ROSE BUSINESS yearly plan, login */}
           <PlanBar n={++n} icon={<Crown className="h-6 w-6" />} color="#db2777" testId="cust-rose-bar" defaultOpen={wide}
             title={`ROSE · ${(c.mode || 'not chosen').toUpperCase()}`}
-            chip={!yearTaken && !rosePrem ? 'ROSE FREE' : yearTaken ? (c.yearly?.status === 'off' ? 'OFF' : live(c.yearly?.ends_at) ? `${c.yearly?.source === 'lifetime' ? 'FREE 1 YEAR · LIFETIME' : 'PREMIUM'} · ${daysLeft(c.yearly?.ends_at)}D LEFT` : 'ENDED') : 'FREE PLAN'} chipOn={year}
+            chip={!yearTaken && !rosePrem ? 'ROSE FREE' : yearTaken ? (c.yearly?.status === 'off' ? 'OFF' : live(c.yearly?.ends_at) ? `${c.yearly?.status === 'trial' ? 'FREE TRIAL' : c.yearly?.source === 'lifetime' ? 'FREE 1 YEAR · LIFETIME' : 'PREMIUM'} · ${daysLeft(c.yearly?.ends_at)}D LEFT` : 'ENDED') : 'FREE PLAN'} chipOn={year}
             info={`${c.blocked ? 'LOGIN BLOCKED · ' : ''}last seen ${day(c.last_seen_at)}`}>
             {/* 🔒 Dec 18 2026: MODE buttons moved to the top of the Gmail's page (CustomerPageTop.tsx) */}
             {c.mode !== 'business' && (
@@ -434,7 +437,7 @@ const CustomerCard: React.FC<{
                 right={<Switch on={c.biz_access === true} busy={busy === c.id + 'biz'} onChange={(v) => void flipBiz(c, v)} testId="cust-biz-access" />} />
             )}
             <Line k="ACCOUNT LOGIN" v={c.blocked ? 'Blocked' : 'Can sign in'} right={<Switch on={!c.blocked} busy={busy === c.id + 'login'} onChange={(v) => void flip(c, 'login', v)} testId="cust-login" />} />
-            <Line k="ROSE BUSINESS" v={yearTaken ? `${c.yearly?.status === 'off' ? 'OFF' : live(c.yearly?.ends_at) ? (c.yearly?.source === 'lifetime' ? 'Free 1 year (lifetime website gift)' : 'Premium · 1 year') : 'Ended'} · ends ${day(c.yearly?.ends_at)}` : 'FREE PLAN (not taken)'}
+            <Line k="ROSE BUSINESS" v={yearTaken ? `${c.yearly?.status === 'off' ? 'OFF' : live(c.yearly?.ends_at) ? (c.yearly?.status === 'trial' ? 'Free trial (1 month)' : c.yearly?.source === 'lifetime' ? 'Free 1 year (lifetime website gift)' : 'Premium · 1 year') : 'Ended'} · ends ${day(c.yearly?.ends_at)}` : 'FREE PLAN (not taken)'}
               right={yearTaken && live(c.yearly?.ends_at) ? <Switch on={c.yearly?.status !== 'off'} busy={busy === c.id + 'yearly'} onChange={(v) => void flip(c, 'yearly', v)} testId="cust-yearly" /> : undefined} />
             <div className="flex gap-2 pt-1">
               <button type="button" onClick={() => void giveYear(c)} className="h-10 flex-1 rounded-xl bg-pink-600 text-[11.5px] font-extrabold text-white">GIVE 1 YEAR</button>
