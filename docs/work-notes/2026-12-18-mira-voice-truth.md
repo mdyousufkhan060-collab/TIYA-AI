@@ -16,3 +16,8 @@ Also the phone-notification copy of the same message made a second line.
   and says it in her own words with MIRA_BRAIN, via `think()` from `src/lib/pcAgent.ts` (user's own Gemini key → Groq → pool).
 - If no AI is reachable she says only the bare facts (place: name — text), nothing invented.
 - She waits 12 s (was 8 s) so the auto reply can go first.
+
+## Update 20:45 — MIRA speaks only when the owner is needed (owner)
+- `useInboxVoice.ts` now listens to INSERT and UPDATE and speaks only for incoming messages with `needs_human = true`
+  (a discount the team can't give, the customer asks for him, a complaint, anything the team could not settle).
+  Each message once (`told` set), 3 s after. Auto-answered messages are silent. WEBSITE CHAT voice removed (ROSE answers it).

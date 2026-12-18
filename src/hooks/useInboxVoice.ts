@@ -30,7 +30,7 @@ export function useInboxVoice({ userId, voiceName, apiKey, busy }: Opts) {
     let ch: ReturnType<typeof supabase.channel> | null = null;
     const pending: Array<{ c: string; who: string; what: string; id?: string; at?: string }> = [];
     const chans: Array<ReturnType<typeof supabase.channel>> = [];
-    const webSaid = new Map<string, number>();
+    const told = new Set<string>(); // each message that needs him is said once
     let timer = 0;
     // 🔒 Dec 18 2026 (owner: "বান্ধা কোনো লাইন থাকবে না"): no fixed sentence. Gather what really happened to each message
     // (who, where, what they wrote, was a reply already sent and what it said, or does the owner have to answer) and MIRA
@@ -65,7 +65,7 @@ export function useInboxVoice({ userId, voiceName, apiKey, busy }: Opts) {
       for (let i = 0; i < 40 && optsRef.current.busy(); i++) await new Promise((r) => setTimeout(r, 3000));
       const lines = await Promise.all(list.slice(0, 4).map(facts));
       const sys = `You are MIRA, the team member who handles customer messages for the owner's business.\n${MIRA_BRAIN}\n` +
-        'Now tell the owner OUT LOUD about the new messages below, in your own natural spoken Bangla, like a person in the office would. ' +
+        'These messages NEED the owner (the team could not settle them alone). Tell him OUT LOUD about them, in your own natural spoken Bangla, like a person in the office would. ' +
         'Only the facts given: where it came from, who, the gist of what they want, and what happened — if result is answered, say it was already answered (and the gist of the reply); ' +
         'if owner_must_answer, say he needs to answer and why it matters; if unknown, say it is waiting in INBOX. Never claim anything not in the facts. ' +
         `No greetings every time, no lists, no English except names; 1-2 short sentences${list.length > 1 ? ' in total' : ''}. Plain text only.`;
@@ -84,29 +84,18 @@ export function useInboxVoice({ userId, voiceName, apiKey, busy }: Opts) {
       if ((rule as { alert_voice?: boolean } | null)?.alert_voice === false) return;
       ch = supabase
         .channel(`inbox-voice-${userId}`)
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'business_messages', filter: `business_id=eq.${bid}` }, (p) => {
-          const m = p.new as { id?: string; created_at?: string; channel?: string; direction?: string; customer_name?: string; body?: string };
-          if (m.direction !== 'in' || !m.channel || !NAME[m.channel]) return;
+        // 🔒 Dec 18 2026 (owner: "প্রত্যেকটা মেসেজে আমাকে বলবে কেন … যখন ওরা পারবে না … তখন আমাকে বলবে"): the team handles
+        // messages on its own; MIRA speaks ONLY when a message needs the owner (needs_human: a discount they can't give,
+        // the customer asks for him, a complaint …) — at once if it arrives so, or when the team marks it later.
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'business_messages', filter: `business_id=eq.${bid}` }, (p) => {
+          const m = p.new as { id?: string; created_at?: string; channel?: string; direction?: string; customer_name?: string; body?: string; needs_human?: boolean };
+          if (!m || m.direction !== 'in' || !m.channel || !NAME[m.channel] || !m.needs_human || !m.id || told.has(m.id)) return;
+          told.add(m.id);
           pending.push({ c: m.channel, who: String(m.customer_name || 'একজন গ্রাহক').split(' · ')[0].slice(0, 40), what: short(String(m.body || '')), id: m.id, at: m.created_at });
-          if (!timer) timer = window.setTimeout(() => void say(), 12000); // time for the auto reply to go first
+          if (!timer) timer = window.setTimeout(() => void say(), 3000);
         })
         .subscribe();
-      // 🔒 Dec 14 2026: the shop's WEBSITE CHAT too (a customer writes on the shop's site)
-      const { data: st } = await supabase.from('stores').select('id').eq('owner_id', userId).limit(3);
-      for (const s of ((st as Array<{ id: string }>) || [])) {
-        if (gone) break;
-        chans.push(supabase.channel(`inbox-voice-web-${s.id}`)
-          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'rose_chat', filter: `store_id=eq.${s.id}` }, (p) => {
-            const r = p.new as { sender?: string; body?: string; visitor?: string };
-            if (r.sender !== 'customer') return;
-            const v = String(r.visitor || ''); const last = webSaid.get(v) || 0; // one line per visitor in 10 min
-            if (Date.now() - last < 600000) return;
-            webSaid.set(v, Date.now());
-            pending.push({ c: 'website', who: 'একজন ভিজিটর', what: short(String(r.body || '')) });
-            if (!timer) timer = window.setTimeout(() => void say(), 8000);
-          })
-          .subscribe());
-      }
+      // Dec 18 2026 (owner): WEBSITE CHAT is answered by ROSE herself → no voice line for it any more (was Dec 14)
     })();
     return () => {
       gone = true;
