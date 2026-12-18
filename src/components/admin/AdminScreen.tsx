@@ -28,7 +28,8 @@ import {
 import { calculateAge, computePaidUntilIso } from '../../utils/authErrors';
 import { DeveloperToolsPage } from '../settings/DeveloperPrivacyPages';
 import { PremiumGrantCard } from './PremiumGrantCard';
-import { AdminGiftCodesPage, AdminIncomePage, AdminPaymentsPage, AdminPlansPage } from './AdminSalesPages';
+import { AdminGiftCodesPage, AdminPaymentsPage, AdminPlansPage } from './AdminSalesPages';
+import { MoneyDashboard } from './MoneyDashboard'; // 🔒 Dec 18 2026 (owner OK, Payments-mockup-v2): 1.1 Income = all money in one place
 import { AdminGivePremiumPage, ForceLogoutButton } from './AdminUserControl';
 import { AdminDeveloperProfilePage } from './AdminDeveloperProfilePage';
 import { AdminBusinessesPage, AdminTeamActivityPage } from './AdminBusinessPages';
@@ -711,6 +712,8 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
           </div>
   ) : null;
 
+  // Dec 18 2026: WAITING TO APPROVE on 1.1 Income opens 1.2 Payments to approve
+  const goMoneyPending = () => { if (onPick) onPick('g_pay'); else setView('g_pay'); };
   const handleHeaderBack = () => {
     // 🔒 Dec 12 2026 (owner: Back on 2.1 ALL STORES left the admin) — Back goes to the admin page you came from first
     const h = vHist.current;
@@ -988,7 +991,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         {view === 'ext_sites' && <AdminExtSites mode="sites" />}
         {view === 'ext_code' && <AdminExtSites mode="code" />}
         {view === 'ext_pixel' && <AdminExtSites mode="pixel" />}
-        {view === 'income' && <AdminIncomePage />}
+        {view === 'income' && <MoneyDashboard onPending={() => goMoneyPending()} />}
         {view === 'give_premium' && <AdminGivePremiumPage />}
         {view === 'logins' && <AdminLoginGrouped />}{/* Dec 13 2026 (owner OK): one row per Gmail, 30-day auto clean */}
         {view === 'deletions' && <AdminDeletionRequestsPage />}
@@ -1028,7 +1031,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         {view === 'm_gifts' && <AdminMerged tabs={[['Gift codes', <AdminGiftCodesPage key="g" />], ['Lifetime gift', <AdminAppYearly key="y" mode="gifts" />]]} />}
         {view === 'm_other' && <AdminMerged tabs={[['Connected sites', <AdminExtSites key="s" mode="sites" />], ['Setup code', <AdminExtSites key="c" mode="code" />], ['Pixel & analytics', <AdminExtSites key="p" mode="pixel" />]]} />}
         {/* Dec 13 2026 22:35 (owner OK, admin_menu_45_to_18_mockup): the 18-bar menu — old pages as tabs */}
-        {view === 'g_income' && <AdminMerged tabs={[['Income', <AdminIncomePage key="i" />], ['Bills', <AdminBills key="b" />]]} />}
+        {view === 'g_income' && <AdminMerged tabs={[['Income', <MoneyDashboard key="i" onPending={() => goMoneyPending()} />], ['Bills', <AdminBills key="b" />]]} />}
         {view === 'g_pay' && <AdminMerged tabs={[['Website plans', <AdminWebsiteBuilderDemo key="w" startPage="payments" />], ['AI credits', <AdminPaymentsPage key="a" onCountChange={setPendingPayments} />], ['Premium yearly', <AdminAppYearly key="y" mode="yearly" onPendingChange={setYearlyPending} />]]} />}
         {view === 'g_prices' && <AdminMerged tabs={[['AI credit packages', <AdminPlansPage key="p" />], ['AI key & billing', <AdminAiKeyPage key="k" />], ['Gift codes', <AdminGiftCodesPage key="g" />], ['Lifetime gift', <AdminAppYearly key="l" mode="gifts" />]]} />}
         {view === 'g_customers' && <AdminMerged tabs={[['All customers', <React.Fragment key="c">{customersEl}</React.Fragment>], ['Sign-ups', <AdminWebsiteBuilderDemo key="s" startPage="signups" />], ['Plans & access', <AdminWebsiteAccessPage key="a" />], ['Logins', <AdminLoginGrouped key="l" />], ['Delete requests', <AdminDeletionRequestsPage key="d" />]]} />}
