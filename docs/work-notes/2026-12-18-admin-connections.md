@@ -7,3 +7,8 @@ Owner OK on Admin-connections-mockup ("ঠিক আছে বানাও").
 - AdminCustomers.tsx: bar CONNECTIONS after PAYMENTS (business Gmails only), ChannelMini in the list row tags.
 - Tests: a customer calling either function → "Admin only"; admin gets the data. Read only; no token columns are read.
 Undo: git revert; drop the two functions.
+
+## Live check in the owner's PC app (Dec 18 2026 16:55–16:58) — all working
+- Customers list logos, 06 CONNECTIONS (3/7, numbers), OPEN THIS SHOP'S INBOX checked live.
+- Fixes: INBOX inside the white card now uses the light look (`light-zone`); NO REPLY count skips app status lines / codes
+  (migration admin_customer_channels_skip_system); inbox_add_many skips Facebook/Meta/WhatsApp senders incl. no-break spaces.
