@@ -32,8 +32,10 @@ async function keys(db: any) {
   return { gem: m.gemini || envIfOn("GEMINI_API_KEY") || '', groq: m.groq || envIfOn("GROQ_API_KEY") || '', model: /^gemini-[a-z0-9.-]+$/.test(model) && !/tts|live/.test(model) ? model : 'gemini-3.8-flash' };
 }
 
-async function ai(db: any, system: string, user: string): Promise<string> {
-  const k = await keys(db);
+type KK = { gem: string; groq: string } | null;
+async function ai(db: any, system: string, user: string, kk: KK = null): Promise<string> {
+  // 🔒 Dec 18 2026 (owner: "খরচ যেন আমাদের এখানে না আসে"): kk = the key chosen for THIS owner (whose key / tokens pay)
+  const k = kk ? { ...kk, model: (await keys(db)).model } : await keys(db);
   for (const model of k.gem ? [...new Set([k.model, 'gemini-3.8-flash', 'gemini-3.5-flash-lite'])] : []) {
     try {
       const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + k.gem, {
@@ -62,8 +64,8 @@ async function ai(db: any, system: string, user: string): Promise<string> {
 
 /** 🔒 Dec 16 2026 (owner OK "১-২-৩"): NAIRA checks MIRA's draft BEFORE the owner sees it — a second, separate checker
  *  (a self-check is weak). Facts only: price, stock, options, delivery, payment, promises. Returns null when no key. */
-async function nairaCheck(db: any, info: string, customer: string, draft: string): Promise<{ status: string; why: string; truth: string } | null> {
-  const k = await keys(db);
+async function nairaCheck(db: any, info: string, customer: string, draft: string, kk: KK = null): Promise<{ status: string; why: string; truth: string } | null> {
+  const k = kk ? { ...kk, model: (await keys(db)).model } : await keys(db);
   if (!k.gem) return null;
   const prompt = [
     'You are NAIRA, the honest checker of ROSE\'s team. Check ONE reply a shop is about to send to a customer, against the SHOP FACTS only.',
@@ -178,7 +180,10 @@ Deno.serve(async (req) => {
       for (const x of st || []) { if ((await db.rpc('server_ai_ok_store', { p_store: x.id })).data) { paid = true; break; } }
     }
   }
-  if (!paid) return json({ error: 'MIRA-র লেখা উত্তর ROSE Business-এ পাওয়া যায়। শুধু ওয়েবসাইটের দোকানে AUTO REPLIES ব্যবহার করুন।' }, 403);
+  // Dec 18 2026: an owner with his OWN key may use MIRA too (his own Google bill, never ours)
+  let ownOk = false;
+  if (!paid) { const { data: o0 } = await db.rpc('_user_agent_keys', { p_user: uid }); const r0 = Array.isArray(o0) ? o0[0] : o0; ownOk = Boolean(r0?.gem || r0?.groq); }
+  if (!paid && !ownOk) return json({ error: 'MIRA-র লেখা উত্তর ROSE Business-এ পাওয়া যায়। শুধু ওয়েবসাইটের দোকানে AUTO REPLIES ব্যবহার করুন।' });
 
   const fresh = body.fresh === true;
   const { data: cached } = fresh ? { data: null } : await db.from('mira_drafts').select('body').eq('ref', ref).gt('created_at', new Date(Date.now() - 864e5).toISOString()).order('created_at', { ascending: false }).limit(1).maybeSingle();
@@ -201,19 +206,36 @@ Deno.serve(async (req) => {
     '--- SHOP FACTS ---', info,
   ].join('\n');
   const user = (history ? 'Conversation so far:\n' + history + '\n\n' : '') + 'Customer message:\n' + text.slice(0, 1500);
-  let draft = await ai(db, system, user);
+  // 🔒 Dec 18 2026 (owner: "খরচ যেন আমাদের এখানে না আসে… ফ্রি হলে তার ফ্রি key, প্রিমিয়াম হলে তার টোকেন"):
+  // WHO PAYS for this draft — 1) the admin (MY ROSE BD itself): server key  2) SERVER AI on + his ROSE Premium tokens:
+  // server key, one text taken from HIS tokens (premium_consume)  3) otherwise HIS OWN key (Settings › CONNECTIONS, Vault)
+  // 4) none → a clear line. Our key is never used for free. A cached draft (above) costs nothing.
+  let kk: KK = null;
+  {
+    const { data: adm } = await db.from('admins').select('email').eq('email', String(u?.user?.email || '').toLowerCase()).maybeSingle();
+    const serverOn = await loadAiSwitch(db);
+    let server = Boolean(adm) && serverOn;
+    if (!server && serverOn && paid) { const { data: c } = await db.rpc('premium_consume', { p_user: uid, p_kind: 'text' }); server = Boolean(c?.ok); }
+    if (!server) {
+      const { data: o } = await db.rpc('_user_agent_keys', { p_user: uid });
+      const row = Array.isArray(o) ? o[0] : o;
+      if (row?.gem || row?.groq) kk = { gem: String(row.gem || ''), groq: String(row.groq || '') };
+      else return json({ error: 'MIRA লিখতে key লাগবে: ROSE › Settings › CONNECTIONS-এ নিজের ফ্রি Gemini key দিন, অথবা MY ROSE BD থেকে ROSE Premium টোকেন নিন।' });
+    }
+  }
+  let draft = await ai(db, system, user, kk);
   if (draft && wrongMoney(draft, info).length) {
-    const again = await ai(db, system + '\nPRICE CHECK: use ONLY prices written in the shop facts. If a price is not listed, say you will confirm it.', user);
+    const again = await ai(db, system + '\nPRICE CHECK: use ONLY prices written in the shop facts. If a price is not listed, say you will confirm it.', user, kk);
     draft = again && !wrongMoney(again, info).length ? again : (isBn(text) ? 'দামটা নিশ্চিত হয়ে এখনই জানাচ্ছি, একটু অপেক্ষা করুন।' : 'Let me confirm the exact price and get back to you shortly.');
   }
   if (draft && replyProblem(draft)) draft = safeLine(isBn(text)); // Dec 15 2026: no secrets / own instructions in a draft
   if (!draft) return json({ error: 'MIRA এখন উত্তর লিখতে পারছে না, একটু পরে চেষ্টা করুন।' }, 503);
   // 🔒 Dec 16 2026: NAIRA's separate check before the owner sees it; one rewrite with her correction, else a safe line
   const codeIssue = nairaProblem(draft, info);
-  let naira = codeIssue ? { status: 'wrong', why: codeIssue === 'phone' ? 'দোকানের তথ্যে নেই এমন ফোন নম্বর' : codeIssue === 'price' ? 'দোকানের তথ্যে নেই এমন দাম' : 'গোপন তথ্য', truth: '' } : await nairaCheck(db, info, text, draft);
+  let naira = codeIssue ? { status: 'wrong', why: codeIssue === 'phone' ? 'দোকানের তথ্যে নেই এমন ফোন নম্বর' : codeIssue === 'price' ? 'দোকানের তথ্যে নেই এমন দাম' : 'গোপন তথ্য', truth: '' } : await nairaCheck(db, info, text, draft, kk);
   if (naira?.status === 'wrong') {
-    const fix = await ai(db, system + `\nNAIRA (checker) found a mistake in the last try: ${naira.why}${naira.truth ? ' — true fact: ' + naira.truth : ''}. Write the reply again using only the shop facts.`, user);
-    const again = fix && !nairaProblem(fix, info) ? await nairaCheck(db, info, text, fix) : null;
+    const fix = await ai(db, system + `\nNAIRA (checker) found a mistake in the last try: ${naira.why}${naira.truth ? ' — true fact: ' + naira.truth : ''}. Write the reply again using only the shop facts.`, user, kk);
+    const again = fix && !nairaProblem(fix, info) ? await nairaCheck(db, info, text, fix, kk) : null;
     const first = naira.why; // what was wrong in MIRA's first try (shown under the draft)
     if (fix && again?.status === 'ok') { draft = fix; naira = { status: 'fixed', why: first, truth: '' }; }
     else { draft = isBn(text) ? 'তথ্যটা দোকান থেকে নিশ্চিত হয়ে এখনই জানাচ্ছি, একটু অপেক্ষা করুন।' : 'Let me confirm this with the shop and get back to you shortly.'; naira = { status: 'safe', why: first, truth: '' }; }
