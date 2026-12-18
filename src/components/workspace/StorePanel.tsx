@@ -1,4 +1,5 @@
 import { fillPrivate } from '../../lib/storePrivate'; // 🔒 Dec 13 2026: private shop fields
+import { PasteDetails } from './PasteDetails'; // 🔒 Dec 18 2026: paste the whole product text
 import { ShopMoney } from './ShopMoney'; // 🔒 Dec 18 2026: PAYMENTS = all the shop's money
 import { VerifiedTick } from '../site/VerifiedTick'; // 🔒 Dec 13 2026: verified badge in the admin header
 import { fixProductPhoto, zayanNote, type FixedPhoto } from '../../lib/productPhoto'; // 🔒 Dec 13 2026: ZAYAN photo fix
@@ -3498,6 +3499,11 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
           <button type="button" onClick={() => setEdit(null)} className="text-[11px] font-bold text-slate-300">← BACK TO PRODUCTS</button>
         </div>
 
+        {/* 🔒 Dec 18 2026 (owner OK): PASTE FULL DETAILS — free split into the boxes, never price/stock (PasteDetails.tsx) */}
+        <PasteDetails fields={kind?.specs || []} inputCls={input} onFill={(r) => setEdit((e) => ({ ...(e || {}),
+          ...(r.name ? { name: r.name } : {}), ...(r.short ? { short_description: r.short.slice(0, 160) } : {}), ...(r.full ? { description: r.full } : {}),
+          ...(Object.keys(r.specs).length ? { specs: { ...((e?.specs as Record<string, string>) || {}), ...r.specs } } : {}),
+          ...(r.options?.length && !(e?.options || []).filter(Boolean).length ? { options: r.options, options_label: e?.options_label || r.optionsLabel || 'Size' } : {}) }))} />
         <div className={card}>
           <p className={cap}>PRODUCT IMAGES * <span className="font-normal text-slate-500">· up to 8 · ★ = main photo</span></p>
           <div className="flex flex-wrap gap-2">
