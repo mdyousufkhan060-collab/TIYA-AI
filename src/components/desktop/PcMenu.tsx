@@ -13,6 +13,7 @@ import { userMode } from '../../lib/userMode';
 import React, { useMemo, useState } from 'react';
 import { UpdateNotice } from '../beta/BetaPages';
 import { RoseNav } from './RoseNav';
+import { usePanelLight } from '../../hooks/usePanelLight'; // Dec 18 2026 (owner): the admin menu follows the admin's ☀️ / 🌙
 import { PinkMenu } from './PinkMenu';
 import {
   AlarmClock, BarChart3, BookOpen, CalendarClock, CalendarDays, Camera, Moon, Timer, Wallet, Bot, Briefcase, ChevronDown, ChevronRight, ChevronUp, Crown, FileText, FolderOpen, Globe, HelpCircle, Inbox, KeyRound,
@@ -281,6 +282,8 @@ export const PcMenu: React.FC<{
   onLeaveAdmin?: () => void;
 }> = ({ open, onToggle, isAdmin, showBusiness, activeKey, onPc, onSettings, onWorkspace, onWebsite, adminBars, shopOwner = false, syncLine, adminMode = false, onLeaveAdmin }) => {
   const mode = userMode(); // 🔒 Dec 12 2026: Personal / Student daily bars
+  const [panelLight] = usePanelLight();
+  const lightNav = adminMode && isAdmin && panelLight;
   const tree = useMemo<PcNode[]>(() => buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite, shopOwner, syncLine }), [isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite, shopOwner, syncLine, mode]);
 
   // Dec 2 2026 11:25 (owner): every bar starts CLOSED (after a refresh, after a reply, when you come back); a bar opens
@@ -288,7 +291,7 @@ export const PcMenu: React.FC<{
   const [path, setPath] = useState<string[]>([]);
 
   return (
-    <aside className={`pc-menu col-start-1 row-span-2 row-start-1 flex min-h-0 flex-col overflow-y-auto rounded-[14px] border border-sky-400/20 bg-[#121826] ${open ? 'w-[330px] p-3' : 'w-[68px] items-center p-2'} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}>
+    <aside className={`pc-menu col-start-1 row-span-2 row-start-1 flex min-h-0 flex-col overflow-y-auto rounded-[14px] border ${lightNav ? 'adm-light border-slate-200 bg-white' : 'border-sky-400/20 bg-[#121826]'} ${open ? 'w-[330px] p-3' : 'w-[68px] items-center p-2'} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}>
       <div className={`mb-4 flex items-center gap-2 ${open ? '' : 'flex-col'}`}>
         <button type="button" aria-label="Menu" onClick={onToggle} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] text-slate-200 hover:bg-white/[0.06]">
           <Menu className="h-5 w-5" />

@@ -342,3 +342,9 @@ main.pc-admin-page{zoom:.88} /* its left margin is zoomed too: 503px x .88 = 442
 .adm-light .money-dash .bg-white\/\[0\.06\].text-slate-300, .adm-light .money-dash .bg-white\/\[0\.06\].text-slate-400 { color: #334155 !important; }
 .adm-light .money-dash .bg-\[\#0f141d\] svg text[fill="#fff"] { fill: #0f172a; }
 .adm-light .money-dash .bg-\[\#0f141d\] svg circle[stroke="#1e293b"] { stroke: #e2e8f0; }
+
+/* Dec 18 2026 (owner: "সাদার ভিতরে সাদা"): Shops' inboxes rows and other navy cards turn white in the light admin */
+.adm-light .bg-\[\#182032\], .adm-light .bg-\[\#121826\] { background-color: #ffffff !important; }
+.adm-light .border-\[\#243049\] { border-color: #e2e8f0 !important; }
+.adm-light .bg-\[\#121a29\] { background-color: #f1f5f9 !important; }
+.adm-light .text-\[\#9aa7bb\] { color: #64748b !important; }
