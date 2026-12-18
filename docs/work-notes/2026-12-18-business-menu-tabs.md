@@ -26,3 +26,8 @@
 
 ## Undo
 - git revert this commit (no database change).
+
+## Checked live on the owner's PC (Dec 18 2026 18:04)
+- Every bar in MY ROSE SHOP tapped: Shop dashboard, Open my shop, What ROSE knows (all 8 tabs), Messages (INBOX, PAGE INBOX), Team (TEAM LIVE, TEAM IDEAS), Facebook · Ads. MY WEBSITE hidden (no other site connected).
+- Found + fixed: TEAM made the app blank — TeamLive.tsx compact view used `taskList` before it was defined (old bug, view moved below it).
+- Found + fixed: PAGE INBOX and TEAM had navy cards in the light look → index.css light rules (white cards, dark words, coloured buttons keep white words). Dark look checked too.
