@@ -21,6 +21,10 @@ const clip = (t: unknown, n: number) => String(t ?? "").replace(/\s+/g, " ").tri
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  return await run(req);
+});
+
+async function run(req: Request): Promise<Response> {
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const { data: cfg } = await db.from("iris_config").select("owner_uid").eq("id", 1).maybeSingle();
   const owner = String(cfg?.owner_uid || "");
@@ -98,12 +102,16 @@ Answer ONLY JSON: {"upgrades":[{"agent":"mira|arin|zayan|naira|rose","title":"sh
   if (!keys.length) return json({ ok: false, message: "no key" });
 
   let out: any = null, src: string[] = [], lastErr = "";
+  // Dec 18 2026: the whole run must finish inside the function's time limit (~150 s) — stop trying before it
+  const T0 = Date.now();
   outer: for (const key of keys) {
-    for (const m of ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-flash-latest"]) {
+    for (const m of ["gemini-3.5-flash", "gemini-3.8-flash", "gemini-flash-latest"]) {
+      const left = 125000 - (Date.now() - T0);
+      if (left < 25000) { lastErr = lastErr || "out of time"; break outer; }
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
         method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: ask }] }], tools: [{ google_search: {} }], generationConfig: { temperature: 0.3, maxOutputTokens: 5000 } }),
-        signal: AbortSignal.timeout(90000),
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: ask }] }], tools: [{ google_search: {} }], generationConfig: { temperature: 0.3, maxOutputTokens: 3500 } }),
+        signal: AbortSignal.timeout(left),
       }).catch(() => null);
       if (!r?.ok) { lastErr = `${m} ${r?.status || 0}`; if (r?.status === 400 || r?.status === 403) continue outer; continue; }
       const d = await r.json().catch(() => null);
@@ -141,4 +149,4 @@ Answer ONLY JSON: {"upgrades":[{"agent":"mira|arin|zayan|naira|rose","title":"sh
   // the owner hears about it once (his own notification); the IRIS stage then floats up by itself in his app
   await db.from("notifications").insert({ user_id: owner, title: `IRIS · ${rows.length}টা এজেন্ট আপগ্রেড প্রস্তাব`, body: rows.map((r) => `${r.agent.toUpperCase()}: ${r.title}`).join(" · ").slice(0, 300) }).then(() => null, () => null);
   return json({ ok: true, added: rows.length, agents: rows.map((r) => r.agent) });
-});
+}
