@@ -10,6 +10,7 @@ import { AGENTS as TEAM } from './agents';
 const AGENTS_NAME = (id: string) => TEAM.find((x) => x.id === id)?.name || 'ROSE';
 import { agentPersona, agentTop, AGENT_CALL_RULE, buildSwitchSpeakerTool, runSwitchSpeaker, switchLine, talkAgent, voiceNow, workLine } from './agentTalk';
 import { needsName, wakeOk, wakeFilter, strayWhileBusy, garbled } from './pcWake';
+import { roomTalk } from './roomTalk'; // 🔒 Dec 18 2026: no replies to room talk on the PC
 import { voiceOnlyOn, isOwner, int16ToPcm, ownerTrustedNow } from './voiceLock';
 /**
  * ROSE client-side "server".
@@ -924,6 +925,11 @@ export class LocalLiveSocket {
   // 🔒 Dec 12 2026 20:35 (owner): she SAYS what she is going to do first, then the phone job starts
   private spokenTotal = 0;
   private lastSpokeAt = 0;
+  // 🔒 Dec 18 2026 (owner: "নিজে নিজে কথা বলছে, থামছে না" — the trace showed her answering room talk: "এই যে মুরগিগুলা
+  // কার?", his own dictation to someone else): on the PC, once nobody has talked WITH her for 25 s, a sentence without her
+  // name gets no reply (roomTalk.ts rule); two such in a row → QUIET MODE (only "রোজ" wakes her)
+  private convoAt = Date.now();
+  private roomMuted = 0;
   // 🔒 Dec 6 2026 01:35 (owner: "একই কথা দুই-তিনবার বলে"): right after ROSE asked a question, an unclear answer made her
   // ask the SAME question again. Such a reply is held until its first words are known; the same question again = dropped.
   private lastReply = { text: '', at: 0 };
@@ -1715,6 +1721,11 @@ export class LocalLiveSocket {
         else this.turnMuted = true;
       }
       if (strayWhileBusy(this.turnHeard)) this.turnMuted = true; // Dec 6 2026: noise while a PC job runs
+      if (!this.turnMuted && !needsName() && roomTalk(this.turnHeard, this.convoAt)) {
+        this.turnMuted = true;
+        this.roomMuted += 1;
+        if (this.roomMuted >= 2) { this.roomMuted = 0; try { window.dispatchEvent(new Event('rose-go-quiet')); } catch { /* ignore */ } }
+      } else if (!this.turnMuted) this.roomMuted = 0;
     }
     const vlHold0 = (f: () => void) => { const v = this.vl; if (v && v.st === 'wait') v.held.push(f); else if (!v || v.st !== 'no') f(); };
     const words = (t: string) => t.toLowerCase().split(/[^\u0980-\u09FFa-z]+/).filter((w) => w.length > 1);
@@ -1733,6 +1744,7 @@ export class LocalLiveSocket {
     // Dec 6 2026 (owner: "দেরিতে বলে"): the same-question check never holds her voice more than 0.7 s
     if (this.rep && !this.rep.done && Date.now() - (this.rep.at || 0) > 700) { const rp = this.rep; rp.done = true; const h = rp.held; rp.held = []; h.forEach((f) => vlHold0(f)); }
     if (content?.outputTranscription?.text && !this.turnMuted) { const tx = content.outputTranscription.text; vlHold(() => this.emit({ type: 'output_transcript', text: tx })); }
+    if (content?.outputTranscription?.text && !this.turnMuted) this.convoAt = Date.now(); // a real talk with her
     if (content?.outputTranscription?.text) { this.turnSaid += content.outputTranscription.text; this.spokenTotal += content.outputTranscription.text.length; this.lastSpokeAt = Date.now(); }
     // 🔒 Dec 10 2026 16:25 (owner screen: ROSE said "আমি মিরাকে ডেকে দিচ্ছি" 3 times and nothing came): her OWN words
     // "…কে ডেকে দিচ্ছি" bring the agent on screen too

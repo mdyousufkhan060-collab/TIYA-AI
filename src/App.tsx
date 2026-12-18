@@ -206,6 +206,12 @@ export default function App() {
   const [dailyFrom, setDailyFrom] = useState<string | null>(null); // 🔒 Dec 12 2026: MY DAY → a page → back to MY DAY
   const [settingsSubpage, setSettingsSubpage] = useState<string | null>(null);
   const [showAdminScreen, setShowAdminScreen] = useState(false);
+  const [chatPeek, setChatPeek] = useState(false); // 🔒 Dec 18 2026: floating ball tapped → chat box shows over ADMIN / shop
+  useEffect(() => {
+    const on = () => setChatPeek(true);
+    window.addEventListener('rose-bubble-talk', on);
+    return () => window.removeEventListener('rose-bubble-talk', on);
+  }, []);
   const [showMotivationScreen, setShowMotivationScreen] = useState(false);
 
   const navHistoryRef = useRef<
@@ -978,6 +984,7 @@ export default function App() {
     window.addEventListener('rose-bubble-talk', onEnd);
     // Dec 3 2026 9:52 (owner): while a waz / video plays on the PC the mic rests (the speakers drowned his voice)
     // she first finishes saying the result ("চালিয়ে দিয়েছি"), then the mic rests
+    let restByMedia = false; // 🔒 Dec 18 2026: the mic rests because her own video plays
     const onMedia = () => {
       let n = 0;
       const tick = () => {
@@ -988,6 +995,7 @@ export default function App() {
         if (echoAllActive() && ['listening', 'connecting'].includes(String(voiceStateNowRef.current))) return;
         stopVoice();
         setMicRest(true);
+        restByMedia = true;
       };
       window.setTimeout(tick, 1500);
     };
@@ -997,12 +1005,14 @@ export default function App() {
     // again by herself (a click on the orb in that moment wins — she checks she is still idle first).
     let backT: number | undefined;
     const onFront = () => {
-      if (!micResting() || quietOn() || document.visibilityState === 'hidden') return; // QUIET MODE waits for "রোজ"
+      // 🔒 Dec 18 2026 (owner: "নিজে নিজে অন হচ্ছে"): only a rest made by her own video wakes her on window focus
+      if (!restByMedia || !micResting() || quietOn() || document.visibilityState === 'hidden') return; // QUIET MODE waits for "রোজ"
 
       window.clearTimeout(backT);
       backT = window.setTimeout(() => {
         if (!micResting()) return;
         setMicRest(false);
+        restByMedia = false;
         pcMediaPause();
         if (!['connecting', 'listening', 'thinking', 'speaking'].includes(String(voiceStateNowRef.current))) toggleVoice();
       }, 600);
@@ -1017,6 +1027,7 @@ export default function App() {
         if (String(voiceStateNowRef.current) === 'speaking' && n++ < 12) { qT = window.setTimeout(go, 700); return; }
         stopVoice();
         setMicRest(true);
+        restByMedia = false;
         setQuiet(true);
         listenForName();
       };
@@ -3144,9 +3155,12 @@ export default function App() {
 
   // PC (approved demo Nav-A): WORKSPACE and PREMIUM pages use the whole width (their own bars are inside them)
   // 🔒 Dec 18 2026 (owner: "অ্যাডমিনে ঢুকলে চ্যাট বক্স সরে যাবে, বের হলে আবার দেখাবে"): PC admin uses the chat box's width too
-  const pcAdminWide = desktopMode && isAdmin && desktopTab === 'admin' && showAdminScreen ||
+  const pcNoChat = desktopMode && isAdmin && desktopTab === 'admin' && showAdminScreen ||
     // Dec 18 2026 (owner): the same for shop owners — inside MY ROSE SHOP (their shop admin) the chat box steps aside too
     (desktopMode && desktopTab === 'app' && !showAdminScreen && settingsPage === 'workspace');
+  // 🔒 Dec 18 2026 (owner): tapping ROSE's round floating ball brings the chat box back at once, even inside ADMIN / the shop
+  const pcAdminWide = pcNoChat && !chatPeek;
+  useEffect(() => { setChatPeek(false); }, [desktopTab, adminView, settingsPage, settingsSubpage, showAdminScreen]); // a new page → the chat steps aside again
   const pcWide = desktopTab === 'app' && !showAdminScreen && (settingsPage === 'workspace' || settingsPage === 'premium');
   // PC left menu → the same pages as the phone
   const pcActive: DesktopNav =
