@@ -7,6 +7,7 @@
  * Data: admin_money() (admin only; rows come from the money_in book filled by triggers, see
  * supabase/migrations/20261218090000_money_in.sql). Nothing here writes anything.
  */
+import { photoUrl } from '../../lib/photoUrl'; // 🔒 Dec 18 2026: Google photos always load
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useBackHandler } from '../../lib/backStack';
@@ -101,7 +102,7 @@ const Spark: React.FC<{ vals: number[]; color: string }> = ({ vals, color }) => 
 const Pic: React.FC<{ r: { avatar: string | null; email: string | null; name: string | null } }> = ({ r }) => {
   const [bad, setBad] = useState(false);
   const letter = ((r.email || r.name || '?')[0] || '?').toUpperCase();
-  if (r.avatar && !bad) return <img src={r.avatar} alt="" referrerPolicy="no-referrer" onError={() => setBad(true)} className="h-8 w-8 shrink-0 rounded-full object-cover ring-2 ring-white/15" />;
+  if (r.avatar && !bad) return <img src={photoUrl(r.avatar)} alt="" referrerPolicy="no-referrer" onError={() => setBad(true)} className="h-8 w-8 shrink-0 rounded-full object-cover ring-2 ring-white/15" />;
   return <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-teal-500 to-indigo-600 text-[12px] font-extrabold text-white ring-2 ring-white/15">{letter}</span>;
 };
 

@@ -7,6 +7,7 @@
  *  - MODE · PERSONAL / STUDENT / BUSINESS (the change itself is done by AdminCustomers.tsx → admin_set_account_mode)
  * Phone comes from admin_customer_contact (admin-only RPC, same as CONTACT · MESSAGE).
  */
+import { photoUrl } from '../../lib/photoUrl'; // 🔒 Dec 18 2026: Google photos always load
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -39,7 +40,7 @@ export const GmailPic: React.FC<{ src?: string | null; letter: string; size: num
   const [bad, setBad] = useState(false);
   useEffect(() => setBad(false), [src]);
   if (src && !bad)
-    return <img src={src} alt="" referrerPolicy="no-referrer" onError={() => setBad(true)} style={{ width: size, height: size }} className="shrink-0 rounded-full bg-white object-cover ring-2 ring-pink-200" />;
+    return <img src={photoUrl(src)} alt="" referrerPolicy="no-referrer" onError={() => setBad(true)} style={{ width: size, height: size }} className="shrink-0 rounded-full bg-white object-cover ring-2 ring-pink-200" />;
   return <span style={{ width: size, height: size, fontSize: size * 0.42 }} className="grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-pink-500 to-rose-700 font-extrabold text-white ring-2 ring-pink-200">{letter}</span>;
 };
 

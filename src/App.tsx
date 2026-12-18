@@ -3144,7 +3144,9 @@ export default function App() {
 
   // PC (approved demo Nav-A): WORKSPACE and PREMIUM pages use the whole width (their own bars are inside them)
   // 🔒 Dec 18 2026 (owner: "অ্যাডমিনে ঢুকলে চ্যাট বক্স সরে যাবে, বের হলে আবার দেখাবে"): PC admin uses the chat box's width too
-  const pcAdminWide = desktopMode && isAdmin && desktopTab === 'admin' && showAdminScreen;
+  const pcAdminWide = desktopMode && isAdmin && desktopTab === 'admin' && showAdminScreen ||
+    // Dec 18 2026 (owner): the same for shop owners — inside MY ROSE SHOP (their shop admin) the chat box steps aside too
+    (desktopMode && desktopTab === 'app' && !showAdminScreen && settingsPage === 'workspace');
   const pcWide = desktopTab === 'app' && !showAdminScreen && (settingsPage === 'workspace' || settingsPage === 'premium');
   // PC left menu → the same pages as the phone
   const pcActive: DesktopNav =

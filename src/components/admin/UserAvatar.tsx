@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { photoUrl } from '../../lib/photoUrl'; // 🔒 Dec 18 2026: Google photos always load
 import { supabase } from '../../lib/supabase';
 
 export interface MiniProfile {
@@ -37,7 +38,7 @@ export const UserAvatar: React.FC<{
   if (src && !failed) {
     return (
       <img
-        src={src}
+        src={photoUrl(src)}
         alt=""
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
