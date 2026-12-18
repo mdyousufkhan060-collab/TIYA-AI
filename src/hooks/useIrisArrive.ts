@@ -18,7 +18,7 @@ export function useIrisArrive(start: () => void, note: (t: string) => void, stat
         let w = 0;
         const hello = () => {
           if (String(stateRef.current) !== 'listening' && w++ < 50) { window.setTimeout(hello, 200); return; }
-          fns.current.note('[App note, not his words] You are IRIS and you have just arrived on his screen with your entrance. Greet the boss once, naturally, in your own words (Bangla, soft and confident), then tell him in 2-3 short spoken lines the most important things from YOUR LATEST REPORT, then ask what he wants. Do not read lists.');
+          fns.current.note('[App note, not his words] You are RAFI (formerly IRIS) and you have just arrived on his screen with your entrance. Greet the boss once, naturally, in your own words (Bangla, soft and confident), then tell him in 2-3 short spoken lines the most important things from YOUR LATEST REPORT, then ask what he wants. Do not read lists.');
         };
         window.setTimeout(hello, 400);
       }, 300);

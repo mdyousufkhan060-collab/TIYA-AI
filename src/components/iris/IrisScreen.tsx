@@ -60,13 +60,13 @@ export const IrisScreen: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     if (status === 'yes') {
       const lane = (['mira', 'arin', 'zayan', 'naira'].includes(idea.lane.toLowerCase()) ? idea.lane.toLowerCase() : 'rose') as AgentId;
       const { data: u } = await supabase.auth.getUser();
-      if (u.user) void runAgentTask(u.user.id, lane, `IRIS-এর প্রস্তাব, বস হ্যাঁ বলেছেন: ${idea.text}\nএকটা তৈরি খসড়া / পরিকল্পনা বানাও (কী, কোথায়, ঠিক কোন লেখা বা ধাপ)। নিজে কিছু পাঠাবে না, পোস্ট করবে না, টাকা খরচ করবে না, লাইভ কিছু বদলাবে না।`, 'iris');
-      setMsg(`IRIS gave it to ${lane.toUpperCase()} — the draft will come in TEAM LIVE and the chat for your OK.`);
+      if (u.user) void runAgentTask(u.user.id, lane, `রাফি-র প্রস্তাব, বস হ্যাঁ বলেছেন: ${idea.text}\nএকটা তৈরি খসড়া / পরিকল্পনা বানাও (কী, কোথায়, ঠিক কোন লেখা বা ধাপ)। নিজে কিছু পাঠাবে না, পোস্ট করবে না, টাকা খরচ করবে না, লাইভ কিছু বদলাবে না।`, 'iris');
+      setMsg(`RAFI gave it to ${lane.toUpperCase()} — the draft will come in TEAM LIVE and the chat for your OK.`);
     } else setMsg('Saved for later.');
     void load();
   };
   const checkNow = async () => {
-    setBusy(true); setMsg('IRIS is checking the site and the world… (about 1 minute)');
+    setBusy(true); setMsg('RAFI is checking the site and the world… (about 1 minute)');
     const { error } = await supabase.functions.invoke('iris-daily', { body: { slot: 'now' } });
     setBusy(false); setMsg(error ? 'Could not check now. Try again later.' : 'New report ready.');
     void load();
@@ -121,7 +121,7 @@ export const IrisScreen: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             </section>
             {!!rep.videos?.length && (
               <section className={card}>
-                <h5 className="mb-2 text-[11px] font-extrabold tracking-[0.12em] text-[#a78bfa]">02b · VIDEOS IRIS WATCHED</h5>
+                <h5 className="mb-2 text-[11px] font-extrabold tracking-[0.12em] text-[#a78bfa]">02b · VIDEOS RAFI WATCHED</h5>
                 {rep.videos.map((v) => (
                   <div key={v.id} className="my-2 text-[13px]">
                     <p className="font-semibold">▶ {v.title} <span className="text-[10px] font-normal text-[#8a8fa3]">{v.speaker ? `· ${v.speaker} ` : ''}· {v.lane}</span></p>
@@ -136,7 +136,7 @@ export const IrisScreen: React.FC<{ onClose: () => void }> = ({ onClose }) => {
               <h5 className="mb-2 text-[11px] font-extrabold tracking-[0.12em] text-[#a78bfa]">03 · IDEAS FOR YOU</h5>
               {rep.ideas.map((d) => (
                 <div key={d.id} className="my-2.5 text-[13px]">
-                  <p>💡 {d.text} <span className="text-[10px] text-[#8a8fa3]">· {d.lane} · {d.kind === 'small' ? 'IRIS can prepare' : 'needs developers'}</span></p>
+                  <p>💡 {d.text} <span className="text-[10px] text-[#8a8fa3]">· {d.lane} · {d.kind === 'small' ? 'RAFI can prepare' : 'needs developers'}</span></p>
                   {d.status === 'new' ? (
                     <div className="mt-1.5 flex gap-2">
                       <button type="button" onClick={() => void decide(d, 'yes')} className="rounded-lg bg-[#a78bfa] px-3 py-1 text-[11.5px] font-bold text-[#120b24]">{d.kind === 'small' ? 'Yes, do it' : 'Plan it'}</button>

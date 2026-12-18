@@ -23,6 +23,7 @@ let holder: symbol | null = null;
 
 type Rep = { id: string; summary: string; users?: Array<{ problem: string; fix: string; lane: string }>; videos?: Array<{ title: string; points: string[]; for_us: string; lane?: string }>; site: Array<{ text: string }>; news: Array<{ title: string; bn: string }>; ideas: Array<{ text: string; lane: string }> };
 
+let lastCall = 0;
 export const IrisButton: React.FC<{ pc?: boolean }> = ({ pc }) => {
   const [owner, setOwner] = useState(false);
   const [step, setStep] = useState<'' | 'enter' | 'open' | 'stage'>('');
@@ -54,7 +55,7 @@ export const IrisButton: React.FC<{ pc?: boolean }> = ({ pc }) => {
       setIrisLanes(L);
       setIrisReport([r.summary, 'SITE: ' + r.site.map((x) => x.text).join('; '), 'NEWS: ' + r.news.map((x) => `${x.title} — ${x.bn}`).join('; '), 'IDEAS: ' + r.ideas.map((x) => `(${x.lane}) ${x.text}`).join('; '), 'VIDEOS WATCHED: ' + (r.videos || []).map((v) => `${v.title}: ${v.points.join('; ')} → ${v.for_us}`).join(' || ')].join('\n'));
     });
-    const call = () => { if (!take()) return; irisAudio(); mode.current = 'stage'; setStep((s) => (s === '' ? 'enter' : s)); };
+    const call = () => { if (Date.now() - lastCall < 8000) return; lastCall = Date.now(); /* 🔒 Dec 18 2026: one entrance even if two calls come */ if (!take()) return; irisAudio(); mode.current = 'stage'; setStep((s) => (s === '' ? 'enter' : s)); };
     const swap = (e: Event) => { if (((e as CustomEvent).detail?.id || null) !== 'iris') { stopIris(); // 23:05 (owner): IRIS never keeps talking behind ROSE
       setStep((s) => (s === 'stage' ? '' : s)); if (holder === me.current) holder = null; } };
     window.addEventListener('rose-agent-stage', swap);
@@ -81,12 +82,12 @@ export const IrisButton: React.FC<{ pc?: boolean }> = ({ pc }) => {
   };
   return (
     <>
-      <button type="button" data-testid={pc ? 'pc-iris-btn' : 'home-iris-bar'} title="IRIS (only you)"
+      <button type="button" data-testid={pc ? 'pc-iris-btn' : 'home-iris-bar'} title="RAFI (only you)"
         onClick={() => { if (!take()) return; irisAudio(); mode.current = 'chat'; setStep(talkAgent() === 'iris' ? 'open' : 'enter'); }}
         className={pc
           ? 'flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-700 px-4 text-[12.5px] font-extrabold tracking-wide text-white shadow-[0_4px_16px_-6px_#8b5cf6]'
           : 'ml-1.5 flex h-7 items-center gap-1 rounded-full border border-violet-300/50 bg-[#140a28]/80 px-2.5 text-[10px] font-bold tracking-wider text-violet-200 backdrop-blur-sm active:scale-95'}>
-        👁 <span className="flex flex-col items-start leading-none">RAFI<span className={pc ? 'mt-0.5 text-[9px] font-semibold tracking-normal' : 'mt-px text-[7.5px] font-semibold tracking-normal'}>আইরিস</span></span>
+        👁 <span className="flex flex-col items-start leading-none">RAFI<span className={pc ? 'mt-0.5 text-[9px] font-semibold tracking-normal' : 'mt-px text-[7.5px] font-semibold tracking-normal'}>রাফি</span></span>
       </button>
       {step === 'enter' && <IrisEntrance onDone={arrived} />}
       {step === 'stage' && <IrisStage onChat={toChat} />}

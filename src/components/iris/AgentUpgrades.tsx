@@ -66,7 +66,7 @@ export const AgentUpgrades: React.FC = () => {
             <span className="rounded-full bg-[#2a1f4a] px-2 py-0.5 text-[10px] font-bold text-[#c9a7ff]">by RAFI · owner only</span>
             <button type="button" onClick={() => setOpen(false)} className="ml-auto rounded-full border border-white/15 px-2 text-[13px] text-slate-300 hover:bg-white/10" aria-label="Close">×</button>
           </div>
-          <p className="mb-3 text-[12.5px] leading-snug text-[#9aa6c8]">IRIS খুঁজে দেখে কে কোথায় ভুল করছে আর অন্যরা AI কীভাবে উন্নত করছে। প্রত্যেক এজেন্টের জন্য একটা করে প্রস্তাব — আপনার YES ছাড়া কিছু বদলায় না।</p>
+          <p className="mb-3 text-[12.5px] leading-snug text-[#9aa6c8]">রাফি খুঁজে দেখে কে কোথায় ভুল করছে আর অন্যরা AI কীভাবে উন্নত করছে। প্রত্যেক এজেন্টের জন্য একটা করে প্রস্তাব — আপনার YES ছাড়া কিছু বদলায় না।</p>
           {msg && <p className="mb-2 rounded-lg bg-emerald-500/10 px-2 py-1.5 text-[12.5px] text-emerald-300">{msg}</p>}
           {AG.map(([a, name, tag, color], i) => {
             const list = mine(a);

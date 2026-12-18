@@ -53,7 +53,7 @@ export const IrisStage: React.FC<{ onChat: () => void }> = ({ onChat }) => {
             <span className="absolute inset-0 rounded-full border-2 border-dashed border-[#ff1f5a]/60" style={{ animation: 'ir-spin 14s linear infinite' }} />
             <span className="absolute inset-5 rounded-full border border-[#a78bfa]/60" style={{ animation: 'ir-spinr 9s linear infinite' }} />
             <span className="absolute inset-10 rounded-full" style={{ boxShadow: `0 0 ${40 + (talking ? 40 : 0)}px #ff1f5a88, inset 0 0 40px #b21dff55` }} />
-            <img src="/iris/iris.svg" alt="IRIS" className="relative h-[72%] w-[72%] rounded-full" style={{ transform: `scale(${talking ? 1 + Math.abs(Math.sin(tick / 3)) * 0.04 : 1})` }} />
+            <img src="/iris/iris.svg" alt="RAFI" className="relative h-[72%] w-[72%] rounded-full" style={{ transform: `scale(${talking ? 1 + Math.abs(Math.sin(tick / 3)) * 0.04 : 1})` }} />
           </div>
           <p className="mt-5 pl-[0.4em] text-5xl font-black tracking-[0.4em] text-white [text-shadow:0_0_24px_#b21dff,3px_0_#ff1f5aaa,-3px_0_#00e5ffaa]">RAFI</p>
           <p className="mt-1 text-lg font-bold text-[#f5d0fe]">রাফি</p>
@@ -74,7 +74,7 @@ export const IrisStage: React.FC<{ onChat: () => void }> = ({ onChat }) => {
         </div>
       </div>
 
-      <button type="button" onClick={onChat} aria-label="Chat with IRIS" title="Chat"
+      <button type="button" onClick={onChat} aria-label="Chat with RAFI" title="Chat"
         className="fixed bottom-6 right-6 z-[241] grid h-20 w-20 place-items-center rounded-full"
         style={{ background: 'radial-gradient(circle,#fff 0%, #ff1f5a 32%, #ff1f5a33 62%, transparent 72%)', boxShadow: `0 0 ${30 + (talking ? 30 : 0)}px #ff1f5a` }}>
         <span className="absolute -inset-2 rounded-full border-2 border-dashed border-[#ff1f5a]" style={{ animation: 'ir-spin 8s linear infinite' }} />

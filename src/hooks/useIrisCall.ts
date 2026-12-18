@@ -33,7 +33,8 @@ export function useIrisCall(messages: Msg[], isOwner: boolean, openedAt: number,
     }
     if (NAME.test(t) && CALL.test(t) && !/(রোজ|\brose\b|চলে যাও|বিদায়)/i.test(t)) { // "আইরিস চলে যাও, রোজকে ডাকো" is ROSE's call
       done.current = last.id;
-      window.dispatchEvent(new Event('iris-call'));
+      // 🔒 Dec 18 2026 (owner): the teammate first says her short "be careful" line, then RAFI comes
+      window.setTimeout(() => window.dispatchEvent(new Event('iris-call')), 3500);
     }
   }, [messages, isOwner, openedAt]);
 }

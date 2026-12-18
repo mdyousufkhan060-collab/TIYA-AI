@@ -48,8 +48,8 @@ export const IrisEntrance: React.FC<{ onDone: () => void }> = ({ onDone }) => {
   // 🔒 Dec 17 2026 23:20 (owner PC test: "হা হা হা হাসি রোজের পিছনে থেকে শেষ হয়ে যায়"): the entrance lived inside the
   // PC top bar, so ROSE's big floating stage (AgentStage, portal on <body>) covered it. Now it is on <body> too, on top.
   return createPortal(
-    <div role="dialog" aria-label="IRIS is coming" data-testid="iris-entrance" className="fixed inset-0 z-[300] bg-black">
-      <iframe src="/iris/entrance.html?v=2" title="IRIS" onLoad={() => setReady(true)}
+    <div role="dialog" aria-label="RAFI is coming" data-testid="iris-entrance" className="fixed inset-0 z-[300] bg-black">
+      <iframe src="/iris/entrance.html?v=3" title="RAFI" onLoad={() => setReady(true)}
         className={`h-full w-full border-0 transition-opacity duration-200 ${ready ? 'opacity-100' : 'opacity-0'}`} />
     </div>,
     document.body,

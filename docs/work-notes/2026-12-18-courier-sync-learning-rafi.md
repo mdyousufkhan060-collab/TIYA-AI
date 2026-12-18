@@ -9,3 +9,10 @@
    calls him), entrance text, report notification / mail title (irisSend, iris-daily v16). Internal id stays 'iris'.
 Store build: none needed (web + server only).
 Undo: revert the commit; redeploy store-courier / iris-daily from the previous commit.
+
+## Update 23:58 (owner: Bangla name still আইরিস beside ADMIN; all 5 must know RAFI and warn before calling him)
+- IrisButton: "RAFI / রাফি" (the small Bangla line was still আইরিস); RAFI everywhere visible in IrisScreen, AgentUpgrades,
+  IrisStage, IrisEntrance (entrance.html "R A F I", v=3), useIrisArrive.
+- irisForRose.ts: all five know RAFI; whoever is asked to call him first says ONE fresh dramatic warning in her own words
+  to him by name, then calls (navigate_app tab iris). agentTalk.ts same rule. useIrisCall waits 3.5 s so the line is heard;
+  IrisButton ignores a second call within 8 s (one entrance).
