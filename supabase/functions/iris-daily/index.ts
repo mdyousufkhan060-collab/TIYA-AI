@@ -143,7 +143,7 @@ ${peopleFacts.length ? peopleFacts.join("\n") : "(nothing reported)"}
 
 THE TEAM'S OWN WORK (last 3 days, real; owner Dec 18 2026: "ওরা ঠিকমতন কাজ করে কিনা, কোন জায়গায় ভুল করতেছে, সংশোধন লাগবে কিনা"):
 ${teamFacts.length ? teamFacts.join("\n") : "(no team work recorded)"}
-Check it like a strict but fair supervisor: a failed or stuck task, a customer left without a reply, a reply in the wrong language, a wrong or invented price, a robotic or repeated line, a promise the shop can't keep, a weak self-check. For each real mistake you find (max 5), add an item to "team" — which agent, what went wrong (with the real example in short), and your PROPOSAL to fix it. You never change anything yourself; the boss decides.
+Check it like a strict but fair supervisor: a failed or stuck task, a customer left without a reply, a reply in the wrong language, a wrong or invented price, a robotic or repeated line, a promise the shop can't keep, a weak self-check. For each real mistake you find (max 5), add an item to "team" — which agent, what went wrong (with the real example in short), and your PROPOSAL to fix it. Report ONLY a mistake that a real line above shows, and quote that line's example; never guess timings, causes or numbers that are not in these lines. A message sent to the owner (needs a human) is correct work, not a mistake, unless the line shows MIRA could have answered it. If nothing is clearly wrong, give an empty "team" list. You never change anything yourself; the boss decides.
 
 WHAT YOU REMEMBER (learn from it: suggest more of what he says yes to, less of what he postpones):
 ${memory}
