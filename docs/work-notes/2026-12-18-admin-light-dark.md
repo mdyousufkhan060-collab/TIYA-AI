@@ -13,3 +13,11 @@ Owner: "সাদা সিলেক্ট করলে পুরোটা স�
   Visitors (3 tabs), Ads (2), Tracking (2), Site studio, Site settings (8 tabs), Team (4), Send (4), Health (5), Admin guide.
   🌙: Team, Site settings, Money in, Customers — unchanged dark look.
 Undo: git revert the Dec 18 17:00–17:25 commits.
+
+## One switch for everything (Dec 18 2026 17:30)
+- usePanelLight (rose_panel_light + 'rose-panel-theme') is the ONE ☀/🌙: RoseNav (PC/phone menu) no longer has its own key,
+  PcMenu aside follows it always, StorePanel (shop admin) reads/writes it too (old key rose_admin_theme kept in step).
+- New ☀ LIGHT / 🌙 DARK button next to "👑 ADMIN" in the PC admin menu (data-testid pc-admin-theme); the MENU sun does the same.
+- Dark: .rose-bar / .rose-grp navy again (Dec 2 "white in dark" lines switched back on), .perm-bar navy; white only in ☀.
+- 03 ROSE: no extra "3.1 Settings" bar — Connections … About & guide stand as 3.1–3.6 (RoseNav flattens grpd:settings inside 03 ROSE).
+- Checked live on the PC: 🌙 menu + Phone control + About & guide dark; ☀ menu + page white.
