@@ -29,6 +29,7 @@ export async function irisTeamFacts(db: any): Promise<string[]> {
   for (let i = 0; i < list.length; i++) {
     const m = list[i];
     if (m.direction !== "in") continue;
+    if (!m.sender_id && !m.customer_id) continue; // the phone app's copy of a message the server already has — not a second customer message
     if (m.needs_human) { human++; continue; }
     if (m.handled || /seen|old_test/.test(String(m.status || ""))) continue;
     const t0 = new Date(m.created_at).getTime();
@@ -36,7 +37,7 @@ export async function irisTeamFacts(db: any): Promise<string[]> {
     if (!reply) { unanswered++; if (unanswered <= 4) out.push(`MIRA NO REPLY (${m.channel}): customer wrote "${clip(m.body, 120)}"`); }
     else if (pairs.length < 8) pairs.push(`MIRA REPLY (${m.channel}): customer "${clip(m.body, 110)}" → MIRA "${clip(reply.body, 170)}"`);
   }
-  const ins = list.filter((m) => m.direction === "in").length;
+  const ins = list.filter((m) => m.direction === "in" && (m.sender_id || m.customer_id)).length;
   out.push(`MIRA 3 days: ${ins} customer messages, ${unanswered} with no reply in 10 min, ${human} sent to the owner (needs a human)`);
   out.push(...pairs);
   return out.slice(0, 40);
