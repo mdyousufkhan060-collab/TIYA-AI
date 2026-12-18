@@ -1377,3 +1377,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-17: Menus — inner bars open by themselves (no double tap): src/lib/menuOpen.ts + RoseNav.tsx, PcMenu.tsx, PinkMenu.tsx
 
 - 2026-12-18: Big shops light (first 60 full, rest lite + details on open) — api/_shop_lite.js, public/demos/litefill.js, api/shop.js, api/_store.js (PCOLS), store-app.js hook. cost_price never public (anon grant lock via cron lock-cost-price Dec 19 22:00 UTC). IRIS AI LAB (iris-daily v10, irisWatch.ts). Note: docs/work-notes/2026-12-18-big-shops-and-ai-lab.md · Team daily brief: team-ideas v17 + _shared/teamBrief.ts (each agent gets its lane news from IRIS, 48 h)
+- 2026-12-18: AGENT UPGRADES — iris-upgrade (daily 20:43), agent_upgrades/agent_playbooks (owner-only), AgentUpgrades.tsx on IRIS stage + upgradeFloat.ts (IRIS floats in when new), playbook read by team-ideas/mira-draft/naira-check. Note: docs/work-notes/2026-12-18-agent-upgrades.md
