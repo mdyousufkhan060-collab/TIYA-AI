@@ -374,7 +374,7 @@ main.pc-admin-page{zoom:.88} /* its left margin is zoomed too: 503px x .88 = 442
 .adm-light .from-\[\#0b1640\], .adm-light .bg-\[\#081233\], .adm-light .bg-\[\#0b1a47\], .adm-light .bg-\[\#0d1c52\], .adm-light .bg-\[\#16234e\], .adm-light .bg-\[\#0d1430\], .adm-light .bg-\[\#1a2650\] { background-image: none !important; background-color: #ffffff !important; }
 .adm-light .bg-\[\#1b2a5c\] { background-color: #eef2f7 !important; color: #0f172a !important; }
 .adm-light .border-\[\#22336e\], .adm-light .border-\[\#16234e\], .adm-light .border-\[\#2c3d73\], .adm-light .border-\[\#20316a\], .adm-light .border-\[\#1b2a5c\], .adm-light .border-\[\#23305a\], .adm-light .border-\[\#0d1c52\] { border-color: #e2e8f0 !important; }
-.adm-light :is(.from-\[\#0b1640\], .bg-\[\#081233\], .bg-\[\#0b1a47\], .bg-\[\#0d1c52\], .bg-\[\#16234e\], .bg-\[\#0d1430\], .bg-\[\#1a2650\]) :is(.text-white, .text-slate-100, .text-slate-200, .text-slate-300),
+.adm-light :is(.from-\[\#0b1640\], .bg-\[\#081233\], .bg-\[\#0b1a47\], .bg-\[\#0d1c52\], .bg-\[\#16234e\], .bg-\[\#0d1430\], .bg-\[\#1a2650\]) :is(.text-white, .text-slate-100, .text-slate-200, .text-slate-300):not([class*=" bg-"]):not([class^="bg-"]),
 .adm-light :is(.from-\[\#0b1640\], .bg-\[\#081233\], .bg-\[\#0b1a47\], .bg-\[\#0d1c52\], .bg-\[\#16234e\], .bg-\[\#0d1430\], .bg-\[\#1a2650\]):is(.text-white, .text-slate-100, .text-slate-200, .text-slate-300) { color: #0f172a !important; }
 .adm-light :is(.from-\[\#0b1640\], .bg-\[\#081233\], .bg-\[\#0b1a47\], .bg-\[\#0d1c52\]) :is(.text-slate-400, .text-slate-500) { color: #64748b !important; }
 .adm-light .space-y-3.text-white > p { color: #0284c7; }
