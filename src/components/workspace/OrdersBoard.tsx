@@ -294,13 +294,13 @@ export const OrdersBoard: React.FC<{
           <button type="button" onClick={() => { try { void Notification.requestPermission().then((r) => setNotifOk(r)); } catch { /* ignore */ } }} className={chip(false)} data-testid="orders-notif">🔔 TURN ON NEW-ORDER ALERT</button>
         )}
         {notifOk === 'granted' && <span className="px-1 text-[11px] font-bold text-emerald-400">🔔 New-order alert on</span>}
-        {!readOnly && couriers?.includes('steadfast') && (
+        {!readOnly && couriers?.some((c) => ['steadfast', 'pathao', 'redx'].includes(c)) && ( /* 🔒 Dec 18 2026: Pathao and RedX too */
           <button type="button" disabled={busy} onClick={async () => {
             setBusy(true); setNote('');
             const { data } = await supabase.functions.invoke('store-courier', { body: { action: 'sync', store_id: storeId } });
             setBusy(false);
             const d = (data || {}) as { checked?: number; changed?: number; error?: string };
-            setNote(d.error ? d.error : `Steadfast: ${d.checked || 0} parcels checked · ${d.changed || 0} updated`);
+            setNote(d.error ? d.error : `Courier: ${d.checked || 0} parcels checked · ${d.changed || 0} updated`);
             onReload();
           }} className={chip(false)} data-testid="orders-courier-sync">🔄 COURIER STATUS</button>
         )}
