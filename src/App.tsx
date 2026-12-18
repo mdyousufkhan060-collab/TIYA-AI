@@ -90,6 +90,7 @@ import { ChatScreen } from './components/ChatScreen';
 import { BottomNav } from './components/BottomNav';
 import { NotificationsSheet } from './components/NotificationsSheet';
 import { AdminScreen } from './components/admin/AdminScreen';
+import { PanelTheme } from './components/desktop/PanelTheme'; // Dec 18 2026: PC pages follow ☀ / 🌙
 import { MotivationScreen } from './components/admin/MotivationScreen';
 import { SettingsHub } from './components/settings/SettingsHub';
 import { ConnectionsPage } from './components/settings/ConnectionsPage';
@@ -3379,15 +3380,15 @@ export default function App() {
                   }}
                 />
               ) : desktopTab === 'pc' ? (
-                <div className="flex h-full min-h-0 flex-col gap-1.5">
+                <PanelTheme>
                 <button type="button" onClick={deskBack} data-testid="pc-back" className="self-start px-1 text-[11px] font-bold tracking-wider text-teal-400">‹ BACK</button>
                 <PcControlPage userId={session.user.id} embedded part={pcSection === 'pc_live' ? 'live' : pcSection === 'pc_files' ? 'files' : pcSection === 'pc_safety' ? 'safety' : pcSection === 'pc_recipes' ? 'recipes' : 'status'} />
-                </div>
+                </PanelTheme>
               ) : desktopTab === 'writer' ? (
-                <div className="flex h-full min-h-0 flex-col gap-1.5">
+                <PanelTheme>
                   <button type="button" onClick={deskBack} data-testid="writer-back" className="self-start px-1 text-[11px] font-bold tracking-wider text-teal-400">‹ BACK</button>
                   <div className="min-h-0 flex-1"><WriterPanel initialText={writerInbox} onUsed={() => setWriterInbox(null)} /></div>
-                </div>
+                </PanelTheme>
               ) : (
                 <div className="flex h-full min-h-0 flex-col gap-1.5">
                   <button type="button" onClick={deskBack} data-testid="team-back" className="self-start px-1 text-[11px] font-bold tracking-wider text-teal-400">‹ BACK</button>

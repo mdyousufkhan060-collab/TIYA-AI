@@ -352,3 +352,15 @@ main.pc-admin-page{zoom:.88} /* its left margin is zoomed too: 503px x .88 = 442
 .adm-light .border-\[\#243049\] { border-color: #e2e8f0 !important; }
 .adm-light .bg-\[\#121a29\] { background-color: #f1f5f9 !important; }
 .adm-light .text-\[\#9aa7bb\] { color: #64748b !important; }
+
+/* 🔒 Dec 18 2026 (owner): PC pages (PC status · Live work · Files · Safety · My recipes) in the light look — white cards, dark words */
+.adm-light [data-testid="pc-control"]{background:#f4f6f9!important;color:#0f172a}
+.adm-light [data-testid="pc-control"] [class*="bg-white/"]{background-color:#ffffff!important}
+.adm-light [data-testid="pc-control"] [class*="border-white/"]{border-color:#e2e8f0!important}
+.adm-light [data-testid="pc-control"] .text-pink-100,.adm-light [data-testid="pc-control"] .text-pink-200{color:#be185d!important}
+.adm-light [data-testid="pc-control"] .text-emerald-100{color:#047857!important}
+.adm-light [data-testid="pc-control"] .text-amber-50,.adm-light [data-testid="pc-control"] .text-amber-100{color:#92400e!important}
+.adm-light [data-testid="pc-control"] .bg-emerald-900\/60{background-color:#dcfce7!important}
+.adm-light [data-testid="pc-control"] .bg-\[\#3a2a08\]{background-color:#fef3c7!important}
+.adm-light [data-testid="pc-control"] .bg-pink-600{color:#fff!important}
+.pc-light{background:transparent}
