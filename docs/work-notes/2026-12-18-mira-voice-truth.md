@@ -10,3 +10,9 @@ Also the phone-notification copy of the same message made a second line.
 
 **Test:** send "ওয়েবসাইটের দাম কত?" to the MY ROSE BD page from a tester account → MIRA says "…উত্তর পাঠিয়ে দিয়েছি।"
 **Undo:** revert this commit.
+
+## Update 19:55 — no fixed sentence at all (owner: "বান্ধা কোনো লাইন থাকবে না")
+- MIRA now gets the facts for each new message (where, who, what they wrote, answered + reply gist / owner must answer / waiting)
+  and says it in her own words with MIRA_BRAIN, via `think()` from `src/lib/pcAgent.ts` (user's own Gemini key → Groq → pool).
+- If no AI is reachable she says only the bare facts (place: name — text), nothing invented.
+- She waits 12 s (was 8 s) so the auto reply can go first.

@@ -4,6 +4,8 @@ import { speakText } from '../lib/feedback';
 import { getReplyMode } from '../lib/replyMode';
 import { startBizInboxSync } from '../lib/bizInboxSync';
 import { AGENT_VOICE } from '../lib/agentTalk';
+import { MIRA_BRAIN } from '../lib/agentBrains/mira';
+import { think } from '../lib/pcAgent';
 
 /**
  * INBOX (Dec 7 2026, owner OK rose_business_inbox_mockup): Business users only. Starts the phone queue sync
@@ -30,35 +32,45 @@ export function useInboxVoice({ userId, voiceName, apiKey, busy }: Opts) {
     const chans: Array<ReturnType<typeof supabase.channel>> = [];
     const webSaid = new Map<string, number>();
     let timer = 0;
-    // 🔒 Dec 18 2026 (owner): say what really happened — already answered (auto reply sent) or the owner must answer
-    const tail = async (x: { c: string; id?: string; at?: string }) => {
+    // 🔒 Dec 18 2026 (owner: "বান্ধা কোনো লাইন থাকবে না"): no fixed sentence. Gather what really happened to each message
+    // (who, where, what they wrote, was a reply already sent and what it said, or does the owner have to answer) and MIRA
+    // says it in her own words with her own brain. Thinks with the user's own key first (think() in pcAgent.ts).
+    const facts = async (x: { c: string; who: string; what: string; id?: string; at?: string }) => {
+      let state = 'unknown';
+      let reply = '';
       try {
         if (x.id) {
           const { data: r } = await supabase.from('business_messages').select('status,needs_human').eq('id', x.id).maybeSingle();
-          const st = (r as { status?: string; needs_human?: boolean } | null);
-          if (st?.status === 'auto_replied') return 'উত্তর পাঠিয়ে দিয়েছি।';
-          if (st?.needs_human) return 'এটার উত্তর আপনাকে দিতে হবে, INBOX-এ দেখুন।';
+          const st = r as { status?: string; needs_human?: boolean } | null;
+          if (st?.status === 'auto_replied') state = 'answered';
+          else if (st?.needs_human) state = 'owner_must_answer';
         }
-        if (x.at) {
-          const to = new Date(new Date(x.at).getTime() + 120000).toISOString();
-          const { count } = await supabase.from('business_messages').select('id', { count: 'exact', head: true })
-            .eq('channel', x.c).eq('direction', 'out').eq('status', 'sent').gte('created_at', new Date(new Date(x.at).getTime() - 30000).toISOString()).lte('created_at', to);
-          if (count) return 'উত্তর পাঠিয়ে দিয়েছি।';
+        if (x.at && state !== 'owner_must_answer') {
+          const t0 = new Date(x.at).getTime();
+          const { data: o } = await supabase.from('business_messages').select('body')
+            .eq('channel', x.c).eq('direction', 'out').eq('status', 'sent')
+            .gte('created_at', new Date(t0 - 30000).toISOString()).lte('created_at', new Date(t0 + 120000).toISOString())
+            .order('created_at', { ascending: false }).limit(1);
+          const ob = (o as Array<{ body?: string }> | null)?.[0]?.body;
+          if (ob) { state = 'answered'; reply = short(ob); }
         }
-      } catch { /* fall through */ }
-      return 'INBOX-এ দেখুন।';
+      } catch { /* keep unknown */ }
+      return `- where: ${NAME[x.c] || x.c}; from: ${x.who}; they wrote: "${x.what}"; result: ${state}${reply ? `; reply already sent: "${reply}"` : ''}`;
     };
     const say = async () => {
       timer = 0;
-      // 🔒 Dec 18 2026 (owner): one line per message even when the phone notification copied it too
       const seen = new Set<string>();
       const list = pending.splice(0).filter((x) => { const k = `${x.c}|${x.what}`; if (seen.has(k)) return false; seen.add(k); return true; });
       if (!list.length || getReplyMode() === 'text') return;
       for (let i = 0; i < 40 && optsRef.current.busy(); i++) await new Promise((r) => setTimeout(r, 3000));
-      const one = (x: { c: string; who: string; what: string }) => `${NAME[x.c] || 'INBOX'}-এ ${x.who} লিখেছেন: ${x.what || 'একটা মেসেজ'}।`;
-      const text = list.length === 1
-        ? `MIRA বলছি। ${one(list[0])} ${await tail(list[0])}`
-        : `MIRA বলছি। ${list.length}টা নতুন মেসেজ এসেছে। ${list.slice(0, 2).map(one).join(' ')}${list.length > 2 ? ` আরো ${list.length - 2}টা INBOX-এ আছে।` : ''}`;
+      const lines = await Promise.all(list.slice(0, 4).map(facts));
+      const sys = `You are MIRA, the team member who handles customer messages for the owner's business.\n${MIRA_BRAIN}\n` +
+        'Now tell the owner OUT LOUD about the new messages below, in your own natural spoken Bangla, like a person in the office would. ' +
+        'Only the facts given: where it came from, who, the gist of what they want, and what happened — if result is answered, say it was already answered (and the gist of the reply); ' +
+        'if owner_must_answer, say he needs to answer and why it matters; if unknown, say it is waiting in INBOX. Never claim anything not in the facts. ' +
+        `No greetings every time, no lists, no English except names; 1-2 short sentences${list.length > 1 ? ' in total' : ''}. Plain text only.`;
+      const said = (await think(sys, `New messages (${list.length}):\n${lines.join('\n')}`, 160).catch(() => '')).replace(/[*#_`]/g, '').trim();
+      const text = said || list.map((x) => `${NAME[x.c] || 'INBOX'}: ${x.who} — ${x.what}`).join('। '); // no AI reachable → only the bare facts
       await new Promise<void>((done) => {
         void speakText(text, AGENT_VOICE.mira || optsRef.current.voiceName, done, optsRef.current.apiKey).then((err) => { if (err) done(); });
         window.setTimeout(done, 30000);
@@ -76,7 +88,7 @@ export function useInboxVoice({ userId, voiceName, apiKey, busy }: Opts) {
           const m = p.new as { id?: string; created_at?: string; channel?: string; direction?: string; customer_name?: string; body?: string };
           if (m.direction !== 'in' || !m.channel || !NAME[m.channel]) return;
           pending.push({ c: m.channel, who: String(m.customer_name || 'একজন গ্রাহক').split(' · ')[0].slice(0, 40), what: short(String(m.body || '')), id: m.id, at: m.created_at });
-          if (!timer) timer = window.setTimeout(() => void say(), 8000);
+          if (!timer) timer = window.setTimeout(() => void say(), 12000); // time for the auto reply to go first
         })
         .subscribe();
       // 🔒 Dec 14 2026: the shop's WEBSITE CHAT too (a customer writes on the shop's site)
