@@ -52,6 +52,7 @@ import { CLEANUP_ZAYAN } from './roseFiles/cleanupZayan';
 import { CLEANUP_ARIN } from './roseFiles/cleanupArin';
 import { CLEANUP_MIRA } from './roseFiles/cleanupMira';
 import { CLEANUP_NAIRA } from './roseFiles/cleanupNaira';
+import { websiteHelpFile } from './roseFiles/websiteHelp';
 
 // load today's prices as soon as ROSE starts, so even her first answer uses them
 void refreshLivePrices();
@@ -163,6 +164,7 @@ export const GUIDE_TOPICS: Record<string, string> = {
   can_do: 'what ROSE can do for this user',
   personal_mode: 'Personal mode', student_mode: 'Student mode', business_mode: 'Business mode guide',
   business_menu: 'Business menu bars', plans: 'plans, 3 modes, website prices', premium: 'ROSE Premium, free use, benefits, yearly',
+  website_help: 'help a website customer set up / run their shop: free address (subdomain), own domain DNS, publish, sharing the link, when to give our WhatsApp',
   auto_pilot: 'Auto-pilot, discount rules, approvals', store_builder: 'make a myrosebd.com website', ready_shops: 'our ready shop designs / demo shops',
   site_tour: 'ROSE TOUR of a site', order_shield: 'Order Shield, fake / duplicate orders, OTP, block', customer_address: "how to address a shop's customers",
   team_access: 'staff, manager, moderator, access', connect_sites: 'connect another website, pixel, WordPress/Shopify', voice_messages: 'voice messages on Messenger/WhatsApp',
@@ -188,6 +190,7 @@ export function guideByTopic(topic: string, mode: string | null | undefined, isA
     case 'plans': return [plansFile(), plansGuideFile()].join('\n\n');
     case 'premium': return [premiumFile(), premiumBenefitsFile(), YEARLY_PREMIUM].join('\n\n');
     case 'auto_pilot': return AUTO_PILOT;
+    case 'website_help': return websiteHelpFile();
     case 'store_builder': return STORE_BUILDER;
     case 'ready_shops': return roseShopsFile(isAdmin);
     case 'site_tour': return SITE_TOUR;

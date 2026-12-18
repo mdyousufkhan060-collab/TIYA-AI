@@ -1,4 +1,5 @@
 import { LANDING_PAGES } from './roseFiles/landingPages';
+import { websiteHelpFile } from './roseFiles/websiteHelp'; // 🔒 Dec 18 2026: setup help, step by step
 /**
  * ROSE's website files (her "memory" for myrosebd.com websites), one file per job so she never mixes them:
  *   WEBSITE_RULES        what ROSE may and may never do (always added with any of the others)
@@ -61,11 +62,12 @@ ASK ROSE (top of the menu): change the shop's look by writing or speaking, PREVI
 
 export function websiteGuidesFor(recentText: string): string {
   const t = recentText || '';
-  if (!/website|ওয়েবসাইট|ওয়েব সাইট|store|shop|দোকান|শপ|admin|অ্যাডমিন|এডমিন|myrosebd|ডিজাইন|design|banner|ব্যানার|product|প্রোডাক্ট|ক্যাটাগরি|category|landing|ল্যান্ডিং|লেন্ডিং|ল্যান্ডিন|অফার পেজ|সেল পেজ/i.test(t)) return '';
+  if (!/website|ওয়েবসাইট|ওয়েব সাইট|store|shop|দোকান|শপ|admin|অ্যাডমিন|এডমিন|myrosebd|ডিজাইন|design|banner|ব্যানার|product|প্রোডাক্ট|ক্যাটাগরি|category|landing|ল্যান্ডিং|লেন্ডিং|ল্যান্ডিন|অফার পেজ|সেল পেজ|domain|ডোমেইন|ডোমেন|ডমেইন|ডোমিং|সাবডোমেইন|dns/i.test(t)) return '';
   const parts = [WEBSITE_RULES, STORE_ADMIN_GUIDE];
   // Dec 9 2026 20:45 (owner): the landing page file whenever a landing / offer / ad page is talked about
   if (/landing|ল্যান্ডিং|লেন্ডিং|ল্যান্ডিন|অফার পেজ|সেল পেজ|lp\/|5\.4|অ্যাডের পেজ|এডের পেজ/i.test(t)) parts.push(LANDING_PAGES);
   if (/বানা|তৈরি|create|make|build|new|নতুন|কিভাবে|কীভাবে|how/i.test(t)) parts.push(WEBSITE_BUILD_GUIDE);
+  if (/domain|ডোমেইন|ডোমেন|ডমেইন|ডোমিং|subdomain|সাবডোমেইন|সাব ডোমেইন|dns|ঠিকানা|লিংক|link|publish|পাবলিশ|সেট|set ?up|কিভাবে|কীভাবে|কেমনে|বুঝ|পারছি না|পারতেছি না|হচ্ছে না|how|help|সাহায্য/i.test(t)) parts.push(websiteHelpFile());
   if (/ডিজাইন|design|রং|রঙ|color|colour|কালার|button|বাটন|theme|থিম|birthday|বার্থডে|eid|ঈদ/i.test(t)) parts.push(WEBSITE_DESIGN_GUIDE.split('ANSWER FORMAT')[0]);
   return `\n\nMYROSEBD.COM WEBSITE FILES:\n${parts.join('\n\n')}`;
 }
