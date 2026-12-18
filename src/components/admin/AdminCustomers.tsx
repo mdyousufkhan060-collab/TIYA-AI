@@ -15,7 +15,9 @@ import { ChevronDown, ChevronRight, Crown, Globe, Loader2, LogIn, Menu, MessageC
 import { supabase } from '../../lib/supabase';
 import { AskHost, askType, askYes, tell } from './AskDialog';
 import { STORE_PLANS, STORE_TOTALS, TRIAL_DAYS, type StorePlanId } from '../../utils/storePlans';
-import { ReachBody, StageFilter, stageOf, type StageKey } from './CustomerReach'; // 🔒 Dec 17 2026: contact + message + stage (own file)
+import { ReachBody, StageFilter, stageOf, type StageKey } from './CustomerReach';
+import { CustomerPageTop, GmailPic, shopHost } from './CustomerPageTop'; // 🔒 Dec 18 2026 (owner OK, Customers-page-mockup-v2): one Gmail = its own page
+import { useBackHandler } from '../../lib/backStack'; // 🔒 Dec 17 2026: contact + message + stage (own file)
 
 export const VOICE_RATE_TK = 8; // 🔒 owner OK Dec 4 2026 12:03: 1 voice minute = 8 Tk (Gemini 3.8 Live ≈ 3.7 Tk + long-talk, VAT, card, bKash, server)
 const TEXT_RATE_TK = 99 / 250; // from the Mini top-up (99 Tk = 250 texts, Dec 7 2026)
@@ -169,23 +171,18 @@ const GiveCredits: React.FC<{ c: Cust; plans: Plan[]; onDone: () => void; onPrev
   );
 };
 
-const Avatar: React.FC<{ src: string; letter: string; size?: number }> = ({ src, letter, size = 48 }) => {
-  const [bad, setBad] = useState(false);
-  if (src && !bad) return <img src={src} alt="" referrerPolicy="no-referrer" onError={() => setBad(true)} style={{ width: size, height: size }} className="shrink-0 rounded-full bg-white object-cover ring-2 ring-slate-200" />;
-  return <span style={{ width: size, height: size }} className="grid shrink-0 place-items-center rounded-full bg-blue-600 text-lg font-extrabold text-white">{letter}</span>;
-};
-
 /** Dec 2 9:28 AM (owner): the 3 bars under a Gmail are as long as the Gmail bar, one under the other; a small chip
  *  says FREE PLAN / 3 MONTHS / PREMIUM by itself; tap = its plan details right under it (never jumps to the website) */
-const PlanBar: React.FC<{ icon: React.ReactNode; color: string; title: string; info: string; chip: string; chipOn?: boolean; children?: React.ReactNode; testId?: string }> = ({ icon, color, title, info, chip, chipOn, children, testId }) => {
+const PlanBar: React.FC<{ icon: React.ReactNode; color: string; title: string; info: string; chip: string; chipOn?: boolean; children?: React.ReactNode; testId?: string; n?: number }> = ({ icon, color, title, info, chip, chipOn, children, testId, n }) => {
   const [o, setO] = useState(false);
   return (
     <div>
       <button type="button" onClick={() => setO(!o)} data-testid={testId} className={`flex w-full items-center gap-3 rounded-2xl border-2 bg-white p-3 text-left shadow-[0_3px_10px_rgba(15,23,42,.06)] ${o ? '' : 'border-slate-100'}`} style={o ? { borderColor: color } : undefined}>
+        {n != null && <span className="w-5 shrink-0 text-[11px] font-extrabold text-slate-400">{String(n).padStart(2, '0')}</span>}
         <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full text-white shadow-md" style={{ background: color }}>{icon}</span>
         <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-2">
-            <span className="truncate text-[14px] font-extrabold tracking-wide text-slate-900">{title}</span>
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <span className="max-w-full truncate text-[14px] font-extrabold tracking-wide text-slate-900">{title}</span>
             <span className={`shrink-0 rounded-full px-2 py-0.5 text-[9.5px] font-extrabold ${chipOn ? 'text-white' : 'bg-slate-200 text-slate-600'}`} style={chipOn ? { background: color } : undefined}>{chip}</span>
           </span>
           <span className="block truncate text-[11.5px] text-slate-500">{info}</span>
@@ -317,10 +314,10 @@ const GiveWebsite: React.FC<{ c: Cust; onDone: () => void; onPreview?: (p: WebPr
 const MODES = ['personal', 'student', 'business'] as const;
 
 const CustomerCard: React.FC<{
-  c: Cust; plans: Plan[]; isAdmin: boolean; open: boolean; onToggle: () => void; busy: string;
+  c: Cust; plans: Plan[]; isAdmin: boolean; open: boolean; onToggle: () => void; busy: string; hi?: boolean;
   flip: (c: Cust, part: 'login' | 'credits' | 'website' | 'yearly', on: boolean) => Promise<void>; flipKey: (c: Cust, col: 'ai_gemini' | 'ai_groq', on: boolean) => Promise<void>; giveYear: (c: Cust) => Promise<void>; reload: () => void; flipBiz: (c: Cust, on: boolean) => Promise<void>;
   onOpenStore: (id: string) => void; onOpenRose: (email: string) => void; onOpenWebsitePlans: () => void; onDeleted: (msg: string) => void;
-}> = ({ c, plans, isAdmin, open, onToggle, busy, flip, flipKey, flipBiz, giveYear, reload, onOpenStore, onOpenRose, onOpenWebsitePlans, onDeleted }) => {
+}> = ({ c, plans, isAdmin, open, onToggle, hi, busy, flip, flipKey, flipBiz, giveYear, reload, onOpenStore, onOpenRose, onOpenWebsitePlans, onDeleted }) => {
   const [menu, setMenu] = useState(false);
   const [delBusy, setDelBusy] = useState(false);
   const logo = c.business?.logo || c.stores[0]?.logo || c.avatar || '';
@@ -334,6 +331,11 @@ const CustomerCard: React.FC<{
   const [modeBusy, setModeBusy] = useState(false);
   const [webPrev, setWebPrev] = useState<WebPrev>(null);
   const [aiPrev, setAiPrev] = useState<CreditPrev>(null);
+  // 🔒 Dec 18 2026 (owner): ROSE PREMIUM when they took ROSE (tokens / server key / ROSE Business year), else ROSE FREE;
+  // the WEBSITE · SHOP bar shows only for BUSINESS (or Business access / a shop / a website plan) — PERSONAL shows none
+  const rosePrem = aiPaid || year;
+  const showWeb = c.mode === 'business' || c.biz_access === true || c.stores.length > 0 || Boolean(c.website);
+  const [bizNote, setBizNote] = useState(false);
   const setMode = async (m: string) => {
     if (m === c.mode) return;
     if (!await askYes(`${c.email}: change ROSE to ${m.toUpperCase()}?`)) return;
@@ -342,6 +344,7 @@ const CustomerCard: React.FC<{
     setModeBusy(false);
     const d = data as { ok?: boolean; error?: string } | null;
     if (error || !d?.ok) return void tell(error?.message || d?.error || 'Could not change');
+    setBizNote(m === 'business');
     if (m === 'business' && !year && await askYes('Also give ROSE BUSINESS · 1 YEAR (premium)?')) await giveYear(c);
     reload();
   };
@@ -357,56 +360,62 @@ const CustomerCard: React.FC<{
     onDeleted(`${c.email} deleted from the server.`);
   };
   const item = 'flex w-full items-center gap-2 px-3 py-2.5 text-left text-[12.5px] font-bold text-slate-800 hover:bg-slate-100';
-  return (
-    <div>
-      <div className={`relative flex w-full items-center gap-3 rounded-2xl border-2 bg-white p-3 shadow-[0_3px_10px_rgba(15,23,42,.06)] ${open ? 'border-pink-500 bg-pink-50' : 'border-slate-100'}`}>
-        <button type="button" onClick={onToggle} data-testid={`customer-${c.email}`} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-          <Avatar src={logo} letter={(c.email[0] || '?').toUpperCase()} />
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[14px] font-extrabold text-slate-900">{c.email}</span>
-            <span className="block truncate text-[11.5px] text-slate-500">{[c.name, place, `since ${day(c.created_at)}`].filter(Boolean).join(' · ')}{c.blocked ? ' · BLOCKED' : ''}</span>
-            <span className="mt-1 flex flex-wrap gap-1">
-              {isAdmin && <span className="rounded-full bg-slate-900 px-2 py-0.5 text-[9.5px] font-extrabold text-white">ADMIN</span>}
-              {/* Dec 4 2026 11:41 (owner OK, personal_demo2): the ROSE category on every Gmail + BUSINESS ACCESS when given */}
-              <span className={`rounded-full px-2 py-0.5 text-[9.5px] font-extrabold ${c.mode === 'business' ? 'bg-amber-100 text-amber-800' : c.mode === 'student' ? 'bg-indigo-100 text-indigo-700' : c.mode === 'personal' ? 'bg-pink-100 text-pink-700' : 'bg-slate-100 text-slate-500'}`}>{c.mode === 'business' ? '💼 Business' : c.mode === 'student' ? '🎓 Student' : c.mode === 'personal' ? '🌸 Personal' : 'Not chosen'}</span>
-              {c.mode !== 'business' && c.biz_access === true && <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[9.5px] font-extrabold text-white">BUSINESS ACCESS</span>}
-              {credits && <span className="rounded-full bg-violet-600 px-2 py-0.5 text-[9.5px] font-extrabold text-white">CREDITS</span>}
-              {web && <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[9.5px] font-extrabold text-white">WEBSITE</span>}
-              {year && <span className="rounded-full bg-pink-600 px-2 py-0.5 text-[9.5px] font-extrabold text-white">BUSINESS</span>}
-              {!isAdmin && (() => { const st = stageOf(c); return <span className={`rounded-full px-2 py-0.5 text-[9.5px] font-extrabold ${st.cls}`}>{st.label}</span>; })()}
-            </span>
-          </span>
-          {open ? <ChevronDown className="h-5 w-5 shrink-0 text-pink-600" /> : <ChevronRight className="h-5 w-5 shrink-0 text-pink-600" />}
-        </button>
+  const menuEl = (
+    <div className="relative">
         <button type="button" onClick={() => setMenu(!menu)} aria-label="Menu" data-testid="customer-menu" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-slate-700 hover:bg-slate-100">
           {delBusy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Menu className="h-5 w-5" />}
         </button>
         {menu && (
-          <div className="absolute top-14 right-2 z-20 w-56 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+          <div className="absolute top-11 right-0 z-20 w-56 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
             <button type="button" className={item} onClick={() => { setMenu(false); if (!open) onToggle(); }}><Sparkles className="h-4 w-4 text-violet-600" /> GIVE ROSE TOKENS</button>
             <button type="button" className={item} onClick={() => { setMenu(false); if (!open) onToggle(); }}><Globe className="h-4 w-4 text-blue-600" /> GIVE WEBSITE</button>
             <button type="button" className={item} onClick={() => { setMenu(false); void giveYear(c); }}><Crown className="h-4 w-4 text-pink-600" /> GIVE ROSE BUSINESS · 1 YEAR</button>
             {!isAdmin && <button type="button" className={item + ' text-rose-600'} onClick={() => void del()} data-testid="customer-delete"><Trash2 className="h-4 w-4" /> DELETE GMAIL</button>}
           </div>
         )}
+    </div>
+  );
+  const shop = c.stores[0];
+  if (!open)
+    return (
+      <div id={`cust-row-${c.id}`} className={`flex w-full items-center gap-3 rounded-2xl border-2 bg-white p-3 shadow-[0_3px_10px_rgba(15,23,42,.06)] transition-all duration-500 ${hi ? 'border-pink-500 bg-pink-50 ring-4 ring-pink-300/40' : 'border-slate-100'}`}>
+        <button type="button" onClick={onToggle} data-testid={`customer-${c.email}`} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+          <GmailPic src={c.avatar || logo} letter={(c.email[0] || '?').toUpperCase()} size={46} />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[14px] font-extrabold text-slate-900">{c.email}</span>
+            <span className="block truncate text-[11.5px] text-slate-500">{[c.name, place].filter(Boolean).join(' · ')}{c.blocked ? ' · BLOCKED' : ''}</span>
+            {shop
+              ? <span className="mt-0.5 block truncate text-[11.5px] font-bold text-blue-700">🛍 {shop.name} · {shopHost(shop)}{c.stores.length > 1 ? ` +${c.stores.length - 1}` : ''}</span>
+              : <span className="mt-0.5 inline-block rounded-md bg-slate-100 px-1.5 text-[11px] font-extrabold text-slate-400">🛍 NO SHOP</span>}
+            <span className="mt-1 flex flex-wrap gap-1">
+              {isAdmin && <span className="rounded-full bg-slate-900 px-2 py-0.5 text-[9.5px] font-extrabold text-white">ADMIN</span>}
+              <span className={`rounded-full px-2 py-0.5 text-[9.5px] font-extrabold text-white ${c.mode === 'business' ? 'bg-amber-600' : c.mode === 'student' ? 'bg-indigo-600' : c.mode === 'personal' ? 'bg-teal-600' : 'bg-slate-400'}`}>{(c.mode || 'NOT CHOSEN').toUpperCase()}</span>
+              {c.mode !== 'business' && c.biz_access === true && <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[9.5px] font-extrabold text-white">BUSINESS ACCESS</span>}
+              <span className={`rounded-full px-2 py-0.5 text-[9.5px] font-extrabold text-white ${rosePrem ? 'bg-pink-600' : 'bg-slate-500'}`}>{rosePrem ? 'ROSE PREMIUM' : 'ROSE FREE'}</span>
+              {web && <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[9.5px] font-extrabold text-white">WEBSITE</span>}
+              {!isAdmin && (() => { const st = stageOf(c); return <span className={`rounded-full px-2 py-0.5 text-[9.5px] font-extrabold ${st.cls}`}>{st.label}</span>; })()}
+            </span>
+          </span>
+          <ChevronRight className="h-5 w-5 shrink-0 text-pink-600" />
+        </button>
       </div>
+    );
+  let n = 0;
+  return (
+    <div>
+      <CustomerPageTop c={c} place={place} onBack={onToggle} onOpenRose={() => onOpenRose(c.email)} menu={menuEl}
+        mode={c.mode} modeBusy={modeBusy} onMode={(m) => void setMode(m)} showModes />
+      {bizNote && c.mode === 'business' && (
+        <p className="mt-2 rounded-xl bg-amber-100 px-3 py-2 text-[12.5px] font-bold text-amber-800">✓ BUSINESS চালু — নিচে বিজনেসের বার এসে গেছে, তার ROSE-এও বিজনেস বাটন চলে গেছে</p>
+      )}
       {open && (
-        <div className="mt-2 space-y-2">
+        <div className="mt-3 space-y-2">
           {/* 1 · ROSE APP: which mode they use, ROSE BUSINESS yearly plan, login */}
-          <PlanBar icon={<Crown className="h-6 w-6" />} color="#db2777" testId="cust-rose-bar"
+          <PlanBar n={++n} icon={<Crown className="h-6 w-6" />} color="#db2777" testId="cust-rose-bar"
             title={`ROSE · ${(c.mode || 'not chosen').toUpperCase()}`}
-            chip={yearTaken ? (c.yearly?.status === 'off' ? 'OFF' : live(c.yearly?.ends_at) ? `${c.yearly?.source === 'lifetime' ? 'FREE 1 YEAR · LIFETIME' : 'PREMIUM'} · ${daysLeft(c.yearly?.ends_at)}D LEFT` : 'ENDED') : 'FREE PLAN'} chipOn={year}
+            chip={!yearTaken && !rosePrem ? 'ROSE FREE' : yearTaken ? (c.yearly?.status === 'off' ? 'OFF' : live(c.yearly?.ends_at) ? `${c.yearly?.source === 'lifetime' ? 'FREE 1 YEAR · LIFETIME' : 'PREMIUM'} · ${daysLeft(c.yearly?.ends_at)}D LEFT` : 'ENDED') : 'FREE PLAN'} chipOn={year}
             info={`${c.blocked ? 'LOGIN BLOCKED · ' : ''}last seen ${day(c.last_seen_at)}`}>
-            {/* Dec 2 9:39 AM (owner): change their mode from here (Personal → Business etc.); Business can also get 1 year */}
-            <div className="space-y-1">
-              <span className="text-[11px] font-bold tracking-wide text-slate-500">MODE · tap to change</span>
-              <div className="grid grid-cols-3 gap-1.5">
-                {MODES.map((m) => (
-                  <button key={m} type="button" disabled={modeBusy} data-testid={`cust-mode-${m}`} onClick={() => void setMode(m)}
-                    className={`h-9 rounded-xl text-[11px] font-extrabold ${c.mode === m ? 'bg-pink-600 text-white' : 'border border-slate-300 bg-white text-slate-700'}`}>{m.toUpperCase()}</button>
-                ))}
-              </div>
-            </div>
+            {/* 🔒 Dec 18 2026: MODE buttons moved to the top of the Gmail's page (CustomerPageTop.tsx) */}
             {c.mode !== 'business' && (
               <Line k="BUSINESS ACCESS" v={c.biz_access === true ? `Shop + Business bar ON · ROSE stays ${(c.mode || 'personal').toUpperCase()}` : 'Off · only ROSE buttons'}
                 right={<Switch on={c.biz_access === true} busy={busy === c.id + 'biz'} onChange={(v) => void flipBiz(c, v)} testId="cust-biz-access" />} />
@@ -419,9 +428,9 @@ const CustomerCard: React.FC<{
               <button type="button" onClick={() => onOpenRose(c.email)} className="h-10 flex-1 rounded-xl border-2 border-pink-600 text-[11.5px] font-extrabold text-pink-700">OPEN THEIR ROSE</button>
             </div>
           </PlanBar>
-          {/* 2 · WEBSITE: its plan here (never opens their website) */}
-          <PlanBar icon={<Globe className="h-6 w-6" />} color="#2563eb" testId="cust-website-bar"
-            title="WEBSITE"
+          {/* 2 · WEBSITE: its plan here (never opens their website); 🔒 Dec 18 2026: only for BUSINESS */}
+          {showWeb && <PlanBar n={++n} icon={<Globe className="h-6 w-6" />} color="#2563eb" testId="cust-website-bar"
+            title={`WEBSITE · ${c.stores[0]?.name?.toUpperCase() || 'SHOP'}`}
             chip={!web ? 'NO WEBSITE' : c.website ? (isLifetime(c.website.ends_at) ? 'LIFETIME' : !live(c.website.ends_at) ? 'ENDED' : /trial/i.test(c.website.plan) ? 'FREE TRIAL' : `${c.website.months} MONTHS · ${String(c.website.plan).toUpperCase()}`) : 'NO PLAN'}
             chipOn={Boolean(c.website && live(c.website.ends_at))}
             info={c.stores.length ? c.stores.map((s) => `${s.domain || s.slug + '.myrosebd.com'}${s.suspended ? ' (OFF)' : ''}`).join(', ') : web ? 'no shop yet' : 'not taken'}>
@@ -452,9 +461,9 @@ const CustomerCard: React.FC<{
             ))}
             {c.stores.length > 0 && <Line k="WEBSITE ON/OFF" v={webOn ? 'Open for buyers' : 'Closed'} right={<Switch on={webOn} busy={busy === c.id + 'website'} onChange={(v) => void flip(c, 'website', v)} testId="cust-website" />} />}
             <GiveWebsite c={c} onDone={reload} onPreview={setWebPrev} />
-          </PlanBar>
+          </PlanBar>}
           {/* 3 · AI (API): free own key or ROSE PREMIUM (server key + credits) */}
-          <PlanBar icon={<Sparkles className="h-6 w-6" />} color="#7c3aed" testId="cust-credits-bar"
+          <PlanBar n={++n} icon={<Sparkles className="h-6 w-6" />} color="#7c3aed" testId="cust-credits-bar"
             title="AI · API KEY"
             chip={aiPaid ? (c.ai_paused ? 'PAUSED' : 'PREMIUM') : 'FREE KEY'} chipOn={aiPaid && !c.ai_paused}
             info={aiPaid ? `${tkn(c.tokens ?? 0)} ROSE tokens left${live(c.paid_until) ? ' · ends ' + day(c.paid_until) : ''}` : 'uses their own free Gemini / Groq key'}>
@@ -473,7 +482,7 @@ const CustomerCard: React.FC<{
           </PlanBar>
           {/* 4 · 🔒 Dec 17 2026 (owner OK, Customers-Message-mockup): CONTACT + MESSAGE (MIRA's text, sent only on SEND) */}
           {!isAdmin && (
-            <PlanBar icon={<MessageCircle className="h-6 w-6" />} color="#e11d48" testId="cust-reach-bar"
+            <PlanBar n={++n} icon={<MessageCircle className="h-6 w-6" />} color="#e11d48" testId="cust-reach-bar"
               title="CONTACT · MESSAGE" chip={stageOf(c).label} chipOn
               info={`last seen ${day(c.last_seen_at)} · WhatsApp / Email / App`}>
               <ReachBody c={c} />
@@ -495,6 +504,17 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
   const [msg, setMsg] = useState('');
   const [admins, setAdmins] = useState<string[]>([]);
   const [stage, setStage] = useState<StageKey | 'all'>('all');
+  // 🔒 Dec 18 2026 (owner): a Gmail opens as its own page; back (on-screen or phone) returns to the list at that Gmail, lit up
+  const [last, setLast] = useState('');
+  const back = useCallback(() => { setOpen((o) => { if (o) setLast(o); return ''; }); }, []);
+  useBackHandler(open !== '', back, 5);
+  useEffect(() => {
+    if (open) { requestAnimationFrame(() => document.querySelector('[data-testid="customer-page"]')?.scrollIntoView({ block: 'start' })); return undefined; }
+    if (!last) return undefined;
+    requestAnimationFrame(() => document.getElementById(`cust-row-${last}`)?.scrollIntoView({ block: 'center' }));
+    const t = window.setTimeout(() => setLast(''), 2600);
+    return () => window.clearTimeout(t);
+  }, [open, last]);
   useEffect(() => { void supabase.rpc('admin_list_admins').then(({ data }) => setAdmins(((data as string[]) || []).map((e) => e.toLowerCase()))); }, []);
 
   const load = useCallback(async (query: string) => {
@@ -556,24 +576,27 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
   return (
     <div className="space-y-3">
       <AskHost />
+      {!open && <>
       <div className="relative">
         <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search: Gmail · name · phone · order no · support ID" data-testid="customers-search"
           className="h-12 w-full rounded-2xl border border-slate-300 bg-white pr-3 pl-9 text-[13px] text-slate-900 focus:border-blue-500 focus:outline-none" />
       </div>
       <StageFilter rows={rows} value={stage} onChange={setStage} />
+      </>}
       {msg && <p className="rounded-lg bg-rose-50 p-2 text-[12px] text-rose-700">{msg}</p>}
       {loading && <p className="flex items-center gap-2 text-[12px] text-slate-500"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</p>}
-      {!loading && !rows.length && <p className="text-[12.5px] text-slate-500">No customer found.</p>}
+      {!loading && !open && !rows.length && <p className="text-[12.5px] text-slate-500">No customer found.</p>}
       {/* 🔒 Dec 2 2026 21:28 (owner): the admin Gmails always stay at the top, so the admin can give plans to himself too */}
-      {[...rows].filter((r) => stage === 'all' || stageOf(r).key === stage).sort((a, b) => Number(admins.includes(b.email.toLowerCase())) - Number(admins.includes(a.email.toLowerCase()))).map((c) => (
+      {[...rows].filter((r) => (open ? r.id === open : stage === 'all' || stageOf(r).key === stage)).sort((a, b) => Number(admins.includes(b.email.toLowerCase())) - Number(admins.includes(a.email.toLowerCase()))).map((c) => (
         <CustomerCard
           key={c.id}
           c={c}
           plans={plans}
           isAdmin={admins.includes(c.email.toLowerCase())}
           open={open === c.id}
-          onToggle={() => setOpen(open === c.id ? '' : c.id)}
+          hi={last === c.id}
+          onToggle={() => (open === c.id ? back() : setOpen(c.id))}
           busy={busy}
           flip={flip}
           flipKey={flipKey}
