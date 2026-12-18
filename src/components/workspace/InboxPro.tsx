@@ -39,7 +39,7 @@ const CH: Record<string, { t: string; c: string; g: string }> = {
 const chOf = (k: string) => CH[k] || CH.website;
 const BUY = /(দাম|কত\s*টাকা|কত\?|price|prize|অর্ডার|order|নিব|নেব|নিতে চাই|available|আছে\s*\?|স্টক|stock|ডেলিভারি|delivery|কিনতে|buy|সাইজ|size|কালার|color|colour)/i;
 const UPSET = /(আসেনি|পাইনি|পাই নাই|খারাপ|নষ্ট|ফেরত|রিফান্ড|refund|ঠকা|বাজে|problem|সমস্যা|দেরি|late|ফালতু|ভুয়া|fake|কমপ্লেইন|complain|ভাঙ্গা|ভাঙা|broken|wrong|ভুল)/i;
-const SYS_WHO = /^(facebook|meta|meta business suite|whatsapp|whatsapp business|your product is approved)$/i;
+const SYS_WHO = /^(facebook|meta|meta\s+business\s+suite|whatsapp|whatsapp\s+business|your\s+product\s+is\s+approved)$/i; // \s: the app writes a no-break space
 const CODE = /(\botp\b|one[- ]?time (pass|code)|verification code|security code|login code|reset code|password|confirmation code|ওটিপি|পাসওয়ার্ড|ভেরিফিকেশন কোড)/i;
 const JUNK = (m: ProMsg) => (m.channel === 'whatsapp' || m.channel === 'messenger') && (SYS_WHO.test((m.customer_name || '').trim()) || CODE.test(m.body || ''));
 const PIC = /(https?:\/\/\S+\.(?:jpe?g|png|webp|gif)(?:\?\S*)?)/i;
