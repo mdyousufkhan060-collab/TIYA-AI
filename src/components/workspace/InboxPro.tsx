@@ -14,6 +14,7 @@
  * Customer data only through inbox_customer (owner, order staff or admin — the server checks).
  */
 import { BrandLogo } from '../brand/BrandLogo';
+import { InboxTabBar, CallsList, CallButtons, tabFit, type InboxTab } from './InboxTabs'; // 🔒 Dec 18 2026 (owner OK, Inbox-tabs-calls-mockup)
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useBackHandler } from '../../lib/backStack';
@@ -102,6 +103,7 @@ export const InboxPro: React.FC<{
     return () => ro.disconnect();
   }, []);
   const [k, setK] = useState<K>('all');
+  const [tab, setTab] = useState<InboxTab>('messages');
   const [q, setQ] = useState('');
   const T = light
     ? { bg: '#f6f7fb', card: '#ffffff', line: '#e8ebf2', tx: '#0f172a', mut: '#64748b', soft: '#f1f5f9', inB: '#f1f5f9', ring: '#ffffff', ev: '#f8fafc' }
@@ -142,7 +144,8 @@ export const InboxPro: React.FC<{
     if (x === 'waiting') return c.fresh > 0;
     return c.ch === x;
   }
-  const list = convs.filter((c) => fit(c, k) && (!q || `${c.name} ${c.msgs.map((m) => m.body).join(' ')}`.toLowerCase().includes(q.toLowerCase())));
+  const countTab = (t: InboxTab) => convs.filter((c) => tabFit(c, t)).length;
+  const list = convs.filter((c) => fit(c, k) && tabFit(c, tab) && (!q || `${c.name} ${c.msgs.map((m) => m.body).join(' ')}`.toLowerCase().includes(q.toLowerCase())));
   const cur = convs.find((c) => c.msgs.some((m) => m.id === openId)) || null;
   const wide = w >= 1100, mid = w >= 820 && !wide;
   useBackHandler(Boolean(cur) && !wide && !mid, onClose, 6);
@@ -174,7 +177,7 @@ export const InboxPro: React.FC<{
     <div className="flex gap-1.5 overflow-x-auto px-3 py-2" style={{ scrollbarWidth: 'none' }}>
       {chip('all', 'ALL')}
       {(['whatsapp', 'messenger', 'instagram', 'youtube', 'facebook_comment', 'website', 'email'] as K[]).map((x) => chip(x, chOf(x).t, x))}
-      {chip('buyer', '🔥 Buyers')}{chip('upset', '😟 Upset')}
+      {chip('buyer', '🔥 Buyers')}{/* Dec 18 2026: Upset is a tab now (InboxTabs.tsx) */}
     </div>
   );
   const tag = (t: string, bg: string, c: string) => <span className="ml-1.5 rounded-md px-1.5 py-px align-[1px] text-[8.5px] font-extrabold" style={{ background: bg, color: c }}>{t}</span>;
@@ -209,6 +212,8 @@ export const InboxPro: React.FC<{
     </div>
   );
 
+  const tabBar = <InboxTabBar tab={tab} setTab={setTab} count={countTab} light={light} line={T.line} mut={T.mut} />;
+  const body = tab === 'calls' ? <CallsList convs={convs} storeIds={storeIds} q={q} T={T} strong={strong} /> : rows;
   const customer = cur ? <CustomerPane key={cur.key} c={cur} convs={convs} admin={admin} businessId={businessId} storeIds={storeIds} T={T} strong={strong} light={light} wide={wide} split={w >= 1400} onBack={onClose} /> : null;
 
   // ---------- PC ----------
@@ -222,7 +227,7 @@ export const InboxPro: React.FC<{
           </button>
         ))}
         <p className="px-1 pt-3 pb-1 text-[10px] font-extrabold tracking-wider" style={{ color: T.mut }}>SMART</p>
-        {([['buyer', '🔥 Buyers'], ['upset', '😟 Upset'], ['waiting', '⏳ Waiting reply']] as Array<[K, string]>).map(([x, t]) => (
+        {([['buyer', '🔥 Buyers']] as Array<[K, string]>) /* Dec 18 2026: Upset + Waiting are the UPSET / NO REPLY tabs now */.map(([x, t]) => (
           <button key={x} type="button" onClick={() => setK(x)} className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[12.5px] font-extrabold" style={{ color: strong, background: k === x ? T.soft : 'transparent' }}>{t}<em className="ml-auto rounded-full px-1.5 text-[10px] not-italic" style={{ background: T.soft, color: T.mut }}>{count(x)}</em></button>
         ))}
       </div>
@@ -233,8 +238,8 @@ export const InboxPro: React.FC<{
         <div className="grid items-start gap-3" style={{ gridTemplateColumns: wide ? '210px 340px minmax(0,1fr)' : '300px minmax(0,1fr)' }}>
           {wide && nav}
           <div className="min-w-0 rounded-2xl pt-4" style={{ background: light ? '#eef1f7' : 'rgba(255,255,255,.02)' }}>
-            {search}{!wide && chips}
-            <div className="mt-2 max-h-[calc(100dvh-260px)] overflow-y-auto">{rows}</div>
+            {search}<div className="mt-1">{tabBar}</div>{!wide && tab !== 'calls' && chips}
+            <div className="mt-2 max-h-[calc(100dvh-260px)] overflow-y-auto">{body}</div>
           </div>
           <div className="min-w-0">{customer || <div className="grid h-72 place-items-center rounded-3xl text-center font-['Hind_Siliguri'] text-[14px]" style={{ border: `2px dashed ${T.line}`, color: T.mut }}>বাঁ দিক থেকে একটা মেসেজ বেছে নিন — সেই কাস্টমারের সব কিছু এখানে আসবে</div>}</div>
         </div>
@@ -245,7 +250,7 @@ export const InboxPro: React.FC<{
   // ---------- phone ----------
   return (
     <div ref={box} data-testid="inbox-pro" style={{ color: T.tx }}>
-      {cur ? customer : (<>{head}{search}{chips}{top && <div className="px-3 pb-2">{top}</div>}{rows}{bottom}</>)}
+      {cur ? customer : (<>{head}{search}<div className="mt-1">{tabBar}</div>{tab !== 'calls' && chips}{top && <div className="px-3 pb-2">{top}</div>}{body}{bottom}</>)}
     </div>
   );
 };
@@ -321,6 +326,7 @@ const CustomerPane: React.FC<{
       <div className="min-w-0">
         <p className="text-[15px] font-extrabold" style={{ color: strong }}>{name}{c.buyer && <span className="ml-1.5 rounded-md bg-red-100 px-1.5 text-[8.5px] font-extrabold text-red-600">🔥 BUYER</span>}{c.upset && <span className="ml-1.5 rounded-md bg-amber-100 px-1.5 text-[8.5px] font-extrabold text-amber-700">😟 UPSET</span>}</p>
         <p className="text-[11px]" style={{ color: T.mut }}>{[info?.phone || phone0, info?.area, info?.email || email0].filter(Boolean).join(' · ') || 'ফোন নম্বর এখনো জানা নেই'}</p>
+        {(info?.phone || phone0) && <div className="mt-1.5"><CallButtons phone={String(info?.phone || phone0)} /></div>}
         <div className="mt-1.5 flex flex-wrap gap-1">{chans.map((x) => <span key={x} className="flex items-center gap-1 rounded-lg px-1.5 py-0.5 text-[9.5px] font-extrabold" style={{ background: T.soft, color: strong }}><Mark ch={x} size={13} />{chOf(x).t}</span>)}</div>
       </div>
     </div>
