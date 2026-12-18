@@ -95,7 +95,8 @@ export const ConnectionsBody: React.FC<{ d: Det | null; userId: string }> = ({ d
         </button>
       )}
       <p className="text-center font-['Hind_Siliguri'] text-[10.5px] text-slate-400">শুধু দেখা — অ্যাডমিন কিছু পাঠায় না, কোনো টোকেন দেখা যায় না</p>
-      {inbox && <div className="rounded-2xl bg-slate-50 p-1"><BusinessInbox ownerId={userId} admin /></div>}
+      {/* Dec 18 2026 (owner: "সাদার ভিতরে কালো কেন"): this card is white, so the INBOX inside uses its light look */}
+      {inbox && <div className="light-zone rounded-2xl bg-slate-50 p-1"><BusinessInbox ownerId={userId} admin /></div>}
     </div>
   );
 };
