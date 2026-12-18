@@ -26,18 +26,38 @@ export function useInboxVoice({ userId, voiceName, apiKey, busy }: Opts) {
     let gone = false;
     let stopSync: () => void = () => undefined;
     let ch: ReturnType<typeof supabase.channel> | null = null;
-    const pending: Array<{ c: string; who: string; what: string }> = [];
+    const pending: Array<{ c: string; who: string; what: string; id?: string; at?: string }> = [];
     const chans: Array<ReturnType<typeof supabase.channel>> = [];
     const webSaid = new Map<string, number>();
     let timer = 0;
+    // 🔒 Dec 18 2026 (owner): say what really happened — already answered (auto reply sent) or the owner must answer
+    const tail = async (x: { c: string; id?: string; at?: string }) => {
+      try {
+        if (x.id) {
+          const { data: r } = await supabase.from('business_messages').select('status,needs_human').eq('id', x.id).maybeSingle();
+          const st = (r as { status?: string; needs_human?: boolean } | null);
+          if (st?.status === 'auto_replied') return 'উত্তর পাঠিয়ে দিয়েছি।';
+          if (st?.needs_human) return 'এটার উত্তর আপনাকে দিতে হবে, INBOX-এ দেখুন।';
+        }
+        if (x.at) {
+          const to = new Date(new Date(x.at).getTime() + 120000).toISOString();
+          const { count } = await supabase.from('business_messages').select('id', { count: 'exact', head: true })
+            .eq('channel', x.c).eq('direction', 'out').eq('status', 'sent').gte('created_at', new Date(new Date(x.at).getTime() - 30000).toISOString()).lte('created_at', to);
+          if (count) return 'উত্তর পাঠিয়ে দিয়েছি।';
+        }
+      } catch { /* fall through */ }
+      return 'INBOX-এ দেখুন।';
+    };
     const say = async () => {
       timer = 0;
-      const list = pending.splice(0);
+      // 🔒 Dec 18 2026 (owner): one line per message even when the phone notification copied it too
+      const seen = new Set<string>();
+      const list = pending.splice(0).filter((x) => { const k = `${x.c}|${x.what}`; if (seen.has(k)) return false; seen.add(k); return true; });
       if (!list.length || getReplyMode() === 'text') return;
       for (let i = 0; i < 40 && optsRef.current.busy(); i++) await new Promise((r) => setTimeout(r, 3000));
       const one = (x: { c: string; who: string; what: string }) => `${NAME[x.c] || 'INBOX'}-এ ${x.who} লিখেছেন: ${x.what || 'একটা মেসেজ'}।`;
       const text = list.length === 1
-        ? `MIRA বলছি। ${one(list[0])} উত্তর তৈরি করে রেখেছি, INBOX-এ দেখুন।`
+        ? `MIRA বলছি। ${one(list[0])} ${await tail(list[0])}`
         : `MIRA বলছি। ${list.length}টা নতুন মেসেজ এসেছে। ${list.slice(0, 2).map(one).join(' ')}${list.length > 2 ? ` আরো ${list.length - 2}টা INBOX-এ আছে।` : ''}`;
       await new Promise<void>((done) => {
         void speakText(text, AGENT_VOICE.mira || optsRef.current.voiceName, done, optsRef.current.apiKey).then((err) => { if (err) done(); });
@@ -53,9 +73,9 @@ export function useInboxVoice({ userId, voiceName, apiKey, busy }: Opts) {
       ch = supabase
         .channel(`inbox-voice-${userId}`)
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'business_messages', filter: `business_id=eq.${bid}` }, (p) => {
-          const m = p.new as { channel?: string; direction?: string; customer_name?: string; body?: string };
+          const m = p.new as { id?: string; created_at?: string; channel?: string; direction?: string; customer_name?: string; body?: string };
           if (m.direction !== 'in' || !m.channel || !NAME[m.channel]) return;
-          pending.push({ c: m.channel, who: String(m.customer_name || 'একজন গ্রাহক').split(' · ')[0].slice(0, 40), what: short(String(m.body || '')) });
+          pending.push({ c: m.channel, who: String(m.customer_name || 'একজন গ্রাহক').split(' · ')[0].slice(0, 40), what: short(String(m.body || '')), id: m.id, at: m.created_at });
           if (!timer) timer = window.setTimeout(() => void say(), 8000);
         })
         .subscribe();
