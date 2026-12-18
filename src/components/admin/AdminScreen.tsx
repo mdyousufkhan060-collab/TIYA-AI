@@ -29,7 +29,8 @@ import { calculateAge, computePaidUntilIso } from '../../utils/authErrors';
 import { DeveloperToolsPage } from '../settings/DeveloperPrivacyPages';
 import { PremiumGrantCard } from './PremiumGrantCard';
 import { AdminGiftCodesPage, AdminPaymentsPage, AdminPlansPage } from './AdminSalesPages';
-import { MoneyDashboard } from './MoneyDashboard'; // 🔒 Dec 18 2026 (owner OK, Payments-mockup-v2): 1.1 Income = all money in one place
+import { MoneyDashboard } from './MoneyDashboard';
+import { AdminStack } from './AdminStack'; // 🔒 Dec 18 2026 (owner OK): several pages in one tab // 🔒 Dec 18 2026 (owner OK, Payments-mockup-v2): 1.1 Income = all money in one place
 import { AdminGivePremiumPage, ForceLogoutButton } from './AdminUserControl';
 import { AdminDeveloperProfilePage } from './AdminDeveloperProfilePage';
 import { AdminBusinessesPage, AdminTeamActivityPage } from './AdminBusinessPages';
@@ -121,7 +122,7 @@ type AdminView =
   // 🔒 Dec 4 2026 11:28 (owner OK): one button for 2–3 pages of one job (AdminMerged)
   | 'm_plans' | 'm_visitors' | 'm_gifts' | 'm_other'
   // Dec 13 2026 22:35 (owner OK, admin_menu_45_to_18_mockup): 18 bars, old pages as tabs
-  | 'g_income' | 'g_pay' | 'g_prices' | 'g_customers' | 'g_shops' | 'g_messages' | 'g_visitors' | 'g_site' | 'g_team' | 'g_send' | 'g_health' | 'g_release'
+  | 'g_income' | 'g_pay' | 'g_prices' | 'g_customers' | 'g_shops' | 'g_messages' | 'g_visitors' | 'g_site' | 'g_team' | 'g_send' | 'g_health' | 'g_release' | 'g_ads' | 'g_track'
   | 'ads_info' | 'ads_tracking' | 'ads_meta' | 'ads_tiktok' | 'ads_google' | 'ads_analysis' | 'ads_campaigns' | 'ads_leads';
 
 interface AdminScreenProps {
@@ -1031,17 +1032,26 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         {view === 'm_gifts' && <AdminMerged tabs={[['Gift codes', <AdminGiftCodesPage key="g" />], ['Lifetime gift', <AdminAppYearly key="y" mode="gifts" />]]} />}
         {view === 'm_other' && <AdminMerged tabs={[['Connected sites', <AdminExtSites key="s" mode="sites" />], ['Setup code', <AdminExtSites key="c" mode="code" />], ['Pixel & analytics', <AdminExtSites key="p" mode="pixel" />]]} />}
         {/* Dec 13 2026 22:35 (owner OK, admin_menu_45_to_18_mockup): the 18-bar menu — old pages as tabs */}
-        {view === 'g_income' && <AdminMerged tabs={[['Income', <MoneyDashboard key="i" onPending={() => goMoneyPending()} />], ['Bills', <AdminBills key="b" />]]} />}
-        {view === 'g_pay' && <AdminMerged tabs={[['Website plans', <AdminWebsiteBuilderDemo key="w" startPage="payments" />], ['AI credits', <AdminPaymentsPage key="a" onCountChange={setPendingPayments} />], ['Premium yearly', <AdminAppYearly key="y" mode="yearly" onPendingChange={setYearlyPending} />]]} />}
-        {view === 'g_prices' && <AdminMerged tabs={[['AI credit packages', <AdminPlansPage key="p" />], ['AI key & billing', <AdminAiKeyPage key="k" />], ['Gift codes', <AdminGiftCodesPage key="g" />], ['Lifetime gift', <AdminAppYearly key="l" mode="gifts" />]]} />}
-        {view === 'g_customers' && <AdminMerged tabs={[['All customers', <React.Fragment key="c">{customersEl}</React.Fragment>], ['Sign-ups', <AdminWebsiteBuilderDemo key="s" startPage="signups" />], ['Plans & access', <AdminWebsiteAccessPage key="a" />], ['Logins', <AdminLoginGrouped key="l" />], ['Delete requests', <AdminDeletionRequestsPage key="d" />]]} />}
+        {/* 🔒 Dec 18 2026 (owner OK, Admin-menu-merge-mockup): Money in = INCOME · TO APPROVE · BILLS (g_pay opens TO APPROVE) */}
+        {(view === 'g_income' || view === 'g_pay') && <AdminMerged key={view} start={view === 'g_pay' ? 1 : 0} tabs={[
+          ['Income', <MoneyDashboard key="i" onPending={() => goMoneyPending()} />],
+          [`To approve${pendingPayments + yearlyPending ? ' · ' + (pendingPayments + yearlyPending) : ''}`, <AdminStack key="p" parts={[
+            ['SHOPS · WEBSITE PLANS', '#3b82f6', <AdminWebsiteBuilderDemo key="w" startPage="payments" />],
+            ['ROSE PREMIUM · AI CREDITS', '#a855f7', <AdminPaymentsPage key="a" onCountChange={setPendingPayments} />],
+            ['ROSE BUSINESS · 1 YEAR', '#ec4899', <AdminAppYearly key="y" mode="yearly" onPendingChange={setYearlyPending} />],
+          ]} />],
+          ['Bills', <AdminBills key="b" />]]} />}
+        {view === 'g_prices' && <AdminMerged tabs={[['AI credit packages', <AdminPlansPage key="p" />], ['AI key & billing', <AdminAiKeyPage key="k" />], ['Gifts', <AdminStack key="g" parts={[['GIFT CODES', '#14b8a6', <AdminGiftCodesPage key="g" />], ['LIFETIME GIFT', '#ec4899', <AdminAppYearly key="l" mode="gifts" />]]} />]]} />}
+        {view === 'g_customers' && <AdminMerged tabs={[['All customers', <React.Fragment key="c">{customersEl}</React.Fragment>], ['Website plans', <AdminWebsiteAccessPage key="a" />], ['Logins', <AdminLoginGrouped key="l" />], ['Delete requests', <AdminDeletionRequestsPage key="d" />]]} />}
         {view === 'g_shops' && <AdminMerged tabs={[['All stores', <AdminWebsiteBuilderDemo key="s" startPage="stores" />], ['Alerts', <AdminWebsiteBuilderDemo key="a" startPage="alerts" />], ['Auto-pilot', <AdminAutoPilot key="p" />], ['Demo stores', <AdminWebsiteBuilderDemo key="d" startPage="demos" />], ['Support ID', <AdminSupportOpen key="i" />], ['All shop reviews', <AdminShopReviews key="r" onOpenShop={(id) => { setCustStore(id); setView('customers'); }} />]]} />}
-        {view === 'g_messages' && <AdminMerged tabs={[['Inbox', <AdminInbox key="i" />], ['Website chats', <AdminWebsiteBuilderDemo key="c" startPage="chats" />]]} />}
-        {view === 'g_visitors' && <AdminMerged tabs={[['Live now', <AdminWebsiteBuilderDemo key="l" startPage="live" />], ['Shop visitors', <AllSiteVisitors key="v" />], ['myrosebd.com', <AdsAnalysis key="a" />], ['Leads', <AdsLeads key="d" />]]} />}
-        {view === 'g_site' && <AdminMerged tabs={[['Switches', <AdminSiteSwitchesPage key="s" />], ['Business info', <AdsBusinessInfo key="i" />], ['Contact page', <AdminBrandPage key="b" />], ['Shops banner', <AdminShopBanners key="n" />], ['Reviews', <AdminSiteReviews key="r" />], ['Developers', <AdminDeveloperProfilePage key="d" />]]} />}
+        {view === 'g_messages' && <AdminMerged tabs={[["Shops' inboxes", <AdminInbox key="i" />], ['myrosebd.com chats', <AdminWebsiteBuilderDemo key="c" startPage="chats" />]]} />}
+        {view === 'g_visitors' && <AdminMerged tabs={[['Live now', <AdminWebsiteBuilderDemo key="l" startPage="live" />], ['Shop visitors', <AllSiteVisitors key="v" />], ['myrosebd.com', <AdsAnalysis key="a" />]]} />}
+        {view === 'g_ads' && <AdminMerged tabs={[['Campaigns', <AdsCampaigns key="c" />], ['Leads', <AdsLeads key="d" />]]} />}
+        {view === 'g_track' && <AdminMerged tabs={[['myrosebd.com', <AdsTracking key="t" />], ['Other sites', <AdminExtSites key="p" mode="pixel" />]]} />}
+        {view === 'g_site' && <AdminMerged tabs={[['Switches', <AdminSiteSwitchesPage key="s" />], ['Business info', <AdsBusinessInfo key="i" />], ['Contact page', <AdminBrandPage key="b" />], ['Shops banner', <AdminShopBanners key="n" />], ['Reviews', <AdminSiteReviews key="r" />], ['Developers', <AdminDeveloperProfilePage key="d" />], ['Other sites', <AdminExtSites key="o" mode="sites" />], ['Setup code', <AdminExtSites key="c" mode="code" />]]} />}
         {view === 'g_team' && <AdminMerged tabs={[['Activity', <AdminTeamActivityPage key="a" />], ['Ideas', <AdminTeamIdeas key="i" />], ['Study brain', <AdminStudyBrain key="s" />], ['Imtiaz list', <TeamChecklist key="t" canEdit listName="IMTIAZ LIST" />]]} />}
         {view === 'g_send' && <AdminMerged tabs={[['Notify all', <React.Fragment key="n">{notifyEl}</React.Fragment>], ['Admin SMS', <AdminSmsPage key="s" />], ['Motivation', <React.Fragment key="m">{openCard('MOTIVATION', 'Daily quotes for every user.', onOpenMotivation)}</React.Fragment>], ['Tutorial videos', <AdminVideosPage key="v" />]]} />}
-        {view === 'g_health' && <AdminMerged tabs={[['AI health', <AdminAiHealth key="h" />], ['Reports', <AdminReportsPage key="r" />], ['Developer tools', <React.Fragment key="d">{openCard('DEVELOPER TOOLS', 'Error log · app status · find problems · system info.', () => { setDevSubpage(null); go('developer_tools'); })}</React.Fragment>]]} />}
+        {view === 'g_health' && <AdminMerged tabs={[['AI health', <AdminAiHealth key="h" />], ['Reports', <AdminReportsPage key="r" />], ['Developer tools', <React.Fragment key="d">{openCard('DEVELOPER TOOLS', 'Error log · app status · find problems · system info.', () => { setDevSubpage(null); go('developer_tools'); })}</React.Fragment>], ['Beta & update', <AdminBeta key="b" />], ['Store readiness', <TeamChecklist key="s" canEdit listName="STORE READINESS" />]]} />}
         {view === 'g_release' && <AdminMerged tabs={[['Beta & update', <AdminBeta key="b" />], ['Store readiness', <TeamChecklist key="s" canEdit listName="STORE READINESS" />]]} />}
         {view === 'site_switches' && <AdminSiteSwitchesPage />}
         {view === 'autopilot' && <AdminAutoPilot />}

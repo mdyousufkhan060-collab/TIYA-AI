@@ -18,36 +18,32 @@ export function adminGroups(b: { pay: number; yearly: number; reports: number; h
   // Dec 13 2026 22:35 (owner OK, mockup admin_menu_45_to_18_mockup): 45 bars → 18. Every old page is still here, as a
   // tab inside one of these bars (AdminMerged in AdminScreen.tsx); old view names still open (AdminHome links, ROSE).
   return [
+    // 🔒 Dec 18 2026 (owner OK, Admin-menu-merge-mockup): 18 bars → 14. Same pages, fewer bars; old view names still open.
     { k: 'money', t: 'Money', ic: '💰', c: '#3fae7a', items: [
-      { v: 'g_income', ic: '📈', t: 'Income', s: 'income · bills' },
-      { v: 'g_pay', ic: '💳', t: 'Payments to approve', s: 'website · AI credits · Premium yearly', badge: b.pay + b.yearly },
-      { v: 'g_prices', ic: '🔑', t: 'Prices & AI keys', s: 'credit packages · AI key · gift codes' },
+      { v: 'g_income', ic: '💰', t: 'Money in', s: 'income · to approve · bills', badge: b.pay + b.yearly },
+      { v: 'g_prices', ic: '🔑', t: 'Prices & gifts', s: 'credit packages · AI key · gifts' },
     ] },
     { k: 'people', t: 'Customers & shops', ic: '🏬', c: '#3a9fc4', items: [
-      { v: 'g_customers', ic: '👤', t: 'Customers', s: 'plans · Business · Premium · logins · delete' },
+      { v: 'g_customers', ic: '👤', t: 'Customers', s: 'all Gmails · website plans · logins · delete requests' },
       { v: 'g_shops', ic: '🏪', t: 'Shops', s: 'all stores · alerts · auto-pilot · demos · Support ID · reviews' },
       { v: 'wb_orders', ic: '🧾', t: 'Orders', s: 'every shop' },
-      { v: 'g_messages', ic: '📥', t: 'ALL MESSAGES', s: 'WhatsApp · Page · email · website chat' },
-      { v: 'g_visitors', ic: '👀', t: 'Visitors & analysis', s: 'live now · visitors · analysis · leads' },
+      { v: 'g_messages', ic: '📥', t: 'INBOX', s: "shops' WhatsApp · Page · email · myrosebd.com chats" },
+    ] },
+    // 🔒 Dec 4 2026 15:31 (owner OK, ads_bar_demo) MY ROSE BD's own ads (AdminAds.tsx) — Dec 18: one part with visitors
+    { k: 'ads', t: 'Visitors & ads', ic: '📈', c: '#e0882f', items: [
+      { v: 'g_visitors', ic: '👀', t: 'Visitors', s: 'live now · shop visitors · myrosebd.com' },
+      { v: 'g_ads', ic: '📢', t: 'Ads', s: 'campaigns · leads · spend · YES' },
+      { v: 'g_track', ic: '🎯', t: 'Tracking & pixels', s: 'myrosebd.com · other sites' },
     ] },
     { k: 'site', t: 'myrosebd.com site', ic: '🎨', c: '#c07ad6', items: [
       { v: 'site_studio', ic: '🖌️', t: 'Site studio', s: 'ROSE · big changes' },
-      { v: 'g_site', ic: '🎚️', t: 'Site settings', s: 'switches · business info · banner · reviews · developers' },
-      { v: 'm_other', ic: '🔗', t: 'Other sites', s: 'connect · code · pixel' },
+      { v: 'g_site', ic: '🎚️', t: 'Site settings', s: 'switches · info · banner · reviews · developers · other sites' },
     ] },
-    { k: 'team', t: 'Team & send', ic: '🤝', c: '#9b86e8', items: [
+    { k: 'team', t: 'Team & app', ic: '🛠', c: '#9b86e8', items: [
       { v: 'g_team', ic: '📋', t: 'Team', s: 'activity · ideas · study brain · Imtiaz list' },
       { v: 'g_send', ic: '📣', t: 'Send to users', s: 'notify all · SMS · motivation · videos' },
-    ] },
-    { k: 'app', t: 'App & health', ic: '🛠', c: '#4fb39a', items: [
-      { v: 'g_health', ic: '❤️', t: 'Health & problems', s: b.health ? `AI ${b.health} · reports · developer tools` : 'AI health · reports · developer tools', badge: b.reports },
-      { v: 'g_release', ic: '🚀', t: 'App releases', s: 'beta & update · store readiness' },
+      { v: 'g_health', ic: '❤️', t: 'Health & releases', s: b.health ? `AI ${b.health} · reports · developer tools · beta · store readiness` : 'AI health · reports · developer tools · beta · store readiness', badge: b.reports },
       { v: 'guide', ic: '📘', t: 'Admin guide', s: 'what is where' },
-    ] },
-    // 🔒 Dec 4 2026 15:31 (owner OK, ads_bar_demo): MY ROSE BD's own website · tracking · ads (AdminAds.tsx)
-    { k: 'ads', t: 'Ads', s: 'pixels · campaigns', ic: '📣', c: '#e0882f', items: [
-      { v: 'ads_tracking', ic: '📈', t: 'Tracking & Pixels', s: 'Facebook · TikTok · Google' },
-      { v: 'ads_campaigns', ic: '📢', t: 'Campaigns', s: 'spend · results · YES' },
     ] },
   ];
 }
@@ -140,8 +136,8 @@ export const AdminNav: React.FC<{
 };
 
 /** one button, 2–3 old pages of the same job: small tabs on top, the page under it */
-export const AdminMerged: React.FC<{ tabs: Array<[string, React.ReactNode]> }> = ({ tabs }) => {
-  const [i, setI] = useState(0);
+export const AdminMerged: React.FC<{ tabs: Array<[string, React.ReactNode]>; start?: number }> = ({ tabs, start = 0 }) => {
+  const [i, setI] = useState(start);
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-1.5">
