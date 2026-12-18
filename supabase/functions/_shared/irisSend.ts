@@ -8,7 +8,7 @@ const SLOT_BN: Record<string, string> = { morning: "সকালের", noon: "
 
 export async function sendIrisReport(db: any, slot: string, summary: string, site: any[], news: any[], ideas: any[], users: any[]) {
   const bad = site.filter((s) => s.level === "bad");
-  const title = `IRIS · ${SLOT_BN[slot] || ""} রিপোর্ট${bad.length ? ` — ${bn(bad.length)}টা সমস্যা` : " — সব ঠিক আছে"}`;
+  const title = `RAFI · ${SLOT_BN[slot] || ""} রিপোর্ট${bad.length ? ` — ${bn(bad.length)}টা সমস্যা` : " — সব ঠিক আছে"}`;
   await db.rpc("notify_admins", { p_title: title, p_body: String(summary || "").slice(0, 400) }).then(() => null, () => null);
   const mailIt = slot === "morning" || slot === "night" || bad.length > 0;
   const brevo = Deno.env.get("BREVO_API_KEY") || "";
@@ -30,7 +30,7 @@ export async function sendIrisReport(db: any, slot: string, summary: string, sit
   const text = [summary, ...rows.map(([k, v]) => `${k}: ${v}`)].join("\n");
   const r = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST", headers: { "api-key": brevo, "Content-Type": "application/json", accept: "application/json" },
-    body: JSON.stringify({ sender: { name: "ROSE · IRIS", email: Deno.env.get("MAIL_FROM") || "info@myrosebd.com" }, to: [{ email: to }], replyTo: { email: "info@myrosebd.com" }, subject: title, htmlContent: html, textContent: text }),
+    body: JSON.stringify({ sender: { name: "ROSE · RAFI", email: Deno.env.get("MAIL_FROM") || "info@myrosebd.com" }, to: [{ email: to }], replyTo: { email: "info@myrosebd.com" }, subject: title, htmlContent: html, textContent: text }),
     signal: AbortSignal.timeout(20000),
   }).catch(() => null);
   if (r && !r.ok) console.error("iris mail", r.status, (await r.text()).slice(0, 160));

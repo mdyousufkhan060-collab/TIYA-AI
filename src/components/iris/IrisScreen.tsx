@@ -76,14 +76,14 @@ export const IrisScreen: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     <div className="fixed inset-0 z-[250] flex flex-col bg-[#07050d] text-[#ece8f7]" data-testid="iris-screen">
       <header className="flex shrink-0 items-center gap-3 border-b border-[#2a2440] px-4 pt-[env(safe-area-inset-top)] [min-height:calc(3.5rem+env(safe-area-inset-top))]">
         <button type="button" onClick={goBack} aria-label="Back" className="text-2xl text-[#a78bfa]">‹</button>
-        <span className="flex flex-col leading-none"><b className="tracking-[0.2em] text-[#a78bfa]">IRIS</b><span className="mt-0.5 text-[10px] text-[#b9aee0]">আইরিস</span></span>
+        <span className="flex flex-col leading-none"><b className="tracking-[0.2em] text-[#a78bfa]">RAFI</b><span className="mt-0.5 text-[10px] text-[#b9aee0]">রাফি</span></span>
         {/* 23:05 (owner): no recorded voice — IRIS talks only live */}
         <span className="ml-auto rounded-lg border border-[#4b3a85] px-2 py-0.5 text-[11px] text-[#b9aee0]">{rep ? when(rep.created_at) : '—'}</span>
       </header>
       <div className="mx-auto w-full max-w-2xl flex-1 overflow-y-auto pb-8 pt-3">
         <div className="mx-3 mb-3 flex items-center gap-3 rounded-2xl border border-[#4b3a85] bg-[#1b1630] p-3">
           <span className="text-xl">🎙</span>
-          <div className="min-w-0 flex-1"><b className="block text-sm">Talk to IRIS</b><span className="text-[11px] text-[#b9aee0]">ON = your voice goes straight to IRIS</span></div>
+          <div className="min-w-0 flex-1"><b className="block text-sm">Talk to RAFI</b><span className="text-[11px] text-[#b9aee0]">ON = your voice goes straight to RAFI</span></div>
           <button type="button" onClick={flip} aria-pressed={talk} data-testid="iris-talk-switch"
             className={`relative h-7 w-12 rounded-full transition ${talk ? 'bg-[#a78bfa]' : 'bg-[#3a3550]'}`}>
             <span className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-all ${talk ? 'left-6' : 'left-1'}`} />

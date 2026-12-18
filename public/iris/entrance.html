@@ -141,7 +141,7 @@ function frame(t){
     x.font='900 '+fs+'px Arial';x.shadowColor='#b21dff';x.shadowBlur=40;
     var nx=W/2+fs*0.11,ny=H*0.5;
     x.fillStyle='rgba(255,31,90,.75)';x.fillText('I R I S',nx+6,ny);x.fillStyle='rgba(0,229,255,.6)';x.fillText('I R I S',nx-6,ny);x.fillStyle='#fff';x.fillText('I R I S',nx,ny);
-    x.shadowBlur=16;x.font='700 '+Math.round(u*0.05)+'px "Hind Siliguri",Arial';x.fillStyle='#f5d0fe';x.fillText('আইরিস',W/2,ny+u*0.08);
+    x.shadowBlur=16;x.font='700 '+Math.round(u*0.05)+'px "Hind Siliguri",Arial';x.fillStyle='#f5d0fe';x.fillText('রাফি',W/2,ny+u*0.08);
     x.font='700 '+Math.max(10,Math.round(u*0.022))+'px monospace';x.fillStyle='#ff6b9a';x.shadowBlur=0;x.fillText('I SEE THE WHOLE WORLD · I REPORT ONLY TO YOU',W/2,ny+u*0.15);
     // red eyes above the name
     [-1,1].forEach(function(s){var gx=W/2+s*u*0.09,gy=H*0.5-u*0.27;var gg=x.createRadialGradient(gx,gy,0,gx,gy,u*0.05);gg.addColorStop(0,'#fff');gg.addColorStop(.3,'#ff1f5a');gg.addColorStop(1,'rgba(255,0,48,0)');x.fillStyle=gg;x.beginPath();x.ellipse(gx,gy,u*0.05,u*0.014,s*0.2,0,7);x.fill();});

@@ -55,8 +55,8 @@ export const IrisStage: React.FC<{ onChat: () => void }> = ({ onChat }) => {
             <span className="absolute inset-10 rounded-full" style={{ boxShadow: `0 0 ${40 + (talking ? 40 : 0)}px #ff1f5a88, inset 0 0 40px #b21dff55` }} />
             <img src="/iris/iris.svg" alt="IRIS" className="relative h-[72%] w-[72%] rounded-full" style={{ transform: `scale(${talking ? 1 + Math.abs(Math.sin(tick / 3)) * 0.04 : 1})` }} />
           </div>
-          <p className="mt-5 pl-[0.4em] text-5xl font-black tracking-[0.4em] text-white [text-shadow:0_0_24px_#b21dff,3px_0_#ff1f5aaa,-3px_0_#00e5ffaa]">IRIS</p>
-          <p className="mt-1 text-lg font-bold text-[#f5d0fe]">আইরিস</p>
+          <p className="mt-5 pl-[0.4em] text-5xl font-black tracking-[0.4em] text-white [text-shadow:0_0_24px_#b21dff,3px_0_#ff1f5aaa,-3px_0_#00e5ffaa]">RAFI</p>
+          <p className="mt-1 text-lg font-bold text-[#f5d0fe]">রাফি</p>
           <p className="mt-1 font-mono text-[10.5px] tracking-[0.22em] text-[#ff6b9a]">● AWAKE · WATCHER · ONLY FOR MD YOUSUF KHAN</p>
           <div className="mt-4 flex h-8 items-end gap-[3px]">{dots.map((h, i) => <span key={i} className="w-[3px] rounded-full bg-[#ff4d8d]" style={{ height: h }} />)}</div>
           {rep?.summary && <p className="mt-3 max-w-md text-center text-[13px] leading-relaxed text-[#e9ddff]">{rep.summary}</p>}

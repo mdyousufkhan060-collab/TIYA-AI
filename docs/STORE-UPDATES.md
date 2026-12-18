@@ -18,6 +18,9 @@ How the apps get changes:
 | ROSE website setup help + setup_status + mood reading | live | live |
 | Team on phone + PC explanation | live | live |
 | IRIS checks the 5 agents' work (server) | live | live |
+| Pathao / RedX delivery status sync (server) | live | live |
+| Team learns lessons from the owner | live | live |
+| IRIS renamed RAFI | live | live |
 
 ## Waiting (owner's word needed)
 - Play listing icon → black rose (Play Console › Store listing, no build) — when he says "পাতার ছবি বদলাও".

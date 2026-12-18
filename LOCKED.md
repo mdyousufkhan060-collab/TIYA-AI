@@ -1403,3 +1403,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - Dec 18 2026 23:40 (owner): ROSE website setup help — roseFiles/websiteHelp.ts, wired in websiteGuides.ts + roseGuides.ts (website_help). Note: docs/work-notes/2026-12-18-website-help.md. LOCKED.
 - Dec 18 2026 23:25 (owner OK): ROSE explains team on phone + PC — roseFiles/teamPhonePc.ts, roseGuides.ts. Note: docs/work-notes/2026-12-18-team-phone-pc.md. LOCKED.
 - Dec 18 2026 23:30 (owner): IRIS checks the 5 agents' work and proposes fixes (owner only) — _shared/irisTeam.ts, iris-daily v13. Note: docs/work-notes/2026-12-18-iris-team-check.md. LOCKED.
+- Dec 18 2026 23:50 (owner): Pathao/RedX delivery status sync (store-courier v29), team learns lessons from the owner (agentBrains/learnFromBoss.ts), IRIS shown as RAFI. Note: docs/work-notes/2026-12-18-courier-sync-learning-rafi.md. LOCKED.

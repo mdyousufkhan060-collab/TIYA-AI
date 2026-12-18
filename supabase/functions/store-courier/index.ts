@@ -32,22 +32,43 @@ Deno.serve(async (req) => {
     if (body.action === 'sync') {
       const store = String(body.store_id || '');
       if (!store || !(await allowed(store))) return out({ error: 'Your role cannot do this' }, 403);
-      const { data: k } = await admin.from('store_courier_keys').select('*').eq('store_id', store).eq('courier', 'steadfast').maybeSingle();
-      if (!k) return out({ ok: true, checked: 0, changed: 0 });
-      const { data: list } = await admin.from('store_orders').select('id,tracking,status').eq('store_id', store).eq('courier', 'steadfast')
-        .in('status', ['packed', 'shipped']).neq('tracking', '').order('created_at', { ascending: false }).limit(60);
-      let changed = 0;
-      for (const o of list || []) {
-        const r = await fetch(`${SF}/status_by_trackingcode/${encodeURIComponent(o.tracking)}`, { headers: { 'Api-Key': k.api_key, 'Secret-Key': k.secret_key } });
-        const j = await r.json().catch(() => ({}));
-        const ds = String((j as { delivery_status?: string }).delivery_status || '').toLowerCase();
-        const to = /^(delivered|partial_delivered)/.test(ds) ? 'delivered' : /^cancelled/.test(ds) ? 'returned' : /in_review|pending|hold/.test(ds) ? 'shipped' : '';
-        if (to && to !== o.status) {
-          await admin.from('store_orders').update({ status: to, updated_at: new Date().toISOString() }).eq('id', o.id);
-          changed++;
+      // 🔒 Dec 18 2026 (owner): Pathao and RedX delivery status come back too (was Steadfast only)
+      const { data: keys } = await admin.from('store_courier_keys').select('*').eq('store_id', store).in('courier', ['steadfast', 'pathao', 'redx']);
+      const map = (raw: string) => {
+        const ds = raw.toLowerCase().replace(/[\s-]+/g, '_');
+        return /^(partial_)?deliver/.test(ds) ? 'delivered' : /return|cancel/.test(ds) ? 'returned' : /pick|transit|in_review|pending|hold|hub|assigned|on_the_way|ready_for_delivery/.test(ds) ? 'shipped' : '';
+      };
+      let checked = 0, changed = 0;
+      for (const k of keys || []) {
+        const { data: list } = await admin.from('store_orders').select('id,tracking,status').eq('store_id', store).eq('courier', k.courier)
+          .in('status', ['packed', 'shipped']).neq('tracking', '').order('created_at', { ascending: false }).limit(60);
+        if (!list?.length) continue;
+        let look: (t: string) => Promise<string> = async () => '';
+        if (k.courier === 'steadfast') {
+          look = async (t) => { const r = await fetch(`${SF}/status_by_trackingcode/${encodeURIComponent(t)}`, { headers: { 'Api-Key': k.api_key, 'Secret-Key': k.secret_key } }); const j = await r.json().catch(() => ({})); return String((j as any).delivery_status || ''); };
+        } else if (k.courier === 'pathao') {
+          const ex = (k.extra || {}) as Record<string, string>;
+          const PA = 'https://api-hermes.pathao.com/aladdin/api/v1';
+          const t = await fetch(`${PA}/issue-token`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ client_id: k.api_key, client_secret: k.secret_key, grant_type: 'password', username: ex.username, password: ex.password }) }).catch(() => null);
+          const token = t ? ((await t.json().catch(() => ({}))) as any).access_token : '';
+          if (!token) continue;
+          look = async (c) => { const r = await fetch(`${PA}/orders/${encodeURIComponent(c)}/info`, { headers: { Authorization: `Bearer ${token}` } }); const j = await r.json().catch(() => ({})); const d = (j as any).data || {}; return String(d.order_status_slug || d.order_status || ''); };
+        } else {
+          const RX = 'https://openapi.redx.com.bd/v1.0.0-beta';
+          const tok = /^bearer /i.test(k.api_key) ? k.api_key : `Bearer ${k.api_key}`;
+          look = async (t) => { const r = await fetch(`${RX}/parcel/info/${encodeURIComponent(t)}`, { headers: { 'API-ACCESS-TOKEN': tok } }); const j = await r.json().catch(() => ({})); return String((j as any).parcel?.status || (j as any).status || ''); };
+        }
+        for (const o of list) {
+          checked++;
+          const to = map(await look(o.tracking).catch(() => ''));
+          if (to && to !== o.status) {
+            await admin.from('store_orders').update({ status: to, updated_at: new Date().toISOString() }).eq('id', o.id);
+            changed++;
+          }
         }
       }
-      return out({ ok: true, checked: (list || []).length, changed });
+      return out({ ok: true, checked, changed });
     }
 
     // 🔒 Dec 13 2026 15:09 (owner OK, courier-mockup): Steadfast, Pathao and RedX all book for real. ARIN's server job

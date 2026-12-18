@@ -10,7 +10,7 @@ import { wakeOk } from './pcWake';
 
 const TALK_MS = 25_000;
 // agents called by name count as talking to her too
-const AGENT = /(মিরা|মীরা|আরিন|জায়ান|জাইয়ান|নায়রা|নাইরা|আইরিস|mira|arin|zayan|naira|iris)/i;
+const AGENT = /(মিরা|মীরা|আরিন|জায়ান|জাইয়ান|নায়রা|নাইরা|আইরিস|রাফি|রাফী|mira|arin|zayan|naira|iris|rafi)/i;
 
 /** true = this sentence is room talk: give no reply */
 export function roomTalk(heard: string, lastTalkAt: number): boolean {

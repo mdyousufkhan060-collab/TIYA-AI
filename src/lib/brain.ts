@@ -65,7 +65,7 @@ export function buildBrainTools(): Record<string, unknown>[] {
         type: 'OBJECT',
         properties: {
           content: { type: 'STRING', description: 'The fact, one short sentence' },
-          category: { type: 'STRING', description: 'profile, preference, goal, plan, project, business, study, decision, followup or fact' },
+          category: { type: 'STRING', description: 'profile, preference, goal, plan, project, business, study, decision, followup, lesson (a teammate\'s lesson from his correction) or fact' },
           importance: { type: 'NUMBER', description: '1 (small) to 5 (very important)' },
         },
         required: ['content'],

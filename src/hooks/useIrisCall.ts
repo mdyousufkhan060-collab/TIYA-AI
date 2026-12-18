@@ -7,7 +7,7 @@ import { useEffect, useRef } from 'react';
 import { setTalkAgent, talkAgent } from '../lib/agentTalk';
 
 type Msg = { id: string; role: string; text: string; timestamp: number };
-const NAME = /(আইরিস|আইরিশ|আইরীস|ইরিস|\biris\b)/i;
+const NAME = /(রাফি|রাফী|\brafi\b|আইরিস|আইরিশ|আইরীস|ইরিস|\biris\b)/i; // 🔒 Dec 18 2026: new name RAFI, old name still works
 const CALL = /(ডাক|আন|খোল|খুল|কই|কোথায়|এসো|আসো|দেখাও|open|call|come)/i;
 
 export function useIrisCall(messages: Msg[], isOwner: boolean, openedAt: number, openChat?: () => void): void {
