@@ -8,12 +8,13 @@
  *  7.3 Analysis (admin_ads_stats) · 7.4 Campaigns (Dec 5 2026: MetaAdsBox — CONNECT ADS, report, NEW VIDEO AD; money only with YES)
  *  7.5 Leads (admin_ads_leads: shops opened but not paid) with a WhatsApp button.
  */
+import { BrandLogo } from '../brand/BrandLogo'; // Dec 18 2026 (owner): real logos
 import React, { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, ExternalLink, Loader2, MessageCircle } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { MetaAdsBox } from '../workspace/MetaAdsBox';
 
-type F = { k: string; label: string; ph: string; ok: (x: string) => boolean; where: 'pub' | 'priv' | 'secret'; up?: boolean; how?: string };
+type F = { k: string; label: string; ph: string; ok: (x: string) => boolean; where: 'pub' | 'priv' | 'secret'; up?: boolean; how?: string; logo?: string };
 const card = 'border border-white/10 bg-white/[0.03] p-3';
 const inp = 'mt-1 flex w-full items-center border border-white/10 bg-black/30 px-2 py-2 text-[13px] text-white outline-none';
 const lbl = 'block text-[10.5px] font-bold tracking-wide text-slate-400';
@@ -63,7 +64,7 @@ const Box: React.FC<{ f: F; v: string; set: (x: string) => void; saved?: boolean
   const good = x !== '' && f.ok(x);
   return (
     <label className="block">
-      <span className={lbl}>{f.label}</span>
+      <span className={lbl + (f.logo ? ' flex items-center gap-1.5' : '')}>{f.logo && <BrandLogo k={f.logo} size={16} style={{ background: '#fff' }} />}{f.label}</span>
       <span className={inp}>
         <input
           className="min-w-0 flex-1 bg-transparent outline-none"
@@ -82,7 +83,7 @@ const Box: React.FC<{ f: F; v: string; set: (x: string) => void; saved?: boolean
 };
 
 /** A form of boxes in groups with one SAVE. */
-const KeyForm: React.FC<{ groups: Array<{ title: string; pink?: boolean; note?: string; fields: F[] }>; status?: Record<string, boolean>; onSecrets?: (s: Record<string, string>) => Promise<void> }> = ({ groups, status, onSecrets }) => {
+const KeyForm: React.FC<{ groups: Array<{ title: string; pink?: boolean; note?: string; fields: F[]; logo?: string }>; status?: Record<string, boolean>; onSecrets?: (s: Record<string, string>) => Promise<void> }> = ({ groups, status, onSecrets }) => {
   const all = groups.flatMap((g) => g.fields);
   const [v, setV] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -108,7 +109,7 @@ const KeyForm: React.FC<{ groups: Array<{ title: string; pink?: boolean; note?: 
     <div className="space-y-2">
       {groups.map((g) => (
         <div key={g.title} className={g.pink ? 'border-2 border-pink-500/60 bg-pink-500/10 p-3' : card}>
-          <p className={`mb-1 text-[11px] font-extrabold tracking-wider ${g.pink ? 'text-pink-300' : 'text-teal-300'}`}>{g.title}</p>
+          <p className={`mb-1 flex items-center gap-2 text-[11px] font-extrabold tracking-wider ${g.pink ? 'text-pink-300' : 'text-teal-300'}`}>{g.logo && <BrandLogo k={g.logo} size={22} style={{ background: '#fff' }} />}{g.title}</p>
           <div className="space-y-2">
             {g.fields.map((f) => <Box key={f.k} f={f} v={v[f.k] || ''} set={(x) => setV((o) => ({ ...o, [f.k]: x }))} saved={status?.[f.k]} />)}
           </div>
@@ -127,14 +128,14 @@ export const AdsBusinessInfo: React.FC = () => (
     { title: 'SHOWN ON THE WEBSITE', fields: [
       { k: 'biz_name', label: 'Business name', ph: 'MY ROSE BD', ok: (x) => x.length >= 2 && x.length <= 60, where: 'pub' },
       { k: 'biz_email', label: 'Main email', ph: 'info@myrosebd.com', ok: isMail, where: 'pub' },
-      { k: 'biz_whatsapp', label: 'Business WhatsApp (customers)', ph: '01XXXXXXXXX', ok: isPhone, where: 'pub' },
+      { k: 'biz_whatsapp', logo: 'whatsapp', label: 'Business WhatsApp (customers)', ph: '01XXXXXXXXX', ok: isPhone, where: 'pub' },
       { k: 'biz_address', label: 'Address', ph: 'House, road, area, Dhaka', ok: (x) => x.length >= 5 && x.length <= 160, where: 'pub' },
     ] },
     { title: 'SOCIAL LINKS · shown as logos on the website', note: 'Empty = that logo stays pale on the website.', fields: [
-      { k: 'site_fb_page', label: 'Facebook Page', ph: 'https://www.facebook.com/myrosebd.official', ok: isUrl, where: 'pub' },
-      { k: 'site_social_youtube', label: 'YouTube channel', ph: 'https://www.youtube.com/@myrosebd', ok: isUrl, where: 'pub' },
-      { k: 'site_tiktok_account', label: 'TikTok', ph: 'https://www.tiktok.com/@myrosebd', ok: isUrl, where: 'pub' },
-      { k: 'site_social_instagram', label: 'Instagram', ph: 'https://www.instagram.com/myrosebd', ok: isUrl, where: 'pub' },
+      { k: 'site_fb_page', logo: 'facebook', label: 'Facebook Page', ph: 'https://www.facebook.com/myrosebd.official', ok: isUrl, where: 'pub' },
+      { k: 'site_social_youtube', logo: 'youtube', label: 'YouTube channel', ph: 'https://www.youtube.com/@myrosebd', ok: isUrl, where: 'pub' },
+      { k: 'site_tiktok_account', logo: 'tiktok', label: 'TikTok', ph: 'https://www.tiktok.com/@myrosebd', ok: isUrl, where: 'pub' },
+      { k: 'site_social_instagram', logo: 'instagram', label: 'Instagram', ph: 'https://www.instagram.com/myrosebd', ok: isUrl, where: 'pub' },
     ] },
     { title: '🌹 ROSE CONTACT · only for ROSE, never shown', pink: true, note: 'ROSE contacts you on this number and email — new sales, sign-ups, problems and the daily report. It is never shown to customers.', fields: [
       { k: 'rose_contact_whatsapp', label: 'Your personal WhatsApp', ph: '01XXXXXXXXX', ok: isPhone, where: 'priv' },
@@ -179,13 +180,13 @@ export const AdsTracking: React.FC = () => {
     <div className="space-y-2">
       <p className="px-1 text-[11px] text-slate-400">Facebook · TikTok · Google for myrosebd.com. Nothing is required — what is right gets saved. Tokens and secrets go only to the server and are never shown again.</p>
       <KeyForm groups={[
-        { title: '1 · ' + PLAT.meta.title, fields: PLAT.meta.fields },
-        { title: '2 · ' + PLAT.tiktok.title, fields: PLAT.tiktok.fields },
-        { title: '3 · ' + PLAT.google.title, fields: PLAT.google.fields },
+        { title: '1 · ' + PLAT.meta.title, fields: PLAT.meta.fields, logo: 'facebook' },
+        { title: '2 · ' + PLAT.tiktok.title, fields: PLAT.tiktok.fields, logo: 'tiktok' },
+        { title: '3 · ' + PLAT.google.title, fields: PLAT.google.fields, logo: 'google' },
       ]} status={st} onSecrets={onSecrets} />
       <div className="grid grid-cols-3 gap-1">
         {(['meta', 'tiktok', 'google'] as const).map((k) => (
-          <a key={k} href={PLAT[k].open} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1 border border-white/10 py-2 text-[11px] font-bold text-slate-300"><ExternalLink className="h-3 w-3" /> {k === 'meta' ? 'Meta' : k === 'tiktok' ? 'TikTok' : 'Google'}</a>
+          <a key={k} href={PLAT[k].open} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1 border border-white/10 py-2 text-[11px] font-bold text-slate-300"><BrandLogo k={k === 'meta' ? 'facebook' : k} size={16} style={{ background: '#fff' }} /> {k === 'meta' ? 'Meta' : k === 'tiktok' ? 'TikTok' : 'Google'}</a>
         ))}
       </div>
     </div>
@@ -207,7 +208,7 @@ export const AdsPlatform: React.FC<{ p: 'meta' | 'tiktok' | 'google' }> = ({ p }
   };
   return (
     <div className="space-y-2">
-      <KeyForm key={p} groups={[{ title: P.title, note: 'Nothing is required — what is right gets saved. Tokens and secrets go only to the server and are never shown again.', fields: P.fields }]} status={st} onSecrets={onSecrets} />
+      <KeyForm key={p} groups={[{ logo: p === 'meta' ? 'facebook' : p, title: P.title, note: 'Nothing is required — what is right gets saved. Tokens and secrets go only to the server and are never shown again.', fields: P.fields }]} status={st} onSecrets={onSecrets} />
       {P.open && <a href={P.open} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1 border border-white/10 py-2 text-[12px] font-bold text-slate-300"><ExternalLink className="h-3.5 w-3.5" /> OPEN {p === 'google' ? 'GOOGLE ANALYTICS' : 'EVENTS MANAGER'}</a>}
     </div>
   );

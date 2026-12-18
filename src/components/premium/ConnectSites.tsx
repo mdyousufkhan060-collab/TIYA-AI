@@ -27,7 +27,7 @@ function CodeBox({ code }: { code: string }) {
   const [done, setDone] = useState(false);
   return (
     <div>
-      <div className="break-all border border-slate-300 bg-slate-950 p-2.5 font-mono text-[11.5px] text-cyan-200 dark:border-white/15">{snippet(code)}</div>
+      <div className="break-all rounded-lg border border-slate-200 bg-slate-100 p-2.5 font-mono text-[11.5px] text-slate-800 dark:border-white/15 dark:bg-slate-950 dark:text-cyan-200" /* Dec 18 2026 (owner): light in the light look */>{snippet(code)}</div>
       <button type="button" onClick={() => { void navigator.clipboard?.writeText(snippet(code)); setDone(true); window.setTimeout(() => setDone(false), 1500); }}
         className={btn + ' mt-1.5 w-full'} style={{ background: '#0e7490' }}>{done ? 'COPIED ✓' : 'COPY CODE'}</button>
     </div>
