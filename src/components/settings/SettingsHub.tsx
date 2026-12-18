@@ -9,6 +9,7 @@ import { supabase } from '../../lib/supabase';
 import { AdminBrandPage, RoseSupportCard } from '../admin/AdminBrandPage';
 import { AccountCard } from '../ui/AccountCard';
 import { buildMenuTree } from '../desktop/PcMenu';
+import { useOtherSite } from '../../hooks/useOtherSite';
 import { PinkMenu } from '../desktop/PinkMenu';
 import { RoseNav } from '../desktop/RoseNav';
 import { UpdateNotice } from '../beta/BetaPages';
@@ -92,6 +93,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
   const openSect = (k: 'rose' | 'admin') => { const v = sect === k ? '' : k; setSect(v); try { sessionStorage.setItem('rose_hub_sect', v); } catch { /* ignore */ } };
   const adminLayout = isAdmin && Boolean(adminBars) && !only && !hide;
   const phoneMenu = Boolean(onWorkspace) && !embedded && !only && !hide;
+  const otherSite = useOtherSite(Boolean(showBusiness || isAdmin)); // Dec 18 2026 (owner OK): MY WEBSITE only once connected
     const menuTree = React.useMemo(
     () =>
       buildMenuTree({
@@ -103,9 +105,10 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
         onWebsite: () => (onWebsite ? onWebsite() : onWorkspace?.('store')),
         shopOwner,
         syncLine,
+        otherSite,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isAdmin, showBusiness, adminBars, shopOwner, syncLine, userMode()],
+    [isAdmin, showBusiness, adminBars, shopOwner, syncLine, userMode(), otherSite],
   );
   const [roseOn, setRoseOn] = React.useState(true);
   React.useEffect(() => {

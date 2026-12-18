@@ -14,10 +14,11 @@ import React, { useMemo, useState } from 'react';
 import { UpdateNotice } from '../beta/BetaPages';
 import { RoseNav } from './RoseNav';
 import { usePanelLight } from '../../hooks/usePanelLight'; // Dec 18 2026 (owner): the admin menu follows the admin's ☀️ / 🌙
+import { useOtherSite } from '../../hooks/useOtherSite';
 import { PinkMenu } from './PinkMenu';
 import {
-  AlarmClock, BarChart3, BookOpen, CalendarClock, CalendarDays, Camera, Moon, Timer, Wallet, Bot, Briefcase, ChevronDown, ChevronRight, ChevronUp, Crown, FileText, FolderOpen, Globe, HelpCircle, Inbox, KeyRound,
-  Heart, LayoutDashboard, LifeBuoy, PlayCircle, Megaphone, Menu, MessageCircle, Mic, Monitor, Package, Phone, RefreshCw, Settings, Shield, ShoppingCart, Store, Truck,
+  AlarmClock, BookOpen, CalendarClock, CalendarDays, Camera, Moon, Timer, Wallet, Bot, ChevronDown, ChevronRight, ChevronUp, Crown, FileText, FolderOpen, Globe, HelpCircle, Inbox, KeyRound,
+  Heart, LayoutDashboard, LifeBuoy, PlayCircle, Megaphone, Menu, MessageCircle, Mic, Monitor, Phone, RefreshCw, Settings, Shield, ShoppingCart, Store, 
 } from 'lucide-react';
 
 export type PcNode = {
@@ -114,6 +115,8 @@ export type MenuOpts = {
   /** Dec 2 2026 12:07 (owner OK): owner of a ROSE shop — BUSINESS keeps only what the shop does not have */
   shopOwner?: boolean;
   syncLine?: React.ReactNode;
+  /** Dec 18 2026 (owner OK): the user has joined his own other website → MY WEBSITE shows (useOtherSite) */
+  otherSite?: boolean;
 };
 
 /** 🔒 Dec 12 2026 (owner OK, personal-student-mockup): Personal → MY DAY, REMINDERS, PRAYER TIMES, MY EXPENSES, READ A PAPER, SCAN & LEARN;
@@ -136,7 +139,7 @@ function dailyBars(st: (k: string, t: string, I: Parameters<typeof ic>[0], c: st
 }
 
 /** the one menu tree — the PC left menu and the phone's Settings use the same bars (phone: without the PC bar) */
-export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite, shopOwner = false, syncLine }: MenuOpts): PcNode[] {
+export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite, shopOwner = false, syncLine, otherSite = false }: MenuOpts): PcNode[] {
     const ws = (key: string, title: string, I: Parameters<typeof ic>[0], color: string): PcNode => ({ key: `ws:${key}`, title, icon: ic(I), color, onPick: () => onWorkspace(key) });
     const st = (key: string, title: string, I: Parameters<typeof ic>[0], color: string): PcNode => ({ key: `set:${key}`, title, icon: ic(I), color, onPick: () => onSettings(key) });
     const t: PcNode[] = [
@@ -188,65 +191,32 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
     // No button twice: Page inbox · Team live · Team ideas sit in MY ROSE SHOP for shop owners, in MY WEBSITE otherwise.
     // The green sync box is gone — "synced N min ago" is the small line of WHAT ROSE KNOWS (SiteSyncLine compact).
     if (showBusiness) {
-      // 🔒 Dec 8 2026 (owner OK, rose_four_free_features_mockup): bars of one kind sit inside one bar, like the shop admin —
-      // MESSAGES (INBOX · PAGE INBOX) and TEAM (LIVE · IDEAS). No bar removed, only grouped.
-      const shared: PcNode[] = [
-        {
-          key: 'grp:messages', title: 'MESSAGES', icon: ic(Inbox), color: '#0f766e', children: [
-            // Dec 7 2026 19:47 (owner OK, rose_business_inbox_mockup): one INBOX — business WhatsApp · Page messages · website e-mail
-            ws('biz_inbox', 'INBOX', Inbox, '#0f766e'),
-            ws('page_inbox', 'PAGE INBOX', Inbox, '#db2777'),
-          ],
-        } as PcNode,
-        {
-          key: 'grp:team', title: 'TEAM', icon: ic(Bot), color: '#7c3aed', children: [
-            ws('team', 'TEAM LIVE', Bot, '#7c3aed'),
-            ws('team_ideas', 'TEAM IDEAS', Bot, '#9333ea'),
-          ],
-        } as PcNode,
-      ];
+      // 🔒 Dec 18 2026 (owner OK, Business-menu-mockup): one bar = one page, the pages of one kind as tabs on top
+      // (ViewTabs.tsx, subpage "tabs:TITLE|a,b"). MY ROSE SHOP: WHAT ROSE KNOWS · MESSAGES · TEAM (no-shop users also
+      // OPEN MY SHOP and FACEBOOK · ADS). MY WEBSITE is hidden from everyone and comes by itself only once the user has
+      // joined his own other website (otherSite): WEBSITE STATUS · ORDERS & CUSTOMERS. No page removed, only grouped.
+      const tb = (key: string, title: string, I: Parameters<typeof ic>[0], color: string, note: string, views: string[]): PcNode => {
+        const sub = `tabs:${title}|${views.join(',')}`;
+        return { key: `ws:${sub}`, title, icon: ic(I), color, note, onPick: () => onWorkspace(sub) };
+      };
+      // the joined website is one more thing ROSE knows → its CONNECT page is a tab here (no second button)
+      const know = shopOwner
+        ? tb('know', 'WHAT ROSE KNOWS', BookOpen, '#7c3aed', 'from the shop · other website', ['rose_info', 'ext_site'])
+        : tb('know', 'WHAT ROSE KNOWS', BookOpen, '#7c3aed', 'products · FAQ · couriers · offers', ['rose_info', 'biz_profile', 'products', 'faqs', 'couriers', 'discounts', 'channels', 'ext_site']);
+      if (shopOwner && syncLine) know.noteNode = syncLine;
       t.push({
-        key: 'biz', title: 'MY ROSE SHOP', icon: ic(Store), color: '#ea580c', children: shopOwner ? [
-          { ...ws('rose_info', 'WHAT ROSE KNOWS', BookOpen, '#7c3aed'), ...(syncLine ? { noteNode: syncLine } : {}) },
-          ...shared,
-        ] : [
-          { key: 'ws:store', title: 'OPEN MY SHOP', icon: ic(Store), color: '#0d9488', onPick: onWebsite } as PcNode,
+        key: 'biz', title: 'MY ROSE SHOP', icon: ic(Store), color: '#ea580c', children: [
+          ...(shopOwner ? [] : [{ key: 'ws:store', title: 'OPEN MY SHOP', icon: ic(Store), color: '#0d9488', onPick: onWebsite } as PcNode]),
+          know,
+          tb('msg', 'MESSAGES', Inbox, '#0f766e', 'inbox · page inbox', ['biz_inbox', 'page_inbox']),
+          tb('team', 'TEAM', Bot, '#7c3aed', 'live · ideas', ['team', 'team_ideas']),
+          ...(shopOwner ? [] : [ws('fb_ads', 'FACEBOOK · ADS', Megaphone, '#1877f2')]),
         ],
       });
-      t.push({
-        key: 'web', title: 'MY WEBSITE', icon: ic(Globe), color: '#2563eb', children: [
-          {
-            key: 'web:connect', title: 'CONNECT', icon: ic(Globe), color: '#0d9488', children: [
-              ws('ext_site', 'CONNECT MY WEBSITE', Globe, '#0d9488'),
-              // Dec 7 2026 08:38 (owner OK, connect_store_admin_bar_mockup): read-only key of the site's admin → orders + customers
-              ws('store_admin', 'CONNECT STORE ADMIN', KeyRound, '#2563eb'),
-            ],
-          } as PcNode,
-          ...(shopOwner ? [] : [
-            {
-              key: 'web:info', title: 'WHAT ROSE KNOWS', icon: ic(BookOpen), color: '#7c3aed', children: [
-                ws('rose_info', 'ROSE SUMMARY', BookOpen, '#7c3aed'),
-                ws('biz_profile', 'BUSINESS PROFILE', Briefcase, '#9333ea'),
-                ws('products', 'PRODUCTS', Package, '#2563eb'),
-                ws('faqs', 'FAQ', HelpCircle, '#0891b2'),
-                ws('couriers', 'COURIERS', Truck, '#ea580c'),
-                ws('discounts', 'DISCOUNTS', Crown, '#d97706'),
-                ws('channels', 'WHATSAPP · MESSENGER · CHAT', MessageCircle, '#16a34a'),
-              ],
-            } as PcNode,
-            {
-              key: 'web:sell', title: 'ORDERS & CUSTOMERS', icon: ic(ShoppingCart), color: '#2563eb', children: [
-                ws('orders', 'ORDERS', ShoppingCart, '#2563eb'),
-                ws('customers', 'CUSTOMERS', Inbox, '#0ea5e9'),
-                ws('customer_check', 'CUSTOMER CHECK', Truck, '#ea580c'),
-                ws('approvals', 'APPROVALS · YES / NO', Shield, '#dc2626'),
-                ws('biz_dashboard', 'SALES DASHBOARD', BarChart3, '#059669'),
-                ws('expenses', 'EXPENSES', FileText, '#64748b'),
-              ],
-            } as PcNode,
-            ws('fb_ads', 'FACEBOOK · ADS', Megaphone, '#1877f2'),
-            ...shared,
-          ]),
+      if (otherSite) t.push({
+        key: 'web', title: 'MY WEBSITE', icon: ic(Globe), color: '#2563eb', note: 'my own website · connected', children: [
+          tb('wstat', 'WEBSITE STATUS', Globe, '#0d9488', 'code · visitors · store key', ['ext_site', 'store_admin']),
+          tb('wsell', 'ORDERS & CUSTOMERS', ShoppingCart, '#2563eb', 'orders · courier · customers · sales', ['orders', 'customers', 'customer_check', 'approvals', 'biz_dashboard', 'expenses']),
         ],
       });
     }
@@ -283,8 +253,9 @@ export const PcMenu: React.FC<{
 }> = ({ open, onToggle, isAdmin, showBusiness, activeKey, onPc, onSettings, onWorkspace, onWebsite, adminBars, shopOwner = false, syncLine, adminMode = false, onLeaveAdmin }) => {
   const mode = userMode(); // 🔒 Dec 12 2026: Personal / Student daily bars
   const [panelLight, flipLight] = usePanelLight();
+  const otherSite = useOtherSite(showBusiness || isAdmin); // Dec 18 2026 (owner OK): MY WEBSITE only once connected
   const lightNav = panelLight; // Dec 18 2026: one ☀ / 🌙 for the menu, ROSE's pages and the admin
-  const tree = useMemo<PcNode[]>(() => buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite, shopOwner, syncLine }), [isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite, shopOwner, syncLine, mode]);
+  const tree = useMemo<PcNode[]>(() => buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite, shopOwner, syncLine, otherSite }), [isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite, shopOwner, syncLine, mode, otherSite]);
 
   // Dec 2 2026 11:25 (owner): every bar starts CLOSED (after a refresh, after a reply, when you come back); a bar opens
   // only when you tap it, and stays as you left it while you work. ROSE never opens a bar by herself.

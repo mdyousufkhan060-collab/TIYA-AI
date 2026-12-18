@@ -23,6 +23,7 @@ import { TutorialStrip } from '../TutorialVideos';
 import { SiteProfile, StorePanel } from './StorePanel';
 import { AdminBrandPage } from '../admin/AdminBrandPage';
 import { DomainAccess } from './DomainAccess';
+import { ViewTabs, parseTabs } from './ViewTabs'; // Dec 18 2026 (owner OK): one bar → its pages as tabs
 
 type Mode = 'personal' | 'student' | 'business';
 
@@ -867,12 +868,16 @@ const BusinessDashboard: React.FC = () => {
 };
 
 export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMinor, onBack, onModeChanged, subpage = null, allModes = false, onOpenRoseSettings, pcSplit = false }) => {
-  const [view, setView] = useState<View>(() => (subpage && subpage in TITLES ? (subpage as View) : 'hub'));
+  // Dec 18 2026 (owner OK, Business-menu-mockup): "tabs:TITLE|a,b,c" = one menu bar, its pages as tabs on top
+  const tabs = (() => { const t = parseTabs(subpage); return t ? { title: t.title, views: t.views.filter((v) => v in TITLES) as View[] } : null; })();
+  const [view, setView] = useState<View>(() => (tabs && tabs.views.length ? tabs.views[0] : subpage && subpage in TITLES ? (subpage as View) : 'hub'));
   // Dec 2 2026 (PC left menu): "multi:a,b,c" = one business sub-bar that shows several pages one under another
   const multi = subpage && subpage.startsWith('multi:') ? (subpage.slice(6).split(',').filter((v) => v in TITLES) as View[]) : null;
   useEffect(() => {
     if (subpage && subpage in TITLES) setView(subpage as View);
     else if (subpage && subpage.startsWith('multi:')) setView('hub');
+    else if (tabs && tabs.views.length) setView(tabs.views[0]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [subpage]);
   const [businessId, setBusinessId] = useState<string | null>(null);
   const [bizLoaded, setBizLoaded] = useState(false);
@@ -1399,6 +1404,17 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
               )}
             </section>
           ))}
+        </div>
+      </SettingsShell>
+    );
+  }
+
+  if (tabs && tabs.views.length && tabs.views.includes(view)) {
+    return (
+      <SettingsShell title={tabs.title || TITLES[view]} onBack={onBack}>
+        <div className="pb-4">
+          <ViewTabs views={tabs.views} cur={view} onPick={(v) => setView(v as View)} label={(v) => TITLES[v as View] || v} />
+          {body}
         </div>
       </SettingsShell>
     );
