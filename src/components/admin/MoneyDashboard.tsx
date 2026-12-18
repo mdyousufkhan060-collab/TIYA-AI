@@ -59,19 +59,28 @@ const Area: React.FC<{ vals: number[]; prev?: number[]; labels: string[]; color:
   const line = (a: number[]) => a.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
   const id = 'ga' + color.slice(1);
   const show = labels.map((l, i) => ({ l, i })).filter(({ i }) => labels.length <= 6 || i % Math.ceil(labels.length / 5) === 0 || i === labels.length - 1);
+  // Dec 18 2026 (owner: PC showed giant month names): the drawing stretches to any width at a fixed height; the month names
+  // and the end dot are normal text/HTML, so they stay small on a big computer screen
+  const last = vals.length - 1;
   return (
-    <svg viewBox={`0 0 ${W} ${H + 18}`} className="mt-1 w-full">
-      <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={color} stopOpacity=".45" /><stop offset="1" stopColor={color} stopOpacity="0" /></linearGradient></defs>
-      {[1, 2].map((k) => <line key={k} x1="0" x2={W} y1={(H * k) / 3} y2={(H * k) / 3} stroke="#ffffff12" />)}
-      {prev && prev.some((v) => v > 0) && <path d={line(prev)} fill="none" stroke="#94a3b8" strokeWidth="1.6" strokeDasharray="4 4" opacity=".6" />}
-      <path d={`${line(vals)} L${W},${H} L0,${H}Z`} fill={`url(#${id})`} />
-      <path d={line(vals)} fill="none" stroke={color} strokeWidth="2.6" strokeLinejoin="round" />
-      <circle cx={x(vals.length - 1)} cy={y(vals[vals.length - 1] || 0)} r="5" fill="#fff" stroke={color} strokeWidth="3" />
-      {show.map(({ l, i }) => (
-        <text key={i} x={x(i)} y={H + 15} fontSize="9" fill="#64748b" fontWeight="700" textAnchor={i === 0 ? 'start' : i === vals.length - 1 ? 'end' : 'middle'}>{l}</text>
-      ))}
-      {onPick && vals.map((_, i) => <rect key={'h' + i} x={x(i) - W / n / 2} y="0" width={W / n} height={H + 18} fill="transparent" style={{ cursor: 'pointer' }} onClick={() => onPick(i)} />)}
-    </svg>
+    <div className="mt-1 w-full">
+      <div className="relative">
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="block h-[130px] w-full md:h-[200px]">
+        <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={color} stopOpacity=".45" /><stop offset="1" stopColor={color} stopOpacity="0" /></linearGradient></defs>
+        {[1, 2].map((k) => <line key={k} x1="0" x2={W} y1={(H * k) / 3} y2={(H * k) / 3} stroke="#ffffff12" vectorEffect="non-scaling-stroke" />)}
+        {prev && prev.some((v) => v > 0) && <path d={line(prev)} fill="none" stroke="#94a3b8" strokeWidth="1.6" strokeDasharray="4 4" opacity=".6" vectorEffect="non-scaling-stroke" />}
+        <path d={`${line(vals)} L${W},${H} L0,${H}Z`} fill={`url(#${id})`} />
+        <path d={line(vals)} fill="none" stroke={color} strokeWidth="2.6" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        {onPick && vals.map((_, i) => <rect key={'h' + i} x={x(i) - W / n / 2} y="0" width={W / n} height={H} fill="transparent" style={{ cursor: 'pointer' }} onClick={() => onPick(i)} />)}
+      </svg>
+      <span className="pointer-events-none absolute h-3 w-3 rounded-full bg-white" style={{ left: `calc(${(x(last) / W) * 100}% - 7px)`, top: `calc(${(y(vals[last] || 0) / H) * 100}% - 6px)`, border: `3px solid ${color}`, maxHeight: 12 }} />
+      </div>
+      <div className="relative mt-1 h-4">
+        {show.map(({ l, i }) => (
+          <span key={i} className="absolute text-[10px] font-bold text-slate-500" style={{ left: `${(x(i) / W) * 100}%`, transform: i === 0 ? 'none' : i === last ? 'translateX(-100%)' : 'translateX(-50%)' }}>{l}</span>
+        ))}
+      </div>
+    </div>
   );
 };
 
@@ -211,14 +220,15 @@ export const MoneyDashboard: React.FC<{ onPending?: () => void }> = ({ onPending
   if (!rows) return <p className="py-8 text-center text-[12px] text-slate-400">Loading money…</p>;
 
   const cards = (
-    <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" style={{ scrollbarWidth: 'none' }}>
+    // Dec 18 2026 (owner: "কম্পিউটারে কম্পিউটারের সেট"): phone = swipe row, computer = 4 equal cards across
+    <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 md:grid md:grid-cols-4 md:overflow-visible" style={{ scrollbarWidth: 'none' }}>
       {KINDS.map((k) => {
         const list = k.k === 'all' ? all : all.filter((r) => r.kind === k.k);
         const yv = byMonth(list, year);
         const on = tab === k.k;
         return (
           <button key={k.k} type="button" data-testid={`money-tab-${k.k}`} onClick={() => { setTab(k.k); setMonth(null); setAllPays(false); }}
-            className="w-[120px] shrink-0 rounded-[18px] border-[1.5px] p-2.5 text-left transition" style={on ? { borderColor: k.c, background: `linear-gradient(160deg, ${k.c}40, #0f141d 75%)` } : { borderColor: '#ffffff14', background: '#0f141d' }}>
+            className="w-[120px] shrink-0 rounded-[18px] border-[1.5px] p-2.5 text-left transition md:w-auto md:p-3.5" style={on ? { borderColor: k.c, background: `linear-gradient(160deg, ${k.c}40, #0f141d 75%)` } : { borderColor: '#ffffff14', background: '#0f141d' }}>
             <span className="grid h-8 w-8 place-items-center rounded-[10px] text-[15px]" style={{ background: k.c + '30' }}>{k.ic}</span>
             <span className="mt-1.5 block text-[10.5px] font-extrabold text-slate-200">{k.t}</span>
             <span className="block text-[15px] font-extrabold text-white">{tk(yv.reduce((a, b) => a + b, 0))}</span>
