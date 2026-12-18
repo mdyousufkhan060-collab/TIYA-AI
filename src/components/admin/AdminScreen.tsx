@@ -827,7 +827,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
       <AdminNav
         groups={navGroups}
         active={activeView ?? (view !== 'hub' ? view : null)}
-        light={barsOnly ? false : light}
+        light={light /* Dec 18 2026 (owner): the PC menu's admin bars follow ☀️ / 🌙 too (was always dark) */}
         onGo={(v) => go(v as AdminView)}
         top={barsOnly ? undefined : <AdminHome compact light={light} onOpen={(v) => go(v as AdminView)} />}
       />
