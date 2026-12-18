@@ -405,6 +405,13 @@ function start(S, P, liveId) {
   if (S.live) loadPixels(S.pixels);
   if (S.hideRose) { var hr = document.createElement('style'); hr.textContent = '.made-rose{display:none!important}'; document.head.appendChild(hr); }
   function addCart(pid, opt, q) {
+    // 🔒 Dec 18 2026 (owner: "check carefully"): never more than the stock in the cart (the server refuses it too)
+    var sk = S.live && P[pid] && typeof P[pid].stock === 'number' ? P[pid].stock : null;
+    if (sk !== null) {
+      var inCart = st.cart.reduce(function (a, x) { return a + (x.id === pid ? x.q : 0); }, 0);
+      if (sk <= 0) return toast(LANG === 'bn' ? 'স্টকে নেই' : 'Out of stock');
+      if (inCart + (q || 1) > sk) { q = sk - inCart; if (q <= 0) return toast(LANG === 'bn' ? 'মাত্র ' + String(sk).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[+d]; }) + 'টি আছে' : 'Only ' + sk + ' left'); }
+    }
     var ex = st.cart.find(function (x) { return x.id === pid && x.opt === (opt || ''); });
     if (ex) ex.q += q || 1; else st.cart.push({ id: pid, opt: opt || '', q: q || 1 });
     save(); toast('Added to cart');
@@ -983,7 +990,7 @@ function start(S, P, liveId) {
     var pp = P[pid], q = 1, opt = pp.opts && pp.opts.length ? pp.opts[0] : S.options ? S.options.values[0] : '';
     var qv = document.getElementById('qv');
     document.getElementById('qm').onclick = function () { q = Math.max(1, q - 1); qv.textContent = q; };
-    document.getElementById('qp').onclick = function () { q++; qv.textContent = q; };
+    document.getElementById('qp').onclick = function () { if (S.live && typeof pp.stock === 'number' && q >= pp.stock) return; q++; qv.textContent = q; }; // 🔒 Dec 18 2026: not past the stock
     var o = document.getElementById('opts');
     var showOptPrice = function () { var x = optX(pp, opt), mp = document.getElementById('mainPrice'), mo = document.getElementById('mainOld'), bb = document.querySelector('.bbp span'); if (mp) mp.textContent = tk(pp.price + x); if (mo) mo.textContent = tk(pp.old + x); if (bb) bb.textContent = tk(pp.price + x); };
     if (o) o.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; [].forEach.call(o.children, function (x) { x.classList.remove('on'); }); b.classList.add('on'); opt = b.dataset.v; showOptPrice(); var pk = document.getElementById('pKg'); if (pk) pk.textContent = '⚖️ ' + t('weight') + ': ' + kgT(itemKg(pid, opt)); };
@@ -1071,7 +1078,7 @@ function start(S, P, liveId) {
       '<div style="display:flex;justify-content:space-between;margin-top:12px;font-size:16px"><span>' + t('subtotal') + '</span><b>' + tk(sub) + '</b></div>' +
       '<a class="btn" style="margin-top:12px;padding:13px" href="#/checkout">' + t('checkout') + ' →</a>' + (cpx ? window.__cartPlus.below(cpx).split('<div class="cpx-h">')[0] : '') + '</div>' + (cpx ? window.__cartPlus.below(cpx).replace(/^<div class="cpx-note">[\s\S]*?<\/div>/, '') : '');
   }
-  window.cq = function (i, d) { st.cart[i].q += d; if (st.cart[i].q <= 0) st.cart.splice(i, 1); save(); route(); };
+  window.cq = function (i, d) { var cp = P[st.cart[i].id]; if (d > 0 && S.live && cp && typeof cp.stock === 'number' && st.cart.reduce(function (a, x) { return a + (x.id === st.cart[i].id ? x.q : 0); }, 0) >= cp.stock) return toast(LANG === 'bn' ? 'আর স্টকে নেই' : 'No more in stock'); /* 🔒 Dec 18 2026 */ st.cart[i].q += d; if (st.cart[i].q <= 0) st.cart.splice(i, 1); save(); route(); };
 
   // ---------------- checkout ----------------
   var PAYLIST = (function () {

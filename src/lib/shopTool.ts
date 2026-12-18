@@ -438,8 +438,9 @@ export async function runShopTool(args: any): Promise<Record<string, unknown>> {
         const { count } = await supabase.from('store_orders').select('id', { count: 'exact', head: true }).eq('store_id', shop.id).eq('status', 'new');
         if (!count) return { ok: true, instruction: 'Say there is no new order waiting.' };
         if (args?.confirmed !== true) return ask(`${count}টা নতুন অর্ডার কনফার্ম`);
-        const { error } = await supabase.from('store_orders').update({ status: 'confirmed', updated_at: new Date().toISOString() }).eq('store_id', shop.id).eq('status', 'new');
-        return error ? { ok: false, error: error.message } : { ok: true, done: `${count} new orders confirmed` };
+        const { data: up, error } = await supabase.from('store_orders').update({ status: 'confirmed', updated_at: new Date().toISOString() }).eq('store_id', shop.id).eq('status', 'new').select('id');
+        // 🔒 Dec 18 2026: say "done" only for rows that really changed (a blocked change used to sound like success)
+        return error ? { ok: false, error: error.message } : !up?.length ? { ok: false, instruction: 'Say nothing changed: this account may not have the right to change these orders.' } : { ok: true, done: `${up.length} new orders confirmed` };
       }
       const { data: o } = await supabase.from('store_orders').select('id,status,customer_name,phone').eq('store_id', shop.id).eq('order_no', no).maybeSingle();
       if (!o) return { ok: false, instruction: `Say order #${no} was not found in his shop.` };
@@ -452,8 +453,8 @@ export async function runShopTool(args: any): Promise<Record<string, unknown>> {
         }
         return ask(`#${no} (${o.customer_name}) অর্ডার ${st.toUpperCase()}`);
       }
-      const { error } = await supabase.from('store_orders').update({ status: st, updated_at: new Date().toISOString() }).eq('id', o.id);
-      return error ? { ok: false, error: error.message } : { ok: true, done: `order #${no} is now ${st}` };
+      const { data: up, error } = await supabase.from('store_orders').update({ status: st, updated_at: new Date().toISOString() }).eq('id', o.id).select('id');
+      return error ? { ok: false, error: error.message } : !up?.length ? { ok: false, instruction: `Say #${no} did not change: this account may not have the right to change it.` } : { ok: true, done: `order #${no} is now ${st}` };
     }
     if (act === 'set_price' || act === 'set_stock') {
       const name = String(args?.product || '').trim();
@@ -462,13 +463,14 @@ export async function runShopTool(args: any): Promise<Record<string, unknown>> {
       const { data: ps } = await supabase.from('store_products').select('id,name,price,stock').eq('store_id', shop.id).ilike('name', `%${name}%`).limit(5);
       const list = (ps as Array<{ id: string; name: string; price: number; stock: number | null }>) || [];
       if (!list.length) return { ok: false, instruction: `Say no product named "${name}" was found.` };
-      if (list.length > 1) return { ok: false, instruction: `Ask which one: ${list.map((x) => x.name).join(', ')}.` };
-      const p = list[0];
+      const exact = list.filter((x) => x.name.trim().toLowerCase() === name.toLowerCase()); // 🔒 Dec 18 2026: the exact name wins
+      if (list.length > 1 && exact.length !== 1) return { ok: false, instruction: `Ask which one: ${list.map((x) => x.name).join(', ')}.` };
+      const p = exact.length === 1 ? exact[0] : list[0];
       const what = act === 'set_price' ? `${p.name}-এর দাম ${tk(p.price)} থেকে ${tk(val)}` : `${p.name}-এর স্টক ${p.stock ?? '-'} থেকে ${Math.round(val)}`;
       if (args?.confirmed !== true) return ask(what);
       const patch = act === 'set_price' ? { price: val } : { stock: Math.round(val) };
-      const { error } = await supabase.from('store_products').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', p.id);
-      return error ? { ok: false, error: error.message } : { ok: true, done: what };
+      const { data: up, error } = await supabase.from('store_products').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', p.id).select('id');
+      return error ? { ok: false, error: error.message } : !up?.length ? { ok: false, instruction: 'Say nothing changed: this account may not have the right to change this product.' } : { ok: true, done: what };
     }
     if (act === 'publish') {
       const on = args?.on !== false;
