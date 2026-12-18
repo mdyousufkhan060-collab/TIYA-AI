@@ -5,6 +5,7 @@
 // Approved: stores.verified = true → the shop shows "Verified shop" (licence) or "Verified owner" (NID / passport).
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
+import { VerifiedTick } from '../site/VerifiedTick'; // Dec 18 2026: the tick shown as an example while waiting
 
 // Dec 13 2026 (owner): "scanner" — the photo is cleaned like a scan: turned upright by the browser, made at most 1600 px,
 // and its light/dark stretched so the writing is clear. The owner sees it first, can retake, and sends only with SAVE.
@@ -75,7 +76,15 @@ export const ShopVerifyBox: React.FC<{ storeId: string; verified?: boolean }> = 
         : st === 'pending'
           ? <p className="mt-1 text-[13px] text-amber-300">Sent · waiting for MY ROSE BD to check.</p>
           : waitDays > 0 && !demo
-            ? <p className="mt-1 text-[12.5px] leading-snug text-slate-300">দোকান ৬ মাস চালানোর পর Verified ব্যাজের জন্য আবেদন করা যাবে। আর <b>{waitDays}</b> দিন বাকি।</p>
+            ? (
+              // 🔒 Dec 18 2026 (owner): explain what Verified is while the 6 months run — the tick it brings, and that the
+              // photo / scanner buttons appear here by themselves when the time is up (nothing to do now)
+              <div className="mt-1 space-y-1.5 text-[12.5px] leading-snug text-slate-300" data-testid="shop-verify-wait">
+                <p>Verified করতে চাইলে দোকান <b>৬ মাস</b> চালানোর পর করতে পারবেন। তখন আপনার দোকানের নামের পাশে এরকম চিহ্ন আসবে:</p>
+                <p className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-black/30 px-2.5 py-1 text-[13.5px] font-bold text-white">আপনার দোকানের নাম <VerifiedTick size={16} /></p>
+                <p>৬ মাস পূর্ণ হলে এখানে নিজে থেকেই ট্রেড লাইসেন্স / NID-এর ছবি তোলার (ক্যামেরা ও স্ক্যানার) বোতাম চলে আসবে। আর <b>{String(waitDays).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)])}</b> দিন বাকি।</p>
+              </div>
+            )
           : (
             <>
               <p className="mt-1 text-[12px] leading-snug text-slate-300">ট্রেড লাইসেন্স, অথবা মালিকের NID বা পাসপোর্টের ছবি দিন। শুধু MY ROSE BD দেখবে, কাস্টমার দেখবে না। যাচাইয়ের পর ছবিটা মুছে ফেলা হয়।</p>
