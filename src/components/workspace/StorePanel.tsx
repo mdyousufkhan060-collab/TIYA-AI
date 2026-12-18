@@ -1,4 +1,5 @@
 import { fillPrivate } from '../../lib/storePrivate'; // 🔒 Dec 13 2026: private shop fields
+import { ShopMoney } from './ShopMoney'; // 🔒 Dec 18 2026: PAYMENTS = all the shop's money
 import { VerifiedTick } from '../site/VerifiedTick'; // 🔒 Dec 13 2026: verified badge in the admin header
 import { fixProductPhoto, zayanNote, type FixedPhoto } from '../../lib/productPhoto'; // 🔒 Dec 13 2026: ZAYAN photo fix
 import { ShopPlaces, type Places } from './ShopPlaces'; // Dec 8 2026 (owner OK): owner name, showrooms, online shop
@@ -2434,10 +2435,10 @@ const ReviewRow: React.FC<{ x: { name: string; stars: number; body: string; repl
 };
 
 // ---------------------------------------------------------------- payments (owner only: where the money goes)
+// 🔒 Dec 18 2026 (owner OK, Shop-payments-mockup-v2): PAYMENTS = all the shop's money (ShopMoney.tsx, own file);
+// the payment numbers (PaySetup) open from its PAYMENT NUMBERS bar
 const PaymentsTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, onSaved }) => (
-  <div className="space-y-2">
-    <PaySetup value={store.pay_numbers || {}} onChange={() => onSaved()} storeId={store.id} />
-  </div>
+  <ShopMoney storeId={store.id} payNumbers={store.pay_numbers || {}} setup={<PaySetup value={store.pay_numbers || {}} onChange={() => onSaved()} storeId={store.id} />} />
 );
 
 // ---------------------------------------------------------------- SEO (Google search)
