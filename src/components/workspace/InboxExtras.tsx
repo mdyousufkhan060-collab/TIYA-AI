@@ -77,7 +77,7 @@ function openApp(channel: string, customer: string | null) {
 }
 
 /** MIRA's ready reply under an opened message */
-export const MiraDraft: React.FC<{ m: AnyMsg; canSend: boolean }> = ({ m, canSend }) => {
+export const MiraDraft: React.FC<{ m: AnyMsg; canSend: boolean; bare?: boolean }> = ({ m, canSend, bare }) => {
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
@@ -105,7 +105,7 @@ export const MiraDraft: React.FC<{ m: AnyMsg; canSend: boolean }> = ({ m, canSen
     setNote(error ? 'পাঠানো যায়নি: ' + error.message : 'পাঠানো হয়েছে ✓');
   };
   return (
-    <div ref={boxRef} className="mx-3 mb-2 ml-14 border border-violet-500/30 bg-violet-500/[0.06] p-2.5" data-testid="mira-draft">
+    <div ref={boxRef} className={bare ? 'p-2.5' : 'mx-3 mb-2 ml-14 border border-violet-500/30 bg-violet-500/[0.06] p-2.5'} data-testid="mira-draft">{/* Dec 18 2026: bare = inside the new INBOX card */}
       <div className="mb-1 flex items-center justify-between gap-2">
         <p className="text-[10.5px] font-extrabold tracking-wider text-violet-300">MIRA DRAFT</p>
         {naira && !busy && (naira.status === 'ok'

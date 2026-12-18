@@ -3,7 +3,7 @@ import { Copy, Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { startFbConnect } from '../../lib/fbConnect';
 import { RoseInboxLine, takeInboxOpen, useInboxOpenEvent, useWebChats } from './InboxExtras';
-import { InboxHub } from './InboxHub'; // 🔒 Dec 18 2026 (owner OK, Inbox-mockup-v2): channel bars, photos, customer card // 🔒 Dec 14 2026: website chat + ROSE line + MIRA DRAFT
+import { InboxPro } from './InboxPro'; // 🔒 Dec 18 2026 (owner OK, Inbox-customer-mockup-v2): the new INBOX look (InboxHub.tsx kept, unused) // 🔒 Dec 18 2026 (owner OK, Inbox-mockup-v2): channel bars, photos, customer card // 🔒 Dec 14 2026: website chat + ROSE line + MIRA DRAFT
 
 /**
  * INBOX (owner MD YOUSUF KHAN OK, Dec 7 2026 19:47, mockup rose_business_inbox_mockup). Its own file.
@@ -105,6 +105,15 @@ export const BusinessInbox: React.FC<{ ownerId?: string; businessId?: string; ad
     return c;
   }, [msgs]);
 
+  // Dec 18 2026: one row = one customer on one channel → opening it marks all its new messages seen
+  const openConv = async (ids: string[], first: Msg) => {
+    setOpenId(first.id);
+    if (admin || first.channel === 'website') return;
+    const fresh = dbMsgs.filter((x) => ids.includes(x.id) && x.status === 'new').map((x) => x.id);
+    if (!fresh.length) return;
+    setMsgs((l) => l.map((x) => (fresh.includes(x.id) ? { ...x, status: 'seen' } : x)));
+    await supabase.from('business_messages').update({ status: 'seen' }).in('id', fresh).eq('status', 'new');
+  };
   const open = async (m: Msg) => {
     setOpenId(openId === m.id ? '' : m.id);
     // admin looking at a shop does not mark the owner's messages as seen
@@ -164,10 +173,9 @@ export const BusinessInbox: React.FC<{ ownerId?: string; businessId?: string; ad
   // 🔒 Dec 18 2026 (owner OK, Inbox-mockup-v2): the new INBOX layout (InboxHub.tsx) — the loading above is unchanged
   return (
     <div ref={boxRef} className="space-y-2" data-testid="business-inbox">
-      <p className="px-1 text-[17px] font-extrabold text-white">INBOX <span className="text-[12px] font-semibold text-slate-400">সব জায়গার মেসেজ এক জায়গায়</span></p>
-      <InboxHub msgs={msgs} wide={wide} boxW={boxW} admin={admin} businessId={bid} storeIds={shops.ids} shopUrl={shops.url}
-        openId={openId} onOpen={(m) => void open(m as Msg)} topExtra={<RoseInboxLine counts={count} />} />
-      {connect}
+      <InboxPro msgs={msgs} admin={admin} businessId={bid} storeIds={shops.ids} shopUrl={shops.url}
+        openId={openId} onOpen={(ids, m) => void openConv(ids, m as Msg)} onClose={() => setOpenId('')}
+        top={<RoseInboxLine counts={count} />} bottom={connect || undefined} />
     </div>
   );
 };
