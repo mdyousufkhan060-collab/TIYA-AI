@@ -148,10 +148,11 @@ const csv = (rows: Row[], name: string) => {
 
 export const MoneyDashboard: React.FC<{ onPending?: () => void }> = ({ onPending }) => {
   // 🔒 Dec 18 2026 (owner: "সাদা সিলেক্ট করলে পুরোটা সাদা"): follow the admin's ☀️ / 🌙 switch (the rest is in index.css .money-dash)
-  const rootRef = React.useRef<HTMLDivElement | null>(null);
+  // a callback ref: the page first shows "loading" without this box, so the check runs when the box really appears
+  const [rootEl, rootRef] = useState<HTMLDivElement | null>(null);
   const [lightUi, setLightUi] = useState(false);
   useEffect(() => {
-    const el = rootRef.current;
+    const el = rootEl;
     if (!el) return undefined;
     const read = () => setLightUi(Boolean(el.closest('.adm-light')));
     read();
@@ -159,7 +160,7 @@ export const MoneyDashboard: React.FC<{ onPending?: () => void }> = ({ onPending
     let p: HTMLElement | null = el.parentElement;
     while (p) { mo.observe(p, { attributes: true, attributeFilter: ['class'] }); p = p.parentElement; }
     return () => mo.disconnect();
-  }, []);
+  }, [rootEl]);
   const cardBg = lightUi ? '#ffffff' : '#0f141d';
   const [rows, setRows] = useState<Row[] | null>(null);
   const [pending, setPending] = useState({ n: 0, amount: 0 });

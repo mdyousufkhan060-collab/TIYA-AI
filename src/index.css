@@ -244,8 +244,9 @@
    2) the page title stays white on the black top bar;
    3) ALLOWED = solid green badge with white letters, readable in light and dark. */
 .adm-light :is([class*="bg-"]):not([class*="bg-white"]):not([class*="bg-transparent"]):not([class*="bg-slate-1"]):not([class*="bg-slate-50"]) > svg.text-white{color:#fff!important}
-.adm-light > header{background:#05070B}
-.adm-light > header h1{color:#F4F5F7!important}
+/* Dec 18 2026 (owner: "সাদা সিলেক্ট করলে পুরোটা সাদা"): the top bar is white in the light look too (was black since Dec 2) */
+.adm-light > header{background:#ffffff;border-color:#e2e8f0!important}
+.adm-light > header h1{color:#0f172a!important}
 .perm-ok{background:#059669!important;border-color:#059669!important;color:#fff!important}
 /* Dec 2 2026 8:10 AM: PHONE CONTROL permission bars are white cards (like the website bars) in light and dark */
 .perm-bar{background:#fff!important;border-color:#e2e8f0!important}
