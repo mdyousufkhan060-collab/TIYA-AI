@@ -314,6 +314,9 @@ async function onMessage(page: any, ev: any) {
   if (error || !msg) return;
   const data = await businessData(biz.id);
   if (data.ai && data.ai.auto_reply === false) { await db.from("business_messages").update({ needs_human: true, status: "waiting" }).eq("id", msg.id); return; }
+  // 🔒 Dec 18 2026 (owner: MIRA kept calling him for every 👍 / sticker): a like or sticker needs nobody — kept, not flagged
+  const sticker = ev.message?.sticker_id || (Array.isArray(ev.message?.attachments) && ev.message.attachments.some((x: any) => x?.payload?.sticker_id));
+  if (!text && sticker) { await db.from("business_messages").update({ status: "seen", handled: true }).eq("id", msg.id); return; }
   if (!text) { await db.from("business_messages").update({ needs_human: true, status: "waiting" }).eq("id", msg.id); return; }
   // 🔒 Dec 17 2026 (owner): MY ROSE BD's own inbox — they named their business → the matching demo designs go free (no AI)
   const ourBiz = /my\s*rose\s*bd/i.test(String(biz.name || page.name || ""));

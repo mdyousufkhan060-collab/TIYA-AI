@@ -3,6 +3,7 @@
 // products). From what the person writes about their business, pick the 1–3 matching demo shop designs and send the
 // links — free, no AI. Nothing matched → MIRA asks what business they run (OUR_DESIGNS_LINE). Own file; used by
 // fb-webhook (Messenger) and later the WhatsApp inbox. Add a line here when a new demo design is added.
+import { replyBn } from "./replyLang.ts";
 
 export type Design = { key: string; name: string; bn: string; words: RegExp };
 
@@ -38,7 +39,7 @@ export function pickDesigns(text: string): Design[] {
 export function designsReply(text: string): string | null {
   const hits = pickDesigns(text);
   if (!hits.length) return null;
-  const bn = /[ঀ-৿]/.test(text) || !/^[\x00-\x7F\s]*$/.test(text) || /\b(ami|amar|ache|dokan|bebsa|business korbo|chai)\b/i.test(text);
+  const bn = replyBn(text); // 🔒 Dec 18 2026: Bangla unless clearly English
   const lines = hits.map((d) => `👉 ${d.name} (${d.bn}): ${designUrl(d.key)}`).join("\n");
   return bn
     ? `আপনার ব্যবসার সাথে মিলিয়ে এই ডিজাইনগুলো দেখুন — দোকানে ঢুকে নিজে কিনে দেখতে পারবেন, কোনো লগইন লাগবে না 😊\n${lines}\nসব ১৬টা ডিজাইন: ${ALL_DESIGNS_URL}\n১৫ দিন একদম ফ্রি — পছন্দ হলে এখানেই জানান, আমরা সাজিয়ে দেব।`

@@ -6,6 +6,7 @@
 // Prices come ONLY from MY ROSE BD's own products (ROSE › What ROSE knows › PRODUCTS, category "ওয়েবসাইট প্ল্যান") —
 // nothing is invented; if no plan is saved the price topic goes to MIRA. One topic per message, short messages only;
 // anything longer or mixed → null → MIRA. Own file; fb-webhook calls ourAnswer().
+import { replyBn } from "./replyLang.ts";
 
 export type OurPlan = { name: string; price: number; description?: string | null; category?: string | null };
 
@@ -32,7 +33,7 @@ const T: Record<string, RegExp> = {
   free: /(ফ্রি|free|ট্রায়াল|trial|বিনামূল্যে)/i,
 };
 
-const langBn = (t: string) => !/^[\x00-\x7F\s]*$/.test(t) || /\b(ami|apni|koto|dam|chai|lagbe|kivabe|korte|nibo|nite|banate|ache|ase|vai|bhai)\b/i.test(t);
+const langBn = (t: string) => replyBn(t); // 🔒 Dec 18 2026: Bangla unless clearly English (_shared/replyLang.ts)
 
 /** fresh = no answer from us to this person in the last 30 min (a bare "দাম কত?" mid-talk → MIRA, who has the thread) */
 export function ourAnswer(text: string, plans: OurPlan[], fresh = true): string | null {

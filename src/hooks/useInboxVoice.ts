@@ -31,6 +31,7 @@ export function useInboxVoice({ userId, voiceName, apiKey, busy }: Opts) {
     const pending: Array<{ c: string; who: string; what: string; id?: string; at?: string }> = [];
     const chans: Array<ReturnType<typeof supabase.channel>> = [];
     const told = new Set<string>(); // each message that needs him is said once
+    const lastFor = new Map<string, number>(); // customer → last time MIRA spoke about them
     let timer = 0;
     // 🔒 Dec 18 2026 (owner: "বান্ধা কোনো লাইন থাকবে না"): no fixed sentence. Gather what really happened to each message
     // (who, where, what they wrote, was a reply already sent and what it said, or does the owner have to answer) and MIRA
@@ -91,6 +92,10 @@ export function useInboxVoice({ userId, voiceName, apiKey, busy }: Opts) {
           const m = p.new as { id?: string; created_at?: string; channel?: string; direction?: string; customer_name?: string; body?: string; needs_human?: boolean };
           if (!m || m.direction !== 'in' || !m.channel || !NAME[m.channel] || !m.needs_human || !m.id || told.has(m.id)) return;
           told.add(m.id);
+          // the same customer again within 10 minutes → no new voice line (it is the same talk; INBOX has it all)
+          const ck = `${m.channel}|${m.customer_name || ''}`;
+          if (Date.now() - (lastFor.get(ck) || 0) < 600000) return;
+          lastFor.set(ck, Date.now());
           pending.push({ c: m.channel, who: String(m.customer_name || 'একজন গ্রাহক').split(' · ')[0].slice(0, 40), what: short(String(m.body || '')), id: m.id, at: m.created_at });
           if (!timer) timer = window.setTimeout(() => void say(), 3000);
         })
