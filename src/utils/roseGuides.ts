@@ -53,6 +53,7 @@ import { CLEANUP_ARIN } from './roseFiles/cleanupArin';
 import { CLEANUP_MIRA } from './roseFiles/cleanupMira';
 import { CLEANUP_NAIRA } from './roseFiles/cleanupNaira';
 import { websiteHelpFile } from './roseFiles/websiteHelp';
+import { TEAM_PHONE_PC } from './roseFiles/teamPhonePc';
 
 // load today's prices as soon as ROSE starts, so even her first answer uses them
 void refreshLivePrices();
@@ -122,6 +123,8 @@ export function getRoseGuideParts(mode: string | null | undefined, isAdmin: bool
     ASKS_CAN_DO.test(t) && own !== PERSONAL && /পার্সোনাল|personal|ব্যক্তিগত/i.test(t) ? CAN_DO_PERSONAL : '',
     ASKS_CAN_DO.test(t) && own !== STUDENT && /স্টুডেন্ট|student|ছাত্র|পড়াশোনা/i.test(t) ? CAN_DO_STUDENT : '',
     ASKS_CAN_DO.test(t) && own !== BUSINESS && /বিজনেস|business|ব্যবসা/i.test(t) ? CAN_DO_BUSINESS : '',
+    // 🔒 Dec 18 2026 (owner OK): the team works on the phone and the PC
+    all || mode === 'business' || /বিজনেস|business|ব্যবসা|টিম|team|এজেন্ট|agent|পিসি|pc|কম্পিউটার|computer|ল্যাপটপ|laptop|মোবাইল|mobile|ফোনে|মিরা|mira|আরিন|arin|জায়ান|zayan|নাইরা|naira/i.test(t) ? TEAM_PHONE_PC : '',
     ACTIONS,
     own,
     all || WANTS_PLANS.test(t) ? plansFile() : 'PLANS, PREMIUM, STORE: ask ROSE about plans, prices, Premium or a website and the details come.',
@@ -185,9 +188,9 @@ export function guideByTopic(topic: string, mode: string | null | undefined, isA
     case 'can_do': return [CAN_DO_INTRO, own === BUSINESS ? CAN_DO_BUSINESS : own === STUDENT ? CAN_DO_STUDENT : CAN_DO_PERSONAL].join('\n');
     case 'personal_mode': return PERSONAL;
     case 'student_mode': return STUDENT;
-    case 'business_mode': return BUSINESS;
+    case 'business_mode': return `${BUSINESS}\n\n${TEAM_PHONE_PC}`;
     case 'business_menu': return BUSINESS_MENU;
-    case 'plans': return [plansFile(), plansGuideFile()].join('\n\n');
+    case 'plans': return [plansFile(), plansGuideFile(), TEAM_PHONE_PC].join('\n\n');
     case 'premium': return [premiumFile(), premiumBenefitsFile(), YEARLY_PREMIUM].join('\n\n');
     case 'auto_pilot': return AUTO_PILOT;
     case 'website_help': return websiteHelpFile();
