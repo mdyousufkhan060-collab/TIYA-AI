@@ -16,3 +16,8 @@ Undo: revert the commit; redeploy store-courier / iris-daily from the previous c
 - irisForRose.ts: all five know RAFI; whoever is asked to call him first says ONE fresh dramatic warning in her own words
   to him by name, then calls (navigate_app tab iris). agentTalk.ts same rule. useIrisCall waits 3.5 s so the line is heard;
   IrisButton ignores a second call within 8 s (one entrance).
+
+## Update Dec 19 00:05 (owner: tapping RAFI only laughed and opened the text chat, he did not talk)
+- IrisButton: his tap now works like a voice / ROSE call — entrance → RAFI floats on his stage (IrisStage) and the live voice
+  starts by itself (iris-arrived → useIrisArrive) so RAFI greets and talks. If RAFI is already the speaker, a tap brings the
+  stage back (and starts the voice if it is off); a tap while the stage is showing opens his report page.

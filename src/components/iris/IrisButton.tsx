@@ -83,7 +83,7 @@ export const IrisButton: React.FC<{ pc?: boolean }> = ({ pc }) => {
   return (
     <>
       <button type="button" data-testid={pc ? 'pc-iris-btn' : 'home-iris-bar'} title="RAFI (only you)"
-        onClick={() => { if (!take()) return; irisAudio(); mode.current = 'chat'; setStep(talkAgent() === 'iris' ? 'open' : 'enter'); }}
+        onClick={() => { if (!take()) return; /* 🔒 Dec 19 2026 (owner): his tap = RAFI floats on his own stage and TALKS with the live voice (like when ROSE calls him), not the text chat; tap again on the stage = his report page */ mode.current = 'stage'; if (step === 'stage') { setStep('open'); return; } if (talkAgent() === 'iris') { setStep('stage'); if (!(window as unknown as { __roseVoiceOn?: boolean }).__roseVoiceOn) window.dispatchEvent(new Event('iris-arrived')); return; } irisAudio(); setStep('enter'); }}
         className={pc
           ? 'flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-700 px-4 text-[12.5px] font-extrabold tracking-wide text-white shadow-[0_4px_16px_-6px_#8b5cf6]'
           : 'ml-1.5 flex h-7 items-center gap-1 rounded-full border border-violet-300/50 bg-[#140a28]/80 px-2.5 text-[10px] font-bold tracking-wider text-violet-200 backdrop-blur-sm active:scale-95'}>
