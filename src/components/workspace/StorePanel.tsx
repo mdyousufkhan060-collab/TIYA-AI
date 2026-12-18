@@ -497,7 +497,9 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
         >
           {store.published ? 'UNPUBLISH' : 'PUBLISH'}
         </button>
-        <a href={url} target="_blank" rel="noreferrer" className={btn + ' bg-white/10'}>
+        {/* 🔒 Dec 18 2026 (owner: a DRAFT shop on its own domain said "This store is not open yet"): before PUBLISH the owner's
+            preview opens on this same site (where he is signed in), so he sees his own unpublished shop */}
+        <a href={store.published ? url : `${window.location.origin}/shop/${store.slug}`} target="_blank" rel="noreferrer" className={btn + ' bg-white/10'}>
           <ExternalLink className="h-3.5 w-3.5" /> OPEN STORE
         </a>
       </div>

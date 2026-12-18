@@ -65,7 +65,8 @@ export const StoreOwnerTop: React.FC<{ store: ShopLite; demo: boolean; url: stri
       </div>
       <AllShopsBanner demo={demo} onTab={onTab} />
       {/* Dec 1 11:15 AM (owner): MY DETAILS is in ☰ (the shop card at the top of the menu) — not repeated here */}
-      <SettingsBar badge="00" iconSrc="/agents/rose.png?v=4" title="INSTALL ADMIN APP" value={demo ? 'DEMO' : 'PHONE'} onClick={install} testId="store-install-admin" />
+      {/* 🔒 Dec 18 2026 (owner): the admin app's own icon = MY ROSE BD main logo (black rose on white), same as the installed app */}
+      <SettingsBar badge="00" iconSrc="/icons/shop-admin-192.png?v=1" title="INSTALL ADMIN APP" value={demo ? 'DEMO' : 'PHONE'} onClick={install} testId="store-install-admin" />
       {demo && <p className="px-1 text-[11px] text-slate-400">Your own shop gets this as a phone app with ROSE's logo and your shop's name.</p>}
     </div>
   );
