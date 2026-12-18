@@ -364,3 +364,7 @@ main.pc-admin-page{zoom:.88} /* its left margin is zoomed too: 503px x .88 = 442
 .adm-light [data-testid="pc-control"] .bg-\[\#3a2a08\]{background-color:#fef3c7!important}
 .adm-light [data-testid="pc-control"] .bg-pink-600{color:#fff!important}
 .pc-light{background:transparent}
+.adm-light [data-testid="pc-control"] .bg-\[\#28183a\]{background-color:#fdf2f8!important}
+.adm-light [data-testid="pc-control"] .text-pink-300{color:#be185d!important}
+/* Writer · Documents page in the light look */
+.pc-light .bg-\[\#120F22\]{background-color:#ffffff!important;border-color:#e2e8f0!important}
