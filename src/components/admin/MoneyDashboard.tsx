@@ -147,6 +147,20 @@ const csv = (rows: Row[], name: string) => {
 };
 
 export const MoneyDashboard: React.FC<{ onPending?: () => void }> = ({ onPending }) => {
+  // 🔒 Dec 18 2026 (owner: "সাদা সিলেক্ট করলে পুরোটা সাদা"): follow the admin's ☀️ / 🌙 switch (the rest is in index.css .money-dash)
+  const rootRef = React.useRef<HTMLDivElement | null>(null);
+  const [lightUi, setLightUi] = useState(false);
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return undefined;
+    const read = () => setLightUi(Boolean(el.closest('.adm-light')));
+    read();
+    const mo = new MutationObserver(read);
+    let p: HTMLElement | null = el.parentElement;
+    while (p) { mo.observe(p, { attributes: true, attributeFilter: ['class'] }); p = p.parentElement; }
+    return () => mo.disconnect();
+  }, []);
+  const cardBg = lightUi ? '#ffffff' : '#0f141d';
   const [rows, setRows] = useState<Row[] | null>(null);
   const [pending, setPending] = useState({ n: 0, amount: 0 });
   const [err, setErr] = useState('');
@@ -228,7 +242,7 @@ export const MoneyDashboard: React.FC<{ onPending?: () => void }> = ({ onPending
         const on = tab === k.k;
         return (
           <button key={k.k} type="button" data-testid={`money-tab-${k.k}`} onClick={() => { setTab(k.k); setMonth(null); setAllPays(false); }}
-            className="w-[120px] shrink-0 rounded-[18px] border-[1.5px] p-2.5 text-left transition md:w-auto md:p-3.5" style={on ? { borderColor: k.c, background: `linear-gradient(160deg, ${k.c}40, #0f141d 75%)` } : { borderColor: '#ffffff14', background: '#0f141d' }}>
+            className="w-[120px] shrink-0 rounded-[18px] border-[1.5px] p-2.5 text-left transition md:w-auto md:p-3.5" style={on ? { borderColor: k.c, background: `linear-gradient(160deg, ${k.c}${lightUi ? '30' : '40'}, ${cardBg} 75%)` } : { borderColor: lightUi ? '#e2e8f0' : '#ffffff14', background: cardBg }}>
             <span className="grid h-8 w-8 place-items-center rounded-[10px] text-[15px]" style={{ background: k.c + '30' }}>{k.ic}</span>
             <span className="mt-1.5 block text-[10.5px] font-extrabold text-slate-200">{k.t}</span>
             <span className="block text-[15px] font-extrabold text-white">{tk(yv.reduce((a, b) => a + b, 0))}</span>
@@ -261,7 +275,7 @@ export const MoneyDashboard: React.FC<{ onPending?: () => void }> = ({ onPending
             <button key={m} type="button" onClick={() => setMonth(i)} className={`shrink-0 rounded-full px-3 py-1.5 text-[11px] font-extrabold ${i === month ? 'bg-blue-600 text-white' : 'bg-white/[0.06] text-slate-400'}`}>{m}{i === month ? ` ${year}` : ''}</button>
           ))}
         </div>
-        <div className="rounded-3xl border border-white/[0.08] p-4" style={{ background: 'radial-gradient(120% 90% at 0% 0%, #134e4a 0%, #0f172a 55%, #1e1b4b 100%)' }}>
+        <div className="rounded-3xl border border-white/[0.08] p-4" style={{ background: lightUi ? 'linear-gradient(135deg,#0d9488,#4f46e5)' : 'radial-gradient(120% 90% at 0% 0%, #134e4a 0%, #0f172a 55%, #1e1b4b 100%)' }}>
           <p className="text-[10.5px] font-extrabold tracking-wider text-teal-200">{MON[month].toUpperCase()} {year}{tab !== 'all' ? ` · ${KT[tab as Kind]}` : ''}</p>
           <p className="text-[32px] leading-tight font-extrabold text-white">{tk(sum(list))}</p>
           <Grow now={sum(list)} prev={prevM} text={`${BN_MON[month ? month - 1 : 11]}ের চেয়ে · ${bn(list.length)}টা পেমেন্ট`} />
@@ -302,7 +316,7 @@ export const MoneyDashboard: React.FC<{ onPending?: () => void }> = ({ onPending
   const pays = allPays ? inRange : inRange.slice(0, 8);
 
   return (
-    <div className="space-y-3" data-testid="money-dashboard">
+    <div ref={rootRef} className="money-dash space-y-3" data-testid="money-dashboard">
       {err && <p className="rounded-lg bg-red-500/10 p-2 text-[12px] text-red-300">{err}</p>}
       <div className="flex items-center gap-2">
         {tab !== 'all'
@@ -315,7 +329,7 @@ export const MoneyDashboard: React.FC<{ onPending?: () => void }> = ({ onPending
       </div>
       {cards}
 
-      <div className="rounded-3xl border border-white/[0.08] p-4 pb-3" style={{ background: tab === 'all' ? 'radial-gradient(120% 90% at 0% 0%, #134e4a 0%, #0f172a 55%, #1e1b4b 100%)' : `radial-gradient(120% 90% at 0% 0%, ${color}55 0%, #0f172a 60%)` }}>
+      <div className="rounded-3xl border border-white/[0.08] p-4 pb-3" style={{ background: lightUi ? (tab === 'all' ? 'linear-gradient(135deg,#0d9488,#4f46e5)' : `linear-gradient(135deg, ${color}, #4f46e5)`) : tab === 'all' ? 'radial-gradient(120% 90% at 0% 0%, #134e4a 0%, #0f172a 55%, #1e1b4b 100%)' : `radial-gradient(120% 90% at 0% 0%, ${color}55 0%, #0f172a 60%)` }}>
         <p className="text-[10.5px] font-extrabold tracking-wider" style={{ color: tab === 'all' ? '#99f6e4' : '#cbd5e1' }}>{tab === 'all' ? view.title : `${KT[tab as Kind]} · ${periodName}`}</p>
         <p className="text-[32px] leading-tight font-extrabold text-white" data-testid="money-total">{tk(view.total)}</p>
         {view.vs && <Grow now={view.total} prev={view.prevTotal} text={view.vs} />}
