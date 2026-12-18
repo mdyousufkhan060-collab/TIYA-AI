@@ -30,3 +30,10 @@ Owner asked: shops with 100–1000+ products must not get slow; IRIS should rese
 ## Undo
 - Shop: revert commit "Big shops stay light"; DB: `select cron.unschedule('lock-cost-price')` before Dec 19 22:00 UTC, or after it `grant select on public.store_products to anon`.
 - IRIS: redeploy previous iris-daily (v8) files from git history.
+
+## 4. Team daily brief (team-ideas v17, _shared/teamBrief.ts) — owner 12:00
+- Each agent now plans with this week's REAL news for its own lane, taken from IRIS's checked reports of the last 48 h:
+  ARIN (courier rates, bKash/Nagad, card limits), ZAYAN (social media rules/trends), MIRA (customer-side news),
+  ROSE admin job (Gemini news + AI LAB = how to make the team smarter for free). IRIS's name is never passed on.
+- Read-only, server key inside the function. If IRIS has nothing, nothing is added (old behaviour).
+- Test: team-ideas boot {"slot":"check"} → {"ok":true,"started":0}. Undo: remove the 4 `${brief(...)}` parts and the import.
