@@ -9,6 +9,7 @@
  *    token is then checked against the Pixel on Meta (store-track › verify). Orders are sent by store-track.
  */
 import { RealSalesBox } from './RealSalesBox';
+import { BrandLogo } from '../brand/BrandLogo';
 import React, { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -108,7 +109,8 @@ export const TrackingPixels: React.FC<{ storeId: string; pixels: Record<string, 
         return (
           <div key={p.id} className={card} data-testid={`tracking-${p.id}`}>
             <div className="mb-1 flex items-center gap-2.5">
-              <span className="grid h-9 w-9 place-items-center rounded-xl text-[16px] font-extrabold text-white" style={{ background: p.color, border: p.id === 'tiktok' ? '1px solid #444' : undefined }}>{p.logo}</span>
+              {/* 🔒 Dec 18 2026 (owner OK): the companies' own logos (BrandLogo.tsx) */}
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-white" style={{ border: '1px solid rgba(127,127,127,.25)' }}><BrandLogo k={p.id === 'meta' ? 'facebook' : p.id === 'ga4' ? 'google' : 'tiktok'} size={26} /></span>
               <b className="flex-1 text-[15px]">{p.name}</b>
               <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${chip[1]}`}>{chip[0]}</span>
             </div>

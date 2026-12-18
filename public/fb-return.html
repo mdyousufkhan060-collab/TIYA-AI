@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ROSE · Facebook</title>
+<style>
+  html,body{margin:0;height:100%;background:#07090D;color:#E8F4FF;font-family:'Hind Siliguri',system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;box-sizing:border-box;text-align:center}
+  .logos{display:flex;align-items:center;gap:14px}
+  .logos img{width:64px;height:64px;border-radius:50%}
+  .dots{width:40px;height:6px;border-radius:6px;background:linear-gradient(90deg,#1877f2,#ec4899)}
+  .spin{width:34px;height:34px;border-radius:50%;border:4px solid #ffffff22;border-top-color:#1877f2;animation:s .8s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  h1{font-size:19px;margin:0}
+  p{margin:0;color:#9FB3C8;font-size:14px;max-width:320px;line-height:1.6}
+  a.btn{display:block;width:100%;max-width:300px;padding:15px 0;border-radius:16px;background:linear-gradient(135deg,#ec4899,#8b5cf6 55%,#3b82f6);color:#fff;font-weight:800;letter-spacing:.06em;text-decoration:none}
+  .ok{color:#22c55e}.bad{color:#f87171}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logos"><img src="/brand/social/facebook.png" alt="Facebook"><span class="dots"></span><img src="/auth/rose-neon-logo.png" alt="ROSE"></div>
+  <div class="spin" id="spin"></div>
+  <h1 id="h">Facebook যুক্ত হচ্ছে…</h1>
+  <p id="msg">একটু অপেক্ষা করুন।</p>
+  <a class="btn" id="go" href="/app" style="display:none">ROSE-এ ফিরে যান</a>
+</div>
+<script>
+  // 🔒 Dec 18 2026 (owner: "কানেক্ট হয় না"): Facebook comes back here (myrosebd.com/app/fb-connect → this page).
+  // It may be in Chrome / the Facebook app (phone) or the PC's browser, where nobody is signed in to ROSE, so the
+  // one-time state from fb-page › login_url tells the server whose Pages these are. Page tokens never reach this page.
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var code = q.get('code') || '', state = q.get('state') || '';
+    var h = document.getElementById('h'), msg = document.getElementById('msg'), go = document.getElementById('go'), spin = document.getElementById('spin');
+    var signedIn = false;
+    try { for (var i = 0; i < localStorage.length; i++) if (/^sb-.*-auth-token$/.test(localStorage.key(i) || '')) signedIn = true; } catch (e) {}
+    var done = function (ok, text) {
+      spin.style.display = 'none';
+      h.textContent = ok ? '✓ Facebook যুক্ত হয়েছে' : 'Facebook যুক্ত হয়নি';
+      h.className = ok ? 'ok' : 'bad';
+      msg.textContent = text;
+      go.style.display = 'block';
+      // the ROSE tab that opened Facebook hears this (ConnectChannels / fbConnect.onFbDone) and shows the result
+      try { localStorage.setItem('rose_fb_done', Date.now() + '|' + (ok ? '✓ ' : '') + text); } catch (e) {}
+      if (window.opener) { go.textContent = 'বন্ধ করুন'; go.onclick = function (e) { e.preventDefault(); window.close(); }; if (ok) setTimeout(function () { window.close(); }, 1800); }
+      else if (signedIn) {
+        try { sessionStorage.setItem('rose_fb_msg', (ok ? '✓ ' : '') + text); } catch (e) {}
+        setTimeout(function () { location.replace('/app'); }, ok ? 1500 : 3500);
+      }
+    };
+    history.replaceState(null, '', '/app/fb-connect');
+    if (!code || !/^[a-f0-9]{48}$/.test(state)) return done(false, q.get('error_description') || 'Facebook-এ অনুমতি দেওয়া হয়নি। ROSE থেকে আবার CONNECT চাপুন।');
+    fetch('https://ukgwipazzjstjkdfaozg.supabase.co/functions/v1/fb-page', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: 'sb_publishable_CRMgURG899vqIqUIsADWgw_p90ZliES' },
+      body: JSON.stringify({ action: 'connect', code: code, state: state })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.ok) return done(false, (d && d.message) || 'Facebook যুক্ত হয়নি। আবার চেষ্টা করুন।');
+      var names = (d.pages || []).map(function (p) { return p.name; }).join(', ');
+      done(true, names + (signedIn ? '' : ' — এবার ROSE অ্যাপে ফিরে যান, সেখানে নিজে থেকে দেখাবে।'));
+    }).catch(function () { done(false, 'ইন্টারনেট সমস্যা। আবার CONNECT চাপুন।'); });
+  })();
+</script>
+</body>
+</html>

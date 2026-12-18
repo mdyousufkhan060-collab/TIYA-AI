@@ -12,7 +12,8 @@
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
-import { startFbConnect } from '../../lib/fbConnect';
+import { startFbConnect, onFbDone } from '../../lib/fbConnect';
+import { BrandLogo } from '../brand/BrandLogo'; // 🔒 Dec 18 2026 (owner OK): the companies' own logos
 import { photoUrl } from '../../lib/photoUrl';
 
 type St = { pages: Array<{ name: string; picture: string | null; page_id: string; at: string }>; last: Record<string, string>; shops: number; business: boolean };
@@ -39,13 +40,20 @@ export const ConnectChannels: React.FC<{ mail: string; onClose: () => void }> = 
   const box = useRef<HTMLDivElement | null>(null);
   const [light, setLight] = useState(false);
   useEffect(() => { const el = box.current; if (el) setLight(Boolean(el.closest('.adm-light') || el.closest('.light-zone'))); }, []);
-  const [st, setSt] = useState<St | null>(null);
+  // 🔒 Dec 18 2026 (owner OK, Logos-fast-connect-mockup: "চাপ দিলে অনেকক্ষণ পরে আসে"): the last answer shows at once
+  // (kept in this browser, only counts and page names), the page scrolls into view, cards shimmer until the answer
+  const [st, setSt] = useState<St | null>(() => { try { const c = localStorage.getItem('rose_channels_cache'); return c ? (JSON.parse(c) as St) : null; } catch { return null; } });
+  useEffect(() => { box.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, []);
+  const [fbWait, setFbWait] = useState(false);
   const [open, setOpen] = useState<K | ''>('');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState('');
   const load = useCallback(async () => {
     const { data } = await supabase.rpc('my_channels');
-    setSt((data as St) || { pages: [], last: {}, shops: 0, business: false });
+    const v = (data as St) || { pages: [], last: {}, shops: 0, business: false };
+    setSt(v);
+    try { localStorage.setItem('rose_channels_cache', JSON.stringify({ ...v, pages: (v.pages || []).map((p) => ({ ...p, picture: null })) })); } catch { /* fine */ }
+    return v;
   }, []);
   useEffect(() => { void load(); }, [load]);
   const [wide, setWide] = useState(false);
@@ -75,7 +83,24 @@ export const ConnectChannels: React.FC<{ mail: string; onClose: () => void }> = 
   const on = (k: K) => status(k)[0].startsWith('●') || status(k)[0] === 'AUTO ON';
   const done = ORDER.filter(on).length;
 
-  const connectFb = async () => { setBusy('fb'); const e = await startFbConnect(); setBusy(''); if (e) setNote(e); };
+  // 🔒 Dec 18 2026 (owner: "কানেক্ট হয় না"): Facebook opens BESIDE ROSE (new tab / PC browser / phone's Chrome); ROSE waits
+  // here, checks every 3 s for 5 min, and the moment the Page is saved the card turns CONNECTED ✓
+  const connectFb = async () => {
+    setBusy('fb'); setNote('');
+    const before = st?.pages?.[0]?.at || '';
+    const e = await startFbConnect();
+    setBusy('');
+    if (e) return setNote(e);
+    setFbWait(true);
+    const t0 = Date.now();
+    const tick = async () => {
+      const v = await load();
+      if (v.pages?.[0]?.at && v.pages[0].at !== before) { setFbWait(false); setNote(`✓ Facebook যুক্ত হয়েছে: ${v.pages.map((p) => p.name).join(', ')}`); return; }
+      if (Date.now() - t0 < 300000) window.setTimeout(() => void tick(), 3000); else setFbWait(false);
+    };
+    window.setTimeout(() => void tick(), 3000);
+  };
+  useEffect(() => onFbDone((m) => { setFbWait(false); setNote(m); void load(); }), [load]);
   const disconnectFb = async () => {
     if (!window.confirm('Facebook Page খুলে দেবেন? পেজের খবর আর আসবে না।')) return;
     setBusy('fb');
@@ -99,7 +124,7 @@ export const ConnectChannels: React.FC<{ mail: string; onClose: () => void }> = 
     email: [['নিচের ঠিকানা কপি করুন', mail || '—'], ['দোকানের ইমেইলের Forwarding-এ বসান', 'Hostinger / Gmail / cPanel › Forwarding'], ['একটা টেস্ট মেইল পাঠান', 'INBOX-এ এলে ✓ লাগানো']],
   };
   const action = (k: K): Array<[string, () => void, string]> => {
-    if (k === 'facebook') return page ? [['DISCONNECT', () => void disconnectFb(), '']] : [[busy === 'fb' ? '…' : 'CONNECT ＋', () => void connectFb(), '#1877f2']];
+    if (k === 'facebook') return page ? [['DISCONNECT', () => void disconnectFb(), '']] : [[busy === 'fb' ? '◌ খুলছে…' : fbWait ? '◌ Facebook-এ অনুমতি দিন…' : 'CONNECT ＋', () => void connectFb(), '#1877f2']];
     if (k === 'whatsapp') return [[on(k) ? 'TEST ✓' : 'CONNECT ＋', () => void waPhone(), on(k) ? '' : '#25d366']];
     if (k === 'email') return mail ? [['COPY ADDRESS', () => void copyMail(), on(k) ? '' : '#f59e0b']] : [];
     if (k === 'instagram' && !on(k)) return [['কীভাবে ›', () => setOpen(open === k ? '' : k), '']];
@@ -111,7 +136,7 @@ export const ConnectChannels: React.FC<{ mail: string; onClose: () => void }> = 
     if (!st) return null;
     const row = (letter: string, bg: string, a: string, b: string, pic?: string | null) => (
       <div className="mx-3 mb-2.5 flex items-center gap-2 rounded-[14px] px-2.5 py-2 text-[11px]" style={{ background: T.acct, border: `1px dashed ${T.line}` }}>
-        {pic ? <img src={photoUrl(pic)} alt="" className="h-6 w-6 rounded-full object-cover" /> : <span className="grid h-6 w-6 place-items-center rounded-full text-[11px] font-black text-white" style={{ background: bg }}>{letter}</span>}
+        {pic ? <img src={photoUrl(pic)} alt="" className="h-6 w-6 rounded-full object-cover" /> : ['f', '✆', '✉', 'ϟ'].includes(letter) ? <BrandLogo k={({ f: 'facebook', '✆': 'whatsapp', '✉': 'email', 'ϟ': 'messenger' } as Record<string, string>)[letter]} size={24} /> : <span className="grid h-6 w-6 place-items-center rounded-full text-[11px] font-black text-white" style={{ background: bg }}>{letter}</span>}
         <span className="min-w-0 flex-1"><b className="block truncate text-[11.5px]" style={{ color: T.strong }}>{a}</b><span className="text-[10px]" style={{ color: T.mut }}>{b}</span></span>
         <span className="font-extrabold text-green-500">✓</span>
       </div>
@@ -137,7 +162,9 @@ export const ConnectChannels: React.FC<{ mail: string; onClose: () => void }> = 
     return (
       <div key={k} className="overflow-hidden rounded-[22px]" style={{ background: T.card, border: `1px solid ${T.line}`, boxShadow: light ? '0 6px 18px rgba(15,23,42,.05)' : undefined }} data-testid={`connect-${k}`}>
         <button type="button" onClick={() => setOpen(open === k ? '' : k)} className="flex w-full items-center gap-3 px-3 pt-3 pb-2.5 text-left">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-[21px] font-black text-white" style={{ background: LOOK[k].bg, boxShadow: `0 8px 16px -6px ${LOOK[k].sh}` }}>{LOOK[k].g}</span>
+          {k === 'website' || k === 'email'
+            ? <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-[21px] font-black text-white" style={{ background: LOOK[k].bg, boxShadow: `0 8px 16px -6px ${LOOK[k].sh}` }}>{LOOK[k].g}</span>
+            : <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl" style={{ background: light ? '#fff' : '#151b27', border: `1px solid ${T.line}`, boxShadow: '0 8px 18px -8px rgba(15,23,42,.35)' }}><BrandLogo k={k} size={34} /></span>}
           <span className="min-w-0 flex-1"><b className="block text-[13.5px]" style={{ color: T.strong }}>{LOOK[k].t}</b><span className="block font-['Hind_Siliguri'] text-[11.5px] leading-snug" style={{ color: T.mut }}>{desc[k]}</span></span>
           <span className="shrink-0 self-start rounded-full px-2 py-0.5 text-[8.5px] font-extrabold" style={{ background: bg, color: col }}>{label}</span>
         </button>
@@ -178,7 +205,7 @@ export const ConnectChannels: React.FC<{ mail: string; onClose: () => void }> = 
         <button type="button" onClick={onClose} aria-label="Close" className="self-start rounded-full px-2 py-0.5 text-[13px] font-extrabold" style={{ background: 'rgba(255,255,255,.2)' }}>✕</button>
       </div>
       <div className="relative mt-2.5 flex gap-1.5">
-        {ORDER.map((k) => <span key={k} className="grid h-[26px] w-[26px] place-items-center rounded-[9px] text-[12px] font-black text-white" style={{ background: LOOK[k].bg, border: '2px solid rgba(255,255,255,.5)', opacity: on(k) ? 1 : 0.35, filter: on(k) ? undefined : 'grayscale(1)' }}>{LOOK[k].g}</span>)}
+        {ORDER.map((k) => <span key={k} style={{ opacity: on(k) ? 1 : 0.35, filter: on(k) ? undefined : 'grayscale(1)', display: 'inline-flex' }}>{k === 'website' || k === 'email' ? <span className="grid h-[26px] w-[26px] place-items-center rounded-full text-[12px] font-black text-white" style={{ background: LOOK[k].bg, border: '2px solid rgba(255,255,255,.6)' }}>{LOOK[k].g}</span> : <BrandLogo k={k} size={26} ring="rgba(255,255,255,.7)" style={{ background: '#fff' }} />}</span>)}
       </div>
     </div>
   );
@@ -186,7 +213,14 @@ export const ConnectChannels: React.FC<{ mail: string; onClose: () => void }> = 
     <div ref={box} className="space-y-2.5" data-testid="connect-channels">
       {hero}
       {note && <p className="rounded-xl px-3 py-2 font-['Hind_Siliguri'] text-[12.5px]" style={{ background: '#fef3c7', color: '#92400e' }}>{note}</p>}
-      <div className={wide ? 'grid grid-cols-3 items-start gap-3' : 'space-y-2.5'}>{ORDER.map(card)}</div>
+      <div className={wide ? 'grid grid-cols-3 items-start gap-3' : 'space-y-2.5'}>
+        {st ? ORDER.map(card) : ORDER.map((k) => (
+          <div key={k} className="rose-shimmer flex h-[74px] items-center gap-3 rounded-[22px] px-3" style={{ background: T.card, border: `1px solid ${T.line}` }}>
+            <span className="h-12 w-12 rounded-2xl" style={{ background: T.soft }} /><span className="flex-1 space-y-2"><span className="block h-3 w-1/2 rounded" style={{ background: T.soft }} /><span className="block h-2.5 w-4/5 rounded" style={{ background: T.soft }} /></span>
+          </div>
+        ))}
+      </div>
+      <style>{'.rose-shimmer{animation:roseShim 1.1s ease-in-out infinite}@keyframes roseShim{0%,100%{opacity:1}50%{opacity:.55}}'}</style>
     </div>
   );
 };

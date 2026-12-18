@@ -26,32 +26,49 @@ async function gpost(path: string, params: Record<string, string>) {
 }
 const err = (d: any) => String(d?.error?.error_user_msg || d?.error?.message || "Facebook did not answer").replace(/access_token=[^&\s]+/g, "");
 
+const FB_RETURN = "https://www.myrosebd.com/app/fb-connect";
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
     const db = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
     const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-    const { data: u } = await db.auth.getUser(token);
-    if (!u?.user) return json({ ok: false, message: "লগইন করা নেই।" }, 401);
-    const uid = u.user.id;
     const body = await req.json().catch(() => ({}));
     const action = String(body?.action || "");
+    // 🔒 Dec 18 2026 (owner: "কানেক্ট হয় না"): Facebook's page may open OUTSIDE ROSE (phone app → Chrome / Facebook app,
+    // PC app → browser), where nobody is signed in. login_url keeps a one-time random state for the signed-in user;
+    // connect with that state (≤15 min, used once) finishes for HIM. Without a state the old sign-in rule stays.
+    let uid = "", email = "";
+    const fbState = String(body?.state || "");
+    if (action === "connect" && /^[a-f0-9]{48}$/.test(fbState)) {
+      const { data: st } = await db.from("fb_connect_states").delete().eq("state", fbState).select("user_id,created_at").maybeSingle();
+      if (!st || Date.now() - new Date(st.created_at).getTime() > 15 * 60 * 1000) return json({ ok: false, message: "লিংকের সময় শেষ। ROSE থেকে আবার CONNECT চাপুন।" }, 400);
+      uid = st.user_id;
+    } else {
+      const { data: u } = await db.auth.getUser(token);
+      if (!u?.user) return json({ ok: false, message: "লগইন করা নেই।" }, 401);
+      uid = u.user.id; email = String(u.user.email || "");
+    }
     const secret = Deno.env.get("FB_APP_SECRET") || "";
     const configId = Deno.env.get("FB_CONFIG_ID") || "1687092599434046";
 
     if (action === "status") return json({ ok: true, ready: !!secret, config: !!configId });
 
     if (action === "login_url") {
-      const redirect = String(body?.redirect || "");
-      if (!/^https:\/\/(www\.)?myrosebd\.com\//.test(redirect)) return json({ ok: false, message: "ভুল ঠিকানা।" }, 400);
-      const p: Record<string, string> = { client_id: APP_ID, redirect_uri: redirect, response_type: "code", state: uid.slice(0, 8) };
+      // Dec 18 2026: always OUR return page (the PC app / phone app may not be on myrosebd.com)
+      const redirect = FB_RETURN;
+      const stArr = new Uint8Array(24); crypto.getRandomValues(stArr);
+      const state = [...stArr].map((b) => b.toString(16).padStart(2, "0")).join("");
+      await db.from("fb_connect_states").delete().lt("created_at", new Date(Date.now() - 3600000).toISOString());
+      await db.from("fb_connect_states").insert({ state, user_id: uid });
+      const p: Record<string, string> = { client_id: APP_ID, redirect_uri: redirect, response_type: "code", state };
       if (configId) p.config_id = configId; else p.scope = SCOPES;
       return json({ ok: true, url: `https://www.facebook.com/v25.0/dialog/oauth?${new URLSearchParams(p)}` });
     }
 
     if (action === "connect") {
       if (!secret) return json({ ok: false, message: "সার্ভারে FB_APP_SECRET বসানো নেই। Supabase → Edge Functions → Secrets-এ বসাতে হবে।" }, 400);
-      const code = String(body?.code || ""), redirect = String(body?.redirect || "");
+      const code = String(body?.code || ""), redirect = fbState ? FB_RETURN : String(body?.redirect || "");
       const t1 = await gget("oauth/access_token", { client_id: APP_ID, client_secret: secret, redirect_uri: redirect, code });
       if (!t1.ok || !t1.d?.access_token) return json({ ok: false, message: "Facebook অনুমতি নিতে পারিনি: " + err(t1.d) }, 400);
       const t2 = await gget("oauth/access_token", { grant_type: "fb_exchange_token", client_id: APP_ID, client_secret: secret, fb_exchange_token: t1.d.access_token });
@@ -174,7 +191,7 @@ Deno.serve(async (req) => {
       // file from ROSE storage when it is under ~19 MB) and writes in the owner's own caption style
       const brief = String(body?.brief || "").slice(0, 1200), page = String(body?.page || "").slice(0, 80), path = String(body?.path || "");
       // 🔒 Dec 15 2026 (owner OK): Business only · Premium → our server key from his tokens · else his own key (agentKeys.ts)
-      const ak = await agentKeys(db, uid, String(u.user.email || ""));
+      const ak = await agentKeys(db, uid, email);
       if (!ak.keys.length) return json({ ok: false, message: noKeyLine(ak.why) });
       const keys = ak.keys;
       let video: { mime: string; b64: string } | null = null;

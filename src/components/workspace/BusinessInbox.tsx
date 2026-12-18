@@ -31,6 +31,7 @@ export const BusinessInbox: React.FC<{ ownerId?: string; businessId?: string; ad
   useInboxOpenEvent(setOpenId);
   const [mail, setMail] = useState('');
   const [showConnect, setShowConnect] = useState(false);
+  const [opening, setOpening] = useState(false); // 🔒 Dec 18 2026 (owner OK): the bar presses in and spins at once
   const [note, setNote] = useState('');
   const boxRef = useRef<HTMLDivElement | null>(null);
   const [wide, setWide] = useState(false);
@@ -179,8 +180,8 @@ export const BusinessInbox: React.FC<{ ownerId?: string; businessId?: string; ad
       <InboxPro msgs={msgs} admin={admin} businessId={bid} storeIds={shops.ids} shopUrl={shops.url}
         openId={openId} onOpen={(ids, m) => void openConv(ids, m as Msg)} onClose={() => setOpenId('')}
         top={<div className="space-y-1.5"><RoseInboxLine counts={count} />{!admin && !showConnect && (
-          <button type="button" onClick={() => setShowConnect(true)} data-testid="inbox-connect" className="flex w-full items-center gap-2 rounded-2xl px-3 py-2.5 text-left text-white" style={{ background: 'linear-gradient(135deg,#ec4899,#8b5cf6 55%,#3b82f6)' }}>
-            <span className="text-[13px] font-extrabold">CONNECT ＋</span><span className="min-w-0 flex-1 truncate font-['Hind_Siliguri'] text-[12px] opacity-90">WhatsApp · Facebook · Instagram · YouTube · Email — সব এখানে লাগান</span><span>›</span>
+          <button type="button" onClick={() => { if (opening) return; setOpening(true); window.setTimeout(() => { setShowConnect(true); setOpening(false); }, 160); }} data-testid="inbox-connect" className="flex w-full items-center gap-2 rounded-2xl px-3 py-2.5 text-left text-white transition-transform duration-150 active:scale-[.97]" style={{ transform: opening ? 'scale(.97)' : undefined, boxShadow: opening ? 'inset 0 0 0 3px rgba(255,255,255,.4), 0 0 0 6px rgba(139,92,246,.2)' : undefined, background: 'linear-gradient(135deg,#ec4899,#8b5cf6 55%,#3b82f6)' }}>
+            {opening && <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-[3px] border-white/40 border-t-white" />}<span className="text-[13px] font-extrabold">CONNECT ＋</span><span className="min-w-0 flex-1 truncate font-['Hind_Siliguri'] text-[12px] opacity-90">WhatsApp · Facebook · Instagram · YouTube · Email — সব এখানে লাগান</span><span>›</span>
           </button>)}</div>} />
     </div>
   );

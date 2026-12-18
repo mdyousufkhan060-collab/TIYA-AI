@@ -13,6 +13,7 @@
  * and ROSE reads the new messages out (RoseInboxLine). Light / dark follow the page (adm-light / light-zone).
  * Customer data only through inbox_customer (owner, order staff or admin — the server checks).
  */
+import { BrandLogo } from '../brand/BrandLogo';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useBackHandler } from '../../lib/backStack';
@@ -70,9 +71,10 @@ function useLight(ref: React.RefObject<HTMLDivElement | null>) {
   return l;
 }
 
-const Mark: React.FC<{ ch: string; size?: number; ring?: string }> = ({ ch, size = 18, ring }) => (
-  <span className="inline-grid shrink-0 place-items-center rounded-full font-black text-white" style={{ width: size, height: size, fontSize: size * 0.55, background: chOf(ch).c, border: ring ? `2.5px solid ${ring}` : undefined, borderRadius: ch === 'instagram' ? size * 0.32 : '50%' }}>{chOf(ch).g}</span>
-);
+// 🔒 Dec 18 2026 (owner OK, Logos-fast-connect-mockup): the companies' own logos (BrandLogo.tsx); website / email keep the tile
+const Mark: React.FC<{ ch: string; size?: number; ring?: string }> = ({ ch, size = 18, ring }) => (['whatsapp', 'messenger', 'instagram', 'youtube', 'facebook', 'facebook_comment', 'tiktok'].includes(ch)
+  ? <BrandLogo k={ch} size={size} ring={ring} style={{ background: '#fff' }} /> :
+  <span className="inline-grid shrink-0 place-items-center rounded-full font-black text-white" style={{ width: size, height: size, fontSize: size * 0.55, background: chOf(ch).c, border: ring ? `2.5px solid ${ring}` : undefined, borderRadius: ch === 'instagram' ? size * 0.32 : '50%' }}>{chOf(ch).g}</span>);
 const Face: React.FC<{ name: string; pic?: string | null; ch?: string; size?: number; ring: string }> = ({ name, pic, ch, size = 46, ring }) => {
   const [bad, setBad] = useState(false);
   return (
