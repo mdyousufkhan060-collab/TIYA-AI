@@ -187,18 +187,6 @@ export const TeamLive: React.FC<{ userId: string; compact?: boolean }> = ({ user
     </div>
   );
 
-  if (compact)
-    return (
-      <div className="space-y-3 text-white">
-        <p className="flex items-center justify-between text-[13px] font-extrabold tracking-[0.1em] text-sky-400">TEAM LIVE <span className="rounded-full border border-emerald-400/40 bg-emerald-400/10 px-2.5 py-1 text-[10.5px] text-emerald-300">● ROSE SERVER</span></p>
-        {agentCards}
-        {needsBox}
-        {giveRow}
-        {taskList}
-        {roseSays}
-      </div>
-    );
-
   const STEPS: Array<[string, AgentTask['status'][]]> = [['Queued', ['queued']], ['Working', ['working']], ['NAIRA check', ['checking']], ['Done', ['done']]];
   const stepOf = (t: AgentTask) => (t.status === 'done' ? 3 : t.status === 'checking' ? 2 : t.status === 'working' ? 1 : 0);
   const running = tasks.filter((t) => ['queued', 'working', 'checking'].includes(t.status));
@@ -268,6 +256,19 @@ export const TeamLive: React.FC<{ userId: string; compact?: boolean }> = ({ user
       </div>
     </div>
   );
+  // Dec 18 2026 fix: the compact view (MY ROSE SHOP › TEAM) used taskList before it was made → blank app. Same view, moved below.
+  if (compact)
+    return (
+      <div className="space-y-3 text-white">
+        <p className="flex items-center justify-between text-[13px] font-extrabold tracking-[0.1em] text-sky-400">TEAM LIVE <span className="rounded-full border border-emerald-400/40 bg-emerald-400/10 px-2.5 py-1 text-[10.5px] text-emerald-300">● ROSE SERVER</span></p>
+        {agentCards}
+        {needsBox}
+        {giveRow}
+        {taskList}
+        {roseSays}
+      </div>
+    );
+
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto p-1 text-white [scrollbar-width:none]">
