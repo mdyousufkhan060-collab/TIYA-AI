@@ -3143,6 +3143,8 @@ export default function App() {
   };
 
   // PC (approved demo Nav-A): WORKSPACE and PREMIUM pages use the whole width (their own bars are inside them)
+  // 🔒 Dec 18 2026 (owner: "অ্যাডমিনে ঢুকলে চ্যাট বক্স সরে যাবে, বের হলে আবার দেখাবে"): PC admin uses the chat box's width too
+  const pcAdminWide = desktopMode && isAdmin && desktopTab === 'admin' && showAdminScreen;
   const pcWide = desktopTab === 'app' && !showAdminScreen && (settingsPage === 'workspace' || settingsPage === 'premium');
   // PC left menu → the same pages as the phone
   const pcActive: DesktopNav =
@@ -3186,7 +3188,7 @@ export default function App() {
     <div
       className={`${
         desktopMode
-          ? 'relative isolate grid h-[100dvh] w-full grid-cols-[auto_minmax(0,1fr)_380px] grid-rows-[auto_minmax(0,1fr)] gap-3 bg-[#030A1E] p-3'
+          ? `relative isolate grid h-[100dvh] w-full ${pcAdminWide ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-[auto_minmax(0,1fr)_380px]'} grid-rows-[auto_minmax(0,1fr)] gap-3 bg-[#030A1E] p-3`
           : pcLite
             ? 'flex h-[100dvh] w-full overflow-hidden bg-[#05070B]'
           : 'flex min-h-[100dvh] w-full items-center justify-center gap-4 bg-[#05070B] pc:p-3'
@@ -3866,9 +3868,9 @@ export default function App() {
         </>)}
       </main>
 
-      {/* PC: ROSE picture + chat box on the right */}
+      {/* PC: ROSE picture + chat box on the right — 🔒 Dec 18 2026 (owner): hidden (kept, not closed) while ADMIN is open */}
       {desktopMode && (
-        <div className="col-start-3 row-start-2 flex min-h-0">
+        <div className={`col-start-3 row-start-2 min-h-0 ${pcAdminWide ? 'hidden' : 'flex'}`}>
           <DesktopRosePanel
             messages={messages}
             isSending={isSendingChat}

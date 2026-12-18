@@ -46,7 +46,9 @@ export const GmailPic: React.FC<{ src?: string | null; letter: string; size: num
 export const CustomerPageTop: React.FC<{
   c: PageCust; place: string; onBack: () => void; onOpenRose: () => void; menu?: React.ReactNode;
   mode: string | null; modeBusy: boolean; onMode: (m: string) => void; showModes: boolean;
-}> = ({ c, place, onBack, onOpenRose, menu, mode, modeBusy, onMode, showModes }) => {
+  /** PC (wide admin): one row — photo + Gmail left, quick buttons right (Dec 18 2026, PC-admin-customer-mockup) */
+  wide?: boolean; summary?: React.ReactNode;
+}> = ({ c, place, onBack, onOpenRose, menu, mode, modeBusy, onMode, showModes, wide, summary }) => {
   const [phone, setPhone] = useState('');
   useEffect(() => {
     let on = true;
@@ -60,9 +62,32 @@ export const CustomerPageTop: React.FC<{
   const q = 'h-10 flex-1 rounded-xl text-[11px] font-extrabold text-white disabled:opacity-35';
   return (
     <div className="space-y-2.5" data-testid="customer-page">
-      <button type="button" onClick={onBack} data-testid="customer-back" className="flex items-center gap-1.5 text-[13px] font-extrabold text-pink-700">
-        <ArrowLeft className="h-4 w-4" /> CUSTOMERS
-      </button>
+      {!wide && (
+        <button type="button" onClick={onBack} data-testid="customer-back" className="flex items-center gap-1.5 text-[13px] font-extrabold text-pink-700">
+          <ArrowLeft className="h-4 w-4" /> CUSTOMERS
+        </button>
+      )}
+      {wide ? (
+        <div className="flex items-center gap-4 rounded-3xl border border-pink-200 bg-gradient-to-br from-pink-50 to-indigo-50 p-4">
+          <GmailPic src={c.avatar} letter={(c.email[0] || '?').toUpperCase()} size={70} />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[17px] font-extrabold text-slate-900">{c.email}</p>
+            <p className="text-[12.5px] text-slate-600">{[c.name, place, `last seen ${seen(c.last_seen_at)}`].filter(Boolean).join(' · ')}</p>
+            <div className="mt-1 flex flex-wrap gap-1.5">
+              {c.stores.length ? c.stores.map((s) => (
+                <a key={s.id} href={shopUrl(s)} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-blue-50 px-2 py-0.5 text-[12px] font-bold text-blue-700">🛍 {s.name} · {shopHost(s)} ↗</a>
+              )) : <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-[11.5px] font-extrabold text-slate-400">🛍 NO SHOP{mode === 'business' ? ' YET' : ''}</span>}
+            </div>
+          </div>
+          <div className="grid w-[260px] shrink-0 grid-cols-2 gap-1.5">
+            <button type="button" disabled={!num} onClick={() => window.open(`https://wa.me/${num}`, '_blank', 'noopener')} className={q + ' bg-green-600'}>WHATSAPP</button>
+            <button type="button" onClick={() => { window.location.href = `mailto:${c.email}`; }} className={q + ' bg-amber-600'}>EMAIL</button>
+            <button type="button" disabled={!num} onClick={() => { window.location.href = `tel:+${num}`; }} className={q + ' bg-blue-600'}>CALL</button>
+            <button type="button" onClick={onOpenRose} className={q + ' bg-pink-700'}>OPEN ROSE</button>
+          </div>
+          {menu}
+        </div>
+      ) : (
       <div className="relative rounded-3xl border border-pink-200 bg-gradient-to-br from-pink-50 to-indigo-50 p-4 text-center">
         {menu && <div className="absolute top-2 right-2">{menu}</div>}
         <div className="flex justify-center"><GmailPic src={c.avatar} letter={(c.email[0] || '?').toUpperCase()} size={78} /></div>
@@ -82,6 +107,8 @@ export const CustomerPageTop: React.FC<{
           <button type="button" onClick={onOpenRose} className={q + ' bg-pink-700'}>OPEN ROSE</button>
         </div>
       </div>
+      )}
+      {summary}
       {showModes && (
         <div>
           <p className="mb-1 px-1 text-[10.5px] font-extrabold tracking-wide text-slate-400">MODE · tap to change</p>

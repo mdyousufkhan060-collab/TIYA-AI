@@ -17,7 +17,8 @@ import { AskHost, askType, askYes, tell } from './AskDialog';
 import { STORE_PLANS, STORE_TOTALS, TRIAL_DAYS, type StorePlanId } from '../../utils/storePlans';
 import { ReachBody, StageFilter, stageOf, type StageKey } from './CustomerReach';
 import { CustomerPageTop, GmailPic, shopHost } from './CustomerPageTop'; // 🔒 Dec 18 2026 (owner OK, Customers-page-mockup-v2): one Gmail = its own page
-import { useBackHandler } from '../../lib/backStack'; // 🔒 Dec 17 2026: contact + message + stage (own file)
+import { useBackHandler } from '../../lib/backStack';
+import { CustomerSummary, MadeWithRose, PaymentsBody, useCustomerMoney } from './CustomerMoney'; // 🔒 Dec 18 2026 (owner OK, PC-admin-customer-mockup) // 🔒 Dec 17 2026: contact + message + stage (own file)
 
 export const VOICE_RATE_TK = 8; // 🔒 owner OK Dec 4 2026 12:03: 1 voice minute = 8 Tk (Gemini 3.8 Live ≈ 3.7 Tk + long-talk, VAT, card, bKash, server)
 const TEXT_RATE_TK = 99 / 250; // from the Mini top-up (99 Tk = 250 texts, Dec 7 2026)
@@ -173,8 +174,8 @@ const GiveCredits: React.FC<{ c: Cust; plans: Plan[]; onDone: () => void; onPrev
 
 /** Dec 2 9:28 AM (owner): the 3 bars under a Gmail are as long as the Gmail bar, one under the other; a small chip
  *  says FREE PLAN / 3 MONTHS / PREMIUM by itself; tap = its plan details right under it (never jumps to the website) */
-const PlanBar: React.FC<{ icon: React.ReactNode; color: string; title: string; info: string; chip: string; chipOn?: boolean; children?: React.ReactNode; testId?: string; n?: number }> = ({ icon, color, title, info, chip, chipOn, children, testId, n }) => {
-  const [o, setO] = useState(false);
+const PlanBar: React.FC<{ icon: React.ReactNode; color: string; title: string; info: string; chip: string; chipOn?: boolean; children?: React.ReactNode; testId?: string; n?: number; defaultOpen?: boolean }> = ({ icon, color, title, info, chip, chipOn, children, testId, n, defaultOpen }) => {
+  const [o, setO] = useState(Boolean(defaultOpen));
   return (
     <div>
       <button type="button" onClick={() => setO(!o)} data-testid={testId} className={`flex w-full items-center gap-3 rounded-2xl border-2 bg-white p-3 text-left shadow-[0_3px_10px_rgba(15,23,42,.06)] ${o ? '' : 'border-slate-100'}`} style={o ? { borderColor: color } : undefined}>
@@ -206,6 +207,7 @@ const Line: React.FC<{ k: string; v: React.ReactNode; to?: React.ReactNode; righ
   </div>
 );
 
+const bnNum = (n: number) => String(n).replace(/\d/g, (x) => '০১২৩৪৫৬৭৮৯'[Number(x)]);
 const daysLeft = (d?: string | null) => (d ? Math.max(0, Math.ceil((new Date(d).getTime() - Date.now()) / 86400000)) : 0);
 
 /** Dec 2 9:39 AM (owner): give or extend a website plan right under the Gmail — pick plan + months, GIVE; it adds to the
@@ -314,10 +316,10 @@ const GiveWebsite: React.FC<{ c: Cust; onDone: () => void; onPreview?: (p: WebPr
 const MODES = ['personal', 'student', 'business'] as const;
 
 const CustomerCard: React.FC<{
-  c: Cust; plans: Plan[]; isAdmin: boolean; open: boolean; onToggle: () => void; busy: string; hi?: boolean;
+  c: Cust; plans: Plan[]; isAdmin: boolean; open: boolean; onToggle: () => void; busy: string; hi?: boolean; wide?: boolean;
   flip: (c: Cust, part: 'login' | 'credits' | 'website' | 'yearly', on: boolean) => Promise<void>; flipKey: (c: Cust, col: 'ai_gemini' | 'ai_groq', on: boolean) => Promise<void>; giveYear: (c: Cust) => Promise<void>; reload: () => void; flipBiz: (c: Cust, on: boolean) => Promise<void>;
   onOpenStore: (id: string) => void; onOpenRose: (email: string) => void; onOpenWebsitePlans: () => void; onDeleted: (msg: string) => void;
-}> = ({ c, plans, isAdmin, open, onToggle, hi, busy, flip, flipKey, flipBiz, giveYear, reload, onOpenStore, onOpenRose, onOpenWebsitePlans, onDeleted }) => {
+}> = ({ c, plans, isAdmin, open, onToggle, hi, wide, busy, flip, flipKey, flipBiz, giveYear, reload, onOpenStore, onOpenRose, onOpenWebsitePlans, onDeleted }) => {
   const [menu, setMenu] = useState(false);
   const [delBusy, setDelBusy] = useState(false);
   const logo = c.business?.logo || c.stores[0]?.logo || c.avatar || '';
@@ -336,6 +338,7 @@ const CustomerCard: React.FC<{
   const rosePrem = aiPaid || year;
   const showWeb = c.mode === 'business' || c.biz_access === true || c.stores.length > 0 || Boolean(c.website);
   const [bizNote, setBizNote] = useState(false);
+  const money = useCustomerMoney(c.id, c.email, open);
   const setMode = async (m: string) => {
     if (m === c.mode) return;
     if (!await askYes(`${c.email}: change ROSE to ${m.toUpperCase()}?`)) return;
@@ -403,15 +406,22 @@ const CustomerCard: React.FC<{
   let n = 0;
   return (
     <div>
-      <CustomerPageTop c={c} place={place} onBack={onToggle} onOpenRose={() => onOpenRose(c.email)} menu={menuEl}
-        mode={c.mode} modeBusy={modeBusy} onMode={(m) => void setMode(m)} showModes />
+      <CustomerPageTop c={c} place={place} onBack={onToggle} onOpenRose={() => onOpenRose(c.email)} menu={menuEl} wide={wide}
+        mode={c.mode} modeBusy={modeBusy} onMode={(m) => void setMode(m)} showModes
+        summary={<CustomerSummary money={money} tiles={[
+          { k: 'ROSE', color: '#db2777', v: `${(c.mode || 'not chosen').toUpperCase()} · ${rosePrem ? 'PREMIUM' : 'FREE'}`,
+            sub: year ? (c.yearly?.source === 'lifetime' ? `ROSE Business ১ বছর ফ্রি (লাইফটাইম গিফট) · ${bnNum(daysLeft(c.yearly?.ends_at))} দিন বাকি` : `ROSE Business · ${bnNum(daysLeft(c.yearly?.ends_at))} দিন বাকি`) : rosePrem ? 'টোকেন / সার্ভার কী নেওয়া' : 'ফ্রি চালান' },
+          { k: 'SHOP', color: '#2563eb', v: c.stores.length ? `${(c.stores[0].name || 'SHOP').toUpperCase()} · ${c.website ? (isLifetime(c.website.ends_at) ? 'LIFETIME' : !live(c.website.ends_at) ? 'ENDED' : /trial/i.test(c.website.plan) ? 'FREE TRIAL' : `${c.website.months} MONTHS`) : 'NO PLAN'}` : 'NO SHOP',
+            sub: c.stores.length ? `দোকান নিয়েছেন · ${c.stores.some((x) => !x.suspended && x.published) ? 'চালু আছে' : 'বন্ধ'}` : c.website ? 'প্ল্যান আছে, দোকান এখনো বানাননি' : 'দোকান নেননি' },
+          { k: 'AI', color: '#7c3aed', v: aiPaid ? 'PREMIUM' : 'FREE KEY', sub: aiPaid ? `${tkn(c.tokens ?? 0)} টোকেন বাকি` : 'নিজের ফ্রি Gemini কী দিয়ে চালান' },
+        ]} />} />
       {bizNote && c.mode === 'business' && (
         <p className="mt-2 rounded-xl bg-amber-100 px-3 py-2 text-[12.5px] font-bold text-amber-800">✓ BUSINESS চালু — নিচে বিজনেসের বার এসে গেছে, তার ROSE-এও বিজনেস বাটন চলে গেছে</p>
       )}
       {open && (
-        <div className="mt-3 space-y-2">
+        <div className={wide ? 'mt-3 grid grid-cols-2 items-start gap-3' : 'mt-3 space-y-2'}>
           {/* 1 · ROSE APP: which mode they use, ROSE BUSINESS yearly plan, login */}
-          <PlanBar n={++n} icon={<Crown className="h-6 w-6" />} color="#db2777" testId="cust-rose-bar"
+          <PlanBar n={++n} icon={<Crown className="h-6 w-6" />} color="#db2777" testId="cust-rose-bar" defaultOpen={wide}
             title={`ROSE · ${(c.mode || 'not chosen').toUpperCase()}`}
             chip={!yearTaken && !rosePrem ? 'ROSE FREE' : yearTaken ? (c.yearly?.status === 'off' ? 'OFF' : live(c.yearly?.ends_at) ? `${c.yearly?.source === 'lifetime' ? 'FREE 1 YEAR · LIFETIME' : 'PREMIUM'} · ${daysLeft(c.yearly?.ends_at)}D LEFT` : 'ENDED') : 'FREE PLAN'} chipOn={year}
             info={`${c.blocked ? 'LOGIN BLOCKED · ' : ''}last seen ${day(c.last_seen_at)}`}>
@@ -429,7 +439,7 @@ const CustomerCard: React.FC<{
             </div>
           </PlanBar>
           {/* 2 · WEBSITE: its plan here (never opens their website); 🔒 Dec 18 2026: only for BUSINESS */}
-          {showWeb && <PlanBar n={++n} icon={<Globe className="h-6 w-6" />} color="#2563eb" testId="cust-website-bar"
+          {showWeb && <PlanBar n={++n} icon={<Globe className="h-6 w-6" />} color="#2563eb" testId="cust-website-bar" defaultOpen={wide}
             title={`WEBSITE · ${c.stores[0]?.name?.toUpperCase() || 'SHOP'}`}
             chip={!web ? 'NO WEBSITE' : c.website ? (isLifetime(c.website.ends_at) ? 'LIFETIME' : !live(c.website.ends_at) ? 'ENDED' : /trial/i.test(c.website.plan) ? 'FREE TRIAL' : `${c.website.months} MONTHS · ${String(c.website.plan).toUpperCase()}`) : 'NO PLAN'}
             chipOn={Boolean(c.website && live(c.website.ends_at))}
@@ -459,11 +469,12 @@ const CustomerCard: React.FC<{
                 <AdminShopVerify storeId={s.id} box="bg-slate-800 px-2.5 py-2" />
               </div>
             ))}
+            {c.stores.length > 0 && <MadeWithRose email={c.email} storeIds={c.stores.map((x) => x.id)} />}
             {c.stores.length > 0 && <Line k="WEBSITE ON/OFF" v={webOn ? 'Open for buyers' : 'Closed'} right={<Switch on={webOn} busy={busy === c.id + 'website'} onChange={(v) => void flip(c, 'website', v)} testId="cust-website" />} />}
             <GiveWebsite c={c} onDone={reload} onPreview={setWebPrev} />
           </PlanBar>}
           {/* 3 · AI (API): free own key or ROSE PREMIUM (server key + credits) */}
-          <PlanBar n={++n} icon={<Sparkles className="h-6 w-6" />} color="#7c3aed" testId="cust-credits-bar"
+          <PlanBar n={++n} icon={<Sparkles className="h-6 w-6" />} color="#7c3aed" testId="cust-credits-bar" defaultOpen={wide}
             title="AI · API KEY"
             chip={aiPaid ? (c.ai_paused ? 'PAUSED' : 'PREMIUM') : 'FREE KEY'} chipOn={aiPaid && !c.ai_paused}
             info={aiPaid ? `${tkn(c.tokens ?? 0)} ROSE tokens left${live(c.paid_until) ? ' · ends ' + day(c.paid_until) : ''}` : 'uses their own free Gemini / Groq key'}>
@@ -482,12 +493,18 @@ const CustomerCard: React.FC<{
           </PlanBar>
           {/* 4 · 🔒 Dec 17 2026 (owner OK, Customers-Message-mockup): CONTACT + MESSAGE (MIRA's text, sent only on SEND) */}
           {!isAdmin && (
-            <PlanBar n={++n} icon={<MessageCircle className="h-6 w-6" />} color="#e11d48" testId="cust-reach-bar"
+            <PlanBar n={++n} icon={<MessageCircle className="h-6 w-6" />} color="#e11d48" testId="cust-reach-bar" defaultOpen={wide}
               title="CONTACT · MESSAGE" chip={stageOf(c).label} chipOn
               info={`last seen ${day(c.last_seen_at)} · WhatsApp / Email / App`}>
               <ReachBody c={c} />
             </PlanBar>
           )}
+          {/* 🔒 Dec 18 2026 (owner OK): this Gmail's payments (money_in book) */}
+          <PlanBar n={++n} icon={<span className="text-[20px]">💳</span>} color="#0d9488" testId="cust-pay-bar" defaultOpen={wide}
+            title="PAYMENTS" chip={money ? '৳' + tkn(money.total) : '…'} chipOn={Boolean(money?.total)}
+            info={money ? (money.n ? `${money.n} payments` : 'no money yet') : 'loading…'}>
+            <PaymentsBody money={money} />
+          </PlanBar>
         </div>
       )}
     </div>
@@ -506,15 +523,26 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
   const [stage, setStage] = useState<StageKey | 'all'>('all');
   // 🔒 Dec 18 2026 (owner): a Gmail opens as its own page; back (on-screen or phone) returns to the list at that Gmail, lit up
   const [last, setLast] = useState('');
+  // PC: the admin page is wide enough for list + page side by side
+  const boxRef = React.useRef<HTMLDivElement | null>(null);
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const el = boxRef.current?.parentElement;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(() => setWide(el.clientWidth >= 1050));
+    ro.observe(el);
+    setWide(el.clientWidth >= 1050);
+    return () => ro.disconnect();
+  }, []);
   const back = useCallback(() => { setOpen((o) => { if (o) setLast(o); return ''; }); }, []);
   useBackHandler(open !== '', back, 5);
   useEffect(() => {
-    if (open) { requestAnimationFrame(() => document.querySelector('[data-testid="customer-page"]')?.scrollIntoView({ block: 'start' })); return undefined; }
+    if (open) { if (!wide) requestAnimationFrame(() => document.querySelector('[data-testid="customer-page"]')?.scrollIntoView({ block: 'start' })); return undefined; }
     if (!last) return undefined;
     requestAnimationFrame(() => document.getElementById(`cust-row-${last}`)?.scrollIntoView({ block: 'center' }));
     const t = window.setTimeout(() => setLast(''), 2600);
     return () => window.clearTimeout(t);
-  }, [open, last]);
+  }, [open, last, wide]);
   useEffect(() => { void supabase.rpc('admin_list_admins').then(({ data }) => setAdmins(((data as string[]) || []).map((e) => e.toLowerCase()))); }, []);
 
   const load = useCallback(async (query: string) => {
@@ -573,42 +601,75 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
     void load(q);
   };
 
-  return (
-    <div className="space-y-3">
-      <AskHost />
-      {!open && <>
+  // 🔒 Dec 18 2026 (owner OK, PC-admin-customer-mockup): PC (wide admin page) = Gmail list on the left, ONLY the tapped
+  // Gmail's page on the right; phone = list, tap → its own page, back → the same Gmail lit up (as before)
+  const list = [...rows].filter((r) => stage === 'all' || stageOf(r).key === stage).sort((a, b) => Number(admins.includes(b.email.toLowerCase())) - Number(admins.includes(a.email.toLowerCase())));
+  const card = (c: Cust, isOpen: boolean, w: boolean) => (
+    <CustomerCard
+      key={c.id + (isOpen ? ':page' : '')}
+      c={c}
+      plans={plans}
+      isAdmin={admins.includes(c.email.toLowerCase())}
+      open={isOpen}
+      wide={w}
+      hi={w ? open === c.id : last === c.id}
+      onToggle={() => (open === c.id ? back() : setOpen(c.id))}
+      busy={busy}
+      flip={flip}
+      flipKey={flipKey}
+      flipBiz={flipBiz}
+      giveYear={giveYear}
+      reload={() => void load(q)}
+      onOpenStore={onOpenStore}
+      onOpenRose={onOpenRose}
+      onOpenWebsitePlans={onOpenWebsitePlans}
+      onDeleted={(m) => { setMsg(m); setOpen(''); void load(q); }}
+    />
+  );
+  const head = (
+    <>
       <div className="relative">
         <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search: Gmail · name · phone · order no · support ID" data-testid="customers-search"
           className="h-12 w-full rounded-2xl border border-slate-300 bg-white pr-3 pl-9 text-[13px] text-slate-900 focus:border-blue-500 focus:outline-none" />
       </div>
       <StageFilter rows={rows} value={stage} onChange={setStage} />
-      </>}
+    </>
+  );
+  const status = (
+    <>
       {msg && <p className="rounded-lg bg-rose-50 p-2 text-[12px] text-rose-700">{msg}</p>}
       {loading && <p className="flex items-center gap-2 text-[12px] text-slate-500"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</p>}
-      {!loading && !open && !rows.length && <p className="text-[12.5px] text-slate-500">No customer found.</p>}
+      {!loading && !rows.length && <p className="text-[12.5px] text-slate-500">No customer found.</p>}
+    </>
+  );
+  const sel = rows.find((r) => r.id === open);
+  if (wide)
+    return (
+      <div ref={boxRef} className="grid grid-cols-[minmax(300px,360px)_minmax(0,1fr)] items-start gap-4" data-testid="customers-wide">
+        <AskHost />
+        <div className="sticky top-0 flex max-h-[calc(100dvh-170px)] flex-col gap-2">
+          {head}
+          {status}
+          <div className="min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">{list.map((c) => card(c, false, true))}</div>
+        </div>
+        <div className="min-w-0">
+          {sel ? card(sel, true, true) : (
+            <div className="grid h-64 place-items-center rounded-3xl border-2 border-dashed border-slate-300 text-center font-['Hind_Siliguri'] text-[14px] text-slate-400">
+              বাঁ পাশের তালিকা থেকে একটা Gmail-এ চাপুন — শুধু তার পাতা এখানে খুলবে
+            </div>
+          )}
+        </div>
+      </div>
+    );
+
+  return (
+    <div ref={boxRef} className="space-y-3">
+      <AskHost />
+      {!open && head}
+      {status}
       {/* 🔒 Dec 2 2026 21:28 (owner): the admin Gmails always stay at the top, so the admin can give plans to himself too */}
-      {[...rows].filter((r) => (open ? r.id === open : stage === 'all' || stageOf(r).key === stage)).sort((a, b) => Number(admins.includes(b.email.toLowerCase())) - Number(admins.includes(a.email.toLowerCase()))).map((c) => (
-        <CustomerCard
-          key={c.id}
-          c={c}
-          plans={plans}
-          isAdmin={admins.includes(c.email.toLowerCase())}
-          open={open === c.id}
-          hi={last === c.id}
-          onToggle={() => (open === c.id ? back() : setOpen(c.id))}
-          busy={busy}
-          flip={flip}
-          flipKey={flipKey}
-          flipBiz={flipBiz}
-          giveYear={giveYear}
-          reload={() => void load(q)}
-          onOpenStore={onOpenStore}
-          onOpenRose={onOpenRose}
-          onOpenWebsitePlans={onOpenWebsitePlans}
-          onDeleted={(m) => { setMsg(m); setOpen(''); void load(q); }}
-        />
-      ))}
+      {open ? (sel ? card(sel, true, false) : null) : list.map((c) => card(c, false, false))}
     </div>
   );
 };
