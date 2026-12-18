@@ -3,7 +3,8 @@ import { Copy, Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { startFbConnect } from '../../lib/fbConnect';
 import { RoseInboxLine, takeInboxOpen, useInboxOpenEvent, useWebChats } from './InboxExtras';
-import { InboxPro } from './InboxPro'; // 🔒 Dec 18 2026 (owner OK, Inbox-customer-mockup-v2): the new INBOX look (InboxHub.tsx kept, unused) // 🔒 Dec 18 2026 (owner OK, Inbox-mockup-v2): channel bars, photos, customer card // 🔒 Dec 14 2026: website chat + ROSE line + MIRA DRAFT
+import { InboxPro } from './InboxPro';
+import { ConnectChannels } from './ConnectChannels'; // 🔒 Dec 18 2026 (owner OK, Connect-channels-mockup-v2): INBOX › CONNECT ＋ // 🔒 Dec 18 2026 (owner OK, Inbox-customer-mockup-v2): the new INBOX look (InboxHub.tsx kept, unused) // 🔒 Dec 18 2026 (owner OK, Inbox-mockup-v2): channel bars, photos, customer card // 🔒 Dec 14 2026: website chat + ROSE line + MIRA DRAFT
 
 /**
  * INBOX (owner MD YOUSUF KHAN OK, Dec 7 2026 19:47, mockup rose_business_inbox_mockup). Its own file.
@@ -21,7 +22,7 @@ import { InboxPro } from './InboxPro'; // 🔒 Dec 18 2026 (owner OK, Inbox-cust
  */
 type Msg = { id: string; channel: string; body: string; customer_name: string | null; customer_pic?: string | null; status: string | null; created_at: string; storeId?: string; visitor?: string };
 
-const DB_CH = ['whatsapp', 'messenger', 'email', 'instagram'];
+const DB_CH = ['whatsapp', 'messenger', 'email', 'instagram', 'facebook_comment', 'youtube']; // Dec 18 2026: + Page comments, YouTube comments (only buying questions show)
 export const BusinessInbox: React.FC<{ ownerId?: string; businessId?: string; admin?: boolean }> = ({ ownerId, businessId, admin = false }) => {
   const [bid, setBid] = useState<string | null>(businessId || null);
   const [dbMsgs, setMsgs] = useState<Msg[]>([]);
@@ -29,6 +30,7 @@ export const BusinessInbox: React.FC<{ ownerId?: string; businessId?: string; ad
   const [openId, setOpenId] = useState(takeInboxOpen);
   useInboxOpenEvent(setOpenId);
   const [mail, setMail] = useState('');
+  const [showConnect, setShowConnect] = useState(false);
   const [note, setNote] = useState('');
   const boxRef = useRef<HTMLDivElement | null>(null);
   const [wide, setWide] = useState(false);
@@ -173,9 +175,13 @@ export const BusinessInbox: React.FC<{ ownerId?: string; businessId?: string; ad
   // 🔒 Dec 18 2026 (owner OK, Inbox-mockup-v2): the new INBOX layout (InboxHub.tsx) — the loading above is unchanged
   return (
     <div ref={boxRef} className="space-y-2" data-testid="business-inbox">
+      {showConnect && !admin && <ConnectChannels mail={mail} onClose={() => setShowConnect(false)} />}
       <InboxPro msgs={msgs} admin={admin} businessId={bid} storeIds={shops.ids} shopUrl={shops.url}
         openId={openId} onOpen={(ids, m) => void openConv(ids, m as Msg)} onClose={() => setOpenId('')}
-        top={<RoseInboxLine counts={count} />} bottom={connect || undefined} />
+        top={<div className="space-y-1.5"><RoseInboxLine counts={count} />{!admin && !showConnect && (
+          <button type="button" onClick={() => setShowConnect(true)} data-testid="inbox-connect" className="flex w-full items-center gap-2 rounded-2xl px-3 py-2.5 text-left text-white" style={{ background: 'linear-gradient(135deg,#ec4899,#8b5cf6 55%,#3b82f6)' }}>
+            <span className="text-[13px] font-extrabold">CONNECT ＋</span><span className="min-w-0 flex-1 truncate font-['Hind_Siliguri'] text-[12px] opacity-90">WhatsApp · Facebook · Instagram · YouTube · Email — সব এখানে লাগান</span><span>›</span>
+          </button>)}</div>} />
     </div>
   );
 };

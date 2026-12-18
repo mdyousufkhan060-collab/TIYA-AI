@@ -20,7 +20,7 @@ import { MiraDraft } from './InboxExtras';
 import { photoUrl } from '../../lib/photoUrl';
 
 export type ProMsg = { id: string; channel: string; body: string; customer_name: string | null; customer_pic?: string | null; status: string | null; created_at: string; storeId?: string; visitor?: string };
-type K = 'all' | 'whatsapp' | 'messenger' | 'instagram' | 'website' | 'email' | 'buyer' | 'upset' | 'waiting';
+type K = 'all' | 'whatsapp' | 'messenger' | 'instagram' | 'youtube' | 'facebook_comment' | 'website' | 'email' | 'buyer' | 'upset' | 'waiting';
 type Conv = { key: string; ch: string; name: string; last: ProMsg; msgs: ProMsg[]; fresh: number; buyer: boolean; upset: boolean; photo: string | null; pic: string | null };
 type Cust = { name?: string; phone?: string; email?: string; area?: string; orders?: Array<{ no: number; at: string; total: number; status: string; courier: string; items: string }>; viewed?: Array<{ name: string; times: number; price?: number; img?: string }> } | null;
 type Ev = { at: string; ch: string; me: boolean; body: string; kind: 'msg' | 'order'; photo?: string | null };
@@ -31,6 +31,8 @@ const CH: Record<string, { t: string; c: string; g: string }> = {
   instagram: { t: 'Instagram', c: 'radial-gradient(circle at 30% 110%,#fdcf58,#f77737 25%,#e1306c 55%,#833ab4 85%)', g: '◎' },
   website: { t: 'Website', c: '#0d9488', g: '◍' },
   email: { t: 'Email', c: '#f59e0b', g: '✉' },
+  facebook_comment: { t: 'Comments', c: '#64748b', g: '❝' },
+  youtube: { t: 'YouTube', c: '#ff0033', g: '▶' },
 };
 const chOf = (k: string) => CH[k] || CH.website;
 const BUY = /(দাম|কত\s*টাকা|কত\?|price|prize|অর্ডার|order|নিব|নেব|নিতে চাই|available|আছে\s*\?|স্টক|stock|ডেলিভারি|delivery|কিনতে|buy|সাইজ|size|কালার|color|colour)/i;
@@ -108,6 +110,8 @@ export const InboxPro: React.FC<{
   const convs = useMemo(() => {
     const map = new Map<string, Conv>();
     for (const m of msgs) {
+      // Dec 18 2026 (owner): from comments (Page / YouTube) only the ones asking to buy come in
+      if ((m.channel === 'facebook_comment' || m.channel === 'youtube') && !BUY.test(m.body || '')) continue;
       const key = m.channel === 'website' ? `web:${m.storeId}:${m.visitor}` : `${m.channel}:${m.customer_name || m.id}`;
       let c = map.get(key);
       if (!c) { c = { key, ch: m.channel, name: nameOf(m), last: m, msgs: [], fresh: 0, buyer: false, upset: false, photo: null, pic: m.customer_pic || null }; map.set(key, c); }
@@ -167,7 +171,7 @@ export const InboxPro: React.FC<{
   const chips = (
     <div className="flex gap-1.5 overflow-x-auto px-3 py-2" style={{ scrollbarWidth: 'none' }}>
       {chip('all', 'ALL')}
-      {(['whatsapp', 'messenger', 'instagram', 'website', 'email'] as K[]).map((x) => chip(x, chOf(x).t, x))}
+      {(['whatsapp', 'messenger', 'instagram', 'youtube', 'facebook_comment', 'website', 'email'] as K[]).map((x) => chip(x, chOf(x).t, x))}
       {chip('buyer', '🔥 Buyers')}{chip('upset', '😟 Upset')}
     </div>
   );
@@ -195,7 +199,7 @@ export const InboxPro: React.FC<{
   };
   const rows = (
     <div className="space-y-1.5 px-3 pb-2">
-      {!list.length && <p className="rounded-2xl p-4 text-center font-['Hind_Siliguri'] text-[12.5px]" style={{ background: T.card, color: T.mut }}>{k === 'instagram' ? 'Meta যাচাই পাস হলে Instagram-এর মেসেজ এখানে আসবে।' : 'এখানে এখনো কোনো মেসেজ নেই।'}</p>}
+      {!list.length && <p className="rounded-2xl p-4 text-center font-['Hind_Siliguri'] text-[12.5px]" style={{ background: T.card, color: T.mut }}>{k === 'instagram' ? 'Meta যাচাই পাস হলে Instagram-এর মেসেজ এখানে আসবে।' : k === 'youtube' ? 'শীঘ্রই: YouTube ভিডিওর নিচে যারা দাম / অর্ডার জানতে চায়, সেই কমেন্ট এখানে আসবে। CONNECT ＋ › YouTube দেখুন।' : 'এখানে এখনো কোনো মেসেজ নেই।'}</p>}
       {list.some((c) => c.fresh) && <p className="px-1 pt-1 text-[10px] font-extrabold tracking-wider" style={{ color: T.mut }}>NEW · {list.filter((c) => c.fresh).length}</p>}
       {list.filter((c) => c.fresh).slice(0, 100).map(row)}
       {list.some((c) => !c.fresh) && <p className="px-1 pt-2 text-[10px] font-extrabold tracking-wider" style={{ color: T.mut }}>EARLIER</p>}
@@ -210,7 +214,7 @@ export const InboxPro: React.FC<{
     const nav = (
       <div className="space-y-1 rounded-2xl p-2.5" style={{ background: T.card, border: `1px solid ${T.line}` }}>
         <p className="px-1 pb-1 text-[10px] font-extrabold tracking-wider" style={{ color: T.mut }}>CHANNELS</p>
-        {([['all', '📥 ALL', ''], ...(['whatsapp', 'messenger', 'instagram', 'website', 'email'] as const).map((x) => [x, chOf(x).t, x])] as Array<[K, string, string]>).map(([x, t, m]) => (
+        {([['all', '📥 ALL', ''], ...(['whatsapp', 'messenger', 'instagram', 'youtube', 'facebook_comment', 'website', 'email'] as const).map((x) => [x, chOf(x).t, x])] as Array<[K, string, string]>).map(([x, t, m]) => (
           <button key={x} type="button" onClick={() => setK(x)} className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[12.5px] font-extrabold" style={{ color: strong, background: k === x ? (light ? 'linear-gradient(135deg,#fdf2f8,#ede9fe)' : 'rgba(236,72,153,.14)') : 'transparent' }}>
             {m && <Mark ch={m} size={18} />}{t}<em className="ml-auto rounded-full px-1.5 text-[10px] not-italic" style={{ background: k === x ? '#ec4899' : T.soft, color: k === x ? '#fff' : T.mut }}>{count(x)}</em>
           </button>
