@@ -105,7 +105,7 @@ const Ring: React.FC<{ parts: { v: number; c: string }[]; mid: string; top: stri
 const Spark: React.FC<{ vals: number[]; color: string }> = ({ vals, color }) => {
   const W = 100, H = 24, mx = Math.max(1, ...vals);
   const d = vals.map((v, i) => `${i ? 'L' : 'M'}${((i * W) / Math.max(vals.length - 1, 1)).toFixed(1)},${(H - (v / mx) * H).toFixed(1)}`).join(' ');
-  return <svg viewBox={`0 0 ${W} ${H + 2}`} className="mt-1 w-full"><path d={d} fill="none" stroke={color} strokeWidth="2" /></svg>;
+  return <svg viewBox={`0 0 ${W} ${H + 2}`} preserveAspectRatio="none" className="mt-1 block h-7 w-full md:h-9"><path d={d} fill="none" stroke={color} strokeWidth="2.2" vectorEffect="non-scaling-stroke" /></svg>; // Dec 18 2026: same height on any screen
 };
 
 const Pic: React.FC<{ r: { avatar: string | null; email: string | null; name: string | null } }> = ({ r }) => {
@@ -243,12 +243,12 @@ export const MoneyDashboard: React.FC<{ onPending?: () => void }> = ({ onPending
         const on = tab === k.k;
         return (
           <button key={k.k} type="button" data-testid={`money-tab-${k.k}`} onClick={() => { setTab(k.k); setMonth(null); setAllPays(false); }}
-            className="w-[120px] shrink-0 rounded-[18px] border-[1.5px] p-2.5 text-left transition md:w-auto md:p-3.5" style={on ? { borderColor: k.c, background: `linear-gradient(160deg, ${k.c}${lightUi ? '30' : '40'}, ${cardBg} 75%)` } : { borderColor: lightUi ? '#e2e8f0' : '#ffffff14', background: cardBg }}>
+            className="w-[120px] shrink-0 rounded-[18px] border-[1.5px] p-2.5 text-left transition md:w-auto md:p-3.5" style={on ? { borderColor: k.c, background: lightUi ? `linear-gradient(150deg, ${k.c}, ${k.c}b3)` : `linear-gradient(160deg, ${k.c}40, ${cardBg} 75%)`, boxShadow: lightUi ? `0 10px 24px -10px ${k.c}` : undefined } : { borderColor: lightUi ? '#e2e8f0' : '#ffffff14', background: cardBg }}>
             <span className="grid h-8 w-8 place-items-center rounded-[10px] text-[15px]" style={{ background: k.c + '30' }}>{k.ic}</span>
             <span className="mt-1.5 block text-[10.5px] font-extrabold text-slate-200">{k.t}</span>
             <span className="block text-[15px] font-extrabold text-white">{tk(yv.reduce((a, b) => a + b, 0))}</span>
             <Grow now={monthSum(list, thisY, thisM)} prev={thisM ? monthSum(list, thisY, thisM - 1) : monthSum(list, thisY - 1, 11)} />
-            <Spark vals={yv} color={k.c} />
+            <Spark vals={yv} color={on && lightUi ? '#ffffff' : k.c} />
           </button>
         );
       })}
