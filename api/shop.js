@@ -11,6 +11,7 @@ import { cutWords, fitTitle } from './_seo_fit.js';
 import { aboutHead, isAboutPath } from './_about_seo.js'; // Dec 16 2026: shop.com/about // Dec 16 2026: 60 / 160 characters
 import { join } from 'node:path';
 import { fitImg } from './_imgfit.js'; // 🔒 Dec 17 2026
+import { liteShop } from './_shop_lite.js'; // 🔒 Dec 18 2026: private columns out, light rows for big shops
 
 // 🔒 Dec 12 2026 (owner): first-screen cards use the photo's small copy (name-s.webp); the big one if it is missing
 const small = (u) => (/\/storage\/v1\/object\/public\/store-media\/[0-9a-f-]{36}\/[^?#]+\.(webp|jpe?g)$/i.test(String(u)) && !/-s\.webp$/i.test(String(u)) ? String(u).replace(/\.(webp|jpe?g)$/i, '-s.webp') : u);
@@ -56,7 +57,7 @@ export default async function handler(req, res) {
     tD = Date.now() - t0;
     // Dec 4 2026 (LOCKED): the shop's own rows go into the page → it opens at once, no waiting for the database
     if (full) {
-      const emb = JSON.stringify({ t: Date.now(), slug: w.slug || '', domain: w.domain || '', ...full }).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
+      const emb = JSON.stringify({ t: Date.now(), slug: w.slug || '', domain: w.domain || '', ...liteShop(full) }).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
       html = html.replace('<div class="wrap" id="view"></div>', (m) => `${m}\n<script>window.__SHOP_DATA=${emb};</script>`); // after the first screen, so it paints first
     }
     if (data) {

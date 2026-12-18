@@ -133,7 +133,7 @@ if (liveSlug || ownDomain) {
       if (x !== 'paused') throw new Error('This store is not open yet.');
       return sb('rpc/store_paused_info', ownDomain ? { p_domain: ownDomain } : { p_slug: liveSlug }).then(function (i) { var e = new Error('paused'); e.paused = i || {}; throw e; }, function () { var e = new Error('paused'); e.paused = {}; throw e; });
     }, function (e) { if (e && e.paused) throw e; throw new Error('This store is not open yet.'); });
-    return (EMB && EMB.r.id === r.id ? Promise.resolve([EMB.cats, EMB.prods]) : Promise.all([sb('store_categories?select=*&store_id=eq.' + r.id + '&order=sort', null, PREVIEW_TOK), sb('store_products?select=*&store_id=eq.' + r.id + '&active=eq.true&order=sort', null, PREVIEW_TOK)])).then(function (x) {
+    return (EMB && EMB.r.id === r.id ? Promise.resolve([EMB.cats, EMB.prods]) : Promise.all([sb('store_categories?select=*&store_id=eq.' + r.id + '&order=sort', null, PREVIEW_TOK), sb('store_products?select=id,category_id,name,description,price,old_price,stock,sku,emoji,images,options_label,options,rx,active,sort,short_description,specs,on_offer,weight_kg,seo,videos,size_kg,option_prices,return_days,return_note&store_id=eq.' + r.id + '&active=eq.true&order=sort', null, PREVIEW_TOK)])).then(function (x) {
       var cats = x[0], prods = x[1], byId = {}, subOf = {}, idx = {};
       cats.forEach(function (c) { idx[c.id] = c; });
       // subcategories (Clothing › Shirt): products of a subcategory belong to the main category too
@@ -158,7 +158,7 @@ if (liveSlug || ownDomain) {
       var P = prods.map(function (p, i) {
         return { id: i, uuid: p.id, name: p.name, cat: byId[p.category_id] || 'Others', sub: subOf[p.category_id] || '', e: p.emoji || '📦', img: fullImg((p.images || [])[0], 600), imgs: (p.images || []).map(function (u) { return fullImg(u, 900); }),
           price: +p.price, old: +(p.old_price || p.price), rx: p.rx, desc: p.description || '', short: p.short_description || '', long: p.description || '', specs: p.specs || {}, stock: p.stock, optLabel: p.options_label, opts: p.options || [],
-          rating: (4 + ((i * 7) % 10) / 10).toFixed(1), sold: 0, of: !!p.on_offer, kg: +p.weight_kg || 0, sku: p.sku || '', seo: p.seo || {}, vids: p.videos || [], sizeKg: p.size_kg || {}, optPrice: p.option_prices || {}, ret: p.return_days == null ? null : +p.return_days, retNote: p.return_note || '' };
+          rating: (4 + ((i * 7) % 10) / 10).toFixed(1), sold: 0, of: !!p.on_offer, kg: +p.weight_kg || 0, sku: p.sku || '', seo: p.seo || {}, vids: p.videos || [], sizeKg: p.size_kg || {}, optPrice: p.option_prices || {}, ret: p.return_days == null ? null : +p.return_days, retNote: p.return_note || '', lite: !!p.lite };
       });
       if (P.some(function (p) { return p.cat === 'Others'; }) && !S.categories.some(function (c) { return c[0] === 'Others'; })) S.categories.push(['Others', '🏷️']);
       start(S, P, r.slug);
@@ -855,6 +855,7 @@ function start(S, P, liveId) {
   var SIZE_KG = { XS: '35–40', S: '40–45', M: '45–52', L: '52–60', XL: '60–67', '2XL': '67–75', '3XL': '75–85', '4XL': '85–95', '5XL': '95–105', '6XL': '105–115', '7XL': '115–125', '8XL': '125–130', '9XL': '130–140' };
   function kgOf(p, v) { if (p.sizeKg && p.sizeKg[v]) return String(p.sizeKg[v]); var s = String(v).trim().toUpperCase().replace(/\s+/g, ''), x = s.match(/^(X+)L$/); if (x && x[1].length > 1) s = x[1].length + 'XL'; return SIZE_KG[s] || ''; }
   function product(p) {
+    if (p.lite && S.live && window.__liteFill) window.__liteFill(p, sb, PREVIEW_TOK); /* 🔒 Dec 18 2026 (owner: big shops): a light row gets its full details when opened (litefill.js) */
     if (window.__recent) window.__recent.see(S.slug || S.name, p); /* 🔒 Dec 14 2026: remember it on this phone (recent.js) */
     track('ViewContent', { value: p.price, ids: [String(p.id)], items: [{ id: p.id, name: p.name, price: p.price, q: 1 }] });
     var O = p.opts && p.opts.length ? { label: p.optLabel || 'Option', values: p.opts } : S.options;

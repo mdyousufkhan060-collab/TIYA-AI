@@ -2,6 +2,8 @@
 export const SB_URL = 'https://ukgwipazzjstjkdfaozg.supabase.co';
 export const SB_KEY = 'sb_publishable_CRMgURG899vqIqUIsADWgw_p90ZliES';
 export const DEMOS = ['foodbazaar', 'fashionhub', 'sotadari', 'shopshotoi', 'homenest', 'medicare', 'printpack', 'glowbeauty', 'gadgetzone', 'noorislamic', 'boighor', 'cakehouse', 'dapperclub', 'bytebuild', 'powertech'];
+// 🔒 Dec 18 2026: product columns a shop page may read — never the shop's buying price (cost_price, owner-only)
+export const PCOLS = 'id,store_id,category_id,name,description,price,old_price,stock,sku,emoji,images,options_label,options,rx,active,sort,seo_title,seo_description,created_at,updated_at,short_description,specs,on_offer,weight_kg,seo,videos,size_kg,option_prices,return_days,return_note';
 const NOT_SHOPS = ['www', 'app', 'api', 'admin', 'mail', 'webmail'];
 
 export const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -51,7 +53,7 @@ export async function loadShopFull(w) {
   try {
     const f = w.slug ? `slug=eq.${encodeURIComponent(w.slug)}` : w.domain ? `custom_domain=eq.${encodeURIComponent(w.domain)}` : '';
     if (f) {
-      const res = await fetch(`${SB_URL}/rest/v1/stores?select=*,cats:store_categories!store_categories_store_id_fkey(*),prods:store_products!store_products_store_id_fkey(*)&${f}&prods.active=eq.true&prods.order=sort&cats.order=sort`, { headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` } });
+      const res = await fetch(`${SB_URL}/rest/v1/stores?select=*,cats:store_categories!store_categories_store_id_fkey(*),prods:store_products!store_products_store_id_fkey(${PCOLS})&${f}&prods.active=eq.true&prods.order=sort&cats.order=sort`, { headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` } });
       const one = res.ok ? await res.json() : null;
       const x = Array.isArray(one) ? one[0] : null;
       if (Array.isArray(one) && !x) return null; // a real "no such shop" answer
@@ -65,7 +67,7 @@ export async function loadShopFull(w) {
   if (!r) return null;
   const [cats, prods] = await Promise.all([
     sb(`store_categories?select=*&store_id=eq.${r.id}&order=sort`),
-    sb(`store_products?select=*&store_id=eq.${r.id}&active=eq.true&order=sort`),
+    sb(`store_products?select=${PCOLS}&store_id=eq.${r.id}&active=eq.true&order=sort`),
   ]);
   if (!Array.isArray(cats) || !Array.isArray(prods)) return null;
   return { r, cats, prods };
