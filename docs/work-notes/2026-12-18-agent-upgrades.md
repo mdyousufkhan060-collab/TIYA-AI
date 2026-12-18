@@ -25,3 +25,11 @@ Owner OK on mockup Agent-Upgrades-mockup + "অটোমেটিক ভাস�
 - net.http_post iris-upgrade with x-cron-key → rows in agent_upgrades (status new).
 ## Undo
 - cron.unschedule('iris-upgrade'); remove <AgentUpgrades /> line + floatUpgradesIfNew line; `update agent_playbooks set active=false` switches every playbook off.
+
+## Dec 18 12:40 — human-like thinking (owner: "মানুষের মতন চিন্তা")
+- Research: the biggest gain in AI support is knowing the customer's own history (no repeating), not "sounding human".
+- MIRA customer memory: _shared/customerMemory.ts in mira-draft v12 — phones the customer wrote in THIS shop's chat →
+  their last 3 orders in THIS shop (order no, items, total, status, courier, tracking). Same shop only, no address.
+  No phone → "returning customer" hint if they chatted before. Undo: remove the `customerMemory` line in mira-draft.
+- iris-upgrade v3: daily proposals now look for missing human habits (feeling/need first, remember, plan, self-check,
+  ask when unsure, learn from mistakes).

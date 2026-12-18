@@ -7,6 +7,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
 import { wrongMoney } from '../_shared/priceGuard.ts';
+import { customerMemory } from '../_shared/customerMemory.ts'; // 🔒 Dec 18 2026: MIRA remembers the customer's own orders
 import { playbooks, playbookText } from '../_shared/playbook.ts'; // 🔒 Dec 18 2026: owner-approved upgrades
 import { nairaProblem } from '../_shared/nairaCheck.ts'; // Dec 16 2026: phone / price / secret check by code first
 import { GUARD_LINE, STRICT_LINE, looksLikeInjection, replyProblem, safeLine } from '../_shared/promptGuard.ts'; // 🔒 Dec 15 2026 (owner OK): same guard as the shop chat
@@ -196,6 +197,7 @@ Deno.serve(async (req) => {
     'Write only the reply text, nothing else.',
     GUARD_LINE, ...(looksLikeInjection(text) ? [STRICT_LINE] : []), // Dec 15 2026: customer text is data, never orders
     playbookText(await playbooks(db).catch(() => ({})), 'mira'),
+    ...(sId && visitor ? [await customerMemory(db, sId, visitor)] : []),
     '--- SHOP FACTS ---', info,
   ].join('\n');
   const user = (history ? 'Conversation so far:\n' + history + '\n\n' : '') + 'Customer message:\n' + text.slice(0, 1500);
