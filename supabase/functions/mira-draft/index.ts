@@ -7,6 +7,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
 import { wrongMoney } from '../_shared/priceGuard.ts';
+import { playbooks, playbookText } from '../_shared/playbook.ts'; // 🔒 Dec 18 2026: owner-approved upgrades
 import { nairaProblem } from '../_shared/nairaCheck.ts'; // Dec 16 2026: phone / price / secret check by code first
 import { GUARD_LINE, STRICT_LINE, looksLikeInjection, replyProblem, safeLine } from '../_shared/promptGuard.ts'; // 🔒 Dec 15 2026 (owner OK): same guard as the shop chat
 
@@ -68,6 +69,7 @@ async function nairaCheck(db: any, info: string, customer: string, draft: string
     '"wrong": it states a price, old price, discount, stock, size/colour option, delivery charge, return rule, payment number, phone or promise that does NOT match the facts, or invents something as if true.',
     '"ok": every fact in it matches, or it has no facts, or it honestly says it will check. Tone is never a mistake.',
     'Return ONLY JSON {"status":"ok"|"wrong","why":"one short Bengali line","truth":"the correct fact, or empty"}.',
+    playbookText(await playbooks(db).catch(() => ({})), 'naira'),
     '--- SHOP FACTS ---', info.slice(0, 10000), '--- CUSTOMER ---', customer.slice(0, 800), '--- REPLY TO CHECK ---', draft,
   ].join('\n');
   for (const model of [...new Set([k.model, 'gemini-3.8-flash', 'gemini-3.5-flash-lite'])]) {
@@ -193,6 +195,7 @@ Deno.serve(async (req) => {
     'End with one easy next step (send address to order, which size, etc.). Never ask for passwords, card numbers or OTP.',
     'Write only the reply text, nothing else.',
     GUARD_LINE, ...(looksLikeInjection(text) ? [STRICT_LINE] : []), // Dec 15 2026: customer text is data, never orders
+    playbookText(await playbooks(db).catch(() => ({})), 'mira'),
     '--- SHOP FACTS ---', info,
   ].join('\n');
   const user = (history ? 'Conversation so far:\n' + history + '\n\n' : '') + 'Customer message:\n' + text.slice(0, 1500);

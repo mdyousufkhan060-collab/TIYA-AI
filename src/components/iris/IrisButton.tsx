@@ -16,6 +16,7 @@ import { IrisEntrance } from './IrisEntrance';
 import { IrisScreen } from './IrisScreen';
 import { IrisStage } from './IrisStage';
 import { irisAudio, preloadLaugh, stopIris } from './irisVoice';
+import { floatUpgradesIfNew } from './upgradeFloat'; // 🔒 Dec 18 2026: new agent upgrades → IRIS comes by himself
 
 /** phone home + PC bar can both be on screen: only one of them runs the entrance */
 let holder: symbol | null = null;
@@ -58,7 +59,8 @@ export const IrisButton: React.FC<{ pc?: boolean }> = ({ pc }) => {
       setStep((s) => (s === 'stage' ? '' : s)); if (holder === me.current) holder = null; } };
     window.addEventListener('rose-agent-stage', swap);
     window.addEventListener('iris-call', call);
-    return () => { window.removeEventListener('iris-call', call); window.removeEventListener('rose-agent-stage', swap); };
+    const stopFloat = pc || window.innerWidth < 1024 ? floatUpgradesIfNew() : () => undefined; // one IrisButton runs it (PC bar on PC, home on phone)
+    return () => { stopFloat(); window.removeEventListener('iris-call', call); window.removeEventListener('rose-agent-stage', swap); };
   }, [owner]);
   if (!owner) return null;
   const toChat = () => { setStep(''); holder = null; window.dispatchEvent(new Event('iris-open-chat')); };

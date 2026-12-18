@@ -9,6 +9,7 @@
 //   {store_id} + owner's login                    → check that shop now
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
+import { playbooks, playbookText } from "../_shared/playbook.ts"; // 🔒 Dec 18 2026: owner-approved upgrades
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
@@ -78,7 +79,7 @@ async function checkShop(s: any, since: string, ks: string[], notify: boolean) {
   }
   if (!pairs.length) return { slug: s.slug, checked: 0 };
   const use = pairs.slice(-30); // the newest 30 answers
-  const prompt = `${NAIRA}\n\nSHOP FACTS:\n${await facts(s)}\n\nPAIRS:\n${use.map((p, i) => `#${i + 1}\nCUSTOMER: ${p.q || "(no question)"}\nASSISTANT ANSWER: ${p.a}`).join("\n\n")}`;
+  const prompt = `${NAIRA}${playbookText(await playbooks(db).catch(() => ({})), "naira")}\n\nSHOP FACTS:\n${await facts(s)}\n\nPAIRS:\n${use.map((p, i) => `#${i + 1}\nCUSTOMER: ${p.q || "(no question)"}\nASSISTANT ANSWER: ${p.a}`).join("\n\n")}`;
   const j = await ask(prompt, ks);
   if (!j) return { slug: s.slug, checked: 0, error: "ai_failed" };
   const items = (j.items as any[]).map((x) => {

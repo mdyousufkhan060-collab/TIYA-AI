@@ -8,6 +8,7 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { supabase } from '../../lib/supabase';
 import { setTalkAgent } from '../../lib/agentTalk';
+import { AgentUpgrades } from './AgentUpgrades'; // 🔒 Dec 18 2026 (owner OK): agent upgrades float in on the right
 
 type Rep = { summary: string; site: Array<{ level: string; text: string; lane: string }>; news: Array<{ title: string; bn: string; lane: string; free: boolean }>; ideas: Array<{ text: string; lane: string }>; users?: Array<{ problem: string; count: number; fix: string; lane: string }> };
 const DOT: Record<string, string> = { ok: '#34d399', warn: '#fbbf24', bad: '#f87171' };
@@ -79,6 +80,7 @@ export const IrisStage: React.FC<{ onChat: () => void }> = ({ onChat }) => {
         <span className="absolute -inset-2 rounded-full border-2 border-dashed border-[#ff1f5a]" style={{ animation: 'ir-spin 8s linear infinite' }} />
         <span className="relative text-[10px] font-extrabold tracking-widest text-white">CHAT</span>
       </button>
+      <AgentUpgrades />
     </div>,
     document.body,
   );
