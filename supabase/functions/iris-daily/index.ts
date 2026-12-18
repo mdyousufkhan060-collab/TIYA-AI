@@ -158,7 +158,8 @@ c) useful YouTube/blog talks by developers about AI assistants or AI for online 
 d) what shop owners / AI users are asking for now (worldwide and Bangladesh),
 e) important international tech, AI and e-commerce news (rules, payment, Facebook/Meta, Google, courier) that can affect our users,
 f) Bangladesh only: bKash/Nagad/bank card rules for online payment and ads, courier (Pathao, Steadfast, RedX) price or rule changes, Meta/Facebook rules for Bangladeshi advertisers and pages (ad account or business verification, page restrictions), Daraz/F-commerce trends.
-Never invent. If unsure, leave it out. Max 6 news items. If nothing is new in the last 14 days, give the 1-2 most useful items from the last 30 days and start their bn line with "(পুরনো খবর)".
+g) IRIS'S AI LAB (every report, owner's order Dec 18 2026): research how to make our team (ROSE, MIRA, ARIN, ZAYAN, NAIRA, IRIS) smarter for FREE or very cheap — new free models or free tiers (Gemini, Gemma, Groq, open models like Qwen / DeepSeek / Llama), better Bangla models, and proven techniques (memory, tool use, RAG on the shop's own data, self-checking). For each give exactly how we would use it and which agent it helps. Put 2-3 of these in "news" with the title starting "AI LAB · " (only real ones with a link; free:true only if truly free).
+Never invent. If unsure, leave it out. Max 8 news items. If nothing is new in the last 14 days, give the 1-2 most useful items from the last 30 days and start their bn line with "(পুরনো খবর)".
 Group the people's problems into max 5 clear USER PROBLEMS (what went wrong, how many times, how to fix, whose lane). Then give max 5 IDEAS to make MY ROSE BD better (from the site check and the news). kind "small" = a text/setting/image change IRIS can prepare for a preview; kind "big" = needs the developers.
 
 Answer ONLY this JSON (no markdown):
@@ -192,7 +193,7 @@ Answer ONLY this JSON (no markdown):
   // ---------- 2b. CHECK STEP: a separate, strict reviewer looks at the draft and the real sources ----------
   if (out && Date.now() - T0 < 100000) { // stay inside the time limit
     const review = `You are a strict fact-checker for IRIS. Below is IRIS's draft report (JSON) and the list of web sources Google actually returned.
-Keep every news item that has a link from the SOURCES or the WATCH LIST (those are real). Remove a news item only if it is clearly made up (no source, no watch-list title fits it), clearly older than 30 days (14 days unless its bn line starts with "(পুরনো খবর)"), the same as an ALREADY REPORTED item with nothing new, or useless for MY ROSE BD. If no news is left, the summary must say plainly that there is no big new news this time. Make every idea concrete and doable (who does it, what exactly). Keep Bangla simple. Keep the same JSON shape and answer ONLY the JSON.
+Keep every news item that has a link from the SOURCES or the WATCH LIST (those are real). Remove a news item only if it is clearly made up (no source, no watch-list title fits it), clearly older than 30 days (14 days unless its bn line starts with "(পুরনো খবর)"), the same as an ALREADY REPORTED item with nothing new, or useless for MY ROSE BD. Items whose title starts with "AI LAB · " are ordered by the owner (free/stronger AI for our agents): never drop them as useless, only if made up or older than 30 days. If no news is left, the summary must say plainly that there is no big new news this time. Make every idea concrete and doable (who does it, what exactly). Keep Bangla simple. Keep the same JSON shape and answer ONLY the JSON.
 ALREADY REPORTED: ${[...new Set(seen)].slice(0, 25).join(" | ")}
 SOURCES: ${(out._src || []).join(" ")}
 WATCH LIST: ${watch.join(" | ").slice(0, 4000)}
@@ -211,6 +212,11 @@ DRAFT: ${JSON.stringify({ summary: out.summary, users: out.users, news: out.news
           // Dec 17 2026: the checker removed ALL news for days — a news item whose link is a real watch-list link stays
           const keep = (Array.isArray(out.news) ? out.news : []).filter((n: any) => n?.link && watch.some((w) => w.includes(String(n.link))));
           if (!(Array.isArray(v.news) && v.news.length) && keep.length) v.news = keep;
+          // 🔒 Dec 18 2026 (owner): AI LAB items the checker dropped come back if their link is real (watch list or a Google source)
+          const srcTxt = (out._src || []).join(" ") + " " + watch.join(" ");
+          const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } };
+          const lab = (Array.isArray(out.news) ? out.news : []).filter((n: any) => /^AI LAB/i.test(String(n?.title || "")) && n?.link && (srcTxt.includes(String(n.link)) || (host(n.link) && srcTxt.includes(host(n.link)))));
+          if (Array.isArray(v.news) && !v.news.some((n: any) => /^AI LAB/i.test(String(n?.title || "")))) v.news = [...v.news, ...lab.slice(0, 3)];
           out = { ...out, ...v }; done = true; break;
         } } catch { /* keep the draft */ }
       }
@@ -219,7 +225,7 @@ DRAFT: ${JSON.stringify({ summary: out.summary, users: out.users, news: out.news
   }
 
   const lanes = ["ROSE", "MIRA", "ARIN", "ZAYAN", "NAIRA", "IRIS"];
-  const news = (Array.isArray(out?.news) ? out.news : []).slice(0, 6).map((n: any) => ({
+  const news = (Array.isArray(out?.news) ? out.news : []).slice(0, 8).map((n: any) => ({
     title: String(n?.title || "").slice(0, 140), bn: String(n?.bn || "").slice(0, 240),
     lane: lanes.includes(n?.lane) ? n.lane : "ROSE", free: Boolean(n?.free), link: /^https?:\/\//.test(String(n?.link || "")) ? String(n.link) : "",
   })).filter((n: any) => n.title);

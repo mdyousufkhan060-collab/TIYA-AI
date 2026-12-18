@@ -11,6 +11,11 @@ const TOPICS: Array<[string, string, string]> = [
   ["ই-কমার্স বাংলাদেশ নীতিমালা", "bn", "ARIN"],
   ["Gemini API new model", "en", "ROSE"],
   ["AI customer service small business", "en", "MIRA"],
+  // 🔒 Dec 18 2026 (owner: "ফ্রি আর শক্তিশালী এআই… প্রতিদিন রিসার্চ"): IRIS'S AI LAB — free / stronger AI that can make the team smarter
+  ["free AI model API launch OR free tier", "en", "ROSE"],
+  ["Gemini OR Gemma OR Groq OR DeepSeek OR Qwen new model release", "en", "ROSE"],
+  ["Bangla OR Bengali language AI model", "en", "MIRA"],
+  ["AI agent memory OR tool use OR RAG technique", "en", "NAIRA"],
 ];
 
 const pick = (xml: string, tag: string) => (xml.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`)) || [, ""])[1]
@@ -30,5 +35,5 @@ export async function irisWatch(): Promise<string[]> {
       out.push(`[${lane}] ${t.slice(0, 160)}${src ? " — " + src.slice(0, 40) : ""} (${d ? new Date(d).toISOString().slice(0, 10) : "?"}) ${link}`);
     }
   }));
-  return out.slice(0, 24);
+  return out.slice(0, 32);
 }

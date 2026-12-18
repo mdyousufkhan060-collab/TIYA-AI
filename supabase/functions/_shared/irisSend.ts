@@ -19,7 +19,7 @@ export async function sendIrisReport(db: any, slot: string, summary: string, sit
   const rows: Array<[string, string]> = [];
   for (const s of site.slice(0, 8)) rows.push([s.level === "bad" ? "❌ সমস্যা" : s.level === "warn" ? "⚠️ নজর" : "✅ ঠিক", `${s.text}${s.lane ? ` (${s.lane})` : ""}`]);
   for (const u of users.slice(0, 3)) rows.push(["👥 মানুষের সমস্যা", `${u.problem} — ঠিক করার উপায়: ${u.fix}`]);
-  for (const n of news.slice(0, 4)) rows.push(["🌍 খবর", `${n.title || ""}${n.bn ? " — " + n.bn : ""}`]);
+  for (const n of news.slice(0, 6)) rows.push(["🌍 খবর", `${n.title || ""}${n.bn ? " — " + n.bn : ""}`]);
   for (const i of ideas.slice(0, 4)) rows.push([`💡 আইডিয়া (${i.lane})`, i.text]);
   const html = roseMail({
     tag: "IRIS REPORT", hello: "আসসালামু আলাইকুম, MD YOUSUF KHAN", title, intro: summary, rows,

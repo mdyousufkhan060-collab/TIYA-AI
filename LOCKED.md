@@ -1375,3 +1375,5 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-17: Logos (owner OK) — black rose on white: shop admin app (api/admin-manifest.js, name MY ROSE BD, /icons/shop-admin-*), Windows/Microsoft Store (desktop/msix/Assets, desktop/icon-rose-512.png), Play icon docs/play/ROSE-icon-512-rose.png. Red rose: website APK (ROSE 62).
 - 2026-12-17: IRIS on PC — entrance portaled on top (IrisEntrance.tsx), called by ROSE/voice → stays on his floating stage, never the chat (IrisButton.tsx arrived). Note 2026-12-17-iris-floating-pc.md
 - 2026-12-17: Menus — inner bars open by themselves (no double tap): src/lib/menuOpen.ts + RoseNav.tsx, PcMenu.tsx, PinkMenu.tsx
+
+- 2026-12-18: Big shops light (first 60 full, rest lite + details on open) — api/_shop_lite.js, public/demos/litefill.js, api/shop.js, api/_store.js (PCOLS), store-app.js hook. cost_price never public (anon grant lock via cron lock-cost-price Dec 19 22:00 UTC). IRIS AI LAB (iris-daily v10, irisWatch.ts). Note: docs/work-notes/2026-12-18-big-shops-and-ai-lab.md
