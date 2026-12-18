@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Copy, Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { startFbConnect } from '../../lib/fbConnect';
-import { MiraDraft, RoseInboxLine, takeInboxOpen, useInboxOpenEvent, useWebChats } from './InboxExtras'; // 🔒 Dec 14 2026: website chat + ROSE line + MIRA DRAFT
+import { RoseInboxLine, takeInboxOpen, useInboxOpenEvent, useWebChats } from './InboxExtras';
+import { InboxHub } from './InboxHub'; // 🔒 Dec 18 2026 (owner OK, Inbox-mockup-v2): channel bars, photos, customer card // 🔒 Dec 14 2026: website chat + ROSE line + MIRA DRAFT
 
 /**
  * INBOX (owner MD YOUSUF KHAN OK, Dec 7 2026 19:47, mockup rose_business_inbox_mockup). Its own file.
@@ -18,41 +19,24 @@ import { MiraDraft, RoseInboxLine, takeInboxOpen, useInboxOpenEvent, useWebChats
  * (WhatsApp green · Page blue · Email amber), rows with a round letter, name, last message, time and a blue NEW count;
  * CONNECT is one small line under the lists. Works in the light and the dark admin look. LOCKED.
  */
-type Msg = { id: string; channel: string; body: string; customer_name: string | null; status: string | null; created_at: string; storeId?: string; visitor?: string };
-type Ch = 'all' | 'whatsapp' | 'messenger' | 'email' | 'website';
+type Msg = { id: string; channel: string; body: string; customer_name: string | null; customer_pic?: string | null; status: string | null; created_at: string; storeId?: string; visitor?: string };
 
-const CH: Record<Exclude<Ch, 'all'>, { label: string; dot: string; short: string; color: string }> = {
-  whatsapp: { label: 'WHATSAPP', dot: 'bg-green-600', short: 'W', color: '#16a34a' },
-  messenger: { label: 'FACEBOOK PAGE', dot: 'bg-[#1877f2]', short: 'f', color: '#2563eb' },
-  email: { label: 'EMAIL', dot: 'bg-amber-600', short: '@', color: '#d97706' },
-  website: { label: 'WEBSITE CHAT', dot: 'bg-violet-600', short: 'W', color: '#7c3aed' },
-};
-const AV = ['#16a34a', '#0891b2', '#2563eb', '#7c3aed', '#be185d', '#d97706', '#475569'];
-const avColor = (n: string) => AV[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % AV.length];
-const ORDER: Array<Exclude<Ch, 'all'>> = ['whatsapp', 'messenger', 'email', 'website'];
-const DB_CH = ['whatsapp', 'messenger', 'email'];
-const when = (s: string) => {
-  const d = new Date(s);
-  return d.toDateString() === new Date().toDateString()
-    ? d.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit' })
-    : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-};
-
+const DB_CH = ['whatsapp', 'messenger', 'email', 'instagram'];
 export const BusinessInbox: React.FC<{ ownerId?: string; businessId?: string; admin?: boolean }> = ({ ownerId, businessId, admin = false }) => {
   const [bid, setBid] = useState<string | null>(businessId || null);
   const [dbMsgs, setMsgs] = useState<Msg[]>([]);
   const [loaded, setLoaded] = useState(false);
-  const [chan, setChan] = useState<Ch>('all');
   const [openId, setOpenId] = useState(takeInboxOpen);
   useInboxOpenEvent(setOpenId);
   const [mail, setMail] = useState('');
   const [note, setNote] = useState('');
   const boxRef = useRef<HTMLDivElement | null>(null);
   const [wide, setWide] = useState(false);
+  const [boxW, setBoxW] = useState(0);
   useEffect(() => {
     const el = boxRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(([e]) => setWide(e.contentRect.width >= 860));
+    const ro = new ResizeObserver(([e]) => { setWide(e.contentRect.width >= 860); setBoxW(e.contentRect.width); });
     ro.observe(el);
     return () => ro.disconnect();
   }, [loaded, bid]);
@@ -72,7 +56,7 @@ export const BusinessInbox: React.FC<{ ownerId?: string; businessId?: string; ad
     if (id) {
       const { data } = await supabase
         .from('business_messages')
-        .select('id,channel,body,customer_name,status,created_at')
+        .select('id,channel,body,customer_name,customer_pic,status,created_at')
         .eq('business_id', id)
         .eq('direction', 'in')
         .in('channel', DB_CH)
@@ -99,6 +83,20 @@ export const BusinessInbox: React.FC<{ ownerId?: string; businessId?: string; ad
     return () => { void supabase.removeChannel(ch); };
   }, [bid, load]);
 
+  // the business owner's shops (customer card: orders, looked-at products, shop link)
+  const [shops, setShops] = useState<{ ids: string[]; url: string }>({ ids: [], url: 'https://www.myrosebd.com' });
+  useEffect(() => {
+    if (!bid) return;
+    void (async () => {
+      const { data: b } = await supabase.from('businesses').select('owner_id').eq('id', bid).maybeSingle();
+      const own = (b as { owner_id?: string } | null)?.owner_id;
+      if (!own) return;
+      const { data: st } = await supabase.from('stores').select('id,slug,custom_domain,domain_ready,subdomain_ready').eq('owner_id', own).limit(5);
+      const l = (st as Array<{ id: string; slug: string; custom_domain: string | null; domain_ready: boolean; subdomain_ready: boolean }>) || [];
+      const f = l[0];
+      setShops({ ids: l.map((x) => x.id), url: f ? (f.custom_domain && f.domain_ready ? `https://${f.custom_domain}` : f.subdomain_ready ? `https://${f.slug}.myrosebd.com` : `https://www.myrosebd.com/shop/${f.slug}`) : 'https://www.myrosebd.com' });
+    })();
+  }, [bid]);
   const { web } = useWebChats(bid);
   const msgs = useMemo(() => [...dbMsgs, ...web].sort((a, b) => b.created_at.localeCompare(a.created_at)), [dbMsgs, web]);
   const count = useMemo(() => {
@@ -130,41 +128,6 @@ export const BusinessInbox: React.FC<{ ownerId?: string; businessId?: string; ad
       </div>
     );
   }
-
-  const row = (m: Msg) => {
-    const c = CH[m.channel as Exclude<Ch, 'all'>] || CH.whatsapp;
-    const isNew = m.status === 'new';
-    const isOpen = openId === m.id;
-    const nm = (m.customer_name || 'Customer').split(' · ')[0];
-    return (
-      <React.Fragment key={m.id}>
-      <button type="button" onClick={() => void open(m)} className={`flex w-full items-start gap-2.5 border-b border-white/[0.06] px-3 py-2 text-left last:border-b-0 ${isNew ? 'bg-sky-500/10' : ''}`}>
-        <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full text-[13px] font-extrabold text-[#fff]" style={{ background: avColor(nm) }}>
-          {nm.slice(0, 1).toUpperCase()}
-          <i className={`absolute -bottom-0.5 -right-0.5 grid h-4 w-4 place-items-center rounded-full border-2 border-white text-[8px] font-bold not-italic text-white ${c.dot}`}>{c.short}</i>
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="flex items-baseline gap-2">
-            <b className="truncate text-[12.5px] text-white">{nm}</b>
-            <span className="ml-auto shrink-0 text-[10px] text-slate-400">{when(m.created_at)}</span>
-          </span>
-          <span className={`block text-[12px] leading-snug text-slate-300 ${isOpen ? 'whitespace-pre-wrap break-words' : 'truncate'}`}>{m.body}</span>
-          {isOpen && m.channel === 'email' && (m.customer_name || '').includes(' · ') && (
-            <span className="mt-1 block truncate text-[11px] text-slate-400">{(m.customer_name || '').split(' · ')[1]}</span>
-          )}
-        </span>
-        {isNew && <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-sky-500" aria-label="new" />}
-      </button>
-      {isOpen && <MiraDraft m={m} canSend={!admin} />}
-      </React.Fragment>
-    );
-  };
-
-  const empty = (c: Ch) => (
-    <p className="px-1 py-2 text-[12px] text-slate-400">
-      {c === 'whatsapp' ? 'ব্যবসার WhatsApp-এ নতুন মেসেজ এলে এখানে দেখাবে।' : c === 'messenger' ? 'Facebook Page-এ কেউ মেসেজ দিলে এখানে দেখাবে।' : c === 'email' ? 'ওয়েবসাইটের ই-মেইলে মেইল এলে এখানে দেখাবে।' : c === 'website' ? 'দোকানের ওয়েবসাইটের চ্যাটে কেউ লিখলে এখানে দেখাবে।' : 'এখনো কোনো মেসেজ আসেনি।'}
-    </p>
-  );
 
   const connectNotify = async () => {
     if (!window.TiyaNative?.run) {
@@ -198,39 +161,12 @@ export const BusinessInbox: React.FC<{ ownerId?: string; businessId?: string; ad
     </div>
   );
 
-  const list = (c: Ch) => {
-    const l = msgs.filter((m) => c === 'all' || m.channel === c);
-    return <div className="max-h-[620px] overflow-y-auto">{l.length ? l.map(row) : <div className="px-3">{empty(c)}</div>}</div>;
-  };
-
-  const total = msgs.length;
+  // 🔒 Dec 18 2026 (owner OK, Inbox-mockup-v2): the new INBOX layout (InboxHub.tsx) — the loading above is unchanged
   return (
     <div ref={boxRef} className="space-y-2" data-testid="business-inbox">
-      <div className="flex flex-wrap items-center gap-1.5">
-        <p className="flex-1 px-1 text-[17px] font-extrabold text-white">Inbox</p>
-        {!wide && (['all', ...ORDER] as Ch[]).map((c) => (
-          <button key={c} type="button" onClick={() => setChan(c)} className={`border px-2.5 py-1 text-[11px] font-extrabold ${chan === c ? 'border-teal-600 bg-teal-600 text-white' : 'border-white/20 text-slate-300'}`}>
-            {c === 'all' ? `ALL ${total}` : c === 'messenger' ? 'PAGE' : CH[c].label}{c !== 'all' && count[c] ? ` · ${count[c]}` : ''}
-          </button>
-        ))}
-        {wide && <span className="border border-white/20 px-2.5 py-1 text-[11px] font-extrabold text-slate-300">ALL {total} · <span className="text-sky-500">NEW {count.all}</span></span>}
-      </div>
-      <RoseInboxLine counts={count} />
-      {wide ? (
-        <div className="grid grid-cols-4 gap-2.5">
-          {ORDER.map((c) => (
-            <div key={c} className="min-w-0 border border-white/[0.08] bg-[#11151E]">
-              <p className="flex items-center gap-2 px-3 py-2 text-[11.5px] font-extrabold tracking-wider text-[#fff]" style={{ background: CH[c].color }}>
-                {CH[c].label} · {msgs.filter((m) => m.channel === c).length}
-                {count[c] > 0 && <span className="ml-auto rounded-full bg-white px-2 text-[10.5px] font-extrabold" style={{ color: CH[c].color }}>{count[c]} NEW</span>}
-              </p>
-              {list(c)}
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="border border-white/[0.08] bg-[#11151E]">{list(chan)}</div>
-      )}
+      <p className="px-1 text-[17px] font-extrabold text-white">INBOX <span className="text-[12px] font-semibold text-slate-400">সব জায়গার মেসেজ এক জায়গায়</span></p>
+      <InboxHub msgs={msgs} wide={wide} boxW={boxW} admin={admin} businessId={bid} storeIds={shops.ids} shopUrl={shops.url}
+        openId={openId} onOpen={(m) => void open(m as Msg)} topExtra={<RoseInboxLine counts={count} />} />
       {connect}
     </div>
   );

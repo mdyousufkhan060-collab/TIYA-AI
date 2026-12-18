@@ -1332,7 +1332,7 @@ function start(S, P, liveId) {
     }).then(function (path) { return sb('rpc/place_store_order_v5', {
       p_slug: S.slug, p_name: O.name, p_phone: O.phone, p_email: O.email, p_division: O.division, p_district: O.district, p_upazila: O.upazila, p_address: O.address,
       p_items: st.cart.map(function (c) { return { id: P[c.id].uuid, q: c.q, opt: c.opt }; }), p_payment: O.pay, p_trx: O.trx, p_note: O.pay === 'bank' ? 'Bank ref: ' + O.trx : '', p_proof: path || '', p_coupon: coState.coupon || '', p_pass: pass,
-    }); }).then(function (r) { O.no = r.order_no; O.payState = r.payment_status || ''; if (r.discount) O.disc = +r.discount; if (r.total) { O.total = +r.total; O.del = r.delivery != null ? +r.delivery : O.total - O.sub + (O.disc || 0); } if (r.weight_kg != null) O.kg = +r.weight_kg; if (/^ROSE-/.test(O.coupon || '')) { try { localStorage.removeItem('rose_cp_' + (S.slug || id)); } catch (e) {} } track('Purchase', { value: O.total, order: String(O.no), items: st.cart.map(function (c) { return { id: c.id, name: P[c.id].name, price: upr(c), q: c.q }; }) }); finish(); })
+    }); }).then(function (r) { O.no = r.order_no; if (window.__roseLinkOrder) window.__roseLinkOrder(r.order_no, O.phone); /* 🔒 Dec 18 2026: INBOX knows this order came from this phone */ O.payState = r.payment_status || ''; if (r.discount) O.disc = +r.discount; if (r.total) { O.total = +r.total; O.del = r.delivery != null ? +r.delivery : O.total - O.sub + (O.disc || 0); } if (r.weight_kg != null) O.kg = +r.weight_kg; if (/^ROSE-/.test(O.coupon || '')) { try { localStorage.removeItem('rose_cp_' + (S.slug || id)); } catch (e) {} } track('Purchase', { value: O.total, order: String(O.no), items: st.cart.map(function (c) { return { id: c.id, name: P[c.id].name, price: upr(c), q: c.q }; }) }); finish(); })
       .catch(function (e) { window.__placing = false; [b, b2].forEach(function (x) { if (x) { x.disabled = false; x.textContent = t('confirm'); } }); if (!e.quiet) toast(e.message); });
   };
 
@@ -1781,6 +1781,9 @@ function start(S, P, liveId) {
   var CHAT_URL = SB_URL + '/functions/v1/rose-chat', VKEY = 'rose_chat_v', vis;
   try { vis = localStorage.getItem(VKEY); } catch (e) {}
   if (!vis) { vis = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); try { localStorage.setItem(VKEY, vis); } catch (e) {} }
+  /* 🔒 Dec 18 2026 (owner OK, Inbox-mockup-v2): tell the server once per visit that this chat id and the visitor-log id are the same phone, so the owner's INBOX can show what this customer looked at and ordered */
+  try { if (S.live && VIS && VIS.id && !sessionStorage.getItem('rose_vlink')) { sessionStorage.setItem('rose_vlink', '1'); sb('rpc/link_shop_visitor', { p_slug: S.slug, p_chat: vis, p_vid: VIS.id }).catch(function () {}); } } catch (e) {}
+  window.__roseLinkOrder = function (no, phone) { try { if (S.live && VIS && VIS.id && no) sb('rpc/link_shop_visitor', { p_slug: S.slug, p_chat: vis, p_vid: VIS.id, p_order_no: +no, p_phone: String(phone || '') }).catch(function () {}); } catch (e) {} };
   var chatAI = !S.live, lastAt = '', seen = {}, pollT = 0, typing = null;
   var demoInfo = function () { return 'Shop type: ' + S.type + '. ' + (S.note || '') + ' Delivery ' + DIN + ' Tk inside Dhaka, ' + DOUT + ' Tk outside. Products: ' + P.slice(0, 60).map(function (p) { return p.name + ' ' + p.price + ' Tk' + (off(p) ? ' (was ' + p.old + ')' : ''); }).join('; '); };
   var chatBody = function (extra) { var b = { visitor: vis }; if (S.live) b.slug = S.slug; else { b.demo = id; b.name = S.name; b.info = demoInfo(); } for (var k in extra) b[k] = extra[k]; return b; };

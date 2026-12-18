@@ -1380,3 +1380,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-18: AGENT UPGRADES — iris-upgrade (daily 20:43), agent_upgrades/agent_playbooks (owner-only), AgentUpgrades.tsx on IRIS stage + upgradeFloat.ts (IRIS floats in when new), playbook read by team-ideas/mira-draft/naira-check. Note: docs/work-notes/2026-12-18-agent-upgrades.md
 - 2026-12-18: VERIFIED SHOP waiting text (owner) — explains the 6-month rule, shows the example tick, says photo/scanner buttons come by themselves (ShopVerify.tsx)
 - 2026-12-18: Shop chat — upset customer → sorry first + owner alert; promise → owner reminder (rose-chat v47, _shared/moodAlert.ts); MIRA DRAFT customer memory (mira-draft v12, _shared/customerMemory.ts)
+- 2026-12-18: INBOX HUB — InboxHub.tsx (bars, photos, customer card), BusinessInbox.tsx wiring, rpc inbox_customer + link_shop_visitor, store-app link lines. Note: docs/work-notes/2026-12-18-inbox-hub.md
