@@ -12,6 +12,7 @@ import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 import { roseMail } from "../_shared/roseMail.ts";
 import { salesTalk } from "../_shared/salesTalk.ts"; // Dec 8 2026 (owner): talk like a caring human salesperson
 import { managerLine, placesLine } from "../_shared/shopManager.ts"; // Dec 8 2026 (owner): owner-name question -> manager's name
+import { whoPays } from "../_shared/whoPays.ts"; // 🔒 Dec 18 2026: admin page = our key · premium = his tokens · free = his own key
 import { designsReply, designCardsMessenger, OUR_DESIGNS_LINE } from "../_shared/shopPicker.ts"; // 🔒 Dec 17 2026: MY ROSE BD inbox → matching demo designs
 import { wantsList, productCards, sendCards, shopFacts } from "../_shared/msgrProducts.ts";
 import { freeAnswer } from "../_shared/freeAnswers.ts"; // 🔒 Dec 17 2026: Messenger free first answers (no AI) // 🔒 Dec 17 2026: Messenger product cards (free)
@@ -22,7 +23,7 @@ import { hearVoice, sendVoiceDm } from "../_shared/miraVoice.ts"; // Dec 13 2026
 const G = "https://graph.facebook.com/v25.0";
 const GEMINI = "https://generativelanguage.googleapis.com/v1beta";
 const GROQ = "https://api.groq.com/openai/v1/chat/completions";
-const VERIFY = Deno.env.get("FB_VERIFY_TOKEN") || "rose_myrosebd_inbox";
+import { VERIFY } from "./verify.ts"; // Meta's one-time webhook check word (own small file)
 const APPROVAL_URL = `${Deno.env.get("SUPABASE_URL")}/functions/v1/rose-approval`;
 const esc = (t: unknown) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
 const db = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
@@ -30,7 +31,9 @@ const db = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABA
 // ---------- AI (same keys and order as rose-team) ----------
 let keys: Record<string, string[]> = {};
 let keysAt = 0;
+let own: Record<string, string[]> | null = null; // Dec 18 2026: this answer runs on the owner's own key
 async function loadKeys() {
+  own = null; // Dec 18 2026: every job starts on the server keys; whoPays() may switch to the owner's own key
   if (Date.now() - keysAt < 60000) return;
   const { data } = await db.from("ai_server_keys").select("kind,value");
   const split = (v?: string) => String(v || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
@@ -43,7 +46,7 @@ async function loadKeys() {
 }
 async function askGroq(system: string, user: string): Promise<string | null> {
   // Groq retired llama-3.3 (Nov 30 2026): gpt-oss-120b first, qwen as backup
-  for (const key of keys.groq || []) {
+  for (const key of (own || keys).groq || []) {
     for (const model of ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"]) {
       const r = await fetch(GROQ, {
         method: "POST",
@@ -60,7 +63,7 @@ async function askGroq(system: string, user: string): Promise<string | null> {
   return null;
 }
 async function askGemini(system: string, user: string): Promise<string | null> {
-  for (const key of keys.gemini || []) {
+  for (const key of (own || keys).gemini || []) {
     for (const model of ["gemini-3.5-flash", "gemini-flash-latest", "gemini-3.5-flash-lite"]) {
       const r = await fetch(`${GEMINI}/models/${model}:generateContent`, {
         method: "POST",
@@ -202,10 +205,11 @@ async function onComment(page: any, v: any) {
   }
   if (!text) { await db.from("business_messages").update({ status: "skipped", handled: true }).eq("id", msg.id); return; }
   await loadKeys();
-  const { data: c } = await db.rpc("premium_consume", { p_user: page.user_id, p_kind: "text" });
-  if (!c?.ok) {
+  const pay = await whoPays(db, page.user_id);
+  own = pay.own || null;
+  if (!pay.ok) {
     await db.from("business_messages").update({ needs_human: true, status: "no_premium" }).eq("id", msg.id);
-    await db.from("notifications").insert({ user_id: page.user_id, title: `ROSE · ${page.name}: নতুন কমেন্ট`, body: `${who}: ${text.slice(0, 200)} · ROSE Premium চালু নেই, তাই মিরা উত্তর দেয়নি।` });
+    await db.from("notifications").insert({ user_id: page.user_id, title: `ROSE · ${page.name}: নতুন কমেন্ট`, body: `${who}: ${text.slice(0, 200)} · মিরা উত্তর দেয়নি — ROSE › Settings › CONNECTIONS-এ নিজের ফ্রি Gemini key দিন, অথবা ROSE Premium নিন।` });
     return;
   }
   const maxD = Number(data.ai?.max_discount_percent ?? 0) || 0;
@@ -226,7 +230,7 @@ async function onComment(page: any, v: any) {
     'Return ONLY JSON: {"action":"reply"|"ask_owner"|"ignore","reply":"the comment reply (for ask_owner: a short holding line like a little later we will tell you)","kind":"discount|complaint|refund|price|order|other","percent":number|null,"owner_note":"one short Bengali line telling the owner what the customer wants and what you suggest"}',
     `BUSINESS DATA:\n${data.text}`,
   ].filter(Boolean).join("\n");
-  const j = jsonOf(await ask(c, system, `POST: ${v.post_id || ""}\nCUSTOMER ${who} WROTE: ${text}`));
+  const j = jsonOf(await ask(null, system, `POST: ${v.post_id || ""}\nCUSTOMER ${who} WROTE: ${text}`));
   if (!j) { await db.from("business_messages").update({ needs_human: true, status: "ai_failed" }).eq("id", msg.id); return; }
   const action = ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner";
   if (action === "ignore") { await db.from("business_messages").update({ status: "ignored", handled: true }).eq("id", msg.id); return; }
@@ -347,10 +351,11 @@ async function onMessage(page: any, ev: any) {
     }
   }
   await loadKeys();
-  const { data: c } = await db.rpc("premium_consume", { p_user: page.user_id, p_kind: "text" });
-  if (!c?.ok) {
+  const pay = await whoPays(db, page.user_id);
+  own = pay.own || null;
+  if (!pay.ok) {
     await db.from("business_messages").update({ needs_human: true, status: "no_premium" }).eq("id", msg.id);
-    await db.from("notifications").insert({ user_id: page.user_id, title: `ROSE · ${page.name}: Messenger`, body: `${who}: ${text.slice(0, 200)} · ROSE Premium চালু নেই, তাই মিরা উত্তর দেয়নি।` });
+    await db.from("notifications").insert({ user_id: page.user_id, title: `ROSE · ${page.name}: Messenger`, body: `${who}: ${text.slice(0, 200)} · মিরা উত্তর দেয়নি — ROSE › Settings › CONNECTIONS-এ নিজের ফ্রি Gemini key দিন, অথবা ROSE Premium নিন।` });
     return;
   }
   const TALK = await salesTalk(db);
@@ -377,7 +382,7 @@ async function onMessage(page: any, ev: any) {
     'Return ONLY JSON: {"action":"reply"|"ask_owner"|"ignore","reply":"the message (for ask_owner: a short holding line)","kind":"discount|complaint|refund|price|order|other","percent":number|null,"owner_note":"one short Bengali line for the owner"}',
     `BUSINESS DATA:\n${data.text}`,
   ].filter(Boolean).join("\n");
-  const j = jsonOf(await ask(c, system, `${thread ? `CHAT SO FAR:\n${thread}\n` : ""}CUSTOMER ${who} WROTE NOW: ${text}`));
+  const j = jsonOf(await ask(null, system, `${thread ? `CHAT SO FAR:\n${thread}\n` : ""}CUSTOMER ${who} WROTE NOW: ${text}`));
   if (!j) { await db.from("business_messages").update({ needs_human: true, status: "ai_failed" }).eq("id", msg.id); return; }
   const action = ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner";
   if (action === "ignore") { await db.from("business_messages").update({ status: "ignored", handled: true }).eq("id", msg.id); return; }
