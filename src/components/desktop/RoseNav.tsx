@@ -189,7 +189,7 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
       ...folders,
     ];
     return (
-      <div className="space-y-1.5 rounded-2xl" style={{ background: P.bg, padding: light ? 8 : 0 }} data-testid="rose-nav">
+      <div className="space-y-1.5 rounded-2xl" style={{ background: 'transparent', padding: 0 } /* Dec 18 2026 (owner: "এত লেয়ার কেন"): bars sit straight on the one white menu, no second coloured layer */} data-testid="rose-nav">
         {label('MENU', noSun ? undefined : <button type="button" onClick={flip} aria-label="Light or dark" className="rounded-full px-2 py-0.5 text-[13px]" style={{ background: P.tile }}>{light ? '🌙' : '☀️'}</button>)}
         {groups.map(top)}
       </div>
@@ -197,7 +197,7 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
   }
 
   return (
-    <div className="space-y-1.5 rounded-2xl" style={{ background: P.bg, padding: light ? 8 : 0 }} data-testid="rose-nav">
+    <div className="space-y-1.5 rounded-2xl" style={{ background: 'transparent', padding: 0 } /* Dec 18 2026 (owner: "এত লেয়ার কেন"): bars sit straight on the one white menu, no second coloured layer */} data-testid="rose-nav">
       {label('ROSE', noSun ? undefined : <button type="button" onClick={flip} aria-label="Light or dark" className="rounded-full px-2 py-0.5 text-[13px]" style={{ background: P.tile }}>{light ? '🌙' : '☀️'}</button>)}
       {rose.map(top)}
       {pcList.length > 0 && label('PC')}
