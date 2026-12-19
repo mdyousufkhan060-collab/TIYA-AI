@@ -11,7 +11,7 @@ import { ShopReferralLines } from '../workspace/ShopReferral';
 import { AdminShopVerify } from '../workspace/ShopVerify';
 import { PREMIUM_CHANGED } from '../../lib/premiumSwitch';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ChevronDown, ChevronRight, Crown, Globe, Loader2, LogIn, Menu, MessageCircle, Search, Sparkles, Trash2 } from 'lucide-react';
+import { ChevronRight, Crown, Globe, Loader2, LogIn, Menu, MessageCircle, Search, Sparkles, Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { AskHost, askType, askYes, tell } from './AskDialog';
 import { STORE_PLANS, STORE_TOTALS, TRIAL_DAYS, type StorePlanId } from '../../utils/storePlans';
@@ -45,8 +45,8 @@ const live = (d?: string | null) => Boolean(d && new Date(d).getTime() > Date.no
 
 const Switch: React.FC<{ on: boolean; busy?: boolean; onChange: (v: boolean) => void; testId?: string }> = ({ on, busy, onChange, testId }) => (
   <button type="button" disabled={busy} onClick={() => onChange(!on)} data-testid={testId} className="flex shrink-0 items-center gap-2" aria-label={on ? 'ON' : 'OFF'}>
-    <span className={`relative h-7 w-12 rounded-full transition ${on ? 'bg-emerald-500' : 'bg-slate-300'}`}>
-      <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${on ? 'left-[22px]' : 'left-0.5'}`} />
+    <span className={`relative h-6 w-11 transition ${on ? 'bg-[#16A34A]' : 'bg-slate-300 dark:bg-white/15'}`}>
+      <span className={`absolute top-[3px] h-[18px] w-[18px] bg-white shadow transition-all ${on ? 'left-[23px]' : 'left-[3px]'}`} />
     </span>
     <b className={`w-7 text-[11px] ${on ? 'text-emerald-600' : 'text-slate-500'}`}>{busy ? '…' : on ? 'ON' : 'OFF'}</b>
   </button>
@@ -175,36 +175,31 @@ const GiveCredits: React.FC<{ c: Cust; plans: Plan[]; onDone: () => void; onPrev
 
 /** Dec 2 9:28 AM (owner): the 3 bars under a Gmail are as long as the Gmail bar, one under the other; a small chip
  *  says FREE PLAN / 3 MONTHS / PREMIUM by itself; tap = its plan details right under it (never jumps to the website) */
-const PlanBar: React.FC<{ icon: React.ReactNode; color: string; title: string; info: string; chip: string; chipOn?: boolean; children?: React.ReactNode; testId?: string; n?: number; defaultOpen?: boolean }> = ({ icon, color, title, info, chip, chipOn, children, testId, n, defaultOpen }) => {
-  const [o, setO] = useState(Boolean(defaultOpen));
-  return (
-    <div>
-      <button type="button" onClick={() => setO(!o)} data-testid={testId} className={`flex w-full items-center gap-3 rounded-2xl border-2 bg-white p-3 text-left shadow-[0_3px_10px_rgba(15,23,42,.06)] ${o ? '' : 'border-slate-100'}`} style={o ? { borderColor: color } : undefined}>
-        {n != null && <span className="w-5 shrink-0 text-[11px] font-extrabold text-slate-400">{String(n).padStart(2, '0')}</span>}
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full text-white shadow-md" style={{ background: color }}>{icon}</span>
-        <span className="min-w-0 flex-1">
-          <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <span className="max-w-full truncate text-[14px] font-extrabold tracking-wide text-slate-900">{title}</span>
-            <span className={`shrink-0 rounded-full px-2 py-0.5 text-[9.5px] font-extrabold ${chipOn ? 'text-white' : 'bg-slate-200 text-slate-600'}`} style={chipOn ? { background: color } : undefined}>{chip}</span>
-          </span>
-          <span className="block truncate text-[11.5px] text-slate-500">{info}</span>
-        </span>
-        {o ? <ChevronDown className="h-5 w-5 shrink-0" style={{ color }} /> : <ChevronRight className="h-5 w-5 shrink-0" style={{ color }} />}
-      </button>
-      {o && children && <div className="mt-1.5 space-y-2 rounded-2xl border border-slate-200 bg-slate-50 p-3 text-[12px] text-slate-700">{children}</div>}
+// 🔒 Dec 19 2026 20:23 (owner OK, customer_page_mockup): every part is always open — one under another, square
+// cards, no tap to open/close; each ON/OFF sits in its own column (Line right side)
+const PlanBar: React.FC<{ icon: React.ReactNode; color: string; title: string; info: string; chip: string; chipOn?: boolean; children?: React.ReactNode; testId?: string; n?: number; defaultOpen?: boolean }> = ({ color, title, info, chip, chipOn, children, testId, n }) => (
+  <section data-testid={testId} className="border border-[#E3E3E8] bg-[#F4F4F6] dark:border-[#2A2A2F] dark:bg-[#1C1C1F]">
+    <div className="flex items-center gap-2.5 border-b border-[#E3E3E8] px-3.5 py-3 dark:border-[#2A2A2F]">
+      {n != null && <span className="w-5 shrink-0 text-[11px] font-semibold text-slate-400">{String(n).padStart(2, '0')}</span>}
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[15px] font-bold text-slate-900 dark:text-slate-100">{title}</span>
+        <span className="block truncate text-[11.5px] text-slate-500 dark:text-slate-400">{info}</span>
+      </span>
+      <span className={`shrink-0 border px-2 py-0.5 text-[10px] font-bold tracking-wide ${chipOn ? '' : 'border-slate-300 text-slate-500 dark:border-white/15 dark:text-slate-400'}`} style={chipOn ? { borderColor: color, color } : undefined}>{chip}</span>
     </div>
-  );
-};
+    {children && <div className="space-y-2 px-3.5 py-3 text-[12.5px] text-slate-700 dark:text-slate-300">{children}</div>}
+  </section>
+);
 
 /** one line inside a plan: label · value (and an optional switch) */
 /** Dec 2 9:53 AM (owner): while a new plan is being picked, the line shows "old → NEW" so the change is clear before GIVE */
 const Line: React.FC<{ k: string; v: React.ReactNode; to?: React.ReactNode; right?: React.ReactNode }> = ({ k, v, to, right }) => (
-  <div className="flex items-center gap-2 border-b border-slate-200 pb-1.5 last:border-0 last:pb-0">
-    <span className="w-28 shrink-0 text-[11px] font-bold tracking-wide text-slate-500">{k}</span>
-    <span className="min-w-0 flex-1 font-semibold text-slate-900">
+  <div className="flex min-h-[40px] items-center gap-3 border-b border-[#E3E3E8] pb-2 last:border-0 last:pb-0 dark:border-[#2A2A2F]">
+    <span className="w-28 shrink-0 text-[12px] text-slate-500 dark:text-slate-400">{k}</span>
+    <span className="min-w-0 flex-1 font-semibold text-slate-900 dark:text-slate-100">
       {to != null ? <><span className="text-slate-400 line-through">{v}</span> <span className="text-slate-400">→</span> <b className="rounded bg-emerald-100 px-1.5 py-0.5 text-emerald-700">{to}</b></> : <span className="truncate">{v}</span>}
     </span>
-    {right}
+    {right && <span className="flex shrink-0 items-center self-stretch border-l border-[#E3E3E8] pl-3 dark:border-[#2A2A2F]">{right}</span>}
   </div>
 );
 
@@ -425,7 +420,7 @@ const CustomerCard: React.FC<{
         <p className="mt-2 rounded-xl bg-amber-100 px-3 py-2 text-[12.5px] font-bold text-amber-800">✓ BUSINESS চালু — নিচে বিজনেসের বার এসে গেছে, তার ROSE-এও বিজনেস বাটন চলে গেছে</p>
       )}
       {open && (
-        <div className={wide ? 'mt-3 grid grid-cols-2 items-start gap-3' : 'mt-3 space-y-2'}>
+        <div className="mt-3 space-y-3" data-testid="customer-report">{/* 🔒 Dec 19 2026: one column, all open */}
           {/* 1 · ROSE APP: which mode they use, ROSE BUSINESS yearly plan, login */}
           <PlanBar n={++n} icon={<Crown className="h-6 w-6" />} color="#db2777" testId="cust-rose-bar" defaultOpen={wide}
             title={`ROSE · ${(c.mode || 'not chosen').toUpperCase()}`}
@@ -687,3 +682,8 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
     </div>
   );
 };
+
+/** 🔒 Dec 19 2026 (owner OK, shops_mockup): the same GIVE A WEBSITE PLAN box, used inside Admin › 2.2 Shops (AdminShopsPage.tsx) */
+export const GiveWebsiteForEmail: React.FC<{ email: string; website: Cust['website'] | null; onDone: () => void }> = ({ email, website, onDone }) => (
+  <GiveWebsite c={{ email, website } as unknown as Cust} onDone={onDone} />
+);

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ChevronLeft, ExternalLink } from 'lucide-react';
 import { SettingsBar } from '../settings/SettingsShell';
 import { supabase } from '../../lib/supabase';
-import { AdminProductLimit } from './AdminProductLimit'; // Dec 19 2026: product limit per shop
+import { AdminShopsPage } from './AdminShopsPage'; // Dec 19 2026: 2.2 Shops cards + shop page (product limit inside)
 
 /**
  * Admin > 07 WEBSITE BUILDER: the full live history of ROSE Store Builder.
@@ -194,35 +194,18 @@ export const AdminWebsiteBuilderDemo: React.FC<{ startPage?: Page | 'live' }> = 
         </button>)}
         <button type="button" onClick={() => void load()} className="ml-auto text-[11px] font-bold text-slate-300">RELOAD</button>
       </div>
-      <div className={card + ' space-y-1'}>
-        <p className="text-[10.5px] font-bold tracking-wider text-teal-300">WHAT YOU SEE HERE</p>
-        {INFO[page].what.map((w) => <p key={w} className="flex gap-2 text-[11.5px] text-slate-300"><span className="text-teal-400">•</span>{w}</p>)}
-      </div>
-      {page !== 'demos' && (
+      {page !== 'stores' && (
+        <div className={card + ' space-y-1'}>
+          <p className="text-[10.5px] font-bold tracking-wider text-teal-300">WHAT YOU SEE HERE</p>
+          {INFO[page].what.map((w) => <p key={w} className="flex gap-2 text-[11.5px] text-slate-300"><span className="text-teal-400">•</span>{w}</p>)}
+        </div>
+      )}
+      {page !== 'demos' && page !== 'stores' && (
         <input className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search Gmail, name, phone, TrxID…" />
       )}
 
-      {page === 'stores' && (
-        <div className="space-y-1.5">
-          {!stores.length && empty('No real store yet. When someone opens a store (from /start or Workspace → MY STORE) it shows here.')}
-          {stores.filter((s) => has(s.name, s.slug, s.owner_email, s.phone, s.whatsapp)).map((s) => (
-            <div key={s.id} className={rowCls + ' space-y-1'}>
-              <div className="flex items-center gap-2">
-                <b className="min-w-0 flex-1 truncate text-[13px] text-white">{s.name}</b>
-                <span className={`text-[10.5px] font-bold ${s.suspended ? 'text-rose-300' : s.published ? 'text-emerald-300' : 'text-amber-300'}`}>{s.suspended ? 'CLOSED' : s.published ? 'LIVE' : 'DRAFT'}</span>
-              </div>
-              <p className="select-all truncate text-[11px] text-slate-300">{s.owner_email || '—'}</p>
-              <p className="text-[11px] text-slate-400">
-                {(s.plan || 'no plan').toUpperCase()}{s.ends_at ? ` · ${daysLeft(s.ends_at)} days left` : ''} · {s.products ?? 0} products · {s.orders ?? 0} orders
-              </p>
-              <p className="text-[11px] text-slate-400">{[s.whatsapp || s.phone, s.address].filter(Boolean).join(' · ')}</p>
-              <p className="text-[10.5px] text-slate-500">Opened {when(s.created_at)}</p>
-              <AdminProductLimit storeId={s.id} />
-              <div className="grid grid-cols-2 gap-2 pt-1">{ext(storeUrl(s), 'OPEN STORE')}<span className="flex items-center justify-center text-[10.5px] text-slate-400">Plan & switches: 21</span></div>
-            </div>
-          ))}
-        </div>
-      )}
+      {/* 🔒 Dec 19 2026 20:23 (owner OK, shops_mockup): shop cards + one shop all open (AdminShopsPage.tsx) */}
+      {page === 'stores' && <AdminShopsPage stores={stores} loading={loading} onReload={() => void load()} />}
 
       {page === 'orders' && (
         <div className="space-y-1.5">
