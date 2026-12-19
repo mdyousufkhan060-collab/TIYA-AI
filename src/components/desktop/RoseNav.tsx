@@ -10,6 +10,7 @@
  * Same bars and actions as buildMenuTree (PcMenu.tsx) — only the look changed. Own file.
  */
 import React, { useEffect, useState } from 'react';
+import { NavCard, NavRow, PlainIcon, NAV_RED, navPal } from '../nav/SettingsRow';
 import { innerOpen, innerToggle } from '../../lib/menuOpen'; // 🔒 Dec 17 2026: inner bars open by themselves
 import { ChevronDown, ChevronRight, ChevronUp, LayoutDashboard, Monitor, Store } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -115,22 +116,11 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
     const on = cur === n.key;
     const holder = !on && holds(n);
     const sub = values[n.key] ?? n.note ?? SUB[n.key];
+    // 🔒 Dec 19 2026 (owner OK, setmock): ChatGPT-style rows (SettingsRow.tsx) — same numbers, names and taps
     return (
-      <button key={n.key} type="button" onClick={onTap} data-testid={`pcm-${n.key}`} title={niceTitle(n.title)}
-        className={`relative flex min-h-[54px] w-full items-center gap-2.5 rounded-2xl py-1.5 pr-2.5 text-left ${tree ? 'pl-10' : 'pl-2.5'}`}
-        aria-current={on ? 'page' : undefined}
-        style={{ background: on ? `${n.color}2e` : holder ? `${n.color}14` : open ? P.on : P.card, border: `${on ? 2 : 1}px solid ${on ? n.color : holder ? `${n.color}66` : P.line}`, borderLeft: `${on ? 6 : 4}px solid ${n.color}`, boxShadow: on ? `0 0 14px -2px ${n.color}aa` : undefined, color: P.text }}>
-        {tree && <span aria-hidden className="pointer-events-none absolute left-3 w-[3px] rounded-full" style={{ background: tree.c, top: -8, bottom: tree.last ? '50%' : -8 }} />}
-        {tree && <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-[3px] w-5 -translate-y-1/2 rounded-full" style={{ background: tree.c }} />}
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px]" style={{ background: n.color }}>{n.icon}</span>
-        <span className="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold tabular-nums" style={{ background: P.tile, color: P.sub }}>{no}</span>
-        <span className="min-w-0 flex-1">
-          <b className="block truncate text-[14px] font-bold leading-tight">{niceTitle(n.title)}</b>
-          {n.noteNode ? <small className="mt-0.5 block truncate text-[10.5px]" style={{ color: P.sub }}>{n.noteNode}</small> : sub && <small className="mt-0.5 block truncate text-[10.5px]" style={{ color: P.sub }}>{sub}</small>}
-        </span>
-        {/* Dec 18 2026 (owner): no "● Open" chip — the glow shows the open bar and the full name fits */}
-        {hasKids ? (open ? <ChevronUp size={16} style={{ color: P.sub }} /> : <ChevronDown size={16} style={{ color: P.sub }} />) : <ChevronRight size={15} style={{ color: P.sub }} />}
-      </button>
+      <NavRow key={n.key} light={light} icon={<PlainIcon light={light}>{n.icon}</PlainIcon>} no={no} title={niceTitle(n.title)} titleAttr={niceTitle(n.title)}
+        sub={n.noteNode || sub} onClick={onTap} on={on} holder={holder || open} kid={Boolean(tree)} lastKid={tree?.last} testId={`pcm-${n.key}`}
+        right={hasKids ? (open ? <ChevronUp size={16} /> : <ChevronDown size={16} />) : <ChevronRight size={15} />} />
     );
   };
 
@@ -139,7 +129,7 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
     let i = 0;
     const real = items.filter((x) => !x.line);
     return items.map((n) => {
-      if (n.line) return <div key={n.key} className="rounded-2xl px-2 py-1.5" style={{ background: P.card, border: `1px solid ${P.line}` }}>{n.line}</div>;
+      if (n.line) return <div key={n.key} className="border-t px-3 py-2" style={{ borderColor: navPal(light).line }}>{n.line}</div>;
       i += 1;
       const no = prefix ? `${bizUser ? prefix.replace(/^0/, '') : prefix}.${i}` : String(i).padStart(2, '0');
       const holds = Boolean(n.children?.length);
@@ -147,8 +137,8 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
       const tap = () => { if (holds) setPath(depth >= 1 ? innerToggle(path, n.key) : open ? path.slice(0, depth) : [...path.slice(0, depth), n.key]); else { setLast(n.key); n.onPick?.(); } };
       return (
         <React.Fragment key={n.key}>
-          {bar(n, no, open && holds, tap, bizUser && lineC ? { c: lineC, last: n === real[real.length - 1] && !(open && holds) } : undefined)}
-          {open && holds && rows(n.children!, depth + 1, no, bizUser ? n.color : undefined)}
+          {bar(n, no, open && holds, tap, lineC ? { c: lineC, last: n === real[real.length - 1] && !(open && holds) } : undefined)}
+          {open && holds && rows(n.children!, depth + 1, no, NAV_RED)}
         </React.Fragment>
       );
     });
@@ -165,7 +155,7 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
     return (
       <React.Fragment key={n.key}>
         {bar(n, no, open && holds, tap)}
-        {open && holds && rows(n.children!, 1, no, bizUser ? n.color : undefined)}
+        {open && holds && rows(n.children!, 1, no, NAV_RED)}
       </React.Fragment>
     );
   };
@@ -191,7 +181,7 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
     return (
       <div className="space-y-1.5 rounded-2xl" style={{ background: 'transparent', padding: 0 } /* Dec 18 2026 (owner: "এত লেয়ার কেন"): bars sit straight on the one white menu, no second coloured layer */} data-testid="rose-nav">
         {label('MENU', noSun ? undefined : <button type="button" onClick={flip} aria-label="Light or dark" className="rounded-full px-2 py-0.5 text-[13px]" style={{ background: P.tile }}>{light ? '🌙' : '☀️'}</button>)}
-        {groups.map(top)}
+        <NavCard light={light}>{groups.map(top)}</NavCard>
       </div>
     );
   }
@@ -199,13 +189,13 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
   return (
     <div className="space-y-1.5 rounded-2xl" style={{ background: 'transparent', padding: 0 } /* Dec 18 2026 (owner: "এত লেয়ার কেন"): bars sit straight on the one white menu, no second coloured layer */} data-testid="rose-nav">
       {label('ROSE', noSun ? undefined : <button type="button" onClick={flip} aria-label="Light or dark" className="rounded-full px-2 py-0.5 text-[13px]" style={{ background: P.tile }}>{light ? '🌙' : '☀️'}</button>)}
-      {rose.map(top)}
+      <NavCard light={light}>{rose.map(top)}</NavCard>
       {pcList.length > 0 && label('PC')}
-      {pcList.map(top)}
+      {pcList.length > 0 && <NavCard light={light}>{pcList.map(top)}</NavCard>}
       {business && label('BUSINESS')}
-      {business && top(business)}
+      {business && <NavCard light={light}>{top(business)}</NavCard>}
       {folders.length > 0 && label('MORE')}
-      {folders.map(top)}
+      {folders.length > 0 && <NavCard light={light}>{folders.map(top)}</NavCard>}
     </div>
   );
 }
