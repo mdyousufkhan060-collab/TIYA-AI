@@ -264,7 +264,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           <button type="button" onClick={onOpenMore} aria-label="Menu" data-testid="chat-menu" className="flex h-8 w-8 items-center justify-center"><Menu className="h-5 w-5" /></button>
         )}
         <RoseMark size={22} color={C.ink} />
-        <h1 className="min-w-0 truncate text-[14px] font-bold tracking-[0.3em]">{assistantTitle.toUpperCase()}</h1>
+        <h1 className="shrink-0 text-[14px] font-bold tracking-[0.3em]">{assistantTitle.toUpperCase()}</h1>
         {/* LOCKED (owner, Nov 30): REPLY STYLE signs right of the name (ReplyStylePill.tsx) */}
         <ReplyStylePill compact />
         <span className="flex-1" />
