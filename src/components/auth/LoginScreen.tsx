@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, Loader2, Lock, Mail, User } from 'lucide-react';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { mapAuthErrorToBengali } from '../../utils/authErrors';
 import { ForgotPasswordFlow } from './ForgotPasswordFlow';
+import { usePanelLight } from '../../hooks/usePanelLight';
+import { AuthShell, RedButton, authColors, authBoxStyle, RED, lab, box, inp } from './AuthShell';
 import { PasswordRule, PwTick, pwOk, pwProblem } from './PasswordRule';
 
 type AuthTab = 'signin' | 'signup';
@@ -31,6 +33,7 @@ export const LoginScreen: React.FC = () => {
   const [errorBn, setErrorBn] = useState('');
   const [infoBn, setInfoBn] = useState('');
   const [forgot, setForgot] = useState(false);
+  const [light, flipLight] = usePanelLight();
 
   const handleGoogleSignIn = async () => {
     setErrorBn('');
@@ -148,229 +151,92 @@ export const LoginScreen: React.FC = () => {
     setInfoBn('');
   };
 
-  const field =
-    'flex h-11 lg:h-12 w-full items-center gap-3 rounded-[10px] border border-white/15 bg-[#050B16]/80 px-3.5 text-sm text-white transition-colors focus-within:border-cyan-400/70 focus-within:shadow-[0_0_14px_rgba(34,211,238,0.25)]';
-  const inputBase = 'h-full min-w-0 flex-1 bg-transparent text-[13px] tracking-wide text-white placeholder:uppercase placeholder:tracking-wider placeholder:text-slate-400 focus:outline-none';
+  // 🔒 Dec 19 2026 19:26 (owner: "লগইন সিস্টেমটা এটার মতো কর", Claude Design canvas 69c16c02): new look —
+  // sharp corners, rose-red accent, ☰ + logo + ROSE header with one ☀/🌙 switch (usePanelLight, same as the panels),
+  // animated rose orb, Google first, then email + password. All sign-in logic above is unchanged.
+  const c = authColors(light);
+  const boxStyle = authBoxStyle(light);
 
   const googleIcon = (
-    <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-      <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
-      <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
-      <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
-      <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
+    <svg className="h-5 w-5 shrink-0" viewBox="0 0 48 48" aria-hidden="true">
+      <path fill="#FBBC05" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z" />
+      <path fill="#EA4335" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z" />
+      <path fill="#34A853" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z" />
+      <path fill="#4285F4" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z" />
     </svg>
   );
 
-  const submitBtn = (
-    <button
-      type="submit"
-      disabled={loading || googleLoading}
-      data-testid="auth-submit-button"
-      className="flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-gradient-to-r from-cyan-300 via-cyan-400 to-sky-500 text-[13px] font-bold tracking-wider text-[#04121F] shadow-[0_0_22px_rgba(34,211,238,0.45)] transition-transform active:scale-[0.98] disabled:opacity-60 whitespace-nowrap"
-    >
-      {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-      <span>{tab === 'signin' ? 'SIGN IN' : 'CREATE ACCOUNT'}</span>
-    </button>
-  );
-
-  const googleBtn = (label: string) => (
-    <button
-      type="button"
-      onClick={handleGoogleSignIn}
-      disabled={googleLoading || loading}
-      data-testid="google-signin-button"
-      className="flex h-12 w-full items-center justify-center gap-2.5 rounded-[10px] border border-white/20 bg-[#050B16]/80 text-[13px] font-semibold text-white transition-colors hover:border-cyan-400/60 hover:bg-white/[0.04] active:scale-[0.98] disabled:opacity-60 whitespace-nowrap"
-    >
-      {googleLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : googleIcon}
-      <span>{label}</span>
-    </button>
-  );
-
-  const card = (
-    <div className="relative w-full rounded-[22px] border border-cyan-400/60 bg-[#06101D]/90 px-4 pb-4 pt-3 shadow-[0_0_28px_rgba(34,211,238,0.35),inset_0_0_24px_rgba(34,211,238,0.06)] backdrop-blur-xl sm:px-8 lg:px-10 lg:pb-9 lg:pt-10">
-      {/* Logo */}
-      <div className="flex flex-col items-center text-center">
-        <div className="flex h-9 w-9 items-center justify-center rounded-full border-2 [@media(max-height:700px)]:hidden border-cyan-400 bg-cyan-500/10 shadow-[0_0_18px_rgba(34,211,238,0.5)] lg:h-20 lg:w-20">
-          <span className="flex scale-[0.62] items-center gap-[3px] lg:scale-100" aria-hidden="true">
-            {[8, 16, 24, 16, 8].map((h, i) => (
-              <span key={i} className="w-[4px] rounded-full bg-cyan-300 lg:w-[5px]" style={{ height: h }} />
-            ))}
-          </span>
-        </div>
-        <h1 className="mt-1.5 pl-[0.6em] font-display text-lg font-medium tracking-[0.6em] text-white drop-shadow-[0_0_10px_rgba(255,255,255,0.35)] lg:mt-3 lg:text-5xl">
-          ROSE
-        </h1>
-        <p className="mt-0.5 text-[10.5px] text-slate-300 lg:mt-2 lg:text-sm [@media(max-height:640px)]:hidden">Sign in to continue to your voice assistant</p>
-      </div>
-
-      {/* Tabs */}
-      <div role="tablist" aria-label="Authentication mode" className="mt-2 grid grid-cols-2 border-b border-white/10 lg:mt-5">
-        {(['signin', 'signup'] as AuthTab[]).map((t) => (
-          <button
-            key={t}
-            type="button"
-            role="tab"
-            aria-selected={tab === t}
-            onClick={() => switchTab(t)}
-            className={`relative h-10 text-[12.5px] font-bold lg:h-11 lg:text-[13px] tracking-wider transition-colors ${
-              tab === t ? 'text-cyan-300' : 'text-slate-300 hover:text-white'
-            }`}
-          >
-            {t === 'signin' ? 'SIGN IN' : 'CREATE ACCOUNT'}
-            {tab === t && <span className="absolute inset-x-3 -bottom-px h-[2px] rounded-full bg-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.9)]" />}
-          </button>
-        ))}
-      </div>
-
-      <form onSubmit={handleEmailSubmit} className="rose-auth mt-3 space-y-2 lg:mt-5 lg:space-y-3" noValidate>
-        {tab === 'signup' && <PasswordRule pw={password} />}
-
-        {tab === 'signup' && (
-          <label className={field}>
-            <User className="h-5 w-5 shrink-0 text-slate-300" />
-            <input
-              id="login-name-input"
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Name"
-              autoComplete="name"
-              className={inputBase}
-            />
-          </label>
-        )}
-
-        <label className={field}>
-          <Mail className="h-5 w-5 shrink-0 text-slate-300" />
-          <input
-            id="login-email-input"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Email"
-            autoComplete="email"
-            inputMode="email"
-            autoCapitalize="none"
-            className={inputBase}
-          />
-        </label>
-
-        <label className={field}>
-          <Lock className="h-5 w-5 shrink-0 text-slate-300" />
-          <input
-            id="login-password-input"
-            type={showPassword ? 'text' : 'password'}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Password"
-            autoComplete={tab === 'signin' ? 'current-password' : 'new-password'}
-            className={inputBase}
-          />
-          {tab === 'signup' && <PwTick pw={password} />}
-          <button
-            type="button"
-            onClick={() => setShowPassword((v) => !v)}
-            aria-label={showPassword ? 'Hide password' : 'Show password'}
-            className="flex h-9 w-9 items-center justify-center text-slate-300 hover:text-white"
-          >
-            {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-          </button>
-        </label>
-
-        {tab === 'signup' && (
-          <label className={field}>
-            <Lock className="h-5 w-5 shrink-0 text-slate-300" />
-            <input
-              id="login-confirm-password-input"
-              type={showConfirmPassword ? 'text' : 'password'}
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Confirm password"
-              autoComplete="new-password"
-              className={inputBase}
-            />
-            <button
-              type="button"
-              onClick={() => setShowConfirmPassword((v) => !v)}
-              aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
-              className="flex h-9 w-9 items-center justify-center text-slate-300 hover:text-white"
-            >
-              {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-            </button>
-          </label>
-        )}
-
-        {tab === 'signin' && (
-          <div className="flex justify-end">
-            <button type="button" onClick={() => setForgot(true)} className="text-[13px] font-medium text-cyan-300 hover:text-cyan-200">
-              Forgot password?
-            </button>
-          </div>
-        )}
-
-        {errorBn && (
-          <p role="alert" data-testid="auth-error-message" className="rounded-[8px] border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-[11.5px] leading-snug text-rose-300">
-            {errorBn}
-          </p>
-        )}
-        {infoBn && (
-          <p role="status" data-testid="auth-info-message" className="rounded-[8px] border border-cyan-500/30 bg-cyan-500/10 px-3 py-1.5 text-[11.5px] leading-snug text-cyan-200">
-            {infoBn}
-          </p>
-        )}
-
-        {/* Mobile: SIGN IN and Google side by side so nothing falls off the screen */}
-        <div className="grid grid-cols-2 gap-2.5 pt-1 lg:hidden">
-          {submitBtn}
-          {googleBtn('Google')}
-        </div>
-
-        {/* PC: stacked with "or", same as the design */}
-        <div className="hidden space-y-3 pt-1 lg:block">
-          {submitBtn}
-          <div className="flex items-center gap-3 text-xs text-slate-400">
-            <span className="h-px flex-1 bg-white/10" />
-            or
-            <span className="h-px flex-1 bg-white/10" />
-          </div>
-          {googleBtn('Continue with Google')}
-        </div>
-      </form>
+  const pwBox = (id: string, val: string, set: (v: string) => void, show: boolean, flip: () => void, ac: string, tick?: boolean) => (
+    <div className={box} style={boxStyle}>
+      <input id={id} type={show ? 'text' : 'password'} value={val} onChange={(e) => set(e.target.value)} autoComplete={ac} className={inp} style={{ color: c.text }} />
+      {tick && <PwTick pw={val} />}
+      <button type="button" onClick={flip} aria-label={show ? 'Hide password' : 'Show password'} className="flex h-11 w-11 shrink-0 items-center justify-center" style={{ color: c.mute }}>
+        {show ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+      </button>
     </div>
+  );
+
+  const form = (
+    <form onSubmit={handleEmailSubmit} className="flex flex-col gap-3.5" noValidate>
+      <div className="rl-up mb-1" style={{ animationDelay: '.35s' }}>
+        <h1 className="m-0 font-[Sora,sans-serif] text-[26px] font-extrabold lg:text-[28px]" style={{ color: c.text }}>{tab === 'signin' ? 'Welcome back' : 'Create account'}</h1>
+        <p className="mt-1 text-[15px]" style={{ color: c.mute }}>{tab === 'signin' ? 'Sign in to talk with ROSE' : 'Start talking with ROSE in a minute'}</p>
+      </div>
+      <button type="button" onClick={handleGoogleSignIn} disabled={googleLoading || loading} data-testid="google-signin-button"
+        className="rl-up flex h-[52px] items-center justify-center gap-2.5 border-[1.5px] text-[15px] font-semibold disabled:opacity-60"
+        style={{ borderColor: c.line, background: light ? '#FFFFFF' : c.bg, color: c.text, animationDelay: '.45s' }}>
+        {googleLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : googleIcon}
+        Continue with Google
+      </button>
+      <div className="rl-up flex items-center gap-3 text-[13px] font-medium" style={{ color: c.mute, animationDelay: '.53s' }}>
+        <span className="h-px flex-1" style={{ background: c.line }} />or<span className="h-px flex-1" style={{ background: c.line }} />
+      </div>
+      {tab === 'signup' && (
+        <div className="rl-up" style={{ animationDelay: '.57s' }}>
+          <label htmlFor="login-name-input" className={lab} style={{ color: c.mute }}>Name</label>
+          <div className={box} style={boxStyle}><input id="login-name-input" type="text" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Your name" className={inp} style={{ color: c.text }} /></div>
+        </div>
+      )}
+      <div className="rl-up" style={{ animationDelay: '.61s' }}>
+        <label htmlFor="login-email-input" className={lab} style={{ color: c.mute }}>Email</label>
+        <div className={box} style={boxStyle}>
+          <input id="login-email-input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" inputMode="email" autoCapitalize="none" className={inp} style={{ color: c.text }} />
+        </div>
+      </div>
+      <div className="rl-up" style={{ animationDelay: '.69s' }}>
+        <label htmlFor="login-password-input" className={lab} style={{ color: c.mute }}>Password</label>
+        {pwBox('login-password-input', password, setPassword, showPassword, () => setShowPassword((v) => !v), tab === 'signin' ? 'current-password' : 'new-password', tab === 'signup')}
+      </div>
+      {tab === 'signup' && <PasswordRule pw={password} />}
+      {tab === 'signup' && (
+        <div>
+          <label htmlFor="login-confirm-password-input" className={lab} style={{ color: c.mute }}>Confirm password</label>
+          {pwBox('login-confirm-password-input', confirmPassword, setConfirmPassword, showConfirmPassword, () => setShowConfirmPassword((v) => !v), 'new-password')}
+        </div>
+      )}
+      {tab === 'signin' && (
+        <div className="rl-up flex justify-end text-[14px]" style={{ animationDelay: '.77s' }}>
+          <button type="button" onClick={() => setForgot(true)} className="font-semibold" style={{ color: RED }}>Forgot password?</button>
+        </div>
+      )}
+      {errorBn && <p role="alert" data-testid="auth-error-message" className="border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-[13px] leading-snug text-rose-500">{errorBn}</p>}
+      {infoBn && <p role="status" data-testid="auth-info-message" className="border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-[13px] leading-snug text-emerald-500">{infoBn}</p>}
+      <RedButton type="submit" disabled={loading || googleLoading} data-testid="auth-submit-button" className="rl-up" style={{ animationDelay: '.85s' }}>
+        {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+        {tab === 'signin' ? 'Log in' : 'Create account'}
+      </RedButton>
+      <p className="rl-up m-0 text-center text-[14px]" style={{ color: c.mute, animationDelay: '.93s' }}>
+        {tab === 'signin' ? 'New to ROSE? ' : 'Already have an account? '}
+        <button type="button" onClick={() => switchTab(tab === 'signin' ? 'signup' : 'signin')} className="font-semibold" style={{ color: RED }}>
+          {tab === 'signin' ? 'Create account' : 'Log in'}
+        </button>
+      </p>
+    </form>
   );
 
   return (
-    <div className="fixed inset-0 z-[60] overflow-hidden overscroll-none bg-[#030814] text-white lg:overflow-y-auto">
-      {/* ---------- PC: picture left, card right ---------- */}
-      <div className="hidden min-h-full lg:grid lg:grid-cols-2">
-        <div className="relative min-h-screen overflow-hidden">
-          <img src="/tiya-home.jpg?v=4" alt="ROSE" className="absolute inset-0 h-full w-full object-cover object-[center_32%]" />
-          <div className="absolute inset-y-0 right-0 w-40 bg-gradient-to-r from-transparent to-[#030814]" />
-        </div>
-        <div className="relative flex min-h-screen items-center justify-center px-10 py-10">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(34,211,238,0.10),transparent_65%)]" />
-          <div className="relative w-full max-w-[560px]">{card}</div>
-        </div>
-      </div>
-
-      {/* ---------- Mobile / tablet: picture on top, card overlapping below ---------- */}
-      {/* fixed one-screen layout: nothing scrolls, the card always sits at the bottom */}
-      <div className="relative flex h-[100dvh] flex-col overflow-hidden lg:hidden">
-        <div className="absolute inset-x-0 top-0 h-[66%] overflow-hidden">
-          <img
-            src="/auth/login-mobile.jpg?v=4"
-            alt="ROSE"
-            className="h-full w-full origin-[82%_72%] scale-[1.22] object-cover object-[center_18%]"
-          />
-          <div className="absolute inset-x-0 bottom-0 h-[30%] bg-gradient-to-b from-transparent via-[#030814]/70 to-[#030814]" />
-        </div>
-        <img
-          src="/auth/rose-neon-logo.png?v=1"
-          alt="ROSE · Your AI Assistant"
-          className="pointer-events-none absolute right-3 top-[max(12px,env(safe-area-inset-top))] z-10 w-[33vw] max-w-[150px] drop-shadow-[0_0_14px_rgba(34,211,238,0.45)]"
-        />
-        <div className="relative mx-auto mt-auto w-full max-w-[460px] px-3 pb-[max(12px,env(safe-area-inset-bottom))]">{card}</div>
-      </div>
-    </div>
+    <AuthShell light={light} flipLight={flipLight}>
+      {form}
+    </AuthShell>
   );
 };
