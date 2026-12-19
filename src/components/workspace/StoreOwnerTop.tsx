@@ -52,7 +52,9 @@ export const StoreOwnerTop: React.FC<{ store: ShopLite; demo: boolean; url: stri
               green ring as the top bar) with OPEN ROSE in ROSE pink. Not signed in → Gmail sign-in; first time → PERSONAL /
               STUDENT / BUSINESS, then age, then ROSE (lib/openRose.ts). The same in every admin and in the demos. */}
           <button type="button" onClick={openRose} data-testid="store-open-rose" className="flex shrink-0 flex-col items-center gap-1 rounded-2xl border border-pink-400/40 bg-[#11151E] px-2.5 pb-1.5 pt-2 active:scale-95">
-            <img src="/agents/rose.png?v=4" alt="ROSE" className="h-10 w-10 rounded-full border-2 border-emerald-400/70 object-cover" />
+            {/* 🔒 Dec 19 2026 (owner OK, one_logo_mockup: "একটা লোগো সব জায়গায়"): MY ROSE BD's logo (black rose on white),
+                the same icon as 00 INSTALL ADMIN APP, instead of ROSE's face */}
+            <img src="/icons/shop-admin-192.png?v=1" alt="ROSE" className="h-10 w-10 rounded-xl bg-white object-contain p-0.5 shadow" />
             <span className="text-[9.5px] font-extrabold tracking-[0.12em] text-pink-500">OPEN ROSE</span>
           </button>
         </div>
