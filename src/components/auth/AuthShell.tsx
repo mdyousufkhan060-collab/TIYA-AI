@@ -28,12 +28,44 @@ export const RedButton: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement>> 
   </button>
 );
 
-export const AuthShell: React.FC<{ light: boolean; flipLight: () => void; children: React.ReactNode }> = ({ light, flipLight, children }) => {
+export type AuthHero = { icon: 'logo' | 'lock' | 'mail'; title: string; sub: string };
+const ICON: Record<'lock' | 'mail', React.ReactNode> = {
+  lock: <><rect x="4.5" y="10.5" width="15" height="10" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /><path d="M12 14.5v2.5" /></>,
+  mail: <><rect x="3" y="5.5" width="18" height="13" /><path d="M3.5 6l8.5 7 8.5-7" /></>,
+};
+
+/** 1 Email · 2 OTP · 3 Reset steps of Forgot password (owner's design). */
+export const Stepper: React.FC<{ at: 1 | 2 | 3; light: boolean }> = ({ at, light }) => {
+  const c = authColors(light);
+  return (
+    <div className="rl-up flex items-center gap-2" style={{ animationDelay: '.35s' }}>
+      {(['Email', 'OTP', 'Reset'] as const).map((t, i) => {
+        const n = i + 1, done = n < at, on = n === at;
+        return (
+          <div key={t} className={`flex items-center gap-2 ${n < 3 ? 'flex-1' : ''}`}>
+            <span className="flex h-[26px] w-[26px] shrink-0 items-center justify-center font-[Sora,sans-serif] text-[12px] font-bold"
+              style={done || on ? { background: RED, color: '#fff' } : { border: `1.5px solid ${c.line}`, color: c.mute }}>
+              {done ? <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" /></svg> : n}
+            </span>
+            <span className="text-[13px] font-semibold" style={{ color: done || on ? c.text : c.mute }}>{t}</span>
+            {n < 3 && (
+              <span className="relative h-[2px] flex-1 overflow-hidden" style={{ background: done ? RED : c.line }}>
+                {on && <span className="rl-grow absolute inset-0 origin-left" style={{ background: RED, transform: 'scaleX(.5)' }} />}
+              </span>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+export const AuthShell: React.FC<{ light: boolean; flipLight: () => void; hero?: AuthHero; children: React.ReactNode }> = ({ light, flipLight, hero, children }) => {
   const [menu, setMenu] = useState(false);
   const c = authColors(light);
   const logo = '/icons/shop-admin-192.png?v=1';
   const orb = (big: boolean) => {
-    const S = big ? 330 : 190, inner = big ? 112 : 64, img = big ? 80 : 46;
+    const S = hero ? (big ? 300 : 170) : big ? 330 : 190, inner = Math.round(S * (hero ? 0.34 : 0.34)), img = Math.round(inner * 0.69);
     return (
       <div className="relative shrink-0" style={{ width: S, height: S }} aria-hidden="true">
         <div className="rl-pulse absolute rounded-full" style={{ inset: S * 0.118, background: `radial-gradient(circle,rgba(244,63,94,${light ? 0.55 : 0.75}) 0%,rgba(244,63,94,0) 68%)` }} />
@@ -46,7 +78,13 @@ export const AuthShell: React.FC<{ light: boolean; flipLight: () => void; childr
           <span className="absolute h-[5px] w-[5px] rounded-full bg-[#FB7185]" style={{ right: -2, top: '30%' }} />
         </div>
         <div className="rl-bloom absolute flex items-center justify-center rounded-full bg-white shadow-[0_12px_36px_rgba(225,29,72,0.28)]" style={{ left: `calc(50% - ${inner / 2}px)`, top: `calc(50% - ${inner / 2}px)`, width: inner, height: inner }}>
-          <img src={logo} alt="" style={{ width: img, height: img }} />
+          <div className={hero ? 'rl-bob' : ''}>
+            {!hero || hero.icon === 'logo' ? (
+              <img src={logo} alt="" style={{ width: img, height: img }} />
+            ) : (
+              <svg width={Math.round(inner * 0.63)} height={Math.round(inner * 0.63)} viewBox="0 0 24 24" fill="none" stroke={RED} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICON[hero.icon]}</svg>
+            )}
+          </div>
         </div>
       </div>
     );
@@ -69,13 +107,14 @@ export const AuthShell: React.FC<{ light: boolean; flipLight: () => void; childr
       <style>{`
 .rl-spin{animation:rlspin 18s linear infinite}.rl-spinr{animation:rlspinr 9s linear infinite}.rl-pulse{animation:rlpulse 3.2s ease-in-out infinite}
 .rl-up{animation:rlup .9s cubic-bezier(.2,.8,.2,1) both}.rl-bloom{animation:rlbloom 1.2s cubic-bezier(.2,.9,.25,1.25) both}
-.rl-wave{animation:rlwave 1s ease-in-out infinite}.rl-shine{animation:rlshine 3s ease-in-out infinite}
+.rl-wave{animation:rlwave 1s ease-in-out infinite}.rl-bob{animation:rlbob 2.6s ease-in-out infinite}.rl-grow{animation:rlgrow 1.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rlbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}@keyframes rlgrow{from{transform:scaleX(0)}}.rl-shine{animation:rlshine 3s ease-in-out infinite}
 @keyframes rlspin{to{transform:rotate(360deg)}}@keyframes rlspinr{to{transform:rotate(-360deg)}}
 @keyframes rlpulse{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.14);opacity:1}}
 @keyframes rlup{from{opacity:0;transform:translateY(22px)}}@keyframes rlbloom{from{opacity:0;transform:scale(.5) rotate(-25deg)}}
 @keyframes rlwave{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
 @keyframes rlshine{0%{transform:translateX(-160%) skewX(-20deg)}60%,100%{transform:translateX(420%) skewX(-20deg)}}
-@media (prefers-reduced-motion: reduce){.rl-spin,.rl-spinr,.rl-pulse,.rl-up,.rl-bloom,.rl-wave,.rl-shine{animation:none!important}}
+@media (prefers-reduced-motion: reduce){.rl-spin,.rl-spinr,.rl-pulse,.rl-up,.rl-bloom,.rl-wave,.rl-shine,.rl-bob,.rl-grow{animation:none!important}}
 `}</style>
       <div className="mx-auto flex min-h-full w-full max-w-[1280px] flex-col px-[22px] pb-[max(18px,env(safe-area-inset-bottom))] pt-[max(12px,env(safe-area-inset-top))] lg:px-14 lg:pb-6 lg:pt-4">
         {/* Header: ☰ · logo · ROSE ……… ☀/🌙 */}
@@ -106,7 +145,14 @@ export const AuthShell: React.FC<{ light: boolean; flipLight: () => void; childr
 
         {/* One layout: PC = rose orb + ROSE left, card right · phone = small orb on top, form below (form is drawn once) */}
         <div className="flex flex-1 flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-center lg:gap-12">
-          <div className="hidden flex-col items-center gap-5 lg:flex">
+          {hero ? (
+            <div className="hidden flex-col items-center gap-[22px] lg:flex">
+              {orb(true)}
+              <div className="rl-up text-center font-[Sora,sans-serif] text-[44px] font-extrabold" style={{ animationDelay: '.4s' }}>{hero.title}</div>
+              <p className="rl-up m-0 max-w-[420px] text-center text-[17px] leading-[1.55]" style={{ color: c.mute, animationDelay: '.55s' }}>{hero.sub}</p>
+            </div>
+          ) : (
+            <div className="hidden flex-col items-center gap-5 lg:flex">
             {orb(true)}
             <div className="mt-1 font-[Sora,sans-serif] text-[64px] font-extrabold tracking-[14px]">
               {'ROSE'.split('').map((ch, i) => <span key={i} className="rl-up inline-block" style={{ animationDelay: `${0.3 + i * 0.1}s` }}>{ch}</span>)}
@@ -114,7 +160,8 @@ export const AuthShell: React.FC<{ light: boolean; flipLight: () => void; childr
             <p className="rl-up m-0 max-w-[420px] text-center text-[17px] leading-[1.55]" style={{ color: c.mute, animationDelay: '.8s' }}>Your Bangla AI assistant. Talk, chat and run your business in one place.</p>
             {hi}
           </div>
-          <div className="mt-1 flex flex-col items-center gap-2 lg:hidden">{orb(false)}{hi}</div>
+          )}
+          <div className="mt-1 flex flex-col items-center gap-2 lg:hidden">{orb(false)}{!hero && hi}</div>
           <div
             className="rl-up lg:w-[440px] lg:justify-self-center lg:border lg:border-[var(--cl)] lg:bg-[var(--cb)] lg:p-9 lg:shadow-[0_30px_80px_rgba(0,0,0,0.35)]"
             style={{ ['--cl' as string]: c.line, ['--cb' as string]: c.card, animationDelay: '.25s' } as React.CSSProperties}

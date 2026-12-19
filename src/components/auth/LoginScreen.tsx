@@ -33,6 +33,8 @@ export const LoginScreen: React.FC = () => {
   const [errorBn, setErrorBn] = useState('');
   const [infoBn, setInfoBn] = useState('');
   const [forgot, setForgot] = useState(false);
+  const [phone, setPhone] = useState('');
+  const [agree, setAgree] = useState(false);
   const [light, flipLight] = usePanelLight();
 
   const handleGoogleSignIn = async () => {
@@ -96,6 +98,15 @@ export const LoginScreen: React.FC = () => {
         setErrorBn('অনুগ্রহ করে সবগুলো ঘর পূরণ করুন।');
         return;
       }
+      // Dec 19 2026 (owner's Create account design): phone number +880 and Terms tick
+      if (!/^1[3-9]\d{8}$/.test(phone.replace(/\D/g, '').replace(/^(880|0)/, ''))) {
+        setErrorBn('সঠিক মোবাইল নাম্বার লিখুন (যেমন 1712345678)।');
+        return;
+      }
+      if (!agree) {
+        setErrorBn('Terms আর Privacy Policy-তে টিক দিন।');
+        return;
+      }
       if (password !== confirmPassword) {
         setErrorBn('Passwords do not match (দুটো পাসওয়ার্ড মিলছে না)');
         return;
@@ -126,7 +137,7 @@ export const LoginScreen: React.FC = () => {
           password,
           options: {
             emailRedirectTo: window.location.origin,
-            data: { full_name: trimmedName },
+            data: { full_name: trimmedName, phone: '+880' + phone.replace(/\D/g, '').replace(/^(880|0)/, '') },
           },
         });
         if (error) {
@@ -178,22 +189,22 @@ export const LoginScreen: React.FC = () => {
 
   const form = (
     <form onSubmit={handleEmailSubmit} className="flex flex-col gap-3.5" noValidate>
-      <div className="rl-up mb-1" style={{ animationDelay: '.35s' }}>
+      <div className="rl-up mb-1 text-center lg:text-left" style={{ animationDelay: '.35s' }}>
         <h1 className="m-0 font-[Sora,sans-serif] text-[26px] font-extrabold lg:text-[28px]" style={{ color: c.text }}>{tab === 'signin' ? 'Welcome back' : 'Create account'}</h1>
-        <p className="mt-1 text-[15px]" style={{ color: c.mute }}>{tab === 'signin' ? 'Sign in to talk with ROSE' : 'Start talking with ROSE in a minute'}</p>
+        <p className="mt-1 text-[15px]" style={{ color: c.mute }}>{tab === 'signin' ? 'Sign in to talk with ROSE' : 'Start talking with ROSE today'}</p>
       </div>
       <button type="button" onClick={handleGoogleSignIn} disabled={googleLoading || loading} data-testid="google-signin-button"
         className="rl-up flex h-[52px] items-center justify-center gap-2.5 border-[1.5px] text-[15px] font-semibold disabled:opacity-60"
         style={{ borderColor: c.line, background: light ? '#FFFFFF' : c.bg, color: c.text, animationDelay: '.45s' }}>
         {googleLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : googleIcon}
-        Continue with Google
+        {tab === 'signin' ? 'Continue with Google' : 'Sign up with Google'}
       </button>
       <div className="rl-up flex items-center gap-3 text-[13px] font-medium" style={{ color: c.mute, animationDelay: '.53s' }}>
         <span className="h-px flex-1" style={{ background: c.line }} />or<span className="h-px flex-1" style={{ background: c.line }} />
       </div>
       {tab === 'signup' && (
         <div className="rl-up" style={{ animationDelay: '.57s' }}>
-          <label htmlFor="login-name-input" className={lab} style={{ color: c.mute }}>Name</label>
+          <label htmlFor="login-name-input" className={lab} style={{ color: c.mute }}>Full name</label>
           <div className={box} style={boxStyle}><input id="login-name-input" type="text" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Your name" className={inp} style={{ color: c.text }} /></div>
         </div>
       )}
@@ -203,6 +214,18 @@ export const LoginScreen: React.FC = () => {
           <input id="login-email-input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" inputMode="email" autoCapitalize="none" className={inp} style={{ color: c.text }} />
         </div>
       </div>
+      {tab === 'signup' && (
+        <div className="rl-up" style={{ animationDelay: '.65s' }}>
+          <label htmlFor="login-phone-input" className={lab} style={{ color: c.mute }}>Phone number</label>
+          <div className="flex">
+            <span className="flex h-[50px] items-center border-[1.5px] border-r-0 px-3.5 text-[15px] font-semibold" style={boxStyle}>+880</span>
+            <div className={box} style={boxStyle}>
+              <input id="login-phone-input" type="tel" inputMode="numeric" autoComplete="tel-national" value={phone} maxLength={14}
+                onChange={(e) => setPhone(e.target.value.replace(/[^\d]/g, ''))} placeholder="1XXXXXXXXX" className={inp} style={{ color: c.text }} />
+            </div>
+          </div>
+        </div>
+      )}
       <div className="rl-up" style={{ animationDelay: '.69s' }}>
         <label htmlFor="login-password-input" className={lab} style={{ color: c.mute }}>Password</label>
         {pwBox('login-password-input', password, setPassword, showPassword, () => setShowPassword((v) => !v), tab === 'signin' ? 'current-password' : 'new-password', tab === 'signup')}
@@ -212,7 +235,18 @@ export const LoginScreen: React.FC = () => {
         <div>
           <label htmlFor="login-confirm-password-input" className={lab} style={{ color: c.mute }}>Confirm password</label>
           {pwBox('login-confirm-password-input', confirmPassword, setConfirmPassword, showConfirmPassword, () => setShowConfirmPassword((v) => !v), 'new-password')}
+          {confirmPassword && (
+            <div className={`mt-1.5 flex items-center gap-1.5 text-[12px] font-semibold ${confirmPassword === password ? 'text-emerald-500' : 'text-rose-500'}`}>
+              {confirmPassword === password ? '✓ Passwords match' : '✕ Passwords do not match'}
+            </div>
+          )}
         </div>
+      )}
+      {tab === 'signup' && (
+        <label className="flex cursor-pointer items-center gap-2.5 text-[13px]" style={{ color: c.mute }}>
+          <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="h-5 w-5 shrink-0 cursor-pointer accent-[#E11D48]" />
+          <span>I agree to the <a href="/terms.html" target="_blank" rel="noreferrer" className="font-semibold" style={{ color: RED }}>Terms</a> and <a href="/privacy.html" target="_blank" rel="noreferrer" className="font-semibold" style={{ color: RED }}>Privacy Policy</a></span>
+        </label>
       )}
       {tab === 'signin' && (
         <div className="rl-up flex justify-end text-[14px]" style={{ animationDelay: '.77s' }}>
@@ -235,7 +269,7 @@ export const LoginScreen: React.FC = () => {
   );
 
   return (
-    <AuthShell light={light} flipLight={flipLight}>
+    <AuthShell light={light} flipLight={flipLight} hero={tab === 'signup' ? { icon: 'logo', title: 'Meet ROSE', sub: 'Your Bangla AI assistant for voice, chat and business. Free to start.' } : undefined}>
       {form}
     </AuthShell>
   );

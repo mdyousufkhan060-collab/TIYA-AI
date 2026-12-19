@@ -1,11 +1,38 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Check, Eye, EyeOff, Loader2, RefreshCw, Send, Timer } from 'lucide-react';
+import { ArrowLeft, Check, Eye, EyeOff, Loader2, RefreshCw, Send } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { PasswordRule, PwTick, pwOk, pwProblem } from './PasswordRule';
-import { AuthShell, RedButton, authColors, authBoxStyle, RED, lab, box, inp } from './AuthShell';
+import { AuthShell, RedButton, Stepper, authColors, authBoxStyle, RED, lab, box, inp } from './AuthShell';
+import type { AuthHero } from './AuthShell';
 import { usePanelLight } from '../../hooks/usePanelLight';
 
 export type ForgotStep = 'email' | 'otp' | 'newpass';
+/** Supabase Auth › Email OTP length (owner's design: 8 digits). */
+const OTP_LEN = 8;
+
+/** 8 square boxes; typing moves to the next box, paste fills all, Backspace goes back. */
+const OtpBoxes: React.FC<{ value: string; onChange: (v: string) => void; onDone: (v: string) => void; light: boolean }> = ({ value, onChange, onDone, light }) => {
+  const refs = useRef<Array<HTMLInputElement | null>>([]);
+  const c = authColors(light);
+  const set = (v: string) => {
+    const d = v.replace(/\D/g, '').slice(0, OTP_LEN);
+    onChange(d);
+    refs.current[Math.min(d.length, OTP_LEN - 1)]?.focus();
+    if (d.length === OTP_LEN) window.setTimeout(() => onDone(d), 50);
+  };
+  return (
+    <div className="flex justify-between gap-1.5" onPaste={(e) => { e.preventDefault(); set(e.clipboardData.getData('text')); }}>
+      {Array.from({ length: OTP_LEN }, (_, i) => (
+        <input key={i} ref={(el) => { refs.current[i] = el; }} aria-label={`Digit ${i + 1}`} inputMode="numeric" autoComplete={i === 0 ? 'one-time-code' : 'off'}
+          maxLength={OTP_LEN} value={value[i] || ''}
+          onChange={(e) => { const t = e.target.value.replace(/\D/g, ''); if (t.length > 1) return set(value.slice(0, i) + t); set(value.slice(0, i) + t + value.slice(i + 1)); }}
+          onKeyDown={(e) => { if (e.key === 'Backspace' && !value[i] && i > 0) { e.preventDefault(); set(value.slice(0, i - 1)); } if (e.key === 'Enter') onDone(value); }}
+          className="h-[50px] w-full min-w-0 max-w-[44px] border-[1.5px] p-0 text-center font-[Sora,sans-serif] text-[20px] font-bold focus:outline-none focus:shadow-[0_0_0_4px_rgba(225,29,72,0.16)]"
+          style={{ borderColor: i < value.length || i === value.length ? RED : c.line, background: light ? c.surf : c.bg, color: c.text }} />
+      ))}
+    </div>
+  );
+};
 
 export const PW_RESET_FLAG = 'rose_pw_reset';
 const PW_RESET_EVENT = 'rose-pw-reset';
@@ -90,11 +117,11 @@ export const ForgotPasswordFlow: React.FC<{
     setInfo('কোড পাঠানো হয়েছে। ইমেইল (Spam ফোল্ডারও) দেখুন।');
   };
 
-  const verify = async () => {
+  const verify = async (typed?: string) => {
     setErr('');
     setInfo('');
-    const token = code.replace(/\D/g, '');
-    if (token.length < 6) return setErr('ইমেইলে পাওয়া ৬ সংখ্যার কোড লিখুন।');
+    const token = (typed ?? code).replace(/\D/g, '');
+    if (token.length < OTP_LEN) return setErr('ইমেইলে পাওয়া ৮ সংখ্যার কোড লিখুন।');
     setBusy(true);
     // keep this screen open after the code signs the user in
     setPwResetFlag(true);
@@ -130,19 +157,26 @@ export const ForgotPasswordFlow: React.FC<{
   // 🔒 Dec 19 2026 19:26 (owner): same look as the new Log in page (AuthShell.tsx); the reset steps above are unchanged.
   const c = authColors(light);
   const bx = authBoxStyle(light);
+  // owner's design (canvas 69c16c02: ForgotPC/Light/Dark, OtpPC/Light/Dark): 1 Email · 2 OTP · 3 Reset, 8-digit code
   const TITLE: Record<ForgotStep, [string, string]> = {
-    email: ['Forgot password?', "Write your email. We'll send you a 6-digit code."],
-    otp: ['Check your email', ''],
-    newpass: ['Set a new password', 'Your account is safe. Now choose a new password.'],
+    email: ['Forgot password?', 'Enter the email you signed up with'],
+    otp: ['Check your email', `We sent you an ${OTP_LEN}-digit OTP`],
+    newpass: ['Set a new password', 'Make it strong and easy for you to remember'],
+  };
+  const HERO: Record<ForgotStep, AuthHero> = {
+    email: { icon: 'lock', title: 'Locked out?', sub: "No worries. An OTP to your email and you're back with ROSE." },
+    otp: { icon: 'mail', title: 'Almost there', sub: 'Type the code from your email to set a new password.' },
+    newpass: { icon: 'lock', title: 'Last step', sub: 'Pick a new password and you are back with ROSE.' },
   };
   const card = (
     <div className="flex flex-col gap-3.5">
-      <div className="rl-up mb-1" style={{ animationDelay: '.2s' }}>
+      <div className="rl-up mb-1 text-center lg:text-left" style={{ animationDelay: '.2s' }}>
         <h1 className="m-0 font-[Sora,sans-serif] text-[26px] font-extrabold lg:text-[28px]" style={{ color: c.text }}>{TITLE[step][0]}</h1>
         <p className="mt-1 text-[15px]" style={{ color: c.mute }}>
-          {step === 'otp' ? <>We sent a 6-digit code to <b style={{ color: c.text }}>{email}</b></> : TITLE[step][1]}
+          {TITLE[step][1]}
         </p>
       </div>
+      <Stepper at={step === 'email' ? 1 : step === 'otp' ? 2 : 3} light={light} />
 
       {step === 'email' && (
         <>
@@ -154,32 +188,29 @@ export const ForgotPasswordFlow: React.FC<{
                 placeholder="you@example.com" className={inp} style={{ color: c.text }} />
             </div>
           </div>
+          <p className="m-0 text-[13px] leading-normal" style={{ color: c.mute }}>We&apos;ll send an {OTP_LEN}-digit OTP to this email.</p>
           <RedButton type="button" disabled={busy} onClick={() => void sendCode()}>
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Send code
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Send OTP
           </RedButton>
         </>
       )}
 
       {step === 'otp' && (
         <>
-          <div>
-            <label htmlFor="fp-code" className={lab} style={{ color: c.mute }}>6-digit code</label>
-            <div className={box} style={bx}>
-              <input id="fp-code" inputMode="numeric" autoComplete="one-time-code" maxLength={10} value={code}
-                onChange={(e) => setCode(e.target.value.replace(/[^\d ]/g, ''))} onKeyDown={(e) => e.key === 'Enter' && void verify()}
-                placeholder="123456" className={`${inp} font-mono text-[20px] tracking-[0.4em]`} style={{ color: c.text }} />
-            </div>
-          </div>
-          <div className="flex items-center justify-center gap-1.5 text-[13px]" style={{ color: c.mute }}>
-            <Timer className="h-4 w-4" />
+          <p className="m-0 text-[14px] leading-normal" style={{ color: c.mute }}>
+            Enter the {OTP_LEN}-digit code we sent to <b style={{ color: c.text }}>{email}</b>
+          </p>
+          <OtpBoxes value={code} onChange={setCode} onDone={(v) => void verify(v)} light={light} />
+          <div className="flex items-center justify-between text-[13px]" style={{ color: c.mute }}>
             {wait > 0 ? (
-              <span>Resend code in <b style={{ color: RED }}>00:{String(wait).padStart(2, '0')}</b></span>
+              <span>Resend code in <b style={{ color: c.text }}>00:{String(wait).padStart(2, '0')}</b></span>
             ) : (
-              <button type="button" disabled={busy} onClick={() => void sendCode()} className="font-semibold" style={{ color: RED }}>Resend code</button>
+              <button type="button" disabled={busy} onClick={() => void sendCode()} className="min-h-[44px] font-semibold" style={{ color: RED }}>Resend code</button>
             )}
+            <button type="button" onClick={() => { setCode(''); setStep('email'); }} className="min-h-[44px] font-semibold" style={{ color: RED }}>Change email</button>
           </div>
           <RedButton type="button" disabled={busy} onClick={() => void verify()}>
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} Verify code
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} Verify OTP
           </RedButton>
         </>
       )}
@@ -215,15 +246,16 @@ export const ForgotPasswordFlow: React.FC<{
       {err && <p role="alert" className="border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-[13px] leading-snug text-rose-500">{err}</p>}
       {info && <p role="status" className="border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-[13px] leading-snug text-emerald-500">{info}</p>}
 
-      <button type="button" onClick={() => (step === 'otp' ? setStep('email') : void backToSignIn())}
-        className="mx-auto mt-1 flex items-center gap-2 text-[14px] font-semibold" style={{ color: RED }}>
-        <ArrowLeft className="h-4 w-4" /> {step === 'otp' ? 'Change email' : 'Back to Log in'}
-      </button>
+      {step !== 'otp' && (
+        <button type="button" onClick={() => void backToSignIn()} className="mx-auto flex min-h-[44px] items-center gap-2 text-[14px] font-semibold" style={{ color: c.text }}>
+          <ArrowLeft className="h-[18px] w-[18px]" /> Back to log in
+        </button>
+      )}
     </div>
   );
 
   return (
-    <AuthShell light={light} flipLight={flipLight}>
+    <AuthShell light={light} flipLight={flipLight} hero={HERO[step]}>
       {card}
     </AuthShell>
   );
