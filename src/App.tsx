@@ -3629,6 +3629,7 @@ export default function App() {
                 onOpenMore={() => navigateTo('settings', 'hub', null)}
                 pcMode={pcLite}
                 dictLang={getSpeechRecognitionLang(settings.language)}
+                onGo={(pg, sub = null) => navigateTo('settings', pg, sub)}
               />
             )}
 
@@ -3912,6 +3913,8 @@ export default function App() {
               setWriterInbox(t);
               setDesktopTab('writer');
             }}
+            onOpenWriter={() => setDesktopTab('writer')}
+            onGo={(pg, sub = null) => { setShowMotivationScreen(false); setShowAdminScreen(false); setPcSection('settings'); setDesktopTab('app'); navigateTo('settings', pg, sub); }}
           />
         </div>
       )}

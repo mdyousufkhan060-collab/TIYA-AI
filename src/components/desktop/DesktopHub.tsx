@@ -53,6 +53,9 @@ import {
   Bot,
   Moon,
   Sun,
+  ScanLine,
+  MessageSquare,
+  AudioLines,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { loadProfilesByEmail, loadProfilesById } from '../admin/UserAvatar';
@@ -60,7 +63,9 @@ import { AgentOffice } from './AgentOffice'
 import { talkAgent } from '../../lib/agentTalk';
 import { IRIS_INFO } from '../../lib/agentBrains/iris';
 import { AGENTS, AgentTask, agentById } from '../../lib/agents';
-import { ChatMessage, VoiceState } from '../../types/tiya';
+import { ChatMessage, SettingsPageId, VoiceState } from '../../types/tiya';
+import { ChatComposer, ChatEmpty, ChatPlusSheet, RED, RoseMark, chatColors, type PlusItem } from '../chat/ChatKit';
+import { canDictate, startDictation } from './pcDictation';
 import { TeamLive } from '../team/TeamLive';
 import { MessageActions } from '../MessageActions';
 import { ReportSheet } from '../ReportSheet';
@@ -788,7 +793,10 @@ export const DesktopRosePanel: React.FC<{
   voiceName?: string;
   /** Dec 10 2026 (owner): his mic level, so the orb shakes while he talks on PC too */
   level?: number;
-}> = ({ messages, isSending, voiceState, onSend, onVoice, onToWriter, onClear, userAvatar, userName, apiKey, voiceName, level }) => {
+  /** Dec 20 2026: open a ROSE page from the chat's ☰ / ＋ */
+  onGo?: (page: SettingsPageId, sub?: string | null) => void;
+  onOpenWriter?: () => void;
+}> = ({ messages, isSending, voiceState, onSend, onVoice, onToWriter, onClear, userAvatar, userName, apiKey, voiceName, level, onGo, onOpenWriter }) => {
   // 🔒 Dec 10 2026 (owner): while an agent is called, the chat header shows HER (agentTalk.ts)
   const [talkId, setTalkId] = useState<string | null>(() => talkAgent());
   useEffect(() => { const on = (e: Event) => setTalkId(((e as CustomEvent).detail?.id as string | null) || null); window.addEventListener('rose-agent-stage', on); return () => window.removeEventListener('rose-agent-stage', on); }, []);
@@ -826,128 +834,158 @@ export const DesktopRosePanel: React.FC<{
     onSend(v);
   };
 
-  return (
-    <aside className={`relative flex min-h-0 w-full flex-col overflow-hidden border ${C.aside}`}>
-      {/* ROSE as a soft watermark behind the whole chat */}
-      {/* Dec 19 2026 (owner): plain white / black, the ROSE picture behind the chat is off */}
+  // 🔒 Dec 20 2026 (owner OK, rose_chat_menu_demo.png): square chat like the phone, its own small ☰ inside the chat
+  // (the left ☰ of the main admin is not touched), ＋ and 🎤 in the box; the round orb stays as the talk button (owner, Dec 7)
+  const K = chatColors(light);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [plusOpen, setPlusOpen] = useState(false);
+  const [askClear, setAskClear] = useState(false);
+  const [dict, setDict] = useState(false);
+  const dictStop = useRef<(() => void) | null>(null);
+  useEffect(() => () => dictStop.current?.(), []);
+  const toggleDict = () => {
+    if (dict) { dictStop.current?.(); setDict(false); return; }
+    if (!canDictate()) return;
+    const before = text.trim();
+    setDict(true);
+    dictStop.current = startDictation('bn-BD', (t) => setText((before ? before + ' ' : '') + t), () => setDict(false));
+  };
+  const goPage = onGo || (() => undefined);
+  const callAgent = (a: typeof AGENTS[number]) => onSend(`${a.nameBn}কে ডাকো`);
+  const plusTiles: PlusItem[] = [
+    { key: 'writer', icon: <FileText className="h-4 w-4" />, title: 'Writer', onPick: () => (onOpenWriter ? onOpenWriter() : goPage('workspace', 'writer')) },
+    { key: 'scan', icon: <ScanLine className="h-4 w-4" />, title: 'Scan', onPick: () => goPage('scan_learn') },
+    { key: 'hist', icon: <MessageSquare className="h-4 w-4" />, title: 'Chats', onPick: () => goPage('chats_memory') },
+  ];
+  const agentRows: PlusItem[] = AGENTS.filter((a) => a.id !== 'rose').map((a) => ({
+    key: a.id,
+    icon: <img src={a.photo} alt="" className="h-7 w-7 shrink-0 object-cover" style={{ background: a.color }} />,
+    title: `Call ${a.name}`,
+    sub: a.role,
+    onPick: () => callAgent(a),
+  }));
+  const menuRow = (key: string, icon: React.ReactNode, title: string, sub: string, onClick: () => void, danger = false) => (
+    <button key={key} type="button" onClick={() => { setMenuOpen(false); onClick(); }} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left" style={{ borderBottom: `1px solid ${K.line}`, color: danger ? RED : K.ink }}>
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center" style={{ border: `1px solid ${K.line}` }}>{icon}</span>
+      <span className="min-w-0 flex-1"><b className="block text-[12.5px] font-semibold">{title}</b><small className="block text-[10.5px]" style={{ color: K.mu }}>{sub}</small></span>
+      <span style={{ color: K.mu }}>›</span>
+    </button>
+  );
 
-      <div className={`relative flex shrink-0 items-center gap-3 border-b ${C.line} px-3 py-2.5`}>
-        <img src={talkA ? talkA.photo : "/agents/rose.png?v=4"} alt={talkA ? talkA.name : "ROSE"} className="h-10 w-10 rounded-full border-2 border-fuchsia-400 object-cover" style={talkA ? { borderColor: talkA.color } : undefined} />
+  return (
+    <aside className="relative flex min-h-0 w-full flex-col overflow-hidden" style={{ background: K.bg, color: K.ink, border: `1px solid ${K.line}` }} data-testid="pc-rose-chat">
+      <div className="relative flex shrink-0 items-center gap-2 px-2.5 py-2" style={{ background: K.card, borderBottom: `1px solid ${K.line}` }}>
+        <button type="button" onClick={() => setMenuOpen((v) => !v)} aria-label="Chat menu" data-testid="pc-chat-menu" className="flex h-8 w-8 items-center justify-center" style={{ border: `1px solid ${menuOpen ? RED : K.line}`, color: menuOpen ? RED : K.ink }}>
+          {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+        </button>
+        {talkA ? (
+          <img src={talkA.photo} alt={talkA.name} className="h-8 w-8 object-cover" style={{ border: `2px solid ${talkA.color}` }} />
+        ) : (
+          <RoseMark size={20} color={K.ink} />
+        )}
         <div className="min-w-0 flex-1">
-          <p className={`text-sm font-extrabold tracking-[0.25em] ${C.ink}`} style={talkA ? { color: talkA.color } : undefined}>{talkA ? talkA.name : 'ROSE'}</p>
-          <p className="flex items-center gap-1.5 text-[11px] text-emerald-600">
-            <span className={`h-1.5 w-1.5 rounded-full bg-emerald-400 ${voiceOn ? 'animate-pulse' : ''}`} />
+          <p className="truncate text-[13px] font-extrabold tracking-[0.25em]" style={talkA ? { color: talkA.color } : undefined}>{talkA ? talkA.name : 'ROSE'}</p>
+          <p className="flex items-center gap-1.5 text-[10.5px]" style={{ color: voiceOn ? RED : '#16A34A' }}>
+            <span className={`h-1.5 w-1.5 ${voiceOn ? 'animate-pulse' : ''}`} style={{ background: voiceOn ? RED : '#16A34A' }} />
             {voiceOn ? voiceState.toUpperCase() : 'ONLINE'}
           </p>
         </div>
-        {/* Dec 5 2026 16:34 (owner): Both · Voice · Text buttons removed from the PC chat (the setting stays as it is) */}
         {onClear && recent.length > 0 && (
-          <button
-            type="button"
-            onClick={() => {
-              if (window.confirm('Delete all chat messages?')) onClear();
-            }}
-            title="Delete chat"
-            aria-label="Delete chat"
-            className={`flex h-9 w-9 items-center justify-center border ${C.btn} hover:border-rose-400/60 hover:text-rose-500`}
-          >
+          <button type="button" onClick={() => setAskClear((v) => !v)} title="Delete chat" aria-label="Delete chat" className="flex h-8 w-8 items-center justify-center" style={{ border: `1px solid ${askClear ? RED : K.line}`, color: askClear ? RED : K.ink }}>
             <Trash2 className="h-4 w-4" />
           </button>
         )}
       </div>
+      {askClear && onClear && (
+        <div className="flex shrink-0 items-center gap-2 px-3 py-2 text-[12px]" style={{ background: K.soft, borderBottom: `1px solid ${K.line}` }}>
+          <span className="flex-1">সব কথা মুছে যাবে। মুছবেন?</span>
+          <button type="button" onClick={() => { setAskClear(false); onClear(); }} className="h-7 px-3 text-[11px] font-bold text-white" style={{ background: RED }}>DELETE</button>
+          <button type="button" onClick={() => setAskClear(false)} className="h-7 px-3 text-[11px] font-bold" style={{ border: `1px solid ${K.line}` }}>NO</button>
+        </div>
+      )}
 
-      <div ref={listRef} className="tiya-scroll relative min-h-0 flex-1 space-y-2 overflow-y-auto px-3 py-3">
+      <div ref={listRef} className="tiya-scroll relative min-h-0 flex-1 overflow-y-auto px-3 py-3">
         {recent.length === 0 ? (
-          <p className={`py-6 text-center text-xs ${C.mute}`}>Say hello to ROSE.</p>
+          <ChatEmpty C={K} onAsk={(q) => onSend(q)} disabled={isSending} compact />
         ) : (
-          recent.map((m) => (
-            <div key={m.id} className={`group flex items-end gap-2 ${m.role === 'user' ? 'flex-row-reverse' : ''}`}>
-              {m.role === 'user' ? (
-                <MiniFace src={userAvatar} name={userName} />
-              ) : (
-                (() => { const ag = (m.agent as string) === 'iris' ? IRIS_INFO : m.agent && m.agent !== 'rose' ? AGENTS.find((x) => x.id === m.agent) : null; return ag ? <MiniFace src={ag.photo} name={ag.name} /> : <MiniFace src="/agents/rose.png?v=4" name="ROSE" rose />; })()
-              )}
-              <div className="max-w-[82%]">
-                <p
-                  className={`whitespace-pre-wrap px-3 py-2 text-[13px] leading-relaxed ${
-                    m.role === 'user'
-                      ? 'bg-[#E11D48] text-white'
-                      : C.bub
-                  }`}
-                >
-                  {m.role !== 'user' && replyMode === 'voice' ? <SpokenOnly text={m.text} /> : m.text}
-                </p>
-                {m.role !== 'user' && m.text.trim() && (() => {
-                  const i = recent.findIndex((x) => x.id === m.id);
-                  const prevUser = [...recent.slice(0, i)].reverse().find((x) => x.role === 'user');
-                  return (
-                    <MessageActions
-                      compact
-                      apiKey={apiKey}
-                      voiceName={voiceName}
-                      text={m.text}
-                      question={prevUser?.text}
-                      onRegenerate={prevUser && !isSending ? () => onSend(prevUser.text) : undefined}
-                    />
-                  );
-                })()}
-                {m.role !== 'user' && onToWriter && m.text.length > 40 && (
-                  <button
-                    type="button"
-                    onClick={() => onToWriter(m.text)}
-                    className="mt-0.5 hidden text-[10px] font-bold text-rose-500 group-hover:inline"
-                  >
-                    OPEN IN WRITER →
-                  </button>
-                )}
-              </div>
-            </div>
-          ))
+          <div className="flex flex-col gap-3.5">
+            {recent.map((m) => {
+              const ag = (m.agent as string) === 'iris' ? IRIS_INFO : m.agent && m.agent !== 'rose' ? AGENTS.find((x) => x.id === m.agent) : null;
+              const body = m.role !== 'user' && replyMode === 'voice' ? <SpokenOnly text={m.text} /> : m.text;
+              if (m.role === 'user') {
+                return (
+                  <div key={m.id} className="flex justify-end">
+                    <p className="max-w-[86%] whitespace-pre-wrap break-words px-3 py-2 text-[13px] leading-relaxed" style={{ background: K.me }}>{body}</p>
+                  </div>
+                );
+              }
+              const i = recent.findIndex((x) => x.id === m.id);
+              const prevUser = [...recent.slice(0, i)].reverse().find((x) => x.role === 'user');
+              return (
+                <div key={m.id} className="group flex gap-2">
+                  {ag ? <img src={ag.photo} alt="" className="mt-0.5 h-6 w-6 shrink-0 object-cover" /> : <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center" style={{ border: `1px solid ${K.line}` }}><RoseMark size={13} color={K.ink} /></span>}
+                  <div className="min-w-0 flex-1">
+                    <div className="mb-0.5 text-[10px] font-bold tracking-[0.12em]" style={{ color: K.mu }}>{ag ? ag.name : 'ROSE'}</div>
+                    <p className="whitespace-pre-wrap break-words text-[13px] leading-relaxed">{body}</p>
+                    {m.text.trim() && (
+                      <div className="[&_button]:!text-current" style={{ color: K.mu }}><MessageActions compact apiKey={apiKey} voiceName={voiceName} text={m.text} question={prevUser?.text} onRegenerate={prevUser && !isSending ? () => onSend(prevUser.text) : undefined} /></div>
+                    )}
+                    {onToWriter && m.text.length > 40 && (
+                      <button type="button" onClick={() => onToWriter(m.text)} className="mt-0.5 hidden text-[10px] font-bold group-hover:inline" style={{ color: RED }}>
+                        OPEN IN WRITER →
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         )}
         {isSending && (
-          <p className={`flex items-center gap-1 text-[11px] ${C.mute}`}>
-            ROSE is typing
-            <span className="flex gap-0.5">
-              {[0, 1, 2].map((i) => (
-                <span key={i} className="h-1 w-1 animate-bounce rounded-full bg-slate-300" style={{ animationDelay: `${i * 0.15}s` }} />
-              ))}
-            </span>
+          <p className="mt-3 flex items-center gap-2 text-[11px]" style={{ color: K.mu }}>
+            <span className="flex h-6 w-6 items-center justify-center" style={{ border: `1px solid ${K.line}` }}><RoseMark size={13} color={K.ink} /></span>
+            ROSE is typing…
           </p>
         )}
       </div>
 
-      {/* Dec 4 2026 (owner OK, LOCKED): the gold voice orb on ROSE's picture; the words rise above it */}
-      <div className="relative flex shrink-0 justify-center pb-2 pt-1">
-        <RoseVoiceOrb state={voiceState} onClick={onVoice} size={104} level={level} muted={isVoiceMuted()} />
+      {/* Dec 4 2026 (owner OK, LOCKED) + Dec 7 (owner: keep the orb on PC): the round orb = talk with ROSE */}
+      <div className="relative flex shrink-0 justify-center pb-1 pt-1">
+        <RoseVoiceOrb state={voiceState} onClick={onVoice} size={88} level={level} muted={isVoiceMuted()} />
       </div>
       <ReportSheet open={reportOpen} onClose={() => setReportOpen(false)} page="pc-chat" />
-      <div className={`relative flex shrink-0 gap-2 border-t ${C.line} p-3`}>
-        <button
-          type="button"
-          onClick={() => setReportOpen(true)}
-          title="Report a problem"
-          aria-label="Report a problem"
-          className="flex h-11 w-8 shrink-0 items-center justify-center text-slate-400 hover:text-rose-300"
-        >
-          <Flag className="h-4 w-4" />
-        </button>
-        <input
-          ref={inputRef}
+      <div className="relative shrink-0 space-y-2 px-2.5 pb-2.5">
+        {plusOpen && <ChatPlusSheet C={K} tiles={plusTiles} rows={[]} onClose={() => setPlusOpen(false)} inline />}
+        <ChatComposer
+          C={K}
+          inputRef={inputRef}
           value={text}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && send()}
-          placeholder="Type a message…"
-          className={`h-11 min-w-0 flex-1 border px-4 text-sm ${C.input} focus:border-rose-400 focus:outline-none`}
+          onChange={setText}
+          onSubmit={send}
+          placeholder={dict ? 'বলুন… আমি লিখছি' : 'Message ROSE…'}
+          sending={isSending}
+          onPlus={() => setPlusOpen((v) => !v)}
+          plusOpen={plusOpen}
+          dictating={dict}
+          onDictate={toggleDict}
+          onReport={() => setReportOpen(true)}
         />
-        <button
-          type="button"
-          onClick={send}
-          disabled={!text.trim() || isSending}
-          className="flex h-11 w-11 items-center justify-center bg-[#E11D48] text-white disabled:opacity-40"
-        >
-          <Send className="h-4 w-4" />
-        </button>
       </div>
+
+      {/* the chat's own ☰ — opens inside the chat only */}
+      {menuOpen && (
+        <div className="absolute inset-x-0 bottom-0 top-[49px] z-30 flex flex-col overflow-y-auto" style={{ background: K.card }} data-testid="pc-chat-menu-panel">
+          <p className="px-3 pt-3 pb-1.5 text-[10px] font-bold tracking-[0.16em]" style={{ color: K.mu }}>CHAT</p>
+          {menuRow('hist', <MessageSquare className="h-3.5 w-3.5" />, 'Chat history', 'old chats · search · pin', () => goPage('chats_memory'))}
+          {menuRow('writer', <FileText className="h-3.5 w-3.5" />, 'Writer', 'send a reply into a document', () => (onOpenWriter ? onOpenWriter() : goPage('workspace', 'writer')))}
+          {menuRow('style', <AudioLines className="h-3.5 w-3.5" />, 'ROSE & You', 'name · style · voice', () => goPage('voice_language'))}
+          <p className="px-3 pt-3 pb-1.5 text-[10px] font-bold tracking-[0.16em]" style={{ color: K.mu }}>CALL AN AGENT</p>
+          {AGENTS.filter((a) => a.id !== 'rose').map((a) => menuRow(a.id, <img src={a.photo} alt="" className="h-7 w-7 object-cover" />, a.name, a.role, () => callAgent(a)))}
+          <p className="px-3 pt-3 pb-1.5 text-[10px] font-bold tracking-[0.16em]" style={{ color: K.mu }}>HELP</p>
+          {menuRow('report', <Flag className="h-3.5 w-3.5" />, 'Report a problem', 'tell us what went wrong', () => setReportOpen(true))}
+          {onClear && recent.length > 0 && menuRow('clear', <Trash2 className="h-3.5 w-3.5" />, 'Delete chat', 'clear all messages', () => setAskClear(true), true)}
+        </div>
+      )}
     </aside>
   );
 };
