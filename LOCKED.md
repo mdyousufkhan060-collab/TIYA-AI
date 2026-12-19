@@ -1438,3 +1438,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-19 — 6.3 My plan one colour family (PlanLook.tsx, MyPlans Bar, PremiumPage, AccountCard). Note: docs/work-notes/2026-12-19-my-plan-look.md
 - 2026-12-19 — Audit: rest of round corners squared + dark navy cards neutral (styles/square.css). Note: docs/work-notes/2026-12-19-pc-mono-square.md
 - 2026-12-19 — 3.1 Connections key guide (KeyGuide.tsx). Note: docs/work-notes/2026-12-19-key-guide.md
+- 2026-12-19 — 02 Chats new look (ChatsList.tsx). Note: docs/work-notes/2026-12-19-chats-page.md
