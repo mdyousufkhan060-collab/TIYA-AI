@@ -251,7 +251,7 @@ export const PageInbox: React.FC<{ userId: string; onOpenRules?: () => void }> =
       ))}
       {curAsk?.status === 'pending' && (
         <div className="rounded-2xl border border-amber-400 bg-amber-400/10 p-3 text-[13px] leading-relaxed">
-          <p className="mb-1 flex items-center gap-2 font-extrabold text-amber-300"><img src="/agents/rose.png" alt="" className="h-5 w-5 rounded-full" />ROSE → YOU</p>
+          <p className="mb-1 flex items-center gap-2 font-extrabold text-amber-300"><img src="/icons/shop-admin-192.png?v=1" alt="" className="h-5 w-5 rounded bg-white object-contain" />ROSE → YOU</p>
           <p>{(curAsk.message || '').split(' — ').slice(1).join(' — ') || curAsk.message}</p>
           <div className="mt-2.5 flex flex-wrap gap-2">
             <button type="button" disabled={!!busy} onClick={() => void decide(curAsk, true)} className="rounded-xl bg-green-600 px-3.5 py-2 text-[12px] font-extrabold disabled:opacity-60">YES{curAsk.requested_percent ? ` ${curAsk.requested_percent}%` : ''}</button>

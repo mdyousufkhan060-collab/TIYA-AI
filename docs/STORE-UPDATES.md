@@ -43,3 +43,4 @@ How the apps get changes:
 | 2026-12-19 | MIRA nightly self-check (server only) | No Play / Microsoft Store update needed |
 | 2026-12-19 | Order Shield: one person, many numbers (web + server) | No Play / Microsoft Store update needed (web pages) |
 | 2026-12-19 | OPEN ROSE button logo (web) | No store update needed |
+| 2026-12-19 | Small ROSE icons → MY ROSE BD logo (web) | No store update needed |

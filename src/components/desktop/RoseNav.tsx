@@ -183,7 +183,7 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
       // 🔒 Dec 10 2026 (owner): HOME on top, then the CHATS bar, then ROSE's main bar
       ...(homeBar ? [homeBar] : []),
       ...(chatBar ? [chatBar] : []),
-      { key: 'grp:rose', title: 'ROSE', icon: <img src="/agents/rose.png?v=4" alt="" className="h-8 w-8 rounded-[10px] object-cover" />, color: '#e0447c', children: rose.filter((n) => n !== homeBar && n !== chatBar).flatMap((n) => (n.key === 'grpd:settings' ? n.children || [] : [n])) }, // Dec 18 2026 (owner): 03 ROSE already says "all ROSE settings" — no extra SETTINGS bar inside, its bars stand straight under 03
+      { key: 'grp:rose', title: 'ROSE', icon: <img src="/icons/shop-admin-192.png?v=1" alt="" className="h-8 w-8 rounded-[10px] bg-white object-contain p-0.5" />, color: '#e0447c', children: rose.filter((n) => n !== homeBar && n !== chatBar).flatMap((n) => (n.key === 'grpd:settings' ? n.children || [] : [n])) }, // Dec 18 2026 (owner): 03 ROSE already says "all ROSE settings" — no extra SETTINGS bar inside, its bars stand straight under 03
       ...(pcList.length ? [{ key: 'grp:pc', title: 'PC', icon: <Monitor size={18} color="#fff" />, color: '#a855f7', children: pcList } as PcNode] : []),
       ...(business ? [business] : []),
       ...folders,

@@ -151,7 +151,7 @@ export const OrdersBoard: React.FC<{
         setFresh(line);
         chime();
         try {
-          if ('Notification' in window && Notification.permission === 'granted') new Notification('New order #' + o.order_no, { body: `${o.customer_name} · ${tk(Number(o.total || 0))}`, icon: '/agents/rose.png?v=4' });
+          if ('Notification' in window && Notification.permission === 'granted') new Notification('New order #' + o.order_no, { body: `${o.customer_name} · ${tk(Number(o.total || 0))}`, icon: '/icons/shop-admin-192.png?v=1' });
         } catch { /* ignore */ }
       })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'store_orders', filter: `store_id=eq.${storeId}` }, later)

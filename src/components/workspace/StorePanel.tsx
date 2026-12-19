@@ -1974,7 +1974,7 @@ const AskRosePanel: React.FC<{ store: Store; onClose: () => void; inline?: boole
     // Dec 1 11:35 AM (owner): opened from ☰ it sits in the page like every other bar (the side bars stay on a computer)
     <div className={inline ? 'flex min-h-[72vh] flex-col overflow-hidden rounded-xl border border-white/10 bg-[#05070B]' : 'fixed inset-0 z-[80] flex flex-col bg-[#05070B]'}>
       <div className="flex shrink-0 items-center gap-2 bg-emerald-600 px-2 pb-2 pt-[max(8px,env(safe-area-inset-top))] text-white">
-        <img src="/agents/rose.png?v=4" alt="ROSE" className="h-9 w-9 rounded-full border-2 border-white/70 object-cover" />
+        <img src="/icons/shop-admin-192.png?v=1" alt="ROSE" className="h-9 w-9 rounded-lg bg-white object-contain p-0.5 shadow" />
         <div className="min-w-0 flex-1 leading-tight">
           <p className="truncate text-[14px] font-extrabold">ROSE · {store.name}</p>
           <p className="truncate text-[10.5px] text-emerald-50/90">Changes only this website's look</p>
@@ -2029,7 +2029,7 @@ const AdminFrame: React.FC<{
   // ☰ menu top: ROSE button in ROSE's colour, opens Ask ROSE (changes only this shop's look)
   const askRose = (
     <button type="button" onClick={() => { setOpen(false); setRoseOpen(true); }} data-testid="ask-rose" className="mr-1 flex min-w-0 flex-1 items-center gap-2 rounded-xl bg-emerald-600 px-2 py-1.5 text-left text-white">
-      <img src="/agents/rose.png?v=4" alt="ROSE" className="h-9 w-9 shrink-0 rounded-full border-2 border-white/70 object-cover" />
+      <img src="/icons/shop-admin-192.png?v=1" alt="ROSE" className="h-9 w-9 shrink-0 rounded-lg bg-white object-contain p-0.5 shadow" />
       <span className="min-w-0 leading-tight">
         <span className="block truncate text-[14px] font-extrabold">Ask ROSE</span>
         <span className="block truncate text-[10.5px] text-emerald-50/90">Change my website design</span>
@@ -2149,7 +2149,7 @@ const AdminFrame: React.FC<{
             {inRoseApp && (
               <button type="button" data-testid="menu-back-rose" onClick={() => { setOpen(false); window.dispatchEvent(new Event('rose-go-home')); }}
                 style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', margin: '6px 0', padding: '9px 10px', borderRadius: 10, border: '2px solid #ff4f9a', background: 'var(--mb-on, #2a1830)', textAlign: 'left', cursor: 'pointer' }}>
-                <img src="/agents/rose.png?v=4" alt="" style={{ width: 34, height: 34, borderRadius: '50%', border: '2px solid #ff4f9a', objectFit: 'cover', flex: 'none' }} />
+                <img src="/icons/shop-admin-192.png?v=1" alt="" style={{ width: 34, height: 34, borderRadius: 8, background: '#fff', padding: 2, objectFit: 'contain', flex: 'none' }} />
                 <span style={{ flex: 1, minWidth: 0, lineHeight: 1.2 }}>
                   <span style={{ display: 'block', fontSize: 14, fontWeight: 800, color: '#ff8fc0' }}>ROSE</span>
                   <span style={{ display: 'block', fontSize: 11, color: 'var(--mb-sub, #cbd5e1)' }}>Back to ROSE home</span>

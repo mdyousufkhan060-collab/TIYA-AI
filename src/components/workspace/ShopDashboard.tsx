@@ -135,7 +135,7 @@ export const ShopDashboard: React.FC<{ userId: string }> = ({ userId }) => {
 
       {/* ROSE strip */}
       <div className="flex flex-wrap items-center gap-3 bg-gradient-to-r from-pink-900 to-[#1b3a6b] px-4 py-3 text-white">
-        <img src="/agents/rose.png?v=4" alt="ROSE" className="h-9 w-9 shrink-0 rounded-full border-2 border-pink-300 object-cover" />
+        <img src="/icons/shop-admin-192.png?v=1" alt="ROSE" className="h-9 w-9 shrink-0 rounded-lg bg-white object-contain p-0.5 shadow" /* 🔒 Dec 19 2026 (owner): MY ROSE BD logo */ />
         <p className="min-w-0 flex-1 text-[13px] leading-snug">
           ROSE: আজ {v.today.length}টা অর্ডার, {tk(todaySales)} বিক্রি।{v.fresh ? ` ${v.fresh}টা নতুন অর্ডার কনফার্ম করব?` : ' নতুন কোনো অর্ডার বাকি নেই।'}
           {note && <span className="block text-[11.5px] text-emerald-200">{note}</span>}

@@ -267,7 +267,7 @@ export const PcMenu: React.FC<{
         <button type="button" aria-label="Menu" onClick={onToggle} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] text-slate-200 hover:bg-white/[0.06]">
           <Menu className="h-5 w-5" />
         </button>
-        <img src="/agents/rose.png?v=4" alt="ROSE" className="h-11 w-11 shrink-0 rounded-full border-2 border-sky-400/60 object-cover shadow-[0_0_18px_-4px_#38bdf8]" />
+        <img src="/icons/shop-admin-192.png?v=1" alt="ROSE" className="h-11 w-11 shrink-0 rounded-xl bg-white object-contain p-0.5 shadow" /* 🔒 Dec 19 2026 (owner): MY ROSE BD logo */ />
         {open && (
           <div className="min-w-0 leading-tight">
             <p className="text-[19px] font-extrabold text-white">ROSE AI</p>
