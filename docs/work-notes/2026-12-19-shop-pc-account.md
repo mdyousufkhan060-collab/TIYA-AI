@@ -21,3 +21,10 @@ Open any shop on PC, then go to Account. Check the two columns, that the bottom 
 
 ## Undo
 Revert the commit.
+
+## Update, 16:14 the same day (owner)
+The 5-button bottom bar (Home · Categories · Offers · Cart · Account) must show on PC too, as before. Two changes:
+- The `#nav` hide rule was removed.
+- The header links (`#pcnav`) are hidden with `display: none`, so there are no duplicate buttons. They are still built in `renderNav()` but stay hidden.
+
+The two-column Account page stays. Cache version bumped to inbox176.

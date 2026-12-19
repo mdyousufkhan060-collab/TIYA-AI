@@ -642,11 +642,7 @@
      links next to the shop name. Phones (under 1000 px) are unchanged. */
   .pcnav { display: none; }
   @media (min-width: 1000px) {
-    .pcnav { display: flex; gap: 22px; align-items: center; margin-left: 28px; margin-right: auto; font-weight: 700; font-size: 14px; }
-    .pcnav a { color: #334155; text-decoration: none; padding-bottom: 3px; border-bottom: 2px solid transparent; }
-    .pcnav a.on { color: var(--c); border-bottom-color: var(--c); }
-    body.dark .pcnav a { color: #e5e7eb; } body.dark .pcnav a.on { color: var(--c); }
-    #nav { display: none !important; } body { padding-bottom: 0 !important; }
+    /* Dec 19 2026 16:14 (owner): the 5-button bottom bar stays on PC too, so no header links (no duplicate buttons) */
     .accw { max-width: 900px; }
     .accw:not(.signin) { max-width: 1200px; }
     .accw:not(.signin)::after { content: ""; display: block; clear: both; }
@@ -664,7 +660,7 @@
     .accw:not(.signin) .me2 b { max-width: 200px; }
   }
 </style>
-<link rel="preload" as="script" href="/demos/store-app.js?v=inbox175" />
+<link rel="preload" as="script" href="/demos/store-app.js?v=inbox176" />
 </head>
 <body class="look2"><!-- 🔒 Dec 17 2026 (owner: no layout shift): LOOK 2 from the first paint, not after the code -->
 <div class="demo" id="demoBar"><div class="wrap"><span><b>DEMO STORE</b> · sample products · <b>ROSE Store Builder</b></span><span style="display:flex;gap:6px"><a id="adminLink" href="/demos/admin.html" style="background:#fff">See admin</a></span></div></div>
@@ -719,7 +715,7 @@
 <script src="/demos/vtick.js?v=7"></script>
 <script src="/demos/imgfit.js?v=1"></script>
 <script src="/demos/litefill.js?v=1"></script>
-<script src="/demos/store-app.js?v=inbox175"></script>
+<script src="/demos/store-app.js?v=inbox176"></script>
 <script>
 (function () {
   try {
