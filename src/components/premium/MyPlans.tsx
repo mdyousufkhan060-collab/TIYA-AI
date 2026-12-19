@@ -6,6 +6,7 @@
  * the plan turns on by itself once the payment is matched (the admin's auto-payment SMS) or approved.
  * When the bKash merchant account is ready, PAY WITH bKash opens bKash checkout (edge function bkash-pay) — see docs/PENDING.md.
  */
+import { usePlanColors } from './PlanLook';
 import { LifetimeBreakdown } from './LifetimeBreakdown';
 import { HostingRenew } from './HostingRenew';
 import { useRefDiscount, withRef } from '../workspace/ShopReferral';
@@ -26,22 +27,26 @@ const live = (d?: string | null) => Boolean(d && new Date(d).getTime() > Date.no
 const daysLeft = (d?: string | null) => (d ? Math.max(0, Math.ceil((new Date(d).getTime() - Date.now()) / 86400000)) : 0);
 const isLife = (d?: string | null) => Boolean(d && new Date(d).getFullYear() >= 2099);
 
-const Bar: React.FC<{ icon: React.ReactNode; color: string; title: string; info: string; chip: string; chipOn?: boolean; children: React.ReactNode; testId: string }> = ({ icon, color, title, info, chip, chipOn, children, testId }) => {
+// 🔒 Dec 19 2026 (owner OK, myplan_mockup.png): plain look — square, plain icon, colour only on the status tag
+const Bar: React.FC<{ icon: React.ReactNode; color: string; title: string; info: string; chip: string; chipOn?: boolean; children: React.ReactNode; testId: string }> = ({ icon, title, info, chip, chipOn, children, testId }) => {
   const [o, setO] = useState(false);
+  const C = usePlanColors();
+  const tagCol = chipOn ? '#16A34A' : /ENDED/.test(chip) ? '#E11D48' : C.mute;
+  const nice = title.charAt(0) + title.slice(1).toLowerCase().replace(/rose/g, 'ROSE').replace('· yearly', '· Yearly');
   return (
     <div>
-      <button type="button" onClick={() => setO(!o)} data-testid={testId} className={`flex w-full items-center gap-3 rounded-2xl border-2 bg-white p-3 text-left shadow-[0_3px_10px_rgba(15,23,42,.06)] ${o ? '' : 'border-slate-100'}`} style={o ? { borderColor: color } : undefined}>
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full text-white shadow-md" style={{ background: color }}>{icon}</span>
+      <button type="button" onClick={() => setO(!o)} data-testid={testId} className="flex min-h-[60px] w-full items-center gap-3 border px-3.5 py-2 text-left" style={{ background: C.card, borderColor: o ? C.ink : C.line }}>
+        <span className="shrink-0 [&>svg]:h-[18px] [&>svg]:w-[18px]" style={{ color: C.ink }}>{icon}</span>
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-2">
-            <span className="text-[14px] font-extrabold tracking-wide text-slate-900">{title}</span>
-            <span className={`rounded-full px-2 py-0.5 text-[9.5px] font-extrabold ${chipOn ? 'text-white' : 'bg-slate-200 text-slate-600'}`} style={chipOn ? { background: color } : undefined}>{chip}</span>
+            <span className="text-[14px] font-semibold" style={{ color: C.ink }}>{nice}</span>
+            <span className="border px-1.5 py-[1px] text-[9.5px] font-bold tracking-wide" style={{ borderColor: tagCol, color: tagCol }}>{chip}</span>
           </span>
-          <span className="block truncate text-[11.5px] text-slate-500">{info}</span>
+          <span className="block truncate text-[11.5px]" style={{ color: C.mute }}>{info}</span>
         </span>
-        {o ? <ChevronDown className="h-5 w-5 shrink-0" style={{ color }} /> : <ChevronRight className="h-5 w-5 shrink-0" style={{ color }} />}
+        {o ? <ChevronDown className="h-4 w-4 shrink-0" style={{ color: C.mute }} /> : <ChevronRight className="h-4 w-4 shrink-0" style={{ color: C.mute }} />}
       </button>
-      {o && <div className="mt-1.5 space-y-2 rounded-2xl border border-slate-200 bg-slate-50 p-3 text-[12px] text-slate-700">{children}</div>}
+      {o && <div className="space-y-2 border border-t-0 p-3 text-[12px] text-slate-700 dark:text-slate-200" style={{ background: C.card, borderColor: C.line }}>{children}</div>}
     </div>
   );
 };
@@ -112,7 +117,7 @@ export const WebsitePlanBox: React.FC<{ web: Access; bkash: string; totals: Reco
     if (r?.ok) onPaid?.();
   };
 
-  const chip = (on: boolean) => `h-9 rounded-xl px-3 text-[11.5px] font-extrabold ${on ? 'bg-blue-600 text-white' : 'border border-slate-300 bg-white text-slate-700'}`;
+  const chip = (on: boolean) => `h-9 rounded-xl px-3 text-[11.5px] font-extrabold ${on ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'border border-slate-300 bg-white text-slate-700 dark:border-white/15 dark:bg-transparent dark:text-slate-200'}`;
   const offOf = (m: number) => {
     const one = totals[`${wPlan}:1`] ?? STORE_PLANS[wPlan].monthly;
     const t = totals[`${wPlan}:${m}`] ?? one * m;
@@ -191,10 +196,10 @@ export const MyPlans: React.FC<{ email?: string | null; isAdmin?: boolean; profi
     setCMsg(error ? error.message : r?.message || '');
     if (r?.ok) { void load(); onChanged?.(); }
   };
-  const chip = (on: boolean) => `h-9 rounded-xl px-3 text-[11.5px] font-extrabold ${on ? 'bg-blue-600 text-white' : 'border border-slate-300 bg-white text-slate-700'}`;
+  const chip = (on: boolean) => `h-9 rounded-xl px-3 text-[11.5px] font-extrabold ${on ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'border border-slate-300 bg-white text-slate-700 dark:border-white/15 dark:bg-transparent dark:text-slate-200'}`;
 
   return (
-    <div className="space-y-2" data-testid="my-plans">
+    <div className="space-y-0 [&>*+*]:-mt-px" data-testid="my-plans">
       {/* 🔒 Dec 15 2026 (owner OK, mockup rose_my_plan_by_mode_mockup): Personal / Student see only ROSE TOKENS (+ WEBSITE
           if they already own one, to renew); Business and admin see all three */}
       {/* 1 · ROSE PREMIUM · YEARLY */}
