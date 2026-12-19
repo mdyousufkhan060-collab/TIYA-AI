@@ -85,6 +85,7 @@ import { stopWake } from './lib/roseWake';
 import { AgeCheckScreen } from './components/auth/AgeCheckScreen';
 import { OnboardingScreen } from './components/auth/OnboardingScreen';
 import { HomeScreen } from './components/HomeScreen';
+import { PhoneHome } from './components/home/PhoneHome'; // 🔒 Dec 20 2026 (owner OK): new phone home
 import { CameraPreview, type CameraFacing } from './components/CameraPreview';
 import { ChatScreen } from './components/ChatScreen';
 import { BottomNav } from './components/BottomNav';
@@ -3570,7 +3571,10 @@ export default function App() {
         ) : (
           <>
             {activeTab === 'home' && (
-              <HomeScreen
+              <PhoneHome
+                accountMode={profile?.account_mode}
+                userId={session?.user?.id}
+                onGo={(pg, sub = null) => navigateTo('settings', pg, sub)}
                 settings={settings}
                 voiceState={voiceState}
                 errorLabel={errorLabel}

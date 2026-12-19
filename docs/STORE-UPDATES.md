@@ -68,3 +68,4 @@ How the apps get changes:
 - 2026-12-19 — Chats page: web only, no store update.
 - 2026-12-19 — Writer: web only, no store update.
 - 2026-12-19 — /demos admin picture: web only, no store update.
+- Dec 20 2026 new phone home (PhoneHome.tsx): web only, no store update needed.
