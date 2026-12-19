@@ -11,7 +11,7 @@ What changed
   (no ROSE picture behind, plain bubbles, red send, square input).
 - `App.tsx`: PC background white/black (was #030A1E navy).
 - `src/styles/square.css` (new, imported in main.tsx): every `rounded*` class except `rounded-full` is square,
-  buttons/inputs square. Circles (photos, orb, dots) stay round. Shop storefronts (separate pages) untouched.
+  buttons/inputs square. Circles (photos, orb, dots) stay round. Shop storefronts and demo shops (public/demos, shops, mall) untouched. Static site pages (home-new, policies, terms, privacy, refund, acceptable-use, 404, shop-admin, offline, app-return, fb-return): px border-radius → 0, 50% circles kept.
 
 Security: colours only; no data, tables or functions.
 Test: PC ☀ → home, office, chat, an agent page all white; 🌙 → all black. Any card/button has square corners.
