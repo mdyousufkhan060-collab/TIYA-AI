@@ -28,6 +28,7 @@ How the apps get changes:
 | MIRA truth rules, numbers, Lifetime price (data) | live | live |
 | NAIRA checks every MIRA auto reply before it goes out (server) | live | live |
 | All six agents: say only what is true now (TRUTH_NOW) | live | live |
+| LIFETIME 26,000 / with ROSE 31,000 / hosting 8,000 everywhere | live | live |
 
 
 ## Waiting (owner's word needed)

@@ -1,7 +1,7 @@
 /**
  * 🔒 YEARLY HOSTING · LIFETIME WEBSITE (owner MD YOUSUF KHAN OK, Dec 14 2026 14:50 · mockup
  * lifetime_plan_terms_and_yearly_hosting_mockup). Own file. A LIFETIME website pays only the yearly domain & hosting
- * (site_settings lifetime_hosting_yearly, now 7,999 Tk): bKash Send Money → number + TrxID → submit_store_payment('hosting')
+ * (site_settings lifetime_hosting_yearly, now 8,000 Tk): bKash Send Money → number + TrxID → submit_store_payment('hosting')
  * → the admin (or the bKash SMS match) approves → hosting_until + 1 year. The server refuses 'hosting' for anyone else.
  */
 import React, { useEffect, useState } from 'react';
@@ -10,7 +10,7 @@ import { supabase } from '../../lib/supabase';
 const day = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 
 export const HostingRenew: React.FC<{ hostingUntil: string; onPaid?: () => void }> = ({ hostingUntil, onPaid }) => {
-  const [price, setPrice] = useState(7999);
+  const [price, setPrice] = useState(8000);
   const [bkash, setBkash] = useState('');
   const [sender, setSender] = useState('');
   const [trx, setTrx] = useState('');

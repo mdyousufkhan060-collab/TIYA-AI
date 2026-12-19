@@ -1,4 +1,6 @@
 /**
+ * 🔒 Dec 19 2026 (owner): 26,000 = website for life + domain & hosting free the first year; ROSE Premium 1 year is an
+ * add-on (+5,000 → 31,000); from year 2 domain & hosting 8,000 / year. Replaces the Dec 14 44,999 split below.
  * 🔒 LIFETIME WEBSITE — SIMPLE BREAKDOWN (owner MD YOUSUF KHAN OK, Dec 14 2026 14:50). Own file.
  * Shown wherever a LIFETIME website can be bought (/start, ROSE › MY PLAN, shop admin › plan) so a buyer sees, step by
  * step, where the money goes: website (for life) + domain & hosting 1 year + ROSE 1 year = the one payment; from year 2:
@@ -8,21 +10,21 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 
-const tk = (n: number) => `${Math.round(n).toLocaleString('en-US')} টাকা`;
+const tk = (n: number) => `${Math.round(n).toLocaleString('en-US').replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[+d])} টাকা`; // Bangla digits (owner, Dec 16 2026)
 
 export function useLifetimeNumbers(lifePrice: number) {
-  const [n, setN] = useState({ hosting: 7999, rose: 5000 });
+  const [n, setN] = useState({ hosting: 8000, rose: 5000 });
   useEffect(() => {
     void Promise.all([
       supabase.from('site_settings').select('value').eq('key', 'lifetime_hosting_yearly').maybeSingle(),
       supabase.rpc('app_yearly_info'),
     ]).then(([h, y]) => {
-      const hosting = Number((h.data as { value?: unknown } | null)?.value) || 7999;
+      const hosting = Number((h.data as { value?: unknown } | null)?.value) || 8000;
       const rose = Number((y.data as { price?: number } | null)?.price) || 5000;
       setN({ hosting, rose });
     }).catch(() => undefined);
   }, []);
-  return { ...n, website: Math.max(0, lifePrice - n.hosting - n.rose) };
+  return { ...n, website: lifePrice }; // Dec 19 2026: the whole price is the website; year-1 hosting is free
 }
 
 export const LifetimeBreakdown: React.FC<{ lifePrice: number; dark?: boolean }> = ({ lifePrice, dark }) => {
@@ -34,9 +36,10 @@ export const LifetimeBreakdown: React.FC<{ lifePrice: number; dark?: boolean }> 
     <div className={`space-y-2 rounded-lg border p-3 text-[12.5px] leading-relaxed ${box}`} data-testid="lifetime-breakdown">
       <b className={`block text-[13px] ${head}`}>প্রথম বছর — একবারেই সব</b>
       <div className={row}><span>🛍️ আপনার নিজের দোকান (ওয়েবসাইট) — আজীবন</span><b>{tk(n.website)}</b></div>
-      <div className={row}><span>🌐 ডোমেইন + হোস্টিং — ১ বছর</span><b>{tk(n.hosting)}</b></div>
-      <div className={row}><span>🌹 ROSE (AI সহকারী) — ১ বছর</span><b>{tk(n.rose)}</b></div>
-      <div className="flex justify-between gap-2 py-1"><b className={head}>মোট, একবারে</b><b className={head}>{tk(lifePrice)}</b></div>
+      <div className={row}><span>🌐 ডোমেইন + হোস্টিং — প্রথম ১ বছর</span><b>ফ্রি</b></div>
+      <div className="flex justify-between gap-2 py-1"><b className={head}>শুধু ওয়েবসাইট, মোট</b><b className={head}>{tk(n.website)}</b></div>
+      <div className={row}><span>🌹 সাথে ROSE Premium ১ বছর নিলে (চাইলে)</span><b>+ {tk(n.rose)}</b></div>
+      <div className="flex justify-between gap-2 py-1"><b className={head}>ওয়েবসাইট + ROSE, মোট</b><b className={head}>{tk(n.website + n.rose)}</b></div>
 
       <b className={`block pt-1 text-[13px] ${head}`}>দ্বিতীয় বছর থেকে — প্রতি বছর</b>
       <div className={row}><span>🌐 ডোমেইন + হোস্টিং (দোকান চালু রাখতে)</span><b>{tk(n.hosting)}</b></div>

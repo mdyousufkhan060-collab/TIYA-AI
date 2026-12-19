@@ -16,7 +16,7 @@ const DEFAULTS: LivePrices = {
     { name: 'Top-up', price: 159, months: 1, text: 0, voice: 0, tokens: 1000 },
   ],
   store: {
-    starter: 1500, pro: 1999, business: 3000, lifetime: 44999,
+    starter: 1500, pro: 1999, business: 3000, lifetime: 26000,
     'starter:1': 1500, 'starter:3': 4200, 'starter:6': 7800, 'starter:9': 11250, 'starter:12': 14400,
     'business:1': 3000, 'business:3': 8400, 'business:6': 15600, 'business:9': 22500, 'business:12': 28800,
   },

@@ -7,5 +7,5 @@ export const PLAN_CONDITIONS: string[] = [
   '1, 3, 6 and 9-month plans: hosting is free for up to 1 year, no hosting charge. Your own domain is paid separately, once, at the domain price (.com 1,800 Tk · .com.bd 1,500 Tk · .bd 2,200 Tk) and is registered in your name. The free address yourshop.myrosebd.com is always included.',
   'Renewal: the plan price stays the same. It does not go up because of hosting.',
   'Free service for life: small problems, fixes and small changes cost nothing. A big change or a new design is charged separately — the amount is agreed with you first.',
-  'Monthly / yearly plans: just renew; hosting is included. LIFETIME website: from year 2 the domain & hosting is 7,999 Tk a year (needed to keep the shop open); ROSE is 5,000 Tk a year, only if you want it.',
+  'Monthly / yearly plans: just renew; hosting is included. LIFETIME website: 26,000 Tk once (domain & hosting free the first year); with ROSE Premium 1 year 31,000 Tk. From year 2 the domain & hosting is 8,000 Tk a year (needed to keep the shop open); ROSE is 5,000 Tk a year, only if you want it.',
 ];

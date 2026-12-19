@@ -47,7 +47,7 @@ WEBSITE PRICES WITH ROSE:
 - BUSINESS PREMIUM: the same + ${taka(extra)} once per plan, because it is premium quality: ${MONTHS.map((m) => `${m}m ${taka(p('business', m))}`).join(' · ')}.
 - BUSINESS PREMIUM also gets AUTO-PILOT: ROSE replies to customers by herself and follows DISCOUNT RULES, asking the owner only above the limit (details: the AUTO-PILOT file).
 - ONLY BUSINESS PREMIUM can change the website's colours, layout, buttons and festival themes (Ask ROSE in the shop admin). PERSONAL and STUDENT websites keep the chosen design; it is locked and cannot be changed.
-- LIFETIME WEBSITE: ${taka(st.lifetime)} once (separate one-time choice).
+- LIFETIME WEBSITE: ${taka(st.lifetime)} once (separate one-time choice; domain & hosting free the first year, then 8,000 Tk a year; with ROSE Premium 1 year ${taka(st.lifetime + 5000)}).
 - LIFETIME FREE SERVICE (on every website): no more charges unless the owner asks for a big change. After 12 months, only the yearly hosting and domain fee is paid (domain: .com ${taka(1800)}, .com.bd ${taka(1500)}, .bd ${taka(2200)} a year).
 - CONDITIONS (the CONDITIONS button on the plan pages; tell them when asked about domain, hosting, renewal or conditions):
 ${PLAN_CONDITIONS.map((c, i) => `  ${i + 1} ${c}`).join('\n')}

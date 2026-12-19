@@ -1405,3 +1405,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - Dec 18 2026 23:30 (owner): IRIS checks the 5 agents' work and proposes fixes (owner only) — _shared/irisTeam.ts, iris-daily v13. Note: docs/work-notes/2026-12-18-iris-team-check.md. LOCKED.
 - Dec 18 2026 23:50 (owner): Pathao/RedX delivery status sync (store-courier v29), team learns lessons from the owner (agentBrains/learnFromBoss.ts), IRIS shown as RAFI. Note: docs/work-notes/2026-12-18-courier-sync-learning-rafi.md. LOCKED.
 - Dec 19 2026: NAIRA send gate (_shared/sendCheck.ts, fb-webhook v30 nairaGate on Messenger + comments, Gemini 2048) and TRUTH_NOW for all six agents (src/lib/agentBrains/nowTruth.ts via agentTalk.ts). Note: docs/work-notes/2026-12-19-mira-live-test.md
+- Dec 19 2026: LIFETIME 26,000 / +ROSE 31,000 ('lifetime_rose') / hosting 8,000 from year 2 — server functions + every price text. Note: docs/work-notes/2026-12-19-lifetime-26000.md

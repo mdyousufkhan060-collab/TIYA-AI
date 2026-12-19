@@ -39,7 +39,7 @@ export const StorePlansTable: React.FC<{ dark?: boolean; startOpen?: boolean }> 
                 ))}
                 <tr>
                   <td className="py-1.5 pr-2 font-bold">আজীবন</td>
-                  <td colSpan={SELL_PLANS.length} className={`py-1.5 pr-2 font-extrabold ${c.head}`}>LIFETIME website · {tk(live.lifetime)} একবার</td>
+                  <td colSpan={SELL_PLANS.length} className={`py-1.5 pr-2 font-extrabold ${c.head}`}>LIFETIME website · {tk(live.lifetime)} একবার · ROSE ১ বছর সহ {tk(live.lifetime + 5000)}</td>
                 </tr>
               </tbody>
             </table>

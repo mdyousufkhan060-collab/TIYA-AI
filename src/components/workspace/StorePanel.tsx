@@ -716,11 +716,12 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
 type PriceRow = { plan: StorePlanId; monthly: number; stores: number; products: number; storage_gb: number; staff: number; own_domain: boolean };
 /** Terms of the one-time LIFETIME website (also shown on myrosebd.com/start) */
 // 🔒 Dec 14 2026 (owner OK): LIFETIME terms — the full step-by-step breakdown is LifetimeBreakdown.tsx (shown next to this)
-export const lifetimeTerms = (price: number, giftMonths = 0) =>
-  `One payment of ${tk(price)}: your website for life + domain & hosting for the first year + ROSE ${giftMonths || 12} months. From year 2: domain & hosting 7,999 Tk a year (needed to keep the shop open); ROSE 5,000 Tk a year only if you want it. Small fixes are free for life; a big change or new design is charged separately, agreed with you first.`;
+export const lifetimeTerms = (price: number, _giftMonths = 0) =>
+  `One payment of ${tk(price)}: your website for life + domain & hosting free for the first year. With ROSE Premium for 1 year: ${tk(price + 5000)}. From year 2: domain & hosting 8,000 Tk a year (needed to keep the shop open); ROSE 5,000 Tk a year only if you want it. Small fixes are free for life; a big change or new design is charged separately, agreed with you first.`;
 export const BuyPlan: React.FC<{ current?: Access; onPaid?: () => void; startPlan?: string; startMonths?: number }> = ({ current, onPaid, startPlan, startMonths }) => {
   const [prices, setPrices] = useState<PriceRow[]>([]);
   const [lifePrice, setLifePrice] = useState(0);
+  const [withRose, setWithRose] = useState(false); // 🔒 Dec 19 2026 (owner): LIFETIME + ROSE Premium 1 year (+5,000) = plan 'lifetime_rose'
   const gift = useLifetimeGift();
   const [pay, setPay] = useState<{ bkash?: string; nagad?: string; rocket?: string }>({});
   const [plan, setPlan] = useState<StorePlanId | 'lifetime'>(startPlan === 'lifetime' || SELL_PLANS.includes(startPlan as StorePlanId) ? (startPlan as StorePlanId) : 'starter');
@@ -753,12 +754,12 @@ export const BuyPlan: React.FC<{ current?: Access; onPaid?: () => void; startPla
   const row = prices.find((p) => p.plan === plan);
   const refPct = useRefDiscount(); // 🔒 Dec 13 2026: REFER & EARN discount (server takes the same %)
   const refOn = !life && months === 12 ? refPct : 0; // only the 12-month plan gets the friend discount
-  const total = withRef(life ? lifePrice : row ? livePrice(live, row.plan, months) : 0, refOn);
+  const total = withRef(life ? lifePrice + (withRose ? 5000 : 0) : row ? livePrice(live, row.plan, months) : 0, refOn);
   const number = method === 'bKash' ? pay.bkash : method === 'Nagad' ? pay.nagad : pay.rocket;
   const send = async () => {
     setBusy(true);
     setMsg('');
-    const { data, error } = await supabase.rpc('submit_store_payment', { p_plan: plan, p_months: life ? 0 : months, p_method: method, p_sender: sender, p_trx: trx });
+    const { data, error } = await supabase.rpc('submit_store_payment', { p_plan: life && withRose ? 'lifetime_rose' : plan, p_months: life ? 0 : months, p_method: method, p_sender: sender, p_trx: trx });
     setBusy(false);
     const r = data as { ok: boolean; message: string; auto?: boolean } | null;
     setMsg(error ? error.message : r?.message || '');
@@ -797,6 +798,16 @@ export const BuyPlan: React.FC<{ current?: Access; onPaid?: () => void; startPla
           </button>
         )}
         {life && <LifetimeGift lifePrice={lifePrice} theme="dark" />}
+        {life && (
+          <div className="grid grid-cols-2 gap-1">
+            {([[false, 'WEBSITE ONLY', lifePrice], [true, 'WEBSITE + ROSE 1 YEAR', lifePrice + 5000]] as const).map(([v, t, n]) => (
+              <button key={t} type="button" onClick={() => setWithRose(v)} className={`border p-2 text-left ${withRose === v ? 'border-amber-400 bg-amber-500/10' : 'border-white/10 bg-black/30'}`}>
+                <span className="block text-[11.5px] font-bold text-white">{t}</span>
+                <span className="block text-[12.5px] font-bold text-amber-300">{tk(n)}</span>
+              </button>
+            ))}
+          </div>
+        )}
         {life && <LifetimeBreakdown lifePrice={lifePrice} dark />}
         {!life && <p className="pt-1 text-[11px] font-bold tracking-wider text-teal-300">2 · HOW LONG</p>}
         {!life && <div className="grid grid-cols-5 gap-1">
@@ -808,7 +819,7 @@ export const BuyPlan: React.FC<{ current?: Access; onPaid?: () => void; startPla
             </button>
           ))}
         </div>}
-        <p className="text-[11px] leading-snug text-slate-300"><b className="text-white">Service:</b> Free service for life: small problems, fixes and small changes cost nothing. A big change or a new design is charged separately — the amount is agreed with you first. Monthly / yearly plans: just renew, hosting is included. LIFETIME: from year 2 only the yearly domain &amp; hosting (7,999 Tk); ROSE only if you want it.</p>
+        <p className="text-[11px] leading-snug text-slate-300"><b className="text-white">Service:</b> Free service for life: small problems, fixes and small changes cost nothing. A big change or a new design is charged separately — the amount is agreed with you first. Monthly / yearly plans: just renew, hosting is included. LIFETIME: from year 2 only the yearly domain &amp; hosting (8,000 Tk); ROSE only if you want it.</p>
         <button type="button" onClick={() => setCond((v) => !v)} className="text-[11.5px] font-bold tracking-wide text-teal-300 underline">CONDITIONS {cond ? '▾' : '›'}</button>
         {cond && (
           <ol className="list-decimal space-y-1 border border-white/10 bg-black/30 py-2 pl-6 pr-2 text-[11px] leading-snug text-slate-200">
@@ -816,7 +827,7 @@ export const BuyPlan: React.FC<{ current?: Access; onPaid?: () => void; startPla
           </ol>
         )}
         <div className="flex items-center border border-amber-400/40 bg-amber-500/10 p-2">
-          <span className="flex-1 text-[12px] text-amber-100">{life ? 'LIFETIME WEBSITE · one-time' : `${STORE_PLANS[plan as StorePlanId]?.label} · ${months} months`}</span>
+          <span className="flex-1 text-[12px] text-amber-100">{life ? `LIFETIME WEBSITE${withRose ? ' + ROSE 1 YEAR' : ''} · one-time` : `${STORE_PLANS[plan as StorePlanId]?.label} · ${months} months`}</span>
           {refOn > 0 && <span className="mr-2 text-[11px] font-bold text-emerald-300">-{refOn}% friends</span>}{refPct > 0 && !refOn && <span className="mr-2 text-[10.5px] text-emerald-300">12 months = -{refPct}%</span>}<span className="text-[17px] font-extrabold text-amber-300">{tk(total)}</span>
         </div>
       </div>
