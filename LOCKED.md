@@ -1441,3 +1441,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-19 — 02 Chats new look (ChatsList.tsx). Note: docs/work-notes/2026-12-19-chats-page.md
 - 2026-12-19 — 4.4 Writer & documents (WriterPro.tsx). Note: docs/work-notes/2026-12-19-writer-pro.md
 - 2026-12-19 — /demos: admin phone picture = real shop admin look (shop colour, numbers, chart, orders) + shop blocks square (public/demos/index.html).
+- 2026-12-19 — /demos picture viewer: tap a phone picture → big view, ‹ ›, zoom −/+/pinch/double-tap, drag, swipe, × (public/demos/index.html).
