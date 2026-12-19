@@ -62,3 +62,4 @@ How the apps get changes:
 - 2026-12-19 — 3.3 Phone control look: web only (the Android app loads the website), no store update.
 - 2026-12-19 — 3.5 Privacy one page: web only, no store update.
 - 2026-12-19 — 3.6 About & guide: web only, no store update.
+- 2026-12-19 — app-return.html look: web only, no store update.
