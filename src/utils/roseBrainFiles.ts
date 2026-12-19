@@ -21,8 +21,7 @@ import { ACTIONS } from './roseFiles/phoneTools';
 import { PERSONAL } from './roseFiles/personalMode';
 import { STUDENT } from './roseFiles/studentMode';
 import { BUSINESS } from './roseFiles/businessMode';
-import { ADMIN } from './roseFiles/roseAdmin';
-import { WHATS_NEW_ADMIN } from './roseFiles/whatsNew';
+import { ADMIN_SECRET } from './roseFiles/adminSecret';
 import { WHATS_NEW_USER } from './roseFiles/whatsNewUser';
 import { plansFile } from './roseFiles/plansAndModes';
 import { plansGuideFile } from './roseFiles/plansGuide';
@@ -41,7 +40,6 @@ import { ORDER_SHIELD } from './roseFiles/orderShield';
 import { premiumFile } from './roseFiles/premiumPlan';
 import { roseShopsFile } from './roseFiles/roseShops';
 import { SITE_TOUR } from './roseFiles/siteTour';
-import { SITE_STUDIO } from './roseFiles/siteStudio';
 import { REPLY_STYLE } from './roseFiles/replyStyle';
 import { BANK_GUARD } from './roseFiles/bankGuard';
 import { premiumBenefitsFile } from './roseFiles/premiumBenefits';
@@ -83,8 +81,7 @@ export function allFiles(): F[] {
     f('personal-mode', 'Personal mode', PERSONAL),
     f('student-mode', 'Student mode', STUDENT),
     f('business-mode', 'Business mode', BUSINESS),
-    f('rose-admin', 'Admin panel (admin only)', ADMIN, 'admin'),
-    f('whats-new-admin', "What's new (admin)", WHATS_NEW_ADMIN, 'admin'),
+    f('admin-secret', 'ROSE does not know the main admin panel', ADMIN_SECRET), // 🔒 Dec 19 2026
     f('whats-new', "What's new in ROSE", WHATS_NEW_USER),
     f('plans', 'Plans, modes and prices', plansFile()),
     f('plans-guide', 'How to choose a plan or website', plansGuideFile()),
@@ -100,7 +97,6 @@ export function allFiles(): F[] {
     f('premium', 'ROSE Premium credits', premiumFile()),
     f('rose-shops', 'ROSE demo shops and designs', roseShopsFile(false)),
     f('site-tour', 'Showing the website (tour)', SITE_TOUR),
-    f('site-studio', 'Site studio: big design changes (admin)', SITE_STUDIO, 'admin'),
     f('reply-style', 'Reply style: voice, text or both; mic mute', REPLY_STYLE),
     f('bank-guard', 'Bank apps and ROSE Access', BANK_GUARD),
     f('premium-benefits', 'What Premium gives', premiumBenefitsFile()),

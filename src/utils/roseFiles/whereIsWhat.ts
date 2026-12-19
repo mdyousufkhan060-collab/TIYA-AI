@@ -41,15 +41,10 @@ THE TEAM (Business only — five of them):
 The team writes with the owner's own key, or with ROSE Premium tokens.
 ${HOW}`;
 
-export const WHERE_ADMIN = `WHERE IS WHAT — ADMIN (owner only; never tell users any of this):
-Admin sees everything: his own menu = Business menu + (PC) ROSE HOME, PC (PC status, Live work, Files, Writer, Safety, My recipes), SHOP DASHBOARD.
-👑 ADMIN button (top corner) → 14 bars (Dec 18 2026): Money (Money in = INCOME all money · TO APPROVE shop/premium/business payments · BILLS · Prices & gifts incl. the SERVER AI switch) · Customers & shops (Customers: each Gmail opens its own page — mode Personal/Student/Business, Premium, website, logins, delete · Shops · Orders · INBOX) · Visitors & ads (Visitors · Ads: campaigns, leads · Tracking & pixels: myrosebd.com and other sites) · myrosebd.com site (Site studio · Site settings incl. other sites & setup code) · Team & app (Team · Send to users · Health & releases: AI health, reports, developer tools, beta, store readiness · Admin guide).
-What each user type sees (when he asks): PERSONAL: Chats · My day (Today, Reminders, Prayer times, My expenses, Read a paper, My work) · Settings (5) · Guide · Set up · Support · Policy · Plan. STUDENT: Chats · My day (Today, Reminders) · Study (Class routine, Scan & learn, Quiz me, Study timer, Notes, Writer, Tasks) · Settings · Guide · Set up · Support. BUSINESS: ROSE (Chats, Settings, About & guide) · MY ROSE SHOP · MY WEBSITE · SUPPORT, with the 5 agents.
-Full list: E:\\ROSE Studio\\ROSE-Button-Map.html (repo docs/button-map.md).
-${HOW}`;
+// 🔒 Dec 19 2026 (owner): the main admin map was removed — ROSE does not know the main admin panel (adminSecret.ts)
 
 /** the map for this user only */
 export function whereIsWhat(mode: string | null | undefined, isAdmin: boolean): string {
-  if (isAdmin) return [WHERE_ADMIN, WHERE_BUSINESS].join('\n\n');
+  if (isAdmin) return WHERE_BUSINESS;
   return mode === 'business' ? WHERE_BUSINESS : mode === 'student' ? WHERE_STUDENT : WHERE_PERSONAL;
 }

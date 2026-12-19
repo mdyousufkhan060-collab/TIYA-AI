@@ -16,8 +16,7 @@ import { ACTIONS } from './roseFiles/phoneTools';
 import { PERSONAL } from './roseFiles/personalMode';
 import { STUDENT } from './roseFiles/studentMode';
 import { BUSINESS } from './roseFiles/businessMode';
-import { ADMIN } from './roseFiles/roseAdmin';
-import { WHATS_NEW_ADMIN } from './roseFiles/whatsNew';
+import { ADMIN_SECRET } from './roseFiles/adminSecret'; // 🔒 Dec 19 2026: no main-admin knowledge
 import { WHATS_NEW_USER } from './roseFiles/whatsNewUser';
 import { plansFile } from './roseFiles/plansAndModes';
 import { plansGuideFile } from './roseFiles/plansGuide';
@@ -29,7 +28,6 @@ import { premiumFile } from './roseFiles/premiumPlan';
 import { refreshLivePrices } from './roseFiles/livePrices';
 import { roseShopsFile } from './roseFiles/roseShops';
 import { SITE_TOUR } from './roseFiles/siteTour';
-import { SITE_STUDIO } from './roseFiles/siteStudio';
 import { REPLY_STYLE } from './roseFiles/replyStyle';
 import { BANK_GUARD } from './roseFiles/bankGuard';
 import { premiumBenefitsFile } from './roseFiles/premiumBenefits';
@@ -91,12 +89,10 @@ export function getRoseGuideParts(mode: string | null | undefined, isAdmin: bool
     const asks = (re: RegExp) => re.test(a);
     return [
       ...getRoseGuideParts('business', false, a || 'x'),
-      ADMIN,
+      ADMIN_SECRET,
       asks(WHERE_ASK) ? whereIsWhat(null, true) : '',
-      asks(WANTS_NEW) ? WHATS_NEW_ADMIN : '',
       asks(/pitch|পিচ|বিক্রি|sell|মার্কেটিং|marketing|কাস্টমার আনা|প্রচার|বিজ্ঞাপন/i) ? ADMIN_PITCH : '',
       asks(WANTS_STORE) || asks(/ডিজাইন|design|ডেমো|demo/i) ? roseShopsFile(true) : '',
-      asks(WANTS_STORE) || asks(/স্টুডিও|studio|এডিট|edit/i) ? SITE_STUDIO : '',
       asks(/স্টুডেন্ট|student|ছাত্র/i) ? STUDENT : '',
       asks(/পার্সোনাল|personal/i) ? PERSONAL : '',
       asks(FB_PAGE_ASK) ? FB_PAGE_SETUP : '',
@@ -209,14 +205,14 @@ export function guideByTopic(topic: string, mode: string | null | undefined, isA
     case 'community': return COMMUNITY;
     case 'gmail_login': return GMAIL_LOGIN;
     case 'updates': return BETA_UPDATE;
-    case 'whats_new': return isAdmin ? WHATS_NEW_ADMIN : WHATS_NEW_USER;
+    case 'whats_new': return WHATS_NEW_USER; // 🔒 Dec 19 2026: no main-admin news for ROSE
     case 'fb_page_setup': return biz ? FB_PAGE_SETUP : onlyBiz('FACEBOOK PAGE SETUP');
     case 'ads': return biz ? META_ADS + '\n\n' + META_CONNECT : onlyBiz('FACEBOOK / INSTAGRAM ADS by ROSE');
     case 'schedule': return biz ? PAGE_SCHEDULE : onlyBiz('SCHEDULING PAGE VIDEOS by ROSE');
     case 'pc': return biz ? `${PC_WORK}\n${PC_LIKE_CLAUDE}` : 'ROSE ON THE PC (PC control) is a BUSINESS plan feature: say so in one line and how to take Business; Personal/Student have WRITER.';
     case 'admin_panel': return isAdmin ? ADMIN : 'Never describe the Admin panel to normal users.';
     case 'admin_pitch': return isAdmin ? ADMIN_PITCH : '';
-    case 'site_studio': return isAdmin ? SITE_STUDIO : '';
+    case 'site_studio': return ''; // 🔒 Dec 19 2026: main admin is not ROSE's knowledge
     case 'cleanup': return isAdmin ? [CLEANUP_GUIDE, CLEANUP_ZAYAN, CLEANUP_ARIN, CLEANUP_MIRA, CLEANUP_NAIRA].join('\n\n') : '';
     default: return '';
   }
