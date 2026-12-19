@@ -40,3 +40,4 @@ How the apps get changes:
 - Play forbids Accessibility that lets an app act by itself (policy, Jan 2026): the Play build has no RoseAccessService
   (play/AndroidManifest.xml). Keep it that way. Web APK keeps it.
 - From Jan 27 2027 AppFunctions must follow Play policy (no deceiving agents, no bypassing security).
+| 2026-12-19 | MIRA nightly self-check (server only) | No Play / Microsoft Store update needed |

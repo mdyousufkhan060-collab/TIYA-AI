@@ -1407,3 +1407,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - Dec 19 2026: NAIRA send gate (_shared/sendCheck.ts, fb-webhook v30 nairaGate on Messenger + comments, Gemini 2048) and TRUTH_NOW for all six agents (src/lib/agentBrains/nowTruth.ts via agentTalk.ts). Note: docs/work-notes/2026-12-19-mira-live-test.md
 - Dec 19 2026: LIFETIME 26,000 / +ROSE 31,000 ('lifetime_rose') / hosting 8,000 from year 2 — server functions + every price text. Note: docs/work-notes/2026-12-19-lifetime-26000.md
 - Dec 19 2026: agent_lessons (NAIRA stops + owner's own answers → lessons in MIRA's prompt), fb-webhook v31. Note: docs/work-notes/2026-12-19-agent-lessons.md
+- 2026-12-19 · MIRA nightly self-check (mira_golden, mira_selfcheck, _mira_selfcheck_start/_eval, crons 06:21/06:41 Dhaka, mira-test v5) · supabase/migrations/20261219_mira_selfcheck.sql · docs/work-notes/2026-12-19-mira-selfcheck.md
