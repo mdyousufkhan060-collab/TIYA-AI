@@ -26,6 +26,7 @@ const G = "https://graph.facebook.com/v25.0";
 const GEMINI = "https://generativelanguage.googleapis.com/v1beta";
 const GROQ = "https://api.groq.com/openai/v1/chat/completions";
 import { VERIFY } from "./verify.ts"; // Meta's one-time webhook check word (own small file)
+import { nairaGate } from "../_shared/sendCheck.ts"; // 🔒 Dec 19 2026 (owner): NAIRA checks every auto reply before it goes out
 const APPROVAL_URL = `${Deno.env.get("SUPABASE_URL")}/functions/v1/rose-approval`;
 const esc = (t: unknown) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
 const db = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
@@ -70,7 +71,7 @@ async function askGemini(system: string, user: string): Promise<string | null> {
       const r = await fetch(`${GEMINI}/models/${model}:generateContent`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: { maxOutputTokens: 900, temperature: 0.5 } }),
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: { maxOutputTokens: 2048, temperature: 0.5 } }), // Dec 19 2026: 900 cut long JSON replies (MAX_TOKENS)
         signal: AbortSignal.timeout(40000),
       }).catch(() => null);
       const d = r ? await r.json().catch(() => null) : null;
@@ -232,7 +233,7 @@ async function onComment(page: any, v: any) {
     'Return ONLY JSON: {"action":"reply"|"ask_owner"|"ignore","reply":"the comment reply (for ask_owner: a short holding line like a little later we will tell you)","kind":"discount|complaint|refund|price|order|other","percent":number|null,"owner_note":"one short Bengali line telling the owner what the customer wants and what you suggest"}',
     `BUSINESS DATA:\n${data.text}`,
   ].filter(Boolean).join("\n");
-  const j = jsonOf(await ask(null, system, `POST: ${v.post_id || ""}\nCUSTOMER ${who} WROTE: ${text}`));
+  const j = nairaGate(jsonOf(await ask(null, system, `POST: ${v.post_id || ""}\nCUSTOMER ${who} WROTE: ${text}`)), data.text, text);
   if (!j) { await db.from("business_messages").update({ needs_human: true, status: "ai_failed" }).eq("id", msg.id); return; }
   const action = ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner";
   if (action === "ignore") { await db.from("business_messages").update({ status: "ignored", handled: true }).eq("id", msg.id); return; }
@@ -403,7 +404,7 @@ async function onMessage(page: any, ev: any) {
     'Return ONLY JSON: {"action":"reply"|"ask_owner"|"ignore","reply":"the message (for ask_owner: a short holding line)","kind":"discount|complaint|refund|price|order|other","percent":number|null,"owner_note":"one short Bengali line for the owner"}',
     `BUSINESS DATA:\n${data.text}`,
   ].filter(Boolean).join("\n");
-  const j = jsonOf(await ask(null, system, `${thread ? `CHAT SO FAR:\n${thread}\n` : ""}CUSTOMER ${who} WROTE NOW: ${text}`));
+  const j = nairaGate(jsonOf(await ask(null, system, `${thread ? `CHAT SO FAR:\n${thread}\n` : ""}CUSTOMER ${who} WROTE NOW: ${text}`)), data.text, text);
   if (!j) { await db.from("business_messages").update({ needs_human: true, status: "ai_failed" }).eq("id", msg.id); return; }
   const action = ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner";
   if (action === "ignore") { await db.from("business_messages").update({ status: "ignored", handled: true }).eq("id", msg.id); return; }

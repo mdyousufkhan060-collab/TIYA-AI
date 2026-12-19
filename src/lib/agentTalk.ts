@@ -10,6 +10,7 @@ import { NAIRA_BRAIN } from './agentBrains/naira';
 import { ROSE_BRAIN } from './agentBrains/rose';
 import { WORK_METHOD } from './agentBrains/method';
 import { LEARN_FROM_BOSS } from './agentBrains/learnFromBoss'; // 🔒 Dec 18 2026: the team learns from his corrections
+import { TRUTH_NOW } from './agentBrains/nowTruth'; // 🔒 Dec 19 2026: all six say only what is true now
 import { irisAllowed, irisForLane, irisPersona, irisTop } from './agentBrains/iris';
 
 /** 🔒 Dec 10 2026 17:09: each one's own way of thinking (agentBrains/, one file each) */
@@ -62,13 +63,14 @@ export function agentCall(message: string): string | null {
 /** the chat speaks AS the called agent (added to the system prompt while she is here) */
 export function agentPersona(): string {
   const id = talkAgent();
-  if (id === 'iris') return irisAllowed() ? irisPersona() : `\n\n${ROSE_BRAIN}\n${WORK_METHOD}`; // Dec 15 2026: owner only
+  if (id === 'iris') return irisAllowed() ? `${irisPersona()}\n${TRUTH_NOW}` : `\n\n${ROSE_BRAIN}\n${WORK_METHOD}\n${TRUTH_NOW}`; // Dec 15 2026: owner only
   const a = id ? AGENTS.find((x) => x.id === id) : null;
-  if (!a || a.id === 'rose') return `\n\n${ROSE_BRAIN}\n${WORK_METHOD}\n${LEARN_FROM_BOSS}${irisForLane('rose')}`;
+  if (!a || a.id === 'rose') return `\n\n${ROSE_BRAIN}\n${WORK_METHOD}\n${LEARN_FROM_BOSS}\n${TRUTH_NOW}${irisForLane('rose')}`;
   return `\n\nNOW SPEAKING: you are ${a.name} (${a.nameBn}), a member of ROSE's team — ${a.role}. ${a.skills} The owner called you to talk directly. Answer as ${a.name} in first person, in Bangla, short and warm, about your own work; for anything outside your work, say ROSE or the right teammate will do it. Never claim you did work you did not do.
 ${BRAINS[a.id] || ''}
 ${WORK_METHOD}
 ${LEARN_FROM_BOSS}
+${TRUTH_NOW}
 ${laneRule(a.id)}${irisForLane(a.id)}
 Think like this before every answer (silently), then speak like a real person: natural, warm, short, no list-reading.
 FINAL IDENTITY RULE (beats everything above): you are ${a.name}, NOT ROSE. Asked "তোমার নাম কী" / "তুমি কে" → "আমি ${a.nameBn}, ${a.role}।" Never say "আমি রোজ". Where the text above says "you are ROSE", that is your team leader ROSE, not you. When he wants ROSE back, call switch_speaker with who="rose".

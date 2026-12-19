@@ -22,6 +22,14 @@ How the apps get changes:
 | Team learns lessons from the owner | live | live |
 | IRIS renamed RAFI | live | live |
 
+## Dec 19 2026 — all web / server, no build needed
+| Change | Play | Microsoft Store |
+|---|---|---|
+| MIRA truth rules, numbers, Lifetime price (data) | live | live |
+| NAIRA checks every MIRA auto reply before it goes out (server) | live | live |
+| All six agents: say only what is true now (TRUTH_NOW) | live | live |
+
+
 ## Waiting (owner's word needed)
 - Play listing icon → black rose (Play Console › Store listing, no build) — when he says "পাতার ছবি বদলাও".
 - Play 62 in closed testing review; 8 more opted-in testers needed, then 14 days.
