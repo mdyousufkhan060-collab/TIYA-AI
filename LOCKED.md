@@ -1413,3 +1413,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-19 · Small ROSE icons → MY ROSE BD logo (PC menu, RoseNav, PageInbox, ShopDashboard, StorePanel ×3, order notification, shop footer); ROSE's face kept on home, chat, talking face, team office, homepage hero · docs/work-notes/2026-12-19-rose-small-logos.md
 - 2026-12-19 · Homepage ROSE balls black with white rose (rings grey); Download › Android APK card: red ROSE AI icon + what the app does · public/home-new/index.html
 - 2026-12-19 · Shop websites PC look: ACCOUNT two columns; the 5-button bottom bar stays on PC (owner 16:14, header links removed) · store.html, store-app.js (inbox175)
+- 2026-12-19 · Shop welcome mail to every new shop owner (shop-welcome-run, _shop_welcome_list, stores.welcome_mail_at, cron every 5 min) · docs/work-notes/2026-12-19-shop-welcome-mail.md
