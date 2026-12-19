@@ -482,6 +482,15 @@ function start(S, P, liveId) {
       if (it[0] === '#/offers') return '<a href="#/offers" class="mid' + (on ? ' on' : '') + '"><span class="mi">' + it[1] + '</span>' + it[2] + '</a>';
       return '<a href="' + it[0] + '" class="' + (on ? 'on' : '') + '">' + it[1] + it[2] + (it[0] === '#/cart' && c ? '<i>' + c + '</i>' : '') + '</a>';
     }).join('') + '</div>';
+    // 🔒 Dec 19 2026 (owner OK, pc_account_mockup): on PC the phone bar is hidden (CSS) and these links sit next to the shop name
+    try {
+      var lg = document.querySelector('header.top .logo'), pn = document.getElementById('pcnav');
+      if (lg && !pn) { pn = document.createElement('nav'); pn.id = 'pcnav'; pn.className = 'pcnav'; lg.insertAdjacentElement('afterend', pn); }
+      if (pn) pn.innerHTML = [['#/', t('home')], ['#/categories', t('categories')], ['#/offers', t('offers')], ['#/account', t('account')]].map(function (x) {
+        var on = x[0] === '#/' ? (h === '#/' || h === '#' || h === '') : h.indexOf(x[0]) === 0;
+        return '<a href="' + x[0] + '"' + (on ? ' class="on"' : '') + '>' + esc(x[1]) + '</a>';
+      }).join('');
+    } catch (e) {}
   }
 
   var PHARM = /medicare|pharm/i.test((S.template || '') + ' ' + (S.type || '') + ' ' + (typeof demoId === 'string' ? demoId : ''));

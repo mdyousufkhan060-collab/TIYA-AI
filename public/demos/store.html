@@ -637,8 +637,34 @@
   #zoomV img { max-width: 100%; max-height: 100%; object-fit: contain; transform-origin: 0 0; will-change: transform; user-select: none; -webkit-user-drag: none; }
   #zoomV .zx { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 12px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.18); color: #fff; font-size: 26px; line-height: 1; }
   #zoomV .zn { position: absolute; bottom: calc(16px + env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; color: #fff; font: 500 13px system-ui, sans-serif; opacity: .8; }
+  /* 🔒 Dec 19 2026 (owner OK, pc_account_mockup): PC look — ACCOUNT in two columns (left: offer/profile card + menu list,
+     right: orders, sign in, help; new products full width), the phone bottom bar hidden, Home · Categories · Offers · Account
+     links next to the shop name. Phones (under 1000 px) are unchanged. */
+  .pcnav { display: none; }
+  @media (min-width: 1000px) {
+    .pcnav { display: flex; gap: 22px; align-items: center; margin-left: 28px; margin-right: auto; font-weight: 700; font-size: 14px; }
+    .pcnav a { color: #334155; text-decoration: none; padding-bottom: 3px; border-bottom: 2px solid transparent; }
+    .pcnav a.on { color: var(--c); border-bottom-color: var(--c); }
+    body.dark .pcnav a { color: #e5e7eb; } body.dark .pcnav a.on { color: var(--c); }
+    #nav { display: none !important; } body { padding-bottom: 0 !important; }
+    .accw { max-width: 900px; }
+    .accw:not(.signin) { max-width: 1200px; }
+    .accw:not(.signin)::after { content: ""; display: block; clear: both; }
+    .accw:not(.signin) > * { margin-left: 358px !important; }
+    .accw:not(.signin) > .atop, .accw:not(.signin) > .ag4 { float: left; clear: left; width: 340px; margin-left: 0 !important; }
+    .accw:not(.signin) > .atop { border-radius: 14px !important; margin-bottom: 12px !important; }
+    .accw:not(.signin) > .ag4 { grid-template-columns: 1fr; text-align: left; row-gap: 0; padding: 6px 0; }
+    .accw:not(.signin) > .ag4 a { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; padding: 11px 16px; border-bottom: 1px solid #eef0f4; }
+    body.dark .accw:not(.signin) > .ag4 a { border-bottom-color: #1f2937; }
+    .accw:not(.signin) > .ag4 a:last-child { border-bottom: 0; }
+    .accw:not(.signin) > .ag4 em { font-size: 20px; margin: 0; }
+    .accw:not(.signin) > .acard:not(.ag4), .accw:not(.signin) > .sin2, .accw:not(.signin) > button { margin-top: 0 !important; margin-bottom: 12px !important; }
+    .accw:not(.signin) > .head { clear: both; margin-left: 0 !important; padding-top: 8px; }
+    .accw:not(.signin) > .grid { margin-left: 0 !important; }
+    .accw:not(.signin) .me2 b { max-width: 200px; }
+  }
 </style>
-<link rel="preload" as="script" href="/demos/store-app.js?v=inbox174" />
+<link rel="preload" as="script" href="/demos/store-app.js?v=inbox175" />
 </head>
 <body class="look2"><!-- 🔒 Dec 17 2026 (owner: no layout shift): LOOK 2 from the first paint, not after the code -->
 <div class="demo" id="demoBar"><div class="wrap"><span><b>DEMO STORE</b> · sample products · <b>ROSE Store Builder</b></span><span style="display:flex;gap:6px"><a id="adminLink" href="/demos/admin.html" style="background:#fff">See admin</a></span></div></div>
@@ -693,7 +719,7 @@
 <script src="/demos/vtick.js?v=7"></script>
 <script src="/demos/imgfit.js?v=1"></script>
 <script src="/demos/litefill.js?v=1"></script>
-<script src="/demos/store-app.js?v=inbox174"></script>
+<script src="/demos/store-app.js?v=inbox175"></script>
 <script>
 (function () {
   try {
