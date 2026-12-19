@@ -1,5 +1,6 @@
 import { MyRecipes } from './MyRecipes';
 import { PhoneControlList, type PcPerm } from './PhoneControlList';
+import { AboutGuideList } from './AboutGuideList';
 import React, { useEffect, useState } from 'react';
 import { Lock, RefreshCw, Mic, Camera, Contact, Phone, MessageSquare, Bell, Hand, Layers, BatteryFull, ShieldCheck } from 'lucide-react';
 import { TiyaSettings, VoiceState } from '../../types/tiya';
@@ -114,8 +115,8 @@ export const AboutGuidePage: React.FC<AboutPageProps> = ({
   };
 
   useEffect(() => {
-    if (subpage === 'health_check') {
-      runHealthCheck();
+    if (subpage === 'health_check' || !subpage) {
+      runHealthCheck(); // Dec 19 2026: also on the main page (health check shown there)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [subpage]);
@@ -139,6 +140,49 @@ export const AboutGuidePage: React.FC<AboutPageProps> = ({
       : subpage;
 
   const activeBar = bars.find((b) => b.id === resolvedSubpage);
+
+  const buildHealth = () => {
+    const keyRow = (state: CheckState, hasKey: boolean) => {
+      if (state === 'checking') return { value: 'CHECKING...', ok: true };
+      if (state === 'ok') return { value: 'READY', ok: true };
+      if (state === 'error') return { value: 'ERROR', ok: false };
+      if (!hasKey && canUseWithoutKey) return { value: isAdmin ? 'ADMIN · SERVER' : 'PREMIUM · SERVER', ok: true };
+      return { value: 'NO KEY', ok: false };
+    };
+    const g = keyRow(gemini.state, Boolean(geminiKey));
+    const q = keyRow(groq.state, Boolean(groqKey));
+
+    const voiceReady = gemini.state === 'ok' || (!geminiKey && canUseWithoutKey);
+    const voiceRow = running
+      ? { value: 'CHECKING...', ok: true }
+      : voiceReady
+        ? { value: voiceState === 'idle' ? 'READY' : voiceState.toUpperCase(), ok: true }
+        : { value: 'NEEDS GEMINI KEY', ok: false };
+
+    const micRow =
+      micState === 'granted'
+        ? { value: 'ALLOWED', ok: true }
+        : micState === 'denied'
+          ? { value: 'BLOCKED', ok: false }
+          : { value: 'TAP TO ALLOW', ok: false };
+
+    const rows: Array<{ label: string; value: string; ok: boolean; detail?: string; onClick?: () => void }> = [
+      { label: 'GEMINI KEY', ...g, detail: gemini.detail, onClick: g.ok ? undefined : onOpenConnections },
+      { label: 'GROQ KEY', ...q, detail: groq.detail, onClick: q.ok ? undefined : onOpenConnections },
+      { label: 'VOICE', ...voiceRow, onClick: voiceRow.ok ? undefined : onOpenConnections },
+      { label: 'MICROPHONE', ...micRow, onClick: micRow.ok ? undefined : askMic },
+      { label: 'ACCOUNT', value: hasSession ? (isAdmin ? 'ADMIN' : 'SIGNED IN') : 'SIGNED OUT', ok: hasSession },
+    ];
+
+    const hint =
+      micState === 'denied'
+        ? 'Microphone is blocked. Open browser site settings for myrosebd.com and allow Microphone.'
+        : rows.some((r) => !r.ok && r.label !== 'MICROPHONE')
+          ? 'Tap a yellow row to fix it.'
+          : '';
+
+    return { rows, hint };
+  };
 
   if (resolvedSubpage === 'health_check') {
     const keyRow = (state: CheckState, hasKey: boolean) => {
@@ -175,7 +219,7 @@ export const AboutGuidePage: React.FC<AboutPageProps> = ({
 
     const hint =
       micState === 'denied'
-        ? 'Microphone is blocked. Open browser site settings for tiya-ai.vercel.app and allow Microphone.'
+        ? 'Microphone is blocked. Open browser site settings for myrosebd.com and allow Microphone.'
         : rows.some((r) => !r.ok && r.label !== 'MICROPHONE')
           ? 'Tap a yellow row to fix it.'
           : '';
@@ -235,7 +279,7 @@ export const AboutGuidePage: React.FC<AboutPageProps> = ({
         '5. Not working? Run HEALTH CHECK and fix the yellow rows.',
       ],
       app_info: [
-        'ROSE is a mobile-only Bengali voice and chat assistant.',
+        'ROSE is a Bangla voice and chat assistant for phone and PC.',
         'Live voice, text chat, memory, and phone actions that always ask before acting.',
         'Help: if voice or chat stops, run HEALTH CHECK first.',
       ],
@@ -257,22 +301,18 @@ export const AboutGuidePage: React.FC<AboutPageProps> = ({
     );
   }
 
+  // 🔒 Dec 19 2026 (owner OK, about_mockup.png): one page, nothing to open (AboutGuideList.tsx); subpages above still open by voice
+  const health = buildHealth();
   return (
-    <SettingsShell title={onOpenHowTo ? 'GUIDE · SET UP' : '01 ABOUT & GUIDE'} onBack={onBack}>
-      <div className="space-y-1.5 pb-3">
-        {bars.map((bar) => (
-          <SettingsBar
-            key={bar.id}
-            badge={bar.num}
-            title={bar.title}
-            value={bar.value}
-            onClick={() => onSelectSubpage(bar.id)}
-            testId={`about-bar-${bar.id}`}
-          />
-        ))}
-        {onOpenHowTo && <SettingsBar badge={String(bars.length + 1).padStart(2, '0')} title="HOW TO SET UP" value="VIDEOS" onClick={onOpenHowTo} testId="about-bar-how_to_setup" />}
-      </div>
-    </SettingsShell>
+    <AboutGuideList
+      rows={health.rows}
+      hint={health.hint}
+      running={running}
+      onRecheck={() => void runHealthCheck()}
+      version={bars[2].value || 'WEB'}
+      onHowTo={onOpenHowTo}
+      onBack={onBack}
+    />
   );
 };
 

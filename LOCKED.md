@@ -1433,3 +1433,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-19 — 3.2 ROSE & You (was Voice & language): RoseAndYouList.tsx + labels. Note: docs/work-notes/2026-12-19-rose-and-you.md
 - 2026-12-19 — 3.3 Phone control new look (PhoneControlList.tsx). Note: docs/work-notes/2026-12-19-phone-control-look.md
 - 2026-12-19 — 3.5 Privacy controls one page (PrivacyList.tsx). Note: docs/work-notes/2026-12-19-privacy-one-page.md
+- 2026-12-19 — 3.6 About & guide one page (AboutGuideList.tsx). Note: docs/work-notes/2026-12-19-about-guide-one-page.md
