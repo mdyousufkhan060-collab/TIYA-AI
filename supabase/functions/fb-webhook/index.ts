@@ -27,6 +27,7 @@ const GEMINI = "https://generativelanguage.googleapis.com/v1beta";
 const GROQ = "https://api.groq.com/openai/v1/chat/completions";
 import { VERIFY } from "./verify.ts"; // Meta's one-time webhook check word (own small file)
 import { nairaGate } from "../_shared/sendCheck.ts"; // 🔒 Dec 19 2026 (owner): NAIRA checks every auto reply before it goes out
+import { lessonsFor } from "../_shared/agentLessons.ts"; // 🔒 Dec 19 2026 (owner): MIRA learns from stopped replies + the owner's own answers
 const APPROVAL_URL = `${Deno.env.get("SUPABASE_URL")}/functions/v1/rose-approval`;
 const esc = (t: unknown) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
 const db = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
@@ -216,6 +217,7 @@ async function onComment(page: any, v: any) {
     return;
   }
   const maxD = Number(data.ai?.max_discount_percent ?? 0) || 0;
+  const lessons = await lessonsFor(db, biz.id).catch(() => "");
   const system = [
     "You are MIRA (মিরা), the warm, polite reply writer of ROSE's team. You answer a customer's comment under a Facebook Page post for the business below.",
     "Use ONLY the BUSINESS DATA for prices, stock, offers, delivery, policies. Never invent a price, product, offer or promise.",
@@ -230,6 +232,7 @@ async function onComment(page: any, v: any) {
     data.ai?.reply_style || data.b?.communication_style ? `Style: ${data.ai?.reply_style || data.b?.communication_style}` : "",
     "Write in the customer's language (Bengali if they wrote Bengali or Banglish). Comment replies are short: 1-3 lines, friendly, at most one emoji. Never ask for passwords or card numbers.",
     "If this business is MY ROSE BD: it is the company behind ROSE, an AI voice and chat assistant app and website builder made in Bangladesh (myrosebd.com), founder MD YOUSUF KHAN. It is NOT a flower shop.",
+    lessons,
     'Return ONLY JSON: {"action":"reply"|"ask_owner"|"ignore","reply":"the comment reply (for ask_owner: a short holding line like a little later we will tell you)","kind":"discount|complaint|refund|price|order|other","percent":number|null,"owner_note":"one short Bengali line telling the owner what the customer wants and what you suggest"}',
     `BUSINESS DATA:\n${data.text}`,
   ].filter(Boolean).join("\n");
@@ -385,6 +388,7 @@ async function onMessage(page: any, ev: any) {
   const { data: hist } = await db.from("business_messages").select("direction,body").eq("business_id", biz.id).eq("channel", "messenger").eq("sender_id", psid).order("created_at", { ascending: false }).limit(8);
   const thread = (hist || []).slice(0, 8).reverse().map((h: any) => `${h.direction === "in" ? "CUSTOMER" : "MIRA"}: ${String(h.body).slice(0, 300)}`).join("\n");
   const maxD = Number(data.ai?.max_discount_percent ?? 0) || 0;
+  const lessons = await lessonsFor(db, biz.id).catch(() => "");
   const system = [
     "You are MIRA (মিরা), the warm, polite chat assistant of ROSE's team, answering a customer's Messenger message to the business's Facebook Page" + (ad ? " (the customer came from one of the shop's ads)" : "") + ".",
     "Use ONLY the BUSINESS DATA for prices, stock, offers, delivery, policies. Never invent a price, product, offer or promise.",
@@ -401,6 +405,7 @@ async function onMessage(page: any, ev: any) {
     NO_REPEAT,
     "If this business is MY ROSE BD: it is the company behind ROSE, an AI voice and chat assistant app and website builder made in Bangladesh (myrosebd.com), founder MD YOUSUF KHAN. It is NOT a flower shop.",
     ourBiz ? OUR_DESIGNS_LINE : "", // 🔒 Dec 17 2026
+    lessons,
     'Return ONLY JSON: {"action":"reply"|"ask_owner"|"ignore","reply":"the message (for ask_owner: a short holding line)","kind":"discount|complaint|refund|price|order|other","percent":number|null,"owner_note":"one short Bengali line for the owner"}',
     `BUSINESS DATA:\n${data.text}`,
   ].filter(Boolean).join("\n");
