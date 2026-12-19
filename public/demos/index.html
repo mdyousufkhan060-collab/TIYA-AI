@@ -330,7 +330,7 @@
       idx = (i + list.length) % list.length; if (cur) cur.remove();
       cur = list[idx].cloneNode(true); cur.removeAttribute('href'); st.insertBefore(cur, st.firstChild);
       z = 1; tx = 0; ty = 0;
-      var h = list[idx].querySelector('h4'); X
+      var h = list[idx].querySelector('h4'); document.getElementById('lbt').textContent = h ? h.innerHTML.replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, '') : '';
       document.getElementById('lbc').textContent = (idx + 1) + ' / ' + list.length;
       document.getElementById('lbo').href = list[idx].getAttribute('href');
       requestAnimationFrame(fit);
