@@ -1417,3 +1417,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-19 · Admin › Customers › Gmail page: phone + WhatsApp numbers shown as big CALL / WHATSAPP buttons (CustomerPageTop.tsx)
 - 2026-12-19 16:40 — Shop welcome mail v3: login Gmail shown under the shop name (YOUR SHOP card). supabase/functions/shop-welcome-run/index.ts (v3)
 - 2026-12-19 17:16 — Shop welcome mail v4: "ভিডিও দেখে শিখুন" card with the YouTube guide (https://youtu.be/KksP2x77a8Q). supabase/functions/shop-welcome-run/index.ts (v4)
+- 2026-12-19 19:10 — Auth mails (password reset 6-digit code etc.) go through Supabase Send Email hook → public.auth_send_email_hook → edge fn auth-mail → Brevo from info@myrosebd.com. supabase/functions/auth-mail, supabase/migrations/20261219_auth_mail_hook.sql
