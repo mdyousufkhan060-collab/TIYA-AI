@@ -1428,3 +1428,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-19 — PC top bar + admin left menu square/compact (DesktopHub.tsx DesktopTopBar, IrisButton.tsx pc, PcMenu.tsx). Note: docs/work-notes/2026-12-19-pc-topbar-admin-menu.md
 - 2026-12-19 — Admin 5.1/5.2/5.3 parts stacked open (AdminStacked.tsx). Note: docs/work-notes/2026-12-19-team-app-stacked.md
 - 2026-12-19 — ROSE/agents have NO main-admin knowledge (adminSecret.ts; roseAdmin.ts deleted; brain rows removed). Note: docs/work-notes/2026-12-19-admin-secret.md
+- 2026-12-19 — Admin 5.1 Team full page: 4 tiles + A/B/C/D rows (AdminTeamPage.tsx, AdminScreen.tsx g_team). Note: docs/work-notes/2026-12-19-team-51-page.md
