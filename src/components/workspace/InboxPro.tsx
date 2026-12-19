@@ -304,7 +304,7 @@ const CustomerPane: React.FC<{
   const returned = orders.filter((o) => /return/i.test(o.status)).length;
   const first = all[0]?.at || c.last.created_at;
   const name = info?.name || c.name;
-  const card: React.CSSProperties = { background: T.card, border: `1px solid ${T.line}`, borderRadius: 18 };
+  const card: React.CSSProperties = { background: T.card, border: `1px solid ${T.line}`, borderRadius: 0 };
 
   let lastDay = '';
   const timeline = (list: Ev[]) => list.map((e, i) => {

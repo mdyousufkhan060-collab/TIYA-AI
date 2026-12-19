@@ -118,7 +118,7 @@ export const ShopMoney: React.FC<{ storeId: string; payNumbers: Record<string, s
     ? { bg: 'transparent', card: '#ffffff', line: '#e5e7eb', tx: '#0f172a', mut: '#64748b', soft: '#f1f5f9', hero: 'linear-gradient(135deg,#ccfbf1 0%,#e0e7ff 100%)', heroP: '#0f766e', segOn: '#0f766e', segOnTx: '#ffffff', chk: '#fffbeb', chkB: '#fcd34d', chkT: '#b45309' }
     : { bg: 'transparent', card: '#0f141d', line: 'rgba(255,255,255,.08)', tx: '#e2e8f0', mut: '#94a3b8', soft: 'rgba(255,255,255,.06)', hero: 'radial-gradient(120% 90% at 0% 0%,#134e4a 0%,#0f172a 55%,#1e1b4b 100%)', heroP: '#99f6e4', segOn: '#ffffff', segOnTx: '#0f172a', chk: 'rgba(245,158,11,.08)', chkB: 'rgba(245,158,11,.4)', chkT: '#fcd34d' };
   const strong = light ? '#0f172a' : '#ffffff';
-  const cardS: React.CSSProperties = { background: T.card, border: `1px solid ${T.line}`, borderRadius: 20, padding: 12 };
+  const cardS: React.CSSProperties = { background: T.card, border: `1px solid ${T.line}`, borderRadius: 0, padding: 12 };
   const h4 = (t: React.ReactNode, r?: React.ReactNode) => <p className="mb-1.5 flex items-center justify-between text-[10.5px] font-extrabold tracking-wider" style={{ color: T.mut }}><span>{t}</span>{r}</p>;
 
   const pays = useMemo(() => paysOf(orders || []), [orders]);

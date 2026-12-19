@@ -27,18 +27,18 @@ export const RoseSupportView: React.FC = () => {
   const callNo = C.phones[0];
   const waNo = C.phones[1] || C.phones[0];
   const mail = C.emails.find((e) => !e.endsWith('gmail.com')) || C.emails[0];
-  const card: React.CSSProperties = { background: '#fff', borderRadius: 14, boxShadow: '0 2px 10px rgba(190,24,93,.07)' };
-  const big = (bg: string): React.CSSProperties => ({ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 12, color: '#fff', marginTop: 10, textAlign: 'left', background: bg, textDecoration: 'none' });
-  const bigIc: React.CSSProperties = { width: 38, height: 38, borderRadius: 10, background: 'rgba(255,255,255,.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, flexShrink: 0 };
+  const card: React.CSSProperties = { background: '#fff', borderRadius: 0, boxShadow: '0 2px 10px rgba(190,24,93,.07)' };
+  const big = (bg: string): React.CSSProperties => ({ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 0, color: '#fff', marginTop: 10, textAlign: 'left', background: bg, textDecoration: 'none' });
+  const bigIc: React.CSSProperties = { width: 38, height: 38, borderRadius: 0, background: 'rgba(255,255,255,.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, flexShrink: 0 };
   const row = (last: boolean): React.CSSProperties => ({ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 0', borderBottom: last ? 0 : '1px solid #fce7f3', textDecoration: 'none', color: '#0f172a' });
-  const rowIc = (b: string): React.CSSProperties => ({ width: 32, height: 32, borderRadius: 9, display: 'flex', alignItems: 'center', justifyContent: 'center', background: b, fontSize: 14, flexShrink: 0 });
+  const rowIc = (b: string): React.CSSProperties => ({ width: 32, height: 32, borderRadius: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: b, fontSize: 14, flexShrink: 0 });
   const small: React.CSSProperties = { display: 'block', fontSize: 9.5, fontWeight: 700, letterSpacing: '.1em', color: '#94a3b8' };
   return (
     <div data-testid="rose-support-view" style={{ background: '#fdf2f8', color: '#0f172a', fontFamily: 'Inter, "Hind Siliguri", system-ui, sans-serif', padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
       <div style={{ ...card, overflow: 'hidden', boxShadow: '0 10px 30px rgba(190,24,93,.12)' }}>
         <img src="/team/banner.jpg" alt="ROSE web developers" style={{ width: '100%', height: 'clamp(150px, 28vw, 260px)', objectFit: 'cover', objectPosition: 'center 30%', display: 'block' }} />
         <div style={{ padding: '14px 16px 16px', textAlign: 'center' }}>
-          <span style={{ display: 'inline-block', fontSize: 9.5, fontWeight: 800, letterSpacing: '.2em', color: '#be185d', background: '#fce7f3', padding: '4px 10px', borderRadius: 99 }}>ROSE SUPPORT</span>
+          <span style={{ display: 'inline-block', fontSize: 9.5, fontWeight: 800, letterSpacing: '.2em', color: '#be185d', background: '#fce7f3', padding: '4px 10px', borderRadius: 0 }}>ROSE SUPPORT</span>
           <h2 style={{ margin: '8px 0 2px', fontSize: 21, fontWeight: 900 }}>We are here to help</h2>
           <p style={{ margin: 0, fontSize: 12, color: '#64748b' }}>ROSE · your store · plans · payments</p>
           <div style={{ maxWidth: 520, margin: '0 auto' }}>
@@ -81,7 +81,7 @@ export const RoseSupportView: React.FC = () => {
             </div>
             <div style={{ display: 'flex', gap: 5, flexShrink: 0 }}>
               {btns.map(([ic, bg, href]) => (
-                <a key={href} href={href} onClick={(e) => e.stopPropagation()} target={href.startsWith('http') ? '_blank' : undefined} rel="noreferrer" style={{ width: 34, height: 34, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 14, background: bg, textDecoration: 'none' }}>
+                <a key={href} href={href} onClick={(e) => e.stopPropagation()} target={href.startsWith('http') ? '_blank' : undefined} rel="noreferrer" style={{ width: 34, height: 34, borderRadius: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 14, background: bg, textDecoration: 'none' }}>
                   {ic}
                 </a>
               ))}
@@ -92,7 +92,7 @@ export const RoseSupportView: React.FC = () => {
       {!devs && <p style={{ textAlign: 'center', fontSize: 12, color: '#94a3b8' }}>Loading…</p>}
       {/* LOCKED (owner, Nov 30 — approved Beta-mockup): the Messenger tester group, only when its link is set in Admin › 24 BETA & UPDATE */}
       {group && (
-        <a href={group} target="_blank" rel="noreferrer" style={{ display: 'block', textAlign: 'center', background: '#2563eb', color: '#fff', borderRadius: 12, padding: '13px 10px', fontWeight: 800, fontSize: 12.5, letterSpacing: '.06em', textDecoration: 'none' }}>
+        <a href={group} target="_blank" rel="noreferrer" style={{ display: 'block', textAlign: 'center', background: '#2563eb', color: '#fff', borderRadius: 0, padding: '13px 10px', fontWeight: 800, fontSize: 12.5, letterSpacing: '.06em', textDecoration: 'none' }}>
           👥 JOIN ROSE BETA TESTERS (MESSENGER) ›
         </a>
       )}

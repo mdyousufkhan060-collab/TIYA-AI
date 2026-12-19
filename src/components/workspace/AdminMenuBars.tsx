@@ -36,7 +36,7 @@ export function AdminMenuHead({ title }: { title: string }) {
 /** Search menu box on top of the clean menu */
 export function AdminMenuSearch({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
-    <label style={{ display: 'flex', alignItems: 'center', gap: 8, border: '1px solid var(--mb-bd, #1f2740)', background: 'var(--mb-bg, #141a2b)', borderRadius: 12, padding: '0 10px', height: 38, marginBottom: 6 }}>
+    <label style={{ display: 'flex', alignItems: 'center', gap: 8, border: '1px solid var(--mb-bd, #1f2740)', background: 'var(--mb-bg, #141a2b)', borderRadius: 0, padding: '0 10px', height: 38, marginBottom: 6 }}>
       <Search size={15} color="#94a3b8" />
       <input value={value} onChange={(e) => onChange(e.target.value)} placeholder="Search menu…" data-testid="menu-search" className="menu-search-in"
         style={{ flex: 1, minWidth: 0, background: 'transparent', border: 0, outline: 'none', color: 'var(--mb-tx, #fff)', fontSize: 13 }} />
@@ -62,13 +62,13 @@ export function AdminMenuBar({ n, icon, title, tag, on, onClick, testId }: { n?:
   const Icon = SHOP_ICONS.find(([re]) => re.test(T))?.[1];
   return (
     <button type="button" onClick={onClick} data-testid={testId}
-      style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '10px 11px', marginBottom: 5, textAlign: 'left', borderRadius: 12,
+      style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '10px 11px', marginBottom: 5, textAlign: 'left', borderRadius: 0,
         background: on ? 'var(--mb-on, #1b2340)' : 'var(--mb-bg, #141a2b)', border: on ? '1px solid #ec4899' : '1px solid var(--mb-bd, #1f2740)',
         color: 'var(--mb-tx, #e5e7eb)', fontSize: 14, fontWeight: on ? 700 : 500 }}>
       <span style={{ width: 18, flexShrink: 0, display: 'grid', placeItems: 'center', color: 'var(--mb-ic, #cbd5e1)' }}>
         {Icon ? <Icon size={17} strokeWidth={2} /> : <span style={{ fontSize: 15 }}>{icon}</span>}
       </span>
-      {n !== undefined && <span style={{ flexShrink: 0, minWidth: 22, fontSize: 11, fontWeight: 800, color: 'var(--mb-nt, #f9a8d4)', background: 'var(--mb-nb, #2a1830)', borderRadius: 6, padding: '1px 5px', textAlign: 'center' }}>{String(n).padStart(2, '0')}</span>}
+      {n !== undefined && <span style={{ flexShrink: 0, minWidth: 22, fontSize: 11, fontWeight: 800, color: 'var(--mb-nt, #f9a8d4)', background: 'var(--mb-nb, #2a1830)', borderRadius: 0, padding: '1px 5px', textAlign: 'center' }}>{String(n).padStart(2, '0')}</span>}
       <span style={{ minWidth: 0, flex: 1, lineHeight: 1.2 }}>{title}</span>
       {tag && <span style={{ flexShrink: 0, fontSize: 10.5, fontWeight: 800, letterSpacing: '0.04em', color: 'var(--mb-tag, #ec4899)' }}>{tag}</span>}
       <ChevronRight size={16} style={{ flexShrink: 0, color: on ? '#ec4899' : 'var(--mb-ch, #94a3b8)' }} />
@@ -77,4 +77,4 @@ export function AdminMenuBar({ n, icon, title, tag, on, onClick, testId }: { n?:
 }
 
 /** the small buttons under the bars (NEW STORE, Upgrade, Exit) in the same white look */
-export const menuBtn: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, width: '100%', height: 40, marginTop: 8, background: 'var(--mb-bg, #141a2b)', borderRadius: 12, border: '1px solid var(--mb-bd, #1f2740)', color: 'var(--mb-tx, #e2e8f0)', fontSize: 12, fontWeight: 700 };
+export const menuBtn: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, width: '100%', height: 40, marginTop: 8, background: 'var(--mb-bg, #141a2b)', borderRadius: 0, border: '1px solid var(--mb-bd, #1f2740)', color: 'var(--mb-tx, #e2e8f0)', fontSize: 12, fontWeight: 700 };

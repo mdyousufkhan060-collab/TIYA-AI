@@ -6,3 +6,15 @@
  */
 [class*="rounded"]:not([class*="rounded-full"]) { border-radius: 0 !important; }
 :where(button, input, select, textarea) { border-radius: 0; }
+
+/* 🔒 Dec 19 2026 23:07 (owner audit: "যেকোনো ধরনের বাটন হোক কোনা গোল সেটা ঠিক করবা"): the rest of the round corners —
+   ROSE's settings bars (.rose-bar and its number / value chips), pill buttons and tags (rounded-full with side padding),
+   and on/off switches. Real circles (photos, orb, dots — rounded-full without side padding) stay round. */
+.rose-bar, .rose-bar .rb-ic, .rose-bar .rb-no, .rose-bar .rb-v, .rose-grp .rg-n { border-radius: 0 !important; }
+[class*="rounded-full"][class*="px-"] { border-radius: 0 !important; }
+[role="switch"][class*="rounded"], [role="switch"] [class*="rounded"] { border-radius: 0 !important; }
+
+/* 🔒 Dec 19 2026 23:07 (owner: black with black, no navy): in 🌙 the old navy-tinted card colours read as neutral black-grey.
+   ☀ pages (.adm-light / .light-zone) keep their own light rules. */
+.dark :is(.bg-\[\#11151E\], .bg-\[\#11151e\], .bg-\[\#141a2b\], .bg-\[\#120F22\], .bg-\[\#121826\], .bg-\[\#111a2e\], .bg-\[\#0B1A1C\], .bg-\[\#0A1640\], .bg-\[\#081233\], .bg-\[\#081233\]\/90):not(.adm-light *, .light-zone *) { background-color: #111113 !important; }
+.dark .bg-\[\#060E26\]:not(.adm-light *, .light-zone *) { background-color: #000000 !important; }

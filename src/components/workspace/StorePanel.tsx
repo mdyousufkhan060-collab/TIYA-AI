@@ -2150,8 +2150,8 @@ const AdminFrame: React.FC<{
                 goes back to ROSE home; customers' own website admin and the demo admin keep OPEN ROSE at the top right */}
             {inRoseApp && (
               <button type="button" data-testid="menu-back-rose" onClick={() => { setOpen(false); window.dispatchEvent(new Event('rose-go-home')); }}
-                style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', margin: '6px 0', padding: '9px 10px', borderRadius: 10, border: '2px solid #ff4f9a', background: 'var(--mb-on, #2a1830)', textAlign: 'left', cursor: 'pointer' }}>
-                <img src="/icons/shop-admin-192.png?v=1" alt="" style={{ width: 34, height: 34, borderRadius: 8, background: '#fff', padding: 2, objectFit: 'contain', flex: 'none' }} />
+                style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', margin: '6px 0', padding: '9px 10px', borderRadius: 0, border: '2px solid #ff4f9a', background: 'var(--mb-on, #2a1830)', textAlign: 'left', cursor: 'pointer' }}>
+                <img src="/icons/shop-admin-192.png?v=1" alt="" style={{ width: 34, height: 34, borderRadius: 0, background: '#fff', padding: 2, objectFit: 'contain', flex: 'none' }} />
                 <span style={{ flex: 1, minWidth: 0, lineHeight: 1.2 }}>
                   <span style={{ display: 'block', fontSize: 14, fontWeight: 800, color: '#ff8fc0' }}>ROSE</span>
                   <span style={{ display: 'block', fontSize: 11, color: 'var(--mb-sub, #cbd5e1)' }}>Back to ROSE home</span>
