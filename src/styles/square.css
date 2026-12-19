@@ -1,0 +1,8 @@
+/*
+ * 🔒 Dec 19 2026 22:26 (owner: "পুরা ওয়েবসাইটের কাঠামো স্কোয়ার … যে জায়গায় রাউন্ড কোনা ওই জায়গায় স্কোয়ার"):
+ * every rounded corner on myrosebd.com, the ROSE app and the admins is square. Full circles (rounded-full:
+ * photos, the voice orb, dots, round icons) stay round. Customers' shop storefronts are separate pages and are not touched.
+ * Own file, imported once in main.tsx. To undo: remove that import.
+ */
+[class*="rounded"]:not([class*="rounded-full"]) { border-radius: 0 !important; }
+:where(button, input, select, textarea) { border-radius: 0; }

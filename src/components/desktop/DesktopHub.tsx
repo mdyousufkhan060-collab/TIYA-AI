@@ -579,14 +579,14 @@ const MultiLine: React.FC<{ labels: string[]; lines: Array<{ name: string; color
     </svg>
   );
 };
-const Ring: React.FC<{ ok: boolean | null; label: string }> = ({ ok, label }) => {
+const Ring: React.FC<{ ok: boolean | null; label: string; light?: boolean }> = ({ ok, label, light }) => {
   const c = ok === null ? '#64748b' : ok ? '#34d399' : '#f87171';
   return (
     <div className="flex flex-col items-center gap-1.5">
-      <span className="relative flex h-16 w-16 items-center justify-center rounded-full" style={{ background: `conic-gradient(${c} ${ok ? 360 : ok === null ? 120 : 60}deg, rgba(255,255,255,0.08) 0)` }}>
-        <span className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-[#081233] text-[11px] font-extrabold" style={{ color: c }}>{ok === null ? '…' : ok ? 'OK' : 'OFF'}</span>
+      <span className="relative flex h-16 w-16 items-center justify-center rounded-full" style={{ background: `conic-gradient(${c} ${ok ? 360 : ok === null ? 120 : 60}deg, ${light ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)'} 0)` }}>
+        <span className="flex h-[52px] w-[52px] items-center justify-center rounded-full text-[11px] font-extrabold" style={{ color: c, background: light ? '#FFFFFF' : '#0E0E10' }}>{ok === null ? '…' : ok ? 'OK' : 'OFF'}</span>
       </span>
-      <span className="text-[12px] text-slate-200">{label}</span>
+      <span className={`text-[12px] ${light ? 'text-[#6B6B75]' : 'text-[#8E8E98]'}`}>{label}</span>
     </div>
   );
 };
@@ -597,6 +597,11 @@ export const DesktopDashboard: React.FC<{
   level?: number; onAsk?: (text: string) => void;
 }> = ({ userId, isAdmin, userName, chatCount = 0, hasAiKey, onOpenTeam, onAction, onQuick }) => {
   const { tiles, tasks, feed } = useDashboardData(userId, isAdmin);
+  // 🔒 Dec 19 2026 (owner, home_mockup.png): white with white / black with black, no navy (monoTheme.ts)
+  const [light] = usePanelLight();
+  const K = light
+    ? { panel: 'border border-[#E3E3E8] bg-white', item: 'border border-[#E3E3E8] bg-[#F5F5F7] hover:border-[#B5B5BD]', ink: 'text-[#111114]', mute: 'text-[#6B6B75]', track: 'bg-[#E3E3E8]', dot: 'border-white' }
+    : { panel: 'border border-[#26262B] bg-[#0E0E10]', item: 'border border-[#26262B] bg-[#161619] hover:border-[#3A3A42]', ink: 'text-[#F2F2F4]', mute: 'text-[#8E8E98]', track: 'bg-[#26262B]', dot: 'border-black' };
   const [range, setRange] = useState<7 | 30>(30);
   const [orders, setOrders] = useState<Array<{ created_at: string; total: number }>>([]);
   const [db, setDb] = useState<boolean | null>(null);
@@ -669,28 +674,28 @@ export const DesktopDashboard: React.FC<{
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {/* 🔒 Dec 10 2026 (owner OK, Maya-office look): the team cards on top, then the office, then the tools row */}
-      <section className={`${panel} shrink-0 px-3 py-2.5`}>
+      <section className={`${K.panel} shrink-0 px-3 py-2.5`}>
         <div className="grid grid-cols-5 gap-2">
           {agentStats.map(({ a, total, working, pct }) => (
             <button
               key={a.id}
               type="button"
               onClick={onOpenTeam}
-              className="flex items-center gap-2 rounded-[10px] border border-sky-400/15 bg-[#0A1430] px-2 py-1.5 text-left hover:border-sky-300/50"
+              className={`flex items-center gap-2 ${K.item} px-2 py-1.5 text-left`}
               style={working ? { borderColor: a.color, boxShadow: `0 0 18px -8px ${a.color}` } : undefined}
             >
               <span className="relative shrink-0">
                 <img src={a.photo} alt={a.name} className="h-9 w-9 rounded-full border-2 object-cover" style={{ borderColor: a.color }} />
-                <span className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#081233] ${working ? 'animate-pulse bg-amber-300' : 'bg-emerald-400'}`} />
+                <span className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 ${K.dot} ${working ? 'animate-pulse bg-amber-300' : 'bg-emerald-400'}`} />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-center justify-between gap-1">
-                  <span className="truncate text-[11px] font-extrabold tracking-wider text-white">{a.name} <span className="text-[9.5px] font-semibold tracking-normal text-white/75">{a.nameBn}</span></span>
-                  <span className="text-[9.5px] text-slate-400">{total}</span>
+                  <span className={`truncate text-[11px] font-extrabold tracking-wider ${K.ink}`}>{a.name} <span className={`text-[9.5px] font-semibold tracking-normal ${K.mute}`}>{a.nameBn}</span></span>
+                  <span className={`text-[9.5px] ${K.mute}`}>{total}</span>
                 </span>
-                <span className="block truncate text-[9.5px] text-slate-400">{working ? 'Working…' : a.role}</span>
-                <span className="mt-1 block h-1 overflow-hidden rounded-full bg-white/10">
-                  <span className="block h-full rounded-full" style={{ width: `${pct}%`, background: a.color }} />
+                <span className={`block truncate text-[9.5px] ${K.mute}`}>{working ? 'Working…' : a.role}</span>
+                <span className={`mt-1 block h-1 overflow-hidden ${K.track}`}>
+                  <span className="block h-full" style={{ width: `${pct}%`, background: a.color }} />
                 </span>
               </span>
             </button>
@@ -704,26 +709,26 @@ export const DesktopDashboard: React.FC<{
       </section>
       {/* 🔒 Dec 10 2026 (owner OK, rose_home_office_hud_mockup): one row under the office — QUICK TOOLS · RECENT ACTIVITY · SYSTEM STATUS */}
       <div className="grid shrink-0 grid-cols-1 gap-3 lg:grid-cols-3">
-      <section className={`${panel} min-w-0 p-3`}>
-        <h3 className="mb-2 text-[12px] font-extrabold tracking-[0.14em] text-sky-300">QUICK TOOLS</h3>
+      <section className={`${K.panel} min-w-0 p-3`}>
+        <h3 className={`mb-2 text-[12px] font-extrabold tracking-[0.14em] ${K.ink}`}>QUICK TOOLS</h3>
         <div className="grid grid-cols-1 gap-2 2xl:grid-cols-2">
           {quick.map(([k, label, icon, grad]) => (
-            <button key={k} type="button" onClick={() => quickGo(k)} className="flex h-11 w-full items-center gap-3 rounded-[10px] border border-sky-400/15 bg-[#0A1430] pr-3 text-left text-[13px] font-semibold text-white hover:border-sky-300/50">
-              <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-l-[10px] bg-gradient-to-br ${grad}`}>{icon}</span>
+            <button key={k} type="button" onClick={() => quickGo(k)} className={`flex h-11 w-full items-center gap-3 ${K.item} pr-3 text-left text-[13px] font-semibold ${K.ink}`}>
+              <span className={`flex h-11 w-11 shrink-0 items-center justify-center ${K.ink}`} data-grad={grad}>{icon}</span>
               <span className="min-w-0 flex-1 truncate">{label}</span>
             </button>
           ))}
         </div>
       </section>
 
-        <section className={`${panel} p-4`}>
+        <section className={`${K.panel} p-4`}>
           <div className="mb-2 flex items-center gap-2">
-            <Activity className="h-5 w-5 text-sky-400" />
-            <h3 className="text-[16px] font-bold text-white">Recent Activity</h3>
-            <button type="button" onClick={onOpenTeam} className="ml-auto text-[13px] font-semibold text-sky-300">View All →</button>
+            <Activity className={`h-5 w-5 ${K.ink}`} />
+            <h3 className={`text-[16px] font-bold ${K.ink}`}>Recent Activity</h3>
+            <button type="button" onClick={onOpenTeam} className={`ml-auto text-[13px] font-semibold ${K.ink}`}>View All →</button>
           </div>
           {feed.length === 0 ? (
-            <p className="py-6 text-center text-xs text-slate-400">New work, logins and orders show here.</p>
+            <p className={`py-6 text-center text-xs ${K.mute}`}>New work, logins and orders show here.</p>
           ) : (
             <div className="space-y-1.5">
               {feed.slice(0, 4).map((f) => (
@@ -731,26 +736,26 @@ export const DesktopDashboard: React.FC<{
                   <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${f.state === 'failed' ? 'bg-rose-500' : f.state === 'working' ? 'bg-amber-500' : 'bg-emerald-500'} text-white`}>
                     {f.state === 'failed' ? <XCircle className="h-3.5 w-3.5" /> : f.state === 'working' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-slate-100"><b style={{ color: f.color }}>{f.who}</b> {f.text}</span>
-                  <span className="shrink-0 text-[11px] text-slate-400">{ago(f.at)}</span>
+                  <span className={`min-w-0 flex-1 truncate ${K.ink}`}><b style={{ color: f.color }}>{f.who}</b> {f.text}</span>
+                  <span className={`shrink-0 text-[11px] ${K.mute}`}>{ago(f.at)}</span>
                 </div>
               ))}
             </div>
           )}
         </section>
-        <section className={`${panel} p-4`}>
+        <section className={`${K.panel} p-4`}>
           <div className="mb-3 flex items-center gap-2">
-            <Activity className="h-5 w-5 text-sky-400" />
-            <h3 className="text-[16px] font-bold text-white">System Status</h3>
+            <Activity className={`h-5 w-5 ${K.ink}`} />
+            <h3 className={`text-[16px] font-bold ${K.ink}`}>System Status</h3>
             {(() => { const all = net && db !== false && hasAiKey !== false && mic !== false; return (
-              <span className={`ml-2 rounded-full px-3 py-1 text-[11px] font-semibold ${all ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}`}>{all ? 'All Systems Operational' : 'Check the red ones'}</span>
+              <span className={`ml-2 border px-2.5 py-0.5 text-[11px] font-semibold ${all ? 'border-emerald-600 text-emerald-600' : 'border-amber-500 text-amber-600'}`}>{all ? 'All Systems Operational' : 'Check the red ones'}</span>
             ); })()}
           </div>
           <div className="flex justify-around">
-            <Ring ok={net} label="Internet" />
-            <Ring ok={db} label="Database" />
-            <Ring ok={hasAiKey ?? null} label="AI" />
-            <Ring ok={mic} label="Microphone" />
+            <Ring light={light} ok={net} label="Internet" />
+            <Ring light={light} ok={db} label="Database" />
+            <Ring light={light} ok={hasAiKey ?? null} label="AI" />
+            <Ring light={light} ok={mic} label="Microphone" />
           </div>
         </section>
       </div>
@@ -789,6 +794,11 @@ export const DesktopRosePanel: React.FC<{
   useEffect(() => { const on = (e: Event) => setTalkId(((e as CustomEvent).detail?.id as string | null) || null); window.addEventListener('rose-agent-stage', on); return () => window.removeEventListener('rose-agent-stage', on); }, []);
   const talkA = talkId === 'iris' ? (IRIS_INFO as unknown as typeof AGENTS[number]) : talkId ? AGENTS.find((x) => x.id === talkId && x.id !== 'rose') : undefined; // iris: Dec 15 2026, owner only
   const [reportOpen, setReportOpen] = useState(false);
+  // 🔒 Dec 19 2026 (owner, home_mockup.png): the chat is plain white in ☀ and plain black in 🌙
+  const [light] = usePanelLight();
+  const C = light
+    ? { aside: 'border-[#E3E3E8] bg-white', line: 'border-[#E3E3E8]', ink: 'text-[#111114]', mute: 'text-[#6B6B75]', bub: 'border border-[#E3E3E8] bg-[#F2F2F5] text-[#111114]', input: 'border-[#E3E3E8] bg-[#F5F5F7] text-[#111114] placeholder:text-[#8E8E98]', btn: 'border-[#E3E3E8] bg-white text-[#6B6B75]' }
+    : { aside: 'border-[#26262B] bg-[#0E0E10]', line: 'border-[#26262B]', ink: 'text-[#F2F2F4]', mute: 'text-[#8E8E98]', bub: 'border border-[#26262B] bg-[#1A1A1E] text-[#F2F2F4]', input: 'border-[#26262B] bg-[#161619] text-[#F2F2F4] placeholder:text-[#6B6B75]', btn: 'border-[#26262B] bg-[#161619] text-[#8E8E98]' };
   const [text, setText] = useState('');
   const listRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -817,16 +827,15 @@ export const DesktopRosePanel: React.FC<{
   };
 
   return (
-    <aside className="relative flex min-h-0 w-full flex-col overflow-hidden rounded-[10px] border border-white/[0.08] bg-[#120F22]">
+    <aside className={`relative flex min-h-0 w-full flex-col overflow-hidden border ${C.aside}`}>
       {/* ROSE as a soft watermark behind the whole chat */}
-      <img src="/tiya-home.jpg?v=4" alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[center_30%] opacity-70" />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#120F22]/75 via-[#120F22]/25 to-[#120F22]/90" />
+      {/* Dec 19 2026 (owner): plain white / black, the ROSE picture behind the chat is off */}
 
-      <div className="relative flex shrink-0 items-center gap-3 border-b border-white/[0.08] px-3 py-2.5 backdrop-blur-sm">
+      <div className={`relative flex shrink-0 items-center gap-3 border-b ${C.line} px-3 py-2.5`}>
         <img src={talkA ? talkA.photo : "/agents/rose.png?v=4"} alt={talkA ? talkA.name : "ROSE"} className="h-10 w-10 rounded-full border-2 border-fuchsia-400 object-cover" style={talkA ? { borderColor: talkA.color } : undefined} />
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-extrabold tracking-[0.25em] text-white" style={talkA ? { color: talkA.color } : undefined}>{talkA ? talkA.name : 'ROSE'}</p>
-          <p className="flex items-center gap-1.5 text-[11px] text-emerald-300">
+          <p className={`text-sm font-extrabold tracking-[0.25em] ${C.ink}`} style={talkA ? { color: talkA.color } : undefined}>{talkA ? talkA.name : 'ROSE'}</p>
+          <p className="flex items-center gap-1.5 text-[11px] text-emerald-600">
             <span className={`h-1.5 w-1.5 rounded-full bg-emerald-400 ${voiceOn ? 'animate-pulse' : ''}`} />
             {voiceOn ? voiceState.toUpperCase() : 'ONLINE'}
           </p>
@@ -840,7 +849,7 @@ export const DesktopRosePanel: React.FC<{
             }}
             title="Delete chat"
             aria-label="Delete chat"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-black/30 text-slate-300 hover:border-rose-400/60 hover:text-rose-300"
+            className={`flex h-9 w-9 items-center justify-center border ${C.btn} hover:border-rose-400/60 hover:text-rose-500`}
           >
             <Trash2 className="h-4 w-4" />
           </button>
@@ -849,7 +858,7 @@ export const DesktopRosePanel: React.FC<{
 
       <div ref={listRef} className="tiya-scroll relative min-h-0 flex-1 space-y-2 overflow-y-auto px-3 py-3">
         {recent.length === 0 ? (
-          <p className="py-6 text-center text-xs text-slate-400">Say hello to ROSE.</p>
+          <p className={`py-6 text-center text-xs ${C.mute}`}>Say hello to ROSE.</p>
         ) : (
           recent.map((m) => (
             <div key={m.id} className={`group flex items-end gap-2 ${m.role === 'user' ? 'flex-row-reverse' : ''}`}>
@@ -860,10 +869,10 @@ export const DesktopRosePanel: React.FC<{
               )}
               <div className="max-w-[82%]">
                 <p
-                  className={`whitespace-pre-wrap rounded-[12px] px-3 py-2 text-[13px] leading-relaxed shadow-lg ${
+                  className={`whitespace-pre-wrap px-3 py-2 text-[13px] leading-relaxed ${
                     m.role === 'user'
-                      ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white'
-                      : 'border border-white/10 bg-[#1A1530]/85 text-slate-100 backdrop-blur-sm'
+                      ? 'bg-[#E11D48] text-white'
+                      : C.bub
                   }`}
                 >
                   {m.role !== 'user' && replyMode === 'voice' ? <SpokenOnly text={m.text} /> : m.text}
@@ -886,7 +895,7 @@ export const DesktopRosePanel: React.FC<{
                   <button
                     type="button"
                     onClick={() => onToWriter(m.text)}
-                    className="mt-0.5 hidden text-[10px] font-bold text-fuchsia-300 group-hover:inline"
+                    className="mt-0.5 hidden text-[10px] font-bold text-rose-500 group-hover:inline"
                   >
                     OPEN IN WRITER →
                   </button>
@@ -896,7 +905,7 @@ export const DesktopRosePanel: React.FC<{
           ))
         )}
         {isSending && (
-          <p className="flex items-center gap-1 text-[11px] text-slate-300">
+          <p className={`flex items-center gap-1 text-[11px] ${C.mute}`}>
             ROSE is typing
             <span className="flex gap-0.5">
               {[0, 1, 2].map((i) => (
@@ -912,7 +921,7 @@ export const DesktopRosePanel: React.FC<{
         <RoseVoiceOrb state={voiceState} onClick={onVoice} size={104} level={level} muted={isVoiceMuted()} />
       </div>
       <ReportSheet open={reportOpen} onClose={() => setReportOpen(false)} page="pc-chat" />
-      <div className="relative flex shrink-0 gap-2 border-t border-white/[0.08] p-3 backdrop-blur-sm">
+      <div className={`relative flex shrink-0 gap-2 border-t ${C.line} p-3`}>
         <button
           type="button"
           onClick={() => setReportOpen(true)}
@@ -928,13 +937,13 @@ export const DesktopRosePanel: React.FC<{
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && send()}
           placeholder="Type a message…"
-          className="h-11 min-w-0 flex-1 rounded-full border border-white/15 bg-black/40 px-4 text-sm text-white placeholder:text-slate-400 focus:border-fuchsia-400 focus:outline-none"
+          className={`h-11 min-w-0 flex-1 border px-4 text-sm ${C.input} focus:border-rose-400 focus:outline-none`}
         />
         <button
           type="button"
           onClick={send}
           disabled={!text.trim() || isSending}
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white disabled:opacity-40"
+          className="flex h-11 w-11 items-center justify-center bg-[#E11D48] text-white disabled:opacity-40"
         >
           <Send className="h-4 w-4" />
         </button>

@@ -156,6 +156,7 @@ import { PcBizMenu } from './components/desktop/PcBizMenu';
 import { AgentArrive } from './components/AgentArrive';
 import { AgentStage } from './components/desktop/AgentStage';
 import { agentPersona, agentTop, talkAgent, AGENT_VOICE } from './lib/agentTalk';
+import { usePanelLight } from './hooks/usePanelLight';
 import { DESKTOP_NAV_ITEMS, DesktopDashboard, DesktopNav, DesktopRosePanel, DesktopSideNav, DesktopTab, DesktopTeam, DesktopTopBar } from './components/desktop/DesktopHub';
 import { PcMenu } from './components/desktop/PcMenu';
 import { SiteSyncLine } from './components/workspace/SiteSyncLine';
@@ -3098,6 +3099,7 @@ export default function App() {
       ? createPortal(<div className="flex h-[72vh] min-h-[420px] flex-col overflow-hidden rounded-lg border border-white/10 bg-white text-slate-900 dark:bg-[#090B10] dark:text-[#F4F5F7]">{node}</div>, pcSlot)
       : node;
   const [pcLight, setPcLight] = usePcLight();
+  const [deskLight] = usePanelLight(); // 🔒 Dec 19 2026 (owner): PC background white in ☀, black in 🌙 (no navy)
   // Dec 2 2026: a page's own back (to the hub) while the menu is unfolded → the home picture comes back on the right
   useEffect(() => {
     if (pcLite && pcUnfold && activeTab === 'settings' && settingsPage === 'hub' && !pcLiteHome) setPcLiteHome(true);
@@ -3207,7 +3209,7 @@ export default function App() {
     <div
       className={`${
         desktopMode
-          ? `relative isolate grid h-[100dvh] w-full ${pcAdminWide ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-[auto_minmax(0,1fr)_380px]'} grid-rows-[auto_minmax(0,1fr)] gap-3 bg-[#030A1E] p-3`
+          ? `relative isolate grid h-[100dvh] w-full ${pcAdminWide ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-[auto_minmax(0,1fr)_380px]'} grid-rows-[auto_minmax(0,1fr)] gap-3 ${deskLight ? 'bg-white' : 'bg-black'} p-3`
           : pcLite
             ? 'flex h-[100dvh] w-full overflow-hidden bg-[#05070B]'
           : 'flex min-h-[100dvh] w-full items-center justify-center gap-4 bg-[#05070B] pc:p-3'

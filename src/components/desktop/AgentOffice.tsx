@@ -20,6 +20,11 @@
  */
 import React, { useEffect, useRef } from 'react';
 import { AGENTS, type AgentTask } from '../../lib/agents';
+import { usePanelLight } from '../../hooks/usePanelLight';
+import { mono } from './monoTheme';
+// 🔒 Dec 19 2026 (owner): the office follows ☀ / 🌙 — white with white, black with black (monoTheme.ts)
+let officeLight = false;
+const OP = () => mono(officeLight);
 
 type Pt = [number, number];
 type Where = 'seat' | 'room' | 'visit' | 'cooler';
@@ -105,6 +110,8 @@ function rr(cx: CanvasRenderingContext2D, x: number, y: number, w: number, h: nu
 }
 
 export const AgentOffice: React.FC<{ tasks: AgentTask[]; onOpenTeam?: () => void }> = ({ tasks, onOpenTeam }) => {
+  const [light] = usePanelLight();
+  officeLight = light;
   const boxRef = useRef<HTMLDivElement>(null);
   const cvRef = useRef<HTMLCanvasElement>(null);
   const tasksRef = useRef(tasks);
@@ -275,7 +282,7 @@ export const AgentOffice: React.FC<{ tasks: AgentTask[]; onOpenTeam?: () => void
       cx.fillStyle = '#888780'; cx.fillRect(-48, 6, 5, 20); cx.fillRect(43, 6, 5, 20);
       cx.fillStyle = '#2C2C2A'; cx.fillRect(-3, -20, 6, 8); cx.fillRect(-11, -14, 22, 3);
       cx.fillStyle = '#1f1f1f'; rr(cx, -26, -46, 52, 30, 3); cx.fill();
-      cx.fillStyle = on ? '#0b1638' : '#111'; cx.fillRect(-23, -43, 46, 24);
+      cx.fillStyle = on ? OP().screen : OP().inner; cx.fillRect(-23, -43, 46, 24);
       if (on) {
         cx.fillStyle = a.color; cx.fillRect(-19, -39, 18, 3); cx.globalAlpha = 0.6; cx.fillRect(-19, -33, 30, 2); cx.fillRect(-19, -28, 24, 2); cx.fillRect(-19, -23, 14, 2); cx.globalAlpha = 1;
       }
@@ -291,63 +298,63 @@ export const AgentOffice: React.FC<{ tasks: AgentTask[]; onOpenTeam?: () => void
       const c = L.cabins[i], a = TEAM[i], dd = cabDoor[i];
       cx.fillStyle = a.color; cx.globalAlpha = 0.07; cx.fillRect(c.x, c.y, c.w, c.h); cx.globalAlpha = 1;
       cx.fillStyle = a.color; cx.globalAlpha = 0.12; rr(cx, c.x + 16, L.vis[i][1] - 12, c.w - 32, L.seat[i][1] - L.vis[i][1] + 10, 10); cx.fill(); cx.globalAlpha = 1;
-      cx.fillStyle = '#132a66'; cx.fillRect(c.x, c.y, c.w, 22); cx.fillStyle = '#1e3a8a'; cx.fillRect(c.x, c.y + 20, c.w, 3);
+      cx.fillStyle = OP().tagBg; cx.fillRect(c.x, c.y, c.w, 22); cx.fillStyle = OP().frame; cx.fillRect(c.x, c.y + 20, c.w, 3);
       const nx = L.wide ? (c.left ? c.x + 8 : c.x + c.w - 62) : c.left ? c.x + 8 : c.x + c.w - 62;
       cx.fillStyle = a.color; rr(cx, nx, c.y + 5, 54, 12, 3); cx.fill();
       cx.fillStyle = '#0b0b18'; cx.font = '800 9px sans-serif'; cx.textAlign = 'center'; cx.fillText(a.name, nx + 27, c.y + 14);
       // 🔒 Dec 11 2026 (owner): Bangla name small beside the name tag
-      cx.fillStyle = '#e2e8f0'; cx.font = '700 9px sans-serif'; cx.textAlign = c.left ? 'left' : 'right'; cx.fillText(a.nameBn, c.left ? nx + 58 : nx - 4, c.y + 14);
-      cx.strokeStyle = 'rgba(186,230,253,.55)'; cx.lineWidth = 2;
+      cx.fillStyle = OP().tagInk; cx.font = '700 9px sans-serif'; cx.textAlign = c.left ? 'left' : 'right'; cx.fillText(a.nameBn, c.left ? nx + 58 : nx - 4, c.y + 14);
+      cx.strokeStyle = OP().glassLine; cx.lineWidth = 2;
       if (L.wide) {
         const dx = L.doorPt[i][0];
-        cx.fillStyle = '#050b22'; cx.fillRect(dx - 16, c.y, 32, 22);
-        cx.fillStyle = '#2563eb'; cx.fillRect(dx - 16, c.y, 32 * (1 - dd * 0.85), 22);
+        cx.fillStyle = OP().inner; cx.fillRect(dx - 16, c.y, 32, 22);
+        cx.fillStyle = OP().part; cx.fillRect(dx - 16, c.y, 32 * (1 - dd * 0.85), 22);
         cx.beginPath(); cx.moveTo(c.x, c.y); cx.lineTo(c.x, c.y + c.h); cx.moveTo(c.x + c.w, c.y); cx.lineTo(c.x + c.w, c.y + c.h); cx.stroke();
       } else {
         const wx = c.left ? c.x + c.w : c.x, dt = c.y + 30, db = c.y + 66;
         cx.beginPath(); cx.moveTo(wx, c.y); cx.lineTo(wx, dt); cx.moveTo(wx, db); cx.lineTo(wx, c.y + c.h); cx.stroke();
-        cx.fillStyle = 'rgba(186,230,253,.15)'; cx.fillRect(wx - (c.left ? 4 : 0), c.y, 4, c.h);
-        const o = dd * 32; cx.fillStyle = '#2563eb'; cx.fillRect(wx - (c.left ? 4 : 0), dt + o, 4, db - dt - o);
+        cx.fillStyle = OP().glass; cx.fillRect(wx - (c.left ? 4 : 0), c.y, 4, c.h);
+        const o = dd * 32; cx.fillStyle = OP().part; cx.fillRect(wx - (c.left ? 4 : 0), dt + o, 4, db - dt - o);
         cx.beginPath(); cx.moveTo(c.left ? c.x : c.x + c.w, c.y); cx.lineTo(c.left ? c.x : c.x + c.w, c.y + c.h); cx.stroke();
       }
     };
 
     const glassFront = (i: number) => {
       const c = L.cabins[i], y = c.y + c.h;
-      cx.fillStyle = 'rgba(186,230,253,.12)'; cx.strokeStyle = 'rgba(224,242,254,.6)'; cx.lineWidth = 1.5;
+      cx.fillStyle = OP().glass; cx.strokeStyle = OP().glassLine; cx.lineWidth = 1.5;
       cx.fillRect(c.x, y - 12, c.w, 12); cx.strokeRect(c.x, y - 12, c.w, 12);
     };
 
     const room = () => {
       const W = L.W, H = L.H, mid = L.door[0];
-      cx.fillStyle = '#0b1638'; cx.fillRect(0, 0, W, H);
-      cx.strokeStyle = 'rgba(148,197,255,.05)'; cx.lineWidth = 1;
+      cx.fillStyle = OP().floor; cx.fillRect(0, 0, W, H);
+      cx.strokeStyle = OP().grid; cx.lineWidth = 1;
       for (let y = L.wallH + 12; y < H; y += 20) { cx.beginPath(); cx.moveTo(0, y); cx.lineTo(W, y); cx.stroke(); }
-      cx.fillStyle = '#10204d'; cx.fillRect(0, L.wallH, W, L.wide ? 38 : 32);
+      cx.fillStyle = OP().strip; cx.fillRect(0, L.wallH, W, L.wide ? 38 : 32);
       if (L.wide) cx.fillRect(mid - 25, L.wallH, 50, H); else cx.fillRect(mid - 20, L.wallH, 40, H);
-      cx.fillStyle = '#0A1640'; cx.fillRect(0, 0, W, L.wallH); cx.fillStyle = '#1e3a8a'; cx.fillRect(0, L.wallH - 4, W, 4);
-      cx.fillStyle = '#1e3a8a'; cx.fillRect(mid - 34, 28, 68, 84); cx.fillStyle = '#050b22'; cx.fillRect(mid - 28, 34, 56, 78);
+      cx.fillStyle = OP().wall; cx.fillRect(0, 0, W, L.wallH); cx.fillStyle = OP().frame; cx.fillRect(0, L.wallH - 4, W, 4);
+      cx.fillStyle = OP().frame; cx.fillRect(mid - 34, 28, 68, 84); cx.fillStyle = OP().inner; cx.fillRect(mid - 28, 34, 56, 78);
       cx.save(); cx.translate(mid - 28, 34); cx.transform(1 - doorOpen * 0.78, doorOpen * 0.14, 0, 1, 0, 0);
-      cx.fillStyle = '#2563eb'; cx.fillRect(0, 0, 56, 78); cx.fillStyle = '#bae6fd'; cx.fillRect(44, 40, 5, 5); cx.restore();
-      cx.fillStyle = '#bae6fd'; cx.font = '800 11px sans-serif'; cx.textAlign = 'center'; cx.fillText('TASK ROOM', mid, 21);
+      cx.fillStyle = OP().part; cx.fillRect(0, 0, 56, 78); cx.fillStyle = OP().ink; cx.fillRect(44, 40, 5, 5); cx.restore();
+      cx.fillStyle = OP().ink; cx.font = '800 11px sans-serif'; cx.textAlign = 'center'; cx.fillText('TASK ROOM', mid, 21);
       const sw = L.wide ? 170 : 112, sx = L.wide ? mid - 80 - sw : 14;
-      cx.fillStyle = '#1e3a8a'; cx.fillRect(sx, 24, sw, 64); cx.fillStyle = '#050b22'; cx.fillRect(sx + 5, 29, sw - 10, 54);
+      cx.fillStyle = OP().frame; cx.fillRect(sx, 24, sw, 64); cx.fillStyle = OP().inner; cx.fillRect(sx + 5, 29, sw - 10, 54);
       const today = new Date().toDateString();
       const doneToday = (tasksRef.current || []).filter((t) => t.status === 'done' && new Date(t.updated_at || t.created_at).toDateString() === today).length;
-      cx.textAlign = 'left'; cx.fillStyle = '#bae6fd'; cx.font = '700 11px sans-serif'; cx.fillText('Tasks today', sx + 11, 44);
-      cx.font = '800 18px sans-serif'; cx.fillStyle = '#fff'; cx.fillText(String(doneToday), sx + 11, 70);
+      cx.textAlign = 'left'; cx.fillStyle = OP().ink; cx.font = '700 11px sans-serif'; cx.fillText('Tasks today', sx + 11, 44);
+      cx.font = '800 18px sans-serif'; cx.fillStyle = OP().ink; cx.fillText(String(doneToday), sx + 11, 70);
       TEAM.forEach((a, i) => { const w = walkers[i]; cx.fillStyle = w && w.at === 'seat' && !w.path.length ? a.color : '#5F5E5A'; cx.beginPath(); cx.arc(sx + 58 + i * 13, 64, 4.5, 0, 7); cx.fill(); });
       const rx = L.wide ? mid + 80 : 234;
-      cx.fillStyle = '#1e3a8a'; cx.fillRect(rx, 24, sw, 64); cx.fillStyle = '#050b22'; cx.fillRect(rx + 5, 29, sw - 10, 54);
+      cx.fillStyle = OP().frame; cx.fillRect(rx, 24, sw, 64); cx.fillStyle = OP().inner; cx.fillRect(rx + 5, 29, sw - 10, 54);
       const pcx = rx + sw / 2;
       cx.save(); cx.beginPath(); cx.arc(pcx, 50, 13, 0, 7); cx.closePath(); cx.clip();
       if (rose.complete && rose.naturalWidth) cx.drawImage(rose, pcx - 13, 37, 26, 26); else { cx.fillStyle = AGENTS[0].color; cx.fillRect(pcx - 13, 37, 26, 26); }
       cx.restore(); cx.strokeStyle = AGENTS[0].color; cx.lineWidth = 2; cx.beginPath(); cx.arc(pcx, 50, 13, 0, 7); cx.stroke();
-      cx.fillStyle = '#bae6fd'; cx.textAlign = 'center'; cx.font = '800 11px sans-serif'; cx.fillText('ROSE', pcx, 78);
+      cx.fillStyle = OP().ink; cx.textAlign = 'center'; cx.font = '800 11px sans-serif'; cx.fillText('ROSE', pcx, 78);
       cx.fillStyle = '#639922'; cx.beginPath(); cx.arc(mid - 44, 100, 8, 0, 7); cx.arc(mid + 44, 100, 8, 0, 7); cx.fill();
       // v3: ceiling lights along the wall, a picture, and the WATER CORNER at each corridor end
       for (let lx = 40; lx < W; lx += L.wide ? 120 : 90) { cx.fillStyle = 'rgba(255,233,168,.9)'; cx.fillRect(lx - 8, 4, 16, 3); cx.fillStyle = 'rgba(255,233,168,.07)'; cx.beginPath(); cx.moveTo(lx - 8, 7); cx.lineTo(lx + 8, 7); cx.lineTo(lx + 26, 34); cx.lineTo(lx - 26, 34); cx.closePath(); cx.fill(); }
-      if (L.wide) { cx.fillStyle = '#1e3a8a'; cx.fillRect(16, 30, 54, 40); cx.fillStyle = '#0f766e'; cx.fillRect(20, 34, 46, 32); cx.fillStyle = '#fbbf24'; cx.beginPath(); cx.arc(52, 42, 5, 0, 7); cx.fill(); cx.fillStyle = '#134e4a'; cx.beginPath(); cx.moveTo(20, 66); cx.lineTo(36, 48); cx.lineTo(50, 66); cx.closePath(); cx.fill(); }
+      if (L.wide) { cx.fillStyle = OP().frame; cx.fillRect(16, 30, 54, 40); cx.fillStyle = '#0f766e'; cx.fillRect(20, 34, 46, 32); cx.fillStyle = '#fbbf24'; cx.beginPath(); cx.arc(52, 42, 5, 0, 7); cx.fill(); cx.fillStyle = '#134e4a'; cx.beginPath(); cx.moveTo(20, 66); cx.lineTo(36, 48); cx.lineTo(50, 66); cx.closePath(); cx.fill(); }
       L.cooler.forEach(([qx, qy], k) => {
         const ox = L.wide ? (k === 0 ? qx - 14 : qx + 14) : qx + (k === 0 ? -26 : 26), oy = L.wide ? qy - 18 : qy - 14;
         cx.fillStyle = '#cbd5e1'; rr(cx, ox - 6, oy - 4, 12, 20, 3); cx.fill();
@@ -363,8 +370,8 @@ export const AgentOffice: React.FC<{ tasks: AgentTask[]; onOpenTeam?: () => void
       cx.font = '700 11px sans-serif';
       let t = bubble; while (cx.measureText(t).width > L.W - 40 && t.length > 4) t = t.slice(0, -2);
       if (t !== bubble) t += '…';
-      cx.fillStyle = '#e0f2fe'; rr(cx, 10, L.wallH + 5, L.W - 20, 22, 6); cx.fill();
-      cx.fillStyle = '#0A1640'; cx.textAlign = 'center'; cx.fillText(t, L.W / 2, L.wallH + 20);
+      cx.fillStyle = OP().ink; rr(cx, 10, L.wallH + 5, L.W - 20, 22, 6); cx.fill();
+      cx.fillStyle = OP().wall; cx.textAlign = 'center'; cx.fillText(t, L.W / 2, L.wallH + 20);
       cx.globalAlpha = 1;
     };
 
@@ -418,13 +425,13 @@ export const AgentOffice: React.FC<{ tasks: AgentTask[]; onOpenTeam?: () => void
       if (hud.t > 0 && hud.i >= 0) {
         hud.t--;
         const a = TEAM[hud.i], k = Math.min(1, hud.t / 25, (110 - hud.t) / 12), cxm = L.W / 2, cym = L.H / 2, r = 48 + (110 - hud.t) * 0.12;
-        cx.save(); cx.globalAlpha = 0.75 * k; cx.fillStyle = '#050b22'; cx.fillRect(0, 0, L.W, L.H);
+        cx.save(); cx.globalAlpha = 0.75 * k; cx.fillStyle = OP().overlay; cx.fillRect(0, 0, L.W, L.H);
         cx.globalAlpha = k;
         const g = cx.createRadialGradient(cxm, cym - 10, 4, cxm, cym - 10, r);
         g.addColorStop(0, '#ffffff'); g.addColorStop(0.25, a.color); g.addColorStop(1, 'rgba(0,0,0,0)');
         cx.fillStyle = g; cx.beginPath(); cx.arc(cxm, cym - 10, r, 0, 7); cx.fill();
         cx.strokeStyle = a.color; cx.lineWidth = 2; cx.setLineDash([6, 6]); cx.lineDashOffset = hud.t; cx.beginPath(); cx.arc(cxm, cym - 10, r + 10, 0, 7); cx.stroke(); cx.setLineDash([]);
-        cx.fillStyle = '#fff'; cx.font = '800 22px sans-serif'; cx.textAlign = 'center'; cx.fillText(a.name, cxm, cym + r + 18);
+        cx.fillStyle = OP().ink; cx.font = '800 22px sans-serif'; cx.textAlign = 'center'; cx.fillText(a.name, cxm, cym + r + 18);
         cx.fillStyle = a.color; cx.font = '700 11px sans-serif'; cx.fillText('✓ READY · ' + (walkers[hud.i]?.title || a.role).slice(0, 40), cxm, cym + r + 36);
         cx.restore();
       }
@@ -434,7 +441,7 @@ export const AgentOffice: React.FC<{ tasks: AgentTask[]; onOpenTeam?: () => void
   }, []);
 
   return (
-    <div ref={boxRef} className="relative w-full overflow-hidden rounded-[14px] border border-sky-400/20 bg-[#0b1638]">
+    <div ref={boxRef} className="relative w-full overflow-hidden border" style={{ borderColor: OP().line, background: OP().floor }}>
       <canvas ref={cvRef} className="block w-full cursor-pointer" onClick={onOpenTeam} aria-label="ROSE team office: MIRA, ARIN, ZAYAN and NAIRA at their desks" />
     </div>
   );

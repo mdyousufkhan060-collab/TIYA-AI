@@ -4,6 +4,7 @@ import { installClientApi } from './lib/clientApi';
 import { installLastBar } from './lib/lastBar';
 import { startErrorCatch } from './lib/errorCatch';
 import './index.css';
+import './styles/square.css'; // 🔒 Dec 19 2026 (owner): square corners everywhere
 
 // AI calls run on the device (works on Vercel and in the Android app)
 installClientApi();
