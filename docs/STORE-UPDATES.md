@@ -52,3 +52,4 @@ How the apps get changes:
 | 2026-12-19 | Create account / Forgot / OTP new look (web) | No store update needed (web login loads from myrosebd.com) |
 | 2026-12-19 | Menu look (ChatGPT-style rows) — web, also inside the Android app | No Play update needed (app loads myrosebd.com/app); no Microsoft Store update needed |
 | 2026-12-19 | Product limit per shop (web + database) | No Play / Microsoft Store update needed |
+| 2026-12-19 | Admin Customers + Shops new look (web) | No Play / Microsoft Store update needed |
