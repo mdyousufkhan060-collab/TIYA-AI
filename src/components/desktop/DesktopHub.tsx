@@ -841,6 +841,8 @@ export const DesktopRosePanel: React.FC<{
   const [plusOpen, setPlusOpen] = useState(false);
   const [askClear, setAskClear] = useState(false);
   const [dict, setDict] = useState(false);
+  const [micMuted, setMicMuted] = useState(isVoiceMuted());
+  useEffect(() => onVoiceMuted(setMicMuted), []);
   const dictStop = useRef<(() => void) | null>(null);
   useEffect(() => () => dictStop.current?.(), []);
   const toggleDict = () => {
@@ -949,10 +951,14 @@ export const DesktopRosePanel: React.FC<{
         )}
       </div>
 
-      {/* Dec 4 2026 (owner OK, LOCKED) + Dec 7 (owner: keep the orb on PC): the round orb = talk with ROSE */}
-      <div className="relative flex shrink-0 justify-center pb-1 pt-1">
-        <RoseVoiceOrb state={voiceState} onClick={onVoice} size={88} level={level} muted={isVoiceMuted()} />
-      </div>
+      {/* 🔒 Dec 20 2026 00:34 (owner, screenshot): no round orb on the PC any more — TALK in the box talks with ROSE, like the phone */}
+      {voiceOn && (
+        <div className="mx-2.5 mb-2 flex shrink-0 items-center gap-2 px-3 py-2 text-[11px] font-bold tracking-[0.12em]" style={{ border: `1px solid ${RED}`, background: K.card }} data-testid="pc-chat-live">
+          <span className="h-2 w-2 animate-pulse" style={{ background: RED }} />
+          {micMuted ? 'MIC OFF' : voiceState.toUpperCase()}
+          <span className="font-normal tracking-normal" style={{ color: K.mu }}>· কথা এখানে লেখা হচ্ছে</span>
+        </div>
+      )}
       <ReportSheet open={reportOpen} onClose={() => setReportOpen(false)} page="pc-chat" />
       <div className="relative shrink-0 space-y-2 px-2.5 pb-2.5">
         {plusOpen && <ChatPlusSheet C={K} tiles={plusTiles} rows={[]} onClose={() => setPlusOpen(false)} inline />}
@@ -968,6 +974,10 @@ export const DesktopRosePanel: React.FC<{
           plusOpen={plusOpen}
           dictating={dict}
           onDictate={toggleDict}
+          voiceOn={voiceOn}
+          onTalk={onVoice}
+          muted={micMuted}
+          onMute={() => setVoiceMuted(!micMuted)}
           onReport={() => setReportOpen(true)}
         />
       </div>
