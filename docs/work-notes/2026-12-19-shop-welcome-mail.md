@@ -40,3 +40,7 @@ The owner asked that every new MY ROSE BD shop owner gets a thank-you mail with 
 
 ## v3 (Dec 19 16:40)
 Owner asked to show the Gmail the shop owner logged in with, together with the shop name. Added a "লগইন জিমেইল" box inside the YOUR SHOP card (and a line in the plain-text mail). html()/text() take the email as a 4th argument. Deployed as shop-welcome-run v3.
+
+## v4 (Dec 19 17:16)
+Added VIDEO const (YouTube shop-admin guide, unlisted) and a pink "ভিডিও দেখে শিখুন ▶" card under YOUR SHOP; plain-text mail has the link too. Deployed v4. Owner said send to Unique fashion: cleared its welcome_mail_at and ran the function once; Brevo log shows sent to mdrobiulislamidno1999@gmail.com.
+Video source files: /home/claude/tut (render.py, spec.py, shots/).

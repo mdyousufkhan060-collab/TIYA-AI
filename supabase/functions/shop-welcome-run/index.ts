@@ -7,6 +7,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const SITE = "https://www.myrosebd.com";
 const WA = "01719188777";
 const MAIL = "info@myrosebd.com";
+const VIDEO = "https://youtu.be/KksP2x77a8Q"; // Dec 19 2026 17:14 owner: shop-admin guide video (YouTube, unlisted)
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json" } });
 const esc = (t: string) => String(t || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
 
@@ -42,6 +43,13 @@ function html(name: string, shop: string, url: string, mail = "") {
     </tr></table>
   </td></tr></table>
 </td></tr>
+<tr><td style="padding:18px 26px 0;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fff1f2;border:1px solid #fecdd3;border-radius:16px;"><tr><td style="padding:16px 18px;">
+    <div style="font-size:16px;font-weight:800;color:#9f1239;">ভিডিও দেখে শিখুন</div>
+    <div style="font-size:13.5px;color:#881337;line-height:1.7;margin-top:4px;">অ্যাডমিনের প্রতিটা বাটন, পণ্য তোলা, অর্ডার, কুরিয়ার আর পিক্সেল বসানো — মাত্র ৪ মিনিটে ধাপে ধাপে।</div>
+    <a href="${VIDEO}" style="display:inline-block;margin-top:12px;background:#dc2626;color:#ffffff;font-weight:800;font-size:14px;text-decoration:none;padding:12px 20px;border-radius:12px;">▶ ভিডিও দেখুন</a>
+  </td></tr></table>
+</td></tr>
 <tr><td style="padding:22px 26px 4px;">
   <div style="font-size:17px;font-weight:800;color:#111827;margin-bottom:6px;">শুরু করতে ৩টা সহজ কাজ</div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
@@ -74,7 +82,7 @@ function html(name: string, shop: string, url: string, mail = "") {
 }
 const text = (name: string, shop: string, url: string, mail = "") =>
   `আসসালামু আলাইকুম, ${name || "ভাই/আপু"}!\n\nMY ROSE BD থেকে আপনার দোকান ${shop} খোলার জন্য আপনাকে অসংখ্য ধন্যবাদ। আপনার দোকান: ${url}\n` + (mail ? `লগইন জিমেইল: ${mail}\n` : "") + `\n` +
-  `কোনো কিছু বুঝতে অসুবিধা হলে যোগাযোগ করুন:\nWhatsApp: ${WA}\nমেইল: ${MAIL}\n\nহোয়াটসঅ্যাপে কল না দিয়ে একটা ভয়েস মেসেজ রেখে দিন, আমরা নিজেরাই আপনার সাথে যোগাযোগ করব।\n\nধন্যবাদ, MY ROSE BD টিম\n${SITE}`;
+  `ভিডিও দেখে শিখুন (৪ মিনিট): ${VIDEO}\n\nকোনো কিছু বুঝতে অসুবিধা হলে যোগাযোগ করুন:\nWhatsApp: ${WA}\nমেইল: ${MAIL}\n\nহোয়াটসঅ্যাপে কল না দিয়ে একটা ভয়েস মেসেজ রেখে দিন, আমরা নিজেরাই আপনার সাথে যোগাযোগ করব।\n\nধন্যবাদ, MY ROSE BD টিম\n${SITE}`;
 
 Deno.serve(async (req) => {
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
