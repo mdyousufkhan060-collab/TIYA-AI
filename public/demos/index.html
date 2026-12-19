@@ -147,6 +147,18 @@
  .shop .acts{margin-left:0;width:100%}.shop .acts a{flex:1;text-align:center;padding:11px 8px}
  .shop .facts{grid-template-columns:repeat(3,1fr)}.shop .facts div:nth-child(n+4){display:none}.shop .facts div:nth-child(3){border:0}
  .sh{flex-basis:210px;height:450px;border-radius:24px;padding-top:16px}.sh h4{font-size:17px}.rail .nx{display:none}}
+
+/* 🔒 Dec 19 2026 (owner: "স্ট্রাকচারাল ভাবে রিপ্রেজেন্ট করো এবং স্কোয়ার দিবে"): the shop blocks and their phone screens are square;
+   the admin screen is the real shop admin look */
+.shop,.shop .ic,.shop .acts a,.shop .chips span,.sh,.sh .sc,.sh .lb,.sc .sr,.sc .bn,.sc .bn i,.sc .ct span,.sc .gr div,.sc .bt span,.sc .fm div,.sc .ok,.sc .iv,.shots::-webkit-scrollbar-thumb{border-radius:0!important}
+.sc .ah{display:flex;align-items:center;gap:6px;padding:9px 10px;border-bottom:1px solid #eee;background:#fff}.sc .ah b{flex:1;font-size:12px}.sc .ah small{color:#16a34a;font-weight:800;font-size:9px}
+.sc{position:relative}.sc .ag{padding:8px 10px 0;color:#777;font-size:9.5px}.sc .ag b{display:block;color:#111;font-size:13px}
+.sc .ats{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:7px 10px}.sc .at{border:1px solid #eee;padding:6px 7px}.sc .at span{display:block;color:#777;font-size:8.5px}.sc .at b{display:block;font-size:13.5px}.sc .at em{font-style:normal;color:#16a34a;font-weight:700;font-size:8.5px}
+.sc .ac{margin:0 10px;border:1px solid #eee;padding:6px 7px}.sc .ac b{font-size:9px}.sc .ab{display:flex;align-items:flex-end;gap:3px;height:40px;margin-top:5px}.sc .ab i{flex:1}
+.sc .ao{margin:6px 10px 0;border:1px solid #eee}.sc .aot{display:flex;justify-content:space-between;padding:5px 8px;font-size:9px}.sc .aot span{font-weight:700}
+.sc .ar{display:flex;align-items:center;gap:6px;padding:5px 8px;border-top:1px solid #eee}.sc .ar i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:9px;flex:none}
+.sc .ar span{flex:1;min-width:0}.sc .ar b{display:block;font-size:9.5px}.sc .ar small{display:block;color:#777;font-size:8.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sc .ar .am{flex:none;text-align:right}
+.sc .an{position:absolute;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid #eee;padding:5px 0;text-align:center;font-size:8.5px;font-weight:700;color:#888}.sc .an span{flex:1;line-height:1.3}
 </style>
 </head>
 <body>
@@ -249,14 +261,24 @@
       '<div class="iv"><div class="r"><b style="color:' + c + '">' + esc(s.name) + '</b><b>INVOICE #1025</b></div><div style="color:#777;margin-top:6px">Bill to: Rahim Uddin<br>Cash on Delivery</div>' +
       '<div class="r" style="border-top:1px solid #eee;padding-top:6px"><span>' + esc(p0[0]) + ' × 1</span><b>' + tk(p0[3]) + '</b></div><div class="r"><span>Delivery</span><span>' + tk(60) + '</span></div>' +
       '<div class="r" style="font-size:13px"><b>Total</b><b>' + tk(p0[3] + 60) + '</b></div></div>';
-    var rows = [['DASHBOARD', 'Today'], ['ORDERS', '<em>2 NEW</em>'], ['PRODUCTS', pr.length + ' items'], ['CATEGORIES', s.categories.length], ['HOMEPAGE & DESIGN', 'Banners'], ['CUSTOMERS', ''], ['OFFERS & COUPONS', ''], ['REVIEWS', ''], ['LIVE CHAT', ''], ['PAYMENTS', 'COD · bKash'], ['DELIVERY', 'Courier'], ['TRACKING & PIXELS', 'Ads']];
-    var adm = '<div class="hb" style="color:#fff;justify-content:space-between"><span>STORE ADMIN</span><small style="color:#16a34a">● LIVE</small></div><div style="padding:0 12px 8px;color:#aaa">' + esc(s.name) + '</div>' +
-      rows.map(function (r, i) { return '<div class="ad"><span>' + String(i + 1).padStart(2, '0') + ' · ' + r[0] + '</span><small>' + r[1] + '</small></div>'; }).join('');
+    // 🔒 Dec 19 2026 23:38 (owner OK, demo_admin_phone_mockup.png + "স্কোয়ার দিবে"): the admin picture shows the real shop
+    // admin (like /demo-admin): shop + LIVE, 4 numbers, sales chart, recent orders, bottom bar — in the shop's own colour.
+    var who = ['Rahim Uddin', 'Nusrat Jahan', 'Karim Ahmed'], stt = [['New', '#2563eb'], ['Confirmed', '#d97706'], ['Delivered', '#16a34a']];
+    var nOrd = 12 + (pr.length % 9) * 2, rev = pr.slice(0, 6).reduce(function (x, q) { return x + Number(q[3] || 0); }, 0) * 9;
+    var tl = function (l, v, d) { return '<div class="at"><span>' + l + '</span><b>' + v + '</b><em>' + d + '</em></div>'; };
+    var hs = [38, 52, 30, 64, 45, 70, 58, 82, 49, 75, 88, 66];
+    var adm = '<div class="ah"><span>☰</span><span>' + (s.logo || '🛍️') + '</span><b>' + esc(s.name) + '</b><small>● LIVE</small></div>' +
+      '<div class="ag">Good evening 👋<b>Dashboard</b></div>' +
+      '<div class="ats">' + tl('Orders', nOrd, '↑ 12%') + tl('Revenue', tk(rev), '↑ 8%') + tl('Customers', nOrd - 3, '↑ 5%') + tl('Products', pr.length, 'LIVE') + '</div>' +
+      '<div class="ac"><b>📊 Sales · last 30 days</b><div class="ab">' + hs.map(function (h, i) { return '<i style="height:' + h + '%;background:' + c + ';opacity:' + (0.35 + 0.6 * i / 11).toFixed(2) + '"></i>'; }).join('') + '</div></div>' +
+      '<div class="ao"><div class="aot"><b>🧾 Recent orders</b><span style="color:' + c + '">View all →</span></div>' +
+      pr.slice(0, 3).map(function (q, i) { return '<div class="ar"><i style="background:' + c + '1f;color:' + c + '">' + who[i][0] + '</i><span><b>' + who[i] + '</b><small>' + esc(q[0]) + '</small></span><span class="am"><b>' + tk(q[3]) + '</b><small style="color:' + stt[i][1] + '">' + stt[i][0] + '</small></span></div>'; }).join('') + '</div>' +
+      '<div class="an"><span style="color:' + c + '">🏠<br>Home</span><span>📦<br>Products</span><span>🛒<br>Orders</span><span>⚙️<br>Settings</span></div>';
     var bg = 'linear-gradient(165deg,' + c + ' 0%,#1d1d24 78%)';
     var card = function (href, t, lab, html, dark) { return '<a class="sh" href="' + href + '" style="background:' + bg + '"><h4>' + t + '</h4><div class="sc' + (dark ? ' dk' : '') + '">' + html + '</div><span class="lb">' + lab + '</span></a>'; };
     var st = '/demos/store.html?s=' + k;
     return card(st, 'সুন্দর হোমপেজ', 'Home', home) + card(st, 'পণ্যের পাতা<br>দাম আর অফারসহ', 'Product', prod) + card(st, 'সহজ অর্ডার<br>ক্যাশ অন ডেলিভারি', 'Checkout', chk) +
-      card(st, 'অর্ডারের রসিদ<br>সাথে সাথে', 'Invoice', inv) + card('/demos/admin.html?s=' + k, 'ফোন থেকেই<br>অ্যাডমিন প্যানেল', 'Admin', adm, true);
+      card(st, 'অর্ডারের রসিদ<br>সাথে সাথে', 'Invoice', inv) + card('/demos/admin.html?s=' + k, 'ফোন থেকেই<br>অ্যাডমিন প্যানেল', 'Admin', adm, false);
   }
   g.innerHTML = Object.keys(S).map(function (k) {
     var s = S[k];
