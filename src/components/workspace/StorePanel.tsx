@@ -1,4 +1,5 @@
 import { fillPrivate } from '../../lib/storePrivate'; // 🔒 Dec 13 2026: private shop fields
+import { useProductQuota, productLimitMsg, toBn } from '../../hooks/useProductQuota';
 import { PasteDetails } from './PasteDetails'; // 🔒 Dec 18 2026: paste the whole product text
 import { ShopMoney } from './ShopMoney'; // 🔒 Dec 18 2026: PAYMENTS = all the shop's money
 import { VerifiedTick } from '../site/VerifiedTick'; // 🔒 Dec 13 2026: verified badge in the admin header
@@ -3358,6 +3359,10 @@ async function catalogPicture(store: Store, p: Partial<Prod>): Promise<string> {
 }
 
 const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; canDelete?: boolean; addSignal?: number }> = ({ store, limit, canEdit = true, canDelete = true, addSignal = 0 }) => {
+  const [qTick, setQTick] = useState(0); // Dec 19 2026: product limit (useProductQuota.ts)
+  const quota = useProductQuota(store.id, qTick);
+  const planLimit = limit;
+  limit = quota ? Math.min(planLimit, quota.limit) : planLimit;
   const [prods, setProds] = useState<Prod[]>([]);
   const [cats, setCats] = useState<Cat[]>([]);
   const [edit, setEdit] = useState<Partial<Prod> | null>(null);
@@ -3406,7 +3411,7 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
   const save = async () => {
     if (!edit) return;
     if (!edit.name?.trim() || !(Number(edit.price) > 0)) return setMsg('Name and price are needed.');
-    if (!edit.id && prods.length >= limit) return setMsg(`Your plan allows ${limit} products.`);
+    if (!edit.id && prods.length >= limit) return setMsg(`এই দোকানে সর্বোচ্চ ${toBn(limit)}টা পণ্য রাখা যায়। আরো লাগলে MY ROSE BD-কে বলুন।`);
     const seo: Seo = { ...(edit.seo || {}) };
     if (!seo.slug) seo.slug = slugify(edit.name);
     const row = {
@@ -3422,7 +3427,8 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
       updated_at: new Date().toISOString(),
     };
     const { error } = edit.id ? await supabase.from('store_products').update(row).eq('id', edit.id) : await supabase.from('store_products').insert({ ...row, sort: prods.length });
-    if (error) return setMsg(error.message);
+    if (error) return setMsg(productLimitMsg(error.message) || error.message);
+    setQTick((t) => t + 1);
     if (!edit.id && row.active && row.images[0]) setNewPost({ name: row.name, price: row.price, old_price: row.old_price, options: row.options, image: row.images[0], key: seo.slug || '' }); // 🔒 Dec 14 2026 ZayanPostCard
     setEdit(null);
     setMsg('Saved.');
@@ -3882,7 +3888,7 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
           );
         })}
       </div>
-      <p className="px-1 text-[10.5px] text-slate-400">{prods.length} / {limit > 10000 ? 'unlimited' : limit} products{shown.length !== prods.length ? ` · showing ${shown.length}` : ''}.</p>
+      <p className="px-1 text-[11.5px] font-semibold text-slate-500" data-testid="product-quota">Products {prods.length} / {limit > 10000 ? 'unlimited' : limit}{limit <= 10000 ? ` · ${Math.max(limit - prods.length, 0)} left` : ''}{shown.length !== prods.length ? ` · showing ${shown.length}` : ''}</p>
       {prods.length > 0 && (
         <div className={box + ' space-y-1'}>
           <p className="text-[10.5px] font-bold tracking-wider text-slate-300">META CATALOG LINK · FACEBOOK / INSTAGRAM SHOP</p>

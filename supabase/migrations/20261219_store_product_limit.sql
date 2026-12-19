@@ -1,0 +1,4 @@
+-- applied Dec 19 2026 via MCP (name: store_product_limit). See docs/work-notes/2026-12-19-product-limit.md
+-- table store_product_limits (admin-only via functions, RLS on, no policies), default 250
+-- trigger store_products_limit (before insert on store_products) blocks above the limit
+-- store_product_quota(p_store) owner or admin · admin_set_product_limit(p_store, p_limit) admin only

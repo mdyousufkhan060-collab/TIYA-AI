@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ChevronLeft, ExternalLink } from 'lucide-react';
 import { SettingsBar } from '../settings/SettingsShell';
 import { supabase } from '../../lib/supabase';
+import { AdminProductLimit } from './AdminProductLimit'; // Dec 19 2026: product limit per shop
 
 /**
  * Admin > 07 WEBSITE BUILDER: the full live history of ROSE Store Builder.
@@ -37,7 +38,7 @@ export type Page = 'stores' | 'orders' | 'signups' | 'payments' | 'chats' | 'ale
 /** What the admin sees in each bar, and one sample row shown while the list is still empty. */
 const INFO: Record<Page, { what: string[]; example?: string[] }> = {
   stores: {
-    what: ['Every real store: name, owner Gmail, LIVE / DRAFT / CLOSED', 'Plan and days left, products and orders count', 'Phone, address, opening date', 'OPEN STORE button (opens the live site)'],
+    what: ['Every real store: name, owner Gmail, LIVE / DRAFT / CLOSED', 'Plan and days left, products and orders count', 'Phone, address, opening date', 'Product limit (250 unless you raise it) · used and left', 'OPEN STORE button (opens the live site)'],
     example: ['Tazu Mart · LIVE', 'owner@gmail.com', 'STARTER · 87 days left · 42 products · 18 orders', '01XXXXXXXXX · Mirpur, Dhaka'],
   },
   orders: {
@@ -216,6 +217,7 @@ export const AdminWebsiteBuilderDemo: React.FC<{ startPage?: Page | 'live' }> = 
               </p>
               <p className="text-[11px] text-slate-400">{[s.whatsapp || s.phone, s.address].filter(Boolean).join(' · ')}</p>
               <p className="text-[10.5px] text-slate-500">Opened {when(s.created_at)}</p>
+              <AdminProductLimit storeId={s.id} />
               <div className="grid grid-cols-2 gap-2 pt-1">{ext(storeUrl(s), 'OPEN STORE')}<span className="flex items-center justify-center text-[10.5px] text-slate-400">Plan & switches: 21</span></div>
             </div>
           ))}
