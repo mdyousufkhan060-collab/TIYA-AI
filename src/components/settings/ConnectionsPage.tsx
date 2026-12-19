@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { KeyGuide } from './KeyGuide';
 import { isServerAllowed } from '../../lib/premium';
 import {
   AlertCircle,
@@ -396,6 +397,8 @@ const ProviderKeyView: React.FC<ProviderKeyViewProps> = ({
           )}
         </div>
       </form>
+      {/* 🔒 Dec 19 2026 (owner OK): step-by-step picture guide under the key box (KeyGuide.tsx) */}
+      <KeyGuide provider={provider.id} />
     </SettingsShell>
   );
 };
