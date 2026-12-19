@@ -1432,3 +1432,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-19 — PC home/office/chat/agent page white-black (monoTheme.ts, AgentOffice, AgentStage, DesktopHub, App) + square corners everywhere (styles/square.css). Note: docs/work-notes/2026-12-19-pc-mono-square.md
 - 2026-12-19 — 3.2 ROSE & You (was Voice & language): RoseAndYouList.tsx + labels. Note: docs/work-notes/2026-12-19-rose-and-you.md
 - 2026-12-19 — 3.3 Phone control new look (PhoneControlList.tsx). Note: docs/work-notes/2026-12-19-phone-control-look.md
+- 2026-12-19 — 3.5 Privacy controls one page (PrivacyList.tsx). Note: docs/work-notes/2026-12-19-privacy-one-page.md

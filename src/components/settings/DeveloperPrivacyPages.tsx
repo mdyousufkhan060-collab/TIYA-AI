@@ -1,4 +1,5 @@
 import { CommunityToggle } from '../site/RoseCommunity';
+import { PrivacyList } from './PrivacyList';
 import { DeleteMyAccount } from './DeleteMyAccount';
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Loader2, Plus, Trash2, AlertTriangle } from 'lucide-react';
@@ -489,30 +490,15 @@ export const PrivacyControlsPage: React.FC<PrivacyControlsPageProps> = ({
     );
   }
 
+  // 🔒 Dec 19 2026 (owner OK, privacy_mockup.png): one page, nothing to open (PrivacyList.tsx); subpages above still open by voice
   return (
-    <SettingsShell title="PRIVACY CONTROLS" onBack={onBack}>
-      <div className="space-y-1.5 pb-3">
-        {/* 🔒 Dec 15 2026 (owner OK): MICROPHONE PERMISSION (= PHONE CONTROL › Microphone) and PRIVACY POLICY & TERMS
-            (= SUPPORT › POLICIES) bars removed — no button twice; their pages still open by voice */}
-        <SettingsBar
-          badge="01"
-          title="STORED INFO"
-          onClick={() => onSelectSubpage('stored_info')}
-        />
-        <SettingsBar
-          badge="02"
-          title="API KEY SECURITY"
-          onClick={() => onSelectSubpage('api_key_security')}
-        />
-        <SettingsBar
-          badge="03"
-          title="ACCOUNT & DATA DELETE"
-          tone="danger"
-          onClick={() => onSelectSubpage('account_delete')}
-        />
-        {/* moved here from MY ACCOUNT (owner, Nov 30 8:35 PM): ROSE COMMUNITY opt-in */}
-        <div className="pt-2"><CommunityToggle /></div>
-      </div>
-    </SettingsShell>
+    <PrivacyList
+      name={settings.yourName.trim() || 'Not set'}
+      messages={messages.length}
+      memories={memories.length}
+      keySaved={Boolean(settings.apiKey.trim())}
+      onClearLocal={() => { onClearAllChats(); onClearMemories(); }}
+      onBack={onBack}
+    />
   );
 };
