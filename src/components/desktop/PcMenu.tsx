@@ -255,6 +255,7 @@ export const PcMenu: React.FC<{
   const [panelLight, flipLight] = usePanelLight();
   const otherSite = useOtherSite(showBusiness || isAdmin); // Dec 18 2026 (owner OK): MY WEBSITE only once connected
   const lightNav = panelLight; // Dec 18 2026: one ☀ / 🌙 for the menu, ROSE's pages and the admin
+  void flipLight; // Dec 19 2026: the switch is in the top bar now
   const tree = useMemo<PcNode[]>(() => buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite, shopOwner, syncLine, otherSite }), [isAdmin, showBusiness, adminBars, onPc, onSettings, onWorkspace, onWebsite, shopOwner, syncLine, mode, otherSite]);
 
   // Dec 2 2026 11:25 (owner): every bar starts CLOSED (after a refresh, after a reply, when you come back); a bar opens
@@ -262,36 +263,27 @@ export const PcMenu: React.FC<{
   const [path, setPath] = useState<string[]>([]);
 
   return (
-    <aside className={`pc-menu col-start-1 row-span-2 row-start-1 flex min-h-0 flex-col overflow-y-auto rounded-[14px] border ${lightNav ? 'adm-light border-slate-200 bg-white' : 'border-sky-400/20 bg-[#121826]'} ${open ? 'w-[330px] p-3' : 'w-[68px] items-center p-2'} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}>
+    <aside className={`pc-menu col-start-1 row-span-2 row-start-1 flex min-h-0 flex-col overflow-y-auto border ${lightNav ? 'adm-light border-[#E3E3E8] bg-white' : 'border-[#2A2A2F] bg-[#0B0B0D]'} /* 🔒 Dec 19 2026 (owner OK, admin_frame_mockup): square, flat */ ${open ? 'w-[330px] p-3' : 'w-[68px] items-center p-2'} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}>
       <div className={`mb-4 flex items-center gap-2 ${open ? '' : 'flex-col'}`}>
-        <button type="button" aria-label="Menu" onClick={onToggle} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] text-slate-200 hover:bg-white/[0.06]">
+        <button type="button" aria-label="Menu" onClick={onToggle} className={`flex h-9 w-9 shrink-0 items-center justify-center border ${lightNav ? 'border-[#E3E3E8] bg-[#F4F4F6] text-slate-900' : 'border-[#2A2A2F] bg-[#1C1C1F] text-slate-100'}`}>
           <Menu className="h-5 w-5" />
         </button>
-        <img src="/icons/shop-admin-192.png?v=1" alt="ROSE" className="h-11 w-11 shrink-0 rounded-xl bg-white object-contain p-0.5 shadow" /* 🔒 Dec 19 2026 (owner): MY ROSE BD logo */ />
-        {open && (
-          <div className="min-w-0 leading-tight">
-            <p className="text-[19px] font-extrabold text-white">ROSE AI</p>
-            <p className="truncate text-[11px] text-slate-300">Your Intelligent AI Agent</p>
-          </div>
-        )}
+        <img src="/icons/shop-admin-192.png?v=1" alt="ROSE" className="h-8 w-8 shrink-0 rounded-full border border-[#E3E3E8] bg-white object-contain p-0.5" /* 🔒 Dec 19 2026 (owner): MY ROSE BD logo */ />
+        {open && <b className={`font-[Sora,Inter,sans-serif] text-[16px] font-extrabold tracking-[3px] ${lightNav ? 'text-slate-900' : 'text-slate-100'}`}>ROSE</b>}
       </div>
       {open && adminMode && isAdmin && adminBars ? (
         <div className="space-y-2">
-          <button type="button" onClick={onLeaveAdmin} data-testid="pc-admin-back" className="flex w-full items-center gap-2 rounded-[12px] border border-amber-400/40 bg-amber-500/10 px-3 py-2.5 text-left text-[13px] font-extrabold text-amber-200 hover:bg-amber-500/20">
-            ← BACK TO ROSE
+          <button type="button" onClick={onLeaveAdmin} data-testid="pc-admin-back" className={`flex w-full items-center gap-2 border px-3 py-2.5 text-left text-[13px] font-semibold text-[#E11D48] ${lightNav ? 'border-[#E3E3E8] bg-[#F4F4F6]' : 'border-[#2A2A2F] bg-[#1C1C1F]'}`}>
+            ‹ Back to ROSE
           </button>
-          {/* Dec 18 2026 (owner: "মেইন এডমিনেও… চাপ দিয়ে কালো সাদা"): the one ☀ / 🌙 switch, right in the admin menu */}
-          <div className="flex items-center justify-between px-1">
-            <p className="text-[11px] font-extrabold tracking-[0.14em] text-amber-300">👑 ADMIN</p>
-            <button type="button" onClick={flipLight} data-testid="pc-admin-theme" aria-label="Light or dark" className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold ${panelLight ? 'bg-slate-900 text-white' : 'bg-white text-slate-900'}`}>{panelLight ? '🌙 DARK' : '☀️ LIGHT'}</button>
-          </div>
+          {/* 🔒 Dec 19 2026 (owner OK): the ☀ / 🌙 switch moved to the top bar (one switch); the 👑 ADMIN tag is there too */}
           <div className="adm-nav">{adminBars}</div>
         </div>
       ) : open ? (
         <>
           {/* Dec 3 2026 3:00 PM (owner OK, pink demo): the pink MY ROSE panel look (PinkMenu.tsx) */}
           {/* 🔒 Dec 4 2026 11:51 (owner OK): the admin's bar design for ROSE too (RoseNav.tsx) */}
-          <RoseNav tree={tree} activeKey={activeKey} shopOwner={shopOwner} onShop={onWebsite} business={isAdmin || showBusiness || shopOwner} />
+          <RoseNav tree={tree} activeKey={activeKey} shopOwner={shopOwner} onShop={onWebsite} business={isAdmin || showBusiness || shopOwner} noSun /* Dec 19 2026: ☀ / 🌙 is in the top bar */ />
           {/* 🔒 Dec 4 2026 11:01 (owner OK): the version card moved inside ROSE › APP UPDATE */}
         </>
       ) : false ? ( /* 🔒 Dec 10 2026 (owner): every button lives inside ☰ — closed shows only ☰ and ROSE */

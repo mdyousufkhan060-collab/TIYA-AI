@@ -1,4 +1,5 @@
 import { IrisButton } from '../iris/IrisButton';
+import { usePanelLight } from '../../hooks/usePanelLight';
 import { RoseVoiceOrb } from '../RoseVoiceOrb';
 import { useReplyMode } from '../../lib/replyMode';
 import { setVoiceMuted, isVoiceMuted, onVoiceMuted } from '../../lib/voiceMute';
@@ -50,6 +51,8 @@ import {
   Star,
   ChevronRight,
   Bot,
+  Moon,
+  Sun,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { loadProfilesByEmail, loadProfilesById } from '../admin/UserAvatar';
@@ -174,72 +177,68 @@ export const DesktopTopBar: React.FC<{
     window.addEventListener('keydown', key);
     return () => { window.removeEventListener('online', up); window.removeEventListener('offline', down); window.removeEventListener('keydown', key); };
   }, []);
-  const pill = 'flex h-10 w-10 items-center justify-center rounded-full text-white shadow-[0_2px_10px_-3px_rgba(0,0,0,0.6)] transition hover:brightness-110';
+  // 🔒 Dec 19 2026 20:48 (owner OK, admin_frame_mockup): square, small (36 px), calm colours, no glow; light = white, dark = dark.
+  // Same buttons and jobs as before; the one ☀ / 🌙 switch now lives here too.
+  const [light, flipLight] = usePanelLight();
+  const T = light
+    ? { bg: '#FFFFFF', card: '#F4F4F6', line: '#E3E3E8', text: '#121214', mute: '#6B6B75' }
+    : { bg: '#0B0B0D', card: '#1C1C1F', line: '#2A2A2F', text: '#F3F3F5', mute: '#9C9CA6' };
+  const sq = 'relative flex h-9 w-9 shrink-0 items-center justify-center border transition hover:opacity-80';
+  const sqS = { borderColor: T.line, background: T.card, color: T.text };
   return (
-    <header className="col-start-2 col-span-2 row-start-1 flex h-14 items-center gap-3">
-      <label className="flex h-11 w-full max-w-[640px] items-center gap-3 rounded-[12px] border border-sky-400/30 bg-[#0A1430]/90 px-4 shadow-[0_0_24px_-12px_#38bdf8]">
-        <Search className="h-5 w-5 text-sky-300" />
+    <header className="col-start-2 col-span-2 row-start-1 flex h-14 items-center gap-2 border px-3" data-testid="pc-topbar-v2"
+      style={{ background: T.bg, borderColor: T.line, ['--tb-card' as string]: T.card }}>
+      <label className="flex h-9 w-full max-w-[560px] items-center gap-2.5 border px-3" style={{ borderColor: T.line, background: T.card }}>
+        <Search className="h-4 w-4" style={{ color: T.mute }} />
         <input
           ref={searchRef}
           value={q}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && q.trim()) { onSearch(q.trim()); setQ(''); } }}
           placeholder="Search anything…"
-          className="h-full min-w-0 flex-1 bg-transparent text-sm text-white placeholder:text-slate-400 focus:outline-none"
+          className="h-full min-w-0 flex-1 bg-transparent text-[13px] focus:outline-none"
+          style={{ color: T.text }}
         />
-        <span className="hidden shrink-0 items-center gap-1 text-[11px] text-slate-300 xl:flex">
-          <kbd className="rounded-[6px] border border-white/20 px-1.5 py-0.5">Ctrl</kbd>+<kbd className="rounded-[6px] border border-white/20 px-1.5 py-0.5">K</kbd>
-        </span>
+        <kbd className="hidden shrink-0 border px-1.5 py-0.5 text-[11px] font-semibold xl:block" style={{ borderColor: T.line, color: T.mute }}>Ctrl K</kbd>
       </label>
-      {/* LOCKED (owner OK, Nov 30 2026 · Top-buttons-mockup): one glass strip — Online · big voice button · mic (blue,
-          red when off) · camera (teal) · bell (orange) | account (photo, name, masked Gmail) · red logout. Same jobs as before. */}
       {onAdmin && (
         <button type="button" onClick={onAdmin} data-testid="pc-admin-btn" title="Admin (only the 2 admins)"
-          className={`ml-auto flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-[12.5px] font-extrabold tracking-wide text-white shadow-[0_4px_16px_-6px_#f59e0b] ${adminOn ? 'bg-gradient-to-r from-amber-600 to-orange-700 ring-2 ring-amber-300' : 'bg-gradient-to-r from-amber-500 to-orange-600'}`}>
-          👑 ADMIN
+          className="ml-auto flex h-9 shrink-0 items-center gap-1.5 border px-3 text-[12px] font-bold tracking-wide"
+          style={{ borderColor: '#D97706', color: adminOn ? '#fff' : '#D97706', background: adminOn ? '#D97706' : T.card }}>
+          <Crown className="h-4 w-4" /> ADMIN
         </button>
       )}
-      {/* Dec 15 2026 (owner): 👁 IRIS beside ADMIN, only his Gmail */}
       {onAdmin && <IrisButton pc />}
-      <div className={`${onAdmin ? '' : 'ml-auto '}flex shrink-0 items-center gap-2 rounded-full border border-[#2a3a73] bg-gradient-to-b from-[#101a3f] to-[#0a1230] px-2 py-1.5 shadow-[0_8px_30px_-12px_#38bdf8aa]`} data-testid="pc-topstrip">
-        <span className={`flex h-[38px] items-center gap-2 rounded-full border px-3.5 text-[13px] font-bold ${online ? 'border-emerald-400/40 bg-emerald-500/10 text-emerald-300' : 'border-rose-400/50 bg-rose-500/10 text-rose-300'}`}>
-          <span className={`h-2.5 w-2.5 rounded-full ${online ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-rose-400'}`} /> {online ? 'Online' : 'Offline'}
+      <div className={`${onAdmin ? '' : 'ml-auto '}flex shrink-0 items-center gap-2`} data-testid="pc-topstrip">
+        <span className="flex h-9 items-center gap-2 border px-3 text-[12.5px] font-semibold" style={{ borderColor: T.line, background: T.card, color: T.text }}>
+          <span className={`h-2 w-2 rounded-full ${online ? 'bg-[#16A34A]' : 'bg-[#E11D48]'}`} /> {online ? 'Online' : 'Offline'}
         </span>
-        {/* Dec 4 2026 (owner): TALK TO ROSE moved to the gold orb on ROSE's picture (RoseVoiceOrb in the chat panel) */}
         {false && <VoiceOrb on={voiceOn} state={voiceState} muted={micMuted} onClick={onVoice} />}
-        {/* LOCKED (owner, Nov 30 2026): the mic button MUTES his mic (ROSE still talks, he hears her; she does not hear
-            him). Voice off → it starts the voice. Same mute switch as the phone (voiceMute.ts). No more jump to Settings. */}
-        <button
-          type="button"
-          onClick={() => (voiceOn ? setVoiceMuted(!micMuted) : onVoice())}
-          title={!voiceOn ? 'Start voice' : micMuted ? 'Mic off · tap to un-mute' : 'Mute my mic'}
-          data-testid="pc-mic"
-          className={`${pill} ${micMuted && voiceOn ? 'bg-rose-700 shadow-[0_0_12px_#ef4444]' : 'bg-gradient-to-br from-sky-500 to-indigo-500'}`}
-        >
-          {micMuted && voiceOn ? <MicOff className="h-[18px] w-[18px]" /> : <Mic className="h-[18px] w-[18px]" />}
+        {/* LOCKED (owner, Nov 30 2026): the mic button MUTES his mic (ROSE still talks); voice off → it starts the voice */}
+        <button type="button" onClick={() => (voiceOn ? setVoiceMuted(!micMuted) : onVoice())}
+          title={!voiceOn ? 'Start voice' : micMuted ? 'Mic off · tap to un-mute' : 'Mute my mic'} data-testid="pc-mic"
+          className={sq} style={micMuted && voiceOn ? { borderColor: '#E11D48', background: '#E11D48', color: '#fff' } : { ...sqS, color: '#E11D48' }}>
+          {micMuted && voiceOn ? <MicOff className="h-[17px] w-[17px]" /> : <Mic className="h-[17px] w-[17px]" />}
         </button>
-        <button type="button" onClick={() => setCamOpen(true)} title="Camera" className={`${pill} bg-gradient-to-br from-teal-500 to-sky-500`}>
-          {camOpen ? <CameraOff className="h-[18px] w-[18px]" /> : <Camera className="h-[18px] w-[18px]" />}
+        <button type="button" onClick={() => setCamOpen(true)} title="Camera" className={sq} style={sqS}>
+          {camOpen ? <CameraOff className="h-[17px] w-[17px]" /> : <Camera className="h-[17px] w-[17px]" />}
         </button>
-        <button type="button" onClick={onBell} title="Notifications" className={`relative ${pill} bg-gradient-to-br from-amber-500 to-orange-500`}>
-          <Bell className="h-[18px] w-[18px]" />
-          {unread > 0 && (
-            <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-[#0a1230] bg-rose-500 px-1 text-[10px] font-extrabold text-white">{unread}</span>
-          )}
+        <button type="button" onClick={onBell} title="Notifications" className={sq} style={sqS}>
+          <Bell className="h-[17px] w-[17px]" />
+          {unread > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-[16px] min-w-[16px] items-center justify-center bg-[#E11D48] px-1 text-[10px] font-bold text-white">{unread}</span>}
         </button>
-        <span className="mx-0.5 h-7 w-px bg-white/15" />
-        <span title={email || ''} className="flex h-[42px] items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] pl-1 pr-1 min-[1400px]:pr-3">
+        <button type="button" onClick={flipLight} title="Light or dark" data-testid="pc-theme" className={sq} style={sqS}>
+          {light ? <Moon className="h-[17px] w-[17px]" /> : <Sun className="h-[17px] w-[17px]" />}
+        </button>
+        <span title={email || ''} className="flex h-9 items-center gap-2 border pl-1 pr-1 min-[1400px]:pr-2.5" style={{ borderColor: T.line, background: T.card }}>
           {avatar ? (
-            <img src={avatar} alt="" referrerPolicy="no-referrer" className="h-[34px] w-[34px] rounded-full border-2 border-amber-200 object-cover" />
+            <img src={avatar} alt="" referrerPolicy="no-referrer" className="h-7 w-7 rounded-full object-cover" />
           ) : (
-            <span className="flex h-[34px] w-[34px] items-center justify-center rounded-full border-2 border-amber-200 bg-gradient-to-br from-orange-400 to-amber-500 text-[13px] font-extrabold text-white">{(name || email || '?')[0].toUpperCase()}</span>
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#EA580C] text-[12px] font-bold text-white">{(name || email || '?')[0].toUpperCase()}</span>
           )}
-          <span className="hidden min-w-0 leading-tight min-[1400px]:block">
-            <b className="block max-w-[130px] truncate text-[12.5px] uppercase text-white">{(name || (email || '').split('@')[0]).split(' ').slice(0, 2).join(' ')}</b>
-            {email && <small className="block text-[10.5px] text-slate-400">G · {maskEmail(email)}</small>}
-          </span>
+          <b className="hidden max-w-[130px] truncate text-[12.5px] uppercase min-[1400px]:block" style={{ color: T.text }}>{(name || (email || '').split('@')[0]).split(' ').slice(0, 2).join(' ')}</b>
         </span>
-        <button type="button" onClick={onSignOut} title="Sign out" className="flex h-10 w-10 items-center justify-center rounded-full border border-rose-400/50 bg-rose-500/10 text-rose-300 hover:bg-rose-500/25">
+        <button type="button" onClick={onSignOut} title="Sign out" className={sq} style={{ ...sqS, color: '#E11D48' }}>
           <LogOut className="h-4 w-4" />
         </button>
       </div>
