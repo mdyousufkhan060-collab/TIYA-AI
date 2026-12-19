@@ -47,3 +47,5 @@ How the apps get changes:
 | 2026-12-19 | Homepage ball colour + APK card (web) | No store update needed |
 | 2026-12-19 | Shop websites PC account look (web) | No store update needed |
 | 2026-12-19 | Shop welcome mail (server) | No store update needed |
+| 2026-12-19 | Password rule + reset code mail (web/server) | No store update needed |
+| 2026-12-19 | New login look (web, shows in the apps too) | No store update needed |
