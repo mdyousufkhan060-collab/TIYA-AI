@@ -221,7 +221,7 @@ const Ideas: React.FC<{ uid: string; onChange: () => void }> = ({ uid, onChange 
       <div className={`${rowCls} flex-wrap`}>
         <div className="min-w-[120px] flex-1"><p className={ttl}>Times</p><p className={sub}>Bangladesh time · max 3 · empty a box to remove</p></div>
         {s.times.map((t, i) => (
-          <input key={t + i} type="time" value={t} onChange={(e) => setTime(i, e.target.value)} className="h-8 w-[88px] border border-[#D4D4DA] bg-transparent px-1.5 text-[12px] font-semibold text-slate-900 dark:border-[#3A3A40] dark:text-slate-100" />
+          <input key={t + i} type="time" value={t} onChange={(e) => setTime(i, e.target.value)} className="h-8 w-[108px] border border-[#D4D4DA] bg-transparent px-1.5 text-[12px] font-semibold text-slate-900 dark:border-[#3A3A40] dark:text-slate-100" />
         ))}
         {s.times.length < 3 && <button type="button" onClick={() => setTime(s.times.length, '12:00')} className={bPlain}>+ ADD</button>}
       </div>
