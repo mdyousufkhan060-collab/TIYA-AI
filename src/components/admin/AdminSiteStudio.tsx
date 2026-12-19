@@ -15,6 +15,7 @@ import { openQuietMic, type QuietMic } from '../../lib/quietMic';
 import { STUDIO_SYSTEM, ADMIN_STUDIO_SYSTEM } from '../../utils/roseFiles/siteStudio';
 import { applyAdminStudio, ADMIN_BARS, type AdminStudio, type AdminBar } from '../../lib/adminStudio';
 import { StorePanel } from '../workspace/StorePanel';
+import { OwnerAdminPreview } from './OwnerAdminPreview';
 
 type Studio = Record<string, unknown>;
 type Shop = {
@@ -29,7 +30,7 @@ type Msg = { me: boolean; text: string; changes?: string[] };
 type Tab = 'live' | 'draft' | 'both';
 
 const lbl = 'mb-2 flex items-center gap-2 text-[9.5px] font-extrabold tracking-[0.2em] text-slate-500';
-const box = 'border border-[#172033] bg-[#0b111c]';
+const box = 'border border-[#E3E3E8] dark:border-[#2A2A2F] bg-[#F4F4F6] dark:bg-[#1C1C1F]'; // 🔒 Dec 19 2026: light = white/grey, dark = dark, text always readable
 const same = (a: unknown, b: unknown) => JSON.stringify(a || {}) === JSON.stringify(b || {});
 const when = (d: string) => new Date(d).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 
@@ -75,8 +76,8 @@ function SiteFrame({ src, data, pc, label, mark }: { src: string; data: Studio |
   const scale = Math.min(1, (w - 24) / vw);
   const vh = pc ? 800 : 760;
   return (
-    <div ref={wrap} className="relative flex justify-center overflow-hidden border border-[#172033] p-3" style={{ background: 'repeating-linear-gradient(45deg,#0a0f19 0 10px,#0b111c 10px 20px)', height: vh * scale + 24 }}>
-      {label && <span className="absolute left-2 top-2 z-10 bg-amber-500 px-2 py-0.5 text-[9px] font-black tracking-[0.15em] text-[#111]">{label}</span>}
+    <div ref={wrap} className="relative flex justify-center overflow-hidden border border-[#E3E3E8] bg-[#F4F4F6] p-3 dark:border-[#2A2A2F] dark:bg-[#1C1C1F]" style={{ height: vh * scale + 24 }} data-bg="plain">
+      {label && <span className="absolute left-2 top-2 z-10 bg-[#E11D48] px-2 py-0.5 text-[10px] font-black tracking-[0.15em] text-white">{label}</span>}
       <div style={{ width: vw * scale, height: vh * scale }}>
         <iframe
           ref={frame}
@@ -101,13 +102,13 @@ function AdminBarsPreview({ look, label, onOpen }: { look: AdminStudio | null; l
   const bars = applyAdminStudio(base, look);
   const hidden = ADMIN_BARS.filter(([k]) => !bars.some((b) => b[1] === k));
   return (
-    <div className="border border-[#172033] bg-[#0f172a]">
-      <div className="flex items-center gap-2 border-b border-[#1e293b] px-3 py-2.5 text-[12px] font-extrabold">
+    <div className="border border-[#E3E3E8] bg-white dark:border-[#2A2A2F] dark:bg-[#0B0B0D]">
+      <div className="flex items-center gap-2 border-b border-[#E3E3E8] px-3 py-2.5 text-[13px] font-extrabold text-slate-900 dark:border-[#2A2A2F] dark:text-slate-100">
         Shop admin · bars
-        <span className="ml-auto border border-amber-800 px-1.5 py-0.5 text-[9px] text-amber-400">{label}</span>
+        <span className="ml-auto border border-[#D97706] px-1.5 py-0.5 text-[10px] font-bold text-[#D97706]">{label}</span>
       </div>
       {bars.map((b, i) => (
-        <button key={b[1]} type="button" onClick={() => onOpen(b[1])} className="flex w-full items-center gap-2.5 border-b border-[#131b2b] px-3 py-2.5 text-left text-[11.5px] font-bold" style={{ borderLeft: `3px solid ${b[4]}` }}>
+        <button key={b[1]} type="button" onClick={() => onOpen(b[1])} className="flex w-full items-center gap-2.5 border-b border-[#E3E3E8] dark:border-[#2A2A2F] px-3 py-2.5 text-left text-[13px] font-semibold text-slate-900 dark:text-slate-100" style={{ borderLeft: `3px solid ${b[4]}` }}>
           <span className="w-5 font-mono text-[10.5px]" style={{ color: b[4] }}>{String(i + 1).padStart(2, '0')}</span>
           <span className="text-[15px]">{b[3]}</span>
           <span className="min-w-0 flex-1 truncate">{b[2]}</span>
@@ -115,7 +116,7 @@ function AdminBarsPreview({ look, label, onOpen }: { look: AdminStudio | null; l
         </button>
       ))}
       {hidden.map(([k, t]) => (
-        <div key={k} className="flex items-center gap-2.5 border-b border-[#131b2b] px-3 py-2 text-[11px] text-slate-400" style={{ borderLeft: '3px solid #334155' }}>
+        <div key={k} className="flex items-center gap-2.5 border-b border-[#E3E3E8] dark:border-[#2A2A2F] px-3 py-2 text-[11px] text-slate-400" style={{ borderLeft: '3px solid #334155' }}>
           <span className="w-5" />
           <span className="min-w-0 flex-1 truncate line-through">{t}</span>
           <span className="text-[9px] font-black tracking-wider">HIDDEN</span>
@@ -330,7 +331,7 @@ export const AdminSiteStudio: React.FC = () => {
   };
 
   const seg = (t: Tab, name: string) => (
-    <button type="button" onClick={() => setTab(t)} className={`flex-1 px-3 py-2.5 text-[10px] font-extrabold tracking-[0.12em] ${tab === t ? 'bg-slate-200 text-[#0b0f17]' : 'text-slate-500'}`}>
+    <button type="button" onClick={() => setTab(t)} className={`flex-1 px-3 py-2.5 text-[10px] font-extrabold tracking-[0.12em] ${tab === t ? 'bg-[#E11D48] text-white' : 'text-slate-600 dark:text-slate-300'}`}>
       {name}
     </button>
   );
@@ -345,10 +346,10 @@ export const AdminSiteStudio: React.FC = () => {
           onChange={(e) => setCode(e.target.value.toUpperCase())}
           onKeyDown={(e) => e.key === 'Enter' && void load(code)}
           placeholder="RS-123456"
-          className="min-w-0 flex-1 rounded-none border border-[#1f3b3f] bg-[#07161a] px-3 py-2.5 font-mono text-[13px] tracking-wider text-teal-300 outline-none placeholder:text-teal-900"
+          className="min-w-0 flex-1 rounded-none border border-[#E3E3E8] dark:border-[#2A2A2F] bg-white dark:bg-[#0B0B0D] px-3 py-2.5 font-mono text-[14px] tracking-wider text-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-100"
           data-testid="studio-code"
         />
-        <button type="button" onClick={() => void load(code)} className="rounded-none bg-teal-400 px-4 text-[11px] font-black tracking-wider text-[#04110f]" data-testid="studio-open">
+        <button type="button" onClick={() => void load(code)} className="rounded-none bg-[#E11D48] px-4 text-[12px] font-black tracking-wider text-white" data-testid="studio-open">
           OPEN
         </button>
       </div>
@@ -363,7 +364,7 @@ export const AdminSiteStudio: React.FC = () => {
             {shop.logo_url ? <img src={shop.logo_url} alt="" className="h-full w-full object-cover" /> : shop.logo || '🛍️'}
           </div>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[14px] font-extrabold">{shop.name}</div>
+            <div className="truncate text-[15px] font-extrabold text-slate-900 dark:text-slate-100">{shop.name}</div>
             <a href={publicUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1 truncate text-[10.5px] text-slate-500">
               {publicUrl.replace('https://', '')} <ExternalLink className="h-3 w-3" />
             </a>
@@ -373,10 +374,10 @@ export const AdminSiteStudio: React.FC = () => {
             {shop.suspended ? 'CLOSED' : shop.published ? 'LIVE' : 'DRAFT'}
           </span>
         </div>
-        <div className="grid grid-cols-2 border-t border-[#172033] text-[10px] text-slate-500">
-          <div className="px-3 py-2">Design<b className="block text-[12px] text-slate-200">{shop.template}</b></div>
-          <div className="border-l border-[#172033] px-3 py-2">Products<b className="block text-[12px] text-slate-200">{shop.products}</b></div>
-          <div className="col-span-2 truncate border-t border-[#172033] px-3 py-2">Owner<b className="block truncate text-[12px] text-slate-200">{shop.owner_email || '—'}</b></div>
+        <div className="grid grid-cols-2 border-t border-[#E3E3E8] dark:border-[#2A2A2F] text-[10px] text-slate-500">
+          <div className="px-3 py-2">Design<b className="block text-[12px] text-slate-900 dark:text-slate-100">{shop.template}</b></div>
+          <div className="border-l border-[#E3E3E8] dark:border-[#2A2A2F] px-3 py-2">Products<b className="block text-[12px] text-slate-900 dark:text-slate-100">{shop.products}</b></div>
+          <div className="col-span-2 truncate border-t border-[#E3E3E8] dark:border-[#2A2A2F] px-3 py-2">Owner<b className="block truncate text-[12px] text-slate-900 dark:text-slate-100">{shop.owner_email || '—'}</b></div>
         </div>
       </div>
     </div>
@@ -387,16 +388,16 @@ export const AdminSiteStudio: React.FC = () => {
       <div className={box}>
         {hist.length === 0 && <div className="px-3 py-3 text-[11px] text-slate-500">No saved versions yet. The first SAVE makes v1 (original) and v2.</div>}
         {hist.map((h, i) => (
-          <div key={h.version} className="flex items-center gap-2.5 border-b border-[#131b2b] px-3 py-2.5 text-[11.5px] last:border-b-0">
+          <div key={h.version} className="flex items-center gap-2.5 border-b border-[#E3E3E8] dark:border-[#2A2A2F] px-3 py-2.5 text-[11.5px] last:border-b-0">
             <span className="w-6 font-mono text-[11px] text-violet-400">v{h.version}</span>
             <div className="min-w-0 flex-1">
-              <div className="truncate">{h.note || '—'}</div>
+              <div className="truncate text-slate-800 dark:text-slate-100">{h.note || '—'}</div>
               <div className="text-[9.5px] text-slate-500">{when(h.at)}</div>
             </div>
             {i === 0 ? (
               <span className="border border-emerald-800 px-2 py-1 text-[9px] font-black tracking-wider text-emerald-400">LIVE</span>
             ) : (
-              <button type="button" onClick={() => void restore(h.version)} className="border border-[#243049] px-2 py-1 text-[9px] font-black tracking-wider text-slate-400">
+              <button type="button" onClick={() => void restore(h.version)} className="border border-[#E3E3E8] dark:border-[#2A2A2F] px-2 py-1 text-[9px] font-black tracking-wider text-slate-400">
                 RESTORE
               </button>
             )}
@@ -406,9 +407,9 @@ export const AdminSiteStudio: React.FC = () => {
     </div>
   );
   const modeSwitch = shop && (
-    <div className="flex border border-[#1f2a3d]">
+    <div className="flex border border-[#E3E3E8] dark:border-[#2A2A2F]">
       {([['site', '🌐 WEBSITE', '#22d3ee'], ['admin', '🗂 ADMIN PANEL', '#e879f9']] as Array<[Mode, string, string]>).map(([m, t, c]) => (
-        <button key={m} type="button" onClick={() => { setMode(m); setTab('draft'); }} data-testid={`studio-mode-${m}`} className="flex-1 py-3 text-[11px] font-black tracking-[0.15em]" style={mode === m ? { background: c, color: '#0b0f17' } : { color: '#64748b' }}>
+        <button key={m} type="button" onClick={() => { setMode(m); setTab(m === 'admin' ? 'live' : 'draft'); }} data-testid={`studio-mode-${m}`} className={`flex-1 py-3 text-[11.5px] font-black tracking-[0.15em] ${mode === m ? '' : 'text-slate-600 dark:text-slate-300'}`} style={mode === m ? { background: '#E11D48', color: '#fff' } : undefined} data-c={c}>
           {t}
         </button>
       ))}
@@ -417,18 +418,18 @@ export const AdminSiteStudio: React.FC = () => {
   const requests = shop && mode === 'admin' && (
     <div>
       <Label color="#e879f9">NEW FEATURE REQUESTS · NEEDS DEVELOPER</Label>
-      <div className="border border-[#3b1d4a] bg-[#14081c]">
-        {shop.requests.length === 0 && <div className="px-3 py-3 text-[11px] text-slate-400">নতুন কাজ (নতুন বার, নতুন রিপোর্ট…) রোজকে বললে এখানে জমা হবে। লিস্টটা ডেভেলপারকে দিলে সে বানিয়ে দেবে।</div>}
+      <div className="border border-[#E3E3E8] dark:border-[#2A2A2F] bg-[#F4F4F6] dark:bg-[#1C1C1F]">
+        {shop.requests.length === 0 && <div className="px-3 py-3 text-[12px] text-slate-600 dark:text-slate-300">নতুন কাজ (নতুন বার, নতুন রিপোর্ট…) রোজকে বললে এখানে জমা হবে। লিস্টটা ডেভেলপারকে দিলে সে বানিয়ে দেবে।</div>}
         {shop.requests.map((r) => (
-          <div key={r.id} className="flex items-start gap-2 border-b border-[#2a1236] px-3 py-2.5 text-[11.5px] last:border-b-0">
+          <div key={r.id} className="flex items-start gap-2 border-b border-[#E3E3E8] dark:border-[#2A2A2F] px-3 py-2.5 text-[11.5px] last:border-b-0">
             <div className="min-w-0 flex-1">
-              <div className={r.status === 'done' ? 'text-slate-500 line-through' : ''}>{r.text}</div>
+              <div className={r.status === 'done' ? 'text-slate-500 line-through' : 'text-slate-800 dark:text-slate-100'}>{r.text}</div>
               <div className="text-[9.5px] text-slate-500">{when(r.at)}</div>
             </div>
             <button type="button" onClick={async () => { await supabase.rpc('studio_request_status', { p_id: r.id, p_status: r.status === 'done' ? 'waiting' : 'done' }); void reload(); }} className={`shrink-0 border px-1.5 py-0.5 text-[9px] font-black ${r.status === 'done' ? 'border-emerald-800 text-emerald-400' : 'border-amber-700 text-amber-400'}`}>
               {r.status === 'done' ? 'DONE' : 'WAITING'}
             </button>
-            <button type="button" onClick={async () => { await supabase.rpc('studio_request_status', { p_id: r.id, p_status: 'delete' }); void reload(); }} className="shrink-0 border border-[#3b1d4a] px-1.5 py-0.5 text-[9px] font-black text-slate-500">
+            <button type="button" onClick={async () => { await supabase.rpc('studio_request_status', { p_id: r.id, p_status: 'delete' }); void reload(); }} className="shrink-0 border border-[#E3E3E8] dark:border-[#2A2A2F] px-1.5 py-0.5 text-[9px] font-black text-slate-500">
               ✕
             </button>
           </div>
@@ -439,17 +440,18 @@ export const AdminSiteStudio: React.FC = () => {
   const adminPreview = shop && (
     <div className="flex min-w-0 flex-col gap-2.5">
       <div className="flex items-center gap-2">
-        <div className="flex flex-1 border border-[#1f2a3d]">
+        <div className="flex flex-1 border border-[#E3E3E8] dark:border-[#2A2A2F]">
           {seg('live', 'LIVE NOW')}
           {seg('draft', 'ROSE DRAFT')}
           {seg('both', 'SIDE BY SIDE')}
         </div>
       </div>
-      <button type="button" onClick={() => setFullAdmin('home')} data-testid="studio-full-admin" className="flex items-center justify-center gap-2 border border-fuchsia-400 bg-fuchsia-500/10 py-3 text-[11px] font-black tracking-[0.15em] text-fuchsia-300">
-        🗂 OPEN FULL ADMIN · SAME AS THE OWNER SEES
-      </button>
-      <p className="text-[10px] leading-snug text-slate-500">একটা বার চাপলে সেটা আসলেই খুলবে, ভেতরের সব কিছু দেখা আর বদলানো যাবে (দাম, প্রোডাক্ট, অর্ডার, সেটিং)। ফিরতে ☰ → Exit admin।</p>
-      {tab === 'live' && <AdminBarsPreview look={shop.admin_studio} label="LIVE NOW" onOpen={(k) => setFullAdmin(k)} />}
+      <div className="flex items-center gap-2">
+        <div className="min-w-0 flex-1 truncate border border-[#E3E3E8] bg-[#F4F4F6] px-3 py-2.5 text-[13px] font-semibold dark:border-[#2A2A2F] dark:bg-[#1C1C1F]">{shop.name} admin · exactly what the owner sees</div>
+        <button type="button" onClick={() => setFullAdmin('home')} data-testid="studio-full-admin" className="shrink-0 bg-[#E11D48] px-3.5 py-2.5 text-[12px] font-black tracking-wider text-white">OPEN FULL ADMIN ↗</button>
+      </div>
+      {/* 🔒 Dec 19 2026 (owner OK, site_studio_mockup): the owner's real admin bars; ROSE's admin-bar draft still shows under ROSE DRAFT */}
+      {tab === 'live' && <OwnerAdminPreview name={shop.name} url={publicUrl} live={shop.suspended ? '● CLOSED' : shop.published ? '● LIVE' : '● DRAFT'} logo={shop.logo_url ? <img src={shop.logo_url} alt="" className="h-full w-full object-cover" /> : shop.logo || '🛍️'} onOpen={(k) => setFullAdmin(k)} />}
       {tab === 'draft' && <AdminBarsPreview look={adminDraft} label={changed ? 'DRAFT · NOT SAVED' : 'NO CHANGES YET'} onOpen={(k) => setFullAdmin(k)} />}
       {tab === 'both' && (
         <div className="grid grid-cols-2 gap-2">
@@ -462,17 +464,17 @@ export const AdminSiteStudio: React.FC = () => {
   const preview = shop && mode === 'admin' ? adminPreview : shop && (
     <div className="flex min-w-0 flex-col gap-2.5">
       <div className="flex items-center gap-2">
-        <div className="flex flex-1 border border-[#1f2a3d] lg:max-w-[380px]">
+        <div className="flex flex-1 border border-[#E3E3E8] dark:border-[#2A2A2F] lg:max-w-[380px]">
           {seg('live', 'LIVE NOW')}
           {seg('draft', 'ROSE DRAFT')}
           {seg('both', 'SIDE BY SIDE')}
         </div>
         <div className="hidden flex-1 lg:block" />
         <div className="flex gap-1">
-          <button type="button" onClick={() => setPc(true)} aria-label="PC" className={`border px-2.5 py-2 ${pc ? 'border-teal-300 text-teal-300' : 'border-[#1f2a3d] text-slate-500'}`}>
+          <button type="button" onClick={() => setPc(true)} aria-label="PC" className={`border px-2.5 py-2 ${pc ? 'border-[#E11D48] bg-[#E11D48] text-white' : 'border-[#E3E3E8] dark:border-[#2A2A2F] text-slate-600 dark:text-slate-300'}`}>
             <Monitor className="h-4 w-4" />
           </button>
-          <button type="button" onClick={() => setPc(false)} aria-label="Mobile" className={`border px-2.5 py-2 ${!pc ? 'border-teal-300 text-teal-300' : 'border-[#1f2a3d] text-slate-500'}`}>
+          <button type="button" onClick={() => setPc(false)} aria-label="Mobile" className={`border px-2.5 py-2 ${!pc ? 'border-[#E11D48] bg-[#E11D48] text-white' : 'border-[#E3E3E8] dark:border-[#2A2A2F] text-slate-600 dark:text-slate-300'}`}>
             <Smartphone className="h-4 w-4" />
           </button>
         </div>
@@ -488,19 +490,19 @@ export const AdminSiteStudio: React.FC = () => {
     </div>
   );
   const inputRow = (
-    <div className="flex gap-1.5 border-t border-[#172033] p-2.5">
+    <div className="flex gap-1.5 border-t border-[#E3E3E8] dark:border-[#2A2A2F] p-2.5">
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && void ask()}
             placeholder={listening ? 'Listening… বলুন' : 'Tell ROSE what to change…'}
-            className="min-w-0 flex-1 rounded-none border border-[#243049] bg-[#080d16] px-3 py-2.5 text-[12px] text-slate-100 outline-none placeholder:text-slate-500"
+            className="min-w-0 flex-1 rounded-none border border-[#E3E3E8] dark:border-[#2A2A2F] bg-white dark:bg-[#0B0B0D] px-3 py-2.5 text-[13px] text-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-100"
             data-testid="studio-input"
           />
-          <button type="button" onClick={() => void toggleMic()} aria-label="Mic" className={`flex w-11 items-center justify-center ${listening ? 'animate-pulse bg-rose-600' : 'bg-blue-600'}`}>
+          <button type="button" onClick={() => void toggleMic()} aria-label="Mic" className={`flex w-11 items-center justify-center text-white ${listening ? 'animate-pulse bg-rose-700' : 'bg-[#E11D48]'}`}>
             {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
           </button>
-          <button type="button" onClick={() => void ask()} aria-label="Send" className="flex w-11 items-center justify-center bg-[#1e293b] text-slate-300">
+          <button type="button" onClick={() => void ask()} aria-label="Send" className="flex w-11 items-center justify-center border border-[#E3E3E8] text-slate-700 dark:border-[#2A2A2F] dark:text-slate-200">
             <Send className="h-4 w-4" />
           </button>
     </div>
@@ -511,7 +513,7 @@ export const AdminSiteStudio: React.FC = () => {
       <div className={`${box} flex min-h-[220px] flex-1 flex-col lg:min-h-0`}>
         <div className="max-h-[340px] flex-1 overflow-y-auto lg:max-h-none">
           {msgs.map((m, i) => (
-            <div key={i} className={`border-b border-[#131b2b] px-3 py-2.5 text-[12px] leading-relaxed ${m.me ? '' : 'bg-[#0d1422]'}`}>
+            <div key={i} className={`border-b border-[#E3E3E8] dark:border-[#2A2A2F] px-3 py-2.5 text-[13px] leading-relaxed text-slate-800 dark:text-slate-100 ${m.me ? '' : 'bg-white dark:bg-[#141416]'}`}>
               <div className={`mb-0.5 text-[9px] font-black tracking-[0.15em] ${m.me ? 'text-blue-400' : 'text-pink-400'}`}>{m.me ? 'ADMIN' : 'ROSE'}</div>
               {m.text}
               {!!m.changes?.length && (
@@ -532,7 +534,7 @@ export const AdminSiteStudio: React.FC = () => {
         </div>
         <div className="flex flex-wrap gap-1.5 px-3 py-2">
           {(mode === 'admin' ? ['ORDERS বার সবার উপরে আনো', 'SEO বার লুকাও', 'PRODUCTS বার সবুজ করো', 'নতুন রিপোর্ট বার চাই'] : ['প্রোডাক্ট ২ কলামে', 'উপরে বড় ব্যানার দাও', 'WhatsApp বাটন দাও', 'ফন্ট বদলাও']).map((s) => (
-            <button key={s} type="button" onClick={() => setText(s)} className="border border-[#1f2a3d] px-2 py-1 text-[10px] text-slate-400">{s}</button>
+            <button key={s} type="button" onClick={() => setText(s)} className="border border-[#E3E3E8] dark:border-[#2A2A2F] bg-white px-2 py-1 text-[11.5px] font-semibold text-slate-700 dark:bg-[#0B0B0D] dark:text-slate-200">{s}</button>
           ))}
         </div>
         <div className="hidden lg:block">{inputRow}</div>
@@ -540,15 +542,15 @@ export const AdminSiteStudio: React.FC = () => {
     </div>
   );
   const actions = shop && (
-    <div className="-mx-4 border-t border-[#172033] bg-[#080c15] px-4 pb-3 pt-2.5 lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0">
+    <div className="-mx-4 border-t border-[#E3E3E8] dark:border-[#2A2A2F] bg-white dark:bg-[#0B0B0D] px-4 pb-3 pt-2.5 lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0">
       <div className="grid grid-cols-[2fr_1fr_1fr] gap-1.5">
-        <button type="button" onClick={() => void save()} disabled={!changed || !!busy} className="bg-emerald-500 py-3 text-[11px] font-black tracking-[0.12em] text-[#04110f] disabled:opacity-40" data-testid="studio-save">
+        <button type="button" onClick={() => void save()} disabled={!changed || !!busy} className="bg-[#16A34A] py-3 text-[12px] font-black tracking-[0.12em] text-white disabled:opacity-40" data-testid="studio-save">
           SAVE TO SHOP
         </button>
-        <button type="button" onClick={revert} disabled={!!busy} className="border border-amber-500 py-3 text-[11px] font-black tracking-[0.12em] text-amber-400 disabled:opacity-40" data-testid="studio-revert">
+        <button type="button" onClick={revert} disabled={!!busy} className="border border-[#D97706] py-3 text-[12px] font-black tracking-[0.12em] text-[#D97706] disabled:opacity-40" data-testid="studio-revert">
           REVERT
         </button>
-        <button type="button" onClick={() => void discard()} disabled={!changed || !!busy} className="border border-slate-600 py-3 text-[11px] font-black tracking-[0.12em] text-slate-400 disabled:opacity-40" data-testid="studio-discard">
+        <button type="button" onClick={() => void discard()} disabled={!changed || !!busy} className="border border-[#E3E3E8] py-3 text-[12px] font-black tracking-[0.12em] text-slate-600 dark:border-[#2A2A2F] dark:text-slate-300 disabled:opacity-40" data-testid="studio-discard">
           DISCARD
         </button>
       </div>
@@ -559,13 +561,13 @@ export const AdminSiteStudio: React.FC = () => {
   );
 
   return (
-    <div className="text-slate-200" data-testid="admin-site-studio">
+    <div className="text-slate-900 dark:text-slate-100" data-testid="admin-site-studio">
       <div className="mb-3 flex items-center gap-2">
-        <span className="bg-amber-400 px-2 py-1 text-[9px] font-black tracking-[0.15em] text-[#0b0f17]">ADMIN ONLY</span>
+        <span className="bg-[#D97706] px-2 py-1 text-[10px] font-black tracking-[0.15em] text-white">ADMIN ONLY</span>
         <span className="text-[10.5px] text-slate-500">Big design changes for one shop · ROSE does them, you SAVE</span>
       </div>
       {err && (
-        <button type="button" onClick={() => setErr('')} className="mb-3 block w-full border border-rose-900 bg-rose-950/50 px-3 py-2 text-left text-[11.5px] text-rose-300">
+        <button type="button" onClick={() => setErr('')} className="mb-3 block w-full border border-rose-300 bg-rose-50 px-3 py-2 text-left text-[12.5px] text-rose-700 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300">
           {err}
         </button>
       )}
@@ -596,7 +598,7 @@ export const AdminSiteStudio: React.FC = () => {
           </div>
           <div className="lg:hidden">{requests}</div>
           <div className="lg:hidden">{history}</div>
-          <div className="sticky bottom-0 z-10 -mx-4 bg-[#080c15] lg:hidden">
+          <div className="sticky bottom-0 z-10 -mx-4 bg-white dark:bg-[#0B0B0D] lg:hidden">
             <div className="px-4">{inputRow}</div>
             {actions}
           </div>
