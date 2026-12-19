@@ -104,9 +104,9 @@ export const AuthShell: React.FC<{ light: boolean; flipLight: () => void; childr
           )}
         </header>
 
-        {/* PC: rose orb left, card right */}
-        <div className="hidden flex-1 grid-cols-2 items-center gap-12 lg:grid">
-          <div className="flex flex-col items-center gap-5">
+        {/* One layout: PC = rose orb + ROSE left, card right · phone = small orb on top, form below (form is drawn once) */}
+        <div className="flex flex-1 flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-center lg:gap-12">
+          <div className="hidden flex-col items-center gap-5 lg:flex">
             {orb(true)}
             <div className="mt-1 font-[Sora,sans-serif] text-[64px] font-extrabold tracking-[14px]">
               {'ROSE'.split('').map((ch, i) => <span key={i} className="rl-up inline-block" style={{ animationDelay: `${0.3 + i * 0.1}s` }}>{ch}</span>)}
@@ -114,13 +114,13 @@ export const AuthShell: React.FC<{ light: boolean; flipLight: () => void; childr
             <p className="rl-up m-0 max-w-[420px] text-center text-[17px] leading-[1.55]" style={{ color: c.mute, animationDelay: '.8s' }}>Your Bangla AI assistant. Talk, chat and run your business in one place.</p>
             {hi}
           </div>
-          <div className="rl-up w-[440px] justify-self-center border p-9 shadow-[0_30px_80px_rgba(0,0,0,0.35)]" style={{ borderColor: c.line, background: c.card, animationDelay: '.25s' }}>{children}</div>
-        </div>
-
-        {/* Phone: orb on top, form below */}
-        <div className="flex flex-1 flex-col gap-3 lg:hidden">
-          <div className="mt-1 flex flex-col items-center gap-2">{orb(false)}{hi}</div>
-          {children}
+          <div className="mt-1 flex flex-col items-center gap-2 lg:hidden">{orb(false)}{hi}</div>
+          <div
+            className="rl-up lg:w-[440px] lg:justify-self-center lg:border lg:border-[var(--cl)] lg:bg-[var(--cb)] lg:p-9 lg:shadow-[0_30px_80px_rgba(0,0,0,0.35)]"
+            style={{ ['--cl' as string]: c.line, ['--cb' as string]: c.card, animationDelay: '.25s' } as React.CSSProperties}
+          >
+            {children}
+          </div>
         </div>
 
         <p className="m-0 mt-4 text-center text-[12px] font-medium" style={{ color: c.mute }}>Made in Bangladesh</p>
