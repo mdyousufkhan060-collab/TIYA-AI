@@ -13,6 +13,7 @@ import React, { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { ShieldWhere, type Where } from './ShieldWhere';
+import { ShieldPerson } from './ShieldPerson'; // Dec 19 2026: SAME PHONE box (also in order EDIT › FRAUD CHECK)
 
 type Part = { orders: number; delivered: number; returned: number; blocked?: boolean; warned?: boolean };
 type Res = { ok: boolean; message?: string; phone?: string; shop?: Part; network?: Part; couriers?: Array<{ id: string; total: number; delivered: number; cancelled: number; rating?: string }>; courier?: { source: string; total?: number; delivered?: number; cancelled?: number; failed?: boolean } };
@@ -123,6 +124,7 @@ export const ShieldLookup: React.FC<{ storeId: string; onBlock?: (phone: string)
                   <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('rose-store-tab', { detail: `orders:${ph}` }))} className="rounded-md border border-white/20 px-3 py-1.5 text-[11px] font-extrabold text-slate-300">🧾 See orders ›</button>
                 </div>
               )}
+              {ok && <ShieldPerson key={ph} storeId={storeId} phone={ph} />}
             </div>
           </div>
         )}

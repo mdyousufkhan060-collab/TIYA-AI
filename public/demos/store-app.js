@@ -1242,6 +1242,20 @@ function start(S, P, liveId) {
     var h = 5381; for (var i = 0; i < txt.length; i++) h = ((h << 5) + h + txt.charCodeAt(i)) >>> 0;
     return 'd' + h.toString(36) + '-' + id.slice(0, 10);
   }
+  // 🔒 Dec 19 2026 (owner OK): STRONG PHONE CHECK — a code made only from the phone itself (screen, chip, memory, graphics
+  // card, time zone, drawing), nothing kept in the browser, so clearing data / Incognito / a new Gmail / another SIM give
+  // the same code. The server uses it only together with the mobile network area (same model phones stay apart).
+  function shieldHw() {
+    try {
+      var n = navigator, sc = screen || {}, gl = '', cv = '';
+      try { var g = document.createElement('canvas').getContext('webgl'); var e = g && g.getExtension('WEBGL_debug_renderer_info'); gl = g ? (e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)) : ''; } catch (e2) {}
+      try { var c = document.createElement('canvas'), x = c.getContext('2d'); x.textBaseline = 'top'; x.font = '14px Arial'; x.fillStyle = '#f60'; x.fillRect(1, 1, 60, 20); x.fillStyle = '#069'; x.fillText('ROSE ✓ ১২৩', 2, 2); cv = c.toDataURL().slice(-80); } catch (e3) {}
+      var t = [n.platform, n.hardwareConcurrency, n.deviceMemory, n.maxTouchPoints, Math.min(sc.width, sc.height) + 'x' + Math.max(sc.width, sc.height), sc.colorDepth, window.devicePixelRatio, (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone, gl, cv].join('|');
+      var h1 = 5381, h2 = 52711; for (var i = 0; i < t.length; i++) { var k = t.charCodeAt(i); h1 = ((h1 << 5) + h1 + k) >>> 0; h2 = ((h2 << 5) + h2 ^ k) >>> 0; }
+      return h1.toString(36) + h2.toString(36);
+    } catch (e) { return ''; }
+  }
+  function shieldTz() { try { return (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || ''; } catch (e) { return ''; } }
   function shieldCall(body) {
     return fetch(SB_URL + '/functions/v1/store-shield', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); });
   }
@@ -1275,7 +1289,7 @@ function start(S, P, liveId) {
   }
   // returns a pass for the order, or '' (the reason is shown on the page)
   function shieldCheck(O) {
-    return shieldCall({ action: 'check', slug: S.slug, phone: O.phone, email: O.email, name: O.name, address: O.address, device: shieldDevice(),
+    return shieldCall({ action: 'check', slug: S.slug, phone: O.phone, email: O.email, name: O.name, address: O.address, device: shieldDevice(), hw: shieldHw(), tz: shieldTz(),
       ms: window.__coStart ? Date.now() - window.__coStart : 0, trap: (document.getElementById('fWebsite') || {}).value || '', total: O.total, payment: O.pay,
       // Dec 8 2026 13:05 (owner): where the order came from, for the shop's CHECK A CUSTOMER (shop team only)
       visitor: VIS ? VIS.id : '', city: VIS ? VIS.city || '' : '', src: VIS ? VIS.src : '', ad: VIS ? !!VIS.ad : false, campaign: VIS ? VIS.camp || '' : '', screen: (screen && screen.width ? screen.width + 'x' + screen.height : '') })

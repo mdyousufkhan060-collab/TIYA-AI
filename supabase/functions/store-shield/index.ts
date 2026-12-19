@@ -128,11 +128,15 @@ Deno.serve(async (req) => {
         }) : Promise.resolve({}),
       ]);
       // the shop's own VPN / abroad switches decide the score, exactly as before
-      const useIp = s.vpn === true || (s.foreign_cod !== false && pm === 'cod');
+      // 🔒 Dec 19 2026 (owner OK): VPN check is on unless the shop turned it off; a phone set to Bangladesh time whose
+      // internet shows another country also counts as a hidden IP. hw = the phone code (STRONG PHONE CHECK).
+      const useIp = s.vpn !== false || (s.foreign_cod !== false && pm === 'cod');
+      if (s.vpn !== false && String(b.tz || '') === 'Asia/Dhaka' && ipr.country && ipr.country !== 'BD') ipr.vpn = true;
       const { data, error } = await db.rpc('_shield_score', {
         p_slug: slug, p_phone: String(b.phone || ''), p_email: String(b.email || ''), p_name: String(b.name || ''), p_address: String(b.address || ''),
         p_device: String(b.device || '').slice(0, 80), p_ms: Math.round(Number(b.ms) || 0), p_trap: String(b.trap || ''), p_total: Number(b.total) || 0,
-        p_payment: pm, p_ip: ip, p_vpn: useIp ? ipr.vpn : false, p_country: useIp ? ipr.country : '', p_courier: cr,
+        p_payment: pm, p_ip: ip, p_vpn: useIp ? ipr.vpn : false, p_country: useIp && !ipr.vpn ? ipr.country : '', p_courier: cr, // a VPN is scored once (SMS code), not again as 'abroad'
+        p_hw: String(b.hw || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 24),
       });
       if (error) return out({ action: 'error', message: error.message });
       const r = data as Record<string, unknown>;

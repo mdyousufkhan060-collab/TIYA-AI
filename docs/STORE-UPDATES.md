@@ -41,3 +41,4 @@ How the apps get changes:
   (play/AndroidManifest.xml). Keep it that way. Web APK keeps it.
 - From Jan 27 2027 AppFunctions must follow Play policy (no deceiving agents, no bypassing security).
 | 2026-12-19 | MIRA nightly self-check (server only) | No Play / Microsoft Store update needed |
+| 2026-12-19 | Order Shield: one person, many numbers (web + server) | No Play / Microsoft Store update needed (web pages) |

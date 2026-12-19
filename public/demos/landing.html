@@ -299,6 +299,9 @@ nav.pill{display:none;gap:4px;background:#fff;border:1px solid #0001;border-radi
   });
   window.addEventListener('hashchange', draw);
   function say(txt, ok) { var m = document.getElementById('msg'); m.className = 'msg on ' + (ok ? 'ok' : 'err'); m.innerHTML = txt; m.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  // 🔒 Dec 19 2026: STRONG PHONE CHECK code (same as the shop page) + the phone's time zone for the VPN check
+  function hw() { try { var n = navigator, sc = screen || {}, gl = '', cv = ''; try { var g = document.createElement('canvas').getContext('webgl'); var e = g && g.getExtension('WEBGL_debug_renderer_info'); gl = g ? (e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)) : ''; } catch (e2) {} try { var c = document.createElement('canvas'), x = c.getContext('2d'); x.textBaseline = 'top'; x.font = '14px Arial'; x.fillStyle = '#f60'; x.fillRect(1, 1, 60, 20); x.fillStyle = '#069'; x.fillText('ROSE ✓ ১২৩', 2, 2); cv = c.toDataURL().slice(-80); } catch (e3) {} var t = [n.platform, n.hardwareConcurrency, n.deviceMemory, n.maxTouchPoints, Math.min(sc.width, sc.height) + 'x' + Math.max(sc.width, sc.height), sc.colorDepth, window.devicePixelRatio, (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone, gl, cv].join('|'); var h1 = 5381, h2 = 52711; for (var i = 0; i < t.length; i++) { var k = t.charCodeAt(i); h1 = ((h1 << 5) + h1 + k) >>> 0; h2 = ((h2 << 5) + h2 ^ k) >>> 0; } return h1.toString(36) + h2.toString(36); } catch (e) { return ''; } }
+  function tz() { try { return (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || ''; } catch (e) { return ''; } }
   function device() { var k = 'rose_dev', id = ''; try { id = localStorage.getItem(k) || ''; if (!id) { id = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem(k, id); } } catch (e) {} return 'lp-' + id.slice(0, 16); }
   function place() {
     var v = function (i) { return (document.getElementById(i).value || '').trim(); };
@@ -326,7 +329,7 @@ nav.pill{display:none;gap:4px;background:#fff;border:1px solid #0001;border-radi
         };
       });
     };
-    shield({ action: 'check', slug: S.slug, phone: phone, name: name, address: addr, device: device(), ms: Date.now() - start, trap: v('fWebsite'), total: sub, payment: 'cod', src: 'landing:' + (L.slug || lpSlug) })
+    shield({ action: 'check', slug: S.slug, phone: phone, name: name, address: addr, device: device(), hw: hw(), tz: tz(), ms: Date.now() - start, trap: v('fWebsite'), total: sub, payment: 'cod', src: 'landing:' + (L.slug || lpSlug) })
       .then(function (r) {
         if (r.action === 'allow') return r.pass || null;
         if (r.action === 'otp') return otp(r.check, r.phone_end || '');
