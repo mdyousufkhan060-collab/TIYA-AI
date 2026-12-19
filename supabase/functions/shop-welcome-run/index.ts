@@ -10,11 +10,12 @@ const MAIL = "info@myrosebd.com";
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json" } });
 const esc = (t: string) => String(t || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
 
-function html(name: string, shop: string, url: string) {
+function html(name: string, shop: string, url: string, mail = "") {
   // 🔒 Dec 19 2026 16:27 (owner: "আরেকটু সুন্দর করে সাজাও", like big brands' welcome mails): black header with the white
   // rose, "your shop is ready" with the shop link + OPEN STORE / OPEN ADMIN, three first steps, the help card (WhatsApp
   // voice message, mail), a short note from the founder. Table layout + inline styles so Gmail shows it the same everywhere.
-  const n = esc(name || "ভাই/আপু"), s = esc(shop), host = esc(url.replace(/^https?:\/\//, ""));
+  // Dec 19 2026 16:37 (owner): show the Gmail the owner logged in with + the shop name, so they know which account it is.
+  const n = esc(name || "ভাই/আপু"), s = esc(shop), em = esc(mail), host = esc(url.replace(/^https?:\/\//, ""));
   const step = (no: string, t: string, d: string) => `<tr><td width="44" style="vertical-align:top;padding:8px 0;"><div style="width:32px;height:32px;border-radius:50%;background:#111827;color:#ffffff;font-weight:800;font-size:14px;line-height:32px;text-align:center;">${no}</div></td><td style="padding:8px 0 8px 4px;"><b style="font-size:15px;color:#111827;">${t}</b><div style="font-size:13.5px;color:#6b7280;line-height:1.6;margin-top:2px;">${d}</div></td></tr>`;
   return `<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${s}</title></head>
 <body style="margin:0;padding:0;background:#eef0f4;font-family:'Noto Sans Bengali','Hind Siliguri','Segoe UI',Roboto,Arial,sans-serif;color:#111827;">
@@ -34,6 +35,7 @@ function html(name: string, shop: string, url: string) {
     <div style="font-size:12px;font-weight:800;letter-spacing:1.5px;color:#9ca3af;">YOUR SHOP</div>
     <div style="font-size:21px;font-weight:800;color:#111827;margin-top:4px;">${s}</div>
     <a href="${url}" style="display:inline-block;font-size:14.5px;font-weight:700;color:#be185d;text-decoration:none;margin-top:4px;">${host}</a>
+    ${em ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:14px;background:#f9fafb;border-radius:12px;"><tr><td style="padding:10px 12px;text-align:left;font-size:13px;color:#6b7280;line-height:1.7;"><b style="color:#111827;">লগইন জিমেইল</b><br><span style="color:#111827;font-weight:700;">${em}</span><br>এই জিমেইল দিয়েই দোকানের অ্যাডমিনে ঢুকবেন।</td></tr></table>` : ""}
     <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin-top:16px;"><tr>
       <td style="padding:0 5px;"><a href="${url}" style="display:inline-block;background:#111827;color:#ffffff;font-weight:800;font-size:14px;text-decoration:none;padding:12px 22px;border-radius:12px;">OPEN STORE</a></td>
       <td style="padding:0 5px;"><a href="${SITE}/app?open=store" style="display:inline-block;background:#ffffff;color:#111827;border:1.5px solid #111827;font-weight:800;font-size:14px;text-decoration:none;padding:11px 22px;border-radius:12px;">OPEN ADMIN</a></td>
@@ -70,8 +72,8 @@ function html(name: string, shop: string, url: string) {
 </td></tr>
 </table></td></tr></table></body></html>`;
 }
-const text = (name: string, shop: string, url: string) =>
-  `আসসালামু আলাইকুম, ${name || "ভাই/আপু"}!\n\nMY ROSE BD থেকে আপনার দোকান ${shop} খোলার জন্য আপনাকে অসংখ্য ধন্যবাদ। আপনার দোকান: ${url}\n\n` +
+const text = (name: string, shop: string, url: string, mail = "") =>
+  `আসসালামু আলাইকুম, ${name || "ভাই/আপু"}!\n\nMY ROSE BD থেকে আপনার দোকান ${shop} খোলার জন্য আপনাকে অসংখ্য ধন্যবাদ। আপনার দোকান: ${url}\n` + (mail ? `লগইন জিমেইল: ${mail}\n` : "") + `\n` +
   `কোনো কিছু বুঝতে অসুবিধা হলে যোগাযোগ করুন:\nWhatsApp: ${WA}\nমেইল: ${MAIL}\n\nহোয়াটসঅ্যাপে কল না দিয়ে একটা ভয়েস মেসেজ রেখে দিন, আমরা নিজেরাই আপনার সাথে যোগাযোগ করব।\n\nধন্যবাদ, MY ROSE BD টিম\n${SITE}`;
 
 Deno.serve(async (req) => {
@@ -92,7 +94,7 @@ Deno.serve(async (req) => {
       const r = await fetch("https://api.brevo.com/v3/smtp/email", {
         method: "POST", headers: { "api-key": brevo, "Content-Type": "application/json", accept: "application/json" },
         body: JSON.stringify({ sender: { name: "MY ROSE BD", email: Deno.env.get("MAIL_FROM") || MAIL }, to: [{ email: s.email }], replyTo: { email: MAIL },
-          subject: `আপনার দোকান ${s.name} তৈরি — অসংখ্য ধন্যবাদ`, htmlContent: html(name, s.name, url), textContent: text(name, s.name, url) }),
+          subject: `আপনার দোকান ${s.name} তৈরি — অসংখ্য ধন্যবাদ`, htmlContent: html(name, s.name, url, s.email), textContent: text(name, s.name, url, s.email) }),
       });
       if (!r.ok) throw new Error("brevo " + r.status + " " + (await r.text()).slice(0, 200));
       sent++;

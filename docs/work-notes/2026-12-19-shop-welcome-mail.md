@@ -37,3 +37,6 @@ The owner asked that every new MY ROSE BD shop owner gets a thank-you mail with 
   - a note from the founder, MD YOUSUF KHAN.
   It is deployed as v2.
 - `CustomerPageTop.tsx`: the shop owner's numbers now show as plain text. Each number is a big CALL or WHATSAPP button under the Gmail. If there is no number, a grey line says so.
+
+## v3 (Dec 19 16:40)
+Owner asked to show the Gmail the shop owner logged in with, together with the shop name. Added a "লগইন জিমেইল" box inside the YOUR SHOP card (and a line in the plain-text mail). html()/text() take the email as a 4th argument. Deployed as shop-welcome-run v3.
