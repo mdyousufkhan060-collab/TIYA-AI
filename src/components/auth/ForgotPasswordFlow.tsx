@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Check, Eye, EyeOff, Loader2, Lock, Mail, RefreshCw, Send, ShieldCheck, Timer } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { PasswordRule, PwTick, pwOk, pwProblem } from './PasswordRule';
 
 export type ForgotStep = 'email' | 'otp' | 'newpass';
 
@@ -118,7 +119,7 @@ export const ForgotPasswordFlow: React.FC<{
 
   const savePw = async () => {
     setErr('');
-    if (pw.length < 6) return setErr('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন।');
+    if (!pwOk(pw)) return setErr(pwProblem(pw)); // Dec 19 2026 (owner OK): PasswordRule.tsx
     if (pw !== pw2) return setErr('দুইটা পাসওয়ার্ড মিলছে না।');
     setBusy(true);
     const { error } = await supabase.auth.updateUser({ password: pw });
@@ -241,6 +242,7 @@ export const ForgotPasswordFlow: React.FC<{
                   placeholder={ph}
                   className={inputBase}
                 />
+                {ph === 'New Password' && <PwTick pw={val} />}
                 <button
                   type="button"
                   onClick={() => setShow((v) => !v)}
@@ -251,7 +253,8 @@ export const ForgotPasswordFlow: React.FC<{
                 </button>
               </label>
             ))}
-            <button type="button" disabled={busy} onClick={() => void savePw()} className={mainBtn}>
+            <PasswordRule pw={pw} />
+            <button type="button" disabled={busy || !pwOk(pw)} onClick={() => void savePw()} className={mainBtn + (pwOk(pw) ? '' : ' opacity-40')}>
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Change Password
             </button>
           </div>

@@ -75,6 +75,7 @@ import { ShopReferralCard, ShopReferralLines, useRefDiscount, withRef } from './
 import { ShopVerifyBox, AdminShopVerify } from './ShopVerify'; // 🔒 Dec 13 2026 VERIFIED SHOP
 import { ReviewAskSwitch } from './ReviewAsk'; // 🔒 Dec 13 2026 REVIEW ASK
 import { NairaTips } from './NairaTips'; // 🔒 Dec 13 2026 (owner OK): NAIRA · TODAY'S TIPS on the Dashboard
+import { PasswordRule, pwOk, pwProblem } from '../auth/PasswordRule';
 
 /**
  * Workspace > MY STORE: the ROSE Store Builder for the store owner.
@@ -2738,7 +2739,7 @@ export const SiteProfile: React.FC<{ userId: string }> = ({ userId }) => {
   }, [userId]);
   useEffect(() => { void load(); }, [load]);
   const setPassword = async () => {
-    if (pw.length < 8) return setMsg('Password needs at least 8 characters.');
+    if (!pwOk(pw)) return setMsg(pwProblem(pw)); // Dec 19 2026 (owner OK): PasswordRule.tsx
     if (pw !== pw2) return setMsg('The two passwords are not the same.');
     const { error } = await supabase.auth.updateUser({ password: pw });
     setPw(''); setPw2('');
@@ -2777,8 +2778,9 @@ export const SiteProfile: React.FC<{ userId: string }> = ({ userId }) => {
         {pwOpen && (
           <div className="mt-2 space-y-2">
             <input className={input} type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="New password (8+ characters)" />
+            <PasswordRule pw={pw} />
             <input className={input} type="password" autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} placeholder="Type it again" />
-            <button type="button" className={btn + ' w-full'} onClick={() => void setPassword()}>SAVE PASSWORD</button>
+            <button type="button" disabled={!pwOk(pw)} className={btn + ' w-full' + (pwOk(pw) ? '' : ' opacity-40')} onClick={() => void setPassword()}>SAVE PASSWORD</button>
           </div>
         )}
         {msg && <p className="mt-2 text-[12px] text-teal-200">{msg}</p>}

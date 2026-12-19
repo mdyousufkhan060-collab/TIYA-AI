@@ -3,6 +3,7 @@ import { Eye, EyeOff, Loader2, Lock, Mail, User } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { mapAuthErrorToBengali } from '../../utils/authErrors';
 import { ForgotPasswordFlow } from './ForgotPasswordFlow';
+import { PasswordRule, PwTick, pwOk, pwProblem } from './PasswordRule';
 
 type AuthTab = 'signin' | 'signup';
 
@@ -96,8 +97,9 @@ export const LoginScreen: React.FC = () => {
         setErrorBn('Passwords do not match (দুটো পাসওয়ার্ড মিলছে না)');
         return;
       }
-      if (password.length < 6) {
-        setErrorBn('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে। (Minimum 6 characters)');
+      // Dec 19 2026 (owner OK): 8+ characters, 2 kinds mixed (PasswordRule.tsx)
+      if (!pwOk(password)) {
+        setErrorBn(pwProblem(password));
         return;
       }
     } else if (!trimmedEmail || !password) {
@@ -221,6 +223,8 @@ export const LoginScreen: React.FC = () => {
       </div>
 
       <form onSubmit={handleEmailSubmit} className="rose-auth mt-3 space-y-2 lg:mt-5 lg:space-y-3" noValidate>
+        {tab === 'signup' && <PasswordRule pw={password} />}
+
         {tab === 'signup' && (
           <label className={field}>
             <User className="h-5 w-5 shrink-0 text-slate-300" />
@@ -262,6 +266,7 @@ export const LoginScreen: React.FC = () => {
             autoComplete={tab === 'signin' ? 'current-password' : 'new-password'}
             className={inputBase}
           />
+          {tab === 'signup' && <PwTick pw={password} />}
           <button
             type="button"
             onClick={() => setShowPassword((v) => !v)}
