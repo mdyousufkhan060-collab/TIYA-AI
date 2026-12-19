@@ -2,6 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { Copy, Download, FileText, Loader2, Mail, MessageCircle, Printer, Sparkles, Trash2 } from 'lucide-react';
 import { loadSettings } from '../../utils/storage';
 import { getTiyaModeContext } from '../../utils/modeContext';
+import { WriterPro } from './WriterPro';
+
+// 🔒 Dec 19 2026 (owner OK, writer_mockup.png): WRITER is now WriterPro (many documents, real page, AI on a selected line)
+export const WriterPanel = WriterPro;
 
 /**
  * WRITER: ROSE writes (letters, applications, CVs, reports, captions…) into an editor.
@@ -25,7 +29,7 @@ function download(name: string, data: string, type: string) {
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-export const WriterPanel: React.FC<{ initialText?: string | null; onUsed?: () => void }> = ({ initialText, onUsed }) => {
+export const WriterPanelOld: React.FC<{ initialText?: string | null; onUsed?: () => void }> = ({ initialText, onUsed }) => {
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [ask, setAsk] = useState('');

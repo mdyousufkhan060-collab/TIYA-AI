@@ -66,3 +66,4 @@ How the apps get changes:
 - 2026-12-19 — My plan look: web only, no store update.
 - 2026-12-19 — Key guide: web only, no store update.
 - 2026-12-19 — Chats page: web only, no store update.
+- 2026-12-19 — Writer: web only, no store update.
