@@ -39,7 +39,7 @@ function useMyShop(on: boolean) {
 
 /** small line under a bar's name */
 const SUB: Record<string, string> = {
-  'pc:dashboard': 'start page', 'set:about': 'how to use ROSE', 'set:connections': 'Gemini · Groq key', 'set:voice_language': 'language · speed',
+  'pc:dashboard': 'start page', 'set:about': 'how to use ROSE', 'set:connections': 'Gemini · Groq key', 'set:voice_language': 'name · style · voice',
   'set:phone_control': 'calls · apps', 'set:chats_memory': 'old chats · clear · delete · memory', 'set:workspace': 'tasks · notes', 'set:smart_care': 'water · rest · reminders', 'set:scan_learn': 'scan a page → step by step', 'set:my_day': 'today on one page', 'set:reminders': 'rings on the phone', 'set:prayer_times': 'times · azan alert', 'set:expenses': 'say it → saved · totals', 'set:read_paper': 'form · letter → in Bangla', 'set:class_routine': 'scan routine · class alert · exams', 'set:quiz_me': '5 questions · score', 'set:study_timer': '25 min focus · totals',
   'grpd:myday': 'today · reminders · and more', 'grpd:study': 'routine · scan · quiz · timer', 'grpd:settings': 'connections · voice · phone · care · privacy · update',
   'set:privacy_controls': 'my data', 'set:app_update': 'version', 'pc:chat': 'write to ROSE', 'pc:tools': 'agents · team', 'pc:pc': 'helper · this PC · what ROSE can do', 'pc:live': 'each step · STOP', 'pc:files': 'send to PC · get from PC', 'pc:safety': 'history of YES · shutdown · system', 'pc:recipes': 'show once · ROSE does it next time',

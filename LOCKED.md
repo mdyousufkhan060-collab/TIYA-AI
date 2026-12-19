@@ -1430,3 +1430,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-19 — ROSE/agents have NO main-admin knowledge (adminSecret.ts; roseAdmin.ts deleted; brain rows removed). Note: docs/work-notes/2026-12-19-admin-secret.md
 - 2026-12-19 — Admin 5.1 Team full page: 4 tiles + A/B/C/D rows (AdminTeamPage.tsx, AdminScreen.tsx g_team). Note: docs/work-notes/2026-12-19-team-51-page.md
 - 2026-12-19 — PC home/office/chat/agent page white-black (monoTheme.ts, AgentOffice, AgentStage, DesktopHub, App) + square corners everywhere (styles/square.css). Note: docs/work-notes/2026-12-19-pc-mono-square.md
+- 2026-12-19 — 3.2 ROSE & You (was Voice & language): RoseAndYouList.tsx + labels. Note: docs/work-notes/2026-12-19-rose-and-you.md

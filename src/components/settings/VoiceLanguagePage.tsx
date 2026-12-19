@@ -18,6 +18,7 @@ import { base64Pcm16ToFloat32, computeRmsEnergy } from '../../utils/audioPcm';
 import { appendErrorLog } from '../../utils/storage';
 import { LiveModelPage } from './LiveModelPage';
 import { MyVoicePage } from './MyVoicePage';
+import { RoseAndYouList } from './RoseAndYouList';
 import { hasPrint, voiceOnlyOn } from '../../lib/voiceLock';
 import { premiumVoiceSample } from '../../lib/voicePreview';
 import { SettingsBar, SettingsSelectBar, SettingsShell, SettingsToggleBar } from './SettingsShell';
@@ -696,21 +697,27 @@ export const VoiceLanguagePage: React.FC<VoiceLanguagePageProps> = ({
     { num: '11', id: 'my_voice', title: 'MY VOICE', value: voiceOnlyOn() ? 'ON · only you' : hasPrint() ? 'OFF' : 'ROSE hears only you' },
   ];
 
+  // 🔒 Dec 19 2026 (owner OK, rose_and_you.png): the main list is "ROSE & You" in 3 groups (RoseAndYouList.tsx); same 11 settings
+  void bars;
   return (
-    <SettingsShell title="03 VOICE & LANGUAGE" onBack={onBack}>
-      <div className="space-y-1.5 pb-3">
-        {bars.map((bar) => (
-          <SettingsBar
-            key={bar.id}
-            badge={bar.num}
-            title={bar.title}
-            value={bar.value}
-            locked={bar.locked}
-            onClick={() => onSelectSubpage(bar.id)}
-            testId={`voice-bar-${bar.id}`}
-          />
-        ))}
-      </div>
-    </SettingsShell>
+    <RoseAndYouList
+      name={settings.yourName.trim() || 'Not set'}
+      language={bars[4].value}
+      personality={settings.personality}
+      style={settings.responseStyle}
+      voice={settings.voiceName}
+      model={bars[6].value}
+      speed={settings.speechSpeed}
+      volume={settings.volume}
+      sens={settings.micListening.sensitivity}
+      myVoice={bars[10].value}
+      onOpen={(id) => onSelectSubpage(id)}
+      onBack={onBack}
+      onSpeed={(v) => onUpdateSettings({ speechSpeed: v })}
+      onVolume={(v) => onUpdateSettings({ volume: v })}
+      onTest={() => void handlePreviewVoice(settings.voiceName as FemaleVoiceId)}
+      testing={previewingVoice !== null}
+      testStatus={previewStatus}
+    />
   );
 };

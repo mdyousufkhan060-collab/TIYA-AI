@@ -172,7 +172,7 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
           // Dec 13 2026 23:02 (owner OK, rose_menu_16_to_4_mockup): the settings bars inside one SETTINGS bar
           { key: 'grpd:settings', title: 'SETTINGS', icon: ic(KeyRound), color: '#6366f1', children: [
             st('connections', 'CONNECTIONS', KeyRound, '#0ea5e9'),
-            st('voice_language', 'VOICE & LANGUAGE', Mic, '#6366f1'),
+            st('voice_language', 'ROSE & YOU', Mic, '#6366f1'),
             st('phone_control', 'PHONE CONTROL', Phone, '#16a34a'),
             st('smart_care', 'SMART CARE', Heart, '#db2777'), // Dec 2 2026 21:47 (owner OK on smart-care-demo)
             st('privacy_controls', 'PRIVACY CONTROLS', Shield, '#64748b'),

@@ -41,6 +41,7 @@ export function niceTitle(t: string) {
     .replace(/\brose\b/g, 'ROSE').replace(/\bpc\b/g, 'PC').replace(/\bai\b/g, 'AI').replace(/\bdns\b/g, 'DNS')
     .replace(/\bfaq\b/g, 'FAQ').replace(/\bwhatsapp\b/g, 'WhatsApp').replace(/\byes\b/g, 'YES').replace(/\bno\b/g, 'NO');
   s = s.replace(/(^|· )([a-z])/g, (_m, a: string, b: string) => a + b.toUpperCase());
+  s = s.replace(/^ROSE & you$/, 'ROSE & You'); // Dec 19 2026 (owner): 3.2 ROSE & You
   return s;
 }
 

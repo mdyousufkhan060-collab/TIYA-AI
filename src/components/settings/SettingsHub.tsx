@@ -138,7 +138,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
     {
       num: '03',
       id: 'voice_language',
-      title: 'VOICE & LANGUAGE',
+      title: 'ROSE & YOU', // 🔒 Dec 19 2026 (owner): was VOICE & LANGUAGE
       // Dec 2 2026 (owner): short value only — no long text in the chip
       value: settings.language === 'Bengali' ? 'BANGLA' : String(settings.language || '').toUpperCase(),
     },
