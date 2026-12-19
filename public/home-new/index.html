@@ -145,10 +145,11 @@ h1.hh .bn{color:var(--rose)}
 .ptop{display:flex;align-items:center;gap:8px;font:700 10px "JetBrains Mono";letter-spacing:.14em;color:var(--mute)}
 .ptop i{width:8px;height:8px;background:var(--rose);animation:blink 1.2s infinite}.ptop b{margin-left:auto;color:var(--ink)}
 .orb{position:relative;width:62%;aspect-ratio:1;margin:18px auto 4px;display:grid;place-items:center}
-.orb span{position:absolute;inset:0;border:1.5px solid var(--rose);border-radius:50%;opacity:0;animation:ring2 3.6s cubic-bezier(.2,.7,.3,1) infinite}
+.orb span{position:absolute;inset:0;border:1.5px solid #14151a66;border-radius:50%;opacity:0;animation:ring2 3.6s cubic-bezier(.2,.7,.3,1) infinite}
 .orb span:nth-child(2){animation-delay:1.2s}.orb span:nth-child(3){animation-delay:2.4s}
 @keyframes ring2{0%{transform:scale(.5);opacity:.9}100%{transform:scale(1.2);opacity:0}}
-.core{width:56%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#ffb3cf,var(--rose) 48%,#6d1238);box-shadow:0 0 50px #ff4d8d88,inset 0 0 20px #0006;animation:breath 3.6s ease-in-out infinite;color:#fff}
+/* 🔒 Dec 19 2026 (owner): ROSE ball = black with the white rose (was red), rings grey */
+.core{width:56%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#4a4d57,#14151a 52%,#000);box-shadow:0 0 50px #0000004d,inset 0 0 20px #0006;animation:breath 3.6s ease-in-out infinite;color:#fff}
 .core svg{width:56%}
 .talk .core{animation:talk .3s ease-in-out infinite alternate}
 @keyframes breath{50%{transform:scale(1.06)}}@keyframes talk{to{transform:scale(1.1);box-shadow:0 0 80px #ff4d8dcc}}
@@ -190,7 +191,7 @@ h1.hh .bn{color:var(--rose)}
 .pj{display:grid;place-items:center;position:relative}
 .pj:before{content:"";position:absolute;top:10%;bottom:10%;left:50%;width:2px;background:linear-gradient(var(--rose),var(--amb));transform:scaleY(0);transition:transform 1s .5s}
 .pw.in .pj:before{transform:none}
-.pj div{position:relative;width:56px;height:56px;border-radius:50%;background:var(--rose);display:grid;place-items:center;box-shadow:0 0 0 6px #090b10,0 0 40px var(--rose);transform:scale(0);transition:transform .6s 1s cubic-bezier(.3,1.6,.5,1)}
+.pj div{position:relative;width:56px;height:56px;border-radius:50%;background:#0b0c10;display:grid;place-items:center;box-shadow:0 0 0 6px #090b10,0 0 30px #0000004d;transform:scale(0);transition:transform .6s 1s cubic-bezier(.3,1.6,.5,1)}
 .pw.in .pj div{transform:none}
 .pj svg{width:30px;height:auto;color:#fff}
 
@@ -318,6 +319,9 @@ h1.hh .bn{color:var(--rose)}
 .dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:40px}
 .dv{--c:var(--rose);border:1px solid var(--line);background:#11131a;padding:22px;text-decoration:none;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden;transition:border-color .3s}
 .dv:hover{border-color:var(--c)}
+/* 🔒 Dec 19 2026 (owner): the website APK keeps ROSE's red app icon (white rose on red) */
+.apkic{width:56px;height:56px;border-radius:14px;background:#e0244a;display:block;position:relative;box-shadow:0 6px 18px #e0244a55}
+.apkic:before{content:"";position:absolute;inset:10px;background:#fff;-webkit-mask:url(/brand/rose-mark.png) center/contain no-repeat;mask:url(/brand/rose-mark.png) center/contain no-repeat}
 .dv .ic{width:56px;height:56px;display:grid;place-items:center;border:1px solid var(--c);color:var(--c);transition:.35s}
 .dv:hover .ic{background:var(--c);color:#000;transform:rotate(-8deg)}
 .dv b{font:900 22px Archivo}.dv span{color:var(--mute);font-size:14px}
@@ -535,7 +539,7 @@ html.lt .flag{background:#ffffff!important}
 html.lt .stats div{background:#ffffff!important}
 html.lt 
 .phone{background:#f5efe8!important;box-shadow:0 40px 120px #000c,0 0 0 8px #ffffff,0 0 0 9px #2a2d3a!important}
-html.lt .core{box-shadow:0 0 50px #d6336c88,inset 0 0 20px #0006!important}
+html.lt .core{box-shadow:0 0 50px #0000004d,inset 0 0 20px #0006!important}
 html.lt .msg.a{background:#d6336c1f!important}
 html.lt .chips button{background:#efe7de!important}
 html.lt 
@@ -543,7 +547,7 @@ html.lt
 html.lt .pc{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 12%,#ffffff),#ffffff 60%)!important}
 html.lt .pc p{color:#5f5a63!important}
 html.lt .pc li{background:#f5efe8!important}
-html.lt .pj div{box-shadow:0 0 0 6px #fbf7f3,0 0 40px var(--rose)!important}
+html.lt .pj div{box-shadow:0 0 0 6px #fbf7f3,0 0 30px #0000004d!important}
 html.lt .ag{background:#ffffff!important}
 html.lt .ag .av:after{border:3px solid #ffffff!important}
 html.lt .ag .bar{background:#e9e0d6!important}
@@ -861,7 +865,7 @@ html.lt header.top{background:#fbf7f3e8!important;border-color:#e6dccf!important
     <h2 class="big rv d1">Use ROSE <em>everywhere.</em></h2>
     <div class="dl">
       <a class="dv rv" href="/app" style="--c:var(--rose)"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><b>Web app</b><span>Any phone or computer browser</span><em>INSTALL NOW →</em></a>
-      <a class="dv rv d1" href="https://www.myrosebd.com/apk/rose-59.apk" style="--c:var(--grn)"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 2h10v20H7zM11 18h2"/></svg></span><b>Android · APK</b><span>Tap, then open the file and tap Install</span><em>DOWNLOAD NOW ↓</em></a>
+      <a class="dv rv d1" href="https://www.myrosebd.com/apk/rose-59.apk" style="--c:var(--grn)"><span style="display:flex;gap:10px;align-items:center"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 2h10v20H7zM11 18h2"/></svg></span><i class="apkic" role="img" aria-label="ROSE AI app icon"></i></span><b>Android · APK</b><span>ROSE AI app: talk in Bangla — she calls, plays YouTube, writes messages (sent only after your yes), reminds you and helps with study and shop work.</span><span>Tap, then open the file and tap Install</span><em>DOWNLOAD NOW ↓</em></a>
       <a class="dv rv d2" href="https://apps.microsoft.com/detail/9P2HP5T8T8S5" style="--c:var(--sky)"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5l8-1v8H3zM12 4l9-1.5V12h-9zM3 13h8v7l-8-1zM12 13h9v8.5L12 20z"/></svg></span><b>Windows · PC</b><span>Microsoft Store · free</span><em>GET IT →</em></a>
     </div>
     <a class="vid rv" href="/guide/apk.html"><i>▶</i><span><b>How to install the APK · 2 min video</b><br><span style="color:var(--mute);font-size:14px">Download, which permissions to allow, and why it is safe</span></span></a>
