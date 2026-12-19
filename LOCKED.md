@@ -1426,3 +1426,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-19 — Admin 2.1 Customers page all open one column + 2.2 Shops cards/report/invoices. Files: AdminCustomers.tsx (PlanBar/Line/Switch look), AdminShopsPage.tsx (new), AdminWebsiteBuilderDemo.tsx (wire). DB: admin_shop_detail. Note: docs/work-notes/2026-12-19-admin-customers-shops.md
 - 2026-12-19 — 4.1 Site studio readable light/dark + owner admin view (OwnerAdminPreview.tsx). Note: docs/work-notes/2026-12-19-site-studio-look.md
 - 2026-12-19 — PC top bar + admin left menu square/compact (DesktopHub.tsx DesktopTopBar, IrisButton.tsx pc, PcMenu.tsx). Note: docs/work-notes/2026-12-19-pc-topbar-admin-menu.md
+- 2026-12-19 — Admin 5.1/5.2/5.3 parts stacked open (AdminStacked.tsx). Note: docs/work-notes/2026-12-19-team-app-stacked.md

@@ -68,6 +68,7 @@ import { AdminSupportOpen, StorePanel } from '../workspace/StorePanel';
 import { AdminHome } from './AdminHome';
 import { AdminDashboard } from './AdminDashboard';
 import { AdminMerged, AdminNav, adminGroups } from './AdminNav';
+import { AdminStacked } from './AdminStacked';
 import { AdminCustomers } from './AdminCustomers';
 import { UserAiAccess } from './UserAiAccess';
 
@@ -1050,9 +1051,10 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         {view === 'g_ads' && <AdminMerged tabs={[['Campaigns', <AdsCampaigns key="c" />], ['Leads', <AdsLeads key="d" />]]} />}
         {view === 'g_track' && <AdminMerged tabs={[['myrosebd.com', <AdsTracking key="t" />], ['Other sites', <AdminExtSites key="p" mode="pixel" />]]} />}
         {view === 'g_site' && <AdminMerged tabs={[['Switches', <AdminSiteSwitchesPage key="s" />], ['Business info', <AdsBusinessInfo key="i" />], ['Contact page', <AdminBrandPage key="b" />], ['Shops banner', <AdminShopBanners key="n" />], ['Reviews', <AdminSiteReviews key="r" />], ['Developers', <AdminDeveloperProfilePage key="d" />], ['Other sites', <AdminExtSites key="o" mode="sites" />], ['Setup code', <AdminExtSites key="c" mode="code" />]]} />}
-        {view === 'g_team' && <AdminMerged tabs={[['Activity', <AdminTeamActivityPage key="a" />], ['Ideas', <AdminTeamIdeas key="i" />], ['Study brain', <AdminStudyBrain key="s" />], ['Imtiaz list', <TeamChecklist key="t" canEdit listName="IMTIAZ LIST" />]]} />}
-        {view === 'g_send' && <AdminMerged tabs={[['Notify all', <React.Fragment key="n">{notifyEl}</React.Fragment>], ['Admin SMS', <AdminSmsPage key="s" />], ['Motivation', <React.Fragment key="m">{openCard('MOTIVATION', 'Daily quotes for every user.', onOpenMotivation)}</React.Fragment>], ['Tutorial videos', <AdminVideosPage key="v" />]]} />}
-        {view === 'g_health' && <AdminMerged tabs={[['AI health', <AdminAiHealth key="h" />], ['Reports', <AdminReportsPage key="r" />], ['Developer tools', <React.Fragment key="d">{openCard('DEVELOPER TOOLS', 'Error log · app status · find problems · system info.', () => { setDevSubpage(null); go('developer_tools'); })}</React.Fragment>], ['Beta & update', <AdminBeta key="b" />], ['Store readiness', <TeamChecklist key="s" canEdit listName="STORE READINESS" />]]} />}
+        {/* 🔒 Dec 19 2026 (owner OK, team mockups): all parts open, one under another (AdminStacked.tsx) */}
+        {view === 'g_team' && <AdminStacked parts={[['Activity', <AdminTeamActivityPage key="a" />, 'what the team did'], ['Ideas', <AdminTeamIdeas key="i" />, 'from your own data · YES / LATER / NO'], ['Study brain', <AdminStudyBrain key="s" />, 'what ROSE learned for students'], ['Imtiaz list', <TeamChecklist key="t" canEdit listName="IMTIAZ LIST" />, 'laptop jobs for MD IMTIAZ KHAN']]} />}
+        {view === 'g_send' && <AdminStacked parts={[['Notify all', <React.Fragment key="n">{notifyEl}</React.Fragment>, 'one message to every user'], ['Admin SMS', <AdminSmsPage key="s" />, "MY ROSE BD's own SMS account"], ['Motivation', <React.Fragment key="m">{openCard('MOTIVATION', 'Daily quotes for every user.', onOpenMotivation)}</React.Fragment>, 'daily quote for every user'], ['Tutorial videos', <AdminVideosPage key="v" />, 'shown in ROSE and in the welcome mail']]} />}
+        {view === 'g_health' && <AdminStacked parts={[['AI health', <AdminAiHealth key="h" />, 'checked every night'], ['Reports', <AdminReportsPage key="r" />, 'problems users sent'], ['Developer tools', <React.Fragment key="d">{openCard('DEVELOPER TOOLS', 'Error log · app status · find problems · system info.', () => { setDevSubpage(null); go('developer_tools'); })}</React.Fragment>], ['Beta & update', <AdminBeta key="b" />, 'Android APK for everyone'], ['Store readiness', <TeamChecklist key="s" canEdit listName="STORE READINESS" />, 'Play Store / Microsoft Store']]} />}
         {view === 'g_release' && <AdminMerged tabs={[['Beta & update', <AdminBeta key="b" />], ['Store readiness', <TeamChecklist key="s" canEdit listName="STORE READINESS" />]]} />}
         {view === 'site_switches' && <AdminSiteSwitchesPage />}
         {view === 'autopilot' && <AdminAutoPilot />}

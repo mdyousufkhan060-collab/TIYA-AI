@@ -55,3 +55,4 @@ How the apps get changes:
 | 2026-12-19 | Admin Customers + Shops new look (web) | No Play / Microsoft Store update needed |
 | 2026-12-19 | Site studio new look (web) | No Play / Microsoft Store update needed |
 | 2026-12-19 | PC top bar + admin menu new look (web) | No Play / Microsoft Store update needed |
+| 2026-12-19 | Admin Team & app stacked parts (web) | No Play / Microsoft Store update needed |
