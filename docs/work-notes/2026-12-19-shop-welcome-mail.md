@@ -27,3 +27,13 @@ The owner asked that every new MY ROSE BD shop owner gets a thank-you mail with 
 
 ## Undo
 `select cron.unschedule('shop-welcome-run');`
+
+## Update, 16:27 the same day (owner: "আরেকটু সুন্দর করে সাজাও")
+- The mail was redesigned the way big brands lay out a welcome mail:
+  - a black header with the logo, and "আপনার দোকান তৈরি! 🎉";
+  - a YOUR SHOP card with OPEN STORE and OPEN ADMIN;
+  - "শুরু করতে ৩টা সহজ কাজ";
+  - a green help card: voice message on WhatsApp, a WhatsApp button, and the mail address;
+  - a note from the founder, MD YOUSUF KHAN.
+  It is deployed as v2.
+- `CustomerPageTop.tsx`: the shop owner's numbers now show as plain text. Each number is a big CALL or WHATSAPP button under the Gmail. If there is no number, a grey line says so.

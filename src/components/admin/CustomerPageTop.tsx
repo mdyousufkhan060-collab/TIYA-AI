@@ -51,16 +51,29 @@ export const CustomerPageTop: React.FC<{
   wide?: boolean; summary?: React.ReactNode;
 }> = ({ c, place, onBack, onOpenRose, menu, mode, modeBusy, onMode, showModes, wide, summary }) => {
   const [phone, setPhone] = useState('');
+  const [nums, setNums] = useState<{ wa: string; call: string }>({ wa: '', call: '' }); // Dec 19 2026: shown as text too
   useEffect(() => {
     let on = true;
     void supabase.rpc('admin_customer_contact', { p_user: c.id }).then(({ data }) => {
       const d = data as { whatsapp?: string | null; phone?: string | null } | null;
-      if (on) setPhone(d?.whatsapp || d?.phone || '');
+      if (on) { setPhone(d?.whatsapp || d?.phone || ''); setNums({ wa: d?.whatsapp || '', call: d?.phone || d?.whatsapp || '' }); }
     });
     return () => { on = false; };
   }, [c.id]);
   const num = wa(phone);
   const q = 'h-10 flex-1 rounded-xl text-[11px] font-extrabold text-white disabled:opacity-35';
+  // 🔒 Dec 19 2026 (owner: "কলের বাটনটা দেখতাছি না"): the shop owner's numbers in plain sight, each with its own big button
+  const callNum = wa(nums.call);
+  const contact = (
+    <div className="mt-2 flex flex-wrap items-center gap-2" data-testid="customer-numbers">
+      {nums.call || nums.wa ? (
+        <>
+          {nums.call && <a href={`tel:+${callNum}`} className="inline-flex h-10 items-center gap-2 rounded-xl bg-blue-600 px-4 text-[14px] font-extrabold text-white shadow">📞 {nums.call} <span className="text-[11px] opacity-90">CALL</span></a>}
+          {nums.wa && <a href={`https://wa.me/${wa(nums.wa)}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 rounded-xl bg-green-600 px-4 text-[14px] font-extrabold text-white shadow">💬 {nums.wa} <span className="text-[11px] opacity-90">WHATSAPP</span></a>}
+        </>
+      ) : <span className="rounded-lg bg-slate-100 px-3 py-1.5 text-[12px] font-bold text-slate-500">No phone number yet — it shows here once they add it in their shop or business</span>}
+    </div>
+  );
   return (
     <div className="space-y-2.5" data-testid="customer-page">
       {!wide && (
@@ -79,6 +92,7 @@ export const CustomerPageTop: React.FC<{
                 <a key={s.id} href={shopUrl(s)} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-blue-50 px-2 py-0.5 text-[12px] font-bold text-blue-700">🛍 {s.name} · {shopHost(s)} ↗</a>
               )) : <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-[11.5px] font-extrabold text-slate-400">🛍 NO SHOP{mode === 'business' ? ' YET' : ''}</span>}
             </div>
+            {contact}
           </div>
           <div className="grid w-[260px] shrink-0 grid-cols-2 gap-1.5">
             <button type="button" disabled={!num} onClick={() => window.open(`https://wa.me/${num}`, '_blank', 'noopener')} className={q + ' bg-green-600'}>WHATSAPP</button>
@@ -101,6 +115,7 @@ export const CustomerPageTop: React.FC<{
             </a>
           )) : <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-[11.5px] font-extrabold text-slate-400">🛍 NO SHOP{mode === 'business' ? ' YET' : ''}</span>}
         </div>
+        <div className="flex justify-center">{contact}</div>
         <div className="mt-3 flex gap-1.5">
           <button type="button" disabled={!num} onClick={() => window.open(`https://wa.me/${num}`, '_blank', 'noopener')} className={q + ' bg-green-600'}>WHATSAPP</button>
           <button type="button" onClick={() => { window.location.href = `mailto:${c.email}`; }} className={q + ' bg-amber-600'}>EMAIL</button>
