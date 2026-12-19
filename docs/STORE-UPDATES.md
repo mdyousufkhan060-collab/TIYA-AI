@@ -59,3 +59,4 @@ How the apps get changes:
 - 2026-12-19 — Admin 5.1 Team page (tiles + rows): web only, no store update needed.
 - 2026-12-19 — PC white/black + square corners: web only (Android/Windows apps load the website), no store update.
 - 2026-12-19 — 3.2 ROSE & You page: web only, no store update.
+- 2026-12-19 — 3.3 Phone control look: web only (the Android app loads the website), no store update.

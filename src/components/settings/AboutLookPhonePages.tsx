@@ -1,4 +1,5 @@
 import { MyRecipes } from './MyRecipes';
+import { PhoneControlList, type PcPerm } from './PhoneControlList';
 import React, { useEffect, useState } from 'react';
 import { Lock, RefreshCw, Mic, Camera, Contact, Phone, MessageSquare, Bell, Hand, Layers, BatteryFull, ShieldCheck } from 'lucide-react';
 import { TiyaSettings, VoiceState } from '../../types/tiya';
@@ -536,26 +537,10 @@ export const PhoneControlPage: React.FC<PhoneControlPageProps> = ({
     );
   }
 
-  return (
-    <SettingsShell title="04 PHONE CONTROL" onBack={onBack}>
-      <div className="space-y-3 pb-3">
-        {!hasNativeBridge && (
-          <p
-            data-testid="phone-control-browser-note"
-            className="px-1 text-[11.5px] font-medium text-teal-400"
-          >
-            Phone control works in the ROSE Android app.
-          </p>
-        )}
-
-        <div className="flex gap-2.5 rounded-xl border border-teal-700/60 bg-teal-950/40 px-3 py-2.5">
-          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-teal-300" />
-          <p className="text-[11.5px] font-medium leading-relaxed text-teal-100">
-            ROSE আপনার টাকা, পাসওয়ার্ড বা ব্যাংক অ্যাপ কখনো ছোঁয় না। ব্যাংক অ্যাপ খুললে ROSE নিজে বন্ধ হয়ে যায়। যেকোনো অনুমতি যেকোনো সময় বন্ধ করা যায়।
-          </p>
-        </div>
-
-        {/* 🔒 Dec 7 2026 12:35 (owner OK, rose_access_restricted_guide_mockup): Xiaomi / Realme / Vivo… block ROSE Access for an
+  // 🔒 Dec 19 2026 (owner OK, phone_control_mockup.png): new look in PhoneControlList.tsx; the same permissions and handlers
+  const guideEl = (
+    <>
+      {/* 🔒 Dec 7 2026 12:35 (owner OK, rose_access_restricted_guide_mockup): Xiaomi / Realme / Vivo… block ROSE Access for an
             APK from the website ("Restricted setting") — a 3-step guide + a button to ROSE's App info (ROSE 38: access_restricted) */}
         {hasNativeBridge && !getPermissionStatus('tiya_accessibility').allowed &&
           (nativeStatuses.access_restricted === 'Allowed' || (nativeStatuses.tiya_accessibility === 'Pending' && !/samsung|SM-[A-Z]/i.test(navigator.userAgent))) && (
@@ -583,105 +568,28 @@ export const PhoneControlPage: React.FC<PhoneControlPageProps> = ({
             <p className="mt-2 text-[11px] leading-relaxed text-slate-500">⋮ মেনুতে লেখাটা না পেলে আগে একবার ROSE Access চালু করার চেষ্টা করুন, তারপর আবার দেখুন।</p>
           </div>
         )}
-
-        {[{ key: 'basic', title: 'BASIC · এক চাপে', rows: BASIC_PERMISSIONS }, { key: 'advanced', title: 'ADVANCED · দরকার হলে', rows: nativeStatuses.access_available === 'Off' ? ADVANCED_PERMISSIONS.filter((r) => r.id !== 'tiya_accessibility') : ADVANCED_PERMISSIONS /* 🔒 Dec 15 2026: Play build has no ROSE Access */ }].map((grp) => (
-          <div key={grp.key} className="space-y-1.5">
-            <div className="rose-grp flex items-center gap-2 px-1">
-              <span className="h-3.5 w-[3px] bg-pink-400" />
-              <span className="flex-1 text-[10px] font-semibold tracking-wider text-slate-400">{grp.title}</span>
-              <span className="rounded-full bg-white/[0.06] px-2 text-[10px] text-slate-400">{grp.rows.length}</span>
-            </div>
-            {/* Dec 2 2026 8:10 AM (owner): every permission is its own bar, like the website admin bars */}
-            <div className="space-y-2">
-              {grp.rows.map((perm) => {
-                const status = getPermissionStatus(perm.id);
-                const Icon = perm.icon;
-                return (
-                  <div
-                    key={perm.id}
-                    data-testid={`permission-row-${perm.id}`}
-                    className="perm-bar flex min-h-[64px] items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2 shadow-[0_3px_10px_rgba(15,23,42,.07)]"
-                  >
-                    <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl shadow-md ${perm.tile}`}>
-                      <Icon className="h-6 w-6 text-white" strokeWidth={2.4} />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="perm-t truncate text-[13.5px] font-extrabold">{perm.label}</p>
-                      <p className="perm-w truncate text-[11px]">{perm.why}</p>
-                    </div>
-                    {status.allowed ? (
-                      <button
-                        type="button"
-                        onClick={() => handleTurnOff(perm.id, perm.label)}
-                        className="flex shrink-0 flex-col items-center gap-0.5 active:scale-[0.98]"
-                        aria-label={`${perm.label} is on, tap to turn off`}
-                      >
-                        <span className="perm-ok flex h-7 items-center gap-1 rounded-md px-2.5 text-[10.5px] font-extrabold tracking-wide">✓ ON</span>
-                        <span className="text-[9.5px] text-slate-400">tap to turn off</span>
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => handleAllowPermission(perm.id, perm.label)}
-                        className="h-7 shrink-0 rounded-lg bg-teal-600 px-2.5 text-[10px] font-semibold tracking-wide text-white hover:bg-teal-500 active:scale-[0.98]"
-                      >
-                        ALLOW
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-            {grp.key === 'basic' && BASIC_PERMISSIONS.some((p) => !getPermissionStatus(p.id).allowed) && (
-              <button
-                type="button"
-                onClick={async () => {
-                  for (const p of BASIC_PERMISSIONS) {
-                    if (!getPermissionStatus(p.id).allowed) await handleAllowPermission(p.id, p.label);
-                  }
-                }}
-                className="h-10 w-full rounded-xl bg-teal-600 text-[11px] font-semibold tracking-[0.12em] text-white hover:bg-teal-500 active:scale-[0.99]"
-              >
-                ALLOW ALL
-              </button>
-            )}
-            {grp.key === 'advanced' && hasNativeBridge && !getPermissionStatus('tiya_accessibility').allowed && (
-              <p className="px-1 text-[10.5px] leading-relaxed text-slate-400">
-                ROSE ধূসর দেখালে: Settings › Apps › ROSE › ⋮ › Allow restricted settings, তারপর আবার ALLOW।
-              </p>
-            )}
-          </div>
-        ))}
-        <p className="px-1 text-center text-[10.5px] text-slate-500">ADVANCED অনুমতি না দিলেও ভয়েস আর চ্যাট চলবে</p>
-
-        {notice && (
-          <p className="rounded-xl border border-teal-500/25 bg-teal-500/10 px-3 py-2 text-[11px] text-teal-300">
-            {notice}
-          </p>
-        )}
-
-        {/* QUICK ACTIONS section */}
-        <div className="space-y-1.5 pt-1">
-          <p className="px-1 text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
-            ACTIONS
-          </p>
-          <SettingsBar
-            badge="01"
-            title="QUICK ACTIONS"
-            value="8 actions"
-            onClick={() => onSelectSubpage('quick_actions')}
-            testId="phone-bar-quick_actions"
-          />
-          <SettingsBar
-            badge="02"
-            title="MY RECIPES"
-            value="SHOW ONCE · ROSE REPEATS"
-            onClick={() => onSelectSubpage('recipes')}
-            testId="phone-bar-recipes"
-          />
-        </div>
-      </div>
-    </SettingsShell>
+    </>
+  );
+  const advRows = nativeStatuses.access_available === 'Off' ? ADVANCED_PERMISSIONS.filter((r) => r.id !== 'tiya_accessibility') : ADVANCED_PERMISSIONS; // 🔒 Dec 15 2026: Play build has no ROSE Access
+  const toRow = (r: PermRow): PcPerm => ({ id: r.id, label: r.label, why: r.why, icon: r.icon as PcPerm['icon'], on: getPermissionStatus(r.id).allowed });
+  return (
+    <PhoneControlList
+      basic={BASIC_PERMISSIONS.map(toRow)}
+      advanced={advRows.map(toRow)}
+      appOnly={!hasNativeBridge}
+      notice={notice}
+      guide={guideEl}
+      restrictedHint={hasNativeBridge && !getPermissionStatus('tiya_accessibility').allowed}
+      onAllow={(x) => void handleAllowPermission(x.id as PermissionItemId, x.label)}
+      onOff={(x) => void handleTurnOff(x.id as PermissionItemId, x.label)}
+      onAllowAll={async () => {
+        for (const r of BASIC_PERMISSIONS) {
+          if (!getPermissionStatus(r.id).allowed) await handleAllowPermission(r.id, r.label);
+        }
+      }}
+      onOpen={(id) => onSelectSubpage(id)}
+      onBack={onBack}
+    />
   );
 };
 
