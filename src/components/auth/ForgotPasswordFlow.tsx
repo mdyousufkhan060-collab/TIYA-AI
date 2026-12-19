@@ -55,7 +55,7 @@ function bnError(msg: string): string {
   if (m.includes('rate') || m.includes('seconds')) return 'একটু অপেক্ষা করে আবার চেষ্টা করুন।';
   if (m.includes('expired') || m.includes('invalid') || m.includes('token')) return 'কোডটা ভুল বা মেয়াদ শেষ। নতুন কোড পাঠান।';
   if (m.includes('same') || m.includes('different')) return 'নতুন পাসওয়ার্ড আগেরটা থেকে আলাদা হতে হবে।';
-  if (m.includes('weak') || m.includes('at least')) return 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন।';
+  if (m.includes('weak') || m.includes('at least')) return 'পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের দিন, অক্ষর আর সংখ্যা মিলিয়ে।';
   return msg;
 }
 
