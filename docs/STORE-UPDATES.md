@@ -75,3 +75,4 @@ How the apps get changes:
 - Dec 20 2026 13:05 — typed chat 12 s per model + owner Personality row hidden: web only, no store update.
 - Dec 20 2026 13:15 — personality applies at once in voice + Voice model row removed: web only, no store update (Play users get it on next app open).
 - Dec 20 2026 13:30 — News LIVE VIEW: web only now. LATER (needs store builds): Google's own page inside ROSE → Android (WebView, Play Store) + PC helper screen view (Microsoft Store).
+- Dec 20 2026 14:00 — demo shops more items: web only.

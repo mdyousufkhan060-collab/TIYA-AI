@@ -379,7 +379,7 @@
       if (c.recent) out += c.recent;
       out += '<div class="hl-cats">' + c.S.categories.map(function (k) {
         var f = P.filter(function (p) { return p.cat === k[0] && p.img; })[0];
-        return '<a href="#/c/' + encodeURIComponent(k[0]) + '"><i>' + (f ? '<img src="' + esc(f.img) + '" alt="" loading="lazy">' : k[1]) + '</i>' + esc((h.catBn || {})[k[0]] || k[0]) + '</a>';
+        return '<a href="#/c/' + encodeURIComponent(k[0]) + '"><i>' + (f ? '<img src="' + esc(f.img) + '" alt="" loading="lazy">' : k[1]) + '</i>' + esc((h.catBn || {})[k[0]] || (window.ROSE_CAT_BN || {})[k[0]] || k[0]) + '</a>';
       }).join('') + '</div>';
       out += '<div class="hl-h"><b>' + esc(h.listTitle) + '</b><a href="#/all">' + esc(h.allLabel || 'পুরো মেনু ›') + '</a></div><div class="hl-list">' + h.list.map(function (x) {
         var p = P[x[0]]; if (!p) return '';

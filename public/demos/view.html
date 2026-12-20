@@ -47,7 +47,7 @@
     <div class="dev phonewrap"><small>PHONE VIEW</small><div class="phone" id="ph"><iframe id="fm" title="Phone preview"></iframe></div></div>
     <div class="dev desk"><small>COMPUTER VIEW</small><div class="screen" id="sc"><iframe id="fd" title="Computer preview"></iframe></div><div class="stand"></div></div>
   </div>
-<script src="/demos/stores.js"></script>
+<script src="/demos/stores.js"></script><script src="/demos/moreitems.js?v=1"></script>
 <script>
   var q = new URLSearchParams(location.search), k = q.get('s') || 'foodbazaar', st = q.get('store');
   var url = st ? '/shop/' + encodeURIComponent(st) : '/demos/store.html?s=' + encodeURIComponent(k);
