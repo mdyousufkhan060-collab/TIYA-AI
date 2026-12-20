@@ -13,6 +13,7 @@ import { roseMail } from "../_shared/roseMail.ts";
 import { salesTalk } from "../_shared/salesTalk.ts"; // Dec 8 2026 (owner): talk like a caring human salesperson
 import { managerLine, placesLine } from "../_shared/shopManager.ts"; // Dec 8 2026 (owner): owner-name question -> manager's name
 import { whoPays } from "../_shared/whoPays.ts"; // 🔒 Dec 18 2026: admin page = our key · premium = his tokens · free = his own key
+import { burstText } from "../_shared/msgBurst.ts"; // 🔒 Dec 20 2026: messages sent together → one reply
 import { designsReply, designCardsMessenger, OUR_DESIGNS_LINE } from "../_shared/shopPicker.ts"; // 🔒 Dec 17 2026: MY ROSE BD inbox → matching demo designs
 import { wantsList, productCards, sendCards, shopFacts } from "../_shared/msgrProducts.ts";
 import { freeAnswer } from "../_shared/freeAnswers.ts"; // 🔒 Dec 17 2026: Messenger free first answers (no AI) // 🔒 Dec 17 2026: Messenger product cards (free)
@@ -316,6 +317,12 @@ async function onMessage(page: any, ev: any) {
     page_id: String(page.page_id), post_id: ad ? `ad:${ad}` : "", ext_id: mid, sender_id: psid, status: "new", handled: false,
   }).select().single();
   if (error || !msg) return;
+  // 🔒 Dec 20 2026 (owner): 2-3 messages sent together get ONE reply that answers them all (_shared/msgBurst.ts)
+  if (text && !isVoice) {
+    const all = await burstText(db, biz.id, psid, msg as any).catch(() => text);
+    if (all === null) return;
+    text = all;
+  }
   const data = await businessData(biz.id);
   if (data.ai && data.ai.auto_reply === false) { await db.from("business_messages").update({ needs_human: true, status: "waiting" }).eq("id", msg.id); return; }
   // 🔒 Dec 18 2026 (owner: MIRA kept calling him for every 👍 / sticker): a like or sticker needs nobody — kept, not flagged

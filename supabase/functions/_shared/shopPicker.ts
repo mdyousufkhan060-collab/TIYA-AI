@@ -31,8 +31,12 @@ export const ALL_DESIGNS_URL = "https://www.myrosebd.com/mall";
 
 /** up to 3 designs matching what they wrote about their business */
 export function pickDesigns(text: string): Design[] {
+  // 🔒 Dec 20 2026 (owner: a customer's "কাপড়" got no design cards): ড় ঢ় য় can be typed as one letter or as ড/ঢ/য + ়;
+  // the word lists use the two-part form, so both forms are checked
   const t = String(text || "");
-  return D.filter((d) => d.words.test(t)).slice(0, 3);
+  const two = t.replace(/\u09DC/g, "\u09A1\u09BC").replace(/\u09DD/g, "\u09A2\u09BC").replace(/\u09DF/g, "\u09AF\u09BC");
+  const one = t.replace(/\u09A1\u09BC/g, "\u09DC").replace(/\u09A2\u09BC/g, "\u09DD").replace(/\u09AF\u09BC/g, "\u09DF");
+  return D.filter((d) => d.words.test(t) || d.words.test(two) || d.words.test(one)).slice(0, 3);
 }
 
 /** a ready free reply with the matching designs, or null (then MIRA asks what business they run) */
