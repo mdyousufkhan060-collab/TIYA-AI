@@ -15,3 +15,4 @@ Full screen: LiveAvatar is the whole background; tap anywhere = talk/stop. Heade
 public/avatars/rose/{idle,listen,talk}.mp4 made here (6 s loops, 720x1280, mouth-open warp on the lips while talking, gentle breathing / head move). Swap them for Flow videos later — same names.
 - Dec 20 2026 09:41: ROSE idle.mp4 replaced with the owner's Google Flow video (ROSE typing at her laptop, 9 s seamless loop, sound removed).
 - Dec 20 2026 09:43: ROSE listen.mp4 replaced with the owner's 2nd Flow video (hand on headphone, nodding, same scene), 9 s seamless loop.
+- Dec 20 2026 09:45: ROSE talk.mp4 replaced with the owner's 3rd Flow video (talking into the headset, smiling, hand moving, same scene). All three ROSE loops are now the owner's videos.
