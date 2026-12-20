@@ -135,7 +135,8 @@ Deno.serve(async (req) => {
       s.note ? `Shop note: ${s.note}` : '',
       brain?.brief ? `${String(brain.brief).slice(0, 3500)}\n(Use the SHOP BRAIN for the shop's tone and answers; the product list below is the live truth for prices and stock.)` : '',
       'Products (name · price Tk · old price · stock · options):',
-      ...(prods || []).map((p: any) => `- ${p.name} · ${p.price}${p.old_price ? ' (was ' + p.old_price + ')' : ''} · ${p.stock > 0 ? 'in stock' : 'out of stock'}${p.options?.length ? ' · ' + (p.options_label || 'options') + ': ' + p.options.join('/') : ''}${p.short_description ? ' · ' + p.short_description : ''}`),
+      'DISCOUNTS (Dec 20 2026): say only the exact "% off" written next to a product; never round up, guess or invent a bigger discount. For "how much discount", name the real highest one per kind of product from this list.',
+      ...(prods || []).map((p: any) => `- ${p.name} · ${p.price}${p.old_price ? ' (was ' + p.old_price + (Number(p.old_price) > Number(p.price) ? ', ' + Math.floor((1 - Number(p.price) / Number(p.old_price)) * 100) + '% off' : '') + ')' : ''} · ${p.stock > 0 ? 'in stock' : 'out of stock'}${p.options?.length ? ' · ' + (p.options_label || 'options') + ': ' + p.options.join('/') : ''}${p.short_description ? ' · ' + p.short_description : ''}`),
     ].filter(Boolean).join('\n');
     const autopilot = Boolean(auto);
     // 🔒 Dec 14 2026 (owner: "একজন চ্যাট ওইখানে পার্মানেন্ট ভাবে বসে দাও… শুধু কাস্টমারের সাথে কথা"): EVERY published shop's
@@ -230,6 +231,9 @@ Deno.serve(async (req) => {
   const row: Record<string, unknown> = { visitor, sender: 'customer', body: text };
   if (src.kind === 'store') row.store_id = src.id; else if (src.kind === 'business') row.business_id = src.id; else row.demo = demo;
   const { data: last } = await where(db.from('rose_chat').select('created_at').eq('visitor', visitor)).order('created_at', { ascending: false }).limit(1);
+  // 🔒 Dec 20 2026 (owner): the same message sent twice in a row (double tap / slow net) gets ONE answer, not two
+  const { data: twin } = await where(db.from('rose_chat').select('id').eq('visitor', visitor).eq('sender', 'customer').eq('body', text)).gt('created_at', new Date(Date.now() - 60 * 1000).toISOString()).limit(1);
+  if (twin?.length) return json({ ok: true, ai: src.ai, dup: true });
   await db.from('rose_chat').insert(row);
   const fresh = !last?.length || Date.now() - new Date(last[0].created_at).getTime() > 30 * 60 * 1000; // 🔒 Dec 17 2026: free answers
   // the same free answer never twice in one chat (owner's no-repeat rule) → the second time MIRA / the shop answers
