@@ -8,3 +8,9 @@ Owner OK 16:04 (customers_tabs_mockup_v2, "ওদের ভিতরেই র�
   shop gets a red ADMIN › that opens that shop's admin (same onOpenStore as before). Customer pages unchanged.
 - Data: admin_customers() is admin-only and returns max 120 Gmails (27 now) — raise the limit when users grow.
 Undo: revert the commit.
+
+## 16:05 follow-up (owner)
+- No "ADMIN" word on customer rows: the shop panel is the OWNER's; the main admin opens it with one button (no owner
+  password — StorePanel forceStoreId as before).
+- At the very bottom of a row, green: ✓ what this Gmail took (ROSE PREMIUM / ROSE TRIAL · WEBSITE PLAN / TRIAL · SHOP: name)
+  and one green OPEN SHOP PANEL › button. Everything above in the row is unchanged.

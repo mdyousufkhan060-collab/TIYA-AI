@@ -382,7 +382,7 @@ const CustomerCard: React.FC<{
   const shop = c.stores[0];
   if (!open)
     return (
-      <div id={`cust-row-${c.id}`} className={`flex w-full items-center gap-3 border-2 bg-white p-3 shadow-[0_3px_10px_rgba(15,23,42,.06)] transition-all duration-500 ${hi ? 'border-pink-500 bg-pink-50 ring-4 ring-pink-300/40' : 'border-slate-100'}`}>
+      <div id={`cust-row-${c.id}`} className={`flex w-full flex-wrap items-center gap-3 border-2 bg-white p-3 shadow-[0_3px_10px_rgba(15,23,42,.06)] transition-all duration-500 ${hi ? 'border-pink-500 bg-pink-50 ring-4 ring-pink-300/40' : 'border-slate-100'}`}>
         <button type="button" onClick={onToggle} data-testid={`customer-${c.email}`} className="flex min-w-0 flex-1 items-center gap-3 text-left">
           <GmailPic src={c.avatar || logo} letter={(c.email[0] || '?').toUpperCase()} size={46} />
           <span className="min-w-0 flex-1">
@@ -403,8 +403,16 @@ const CustomerCard: React.FC<{
           </span>
           <ChevronRight className="h-5 w-5 shrink-0 text-pink-600" />
         </button>
-        {/* 🔒 Dec 20 2026 (owner OK): has a shop → ADMIN › opens that shop's admin straight away */}
-        {shop && <button type="button" onClick={() => onOpenStore(shop.id)} data-testid={`cust-shop-admin-${c.email}`} className="shrink-0 bg-[#E11D48] px-2.5 py-2 text-[11px] font-extrabold text-white">ADMIN ›</button>}
+        {/* 🔒 Dec 20 2026 16:05 (owner): at the very bottom, green — what this Gmail has taken, and ONE button that opens
+            the owner's own shop panel for the main admin (no owner password needed). Everything above stays where it was. */}
+        {(shop || rosePrem || yTrial || c.website) && (
+          <div className="flex w-full items-center gap-2 border-t border-emerald-200 bg-emerald-50 px-2 py-1.5" data-testid={`cust-taken-${c.email}`}>
+            <span className="min-w-0 flex-1 truncate text-[11px] font-bold text-emerald-800">
+              ✓ {[rosePrem ? 'ROSE PREMIUM' : yTrial ? 'ROSE TRIAL' : '', c.website ? (webTrial ? 'WEBSITE TRIAL' : 'WEBSITE PLAN') : '', shop ? `SHOP: ${shop.name}${c.stores.length > 1 ? ` +${c.stores.length - 1}` : ''}` : ''].filter(Boolean).join(' · ')}
+            </span>
+            {shop && <button type="button" onClick={() => onOpenStore(shop.id)} data-testid={`cust-shop-admin-${c.email}`} className="shrink-0 bg-[#16A34A] px-2.5 py-1.5 text-[11px] font-extrabold text-white">OPEN SHOP PANEL ›</button>}
+          </div>
+        )}
       </div>
     );
   let n = 0;
