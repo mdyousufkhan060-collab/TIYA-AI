@@ -1,0 +1,78 @@
+/**
+ * 🔒 Dec 20 2026 13:13 (owner MD YOUSUF KHAN OK on news_live_view_demo.png): ROSE NEWS LIVE VIEW — "বিশ্বের খবর বলো"
+ * opens the news inside ROSE (NewsLiveView.tsx), the pages scroll while she reads, and she tells each story one by one
+ * ONLY from the real page text (rose-news function: BBC World + Al Jazeera; a named topic → Google News headlines).
+ * Phone and PC alike. Own file; App.tsx only calls openNewsView() and the panel listens for the event.
+ */
+import { supabase } from './supabase';
+import { premiumChat } from './premium';
+
+export type NewsStory = { title: string; source: string; at: string; link: string; summary: string; paras: string[] };
+export type NewsOpen = { q: string; via: 'chat' | 'voice' };
+
+const WORLD = /(বিশ্বের|বিশ্ব|আন্তর্জাতিক|দুনিয়ার|দুনিয়ার|বিদেশের|world|international|global)\s*\S{0,6}\s*(খবর|নিউজ|news|সংবাদ|আপডেট)/i;
+const ANY_NEWS = /(খবর|নিউজ|সংবাদ|\bnews\b)/i;
+const ASK = /(বলো|বল|দাও|দেও|জানাও|শোনাও|শুনাও|পড়ো|কী|কি|কেমন|দেখাও|খুঁজ|খোঁজ|tell|what|show)/i;
+// shop / app words: these "খবর" are not world news (orders, the shop, ROSE's own updates)
+const NOT_NEWS = /অর্ডার|order|দোকান|শপ|shop|ওয়েবসাইট|website|বিক্রি|সেল|পেজের|অ্যাড|বিজ্ঞাপন|রাফি|rafi|এজেন্ট|মিরা|আরিন|জায়ান|নাইরা|কাস্টমার|আপডেট দাও/i;
+
+/** null = not a news ask; '' = world news; text = search that topic */
+export function newsAsk(text: string): string | null {
+  const t = String(text || '').normalize('NFC').trim();
+  if (!t || t.length > 160 || NOT_NEWS.test(t)) return null;
+  if (WORLD.test(t)) return '';
+  if (ANY_NEWS.test(t) && ASK.test(t)) {
+    const topic = t
+      .replace(/(আজকের|এখনকার|সর্বশেষ|লেটেস্ট|latest|today'?s?)/gi, '')
+      .replace(/(খবর|নিউজ|সংবাদ|news)\S*/gi, '')
+      .replace(/(বলো|বল|দাও|দেও|জানাও|শোনাও|শুনাও|পড়ো|দেখাও|খুঁজে|খোঁজো|খুঁজো|তো|একটু|আমাকে|কী|কি|কেমন|নিয়ে|সম্পর্কে|about|tell me|what is|the|please|রোজ)/gi, '')
+      .replace(/[?।!.,]/g, ' ').replace(/\s+/g, ' ').trim();
+    return topic.length >= 2 ? topic : '';
+  }
+  return null;
+}
+
+export function openNewsView(q: string, via: NewsOpen['via']): void {
+  window.dispatchEvent(new CustomEvent<NewsOpen>('rose-news-open', { detail: { q, via } }));
+}
+
+export async function fetchNews(q: string): Promise<{ ok: boolean; search: string; stories: NewsStory[]; error?: string }> {
+  const { data, error } = await supabase.functions.invoke('rose-news', { body: q ? { q } : { topic: 'world' } });
+  if (error || !data?.ok) return { ok: false, search: '', stories: [], error: String(error?.message || data?.error || 'error') };
+  return { ok: true, search: String(data.search || ''), stories: (data.stories || []) as NewsStory[] };
+}
+
+/** Bangla telling of ONE story, only from its own text (never adds facts) */
+export async function tellStory(s: NewsStory, num: number): Promise<string> {
+  const n = String(num).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[+d]); // Bangla digits (owner rule)
+  const src = [s.title, s.summary, ...s.paras].filter(Boolean).join('\n').slice(0, 3500);
+  const when = s.at ? new Date(s.at) : null;
+  const time = when && !isNaN(+when) ? when.toLocaleString('bn-BD', { timeZone: 'Asia/Dhaka', hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'long' }) : '';
+  const tail = ` (সূত্র: ${s.source}${time ? `, ${time}` : ''})`;
+  // only a headline (topic search): she says the headline as it is — nothing to explain, nothing to add
+  if (!s.paras.length && !s.summary) return `${n}) ${s.title}${tail}`;
+  try {
+    const r = await premiumChat([
+      { role: 'system', content:
+        'You turn ONE news story into spoken Bangla for ROSE. Use ONLY facts written in the text given; never add, guess or update anything, never give an opinion. ' +
+        'Keep names, numbers and places exactly. 3-4 short, clear Bangla sentences (standard Bangla), no list, no greeting, no source line (the app adds it).' },
+      { role: 'user', content: src },
+    ]);
+    const said = r.ok ? String(r.text || '').trim() : '';
+    if (said) return `${n}) ${said}${tail}`;
+  } catch { /* the headline below */ }
+  return `${n}) ${s.title}${s.summary ? ` — ${s.summary}` : ''}${tail}`;
+}
+
+// his voice grows piece by piece: the LIVE VIEW opens once per ask (not again for the next pieces of the same sentence)
+let voiceOpenedAt = 0;
+export function newsFromVoice(text: string): void {
+  const t = String(text || '');
+  if (/^\s*(থামো|থামাও|থাম|স্টপ|stop)\s*[।!.]?\s*$/i.test(t)) { window.dispatchEvent(new Event('rose-news-stop')); return; }
+  if (Date.now() - voiceOpenedAt < 20000) return;
+  const q = newsAsk(t);
+  if (q === null) return;
+  voiceOpenedAt = Date.now();
+  openNewsView(q, 'voice');
+}
+

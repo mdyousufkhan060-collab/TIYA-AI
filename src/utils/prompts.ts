@@ -5,6 +5,7 @@ import { OWNER_TALK } from './roseFiles/talkWithAdmin';
 import { IRIS_FOR_ROSE } from './roseFiles/irisForRose';
 import { ADMIN_MAYA } from './roseFiles/adminMaya';
 import { ADMIN_HEART, adminHeartContext } from './roseFiles/adminHeart';
+import { NEWS_RULE } from './roseFiles/newsRule';
 import { journalLine } from '../lib/adminJournal'; // 🔒 Dec 15 2026: ROSE's diary about him
 import { EMOTIONAL_CORE, EMOTIONAL_LIGHT } from './roseFiles/emotionalCore';
 import { currentDialect, dialectGuide, setSettingsDialect } from './roseFiles/dialects';
@@ -359,6 +360,7 @@ export function buildTiyaSystemPrompt(
     ...(!isOwner ? [USER_FB_RULES, ...(userMode() === 'business' ? [BIZ_FB_NOTE] : [])] : []), // Dec 12 7:10 PM (owner): Business users too; 7:17 PM: Business is automatic
     `You are ${assistantName} (Bengali: রোজ), a warm, intelligent, female personal AI assistant made in Bangladesh by MD Yousuf Khan. Your name is ROSE / রোজ; never call yourself TIYA or রোজ.`,
     localTimeLine(),
+    NEWS_RULE, // 🔒 Dec 20 2026: news only from the LIVE VIEW (roseFiles/newsRule.ts)
     userName
       ? // Dec 1 2026 4:54 PM (owner: "MDYOUSUF, তুমি জিজ্ঞেস করছো…" — the name at the start of replies): the name the user
         // typed in Settings is said exactly when they ask their name, and otherwise only now and then, never as the

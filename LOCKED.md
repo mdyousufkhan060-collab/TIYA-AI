@@ -1457,3 +1457,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-20 12:00 · Owner-only trial of gemini-live-1 (fallback 3.8 Live) · useTiyaLiveVoice.ts, clientApi.ts
 - 2026-12-20 13:05 — Typed chat on a free key waits 12 s per model (was 25 s); Personality row hidden for the owner only (ownKeyVoice.ts, RoseAndYouList.tsx, VoiceLanguagePage.tsx, App.tsx). Note: docs/work-notes/2026-12-20-chat-wait-owner-personality.md
 - 2026-12-20 13:15 — Live talk reopens by itself when personality/emotion/length/language changes (useStyleRestart.ts, App.tsx); Voice model row removed for everyone (RoseAndYouList.tsx).
+- 2026-12-20 13:30 — News LIVE VIEW (rose-news function, newsLive.ts, NewsLiveView.tsx, newsRule.ts, App.tsx wiring, prompts.ts line). Note: docs/work-notes/2026-12-20-news-live-view.md

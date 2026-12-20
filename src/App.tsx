@@ -98,6 +98,8 @@ import { SettingsHub } from './components/settings/SettingsHub';
 import { ConnectionsPage } from './components/settings/ConnectionsPage';
 import { VoiceLanguagePage } from './components/settings/VoiceLanguagePage';
 import { useStyleRestart } from './hooks/useStyleRestart';
+import { NewsLiveView } from './components/news/NewsLiveView';
+import { newsAsk, newsFromVoice, openNewsView } from './lib/newsLive';
 import { ChatsMemoryPage } from './components/settings/ChatsMemoryPage';
 import { PremiumPage, isProfilePremium } from './components/settings/PremiumPage';
 import { premiumUse, PREMIUM_CHANGED } from './lib/premiumSwitch';
@@ -606,6 +608,7 @@ export default function App() {
         source: 'voice',
         ...(finalAction ? { pendingAction: finalAction, actionStatus: 'pending' as const } : {}),
       };
+      if (role === 'user') newsFromVoice(text); // 🔒 Dec 20 2026: "বিশ্বের খবর বলো" by voice → LIVE VIEW (newsLive.ts)
       updateMessages((prev) => [...prev, newMsg]);
       // 🔒 Dec 9 2026 (owner): "চুপ থাকো / কথা বন্ধ করো" → QUIET MODE after her short reply; "রোজ" wakes her (quietMode.ts)
       if (role === 'user' && isQuietOrder(text)) window.dispatchEvent(new Event('rose-go-quiet'));
@@ -621,6 +624,7 @@ export default function App() {
       // 🔒 Dec 12 2026 21:30: his WHOLE sentence (it grows piece by piece in voice) — the page / ID name and "৫ দিন আগের"
       // were often in the later pieces, and only the first piece was kept
       if (role === 'user' && text.trim()) lastSaidRef.current = text;
+      if (role === 'user') newsFromVoice(text);
       updateMessages((prev) => {
         if (prev.length === 0) return prev;
         const copy = [...prev];
@@ -2069,6 +2073,17 @@ export default function App() {
         return;
       }
 
+      // 🔒 Dec 20 2026 13:13 (owner OK): "বিশ্বের খবর বলো" → the LIVE VIEW reads the real news one by one (newsLive.ts)
+      {
+        const nq = newsAsk(text);
+        if (nq !== null) {
+          updateMessages((prev) => [...prev,
+            { id: makeId(), role: 'user', text, timestamp: Date.now(), source: 'chat' },
+            { id: makeId(), role: 'assistant', text: 'খবরের পাতা খুলছি, LIVE VIEW-এ একটা একটা করে পড়ে বলছি…', timestamp: Date.now() + 1, source: 'chat' }]);
+          openNewsView(nq, 'chat');
+          return;
+        }
+      }
       const agentCmd = teamRef.current.enabled ? parseAgentCommand(text) : null;
       if (agentCmd && teamRef.current.userId) {
         const who = agentById(agentCmd.agent);
@@ -3240,6 +3255,18 @@ export default function App() {
       />}
       {/* 🔒 Dec 10 2026 (owner): on the phone an agent who gets a job arrives with light (AgentArrive.tsx); the PC shows it in the office */}
       {!desktopMode && !pcLite && session?.user?.id && <AgentArrive userId={session.user.id} />}
+      {/* 🔒 Dec 20 2026 13:13 (owner OK): news LIVE VIEW — full screen on the phone, right side on the PC (NewsLiveView.tsx) */}
+      {session?.user?.id && (
+        <NewsLiveView
+          onSay={(t) => updateMessages((prev) => [...prev, { id: makeId(), role: 'assistant', text: t, timestamp: Date.now(), source: 'chat' }])}
+          onVoice={(t) => {
+            const st = liveVoiceStateRef.current;
+            if (!(fastVoice || !premiumVoiceMode) || st === 'idle' || st === 'error' || st === 'connecting') return false;
+            sendActionFeedbackToLive(t);
+            return true;
+          }}
+        />
+      )}
       {/* 🔒 Dec 10 2026 16:35 (owner): a called agent (or ROSE) fills the whole screen, PC and phone alike (AgentStage.tsx) */}
       <ShopShowcase />{/* 🔒 Dec 10 2026: our shops one by one (shopShow.ts) */}
       {session?.user?.id && <AgentStage userId={session.user.id} level={orbLevel} onAsk={(t) => void handleSendChat(t)} userName={settings.yourName} />}
