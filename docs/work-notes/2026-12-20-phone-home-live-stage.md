@@ -13,3 +13,4 @@ Store: web only.
 ## 09:30 update
 Full screen: LiveAvatar is the whole background; tap anywhere = talk/stop. Header, greeting card, status chips, live words, picks (chips), write box and tabs float on top (glass = white .82 / black .66 + blur).
 public/avatars/rose/{idle,listen,talk}.mp4 made here (6 s loops, 720x1280, mouth-open warp on the lips while talking, gentle breathing / head move). Swap them for Flow videos later — same names.
+- Dec 20 2026 09:41: ROSE idle.mp4 replaced with the owner's Google Flow video (ROSE typing at her laptop, 9 s seamless loop, sound removed).
