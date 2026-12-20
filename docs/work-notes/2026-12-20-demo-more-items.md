@@ -23,3 +23,9 @@ Undo: delete the block after the "Dec 20 2026 13:39" comment at the end of store
 - FashionHub + Accessories (চশমা ও মানিব্যাগ): sunglasses ×2, wallet, card holder (photos from DapperClub).
 - Several photos per product already exist for every shop owner: Website Admin › PRODUCTS › a product › ADD PHOTOS
   (up to 8, ★ = main photo) — nothing new needed.
+
+## 14:20 update (owner 13:56: "মানুষের ছবি কেন… খুব সুন্দরভাবে বুঝা যায় এমন")
+- Every new photo with a person was swapped for a clothes-only photo (mannequin, hanger, rack, folded fabric):
+  three piece ×4 on mannequins, sarees as folded/stacked fabric, kurti on mannequin/hangers, abaya/borka as gown on
+  mannequin, panjabi on hanger, kids clothes in closet/basket, onesies. Names changed to match the photos. ShopShotoi
+  Fashion uses the same photos. A check confirmed none of the person-photo ids are left.
