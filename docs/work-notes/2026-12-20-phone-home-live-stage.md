@@ -34,3 +34,7 @@ public/avatars/rose/{idle,listen,talk}.mp4 made here (6 s loops, 720x1280, mouth
 - LiveAvatar.tsx: the talk video shows only while window.__roseSpeakUntil (minus 0.3 s padding) is in the future, checked every 0.1 s; otherwise the listen video. Holds cut to 0.25 s (talk) / 0.4 s (idle).
 - First-frame pictures public/avatars/rose/{idle,listen,talk}.jpg: used as each video's poster and as the stage background, so the app never shows a dark box while the videos load.
 - Tested in the harness: voice off = back view; listening = listen; speaking with voice playing = talk; speaking after the voice ended = listen.
+
+## 10:41 update
+- PhoneHome.tsx: PICKED FOR YOU chips removed from the home (owner crossed them out). The picks list is left unused in code.
+- LiveAvatar.tsx: swap between videos is 0.16 s (the 0.45 s fade showed two pictures at once = looked blurry at the start of a talk). First-frame posters saved at higher quality (q 2).

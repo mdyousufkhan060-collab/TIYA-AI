@@ -343,14 +343,7 @@ export const PhoneHome: React.FC<Props> = (p) => {
             Add your Gemini key to talk ›
           </button>
         ) : null}
-        {/* PICKED FOR YOU — small chips, tap = ask ROSE */}
-        <div className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {picks.map((q) => (
-            <button key={q} type="button" onClick={() => (p.onAsk ? p.onAsk(q) : p.onOpenChat())} className="shrink-0 px-3 py-2 text-[12.5px]" style={{ background: glass, border: `1px solid ${C.line}`, color: C.ink, backdropFilter: 'blur(8px)' }}>
-              {q}
-            </button>
-          ))}
-        </div>
+        {/* 🔒 Dec 20 2026 10:40 (owner: "নিচে যে বাড়তি লেখাগুলো … সরিয়ে দাও"): the PICKED FOR YOU chips are gone from the home */}
         <div className="flex h-12 w-full items-center gap-1.5 pr-1.5 pl-3.5" style={{ background: glass, border: `1px solid ${C.line}`, backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' }}>
           <button type="button" onClick={p.onOpenChat} className="h-full min-w-0 flex-1 truncate text-left text-[13px]" style={{ color: C.mu }}>
             {g.bn ? 'রোজকে লিখুন…' : `Write to ${stage.id === 'rose' ? 'ROSE' : stage.name}…`}

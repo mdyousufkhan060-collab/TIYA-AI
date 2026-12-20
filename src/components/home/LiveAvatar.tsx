@@ -41,7 +41,7 @@ export const LiveAvatar: React.FC<{
   bg: string;
 }> = ({ agent, mode, level, reduceMotion, bg }) => {
   // 🔒 Dec 20 2026 10:13 (owner: "মাঝখানে একটা ভিডিও … দেখা যায় যে কনভার্ট হচ্ছে"): all three loops stay loaded and playing
-  // on top of each other; a change only fades one in and the other out (no reload, no black gap, play() called once).
+  // on top of each other; a change is a quick 0.16 s swap (10:40: a slow fade showed two pictures at once and looked blurry).
   // A short hold stops quick talk↔listen flicker between her sentences.
   // 🔒 Dec 20 2026 10:34 (owner: "কথা শেষ তারপর ওর মুখ লড়ে"): the talking video shows only while her voice is really
   // playing (window.__roseSpeakUntil from the voice, minus its safety padding), so the mouth stops with the voice.
@@ -103,7 +103,7 @@ export const LiveAvatar: React.FC<{
             disablePictureInPicture
             onError={() => { missing.add(srcOf(f)); force((n) => n + 1); }}
             className="absolute inset-0 h-full w-full object-cover"
-            style={{ objectPosition: 'center 35%', opacity: f === show ? 1 : 0, transition: 'opacity 450ms ease' }}
+            style={{ objectPosition: 'center 35%', opacity: f === show ? 1 : 0, transition: 'opacity 160ms linear' }}
           />
         ))
       ) : (
