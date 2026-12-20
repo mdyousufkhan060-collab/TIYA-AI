@@ -76,6 +76,7 @@ import { extractActionFromText, getConfirmationPromptText, requiresConfirmation,
 import { validateNavigateToolArgs } from '../utils/tiyaNavigation';
 import { inAppSearch } from './currentApp';
 import { adminHeartContext } from '../utils/roseFiles/adminHeart';
+import { saveRoomNoise, startSensitivity } from './roomNoise';
 import { BENGALI_DIALECTS, DEFAULT_LIVE_MODELS, LiveModelInfo, languageCode } from '../types/tiya';
 
 // Phone actions for answers that come without tools (Groq): one JSON at the end, run by the app.
@@ -945,6 +946,7 @@ export class LocalLiveSocket {
   // Noise gate for live voice: quiet background between words is sent as silence,
   // so fans, traffic and TV do not turn into words. Speech passes untouched.
   private gateFloor = 0.01;
+  private floorSavedAt = Date.now(); // first save only after 5 s of learning (the floor starts at 0.01)
   private pend: string | null = null; // quiet frame held one step (look-ahead), never sent twice
   private gateOpenUntil = 0;
   private silentCache = new Map<number, string>();
@@ -1052,6 +1054,7 @@ export class LocalLiveSocket {
       }
       // learn the room's background level only from clearly quiet frames, and never let it climb high
       if (!herVoice && rms < threshold * 0.7) this.gateFloor = Math.min(0.011, this.gateFloor * 0.96 + rms * 0.04);
+      if (now - this.floorSavedAt > 5000) { this.floorSavedAt = now; saveRoomNoise(this.gateFloor); } // 🔒 Dec 20 2026: remember how noisy the room is (next talk)
       if (now < this.gateOpenUntil) { if (this.pend !== null) { const all = this.pend + bin; this.pend = null; return btoa(all); } return b64; }
       const silentOf = (len: number) => {
         let sl = this.silentCache.get(len);
@@ -1250,7 +1253,7 @@ export class LocalLiveSocket {
             contextWindowCompression: { triggerTokens: 20000, slidingWindow: { targetTokens: 15000 } } /* 🔒 Dec 15 2026 (owner: "খরচ কমাও"): 24k/16k → 20k/15k; measured ~22k billed per turn at 24k. Dec 14: 48k/30k → 24k/16k (core prompt + tools stay; older talk trimmed sooner) */, // Dec 6 2026: long talks stay fast; 🔒 Dec 9 2026 (cost): trim old talk at 48k, not near the model's limit — every turn re-bills the whole window
             realtimeInputConfig: {
               automaticActivityDetection: {
-                startOfSpeechSensitivity: 'START_SENSITIVITY_HIGH',
+                startOfSpeechSensitivity: startSensitivity(), // 🔒 Dec 20 2026 11:18 (owner OK, step 2): HIGH in a quiet room, LOW in a noisy one (roomNoise.ts)
                 // Dec 6 2026 (owner: "আমার কথা ভেঙে ভেঙে দুই-তিনবার উঠছে, রোজ দুই-তিনবার বলে"): 0.5 s cut his sentence at
                 // every small Bangla pause → a reply per piece. 0.8 s + LOW keeps one sentence one turn (LOCKED)
                 endOfSpeechSensitivity: 'END_SENSITIVITY_LOW',
@@ -1342,7 +1345,7 @@ export class LocalLiveSocket {
             // background noise should not count as the user talking
             realtimeInputConfig: {
               automaticActivityDetection: {
-                startOfSpeechSensitivity: 'START_SENSITIVITY_HIGH', // hear him the first time; the noise gate above already removes background
+                startOfSpeechSensitivity: startSensitivity(), // 🔒 Dec 20 2026 11:18 (owner OK, step 2): HIGH in a quiet room, LOW in a noisy one (roomNoise.ts) // hear him the first time; the noise gate above already removes background
                 // Dec 6 2026 (owner: his sentence came in 2-3 pieces and ROSE answered each): one sentence = one turn (LOCKED)
                 endOfSpeechSensitivity: 'END_SENSITIVITY_LOW',
                 prefixPaddingMs: 200,

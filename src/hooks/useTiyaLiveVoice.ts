@@ -306,7 +306,10 @@ export function useTiyaLiveVoice({
     // Dec 3 2026 (owner, fast voice): ROSE PREMIUM — a short server token, the AI key stays on the server
     const tokenMode = Boolean(fastRef.current.getToken);
     // Dec 5 2026 18:25 (owner: "প্রথম কথাটা দেরিতে আসে"): the mic opens WHILE the token comes, not after it
-    const micOpts = { audio: { echoCancellation: ECHO_ALL, noiseSuppression: true, autoGainControl: true, channelCount: 1 } } as MediaStreamConstraints;
+    // 🔒 Dec 20 2026 11:18 (owner OK, step 1): on the phone also ask Chrome for VOICE ISOLATION (keeps the person's voice,
+    // drops the room). A phone that does not know it simply ignores it. Not on PC (WebView2 once muted the mic with extras).
+    const isPhone = /Android|iPhone|iPad/i.test(navigator.userAgent);
+    const micOpts = { audio: { echoCancellation: ECHO_ALL, noiseSuppression: true, autoGainControl: true, channelCount: 1, ...(isPhone ? { voiceIsolation: { ideal: true } } : {}) } } as unknown as MediaStreamConstraints;
     let micP: Promise<MediaStream> | null = null;
     const openMic = () => (micP ||= navigator.mediaDevices.getUserMedia(micOpts));
     if (tokenMode) {
