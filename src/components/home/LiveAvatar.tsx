@@ -56,7 +56,20 @@ export const LiveAvatar: React.FC<{
     const t = window.setInterval(tick, 100);
     return () => window.clearInterval(t);
   }, [mode]);
-  const want = mode === 'talk' ? (voiceOut ? 'talk' : 'listen') : mode === 'listen' || mode === 'think' ? 'listen' : 'idle';
+  // 🔒 Dec 20 2026 10:44 (owner: "কথা শেষ করে সাথে সাথে আবার হেডফোনে হাত দেয় … আমার দিকে তাকিয়ে থাকবে"): after her reply
+  // she looks at him and waits (wait.mp4). The hand-on-headphone LISTEN video plays only while his own voice is heard
+  // (mic level), and 1.2 s after it. No wait.mp4 yet → the listen video as before.
+  const heardAt = useRef(0);
+  const [, tickWait] = useState(0);
+  if ((mode === 'listen' || mode === 'think') && (level || 0) > 0.08) heardAt.current = Date.now();
+  useEffect(() => {
+    if (mode !== 'listen' && mode !== 'think') return;
+    const t = window.setInterval(() => tickWait((n) => n + 1), 250);
+    return () => window.clearInterval(t);
+  }, [mode]);
+  const hearing = Date.now() - heardAt.current < 1200;
+  const quiet = mode === 'think' ? 'listen' : hearing ? 'listen' : 'wait';
+  const want = mode === 'talk' ? (voiceOut ? 'talk' : 'wait') : mode === 'listen' || mode === 'think' ? quiet : 'idle';
   const [file, setFile] = useState(want);
   useEffect(() => {
     if (want === file) return;
@@ -66,8 +79,9 @@ export const LiveAvatar: React.FC<{
   }, [want, file]);
   const [, force] = useState(0);
   const srcOf = (f: string) => `/avatars/${agent.id}/${f}.mp4`;
-  const files = ['idle', 'listen', 'talk'].filter((f) => !missing.has(srcOf(f)));
-  const show = files.includes(file) ? file : files.includes('idle') ? 'idle' : null;
+  const files = ['idle', 'listen', 'wait', 'talk'].filter((f) => !missing.has(srcOf(f)));
+  const pickFile = file === 'wait' && !files.includes('wait') ? 'listen' : file;
+  const show = files.includes(pickFile) ? pickFile : files.includes('idle') ? 'idle' : null;
   const refs = useRef<Record<string, HTMLVideoElement | null>>({});
 
   useEffect(() => {

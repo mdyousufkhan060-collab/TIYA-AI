@@ -38,3 +38,6 @@ public/avatars/rose/{idle,listen,talk}.mp4 made here (6 s loops, 720x1280, mouth
 ## 10:41 update
 - PhoneHome.tsx: PICKED FOR YOU chips removed from the home (owner crossed them out). The picks list is left unused in code.
 - LiveAvatar.tsx: swap between videos is 0.16 s (the 0.45 s fade showed two pictures at once = looked blurry at the start of a talk). First-frame posters saved at higher quality (q 2).
+
+## 10:45 update — WAIT state
+- LiveAvatar.tsx: new 4th loop public/avatars/<id>/wait.mp4 (ROSE looks at him, waiting, hands still). Shown after her reply and whenever the voice is on but nobody is talking. listen.mp4 (hand on headphone) only while his mic level > 0.08 and 1.2 s after. Until wait.mp4 exists, listen.mp4 is used (no change).
