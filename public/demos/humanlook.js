@@ -371,7 +371,10 @@
     has: function (key) { return !!H[key]; },
     home: function (c) {
       var h = H[c.key], P = c.P, out = '';
-      var sp = P[h.special.p] || P[0], heroImg = (c.S.banners[0] && c.S.banners[0].img) ? c.bimg(c.S.banners[0].img) : (sp && sp.img) || '';
+      // 🔒 Dec 20 2026: products were mixed in stores.js — old numbers point to where they moved; new ones join the big rows
+      var OI = (c.S && c.S.__oldIdx) || null, ix = function (i) { return OI && OI[i] != null ? OI[i] : i; };
+      var HL = h.list.map(function (x) { return [ix(x[0])].concat(x.slice(1)); }).concat((c.S && c.S.__hlMore) || []);
+      var sp = P[ix(h.special.p)] || P[0], heroImg = (c.S.banners[0] && c.S.banners[0].img) ? c.bimg(c.S.banners[0].img) : (sp && sp.img) || '';
       if (sp && sp.img) heroImg = sp.imgs && sp.imgs[0] ? sp.imgs[0] : sp.img;
       out += css(h) + '<div class="hl"><div class="hl-who">' + esc(h.who) + '</div><div class="hl-facts">' + h.facts.map(function (f) { return '<span>' + esc(f) + '</span>'; }).join('') + '</div>';
       out += '<a class="hl-hero" href="#/p/' + sp.id + '">' + (heroImg ? '<img src="' + esc(heroImg) + '" alt="' + esc(sp.name) + '" fetchpriority="high">' : '') +
@@ -381,14 +384,14 @@
         var f = P.filter(function (p) { return p.cat === k[0] && p.img; })[0];
         return '<a href="#/c/' + encodeURIComponent(k[0]) + '"><i>' + (f ? '<img src="' + esc(f.img) + '" alt="" loading="lazy">' : k[1]) + '</i>' + esc((h.catBn || {})[k[0]] || (window.ROSE_CAT_BN || {})[k[0]] || k[0]) + '</a>';
       }).join('') + '</div>';
-      out += '<div class="hl-h"><b>' + esc(h.listTitle) + '</b><a href="#/all">' + esc(h.allLabel || 'পুরো মেনু ›') + '</a></div><div class="hl-list">' + h.list.map(function (x) {
+      out += '<div class="hl-h"><b>' + esc(h.listTitle) + '</b><a href="#/all">' + esc(h.allLabel || 'পুরো মেনু ›') + '</a></div><div class="hl-list">' + HL.map(function (x) {
         var p = P[x[0]]; if (!p) return '';
         return '<div class="hl-it"><a class="im" href="#/p/' + p.id + '">' + c.pic(p) + '</a><div class="t"><a href="#/p/' + p.id + '">' + esc(x[1]) + '</a>' + (x[3] ? '<span class="hl-tag">' + esc(x[3]) + '</span>' : '') +
           '<p>' + esc(x[2]) + '</p><div class="hl-r"><span><b>৳' + bnNum(p.price) + '</b>' + (p.old > p.price ? '<s>৳' + bnNum(p.old) + '</s>' : '') + '</span><button type="button" onclick="__rose.add(' + p.id + ')">' + esc(h.btn || '+ নিন') + '</button></div></div></div>';
       }).join('') + '</div>';
       out += '<div class="hl-h"><b>' + esc(h.rvTitle || 'যারা খেয়েছেন') + '</b></div><div class="hl-rvs">' + h.reviews.map(function (r) { return '<div class="hl-rv"><div class="s">' + r[0] + '</div><p>“' + esc(r[1]) + '”</p><small>' + esc(r[2]) + ' · ✓ কিনেছেন</small></div>'; }).join('') + '</div>';
       out += '<div class="hl-note"><b>' + esc(h.note[0]) + '</b><p>' + esc(h.note[1]) + '</p><small>' + esc(h.note[2]) + '</small></div>';
-      var used = {}; h.list.forEach(function (x) { used[x[0]] = 1; });
+      var used = {}; HL.forEach(function (x) { used[x[0]] = 1; });
       out += '<div class="hl-h"><b>' + esc(h.moreTitle || 'আরও খাবার') + '</b><a href="#/all">সব দেখুন ›</a></div></div><div class="grid">' + P.filter(function (p) { return !used[p.id]; }).slice(0, 8).map(c.card).join('') + '</div>';
       return out + (c.trust ? c.trust() : '');
     },

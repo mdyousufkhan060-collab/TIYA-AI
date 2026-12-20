@@ -14,3 +14,12 @@ Owner: FashionHub should also have three piece, saree, women's items…; every d
 Next round (not done yet): GadgetZone, NoorIslamic, BoiGhor, CakeHouse, DapperClub, FoodBazaar, GlowBeauty, ByteBuild,
 Tour, PrintPack.
 Undo: delete the block after the "Dec 20 2026 13:39" comment at the end of stores.js.
+
+## 14:10 update (owner 13:49 / 13:50)
+- Mixed: in stores.js `mix()` puts old and new products turn by turn (new ones one per category in turn), so the shop
+  home's first 8 cards show T-shirts AND three piece, saree, kurti, abaya… `__oldIdx` tells humanlook.js where each old
+  product moved; `__hlMore` adds 6 new items (three piece, katan saree, kurti, abaya, panjabi, sunglasses) to the big
+  "সবচেয়ে বেশি বিক্রি" rows. humanlook.js reads both (v=4).
+- FashionHub + Accessories (চশমা ও মানিব্যাগ): sunglasses ×2, wallet, card holder (photos from DapperClub).
+- Several photos per product already exist for every shop owner: Website Admin › PRODUCTS › a product › ADD PHOTOS
+  (up to 8, ★ = main photo) — nothing new needed.

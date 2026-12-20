@@ -725,18 +725,39 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
     var have = {};
     (s.categories || []).forEach(function (c) { have[c[0]] = 1; });
     cats.forEach(function (c) { if (!have[c[0]]) s.categories.push(c); });
+    s.__oldN = (s.products || []).length;
     s.products = (s.products || []).concat(products);
+  };
+  // 🔒 Dec 20 2026 13:49 (owner: "যেভাবে টি-শার্ট পলো শার্ট বড় করে দেখাচ্ছ, এগুলোও যেন মিক্স হয়ে দেখায়"): old and new products
+  // take turns in the list, so the shop home's first cards and big rows show both; __oldIdx tells humanlook.js where each
+  // old product moved, __hlMore adds new ones to the big "সবচেয়ে বেশি বিক্রি" rows
+  var mix = function (key, more) {
+    var s = S[key];
+    if (!s || !s.__oldN) return;
+    var oldP = s.products.slice(0, s.__oldN), out = [], oldIdx = {};
+    // new products one from each new category in turn (three piece, saree, kurti, abaya…), not all of one kind first
+    var groups = {}, order = [], newP = [];
+    s.products.slice(s.__oldN).forEach(function (p) { if (!groups[p[1]]) { groups[p[1]] = []; order.push(p[1]); } groups[p[1]].push(p); });
+    for (var r = 0, left = true; left; r++) { left = false; order.forEach(function (k) { if (groups[k][r]) { newP.push(groups[k][r]); left = true; } }); }
+    for (var i = 0; i < Math.max(oldP.length, newP.length); i++) {
+      if (i < oldP.length) { oldIdx[i] = out.length; out.push(oldP[i]); }
+      if (i < newP.length) out.push(newP[i]);
+    }
+    s.products = out;
+    s.__oldIdx = oldIdx;
+    var at = function (name) { for (var j = 0; j < out.length; j++) if (out[j][0] === name) return j; return -1; };
+    s.__hlMore = (more || []).map(function (m) { return [at(m[0]), m[1], m[2], m[3]]; }).filter(function (m) { return m[0] >= 0; });
   };
   // Bangla names for the new categories (humanlook.js shows them on the demo home)
   window.ROSE_CAT_BN = Object.assign(window.ROSE_CAT_BN || {}, {
     'Three Piece': 'থ্রি পিস', 'Saree': 'শাড়ি', 'Kurti & Tops': 'কুর্তি ও টপস', 'Borka & Abaya': 'বোরকা ও আবায়া',
-    'Panjabi': 'পাঞ্জাবি', 'Kids Wear': 'বাচ্চাদের পোশাক', 'Shoes': 'জুতা',
+    'Panjabi': 'পাঞ্জাবি', 'Kids Wear': 'বাচ্চাদের পোশাক', 'Shoes': 'জুতা', 'Accessories': 'চশমা ও মানিব্যাগ',
     'Fish & Meat': 'মাছ ও মাংস', 'Eggs & Dairy': 'ডিম ও দুধ', 'Kitchen': 'রান্নাঘর', 'Beds': 'খাট', 'Lighting': 'লাইট',
     'Baby Care': 'শিশুর যত্ন', 'Fashion': 'ফ্যাশন',
   });
 
   add('fashionhub',
-    [['Three Piece', '👗'], ['Saree', '🥻'], ['Kurti & Tops', '👚'], ['Borka & Abaya', '🧕'], ['Panjabi', '🕌'], ['Kids Wear', '🧒'], ['Shoes', '👠']],
+    [['Three Piece', '👗'], ['Saree', '🥻'], ['Kurti & Tops', '👚'], ['Borka & Abaya', '🧕'], ['Panjabi', '🕌'], ['Kids Wear', '🧒'], ['Shoes', '👠'], ['Accessories', '🕶️']],
     [
       ['Red Embroidered Three Piece', 'Three Piece', '👗', 2450, 3200, 'New', 'photo-1759840278381-bf7d5e332050'],
       ['Pink Cotton Three Piece', 'Three Piece', '👗', 1850, 2400, '', 'photo-1790499401365-24d8268efe7f'],
@@ -760,6 +781,10 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
       ['Floral Ladies Pumps', 'Shoes', '👠', 1450, 1850, '', 'photo-1543163521-1bf539c55dd2'],
       ['White Party Heels', 'Shoes', '👠', 1650, 2200, 'New', 'photo-1670938258821-2956d4ce9c9b'],
       ['Running Sneakers', 'Shoes', '👟', 1950, 2600, '', 'photo-1560769629-975ec94e6a86'],
+      ['Wayfarer Sunglasses', 'Accessories', '🕶️', 850, 1200, '', 'photo-1572635196237-14b3f281503f'],
+      ['Round Gold Sunglasses', 'Accessories', '🕶️', 950, 1300, 'New', 'photo-1511499767150-a48a237f0083'],
+      ['Leather Bifold Wallet', 'Accessories', '👛', 750, 990, '', 'photo-1624538000860-24716b9050f2'],
+      ['Slim Card Holder', 'Accessories', '👛', 450, 600, '', 'photo-1614330316567-11d8e572db16'],
     ]);
 
   add('sotadari',
@@ -806,4 +831,13 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
       ['Baby Diaper Pack (Large)', 'Baby Care', '🍼', 1290, 1450, '', 'photo-1695998575483-b215c8b2f619'],
       ['Baby Cotton Onesie', 'Baby Care', '👶', 450, 550, '', 'photo-1552511762-898bfd9fb837'],
     ]);
+  mix('fashionhub', [
+    ['Red Embroidered Three Piece', 'লাল এমব্রয়ডারি থ্রি পিস', 'নরম সুতি, হাতের কাজ করা ওড়না', 'নতুন'],
+    ['Red & Gold Katan Saree', 'লাল-সোনালি কাতান শাড়ি', 'বিয়ে আর দাওয়াতের জন্য, ব্লাউজ পিস সহ', 'বেস্টসেলার'],
+    ['Floral Print Kurti', 'ফ্লোরাল কুর্তি', 'হালকা কাপড়, অফিস আর ঘোরাঘুরির জন্য'],
+    ['Printed Abaya (Free Size)', 'প্রিন্টেড আবায়া', 'ফ্রি সাইজ, ঢিলেঢালা আর আরামদায়ক'],
+    ['Navy Cotton Panjabi', 'নেভি সুতি পাঞ্জাবি', 'ঈদ আর জুমার জন্য'],
+    ['Wayfarer Sunglasses', 'ওয়েফেয়ারার সানগ্লাস', 'UV400 লেন্স, রোদে চোখ ঠান্ডা'],
+  ]);
+  ['sotadari', 'shopshotoi', 'homenest', 'medicare'].forEach(function (k) { mix(k); });
 })();
