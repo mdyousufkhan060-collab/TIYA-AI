@@ -16,6 +16,8 @@ export const RoseAndYouList: React.FC<{
   onOpen: (id: string) => void; onBack: () => void;
   onSpeed: (v: number) => void; onVolume: (v: number) => void;
   onTest: () => void; testing: boolean; testStatus: string;
+  /** 🔒 Dec 20 2026 12:59 (owner OK): his own talk is set by ADMIN HEART, so Personality does nothing for him — hidden */
+  hidePersonality?: boolean;
 }> = (p) => {
   const [light] = usePanelLight();
   const C = light
@@ -29,7 +31,7 @@ export const RoseAndYouList: React.FC<{
     ]],
     ['B', 'HOW ROSE TALKS', 'her name and her way of speaking', [
       { id: 'assistant_name', icon: <IdCard className={ic} />, title: 'Assistant name', value: 'ROSE', kind: 'lock' },
-      { id: 'personality', icon: <Sparkles className={ic} />, title: 'Personality', value: p.personality, kind: 'open' },
+      ...(p.hidePersonality ? [] : [{ id: 'personality', icon: <Sparkles className={ic} />, title: 'Personality', value: p.personality, kind: 'open' as const }]),
       { id: 'response_style', icon: <MessageSquareText className={ic} />, title: 'Response style', value: p.style, kind: 'open' },
     ]],
     ['C', 'VOICE', 'how she sounds and hears you', [

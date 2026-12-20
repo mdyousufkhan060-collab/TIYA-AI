@@ -10,6 +10,10 @@
  */
 import type { PremiumChatMessage, PremiumChatResult } from './premium';
 
+// 🔒 Dec 20 2026 12:59 (owner OK: typed "Hi" waited 49 s — one model stayed silent for the full 25 s): a normal chat
+// reply (up to 1024 tokens) waits 12 s per model, then the next model answers; voice keeps 7 s, long writing keeps 25 s
+const waitMs = (o: { forVoice?: boolean; maxTokens?: number }) => (o.forVoice ? 7000 : (o.maxTokens || 1024) <= 1024 ? 12000 : 25000);
+
 type Keys = { gemini: string; groq: string };
 let keys: Keys | null = null;
 
@@ -61,12 +65,12 @@ export async function ownChat(
         ...(opts.live ? { tools: [{ google_search: {} }] } : opts.tools?.length ? { tools: [{ functionDeclarations: opts.tools }] } : {}),
         generationConfig: { maxOutputTokens: opts.maxTokens || 1024, temperature: 0.7, ...(opts.forVoice && !thinkingRefused(model) ? { thinkingConfig: { thinkingLevel: 'minimal' } } : {}) },
       };
-      let r = await postJson(`${GEMINI}/models/${model}:generateContent`, { 'x-goog-api-key': k.gemini }, body, opts.forVoice ? 7000 : 25000);
+      let r = await postJson(`${GEMINI}/models/${model}:generateContent`, { 'x-goog-api-key': k.gemini }, body, waitMs(opts));
       // a model that refuses the "no thinking" setting: ask again without it
       // Dec 1: Google now answers a wrong thinking setting with only "invalid argument" — always retry once without it
       if (r.status === 400 && (body.generationConfig as Record<string, unknown>).thinkingConfig && !/api_key_invalid|api key not valid/i.test(JSON.stringify(r.d || ''))) {
         (body.generationConfig as Record<string, unknown>).thinkingConfig = undefined;
-        r = await postJson(`${GEMINI}/models/${model}:generateContent`, { 'x-goog-api-key': k.gemini }, body, opts.forVoice ? 7000 : 25000);
+        r = await postJson(`${GEMINI}/models/${model}:generateContent`, { 'x-goog-api-key': k.gemini }, body, waitMs(opts));
         if (r.ok) refuseThinking(model); // next time: straight without it
       }
       const parts = r.d?.candidates?.[0]?.content?.parts || [];

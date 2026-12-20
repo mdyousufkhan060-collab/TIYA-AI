@@ -31,6 +31,8 @@ interface VoiceLanguagePageProps {
   onBack: () => void;
   /** under-18 users cannot pick GF Mode / Companion or emotion levels */
   isMinorUser?: boolean;
+  /** 🔒 Dec 20 2026 (owner OK): the owner's list has no Personality row (RoseAndYouList) */
+  isOwner?: boolean;
   /** ROSE PREMIUM is on for this Gmail: previews play through the server when there is no own key */
   premiumOn?: boolean;
 }
@@ -63,6 +65,7 @@ export const VoiceLanguagePage: React.FC<VoiceLanguagePageProps> = ({
   onUpdateSettings,
   onBack,
   isMinorUser = false,
+  isOwner = false,
   premiumOn = false,
 }) => {
   // Voice preview state
@@ -715,6 +718,7 @@ export const VoiceLanguagePage: React.FC<VoiceLanguagePageProps> = ({
       onBack={onBack}
       onSpeed={(v) => onUpdateSettings({ speechSpeed: v })}
       onVolume={(v) => onUpdateSettings({ volume: v })}
+      hidePersonality={isOwner}
       onTest={() => void handlePreviewVoice(settings.voiceName as FemaleVoiceId)}
       testing={previewingVoice !== null}
       testStatus={previewStatus}

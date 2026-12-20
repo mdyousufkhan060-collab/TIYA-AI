@@ -72,3 +72,4 @@ How the apps get changes:
 - Dec 20 2026 new chat (phone + PC corner): web only.
 - Dec 20 2026 — Store pictures: Play listing (6 new phone screenshots, black-rose icon, new feature graphic) sent for Google review; Microsoft listing (3 new PC screenshots, black-rose poster/box/tiles) submitted for certification. No new app build. Copies: E:\ROSE Studio\Play Store\20-Dec-2026, E:\ROSE Studio\Microsoft Store\20-Dec-2026.
 - Dec 20 2026 phone home v2 (live stage): web only.
+- Dec 20 2026 13:05 — typed chat 12 s per model + owner Personality row hidden: web only, no store update.
