@@ -518,10 +518,23 @@ export function useTiyaLiveVoice({
               diag.setup('plainEcho', inputCtx.sampleRate);
             } catch { /* keep the old mic */ }
           };
+          // 🔒 Dec 20 2026 11:43 (owner: "দ্বিতীয়বার কথার উত্তর দিচ্ছে না"): voice_diag showed the phone mic giving pure
+          // zeros IN THE MIDDLE of a talk (not muted), so his 2nd question was never heard. A mid-talk run of ~3 s of exact
+          // zeros (mic not muted) now opens the mic again, up to 3 times per talk, and notes it in the check-up.
+          let midZero = 0; let midReopens = 0;
           const onBlock = (raw: Float32Array) => {
             if (!gotSound) {
               for (let i = 0; i < raw.length; i++) if (raw[i] !== 0) { gotSound = true; break; }
               if (!gotSound && ++zeroBlocks >= 40 && !reopened) { reopened = true; void reopenPlain(); }
+            } else if (!isVoiceMuted()) {
+              let allZero = true;
+              for (let i = 0; i < raw.length; i += 8) if (raw[i] !== 0) { allZero = false; break; }
+              if (!allZero) midZero = 0;
+              else if (++midZero >= 40 && midReopens < 3) {
+                midZero = 0; midReopens++;
+                try { diag.error(`mic gave zeros mid-talk → reopened (${midReopens})`); } catch { /* ignore */ }
+                void reopenPlain();
+              }
             }
             if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) return;
             // 48 kHz: clean it (AI noise filter), then every 3 samples → 1 (16 kHz for Gemini Live)

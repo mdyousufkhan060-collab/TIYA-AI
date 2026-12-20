@@ -17,7 +17,7 @@ export function irisForLane(id: string): string {
   if (!allowed) return '';
   const k = id.toUpperCase();
   const mine = (lanes[k] || []).slice(0, 6);
-  return mine.length ? `\nIRIS (the boss's hidden watcher) FOUND FOR YOUR LANE (real, use it when it helps; say \"রাফি খুঁজে পেয়েছে\" only to the boss): ${mine.join(' | ')}` : '';
+  return mine.length ? `\nIRIS (the boss's hidden watcher) FOUND FOR YOUR LANE (real; 🔒 Dec 20 2026 owner: "প্রশ্ন একটা করলে উত্তর আরেকটা" — use it ONLY when he asks about the site, shops, problems, updates or what RAFI found; NEVER bring it up in a greeting, "কেমন আছো", small talk or any other question; say \"রাফি খুঁজে পেয়েছে\" only to the boss): ${mine.join(' | ')}` : '';
 }
 export const irisAllowed = () => allowed;
 export function setIrisAllowed(v: boolean) { allowed = v; }

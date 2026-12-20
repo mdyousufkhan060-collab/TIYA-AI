@@ -1453,3 +1453,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-20 11:05 · Voice: new talk always un-mutes the mic; chat: Gmail photo beside his messages, reply-style pill removed · useTiyaLiveVoice.ts, ChatScreen.tsx, PhoneHome.tsx
 - 2026-12-20 11:10 · RAFI stage: round globe, moves up when he talks, info cards below · src/components/iris/IrisStage.tsx, RafiGlobe.tsx
 - 2026-12-20 11:22 · Voice steps 1+2: phone voiceIsolation, start-of-speech sensitivity by room noise · useTiyaLiveVoice.ts, clientApi.ts, roomNoise.ts
+- 2026-12-20 11:50 · Voice: mic reopened when it gives zeros mid-talk; RAFI findings only when asked · useTiyaLiveVoice.ts, agentBrains/iris.ts
