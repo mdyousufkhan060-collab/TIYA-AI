@@ -14,3 +14,7 @@ Undo: revert the commit.
   password — StorePanel forceStoreId as before).
 - At the very bottom of a row, green: ✓ what this Gmail took (ROSE PREMIUM / ROSE TRIAL · WEBSITE PLAN / TRIAL · SHOP: name)
   and one green OPEN SHOP PANEL › button. Everything above in the row is unchanged.
+
+## 16:17 (owner): no limit
+- admin_customers(): `limit 120` removed (migration 20261220_admin_customers_no_limit.sql). Still admin-only (is_admin check),
+  anon cannot run it. Every Gmail is listed.
