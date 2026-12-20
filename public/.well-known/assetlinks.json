@@ -1,10 +1,26 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "com.myrosebd.rose",
-      "sha256_cert_fingerprints": ["00:96:A8:31:18:B8:B4:80:07:2D:E5:FA:C0:1E:BA:AA:5F:94:AE:21:F2:0D:54:86:81:1C:4E:CA:5B:9C:C5:7A"]
+      "sha256_cert_fingerprints": [
+        "00:96:A8:31:18:B8:B4:80:07:2D:E5:FA:C0:1E:BA:AA:5F:94:AE:21:F2:0D:54:86:81:1C:4E:CA:5B:9C:C5:7A"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.myrosebd.rose.play",
+      "sha256_cert_fingerprints": [
+        "42:BD:C1:C1:84:98:16:7E:23:1E:36:8E:32:A1:FA:98:ED:09:0B:C6:5F:2E:27:30:20:47:CA:5B:32:83:DF:CD"
+      ]
     }
   }
 ]

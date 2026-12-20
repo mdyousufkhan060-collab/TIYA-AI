@@ -12,3 +12,7 @@ already limited to /app (AndroidManifest pathPrefix="/app").
 checkout sign-in box, openAuth('facebook') → /auth/v1/authorize?provider=facebook&scopes=email. Shows only when the
 Facebook provider is ON. store.html → store-app v=inbox178. Works on every shop (own domain or not), same Supabase auth.
 Undo: revert the commit.
+
+## Play app deep links
+Play Console warned (Dec 18) "2 deep links may be failing": assetlinks.json had only com.myrosebd.rose. Added
+com.myrosebd.rose.play with the Play app-signing SHA-256 (from Play Console › App signing). Links are still only /app.
