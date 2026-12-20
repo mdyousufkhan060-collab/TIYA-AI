@@ -11,6 +11,7 @@ import { setSettingsDialect } from './utils/roseFiles/dialects';
 import { useMicLevel } from './lib/micLevel';
 import { createPortal } from 'react-dom';
 import { Session } from '@supabase/supabase-js';
+import { cleanOwnerTitle } from './utils/roseFiles/ownerName';
 import { supabase } from './lib/supabase';
 import { brainContext } from './lib/brain';
 import {
@@ -599,7 +600,7 @@ export default function App() {
       const newMsg: ChatMessage = {
         id: makeId(),
         role,
-        text: cleanText || (finalAction ? getConfirmationPromptText(finalAction) : stripToolLines(text) || text),
+        text: (role === 'assistant' ? cleanOwnerTitle : (x: string) => x)(cleanText || (finalAction ? getConfirmationPromptText(finalAction) : stripToolLines(text) || text)),
         timestamp: Date.now(),
         source: 'voice',
         ...(finalAction ? { pendingAction: finalAction, actionStatus: 'pending' as const } : {}),
@@ -817,7 +818,7 @@ export default function App() {
         // phone-step cards ("facebook খোলা হচ্ছে…") are left out: seeing them, the model starts writing those lines
         // instead of really calling the phone tool
         .filter((m) => (m.role === 'user' || m.role === 'assistant') && !m.pendingAction && !/খোলা হচ্ছে…?\s*$/.test(m.text || '') && !/^⚙️/.test(m.text || ''))
-        .map((m) => ({ role: m.role as 'user' | 'assistant', text: m.text, at: m.timestamp })),
+        .map((m) => ({ role: m.role as 'user' | 'assistant', text: m.role === 'assistant' ? cleanOwnerTitle(m.text) : m.text, at: m.timestamp })),
     onAppend: (role, text, action) => handleAppendVoiceMessage(role, text, action),
     onCredits: (v, t) =>
       setProfile((prev) =>

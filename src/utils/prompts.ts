@@ -1,3 +1,4 @@
+import { cleanOwnerTitle } from './roseFiles/ownerName';
 import { personalityRules } from './roseFiles/personalities';
 import { setPetNamesAllowed } from './roseFiles/petNames';
 import { OWNER_TALK } from './roseFiles/talkWithAdmin';
@@ -255,7 +256,7 @@ export function buildMemorySummary(
         recent
           .map((m) => {
             const speaker = m.role === 'user' ? 'User' : 'ROSE';
-            const clean = m.text.replace(/\s+/g, ' ').trim().slice(0, 260);
+            const clean = cleanOwnerTitle(m.text).replace(/\s+/g, ' ').trim().slice(0, 260);
             return `${speaker}: ${clean}`;
           })
           .join('\n'),
