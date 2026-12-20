@@ -16,6 +16,7 @@ import { supabase } from '../../lib/supabase';
 import { AskHost, askType, askYes, tell } from './AskDialog';
 import { STORE_PLANS, STORE_TOTALS, TRIAL_DAYS, type StorePlanId } from '../../utils/storePlans';
 import { ReachBody, StageFilter, stageOf, type StageKey } from './CustomerReach';
+import { CustSection, CustomerTabs, inTab, savedTab, usedRose, type CustTab } from './CustomerTabs'; // 🔒 Dec 20 2026 (owner OK)
 import { CustomerPageTop, GmailPic, shopHost } from './CustomerPageTop'; // 🔒 Dec 18 2026 (owner OK, Customers-page-mockup-v2): one Gmail = its own page
 import { useBackHandler } from '../../lib/backStack';
 import { ChannelMini, ConnectionsBody, channelsOn, useCustomerChannels } from './CustomerConnections'; // 🔒 Dec 18 2026 (owner OK, Admin-connections-mockup)
@@ -381,7 +382,7 @@ const CustomerCard: React.FC<{
   const shop = c.stores[0];
   if (!open)
     return (
-      <div id={`cust-row-${c.id}`} className={`flex w-full items-center gap-3 rounded-2xl border-2 bg-white p-3 shadow-[0_3px_10px_rgba(15,23,42,.06)] transition-all duration-500 ${hi ? 'border-pink-500 bg-pink-50 ring-4 ring-pink-300/40' : 'border-slate-100'}`}>
+      <div id={`cust-row-${c.id}`} className={`flex w-full items-center gap-3 border-2 bg-white p-3 shadow-[0_3px_10px_rgba(15,23,42,.06)] transition-all duration-500 ${hi ? 'border-pink-500 bg-pink-50 ring-4 ring-pink-300/40' : 'border-slate-100'}`}>
         <button type="button" onClick={onToggle} data-testid={`customer-${c.email}`} className="flex min-w-0 flex-1 items-center gap-3 text-left">
           <GmailPic src={c.avatar || logo} letter={(c.email[0] || '?').toUpperCase()} size={46} />
           <span className="min-w-0 flex-1">
@@ -402,6 +403,8 @@ const CustomerCard: React.FC<{
           </span>
           <ChevronRight className="h-5 w-5 shrink-0 text-pink-600" />
         </button>
+        {/* 🔒 Dec 20 2026 (owner OK): has a shop → ADMIN › opens that shop's admin straight away */}
+        {shop && <button type="button" onClick={() => onOpenStore(shop.id)} data-testid={`cust-shop-admin-${c.email}`} className="shrink-0 bg-[#E11D48] px-2.5 py-2 text-[11px] font-extrabold text-white">ADMIN ›</button>}
       </div>
     );
   let n = 0;
@@ -530,6 +533,7 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
   const [msg, setMsg] = useState('');
   const [admins, setAdmins] = useState<string[]>([]);
   const [stage, setStage] = useState<StageKey | 'all'>('all');
+  const [tab, setTab] = useState<CustTab>(savedTab);
   // 🔒 Dec 18 2026 (owner): a Gmail opens as its own page; back (on-screen or phone) returns to the list at that Gmail, lit up
   const [last, setLast] = useState('');
   // PC: the admin page is wide enough for list + page side by side
@@ -612,7 +616,7 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
 
   // 🔒 Dec 18 2026 (owner OK, PC-admin-customer-mockup): PC (wide admin page) = Gmail list on the left, ONLY the tapped
   // Gmail's page on the right; phone = list, tap → its own page, back → the same Gmail lit up (as before)
-  const list = [...rows].filter((r) => stage === 'all' || stageOf(r).key === stage).sort((a, b) => Number(admins.includes(b.email.toLowerCase())) - Number(admins.includes(a.email.toLowerCase())));
+  const list = [...rows].filter((r) => inTab(r, tab) && (stage === 'all' || stageOf(r).key === stage)).sort((a, b) => Number(admins.includes(b.email.toLowerCase())) - Number(admins.includes(a.email.toLowerCase())));
   const card = (c: Cust, isOpen: boolean, w: boolean) => (
     <CustomerCard
       key={c.id + (isOpen ? ':page' : '')}
@@ -637,6 +641,7 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
   );
   const head = (
     <>
+      <CustomerTabs rows={rows} value={tab} onChange={setTab} />
       <div className="relative">
         <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search: Gmail · name · phone · order no · support ID" data-testid="customers-search"
@@ -652,6 +657,19 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
       {!loading && !rows.length && <p className="text-[12.5px] text-slate-500">No customer found.</p>}
     </>
   );
+  // Personal / Student: who uses ROSE, then who only signed up
+  const listEl = (w: boolean) => {
+    if (tab !== 'personal' && tab !== 'student') return list.map((c) => card(c, false, w));
+    const used = list.filter(usedRose), not = list.filter((c) => !usedRose(c));
+    return (
+      <>
+        <CustSection label="✓ USING ROSE" n={used.length} />
+        {used.map((c) => card(c, false, w))}
+        {not.length > 0 && <CustSection label="○ SIGNED UP · NOT OPENED YET" n={not.length} />}
+        {not.map((c) => card(c, false, w))}
+      </>
+    );
+  };
   const sel = rows.find((r) => r.id === open);
   if (wide)
     return (
@@ -660,7 +678,7 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
         <div className="sticky top-0 flex max-h-[calc(100dvh-170px)] flex-col gap-2">
           {head}
           {status}
-          <div className="min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">{list.map((c) => card(c, false, true))}</div>
+          <div className="min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">{listEl(true)}</div>
         </div>
         <div className="min-w-0">
           {sel ? card(sel, true, true) : (
@@ -678,7 +696,7 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
       {!open && head}
       {status}
       {/* 🔒 Dec 2 2026 21:28 (owner): the admin Gmails always stay at the top, so the admin can give plans to himself too */}
-      {open ? (sel ? card(sel, true, false) : null) : list.map((c) => card(c, false, false))}
+      {open ? (sel ? card(sel, true, false) : null) : listEl(false)}
     </div>
   );
 };

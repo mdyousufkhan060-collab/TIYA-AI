@@ -79,3 +79,4 @@ How the apps get changes:
 - Dec 20 2026 14:25 — demo ADMIN PANEL bar: web only.
 - 2026-12-20 Shop admin ☰ menu new row design — web only (Vercel). Android: no new APK needed (loads the website). Microsoft Store: none.
 - 2026-12-20 /demos left arrow + 4 admin pictures — web only, no store update.
+- 2026-12-20 Admin Customers four parts — web only (admin), no store update.
