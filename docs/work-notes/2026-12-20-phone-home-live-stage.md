@@ -26,3 +26,6 @@ public/avatars/rose/{idle,listen,talk}.mp4 made here (6 s loops, 720x1280, mouth
 - LiveAvatar.tsx: idle/listen/talk videos are all loaded and playing on top of each other; a change only fades opacity (450 ms). No remount, no black gap, play() once. Hold: leaving TALK waits 0.9 s, going to IDLE waits 0.5 s (no flicker between her sentences).
 - PhoneHome.tsx: tapping the screen while talking no longer stops the talk (voice_trace showed sessions ending after one reply ~7 s; a touch on the full-screen video was the END). Only END/mic stop it now.
 - Undo: git revert this commit.
+
+## 10:31 update — the matching set
+- Owner's three new Flow videos (same 3D ROSE, pink blazer, same room, laptop stays): idle = back view typing (10:25), listen = hand on headphone (10:28), talk = talking with gestures (10:31). Each made into a seamless 8 s loop (trim 1–9 s, crossfade the first second onto the end), 720x1280, 30 fps, crf 24, no audio.
