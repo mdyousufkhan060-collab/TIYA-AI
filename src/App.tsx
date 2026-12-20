@@ -11,7 +11,7 @@ import { setSettingsDialect } from './utils/roseFiles/dialects';
 import { useMicLevel } from './lib/micLevel';
 import { createPortal } from 'react-dom';
 import { Session } from '@supabase/supabase-js';
-import { cleanOwnerTitle } from './utils/roseFiles/ownerName';
+import { cleanOwnerTitle, fixBanglaMarks } from './utils/roseFiles/ownerName';
 import { supabase } from './lib/supabase';
 import { brainContext } from './lib/brain';
 import {
@@ -600,7 +600,7 @@ export default function App() {
       const newMsg: ChatMessage = {
         id: makeId(),
         role,
-        text: (role === 'assistant' ? cleanOwnerTitle : (x: string) => x)(cleanText || (finalAction ? getConfirmationPromptText(finalAction) : stripToolLines(text) || text)),
+        text: fixBanglaMarks((role === 'assistant' ? cleanOwnerTitle : (x: string) => x)(cleanText || (finalAction ? getConfirmationPromptText(finalAction) : stripToolLines(text) || text))),
         timestamp: Date.now(),
         source: 'voice',
         ...(finalAction ? { pendingAction: finalAction, actionStatus: 'pending' as const } : {}),
