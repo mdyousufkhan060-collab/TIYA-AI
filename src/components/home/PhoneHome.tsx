@@ -238,10 +238,17 @@ export const PhoneHome: React.FC<Props> = (p) => {
   );
   const roseAv = <span className="flex h-8 w-8 shrink-0 items-center justify-center" style={{ background: light ? '#0F0F12' : '#1A1A1D' }}>{mark(16, '#fff')}</span>;
 
+  // 🔒 Dec 20 2026 09:29 (owner: "নিচে বাটন গুলো থাকবে উপরে বাটনগুলো থাকবে পুরো স্ক্রিন নিয়ে"): ROSE fills the whole screen,
+  // buttons sit on top of her at the top and at the bottom.
+  const glass = light ? 'rgba(255,255,255,.82)' : 'rgba(0,0,0,.66)';
   return (
-    <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden" style={{ background: C.bg, color: C.ink }} data-testid="phone-home">
+    <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden" style={{ background: '#000', color: C.ink }} data-testid="phone-home">
+      <LiveAvatar agent={stage} mode={avMode} level={lvl} reduceMotion={p.settings.reduceMotion} bg="#000" />
+      {/* tap anywhere on ROSE = talk / stop */}
+      <button type="button" onClick={p.onToggleVoice} data-testid="voice-status-text" aria-label={voiceOn ? 'Stop talking' : `Talk with ${stage.name}`} className="absolute inset-0 z-[1]" />
+
       {/* header: ☰ · logo · ROSE · mic · camera · bell · ☀/🌙 */}
-      <header className="flex shrink-0 items-center gap-2 px-3 pt-[env(safe-area-inset-top)] [min-height:calc(3.25rem+env(safe-area-inset-top))]" style={{ background: C.card, borderBottom: `1px solid ${C.line}` }}>
+      <header className="relative z-10 flex shrink-0 items-center gap-2 px-3 pt-[env(safe-area-inset-top)] [min-height:calc(3.25rem+env(safe-area-inset-top))]" style={{ background: glass, borderBottom: `1px solid ${C.line}`, backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' }}>
         <button type="button" onClick={p.onOpenMore} aria-label="Menu" className={iconBtn}><Menu className="h-5 w-5" /></button>
         {mark(22)}
         <b className="flex-1 text-[14px] font-bold tracking-[0.32em]">{(p.settings.assistantName.trim() || 'ROSE').toUpperCase()}</b>
@@ -273,103 +280,77 @@ export const PhoneHome: React.FC<Props> = (p) => {
         </button>
       </header>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-3.5 pt-3.5 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {/* greeting — one line (owner, Dec 20 demo) */}
-        <div className="flex items-start gap-2">
-          <div className="min-w-0 flex-1">
-            <p className="text-[10.5px] font-semibold tracking-[0.22em]" style={{ color: C.mu }}>{g.date}</p>
-            <p className="mt-1 truncate text-[24px] leading-tight" style={{ color: C.mu, fontWeight: 300 }}>
-              {g.word}{g.name ? ', ' : ''}<b style={{ color: C.ink, fontWeight: 800 }}>{g.name}</b>
-            </p>
-          </div>
-          {p.isAdmin && (
-            <div className="flex shrink-0 items-center gap-1.5 pt-1">
-              <button type="button" onClick={p.onOpenAdmin} data-testid="home-admin-bar" className="flex h-7 items-center gap-1 px-2 text-[10px] font-bold tracking-wider" style={{ border: `1px solid ${C.line}`, background: C.card }}>
-                <Crown className="h-3 w-3" style={{ color: '#D97706' }} />ADMIN
-              </button>
-              <IrisButton />
-            </div>
-          )}
+      {/* greeting + status, on top of the picture */}
+      <div className="pointer-events-none relative z-10 flex items-start gap-2 px-3 pt-3">
+        <div className="pointer-events-auto min-w-0 flex-1 px-3 py-2" style={{ background: glass, backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' }}>
+          <p className="text-[9.5px] font-semibold tracking-[0.22em]" style={{ color: C.mu }}>{g.date}</p>
+          <p className="truncate text-[19px] leading-tight" style={{ color: C.mu, fontWeight: 300 }}>
+            {g.word}{g.name ? ', ' : ''}<b style={{ color: C.ink, fontWeight: 800 }}>{g.name}</b>
+          </p>
         </div>
-
-        {/* 🔒 Dec 20 2026: the tall live stage — ROSE (or the called agent) talks here. Tap = talk / stop. */}
-        <button
-          type="button"
-          onClick={p.onToggleVoice}
-          data-testid="voice-status-text"
-          aria-label={voiceOn ? 'Stop talking' : `Talk with ${stage.name}`}
-          className="relative mt-3 block w-full overflow-hidden text-left"
-          style={{ height: 'min(58vh, 520px)', minHeight: 360, border: `1px solid ${active ? stage.color : C.line}` }}
-        >
-          <LiveAvatar agent={stage} mode={avMode} level={lvl} reduceMotion={p.settings.reduceMotion} bg={C.card} />
-          <span className="absolute top-2.5 left-3 z-10 flex items-center gap-1.5 bg-black/55 px-2 py-1 text-[9.5px] font-bold tracking-[0.16em] text-white">
-            <span className="h-[7px] w-[7px]" style={{ background: !hasKey ? '#D97706' : voiceOn ? stage.color : '#16A34A' }} />
-            {!hasKey ? 'ADD KEY' : voiceOn ? label.replace(' “রোজ”', '') : 'ONLINE'}
-          </span>
-          <span className="absolute top-2 right-3 z-10 px-2 py-0.5 text-[10px] font-extrabold tracking-[0.2em] text-white" style={{ background: 'rgba(0,0,0,.55)', border: `1px solid ${stage.color}` }}>
-            {stage.name}
-          </span>
-          {live && (
-            <span className="absolute right-3 bottom-16 left-3 z-10 line-clamp-3 px-3 py-2 text-[13.5px] leading-snug" style={{ background: C.card, color: C.ink, border: `2px solid ${stage.color}` }}>
-              {live}
-            </span>
-          )}
-          <span className="absolute inset-x-0 bottom-7 z-10 flex h-5 items-end justify-center gap-[3px]" aria-hidden="true">
-            {bars.map((v, i) => (
-              <i key={i} className="block w-[3px] transition-[height] duration-100" style={{ height: 3 + (active ? v * (6 + lvl * 14) : 0), background: stage.color, opacity: active ? 0.95 : 0.35 }} />
-            ))}
-          </span>
-          <span className="absolute inset-x-0 bottom-2 z-10 text-center text-[9.5px] font-bold tracking-[0.24em]" style={{ color: vs === 'error' ? RED : '#fff', textShadow: '0 1px 4px rgba(0,0,0,.6)' }}>
-            {voiceOn || vs === 'error' ? label : `TAP OR SAY “${stage.id === 'rose' ? 'রোজ' : stage.name}”`}
-          </span>
-        </button>
-
-        {/* waiting phone action (yes / no) */}
-        {pending?.pendingAction && (
-          <div className="mt-3">
-            <ActionConfirmCard
-              action={pending.pendingAction}
-              status={pending.actionStatus || 'pending'}
-              note={pending.actionNote}
-              fallbackUrl={p.actionLinks[pending.id]}
-              onConfirm={() => p.onConfirmAction(pending.id, pending.pendingAction!)}
-              onCancel={() => p.onCancelAction(pending.id)}
-            />
+        {p.isAdmin && (
+          <div className="pointer-events-auto flex shrink-0 flex-col items-end gap-1.5">
+            <button type="button" onClick={p.onOpenAdmin} data-testid="home-admin-bar" className="flex h-7 items-center gap-1 px-2 text-[10px] font-bold tracking-wider" style={{ border: `1px solid ${C.line}`, background: glass }}>
+              <Crown className="h-3 w-3" style={{ color: '#D97706' }} />ADMIN
+            </button>
+            <IrisButton />
           </div>
         )}
+      </div>
+      <div className="pointer-events-none relative z-10 mt-2 flex items-center justify-between px-3">
+        <span className="flex items-center gap-1.5 bg-black/55 px-2 py-1 text-[9.5px] font-bold tracking-[0.16em] text-white">
+          <span className="h-[7px] w-[7px]" style={{ background: !hasKey ? '#D97706' : voiceOn ? stage.color : '#16A34A' }} />
+          {!hasKey ? 'ADD KEY' : voiceOn ? label : 'ONLINE'}
+        </span>
+        <span className="px-2 py-0.5 text-[10px] font-extrabold tracking-[0.2em] text-white" style={{ background: 'rgba(0,0,0,.55)', border: `1px solid ${stage.color}` }}>{stage.name}</span>
+      </div>
 
+      <div className="pointer-events-none relative z-0 flex-1" />
+
+      {/* bottom: live words · yes/no · picks · write box · tabs */}
+      <div className="relative z-10 space-y-2 px-3 pb-2">
+        {live && (
+          <div className="line-clamp-3 px-3 py-2 text-[13.5px] leading-snug" style={{ background: glass, color: C.ink, border: `2px solid ${stage.color}`, backdropFilter: 'blur(8px)' }}>{live}</div>
+        )}
+        <div className="pointer-events-none flex h-5 items-end justify-center gap-[3px]" aria-hidden="true">
+          {bars.map((v, i) => (
+            <i key={i} className="block w-[3px] transition-[height] duration-100" style={{ height: 3 + (active ? v * (6 + lvl * 14) : 0), background: stage.color, opacity: active ? 0.95 : 0.5 }} />
+          ))}
+        </div>
+        {!voiceOn && vs !== 'error' && (
+          <p className="pointer-events-none text-center text-[9.5px] font-bold tracking-[0.24em] text-white" style={{ textShadow: '0 1px 4px rgba(0,0,0,.7)' }}>TAP OR SAY “{stage.id === 'rose' ? 'রোজ' : stage.name}”</p>
+        )}
+        {pending?.pendingAction && (
+          <ActionConfirmCard
+            action={pending.pendingAction}
+            status={pending.actionStatus || 'pending'}
+            note={pending.actionNote}
+            fallbackUrl={p.actionLinks[pending.id]}
+            onConfirm={() => p.onConfirmAction(pending.id, pending.pendingAction!)}
+            onCancel={() => p.onCancelAction(pending.id)}
+          />
+        )}
         {vs === 'error' && p.errorDetail ? (
-          <div className="mt-2 flex items-center justify-between gap-2 px-3 py-2 text-[11px]" style={{ ...box, color: RED }}>
+          <div className="flex items-center justify-between gap-2 px-3 py-2 text-[11px]" style={{ background: glass, border: `1px solid ${RED}`, color: RED }}>
             <span className="truncate">{p.errorDetail}</span>
             {(p.errorLabel === 'No API key' || p.errorLabel === 'Invalid API key') && (
               <button type="button" onClick={p.onOpenConnections} className="shrink-0 font-bold" style={{ color: C.ink }}>Connections ›</button>
             )}
           </div>
         ) : !hasKey ? (
-          <button type="button" onClick={p.onOpenConnections} className="mt-2 w-full px-3 py-2 text-left text-[11.5px] font-semibold" style={box}>
+          <button type="button" onClick={p.onOpenConnections} className="w-full px-3 py-2 text-left text-[11.5px] font-semibold" style={{ background: glass, border: `1px solid ${C.line}` }}>
             Add your Gemini key to talk ›
           </button>
         ) : null}
-
-        {/* PICKED FOR YOU — tap sends it to ROSE and opens CHATS */}
-        <div className="mt-4 mb-1 flex items-baseline justify-between">
-          <b className="text-[10.5px] tracking-[0.2em]">{g.bn ? 'ROSE-এর বাছাই' : 'PICKED FOR YOU'}</b>
-          <button type="button" onClick={p.onOpenTools} className="text-[11px]" style={{ color: C.mu }}>{g.bn ? 'সব টুল ›' : 'All tools ›'}</button>
-        </div>
-        <div>
-          {picks.map((q, i) => (
-            <button key={q} type="button" onClick={() => (p.onAsk ? p.onAsk(q) : p.onOpenChat())} className="flex w-full items-center gap-3 py-3 text-left text-[14px]" style={{ borderTop: `1px solid ${C.line}`, borderBottom: i === picks.length - 1 ? `1px solid ${C.line}` : undefined }}>
-              <em className="w-5 text-[9.5px] font-bold tracking-[0.12em] not-italic" style={{ color: C.mu }}>0{i + 1}</em>
-              <span className="min-w-0 flex-1 truncate">{q}</span>
-              <span style={{ color: C.mu }}>→</span>
+        {/* PICKED FOR YOU — small chips, tap = ask ROSE */}
+        <div className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {picks.map((q) => (
+            <button key={q} type="button" onClick={() => (p.onAsk ? p.onAsk(q) : p.onOpenChat())} className="shrink-0 px-3 py-2 text-[12.5px]" style={{ background: glass, border: `1px solid ${C.line}`, color: C.ink, backdropFilter: 'blur(8px)' }}>
+              {q}
             </button>
           ))}
         </div>
-      </div>
-
-      {/* write box: opens CHATS · ＋ · 🎤 (mute while talking) · TALK / END */}
-      <div className="shrink-0 px-3 pb-2">
-        <div className="flex h-12 w-full items-center gap-1.5 pr-1.5 pl-3.5" style={box}>
+        <div className="flex h-12 w-full items-center gap-1.5 pr-1.5 pl-3.5" style={{ background: glass, border: `1px solid ${C.line}`, backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' }}>
           <button type="button" onClick={p.onOpenChat} className="h-full min-w-0 flex-1 truncate text-left text-[13px]" style={{ color: C.mu }}>
             {g.bn ? 'রোজকে লিখুন…' : `Write to ${stage.id === 'rose' ? 'ROSE' : stage.name}…`}
           </button>
@@ -396,7 +377,7 @@ export const PhoneHome: React.FC<Props> = (p) => {
       </div>
 
       {/* bottom tabs */}
-      <nav className="flex shrink-0 pb-[env(safe-area-inset-bottom)]" style={{ background: C.card, borderTop: `1px solid ${C.line}` }}>
+      <nav className="relative z-10 flex shrink-0 pb-[env(safe-area-inset-bottom)]" style={{ background: glass, borderTop: `1px solid ${C.line}`, backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' }}>
         {([
           [<Home key="h" className="h-4 w-4" />, 'HOME', () => {}, true],
           [<MessageSquare key="c" className="h-4 w-4" />, 'CHATS', p.onOpenChat, false],

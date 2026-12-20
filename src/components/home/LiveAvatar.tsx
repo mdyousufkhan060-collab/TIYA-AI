@@ -73,7 +73,7 @@ export const LiveAvatar: React.FC<{
           preload="auto"
           onError={() => { missing.add(pick); force((n) => n + 1); }}
           className="absolute inset-0 h-full w-full object-cover"
-          style={{ objectPosition: 'center 20%' }}
+          style={{ objectPosition: 'center 35%' }}
         />
       ) : (
         <img
@@ -81,7 +81,7 @@ export const LiveAvatar: React.FC<{
           alt={agent.name}
           className={`absolute inset-0 h-full w-full object-cover ${anim ? 'rose-breathe' : ''}`}
           style={{
-            objectPosition: 'center 18%',
+            objectPosition: 'center 35%',
             transform: talking && anim ? `scale(${1.03 + lvl * 0.025}) translateY(${-lvl * 4}px)` : undefined,
             transition: 'transform 120ms linear',
           }}
