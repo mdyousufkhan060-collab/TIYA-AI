@@ -16,3 +16,8 @@ public/avatars/rose/{idle,listen,talk}.mp4 made here (6 s loops, 720x1280, mouth
 - Dec 20 2026 09:41: ROSE idle.mp4 replaced with the owner's Google Flow video (ROSE typing at her laptop, 9 s seamless loop, sound removed).
 - Dec 20 2026 09:43: ROSE listen.mp4 replaced with the owner's 2nd Flow video (hand on headphone, nodding, same scene), 9 s seamless loop.
 - Dec 20 2026 09:45: ROSE talk.mp4 replaced with the owner's 3rd Flow video (talking into the headset, smiling, hand moving, same scene). All three ROSE loops are now the owner's videos.
+
+## 10:09 update — idle = back view
+- Owner made a real-looking back-view video in Google Flow (woman at desk, face not shown). public/avatars/rose/idle.mp4 is now that video as a seamless 8 s loop (trim 1–9 s, last 1 s crossfades into the first second, 720x1280, 30 fps, crf 24, no audio).
+- listen.mp4 / talk.mp4 unchanged (front ROSE). Owner: no lines/threads, no agent chip row on the home stage.
+- Undo: git checkout the previous idle.mp4 (commit 578db5c).
