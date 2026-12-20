@@ -15,3 +15,8 @@ Open any shop admin → ☰: rows with plain icons, one card, red line under an 
 
 ## Undo
 Revert the commit; `AdminMenuBars.tsx` (old bars) is untouched.
+
+## 14:51 follow-up (owner: "আরো চিকন")
+- `SettingsRow.tsx` NavRow got an optional `dense` prop (min-height 42, smaller title/sub/icon). Only the shop admin menu
+  uses it (`AdminNav dense` from StorePanel, and every row in ShopMenuRows). ROSE menus and the main admin are unchanged.
+- 👑 added to the plain-icon map (Crown).

@@ -45,21 +45,23 @@ export const NavRow: React.FC<{
   lastKid?: boolean;
   testId?: string;
   titleAttr?: string;
-}> = ({ light, icon, no, title, sub, right, onClick, on, holder, kid, lastKid, testId, titleAttr }) => {
+  /** Dec 20 2026 (owner, shop admin menu): thinner bar — less height, smaller writing */
+  dense?: boolean;
+}> = ({ light, icon, no, title, sub, right, onClick, on, holder, kid, lastKid, testId, titleAttr, dense }) => {
   const p = navPal(light);
   return (
     <button type="button" onClick={onClick} data-testid={testId} title={titleAttr} aria-current={on ? 'page' : undefined}
-      className={`relative flex min-h-[58px] w-full items-center gap-3 border-t py-2.5 pr-3.5 text-left transition-colors ${kid ? 'pl-[30px]' : 'pl-3.5'}`}
+      className={`relative flex w-full items-center gap-3 border-t pr-3.5 text-left ${dense ? 'min-h-[42px] py-1' : 'min-h-[58px] py-2.5'} transition-colors ${kid ? 'pl-[30px]' : 'pl-3.5'}`}
       style={{ borderColor: p.line, background: on ? p.on : holder ? p.hold : 'transparent', color: p.text }}>
       {kid && <span aria-hidden className="pointer-events-none absolute left-[10px] w-[2px]" style={{ background: NAV_RED, top: 0, bottom: lastKid ? '50%' : 0 }} />}
       {kid && <span aria-hidden className="pointer-events-none absolute left-[10px] top-1/2 h-[2px] w-[12px] -translate-y-1/2" style={{ background: NAV_RED }} />}
-      <span className="grid h-7 w-7 shrink-0 place-items-center text-[19px] leading-none" style={{ color: on ? NAV_RED : p.text }}>{icon}</span>
+      <span className={`grid shrink-0 place-items-center leading-none ${dense ? 'h-6 w-6 text-[16px] [&_svg]:!h-[18px] [&_svg]:!w-[18px]' : 'h-7 w-7 text-[19px]'}`} style={{ color: on ? NAV_RED : p.text }}>{icon}</span>
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline gap-2">
           <span className="min-w-[18px] shrink-0 text-[11px] font-semibold tabular-nums" style={{ color: p.no }}>{no}</span>
-          <b className="block truncate text-[15px] font-semibold leading-tight">{title}</b>
+          <b className={`block truncate font-semibold leading-tight ${dense ? 'text-[13.5px]' : 'text-[15px]'}`}>{title}</b>
         </span>
-        {sub && <small className="mt-0.5 block truncate pl-[26px] text-[12.5px]" style={{ color: p.sub }}>{sub}</small>}
+        {sub && <small className={`block truncate pl-[26px] ${dense ? 'text-[11.5px] leading-tight' : 'mt-0.5 text-[12.5px]'}`} style={{ color: p.sub }}>{sub}</small>}
       </span>
       <span className="flex shrink-0 items-center gap-1.5" style={{ color: p.sub }}>{right}</span>
     </button>

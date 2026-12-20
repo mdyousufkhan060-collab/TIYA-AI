@@ -2138,7 +2138,7 @@ const AdminFrame: React.FC<{
     return out;
   })();
   const grouped = (
-    <AdminNav groups={navGroups} active={current === 'home' ? 'dashboard' : current} light={light} onGo={pick} label="" storeKey={`shop:${store.id}`} />
+    <AdminNav groups={navGroups} active={current === 'home' ? 'dashboard' : current} light={light} onGo={pick} label="" storeKey={`shop:${store.id}`} dense />
   );
   const side = (
     <>
