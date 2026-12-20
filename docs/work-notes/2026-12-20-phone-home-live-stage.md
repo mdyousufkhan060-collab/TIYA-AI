@@ -21,3 +21,8 @@ public/avatars/rose/{idle,listen,talk}.mp4 made here (6 s loops, 720x1280, mouth
 - Owner made a real-looking back-view video in Google Flow (woman at desk, face not shown). public/avatars/rose/idle.mp4 is now that video as a seamless 8 s loop (trim 1–9 s, last 1 s crossfades into the first second, 720x1280, 30 fps, crf 24, no audio).
 - listen.mp4 / talk.mp4 unchanged (front ROSE). Owner: no lines/threads, no agent chip row on the home stage.
 - Undo: git checkout the previous idle.mp4 (commit 578db5c).
+
+## 10:13 update — smooth change, talk not cut
+- LiveAvatar.tsx: idle/listen/talk videos are all loaded and playing on top of each other; a change only fades opacity (450 ms). No remount, no black gap, play() once. Hold: leaving TALK waits 0.9 s, going to IDLE waits 0.5 s (no flicker between her sentences).
+- PhoneHome.tsx: tapping the screen while talking no longer stops the talk (voice_trace showed sessions ending after one reply ~7 s; a touch on the full-screen video was the END). Only END/mic stop it now.
+- Undo: git revert this commit.

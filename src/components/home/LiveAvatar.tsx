@@ -40,20 +40,29 @@ export const LiveAvatar: React.FC<{
   reduceMotion?: boolean;
   bg: string;
 }> = ({ agent, mode, level, reduceMotion, bg }) => {
-  const file = mode === 'talk' ? 'talk' : mode === 'listen' || mode === 'think' ? 'listen' : 'idle';
-  const src = `/avatars/${agent.id}/${file}.mp4`;
-  const fallbackIdle = `/avatars/${agent.id}/idle.mp4`;
-  const pick = !missing.has(src) ? src : !missing.has(fallbackIdle) ? fallbackIdle : null;
+  // 🔒 Dec 20 2026 10:13 (owner: "মাঝখানে একটা ভিডিও … দেখা যায় যে কনভার্ট হচ্ছে"): all three loops stay loaded and playing
+  // on top of each other; a change only fades one in and the other out (no reload, no black gap, play() called once).
+  // A short hold stops quick talk↔listen flicker between her sentences.
+  const want = mode === 'talk' ? 'talk' : mode === 'listen' || mode === 'think' ? 'listen' : 'idle';
+  const [file, setFile] = useState(want);
+  useEffect(() => {
+    if (want === file) return;
+    const t = window.setTimeout(() => setFile(want), file === 'talk' ? 900 : want === 'idle' ? 500 : 0);
+    return () => window.clearTimeout(t);
+  }, [want, file]);
   const [, force] = useState(0);
-  const vref = useRef<HTMLVideoElement | null>(null);
+  const srcOf = (f: string) => `/avatars/${agent.id}/${f}.mp4`;
+  const files = ['idle', 'listen', 'talk'].filter((f) => !missing.has(srcOf(f)));
+  const show = files.includes(file) ? file : files.includes('idle') ? 'idle' : null;
+  const refs = useRef<Record<string, HTMLVideoElement | null>>({});
 
   useEffect(() => {
-    const v = vref.current;
-    if (v && pick) {
-      v.muted = true;
-      void v.play().catch(() => undefined);
+    for (const f of files) {
+      const v = refs.current[f];
+      if (v && v.paused) { v.muted = true; void v.play().catch(() => undefined); }
     }
-  }, [pick]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [agent.id, files.length]);
 
   const lvl = Math.min(1, Math.max(0, level || 0));
   const talking = mode === 'talk';
@@ -61,20 +70,23 @@ export const LiveAvatar: React.FC<{
 
   return (
     <div className="absolute inset-0 overflow-hidden" style={{ background: bg }}>
-      {pick ? (
-        <video
-          key={pick}
-          ref={vref}
-          src={pick}
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="auto"
-          onError={() => { missing.add(pick); force((n) => n + 1); }}
-          className="absolute inset-0 h-full w-full object-cover"
-          style={{ objectPosition: 'center 35%' }}
-        />
+      {show ? (
+        files.map((f) => (
+          <video
+            key={`${agent.id}-${f}`}
+            ref={(el) => { refs.current[f] = el; }}
+            src={srcOf(f)}
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="auto"
+            disablePictureInPicture
+            onError={() => { missing.add(srcOf(f)); force((n) => n + 1); }}
+            className="absolute inset-0 h-full w-full object-cover"
+            style={{ objectPosition: 'center 35%', opacity: f === show ? 1 : 0, transition: 'opacity 450ms ease' }}
+          />
+        ))
       ) : (
         <img
           src={agent.photo}

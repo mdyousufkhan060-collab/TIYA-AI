@@ -244,8 +244,9 @@ export const PhoneHome: React.FC<Props> = (p) => {
   return (
     <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden" style={{ background: '#000', color: C.ink }} data-testid="phone-home">
       <LiveAvatar agent={stage} mode={avMode} level={lvl} reduceMotion={p.settings.reduceMotion} bg="#000" />
-      {/* tap anywhere on ROSE = talk / stop */}
-      <button type="button" onClick={p.onToggleVoice} data-testid="voice-status-text" aria-label={voiceOn ? 'Stop talking' : `Talk with ${stage.name}`} className="absolute inset-0 z-[1]" />
+      {/* tap anywhere on ROSE = talk. 🔒 Dec 20 2026 10:13 (owner: "একটু বলি বন্ধ"): a touch on the screen no longer ENDS the talk
+          (a hand on the phone was cutting her off) — only END / the mic stops it */}
+      <button type="button" onClick={voiceOn ? undefined : p.onToggleVoice} data-testid="voice-status-text" aria-label={voiceOn ? 'Talking' : `Talk with ${stage.name}`} className="absolute inset-0 z-[1]" />
 
       {/* header: ☰ · logo · ROSE · mic · camera · bell · ☀/🌙 */}
       <header className="relative z-10 flex shrink-0 items-center gap-2 px-3 pt-[env(safe-area-inset-top)] [min-height:calc(3.25rem+env(safe-area-inset-top))]" style={{ background: glass, borderBottom: `1px solid ${C.line}`, backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' }}>
