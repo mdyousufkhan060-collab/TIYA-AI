@@ -240,7 +240,8 @@ export const PhoneHome: React.FC<Props> = (p) => {
 
   // 🔒 Dec 20 2026 09:29 (owner: "নিচে বাটন গুলো থাকবে উপরে বাটনগুলো থাকবে পুরো স্ক্রিন নিয়ে"): ROSE fills the whole screen,
   // buttons sit on top of her at the top and at the bottom.
-  const glass = light ? 'rgba(255,255,255,.82)' : 'rgba(0,0,0,.66)';
+  // 10:54: no blur behind the glass any more (blur over a playing video kept the phone busy); a little more solid instead
+  const glass = light ? 'rgba(255,255,255,.9)' : 'rgba(0,0,0,.74)';
   return (
     <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden" style={{ background: '#000', color: C.ink }} data-testid="phone-home">
       <LiveAvatar agent={stage} mode={avMode} level={lvl} reduceMotion={p.settings.reduceMotion} bg="#000" />
@@ -249,7 +250,7 @@ export const PhoneHome: React.FC<Props> = (p) => {
       <button type="button" onClick={voiceOn ? undefined : p.onToggleVoice} data-testid="voice-status-text" aria-label={voiceOn ? 'Talking' : `Talk with ${stage.name}`} className="absolute inset-0 z-[1]" />
 
       {/* header: ☰ · logo · ROSE · mic · camera · bell · ☀/🌙 */}
-      <header className="relative z-10 flex shrink-0 items-center gap-2 px-3 pt-[env(safe-area-inset-top)] [min-height:calc(3.25rem+env(safe-area-inset-top))]" style={{ background: glass, borderBottom: `1px solid ${C.line}`, backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' }}>
+      <header className="relative z-10 flex shrink-0 items-center gap-2 px-3 pt-[env(safe-area-inset-top)] [min-height:calc(3.25rem+env(safe-area-inset-top))]" style={{ background: glass, borderBottom: `1px solid ${C.line}` }}>
         <button type="button" onClick={p.onOpenMore} aria-label="Menu" className={iconBtn}><Menu className="h-5 w-5" /></button>
         {mark(22)}
         <b className="flex-1 text-[14px] font-bold tracking-[0.32em]">{(p.settings.assistantName.trim() || 'ROSE').toUpperCase()}</b>
@@ -283,7 +284,7 @@ export const PhoneHome: React.FC<Props> = (p) => {
 
       {/* greeting + status, on top of the picture */}
       <div className="pointer-events-none relative z-10 flex items-start gap-2 px-3 pt-3">
-        <div className="pointer-events-auto min-w-0 flex-1 px-3 py-2" style={{ background: glass, backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' }}>
+        <div className="pointer-events-auto min-w-0 flex-1 px-3 py-2" style={{ background: glass }}>
           <p className="text-[9.5px] font-semibold tracking-[0.22em]" style={{ color: C.mu }}>{g.date}</p>
           <p className="truncate text-[19px] leading-tight" style={{ color: C.mu, fontWeight: 300 }}>
             {g.word}{g.name ? ', ' : ''}<b style={{ color: C.ink, fontWeight: 800 }}>{g.name}</b>
@@ -311,7 +312,7 @@ export const PhoneHome: React.FC<Props> = (p) => {
       {/* bottom: live words · yes/no · picks · write box · tabs */}
       <div className="relative z-10 space-y-2 px-3 pb-2">
         {live && (
-          <div className="line-clamp-3 px-3 py-2 text-[13.5px] leading-snug" style={{ background: glass, color: C.ink, border: `2px solid ${stage.color}`, backdropFilter: 'blur(8px)' }}>{live}</div>
+          <div className="line-clamp-3 px-3 py-2 text-[13.5px] leading-snug" style={{ background: glass, color: C.ink, border: `2px solid ${stage.color}` }}>{live}</div>
         )}
         <div className="pointer-events-none flex h-5 items-end justify-center gap-[3px]" aria-hidden="true">
           {bars.map((v, i) => (
@@ -344,7 +345,7 @@ export const PhoneHome: React.FC<Props> = (p) => {
           </button>
         ) : null}
         {/* 🔒 Dec 20 2026 10:40 (owner: "নিচে যে বাড়তি লেখাগুলো … সরিয়ে দাও"): the PICKED FOR YOU chips are gone from the home */}
-        <div className="flex h-12 w-full items-center gap-1.5 pr-1.5 pl-3.5" style={{ background: glass, border: `1px solid ${C.line}`, backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' }}>
+        <div className="flex h-12 w-full items-center gap-1.5 pr-1.5 pl-3.5" style={{ background: glass, border: `1px solid ${C.line}` }}>
           <button type="button" onClick={p.onOpenChat} className="h-full min-w-0 flex-1 truncate text-left text-[13px]" style={{ color: C.mu }}>
             {g.bn ? 'রোজকে লিখুন…' : `Write to ${stage.id === 'rose' ? 'ROSE' : stage.name}…`}
           </button>
@@ -371,7 +372,7 @@ export const PhoneHome: React.FC<Props> = (p) => {
       </div>
 
       {/* bottom tabs */}
-      <nav className="relative z-10 flex shrink-0 pb-[env(safe-area-inset-bottom)]" style={{ background: glass, borderTop: `1px solid ${C.line}`, backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' }}>
+      <nav className="relative z-10 flex shrink-0 pb-[env(safe-area-inset-bottom)]" style={{ background: glass, borderTop: `1px solid ${C.line}` }}>
         {([
           [<Home key="h" className="h-4 w-4" />, 'HOME', () => {}, true],
           [<MessageSquare key="c" className="h-4 w-4" />, 'CHATS', p.onOpenChat, false],

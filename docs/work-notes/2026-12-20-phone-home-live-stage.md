@@ -41,3 +41,9 @@ public/avatars/rose/{idle,listen,talk}.mp4 made here (6 s loops, 720x1280, mouth
 
 ## 10:45 update — WAIT state
 - LiveAvatar.tsx: new 4th loop public/avatars/<id>/wait.mp4 (ROSE looks at him, waiting, hands still). Shown after her reply and whenever the voice is on but nobody is talking. listen.mp4 (hand on headphone) only while his mic level > 0.08 and 1.2 s after. Until wait.mp4 exists, listen.mp4 is used (no change).
+
+## 10:55 update — voice heard late / not heard the 2nd time
+- voice_diag after 10:39 showed garbled hearing ("रोज की करो तुम्ही") and late second turns since the four videos + blur layers came in.
+- LiveAvatar.tsx: only the video on screen plays; hidden ones are paused (keep their frame, change still instant).
+- PhoneHome.tsx: backdrop blur removed from all glass layers (blur over a playing video is heavy on the phone); glass a little more solid (.9 / .74).
+- Mic gate / echo guard (clientApi.ts) not touched.

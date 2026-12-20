@@ -84,13 +84,19 @@ export const LiveAvatar: React.FC<{
   const show = files.includes(pickFile) ? pickFile : files.includes('idle') ? 'idle' : null;
   const refs = useRef<Record<string, HTMLVideoElement | null>>({});
 
+  // 🔒 Dec 20 2026 10:54 (owner: "দ্বিতীয়বার … চিল্লিয়ে কথা না বললে শোনে না, অনেক দেরি করে"): only the video on screen
+  // plays; the hidden ones are paused (they keep their picture, so a change is still instant). Four videos playing at
+  // once on the phone took the processor away from the microphone and her voice (garbled / late hearing).
   useEffect(() => {
     for (const f of files) {
       const v = refs.current[f];
-      if (v && v.paused) { v.muted = true; void v.play().catch(() => undefined); }
+      if (!v) continue;
+      v.muted = true;
+      if (f === show) { if (v.paused) void v.play().catch(() => undefined); }
+      else if (!v.paused) v.pause();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [agent.id, files.length]);
+  }, [agent.id, files.length, show]);
 
   const lvl = Math.min(1, Math.max(0, level || 0));
   const talking = mode === 'talk';
@@ -108,7 +114,7 @@ export const LiveAvatar: React.FC<{
             key={`${agent.id}-${f}`}
             ref={(el) => { refs.current[f] = el; }}
             src={srcOf(f)}
-            autoPlay
+            autoPlay={f === show}
             loop
             muted
             playsInline
