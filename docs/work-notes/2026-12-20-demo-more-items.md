@@ -2,7 +2,7 @@
 
 Owner: FashionHub should also have three piece, saree, women's items…; every demo should show the full range of its kind.
 
-- New `public/demos/moreitems.js` (loaded right after stores.js on mall/, shops/, demos/index, demos/store, demos/view).
+- 14:00 update: the additions now sit at the END of public/demos/stores.js (moreitems.js removed), so every place that loads stores.js shows them: /mall, shop pages, the site home phone rail, ROSE admin design picker.
   stores.js (LOCKED) is untouched; the new file appends categories + products.
 - FashionHub +7 categories / +22 products: Three Piece, Saree, Kurti & Tops, Borka & Abaya, Panjabi, Kids Wear, Shoes.
 - Sotadari: Fish & Meat, Eggs & Dairy · ShopShotoi: Fashion, Kitchen, Baby Care · HomeNest: Beds, Lighting ·
@@ -13,4 +13,4 @@ Owner: FashionHub should also have three piece, saree, women's items…; every d
 
 Next round (not done yet): GadgetZone, NoorIslamic, BoiGhor, CakeHouse, DapperClub, FoodBazaar, GlowBeauty, ByteBuild,
 Tour, PrintPack.
-Undo: remove the moreitems.js script tags.
+Undo: delete the block after the "Dec 20 2026 13:39" comment at the end of stores.js.
