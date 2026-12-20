@@ -32,7 +32,8 @@ export default async function handler(req, res) {
     short_name: name,
     description: `${shopName} — website admin (MY ROSE BD)`,
     start_url: shop ? `/app?open=store&store=${shop.id}&from=adminapp` : '/app?open=store',
-    scope: '/',
+    // 🔒 Dec 20 2026 (owner: typing myrosebd.com opened the app): the installed app owns only /app — the website stays the website
+    scope: '/app',
     display: 'standalone',
     orientation: 'portrait',
     background_color: '#ffffff',

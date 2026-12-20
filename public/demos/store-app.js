@@ -696,6 +696,12 @@ function start(S, P, liveId) {
   mb.onclick = function () { var d = !document.body.classList.contains('dark'); document.body.classList.toggle('dark', d); try { localStorage.setItem('rose_dark', d ? '1' : '0'); } catch (e) {} paintMode(); };
   paintMode();
   var GSVG = '<svg viewBox="0 0 48 48" width="20" height="20"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+  // 🔒 Dec 20 2026 (owner): shop customers can sign in with Facebook too — the button shows only when Facebook sign-in is ON
+  // (Supabase public settings); same look as the Google button, Facebook's own page opens, the person picks their account
+  var FBON = false;
+  try { fetch(SB_URL + '/auth/v1/settings', { headers: { apikey: SB_KEY } }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.external && j.external.facebook) { FBON = true; if (/#\/account/.test(location.hash)) route(); } }).catch(function () {}); } catch (e) { /* no Facebook */ }
+  var FBIMG = '<img src="/brand/social/facebook.png" alt="" width="20" height="20">';
+  function fbBtn(cls) { return FBON ? '<button class="' + cls + '" onclick="openAuth(\'facebook\')">' + FBIMG + ' Continue with Facebook</button>' : ''; }
   // signed in: no photo up here (it shows in Account); signed out: the Google button to log in
   function paintAcc() { var g = document.getElementById('gAcc'); g.hidden = true; g.innerHTML = ''; } // Dec 2 2026 (owner): sign-in lives in ACCOUNT, not in the top bar
   document.getElementById('gAcc').onclick = function () { if (cust.email) location.hash = '#/account'; else openAuth('google'); };
@@ -1109,7 +1115,7 @@ function start(S, P, liveId) {
     var needRx = st.cart.some(function (c) { return P[c.id].rx; });
     var accBody = cust.email
       ? '<div class="acct"><div class="ravatar">' + esc((cust.name || cust.email).charAt(0).toUpperCase()) + '</div><div style="flex:1"><small>' + t('signedIn') + '</small><b style="display:block">' + esc(cust.email) + '</b></div><button class="btn alt" style="width:auto" onclick="logoutCust()">' + t('logout') + '</button></div>' + (cust.address ? '<button class="btn alt" style="margin-top:8px" onclick="fillSaved()">📍 ' + t('useSaved') + '</button>' : '')
-      : '<div class="authb"><button class="btn gbtn" onclick="openAuth(\'google\')"><svg viewBox="0 0 48 48" width="20" height="20"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>' + t('google') + '</button><button class="btn alt" onclick="openAuth(\'login\')">✉️ ' + t('emailLogin') + '</button></div><p class="small" style="margin:8px 0 0">✓ ' + t('guest') + '</p>';
+      : '<div class="authb"><button class="btn gbtn" onclick="openAuth(\'google\')"><svg viewBox="0 0 48 48" width="20" height="20"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>' + t('google') + '</button>' + fbBtn('btn gbtn') + '<button class="btn alt" onclick="openAuth(\'login\')">✉️ ' + t('emailLogin') + '</button></div><p class="small" style="margin:8px 0 0">✓ ' + t('guest') + '</p>';
     var divOpts = '<option value="">' + t('choose') + ' ' + t('division') + '</option>' + BD.map(function (d, i) { return '<option value="' + i + '">' + esc(d[0]) + ' · ' + d[1] + '</option>'; }).join('');
     var pays = PAYLIST.map(function (m, i) { return '<label class="paycard"><input type="radio" name="pay" value="' + m[0] + '"' + (i ? '' : ' checked') + '><span class="pl">' + (m[0] === 'card' ? window.ROSE_LOGO('visa', 20, 1) + window.ROSE_LOGO('mastercard', 20, 1) : window.ROSE_LOGO(m[0], 30, 1)) + '</span><span><b>' + esc(m[0] === 'cod' ? (LANG === 'bn' ? 'ক্যাশ অন ডেলিভারি' : 'Cash on Delivery') : m[0] === 'card' ? (LANG === 'bn' ? 'কার্ড' : 'Card') : m[2]) + '</b>' + (m[0] === 'cod' ? '<small>' + (LANG === 'bn' ? 'হাতে পেয়ে টাকা' : 'Pay on delivery') + '</small>' : m[0] === 'card' ? '<small>VISA · Mastercard</small>' : '') + '</span></label>'; }).join('');
     var nums = S.live ? S.payNumbers || {} : { bkash: '01XXXXXXXXX', nagad: '01XXXXXXXXX', rocket: '01XXXXXXXXX' };
@@ -1602,7 +1608,7 @@ function start(S, P, liveId) {
     var f = function (id, l, ty, v, ph) { return '<label class="sf"><span>' + l + '</span><input id="' + id + '" type="' + ty + '" value="' + esc(v || '') + '" placeholder="' + (ph || '') + '"' + (ty === 'tel' ? ' inputmode="numeric" maxlength="11"' : '') + '></label>'; };
     return '<div class="accw signin"><div class="ahd"><a href="#/account">‹</a><b>Sign in / Register</b></div>' +
       (bo ? '<div class="sofr">🎁 ' + (LANG === 'bn' ? 'নতুন কাস্টমার: এখন সর্বোচ্চ ' : 'New shoppers: now up to ') + '<em>' + bo + '% OFF</em></div>' : '') +
-      '<button class="gb2" onclick="openAuth(\'google\')">' + GSVG + ' Continue with Google</button>' +
+      '<button class="gb2" onclick="openAuth(\'google\')">' + GSVG + ' Continue with Google</button>' + fbBtn('gb2') +
       '<div class="or2">' + (LANG === 'bn' ? 'অথবা নিজের তথ্য দিয়ে' : 'or with your details') + '</div>' +
       '<div class="stabs"><a href="#/account/signin" class="' + (tab === 'new' ? 'on' : '') + '">Create account</a><a href="#/account/signin?login" class="' + (tab === 'login' ? 'on' : '') + '">Log in</a></div>' +
       (tab === 'new'
@@ -1657,6 +1663,7 @@ function start(S, P, liveId) {
       ['delivery', 'return', 'privacy', 'terms', 'about'].map(function (k) { return '<a class="srow" href="#/page/' + k + '"><span>' + esc(PAGES[k][0]) + '</span><small>›</small></a>'; }).join('') + '</div></div>';
   }
   window.openAuth = function (mode) {
+    if (mode === 'facebook') { location.href = SB_URL + '/auth/v1/authorize?provider=facebook&scopes=email&redirect_to=' + encodeURIComponent(authBack()); return; }
     if (mode !== 'google') { closeAuth(); location.hash = mode === 'login' ? '#/account/signin?login' : '#/account/signin'; return; }
     var m = document.getElementById('authM');
     if (S.live) {
