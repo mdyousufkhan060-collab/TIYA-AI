@@ -18,3 +18,8 @@ Undo: revert the commit.
 ## 16:17 (owner): no limit
 - admin_customers(): `limit 120` removed (migration 20261220_admin_customers_no_limit.sql). Still admin-only (is_admin check),
   anon cannot run it. Every Gmail is listed.
+
+## 16:30 (owner): no shop admin from this list
+- The green button is now VIEW SHOP ↗: opens the shop's public website (shopHost) in a new tab, only to see how it is arranged.
+- Entering a customer's shop admin stays ONLY through the main admin's Support ID bar (the owner's code). Nothing in the
+  customer list calls onOpenStore any more.

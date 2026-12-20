@@ -319,6 +319,7 @@ const CustomerCard: React.FC<{
   flip: (c: Cust, part: 'login' | 'credits' | 'website' | 'yearly', on: boolean) => Promise<void>; flipKey: (c: Cust, col: 'ai_gemini' | 'ai_groq', on: boolean) => Promise<void>; giveYear: (c: Cust) => Promise<void>; reload: () => void; flipBiz: (c: Cust, on: boolean) => Promise<void>;
   onOpenStore: (id: string) => void; onOpenRose: (email: string) => void; onOpenWebsitePlans: () => void; onDeleted: (msg: string) => void;
 }> = ({ c, plans, isAdmin, open, onToggle, hi, wide, busy, flip, flipKey, flipBiz, giveYear, reload, onOpenStore, onOpenRose, onOpenWebsitePlans, onDeleted }) => {
+  void onOpenStore; // Dec 20 2026 (owner): shop admin opens only through the Support ID bar, not from this list
   const [menu, setMenu] = useState(false);
   const [delBusy, setDelBusy] = useState(false);
   const logo = c.business?.logo || c.stores[0]?.logo || c.avatar || '';
@@ -413,7 +414,9 @@ const CustomerCard: React.FC<{
             <span className="min-w-0 flex-1 truncate text-[11px] font-bold text-emerald-800">
               ✓ {[rosePrem ? 'ROSE PREMIUM' : yTrial ? 'ROSE TRIAL' : '', c.website ? (webTrial ? 'WEBSITE TRIAL' : 'WEBSITE PLAN') : '', shop ? `SHOP: ${shop.name}${c.stores.length > 1 ? ` +${c.stores.length - 1}` : ''}` : ''].filter(Boolean).join(' · ')}
             </span>
-            {shop && <button type="button" onClick={() => onOpenStore(shop.id)} data-testid={`cust-shop-admin-${c.email}`} className="shrink-0 bg-[#16A34A] px-2.5 py-1.5 text-[11px] font-extrabold text-white">OPEN SHOP PANEL ›</button>}
+            {/* 🔒 Dec 20 2026 16:30 (owner): from this list the main admin only SEES the shop as visitors see it (a new tab).
+                Entering a shop's admin stays ONLY through the shop owner's Support ID bar. */}
+            {shop && <a href={`https://${shopHost(shop)}`} target="_blank" rel="noopener noreferrer" data-testid={`cust-shop-view-${c.email}`} className="shrink-0 bg-[#16A34A] px-2.5 py-1.5 text-[11px] font-extrabold text-white">VIEW SHOP ↗</a>}
           </div>
         )}
       </div>
