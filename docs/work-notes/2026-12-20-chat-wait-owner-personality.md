@@ -19,3 +19,16 @@
 - Settings › ROSE & You › Voice model: the choice is saved but never used — the voice engine always uses
   gemini-3.8-live (owner's LOCKED rule, Dec 3 2026: one fast model for everyone). Play Store users complain the
   model "does not change". Decision asked: show it as "Auto" (no picker) or let the pick really work.
+
+## 3. Personality picked but ROSE talks the same (Play Store users, owner 13:08)
+- Chat reads the setting on every message (prompts.ts) — fine. The LIVE voice talk builds its instructions once when it
+  opens, so a mode picked while the talk was open was ignored until the next talk.
+- New `src/hooks/useStyleRestart.ts`: when personality / emotion level / length / language / dialect changes during an
+  open live talk, the talk closes and opens again by itself (~0.8 s). Wired in App.tsx (one call). Custom text is not
+  in the key (typing would restart every letter).
+- Test: open voice, go to Settings › ROSE & You › Personality, pick FUNNY, come back: the talk reconnects and answers funny.
+- Undo: remove the useStyleRestart call in App.tsx.
+
+## 4. Voice model row removed for everyone (owner 13:08: "মডেলগুলো যেন মানুষে না দেখতে পারে")
+- RoseAndYouList.tsx: the 'Voice model' row is gone. The engine always used gemini-3.8-live (LOCKED Dec 3), the
+  picker changed nothing. LiveModelPage stays in code, unreachable from the menu.

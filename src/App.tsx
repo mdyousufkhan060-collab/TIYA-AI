@@ -97,6 +97,7 @@ import { MotivationScreen } from './components/admin/MotivationScreen';
 import { SettingsHub } from './components/settings/SettingsHub';
 import { ConnectionsPage } from './components/settings/ConnectionsPage';
 import { VoiceLanguagePage } from './components/settings/VoiceLanguagePage';
+import { useStyleRestart } from './hooks/useStyleRestart';
 import { ChatsMemoryPage } from './components/settings/ChatsMemoryPage';
 import { PremiumPage, isProfilePremium } from './components/settings/PremiumPage';
 import { premiumUse, PREMIUM_CHANGED } from './lib/premiumSwitch';
@@ -838,6 +839,13 @@ export default function App() {
   // Dec 3 2026: autoUpdate.ts never reloads while the mic / voice is on
   useEffect(() => { (window as any).__roseVoiceOn = voiceState !== 'idle' && voiceState !== 'error'; }, [voiceState]);
   const liveVoiceStateRef = useRef(liveVoiceState);
+  // 🔒 Dec 20 2026 (owner): a new personality / emotion / length / language picked during an open live talk is used at once
+  useStyleRestart(
+    [settings.personality, settings.affection, settings.responseStyle, settings.language, settings.bengaliDialect].join('|'),
+    (fastVoice || !premiumVoiceMode) && liveVoiceState !== 'idle' && liveVoiceState !== 'error',
+    liveStopVoice,
+    () => { if (liveVoiceStateRef.current === 'idle') liveToggleVoice(); },
+  );
   liveVoiceStateRef.current = liveVoiceState;
   const premiumVoiceModeRef = useRef(premiumVoiceMode);
   premiumVoiceModeRef.current = premiumVoiceMode;

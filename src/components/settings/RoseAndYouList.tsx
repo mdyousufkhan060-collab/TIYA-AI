@@ -5,7 +5,7 @@
  * Square, white with white in ☀ and black with black in 🌙. Own file; VoiceLanguagePage renders it as its main list.
  */
 import React from 'react';
-import { AudioLines, ChevronLeft, ChevronRight, Cpu, Ear, Gauge, IdCard, Languages, Loader2, Lock, MessageSquareText, Mic, Play, Sparkles, User, Volume2 } from 'lucide-react';
+import { AudioLines, ChevronLeft, ChevronRight, Ear, Gauge, IdCard, Languages, Loader2, Lock, MessageSquareText, Mic, Play, Sparkles, User, Volume2 } from 'lucide-react';
 import { usePanelLight } from '../../hooks/usePanelLight';
 
 type Row = { id: string; icon: React.ReactNode; title: string; value: string; kind: 'open' | 'lock' | 'test' | 'speed' | 'volume' };
@@ -36,7 +36,8 @@ export const RoseAndYouList: React.FC<{
     ]],
     ['C', 'VOICE', 'how she sounds and hears you', [
       { id: 'voice', icon: <AudioLines className={ic} />, title: 'Voice', value: p.voice, kind: 'test' },
-      { id: 'voice_model', icon: <Cpu className={ic} />, title: 'Voice model', value: p.model, kind: 'open' },
+      // 🔒 Dec 20 2026 13:08 (owner): 'Voice model' row removed for everyone — ROSE always uses one fast voice model
+      // (useTiyaLiveVoice.ts, LOCKED Dec 3), so a picker that changed nothing only confused users
       { id: 'speech_speed', icon: <Gauge className={ic} />, title: 'Speech speed', value: `${p.speed.toFixed(2)}×`, kind: 'speed' },
       { id: 'volume', icon: <Volume2 className={ic} />, title: 'Volume', value: `${Math.round(p.volume * 100)}%`, kind: 'volume' },
       { id: 'mic_listening', icon: <Ear className={ic} />, title: 'Mic & listening', value: `Sensitivity ${p.sens.toFixed(2)}×`, kind: 'open' },
