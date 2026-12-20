@@ -1450,3 +1450,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-20 · Business inbox = business only: inbox_add_many also skips bank/bKash/Nagad money SMS and names in inbox_ignore (own other Pages, personal contacts); phone + webhook copies of one Messenger message merged (trigger inbox_merge_twin). Private rows removed with owner's YES. · supabase/migrations/20261220_inbox_business_only.sql
 - 2026-12-20 10:15 · Phone home: videos crossfade (all 3 loaded), a screen touch never ends the talk · LiveAvatar.tsx, PhoneHome.tsx
 - 2026-12-20 10:31 · ROSE home videos: matching set idle (back) / listen / talk · public/avatars/rose/*.mp4
+- 2026-12-20 11:05 · Voice: new talk always un-mutes the mic; chat: Gmail photo beside his messages, reply-style pill removed · useTiyaLiveVoice.ts, ChatScreen.tsx, PhoneHome.tsx

@@ -3611,6 +3611,7 @@ export default function App() {
 
             {activeTab === 'chat' && (
               <ChatScreen
+                myPhoto={userAvatarUrl}
                 settings={settings}
                 messages={messages}
                 isSending={isSendingChat}

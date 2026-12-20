@@ -308,7 +308,7 @@ export const PhoneHome: React.FC<Props> = (p) => {
         <div className="pointer-events-none flex h-5 items-center gap-2" aria-hidden="true">
           <span className="flex items-center gap-1.5 bg-black/55 px-2 py-[3px] text-[9.5px] font-bold tracking-[0.16em] text-white">
             <span className="h-[7px] w-[7px]" style={{ background: !hasKey ? '#D97706' : voiceOn ? stage.color : '#16A34A' }} />
-            {!hasKey ? 'ADD KEY' : voiceOn ? `${stage.id === 'rose' ? '' : stage.name + ' · '}${label}` : `TAP OR SAY “${stage.id === 'rose' ? 'রোজ' : stage.name}”`}
+            {!hasKey ? 'ADD KEY' : voiceOn && micMuted ? 'MIC OFF · TAP 🎤 TO TALK' : voiceOn ? `${stage.id === 'rose' ? '' : stage.name + ' · '}${label}` : `TAP OR SAY “${stage.id === 'rose' ? 'রোজ' : stage.name}”`}
           </span>
           {voiceOn && (
             <span className="flex h-5 items-center gap-[3px]">

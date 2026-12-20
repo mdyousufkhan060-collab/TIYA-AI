@@ -1,5 +1,5 @@
 import { voiceNow } from '../lib/agentTalk';
-import { isVoiceMuted } from '../lib/voiceMute';
+import { isVoiceMuted, setVoiceMuted } from '../lib/voiceMute';
 import { vtrace } from '../lib/voiceTrace';
 import { CaptionPacer } from '../lib/captionPacer';
 import { ECHO_ALL, noteEcho } from '../lib/echoAll';
@@ -295,6 +295,9 @@ export function useTiyaLiveVoice({
 
   const startVoice = useCallback(async () => {
     if (roseLocked()) return; // 🔒 Dec 14 2026: Business free month over (lib/businessLock.ts)
+    // 🔒 Dec 20 2026 11:01 (owner: "দ্বিতীয়বার শোনে না"): a mic muted in an earlier talk (🎤 tap) stayed muted for every
+    // next talk — the phone sent only silence (voice_diag: rms 0). A new talk always starts with the mic ON.
+    setVoiceMuted(false);
     // 🔒 Dec 10 2026 16:50 (owner: "কোন ভয়েস নাই"): "words only" had been switched on (a misheard "…ভয়েস…বন্ধ"), and the
     // PC chat shows no sign of it — turning the voice talk on always brings her voice back
     if (getReplyMode() === 'text') setReplyMode('both');

@@ -1,7 +1,6 @@
 import { BoldText } from './chat/BoldText';
 import { useReplyMode } from '../lib/replyMode';
 import { SpokenOnly } from './ui/SpokenOnly';
-import { ReplyStylePill } from './ui/ReplyStylePill';
 import { AGENTS } from '../lib/agents';
 import { IRIS_INFO } from '../lib/agentBrains/iris';
 import React, { useEffect, useRef, useState } from 'react';
@@ -43,6 +42,8 @@ interface ChatScreenProps {
   dictLang?: string;
   /** Dec 20 2026: open a page from ＋ (Scan, Writer, Phone) */
   onGo?: (page: SettingsPageId, sub?: string | null) => void;
+  /** 🔒 Dec 20 2026 11:01 (owner): the signed-in person's Gmail photo beside his own messages */
+  myPhoto?: string | null;
 }
 
 export const ChatScreen: React.FC<ChatScreenProps> = ({
@@ -66,6 +67,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   pcMode = false,
   dictLang = 'bn-BD',
   onGo,
+  myPhoto,
 }) => {
   const [input, setInput] = useState('');
   // PC: the mic inside the box writes what he says into the box (pcDictation.ts)
@@ -265,8 +267,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         )}
         <RoseMark size={22} color={C.ink} />
         <h1 className="shrink-0 text-[14px] font-bold tracking-[0.3em]">{assistantTitle.toUpperCase()}</h1>
-        {/* LOCKED (owner, Nov 30): REPLY STYLE signs right of the name (ReplyStylePill.tsx) */}
-        <ReplyStylePill compact />
+        {/* 🔒 Dec 20 2026 11:01 (owner crossed it out): the reply-style pill is no longer in the chat header */}
         <span className="flex-1" />
         <button type="button" onClick={onOpenChatHistory} aria-label="Chat history" className="flex h-8 w-8 items-center justify-center" style={{ border: `1px solid ${C.line}` }}>
           <History className="h-4 w-4" />
@@ -303,8 +304,15 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                 <div key={msg.id} className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-stretch'}`}>
                   {msg.role === 'user' ? (
                     <>
-                      <div className="max-w-[82%] whitespace-pre-wrap break-words px-3 py-2 text-[14px] leading-relaxed" style={{ background: C.me }}>{body}</div>
-                      <span className="mt-1 text-[10px]" style={{ color: C.mu }}>{msg.source === 'voice' ? 'Voice' : 'Text'}</span>
+                      <div className="flex max-w-[88%] items-start gap-2">
+                        <div className="min-w-0 whitespace-pre-wrap break-words px-3 py-2 text-[14px] leading-relaxed" style={{ background: C.me }}>{body}</div>
+                        {myPhoto ? (
+                          <img src={myPhoto} alt="" referrerPolicy="no-referrer" className="mt-0.5 h-6 w-6 shrink-0 object-cover" style={{ border: `1px solid ${C.line}` }} />
+                        ) : (
+                          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center text-[11px] font-bold" style={{ border: `1px solid ${C.line}` }}>{(settings.yourName.trim() || 'Y').slice(0, 1).toUpperCase()}</span>
+                        )}
+                      </div>
+                      <span className="mt-1 mr-8 text-[10px]" style={{ color: C.mu }}>{msg.source === 'voice' ? 'Voice' : 'Text'}</span>
                     </>
                   ) : (
                     <div className="flex gap-2.5">
