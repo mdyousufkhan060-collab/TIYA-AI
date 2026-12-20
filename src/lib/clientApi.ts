@@ -1207,12 +1207,16 @@ export class LocalLiveSocket {
   }
 
   private sendTool(id: string | undefined, name: string, response: Record<string, unknown>) {
+    // 🔒 Dec 20 2026 11:55 (owner: "দ্বিতীয়বার উত্তর দিচ্ছে না" — chat stuck at "⚙️ ROSE · গাইড পড়ে দেখছে…"): on the new Live
+    // models a tool answer without a schedule can be taken in silently, so she never spoke after it. Every tool answer now
+    // asks her to speak about it when she is free (WHEN_IDLE), unless the tool chose its own schedule.
+    const res = 'scheduling' in response ? response : { ...response, scheduling: 'WHEN_IDLE' };
     this.session?.sendToolResponse({
       functionResponses: [
         {
           id,
           name,
-          response,
+          response: res,
         },
       ],
     });
