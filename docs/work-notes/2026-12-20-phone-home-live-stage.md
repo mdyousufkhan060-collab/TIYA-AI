@@ -29,3 +29,8 @@ public/avatars/rose/{idle,listen,talk}.mp4 made here (6 s loops, 720x1280, mouth
 
 ## 10:31 update — the matching set
 - Owner's three new Flow videos (same 3D ROSE, pink blazer, same room, laptop stays): idle = back view typing (10:25), listen = hand on headphone (10:28), talk = talking with gestures (10:31). Each made into a seamless 8 s loop (trim 1–9 s, crossfade the first second onto the end), 720x1280, 30 fps, crf 24, no audio.
+
+## 10:36 update — mouth stops with the voice, no dark box
+- LiveAvatar.tsx: the talk video shows only while window.__roseSpeakUntil (minus 0.3 s padding) is in the future, checked every 0.1 s; otherwise the listen video. Holds cut to 0.25 s (talk) / 0.4 s (idle).
+- First-frame pictures public/avatars/rose/{idle,listen,talk}.jpg: used as each video's poster and as the stage background, so the app never shows a dark box while the videos load.
+- Tested in the harness: voice off = back view; listening = listen; speaking with voice playing = talk; speaking after the voice ended = listen.

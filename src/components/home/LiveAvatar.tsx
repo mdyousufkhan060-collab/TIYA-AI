@@ -43,11 +43,25 @@ export const LiveAvatar: React.FC<{
   // 🔒 Dec 20 2026 10:13 (owner: "মাঝখানে একটা ভিডিও … দেখা যায় যে কনভার্ট হচ্ছে"): all three loops stay loaded and playing
   // on top of each other; a change only fades one in and the other out (no reload, no black gap, play() called once).
   // A short hold stops quick talk↔listen flicker between her sentences.
-  const want = mode === 'talk' ? 'talk' : mode === 'listen' || mode === 'think' ? 'listen' : 'idle';
+  // 🔒 Dec 20 2026 10:34 (owner: "কথা শেষ তারপর ওর মুখ লড়ে"): the talking video shows only while her voice is really
+  // playing (window.__roseSpeakUntil from the voice, minus its safety padding), so the mouth stops with the voice.
+  const [voiceOut, setVoiceOut] = useState(false);
+  useEffect(() => {
+    if (mode !== 'talk') { setVoiceOut(false); return; }
+    const tick = () => {
+      const until = (window as unknown as { __roseSpeakUntil?: number }).__roseSpeakUntil || 0;
+      setVoiceOut(Date.now() < until - 300);
+    };
+    tick();
+    const t = window.setInterval(tick, 100);
+    return () => window.clearInterval(t);
+  }, [mode]);
+  const want = mode === 'talk' ? (voiceOut ? 'talk' : 'listen') : mode === 'listen' || mode === 'think' ? 'listen' : 'idle';
   const [file, setFile] = useState(want);
   useEffect(() => {
     if (want === file) return;
-    const t = window.setTimeout(() => setFile(want), file === 'talk' ? 900 : want === 'idle' ? 500 : 0);
+    // tiny holds only against flicker: a gap inside her reply (< 0.25 s) keeps the talk video; going back to idle waits 0.4 s
+    const t = window.setTimeout(() => setFile(want), file === 'talk' ? 250 : want === 'idle' ? 400 : 0);
     return () => window.clearTimeout(t);
   }, [want, file]);
   const [, force] = useState(0);
@@ -69,7 +83,11 @@ export const LiveAvatar: React.FC<{
   const anim = !reduceMotion;
 
   return (
-    <div className="absolute inset-0 overflow-hidden" style={{ background: bg }}>
+    <div
+      className="absolute inset-0 overflow-hidden"
+      // the still first picture sits behind the videos, so opening never shows a dark box while they load
+      style={{ background: `${bg} url(/avatars/${agent.id}/idle.jpg) center 35% / cover no-repeat` }}
+    >
       {show ? (
         files.map((f) => (
           <video
@@ -81,6 +99,7 @@ export const LiveAvatar: React.FC<{
             muted
             playsInline
             preload="auto"
+            poster={`/avatars/${agent.id}/${f}.jpg`}
             disablePictureInPicture
             onError={() => { missing.add(srcOf(f)); force((n) => n + 1); }}
             className="absolute inset-0 h-full w-full object-cover"
