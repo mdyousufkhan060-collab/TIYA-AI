@@ -392,8 +392,8 @@ async function onMessage(page: any, ev: any) {
   }
   const TALK = await salesTalk(db);
   // the last few lines of this chat, so MIRA keeps the thread
-  const { data: hist } = await db.from("business_messages").select("direction,body").eq("business_id", biz.id).eq("channel", "messenger").eq("sender_id", psid).order("created_at", { ascending: false }).limit(8);
-  const thread = (hist || []).slice(0, 8).reverse().map((h: any) => `${h.direction === "in" ? "CUSTOMER" : "MIRA"}: ${String(h.body).slice(0, 300)}`).join("\n");
+  const { data: hist } = await db.from("business_messages").select("direction,body").eq("business_id", biz.id).eq("channel", "messenger").eq("sender_id", psid).order("created_at", { ascending: false }).limit(16); // Dec 20 2026 (owner): remembers more of the chat
+  const thread = (hist || []).slice(0, 16).reverse().map((h: any) => `${h.direction === "in" ? "CUSTOMER" : "MIRA"}: ${String(h.body).slice(0, 500)}`).join("\n");
   const maxD = Number(data.ai?.max_discount_percent ?? 0) || 0;
   const lessons = await lessonsFor(db, biz.id).catch(() => "");
   const system = [

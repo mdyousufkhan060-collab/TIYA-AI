@@ -1466,3 +1466,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-20 /demos picture rows: ‹ left arrow (shows after moving right) — public/demos/index.html
 - 2026-12-20 /demos 4 more admin pictures (Orders+shield, Courier, Add product, Inbox) — public/demos/index.html more()
 - 2026-12-20 SEO guide: /blog/ponner-description-lekhar-niyom (product description writing) — public/seo/blog-ponner-description-lekhar-niyom.html, blog.html, sitemap.xml (scheduled SEO run)
+- 2026-12-20 MIRA human talk section in site_settings.sales_talk (live) + Messenger memory 16 lines (needs fb-webhook deploy)
