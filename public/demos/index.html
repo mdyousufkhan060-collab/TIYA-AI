@@ -159,6 +159,7 @@
 .sc .ao{margin:6px 10px 0;border:1px solid #eee}.sc .aot{display:flex;justify-content:space-between;padding:5px 8px;font-size:9px}.sc .aot span{font-weight:700}
 .sc .ar{display:flex;align-items:center;gap:6px;padding:5px 8px;border-top:1px solid #eee}.sc .ar i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:9px;flex:none}
 .sc .ar span{flex:1;min-width:0}.sc .ar b{display:block;font-size:9.5px}.sc .ar small{display:block;color:#777;font-size:8.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sc .ar .am{flex:none;text-align:right}
+.sc .xh{padding:8px 10px;font-size:12px;font-weight:800;border-bottom:1px solid #eee;background:#fff}.sc .xo{margin:6px 10px;border:1px solid #eee;padding:7px 8px;font-size:10px;line-height:1.45}.sc .xo b{font-size:11px}.sc .tg{display:inline-block;padding:1px 6px;font-size:8.5px;font-weight:800;color:#fff;margin-right:3px}.sc .xb{display:block;margin:6px 10px;padding:8px;text-align:center;color:#fff;font-weight:800;font-size:11px}.sc .cr{display:flex;align-items:center;gap:7px;margin:5px 10px;border:1px solid #eee;padding:7px 8px;font-size:11px;font-weight:700}.sc .cr i{margin-left:auto;font-style:normal;font-size:9px;color:#777;font-weight:600}.sc .sz{display:flex;gap:3px;margin:4px 10px}.sc .sz span{flex:1;border:1px solid #ddd;text-align:center;font-size:8.5px;padding:3px 0;font-weight:700}.sc .ph{display:flex;gap:5px;margin:6px 10px}.sc .ph span{flex:1;aspect-ratio:1;border:1.5px dashed #ccc;display:grid;place-items:center;font-size:16px;color:#bbb}.sc .bu{margin:6px 10px;padding:7px 9px;font-size:10.5px;line-height:1.4;max-width:78%}.sc .bu.me{margin-left:auto;color:#fff}.sc .bu.th{background:#f1f1f3}
 .sc .an{position:absolute;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid #eee;padding:5px 0;text-align:center;font-size:8.5px;font-weight:700;color:#888}.sc .an span{flex:1;line-height:1.3}
 
 /* 🔒 Dec 19 2026 23:43 (owner: "ক্লিক করলে ওয়েবসাইটে না… ইমেজটাই বড় হয়ে খুলবে… জুম ইন-আউট… প্লে স্টোরের মতো"): a tap on a phone
@@ -293,7 +294,32 @@
     var card = function (href, t, lab, html, dark) { return '<a class="sh" href="' + href + '" style="background:' + bg + '"><h4>' + t + '</h4><div class="sc' + (dark ? ' dk' : '') + '">' + html + '</div><span class="lb">' + lab + '</span></a>'; };
     var st = '/demos/store.html?s=' + k;
     return card(st, 'সুন্দর হোমপেজ', 'Home', home) + card(st, 'পণ্যের পাতা<br>দাম আর অফারসহ', 'Product', prod) + card(st, 'সহজ অর্ডার<br>ক্যাশ অন ডেলিভারি', 'Checkout', chk) +
-      card(st, 'অর্ডারের রসিদ<br>সাথে সাথে', 'Invoice', inv) + card('/demos/admin.html?s=' + k, 'ফোন থেকেই<br>অ্যাডমিন প্যানেল', 'Admin', adm, false);
+      card(st, 'অর্ডারের রসিদ<br>সাথে সাথে', 'Invoice', inv) + card('/demos/admin.html?s=' + k, 'ফোন থেকেই<br>অ্যাডমিন প্যানেল', 'Admin', adm, false) + more(k, s, pr, c, card);
+  }
+  // Dec 20 2026 (owner): more pictures of what the shop admin does — only pictures for visitors; each shop's real admin is its own
+  function more(k, s, pr, c, card) {
+    var bn = function (t) { return String(t).replace(/[0-9]/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }); };
+    var wear = /fashion|dapper/.test(k);
+    var A = '/demos/admin.html?s=' + k, p0 = pr[0] || ['Product', '', '', 500, 0], p1 = pr[1] || p0;
+    var top = function (t) { return '<div class="ah"><span>☰</span><span>' + (s.logo || '🛍️') + '</span><b>' + esc(s.name) + '</b><small>● LIVE</small></div><div class="xh">' + t + '</div>'; };
+    var ord = top('🧾 Orders · today') +
+      '<div class="xo"><span class="tg" style="background:#2563eb">NEW</span><b>Rahim Uddin</b> · ' + tk(p0[3] + 60) + '<br>' + esc(p0[0]) + ' × 1<br><span class="tg" style="background:#16a34a">✓ SAFE</span><small>courier record: 18 delivered · 0 returned</small></div>' +
+      '<div class="xo"><span class="tg" style="background:#2563eb">NEW</span><b>Unknown</b> · ' + tk(p1[3] + 60) + '<br>' + esc(p1[0]) + ' × 2<br><span class="tg" style="background:#dc2626">⚠ RISK</span><small>6 orders · 5 returned</small></div>' +
+      '<div class="xb" style="background:' + c + '">✓ Confirm order</div>';
+    var cour = top('🚚 Send to courier') +
+      '<div class="xo"><b>Order #1025</b> · Rahim Uddin<br>Mirpur 10, Dhaka · COD ' + tk(p0[3] + 60) + '</div>' +
+      ['Steadfast', 'Pathao', 'RedX'].map(function (n, i) { return '<div class="cr" style="' + (i === 0 ? 'border-color:' + c : '') + '">' + (i === 0 ? '●' : '○') + ' <img src="/brand/' + n.toLowerCase() + '.png" alt="" style="height:16px;width:34px;object-fit:contain">' + n + '<i>' + (i === 0 ? 'chosen' : '') + '</i></div>'; }).join('') +
+      '<div class="xb" style="background:' + c + '">Book courier · sticker prints</div>';
+    var add = top('📦 Add product') + '<div class="ph"><span>＋</span><span>＋</span><span>＋</span><span>＋</span></div>' +
+      '<div class="xo">Name<br><b>' + esc(p0[0]) + '</b></div><div class="xo">Price <b>' + tk(p0[3]) + '</b> · Old price <s>' + tk(p0[4] || p0[3]) + '</s></div>' +
+      (wear ? '<div class="sz"><span>XS</span><span>S</span><span style="border-color:' + c + ';color:' + c + '">M</span><span style="border-color:' + c + ';color:' + c + '">L</span><span>XL</span><span>XXL</span></div>' : '<div class="xo">Stock <b>25</b></div>') +
+      '<div class="xb" style="background:' + c + '">Save · goes live</div>';
+    var chat = top('💬 Inbox · Messenger') + '<div class="bu th">দাম কত? ক্যাশ অন ডেলিভারি আছে?</div>' +
+      '<div class="bu me" style="background:' + c + '">' + esc(p0[0]) + ' এর দাম ' + bn(tk(p0[3])) + '। ক্যাশ অন ডেলিভারি আছে। অর্ডার করবেন?</div>' +
+      '<div class="bu th">হ্যাঁ, একটা দিন</div><div class="bu me" style="background:' + c + '">নাম, ফোন আর ঠিকানা দিন 😊</div>' +
+      '<div style="margin:4px 10px;font-size:8.5px;color:#777">🤖 auto reply by ROSE · from your own prices</div>';
+    return card(A, 'নতুন অর্ডার<br>ভুয়া অর্ডার চেকসহ', 'Orders', ord) + card(A, 'এক চাপে<br>কুরিয়ারে পাঠান', 'Courier', cour) +
+      card(A, 'ফোন থেকেই<br>পণ্য যোগ করুন', 'Add product', add) + card(A, 'মেসেজের উত্তর<br>দেয় ROSE', 'Inbox', chat);
   }
   g.innerHTML = Object.keys(S).map(function (k) {
     var s = S[k];
