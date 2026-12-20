@@ -1463,3 +1463,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-20 14:05 — demo additions moved into the end of public/demos/stores.js (shown everywhere stores.js loads).
 - 2026-12-20 14:25 — Demo shops: black sticky bar with red ADMIN PANEL button (public/demos/store.html, store-app.js). Note: docs/work-notes/2026-12-20-demo-admin-bar.md
 - 2026-12-20 Shop admin ☰ menu in ROSE row design (ShopMenuRows.tsx, AdminNav icon map, AdminFrame in StorePanel.tsx) — owner OK shop_menu_rose_rows
+- 2026-12-20 /demos picture rows: ‹ left arrow (shows after moving right) — public/demos/index.html
