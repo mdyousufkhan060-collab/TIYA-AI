@@ -45,7 +45,7 @@ import { NavigationCommand, parseNavigationCommand } from '../utils/tiyaNavigati
 // LOCKED (owner, Dec 3 2026 11:43 PM): the one voice model for every user (see connect below)
 export const FAST_LIVE_MODEL = 'gemini-3.8-live';
 /** Dec 20 2026: owner-only trial of the newest Live model (see docs/work-notes/2026-12-20-live-1-trial.md) */
-export const OWNER_TRIAL_MODEL = 'gemini-live-1';
+export const OWNER_TRIAL_MODEL = 'gemini-3.8-live'; // 12:12: trial of gemini-live-1 stopped — it picked the wrong tool for "মিরাকে ডেকে দাও" and replies took 4–7 s after tools
 export const SPARE_LIVE_MODEL = 'gemini-2.5-flash-native-audio-preview-12-2025';
 
 interface UseTiyaLiveVoiceOptions {

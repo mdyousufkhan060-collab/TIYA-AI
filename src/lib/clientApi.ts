@@ -1237,7 +1237,7 @@ export class LocalLiveSocket {
     ];
     const tries: Array<[string, string]> = [['', 'gemini-3.8-live'], ['a1:', 'gemini-3.8-live'], ['', 'gemini-2.5-flash-native-audio-preview-12-2025']];
     // 🔒 Dec 20 2026: owner-only trial of gemini-live-1 first (Premium token path too); falls back to the list above
-    if (/FINAL REMINDER \(him\)/.test(this.systemInstruction)) tries.unshift(['', 'gemini-live-1']);
+    // 12:12: gemini-live-1 trial stopped (wrong tool for calling an agent, slow after tools) — see work note
     for (const [ver, modelId] of tries) {
       if (this.closedByClient) return;
       const attempt = ++this.liveAttempt;
