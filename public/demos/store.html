@@ -24,10 +24,14 @@
   button, input, select, textarea { font: inherit; }
   button { cursor: pointer; }
   .wrap { max-width: 1100px; margin: 0 auto; padding: 0 14px; }
-  .demo { background: #f1f5f9; color: #64748b; font-size: 10.5px; } /* 🔒 Dec 17 2026 (owner OK on Mockup-1): lighter, smaller DEMO STORE strip */
-  .demo b { font-weight: 600; }
-  .demo .wrap { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 3px 12px; }
-  .demo a { background: transparent !important; border: 1px solid #cbd5e1; color: #334155; border-radius: 999px; padding: 2px 8px; font-weight: 600; white-space: nowrap; }
+  /* 🔒 Dec 20 2026 14:18 (owner OK on demo_admin_bar.png: "দোকান যারা দেখবে তারা এডমিন প্যানেল দেখতে পারে না… কোন বার দেখতাছি না"):
+     demo shops get a clear black bar that stays on top with a red ADMIN PANEL button (customers' real shops never show it) */
+  .demo { background: #111; color: #fff; font-size: 12.5px; position: sticky; top: 0; z-index: 21; }
+  .demo b { font-weight: 700; }
+  .demo .wrap { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 7px 12px; min-height: 40px; box-sizing: border-box; }
+  .demo .wrap > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .demo a { background: #E11D48 !important; border: 0; color: #fff !important; border-radius: 0; padding: 7px 12px; font-weight: 700; letter-spacing: .5px; white-space: nowrap; text-decoration: none; }
+  body.demoshop header.top { top: 40px; }
   header.top { background: #fff; position: sticky; top: 0; z-index: 20; box-shadow: 0 1px 0 var(--line); }
   .bar { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
   .logo { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -377,7 +381,7 @@
   body.dark .look2 .buybar.pbar #bbAdd { background: #161a23 !important; color: #f3f4f6 !important; border-color: #f3f4f6 !important; }
   body.dark .pov, body.dark .ppill { background: rgba(22,26,35,.88); color: #f3f4f6; }
   body.dark .look2 .trust2 b { color: #f3f4f6; }
-  body.dark .demo { background: #000; }
+  body.dark .demo { background: #000; border-bottom: 1px solid #262626; }
   body.dark header.top a, body.dark header.top button, body.dark header.top .icon svg, body.dark .modeb { color: #e5e7eb !important; stroke: currentColor; }
   body.dark nav.bottom a { color: #cbd5e1 !important; } body.dark nav.bottom a.on { color: var(--c) !important; }
   body.dark .buybar.pbar .bbi { color: #e5e7eb !important; }
@@ -660,10 +664,10 @@
     .accw:not(.signin) .me2 b { max-width: 200px; }
   }
 </style>
-<link rel="preload" as="script" href="/demos/store-app.js?v=inbox176" />
+<link rel="preload" as="script" href="/demos/store-app.js?v=inbox177" />
 </head>
 <body class="look2"><!-- 🔒 Dec 17 2026 (owner: no layout shift): LOOK 2 from the first paint, not after the code -->
-<div class="demo" id="demoBar"><div class="wrap"><span><b>DEMO STORE</b> · sample products · <b>ROSE Store Builder</b></span><span style="display:flex;gap:6px"><a id="adminLink" href="/demos/admin.html" style="background:#fff">See admin</a></span></div></div>
+<div class="demo" id="demoBar"><div class="wrap"><span><b>এটা ডেমো দোকান</b> · দোকানের মালিক যা দেখে, সেটা দেখুন</span><span style="display:flex;gap:6px"><a id="adminLink" href="/demos/admin.html">ADMIN PANEL ›</a></span></div></div>
 <header class="top"><div class="wrap">
   <div class="bar">
     <a class="logo" href="#/"><span class="ic" id="logoIc"></span><span><b id="logoName"></b><small id="logoTag"></small></span></a>
@@ -715,7 +719,7 @@
 <script src="/demos/vtick.js?v=7"></script>
 <script src="/demos/imgfit.js?v=1"></script>
 <script src="/demos/litefill.js?v=1"></script>
-<script src="/demos/store-app.js?v=inbox176"></script>
+<script src="/demos/store-app.js?v=inbox177"></script>
 <script>
 (function () {
   try {

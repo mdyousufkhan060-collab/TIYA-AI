@@ -224,7 +224,7 @@ function start(S, P, liveId) {
     var db = document.getElementById('demoBar'); if (db) db.style.display = 'none';
     if (PREVIEW_TOK) { var pv = document.createElement('div'); pv.style.cssText = 'display:block;width:100%;box-sizing:border-box;background:#f59e0b;color:#111;font:700 12px/1.35 system-ui,sans-serif;text-align:center;padding:6px 10px'; pv.textContent = 'PREVIEW · Only you see this. Tap PUBLISH in admin.'; document.body.insertBefore(pv, document.body.firstChild); }
   }
-  else { var al = document.getElementById('adminLink'); if (al) al.href = '/demos/admin.html?s=' + encodeURIComponent(id); }
+  else { var al = document.getElementById('adminLink'); if (al) al.href = '/demos/admin.html?s=' + encodeURIComponent(id); document.body.classList.add('demoshop'); /* 🔒 Dec 20 2026: header sits under the black demo bar */ }
   var root = document.documentElement;
   root.style.setProperty('--c', S.color);
   root.style.setProperty('--a', S.accent);
