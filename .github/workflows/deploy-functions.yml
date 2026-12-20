@@ -26,5 +26,5 @@ jobs:
           grep -v '^\s*#' supabase/deploy-list.txt | grep -v '^\s*$' | while read -r name flags; do
             case "$name" in *[!a-z0-9-]*) echo "bad name $name"; exit 1;; esac
             echo "== $name $flags"
-            supabase functions deploy "$name" $flags --use-api --project-ref ukgwipazzjstjkdfaozg
+            supabase functions deploy "$name" $flags --use-api --yes --project-ref ukgwipazzjstjkdfaozg
           done
