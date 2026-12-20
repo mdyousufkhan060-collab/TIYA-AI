@@ -3598,6 +3598,7 @@ export default function App() {
                 }}
                 onOpenHome={() => navigateTo('home', 'hub', null)}
                 onOpenChatHistory={() => navigateTo('settings', 'chats_memory', null)}
+                onAsk={(q) => { void handleSendChat(q); navigateTo('chat', 'hub', null); }}
                 onOpenChat={() => navigateTo('chat', 'hub', null)}
                 onOpenTools={() => navigateTo('settings', 'workspace', null)}
                 onOpenMore={() => navigateTo('settings', 'hub', null)}

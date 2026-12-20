@@ -12,7 +12,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlarmClock, ArrowUp, BarChart3, Bell, CalendarClock, CalendarDays, Camera, CameraOff, Crown, HelpCircle, Inbox,
   LayoutGrid, Menu, MessageSquare, Mic, MicOff, Moon, PenLine, ScanLine, Smartphone, Store, Sun, Timer, User, Users, Home,
+  Plus, Square, AudioLines,
 } from 'lucide-react';
+import { LiveAvatar, useStageAgent, type AvatarMode } from './LiveAvatar';
 import { isVoiceMuted, onVoiceMuted, setVoiceMuted } from '../../lib/voiceMute';
 import { ChatMessage, PhoneAction, SettingsPageId, TiyaSettings, VoiceState } from '../../types/tiya';
 import { ActionConfirmCard } from '../ActionConfirmCard';
@@ -48,6 +50,8 @@ interface Props {
   onOpenTools: () => void;
   onOpenMore: () => void;
   onGo: (page: SettingsPageId, sub?: string | null) => void;
+  /** Dec 20 2026: a PICKED FOR YOU line — send it to ROSE and open CHATS */
+  onAsk?: (q: string) => void;
   onConfirmAction: (msgId: string, action: PhoneAction) => void;
   onCancelAction: (msgId: string) => void;
   /** kept so App can pass the same props as the old home */
@@ -75,7 +79,7 @@ function greeting(name: string, now: Date) {
   const date = bn
     ? `${BN_DAY[now.getDay()]} · ${bnNum(now.getDate())} ${BN_MON[now.getMonth()]}`
     : `${EN_DAY[now.getDay()]} · ${now.getDate()} ${EN_MON[now.getMonth()]}`;
-  return { line: n ? `${word}, ${n}` : word, date, bn };
+  return { line: n ? `${word}, ${n}` : word, word, name: n, date, bn };
 }
 
 function ago(ts: number | undefined, bn: boolean) {
@@ -173,11 +177,24 @@ export const PhoneHome: React.FC<Props> = (p) => {
     return null;
   }, [p.messages]);
 
+  const stage = useStageAgent();
+  const avMode: AvatarMode = vs === 'speaking' ? 'talk' : vs === 'listening' ? 'listen' : vs === 'thinking' || vs === 'connecting' ? 'think' : 'idle';
+  const picks = g.bn
+    ? kind === 'business'
+      ? ['আজকের অর্ডারগুলো দেখাও', 'কমেন্টের উত্তরগুলো দেখাও', 'আজ রাতের জন্য একটা অফার পোস্ট বানাও']
+      : kind === 'student'
+        ? ['একটা অঙ্ক সহজ করে বুঝিয়ে দাও', '৫টা প্রশ্ন দিয়ে আমার কুইজ নাও', 'পরীক্ষা পর্যন্ত পড়ার রুটিন বানাও']
+        : ['আজকের দিনটা সাজিয়ে দাও', 'একটা সুন্দর মেসেজ লিখে দাও', 'এই মাসে কত খরচ হলো?']
+    : kind === 'business'
+      ? ['Show today’s orders', 'Show the comment replies waiting for me', 'Make an offer post for tonight']
+      : kind === 'student'
+        ? ['Explain a math problem simply', 'Quiz me with 5 questions', 'Plan my study till the exam']
+        : ['Plan my day', 'Write a nice message for me', 'How much did I spend this month?'];
   const recent = useMemo(
     () => p.messages.filter((m) => m.role === 'user' && m.text.trim()).slice(-3).reverse(),
     [p.messages],
   );
-  const team = useTeamToday(p.userId, kind === 'business');
+  const team = useTeamToday(p.userId, false); // Dec 20 2026: TEAM TODAY list left the home (owner); kept off
 
   const quick: Array<[React.ReactNode, string, () => void]> =
     kind === 'business'
@@ -257,14 +274,16 @@ export const PhoneHome: React.FC<Props> = (p) => {
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-3.5 pt-3.5 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {/* greeting */}
+        {/* greeting — one line (owner, Dec 20 demo) */}
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
-            <p className="text-[11.5px] tracking-[0.08em]" style={{ color: C.mu }}>{g.date}</p>
-            <p className="mt-0.5 truncate text-[20px] font-bold leading-tight">{g.line}</p>
+            <p className="text-[10.5px] font-semibold tracking-[0.22em]" style={{ color: C.mu }}>{g.date}</p>
+            <p className="mt-1 truncate text-[24px] leading-tight" style={{ color: C.mu, fontWeight: 300 }}>
+              {g.word}{g.name ? ', ' : ''}<b style={{ color: C.ink, fontWeight: 800 }}>{g.name}</b>
+            </p>
           </div>
           {p.isAdmin && (
-            <div className="flex shrink-0 items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-1.5 pt-1">
               <button type="button" onClick={p.onOpenAdmin} data-testid="home-admin-bar" className="flex h-7 items-center gap-1 px-2 text-[10px] font-bold tracking-wider" style={{ border: `1px solid ${C.line}`, background: C.card }}>
                 <Crown className="h-3 w-3" style={{ color: '#D97706' }} />ADMIN
               </button>
@@ -273,42 +292,36 @@ export const PhoneHome: React.FC<Props> = (p) => {
           )}
         </div>
 
-        {/* the rose: tap to talk */}
+        {/* 🔒 Dec 20 2026: the tall live stage — ROSE (or the called agent) talks here. Tap = talk / stop. */}
         <button
           type="button"
           onClick={p.onToggleVoice}
           data-testid="voice-status-text"
-          aria-label={voiceOn ? 'Stop talking with ROSE' : 'Talk with ROSE'}
-          className="relative mt-3 flex h-[196px] w-full flex-col items-center justify-center"
-          style={box}
+          aria-label={voiceOn ? 'Stop talking' : `Talk with ${stage.name}`}
+          className="relative mt-3 block w-full overflow-hidden text-left"
+          style={{ height: 'min(58vh, 520px)', minHeight: 360, border: `1px solid ${active ? stage.color : C.line}` }}
         >
-          <span className="absolute top-2.5 left-3 flex items-center gap-1.5 text-[10px] font-bold tracking-[0.16em]">
-            <span className="h-[7px] w-[7px]" style={{ background: hasKey ? '#16A34A' : '#D97706' }} />
-            {hasKey ? 'ONLINE' : 'ADD KEY'}
+          <LiveAvatar agent={stage} mode={avMode} level={lvl} reduceMotion={p.settings.reduceMotion} bg={C.card} />
+          <span className="absolute top-2.5 left-3 z-10 flex items-center gap-1.5 bg-black/55 px-2 py-1 text-[9.5px] font-bold tracking-[0.16em] text-white">
+            <span className="h-[7px] w-[7px]" style={{ background: !hasKey ? '#D97706' : voiceOn ? stage.color : '#16A34A' }} />
+            {!hasKey ? 'ADD KEY' : voiceOn ? label.replace(' “রোজ”', '') : 'ONLINE'}
           </span>
-          <span className="absolute top-2 right-3 px-1.5 py-0.5 text-[10px] font-bold tracking-[0.12em]" style={{ border: `1px solid ${C.line}` }}>{kind.toUpperCase()}</span>
-          <span
-            className="flex h-[104px] w-[104px] items-center justify-center transition-transform duration-150"
-            style={{
-              background: C.bg,
-              border: `${active ? 2 : 1}px solid ${active ? RED : C.line}`,
-              transform: `scale(${active && !p.settings.reduceMotion ? 1 + lvl * 0.06 : 1})`,
-              boxShadow: active ? `0 0 0 ${3 + Math.round(lvl * 6)}px rgba(225,29,72,.18)` : 'none',
-              opacity: vs === 'thinking' || vs === 'connecting' ? 0.6 : 1,
-            }}
-          >
-            {mark(54)}
+          <span className="absolute top-2 right-3 z-10 px-2 py-0.5 text-[10px] font-extrabold tracking-[0.2em] text-white" style={{ background: 'rgba(0,0,0,.55)', border: `1px solid ${stage.color}` }}>
+            {stage.name}
           </span>
-          <span className="mt-3 flex h-5 items-center gap-[3px]" aria-hidden="true">
+          {live && (
+            <span className="absolute right-3 bottom-16 left-3 z-10 line-clamp-3 px-3 py-2 text-[13.5px] leading-snug" style={{ background: C.card, color: C.ink, border: `2px solid ${stage.color}` }}>
+              {live}
+            </span>
+          )}
+          <span className="absolute inset-x-0 bottom-7 z-10 flex h-5 items-end justify-center gap-[3px]" aria-hidden="true">
             {bars.map((v, i) => (
-              <i key={i} className="block w-[3px] transition-[height] duration-100" style={{ height: 4 + (active ? v * (6 + lvl * 14) : v * 6), background: active ? RED : C.ink, opacity: active ? 0.9 : 0.25 }} />
+              <i key={i} className="block w-[3px] transition-[height] duration-100" style={{ height: 3 + (active ? v * (6 + lvl * 14) : 0), background: stage.color, opacity: active ? 0.95 : 0.35 }} />
             ))}
           </span>
-          {live ? (
-            <span className="mt-1.5 line-clamp-2 max-w-[90%] text-center text-[12.5px] leading-snug" style={{ color: C.ink }}>{live}</span>
-          ) : (
-            <span className="mt-2 text-[10.5px] font-semibold tracking-[0.24em]" style={{ color: vs === 'error' ? RED : C.mu }}>{label}</span>
-          )}
+          <span className="absolute inset-x-0 bottom-2 z-10 text-center text-[9.5px] font-bold tracking-[0.24em]" style={{ color: vs === 'error' ? RED : '#fff', textShadow: '0 1px 4px rgba(0,0,0,.6)' }}>
+            {voiceOn || vs === 'error' ? label : `TAP OR SAY “${stage.id === 'rose' ? 'রোজ' : stage.name}”`}
+          </span>
         </button>
 
         {/* waiting phone action (yes / no) */}
@@ -338,45 +351,48 @@ export const PhoneHome: React.FC<Props> = (p) => {
           </button>
         ) : null}
 
-        {/* QUICK */}
-        <div className="mt-3.5 mb-2 flex items-baseline justify-between">
-          <b className="text-[11px] tracking-[0.16em]">QUICK</b>
-          <button type="button" onClick={p.onOpenTools} className="text-[11px]" style={{ color: C.mu }}>All tools ›</button>
+        {/* PICKED FOR YOU — tap sends it to ROSE and opens CHATS */}
+        <div className="mt-4 mb-1 flex items-baseline justify-between">
+          <b className="text-[10.5px] tracking-[0.2em]">{g.bn ? 'ROSE-এর বাছাই' : 'PICKED FOR YOU'}</b>
+          <button type="button" onClick={p.onOpenTools} className="text-[11px]" style={{ color: C.mu }}>{g.bn ? 'সব টুল ›' : 'All tools ›'}</button>
         </div>
-        <div className="grid grid-cols-4" style={box}>
-          {quick.map(([ic, name, go], i) => (
-            <button key={name} type="button" onClick={go} className="flex h-16 flex-col items-center justify-center gap-1.5 text-[10.5px] font-semibold active:opacity-70" style={i < 3 ? { borderRight: `1px solid ${C.line}` } : undefined}>
-              <span className="flex h-8 w-8 items-center justify-center" style={{ background: C.soft }}>{ic}</span>
-              {name}
+        <div>
+          {picks.map((q, i) => (
+            <button key={q} type="button" onClick={() => (p.onAsk ? p.onAsk(q) : p.onOpenChat())} className="flex w-full items-center gap-3 py-3 text-left text-[14px]" style={{ borderTop: `1px solid ${C.line}`, borderBottom: i === picks.length - 1 ? `1px solid ${C.line}` : undefined }}>
+              <em className="w-5 text-[9.5px] font-bold tracking-[0.12em] not-italic" style={{ color: C.mu }}>0{i + 1}</em>
+              <span className="min-w-0 flex-1 truncate">{q}</span>
+              <span style={{ color: C.mu }}>→</span>
             </button>
           ))}
         </div>
-
-        {/* RECENT (personal / student) or TEAM TODAY (business) */}
-        <div className="mt-3.5 mb-2 flex items-baseline justify-between">
-          <b className="text-[11px] tracking-[0.16em]">{kind === 'business' ? 'TEAM TODAY' : 'RECENT'}</b>
-          <button type="button" onClick={kind === 'business' ? () => p.onGo('team_list') : p.onOpenChat} className="text-[11px]" style={{ color: C.mu }}>See all ›</button>
-        </div>
-        <div style={box} className="[&>button:first-child]:!border-t-0">
-          {kind === 'business'
-            ? team && team.length
-              ? team.map((r) => {
-                  const a = AGENTS.find((x) => x.id === r.agent)!;
-                  return row(r.agent, <img src={a.photo} alt="" className="h-8 w-8 shrink-0 object-cover" style={{ background: a.color }} />, a.name, `${g.bn ? bnNum(r.count) : r.count} ${g.bn ? 'টা কাজ' : r.count === 1 ? 'job' : 'jobs'} · ${r.title}`, () => p.onGo('team_list'));
-                })
-              : [row('none', roseAv, g.bn ? 'আজ এখনো কোনো কাজ হয়নি' : 'No team jobs yet today', g.bn ? 'ROSE-কে কাজ দিলে এখানে দেখাবে' : 'Give ROSE a job and it shows here', p.onOpenChat)]
-            : recent.length
-              ? recent.map((m) => row(m.id, roseAv, m.text.trim().replace(/\s+/g, ' '), `${m.source === 'voice' ? 'Voice' : 'Chat'} · ${ago(m.timestamp, g.bn)}`, p.onOpenChat))
-              : [row('none', roseAv, g.bn ? 'এখনো কোনো কথা হয়নি' : 'No talks yet', g.bn ? 'উপরের রোজ লোগোতে চাপ দিয়ে কথা বলুন' : 'Tap the rose above to talk', p.onToggleVoice)]}
-        </div>
       </div>
 
-      {/* ask box → opens CHATS */}
+      {/* write box: opens CHATS · ＋ · 🎤 (mute while talking) · TALK / END */}
       <div className="shrink-0 px-3 pb-2">
-        <button type="button" onClick={p.onOpenChat} className="flex h-11 w-full items-center gap-2 pr-1 pl-3.5 text-left text-[12.5px]" style={{ ...box, color: C.mu }}>
-          <span className="flex-1 truncate">Ask ROSE anything…</span>
-          <span className="flex h-9 w-9 items-center justify-center text-white" style={{ background: RED }}><ArrowUp className="h-4 w-4" /></span>
-        </button>
+        <div className="flex h-12 w-full items-center gap-1.5 pr-1.5 pl-3.5" style={box}>
+          <button type="button" onClick={p.onOpenChat} className="h-full min-w-0 flex-1 truncate text-left text-[13px]" style={{ color: C.mu }}>
+            {g.bn ? 'রোজকে লিখুন…' : `Write to ${stage.id === 'rose' ? 'ROSE' : stage.name}…`}
+          </button>
+          <button type="button" onClick={p.onOpenChat} aria-label="More" className="flex h-9 w-9 items-center justify-center" style={{ border: `1px solid ${C.line}` }}><Plus className="h-4 w-4" /></button>
+          <button
+            type="button"
+            onClick={() => (voiceOn ? setVoiceMuted(!micMuted) : p.onOpenChat())}
+            aria-label={voiceOn ? (micMuted ? 'Unmute my mic' : 'Mute my mic') : 'Speak to type'}
+            className="flex h-9 w-9 items-center justify-center"
+            style={micMuted && voiceOn ? { background: RED, color: '#fff' } : { border: `1px solid ${C.line}` }}
+          >
+            {micMuted && voiceOn ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+          </button>
+          <button
+            type="button"
+            onClick={p.onToggleVoice}
+            data-testid="home-talk"
+            className="flex h-9 items-center gap-1.5 px-3 text-[10.5px] font-bold tracking-[0.12em]"
+            style={voiceOn ? { background: stage.color, color: '#fff' } : { background: C.ink, color: C.bg }}
+          >
+            {voiceOn ? <><Square className="h-3.5 w-3.5" /> END</> : <><AudioLines className="h-4 w-4" /> TALK</>}
+          </button>
+        </div>
       </div>
 
       {/* bottom tabs */}
