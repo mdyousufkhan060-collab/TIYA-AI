@@ -77,3 +77,4 @@ How the apps get changes:
 - Dec 20 2026 13:30 — News LIVE VIEW: web only now. LATER (needs store builds): Google's own page inside ROSE → Android (WebView, Play Store) + PC helper screen view (Microsoft Store).
 - Dec 20 2026 14:00 — demo shops more items: web only.
 - Dec 20 2026 14:25 — demo ADMIN PANEL bar: web only.
+- 2026-12-20 Shop admin ☰ menu new row design — web only (Vercel). Android: no new APK needed (loads the website). Microsoft Store: none.

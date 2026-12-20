@@ -30,7 +30,8 @@ import { SizeKg, VideoLinks } from './ProductVideosSizes';
 import { OptionPrices, cleanOptionPrices } from './OptionPrices';
 import { CouponProducts } from './CouponProducts';
 import { OfferBannersBox } from './OfferBannersBox';
-import { AdminMenuBar, AdminMenuHead, AdminMenuSearch, AdminMenuShop, menuBtn } from './AdminMenuBars';
+import { AdminMenuBar, AdminMenuHead, menuBtn } from './AdminMenuBars';
+import { ShopMenuEnd, ShopMenuRose, ShopMenuSearch, ShopMenuTop, shopMenuBg } from './ShopMenuRows';
 import { AdminNav, type NavGroup, type NavItem } from '../admin/AdminNav';
 import { BusinessInbox } from './BusinessInbox';
 import { RestockRow } from './RestockRow';
@@ -2050,19 +2051,16 @@ const AdminFrame: React.FC<{
       setGpic(md.avatar_url || md.picture || '');
     });
   }, [store]);
+  const siteA0 = store as Store & { custom_domain?: string | null; domain_ready?: boolean };
   const shortMail = gmail.replace(/^(.{5})[^@]*(@.*)$/, '$1•••$2');
+  // 🔒 Dec 20 2026 (owner OK, shop_menu_rose_rows): shop card + address/LIVE as ROSE-style rows (ShopMenuRows.tsx)
   const shopCard = (
-    <button type="button" onClick={() => { setOpen(false); onPick('mydetails'); }} data-testid="menu-shop-card" className="mr-1 flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-[#1f2740] bg-[#141a2b] px-2.5 py-2 text-left">
-      {store.logo_url || gpic
-        ? <img src={store.logo_url || gpic} alt="" referrerPolicy="no-referrer" className="h-11 w-11 shrink-0 rounded-full border border-slate-200 bg-white object-contain" />
-        : <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-slate-100 text-[22px]">{store.logo || '🛍️'}</span>}
-      <span className="min-w-0 leading-tight">
-        <span className="block truncate text-[14px] font-extrabold text-white">{store.name}</span>
-        {shortMail && <span className="block truncate text-[11px] text-slate-400">{shortMail}</span>}
-        {planLabel && <span className="mt-1 inline-block rounded-md bg-[#2a1830] px-1.5 py-0.5 text-[10.5px] font-bold text-pink-300">{planLabel}</span>}
-      </span>
-      <ChevronRight className="ml-auto h-4 w-4 shrink-0 text-slate-400" />
-    </button>
+    <div className="min-w-0 flex-1">
+      <ShopMenuTop light={light} name={store.name} logo={store.logo} logoUrl={store.logo_url || gpic || undefined} mail={shortMail} plan={planLabel}
+        addr={siteA0.custom_domain && siteA0.domain_ready ? siteA0.custom_domain : `${store.slug}.myrosebd.com`} live={!!(store as Store & { published?: boolean }).published}
+        onShop={() => { setOpen(false); onPick('mydetails'); }}
+        onSite={() => window.open(`https://${siteA0.custom_domain && siteA0.domain_ready ? siteA0.custom_domain : `${store.slug}.myrosebd.com`}`, '_blank', 'noopener')} />
+    </div>
   );
   // LOCKED (owner, Dec 1 2026 11:28 AM): Ask ROSE and Support look exactly like the numbered bars above them;
   // light / dark sits next to ☰ in the top bar
@@ -2073,7 +2071,6 @@ const AdminFrame: React.FC<{
     </>
   );
   // LOCKED (owner, Nov 29 3:45 PM): the ☰ menu bars in the WHITE design (AdminMenuBars.tsx), same in every admin
-  const siteA = store as Store & { custom_domain?: string | null; domain_ready?: boolean; subdomain_ready?: boolean };
   // Dec 2 2026 13:39 (owner OK, KEROYA-style): Search menu + group headings; every bar the role may open is still here
   const [q, setQ] = useState('');
   const GROUPS: Array<[string, string[]]> = [
@@ -2145,31 +2142,13 @@ const AdminFrame: React.FC<{
   );
   const side = (
     <>
-            <AdminMenuShop name={store.name} addr={siteA.custom_domain && siteA.domain_ready ? siteA.custom_domain : `${store.slug}.myrosebd.com`} live={!!(store as Store & { published?: boolean }).published} />
-            {/* LOCKED (owner OK, Dec 3 2026 10:23 PM, mockup): inside ROSE (PC and the ROSE app) a ROSE bar under the shop card
-                goes back to ROSE home; customers' own website admin and the demo admin keep OPEN ROSE at the top right */}
-            {inRoseApp && (
-              <button type="button" data-testid="menu-back-rose" onClick={() => { setOpen(false); window.dispatchEvent(new Event('rose-go-home')); }}
-                style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', margin: '6px 0', padding: '9px 10px', borderRadius: 0, border: '2px solid #ff4f9a', background: 'var(--mb-on, #2a1830)', textAlign: 'left', cursor: 'pointer' }}>
-                <img src="/icons/shop-admin-192.png?v=1" alt="" style={{ width: 34, height: 34, borderRadius: 0, background: '#fff', padding: 2, objectFit: 'contain', flex: 'none' }} />
-                <span style={{ flex: 1, minWidth: 0, lineHeight: 1.2 }}>
-                  <span style={{ display: 'block', fontSize: 14, fontWeight: 800, color: '#ff8fc0' }}>ROSE</span>
-                  <span style={{ display: 'block', fontSize: 11, color: 'var(--mb-sub, #cbd5e1)' }}>Back to ROSE home</span>
-                </span>
-                <span style={{ fontSize: 18, color: '#ff8fc0' }}>‹</span>
-              </button>
-            )}
-            <AdminMenuSearch value={q} onChange={setQ} />
+            {/* LOCKED (owner OK, Dec 3 2026 10:23 PM): inside ROSE a ROSE bar goes back to ROSE home; Dec 20 2026: ROSE-style row */}
+            {inRoseApp && <ShopMenuRose light={light} onClick={() => { setOpen(false); window.dispatchEvent(new Event('rose-go-home')); }} />}
+            <ShopMenuSearch light={light} value={q} onChange={setQ} />
             {grouped}
             {extra}
             {void endBars}
-            <button type="button" onClick={() => pick('plan')} style={{ ...menuBtn, height: 'auto', flexDirection: 'column', padding: '10px 8px', borderLeft: '4px solid #059669' }}>
-              <span style={{ fontSize: 18 }}>👑</span>
-              <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--mb-tx, #fff)' }}>Upgrade to Pro</span>
-              <span style={{ fontSize: 11, color: 'var(--mb-sub, #cbd5e1)' }}>Unlock more features</span>
-              <span style={{ marginTop: 6, display: 'block', width: '100%', background: '#059669', color: '#fff', padding: '6px 0', fontSize: 12, fontWeight: 700 }}>Go Pro →</span>
-            </button>
-            <button type="button" onClick={() => { setOpen(false); onExit(); }} data-testid="admin-exit" style={menuBtn}>‹ Exit admin</button>
+            <ShopMenuEnd light={light} onPlan={() => pick('plan')} onExit={() => { setOpen(false); onExit(); }} />
     </>
   );
   const site = (store as Store & { custom_domain?: string | null; domain_ready?: boolean; subdomain_ready?: boolean });
@@ -2212,11 +2191,11 @@ const AdminFrame: React.FC<{
       </div>
       {open && (
         <div className="fixed inset-0 z-[70] flex lg:hidden">
-          <div className="flex h-full w-[82%] max-w-[320px] flex-col overflow-y-auto border-r border-[#1f2740] p-2.5" style={{ background: light ? '#f4f1ea' : '#121826' }}>
-            <div className="mb-2 flex items-center justify-between">
+          <div className="flex h-full w-[86%] max-w-[360px] flex-col overflow-y-auto p-2.5" style={{ background: shopMenuBg(light), borderRight: `1px solid ${light ? '#E3E3E8' : '#2A2A2F'}` }}>
+            <div className="mb-2 flex items-start gap-1">
               {/* ☰ menu top: ROSE's own logo and name (the top bar keeps the shop's logo and name) */}
               {shopCard}
-              <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="grid h-9 w-9 shrink-0 place-items-center" style={{ color: 'var(--mb-tx, #fff)' }}><X className="h-5 w-5" /></button>
+              <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="grid h-9 w-9 shrink-0 place-items-center" style={{ color: light ? '#121214' : '#F3F3F5' }}><X className="h-5 w-5" /></button>
             </div>
             {side}
           </div>
@@ -2226,7 +2205,7 @@ const AdminFrame: React.FC<{
       {roseOpen && <AskRosePanel store={store} onClose={() => setRoseOpen(false)} />}
       <div className="flex min-h-0 flex-1">
         {/* computer: the bars stay open on the left */}
-        <aside className={`${sideOn ? 'lg:flex' : ''} hidden w-[270px] shrink-0 flex-col overflow-y-auto border-r border-[#1f2740] p-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`} style={{ background: light ? '#f4f1ea' : '#121826' }}><div className="mb-2 flex">{shopCard}</div>{side}</aside>
+        <aside className={`${sideOn ? 'lg:flex' : ''} hidden w-[330px] shrink-0 flex-col overflow-y-auto p-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`} style={{ background: shopMenuBg(light), borderRight: `1px solid ${light ? '#E3E3E8' : '#2A2A2F'}` }}><div className="mb-2 flex">{shopCard}</div>{side}</aside>
         <div className="adm-body min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain bg-[#05070B] px-3 pt-3 pb-24 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:px-8 lg:pt-6 lg:pb-24">{/* Dec 2 2026 (owner): room at the bottom so the last box is never hidden under the demo bar */}
           <div className="mx-auto w-full">{children}</div>{/* 🔒 Dec 13 2026 (owner): admin pages fill the whole screen on PC, no empty side */}
         </div>
