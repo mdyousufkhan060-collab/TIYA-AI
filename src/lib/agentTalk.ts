@@ -129,7 +129,7 @@ export function runSwitchSpeaker(args: any): Record<string, unknown> {
   if (who === 'iris' && irisAllowed()) { // Dec 15 2026: IRIS comes with his entrance (IrisButton)
     if (talkAgent() === 'iris') return { ok: true, instruction: 'RAFI is already talking with him. Answer as RAFI.' };
     window.dispatchEvent(new Event('iris-call'));
-    return { ok: true, instruction: 'Done: RAFI (formerly IRIS) is coming on his screen. Say ONLY one short, fresh, dramatic warning line in your own words, to him by name (ইউসুফ ভাই / বস), like a shiver before a scary guest — never the same line twice (e.g. the feeling of "সাবধানে কথা বলবেন ইউসুফ ভাই, ভয়ংকর রাফি আসছে…"). Nothing else.' };
+    return { ok: true, instruction: 'Done: RAFI (formerly IRIS) is coming on his screen. Say ONLY one short, fresh, dramatic warning line in your own words, to him by his name only (ইউসুফ — never ভাই / বস / স্যার; Dec 20 2026 owner), like a shiver before a scary guest — never the same line twice (e.g. the feeling of "সাবধানে ইউসুফ, ভয়ংকর রাফি আসছে…"). Nothing else.' };
   }
   const a = AGENTS.find((x) => x.id === who);
   if (!a) return { ok: false, instruction: 'Unknown team member. Ask him in one short line whom he wants.' };
