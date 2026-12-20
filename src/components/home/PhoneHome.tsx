@@ -254,6 +254,13 @@ export const PhoneHome: React.FC<Props> = (p) => {
         <button type="button" onClick={p.onOpenMore} aria-label="Menu" className={iconBtn}><Menu className="h-5 w-5" /></button>
         {mark(22)}
         <b className="flex-1 text-[14px] font-bold tracking-[0.32em]">{(p.settings.assistantName.trim() || 'ROSE').toUpperCase()}</b>
+        {/* 🔒 Dec 20 2026 10:56 (owner OK, home_tidy_demo): ADMIN and RAFI are small icons in the header (admin only) */}
+        {p.isAdmin && (
+          <button type="button" onClick={p.onOpenAdmin} data-testid="home-admin-bar" aria-label="Admin" className={iconBtn} style={{ border: `1px solid ${C.line}` }}>
+            <Crown className="h-4 w-4" style={{ color: '#D97706' }} />
+          </button>
+        )}
+        {p.isAdmin && <IrisButton icon />}
         <button
           type="button"
           onClick={() => (voiceOn ? setVoiceMuted(!micMuted) : p.onToggleVoice())}
@@ -282,29 +289,12 @@ export const PhoneHome: React.FC<Props> = (p) => {
         </button>
       </header>
 
-      {/* greeting + status, on top of the picture */}
-      <div className="pointer-events-none relative z-10 flex items-start gap-2 px-3 pt-3">
-        <div className="pointer-events-auto min-w-0 flex-1 px-3 py-2" style={{ background: glass }}>
-          <p className="text-[9.5px] font-semibold tracking-[0.22em]" style={{ color: C.mu }}>{g.date}</p>
-          <p className="truncate text-[19px] leading-tight" style={{ color: C.mu, fontWeight: 300 }}>
-            {g.word}{g.name ? ', ' : ''}<b style={{ color: C.ink, fontWeight: 800 }}>{g.name}</b>
-          </p>
-        </div>
-        {p.isAdmin && (
-          <div className="pointer-events-auto flex shrink-0 flex-col items-end gap-1.5">
-            <button type="button" onClick={p.onOpenAdmin} data-testid="home-admin-bar" className="flex h-7 items-center gap-1 px-2 text-[10px] font-bold tracking-wider" style={{ border: `1px solid ${C.line}`, background: glass }}>
-              <Crown className="h-3 w-3" style={{ color: '#D97706' }} />ADMIN
-            </button>
-            <IrisButton />
-          </div>
-        )}
-      </div>
-      <div className="pointer-events-none relative z-10 mt-2 flex items-center justify-between px-3">
-        <span className="flex items-center gap-1.5 bg-black/55 px-2 py-1 text-[9.5px] font-bold tracking-[0.16em] text-white">
-          <span className="h-[7px] w-[7px]" style={{ background: !hasKey ? '#D97706' : voiceOn ? stage.color : '#16A34A' }} />
-          {!hasKey ? 'ADD KEY' : voiceOn ? label : 'ONLINE'}
-        </span>
-        <span className="px-2 py-0.5 text-[10px] font-extrabold tracking-[0.2em] text-white" style={{ background: 'rgba(0,0,0,.55)', border: `1px solid ${stage.color}` }}>{stage.name}</span>
+      {/* greeting straight on the picture (no box); status moved down above the write box */}
+      <div className="pointer-events-none relative z-10 px-4 pt-3 text-white" style={{ textShadow: '0 1px 6px rgba(0,0,0,.55)' }}>
+        <p className="text-[9.5px] font-semibold tracking-[0.24em]">{g.date}</p>
+        <p className="truncate text-[20px] leading-tight" style={{ fontWeight: 300 }}>
+          {g.word}{g.name ? ', ' : ''}<b style={{ fontWeight: 800 }}>{g.name}</b>
+        </p>
       </div>
 
       <div className="pointer-events-none relative z-0 flex-1" />
@@ -314,14 +304,20 @@ export const PhoneHome: React.FC<Props> = (p) => {
         {live && (
           <div className="line-clamp-3 px-3 py-2 text-[13.5px] leading-snug" style={{ background: glass, color: C.ink, border: `2px solid ${stage.color}` }}>{live}</div>
         )}
-        <div className="pointer-events-none flex h-5 items-end justify-center gap-[3px]" aria-hidden="true">
-          {bars.map((v, i) => (
-            <i key={i} className="block w-[3px] transition-[height] duration-100" style={{ height: 3 + (active ? v * (6 + lvl * 14) : 0), background: stage.color, opacity: active ? 0.95 : 0.5 }} />
-          ))}
+        {/* status line: dot · what is happening · voice bars (one small line instead of chips at the top) */}
+        <div className="pointer-events-none flex h-5 items-center gap-2" aria-hidden="true">
+          <span className="flex items-center gap-1.5 bg-black/55 px-2 py-[3px] text-[9.5px] font-bold tracking-[0.16em] text-white">
+            <span className="h-[7px] w-[7px]" style={{ background: !hasKey ? '#D97706' : voiceOn ? stage.color : '#16A34A' }} />
+            {!hasKey ? 'ADD KEY' : voiceOn ? `${stage.id === 'rose' ? '' : stage.name + ' · '}${label}` : `TAP OR SAY “${stage.id === 'rose' ? 'রোজ' : stage.name}”`}
+          </span>
+          {voiceOn && (
+            <span className="flex h-5 items-center gap-[3px]">
+              {bars.map((v, i) => (
+                <i key={i} className="block w-[3px] transition-[height] duration-100" style={{ height: 3 + (active ? v * (6 + lvl * 14) : 0), background: stage.color, opacity: active ? 0.95 : 0.5 }} />
+              ))}
+            </span>
+          )}
         </div>
-        {!voiceOn && vs !== 'error' && (
-          <p className="pointer-events-none text-center text-[9.5px] font-bold tracking-[0.24em] text-white" style={{ textShadow: '0 1px 4px rgba(0,0,0,.7)' }}>TAP OR SAY “{stage.id === 'rose' ? 'রোজ' : stage.name}”</p>
-        )}
         {pending?.pendingAction && (
           <ActionConfirmCard
             action={pending.pendingAction}

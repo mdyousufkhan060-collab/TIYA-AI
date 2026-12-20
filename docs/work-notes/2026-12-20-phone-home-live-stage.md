@@ -47,3 +47,7 @@ public/avatars/rose/{idle,listen,talk}.mp4 made here (6 s loops, 720x1280, mouth
 - LiveAvatar.tsx: only the video on screen plays; hidden ones are paused (keep their frame, change still instant).
 - PhoneHome.tsx: backdrop blur removed from all glass layers (blur over a playing video is heavy on the phone); glass a little more solid (.9 / .74).
 - Mic gate / echo guard (clientApi.ts) not touched.
+
+## 10:57 update — tidy top (owner OK on home_tidy_demo)
+- PhoneHome.tsx: greeting sits straight on the video (white text, shadow, no box). ADMIN (crown) and RAFI (eye) are small square icons in the header (admin/owner only). The LISTENING/ROSE chips at the top are gone; one status line above the write box: dot · state (agent name only when it isn't ROSE) · voice bars; "TAP OR SAY" shows there when the voice is off.
+- IrisButton.tsx: new `icon` prop (square 👁 only), other uses unchanged.

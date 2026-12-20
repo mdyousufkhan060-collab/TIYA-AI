@@ -24,7 +24,7 @@ let holder: symbol | null = null;
 type Rep = { id: string; summary: string; users?: Array<{ problem: string; fix: string; lane: string }>; videos?: Array<{ title: string; points: string[]; for_us: string; lane?: string }>; site: Array<{ text: string }>; news: Array<{ title: string; bn: string }>; ideas: Array<{ text: string; lane: string }> };
 
 let lastCall = 0;
-export const IrisButton: React.FC<{ pc?: boolean }> = ({ pc }) => {
+export const IrisButton: React.FC<{ pc?: boolean; icon?: boolean }> = ({ pc, icon }) => {
   const [owner, setOwner] = useState(false);
   const [step, setStep] = useState<'' | 'enter' | 'open' | 'stage'>('');
   // 22:50 (owner): called by voice / ROSE → big screen (stage); his tap on the button → the chat
@@ -84,10 +84,12 @@ export const IrisButton: React.FC<{ pc?: boolean }> = ({ pc }) => {
     <>
       <button type="button" data-testid={pc ? 'pc-iris-btn' : 'home-iris-bar'} title="RAFI (only you)"
         onClick={() => { if (!take()) return; /* 🔒 Dec 19 2026 (owner): his tap = RAFI floats on his own stage and TALKS with the live voice (like when ROSE calls him), not the text chat; tap again on the stage = his report page */ mode.current = 'stage'; if (step === 'stage') { setStep('open'); return; } if (talkAgent() === 'iris') { setStep('stage'); if (!(window as unknown as { __roseVoiceOn?: boolean }).__roseVoiceOn) window.dispatchEvent(new Event('iris-arrived')); return; } irisAudio(); setStep('enter'); }}
-        className={pc
+        className={icon
+          ? 'flex h-9 w-9 shrink-0 items-center justify-center border border-[#7C3AED] text-[15px]' /* 🔒 Dec 20 2026 10:56 (owner OK, home_tidy_demo): small square icon in the phone home header */
+          : pc
           ? 'flex h-9 shrink-0 items-center gap-1.5 border border-[#7C3AED] bg-[var(--tb-card)] px-3 text-[12px] font-bold tracking-wide text-[#7C3AED]' /* 🔒 Dec 19 2026 (owner OK, admin_frame_mockup): thin square tag */
           : 'ml-1.5 flex h-7 items-center gap-1 rounded-full border border-violet-300/50 bg-[#140a28]/80 px-2.5 text-[10px] font-bold tracking-wider text-violet-200 backdrop-blur-sm active:scale-95'}>
-        👁 <span className="flex flex-col items-start leading-none">RAFI{!pc && <span className="mt-px text-[7.5px] font-semibold tracking-normal">রাফি</span>}</span>
+        {icon ? '👁' : <>👁 <span className="flex flex-col items-start leading-none">RAFI{!pc && <span className="mt-px text-[7.5px] font-semibold tracking-normal">রাফি</span>}</span></>}
       </button>
       {step === 'enter' && <IrisEntrance onDone={arrived} />}
       {step === 'stage' && <IrisStage onChat={toChat} />}
