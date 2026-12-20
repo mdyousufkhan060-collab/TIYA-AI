@@ -16,6 +16,7 @@ import { supabase } from '../../lib/supabase';
 import { AskHost, askType, askYes, tell } from './AskDialog';
 import { STORE_PLANS, STORE_TOTALS, TRIAL_DAYS, type StorePlanId } from '../../utils/storePlans';
 import { ReachBody, StageFilter, stageOf, type StageKey } from './CustomerReach';
+import { SignInChips, signInText } from './SignInWith'; // 🔒 Dec 20 2026 (owner OK)
 import { CustSection, CustomerTabs, inTab, savedTab, usedRose, type CustTab } from './CustomerTabs'; // 🔒 Dec 20 2026 (owner OK)
 import { CustomerPageTop, GmailPic, shopHost } from './CustomerPageTop'; // 🔒 Dec 18 2026 (owner OK, Customers-page-mockup-v2): one Gmail = its own page
 import { useBackHandler } from '../../lib/backStack';
@@ -32,6 +33,7 @@ type Cust = {
   website: { plan: string; ends_at: string; months: number; starts_at?: string; amount?: number | null; trial_used?: boolean; stores_limit?: number; products_limit?: number; staff_limit?: number } | null; stores: Store[];
   yearly: { status: string | null; ends_at: string | null; source?: string | null } | null;
   business: { name: string | null; logo: string | null; city: string | null } | null;
+  providers?: string[] | null; last_sign_in_at?: string | null;
 };
 type Plan = { name: string; price_bdt: number; months: number; voice_credits: number; text_credits: number; tokens?: number | null };
 /** 🔒 Dec 4 2026 12:11 (owner OK): ONE balance of ROSE tokens. 1 token = 10 paisa; voice 112 a minute (Dec 15, was 80), text 3 a reply */
@@ -399,6 +401,7 @@ const CustomerCard: React.FC<{
               {web && <span className={`rounded-full px-2 py-0.5 text-[9.5px] font-extrabold ${webTrial ? 'bg-amber-200 text-amber-900' : 'bg-blue-600 text-white'}`}>{webTrial ? `WEBSITE TRIAL · ${daysLeft(c.website?.ends_at)}D` : 'WEBSITE'}</span>}
               {showWeb && <ChannelMini userId={c.id} />}
               {!isAdmin && (() => { const st = stageOf(c); if (st.key === 'trial' || st.key === 'ending' || (st.key === 'paid' && (rosePrem || web))) return null; return <span className={`rounded-full px-2 py-0.5 text-[9.5px] font-extrabold ${st.cls}`}>{st.label}</span>; })()}
+              <SignInChips providers={c.providers} />
             </span>
           </span>
           <ChevronRight className="h-5 w-5 shrink-0 text-pink-600" />
@@ -438,6 +441,7 @@ const CustomerCard: React.FC<{
             chip={!yearTaken && !rosePrem ? 'ROSE FREE' : yearTaken ? (c.yearly?.status === 'off' ? 'OFF' : live(c.yearly?.ends_at) ? `${c.yearly?.status === 'trial' ? 'FREE TRIAL' : c.yearly?.source === 'lifetime' ? 'FREE 1 YEAR · LIFETIME' : 'PREMIUM'} · ${daysLeft(c.yearly?.ends_at)}D LEFT` : 'ENDED') : 'FREE PLAN'} chipOn={year}
             info={`${c.blocked ? 'LOGIN BLOCKED · ' : ''}last seen ${day(c.last_seen_at)}`}>
             {/* 🔒 Dec 18 2026: MODE buttons moved to the top of the Gmail's page (CustomerPageTop.tsx) */}
+            <Line k="SIGNED IN WITH" v={signInText(c.providers, c.last_sign_in_at)} />
             {c.mode !== 'business' && (
               <Line k="BUSINESS ACCESS" v={c.biz_access === true ? `Shop + Business bar ON · ROSE stays ${(c.mode || 'personal').toUpperCase()}` : 'Off · only ROSE buttons'}
                 right={<Switch on={c.biz_access === true} busy={busy === c.id + 'biz'} onChange={(v) => void flipBiz(c, v)} testId="cust-biz-access" />} />

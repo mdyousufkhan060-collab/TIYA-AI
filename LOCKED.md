@@ -1468,3 +1468,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-20 SEO guide: /blog/ponner-description-lekhar-niyom (product description writing) — public/seo/blog-ponner-description-lekhar-niyom.html, blog.html, sitemap.xml (scheduled SEO run)
 - 2026-12-20 MIRA human talk section in site_settings.sales_talk (live) + Messenger memory 16 lines (needs fb-webhook deploy)
 - 2026-12-20 Admin 2.1 Customers four parts + ADMIN › on rows (CustomerTabs.tsx, AdminCustomers.tsx)
+- 2026-12-20 Facebook sign-in button (shows when provider ON) + admin SIGNED IN WITH (FacebookSignIn.tsx, SignInWith.tsx, admin_customers providers)

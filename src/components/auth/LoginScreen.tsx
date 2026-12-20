@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { mapAuthErrorToBengali } from '../../utils/authErrors';
@@ -6,6 +6,7 @@ import { ForgotPasswordFlow } from './ForgotPasswordFlow';
 import { usePanelLight } from '../../hooks/usePanelLight';
 import { AuthShell, RedButton, authColors, authBoxStyle, RED, lab, box, inp } from './AuthShell';
 import { PasswordRule, PwTick, pwOk, pwProblem } from './PasswordRule';
+import { FacebookLogo, facebookSignIn, returnedSignInError, useFacebookOn } from './FacebookSignIn'; // 🔒 Dec 20 2026 (owner OK)
 
 type AuthTab = 'signin' | 'signup';
 
@@ -36,6 +37,14 @@ export const LoginScreen: React.FC = () => {
   const [phone, setPhone] = useState('');
   const [agree, setAgree] = useState(false);
   const [light, flipLight] = usePanelLight();
+  const fbOn = useFacebookOn();
+  useEffect(() => { const e = returnedSignInError(); if (e) setErrorBn(e); }, []);
+  const [fbLoading, setFbLoading] = useState(false);
+  const handleFacebookSignIn = async () => {
+    setErrorBn(''); setInfoBn(''); setFbLoading(true);
+    const err = await facebookSignIn((window as any).TiyaNative ? 'https://www.myrosebd.com/app-return.html' : `${window.location.origin}/app${storeIntent() ? '?open=store' : ''}`);
+    if (err) { setErrorBn(mapAuthErrorToBengali(err)); setFbLoading(false); }
+  };
 
   const handleGoogleSignIn = async () => {
     setErrorBn('');
@@ -193,12 +202,22 @@ export const LoginScreen: React.FC = () => {
         <h1 className="m-0 font-[Sora,sans-serif] text-[26px] font-extrabold lg:text-[28px]" style={{ color: c.text }}>{tab === 'signin' ? 'Welcome back' : 'Create account'}</h1>
         <p className="mt-1 text-[15px]" style={{ color: c.mute }}>{tab === 'signin' ? 'Sign in to talk with ROSE' : 'Start talking with ROSE today'}</p>
       </div>
-      <button type="button" onClick={handleGoogleSignIn} disabled={googleLoading || loading} data-testid="google-signin-button"
+      <div className={fbOn ? 'grid grid-cols-2 gap-2.5' : 'flex flex-col'}>
+      <button type="button" onClick={handleGoogleSignIn} disabled={googleLoading || fbLoading || loading} data-testid="google-signin-button"
         className="rl-up flex h-[52px] items-center justify-center gap-2.5 border-[1.5px] text-[15px] font-semibold disabled:opacity-60"
         style={{ borderColor: c.line, background: light ? '#FFFFFF' : c.bg, color: c.text, animationDelay: '.45s' }}>
         {googleLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : googleIcon}
-        {tab === 'signin' ? 'Continue with Google' : 'Sign up with Google'}
+        {fbOn ? 'Google' : tab === 'signin' ? 'Continue with Google' : 'Sign up with Google'}
       </button>
+      {fbOn && (
+        <button type="button" onClick={() => void handleFacebookSignIn()} disabled={googleLoading || fbLoading || loading} data-testid="facebook-signin-button"
+          className="rl-up flex h-[52px] items-center justify-center gap-2.5 border-[1.5px] text-[15px] font-semibold disabled:opacity-60"
+          style={{ borderColor: c.line, background: light ? '#FFFFFF' : c.bg, color: c.text, animationDelay: '.45s' }}>
+          {fbLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <FacebookLogo />}
+          Facebook
+        </button>
+      )}
+      </div>
       <div className="rl-up flex items-center gap-3 text-[13px] font-medium" style={{ color: c.mute, animationDelay: '.53s' }}>
         <span className="h-px flex-1" style={{ background: c.line }} />or<span className="h-px flex-1" style={{ background: c.line }} />
       </div>
