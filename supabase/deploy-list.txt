@@ -1,0 +1,4 @@
+# One function per line: name [--no-verify-jwt]. Pushing a change here deploys them (workflow deploy-functions).
+# 2026-12-20 Messenger one-reply fix + 16-line memory; website chat duplicate guard
+fb-webhook --no-verify-jwt
+rose-chat --no-verify-jwt
