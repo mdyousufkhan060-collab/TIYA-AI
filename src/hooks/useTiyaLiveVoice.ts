@@ -44,6 +44,8 @@ import { NavigationCommand, parseNavigationCommand } from '../utils/tiyaNavigati
 
 // LOCKED (owner, Dec 3 2026 11:43 PM): the one voice model for every user (see connect below)
 export const FAST_LIVE_MODEL = 'gemini-3.8-live';
+/** Dec 20 2026: owner-only trial of the newest Live model (see docs/work-notes/2026-12-20-live-1-trial.md) */
+export const OWNER_TRIAL_MODEL = 'gemini-live-1';
 export const SPARE_LIVE_MODEL = 'gemini-2.5-flash-native-audio-preview-12-2025';
 
 interface UseTiyaLiveVoiceOptions {
@@ -442,8 +444,10 @@ export function useTiyaLiveVoice({
       // LOCKED (owner, Dec 3 2026 11:43 PM: "সব মডেল ফালাইয়া দাও … যেটা ফাস্ট মডেল … ফ্রি হোক পেইড হোক সমান"):
       // ONE fast voice model for everyone (free key, own key, Premium), whatever was picked in Settings before.
       // gemini-3.8-live = Google's GA low-latency voice model (free tier too); 2.5 native audio only as a spare.
-      const primaryModel = FAST_LIVE_MODEL;
-      const fallbackModels = [SPARE_LIVE_MODEL];
+      // 🔒 Dec 20 2026 11:57 (owner: "যেটা ভালো মনে হয় করো"): TRIAL of Google's newest voice model gemini-live-1 (Dec 16 2026)
+      // for the OWNER only; if it does not open, 3.8 Live and the spare follow at once. Everyone else unchanged.
+      const primaryModel = isOwnerRef.current ? OWNER_TRIAL_MODEL : FAST_LIVE_MODEL;
+      const fallbackModels = isOwnerRef.current ? [FAST_LIVE_MODEL, SPARE_LIVE_MODEL] : [SPARE_LIVE_MODEL];
 
       ws.send(
         JSON.stringify({

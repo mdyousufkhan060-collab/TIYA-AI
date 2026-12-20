@@ -1454,3 +1454,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-20 11:10 · RAFI stage: round globe, moves up when he talks, info cards below · src/components/iris/IrisStage.tsx, RafiGlobe.tsx
 - 2026-12-20 11:22 · Voice steps 1+2: phone voiceIsolation, start-of-speech sensitivity by room noise · useTiyaLiveVoice.ts, clientApi.ts, roomNoise.ts
 - 2026-12-20 11:50 · Voice: mic reopened when it gives zeros mid-talk; RAFI findings only when asked · useTiyaLiveVoice.ts, agentBrains/iris.ts
+- 2026-12-20 12:00 · Owner-only trial of gemini-live-1 (fallback 3.8 Live) · useTiyaLiveVoice.ts, clientApi.ts
