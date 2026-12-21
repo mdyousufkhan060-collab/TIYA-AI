@@ -78,6 +78,7 @@ import { inAppSearch } from './currentApp';
 import { adminHeartContext } from '../utils/roseFiles/adminHeart';
 import { saveRoomNoise, startSensitivity } from './roomNoise';
 import { BENGALI_DIALECTS, DEFAULT_LIVE_MODELS, LiveModelInfo, languageCode } from '../types/tiya';
+import { banglaLetters, txHintOn, txHintRefused } from './txFix';
 
 // Phone actions for answers that come without tools (Groq): one JSON at the end, run by the app.
 const GROQ_ACTION_RULE =
@@ -856,8 +857,8 @@ const liveExtrasOn = () => false && (() => { try { return localStorage.getItem(E
 // language is left to guess. The heard-text now asks for Bangla (+ English words); if a model refuses the field, the next
 // try goes without it, once, and remembers (rose_tx_lang_off).
 const TX_KEY = 'rose_tx_lang_off';
-const txConfig = () => { try { return localStorage.getItem(TX_KEY) === '1' ? {} : { languageCodes: ['bn-BD', 'en-US'] }; } catch { return {}; } };
-const txLangOff = (e: unknown) => { if (/languageCodes|language_codes|input_audio_transcription|inputAudioTranscription/i.test(errMsg(e))) { try { localStorage.setItem(TX_KEY, '1'); } catch { /* ignore */ } } };
+const txConfig = () => (txHintOn() ? { languageCodes: ['bn-BD', 'en-US'] } : {}); // 🔒 Dec 21 2026: refusal remembered 12 h only (txFix.ts)
+const txLangOff = (e: unknown) => { if (/languageCodes|language_codes|input_audio_transcription|inputAudioTranscription/i.test(errMsg(e))) txHintRefused(); }; void TX_KEY;
 const liveExtrasOff = () => { try { localStorage.setItem(EXTRAS_KEY, '1'); } catch { /* ignore */ } };
 
 export class LocalLiveSocket {
@@ -1658,6 +1659,7 @@ export class LocalLiveSocket {
     if (message?.goAway && !this.swapping) { this.swapWanted = true; this.trySwapQuiet(0); }
     const content = message.serverContent;
     if (content?.inputTranscription?.text) {
+      content.inputTranscription.text = banglaLetters(content.inputTranscription.text); // 🔒 Dec 21 2026: Hindi letters → Bangla (txFix.ts)
       this.liveUserText += content.inputTranscription.text;
       this.turnHeard += content.inputTranscription.text;
       // 🔒 Dec 12 2026: a spoken MY ROSE BD bill ask → tell the model once which tool (billTool.ts)
