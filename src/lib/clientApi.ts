@@ -1,3 +1,4 @@
+import { playVoiceRule } from './playVoiceRule'; // 🔒 Dec 21 2026: Play app never claims to comment/post
 import { getLiveToken, reportLiveUsage } from './liveToken';
 import { spokenName } from '../utils/spokenName';
 import { HEARING_RULE } from './hearingRule';
@@ -1254,7 +1255,7 @@ export class LocalLiveSocket {
               ...(liveExtrasOn() ? { enableAffectiveDialog: true } : {}), // 🔒 Dec 10 2026: hears his feeling in his voice
             },
             ...(liveExtrasOn() ? { proactivity: { proactiveAudio: true } } : {}), // 🔒 Dec 10 2026: TV / other people → no reply
-            systemInstruction: { parts: [{ text: agentTop() + promptForLive(systemInstruction) + AGENT_CALL_RULE + HEARING_RULE + voiceRule(this.language) + LEARN_RULE + agentPersona() }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts); Dec 10: calling a team member
+            systemInstruction: { parts: [{ text: agentTop() + promptForLive(systemInstruction) + AGENT_CALL_RULE + HEARING_RULE + voiceRule(this.language) + playVoiceRule() + LEARN_RULE + agentPersona() }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts); Dec 10: calling a team member
             tools,
             inputAudioTranscription: localStorage.getItem(TX_KEY) === '1' ? {} : voiceHint(this.language), // 🔒 Dec 21 2026: the user's chosen language (voiceLang.ts)
             outputAudioTranscription: {},
@@ -1345,7 +1346,7 @@ export class LocalLiveSocket {
               ...(liveExtrasOn() ? { enableAffectiveDialog: true } : {}), // 🔒 Dec 10 2026: hears his feeling in his voice
             },
             ...(liveExtrasOn() ? { proactivity: { proactiveAudio: true } } : {}), // 🔒 Dec 10 2026: TV / other people → no reply
-            systemInstruction: { parts: [{ text: agentTop() + promptForLive(systemInstruction) + AGENT_CALL_RULE + HEARING_RULE + voiceRule(this.language) + LEARN_RULE + agentPersona() }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts); Dec 10: calling a team member
+            systemInstruction: { parts: [{ text: agentTop() + promptForLive(systemInstruction) + AGENT_CALL_RULE + HEARING_RULE + voiceRule(this.language) + playVoiceRule() + LEARN_RULE + agentPersona() }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts); Dec 10: calling a team member
             tools,
             inputAudioTranscription: localStorage.getItem(TX_KEY) === '1' ? {} : voiceHint(this.language), // 🔒 Dec 21 2026: the user's chosen language (voiceLang.ts)
             outputAudioTranscription: {},
