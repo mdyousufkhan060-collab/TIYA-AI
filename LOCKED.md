@@ -1473,3 +1473,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-21 · RAFI red everywhere + seen on the phone home (RafiHomeStage.tsx, useRafiPhoneHome.ts, LiveAvatar.tsx, iris/*). Note: docs/work-notes/2026-12-21-rafi-red-phone-home.md. LOCKED.
 - 2026-12-21 · Phone home: greeting, status line and write box removed; one big bouncing round ball = talk/stop (HomeBall.tsx, PhoneHome.tsx). Note: docs/work-notes/2026-12-21-home-ball.md. LOCKED.
 - 2026-12-21 · Voice heard-text: Bangla hint retried after 12 h, Hindi letters → Bangla (txFix.ts, clientApi.ts). Note: docs/work-notes/2026-12-21-voice-bangla-text.md. LOCKED.
+- 2026-12-21 · Voice language follows Settings › Language on every model (voiceLang.ts, clientApi.ts). Note: docs/work-notes/2026-12-21-voice-language-follows-setting.md. LOCKED.

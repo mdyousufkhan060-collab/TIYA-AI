@@ -78,7 +78,7 @@ import { inAppSearch } from './currentApp';
 import { adminHeartContext } from '../utils/roseFiles/adminHeart';
 import { saveRoomNoise, startSensitivity } from './roomNoise';
 import { BENGALI_DIALECTS, DEFAULT_LIVE_MODELS, LiveModelInfo, languageCode } from '../types/tiya';
-import { banglaLetters } from './txFix';
+import { hint as voiceHint, rule as voiceRule, fixLetters } from './voiceLang';
 
 // Phone actions for answers that come without tools (Groq): one JSON at the end, run by the app.
 const GROQ_ACTION_RULE =
@@ -857,9 +857,8 @@ const liveExtrasOn = () => false && (() => { try { return localStorage.getItem(E
 // language is left to guess. The heard-text now asks for Bangla (+ English words); if a model refuses the field, the next
 // try goes without it, once, and remembers (rose_tx_lang_off).
 const TX_KEY = 'rose_tx_lang_off';
-// 🔒 Dec 21 2026 21:00 (owner: "আমি কথা বলছি রোজ কথা বলছে না"): the newer live models (gemini-3.x-live) go silent with the
-// Bangla hint, so it is sent only to the native-audio models where it always worked; the 12-h retry is undone.
-const txConfig = (modelId = '') => { try { return localStorage.getItem(TX_KEY) === '1' || !/native-audio/i.test(modelId) ? {} : { languageCodes: ['bn-BD', 'en-US'] }; } catch { return {}; } };
+// 🔒 Dec 21 2026 22:15 (owner: "বাংলা সিলেক্ট করলে বাংলায়, হিন্দি সিলেক্ট করলে হিন্দিতে"): the hint now follows the language he
+// picked (voiceLang.ts) on every model — Google documents languageCodes for gemini-3.8-live too. Only a server refusal turns it off.
 const txLangOff = (e: unknown) => { if (/languageCodes|language_codes|input_audio_transcription|inputAudioTranscription/i.test(errMsg(e))) { try { localStorage.setItem(TX_KEY, '1'); } catch { /* ignore */ } } };
 const liveExtrasOff = () => { try { localStorage.setItem(EXTRAS_KEY, '1'); } catch { /* ignore */ } };
 
@@ -1255,9 +1254,9 @@ export class LocalLiveSocket {
               ...(liveExtrasOn() ? { enableAffectiveDialog: true } : {}), // 🔒 Dec 10 2026: hears his feeling in his voice
             },
             ...(liveExtrasOn() ? { proactivity: { proactiveAudio: true } } : {}), // 🔒 Dec 10 2026: TV / other people → no reply
-            systemInstruction: { parts: [{ text: agentTop() + promptForLive(systemInstruction) + AGENT_CALL_RULE + HEARING_RULE + LEARN_RULE + agentPersona() }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts); Dec 10: calling a team member
+            systemInstruction: { parts: [{ text: agentTop() + promptForLive(systemInstruction) + AGENT_CALL_RULE + HEARING_RULE + voiceRule(this.language) + LEARN_RULE + agentPersona() }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts); Dec 10: calling a team member
             tools,
-            inputAudioTranscription: txConfig(modelId),
+            inputAudioTranscription: localStorage.getItem(TX_KEY) === '1' ? {} : voiceHint(this.language), // 🔒 Dec 21 2026: the user's chosen language (voiceLang.ts)
             outputAudioTranscription: {},
             contextWindowCompression: { triggerTokens: 20000, slidingWindow: { targetTokens: 15000 } } /* 🔒 Dec 15 2026 (owner: "খরচ কমাও"): 24k/16k → 20k/15k; measured ~22k billed per turn at 24k. Dec 14: 48k/30k → 24k/16k (core prompt + tools stay; older talk trimmed sooner) */, // Dec 6 2026: long talks stay fast; 🔒 Dec 9 2026 (cost): trim old talk at 48k, not near the model's limit — every turn re-bills the whole window
             realtimeInputConfig: {
@@ -1346,9 +1345,9 @@ export class LocalLiveSocket {
               ...(liveExtrasOn() ? { enableAffectiveDialog: true } : {}), // 🔒 Dec 10 2026: hears his feeling in his voice
             },
             ...(liveExtrasOn() ? { proactivity: { proactiveAudio: true } } : {}), // 🔒 Dec 10 2026: TV / other people → no reply
-            systemInstruction: { parts: [{ text: agentTop() + promptForLive(systemInstruction) + AGENT_CALL_RULE + HEARING_RULE + LEARN_RULE + agentPersona() }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts); Dec 10: calling a team member
+            systemInstruction: { parts: [{ text: agentTop() + promptForLive(systemInstruction) + AGENT_CALL_RULE + HEARING_RULE + voiceRule(this.language) + LEARN_RULE + agentPersona() }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts); Dec 10: calling a team member
             tools,
-            inputAudioTranscription: txConfig(modelId),
+            inputAudioTranscription: localStorage.getItem(TX_KEY) === '1' ? {} : voiceHint(this.language), // 🔒 Dec 21 2026: the user's chosen language (voiceLang.ts)
             outputAudioTranscription: {},
             contextWindowCompression: { triggerTokens: 20000, slidingWindow: { targetTokens: 15000 } } /* 🔒 Dec 15 2026 (owner: "খরচ কমাও"): 24k/16k → 20k/15k; measured ~22k billed per turn at 24k. Dec 14: 48k/30k → 24k/16k (core prompt + tools stay; older talk trimmed sooner) */, // Dec 6 2026: long talks stay fast; 🔒 Dec 9 2026 (cost): trim old talk at 48k, not near the model's limit — every turn re-bills the whole window
             // background noise should not count as the user talking
@@ -1661,7 +1660,7 @@ export class LocalLiveSocket {
     if (message?.goAway && !this.swapping) { this.swapWanted = true; this.trySwapQuiet(0); }
     const content = message.serverContent;
     if (content?.inputTranscription?.text) {
-      content.inputTranscription.text = banglaLetters(content.inputTranscription.text); // 🔒 Dec 21 2026: Hindi letters → Bangla (txFix.ts)
+      content.inputTranscription.text = fixLetters(content.inputTranscription.text, this.language); // 🔒 Dec 21 2026: Hindi letters → Bangla (txFix.ts)
       this.liveUserText += content.inputTranscription.text;
       this.turnHeard += content.inputTranscription.text;
       // 🔒 Dec 12 2026: a spoken MY ROSE BD bill ask → tell the model once which tool (billTool.ts)
