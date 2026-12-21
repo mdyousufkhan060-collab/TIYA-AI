@@ -19,6 +19,7 @@ import { isVoiceMuted, onVoiceMuted, setVoiceMuted } from '../../lib/voiceMute';
 import { ChatMessage, PhoneAction, SettingsPageId, TiyaSettings, VoiceState } from '../../types/tiya';
 import { ActionConfirmCard } from '../ActionConfirmCard';
 import { IrisButton } from '../iris/IrisButton';
+import { HomeBall } from './HomeBall'; // 🔒 Dec 21 2026 (owner): the round ball
 import { typedPart, useVoiceCaptions } from '../../lib/voiceCaptions';
 import { usePanelLight } from '../../hooks/usePanelLight';
 import { supabase } from '../../lib/supabase';
@@ -289,14 +290,7 @@ export const PhoneHome: React.FC<Props> = (p) => {
         </button>
       </header>
 
-      {/* greeting straight on the picture (no box); status moved down above the write box */}
-      <div className="pointer-events-none relative z-10 px-4 pt-3 text-white" style={{ textShadow: '0 1px 6px rgba(0,0,0,.55)' }}>
-        <p className="text-[9.5px] font-semibold tracking-[0.24em]">{g.date}</p>
-        <p className="truncate text-[20px] leading-tight" style={{ fontWeight: 300 }}>
-          {g.word}{g.name ? ', ' : ''}<b style={{ fontWeight: 800 }}>{g.name}</b>
-        </p>
-      </div>
-
+      {/* 🔒 Dec 21 2026 (owner, home_ball_mockup): greeting removed from the home */}
       <div className="pointer-events-none relative z-0 flex-1" />
 
       {/* bottom: live words · yes/no · picks · write box · tabs */}
@@ -304,20 +298,7 @@ export const PhoneHome: React.FC<Props> = (p) => {
         {live && (
           <div className="line-clamp-3 px-3 py-2 text-[13.5px] leading-snug" style={{ background: glass, color: C.ink, border: `2px solid ${stage.color}` }}>{live}</div>
         )}
-        {/* status line: dot · what is happening · voice bars (one small line instead of chips at the top) */}
-        <div className="pointer-events-none flex h-5 items-center gap-2" aria-hidden="true">
-          <span className="flex items-center gap-1.5 bg-black/55 px-2 py-[3px] text-[9.5px] font-bold tracking-[0.16em] text-white">
-            <span className="h-[7px] w-[7px]" style={{ background: !hasKey ? '#D97706' : voiceOn ? stage.color : '#16A34A' }} />
-            {!hasKey ? 'ADD KEY' : voiceOn && micMuted ? 'MIC OFF · TAP 🎤 TO TALK' : voiceOn ? `${stage.id === 'rose' ? '' : stage.name + ' · '}${label}` : `TAP OR SAY “${stage.id === 'rose' ? 'রোজ' : stage.name}”`}
-          </span>
-          {voiceOn && (
-            <span className="flex h-5 items-center gap-[3px]">
-              {bars.map((v, i) => (
-                <i key={i} className="block w-[3px] transition-[height] duration-100" style={{ height: 3 + (active ? v * (6 + lvl * 14) : 0), background: stage.color, opacity: active ? 0.95 : 0.5 }} />
-              ))}
-            </span>
-          )}
-        </div>
+        {/* 🔒 Dec 21 2026 (owner): the "TAP OR SAY" status line removed; the ball shows it */}
         {pending?.pendingAction && (
           <ActionConfirmCard
             action={pending.pendingAction}
@@ -341,30 +322,9 @@ export const PhoneHome: React.FC<Props> = (p) => {
           </button>
         ) : null}
         {/* 🔒 Dec 20 2026 10:40 (owner: "নিচে যে বাড়তি লেখাগুলো … সরিয়ে দাও"): the PICKED FOR YOU chips are gone from the home */}
-        <div className="flex h-12 w-full items-center gap-1.5 pr-1.5 pl-3.5" style={{ background: glass, border: `1px solid ${C.line}` }}>
-          <button type="button" onClick={p.onOpenChat} className="h-full min-w-0 flex-1 truncate text-left text-[13px]" style={{ color: C.mu }}>
-            {g.bn ? 'রোজকে লিখুন…' : `Write to ${stage.id === 'rose' ? 'ROSE' : stage.name}…`}
-          </button>
-          <button type="button" onClick={p.onOpenChat} aria-label="More" className="flex h-9 w-9 items-center justify-center" style={{ border: `1px solid ${C.line}` }}><Plus className="h-4 w-4" /></button>
-          <button
-            type="button"
-            onClick={() => (voiceOn ? setVoiceMuted(!micMuted) : p.onOpenChat())}
-            aria-label={voiceOn ? (micMuted ? 'Unmute my mic' : 'Mute my mic') : 'Speak to type'}
-            className="flex h-9 w-9 items-center justify-center"
-            style={micMuted && voiceOn ? { background: RED, color: '#fff' } : { border: `1px solid ${C.line}` }}
-          >
-            {micMuted && voiceOn ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-          </button>
-          <button
-            type="button"
-            onClick={p.onToggleVoice}
-            data-testid="home-talk"
-            className="flex h-9 items-center gap-1.5 px-3 text-[10.5px] font-bold tracking-[0.12em]"
-            style={voiceOn ? { background: stage.color, color: '#fff' } : { background: C.ink, color: C.bg }}
-          >
-            {voiceOn ? <><Square className="h-3.5 w-3.5" /> END</> : <><AudioLines className="h-4 w-4" /> TALK</>}
-          </button>
-        </div>
+        {/* 🔒 Dec 21 2026 (owner OK, home_ball_mockup, "আরেকটু বড়"): the write box (write / + / mic / TALK) is replaced by one
+            round ball — tap = talk, tap again = stop; writing stays in CHATS */}
+        <HomeBall on={voiceOn} speaking={vs === 'speaking'} level={lvl} color={stage.color} name={stage.name} onTap={p.onToggleVoice} />
       </div>
 
       {/* bottom tabs */}

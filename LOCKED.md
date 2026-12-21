@@ -1471,3 +1471,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-20 Facebook sign-in button (shows when provider ON) + admin SIGNED IN WITH (FacebookSignIn.tsx, SignInWith.tsx, admin_customers providers)
 - 2026-12-20 Install scope /app (ROSE + shop admin app) and shop-customer Facebook sign-in (manifest, admin-manifest.js, store-app.js)
 - 2026-12-21 · RAFI red everywhere + seen on the phone home (RafiHomeStage.tsx, useRafiPhoneHome.ts, LiveAvatar.tsx, iris/*). Note: docs/work-notes/2026-12-21-rafi-red-phone-home.md. LOCKED.
+- 2026-12-21 · Phone home: greeting, status line and write box removed; one big bouncing round ball = talk/stop (HomeBall.tsx, PhoneHome.tsx). Note: docs/work-notes/2026-12-21-home-ball.md. LOCKED.
