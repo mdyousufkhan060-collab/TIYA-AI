@@ -45,7 +45,10 @@ import { NavigationCommand, parseNavigationCommand } from '../utils/tiyaNavigati
 // LOCKED (owner, Dec 3 2026 11:43 PM): the one voice model for every user (see connect below)
 export const FAST_LIVE_MODEL = 'gemini-3.8-live';
 /** Dec 20 2026: owner-only trial of the newest Live model (see docs/work-notes/2026-12-20-live-1-trial.md) */
-export const OWNER_TRIAL_MODEL = 'gemini-3.8-live'; // 12:12: trial of gemini-live-1 stopped — it picked the wrong tool for "মিরাকে ডেকে দাও" and replies took 4–7 s after tools
+// 🔒 Dec 21 2026 22:05 (owner: "একটা বললে আরেকটা বলে, উল্টাপাল্টা"): voice_diag showed 3.8 Live writing his Bangla as Hindi/Banglish
+// ("Arooj, kaisa ho tum?") and answering an old line after a tool. OWNER-ONLY trial of the native-audio model, which also takes
+// the Bangla hint (bn-BD). If it does not open, 3.8 Live follows at once. Everyone else unchanged.
+export const OWNER_TRIAL_MODEL = 'gemini-2.5-flash-native-audio-preview-12-2025'; // was 'gemini-3.8-live' // 12:12: trial of gemini-live-1 stopped — it picked the wrong tool for "মিরাকে ডেকে দাও" and replies took 4–7 s after tools
 export const SPARE_LIVE_MODEL = 'gemini-2.5-flash-native-audio-preview-12-2025';
 
 interface UseTiyaLiveVoiceOptions {
@@ -447,7 +450,7 @@ export function useTiyaLiveVoice({
       // 🔒 Dec 20 2026 11:57 (owner: "যেটা ভালো মনে হয় করো"): TRIAL of Google's newest voice model gemini-live-1 (Dec 16 2026)
       // for the OWNER only; if it does not open, 3.8 Live and the spare follow at once. Everyone else unchanged.
       const primaryModel = isOwnerRef.current ? OWNER_TRIAL_MODEL : FAST_LIVE_MODEL;
-      const fallbackModels = isOwnerRef.current ? [FAST_LIVE_MODEL, SPARE_LIVE_MODEL] : [SPARE_LIVE_MODEL];
+      const fallbackModels = isOwnerRef.current ? [FAST_LIVE_MODEL] : [SPARE_LIVE_MODEL];
 
       ws.send(
         JSON.stringify({
