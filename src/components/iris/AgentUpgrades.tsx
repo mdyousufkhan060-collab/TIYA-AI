@@ -54,7 +54,7 @@ export const AgentUpgrades: React.FC = () => {
     <>
       {!open && (
         <button type="button" onClick={() => setOpen(true)} data-testid="iris-upgrades-tab"
-          className="fixed right-0 top-1/2 z-[242] -translate-y-1/2 rounded-l-xl border border-r-0 border-[#6d4bd8] bg-[#141c38] px-2 py-3 text-[10.5px] font-extrabold tracking-wider text-[#c9a7ff] [writing-mode:vertical-rl]">
+          className="fixed right-0 top-1/2 z-[242] -translate-y-1/2 rounded-l-xl border border-r-0 border-[#DC2626] bg-[#141c38] px-2 py-3 text-[10.5px] font-extrabold tracking-wider text-[#FCA5A5] [writing-mode:vertical-rl]">
           AGENT UPGRADES{waiting ? ` · ${waiting}` : ''}
         </button>
       )}
@@ -63,7 +63,7 @@ export const AgentUpgrades: React.FC = () => {
           style={{ animation: 'ir-in .45s ease-out' }}>
           <div className="mb-1 flex items-center gap-2">
             <span className="text-[15px] font-extrabold tracking-wide">AGENT UPGRADES</span>
-            <span className="rounded-full bg-[#2a1f4a] px-2 py-0.5 text-[10px] font-bold text-[#c9a7ff]">by RAFI · owner only</span>
+            <span className="rounded-full bg-[#3a1010] px-2 py-0.5 text-[10px] font-bold text-[#FCA5A5]">by RAFI · owner only</span>
             <button type="button" onClick={() => setOpen(false)} className="ml-auto rounded-full border border-white/15 px-2 text-[13px] text-slate-300 hover:bg-white/10" aria-label="Close">×</button>
           </div>
           <p className="mb-3 text-[12.5px] leading-snug text-[#9aa6c8]">রাফি খুঁজে দেখে কে কোথায় ভুল করছে আর অন্যরা AI কীভাবে উন্নত করছে। প্রত্যেক এজেন্টের জন্য একটা করে প্রস্তাব — আপনার YES ছাড়া কিছু বদলায় না।</p>
@@ -75,7 +75,7 @@ export const AgentUpgrades: React.FC = () => {
             return (
               <div key={a} className="mb-1.5">
                 <button type="button" onClick={() => setBar(isOpen ? '' : a)} data-testid={`upg-bar-${a}`}
-                  className={`flex w-full items-center gap-2.5 rounded-xl border px-3 py-2 text-left ${isOpen ? 'border-[#6d4bd8] bg-[#141c38]' : 'border-[#232c52] bg-[#151d3a]'}`}>
+                  className={`flex w-full items-center gap-2.5 rounded-xl border px-3 py-2 text-left ${isOpen ? 'border-[#DC2626] bg-[#141c38]' : 'border-[#232c52] bg-[#151d3a]'}`}>
                   <span className="w-5 text-[11px] text-[#7f8ab0]">{String(i + 1).padStart(2, '0')}</span>
                   <span className="grid h-7 w-7 place-items-center rounded-lg text-[11px] font-bold text-white" style={{ background: color }}>{name[0]}</span>
                   <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-bold leading-tight">{name}</span><span className="block border-t border-[#2a3360] pt-0.5 text-[11.5px] text-[#9aa6c8]">{tag}</span></span>
@@ -86,9 +86,9 @@ export const AgentUpgrades: React.FC = () => {
                   <div className="mt-1 space-y-2">
                     {!list.length && <p className="rounded-xl border border-[#232c52] bg-[#141c38] p-3 text-[12.5px] text-[#9aa6c8]">এখন কোনো প্রস্তাব নেই। IRIS প্রতিদিন দেখছে।</p>}
                     {list.map((u) => (
-                      <div key={u.id} className="rounded-xl border border-[#6d4bd8] bg-[#141c38] p-3">
+                      <div key={u.id} className="rounded-xl border border-[#DC2626] bg-[#141c38] p-3">
                         <p className="mb-2 text-[13px] font-bold">{u.title} <span className="text-[10px] font-semibold text-[#8d97b8]">· {u.kind === 'skill' ? 'SKILL' : 'CODE'} · {u.status.toUpperCase()}</span></p>
-                        {([['NOW', u.now_text, 'text-[#ff9f8a]'], ['CHANGE', u.change_text, 'text-[#7de3a7]'], ['HOW', u.how_text, 'text-[#8fc1ff]'], ['LEARNED', u.learned_text, 'text-[#c9a7ff]'], ['RISK', u.risk_text, 'text-[#ffd27a]']] as Array<[string, string | null, string]>)
+                        {([['NOW', u.now_text, 'text-[#ff9f8a]'], ['CHANGE', u.change_text, 'text-[#7de3a7]'], ['HOW', u.how_text, 'text-[#8fc1ff]'], ['LEARNED', u.learned_text, 'text-[#FCA5A5]'], ['RISK', u.risk_text, 'text-[#ffd27a]']] as Array<[string, string | null, string]>)
                           .filter(([, v]) => v).map(([k, v, c]) => (
                             <div key={k} className="mb-1.5 flex gap-2"><span className={`${K} ${c}`}>{k}</span><span className="text-[12.5px] leading-snug text-[#dfe4f3]">{v}</span></div>
                           ))}

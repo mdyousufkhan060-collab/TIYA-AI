@@ -86,6 +86,7 @@ import { stopWake } from './lib/roseWake';
 import { AgeCheckScreen } from './components/auth/AgeCheckScreen';
 import { OnboardingScreen } from './components/auth/OnboardingScreen';
 import { HomeScreen } from './components/HomeScreen';
+import { useRafiPhoneHome } from './hooks/useRafiPhoneHome';
 import { PhoneHome } from './components/home/PhoneHome'; // 🔒 Dec 20 2026 (owner OK): new phone home
 import { CameraPreview, type CameraFacing } from './components/CameraPreview';
 import { ChatScreen } from './components/ChatScreen';
@@ -1186,6 +1187,7 @@ export default function App() {
   }, []);
 
   useIrisCall(messages, isOwner, appOpenedAtRef.current, () => navigateTo('chat', 'hub', null)); // Dec 15 2026 (owner): "আইরিসকে ডাকো" → IRIS comes
+  useRafiPhoneHome(activeTab, () => navigateTo('home')); // 🔒 Dec 21 2026 (owner): RAFI called on the phone away from HOME → HOME, so he is seen
   // "camera on / off" by voice or chat turns the camera on or off
   const cameraCmdHandledRef = useRef<string>('');
   useEffect(() => {

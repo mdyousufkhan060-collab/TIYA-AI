@@ -6,7 +6,7 @@ import { INTENT } from './intent'; // 🔒 Dec 17 2026
  * IRIS as a speaker in the chat (like MIRA, ARIN…), but ONLY for the owner — never in AGENTS, team cards or other users.
  * irisAllowed is turned on by IrisButton when the owner's Gmail is signed in.
  */
-export const IRIS_INFO = { id: 'iris', name: 'RAFI', nameBn: 'রাফি', role: 'Watcher · Research', color: '#A78BFA', photo: '/iris/iris.svg', skills: '' };
+export const IRIS_INFO = { id: 'iris', name: 'RAFI', nameBn: 'রাফি', role: 'Watcher · Research', color: '#EF4444', photo: '/iris/iris.svg', skills: '' };
 
 let allowed = false;
 let report = '';

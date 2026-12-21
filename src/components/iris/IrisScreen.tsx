@@ -17,7 +17,7 @@ type Idea = { id: string; text: string; lane: string; kind: 'small' | 'big'; sta
 type Report = { id: string; created_at: string; slot: string; summary: string; site: Site[]; news: News[]; ideas: Idea[]; users?: Array<{ problem: string; count: number; fix: string; lane: string }>; videos?: Array<{ id: string; url: string; title: string; speaker: string; points: string[]; for_us: string; lane: string }> };
 
 const DOT: Record<string, string> = { ok: '#34d399', warn: '#fbbf24', bad: '#f87171' };
-const card = 'mx-3 mb-3 rounded-2xl border border-[#2a2440] bg-[#120f1f] p-3';
+const card = 'mx-3 mb-3 rounded-2xl border border-[#2a1a1a] bg-[#120808] p-3';
 const when = (s: string) => new Date(s).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 export const IrisScreen: React.FC<{ onClose: () => void }> = ({ onClose }) => {
@@ -73,19 +73,19 @@ export const IrisScreen: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[250] flex flex-col bg-[#07050d] text-[#ece8f7]" data-testid="iris-screen">
-      <header className="flex shrink-0 items-center gap-3 border-b border-[#2a2440] px-4 pt-[env(safe-area-inset-top)] [min-height:calc(3.5rem+env(safe-area-inset-top))]">
-        <button type="button" onClick={goBack} aria-label="Back" className="text-2xl text-[#a78bfa]">‹</button>
-        <span className="flex flex-col leading-none"><b className="tracking-[0.2em] text-[#a78bfa]">RAFI</b><span className="mt-0.5 text-[10px] text-[#b9aee0]">রাফি</span></span>
+    <div className="fixed inset-0 z-[250] flex flex-col bg-[#070303] text-[#ece8f7]" data-testid="iris-screen">
+      <header className="flex shrink-0 items-center gap-3 border-b border-[#2a1a1a] px-4 pt-[env(safe-area-inset-top)] [min-height:calc(3.5rem+env(safe-area-inset-top))]">
+        <button type="button" onClick={goBack} aria-label="Back" className="text-2xl text-[#F87171]">‹</button>
+        <span className="flex flex-col leading-none"><b className="tracking-[0.2em] text-[#F87171]">RAFI</b><span className="mt-0.5 text-[10px] text-[#FECACA]">রাফি</span></span>
         {/* 23:05 (owner): no recorded voice — IRIS talks only live */}
-        <span className="ml-auto rounded-lg border border-[#4b3a85] px-2 py-0.5 text-[11px] text-[#b9aee0]">{rep ? when(rep.created_at) : '—'}</span>
+        <span className="ml-auto rounded-lg border border-[#7f1d1d] px-2 py-0.5 text-[11px] text-[#FECACA]">{rep ? when(rep.created_at) : '—'}</span>
       </header>
       <div className="mx-auto w-full max-w-2xl flex-1 overflow-y-auto pb-8 pt-3">
-        <div className="mx-3 mb-3 flex items-center gap-3 rounded-2xl border border-[#4b3a85] bg-[#1b1630] p-3">
+        <div className="mx-3 mb-3 flex items-center gap-3 rounded-2xl border border-[#7f1d1d] bg-[#1a0e0e] p-3">
           <span className="text-xl">🎙</span>
-          <div className="min-w-0 flex-1"><b className="block text-sm">Talk to RAFI</b><span className="text-[11px] text-[#b9aee0]">ON = your voice goes straight to RAFI</span></div>
+          <div className="min-w-0 flex-1"><b className="block text-sm">Talk to RAFI</b><span className="text-[11px] text-[#FECACA]">ON = your voice goes straight to RAFI</span></div>
           <button type="button" onClick={flip} aria-pressed={talk} data-testid="iris-talk-switch"
-            className={`relative h-7 w-12 rounded-full transition ${talk ? 'bg-[#a78bfa]' : 'bg-[#3a3550]'}`}>
+            className={`relative h-7 w-12 rounded-full transition ${talk ? 'bg-[#F87171]' : 'bg-[#3a2a2a]'}`}>
             <span className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-all ${talk ? 'left-6' : 'left-1'}`} />
           </button>
         </div>
@@ -96,50 +96,50 @@ export const IrisScreen: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           <>
             {rep.summary && <p className={`${card} text-[13.5px] leading-relaxed`}>{rep.summary}</p>}
             <section className={card}>
-              <h5 className="mb-2 text-[11px] font-extrabold tracking-[0.12em] text-[#a78bfa]">01 · SITE CHECK</h5>
+              <h5 className="mb-2 text-[11px] font-extrabold tracking-[0.12em] text-[#F87171]">01 · SITE CHECK</h5>
               {rep.site.map((s, i) => (
                 <p key={i} className="my-1 flex gap-2 text-[13px]"><span style={{ color: DOT[s.level] }}>●</span><span className="flex-1">{s.text}</span><span className="text-[10px] text-[#8a8fa3]">{s.lane}</span></p>
               ))}
             </section>
             <section className={card}>
-              <h5 className="mb-2 text-[11px] font-extrabold tracking-[0.12em] text-[#a78bfa]">01b · PEOPLE'S PROBLEMS</h5>
+              <h5 className="mb-2 text-[11px] font-extrabold tracking-[0.12em] text-[#F87171]">01b · PEOPLE'S PROBLEMS</h5>
               {!rep.users?.length && <p className="text-[13px] text-[#8a8fa3]">No problems reported lately.</p>}
               {(rep.users || []).map((u, i) => (
                 <div key={i} className="my-2 text-[13px]"><p className="font-semibold">⚠ {u.problem} <span className="text-[10px] font-normal text-[#8a8fa3]">×{u.count} · {u.lane}</span></p><p className="text-[12.5px] text-[#c9c3dd]">→ {u.fix}</p></div>
               ))}
             </section>
             <section className={card}>
-              <h5 className="mb-2 text-[11px] font-extrabold tracking-[0.12em] text-[#a78bfa]">02 · NEW IN AI ({rep.news.length})</h5>
+              <h5 className="mb-2 text-[11px] font-extrabold tracking-[0.12em] text-[#F87171]">02 · NEW IN AI ({rep.news.length})</h5>
               {rep.news.length === 0 && <p className="text-[13px] text-[#8a8fa3]">Nothing new found this time.</p>}
               {rep.news.map((n, i) => (
                 <div key={i} className="my-2 text-[13px]">
                   <p className="font-semibold">{n.free ? '🆓 ' : '💲 '}{n.title} <span className="text-[10px] font-normal text-[#8a8fa3]">· {n.lane}</span></p>
                   <p className="text-[12.5px] text-[#c9c3dd]">{n.bn}</p>
-                  {n.link && <a href={n.link} target="_blank" rel="noreferrer noopener" className="text-[11px] text-[#a78bfa] underline">Source</a>}
+                  {n.link && <a href={n.link} target="_blank" rel="noreferrer noopener" className="text-[11px] text-[#F87171] underline">Source</a>}
                 </div>
               ))}
             </section>
             {!!rep.videos?.length && (
               <section className={card}>
-                <h5 className="mb-2 text-[11px] font-extrabold tracking-[0.12em] text-[#a78bfa]">02b · VIDEOS RAFI WATCHED</h5>
+                <h5 className="mb-2 text-[11px] font-extrabold tracking-[0.12em] text-[#F87171]">02b · VIDEOS RAFI WATCHED</h5>
                 {rep.videos.map((v) => (
                   <div key={v.id} className="my-2 text-[13px]">
                     <p className="font-semibold">▶ {v.title} <span className="text-[10px] font-normal text-[#8a8fa3]">{v.speaker ? `· ${v.speaker} ` : ''}· {v.lane}</span></p>
                     <ul className="ml-4 list-disc text-[12.5px] text-[#c9c3dd]">{v.points.map((x, i) => <li key={i}>{x}</li>)}</ul>
-                    <p className="text-[12.5px] text-[#e9ddff]">→ {v.for_us}</p>
-                    <a href={v.url} target="_blank" rel="noreferrer noopener" className="text-[11px] text-[#a78bfa] underline">Watch</a>
+                    <p className="text-[12.5px] text-[#FEE2E2]">→ {v.for_us}</p>
+                    <a href={v.url} target="_blank" rel="noreferrer noopener" className="text-[11px] text-[#F87171] underline">Watch</a>
                   </div>
                 ))}
               </section>
             )}
             <section className={card}>
-              <h5 className="mb-2 text-[11px] font-extrabold tracking-[0.12em] text-[#a78bfa]">03 · IDEAS FOR YOU</h5>
+              <h5 className="mb-2 text-[11px] font-extrabold tracking-[0.12em] text-[#F87171]">03 · IDEAS FOR YOU</h5>
               {rep.ideas.map((d) => (
                 <div key={d.id} className="my-2.5 text-[13px]">
                   <p>💡 {d.text} <span className="text-[10px] text-[#8a8fa3]">· {d.lane} · {d.kind === 'small' ? 'RAFI can prepare' : 'needs developers'}</span></p>
                   {d.status === 'new' ? (
                     <div className="mt-1.5 flex gap-2">
-                      <button type="button" onClick={() => void decide(d, 'yes')} className="rounded-lg bg-[#a78bfa] px-3 py-1 text-[11.5px] font-bold text-[#120b24]">{d.kind === 'small' ? 'Yes, do it' : 'Plan it'}</button>
+                      <button type="button" onClick={() => void decide(d, 'yes')} className="rounded-lg bg-[#F87171] px-3 py-1 text-[11.5px] font-bold text-[#1a0505]">{d.kind === 'small' ? 'Yes, do it' : 'Plan it'}</button>
                       <button type="button" onClick={() => void decide(d, 'later')} className="rounded-lg bg-[#232838] px-3 py-1 text-[11.5px] font-bold text-[#cfd3df]">Later</button>
                     </div>
                   ) : <p className="mt-1 text-[11px] text-[#34d399]">{d.status === 'yes' ? '✓ Approved' : d.status === 'done' ? '✓ Done' : '⏸ Later'}</p>}
@@ -148,9 +148,9 @@ export const IrisScreen: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             </section>
           </>
         )}
-        {msg && <p className="mx-3 mb-3 text-center text-[12px] text-[#b9aee0]">{msg}</p>}
+        {msg && <p className="mx-3 mb-3 text-center text-[12px] text-[#FECACA]">{msg}</p>}
         <div className="mx-3"><button type="button" onClick={() => void checkNow()} disabled={busy} data-testid="iris-check-now"
-          className="flex w-full items-center justify-center gap-2 rounded-2xl border border-[#4b3a85] bg-[#1b1630] py-3 text-sm font-bold text-[#d8ccff] disabled:opacity-60">
+          className="flex w-full items-center justify-center gap-2 rounded-2xl border border-[#7f1d1d] bg-[#1a0e0e] py-3 text-sm font-bold text-[#FECACA] disabled:opacity-60">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Check now</button></div>
       </div>
     </div>,

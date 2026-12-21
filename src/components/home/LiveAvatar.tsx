@@ -11,6 +11,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AGENTS } from '../../lib/agents';
 import { talkAgent } from '../../lib/agentTalk';
 import { IRIS_INFO } from '../../lib/agentBrains/iris';
+import { RafiHomeStage } from './RafiHomeStage'; // 🔒 Dec 21 2026 (owner): RAFI's globe on the home stage
 
 export type AvatarMode = 'idle' | 'listen' | 'think' | 'talk';
 
@@ -101,6 +102,8 @@ export const LiveAvatar: React.FC<{
   const lvl = Math.min(1, Math.max(0, level || 0));
   const talking = mode === 'talk';
   const anim = !reduceMotion;
+
+  if (agent.id === 'iris') return <RafiHomeStage talking={talking && voiceOut} />; // RAFI has no video: his globe
 
   return (
     <div

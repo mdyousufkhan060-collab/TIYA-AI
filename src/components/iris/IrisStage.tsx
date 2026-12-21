@@ -29,8 +29,8 @@ export const IrisStage: React.FC<{ onChat: () => void }> = ({ onChat }) => {
   // small and what he is telling comes below as cards (report, site check, people's problems, new in the world, ideas).
   const [spoke, setSpoke] = useState(false);
   useEffect(() => { if (talking && !spoke) setSpoke(true); }, [talking, spoke]);
-  const card = 'border border-[#2a2a2a] border-l-[3px] border-l-[#7C3AED] bg-[#0a0a0a] px-3 py-2.5 text-[13px] leading-relaxed';
-  const lab = 'mb-1 block text-[10.5px] font-bold tracking-[0.16em] text-[#a78bfa]';
+  const card = 'border border-[#2a2a2a] border-l-[3px] border-l-[#DC2626] bg-[#0a0a0a] px-3 py-2.5 text-[13px] leading-relaxed';
+  const lab = 'mb-1 block text-[10.5px] font-bold tracking-[0.16em] text-[#F87171]';
   return createPortal(
     <div className="fixed inset-0 z-[240] flex flex-col overflow-hidden bg-black text-[#f5f5f5]" data-testid="iris-stage">
       <header className="flex h-[52px] shrink-0 items-center gap-2.5 border-b border-[#222] px-4 pt-[env(safe-area-inset-top)]">
@@ -40,16 +40,16 @@ export const IrisStage: React.FC<{ onChat: () => void }> = ({ onChat }) => {
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className={`flex flex-col items-center ${spoke ? 'pt-4' : 'pt-[12vh]'}`} style={{ transition: 'padding .6s ease' }}>
           <RafiGlobe size={spoke ? 130 : Math.min(300, Math.round(window.innerWidth * 0.78))} talking={talking} />
-          {!spoke && <p className="mt-7 pl-[0.4em] text-[22px] font-bold tracking-[0.4em] text-[#c4b5fd]">RAFI</p>}
-          <p className="mt-3 text-[11px] tracking-[0.2em] text-[#a78bfa]">● {talking ? 'RAFI IS TALKING' : 'LISTENING · ASK ME ANYTHING'}</p>
-          {talking && <div className="mt-2 flex h-6 items-end gap-[3px]">{dots.slice(0, 16).map((h, i) => <span key={i} className="w-[3px] bg-[#7C3AED]" style={{ height: Math.min(22, h) }} />)}</div>}
+          {!spoke && <p className="mt-7 pl-[0.4em] text-[22px] font-bold tracking-[0.4em] text-[#FCA5A5]">RAFI</p>}
+          <p className="mt-3 text-[11px] tracking-[0.2em] text-[#F87171]">● {talking ? 'RAFI IS TALKING' : 'LISTENING · ASK ME ANYTHING'}</p>
+          {talking && <div className="mt-2 flex h-6 items-end gap-[3px]">{dots.slice(0, 16).map((h, i) => <span key={i} className="w-[3px] bg-[#DC2626]" style={{ height: Math.min(22, h) }} />)}</div>}
         </div>
         {spoke && (
           <div className="mx-auto mt-4 w-full max-w-[640px] space-y-2.5 px-3.5 pb-28" style={{ animation: 'ir-in .5s ease-out' }}>
             <style>{`@keyframes ir-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}`}</style>
             {rep?.summary && <div className={card}><span className={lab}>আজকের রিপোর্ট</span>{rep.summary}</div>}
             {(rep?.site || []).filter((x) => x.level !== 'ok').map((x, i) => <div key={'s' + i} className={card}><span className={lab}>{x.lane} · SITE CHECK</span><span style={{ color: DOT[x.level] || '#aaa' }}>● </span>{x.text}</div>)}
-            {(rep?.users || []).map((u, i) => <div key={'u' + i} className={card}><span className={lab}>{u.lane} · PEOPLE'S PROBLEM ×{u.count}</span>{u.problem}<br /><span className="text-[#c4b5fd]">→ {u.fix}</span></div>)}
+            {(rep?.users || []).map((u, i) => <div key={'u' + i} className={card}><span className={lab}>{u.lane} · PEOPLE'S PROBLEM ×{u.count}</span>{u.problem}<br /><span className="text-[#FCA5A5]">→ {u.fix}</span></div>)}
             {(rep?.news || []).map((n, i) => <div key={'n' + i} className={card}><span className={lab}>{n.lane} · NEW {n.free ? '· FREE' : ''}</span>{n.bn || n.title}</div>)}
             {(rep?.ideas || []).map((d, i) => <div key={'d' + i} className={card}><span className={lab}>{d.lane} · IDEA</span>{d.text}</div>)}
           </div>
@@ -57,7 +57,7 @@ export const IrisStage: React.FC<{ onChat: () => void }> = ({ onChat }) => {
       </div>
       <div className="shrink-0 px-2.5 pb-[calc(10px+env(safe-area-inset-bottom))]">
         <button type="button" onClick={onChat} aria-label="Chat with RAFI" className="flex h-12 w-full items-center border border-[#2a2a2a] pl-3.5 pr-1.5 text-left text-[13px] text-[#888]">
-          RAFI-কে লিখুন…<span className="ml-auto bg-[#7C3AED] px-3.5 py-2.5 text-[12px] font-bold tracking-wider text-white">CHAT</span>
+          RAFI-কে লিখুন…<span className="ml-auto bg-[#DC2626] px-3.5 py-2.5 text-[12px] font-bold tracking-wider text-white">CHAT</span>
         </button>
       </div>
       {/* agent upgrades come in only after RAFI has spoken (they covered the globe) */}

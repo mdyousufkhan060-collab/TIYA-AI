@@ -1,11 +1,11 @@
 /**
- * 🔒 Dec 20 2026 11:05 (owner OK, rafi_demo): RAFI's round "world" — a slowly turning globe of violet stars and lines
+ * 🔒 Dec 20 2026 11:05 (owner OK, rafi_demo): RAFI's round "world" — a slowly turning globe of red stars and lines
  * with RAFI's eye in the middle. One small canvas (cheap on the phone). `talking` makes it glow and breathe.
  */
 import React, { useEffect, useRef } from 'react';
 
 type P = { lat: number; lon: number; c: string; r: number };
-const COLORS = ['#c4b5fd', '#a78bfa', '#f0abfc', '#ffffff'];
+const COLORS = ['#FCA5A5', '#F87171', '#FDBA74', '#ffffff'];
 
 export const RafiGlobe: React.FC<{ size: number; talking: boolean }> = ({ size, talking }) => {
   const ref = useRef<HTMLCanvasElement | null>(null);
@@ -31,10 +31,10 @@ export const RafiGlobe: React.FC<{ size: number; talking: boolean }> = ({ size, 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, size, size);
       const g = ctx.createRadialGradient(c, c * 0.9, 0, c, c, R);
-      g.addColorStop(0, '#2b1458'); g.addColorStop(0.65, '#0b0420'); g.addColorStop(1, '#000');
+      g.addColorStop(0, '#3b0a0a'); g.addColorStop(0.65, '#140303'); g.addColorStop(1, '#000');
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c, c, R, 0, Math.PI * 2); ctx.fill();
       ctx.lineWidth = 1;
-      ctx.strokeStyle = 'rgba(167,139,250,.32)';
+      ctx.strokeStyle = 'rgba(248,113,113,.32)';
       for (let k = -3; k <= 3; k++) { // latitude rings
         const a = (k * Math.PI) / 8;
         ctx.beginPath(); ctx.ellipse(c, c + R * Math.sin(a), R * Math.cos(a), R * Math.cos(a) * 0.16, 0, 0, Math.PI * 2); ctx.stroke();
@@ -52,7 +52,7 @@ export const RafiGlobe: React.FC<{ size: number; talking: boolean }> = ({ size, 
         ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(x, y, p.r, 0, Math.PI * 2); ctx.fill();
       }
       ctx.globalAlpha = 1;
-      ctx.strokeStyle = 'rgba(167,139,250,.6)'; ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(248,113,113,.6)'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(c, c, R, 0, Math.PI * 2); ctx.stroke();
       raf = requestAnimationFrame(draw);
     };
@@ -61,7 +61,7 @@ export const RafiGlobe: React.FC<{ size: number; talking: boolean }> = ({ size, 
   }, [size]);
   return (
     <div className="relative shrink-0" style={{ width: size, height: size, transition: 'width .6s ease, height .6s ease' }}>
-      <div className="absolute inset-0 rounded-full" style={{ boxShadow: `0 0 ${talking ? 90 : 55}px rgba(124,58,237,${talking ? 0.75 : 0.5})`, transition: 'box-shadow .3s' }} />
+      <div className="absolute inset-0 rounded-full" style={{ boxShadow: `0 0 ${talking ? 90 : 55}px rgba(220,38,38,${talking ? 0.75 : 0.5})`, transition: 'box-shadow .3s' }} />
       <canvas ref={ref} className="absolute inset-0 h-full w-full" />
       <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ fontSize: size * 0.22 }}>👁</span>
     </div>
