@@ -1,9 +1,6 @@
 # One function per line: name [--no-verify-jwt]. Pushing a change here deploys them (workflow deploy-functions).
-# 2026-12-20 Messenger one-reply fix + 16-line memory; website chat duplicate guard
+# 2026-12-21 security audit 1 fixes: fake payment SMS, prompt guard on page replies, owner-code try limit, guide-bundle locked
 fb-webhook --no-verify-jwt
-rose-chat --no-verify-jwt
-# run 2026-12-20T13:08:55Z
-# run 2 2026-12-20T13:10:56Z
-# run 3 2026-12-20T13:15:38Z
-# run 4 2026-12-20T13:27:52Z
-# 2026-12-21 IYABD wholesale answer for people with no products (ourAnswers)
+store-payment-sms --no-verify-jwt
+payment-sms --no-verify-jwt
+guide-bundle --no-verify-jwt

@@ -28,11 +28,15 @@ export async function tryLinkOwner(db: any, userId: string, pageId: string, psid
   const m = String(text || "").match(CODE);
   if (!m) return null;
   const code = `RS-${m[1].toUpperCase()}`;
+  // 🔒 Dec 21 2026 security audit: 3 wrong codes a day per person, then codes from him are ignored (no guessing the Support ID)
+  const since = new Date(Date.now() - 86400000).toISOString();
+  const { count: tries } = await db.from("owner_link_tries").select("id", { count: "exact", head: true }).eq("page_id", pageId).eq("ext_id", psid).gte("at", since);
+  if ((tries || 0) >= 3) return null;
   // 🔒 Dec 13 2026: the Support ID lives in store_private (stores.support_code is always empty now)
   const { data: st } = await db.from("stores").select("id,name").eq("owner_id", userId);
   const { data: pv } = await db.from("store_private").select("store_id,support_code").in("store_id", (st || []).map((s: any) => s.id));
   const hit = (pv || []).find((s: any) => String(s.support_code || "").toUpperCase().replace(/\s/g, "") === code);
-  if (!hit) return null; // a wrong code is just a customer message
+  if (!hit) { await db.from("owner_link_tries").insert({ page_id: pageId, ext_id: psid }); return null; } // a wrong code is just a customer message
   await db.from("owner_links").upsert({ user_id: userId, channel: "messenger", page_id: pageId, ext_id: psid }, { onConflict: "user_id,channel,page_id,ext_id" });
   await db.from("notifications").insert({ user_id: userId, title: "ROSE · Messenger linked", body: "এই Messenger অ্যাকাউন্ট এখন মালিক হিসেবে চেনা। আপনি না হলে ROSE SUPPORT-এ জানান, সাথে সাথে বন্ধ করব।" });
   return "চিনে রেখেছি ✓ এখন থেকে এখানে আপনাকে মালিক হিসেবে উত্তর দেব — আজকের বিক্রি, বাকি অর্ডার বা অনুমতি, যা জানতে চান লিখুন।";

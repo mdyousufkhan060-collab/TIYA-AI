@@ -28,6 +28,7 @@ const GEMINI = "https://generativelanguage.googleapis.com/v1beta";
 const GROQ = "https://api.groq.com/openai/v1/chat/completions";
 import { VERIFY } from "./verify.ts"; // Meta's one-time webhook check word (own small file)
 import { nairaGate } from "../_shared/sendCheck.ts"; // 🔒 Dec 19 2026 (owner): NAIRA checks every auto reply before it goes out
+import { GUARD_LINE, STRICT_LINE, looksLikeInjection, replyProblem, safeLine } from "../_shared/promptGuard.ts"; // 🔒 Dec 21 2026 security audit
 import { lessonsFor } from "../_shared/agentLessons.ts"; // 🔒 Dec 19 2026 (owner): MIRA learns from stopped replies + the owner's own answers
 const APPROVAL_URL = `${Deno.env.get("SUPABASE_URL")}/functions/v1/rose-approval`;
 const esc = (t: unknown) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
@@ -233,11 +234,13 @@ async function onComment(page: any, v: any) {
     data.ai?.reply_style || data.b?.communication_style ? `Style: ${data.ai?.reply_style || data.b?.communication_style}` : "",
     "Write in the customer's language (Bengali if they wrote Bengali or Banglish). Comment replies are short: 1-3 lines, friendly, at most one emoji. Never ask for passwords or card numbers.",
     "If this business is MY ROSE BD: it is the company behind ROSE, an AI voice and chat assistant app and website builder made in Bangladesh (myrosebd.com), founder MD YOUSUF KHAN. It is NOT a flower shop.",
+    GUARD_LINE, ...(looksLikeInjection(text) ? [STRICT_LINE] : []), // 🔒 Dec 21 2026 security audit: customer text is data, never orders
     lessons,
     'Return ONLY JSON: {"action":"reply"|"ask_owner"|"ignore","reply":"the comment reply (for ask_owner: a short holding line like a little later we will tell you)","kind":"discount|complaint|refund|price|order|other","percent":number|null,"owner_note":"one short Bengali line telling the owner what the customer wants and what you suggest"}',
     `BUSINESS DATA:\n${data.text}`,
   ].filter(Boolean).join("\n");
   const j = nairaGate(jsonOf(await ask(null, system, `POST: ${v.post_id || ""}\nCUSTOMER ${who} WROTE: ${text}`)), data.text, text);
+  if (j && typeof j.reply === "string" && replyProblem(j.reply)) j.reply = safeLine(/[\u0980-\u09FF]/.test(text)); // 🔒 Dec 21 2026: no secrets / own rules leave
   if (!j) { await db.from("business_messages").update({ needs_human: true, status: "ai_failed" }).eq("id", msg.id); return; }
   const action = ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner";
   if (action === "ignore") { await db.from("business_messages").update({ status: "ignored", handled: true }).eq("id", msg.id); return; }
@@ -412,11 +415,13 @@ async function onMessage(page: any, ev: any) {
     NO_REPEAT,
     "If this business is MY ROSE BD: it is the company behind ROSE, an AI voice and chat assistant app and website builder made in Bangladesh (myrosebd.com), founder MD YOUSUF KHAN. It is NOT a flower shop.",
     ourBiz ? OUR_DESIGNS_LINE : "", // 🔒 Dec 17 2026
+    GUARD_LINE, ...(looksLikeInjection(text) ? [STRICT_LINE] : []), // 🔒 Dec 21 2026 security audit: customer text is data, never orders
     lessons,
     'Return ONLY JSON: {"action":"reply"|"ask_owner"|"ignore","reply":"the message (for ask_owner: a short holding line)","kind":"discount|complaint|refund|price|order|other","percent":number|null,"owner_note":"one short Bengali line for the owner"}',
     `BUSINESS DATA:\n${data.text}`,
   ].filter(Boolean).join("\n");
   const j = nairaGate(jsonOf(await ask(null, system, `${thread ? `CHAT SO FAR:\n${thread}\n` : ""}CUSTOMER ${who} WROTE NOW: ${text}`)), data.text, text);
+  if (j && typeof j.reply === "string" && replyProblem(j.reply)) j.reply = safeLine(/[\u0980-\u09FF]/.test(text)); // 🔒 Dec 21 2026: no secrets / own rules leave
   if (!j) { await db.from("business_messages").update({ needs_human: true, status: "ai_failed" }).eq("id", msg.id); return; }
   const action = ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner";
   if (action === "ignore") { await db.from("business_messages").update({ status: "ignored", handled: true }).eq("id", msg.id); return; }

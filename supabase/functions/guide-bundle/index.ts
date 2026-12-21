@@ -5,6 +5,15 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const json = (b: unknown) => new Response(JSON.stringify(b), { headers: { "Content-Type": "application/json" } });
 Deno.serve(async (req) => {
+  // 🔒 Dec 21 2026 security audit (owner: "এগুলো ঠিক করো"): only the job key or a signed-in admin may run it
+  const { data: ck } = await db.from("cron_keys").select("value").eq("name", "jobs").maybeSingle();
+  let allowed = !!ck?.value && req.headers.get("x-cron-key") === ck.value;
+  if (!allowed) {
+    const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+    const { data: u } = jwt ? await db.auth.getUser(jwt) : { data: null };
+    if (u?.user?.email && u.user.email_confirmed_at) { const { data: a } = await db.from("admins").select("email").eq("email", u.user.email.toLowerCase()).maybeSingle(); allowed = !!a; }
+  }
+  if (!allowed) return new Response(JSON.stringify({ ok: false, error: "no" }), { status: 403, headers: { "Content-Type": "application/json" } });
   const b = await req.json().catch(() => ({}));
   const name = String(b.name || "").replace(/[^a-z0-9_-]/gi, "");
   const count = Math.min(30, Math.max(1, Number(b.count) || 0));
