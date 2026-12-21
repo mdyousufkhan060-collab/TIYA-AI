@@ -1,0 +1,9 @@
+# 🔒 Dec 21 2026 security audit (owner: "পাহারা বসাও"): GitHub warns when a package we use gets a known security hole
+# and opens a fix PR. Security fixes only (no routine version bumps), so nothing changes by itself — Claude checks and merges.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 0
