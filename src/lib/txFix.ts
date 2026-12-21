@@ -11,12 +11,13 @@
 const KEY = 'rose_tx_lang_off';
 const HOLD = 12 * 60 * 60 * 1000;
 
+/** Dec 21 2026 21:00: NOT used any more — retrying the hint made ROSE silent on the owner's phone (kept for reference) */
 export function txHintOn(): boolean {
   try {
     const v = localStorage.getItem(KEY);
     if (!v) return true;
     const at = Number(v);
-    if (!Number.isFinite(at) || at < 1e12 || Date.now() - at > HOLD) { localStorage.removeItem(KEY); return true; }
+    if (!Number.isFinite(at) || at < 1e12 || Date.now() - at > HOLD) return false;
     return false;
   } catch { return true; }
 }

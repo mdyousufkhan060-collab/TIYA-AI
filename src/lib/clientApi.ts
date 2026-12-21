@@ -78,7 +78,7 @@ import { inAppSearch } from './currentApp';
 import { adminHeartContext } from '../utils/roseFiles/adminHeart';
 import { saveRoomNoise, startSensitivity } from './roomNoise';
 import { BENGALI_DIALECTS, DEFAULT_LIVE_MODELS, LiveModelInfo, languageCode } from '../types/tiya';
-import { banglaLetters, txHintOn, txHintRefused } from './txFix';
+import { banglaLetters } from './txFix';
 
 // Phone actions for answers that come without tools (Groq): one JSON at the end, run by the app.
 const GROQ_ACTION_RULE =
@@ -857,8 +857,10 @@ const liveExtrasOn = () => false && (() => { try { return localStorage.getItem(E
 // language is left to guess. The heard-text now asks for Bangla (+ English words); if a model refuses the field, the next
 // try goes without it, once, and remembers (rose_tx_lang_off).
 const TX_KEY = 'rose_tx_lang_off';
-const txConfig = () => (txHintOn() ? { languageCodes: ['bn-BD', 'en-US'] } : {}); // 🔒 Dec 21 2026: refusal remembered 12 h only (txFix.ts)
-const txLangOff = (e: unknown) => { if (/languageCodes|language_codes|input_audio_transcription|inputAudioTranscription/i.test(errMsg(e))) txHintRefused(); }; void TX_KEY;
+// 🔒 Dec 21 2026 21:00 (owner: "আমি কথা বলছি রোজ কথা বলছে না"): the newer live models (gemini-3.x-live) go silent with the
+// Bangla hint, so it is sent only to the native-audio models where it always worked; the 12-h retry is undone.
+const txConfig = (modelId = '') => { try { return localStorage.getItem(TX_KEY) === '1' || !/native-audio/i.test(modelId) ? {} : { languageCodes: ['bn-BD', 'en-US'] }; } catch { return {}; } };
+const txLangOff = (e: unknown) => { if (/languageCodes|language_codes|input_audio_transcription|inputAudioTranscription/i.test(errMsg(e))) { try { localStorage.setItem(TX_KEY, '1'); } catch { /* ignore */ } } };
 const liveExtrasOff = () => { try { localStorage.setItem(EXTRAS_KEY, '1'); } catch { /* ignore */ } };
 
 export class LocalLiveSocket {
@@ -1255,7 +1257,7 @@ export class LocalLiveSocket {
             ...(liveExtrasOn() ? { proactivity: { proactiveAudio: true } } : {}), // 🔒 Dec 10 2026: TV / other people → no reply
             systemInstruction: { parts: [{ text: agentTop() + promptForLive(systemInstruction) + AGENT_CALL_RULE + HEARING_RULE + LEARN_RULE + agentPersona() }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts); Dec 10: calling a team member
             tools,
-            inputAudioTranscription: txConfig(),
+            inputAudioTranscription: txConfig(modelId),
             outputAudioTranscription: {},
             contextWindowCompression: { triggerTokens: 20000, slidingWindow: { targetTokens: 15000 } } /* 🔒 Dec 15 2026 (owner: "খরচ কমাও"): 24k/16k → 20k/15k; measured ~22k billed per turn at 24k. Dec 14: 48k/30k → 24k/16k (core prompt + tools stay; older talk trimmed sooner) */, // Dec 6 2026: long talks stay fast; 🔒 Dec 9 2026 (cost): trim old talk at 48k, not near the model's limit — every turn re-bills the whole window
             realtimeInputConfig: {
@@ -1346,7 +1348,7 @@ export class LocalLiveSocket {
             ...(liveExtrasOn() ? { proactivity: { proactiveAudio: true } } : {}), // 🔒 Dec 10 2026: TV / other people → no reply
             systemInstruction: { parts: [{ text: agentTop() + promptForLive(systemInstruction) + AGENT_CALL_RULE + HEARING_RULE + LEARN_RULE + agentPersona() }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts); Dec 10: calling a team member
             tools,
-            inputAudioTranscription: txConfig(),
+            inputAudioTranscription: txConfig(modelId),
             outputAudioTranscription: {},
             contextWindowCompression: { triggerTokens: 20000, slidingWindow: { targetTokens: 15000 } } /* 🔒 Dec 15 2026 (owner: "খরচ কমাও"): 24k/16k → 20k/15k; measured ~22k billed per turn at 24k. Dec 14: 48k/30k → 24k/16k (core prompt + tools stay; older talk trimmed sooner) */, // Dec 6 2026: long talks stay fast; 🔒 Dec 9 2026 (cost): trim old talk at 48k, not near the model's limit — every turn re-bills the whole window
             // background noise should not count as the user talking
