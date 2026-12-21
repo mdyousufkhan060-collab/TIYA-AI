@@ -15,6 +15,9 @@ const bnd = (s: string | number) => String(s).replace(/\d/g, (d) => BN[+d]);
 const tk = (n: number) => "৳" + bnd(Math.round(n).toLocaleString("en-IN"));
 const MALL = "https://www.myrosebd.com/mall";
 const SITE = "https://www.myrosebd.com";
+// 🔒 Dec 21 2026 (owner): people who want products → IYABD products, retail price on the site, wholesale on WhatsApp, min 30 pcs
+const IYABD = "https://iyabd.com";
+const WA = "https://wa.me/8801719188777";
 
 const T: Record<string, RegExp> = {
   greet: /^(hi+|hello+|hey|helo|হাই|হ্যালো|হেলো|আসসালামু ?আলাইকুম|আসসালামুয়ালাইকুম|সালাম|স্লামালাইকুম|assalamu ?alaikum|assalamualaikum|salam|slm|aslamualaikum)[\s!.,।]*$/i,
@@ -26,7 +29,7 @@ const T: Record<string, RegExp> = {
   // "আপনার সার্ভিস সম্পর্কে জানতে চাই", "details din", "কি কি করেন" → the same short overview as "want"
   about: /(সার্ভিস|service|বিস্তারিত|details|ডিটেইলস|জানতে (চাই|পারি|চাচ্ছি|চাইছি)|কি কি (করেন|আছে)|ki ki (koren|ache))/i,
   // "কিভাবে ব্যবসা শুরু করব", "পণ্য নেই কিন্তু ব্যবসা করতে চাই", "business korte chai", "আইডিয়া দিন"
-  biz: /(ব্যবসা|বিজনেস|business|biz|ব্যাবসা)\s*(করতে|শুরু|start|korte|suru|shuru|কিভাবে|কীভাবে|kivabe|কি করব|ki korbo|আইডিয়া|idea)|(পণ্য|প্রোডাক্ট|product|mal|মাল)\s*(নেই|নাই|nai|nei)|পাইকারি|পাইকারী|wholesale|paikari|আইডিয়া দিন|idea (din|den|chai)|কি ব্যবসা|ki business/i,
+  biz: /(ব্যবসা|বিজনেস|business|biz|ব্যাবসা)\s*(করতে|শুরু|start|korte|suru|shuru|কিভাবে|কীভাবে|kivabe|কি করব|ki korbo|আইডিয়া|idea)|(পণ্য|প্রোডাক্ট|product|mal|মাল)\s*(নেই|নাই|nai|nei)|(পণ্য|প্রোডাক্ট|product|মাল)\s*(চাই|লাগবে|দরকার|কোথায় পাব|কই পাব|নিতে চাই|chai|lagbe)|পাইকারি|পাইকারী|wholesale|paikari|আইডিয়া দিন|idea (din|den|chai)|কি ব্যবসা|ki business/i,
   // "ROSE কি", "রোজ কি কাজ করে", "what is rose"
   rose: /(রোজ|rose)\s*(কি|কী|ki|কাজ|kaj|what)|what is rose|রোজ এআই|rose ai/i,
   // "ফ্রি আছে?", "ট্রায়াল", "free te dekha jabe"
@@ -42,6 +45,8 @@ export function ourAnswer(text: string, plans: OurPlan[], fresh = true): string 
   const bn = langBn(msg) || /alaikum|salam|slm/i.test(msg); // a salam is answered in Bangla
   let hit = Object.keys(T).filter((k) => T[k].test(msg));
   // "ওয়েবসাইটের দাম কত" = price (not "want"); "ফ্রি ওয়েবসাইট চাই" = free
+  // 🔒 Dec 21 2026: "পাইকারি রেট কত" = the wholesale answer, not the website price list
+  if (hit.includes("biz") && /পাইকারি|পাইকারী|wholesale|paikari/i.test(msg)) hit = ["biz"];
   if (hit.includes("price")) hit = hit.filter((k) => k !== "want");
   if (hit.includes("free")) hit = hit.filter((k) => k !== "want" && k !== "price");
   if (hit.includes("biz")) hit = hit.filter((k) => k !== "want" && k !== "about");
@@ -74,8 +79,8 @@ export function ourAnswer(text: string, plans: OurPlan[], fresh = true): string 
   }
   if (k === "biz") {
     return bn
-      ? `নিজের পণ্য না থাকলেও ব্যবসা শুরু করা যায় 😊\n১. আমাদের পেজে যে পণ্যগুলো দেখছেন, তার যেকোনোটা পাইকারি দামে অল্প অল্প করে নিন\n২. MY ROSE BD থেকে নিজের অনলাইন দোকান খুলে সেগুলো বিক্রি করুন (১৫ দিন ফ্রি)\n৩. অর্ডার এলে ROSE কাস্টমারের মেসেজের উত্তর দেয়, কুরিয়ারে পাঠানো সহজ করে\n৪. বিক্রি বাড়লে বেশি পণ্য নিন\nপাইকারি দাম জানতে এখানেই লিখুন বা ওয়েবসাইটে দেওয়া নম্বরে যোগাযোগ করুন।`
-      : `You can start even without your own products 😊\n1. Take any product from our page at wholesale price, a little at a time\n2. Open your own online shop with MY ROSE BD and sell them (15 days free)\n3. ROSE answers your customers and makes courier booking easy\n4. Grow as sales grow\nFor wholesale prices, message here or call the number on our website.`;
+      ? `নিজের পণ্য না থাকলেও ব্যবসা শুরু করা যায় 😊\n১. আমাদের এই পণ্যগুলো দেখুন: ${IYABD}\n   ওখানে যে দাম লেখা আছে, সেটা আমাদের খুচরা (কাস্টমারের) দাম।\n২. আপনার জন্য পাইকারি দাম আলাদা — আমাদের WhatsApp-এ নক দিন, পাইকারি রেট জানিয়ে দেব: ${WA}\n   (কমপক্ষে ৩০ পিস নিতে হবে)\n৩. MY ROSE BD থেকে নিজের অনলাইন দোকান খুলে এগুলো বিক্রি করুন — প্রথম ১৫ দিন ফ্রি, অর্ডার আর কুরিয়ার ROSE সহজ করে দেয়।\nকোন পণ্যগুলো আপনার পছন্দ?`
+      : `You can start even without your own products 😊\n1. See our products: ${IYABD}\n   The prices there are our retail (customer) prices.\n2. Your wholesale price is different — message us on WhatsApp and we'll tell you: ${WA}\n   (minimum 30 pieces)\n3. Open your own online shop with MY ROSE BD and sell them — first 15 days free.\nWhich products do you like?`;
   }
   if (k === "rose") {
     return bn
