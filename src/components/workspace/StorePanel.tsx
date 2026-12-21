@@ -62,6 +62,7 @@ import { AdminBrandPage } from '../admin/AdminBrandPage';
 import { StoreChatTab } from './RoseChatInbox';
 import { DomainAccess } from './DomainAccess';
 import { AddOrderForm } from './AddOrderForm';
+import { IncompleteOrders, useIncompleteCount } from './IncompleteOrders';
 import { AddOrderPicker } from './AddOrderPicker';
 import { EditQty, EditPricing, CustomerContact, DeliveryZone, CourierNote, useShopProducts, toLine, recalcPromo, type EItem } from './OrderEditExtras';
 import { OrdersBoard, useProductPics, type BoardOrder } from './OrdersBoard';
@@ -232,7 +233,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
   const [stores, setStores] = useState<Store[]>([]);
   const [store, setStore] = useState<Store | null>(null);
   const [demos, setDemos] = useState<Record<string, Demo>>({});
-  const [tab, setTab] = useState<'home' | 'dashboard' | 'orders' | 'shield' | 'products' | 'categories' | 'design' | 'customers' | 'reviews' | 'payments' | 'delivery' | 'print' | 'seo' | 'domain' | 'staff' | 'rose' | 'plan' | 'company' | 'reports' | 'expenses' | 'pixels' | 'visitors' | 'chat' | 'inbox' | 'autopilot' | 'offers' | 'create' | 'viewas' | 'mydetails' | 'support' | 'askrose' | 'landing'>((startTab || (() => { try { const v = localStorage.getItem('rose_store_open_tab'); if (v) { localStorage.removeItem('rose_store_open_tab'); return v; } } catch { /* ignore */ } return ''; })() || 'home') as 'home');
+  const [tab, setTab] = useState<'home' | 'dashboard' | 'orders' | 'incomplete' | 'shield' | 'products' | 'categories' | 'design' | 'customers' | 'reviews' | 'payments' | 'delivery' | 'print' | 'seo' | 'domain' | 'staff' | 'rose' | 'plan' | 'company' | 'reports' | 'expenses' | 'pixels' | 'visitors' | 'chat' | 'inbox' | 'autopilot' | 'offers' | 'create' | 'viewas' | 'mydetails' | 'support' | 'askrose' | 'landing'>((startTab || (() => { try { const v = localStorage.getItem('rose_store_open_tab'); if (v) { localStorage.removeItem('rose_store_open_tab'); return v; } } catch { /* ignore */ } return ''; })() || 'home') as 'home');
   // Dec 3 2026 8:19 PM (owner): ROSE chat "অর্ডার পেজ খোলো" opens that bar here (even when this panel is already open)
   // Dec 7 2026 22:44: ORDERS › COURIER ▾ › ADD › opens DELIVERY & COURIER
   useEffect(() => {
@@ -349,6 +350,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
   }, [load]);
   // 🔒 Dec 14 2026 (owner OK, mockup shop_link_name_plate_mockup): the shop's link NAME PLATE is made / renewed by itself (shopNamePlate.ts)
   useEffect(() => { if (store?.id && forceStoreId !== 'demo-store') void ensureNamePlate(store as never); }, [store, forceStoreId]);
+  const incompleteN = useIncompleteCount(store?.id); // 🔒 Dec 21 2026: 3.2 INCOMPLETE ORDERS count (IncompleteOrders.tsx)
   useEffect(() => {
     if (tab !== 'viewas' || !store?.id) return;
     void supabase.rpc('store_staff_list', { p_store: store.id }).then(({ data }) => setStaffList((data as StaffRow[]) || []));
@@ -431,6 +433,8 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
             // Dec 1 2026 1:16 PM (owner): no PLAN & PAYMENT bar — the plan page opens from UPGRADE (VISITORS, Go Pro) and
             // SUPPORT → WEBSITE PLANS; the numbers below move up by one. LOCKED.
             [c('orders'), 'orders', 'ORDERS', '🧾', '#7c3aed', ''],
+            // 🔒 Dec 21 2026 (owner OK, incomplete_orders_mockup): 3.2 right under All orders (IncompleteOrders.tsx)
+            [c('orders'), 'incomplete', 'INCOMPLETE ORDERS', '⏳', '#f59e0b', incompleteN ? String(incompleteN) : ''],
             [c('ordersWrite'), 'shield', 'ORDER SHIELD', '🛡️', '#dc2626', 'FAKE ORDERS'],
             [c('ordersWrite'), 'print', 'INVOICE & STICKER', '🏷️', '#e11d48', 'PRINT'],
             [c('design'), 'delivery', 'DELIVERY & COURIER', '🚚', '#b45309', ''],
@@ -644,6 +648,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
         {tab === 'landing' && <React.Suspense fallback={null}><LandingLazy store={store} demo={Boolean((window as unknown as { __roseDemoDb?: unknown }).__roseDemoDb)} /></React.Suspense>}
         {myRole !== 'owner' && !previewRole && <StaffJobs storeId={store.id} owner={false} box={box} input={input} btn={btn} />}
         {tab === 'orders' && <OrdersTab store={store} readOnly={!can('ordersWrite')} canDelete={myRole === 'owner'} />}
+        {tab === 'incomplete' && <IncompleteOrders store={store} readOnly={!can('ordersWrite')} onCreated={() => setTab('orders')} />}
         {tab === 'shield' && <OrderShieldTab store={store} />}
         {tab === 'products' && <ProductsTab store={store} limit={isAdmin ? 100000 : access?.products_limit || 50} canEdit={can('products')} canDelete={myRole === 'owner'} addSignal={addSignal} />}
         {tab === 'categories' && <CategoriesTab store={store} />}
@@ -2075,7 +2080,7 @@ const AdminFrame: React.FC<{
   const [q, setQ] = useState('');
   const GROUPS: Array<[string, string[]]> = [
     ['', ['dashboard']],
-    ['ORDER MANAGEMENT', ['orders', 'shield', 'customers', 'chat', 'inbox', 'autopilot', 'print']],
+    ['ORDER MANAGEMENT', ['orders', 'incomplete', 'shield', 'customers', 'chat', 'inbox', 'autopilot', 'print']],
     ['PRODUCT MANAGEMENT', ['products', 'categories', 'offers', 'reviews']],
     ['WEBSITE', ['design', 'domain', 'seo', 'landing', 'pixels', 'visitors']],
     ['MONEY & DELIVERY', ['payments', 'delivery', 'reports']],
@@ -2106,14 +2111,14 @@ const AdminFrame: React.FC<{
   // Same in the demo admin, customers' own admin and the admin inside ROSE (all use this AdminFrame). LOCKED.
   const SHOP_GROUPS: Array<{ k: string; t: string; s: string; ic: string; c: string; keys: string[] }> = [
     { k: 'g_products', t: 'Products', s: 'upload · category · offer · review', ic: '📦', c: '#9333ea', keys: ['products', 'categories', 'offers', 'reviews'] },
-    { k: 'g_orders', t: 'Orders', s: 'orders · shield · print · courier', ic: '🧾', c: '#e11d48', keys: ['orders', 'shield', 'print', 'delivery', 'customers', 'payments'] },
+    { k: 'g_orders', t: 'Orders', s: 'orders · shield · print · courier', ic: '🧾', c: '#e11d48', keys: ['orders', 'incomplete', 'shield', 'print', 'delivery', 'customers', 'payments'] },
     { k: 'g_messages', t: 'Messages', s: 'live chat · inbox', ic: '💬', c: '#0d9488', keys: ['chat', 'inbox'] },
     { k: 'g_website', t: 'Website', s: 'design · domain · SEO · landing', ic: '🌐', c: '#c026d3', keys: ['design', 'domain', 'seo', 'landing'] },
     { k: 'g_growth', t: 'Reports & visitors', s: 'reports · visitors · pixels', ic: '📈', c: '#d97706', keys: ['reports', 'visitors', 'pixels'] },
     { k: 'g_rose', t: 'ROSE', s: 'auto-pilot · ask ROSE', ic: '🤖', c: '#059669', keys: ['autopilot', 'askrose'] },
   ];
   const barOf = (k: string) => bars.find((b) => b[1] === k);
-  const SUB_NAME: Record<string, [string, string]> = { products: ['Add / upload products', 'all products'], orders: ['All orders', 'today · new'] };
+  const SUB_NAME: Record<string, [string, string]> = { products: ['Add / upload products', 'all products'], orders: ['All orders', 'today · new'], incomplete: ['Incomplete orders', 'left at checkout · call them'] };
   const extraItems: Record<string, NavItem> = { askrose: { v: 'askrose', ic: '🎨', t: 'Ask ROSE', s: 'change my website design' } };
   const navGroups: NavGroup[] = (() => {
     if (q.trim()) {
@@ -2127,7 +2132,7 @@ const AdminFrame: React.FC<{
     const dash = barOf('dashboard');
     if (dash) { used.add('dashboard'); out.push({ k: 'dashboard', go: 'dashboard', t: nice(dash[2]), s: dash[5] || undefined, ic: dash[3], c: dash[4], items: [] }); }
     for (const g of SHOP_GROUPS) {
-      const items: NavItem[] = g.keys.flatMap((k) => { const b = barOf(k); if (b) { used.add(k); const rn = SUB_NAME[k]; return [{ v: k, ic: b[3], t: rn ? rn[0] : nice(b[2]), s: (rn && rn[1]) || b[5] || undefined }]; } return extraItems[k] ? [extraItems[k]] : []; });
+      const items: NavItem[] = g.keys.flatMap((k) => { const b = barOf(k); if (b) { used.add(k); const rn = SUB_NAME[k]; return [{ v: k, ic: b[3], t: rn ? rn[0] : nice(b[2]), s: (k === 'incomplete' && b[5] ? `${b[5]} waiting · call them` : '') || (rn && rn[1]) || b[5] || undefined }]; } return extraItems[k] ? [extraItems[k]] : []; });
       if (!items.length) continue;
       if (items.length === 1) { const i = items[0]; out.push({ k: g.k, go: i.v, t: i.t, s: i.s, ic: i.ic || g.ic, c: g.c, items: [] }); continue; }
       out.push({ k: g.k, t: g.t, s: g.s, ic: g.ic, c: g.c, items });

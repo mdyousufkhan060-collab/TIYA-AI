@@ -1331,16 +1331,23 @@ function start(S, P, liveId) {
   var draftT = 0;
   document.addEventListener('input', function (e) {
     var id = e.target && e.target.id;
-    if (!S.live || !/^(fPhone|fName|fAddr)$/.test(id || '')) return;
+    if (!S.live || !/^(fPhone|fName|fAddr|fEmail)$/.test(id || '')) return;
     clearTimeout(draftT);
     draftT = setTimeout(function () {
       var g = function (x) { var el = document.getElementById(x); return el ? el.value.trim() : ''; };
       var ph = g('fPhone').replace(/\D/g, '');
       if (!/^01[3-9]\d{8}$/.test(ph) || !st.cart.length) return;
       var di = BD[+g('fDiv')], d = di && di[2] && di[2][+g('fDist')];
-      sb('rpc/save_checkout_draft', { p_slug: S.slug, p_phone: ph, p_name: g('fName'), p_district: d ? d[0] : '', p_address: g('fAddr'),
+      var body = { p_slug: S.slug, p_phone: ph, p_name: g('fName'), p_district: d ? d[0] : '', p_address: g('fAddr'),
         p_items: st.cart.map(function (c) { var p = P[c.id]; return { name: p.name, opt: c.opt || '', q: c.q, price: upr(c) }; }),
-        p_total: st.cart.reduce(function (a, c) { return a + upr(c) * c.q; }, 0) }).catch(function () {});
+        p_total: st.cart.reduce(function (a, c) { return a + upr(c) * c.q; }, 0) };
+      // Dec 21 2026 (owner): also the typed e-mail; a logged-in customer's sign-in lets the shop see the login Gmail
+      // (the server reads it from the sign-in itself). If anything fails it is saved the old way.
+      var plain = function () { return sb('rpc/save_checkout_draft', body).catch(function () {}); };
+      freshTok().then(function (at) {
+        return sb('rpc/save_checkout_draft', Object.assign({ p_email: g('fEmail') }, body), at || undefined)
+          .catch(function () { return at ? sb('rpc/save_checkout_draft', Object.assign({ p_email: g('fEmail') }, body)).catch(plain) : plain(); });
+      }, plain);
     }, 1500);
   }, true);
   window.placeOrder = function () {

@@ -130,7 +130,19 @@ export default function DemoAdminPage() {
       const demoCouriers: Array<{ courier: string; is_default: boolean; connected_at: string; filled: string[] }> = [{ courier: 'steadfast', is_default: true, connected_at: new Date().toISOString(), filled: [] }];
       const demoKeys: Record<string, { courier: string; api_key: string; secret_key: string; extra: Record<string, string> }> = { steadfast: { courier: 'steadfast', api_key: 'demo7k2q9sample4x8wn0yo', secret_key: 'demo3vb81samplestrh', extra: {} } };
       (window as any).__roseDemoDb = makeDemoDb(
-        { stores: [store], store_categories: cats, store_customers: [], store_products: prods, store_orders: orders, site_settings: [], store_staff: [], store_reviews: DEMO_REVIEWS.map(([name, stars, body, reply], i) => ({
+        { stores: [store], store_categories: cats, store_customers: [], store_products: prods, store_orders: orders,
+          // 🔒 Dec 21 2026 (owner): sample 3.2 INCOMPLETE ORDERS (IncompleteOrders.tsx) — kept in memory only
+          store_checkout_drafts: [
+            { n: 'Rahim Uddin', ph: '01712345678', em: 'rahim.uddin@gmail.com', gm: 'rahim.uddin@gmail.com', ad: 'House 12, Road 3, Mirpur 10', di: 'Dhaka', pi: [0, 2], m: 12 },
+            { n: '', ph: '01819552210', em: '', gm: '', ad: '', di: '', pi: [1], m: 65 },
+            { n: 'Sumaiya Akter', ph: '01611908877', em: '', gm: '', ad: 'Agrabad C/A', di: 'Chattogram', pi: [3, 4], m: 22 * 60 },
+            { n: 'Karim Hossain', ph: '01555123409', em: 'karim.bd@gmail.com', gm: '', ad: '', di: 'Sylhet', pi: [5], m: 50 * 60 },
+          ].map((x, i) => {
+            const items = x.pi.map((k, j) => { const p = prods[k % prods.length]; return { name: p.name, q: j ? 2 : 1, opt: '', price: Number(p.price) || 0 }; });
+            const at = new Date(Date.now() - x.m * 60e3).toISOString();
+            return { id: `draft-${i}`, store_id: store.id, phone: x.ph, name: x.n, email: x.em, gmail: x.gm, district: x.di, address: x.ad, items, total: items.reduce((a, it) => a + it.q * it.price, 0), contacted_at: i === 3 ? at : null, created_at: at, updated_at: at };
+          }),
+          site_settings: [], store_staff: [], store_reviews: DEMO_REVIEWS.map(([name, stars, body, reply], i) => ({
             id: `rv-${i}`, store_id: store.id, product_id: prods[(i * 3) % prods.length]?.id || null, name, stars, body, reply, approved: i !== 1 && i !== 5,
             created_at: new Date(Date.now() - (i * 2 + 1) * 864e5).toISOString(), order_no: 1040 - i * 3, source: i % 3 === 0 ? 'account' : 'order',
             photos: i === 0 || i === 4 ? [prods[(i * 3) % prods.length]?.images?.[0]].filter(Boolean) : [] })), store_coupons: [{ id: 'cp-rose', store_id: store.id, code: 'ROSE-4821', kind: 'tk', value: 20, min_total: 0, max_uses: 1, used: 1, active: true, ends_at: new Date(Date.now() + 864e5).toISOString(), source: 'rose', created_at: new Date().toISOString() }], store_expenses: [],
@@ -146,7 +158,7 @@ export default function DemoAdminPage() {
           businesses: [{ id: 'demo-biz', owner_id: 'demo-owner', name: d.name }],
           business_messages: DEMO_INBOX.map(([channel, customer_name, body, mins, fresh], i) => ({ id: `bm-${i}`, business_id: 'demo-biz', direction: 'in', channel, customer_name, body, status: fresh ? 'new' : 'seen', created_at: new Date(Date.now() - mins * 60e3).toISOString() })) },
         {
-          is_admin: false, my_staff_stores: [], store_staff_list: [], store_staff_premium_list: [], set_staff_premium: null, my_shared_premium: false, courier_status: () => demoCouriers.map((c) => ({ courier: c.courier, connected_at: c.connected_at })),
+          is_admin: false, draft_mark_contacted: (x: any, t: any) => { const r = (t.store_checkout_drafts || []).find((d: any) => d.id === x.p_id); const v = x.p_on ? new Date().toISOString() : null; if (r) r.contacted_at = v; return v; }, my_staff_stores: [], store_staff_list: [], store_staff_premium_list: [], set_staff_premium: null, my_shared_premium: false, courier_status: () => demoCouriers.map((c) => ({ courier: c.courier, connected_at: c.connected_at })),
           // Dec 8 2026: courier tabs in the demo — Steadfast shown connected + default; saving works in memory only
           courier_status2: () => demoCouriers.map((c) => ({ ...c })),
           // Dec 8 2026 (owner): demo shows sample saved keys (masked, 👁 to see) — sample values only, never real keys

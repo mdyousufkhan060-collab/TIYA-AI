@@ -281,7 +281,7 @@ export const OrdersBoard: React.FC<{
         {['all', ...STATUSES].map((s) => (
           <button key={s} type="button" className={chip(status === s)} onClick={() => setStatus(s)}>{s.toUpperCase()} {byWhen.filter((o) => s === 'all' || o.status === s).length}</button>
         ))}
-        {!readOnly && <button type="button" className={chip(status === 'incomplete') + ' !border-amber-500'} onClick={() => setStatus('incomplete')} data-testid="orders-incomplete">⏳ INCOMPLETE {drafts.length}</button>}
+        {/* Dec 21 2026 (owner): INCOMPLETE moved to its own bar 3.2 INCOMPLETE ORDERS (IncompleteOrders.tsx) — no second button here */}
         <button type="button" className={chip(status === 'later') + ' !border-violet-500'} onClick={() => setStatus('later')} data-testid="orders-later">🕓 LATER {laterN}</button>
       </div>
       {fresh && (

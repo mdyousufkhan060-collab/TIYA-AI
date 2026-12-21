@@ -20,7 +20,9 @@ const cap = 'text-[11px] font-bold tracking-wider text-teal-300';
 const tk = (n: number) => `${Math.round(n).toLocaleString('en-IN')} Tk`;
 const chip = (on: boolean) => `rounded-full border px-3 py-1.5 text-[11.5px] font-bold ${on ? 'border-teal-400 bg-teal-500/15 text-teal-200' : 'border-white/10 text-slate-300'}`;
 
-export const AddOrderForm: React.FC<{ store: StoreLite; onClose: () => void; onSaved: (no: number) => void }> = ({ store, onClose, onSaved }) => {
+// Dec 21 2026 (owner): CREATE ORDER from 3.2 INCOMPLETE ORDERS opens this form already filled in (IncompleteOrders.tsx)
+export type OrderPrefill = { name?: string; phone?: string; district?: string; address?: string; items?: Array<{ name: string; q: number; opt?: string }> };
+export const AddOrderForm: React.FC<{ store: StoreLite; onClose: () => void; onSaved: (no: number) => void; prefill?: OrderPrefill }> = ({ store, onClose, onSaved, prefill }) => {
   const [prods, setProds] = useState<P[]>([]);
   const [lines, setLines] = useState<Line[]>([]);
   const [name, setName] = useState('');
@@ -42,6 +44,22 @@ export const AddOrderForm: React.FC<{ store: StoreLite; onClose: () => void; onS
   useEffect(() => {
     void supabase.from('store_products').select('id,name,price,stock,emoji,images,options,options_label,active,category_id').eq('store_id', store.id).order('sort').then(({ data }) => setProds((data as P[]) || []));
   }, [store.id]);
+  // filled in once from an incomplete order: customer details, and the products found by name (out of stock ones stay out)
+  const filled = React.useRef(false);
+  useEffect(() => {
+    if (!prefill || filled.current || !prods.length) return;
+    filled.current = true;
+    if (prefill.name) setName(prefill.name);
+    if (prefill.phone) setPhone(prefill.phone);
+    if (prefill.district) { setDistrict(prefill.district); setWhere(/dhaka|ঢাকা/i.test(prefill.district) ? 'inside' : 'outside'); }
+    if (prefill.address) setAddress(prefill.address);
+    const ls: Line[] = [];
+    (prefill.items || []).forEach((i) => {
+      const p = prods.find((x) => x.name.trim().toLowerCase() === String(i.name || '').trim().toLowerCase());
+      if (p && Number(p.stock ?? 1) > 0) ls.push({ p, q: Math.max(1, Number(i.q) || 1), opt: i.opt || '' });
+    });
+    if (ls.length) setLines(ls);
+  }, [prefill, prods]);
 
   // the same courier / ROSE-shops check as ORDER SHIELD › CHECK A CUSTOMER, as soon as the phone is complete
   useEffect(() => {

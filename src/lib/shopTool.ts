@@ -322,7 +322,7 @@ export async function runShopTool(args: any): Promise<Record<string, unknown>> {
       const list = drafts.map((x) => { const ph = String(x.phone || '').replace(/\D/g, '').slice(-11); return { name: x.name || null, phone_last4: ph.slice(-4), phone: ph, district: x.district || null, items: (x.items || []).map((i) => `${i.name}×${i.q}`).join(', '), total: x.total, when: new Date(x.updated_at).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }), ordered_later: placed.has(ph) }; });
       const todo = list.filter((x) => !x.ordered_later);
       return { ok: true, count: todo.length, already_ordered_later: list.length - todo.length, to_call: todo.slice(0, 15),
-        instruction: `Say in 2–3 short Bengali lines: ${todo.length}টা অসম্পূর্ণ অর্ডার আছে যারা পরে আর অর্ডার করেনি (name, what they wanted, total, when — up to 5; say only the last 4 digits of a phone). Suggest calling them first; offer to write a short polite reminder SMS/WhatsApp text and send only after his yes. They are in ORDERS › ⏳ INCOMPLETE too.` };
+        instruction: `Say in 2–3 short Bengali lines: ${todo.length}টা অসম্পূর্ণ অর্ডার আছে যারা পরে আর অর্ডার করেনি (name, what they wanted, total, when — up to 5; say only the last 4 digits of a phone). Suggest calling them first; offer to write a short polite reminder SMS/WhatsApp text and send only after his yes. They are in ORDERS › 3.2 INCOMPLETE ORDERS too.` };
     }
     // 🔒 Dec 11 2026 — EDIT ONE ORDER (address, district, thana, phone, name, note, discount, delivery). Not after the courier took it.
     if (act === 'edit_order') {
