@@ -50,18 +50,19 @@ export const RafiGlobe: React.FC<{ size: number; talking: boolean }> = ({ size, 
         const lon = p.lon + rot;
         if (Math.cos(p.lat) * Math.cos(lon) > 0.15) front.push([c + R * Math.cos(p.lat) * Math.sin(lon), c - R * Math.sin(p.lat)]);
       }
-      ctx.lineWidth = 0.7;
+      ctx.lineWidth = 1;
       for (let i = 0; i < front.length; i++) {
-        for (let j = i + 1; j < Math.min(front.length, i + 6); j++) {
+        // join each point to its 2 nearest neighbours
+        const near = front.map((q, j) => [j, Math.hypot(front[i][0] - q[0], front[i][1] - q[1])] as [number, number])
+          .filter(([j, d]) => j > i && d < R * 0.42).sort((x, y) => x[1] - y[1]).slice(0, 2);
+        for (const [j, d] of near) {
           const dx = front[i][0] - front[j][0], dy = front[i][1] - front[j][1];
-          const d = Math.hypot(dx, dy);
-          if (d > R * 0.32) continue;
-          ctx.strokeStyle = `rgba(248,113,113,${0.38 * (1 - d / (R * 0.32))})`;
+          ctx.strokeStyle = `rgba(252,165,165,${0.7 * (1 - d / (R * 0.42))})`;
           ctx.beginPath(); ctx.moveTo(front[i][0], front[i][1]); ctx.lineTo(front[j][0], front[j][1]); ctx.stroke();
-          if ((i + j) % 7 === 0) { // a pulse running along this line
+          if ((i + j) % 5 === 0) { // a pulse running along this line
             const k = (t * (talk.current ? 1.6 : 0.6) + i * 0.13) % 1;
-            ctx.fillStyle = 'rgba(254,202,202,.95)';
-            ctx.beginPath(); ctx.arc(front[i][0] - dx * k, front[i][1] - dy * k, 1.6, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(254,226,226,.95)';
+            ctx.beginPath(); ctx.arc(front[i][0] - dx * k, front[i][1] - dy * k, 2.2, 0, Math.PI * 2); ctx.fill();
           }
         }
       }
