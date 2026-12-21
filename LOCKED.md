@@ -1474,3 +1474,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-21 · Phone home: greeting, status line and write box removed; one big bouncing round ball = talk/stop (HomeBall.tsx, PhoneHome.tsx). Note: docs/work-notes/2026-12-21-home-ball.md. LOCKED.
 - 2026-12-21 · Voice heard-text: Bangla hint retried after 12 h, Hindi letters → Bangla (txFix.ts, clientApi.ts). Note: docs/work-notes/2026-12-21-voice-bangla-text.md. LOCKED.
 - 2026-12-21 · Voice language follows Settings › Language on every model (voiceLang.ts, clientApi.ts). Note: docs/work-notes/2026-12-21-voice-language-follows-setting.md. LOCKED.
+- 2026-12-21 · RAFI globe without eye (data lines), globe hidden once cards show, upgrades tab only on phone, ROSE text pace = real voice pace (RafiGlobe, IrisStage, AgentUpgrades, captionPacer). Note: docs/work-notes/2026-12-21-rafi-stage-pacer.md. LOCKED.

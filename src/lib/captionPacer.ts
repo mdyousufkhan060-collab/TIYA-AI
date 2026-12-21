@@ -19,6 +19,7 @@ export class CaptionPacer {
     private readonly voicePlaying: () => boolean,
     private readonly textOnly: () => boolean,
     private readonly show: (text: string, first: boolean) => void,
+    private readonly audioEnd: () => number | null = () => null, // 🔒 Dec 21 2026: where her queued voice ends (audio clock)
   ) {}
 
   add(text: string): void {
@@ -65,7 +66,13 @@ export class CaptionPacer {
     if (t === null || this.textOnly()) { this.flush(); return; }
     if (this.audioStart !== null) {
       const played = Math.max(0, t - this.audioStart);
-      let target = Math.min(this.full.length, Math.floor(played * 15 * Math.max(0.5, this.speed() || 1)));
+      // 🔒 Dec 21 2026 (owner: "রোজের লেখা অনেক স্লো"): a fixed 15 letters/s fell behind fast Bangla speech. Once ~1 s of her
+      // voice is queued, the pace is her real one: letters received ÷ seconds of voice queued (never slower than before).
+      let rate = 15 * Math.max(0.5, this.speed() || 1);
+      const end = this.audioEnd();
+      const queued = end !== null ? end - this.audioStart : 0;
+      if (queued > 1) rate = Math.max(rate, Math.min(45, this.full.length / queued));
+      let target = Math.min(this.full.length, Math.floor(played * rate));
       // whole words only
       while (target < this.full.length && !/\s/.test(this.full[target])) target++;
       if (target > this.shown) this.reveal(target);

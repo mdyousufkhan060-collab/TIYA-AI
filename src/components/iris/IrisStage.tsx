@@ -39,7 +39,8 @@ export const IrisStage: React.FC<{ onChat: () => void }> = ({ onChat }) => {
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className={`flex flex-col items-center ${spoke ? 'pt-4' : 'pt-[12vh]'}`} style={{ transition: 'padding .6s ease' }}>
-          <RafiGlobe size={spoke ? 130 : Math.min(300, Math.round(window.innerWidth * 0.78))} talking={talking} />
+          {/* 🔒 Dec 21 2026 (owner: "ব্লক হবে তখন ওই গোল আর থাকবে না"): once the info cards come, the globe leaves */}
+          {!spoke && <RafiGlobe size={Math.min(300, Math.round(window.innerWidth * 0.78))} talking={talking} />}
           {!spoke && <p className="mt-7 pl-[0.4em] text-[22px] font-bold tracking-[0.4em] text-[#FCA5A5]">RAFI</p>}
           <p className="mt-3 text-[11px] tracking-[0.2em] text-[#F87171]">● {talking ? 'RAFI IS TALKING' : 'LISTENING · ASK ME ANYTHING'}</p>
           {talking && <div className="mt-2 flex h-6 items-end gap-[3px]">{dots.slice(0, 16).map((h, i) => <span key={i} className="w-[3px] bg-[#DC2626]" style={{ height: Math.min(22, h) }} />)}</div>}

@@ -1,6 +1,6 @@
 /**
  * 🔒 Dec 20 2026 11:05 (owner OK, rafi_demo): RAFI's round "world" — a slowly turning globe of red stars and lines
- * with RAFI's eye in the middle. One small canvas (cheap on the phone). `talking` makes it glow and breathe.
+ * (no eye since Dec 21: data lines and pulses). One small canvas (cheap on the phone). `talking` makes it glow and breathe.
  */
 import React, { useEffect, useRef } from 'react';
 
@@ -43,6 +43,28 @@ export const RafiGlobe: React.FC<{ size: number; talking: boolean }> = ({ size, 
         const a = rot + (k * Math.PI) / 6;
         ctx.beginPath(); ctx.ellipse(c, c, Math.abs(R * Math.cos(a)), R, 0, 0, Math.PI * 2); ctx.stroke();
       }
+      // 🔒 Dec 21 2026 (owner: "চোখটা সরাইয়া ফেলো … বিভিন্ন ইনফরমেশন নিয়ে কাজ করছে"): no eye; front stars are joined by thin
+      // data lines and a few bright "pulses" travel along them, so the globe looks like it is working through information
+      const front: Array<[number, number]> = [];
+      for (const p of pts) {
+        const lon = p.lon + rot;
+        if (Math.cos(p.lat) * Math.cos(lon) > 0.15) front.push([c + R * Math.cos(p.lat) * Math.sin(lon), c - R * Math.sin(p.lat)]);
+      }
+      ctx.lineWidth = 0.7;
+      for (let i = 0; i < front.length; i++) {
+        for (let j = i + 1; j < Math.min(front.length, i + 6); j++) {
+          const dx = front[i][0] - front[j][0], dy = front[i][1] - front[j][1];
+          const d = Math.hypot(dx, dy);
+          if (d > R * 0.32) continue;
+          ctx.strokeStyle = `rgba(248,113,113,${0.38 * (1 - d / (R * 0.32))})`;
+          ctx.beginPath(); ctx.moveTo(front[i][0], front[i][1]); ctx.lineTo(front[j][0], front[j][1]); ctx.stroke();
+          if ((i + j) % 7 === 0) { // a pulse running along this line
+            const k = (t * (talk.current ? 1.6 : 0.6) + i * 0.13) % 1;
+            ctx.fillStyle = 'rgba(254,202,202,.95)';
+            ctx.beginPath(); ctx.arc(front[i][0] - dx * k, front[i][1] - dy * k, 1.6, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      }
       for (const p of pts) { // stars on the sphere, front side brighter
         const lon = p.lon + rot;
         const z = Math.cos(p.lat) * Math.cos(lon);
@@ -63,7 +85,6 @@ export const RafiGlobe: React.FC<{ size: number; talking: boolean }> = ({ size, 
     <div className="relative shrink-0" style={{ width: size, height: size, transition: 'width .6s ease, height .6s ease' }}>
       <div className="absolute inset-0 rounded-full" style={{ boxShadow: `0 0 ${talking ? 90 : 55}px rgba(220,38,38,${talking ? 0.75 : 0.5})`, transition: 'box-shadow .3s' }} />
       <canvas ref={ref} className="absolute inset-0 h-full w-full" />
-      <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ fontSize: size * 0.22 }}>👁</span>
     </div>
   );
 };

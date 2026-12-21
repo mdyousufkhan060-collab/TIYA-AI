@@ -33,7 +33,7 @@ export const AgentUpgrades: React.FC = () => {
       const r = (data || []) as Up[];
       setRows(r);
       const first = r.find((x) => x.status === 'new');
-      if (first) { setOpen(true); setBar((b) => b || first.agent); } // floats in by itself when something is waiting
+      if (first) { setBar((b) => b || first.agent); if (window.innerWidth >= 1024) setOpen(true); } /* 🔒 Dec 21 2026 (owner: "রাফি আসলে খালি ব্লক, গোল দেখায় না"): on the phone it no longer covers RAFI's globe — only the side tab shows; tap opens */ // floats in by itself when something is waiting
     });
   useEffect(() => { load(); }, []);
 
@@ -54,19 +54,19 @@ export const AgentUpgrades: React.FC = () => {
     <>
       {!open && (
         <button type="button" onClick={() => setOpen(true)} data-testid="iris-upgrades-tab"
-          className="fixed right-0 top-1/2 z-[242] -translate-y-1/2 rounded-l-xl border border-r-0 border-[#DC2626] bg-[#141c38] px-2 py-3 text-[10.5px] font-extrabold tracking-wider text-[#FCA5A5] [writing-mode:vertical-rl]">
+          className="fixed right-0 top-1/2 z-[242] -translate-y-1/2 rounded-l-xl border border-r-0 border-[#DC2626] bg-[#111111] px-2 py-3 text-[10.5px] font-extrabold tracking-wider text-[#FCA5A5] [writing-mode:vertical-rl]">
           AGENT UPGRADES{waiting ? ` · ${waiting}` : ''}
         </button>
       )}
       {open && (
-        <aside data-testid="iris-upgrades" className="fixed bottom-28 right-2 top-12 z-[242] w-[calc(100%-16px)] max-w-[440px] overflow-y-auto rounded-2xl border border-[#26305a] bg-[#0f1630]/95 p-4 text-[#e8ecf6] backdrop-blur-md"
+        <aside data-testid="iris-upgrades" className="fixed bottom-28 right-2 top-12 z-[242] w-[calc(100%-16px)] max-w-[440px] overflow-y-auto rounded-2xl border border-[#2a2a2a] bg-[#0a0a0a]/95 p-4 text-[#ededed] backdrop-blur-md"
           style={{ animation: 'ir-in .45s ease-out' }}>
           <div className="mb-1 flex items-center gap-2">
             <span className="text-[15px] font-extrabold tracking-wide">AGENT UPGRADES</span>
             <span className="rounded-full bg-[#3a1010] px-2 py-0.5 text-[10px] font-bold text-[#FCA5A5]">by RAFI · owner only</span>
             <button type="button" onClick={() => setOpen(false)} className="ml-auto rounded-full border border-white/15 px-2 text-[13px] text-slate-300 hover:bg-white/10" aria-label="Close">×</button>
           </div>
-          <p className="mb-3 text-[12.5px] leading-snug text-[#9aa6c8]">রাফি খুঁজে দেখে কে কোথায় ভুল করছে আর অন্যরা AI কীভাবে উন্নত করছে। প্রত্যেক এজেন্টের জন্য একটা করে প্রস্তাব — আপনার YES ছাড়া কিছু বদলায় না।</p>
+          <p className="mb-3 text-[12.5px] leading-snug text-[#a8a8a8]">রাফি খুঁজে দেখে কে কোথায় ভুল করছে আর অন্যরা AI কীভাবে উন্নত করছে। প্রত্যেক এজেন্টের জন্য একটা করে প্রস্তাব — আপনার YES ছাড়া কিছু বদলায় না।</p>
           {msg && <p className="mb-2 rounded-lg bg-emerald-500/10 px-2 py-1.5 text-[12.5px] text-emerald-300">{msg}</p>}
           {AG.map(([a, name, tag, color], i) => {
             const list = mine(a);
@@ -75,40 +75,40 @@ export const AgentUpgrades: React.FC = () => {
             return (
               <div key={a} className="mb-1.5">
                 <button type="button" onClick={() => setBar(isOpen ? '' : a)} data-testid={`upg-bar-${a}`}
-                  className={`flex w-full items-center gap-2.5 rounded-xl border px-3 py-2 text-left ${isOpen ? 'border-[#DC2626] bg-[#141c38]' : 'border-[#232c52] bg-[#151d3a]'}`}>
-                  <span className="w-5 text-[11px] text-[#7f8ab0]">{String(i + 1).padStart(2, '0')}</span>
+                  className={`flex w-full items-center gap-2.5 rounded-xl border px-3 py-2 text-left ${isOpen ? 'border-[#DC2626] bg-[#111111]' : 'border-[#262626] bg-[#141414]'}`}>
+                  <span className="w-5 text-[11px] text-[#8a8a8a]">{String(i + 1).padStart(2, '0')}</span>
                   <span className="grid h-7 w-7 place-items-center rounded-lg text-[11px] font-bold text-white" style={{ background: color }}>{name[0]}</span>
-                  <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-bold leading-tight">{name}</span><span className="block border-t border-[#2a3360] pt-0.5 text-[11.5px] text-[#9aa6c8]">{tag}</span></span>
+                  <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-bold leading-tight">{name}</span><span className="block border-t border-[#2e2e2e] pt-0.5 text-[11.5px] text-[#a8a8a8]">{tag}</span></span>
                   {fresh > 0 && <span className="rounded-full bg-[#1f3b2c] px-2 py-0.5 text-[10px] font-bold text-[#7de3a7]">{fresh} NEW</span>}
-                  <span className="text-[16px] text-[#7f8ab0]">{isOpen ? '⌄' : '›'}</span>
+                  <span className="text-[16px] text-[#8a8a8a]">{isOpen ? '⌄' : '›'}</span>
                 </button>
                 {isOpen && (
                   <div className="mt-1 space-y-2">
-                    {!list.length && <p className="rounded-xl border border-[#232c52] bg-[#141c38] p-3 text-[12.5px] text-[#9aa6c8]">এখন কোনো প্রস্তাব নেই। IRIS প্রতিদিন দেখছে।</p>}
+                    {!list.length && <p className="rounded-xl border border-[#262626] bg-[#111111] p-3 text-[12.5px] text-[#a8a8a8]">এখন কোনো প্রস্তাব নেই। IRIS প্রতিদিন দেখছে।</p>}
                     {list.map((u) => (
-                      <div key={u.id} className="rounded-xl border border-[#DC2626] bg-[#141c38] p-3">
-                        <p className="mb-2 text-[13px] font-bold">{u.title} <span className="text-[10px] font-semibold text-[#8d97b8]">· {u.kind === 'skill' ? 'SKILL' : 'CODE'} · {u.status.toUpperCase()}</span></p>
+                      <div key={u.id} className="rounded-xl border border-[#DC2626] bg-[#111111] p-3">
+                        <p className="mb-2 text-[13px] font-bold">{u.title} <span className="text-[10px] font-semibold text-[#9a9a9a]">· {u.kind === 'skill' ? 'SKILL' : 'CODE'} · {u.status.toUpperCase()}</span></p>
                         {([['NOW', u.now_text, 'text-[#ff9f8a]'], ['CHANGE', u.change_text, 'text-[#7de3a7]'], ['HOW', u.how_text, 'text-[#8fc1ff]'], ['LEARNED', u.learned_text, 'text-[#FCA5A5]'], ['RISK', u.risk_text, 'text-[#ffd27a]']] as Array<[string, string | null, string]>)
                           .filter(([, v]) => v).map(([k, v, c]) => (
-                            <div key={k} className="mb-1.5 flex gap-2"><span className={`${K} ${c}`}>{k}</span><span className="text-[12.5px] leading-snug text-[#dfe4f3]">{v}</span></div>
+                            <div key={k} className="mb-1.5 flex gap-2"><span className={`${K} ${c}`}>{k}</span><span className="text-[12.5px] leading-snug text-[#e6e6e6]">{v}</span></div>
                           ))}
                         {u.kind === 'skill' && u.rules.length > 0 && (
-                          <div className="mb-1.5 flex gap-2"><span className={`${K} text-[#9aa6c8]`}>RULES</span><span className="text-[11.5px] leading-snug text-[#b8c0dc]">{u.rules.map((r, j) => <span key={j} className="block">• {r}</span>)}</span></div>
+                          <div className="mb-1.5 flex gap-2"><span className={`${K} text-[#a8a8a8]`}>RULES</span><span className="text-[11.5px] leading-snug text-[#c4c4c4]">{u.rules.map((r, j) => <span key={j} className="block">• {r}</span>)}</span></div>
                         )}
-                        {u.links?.length > 0 && <p className="mb-2 text-[11px] text-[#8d97b8]">{u.links.map((l, j) => <a key={j} href={l} target="_blank" rel="noopener noreferrer" className="mr-2 underline">source {j + 1}</a>)}</p>}
+                        {u.links?.length > 0 && <p className="mb-2 text-[11px] text-[#9a9a9a]">{u.links.map((l, j) => <a key={j} href={l} target="_blank" rel="noopener noreferrer" className="mr-2 underline">source {j + 1}</a>)}</p>}
                         {u.kind === 'code' && u.dev_request && (
                           <button type="button" onClick={() => { void navigator.clipboard?.writeText(u.dev_request || ''); setMsg('✓ developer-এর লেখা কপি হয়েছে।'); }}
-                            className="mb-2 w-full rounded-lg border border-[#3a4680] py-1.5 text-[12px] font-bold text-[#8fc1ff]">COPY REQUEST FOR DEVELOPER</button>
+                            className="mb-2 w-full rounded-lg border border-[#3f3f3f] py-1.5 text-[12px] font-bold text-[#8fc1ff]">COPY REQUEST FOR DEVELOPER</button>
                         )}
                         {(u.status === 'new' || u.status === 'later') && (
                           <div className="flex gap-2">
                             <button type="button" disabled={busy === u.id} onClick={() => void act(u, 'yes')} className="flex-1 rounded-lg bg-emerald-600 py-2 text-[12.5px] font-extrabold text-white disabled:opacity-50">YES, UPGRADE</button>
-                            {u.status === 'new' && <button type="button" disabled={busy === u.id} onClick={() => void act(u, 'later')} className="flex-1 rounded-lg bg-[#26305a] py-2 text-[12.5px] font-extrabold disabled:opacity-50">LATER</button>}
-                            <button type="button" disabled={busy === u.id} onClick={() => void act(u, 'no')} className="flex-1 rounded-lg border border-[#3a4680] py-2 text-[12.5px] font-extrabold text-[#9aa6c8] disabled:opacity-50">NO</button>
+                            {u.status === 'new' && <button type="button" disabled={busy === u.id} onClick={() => void act(u, 'later')} className="flex-1 rounded-lg bg-[#2a2a2a] py-2 text-[12.5px] font-extrabold disabled:opacity-50">LATER</button>}
+                            <button type="button" disabled={busy === u.id} onClick={() => void act(u, 'no')} className="flex-1 rounded-lg border border-[#3f3f3f] py-2 text-[12.5px] font-extrabold text-[#a8a8a8] disabled:opacity-50">NO</button>
                           </div>
                         )}
                         {u.status === 'yes' && u.kind === 'skill' && (
-                          <button type="button" disabled={busy === u.id} onClick={() => void act(u, 'undo')} className="w-full rounded-lg border border-[#3a4680] py-1.5 text-[12px] font-bold text-[#9aa6c8] disabled:opacity-50">UNDO</button>
+                          <button type="button" disabled={busy === u.id} onClick={() => void act(u, 'undo')} className="w-full rounded-lg border border-[#3f3f3f] py-1.5 text-[12px] font-bold text-[#a8a8a8] disabled:opacity-50">UNDO</button>
                         )}
                       </div>
                     ))}

@@ -623,6 +623,7 @@ export function useTiyaLiveVoice({
                 if (first) callbacksRef.current.onAppendVoiceMessage('assistant', text);
                 else callbacksRef.current.onUpdateLastVoiceMessage('assistant', text);
               },
+              () => (nextStartTimeRef.current > 0 ? nextStartTimeRef.current : null), // 🔒 Dec 21 2026: real voice pace
             );
           }
           pacerRef.current.add(msg.text);
