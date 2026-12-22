@@ -164,7 +164,8 @@ import { AgentArrive } from './components/AgentArrive';
 import { AgentStage } from './components/desktop/AgentStage';
 import { agentPersona, agentTop, talkAgent, AGENT_VOICE } from './lib/agentTalk';
 import { usePanelLight } from './hooks/usePanelLight';
-import { DESKTOP_NAV_ITEMS, DesktopDashboard, DesktopNav, DesktopRosePanel, DesktopSideNav, DesktopTab, DesktopTeam, DesktopTopBar } from './components/desktop/DesktopHub';
+import { NeonPcHome } from './components/desktop/NeonPcHome'; // 🔒 Dec 22 2026: neon PC home
+import { DESKTOP_NAV_ITEMS, DesktopNav, DesktopRosePanel, DesktopSideNav, DesktopTab, DesktopTeam, DesktopTopBar } from './components/desktop/DesktopHub';
 import { PcMenu } from './components/desktop/PcMenu';
 import { SiteSyncLine } from './components/workspace/SiteSyncLine';
 import { WriterPanel } from './components/desktop/WriterPanel';
@@ -3401,28 +3402,19 @@ export default function App() {
           {desktopTab !== 'app' && desktopTab !== 'admin' && (
             <div className="col-start-2 row-start-2 min-h-0">
               {desktopTab === 'dashboard' ? (
-                <DesktopDashboard
-                  level={orbLevel}
-                  onAsk={(t) => void handleSendChat(t)}
+                // 🔒 Dec 22 2026 (owner OK, ROSE-PC-neon-demo-5): the neon PC home (NeonPcHome.tsx); DesktopDashboard kept
+                <NeonPcHome
                   userId={session.user.id}
-                  isAdmin={isAdmin}
-                  userName={settings.yourName || profile?.full_name || (session.user.user_metadata as any)?.full_name || ''}
-                  chatCount={chatSessionCount}
-                  hasAiKey={hasOwnVoiceKey || premium.on}
-                  onQuick={(k) => {
-                    if (k === 'chat') window.dispatchEvent(new Event('rose-focus-chat'));
-                    else if (k === 'writer') setDesktopTab('writer');
-                    else if (k === 'team') setDesktopTab('team');
-                    else if (k === 'voice') toggleVoice();
-                    else pickPc('website');
-                  }}
-                  onOpenTeam={() => setDesktopTab('team')}
-                  onAction={(k) => {
-                    setShowAdminScreen(false);
-                    setDesktopTab('app');
-                    if (k === 'bars') navigateTo('settings', 'hub', null);
-                    else navigateTo('settings', 'workspace', k === 'shop' ? 'hub' : 'store');
-                  }}
+                  voiceState={voiceState}
+                  level={orbLevel}
+                  unread={unreadNotifications}
+                  business={isAdmin || profile?.account_mode === 'business'}
+                  onToggleVoice={toggleVoice}
+                  onTeam={() => setDesktopTab('team')}
+                  onMemory={() => { setShowAdminScreen(false); setDesktopTab('app'); navigateTo('settings', 'chats_memory', null); }}
+                  onInbox={() => { setShowAdminScreen(false); setDesktopTab('app'); if (isAdmin || profile?.account_mode === 'business') navigateTo('settings', 'workspace', 'page_inbox'); else void handleOpenNotifications(); }}
+                  onSettings={() => { setShowAdminScreen(false); setDesktopTab('app'); navigateTo('settings', 'hub', null); }}
+                  onTakeScreen={() => pickPc('pc_live')}
                 />
               ) : desktopTab === 'pc' ? (
                 <PanelTheme>
