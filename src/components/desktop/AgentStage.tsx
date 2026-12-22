@@ -14,7 +14,7 @@ import { setTalkAgent, talkAgent } from '../../lib/agentTalk';
 import { supabase } from '../../lib/supabase';
 import { usePanelLight } from '../../hooks/usePanelLight';
 import { mono } from './monoTheme';
-import { AgentGlobe } from './AgentGlobe'; // 🔒 Dec 22 2026 (owner OK)
+import { AgentGlobe } from './AgentGlobe'; // 🔒 Dec 22 2026 (owner: keep this 3-part look, the ball in the middle)
 // 🔒 Dec 19 2026 (owner): an agent's page is white with white in ☀ and black with black in 🌙 (monoTheme.ts)
 let stageLight = false;
 const SP = () => mono(stageLight);
@@ -119,46 +119,6 @@ const Gauge: React.FC<{ v: number; label: string; text: string; c: string }> = (
   );
 };
 
-// 🔒 Dec 22 2026: her numbered bars (one card, thin lines, the first with something in it opens by itself)
-const AgentBars: React.FC<{ a: (typeof AGENTS)[number]; mine: AgentTask[]; M: ReturnType<typeof mono>; onAsk?: (t: string) => void }> = ({ a, mine, M, onAsk }) => {
-  const done = mine.filter((t) => t.status === 'done');
-  const now = mine.filter((t) => t.status === 'working' || t.status === 'queued');
-  const [open, setOpen] = useState<string>(now.length ? 'now' : done.length ? 'done' : 'can');
-  const skills = a.skills.split(/[;.]/).map((x) => x.trim()).filter((x) => x.length > 3).slice(0, 4);
-  const row = (k: string, n: number, title: string, tag: string, count: number, body: React.ReactNode) => {
-    const on = open === k;
-    return (
-      <div key={k} className="border-b last:border-b-0" style={{ borderColor: M.line }}>
-        <button type="button" onClick={() => setOpen(on ? '' : k)} className="flex w-full items-center gap-3 px-3 py-2.5 text-left" style={on ? { background: `${a.color}14` } : undefined}>
-          <span className="w-5 text-[11px]" style={{ color: M.mute }}>{String(n).padStart(2, '0')}</span>
-          <span className="min-w-0 flex-1"><span className="block text-[13px] font-bold tracking-wide" style={{ color: M.ink }}>{title}</span><span className="block border-t pt-0.5 text-[11.5px]" style={{ borderColor: M.line, color: M.mute }}>{tag}</span></span>
-          {count > 0 && <span className="px-2 py-0.5 text-[10px] font-bold" style={{ background: `${a.color}33`, color: a.color }}>{count}</span>}
-          <span style={{ color: M.mute }}>{on ? '⌄' : '›'}</span>
-        </button>
-        {on && <div className="mb-2 ml-5 mr-3 space-y-1 border-l-2 pl-3 text-[12.5px]" style={{ borderColor: a.color, color: M.ink }}>{body}</div>}
-      </div>
-    );
-  };
-  const none = (s: string) => <p style={{ color: M.mute }}>{s}</p>;
-  return (
-    <div className="border" style={{ borderColor: M.line, background: M.panel }} data-testid="agent-bars">
-      {row('done', 1, "TODAY'S REPORT", 'কী কী শেষ করল', done.length, done.length ? done.slice(0, 8).map((t) => <p key={t.id} className="truncate">✓ {t.title}</p>) : none('এখনো কোনো কাজ শেষ হয়নি।'))}
-      {row('now', 2, 'MY JOBS NOW', 'চলছে · অপেক্ষায়', now.length, now.length ? now.slice(0, 8).map((t) => <p key={t.id} className="truncate">● {t.title}</p>) : none('এখন কোনো কাজ চলছে না।'))}
-      {row('can', 3, 'WHAT I CAN DO', 'চাপ দিলে আমাকে বলা হবে', 0, (MODULES[a.id] || []).map((m) => (
-        <button key={m} type="button" onClick={() => onAsk?.(`${a.nameBn}, ${ASK[m] || m}`)} className="flex w-full items-center justify-between border px-2 py-1.5 text-left text-[12px] font-semibold" style={{ borderColor: M.line, color: M.ink }}>
-          <span className="truncate">{m}</span><span className="px-1.5 text-[9.5px] font-extrabold" style={{ background: `${a.color}33`, color: a.color }}>RUN</span>
-        </button>
-      )))}
-      {row('skills', 4, 'SKILLS · HOW I THINK', 'কী পারি · কীভাবে ভাবি · নিয়ম', 0, <>
-        {skills.map((s) => <p key={s}>• {s}</p>)}
-        {(BRAIN_STEPS[a.id] || []).map((x, i) => <p key={x} style={{ color: M.mute }}>{i + 1}. {x}</p>)}
-        {(RULES[a.id] || []).map((x) => <p key={x}>🛡 {x}</p>)}
-      </>)}
-      {row('tools', 5, 'TOOLS I USE', 'যা দিয়ে কাজ করি', 0, <div className="flex flex-wrap gap-1">{(TOOLS[a.id] || []).map((x) => <span key={x} className="border px-2 py-0.5 text-[11px]" style={{ borderColor: `${a.color}55`, color: M.ink }}>{x}</span>)}</div>)}
-    </div>
-  );
-};
-
 // 🔒 Dec 10 2026 16:35 (owner: "মোবাইল পিসি দুই জায়গায় একরকম"): mounted once in App for PC AND phone; reads its own tasks
 export const AgentStage: React.FC<{ userId: string; level?: number; onAsk?: (text: string) => void; userName?: string }> = ({ userId, level = 0, onAsk, userName }) => {
   const [light] = usePanelLight();
@@ -233,23 +193,104 @@ export const AgentStage: React.FC<{ userId: string; level?: number; onAsk?: (tex
           <p className="mt-4 text-[15px] font-bold" style={{ color: M.ink }}>{spokenName(userName)}, বলো, আমি এসেছি।</p>
         </div>
       ) : (
-        // 🔒 Dec 22 2026 (owner OK on Agent-stage-PC / -mobile): RAFI's look for every agent — PC: the dotted ball in her
-        // colour on the left (his voice = lightning inside), her numbered bars on the right; phone: the ball on top, the bars
-        // below (scroll). Same data as before, nothing removed: done lately, jobs now, what she can do (tap = ask her),
-        // skills · how she thinks · rules, tools. Team chips switch agent.
-        <div className="flex h-full flex-col overflow-y-auto pt-12 sm:grid sm:grid-cols-[42%_58%] sm:overflow-hidden" style={{ animation: 'st-in .4s ease-out' }}>
-          <div className="flex shrink-0 flex-col items-center justify-center px-3 pb-3 sm:h-full sm:border-r" style={{ borderColor: M.line }}>
-            <AgentGlobe size={typeof window !== 'undefined' && window.innerWidth >= 640 ? Math.min(440, Math.round(window.innerWidth * 0.3)) : Math.min(250, Math.round((typeof window !== 'undefined' ? window.innerWidth : 360) * 0.64))} color={a.color} level={level} talking={talking} light={light} />
-            <p className="mt-1 text-[24px] font-extrabold tracking-[0.35em] sm:text-[28px]" style={{ color: a.color }}>{a.name}<span className="ml-2 align-middle text-[0.45em] font-bold tracking-normal" style={{ color: M.mute }}>{a.nameBn}</span></p>
-            <p className="text-center text-[10px] font-bold tracking-[0.22em]" style={{ color: a.color }}>● {level > 0.03 ? 'LISTENING TO YOU' : talking ? 'TALKING' : 'READY'} · {a.role.toUpperCase()}</p>
-            <div className="mt-3 flex flex-wrap justify-center gap-1.5">
-              {AGENTS.map((x) => (
-                <button key={x.id} type="button" onClick={() => setTalkAgent(x.id)} className="border px-2 py-0.5 text-[11px] font-extrabold" style={x.id === a.id ? { background: x.color, borderColor: x.color, color: '#000' } : { borderColor: x.color, color: x.color }}>{x.name}</button>
+        <div className="flex h-full flex-col gap-3 overflow-y-auto p-3 pb-28 pt-14 sm:grid sm:gap-2 sm:pb-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)] sm:grid-rows-1 sm:p-6 sm:pt-14" style={{ animation: 'st-in .4s ease-out' }}>
+          {/* LEFT: only her vitals and skills (PC; hidden on a phone) */}
+          <div className="hidden min-h-0 flex-col sm:flex gap-2 rounded-[12px] border p-2.5" style={{ borderColor: `${a.color}44`, background: M.panel }}>
+            <p className="text-[10px] font-extrabold tracking-[0.16em]" style={{ color: a.color }}>{a.name} · VITALS</p>
+            <div className="grid grid-cols-2 gap-1">
+              <Gauge v={Math.min(1, mine.length / 20)} label="JOBS" text={String(mine.length)} c={a.color} />
+              <Gauge v={pct} label="DONE" text={`${Math.round(pct * 100)}%`} c={a.color} />
+              <Gauge v={Math.min(1, working / 3)} label="WORKING" text={String(working)} c={a.color} />
+              <Gauge v={avg / 10} label="NAIRA" text={avg ? `${avg.toFixed(1)}` : '—'} c={a.color} />
+            </div>
+            <p className="mt-1 text-[10px] font-extrabold tracking-[0.16em]" style={{ color: a.color }}>SKILLS</p>
+            <div className="min-h-0 space-y-1 overflow-y-auto">
+              {skills.map((s) => <p key={s} className="truncate px-2 py-1 text-[11px]" style={{ background: M.sub, color: M.ink }}>• {s}</p>)}
+            </div>
+            <p className="mt-1 text-[10px] font-extrabold tracking-[0.16em]" style={{ color: a.color }}>HOW I THINK</p>
+            <div className="space-y-1">
+              {(BRAIN_STEPS[a.id] || []).map((x, i) => (
+                <p key={x} className="flex items-center gap-2 px-2 py-1 text-[11px]" style={{ background: M.sub, color: M.ink }}>
+                  <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full text-[9px] font-extrabold text-black" style={{ background: a.color }}>{i + 1}</span>{x}
+                </p>
+              ))}
+            </div>
+            <p className="mt-1 text-[10px] font-extrabold tracking-[0.16em]" style={{ color: a.color }}>MY RULES</p>
+            <div className="space-y-1">
+              {(RULES[a.id] || []).map((x) => <p key={x} className="flex items-center gap-1.5 px-2 py-1 text-[11px]" style={{ background: M.sub, color: M.ink }}><ShieldCheck className="h-3.5 w-3.5 shrink-0" style={{ color: a.color }} />{x}</p>)}
+            </div>
+          </div>
+          {/* CENTRE (🔒 Dec 10 2026 17:09, owner: "মাঝখানে বড়, চারপাশে ওদের ছবি"): her big picture in rings, her own small
+              pictures orbit slowly with her work names (tap = ask her), the team below (tap = call that one) */}
+          <div className="order-first flex shrink-0 flex-col items-center justify-center sm:order-none sm:min-h-0">
+            <div className="relative grid aspect-square w-[min(84vw,56vh,520px)] place-items-center sm:w-[min(100%,64vh,540px)]">
+              <span className="absolute inset-[4%] rounded-full border-2 border-dashed" style={{ borderColor: `${a.color}55`, animation: 'st-spin 30s linear infinite' }} />
+              {/* orbit of her small pictures */}
+              <div className="absolute inset-0" style={{ animation: 'st-orb 60s linear infinite' }}>
+                {(WORKS[a.id] || []).map((w, i, arr) => {
+                  const ang = (i / arr.length) * Math.PI * 2 - Math.PI / 2;
+                  return (
+                    <button key={w.m} type="button" onClick={() => onAsk?.(`${a.nameBn}, ${ASK[w.m] || w.m}`)} title={w.m}
+                      className="absolute w-[30%] sm:w-[27%]" style={{ left: `${50 + Math.cos(ang) * 40}%`, top: `${50 + Math.sin(ang) * 40}%`, transform: 'translate(-50%,-50%)' }}>
+                      <span className="flex flex-col items-center gap-0.5 rounded-xl border px-1.5 py-1.5 text-center backdrop-blur-sm" style={{ animation: 'st-orbr 60s linear infinite', borderColor: `${a.color}88`, background: M.panel, boxShadow: `0 0 14px ${a.color}33` }}>
+                        <span className="grid h-7 w-7 place-items-center rounded-full sm:h-8 sm:w-8" style={{ background: `${a.color}26` }}><w.I className="h-4 w-4" style={{ color: a.color }} /></span>
+                        <span className="text-[9.5px] font-extrabold leading-tight sm:text-[11px]" style={{ color: M.ink }}>{w.m}</span>
+                        <span className="text-[8.5px] leading-tight sm:text-[10px]" style={{ color: M.mute }}>{w.how}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              {/* 🔒 Dec 22 2026 (owner, his photo of this page + "এভাবে"): her dotted ball in her colour in the middle — HIS voice
+                  makes lightning inside it (AgentGlobe), her works still orbit round it */}
+              <div className="relative"><AgentGlobe size={typeof window !== 'undefined' && window.innerWidth >= 640 ? Math.min(400, Math.round(window.innerHeight * 0.42)) : Math.min(230, Math.round((typeof window !== 'undefined' ? window.innerWidth : 360) * 0.5))} color={a.color} level={level} talking={talking} light={light} /></div>
+            </div>
+            <p className="mt-1 text-[28px] font-extrabold tracking-[0.3em] sm:text-[32px]" style={{ color: M.ink, textShadow: light ? 'none' : `0 0 16px ${a.color}` }}>{a.name}<span className="ml-2 align-middle text-[0.5em] font-semibold tracking-normal" style={{ color: M.mute }}>{a.nameBn}</span></p>
+            <p className="text-center text-[10px] font-bold tracking-[0.22em]" style={{ color: a.color }}>● SYSTEM ONLINE · {a.role.toUpperCase()}</p>
+            <div className="mt-2 flex h-9 items-end gap-[3px]" aria-hidden>
+              {dots.map((h, i) => <i key={i} className="block w-[5px] rounded-full" style={{ height: h, background: a.color, opacity: 0.45 + h / 70 }} />)}
+            </div>
+            {/* the team: tap a picture → that one comes */}
+            <div className="mt-2 flex items-center gap-2.5">
+              <span className="text-[9px] font-bold tracking-[0.2em]" style={{ color: M.mute }}>TEAM</span>
+              {AGENTS.filter((x) => x.id !== a.id).map((x) => (
+                <button key={x.id} type="button" onClick={() => setTalkAgent(x.id)} title={`${x.name} — ${x.role}`} className="flex flex-col items-center opacity-70 transition hover:opacity-100">
+                  <img src={x.photo} alt={x.name} className="h-10 w-10 rounded-full border object-cover" style={{ borderColor: x.color }} />
+                  <span className="text-[8.5px] font-bold" style={{ color: x.color }}>{x.name} <span className="font-semibold opacity-80">{x.nameBn}</span></span>
+                </button>
               ))}
             </div>
           </div>
-          <div className="px-3 pb-28 sm:h-full sm:overflow-y-auto sm:py-4 sm:pb-6">
-            <AgentBars a={a} mine={mine} M={M} onAsk={onAsk} />
+          {/* RIGHT: only her modules and her tasks */}
+          <div className="flex shrink-0 flex-col gap-2 rounded-[12px] border p-2.5 sm:min-h-0 sm:shrink" style={{ borderColor: `${a.color}44`, background: M.panel }}>
+            {/* PC: her works are already around her in the middle → here what she did today; phone keeps the buttons */}
+            <p className="hidden text-[10px] font-extrabold tracking-[0.16em] sm:block" style={{ color: a.color }}>{a.name} · DONE LATELY</p>
+            <div className="hidden space-y-1 sm:block">
+              {mine.filter((t) => t.status === 'done').length === 0 ? <p className="text-[11px]" style={{ color: M.mute }}>এখনো কোনো কাজ শেষ হয়নি।</p> : mine.filter((t) => t.status === 'done').slice(0, 5).map((t) => (
+                <p key={t.id} className="flex items-center gap-1.5 truncate px-2 py-1 text-[11px]" style={{ background: M.sub, color: M.ink }}><CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" /><span className="truncate">{t.title}</span></p>
+              ))}
+            </div>
+            <p className="text-[10px] font-extrabold tracking-[0.16em] sm:hidden" style={{ color: a.color }}>{a.name} · MODULES</p>
+            <div className="space-y-1 sm:hidden">
+              {(MODULES[a.id] || []).map((m) => (
+                <button key={m} type="button" onClick={() => onAsk?.(`${a.nameBn}, ${ASK[m] || m}`)} className="flex w-full items-center justify-between border px-2 py-1 text-left text-[11px] font-semibold" style={{ borderColor: `${a.color}33`, color: M.ink }}>
+                  <span className="truncate">{m}</span><span className="rounded px-1.5 text-[9px] font-extrabold" style={{ background: `${a.color}33`, color: a.color }}>RUN</span>
+                </button>
+              ))}
+            </div>
+            <p className="mt-1 text-[10px] font-extrabold tracking-[0.16em]" style={{ color: a.color }}>TOOLS I USE</p>
+            <div className="flex flex-wrap gap-1">
+              {(TOOLS[a.id] || []).map((x) => <span key={x} className="border px-2 py-0.5 text-[10px] font-semibold" style={{ borderColor: `${a.color}55`, background: `${a.color}14`, color: M.ink }}>{x}</span>)}
+            </div>
+            <p className="mt-1 text-[10px] font-extrabold tracking-[0.16em]" style={{ color: a.color }}>ACTIVE TASKS</p>
+            <div className="min-h-0 flex-1 space-y-1 overflow-y-auto">
+              {mine.length === 0 ? <p className="text-[11px]" style={{ color: M.mute }}>এখন কোনো কাজ নেই।</p> : mine.slice(0, 6).map((t) => (
+                <p key={t.id} className="flex items-center gap-1.5 truncate text-[11px]" style={{ color: M.ink }}>
+                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: t.status === 'done' ? '#34d399' : t.status === 'failed' ? '#f43f5e' : a.color }} />
+                  <span className="truncate">{t.title}</span>
+                </p>
+              ))}
+            </div>
           </div>
         </div>
       )}

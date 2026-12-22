@@ -12,8 +12,9 @@ export type RafiRep = { summary: string; site: Array<{ level: string; text: stri
 const DOT: Record<string, string> = { ok: '#34d399', warn: '#fbbf24', bad: '#f87171' };
 type Note = { title: string; body: string; created_at: string };
 
-export const RafiBlocks: React.FC<{ rep: RafiRep | null }> = ({ rep }) => {
+export const RafiBlocks: React.FC<{ rep: RafiRep | null; want?: { k: string; at: number } }> = ({ rep, want }) => {
   const [open, setOpen] = useState('');
+  useEffect(() => { if (want?.k) setOpen(want.k); }, [want?.at]); // eslint-disable-line react-hooks/exhaustive-deps
   const [did, setDid] = useState<Note[]>([]);
   const [ups, setUps] = useState(0);
   useEffect(() => {

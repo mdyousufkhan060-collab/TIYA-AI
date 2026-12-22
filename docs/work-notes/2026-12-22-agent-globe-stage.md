@@ -11,3 +11,11 @@
   talking agent's colour + "ROSE IS WORKING · বলুন রোজ স্টপ" tag + a ripple where the pointer stops (her click). It glows
   only while cursor events come (a left-over frame window never glows). Needs ROSE for Windows ≥ 1.8.5 (his PC has it).
 - Phone home page and its bottom bars: unchanged (owner).
+
+## 14:31 owner: keep the 3-part look (his photo of ROSE's page) — RAFI like it
+- AgentStage.tsx back to the 3-part page (vitals/skills/rules left, works orbit + ball centre, done/tools/tasks right) —
+  only the big photo in the centre is now AgentGlobe in her colour (lightning on his voice). The ball+bars version is in git
+  (commit 337ffbc) if he wants it later.
+- IrisStage.tsx: PC 3 parts — LEFT RafiHistory.tsx (upgrades YES / LATER / NO, earlier reports), CENTRE red ball + 6 work
+  chips (tap = open that group on the right), RIGHT "আজ নতুন" = RafiBlocks (new `want` prop opens a group).
+  Phone: ball → new → before.
