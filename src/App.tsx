@@ -3039,6 +3039,12 @@ export default function App() {
     setDesktopTab(to.t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pcSection]);
+  // 🔒 Dec 22 2026 17:49 (owner: "BACK চাপলে সবকিছু যেন আমাকে হোমে নিয়ে আসে"): the on-screen ‹ BACK on the PC pages
+  // goes straight home and closes the ☰ menu (one press). The keyboard/mouse back keeps going one step (deskBack).
+  const deskHome = useCallback(() => {
+    deskHist.current = []; deskBacking.current = false;
+    setShowMotivationScreen(false); setShowAdminScreen(false); setPcMenu(false); setDesktopTab('dashboard');
+  }, []);
   const PC_ANALYTICS = ['admin-bar-dashboard', 'admin-bar-income', 'admin-bar-site-visitors', 'admin-bar-team-ideas', 'admin-bar-logins'];
   // PC (wide window) shows the PC dashboard he designed; phones and small windows keep the mobile app (Nov 27)
   // Dec 2 2026 1:21 AM (owner, his screenshot of the old PC dashboard): "this design back, for everyone" — DesktopHub
@@ -3216,7 +3222,7 @@ export default function App() {
       return;
     }
     setShowAdminScreen(false);
-    if (k === 'dashboard') setDesktopTab('dashboard');
+    if (k === 'dashboard') { setDesktopTab('dashboard'); setPcMenu(false); } // 🔒 Dec 22 2026: HOME closes the ☰ menu too
     else if (k === 'chat') {
       setDesktopTab('dashboard');
       window.dispatchEvent(new Event('rose-focus-chat'));
@@ -3421,17 +3427,17 @@ export default function App() {
                 />
               ) : desktopTab === 'pc' ? (
                 <PanelTheme>
-                <button type="button" onClick={deskBack} data-testid="pc-back" className="self-start px-1 text-[11px] font-bold tracking-wider text-teal-400">‹ BACK</button>
+                <button type="button" onClick={deskHome} data-testid="pc-back" className="self-start px-1 text-[11px] font-bold tracking-wider text-teal-400">‹ BACK</button>
                 <PcControlPage userId={session.user.id} embedded part={pcSection === 'pc_live' ? 'live' : pcSection === 'pc_files' ? 'files' : pcSection === 'pc_safety' ? 'safety' : pcSection === 'pc_recipes' ? 'recipes' : 'status'} />
                 </PanelTheme>
               ) : desktopTab === 'writer' ? (
                 <PanelTheme>
-                  <button type="button" onClick={deskBack} data-testid="writer-back" className="self-start px-1 text-[11px] font-bold tracking-wider text-teal-400">‹ BACK</button>
+                  <button type="button" onClick={deskHome} data-testid="writer-back" className="self-start px-1 text-[11px] font-bold tracking-wider text-teal-400">‹ BACK</button>
                   <div className="min-h-0 flex-1"><WriterPanel initialText={writerInbox} onUsed={() => setWriterInbox(null)} /></div>
                 </PanelTheme>
               ) : (
                 <div className="flex h-full min-h-0 flex-col gap-1.5">
-                  <button type="button" onClick={deskBack} data-testid="team-back" className="self-start px-1 text-[11px] font-bold tracking-wider text-teal-400">‹ BACK</button>
+                  <button type="button" onClick={deskHome} data-testid="team-back" className="self-start px-1 text-[11px] font-bold tracking-wider text-teal-400">‹ BACK</button>
                   <div className="min-h-0 flex-1"><DesktopTeam userId={session.user.id} email={session.user.email} /></div>
                 </div>
               )}

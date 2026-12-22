@@ -264,7 +264,8 @@ export const PcMenu: React.FC<{
 
   return (
     <aside className={`pc-menu col-start-1 row-span-2 row-start-1 flex min-h-0 flex-col overflow-y-auto border ${lightNav ? 'adm-light border-[#E3E3E8] bg-white' : 'border-[#2A2A2F] bg-[#0B0B0D]'} /* 🔒 Dec 19 2026 (owner OK, admin_frame_mockup): square, flat */ ${open ? 'w-[330px] p-3' : 'w-[68px] items-center p-2'} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}>
-      <div className={`mb-4 flex items-center gap-2 ${open ? '' : 'flex-col'}`}>
+      {/* 🔒 Dec 22 2026 17:49 (owner: "দুইটা থ্রি লাইন মেনু"): the top bar already has ☰ · logo · ROSE, so the menu's own header is hidden */}
+      <div className={`mb-4 hidden items-center gap-2 ${open ? '' : 'flex-col'}`}>
         <button type="button" aria-label="Menu" onClick={onToggle} className={`flex h-9 w-9 shrink-0 items-center justify-center border ${lightNav ? 'border-[#E3E3E8] bg-[#F4F4F6] text-slate-900' : 'border-[#2A2A2F] bg-[#1C1C1F] text-slate-100'}`}>
           <Menu className="h-5 w-5" />
         </button>
