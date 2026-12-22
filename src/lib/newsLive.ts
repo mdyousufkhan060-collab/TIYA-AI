@@ -36,10 +36,18 @@ export function openNewsView(q: string, via: NewsOpen['via']): void {
   window.dispatchEvent(new CustomEvent<NewsOpen>('rose-news-open', { detail: { q, via } }));
 }
 
-export async function fetchNews(q: string): Promise<{ ok: boolean; search: string; stories: NewsStory[]; error?: string }> {
+async function fetchOnce(q: string): Promise<{ ok: boolean; search: string; stories: NewsStory[]; error?: string }> {
   const { data, error } = await supabase.functions.invoke('rose-news', { body: q ? { q } : { topic: 'world' } });
   if (error || !data?.ok) return { ok: false, search: '', stories: [], error: String(error?.message || data?.error || 'error') };
   return { ok: true, search: String(data.search || ''), stories: (data.stories || []) as NewsStory[] };
+}
+// 🔒 Dec 22 2026 (owner PC: "এখন খবর আনা গেল না" while the news server answered fine a minute later): one quiet retry,
+// and when a heard topic finds nothing (voice can mishear it, e.g. "মার"), today's main news instead of nothing
+export async function fetchNews(q: string): Promise<{ ok: boolean; search: string; stories: NewsStory[]; error?: string }> {
+  let r = await fetchOnce(q);
+  if (!r.ok || !r.stories.length) { await new Promise((ok) => setTimeout(ok, 1200)); r = await fetchOnce(q); }
+  if (q && (!r.ok || !r.stories.length)) r = await fetchOnce('');
+  return r;
 }
 
 /** Bangla telling of ONE story, only from its own text (never adds facts) */
