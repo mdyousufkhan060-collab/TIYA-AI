@@ -29,6 +29,7 @@ const GROQ = "https://api.groq.com/openai/v1/chat/completions";
 import { VERIFY } from "./verify.ts"; // Meta's one-time webhook check word (own small file)
 import { nairaGate } from "../_shared/sendCheck.ts"; // 🔒 Dec 19 2026 (owner): NAIRA checks every auto reply before it goes out
 import { GUARD_LINE, STRICT_LINE, looksLikeInjection, replyProblem, safeLine } from "../_shared/promptGuard.ts"; // 🔒 Dec 21 2026 security audit
+import { emergencyStop } from "../_shared/emergencyStop.ts"; // 🔒 Dec 22 2026
 import { lessonsFor } from "../_shared/agentLessons.ts"; // 🔒 Dec 19 2026 (owner): MIRA learns from stopped replies + the owner's own answers
 const APPROVAL_URL = `${Deno.env.get("SUPABASE_URL")}/functions/v1/rose-approval`;
 const esc = (t: unknown) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
@@ -94,6 +95,7 @@ const jsonOf = (t: string | null) => { try { const m = String(t || "").match(/\{
 
 // ---------- helpers ----------
 async function gpost(path: string, params: Record<string, string>) {
+  if (await emergencyStop(db)) return { ok: false, d: { error: "emergency_stop" } }; // 🔒 Dec 22 2026: owner's STOP ALL switch
   const r = await fetch(`${G}/${path}`, { method: "POST", body: new URLSearchParams(params), signal: AbortSignal.timeout(30000) }).catch(() => null);
   const d = r ? await r.json().catch(() => null) : null;
   return { ok: !!r?.ok && !d?.error, d };
@@ -275,6 +277,7 @@ async function onComment(page: any, v: any) {
 // Same MIRA, same business data, same owner YES / NO for big things as comments. Free (Messenger Platform), within
 // Meta's reply window (24 h, up to 7 days after a click-to-Messenger ad).
 async function sendDm(page: any, psid: string, text: string) {
+  if (await emergencyStop(db)) return { ok: false }; // 🔒 Dec 22 2026: owner's STOP ALL switch
   const r = await fetch(`${G}/${page.page_id}/messages?access_token=${encodeURIComponent(page.token)}`, {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ recipient: { id: psid }, messaging_type: "RESPONSE", message: { text: text.slice(0, 1900) } }),
