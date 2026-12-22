@@ -8,3 +8,12 @@ the owner-approved playbook (agent_playbooks) and this week's real news for the 
 safety rules stay first. Deployed from the live v22 code + this block (repo copy patched the same way).
 Test: TEAM LIVE → give MIRA a job after teaching her a lesson by voice ("মিরা, পরের বার ...") → the result follows it.
 Undo: redeploy v22 (remove the learn block).
+
+## 19:45 — team-ideas v21 (owner: "ওদেরকে আরো ইন্টেলিজেন্ট … এগুলো নিয়ে কাজ করো এখন")
+- Every idea run now also reads the lessons he taught (rose_memories category "lesson", newest 10) in MEMORY.
+- Admin only: new ROSE job (Gemini + Google search when his Google switch is on) — 1 WEBSITE idea learned from the best
+  website builders / shops / AI apps, and 1 APP UPDATE security check (prompt injection from customer messages, agents
+  with too much power, key/data leaks, table read/write). Each has a ready English request for Claude in "extra".
+  Admin keeps up to 8 ideas per run (others 6). Ideas only — nothing changes until he says YES.
+- Already there (checked): NAIRA fixes any job scored below 7 (rose-team), NAIRA filters every idea, YES/NO memory.
+- repo supabase/functions/team-ideas/index.ts = the deployed v21 file.

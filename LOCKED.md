@@ -1501,3 +1501,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-22 17:58 · PC one ☰ + BACK straight home + menu closes on home (PcMenu.tsx, App.tsx deskHome). LOCKED.
 - 2026-12-22 18:02 · PC top bar full width (☰ always far left); ☰ menu opens below it (DesktopHub.tsx header col-[1/-1], PcMenu row-start-2). LOCKED.
 - 2026-12-22 18:10 · rose-team v23: every team job reads his lessons, his NOs, playbook and this week's news. LOCKED.
+- 2026-12-22 19:45 · team-ideas v21: owner lessons in every run; admin gets website + security ideas (Google). LOCKED.

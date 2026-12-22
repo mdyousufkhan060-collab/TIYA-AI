@@ -100,7 +100,14 @@ async function runFor(db: any, uid: string, slot: string, google: boolean) {
   // already suggested in the last 10 days (so the same idea does not come back every day). Only this user's own ideas.
   const { data: past } = await db.from("team_ideas").select("agent,title,status").eq("user_id", uid).gte("created_at", new Date(Date.now() - 10 * 86400000).toISOString()).order("created_at", { ascending: false }).limit(60);
   const said = (st: string[]) => [...new Set((past || []).filter((x: any) => st.includes(String(x.status))).map((x: any) => String(x.title).slice(0, 90)))].slice(0, 8).join(" | ") || "(nothing yet)";
-  const memory = `\nMEMORY (learn from it): OWNER SAID YES TO: ${said(["yes", "done", "approved"])}\nOWNER SAID NO / LATER TO: ${said(["no", "later", "rejected", "dismissed"])}\nALREADY SUGGESTED IN THE LAST 10 DAYS (do NOT repeat unless the numbers clearly changed): ${[...new Set((past || []).map((x: any) => String(x.title).slice(0, 80)))].slice(0, 20).join(" | ") || "(nothing)"}\nSuggest more of what he says yes to and less of what he says no to.`;
+  let memory = `\nMEMORY (learn from it): OWNER SAID YES TO: ${said(["yes", "done", "approved"])}\nOWNER SAID NO / LATER TO: ${said(["no", "later", "rejected", "dismissed"])}\nALREADY SUGGESTED IN THE LAST 10 DAYS (do NOT repeat unless the numbers clearly changed): ${[...new Set((past || []).map((x: any) => String(x.title).slice(0, 80)))].slice(0, 20).join(" | ") || "(nothing)"}\nSuggest more of what he says yes to and less of what he says no to.`;
+  // 🔒 Dec 22 2026 (owner: "ওদেরকে আরো ইন্টেলিজেন্ট করো"): the lessons he taught by voice/chat count here too
+  let taught = "";
+  try {
+    const { data: les } = await db.from("rose_memories").select("content").eq("user_id", uid).eq("category", "lesson").order("updated_at", { ascending: false }).limit(10);
+    if ((les || []).length) taught = `\nLESSONS THE OWNER TAUGHT THE TEAM (follow them):\n- ${(les || []).map((x: any) => String(x.content || "").slice(0, 180)).join("\n- ")}`;
+  } catch { /* none */ }
+  memory += taught;
   const brief = await teamBrief(db).catch(() => ((_l: string, _a?: boolean) => ""));
   const pb = await playbooks(db).catch(() => ({} as Record<string, string[]>));
   const jobs: Promise<Idea[]>[] = [];
@@ -114,6 +121,13 @@ async function runFor(db: any, uid: string, slot: string, google: boolean) {
   if (data.admin && data.app)
     jobs.push(ask("groq", `You are ROSE, checking your own app (ROSE AI assistant + myrosebd.com website builder) for the admin MD YOUSUF KHAN.\n${RULES}\nFrom the app data give at most 2 APP UPDATE ideas: a problem to fix (AI errors, bad answers, reports) or a feature/growth idea based on the numbers. If nothing is wrong, give 1 growth idea. In "extra" write a short English request the admin can paste to his developer (Claude): what is wrong, where, and what to change.`, `DATA:\n${JSON.stringify(data.app)}${memory}${brief("ROSE", true)}${playbookText(pb, "rose")}`, 1600)
       .then((t) => (pickJson(t) || []).slice(0, 2).map((x: any) => ({ ...x, agent: "rose", kind: "app_update", tag: "APP UPDATE" }))));
+  // 🔒 Dec 22 2026 (owner: "বিভিন্ন জায়গার ওয়েবসাইট দেখে আমাদের আরো উন্নত … সিকিউরিটি … আইডিয়া যেন ওরা দিতে পারে"):
+  // admin only — ROSE looks at what the best website builders, shops and AI apps did lately (Google search) and at our
+  // safety, and gives 1 website/app idea + 1 security idea, each with a ready request for Claude. Ideas only: nothing
+  // changes until the admin says YES and asks for it.
+  if (data.admin && data.app)
+    jobs.push(ask("gemini", `You are ROSE, the team leader, improving your own product (ROSE AI assistant app + myrosebd.com website builder for Bangladeshi shops) for the admin MD YOUSUF KHAN.\n${RULES}\n${google ? "Search Google for what the best website builders, e-commerce apps and AI assistant apps (for example Shopify, Wix, Daraz, ChatGPT) added or improved in the last months that small shops love." : "Use what you know, but say so in why."} Give exactly 2 ideas: (1) tag WEBSITE — one feature or improvement for myrosebd.com or the ROSE app that those products have and we do not, fitted to Bangladesh; (2) tag APP UPDATE — one security check for our app: think about customer messages trying to give orders to the agents (prompt injection), agents having more power than needed, keys or private data that could leak, and who can read or change each table. Keep each to what one developer can do this week. In "why" say what you found (source name) or what risk it closes. In "extra" write a short English request the admin can paste to his developer (Claude): what to build or check, where, and why.`, `TODAY: ${new Date().toISOString().slice(0, 10)}\nAPP DATA:\n${JSON.stringify(data.app).slice(0, 4000)}${memory}${playbookText(pb, "rose")}`, 2200, google)
+      .then((t) => (pickJson(t) || []).slice(0, 2).map((x: any) => ({ ...x, agent: "rose", kind: "app_update", tag: String(x.tag || "APP UPDATE").toUpperCase() === "WEBSITE" ? "WEBSITE" : "APP UPDATE" }))));
   const all = (await Promise.all(jobs.map((j) => j.catch(() => [] as Idea[])))).flat().filter((x) => x && x.title);
   // NAIRA checks every idea against the data and writes the short report
   const chk = await ask("groq",
@@ -122,7 +136,7 @@ async function runFor(db: any, uid: string, slot: string, google: boolean) {
     `DATA:\n${bizData}\n${data.app ? "APP:\n" + JSON.stringify(data.app) : ""}\nCUSTOMER MESSAGES 24h: ${data.customer_msgs_24h || 0}\n${memory}\n\nIDEAS:\n${all.map((x, i) => `${i}. [${x.agent}] ${x.title} — ${x.body || ""} (why: ${x.why || ""})`).join("\n")}`, 1200);
   const j = pickJson(chk, "{") || {};
   const keep: number[] = Array.isArray(j.keep) ? j.keep.map(Number) : all.map((_, i) => i);
-  const ideas = all.filter((_, i) => keep.includes(i)).slice(0, 6);
+  const ideas = all.filter((_, i) => keep.includes(i)).slice(0, data.admin ? 8 : 6);
   const shop = (data.shops || [])[0];
   const chips = [
     shop ? `📦 ORDERS ${(data.shops || []).reduce((a: number, s: any) => a + (s.orders_24h || 0), 0) + (data.biz_orders_24h || 0)}` : `📦 ORDERS ${data.biz_orders_24h || 0}`,
@@ -198,3 +212,4 @@ Deno.serve(async (req) => {
   if (typeof EdgeRuntime !== "undefined") EdgeRuntime.waitUntil(work); else await work;
   return json({ ok: true, started: due.length });
 });
+
