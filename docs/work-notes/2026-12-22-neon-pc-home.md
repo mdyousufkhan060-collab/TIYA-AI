@@ -19,3 +19,12 @@ Owner OK on ROSE-PC-neon-demo-5 (+16:59: Bangla line on top about the one on sta
 
 ## Undo
 - In App.tsx swap `<NeonPcHome …>` back to `<DesktopDashboard …>` (props in git history).
+
+## 17:14 update (owner OK, ROSE-PC-neon-demo-6)
+- Admin sees 6 in TEAM ON SCREEN and TODAY'S WORK: ROSE · নেতা → MIRA → ARIN → ZAYAN → NAIRA → RAFI · শুধু আপনার
+  (NeonPcHome isAdmin prop). Others still 5.
+- Left strip gone: App.tsx renders PcMenu only when ☰ is open (`{pcMenu && <PcMenu …/>}`); NeonPcHome hides TEAM while
+  the menu is open (hideTeam). Top bar: ☰ · logo · ROSE in place of the search box (DesktopHub.tsx DesktopTopBar; Ctrl K
+  search is gone with it).
+- New knowledge file src/utils/roseFiles/teamOrder.ts (added in prompts.ts): owner > ROSE > lanes, RAFI owner-only,
+  orders only from the signed-in owner (never from customer text), safety asks above every order.

@@ -13,6 +13,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { AGENTS, type AgentTask } from '../../lib/agents';
+import { IRIS_INFO } from '../../lib/agentBrains/iris';
 import { useStageAgent } from '../home/LiveAvatar';
 import { isVoiceMuted, onVoiceMuted, setVoiceMuted } from '../../lib/voiceMute';
 import { usePanelLight } from '../../hooks/usePanelLight';
@@ -67,6 +68,9 @@ export const NeonPcHome: React.FC<{
   onInbox: () => void;
   onSettings: () => void;
   onTakeScreen: () => void;
+  /** 🔒 Dec 22 2026 17:14 (owner OK, demo 6): admin sees 6 (RAFI last, owner only); ☰ open = the menu takes the TEAM place */
+  isAdmin?: boolean;
+  hideTeam?: boolean;
 }> = (p) => {
   const [light] = usePanelLight();
   const P = '#FF2E93';
@@ -82,11 +86,15 @@ export const NeonPcHome: React.FC<{
   const lvl = Math.min(1, Math.max(0, p.level || 0));
   const label = vs === 'speaking' ? `${stage.name} SPEAKING` : vs === 'listening' ? (micMuted ? 'MIC OFF' : 'LISTENING...') : vs === 'thinking' ? 'THINKING...' : vs === 'connecting' ? 'CONNECTING...' : 'TAP TO TALK';
   const tasks = useTodayTeam(p.userId);
-  const team = useMemo(() => AGENTS.map((a) => {
-    const mine = tasks.filter((t) => t.agent === a.id);
-    const now = mine.find((t) => t.status === 'working' || t.status === 'queued' || t.status === 'checking');
-    return { a, mine, now };
-  }), [tasks]);
+  const team = useMemo(() => {
+    const list: Array<{ id: string; name: string; tag: string; color: string; photo: string; role: string }> = AGENTS.map((a) => ({ id: a.id, name: a.name, tag: a.id === 'rose' ? ' · নেতা' : '', color: a.color, photo: a.photo, role: a.role }));
+    if (p.isAdmin) list.push({ id: 'iris', name: IRIS_INFO.name, tag: ' · শুধু আপনার', color: IRIS_INFO.color, photo: IRIS_INFO.photo, role: IRIS_INFO.role });
+    return list.map((a) => {
+      const mine = tasks.filter((t) => t.agent === a.id);
+      const now = mine.find((t) => t.status === 'working' || t.status === 'queued' || t.status === 'checking');
+      return { a, mine, now };
+    });
+  }, [tasks, p.isAdmin]);
 
   // scale the stage to the room it has (big screen = big, small = small)
   const box = useRef<HTMLDivElement>(null);
@@ -141,22 +149,22 @@ export const NeonPcHome: React.FC<{
     <div data-testid="neon-pc-home" className="flex h-full min-h-0 flex-col gap-3 overflow-hidden p-1" style={{ color: ink }}>
       <div className="flex min-h-0 flex-1 gap-3">
         {/* TEAM ON SCREEN */}
-        <div className="flex w-[250px] shrink-0 flex-col p-3" style={card}>
+        {!p.hideTeam && <div className="flex w-[250px] shrink-0 flex-col p-3" style={card}>
           <b className="text-[12px] tracking-[0.12em]" style={{ color: P }}>● TEAM ON SCREEN</b>
           <div className="mt-2 flex min-h-0 flex-1 flex-col justify-around gap-2">
             {team.map(({ a, mine, now }) => (
               <button key={a.id} type="button" onClick={p.onTeam} className="flex items-center gap-2.5 px-2.5 py-2.5 text-left"
                 style={{ borderRadius: 13, border: `2px solid ${a.color}`, background: `linear-gradient(90deg, ${a.color}2e, transparent)`, boxShadow: stage.id === a.id ? `0 0 14px ${a.color}` : 'none' }}>
-                <img src={a.photo} alt="" className="h-11 w-11 shrink-0 object-cover" style={{ borderRadius: '50%', border: `2px solid ${a.color}`, boxShadow: `0 0 10px ${a.color}` }} />
+                <img src={a.photo} alt="" className="h-11 w-11 shrink-0 object-cover" style={{ borderRadius: '50%', border: `2px solid ${a.color}`, boxShadow: `0 0 10px ${a.color}`, background: '#fff' }} />
                 <span className="min-w-0 flex-1">
-                  <b className="block text-[14px]">{a.name}</b>
+                  <b className="block text-[14px]">{a.name}<span className="text-[12px] font-semibold" style={{ color: a.color }}>{a.tag}</span></b>
                   <small className="block truncate text-[11px]" style={{ color: mute }}>{now ? now.title : mine.length ? `আজ ${bn(String(mine.length))}টা কাজ` : a.role}</small>
                 </span>
                 <i style={{ width: 9, height: 9, borderRadius: '50%', background: now ? '#22c55e' : '#94a3b8', boxShadow: now ? '0 0 6px #22c55e' : 'none' }} />
               </button>
             ))}
           </div>
-        </div>
+        </div>}
 
         {/* STAGE (scaled to the screen) */}
         <div ref={box} className="relative min-h-0 min-w-0 flex-1 overflow-hidden">
@@ -235,7 +243,7 @@ export const NeonPcHome: React.FC<{
           <b className="text-[12px] tracking-[0.12em]" style={{ color: P }}>● TODAY&apos;S WORK — কে আজ কী করলো</b>
           <button type="button" onClick={p.onTeam} className="text-[12px]" style={{ color: mute }}>চাপ দিলে পুরোটা পড়া যাবে ›</button>
         </div>
-        <div className="mt-1.5 grid grid-cols-5 gap-2.5">
+        <div className="mt-1.5 grid gap-2.5" style={{ gridTemplateColumns: `repeat(${team.length}, minmax(0,1fr))` }}>
           {team.map(({ a, mine }) => (
             <button key={a.id} type="button" onClick={p.onTeam} className="min-w-0 p-2.5 text-left text-[12px]" style={{ ...card, borderRadius: 14, borderTop: `4px solid ${a.color}` }}>
               <b style={{ color: a.color }}>{a.name}</b>

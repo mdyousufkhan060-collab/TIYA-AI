@@ -166,7 +166,7 @@ export const DesktopTopBar: React.FC<{
   /** 🔒 Dec 4 2026 11:01 (owner OK): the 👑 ADMIN corner button — only when the server says is_admin (2 Gmails) */
   onAdmin?: () => void;
   adminOn?: boolean;
-}> = ({ onSearch, unread, onBell, voiceOn, voiceState = 'idle', onVoice, onMicSettings: _micSettings, email, avatar, name, onSignOut, onAdmin, adminOn }) => {
+}> = ({ onMenu, onSearch: _onSearch, unread, onBell, voiceOn, voiceState = 'idle', onVoice, onMicSettings: _micSettings, email, avatar, name, onSignOut, onAdmin, adminOn }) => {
   const [micMuted, setMicMuted] = useState(isVoiceMuted());
   useEffect(() => onVoiceMuted(setMicMuted), []);
   const [camOpen, setCamOpen] = useState(false);
@@ -193,28 +193,19 @@ export const DesktopTopBar: React.FC<{
   return (
     <header className="col-start-2 col-span-2 row-start-1 flex h-14 items-center gap-2 border px-3" data-testid="pc-topbar-v2"
       style={{ background: T.bg, borderColor: T.line, ['--tb-card' as string]: T.card }}>
-      <label className="flex h-9 w-full max-w-[560px] items-center gap-2.5 border px-3" style={{ borderColor: T.line, background: T.card }}>
-        <Search className="h-4 w-4" style={{ color: T.mute }} />
-        <input
-          ref={searchRef}
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter' && q.trim()) { onSearch(q.trim()); setQ(''); } }}
-          placeholder="Search anything…"
-          className="h-full min-w-0 flex-1 bg-transparent text-[13px] focus:outline-none"
-          style={{ color: T.text }}
-        />
-        <kbd className="hidden shrink-0 border px-1.5 py-0.5 text-[11px] font-semibold xl:block" style={{ borderColor: T.line, color: T.mute }}>Ctrl K</kbd>
-      </label>
+      {/* 🔒 Dec 22 2026 (owner OK, PC demo 6): ☰ · logo · ROSE in place of the search box */}
+      <button type="button" onClick={onMenu} aria-label="Menu" data-testid="pc-menu-btn" className={sq} style={sqS}><Menu className="h-[18px] w-[18px]" /></button>
+      <img src="/brand/myrosebd-logo.jpg?v=1" alt="MY ROSE BD" className="h-9 w-9 shrink-0 object-cover" style={{ borderRadius: '50%', background: '#fff' }} />
+      <b className="mr-auto text-[17px] font-extrabold tracking-[0.14em]" style={{ color: T.text }}>ROSE</b>
       {onAdmin && (
         <button type="button" onClick={onAdmin} data-testid="pc-admin-btn" title="Admin (only the 2 admins)"
-          className="ml-auto flex h-9 shrink-0 items-center gap-1.5 border px-3 text-[12px] font-bold tracking-wide"
+          className="flex h-9 shrink-0 items-center gap-1.5 border px-3 text-[12px] font-bold tracking-wide"
           style={{ borderColor: '#D97706', color: adminOn ? '#fff' : '#D97706', background: adminOn ? '#D97706' : T.card }}>
           <Crown className="h-4 w-4" /> ADMIN
         </button>
       )}
       {onAdmin && <IrisButton pc />}
-      <div className={`${onAdmin ? '' : 'ml-auto '}flex shrink-0 items-center gap-2`} data-testid="pc-topstrip">
+      <div className="flex shrink-0 items-center gap-2" data-testid="pc-topstrip">
         <span className="flex h-9 items-center gap-2 border px-3 text-[12.5px] font-semibold" style={{ borderColor: T.line, background: T.card, color: T.text }}>
           <span className={`h-2 w-2 rounded-full ${online ? 'bg-[#16A34A]' : 'bg-[#E11D48]'}`} /> {online ? 'Online' : 'Offline'}
         </span>

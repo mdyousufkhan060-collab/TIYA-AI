@@ -3321,7 +3321,8 @@ export default function App() {
           />
           {/* LOCKED (owner, Dec 2 2026 11:07 AM, approved 3-step demo): one PC menu — PC · ROSE · BUSINESS · ADMIN · SUPPORT,
               every bar opens its bars right under it (PcMenu.tsx); the page opens on the right. The old side lists are off. */}
-          <PcMenu
+          {/* 🔒 Dec 22 2026 (owner OK, PC demo 6): no left strip when closed — ☰ in the top bar opens the menu here */}
+          {pcMenu && <PcMenu
             open={pcMenu}
             onToggle={() => setPcMenu((v) => !v)}
             isAdmin={isAdmin}
@@ -3349,7 +3350,7 @@ export default function App() {
                 onPick={(v) => { setShowMotivationScreen(false); setPcSection('admin'); setDesktopTab('admin'); setShowAdminScreen(true); setAdminView(v); }}
               />
             ) : undefined}
-          />
+          />}
           {PC_SIDE_LISTS && desktopTab === 'admin' && (
             <div className="col-start-2 row-start-2 flex min-h-0 w-[430px] flex-col overflow-hidden rounded-[10px] border border-amber-300/20 bg-[#0D0B1A]">
               <AdminScreen
@@ -3415,6 +3416,8 @@ export default function App() {
                   onInbox={() => { setShowAdminScreen(false); setDesktopTab('app'); if (isAdmin || profile?.account_mode === 'business') navigateTo('settings', 'workspace', 'page_inbox'); else void handleOpenNotifications(); }}
                   onSettings={() => { setShowAdminScreen(false); setDesktopTab('app'); navigateTo('settings', 'hub', null); }}
                   onTakeScreen={() => pickPc('pc_live')}
+                  isAdmin={isAdmin}
+                  hideTeam={pcMenu}
                 />
               ) : desktopTab === 'pc' ? (
                 <PanelTheme>

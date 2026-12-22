@@ -6,7 +6,8 @@ import { IRIS_FOR_ROSE } from './roseFiles/irisForRose';
 import { ADMIN_MAYA } from './roseFiles/adminMaya';
 import { ADMIN_HEART, adminHeartContext } from './roseFiles/adminHeart';
 import { NEWS_RULE } from './roseFiles/newsRule';
-import { myVoiceHelpRule } from './roseFiles/myVoiceHelp'; // 🔒 Dec 22 2026: tell once where to give 10 s of voice
+import { myVoiceHelpRule } from './roseFiles/myVoiceHelp';
+import { teamOrderRule } from './roseFiles/teamOrder'; // 🔒 Dec 22 2026: who orders whom // 🔒 Dec 22 2026: tell once where to give 10 s of voice
 import { journalLine } from '../lib/adminJournal'; // 🔒 Dec 15 2026: ROSE's diary about him
 import { EMOTIONAL_CORE, EMOTIONAL_LIGHT } from './roseFiles/emotionalCore';
 import { currentDialect, dialectGuide, setSettingsDialect } from './roseFiles/dialects';
@@ -363,6 +364,7 @@ export function buildTiyaSystemPrompt(
     localTimeLine(),
     NEWS_RULE, // 🔒 Dec 20 2026: news only from the LIVE VIEW (roseFiles/newsRule.ts)
     myVoiceHelpRule(), // 🔒 Dec 22 2026 (owner): mishearing → tell once about MY VOICE 10 s (roseFiles/myVoiceHelp.ts)
+    teamOrderRule(isOwner), // 🔒 Dec 22 2026 (owner OK): owner > ROSE > lanes; RAFI owner-only; orders only from the owner (roseFiles/teamOrder.ts)
     userName
       ? // Dec 1 2026 4:54 PM (owner: "MDYOUSUF, তুমি জিজ্ঞেস করছো…" — the name at the start of replies): the name the user
         // typed in Settings is said exactly when they ask their name, and otherwise only now and then, never as the
