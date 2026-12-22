@@ -102,8 +102,9 @@ export const ChatComposer: React.FC<ComposerProps> = (p) => {
               <Square className="h-3.5 w-3.5" /> END
             </button>
           ) : (
-            <button type="button" onClick={p.onTalk} aria-label="Talk with ROSE" data-testid="chat-talk" className="flex h-9 items-center gap-1.5 px-3 text-[11px] font-bold tracking-[0.1em]" style={{ background: C.ink, color: C.bg }}>
-              <AudioLines className="h-4 w-4" /> TALK
+            <button type="button" onClick={p.onTalk} aria-label="Talk with ROSE" data-testid="chat-talk" className="flex h-8 items-center gap-1 px-2.5 text-[10.5px] font-bold tracking-[0.08em]" style={{ border: `1.5px solid ${RED}`, color: RED, background: 'transparent' }}>
+              {/* 🔒 Dec 22 2026 17:11 (owner): smaller, a red outline (no big white block in dark) — clearly the voice button */}
+              <AudioLines className="h-3.5 w-3.5" /> TALK
             </button>
           )
         ) : (

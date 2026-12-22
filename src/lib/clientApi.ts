@@ -958,6 +958,7 @@ export class LocalLiveSocket {
   private loudRun = 0;
   private herOn = false;
   private bargedIn = false; // he talked over her: her remaining audio of this turn is dropped
+  private turnAudio = 0; // 🔒 Dec 22 2026: her audio pieces this turn (agent-silent check)
   private herAt = 0;
   // 🔒 Dec 11 2026 20:20: voice check-up numbers (voiceDiag.ts) — read only, the gate itself is unchanged
   private dRms = 0; private dBar = 0; private dHer = false;
@@ -1178,6 +1179,8 @@ export class LocalLiveSocket {
     const from = this.speakerName;
     const who = talkAgent() || 'rose';
     this.speakerName = AGENTS_NAME(who);
+    vtrace('swap', `${from} → ${this.speakerName}`); // 🔒 Dec 22 2026
+    this.turnAudio = 0;
     const extra = [talkNote(this.talkLog, from), await teamLogToday()].filter(Boolean).join('\n\n');
     await this.connect(key, st.models, voiceNow(st.baseVoice), extra ? `${st.sys}\n\n${extra}` : st.sys);
     this.swapping = false;
@@ -1768,12 +1771,20 @@ export class LocalLiveSocket {
     // 🔒 Dec 10 2026 16:25 (owner screen: ROSE said "আমি মিরাকে ডেকে দিচ্ছি" 3 times and nothing came): her OWN words
     // "…কে ডেকে দিচ্ছি" bring the agent on screen too
     for (const part of content?.modelTurn?.parts ?? []) {
-      if (part.inlineData?.data && !this.turnMuted && !this.bargedIn) { const d = part.inlineData.data; vlHold(() => this.emit({ type: 'audio', data: d })); }
+      if (part.inlineData?.data && !this.turnMuted && !this.bargedIn) { const d = part.inlineData.data; this.turnAudio++; vlHold(() => this.emit({ type: 'audio', data: d })); }
     }
     if (content?.interrupted) this.emit({ type: 'interrupted' });
     if (content?.outputTranscription?.text || content?.modelTurn) this.modelBusy = true;
     if (content?.interrupted || content?.turnComplete) this.bargedIn = false;
     if (content?.turnComplete) {
+      // 🔒 Dec 22 2026 (owner, twice: "মিরাকে ডাকলে মিরা আসে, কোনো কথা বলে না"): if a reply came as words but NO voice
+      // (seen after a speaker swap), she still SAYS it — in her own voice through the speech engine — and it is noted
+      const said0 = this.turnSaid.trim();
+      if (said0 && !this.turnMuted && this.turnAudio === 0) {
+        vtrace('no_audio', `${this.speakerName}: ${said0.slice(0, 60)}`);
+        void this.turnSpeak(said0);
+      }
+      this.turnAudio = 0;
       this.modelBusy = false;
       this.lastTurnEnd = Date.now();
       if (this.swapWanted) this.trySwap(0);

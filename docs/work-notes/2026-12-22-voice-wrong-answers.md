@@ -10,3 +10,8 @@ Fix in code: src/lib/voiceFragment.ts — a one-word turn is muted unless it is 
 question (one-line hook in clientApi turn gate). For other people's voices: Settings › Voice & language › 11 MY VOICE
 (record 5 lines, ONLY MY VOICE on) — already built (voiceLock.ts), the owner has to switch it on per device.
 - Dec 22 14:45: MY VOICE recording checks each line (src/lib/voiceLineCheck.ts, Gemini on his key): under half the words heard → red ✕, read again.
+
+## 17:10 — called agent silent (MIRA) on PC
+- voice_diag after the swap: replies came, "her" (her voice frames) = 0 → no voice played. clientApi.ts now counts her
+  audio pieces per turn (turnAudio); a turn with words but no voice is SAID through turnSpeak (speech engine, her
+  voice) and logged as voice_trace "no_audio"; every swap is logged as "swap A → B". Check those rows after his next test.

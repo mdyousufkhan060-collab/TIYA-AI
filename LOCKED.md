@@ -1493,3 +1493,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-22 16:15 · NeonNav also on every Settings sub-page (TOOLS/Workspace etc.) · App.tsx. LOCKED.
 - 2026-12-22 16:58 · Phone home: round mic beside TALK back (owner asked) · NeonHome.tsx. LOCKED.
 - 2026-12-22 17:05 · NEON PC HOME (owner OK demo-5): NeonPcHome.tsx in the PC dashboard tab (DesktopDashboard kept) · App.tsx. Note: docs/work-notes/2026-12-22-neon-pc-home.md. LOCKED.
+- 2026-12-22 17:15 · Called agent silent → words spoken by turnSpeak + voice_trace swap/no_audio (clientApi.ts); chat TALK button smaller red outline (ChatKit.tsx). LOCKED.
