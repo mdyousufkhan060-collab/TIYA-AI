@@ -33,6 +33,7 @@ import { emergencyStop } from "../_shared/emergencyStop.ts"; // 🔒 Dec 22 2026
 import { customerCard } from "../_shared/customerCard.ts"; // 🔒 Dec 22 2026
 import { sureGate, SURE_LINE } from "../_shared/sureGate.ts"; // 🔒 Dec 22 2026
 import { runLeadNudge } from "../_shared/leadNudge.ts"; // 🔒 Dec 22 2026
+import { miraPaused, ownerTalked, resumeExpired } from "../_shared/miraPause.ts"; // 🔒 Dec 22 2026
 import { lessonsFor } from "../_shared/agentLessons.ts"; // 🔒 Dec 19 2026 (owner): MIRA learns from stopped replies + the owner's own answers
 const APPROVAL_URL = `${Deno.env.get("SUPABASE_URL")}/functions/v1/rose-approval`;
 const esc = (t: unknown) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
@@ -209,6 +210,7 @@ async function onComment(page: any, v: any) {
     page_id: String(page.page_id), post_id: String(v.post_id || ""), ext_id: commentId, sender_id: fromId, status: "new", handled: false,
   }).select().single();
   if (error || !msg) return; // already seen (Meta can send the same event twice)
+  if (fromId && await miraPaused(db, biz.id, "facebook_comment", fromId)) return; // 🔒 Dec 22 2026: MIRA OFF for this person
   const data = await businessData(biz.id);
   if (data.ai && (data.ai.comment_auto === false || data.ai.auto_reply === false)) {
     await db.from("business_messages").update({ needs_human: true, status: "waiting" }).eq("id", msg.id);
@@ -289,7 +291,7 @@ async function sendDm(page: any, psid: string, text: string) {
   return { ok: !!r?.ok };
 }
 
-async function onMessage(page: any, ev: any) {
+async function onMessage(page: any, ev: any, again: any = null) { // again = a saved message MIRA answers after a pause
   const psid = String(ev.sender?.id || "");
   const mid = String(ev.message?.mid || "");
   if (!psid || !mid || ev.message?.is_echo || psid === String(page.page_id)) return;
@@ -312,20 +314,22 @@ async function onMessage(page: any, ev: any) {
   }
   // 🔒 Dec 10 2026 (owner): the SHOP OWNER himself — linked once with his ROSE SUPPORT code (RS-…) → boss talk, his numbers
   const pid = String(page.page_id);
-  const linked = await tryLinkOwner(db, page.user_id, pid, psid, text);
+  const linked = again ? null : await tryLinkOwner(db, page.user_id, pid, psid, text);
   if (linked) { await sendDm(page, psid, linked); return; }
-  if (text && await isOwnerPsid(db, page.user_id, pid, psid)) {
+  if (!again && text && await isOwnerPsid(db, page.user_id, pid, psid)) {
     await loadKeys();
     const facts = await ownerFacts(db, page.user_id, biz.id);
     const ans = await ask(null, `${OWNER_TALK}\nFACTS (now):\n${facts}`, `OWNER WROTE: ${text}`);
     await sendDm(page, psid, String(ans || "এখন উত্তর বানাতে পারছি না — ROSE অ্যাপে দেখুন।").slice(0, 1900));
     return;
   }
-  const { data: msg, error } = await db.from("business_messages").insert({
+  const { data: msg, error } = again ? { data: again, error: null } : await db.from("business_messages").insert({
     business_id: biz.id, channel: "messenger", direction: "in", body: (isVoice ? `🎤 ${text}` : text || "[ছবি / ফাইল]").slice(0, 4000), customer_name: who,
     page_id: String(page.page_id), post_id: ad ? `ad:${ad}` : "", ext_id: mid, sender_id: psid, status: "new", handled: false,
   }).select().single();
   if (error || !msg) return;
+  // 🔒 Dec 22 2026 (owner): MIRA OFF for this customer → the owner talks; MIRA answers later if he does not (_shared/miraPause.ts)
+  if (await miraPaused(db, biz.id, "messenger", psid)) return;
   // 🔒 Dec 20 2026 (owner): 2-3 messages sent together get ONE reply that answers them all (_shared/msgBurst.ts)
   if (text && !isVoice) {
     const all = await burstText(db, biz.id, psid, msg as any).catch(() => text);
@@ -687,6 +691,7 @@ async function ownerReply(req: Request, body: any) {
   await db.from("business_messages").insert({ business_id: m.business_id, channel: m.channel, direction: "out", body: text, ai_generated: false, customer_name: m.customer_name, page_id: m.page_id, post_id: m.post_id, sender_id: m.page_id, status: r.ok ? "sent" : "failed", handled: true });
   if (!r.ok) return out({ ok: false, message: "Facebook উত্তরটা নেয়নি: " + String(r.d?.error?.message || "").slice(0, 160) }, 400);
   await db.from("business_messages").update({ status: "owner_replied", handled: true, needs_human: false }).eq("id", m.id);
+  await ownerTalked(db, m.business_id, m.channel, String(m.sender_id || "")).catch(() => null); // 🔒 Dec 22 2026: keeps MIRA OFF 5 more min
   await db.from("business_approvals").update({ answered_at: new Date().toISOString(), status: "approved", decided_via: "app" }).eq("source_message_id", m.id).eq("status", "pending");
   return out({ ok: true });
 }
@@ -710,6 +715,12 @@ Deno.serve(async (req) => {
   if (body?.action === "followup") {
     // 🔒 Dec 22 2026: lead reminders ride the same cron, at most every 15 minutes (_shared/leadNudge.ts)
     if (new Date().getUTCMinutes() % 15 === 0) await runLeadNudge(db, sendDm as any).catch(() => 0);
+    // 🔒 Dec 22 2026: MIRA OFF ended (5 min after the owner's last message) → MIRA answers what was left
+    await resumeExpired(db, async (row: any) => {
+      const { data: b } = await db.from("businesses").select("owner_id").eq("id", row.business_id).maybeSingle();
+      const { data: pg } = await db.from("fb_pages").select("user_id,page_id,name,token,ice_at").eq("user_id", b?.owner_id || "").eq("page_id", row.page_id).maybeSingle();
+      if (pg) await onMessage(pg, { sender: { id: row.sender_id }, message: { mid: row.ext_id, text: row.body } }, row);
+    }).catch(() => 0);
     const n = await followup().catch(() => 0);
     return new Response(JSON.stringify({ ok: true, answered: n }), { headers: { "Content-Type": "application/json" } });
   }

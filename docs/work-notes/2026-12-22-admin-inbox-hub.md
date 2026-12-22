@@ -10,3 +10,13 @@ Reads business_messages (RLS business_messages_admin_all) — never marks seen. 
 (fb-webhook inbox_reply checks the owner); other shops' chats: COPY.
 Profile photos: blocked until Meta "Business Asset User Profile Access".
 - Dec 22 13:30: Back fixed — hub steps use lib/backStack (prio 9); the admin header Back runs runDeeperBack(5) first, so chat → list → channels → admin.
+
+## PC layout + MIRA ON/OFF (Dec 22 13:45, owner OK on INBOX-PC-demo, "পাঁচ মিনিট রাখো")
+- PC: dashboard (ALL + Messenger · WhatsApp · Instagram · Facebook · TikTok(coming) · Gmail, totals + NEW) → one row of
+  channel buttons with logos → left the people list, right the customer: name, shop, phone, chips of every channel they
+  wrote on, CALL / WhatsApp / OPEN ↗, ORDERS · BOUGHT (inbox_customer by phone) · FIRST MESSAGE · SHOP, the talk, side
+  (where they wrote, looked at, orders), MIRA DRAFT + SEND. Phone: the dashboard on step 1, then steps as before.
+- MIRA ON / OFF per customer: table mira_pauses (RLS owner of the business or admin). Switch in MiraDraft (MiraSwitch) →
+  shows in every INBOX. fb-webhook: miraPaused → saves the message but no auto reply; ownerReply → ownerTalked (timer
+  restarts); followup cron (every minute) → resumeExpired: 5 min after the later of switch-off / owner's last message the
+  pause ends and MIRA answers the newest unanswered Messenger message (within 23 h). _shared/miraPause.ts.

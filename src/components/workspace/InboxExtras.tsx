@@ -76,6 +76,34 @@ function openApp(channel: string, customer: string | null) {
   window.open(channel === 'whatsapp' ? 'https://web.whatsapp.com/' : 'https://business.facebook.com/latest/inbox', '_blank', 'noopener');
 }
 
+/** 🔒 Dec 22 2026 (owner): MIRA ON / OFF for ONE customer. OFF = the owner talks; ON again by itself 5 min after the
+ *  later of "switched off" and his last message (fb-webhook + _shared/miraPause.ts do the real work). */
+const PAUSE_MS = 5 * 60000;
+export const MiraSwitch: React.FC<{ bid: string; channel: string; who: string }> = ({ bid, channel, who }) => {
+  const [row, setRow] = useState<{ paused_at: string; last_owner_at: string | null } | null>(null);
+  const [now, setNow] = useState(Date.now());
+  const load = React.useCallback(async () => {
+    const { data } = await supabase.from('mira_pauses').select('paused_at,last_owner_at').eq('business_id', bid).eq('channel', channel).eq('who', who).maybeSingle();
+    setRow((data as typeof row) || null);
+  }, [bid, channel, who]);
+  useEffect(() => { void load(); const t = window.setInterval(() => { setNow(Date.now()); }, 1000); const r = window.setInterval(() => void load(), 20000); return () => { window.clearInterval(t); window.clearInterval(r); }; }, [load]);
+  const end = row ? Math.max(new Date(row.paused_at).getTime(), row.last_owner_at ? new Date(row.last_owner_at).getTime() : 0) + PAUSE_MS : 0;
+  const off = Boolean(row && end > now);
+  const left = Math.max(0, Math.round((end - now) / 1000));
+  const flip = async () => {
+    if (off) { await supabase.from('mira_pauses').delete().eq('business_id', bid).eq('channel', channel).eq('who', who); setRow(null); return; }
+    const r = { business_id: bid, channel, who, paused_at: new Date().toISOString(), last_owner_at: null };
+    await supabase.from('mira_pauses').upsert(r);
+    setRow(r);
+  };
+  return (
+    <button type="button" onClick={() => void flip()} data-testid="mira-switch"
+      className={`ml-auto flex items-center gap-1.5 border px-2 py-0.5 text-[10.5px] font-extrabold ${off ? 'border-amber-500 bg-amber-50 text-amber-800 dark:bg-amber-500/10 dark:text-amber-300' : 'border-emerald-600 bg-emerald-50 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300'}`}>
+      {off ? `⏸ MIRA OFF · YOU TALK · ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '🤖 MIRA ON'}
+    </button>
+  );
+};
+
 const DRAFTS = new Map<string, { draft: string; naira: { status: string; why: string } | null }>(); // this visit only
 
 /** MIRA's ready reply under an opened message */
@@ -102,12 +130,14 @@ export const MiraDraft: React.FC<{ m: AnyMsg; canSend: boolean; bare?: boolean }
   // 🔒 Dec 22 2026 (owner: "এখানেই দেখায় … সরাসরি"): Messenger / Page comment that came straight from Meta can be answered
   // from here (fb-webhook inbox_reply — it checks the page is the caller's own; Messenger only within Meta's 24 h window).
   const [direct, setDirect] = useState(false);
+  const [who, setWho] = useState<{ bid: string; who: string } | null>(null);
   useEffect(() => {
-    setDirect(false);
+    setDirect(false); setWho(null);
     if (m.channel !== 'messenger' && m.channel !== 'facebook_comment') return;
-    void supabase.from('business_messages').select('ext_id,page_id,sender_id').eq('id', m.id).maybeSingle().then(({ data }) => {
-      const r = data as { ext_id: string | null; page_id: string | null; sender_id: string | null } | null;
+    void supabase.from('business_messages').select('ext_id,page_id,sender_id,business_id').eq('id', m.id).maybeSingle().then(({ data }) => {
+      const r = data as { ext_id: string | null; page_id: string | null; sender_id: string | null; business_id: string } | null;
       setDirect(Boolean(r?.ext_id && r?.page_id && (m.channel !== 'messenger' || r?.sender_id)));
+      if (r?.sender_id && r.business_id) setWho({ bid: r.business_id, who: r.sender_id });
     });
   }, [m.id, m.channel]);
   const sendFb = async () => {
@@ -135,6 +165,7 @@ export const MiraDraft: React.FC<{ m: AnyMsg; canSend: boolean; bare?: boolean }
     <div ref={boxRef} className={bare ? 'p-2.5' : 'mx-3 mb-2 ml-14 border border-violet-500/30 bg-violet-500/[0.06] p-2.5'} data-testid="mira-draft">{/* Dec 18 2026: bare = inside the new INBOX card */}
       <div className="mb-1 flex items-center justify-between gap-2">
         <p className="text-[10.5px] font-extrabold tracking-wider text-violet-700 dark:text-violet-300">MIRA DRAFT</p>
+        {who && <MiraSwitch bid={who.bid} channel={m.channel} who={who.who} />}
         {naira && !busy && (naira.status === 'ok'
           ? <span className="border border-teal-400/50 bg-teal-400/10 px-1.5 py-0.5 text-[10.5px] font-bold text-teal-300">NAIRA ✓ মিলিয়ে দেখেছে</span>
           : <span className="border border-amber-300/50 bg-amber-300/10 px-1.5 py-0.5 text-[10.5px] font-bold text-amber-300">{naira.status === 'fixed' ? 'NAIRA ✓ ভুল ঠিক করেছে' : 'NAIRA ⚠ নিরাপদ উত্তর'}</span>)}
