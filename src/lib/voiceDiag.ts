@@ -10,9 +10,9 @@ import { supabase } from './supabase';
 type D = {
   blocks: number; passed: number; silenced: number; her: number; maxRms: number; sumRms: number;
   floor: number; bar: number; heard: string; heardN: number; replies: number; closes: string[]; errors: string[];
-  tap: string; rate: number; model: string; barges: number;
+  tap: string; rate: number; model: string; barges: number; prints: number;
 };
-const fresh = (): D => ({ blocks: 0, passed: 0, silenced: 0, her: 0, maxRms: 0, sumRms: 0, floor: 0, bar: 0, heard: '', heardN: 0, replies: 0, closes: [], errors: [], tap: '', rate: 0, model: '', barges: 0 });
+const fresh = (): D => ({ blocks: 0, passed: 0, silenced: 0, her: 0, maxRms: 0, sumRms: 0, floor: 0, bar: 0, heard: '', heardN: 0, replies: 0, closes: [], errors: [], tap: '', rate: 0, model: '', prints: 0, barges: 0 });
 let d = fresh();
 let timer: ReturnType<typeof setInterval> | null = null;
 const keep = { tap: '', rate: 0, model: '' };
@@ -26,6 +26,8 @@ export const diag = {
   heard(t: string) { d.heardN++; if (d.heard.length < 60) d.heard = (d.heard + t).slice(0, 60); },
   reply() { d.replies++; },
   barge() { d.barges++; },
+  // 🔒 Dec 22 2026 (owner: "আমি কথা বলি, রোজ শোনে না"): a loud frame the voice print called NOT him (sent as silence)
+  printBlock() { d.prints++; start(); },
   close(r: string) { d.closes.push(String(r || 'closed').slice(0, 120)); },
   error(r: string) { d.errors.push(String(r || 'error').slice(0, 120)); },
   setup(tap: string, rate: number) { keep.tap = tap; keep.rate = rate; },
@@ -52,7 +54,7 @@ async function flush() {
         ua: navigator.userAgent.slice(0, 120), tap: keep.tap, rate: keep.rate, model: keep.model,
         blocks: x.blocks, passed: x.passed, silenced: x.silenced, her: x.her,
         maxRms: r(x.maxRms), avgRms: r(x.blocks ? x.sumRms / x.blocks : 0), floor: r(x.floor), bar: r(x.bar),
-        barges: x.barges, heardN: x.heardN, heard: x.heard, replies: x.replies, closes: x.closes, errors: x.errors,
+        barges: x.barges, prints: x.prints, heardN: x.heardN, heard: x.heard, replies: x.replies, closes: x.closes, errors: x.errors,
       },
     });
   } catch { /* never disturbs the voice */ }

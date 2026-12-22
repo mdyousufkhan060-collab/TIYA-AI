@@ -1037,7 +1037,7 @@ export class LocalLiveSocket {
         // 🔒 Dec 11 2026 (owner: TV / other people's talk taken as his): with his saved voice print, a loud sound that is
         // clearly NOT him is treated as background (voicePrint.ts; no print / not sure = passes as before)
         const notHim = rms > threshold && voiceCheck(bin) === 'block';
-        if (notHim) this.gateOpenUntil = 0; // TV / someone else: the gate does not stay open for it
+        if (notHim) { this.gateOpenUntil = 0; diag.printBlock(); } // TV / someone else: the gate does not stay open for it (Dec 22: counted in the check-up)
         if (rms > threshold && !notHim) {
           this.gateOpenUntil = now + 900; // keep word endings and short pauses inside a sentence
           // his voice recognised but quiet (far from the phone / PC): lift it a little, never above clipping
