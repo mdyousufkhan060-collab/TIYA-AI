@@ -12,23 +12,53 @@
 <style>
   html,body{margin:0;height:100%;background:transparent;overflow:hidden}
   #m{position:fixed;left:-60px;top:-60px;width:26px;height:30px;pointer-events:none;will-change:transform;
-     filter:drop-shadow(0 0 6px rgba(255,79,139,.75))}
+     filter:drop-shadow(0 0 6px var(--c,#ff4f8b));transition:left .12s linear,top .12s linear}
+  /* 🔒 Dec 22 2026 (owner: "স্কিনটা পুরো রোজ নিবে, রোজের কালার দিয়ে"): while ROSE has the screen, a glowing frame in the
+     colour of the agent he talks with, and a small ripple wherever she stops to click */
+  #edge{position:fixed;inset:0;pointer-events:none;border:4px solid var(--c,#ff4f8b);
+     box-shadow:inset 0 0 28px var(--c,#ff4f8b),inset 0 0 6px var(--c,#ff4f8b);animation:breathe 2.4s ease-in-out infinite;display:none}
+  .on #edge,.on #tag{display:block}
+  @keyframes breathe{0%,100%{opacity:.75}50%{opacity:1}}
+  #tag{position:fixed;top:8px;left:50%;transform:translateX(-50%);pointer-events:none;background:var(--c,#ff4f8b);color:#000;
+     font:700 12px/1 Segoe UI,Arial,sans-serif;letter-spacing:2px;padding:6px 12px;display:none}
+  .rp{position:fixed;width:12px;height:12px;margin:-6px 0 0 -6px;border:3px solid var(--c,#ff4f8b);border-radius:50%;pointer-events:none;
+     animation:rp .7s ease-out forwards}
+  @keyframes rp{to{width:64px;height:64px;margin:-32px 0 0 -32px;opacity:0}}
 </style>
 </head>
 <body>
+<div id="edge"></div><div id="tag">ROSE IS WORKING · বলুন "রোজ স্টপ"</div>
 <svg id="m" viewBox="0 0 26 30" aria-hidden="true">
-  <path d="M2 2 L2 23 L8 18 L12.5 27.5 L16.5 25.8 L12 16.6 L20.5 16.6 Z" fill="#ff4f8b" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+  <path id="mp" d="M2 2 L2 23 L8 18 L12.5 27.5 L16.5 25.8 L12 16.6 L20.5 16.6 Z" fill="#ff4f8b" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
 </svg>
 <script>
   (function () {
     var T = window.__TAURI__ || {};
     var m = document.getElementById('m');
+    // the colour of the agent he talks with (same site → same storage as the ROSE window)
+    var COL = { rose: '#ff4f8b', mira: '#2DD4BF', arin: '#60A5FA', zayan: '#FBBF24', naira: '#A78BFA', iris: '#ef4444' };
+    var NAME = { rose: 'ROSE', mira: 'MIRA', arin: 'ARIN', zayan: 'ZAYAN', naira: 'NAIRA', iris: 'RAFI' };
+    function paint() {
+      var id = 'rose';
+      try { var v = JSON.parse(localStorage.getItem('rose_talk_agent') || 'null'); if (v && Date.now() - v.at < 30 * 60 * 1000 && COL[v.id]) id = v.id; } catch (e) { /* rose */ }
+      document.documentElement.style.setProperty('--c', COL[id]);
+      document.getElementById('mp').setAttribute('fill', COL[id]);
+      document.getElementById('tag').textContent = NAME[id] + ' IS WORKING · বলুন "রোজ স্টপ"';
+    }
+    paint(); setInterval(paint, 1500);
+    var still = null, moved = false, lx = -1, ly = -1;
+    function ripple(x, y) { var d = document.createElement('div'); d.className = 'rp'; d.style.left = x + 'px'; d.style.top = y + 'px'; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 750); }
     function put(p) {
       if (!p || p.length < 2) return;
       var r = window.devicePixelRatio || 1;
+      var x = p[0] / r, y = p[1] / r;
+      // the frame shows only while the app is really following a job (a left-over frame window never glows)
+      document.body.classList.add('on'); clearTimeout(put.off); put.off = setTimeout(function () { document.body.classList.remove('on'); }, 20000);
       // a small step off the real pointer's tip so both are seen together (ROSE's pink one just beside his)
-      m.style.left = (p[0] / r + 3) + 'px';
-      m.style.top = (p[1] / r + 3) + 'px';
+      m.style.left = (x + 3) + 'px';
+      m.style.top = (y + 3) + 'px';
+      // she glides to a spot and stops there to press: show a ripple where she works
+      if (Math.abs(x - lx) + Math.abs(y - ly) > 2) { moved = true; lx = x; ly = y; clearTimeout(still); still = setTimeout(function () { if (moved) { moved = false; ripple(lx, ly); } }, 220); }
     }
     try { T.event.listen('rose-cursor', function (e) { put(e.payload); }); } catch (e) { /* older app */ }
   })();
