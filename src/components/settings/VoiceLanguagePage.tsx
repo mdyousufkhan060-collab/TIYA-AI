@@ -525,7 +525,7 @@ export const VoiceLanguagePage: React.FC<VoiceLanguagePageProps> = ({
   }
 
   // 🔒 Dec 6 2026 (owner OK): 11 MY VOICE — ROSE answers only his voice (MyVoicePage.tsx, voiceLock.ts)
-  if (subpage === 'my_voice') return <MyVoicePage onBack={() => onSelectSubpage(null)} yourName={settings.yourName} />;
+  if (subpage === 'my_voice') return <MyVoicePage onBack={() => onSelectSubpage(null)} yourName={settings.yourName} isOwner={isOwner} />;
 
   if (subpage === 'speech_speed') {
     return (
