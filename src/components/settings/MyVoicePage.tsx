@@ -9,6 +9,7 @@ import { Check, Loader2, Mic } from 'lucide-react';
 import { openQuietMic, type QuietMic } from '../../lib/quietMic';
 import { clearPrint, embed, getStrict, hasPrint, loadVoiceModel, savePrint, setStrict, setVoiceOnly, voiceOnlyOn, voiceScore, wavB64ToPcm, type Strict } from '../../lib/voiceLock';
 import { SettingsBar, SettingsShell, SettingsToggleBar } from './SettingsShell';
+import { lineHeardOk } from '../../lib/voiceLineCheck'; // 🔒 Dec 22 2026: a line not read clearly → red, read again
 
 const LINES = (name: string) => [
   'এক, দুই, তিন, চার, পাঁচ, ছয়, সাত',
@@ -30,6 +31,7 @@ export const MyVoicePage: React.FC<{ onBack: () => void; yourName?: string }> = 
   const micRef = useRef<QuietMic | null>(null);
   const parts = useRef<Float32Array[]>([]);
   const stepRef = useRef(-1);
+  const [bad, setBad] = useState(-1); // the line that was not clear (red)
 
   const closeMic = () => { micRef.current?.close(); micRef.current = null; };
   useEffect(() => () => closeMic(), []);
@@ -48,14 +50,21 @@ export const MyVoicePage: React.FC<{ onBack: () => void; yourName?: string }> = 
     setBusy('');
     parts.current = [];
     stepRef.current = 0;
-    setStep(0);
+    setStep(0); setBad(-1);
     try {
       await openMic((wav) => {
         const at = stepRef.current;
         if (at < 0) return;
         micRef.current?.setListening(false);
-        void embed(wavB64ToPcm(wav)).then((e) => {
-          if (!e) { setMsg('একটু লম্বা করে, পরিষ্কার করে আবার বলুন।'); micRef.current?.setListening(true); return; }
+        setMsg('⏳ মিলিয়ে দেখছি…');
+        void Promise.all([embed(wavB64ToPcm(wav)), lineHeardOk(wav, lines[at])]).then(([e, chk]) => {
+          if (!e || !chk.ok) {
+            setBad(at);
+            setMsg(`❌ ${at + 1} নম্বর লাইনটা পরিষ্কার হয়নি${chk.heard ? ` (শুনেছি: "${chk.heard.slice(0, 60)}")` : ''}। লাল লাইনটা আবার ধীরে, পরিষ্কার করে পড়ুন।`);
+            micRef.current?.setListening(true);
+            return;
+          }
+          setBad(-1);
           setMsg('');
           parts.current.push(e);
           const next = at + 1;
@@ -110,10 +119,11 @@ export const MyVoicePage: React.FC<{ onBack: () => void; yourName?: string }> = 
               {lines.map((l, i) => {
                 const done = step === -1 ? false : i < step;
                 const now = i === step;
+                const red = now && bad === i;
                 return (
-                  <div key={i} className={`flex items-center gap-2 text-[13px] ${now ? 'font-bold text-white' : done ? 'text-slate-300' : 'text-slate-500'}`}>
-                    <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] ${done ? 'bg-emerald-600 text-white' : now ? 'bg-pink-600 text-white' : 'bg-[#243049] text-slate-400'}`}>
-                      {done ? <Check size={13} /> : now ? <Mic size={13} /> : i + 1}
+                  <div key={i} className={`flex items-center gap-2 text-[13px] ${red ? 'font-bold text-red-400' : now ? 'font-bold text-white' : done ? 'text-slate-300' : 'text-slate-500'}`}>
+                    <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] ${done ? 'bg-emerald-600 text-white' : red ? 'bg-red-600 text-white' : now ? 'bg-pink-600 text-white' : 'bg-[#243049] text-slate-400'}`}>
+                      {done ? <Check size={13} /> : red ? '✕' : now ? <Mic size={13} /> : i + 1}
                     </span>
                     {l}
                   </div>

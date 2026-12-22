@@ -9,3 +9,4 @@ Check-up (system_logs voice diag, PC, 14:24–14:38):
 Fix in code: src/lib/voiceFragment.ts — a one-word turn is muted unless it is yes/no/stop/name/number or ROSE just asked a
 question (one-line hook in clientApi turn gate). For other people's voices: Settings › Voice & language › 11 MY VOICE
 (record 5 lines, ONLY MY VOICE on) — already built (voiceLock.ts), the owner has to switch it on per device.
+- Dec 22 14:45: MY VOICE recording checks each line (src/lib/voiceLineCheck.ts, Gemini on his key): under half the words heard → red ✕, read again.
