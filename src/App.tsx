@@ -88,6 +88,7 @@ import { OnboardingScreen } from './components/auth/OnboardingScreen';
 import { HomeScreen } from './components/HomeScreen';
 import { useRafiPhoneHome } from './hooks/useRafiPhoneHome';
 import { PhoneHome } from './components/home/PhoneHome'; // 🔒 Dec 20 2026 (owner OK): new phone home
+import { NeonHome } from './components/home/NeonHome'; // 🔒 Dec 22 2026 (owner OK, phone-home-demo-10): neon home
 import { CameraPreview, type CameraFacing } from './components/CameraPreview';
 import { ChatScreen } from './components/ChatScreen';
 import { BottomNav } from './components/BottomNav';
@@ -3610,7 +3611,7 @@ export default function App() {
         ) : (
           <>
             {activeTab === 'home' && (
-              <PhoneHome
+              <NeonHome
                 accountMode={profile?.account_mode}
                 userId={session?.user?.id}
                 onGo={(pg, sub = null) => navigateTo('settings', pg, sub)}

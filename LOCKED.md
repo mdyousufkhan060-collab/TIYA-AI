@@ -1485,3 +1485,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - LOCKED (owner, Dec 22 2026) — RAFI split page + RafiBlocks 01–07. Note: docs/work-notes/2026-12-22-rafi-split-blocks.md
 - LOCKED (owner, Dec 22 2026) — Admin 2.4 INBOX hub (AdminInboxHub.tsx) + MiraDraft light/dark. Note: docs/work-notes/2026-12-22-admin-inbox-hub.md
 - LOCKED (owner, Dec 22 2026) — AgentGlobe + AgentStage bars + RAFI ball + pc-frame glow. Note: docs/work-notes/2026-12-22-agent-globe-stage.md
+- 2026-12-22 · NEON PHONE HOME (owner OK, demo-10 + his reference picture): NeonHome.tsx replaces PhoneHome on the phone (App.tsx swap; PhoneHome kept). Logo public/brand/myrosebd-logo.jpg. Lines start at the middle of each box's right edge and meet at one point on the ball's edge; dots run on them. Note: docs/work-notes/2026-12-22-neon-phone-home.md. LOCKED.
