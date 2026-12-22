@@ -47,3 +47,6 @@ Owner OK on ROSE-phone-home-demo-10 + his reference picture ("সেম টু �
 - Home bottom: TODAY NEWS over TODAY TASKS on the left (stacked, in the empty space); LISTENING · wave · TALK/STOP
   lower on the right (NeonHome.tsx).
 - Play Store screenshots re-made from this layout and re-submitted (ROSE-play-v2-1..4).
+
+## 16:15 update
+- NeonNav shows on every Settings sub-page too (Workspace/TOOLS and deeper), not only the menu (App.tsx condition: removed !isInSettingsSubpage).

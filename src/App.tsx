@@ -3901,7 +3901,8 @@ export default function App() {
               </div>
             )}
 
-            {!desktopMode && !pcLite && activeTab !== 'home' && activeTab !== 'chat' && !isInSettingsSubpage && (
+            {/* 🔒 Dec 22 2026 16:11 (owner): the bottom bar also on every page inside (TOOLS / Workspace and all sub-pages) so anyone can jump back */}
+            {!desktopMode && !pcLite && activeTab !== 'home' && activeTab !== 'chat' && (
               <NeonNav
                 on={activeTab === 'settings' && settingsPage === 'workspace' ? 'tools' : 'me'}
                 onHome={() => handleSelectTab('home')}

@@ -1490,3 +1490,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-22 · MY VOICE = one button, 10 s of normal talk (no lines); WHO KNOWS YOUR VOICE by user type; ROSE tells once about it when she mishears (roseFiles/myVoiceHelp.ts) · MyVoicePage.tsx, VoiceLanguagePage.tsx, prompts.ts, roseBrain.ts. Note: docs/work-notes/2026-12-22-my-voice-10sec.md. LOCKED.
 - 2026-12-22 15:30 · NeonNav on every phone page (HOME · CHATS · TOOLS · ME); home double buttons removed (bottom mic, SETTINGS = ROSE settings open, personal INBOX = CHATS) · NeonNav.tsx, App.tsx, NeonHome.tsx. LOCKED.
 - 2026-12-22 16:10 · CHATS bottom bar = NeonNav; home: NEWS over TASKS left, TALK lower right · ChatScreen.tsx, NeonHome.tsx. LOCKED.
+- 2026-12-22 16:15 · NeonNav also on every Settings sub-page (TOOLS/Workspace etc.) · App.tsx. LOCKED.
