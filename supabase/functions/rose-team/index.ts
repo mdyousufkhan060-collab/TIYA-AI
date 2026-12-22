@@ -5,6 +5,7 @@
 // the TEAM LIVE page shows it live. Uses the admin's keys (Admin → AI KEY & BILLING); ROSE Premium or admin only.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
+import { KIND_REFUSAL_RULE } from "../_shared/kindRefusal.ts";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
@@ -70,6 +71,7 @@ async function askGemini(system: string, user: string, max = 1500): Promise<stri
   return null;
 }
 async function ask(ai: "groq" | "gemini", c: any, system: string, user: string, max?: number) {
+  system = `${system}\n\n${KIND_REFUSAL_RULE}`; // 🔒 Dec 22 2026 (owner): no harmful jobs, refused warmly
   const okGem = c?.gemini !== false, okGroq = c?.groq !== false;
   const order = ai === "groq" ? [okGroq && "groq", okGem && "gemini"] : [okGem && "gemini", okGroq && "groq"];
   for (const e of order.filter(Boolean)) {

@@ -7,7 +7,8 @@ import { ADMIN_MAYA } from './roseFiles/adminMaya';
 import { ADMIN_HEART, adminHeartContext } from './roseFiles/adminHeart';
 import { NEWS_RULE } from './roseFiles/newsRule';
 import { myVoiceHelpRule } from './roseFiles/myVoiceHelp';
-import { teamOrderRule } from './roseFiles/teamOrder'; // 🔒 Dec 22 2026: who orders whom // 🔒 Dec 22 2026: tell once where to give 10 s of voice
+import { teamOrderRule } from './roseFiles/teamOrder'; // 🔒 Dec 22 2026: who orders whom
+import { KIND_REFUSAL_RULE } from './roseFiles/kindRefusal'; // 🔒 Dec 22 2026: no harmful jobs, said softly // 🔒 Dec 22 2026: tell once where to give 10 s of voice
 import { journalLine } from '../lib/adminJournal'; // 🔒 Dec 15 2026: ROSE's diary about him
 import { EMOTIONAL_CORE, EMOTIONAL_LIGHT } from './roseFiles/emotionalCore';
 import { currentDialect, dialectGuide, setSettingsDialect } from './roseFiles/dialects';
@@ -364,6 +365,7 @@ export function buildTiyaSystemPrompt(
     localTimeLine(),
     NEWS_RULE, // 🔒 Dec 20 2026: news only from the LIVE VIEW (roseFiles/newsRule.ts)
     myVoiceHelpRule(), // 🔒 Dec 22 2026 (owner): mishearing → tell once about MY VOICE 10 s (roseFiles/myVoiceHelp.ts)
+    KIND_REFUSAL_RULE, // 🔒 Dec 22 2026 (owner): every user, every agent — no harmful jobs, refused warmly (roseFiles/kindRefusal.ts)
     teamOrderRule(isOwner), // 🔒 Dec 22 2026 (owner OK): owner > ROSE > lanes; RAFI owner-only; orders only from the owner (roseFiles/teamOrder.ts)
     userName
       ? // Dec 1 2026 4:54 PM (owner: "MDYOUSUF, তুমি জিজ্ঞেস করছো…" — the name at the start of replies): the name the user
