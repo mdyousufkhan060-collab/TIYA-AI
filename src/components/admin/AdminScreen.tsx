@@ -1,5 +1,6 @@
 import { AccountCard } from '../ui/AccountCard';
-import { BusinessInbox } from '../workspace/BusinessInbox'; // Dec 18 2026: MY ROSE BD's own INBOX + CONNECT in main admin › INBOX
+import { BusinessInbox } from '../workspace/BusinessInbox';
+import { AdminInboxHub } from './AdminInboxHub'; // 🔒 Dec 22 2026 (owner OK): 2.4 INBOX channels → people → chat // Dec 18 2026: MY ROSE BD's own INBOX + CONNECT in main admin › INBOX
 import AdminBills from './AdminBills';
 import AdminStudyBrain from './AdminStudyBrain';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -1048,7 +1049,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         {view === 'g_prices' && <AdminMerged tabs={[['AI credit packages', <AdminPlansPage key="p" />], ['AI key & billing', <AdminAiKeyPage key="k" />], ['Gifts', <AdminStack key="g" parts={[['GIFT CODES', '#14b8a6', <AdminGiftCodesPage key="g" />], ['LIFETIME GIFT', '#ec4899', <AdminAppYearly key="l" mode="gifts" />]]} />]]} />}
         {view === 'g_customers' && <AdminMerged tabs={[['All customers', <React.Fragment key="c">{customersEl}</React.Fragment>], ['Website plans', <AdminWebsiteAccessPage key="a" />], ['Logins', <AdminLoginGrouped key="l" />], ['Delete requests', <AdminDeletionRequestsPage key="d" />]]} />}
         {view === 'g_shops' && <AdminMerged tabs={[['All stores', <AdminWebsiteBuilderDemo key="s" startPage="stores" />], ['Alerts', <AdminWebsiteBuilderDemo key="a" startPage="alerts" />], ['Auto-pilot', <AdminAutoPilot key="p" />], ['Demo stores', <AdminWebsiteBuilderDemo key="d" startPage="demos" />], ['Support ID', <AdminSupportOpen key="i" />], ['All shop reviews', <AdminShopReviews key="r" onOpenShop={(id) => { setCustStore(id); setView('customers'); }} />]]} />}
-        {view === 'g_messages' && <AdminMerged tabs={[['MY ROSE BD', <BusinessInbox key="m" />], ["Shops' inboxes", <AdminInbox key="i" />], ['myrosebd.com chats', <AdminWebsiteBuilderDemo key="c" startPage="chats" />]]} />}
+        {view === 'g_messages' && <AdminMerged tabs={[['INBOX', <AdminInboxHub key="h" />], ['MY ROSE BD · CONNECT', <BusinessInbox key="m" />], ["Shops' inboxes", <AdminInbox key="i" />], ['myrosebd.com chats', <AdminWebsiteBuilderDemo key="c" startPage="chats" />]]} />}
         {view === 'g_visitors' && <AdminMerged tabs={[['Live now', <AdminWebsiteBuilderDemo key="l" startPage="live" />], ['Shop visitors', <AllSiteVisitors key="v" />], ['myrosebd.com', <AdsAnalysis key="a" />]]} />}
         {view === 'g_ads' && <AdminMerged tabs={[['Campaigns', <AdsCampaigns key="c" />], ['Leads', <AdsLeads key="d" />]]} />}
         {view === 'g_track' && <AdminMerged tabs={[['myrosebd.com', <AdsTracking key="t" />], ['Other sites', <AdminExtSites key="p" mode="pixel" />]]} />}

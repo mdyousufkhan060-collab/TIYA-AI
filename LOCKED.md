@@ -1483,3 +1483,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - LOCKED (owner, Dec 22 2026) — naira_shop_cro + zayan_shop_calendar weekly shop notes (cron). Note: docs/work-notes/2026-12-22-naira-cro-zayan-calendar.md
 - LOCKED (owner, Dec 22 2026) — InboxAsks (YES/NO inside INBOX). Note: docs/work-notes/2026-12-22-inbox-one-place.md
 - LOCKED (owner, Dec 22 2026) — RAFI split page + RafiBlocks 01–07. Note: docs/work-notes/2026-12-22-rafi-split-blocks.md
+- LOCKED (owner, Dec 22 2026) — Admin 2.4 INBOX hub (AdminInboxHub.tsx) + MiraDraft light/dark. Note: docs/work-notes/2026-12-22-admin-inbox-hub.md

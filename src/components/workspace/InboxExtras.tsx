@@ -129,15 +129,15 @@ export const MiraDraft: React.FC<{ m: AnyMsg; canSend: boolean; bare?: boolean }
   return (
     <div ref={boxRef} className={bare ? 'p-2.5' : 'mx-3 mb-2 ml-14 border border-violet-500/30 bg-violet-500/[0.06] p-2.5'} data-testid="mira-draft">{/* Dec 18 2026: bare = inside the new INBOX card */}
       <div className="mb-1 flex items-center justify-between gap-2">
-        <p className="text-[10.5px] font-extrabold tracking-wider text-violet-300">MIRA DRAFT</p>
+        <p className="text-[10.5px] font-extrabold tracking-wider text-violet-700 dark:text-violet-300">MIRA DRAFT</p>
         {naira && !busy && (naira.status === 'ok'
           ? <span className="border border-teal-400/50 bg-teal-400/10 px-1.5 py-0.5 text-[10.5px] font-bold text-teal-300">NAIRA ✓ মিলিয়ে দেখেছে</span>
           : <span className="border border-amber-300/50 bg-amber-300/10 px-1.5 py-0.5 text-[10.5px] font-bold text-amber-300">{naira.status === 'fixed' ? 'NAIRA ✓ ভুল ঠিক করেছে' : 'NAIRA ⚠ নিরাপদ উত্তর'}</span>)}
       </div>
       {busy && !draft ? (
-        <p className="flex items-center gap-2 text-[12px] text-slate-400"><Loader2 className="h-3.5 w-3.5 animate-spin" /> MIRA লিখছে…</p>
+        <p className="flex items-center gap-2 text-[12px] text-slate-500 dark:text-slate-400"><Loader2 className="h-3.5 w-3.5 animate-spin" /> MIRA লিখছে…</p>
       ) : (
-        <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} className="w-full resize-y border border-white/10 bg-black/20 p-2 text-[12.5px] leading-relaxed text-slate-100" />
+        <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} className="w-full resize-y border border-slate-300 bg-white p-2 text-[12.5px] leading-relaxed text-slate-900 dark:border-white/10 dark:bg-black/20 dark:text-slate-100" />
       )}
       {naira && !busy && naira.status !== 'ok' && naira.why && (
         <p className="mt-1 text-[11px] text-slate-400">{naira.status === 'fixed' ? 'প্রথম লেখায় ছিল: ' + naira.why + ' — ঠিক করা হয়েছে।' : 'নিশ্চিত হওয়া যায়নি: ' + naira.why + ' — নিজে দেখে উত্তর বদলে দিন।'}</p>
@@ -148,13 +148,13 @@ export const MiraDraft: React.FC<{ m: AnyMsg; canSend: boolean; bare?: boolean }
           <button type="button" disabled={busy || !draft} onClick={() => void send()} className="flex items-center gap-1 border border-teal-500 bg-teal-600 px-2.5 py-1 font-extrabold text-white"><Send className="h-3 w-3" /> SEND</button>
         ) : (
           <>
-            <button type="button" disabled={!draft} onClick={() => void copy()} className="flex items-center gap-1 border border-white/25 px-2.5 py-1 font-extrabold text-slate-200"><Copy className="h-3 w-3" /> COPY</button>
-            {m.channel !== 'website' && <button type="button" onClick={() => openApp(m.channel, m.customer_name)} className="flex items-center gap-1 border border-white/25 px-2.5 py-1 font-extrabold text-slate-200"><ExternalLink className="h-3 w-3" /> OPEN {NAME[m.channel] || ''}</button>}
+            <button type="button" disabled={!draft} onClick={() => void copy()} className="flex items-center gap-1 border border-slate-300 px-2.5 py-1 font-extrabold text-slate-700 dark:border-white/25 dark:text-slate-200"><Copy className="h-3 w-3" /> COPY</button>
+            {m.channel !== 'website' && <button type="button" onClick={() => openApp(m.channel, m.customer_name)} className="flex items-center gap-1 border border-slate-300 px-2.5 py-1 font-extrabold text-slate-700 dark:border-white/25 dark:text-slate-200"><ExternalLink className="h-3 w-3" /> OPEN {NAME[m.channel] || ''}</button>}
           </>
         )}
-        {!busy && <button type="button" onClick={() => void ask(true)} className="border border-white/15 px-2.5 py-1 text-slate-400">AGAIN</button>}
+        {!busy && <button type="button" onClick={() => void ask(true)} className="border border-slate-300 px-2.5 py-1 text-slate-500 dark:border-white/15 dark:text-slate-400">AGAIN</button>}
       </div>
-      {note && <p className="mt-1.5 text-[11.5px] text-amber-400">{note}</p>}
+      {note && <p className="mt-1.5 text-[11.5px] text-amber-700 dark:text-amber-400">{note}</p>}
     </div>
   );
 };
