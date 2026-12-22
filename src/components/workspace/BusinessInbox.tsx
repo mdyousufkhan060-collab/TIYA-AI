@@ -3,7 +3,7 @@ import { Copy, Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { startFbConnect } from '../../lib/fbConnect';
 import { RoseInboxLine, takeInboxOpen, useInboxOpenEvent, useWebChats } from './InboxExtras';
-import { InboxPro } from './InboxPro';
+import { AdminInboxHub } from '../admin/AdminInboxHub'; // 🔒 Dec 22 2026: one INBOX design everywhere
 import { InboxAsks } from './InboxAsks'; // 🔒 Dec 22 2026 (owner OK): MIRA's YES/NO questions inside INBOX
 import { ConnectChannels } from './ConnectChannels'; // 🔒 Dec 18 2026 (owner OK, Connect-channels-mockup-v2): INBOX › CONNECT ＋ // 🔒 Dec 18 2026 (owner OK, Inbox-customer-mockup-v2): the new INBOX look (InboxHub.tsx kept, unused) // 🔒 Dec 18 2026 (owner OK, Inbox-mockup-v2): channel bars, photos, customer card // 🔒 Dec 14 2026: website chat + ROSE line + MIRA DRAFT
 
@@ -174,16 +174,20 @@ export const BusinessInbox: React.FC<{ ownerId?: string; businessId?: string; ad
     </div>
   );
 
-  // 🔒 Dec 18 2026 (owner OK, Inbox-mockup-v2): the new INBOX layout (InboxHub.tsx) — the loading above is unchanged
+  // 🔒 Dec 22 2026 14:08 (owner: admin and the shops' INBOX must look the same): the same page as main admin 2.4 INBOX
+  // (AdminInboxHub) for this business only, with its website chats, CONNECT ＋ and MIRA's YES/NO on top.
+  const webRows = web.map((w) => ({ id: w.id, business_id: bid, channel: 'website', direction: 'in', body: w.body, customer_name: w.customer_name, sender_id: w.visitor || null, status: w.status, created_at: w.created_at, page_id: null, storeId: w.storeId, visitor: w.visitor }));
   return (
     <div ref={boxRef} className="space-y-2" data-testid="business-inbox">
       {showConnect && !admin && <ConnectChannels mail={mail} onClose={() => setShowConnect(false)} />}
-      <InboxPro msgs={msgs} admin={admin} businessId={bid} storeIds={shops.ids} shopUrl={shops.url}
-        openId={openId} onOpen={(ids, m) => void openConv(ids, m as Msg)} onClose={() => setOpenId('')}
-        top={<div className="space-y-1.5"><RoseInboxLine counts={count} />{!admin && bid && <InboxAsks businessId={bid} />}{!admin && !showConnect && (
-          <button type="button" onClick={() => { if (opening) return; setOpening(true); window.setTimeout(() => { setShowConnect(true); setOpening(false); }, 160); }} data-testid="inbox-connect" className="flex w-full items-center gap-2 rounded-2xl px-3 py-2.5 text-left text-white transition-transform duration-150 active:scale-[.97]" style={{ transform: opening ? 'scale(.97)' : undefined, boxShadow: opening ? 'inset 0 0 0 3px rgba(255,255,255,.4), 0 0 0 6px rgba(139,92,246,.2)' : undefined, background: 'linear-gradient(135deg,#ec4899,#8b5cf6 55%,#3b82f6)' }}>
-            {opening && <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-[3px] border-white/40 border-t-white" />}<span className="text-[13px] font-extrabold">CONNECT ＋</span><span className="min-w-0 flex-1 truncate font-['Hind_Siliguri'] text-[12px] opacity-90">WhatsApp · Facebook · Instagram · YouTube · Email — সব এখানে লাগান</span><span>›</span>
-          </button>)}</div>} />
+      <AdminInboxHub businessId={bid} admin={admin} extra={webRows} top={<div className="space-y-1.5">
+        {!admin && <InboxAsks businessId={bid} />}
+        {!admin && !showConnect && (
+          <button type="button" onClick={() => setShowConnect(true)} data-testid="inbox-connect" className="flex w-full items-center gap-2 border border-violet-500 bg-violet-600 px-3 py-2 text-left text-white">
+            <span className="text-[13px] font-extrabold">CONNECT ＋</span><span className="min-w-0 flex-1 truncate font-['Hind_Siliguri'] text-[12px] opacity-90">WhatsApp · Facebook · Instagram · YouTube · Email — সব এখানে লাগান</span>
+          </button>
+        )}
+      </div>} />
     </div>
   );
 };

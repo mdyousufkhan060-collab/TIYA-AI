@@ -20,3 +20,10 @@ Profile photos: blocked until Meta "Business Asset User Profile Access".
   shows in every INBOX. fb-webhook: miraPaused → saves the message but no auto reply; ownerReply → ownerTalked (timer
   restarts); followup cron (every minute) → resumeExpired: 5 min after the later of switch-off / owner's last message the
   pause ends and MIRA answers the newest unanswered Messenger message (within 23 h). _shared/miraPause.ts.
+
+## One design everywhere (Dec 22 14:15, owner: admin and shops' INBOX must look the same)
+BusinessInbox (shop admin INBOX, ROSE › MESSAGES › INBOX, admin › Shops' inboxes) now renders AdminInboxHub with
+businessId (only that business), its website chats (useWebChats → channel "website"), and on top InboxAsks + CONNECT ＋.
+Phone numbers found in a customer's messages show in the list row (📞) and the chat head (CALL / WhatsApp).
+Admin looking at someone's shop: no SEND for website chats (canSend false). InboxPro.tsx is no longer used (kept).
+Undo: restore the InboxPro return block in BusinessInbox.tsx (git history).

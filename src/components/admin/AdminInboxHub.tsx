@@ -14,13 +14,14 @@ import { BrandLogo } from '../brand/BrandLogo';
 import { MiraDraft } from '../workspace/InboxExtras';
 import { useBackHandler } from '../../lib/backStack';
 
-type Row = { id: string; business_id: string; channel: string; direction: string; body: string; customer_name: string | null; sender_id: string | null; status: string | null; created_at: string; page_id: string | null };
+type Row = { storeId?: string; visitor?: string; id: string; business_id: string; channel: string; direction: string; body: string; customer_name: string | null; sender_id: string | null; status: string | null; created_at: string; page_id: string | null };
 type Conv = { key: string; ch: string; biz: string; name: string; msgs: Row[]; last: Row; lastIn: Row | null; fresh: number };
 
 // Dec 22 2026 13:27 (owner): his order — Messenger · WhatsApp · Instagram · Facebook · TikTok · Gmail
 const CH: Array<[string, string, string]> = [
   ['messenger', 'Messenger', ''], ['whatsapp', 'WhatsApp', ''], ['instagram', 'Instagram', 'after Meta OK'],
   ['facebook_comment', 'Facebook', ''], ['tiktok', 'TikTok', 'coming'], ['email', 'Gmail', 'forward needed'],
+  ['website', 'Website chat', ''],
 ];
 type Cust = { orders?: Array<{ no: number; at: string; total: number; status: string; items: string }>; viewed?: Array<{ name: string; times: number }> } | null;
 const COL = ['#2563eb', '#ea580c', '#7c3aed', '#0d9488', '#db2777', '#16a34a', '#ca8a04'];
@@ -31,7 +32,9 @@ const when = (s: string) => {
   return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit' }) : `${d.getDate()} ${d.toLocaleString('en-GB', { month: 'short' })}`;
 };
 
-export const AdminInboxHub: React.FC = () => {
+/** Dec 22 2026 14:08 (owner: "এম আর রিয়েল দুইটাই যেন এক রকম"): the SAME page in the shops' INBOX and ROSE — with
+ *  businessId it shows only that business (the owner's view); extra = its website chats; top = CONNECT / YES-NO above. */
+export const AdminInboxHub: React.FC<{ businessId?: string; extra?: Row[]; top?: React.ReactNode; admin?: boolean }> = ({ businessId, extra, top, admin = false }) => {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [biz, setBiz] = useState<Record<string, string>>({});
   const [owners, setOwners] = useState<Record<string, string>>({});
@@ -43,18 +46,20 @@ export const AdminInboxHub: React.FC = () => {
 
   const load = useCallback(async () => {
     const [{ data: m }, { data: b }] = await Promise.all([
-      supabase.from('business_messages').select('id,business_id,channel,direction,body,customer_name,sender_id,status,created_at,page_id')
+      (businessId
+        ? supabase.from('business_messages').select('id,business_id,channel,direction,body,customer_name,sender_id,status,created_at,page_id').eq('business_id', businessId)
+        : supabase.from('business_messages').select('id,business_id,channel,direction,body,customer_name,sender_id,status,created_at,page_id'))
         .in('channel', [...CH.map((c) => c[0]), 'youtube']).order('created_at', { ascending: false }).limit(800),
-      supabase.from('businesses').select('id,name,owner_id'),
+      (businessId ? supabase.from('businesses').select('id,name,owner_id').eq('id', businessId) : supabase.from('businesses').select('id,name,owner_id')),
     ]);
     setRows((m as Row[]) || []);
     const bl = (b as Array<{ id: string; name: string; owner_id: string }>) || [];
     setBiz(Object.fromEntries(bl.map((x) => [x.id, x.name])));
     setOwners(Object.fromEntries(bl.map((x) => [x.id, x.owner_id])));
-  }, []);
+  }, [businessId]);
   useEffect(() => { void load(); }, [load]);
   useEffect(() => {
-    const c = supabase.channel('admin-inbox-hub').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'business_messages' }, () => void load()).subscribe();
+    const c = supabase.channel('admin-inbox-hub-' + (businessId || 'all')).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'business_messages', ...(businessId ? { filter: `business_id=eq.${businessId}` } : {}) }, () => void load()).subscribe();
     return () => { void supabase.removeChannel(c); };
   }, [load]);
   useEffect(() => {
@@ -67,7 +72,7 @@ export const AdminInboxHub: React.FC = () => {
 
   const convs = useMemo(() => {
     const map = new Map<string, Conv>();
-    for (const r of [...(rows || [])].reverse()) {
+    for (const r of [...(rows || []), ...(extra || [])].sort((a, b) => a.created_at.localeCompare(b.created_at))) {
       const who = r.sender_id || r.customer_name || r.id;
       const key = `${r.business_id}|${r.channel}|${who}`;
       let c = map.get(key);
@@ -76,7 +81,7 @@ export const AdminInboxHub: React.FC = () => {
       if (r.direction === 'in') { c.lastIn = r; if (r.customer_name) c.name = r.customer_name; if (r.status === 'new') c.fresh++; }
     }
     return [...map.values()].filter((c) => c.lastIn).sort((a, b) => b.last.created_at.localeCompare(a.last.created_at));
-  }, [rows]);
+  }, [rows, extra]);
   const newOf = (k: string) => convs.filter((c) => k === 'all' || c.ch === k).reduce((a, c) => a + c.fresh, 0);
   const list = convs.filter((c) => ch === 'all' || c.ch === ch).sort((a, b) => (b.fresh > 0 ? 1 : 0) - (a.fresh > 0 ? 1 : 0) || b.last.created_at.localeCompare(a.last.created_at));
   const cur = convs.find((c) => c.key === sel) || null;
@@ -155,8 +160,8 @@ export const AdminInboxHub: React.FC = () => {
               {c.name.trim()[0]?.toUpperCase() || '?'}<span className="absolute -bottom-0.5 -right-0.5"><BrandLogo k={c.ch} size={15} /></span>
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13.5px] font-bold">{c.name} <span className={`font-normal ${sub}`}>· {biz[c.biz] || 'shop'}</span></span>
-              <span className={`block truncate font-['Hind_Siliguri'] text-[12px] ${sub}`}>{(c.lastIn?.body || '').slice(0, 80)}</span>
+              <span className="block truncate text-[13.5px] font-bold">{c.name} {!businessId && <span className={`font-normal ${sub}`}>· {biz[c.biz] || 'shop'}</span>}</span>
+              {(() => { const ph = phoneOf(c.msgs.map((m) => m.body).join(' ') + ' ' + c.name); return ph ? <span className="block text-[11px] font-bold text-green-700 dark:text-green-400">📞 {ph}</span> : null; })()}<span className={`block truncate font-['Hind_Siliguri'] text-[12px] ${sub}`}>{(c.lastIn?.body || '').slice(0, 80)}</span>
             </span>
             <span className="flex shrink-0 flex-col items-end gap-1"><span className={`text-[10.5px] ${sub}`}>{when(c.last.created_at)}</span>{c.fresh > 0 && <span className={nw}>{c.fresh}</span>}</span>
           </button>
@@ -217,7 +222,7 @@ export const AdminInboxHub: React.FC = () => {
       <div className={card} data-testid="aih-chat">
         {head}{stats}
         {wide ? <div className="grid" style={{ gridTemplateColumns: 'minmax(0,1fr) 280px' }}><div className={`border-r ${line}`}>{talk}</div>{side}</div> : <>{talk}<details className={`border-t ${line}`}><summary className={`cursor-pointer px-3 py-2 text-[12px] font-bold ${sub}`}>MORE ABOUT THIS CUSTOMER</summary>{side}</details></>}
-        {cur.lastIn && <div className={`border-t ${line}`}><MiraDraft key={cur.lastIn.id} m={cur.lastIn} canSend bare /></div>}
+        {cur.lastIn && <div className={`border-t ${line}`}><MiraDraft key={cur.lastIn.id} m={cur.lastIn} canSend={!(admin && businessId)} bare /></div>}
       </div>
     );
   })();
@@ -225,7 +230,7 @@ export const AdminInboxHub: React.FC = () => {
   if (wide) {
     return (
       <div ref={box} className="space-y-3" data-testid="admin-inbox-hub">
-        {kpis}{tabs}
+        {top}{kpis}{tabs}
         <div className="grid items-start gap-3" style={{ gridTemplateColumns: '360px minmax(0,1fr)' }}>
           {ch ? people : <div className={`${card} p-3 text-[12.5px] ${sub}`}>উপর থেকে একটা চ্যানেল বাছুন।</div>}
           {chat || <div className={`${card} p-4 text-[12.5px] ${sub}`}>{ch ? 'বাম থেকে একজন কাস্টমার বাছুন — তাঁর সব তথ্য, কথোপকথন আর উত্তর এখানে দেখাবে।' : ''}</div>}
@@ -233,5 +238,5 @@ export const AdminInboxHub: React.FC = () => {
       </div>
     );
   }
-  return <div ref={box} className="space-y-2" data-testid="admin-inbox-hub">{step === 1 ? <>{kpis}{channels}</> : step === 2 ? people : chat}</div>;
+  return <div ref={box} className="space-y-2" data-testid="admin-inbox-hub">{step === 1 ? <>{top}{kpis}{channels}</> : step === 2 ? people : chat}</div>;
 };
