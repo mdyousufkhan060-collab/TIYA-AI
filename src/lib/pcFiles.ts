@@ -73,6 +73,11 @@ export async function runPcFiles(task: string, confirmed = false): Promise<Out> 
   // Dec 16 2026 (owner): folders first, numbered, then ROSE asks which one to open (she looked inside by herself)
   const sorted = items ? [...items.filter((x) => /\\$/.test(x)), ...items.filter((x) => !/\\$/.test(x))] : undefined;
   const opened = steps.some((x) => String(x.type) === 'open_path');
-  const list = sorted ? ` ${sorted.length ? sorted.slice(0, 25).map((x, n) => `${n + 1}. ${x.replace(/\\$/, ' (ফোল্ডার)')}`).join(', ') : '(খালি)'}${opened && sorted.length ? '। কোনটা খুলব?' : ''}` : '';
+  // 🔒 Dec 22 2026 (owner: "ডাউনলোড ফোল্ডার খুলতে গেলে এত বড় লিস্ট"): the chat gets a SHORT list — how many folders /
+  // files, then the first 8 (folders first), long names cut; the full list stays in `items` so "১৫ নম্বরটা খোলো" still works
+  const bn = (n: number) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[+d]);
+  const cut = (x: string) => { const s = x.replace(/\\$/, ''); return s.length > 30 ? s.slice(0, 27) + '…' : s; };
+  const nF = sorted ? sorted.filter((x) => /\\$/.test(x)).length : 0;
+  const list = sorted ? ` ${sorted.length ? `(${bn(nF)}টা ফোল্ডার, ${bn(sorted.length - nF)}টা ফাইল) ` + sorted.slice(0, 8).map((x, n) => `${bn(n + 1)}. ${cut(x)}${/\\$/.test(x) ? ' 📁' : ''}`).join(' · ') + (sorted.length > 8 ? ` · …আরও ${bn(sorted.length - 8)}টা` : '') : '(খালি)'}${opened && sorted.length ? '। কোনটা খুলব?' : ''}` : '';
   return { ok: true, result: `${said[said.length - 1] || j?.say || 'করে দিয়েছি'}${list}`, items };
 }
