@@ -6,6 +6,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
 import { KIND_REFUSAL_RULE } from "../_shared/kindRefusal.ts";
+import { playbooks, playbookText } from "../_shared/playbook.ts"; // 🔒 Dec 22 2026: owner-approved upgrades in every job too
+import { teamBrief } from "../_shared/teamBrief.ts"; // 🔒 Dec 22 2026: this week's real news for the lane
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
@@ -103,7 +105,27 @@ async function work(db: any, task: any) {
     "If the task is about MY ROSE BD itself: MY ROSE BD is the company behind ROSE, an AI voice and chat assistant app made in Bangladesh (myrosebd.com), founder MD YOUSUF KHAN. It is NOT a flower shop.",
     task.context ? `BUSINESS DATA:\n${String(task.context).slice(0, 6000)}` : "",
   ].join("\n");
-  const out = await ask(ag.ai, c, system, `TASK: ${task.title}`);
+  // 🔒 Dec 22 2026 (owner: "ওদেরকে আরো ইন্টেলিজেন্ট করো"): every job now also gets (1) the lessons HE taught (saved from
+  // his corrections, rose_memories category "lesson"), (2) the jobs he said NO to, (3) his approved playbook, (4) this
+  // week's real news for the lane — so the team learns from him and works with today's facts. Read with the server key,
+  // only this user's own rows. Safety rules stay first and always win.
+  let learn = "";
+  try {
+    const NAME = ag.name.toUpperCase();
+    const others = Object.values(TEAM).map((t: any) => String(t.name).toUpperCase()).filter((n) => n !== NAME);
+    const [{ data: les }, { data: nos }, pb, brief] = await Promise.all([
+      db.from("rose_memories").select("content").eq("user_id", task.user_id).eq("category", "lesson").order("updated_at", { ascending: false }).limit(30),
+      db.from("agent_tasks").select("title").eq("user_id", task.user_id).eq("agent", task.agent).eq("result", "মালিক না বলেছেন।").order("updated_at", { ascending: false }).limit(5),
+      playbooks(db).catch(() => ({} as Record<string, string[]>)),
+      teamBrief(db).catch(() => ((_l: string, _a?: boolean) => "")),
+    ]);
+    const mine = (les || []).map((x: any) => String(x.content || "").slice(0, 200))
+      .filter((t: string) => { const u = t.toUpperCase(); return u.includes(NAME) || !others.some((o) => u.startsWith(o)); }).slice(0, 10);
+    if (mine.length) learn += `\nLESSONS FROM THE OWNER (he taught you these; follow them, newest first):\n- ${mine.join("\n- ")}`;
+    if ((nos || []).length) learn += `\nJOBS HE SAID NO TO (do not repeat that kind of result):\n- ${(nos || []).map((x: any) => String(x.title).slice(0, 120)).join("\n- ")}`;
+    learn += playbookText(pb as Record<string, string[]>, task.agent) + (brief as (l: string, a?: boolean) => string)(ag.name);
+  } catch { /* the job still runs without them */ }
+  const out = await ask(ag.ai, c, system + learn.slice(0, 5000), `TASK: ${task.title}`);
   if (!out) {
     await set({ status: "failed", progress: 0, result: "AI এখন উত্তর দিচ্ছে না, একটু পরে আবার দিন।" });
     await log(ag.name, "ROSE", "AI উত্তর দেয়নি, কাজটা হয়নি।");
