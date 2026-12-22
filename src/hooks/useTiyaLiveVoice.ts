@@ -252,6 +252,7 @@ export function useTiyaLiveVoice({
     const ctx = outputCtxRef.current;
     const gainNode = gainNodeRef.current;
     if (!ctx || !gainNode) return;
+    if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined); // 🔒 Dec 22 2026: phone paused the speaker → wake it
 
     const float32 = base64Pcm16ToFloat32(base64Data);
     if (float32.length === 0) return;
@@ -503,6 +504,12 @@ export function useTiyaLiveVoice({
             }, 60000);
           }
 
+          // 🔒 Dec 22 2026 (owner: "মিরাকে ডাকলে মিরা আসে, কোনো কথা শোনা যায় না"; voice_diag: after the MIRA swap the mic gave
+          // zeros and her voice stayed silent): a speaker swap / self-heal sends 'ready' again on the SAME talk. Before, every
+          // 'ready' opened one more mic tap on the same stream (his voice went twice, the phone's mic broke). Now a running
+          // mic is kept as it is, and the speaker is woken if the phone paused it.
+          try { if (outputCtxRef.current?.state === 'suspended') void outputCtxRef.current.resume(); } catch { /* ignore */ }
+          if (processorRef.current) return;
           // Begin continuous 16kHz mic streaming
           const source = inputCtx.createMediaStreamSource(stream);
           // 🔒 Dec 11 2026: the mic is read on the audio thread (micTap.ts), so no piece of his voice is lost on a busy phone

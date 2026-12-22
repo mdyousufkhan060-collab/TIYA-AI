@@ -1486,3 +1486,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - LOCKED (owner, Dec 22 2026) — Admin 2.4 INBOX hub (AdminInboxHub.tsx) + MiraDraft light/dark. Note: docs/work-notes/2026-12-22-admin-inbox-hub.md
 - LOCKED (owner, Dec 22 2026) — AgentGlobe + AgentStage bars + RAFI ball + pc-frame glow. Note: docs/work-notes/2026-12-22-agent-globe-stage.md
 - 2026-12-22 · NEON PHONE HOME (owner OK, demo-10 + his reference picture): NeonHome.tsx replaces PhoneHome on the phone (App.tsx swap; PhoneHome kept). Logo public/brand/myrosebd-logo.jpg. Lines start at the middle of each box's right edge and meet at one point on the ball's edge; dots run on them. Note: docs/work-notes/2026-12-22-neon-phone-home.md. LOCKED.
+- 2026-12-22 15:20 · Neon home rings turn with his voice; called agent's voice fix (no second mic tap on swap, speaker woken) · NeonHome.tsx, useTiyaLiveVoice.ts. LOCKED.

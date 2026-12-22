@@ -25,3 +25,11 @@ Owner OK on ROSE-phone-home-demo-10 + his reference picture ("সেম টু �
 
 ## Test
 - Phone: home shows the neon layout in dark and light; tap ball = voice; 🎤 = mic off (ROSE still talks); boxes open pages.
+
+## 15:20 update (owner)
+- Rings turn only with HIS voice (louder = faster, never with ROSE's voice); wave bars jump with the voice. Done with one
+  requestAnimationFrame loop writing straight to the rings/bars (no re-render), off when "reduce motion" is on.
+- Called agent silent (MIRA came, no voice): voice_diag showed that after the speaker swap the hook opened a SECOND mic tap
+  on every 'ready' (his voice sent twice, the phone mic then gave zeros). useTiyaLiveVoice.ts: on 'ready' a running mic tap
+  is kept (no second tap) and a paused speaker (AudioContext suspended) is woken; playPcmChunk also wakes it.
+  Undo: remove the two marked lines in useTiyaLiveVoice.ts.

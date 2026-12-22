@@ -171,6 +171,37 @@ export const NeonHome: React.FC<Props> = (p) => {
     return null;
   }, [p.messages]);
 
+  // 🔒 Dec 22 2026 15:15 (owner: "রিংগুলো আমার সাউন্ড শুনে ঘুরতে থাকবে … ডটগুলো আরো বেশি লাফায়"): the two rings turn
+  // only with HIS voice (never with ROSE's), the louder the faster; the wave bars jump with the voice
+  const ringA = React.useRef<SVGGElement>(null);
+  const ringB = React.useRef<SVGGElement>(null);
+  const bars = React.useRef<Array<HTMLElement | null>>([]);
+  const live = React.useRef({ me: 0, any: 0 });
+  live.current = { me: voiceOn && vs !== 'speaking' && !micMuted ? lvl : 0, any: voiceOn ? (vs === 'speaking' ? 0.45 : lvl) : 0 };
+  useEffect(() => {
+    if (still) return;
+    let raf = 0, a = 0, b = 0, sm = 0, last = performance.now();
+    const tick = (t: number) => {
+      const dt = Math.min(0.05, (t - last) / 1000); last = t;
+      const me = live.current.me;
+      sm += (me - sm) * 0.25;
+      const sp = sm > 0.03 ? 40 + sm * 520 : 0; // degrees per second
+      a += sp * dt; b -= sp * 0.8 * dt;
+      ringA.current?.setAttribute('transform', `rotate(${a % 360} ${GX} ${GY})`);
+      ringB.current?.setAttribute('transform', `rotate(${b % 360} ${GX} ${GY})`);
+      const v = live.current.any;
+      bars.current.forEach((el, k) => {
+        if (!el) return;
+        const base = Math.sin((Math.PI * k) / 23);
+        const h = v > 0.02 ? 3 + 26 * Math.min(1, v * 1.6) * base * (0.35 + 0.65 * Math.random()) : 3 + 2 * base;
+        el.style.height = `${h.toFixed(1)}px`;
+      });
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [still]);
+
   const news = useHomeNews();
   const tasks = useTodayTasks(p.userId);
 
@@ -206,7 +237,6 @@ export const NeonHome: React.FC<Props> = (p) => {
         : 'radial-gradient(70% 30% at 0% 52%,#3a14a088 0,transparent 60%),radial-gradient(90% 30% at 50% 100%,#ff2e9355 0,transparent 60%),#04020b' }}>
       <style>{`
         @keyframes nh-float{0%,100%{translate:0 0}50%{translate:4px -7px}}
-        @keyframes nh-spin{to{transform:rotate(360deg)}}
         @keyframes nh-glow{0%,100%{opacity:.75}50%{opacity:1}}
       `}</style>
 
@@ -305,10 +335,12 @@ export const NeonHome: React.FC<Props> = (p) => {
         </button>
         {/* rings round the ball + the joint */}
         <svg viewBox={`0 0 ${VW} ${VH}`} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
-          <g style={{ transformOrigin: `${GX}px ${GY}px`, transformBox: 'view-box', animation: still ? undefined : 'nh-spin 18s linear infinite' }}>
+          <g ref={ringA}>
             <ellipse cx={GX} cy={GY} rx={R + 32} ry={21} fill="none" stroke={C} strokeWidth="2.2" transform={`rotate(-32 ${GX} ${GY})`} style={{ filter: `drop-shadow(0 0 5px ${C})` }} />
           </g>
-          <ellipse cx={GX} cy={GY} rx={R + 26} ry={15} fill="none" stroke="#c45cff" strokeWidth="1.6" transform={`rotate(20 ${GX} ${GY})`} style={{ filter: 'drop-shadow(0 0 4px #c45cff)' }} />
+          <g ref={ringB}>
+            <ellipse cx={GX} cy={GY} rx={R + 26} ry={15} fill="none" stroke="#c45cff" strokeWidth="1.6" transform={`rotate(20 ${GX} ${GY})`} style={{ filter: 'drop-shadow(0 0 4px #c45cff)' }} />
+          </g>
           <circle cx={JX} cy={JY} r="5" fill="#fff" stroke={C} strokeWidth="2" style={{ filter: `drop-shadow(0 0 6px ${C})` }} />
         </svg>
 
@@ -334,12 +366,10 @@ export const NeonHome: React.FC<Props> = (p) => {
         <div className="flex items-end justify-end gap-3">
           <div className="flex flex-col items-center">
             <b className="text-[13px] tracking-[0.04em]" style={{ color: vs === 'error' ? '#e11d48' : C }}>● {label}</b>
-            <div className="flex h-[24px] items-end gap-[3px]" aria-hidden="true">
-              {Array.from({ length: 24 }, (_, k) => {
-                const base = Math.sin((Math.PI * k) / 23) * (0.55 + 0.45 * Math.abs(Math.sin(k * 1.3)));
-                const h = 3 + 19 * base * (voiceOn ? 0.35 + lvl * 0.9 : 0.2);
-                return <i key={k} style={{ width: 3, height: Math.min(24, h), borderRadius: 2, background: C, boxShadow: light ? 'none' : `0 0 4px ${C}`, transition: 'height .08s' }} />;
-              })}
+            <div className="flex h-[30px] items-center gap-[3px]" aria-hidden="true">
+              {Array.from({ length: 24 }, (_, k) => (
+                <i key={k} ref={(el) => { bars.current[k] = el; }} style={{ width: 3, height: 3 + 2 * Math.sin((Math.PI * k) / 23), borderRadius: 2, background: C, boxShadow: light ? 'none' : `0 0 4px ${C}`, transition: 'height .07s' }} />
+              ))}
             </div>
           </div>
         </div>
