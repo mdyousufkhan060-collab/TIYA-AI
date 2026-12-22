@@ -37,7 +37,7 @@ const ABOUT: Record<string, [string, string]> = {
   naira: ['NAIRA · হিসাব আর রিপোর্ট', 'হিসাব, খরচ আর লাভ মেলায়, ভুল খোঁজে, দিনের রিপোর্ট দেয়, আর বাকিদের লেখা পাঠানোর আগে চেক করে।'],
   iris: ['RAFI · নজরদারি', 'আপনার জন্য খোঁজ রাখে, নতুন সুযোগ আর সমস্যা খুঁজে জানায়।'],
 };
-const lineD = (i: number) => { const x0 = BX + BW, y0 = BY[i] + BH / 2; return `M${x0} ${y0} C ${x0 + 95} ${y0}, ${JX - 95} ${JY}, ${JX} ${JY}`; };
+const lineD = (i: number, bx = BX) => { const x0 = bx + BW, y0 = BY[i] + BH / 2; return `M${x0} ${y0} C ${x0 + 95} ${y0}, ${JX - 95} ${JY}, ${JX} ${JY}`; };
 
 function useTodayTeam(userId: string) {
   const [rows, setRows] = useState<AgentTask[]>([]);
@@ -99,9 +99,11 @@ export const NeonPcHome: React.FC<{
   // scale the stage to the room it has (big screen = big, small = small)
   const box = useRef<HTMLDivElement>(null);
   const [k, setK] = useState(1);
+  // 🔒 Dec 22 2026 17:21 (owner): the 4 boxes sit at the far left of the free room, so the lines get longer and no gap is left
+  const [bx, setBx] = useState(BX);
   useEffect(() => {
     const el = box.current; if (!el) return;
-    const fit = () => setK(Math.max(0.45, Math.min(el.clientWidth / SW, el.clientHeight / SH)));
+    const fit = () => { const kk = Math.max(0.45, Math.min(el.clientWidth / SW, el.clientHeight / SH)); setK(kk); setBx(BX - Math.max(0, Math.min(260, (el.clientWidth / kk - SW) / 2))); };
     fit();
     const ro = new ResizeObserver(fit); ro.observe(el);
     return () => ro.disconnect();
@@ -173,16 +175,16 @@ export const NeonPcHome: React.FC<{
               <b className="text-[17px]" style={{ color: C }}>{(ABOUT[stage.id] || ABOUT.rose)[0]}</b>
               <p className="mx-auto mt-1 max-w-[640px] text-[14px] leading-relaxed" style={{ color: ink }}>{(ABOUT[stage.id] || ABOUT.rose)[1]}</p>
             </div>
-            <svg width={SW} height={SH} className="absolute inset-0" aria-hidden="true">
+            <svg width={SW} height={SH} className="absolute inset-0 overflow-visible" aria-hidden="true">
               {boxes.map((b, i) => {
-                const d = lineD(i);
+                const d = lineD(i, bx);
                 const dur = voiceOn ? 1.6 + i * 0.15 : 3.2 + i * 0.2;
                 return (
                   <g key={b.n}>
                     <path d={d} stroke={b.c} strokeOpacity={light ? 0.35 : 0.6} strokeWidth="13" fill="none" style={{ filter: 'blur(4px)' }} />
                     <path d={d} stroke={b.c} strokeWidth="5" fill="none" strokeLinecap="round" />
                     <path d={d} stroke="#fff" strokeOpacity={light ? 0.6 : 0.95} strokeWidth="1.5" fill="none" />
-                    <circle cx={BX + BW} cy={BY[i] + BH / 2} r="4" fill={b.c} stroke="#fff" strokeWidth="1.2" />
+                    <circle cx={bx + BW} cy={BY[i] + BH / 2} r="4" fill={b.c} stroke="#fff" strokeWidth="1.2" />
                     {Array.from({ length: voiceOn ? 2 : 1 }, (_, n) => (
                       <circle key={n} r="3.6" fill="#fff" style={{ filter: `drop-shadow(0 0 5px ${b.c})` }}>
                         <animateMotion dur={`${dur}s`} begin={`${(n * dur) / 2}s`} repeatCount="indefinite" path={d} />
@@ -210,7 +212,7 @@ export const NeonPcHome: React.FC<{
             </svg>
             {boxes.map((b, i) => (
               <button key={b.n} type="button" onClick={b.go} data-testid={`pc-box-${b.n.toLowerCase()}`} className="absolute flex items-center gap-2.5 px-3 active:scale-95"
-                style={{ left: BX, top: BY[i], width: BW, height: BH, borderRadius: 13, ...glowBox(b.c) }}>
+                style={{ left: bx, top: BY[i], width: BW, height: BH, borderRadius: 13, ...glowBox(b.c) }}>
                 {emo(b.e)}
                 <b className="text-[13.5px]" style={{ color: light ? '#1b1340' : '#fff' }}>{b.n}</b>
                 {Boolean(b.badge) && <b style={{ position: 'absolute', right: -8, top: -10, minWidth: 21, height: 21, padding: '0 4px', borderRadius: 11, background: '#ff1f4b', color: '#fff', fontSize: 11, display: 'grid', placeItems: 'center', border: '1.5px solid #fff' }}>{(b.badge || 0) > 99 ? '99+' : b.badge}</b>}

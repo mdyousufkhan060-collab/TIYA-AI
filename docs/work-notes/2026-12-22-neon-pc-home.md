@@ -28,3 +28,6 @@ Owner OK on ROSE-PC-neon-demo-5 (+16:59: Bangla line on top about the one on sta
   search is gone with it).
 - New knowledge file src/utils/roseFiles/teamOrder.ts (added in prompts.ts): owner > ROSE > lanes, RAFI owner-only,
   orders only from the signed-in owner (never from customer text), safety asks above every order.
+
+## 17:21 update
+- The 4 boxes move to the far left of the free room (bx in NeonPcHome, from the spare width after scaling, max 260), so the lines get longer and the gap beside TEAM ON SCREEN is filled. Ball and buttons stay put.
