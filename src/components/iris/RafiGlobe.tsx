@@ -18,7 +18,7 @@ export const RafiGlobe: React.FC<{ size: number; talking: boolean }> = ({ size, 
     cv.width = size * dpr; cv.height = size * dpr;
     const ctx = cv.getContext('2d');
     if (!ctx) return;
-    const pts: P[] = Array.from({ length: 160 }, () => ({
+    const pts: P[] = Array.from({ length: 220 }, () => ({
       lat: Math.asin(Math.random() * 2 - 1), lon: Math.random() * Math.PI * 2,
       c: COLORS[Math.floor(Math.random() * COLORS.length)], r: Math.random() < 0.2 ? 2 : 1.2,
     }));
@@ -27,11 +27,15 @@ export const RafiGlobe: React.FC<{ size: number; talking: boolean }> = ({ size, 
       const t = now / 1000;
       const rot = t * 0.25;
       const c = size / 2;
-      const R = c * 0.9 * (talk.current ? 1 + Math.abs(Math.sin(t * 6)) * 0.025 : 1);
+      const R = c * 0.66 * (talk.current ? 1 + Math.abs(Math.sin(t * 6)) * 0.025 : 1);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, size, size);
       const g = ctx.createRadialGradient(c, c * 0.9, 0, c, c, R);
-      g.addColorStop(0, '#3b0a0a'); g.addColorStop(0.65, '#140303'); g.addColorStop(1, '#000');
+      g.addColorStop(0, '#5c1010'); g.addColorStop(0.55, '#220505'); g.addColorStop(1, '#070000');
+      // 🔒 Dec 22 2026 (owner: "আরো সুন্দর করে সাজাও"): a soft red haze behind the globe
+      const haze = ctx.createRadialGradient(c, c, R * 0.8, c, c, c);
+      haze.addColorStop(0, `rgba(220,38,38,${talk.current ? 0.32 : 0.2})`); haze.addColorStop(1, 'rgba(220,38,38,0)');
+      ctx.fillStyle = haze; ctx.beginPath(); ctx.arc(c, c, c, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c, c, R, 0, Math.PI * 2); ctx.fill();
       ctx.lineWidth = 1;
       ctx.strokeStyle = 'rgba(248,113,113,.32)';
@@ -77,6 +81,28 @@ export const RafiGlobe: React.FC<{ size: number; talking: boolean }> = ({ size, 
       ctx.globalAlpha = 1;
       ctx.strokeStyle = 'rgba(248,113,113,.6)'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(c, c, R, 0, Math.PI * 2); ctx.stroke();
+      // 🔒 Dec 22 2026: two tilted orbit rings with small lights travelling round them, and a thin outer scale ring
+      const orbit = (rx: number, ry: number, tilt: number, speed: number, n: number, col: string) => {
+        ctx.save(); ctx.translate(c, c); ctx.rotate(tilt);
+        ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.setLineDash([3, 6]);
+        ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        for (let k = 0; k < n; k++) {
+          const a2 = t * speed * (talk.current ? 2.2 : 1) + (k * Math.PI * 2) / n;
+          const sx = rx * Math.cos(a2), sy = ry * Math.sin(a2);
+          if (sy < 0 && Math.abs(sx) < R && Math.hypot(sx, sy * (R / ry)) < R) continue; // behind the globe
+          ctx.fillStyle = '#fee2e2'; ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 10;
+          ctx.beginPath(); ctx.arc(sx, sy, 2.6, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+        }
+        ctx.restore();
+      };
+      orbit(R * 1.32, R * 0.36, -0.35, 0.5, 3, 'rgba(248,113,113,.45)');
+      orbit(R * 1.22, R * 0.3, 0.5, -0.35, 2, 'rgba(253,186,116,.35)');
+      ctx.strokeStyle = 'rgba(248,113,113,.22)'; ctx.lineWidth = 1;
+      for (let k = 0; k < 72; k++) { // tick ring
+        const a3 = (k / 72) * Math.PI * 2 + t * 0.05;
+        const r1 = c * 0.93, r2 = k % 6 === 0 ? c * 0.86 : c * 0.9;
+        ctx.beginPath(); ctx.moveTo(c + r1 * Math.cos(a3), c + r1 * Math.sin(a3)); ctx.lineTo(c + r2 * Math.cos(a3), c + r2 * Math.sin(a3)); ctx.stroke();
+      }
       raf = requestAnimationFrame(draw);
     };
     raf = requestAnimationFrame(draw);
@@ -84,7 +110,7 @@ export const RafiGlobe: React.FC<{ size: number; talking: boolean }> = ({ size, 
   }, [size]);
   return (
     <div className="relative shrink-0" style={{ width: size, height: size, transition: 'width .6s ease, height .6s ease' }}>
-      <div className="absolute inset-0 rounded-full" style={{ boxShadow: `0 0 ${talking ? 90 : 55}px rgba(220,38,38,${talking ? 0.75 : 0.5})`, transition: 'box-shadow .3s' }} />
+      <div className="absolute inset-0 rounded-full" style={{ boxShadow: 'none', transition: 'box-shadow .3s' }} />
       <canvas ref={ref} className="absolute inset-0 h-full w-full" />
     </div>
   );

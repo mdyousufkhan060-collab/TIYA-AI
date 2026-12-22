@@ -7,3 +7,4 @@
   RAFI/NAIRA/ZAYAN notifications of the last 24 h — RLS: own rows only). First group with something new opens by itself.
 - AgentUpgrades.tsx: new `inline` prop (no floating side tab / panel, no close). Without it, unchanged.
 Undo: git revert this commit.
+- 2026-12-22 RAFI globe polish (haze, orbits, tick ring, bigger on PC) — RafiGlobe.tsx, IrisStage.tsx size

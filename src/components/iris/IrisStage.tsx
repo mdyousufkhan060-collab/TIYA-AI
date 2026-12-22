@@ -38,7 +38,7 @@ export const IrisStage: React.FC<{ onChat: () => void }> = ({ onChat }) => {
       <style>{`@keyframes ir-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}`}</style>
       <div className="min-h-0 flex-1 overflow-y-auto lg:grid lg:grid-cols-[42%_58%] lg:overflow-hidden">
         <div className="flex flex-col items-center justify-center pt-5 pb-3 lg:h-full lg:border-r lg:border-[#222] lg:pt-0">
-          <RafiGlobe size={wide ? 300 : Math.min(170, Math.round(window.innerWidth * 0.45))} talking={talking} />
+          <RafiGlobe size={wide ? Math.min(460, Math.round(window.innerWidth * 0.3)) : Math.min(250, Math.round(window.innerWidth * 0.62))} talking={talking} />
           <p className="mt-4 pl-[0.4em] text-[18px] font-bold tracking-[0.4em] text-[#FCA5A5] lg:text-[22px]">RAFI</p>
           <p className="mt-2 text-[11px] tracking-[0.2em] text-[#F87171]">● {talking ? 'RAFI IS TALKING' : 'LISTENING · ASK ME ANYTHING'}</p>
           <div className="mt-2 flex h-6 items-end gap-[3px]">{dots.slice(0, 16).map((h, i) => <span key={i} className="w-[3px] bg-[#DC2626]" style={{ height: Math.min(22, h) }} />)}</div>
