@@ -1,4 +1,3 @@
 # One function per line: name [--no-verify-jwt]. Pushing a change here deploys them (workflow deploy-functions).
-# 2026-12-22 STOP-ALL switch now covers WhatsApp too (_shared/waInbox.ts)
+# 2026-12-22 MIRA remembers returning customers (_shared/customerCard.ts)
 fb-webhook --no-verify-jwt
-wa-webhook --no-verify-jwt
