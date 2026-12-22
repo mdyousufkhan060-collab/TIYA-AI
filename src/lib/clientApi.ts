@@ -989,6 +989,10 @@ export class LocalLiveSocket {
       // 🔒 Dec 10 2026 16:14 (owner: "চিল্লাইয়া বললে শোনে"): in a noisy room the learned floor (up to 0.018 → bar 0.036)
       // cut his normal voice; the floor now stays ≤ 0.011 (bar ≤ 0.022), so a normal speaking voice always passes
       let threshold = Math.max(this.gateFloor * 2, 0.005);
+      // 🔒 Dec 22 2026 (voice check-up on his ThinkPad: prints 0, her 0, yet 131 of 176 frames silenced — room noise ~0.011
+      // and his voice only 0.013–0.03, so the 2× bar cut most of his words and Gemini heard nothing): on the PC, while ROSE
+      // is NOT talking, the bar is 1.4× the room noise. The echo guard while she talks is unchanged. Phone unchanged.
+      if (!(globalThis as unknown as { TiyaNative?: unknown }).TiyaNative) threshold = Math.max(this.gateFloor * 1.4, 0.005);
       // 🔒 Dec 9 2026 (owner, PC: "আমার কথা কয়বার ভাঙছে, রোজ একটা শব্দ বলে থেমে যায়"): ROSE's own voice from the
       // speaker came back into the mic (garbled words in his chat, and it cut her off). While she is talking, only a
       // clearly louder voice — him talking over her — passes; her echo is sent as silence. ECHO GUARD, LOCKED.
