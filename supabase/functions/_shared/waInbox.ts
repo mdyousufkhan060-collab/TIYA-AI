@@ -4,6 +4,7 @@
 // recipients). It belongs to MY ROSE BD, so the same free answers as its Messenger: the matching demo designs as picture
 // cards, and price / want a website / start a business from its own PRODUCTS (no AI). Anything else waits for the owner
 // in INBOX (needs_human) — nothing invented. Messages are only replies inside WhatsApp's 24 h window.
+import { emergencyStop } from "./emergencyStop.ts"; // 🔒 Dec 22 2026
 import { ourAnswer } from "./ourAnswers.ts";
 import { designList, OUR_ALL } from "./shopPicker.ts";
 
@@ -27,6 +28,7 @@ function waDesignCards(to: string, text: string) {
 const G = "https://graph.facebook.com/v25.0";
 
 async function waSend(phoneId: string, token: string, body: unknown) {
+  if (await emergencyStop()) return { ok: false }; // 🔒 Dec 22 2026: owner's STOP-ALL switch (_shared/emergencyStop.ts)
   try {
     const r = await fetch(`${G}/${phoneId}/messages`, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const d = await r.json().catch(() => ({}));
