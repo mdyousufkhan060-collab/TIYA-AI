@@ -10,7 +10,7 @@
  *   while ROSE is working (more and faster on the line of the job being done).
  * - Ball: glass ball with the called agent's picture, in that agent's colour (ROSE pink, MIRA teal, RAFI red…).
  *   Tap the ball = talk / stop.
- * - LISTENING… + voice wave, small STOP (TALK when off) and a round mic (= same mic OFF/ON).
+ * - LISTENING… + voice wave, small STOP (TALK when off). (Dec 22 15:28: the round mic beside it left — same as the top 🎤.)
  * - TODAY NEWS (main news, tap = news view) and TODAY TASKS (his open tasks for today).
  */
 import React, { useEffect, useMemo, useState } from 'react';
@@ -208,8 +208,10 @@ export const NeonHome: React.FC<Props> = (p) => {
   const boxes: Array<{ n: string; c: string; e: string; badge?: number; go: () => void }> = [
     { n: 'TEAM', c: '#2F8BFF', e: '👥', go: () => (business ? p.onGo('workspace', 'team') : p.onGo('team_list' as SettingsPageId)) },
     { n: 'MEMORY', c: '#1FD07A', e: '💡', go: () => p.onGo('chats_memory' as SettingsPageId) },
-    { n: 'INBOX', c: '#FF8A00', e: '✉️', badge: p.unreadNotifications, go: () => (business ? p.onGo('workspace', 'page_inbox') : p.onOpenNotifications()) },
-    { n: 'SETTINGS', c: '#7B4DFF', e: '⚙️', go: p.onOpenMore },
+    // 🔒 Dec 22 2026 15:28 (owner OK, no double buttons): Personal/Student INBOX = the talk (CHATS), the bell keeps notifications;
+    // SETTINGS opens the menu with ROSE's settings already open (ME = the menu + account)
+    { n: 'INBOX', c: '#FF8A00', e: '✉️', badge: business ? p.unreadNotifications : 0, go: () => (business ? p.onGo('workspace', 'page_inbox') : p.onOpenChat()) },
+    { n: 'SETTINGS', c: '#7B4DFF', e: '⚙️', go: () => { try { sessionStorage.setItem('rose_nav_path', JSON.stringify(business ? ['grp:rose'] : [])); } catch { /* ignore */ } p.onOpenMore(); } },
   ];
   // which line carries data now: talking → all; thinking → TEAM (the team is working); idle → slow
   const busy = vs === 'thinking' || vs === 'speaking' || vs === 'listening';
@@ -379,11 +381,6 @@ export const NeonHome: React.FC<Props> = (p) => {
             {voiceOn ? <i style={{ width: 12, height: 12, borderRadius: 2, background: P }} /> : <span style={{ fontSize: 12 }}>▶</span>}
             {voiceOn ? 'STOP' : 'TALK'}
           </button>
-          <button type="button" onClick={micBtn} aria-label={micMuted ? 'Mic off, tap to turn on' : 'Turn my mic off'} className="relative grid place-items-center active:scale-95"
-            style={{ width: 38, height: 38, borderRadius: 19, border: `2px solid ${light ? '#cdbff0' : '#7b4dff'}`, background: light ? '#fff' : '#120826', boxShadow: light ? '0 2px 8px #b9a6ee88' : '0 0 10px #7b4dff', ...off(micMuted) }}>
-            {emo('🎙️', 19)}
-            {micMuted && <i aria-hidden="true" style={{ position: 'absolute', width: 24, height: 2.5, background: '#e11d48', transform: 'rotate(-45deg)' }} />}
-          </button>
         </div>
 
         {pending?.pendingAction && (
@@ -426,7 +423,7 @@ export const NeonHome: React.FC<Props> = (p) => {
 
       {/* bottom tabs */}
       <nav className="relative z-10 mt-2 flex shrink-0 pb-[env(safe-area-inset-bottom)]" style={{ borderTop: `1.5px solid ${light ? '#ffb3d6' : '#7b4dff'}` }}>
-        {([['HOME', '🏠', () => {}, true], ['CHATS', '💬', p.onOpenChat, false], ['TOOLS', '🛠️', p.onOpenTools, false], ['ME', '👤', p.onOpenMore, false]] as Array<[string, string, () => void, boolean]>).map(([n, e, go, on]) => (
+        {([['HOME', '🏠', () => {}, true], ['CHATS', '💬', p.onOpenChat, false], ['TOOLS', '🛠️', p.onOpenTools, false], ['ME', '👤', () => { try { sessionStorage.setItem('rose_nav_path', '[]'); } catch { /* ignore */ } p.onOpenMore(); }, false]] as Array<[string, string, () => void, boolean]>).map(([n, e, go, on]) => (
           <button key={n} type="button" onClick={go} className="flex h-[62px] flex-1 flex-col items-center justify-center gap-1 text-[11.5px] font-extrabold" style={{ color: on ? P : ink }}>
             {emo(e, 22)}
             {n}

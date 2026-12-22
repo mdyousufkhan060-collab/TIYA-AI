@@ -91,7 +91,7 @@ import { PhoneHome } from './components/home/PhoneHome'; // 🔒 Dec 20 2026 (ow
 import { NeonHome } from './components/home/NeonHome'; // 🔒 Dec 22 2026 (owner OK, phone-home-demo-10): neon home
 import { CameraPreview, type CameraFacing } from './components/CameraPreview';
 import { ChatScreen } from './components/ChatScreen';
-import { BottomNav } from './components/BottomNav';
+import { NeonNav } from './components/nav/NeonNav'; // 🔒 Dec 22 2026 (owner OK): same bottom bar as the neon home
 import { NotificationsSheet } from './components/NotificationsSheet';
 import { AdminScreen } from './components/admin/AdminScreen';
 import { PanelTheme } from './components/desktop/PanelTheme'; // Dec 18 2026: PC pages follow ☀ / 🌙
@@ -3902,13 +3902,12 @@ export default function App() {
             )}
 
             {!desktopMode && !pcLite && activeTab !== 'home' && activeTab !== 'chat' && !isInSettingsSubpage && (
-              <BottomNav
-                activeTab={activeTab}
-                voiceState={voiceState}
-                onSelectTab={handleSelectTab}
-                onToggleOrb={toggleVoice}
-                cameraOn={cameraOn}
-                onToggleCamera={toggleCamera}
+              <NeonNav
+                on={activeTab === 'settings' && settingsPage === 'workspace' ? 'tools' : 'me'}
+                onHome={() => handleSelectTab('home')}
+                onChats={() => navigateTo('chat', 'hub', null)}
+                onTools={() => navigateTo('settings', 'workspace', null)}
+                onMe={() => { try { sessionStorage.setItem('rose_nav_path', '[]'); } catch { /* ignore */ } navigateTo('settings', 'hub', null); }}
               />
             )}
 

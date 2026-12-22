@@ -33,3 +33,11 @@ Owner OK on ROSE-phone-home-demo-10 + his reference picture ("সেম টু �
   on every 'ready' (his voice sent twice, the phone mic then gave zeros). useTiyaLiveVoice.ts: on 'ready' a running mic tap
   is kept (no second tap) and a paused speaker (AudioContext suspended) is woken; playPcmChunk also wakes it.
   Undo: remove the two marked lines in useTiyaLiveVoice.ts.
+
+## 15:30 update (owner OK, Settings-neon-nav-demo)
+- New `src/components/nav/NeonNav.tsx`: every phone page (not home/chat, which have their own) now has HOME · CHATS ·
+  TOOLS · ME like the home. App.tsx: `<BottomNav …>` → `<NeonNav …>` (BottomNav.tsx kept, import removed).
+  TOOLS lit on settings/workspace, ME lit elsewhere. ME resets the menu (sessionStorage rose_nav_path = []).
+- Double buttons removed on the home: round mic beside TALK (same as top 🎤) gone; SETTINGS box opens the menu with
+  02 ROSE already open for Business/admin (rose_nav_path = ['grp:rose']); Personal/Student INBOX = CHATS (the bell keeps
+  notifications), INBOX badge only for Business.
