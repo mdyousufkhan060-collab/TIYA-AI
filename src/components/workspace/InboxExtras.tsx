@@ -94,6 +94,28 @@ export const MiraDraft: React.FC<{ m: AnyMsg; canSend: boolean; bare?: boolean }
     setBusy(false);
   };
   useEffect(() => { void ask(); }, [m.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 🔒 Dec 22 2026 (owner: "এখানেই দেখায় … সরাসরি"): Messenger / Page comment that came straight from Meta can be answered
+  // from here (fb-webhook inbox_reply — it checks the page is the caller's own; Messenger only within Meta's 24 h window).
+  const [direct, setDirect] = useState(false);
+  useEffect(() => {
+    setDirect(false);
+    if (m.channel !== 'messenger' && m.channel !== 'facebook_comment') return;
+    void supabase.from('business_messages').select('ext_id,page_id,sender_id').eq('id', m.id).maybeSingle().then(({ data }) => {
+      const r = data as { ext_id: string | null; page_id: string | null; sender_id: string | null } | null;
+      setDirect(Boolean(r?.ext_id && r?.page_id && (m.channel !== 'messenger' || r?.sender_id)));
+    });
+  }, [m.id, m.channel]);
+  const sendFb = async () => {
+    if (!draft.trim()) return;
+    setBusy(true); setNote('');
+    const { data, error } = await supabase.functions.invoke('fb-webhook', { body: { action: 'inbox_reply', message_id: m.id, text: draft.trim().slice(0, 1500) } });
+    let d = data as { ok?: boolean; message?: string } | null;
+    if (error) { try { d = await (error as { context?: { json?: () => Promise<unknown> } }).context?.json?.() as typeof d; } catch { /* keep */ } }
+    setBusy(false);
+    if (d?.ok) { setNote('পাঠানো হয়েছে ✓'); return; }
+    const why = String(d?.message || '');
+    setNote(/24|window|outside/i.test(why) ? 'Meta ২৪ ঘণ্টা পার হওয়া চ্যাটে উত্তর পাঠাতে দেয় না — OPEN Page চেপে সেখান থেকে পাঠান।' : 'পাঠানো যায়নি: ' + (why || 'আবার চেষ্টা করুন'));
+  };
   const copy = async () => {
     try { await navigator.clipboard.writeText(draft); setNote('কপি হয়েছে। এখন অ্যাপ খুলে পেস্ট করে পাঠান।'); } catch { setNote(draft); }
   };
@@ -121,6 +143,7 @@ export const MiraDraft: React.FC<{ m: AnyMsg; canSend: boolean; bare?: boolean }
         <p className="mt-1 text-[11px] text-slate-400">{naira.status === 'fixed' ? 'প্রথম লেখায় ছিল: ' + naira.why + ' — ঠিক করা হয়েছে।' : 'নিশ্চিত হওয়া যায়নি: ' + naira.why + ' — নিজে দেখে উত্তর বদলে দিন।'}</p>
       )}
       <div className="mt-1.5 flex flex-wrap gap-1.5 text-[11px]">
+        {direct && <button type="button" disabled={busy || !draft} onClick={() => void sendFb()} data-testid="mira-send-fb" className="flex items-center gap-1 border border-violet-500 bg-violet-600 px-3 py-1 font-extrabold text-white disabled:opacity-50"><Send className="h-3 w-3" /> SEND</button>}
         {m.channel === 'website' && canSend ? (
           <button type="button" disabled={busy || !draft} onClick={() => void send()} className="flex items-center gap-1 border border-teal-500 bg-teal-600 px-2.5 py-1 font-extrabold text-white"><Send className="h-3 w-3" /> SEND</button>
         ) : (
