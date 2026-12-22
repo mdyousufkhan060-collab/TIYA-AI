@@ -76,6 +76,8 @@ function openApp(channel: string, customer: string | null) {
   window.open(channel === 'whatsapp' ? 'https://web.whatsapp.com/' : 'https://business.facebook.com/latest/inbox', '_blank', 'noopener');
 }
 
+const DRAFTS = new Map<string, { draft: string; naira: { status: string; why: string } | null }>(); // this visit only
+
 /** MIRA's ready reply under an opened message */
 export const MiraDraft: React.FC<{ m: AnyMsg; canSend: boolean; bare?: boolean }> = ({ m, canSend, bare }) => {
   const [draft, setDraft] = useState('');
@@ -85,11 +87,14 @@ export const MiraDraft: React.FC<{ m: AnyMsg; canSend: boolean; bare?: boolean }
   const boxRef = React.useRef<HTMLDivElement | null>(null);
   useEffect(() => { try { boxRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch { /* ignore */ } }, []);
   const ask = async (fresh = false) => {
+    // 🔒 Dec 22 2026 (owner: "প্রথম ঢুকলে লোডিং হতে থাকে"): a draft already written opens at once
+    const hit = !fresh && DRAFTS.get(m.id);
+    if (hit) { setDraft(hit.draft); setNaira(hit.naira); return; }
     setBusy(true); setNote(''); setNaira(null);
     const body = { ...(m.channel === 'website' ? { store_id: m.storeId, visitor: m.visitor } : { message_id: m.id }), fresh };
     const { data, error } = await supabase.functions.invoke('mira-draft', { body });
     const d = data as { draft?: string; error?: string; naira?: { status: string; why: string } | null } | null;
-    if (d?.draft) { setDraft(d.draft); setNaira(d.naira || null); }
+    if (d?.draft) { setDraft(d.draft); setNaira(d.naira || null); DRAFTS.set(m.id, { draft: d.draft, naira: d.naira || null }); }
     else setNote(d?.error || (error ? 'MIRA এখন উত্তর লিখতে পারছে না।' : ''));
     setBusy(false);
   };
@@ -135,7 +140,7 @@ export const MiraDraft: React.FC<{ m: AnyMsg; canSend: boolean; bare?: boolean }
           : <span className="border border-amber-300/50 bg-amber-300/10 px-1.5 py-0.5 text-[10.5px] font-bold text-amber-300">{naira.status === 'fixed' ? 'NAIRA ✓ ভুল ঠিক করেছে' : 'NAIRA ⚠ নিরাপদ উত্তর'}</span>)}
       </div>
       {busy && !draft ? (
-        <p className="flex items-center gap-2 text-[12px] text-slate-500 dark:text-slate-400"><Loader2 className="h-3.5 w-3.5 animate-spin" /> MIRA লিখছে…</p>
+        <p className="flex items-center gap-2 text-[12px] text-slate-500 dark:text-slate-400"><Loader2 className="h-3.5 w-3.5 animate-spin" /> MIRA লিখছে… (৫–১০ সেকেন্ড)</p>
       ) : (
         <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} className="w-full resize-y border border-slate-300 bg-white p-2 text-[12.5px] leading-relaxed text-slate-900 dark:border-white/10 dark:bg-black/20 dark:text-slate-100" />
       )}
@@ -154,6 +159,11 @@ export const MiraDraft: React.FC<{ m: AnyMsg; canSend: boolean; bare?: boolean }
         )}
         {!busy && <button type="button" onClick={() => void ask(true)} className="border border-slate-300 px-2.5 py-1 text-slate-500 dark:border-white/15 dark:text-slate-400">AGAIN</button>}
       </div>
+      {!direct && (m.channel === 'messenger' || m.channel === 'whatsapp' || m.channel === 'facebook_comment') && (
+        <p className="mt-1.5 font-['Hind_Siliguri'] text-[11px] text-slate-500 dark:text-slate-400">
+          {m.channel === 'whatsapp' ? 'WhatsApp-এ এখান থেকে সরাসরি পাঠানো যাবে Meta-র WhatsApp অনুমোদনের পর। এখন COPY করে WhatsApp-এ পাঠান।' : 'এই মেসেজটা ফোনের নোটিফিকেশন থেকে এসেছিল, তাই এখান থেকে সরাসরি পাঠানো যায় না। COPY করে OPEN Page-এ পাঠান। নতুন মেসেজগুলোতে SEND থাকবে।'}
+        </p>
+      )}
       {note && <p className="mt-1.5 text-[11.5px] text-amber-700 dark:text-amber-400">{note}</p>}
     </div>
   );
