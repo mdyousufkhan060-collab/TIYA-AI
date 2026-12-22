@@ -1499,3 +1499,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-22 17:40 · Kind NO for every user/agent (roseFiles/kindRefusal.ts, _shared/kindRefusal.ts, rose-team v22). LOCKED.
 - 2026-12-22 17:40 · Ball rim turns (BallRim.tsx, phone+PC); PC agent report on card tap (AgentReport.tsx); news greeting fix. LOCKED.
 - 2026-12-22 17:58 · PC one ☰ + BACK straight home + menu closes on home (PcMenu.tsx, App.tsx deskHome). LOCKED.
+- 2026-12-22 18:02 · PC top bar full width (☰ always far left); ☰ menu opens below it (DesktopHub.tsx header col-[1/-1], PcMenu row-start-2). LOCKED.

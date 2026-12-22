@@ -191,7 +191,7 @@ export const DesktopTopBar: React.FC<{
   const sq = 'relative flex h-9 w-9 shrink-0 items-center justify-center border transition hover:opacity-80';
   const sqS = { borderColor: T.line, background: T.card, color: T.text };
   return (
-    <header className="col-start-2 col-span-2 row-start-1 flex h-14 items-center gap-2 border px-3" data-testid="pc-topbar-v2"
+    <header className="col-[1/-1] row-start-1 flex h-14 items-center gap-2 border px-3" data-testid="pc-topbar-v2"
       style={{ background: T.bg, borderColor: T.line, ['--tb-card' as string]: T.card }}>
       {/* 🔒 Dec 22 2026 (owner OK, PC demo 6): ☰ · logo · ROSE in place of the search box */}
       <button type="button" onClick={onMenu} aria-label="Menu" data-testid="pc-menu-btn" className={sq} style={sqS}><Menu className="h-[18px] w-[18px]" /></button>

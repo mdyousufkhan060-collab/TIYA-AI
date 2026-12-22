@@ -6,3 +6,6 @@
 - Checked on his ThinkPad ROSE app (Ctrl+R after deploy): ☰ opens menu; PC status, Live work, Files, Writer, Safety,
   My recipes, Chats, Connections, My ROSE shop all open; BACK / ‹ land on home with the menu closed.
 Undo: revert the three commits of 17:50–17:56.
+
+## 18:02 update
+- Top bar spans the whole width (col-[1/-1]); the ☰ menu opens BELOW it in column 1 (row-start-2), so ☰ · logo · ROSE never move.
