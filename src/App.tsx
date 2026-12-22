@@ -841,6 +841,7 @@ export default function App() {
   // Dec 5 2026: the orb follows HIS voice in both voice paths (micLevel.ts)
   const premiumMicLevel = useMicLevel();
   const orbLevel = !fastVoice && premiumVoiceMode ? premiumMicLevel : audioLevel;
+  (window as unknown as { __roseMicLevel?: number }).__roseMicLevel = orbLevel; // 🔒 Dec 22 2026: his voice for every agent ball (AgentGlobe)
   // Dec 3 2026: autoUpdate.ts never reloads while the mic / voice is on
   useEffect(() => { (window as any).__roseVoiceOn = voiceState !== 'idle' && voiceState !== 'error'; }, [voiceState]);
   const liveVoiceStateRef = useRef(liveVoiceState);
