@@ -14,7 +14,9 @@ export const AgentGlobe: React.FC<{ size: number; color: string; level?: number;
   const ref = useRef<HTMLCanvasElement | null>(null);
   const lv = useRef(level); lv.current = level;
   const tk = useRef(talking); tk.current = talking;
-  const col = useRef(hex(color)); col.current = hex(color);
+  const target = useRef(hex(color)); target.current = hex(color);
+  const col = useRef(hex(color)); // shown colour, eases toward target (🔒 Dec 22 2026: soft colour change when another agent comes)
+  const born = useRef(0); // 🔒 Dec 22 2026: the ball grows from small to full when it appears
   const lt = useRef(light); lt.current = light;
   useEffect(() => {
     const cv = ref.current;
@@ -28,10 +30,13 @@ export const AgentGlobe: React.FC<{ size: number; color: string; level?: number;
     let bolts: Array<{ pts: Array<[number, number]>; born: number }> = [];
     let lastBolt = 0, punch = 0, raf = 0;
     const draw = (now: number) => {
-      const t = now / 1000, c = size / 2, C = col.current;
+      if (!born.current) born.current = now;
+      col.current = col.current.map((v, i) => v + (target.current[i] - v) * 0.06);
+      const grow = Math.min(1, (now - born.current) / 900), ease = 1 - Math.pow(1 - grow, 3);
+      const t = now / 1000, c = size / 2, C = col.current.map((v) => Math.round(v));
       const v = Math.min(1, (lv.current || (window as unknown as { __roseMicLevel?: number }).__roseMicLevel || 0) * 4);           // his voice, 0–1
       punch = Math.max(punch * 0.9, v);                 // the jump fades
-      const R = c * 0.62 * (1 + punch * 0.06 + (tk.current ? Math.abs(Math.sin(t * 6)) * 0.02 : 0));
+      const R = c * 0.62 * (0.15 + 0.85 * ease) * (1 + punch * 0.06 + (tk.current ? Math.abs(Math.sin(t * 6)) * 0.02 : 0));
       const rot = t * (0.22 + punch * 0.5);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, size, size);
