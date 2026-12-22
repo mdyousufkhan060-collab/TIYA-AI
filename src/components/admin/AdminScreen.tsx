@@ -65,6 +65,7 @@ import { AdminBeta } from '../beta/BetaPages';
 import { AdminHubGroup as HubGroupBase, HUB_ICONS, type HubRow } from './AdminHubList';
 import { AdminSiteStudio } from './AdminSiteStudio';
 import { AdminSupportOpen, StorePanel } from '../workspace/StorePanel';
+import { StopAllSwitch } from './StopAllSwitch';
 import { AdminHome } from './AdminHome';
 import { AdminDashboard } from './AdminDashboard';
 import { AdminMerged, AdminNav, adminGroups } from './AdminNav';
@@ -831,7 +832,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         active={activeView ?? (view !== 'hub' ? view : null)}
         light={light /* Dec 18 2026 (owner): the PC menu's admin bars follow ☀️ / 🌙 too (was always dark) */}
         onGo={(v) => go(v as AdminView)}
-        top={barsOnly ? undefined : <AdminHome compact light={light} onOpen={(v) => go(v as AdminView)} />}
+        top={<>{/* 🔒 Dec 22 2026 (owner OK): EMERGENCY STOP ALL, very top (StopAllSwitch.tsx) */}<StopAllSwitch light={light} />{!barsOnly && <div className="mt-2.5"><AdminHome compact light={light} onOpen={(v) => go(v as AdminView)} /></div>}</>}
       />
       {/* LOCKED (owner, Nov 30 7:36 PM): Gmail account card under all the bars (AccountCard.tsx) */}
       {!barsOnly && <AccountCard admin />}
