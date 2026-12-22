@@ -3041,6 +3041,9 @@ export default function App() {
   }, [pcSection]);
   // 🔒 Dec 22 2026 17:49 (owner: "BACK চাপলে সবকিছু যেন আমাকে হোমে নিয়ে আসে"): the on-screen ‹ BACK on the PC pages
   // goes straight home and closes the ☰ menu (one press). The keyboard/mouse back keeps going one step (deskBack).
+  // 🔒 Dec 22 2026 17:55 (owner): whichever back lands on the PC home (page ‹, ‹ BACK, mouse back) also closes the ☰ menu
+  const deskWas = useRef(desktopTab);
+  useEffect(() => { if (desktopTab === 'dashboard' && deskWas.current !== 'dashboard') setPcMenu(false); deskWas.current = desktopTab; }, [desktopTab]);
   const deskHome = useCallback(() => {
     deskHist.current = []; deskBacking.current = false;
     setShowMotivationScreen(false); setShowAdminScreen(false); setPcMenu(false); setDesktopTab('dashboard');
