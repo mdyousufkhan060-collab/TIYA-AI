@@ -1479,3 +1479,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - LOCKED (owner, Dec 22 2026) — SECURITY 2: _shared/emergencyStop.ts + fb-webhook STOP-ALL hooks; site_settings_read hides sales_talk*. Note: docs/work-notes/2026-12-22-security-2.md
 - LOCKED (owner, Dec 22 2026) — MIRA customer card (_shared/customerCard.ts + one line in fb-webhook); voiceDiag prints counter. Note: docs/work-notes/2026-12-22-customer-card-and-mic-check.md
 - LOCKED (owner, Dec 22 2026) — MIRA sureGate + agent_gaps + naira_gap_book + leadNudge (OFF until owner text). Note: docs/work-notes/2026-12-22-mira-sure-gate-gaps-nudge.md
+- LOCKED (owner, Dec 22 2026) — COMPETITOR ADS · ARIN (SEE ADS, MY PAGE ADS, GET IDEAS + voice). Files: src/lib/adLibrary.ts, src/components/workspace/CompetitorAds.tsx, rpc my_fb_pages. Note: docs/work-notes/2026-12-22-competitor-ads.md

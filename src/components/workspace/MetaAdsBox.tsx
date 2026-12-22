@@ -10,6 +10,7 @@ import React, { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { startFbConnect } from '../../lib/fbConnect';
 import { NewVideoAd } from './NewVideoAd';
+import { CompetitorAds } from './CompetitorAds'; // 🔒 Dec 22 2026 (owner OK)
 
 type Acc = { id: string; name: string; status: number; currency: string; business_id: string | null; business: string | null };
 type Row = { campaign: string; spend: number; impressions: number; reach: number; clicks: number; ctr: number; cpc: number; messages: number; purchases: number; add_to_cart: number };
@@ -117,6 +118,8 @@ export const MetaAdsBox: React.FC<{ box: string; input: string; btn: string; lin
         </>
       )}
       {msg && <p className="text-[11.5px] text-teal-200">{msg}</p>}
+      {/* 🔒 Dec 22 2026 (owner OK): COMPETITOR ADS · ARIN — works without a Facebook connection (CompetitorAds.tsx) */}
+      <CompetitorAds input={input} btn={btn} />
     </div>
   );
 };
