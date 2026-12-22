@@ -4,7 +4,7 @@ import { AdminInboxHub } from './AdminInboxHub'; // 🔒 Dec 22 2026 (owner OK):
 import AdminBills from './AdminBills';
 import AdminStudyBrain from './AdminStudyBrain';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useBackHandler } from '../../lib/backStack';
+import { runDeeperBack, useBackHandler } from '../../lib/backStack';
 import {
   Bell,
   ChevronLeft,
@@ -930,7 +930,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
       <header className="flex shrink-0 pt-[env(safe-area-inset-top)] [min-height:calc(3.25rem+env(safe-area-inset-top))] items-center justify-between border-b border-slate-200 px-2 dark:border-white/[0.08]">
         <button
           type="button"
-          onClick={handleHeaderBack}
+          onClick={() => { if (!runDeeperBack(5)) handleHeaderBack(); } /* 🔒 Dec 22 2026: a step inside the page (2.4 INBOX) goes back first */}
           className="flex min-h-[44px] min-w-[64px] shrink-0 items-center gap-1 rounded-xl px-2 text-xs font-medium text-teal-600 hover:bg-slate-100 dark:text-teal-400 dark:hover:bg-white/[0.06]"
         >
           <ChevronLeft className="h-4 w-4" />

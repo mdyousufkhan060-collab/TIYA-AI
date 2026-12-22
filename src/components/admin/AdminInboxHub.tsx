@@ -12,6 +12,7 @@ import { Loader2, Phone } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { BrandLogo } from '../brand/BrandLogo';
 import { MiraDraft } from '../workspace/InboxExtras';
+import { useBackHandler } from '../../lib/backStack';
 
 type Row = { id: string; business_id: string; channel: string; direction: string; body: string; customer_name: string | null; sender_id: string | null; status: string | null; created_at: string; page_id: string | null };
 type Conv = { key: string; ch: string; biz: string; name: string; msgs: Row[]; last: Row; lastIn: Row | null; fresh: number };
@@ -74,18 +75,12 @@ export const AdminInboxHub: React.FC = () => {
   const list = convs.filter((c) => c.ch === ch).sort((a, b) => (b.fresh > 0 ? 1 : 0) - (a.fresh > 0 ? 1 : 0) || b.last.created_at.localeCompare(a.last.created_at));
   const cur = convs.find((c) => c.key === sel) || null;
 
-  // phone Back = one step back (owner rule: back returns to the exact page it came from)
+  // phone Back and the admin's on-screen Back = one step back (lib/backStack; prio above the admin page's 5)
   const step = sel ? 3 : ch ? 2 : 1;
-  const stepRef = useRef(step);
-  stepRef.current = step;
-  const goCh = (k: string) => { setCh(k); setSel(''); if (!wide) try { history.pushState({ aih: 2 }, ''); } catch { /* ignore */ } };
-  const goSel = (k: string) => { setSel(k); if (!wide) try { history.pushState({ aih: 3 }, ''); } catch { /* ignore */ } };
-  useEffect(() => {
-    const on = () => { if (stepRef.current === 3) setSel(''); else if (stepRef.current === 2) setCh(''); };
-    window.addEventListener('popstate', on);
-    return () => window.removeEventListener('popstate', on);
-  }, []);
-  const back = () => { try { history.back(); } catch { if (sel) setSel(''); else setCh(''); } };
+  const goCh = (k: string) => { setCh(k); setSel(''); };
+  const goSel = (k: string) => setSel(k);
+  const back = () => { if (sel) setSel(''); else setCh(''); };
+  useBackHandler(!wide && step > 1, back, 9);
 
   const line = 'border-slate-200 dark:border-white/10';
   const sub = 'text-slate-500 dark:text-slate-400';

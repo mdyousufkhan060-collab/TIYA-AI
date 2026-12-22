@@ -9,3 +9,4 @@ light/dark classes so it is no longer white text on white / dark box inside the 
 Reads business_messages (RLS business_messages_admin_all) — never marks seen. SEND only works for pages the admin owns
 (fb-webhook inbox_reply checks the owner); other shops' chats: COPY.
 Profile photos: blocked until Meta "Business Asset User Profile Access".
+- Dec 22 13:30: Back fixed — hub steps use lib/backStack (prio 9); the admin header Back runs runDeeperBack(5) first, so chat → list → channels → admin.

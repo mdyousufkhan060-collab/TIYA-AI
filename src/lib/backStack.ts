@@ -58,3 +58,12 @@ export function useBackHandler(active: boolean, onBack: () => void, prio = 0): v
     };
   }, [active, prio]);
 }
+
+/** 🔒 Dec 22 2026: an on-screen Back can ask the deepest screen above `prio` to go back first (e.g. a step inside a page).
+ *  Returns true when such a screen handled it. */
+export function runDeeperBack(prio: number): boolean {
+  const t = top();
+  if (!t || t.prio <= prio) return false;
+  try { t.run(); } catch { /* ignore */ }
+  return true;
+}
