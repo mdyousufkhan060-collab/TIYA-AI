@@ -31,3 +31,14 @@ Owner OK on ROSE-PC-neon-demo-5 (+16:59: Bangla line on top about the one on sta
 
 ## 17:21 update
 - The 4 boxes move to the far left of the free room (bx in NeonPcHome, from the spare width after scaling, max 260), so the lines get longer and the gap beside TEAM ON SCREEN is filled. Ball and buttons stay put.
+
+## 17:32 update (owner OK)
+- Ball rim turns (src/components/home/BallRim.tsx): the big white ring on the ball's edge — 3 white arcs + 3 glowing beads
+  (white, agent colour, purple). Turned by the existing animation loop (rimA, 22°/s quiet, up to ~280°/s while anyone
+  talks). Phone NeonHome (w 2.6) and PC NeonPcHome (w 5).
+- Agent report (src/components/desktop/AgentReport.tsx): tap a TEAM ON SCREEN card or a TODAY'S WORK card → that agent's
+  day takes the stage: counts, every job of today (time, status, who gave it, full text on tap), team_log talk, today's
+  ideas. ROSE = all team jobs + her hand-outs; RAFI = today's iris_reports summary (owner-only RLS). ✕ CLOSE / Esc →
+  ball again. Tapping the same card again also closes. Reads only own rows (agent_tasks/team_log/team_ideas RLS).
+- News: "কী খবর / কেমন খবর" greeting no longer opens the LIVE VIEW (newsLive.ts STRONG_ASK / NEWS_HINT).
+Test: PC home → tap MIRA card → MIRA report; CLOSE → ball. Undo: revert the commit.

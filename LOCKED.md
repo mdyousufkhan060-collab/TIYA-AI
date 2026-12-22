@@ -1497,3 +1497,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-22 17:20 · PC: admin sees 6 (RAFI last), ☰ in top bar with logo · ROSE, menu only when open, TEAM hides while menu open; teamOrder.ts knowledge · NeonPcHome.tsx, App.tsx, DesktopHub.tsx, prompts.ts. LOCKED.
 - 2026-12-22 17:25 · PC home: 4 boxes sit at the left of the free room, longer lines (NeonPcHome bx). LOCKED.
 - 2026-12-22 17:40 · Kind NO for every user/agent (roseFiles/kindRefusal.ts, _shared/kindRefusal.ts, rose-team v22). LOCKED.
+- 2026-12-22 17:40 · Ball rim turns (BallRim.tsx, phone+PC); PC agent report on card tap (AgentReport.tsx); news greeting fix. LOCKED.

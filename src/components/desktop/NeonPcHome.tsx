@@ -10,9 +10,11 @@
  * The whole stage is drawn once at 760 × 640 and scaled to the screen, so big screens get it big and small ones small.
  * Own file; App.tsx shows it instead of DesktopDashboard (kept unchanged).
  */
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { AGENTS, type AgentTask } from '../../lib/agents';
+import { BallRim } from '../home/BallRim';
+import { AgentReport } from './AgentReport';
 import { IRIS_INFO } from '../../lib/agentBrains/iris';
 import { useStageAgent } from '../home/LiveAvatar';
 import { isVoiceMuted, onVoiceMuted, setVoiceMuted } from '../../lib/voiceMute';
@@ -111,11 +113,15 @@ export const NeonPcHome: React.FC<{
 
   // rings turn only with HIS voice; wave jumps (one animation loop, no re-render)
   const ringA = useRef<SVGGElement>(null), ringB = useRef<SVGGElement>(null);
+  // 🔒 Dec 22 2026 17:31 (owner OK): tap a card → that agent's own report on the stage (AgentReport.tsx)
+  const [rep, setRep] = useState<string | null>(null);
+  const closeRep = useCallback(() => setRep(null), []);
+  const rim = useRef<SVGGElement>(null); // 🔒 Dec 22 2026: turning white rim (BallRim.tsx)
   const bars = useRef<Array<HTMLElement | null>>([]);
   const live = useRef({ me: 0, any: 0 });
   live.current = { me: voiceOn && vs !== 'speaking' && !micMuted ? lvl : 0, any: voiceOn ? (vs === 'speaking' ? 0.45 : lvl) : 0 };
   useEffect(() => {
-    let raf = 0, a = 0, b = 0, sm = 0, last = performance.now();
+    let raf = 0, rimA = 0, a = 0, b = 0, sm = 0, last = performance.now();
     const tick = (t: number) => {
       const dt = Math.min(0.05, (t - last) / 1000); last = t;
       sm += (live.current.me - sm) * 0.25;
@@ -123,6 +129,7 @@ export const NeonPcHome: React.FC<{
       a += sp * dt; b -= sp * 0.8 * dt;
       ringA.current?.setAttribute('transform', `rotate(${a % 360} ${GX} ${GY})`);
       ringB.current?.setAttribute('transform', `rotate(${b % 360} ${GX} ${GY})`);
+      rimA += (22 + Math.min(1, live.current.any * 1.6) * 260) * dt; rim.current?.setAttribute('transform', `rotate(${rimA % 360} ${GX} ${GY})`);
       const v = live.current.any;
       bars.current.forEach((el, i) => {
         if (!el) return;
@@ -155,8 +162,8 @@ export const NeonPcHome: React.FC<{
           <b className="text-[12px] tracking-[0.12em]" style={{ color: P }}>● TEAM ON SCREEN</b>
           <div className="mt-2 flex min-h-0 flex-1 flex-col justify-around gap-2">
             {team.map(({ a, mine, now }) => (
-              <button key={a.id} type="button" onClick={p.onTeam} className="flex items-center gap-2.5 px-2.5 py-2.5 text-left"
-                style={{ borderRadius: 13, border: `2px solid ${a.color}`, background: `linear-gradient(90deg, ${a.color}2e, transparent)`, boxShadow: stage.id === a.id ? `0 0 14px ${a.color}` : 'none' }}>
+              <button key={a.id} type="button" onClick={() => setRep(rep === a.id ? null : a.id)} data-testid={`pc-team-${a.id}`} className="flex items-center gap-2.5 px-2.5 py-2.5 text-left"
+                style={{ borderRadius: 13, border: `2px solid ${a.color}`, background: `linear-gradient(90deg, ${a.color}2e, transparent)`, boxShadow: rep === a.id ? `0 0 0 3px ${a.color}66, 0 0 18px ${a.color}` : stage.id === a.id ? `0 0 14px ${a.color}` : 'none' }}>
                 <img src={a.photo} alt="" className="h-11 w-11 shrink-0 object-cover" style={{ borderRadius: '50%', border: `2px solid ${a.color}`, boxShadow: `0 0 10px ${a.color}`, background: '#fff' }} />
                 <span className="min-w-0 flex-1">
                   <b className="block text-[14px]">{a.name}<span className="text-[12px] font-semibold" style={{ color: a.color }}>{a.tag}</span></b>
@@ -168,8 +175,10 @@ export const NeonPcHome: React.FC<{
           </div>
         </div>}
 
+        {rep && (() => { const x = team.find((t) => t.a.id === rep)?.a; if (!x) return null; const ab = ABOUT[x.id] || [x.name, x.role]; return (
+          <div className="min-h-0 min-w-0 flex-1"><AgentReport userId={p.userId} agent={{ id: x.id, name: x.name, color: x.color, photo: x.photo, title: ab[0], line: ab[1] }} light={light} onClose={closeRep} /></div>); })()}
         {/* STAGE (scaled to the screen) */}
-        <div ref={box} className="relative min-h-0 min-w-0 flex-1 overflow-hidden">
+        <div ref={box} className="relative min-h-0 min-w-0 flex-1 overflow-hidden" style={rep ? { display: 'none' } : undefined}>
           <div className="absolute left-1/2 top-1/2" style={{ width: SW, height: SH, transform: `translate(-50%,-50%) scale(${k})` }}>
             <div className="absolute text-center" style={{ left: 30, top: 8, width: SW - 60 }}>
               <b className="text-[17px]" style={{ color: C }}>{(ABOUT[stage.id] || ABOUT.rose)[0]}</b>
@@ -206,6 +215,7 @@ export const NeonPcHome: React.FC<{
               <i aria-hidden="true" style={{ position: 'absolute', left: '14%', top: '9%', width: '38%', height: '20%', borderRadius: '50%', background: 'linear-gradient(180deg,#ffffffaa,#fff0)', transform: 'rotate(-25deg)' }} />
             </button>
             <svg width={SW} height={SH} className="pointer-events-none absolute inset-0" aria-hidden="true">
+              <BallRim ref={rim} cx={GX} cy={GY} r={R} color={C} w={5} />
               <g ref={ringA}><ellipse cx={GX} cy={GY} rx={R + 50} ry={32} fill="none" stroke={C} strokeWidth="2.4" transform={`rotate(-28 ${GX} ${GY})`} style={{ filter: `drop-shadow(0 0 6px ${C})` }} /></g>
               <g ref={ringB}><ellipse cx={GX} cy={GY} rx={R + 40} ry={24} fill="none" stroke="#c45cff" strokeWidth="1.8" transform={`rotate(18 ${GX} ${GY})`} style={{ filter: 'drop-shadow(0 0 4px #c45cff)' }} /></g>
               <circle cx={JX} cy={JY} r="6" fill="#fff" stroke={C} strokeWidth="2.5" style={{ filter: `drop-shadow(0 0 6px ${C})` }} />
@@ -247,7 +257,7 @@ export const NeonPcHome: React.FC<{
         </div>
         <div className="mt-1.5 grid gap-2.5" style={{ gridTemplateColumns: `repeat(${team.length}, minmax(0,1fr))` }}>
           {team.map(({ a, mine }) => (
-            <button key={a.id} type="button" onClick={p.onTeam} className="min-w-0 p-2.5 text-left text-[12px]" style={{ ...card, borderRadius: 14, borderTop: `4px solid ${a.color}` }}>
+            <button key={a.id} type="button" onClick={() => setRep(a.id)} data-testid={`pc-work-${a.id}`} className="min-w-0 p-2.5 text-left text-[12px]" style={{ ...card, borderRadius: 14, borderTop: `4px solid ${a.color}`, ...(rep === a.id ? { boxShadow: `0 0 0 2px ${a.color}` } : {}) }}>
               <b style={{ color: a.color }}>{a.name}</b>
               {mine.length ? mine.slice(0, 3).map((t) => (
                 <div key={t.id} className="mt-1 flex gap-1.5"><i className="shrink-0 not-italic" style={{ color: mute, minWidth: 34 }}>{hm((t as unknown as { created_at: string }).created_at)}</i><span className="truncate">{t.title}</span></div>

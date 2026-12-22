@@ -13,6 +13,7 @@
  * - LISTENING… + voice wave, small STOP (TALK when off). (Dec 22 15:28: the round mic beside it left — same as the top 🎤.)
  * - TODAY NEWS (main news, tap = news view) and TODAY TASKS (his open tasks for today).
  */
+import { BallRim } from './BallRim';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChatMessage, PhoneAction, SettingsPageId, TiyaSettings, VoiceState } from '../../types/tiya';
 import { ActionConfirmCard } from '../ActionConfirmCard';
@@ -174,13 +175,14 @@ export const NeonHome: React.FC<Props> = (p) => {
   // 🔒 Dec 22 2026 15:15 (owner: "রিংগুলো আমার সাউন্ড শুনে ঘুরতে থাকবে … ডটগুলো আরো বেশি লাফায়"): the two rings turn
   // only with HIS voice (never with ROSE's), the louder the faster; the wave bars jump with the voice
   const ringA = React.useRef<SVGGElement>(null);
+  const rim = React.useRef<SVGGElement>(null); // 🔒 Dec 22 2026: turning white rim (BallRim.tsx)
   const ringB = React.useRef<SVGGElement>(null);
   const bars = React.useRef<Array<HTMLElement | null>>([]);
   const live = React.useRef({ me: 0, any: 0 });
   live.current = { me: voiceOn && vs !== 'speaking' && !micMuted ? lvl : 0, any: voiceOn ? (vs === 'speaking' ? 0.45 : lvl) : 0 };
   useEffect(() => {
     if (still) return;
-    let raf = 0, a = 0, b = 0, sm = 0, last = performance.now();
+    let raf = 0, rimA = 0, a = 0, b = 0, sm = 0, last = performance.now();
     const tick = (t: number) => {
       const dt = Math.min(0.05, (t - last) / 1000); last = t;
       const me = live.current.me;
@@ -189,6 +191,7 @@ export const NeonHome: React.FC<Props> = (p) => {
       a += sp * dt; b -= sp * 0.8 * dt;
       ringA.current?.setAttribute('transform', `rotate(${a % 360} ${GX} ${GY})`);
       ringB.current?.setAttribute('transform', `rotate(${b % 360} ${GX} ${GY})`);
+      rimA += (22 + Math.min(1, live.current.any * 1.6) * 260) * dt; rim.current?.setAttribute('transform', `rotate(${rimA % 360} ${GX} ${GY})`);
       const v = live.current.any;
       bars.current.forEach((el, k) => {
         if (!el) return;
@@ -337,6 +340,7 @@ export const NeonHome: React.FC<Props> = (p) => {
         </button>
         {/* rings round the ball + the joint */}
         <svg viewBox={`0 0 ${VW} ${VH}`} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
+          <BallRim ref={rim} cx={GX} cy={GY} r={R} color={C} w={2.6} />
           <g ref={ringA}>
             <ellipse cx={GX} cy={GY} rx={R + 32} ry={21} fill="none" stroke={C} strokeWidth="2.2" transform={`rotate(-32 ${GX} ${GY})`} style={{ filter: `drop-shadow(0 0 5px ${C})` }} />
           </g>
