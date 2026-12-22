@@ -11,7 +11,8 @@ import { AGENTS as TEAM } from './agents';
 const AGENTS_NAME = (id: string) => TEAM.find((x) => x.id === id)?.name || 'ROSE';
 import { agentPersona, agentTop, AGENT_CALL_RULE, buildSwitchSpeakerTool, runSwitchSpeaker, switchLine, talkAgent, voiceNow, workLine } from './agentTalk';
 import { needsName, wakeOk, wakeFilter, strayWhileBusy, garbled } from './pcWake';
-import { roomTalk } from './roomTalk'; // 🔒 Dec 18 2026: no replies to room talk on the PC
+import { roomTalk } from './roomTalk';
+import { isFragment } from './voiceFragment'; // 🔒 Dec 22 2026 // 🔒 Dec 18 2026: no replies to room talk on the PC
 import { voiceOnlyOn, isOwner, int16ToPcm, ownerTrustedNow } from './voiceLock';
 /**
  * ROSE client-side "server".
@@ -1738,6 +1739,7 @@ export class LocalLiveSocket {
         else this.turnMuted = true;
       }
       if (strayWhileBusy(this.turnHeard)) this.turnMuted = true; // Dec 6 2026: noise while a PC job runs
+      if (!this.turnMuted && isFragment(this.turnHeard, this.lastReply)) this.turnMuted = true; // 🔒 Dec 22 2026: a lone sound / half word is not a question (voiceFragment.ts)
       if (!this.turnMuted && !needsName() && roomTalk(this.turnHeard, this.convoAt)) {
         this.turnMuted = true;
         this.roomMuted += 1;
