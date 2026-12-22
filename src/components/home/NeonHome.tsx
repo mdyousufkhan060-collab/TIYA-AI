@@ -409,11 +409,19 @@ export const NeonHome: React.FC<Props> = (p) => {
               <i key={k} ref={(el) => { bars.current[k] = el; }} style={{ width: 3, height: 3 + 2 * Math.sin((Math.PI * k) / 21), borderRadius: 2, background: C, boxShadow: light ? 'none' : `0 0 4px ${C}`, transition: 'height .07s' }} />
             ))}
           </div>
-          <button type="button" onClick={p.onToggleVoice} data-testid="home-stop" className="mt-2 flex items-center justify-center gap-2.5 active:scale-95"
-            style={{ width: 140, height: 40, borderRadius: 20, border: `2.5px solid ${voiceOn ? P : C}`, background: light ? 'linear-gradient(180deg,#ffd6ea,#ffb0d6)' : 'linear-gradient(180deg,#2a0a24,#12040f)', boxShadow: `0 0 12px ${P}, inset 0 0 10px ${P}66`, color: light ? '#e0106f' : '#fff', fontWeight: 800, fontSize: 15 }}>
+          <div className="mt-2 flex items-center gap-2">
+          <button type="button" onClick={p.onToggleVoice} data-testid="home-stop" className="flex items-center justify-center gap-2 active:scale-95"
+            style={{ width: 104, height: 40, borderRadius: 20, border: `2.5px solid ${voiceOn ? P : C}`, background: light ? 'linear-gradient(180deg,#ffd6ea,#ffb0d6)' : 'linear-gradient(180deg,#2a0a24,#12040f)', boxShadow: `0 0 12px ${P}, inset 0 0 10px ${P}66`, color: light ? '#e0106f' : '#fff', fontWeight: 800, fontSize: 15 }}>
             {voiceOn ? <i style={{ width: 12, height: 12, borderRadius: 2, background: P }} /> : <span style={{ fontSize: 12 }}>▶</span>}
             {voiceOn ? 'STOP' : 'TALK'}
           </button>
+          {/* 🔒 Dec 22 2026 16:56 (owner): the round mic is back beside TALK — anyone can silence ROSE's hearing from here too */}
+          <button type="button" onClick={micBtn} data-testid="home-mic-bottom" aria-label={micMuted ? 'Mic off, tap to turn on' : 'Turn my mic off'} className="relative grid place-items-center active:scale-95"
+            style={{ width: 40, height: 40, borderRadius: 20, border: `2px solid ${light ? '#cdbff0' : '#7b4dff'}`, background: light ? '#fff' : '#120826', boxShadow: light ? '0 2px 8px #b9a6ee88' : '0 0 10px #7b4dff', ...off(micMuted) }}>
+            {emo('🎙️', 18)}
+            {micMuted && <i aria-hidden="true" style={{ position: 'absolute', width: 24, height: 2.5, background: '#e11d48', transform: 'rotate(-45deg)' }} />}
+          </button>
+          </div>
         </div>
         </div>
       </div>
