@@ -192,7 +192,7 @@ export const NeonHome: React.FC<Props> = (p) => {
       const v = live.current.any;
       bars.current.forEach((el, k) => {
         if (!el) return;
-        const base = Math.sin((Math.PI * k) / 23);
+        const base = Math.sin((Math.PI * k) / 21);
         const h = v > 0.02 ? 3 + 26 * Math.min(1, v * 1.6) * base * (0.35 + 0.65 * Math.random()) : 3 + 2 * base;
         el.style.height = `${h.toFixed(1)}px`;
       });
@@ -363,61 +363,58 @@ export const NeonHome: React.FC<Props> = (p) => {
         ))}
       </div>
 
-      {/* LISTENING + wave, STOP/TALK and the round mic */}
+      {/* 🔒 Dec 22 2026 16:06 (owner): TODAY NEWS over TODAY TASKS on the left (one on top of the other, in the empty space);
+          LISTENING · wave · TALK/STOP lower on the right */}
       <div className="shrink-0 px-3">
-        <div className="flex items-end justify-end gap-3">
-          <div className="flex flex-col items-center">
-            <b className="text-[13px] tracking-[0.04em]" style={{ color: vs === 'error' ? '#e11d48' : C }}>● {label}</b>
-            <div className="flex h-[30px] items-center gap-[3px]" aria-hidden="true">
-              {Array.from({ length: 24 }, (_, k) => (
-                <i key={k} ref={(el) => { bars.current[k] = el; }} style={{ width: 3, height: 3 + 2 * Math.sin((Math.PI * k) / 23), borderRadius: 2, background: C, boxShadow: light ? 'none' : `0 0 4px ${C}`, transition: 'height .07s' }} />
-              ))}
-            </div>
-          </div>
-        </div>
-        <div className="mt-1.5 flex items-center justify-end gap-2.5">
-          <button type="button" onClick={p.onToggleVoice} data-testid="home-stop" className="flex items-center justify-center gap-2.5 active:scale-95"
-            style={{ width: 128, height: 36, borderRadius: 18, border: `2.5px solid ${voiceOn ? P : C}`, background: light ? 'linear-gradient(180deg,#ffd6ea,#ffb0d6)' : 'linear-gradient(180deg,#2a0a24,#12040f)', boxShadow: `0 0 12px ${P}, inset 0 0 10px ${P}66`, color: light ? '#e0106f' : '#fff', fontWeight: 800, fontSize: 14.5 }}>
-            {voiceOn ? <i style={{ width: 12, height: 12, borderRadius: 2, background: P }} /> : <span style={{ fontSize: 12 }}>▶</span>}
-            {voiceOn ? 'STOP' : 'TALK'}
-          </button>
-        </div>
-
         {pending?.pendingAction && (
-          <div className="mt-2">
+          <div className="mb-2">
             <ActionConfirmCard action={pending.pendingAction} status={pending.actionStatus || 'pending'} note={pending.actionNote}
               fallbackUrl={p.actionLinks[pending.id]} onConfirm={() => p.onConfirmAction(pending.id, pending.pendingAction!)} onCancel={() => p.onCancelAction(pending.id)} />
           </div>
         )}
         {vs === 'error' && p.errorDetail ? (
-          <div className="mt-2 flex items-center justify-between gap-2 px-3 py-2 text-[11px]" style={{ ...card, border: '1.5px solid #e11d48', color: '#e11d48' }}>
+          <div className="mb-2 flex items-center justify-between gap-2 px-3 py-2 text-[11px]" style={{ ...card, border: '1.5px solid #e11d48', color: '#e11d48' }}>
             <span className="truncate">{p.errorDetail}</span>
             {(p.errorLabel === 'No API key' || p.errorLabel === 'Invalid API key') && (
               <button type="button" onClick={p.onOpenConnections} className="shrink-0 font-bold" style={{ color: ink }}>Connections ›</button>
             )}
           </div>
         ) : !hasKey ? (
-          <button type="button" onClick={p.onOpenConnections} className="mt-2 w-full text-[11.5px] font-semibold" style={card}>Add your Gemini key to talk ›</button>
+          <button type="button" onClick={p.onOpenConnections} className="mb-2 w-full text-[11.5px] font-semibold" style={card}>Add your Gemini key to talk ›</button>
         ) : null}
 
-        {/* TODAY NEWS · TODAY TASKS */}
-        <div className="mt-2.5 grid grid-cols-2 gap-2 text-[12.5px] leading-snug">
-          <button type="button" onClick={() => openNewsView('', 'chat')} style={card}>
-            <b className="text-[13px] font-extrabold">TODAY NEWS ›</b>
-            <div className="mt-1" style={{ borderLeft: `3.5px solid ${P}`, paddingLeft: 6 }}>
-              {(news.length ? news : ['খবর আসছে…']).map((t) => <div key={t} className="line-clamp-1">{t}</div>)}
-            </div>
+        <div className="flex items-end gap-3">
+          <div className="flex min-w-0 flex-1 flex-col gap-2 text-[12.5px] leading-snug">
+            <button type="button" onClick={() => openNewsView('', 'chat')} style={{ ...card, padding: '8px 10px' }}>
+              <b className="text-[12.5px] font-extrabold">TODAY NEWS ›</b>
+              <div className="mt-1" style={{ borderLeft: `3.5px solid ${P}`, paddingLeft: 6 }}>
+                {(news.length ? news : ['খবর আসছে…']).map((t) => <div key={t} className="line-clamp-1">{t}</div>)}
+              </div>
+            </button>
+            <button type="button" onClick={() => p.onGo('reminders' as SettingsPageId)} style={{ ...card, padding: '8px 10px' }}>
+              <b className="text-[12.5px] font-extrabold">TODAY TASKS ›</b>
+              {tasks.total > 0 && (
+                <div className="mt-1 h-[3px]" style={{ background: light ? '#f0dbe8' : '#3a2a6a' }}><div className="h-[3px]" style={{ width: `${(tasks.done / tasks.total) * 100}%`, background: P }} /></div>
+              )}
+              <div className="mt-1">
+                {tasks.next.length ? tasks.next.slice(0, 1).map((t) => <div key={t} className="line-clamp-1">○ {t}</div>)
+                  : <div style={{ color: mute }}>{tasks.total ? `সব কাজ শেষ ✓ (${bn(tasks.done)}টা)` : 'আজ কোনো কাজ নেই'}</div>}
+              </div>
+            </button>
+          </div>
+        <div className="flex w-[150px] shrink-0 flex-col items-center justify-end">
+          <b className="text-[12.5px] tracking-[0.04em]" style={{ color: vs === 'error' ? '#e11d48' : C }}>● {label}</b>
+          <div className="mt-1 flex h-[30px] items-center gap-[3px]" aria-hidden="true">
+            {Array.from({ length: 22 }, (_, k) => (
+              <i key={k} ref={(el) => { bars.current[k] = el; }} style={{ width: 3, height: 3 + 2 * Math.sin((Math.PI * k) / 21), borderRadius: 2, background: C, boxShadow: light ? 'none' : `0 0 4px ${C}`, transition: 'height .07s' }} />
+            ))}
+          </div>
+          <button type="button" onClick={p.onToggleVoice} data-testid="home-stop" className="mt-2 flex items-center justify-center gap-2.5 active:scale-95"
+            style={{ width: 140, height: 40, borderRadius: 20, border: `2.5px solid ${voiceOn ? P : C}`, background: light ? 'linear-gradient(180deg,#ffd6ea,#ffb0d6)' : 'linear-gradient(180deg,#2a0a24,#12040f)', boxShadow: `0 0 12px ${P}, inset 0 0 10px ${P}66`, color: light ? '#e0106f' : '#fff', fontWeight: 800, fontSize: 15 }}>
+            {voiceOn ? <i style={{ width: 12, height: 12, borderRadius: 2, background: P }} /> : <span style={{ fontSize: 12 }}>▶</span>}
+            {voiceOn ? 'STOP' : 'TALK'}
           </button>
-          <button type="button" onClick={() => p.onGo('reminders' as SettingsPageId)} style={card}>
-            <b className="text-[13px] font-extrabold">TODAY TASKS ›</b>
-            {tasks.total > 0 && (
-              <div className="mt-1 h-[3px]" style={{ background: light ? '#f0dbe8' : '#3a2a6a' }}><div className="h-[3px]" style={{ width: `${(tasks.done / tasks.total) * 100}%`, background: P }} /></div>
-            )}
-            <div className="mt-1">
-              {tasks.next.length ? tasks.next.map((t) => <div key={t} className="line-clamp-1">○ {t}</div>)
-                : <div style={{ color: mute }}>{tasks.total ? `সব কাজ শেষ ✓ (${bn(tasks.done)}টা)` : 'আজ কোনো কাজ নেই'}</div>}
-            </div>
-          </button>
+        </div>
         </div>
       </div>
 

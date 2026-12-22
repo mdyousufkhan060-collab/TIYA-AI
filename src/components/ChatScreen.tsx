@@ -6,9 +6,10 @@ import { IRIS_INFO } from '../lib/agentBrains/iris';
 import React, { useEffect, useRef, useState } from 'react';
 import { History, Home, LayoutGrid, Menu, PenLine, ScanLine, Smartphone, Trash2 } from 'lucide-react';
 import { usePanelLight } from '../hooks/usePanelLight';
-import { ChatComposer, ChatEmpty, ChatPlusSheet, PhoneTabs, RED, RoseMark, chatColors, type PlusItem } from './chat/ChatKit';
+import { ChatComposer, ChatEmpty, ChatPlusSheet, RED, RoseMark, chatColors, type PlusItem } from './chat/ChatKit';
 import { ChatMessage, PhoneAction, SettingsPageId, TiyaSettings } from '../types/tiya';
 import { ActionConfirmCard } from './ActionConfirmCard';
+import { NeonNav } from './nav/NeonNav';
 import { MessageActions } from './MessageActions';
 import { ReportSheet } from './ReportSheet';
 import { canDictate, startDictation } from './desktop/pcDictation';
@@ -423,7 +424,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       <ReportSheet open={reportOpen} onClose={() => setReportOpen(false)} page="chat" />
 
       {/* the same tabs as the new phone home (not on PC — the left menu does this) */}
-      {!pcMode && <PhoneTabs C={C} active="chat" onHome={onOpenHome} onChat={() => undefined} onTools={onOpenTools} onMe={onOpenMore} />}
+      {/* 🔒 Dec 22 2026 16:06 (owner): the same neon bottom bar as the home and Settings (NeonNav) */}
+      {!pcMode && <NeonNav on="chats" onHome={onOpenHome} onChats={() => undefined} onTools={onOpenTools} onMe={() => { try { sessionStorage.setItem('rose_nav_path', '[]'); } catch { /* ignore */ } onOpenMore(); }} />}
     </div>
   );
 };

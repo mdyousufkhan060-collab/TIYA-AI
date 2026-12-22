@@ -41,3 +41,9 @@ Owner OK on ROSE-phone-home-demo-10 + his reference picture ("সেম টু �
 - Double buttons removed on the home: round mic beside TALK (same as top 🎤) gone; SETTINGS box opens the menu with
   02 ROSE already open for Business/admin (rose_nav_path = ['grp:rose']); Personal/Student INBOX = CHATS (the bell keeps
   notifications), INBOX badge only for Business.
+
+## 16:06 update (owner)
+- CHATS screen bottom bar = NeonNav too (ChatScreen.tsx; PhoneTabs in ChatKit.tsx kept, unused).
+- Home bottom: TODAY NEWS over TODAY TASKS on the left (stacked, in the empty space); LISTENING · wave · TALK/STOP
+  lower on the right (NeonHome.tsx).
+- Play Store screenshots re-made from this layout and re-submitted (ROSE-play-v2-1..4).
