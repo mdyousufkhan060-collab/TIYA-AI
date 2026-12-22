@@ -14,6 +14,8 @@ const WORLD = /(বিশ্বের|বিশ্ব|আন্তর্জা�
 const ANY_NEWS = /(খবর|নিউজ|সংবাদ|\bnews\b)/i;
 const ASK = /(বলো|বল|দাও|দেও|জানাও|শোনাও|শুনাও|পড়ো|কী|কি|কেমন|দেখাও|খুঁজ|খোঁজ|tell|what|show)/i;
 // shop / app words: these "খবর" are not world news (orders, the shop, ROSE's own updates)
+const STRONG_ASK = /(বলো|বল|দাও|দেও|জানাও|শোনাও|শুনাও|পড়ো|পড়|দেখাও|খুঁজ|খোঁজ|tell|show|read)/i;
+const NEWS_HINT = /(আজকের|সর্বশেষ|লেটেস্ট|তাজা|ব্রেকিং|দেশের|বাংলাদেশের|খেলার|রাজনীতির|latest|today|breaking)/i;
 const NOT_NEWS = /অর্ডার|order|দোকান|শপ|shop|ওয়েবসাইট|website|বিক্রি|সেল|পেজের|অ্যাড|বিজ্ঞাপন|রাফি|rafi|এজেন্ট|মিরা|আরিন|জায়ান|নাইরা|কাস্টমার|আপডেট দাও/i;
 
 /** null = not a news ask; '' = world news; text = search that topic */
@@ -21,6 +23,9 @@ export function newsAsk(text: string): string | null {
   const t = String(text || '').normalize('NFC').trim();
   if (!t || t.length > 160 || NOT_NEWS.test(t)) return null;
   if (WORLD.test(t)) return '';
+  // 🔒 Dec 22 2026 17:30 (owner: LIVE VIEW popped up while he talked to MIRA, "এই মিরা কী খবর" heard as "এই মার"):
+  // "কী খবর / কেমন খবর" is a greeting, not a news ask — it opens only with a real ask word or a news word like আজকের
+  if (!STRONG_ASK.test(t) && !NEWS_HINT.test(t)) return null;
   if (ANY_NEWS.test(t) && ASK.test(t)) {
     const topic = t
       .replace(/(আজকের|এখনকার|সর্বশেষ|লেটেস্ট|latest|today'?s?)/gi, '')
