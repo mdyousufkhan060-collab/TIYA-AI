@@ -1482,3 +1482,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - LOCKED (owner, Dec 22 2026) — COMPETITOR ADS · ARIN (SEE ADS, MY PAGE ADS, GET IDEAS + voice). Files: src/lib/adLibrary.ts, src/components/workspace/CompetitorAds.tsx, rpc my_fb_pages. Note: docs/work-notes/2026-12-22-competitor-ads.md
 - LOCKED (owner, Dec 22 2026) — naira_shop_cro + zayan_shop_calendar weekly shop notes (cron). Note: docs/work-notes/2026-12-22-naira-cro-zayan-calendar.md
 - LOCKED (owner, Dec 22 2026) — InboxAsks (YES/NO inside INBOX). Note: docs/work-notes/2026-12-22-inbox-one-place.md
+- LOCKED (owner, Dec 22 2026) — RAFI split page + RafiBlocks 01–07. Note: docs/work-notes/2026-12-22-rafi-split-blocks.md

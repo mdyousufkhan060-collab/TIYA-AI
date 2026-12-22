@@ -20,7 +20,7 @@ const AG: Array<[string, string, string, string]> = [
 ];
 const K = 'w-[70px] shrink-0 pt-0.5 text-[10.5px] font-extrabold tracking-wider';
 
-export const AgentUpgrades: React.FC = () => {
+export const AgentUpgrades: React.FC<{ inline?: boolean }> = ({ inline = false }) => { // 🔒 Dec 22 2026: inline = inside RAFI's block 06
   const [rows, setRows] = useState<Up[]>([]);
   const [open, setOpen] = useState(false);
   const [bar, setBar] = useState('');
@@ -52,19 +52,19 @@ export const AgentUpgrades: React.FC = () => {
 
   return (
     <>
-      {!open && (
+      {!open && !inline && (
         <button type="button" onClick={() => setOpen(true)} data-testid="iris-upgrades-tab"
           className="fixed right-0 top-1/2 z-[242] -translate-y-1/2 rounded-l-xl border border-r-0 border-[#DC2626] bg-[#111111] px-2 py-3 text-[10.5px] font-extrabold tracking-wider text-[#FCA5A5] [writing-mode:vertical-rl]">
           AGENT UPGRADES{waiting ? ` · ${waiting}` : ''}
         </button>
       )}
-      {open && (
-        <aside data-testid="iris-upgrades" className="fixed bottom-28 right-2 top-12 z-[242] w-[calc(100%-16px)] max-w-[440px] overflow-y-auto rounded-2xl border border-[#2a2a2a] bg-[#0a0a0a]/95 p-4 text-[#ededed] backdrop-blur-md"
+      {(open || inline) && (
+        <aside data-testid="iris-upgrades" className={inline ? 'text-[#ededed]' : "fixed bottom-28 right-2 top-12 z-[242] w-[calc(100%-16px)] max-w-[440px] overflow-y-auto rounded-2xl border border-[#2a2a2a] bg-[#0a0a0a]/95 p-4 text-[#ededed] backdrop-blur-md"}
           style={{ animation: 'ir-in .45s ease-out' }}>
           <div className="mb-1 flex items-center gap-2">
             <span className="text-[15px] font-extrabold tracking-wide">AGENT UPGRADES</span>
             <span className="rounded-full bg-[#3a1010] px-2 py-0.5 text-[10px] font-bold text-[#FCA5A5]">by RAFI · owner only</span>
-            <button type="button" onClick={() => setOpen(false)} className="ml-auto rounded-full border border-white/15 px-2 text-[13px] text-slate-300 hover:bg-white/10" aria-label="Close">×</button>
+            {!inline && <button type="button" onClick={() => setOpen(false)} className="ml-auto rounded-full border border-white/15 px-2 text-[13px] text-slate-300 hover:bg-white/10" aria-label="Close">×</button>}
           </div>
           <p className="mb-3 text-[12.5px] leading-snug text-[#a8a8a8]">রাফি খুঁজে দেখে কে কোথায় ভুল করছে আর অন্যরা AI কীভাবে উন্নত করছে। প্রত্যেক এজেন্টের জন্য একটা করে প্রস্তাব — আপনার YES ছাড়া কিছু বদলায় না।</p>
           {msg && <p className="mb-2 rounded-lg bg-emerald-500/10 px-2 py-1.5 text-[12.5px] text-emerald-300">{msg}</p>}
