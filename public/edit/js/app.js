@@ -6,12 +6,41 @@ import * as player from './player.js';
 
 const $ = id => document.getElementById(id);
 
+// thin line icons (like CapCut), colour follows the theme
+const I = (d) => `<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+export const ICONS = {
+  autocut: I('<rect x="3" y="5" width="15" height="14" rx="0"/><path d="M9 9.5v5l4-2.5z"/><path d="M20 9l-2 4h3l-2 4"/>'),
+  retouch: I('<path d="M6 20v-8a6 6 0 0 1 12 0v8"/><path d="M9 20v-6h6v6"/><path d="M19 3v3M17.5 4.5h3"/>'),
+  aigen: I('<rect x="3" y="5" width="14" height="13"/><path d="M7 10h6M7 13h4"/><path d="M20 3v4M18 5h4"/><circle cx="18" cy="17" r="3"/>'),
+  photo: I('<rect x="3" y="4" width="16" height="14"/><circle cx="8.5" cy="9" r="1.5"/><path d="M3 16l5-5 4 4 2-2 5 5"/><circle cx="19" cy="18" r="2.5"/>'),
+  shoot: I('<circle cx="11" cy="12" r="8"/><circle cx="11" cy="12" r="2.5"/><circle cx="18" cy="18" r="2.5"/>'),
+  enhance: I('<path d="M4 20L15 9"/><path d="M13 7l4 4"/><path d="M18 3v3M16.5 4.5h3M7 4v2M6 5h2M20 13v2M19 14h2"/>'),
+  cover: I('<rect x="5" y="3" width="12" height="18"/><path d="M9 14l5-5 1.5 1.5-5 5H9z"/><path d="M20 8v8"/>'),
+  captions: I('<path d="M4 6v12h3M20 6v12h-3"/><path d="M11 10.5a2 2 0 1 0 0 3M16 10.5a2 2 0 1 0 0 3"/><path d="M19 2v3M17.5 3.5h3"/>'),
+  removebg: I('<circle cx="12" cy="9" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/><path d="M3 3h3v3H3zM18 3h3v3h-3z"/>'),
+  record: I('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>'),
+  filters: I('<circle cx="9" cy="9" r="5"/><circle cx="15" cy="9" r="5"/><circle cx="12" cy="15" r="5"/>'),
+  music: I('<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>'),
+  color: I('<circle cx="12" cy="12" r="8"/><path d="M12 4v16"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none" opacity=".25"/>'),
+  desktop: I('<rect x="3" y="4" width="18" height="12"/><path d="M8 20h8M12 16v4"/><path d="M15 9l3 3M18 9l-3 3"/>'),
+  all: I('<circle cx="8" cy="8" r="2.8"/><circle cx="16" cy="8" r="2.8"/><circle cx="8" cy="16" r="2.8"/><circle cx="16" cy="16" r="2.8"/>'),
+  tabEdit: I('<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M8 15L18 3M16 15L6 3"/>'),
+  tabTpl: I('<rect x="5" y="3" width="10" height="18"/><path d="M18 5v14"/>'),
+  tabAi: I('<ellipse cx="12" cy="12" rx="9" ry="4"/><path d="M12 3c2 3 2 15 0 18M12 3c-2 3-2 15 0 18"/><path d="M12 9v6"/>'),
+  tabLib: I('<path d="M3 6h7l2 2h9v11H3z"/>'),
+  tabMe: I('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>'),
+  newVideo: '<svg viewBox="0 0 24 24" width="34" height="34"><rect x="2" y="2" width="20" height="20" fill="currentColor"/><path d="M12 7v10M7 12h10" style="stroke:var(--bg)" stroke-width="2.4"/></svg>',
+  editPhoto: '<svg viewBox="0 0 24 24" width="34" height="34"><rect x="2" y="2" width="20" height="20" fill="currentColor"/><path d="M5 18l5-6 4 4 2-2 3 4z" style="fill:var(--bg)"/><circle cx="16" cy="8" r="2" style="fill:var(--bg)"/></svg>',
+};
+
+
 // ---------- light / dark (one switch for everything) ----------
 function setTheme(dark) {
   document.body.classList.toggle('dark', dark);
   document.documentElement.className = '';
   try { localStorage.setItem('mrbd-edit-theme', dark ? 'dark' : 'light'); } catch (e) {}
   document.querySelectorAll('[data-logo]').forEach(i => { i.src = dark ? '/edit/img/rose-white.png' : '/edit/img/rose-black.png'; });
+  document.querySelectorAll('[data-applogo]').forEach(i => { i.src = dark ? '/edit/img/icon-512-dark.png' : '/edit/img/icon-512.png'; });
   document.querySelectorAll('.themeBtn').forEach(b => { b.textContent = dark ? '☾' : '☀'; });
   document.querySelector('meta[name=theme-color]').content = dark ? '#000000' : '#ffffff';
   $('darkSw').classList.toggle('on', dark);
@@ -30,7 +59,7 @@ const SLIDES = [
 ];
 let slide = 0;
 function drawBanner() {
-  $('banner').innerHTML = SLIDES.map((s, i) => `<a class="sl${i === slide ? ' on' : ''}" href="${s.href}" style="background:${s.bg}"><div class="k">${s.k}</div><h3>${s.h}</h3><p>${s.p}</p><span class="u">${s.u}</span><img src="/edit/img/rose-white.png" alt=""></a>`).join('');
+  $('banner').innerHTML = SLIDES.map((s, i) => `<a class="sl${i === slide ? ' on' : ''}" href="${s.href}" style="background:${s.bg}"><div class="k">${s.k}</div><h3>${s.h}</h3><p>${s.p}</p><span class="u">${s.u}</span><img src="/edit/img/rose-white.png" alt=""></a>`).join('') + '<div class="dots" id="dots"></div>';
   $('dots').innerHTML = SLIDES.map((s, i) => `<i class="${i === slide ? 'a' : ''}"></i>`).join('');
 }
 drawBanner();
@@ -38,14 +67,18 @@ setInterval(() => { slide = (slide + 1) % SLIDES.length; document.querySelectorA
 
 // ---------- home tools ----------
 const HOME_TOOLS = [
-  ['⚡', 'AutoCut', 'next'], ['☺', 'Retouch', 'next'], ['✚', 'AI generator', 'soon'],
-  ['▣', 'Photo tools', 'free', 'photo'], ['◉', 'Shoot and record', 'free', 'shoot'], ['✦', 'Auto enhance', 'free', 'enhance'],
-  ['✎', 'Cover maker', 'free', 'cover'], ['☰', 'Auto captions', 'next'], ['◎', 'Remove background', 'next'],
-  ['🎙', 'Record', 'free', 'record'], ['❖', 'Filters', 'free', 'filters'], ['♫', 'Music', 'free', 'music'],
-  ['◐', 'Color', 'free', 'adjust'], ['🖥', 'Desktop editor', 'free', 'desktop'], ['⠿', 'All tools', 'free', 'all'],
+  ['autocut', 'AutoCut', 'next'], ['retouch', 'Retouch', 'next'], ['aigen', 'AI generator', 'soon'],
+  ['photo', 'Photo tools', 'free', 'photo'], ['shoot', 'Shoot and record', 'free', 'shoot'], ['enhance', 'Auto enhance', 'free', 'enhance'],
+  ['cover', 'Cover maker', 'free', 'cover'], ['captions', 'Auto captions', 'next'], ['removebg', 'Remove background', 'next'],
+  ['record', 'Record', 'free', 'record'], ['filters', 'Filters', 'free', 'filters'], ['music', 'Music', 'free', 'music'],
+  ['color', 'Color', 'free', 'adjust'], ['desktop', 'Desktop editor', 'free', 'desktop'], ['all', 'All tools', 'free', 'all'],
 ];
 const TAGS = { free: ['free', 'FREE'], next: ['next', 'NEXT'], soon: ['soon', 'SOON'] };
-$('homeTools').innerHTML = HOME_TOOLS.map((t, i) => `<button data-i="${i}">${t[3] === 'all' || t[3] === 'desktop' ? '' : `<span class="tag ${TAGS[t[2]][0]}">${TAGS[t[2]][1]}</span>`}<span class="ic">${t[0]}</span>${t[1]}</button>`).join('');
+$('homeTools').innerHTML = HOME_TOOLS.map((t, i) => `<button data-i="${i}"><span class="ic">${ICONS[t[0]]}</span>${t[1]}</button>`).join('');
+// bottom tabs + big buttons get the same line icons
+const TAB_IC = { edit: 'tabEdit', templates: 'tabTpl', ai: 'tabAi', library: 'tabLib', me: 'tabMe' };
+document.querySelectorAll('#tabs button').forEach(b => { b.querySelector('.ic').innerHTML = ICONS[TAB_IC[b.dataset.tab]]; });
+$('newVideo').querySelector('span').innerHTML = ICONS.newVideo; $('editPhoto').querySelector('span').innerHTML = ICONS.editPhoto;
 $('homeTools').querySelectorAll('button').forEach(b => b.onclick = async () => {
   const t = HOME_TOOLS[+b.dataset.i];
   if (t[2] === 'next') return toast('এই টুলটা পরের আপডেটে চালু হবে');
@@ -118,6 +151,7 @@ async function drawProjects() {
   const list = await listProjects();
   const fmtD = s => { s = Math.round(s || 0); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
   const ago = t => { const d = Math.floor((Date.now() - t) / 86400000); return d <= 0 ? 'Today' : d === 1 ? 'Yesterday' : d + ' days ago'; };
+  $('recentSec').classList.toggle('hide', !list.length); $('recent').classList.toggle('hide', !list.length);
   $('recent').innerHTML = list.length ? list.slice(0, 10).map(p => `<div class="pj" data-id="${p.id}"><div class="th" style="background-image:url('${p.thumb || ''}')"><b>${fmtD(p.dur)}</b></div><small>${esc(p.name)}</small></div>`).join('') : '<div class="empty bn">এখনও কোনো প্রজেক্ট নেই — NEW VIDEO চাপুন</div>';
   const shown = list.filter(p => libFilter === 'all' || (libFilter === 'photo' ? p.photo : !p.photo));
   $('allProjects').innerHTML = `<div class="chips ctl">${[['all', 'All'], ['video', 'Video'], ['photo', 'Photo']].map(([k, n]) => `<button data-lf="${k}" class="${libFilter === k ? 'a' : ''}">${n}</button>`).join('')}</div>

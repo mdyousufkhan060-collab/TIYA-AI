@@ -221,3 +221,26 @@ input[type=range]{width:100%;accent-color:var(--red);padding:0;border:0;backgrou
 .tiles.t4 button .sw{height:64px;font-size:24px}
 .tiles.t4 button{font-size:10.5px;line-height:1.2;padding-bottom:5px}
 @media (min-width:900px){.tiles.t4{grid-template-columns:repeat(3,1fr)}}
+
+/* ---- home, CapCut-like (Dec 23 21:15): full-width banner, light cards, line icons, no borders, no tags ---- */
+.hd img.lg.big{width:44px;height:44px}
+#home .banner{margin-top:0;height:300px}
+#home .banner .sl{padding:22px 18px 70px}
+#home .banner .sl h3{font-size:28px}
+#home .banner .sl .u{bottom:84px}
+#home .banner .sl img{bottom:50px;width:170px}
+#home .banner .dots{position:absolute;right:16px;bottom:76px;margin:0;z-index:2}
+#home .banner .dots i{background:rgba(255,255,255,.45)}#home .banner .dots i.a{background:#fff}
+#home .big2{position:relative;z-index:3;margin-top:-58px}
+#home .big2 button{background:var(--bg);color:var(--fg);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.12);font-size:16px;font-weight:700;height:112px;gap:10px}
+#home .big2 button:first-child{background:var(--bg);color:var(--fg);border-color:var(--line)}
+#home .big2 button span{line-height:0;color:var(--fg)}
+#home .grid9{border:0;gap:6px 0;margin-top:6px}
+#home .grid9 button{border:0;height:104px;font-size:13.5px;font-weight:500;gap:10px;color:var(--fg)}
+#home .grid9 button .ic{line-height:0;color:var(--fg);opacity:.85}
+#home .grid9 button:active{background:var(--bg2)}
+.tabs button .ic{line-height:0}
+.tabs button .ic svg{width:26px;height:26px}
+.tabs button{font-weight:600;letter-spacing:0;font-size:11px}
+.recent .pj .th{width:96px;height:96px}
+@media (min-width:900px){#home .banner{height:360px}#home .big2{max-width:1100px}}
