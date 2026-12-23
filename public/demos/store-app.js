@@ -1877,7 +1877,7 @@ function start(S, P, liveId) {
     chatCall({ action: 'send', text: t }).then(function (r) {
       if (typing) { typing.remove(); typing = null; }
       if (r && r.error) return say(r.error, 'b');
-      if (r && r.reply) { seen[r.reply.id] = 1; lastAt = r.reply.created_at; keepCode(r.reply.body); say(r.reply.body, 'b', r.auto ? S.name : '🌹 MIRA'); }
+      if (r && r.reply) { seen[r.reply.id] = 1; lastAt = r.reply.created_at; keepCode(r.reply.body); say(r.reply.body, 'b', r.auto ? S.name : '🌹 MIRA'); if (window.__miraSell) window.__miraSell.after(r.reply.body, t); }
       else if (r && r.ai === false) say(bn ? 'ধন্যবাদ! আপনার মেসেজ দোকানে পৌঁছেছে, খুব শিগগির উত্তর দেওয়া হবে।' + (S.whatsapp || S.phone ? ' জরুরি হলে WhatsApp: ' + (S.whatsapp || S.phone) : '') : 'Thanks! The shop got your message and will reply soon.' + (S.whatsapp || S.phone ? ' Urgent? WhatsApp ' + (S.whatsapp || S.phone) : ''), 'b', S.name);
     }).catch(function () {
       if (typing) { typing.remove(); typing = null; }
@@ -1889,5 +1889,7 @@ function start(S, P, liveId) {
   ['compositionend', 'input'].forEach(function (ev) { document.getElementById('chatI').addEventListener(ev, function () { var i = this; if (chatLastT && Date.now() - chatLastAt < 5000 && i.value.trim() === chatLastT) i.value = ''; }); }); // Dec 16 2026: keyboard put the sent text back
   // 🔒 Dec 14 2026 (owner): 🎤 voice for customers in the shop chat (chatvoice.js, own file)
   try { var cv = document.createElement('script'); cv.src = '/demos/chatvoice.js?v=1'; cv.defer = true; document.body.appendChild(cv); } catch (e) {}
+  // Dec 23 2026 (owner OK, job 2): MIRA product cards + cart reminder in the chat (mira-sell.js, own file)
+  try { window.__miraHook = { P: P, S: S, st: st, LANG: LANG, add: addCart, tk: tk, cm: cm, say: say, open: openChat, close: function () { chat.classList.remove('on'); } }; var ms = document.createElement('script'); ms.src = '/demos/mira-sell.js?v=1'; ms.defer = true; document.body.appendChild(ms); } catch (e) {}
   counts(); route();
 }
