@@ -2107,6 +2107,8 @@ export class LocalLiveSocket {
       // live voice was on → the live model only TALKED ("বাড়িয়ে দিচ্ছি") and nothing ran). A typed message now goes the
       // same way as the text chat first: a PC job or the ad report runs for real, then ROSE says that real result.
       const typed = String(msg.text);
+      // Dec 23 2026: an app's own note (e.g. the owner's face matched) goes straight to the model, never to PC / ads routing
+      if (/^\[App note/.test(typed)) { try { this.session.sendRealtimeInput({ text: typed }); } catch { /* ignore */ } return; }
       void (async () => {
         let said: string | null = null;
         let kind = 'pc job';
