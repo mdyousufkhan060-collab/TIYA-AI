@@ -17,7 +17,7 @@
   var inStock = function (p) { return !(H.S.live && typeof p.stock === 'number' && p.stock <= 0); };
 
   var css = document.createElement('style');
-  css.textContent = '.msell{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;margin:2px 0 6px;scrollbar-width:none}' +
+  css.textContent = '.msell{flex:0 0 auto;align-self:stretch;max-width:100%;display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;margin:2px 0 6px;scrollbar-width:none}' +
     '.msell::-webkit-scrollbar{display:none}.msc{flex:0 0 150px;border:1px solid #e5e7eb;background:#fff;color:#0f172a;font-size:12px}' +
     '.msc .mi{height:110px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:40px;overflow:hidden}' +
     '.msc .mi img{width:100%;height:100%;object-fit:cover}.msc .mb{padding:6px 7px}.msc .mn{font-weight:700;line-height:1.25;max-height:30px;overflow:hidden}' +
@@ -44,6 +44,7 @@
       if (score) hits.push({ p: p, s: score });
     });
     hits.sort(function (a, b) { return b.s - a.s; });
+    if (hits.length && hits[0].s === 100) hits = hits.filter(function (h) { return h.s === 100; }); // a full name was said → only those
     return hits.slice(0, 3).map(function (h) { return h.p; });
   }
 
