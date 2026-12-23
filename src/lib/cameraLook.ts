@@ -16,7 +16,8 @@ let frameAt = 0;
 let firstTurnDone = false;
 let ownerNote = '';
 /** Dec 23 2026: set once when the owner's face matched (ownerFace.ts); the step voice says it on the next turn */
-export function setOwnerSeenNote(n: string): void { ownerNote = n; }
+let ownerLater = '';
+export function setOwnerSeenNote(n: string, later = ''): void { ownerNote = n; ownerLater = later; }
 
 export function keepFrame(jpegBase64: string): void {
   if (!jpegBase64) return;
@@ -50,7 +51,9 @@ async function describe(img: string, ask: string): Promise<string> {
 export async function cameraNoteFor(input: string): Promise<string> {
   const img = freshCameraFrame();
   if (!img) return '';
-  const own = ownerNote; ownerNote = '';
+  // first turn: the full note (greet him); later turns: only the fact, so ROSE still knows who he is
+  const own = ownerNote;
+  if (ownerNote && ownerLater) ownerNote = ownerLater;
   const wants = ASKS_LOOK.test(input) || !firstTurnDone;
   if (!wants) return own;
   firstTurnDone = true;

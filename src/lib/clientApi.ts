@@ -1077,6 +1077,8 @@ export class LocalLiveSocket {
     }
   }
   private lastFrame = '';
+  private readyAt = 0; // Dec 23 2026: timing check
+  private startAt = Date.now();
   private lastFrameAt = 0;
   private freshFrame(): string {
     return this.lastFrame && Date.now() - this.lastFrameAt < 6000 ? this.lastFrame : '';
@@ -1100,7 +1102,7 @@ export class LocalLiveSocket {
   private emit(payload: Record<string, unknown>) {
     try { if (payload.type === 'error') diag.error(`${payload.label || ''} ${payload.detail || ''}`); else if (payload.type === 'ready') diag.model(String(payload.model || '')); else if (payload.type === 'turn_complete') diag.reply(); } catch { /* ignore */ }
     // 🔒 Dec 12 2026 22:27: which voice it became and why (voiceTrace.ts)
-    try { if (payload.type === 'error') vtrace('error', `${payload.label || ''} ${payload.detail || ''}`); else if (payload.type === 'ready') vtrace('ready', String(payload.model || '')); } catch { /* ignore */ }
+    try { if (payload.type === 'error') vtrace('error', `${payload.label || ''} ${payload.detail || ''}`); else if (payload.type === 'ready') { this.readyAt = Date.now(); vtrace('ready', String(payload.model || ''), Date.now() - this.startAt); } } catch { /* ignore */ }
     if (this.readyState !== 1) return;
     try {
       this.onmessage?.(new MessageEvent('message', { data: JSON.stringify(payload) }));
@@ -1671,6 +1673,7 @@ export class LocalLiveSocket {
     if (content?.inputTranscription?.text) {
       content.inputTranscription.text = fixLetters(content.inputTranscription.text, this.language); // 🔒 Dec 21 2026: Hindi letters → Bangla (txFix.ts)
       this.liveUserText += content.inputTranscription.text;
+      if (!this.turnHeard) vtrace('heard', content.inputTranscription.text.slice(0, 30), Date.now() - this.readyAt); // Dec 23 2026: first words heard, ms after ready
       this.turnHeard += content.inputTranscription.text;
       // 🔒 Dec 12 2026: a spoken MY ROSE BD bill ask → tell the model once which tool (billTool.ts)
       if (!this.billNoted && /বিল|ইনভয়েস|invoice/i.test(this.turnHeard) && /তৈরি|বানা|দেখা|পাঠা|make|send|show/i.test(this.turnHeard) && this.session && !this.closedByClient) {
@@ -2107,6 +2110,8 @@ export class LocalLiveSocket {
       // live voice was on → the live model only TALKED ("বাড়িয়ে দিচ্ছি") and nothing ran). A typed message now goes the
       // same way as the text chat first: a PC job or the ad report runs for real, then ROSE says that real result.
       const typed = String(msg.text);
+      // Dec 23 2026: an app's own note (e.g. the owner's face matched) goes straight to the model, never to PC / ads routing
+      if (/^\[App note/.test(typed)) { try { this.session.sendRealtimeInput({ text: typed }); } catch { /* ignore */ } return; }
       void (async () => {
         let said: string | null = null;
         let kind = 'pc job';

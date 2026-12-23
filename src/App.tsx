@@ -2558,6 +2558,8 @@ export default function App() {
   }, [handleSendChat]);
   // Dec 8 2026 (owner OK): MORNING REPORT — once a day after the shop owner's chosen time (morningReport.ts)
   useEffect(() => startMorningReport(), []);
+  const ownerSeenRef = useRef('');
+  const ownerToldRef = useRef(false);
   // Dec 23 2026 (owner OK): while the camera is on, ROSE checks once whether it is the owner's face (ownerFace.ts) — it only
   // changes how she talks to him, never what the account can do
   useEffect(() => {
@@ -2565,12 +2567,24 @@ export default function App() {
     let off = () => undefined as void;
     void import('./lib/ownerFace').then((m) => {
       off = m.watchOwnerFace(() => {
-        if (['listening', 'thinking', 'speaking'].includes(liveVoiceStateRef.current)) sendActionFeedbackToLive(m.OWNER_SEEN_NOTE);
-        else void import('./lib/cameraLook').then((c) => c.setOwnerSeenNote(m.OWNER_SEEN_NOTE)); // step voice / chat: said on the next turn
+        // Dec 23 2026: his admin style is loaded only now (a static import made a chunk loop → black screen)
+        void import('./utils/roseFiles/adminHeart').then(({ ADMIN_HEART }) => {
+          const note = m.ownerSeenNote(ADMIN_HEART);
+          ownerSeenRef.current = note; // kept until the camera goes off (told again when voice starts later)
+          if (['listening', 'thinking', 'speaking'].includes(liveVoiceStateRef.current)) { sendActionFeedbackToLive(note); ownerToldRef.current = true; }
+          void import('./lib/cameraLook').then((c) => c.setOwnerSeenNote(note, m.ownerStyleShort(ADMIN_HEART))); // step voice: next turn
+        });
       });
     });
-    return () => off();
+    return () => { off(); ownerSeenRef.current = ''; ownerToldRef.current = false; };
   }, [cameraOn, sendActionFeedbackToLive]);
+  // the face matched before the live voice was on → tell ROSE as soon as the live voice is listening
+  useEffect(() => {
+    if (!ownerSeenRef.current || ownerToldRef.current) return;
+    if (!['listening', 'thinking', 'speaking'].includes(liveVoiceState)) return;
+    const t = window.setTimeout(() => { if (ownerSeenRef.current && !ownerToldRef.current) { sendActionFeedbackToLive(ownerSeenRef.current); ownerToldRef.current = true; } }, 1500);
+    return () => window.clearTimeout(t);
+  }, [liveVoiceState, sendActionFeedbackToLive]);
   useEffect(() => { let off = () => undefined as void; void import('./lib/pcScreens').then((m) => { off = m.startTwoScreens(); }); return () => off(); }, []); // Dec 23 2026: two monitors
 
   const handleDeleteSessionMessages = useCallback(
