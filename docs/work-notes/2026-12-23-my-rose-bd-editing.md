@@ -61,3 +61,8 @@
 - `editor.js`: Back also leaves the Text bar. `icons.js`: 4 new icons.
 - Test: Text → Text template → pick → shows on the video; 5 designs together, no page errors.
 - Undo: revert commit 24db313.
+
+## Update 6 — full button check (phone + PC)
+- Automated sweep (/tmp/edtest/sweep.py): every tool on nothing-selected, Text bar, clip, overlay, text, sticker, audio; every button and slider inside each opened panel; header buttons. Phone 123 tools, PC 135: 0 errors, every working tool reacts; NEXT/SOON ones show their message.
+- Fix: on PC the Text button showed nothing (the Text bar only drew on phone). `editor.js` drawTools now shows Back + Text bar on PC too.
+- Export with a text design checked (480p MP4, plate visible).

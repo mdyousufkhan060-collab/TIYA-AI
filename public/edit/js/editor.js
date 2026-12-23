@@ -80,6 +80,7 @@ function drawTools() {
   if (isPC()) {
     for (const t of ADD_TOOLS) nav.appendChild(toolBtn(t));
     if (S.sel) for (const t of list) bar.appendChild(toolBtn(t));
+    else if (getGroup()) { bar.appendChild(toolBtn(['back', '‹', 'Back', 'ok'], () => { setGroup(null); closePanel(); })); for (const t of list) bar.appendChild(toolBtn(t)); }
     else bar.appendChild(Object.assign(document.createElement('div'), { className: 'note', style: 'padding:8px 10px', textContent: 'টাইমলাইনে কিছু চাপুন — এখানে Split, Delete, Speed সহ সব টুল আসবে।' }));
   } else {
     if (S.sel || getGroup()) bar.appendChild(toolBtn(['back', '‹', 'Back', 'ok'], () => { if (getGroup() && !S.sel) setGroup(null); else select(null); closePanel(); }));
