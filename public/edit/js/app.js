@@ -40,7 +40,7 @@ function setTheme(dark) {
   document.body.classList.toggle('dark', dark);
   document.documentElement.className = '';
   try { localStorage.setItem('mrbd-edit-theme', dark ? 'dark' : 'light'); } catch (e) {}
-  document.querySelectorAll('[data-logo]').forEach(i => { i.src = dark ? '/edit/img/rose-white.png' : '/edit/img/rose-black.png'; });
+  document.querySelectorAll('[data-logo]').forEach(i => { i.src = dark ? '/edit/img/logo-c-white.png' : '/edit/img/logo-c-black.png'; });
   document.querySelectorAll('[data-applogo]').forEach(i => { i.src = dark ? '/edit/img/icon-512-dark.png' : '/edit/img/icon-512.png'; });
   document.querySelectorAll('.themeBtn').forEach(b => { b.textContent = dark ? '☾' : '☀'; });
   document.querySelector('meta[name=theme-color]').content = dark ? '#000000' : '#ffffff';

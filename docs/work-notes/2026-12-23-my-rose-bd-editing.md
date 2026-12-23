@@ -73,3 +73,7 @@
 - `tools.js`: one `voiceMode()` for Reduce noise / Isolate voice / Enhance voice (tap = on, same tap = off, other = switch; ON tag on the active one); clip, overlay and audio bars. `app.js`: both added to All tools.
 - Test (synthetic speech + fan/hum/hiss, 48 kHz): old Reduce noise: noise between words −13 dB, voice dropped to 57%; new: −18 dB, voice kept at 93%. Enhance export: voice ~2× louder, noise between words ~17 dB lower relative to voice.
 - Undo: revert this commit (player/audiomix unchanged; `it.voiceMode` is extra).
+
+## Update 8 — new logo (owner chose option C: rose + cut timeline stem)
+- New `img/logo-c-black.png`, `img/logo-c-white.png` (header/drawer, swap with light/dark in app.js); `icon-512.png`, `icon-512-dark.png`, `icon-192.png`, `apple-180.png` redrawn with logo C (app icon, install icon, og image). Banner, end card and small mark keep the MY ROSE BD rose.
+- Phone sweep after Update 7 + 8: 135 tools, 0 errors.
