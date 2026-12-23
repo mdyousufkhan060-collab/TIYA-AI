@@ -3,6 +3,7 @@ import { S, newProject, setProject, listProjects, openProject, deleteProject, sa
 import { initEditor, showProject } from './editor.js';
 import { runTool, addMediaFiles, pickFiles, toast } from './tools.js';
 import * as player from './player.js';
+import { TOOL_ICONS } from './icons.js';
 
 const $ = id => document.getElementById(id);
 
@@ -74,18 +75,21 @@ const HOME_TOOLS = [
   ['color', 'Color', 'free', 'adjust'], ['desktop', 'Desktop editor', 'free', 'desktop'], ['all', 'All tools', 'free', 'all'],
 ];
 const TAGS = { free: ['free', 'FREE'], next: ['next', 'NEXT'], soon: ['soon', 'SOON'] };
-$('homeTools').innerHTML = HOME_TOOLS.map((t, i) => `<button data-i="${i}"><span class="ic">${ICONS[t[0]]}</span>${t[1]}</button>`).join('');
+$('homeTools').innerHTML = HOME_TOOLS.map((t, i) => `<button data-i="${i}"><span class="ic">${ICONS[t[0]]}</span><b class="nm" style="font-weight:inherit">${t[1]}</b></button>`).join('');
 // bottom tabs + big buttons get the same line icons
 const TAB_IC = { edit: 'tabEdit', templates: 'tabTpl', ai: 'tabAi', library: 'tabLib', me: 'tabMe' };
 document.querySelectorAll('#tabs button').forEach(b => { b.querySelector('.ic').innerHTML = ICONS[TAB_IC[b.dataset.tab]]; });
 $('newVideo').querySelector('span').innerHTML = ICONS.newVideo; $('editPhoto').querySelector('span').innerHTML = ICONS.editPhoto;
-$('homeTools').querySelectorAll('button').forEach(b => b.onclick = async () => {
-  const t = HOME_TOOLS[+b.dataset.i];
-  if (t[2] === 'next') return toast('এই টুলটা পরের আপডেটে চালু হবে');
-  if (t[2] === 'soon') return toast('শীঘ্রই আসছে');
-  const k = t[3];
-  if (k === 'all') return showTab('ai');
+$('homeTools').querySelectorAll('button').forEach(b => b.onclick = () => { const t = HOME_TOOLS[+b.dataset.i]; runHomeTool(t[3], t[2]); });
+
+// one place that runs a home / All tools button
+async function runHomeTool(k, state) {
+  if (state === 'next') return toast('এই টুলটা পরের আপডেটে চালু হবে');
+  if (state === 'soon') return toast('শীঘ্রই আসছে');
+  if (k === 'all') return openAllTools();
+  closeAllTools(true);
   if (k === 'desktop') return toast('কম্পিউটারে myrosebd.com/edit খুলুন — বড় এডিটর আসবে, একই প্রজেক্ট সিস্টেম', 3500);
+  if (k === 'templates' || k === 'library') return showTab(k);
   if (k === 'cover') return startPhoto({ ratio: '16:9', name: 'Cover' });
   if (k === 'photo') return startPhoto();
   if (k === 'record') { await startNew({ name: 'Voice' }); runTool('audio', 'ok'); return; }
@@ -96,12 +100,38 @@ $('homeTools').querySelectorAll('button').forEach(b => b.onclick = async () => {
   await startNew({}, files);
   const first = S.P.clips[0];
   if (!first) return;
+  if (k === 'new' || k === 'shoot') return;
   select('clip', first.id);
-  if (k === 'enhance') { change(() => Object.assign(first.adj, { br: 0.06, ct: 0.14, sat: 0.2, warm: 0.05 })); toast('ছবি উজ্জ্বল ও পরিষ্কার করা হয়েছে'); runTool('adjust', 'ok'); }
-  if (k === 'filters') runTool('filters', 'ok');
-  if (k === 'adjust') runTool('adjust', 'ok');
-  if (k === 'music') { select(null); runTool('audio', 'ok'); }
-});
+  if (k === 'enhance') { change(() => Object.assign(first.adj, { br: 0.06, ct: 0.14, sat: 0.2, warm: 0.05 })); toast('ছবি উজ্জ্বল ও পরিষ্কার করা হয়েছে'); runTool('adjust', 'ok'); return; }
+  if (['music', 'text', 'stickers'].includes(k)) { select(null); return runTool(k === 'music' ? 'audio' : k, 'ok'); }
+  const map = { filters: 'filters', adjust: 'adjust', effects: 'effects', noise: 'noise', speed: 'speed', reverse: 'reverse', extract: 'extract', anim: 'anim', crop: 'crop', mask: 'mask', transform: 'transform' };
+  if (map[k]) runTool(map[k], 'ok');
+}
+
+// ---------- All tools page (like CapCut: sections, round buttons, round ✕) ----------
+const ALL = [
+  ['AI tools', [['enhance', 'Auto enhance', 'ok', 'enhance'], ['noise', 'Reduce noise', 'ok', 'tabAi'], ['effects', 'AI effects', 'ok', 'aigen'], ['autocut', 'AutoCut', 'next', 'autocut'], ['aivideo', 'AI video', 'soon', 'shoot'], ['aiimage', 'AI image', 'soon', 'photo']]],
+  ['Video editing', [['new', 'New video', 'ok', 'tabEdit'], ['text', 'Text', 'ok', 'cover'], ['stickers', 'Stickers', 'ok', 'retouch'], ['music', 'Music', 'ok', 'music'], ['filters', 'Filters', 'ok', 'filters'], ['adjust', 'Color', 'ok', 'color'], ['speed', 'Speed', 'ok', 'autocut'], ['anim', 'Animations', 'ok', 'tabTpl'], ['extract', 'Extract audio', 'ok', 'record'], ['reverse', 'Reverse', 'ok', 'shoot'], ['captions', 'Auto captions', 'next', 'captions'], ['retouch', 'Retouch', 'next', 'retouch']]],
+  ['Photo editing', [['photo', 'Edit photo', 'ok', 'photo'], ['cover', 'Cover maker', 'ok', 'cover'], ['crop', 'Crop', 'ok', 'desktop'], ['mask', 'Mask', 'ok', 'all'], ['removebg', 'Remove background', 'next', 'removebg'], ['t2i', 'Text to image', 'soon', 'aigen']]],
+  ['Shoot and record', [['shoot', 'Camera', 'ok', 'shoot'], ['record', 'Record voice', 'ok', 'record'], ['prompter', 'Teleprompter', 'next', 'captions']]],
+  ['Quick actions', [['templates', 'Templates', 'ok', 'tabTpl'], ['library', 'My projects', 'ok', 'tabLib'], ['desktop', 'Desktop editor', 'ok', 'desktop']]],
+];
+const AT_IC = { noise: 'noise', effects: 'effects', aivideo: 'aivideo', new: 'media', text: 'text', stickers: 'stickers', speed: 'speed', anim: 'anim', extract: 'extract', reverse: 'reverse', crop: 'crop', mask: 'mask', shoot: 'camtrack', prompter: 'captions', t2i: 'genmedia', aiimage: 'genmedia' };
+const ALL_COUNT = ALL.reduce((n, s) => n + s[1].length, 0);
+{ const i = HOME_TOOLS.findIndex(t => t[0] === 'all'); const el = document.querySelector(`#homeTools button[data-i="${i}"] .nm`); if (el) el.textContent = `All tools (${ALL_COUNT})`; }
+function openAllTools() {
+  const el = $('alltools');
+  el.innerHTML = `<div class="at-in"><h2>All tools</h2>${ALL.map(([sec, items]) => `<h3>${sec}</h3><div class="at-grid">${items.map(([k, n, st, ic]) => `<button data-k="${k}" data-st="${st}" class="${st !== 'ok' ? 'dim' : ''}"><span class="c">${(AT_IC[k] && TOOL_ICONS[AT_IC[k]]) || ICONS[ic]}</span>${n}</button>`).join('')}</div>`).join('')}<div style="height:120px"></div></div><button class="at-x" aria-label="Close">✕</button>`;
+  el.classList.add('on');
+  el.querySelector('.at-x').onclick = () => closeAllTools();
+  el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => runHomeTool(b.dataset.k, b.dataset.st === 'ok' ? 'free' : b.dataset.st));
+  history.pushState({ s: 'home', tab, all: true }, '', '/edit/#tools');
+}
+function closeAllTools(silent) {
+  const el = $('alltools'); if (!el.classList.contains('on')) return;
+  el.classList.remove('on');
+  if (!silent && history.state && history.state.all) history.back();
+}
 
 // ---------- templates ----------
 const TPLS = [
@@ -208,6 +238,7 @@ function leaveEditor() {
 }
 window.addEventListener('popstate', e => {
   const st = e.state || {};
+  if ($('alltools').classList.contains('on')) { $('alltools').classList.remove('on'); return; }
   if ($('modal').classList.contains('on')) { $('modal').classList.remove('on'); history.pushState({ s: 'editor' }, '', '/edit/#editor'); return; }
   if (!$('editor').classList.contains('hide') && st.s !== 'editor') { leaveEditor(); showTab(st.tab || tab, false); return; }
   if (st.s === 'home') showTab(st.tab || 'edit', false);
