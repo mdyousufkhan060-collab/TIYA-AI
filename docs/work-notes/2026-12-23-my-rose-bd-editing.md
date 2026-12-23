@@ -35,3 +35,13 @@
 
 ## Undo
 - Delete `public/edit/` and the two `/edit` rewrites in `vercel.json`.
+
+## Update 2 (Dec 23, 20:50) — CapCut phone layout + panels (from owner's screen recording)
+- Main bar / clip bar in CapCut order; Mute clip + Cover; "+ Add audio / + Add text" rows; resolution chip; full screen; Library list.
+- `js/strip.js`: real picture strip in the timeline (no black thumbnails on phones).
+- Panels like CapCut: category tabs + "Apply to all" + 4-column tiles with None first.
+  - Filters | Adjust in one panel; 30 filters in Featured, Life, Portrait, Landscape, Retro, Mono, Movies, Night, Food.
+  - Effects: 23 in Basic, Light, Party (snow, hearts, confetti, stars), Glitch (glitch, RGB split, VHS), Retro, Blur.
+  - Transitions: 20 in Basic, Slide, Zoom, Mask (wipe, circle, diamond, heart, blinds), Glitch.
+  - Animations: In | Out | Combo (loop: rock, bounce, breathe, swing, float, wobble).
+  - Text: one panel with tabs Edit, Style, Fonts, Size, Animations. Stickers: 9 categories.

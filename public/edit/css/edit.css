@@ -208,3 +208,16 @@ input[type=range]{width:100%;accent-color:var(--red);padding:0;border:0;backgrou
 .blk .fs{position:absolute;inset:0;display:flex;overflow:hidden;pointer-events:none}
 .blk .fs i{flex:0 0 auto;height:100%;background:#222 center/cover no-repeat;border-right:1px solid rgba(0,0,0,.35)}
 .blk.v .lb{position:absolute;left:4px;top:3px;z-index:1}
+.ctabs{display:flex;gap:16px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);margin-bottom:10px;padding-bottom:2px}
+.ctabs::-webkit-scrollbar{display:none}
+.ctabs button{flex:0 0 auto;font-size:13px;font-weight:600;color:var(--mut);padding:6px 0;border-bottom:2px solid transparent}
+.ctabs button.a{color:var(--fg);border-bottom-color:var(--red)}
+.ptabs{display:flex;gap:18px;margin-bottom:10px}
+.ptabs button{font-size:14px;font-weight:700;color:var(--mut);padding:4px 0;border-bottom:2px solid transparent}
+.ptabs button.a{color:var(--fg);border-bottom-color:var(--fg)}
+.ckrow{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;margin-bottom:10px}
+.ckrow input{accent-color:var(--red);width:16px;height:16px}
+.tiles.t4{grid-template-columns:repeat(4,1fr)}
+.tiles.t4 button .sw{height:64px;font-size:24px}
+.tiles.t4 button{font-size:10.5px;line-height:1.2;padding-bottom:5px}
+@media (min-width:900px){.tiles.t4{grid-template-columns:repeat(3,1fr)}}

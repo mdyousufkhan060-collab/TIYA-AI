@@ -67,7 +67,7 @@ function autoPanel() {
 function toolBtn(t, onClick) {
   const [id, ic, label, state] = t;
   const b = document.createElement('button');
-  b.className = 'tb' + (state !== 'ok' ? ' off' : '');
+  b.className = 'tb' + (state !== 'ok' ? ' off' : '') + (id === 'back' ? ' back' : '');
   b.innerHTML = `<span class="ic">${ic}</span>${label}${state === 'next' ? '<span class="tg">NEXT</span>' : state === 'soon' ? '<span class="tg">SOON</span>' : ''}`;
   b.onclick = onClick || (() => runTool(id, state));
   return b;

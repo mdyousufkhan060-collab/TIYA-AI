@@ -3,26 +3,57 @@ import { layout, clipDur } from './store.js';
 
 export const FILTERS = {
   none: { n: 'None', f: '' },
-  vivid: { n: 'Vivid', f: 'saturate(1.45) contrast(1.1)' },
-  warm: { n: 'Warm', f: 'sepia(.25) saturate(1.2) hue-rotate(-8deg)' },
-  cool: { n: 'Cool', f: 'saturate(1.1) hue-rotate(12deg) brightness(1.03)' },
-  sunny: { n: 'Sunny', f: 'brightness(1.12) saturate(1.3) sepia(.12)' },
-  rose: { n: 'Rose', f: 'saturate(1.2) hue-rotate(-12deg) brightness(1.04)' },
-  film: { n: 'Film', f: 'contrast(1.1) sepia(.18) saturate(1.15)' },
-  vintage: { n: 'Vintage', f: 'sepia(.55) contrast(.95) brightness(1.05)' },
-  fade: { n: 'Fade', f: 'contrast(.82) brightness(1.1) saturate(.8)' },
-  drama: { n: 'Drama', f: 'contrast(1.35) saturate(.85) brightness(.95)' },
-  night: { n: 'Night', f: 'brightness(.85) contrast(1.2) hue-rotate(20deg) saturate(.9)' },
-  bw: { n: 'B&W', f: 'grayscale(1) contrast(1.1)' },
-  noir: { n: 'Noir', f: 'grayscale(1) contrast(1.45) brightness(.9)' },
+  vivid: { n: 'Vivid', f: 'saturate(1.45) contrast(1.1)', c: 'Featured' },
+  fresh: { n: 'Fresh', f: 'brightness(1.08) saturate(1.2) contrast(1.05)', c: 'Featured' },
+  clear: { n: 'Clear', f: 'contrast(1.15) saturate(1.1) brightness(1.04)', c: 'Featured' },
+  soft: { n: 'Soft', f: 'contrast(.9) brightness(1.08) saturate(.95)', c: 'Life' },
+  warm: { n: 'Warm', f: 'sepia(.25) saturate(1.2) hue-rotate(-8deg)', c: 'Life' },
+  cool: { n: 'Cool', f: 'saturate(1.1) hue-rotate(12deg) brightness(1.03)', c: 'Life' },
+  sunny: { n: 'Sunny', f: 'brightness(1.12) saturate(1.3) sepia(.12)', c: 'Life' },
+  natural: { n: 'Natural', f: 'brightness(1.05) saturate(1.08)', c: 'Portrait' },
+  rose: { n: 'Rose', f: 'saturate(1.2) hue-rotate(-12deg) brightness(1.04)', c: 'Portrait' },
+  ivory: { n: 'Ivory', f: 'brightness(1.12) contrast(.92) saturate(.85) sepia(.08)', c: 'Portrait' },
+  glow: { n: 'Glow', f: 'brightness(1.15) contrast(.95) saturate(1.15)', c: 'Portrait' },
+  green: { n: 'Green', f: 'saturate(1.35) hue-rotate(-6deg) contrast(1.05)', c: 'Landscape' },
+  sky: { n: 'Sky', f: 'saturate(1.25) hue-rotate(8deg) contrast(1.08)', c: 'Landscape' },
+  sunset: { n: 'Sunset', f: 'sepia(.35) saturate(1.5) hue-rotate(-15deg) contrast(1.05)', c: 'Landscape' },
+  film: { n: 'Film', f: 'contrast(1.1) sepia(.18) saturate(1.15)', c: 'Retro' },
+  vintage: { n: 'Vintage', f: 'sepia(.55) contrast(.95) brightness(1.05)', c: 'Retro' },
+  s70: { n: '70s', f: 'sepia(.4) saturate(1.4) hue-rotate(-10deg) contrast(.9)', c: 'Retro' },
+  polaroid: { n: 'Polaroid', f: 'contrast(.85) brightness(1.1) sepia(.2) saturate(1.1)', c: 'Retro' },
+  fade: { n: 'Fade', f: 'contrast(.82) brightness(1.1) saturate(.8)', c: 'Retro' },
+  bw: { n: 'B&W', f: 'grayscale(1) contrast(1.1)', c: 'Mono' },
+  noir: { n: 'Noir', f: 'grayscale(1) contrast(1.45) brightness(.9)', c: 'Mono' },
+  silver: { n: 'Silver', f: 'grayscale(1) brightness(1.15) contrast(.9)', c: 'Mono' },
+  drama: { n: 'Drama', f: 'contrast(1.35) saturate(.85) brightness(.95)', c: 'Movies' },
+  teal: { n: 'Teal & Orange', f: 'contrast(1.15) saturate(1.25) hue-rotate(-5deg) sepia(.15)', c: 'Movies' },
+  cinema: { n: 'Cinema', f: 'contrast(1.2) saturate(.9) brightness(.95) sepia(.1)', c: 'Movies' },
+  matrix: { n: 'Matrix', f: 'hue-rotate(60deg) saturate(.8) contrast(1.15)', c: 'Movies' },
+  night: { n: 'Night', f: 'brightness(.85) contrast(1.2) hue-rotate(20deg) saturate(.9)', c: 'Night' },
+  neon: { n: 'Neon', f: 'saturate(1.8) contrast(1.2) hue-rotate(-20deg)', c: 'Night' },
+  tasty: { n: 'Tasty', f: 'saturate(1.5) brightness(1.06) sepia(.1) contrast(1.08)', c: 'Food' },
+  cream: { n: 'Creamy', f: 'brightness(1.1) saturate(.9) sepia(.15) contrast(.92)', c: 'Food' },
 };
-export const EFFECTS = {
-  none: 'None', slowzoom: 'Slow zoom', zoomout: 'Zoom out', pulse: 'Pulse', shake: 'Shake', flash: 'Flash',
-  vignette: 'Vignette', dream: 'Dream', oldfilm: 'Old film', roseglow: 'Rose glow', bwflash: 'B&W flash', mirror: 'Mirror',
+export const EFFECT_CATS = {
+  Basic: { slowzoom: 'Slow zoom', zoomout: 'Zoom out', pulse: 'Pulse', beatzoom: 'Beat zoom', shake: 'Shake', mirror: 'Mirror' },
+  Light: { flash: 'Flash', roseglow: 'Rose glow', neonfx: 'Neon', sparkle: 'Sparkle', vignette: 'Vignette' },
+  Party: { snow: 'Snow', hearts: 'Hearts', confetti: 'Confetti', stars: 'Stars' },
+  Glitch: { glitch: 'Glitch', rgb: 'RGB split', vhs: 'VHS' },
+  Retro: { oldfilm: 'Old film', bwflash: 'B&W flash', letterbox: 'Cinema bars' },
+  Blur: { dream: 'Dream', blurin: 'Blur in' },
 };
+export const EFFECTS = Object.assign({ none: 'None' }, ...Object.values(EFFECT_CATS));
 export const ANIMS = { none: 'None', fade: 'Fade', zoomin: 'Zoom in', zoomout: 'Zoom out', slideL: 'Slide left', slideR: 'Slide right', slideU: 'Slide up', slideD: 'Slide down', spin: 'Spin', pop: 'Pop' };
 export const TEXT_ANIMS = { ...ANIMS, type: 'Typewriter' };
-export const TRANSITIONS = { none: 'None', fade: 'Fade', black: 'Black', white: 'White flash', slideL: 'Slide', slideU: 'Slide up', zoom: 'Zoom', wipe: 'Wipe', circle: 'Circle', spin: 'Spin' };
+export const TRANS_CATS = {
+  Basic: { fade: 'Fade', black: 'Black fade', white: 'White flash', blur: 'Blur' },
+  Slide: { slideL: 'Slide left', slideR: 'Slide right', slideU: 'Slide up', slideD: 'Slide down' },
+  Zoom: { zoom: 'Zoom in', zoomout: 'Zoom out', spin: 'Spin' },
+  Mask: { wipe: 'Wipe right', wipeL: 'Wipe left', wipeU: 'Wipe up', circle: 'Circle', diamond: 'Diamond', heart: 'Heart', blinds: 'Blinds' },
+  Glitch: { glitch: 'Glitch', flashzoom: 'Flash zoom' },
+};
+export const TRANSITIONS = Object.assign({ none: 'None' }, ...Object.values(TRANS_CATS));
+export const COMBOS = { none: 'None', rock: 'Rock', bounce: 'Bounce', breathe: 'Breathe', swing: 'Swing', float: 'Float', wobble: 'Wobble' };
 export const MASKS = { none: 'None', circle: 'Circle', square: 'Square', bandH: 'Band', bandV: 'Column', heart: 'Heart' };
 
 const ease = p => p < 0 ? 0 : p > 1 ? 1 : 1 - Math.pow(1 - p, 3);
@@ -47,6 +78,15 @@ export function animState(anim, lt, dur) {
   const d = Math.min(anim.dur || 0.5, dur / 2);
   if (anim.in && anim.in !== 'none' && lt < d) applyAnim(anim.in, ease(lt / d), s);
   if (anim.out && anim.out !== 'none' && lt > dur - d) applyAnim(anim.out, ease((dur - lt) / d), s);
+  const w = lt * Math.PI * 2;
+  switch (anim.combo) {
+    case 'rock': s.rot += Math.sin(w * 0.8) * 6; break;
+    case 'bounce': s.dy -= Math.abs(Math.sin(w * 0.9)) * 0.03; break;
+    case 'breathe': s.scale *= 1 + Math.sin(w * 0.6) * 0.05; break;
+    case 'swing': s.rot += Math.sin(w * 0.5) * 12; break;
+    case 'float': s.dy += Math.sin(w * 0.4) * 0.015; s.dx += Math.cos(w * 0.3) * 0.008; break;
+    case 'wobble': s.scale *= 1 + Math.sin(w * 1.6) * 0.025; s.rot += Math.sin(w * 1.2) * 3; break;
+  }
   return s;
 }
 
@@ -99,13 +139,17 @@ export function drawMedia(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes
   if (e === 'slowzoom') scale *= 1 + 0.15 * prog;
   if (e === 'zoomout') scale *= 1.15 - 0.15 * prog;
   if (e === 'pulse') scale *= 1 + 0.035 * Math.abs(Math.sin(lt * Math.PI * 2));
-  if (e === 'shake') { dx += Math.sin(lt * 41) * 0.012 * W; dy += Math.cos(lt * 33) * 0.01 * H; }
+  if (e === 'shake' || e === 'rgb') { dx += Math.sin(lt * 41) * 0.012 * W; dy += Math.cos(lt * 33) * 0.01 * H; }
+  if (e === 'beatzoom') scale *= 1 + 0.08 * Math.max(0, 1 - (lt % 0.5) * 6);
   const pxScale = H / 1920;
   let filt = filterString(it, pxScale);
   const pre = (FILTERS[it.filter] || FILTERS.none).f;
   if (e === 'dream') filt += ' blur(' + (2 * pxScale).toFixed(1) + 'px) brightness(1.1) saturate(1.2)';
   if (e === 'oldfilm') filt += ' sepia(.6) contrast(1.1)';
   if (e === 'bwflash' && Math.floor(lt * 2) % 2 === 1) filt += ' grayscale(1)';
+  if (e === 'neonfx') filt += ' saturate(1.7) contrast(1.15) brightness(1.08)';
+  if (e === 'vhs') filt += ' saturate(1.3) contrast(1.1) sepia(.15)';
+  if (e === 'blurin') { const bb = Math.max(0, 1 - lt / 1.2); if (bb > 0) filt += ' blur(' + (bb * 24 * pxScale).toFixed(1) + 'px)'; }
 
   ctx.save();
   ctx.globalAlpha = Math.max(0, Math.min(1, (it.opacity ?? 1) * a.alpha * (mod.alpha ?? 1)));
@@ -121,8 +165,24 @@ export function drawMedia(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes
     ctx.save(); ctx.scale(-1, 1); ctx.beginPath(); ctx.rect(-bw / 2, -bh / 2, bw / 2, bh); ctx.clip(); draw((filt + ' ' + pre).trim()); ctx.restore();
   } else if (pre && (it.filterAmt ?? 1) < 1) {
     draw(filt); const ga = ctx.globalAlpha; ctx.globalAlpha = ga * (it.filterAmt ?? 1); draw((filt + ' ' + pre).trim()); ctx.globalAlpha = ga;
+  } else if (e === 'glitch' && (Math.floor(lt * 8) % 3 === 0)) {
+    // glitch: picture cut into strips that jump sideways
+    const n = 7, f = (filt + ' ' + pre).trim();
+    for (let i = 0; i < n; i++) {
+      const r = Math.sin((Math.floor(lt * 12) + 1) * 12.9898 + i * 78.233) * 43758.5453, off = ((r % 1) - 0.5) * bw * 0.08;
+      ctx.save(); ctx.beginPath(); ctx.rect(-bw / 2, -bh / 2 + bh * i / n, bw, bh / n + 1); ctx.clip(); ctx.translate(off, 0); draw(f); ctx.restore();
+    }
+  } else if (e === 'rgb') {
+    const f = (filt + ' ' + pre).trim(), o = bw * 0.012; draw(f);
+    const ga = ctx.globalAlpha; ctx.globalAlpha = ga * 0.35; ctx.globalCompositeOperation = 'screen';
+    ctx.save(); ctx.translate(-o, 0); draw((f + ' sepia(1) saturate(6) hue-rotate(-50deg)').trim()); ctx.restore();
+    ctx.save(); ctx.translate(o, 0); draw((f + ' sepia(1) saturate(6) hue-rotate(150deg)').trim()); ctx.restore();
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = ga;
   } else draw((filt + ' ' + pre).trim());
   ctx.filter = 'none';
+  if (e === 'vhs') { ctx.fillStyle = 'rgba(0,0,0,.18)'; const st = Math.max(2, bh / 160); for (let y = -bh / 2; y < bh / 2; y += st * 2) ctx.fillRect(-bw / 2, y, bw, st); }
+  if (e === 'letterbox') { ctx.fillStyle = '#000'; ctx.fillRect(-bw / 2, -bh / 2, bw, bh * 0.11); ctx.fillRect(-bw / 2, bh / 2 - bh * 0.11, bw, bh * 0.11); }
+  if (e === 'snow' || e === 'hearts' || e === 'confetti' || e === 'stars' || e === 'sparkle') particles(ctx, e, lt, bw, bh);
   const vig = Math.max((it.adj && it.adj.vig) || 0, e === 'vignette' ? 0.75 : 0);
   if (vig > 0) {
     const g = ctx.createRadialGradient(0, 0, Math.min(bw, bh) * 0.25, 0, 0, Math.hypot(bw, bh) / 2);
@@ -138,6 +198,25 @@ export function drawMedia(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes
   }
   ctx.restore();
   if (boxes && isOverlay) boxes[it.id] = { cx, cy, w: bw * scale, h: bh * scale };
+}
+
+// falling / twinkling particles, the same at the same time (so preview = export)
+function particles(ctx, e, lt, bw, bh) {
+  const N = e === 'sparkle' ? 26 : 46, cols = ['#e11d48', '#facc15', '#22c55e', '#3b82f6', '#a855f7', '#fff'];
+  ctx.save();
+  for (let i = 0; i < N; i++) {
+    const r1 = ((Math.sin(i * 91.7) * 43758.5) % 1 + 1) % 1, r2 = ((Math.sin(i * 47.3) * 12543.1) % 1 + 1) % 1, r3 = ((Math.sin(i * 13.1) * 9631.7) % 1 + 1) % 1;
+    const sz = Math.min(bw, bh) * (0.008 + r3 * 0.018);
+    let x = -bw / 2 + r1 * bw, y;
+    if (e === 'sparkle' || e === 'stars') { y = -bh / 2 + r2 * bh; const tw = (Math.sin(lt * (3 + r3 * 4) + i) + 1) / 2; ctx.globalAlpha = tw; }
+    else { const sp = (0.12 + r3 * 0.2) * bh; y = -bh / 2 + ((r2 * bh + lt * sp) % (bh + sz * 4)) - sz * 2; x += Math.sin(lt * 1.5 + i) * sz * 2; ctx.globalAlpha = 0.9; }
+    ctx.fillStyle = e === 'confetti' ? cols[i % cols.length] : e === 'hearts' ? '#ff4d7d' : '#fff';
+    if (e === 'hearts') { ctx.font = `${(sz * 3).toFixed(0)}px sans-serif`; ctx.fillText('❤', x, y); }
+    else if (e === 'confetti') { ctx.save(); ctx.translate(x, y); ctx.rotate(lt * 3 + i); ctx.fillRect(-sz, -sz / 2, sz * 2, sz); ctx.restore(); }
+    else if (e === 'stars' || e === 'sparkle') { ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4); ctx.fillRect(-sz / 3, -sz * 1.4, sz / 1.5, sz * 2.8); ctx.fillRect(-sz * 1.4, -sz / 3, sz * 2.8, sz / 1.5); ctx.restore(); }
+    else { ctx.beginPath(); ctx.arc(x, y, sz, 0, Math.PI * 2); ctx.fill(); }
+  }
+  ctx.restore();
 }
 
 // ---------- text & stickers ----------
@@ -228,9 +307,20 @@ export function drawFrame(ctx, P, t, W, H, getEl, opts = {}) {
         ctx.fillRect(0, 0, W, H); ctx.restore(); break;
       }
       case 'slideL': one(A, { dx: -p * W }); one(B, { dx: (1 - p) * W }); break;
+      case 'slideR': one(A, { dx: p * W }); one(B, { dx: -(1 - p) * W }); break;
       case 'slideU': one(A, { dy: -p * H }); one(B, { dy: (1 - p) * H }); break;
+      case 'slideD': one(A, { dy: p * H }); one(B, { dy: -(1 - p) * H }); break;
       case 'zoom': one(A, { scale: 1 + p * 0.5, alpha: 1 - p }); one(B, { scale: 1.5 - p * 0.5, alpha: p }); break;
+      case 'zoomout': one(A, { scale: 1 - p * 0.4, alpha: 1 - p }); one(B, { scale: 0.6 + p * 0.4, alpha: p }); break;
+      case 'blur': ctx.save(); ctx.filter = `blur(${(Math.sin(p * Math.PI) * 30 * H / 1920).toFixed(1)}px)`; one(A, { alpha: 1 - p }); one(B, { alpha: p }); ctx.restore(); break;
       case 'wipe': one(A, {}); one(B, { clip: c => { c.beginPath(); c.rect(0, 0, W * p, H); c.clip(); } }); break;
+      case 'wipeL': one(A, {}); one(B, { clip: c => { c.beginPath(); c.rect(W * (1 - p), 0, W * p, H); c.clip(); } }); break;
+      case 'wipeU': one(A, {}); one(B, { clip: c => { c.beginPath(); c.rect(0, H * (1 - p), W, H * p); c.clip(); } }); break;
+      case 'diamond': one(A, {}); one(B, { clip: c => { const r = (W + H) * p; c.beginPath(); c.moveTo(W / 2, H / 2 - r); c.lineTo(W / 2 + r, H / 2); c.lineTo(W / 2, H / 2 + r); c.lineTo(W / 2 - r, H / 2); c.closePath(); c.clip(); } }); break;
+      case 'heart': one(A, {}); one(B, { clip: c => { const s0 = Math.max(W, H) * 1.3 * p; c.beginPath(); c.moveTo(W / 2, H / 2 + s0 * 0.75); c.bezierCurveTo(W / 2 - s0 * 1.2, H / 2 - s0 * 0.05, W / 2 - s0 * 0.55, H / 2 - s0 * 0.95, W / 2, H / 2 - s0 * 0.4); c.bezierCurveTo(W / 2 + s0 * 0.55, H / 2 - s0 * 0.95, W / 2 + s0 * 1.2, H / 2 - s0 * 0.05, W / 2, H / 2 + s0 * 0.75); c.clip(); } }); break;
+      case 'blinds': one(A, {}); one(B, { clip: c => { c.beginPath(); const n = 8, h = H / n; for (let i = 0; i < n; i++) c.rect(0, i * h, W, h * p); c.clip(); } }); break;
+      case 'glitch': { const j = Math.sin(p * 40) * W * 0.03 * Math.sin(p * Math.PI); if (p < 0.5) one(A, { dx: j }); else one(B, { dx: -j }); break; }
+      case 'flashzoom': { if (p < 0.5) one(A, { scale: 1 + p }); else one(B, { scale: 1.5 - (p - 0.5) }); ctx.save(); ctx.globalAlpha = Math.max(0, 1 - Math.abs(p - 0.5) * 4); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.restore(); break; }
       case 'circle': one(A, {}); one(B, { clip: c => { c.beginPath(); c.arc(W / 2, H / 2, Math.hypot(W, H) / 2 * p, 0, Math.PI * 2); c.clip(); } }); break;
       case 'spin': one(A, { alpha: 1 - p }); one(B, { rot: (1 - p) * -90, scale: Math.max(0.05, p), alpha: p }); break;
       default: one(A, {}); one(B, { alpha: p });
