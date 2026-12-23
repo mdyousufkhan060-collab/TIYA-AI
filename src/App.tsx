@@ -3924,7 +3924,9 @@ export default function App() {
                 facing={cameraFacing}
                 onFlip={flipCamera}
                 onFrame={
-                  !premiumVoiceMode && ['listening', 'thinking', 'speaking'].includes(liveVoiceState)
+                  // Dec 23 2026 (owner's test: camera on, ROSE said "camera is off"): Live voice with own key / Premium fast
+                  // voice also uses the Live session, so its frames must go too (was only the old free path)
+                  (fastVoice || !premiumVoiceMode) && ['listening', 'thinking', 'speaking'].includes(liveVoiceState)
                     ? sendVideoFrame
                     : undefined
                 }
