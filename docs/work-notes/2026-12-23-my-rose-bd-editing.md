@@ -50,3 +50,14 @@
 - Home: CapCut-like full banner; New video / Edit photo float over it as round frosted cards (owner asked round shape here); line icons, no tags.
 - Editor bottom bar: `js/icons.js` thin line icons for every tool, grey back block on the left, bigger labels.
 - Reduce noise WORKS (one tap ON/OFF, green ON tag): `js/denoise.js` spectral subtraction on the device → cleaned WAV kept with the project (`it.cleanMedia`); preview plays the cleaned sound (`player.js`), export uses it (`audiomix.js`).
+
+## Update 4 — All tools page
+- `public/edit/js/app.js` (ALL sections, openAllTools/closeAllTools), `index.html` (#alltools), `css/edit.css`. Home → "All tools (30)". Working items run; NEXT/SOON show a message. ✕ and phone back close it.
+
+## Update 5 — Text bar + ready text designs (name plates)
+- New file `public/edit/js/textplates.js`: TEXT_TEMPLATES (6 groups, 23 designs: Name plate, Offer, Social, News, Islamic, Title) + `drawPlate` / `drawSub`.
+- `render.js` drawText: draws the plate + second line (`sub`), glow, letter spacing (export uses the same code).
+- `tools.js`: Text button opens its own bar (Add text, Text template, Auto captions NEXT, Stickers, Draw NEXT, AI text FX SOON); text panel gets Templates and Effects tabs; new text/sticker moves the playhead so it shows at once.
+- `editor.js`: Back also leaves the Text bar. `icons.js`: 4 new icons.
+- Test: Text → Text template → pick → shows on the video; 5 designs together, no page errors.
+- Undo: revert commit 24db313.
