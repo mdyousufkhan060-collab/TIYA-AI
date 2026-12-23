@@ -4,6 +4,7 @@ import * as player from './player.js';
 import { initTimeline, renderTimeline, syncScroll, zoom, fmt } from './timeline.js';
 import { toolsFor, runTool, openPanel, closePanel, emptyPanel, currentPanel, transitionPanel, addMediaFiles, pickFiles, toast, ADD_TOOLS } from './tools.js';
 import { exportVideo, exportPhoto, canExport } from './export.js';
+import { makeAllStrips } from './strip.js';
 
 const $ = id => document.getElementById(id);
 const isPC = () => window.matchMedia('(min-width:900px)').matches;
@@ -36,6 +37,7 @@ export function initEditor(onBack) {
     if (what === 'time') { $('tcur').textContent = fmt(S.t); syncScroll(); return; }
     if (what === 'play') { $('playBtn').textContent = player.isPlaying() ? '❚❚' : '▶'; return; }
     if (what === 'live') { $('tdur').textContent = fmt(totalDur(S.P)); return; }
+    if (what === 'strip') { renderTimeline(); return; }
     if (what === 'project') player.fit();
     if (what === 'select') { closeIfStale(); }
     $('pjName').textContent = S.P.name;
@@ -43,7 +45,7 @@ export function initEditor(onBack) {
     $('stageHint').classList.toggle('hide', S.P.clips.length > 0 || S.P.texts.length > 0);
     $('undoBtn').style.opacity = S.undo.length ? 1 : 0.35; $('redoBtn').style.opacity = S.redo.length ? 1 : 0.35;
     if (S.t > totalDur(S.P)) S.t = totalDur(S.P);
-    renderTimeline(); drawTools(); player.refresh();
+    renderTimeline(); drawTools(); player.refresh(); makeAllStrips();
     if (what === 'select' && S.sel && isPC()) autoPanel();
   });
 }

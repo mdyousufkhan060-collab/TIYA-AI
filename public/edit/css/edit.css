@@ -204,3 +204,7 @@ input[type=range]{width:100%;accent-color:var(--red);padding:0;border:0;backgrou
 .lrow .tx{flex:1;min-width:0;cursor:pointer}.lrow .tx b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lrow .tx small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
 .lrow .more{width:36px;height:36px;font-size:18px;color:var(--mut)}
 @media (max-width:899px){#editor .hd .nm{display:none}}
+.blk.v{padding:0}
+.blk .fs{position:absolute;inset:0;display:flex;overflow:hidden;pointer-events:none}
+.blk .fs i{flex:0 0 auto;height:100%;background:#222 center/cover no-repeat;border-right:1px solid rgba(0,0,0,.35)}
+.blk.v .lb{position:absolute;left:4px;top:3px;z-index:1}

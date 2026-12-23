@@ -70,11 +70,18 @@ export function loadInfo(m) {
       m.dur = isFinite(v.duration) ? v.duration : 0; m.w = v.videoWidth; m.h = v.videoHeight;
       v.currentTime = Math.min(0.3, m.dur / 3);
     };
-    v.onseeked = () => { if (got) return; got = true; m.thumb = thumbOf(v, m.w, m.h); done(); };
+    v.onseeked = () => {
+      if (got) return; got = true;
+      // wait until the phone has really painted the frame (else the picture comes out black)
+      const take = () => { m.thumb = thumbOf(v, m.w, m.h); m.thumbBlack = isDark(m.thumb); done(); };
+      if (v.requestVideoFrameCallback) { let ok = false; v.requestVideoFrameCallback(() => { ok = true; take(); }); setTimeout(() => { if (!ok) take(); }, 500); }
+      else setTimeout(take, 150);
+    };
     v.onerror = done; v.src = m.url;
     setTimeout(() => { if (!got) { got = true; done(); } }, 6000);
   });
 }
+function isDark(url) { return !url || url.length < 1500; } // an all-black small jpeg is tiny
 function thumbOf(el, w, h) {
   try {
     const c = document.createElement('canvas'); const s = 120 / Math.max(1, Math.max(w, h));

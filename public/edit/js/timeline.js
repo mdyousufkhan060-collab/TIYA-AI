@@ -1,6 +1,7 @@
 // MY ROSE BD Editing — the timeline: clips, overlays, texts and sounds; playhead stays in the middle.
 import { S, media, layout, clipDur, totalDur, select, snapshot, scheduleSave, emit } from './store.js';
 import * as player from './player.js';
+import { frameAt } from './strip.js';
 
 let host, sc, inner, pps = 60, ignoreScroll = false, onAdd = null, onTrans = null, onSide = null;
 const ROW = 44, GAP = 6, TOP = 24;
@@ -57,7 +58,7 @@ export function renderTimeline() {
     const m = media.get(l.clip.media) || {};
     const sel = S.sel && S.sel.id === l.clip.id ? ' sel' : '';
     const sp = l.clip.speed !== 1 ? ` · ${l.clip.speed}x` : '';
-    html.push(`<div class="blk v${sel}" data-kind="clip" data-id="${l.clip.id}" style="left:${p + l.start * pps}px;width:${Math.max(6, l.dur * pps)}px;background-image:url('${m.thumb || ''}')"><span class="lb">${fmt(l.dur)}${sp}${l.clip.reverse ? ' · ⟲' : ''}</span><div class="hl">‹</div><div class="hr">›</div></div>`);
+    html.push(`<div class="blk v${sel}" data-kind="clip" data-id="${l.clip.id}" style="left:${p + l.start * pps}px;width:${Math.max(6, l.dur * pps)}px">${filmstrip(l.clip, m, l.dur)}<span class="lb">${fmt(l.dur)}${sp}${l.clip.reverse ? ' · ⟲' : ''}</span><div class="hl">‹</div><div class="hr">›</div></div>`);
     if (i < L.length - 1) {
       const on = l.clip.trans && l.clip.trans.type !== 'none';
       html.push(`<div class="trn${on ? ' on' : ''}" data-trans="${l.clip.id}" style="left:${p + (l.end - (l.transOut || 0) / 2) * pps - 10}px">${on ? '⋈' : '+'}</div>`);
@@ -91,6 +92,19 @@ export function renderTimeline() {
   inner.innerHTML = html.join('');
   bind();
   syncScroll();
+}
+// real pictures of the clip, side by side, matching the time under each one (like CapCut)
+function filmstrip(c, m, dur) {
+  const bw = Math.max(6, dur * pps), th = ROW - 2;
+  const tw = Math.max(16, Math.round(th * ((m.w || 9) / (m.h || 16))));
+  const n = Math.min(120, Math.ceil(bw / tw));
+  let h = '<div class="fs">';
+  for (let k = 0; k < n; k++) {
+    const lt = (k * tw + tw / 2) / pps;
+    const src = m.kind === 'image' ? m.thumb : frameAt(m, c.reverse ? c.out - lt * c.speed : c.in + lt * c.speed);
+    h += `<i style="width:${tw}px;background-image:url('${src || ''}')"></i>`;
+  }
+  return h + '</div>';
 }
 function escapeHtml(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
