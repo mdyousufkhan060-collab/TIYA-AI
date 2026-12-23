@@ -18,3 +18,9 @@ Step voice camera
 
 Test: admin MEMORY › MY FACE › SAVE MY FACE → "চিনে রাখলাম"; log in as Student on any phone → 📷 + voice →
 ROSE greets "ইউসুফ…". Undo: remove files/lines; drop owner_face* + face_* functions (owner's OK).
+
+## Incident 19:27–19:40 Dec 23 2026 — black screen for everyone
+- Cause: ownerFace.ts statically imported utils/roseFiles/adminHeart (also imported by prompts.ts in the main chunk) →
+  the bundler made a chunk loop → lazy App resolved undefined ("Cannot read properties of undefined (reading 'default')").
+- Fix: reverted, then re-applied with adminHeart loaded by dynamic import inside the face-match callback (App.tsx).
+- Lesson: before pushing, run `npx vite preview` + a headless load (supabase routes stubbed) and check #root is not empty.
