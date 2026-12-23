@@ -2569,7 +2569,7 @@ export default function App() {
       off = m.watchOwnerFace(() => {
         ownerSeenRef.current = m.OWNER_SEEN_NOTE; // kept until the camera goes off (told again when voice starts later)
         if (['listening', 'thinking', 'speaking'].includes(liveVoiceStateRef.current)) { sendActionFeedbackToLive(m.OWNER_SEEN_NOTE); ownerToldRef.current = true; }
-        void import('./lib/cameraLook').then((c) => c.setOwnerSeenNote(m.OWNER_SEEN_NOTE, m.OWNER_STYLE_SHORT)); // step voice: said on the next turn
+        void import('./lib/cameraLook').then((c) => c.setOwnerSeenNote(m.OWNER_SEEN_NOTE)); // step voice: said on the next turn
       });
     });
     return () => { off(); ownerSeenRef.current = ''; ownerToldRef.current = false; };

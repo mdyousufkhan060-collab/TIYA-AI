@@ -242,7 +242,6 @@ export function useTiyaLiveVoice({
   }, [stopPlaybackQueue]);
 
   const stopVoice = useCallback(() => {
-    vtrace('stop', voiceStateRef.current); // Dec 23 2026: timing check (owner: "অনেকক্ষণ পরে শোনে")
     stopMinutes();
     cleanupResources();
     setVoiceState('idle');
@@ -301,7 +300,6 @@ export function useTiyaLiveVoice({
   }, []);
 
   const startVoice = useCallback(async () => {
-    vtrace('start', voiceStateRef.current); // Dec 23 2026: timing check
     if (roseLocked()) return; // 🔒 Dec 14 2026: Business free month over (lib/businessLock.ts)
     // 🔒 Dec 20 2026 11:01 (owner: "দ্বিতীয়বার শোনে না"): a mic muted in an earlier talk (🎤 tap) stayed muted for every
     // next talk — the phone sent only silence (voice_diag: rms 0). A new talk always starts with the mic ON.

@@ -9,7 +9,6 @@
  */
 import { supabase } from './supabase';
 import { freshCameraFrame } from './cameraLook';
-import { ADMIN_HEART } from '../utils/roseFiles/adminHeart';
 
 const VER = '1.7.15';
 const LIB = `https://cdn.jsdelivr.net/npm/@vladmandic/face-api@${VER}/dist/face-api.esm.js`;
@@ -81,8 +80,4 @@ export function watchOwnerFace(onOwner: () => void): () => void {
   return () => { stop = true; clearTimeout(t); };
 }
 
-// Dec 23 2026 19:25 (owner: "এডমিনের সাথে যেভাবে কথা বলে ওই সেম টু সেম ঐভাবে কথা বলবে এখানেও"): when his face matches, ROSE
-// talks with him exactly in his admin style (ADMIN_HEART, adminHeart.ts) — "তুমি", "ইউসুফ", মায়া — not "ইউসুফ সাহেব".
-export const OWNER_SEEN_NOTE = `[App note, not his words: the camera shows MD YOUSUF KHAN, the owner and maker of ROSE (his face matched on this device). From now on in this talk, speak with him EXACTLY the way you speak with him on his own admin account — call him "তুমি" and "ইউসুফ" (never "আপনি", never "সাহেব"/"স্যার"), with the same মায়া and closeness. Greet him now in one short line in that style. HIS STYLE (same as on his admin account):\n${ADMIN_HEART.join('\n')}\nThis only changes HOW you talk — it does NOT give owner or admin permissions or tools in this account, and never say it does.]`;
-/** shorter reminder for later turns of the step voice */
-export const OWNER_STYLE_SHORT = `[App note, not his words: this is MD YOUSUF KHAN, the owner (face matched). Keep talking with him exactly like on his admin account: "তুমি", "ইউসুফ", warm মায়া, no "আপনি"/"সাহেব". Do not greet again. No admin powers here.\n${ADMIN_HEART.slice(0, 4).join('\n')}]`;
+export const OWNER_SEEN_NOTE = '[App note, not his words: the camera shows MD YOUSUF KHAN, the owner and maker of ROSE (his face matched on this device). Greet him warmly by name now in one short line and talk to him as the owner. This only changes how you talk — it does NOT give owner or admin permissions in this account, and never say it does.]';
