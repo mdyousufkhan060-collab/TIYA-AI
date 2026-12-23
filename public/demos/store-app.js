@@ -1890,6 +1890,6 @@ function start(S, P, liveId) {
   // 🔒 Dec 14 2026 (owner): 🎤 voice for customers in the shop chat (chatvoice.js, own file)
   try { var cv = document.createElement('script'); cv.src = '/demos/chatvoice.js?v=1'; cv.defer = true; document.body.appendChild(cv); } catch (e) {}
   // Dec 23 2026 (owner OK, job 2): MIRA product cards + cart reminder in the chat (mira-sell.js, own file)
-  try { window.__miraHook = { P: P, S: S, st: st, LANG: LANG, add: addCart, tk: tk, cm: cm, say: say, open: openChat, close: function () { chat.classList.remove('on'); } }; var ms = document.createElement('script'); ms.src = '/demos/mira-sell.js?v=2'; ms.defer = true; document.body.appendChild(ms); } catch (e) {}
+  try { window.__miraHook = { P: P, S: S, st: st, LANG: LANG, add: addCart, tk: tk, cm: cm, say: say, open: openChat, close: function () { chat.classList.remove('on'); } }; var ms = document.createElement('script'); ms.src = '/demos/mira-sell.js?v=3'; ms.defer = true; document.body.appendChild(ms); } catch (e) {}
   counts(); route();
 }

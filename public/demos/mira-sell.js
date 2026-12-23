@@ -25,6 +25,9 @@
     '.msc .mo{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.msc .mo button{border:1px solid #cbd5e1;background:#fff;padding:2px 6px;font-size:11px;cursor:pointer}' +
     '.msc .mo button.on{border-color:#0f172a;background:#0f172a;color:#fff}.msc .ma{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #e5e7eb;margin-top:6px}' +
     '.msc .ma button{border:0;background:#fff;padding:7px 2px;font-size:11px;font-weight:800;cursor:pointer;color:#0f172a}.msc .ma button+button{background:#dc2626;color:#fff}';
+  // the shop chat styles every div as a bubble (.chat .m div) — undo that inside the cards
+  css.textContent += '.chat .m .msell,.chat .m .msell div{max-width:none;border-radius:0;padding:0}.chat .m .msell{padding:4px 2px 8px}' +
+    '.chat .m .msc .mb{padding:6px 7px}.chat .m .msc .mo{display:flex}.chat .m .msc .ma{display:grid}';
   document.head.appendChild(css);
 
   // which real products the words point to (whole product name, or 2+ distinct name words)
