@@ -4,36 +4,88 @@ import { drawPlate, drawSub } from './textplates.js';
 
 export const FILTERS = {
   none: { n: 'None', f: '' },
+  // Featured
   vivid: { n: 'Vivid', f: 'saturate(1.45) contrast(1.1)', c: 'Featured' },
   fresh: { n: 'Fresh', f: 'brightness(1.08) saturate(1.2) contrast(1.05)', c: 'Featured' },
   clear: { n: 'Clear', f: 'contrast(1.15) saturate(1.1) brightness(1.04)', c: 'Featured' },
+  glow: { n: 'Glow', f: 'brightness(1.15) contrast(.95) saturate(1.15)', c: 'Featured' },
+  hdcam: { n: 'HD Cam', f: 'contrast(1.22) saturate(1.18) brightness(1.02)', c: 'Featured', t: 'rgba(40,90,255,.10)', m: 'soft-light' },
+  crystal: { n: 'Crystal', f: 'brightness(1.1) contrast(1.12) saturate(.95)', c: 'Featured', t: 'rgba(180,220,255,.16)', m: 'soft-light' },
+  porcelain: { n: 'Porcelain', f: 'brightness(1.16) contrast(.94) saturate(.82)', c: 'Featured', t: 'rgba(255,235,240,.18)', m: 'screen' },
+  cinedark: { n: 'Cinematic Dark', f: 'contrast(1.25) brightness(.88) saturate(.9)', c: 'Featured', t: 'rgba(0,60,80,.22)', m: 'soft-light' },
+  // Life
   soft: { n: 'Soft', f: 'contrast(.9) brightness(1.08) saturate(.95)', c: 'Life' },
-  warm: { n: 'Warm', f: 'sepia(.25) saturate(1.2) hue-rotate(-8deg)', c: 'Life' },
-  cool: { n: 'Cool', f: 'saturate(1.1) hue-rotate(12deg) brightness(1.03)', c: 'Life' },
   sunny: { n: 'Sunny', f: 'brightness(1.12) saturate(1.3) sepia(.12)', c: 'Life' },
+  daily: { n: 'Daily', f: 'brightness(1.05) contrast(1.06) saturate(1.1)', c: 'Life' },
+  breeze: { n: 'Breeze', f: 'brightness(1.08) saturate(1.05)', c: 'Life', t: 'rgba(120,200,255,.14)', m: 'soft-light' },
+  picnic: { n: 'Picnic', f: 'saturate(1.25) brightness(1.06) sepia(.08)', c: 'Life', t: 'rgba(255,220,120,.12)', m: 'soft-light' },
+  // Portrait
   natural: { n: 'Natural', f: 'brightness(1.05) saturate(1.08)', c: 'Portrait' },
   rose: { n: 'Rose', f: 'saturate(1.2) hue-rotate(-12deg) brightness(1.04)', c: 'Portrait' },
   ivory: { n: 'Ivory', f: 'brightness(1.12) contrast(.92) saturate(.85) sepia(.08)', c: 'Portrait' },
-  glow: { n: 'Glow', f: 'brightness(1.15) contrast(.95) saturate(1.15)', c: 'Portrait' },
+  radiant: { n: 'Radiant', f: 'brightness(1.12) saturate(1.12) contrast(1.02)', c: 'Portrait', t: 'rgba(255,180,150,.16)', m: 'soft-light' },
+  peach: { n: 'Peach', f: 'brightness(1.08) saturate(1.1)', c: 'Portrait', t: 'rgba(255,170,130,.22)', m: 'soft-light' },
+  blush: { n: 'Blush', f: 'brightness(1.1) contrast(.96)', c: 'Portrait', t: 'rgba(255,120,170,.18)', m: 'soft-light' },
+  // Landscape
   green: { n: 'Green', f: 'saturate(1.35) hue-rotate(-6deg) contrast(1.05)', c: 'Landscape' },
   sky: { n: 'Sky', f: 'saturate(1.25) hue-rotate(8deg) contrast(1.08)', c: 'Landscape' },
   sunset: { n: 'Sunset', f: 'sepia(.35) saturate(1.5) hue-rotate(-15deg) contrast(1.05)', c: 'Landscape' },
-  film: { n: 'Film', f: 'contrast(1.1) sepia(.18) saturate(1.15)', c: 'Retro' },
+  ocean: { n: 'Ocean', f: 'saturate(1.3) contrast(1.08)', c: 'Landscape', t: 'rgba(0,140,220,.20)', m: 'soft-light' },
+  forest: { n: 'Forest', f: 'saturate(1.2) contrast(1.1) brightness(.97)', c: 'Landscape', t: 'rgba(30,120,60,.18)', m: 'soft-light' },
+  // Warm
+  warm: { n: 'Warm', f: 'sepia(.25) saturate(1.2) hue-rotate(-8deg)', c: 'Warm' },
+  hdsun: { n: 'HD Sunlight', f: 'brightness(1.1) contrast(1.1) saturate(1.2)', c: 'Warm', t: 'rgba(255,170,60,.18)', m: 'soft-light' },
+  honey: { n: 'Honey', f: 'saturate(1.15) brightness(1.05)', c: 'Warm', t: 'rgba(255,190,80,.26)', m: 'soft-light' },
+  amber: { n: 'Amber', f: 'sepia(.3) saturate(1.3) contrast(1.06)', c: 'Warm', t: 'rgba(255,140,0,.14)', m: 'overlay' },
+  wheat: { n: 'Matte Wheat', f: 'contrast(.88) brightness(1.08) saturate(.9) sepia(.2)', c: 'Warm' },
+  // Cool
+  cool: { n: 'Cool', f: 'saturate(1.1) hue-rotate(12deg) brightness(1.03)', c: 'Cool' },
+  ice: { n: 'Ice', f: 'brightness(1.1) saturate(.85) contrast(1.05)', c: 'Cool', t: 'rgba(140,200,255,.24)', m: 'soft-light' },
+  mint: { n: 'Mint', f: 'brightness(1.06) saturate(1.05)', c: 'Cool', t: 'rgba(80,230,190,.18)', m: 'soft-light' },
+  blue: { n: 'Blue Hour', f: 'contrast(1.1) brightness(.96)', c: 'Cool', t: 'rgba(40,80,220,.24)', m: 'soft-light' },
+  // Night
+  night: { n: 'Night', f: 'brightness(.85) contrast(1.2) hue-rotate(20deg) saturate(.9)', c: 'Night' },
+  neon: { n: 'Neon', f: 'saturate(1.8) contrast(1.2) hue-rotate(-20deg)', c: 'Night' },
+  citylight: { n: 'City Light', f: 'contrast(1.2) saturate(1.3) brightness(1.02)', c: 'Night', t: 'rgba(255,60,160,.14)', m: 'soft-light' },
+  moon: { n: 'Moonlight', f: 'brightness(.9) contrast(1.15) saturate(.7)', c: 'Night', t: 'rgba(60,90,200,.25)', m: 'soft-light' },
+  // Food
+  tasty: { n: 'Tasty', f: 'saturate(1.5) brightness(1.06) sepia(.1) contrast(1.08)', c: 'Food' },
+  fresh2: { n: 'Fresh Food', f: 'saturate(1.35) brightness(1.08) contrast(1.06)', c: 'Food' },
+  bakery: { n: 'Bakery', f: 'saturate(1.15) brightness(1.08)', c: 'Food', t: 'rgba(255,190,110,.2)', m: 'soft-light' },
+  spicy: { n: 'Spicy', f: 'saturate(1.6) contrast(1.12)', c: 'Food', t: 'rgba(255,60,0,.12)', m: 'soft-light' },
+  // Retro
   vintage: { n: 'Vintage', f: 'sepia(.55) contrast(.95) brightness(1.05)', c: 'Retro' },
   s70: { n: '70s', f: 'sepia(.4) saturate(1.4) hue-rotate(-10deg) contrast(.9)', c: 'Retro' },
   polaroid: { n: 'Polaroid', f: 'contrast(.85) brightness(1.1) sepia(.2) saturate(1.1)', c: 'Retro' },
   fade: { n: 'Fade', f: 'contrast(.82) brightness(1.1) saturate(.8)', c: 'Retro' },
-  bw: { n: 'B&W', f: 'grayscale(1) contrast(1.1)', c: 'Mono' },
-  noir: { n: 'Noir', f: 'grayscale(1) contrast(1.45) brightness(.9)', c: 'Mono' },
-  silver: { n: 'Silver', f: 'grayscale(1) brightness(1.15) contrast(.9)', c: 'Mono' },
+  y2k: { n: 'Early 2000s', f: 'contrast(1.15) saturate(1.3) brightness(1.05)', c: 'Retro', t: 'rgba(200,120,255,.14)', m: 'soft-light' },
+  ccd: { n: 'CCD', f: 'contrast(1.18) saturate(1.2) brightness(1.08)', c: 'Retro', t: 'rgba(120,255,200,.1)', m: 'soft-light' },
+  // Film
+  film: { n: 'Film', f: 'contrast(1.1) sepia(.18) saturate(1.15)', c: 'Film' },
+  kodak: { n: 'Gold 200', f: 'contrast(1.08) saturate(1.2) sepia(.15)', c: 'Film', t: 'rgba(255,200,90,.14)', m: 'soft-light' },
+  fuji: { n: 'Fuji', f: 'contrast(1.06) saturate(1.1)', c: 'Film', t: 'rgba(60,180,140,.14)', m: 'soft-light' },
+  portra: { n: 'Portra', f: 'contrast(.95) brightness(1.06) saturate(1.05)', c: 'Film', t: 'rgba(255,170,140,.14)', m: 'soft-light' },
+  // Movies
   drama: { n: 'Drama', f: 'contrast(1.35) saturate(.85) brightness(.95)', c: 'Movies' },
   teal: { n: 'Teal & Orange', f: 'contrast(1.15) saturate(1.25) hue-rotate(-5deg) sepia(.15)', c: 'Movies' },
   cinema: { n: 'Cinema', f: 'contrast(1.2) saturate(.9) brightness(.95) sepia(.1)', c: 'Movies' },
   matrix: { n: 'Matrix', f: 'hue-rotate(60deg) saturate(.8) contrast(1.15)', c: 'Movies' },
-  night: { n: 'Night', f: 'brightness(.85) contrast(1.2) hue-rotate(20deg) saturate(.9)', c: 'Night' },
-  neon: { n: 'Neon', f: 'saturate(1.8) contrast(1.2) hue-rotate(-20deg)', c: 'Night' },
-  tasty: { n: 'Tasty', f: 'saturate(1.5) brightness(1.06) sepia(.1) contrast(1.08)', c: 'Food' },
-  cream: { n: 'Creamy', f: 'brightness(1.1) saturate(.9) sepia(.15) contrast(.92)', c: 'Food' },
+  bollywood: { n: 'Bollywood', f: 'saturate(1.45) contrast(1.12) brightness(1.04)', c: 'Movies', t: 'rgba(255,120,40,.12)', m: 'soft-light' },
+  // Mono
+  bw: { n: 'B&W', f: 'grayscale(1) contrast(1.1)', c: 'Mono' },
+  noir: { n: 'Noir', f: 'grayscale(1) contrast(1.45) brightness(.9)', c: 'Mono' },
+  silver: { n: 'Silver', f: 'grayscale(1) brightness(1.15) contrast(.9)', c: 'Mono' },
+  newsprint: { n: 'Newsprint', f: 'grayscale(1) contrast(1.6) brightness(1.05)', c: 'Mono' },
+  // Creamy
+  cream: { n: 'Creamy', f: 'brightness(1.1) saturate(.9) sepia(.15) contrast(.92)', c: 'Creamy' },
+  milk: { n: 'Milk Tea', f: 'brightness(1.1) contrast(.9) saturate(.85)', c: 'Creamy', t: 'rgba(230,200,170,.22)', m: 'soft-light' },
+  latte: { n: 'Latte', f: 'brightness(1.06) contrast(.92) sepia(.22)', c: 'Creamy' },
+  vanilla: { n: 'Vanilla', f: 'brightness(1.14) contrast(.9) saturate(.9)', c: 'Creamy', t: 'rgba(255,245,220,.2)', m: 'screen' },
+  // Mobile
+  iphone: { n: 'Phone Pro', f: 'contrast(1.1) saturate(1.15) brightness(1.05)', c: 'Mobile' },
+  selfie: { n: 'Selfie', f: 'brightness(1.12) contrast(.96) saturate(1.08)', c: 'Mobile', t: 'rgba(255,200,200,.12)', m: 'soft-light' },
+  hdr: { n: 'HDR', f: 'contrast(1.3) saturate(1.3) brightness(1.02)', c: 'Mobile' },
+  dslr: { n: 'DSLR', f: 'contrast(1.14) saturate(1.06)', c: 'Mobile', t: 'rgba(0,0,0,.08)', m: 'soft-light' },
 };
 export const EFFECT_CATS = {
   Basic: { slowzoom: 'Slow zoom', zoomout: 'Zoom out', pulse: 'Pulse', beatzoom: 'Beat zoom', shake: 'Shake', mirror: 'Mirror' },
@@ -100,6 +152,10 @@ export function filterString(it, pxScale = 1) {
   if (a.warm > 0) f += ` sepia(${(a.warm * 0.35).toFixed(3)}) hue-rotate(${(-a.warm * 8).toFixed(1)}deg)`;
   if (a.warm < 0) f += ` hue-rotate(${(-a.warm * 18).toFixed(1)}deg) saturate(${(1 - a.warm * 0.1).toFixed(3)})`;
   if (a.blur) f += ` blur(${(a.blur * 18 * pxScale).toFixed(1)}px)`;
+  if (a.dn) f += ` blur(${(a.dn * 1.4 * pxScale + 0.2).toFixed(2)}px) contrast(${(1 + a.dn * 0.08).toFixed(3)})`;
+  if (a.sharp) f += ` contrast(${(1 + a.sharp * 0.18).toFixed(3)}) saturate(${(1 + a.sharp * 0.05).toFixed(3)})`;
+  if (a.hl) f += ` brightness(${(1 + a.hl * 0.12).toFixed(3)}) contrast(${(1 - a.hl * 0.08).toFixed(3)})`;
+  if (a.fade) f += ` contrast(${(1 - a.fade * 0.3).toFixed(3)}) brightness(${(1 + a.fade * 0.1).toFixed(3)})`;
   return f.trim();
 }
 
@@ -160,7 +216,12 @@ export function drawMedia(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes
   ctx.rotate(((tf.rot || 0) + a.rot + (mod.rot || 0)) * Math.PI / 180);
   ctx.scale(scale * (tf.flip ? -1 : 1), scale * (tf.flipV ? -1 : 1));
   if (it.mask && it.mask !== 'none') maskPath(ctx, it.mask, bw, bh);
-  const draw = (f) => { ctx.filter = f || 'none'; ctx.drawImage(el, sx, sy, cw, ch, -bw / 2, -bh / 2, bw, bh); };
+  const FT = FILTERS[it.filter];
+  const draw = (f) => {
+    ctx.filter = f || 'none'; ctx.drawImage(el, sx, sy, cw, ch, -bw / 2, -bh / 2, bw, bh);
+    // some filters also lay a soft colour over the picture (only when the filter itself is drawn)
+    if (FT && FT.t && f && pre && f.includes(pre)) { ctx.save(); ctx.filter = 'none'; ctx.globalCompositeOperation = FT.m || 'soft-light'; ctx.fillStyle = FT.t; ctx.fillRect(-bw / 2, -bh / 2, bw, bh); ctx.restore(); }
+  };
   if (e === 'mirror') {
     ctx.save(); ctx.beginPath(); ctx.rect(-bw / 2, -bh / 2, bw / 2, bh); ctx.clip(); draw((filt + ' ' + pre).trim()); ctx.restore();
     ctx.save(); ctx.scale(-1, 1); ctx.beginPath(); ctx.rect(-bw / 2, -bh / 2, bw / 2, bh); ctx.clip(); draw((filt + ' ' + pre).trim()); ctx.restore();

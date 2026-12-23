@@ -238,6 +238,7 @@ function leaveEditor() {
 }
 window.addEventListener('popstate', e => {
   const st = e.state || {};
+  { const xs = document.getElementById('xsheet'); if (xs && xs.classList.contains('on')) return; }
   if ($('alltools').classList.contains('on')) { $('alltools').classList.remove('on'); return; }
   if ($('modal').classList.contains('on')) { $('modal').classList.remove('on'); history.pushState({ s: 'editor' }, '', '/edit/#editor'); return; }
   if (!$('editor').classList.contains('hide') && st.s !== 'editor') { leaveEditor(); showTab(st.tab || tab, false); return; }

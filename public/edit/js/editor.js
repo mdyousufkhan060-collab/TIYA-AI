@@ -2,6 +2,7 @@
 import { S, on, select, selected, totalDur, undo, redo, snapshot, scheduleSave, emit, saveNow, layout } from './store.js';
 import * as player from './player.js';
 import { initTimeline, renderTimeline, syncScroll, zoom, fmt } from './timeline.js';
+import { openExportSheet } from './exportsheet.js';
 import { getGroup, setGroup, toolsFor, runTool, openPanel, closePanel, emptyPanel, currentPanel, transitionPanel, addMediaFiles, pickFiles, toast, ADD_TOOLS } from './tools.js';
 import { exportVideo, exportPhoto, canExport } from './export.js';
 import { makeAllStrips } from './strip.js';
@@ -154,32 +155,11 @@ function openExport() {
   const P = S.P;
   if (!P.clips.length && !P.texts.length) return toast('আগে ভিডিও বা ছবি যোগ করুন');
   const photo = P.photo || (P.clips.length === 1 && P.clips[0].type === 'image' && !P.overlays.some(o => o.type === 'video') && !P.audios.length && P.texts.every(t => t.start < 0.01));
-  const box = modal(`<div class="mh">Export<div class="sp"></div><button class="ib" id="exX">✕</button></div><div class="mb">
-    ${photo ? `<p class="note ctl">ছবি হিসেবে সেভ করুন, অথবা নিচে ভিডিও বানান।</p><div class="prow ctl"><button class="btn-red" id="exJpg">SAVE PHOTO (JPG)</button><button class="btn-line" id="exPng">PNG</button></div><hr style="border:0;border-top:1px solid var(--line);margin:6px 0 14px">` : ''}
-    <div class="ctl"><div class="lab">Resolution</div><div class="chips" id="exRes"></div></div>
-    <div class="ctl"><div class="lab">Frame rate</div><div class="chips" id="exFps"></div></div>
-    <div class="row" style="border-top:1px solid var(--line)"><div class="tx"><b>Ending banner (1.5 s)</b><small class="bn">ভিডিওর শেষে MY ROSE BD ব্যানার · প্রতিবার আলাদা</small></div><button class="switch ${P.endBanner ? 'on' : ''}" id="exEnd"><i></i></button></div>
-    <div class="row"><div class="tx"><b>Small mark</b><small>Made with MY ROSE BD Editing</small></div><button class="switch ${P.mark ? 'on' : ''}" id="exMark"><i></i></button></div>
-    <p class="note" style="margin:10px 0" id="exInfo"></p>
-    <button class="btn-red" id="exGo" style="width:100%;padding:14px">EXPORT VIDEO</button>
-  </div>`);
-  const drawChips = () => {
-    $('exRes').innerHTML = ''; $('exFps').innerHTML = '';
-    for (const [k, v] of Object.entries(RES)) { const b = document.createElement('button'); b.textContent = v; if (+k === exp.short) b.className = 'a'; b.onclick = () => { exp.short = +k; drawChips(); }; $('exRes').appendChild(b); }
-    for (const f of [24, 25, 30, 50, 60]) { const b = document.createElement('button'); b.textContent = f; if (f === exp.fps) b.className = 'a'; b.onclick = () => { exp.fps = f; drawChips(); }; $('exFps').appendChild(b); }
-    $('resBtn').textContent = RES[exp.short] + ' ▾';
-    const d = totalDur(P) + (P.endBanner ? 1.5 : 0);
-    $('exInfo').textContent = `দৈর্ঘ্য ${fmt(d)} · আনুমানিক ${Math.max(1, Math.round(d * exp.short * exp.short * 1.78 * exp.fps * 0.12 / 8 / 1e6))} MB`;
-  };
-  drawChips();
-  $('exX').onclick = closeModal;
-  $('exEnd').onclick = e => { P.endBanner = !P.endBanner; e.currentTarget.classList.toggle('on', P.endBanner); scheduleSave(); drawChips(); };
-  $('exMark').onclick = e => { P.mark = !P.mark; e.currentTarget.classList.toggle('on', P.mark); scheduleSave(); player.refresh(); };
-  if (photo) {
-    $('exJpg').onclick = () => doPhoto('image/jpeg');
-    $('exPng').onclick = () => doPhoto('image/png');
-  }
-  $('exGo').onclick = doExport;
+  openExportSheet({
+    exp, P, photo, totalDur, fmt, resBtn: $('resBtn'),
+    onExport: doExport, onPhoto: doPhoto,
+    onToggle: k => { P[k] = !P[k]; scheduleSave(); player.refresh(); },
+  });
 }
 
 async function doPhoto(type) {
@@ -199,7 +179,7 @@ async function doExport() {
   try {
     await saveNow();
     const res = await exportVideo(S.P, {
-      short: exp.short, fps: exp.fps, endBanner: S.P.endBanner, mark: S.P.mark, isCancelled: () => cancel,
+      short: exp.short, fps: exp.fps, bitrate: exp.bitrate, endBanner: S.P.endBanner, mark: S.P.mark, isCancelled: () => cancel,
       onProgress: (p, step) => {
         const pct = Math.min(100, Math.floor(p * 100));
         const a = $('exBar'), b = $('exPct'), c = $('exStep');

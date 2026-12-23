@@ -1,0 +1,189 @@
+// MY ROSE BD Editing — the Filters panel, laid out like CapCut:
+// header tabs  Filters · Adjust · Video quality  ✓
+// Filters: 🔍 search · ☆ saved · category row · Strength · 4 tall tiles showing YOUR video with the filter · Apply to all
+// Adjust: Smart | Customize — round icons, one slider for the chosen one, Reset · Apply to all
+// Video quality: Reduce image noise · Auto adjust · (Stabilize / Optical flow / Super resolution coming)
+import { S, media, change, layout } from './store.js';
+import { FILTERS } from './render.js';
+import * as player from './player.js';
+import { openPanel, toast } from './tools.js';
+import { frameAt } from './strip.js';
+
+const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const CAT_COL = { Featured: '#e11d48', Life: '#16a34a', Portrait: '#ec4899', Landscape: '#0ea5e9', Warm: '#f97316', Cool: '#3b82f6', Night: '#7c3aed', Food: '#d97706', Retro: '#a16207', Film: '#b45309', Movies: '#0f766e', Mono: '#525252', Creamy: '#c08457', Mobile: '#2563eb' };
+const CATS = (() => { const c = {}; for (const [k, f] of Object.entries(FILTERS)) if (f.c) (c[f.c] = c[f.c] || []).push(k); return c; })();
+const favs = () => { try { return JSON.parse(localStorage.getItem('mrbd-fav-filters') || '[]'); } catch (e) { return []; } };
+const setFavs = a => { try { localStorage.setItem('mrbd-fav-filters', JSON.stringify(a)); } catch (e) {} };
+let applyAll = false, lastCat = 'Featured', lastTab = 'Filters', lastAdj = 'br';
+
+const IC = {
+  br: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+  ct: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
+  sat: '<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',
+  warm: '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/>',
+  hl: '<circle cx="12" cy="12" r="8"/><path d="M12 4v16M12 8h6M12 12h8M12 16h6"/>',
+  fade: '<rect x="4" y="4" width="16" height="16"/><path d="M4 20L20 4"/>',
+  sharp: '<path d="M12 3l9 16H3z"/>',
+  vig: '<rect x="3" y="5" width="18" height="14"/><ellipse cx="12" cy="12" rx="5" ry="4"/>',
+  blur: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7" stroke-dasharray="2 3"/>',
+  auto: '<circle cx="12" cy="12" r="9"/><path d="M12 6l1.6 4.4L18 12l-4.4 1.6L12 18l-1.6-4.4L6 12l4.4-1.6z"/>',
+  match: '<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>',
+  dn: '<rect x="4" y="4" width="16" height="16"/><path d="M8 8h1M12 8h1M16 8h1M8 12h1M12 12h1M16 12h1M8 16h1M12 16h1M16 16h1"/>',
+  stab: '<rect x="7" y="4" width="10" height="16"/><path d="M3 8v8M21 8v8"/>',
+  flow: '<rect x="3" y="7" width="8" height="10"/><rect x="13" y="7" width="8" height="10"/><path d="M11 12h2"/>',
+  sr: '<rect x="3" y="5" width="18" height="14"/><path d="M7 15V9l3 3 3-3v6M16 9v6"/>',
+  search: '<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/>',
+  star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  reset: '<path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/>',
+};
+const svg = (k, fill) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="${fill || 'none'}" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+
+function thumbFor(it) {
+  const m = media.get(it.media) || {};
+  if (m.kind === 'image') return m.url || m.thumb || '';
+  const l = layout(S.P).find(x => x.clip.id === it.id);
+  const lt = l ? Math.max(0, S.t - l.start) : 0;
+  const src = it.reverse ? (it.out - lt * (it.speed || 1)) : ((it.in || 0) + lt * (it.speed || 1));
+  return frameAt(m, src) || m.thumb || '';
+}
+
+function slider(b, label, get, set, o) {
+  const row = el('div', 'fp-sl');
+  const fmt = o.fmt || (v => Math.round(v * 100));
+  row.innerHTML = `<span class="fp-sll">${label}</span><input type="range" min="${o.min}" max="${o.max}" step="${o.step || 0.01}" value="${get()}"><b>${fmt(get())}</b>`;
+  const inp = row.querySelector('input'), out = row.querySelector('b');
+  let first = true;
+  inp.oninput = () => { const v = +inp.value; if (first) { change(() => set(v)); first = false; } else { set(v); } out.textContent = fmt(v); player.refresh(); };
+  inp.onchange = () => { change(() => set(+inp.value)); first = true; o.after && o.after(); };
+  b.appendChild(row); return row;
+}
+function bottomBar(b, onReset, onAll) {
+  const bar = el('div', 'fp-bot');
+  if (onReset) { const r = el('button', 'fp-reset', svg('reset') + 'Reset'); r.onclick = onReset; bar.appendChild(r); }
+  if (onAll) { const ck = el('label', 'fp-all', `<input type="checkbox" ${applyAll ? 'checked' : ''}> Apply to all`); ck.querySelector('input').onchange = e => { applyAll = e.target.checked; if (applyAll) onAll(); }; bar.appendChild(ck); }
+  b.appendChild(bar);
+}
+
+export function filterPanel(it, tab) {
+  if (typeof tab === 'string' && ['Filters', 'Adjust', 'Video quality'].includes(tab)) lastTab = tab;
+  openPanel('filters', '', b => {
+    const head = b.parentElement.querySelector('.ph2 span');
+    head.className = 'fp-tabs';
+    const body = el('div', 'fp');
+    b.appendChild(body);
+    const draw = () => {
+      head.innerHTML = '';
+      for (const n of ['Filters', 'Adjust', 'Video quality']) { const t = el('button', n === lastTab ? 'a' : '', n); t.onclick = () => { lastTab = n; draw(); }; head.appendChild(t); }
+      body.innerHTML = '';
+      if (lastTab === 'Filters') filtersTab(it, body);
+      else if (lastTab === 'Adjust') adjustTab(it, body);
+      else qualityTab(it, body);
+    };
+    draw();
+  });
+}
+
+function filtersTab(it, b) {
+  let mode = 'cat', q = '';
+  const row = el('div', 'fp-row'), strength = el('div', ''), grid = el('div', 'fp-grid');
+  b.appendChild(row); b.appendChild(strength); b.appendChild(grid);
+  const img = thumbFor(it);
+  const drawRow = () => {
+    row.innerHTML = '';
+    const s = el('button', 'fp-ib' + (mode === 'search' ? ' a' : ''), svg('search')); s.title = 'Search';
+    s.onclick = () => { mode = mode === 'search' ? 'cat' : 'search'; q = ''; drawRow(); drawGrid(); };
+    const f = el('button', 'fp-ib' + (mode === 'fav' ? ' a' : ''), svg('star', mode === 'fav' ? 'currentColor' : 'none')); f.title = 'Saved';
+    f.onclick = () => { mode = mode === 'fav' ? 'cat' : 'fav'; drawRow(); drawGrid(); };
+    row.appendChild(s); row.appendChild(f);
+    if (mode === 'search') {
+      const inp = el('input', 'fp-q'); inp.placeholder = 'Search filters'; inp.value = q;
+      inp.oninput = () => { q = inp.value.trim().toLowerCase(); drawGrid(); };
+      row.appendChild(inp); setTimeout(() => inp.focus(), 30);
+    } else {
+      const cats = el('div', 'fp-cats');
+      for (const c of Object.keys(CATS)) { const t = el('button', mode === 'cat' && c === lastCat ? 'a' : '', c); t.onclick = () => { mode = 'cat'; lastCat = c; drawRow(); drawGrid(); }; cats.appendChild(t); }
+      row.appendChild(cats);
+      const a = cats.querySelector('.a'); if (a) setTimeout(() => a.scrollIntoView({ inline: 'center', block: 'nearest' }), 0);
+    }
+  };
+  const drawStrength = () => {
+    strength.innerHTML = '';
+    if (it.filter && it.filter !== 'none') slider(strength, 'Strength', () => it.filterAmt ?? 1, v => { it.filterAmt = v; if (applyAll) S.P.clips.forEach(c => { if (c.filter === it.filter) c.filterAmt = v; }); }, { min: 0, max: 1, step: 0.01 });
+  };
+  const pick = k => {
+    change(() => { it.filter = k; if (k !== 'none' && it.filterAmt == null) it.filterAmt = 1; if (applyAll) S.P.clips.forEach(c => { c.filter = k; c.filterAmt = it.filterAmt ?? 1; }); });
+    player.refresh(); drawGrid(); drawStrength();
+  };
+  const drawGrid = () => {
+    grid.innerHTML = '';
+    let keys;
+    if (mode === 'search') keys = Object.keys(FILTERS).filter(k => k !== 'none' && (!q || FILTERS[k].n.toLowerCase().includes(q) || (FILTERS[k].c || '').toLowerCase().includes(q)));
+    else if (mode === 'fav') keys = favs().filter(k => FILTERS[k]);
+    else keys = CATS[lastCat] || [];
+    const none = el('button', 'fp-t none' + (!it.filter || it.filter === 'none' ? ' a' : ''), '<div class="fp-img"><span>⊘</span></div>');
+    none.onclick = () => pick('none'); grid.appendChild(none);
+    const fv = favs();
+    for (const k of keys) {
+      const F = FILTERS[k], col = CAT_COL[F.c] || '#e11d48';
+      const t = el('button', 'fp-t' + (it.filter === k ? ' a' : ''),
+        `<div class="fp-img" style="background-image:url('${img}');filter:${F.f}"></div>${F.t ? `<div class="fp-tint" style="background:${F.t};mix-blend-mode:${F.m || 'soft-light'}"></div>` : ''}<span class="fp-star${fv.includes(k) ? ' on' : ''}" title="Save">★</span><div class="fp-n" style="background:${col}">${F.n}</div>`);
+      t.onclick = e => {
+        if (e.target.classList.contains('fp-star')) { const a = favs(); const i = a.indexOf(k); if (i >= 0) a.splice(i, 1); else a.push(k); setFavs(a); toast(i >= 0 ? 'Saved থেকে সরানো হলো' : '☆ Saved-এ রাখা হলো'); drawGrid(); return; }
+        pick(k);
+      };
+      grid.appendChild(t);
+    }
+    if (mode === 'fav' && !keys.length) grid.appendChild(el('div', 'fp-empty', 'পছন্দের ফিল্টারের কোণার ★ চাপুন — এখানে জমা থাকবে।'));
+    if (mode === 'search' && !keys.length) grid.appendChild(el('div', 'fp-empty', 'এই নামে কোনো ফিল্টার নেই।'));
+  };
+  drawRow(); drawStrength(); drawGrid();
+  bottomBar(b, null, () => { change(() => S.P.clips.forEach(c => { c.filter = it.filter; c.filterAmt = it.filterAmt ?? 1; })); toast('সব ক্লিপে এই ফিল্টার দেওয়া হলো'); player.refresh(); });
+}
+
+const ADJ = [['br', 'Brightness', -1, 1], ['ct', 'Contrast', -1, 1], ['sat', 'Saturation', -1, 1], ['warm', 'Warmth', -1, 1], ['hl', 'Highlight', -1, 1], ['fade', 'Fade', 0, 1], ['sharp', 'Sharpen', 0, 1], ['vig', 'Vignette', 0, 1], ['blur', 'Blur', 0, 1]];
+const AUTO = { br: 0.06, ct: 0.14, sat: 0.2, warm: 0.05 };
+let adjSub = 'Customize';
+function iconRow(b, items, cur, onPick) {
+  const r = el('div', 'fp-icons');
+  for (const [k, n, state, changed] of items) {
+    const bt = el('button', 'fp-ic' + (k === cur ? ' a' : '') + (state === 'next' || state === 'soon' ? ' dim' : ''), `<span class="c">${svg(k)}</span>${n}${changed ? '<i></i>' : ''}${state === 'soon' ? '<em>SOON</em>' : state === 'next' ? '<em>NEXT</em>' : ''}`);
+    bt.onclick = () => onPick(k, state); r.appendChild(bt);
+  }
+  b.appendChild(r);
+}
+function adjustTab(it, b) {
+  const a = it.adj = it.adj || {};
+  const sub = el('div', 'fp-sub');
+  for (const n of ['Smart', 'Customize']) { const t = el('button', n === adjSub ? 'a' : '', n); t.onclick = () => { adjSub = n; b.innerHTML = ''; adjustTab(it, b); }; sub.appendChild(t); }
+  b.appendChild(sub);
+  const all = () => { change(() => S.P.clips.forEach(c => { c.adj = { ...a }; })); toast('সব ক্লিপে দেওয়া হলো'); player.refresh(); };
+  const reset = () => { change(() => { for (const [k] of ADJ) a[k] = 0; }); player.refresh(); b.innerHTML = ''; adjustTab(it, b); };
+  if (adjSub === 'Smart') {
+    const on = Object.entries(AUTO).every(([k, v]) => Math.abs((a[k] || 0) - v) < 1e-6);
+    iconRow(b, [['auto', 'Auto adjust', 'ok', on], ['match', 'Color match', 'soon']], on ? 'auto' : '', (k, st) => {
+      if (st === 'soon') return toast('শীঘ্রই আসছে');
+      change(() => { for (const [kk, v] of Object.entries(AUTO)) a[kk] = on ? 0 : v; });
+      toast(on ? 'Auto adjust বন্ধ' : 'Auto adjust — আলো, রং আর পরিষ্কার ঠিক করা হয়েছে'); player.refresh(); b.innerHTML = ''; adjustTab(it, b);
+    });
+    b.appendChild(el('div', 'fp-note', 'এক চাপে ভিডিওর আলো, রং আর পরিষ্কারভাব ঠিক হয়ে যায়। নিজে ঠিক করতে Customize চাপুন।'));
+  } else {
+    iconRow(b, ADJ.map(([k, n]) => [k, n, 'ok', !!a[k]]), lastAdj, k => { lastAdj = k; b.innerHTML = ''; adjustTab(it, b); });
+    const d = ADJ.find(x => x[0] === lastAdj) || ADJ[0];
+    slider(b, d[1], () => a[d[0]] || 0, v => { a[d[0]] = v; if (applyAll) S.P.clips.forEach(c => { c.adj = c.adj || {}; c.adj[d[0]] = v; }); }, { min: d[2], max: d[3], after: () => { b.innerHTML = ''; adjustTab(it, b); } });
+  }
+  bottomBar(b, reset, all);
+}
+let vqCur = 'dn';
+function qualityTab(it, b) {
+  const a = it.adj = it.adj || {};
+  const on = Object.entries(AUTO).every(([k, v]) => Math.abs((a[k] || 0) - v) < 1e-6);
+  iconRow(b, [['dn', 'Reduce image noise', 'ok', !!a.dn], ['auto', 'Auto adjust', 'ok', on], ['stab', 'Stabilize', 'next'], ['flow', 'Optical flow', 'soon'], ['sr', 'Super resolution', 'soon']], vqCur, (k, st) => {
+    if (st === 'next') return toast('এটা পরের ধাপে আসছে');
+    if (st === 'soon') return toast('শীঘ্রই আসছে');
+    if (k === 'auto') { change(() => { for (const [kk, v] of Object.entries(AUTO)) a[kk] = on ? 0 : v; }); toast(on ? 'Auto adjust বন্ধ' : 'Auto adjust চালু'); player.refresh(); b.innerHTML = ''; qualityTab(it, b); return; }
+    vqCur = k; if (!a.dn) { change(() => { a.dn = 0.5; }); player.refresh(); toast('ছবির দানা দানা ভাব কমানো হয়েছে'); }
+    b.innerHTML = ''; qualityTab(it, b);
+  });
+  if (vqCur === 'dn') slider(b, 'Reduce image noise', () => a.dn || 0, v => { a.dn = v; }, { min: 0, max: 1, after: () => { b.innerHTML = ''; qualityTab(it, b); } });
+  bottomBar(b, () => { change(() => { a.dn = 0; for (const k of Object.keys(AUTO)) a[k] = 0; }); player.refresh(); b.innerHTML = ''; qualityTab(it, b); }, () => { change(() => S.P.clips.forEach(c => { c.adj = c.adj || {}; c.adj.dn = a.dn || 0; })); toast('সব ক্লিপে দেওয়া হলো'); });
+}

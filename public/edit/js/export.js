@@ -58,7 +58,7 @@ export async function exportVideo(P, opts) {
   for (const s of [short, 1080, 720, 480]) {
     if (s > short) continue;
     [W, H] = canvasSize(P, s);
-    vcfg = await pickVideoConfig(W, H, fps, Math.round(W * H * fps * 0.12));
+    vcfg = await pickVideoConfig(W, H, fps, opts.bitrate ? Math.round(opts.bitrate * 1e6) : Math.round(W * H * fps * 0.12));
     if (vcfg) break;
   }
   if (!vcfg) throw new Error('codec');

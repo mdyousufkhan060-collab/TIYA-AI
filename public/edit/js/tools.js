@@ -6,6 +6,7 @@ import { findBeats } from './audiomix.js';
 import { SFX, makeSfx } from './sfx.js';
 import { cleanMediaFor } from './denoise.js';
 import { TEXT_TEMPLATES } from './textplates.js';
+import { filterPanel } from './filterpanel.js';
 
 export const toast = (msg, ms = 2200) => { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), ms); };
 const NEXT_MSG = 'এই টুলটা পরের আপডেটে চালু হবে';
@@ -151,7 +152,7 @@ function clipTools(it, overlay) {
   if (!img) t.push(ok('speed', '⇆', 'Speed'), ok('beats', '⚑', 'Beats'));
   t.push(sn('aivideo', '▶', 'AI video'), ok('crop', '⌗', 'Crop'), ok('duplicate', '⧉', 'Duplicate'), ok('replace', '⇄', 'Replace'));
   if (!overlay) t.push(ok('tooverlay', '◫', 'Overlay'));
-  t.push(ok('adjust', '◐', 'Adjust'), ok('filters', '❖', 'Filters'), nx('retouch', '☺', 'Retouch'), sn('aiquality', 'HD', 'Video quality'), nx('removebg', '◎', 'Remove BG'), sn('airemove', '⌫', 'AI remove'),
+  t.push(ok('adjust', '◐', 'Adjust'), ok('filters', '❖', 'Filters'), nx('retouch', '☺', 'Retouch'), ok('aiquality', 'HD', 'Video quality'), nx('removebg', '◎', 'Remove BG'), sn('airemove', '⌫', 'AI remove'),
     sn('aiexpand', '⤢', 'AI expand'), sn('airemix', '✎', 'AI remix'), sn('aiextend', '][', 'AI extend'), sn('eyecontact', '◉', 'Eye contact'), sn('relight', '☀', 'Relight'),
     ok('opacity', '◌', 'Opacity'), nx('motionblur', '≋', 'Motion blur'), sn('lipsync', '◡', 'Lip sync'), ok('transform', '⤡', 'Transform'), nx('reframe', '⬚', 'Auto reframe'));
   if (!img) t.push(nx('stabilize', '⌸', 'Stabilize'));
@@ -311,7 +312,7 @@ const ACTIONS = {
   duration(it) {
     openPanel('duration', 'Duration', b => slider(b, 'Photo length', () => it.out - it.in, v => { it.out = it.in + v; }, { min: 0.5, max: 30, step: 0.1, fmt: v => (+v).toFixed(1) + 's' }));
   },
-  adjust(it) { ACTIONS.filters(it, 'Adjust'); },
+  adjust(it) { filterPanel(it, 'Adjust'); },
   adjustBody(it, b) {
     {
       const a = it.adj;
@@ -324,16 +325,8 @@ const ACTIONS = {
       ]);
     }
   },
-  filters(it, tab) {
-    const m = media.get(it.media) || {};
-    openPanel('filters', 'Filters', b => panelTabs(b, {
-      Filters: body => {
-        catTiles(body, FILTER_CATS, () => it.filter, k => { it.filter = k; }, { thumbStyle: k => `background-image:url('${m.thumb || ''}');filter:${FILTERS[k].f}`, all: k => S.P.clips.forEach(c => { c.filter = k; }) });
-        slider(body, 'Strength', () => it.filterAmt ?? 1, v => { it.filterAmt = v; }, { min: 0, max: 1, step: 0.01, fmt: v => Math.round(v * 100) + '%' });
-      },
-      Adjust: body => ACTIONS.adjustBody(it, body),
-    }, tab));
-  },
+  filters(it, tab) { filterPanel(it, typeof tab === 'string' ? tab : 'Filters'); },
+  aiquality(it) { filterPanel(it, 'Video quality'); },
   effects(it) {
     openPanel('effects', 'Effects', b => catTiles(b, EFFECT_CATS, () => it.effect, k => { it.effect = k; }, { icon: k => EFX_ICON[k] || '✦', all: k => S.P.clips.forEach(c => { c.effect = k; }) }));
   },

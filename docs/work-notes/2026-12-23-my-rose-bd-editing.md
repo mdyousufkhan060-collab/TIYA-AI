@@ -77,3 +77,9 @@
 ## Update 8 — new logo (owner chose option C: rose + cut timeline stem)
 - New `img/logo-c-black.png`, `img/logo-c-white.png` (header/drawer, swap with light/dark in app.js); `icon-512.png`, `icon-512-dark.png`, `icon-192.png`, `apple-180.png` redrawn with logo C (app icon, install icon, og image). Banner, end card and small mark keep the MY ROSE BD rose.
 - Phone sweep after Update 7 + 8: 135 tools, 0 errors.
+
+## Update 9 — Filters panel like CapCut + export sheet from the top
+- New `js/filterpanel.js`: header tabs Filters · Adjust · Video quality; Filters = search, ★ saved (localStorage `mrbd-fav-filters`), 14 categories, Strength, 4 tall tiles of the clip's own frame at the playhead, Apply to all; Adjust = Smart (Auto adjust, Color match SOON) | Customize (9 round icons, one slider); Video quality = Reduce image noise (works), Auto adjust, Stabilize NEXT, Optical flow / Super resolution SOON. Clip bar "Video quality" now opens this tab.
+- `render.js`: 70 filters (old keys kept), optional colour layer `t`/`m` per filter; new adjust keys dn, sharp, hl, fade.
+- New `js/exportsheet.js`: "1080p ▾" / EXPORT slide a sheet down from the top: Resolution, Frame rate, Bitrate step sliders, Ending banner, Small mark, estimated size; Photo tab when it is a photo. Phone back closes it. `export.js` takes `opts.bitrate` (Mbps).
+- Tested phone light/dark + PC, export 480p at 5 Mbps OK, no errors.
