@@ -94,23 +94,33 @@ const AI_SOON = [['aivideo', '▶', 'AI video'], ['aiexpand', '⤢', 'AI expand'
 const NEXT_V = [['removebg', '◎', 'Remove BG'], ['retouch', '☺', 'Retouch'], ['stabilize', '⌸', 'Stabilize'], ['reframe', '⬚', 'Auto reframe'], ['noise', '∿', 'Reduce noise'], ['isolate', '🎙', 'Isolate voice'], ['enhvoice', '✦', 'Enhance voice'], ['audiofx', '⟳', 'Audio effects'], ['motionblur', '≋', 'Motion blur']].map(x => [...x, 'next']);
 
 export const ADD_TOOLS = [
-  ['media', '＋', 'Media'], ['audio', '♫', 'Audio'], ['text', 'T', 'Text'], ['stickers', '☺', 'Stickers'], ['overlay', '◫', 'Overlay'],
-  ['allfilters', '❖', 'Filters'], ['alleffects', '✦', 'Effects'], ['ratio', '▭', 'Ratio'], ['canvas', '◧', 'Background'],
-  ['captions', '☰', 'Captions', 'next'], ['autocut', '✂', 'Auto cut', 'next'], ['tts', '♪', 'Text to voice', 'next'], ['translate', '文', 'Translate', 'next'],
+  ['edit', '✂', 'Edit'], ['audio', '♫', 'Audio'], ['text', 'T', 'Text'], ['alleffects', '✦', 'Effects'], ['overlay', '◫', 'Overlay'],
+  ['captions', '☰', 'Captions', 'next'], ['allfilters', '❖', 'Filters'], ['alladjust', '◐', 'Adjust'], ['stickers', '☺', 'Stickers'],
+  ['genmedia', '✚', 'Generate media', 'soon'], ['avatar', '☻', 'AI avatar', 'soon'], ['ratio', '▭', 'Aspect ratio'], ['canvas', '◧', 'Background'],
+  ['media', '＋', 'Add media'], ['autocut', '⚡', 'Auto cut', 'next'], ['tts', '♪', 'Text to voice', 'next'],
 ].map(x => [x[0], x[1], x[2], x[3] || 'ok']);
 
 function clipTools(it, overlay) {
   const img = it.type === 'image';
-  const t = [['split', '✂', 'Split']];
-  if (!img) t.push(['speed', '⇆', 'Speed'], ['volume', '🔊', 'Volume']); else t.push(['duration', '⏱', 'Duration']);
-  t.push(['adjust', '◐', 'Adjust'], ['filters', '❖', 'Filters'], ['effects', '✦', 'Effects'], ['anim', '➚', 'Animation'], ['transform', '⤡', 'Transform'], ['crop', '⌗', 'Crop'], ['opacity', '◌', 'Opacity'], ['mask', '▣', 'Mask']);
-  if (!overlay) t.push(['transition', '⋈', 'Transition']);
-  t.push(['duplicate', '⧉', 'Duplicate'], ['replace', '⇄', 'Replace']);
-  if (!img) { if (!overlay) t.push(['freeze', '❚❚', 'Freeze']); t.push(['reverse', '⟲', 'Reverse'], ['extract', '♫', 'Extract audio']); }
-  if (overlay) t.push(['layerup', '⬆', 'Layer up'], ['layerdown', '⬇', 'Layer down']);
-  else t.push(['moveL', '◀', 'Move left'], ['moveR', '▶', 'Move right']);
-  t.push(['delete', '🗑', 'Delete']);
-  return t.map(x => [...x, 'ok']).concat(NEXT_V.filter(x => !img || !['noise', 'isolate', 'enhvoice', 'audiofx', 'stabilize'].includes(x[0])), AI_SOON);
+  const ok = (...x) => [...x, 'ok'], nx = (...x) => [...x, 'next'], sn = (...x) => [...x, 'soon'];
+  const t = [ok('split', '✂', 'Split')];
+  if (!img) t.push(ok('volume', '🔊', 'Volume')); else t.push(ok('duration', '⏱', 'Duration'));
+  t.push(ok('anim', '➚', 'Animations'), ok('effects', '✦', 'Effects'), ok('delete', '🗑', 'Delete'));
+  if (!img) t.push(ok('speed', '⇆', 'Speed'), ok('beats', '⚑', 'Beats'));
+  t.push(sn('aivideo', '▶', 'AI video'), ok('crop', '⌗', 'Crop'), ok('duplicate', '⧉', 'Duplicate'), ok('replace', '⇄', 'Replace'));
+  if (!overlay) t.push(ok('tooverlay', '◫', 'Overlay'));
+  t.push(ok('adjust', '◐', 'Adjust'), ok('filters', '❖', 'Filters'), nx('retouch', '☺', 'Retouch'), sn('aiquality', 'HD', 'Video quality'), nx('removebg', '◎', 'Remove BG'), sn('airemove', '⌫', 'AI remove'),
+    sn('aiexpand', '⤢', 'AI expand'), sn('airemix', '✎', 'AI remix'), sn('aiextend', '][', 'AI extend'), sn('eyecontact', '◉', 'Eye contact'), sn('relight', '☀', 'Relight'),
+    ok('opacity', '◌', 'Opacity'), nx('motionblur', '≋', 'Motion blur'), sn('lipsync', '◡', 'Lip sync'), ok('transform', '⤡', 'Transform'), nx('reframe', '⬚', 'Auto reframe'));
+  if (!img) t.push(nx('stabilize', '⌸', 'Stabilize'));
+  t.push(sn('camtrack', '⌖', 'Camera tracking'));
+  if (!img) t.push(nx('tts', '♪', 'Audio generator'), ok('extract', '♫', 'Extract audio'), nx('isolate', '🎙', 'Isolate voice'), nx('noise', '∿', 'Reduce noise'), nx('audiofx', '⟳', 'Audio effects'), nx('enhvoice', '✦', 'Enhance voice'), nx('translate', '文', 'Video translator'));
+  if (!img && !overlay) t.push(ok('freeze', '❚❚', 'Freeze'));
+  if (!img) t.push(ok('reverse', '⟲', 'Reverse'));
+  t.push(ok('mask', '▣', 'Mask'));
+  if (!overlay) t.push(ok('transition', '⋈', 'Transition'), ok('moveL', '◀', 'Move left'), ok('moveR', '▶', 'Move right'));
+  else t.push(ok('tomain', '▬', 'Main track'), ok('layerup', '⬆', 'Layer up'), ok('layerdown', '⬇', 'Layer down'));
+  return t;
 }
 export function toolsFor(sel) {
   const it = selected();
@@ -137,6 +147,12 @@ const listName = k => ({ clip: 'clips', overlay: 'overlays', text: 'texts', audi
 function startOf(it) { if (S.sel.kind === 'clip') { const l = layout(S.P).find(x => x.clip.id === it.id); return l ? l.start : 0; } return it.start || 0; }
 
 const ACTIONS = {
+  edit() { const l = layout(S.P).find(l => S.t >= l.start && S.t < l.end) || layout(S.P).slice(-1)[0]; if (!l) return toast('আগে ভিডিও বা ছবি যোগ করুন'); select('clip', l.clip.id); },
+  alladjust() { const l = layout(S.P).find(l => S.t >= l.start && S.t < l.end) || layout(S.P)[0]; if (!l) return toast('আগে ভিডিও বা ছবি যোগ করুন'); select('clip', l.clip.id); ACTIONS.adjust(l.clip); },
+  mute() { const all = S.P.clips.every(c => (c.volume ?? 1) === 0); change(P => P.clips.forEach(c => { c.volume = all ? 1 : 0; })); toast(all ? 'আওয়াজ চালু' : 'সব ক্লিপের আওয়াজ বন্ধ'); },
+  cover() { const cv = document.getElementById('cv'); try { const c = document.createElement('canvas'); const s = 160 / Math.max(cv.width, cv.height); c.width = cv.width * s; c.height = cv.height * s; c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height); change(P => { P.cover = c.toDataURL('image/jpeg', 0.75); }); toast('এই ছবিটা প্রজেক্টের কভার হলো'); } catch (e) { toast('কভার বানানো গেল না'); } },
+  tooverlay(it) { const st = startOf(it); change(P => { P.clips.splice(P.clips.findIndex(x => x.id === it.id), 1); P.overlays.push({ ...it, start: st }); }); select('overlay', it.id); toast('ক্লিপ এখন ওভারলে'); },
+  tomain(it) { change(P => { P.overlays.splice(P.overlays.findIndex(x => x.id === it.id), 1); const c = { ...it }; delete c.start; P.clips.push(c); }); select('clip', it.id); toast('মূল লাইনে নেওয়া হয়েছে'); },
   // ----- add -----
   async media() { const f = await pickFiles('filePick', true); await addMediaFiles(f, S.sel && S.sel.kind === 'clip' ? 'after' : 'end'); },
   async overlay() {
@@ -387,7 +403,7 @@ const ACTIONS = {
     openPanel('beats', 'Beats', b => {
       note(b, 'গানের তালে দাগ বসে। দাগ দেখে ক্লিপ কাটুন — ভিডিও গানের তালে মিলবে।');
       buttons(b, [
-        ['✦ Auto beats', async () => { toast('তাল খোঁজা হচ্ছে…'); const bs = await findBeats(it.media, it.in, it.out); change(P => { P.beats = bs.map(x => +(it.start + x / (it.speed || 1)).toFixed(2)); }); toast(bs.length + 'টা দাগ বসেছে'); }, 'btn-red'],
+        ['✦ Auto beats', async () => { toast('তাল খোঁজা হচ্ছে…'); const bs = await findBeats(it.media, it.in, it.out), st0 = startOf(it); change(P => { P.beats = bs.map(x => +(st0 + x / (it.speed || 1)).toFixed(2)); }); toast(bs.length + 'টা দাগ বসেছে'); }, 'btn-red'],
         ['+ Mark here', () => change(P => { P.beats = [...(P.beats || []), +S.t.toFixed(2)].sort((a, b) => a - b); })],
         ['Clear', () => change(P => { P.beats = []; })],
       ]);

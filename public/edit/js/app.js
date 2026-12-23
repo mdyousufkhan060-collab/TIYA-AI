@@ -38,24 +38,36 @@ setInterval(() => { slide = (slide + 1) % SLIDES.length; document.querySelectorA
 
 // ---------- home tools ----------
 const HOME_TOOLS = [
-  ['✂', 'Auto Cut', 'next'], ['∿', 'Clean Sound', 'next'], ['☰', 'Bangla Captions', 'next'],
-  ['◎', 'Remove BG', 'next'], ['✦', 'Enhance', 'free', 'enhance'], ['❖', 'Filters', 'free', 'filters'],
-  ['◐', 'Color', 'free', 'adjust'], ['▣', 'Cover Maker', 'free', 'cover'], ['♫', 'Music', 'free', 'music'],
+  ['⚡', 'AutoCut', 'next'], ['☺', 'Retouch', 'next'], ['✚', 'AI generator', 'soon'],
+  ['▣', 'Photo tools', 'free', 'photo'], ['◉', 'Shoot and record', 'free', 'shoot'], ['✦', 'Auto enhance', 'free', 'enhance'],
+  ['✎', 'Cover maker', 'free', 'cover'], ['☰', 'Auto captions', 'next'], ['◎', 'Remove background', 'next'],
+  ['🎙', 'Record', 'free', 'record'], ['❖', 'Filters', 'free', 'filters'], ['♫', 'Music', 'free', 'music'],
+  ['◐', 'Color', 'free', 'adjust'], ['🖥', 'Desktop editor', 'free', 'desktop'], ['⠿', 'All tools', 'free', 'all'],
 ];
-$('homeTools').innerHTML = HOME_TOOLS.map((t, i) => `<button data-i="${i}"><span class="tag ${t[2] === 'free' ? 'free' : 'next'}">${t[2] === 'free' ? 'FREE' : 'NEXT'}</span><span class="ic">${t[0]}</span>${t[1]}</button>`).join('');
+const TAGS = { free: ['free', 'FREE'], next: ['next', 'NEXT'], soon: ['soon', 'SOON'] };
+$('homeTools').innerHTML = HOME_TOOLS.map((t, i) => `<button data-i="${i}">${t[3] === 'all' || t[3] === 'desktop' ? '' : `<span class="tag ${TAGS[t[2]][0]}">${TAGS[t[2]][1]}</span>`}<span class="ic">${t[0]}</span>${t[1]}</button>`).join('');
 $('homeTools').querySelectorAll('button').forEach(b => b.onclick = async () => {
   const t = HOME_TOOLS[+b.dataset.i];
-  if (t[2] !== 'free') return toast('এই টুলটা পরের আপডেটে চালু হবে');
-  if (t[3] === 'cover') return startPhoto({ ratio: '16:9', name: 'Cover' });
-  const files = await pickFiles('filePick', true); if (!files.length) return;
+  if (t[2] === 'next') return toast('এই টুলটা পরের আপডেটে চালু হবে');
+  if (t[2] === 'soon') return toast('শীঘ্রই আসছে');
+  const k = t[3];
+  if (k === 'all') return showTab('ai');
+  if (k === 'desktop') return toast('কম্পিউটারে myrosebd.com/edit খুলুন — বড় এডিটর আসবে, একই প্রজেক্ট সিস্টেম', 3500);
+  if (k === 'cover') return startPhoto({ ratio: '16:9', name: 'Cover' });
+  if (k === 'photo') return startPhoto();
+  if (k === 'record') { await startNew({ name: 'Voice' }); runTool('audio', 'ok'); return; }
+  let files;
+  if (k === 'shoot') { const f = $('camPick'); files = await new Promise(r => { f.value = ''; f.onchange = () => r([...f.files]); f.click(); }); }
+  else files = await pickFiles('filePick', true);
+  if (!files.length) return;
   await startNew({}, files);
   const first = S.P.clips[0];
   if (!first) return;
   select('clip', first.id);
-  if (t[3] === 'enhance') { change(() => Object.assign(first.adj, { br: 0.06, ct: 0.14, sat: 0.2, warm: 0.05 })); toast('ছবি উজ্জ্বল ও পরিষ্কার করা হয়েছে'); runTool('adjust', 'ok'); }
-  if (t[3] === 'filters') runTool('filters', 'ok');
-  if (t[3] === 'adjust') runTool('adjust', 'ok');
-  if (t[3] === 'music') { select(null); runTool('audio', 'ok'); }
+  if (k === 'enhance') { change(() => Object.assign(first.adj, { br: 0.06, ct: 0.14, sat: 0.2, warm: 0.05 })); toast('ছবি উজ্জ্বল ও পরিষ্কার করা হয়েছে'); runTool('adjust', 'ok'); }
+  if (k === 'filters') runTool('filters', 'ok');
+  if (k === 'adjust') runTool('adjust', 'ok');
+  if (k === 'music') { select(null); runTool('audio', 'ok'); }
 });
 
 // ---------- templates ----------
@@ -88,6 +100,11 @@ $('tpls').querySelectorAll('button').forEach(b => b.onclick = () => {
 
 // ---------- AI list ----------
 const AI = [
+  ['✂', 'Split · Trim · Delete', 'ভিডিও কাটা, ছোট করা, জোড়া', 'ok'], ['⇆', 'Speed · Reverse · Freeze', 'দ্রুত/ধীর, উল্টো, থামানো ছবি', 'ok'],
+  ['T', 'Text · Stickers', 'বাংলা লেখা, ৮ রকম স্টাইল, ইমোজি', 'ok'], ['♫', 'Music · Sound effects · Record', 'ফোনের গান, ১০টা ফ্রি সাউন্ড, নিজের কণ্ঠ', 'ok'],
+  ['❖', 'Filters · Adjust · Effects', '১৩ ফিল্টার, রং ঠিক করা, ১২ ইফেক্ট', 'ok'], ['⋈', 'Transitions · Animations', '১০ ট্রানজিশন, ১০ অ্যানিমেশন', 'ok'],
+  ['⌗', 'Crop · Mask · Transform · Opacity', 'কাটা, আকার, ঘোরানো', 'ok'], ['◫', 'Overlay · Background · Ratio', 'ভিডিওর উপর ছবি/ভিডিও, ঝাপসা পেছন', 'ok'],
+  ['♪', 'Extract audio · Fade · Volume', 'আওয়াজ আলাদা, আস্তে শুরু/শেষ', 'ok'], ['⬇', 'Export 480p–4K · Photo JPG/PNG', 'শেষে MY ROSE BD ব্যানার', 'ok'],
   ['✦', 'Auto enhance', 'এক চাপে ছবি ও ভিডিও উজ্জ্বল', 'ok'], ['⚑', 'Auto beats', 'গানের তাল খুঁজে দাগ বসায়', 'ok'],
   ['☰', 'Bangla captions', 'কথা শুনে বাংলা লেখা বসাবে', 'next'], ['∿', 'Clean sound', 'আওয়াজের শব্দ দূর করবে', 'next'], ['◎', 'Remove background', 'পেছনের দৃশ্য সরাবে', 'next'],
   ['☺', 'Retouch', 'মুখ মসৃণ', 'next'], ['文', 'Translate', 'বাংলা ↔ ইংরেজি', 'next'], ['♪', 'Text to voice', 'লেখা থেকে আওয়াজ', 'next'], ['✂', 'Auto cut', 'চুপ থাকা অংশ কেটে দেবে', 'next'],
@@ -96,13 +113,33 @@ const AI = [
 $('aiList').innerHTML = AI.map(a => `<div class="row"><div class="ic">${a[0]}</div><div class="tx"><b>${a[1]}</b><small class="bn">${a[2]}</small></div><span class="chipst ${a[3] === 'ok' ? 'ok' : 'nx'}">${a[3] === 'ok' ? 'READY' : a[3] === 'next' ? 'NEXT' : 'SOON'}</span></div>`).join('');
 
 // ---------- projects ----------
+let libFilter = 'all';
 async function drawProjects() {
   const list = await listProjects();
-  const fmtD = s => { s = Math.round(s || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const fmtD = s => { s = Math.round(s || 0); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+  const ago = t => { const d = Math.floor((Date.now() - t) / 86400000); return d <= 0 ? 'Today' : d === 1 ? 'Yesterday' : d + ' days ago'; };
   $('recent').innerHTML = list.length ? list.slice(0, 10).map(p => `<div class="pj" data-id="${p.id}"><div class="th" style="background-image:url('${p.thumb || ''}')"><b>${fmtD(p.dur)}</b></div><small>${esc(p.name)}</small></div>`).join('') : '<div class="empty bn">এখনও কোনো প্রজেক্ট নেই — NEW VIDEO চাপুন</div>';
-  $('allProjects').innerHTML = list.length ? list.map(p => `<div class="pj" data-id="${p.id}"><div class="th" style="background-image:url('${p.thumb || ''}')"></div><div class="bar"><span>${esc(p.name)}</span><button data-del="${p.id}" aria-label="Delete">🗑</button></div></div>`).join('') : '<p class="note">এখনও কোনো প্রজেক্ট নেই।</p>';
-  document.querySelectorAll('.pj[data-id]').forEach(e => e.querySelector('.th').onclick = async () => { const P = await openProject(e.dataset.id); if (P) openEditor(P, true); else toast('প্রজেক্ট খোলা গেল না'); });
-  document.querySelectorAll('[data-del]').forEach(b => b.onclick = async ev => { ev.stopPropagation(); if (confirm('এই প্রজেক্ট মুছে ফেলবেন?')) { await deleteProject(b.dataset.del); drawProjects(); } });
+  const shown = list.filter(p => libFilter === 'all' || (libFilter === 'photo' ? p.photo : !p.photo));
+  $('allProjects').innerHTML = `<div class="chips ctl">${[['all', 'All'], ['video', 'Video'], ['photo', 'Photo']].map(([k, n]) => `<button data-lf="${k}" class="${libFilter === k ? 'a' : ''}">${n}</button>`).join('')}</div>
+    <div class="ctl" style="font-weight:700">${shown.length} projects</div>` +
+    (shown.length ? shown.map(p => `<div class="lrow pj" data-id="${p.id}"><div class="th" style="background-image:url('${p.thumb || ''}')"></div><div class="tx open"><b>${esc(p.name)}</b><small>${ago(p.updated)}</small><small>✂ ${(p.size / 1048576).toFixed(0)}MB · ${fmtD(p.dur)}</small></div><button class="more" data-more="${p.id}" aria-label="More">⋯</button></div>`).join('') : '<p class="note">এখনও কোনো প্রজেক্ট নেই।</p>');
+  $('allProjects').querySelectorAll('[data-lf]').forEach(b => b.onclick = () => { libFilter = b.dataset.lf; drawProjects(); });
+  const open = async id => { const P = await openProject(id); if (P) openEditor(P, true); else toast('প্রজেক্ট খোলা গেল না'); };
+  document.querySelectorAll('#recent .pj').forEach(e => e.onclick = () => open(e.dataset.id));
+  document.querySelectorAll('#allProjects .lrow').forEach(e => { e.querySelector('.th').onclick = () => open(e.dataset.id); e.querySelector('.open').onclick = () => open(e.dataset.id); });
+  document.querySelectorAll('[data-more]').forEach(b => b.onclick = ev => { ev.stopPropagation(); projectMenu(b.dataset.more, list.find(p => p.id === b.dataset.more)); });
+}
+function projectMenu(id, p) {
+  const m = $('modal'); const box = m.querySelector('.box');
+  box.innerHTML = `<div class="mh">${esc(p.name)}<div class="sp"></div><button class="ib" id="pmX">✕</button></div><div class="mb list" style="padding:0 14px">
+    <button class="row" id="pmOpen" style="width:100%"><div class="ic">▶</div><div class="tx"><b>Open</b></div></button>
+    <button class="row" id="pmRen" style="width:100%"><div class="ic">✎</div><div class="tx"><b>Rename</b></div></button>
+    <button class="row" id="pmDel" style="width:100%"><div class="ic">🗑</div><div class="tx"><b>Delete</b><small class="bn">ফোন থেকে পুরোপুরি মুছে যাবে</small></div></button></div>`;
+  m.classList.add('on');
+  $('pmX').onclick = () => m.classList.remove('on');
+  $('pmOpen').onclick = async () => { m.classList.remove('on'); const P = await openProject(id); if (P) openEditor(P, true); };
+  $('pmRen').onclick = async () => { const n = prompt('Project name', p.name); if (!n || !n.trim()) return; const P = await openProject(id); if (!P) return; P.name = n.trim().slice(0, 60); setProject(P); await saveNow(); m.classList.remove('on'); drawProjects(); };
+  $('pmDel').onclick = async () => { if (!confirm('এই প্রজেক্ট মুছে ফেলবেন?')) return; await deleteProject(id); m.classList.remove('on'); drawProjects(); };
 }
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 

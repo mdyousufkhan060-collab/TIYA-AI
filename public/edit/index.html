@@ -45,14 +45,14 @@
       <div class="tpls" id="tpls"></div>
     </div></div>
     <div class="page" data-page="ai"><div class="wrap">
-      <div class="sec"><span>AI TOOLS</span></div>
+      <div class="sec"><span>ALL TOOLS</span></div>
       <p class="note" style="margin-bottom:10px">READY = এখনই কাজ করে। NEXT = পরের আপডেটে আসছে। SOON = পরে আসবে।</p>
       <div class="list" id="aiList"></div>
     </div></div>
     <div class="page" data-page="library"><div class="wrap">
       <div class="sec"><span>MY PROJECTS</span></div>
       <p class="note" style="margin-bottom:12px">সব প্রজেক্ট আপনার ফোনেই থাকে, কোথাও আপলোড হয় না।</p>
-      <div class="pgrid" id="allProjects"></div>
+      <div id="allProjects"></div>
     </div></div>
     <div class="page" data-page="me"><div class="wrap">
       <div class="sec"><span>SETTINGS</span></div>
@@ -84,13 +84,14 @@
     <button class="ib" id="undoBtn" aria-label="Undo">↶</button>
     <button class="ib" id="redoBtn" aria-label="Redo">↷</button>
     <button class="ib themeBtn" aria-label="Light or dark">☀</button>
+    <button class="reschip" id="resBtn">1080p ▾</button>
     <button class="btn-red" id="exportBtn">EXPORT</button>
   </div>
   <div class="main">
     <div id="leftnav"></div>
     <div class="center">
       <div id="stage"><canvas id="cv"></canvas><div class="hint hide" id="stageHint"><div style="font-size:40px">＋</div><div class="bn">ভিডিও বা ছবি যোগ করুন</div><button class="btn-red" id="hintAdd">ADD MEDIA</button></div></div>
-      <div class="pbar"><span id="tcur">00:00</span><span>/</span><span id="tdur">00:00</span><div class="sp"></div><button class="play" id="playBtn">▶</button><div class="sp"></div><button class="zm" id="zOut">−</button><button class="zm" id="zIn">＋</button></div>
+      <div class="pbar"><button class="zm" id="fsBtn" aria-label="Full screen">⛶</button><span id="tcur">00:00</span><span>/</span><span id="tdur">00:00</span><div class="sp"></div><button class="play" id="playBtn">▶</button><div class="sp"></div><button class="zm" id="zOut">−</button><button class="zm" id="zIn">＋</button></div>
       <div id="timeline"></div>
       <div id="tools"></div>
     </div>
@@ -112,6 +113,7 @@
 <input type="file" id="filePick" accept="video/*,image/*" multiple hidden>
 <input type="file" id="audioPick" accept="audio/*,video/*" hidden>
 <input type="file" id="onePick" accept="video/*,image/*" hidden>
+<input type="file" id="camPick" accept="video/*" capture="environment" hidden>
 <script type="module" src="/edit/js/app.js?v=1"></script>
 </body>
 </html>

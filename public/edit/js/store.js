@@ -173,7 +173,7 @@ export async function saveNow() {
       m.saved = true;
     }
     const first = P.clips[0] && media.get(P.clips[0].media);
-    await tx('projects', 'readwrite', s => s.put({ id: P.id, name: P.name, updated: P.updated, json: JSON.stringify(P), thumb: first ? first.thumb : '', dur: totalDur(P) }));
+    await tx('projects', 'readwrite', s => s.put({ id: P.id, name: P.name, updated: P.updated, json: JSON.stringify(P), thumb: P.cover || (first ? first.thumb : ''), dur: totalDur(P), size: [...used].reduce((a, id) => a + ((media.get(id) || {}).blob || { size: 0 }).size, 0) }));
   } catch (e) { console.warn('save failed', e); }
 }
 export function usedMedia(P) {
@@ -184,7 +184,7 @@ export function usedMedia(P) {
 export function listProjects() {
   return db().then(d => new Promise(res => {
     const out = []; const r = d.transaction('projects').objectStore('projects').openCursor();
-    r.onsuccess = () => { const c = r.result; if (c) { const v = c.value; out.push({ id: v.id, name: v.name, updated: v.updated, thumb: v.thumb, dur: v.dur }); c.continue(); } else res(out.sort((a, b) => b.updated - a.updated)); };
+    r.onsuccess = () => { const c = r.result; if (c) { const v = c.value; out.push({ id: v.id, name: v.name, updated: v.updated, thumb: v.thumb, dur: v.dur, size: v.size || 0, photo: /"photo":true/.test(v.json) }); c.continue(); } else res(out.sort((a, b) => b.updated - a.updated)); };
     r.onerror = () => res([]);
   })).catch(() => []);
 }

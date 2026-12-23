@@ -2,11 +2,11 @@
 import { S, media, layout, clipDur, totalDur, select, snapshot, scheduleSave, emit } from './store.js';
 import * as player from './player.js';
 
-let host, sc, inner, pps = 60, ignoreScroll = false, onAdd = null, onTrans = null;
+let host, sc, inner, pps = 60, ignoreScroll = false, onAdd = null, onTrans = null, onSide = null;
 const ROW = 44, GAP = 6, TOP = 24;
 
 export function initTimeline(el, opts) {
-  host = el; onAdd = opts.onAdd; onTrans = opts.onTrans;
+  host = el; onAdd = opts.onAdd; onTrans = opts.onTrans; onSide = opts.onSide;
   host.innerHTML = '<div class="sc"><div class="in"></div></div><div class="ph"></div>';
   sc = host.querySelector('.sc'); inner = host.querySelector('.in');
   sc.addEventListener('scroll', () => {
@@ -64,7 +64,9 @@ export function renderTimeline() {
     }
   });
   const endX = p + (L.length ? L[L.length - 1].end : 0) * pps + 6;
-  html.push(`<div class="addend" data-add="1" style="left:${endX}px;top:0">＋</div></div>`);
+  html.push(`<div class="addend" data-add="1" style="left:${endX}px;top:0">＋</div>`);
+  const muted = P.clips.length && P.clips.every(c => (c.volume ?? 1) === 0);
+  html.push(`<button class="side" data-side="mute" style="left:${p - 128}px">${muted ? '🔇' : '🔊'}<small>${muted ? 'Unmute' : 'Mute clip'}</small></button><button class="side" data-side="cover" style="left:${p - 64}px">✎<small>Cover</small></button></div>`);
   y += ROW + GAP;
   const groups = [
     ['overlay', P.overlays, o => o.start, o => clipDur(o), 'o', o => '◫ ' + ((media.get(o.media) || {}).name || 'Overlay')],
@@ -81,6 +83,9 @@ export function renderTimeline() {
     }
     y += n * (ROW - 12 + 4) + GAP;
   }
+  const tl = Math.max(total, 4) * pps;
+  if (!P.audios.length) { html.push(`<div class="addrow" data-addrow="audio" style="top:${y}px;left:${p}px;width:${tl}px">＋ Add audio</div>`); y += ROW - 12 + GAP; }
+  if (!P.texts.length) { html.push(`<div class="addrow" data-addrow="text" style="top:${y}px;left:${p}px;width:${tl}px">＋ Add text</div>`); y += ROW - 12 + GAP; }
   inner.style.width = width + 'px';
   inner.style.height = Math.max(sc.clientHeight, y + 10) + 'px';
   inner.innerHTML = html.join('');
@@ -144,6 +149,8 @@ function bind() {
   });
   inner.querySelectorAll('.trn').forEach(t => t.addEventListener('click', () => onTrans && onTrans(t.dataset.trans)));
   const a = inner.querySelector('[data-add]'); if (a) a.addEventListener('click', () => onAdd && onAdd());
+  inner.querySelectorAll('[data-side]').forEach(b => b.addEventListener('click', () => onSide && onSide(b.dataset.side)));
+  inner.querySelectorAll('[data-addrow]').forEach(b => b.addEventListener('click', () => onSide && onSide(b.dataset.addrow)));
 }
 let liveRaf = 0;
 function renderLive() { cancelAnimationFrame(liveRaf); liveRaf = requestAnimationFrame(() => { player.refresh(); emit('live'); }); }

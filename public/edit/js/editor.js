@@ -12,7 +12,9 @@ let inited = false;
 export function initEditor(onBack) {
   if (inited) return; inited = true;
   player.attach($('cv'));
-  initTimeline($('timeline'), { onAdd: () => runTool('media'), onTrans: id => transitionPanel(id) });
+  initTimeline($('timeline'), { onAdd: () => runTool('media'), onTrans: id => transitionPanel(id), onSide: k => { select(null); runTool(k, 'ok'); } });
+  $('fsBtn').onclick = () => { const st = $('stage'); if (document.fullscreenElement) document.exitFullscreen(); else if (st.requestFullscreen) st.requestFullscreen().catch(() => {}); };
+  $('resBtn').onclick = openExport;
   $('playBtn').onclick = () => player.toggle();
   $('zIn').onclick = () => zoom(1.4); $('zOut').onclick = () => zoom(1 / 1.4);
   $('undoBtn').onclick = undo; $('redoBtn').onclick = redo;
@@ -161,6 +163,7 @@ function openExport() {
     $('exRes').innerHTML = ''; $('exFps').innerHTML = '';
     for (const [k, v] of Object.entries(RES)) { const b = document.createElement('button'); b.textContent = v; if (+k === exp.short) b.className = 'a'; b.onclick = () => { exp.short = +k; drawChips(); }; $('exRes').appendChild(b); }
     for (const f of [24, 25, 30, 50, 60]) { const b = document.createElement('button'); b.textContent = f; if (f === exp.fps) b.className = 'a'; b.onclick = () => { exp.fps = f; drawChips(); }; $('exFps').appendChild(b); }
+    $('resBtn').textContent = RES[exp.short] + ' ▾';
     const d = totalDur(P) + (P.endBanner ? 1.5 : 0);
     $('exInfo').textContent = `দৈর্ঘ্য ${fmt(d)} · আনুমানিক ${Math.max(1, Math.round(d * exp.short * exp.short * 1.78 * exp.fps * 0.12 / 8 / 1e6))} MB`;
   };
