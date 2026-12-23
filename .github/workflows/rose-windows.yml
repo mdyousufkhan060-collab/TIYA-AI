@@ -8,6 +8,9 @@ on:
         description: 'Package version (must be higher than the one in the Store), e.g. 1.1.0.0'
         required: true
         default: '1.1.0.0'
+  # Dec 23 2026: a push to branch release-windows also builds; the version is read from desktop/msix/next-version.txt
+  push:
+    branches: [release-windows]
 permissions:
   contents: write
 jobs:
@@ -16,6 +19,13 @@ jobs:
     defaults: { run: { working-directory: desktop } }
     steps:
       - uses: actions/checkout@v4
+      - name: Version
+        shell: pwsh
+        run: |
+          $v = '${{ github.event.inputs.version }}'
+          if (-not $v) { $v = (Get-Content msix/next-version.txt -Raw).Trim() }
+          if ($v -notmatch '^\d+\.\d+\.\d+\.0$') { throw "bad version $v" }
+          "V=$v" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - uses: dtolnay/rust-toolchain@stable
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
@@ -76,7 +86,7 @@ jobs:
       - name: Make MSIX
         shell: pwsh
         run: |
-          $v = '${{ github.event.inputs.version }}'
+          $v = '${{ env.V }}'
           $pkg = 'pkg'; New-Item -ItemType Directory -Force $pkg | Out-Null
           Copy-Item src-tauri/target/release/rose-desktop.exe $pkg/
           Copy-Item -Recurse rose-py $pkg/rose-py   # the sealed Python helper (pyhelper.rs checks its seal)
@@ -92,7 +102,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'makeappx bundle failed' }
       - uses: actions/upload-artifact@v4
         with:
-          name: ROSE-Windows-${{ github.event.inputs.version }}
+          name: ROSE-Windows-${{ env.V }}
           path: |
             desktop/ROSE-*.msix
             desktop/ROSE-*.msixbundle
@@ -100,7 +110,7 @@ jobs:
       - name: Keep the build on branch windows-build (so ROSE can hand it over directly)
         shell: pwsh
         run: |
-          $v = '${{ github.event.inputs.version }}'
+          $v = '${{ env.V }}'
           New-Item -ItemType Directory -Force out | Out-Null
           Copy-Item src-tauri/target/release/rose-desktop.exe out/ROSE.exe
           Copy-Item "ROSE-$v.msix" out/
