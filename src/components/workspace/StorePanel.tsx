@@ -35,6 +35,7 @@ import { ShopMenuEnd, ShopMenuRose, ShopMenuSearch, ShopMenuTop, shopMenuBg } fr
 import { AdminNav, type NavGroup, type NavItem } from '../admin/AdminNav';
 import { BusinessInbox } from './BusinessInbox';
 import { RestockRow } from './RestockRow';
+import { NairaPriceCheck } from './NairaPriceCheck'; // Dec 23 2026: NAIRA check before a price change
 import { ensureNamePlate } from '../../lib/shopNamePlate'; // 🔒 Dec 14 2026: link name plate
 import { ZayanPostCard, type NewPost } from './ZayanPostCard'; // 🔒 Dec 14 2026: ZAYAN post after a new product
 import { miraDescribe } from '../../lib/miraDescribe'; // 🔒 Dec 14 2026: MIRA writes empty descriptions // 🔒 Dec 14 2026: back-in-stock waiting customers
@@ -3597,6 +3598,7 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
             <label className="block text-[10.5px] text-slate-400">Old price<input className={input + ' mt-1'} value={edit.old_price ?? ''} onChange={(e) => set('old_price', e.target.value.replace(/[^\d.]/g, ''))} placeholder="optional" inputMode="decimal" /></label>
             <label className="block text-[10.5px] text-slate-400">Stock *<input className={input + ' mt-1'} value={edit.stock ?? ''} onChange={(e) => set('stock', e.target.value.replace(/[^\d]/g, ''))} placeholder="0" inputMode="numeric" /></label>
           </div>
+          <NairaPriceCheck storeId={store.id} id={edit.id} name={edit.name} oldPrice={Number(prods.find((x) => x.id === edit.id)?.price) || 0} newPrice={Number(edit.price) || 0} cost={Number(edit.cost_price) || 0} hasOld={Number(edit.old_price) > 0} onOffer={(o) => set('old_price', String(o))} />
           <label className="block text-[10.5px] text-slate-400">
             Purchase price (your cost, customers never see it) · for profit reports
             <input className={input + ' mt-1'} value={edit.cost_price ?? ''} onChange={(e) => set('cost_price', e.target.value.replace(/[^\d.]/g, ''))} placeholder="e.g. 300" inputMode="decimal" />
