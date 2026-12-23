@@ -591,6 +591,7 @@ export default function App() {
       if (cmd.storeTab) {
         try { localStorage.setItem('rose_store_open_tab', cmd.storeTab); } catch { /* ignore */ }
         window.dispatchEvent(new CustomEvent('rose-store-tab', { detail: cmd.storeTab }));
+        void import('./lib/adminPoint').then((m) => m.pointAdmin(cmd.storeTab || '')); // Dec 23 2026: yellow ring on the bar ROSE opened
       }
       if (cmd.tab === 'settings') window.dispatchEvent(new Event('rose-pc-show-app'));
       navigateTo(cmd.tab, cmd.page || 'hub', cmd.subpage ?? null);
