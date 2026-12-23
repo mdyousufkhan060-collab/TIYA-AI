@@ -4,6 +4,7 @@ import { FILTERS, EFFECTS, EFFECT_CATS, ANIMS, TEXT_ANIMS, TRANSITIONS, TRANS_CA
 import * as player from './player.js';
 import { findBeats } from './audiomix.js';
 import { SFX, makeSfx } from './sfx.js';
+import { cleanMediaFor } from './denoise.js';
 
 export const toast = (msg, ms = 2200) => { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), ms); };
 const NEXT_MSG = 'এই টুলটা পরের আপডেটে চালু হবে';
@@ -152,7 +153,7 @@ function clipTools(it, overlay) {
     ok('opacity', '◌', 'Opacity'), nx('motionblur', '≋', 'Motion blur'), sn('lipsync', '◡', 'Lip sync'), ok('transform', '⤡', 'Transform'), nx('reframe', '⬚', 'Auto reframe'));
   if (!img) t.push(nx('stabilize', '⌸', 'Stabilize'));
   t.push(sn('camtrack', '⌖', 'Camera tracking'));
-  if (!img) t.push(nx('tts', '♪', 'Audio generator'), ok('extract', '♫', 'Extract audio'), nx('isolate', '🎙', 'Isolate voice'), nx('noise', '∿', 'Reduce noise'), nx('audiofx', '⟳', 'Audio effects'), nx('enhvoice', '✦', 'Enhance voice'), nx('translate', '文', 'Video translator'));
+  if (!img) t.push(nx('tts', '♪', 'Audio generator'), ok('extract', '♫', 'Extract audio'), nx('isolate', '🎙', 'Isolate voice'), ['noise', '∿', 'Reduce noise', 'ok', !!it.denoise], nx('audiofx', '⟳', 'Audio effects'), nx('enhvoice', '✦', 'Enhance voice'), nx('translate', '文', 'Video translator'));
   if (!img && !overlay) t.push(ok('freeze', '❚❚', 'Freeze'));
   if (!img) t.push(ok('reverse', '⟲', 'Reverse'));
   t.push(ok('mask', '▣', 'Mask'));
@@ -169,7 +170,7 @@ export function toolsFor(sel) {
     if (it.kind === 'sticker') return [['tsize', '⤡', 'Size'], ['anim', '➚', 'Animation'], ['split', '✂', 'Split'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete']].map(x => [...x, 'ok']);
     return [['tedit', '✎', 'Edit'], ['tstyle', 'Aa', 'Styles'], ['tfont', 'F', 'Fonts'], ['tsize', '⤡', 'Size'], ['tanim', '➚', 'Animations'], ['split', '✂', 'Split'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete']].map(x => [...x, 'ok']);
   }
-  if (sel.kind === 'audio') return [['split', '✂', 'Split'], ['volume', '🔊', 'Volume'], ['speed', '⇆', 'Speed'], ['beats', '⚑', 'Beats'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete']].map(x => [...x, 'ok']).concat(NEXT_V.filter(x => ['noise', 'isolate', 'enhvoice', 'audiofx'].includes(x[0])));
+  if (sel.kind === 'audio') return [['split', '✂', 'Split'], ['volume', '🔊', 'Volume'], ['speed', '⇆', 'Speed'], ['beats', '⚑', 'Beats'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete']].map(x => [...x, 'ok']).concat([['noise', '∿', 'Reduce noise', 'ok', !!it.denoise]], NEXT_V.filter(x => ['isolate', 'enhvoice', 'audiofx'].includes(x[0])));
   return ADD_TOOLS;
 }
 
@@ -185,6 +186,17 @@ const listName = k => ({ clip: 'clips', overlay: 'overlays', text: 'texts', audi
 function startOf(it) { if (S.sel.kind === 'clip') { const l = layout(S.P).find(x => x.clip.id === it.id); return l ? l.start : 0; } return it.start || 0; }
 
 const ACTIONS = {
+  // one tap: background noise (fan, AC, hiss) removed from this clip's sound; tap again = off
+  async noise(it) {
+    if (!it || !it.media) return;
+    if (it.denoise) { change(() => { it.denoise = false; }); player.refresh(); return toast('Reduce noise বন্ধ'); }
+    const m = media.get(it.media); if (!m || m.kind === 'image') return toast('এই ক্লিপে আওয়াজ নেই');
+    toast('আওয়াজ পরিষ্কার হচ্ছে… ০%', 60000);
+    const id = await cleanMediaFor(it.media, p => toast('আওয়াজ পরিষ্কার হচ্ছে… ' + Math.round(p * 100).toLocaleString('bn-BD') + '%', 60000)).catch(() => null);
+    if (!id) return toast('এই ক্লিপে আওয়াজ পাওয়া যায়নি');
+    change(() => { it.denoise = true; it.cleanMedia = id; });
+    player.refresh(); toast('Reduce noise চালু — পেছনের শব্দ সরানো হয়েছে');
+  },
   edit() { const l = layout(S.P).find(l => S.t >= l.start && S.t < l.end) || layout(S.P).slice(-1)[0]; if (!l) return toast('আগে ভিডিও বা ছবি যোগ করুন'); select('clip', l.clip.id); },
   alladjust() { const l = layout(S.P).find(l => S.t >= l.start && S.t < l.end) || layout(S.P)[0]; if (!l) return toast('আগে ভিডিও বা ছবি যোগ করুন'); select('clip', l.clip.id); ACTIONS.adjust(l.clip); },
   mute() { const all = S.P.clips.every(c => (c.volume ?? 1) === 0); change(P => P.clips.forEach(c => { c.volume = all ? 1 : 0; })); toast(all ? 'আওয়াজ চালু' : 'সব ক্লিপের আওয়াজ বন্ধ'); },

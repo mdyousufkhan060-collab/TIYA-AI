@@ -25,6 +25,7 @@ export async function mixProject(P, total, sampleRate = 48000, onStep) {
   for (const l of layout(P)) parts.push({ it: l.clip, start: l.start, dur: l.dur, tin: l.transIn, tout: l.transOut });
   for (const o of P.overlays) parts.push({ it: o, start: o.start, dur: clipDur(o) });
   for (const a of P.audios) parts.push({ it: a, start: a.start, dur: clipDur(a) });
+  for (const x of parts) if (x.it.denoise && x.it.cleanMedia && media.get(x.it.cleanMedia)) x.it = { ...x.it, media: x.it.cleanMedia };
   const useful = parts.filter(x => (x.it.volume ?? 1) > 0 && x.it.media && media.get(x.it.media) && media.get(x.it.media).kind !== 'image' && x.start < total);
   if (!useful.length) return null;
   const off = new OfflineAudioContext(2, Math.max(1, Math.ceil(total * sampleRate)), sampleRate);

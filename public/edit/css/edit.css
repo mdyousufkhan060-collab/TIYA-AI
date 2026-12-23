@@ -244,3 +244,32 @@ input[type=range]{width:100%;accent-color:var(--red);padding:0;border:0;backgrou
 .tabs button{font-weight:600;letter-spacing:0;font-size:11px}
 .recent .pj .th{width:96px;height:96px}
 @media (min-width:900px){#home .banner{height:360px}#home .big2{max-width:1100px}}
+/* ---- editor tool bar like CapCut (Dec 23 21:18): thin icons, big labels, grey back block on the left ---- */
+#tools{height:96px;flex-basis:96px;padding:0;gap:0;align-items:stretch}
+#tools .tb{min-width:84px;padding:12px 6px 8px;gap:7px;font-size:13px;font-weight:500;color:var(--fg)}
+#tools .tb .ic{height:28px;line-height:0;font-size:24px}
+#tools .tb.back{position:sticky;left:0;z-index:2;min-width:58px;width:58px;background:var(--bg2);margin:8px 6px 8px 4px;justify-content:center;border:0}
+#tools .tb.off{opacity:.38}
+#tools .tb .tg{top:6px;right:8px}
+#tools .tb .ontg{background:#16a34a}
+#tools .tb.on .ic{color:#16a34a}
+@media (min-width:900px){#tools{height:auto}#tools .tb{min-width:auto;padding:8px 10px;font-size:12px}#tools .tb .ic svg{width:18px;height:18px}#tools .tb .ic{height:auto}#leftnav .tb .ic{line-height:0}#leftnav .tb .ic svg{width:24px;height:24px}}
+
+/* ---- home cards float over the banner, round and soft (owner Dec 23 21:17: round shape here, blends with the banner) ---- */
+#home .banner{border-radius:0 0 0 0!important}
+#home .banner::after{content:'';position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(to bottom,rgba(255,255,255,0),var(--bg));pointer-events:none;z-index:1}
+#home .big2{margin-top:-92px;gap:12px}
+#home .big2 button{border-radius:20px!important;background:rgba(255,255,255,.72)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.6)!important;box-shadow:0 10px 30px rgba(0,0,0,.10);height:128px}
+body.dark #home .big2 button{background:rgba(20,20,22,.72)!important;border-color:rgba(255,255,255,.12)!important}
+body.dark #home .banner::after{background:linear-gradient(to bottom,rgba(0,0,0,0),#000)}
+#home .big2 button svg rect{rx:7px}
+#home .big2 button span svg{border-radius:8px!important}
+#home .recent .pj .th{border-radius:16px!important;border:0}
+#home .recent .pj .th b{border-radius:0 0 0 16px!important;background:none;text-shadow:0 1px 3px rgba(0,0,0,.8);font-size:12px}
+#home .grid9 button{border-radius:16px!important}
+#home .banner .sl .u{border-radius:999px!important}
+#home .banner .dots i{border-radius:3px!important}
+#home .banner .sl .u{bottom:124px}
+#home .banner .dots{bottom:132px}
+#home .banner .sl img{bottom:104px;width:150px}
+#home .banner .sl h3{margin-top:4px}

@@ -5,6 +5,7 @@ import { initTimeline, renderTimeline, syncScroll, zoom, fmt } from './timeline.
 import { toolsFor, runTool, openPanel, closePanel, emptyPanel, currentPanel, transitionPanel, addMediaFiles, pickFiles, toast, ADD_TOOLS } from './tools.js';
 import { exportVideo, exportPhoto, canExport } from './export.js';
 import { makeAllStrips } from './strip.js';
+import { TOOL_ICONS } from './icons.js';
 
 const $ = id => document.getElementById(id);
 const isPC = () => window.matchMedia('(min-width:900px)').matches;
@@ -65,10 +66,10 @@ function autoPanel() {
 }
 
 function toolBtn(t, onClick) {
-  const [id, ic, label, state] = t;
+  const [id, ic, label, state, on] = t;
   const b = document.createElement('button');
-  b.className = 'tb' + (state !== 'ok' ? ' off' : '') + (id === 'back' ? ' back' : '');
-  b.innerHTML = `<span class="ic">${ic}</span>${label}${state === 'next' ? '<span class="tg">NEXT</span>' : state === 'soon' ? '<span class="tg">SOON</span>' : ''}`;
+  b.className = 'tb' + (state !== 'ok' ? ' off' : '') + (id === 'back' ? ' back' : '') + (on ? ' on' : '');
+  b.innerHTML = `<span class="ic">${TOOL_ICONS[id] || ic}</span>${id === 'back' ? '' : label}${on ? '<span class="tg ontg">ON</span>' : ''}`;
   b.onclick = onClick || (() => runTool(id, state));
   return b;
 }

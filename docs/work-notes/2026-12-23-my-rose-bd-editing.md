@@ -45,3 +45,8 @@
   - Transitions: 20 in Basic, Slide, Zoom, Mask (wipe, circle, diamond, heart, blinds), Glitch.
   - Animations: In | Out | Combo (loop: rock, bounce, breathe, swing, float, wobble).
   - Text: one panel with tabs Edit, Style, Fonts, Size, Animations. Stickers: 9 categories.
+
+## Update 3 (Dec 23, 21:20)
+- Home: CapCut-like full banner; New video / Edit photo float over it as round frosted cards (owner asked round shape here); line icons, no tags.
+- Editor bottom bar: `js/icons.js` thin line icons for every tool, grey back block on the left, bigger labels.
+- Reduce noise WORKS (one tap ON/OFF, green ON tag): `js/denoise.js` spectral subtraction on the device → cleaned WAV kept with the project (`it.cleanMedia`); preview plays the cleaned sound (`player.js`), export uses it (`audiomix.js`).

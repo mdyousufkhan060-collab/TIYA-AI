@@ -45,6 +45,8 @@ function items() {
   for (const l of layout(P)) out.push({ it: l.clip, start: l.start, dur: l.dur, main: true, tin: l.transIn, tout: l.transOut });
   for (const o of P.overlays) out.push({ it: o, start: o.start, dur: clipDur(o) });
   for (const a of P.audios) out.push({ it: a, start: a.start, dur: clipDur(a) });
+  // Reduce noise ON: the picture keeps playing silent, the cleaned sound plays beside it
+  for (const x of [...out]) if (x.it.denoise && x.it.cleanMedia && media.get(x.it.cleanMedia)) { out.push({ ...x, it: { ...x.it, id: x.it.id + '_c', media: x.it.cleanMedia, denoise: false } }); x.silent = true; }
   return out;
 }
 const srcTime = (it, lt) => it.reverse ? Math.max(it.in, it.out - lt * it.speed) : Math.min(it.out - 0.001, it.in + lt * it.speed);
@@ -67,7 +69,7 @@ function sync(t, hard) {
     const active = lt >= 0 && lt < x.dur;
     if (!active) { if (!e.paused) e.pause(); continue; }
     const want = srcTime(x.it, lt);
-    e.volume = volAt(x, lt); e.muted = e.volume <= 0.001;
+    e.volume = x.silent ? 0 : volAt(x, lt); e.muted = e.volume <= 0.001;
     if (playing && !x.it.reverse) {
       const rate = Math.max(0.0625, Math.min(16, x.it.speed || 1));
       if (Math.abs(e.playbackRate - rate) > 0.001) e.playbackRate = rate;
