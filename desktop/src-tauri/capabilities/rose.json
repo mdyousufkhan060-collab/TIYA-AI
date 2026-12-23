@@ -1,6 +1,6 @@
 {
   "identifier": "rose-site",
-  "description": "myrosebd.com may ask the app whether PC control is on, pair the built-in helper, and show the ROSE bubble. Nothing else.",
+  "description": "myrosebd.com may ask the app whether PC control is on, pair the built-in helper, and show the ROSE bubble. Move the mouse / click only while HAND ON, and move ROSE to the other monitor. Nothing else.",
   "windows": [
     "main",
     "bubble",
@@ -26,6 +26,11 @@
     "allow-bubble-action",
     "allow-work-bar",
     "allow-work-stop",
+    "allow-hand-move",
+    "allow-hand-click",
+    "allow-screen-count",
+    "allow-rose-other-screen",
+    "allow-rose-main-screen",
     "core:window:allow-start-dragging"
   ]
 }

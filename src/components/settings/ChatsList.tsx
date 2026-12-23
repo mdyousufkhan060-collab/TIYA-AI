@@ -13,6 +13,7 @@ import { ChatMessage, MemoryItem } from '../../types/tiya';
 import { groupMessagesIntoChatSessions } from '../../utils/storage';
 import { RoseBrainPanel } from './RoseBrainPanel';
 import { WorkHabitsPanel } from './WorkHabitsPanel';
+import { PcSkills } from './PcSkills';
 
 type Meta = Record<string, { pin?: boolean; title?: string }>;
 const KEY = 'rose_chat_meta';
@@ -119,6 +120,7 @@ export const ChatsList: React.FC<{
   const memoryView = (
     <div className="space-y-3 pt-3">
       <RoseBrainPanel />
+      <PcSkills C={C} />{/* Dec 23 2026 (owner OK): SKILLS on the PC app only */}
       {p.memories.length > 0 && (
         <div>
           <p className="mb-1 px-0.5 text-[10.5px] tracking-[0.12em]" style={{ color: C.mute }}>ON THIS PHONE{p.isAdmin ? ' · ADMIN PRIVATE' : ''}</p>

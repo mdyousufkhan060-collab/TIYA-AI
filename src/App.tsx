@@ -2557,6 +2557,7 @@ export default function App() {
   }, [handleSendChat]);
   // Dec 8 2026 (owner OK): MORNING REPORT — once a day after the shop owner's chosen time (morningReport.ts)
   useEffect(() => startMorningReport(), []);
+  useEffect(() => { let off = () => undefined as void; void import('./lib/pcScreens').then((m) => { off = m.startTwoScreens(); }); return () => off(); }, []); // Dec 23 2026: two monitors
 
   const handleDeleteSessionMessages = useCallback(
     (ids: string[]) => {

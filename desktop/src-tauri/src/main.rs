@@ -20,6 +20,8 @@ mod findfile;
 mod pyhelper;
 mod cursor; // Dec 13 2026: ROSE's pink mouse (1.8.5)
 mod loadguard; // Dec 15 2026: reload by itself if the window stays black (1.8.6)
+mod hand; // Dec 23 2026: HAND ON — finger moves the mouse, pinch clicks
+mod screens; // Dec 23 2026: two monitors — ROSE on the other screen
 
 fn data_dir(app: &AppHandle) -> PathBuf {
     let d = app.path().app_local_data_dir().unwrap_or_else(|_| std::env::temp_dir().join("ROSE"));
@@ -218,7 +220,7 @@ fn show(app: &AppHandle) {
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show(app)))
-        .invoke_handler(tauri::generate_handler![helper_status, helper_pair, open_external, fg_window, care_show, care_shutdown, win_min, bubble_show, bubble_action, work_bar, work_stop])
+        .invoke_handler(tauri::generate_handler![helper_status, helper_pair, open_external, fg_window, care_show, care_shutdown, win_min, bubble_show, bubble_action, work_bar, work_stop, hand::hand_move, hand::hand_click, screens::screen_count, screens::rose_other_screen, screens::rose_main_screen])
         .setup(|app| {
             let h = app.handle().clone();
             // Dec 3 2026 (owner OK): Ctrl+Shift+Space anywhere on the PC = the video pauses and ROSE listens
