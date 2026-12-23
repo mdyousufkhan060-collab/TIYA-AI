@@ -2,7 +2,7 @@
 import { S, on, select, selected, totalDur, undo, redo, snapshot, scheduleSave, emit, saveNow, layout } from './store.js';
 import * as player from './player.js';
 import { initTimeline, renderTimeline, syncScroll, zoom, fmt } from './timeline.js';
-import { toolsFor, runTool, openPanel, closePanel, emptyPanel, currentPanel, transitionPanel, addMediaFiles, pickFiles, toast, ADD_TOOLS } from './tools.js';
+import { getGroup, setGroup, toolsFor, runTool, openPanel, closePanel, emptyPanel, currentPanel, transitionPanel, addMediaFiles, pickFiles, toast, ADD_TOOLS } from './tools.js';
 import { exportVideo, exportPhoto, canExport } from './export.js';
 import { makeAllStrips } from './strip.js';
 import { TOOL_ICONS } from './icons.js';
@@ -82,7 +82,7 @@ function drawTools() {
     if (S.sel) for (const t of list) bar.appendChild(toolBtn(t));
     else bar.appendChild(Object.assign(document.createElement('div'), { className: 'note', style: 'padding:8px 10px', textContent: 'টাইমলাইনে কিছু চাপুন — এখানে Split, Delete, Speed সহ সব টুল আসবে।' }));
   } else {
-    if (S.sel) bar.appendChild(toolBtn(['back', '‹', 'Back', 'ok'], () => { select(null); closePanel(); }));
+    if (S.sel || getGroup()) bar.appendChild(toolBtn(['back', '‹', 'Back', 'ok'], () => { if (getGroup() && !S.sel) setGroup(null); else select(null); closePanel(); }));
     for (const t of list) bar.appendChild(toolBtn(t));
   }
 }

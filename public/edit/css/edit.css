@@ -288,3 +288,8 @@ body.dark #alltools .at-grid .c{background:rgba(255,255,255,.08)}
 #alltools .at-grid button.dim{opacity:.45}
 #alltools .at-x{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);width:70px;height:70px;border-radius:50%!important;background:rgba(255,255,255,.85);font-size:24px;box-shadow:0 6px 20px rgba(0,0,0,.12);color:#111}
 body.dark #alltools .at-x{background:rgba(40,40,44,.9);color:#fff}
+.tiles.t2{grid-template-columns:repeat(2,1fr)}
+.tiles .tplsw{height:86px!important;background:#3a3a40!important;padding:6px}
+.tiles .tplsw span{display:inline-flex;flex-direction:column;align-items:center;padding:4px 8px;font-size:15px;line-height:1.15;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tiles .tplsw small{font-size:9px;font-weight:600;opacity:.9;font-family:inherit}
+@media (min-width:900px){.tiles.t2{grid-template-columns:repeat(2,1fr)}}

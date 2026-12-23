@@ -1,5 +1,6 @@
 // MY ROSE BD Editing — draws one picture of the video at time t (used by the preview AND the export).
 import { layout, clipDur } from './store.js';
+import { drawPlate, drawSub } from './textplates.js';
 
 export const FILTERS = {
   none: { n: 'None', f: '' },
@@ -255,13 +256,21 @@ export function drawText(ctx, it, W, H, lt, boxes) {
   ctx.globalAlpha = Math.max(0, Math.min(1, (it.opacity ?? 1) * a.alpha));
   ctx.translate(cx, cy); ctx.rotate(((it.rot || 0) + a.rot) * Math.PI / 180);
   const pad = px * 0.35;
+  let info = null;
+  if ((it.plate && it.plate.type && it.plate.type !== 'none') || it.sub) info = drawPlate(ctx, it, bw, bh, px, W);
   if (it.bg) { ctx.fillStyle = it.bg; ctx.fillRect(-bw / 2 - pad, -bh / 2 - pad * 0.6, bw + pad * 2, bh + pad * 1.2); }
-  if (it.shadow) { ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = px * 0.18; ctx.shadowOffsetY = px * 0.05; }
+  if (it.spacing) { try { ctx.letterSpacing = (it.spacing * px).toFixed(1) + 'px'; } catch (e) {} }
+  if (it.glow) { ctx.shadowColor = it.glow; ctx.shadowBlur = px * 0.45; }
+  else if (it.shadow) { ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = px * 0.18; ctx.shadowOffsetY = px * 0.05; }
+  const dx0 = info ? info.dx : 0;
   lines.forEach((l, i) => {
     const y = -bh / 2 + lh * (i + 0.5);
-    if (it.stroke && it.strokeW) { ctx.lineJoin = 'round'; ctx.lineWidth = px * it.strokeW; ctx.strokeStyle = it.stroke; ctx.strokeText(l, 0, y); }
-    ctx.fillStyle = it.color || '#fff'; ctx.fillText(l, 0, y);
+    if (it.stroke && it.strokeW) { ctx.lineJoin = 'round'; ctx.lineWidth = px * it.strokeW; ctx.strokeStyle = it.stroke; ctx.strokeText(l, dx0, y); }
+    ctx.fillStyle = it.color || '#fff'; ctx.fillText(l, dx0, y);
+    if (it.glow) ctx.fillText(l, dx0, y);
   });
+  ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  if (info) drawSub(ctx, it, info, px);
   ctx.restore();
   if (boxes) boxes[it.id] = { cx, cy, w: bw + pad * 2, h: bh + pad * 1.2 };
 }

@@ -5,6 +5,7 @@ import * as player from './player.js';
 import { findBeats } from './audiomix.js';
 import { SFX, makeSfx } from './sfx.js';
 import { cleanMediaFor } from './denoise.js';
+import { TEXT_TEMPLATES } from './textplates.js';
 
 export const toast = (msg, ms = 2200) => { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), ms); };
 const NEXT_MSG = 'এই টুলটা পরের আপডেটে চালু হবে';
@@ -161,8 +162,13 @@ function clipTools(it, overlay) {
   else t.push(ok('tomain', '▬', 'Main track'), ok('layerup', '⬆', 'Layer up'), ok('layerdown', '⬇', 'Layer down'));
   return t;
 }
+let group = null; // 'text' = the Text button's own bar
+export const getGroup = () => group;
+export function setGroup(g) { group = g; emit('select'); }
+const TEXT_GROUP = [['addtext', 'A+', 'Add text', 'ok'], ['texttpl', '▤', 'Text template', 'ok'], ['captions', '☰', 'Auto captions', 'next'], ['stickers', '☺', 'Stickers', 'ok'], ['draw', '✎', 'Draw', 'next'], ['aitext', '✦', 'AI text FX', 'soon']];
 export function toolsFor(sel) {
   const it = selected();
+  if ((!sel || !it) && group === 'text') return TEXT_GROUP;
   if (!sel || !it) return ADD_TOOLS;
   if (sel.kind === 'clip') return clipTools(it, false);
   if (sel.kind === 'overlay') return clipTools(it, true);
@@ -211,9 +217,11 @@ const ACTIONS = {
     const o = { ...newClip(m), start: S.t };
     change(P => P.overlays.push(o), 'project'); select('overlay', o.id);
   },
-  text() {
+  text() { setGroup('text'); },
+  texttpl() { templatePicker(null); },
+  addtext() {
     const x = { id: uid(), kind: 'text', text: 'আপনার লেখা', start: S.t, dur: 3, x: 0.5, y: 0.5, size: 90, color: '#ffffff', stroke: '#000000', strokeW: 0.12, bg: '', shadow: true, weight: 700, font: 'Hind Siliguri', rot: 0, opacity: 1, anim: { in: 'pop', out: 'fade', dur: 0.4, combo: 'none' } };
-    change(P => P.texts.push(x), 'project'); select('text', x.id); ACTIONS.tedit(x);
+    group = null; change(P => P.texts.push(x), 'project'); select('text', x.id); showAt(x); ACTIONS.tedit(x);
   },
   stickers() {
     openPanel('stickers', 'Stickers', b => {
@@ -223,7 +231,7 @@ const ACTIONS = {
         g.innerHTML = '';
         for (const e of STICKERS[cur].match(/\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic})*|[\u0980-\u09FF]+|[0-9]+%?/gu) || []) {
           const bt = el('button', '', e);
-          bt.onclick = () => { const x = { id: uid(), kind: 'sticker', text: e, start: S.t, dur: 3, x: 0.5, y: 0.4, size: 260, color: '#fff', rot: 0, opacity: 1, anim: { in: 'pop', out: 'fade', dur: 0.4, combo: 'none' } }; change(P => P.texts.push(x), 'project'); select('text', x.id); toast('স্টিকার যোগ হয়েছে'); };
+          bt.onclick = () => { const x = { id: uid(), kind: 'sticker', text: e, start: S.t, dur: 3, x: 0.5, y: 0.4, size: 260, color: '#fff', rot: 0, opacity: 1, anim: { in: 'pop', out: 'fade', dur: 0.4, combo: 'none' } }; change(P => P.texts.push(x), 'project'); select('text', x.id); showAt(x); toast('স্টিকার যোগ হয়েছে'); };
           g.appendChild(bt);
         }
       };
@@ -459,6 +467,7 @@ const STICKERS = {
 function textPanel(it, tab) {
   if (it.kind === 'sticker') return ACTIONS.tsize(it);
   openPanel('text', 'Text', p => panelTabs(p, {
+    Templates: b => tplTiles(b, t => { change(() => Object.assign(it, fromTpl(t), { x: it.x, y: it.y })); player.refresh(); }),
     Edit: b => {
       const ta = el('textarea'); ta.rows = 3; ta.value = it.text; b.appendChild(ta);
       let snapped = false;
@@ -486,6 +495,11 @@ function textPanel(it, tab) {
     Fonts: b => {
     chips(b, '', { 'Hind Siliguri': 'হিন্দ শিলিগুড়ি', 'Noto Serif Bengali': 'নোটো সেরিফ', 'Noto Sans Bengali': 'নোটো স্যান্স', Poppins: 'Poppins', Georgia: 'Georgia', 'Arial Black': 'Arial Black', 'Courier New': 'Courier', Impact: 'Impact', 'Comic Sans MS': 'Comic' }, () => it.font, k => { it.font = k; }, { after: () => player.refresh() });
     },
+    Effects: b => {
+      colors(b, 'Glow', ['', '#ff4fa3', '#e11d48', '#facc15', '#22d3ee', '#a855f7', '#22c55e', '#ffffff'], () => it.glow || '', c => { it.glow = c; });
+      slider(b, 'Letter spacing', () => it.spacing || 0, v => { it.spacing = v; }, { min: 0, max: 0.4, step: 0.01, fmt: v => Math.round(v * 100) });
+      if (it.sub !== undefined) { const ta = el('input'); ta.value = it.sub || ''; ta.placeholder = 'Second line (small)'; ta.style.width = '100%'; ta.oninput = () => { it.sub = ta.value; player.refresh(); }; ta.onchange = () => { scheduleSave(); emit('edit'); }; b.appendChild(el('div', 'lab', 'Second line')); b.appendChild(ta); }
+    },
     Size: b => ACTIONS.tsizeBody(it, b),
     Animations: b => { const list = set => { const o = { ...set }; delete o.none; return o; };
       catTiles(b, { In: list(TEXT_ANIMS) }, () => it.anim.in, k => { it.anim.in = k; }, { icon: k => AN_ICON[k] || '➚' });
@@ -494,6 +508,30 @@ function textPanel(it, tab) {
       lenSlider(b, it); },
   }, tab));
 }
+// ready text designs: tiles with a small preview; target = text to restyle, or null to add a new one
+function tplTiles(b, onPick) {
+  const tabs = el('div', 'ctabs'), g = el('div', 'tiles t2'); let cur = Object.keys(TEXT_TEMPLATES)[0];
+  const draw = () => {
+    tabs.innerHTML = ''; for (const n of Object.keys(TEXT_TEMPLATES)) { const t = el('button', n === cur ? 'a' : '', n); t.onclick = () => { cur = n; draw(); }; tabs.appendChild(t); }
+    g.innerHTML = '';
+    for (const t of TEXT_TEMPLATES[cur]) {
+      const pl = t.plate || {}; const bgc = ['box', 'lower', 'banner', 'tag', 'bubble', 'news'].includes(pl.type) ? (pl.color || '#e11d48') : 'transparent';
+      const bar = pl.type === 'lower' || pl.type === 'news' ? `border-left:6px solid ${pl.accent}` : pl.type === 'outline' ? `outline:2px solid ${pl.accent};outline-offset:-2px` : pl.type === 'underline' ? `border-bottom:4px solid ${pl.accent}` : '';
+      const bt = el('button', '', `<div class="sw tplsw"><span style="background:${bgc};${bar};color:${t.color};font-family:'${t.font}';font-weight:${t.weight};${t.stroke ? `-webkit-text-stroke:1px ${t.stroke};` : ''}">${t.text}${t.sub ? `<small style="color:${t.color}">${t.sub}</small>` : ''}</span></div>${t.n}`);
+      bt.onclick = () => onPick(t); g.appendChild(bt);
+    }
+  };
+  b.appendChild(tabs); b.appendChild(g); draw();
+}
+function fromTpl(t) { return { text: t.text, sub: t.sub || '', plate: t.plate ? { ...t.plate } : null, color: t.color, font: t.font, weight: t.weight, stroke: t.stroke || '', strokeW: t.strokeW || 0, bg: '', shadow: !!t.shadow, glow: '', size: t.size, x: t.x, y: t.y }; }
+function templatePicker() {
+  openPanel('texttpl', 'Text template', b => tplTiles(b, t => {
+    const x = { id: uid(), kind: 'text', start: S.t, dur: 4, rot: 0, opacity: 1, anim: { in: 'slideU', out: 'fade', dur: 0.45, combo: 'none' }, ...fromTpl(t) };
+    group = null; change(P => P.texts.push(x), 'project'); select('text', x.id); showAt(x); toast('লেখা বসেছে — Edit চেপে নিজের লেখা দিন'); textPanel(x, 'Edit');
+  }));
+}
+// move the playhead just past the in-animation so the new text is visible at once
+function showAt(x) { const t = Math.min(x.start + (x.anim ? x.anim.dur : 0.4) + 0.05, x.start + x.dur - 0.05); if (S.t < t) player.seek(t); }
 function clipAtPlayhead() { const L = layout(S.P); const l = L.find(l => S.t >= l.start && S.t < l.end) || L[0]; return l ? l.clip : null; }
 function lenSlider(b, it) { slider(b, 'Length', () => it.anim.dur || 0.5, v => { it.anim.dur = v; }, { min: 0.2, max: 2, step: 0.1, fmt: v => (+v).toFixed(1) + 's' }); }
 

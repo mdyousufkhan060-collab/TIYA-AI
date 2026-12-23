@@ -61,6 +61,10 @@ export const TOOL_ICONS = {
   tomain: I('<path d="M3 15h18M3 19h18"/><path d="M12 3v8M9 8l3 3 3-3"/>'),
   layerup: I('<path d="M12 4l9 5-9 5-9-5z"/><path d="M3 14l9 5 9-5"/>'), layerdown: I('<path d="M3 9l9 5 9-5"/><path d="M12 20l9-5-9-5-9 5z"/>'),
   tstyle: I('<path d="M3 19L8 5h1l5 14M5 14h7"/><path d="M15 19v-5a2.5 2.5 0 0 1 5 0v5M15 16h5"/>'),
+  addtext: I('<path d="M3 19L9 5h1l6 14M5.5 14h8"/><path d="M19 8v6M16 11h6"/>'),
+  texttpl: I('<rect x="3" y="4" width="18" height="16"/><path d="M7 9h10M7 13h6M7 16h8"/>'),
+  draw: I('<path d="M14 4l6 6-11 11H3v-6z"/>'),
+  aitext: I('<path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/>'),
   tfont: I('<path d="M6 20V4h11M6 12h8"/>'),
   alleffects: null, allfilters: null, alladjust: null,
 };
