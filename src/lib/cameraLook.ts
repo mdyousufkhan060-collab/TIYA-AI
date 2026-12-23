@@ -50,9 +50,7 @@ async function describe(img: string, ask: string): Promise<string> {
 export async function cameraNoteFor(input: string): Promise<string> {
   const img = freshCameraFrame();
   if (!img) return '';
-  // first turn: the full note (greet him); later turns: only the fact, so ROSE still knows who he is
-  const own = ownerNote;
-  if (ownerNote && !ownerNote.startsWith('[App note, not his words: this is MD YOUSUF KHAN')) ownerNote = '[App note, not his words: this is MD YOUSUF KHAN, the owner of ROSE (his face matched). Do not greet again; just talk to him as the owner. No admin powers in this account.]';
+  const own = ownerNote; ownerNote = '';
   const wants = ASKS_LOOK.test(input) || !firstTurnDone;
   if (!wants) return own;
   firstTurnDone = true;
