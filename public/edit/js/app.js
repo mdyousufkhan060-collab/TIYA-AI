@@ -104,19 +104,19 @@ async function runHomeTool(k, state) {
   select('clip', first.id);
   if (k === 'enhance') { change(() => Object.assign(first.adj, { br: 0.06, ct: 0.14, sat: 0.2, warm: 0.05 })); toast('ছবি উজ্জ্বল ও পরিষ্কার করা হয়েছে'); runTool('adjust', 'ok'); return; }
   if (['music', 'text', 'stickers'].includes(k)) { select(null); return runTool(k === 'music' ? 'audio' : k, 'ok'); }
-  const map = { filters: 'filters', adjust: 'adjust', effects: 'effects', noise: 'noise', speed: 'speed', reverse: 'reverse', extract: 'extract', anim: 'anim', crop: 'crop', mask: 'mask', transform: 'transform' };
+  const map = { filters: 'filters', adjust: 'adjust', effects: 'effects', noise: 'noise', isolate: 'isolate', enhvoice: 'enhvoice', speed: 'speed', reverse: 'reverse', extract: 'extract', anim: 'anim', crop: 'crop', mask: 'mask', transform: 'transform' };
   if (map[k]) runTool(map[k], 'ok');
 }
 
 // ---------- All tools page (like CapCut: sections, round buttons, round ✕) ----------
 const ALL = [
-  ['AI tools', [['enhance', 'Auto enhance', 'ok', 'enhance'], ['noise', 'Reduce noise', 'ok', 'tabAi'], ['effects', 'AI effects', 'ok', 'aigen'], ['autocut', 'AutoCut', 'next', 'autocut'], ['aivideo', 'AI video', 'soon', 'shoot'], ['aiimage', 'AI image', 'soon', 'photo']]],
+  ['AI tools', [['enhance', 'Auto enhance', 'ok', 'enhance'], ['noise', 'Reduce noise', 'ok', 'tabAi'], ['isolate', 'Isolate voice', 'ok', 'record'], ['enhvoice', 'Enhance voice', 'ok', 'record'], ['effects', 'AI effects', 'ok', 'aigen'], ['autocut', 'AutoCut', 'next', 'autocut'], ['aivideo', 'AI video', 'soon', 'shoot'], ['aiimage', 'AI image', 'soon', 'photo']]],
   ['Video editing', [['new', 'New video', 'ok', 'tabEdit'], ['text', 'Text', 'ok', 'cover'], ['stickers', 'Stickers', 'ok', 'retouch'], ['music', 'Music', 'ok', 'music'], ['filters', 'Filters', 'ok', 'filters'], ['adjust', 'Color', 'ok', 'color'], ['speed', 'Speed', 'ok', 'autocut'], ['anim', 'Animations', 'ok', 'tabTpl'], ['extract', 'Extract audio', 'ok', 'record'], ['reverse', 'Reverse', 'ok', 'shoot'], ['captions', 'Auto captions', 'next', 'captions'], ['retouch', 'Retouch', 'next', 'retouch']]],
   ['Photo editing', [['photo', 'Edit photo', 'ok', 'photo'], ['cover', 'Cover maker', 'ok', 'cover'], ['crop', 'Crop', 'ok', 'desktop'], ['mask', 'Mask', 'ok', 'all'], ['removebg', 'Remove background', 'next', 'removebg'], ['t2i', 'Text to image', 'soon', 'aigen']]],
   ['Shoot and record', [['shoot', 'Camera', 'ok', 'shoot'], ['record', 'Record voice', 'ok', 'record'], ['prompter', 'Teleprompter', 'next', 'captions']]],
   ['Quick actions', [['templates', 'Templates', 'ok', 'tabTpl'], ['library', 'My projects', 'ok', 'tabLib'], ['desktop', 'Desktop editor', 'ok', 'desktop']]],
 ];
-const AT_IC = { noise: 'noise', effects: 'effects', aivideo: 'aivideo', new: 'media', text: 'text', stickers: 'stickers', speed: 'speed', anim: 'anim', extract: 'extract', reverse: 'reverse', crop: 'crop', mask: 'mask', shoot: 'camtrack', prompter: 'captions', t2i: 'genmedia', aiimage: 'genmedia' };
+const AT_IC = { noise: 'noise', isolate: 'isolate', enhvoice: 'enhvoice', effects: 'effects', aivideo: 'aivideo', new: 'media', text: 'text', stickers: 'stickers', speed: 'speed', anim: 'anim', extract: 'extract', reverse: 'reverse', crop: 'crop', mask: 'mask', shoot: 'camtrack', prompter: 'captions', t2i: 'genmedia', aiimage: 'genmedia' };
 const ALL_COUNT = ALL.reduce((n, s) => n + s[1].length, 0);
 { const i = HOME_TOOLS.findIndex(t => t[0] === 'all'); const el = document.querySelector(`#homeTools button[data-i="${i}"] .nm`); if (el) el.textContent = `All tools (${ALL_COUNT})`; }
 function openAllTools() {

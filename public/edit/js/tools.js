@@ -140,6 +140,8 @@ export const ADD_TOOLS = [
   ['media', '＋', 'Add media'], ['autocut', '⚡', 'Auto cut', 'next'], ['tts', '♪', 'Text to voice', 'next'],
 ].map(x => [x[0], x[1], x[2], x[3] || 'ok']);
 
+const VB = { noise: ['noise', '∿', 'Reduce noise', 'noise'], isolate: ['isolate', '🎙', 'Isolate voice', 'isolate'], enhvoice: ['enhvoice', '✦', 'Enhance voice', 'enhance'] };
+const voiceBtns = (it, ks) => ks.map(k => { const [id, ic, n, m] = VB[k]; return [id, ic, n, 'ok', !!it.denoise && (it.voiceMode || 'noise') === m]; });
 function clipTools(it, overlay) {
   const img = it.type === 'image';
   const ok = (...x) => [...x, 'ok'], nx = (...x) => [...x, 'next'], sn = (...x) => [...x, 'soon'];
@@ -154,7 +156,7 @@ function clipTools(it, overlay) {
     ok('opacity', '◌', 'Opacity'), nx('motionblur', '≋', 'Motion blur'), sn('lipsync', '◡', 'Lip sync'), ok('transform', '⤡', 'Transform'), nx('reframe', '⬚', 'Auto reframe'));
   if (!img) t.push(nx('stabilize', '⌸', 'Stabilize'));
   t.push(sn('camtrack', '⌖', 'Camera tracking'));
-  if (!img) t.push(nx('tts', '♪', 'Audio generator'), ok('extract', '♫', 'Extract audio'), nx('isolate', '🎙', 'Isolate voice'), ['noise', '∿', 'Reduce noise', 'ok', !!it.denoise], nx('audiofx', '⟳', 'Audio effects'), nx('enhvoice', '✦', 'Enhance voice'), nx('translate', '文', 'Video translator'));
+  if (!img) t.push(nx('tts', '♪', 'Audio generator'), ok('extract', '♫', 'Extract audio'), ...voiceBtns(it, ['isolate', 'noise']), nx('audiofx', '⟳', 'Audio effects'), ...voiceBtns(it, ['enhvoice']), nx('translate', '文', 'Video translator'));
   if (!img && !overlay) t.push(ok('freeze', '❚❚', 'Freeze'));
   if (!img) t.push(ok('reverse', '⟲', 'Reverse'));
   t.push(ok('mask', '▣', 'Mask'));
@@ -176,7 +178,7 @@ export function toolsFor(sel) {
     if (it.kind === 'sticker') return [['tsize', '⤡', 'Size'], ['anim', '➚', 'Animation'], ['split', '✂', 'Split'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete']].map(x => [...x, 'ok']);
     return [['tedit', '✎', 'Edit'], ['tstyle', 'Aa', 'Styles'], ['tfont', 'F', 'Fonts'], ['tsize', '⤡', 'Size'], ['tanim', '➚', 'Animations'], ['split', '✂', 'Split'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete']].map(x => [...x, 'ok']);
   }
-  if (sel.kind === 'audio') return [['split', '✂', 'Split'], ['volume', '🔊', 'Volume'], ['speed', '⇆', 'Speed'], ['beats', '⚑', 'Beats'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete']].map(x => [...x, 'ok']).concat([['noise', '∿', 'Reduce noise', 'ok', !!it.denoise]], NEXT_V.filter(x => ['isolate', 'enhvoice', 'audiofx'].includes(x[0])));
+  if (sel.kind === 'audio') return [['split', '✂', 'Split'], ['volume', '🔊', 'Volume'], ['speed', '⇆', 'Speed'], ['beats', '⚑', 'Beats'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete']].map(x => [...x, 'ok']).concat(voiceBtns(it, ['noise', 'isolate', 'enhvoice']), NEXT_V.filter(x => ['audiofx'].includes(x[0])));
   return ADD_TOOLS;
 }
 
@@ -193,16 +195,9 @@ function startOf(it) { if (S.sel.kind === 'clip') { const l = layout(S.P).find(x
 
 const ACTIONS = {
   // one tap: background noise (fan, AC, hiss) removed from this clip's sound; tap again = off
-  async noise(it) {
-    if (!it || !it.media) return;
-    if (it.denoise) { change(() => { it.denoise = false; }); player.refresh(); return toast('Reduce noise বন্ধ'); }
-    const m = media.get(it.media); if (!m || m.kind === 'image') return toast('এই ক্লিপে আওয়াজ নেই');
-    toast('আওয়াজ পরিষ্কার হচ্ছে… ০%', 60000);
-    const id = await cleanMediaFor(it.media, p => toast('আওয়াজ পরিষ্কার হচ্ছে… ' + Math.round(p * 100).toLocaleString('bn-BD') + '%', 60000)).catch(() => null);
-    if (!id) return toast('এই ক্লিপে আওয়াজ পাওয়া যায়নি');
-    change(() => { it.denoise = true; it.cleanMedia = id; });
-    player.refresh(); toast('Reduce noise চালু — পেছনের শব্দ সরানো হয়েছে');
-  },
+  noise(it) { return voiceMode(it, 'noise'); },
+  isolate(it) { return voiceMode(it, 'isolate'); },
+  enhvoice(it) { return voiceMode(it, 'enhance'); },
   edit() { const l = layout(S.P).find(l => S.t >= l.start && S.t < l.end) || layout(S.P).slice(-1)[0]; if (!l) return toast('আগে ভিডিও বা ছবি যোগ করুন'); select('clip', l.clip.id); },
   alladjust() { const l = layout(S.P).find(l => S.t >= l.start && S.t < l.end) || layout(S.P)[0]; if (!l) return toast('আগে ভিডিও বা ছবি যোগ করুন'); select('clip', l.clip.id); ACTIONS.adjust(l.clip); },
   mute() { const all = S.P.clips.every(c => (c.volume ?? 1) === 0); change(P => P.clips.forEach(c => { c.volume = all ? 1 : 0; })); toast(all ? 'আওয়াজ চালু' : 'সব ক্লিপের আওয়াজ বন্ধ'); },
@@ -532,6 +527,20 @@ function templatePicker() {
 }
 // move the playhead just past the in-animation so the new text is visible at once
 function showAt(x) { const t = Math.min(x.start + (x.anim ? x.anim.dur : 0.4) + 0.05, x.start + x.dur - 0.05); if (S.t < t) player.seek(t); }
+// one tap: clean this clip's sound (tap the same button again = off; another button = switch)
+const VM = { noise: ['Reduce noise', 'আওয়াজ পরিষ্কার হচ্ছে', 'পেছনের শব্দ সরানো হয়েছে'], isolate: ['Isolate voice', 'শুধু কণ্ঠ রাখা হচ্ছে', 'গান ও পেছনের শব্দ সরিয়ে শুধু কণ্ঠ রাখা হয়েছে'], enhance: ['Enhance voice', 'কণ্ঠ পরিষ্কার করা হচ্ছে', 'কণ্ঠ এখন পরিষ্কার ও জোরালো'] };
+async function voiceMode(it, mode) {
+  if (!it || !it.media) return;
+  const [name, busy, done] = VM[mode];
+  if (it.denoise && (it.voiceMode || 'noise') === mode) { change(() => { it.denoise = false; }); player.refresh(); return toast(name + ' বন্ধ'); }
+  const m = media.get(it.media); if (!m || m.kind === 'image') return toast('এই ক্লিপে আওয়াজ নেই');
+  const bn = n => Math.round(n * 100).toLocaleString('bn-BD');
+  toast(busy + '… ০%', 60000);
+  const id = await cleanMediaFor(it.media, p => toast(busy + '… ' + bn(p) + '%', 60000), mode).catch(() => null);
+  if (!id) return toast('এই ক্লিপে আওয়াজ পাওয়া যায়নি');
+  change(() => { it.denoise = true; it.voiceMode = mode; it.cleanMedia = id; });
+  player.refresh(); toast(name + ' চালু — ' + done);
+}
 function clipAtPlayhead() { const L = layout(S.P); const l = L.find(l => S.t >= l.start && S.t < l.end) || L[0]; return l ? l.clip : null; }
 function lenSlider(b, it) { slider(b, 'Length', () => it.anim.dur || 0.5, v => { it.anim.dur = v; }, { min: 0.2, max: 2, step: 0.1, fmt: v => (+v).toFixed(1) + 's' }); }
 

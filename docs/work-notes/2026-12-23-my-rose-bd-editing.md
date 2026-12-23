@@ -66,3 +66,10 @@
 - Automated sweep (/tmp/edtest/sweep.py): every tool on nothing-selected, Text bar, clip, overlay, text, sticker, audio; every button and slider inside each opened panel; header buttons. Phone 123 tools, PC 135: 0 errors, every working tool reacts; NEXT/SOON ones show their message.
 - Fix: on PC the Text button showed nothing (the Text bar only drew on phone). `editor.js` drawTools now shows Back + Text bar on PC too.
 - Export with a text design checked (480p MP4, plate visible).
+
+## Update 7 — sound cleaning made stronger; Isolate voice + Enhance voice working
+- New file `public/edit/js/voicedsp.js` (pure maths, testable in node): FFT 2048 with 75% overlap, sqrt-Hann, noise learned all the time (minimum tracking + quiet-part guess), decision-directed Wiener gain with floor, smoothing over frequency and time, low-cut for hum/rumble. Modes: noise / isolate (voice gate, high cut, voice-only) / enhance (EQ: less mud, more presence, air + compressor + loudness).
+- `denoise.js` now only caches results per media and mode (`m.cleanIds[mode]`); `cleanMediaFor(mid, onStep, mode)`.
+- `tools.js`: one `voiceMode()` for Reduce noise / Isolate voice / Enhance voice (tap = on, same tap = off, other = switch; ON tag on the active one); clip, overlay and audio bars. `app.js`: both added to All tools.
+- Test (synthetic speech + fan/hum/hiss, 48 kHz): old Reduce noise: noise between words −13 dB, voice dropped to 57%; new: −18 dB, voice kept at 93%. Enhance export: voice ~2× louder, noise between words ~17 dB lower relative to voice.
+- Undo: revert this commit (player/audiomix unchanged; `it.voiceMode` is extra).
