@@ -14,6 +14,7 @@ import { groupMessagesIntoChatSessions } from '../../utils/storage';
 import { RoseBrainPanel } from './RoseBrainPanel';
 import { WorkHabitsPanel } from './WorkHabitsPanel';
 import { PcSkills } from './PcSkills';
+import { OwnerFaceRow } from './OwnerFaceRow';
 
 type Meta = Record<string, { pin?: boolean; title?: string }>;
 const KEY = 'rose_chat_meta';
@@ -120,6 +121,7 @@ export const ChatsList: React.FC<{
   const memoryView = (
     <div className="space-y-3 pt-3">
       <RoseBrainPanel />
+      {p.isAdmin && <OwnerFaceRow C={C} />}{/* Dec 23 2026 (owner OK): MY FACE, admin only */}
       <PcSkills C={C} />{/* Dec 23 2026 (owner OK): SKILLS on the PC app only */}
       {p.memories.length > 0 && (
         <div>

@@ -7,6 +7,7 @@ import BillViewer from './components/admin/BillViewer';
 import { spokenName } from './utils/spokenName';
 import { useBackHandler } from './lib/backStack';
 import { startMorningReport } from './lib/morningReport';
+import { keepFrame, clearFrame } from './lib/cameraLook';
 import { setSettingsDialect } from './utils/roseFiles/dialects';
 import { useMicLevel } from './lib/micLevel';
 import { createPortal } from 'react-dom';
@@ -2557,6 +2558,19 @@ export default function App() {
   }, [handleSendChat]);
   // Dec 8 2026 (owner OK): MORNING REPORT — once a day after the shop owner's chosen time (morningReport.ts)
   useEffect(() => startMorningReport(), []);
+  // Dec 23 2026 (owner OK): while the camera is on, ROSE checks once whether it is the owner's face (ownerFace.ts) — it only
+  // changes how she talks to him, never what the account can do
+  useEffect(() => {
+    if (!cameraOn) return;
+    let off = () => undefined as void;
+    void import('./lib/ownerFace').then((m) => {
+      off = m.watchOwnerFace(() => {
+        if (['listening', 'thinking', 'speaking'].includes(liveVoiceStateRef.current)) sendActionFeedbackToLive(m.OWNER_SEEN_NOTE);
+        else void import('./lib/cameraLook').then((c) => c.setOwnerSeenNote(m.OWNER_SEEN_NOTE)); // step voice / chat: said on the next turn
+      });
+    });
+    return () => off();
+  }, [cameraOn, sendActionFeedbackToLive]);
   useEffect(() => { let off = () => undefined as void; void import('./lib/pcScreens').then((m) => { off = m.startTwoScreens(); }); return () => off(); }, []); // Dec 23 2026: two monitors
 
   const handleDeleteSessionMessages = useCallback(
@@ -3920,16 +3934,15 @@ export default function App() {
 
             {cameraOn && (
               <CameraPreview
-                onClose={() => setCameraOn(false)}
+                onClose={() => { setCameraOn(false); clearFrame(); }}
                 facing={cameraFacing}
                 onFlip={flipCamera}
-                onFrame={
-                  // Dec 23 2026 (owner's test: camera on, ROSE said "camera is off"): Live voice with own key / Premium fast
-                  // voice also uses the Live session, so its frames must go too (was only the old free path)
-                  (fastVoice || !premiumVoiceMode) && ['listening', 'thinking', 'speaking'].includes(liveVoiceState)
-                    ? sendVideoFrame
-                    : undefined
-                }
+                onFrame={(f: string) => {
+                  // Dec 23 2026 (owner): every frame is kept for the step voice and face check (cameraLook.ts); the Live
+                  // voice (free, own key fast, Premium fast) also streams it (was only the old free path → "camera off")
+                  keepFrame(f);
+                  if ((fastVoice || !premiumVoiceMode) && ['listening', 'thinking', 'speaking'].includes(liveVoiceState)) sendVideoFrame(f);
+                }}
               />
             )}
 

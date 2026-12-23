@@ -8,6 +8,7 @@ import { setMicLevel } from '../lib/micLevel';
 import { pickBrainFiles, warmBrainFiles } from '../utils/roseBrainFiles';
 import { isTrackingAsk, trackingAnswer } from '../lib/trackingCheck';
 import { memoryForTurn, rememberIfAsked } from '../lib/voiceMemory';
+import { cameraNoteFor } from '../lib/cameraLook';
 import { nativeSttResult, nativeSttUsable } from '../lib/nativeSttGuard';
 import type { LanguageOption, VoiceState } from '../types/tiya';
 import { premiumTtsStream, premiumChat, premiumStt, premiumTts, type PremiumChatMessage } from '../lib/premium';
@@ -488,7 +489,7 @@ export function usePremiumVoice(opts: Options) {
       }
       const quick = !note && !web ? (dirPlace ? { action: 'web_search', site: 'directions', query: dirPlace } : quickPhoneCommand(input)) : null;
       // Dec 1 3:29 PM: also "ব্যাকে আসো" and "গানটা পরিবর্তন করো" — same on Admin, Personal and Student (quickPhoneCommand)
-      const [kb, mem] = quick ? ['', ''] : await Promise.all([note || web ? Promise.resolve('') : pickBrainFiles(input), note ? Promise.resolve('') : memoryForTurn(input)]);
+      const [kb, mem, cam] = quick ? ['', '', ''] : await Promise.all([note || web ? Promise.resolve('') : pickBrainFiles(input), note ? Promise.resolve('') : memoryForTurn(input), note ? Promise.resolve('') : cameraNoteFor(input)]); // Dec 23 2026: camera for step voice (cameraLook.ts)
       const res = quick
         ? ({ ok: true, text: '', calls: [{ name: 'trigger_phone_action', args: quick }] } as unknown as Awaited<ReturnType<typeof premiumChat>>)
         : await premiumChat(
@@ -516,6 +517,7 @@ export function usePremiumVoice(opts: Options) {
           // the real clock right next to his words, so the model never makes up a time (Nov 28: said "রাত ১টা" at 11 AM)
           ...(kb ? [{ role: 'system' as const, content: kb }] : []),
           ...(mem ? [{ role: 'system' as const, content: mem }] : []),
+          ...(cam ? [{ role: 'system' as const, content: cam }] : []),
           { role: 'system', content: localTimeLine() },
           // Nov 30 (owner): his language / dialect from Settings, right next to his words so it is never forgotten
           ...(lastLanguageLine() ? [{ role: 'system' as const, content: lastLanguageLine() }] : []),
