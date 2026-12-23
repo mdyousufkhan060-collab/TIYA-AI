@@ -20,6 +20,7 @@ import { useStageAgent } from '../home/LiveAvatar';
 import { isVoiceMuted, onVoiceMuted, setVoiceMuted } from '../../lib/voiceMute';
 import { usePanelLight } from '../../hooks/usePanelLight';
 import type { VoiceState } from '../../types/tiya';
+import { PcThinking } from './PcThinking';
 
 const EMO = '"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
 const BN = '০১২৩৪৫৬৭৮৯';
@@ -155,7 +156,8 @@ export const NeonPcHome: React.FC<{
   const pill = (bd: string): React.CSSProperties => ({ height: 42, borderRadius: 21, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontWeight: 800, fontSize: 14, border: `2.5px solid ${bd}`, boxShadow: `0 0 12px ${bd}`, color: light ? bd : '#fff', background: light ? '#fff' : '#12040f' });
 
   return (
-    <div data-testid="neon-pc-home" className="flex h-full min-h-0 flex-col gap-3 overflow-hidden p-1" style={{ color: ink }}>
+    <div data-testid="neon-pc-home" className="relative flex h-full min-h-0 flex-col gap-3 overflow-hidden p-1" style={{ color: ink }}>
+      <PcThinking light={light} />{/* Dec 23 2026 (owner OK): live steps while ROSE works on the PC */}
       <div className="flex min-h-0 flex-1 gap-3">
         {/* TEAM ON SCREEN */}
         {!p.hideTeam && <div className="flex w-[250px] shrink-0 flex-col p-3" style={card}>
