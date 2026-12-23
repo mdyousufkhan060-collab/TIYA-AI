@@ -88,3 +88,8 @@
 - New `img/demo-girl.svg` (original drawing: girl in pink blazer, rose hair clip) and `js/demos.js` (pure CSS loops): transitionDemo (A pink → B blue), animDemo (in/out/combo; text shows "Hello"), effectDemo (zoom, shake, flash, glow, snow, hearts, confetti, glitch, VHS, old film, cinema bars …).
 - `tools.js` catTiles gets `demo` (tile picture) and `preview` (after a pick): previewPart(t0, len) seeks and plays only that part, then pauses — transitions (around the cut), effects (clip start), In (start), Out (end), Combo.
 - Phone sweep 135 tools, 0 errors.
+
+## Update 11 — EXPORT starts at once, full-screen "Exporting…" page like CapCut
+- EXPORT on top now exports straight away with the chosen settings (`quickExport` in editor.js); "1080p ▾" still opens the settings sheet; a photo project still opens the sheet (JPG/PNG).
+- New `js/exportscreen.js`: full screen — ‹ (tap twice = cancel; phone back = same), "Exporting in 1080p…", video picture with red progress line on top and big % (one decimal), step text. Light/dark follow the theme.
+- Tested: progress shows, double back cancels and stays in the editor, export again finishes.

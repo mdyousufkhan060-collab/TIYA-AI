@@ -3,6 +3,7 @@ import { S, on, select, selected, totalDur, undo, redo, snapshot, scheduleSave, 
 import * as player from './player.js';
 import { initTimeline, renderTimeline, syncScroll, zoom, fmt } from './timeline.js';
 import { openExportSheet } from './exportsheet.js';
+import { showExportScreen } from './exportscreen.js';
 import { getGroup, setGroup, toolsFor, runTool, openPanel, closePanel, emptyPanel, currentPanel, transitionPanel, addMediaFiles, pickFiles, toast, ADD_TOOLS } from './tools.js';
 import { exportVideo, exportPhoto, canExport } from './export.js';
 import { makeAllStrips } from './strip.js';
@@ -23,7 +24,7 @@ export function initEditor(onBack) {
   $('undoBtn').onclick = undo; $('redoBtn').onclick = redo;
   $('edBack').onclick = onBack;
   $('hintAdd').onclick = () => runTool('media');
-  $('exportBtn').onclick = openExport;
+  $('exportBtn').onclick = quickExport;
   $('pjName').onclick = () => { const n = prompt('Project name', S.P.name); if (n && n.trim()) { snapshot(); S.P.name = n.trim().slice(0, 60); scheduleSave(); emit('edit'); } };
   window.addEventListener('resize', () => { player.fit(); drawTools(); });
   document.addEventListener('keydown', e => {
@@ -150,6 +151,14 @@ function closeModal() { $('modal').classList.remove('on'); }
 const RES = { 480: '480p', 720: '720p', 1080: '1080p', 1440: '2K', 2160: '4K' };
 let exp = { short: 1080, fps: 30 };
 
+// EXPORT on top = start at once with the chosen settings (like CapCut); "1080p ▾" opens the settings sheet
+function quickExport() {
+  const P = S.P;
+  if (!P.clips.length && !P.texts.length) return toast('আগে ভিডিও বা ছবি যোগ করুন');
+  const photo = P.photo || (P.clips.length === 1 && P.clips[0].type === 'image' && !P.overlays.some(o => o.type === 'video') && !P.audios.length && P.texts.every(t => t.start < 0.01));
+  if (photo) return openExport();
+  player.pause(); doExport();
+}
 function openExport() {
   player.pause();
   const P = S.P;
@@ -173,22 +182,20 @@ async function doExport() {
     return;
   }
   let cancel = false;
-  modal(`<div class="mh">Exporting…<div class="sp"></div></div><div class="mb"><p class="note" id="exStep">শুরু হচ্ছে…</p><div class="prog"><i id="exBar"></i></div><p style="font-size:26px;font-weight:800" id="exPct">0%</p><p class="note ctl">ভিডিও বানানোর সময় অ্যাপ খোলা রাখুন, স্ক্রিন বন্ধ করবেন না।</p><button class="btn-line" id="exCancel" style="width:100%">CANCEL</button></div>`);
-  $('exCancel').onclick = () => { cancel = true; };
+  player.pause();
+  let thumb = ''; try { const cv = $('cv'); const c = document.createElement('canvas'); const k = 360 / Math.max(cv.width, cv.height); c.width = cv.width * k; c.height = cv.height * k; c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height); thumb = c.toDataURL('image/jpeg', 0.8); } catch (e) {}
+  const scr = showExportScreen(RES[exp.short], thumb, () => { cancel = true; });
   let wake = null; try { wake = await navigator.wakeLock.request('screen'); } catch (e) {}
   try {
     await saveNow();
     const res = await exportVideo(S.P, {
       short: exp.short, fps: exp.fps, bitrate: exp.bitrate, endBanner: S.P.endBanner, mark: S.P.mark, isCancelled: () => cancel,
-      onProgress: (p, step) => {
-        const pct = Math.min(100, Math.floor(p * 100));
-        const a = $('exBar'), b = $('exPct'), c = $('exStep');
-        if (a) a.style.width = pct + '%'; if (b) b.textContent = pct + '%';
-        if (c) c.textContent = step === 'sound' ? 'সাউন্ড মেশানো হচ্ছে…' : step === 'video' ? 'ভিডিও বানানো হচ্ছে…' : 'শেষ হচ্ছে…';
-      },
+      onProgress: (p, step) => scr.set(p, step),
     });
+    scr.close();
     showResult(res.blob, 'mp4', false, res);
   } catch (e) {
+    scr.close();
     if (String(e && e.message) === 'cancel') { closeModal(); toast('বন্ধ করা হয়েছে'); }
     else { console.error(e); modal(`<div class="mh">Export<div class="sp"></div><button class="ib" onclick="document.getElementById('modal').classList.remove('on')">✕</button></div><div class="mb"><p class="note">ভিডিও বানানো গেল না। রেজুলেশন 720p করে আবার চেষ্টা করুন।</p><p class="note" style="font-size:11px">${String(e && e.message || e).slice(0, 160)}</p></div>`); }
   } finally { try { wake && wake.release(); } catch (e) {} }
