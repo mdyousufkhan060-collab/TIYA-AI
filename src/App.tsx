@@ -3790,6 +3790,7 @@ export default function App() {
               <ChatsMemoryPage
                 messages={messages}
                 memories={memories}
+                isAdmin={isAdmin} // Dec 23 2026: MEMORY › MY FACE shows for the admin
                 onDeleteSessionMessages={handleDeleteSessionMessages}
                 onClearAll={handleClearAllChats}
                 onBack={() => {
