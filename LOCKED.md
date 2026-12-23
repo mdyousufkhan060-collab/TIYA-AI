@@ -1502,3 +1502,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-22 18:02 · PC top bar full width (☰ always far left); ☰ menu opens below it (DesktopHub.tsx header col-[1/-1], PcMenu row-start-2). LOCKED.
 - 2026-12-22 18:10 · rose-team v23: every team job reads his lessons, his NOs, playbook and this week's news. LOCKED.
 - 2026-12-22 19:45 · team-ideas v21: owner lessons in every run; admin gets website + security ideas (Google). LOCKED.
+- 2026-12-23 15:30 · SEO guide: /blog/ponner-packaging-korar-niyom (public/seo/blog-ponner-packaging-korar-niyom.html, blog.html, sitemap.xml). LOCKED.
