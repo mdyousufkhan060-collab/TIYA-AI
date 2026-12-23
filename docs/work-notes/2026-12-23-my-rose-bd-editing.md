@@ -83,3 +83,8 @@
 - `render.js`: 70 filters (old keys kept), optional colour layer `t`/`m` per filter; new adjust keys dn, sharp, hl, fade.
 - New `js/exportsheet.js`: "1080p ▾" / EXPORT slide a sheet down from the top: Resolution, Frame rate, Bitrate step sliders, Ending banner, Small mark, estimated size; Photo tab when it is a photo. Phone back closes it. `export.js` takes `opts.bitrate` (Mbps).
 - Tested phone light/dark + PC, export 480p at 5 Mbps OK, no errors.
+
+## Update 10 — moving previews with our demo girl + auto-play of the changed part
+- New `img/demo-girl.svg` (original drawing: girl in pink blazer, rose hair clip) and `js/demos.js` (pure CSS loops): transitionDemo (A pink → B blue), animDemo (in/out/combo; text shows "Hello"), effectDemo (zoom, shake, flash, glow, snow, hearts, confetti, glitch, VHS, old film, cinema bars …).
+- `tools.js` catTiles gets `demo` (tile picture) and `preview` (after a pick): previewPart(t0, len) seeks and plays only that part, then pauses — transitions (around the cut), effects (clip start), In (start), Out (end), Combo.
+- Phone sweep 135 tools, 0 errors.

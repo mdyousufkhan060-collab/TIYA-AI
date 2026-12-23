@@ -7,6 +7,7 @@ import { SFX, makeSfx } from './sfx.js';
 import { cleanMediaFor } from './denoise.js';
 import { TEXT_TEMPLATES } from './textplates.js';
 import { filterPanel } from './filterpanel.js';
+import { transitionDemo, animDemo, effectDemo } from './demos.js';
 
 export const toast = (msg, ms = 2200) => { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), ms); };
 const NEXT_MSG = 'এই টুলটা পরের আপডেটে চালু হবে';
@@ -78,8 +79,9 @@ function catTiles(b, cats, get, set, o = {}) {
     grid.innerHTML = '';
     const items = { none: 'None', ...cats[cur] };
     for (const [k, n] of Object.entries(items)) {
-      const bt = el('button', get() === k ? 'a' : '', `<div class="sw" ${o.thumbStyle ? `style="${k === 'none' ? '' : o.thumbStyle(k)}"` : ''}>${k === 'none' ? '⊘' : (o.icon ? o.icon(k) : '')}</div>${n}`);
-      bt.onclick = () => { change(() => { set(k); if (applyAllOn && o.all) o.all(k); }); drawGrid(); player.refresh(); };
+      const dm = k !== 'none' && o.demo ? o.demo(k) : '';
+      const bt = el('button', get() === k ? 'a' : '', `<div class="sw${dm ? ' dmw' : ''}" ${o.thumbStyle ? `style="${k === 'none' ? '' : o.thumbStyle(k)}"` : ''}>${k === 'none' ? '⊘' : (dm || (o.icon ? o.icon(k) : ''))}</div>${n}`);
+      bt.onclick = () => { change(() => { set(k); if (applyAllOn && o.all) o.all(k); }); drawGrid(); player.refresh(); if (o.preview && k !== 'none') o.preview(k); };
       grid.appendChild(bt);
     }
   };
@@ -328,15 +330,15 @@ const ACTIONS = {
   filters(it, tab) { filterPanel(it, typeof tab === 'string' ? tab : 'Filters'); },
   aiquality(it) { filterPanel(it, 'Video quality'); },
   effects(it) {
-    openPanel('effects', 'Effects', b => catTiles(b, EFFECT_CATS, () => it.effect, k => { it.effect = k; }, { icon: k => EFX_ICON[k] || '✦', all: k => S.P.clips.forEach(c => { c.effect = k; }) }));
+    openPanel('effects', 'Effects', b => catTiles(b, EFFECT_CATS, () => it.effect, k => { it.effect = k; }, { icon: k => EFX_ICON[k] || '✦', demo: k => effectDemo(k), preview: () => { const [a, b2] = itemSpan(it); previewPart(a, Math.min(2.5, b2 - a)); }, all: k => S.P.clips.forEach(c => { c.effect = k; }) }));
   },
   anim(it) {
     const isText = S.sel.kind === 'text';
     const list = (set) => { const o = { ...set }; delete o.none; return o; };
     openPanel('anim', 'Animations', b => panelTabs(b, {
-      In: body => { catTiles(body, { Basic: list(isText ? TEXT_ANIMS : ANIMS) }, () => it.anim.in, k => { it.anim.in = k; }, { icon: k => AN_ICON[k] || '➚' }); lenSlider(body, it); },
-      Out: body => { catTiles(body, { Basic: list(ANIMS) }, () => it.anim.out, k => { it.anim.out = k; }, { icon: k => AN_ICON[k] || '➚' }); lenSlider(body, it); },
-      Combo: body => { note(body, 'পুরো সময় ধরে চলতে থাকা নড়াচড়া।'); catTiles(body, { Loop: list(COMBOS) }, () => it.anim.combo || 'none', k => { it.anim.combo = k; }, { icon: k => AN_ICON[k] || '〰' }); },
+      In: body => { catTiles(body, { Basic: list(isText ? TEXT_ANIMS : ANIMS) }, () => it.anim.in, k => { it.anim.in = k; }, { icon: k => AN_ICON[k] || '➚', demo: k => animDemo(k, 'in', isText), preview: () => { const [a] = itemSpan(it); previewPart(a, (it.anim.dur || 0.5) + 0.7); } }); lenSlider(body, it); },
+      Out: body => { catTiles(body, { Basic: list(ANIMS) }, () => it.anim.out, k => { it.anim.out = k; }, { icon: k => AN_ICON[k] || '➚', demo: k => animDemo(k, 'out', isText), preview: () => { const [, b] = itemSpan(it); const d = (it.anim.dur || 0.5) + 0.6; previewPart(b - d, d); } }); lenSlider(body, it); },
+      Combo: body => { note(body, 'পুরো সময় ধরে চলতে থাকা নড়াচড়া।'); catTiles(body, { Loop: list(COMBOS) }, () => it.anim.combo || 'none', k => { it.anim.combo = k; }, { icon: k => AN_ICON[k] || '〰', demo: k => animDemo(k, 'combo', isText), preview: () => { const [a, b] = itemSpan(it); previewPart(a, Math.min(2.5, b - a)); } }); },
     }));
   },
   transform(it) {
@@ -534,6 +536,15 @@ async function voiceMode(it, mode) {
   change(() => { it.denoise = true; it.voiceMode = mode; it.cleanMedia = id; });
   player.refresh(); toast(name + ' চালু — ' + done);
 }
+// play just the changed part on the preview at once (like CapCut), then stop
+let pvT = 0;
+function previewPart(t0, len) {
+  clearTimeout(pvT); const end = totalDur(S.P);
+  t0 = Math.max(0, Math.min(t0, Math.max(0, end - 0.1)));
+  player.pause(); player.seek(t0); player.play();
+  pvT = setTimeout(() => player.pause(), Math.max(0.6, Math.min(len, end - t0)) * 1000);
+}
+function itemSpan(it) { const k = S.sel ? S.sel.kind : 'clip'; const st = startOf(it); return [st, st + (k === 'text' ? it.dur : clipDur(it))]; }
 function clipAtPlayhead() { const L = layout(S.P); const l = L.find(l => S.t >= l.start && S.t < l.end) || L[0]; return l ? l.clip : null; }
 function lenSlider(b, it) { slider(b, 'Length', () => it.anim.dur || 0.5, v => { it.anim.dur = v; }, { min: 0.2, max: 2, step: 0.1, fmt: v => (+v).toFixed(1) + 's' }); }
 
@@ -570,7 +581,7 @@ export function transitionPanel(clipId) {
   if (!S.sel || S.sel.id !== clipId) select('clip', clipId);
   openPanel('transition', 'Transition', b => {
     const m = media.get(it.media) || {};
-    catTiles(b, TRANS_CATS, () => it.trans.type, k => { it.trans.type = k; }, { icon: k => TR_ICON[k] || '⋈', all: () => S.P.clips.forEach((c, i) => { if (i < S.P.clips.length - 1) c.trans = { ...it.trans }; }) });
+    catTiles(b, TRANS_CATS, () => it.trans.type, k => { it.trans.type = k; }, { icon: k => TR_ICON[k] || '⋈', demo: k => transitionDemo(k), preview: () => { const l = layout(S.P).find(x => x.clip.id === it.id); if (l) previewPart(l.end - (it.trans.dur || 0.5) - 0.5, (it.trans.dur || 0.5) + 1.1); }, all: () => S.P.clips.forEach((c, i) => { if (i < S.P.clips.length - 1) c.trans = { ...it.trans }; }) });
     slider(b, 'Length', () => it.trans.dur, v => { it.trans.dur = v; }, { min: 0.2, max: 1.5, step: 0.05, fmt: v => (+v).toFixed(2) + 's' });
   });
 }

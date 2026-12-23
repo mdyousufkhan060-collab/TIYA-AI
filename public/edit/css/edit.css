@@ -378,3 +378,4 @@ body.dark #alltools .at-x{background:rgba(40,40,44,.9);color:#fff}
 .xs-note{font-size:13px;color:var(--mut)}
 .xs-pbtn{display:flex;gap:10px;margin-top:10px}.xs-pbtn button{flex:1;height:46px;border:1px solid var(--line);font-weight:800;font-size:15px}
 .xs-pbtn button:first-child{background:var(--red);color:#fff;border-color:var(--red)}
+.tiles button .sw.dmw{height:86px!important}
