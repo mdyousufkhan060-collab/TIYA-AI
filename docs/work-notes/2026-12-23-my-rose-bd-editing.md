@@ -93,3 +93,10 @@
 - EXPORT on top now exports straight away with the chosen settings (`quickExport` in editor.js); "1080p ▾" still opens the settings sheet; a photo project still opens the sheet (JPG/PNG).
 - New `js/exportscreen.js`: full screen — ‹ (tap twice = cancel; phone back = same), "Exporting in 1080p…", video picture with red progress line on top and big % (one decimal), step text. Light/dark follow the theme.
 - Tested: progress shows, double back cancels and stays in the editor, export again finishes.
+
+## Update 12 — 1000 animations, section by section
+- New `js/animlib.js`: In 350 (Slide, Glide, Zoom, Zoom slide, Rotate, Roll, Flip, Blur, Pop, Tilt, Shake, Drop, Fade, Swirl) + Out 350 (same moves leaving) + Combo 200 (Swing, Move, Pulse, Spin, Mix of two loops) + Text 100 (Letters / Words, letter by letter with Bangla-safe grapheme split). Built from motion parts (direction, zoom, turn, flip, squash, tilt, blur, shake) × 8 speed curves.
+- `render.js`: animState uses the library (old 10/10/6 kept as "Basic"); new state fields sx, sy, skew, blur applied to clips and texts; per-letter / per-word drawing in drawText.
+- `demos.js`: libDemo + startLibDemos — tiles move with the same maths (Web Animations), only while visible on screen.
+- `tools.js`: one `animTabs()` (In · Out · Combo, sections) for clips, overlays, texts (Text → Animations) and stickers; picking plays that part on the preview.
+- Tested: Flip/Mix/Letters picks, Bangla letters fall one by one, export OK; phone sweep 135 tools, 0 errors.

@@ -7,7 +7,8 @@ import { SFX, makeSfx } from './sfx.js';
 import { cleanMediaFor } from './denoise.js';
 import { TEXT_TEMPLATES } from './textplates.js';
 import { filterPanel } from './filterpanel.js';
-import { transitionDemo, animDemo, effectDemo } from './demos.js';
+import { transitionDemo, animDemo, effectDemo, libDemo, startLibDemos } from './demos.js';
+import { IN_CATS, OUT_CATS, COMBO_CATS, TEXT_CATS } from './animlib.js';
 
 export const toast = (msg, ms = 2200) => { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), ms); };
 const NEXT_MSG = 'এই টুলটা পরের আপডেটে চালু হবে';
@@ -84,6 +85,7 @@ function catTiles(b, cats, get, set, o = {}) {
       bt.onclick = () => { change(() => { set(k); if (applyAllOn && o.all) o.all(k); }); drawGrid(); player.refresh(); if (o.preview && k !== 'none') o.preview(k); };
       grid.appendChild(bt);
     }
+    startLibDemos(grid);
   };
   wrap.appendChild(tabs);
   if (o.all) {
@@ -334,12 +336,7 @@ const ACTIONS = {
   },
   anim(it) {
     const isText = S.sel.kind === 'text';
-    const list = (set) => { const o = { ...set }; delete o.none; return o; };
-    openPanel('anim', 'Animations', b => panelTabs(b, {
-      In: body => { catTiles(body, { Basic: list(isText ? TEXT_ANIMS : ANIMS) }, () => it.anim.in, k => { it.anim.in = k; }, { icon: k => AN_ICON[k] || '➚', demo: k => animDemo(k, 'in', isText), preview: () => { const [a] = itemSpan(it); previewPart(a, (it.anim.dur || 0.5) + 0.7); } }); lenSlider(body, it); },
-      Out: body => { catTiles(body, { Basic: list(ANIMS) }, () => it.anim.out, k => { it.anim.out = k; }, { icon: k => AN_ICON[k] || '➚', demo: k => animDemo(k, 'out', isText), preview: () => { const [, b] = itemSpan(it); const d = (it.anim.dur || 0.5) + 0.6; previewPart(b - d, d); } }); lenSlider(body, it); },
-      Combo: body => { note(body, 'পুরো সময় ধরে চলতে থাকা নড়াচড়া।'); catTiles(body, { Loop: list(COMBOS) }, () => it.anim.combo || 'none', k => { it.anim.combo = k; }, { icon: k => AN_ICON[k] || '〰', demo: k => animDemo(k, 'combo', isText), preview: () => { const [a, b] = itemSpan(it); previewPart(a, Math.min(2.5, b - a)); } }); },
-    }));
+    openPanel('anim', 'Animations', b => panelTabs(b, animTabs(it, isText)));
   },
   transform(it) {
     openPanel('transform', 'Transform', b => {
@@ -491,11 +488,7 @@ function textPanel(it, tab) {
       if (it.sub !== undefined) { const ta = el('input'); ta.value = it.sub || ''; ta.placeholder = 'Second line (small)'; ta.style.width = '100%'; ta.oninput = () => { it.sub = ta.value; player.refresh(); }; ta.onchange = () => { scheduleSave(); emit('edit'); }; b.appendChild(el('div', 'lab', 'Second line')); b.appendChild(ta); }
     },
     Size: b => ACTIONS.tsizeBody(it, b),
-    Animations: b => { const list = set => { const o = { ...set }; delete o.none; return o; };
-      catTiles(b, { In: list(TEXT_ANIMS) }, () => it.anim.in, k => { it.anim.in = k; }, { icon: k => AN_ICON[k] || '➚' });
-      catTiles(b, { Out: list(ANIMS) }, () => it.anim.out, k => { it.anim.out = k; }, { icon: k => AN_ICON[k] || '➚' });
-      catTiles(b, { Loop: list(COMBOS) }, () => it.anim.combo || 'none', k => { it.anim.combo = k; }, { icon: k => AN_ICON[k] || '〰' });
-      lenSlider(b, it); },
+    Animations: b => panelTabs(b, animTabs(it, true)),
   }, tab));
 }
 // ready text designs: tiles with a small preview; target = text to restyle, or null to add a new one
@@ -545,6 +538,16 @@ function previewPart(t0, len) {
   pvT = setTimeout(() => player.pause(), Math.max(0.6, Math.min(len, end - t0)) * 1000);
 }
 function itemSpan(it) { const k = S.sel ? S.sel.kind : 'clip'; const st = startOf(it); return [st, st + (k === 'text' ? it.dur : clipDur(it))]; }
+// In / Out / Combo tabs with the 1000-animation library (used for clips, overlays, texts and stickers)
+function animTabs(it, isText) {
+  const list = (set) => { const o = { ...set }; delete o.none; return o; };
+  return {
+      In: body => { catTiles(body, { Basic: list(isText ? TEXT_ANIMS : ANIMS), ...(isText ? TEXT_CATS() : {}), ...IN_CATS() }, () => it.anim.in, k => { it.anim.in = k; }, { startCat: catOf(it.anim.in, isText ? { ...TEXT_CATS(), ...IN_CATS() } : IN_CATS()), icon: k => AN_ICON[k] || '➚', demo: k => AN_ICON[k] ? animDemo(k, 'in', isText) : libDemo('in', k, isText), preview: () => { const [a] = itemSpan(it); previewPart(a, (it.anim.dur || 0.5) + (isText ? 1.6 : 0.7)); } }); lenSlider(body, it); },
+      Out: body => { catTiles(body, { Basic: list(ANIMS), ...OUT_CATS() }, () => it.anim.out, k => { it.anim.out = k; }, { startCat: catOf(it.anim.out, OUT_CATS()), icon: k => AN_ICON[k] || '➚', demo: k => AN_ICON[k] ? animDemo(k, 'out', isText) : libDemo('out', k, isText), preview: () => { const [, b] = itemSpan(it); const d = (it.anim.dur || 0.5) + 0.6; previewPart(b - d, d); } }); lenSlider(body, it); },
+      Combo: body => { catTiles(body, { Basic: list(COMBOS), ...COMBO_CATS() }, () => it.anim.combo || 'none', k => { it.anim.combo = k; }, { startCat: catOf(it.anim.combo, COMBO_CATS()), icon: k => AN_ICON[k] || '〰', demo: k => AN_ICON[k] ? animDemo(k, 'combo', isText) : libDemo('combo', k, isText), preview: () => { const [a, b] = itemSpan(it); previewPart(a, Math.min(2.5, b - a)); } }); },
+  };
+}
+const catOf = (k, cats) => { for (const [c, m] of Object.entries(cats)) if (k && m[k]) return c; return 'Basic'; };
 function clipAtPlayhead() { const L = layout(S.P); const l = L.find(l => S.t >= l.start && S.t < l.end) || L[0]; return l ? l.clip : null; }
 function lenSlider(b, it) { slider(b, 'Length', () => it.anim.dur || 0.5, v => { it.anim.dur = v; }, { min: 0.2, max: 2, step: 0.1, fmt: v => (+v).toFixed(1) + 's' }); }
 

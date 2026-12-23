@@ -1,3 +1,4 @@
+import { inState, comboState, textAnim, newState } from './animlib.js';
 // MY ROSE BD Editing — moving tile previews: our demo girl shows each transition / animation / effect
 // (like CapCut's character), so people see the motion before choosing. Pure CSS, loops, very light.
 const G = '/edit/img/demo-girl.svg';
@@ -132,4 +133,43 @@ export function effectDemo(k) {
   const d = EF[k]; if (!d) return '';
   const [a, ov, dur] = d;
   return `<div class="dm"><div class="L A" style="${a ? anim(a, dur || P) + ';transform-origin:50% 60%' : ''}">${girl}</div>${ov || ''}</div>`;
+}
+
+// ---------- moving tiles for the 1000-animation library (same maths as the video) ----------
+const tfOf = s => `translate(${(s.dx * 100).toFixed(1)}%,${(s.dy * 100).toFixed(1)}%) rotate(${s.rot.toFixed(1)}deg) scale(${(s.scale * s.sx).toFixed(3)},${(s.scale * s.sy).toFixed(3)}) skewX(${s.skew.toFixed(1)}deg)`;
+function frames(kind, id, delay = 0) {
+  const out = [], N = 36;
+  for (let i = 0; i <= N; i++) {
+    const f = i / N, s = newState();
+    if (kind === 'combo') comboState(id, f * 2.5, s);
+    else {
+      // loop: wait · move (0.25 → 0.75) · rest
+      let p = (f - 0.18 - delay) / 0.5;
+      if (kind === 'out') { p = 1 - (f - 0.25 - delay) / 0.5; }
+      inState(id, Math.max(0, Math.min(1, p)), s);
+    }
+    out.push({ offset: f, transform: tfOf(s), opacity: Math.max(0, Math.min(1, s.alpha)), filter: s.blur > 0.01 ? `blur(${(s.blur * 6).toFixed(1)}px)` : 'blur(0px)' });
+  }
+  return out;
+}
+export function libDemo(kind, id, isText) {
+  inject();
+  const t = isText && textAnim(id);
+  if (t) {
+    const word = 'Hello';
+    return `<div class="dm"><div class="L A" style="background:none;align-items:center">${Array.from(word).map((ch, i) => `<span class="lbt" data-k="in" data-id="${t.base}" data-d="${(t.mode === 'W' ? 0 : i * t.stagger * 0.4).toFixed(3)}" style="display:inline-block;font-weight:800;font-size:17px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)">${ch}</span>`).join('')}</div></div>`;
+  }
+  return `<div class="dm"><div class="L A lbt" data-k="${kind}" data-id="${id}" style="background:none;transform-origin:50% 75%">${isText ? '<span style="font-weight:800;font-size:16px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45);margin-bottom:38%">Hello</span>' : girl}</div></div>`;
+}
+let io = null;
+export function startLibDemos(root) {
+  if (!('IntersectionObserver' in window)) return;
+  io = io || new IntersectionObserver(es => {
+    for (const e of es) {
+      const el = e.target;
+      if (e.isIntersecting && !el._an) { try { el._an = el.animate(frames(el.dataset.k, el.dataset.id, +(el.dataset.d || 0)), { duration: el.dataset.k === 'combo' ? 2500 : 2400, iterations: Infinity }); } catch (x) {} }
+      else if (!e.isIntersecting && el._an) { el._an.cancel(); el._an = null; }
+    }
+  }, { rootMargin: '60px' });
+  root.querySelectorAll('.lbt').forEach(el => io.observe(el));
 }

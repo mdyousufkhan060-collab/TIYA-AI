@@ -1,6 +1,7 @@
 // MY ROSE BD Editing — draws one picture of the video at time t (used by the preview AND the export).
 import { layout, clipDur } from './store.js';
 import { drawPlate, drawSub } from './textplates.js';
+import { inState, comboState, textAnim, textPartState, newState } from './animlib.js';
 
 export const FILTERS = {
   none: { n: 'None', f: '' },
@@ -126,11 +127,12 @@ function applyAnim(type, p, s) {
   }
 }
 export function animState(anim, lt, dur) {
-  const s = { alpha: 1, scale: 1, dx: 0, dy: 0, rot: 0, chars: 1 };
+  const s = newState();
   if (!anim) return s;
   const d = Math.min(anim.dur || 0.5, dur / 2);
-  if (anim.in && anim.in !== 'none' && lt < d) applyAnim(anim.in, ease(lt / d), s);
-  if (anim.out && anim.out !== 'none' && lt > dur - d) applyAnim(anim.out, ease((dur - lt) / d), s);
+  if (anim.in && anim.in !== 'none' && lt < d && !inState(anim.in, lt / d, s)) applyAnim(anim.in, ease(lt / d), s);
+  if (anim.out && anim.out !== 'none' && lt > dur - d && !inState(anim.out, (dur - lt) / d, s)) applyAnim(anim.out, ease((dur - lt) / d), s);
+  if (anim.combo && anim.combo !== 'none' && comboState(anim.combo, lt, s)) return s;
   const w = lt * Math.PI * 2;
   switch (anim.combo) {
     case 'rock': s.rot += Math.sin(w * 0.8) * 6; break;
@@ -141,6 +143,11 @@ export function animState(anim, lt, dur) {
     case 'wobble': s.scale *= 1 + Math.sin(w * 1.6) * 0.025; s.rot += Math.sin(w * 1.2) * 3; break;
   }
   return s;
+}
+// flip / squash / tilt from the animation library
+function shapeTf(ctx, a) {
+  if (a.sx !== 1 || a.sy !== 1) ctx.scale(Math.abs(a.sx) < 0.002 ? 0.002 : a.sx, Math.abs(a.sy) < 0.002 ? 0.002 : a.sy);
+  if (a.skew) ctx.transform(1, 0, Math.tan(a.skew * Math.PI / 180), 1, 0, 0);
 }
 
 export function filterString(it, pxScale = 1) {
@@ -200,6 +207,7 @@ export function drawMedia(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes
   if (e === 'beatzoom') scale *= 1 + 0.08 * Math.max(0, 1 - (lt % 0.5) * 6);
   const pxScale = H / 1920;
   let filt = filterString(it, pxScale);
+  if (a.blur > 0.01) filt += ' blur(' + (a.blur * 22 * pxScale).toFixed(1) + 'px)';
   const pre = (FILTERS[it.filter] || FILTERS.none).f;
   if (e === 'dream') filt += ' blur(' + (2 * pxScale).toFixed(1) + 'px) brightness(1.1) saturate(1.2)';
   if (e === 'oldfilm') filt += ' sepia(.6) contrast(1.1)';
@@ -215,6 +223,7 @@ export function drawMedia(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes
   ctx.translate(cx, cy);
   ctx.rotate(((tf.rot || 0) + a.rot + (mod.rot || 0)) * Math.PI / 180);
   ctx.scale(scale * (tf.flip ? -1 : 1), scale * (tf.flipV ? -1 : 1));
+  shapeTf(ctx, a);
   if (it.mask && it.mask !== 'none') maskPath(ctx, it.mask, bw, bh);
   const FT = FILTERS[it.filter];
   const draw = (f) => {
@@ -316,6 +325,8 @@ export function drawText(ctx, it, W, H, lt, boxes) {
   const cx = (it.x ?? 0.5) * W + a.dx * W, cy = (it.y ?? 0.5) * H + a.dy * H;
   ctx.globalAlpha = Math.max(0, Math.min(1, (it.opacity ?? 1) * a.alpha));
   ctx.translate(cx, cy); ctx.rotate(((it.rot || 0) + a.rot) * Math.PI / 180);
+  shapeTf(ctx, a);
+  if (a.blur > 0.01) ctx.filter = 'blur(' + (a.blur * 14 * H / 1920).toFixed(1) + 'px)';
   const pad = px * 0.35;
   let info = null;
   if ((it.plate && it.plate.type && it.plate.type !== 'none') || it.sub) info = drawPlate(ctx, it, bw, bh, px, W);
@@ -324,7 +335,29 @@ export function drawText(ctx, it, W, H, lt, boxes) {
   if (it.glow) { ctx.shadowColor = it.glow; ctx.shadowBlur = px * 0.45; }
   else if (it.shadow) { ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = px * 0.18; ctx.shadowOffsetY = px * 0.05; }
   const dx0 = info ? info.dx : 0;
-  lines.forEach((l, i) => {
+  const TA = it.anim && it.anim.in ? textAnim(it.anim.in) : null;
+  if (TA && lt < 30) {
+    // letter by letter / word by word
+    let idx = 0; const span = Math.max(0.2, it.anim.dur || 0.5);
+    const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
+    lines.forEach((l, i) => {
+      const y = -bh / 2 + lh * (i + 0.5);
+      const parts = TA.mode === 'W' ? l.split(/(\s+)/) : (seg ? Array.from(seg.segment(l), x => x.segment) : Array.from(l));
+      let x = dx0 - ctx.measureText(l).width / 2, acc = '';
+      for (const part of parts) {
+        const w0 = ctx.measureText(acc).width; acc += part; const w1 = ctx.measureText(acc).width;
+        if (!part.trim()) continue;
+        const ps = newState(); textPartState(it.anim.in, lt, span, idx++, ps);
+        if (ps.alpha <= 0.001) continue;
+        ctx.save(); const ga = ctx.globalAlpha; ctx.globalAlpha = ga * Math.max(0, Math.min(1, ps.alpha));
+        ctx.translate(x + (w0 + w1) / 2 + ps.dx * W * 0.25, y + ps.dy * H * 0.25); ctx.rotate(ps.rot * Math.PI / 180); ctx.scale(ps.scale, ps.scale); shapeTf(ctx, ps);
+        if (ps.blur > 0.01) ctx.filter = 'blur(' + (ps.blur * 10 * H / 1920).toFixed(1) + 'px)';
+        if (it.stroke && it.strokeW) { ctx.lineJoin = 'round'; ctx.lineWidth = px * it.strokeW; ctx.strokeStyle = it.stroke; ctx.strokeText(part, 0, 0); }
+        ctx.fillStyle = it.color || '#fff'; ctx.fillText(part, 0, 0);
+        ctx.restore();
+      }
+    });
+  } else lines.forEach((l, i) => {
     const y = -bh / 2 + lh * (i + 0.5);
     if (it.stroke && it.strokeW) { ctx.lineJoin = 'round'; ctx.lineWidth = px * it.strokeW; ctx.strokeStyle = it.stroke; ctx.strokeText(l, dx0, y); }
     ctx.fillStyle = it.color || '#fff'; ctx.fillText(l, dx0, y);
