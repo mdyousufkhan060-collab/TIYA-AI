@@ -1,0 +1,37 @@
+# MY ROSE BD Editing — free video & photo editor (phase 1) · Dec 23 2026
+
+**Where:** https://myrosebd.com/edit (phone + PC, installable as an app "ROSE Edit").
+**What:** CapCut-style editor in our own design. Everything runs on the user's device; no upload, no server cost.
+
+## Files (all new, one job per file) — `public/edit/`
+- `index.html` home (banner, NEW VIDEO / EDIT PHOTO, recent, tools grid, tabs EDIT·TEMPLATES·AI·LIBRARY·ME) + editor shell
+- `css/edit.css` square design, light/dark, phone bottom-sheet / PC 3 columns
+- `js/app.js` home, tabs, menu, templates, AI list, projects, theme, install, phone back button
+- `js/editor.js` editor glue: toolbar, drag/pinch texts & overlays on preview, export window
+- `js/tools.js` every tool + panels (split, speed, volume, adjust, filters, effects, animation, transform, crop, opacity, mask, transition, duplicate, replace, freeze, reverse, extract audio, move, layers, text edit/style/font/size, stickers, audio/record/sfx, beats, ratio, background)
+- `js/timeline.js` timeline (center playhead, trim handles, move, pinch zoom, transition buttons)
+- `js/player.js` live preview with sound
+- `js/render.js` draws one frame (shared by preview and export): filters, effects, transitions, masks, texts, mark
+- `js/export.js` WebCodecs H.264 + AAC/Opus export, 480p–4K, 24–60 fps; photo export JPG/PNG
+- `js/mp4.js` our own MP4 writer (no CDN)
+- `js/audiomix.js` OfflineAudioContext mix + beat finder
+- `js/endcard.js` 1.5 s MY ROSE BD ending banner, random message + light/dark each export
+- `js/sfx.js` free sound effects generated on device
+- `js/store.js` project data, undo/redo, IndexedDB save (projects + media stay on the device)
+- `vercel.json`: 2 rewrites `/edit`, `/edit/` → `/edit/index.html`
+
+## States
+- Working: all tools above. Ending banner + small mark ON by default (user can switch off in Export).
+- NEXT (grey, toast): Captions, Auto cut, Text to voice, Translate, Remove BG, Retouch, Stabilize, Auto reframe, Reduce noise, Isolate voice, Enhance voice, Audio effects, Motion blur.
+- SOON (grey): AI video, AI expand, AI remix, AI extend, Lip sync, Eye contact, Relight, AI quality, AI remove, Camera tracking.
+
+## Security
+- No backend, no Supabase tables, no keys. Files only in the user's browser (IndexedDB). Nothing to read/change for others.
+
+## Test
+- Local Chrome (Playwright): 2 clips + text + slide transition + filter + effect → 720p MP4 10.0 s (5+4−0.5+1.5 end), ffmpeg decodes OK.
+- PC: sticker, image overlay, sfx, speed 2x, split, freeze, reverse, undo/redo, dark mode, 480p export, project reopen, photo JPG export.
+- Needs Chrome/Edge (WebCodecs). Other browsers get a message.
+
+## Undo
+- Delete `public/edit/` and the two `/edit` rewrites in `vercel.json`.

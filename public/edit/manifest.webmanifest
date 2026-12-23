@@ -1,0 +1,17 @@
+{
+  "name": "MY ROSE BD Editing",
+  "short_name": "ROSE Edit",
+  "description": "Free video and photo editor for phone and PC — MY ROSE BD",
+  "id": "/edit/",
+  "start_url": "/edit/",
+  "scope": "/edit/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/edit/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/edit/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/edit/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
