@@ -100,3 +100,9 @@
 - `demos.js`: libDemo + startLibDemos — tiles move with the same maths (Web Animations), only while visible on screen.
 - `tools.js`: one `animTabs()` (In · Out · Combo, sections) for clips, overlays, texts (Text → Animations) and stickers; picking plays that part on the preview.
 - Tested: Flip/Mix/Letters picks, Bangla letters fall one by one, export OK; phone sweep 135 tools, 0 errors.
+
+## Update 13 — 11,136 filters for each kind of video, demo girl on every filter tile
+- New `js/filtergen.js`: 24 kinds of video (Portrait, Beauty, Selfie, Food, Travel, Nature, Sunset, Night, Wedding, Islamic, Shop, Vlog, Cinematic, Moody, Retro, Film, B&W, Anime, Party, Sports, Seasons, Kids, News, Mobile) × looks × 8 tones × 12 colours = 11,136 (+70 classic). Id "g:s:l:t:c" rebuilt on the fly.
+- Beauty glow (`gl`, ✨: smooth fair skin) and Portrait blur (`pb`, ◎: soft background around the middle) in `render.js`, made from one quarter-size blurred copy (export only ~20% slower).
+- `filterpanel.js`: tabs Featured + 24 kinds + classic tabs; tiles show the demo girl outside (sky/sun/grass); 48 tiles at a time, more load on scroll; search covers all.
+- Note: real background blur that finds the person needs a person-finding model (later, with Remove BG).

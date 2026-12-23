@@ -2,6 +2,9 @@
 import { layout, clipDur } from './store.js';
 import { drawPlate, drawSub } from './textplates.js';
 import { inState, comboState, textAnim, textPartState, newState } from './animlib.js';
+import { genFilter } from './filtergen.js';
+export const getFilter = k => FILTERS[k] || genFilter(k);
+const BLUR = {};
 
 export const FILTERS = {
   none: { n: 'None', f: '' },
@@ -208,7 +211,7 @@ export function drawMedia(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes
   const pxScale = H / 1920;
   let filt = filterString(it, pxScale);
   if (a.blur > 0.01) filt += ' blur(' + (a.blur * 22 * pxScale).toFixed(1) + 'px)';
-  const pre = (FILTERS[it.filter] || FILTERS.none).f;
+  const pre = (getFilter(it.filter) || FILTERS.none).f;
   if (e === 'dream') filt += ' blur(' + (2 * pxScale).toFixed(1) + 'px) brightness(1.1) saturate(1.2)';
   if (e === 'oldfilm') filt += ' sepia(.6) contrast(1.1)';
   if (e === 'bwflash' && Math.floor(lt * 2) % 2 === 1) filt += ' grayscale(1)';
@@ -225,11 +228,26 @@ export function drawMedia(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes
   ctx.scale(scale * (tf.flip ? -1 : 1), scale * (tf.flipV ? -1 : 1));
   shapeTf(ctx, a);
   if (it.mask && it.mask !== 'none') maskPath(ctx, it.mask, bw, bh);
-  const FT = FILTERS[it.filter];
+  const FT = getFilter(it.filter);
   const draw = (f) => {
     ctx.filter = f || 'none'; ctx.drawImage(el, sx, sy, cw, ch, -bw / 2, -bh / 2, bw, bh);
-    // some filters also lay a soft colour over the picture (only when the filter itself is drawn)
-    if (FT && FT.t && f && pre && f.includes(pre)) { ctx.save(); ctx.filter = 'none'; ctx.globalCompositeOperation = FT.m || 'soft-light'; ctx.fillStyle = FT.t; ctx.fillRect(-bw / 2, -bh / 2, bw, bh); ctx.restore(); }
+    const withF = FT && f && pre && f.includes(pre);
+    // Portrait blur + Beauty glow use one small blurred copy (made at quarter size, so it stays fast)
+    if (withF && (FT.pb || FT.gl)) {
+      const q = 4, ow = Math.max(8, Math.round(bw / q)), oh = Math.max(8, Math.round(bh / q));
+      if (!BLUR.c) { BLUR.c = document.createElement('canvas'); BLUR.x = BLUR.c.getContext('2d'); }
+      if (BLUR.c.width !== ow || BLUR.c.height !== oh) { BLUR.c.width = ow; BLUR.c.height = oh; }
+      const r = FT.pb ? (6 + 10 * FT.pb) * Math.max(ow, oh) / 1080 * q / q * 1.0 : Math.max(ow, oh) / 260;
+      BLUR.x.filter = f + ' blur(' + Math.max(0.6, FT.pb ? (6 + 10 * FT.pb) * Math.max(bw, bh) / 1080 / q : Math.max(bw, bh) / 260 / q).toFixed(2) + 'px)';
+      BLUR.x.clearRect(0, 0, ow, oh); BLUR.x.drawImage(el, sx, sy, cw, ch, 0, 0, ow, oh); BLUR.x.filter = 'none';
+      if (FT.pb) for (const [k, al] of [[1, 0.4], [1.14, 0.7], [1.3, 1]]) {
+        ctx.save(); ctx.beginPath(); ctx.rect(-bw / 2, -bh / 2, bw, bh); ctx.ellipse(0, -bh * 0.04, bw * 0.3 * k, bh * 0.36 * k, 0, 0, Math.PI * 2); ctx.clip('evenodd');
+        ctx.filter = 'none'; ctx.globalAlpha *= al * FT.pb; ctx.drawImage(BLUR.c, -bw / 2, -bh / 2, bw, bh); ctx.restore();
+      }
+      if (FT.gl) { ctx.save(); ctx.globalAlpha *= FT.gl; ctx.globalCompositeOperation = 'lighten'; ctx.filter = 'brightness(1.12)'; ctx.drawImage(BLUR.c, -bw / 2, -bh / 2, bw, bh); ctx.restore(); }
+    }
+    // soft colour layer
+    if (withF && FT.t) { ctx.save(); ctx.filter = 'none'; ctx.globalCompositeOperation = FT.m || 'soft-light'; ctx.fillStyle = FT.t; ctx.fillRect(-bw / 2, -bh / 2, bw, bh); ctx.restore(); }
   };
   if (e === 'mirror') {
     ctx.save(); ctx.beginPath(); ctx.rect(-bw / 2, -bh / 2, bw / 2, bh); ctx.clip(); draw((filt + ' ' + pre).trim()); ctx.restore();
