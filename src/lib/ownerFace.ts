@@ -3,7 +3,7 @@
  * - SAVE (admin only, MEMORY › MY FACE): a few camera pictures → face-api (runs on the device) turns each into a
  *   128-number face signature → rpc face_save. Pictures are never uploaded or stored; signatures can't be read back.
  * - CHECK (everyone, while the camera is on): the newest camera frame → signature on the device → rpc face_is_owner
- *   (yes/no only, 30 an hour per account). A match only changes how ROSE TALKS (greets him as the owner); it never
+ *   (yes/no only, 30 an hour per account; up to 6 looks per camera-on). A match only changes how ROSE TALKS (greets him as the owner); it never
  *   opens admin powers (a photo could fool a camera).
  * face-api (@vladmandic, MIT) and its models load from jsDelivr only when needed. Own file.
  */
@@ -60,21 +60,23 @@ export async function deleteOwnerFace(): Promise<boolean> {
   return !error;
 }
 
-/** while the camera is on: up to 4 tries (every 4 s) until a face is found; onOwner() once if it is the owner */
+/** while the camera is on: up to 6 looks (every 3 s, a new picture each time); onOwner() once when it is the owner */
 export function watchOwnerFace(onOwner: () => void): () => void {
   let stop = false, tries = 0;
+  const again = (ms: number) => { if (!stop && tries < 6) setTimeout(() => void tick(), ms); };
   const tick = async () => {
-    if (stop || tries >= 4) return;
+    if (stop) return;
     const fr = freshCameraFrame();
     if (!fr) { setTimeout(() => void tick(), 2000); return; }
     tries++;
     const sig = await faceSignature(fr);
     if (stop) return;
-    if (!sig) { setTimeout(() => void tick(), 4000); return; }
+    if (!sig) { again(3000); return; }
     const { data } = await supabase.rpc('face_is_owner', { p_desc: sig });
-    if (!stop && data === true) onOwner();
+    if (stop) return;
+    if (data === true) onOwner(); else again(3000);
   };
-  const t = setTimeout(() => void tick(), 3000);
+  const t = setTimeout(() => void tick(), 2500);
   return () => { stop = true; clearTimeout(t); };
 }
 
