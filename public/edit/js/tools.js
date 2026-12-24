@@ -8,7 +8,8 @@ import { cleanMediaFor } from './denoise.js';
 import { TEXT_TEMPLATES } from './textplates.js';
 import { filterPanel } from './filterpanel.js';
 import { effectPanel } from './effectpanel.js';
-import { stickerPanel, proEdit } from './stickerpanel.js'; // Dec 24 2026: 15,000+ free stickers with search // Dec 24 2026: CapCut's effects (ccfx.js)
+import { stickerPanel, proEdit } from './stickerpanel.js';
+import { ccTransitionPanel } from './transpanel.js'; // Dec 24 2026: CapCut transitions // Dec 24 2026: 15,000+ free stickers with search // Dec 24 2026: CapCut's effects (ccfx.js)
 import { transitionDemo, animDemo, effectDemo, libDemo, startLibDemos } from './demos.js';
 import { IN_CATS, OUT_CATS, COMBO_CATS, TEXT_CATS } from './animlib.js';
 import { VISION_ACTIONS } from './visiontools.js';
@@ -689,6 +690,8 @@ function filterTiles(b, it, set, allBtn) {
 export function transitionPanel(clipId) {
   const it = S.P.clips.find(c => c.id === clipId); if (!it) return;
   if (!S.sel || S.sel.id !== clipId) select('clip', clipId);
+  // Dec 24 2026 (owner): CapCut's full Transitions list (transpanel.js); the old list below stays unused
+  return ccTransitionPanel(it, { preview: () => { const l = layout(S.P).find(x => x.clip.id === it.id); if (l) previewPart(l.end - ((it.trans && it.trans.dur) || 0.5) - 0.5, ((it.trans && it.trans.dur) || 0.5) + 1.1); } });
   openPanel('transition', 'Transition', b => {
     const m = media.get(it.media) || {};
     catTiles(b, TRANS_CATS, () => it.trans.type, k => { it.trans.type = k; }, { icon: k => TR_ICON[k] || '⋈', demo: k => transitionDemo(k), preview: () => { const l = layout(S.P).find(x => x.clip.id === it.id); if (l) previewPart(l.end - (it.trans.dur || 0.5) - 0.5, (it.trans.dur || 0.5) + 1.1); }, all: () => S.P.clips.forEach((c, i) => { if (i < S.P.clips.length - 1) c.trans = { ...it.trans }; }) });

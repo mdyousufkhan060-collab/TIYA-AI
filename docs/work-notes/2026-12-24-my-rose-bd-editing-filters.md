@@ -89,3 +89,18 @@
 - Item fields: kind 'sticker', pro '<id>', text, pcol. Search finds PRO stickers too (English + Bangla words).
 - Test: open Stickers → PRO Motion → tap a tile → plays on video; ✎ Edit changes text/colour; export matches preview.
 - Undo: revert this commit.
+
+## CapCut Transitions (Dec 24 2026)
+- What: the Transition panel is now CapCut's full list: 16 sections in CapCut's order (Trending, New Year, Classic, NEW, Hits,
+  Ducky (= B.Duck, renamed: licensed character), Overlay, Light, Camera, 3D, Blur, Basic, Slide, Glitch, Distortion, Mask),
+  2,687 names copied from CapCut on the owner's laptop (docs/capcut-transition-names.txt). Tiles = his photos → his two people,
+  they play the move on tap. Search, ☆ saved, Length 0.1–3 s, Apply to all.
+- Looks: CapCut's files can't be copied, so each name runs our own look picked from its words + section (cctrans.js): 34 kinds
+  (slide, whip, zoom, spin, flip, cube, photo card, wipe, ink/burn reveal, circle/heart/star/diamond/hex iris, clock, blinds,
+  split, tiles, shatter, RGB glitch, pixel, blur, swirl, wave, flash, shake, fold, dips …) + extras (snow, confetti, hearts,
+  sparkle, fire, light leak, scanlines, flash, smoke, film) and colour tints from the name.
+- Files: js/cctransdata.js, js/cctrans.js, js/transpanel.js (new); render.js (default case of the transition switch),
+  tools.js (transitionPanel → ccTransitionPanel), css/edit.css (.tr-*), index.html css ?v=tr1.
+- Id: clip.trans.type = 't:<section>:<index>'. Old keys (fade, slideL …) still work.
+- Test: all 2,687 drawn at p = 0.5 and 1 → 0 errors, all end on the next clip.
+- Undo: revert this commit.

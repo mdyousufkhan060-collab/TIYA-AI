@@ -483,3 +483,58 @@ body.dark #alltools .at-x{background:rgba(40,40,44,.9);color:#fff}
 @media (min-width:900px){.stk-grid:has(.stk-pro){grid-template-columns:repeat(4,minmax(0,1fr))}}
 .stk-t.stk-pro{min-width:0;overflow:hidden}.stk-t.stk-pro canvas{min-width:0}
 .stk-t.stk-pro b{color:#fff}
+/* Dec 24 2026: CapCut-style Transitions tiles (transpanel.js) — first photo → next photo plays on tap/hover */
+.tr-t{position:relative;overflow:hidden}
+.tr-t .fp-img{position:absolute;inset:0;background-size:cover;background-position:center}
+.tr-t .tr-b{opacity:0}
+.tr-t .tr-glow{position:absolute;inset:0;opacity:0;mix-blend-mode:screen;pointer-events:none}
+.tr-t .fp-n{z-index:2;background:linear-gradient(transparent,rgba(0,0,0,.78));font-weight:700}
+.tr-t .fp-star{z-index:3}
+.tr-t.a .tr-b,.tr-t:hover .tr-b{animation:trFade 2s ease-in-out infinite}
+.tr-t.tr-slide.tr-dL.a .tr-b,.tr-t.tr-slide.tr-dL:hover .tr-b{animation:trSlideL 2s ease-in-out infinite}
+.tr-t.tr-slide.tr-dR.a .tr-b,.tr-t.tr-slide.tr-dR:hover .tr-b{animation:trSlideR 2s ease-in-out infinite}
+.tr-t.tr-slide.tr-dU.a .tr-b,.tr-t.tr-slide.tr-dU:hover .tr-b,.tr-t.tr-slide.tr-dV.a .tr-b,.tr-t.tr-slide.tr-dV:hover .tr-b{animation:trSlideU 2s ease-in-out infinite}
+.tr-t.tr-slide.tr-dD.a .tr-b,.tr-t.tr-slide.tr-dD:hover .tr-b,.tr-t.tr-slide.tr-dH.a .tr-b,.tr-t.tr-slide.tr-dH:hover .tr-b{animation:trSlideD 2s ease-in-out infinite}
+.tr-t.tr-zoom.a .tr-b,.tr-t.tr-zoom:hover .tr-b{animation:trZoom 2s ease-in-out infinite}
+.tr-t.tr-zoomout.a .tr-a,.tr-t.tr-zoomout:hover .tr-a{animation:trZoomOutA 2s ease-in-out infinite;z-index:1}
+.tr-t.tr-zoomout.a .tr-b,.tr-t.tr-zoomout:hover .tr-b{opacity:1;animation:none}
+.tr-t.tr-spin.a .tr-b,.tr-t.tr-spin:hover .tr-b{animation:trSpin 2s ease-in-out infinite}
+.tr-t.tr-flip.a .tr-b,.tr-t.tr-flip:hover .tr-b{animation:trFlip 2s ease-in-out infinite}
+.tr-t.tr-flip.a .tr-a,.tr-t.tr-flip:hover .tr-a{animation:trFlipA 2s ease-in-out infinite}
+.tr-t.tr-card.a .tr-b,.tr-t.tr-card:hover .tr-b{animation:trCard 2s ease-in-out infinite;border:3px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.tr-t.tr-circle.a .tr-b,.tr-t.tr-circle:hover .tr-b{animation:trCircle 2s ease-in-out infinite}
+.tr-t.tr-wipe.a .tr-b,.tr-t.tr-wipe:hover .tr-b{animation:trWipe 2s ease-in-out infinite}
+.tr-t.tr-blinds.a .tr-b,.tr-t.tr-blinds:hover .tr-b{animation:trBlinds 2s ease-in-out infinite}
+.tr-t.tr-split.a .tr-b,.tr-t.tr-split:hover .tr-b{animation:trSplit 2s ease-in-out infinite}
+.tr-t.tr-glitch.a .tr-b,.tr-t.tr-glitch:hover .tr-b{animation:trGlitch 2s steps(12) infinite}
+.tr-t.tr-blur.a .tr-b,.tr-t.tr-blur:hover .tr-b{animation:trBlur 2s ease-in-out infinite}
+.tr-t.tr-blur.a .tr-a,.tr-t.tr-blur:hover .tr-a{animation:trBlurA 2s ease-in-out infinite}
+.tr-t.tr-flash.a .tr-b,.tr-t.tr-flash:hover .tr-b{animation:trFade 2s ease-in-out infinite}
+.tr-t.tr-flash.a .tr-glow,.tr-t.tr-flash:hover .tr-glow,.tr-t.a .tr-glow{animation:trGlow 2s ease-in-out infinite}
+.tr-t.tr-flash.a::after,.tr-t.tr-flash:hover::after,.tr-t.tr-dipw.a::after,.tr-t.tr-dipw:hover::after{content:'';position:absolute;inset:0;background:#fff;animation:trGlow 2s ease-in-out infinite;z-index:1}
+.tr-t.tr-dipb.a::after,.tr-t.tr-dipb:hover::after{content:'';position:absolute;inset:0;background:#000;animation:trGlow 2s ease-in-out infinite;z-index:1}
+.tr-t.tr-dipb.a .tr-b,.tr-t.tr-dipb:hover .tr-b,.tr-t.tr-dipw.a .tr-b,.tr-t.tr-dipw:hover .tr-b{animation:trDip 2s linear infinite}
+.tr-t.tr-shake.a .tr-b,.tr-t.tr-shake:hover .tr-b{animation:trShake 2s linear infinite}
+.tr-t.tr-bounce.a .tr-b,.tr-t.tr-bounce:hover .tr-b{animation:trBounce 2s ease-out infinite}
+@keyframes trFade{0%,25%{opacity:0}60%,100%{opacity:1}}
+@keyframes trDip{0%,42%{opacity:0}43%,100%{opacity:1}}
+@keyframes trGlow{0%,20%{opacity:0}42%{opacity:.85}65%,100%{opacity:0}}
+@keyframes trSlideL{0%,25%{opacity:1;transform:translateX(100%)}60%,100%{opacity:1;transform:none}}
+@keyframes trSlideR{0%,25%{opacity:1;transform:translateX(-100%)}60%,100%{opacity:1;transform:none}}
+@keyframes trSlideU{0%,25%{opacity:1;transform:translateY(100%)}60%,100%{opacity:1;transform:none}}
+@keyframes trSlideD{0%,25%{opacity:1;transform:translateY(-100%)}60%,100%{opacity:1;transform:none}}
+@keyframes trZoom{0%,25%{opacity:0;transform:scale(1.8)}60%,100%{opacity:1;transform:none}}
+@keyframes trZoomOutA{0%,25%{opacity:1;transform:none}60%,100%{opacity:0;transform:scale(.3)}}
+@keyframes trSpin{0%,25%{opacity:0;transform:rotate(-180deg) scale(.1)}60%,100%{opacity:1;transform:none}}
+@keyframes trFlipA{0%,25%{transform:none}42%,100%{transform:scaleX(0)}}
+@keyframes trFlip{0%,42%{opacity:1;transform:scaleX(0)}60%,100%{opacity:1;transform:none}}
+@keyframes trCard{0%,25%{opacity:1;transform:translateX(110%) rotate(18deg) scale(.6)}60%,100%{opacity:1;transform:none;border-width:0}}
+@keyframes trCircle{0%,25%{opacity:1;clip-path:circle(0 at 50% 50%)}60%,100%{opacity:1;clip-path:circle(75% at 50% 50%)}}
+@keyframes trWipe{0%,25%{opacity:1;clip-path:inset(0 100% 0 0)}60%,100%{opacity:1;clip-path:inset(0 0 0 0)}}
+@keyframes trBlinds{0%,25%{opacity:1;clip-path:polygon(0 0,0 0,0 100%,0 100%,20% 100%,20% 0,25% 0,25% 100%,45% 100%,45% 0,50% 0,50% 100%,70% 100%,70% 0,75% 0,75% 100%,95% 100%,95% 0)}60%,100%{opacity:1;clip-path:polygon(0 0,25% 0,25% 100%,0 100%,20% 100%,20% 0,50% 0,50% 100%,45% 100%,45% 0,75% 0,75% 100%,70% 100%,70% 0,100% 0,100% 100%,95% 100%,95% 0)}}
+@keyframes trSplit{0%,25%{opacity:1;clip-path:inset(0 50% 0 50%)}60%,100%{opacity:1;clip-path:inset(0 0 0 0)}}
+@keyframes trGlitch{0%,30%{opacity:0;transform:none}35%{opacity:1;transform:translateX(8%);filter:hue-rotate(90deg)}40%{opacity:0;transform:translateX(-6%)}45%{opacity:1;transform:translateX(4%);filter:saturate(3)}50%{opacity:.4}55%,100%{opacity:1;transform:none;filter:none}}
+@keyframes trBlur{0%,25%{opacity:0;filter:blur(10px)}60%,100%{opacity:1;filter:blur(0)}}
+@keyframes trBlurA{0%,20%{filter:blur(0)}45%,100%{filter:blur(10px)}}
+@keyframes trShake{0%,25%{opacity:0;transform:none}30%{opacity:.5;transform:translate(6%,-4%)}35%{transform:translate(-5%,5%)}40%{opacity:.8;transform:translate(4%,3%)}45%{transform:translate(-3%,-3%)}55%,100%{opacity:1;transform:none}}
+@keyframes trBounce{0%,25%{opacity:1;transform:translateY(-100%)}45%{transform:translateY(0)}52%{transform:translateY(-14%)}60%,100%{opacity:1;transform:none}}

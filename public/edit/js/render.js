@@ -8,7 +8,8 @@ import { stabAt } from './stabilize.js';
 import { ccFilter } from './ccfilters.js';
 import { fxRecipe, fxExtra, fxMove } from './ccfx.js';
 import { drawImgSticker } from './stickerimg.js';
-import { drawProSticker } from './prosticker.js'; // Dec 24 2026: PRO motion stickers // Dec 24 2026: 15,000+ picture stickers // Dec 24 2026: CapCut effects
+import { drawProSticker } from './prosticker.js';
+import { drawCCTrans } from './cctrans.js'; // Dec 24 2026: CapCut transitions // Dec 24 2026: PRO motion stickers // Dec 24 2026: 15,000+ picture stickers // Dec 24 2026: CapCut effects
 export const getFilter = k => FILTERS[k] || genFilter(k) || ccFilter(k); // c: = CapCut-style names (ccfilters.js)
 const BLUR = {};
 
@@ -460,7 +461,12 @@ export function drawFrame(ctx, P, t, W, H, getEl, opts = {}) {
       case 'flashzoom': { if (p < 0.5) one(A, { scale: 1 + p }); else one(B, { scale: 1.5 - (p - 0.5) }); ctx.save(); ctx.globalAlpha = Math.max(0, 1 - Math.abs(p - 0.5) * 4); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.restore(); break; }
       case 'circle': one(A, {}); one(B, { clip: c => { c.beginPath(); c.arc(W / 2, H / 2, Math.hypot(W, H) / 2 * p, 0, Math.PI * 2); c.clip(); } }); break;
       case 'spin': one(A, { alpha: 1 - p }); one(B, { rot: (1 - p) * -90, scale: Math.max(0.05, p), alpha: p }); break;
-      default: one(A, {}); one(B, { alpha: p });
+      default: {
+        // Dec 24 2026: CapCut transition names (cctrans.js) — each clip's frame is painted on its own canvas first
+        const onC = (c, l) => { const el = getEl(l.clip); c.fillStyle = P.bg || '#000'; c.fillRect(0, 0, W, H); if (P.bgMode === 'blur' && el) coverDraw(c, el, W, H, `blur(${Math.round(40 * H / 1920)}px) brightness(.8)`); drawMedia(c, l.clip, el, W, H, t - l.start, l.dur, false, {}, null); };
+        if (String(type).startsWith('t:') && drawCCTrans(ctx, onC, A, B, p, W, H, type)) break;
+        one(A, {}); one(B, { alpha: p });
+      }
     }
   } else if (L.length === 1) one(L[0], {});
 
