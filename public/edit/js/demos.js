@@ -1,7 +1,8 @@
 import { inState, comboState, textAnim, newState } from './animlib.js';
 // MY ROSE BD Editing — moving tile previews: our demo girl shows each transition / animation / effect
 // (like CapCut's character), so people see the motion before choosing. Pure CSS, loops, very light.
-const G = '/edit/img/demo-girl.svg';
+import { WOMAN_CUT, MAN_CUT } from './models.js'; // Dec 24 2026: owner's two people
+const G = WOMAN_CUT;
 const P = 2.4; // seconds per loop
 
 const css = `
@@ -10,7 +11,6 @@ const css = `
 .dm .L img{height:92%;display:block}
 .dm .A{background:linear-gradient(160deg,#ffe1ea,#ff6f98)}
 .dm .B{background:linear-gradient(160deg,#d6f4ff,#3aa6ff)}
-.dm .B img{transform:scaleX(-1)}
 .dm .ov{position:absolute;inset:0;pointer-events:none}
 .dm .fx{position:absolute;font-size:12px;pointer-events:none}
 .tiles button .sw.dmw{position:relative;padding:0;overflow:hidden}
@@ -87,7 +87,7 @@ const css = `
 `;
 let injected = false;
 function inject() { if (injected) return; injected = true; const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s); }
-const girl = `<img src="${G}" alt="">`;
+const girl = `<img src="${G}" alt="">`, man = `<img src="${MAN_CUT}" alt="">`;
 const anim = (name, dur = P, extra = '') => `animation:${name} ${dur}s ease-in-out infinite ${extra}`;
 
 const TR = {
@@ -102,7 +102,7 @@ export function transitionDemo(k) {
   inject(); const d = TR[k]; if (!d) return '';
   let a = d[0], ov = '';
   if (a.startsWith('dip:')) { ov = `<div class="ov" style="background:${a.slice(4)};${anim('t-dip')}"></div>`; a = ''; }
-  return `<div class="dm"><div class="L A" style="${a}">${girl}</div><div class="L B" style="${d[1]}">${girl}</div>${ov}</div>`;
+  return `<div class="dm"><div class="L A" style="${a}">${girl}</div><div class="L B" style="${d[1]}">${man}</div>${ov}</div>`;
 }
 const INA = { fade: 'a-fade', zoomin: 'a-zin', zoomout: 'a-zout', slideL: 'a-sl', slideR: 'a-sr', slideU: 'a-su', slideD: 'a-sd', spin: 'a-spin', pop: 'a-pop', type: 'a-type' };
 const OUTA = { fade: 'o-fade', zoomin: 'o-zin', zoomout: 'o-zout', slideL: 'o-sl', slideR: 'o-sr', slideU: 'o-su', slideD: 'o-sd', spin: 'o-spin', pop: 'o-pop' };

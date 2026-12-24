@@ -40,7 +40,7 @@ const catKeys = n => CACHE_K[n] || (CACHE_K[n] = [...new Set((CATS[n] || (() => 
 const COL2 = ['#e11d48', '#db2777', '#9333ea', '#d97706', '#0ea5e9', '#16a34a', '#f97316', '#7c3aed', '#be185d', '#ca8a04', '#2563eb', '#0d9488', '#b91c1c', '#475569', '#a16207', '#b45309', '#404040', '#c026d3', '#e11d48', '#15803d', '#0891b2', '#ea580c', '#1d4ed8', '#2563eb'];
 GEN_SECTIONS.forEach((n, i) => { if (!CAT_COL[n]) CAT_COL[n] = COL2[i % COL2.length]; });
 // sample photos on every tile (like CapCut's models): woman, and a man for every 3rd tile
-const MODEL = '/edit/img/model-w.jpg', MODEL2 = '/edit/img/model-m.jpg';
+import { modelPic } from './models.js'; // Dec 24 2026: owner's two people, background per section
 const favs = () => { try { return JSON.parse(localStorage.getItem('mrbd-fav-filters') || '[]'); } catch (e) { return []; } };
 const setFavs = a => { try { localStorage.setItem('mrbd-fav-filters', JSON.stringify(a)); } catch (e) {} };
 let applyAll = false, lastCat = 'Featured', lastTab = 'Filters', lastAdj = 'br';
@@ -124,7 +124,6 @@ function filtersTab(it, b) {
   let mode = 'cat', q = '';
   const row = el('div', 'fp-row'), strength = el('div', ''), grid = el('div', 'fp-grid');
   b.appendChild(row); b.appendChild(strength); b.appendChild(grid);
-  const img = MODEL;
   const drawRow = () => {
     row.innerHTML = '';
     const s = el('button', 'fp-ib' + (mode === 'search' ? ' a' : ''), svg('search')); s.title = 'Search';
@@ -167,7 +166,7 @@ function filtersTab(it, b) {
       for (; shown < end; shown++) {
         const k = keys[shown], F = getFilter(k); if (!F) continue;
         const col = bandColor(F);
-        const pic = (shown % 3 === 2) ? MODEL2 : img;
+        const pic = modelPic(mode === 'cat' ? lastCat : 'Featured', shown % 2 === 1);
         const t = el('button', 'fp-t' + (it.filter === k ? ' a' : ''),
           `<div class="fp-img" style="background-image:url('${pic}');filter:${F.f}"></div>${F.t ? `<div class="fp-tint" style="background:${F.t};mix-blend-mode:${F.m || 'soft-light'}"></div>` : ''}${F.pb ? '<div class="fp-pb"></div>' : ''}<span class="fp-star${fv.includes(k) ? ' on' : ''}" title="Save">★</span><div class="fp-n" style="background:${col}">${F.gl ? '✨ ' : ''}${F.pb ? '◎ ' : ''}${F.n}</div>`);
         t._k = k;

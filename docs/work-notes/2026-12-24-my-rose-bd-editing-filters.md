@@ -26,3 +26,13 @@
 - Vibration: navigator.vibrate — 6 ms on every touch of a button/tile/block, 12 ms when the playhead passes a clip edge while scrolling.
 - Wiring: timeline.js (import, edgeTick in scroll, endingBlock after last clip, ＋ moves after it, bindEnding), tools.js (ENDING_TOOLS in toolsFor, ENDING_ACTIONS), css (.endblk).
 - Test /tmp/edtest/end.py: block shows, Delete removes, undo restores, 0 errors. Undo: remove the wiring lines + ending.js.
+
+## (10:10) Owner's two people on every preview tile
+- Owner sent 2 pictures (man in black hoodie + sunglasses, woman in black shirt). Cut out once here (MediaPipe mask
+  + grabCut + edge clean-up), crops avoid the app-ad UI in his pictures.
+- NEW img/models/: w-*.jpg / m-*.jpg (360×478) on 6 backgrounds (day, warm, night, studio, cool, festive) and
+  w-cut.png / m-cut.png (transparent, 210 px) for the moving demos.
+- NEW js/models.js: modelPic(section, man) picks the background by filter section; WOMAN_CUT / MAN_CUT.
+- filterpanel.js: tiles alternate woman / man with the section's background (old model-w/m.jpg no longer used).
+- demos.js: transitions = woman → man; animations / effects = woman (old demo-girl.svg no longer used).
+- Old files kept on disk, unused. Test /tmp/edtest/mdl.py, mdl2.py: Filters, Night section, Transition, Animations — 0 errors.
