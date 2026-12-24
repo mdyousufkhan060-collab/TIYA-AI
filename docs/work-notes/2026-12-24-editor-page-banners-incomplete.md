@@ -10,3 +10,6 @@ Undo: revert this commit.
 - Main admin › myrosebd.com site › Editor banners = `AdminEditorBanners.tsx`; saved in site_settings `editor_banners` (list of {id,on,phone,pc,link,title}); pictures in store-media/shop-banners/editor-*. Only admins write (existing RLS), links must be https.
 - Editor: `homebanners.js` + `homebanners.css` (replaced shopbanners.*). Phone 1080×1080 fills the top, computer 1600×533. Nothing saved → `public/edit/data/home-banners.json` with `public/edit/img/home/1-5.jpg`.
 - The Editor no longer uses table shop_banners.
+
+## Homepage part (23:40)
+LIVE homepage = public/home-new/index.html (not HomeV2.tsx). Section #editor after #rose, own files home-new/editor.css + editor.js; the banner in the phone comes live from site_settings editor_banners. Menu row 06 VIDEO EDITOR, footer link. HomeEditor.tsx is the same part in the older React landing. Undo: remove the section and the two file lines.
