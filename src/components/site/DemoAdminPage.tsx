@@ -9,7 +9,6 @@ import { makeDemoDb } from '../../lib/demoDb';
  */
 const NAMES = ['Rahim Uddin', 'Nusrat Jahan', 'Karim Ahmed', 'Sadia Islam', 'Tanvir Hasan', 'Mim Akter', 'Arif Hossain', 'Ruma Begum', 'Shakil Khan', 'Farzana Yasmin'];
 const PLACES = [['Dhaka', 'Mirpur'], ['Dhaka', 'Uttara'], ['Chattogram', 'Panchlaish'], ['Gazipur', 'Tongi'], ['Sylhet', 'Zindabazar'], ['Khulna', 'Sonadanga']];
-const STATUS = ['delivered', 'delivered', 'delivered', 'shipped', 'confirmed', 'new', 'packed', 'cancelled'];
 
 function demoShield() {
   const settings: Record<string, any> = {
@@ -107,11 +106,14 @@ export default function DemoAdminPage() {
         stock: [40, 25, 4, 0, 60, 12, 3, 30][i % 8], rx: p[5] === 'rx', options_label: d.options?.label || '', options: d.options?.values || [], sort: i,
         // Dec 7 2026 22:58 (owner): full picture links so every admin picture shows
         // Dec 8 fix: the fields below had slipped into that comment (Total Products showed 0, active was missing)
-        images: p[6] ? [demoImg(String(p[6]), 600)] : [], description: '', short_description: '', specs: {}, active: true, sku: '', seo: {}, weight_kg: 0.5,
+        images: p[6] ? [demoImg(String(p[6]), 600)] : [], description: '', short_description: '', specs: {}, active: true, sku: '', seo: {}, weight_kg: 0.5, cost_price: Math.round(p[3] * 0.58),
         created_at: new Date(Date.now() - (90 - i) * 864e5).toISOString(),
       }));
       // sample orders over the last 60 days, so the dashboard and reports have something to show
-      const orders = Array.from({ length: 48 }, (_, i) => {
+      // 🔒 Dec 24 2026: ~3 months of them, at real shopping hours, so the new dashboard's charts and Best Time to Sell have something to show
+      const HOUR = [20, 21, 19, 12, 18, 11, 20, 22, 13, 21, 17, 10, 19, 16, 20, 9, 21, 23, 14, 20];
+      const orderAt = (i: number) => { const d = new Date(Date.now() - (0.15 * i + 0.0002 * i * i) * 864e5); d.setHours(HOUR[(i * 7) % HOUR.length], (i * 13) % 60); return d.getTime() > Date.now() ? new Date(d.getTime() - 864e5) : d; };
+      const orders = Array.from({ length: 400 }, (_, i) => {
         const p1 = prods[(i * 7) % prods.length];
         const p2 = i % 3 === 0 ? prods[(i * 11 + 3) % prods.length] : null;
         const items = [{ name: p1.name, q: 1 + (i % 2), price: p1.price }, ...(p2 ? [{ name: p2.name, q: 1, price: p2.price }] : [])];
@@ -123,10 +125,10 @@ export default function DemoAdminPage() {
           email: '', address: `House ${10 + i}, Road ${1 + (i % 9)}`, area: upazila, division: district, district, upazila, items, subtotal, delivery, total: subtotal + delivery - (i === 0 ? 20 : i === 1 ? 15 : 0),
           // Nov 28 11:30 PM: sample discounts (a ROSE chat code and a shop coupon) so the demo admin shows them too
           discount: i === 0 ? 20 : i === 1 ? 15 : 0, coupon: i === 0 ? 'ROSE-4821' : i === 1 ? 'EID15' : '',
-          payment_method: i % 4 === 0 ? 'bkash' : 'cod', trx_id: '', status: i < 3 ? 'new' : STATUS[i % STATUS.length], courier: '', tracking: '', note: '',
-          created_at: new Date(Date.now() - (i * 1.25 + 0.1) * 864e5).toISOString(),
+          payment_method: i % 4 === 0 ? 'bkash' : 'cod', trx_id: '', status: i < 6 ? 'new' : i < 18 ? ['confirmed', 'packed', 'shipped'][i % 3] : i % 17 === 0 ? 'returned' : i % 23 === 0 ? 'cancelled' : 'delivered', courier_cost: i < 6 || (i < 18 && i % 3 !== 2) || (i % 17 !== 0 && i % 23 === 0) ? 0 : 55, courier: '', tracking: '', note: '',
+          created_at: orderAt(i).toISOString(),
         };
-      });
+      }).sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
       const demoCouriers: Array<{ courier: string; is_default: boolean; connected_at: string; filled: string[] }> = [{ courier: 'steadfast', is_default: true, connected_at: new Date().toISOString(), filled: [] }];
       const demoKeys: Record<string, { courier: string; api_key: string; secret_key: string; extra: Record<string, string> }> = { steadfast: { courier: 'steadfast', api_key: 'demo7k2q9sample4x8wn0yo', secret_key: 'demo3vb81samplestrh', extra: {} } };
       (window as any).__roseDemoDb = makeDemoDb(
@@ -229,15 +231,16 @@ export default function DemoAdminPage() {
             const ok = os.filter((o) => o.status !== 'cancelled' && o.status !== 'returned');
             const by: Record<string, number> = {};
             os.forEach((o) => { by[o.status] = (by[o.status] || 0) + 1; });
-            const sales = ok.reduce((x, o) => x + o.subtotal, 0);
+            const got = os.filter((o) => o.status === 'delivered'); // Dec 24 2026: like the server, money counts when delivered
+            const sales = got.reduce((x, o) => x + o.subtotal, 0);
             const ps = t.store_products || [];
             const months: Record<string, { mon: string; orders: number; sales: number; gross: number }> = {};
             ok.forEach((o) => { const m = o.created_at.slice(0, 7); months[m] = months[m] || { mon: m, orders: 0, sales: 0, gross: 0 }; months[m].orders++; months[m].sales += o.subtotal; months[m].gross += Math.round(o.subtotal * 0.3); });
             return {
-              orders: os.length, by_status: by, sales, delivery_collected: ok.reduce((x, o) => x + o.delivery, 0),
+              orders: os.length, by_status: by, sales, delivery_collected: got.reduce((x, o) => x + o.delivery, 0),
               cod_collected: ok.filter((o) => o.status === 'delivered').reduce((x, o) => x + o.total, 0), cod_waiting: ok.filter((o) => o.status !== 'delivered').reduce((x, o) => x + o.total, 0),
-              pipeline: ok.filter((o) => o.status !== 'delivered').length, cogs: Math.round(sales * 0.7), courier_cost: ok.length * 55, return_loss: 0, expenses: {}, expenses_total: 0,
-              products: ps.length, stock: ps.reduce((x, p) => x + Number(p.stock || 0), 0), stock_value: ps.reduce((x, p) => x + Number(p.stock || 0) * Number(p.price || 0), 0), missing_cost: ps.length,
+              pipeline: ok.filter((o) => o.status !== 'delivered').length, cogs: got.reduce((x, o) => x + o.items.reduce((c: number, i: { name: string; q: number }) => c + i.q * Number((t.store_products || []).find((p) => p.name === i.name)?.cost_price || 0), 0), 0), courier_cost: os.reduce((x, o) => x + (o.status === 'cancelled' ? 0 : Number(o.courier_cost || 0)), 0), return_loss: 0, expenses: {}, expenses_total: 0,
+              products: ps.length, stock: ps.reduce((x, p) => x + Number(p.stock || 0), 0), stock_value: ps.reduce((x, p) => x + Number(p.stock || 0) * Number(p.price || 0), 0), missing_cost: 0,
               months: Object.values(months).sort((x, y) => (x.mon < y.mon ? -1 : 1)),
             };
           },

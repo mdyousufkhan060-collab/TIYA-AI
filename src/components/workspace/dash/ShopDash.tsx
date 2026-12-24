@@ -1,36 +1,33 @@
 /**
- * 🔒 Dec 24 2026 (owner OK 20:13, Shop-dashboard-demo 2): the shop DASHBOARD — one page, seven small dashboards on top tabs
- * (HOME · CALENDAR · ORDERS · MONEY · VISITORS · PRODUCTS · INBOX) and ADD to switch them on / off (kept on this device).
- * The chosen tab is only rose text with a thin line (owner: the big red block hurt the eyes).
+ * 🔒 Dec 24 2026 (owner OK 21:43, Mix-dashboard-demo): the shop DASHBOARD. It loads the shop's own numbers and shows MixHome.tsx first;
+ * CALENDAR · ORDERS · MONEY · VISITORS · PRODUCTS · INBOX open from its boxes and Quick Actions, each with ‹ Dashboard (phone back too).
+ * (20:13 today it was seven tabs with ADD; the tabs are gone, their pages are kept.)
  * The SAME file shows in customers' website admin, the demo admin and ROSE › Shop dashboard (AdminDashboard in StorePanel.tsx).
- * Every number is the shop's own (orders, products, coupons, chats, store_visitor_stats, store_report). What the person may not
- * see (staff without orders / money / visitors) is not shown; the database checks it again. Look: shopDash.css. Own file.
+ * Every number is the shop's own. What the person may not see (staff without orders / money / visitors) is not shown; the database
+ * checks it again. Look: shopDash.css + mixHome.css. Own file.
  */
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { BarChart3, Boxes, CalendarDays, ExternalLink, Globe, Home, MessageSquare, Plus, ShoppingBag, Tag, Truck, Users, Wallet } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ChevronLeft, Truck } from 'lucide-react';
 import { supabase } from '../../../lib/supabase';
-import { openOutside } from '../../../lib/openOutside';
 import { BrandLogo, BRAND_NAME, type BrandKey } from '../../brand/BrandLogo';
 import { NairaTips } from '../NairaTips';
 import { ShopInsights } from '../ShopInsights';
 import { DashCalendar } from './DashCalendar';
-import { agoBn, AreaChart, bn, Count, DAY, dayStart, Donut, Mate, num, Pic, Ring, Spark, taka, type Bucket } from './parts';
+import { agoBn, AreaChart, bn, DAY, dayStart, Donut, Mate, num, Pic, Ring, taka, type Bucket } from './parts';
 import './shopDash.css';
+import { MixHome } from './MixHome'; // 🔒 Dec 24 2026 21:43: the new first page
+import { useBackHandler } from '../../../lib/backStack';
 
 export type DItem = { id?: string; name: string; q?: number; price?: number; cost?: number; img?: string; opt?: string };
-export type DOrder = { id?: string; order_no: number; customer_name: string; total: number; subtotal?: number; status: string; created_at: string; phone: string; items: DItem[]; payment_method?: string; courier?: string | null; courier_sent_at?: string | null };
+export type DOrder = { id?: string; order_no: number; customer_name: string; total: number; subtotal?: number; status: string; created_at: string; phone: string; items: DItem[]; payment_method?: string; courier?: string | null; courier_sent_at?: string | null; delivery?: number; courier_cost?: number | null };
 export type DCoupon = { id: string; code: string; active: boolean; ends_at: string | null; created_at: string; source?: string | null };
 type Prod = { id: string; name: string; price: number; stock: number | null; active: boolean; images?: string[] | null; emoji?: string; description?: string | null; cost_price?: number | null; created_at?: string };
 type Visit = { full?: boolean; now?: number; visitors?: number; prev?: { visitors?: number }; funnel?: { visited: number; product: number; cart: number; ordered: number }; daily?: Array<{ day: string; v: number }>; sources?: Array<{ s: string; n: number }> };
 type Report = { sales: number; cogs: number; delivery_collected: number; courier_cost: number; expenses_total: number; cod_waiting: number; missing_cost: number; products: number };
 type Chat = { visitor: string; sender: string; body: string; created_at: string };
 type ShopLite = { id: string; name: string; slug: string; published: boolean; suspended: boolean; custom_domain?: string | null; domain_ready?: boolean; pay_numbers?: Record<string, string> };
-type K = 'home' | 'cal' | 'ord' | 'mon' | 'vis' | 'pro' | 'inb' | 'add';
+type K = 'home' | 'cal' | 'ord' | 'mon' | 'vis' | 'pro' | 'inb';
 
-const TABS: Array<[K, string, React.FC<{ size?: number }>, string, string]> = [
-  ['home', 'HOME', Home, 'xa', 'আজকের সব এক নজরে'], ['cal', 'CALENDAR', CalendarDays, 'xb', 'অর্ডার, কাজ আর অফার'], ['ord', 'ORDERS', Truck, 'xc', 'অর্ডার আর কুরিয়ার'],
-  ['mon', 'MONEY', Wallet, 'xb', 'বিক্রি, খরচ, লাভ'], ['vis', 'VISITORS', Users, 'xd', 'কারা আসছেন'], ['pro', 'PRODUCTS', Boxes, 'xa', 'কী চলছে, কী শেষ'], ['inb', 'INBOX', MessageSquare, 'xd', 'কে উত্তরের অপেক্ষায়'],
-];
 const RANGES: Array<[string, number]> = [['TODAY', 1], ['7D', 7], ['30D', 30], ['3M', 90], ['1Y', 365]];
 const RNAME: Record<number, string> = { 1: 'today', 7: 'last 7 days', 30: 'last 30 days', 90: 'last 3 months', 365: 'last year' };
 const STEP: Record<string, [number, string, string]> = { new: [1, '#e0286a', 'New'], confirmed: [2, '#d98200', 'Confirmed'], packed: [2, '#d98200', 'Packed'], shipped: [3, '#3f68e8', 'On the way'], delivered: [4, '#0f9d63', 'Delivered'], returned: [4, '#cc2136', 'Returned'], cancelled: [0, '#8b828e', 'Cancelled'] };
@@ -41,8 +38,6 @@ const pct = (a: number, b: number) => (b ? Math.round(((a - b) / b) * 100) : a ?
 const sum = (l: DOrder[]) => l.reduce((a, o) => a + Number(o.total || 0), 0);
 
 export const ShopDash: React.FC<{ store: ShopLite; seeOrders: boolean; canConfirm?: boolean; canPlan?: boolean; onOpen: (t: string) => void; onAdd: () => void; top?: React.ReactNode }> = ({ store, seeOrders, canConfirm = false, canPlan = false, onOpen, onAdd, top }) => {
-  const keep = `rose_dash_off_${store.id}`;
-  const [off, setOff] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(keep) || '[]') as string[]; } catch { return []; } });
   // coming back from a bar opens the same small dashboard again
   const [tab, setTabRaw] = useState<K>(() => { try { return (sessionStorage.getItem('rose_dash_tab') as K) || 'home'; } catch { return 'home'; } });
   const setTab = (k: K) => { setTabRaw(k); try { sessionStorage.setItem('rose_dash_tab', k); } catch { /* private mode */ } };
@@ -54,17 +49,26 @@ export const ShopDash: React.FC<{ store: ShopLite; seeOrders: boolean; canConfir
   const [drafts, setDrafts] = useState(0);
   const [dbOk, setDbOk] = useState(true);
   const [visit, setVisit] = useState<Visit | null | undefined>(undefined);
-  const [today, setToday] = useState<Visit | null>(null);
   const [rep, setRep] = useState<Report | null | undefined>(undefined);
-  const [ask, setAsk] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
 
   const load = useCallback(async () => {
-    const since = new Date(Date.now() - 2 * 365 * DAY).toISOString();
+    const now = new Date(); const since = new Date(now.getFullYear(), now.getMonth() - 23, 1).toISOString();
     const none = Promise.resolve({ data: [], error: null });
+    // the server gives 1,000 rows at a time, so a big shop's two years come page by page
+    const allOrders = async () => {
+      const got: DOrder[] = [];
+      for (let i = 0; i < 10; i++) {
+        const { data, error } = await supabase.from('store_orders').select('id,order_no,customer_name,total,subtotal,delivery,courier_cost,status,created_at,phone,items,payment_method,courier,courier_sent_at').eq('store_id', store.id).gte('created_at', since).order('created_at', { ascending: false }).order('id').range(i * 1000, i * 1000 + 999);
+        if (error) return { data: got, error };
+        got.push(...((data as unknown as DOrder[]) || []));
+        if ((data || []).length < 1000) break;
+      }
+      return { data: got, error: null };
+    };
     const [o, p, c, h, d] = await Promise.all([
-      seeOrders ? supabase.from('store_orders').select('id,order_no,customer_name,total,subtotal,status,created_at,phone,items,payment_method,courier,courier_sent_at').eq('store_id', store.id).gte('created_at', since).order('created_at', { ascending: false }).limit(5000) : none,
+      seeOrders ? allOrders() : none,
       supabase.from('store_products').select('id,name,price,stock,active,images,emoji,description,cost_price,created_at').eq('store_id', store.id).limit(5000),
       supabase.from('store_coupons').select('id,code,active,ends_at,created_at,source').eq('store_id', store.id).limit(200),
       supabase.from('rose_chat').select('visitor,sender,body,created_at').eq('store_id', store.id).gte('created_at', new Date(Date.now() - 7 * DAY).toISOString()).order('created_at', { ascending: false }).limit(400),
@@ -78,11 +82,6 @@ export const ShopDash: React.FC<{ store: ShopLite; seeOrders: boolean; canConfir
     setDrafts(Number((d as { count?: number | null }).count || 0));
   }, [store.id, seeOrders]);
   useEffect(() => { setOrders(null); void load(); }, [load]);
-  useEffect(() => {
-    let on = true;
-    void Promise.resolve(supabase.rpc('store_visitor_stats', { p_store: store.id, p_days: 7 })).then(({ data, error }) => { if (on) setToday(error ? null : (data as Visit)); }, () => undefined);
-    return () => { on = false; };
-  }, [store.id]);
   useEffect(() => {
     if (tab !== 'vis') return undefined;
     let on = true; setVisit(undefined);
@@ -137,101 +136,24 @@ export const ShopDash: React.FC<{ store: ShopLite; seeOrders: boolean; canConfir
   const best = [...prodOn].sort((a, b) => (v.sold.get(b.id)?.q || 0) - (v.sold.get(a.id)?.q || 0))[0];
   const bestSold = best ? v.sold.get(best.id)?.q || 0 : 0;
 
-  const allowed = TABS.filter(([k]) => (k === 'cal' || k === 'ord' || k === 'mon' ? seeOrders : true));
-  const shown = allowed.filter(([k]) => k === 'home' || !off.includes(k));
-  const cur: K = tab === 'add' || shown.some(([k]) => k === tab) ? tab : 'home';
-  const badge: Partial<Record<K, number>> = { ord: v.fresh.length, pro: low.length, inb: waiting.length };
+  const cur: K = seeOrders || !['cal', 'ord', 'mon'].includes(tab) ? tab : 'home';
 
-  // the thin line slides to the chosen tab
-  const bar = useRef<HTMLDivElement>(null); const line = useRef<HTMLSpanElement>(null); const ready = orders !== null;
-  useLayoutEffect(() => {
-    const fit = () => { const b = bar.current?.querySelector<HTMLElement>('.on'); if (!b || !line.current || !bar.current) return; line.current.style.width = `${b.offsetWidth}px`; line.current.style.transform = `translateX(${b.offsetLeft}px)`; bar.current.scrollTo?.({ left: b.offsetLeft - bar.current.clientWidth / 2 + b.offsetWidth / 2 }); };
-    fit(); const el = bar.current; if (!el || typeof ResizeObserver === 'undefined') return undefined;
-    const o = new ResizeObserver(fit); o.observe(el); return () => o.disconnect();
-  }, [cur, off, ready, badge.ord, badge.pro, badge.inb]);
+  useBackHandler(cur !== 'home', () => setTab('home'), 12); // phone / browser back = ‹ Dashboard
 
   const confirmAll = async () => {
     const ids = v.fresh.map((o) => o.id).filter(Boolean) as string[];
     if (!ids.length) return;
     setBusy(true);
     const { error } = await supabase.from('store_orders').update({ status: 'confirmed', updated_at: new Date().toISOString() }).eq('store_id', store.id).eq('status', 'new').in('id', ids);
-    setBusy(false); setAsk(false);
+    setBusy(false);
     setNote(error ? 'হলো না, আবার চেষ্টা করুন।' : `${bn(ids.length)}টা অর্ডার কনফার্ম হয়েছে।`);
     void load();
   };
-  const flip = (k: string) => { const next = off.includes(k) ? off.filter((x) => x !== k) : [...off, k]; setOff(next); try { localStorage.setItem(keep, JSON.stringify(next)); } catch { /* private mode */ } };
 
   if (!orders) return <div className="sdx"><p className="sd-e">Loading…</p></div>;
 
   const seg = (list = RANGES) => <div className="sd-seg r">{list.map(([l, d]) => <button key={l} type="button" className={range === d ? 'on' : ''} onClick={() => setRange(d)}>{l}</button>)}</div>;
   const head = (h: React.ReactNode, s: string, r?: React.ReactNode) => <div className="sd-head"><div><h2>{h}</h2><p>{s}</p></div>{r}</div>;
-  const tile = (x: string, Ic: React.FC<{ size?: number }>, l: string, n: number, money: boolean, sub: string, sp: number[] | null, go: () => void) => (
-    <button type="button" className={`sd-t ${x}`} onClick={go}><u><Ic size={18} />{l}</u><b className="num"><Count n={n} money={money} /></b><em>{sub}</em>{sp && sp.length > 1 && <Spark v={sp} />}</button>
-  );
-  const vs = (a: number, b: number) => (a === b ? 'গতকালের সমান' : a > b ? `গতকালের চেয়ে ${bn(num(a - b))}টা বেশি` : `গতকালের চেয়ে ${bn(num(b - a))}টা কম`);
-  const h = new Date().getHours();
-  const site = `https://${store.custom_domain && store.domain_ready ? store.custom_domain : `${store.slug}.myrosebd.com`}`;
-  const oldest = v.fresh[v.fresh.length - 1];
-
-  const home = () => {
-    const tSale = sum(v.tdy); const ySale = sum(v.yst); const p = v.goal ? Math.round((tSale / v.goal) * 100) : 0;
-    const hero = v.fresh[0] ? picOf(v.fresh[0]) : { src: best?.images?.[0], emoji: best?.emoji };
-    const payOn = Object.values(store.pay_numbers || {}).some((x) => String(x || '').trim());
-    const tops = Math.max(1, ...v.hours);
-    const hr = (x: number) => new Date(2020, 0, 1, x % 24).toLocaleTimeString('en-US', { hour: 'numeric' });
-    return (
-      <div className="sd-v" data-testid="dash-home">
-        {head(h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening', `${store.name} · ${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}`)}
-        <div className="sd-tl">
-          {seeOrders && tile('xa', ShoppingBag, 'Orders today', v.tdy.length, false, vs(v.tdy.length, v.yst.length), v.seven.map((l) => l.length), () => (shown.some(([k]) => k === 'ord') ? setTab('ord') : onOpen('orders')))}
-          {seeOrders && tile('xb', Wallet, 'Sales today', tSale, true, ySale ? `গতকাল ছিল ${bn(taka(ySale))}` : 'গতকাল বিক্রি হয়নি', v.seven.map(sum), () => (shown.some(([k]) => k === 'mon') ? setTab('mon') : onOpen('reports')))}
-          {today && tile('xd', Users, today.full ? 'Visitors today' : 'Visitors, 7 days', Number((today.full ? today.daily?.[today.daily.length - 1]?.v : today.visitors) || 0), false, today.full ? `এখন ${bn(today.now || 0)} জন দোকানে` : 'এই সপ্তাহে এসেছেন', (today.daily || []).map((d) => d.v), () => (shown.some(([k]) => k === 'vis') ? setTab('vis') : onOpen('visitors')))}
-          {tile('xc', Boxes, low.length ? 'Low stock' : 'Products', low.length || prodOn.length, false, low.length ? 'শেষ হয়ে আসছে' : 'স্টক ঠিক আছে', null, () => (shown.some(([k]) => k === 'pro') ? setTab('pro') : onOpen('products')))}
-        </div>
-        {seeOrders && (
-          <div className="sd-g sd-c2">
-            <section className="sd-hero">
-              {hero.src && <Pic src={hero.src} emoji="" className="" />}
-              <div className="in">
-                <span className="k">{v.fresh.length ? 'DO THIS FIRST' : 'ALL CLEAR'}</span>
-                <h2>{v.fresh.length ? `${bn(v.fresh.length)}টা নতুন অর্ডার অপেক্ষায়` : 'কোনো অর্ডার আটকে নেই'}</h2>
-                <p>{note || (oldest ? `সবচেয়ে পুরোনোটা ${agoBn(oldest.created_at)} আগের` : best && bestSold ? `এখন সবচেয়ে বেশি চলছে "${best.name.slice(0, 34)}"` : 'নতুন অর্ডার এলে এখানে দেখাবে।')}</p>
-                {v.fresh.length > 0 && <div className="sd-th">{v.fresh.slice(0, 4).map((o) => { const q = picOf(o); return <Pic key={o.order_no} src={q.src} emoji={q.emoji} className="" />; })}</div>}
-                <div className="go">
-                  {v.fresh.length > 0 && canConfirm && (ask
-                    ? <><button type="button" className="big" disabled={busy} onClick={() => void confirmAll()} data-testid="dash-confirm-yes">{busy ? '…' : `YES, CONFIRM ${v.fresh.length}`}</button><button type="button" className="big two" onClick={() => setAsk(false)}>NO</button></>
-                    : <button type="button" className="big" onClick={() => setAsk(true)} data-testid="dash-confirm">CONFIRM ALL</button>)}
-                  {!ask && <button type="button" className={`big ${v.fresh.length && canConfirm ? 'two' : ''}`} onClick={() => onOpen(v.fresh.length || !best ? 'orders' : 'products')}>{v.fresh.length ? 'SEE ORDERS' : 'OPEN'}</button>}
-                </div>
-              </div>
-            </section>
-            <section className="sd-c sd-goalc"><h3>TODAY'S GOAL <small className="num">{v.goal ? taka(v.goal) : ''}</small></h3>
-              <div className="sd-goal"><Ring pct={p} r={80} w={16} color="var(--rose)"><text x="96" y="99" textAnchor="middle" fontSize="36" fontWeight="800" fill="var(--ink)">{v.goal ? `${p}%` : '0%'}</text><text x="96" y="120" textAnchor="middle" fontSize="13" fill="var(--mut)">{!v.goal ? 'প্রথম বিক্রির অপেক্ষায়' : tSale >= v.goal ? 'লক্ষ্য পূরণ' : `আর ${bn(taka(v.goal - tSale))}`}</text></Ring>
-                {v.goal > 0 && <p>গত ৩০ দিনের গড় বিক্রির চেয়ে একটু বেশি ধরা</p>}</div></section>
-          </div>
-        )}
-        <div className="sd-g sd-c2">
-          {seeOrders && <section className="sd-c"><h3>SALES <small className="num">{taka(v.buckets.reduce((a, b) => a + b.v, 0))}</small></h3><div style={{ display: 'flex', padding: '9px 15px 0' }}>{seg(RANGES.slice(1))}</div><AreaChart id="s" data={v.buckets} /></section>}
-          <section className="sd-c" style={{ paddingBottom: 5 }}><h3 style={{ paddingBottom: 4 }}>YOUR TEAM</h3>
-            <Mate who="mira" title={waiting.length ? `${bn(waiting.length)} জন উত্তরের অপেক্ষায়` : 'কেউ অপেক্ষায় নেই'} sub="ওয়েবসাইটের চ্যাট" btn={waiting.length ? 'REPLY' : undefined} onClick={() => onOpen('chat')} />
-            {seeOrders && <Mate who="arin" title={v.stuck.length ? `${bn(v.stuck.length)}টা পার্সেল ৫ দিনের বেশি পথে` : drafts ? `${bn(drafts)} জন অর্ডার শেষ করেননি` : 'অর্ডার ঠিকঠাক চলছে'} sub={v.stuck.length ? 'কুরিয়ারকে জিজ্ঞেস করুন' : drafts ? 'ফোন করলে অনেকে কিনে নেন' : 'আটকে থাকা কিছু নেই'} btn={v.stuck.length ? 'SEE' : drafts ? 'CALL' : undefined} onClick={() => onOpen(v.stuck.length ? 'orders' : 'incomplete')} />}
-            <Mate who="zayan" title={best && bestSold ? `"${best.name.slice(0, 30)}" নিয়ে পোস্ট দিন` : 'একটা নতুন ছবি পোস্ট করুন'} sub={bestSold ? `৩০ দিনে ${bn(bestSold)}টা বিক্রি` : 'পোস্ট দিলে মানুষ আসে'} btn={seeOrders && canPlan && !off.includes('cal') ? 'PLAN' : undefined} onClick={() => setTab('cal')} />
-            <Mate who="naira" title={low[0] ? `"${low[0].name.slice(0, 26)}" আর ${bn(low[0].stock || 0)}টা আছে` : 'স্টক ঠিক আছে'} sub={low.length > 1 ? `আরও ${bn(low.length - 1)}টা পণ্য শেষের পথে` : low.length ? 'আজই আনুন' : 'সব পণ্যে যথেষ্ট আছে'} btn={low.length ? 'SEE' : undefined} onClick={() => (off.includes('pro') ? onOpen('products') : setTab('pro'))} />
-          </section>
-        </div>
-        {seeOrders && v.hoursN >= 10 && <section className="sd-c"><h3>BEST TIME TO SELL <small>{hr(v.peak)} to {hr(v.peak + 2)}</small></h3><div className="sd-heat" role="img" aria-label="Orders by hour">{v.hours.map((n, i) => <i key={i} title={`${hr(i)} · ${n} orders`} style={{ ['--o' as string]: 0.07 + (n / tops) * 0.93 } as React.CSSProperties} />)}</div><div className="sd-hx"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11 PM</span></div></section>}
-        <section className="sd-c"><h3>QUICK ACTIONS</h3><div className="sd-q">
-          <button type="button" className="xd" onClick={onAdd}><Plus size={21} />Add product</button>
-          {seeOrders && <button type="button" className="xa" onClick={() => onOpen('orders')}><ShoppingBag size={21} />Orders</button>}
-          <button type="button" className="xc" onClick={() => onOpen('offers')}><Tag size={21} />Add offer</button>
-          <button type="button" className="xb" onClick={() => onOpen('reports')}><BarChart3 size={21} />Reports</button>
-          <button type="button" className="xd" onClick={() => onOpen('pixels')}><Globe size={21} />Ad report</button>
-          <button type="button" className="xa" onClick={() => openOutside(site)}><ExternalLink size={21} />Open shop</button>
-        </div></section>
-        <section className="sd-c sd-ok"><span>Website: <b>{store.suspended ? 'Suspended' : store.published ? 'Running' : 'Draft'}</b></span><span>Database: <b>{dbOk ? 'Connected' : 'Check again'}</b></span><span>Payments: <b>{payOn ? 'Active' : 'Cash on delivery'}</b></span></section>
-      </div>
-    );
-  };
 
   const ordersV = () => {
     const c = (l: string[]) => v.cur.filter((o) => l.includes(o.status)).length;
@@ -347,30 +269,19 @@ export const ShopDash: React.FC<{ store: ShopLite; seeOrders: boolean; canConfir
     </div>
   );
 
-  const addV = () => (
-    <div className="sd-v" data-testid="dash-add">
-      {head('My dashboards', 'চাপ দিলে চালু, আবার চাপ দিলে বন্ধ')}
-      <div className="sd-ad">{allowed.map(([k, l, Ic, x, s]) => { const on = k === 'home' || !off.includes(k); return <button key={k} type="button" aria-pressed={on} disabled={k === 'home'} className={`${x} ${on ? 'on' : ''}`} onClick={() => flip(k)}><Ic size={26} /><em>{k === 'home' ? 'ALWAYS' : on ? 'ON' : 'OFF'}</em><b>{l}</b><span>{s}</span></button>; })}</div>
-    </div>
-  );
-
   return (
-    <div className="sdx" data-testid="shop-dash">
-      <div className="sd-tabs" ref={bar} role="tablist" aria-label="Dashboards">
-        {shown.map(([k, l, Ic]) => <button key={k} type="button" role="tab" aria-selected={cur === k} className={cur === k ? 'on' : ''} onClick={() => setTab(k)} data-testid={`dash-tab-${k}`}><Ic size={16} />{l}{(badge[k] || 0) > 0 && <i className="num">{badge[k]! > 99 ? '99+' : badge[k]}</i>}</button>)}
-        <button type="button" role="tab" aria-selected={cur === 'add'} className={cur === 'add' ? 'on' : ''} onClick={() => setTab('add')} data-testid="dash-tab-add"><Plus size={16} />ADD</button>
-        <span className="sd-line" ref={line} />
-      </div>
+    <div className="sdx sv" data-testid="shop-dash">
+      {cur !== 'home' && <button type="button" className="sv-back" onClick={() => setTab('home')} data-testid="dash-back"><ChevronLeft size={18} />Dashboard</button>}
       {top}
+      {!dbOk && <section className="sd-c" style={{ marginBottom: 14 }}><p className="sd-e">সব হিসাব আনা গেল না, তাই কিছু সংখ্যা কম দেখাতে পারে। <button type="button" className="sd-do" onClick={() => void load()}>TRY AGAIN</button></p></section>}
       <React.Fragment key={cur}>
-        {cur === 'home' && home()}
+        {cur === 'home' && <MixHome storeId={store.id} seeOrders={seeOrders} canConfirm={canConfirm} canPlan={canPlan} orders={orders} products={prodOn} low={low} fresh={v.fresh.length} stuck={v.stuck.length} waiting={waiting.length} drafts={drafts} busy={busy} note={note} onConfirm={() => void confirmAll()} onOpen={onOpen} onView={setTab} onAdd={onAdd} />}
         {cur === 'cal' && <DashCalendar storeId={store.id} orders={orders} coupons={coupons} canWrite={canPlan} pic={picOf} best={bestSold ? best?.name : undefined} onOpen={onOpen} />}
         {cur === 'ord' && ordersV()}
         {cur === 'mon' && money()}
         {cur === 'vis' && visitors()}
         {cur === 'pro' && products()}
         {cur === 'inb' && inbox()}
-        {cur === 'add' && addV()}
       </React.Fragment>
     </div>
   );
