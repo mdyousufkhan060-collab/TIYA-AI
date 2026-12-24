@@ -8,6 +8,7 @@ import { openPanel, toast } from './tools.js';
 import { drawText } from './render.js';
 import { WA_SECTIONS, WA_PER, waStyle, waCount, waName } from './textfx.js';
 import { TT_SECTIONS } from './texttpldata.js';
+import { ensureFonts } from './fonts.js';
 
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
 let tab = 'fx', secFx = 0, secTt = 0;
@@ -19,6 +20,9 @@ const PLATES = {
   Title: ['lower', 'none', 'box', 'banner', 'underline'], Icons: ['box', 'bubble', 'tag', 'none'], Chapter: ['box', 'underline', 'outline'], Tag: ['box', 'none'], Time: ['box', 'none', 'outline'], Vlog: ['none', 'underline', 'box'],
 };
 const isBn = s => /[\u0980-\u09FF]/.test(s);
+// Dec 24 2026 23:42 (owner's recording): every template in letters that suit it, not all in Poppins
+const TF = ['Lilita One', 'Bangers', 'Luckiest Guy', 'Archivo Black', 'Pacifico', 'Titan One', 'Racing Sans One', 'Anton', 'Rammetto One', 'Lobster', 'Chewy', 'Bowlby One', 'Kaushan Script', 'Baloo 2', 'Shrikhand', 'Oleo Script', 'Black Ops One', 'Bagel Fat One', 'Permanent Marker', 'Carter One', 'Paytone One', 'Knewave', 'Playfair Display'];
+const TBN = ['Hind Siliguri', 'Baloo Da 2', 'Atma', 'Galada', 'Anek Bangla', 'Hind Siliguri', 'Noto Serif Bengali'];
 export function ttTemplate(si, i) {
   const [sec, words] = TT_SECTIONS[si]; const text = words[i % words.length];
   const plates = PLATES[sec] || ['none', 'none', 'box', 'underline', 'outline'];
@@ -27,7 +31,7 @@ export function ttTemplate(si, i) {
   const col = ['#e11d48', '#111111', '#facc15', '#1877f2', '#16a34a', '#ffffff'][(i + si) % 6];
   const plate = pt === 'none' ? null : { type: pt, color: pt === 'box' && sec === 'Caption' ? 'rgba(0,0,0,.6)' : col, accent: col === '#ffffff' ? '#e11d48' : '#ffffff' };
   const plain = plate && ['box', 'tag', 'bubble', 'news', 'lower', 'banner'].includes(pt);
-  const t = { text, font: isBn(text) ? 'Hind Siliguri' : 'Poppins', weight: 800, size: text.length > 18 ? 70 : text.length > 10 ? 96 : 130, x: 0.5, y: pt === 'news' || pt === 'lower' ? 0.82 : 0.5 };
+  const t = { text, font: isBn(text) ? TBN[(i + si) % TBN.length] : TF[(i * 5 + si * 3) % TF.length], weight: 800, size: text.length > 18 ? 70 : text.length > 10 ? 96 : 130, x: 0.5, y: pt === 'news' || pt === 'lower' ? 0.82 : 0.5 };
   if (plain) { t.color = col === '#ffffff' || col === '#facc15' ? '#111111' : '#ffffff'; t.plate = plate; }
   else { t.wa = wa; if (plate) t.plate = plate; }
   if (i % 4 === 1 && !plain) t.sub = sec === 'Outro' ? 'MY ROSE BD' : sec;
@@ -46,6 +50,12 @@ function paint(cv, item, k = 2.4) {
   if (x1 <= x0) return;
   const w = x1 - x0 + 6, h = y1 - y0 + 6, T = cv.width, sc = Math.min((T * 0.86) / w, (T * 0.86) / h, T / 260);
   c.drawImage(TC, x0 - 3, y0 - 3, w, h, (T - w * sc) / 2, (T - h * sc) / 2, w * sc, h * sc);
+}
+/** the Templates tab's tile; 'pale' / 'deep' = needs the other tile colour to be seen (texttplgrid.js) */
+export function paintTile(cv, item) {
+  paint(cv, item); const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let l = 0, n = 0, hi = 0, lo = 0;
+  for (let i = 0; i < d.length; i += 16) if (d[i + 3] > 120) { const y = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; l += y; n++; if (y > 190) hi++; if (y < 60) lo++; }
+  if (!n) return 'x'; const m = l / n; return m > 160 && lo / n < 0.25 ? 'pale' : m < 105 && hi / n < 0.2 ? 'deep' : 'x';
 }
 const lazy = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { lazy.unobserve(e.target); const f = e.target._paint; if (f) document.fonts.ready.then(f); } }, { rootMargin: '200px' });
 
@@ -95,7 +105,7 @@ export function textFxPanel(o = {}) {
         const [, words] = TT_SECTIONS[secTt];
         for (let i = 0; i < words.length; i++) {
           const tpl = ttTemplate(secTt, i), t = el('button', 'fp-t tfx-t', '<canvas width="160" height="160"></canvas>');
-          const cv = t.querySelector('canvas'); cv._paint = () => paint(cv, tpl); lazy.observe(cv);
+          const cv = t.querySelector('canvas'); cv._paint = () => ensureFonts([tpl]).then(() => paint(cv, tpl)); lazy.observe(cv);
           t.title = tpl.text;
           t.onclick = () => {
             const x = { id: uid(), kind: 'text', start: S.t, dur: 4, rot: 0, opacity: 1, color: '#ffffff', anim: { in: 'slideU', out: 'fade', dur: 0.45, combo: 'none' }, ...JSON.parse(JSON.stringify(tpl)) };

@@ -6,7 +6,9 @@ import { S, change, snapshot, scheduleSave, emit } from './store.js';
 import * as player from './player.js';
 import { openPanel, closePanel, toast, addAudioFile } from './tools.js';
 import { drawText, ANIMS, TEXT_ANIMS, COMBOS } from './render.js';
-import { BN_FONTS, EN_FONTS, isBnFont, wantFont, linkFonts } from './fonts.js';
+import { isBnFont, wantFont, linkFonts } from './fonts.js';
+import { fontTab } from './fontpanel.js'; // Dec 24 2026 23:42: Fonts tab after the owner's recording
+import { templateTab } from './texttplgrid.js';
 import { textFxGrid } from './textfxpanel.js';
 import { IN_CATS, OUT_CATS, COMBO_CATS, TEXT_CATS } from './animlib.js';
 import { TAP_IN_CATS, TAP_OUT_CATS, TAP_LOOP_CATS, TAP_PART_CATS } from './textanimpro.js';
@@ -17,8 +19,8 @@ import { capAll, setCapAll, capSync, applyCapTpl, capTemplates } from './autocap
 
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
 const SW = ['#ffffff', '#000000', '#e11d48', '#facc15', '#22c55e', '#3b82f6', '#a855f7', '#f97316', '#ec4899', '#14b8a6', '#6b7280', '#7f1d1d'];
-let lastTab = 'Text', lastSeg = 'Basic', animSeg = 'In', fontLang = null;
-const TAB_OF = { Edit: 'Text', Style: 'Text', Fonts: 'Text', Size: 'Text', Effects: 'Effects', Animations: 'Animation', Templates: 'Text' };
+let lastTab = 'Templates', animSeg = 'In';
+const TAB_OF = { Edit: '', Style: 'Styles', Fonts: 'Fonts', Size: 'Styles', Effects: 'Effects', Animations: 'Animations', Templates: 'Templates' };
 
 // one undo step per drag, then save
 function live(fn) { let snapped = false; return { input: v => { if (!snapped) { snapshot(); snapped = true; } fn(v); capSync(curIt); player.refresh(); emit('live'); }, done: () => { snapped = false; scheduleSave(); emit('edit'); } }; }
@@ -28,7 +30,6 @@ const doChange = f => { change(P => { f(P); capSync(curIt); }); player.refresh()
 export function textEditor(it, tab) {
   linkFonts(); curIt = it;
   const start = TAB_OF[tab] || tab || lastTab;
-  if (tab === 'Fonts') lastSeg = 'Font';
   openPanel('text', 'Text', b => {
     b.classList.add('tp');
     // ----- text box + ✓ -----
@@ -37,14 +38,19 @@ export function textEditor(it, tab) {
     const L = live(v => { it.text = v; if (it.wt && v.trim().split(/\s+/).length !== it.wt.length) delete it.wt; });
     ta.addEventListener('input', () => { L.input(ta.value); fit(); });
     ta.addEventListener('change', L.done);
-    const ok = el('button', 'tp-ok', '✓'); ok.setAttribute('aria-label', 'Done'); ok.onclick = () => { ta.blur(); L.done(); };
-    row.append(ta, ok); b.appendChild(row); setTimeout(fit, 0);
+    const ok = el('button', 'tp-ok', '✓'); ok.setAttribute('aria-label', 'Done'); ok.onclick = () => { ta.blur(); L.done(); closePanel(); };
+    const box = el('div', 'tp-box'), ex = el('button', 'tp-ex', '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>'); ex.setAttribute('aria-label', 'Bigger text box'); ex.onclick = () => { row.classList.toggle('big'); ta.focus(); };
+    box.append(ta, ex); row.append(box, ok); b.appendChild(row); setTimeout(fit, 0);
     if ((tab === 'Edit' || !tab) && !it.caption) setTimeout(() => { ta.focus(); ta.select(); }, 80);
     // ----- tabs -----
     const bar = el('div', 'tp-tabs'), body = el('div', 'tp-body');
-    const TABS = { ...(it.caption ? { Templates: capTab } : {}), Text: textTab, Bubble: bubbleTab, Effects: effectsTab, Animation: animTab, Voice: voiceTab };
-    let cur = it.caption && (!tab || tab === 'Edit') ? 'Templates' : TABS[start] ? start : 'Text';
-    const draw = () => { lastTab = cur; bar.innerHTML = ''; for (const n of Object.keys(TABS)) { const t = el('button', n === cur ? 'a' : '', n); t.onclick = () => { cur = n; draw(); }; bar.appendChild(t); } body.innerHTML = ''; TABS[cur](body, it, ta); };
+    // the recording's order: Templates · Fonts · Styles · Effects · Animations · Bubbles · Presets, then our Voice
+    const reText = () => { ta.value = it.text || ''; fit(); };
+    const tplTab = (bd, i2) => templateTab(bd, i2, f => { doChange(() => f(i2)); wantFont(i2.font, i2.weight || 700); reText(); const st = i2.start || 0; player.seek(st); try { player.play(); setTimeout(() => player.pause(), 1500); } catch (e) { /* no preview */ } });
+    const fTab = (bd, i2) => fontTab(bd, i2, async f => { await linkFonts(); if (!f.startsWith('My ')) { const l = await document.fonts.load(`${i2.weight || 700} 40px "${f}"`, isBnFont(f) ? 'আa' : 'a'); if (!l.length) throw new Error('font'); } doChange(() => { i2.font = f; }); }, toast);
+    const TABS = { Templates: it.caption ? capTab : tplTab, Fonts: fTab, Styles: textTab, Effects: effectsTab, Animations: animTab, Bubbles: bubbleTab, Presets: presetGrid, Voice: voiceTab };
+    let cur = it.caption && (!tab || tab === 'Edit') ? 'Templates' : TABS[start] ? start : 'Templates';
+    const draw = () => { lastTab = cur; bar.innerHTML = ''; for (const n of Object.keys(TABS)) { const t = el('button', n === cur ? 'a' : '', n); t.onclick = () => { cur = n; draw(); }; bar.appendChild(t); } body.innerHTML = ''; TABS[cur](body, it, ta); const on = bar.querySelector('.a'); if (on) on.scrollIntoView({ inline: 'nearest', block: 'nearest' }); };
     if (it.caption) { const ck = el('label', 'cap-all', `<input type="checkbox" ${capAll() ? 'checked' : ''}> Apply to all captions`); ck.querySelector('input').onchange = e => { setCapAll(e.target.checked); if (e.target.checked) doChange(() => {}); }; b.append(bar, ck, body); draw(); return; }
     b.append(bar, body); draw();
   });
@@ -82,11 +88,6 @@ function section(body, label, on, setOn, build) {
 
 // ---------- Text tab ----------
 function textTab(body, it) {
-  seg(body, ['Basic', 'Font', 'Presets'], () => lastSeg, n => { lastSeg = n; body.innerHTML = ''; textTab(body, it); });
-  if (lastSeg === 'Font') return fontList(body, it);
-  if (lastSeg === 'Presets') return presetGrid(body, it);
-  const fb = rowOf(body, 'Font'), fbtn = el('button', 'tp-font', `<span style="font-family:'${it.font || 'Hind Siliguri'}'">${it.font || 'Hind Siliguri'}</span> ›`);
-  fbtn.onclick = () => { lastSeg = 'Font'; body.innerHTML = ''; textTab(body, it); }; fb.appendChild(fbtn);
   rng(rowOf(body, 'Font size'), () => it.size || 90, v => { it.size = v; }, { min: 20, max: 320, step: 1, fmt: v => Math.round(v) });
   toggles(rowOf(body, 'Pattern'), [['b', '<b>B</b>'], ['u', '<u>U</u>'], ['i', '<i>I</i>']], k => (k === 'b' ? (it.weight || 700) >= 700 : k === 'u' ? !!it.underline : !!it.italic),
     k => { if (k === 'b') it.weight = (it.weight || 700) >= 700 ? 500 : 800; else if (k === 'u') it.underline = !it.underline; else it.italic = !it.italic; });
@@ -108,28 +109,6 @@ function textTab(body, it) {
   section(body, 'Glow', () => !!it.glow, on => { it.glow = on ? (it.glow || '#ff4fa3') : ''; }, b => swatches(rowOf(b, 'Color'), () => it.glow || '', c => { it.glow = c; }, true));
   section(body, 'Shadow', () => !!it.shadow, on => { it.shadow = on; }, b => b.appendChild(el('p', 'tp-note', 'লেখার নিচে নরম ছায়া।')));
   section(body, 'Curve', () => !!it.curve, on => { it.curve = on ? (it.curve || 0.4) : 0; }, b => rng(rowOf(b, 'Bend'), () => it.curve || 0, v => { it.curve = v; }, { min: -1, max: 1, step: 0.02, fmt: v => Math.round(v * 100) }));
-}
-
-function fontList(body, it) {
-  if (!fontLang) fontLang = isBnFont(it.font) || !it.font ? 'বাংলা' : 'English';
-  const top = el('div', 'tp-frow');
-  const back = el('button', 'tp-btn', '‹ Basic'); back.onclick = () => { lastSeg = 'Basic'; body.innerHTML = ''; textTab(body, it); };
-  const q = el('input', 'tp-search'); q.placeholder = 'Search fonts';
-  top.append(back, q); body.appendChild(top);
-  seg(body, ['বাংলা', 'English'], () => fontLang, n => { fontLang = n; list(); });
-  const box = el('div', 'tp-fonts'); body.appendChild(box);
-  const list = () => {
-    box.innerHTML = '';
-    const src = fontLang === 'বাংলা' ? BN_FONTS : EN_FONTS, s = q.value.trim().toLowerCase();
-    for (const [f, label, cat] of src) {
-      if (s && !(f.toLowerCase().includes(s) || label.toLowerCase().includes(s) || cat.toLowerCase().includes(s))) continue;
-      const sample = fontLang === 'বাংলা' ? 'আমার সোনার বাংলা' : 'The quick brown fox';
-      const x = el('button', 'tp-f' + (it.font === f ? ' a' : ''), `<span class="tp-fn" style="font-family:'${f}',sans-serif">${label}</span><span class="tp-fs" style="font-family:'${f}',sans-serif">${sample}</span><i>${cat}</i>`);
-      x.onclick = () => { doChange(() => { it.font = f; }); wantFont(f, it.weight || 700); box.querySelectorAll('.tp-f').forEach(n => n.classList.remove('a')); x.classList.add('a'); toast('Font: ' + f); };
-      box.appendChild(x);
-    }
-  };
-  q.oninput = list; list();
 }
 
 // ready looks (own presets, not CapCut's)

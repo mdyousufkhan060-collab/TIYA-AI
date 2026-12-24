@@ -216,8 +216,8 @@ function adjustTab(it, b) {
   const reset = () => { change(() => { for (const [k] of ADJ) a[k] = 0; }); player.refresh(); b.innerHTML = ''; adjustTab(it, b); };
   if (adjSub === 'Smart') {
     const on = Object.entries(AUTO).every(([k, v]) => Math.abs((a[k] || 0) - v) < 1e-6);
-    iconRow(b, [['auto', 'Auto adjust', 'ok', on], ['match', 'Color match', 'soon']], on ? 'auto' : '', (k, st) => {
-      if (st === 'soon') return toast('শীঘ্রই আসছে');
+    iconRow(b, [['auto', 'Auto adjust', 'ok', on], ['match', 'Color match', 'ok', !!a.match]], on ? 'auto' : a.match ? 'match' : '', k => {
+      if (k === 'match') return void colorMatch(it, () => { b.innerHTML = ''; adjustTab(it, b); });
       change(() => { for (const [kk, v] of Object.entries(AUTO)) a[kk] = on ? 0 : v; });
       toast(on ? 'Auto adjust বন্ধ' : 'Auto adjust — আলো, রং আর পরিষ্কার ঠিক করা হয়েছে'); player.refresh(); b.innerHTML = ''; adjustTab(it, b);
     });
@@ -229,12 +229,24 @@ function adjustTab(it, b) {
   }
   bottomBar(b, reset, all);
 }
+// Color match (colormatch.js): this clip gets the light and colour of another clip of the project. Dec 24 2026
+async function colorMatch(it, again) {
+  const a = it.adj;
+  if (a.match) { change(() => { for (const k of ['br', 'ct', 'sat', 'warm']) a[k] = 0; delete a.match; }); player.refresh(); toast('Color match বন্ধ'); return again(); }
+  const L = [...S.P.clips, ...S.P.overlays], i = L.indexOf(it), ref = L[i - 1] || L[i + 1];
+  if (!ref) return toast('Color match-এর জন্য প্রজেক্টে অন্তত দুইটা ক্লিপ লাগবে', 3500);
+  toast('রং মেলানো হচ্ছে…', 20000);
+  const { matchColor } = await import('./colormatch.js'), r = await matchColor(it, ref).catch(() => null);
+  if (!r) return toast('এই ফোনে রং মেলানো গেল না');
+  change(() => { Object.assign(a, r.adj, { match: true }); }); player.refresh(); toast(L[i - 1] ? 'আগের ক্লিপের সাথে রং মেলানো হয়েছে' : 'পরের ক্লিপের সাথে রং মেলানো হয়েছে'); again();
+}
 let vqCur = 'dn';
 function qualityTab(it, b) {
   const a = it.adj = it.adj || {};
   const on = Object.entries(AUTO).every(([k, v]) => Math.abs((a[k] || 0) - v) < 1e-6);
-  iconRow(b, [['dn', 'Reduce image noise', 'ok', !!a.dn], ['auto', 'Auto adjust', 'ok', on], ['stab', 'Stabilize', 'next'], ['flow', 'Optical flow', 'soon'], ['sr', 'Super resolution', 'soon']], vqCur, (k, st) => {
-    if (st === 'next') return toast('এটা পরের ধাপে আসছে');
+  iconRow(b, [['dn', 'Reduce image noise', 'ok', !!a.dn], ['auto', 'Auto adjust', 'ok', on], ['stab', 'Stabilize', it.type === 'image' ? 'soon' : 'ok', !!it.stab], ['flow', 'Optical flow', 'soon'], ['sr', 'Super resolution', 'soon']], vqCur, (k, st) => {
+    if (k === 'stab' && it.type === 'image') return toast('Stabilize শুধু ভিডিওতে কাজ করে');
+    if (k === 'stab') return void import('./tools.js').then(m => m.runTool('stabilize', 'ok')).then(() => { if (b.isConnected) { b.innerHTML = ''; qualityTab(it, b); } });
     if (st === 'soon') return toast('শীঘ্রই আসছে');
     if (k === 'auto') { change(() => { for (const [kk, v] of Object.entries(AUTO)) a[kk] = on ? 0 : v; }); toast(on ? 'Auto adjust বন্ধ' : 'Auto adjust চালু'); player.refresh(); b.innerHTML = ''; qualityTab(it, b); return; }
     vqCur = k; if (!a.dn) { change(() => { a.dn = 0.5; }); player.refresh(); toast('ছবির দানা দানা ভাব কমানো হয়েছে'); }

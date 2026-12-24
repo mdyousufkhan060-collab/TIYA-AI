@@ -65,13 +65,17 @@ export function loadInfo(m) {
       a.onerror = ok; a.src = m.url; return;
     }
     const v = document.createElement('video'); v.preload = 'auto'; v.muted = true; v.playsInline = true;
-    let got = false;
+    let got = false, learn = false;
+    const first = () => { m.dur = isFinite(v.duration) ? v.duration : 0; m.w = v.videoWidth; m.h = v.videoHeight; v.currentTime = Math.min(0.3, m.dur / 3); };
     v.onloadedmetadata = () => {
-      m.dur = isFinite(v.duration) ? v.duration : 0; m.w = v.videoWidth; m.h = v.videoHeight;
-      v.currentTime = Math.min(0.3, m.dur / 3);
+      if (isFinite(v.duration)) return first();
+      // a video recorded in the browser (teleprompter) has no length written: jump to the end once to learn it (Dec 24 2026)
+      let ok = false; const go = () => { if (ok) return; ok = true; learn = false; first(); };
+      learn = true; v.ondurationchange = () => { if (isFinite(v.duration) && v.duration > 0) go(); };
+      try { v.currentTime = 1e7; } catch (e) { go(); } setTimeout(go, 3000);
     };
     v.onseeked = () => {
-      if (got) return; got = true;
+      if (got || learn) return; got = true;
       // wait until the phone has really painted the frame (else the picture comes out black)
       const take = () => { m.thumb = thumbOf(v, m.w, m.h); m.thumbBlack = isDark(m.thumb); done(); };
       if (v.requestVideoFrameCallback) { let ok = false; v.requestVideoFrameCallback(() => { ok = true; take(); }); setTimeout(() => { if (!ok) take(); }, 500); }

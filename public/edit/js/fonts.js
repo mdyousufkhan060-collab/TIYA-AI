@@ -21,11 +21,12 @@ const ENCAT = f => (EN.indexOf(f) < 19 ? 'Sans' : EN.indexOf(f) < 41 ? 'Display'
 export const EN_FONTS = EN.map(f => [f, f, ENCAT(f)]);
 export const isBnFont = f => BN_FONTS.some(x => x[0] === f);
 
-// the font files are described in /edit/fonts/fonts-lib.css (added once)
+import { loadMyFonts } from './myfonts.js';
+// the font files are described in /edit/fonts/fonts-lib.css and fonts-lib2.css (605 more, Dec 24 2026), added once
 let linked = null;
 export function linkFonts() {
   if (linked || typeof document === 'undefined') return linked || Promise.resolve();
-  linked = new Promise(res => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/edit/fonts/fonts-lib.css?v=1'; l.onload = l.onerror = () => res(); document.head.appendChild(l); });
+  linked = Promise.all([...['/edit/fonts/fonts-lib.css?v=1', '/edit/fonts/fonts-lib2.css?v=1'].map(h => new Promise(res => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = h; l.onload = l.onerror = () => res(); document.head.appendChild(l); })), loadMyFonts()]);
   return linked;
 }
 const asked = new Set();

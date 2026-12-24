@@ -1,0 +1,702 @@
+/* MY ROSE BD Editing — font library 2 (Dec 24 2026): Google Fonts, SIL OFL 1.1 / Apache 2.0, see lib2/LICENSES.txt. A file loads only when its font is used. */
+@font-face{font-family:'Rubik Mono One';font-weight:100 900;font-display:swap;src:url(lib2/rubik-mono-one-400.woff2) format('woff2')}
+@font-face{font-family:'Chango';font-weight:100 900;font-display:swap;src:url(lib2/chango-400.woff2) format('woff2')}
+@font-face{font-family:'Shrikhand';font-weight:100 900;font-display:swap;src:url(lib2/shrikhand-400.woff2) format('woff2')}
+@font-face{font-family:'Racing Sans One';font-weight:100 900;font-display:swap;src:url(lib2/racing-sans-one-400.woff2) format('woff2')}
+@font-face{font-family:'Sigmar One';font-weight:100 900;font-display:swap;src:url(lib2/sigmar-one-400.woff2) format('woff2')}
+@font-face{font-family:'Knewave';font-weight:100 900;font-display:swap;src:url(lib2/knewave-400.woff2) format('woff2')}
+@font-face{font-family:'Modak';font-weight:100 900;font-display:swap;src:url(lib2/modak-400.woff2) format('woff2')}
+@font-face{font-family:'Rammetto One';font-weight:100 900;font-display:swap;src:url(lib2/rammetto-one-400.woff2) format('woff2')}
+@font-face{font-family:'Climate Crisis';font-weight:100 900;font-display:swap;src:url(lib2/climate-crisis-400.woff2) format('woff2')}
+@font-face{font-family:'Dela Gothic One';font-weight:100 900;font-display:swap;src:url(lib2/dela-gothic-one-400.woff2) format('woff2')}
+@font-face{font-family:'Unbounded';font-weight:100 900;font-display:swap;src:url(lib2/unbounded-900.woff2) format('woff2')}
+@font-face{font-family:'Syne';font-weight:100 900;font-display:swap;src:url(lib2/syne-800.woff2) format('woff2')}
+@font-face{font-family:'Bowlby One';font-weight:100 900;font-display:swap;src:url(lib2/bowlby-one-400.woff2) format('woff2')}
+@font-face{font-family:'Gravitas One';font-weight:100 900;font-display:swap;src:url(lib2/gravitas-one-400.woff2) format('woff2')}
+@font-face{font-family:'Poller One';font-weight:100 900;font-display:swap;src:url(lib2/poller-one-400.woff2) format('woff2')}
+@font-face{font-family:'Krona One';font-weight:100 900;font-display:swap;src:url(lib2/krona-one-400.woff2) format('woff2')}
+@font-face{font-family:'Goblin One';font-weight:100 900;font-display:swap;src:url(lib2/goblin-one-400.woff2) format('woff2')}
+@font-face{font-family:'Stardos Stencil';font-weight:100 900;font-display:swap;src:url(lib2/stardos-stencil-700.woff2) format('woff2')}
+@font-face{font-family:'Emblema One';font-weight:100 900;font-display:swap;src:url(lib2/emblema-one-400.woff2) format('woff2')}
+@font-face{font-family:'Oi';font-weight:100 900;font-display:swap;src:url(lib2/oi-400.woff2) format('woff2')}
+@font-face{font-family:'Rampart One';font-weight:100 900;font-display:swap;src:url(lib2/rampart-one-400.woff2) format('woff2')}
+@font-face{font-family:'Slackey';font-weight:100 900;font-display:swap;src:url(lib2/slackey-400.woff2) format('woff2')}
+@font-face{font-family:'Boogaloo';font-weight:100 900;font-display:swap;src:url(lib2/boogaloo-400.woff2) format('woff2')}
+@font-face{font-family:'Dangrek';font-weight:100 900;font-display:swap;src:url(lib2/dangrek-400.woff2) format('woff2')}
+@font-face{font-family:'Bagel Fat One';font-weight:100 900;font-display:swap;src:url(lib2/bagel-fat-one-400.woff2) format('woff2')}
+@font-face{font-family:'Rubik Bubbles';font-weight:100 900;font-display:swap;src:url(lib2/rubik-bubbles-400.woff2) format('woff2')}
+@font-face{font-family:'Rubik Wet Paint';font-weight:100 900;font-display:swap;src:url(lib2/rubik-wet-paint-400.woff2) format('woff2')}
+@font-face{font-family:'Rubik Glitch';font-weight:100 900;font-display:swap;src:url(lib2/rubik-glitch-400.woff2) format('woff2')}
+@font-face{font-family:'Rubik Dirt';font-weight:100 900;font-display:swap;src:url(lib2/rubik-dirt-400.woff2) format('woff2')}
+@font-face{font-family:'Bricolage Grotesque';font-weight:100 900;font-display:swap;src:url(lib2/bricolage-grotesque-800.woff2) format('woff2')}
+@font-face{font-family:'Tilt Warp';font-weight:100 900;font-display:swap;src:url(lib2/tilt-warp-400.woff2) format('woff2')}
+@font-face{font-family:'Tilt Neon';font-weight:100 900;font-display:swap;src:url(lib2/tilt-neon-400.woff2) format('woff2')}
+@font-face{font-family:'Darumadrop One';font-weight:100 900;font-display:swap;src:url(lib2/darumadrop-one-400.woff2) format('woff2')}
+@font-face{font-family:'Mochiy Pop One';font-weight:100 900;font-display:swap;src:url(lib2/mochiy-pop-one-400.woff2) format('woff2')}
+@font-face{font-family:'Potta One';font-weight:100 900;font-display:swap;src:url(lib2/potta-one-400.woff2) format('woff2')}
+@font-face{font-family:'Reggae One';font-weight:100 900;font-display:swap;src:url(lib2/reggae-one-400.woff2) format('woff2')}
+@font-face{font-family:'RocknRoll One';font-weight:100 900;font-display:swap;src:url(lib2/rocknroll-one-400.woff2) format('woff2')}
+@font-face{font-family:'Stick';font-weight:100 900;font-display:swap;src:url(lib2/stick-400.woff2) format('woff2')}
+@font-face{font-family:'Yusei Magic';font-weight:100 900;font-display:swap;src:url(lib2/yusei-magic-400.woff2) format('woff2')}
+@font-face{font-family:'Train One';font-weight:100 900;font-display:swap;src:url(lib2/train-one-400.woff2) format('woff2')}
+@font-face{font-family:'DotGothic16';font-weight:100 900;font-display:swap;src:url(lib2/dotgothic16-400.woff2) format('woff2')}
+@font-face{font-family:'Hachi Maru Pop';font-weight:100 900;font-display:swap;src:url(lib2/hachi-maru-pop-400.woff2) format('woff2')}
+@font-face{font-family:'Gajraj One';font-weight:100 900;font-display:swap;src:url(lib2/gajraj-one-400.woff2) format('woff2')}
+@font-face{font-family:'Rubik Spray Paint';font-weight:100 900;font-display:swap;src:url(lib2/rubik-spray-paint-400.woff2) format('woff2')}
+@font-face{font-family:'Blaka';font-weight:100 900;font-display:swap;src:url(lib2/blaka-400.woff2) format('woff2')}
+@font-face{font-family:'Danfo';font-weight:100 900;font-display:swap;src:url(lib2/danfo-400.woff2) format('woff2')}
+@font-face{font-family:'Jersey 10';font-weight:100 900;font-display:swap;src:url(lib2/jersey-10-400.woff2) format('woff2')}
+@font-face{font-family:'Protest Strike';font-weight:100 900;font-display:swap;src:url(lib2/protest-strike-400.woff2) format('woff2')}
+@font-face{font-family:'Protest Riot';font-weight:100 900;font-display:swap;src:url(lib2/protest-riot-400.woff2) format('woff2')}
+@font-face{font-family:'Protest Guerrilla';font-weight:100 900;font-display:swap;src:url(lib2/protest-guerrilla-400.woff2) format('woff2')}
+@font-face{font-family:'Protest Revolution';font-weight:100 900;font-display:swap;src:url(lib2/protest-revolution-400.woff2) format('woff2')}
+@font-face{font-family:'Sedgwick Ave Display';font-weight:100 900;font-display:swap;src:url(lib2/sedgwick-ave-display-400.woff2) format('woff2')}
+@font-face{font-family:'Anybody';font-weight:100 900;font-display:swap;src:url(lib2/anybody-900.woff2) format('woff2')}
+@font-face{font-family:'Big Shoulders Display';font-weight:100 900;font-display:swap;src:url(lib2/big-shoulders-display-900.woff2) format('woff2')}
+@font-face{font-family:'Monomaniac One';font-weight:100 900;font-display:swap;src:url(lib2/monomaniac-one-400.woff2) format('woff2')}
+@font-face{font-family:'Mountains of Christmas';font-weight:100 900;font-display:swap;src:url(lib2/mountains-of-christmas-700.woff2) format('woff2')}
+@font-face{font-family:'Kranky';font-weight:100 900;font-display:swap;src:url(lib2/kranky-400.woff2) format('woff2')}
+@font-face{font-family:'Fascinate';font-weight:100 900;font-display:swap;src:url(lib2/fascinate-400.woff2) format('woff2')}
+@font-face{font-family:'Fascinate Inline';font-weight:100 900;font-display:swap;src:url(lib2/fascinate-inline-400.woff2) format('woff2')}
+@font-face{font-family:'Limelight';font-weight:100 900;font-display:swap;src:url(lib2/limelight-400.woff2) format('woff2')}
+@font-face{font-family:'Megrim';font-weight:100 900;font-display:swap;src:url(lib2/megrim-400.woff2) format('woff2')}
+@font-face{font-family:'Codystar';font-weight:100 900;font-display:swap;src:url(lib2/codystar-400.woff2) format('woff2')}
+@font-face{font-family:'Monofett';font-weight:100 900;font-display:swap;src:url(lib2/monofett-400.woff2) format('woff2')}
+@font-face{font-family:'Ewert';font-weight:100 900;font-display:swap;src:url(lib2/ewert-400.woff2) format('woff2')}
+@font-face{font-family:'Vast Shadow';font-weight:100 900;font-display:swap;src:url(lib2/vast-shadow-400.woff2) format('woff2')}
+@font-face{font-family:'Emilys Candy';font-weight:100 900;font-display:swap;src:url(lib2/emilys-candy-400.woff2) format('woff2')}
+@font-face{font-family:'Snowburst One';font-weight:100 900;font-display:swap;src:url(lib2/snowburst-one-400.woff2) format('woff2')}
+@font-face{font-family:'Ribeye';font-weight:100 900;font-display:swap;src:url(lib2/ribeye-400.woff2) format('woff2')}
+@font-face{font-family:'Ribeye Marrow';font-weight:100 900;font-display:swap;src:url(lib2/ribeye-marrow-400.woff2) format('woff2')}
+@font-face{font-family:'Sancreek';font-weight:100 900;font-display:swap;src:url(lib2/sancreek-400.woff2) format('woff2')}
+@font-face{font-family:'Bigelow Rules';font-weight:100 900;font-display:swap;src:url(lib2/bigelow-rules-400.woff2) format('woff2')}
+@font-face{font-family:'Diplomata';font-weight:100 900;font-display:swap;src:url(lib2/diplomata-400.woff2) format('woff2')}
+@font-face{font-family:'Diplomata SC';font-weight:100 900;font-display:swap;src:url(lib2/diplomata-sc-400.woff2) format('woff2')}
+@font-face{font-family:'Miltonian Tattoo';font-weight:100 900;font-display:swap;src:url(lib2/miltonian-tattoo-400.woff2) format('woff2')}
+@font-face{font-family:'Festive';font-weight:100 900;font-display:swap;src:url(lib2/festive-400.woff2) format('woff2')}
+@font-face{font-family:'Fleur De Leah';font-weight:100 900;font-display:swap;src:url(lib2/fleur-de-leah-400.woff2) format('woff2')}
+@font-face{font-family:'Love Light';font-weight:100 900;font-display:swap;src:url(lib2/love-light-400.woff2) format('woff2')}
+@font-face{font-family:'Princess Sofia';font-weight:100 900;font-display:swap;src:url(lib2/princess-sofia-400.woff2) format('woff2')}
+@font-face{font-family:'Ruthie';font-weight:100 900;font-display:swap;src:url(lib2/ruthie-400.woff2) format('woff2')}
+@font-face{font-family:'Butterfly Kids';font-weight:100 900;font-display:swap;src:url(lib2/butterfly-kids-400.woff2) format('woff2')}
+@font-face{font-family:'Lavishly Yours';font-weight:100 900;font-display:swap;src:url(lib2/lavishly-yours-400.woff2) format('woff2')}
+@font-face{font-family:'Sonsie One';font-weight:100 900;font-display:swap;src:url(lib2/sonsie-one-400.woff2) format('woff2')}
+@font-face{font-family:'Federo';font-weight:100 900;font-display:swap;src:url(lib2/federo-400.woff2) format('woff2')}
+@font-face{font-family:'Gorditas';font-weight:100 900;font-display:swap;src:url(lib2/gorditas-700.woff2) format('woff2')}
+@font-face{font-family:'Noto Sans';font-weight:100 500;font-display:swap;src:url(lib2/noto-sans-400.woff2) format('woff2')}
+@font-face{font-family:'Noto Sans';font-weight:600 900;font-display:swap;src:url(lib2/noto-sans-700.woff2) format('woff2')}
+@font-face{font-family:'Noto Serif';font-weight:100 500;font-display:swap;src:url(lib2/noto-serif-400.woff2) format('woff2')}
+@font-face{font-family:'Noto Serif';font-weight:600 900;font-display:swap;src:url(lib2/noto-serif-700.woff2) format('woff2')}
+@font-face{font-family:'PT Sans';font-weight:100 500;font-display:swap;src:url(lib2/pt-sans-400.woff2) format('woff2')}
+@font-face{font-family:'PT Sans';font-weight:600 900;font-display:swap;src:url(lib2/pt-sans-700.woff2) format('woff2')}
+@font-face{font-family:'PT Serif';font-weight:100 500;font-display:swap;src:url(lib2/pt-serif-400.woff2) format('woff2')}
+@font-face{font-family:'PT Serif';font-weight:600 900;font-display:swap;src:url(lib2/pt-serif-700.woff2) format('woff2')}
+@font-face{font-family:'Source Sans 3';font-weight:100 500;font-display:swap;src:url(lib2/source-sans-3-400.woff2) format('woff2')}
+@font-face{font-family:'Source Sans 3';font-weight:600 900;font-display:swap;src:url(lib2/source-sans-3-700.woff2) format('woff2')}
+@font-face{font-family:'Source Serif 4';font-weight:100 500;font-display:swap;src:url(lib2/source-serif-4-400.woff2) format('woff2')}
+@font-face{font-family:'Source Serif 4';font-weight:600 900;font-display:swap;src:url(lib2/source-serif-4-700.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Sans';font-weight:100 500;font-display:swap;src:url(lib2/ibm-plex-sans-400.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Sans';font-weight:600 900;font-display:swap;src:url(lib2/ibm-plex-sans-700.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Serif';font-weight:100 500;font-display:swap;src:url(lib2/ibm-plex-serif-400.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Serif';font-weight:600 900;font-display:swap;src:url(lib2/ibm-plex-serif-700.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-weight:100 500;font-display:swap;src:url(lib2/ibm-plex-mono-400.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-weight:600 900;font-display:swap;src:url(lib2/ibm-plex-mono-700.woff2) format('woff2')}
+@font-face{font-family:'Arvo';font-weight:100 500;font-display:swap;src:url(lib2/arvo-400.woff2) format('woff2')}
+@font-face{font-family:'Arvo';font-weight:600 900;font-display:swap;src:url(lib2/arvo-700.woff2) format('woff2')}
+@font-face{font-family:'Libre Franklin';font-weight:100 500;font-display:swap;src:url(lib2/libre-franklin-400.woff2) format('woff2')}
+@font-face{font-family:'Libre Franklin';font-weight:600 900;font-display:swap;src:url(lib2/libre-franklin-700.woff2) format('woff2')}
+@font-face{font-family:'Libre Baskerville';font-weight:100 500;font-display:swap;src:url(lib2/libre-baskerville-400.woff2) format('woff2')}
+@font-face{font-family:'Libre Baskerville';font-weight:600 900;font-display:swap;src:url(lib2/libre-baskerville-700.woff2) format('woff2')}
+@font-face{font-family:'Fira Sans';font-weight:100 500;font-display:swap;src:url(lib2/fira-sans-400.woff2) format('woff2')}
+@font-face{font-family:'Fira Sans';font-weight:600 900;font-display:swap;src:url(lib2/fira-sans-700.woff2) format('woff2')}
+@font-face{font-family:'Cabin';font-weight:100 500;font-display:swap;src:url(lib2/cabin-400.woff2) format('woff2')}
+@font-face{font-family:'Cabin';font-weight:600 900;font-display:swap;src:url(lib2/cabin-700.woff2) format('woff2')}
+@font-face{font-family:'Hind';font-weight:100 500;font-display:swap;src:url(lib2/hind-400.woff2) format('woff2')}
+@font-face{font-family:'Hind';font-weight:600 900;font-display:swap;src:url(lib2/hind-700.woff2) format('woff2')}
+@font-face{font-family:'Karla';font-weight:100 500;font-display:swap;src:url(lib2/karla-400.woff2) format('woff2')}
+@font-face{font-family:'Karla';font-weight:600 900;font-display:swap;src:url(lib2/karla-700.woff2) format('woff2')}
+@font-face{font-family:'Asul';font-weight:100 500;font-display:swap;src:url(lib2/asul-400.woff2) format('woff2')}
+@font-face{font-family:'Asul';font-weight:600 900;font-display:swap;src:url(lib2/asul-700.woff2) format('woff2')}
+@font-face{font-family:'Cantarell';font-weight:100 500;font-display:swap;src:url(lib2/cantarell-400.woff2) format('woff2')}
+@font-face{font-family:'Cantarell';font-weight:600 900;font-display:swap;src:url(lib2/cantarell-700.woff2) format('woff2')}
+@font-face{font-family:'Public Sans';font-weight:100 500;font-display:swap;src:url(lib2/public-sans-400.woff2) format('woff2')}
+@font-face{font-family:'Public Sans';font-weight:600 900;font-display:swap;src:url(lib2/public-sans-700.woff2) format('woff2')}
+@font-face{font-family:'Readex Pro';font-weight:100 500;font-display:swap;src:url(lib2/readex-pro-400.woff2) format('woff2')}
+@font-face{font-family:'Readex Pro';font-weight:600 900;font-display:swap;src:url(lib2/readex-pro-700.woff2) format('woff2')}
+@font-face{font-family:'Red Hat Display';font-weight:100 500;font-display:swap;src:url(lib2/red-hat-display-400.woff2) format('woff2')}
+@font-face{font-family:'Red Hat Display';font-weight:600 900;font-display:swap;src:url(lib2/red-hat-display-700.woff2) format('woff2')}
+@font-face{font-family:'Secular One';font-weight:100 900;font-display:swap;src:url(lib2/secular-one-400.woff2) format('woff2')}
+@font-face{font-family:'Space Grotesk';font-weight:100 500;font-display:swap;src:url(lib2/space-grotesk-400.woff2) format('woff2')}
+@font-face{font-family:'Space Grotesk';font-weight:600 900;font-display:swap;src:url(lib2/space-grotesk-700.woff2) format('woff2')}
+@font-face{font-family:'Metrophobic';font-weight:100 900;font-display:swap;src:url(lib2/metrophobic-400.woff2) format('woff2')}
+@font-face{font-family:'Georama';font-weight:100 500;font-display:swap;src:url(lib2/georama-400.woff2) format('woff2')}
+@font-face{font-family:'Georama';font-weight:600 900;font-display:swap;src:url(lib2/georama-700.woff2) format('woff2')}
+@font-face{font-family:'Gothic A1';font-weight:100 500;font-display:swap;src:url(lib2/gothic-a1-400.woff2) format('woff2')}
+@font-face{font-family:'Gothic A1';font-weight:600 900;font-display:swap;src:url(lib2/gothic-a1-700.woff2) format('woff2')}
+@font-face{font-family:'Lexend Mega';font-weight:100 500;font-display:swap;src:url(lib2/lexend-mega-400.woff2) format('woff2')}
+@font-face{font-family:'Lexend Mega';font-weight:600 900;font-display:swap;src:url(lib2/lexend-mega-700.woff2) format('woff2')}
+@font-face{font-family:'Lexend';font-weight:100 500;font-display:swap;src:url(lib2/lexend-400.woff2) format('woff2')}
+@font-face{font-family:'Lexend';font-weight:600 900;font-display:swap;src:url(lib2/lexend-700.woff2) format('woff2')}
+@font-face{font-family:'Sarabun';font-weight:100 500;font-display:swap;src:url(lib2/sarabun-400.woff2) format('woff2')}
+@font-face{font-family:'Sarabun';font-weight:600 900;font-display:swap;src:url(lib2/sarabun-700.woff2) format('woff2')}
+@font-face{font-family:'KoHo';font-weight:100 500;font-display:swap;src:url(lib2/koho-400.woff2) format('woff2')}
+@font-face{font-family:'KoHo';font-weight:600 900;font-display:swap;src:url(lib2/koho-700.woff2) format('woff2')}
+@font-face{font-family:'Nobile';font-weight:100 500;font-display:swap;src:url(lib2/nobile-400.woff2) format('woff2')}
+@font-face{font-family:'Nobile';font-weight:600 900;font-display:swap;src:url(lib2/nobile-700.woff2) format('woff2')}
+@font-face{font-family:'Tinos';font-weight:100 500;font-display:swap;src:url(lib2/tinos-400.woff2) format('woff2')}
+@font-face{font-family:'Tinos';font-weight:600 900;font-display:swap;src:url(lib2/tinos-700.woff2) format('woff2')}
+@font-face{font-family:'Gelasio';font-weight:100 500;font-display:swap;src:url(lib2/gelasio-400.woff2) format('woff2')}
+@font-face{font-family:'Gelasio';font-weight:600 900;font-display:swap;src:url(lib2/gelasio-700.woff2) format('woff2')}
+@font-face{font-family:'EB Garamond';font-weight:100 500;font-display:swap;src:url(lib2/eb-garamond-400.woff2) format('woff2')}
+@font-face{font-family:'EB Garamond';font-weight:600 900;font-display:swap;src:url(lib2/eb-garamond-700.woff2) format('woff2')}
+@font-face{font-family:'Crimson Text';font-weight:100 500;font-display:swap;src:url(lib2/crimson-text-400.woff2) format('woff2')}
+@font-face{font-family:'Crimson Text';font-weight:600 900;font-display:swap;src:url(lib2/crimson-text-700.woff2) format('woff2')}
+@font-face{font-family:'Bitter';font-weight:100 500;font-display:swap;src:url(lib2/bitter-400.woff2) format('woff2')}
+@font-face{font-family:'Bitter';font-weight:600 900;font-display:swap;src:url(lib2/bitter-700.woff2) format('woff2')}
+@font-face{font-family:'Domine';font-weight:100 500;font-display:swap;src:url(lib2/domine-400.woff2) format('woff2')}
+@font-face{font-family:'Domine';font-weight:600 900;font-display:swap;src:url(lib2/domine-700.woff2) format('woff2')}
+@font-face{font-family:'Lora';font-weight:100 500;font-display:swap;src:url(lib2/lora-400.woff2) format('woff2')}
+@font-face{font-family:'Lora';font-weight:600 900;font-display:swap;src:url(lib2/lora-700.woff2) format('woff2')}
+@font-face{font-family:'Vollkorn';font-weight:100 500;font-display:swap;src:url(lib2/vollkorn-400.woff2) format('woff2')}
+@font-face{font-family:'Vollkorn';font-weight:600 900;font-display:swap;src:url(lib2/vollkorn-700.woff2) format('woff2')}
+@font-face{font-family:'Cardo';font-weight:100 500;font-display:swap;src:url(lib2/cardo-400.woff2) format('woff2')}
+@font-face{font-family:'Cardo';font-weight:600 900;font-display:swap;src:url(lib2/cardo-700.woff2) format('woff2')}
+@font-face{font-family:'Old Standard TT';font-weight:100 500;font-display:swap;src:url(lib2/old-standard-tt-400.woff2) format('woff2')}
+@font-face{font-family:'Old Standard TT';font-weight:600 900;font-display:swap;src:url(lib2/old-standard-tt-700.woff2) format('woff2')}
+@font-face{font-family:'Neuton';font-weight:100 500;font-display:swap;src:url(lib2/neuton-400.woff2) format('woff2')}
+@font-face{font-family:'Neuton';font-weight:600 900;font-display:swap;src:url(lib2/neuton-700.woff2) format('woff2')}
+@font-face{font-family:'Alegreya';font-weight:100 500;font-display:swap;src:url(lib2/alegreya-400.woff2) format('woff2')}
+@font-face{font-family:'Alegreya';font-weight:600 900;font-display:swap;src:url(lib2/alegreya-700.woff2) format('woff2')}
+@font-face{font-family:'Spectral';font-weight:100 500;font-display:swap;src:url(lib2/spectral-400.woff2) format('woff2')}
+@font-face{font-family:'Spectral';font-weight:600 900;font-display:swap;src:url(lib2/spectral-700.woff2) format('woff2')}
+@font-face{font-family:'Geologica';font-weight:100 900;font-display:swap;src:url(lib2/geologica-900.woff2) format('woff2')}
+@font-face{font-family:'Onest';font-weight:100 900;font-display:swap;src:url(lib2/onest-900.woff2) format('woff2')}
+@font-face{font-family:'Instrument Serif';font-weight:100 900;font-display:swap;src:url(lib2/instrument-serif-400.woff2) format('woff2')}
+@font-face{font-family:'Instrument Sans';font-weight:100 900;font-display:swap;src:url(lib2/instrument-sans-700.woff2) format('woff2')}
+@font-face{font-family:'Gabarito';font-weight:100 900;font-display:swap;src:url(lib2/gabarito-900.woff2) format('woff2')}
+@font-face{font-family:'Young Serif';font-weight:100 900;font-display:swap;src:url(lib2/young-serif-400.woff2) format('woff2')}
+@font-face{font-family:'Rethink Sans';font-weight:100 900;font-display:swap;src:url(lib2/rethink-sans-800.woff2) format('woff2')}
+@font-face{font-family:'Pixelify Sans';font-weight:100 900;font-display:swap;src:url(lib2/pixelify-sans-700.woff2) format('woff2')}
+@font-face{font-family:'Workbench';font-weight:100 900;font-display:swap;src:url(lib2/workbench-400.woff2) format('woff2')}
+@font-face{font-family:'Sixtyfour';font-weight:100 900;font-display:swap;src:url(lib2/sixtyfour-400.woff2) format('woff2')}
+@font-face{font-family:'Micro 5';font-weight:100 900;font-display:swap;src:url(lib2/micro-5-400.woff2) format('woff2')}
+@font-face{font-family:'Tiny5';font-weight:100 900;font-display:swap;src:url(lib2/tiny5-900.woff2) format('woff2')}
+@font-face{font-family:'Moderustic';font-weight:100 900;font-display:swap;src:url(lib2/moderustic-800.woff2) format('woff2')}
+@font-face{font-family:'Funnel Display';font-weight:100 900;font-display:swap;src:url(lib2/funnel-display-800.woff2) format('woff2')}
+@font-face{font-family:'Host Grotesk';font-weight:100 900;font-display:swap;src:url(lib2/host-grotesk-800.woff2) format('woff2')}
+@font-face{font-family:'Parkinsans';font-weight:100 900;font-display:swap;src:url(lib2/parkinsans-800.woff2) format('woff2')}
+@font-face{font-family:'Sour Gummy';font-weight:100 900;font-display:swap;src:url(lib2/sour-gummy-900.woff2) format('woff2')}
+@font-face{font-family:'Winky Sans';font-weight:100 900;font-display:swap;src:url(lib2/winky-sans-900.woff2) format('woff2')}
+@font-face{font-family:'Playwrite US Modern';font-weight:100 900;font-display:swap;src:url(lib2/playwrite-us-modern-400.woff2) format('woff2')}
+@font-face{font-family:'Edu AU VIC WA NT Hand';font-weight:100 900;font-display:swap;src:url(lib2/edu-au-vic-wa-nt-hand-700.woff2) format('woff2')}
+@font-face{font-family:'Madimi One';font-weight:100 900;font-display:swap;src:url(lib2/madimi-one-400.woff2) format('woff2')}
+@font-face{font-family:'Matemasie';font-weight:100 900;font-display:swap;src:url(lib2/matemasie-400.woff2) format('woff2')}
+@font-face{font-family:'New Amsterdam';font-weight:100 900;font-display:swap;src:url(lib2/new-amsterdam-400.woff2) format('woff2')}
+@font-face{font-family:'Sixtyfour Convergence';font-weight:100 900;font-display:swap;src:url(lib2/sixtyfour-convergence-400.woff2) format('woff2')}
+@font-face{font-family:'Rubik Maps';font-weight:100 900;font-display:swap;src:url(lib2/rubik-maps-400.woff2) format('woff2')}
+@font-face{font-family:'Rubik Lines';font-weight:100 900;font-display:swap;src:url(lib2/rubik-lines-400.woff2) format('woff2')}
+@font-face{font-family:'Rubik Doodle Shadow';font-weight:100 900;font-display:swap;src:url(lib2/rubik-doodle-shadow-400.woff2) format('woff2')}
+@font-face{font-family:'Rubik Broken Fax';font-weight:100 900;font-display:swap;src:url(lib2/rubik-broken-fax-400.woff2) format('woff2')}
+@font-face{font-family:'Rubik Scribble';font-weight:100 900;font-display:swap;src:url(lib2/rubik-scribble-400.woff2) format('woff2')}
+@font-face{font-family:'Kablammo';font-weight:100 900;font-display:swap;src:url(lib2/kablammo-400.woff2) format('woff2')}
+@font-face{font-family:'Wittgenstein';font-weight:100 900;font-display:swap;src:url(lib2/wittgenstein-900.woff2) format('woff2')}
+@font-face{font-family:'Jaro';font-weight:100 900;font-display:swap;src:url(lib2/jaro-400.woff2) format('woff2')}
+@font-face{font-family:'LXGW Marker Gothic';font-weight:100 900;font-display:swap;src:url(lib2/lxgw-marker-gothic-400.woff2) format('woff2')}
+@font-face{font-family:'Afacad Flux';font-weight:100 900;font-display:swap;src:url(lib2/afacad-flux-900.woff2) format('woff2')}
+@font-face{font-family:'Special Gothic Expanded One';font-weight:100 900;font-display:swap;src:url(lib2/special-gothic-expanded-one-400.woff2) format('woff2')}
+@font-face{font-family:'Asta Sans';font-weight:100 900;font-display:swap;src:url(lib2/asta-sans-800.woff2) format('woff2')}
+@font-face{font-family:'Boldonse';font-weight:100 900;font-display:swap;src:url(lib2/boldonse-400.woff2) format('woff2')}
+@font-face{font-family:'Bytesized';font-weight:100 900;font-display:swap;src:url(lib2/bytesized-400.woff2) format('woff2')}
+@font-face{font-family:'Tagesschrift';font-weight:100 900;font-display:swap;src:url(lib2/tagesschrift-400.woff2) format('woff2')}
+@font-face{font-family:'Coral Pixels';font-weight:100 900;font-display:swap;src:url(lib2/coral-pixels-400.woff2) format('woff2')}
+@font-face{font-family:'Exile';font-weight:100 900;font-display:swap;src:url(lib2/exile-400.woff2) format('woff2')}
+@font-face{font-family:'Alex Brush';font-weight:100 900;font-display:swap;src:url(lib2/alex-brush-400.woff2) format('woff2')}
+@font-face{font-family:'Tangerine';font-weight:100 900;font-display:swap;src:url(lib2/tangerine-700.woff2) format('woff2')}
+@font-face{font-family:'Pinyon Script';font-weight:100 900;font-display:swap;src:url(lib2/pinyon-script-400.woff2) format('woff2')}
+@font-face{font-family:'Rouge Script';font-weight:100 900;font-display:swap;src:url(lib2/rouge-script-400.woff2) format('woff2')}
+@font-face{font-family:'Italianno';font-weight:100 900;font-display:swap;src:url(lib2/italianno-400.woff2) format('woff2')}
+@font-face{font-family:'Petit Formal Script';font-weight:100 900;font-display:swap;src:url(lib2/petit-formal-script-400.woff2) format('woff2')}
+@font-face{font-family:'Mrs Saint Delafield';font-weight:100 900;font-display:swap;src:url(lib2/mrs-saint-delafield-400.woff2) format('woff2')}
+@font-face{font-family:'Monsieur La Doulaise';font-weight:100 900;font-display:swap;src:url(lib2/monsieur-la-doulaise-400.woff2) format('woff2')}
+@font-face{font-family:'Herr Von Muellerhoff';font-weight:100 900;font-display:swap;src:url(lib2/herr-von-muellerhoff-400.woff2) format('woff2')}
+@font-face{font-family:'Lovers Quarrel';font-weight:100 900;font-display:swap;src:url(lib2/lovers-quarrel-400.woff2) format('woff2')}
+@font-face{font-family:'Ruge Boogie';font-weight:100 900;font-display:swap;src:url(lib2/ruge-boogie-400.woff2) format('woff2')}
+@font-face{font-family:'Imperial Script';font-weight:100 900;font-display:swap;src:url(lib2/imperial-script-400.woff2) format('woff2')}
+@font-face{font-family:'Ballet';font-weight:100 900;font-display:swap;src:url(lib2/ballet-400.woff2) format('woff2')}
+@font-face{font-family:'Kolker Brush';font-weight:100 900;font-display:swap;src:url(lib2/kolker-brush-400.woff2) format('woff2')}
+@font-face{font-family:'Luxurious Script';font-weight:100 900;font-display:swap;src:url(lib2/luxurious-script-400.woff2) format('woff2')}
+@font-face{font-family:'Corinthia';font-weight:100 900;font-display:swap;src:url(lib2/corinthia-700.woff2) format('woff2')}
+@font-face{font-family:'Birthstone';font-weight:100 900;font-display:swap;src:url(lib2/birthstone-400.woff2) format('woff2')}
+@font-face{font-family:'Ephesis';font-weight:100 900;font-display:swap;src:url(lib2/ephesis-400.woff2) format('woff2')}
+@font-face{font-family:'WindSong';font-weight:100 900;font-display:swap;src:url(lib2/windsong-500.woff2) format('woff2')}
+@font-face{font-family:'Carattere';font-weight:100 900;font-display:swap;src:url(lib2/carattere-400.woff2) format('woff2')}
+@font-face{font-family:'Send Flowers';font-weight:100 900;font-display:swap;src:url(lib2/send-flowers-400.woff2) format('woff2')}
+@font-face{font-family:'Whisper';font-weight:100 900;font-display:swap;src:url(lib2/whisper-400.woff2) format('woff2')}
+@font-face{font-family:'Inspiration';font-weight:100 900;font-display:swap;src:url(lib2/inspiration-400.woff2) format('woff2')}
+@font-face{font-family:'Estonia';font-weight:100 900;font-display:swap;src:url(lib2/estonia-400.woff2) format('woff2')}
+@font-face{font-family:'Qwitcher Grypen';font-weight:100 900;font-display:swap;src:url(lib2/qwitcher-grypen-700.woff2) format('woff2')}
+@font-face{font-family:'Meow Script';font-weight:100 900;font-display:swap;src:url(lib2/meow-script-400.woff2) format('woff2')}
+@font-face{font-family:'Passions Conflict';font-weight:100 900;font-display:swap;src:url(lib2/passions-conflict-400.woff2) format('woff2')}
+@font-face{font-family:'Explora';font-weight:100 900;font-display:swap;src:url(lib2/explora-400.woff2) format('woff2')}
+@font-face{font-family:'Hurricane';font-weight:100 900;font-display:swap;src:url(lib2/hurricane-400.woff2) format('woff2')}
+@font-face{font-family:'Island Moments';font-weight:100 900;font-display:swap;src:url(lib2/island-moments-400.woff2) format('woff2')}
+@font-face{font-family:'Updock';font-weight:100 900;font-display:swap;src:url(lib2/updock-400.woff2) format('woff2')}
+@font-face{font-family:'Vujahday Script';font-weight:100 900;font-display:swap;src:url(lib2/vujahday-script-400.woff2) format('woff2')}
+@font-face{font-family:'Waterfall';font-weight:100 900;font-display:swap;src:url(lib2/waterfall-400.woff2) format('woff2')}
+@font-face{font-family:'Bonheur Royale';font-weight:100 900;font-display:swap;src:url(lib2/bonheur-royale-400.woff2) format('woff2')}
+@font-face{font-family:'Gwendolyn';font-weight:100 900;font-display:swap;src:url(lib2/gwendolyn-700.woff2) format('woff2')}
+@font-face{font-family:'VT323';font-weight:100 900;font-display:swap;src:url(lib2/vt323-400.woff2) format('woff2')}
+@font-face{font-family:'Silkscreen';font-weight:100 900;font-display:swap;src:url(lib2/silkscreen-700.woff2) format('woff2')}
+@font-face{font-family:'DM Mono';font-weight:100 900;font-display:swap;src:url(lib2/dm-mono-500.woff2) format('woff2')}
+@font-face{font-family:'Cutive Mono';font-weight:100 900;font-display:swap;src:url(lib2/cutive-mono-400.woff2) format('woff2')}
+@font-face{font-family:'Kumar One Outline';font-weight:100 900;font-display:swap;src:url(lib2/kumar-one-outline-400.woff2) format('woff2')}
+@font-face{font-family:'Bungee Inline';font-weight:100 900;font-display:swap;src:url(lib2/bungee-inline-400.woff2) format('woff2')}
+@font-face{font-family:'Bungee Outline';font-weight:100 900;font-display:swap;src:url(lib2/bungee-outline-400.woff2) format('woff2')}
+@font-face{font-family:'Bungee Hairline';font-weight:100 900;font-display:swap;src:url(lib2/bungee-hairline-400.woff2) format('woff2')}
+@font-face{font-family:'Chonburi';font-weight:100 900;font-display:swap;src:url(lib2/chonburi-400.woff2) format('woff2')}
+@font-face{font-family:'Rakkas';font-weight:100 900;font-display:swap;src:url(lib2/rakkas-400.woff2) format('woff2')}
+@font-face{font-family:'Lobster Two';font-weight:100 900;font-display:swap;src:url(lib2/lobster-two-700.woff2) format('woff2')}
+@font-face{font-family:'Oleo Script';font-weight:100 900;font-display:swap;src:url(lib2/oleo-script-700.woff2) format('woff2')}
+@font-face{font-family:'Oleo Script Swash Caps';font-weight:100 900;font-display:swap;src:url(lib2/oleo-script-swash-caps-700.woff2) format('woff2')}
+@font-face{font-family:'Leckerli One';font-weight:100 900;font-display:swap;src:url(lib2/leckerli-one-400.woff2) format('woff2')}
+@font-face{font-family:'Galindo';font-weight:100 900;font-display:swap;src:url(lib2/galindo-400.woff2) format('woff2')}
+@font-face{font-family:'Spicy Rice';font-weight:100 900;font-display:swap;src:url(lib2/spicy-rice-400.woff2) format('woff2')}
+@font-face{font-family:'Fontdiner Swanky';font-weight:100 900;font-display:swap;src:url(lib2/fontdiner-swanky-400.woff2) format('woff2')}
+@font-face{font-family:'Ranchers';font-weight:100 900;font-display:swap;src:url(lib2/ranchers-400.woff2) format('woff2')}
+@font-face{font-family:'Original Surfer';font-weight:100 900;font-display:swap;src:url(lib2/original-surfer-400.woff2) format('woff2')}
+@font-face{font-family:'Margarine';font-weight:100 900;font-display:swap;src:url(lib2/margarine-400.woff2) format('woff2')}
+@font-face{font-family:'Lemon';font-weight:100 900;font-display:swap;src:url(lib2/lemon-400.woff2) format('woff2')}
+@font-face{font-family:'Coustard';font-weight:100 900;font-display:swap;src:url(lib2/coustard-900.woff2) format('woff2')}
+@font-face{font-family:'Chicle';font-weight:100 900;font-display:swap;src:url(lib2/chicle-400.woff2) format('woff2')}
+@font-face{font-family:'Sail';font-weight:100 900;font-display:swap;src:url(lib2/sail-400.woff2) format('woff2')}
+@font-face{font-family:'Warnes';font-weight:100 900;font-display:swap;src:url(lib2/warnes-400.woff2) format('woff2')}
+@font-face{font-family:'Yesteryear';font-weight:100 900;font-display:swap;src:url(lib2/yesteryear-400.woff2) format('woff2')}
+@font-face{font-family:'Damion';font-weight:100 900;font-display:swap;src:url(lib2/damion-400.woff2) format('woff2')}
+@font-face{font-family:'Norican';font-weight:100 900;font-display:swap;src:url(lib2/norican-400.woff2) format('woff2')}
+@font-face{font-family:'Niconne';font-weight:100 900;font-display:swap;src:url(lib2/niconne-400.woff2) format('woff2')}
+@font-face{font-family:'Grand Hotel';font-weight:100 900;font-display:swap;src:url(lib2/grand-hotel-400.woff2) format('woff2')}
+@font-face{font-family:'Rancho';font-weight:100 900;font-display:swap;src:url(lib2/rancho-400.woff2) format('woff2')}
+@font-face{font-family:'Nosifer';font-weight:100 900;font-display:swap;src:url(lib2/nosifer-400.woff2) format('woff2')}
+@font-face{font-family:'Iceland';font-weight:100 900;font-display:swap;src:url(lib2/iceland-400.woff2) format('woff2')}
+@font-face{font-family:'Iceberg';font-weight:100 900;font-display:swap;src:url(lib2/iceberg-400.woff2) format('woff2')}
+@font-face{font-family:'Gugi';font-weight:100 900;font-display:swap;src:url(lib2/gugi-400.woff2) format('woff2')}
+@font-face{font-family:'Wallpoet';font-weight:100 900;font-display:swap;src:url(lib2/wallpoet-400.woff2) format('woff2')}
+@font-face{font-family:'Geostar';font-weight:100 900;font-display:swap;src:url(lib2/geostar-400.woff2) format('woff2')}
+@font-face{font-family:'Geostar Fill';font-weight:100 900;font-display:swap;src:url(lib2/geostar-fill-400.woff2) format('woff2')}
+@font-face{font-family:'Keania One';font-weight:100 900;font-display:swap;src:url(lib2/keania-one-400.woff2) format('woff2')}
+@font-face{font-family:'Plaster';font-weight:100 900;font-display:swap;src:url(lib2/plaster-400.woff2) format('woff2')}
+@font-face{font-family:'Stalinist One';font-weight:100 900;font-display:swap;src:url(lib2/stalinist-one-400.woff2) format('woff2')}
+@font-face{font-family:'Tourney';font-weight:100 900;font-display:swap;src:url(lib2/tourney-900.woff2) format('woff2')}
+@font-face{font-family:'Zen Tokyo Zoo';font-weight:100 900;font-display:swap;src:url(lib2/zen-tokyo-zoo-400.woff2) format('woff2')}
+@font-face{font-family:'Zen Dots';font-weight:100 900;font-display:swap;src:url(lib2/zen-dots-400.woff2) format('woff2')}
+@font-face{font-family:'Jacquard 24';font-weight:100 900;font-display:swap;src:url(lib2/jacquard-24-400.woff2) format('woff2')}
+@font-face{font-family:'Jersey 25';font-weight:100 900;font-display:swap;src:url(lib2/jersey-25-400.woff2) format('woff2')}
+@font-face{font-family:'Jost';font-weight:100 500;font-display:swap;src:url(lib2/jost-400.woff2) format('woff2')}
+@font-face{font-family:'Jost';font-weight:600 900;font-display:swap;src:url(lib2/jost-900.woff2) format('woff2')}
+@font-face{font-family:'Urbanist';font-weight:100 500;font-display:swap;src:url(lib2/urbanist-400.woff2) format('woff2')}
+@font-face{font-family:'Urbanist';font-weight:600 900;font-display:swap;src:url(lib2/urbanist-900.woff2) format('woff2')}
+@font-face{font-family:'Outfit';font-weight:100 500;font-display:swap;src:url(lib2/outfit-400.woff2) format('woff2')}
+@font-face{font-family:'Outfit';font-weight:600 900;font-display:swap;src:url(lib2/outfit-900.woff2) format('woff2')}
+@font-face{font-family:'Sora';font-weight:100 500;font-display:swap;src:url(lib2/sora-400.woff2) format('woff2')}
+@font-face{font-family:'Sora';font-weight:600 900;font-display:swap;src:url(lib2/sora-800.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-weight:100 500;font-display:swap;src:url(lib2/manrope-400.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-weight:600 900;font-display:swap;src:url(lib2/manrope-800.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:100 500;font-display:swap;src:url(lib2/plus-jakarta-sans-400.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:600 900;font-display:swap;src:url(lib2/plus-jakarta-sans-800.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:100 500;font-display:swap;src:url(lib2/dm-sans-400.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:600 900;font-display:swap;src:url(lib2/dm-sans-900.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-weight:100 500;font-display:swap;src:url(lib2/figtree-400.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-weight:600 900;font-display:swap;src:url(lib2/figtree-900.woff2) format('woff2')}
+@font-face{font-family:'Epilogue';font-weight:100 500;font-display:swap;src:url(lib2/epilogue-400.woff2) format('woff2')}
+@font-face{font-family:'Epilogue';font-weight:600 900;font-display:swap;src:url(lib2/epilogue-900.woff2) format('woff2')}
+@font-face{font-family:'Archivo';font-weight:100 500;font-display:swap;src:url(lib2/archivo-400.woff2) format('woff2')}
+@font-face{font-family:'Archivo';font-weight:600 900;font-display:swap;src:url(lib2/archivo-900.woff2) format('woff2')}
+@font-face{font-family:'Archivo Narrow';font-weight:100 500;font-display:swap;src:url(lib2/archivo-narrow-400.woff2) format('woff2')}
+@font-face{font-family:'Archivo Narrow';font-weight:600 900;font-display:swap;src:url(lib2/archivo-narrow-700.woff2) format('woff2')}
+@font-face{font-family:'Sen';font-weight:100 500;font-display:swap;src:url(lib2/sen-400.woff2) format('woff2')}
+@font-face{font-family:'Sen';font-weight:600 900;font-display:swap;src:url(lib2/sen-800.woff2) format('woff2')}
+@font-face{font-family:'Red Rose';font-weight:100 500;font-display:swap;src:url(lib2/red-rose-400.woff2) format('woff2')}
+@font-face{font-family:'Red Rose';font-weight:600 900;font-display:swap;src:url(lib2/red-rose-700.woff2) format('woff2')}
+@font-face{font-family:'Gluten';font-weight:100 500;font-display:swap;src:url(lib2/gluten-400.woff2) format('woff2')}
+@font-face{font-family:'Gluten';font-weight:600 900;font-display:swap;src:url(lib2/gluten-900.woff2) format('woff2')}
+@font-face{font-family:'Grandstander';font-weight:100 500;font-display:swap;src:url(lib2/grandstander-400.woff2) format('woff2')}
+@font-face{font-family:'Grandstander';font-weight:600 900;font-display:swap;src:url(lib2/grandstander-900.woff2) format('woff2')}
+@font-face{font-family:'Caprasimo';font-weight:100 900;font-display:swap;src:url(lib2/caprasimo-400.woff2) format('woff2')}
+@font-face{font-family:'Chelsea Market';font-weight:100 900;font-display:swap;src:url(lib2/chelsea-market-400.woff2) format('woff2')}
+@font-face{font-family:'Mitr';font-weight:100 500;font-display:swap;src:url(lib2/mitr-400.woff2) format('woff2')}
+@font-face{font-family:'Mitr';font-weight:600 900;font-display:swap;src:url(lib2/mitr-700.woff2) format('woff2')}
+@font-face{font-family:'Prompt';font-weight:100 500;font-display:swap;src:url(lib2/prompt-400.woff2) format('woff2')}
+@font-face{font-family:'Prompt';font-weight:600 900;font-display:swap;src:url(lib2/prompt-900.woff2) format('woff2')}
+@font-face{font-family:'Pridi';font-weight:100 500;font-display:swap;src:url(lib2/pridi-400.woff2) format('woff2')}
+@font-face{font-family:'Pridi';font-weight:600 900;font-display:swap;src:url(lib2/pridi-700.woff2) format('woff2')}
+@font-face{font-family:'Itim';font-weight:100 900;font-display:swap;src:url(lib2/itim-400.woff2) format('woff2')}
+@font-face{font-family:'Sriracha';font-weight:100 900;font-display:swap;src:url(lib2/sriracha-400.woff2) format('woff2')}
+@font-face{font-family:'Mali';font-weight:100 500;font-display:swap;src:url(lib2/mali-400.woff2) format('woff2')}
+@font-face{font-family:'Mali';font-weight:600 900;font-display:swap;src:url(lib2/mali-700.woff2) format('woff2')}
+@font-face{font-family:'Pattaya';font-weight:100 900;font-display:swap;src:url(lib2/pattaya-400.woff2) format('woff2')}
+@font-face{font-family:'Kodchasan';font-weight:100 500;font-display:swap;src:url(lib2/kodchasan-400.woff2) format('woff2')}
+@font-face{font-family:'Kodchasan';font-weight:600 900;font-display:swap;src:url(lib2/kodchasan-700.woff2) format('woff2')}
+@font-face{font-family:'Bai Jamjuree';font-weight:100 500;font-display:swap;src:url(lib2/bai-jamjuree-400.woff2) format('woff2')}
+@font-face{font-family:'Bai Jamjuree';font-weight:600 900;font-display:swap;src:url(lib2/bai-jamjuree-700.woff2) format('woff2')}
+@font-face{font-family:'Chakra Petch';font-weight:100 500;font-display:swap;src:url(lib2/chakra-petch-400.woff2) format('woff2')}
+@font-face{font-family:'Chakra Petch';font-weight:600 900;font-display:swap;src:url(lib2/chakra-petch-700.woff2) format('woff2')}
+@font-face{font-family:'K2D';font-weight:100 500;font-display:swap;src:url(lib2/k2d-400.woff2) format('woff2')}
+@font-face{font-family:'K2D';font-weight:600 900;font-display:swap;src:url(lib2/k2d-800.woff2) format('woff2')}
+@font-face{font-family:'Fahkwang';font-weight:100 500;font-display:swap;src:url(lib2/fahkwang-400.woff2) format('woff2')}
+@font-face{font-family:'Fahkwang';font-weight:600 900;font-display:swap;src:url(lib2/fahkwang-700.woff2) format('woff2')}
+@font-face{font-family:'Krub';font-weight:100 500;font-display:swap;src:url(lib2/krub-400.woff2) format('woff2')}
+@font-face{font-family:'Krub';font-weight:600 900;font-display:swap;src:url(lib2/krub-700.woff2) format('woff2')}
+@font-face{font-family:'Niramit';font-weight:100 500;font-display:swap;src:url(lib2/niramit-400.woff2) format('woff2')}
+@font-face{font-family:'Niramit';font-weight:600 900;font-display:swap;src:url(lib2/niramit-700.woff2) format('woff2')}
+@font-face{font-family:'Athiti';font-weight:100 500;font-display:swap;src:url(lib2/athiti-400.woff2) format('woff2')}
+@font-face{font-family:'Athiti';font-weight:600 900;font-display:swap;src:url(lib2/athiti-700.woff2) format('woff2')}
+@font-face{font-family:'Maitree';font-weight:100 500;font-display:swap;src:url(lib2/maitree-400.woff2) format('woff2')}
+@font-face{font-family:'Maitree';font-weight:600 900;font-display:swap;src:url(lib2/maitree-700.woff2) format('woff2')}
+@font-face{font-family:'Trirong';font-weight:100 500;font-display:swap;src:url(lib2/trirong-400.woff2) format('woff2')}
+@font-face{font-family:'Trirong';font-weight:600 900;font-display:swap;src:url(lib2/trirong-900.woff2) format('woff2')}
+@font-face{font-family:'Taviraj';font-weight:100 500;font-display:swap;src:url(lib2/taviraj-400.woff2) format('woff2')}
+@font-face{font-family:'Taviraj';font-weight:600 900;font-display:swap;src:url(lib2/taviraj-900.woff2) format('woff2')}
+@font-face{font-family:'Charm';font-weight:100 500;font-display:swap;src:url(lib2/charm-400.woff2) format('woff2')}
+@font-face{font-family:'Charm';font-weight:600 900;font-display:swap;src:url(lib2/charm-700.woff2) format('woff2')}
+@font-face{font-family:'Charmonman';font-weight:100 500;font-display:swap;src:url(lib2/charmonman-400.woff2) format('woff2')}
+@font-face{font-family:'Charmonman';font-weight:600 900;font-display:swap;src:url(lib2/charmonman-700.woff2) format('woff2')}
+@font-face{font-family:'League Spartan';font-weight:100 900;font-display:swap;src:url(lib2/league-spartan-900.woff2) format('woff2')}
+@font-face{font-family:'League Gothic';font-weight:100 900;font-display:swap;src:url(lib2/league-gothic-400.woff2) format('woff2')}
+@font-face{font-family:'Fjalla One';font-weight:100 900;font-display:swap;src:url(lib2/fjalla-one-400.woff2) format('woff2')}
+@font-face{font-family:'Pathway Gothic One';font-weight:100 900;font-display:swap;src:url(lib2/pathway-gothic-one-400.woff2) format('woff2')}
+@font-face{font-family:'Six Caps';font-weight:100 900;font-display:swap;src:url(lib2/six-caps-400.woff2) format('woff2')}
+@font-face{font-family:'Antonio';font-weight:100 900;font-display:swap;src:url(lib2/antonio-700.woff2) format('woff2')}
+@font-face{font-family:'Saira Condensed';font-weight:100 900;font-display:swap;src:url(lib2/saira-condensed-900.woff2) format('woff2')}
+@font-face{font-family:'Saira Extra Condensed';font-weight:100 900;font-display:swap;src:url(lib2/saira-extra-condensed-900.woff2) format('woff2')}
+@font-face{font-family:'Saira Stencil One';font-weight:100 900;font-display:swap;src:url(lib2/saira-stencil-one-400.woff2) format('woff2')}
+@font-face{font-family:'Sofia Sans Extra Condensed';font-weight:100 900;font-display:swap;src:url(lib2/sofia-sans-extra-condensed-900.woff2) format('woff2')}
+@font-face{font-family:'Roboto Condensed';font-weight:100 900;font-display:swap;src:url(lib2/roboto-condensed-900.woff2) format('woff2')}
+@font-face{font-family:'Fira Sans Extra Condensed';font-weight:100 900;font-display:swap;src:url(lib2/fira-sans-extra-condensed-900.woff2) format('woff2')}
+@font-face{font-family:'Encode Sans Condensed';font-weight:100 900;font-display:swap;src:url(lib2/encode-sans-condensed-900.woff2) format('woff2')}
+@font-face{font-family:'Khand';font-weight:100 900;font-display:swap;src:url(lib2/khand-700.woff2) format('woff2')}
+@font-face{font-family:'Pragati Narrow';font-weight:100 900;font-display:swap;src:url(lib2/pragati-narrow-700.woff2) format('woff2')}
+@font-face{font-family:'Yanone Kaffeesatz';font-weight:100 900;font-display:swap;src:url(lib2/yanone-kaffeesatz-700.woff2) format('woff2')}
+@font-face{font-family:'Advent Pro';font-weight:100 900;font-display:swap;src:url(lib2/advent-pro-900.woff2) format('woff2')}
+@font-face{font-family:'Squada One';font-weight:100 900;font-display:swap;src:url(lib2/squada-one-400.woff2) format('woff2')}
+@font-face{font-family:'Viga';font-weight:100 900;font-display:swap;src:url(lib2/viga-400.woff2) format('woff2')}
+@font-face{font-family:'Paytone One';font-weight:100 900;font-display:swap;src:url(lib2/paytone-one-400.woff2) format('woff2')}
+@font-face{font-family:'Carter One';font-weight:100 900;font-display:swap;src:url(lib2/carter-one-400.woff2) format('woff2')}
+@font-face{font-family:'Baumans';font-weight:100 900;font-display:swap;src:url(lib2/baumans-400.woff2) format('woff2')}
+@font-face{font-family:'Changa One';font-weight:100 900;font-display:swap;src:url(lib2/changa-one-400.woff2) format('woff2')}
+@font-face{font-family:'Holtwood One SC';font-weight:100 900;font-display:swap;src:url(lib2/holtwood-one-sc-400.woff2) format('woff2')}
+@font-face{font-family:'Suez One';font-weight:100 900;font-display:swap;src:url(lib2/suez-one-400.woff2) format('woff2')}
+@font-face{font-family:'Bevan';font-weight:100 900;font-display:swap;src:url(lib2/bevan-400.woff2) format('woff2')}
+@font-face{font-family:'Sansita';font-weight:100 900;font-display:swap;src:url(lib2/sansita-900.woff2) format('woff2')}
+@font-face{font-family:'Sansita Swashed';font-weight:100 900;font-display:swap;src:url(lib2/sansita-swashed-900.woff2) format('woff2')}
+@font-face{font-family:'Bree Serif';font-weight:100 900;font-display:swap;src:url(lib2/bree-serif-400.woff2) format('woff2')}
+@font-face{font-family:'Crete Round';font-weight:100 900;font-display:swap;src:url(lib2/crete-round-400.woff2) format('woff2')}
+@font-face{font-family:'Vidaloka';font-weight:100 900;font-display:swap;src:url(lib2/vidaloka-400.woff2) format('woff2')}
+@font-face{font-family:'Gasoek One';font-weight:100 900;font-display:swap;src:url(lib2/gasoek-one-400.woff2) format('woff2')}
+@font-face{font-family:'Do Hyeon';font-weight:100 900;font-display:swap;src:url(lib2/do-hyeon-400.woff2) format('woff2')}
+@font-face{font-family:'Jua';font-weight:100 900;font-display:swap;src:url(lib2/jua-400.woff2) format('woff2')}
+@font-face{font-family:'Black Han Sans';font-weight:100 900;font-display:swap;src:url(lib2/black-han-sans-400.woff2) format('woff2')}
+@font-face{font-family:'Kirang Haerang';font-weight:100 900;font-display:swap;src:url(lib2/kirang-haerang-400.woff2) format('woff2')}
+@font-face{font-family:'East Sea Dokdo';font-weight:100 900;font-display:swap;src:url(lib2/east-sea-dokdo-400.woff2) format('woff2')}
+@font-face{font-family:'Hammersmith One';font-weight:100 900;font-display:swap;src:url(lib2/hammersmith-one-400.woff2) format('woff2')}
+@font-face{font-family:'Contrail One';font-weight:100 900;font-display:swap;src:url(lib2/contrail-one-400.woff2) format('woff2')}
+@font-face{font-family:'Erica One';font-weight:100 900;font-display:swap;src:url(lib2/erica-one-400.woff2) format('woff2')}
+@font-face{font-family:'Coiny';font-weight:100 900;font-display:swap;src:url(lib2/coiny-400.woff2) format('woff2')}
+@font-face{font-family:'Shojumaru';font-weight:100 900;font-display:swap;src:url(lib2/shojumaru-400.woff2) format('woff2')}
+@font-face{font-family:'Share Tech';font-weight:100 900;font-display:swap;src:url(lib2/share-tech-400.woff2) format('woff2')}
+@font-face{font-family:'Goldman';font-weight:100 900;font-display:swap;src:url(lib2/goldman-700.woff2) format('woff2')}
+@font-face{font-family:'Michroma';font-weight:100 900;font-display:swap;src:url(lib2/michroma-400.woff2) format('woff2')}
+@font-face{font-family:'Syncopate';font-weight:100 900;font-display:swap;src:url(lib2/syncopate-700.woff2) format('woff2')}
+@font-face{font-family:'Revalia';font-weight:100 900;font-display:swap;src:url(lib2/revalia-400.woff2) format('woff2')}
+@font-face{font-family:'Bodoni Moda';font-weight:100 500;font-display:swap;src:url(lib2/bodoni-moda-400.woff2) format('woff2')}
+@font-face{font-family:'Bodoni Moda';font-weight:600 900;font-display:swap;src:url(lib2/bodoni-moda-700.woff2) format('woff2')}
+@font-face{font-family:'Playfair Display SC';font-weight:100 500;font-display:swap;src:url(lib2/playfair-display-sc-400.woff2) format('woff2')}
+@font-face{font-family:'Playfair Display SC';font-weight:600 900;font-display:swap;src:url(lib2/playfair-display-sc-700.woff2) format('woff2')}
+@font-face{font-family:'Cormorant';font-weight:100 500;font-display:swap;src:url(lib2/cormorant-400.woff2) format('woff2')}
+@font-face{font-family:'Cormorant';font-weight:600 900;font-display:swap;src:url(lib2/cormorant-700.woff2) format('woff2')}
+@font-face{font-family:'Cormorant Infant';font-weight:100 500;font-display:swap;src:url(lib2/cormorant-infant-400.woff2) format('woff2')}
+@font-face{font-family:'Cormorant Infant';font-weight:600 900;font-display:swap;src:url(lib2/cormorant-infant-700.woff2) format('woff2')}
+@font-face{font-family:'Cormorant SC';font-weight:100 500;font-display:swap;src:url(lib2/cormorant-sc-400.woff2) format('woff2')}
+@font-face{font-family:'Cormorant SC';font-weight:600 900;font-display:swap;src:url(lib2/cormorant-sc-700.woff2) format('woff2')}
+@font-face{font-family:'Cormorant Upright';font-weight:100 500;font-display:swap;src:url(lib2/cormorant-upright-400.woff2) format('woff2')}
+@font-face{font-family:'Cormorant Upright';font-weight:600 900;font-display:swap;src:url(lib2/cormorant-upright-700.woff2) format('woff2')}
+@font-face{font-family:'Cinzel Decorative';font-weight:100 500;font-display:swap;src:url(lib2/cinzel-decorative-400.woff2) format('woff2')}
+@font-face{font-family:'Cinzel Decorative';font-weight:600 900;font-display:swap;src:url(lib2/cinzel-decorative-700.woff2) format('woff2')}
+@font-face{font-family:'Marcellus';font-weight:100 900;font-display:swap;src:url(lib2/marcellus-400.woff2) format('woff2')}
+@font-face{font-family:'Marcellus SC';font-weight:100 900;font-display:swap;src:url(lib2/marcellus-sc-400.woff2) format('woff2')}
+@font-face{font-family:'Forum';font-weight:100 900;font-display:swap;src:url(lib2/forum-400.woff2) format('woff2')}
+@font-face{font-family:'Italiana';font-weight:100 900;font-display:swap;src:url(lib2/italiana-400.woff2) format('woff2')}
+@font-face{font-family:'Gilda Display';font-weight:100 900;font-display:swap;src:url(lib2/gilda-display-400.woff2) format('woff2')}
+@font-face{font-family:'Prata';font-weight:100 900;font-display:swap;src:url(lib2/prata-400.woff2) format('woff2')}
+@font-face{font-family:'Bellefair';font-weight:100 900;font-display:swap;src:url(lib2/bellefair-400.woff2) format('woff2')}
+@font-face{font-family:'Della Respira';font-weight:100 900;font-display:swap;src:url(lib2/della-respira-400.woff2) format('woff2')}
+@font-face{font-family:'Cormorant Unicase';font-weight:100 500;font-display:swap;src:url(lib2/cormorant-unicase-400.woff2) format('woff2')}
+@font-face{font-family:'Cormorant Unicase';font-weight:600 900;font-display:swap;src:url(lib2/cormorant-unicase-700.woff2) format('woff2')}
+@font-face{font-family:'Yeseva One';font-weight:100 900;font-display:swap;src:url(lib2/yeseva-one-400.woff2) format('woff2')}
+@font-face{font-family:'Oranienbaum';font-weight:100 900;font-display:swap;src:url(lib2/oranienbaum-400.woff2) format('woff2')}
+@font-face{font-family:'Rufina';font-weight:100 500;font-display:swap;src:url(lib2/rufina-400.woff2) format('woff2')}
+@font-face{font-family:'Rufina';font-weight:600 900;font-display:swap;src:url(lib2/rufina-700.woff2) format('woff2')}
+@font-face{font-family:'Rozha One';font-weight:100 900;font-display:swap;src:url(lib2/rozha-one-400.woff2) format('woff2')}
+@font-face{font-family:'DM Serif Text';font-weight:100 900;font-display:swap;src:url(lib2/dm-serif-text-400.woff2) format('woff2')}
+@font-face{font-family:'Fraunces';font-weight:100 500;font-display:swap;src:url(lib2/fraunces-400.woff2) format('woff2')}
+@font-face{font-family:'Fraunces';font-weight:600 900;font-display:swap;src:url(lib2/fraunces-700.woff2) format('woff2')}
+@font-face{font-family:'Newsreader';font-weight:100 500;font-display:swap;src:url(lib2/newsreader-400.woff2) format('woff2')}
+@font-face{font-family:'Newsreader';font-weight:600 900;font-display:swap;src:url(lib2/newsreader-700.woff2) format('woff2')}
+@font-face{font-family:'Libre Caslon Display';font-weight:100 900;font-display:swap;src:url(lib2/libre-caslon-display-400.woff2) format('woff2')}
+@font-face{font-family:'Libre Caslon Text';font-weight:100 500;font-display:swap;src:url(lib2/libre-caslon-text-400.woff2) format('woff2')}
+@font-face{font-family:'Libre Caslon Text';font-weight:600 900;font-display:swap;src:url(lib2/libre-caslon-text-700.woff2) format('woff2')}
+@font-face{font-family:'Libre Bodoni';font-weight:100 500;font-display:swap;src:url(lib2/libre-bodoni-400.woff2) format('woff2')}
+@font-face{font-family:'Libre Bodoni';font-weight:600 900;font-display:swap;src:url(lib2/libre-bodoni-700.woff2) format('woff2')}
+@font-face{font-family:'Poiret One';font-weight:100 900;font-display:swap;src:url(lib2/poiret-one-400.woff2) format('woff2')}
+@font-face{font-family:'Julius Sans One';font-weight:100 900;font-display:swap;src:url(lib2/julius-sans-one-400.woff2) format('woff2')}
+@font-face{font-family:'Tenor Sans';font-weight:100 900;font-display:swap;src:url(lib2/tenor-sans-400.woff2) format('woff2')}
+@font-face{font-family:'Aboreto';font-weight:100 900;font-display:swap;src:url(lib2/aboreto-400.woff2) format('woff2')}
+@font-face{font-family:'Gruppo';font-weight:100 900;font-display:swap;src:url(lib2/gruppo-400.woff2) format('woff2')}
+@font-face{font-family:'Antic Didone';font-weight:100 900;font-display:swap;src:url(lib2/antic-didone-400.woff2) format('woff2')}
+@font-face{font-family:'Elsie';font-weight:100 500;font-display:swap;src:url(lib2/elsie-400.woff2) format('woff2')}
+@font-face{font-family:'Elsie';font-weight:600 900;font-display:swap;src:url(lib2/elsie-900.woff2) format('woff2')}
+@font-face{font-family:'Elsie Swash Caps';font-weight:100 500;font-display:swap;src:url(lib2/elsie-swash-caps-400.woff2) format('woff2')}
+@font-face{font-family:'Elsie Swash Caps';font-weight:600 900;font-display:swap;src:url(lib2/elsie-swash-caps-900.woff2) format('woff2')}
+@font-face{font-family:'Playfair';font-weight:100 500;font-display:swap;src:url(lib2/playfair-400.woff2) format('woff2')}
+@font-face{font-family:'Playfair';font-weight:600 900;font-display:swap;src:url(lib2/playfair-700.woff2) format('woff2')}
+@font-face{font-family:'Arapey';font-weight:100 900;font-display:swap;src:url(lib2/arapey-400.woff2) format('woff2')}
+@font-face{font-family:'Bentham';font-weight:100 900;font-display:swap;src:url(lib2/bentham-400.woff2) format('woff2')}
+@font-face{font-family:'Mate SC';font-weight:100 900;font-display:swap;src:url(lib2/mate-sc-400.woff2) format('woff2')}
+@font-face{font-family:'Quattrocento';font-weight:100 500;font-display:swap;src:url(lib2/quattrocento-400.woff2) format('woff2')}
+@font-face{font-family:'Quattrocento';font-weight:600 900;font-display:swap;src:url(lib2/quattrocento-700.woff2) format('woff2')}
+@font-face{font-family:'Sorts Mill Goudy';font-weight:100 900;font-display:swap;src:url(lib2/sorts-mill-goudy-400.woff2) format('woff2')}
+@font-face{font-family:'IM Fell English';font-weight:100 900;font-display:swap;src:url(lib2/im-fell-english-400.woff2) format('woff2')}
+@font-face{font-family:'IM Fell DW Pica';font-weight:100 900;font-display:swap;src:url(lib2/im-fell-dw-pica-400.woff2) format('woff2')}
+@font-face{font-family:'Almendra';font-weight:100 500;font-display:swap;src:url(lib2/almendra-400.woff2) format('woff2')}
+@font-face{font-family:'Almendra';font-weight:600 900;font-display:swap;src:url(lib2/almendra-700.woff2) format('woff2')}
+@font-face{font-family:'Almendra Display';font-weight:100 900;font-display:swap;src:url(lib2/almendra-display-400.woff2) format('woff2')}
+@font-face{font-family:'Uncial Antiqua';font-weight:100 900;font-display:swap;src:url(lib2/uncial-antiqua-400.woff2) format('woff2')}
+@font-face{font-family:'Caudex';font-weight:100 500;font-display:swap;src:url(lib2/caudex-400.woff2) format('woff2')}
+@font-face{font-family:'Caudex';font-weight:600 900;font-display:swap;src:url(lib2/caudex-700.woff2) format('woff2')}
+@font-face{font-family:'Philosopher';font-weight:100 500;font-display:swap;src:url(lib2/philosopher-400.woff2) format('woff2')}
+@font-face{font-family:'Philosopher';font-weight:600 900;font-display:swap;src:url(lib2/philosopher-700.woff2) format('woff2')}
+@font-face{font-family:'El Messiri';font-weight:100 500;font-display:swap;src:url(lib2/el-messiri-400.woff2) format('woff2')}
+@font-face{font-family:'El Messiri';font-weight:600 900;font-display:swap;src:url(lib2/el-messiri-700.woff2) format('woff2')}
+@font-face{font-family:'Amiri';font-weight:100 500;font-display:swap;src:url(lib2/amiri-400.woff2) format('woff2')}
+@font-face{font-family:'Amiri';font-weight:600 900;font-display:swap;src:url(lib2/amiri-700.woff2) format('woff2')}
+@font-face{font-family:'Viaoda Libre';font-weight:100 900;font-display:swap;src:url(lib2/viaoda-libre-400.woff2) format('woff2')}
+@font-face{font-family:'Gloock';font-weight:100 900;font-display:swap;src:url(lib2/gloock-400.woff2) format('woff2')}
+@font-face{font-family:'Gloria Hallelujah';font-weight:100 900;font-display:swap;src:url(lib2/gloria-hallelujah-400.woff2) format('woff2')}
+@font-face{font-family:'Rock Salt';font-weight:100 900;font-display:swap;src:url(lib2/rock-salt-400.woff2) format('woff2')}
+@font-face{font-family:'Reenie Beanie';font-weight:100 900;font-display:swap;src:url(lib2/reenie-beanie-400.woff2) format('woff2')}
+@font-face{font-family:'Covered By Your Grace';font-weight:100 900;font-display:swap;src:url(lib2/covered-by-your-grace-400.woff2) format('woff2')}
+@font-face{font-family:'Nothing You Could Do';font-weight:100 900;font-display:swap;src:url(lib2/nothing-you-could-do-400.woff2) format('woff2')}
+@font-face{font-family:'Homemade Apple';font-weight:100 900;font-display:swap;src:url(lib2/homemade-apple-400.woff2) format('woff2')}
+@font-face{font-family:'La Belle Aurore';font-weight:100 900;font-display:swap;src:url(lib2/la-belle-aurore-400.woff2) format('woff2')}
+@font-face{font-family:'Zeyada';font-weight:100 900;font-display:swap;src:url(lib2/zeyada-400.woff2) format('woff2')}
+@font-face{font-family:'Over the Rainbow';font-weight:100 900;font-display:swap;src:url(lib2/over-the-rainbow-400.woff2) format('woff2')}
+@font-face{font-family:'Just Another Hand';font-weight:100 900;font-display:swap;src:url(lib2/just-another-hand-400.woff2) format('woff2')}
+@font-face{font-family:'Just Me Again Down Here';font-weight:100 900;font-display:swap;src:url(lib2/just-me-again-down-here-400.woff2) format('woff2')}
+@font-face{font-family:'Crafty Girls';font-weight:100 900;font-display:swap;src:url(lib2/crafty-girls-400.woff2) format('woff2')}
+@font-face{font-family:'Coming Soon';font-weight:100 900;font-display:swap;src:url(lib2/coming-soon-400.woff2) format('woff2')}
+@font-face{font-family:'Schoolbell';font-weight:100 900;font-display:swap;src:url(lib2/schoolbell-400.woff2) format('woff2')}
+@font-face{font-family:'Sue Ellen Francisco';font-weight:100 900;font-display:swap;src:url(lib2/sue-ellen-francisco-400.woff2) format('woff2')}
+@font-face{font-family:'Swanky and Moo Moo';font-weight:100 900;font-display:swap;src:url(lib2/swanky-and-moo-moo-400.woff2) format('woff2')}
+@font-face{font-family:'The Girl Next Door';font-weight:100 900;font-display:swap;src:url(lib2/the-girl-next-door-400.woff2) format('woff2')}
+@font-face{font-family:'Waiting for the Sunrise';font-weight:100 900;font-display:swap;src:url(lib2/waiting-for-the-sunrise-400.woff2) format('woff2')}
+@font-face{font-family:'Walter Turncoat';font-weight:100 900;font-display:swap;src:url(lib2/walter-turncoat-400.woff2) format('woff2')}
+@font-face{font-family:'Patrick Hand';font-weight:100 900;font-display:swap;src:url(lib2/patrick-hand-400.woff2) format('woff2')}
+@font-face{font-family:'Kalam';font-weight:100 900;font-display:swap;src:url(lib2/kalam-700.woff2) format('woff2')}
+@font-face{font-family:'Handlee';font-weight:100 900;font-display:swap;src:url(lib2/handlee-400.woff2) format('woff2')}
+@font-face{font-family:'Neucha';font-weight:100 900;font-display:swap;src:url(lib2/neucha-400.woff2) format('woff2')}
+@font-face{font-family:'Architects Daughter';font-weight:100 900;font-display:swap;src:url(lib2/architects-daughter-400.woff2) format('woff2')}
+@font-face{font-family:'Gochi Hand';font-weight:100 900;font-display:swap;src:url(lib2/gochi-hand-400.woff2) format('woff2')}
+@font-face{font-family:'Nanum Pen Script';font-weight:100 900;font-display:swap;src:url(lib2/nanum-pen-script-400.woff2) format('woff2')}
+@font-face{font-family:'Nanum Brush Script';font-weight:100 900;font-display:swap;src:url(lib2/nanum-brush-script-400.woff2) format('woff2')}
+@font-face{font-family:'Caveat Brush';font-weight:100 900;font-display:swap;src:url(lib2/caveat-brush-400.woff2) format('woff2')}
+@font-face{font-family:'Mansalva';font-weight:100 900;font-display:swap;src:url(lib2/mansalva-400.woff2) format('woff2')}
+@font-face{font-family:'Gaegu';font-weight:100 900;font-display:swap;src:url(lib2/gaegu-700.woff2) format('woff2')}
+@font-face{font-family:'Hi Melody';font-weight:100 900;font-display:swap;src:url(lib2/hi-melody-400.woff2) format('woff2')}
+@font-face{font-family:'Single Day';font-weight:100 900;font-display:swap;src:url(lib2/single-day-400.woff2) format('woff2')}
+@font-face{font-family:'Dekko';font-weight:100 900;font-display:swap;src:url(lib2/dekko-400.woff2) format('woff2')}
+@font-face{font-family:'Kristi';font-weight:100 900;font-display:swap;src:url(lib2/kristi-400.woff2) format('woff2')}
+@font-face{font-family:'Loved by the King';font-weight:100 900;font-display:swap;src:url(lib2/loved-by-the-king-400.woff2) format('woff2')}
+@font-face{font-family:'Long Cang';font-weight:100 900;font-display:swap;src:url(lib2/long-cang-400.woff2) format('woff2')}
+@font-face{font-family:'Liu Jian Mao Cao';font-weight:100 900;font-display:swap;src:url(lib2/liu-jian-mao-cao-400.woff2) format('woff2')}
+@font-face{font-family:'Ma Shan Zheng';font-weight:100 900;font-display:swap;src:url(lib2/ma-shan-zheng-400.woff2) format('woff2')}
+@font-face{font-family:'Zhi Mang Xing';font-weight:100 900;font-display:swap;src:url(lib2/zhi-mang-xing-400.woff2) format('woff2')}
+@font-face{font-family:'Square Peg';font-weight:100 900;font-display:swap;src:url(lib2/square-peg-400.woff2) format('woff2')}
+@font-face{font-family:'Oooh Baby';font-weight:100 900;font-display:swap;src:url(lib2/oooh-baby-400.woff2) format('woff2')}
+@font-face{font-family:'Licorice';font-weight:100 900;font-display:swap;src:url(lib2/licorice-400.woff2) format('woff2')}
+@font-face{font-family:'Comforter Brush';font-weight:100 900;font-display:swap;src:url(lib2/comforter-brush-400.woff2) format('woff2')}
+@font-face{font-family:'Shalimar';font-weight:100 900;font-display:swap;src:url(lib2/shalimar-400.woff2) format('woff2')}
+@font-face{font-family:'Sassy Frass';font-weight:100 900;font-display:swap;src:url(lib2/sassy-frass-400.woff2) format('woff2')}
+@font-face{font-family:'Mynerve';font-weight:100 900;font-display:swap;src:url(lib2/mynerve-400.woff2) format('woff2')}
+@font-face{font-family:'Playpen Sans';font-weight:100 900;font-display:swap;src:url(lib2/playpen-sans-700.woff2) format('woff2')}
+@font-face{font-family:'Shantell Sans';font-weight:100 900;font-display:swap;src:url(lib2/shantell-sans-700.woff2) format('woff2')}
+@font-face{font-family:'Delius';font-weight:100 900;font-display:swap;src:url(lib2/delius-400.woff2) format('woff2')}
+@font-face{font-family:'Sedgwick Ave';font-weight:100 900;font-display:swap;src:url(lib2/sedgwick-ave-400.woff2) format('woff2')}
+@font-face{font-family:'Cedarville Cursive';font-weight:100 900;font-display:swap;src:url(lib2/cedarville-cursive-400.woff2) format('woff2')}
+@font-face{font-family:'Dawning of a New Day';font-weight:100 900;font-display:swap;src:url(lib2/dawning-of-a-new-day-400.woff2) format('woff2')}
+@font-face{font-family:'Give You Glory';font-weight:100 900;font-display:swap;src:url(lib2/give-you-glory-400.woff2) format('woff2')}
+@font-face{font-family:'Bad Script';font-weight:100 900;font-display:swap;src:url(lib2/bad-script-400.woff2) format('woff2')}
+@font-face{font-family:'Mr Dafoe';font-weight:100 900;font-display:swap;src:url(lib2/mr-dafoe-400.woff2) format('woff2')}
+@font-face{font-family:'Mr De Haviland';font-weight:100 900;font-display:swap;src:url(lib2/mr-de-haviland-400.woff2) format('woff2')}
+@font-face{font-family:'Mr Bedfort';font-weight:100 900;font-display:swap;src:url(lib2/mr-bedfort-400.woff2) format('woff2')}
+@font-face{font-family:'Mrs Sheppards';font-weight:100 900;font-display:swap;src:url(lib2/mrs-sheppards-400.woff2) format('woff2')}
+@font-face{font-family:'Seaweed Script';font-weight:100 900;font-display:swap;src:url(lib2/seaweed-script-400.woff2) format('woff2')}
+@font-face{font-family:'Vibur';font-weight:100 900;font-display:swap;src:url(lib2/vibur-400.woff2) format('woff2')}
+@font-face{font-family:'Merienda';font-weight:100 900;font-display:swap;src:url(lib2/merienda-700.woff2) format('woff2')}
+@font-face{font-family:'Berkshire Swash';font-weight:100 900;font-display:swap;src:url(lib2/berkshire-swash-400.woff2) format('woff2')}
+@font-face{font-family:'Rochester';font-weight:100 900;font-display:swap;src:url(lib2/rochester-400.woff2) format('woff2')}
+@font-face{font-family:'Redressed';font-weight:100 900;font-display:swap;src:url(lib2/redressed-400.woff2) format('woff2')}
+@font-face{font-family:'Aguafina Script';font-weight:100 900;font-display:swap;src:url(lib2/aguafina-script-400.woff2) format('woff2')}
+@font-face{font-family:'Arizonia';font-weight:100 900;font-display:swap;src:url(lib2/arizonia-400.woff2) format('woff2')}
+@font-face{font-family:'Bilbo';font-weight:100 900;font-display:swap;src:url(lib2/bilbo-400.woff2) format('woff2')}
+@font-face{font-family:'Bilbo Swash Caps';font-weight:100 900;font-display:swap;src:url(lib2/bilbo-swash-caps-400.woff2) format('woff2')}
+@font-face{font-family:'Clicker Script';font-weight:100 900;font-display:swap;src:url(lib2/clicker-script-400.woff2) format('woff2')}
+@font-face{font-family:'Euphoria Script';font-weight:100 900;font-display:swap;src:url(lib2/euphoria-script-400.woff2) format('woff2')}
+@font-face{font-family:'Fondamento';font-weight:100 900;font-display:swap;src:url(lib2/fondamento-400.woff2) format('woff2')}
+@font-face{font-family:'Miss Fajardose';font-weight:100 900;font-display:swap;src:url(lib2/miss-fajardose-400.woff2) format('woff2')}
+@font-face{font-family:'Montez';font-weight:100 900;font-display:swap;src:url(lib2/montez-400.woff2) format('woff2')}
+@font-face{font-family:'Qwigley';font-weight:100 900;font-display:swap;src:url(lib2/qwigley-400.woff2) format('woff2')}
+@font-face{font-family:'Stalemate';font-weight:100 900;font-display:swap;src:url(lib2/stalemate-400.woff2) format('woff2')}
+@font-face{font-family:'Baloo Chettan 2';font-weight:100 900;font-display:swap;src:url(lib2/baloo-chettan-2-800.woff2) format('woff2')}
+@font-face{font-family:'Baloo Bhai 2';font-weight:100 900;font-display:swap;src:url(lib2/baloo-bhai-2-800.woff2) format('woff2')}
+@font-face{font-family:'Sniglet';font-weight:100 900;font-display:swap;src:url(lib2/sniglet-800.woff2) format('woff2')}
+@font-face{font-family:'Bubblegum Sans';font-weight:100 900;font-display:swap;src:url(lib2/bubblegum-sans-400.woff2) format('woff2')}
+@font-face{font-family:'Bubbler One';font-weight:100 900;font-display:swap;src:url(lib2/bubbler-one-400.woff2) format('woff2')}
+@font-face{font-family:'Cherry Bomb One';font-weight:100 900;font-display:swap;src:url(lib2/cherry-bomb-one-400.woff2) format('woff2')}
+@font-face{font-family:'Cherry Swash';font-weight:100 900;font-display:swap;src:url(lib2/cherry-swash-700.woff2) format('woff2')}
+@font-face{font-family:'Cherry Cream Soda';font-weight:100 900;font-display:swap;src:url(lib2/cherry-cream-soda-400.woff2) format('woff2')}
+@font-face{font-family:'Lacquer';font-weight:100 900;font-display:swap;src:url(lib2/lacquer-400.woff2) format('woff2')}
+@font-face{font-family:'Irish Grover';font-weight:100 900;font-display:swap;src:url(lib2/irish-grover-400.woff2) format('woff2')}
+@font-face{font-family:'Freckle Face';font-weight:100 900;font-display:swap;src:url(lib2/freckle-face-400.woff2) format('woff2')}
+@font-face{font-family:'Finger Paint';font-weight:100 900;font-display:swap;src:url(lib2/finger-paint-400.woff2) format('woff2')}
+@font-face{font-family:'Mystery Quest';font-weight:100 900;font-display:swap;src:url(lib2/mystery-quest-400.woff2) format('woff2')}
+@font-face{font-family:'Oregano';font-weight:100 900;font-display:swap;src:url(lib2/oregano-400.woff2) format('woff2')}
+@font-face{font-family:'Piedra';font-weight:100 900;font-display:swap;src:url(lib2/piedra-400.woff2) format('woff2')}
+@font-face{font-family:'Ruslan Display';font-weight:100 900;font-display:swap;src:url(lib2/ruslan-display-400.woff2) format('woff2')}
+@font-face{font-family:'Londrina Outline';font-weight:100 900;font-display:swap;src:url(lib2/londrina-outline-400.woff2) format('woff2')}
+@font-face{font-family:'Londrina Shadow';font-weight:100 900;font-display:swap;src:url(lib2/londrina-shadow-400.woff2) format('woff2')}
+@font-face{font-family:'Londrina Sketch';font-weight:100 900;font-display:swap;src:url(lib2/londrina-sketch-400.woff2) format('woff2')}
+@font-face{font-family:'Cabin Sketch';font-weight:100 900;font-display:swap;src:url(lib2/cabin-sketch-700.woff2) format('woff2')}
+@font-face{font-family:'Fredericka the Great';font-weight:100 900;font-display:swap;src:url(lib2/fredericka-the-great-400.woff2) format('woff2')}
+@font-face{font-family:'Love Ya Like A Sister';font-weight:100 900;font-display:swap;src:url(lib2/love-ya-like-a-sister-400.woff2) format('woff2')}
+@font-face{font-family:'Mouse Memoirs';font-weight:100 900;font-display:swap;src:url(lib2/mouse-memoirs-400.woff2) format('woff2')}
+@font-face{font-family:'Pompiere';font-weight:100 900;font-display:swap;src:url(lib2/pompiere-400.woff2) format('woff2')}
+@font-face{font-family:'Salsa';font-weight:100 900;font-display:swap;src:url(lib2/salsa-400.woff2) format('woff2')}
+@font-face{font-family:'Short Stack';font-weight:100 900;font-display:swap;src:url(lib2/short-stack-400.woff2) format('woff2')}
+@font-face{font-family:'Skranji';font-weight:100 900;font-display:swap;src:url(lib2/skranji-700.woff2) format('woff2')}
+@font-face{font-family:'Trade Winds';font-weight:100 900;font-display:swap;src:url(lib2/trade-winds-400.woff2) format('woff2')}
+@font-face{font-family:'Atomic Age';font-weight:100 900;font-display:swap;src:url(lib2/atomic-age-400.woff2) format('woff2')}
+@font-face{font-family:'Barriecito';font-weight:100 900;font-display:swap;src:url(lib2/barriecito-400.woff2) format('woff2')}
+@font-face{font-family:'Barrio';font-weight:100 900;font-display:swap;src:url(lib2/barrio-400.woff2) format('woff2')}
+@font-face{font-family:'McLaren';font-weight:100 900;font-display:swap;src:url(lib2/mclaren-400.woff2) format('woff2')}
+@font-face{font-family:'Comic Neue';font-weight:100 900;font-display:swap;src:url(lib2/comic-neue-700.woff2) format('woff2')}
+@font-face{font-family:'Comic Relief';font-weight:100 900;font-display:swap;src:url(lib2/comic-relief-700.woff2) format('woff2')}
+@font-face{font-family:'Patrick Hand SC';font-weight:100 900;font-display:swap;src:url(lib2/patrick-hand-sc-400.woff2) format('woff2')}
+@font-face{font-family:'Life Savers';font-weight:100 900;font-display:swap;src:url(lib2/life-savers-800.woff2) format('woff2')}
+@font-face{font-family:'Ruluko';font-weight:100 900;font-display:swap;src:url(lib2/ruluko-400.woff2) format('woff2')}
+@font-face{font-family:'Averia Libre';font-weight:100 900;font-display:swap;src:url(lib2/averia-libre-700.woff2) format('woff2')}
+@font-face{font-family:'Averia Gruesa Libre';font-weight:100 900;font-display:swap;src:url(lib2/averia-gruesa-libre-400.woff2) format('woff2')}
+@font-face{font-family:'Rubik Puddles';font-weight:100 900;font-display:swap;src:url(lib2/rubik-puddles-400.woff2) format('woff2')}
+@font-face{font-family:'Rubik Marker Hatch';font-weight:100 900;font-display:swap;src:url(lib2/rubik-marker-hatch-400.woff2) format('woff2')}
+@font-face{font-family:'Rubik Pixels';font-weight:100 900;font-display:swap;src:url(lib2/rubik-pixels-400.woff2) format('woff2')}
+@font-face{font-family:'Rubik Beastly';font-weight:100 900;font-display:swap;src:url(lib2/rubik-beastly-400.woff2) format('woff2')}
+@font-face{font-family:'Rubik Gemstones';font-weight:100 900;font-display:swap;src:url(lib2/rubik-gemstones-400.woff2) format('woff2')}
+@font-face{font-family:'Rubik Iso';font-weight:100 900;font-display:swap;src:url(lib2/rubik-iso-400.woff2) format('woff2')}
+@font-face{font-family:'Rubik Microbe';font-weight:100 900;font-display:swap;src:url(lib2/rubik-microbe-400.woff2) format('woff2')}
+@font-face{font-family:'Rubik Moonrocks';font-weight:100 900;font-display:swap;src:url(lib2/rubik-moonrocks-400.woff2) format('woff2')}
+@font-face{font-family:'Rubik Vinyl';font-weight:100 900;font-display:swap;src:url(lib2/rubik-vinyl-400.woff2) format('woff2')}
+@font-face{font-family:'Rubik 80s Fade';font-weight:100 900;font-display:swap;src:url(lib2/rubik-80s-fade-400.woff2) format('woff2')}
+@font-face{font-family:'Rubik Burned';font-weight:100 900;font-display:swap;src:url(lib2/rubik-burned-400.woff2) format('woff2')}
+@font-face{font-family:'Rubik Distressed';font-weight:100 900;font-display:swap;src:url(lib2/rubik-distressed-400.woff2) format('woff2')}
+@font-face{font-family:'Rubik Storm';font-weight:100 900;font-display:swap;src:url(lib2/rubik-storm-400.woff2) format('woff2')}
+@font-face{font-family:'Chilanka';font-weight:100 900;font-display:swap;src:url(lib2/chilanka-400.woff2) format('woff2')}
+@font-face{font-family:'DynaPuff';font-weight:100 900;font-display:swap;src:url(lib2/dynapuff-700.woff2) format('woff2')}
+@font-face{font-family:'Bahianita';font-weight:100 900;font-display:swap;src:url(lib2/bahianita-400.woff2) format('woff2')}
+@font-face{font-family:'Bahiana';font-weight:100 900;font-display:swap;src:url(lib2/bahiana-400.woff2) format('woff2')}
+@font-face{font-family:'Balsamiq Sans';font-weight:100 900;font-display:swap;src:url(lib2/balsamiq-sans-700.woff2) format('woff2')}
+@font-face{font-family:'Gamja Flower';font-weight:100 900;font-display:swap;src:url(lib2/gamja-flower-400.woff2) format('woff2')}
+@font-face{font-family:'Sunflower';font-weight:100 900;font-display:swap;src:url(lib2/sunflower-700.woff2) format('woff2')}
+@font-face{font-family:'Cute Font';font-weight:100 900;font-display:swap;src:url(lib2/cute-font-400.woff2) format('woff2')}
+@font-face{font-family:'Poor Story';font-weight:100 900;font-display:swap;src:url(lib2/poor-story-400.woff2) format('woff2')}
+@font-face{font-family:'Dongle';font-weight:100 900;font-display:swap;src:url(lib2/dongle-700.woff2) format('woff2')}
+@font-face{font-family:'Akronim';font-weight:100 900;font-display:swap;src:url(lib2/akronim-400.woff2) format('woff2')}
+@font-face{font-family:'Astloch';font-weight:100 900;font-display:swap;src:url(lib2/astloch-700.woff2) format('woff2')}
+@font-face{font-family:'Aubrey';font-weight:100 900;font-display:swap;src:url(lib2/aubrey-400.woff2) format('woff2')}
+@font-face{font-family:'Autour One';font-weight:100 900;font-display:swap;src:url(lib2/autour-one-400.woff2) format('woff2')}
+@font-face{font-family:'Butcherman';font-weight:100 900;font-display:swap;src:url(lib2/butcherman-400.woff2) format('woff2')}
+@font-face{font-family:'Caesar Dressing';font-weight:100 900;font-display:swap;src:url(lib2/caesar-dressing-400.woff2) format('woff2')}
+@font-face{font-family:'Eater';font-weight:100 900;font-display:swap;src:url(lib2/eater-400.woff2) format('woff2')}
+@font-face{font-family:'Frijole';font-weight:100 900;font-display:swap;src:url(lib2/frijole-400.woff2) format('woff2')}
+@font-face{font-family:'Griffy';font-weight:100 900;font-display:swap;src:url(lib2/griffy-400.woff2) format('woff2')}
+@font-face{font-family:'Henny Penny';font-weight:100 900;font-display:swap;src:url(lib2/henny-penny-400.woff2) format('woff2')}
+@font-face{font-family:'Jim Nightshade';font-weight:100 900;font-display:swap;src:url(lib2/jim-nightshade-400.woff2) format('woff2')}
+@font-face{font-family:'Jolly Lodger';font-weight:100 900;font-display:swap;src:url(lib2/jolly-lodger-400.woff2) format('woff2')}
+@font-face{font-family:'Joti One';font-weight:100 900;font-display:swap;src:url(lib2/joti-one-400.woff2) format('woff2')}
+@font-face{font-family:'Kenia';font-weight:100 900;font-display:swap;src:url(lib2/kenia-400.woff2) format('woff2')}
+@font-face{font-family:'Lancelot';font-weight:100 900;font-display:swap;src:url(lib2/lancelot-400.woff2) format('woff2')}
+@font-face{font-family:'Macondo';font-weight:100 900;font-display:swap;src:url(lib2/macondo-400.woff2) format('woff2')}
+@font-face{font-family:'Macondo Swash Caps';font-weight:100 900;font-display:swap;src:url(lib2/macondo-swash-caps-400.woff2) format('woff2')}
+@font-face{font-family:'Metal Mania';font-weight:100 900;font-display:swap;src:url(lib2/metal-mania-400.woff2) format('woff2')}
+@font-face{font-family:'Metamorphous';font-weight:100 900;font-display:swap;src:url(lib2/metamorphous-400.woff2) format('woff2')}
+@font-face{font-family:'Miniver';font-weight:100 900;font-display:swap;src:url(lib2/miniver-400.woff2) format('woff2')}
+@font-face{font-family:'MedievalSharp';font-weight:100 900;font-display:swap;src:url(lib2/medievalsharp-400.woff2) format('woff2')}
+@font-face{font-family:'New Rocker';font-weight:100 900;font-display:swap;src:url(lib2/new-rocker-400.woff2) format('woff2')}
+@font-face{font-family:'Nova Square';font-weight:100 900;font-display:swap;src:url(lib2/nova-square-400.woff2) format('woff2')}
+@font-face{font-family:'Nova Flat';font-weight:100 900;font-display:swap;src:url(lib2/nova-flat-400.woff2) format('woff2')}
+@font-face{font-family:'Offside';font-weight:100 900;font-display:swap;src:url(lib2/offside-400.woff2) format('woff2')}
+@font-face{font-family:'Peralta';font-weight:100 900;font-display:swap;src:url(lib2/peralta-400.woff2) format('woff2')}
+@font-face{font-family:'Pirata One';font-weight:100 900;font-display:swap;src:url(lib2/pirata-one-400.woff2) format('woff2')}
+@font-face{font-family:'Purple Purse';font-weight:100 900;font-display:swap;src:url(lib2/purple-purse-400.woff2) format('woff2')}
+@font-face{font-family:'Risque';font-weight:100 900;font-display:swap;src:url(lib2/risque-400.woff2) format('woff2')}
+@font-face{font-family:'Romanesco';font-weight:100 900;font-display:swap;src:url(lib2/romanesco-400.woff2) format('woff2')}
+@font-face{font-family:'Sevillana';font-weight:100 900;font-display:swap;src:url(lib2/sevillana-400.woff2) format('woff2')}
+@font-face{font-family:'Smokum';font-weight:100 900;font-display:swap;src:url(lib2/smokum-400.woff2) format('woff2')}
+@font-face{font-family:'Smythe';font-weight:100 900;font-display:swap;src:url(lib2/smythe-400.woff2) format('woff2')}
+@font-face{font-family:'Snippet';font-weight:100 900;font-display:swap;src:url(lib2/snippet-400.woff2) format('woff2')}
+@font-face{font-family:'Supermercado One';font-weight:100 900;font-display:swap;src:url(lib2/supermercado-one-400.woff2) format('woff2')}
+@font-face{font-family:'Trochut';font-weight:100 900;font-display:swap;src:url(lib2/trochut-700.woff2) format('woff2')}
+@font-face{font-family:'UnifrakturCook';font-weight:100 900;font-display:swap;src:url(lib2/unifrakturcook-700.woff2) format('woff2')}
+@font-face{font-family:'UnifrakturMaguntia';font-weight:100 900;font-display:swap;src:url(lib2/unifrakturmaguntia-400.woff2) format('woff2')}
+@font-face{font-family:'Underdog';font-weight:100 900;font-display:swap;src:url(lib2/underdog-400.woff2) format('woff2')}
+@font-face{font-family:'Unkempt';font-weight:100 900;font-display:swap;src:url(lib2/unkempt-700.woff2) format('woff2')}
+@font-face{font-family:'Unlock';font-weight:100 900;font-display:swap;src:url(lib2/unlock-400.woff2) format('woff2')}
+@font-face{font-family:'Vampiro One';font-weight:100 900;font-display:swap;src:url(lib2/vampiro-one-400.woff2) format('woff2')}
+@font-face{font-family:'Grenze Gotisch';font-weight:100 900;font-display:swap;src:url(lib2/grenze-gotisch-900.woff2) format('woff2')}
+@font-face{font-family:'Texturina';font-weight:100 900;font-display:swap;src:url(lib2/texturina-900.woff2) format('woff2')}
+@font-face{font-family:'Germania One';font-weight:100 900;font-display:swap;src:url(lib2/germania-one-400.woff2) format('woff2')}
+@font-face{font-family:'Glass Antiqua';font-weight:100 900;font-display:swap;src:url(lib2/glass-antiqua-400.woff2) format('woff2')}
+@font-face{font-family:'Amarante';font-weight:100 900;font-display:swap;src:url(lib2/amarante-400.woff2) format('woff2')}
+@font-face{font-family:'Arbutus';font-weight:100 900;font-display:swap;src:url(lib2/arbutus-400.woff2) format('woff2')}
+@font-face{font-family:'Asset';font-weight:100 900;font-display:swap;src:url(lib2/asset-400.woff2) format('woff2')}
+@font-face{font-family:'Bigshot One';font-weight:100 900;font-display:swap;src:url(lib2/bigshot-one-400.woff2) format('woff2')}
+@font-face{font-family:'Buda';font-weight:100 900;font-display:swap;src:url(lib2/buda-300.woff2) format('woff2')}
+@font-face{font-family:'Cagliostro';font-weight:100 900;font-display:swap;src:url(lib2/cagliostro-400.woff2) format('woff2')}
+@font-face{font-family:'Dr Sugiyama';font-weight:100 900;font-display:swap;src:url(lib2/dr-sugiyama-400.woff2) format('woff2')}
+@font-face{font-family:'Dynalight';font-weight:100 900;font-display:swap;src:url(lib2/dynalight-400.woff2) format('woff2')}
+@font-face{font-family:'Croissant One';font-weight:100 900;font-display:swap;src:url(lib2/croissant-one-400.woff2) format('woff2')}
+@font-face{font-family:'Eagle Lake';font-weight:100 900;font-display:swap;src:url(lib2/eagle-lake-400.woff2) format('woff2')}
+@font-face{font-family:'Englebert';font-weight:100 900;font-display:swap;src:url(lib2/englebert-400.woff2) format('woff2')}
+@font-face{font-family:'Jacques Francois Shadow';font-weight:100 900;font-display:swap;src:url(lib2/jacques-francois-shadow-400.woff2) format('woff2')}
+@font-face{font-family:'Tulpen One';font-weight:100 900;font-display:swap;src:url(lib2/tulpen-one-400.woff2) format('woff2')}
+@font-face{font-family:'Text Me One';font-weight:100 900;font-display:swap;src:url(lib2/text-me-one-400.woff2) format('woff2')}
+@font-face{font-family:'Stint Ultra Expanded';font-weight:100 900;font-display:swap;src:url(lib2/stint-ultra-expanded-400.woff2) format('woff2')}
+@font-face{font-family:'Stint Ultra Condensed';font-weight:100 900;font-display:swap;src:url(lib2/stint-ultra-condensed-400.woff2) format('woff2')}
+@font-face{font-family:'Sirin Stencil';font-weight:100 900;font-display:swap;src:url(lib2/sirin-stencil-400.woff2) format('woff2')}
+@font-face{font-family:'Allerta Stencil';font-weight:100 900;font-display:swap;src:url(lib2/allerta-stencil-400.woff2) format('woff2')}
+@font-face{font-family:'Quantico';font-weight:100 900;font-display:swap;src:url(lib2/quantico-700.woff2) format('woff2')}
+@font-face{font-family:'Electrolize';font-weight:100 900;font-display:swap;src:url(lib2/electrolize-400.woff2) format('woff2')}
+@font-face{font-family:'Aldrich';font-weight:100 900;font-display:swap;src:url(lib2/aldrich-400.woff2) format('woff2')}
+@font-face{font-family:'Nova Mono';font-weight:100 900;font-display:swap;src:url(lib2/nova-mono-400.woff2) format('woff2')}
+@font-face{font-family:'Turret Road';font-weight:100 900;font-display:swap;src:url(lib2/turret-road-800.woff2) format('woff2')}
+@font-face{font-family:'Syne Mono';font-weight:100 900;font-display:swap;src:url(lib2/syne-mono-400.woff2) format('woff2')}
+@font-face{font-family:'Syne Tactile';font-weight:100 900;font-display:swap;src:url(lib2/syne-tactile-400.woff2) format('woff2')}
+@font-face{font-family:'Major Mono Display';font-weight:100 900;font-display:swap;src:url(lib2/major-mono-display-400.woff2) format('woff2')}
+@font-face{font-family:'Rationale';font-weight:100 900;font-display:swap;src:url(lib2/rationale-400.woff2) format('woff2')}
+@font-face{font-family:'Condiment';font-weight:100 900;font-display:swap;src:url(lib2/condiment-400.woff2) format('woff2')}
+@font-face{font-family:'Devonshire';font-weight:100 900;font-display:swap;src:url(lib2/devonshire-400.woff2) format('woff2')}
+@font-face{font-family:'Donegal One';font-weight:100 900;font-display:swap;src:url(lib2/donegal-one-400.woff2) format('woff2')}
+@font-face{font-family:'Kavoon';font-weight:100 900;font-display:swap;src:url(lib2/kavoon-400.woff2) format('woff2')}
+@font-face{font-family:'Chathura';font-weight:100 900;font-display:swap;src:url(lib2/chathura-800.woff2) format('woff2')}
+@font-face{font-family:'Katibeh';font-weight:100 900;font-display:swap;src:url(lib2/katibeh-400.woff2) format('woff2')}
+@font-face{font-family:'Lalezar';font-weight:100 900;font-display:swap;src:url(lib2/lalezar-400.woff2) format('woff2')}
+@font-face{font-family:'Mirza';font-weight:100 900;font-display:swap;src:url(lib2/mirza-700.woff2) format('woff2')}
+@font-face{font-family:'Jomhuria';font-weight:100 900;font-display:swap;src:url(lib2/jomhuria-400.woff2) format('woff2')}
+@font-face{font-family:'Aref Ruqaa';font-weight:100 900;font-display:swap;src:url(lib2/aref-ruqaa-700.woff2) format('woff2')}

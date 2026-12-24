@@ -1,10 +1,11 @@
 // MY ROSE BD Editing — start: home page (banner, tools, projects), tabs, menu, light/dark, install, back button.
-import { homeBanners } from './homebanners.js';
+import { homeVideo } from './homevideo.js'; // Dec 24 2026 23:49 (owner): his video in place of the picture banners (homebanners.js stays unused)
 import { S, newProject, setProject, listProjects, openProject, deleteProject, saveNow, uid, change, select, probeMedia, emit } from './store.js';
 import { initEditor, showProject } from './editor.js';
 import { runTool, addMediaFiles, pickFiles, toast } from './tools.js';
 import * as player from './player.js';
 import { TOOL_ICONS } from './icons.js';
+import { openPrompter, prompterOpen, closePrompter } from './prompter.js';
 
 const $ = id => document.getElementById(id);
 
@@ -53,20 +54,7 @@ document.querySelectorAll('.themeBtn').forEach(b => b.onclick = () => { dark = !
 $('darkSw').onclick = () => { dark = !dark; setTheme(dark); };
 
 // ---------- banner: our website and what we do ----------
-const SLIDES = [
-  { k: 'MY ROSE BD · myrosebd.com', h: 'নিজের অনলাইন দোকান ১৫ দিন ফ্রি', p: 'ওয়েবসাইট · অর্ডার · কুরিয়ার · ROSE AI টিম', u: 'দেখুন ›', href: 'https://myrosebd.com/start', bg: 'linear-gradient(135deg,#111 0%,#2b0710 60%,#e11d48 140%)' },
-  { k: 'ROSE AI', h: 'বাংলায় কথা বলা AI সহকারী', p: 'কথা বলুন, কাজ করিয়ে নিন · ফোন ও কম্পিউটারে', u: 'ROSE খুলুন ›', href: 'https://myrosebd.com/app', bg: 'linear-gradient(135deg,#111 0%,#3b0a1d 55%,#be123c 140%)' },
-  { k: 'MY ROSE BD SHOPS', h: '১৬টা ডেমো দোকান দেখে নিন', p: 'খাবার, কেক, কাপড়, ট্যুর · আপনার দোকান কেমন হবে', u: 'ডেমো দেখুন ›', href: 'https://myrosebd.com/demos', bg: 'linear-gradient(135deg,#0b0b0b 0%,#1f1f1f 50%,#e11d48 160%)' },
-  { k: 'ORDER · COURIER', h: 'অর্ডার আর কুরিয়ার এক জায়গায়', p: 'Steadfast · Pathao · RedX · হিসাব সহজ', u: 'জানুন ›', href: 'https://myrosebd.com/order-management', bg: 'linear-gradient(135deg,#111 0%,#2b0710 70%,#f43f5e 150%)' },
-];
-let slide = 0;
-function drawBanner() {
-  $('banner').innerHTML = SLIDES.map((s, i) => s.html ? s.html(i === slide) : `<a class="sl${i === slide ? ' on' : ''}" href="${s.href}" style="background:${s.bg}"><div class="k">${s.k}</div><h3>${s.h}</h3><p>${s.p}</p><span class="u">${s.u}</span><img src="/edit/img/rose-white.png" alt=""></a>`).join('') + '<div class="dots" id="dots"></div>';
-  $('dots').innerHTML = SLIDES.map((s, i) => `<i class="${i === slide ? 'a' : ''}"></i>`).join('');
-}
-drawBanner();
-homeBanners(l => { SLIDES.splice(0, SLIDES.length, ...l); slide = 0; drawBanner(); }); // homebanners.js
-setInterval(() => { slide = (slide + 1) % SLIDES.length; document.querySelectorAll('#banner .sl').forEach((e, i) => e.classList.toggle('on', i === slide)); document.querySelectorAll('#dots i').forEach((e, i) => e.className = i === slide ? 'a' : ''); }, 4000);
+homeVideo($('banner'));
 
 // ---------- home tools ----------
 const HOME_TOOLS = [
@@ -90,7 +78,8 @@ async function runHomeTool(k, state) {
   if (state === 'soon') return toast('শীঘ্রই আসছে');
   if (k === 'all') return openAllTools();
   closeAllTools(true);
-  if (k === 'desktop') return toast('কম্পিউটারে myrosebd.com/edit খুলুন — বড় এডিটর আসবে, একই প্রজেক্ট সিস্টেম', 3500);
+  if (k === 'prompter') { history.pushState({ s: 'home', tab, prompter: true }, '', '/edit/#teleprompter'); return openPrompter(f => { history.back(); setTimeout(() => startNew({ name: 'Teleprompter' }, [f]), 120); }, toast); } // Dec 24 2026
+  if (k === 'desktop') return toast(matchMedia('(min-width:900px)').matches ? 'আপনি এখন বড় এডিটরেই আছেন। New video চাপুন।' : 'কম্পিউটারে myrosebd.com/edit খুলুন, বড় এডিটর আসবে', 3500);
   if (k === 'templates' || k === 'library') return showTab(k);
   if (k === 'cover') return startPhoto({ ratio: '16:9', name: 'Cover' });
   if (k === 'photo') return startPhoto();
@@ -118,7 +107,7 @@ const ALL = [
   ['AI tools', [['enhance', 'Auto enhance', 'ok', 'enhance'], ['noise', 'Reduce noise', 'ok', 'tabAi'], ['isolate', 'Isolate voice', 'ok', 'record'], ['enhvoice', 'Enhance voice', 'ok', 'record'], ['effects', 'AI effects', 'ok', 'aigen'], ['autocut', 'AutoCut', 'ok', 'autocut'], ['audiofx', 'Voice changer', 'ok', 'record'], ['reframe', 'Auto reframe', 'ok', 'all'], ['aivideo', 'AI video', 'soon', 'shoot'], ['aiimage', 'AI image', 'soon', 'photo']]],
   ['Video editing', [['new', 'New video', 'ok', 'tabEdit'], ['text', 'Text', 'ok', 'cover'], ['stickers', 'Stickers', 'ok', 'retouch'], ['music', 'Music', 'ok', 'music'], ['filters', 'Filters', 'ok', 'filters'], ['adjust', 'Color', 'ok', 'color'], ['speed', 'Speed', 'ok', 'autocut'], ['anim', 'Animations', 'ok', 'tabTpl'], ['extract', 'Extract audio', 'ok', 'record'], ['reverse', 'Reverse', 'ok', 'shoot'], ['captions', 'Auto captions', 'ok', 'captions'], ['tts', 'Text to voice', 'ok', 'record'], ['retouch', 'Retouch', 'ok', 'retouch'], ['draw', 'Draw', 'ok', 'cover'], ['motionblur', 'Motion blur', 'ok', 'filters']]],
   ['Photo editing', [['photo', 'Edit photo', 'ok', 'photo'], ['cover', 'Cover maker', 'ok', 'cover'], ['crop', 'Crop', 'ok', 'desktop'], ['mask', 'Mask', 'ok', 'all'], ['removebg', 'Remove background', 'ok', 'removebg'], ['t2i', 'Text to image', 'soon', 'aigen']]],
-  ['Shoot and record', [['shoot', 'Camera', 'ok', 'shoot'], ['record', 'Record voice', 'ok', 'record'], ['prompter', 'Teleprompter', 'next', 'captions']]],
+  ['Shoot and record', [['shoot', 'Camera', 'ok', 'shoot'], ['record', 'Record voice', 'ok', 'record'], ['prompter', 'Teleprompter', 'ok', 'captions']]],
   ['Quick actions', [['templates', 'Templates', 'ok', 'tabTpl'], ['library', 'My projects', 'ok', 'tabLib'], ['desktop', 'Desktop editor', 'ok', 'desktop']]],
 ];
 const AT_IC = { noise: 'noise', isolate: 'isolate', enhvoice: 'enhvoice', effects: 'effects', aivideo: 'aivideo', new: 'media', text: 'text', stickers: 'stickers', speed: 'speed', anim: 'anim', extract: 'extract', reverse: 'reverse', crop: 'crop', mask: 'mask', shoot: 'camtrack', prompter: 'captions', t2i: 'genmedia', aiimage: 'genmedia' };
@@ -169,13 +158,13 @@ $('tpls').querySelectorAll('button').forEach(b => b.onclick = () => {
 // ---------- AI list ----------
 const AI = [
   ['✂', 'Split · Trim · Delete', 'ভিডিও কাটা, ছোট করা, জোড়া', 'ok'], ['⇆', 'Speed · Reverse · Freeze', 'দ্রুত/ধীর, উল্টো, থামানো ছবি', 'ok'],
-  ['T', 'Text · Stickers', 'বাংলা লেখা, ৮ রকম স্টাইল, ইমোজি', 'ok'], ['♫', 'Music · Sound effects · Record', 'ফোনের গান, ১০টা ফ্রি সাউন্ড, নিজের কণ্ঠ', 'ok'],
-  ['❖', 'Filters · Adjust · Effects', '১৩ ফিল্টার, রং ঠিক করা, ১২ ইফেক্ট', 'ok'], ['⋈', 'Transitions · Animations', '১০ ট্রানজিশন, ১০ অ্যানিমেশন', 'ok'],
+  ['T', 'Text · Stickers', '৭০০+ ফন্ট, ২১টা বাংলা, টেমপ্লেট, স্টিকার', 'ok'], ['♫', 'Music · Sound effects · Record', 'ফোনের গান, ১০টা ফ্রি সাউন্ড, নিজের কণ্ঠ', 'ok'],
+  ['❖', 'Filters · Adjust · Effects', 'হাজারো ফিল্টার ও ইফেক্ট, রং ঠিক করা, Color match', 'ok'], ['⋈', 'Transitions · Animations', 'হাজারো ট্রানজিশন ও অ্যানিমেশন', 'ok'],
   ['⌗', 'Crop · Mask · Transform · Opacity', 'কাটা, আকার, ঘোরানো', 'ok'], ['◫', 'Overlay · Background · Ratio', 'ভিডিওর উপর ছবি/ভিডিও, ঝাপসা পেছন', 'ok'],
   ['♪', 'Extract audio · Fade · Volume', 'আওয়াজ আলাদা, আস্তে শুরু/শেষ', 'ok'], ['⬇', 'Export 480p–4K · Photo JPG/PNG', 'শেষে MY ROSE BD ব্যানার', 'ok'],
   ['✦', 'Auto enhance', 'এক চাপে ছবি ও ভিডিও উজ্জ্বল', 'ok'], ['⚑', 'Auto beats', 'গানের তাল খুঁজে দাগ বসায়', 'ok'],
   ['☰', 'Bangla captions', 'কথা শুনে বাংলা লেখা বসাবে', 'ok'], ['∿', 'Clean sound', 'আওয়াজের শব্দ দূর করবে', 'ok'], ['◎', 'Remove background', 'পেছনের দৃশ্য সরাবে', 'ok'],
-  ['☺', 'Retouch', 'মুখ মসৃণ', 'ok'], ['文', 'Translate', 'বাংলা ↔ ইংরেজি', 'next'], ['♪', 'Text to voice', 'লেখা থেকে আওয়াজ', 'ok'], ['✂', 'Auto cut', 'চুপ থাকা অংশ কেটে দেবে', 'ok'],
+  ['☺', 'Retouch', 'মুখ মসৃণ', 'ok'], ['文', 'Translate', 'ক্যাপশন অন্য ভাষায় (নিজের Gemini key)', 'ok'], ['▭', 'Teleprompter', 'লেখা দেখে দেখে ভিডিও করা', 'ok'], ['♪', 'Text to voice', 'লেখা থেকে আওয়াজ', 'ok'], ['✂', 'Auto cut', 'চুপ থাকা অংশ কেটে দেবে', 'ok'],
   ['▶', 'AI video', '', 'soon'], ['⤢', 'AI expand', '', 'soon'], ['◡', 'Lip sync', '', 'soon'], ['◉', 'Eye contact', '', 'soon'], ['☀', 'Relight', '', 'soon'], ['HD', 'AI quality', '', 'soon'], ['⌫', 'AI remove', '', 'soon'],
 ];
 $('aiList').innerHTML = AI.map(a => `<div class="row"><div class="ic">${a[0]}</div><div class="tx"><b>${a[1]}</b><small class="bn">${a[2]}</small></div><span class="chipst ${a[3] === 'ok' ? 'ok' : 'nx'}">${a[3] === 'ok' ? 'READY' : a[3] === 'next' ? 'NEXT' : 'SOON'}</span></div>`).join('');
@@ -243,6 +232,7 @@ function leaveEditor() {
 }
 window.addEventListener('popstate', e => {
   const st = e.state || {};
+  if (prompterOpen()) { closePrompter(); return; }
   { const xs = document.getElementById('xsheet'); if (xs && xs.classList.contains('on')) return; }
   { const xe = document.getElementById('xscreen'); if (xe && xe.classList.contains('on')) { history.pushState({ s: 'editor' }, '', '/edit/#editor'); xe.querySelector('.xe-back').click(); return; } }
   if ($('alltools').classList.contains('on')) { $('alltools').classList.remove('on'); return; }

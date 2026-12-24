@@ -177,7 +177,7 @@ function clipTools(it, overlay) {
     ok('opacity', '◌', 'Opacity'), ['motionblur', '≋', 'Motion blur', 'ok', (it.mblur || 0) > 0.01], sn('lipsync', '◡', 'Lip sync'), ok('transform', '⤡', 'Transform'), ['reframe', '⬚', 'Auto reframe', 'ok', !!(it.vis && it.vis.reframe)]);
   if (!img) t.push(['stabilize', '⌸', 'Stabilize', 'ok', !!it.stab]);
   t.push(sn('camtrack', '⌖', 'Camera tracking'));
-  if (!img) t.push(ok('tts', '♪', 'Audio generator'), ok('extract', '♫', 'Extract audio'), ...voiceBtns(it, ['isolate', 'noise']), ['audiofx', '⟳', 'Audio effects', 'ok', !!it.denoise && String(it.voiceMode || '').startsWith('fx:')], ...voiceBtns(it, ['enhvoice']), nx('translate', '文', 'Video translator'));
+  if (!img) t.push(ok('tts', '♪', 'Audio generator'), ok('extract', '♫', 'Extract audio'), ...voiceBtns(it, ['isolate', 'noise']), ['audiofx', '⟳', 'Audio effects', 'ok', !!it.denoise && String(it.voiceMode || '').startsWith('fx:')], ...voiceBtns(it, ['enhvoice']), ok('translate', '文', 'Translate'));
   if (!img && !overlay) t.push(ok('freeze', '❚❚', 'Freeze'));
   if (!img) t.push(ok('reverse', '⟲', 'Reverse'));
   t.push(ok('mask', '▣', 'Mask'));
@@ -250,6 +250,7 @@ const ACTIONS = {
     toast(`${Math.round(r.removed).toLocaleString('bn-BD')} সেকেন্ড চুপচাপ অংশ কেটে ফেলা হয়েছে — Undo দিয়ে ফেরানো যায়`, 4000);
   },
   draw() { openDraw(); },
+  translate() { return import('./translate.js').then(m => m.translatePanel()); }, // Dec 24 2026
   async stabilize(it) {
     if (!it || it.type === 'image') return;
     if (it.stab) { change(() => { delete it.stab; }); player.refresh(); return toast('Stabilize বন্ধ'); }

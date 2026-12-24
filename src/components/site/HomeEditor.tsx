@@ -7,7 +7,7 @@ import React, { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 
 type B = { on?: boolean; phone?: string; pc?: string };
-const FIRST = '/edit/img/home/1.jpg';
+const FIRST = '/edit/video/home-1.jpg';
 const M = '/edit/img/models/';
 /** only our own pictures: this site, *.myrosebd.com or our storage */
 function safe(u?: string): string {

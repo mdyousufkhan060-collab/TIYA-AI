@@ -37,3 +37,8 @@ Copy into E:\ROSE Studio\ROSE-Work-List.html when the laptop is on.
 25. Laptop files updated Dec 17 23:05 (Work List, Button Map, Tech Map) — items 15–17 done.
 26. DONE Dec 17 23:15: website APK ROSE 62 live (myrosebd.com/android → rose-62.apk, site_settings 62).
 27. FIXED Dec 17 23:25 (PC, IRIS) — see 2026-12-17-iris-floating-pc.md; owner to test. Was: Owner (Dec 17 23:09): when he calls ROSE in the FLOATING ball and talks, she must stay floating and talk there — not jump into the chat page; and something "behind her" goes away when called. Waiting: phone or PC? then mockup → OK → build (pcBubble.ts / public/pc-bubble.html LOCKED; phone BallView in ROSE repo).
+
+## Waiting (owner asked Dec 24 2026 23:40 to keep this list; he will report, do not ask)
+28. ROSE 65 APK: owner tests the screenshot by voice on his phone (ROSE pages, other apps, WhatsApp / Messenger). All users only when he says "ROSE 65 সবাইকে দাও": public/apk/rose-65.apk, vercel.json /android, site_settings beta_version / apk_url / beta_apk_url / beta_notes.
+29. Play Store: AAB 65 (playRelease) not built yet; carries 63 + 64 + 65.
+30. Windows 1.8.8: source is on main, not built. Needs push to release-windows (owner's word), then Partner Center. Carries 1.8.7.
