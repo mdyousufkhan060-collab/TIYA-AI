@@ -131,7 +131,7 @@ export const ShopDashboard: React.FC<{ userId: string }> = ({ userId }) => {
 
   return (
     <div className="w-full space-y-3 pb-6 lg:space-y-4" data-testid="shop-dashboard">
-      {full && <AdminDashboard store={full} seeOrders onOpen={(t) => setOpenTab(t)} onAdd={() => setOpenTab('products')} top={null} />}
+      {full && <AdminDashboard store={full} seeOrders canConfirm canPlan onOpen={(t) => setOpenTab(t)} onAdd={() => setOpenTab('products')} top={null} />}
 
       {/* ROSE strip */}
       <div className="flex flex-wrap items-center gap-3 bg-gradient-to-r from-pink-900 to-[#1b3a6b] px-4 py-3 text-white">

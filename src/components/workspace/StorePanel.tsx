@@ -9,6 +9,7 @@ import { GoogleReportBox } from './GoogleReportBox'; // 🔒 Dec 9 2026: SEO ›
 import { GoogleBusinessBox } from './GoogleBusinessBox'; // 🔒 Dec 10 2026: SEO › Google Business Profile step
 import { WaAutoConfirm } from './WaAutoConfirm';
 import { openOutside } from '../../lib/openOutside';
+import { ShopDash } from './dash/ShopDash'; // 🔒 Dec 24 2026: the new DASHBOARD
 import { isPlayApp, PLAY_NO_BUY } from '../../lib/playApp';
 import { MetaAdsBox } from './MetaAdsBox';
 import { RoseContactBox } from './RoseContactBox';
@@ -560,7 +561,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
         {back}
         {/* LOCKED (Nov 30): ℹ️ এই বারে কী করবেন — same in every shop admin */}
         {tab !== 'viewas' && <BarInfo id={`store.${tab}`} help={helpForStore(tab)} />}
-        {tab === 'dashboard' && <AdminDashboard store={store} seeOrders={can('orders') || can('money')} onOpen={(t) => setTab(t as typeof tab)} onAdd={() => { setAddSignal((n) => n + 1); setTab('products'); }} top={null} />}
+        {tab === 'dashboard' && <AdminDashboard store={store} seeOrders={can('orders') || can('money')} canConfirm={can('ordersWrite')} canPlan={['owner', 'full', 'manager'].includes(myRole)} onOpen={(t) => setTab(t as typeof tab)} onAdd={() => { setAddSignal((n) => n + 1); setTab('products'); }} top={null} />}
         {tab === 'customers' && <CustomersTab store={store} />}
         {tab === 'viewas' && realRole !== 'owner' && <p className="px-1 text-[12px] text-amber-300">Only the shop owner can see this.</p>}
         {tab === 'viewas' && realRole === 'owner' && !staffSel && (
@@ -721,7 +722,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
       ) : (
         myRole !== 'owner' && <p className="px-1 text-[11px] font-bold text-amber-300">You are STAFF here · role: {myRole.toUpperCase()}</p>
       )}
-      <AdminDashboard store={store} seeOrders={can('orders') || can('money')} onOpen={(t) => setTab(t as typeof tab)} onAdd={() => { setAddSignal((n) => n + 1); setTab('products'); }} top={null} />
+      <AdminDashboard store={store} seeOrders={can('orders') || can('money')} canConfirm={can('ordersWrite')} canPlan={['owner', 'full', 'manager'].includes(myRole)} onOpen={(t) => setTab(t as typeof tab)} onAdd={() => { setAddSignal((n) => n + 1); setTab('products'); }} top={null} />
     </div>
   );
 };
@@ -1694,7 +1695,9 @@ const OrderDonut: React.FC<{ orders: DashOrder[]; onOpen: () => void }> = ({ ord
     </button>
   );
 };
-export const AdminDashboard: React.FC<{ store: Store; seeOrders: boolean; onOpen: (t: string) => void; onAdd: () => void; top: React.ReactNode }> = ({ store, seeOrders, onOpen, onAdd, top }) => {
+/** 🔒 Dec 24 2026 (owner OK, Shop-dashboard-demo 2): the dashboard is now dash/ShopDash.tsx (7 small dashboards on tabs). The old one stays below, unused. */
+export const AdminDashboard: React.FC<React.ComponentProps<typeof ShopDash>> = (props) => <ShopDash {...props} />;
+export const AdminDashboardOld: React.FC<{ store: Store; seeOrders: boolean; onOpen: (t: string) => void; onAdd: () => void; top: React.ReactNode }> = ({ store, seeOrders, onOpen, onAdd, top }) => {
   const [range, setRange] = useState(30);
   const [orders, setOrders] = useState<DashOrder[] | null>(null);
   const [prods, setProds] = useState<Array<{ name: string; stock: number; active: boolean; created_at?: string }>>([]);

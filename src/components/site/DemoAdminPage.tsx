@@ -142,6 +142,8 @@ export default function DemoAdminPage() {
             const at = new Date(Date.now() - x.m * 60e3).toISOString();
             return { id: `draft-${i}`, store_id: store.id, phone: x.ph, name: x.n, email: x.em, gmail: x.gm, district: x.di, address: x.ad, items, total: items.reduce((a, it) => a + it.q * it.price, 0), contacted_at: i === 3 ? at : null, created_at: at, updated_at: at };
           }),
+          // 🔒 Dec 24 2026: sample plans for the Dashboard CALENDAR (kept in memory only)
+          store_plans: ([['নতুন পণ্যের পোস্ট', 'post', 0, 20.5], ['কুরিয়ার আসবে', 'courier', 0, 16], ['শুক্রবারের অফার পোস্ট', 'offer', 1, 19], ['নতুন স্টক আসবে', 'stock', -1, 11], ['কাস্টমারের রিভিউ পোস্ট', 'post', 2, 20]] as Array<[string, string, number, number]>).map(([title, kind, d, h], i) => ({ id: `plan-${i}`, store_id: store.id, title, kind, done: d < 0, at: new Date(new Date().setHours(Math.floor(h), (h % 1) * 60, 0, 0) + d * 864e5).toISOString(), created_at: new Date().toISOString() })),
           site_settings: [], store_staff: [], store_reviews: DEMO_REVIEWS.map(([name, stars, body, reply], i) => ({
             id: `rv-${i}`, store_id: store.id, product_id: prods[(i * 3) % prods.length]?.id || null, name, stars, body, reply, approved: i !== 1 && i !== 5,
             created_at: new Date(Date.now() - (i * 2 + 1) * 864e5).toISOString(), order_no: 1040 - i * 3, source: i % 3 === 0 ? 'account' : 'order',
