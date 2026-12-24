@@ -8,7 +8,7 @@ import { cleanMediaFor } from './denoise.js';
 import { TEXT_TEMPLATES } from './textplates.js';
 import { filterPanel } from './filterpanel.js';
 import { effectPanel } from './effectpanel.js';
-import { stickerPanel } from './stickerpanel.js'; // Dec 24 2026: 15,000+ free stickers with search // Dec 24 2026: CapCut's effects (ccfx.js)
+import { stickerPanel, proEdit } from './stickerpanel.js'; // Dec 24 2026: 15,000+ free stickers with search // Dec 24 2026: CapCut's effects (ccfx.js)
 import { transitionDemo, animDemo, effectDemo, libDemo, startLibDemos } from './demos.js';
 import { IN_CATS, OUT_CATS, COMBO_CATS, TEXT_CATS } from './animlib.js';
 import { VISION_ACTIONS } from './visiontools.js';
@@ -190,7 +190,7 @@ export function toolsFor(sel) {
   if (sel.kind === 'clip') return clipTools(it, false);
   if (sel.kind === 'overlay') return clipTools(it, true);
   if (sel.kind === 'text') {
-    if (it.kind === 'sticker') return [['tsize', '⤡', 'Size'], ['anim', '➚', 'Animation'], ['split', '✂', 'Split'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete']].map(x => [...x, 'ok']);
+    if (it.kind === 'sticker') return [...(it.pro ? [['pedit', '✎', 'Edit']] : []), ['tsize', '⤡', 'Size'], ['anim', '➚', 'Animation'], ['split', '✂', 'Split'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete']].map(x => [...x, 'ok']);
     return [['tedit', '✎', 'Edit'], ['tstyle', 'Aa', 'Styles'], ['tfont', 'F', 'Fonts'], ['tsize', '⤡', 'Size'], ['tanim', '➚', 'Animations'], ['split', '✂', 'Split'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete']].map(x => [...x, 'ok']);
   }
   if (sel.kind === 'audio') return [['split', '✂', 'Split'], ['volume', '🔊', 'Volume'], ['speed', '⇆', 'Speed'], ['beats', '⚑', 'Beats'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete']].map(x => [...x, 'ok']).concat(voiceBtns(it, ['noise', 'isolate', 'enhvoice']), [['audiofx', '⟳', 'Audio effects', 'ok', !!it.denoise && String(it.voiceMode || '').startsWith('fx:')]]);
@@ -511,6 +511,7 @@ const ACTIONS = {
   },
   // ----- text -----
   tedit(it) { textPanel(it, 'Edit'); },
+  pedit(it) { proEdit(it); }, // Dec 24 2026: PRO sticker text & colour
 
   tstyle(it) { textPanel(it, 'Style'); },
 

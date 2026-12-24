@@ -80,3 +80,12 @@
   js/stickerimg.js (draws picture/Lottie stickers). Wiring: render.js drawText 1 line; tools.js stickers() → stickerPanel
   (old emoji list kept as stickersOld); timeline label shows ★ name. css .stk-*.
 - Tested with local copies: panel, Bangla search "ফুল" → 13, Animated 879, 3D + animated drawn on canvas, canvas not tainted.
+
+## PRO motion stickers (Dec 24 2026)
+- What: Stickers panel now opens on "PRO Motion" (own tab beside "Emoji & icons"): 56 professional moving stickers in 6 sections
+  (Social buttons with real company logos + click cursor, Callouts & arrows, Sale & shop, Titles/lower thirds, Widgets, FX).
+  Drawn in code (public/edit/js/prosticker.js), so sharp at any size; text and colour change with ✎ Edit.
+- Files: prosticker.js (new), stickerpanel.js (PRO tab, proEdit), stickerimg.js (stkImg export), render.js (1 line), tools.js (pedit), css/edit.css.
+- Item fields: kind 'sticker', pro '<id>', text, pcol. Search finds PRO stickers too (English + Bangla words).
+- Test: open Stickers → PRO Motion → tap a tile → plays on video; ✎ Edit changes text/colour; export matches preview.
+- Undo: revert this commit.

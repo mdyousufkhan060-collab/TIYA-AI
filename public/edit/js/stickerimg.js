@@ -10,6 +10,8 @@ function img(url) {
   if (!e) { e = new Image(); e.crossOrigin = 'anonymous'; e.decoding = 'async'; e.onload = () => refresh(); e.src = url; IMG.set(url, e); }
   return e.complete && e.naturalWidth ? e : null;
 }
+/** a picture from the cache (null until it has loaded) — PRO stickers use it for company logos */
+export function stkImg(url) { return img(url); }
 let lottieP = null;
 function lottieLib() {
   if (window.lottie) return Promise.resolve(window.lottie);

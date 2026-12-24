@@ -7,6 +7,7 @@ import { S, change } from './store.js';
 import * as player from './player.js';
 import { openPanel, toast } from './tools.js';
 import { setStickerRefresh, warmSticker } from './stickerimg.js';
+import { PRO_LIST, PRO_SECTIONS, PRO_COLORS, paintPro, proInfo } from './prosticker.js'; // Dec 24 2026: PRO motion stickers
 
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
 const CDN = {
@@ -46,7 +47,7 @@ const SECTIONS = [
 ];
 const favs = () => { try { return JSON.parse(localStorage.getItem('mrbd-fav-stk') || '[]'); } catch (e) { return []; } };
 const setFavs = a => { try { localStorage.setItem('mrbd-fav-stk', JSON.stringify(a)); } catch (e) {} };
-let style = '3d', sec = 'Trending', mode = 'cat', q = '';
+let style = '3d', sec = 'Trending', mode = 'cat', q = '', kind = 'pro', psec = 'Social';
 const CACHE = {};
 function rowsFor(name) {
   if (CACHE[name]) return CACHE[name];
@@ -64,6 +65,50 @@ function search(text) {
   return DATA.rows.filter(r => words.every(w => w.split(' ').some(x => r.s.includes(x))));
 }
 
+function search1(text, hay) { let words = text.trim().toLowerCase().split(/\s+/).filter(Boolean); words = words.flatMap(w => BN[w] ? [BN[w] + ' ' + w] : [w]); return words.length && words.every(w => w.split(' ').some(x => hay.includes(x))); }
+// ---------- PRO motion stickers (owner, Dec 24 2026): moving tiles, tap = add ----------
+const LIVE = new Set(); let rafOn = false;
+function tick(now) {
+  rafOn = false;
+  for (const cv of LIVE) {
+    if (!cv.isConnected) { LIVE.delete(cv); continue; }
+    const c = cv.getContext('2d'), d = cv.width; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, d, d);
+    c.translate(d / 2, d / 2); paintPro(c, cv.dataset.id, ((now / 1000) % 6) + 0.6, { text: undefined, col: undefined }, d * 0.9);
+  }
+  if (LIVE.size) { rafOn = true; requestAnimationFrame(tick); }
+}
+const watch = new IntersectionObserver(es => { for (const e of es) { if (e.isIntersecting) LIVE.add(e.target); else LIVE.delete(e.target); } if (LIVE.size && !rafOn) { rafOn = true; requestAnimationFrame(tick); } });
+function proTile(r, onAdd) {
+  const bt = el('button', 'stk-t stk-pro', `<canvas width="176" height="176"></canvas><b>${r.n}</b>`);
+  const cv = bt.querySelector('canvas'); cv.dataset.id = r.id; watch.observe(cv);
+  bt.title = r.n; bt.onclick = () => onAdd(r); return bt;
+}
+function addPro(r, o) {
+  const x = { id: Math.random().toString(36).slice(2, 10), kind: 'sticker', pro: r.id, text: r.text, pcol: '', start: S.t, dur: 4, x: 0.5, y: 0.45, size: 300, color: '#fff', rot: 0, opacity: 1, name: r.n, anim: { in: 'none', out: 'fade', dur: 0.3, combo: 'none' } };
+  change(P => P.texts.push(x), 'project');
+  if (o.onAdd) o.onAdd(x);
+  player.refresh(); toast('✓ PRO স্টিকার যোগ হয়েছে · ' + r.n + (r.text ? ' · ✎ Edit চেপে লেখা বদলান' : ''));
+}
+/** ✎ Edit for a PRO sticker: its text and colour */
+export function proEdit(it) {
+  const r = proInfo(it.pro); if (!r) return;
+  openPanel('pedit', 'Edit sticker', b => {
+    const wrap = el('div', 'fp stk');
+    if (r.text) {
+      wrap.appendChild(el('div', 'lab', '<b>Text</b>'));
+      const ta = el('textarea', 'stk-ta'); ta.value = it.text ?? r.text; ta.rows = String(r.text).includes('\n') ? 2 : 1;
+      ta.oninput = () => { it.text = ta.value; player.refresh(); };
+      ta.onchange = () => change(() => {}, 'project');
+      wrap.appendChild(ta);
+    }
+    wrap.appendChild(el('div', 'lab', '<b>Colour</b>'));
+    const sw = el('div', 'stk-sw');
+    const paint = () => { sw.innerHTML = ''; for (const c of ['', ...PRO_COLORS]) { const d = el('button', (it.pcol || '') === c ? 'a' : ''); d.style.background = c || r.col; if (!c) d.textContent = '↺'; d.title = c ? c : 'Original'; d.onclick = () => { change(() => { it.pcol = c; }, 'project'); player.refresh(); paint(); }; sw.appendChild(d); } };
+    paint(); wrap.appendChild(sw);
+    b.appendChild(wrap);
+  });
+}
+
 export function stickerPanel(o = {}) {
   setStickerRefresh(() => player.refresh());
   openPanel('stickers', 'Stickers', b => {
@@ -73,17 +118,27 @@ export function stickerPanel(o = {}) {
     const inp = el('input', ''); inp.placeholder = 'Search stickers · স্টিকার খুঁজুন (heart, ফুল, টাকা…)'; inp.value = q;
     const clr = el('button', 'stk-x', '✕');
     box.appendChild(inp); box.appendChild(clr); wrap.appendChild(box);
+    const kinds = el('div', 'stk-kinds');
     const styles = el('div', 'stk-styles'), row = el('div', 'fp-row'), grid = el('div', 'stk-grid'), credit = el('div', 'stk-credit');
-    wrap.appendChild(styles); wrap.appendChild(row); wrap.appendChild(grid); wrap.appendChild(credit);
+    wrap.appendChild(kinds); wrap.appendChild(styles); wrap.appendChild(row); wrap.appendChild(grid); wrap.appendChild(credit);
     credit.innerHTML = 'Stickers: Microsoft Fluent Emoji (MIT) · Twemoji by Twitter/X (CC BY 4.0) · OpenMoji (CC BY-SA 4.0) · Google Noto Animated Emoji (CC BY 4.0)';
     grid.innerHTML = '<div class="fp-empty">স্টিকার আসছে…</div>';
     let more = null, timer = 0;
+    const drawKinds = () => {
+      kinds.innerHTML = '';
+      for (const [k, n] of [['pro', 'PRO Motion'], ['emoji', 'Emoji & icons']]) { const t = el('button', k === kind ? 'a' : '', n); t.onclick = () => { kind = k; q = ''; inp.value = ''; mode = 'cat'; drawKinds(); drawStyles(); drawRow(); drawGrid(); }; kinds.appendChild(t); }
+    };
     const drawStyles = () => {
-      styles.innerHTML = '';
+      styles.innerHTML = ''; styles.style.display = kind === 'pro' ? 'none' : '';
       for (const [k, n] of STYLES) { const t = el('button', k === style ? 'a' : '', n); t.onclick = () => { style = k; drawStyles(); drawGrid(); }; styles.appendChild(t); }
     };
     const drawRow = () => {
       row.innerHTML = '';
+      if (kind === 'pro') {
+        const cats = el('div', 'fp-cats');
+        for (const n of PRO_SECTIONS) { const t = el('button', !q && n === psec ? 'a' : '', n); t.onclick = () => { psec = n; q = ''; inp.value = ''; drawRow(); drawGrid(); }; cats.appendChild(t); }
+        row.appendChild(cats); return;
+      }
       const f = el('button', 'fp-ib' + (mode === 'fav' ? ' a' : ''), `<svg viewBox="0 0 24 24" width="20" height="20" fill="${mode === 'fav' ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>`);
       f.onclick = () => { mode = mode === 'fav' ? 'cat' : 'fav'; q = ''; inp.value = ''; drawRow(); drawGrid(); };
       row.appendChild(f);
@@ -103,8 +158,18 @@ export function stickerPanel(o = {}) {
       player.refresh(); toast('✓ স্টিকার যোগ হয়েছে · ' + r.n);
     };
     const drawGrid = () => {
+      if (kind === 'pro' || q) {
+        const pro = q ? PRO_LIST.filter(r => search1(q, r.s)) : PRO_LIST.filter(r => r.sec === psec);
+        if (kind === 'pro' || pro.length) {
+          grid.innerHTML = ''; if (more) { more.disconnect(); more = null; }
+          grid.appendChild(el('div', 'stk-count', `PRO Motion · ${pro.length.toLocaleString('bn-BD')}টা${q ? ` · "${q}"` : ''} · লেখা ও রং বদলানো যায়`));
+          for (const r of pro) grid.appendChild(proTile(r, x => addPro(x, o)));
+          if (kind === 'pro') { if (!pro.length) grid.appendChild(el('div', 'fp-empty', 'PRO-তে এই নামে নেই — Emoji & icons-এ খুঁজে দেখুন।')); return; }
+        }
+      }
       if (!DATA) return;
-      grid.innerHTML = ''; if (more) { more.disconnect(); more = null; }
+      if (!(q && PRO_LIST.some(r => search1(q, r.s)))) { grid.innerHTML = ''; }
+      if (more) { more.disconnect(); more = null; }
       let rows, set = style;
       if (q) rows = search(q);
       else if (mode === 'fav') { const fv = favs(); const byK = new Map(DATA.rows.map(r => [r.k, r])); rows = fv.map(k => byK.get(k.split('|')[0])).filter(Boolean); }
@@ -141,7 +206,7 @@ export function stickerPanel(o = {}) {
     };
     inp.oninput = () => { clearTimeout(timer); timer = setTimeout(() => { q = inp.value.trim(); drawGrid(); }, 180); };
     clr.onclick = () => { inp.value = ''; q = ''; drawGrid(); inp.focus(); };
-    drawStyles(); drawRow();
+    drawKinds(); drawStyles(); drawRow(); drawGrid();
     load().then(() => { const total = DATA.rows.reduce((n, r) => n + r.st.filter(Boolean).length, 0); credit.innerHTML = `${total.toLocaleString('bn-BD')}টা স্টিকার · ` + credit.innerHTML; drawGrid(); }).catch(() => { grid.innerHTML = '<div class="fp-empty">স্টিকার আনা গেল না — ইন্টারনেট দেখে আবার খুলুন।</div>'; });
   });
 }
