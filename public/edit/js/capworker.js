@@ -5,6 +5,8 @@
 import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
 
 env.allowLocalModels = false; env.useBrowserCache = true;
+// several cores when the page allows it (asr.html), otherwise one
+if (self.crossOriginIsolated) env.backends.onnx.wasm.numThreads = Math.max(2, Math.min(8, Math.ceil((navigator.hardwareConcurrency || 4) / 2)));
 // Bangla has its own model (plain Whisper writes Bangla badly): whisper-small trained on Bangla, Apache-2.0, 8-bit.
 // It gives no times, so autocaption.js sends short pieces cut at the pauses and shares the voiced time between the words.
 const MODELS = { fast: 'onnx-community/whisper-base', best: 'onnx-community/whisper-small', bangla: 'shamim1122/whisper-small-bangla-onnx' };

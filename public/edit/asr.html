@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>captions</title>
+<script type="module">
+// Hidden helper page for auto captions (autocaption.js). vercel.json sends it with Document-Isolation-Policy, which lets the
+// speech model use several processor cores. Only this page gets that header, so logins and media in the editor are untouched.
+// It talks only to a page of our own site that opened it.
+if (parent !== self) {
+  const w = new Worker('/edit/js/capworker.js?v=2', { type: 'module' });
+  w.onmessage = e => parent.postMessage({ cap: 1, d: e.data }, location.origin);
+  w.onerror = e => parent.postMessage({ cap: 1, d: { type: 'error', msg: e.message || 'worker' } }, location.origin);
+  addEventListener('message', e => { if (e.origin === location.origin && e.source === parent && e.data && e.data.capRun) w.postMessage(e.data.capRun); });
+  parent.postMessage({ cap: 1, d: { type: 'ready', fast: self.crossOriginIsolated } }, location.origin);
+}
+</script>

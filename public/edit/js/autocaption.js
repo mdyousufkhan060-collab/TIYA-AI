@@ -84,7 +84,7 @@ function modal(onCancel) {
 
 // ---------- run ----------
 let worker = null, abort = null;
-const killWorker = () => { if (worker) { worker.terminate(); worker = null; } if (abort) { abort(new Error('cancelled')); abort = null; } };
+const killWorker = () => { if (worker) { worker.stop(); worker = null; } if (abort) { abort(new Error('cancelled')); abort = null; } };
 // where somebody is speaking: [[from, to]…] in seconds (loudness against the quiet parts of the same sound)
 export function voicedParts(mono, sr) {
   const hop = Math.round(sr * 0.02), n = Math.floor(mono.length / hop), v = new Float32Array(n);
@@ -107,6 +107,16 @@ export function makePieces(voice, total, max) {
   for (const [a, b] of long) { const l = out[out.length - 1]; if (l && b - l[0] <= max && a - l[1] < 1.2) l[1] = b; else out.push([a, b]); }
   return out.map(([a, b], i) => [Math.max(i ? (out[i - 1][1] + a) / 2 : 0, a - 0.15), Math.min(i + 1 < out.length ? (b + out[i + 1][0]) / 2 : total, b + 0.2)]);
 }
+// the speech engine lives in the hidden page /edit/asr.html (it may use several cores there)
+function engine() {
+  return new Promise((res, rej) => {
+    const f = document.createElement('iframe'); f.src = '/edit/asr.html?v=2'; f.style.cssText = 'position:absolute;width:1px;height:1px;border:0;opacity:0;pointer-events:none'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+    const h = { onmessage: null, postMessage: d => f.contentWindow.postMessage({ capRun: d }, location.origin), stop() { removeEventListener('message', on2); f.remove(); } };
+    const on2 = e => { if (e.source !== f.contentWindow || e.origin !== location.origin || !e.data || !e.data.cap) return; const d = e.data.d; if (d.type === 'ready') { clearTimeout(tm); h.fast = d.fast; res(h); } else if (h.onmessage) h.onmessage({ data: d }); };
+    const tm = setTimeout(() => { h.stop(); rej(new Error('engine did not start')); }, 20000);
+    addEventListener('message', on2); document.body.appendChild(f);
+  });
+}
 async function freeTranscribe(P, m, isStopped) {
   const total = totalDur(P);
   const buf = await mixProject(P, total, 16000, p => m.set(p * 0.05, 'Reading the sound'));
@@ -116,7 +126,8 @@ async function freeTranscribe(P, m, isStopped) {
   const bn = cfg.lang === 'bengali', pieces = makePieces(voice, total, bn ? 9 : 16);
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} // keep the model on this device
   if (isStopped()) throw new Error('cancelled');
-  if (!worker) worker = new Worker('/edit/js/capworker.js', { type: 'module' });
+  if (!worker) worker = await engine();
+  if (isStopped()) { killWorker(); throw new Error('cancelled'); }
   return new Promise((res, rej) => {
     abort = rej;
     worker.onmessage = ev => {
@@ -124,9 +135,8 @@ async function freeTranscribe(P, m, isStopped) {
       if (d.type === 'progress') {
         if (d.stage === 'download') m.set(0.05 + d.p * 0.25, 'Downloading the model (first time only)' + (d.mb ? ` · ${d.mb} MB` : ''));
         else m.set(0.3 + d.p * 0.68, 'Listening to the voice');
-      } else if (d.type === 'done') { abort = null; res({ lines: d.lines, parts: voice.parts }); } else if (d.type === 'error') rej(new Error(d.msg));
+      } else if (d.type === 'done') { abort = null; res({ lines: d.lines, parts: voice.parts }); } else if (d.type === 'error') { killWorker(); rej(new Error(d.msg)); }
     };
-    worker.onerror = er => { worker = null; rej(new Error(er.message || 'worker')); };
     worker.postMessage({ type: 'run', audio: mono, pieces, lang: cfg.lang, model: bn ? 'bangla' : cfg.model });
   });
 }

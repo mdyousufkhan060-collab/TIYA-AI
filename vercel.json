@@ -272,6 +272,15 @@
   ],
   "headers": [
     {
+      "source": "/edit/asr.html",
+      "headers": [
+        {
+          "key": "Document-Isolation-Policy",
+          "value": "isolate-and-credentialless"
+        }
+      ]
+    },
+    {
       "source": "/(.*)",
       "headers": [
         {
