@@ -109,3 +109,32 @@ export function textFxPanel(o = {}) {
     drawHead(); drawRow(); drawGrid();
   });
 }
+
+// Dec 24 2026: the same Text effects grid inside the new text editor's "Effects" tab (textpanel.js) — search + sections
+export function textFxGrid(body, it) {
+  const q = el('input', 'tp-search'); q.placeholder = 'Search text effects'; body.appendChild(q);
+  const row = el('div', 'fp-cats'), grid = el('div', 'fp-grid tfx-grid'); body.append(row, grid);
+  const drawRow = () => { row.innerHTML = ''; WA_SECTIONS.forEach((n, i) => { const t = el('button', i === secFx && !q.value ? 'a' : '', n); t.onclick = () => { secFx = i; q.value = ''; drawRow(); drawGrid(); }; row.appendChild(t); }); };
+  const tile = (sec, i) => {
+    const st = waStyle(sec, i), nm = waName(sec, i), t = el('button', 'fp-t tfx-t', '<canvas width="160" height="160"></canvas>' + (nm ? `<i class="tfx-n">${nm}</i>` : ''));
+    if (nm) t.title = nm;
+    const cv = t.querySelector('canvas'); cv._paint = () => paint(cv, { text: 'ART', font: 'Poppins', wa: st, size: 120 }); lazy.observe(cv);
+    t.onclick = () => { change(() => { it.wa = { ...st }; }); player.refresh(); grid.querySelectorAll('.tfx-t').forEach(x => x.classList.remove('a')); t.classList.add('a'); };
+    grid.appendChild(t);
+  };
+  const drawGrid = () => {
+    grid.innerHTML = '';
+    const none = el('button', 'fp-t none tfx-t' + (!it.wa ? ' a' : ''), '<div class="fp-img"><span>⊘</span></div>');
+    none.title = 'None'; none.onclick = () => { change(() => { delete it.wa; }); player.refresh(); grid.querySelectorAll('.tfx-t').forEach(x => x.classList.remove('a')); none.classList.add('a'); };
+    grid.appendChild(none);
+    const s = q.value.trim().toLowerCase();
+    if (s) { // search the named PRO looks and section names
+      const pro = waCount('PRO'); for (let i = 0; i < pro; i++) if (waName('PRO', i).toLowerCase().includes(s)) tile('PRO', i);
+      WA_SECTIONS.forEach(sec => { if (sec !== 'PRO' && sec.toLowerCase().includes(s)) for (let i = 0; i < waCount(sec); i++) tile(sec, i); });
+      return;
+    }
+    const sec = WA_SECTIONS[secFx]; for (let i = 0; i < waCount(sec); i++) tile(sec, i);
+  };
+  q.oninput = () => { drawRow(); drawGrid(); };
+  drawRow(); drawGrid();
+}

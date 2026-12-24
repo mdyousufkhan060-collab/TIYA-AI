@@ -12,7 +12,9 @@ import { drawProSticker } from './prosticker.js';
 import { drawCCTrans } from './cctrans.js';
 import { drawWA } from './textfx.js';
 import { tapState, tapLoop, tapText, tapPartState } from './textanimpro.js'; // Dec 24 2026: PRO text animations
-import { drawTextOv } from './textoverlay.js'; // Dec 24 2026: CapCut-style text effects (word art) // Dec 24 2026: CapCut transitions // Dec 24 2026: PRO motion stickers // Dec 24 2026: 15,000+ picture stickers // Dec 24 2026: CapCut effects
+import { drawTextOv } from './textoverlay.js';
+import { caseText, alignX, underline, drawCurved } from './textstyle2.js'; // Dec 24 2026: CapCut-style text panel
+import { wantFont } from './fonts.js'; // Dec 24 2026: CapCut-style text effects (word art) // Dec 24 2026: CapCut transitions // Dec 24 2026: PRO motion stickers // Dec 24 2026: 15,000+ picture stickers // Dec 24 2026: CapCut effects
 export const getFilter = k => FILTERS[k] || genFilter(k) || ccFilter(k); // c: = CapCut-style names (ccfilters.js)
 const BLUR = {};
 
@@ -352,12 +354,13 @@ export function drawText(ctx, it, W, H, lt, boxes) {
   if (px < 1) return;
   const fam = it.kind === 'sticker' ? '"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif' : `"${it.font || 'Hind Siliguri'}","Hind Siliguri","Poppins",sans-serif`;
   ctx.save();
-  ctx.font = `${(it.wa && it.wa.w) || it.weight || 700} ${px.toFixed(1)}px ${fam}`;
+  ctx.font = `${it.italic ? 'italic ' : ''}${(it.wa && it.wa.w) || it.weight || 700} ${px.toFixed(1)}px ${fam}`;
+  if (it.kind !== 'sticker') wantFont(it.font, (it.wa && it.wa.w) || it.weight || 700);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  let text = it.text || '';
+  let text = caseText(it.text || '', it.tcase);
   if (a.chars < 1) text = Array.from(text).slice(0, Math.floor(Array.from(text).length * a.chars)).join('');
   const lines = wrapLines(ctx, text, W * 0.88);
-  const lh = px * 1.28;
+  const lh = px * 1.28 * (1 + (it.lineH || 0));
   const widths = lines.map(l => ctx.measureText(l).width);
   const bw = Math.max(1, ...widths), bh = lh * lines.length;
   const cx = (it.x ?? 0.5) * W + a.dx * W, cy = (it.y ?? 0.5) * H + a.dy * H;
@@ -386,7 +389,7 @@ export function drawText(ctx, it, W, H, lt, boxes) {
     lines.forEach((l, i) => {
       const y = -bh / 2 + lh * (i + 0.5);
       const parts = split(l);
-      let x = dx0 - ctx.measureText(l).width / 2, acc = '';
+      let x = dx0 - ctx.measureText(l).width / 2 + alignX(it, ctx.measureText(l).width, bw), acc = '';
       for (const part of parts) {
         const w0 = ctx.measureText(acc).width; acc += part; const w1 = ctx.measureText(acc).width;
         if (!part.trim()) continue;
@@ -408,11 +411,15 @@ export function drawText(ctx, it, W, H, lt, boxes) {
     });
     if (TA.cursor && cur && Math.floor(lt * 2.2) % 2 === 0) { ctx.save(); ctx.fillStyle = it.color || '#fff'; ctx.fillRect(cur[0] + px * 0.06, cur[1] - px * 0.5, Math.max(2, px * 0.07), px); ctx.restore(); }
   } else lines.forEach((l, i) => {
-    const y = -bh / 2 + lh * (i + 0.5);
-    if (it.wa) { drawWA(ctx, it.wa, l, dx0, y, px, lt); return; }
-    if (it.stroke && it.strokeW) { ctx.lineJoin = 'round'; ctx.lineWidth = px * it.strokeW; ctx.strokeStyle = it.stroke; ctx.strokeText(l, dx0, y); }
-    ctx.fillStyle = it.color || '#fff'; ctx.fillText(l, dx0, y);
-    if (it.glow) ctx.fillText(l, dx0, y);
+    const y = -bh / 2 + lh * (i + 0.5), xx = dx0 + alignX(it, widths[i], bw);
+    const one = (t, x0, y0) => {
+      if (it.wa) { drawWA(ctx, it.wa, t, x0, y0, px, lt); return; }
+      if (it.stroke && it.strokeW) { ctx.lineJoin = 'round'; ctx.lineWidth = px * it.strokeW; ctx.strokeStyle = it.stroke; ctx.strokeText(t, x0, y0); }
+      ctx.fillStyle = it.color || '#fff'; ctx.fillText(t, x0, y0);
+      if (it.glow) ctx.fillText(t, x0, y0);
+    };
+    if (it.curve && Math.abs(it.curve) > 0.02) drawCurved(ctx, l, xx, y, px, it.curve, one); else one(l, xx, y);
+    if (it.underline && !(it.curve && Math.abs(it.curve) > 0.02)) underline(ctx, it, xx, y, widths[i], px);
   });
   drawTextOv(ctx, 'front', OVG);
   ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;

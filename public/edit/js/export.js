@@ -1,6 +1,7 @@
 // MY ROSE BD Editing — makes the final MP4 on the user's own device (WebCodecs), with the MY ROSE BD ending banner.
 import { needsVision, processItem, visEl } from './vision.js';
 import { media, layout, clipDur, totalDur, canvasSize } from './store.js';
+import { ensureFonts } from './fonts.js'; // Dec 24 2026: load the fonts the texts use before the first frame
 import { drawFrame } from './render.js';
 import { mixProject } from './audiomix.js';
 import { Mp4Writer } from './mp4.js';
@@ -53,7 +54,7 @@ export async function exportVideo(P, opts) {
   if (total <= 0) throw new Error('empty');
   const endLen = opts.endBanner ? END_SECONDS : 0;
   const pick = pickEnd();
-  await document.fonts.ready;
+  await ensureFonts(P.texts); await document.fonts.ready;
 
   let W, H, vcfg = null;
   for (const s of [short, 1080, 720, 480]) {
@@ -139,7 +140,7 @@ export async function exportVideo(P, opts) {
 
 // photo projects: one picture at full quality
 export async function exportPhoto(P, type = 'image/jpeg') {
-  await document.fonts.ready;
+  await ensureFonts(P.texts); await document.fonts.ready;
   const c0 = P.clips[0]; const m = c0 && media.get(c0.media);
   const short = m && m.w ? Math.min(4096, Math.min(m.w, m.h)) : 1080;
   const [W, H] = canvasSize(P, Math.max(480, short));

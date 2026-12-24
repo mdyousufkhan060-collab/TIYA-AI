@@ -15,6 +15,7 @@ import { transitionDemo, animDemo, effectDemo, libDemo, startLibDemos } from './
 import { IN_CATS, OUT_CATS, COMBO_CATS, TEXT_CATS } from './animlib.js';
 import { TAP_IN_CATS, TAP_OUT_CATS, TAP_LOOP_CATS, TAP_PART_CATS } from './textanimpro.js'; // Dec 24 2026: PRO text animations
 import { tapDemo } from './tapdemo.js';
+import { textEditor } from './textpanel.js'; // Dec 24 2026: one CapCut-style text editor (Text · Bubble · Effects · Animation · Voice)
 import { VISION_ACTIONS } from './visiontools.js';
 import { ENDING_TOOLS, ENDING_ACTIONS } from './ending.js';
 import { AFX, fxMediaFor } from './audiofx.js';
@@ -319,7 +320,7 @@ const ACTIONS = {
   },
   text() { setGroup('text'); },
   texttpl() { return textFxPanel({ tab: 'tt', onAdd: x => { group = null; select('text', x.id); showAt(x); } }); }, // Dec 24 2026: CapCut-style (old templatePicker kept)
-  textfx() { return textFxPanel({ tab: 'fx', onAdd: x => { group = null; select('text', x.id); showAt(x); } }); },
+  textfx() { { const sl = selected(); if (sl && S.sel && S.sel.kind === 'text' && sl.kind !== 'sticker' && !sl.pro) return textEditor(sl, 'Effects'); } return textFxPanel({ tab: 'fx', onAdd: x => { group = null; select('text', x.id); showAt(x); } }); },
   addtext() {
     const x = { id: uid(), kind: 'text', text: 'আপনার লেখা', start: S.t, dur: 3, x: 0.5, y: 0.5, size: 90, color: '#ffffff', stroke: '#000000', strokeW: 0.12, bg: '', shadow: true, weight: 700, font: 'Hind Siliguri', rot: 0, opacity: 1, anim: { in: 'pop', out: 'fade', dur: 0.4, combo: 'none' } };
     group = null; change(P => P.texts.push(x), 'project'); select('text', x.id); showAt(x); ACTIONS.tedit(x);
@@ -560,6 +561,7 @@ const STICKERS = {
 
 function textPanel(it, tab) {
   if (it.kind === 'sticker') return ACTIONS.tsize(it);
+  return textEditor(it, tab); // Dec 24 2026 (owner): the old tabs below stay unused
   openPanel('text', 'Text', p => panelTabs(p, {
     Templates: b => tplTiles(b, t => { change(() => Object.assign(it, fromTpl(t), { x: it.x, y: it.y })); player.refresh(); }),
     Edit: b => {
@@ -703,7 +705,7 @@ export function transitionPanel(clipId) {
   });
 }
 
-async function addAudioFile(file, name, durHint) {
+export async function addAudioFile(file, name, durHint) {
   const m = await probeMedia(file, name, durHint);
   if (!m.dur) { toast('এই ফাইল থেকে আওয়াজ পাওয়া গেল না'); return; }
   const a = { id: uid(), media: m.id, start: S.t, in: 0, out: m.dur, speed: 1, volume: 1, fadeIn: 0, fadeOut: 0 };
