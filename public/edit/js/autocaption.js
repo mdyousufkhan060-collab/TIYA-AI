@@ -69,7 +69,7 @@ export function autoCaptionPanel() {
     b.appendChild(el('div', 'tp-h', 'Templates'));
     capTemplates(b, cfg.tpl, t => { cfg.tpl = t.n; keep(); });
     const go = el('button', 'bigbtn', 'Generate'); go.onclick = () => run(); b.appendChild(go);
-    b.appendChild(el('p', 'tp-note', cfg.engine === 'free' ? 'ফ্রি আর আনলিমিটেড: আপনার ফোন বা কম্পিউটারেই চলে। প্রথমবার মডেলটা একবার নামবে, পরে আর নামবে না।' : 'আপনার নিজের ফ্রি Gemini key দিয়ে চলে।'));
+    b.appendChild(el('p', 'tp-note', cfg.engine === 'free' ? 'ফ্রি আর আনলিমিটেড: আপনার ফোন বা কম্পিউটারেই চলে। প্রথমবার মডেলটা একবার নামবে, পরে আর নামবে না। লম্বা ভিডিও বা দুর্বল ফোনে কয়েক মিনিট লাগতে পারে। Gemini key থাকলে সেটা অনেক দ্রুত।' : 'আপনার নিজের ফ্রি Gemini key দিয়ে চলে।'));
   });
 }
 
@@ -110,7 +110,7 @@ export function makePieces(voice, total, max) {
 // the speech engine lives in the hidden page /edit/asr.html (it may use several cores there)
 function engine() {
   return new Promise((res, rej) => {
-    const f = document.createElement('iframe'); f.src = '/edit/asr.html?v=2'; f.style.cssText = 'position:absolute;width:1px;height:1px;border:0;opacity:0;pointer-events:none'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+    const f = document.createElement('iframe'); f.src = '/edit/asr.html?v=3'; f.style.cssText = 'position:absolute;width:1px;height:1px;border:0;opacity:0;pointer-events:none'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
     const h = { onmessage: null, postMessage: d => f.contentWindow.postMessage({ capRun: d }, location.origin), stop() { removeEventListener('message', on2); f.remove(); } };
     const on2 = e => { if (e.source !== f.contentWindow || e.origin !== location.origin || !e.data || !e.data.cap) return; const d = e.data.d; if (d.type === 'ready') { clearTimeout(tm); h.fast = d.fast; res(h); } else if (h.onmessage) h.onmessage({ data: d }); };
     const tm = setTimeout(() => { h.stop(); rej(new Error('engine did not start')); }, 20000);
@@ -128,13 +128,22 @@ async function freeTranscribe(P, m, isStopped) {
   if (isStopped()) throw new Error('cancelled');
   if (!worker) worker = await engine();
   if (isStopped()) { killWorker(); throw new Error('cancelled'); }
-  return new Promise((res, rej) => {
+  // one piece can take a while on a slow device: keep the bar moving and say how long is left
+  let done = 0, t0 = 0, tick = 0; const N = pieces.length;
+  const show = () => {
+    const run = (performance.now() - t0) / 1000, per = done ? (lastAt - t0) / 1000 / done : 40, now = done + Math.min(0.92, (run - done * per) / per * 0.92);
+    const left = done ? Math.max(0, per * N - run) : 0;
+    m.set(0.3 + Math.max(done, now) / N * 0.68, `Listening to the voice · ${Math.min(N, done + 1)}/${N}` + (left > 5 ? ` · about ${left > 90 ? Math.round(left / 60) + ' min' : Math.ceil(left / 10) * 10 + ' s'} left` : ''));
+  };
+  let lastAt = 0; const stopTick = () => clearInterval(tick);
+  return new Promise((res0, rej0) => {
+    const res = v => { stopTick(); res0(v); }, rej = e => { stopTick(); rej0(e); };
     abort = rej;
     worker.onmessage = ev => {
       const d = ev.data || {};
       if (d.type === 'progress') {
         if (d.stage === 'download') m.set(0.05 + d.p * 0.25, 'Downloading the model (first time only)' + (d.mb ? ` · ${d.mb} MB` : ''));
-        else m.set(0.3 + d.p * 0.68, 'Listening to the voice');
+        else { if (!t0) { t0 = lastAt = performance.now(); tick = setInterval(show, 500); } const n = Math.round(d.p * N); if (n > done) { done = n; lastAt = performance.now(); } show(); }
       } else if (d.type === 'done') { abort = null; res({ lines: d.lines, parts: voice.parts }); } else if (d.type === 'error') { killWorker(); rej(new Error(d.msg)); }
     };
     worker.postMessage({ type: 'run', audio: mono, pieces, lang: cfg.lang, model: bn ? 'bangla' : cfg.model });

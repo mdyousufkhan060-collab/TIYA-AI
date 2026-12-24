@@ -5,6 +5,8 @@
 import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
 
 env.allowLocalModels = false; env.useBrowserCache = true;
+// the plain processor build of the engine: faster here than the default one, which is made for graphics cards
+{ const v = (env.backends.onnx.versions && env.backends.onnx.versions.web) || '1.31.0-dev.20260914-8d85527a0', u = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${v}/dist/ort-wasm-simd-threaded`; env.backends.onnx.wasm.wasmPaths = { mjs: u + '.mjs', wasm: u + '.wasm' }; }
 // several cores when the page allows it (asr.html), otherwise one
 if (self.crossOriginIsolated) env.backends.onnx.wasm.numThreads = Math.max(2, Math.min(8, Math.ceil((navigator.hardwareConcurrency || 4) / 2)));
 // Bangla has its own model (plain Whisper writes Bangla badly): whisper-small trained on Bangla, Apache-2.0, 8-bit.

@@ -146,3 +146,14 @@
 - Wiring: tools.js (import, textPanel → textEditor, textfx on a selected text → Effects tab, addAudioFile exported), textfxpanel.js (textFxGrid), render.js (italic, case, line height, alignment, underline, curve, wantFont), export.js (ensureFonts), index.html (textpanel.css, app.js?v=tp1), css/textpanel.css (also PC grid row fix so a long panel no longer stretches the preview).
 - Test: phone 400×860 + PC 1366×800 walk through every tab, no errors; drawText sheet with 8 fonts/settings; real export with Kalpurush, Lobster curve, Galada underline OK.
 - Undo: remove the `return textEditor(...)` line in tools.js textPanel; revert render.js text lines; delete textpanel.js, textstyle2.js, fonts.js, fonts/lib, fonts-lib.css, textpanel.css link.
+
+## Free auto captions (Dec 24 2026, owner OK 17:09)
+- Text → Auto captions (white, CapCut layout): Spoken language (বাংলা · English · हिन्दी), Engine (Free · this device / Gemini key), Accuracy, Auto highlight, 63 templates (9 groups, 42 Bangla), Generate → waveform window with %, time left, Cancel. Captions are cut at pauses / 5 words / 2.6 s and placed on the text line.
+- Free engine: open Whisper models with transformers.js 4.3.2 (public npm CDN) in js/capworker.js. Bangla = shamim1122/whisper-small-bangla-onnx (~280 MB, Apache-2.0), English/Hindi = onnx-community/whisper-base or -small. Downloaded once by the browser from Hugging Face. No key, no server, no cost for us. Third-party repos: if one disappears, change MODELS in capworker.js.
+- Bangla model gives no times and goes wrong on long pieces (tested: 18 s = nonsense at the end) → pieces of at most 9 s, words shared over the voiced time.
+- Several cores: worker lives in hidden page edit/asr.html, sent with Document-Isolation-Policy (vercel.json, only that path). Browsers without it use one core (slower).
+- Measured on the owner's laptop, Claude app browser, ONE core: 18 s of Bangla = 100–155 s. Graphics card (Intel gen-9) was slower, not used.
+- One change → all: capSync (look, animation, place, size), "Apply to all captions" tick. Words, time stay own. Split cuts the words at the playhead. Edit captions = list of all lines. Highlight = on/off for all.
+- Files: autocaption.js, capworker.js, captanim.js (9 word animations), captpl.js, stageview.js (phone: preview shrinks while a text panel is open), asr.html, textpanel.css. Wiring: tools.js, textpanel.js, textfxpanel.js, textanimpro.js, render.js (word box), vercel.json.
+- Mistake and fix: commit 7dcad57 deleted edit/vendor (lottie, selfie); restored byte for byte in 5a37e87 a few minutes later. Never `rm -r` a shared folder; remove only the files you added. GitHub push protection flagged transformers.min.js (library file, false alarm) → not kept in the repo.
+- Undo: remove the `return autoCaptionPanel()` line in tools.js captions() → the old Gemini-only panel is back.
