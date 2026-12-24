@@ -493,9 +493,11 @@ const ACTIONS = {
   async replace(it) {
     const [f] = await pickFiles('onePick'); if (!f) return;
     const m = await probeMedia(f, f.name); if (m.kind === 'audio') return toast('ছবি বা ভিডিও বাছুন');
-    const len = it.out - it.in;
-    player.forget(it.id);
-    change(() => { it.media = m.id; it.type = m.kind; it.in = 0; it.out = m.kind === 'image' ? len : Math.min(m.dur || len, len); it.reverse = false; });
+    // Dec 25 2026 (owner): the new file keeps its own length. Video = the whole video, photo = a photo's 3 s
+    // (photo for photo keeps the length that was set). What was made from the old file is dropped.
+    const len = m.kind === 'image' ? (it.type === 'image' ? it.out - it.in : 3) : Math.max(0.1, m.dur || 3);
+    player.forget(it.id); player.forget(it.id + '_c');
+    change(() => { it.media = m.id; it.type = m.kind; it.in = 0; it.out = len; it.speed = 1; it.reverse = false; delete it.stab; delete it.cleanMedia; delete it.denoise; delete it.voiceMode; }, 'project');
     toast('বদলানো হয়েছে');
   },
   async freeze(it) {

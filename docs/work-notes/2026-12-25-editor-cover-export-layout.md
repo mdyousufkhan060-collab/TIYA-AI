@@ -9,3 +9,4 @@
 - Security: CSP has no 'unsafe-inline' scripts any more (js/theme0.js), no outside media, no YouTube frame. Buttons in modal(): data-mx, never onclick="". npm audit 0.
 - Tested: headless phone light/dark + PC: cover from video and album, sticker, filter, reload, back, ratio, handles, export, template. Not tested: a real phone's share list.
 - Undo: revert the commit.
+- Replace (00:32): the new file keeps its own length (tools.js replace): video = whole video at 1x, photo = 3 s, photo for photo = the length already set; old stabilize / cleaned sound are dropped. Same for overlays. Undo works.
