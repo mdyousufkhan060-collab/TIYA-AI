@@ -11,7 +11,8 @@ import { drawImgSticker } from './stickerimg.js';
 import { drawProSticker } from './prosticker.js';
 import { drawCCTrans } from './cctrans.js';
 import { drawWA } from './textfx.js';
-import { tapState, tapLoop, tapText, tapPartState } from './textanimpro.js'; // Dec 24 2026: PRO text animations // Dec 24 2026: CapCut-style text effects (word art) // Dec 24 2026: CapCut transitions // Dec 24 2026: PRO motion stickers // Dec 24 2026: 15,000+ picture stickers // Dec 24 2026: CapCut effects
+import { tapState, tapLoop, tapText, tapPartState } from './textanimpro.js'; // Dec 24 2026: PRO text animations
+import { drawTextOv } from './textoverlay.js'; // Dec 24 2026: CapCut-style text effects (word art) // Dec 24 2026: CapCut transitions // Dec 24 2026: PRO motion stickers // Dec 24 2026: 15,000+ picture stickers // Dec 24 2026: CapCut effects
 export const getFilter = k => FILTERS[k] || genFilter(k) || ccFilter(k); // c: = CapCut-style names (ccfilters.js)
 const BLUR = {};
 
@@ -373,6 +374,7 @@ export function drawText(ctx, it, W, H, lt, boxes) {
   else if (it.glow) { ctx.shadowColor = it.glow; ctx.shadowBlur = px * 0.45; }
   else if (it.shadow) { ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = px * 0.18; ctx.shadowOffsetY = px * 0.05; }
   const dx0 = info ? info.dx : 0;
+  const OVG = { it, lines, lh, bw, bh, px, dx0, lt, W, H }; drawTextOv(ctx, 'back', OVG);
   const TA = it.anim && it.anim.in ? (textAnim(it.anim.in) || tapText(it.anim.in)) : null;
   if (TA && lt < 30) {
     // letter by letter / word by word / line by line (PRO presets can change a part's text, colour, glow and mask it)
@@ -389,7 +391,7 @@ export function drawText(ctx, it, W, H, lt, boxes) {
         const w0 = ctx.measureText(acc).width; acc += part; const w1 = ctx.measureText(acc).width;
         if (!part.trim()) continue;
         const ps = newState();
-        if (TA.pro) tapPartState(it.anim.in, lt, span, idx++, ps, { n: total, part }); else textPartState(it.anim.in, lt, span, idx++, ps);
+        if (TA.pro) tapPartState(it.anim.in, lt, span, idx++, ps, { n: total, part, ox: (x + (w0 + w1) / 2) / (W * 0.25), oy: y / (H * 0.25) }); else textPartState(it.anim.in, lt, span, idx++, ps);
         if (ps.alpha <= 0.001) continue;
         const txt = ps.txt != null ? ps.txt : part;
         ctx.save(); const ga = ctx.globalAlpha; ctx.globalAlpha = ga * Math.max(0, Math.min(1, ps.alpha));
@@ -412,6 +414,7 @@ export function drawText(ctx, it, W, H, lt, boxes) {
     ctx.fillStyle = it.color || '#fff'; ctx.fillText(l, dx0, y);
     if (it.glow) ctx.fillText(l, dx0, y);
   });
+  drawTextOv(ctx, 'front', OVG);
   ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
   if (info) drawSub(ctx, it, info, px);
   ctx.restore();

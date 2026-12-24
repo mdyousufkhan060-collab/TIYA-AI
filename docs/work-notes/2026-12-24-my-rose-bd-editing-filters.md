@@ -132,3 +132,9 @@
 - PRO section now has 80 looks (40 new: Royal Gold, Brushed Steel, Bubblegum, Violet/Matrix/Amber Neon, labels, Sale Tag, Hot Deal, Mega Sale, stickers, Aurora, Galaxy, Emerald/Ruby 3D, Movie Title, Documentary, Soft Glass, Crystal, Black Gold, Cyber Glitch, Triple Pop, Double Outline, Bronze Award, Candy Stripe, Pop Dots, Slime, Star Shine…). Every PRO tile shows its name.
 - Files: textfx.js (PRO.push, PRO_NAMES, waCount, waName), textfxpanel.js (loop uses waCount, name label), edit.css (.tfx-n), index.html versions tfx3.
 - Undo: remove the PRO.push block + names; revert the panel loop to WA_PER.
+
+## PRO Text Animations part 2 (Dec 24 2026, owner "Ok" 15:46)
+- 43 more (138 PRO total): Hover.dev (Lift Up, Underline Slide, Fill Sweep, Highlight Marker, Letter Lift), React Bits (Split Text, Blur Text, Rotating Text, Decrypt, Shiny Text, Glitch Text), Magic UI / Aceternity (Box Reveal, Blur Fade, Flip Words, Morphing Text, Aurora Text, Hyper Text, Letter/Word Pull Up, Typewriter Smooth, Text Generate, Shimmer, Sparkles), GSAP / CodePen (Kinetic Punch/Pulse, Stretch In/Glitch, SplitText Chars/Words 3D/Lines, Liquid Wave, Elastic Letters, Char Cascade), Webflow (Scroll Fade Lines), Titles (4 Lower Thirds, Neon, Retro 80s, Cinematic, Credits Roll, News Ticker). Own canvas code only — no library code, Lottie or stock video files copied.
+- Files: new js/textanimpro2.js (IN2/LOOP2/PART2 + OV2 drawings), new js/textoverlay.js (drawTextOv back/front). textanimpro.js: merges part 2, loop gap field, passes ox/oy. render.js: drawTextOv before/after letters, ox/oy to part presets. index.html app.js?v=tap2.
+- Tests: tests/textanim-check.html → 138/138 pass. Real export (540p 24fps, 6 s, 5 texts incl. Bangla + 2 lines) OK, frames checked. Reduced motion → tiles still; 2-core/1 GB → still; normal → moving.
+- Undo: remove the textanimpro2 import/push line in textanimpro.js and the two drawTextOv lines in render.js; delete the 2 new files.
