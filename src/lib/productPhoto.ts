@@ -6,7 +6,7 @@
 export type FixedPhoto = { file: File; small: boolean; size: number; lifted?: boolean };
 
 export async function fixProductPhoto(file: File): Promise<FixedPhoto> {
-  if (!/^image\//.test(file.type)) return { file, small: false, size: 0 };
+  if (file.type && !/^image\//.test(file.type)) return { file, small: false, size: 0 }; // Dec 24 2026: a photo with no type is tried too
   const url = URL.createObjectURL(file);
   try {
     const img = await new Promise<HTMLImageElement>((res, rej) => {

@@ -159,7 +159,10 @@ export const IMG_HINT = {
  * Big photos (5-20 MB) become about 80-250 KB: scaled down in steps (keeps details), quality 0.85.
  */
 export async function uploadImage(storeId: string, file: File, max = 1200): Promise<string> {
-  if (!/^image\//.test(file.type)) throw new Error('Choose a photo (JPG, PNG or WebP).');
+  // Dec 24 2026 (owner: gallery photos did not come): some phone galleries give a photo with no type — try it anyway;
+  // iPhone/Infinix HEIC photos cannot be read by the browser → a clear Bangla line instead of silence
+  if (/\.(heic|heif)$/i.test(file.name || '') || /heic|heif/i.test(file.type)) throw new Error('এই ছবিটা HEIC ধরনের, ব্রাউজার পড়তে পারে না। ফোনের ক্যামেরা সেটিংসে "Most compatible / JPG" চালু করে তুলুন, বা স্ক্রিনশট দিন।');
+  if (file.type && !/^image\//.test(file.type)) throw new Error('Choose a photo (JPG, PNG or WebP).');
   if (file.size > 40 * 1024 * 1024) throw new Error('This photo is too big (over 40 MB).');
   const url = URL.createObjectURL(file);
   const img = await new Promise<HTMLImageElement>((res, rej) => {
@@ -3529,7 +3532,7 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
                 const room = 8 - (edit.images || []).filter(Boolean).length;
                 const files = Array.from(e.target.files || []).slice(0, room);
                 e.target.value = '';
-                if (!files.length) return;
+                if (!files.length) { setMsg('কোনো ছবি আসেনি। আবার চেষ্টা করুন; ROSE অ্যাপে থাকলে অ্যাপটা নতুন সংস্করণে আপডেট করুন।'); return; }
                 setUploading(true);
                 setMsg('');
                 try {
