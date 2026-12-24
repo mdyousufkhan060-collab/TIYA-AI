@@ -10,7 +10,8 @@ import { fxRecipe, fxExtra, fxMove } from './ccfx.js';
 import { drawImgSticker } from './stickerimg.js';
 import { drawProSticker } from './prosticker.js';
 import { drawCCTrans } from './cctrans.js';
-import { drawWA } from './textfx.js'; // Dec 24 2026: CapCut-style text effects (word art) // Dec 24 2026: CapCut transitions // Dec 24 2026: PRO motion stickers // Dec 24 2026: 15,000+ picture stickers // Dec 24 2026: CapCut effects
+import { drawWA } from './textfx.js';
+import { tapState, tapLoop, tapText, tapPartState } from './textanimpro.js'; // Dec 24 2026: PRO text animations // Dec 24 2026: CapCut-style text effects (word art) // Dec 24 2026: CapCut transitions // Dec 24 2026: PRO motion stickers // Dec 24 2026: 15,000+ picture stickers // Dec 24 2026: CapCut effects
 export const getFilter = k => FILTERS[k] || genFilter(k) || ccFilter(k); // c: = CapCut-style names (ccfilters.js)
 const BLUR = {};
 
@@ -141,9 +142,9 @@ export function animState(anim, lt, dur) {
   const s = newState();
   if (!anim) return s;
   const d = Math.min(anim.dur || 0.5, dur / 2);
-  if (anim.in && anim.in !== 'none' && lt < d && !inState(anim.in, lt / d, s)) applyAnim(anim.in, ease(lt / d), s);
-  if (anim.out && anim.out !== 'none' && lt > dur - d && !inState(anim.out, (dur - lt) / d, s)) applyAnim(anim.out, ease((dur - lt) / d), s);
-  if (anim.combo && anim.combo !== 'none' && comboState(anim.combo, lt, s)) return s;
+  if (anim.in && anim.in !== 'none' && lt < d && !tapState(anim.in, lt / d, s) && !inState(anim.in, lt / d, s)) applyAnim(anim.in, ease(lt / d), s);
+  if (anim.out && anim.out !== 'none' && lt > dur - d && !tapState(anim.out, (dur - lt) / d, s) && !inState(anim.out, (dur - lt) / d, s)) applyAnim(anim.out, ease((dur - lt) / d), s);
+  if (anim.combo && anim.combo !== 'none' && (tapLoop(anim.combo, lt, s, anim.speed || 1) || comboState(anim.combo, lt, s))) return s;
   const w = lt * Math.PI * 2;
   switch (anim.combo) {
     case 'rock': s.rot += Math.sin(w * 0.8) * 6; break;
@@ -367,34 +368,43 @@ export function drawText(ctx, it, W, H, lt, boxes) {
   let info = null;
   if ((it.plate && it.plate.type && it.plate.type !== 'none') || it.sub) info = drawPlate(ctx, it, bw, bh, px, W);
   if (it.bg) { ctx.fillStyle = it.bg; ctx.fillRect(-bw / 2 - pad, -bh / 2 - pad * 0.6, bw + pad * 2, bh + pad * 1.2); }
-  if (it.spacing) { try { ctx.letterSpacing = (it.spacing * px).toFixed(1) + 'px'; } catch (e) {} }
+  { const trk = (it.spacing || 0) + (a.track || 0); if (trk) { try { ctx.letterSpacing = (trk * px).toFixed(1) + 'px'; } catch (e) {} } }
   if (it.wa) { /* word art draws its own glow/shadow */ }
   else if (it.glow) { ctx.shadowColor = it.glow; ctx.shadowBlur = px * 0.45; }
   else if (it.shadow) { ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = px * 0.18; ctx.shadowOffsetY = px * 0.05; }
   const dx0 = info ? info.dx : 0;
-  const TA = it.anim && it.anim.in ? textAnim(it.anim.in) : null;
+  const TA = it.anim && it.anim.in ? (textAnim(it.anim.in) || tapText(it.anim.in)) : null;
   if (TA && lt < 30) {
-    // letter by letter / word by word
+    // letter by letter / word by word / line by line (PRO presets can change a part's text, colour, glow and mask it)
     let idx = 0; const span = Math.max(0.2, it.anim.dur || 0.5);
     const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
+    const split = l => (TA.mode === 'Line' ? [l] : TA.mode === 'W' ? l.split(/(\s+)/) : (seg ? Array.from(seg.segment(l), x => x.segment) : Array.from(l)));
+    const total = lines.reduce((n, l) => n + split(l).filter(x => x.trim()).length, 0);
+    let cur = null;
     lines.forEach((l, i) => {
       const y = -bh / 2 + lh * (i + 0.5);
-      const parts = TA.mode === 'W' ? l.split(/(\s+)/) : (seg ? Array.from(seg.segment(l), x => x.segment) : Array.from(l));
+      const parts = split(l);
       let x = dx0 - ctx.measureText(l).width / 2, acc = '';
       for (const part of parts) {
         const w0 = ctx.measureText(acc).width; acc += part; const w1 = ctx.measureText(acc).width;
         if (!part.trim()) continue;
-        const ps = newState(); textPartState(it.anim.in, lt, span, idx++, ps);
+        const ps = newState();
+        if (TA.pro) tapPartState(it.anim.in, lt, span, idx++, ps, { n: total, part }); else textPartState(it.anim.in, lt, span, idx++, ps);
         if (ps.alpha <= 0.001) continue;
+        const txt = ps.txt != null ? ps.txt : part;
         ctx.save(); const ga = ctx.globalAlpha; ctx.globalAlpha = ga * Math.max(0, Math.min(1, ps.alpha));
+        if (ps.mask) { ctx.beginPath(); ctx.rect(x + w0 - px * 0.1, y - lh / 2, (w1 - w0) + px * 0.2, lh); ctx.clip(); }
         ctx.translate(x + (w0 + w1) / 2 + ps.dx * W * 0.25, y + ps.dy * H * 0.25); ctx.rotate(ps.rot * Math.PI / 180); ctx.scale(ps.scale, ps.scale); shapeTf(ctx, ps);
         if (ps.blur > 0.01) ctx.filter = 'blur(' + (ps.blur * 10 * H / 1920).toFixed(1) + 'px)';
-        if (it.wa) drawWA(ctx, it.wa, part, 0, 0, px, lt); else {
-        if (it.stroke && it.strokeW) { ctx.lineJoin = 'round'; ctx.lineWidth = px * it.strokeW; ctx.strokeStyle = it.stroke; ctx.strokeText(part, 0, 0); }
-        ctx.fillStyle = it.color || '#fff'; ctx.fillText(part, 0, 0); }
+        if (it.wa && !ps.col) drawWA(ctx, it.wa, txt, 0, 0, px, lt); else {
+        if (ps.glow) { ctx.shadowColor = ps.glow; ctx.shadowBlur = px * 0.4; }
+        if (it.stroke && it.strokeW) { ctx.lineJoin = 'round'; ctx.lineWidth = px * it.strokeW; ctx.strokeStyle = it.stroke; ctx.strokeText(txt, 0, 0); }
+        ctx.fillStyle = ps.col || it.color || '#fff'; ctx.fillText(txt, 0, 0); }
         ctx.restore();
+        cur = [x + w1, y];
       }
     });
+    if (TA.cursor && cur && Math.floor(lt * 2.2) % 2 === 0) { ctx.save(); ctx.fillStyle = it.color || '#fff'; ctx.fillRect(cur[0] + px * 0.06, cur[1] - px * 0.5, Math.max(2, px * 0.07), px); ctx.restore(); }
   } else lines.forEach((l, i) => {
     const y = -bh / 2 + lh * (i + 0.5);
     if (it.wa) { drawWA(ctx, it.wa, l, dx0, y, px, lt); return; }

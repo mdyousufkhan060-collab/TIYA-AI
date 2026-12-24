@@ -13,6 +13,8 @@ import { ccTransitionPanel } from './transpanel.js';
 import { textFxPanel } from './textfxpanel.js'; // Dec 24 2026: CapCut-style Text effects + Text template // Dec 24 2026: CapCut transitions // Dec 24 2026: 15,000+ free stickers with search // Dec 24 2026: CapCut's effects (ccfx.js)
 import { transitionDemo, animDemo, effectDemo, libDemo, startLibDemos } from './demos.js';
 import { IN_CATS, OUT_CATS, COMBO_CATS, TEXT_CATS } from './animlib.js';
+import { TAP_IN_CATS, TAP_OUT_CATS, TAP_LOOP_CATS, TAP_PART_CATS } from './textanimpro.js'; // Dec 24 2026: PRO text animations
+import { tapDemo } from './tapdemo.js';
 import { VISION_ACTIONS } from './visiontools.js';
 import { ENDING_TOOLS, ENDING_ACTIONS } from './ending.js';
 import { AFX, fxMediaFor } from './audiofx.js';
@@ -647,9 +649,9 @@ function itemSpan(it) { const k = S.sel ? S.sel.kind : 'clip'; const st = startO
 function animTabs(it, isText) {
   const list = (set) => { const o = { ...set }; delete o.none; return o; };
   return {
-      In: body => { catTiles(body, { Basic: list(isText ? TEXT_ANIMS : ANIMS), ...(isText ? TEXT_CATS() : {}), ...IN_CATS() }, () => it.anim.in, k => { it.anim.in = k; }, { startCat: catOf(it.anim.in, isText ? { ...TEXT_CATS(), ...IN_CATS() } : IN_CATS()), icon: k => AN_ICON[k] || '➚', demo: k => AN_ICON[k] ? animDemo(k, 'in', isText) : libDemo('in', k, isText), preview: () => { const [a] = itemSpan(it); previewPart(a, (it.anim.dur || 0.5) + (isText ? 1.6 : 0.7)); } }); lenSlider(body, it); },
-      Out: body => { catTiles(body, { Basic: list(ANIMS), ...OUT_CATS() }, () => it.anim.out, k => { it.anim.out = k; }, { startCat: catOf(it.anim.out, OUT_CATS()), icon: k => AN_ICON[k] || '➚', demo: k => AN_ICON[k] ? animDemo(k, 'out', isText) : libDemo('out', k, isText), preview: () => { const [, b] = itemSpan(it); const d = (it.anim.dur || 0.5) + 0.6; previewPart(b - d, d); } }); lenSlider(body, it); },
-      Combo: body => { catTiles(body, { Basic: list(COMBOS), ...COMBO_CATS() }, () => it.anim.combo || 'none', k => { it.anim.combo = k; }, { startCat: catOf(it.anim.combo, COMBO_CATS()), icon: k => AN_ICON[k] || '〰', demo: k => AN_ICON[k] ? animDemo(k, 'combo', isText) : libDemo('combo', k, isText), preview: () => { const [a, b] = itemSpan(it); previewPart(a, Math.min(2.5, b - a)); } }); },
+      In: body => { const PI = isText ? { ...TAP_PART_CATS(), ...TAP_IN_CATS() } : {}; catTiles(body, { Basic: list(isText ? TEXT_ANIMS : ANIMS), ...PI, ...(isText ? TEXT_CATS() : {}), ...IN_CATS() }, () => it.anim.in, k => { it.anim.in = k; }, { startCat: catOf(it.anim.in, isText ? { ...PI, ...TEXT_CATS(), ...IN_CATS() } : IN_CATS()), icon: k => AN_ICON[k] || '➚', demo: k => AN_ICON[k] ? animDemo(k, 'in', isText) : String(k).startsWith('p:') ? tapDemo(k, 'in') : libDemo('in', k, isText), preview: () => { const [a] = itemSpan(it); previewPart(a, (it.anim.dur || 0.5) + (isText ? 1.6 : 0.7)); } }); lenSlider(body, it); },
+      Out: body => { const PO = isText ? TAP_OUT_CATS() : {}; catTiles(body, { Basic: list(ANIMS), ...PO, ...OUT_CATS() }, () => it.anim.out, k => { it.anim.out = k; }, { startCat: catOf(it.anim.out, { ...PO, ...OUT_CATS() }), icon: k => AN_ICON[k] || '➚', demo: k => AN_ICON[k] ? animDemo(k, 'out', isText) : String(k).startsWith('p:') ? tapDemo(k, 'out') : libDemo('out', k, isText), preview: () => { const [, b] = itemSpan(it); const d = (it.anim.dur || 0.5) + 0.6; previewPart(b - d, d); } }); lenSlider(body, it); },
+      Combo: body => { const PC = isText ? TAP_LOOP_CATS() : {}; catTiles(body, { Basic: list(COMBOS), ...PC, ...COMBO_CATS() }, () => it.anim.combo || 'none', k => { it.anim.combo = k; }, { startCat: catOf(it.anim.combo, { ...PC, ...COMBO_CATS() }), icon: k => AN_ICON[k] || '〰', demo: k => AN_ICON[k] ? animDemo(k, 'combo', isText) : String(k).startsWith('p:') ? tapDemo(k, 'combo') : libDemo('combo', k, isText), preview: () => { const [a, b] = itemSpan(it); previewPart(a, Math.min(2.5, b - a)); } }); if (isText) slider(body, 'Speed', () => it.anim.speed || 1, v => { it.anim.speed = v; }, { min: 0.25, max: 3, step: 0.05, fmt: v => (+v).toFixed(2) + '×' }); },
   };
 }
 const catOf = (k, cats) => { for (const [c, m] of Object.entries(cats)) if (k && m[k]) return c; return 'Basic'; };

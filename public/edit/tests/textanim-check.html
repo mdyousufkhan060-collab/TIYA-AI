@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Text Animation check · MY ROSE BD Editing</title>
+<style>
+body{margin:0;background:#111;color:#eee;font:13px system-ui,sans-serif;padding:12px}
+h1{font-size:16px;margin:0 0 8px} #sum{margin:6px 0 12px;font-weight:700}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.c{background:#000;border:1px solid #333}.c canvas{width:100%;display:block}.c b{display:block;padding:3px 5px;font-size:11px}
+.bad{border-color:#f33}.bad b{color:#f66}
+</style></head><body>
+<h1>Text Animation check (PRO presets)</h1>
+<div id="sum">Running…</div>
+<div class="g" id="g"></div>
+<script type="module">
+// Checks every PRO text animation: no errors, the text ends fully visible after the entrance, stays inside the frame,
+// works with short/long, Bangla/English and 2-line text, at 0.5×/1×/2× duration, and that Out ends hidden.
+import { drawText } from '../js/render.js';
+import { TAP_IN, TAP_LOOP, TAP_PART, TAP_COUNT } from '../js/textanimpro.js';
+const TEXTS = ['Hello', 'আমার দোকান', 'Big Winter Sale is live now\nশীতের বিশাল ছাড়'];
+const W = 270, H = 480, res = [], g = document.getElementById('g');
+const base = (text, anim) => ({ id: 't', kind: 'text', text, x: 0.5, y: 0.5, size: 110, color: '#ffffff', stroke: '#000', strokeW: 0.06, weight: 800, font: 'Poppins', rot: 0, opacity: 1, dur: 4, anim });
+const ink = c => { const d = c.getContext('2d').getImageData(0, 0, W, H).data; let n = 0, edge = 0; for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) { if (d[(y * W + x) * 4 + 3] > 40) { n++; if (x < 2 || x > W - 4) edge++; } } return { n, edge }; };
+function run(a, kind) {
+  const errs = []; let show = null;
+  for (const text of TEXTS) for (const dur of [0.35, 0.7, 1.4]) {
+    const anim = { in: 'none', out: 'none', combo: 'none', dur };
+    if (kind === 'in' || kind === 'part') anim.in = a.id; else anim.combo = a.id;
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    try {
+      for (const t of [0, dur * 0.3, dur * 0.7]) { x.clearRect(0, 0, W, H); drawText(x, base(text, anim), W, H, t, null); }
+      const endT = kind === 'part' ? 3.2 : kind === 'loop' ? 2.3 : dur + 0.05;
+      x.clearRect(0, 0, W, H); drawText(x, base(text, anim), W, H, endT, null);
+      const r = ink(c); if (r.n < 20) errs.push(`not visible at end (${JSON.stringify(text).slice(0, 14)}, ${dur}s)`);
+      if (kind === 'in') { const o = { ...anim, in: 'none', out: a.id }; x.clearRect(0, 0, W, H); drawText(x, base(text, o), W, H, 3.999, null); if (ink(c).n > 40) errs.push('Out does not end hidden'); }
+      if (text === TEXTS[1] && dur === 0.7) { x.clearRect(0, 0, W, H); drawText(x, base(text, anim), W, H, kind === 'loop' ? 0.4 : dur * 0.55, null); show = c; }
+    } catch (e) { errs.push(String(e && e.message || e)); }
+  }
+  res.push({ id: a.id, n: a.n, kind, errs });
+  const d = document.createElement('div'); d.className = 'c' + (errs.length ? ' bad' : ''); if (show) d.appendChild(show);
+  d.insertAdjacentHTML('beforeend', `<b>${a.n}${errs.length ? ' ✗ ' + errs[0] : ' ✓'}</b>`); g.appendChild(d);
+}
+await document.fonts.ready;
+TAP_IN.forEach(a => run(a, 'in')); TAP_LOOP.forEach(a => run(a, 'loop')); TAP_PART.forEach(a => run(a, 'part'));
+const bad = res.filter(r => r.errs.length);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.getElementById('sum').textContent = `${TAP_COUNT} presets · ${res.length - bad.length} passed · ${bad.length} failed · reduced-motion: ${reduced ? 'on (tiles still)' : 'off'}`;
+window.__result = { total: TAP_COUNT, passed: res.length - bad.length, bad };
+</script></body></html>

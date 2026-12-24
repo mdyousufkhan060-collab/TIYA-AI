@@ -121,3 +121,9 @@
   luxury gold, neon tubes, fire, frozen, RGB split, moving glitch, moving holographic, retro 80s, long shadows, gradient outline,
   comic pop, labels, cinema subtitle, emboss, thumbnail styles … New drawWA fields: hl gloss, is bevel, ls long shadow,
   sp offset copies, gs gradient outline, hg moving rainbow, gt glitch, dsh soft drop shadow (textfx.js).
+
+## PRO Text Animations (Dec 24 2026)
+- What: 95 PRO text animations in the Animations panel (text items): 54 entrances (Out = same backwards), 17 attention loops (Combo, with Speed slider), 24 letter/word/line presets (typewriter + cursor, wave, mask reveals, scramble, glitch, neon, gradient, rainbow, highlight…). Styles of Animate.css, Animista, AnimXYZ, Colorion, Webflow — rebuilt as our own canvas maths, no CSS copied.
+- Files: new js/textanimpro.js (presets, ids `p:`), new js/tapdemo.js (moving tiles drawn by the real drawText; still under reduced-motion / weak phones), new tests/textanim-check.html. Small wiring: render.js (animState tries tapState/tapLoop first; letterSpacing adds a.track; per-part loop supports PRO mode/line mask/txt/col/glow/cursor + grapheme split for Bangla), tools.js (PRO categories in In/Out/Combo for text, Speed slider in Combo), index.html app.js?v=tap1.
+- Test: open /edit/tests/textanim-check.html → "95 presets · 95 passed". Checks each preset with short/long, Bangla/English, 2 lines, 0.35/0.7/1.4 s; end visible, Out ends hidden, no errors.
+- Undo: remove the two new imports + revert the edits in render.js/tools.js; delete the 3 new files.
