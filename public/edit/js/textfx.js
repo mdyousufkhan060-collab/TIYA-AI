@@ -5,7 +5,7 @@
 // A text item keeps its style in  it.wa  = { f:[colours], gd:'v'|'h', s1:[colour,width], s2:[colour,width], gl, ex:[colour,depth],
 // bx, tx, dc, w }. render.js calls drawWA() for each line.
 
-export const WA_SECTIONS = ['Trending', 'Christmas', 'New Year', 'Classic', 'NEW', 'Hits', 'Ducky', 'Animation', 'Food', 'Textile Art', 'Manuscript', 'Metal', 'Glow', 'Textured', 'Mono', 'Blue', 'Red', 'Yellow', 'Multicolor', 'Green', 'Pink', 'Purple'];
+export const WA_SECTIONS = ['PRO', 'Trending', 'Christmas', 'New Year', 'Classic', 'NEW', 'Hits', 'Ducky', 'Animation', 'Food', 'Textile Art', 'Manuscript', 'Metal', 'Glow', 'Textured', 'Mono', 'Blue', 'Red', 'Yellow', 'Multicolor', 'Green', 'Pink', 'Purple'];
 export const WA_PER = 40;
 
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -37,6 +37,53 @@ function base(r, hue, sat = 85) {
   return s;
 }
 
+
+// ---------- PRO: hand-made professional looks (owner, Dec 24 2026 "ক্যাপ কার্ড এর মত প্রফেশনাল") ----------
+// extra fields: hl gloss highlight, is inner shade, ls [colour,length] long shadow, sp [[colour,dx,dy]…] offset copies,
+// gs [colours] gradient outline, hg moving rainbow, gt glitch, dsh [colour,blur,dy] soft drop shadow
+const PRO = [
+  { f: ['#ffffff', '#d7dde4', '#7d8792', '#f4f6f8', '#8d96a0'], s1: ['#1a1d21', 0.05], ex: ['#0c0e10', 0.1], hl: 1, dsh: ['rgba(0,0,0,.6)', 0.25, 0.12] }, // chrome 3D
+  { f: ['#fff7cf', '#ffd45a', '#b67d0b', '#ffe9a0', '#9a6400'], s1: ['#3a2500', 0.05], ex: ['#241600', 0.1], hl: 1, dc: 'sparkle', dsh: ['rgba(0,0,0,.6)', 0.25, 0.12] }, // luxury gold
+  { f: ['#ffffff'], gl: '#ff2bd6', s1: ['#ff2bd6', 0.04], s2: ['#4b00ff', 0.09], w: 900 }, // neon pink tube
+  { f: ['#e9fdff'], gl: '#00e5ff', s1: ['#00d2ff', 0.04], dsh: ['rgba(0,229,255,.6)', 0.6, 0] }, // ice neon
+  { f: ['#ffe14d', '#ff7a00', '#ff1f00'], s1: ['#4a0b00', 0.06], dc: 'flame', dsh: ['rgba(255,80,0,.6)', 0.4, 0] }, // fire
+  { f: ['#ffffff', '#bff4ff', '#58c7ff'], s1: ['#0a3d6b', 0.05], s2: ['#ffffff', 0.14], hl: 1, dc: 'snow' }, // frozen
+  { f: ['#ffffff'], sp: [['#ff2a6d', -0.05, 0], ['#05d9e8', 0.05, 0]], w: 900 }, // RGB split
+  { f: ['#ffffff'], gt: 1, sp: [['#ff004c', -0.03, 0], ['#00f0ff', 0.03, 0]] }, // glitch
+  { f: ['#ff5ec4', '#7b5cff', '#00d4ff'], gd: 'h', s1: ['#ffffff', 0.06], hg: 1, hl: 1 }, // holographic
+  { f: ['#fffb96'], sp: [['#ff6ad5', 0.06, 0.06], ['#8c1eff', 0.12, 0.12]], s1: ['#2b0050', 0.04] }, // retro 80s
+  { f: ['#ffffff'], ls: ['rgba(20,20,30,.55)', 0.55], s1: ['#111', 0.04] }, // long shadow
+  { f: ['#ff3b30'], ls: ['#7a0a05', 0.45], s1: ['#ffffff', 0.05] }, // long shadow red
+  { f: ['rgba(0,0,0,0)'], gs: ['#ff5f6d', '#ffc371'], s1: ['#ff5f6d', 0.06] }, // gradient outline only
+  { f: ['rgba(0,0,0,0)'], s1: ['#ffffff', 0.04], gl: '#ffffff' }, // white line glow
+  { f: ['#111111'], s1: ['#ffffff', 0.07], s2: ['#111111', 0.15], dsh: ['rgba(0,0,0,.5)', 0.2, 0.1] }, // stamp black
+  { f: ['#ffde00'], s1: ['#111111', 0.08], ex: ['#111111', 0.12], sp: [['#ff2d55', 0.1, 0.1]] }, // comic pop
+  { f: ['#ffffff', '#ffe5f1'], s1: ['#ff4f9a', 0.08], s2: ['#ffffff', 0.17], ex: ['#d1176a', 0.08], dc: 'hearts' }, // cute pink
+  { f: ['#7cffb0', '#18c964'], s1: ['#03351a', 0.06], gl: '#3dff8a', hl: 1 }, // toxic green
+  { f: ['#f8f1e3'], is: 1, bx: '#2b1d14', w: 800 }, // vintage label
+  { f: ['#ffffff', '#cfd8ff'], s1: ['#1b2bff', 0.05], ex: ['#0a1170', 0.11], hl: 1 }, // blue 3D
+  { f: ['#ff9a9e', '#fad0c4', '#fbc2eb'], s1: ['#ffffff', 0.08], dsh: ['rgba(255,120,160,.5)', 0.4, 0.06], hl: 1 }, // pastel glossy
+  { f: ['#ffffff'], bx: '#e11d48', dsh: ['rgba(0,0,0,.45)', 0.25, 0.12] }, // red label pro
+  { f: ['#111111'], bx: '#ffd400', dsh: ['rgba(0,0,0,.45)', 0.25, 0.12] }, // yellow label
+  { f: ['#ffffff'], s1: ['#000000', 0.04], dsh: ['rgba(0,0,0,.85)', 0.5, 0.05] }, // cinema subtitle
+  { f: ['#e8e8e8', '#9e9e9e'], is: 1, ex: ['#3a3a3a', 0.06], s1: ['#202020', 0.03] }, // emboss stone
+  { f: ['#00ffd5', '#0078ff'], gd: 'h', s1: ['#001a33', 0.06], gl: '#00c3ff' }, // cyber
+  { f: ['#ff004c', '#ff7b00', '#ffe600', '#00d26a', '#0091ff', '#8b00ff'], gd: 'h', s1: ['#ffffff', 0.07], s2: ['#111111', 0.14], hg: 1 }, // rainbow pro
+  { f: ['#ffd1a6', '#c06c2b', '#5a2a0a'], s1: ['#ffffff', 0.06], s2: ['#5a2a0a', 0.14], dc: 'drip' }, // caramel
+  { f: ['#ffffff'], gl: '#ffb300', s1: ['#ffb300', 0.03], dc: 'sparkle' }, // gold glow
+  { f: ['#3a0ca3', '#7209b7', '#f72585'], s1: ['#ffffff', 0.06], ex: ['#240046', 0.1], hl: 1 }, // purple bold
+  { f: ['#d4fc79', '#96e6a1'], s1: ['#14532d', 0.07], s2: ['#ffffff', 0.15] }, // fresh mint
+  { f: ['#ffffff'], sp: [['#111', 0.04, 0.04]], s1: ['#111', 0.03] }, // offset print
+  { f: ['#141414'], gl: '#ff1e1e', s1: ['#ff1e1e', 0.04] }, // dark red neon
+  { f: ['#fdfbfb', '#ebedee'], s1: ['#c9a227', 0.05], s2: ['#fff8dc', 0.11], dsh: ['rgba(0,0,0,.4)', 0.3, 0.1], dc: 'stars' }, // wedding
+  { f: ['#00c6ff', '#0072ff'], s1: ['#ffffff', 0.06], ls: ['rgba(0,40,90,.6)', 0.4] }, // ocean long
+  { f: ['#ff512f', '#dd2476'], gd: 'h', s1: ['#ffffff', 0.05], dsh: ['rgba(221,36,118,.55)', 0.45, 0.08], hl: 1 }, // sunset pop
+  { f: ['#ffffff'], s1: ['#111', 0.09], s2: ['#ffde59', 0.19], ex: ['#111', 0.08] }, // youtube thumbnail
+  { f: ['#fff200'], s1: ['#000', 0.1], ex: ['#000', 0.1], dsh: ['rgba(0,0,0,.7)', 0.3, 0.15] }, // thumbnail yellow
+  { f: ['#ffffff', '#ffd6e0'], gl: '#ff7aa2', hl: 1, dc: 'hearts' }, // love glow
+  { f: ['#b8c6db', '#f5f7fa'], s1: ['#3f4c6b', 0.05], hg: 1, hl: 1, dc: 'sparkle' }, // silver holo
+];
+
 const CACHE = new Map();
 /** style i of a section */
 export function waStyle(sec, i) {
@@ -45,6 +92,7 @@ export function waStyle(sec, i) {
   const r = rng(hash(key));
   let s;
   const H = () => r() * 360;
+  if (sec === 'PRO') { s = { w: 900, ...PRO[i % PRO.length] }; CACHE.set(key, s); return s; }
   if (FAM[sec]) { const [a, b] = FAM[sec]; let h = a + r() * (((b - a + 360) % 360) || 30); s = base(r, h % 360); }
   else switch (sec) {
     case 'Christmas': {
@@ -126,13 +174,16 @@ export function drawWA(ctx, s, text, x, y, px, lt = 0) {
   ctx.save();
   ctx.lineJoin = 'round'; ctx.miterLimit = 2;
   if (s.bx) { const p = px * 0.22; ctx.shadowColor = 'transparent'; ctx.fillStyle = s.bx; ctx.fillRect(x - tw / 2 - p, y - px * 0.62, tw + p * 2, px * 1.24); }
+  if (s.dsh) { ctx.save(); ctx.shadowColor = s.dsh[0]; ctx.shadowBlur = px * s.dsh[1]; ctx.shadowOffsetY = px * s.dsh[2]; ctx.fillStyle = s.dsh[0]; ctx.fillText(text, x, y); ctx.restore(); }
+  if (s.ls) { ctx.fillStyle = s.ls[0]; const n = Math.max(2, Math.round(s.ls[1] * px / 2)); ctx.globalAlpha = 0.5; for (let k = n; k >= 1; k--) ctx.fillText(text, x + k * 2, y + k * 2); ctx.globalAlpha = 1; }
+  if (s.sp) for (const [c, dx, dy] of s.sp) { let jx = dx * px, jy = dy * px; if (s.gt) { const q = Math.floor(lt * 12); jx *= 1 + 2.5 * Math.abs(Math.sin(q * 7.1)); jy += (Math.sin(q * 3.3) * 0.02) * px; } ctx.fillStyle = c; ctx.fillText(text, x + jx, y + jy); }
   // 3D depth
   if (s.ex) { const d = Math.max(1, Math.round(s.ex[1] * px)); ctx.fillStyle = s.ex[0]; ctx.strokeStyle = s.ex[0]; for (let k = d; k >= 1; k--) { if (s.s2) { ctx.lineWidth = px * s.s2[1]; ctx.strokeText(text, x + k * 0.7, y + k); } else if (s.s1) { ctx.lineWidth = px * s.s1[1]; ctx.strokeText(text, x + k * 0.7, y + k); } ctx.fillText(text, x + k * 0.7, y + k); } }
   if (s.s2) { ctx.lineWidth = px * s.s2[1]; ctx.strokeStyle = s.s2[0]; ctx.strokeText(text, x, y); }
-  if (s.s1) { ctx.lineWidth = px * s.s1[1]; ctx.strokeStyle = s.s1[0]; if (s.gl) { ctx.shadowColor = s.gl; ctx.shadowBlur = px * 0.35; } ctx.strokeText(text, x, y); ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; }
+  if (s.s1) { ctx.lineWidth = px * s.s1[1]; if (s.gs) { const g = ctx.createLinearGradient(x - tw / 2, 0, x + tw / 2, 0); s.gs.forEach((c, k) => g.addColorStop(k / Math.max(1, s.gs.length - 1), c)); ctx.strokeStyle = g; } else ctx.strokeStyle = s.s1[0]; if (s.gl) { ctx.shadowColor = s.gl; ctx.shadowBlur = px * 0.35; } ctx.strokeText(text, x, y); ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; }
   // fill (gradient / texture) — painted on a small canvas so the pattern stays inside the letters
   const f = s.f || ['#ffffff'];
-  if (f.length === 1 && !s.tx) {
+  if (f.length === 1 && !s.tx && !s.hl && !s.is && !s.hg) {
     ctx.fillStyle = f[0];
     if (s.gl) { ctx.shadowColor = s.gl; ctx.shadowBlur = px * 0.5; ctx.fillText(text, x, y); ctx.shadowBlur = px * 0.2; }
     ctx.fillText(text, x, y);
@@ -143,9 +194,12 @@ export function drawWA(ctx, s, text, x, y, px, lt = 0) {
     try { cx.letterSpacing = ctx.letterSpacing || '0px'; } catch (e) {}
     let g;
     if (f.length === 1) g = f[0];
+    else if (s.hg) { const sh = ((lt * 0.35) % 1) * tw * 2; g = cx.createLinearGradient(w / 2 - tw / 2 - sh, 0, w / 2 + tw * 1.5 - sh, 0); const n = f.length; for (let k = 0; k <= n * 2; k++) g.addColorStop(k / (n * 2), f[k % n]); }
     else { g = s.gd === 'h' ? cx.createLinearGradient(w / 2 - tw / 2, 0, w / 2 + tw / 2, 0) : cx.createLinearGradient(0, h / 2 - px * 0.45, 0, h / 2 + px * 0.45); f.forEach((col, k) => g.addColorStop(k / (f.length - 1), col)); }
     cx.fillStyle = g; cx.fillText(text, w / 2, h / 2);
     if (s.tx) texture(cx, s.tx, w, h, px);
+    if (s.hl) { cx.save(); cx.globalCompositeOperation = 'source-atop'; const g2 = cx.createLinearGradient(0, h / 2 - px * 0.5, 0, h / 2 + px * 0.05); g2.addColorStop(0, 'rgba(255,255,255,.75)'); g2.addColorStop(0.55, 'rgba(255,255,255,.15)'); g2.addColorStop(0.56, 'rgba(255,255,255,0)'); cx.fillStyle = g2; cx.fillRect(0, 0, w, h); cx.restore(); }
+    if (s.is) { cx.save(); cx.globalCompositeOperation = 'source-atop'; cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillText(text, w / 2 + px * 0.03, h / 2 + px * 0.04); cx.globalCompositeOperation = 'source-atop'; cx.fillStyle = 'rgba(255,255,255,.35)'; cx.fillText(text, w / 2 - px * 0.03, h / 2 - px * 0.04); cx.restore(); }
     if (s.gl) { ctx.shadowColor = s.gl; ctx.shadowBlur = px * 0.45; }
     ctx.drawImage(c, 0, 0, w, h, x - w / 2, y - h / 2, w, h);
   }

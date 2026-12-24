@@ -117,3 +117,7 @@
   ✦ Text effects / ▤ Text template, and selected text › ✦ Effects. Tap effect = selected text gets it (or a new text is added).
 - Ready styles / Text colour / Outline in the old Text panel remove the word art (so they still work).
 - Undo: revert this commit.
+- Dec 24 2026 (owner "ক্যাপ কার্ড এর মত প্রফেশনাল"): new first section **PRO** in Text effects — 40 hand-made looks: chrome 3D,
+  luxury gold, neon tubes, fire, frozen, RGB split, moving glitch, moving holographic, retro 80s, long shadows, gradient outline,
+  comic pop, labels, cinema subtitle, emboss, thumbnail styles … New drawWA fields: hl gloss, is bevel, ls long shadow,
+  sp offset copies, gs gradient outline, hg moving rainbow, gt glitch, dsh soft drop shadow (textfx.js).
