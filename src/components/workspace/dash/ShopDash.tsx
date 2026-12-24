@@ -206,6 +206,7 @@ export const ShopDash: React.FC<{ store: ShopLite; seeOrders: boolean; canConfir
           </section>
         </div>
         {(pays.length > 0 || (rep?.cod_waiting || 0) > 0) && <section className="sd-c"><h3>PAID BY <small>{RNAME[range]}</small></h3><div className="sd-pay">{pays.map(([k, l], i) => <div key={k} className={cls[i]}><img src={PAY[k]} alt={k} /><b className="num">{taka(sum(l))}</b><span>{bn(l.length)}টা অর্ডার{k === 'cod' ? ', ক্যাশ' : ''}</span></div>)}{(rep?.cod_waiting || 0) > 0 && <div className="xb"><div style={{ height: 38, color: 'var(--xc)' }}><Truck size={28} /></div><b className="num">{taka(rep!.cod_waiting)}</b><span>কুরিয়ারের পথে, এখনও পাননি</span></div>}</div></section>}
+        {rep && <section className="sd-c" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, padding: 15 }}><button type="button" className="sd-do p" onClick={() => onOpen('expenses')} data-testid="dash-expenses">EXPENSES</button><button type="button" className="sd-do" onClick={() => onOpen('reports')} data-testid="dash-report">FULL REPORT</button></section>}
         <ShopInsights orders={orders as unknown as React.ComponentProps<typeof ShopInsights>['orders']} products={prods} onStock={() => onOpen('products')} card="border border-slate-200 bg-white p-3" />
       </div>
     );

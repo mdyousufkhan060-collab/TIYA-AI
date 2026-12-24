@@ -82,3 +82,4 @@ How the apps get changes:
 - 2026-12-20 Admin Customers four parts — web only (admin), no store update.
 - 2026-12-20 Facebook sign-in — web only; Android app loads the site, no new APK. Microsoft Store: none.
 - 2026-12-20 Install scope /app + shop Facebook sign-in — web only, no APK/Store update.
+- Dec 24 2026 screenshot by voice — ANDROID: needs ROSE 65 (also carries 63 + 64). WINDOWS: needs 1.8.8 (also carries 1.8.7). The menu change is web only.

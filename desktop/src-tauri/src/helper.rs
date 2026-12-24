@@ -304,6 +304,10 @@ fn run_job(screen: &mut Screen, j: &Value) -> (&'static str, Value, String) {
     if let Some(r) = crate::transfer::run(&kind, &p, &|t: &str| blocked(t)) {
         return r;
     }
+    // Dec 24 2026 (owner): screenshot, saved and copied (shot.rs)
+    if let Some(r) = crate::shot::run(&kind, &|t: &str| blocked(t)) {
+        return r;
+    }
     // Dec 5 2026 (owner): lock / sleep / brightness / battery / Wi-Fi & Bluetooth page / window (system.rs)
     if let Some(r) = crate::system::run(&kind, &p, yes) {
         return r;
@@ -415,10 +419,6 @@ fn run_job(screen: &mut Screen, j: &Value) -> (&'static str, Value, String) {
                 Err(e) => no(&e),
             }
         }
-        "screenshot" => match screenshot() {
-            Ok(path) => ("done", json!({ "path": path }), "স্ক্রিনশট সেভ হয়েছে: Pictures\\ROSE".to_string()),
-            Err(e) => no(&e),
-        },
         "read_screen" => {
             std::thread::sleep(Duration::from_millis(300));
             match screen.read() {
@@ -499,19 +499,6 @@ fn run_job(screen: &mut Screen, j: &Value) -> (&'static str, Value, String) {
         "system_info" => ("done", json!({ "pc": pc_name(), "os": os_name() }), format!("PC: {}", pc_name())),
         _ => no(&format!("'{}' কাজটা ROSE এখনো জানে না।", kind)),
     }
-}
-
-fn screenshot() -> Result<String, String> {
-    let mons = xcap::Monitor::all().map_err(|e| e.to_string())?;
-    let m = mons.iter().find(|m| m.is_primary().unwrap_or(false)).or(mons.first()).ok_or("no screen")?;
-    let img = m.capture_image().map_err(|e| e.to_string())?;
-    let home = std::env::var("USERPROFILE").unwrap_or_default();
-    let dir = PathBuf::from(home).join("Pictures").join("ROSE");
-    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    let t = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
-    let path = dir.join(format!("screenshot {}.png", t));
-    img.save(&path).map_err(|e| e.to_string())?;
-    Ok(path.to_string_lossy().to_string())
 }
 
 // ---------------- the open window (UI Automation) ----------------

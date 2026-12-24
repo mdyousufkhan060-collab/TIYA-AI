@@ -23,9 +23,9 @@ export const ADMIN_VIEWS: AdminView[] = [
   { v: 'domain', part: 'g_website', name: '5.2 Domain', what: 'own domain connect / ডোমেইন' },
   { v: 'seo', part: 'g_website', name: '5.3 SEO', what: 'Google ranking, SEO / গুগল, এসইও' },
   { v: 'landing', part: 'g_website', name: '5.4 Landing pages', what: 'landing page for ads, one or more products / ল্যান্ডিং পেজ' },
-  { v: 'reports', part: 'g_growth', name: '6.1 Reports', what: 'profit, sales reports / রিপোর্ট, লাভ' },
-  { v: 'visitors', part: 'g_growth', name: '6.2 Visitors', what: 'live visitors / ভিজিটর' },
-  { v: 'pixels', part: 'g_growth', name: '6.3 Pixels', what: 'Facebook / TikTok / Google pixel / পিক্সেল' },
+  { v: 'reports', name: '01 Dashboard › Money › Full report', what: 'profit, sales reports / রিপোর্ট, লাভ' },
+  { v: 'visitors', name: '01 Dashboard › Visitors › Full report', what: 'live visitors / ভিজিটর' },
+  { v: 'pixels', name: '06 Tracking & Pixels', what: 'Facebook / TikTok / Google pixel / পিক্সেল' },
   { v: 'autopilot', part: 'g_rose', name: '7.1 Auto-pilot', what: 'ROSE automatic work / অটো-পাইলট' },
   { v: 'askrose', part: 'g_rose', name: '7.2 Ask ROSE', what: 'ask ROSE to change the website design' },
   { v: 'staff', name: '08 Staff', what: 'staff, team, roles / স্টাফ, কর্মী' },
@@ -41,6 +41,7 @@ export async function openAdminView(v: string, scroll = false): Promise<boolean>
   for (let t = 0; t < 20 && !q('[data-testid^="admin-go-"]'); t++) await wait(300);
   if (view.part && !q(`[data-testid="admin-kids-${view.part}"]`)) { q(`[data-testid="admin-part-${view.part}"]`)?.click(); await wait(600); }
   const b = q(`[data-testid="admin-go-${v}"]`);
+  if (!b && (v === 'reports' || v === 'visitors')) { window.dispatchEvent(new CustomEvent('rose-store-tab', { detail: v })); await wait(900); return true; } // no bar of its own since Dec 24 2026
   if (!b) return false;
   b.click();
   b.scrollIntoView({ block: 'nearest', behavior: 'smooth' });

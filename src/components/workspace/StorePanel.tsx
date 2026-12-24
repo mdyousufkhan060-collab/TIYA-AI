@@ -2143,8 +2143,11 @@ const AdminFrame: React.FC<{
     const out: NavGroup[] = [];
     const dash = barOf('dashboard');
     if (dash) { used.add('dashboard'); out.push({ k: 'dashboard', go: 'dashboard', t: nice(dash[2]), s: dash[5] || undefined, ic: dash[3], c: dash[4], items: [] }); }
+    // 🔒 Dec 24 2026 23:18 (owner): Reports and Visitors repeat the Dashboard, so they have no bars; their full pages open from
+    // Dashboard › Money (EXPENSES, FULL REPORT) and Dashboard › Visitors (FULL REPORT). Menu search still finds them.
+    if (dash) { used.add('reports'); used.add('visitors'); }
     for (const g of SHOP_GROUPS) {
-      const items: NavItem[] = g.keys.flatMap((k) => { const b = barOf(k); if (b) { used.add(k); const rn = SUB_NAME[k]; return [{ v: k, ic: b[3], t: rn ? rn[0] : nice(b[2]), s: (k === 'incomplete' && b[5] ? `${b[5]} waiting · call them` : '') || (rn && rn[1]) || b[5] || undefined }]; } return extraItems[k] ? [extraItems[k]] : []; });
+      const items: NavItem[] = g.keys.filter((k) => !(dash && (k === 'reports' || k === 'visitors'))).flatMap((k) => { const b = barOf(k); if (b) { used.add(k); const rn = SUB_NAME[k]; return [{ v: k, ic: b[3], t: rn ? rn[0] : nice(b[2]), s: (k === 'incomplete' && b[5] ? `${b[5]} waiting · call them` : '') || (rn && rn[1]) || b[5] || undefined }]; } return extraItems[k] ? [extraItems[k]] : []; });
       if (!items.length) continue;
       if (items.length === 1) { const i = items[0]; out.push({ k: g.k, go: i.v, t: i.t, s: i.s, ic: i.ic || g.ic, c: g.c, items: [] }); continue; }
       out.push({ k: g.k, t: g.t, s: g.s, ic: g.ic, c: g.c, items });
@@ -2155,7 +2158,7 @@ const AdminFrame: React.FC<{
     return out;
   })();
   const grouped = (
-    <AdminNav groups={navGroups} active={current === 'home' ? 'dashboard' : current} light={light} onGo={pick} label="" storeKey={`shop:${store.id}`} dense />
+    <AdminNav groups={navGroups} active={['home', 'reports', 'expenses', 'visitors'].includes(current) ? 'dashboard' : current} light={light} onGo={pick} label="" storeKey={`shop:${store.id}`} dense />
   );
   const side = (
     <>

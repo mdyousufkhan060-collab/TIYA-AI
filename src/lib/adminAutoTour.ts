@@ -13,7 +13,7 @@ const STEPS: Array<{ part?: string; go: string }> = [
   { part: 'g_orders', go: 'delivery' },
   { part: 'g_messages', go: 'chat' },
   { part: 'g_website', go: 'seo' },
-  { part: 'g_growth', go: 'reports' },
+  { go: 'pixels' },
   { part: 'g_rose', go: 'autopilot' },
   { go: 'staff' },
 ];

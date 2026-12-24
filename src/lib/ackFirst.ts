@@ -7,6 +7,7 @@
  * the job runs. Quick look-ups inside her own head (memory, guide, who talks) are not jobs and stay as they were. Own file.
  */
 const JOBS: Record<string, string> = {
+  take_screenshot: 'স্ক্রিনশট নিচ্ছি',
   customer_inbox: 'কাস্টমারের মেসেজটা দেখছি', shop_control: 'দোকানের আসল হিসাবটা দেখছি', ads_report: 'অ্যাডের রিপোর্টটা দেখছি', make_bill: 'বিলের কাজটা ধরছি',
   pc_task: 'পিসিতে কাজটা শুরু করছি', pc_control: 'পিসিতে করে দিচ্ছি', phone_task: 'ফোনে কাজটা শুরু করছি', find_place: 'খুঁজে দেখছি',
 };

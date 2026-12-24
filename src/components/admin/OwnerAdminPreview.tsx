@@ -12,7 +12,7 @@ const BARS: Array<{ no: string; t: string; s: string; ic: string; open: string }
   { no: '03', t: 'Orders', s: 'orders · shield · print · courier', ic: '🧾', open: 'orders' },
   { no: '04', t: 'Messages', s: 'live chat · inbox', ic: '💬', open: 'chat' },
   { no: '05', t: 'Website', s: 'design · domain · SEO · landing', ic: '🌐', open: 'design' },
-  { no: '06', t: 'Reports & visitors', s: 'reports · visitors · pixels', ic: '📈', open: 'reports' },
+  { no: '06', t: 'Tracking & Pixels', s: 'Facebook · TikTok · Google', ic: '📈', open: 'pixels' },
   { no: '07', t: 'ROSE', s: 'auto-pilot · ask ROSE', ic: '🤖', open: 'autopilot' },
   { no: '08', t: 'Staff', s: 'team · roles', ic: '👥', open: 'staff' },
   { no: '09', t: 'Support', s: 'help · plans', ic: '🎧', open: 'support' },

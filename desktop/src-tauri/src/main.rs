@@ -22,6 +22,7 @@ mod cursor; // Dec 13 2026: ROSE's pink mouse (1.8.5)
 mod loadguard; // Dec 15 2026: reload by itself if the window stays black (1.8.6)
 mod hand; // Dec 23 2026: HAND ON — finger moves the mouse, pinch clicks
 mod screens; // Dec 23 2026: two monitors — ROSE on the other screen
+mod shot; // Dec 24 2026: screenshot saved + copied (1.8.8)
 
 fn data_dir(app: &AppHandle) -> PathBuf {
     let d = app.path().app_local_data_dir().unwrap_or_else(|_| std::env::temp_dir().join("ROSE"));

@@ -81,6 +81,10 @@ pub fn wheel_fg(up: bool) {
 pub fn wheel_fg(_up: bool) {}
 
 #[cfg(windows)]
+pub fn front_title() -> String { fg_title() } // shot.rs
+#[cfg(not(windows))]
+pub fn front_title() -> String { String::new() }
+#[cfg(windows)]
 fn fg_title() -> String {
     let mut b = [0u16; 512];
     let n = unsafe { GetWindowTextW(GetForegroundWindow(), b.as_mut_ptr(), 512) };

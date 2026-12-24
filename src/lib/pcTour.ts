@@ -41,7 +41,7 @@ export const ADMIN_TOUR: string[] = [
   '3.4 Delivery: ওজন অনুযায়ী ডেলিভারি চার্জ, Steadfast-এ সরাসরি বুকিং, Pathao, RedX, Paperfly, eCourier।',
   '04 Messages: কাস্টমারের লাইভ চ্যাট — ROSE নিজে উত্তর দেয়, মালিকও দিতে পারে।',
   '05 Website: ব্যানার, নিজের ডোমেইন আর SEO — Google-এ দোকান কেমন দেখাচ্ছে তার রিপোর্ট।',
-  '06 Reports & visitors: মাসের বিক্রি, খরচ, লাভ, ভিজিটর আর পিক্সেল।',
+  '06 Tracking & Pixels: Facebook, TikTok আর Google পিক্সেল। (বিক্রি, খরচ, লাভ আর ভিজিটর 01 Dashboard-এ।)',
   '07 ROSE: Auto-pilot — ROSE নিজে কাস্টমার সামলায়, ছাড়ের নিয়ম মেনে, দরকার হলে মালিককে জিজ্ঞেস করে।',
   '08 Staff: Gmail দিয়ে ম্যানেজার, মডারেটর বা সাপোর্ট যোগ করা যায়, প্রত্যেকে শুধু নিজের অংশ দেখে।',
 ];
