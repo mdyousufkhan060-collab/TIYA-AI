@@ -6,6 +6,7 @@
  */
 import React from 'react';
 import { ShopPhoneRail } from './ShopPhoneRail';
+import { HomeEditor } from './HomeEditor'; // 🔒 Dec 24 2026
 
 const K: React.FC<{ c?: string; children: React.ReactNode }> = ({ c = 'text-pink-300', children }) => <p className={`text-xs font-bold tracking-[0.3em] ${c}`}>{children}</p>;
 const H2: React.FC<{ children: React.ReactNode }> = ({ children }) => <h2 className="mt-2 text-[30px] font-extrabold leading-[1.1] tracking-tight md:text-[44px]">{children}</h2>;
@@ -79,6 +80,8 @@ export const HomeV2: React.FC<{ appUrl: string; signedIn: boolean }> = ({ appUrl
         </a>
       </div>
     </Sec>
+
+    <HomeEditor />
 
     {/* TEMPLATES */}
     <section id="templates" className="border-t border-white/[0.06] py-16 md:py-24">
