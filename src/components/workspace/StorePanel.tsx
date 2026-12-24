@@ -40,7 +40,8 @@ import { ensureNamePlate } from '../../lib/shopNamePlate'; // 🔒 Dec 14 2026: 
 import { ZayanPostCard, type NewPost } from './ZayanPostCard'; // 🔒 Dec 14 2026: ZAYAN post after a new product
 import { miraDescribe } from '../../lib/miraDescribe'; // 🔒 Dec 14 2026: MIRA writes empty descriptions // 🔒 Dec 14 2026: back-in-stock waiting customers
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import ProductPhotos from './ProductPhotos'; // 🔒 Dec 24 2026: product photos, big + scroll strip, up to 200
+import ProductPhotos from './ProductPhotos';
+import { stayInAdmin, leftAdmin } from '../../lib/stayInAdmin'; // 🔒 Dec 24 2026 // 🔒 Dec 24 2026: product photos, big + scroll strip, up to 200
 import { ChevronRight, ExternalLink, Loader2, Menu, Moon, Plus, Sun, Trash2, X } from 'lucide-react';
 import { ShopPlanPage } from '../premium/MyPlans';
 import { ShopPlanBar } from './ShopPlanBar';
@@ -2031,6 +2032,8 @@ const AdminFrame: React.FC<{
   // opened inside the ROSE app / ROSE site (/app): only ROSE's own users (owner, admin, monitor, manager…) get here
   const inRoseApp = typeof window !== 'undefined' && /^\/app/.test(window.location.pathname);
   const [open, setOpen] = useState(false);
+  // 🔒 Dec 24 2026: reopening the page brings the admin back, not ROSE's home (lib/stayInAdmin.ts)
+  useEffect(() => { stayInAdmin(store.id); const t = window.setInterval(() => stayInAdmin(store.id), 60000); return () => { window.clearInterval(t); leftAdmin(); }; }, [store.id]);
   const pick = (k: string) => { setOpen(false); onPick(k); };
   // computer: ☰ shows / hides the bars on the left; they stay open while you open one bar after another
   const [sideOn, setSideOn] = useState(true);

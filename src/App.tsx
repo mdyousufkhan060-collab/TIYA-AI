@@ -181,6 +181,7 @@ import { clearModeContext, refreshModeContext, refreshParcelsContext } from './u
 import { openInChrome, pcJobBusy } from './lib/pcAgent';
 import { isPcApp } from './lib/pcVad';
 import { WEATHER_Q, weatherNow } from './lib/weatherNow';
+import { wasInAdmin } from './lib/stayInAdmin'; // 🔒 Dec 24 2026
 
 function makeId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -524,6 +525,7 @@ export default function App() {
       if (window.sessionStorage.getItem('rose_open') === 'store') return 'store';
       const saved = JSON.parse(window.localStorage.getItem('rose_open') || 'null');
       if (saved?.v === 'store' && Date.now() - Number(saved.t || 0) < 15 * 60 * 1000) return 'store';
+      if (wasInAdmin()) return 'store'; // 🔒 Dec 24 2026: the admin was open → it opens again (lib/stayInAdmin.ts)
       return null;
     } catch {
       return null;
