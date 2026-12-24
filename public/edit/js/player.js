@@ -1,4 +1,5 @@
 // MY ROSE BD Editing — live preview: plays the timeline on a canvas, with sound, in sync.
+import { needsVision, processItem, visEl } from './vision.js';
 import { S, media, layout, clipDur, totalDur, canvasSize, emit } from './store.js';
 import { drawFrame } from './render.js';
 
@@ -85,11 +86,20 @@ function sync(t, hard) {
 export function draw() {
   if (!ctx || !S.P) return;
   for (const k in boxes) delete boxes[k];
-  drawFrame(ctx, S.P, S.t, canvas.width, canvas.height, it => elFor(it), { boxes, logo });
+  drawFrame(ctx, S.P, S.t, canvas.width, canvas.height, it => { const e = elFor(it); if (!needsVision(it)) return e; kickVision(it, e); return visEl(it, e); }, { boxes, logo });
   // remember canvas pixels -> css pixels factor for dragging
   boxes._k = canvas.width / (parseFloat(canvas.style.width) || canvas.width);
 }
 
+// Remove BG / Retouch / Auto reframe: process the current picture in the background, then draw again
+const visBusy = new Set(), visKey = new Map();
+function kickVision(it, e) {
+  if (!e || visBusy.has(it.id)) return;
+  const key = (e.currentTime != null ? e.currentTime.toFixed(2) : 'img') + '|' + JSON.stringify(it.vis);
+  if (visKey.get(it.id) === key) return;
+  visBusy.add(it.id);
+  processItem(it, e, key).then(r => { visKey.set(it.id, key); visBusy.delete(it.id); if (r && !playing) draw(); }).catch(() => visBusy.delete(it.id));
+}
 function loop(ts) {
   if (!playing) return;
   const end = totalDur(S.P);

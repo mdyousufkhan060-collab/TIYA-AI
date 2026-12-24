@@ -1,4 +1,5 @@
 // MY ROSE BD Editing — makes the final MP4 on the user's own device (WebCodecs), with the MY ROSE BD ending banner.
+import { needsVision, processItem, visEl } from './vision.js';
 import { media, layout, clipDur, totalDur, canvasSize } from './store.js';
 import { drawFrame } from './render.js';
 import { mixProject } from './audiomix.js';
@@ -98,7 +99,11 @@ export async function exportVideo(P, opts) {
       for (const l of L) if (t >= l.start && t < l.end) { const v = els.get(l.clip.id); if (v) seeks.push(seekTo(v, srcTime(l.clip, t - l.start), tol)); }
       for (const o of P.overlays) { const d = clipDur(o); if (t >= o.start && t < o.start + d) { const v = els.get(o.id); if (v) seeks.push(seekTo(v, srcTime(o, t - o.start), tol)); } }
       await Promise.all(seeks);
-      drawFrame(ctx, P, t, W, H, getEl, { logo: logoW, noMark: !opts.mark });
+      const vis = [];
+      for (const l of L) if (t >= l.start && t < l.end && needsVision(l.clip)) vis.push(processItem(l.clip, getEl(l.clip), 'x' + i));
+      for (const o of P.overlays) { const d = clipDur(o); if (t >= o.start && t < o.start + d && needsVision(o)) vis.push(processItem(o, getEl(o), 'x' + i)); }
+      await Promise.all(vis);
+      drawFrame(ctx, P, t, W, H, it => { const e = getEl(it); return needsVision(it) ? visEl(it, e) : e; }, { logo: logoW, noMark: !opts.mark });
     } else {
       drawEnd(ctx, W, H, (i - frames) / Math.max(1, endFrames - 1), pick, logoB, logoW);
     }

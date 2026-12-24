@@ -6,3 +6,15 @@
 - Deploy note: Vercel missed the 720f1b7 push; always check the live file after pushing.
 - (08:20) Logo C redrawn bigger: rose cropped to its edges so it fills the logo; header logo 38px, home 58px, editor 36px; app icons redrawn.
 - (08:35) Home like CapCut: top bar removed (logo stays in bottom tabs / Me), banner fills the top with a round ☀ button on it; banner text laid out in a column so long lines no longer hit the button. All home tools, All tools, bottom tabs and ☀ checked on phone and PC: 0 errors.
+
+## (09:00-10:00) The NEXT tools made working
+- Remove BG + Background blur (real, follows the person): `js/vision.js` (MediaPipe Selfie Segmentation, Apache-2.0, self-hosted in `public/edit/vendor/selfie/`, ~12 MB, loaded only when first used), panels in `js/visiontools.js`. Preview processes in the background (`player.js` kickVision), export waits per frame (`export.js`).
+- Retouch: skin areas (YCbCr) inside the person → smooth + fair; sliders Smooth / Fair.
+- Auto reframe: new size chips + "Follow the person" (mask centre, smoothed) → `render.js` shifts the cover crop.
+- Audio effects (voice changer, 12): `js/audiofx.js` (pitch shift without length change, echo, hall, telephone, radio, megaphone, underwater, vibrato, robot, monster, sweet) — uses the same "clean sound" slot as Reduce noise.
+- Auto cut (remove silences): `js/autocut.js` — splits clips into talking parts; toast shows seconds removed; Undo restores.
+- Draw: `js/draw.js` — pen, marker, neon, eraser, 10 colours, size, undo, clear → full-frame picture overlay at the playhead.
+- Motion blur: clip setting `mblur` + `mblurAng` in `render.js`.
+- Stabilize: `js/stabilize.js` — block matching at 10 fps on a small grey copy, smoothed path, inverse shift with 8% zoom.
+- Auto captions + Text to voice: `js/aikey.js` — the user's own Gemini key from ROSE (`localStorage tiya_settings_v1.apiKey`), no MY ROSE BD cost; if missing, a "ROSE-এ key বসান" button. Tested with a mocked Gemini reply only (sandbox has no internet) — needs one real test.
+- Still SOON (need big AI servers): AI video, AI expand, AI remix, AI extend, Lip sync, Eye contact, Relight, AI remove, Camera tracking, Generate media, AI avatar, AI text FX, Optical flow, Super resolution, Color match.

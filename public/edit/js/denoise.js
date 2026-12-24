@@ -4,7 +4,7 @@ import { media, uid, loadInfo, emit } from './store.js';
 import { decode } from './audiomix.js';
 import { cleanChannel } from './voicedsp.js';
 
-function wavBlob(chs, sr) {
+export function wavBlob(chs, sr) {
   const n = chs[0].length, c = chs.length, ab = new ArrayBuffer(44 + n * c * 2), v = new DataView(ab);
   const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
   w(0, 'RIFF'); v.setUint32(4, 36 + n * c * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true);

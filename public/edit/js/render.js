@@ -3,6 +3,8 @@ import { layout, clipDur } from './store.js';
 import { drawPlate, drawSub } from './textplates.js';
 import { inState, comboState, textAnim, textPartState, newState } from './animlib.js';
 import { genFilter } from './filtergen.js';
+import { centerFor } from './vision.js';
+import { stabAt } from './stabilize.js';
 export const getFilter = k => FILTERS[k] || genFilter(k);
 const BLUR = {};
 
@@ -202,6 +204,8 @@ export function drawMedia(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes
   const a = animState(it.anim, lt, dur);
   const tf = it.tf || {};
   let scale = (tf.scale || 1) * a.scale * (mod.scale || 1), dx = a.dx * W + (mod.dx || 0), dy = a.dy * H + (mod.dy || 0);
+  if (it.stab) { const st = it.reverse ? (it.out - lt * (it.speed || 1)) : ((it.in || 0) + lt * (it.speed || 1)); const [sx2, sy2] = stabAt(it.stab, st); scale *= 1.08; dx += sx2 * bw * scale; dy += sy2 * bh * scale; }
+  if (!isOverlay && it.vis && it.vis.reframe) { const c = centerFor(it); if (c) { const mx = Math.max(0, (bw - W) / 2), my = Math.max(0, (bh - H) / 2); dx += Math.max(-mx, Math.min(mx, (0.5 - c[0]) * bw)); dy += Math.max(-my, Math.min(my, (0.5 - c[1]) * bh)); } }
   const e = it.effect || 'none', prog = dur > 0 ? lt / dur : 0;
   if (e === 'slowzoom') scale *= 1 + 0.15 * prog;
   if (e === 'zoomout') scale *= 1.15 - 0.15 * prog;
@@ -231,6 +235,8 @@ export function drawMedia(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes
   const FT = getFilter(it.filter);
   const draw = (f) => {
     ctx.filter = f || 'none'; ctx.drawImage(el, sx, sy, cw, ch, -bw / 2, -bh / 2, bw, bh);
+    // Motion blur: soft streaks along the picture's movement direction
+    if (it.mblur > 0.01) { const ga = ctx.globalAlpha, ang = (it.mblurAng || 0) * Math.PI / 180, L = it.mblur * Math.max(bw, bh) * 0.018; for (let j = 1; j <= 4; j++) for (const sg of [-1, 1]) { ctx.globalAlpha = ga * 0.14; ctx.drawImage(el, sx, sy, cw, ch, -bw / 2 + Math.cos(ang) * L * j * sg, -bh / 2 + Math.sin(ang) * L * j * sg, bw, bh); } ctx.globalAlpha = ga; }
     const withF = FT && f && pre && f.includes(pre);
     // Portrait blur + Beauty glow use one small blurred copy (made at quarter size, so it stays fast)
     if (withF && (FT.pb || FT.gl)) {
