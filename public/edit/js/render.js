@@ -5,7 +5,8 @@ import { inState, comboState, textAnim, textPartState, newState } from './animli
 import { genFilter } from './filtergen.js';
 import { centerFor } from './vision.js';
 import { stabAt } from './stabilize.js';
-export const getFilter = k => FILTERS[k] || genFilter(k);
+import { ccFilter } from './ccfilters.js';
+export const getFilter = k => FILTERS[k] || genFilter(k) || ccFilter(k); // c: = CapCut-style names (ccfilters.js)
 const BLUR = {};
 
 export const FILTERS = {

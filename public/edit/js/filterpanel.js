@@ -6,6 +6,7 @@
 import { S, media, change, layout } from './store.js';
 import { FILTERS, getFilter } from './render.js';
 import { GEN_SECTIONS, sectionIds, genFilter, byTint } from './filtergen.js';
+import { CC_CATS, ccIds } from './ccfilters.js';
 import * as player from './player.js';
 import { openPanel, toast } from './tools.js';
 import { frameAt } from './strip.js';
@@ -23,16 +24,21 @@ const SPECIAL = {
 };
 // tabs in CapCut's order, then our extra kinds of video
 const O = n => OLD[n] || [], G = n => sectionIds(n);
+// Dec 24 2026 (owner): CapCut's 32 sections in CapCut's order with CapCut's filter names first (ccfilters.js),
+// then our related looks after them, then our extra kinds of video
+const OLDTABS = {
+  Featured: () => [...O('Featured'), ...mix(['Beauty', 'Portrait'], [0], [0, 1, 3, 5], 40)], Christmas: SPECIAL['Christmas 🎄'], 'New Year': SPECIAL['New Year 🎆'], NEW: SPECIAL.NEW, Hits: SPECIAL.Hits,
+  Life: () => [...O('Life'), ...G('Vlog')], Landscape: () => [...O('Landscape'), ...G('Travel')], Portrait: () => [...O('Portrait'), ...G('Portrait')],
+  'Winter Day': () => G('Seasons').filter(id => [0, 2, 9].includes(+id.split(':')[4]) || id.split(':')[2] === '1'), Mono: () => [...O('Mono'), ...G('B&W')], Movies: () => [...O('Movies'), ...G('Cinematic')],
+  Retro: () => [...O('Retro'), ...G('Retro')], Tools: () => [...O('Mobile'), ...G('Mobile')], Alternative: () => [...G('Moody'), ...G('Anime')], Night: () => [...O('Night'), ...G('Night')],
+  'Cool Filter': () => [...O('Cool'), ...byTint([2, 4, 7], 300)], 'Warm Filter': () => [...O('Warm'), ...byTint([1, 5, 10], 300)], Food: () => [...O('Food'), ...G('Food')],
+  'Photo Booth': () => G('B&W').filter(id => +id.split(':')[2] >= 2).concat(G('Retro').filter(id => id.split(':')[2] === '3')), CCD: () => ['ccd', 'y2k', ...G('Mobile').filter(id => [6, 7].includes(+id.split(':')[3])), ...G('Retro').filter(id => id.split(':')[2] === '4')],
+  Pet: () => G('Kids'), Natural: () => G('Nature'), Creamy: () => [...O('Creamy'), ...byTint([11, 8], 300)], Film: () => [...O('Film'), ...G('Film')], Sundown: () => G('Sunset'), Mobile: () => G('Mobile'),
+};
+const CC_LABEL = { Christmas: 'Christmas 🎄', 'New Year': 'New Year 🎆' };
 const TABS = [
-  ['Featured', () => [...O('Featured'), ...mix(['Beauty', 'Portrait'], [0], [0, 1, 3, 5], 40)]],
-  ['Christmas 🎄', SPECIAL['Christmas 🎄']], ['New Year 🎆', SPECIAL['New Year 🎆']], ['NEW', SPECIAL.NEW], ['Hits', SPECIAL.Hits],
-  ['Life', () => [...O('Life'), ...G('Vlog')]], ['Landscape', () => [...O('Landscape'), ...G('Travel'), ...G('Sunset')]], ['Portrait', () => [...O('Portrait'), ...G('Portrait')]],
-  ['Winter Day', () => G('Seasons').filter(id => [0, 2, 9].includes(+id.split(':')[4]) || id.split(':')[2] === '1')], ['Mono', () => [...O('Mono'), ...G('B&W')]], ['Movies', () => [...O('Movies'), ...G('Cinematic')]],
-  ['Retro', () => [...O('Retro'), ...G('Retro')]], ['Tools', () => [...O('Mobile'), ...G('Mobile')]], ['Alternative', () => [...G('Moody'), ...G('Anime')]], ['Night', () => [...O('Night'), ...G('Night')]],
-  ['Cool Filter', () => [...O('Cool'), ...byTint([2, 4, 7], 300)]], ['Warm Filter', () => [...O('Warm'), ...byTint([1, 5, 10], 300)]], ['Food', () => [...O('Food'), ...G('Food')]],
-  ['Photo Booth', () => G('B&W').filter(id => +id.split(':')[2] >= 2).concat(G('Retro').filter(id => id.split(':')[2] === '3'))], ['CCD', () => ['ccd', 'y2k', ...G('Mobile').filter(id => [6, 7].includes(+id.split(':')[3])), ...G('Retro').filter(id => id.split(':')[2] === '4')]],
-  ['Pet', () => G('Kids')], ['Nature', () => G('Nature')],
-  ['Beauty', () => G('Beauty')], ['Selfie', () => G('Selfie')], ['Wedding', () => G('Wedding')], ['Islamic', () => G('Islamic')], ['Shop', () => G('Shop')], ['Party', () => G('Party')], ['Sports', () => G('Sports')], ['News', () => G('News')], ['Film', () => [...O('Film'), ...G('Film')]], ['Creamy', () => [...O('Creamy'), ...byTint([11, 8], 300)]], ['Seasons', () => G('Seasons')],
+  ...CC_CATS.map(([n], i) => [CC_LABEL[n] || n, () => [...ccIds(i), ...(OLDTABS[n] ? OLDTABS[n]() : [])]]),
+  ['Beauty', () => G('Beauty')], ['Selfie', () => G('Selfie')], ['Wedding', () => G('Wedding')], ['Islamic', () => G('Islamic')], ['Shop', () => G('Shop')], ['Party', () => G('Party')], ['Sports', () => G('Sports')], ['News', () => G('News')], ['Seasons', () => G('Seasons')],
 ];
 const CATS = {}; for (const [n, f] of TABS) CATS[n] = f;
 const CACHE_K = {};
@@ -154,7 +160,7 @@ function filtersTab(it, b) {
   const drawGrid = () => {
     grid.innerHTML = ''; if (more) { more.disconnect(); more = null; }
     let keys;
-    if (mode === 'search') { keys = Object.keys(FILTERS).filter(k => k !== 'none' && (!q || FILTERS[k].n.toLowerCase().includes(q) || (FILTERS[k].c || '').toLowerCase().includes(q))); if (q) for (const n of GEN_SECTIONS) for (const k of sectionIds(n)) { const F = genFilter(k); if (F.n.toLowerCase().includes(q) || n.toLowerCase().includes(q)) keys.push(k); } }
+    if (mode === 'search') { keys = []; if (q) CC_CATS.forEach(([cn, names], si) => names.forEach((nm, fi) => { if (nm.toLowerCase().includes(q) || cn.toLowerCase().includes(q)) keys.push(`c:${si}:${fi}`); })); keys.push(...Object.keys(FILTERS).filter(k => k !== 'none' && (!q || FILTERS[k].n.toLowerCase().includes(q) || (FILTERS[k].c || '').toLowerCase().includes(q)))); if (q) for (const n of GEN_SECTIONS) for (const k of sectionIds(n)) { const F = genFilter(k); if (F.n.toLowerCase().includes(q) || n.toLowerCase().includes(q)) keys.push(k); } }
     else if (mode === 'fav') keys = favs().filter(k => getFilter(k));
     else keys = catKeys(lastCat) || [];
     const none = el('button', 'fp-t none' + (!it.filter || it.filter === 'none' ? ' a' : ''), '<div class="fp-img"><span>⊘</span></div>');

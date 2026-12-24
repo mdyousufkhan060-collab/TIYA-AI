@@ -36,3 +36,18 @@
 - filterpanel.js: tiles alternate woman / man with the section's background (old model-w/m.jpg no longer used).
 - demos.js: transitions = woman → man; animations / effects = woman (old demo-girl.svg no longer used).
 - Old files kept on disk, unused. Test /tmp/edtest/mdl.py, mdl2.py: Filters, Night section, Transition, Animations — 0 errors.
+
+## (10:30) Filters arranged exactly like CapCut (owner: "হুবহু ক্যাপকাটের মতো")
+- Read CapCut desktop (owner's laptop, Filters panel) section by section: the 32 sections in CapCut's order
+  (Featured, Christmas, New Year, NEW, Hits, Life, Landscape, Portrait, Winter Day, Mono, Movies, Retro, Tools,
+  Alternative, Night, Cool Filter, Warm Filter, Food, Photo Booth, CCD, Pet, Natural, Creamy, Digital, Mobile, Film,
+  Sundown, Beach, Action, Early 2000s, Finish, Flash) and 871 filter names (Featured / NEW read in full, others the first ~18).
+- NEW js/ccfilters.js: CC_CATS (sections + names), ccFilter("c:<s>:<f>") builds our own colour recipe from the words
+  in the name (warm/amber/honey → warm layer, blue/winter/cool → cool, B&W/mono → grey, film/vintage → faded, soft/
+  dream → soft + glow, dark/moody → deep, bokeh/portrait → background blur, HD/4K → crisp ...) + a small steady
+  difference per name. render.js getFilter also reads c: ids, so preview and export use the same look.
+- filterpanel.js: tabs = CapCut's 32 (CapCut names first, then our related looks), then our extras (Beauty, Selfie,
+  Wedding, Islamic, Shop, Party, Sports, News, Seasons). Search also finds CapCut names.
+- models.js: Landscape, Winter Day, Night, Food, Pet, Beach, Sundown tiles show a matching picture with no person
+  (img/models/s-*.jpg, drawn here); all other sections show the owner's two people.
+- The names list is kept in docs/capcut-filter-names.txt. Test /tmp/edtest/cc.py: tabs, Landscape, Food, apply — 0 errors.
