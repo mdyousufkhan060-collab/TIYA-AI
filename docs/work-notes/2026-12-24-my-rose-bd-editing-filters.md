@@ -4,3 +4,4 @@
 - Category row stays on top while scrolling. Tap a tile = applied to the clip at once; Strength slider per clip.
 - Note: Canva credit ran out after 2 photos — food / landscape / night / winter / pet photos can be added later the same way.
 - Deploy note: Vercel missed the 720f1b7 push; always check the live file after pushing.
+- (08:20) Logo C redrawn bigger: rose cropped to its edges so it fills the logo; header logo 38px, home 58px, editor 36px; app icons redrawn.
