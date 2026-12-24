@@ -14,7 +14,7 @@ import { salesTalk } from "../_shared/salesTalk.ts"; // Dec 8 2026 (owner): talk
 import { managerLine, placesLine } from "../_shared/shopManager.ts"; // Dec 8 2026 (owner): owner-name question -> manager's name
 import { whoPays } from "../_shared/whoPays.ts"; // 🔒 Dec 18 2026: admin page = our key · premium = his tokens · free = his own key
 import { burstText } from "../_shared/msgBurst.ts"; // 🔒 Dec 20 2026: messages sent together → one reply
-import { designsReply, designCardsMessenger, OUR_DESIGNS_LINE } from "../_shared/shopPicker.ts"; // 🔒 Dec 17 2026: MY ROSE BD inbox → matching demo designs
+import { designsReply, designCardsMessenger, designKinds, OUR_DESIGNS_LINE } from "../_shared/shopPicker.ts"; // 🔒 Dec 17 2026: MY ROSE BD inbox → matching demo designs
 import { wantsList, productCards, sendCards, shopFacts } from "../_shared/msgrProducts.ts";
 import { freeAnswer } from "../_shared/freeAnswers.ts"; // 🔒 Dec 17 2026: Messenger free first answers (no AI) // 🔒 Dec 17 2026: Messenger product cards (free)
 import { NO_REPEAT, noRepeat } from "../_shared/noRepeat.ts"; // Dec 8 2026 (owner): no line twice in one chat
@@ -33,6 +33,7 @@ import { emergencyStop } from "../_shared/emergencyStop.ts"; // 🔒 Dec 22 2026
 import { customerCard } from "../_shared/customerCard.ts"; // 🔒 Dec 22 2026
 import { sureGate, SURE_LINE } from "../_shared/sureGate.ts"; // 🔒 Dec 22 2026
 import { isSellerSpam, LEAD_TALK } from "../_shared/leadTalk.ts"; // 🔒 Dec 24 2026: learned from the ads' real chats
+import { hasPhoto, seePhoto } from "../_shared/miraEyes.ts"; // 🔒 Dec 24 2026: MIRA sees customers' photos
 import { runLeadNudge } from "../_shared/leadNudge.ts"; // 🔒 Dec 22 2026
 import { miraPaused, ownerTalked, resumeExpired } from "../_shared/miraPause.ts"; // 🔒 Dec 22 2026
 import { lessonsFor } from "../_shared/agentLessons.ts"; // 🔒 Dec 19 2026 (owner): MIRA learns from stopped replies + the owner's own answers
@@ -342,6 +343,24 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
   // 🔒 Dec 18 2026 (owner: MIRA kept calling him for every 👍 / sticker): a like or sticker needs nobody — kept, not flagged
   const sticker = ev.message?.sticker_id || (Array.isArray(ev.message?.attachments) && ev.message.attachments.some((x: any) => x?.payload?.sticker_id));
   if (!text && sticker) { await db.from("business_messages").update({ status: "seen", handled: true }).eq("id", msg.id); return; }
+  // 🔒 Dec 24 2026 (owner): only a photo → MIRA looks at it (_shared/miraEyes.ts); payment slip, complaint, person, unsure → the owner
+  if (!text && hasPhoto(ev.message?.attachments)) {
+    const ours = /my\s*rose\s*bd/i.test(String(biz.name || page.name || ""));
+    await loadKeys();
+    const eye = ours ? keys.gemini : await whoPays(db, page.user_id).then((p) => (p.own ? p.own.gemini : p.ok ? keys.gemini : [])).catch(() => []);
+    const kinds = ours ? designKinds() : [];
+    const seen = await seePhoto(ev.message.attachments, eye || [], kinds).catch(() => null);
+    if (seen) {
+      msg.body = `[ছবি] ${seen.what}`;
+      await db.from("business_messages").update({ body: msg.body }).eq("id", msg.id);
+      if (seen.kind === "product") {
+        const all = await burstText(db, biz.id, psid, msg as any).catch(() => msg.body); // several photos together → one answer
+        if (all === null) return;
+        const kind = kinds.find((k) => k.key === seen.design);
+        text = kind ? kind.bn : all; // our own inbox: the matching demo shop goes out by the usual designs reply
+      }
+    }
+  }
   if (!text) { await db.from("business_messages").update({ needs_human: true, status: "waiting" }).eq("id", msg.id); return; }
   // 🔒 Dec 17 2026 (owner): MY ROSE BD's own inbox — they named their business → the matching demo designs go free (no AI)
   const ourBiz = /my\s*rose\s*bd/i.test(String(biz.name || page.name || ""));

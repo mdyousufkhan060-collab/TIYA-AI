@@ -13,7 +13,7 @@ const D: Design[] = [
   { key: "sotadari", name: "Sotadari", bn: "মুদি / বাজার", words: /মুদি|বাজার|চাল|ডাল|তেল|সবজি|মাছ|মাংস|ফল|grocery|bazar|bazaar|rice|vegetable|fish|meat|fruit|mudi|daily needs|নিত্য/i },
   { key: "shopshotoi", name: "ShopShotoi", bn: "সব রকম পণ্য", words: /সব (রকম|ধরনের)|মিক্সড|সব কিছু|নানা রকম|variety|marketplace|general store|all kinds|everything|mixed/i },
   { key: "homenest", name: "HomeNest", bn: "ফার্নিচার / ঘর সাজানো", words: /ফার্নিচার|আসবাব|খাট|সোফা|টেবিল|আলমারি|ঘর সাজা|ডেকোর|furniture|sofa|bed|table|decor|home decor|interior|curtain|পর্দা/i },
-  { key: "medicare", name: "MediCare", bn: "ফার্মেসি / ওষুধ", words: /ফার্মেসি|ওষুধ|ঔষধ|মেডিসিন|pharmacy|medicine|medical|drug ?store|health ?care/i },
+  { key: "medicare", name: "MediCare", bn: "ফার্মেসি / ওষুধ", words: /ফার্মেসি|ফার্মেসী|প্যাম্পা|পেমপা|পেম্পা|ডায়াপার|ডাইপার|pampers|diaper|baby care|বেবি কেয়ার|ওষুধ|ঔষধ|মেডিসিন|pharmacy|medicine|medical|drug ?store|health ?care/i },
   { key: "printpack", name: "PrintPack", bn: "প্রিন্টিং / প্যাকেজিং", words: /প্রিন্ট|ছাপা|প্যাকেজিং|প্যাকেট|স্টিকার|লেবেল|ব্যানার|কার্ড|print|packaging|sticker|label|banner|box|packet/i },
   { key: "glowbeauty", name: "GlowBeauty", bn: "কসমেটিকস / বিউটি", words: /কসমেটিক|সাবান|soap|বিউটি|মেকআপ|স্কিন ?কেয়ার|পারফিউম|আতর|cosmetic|beauty|makeup|skin ?care|perfume|attar|lipstick|cream/i },
   { key: "gadgetzone", name: "GadgetZone", bn: "গ্যাজেট / মোবাইল", words: /গ্যাজেট|মোবাইল|ফোন এক্সেসরিজ|চার্জার|হেডফোন|ইয়ারফোন|স্মার্ট ?ওয়াচ|ইলেকট্রনিক|gadget|mobile|phone|charger|headphone|earphone|earbuds|smart ?watch|electronic/i },
@@ -26,6 +26,8 @@ const D: Design[] = [
   { key: "powertech", name: "PowerTech Industrial", bn: "ইন্ডাস্ট্রিয়াল / মেশিনারি", words: /ইনভার্টার|মেশিন|ফ্যাক্টরি|কারখানা|ইন্ডাস্ট্রিয়াল|পিএলসি|মোটর|vfd|inverter|plc|hmi|servo|machine|factory|industrial|motor|automation/i },
 ];
 
+/** 🔒 Dec 24 2026: the kinds MIRA may match a customer's photo to (_shared/miraEyes.ts) */
+export const designKinds = () => D.map((d) => ({ key: d.key, bn: d.bn }));
 export const designUrl = (key: string) => `https://www.myrosebd.com/demos/store.html?s=${key}`;
 export const ALL_DESIGNS_URL = "https://www.myrosebd.com/mall";
 

@@ -51,6 +51,7 @@ import { brainRecall, buildBrainTools, RECALL_HINT, runBrainTool } from './brain
 // Dec 2 2026 (owner): tasks / notes / ideas from chat and live voice (saveItemTool.ts, LOCKED)
 import { buildSaveItemTool, runSaveItem } from './saveItemTool';
 import { buildShopTool, runShopTool } from './shopTool';
+import { buildCustomerInboxTool, inboxPlainLine, runCustomerInbox } from './customerInboxTool'; // 🔒 Dec 24 2026: ROSE reads / answers the Page's customers
 import { buildBillTool, runBillTool } from './billTool';
 import { detectShopAsk, detectStoreOpen, shopPlainLine } from './shopIntent';
 import { detectAdsAsk, adsAnswer, buildAdsReportTool, runAdsReport } from './adsIntent';
@@ -475,7 +476,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
                     buildGetLatestMotivationTool(false),
                     ...buildBrainTools().filter((t) => t.name === 'brain_remember'),
                     buildSaveItemTool(),
-                    buildShopTool(), buildBillTool(),
+                    buildShopTool(), buildBillTool(), buildCustomerInboxTool(),
                     buildPcTool(),
                     buildPcAgentTool(),
                     buildPhoneAgentTool(),
@@ -492,15 +493,16 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
             let savedLine = '';
             for (const call of responseCalls(res)) {
               // Dec 2 2026 14:40 (owner): ROSE reads / runs his shop website; she then says the result in her own words
-              if (call.name === 'shop_control' || call.name === 'make_bill' || call.name === 'pc_control' || call.name === 'pc_task' || call.name === 'phone_task') {
-                const r = call.name === 'make_bill' ? await runBillTool(call.args) : call.name === 'phone_task' ? await runPhoneAgent(call.args) : call.name === 'pc_task' ? await runPcAgent(call.args) : call.name === 'pc_control' ? await runPcTool(call.args) : await runShopTool(call.args);
+              if (call.name === 'shop_control' || call.name === 'customer_inbox' || call.name === 'make_bill' || call.name === 'pc_control' || call.name === 'pc_task' || call.name === 'phone_task') {
+                const r = call.name === 'customer_inbox' ? await runCustomerInbox(call.args) : call.name === 'make_bill' ? await runBillTool(call.args) : call.name === 'phone_task' ? await runPhoneAgent(call.args) : call.name === 'pc_task' ? await runPcAgent(call.args) : call.name === 'pc_control' ? await runPcTool(call.args) : await runShopTool(call.args);
                 try {
                   const again = await generateContent(key, model, {
                     contents: [...contents, { role: 'user', parts: [{ text: `[App result, not his words] ${call.name} ${JSON.stringify(call.args || {})} → ${JSON.stringify(r).slice(0, 4000)}` }] }],
                     systemInstruction: { parts: [{ text: system }] },
                   });
                   savedLine = responseText(again) || savedLine;
-                } catch { savedLine = call.name === 'shop_control' ? shopPlainLine(r) : r.ok ? 'হয়ে গেছে।' : String((r as any).question || (typeof (r as any).result === 'string' ? (r as any).result : '') || 'দুঃখিত, কাজটা এখন হলো না। আবার বলবে?'); }
+                } catch { savedLine = call.name === 'customer_inbox' ? inboxPlainLine(r) : call.name === 'shop_control' ? shopPlainLine(r) : r.ok ? 'হয়ে গেছে।' : String((r as any).question || (typeof (r as any).result === 'string' ? (r as any).result : '') || 'দুঃখিত, কাজটা এখন হলো না। আবার বলবে?'); }
+                if (!savedLine && call.name === 'customer_inbox') savedLine = inboxPlainLine(r);
                 if (!savedLine && call.name === 'shop_control') savedLine = shopPlainLine(r);
                 continue;
               }
@@ -1246,7 +1248,7 @@ export class LocalLiveSocket {
     this.voiceName = voiceName || 'Zephyr';
     this.systemInstruction = promptForTurns(systemInstruction); // 🔒 Dec 9 2026: standard voice keeps every file
     const tools = [
-      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildVoiceLearnTool(), buildPlaceSearchTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
+      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildVoiceLearnTool(), buildPlaceSearchTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
     ];
     const tries: Array<[string, string]> = [['', 'gemini-3.8-live'], ['a1:', 'gemini-3.8-live'], ['', 'gemini-2.5-flash-native-audio-preview-12-2025']];
     // 🔒 Dec 20 2026: owner-only trial of gemini-live-1 first (Premium token path too); falls back to the list above
@@ -1336,7 +1338,7 @@ export class LocalLiveSocket {
     const candidates = Array.from(new Set(models.filter(Boolean))).slice(0, 2);
     let badKey = false;
     const tools = [
-      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildVoiceLearnTool(), buildPlaceSearchTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
+      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildVoiceLearnTool(), buildPlaceSearchTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
     ];
 
     for (const modelId of candidates) {
@@ -1988,6 +1990,9 @@ export class LocalLiveSocket {
       } else if (call.name === 'shop_control') {
         const id = call.id;
         void runShopTool(call.args).then((resp) => this.sendTool(id, 'shop_control', resp));
+      } else if (call.name === 'customer_inbox') {
+        const id = call.id;
+        void runCustomerInbox(call.args).then((resp) => this.sendTool(id, 'customer_inbox', resp));
       } else if (call.name === 'pc_control') {
         const id = call.id;
         void runPcTool(call.args).then((resp) => this.sendTool(id, 'pc_control', resp));
