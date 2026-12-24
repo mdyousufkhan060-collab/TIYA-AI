@@ -57,3 +57,4 @@
   Portrait 162, Mono 106, Movies 166, Retro 160, Alternative 170 ... Flash 25). New names were added at the END of each
   section, so ids already used in saved projects (c:<s>:<f>) still point to the same filter.
 - (11:55) Filter tiles: owner's 21 photos (img/models/p/01-22.jpg, 05 was a duplicate) mixed with his two people (every 4th tile); each section has its own photo set (models.js SETS/SCENE), filterpanel passes the tile number.
+- (12:05) Owner swapped his two people: new young woman (blue-wall photo) + red T-shirt boy replace the hoodie man / black-shirt woman everywhere (w-/m-<bg>.jpg on filter tiles, w-cut/m-cut.png on transitions & animations). Cut with selfie segmentation + grabCut, blue spill removed (/tmp/cut pipeline).
