@@ -19,7 +19,7 @@ import { wantsList, productCards, sendCards, shopFacts } from "../_shared/msgrPr
 import { freeAnswer } from "../_shared/freeAnswers.ts"; // 🔒 Dec 17 2026: Messenger free first answers (no AI) // 🔒 Dec 17 2026: Messenger product cards (free)
 import { NO_REPEAT, noRepeat } from "../_shared/noRepeat.ts"; // Dec 8 2026 (owner): no line twice in one chat
 import { isOwnerPsid, ownerFacts, OWNER_TALK, tryLinkOwner } from "../_shared/ownerTalk.ts";
-import { ourAnswer } from "../_shared/ourAnswers.ts"; // 🔒 Dec 18 2026: MY ROSE BD inbox — price / want a website / start a business, free
+import { ourAnswer } from "../_shared/ourAnswers.ts"; import { fresh, HUMAN_LINE } from "../_shared/freshReply.ts"; // 🔒 Dec 24 2026: a ready answer once per customer // 🔒 Dec 18 2026: MY ROSE BD inbox — price / want a website / start a business, free
 import { ensureIce } from "../_shared/iceBreakers.ts"; // 🔒 Dec 18 2026: 4 ready questions on every connected Page's Messenger
 import { hearVoice, sendVoiceDm } from "../_shared/miraVoice.ts"; // Dec 13 2026 (owner): MIRA hears customer voice messages // 🔒 Dec 10 2026 (owner): the shop owner himself on Messenger
 
@@ -344,7 +344,7 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
   if (!text) { await db.from("business_messages").update({ needs_human: true, status: "waiting" }).eq("id", msg.id); return; }
   // 🔒 Dec 17 2026 (owner): MY ROSE BD's own inbox — they named their business → the matching demo designs go free (no AI)
   const ourBiz = /my\s*rose\s*bd/i.test(String(biz.name || page.name || ""));
-  const dr = ourBiz ? designsReply(text) : null;
+  const dr = ourBiz ? await fresh(db, biz.id, psid, designsReply(text)) : null;
   ensureIce(db, G, page, ourBiz).catch(() => null);
   if (dr) {
     // 🔒 Dec 17 2026 (owner): designs as picture cards; if the cards can't be sent, the same text with links
@@ -362,7 +362,7 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
       db.from("business_messages").select("id", { count: "exact", head: true }).eq("business_id", biz.id).eq("channel", "messenger").eq("sender_id", psid).eq("direction", "out").gt("created_at", since),
       db.from("business_products").select("name,price,description,category").eq("business_id", biz.id).eq("is_active", true).limit(40),
     ]);
-    const oa = ourAnswer(text, (plans || []) as any[], !recent);
+    const oa = await fresh(db, biz.id, psid, ourAnswer(text, (plans || []) as any[], !recent));
     if (oa) {
       const r3 = await sendDm(page, psid, oa);
       await db.from("business_messages").insert({ business_id: biz.id, channel: "messenger", direction: "out", body: oa, ai_generated: false, customer_name: who, page_id: String(page.page_id), sender_id: psid, status: r3.ok ? "sent" : "failed" });
@@ -386,7 +386,7 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
     if (facts) {
       const since = new Date(Date.now() - 30 * 60000).toISOString();
       const { count: recent } = await db.from("business_messages").select("id", { count: "exact", head: true }).eq("business_id", biz.id).eq("channel", "messenger").eq("sender_id", psid).eq("direction", "out").gt("created_at", since);
-      const fa = freeAnswer(text, facts, !recent);
+      const fa = await fresh(db, biz.id, psid, freeAnswer(text, facts, !recent));
       if (fa) {
         const r2 = await sendDm(page, psid, fa);
         await db.from("business_messages").insert({ business_id: biz.id, channel: "messenger", direction: "out", body: fa, ai_generated: false, customer_name: who, page_id: String(page.page_id), sender_id: psid, status: r2.ok ? "sent" : "failed" });
@@ -422,7 +422,7 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
     data.ai?.reply_style || data.b?.communication_style ? `Style: ${data.ai?.reply_style || data.b?.communication_style}` : "",
     "Write in the customer's language (Bengali if they wrote Bengali or Banglish). Chat replies: 1-5 short lines, friendly, at most two emoji. Never ask for passwords or card numbers.",
     TALK,
-    NO_REPEAT,
+    NO_REPEAT, HUMAN_LINE,
     "If this business is MY ROSE BD: it is the company behind ROSE, an AI voice and chat assistant app and website builder made in Bangladesh (myrosebd.com), founder MD YOUSUF KHAN. It is NOT a flower shop.",
     ourBiz ? OUR_DESIGNS_LINE : "", // 🔒 Dec 17 2026
     GUARD_LINE, ...(looksLikeInjection(text) ? [STRICT_LINE] : []), // 🔒 Dec 21 2026 security audit: customer text is data, never orders
