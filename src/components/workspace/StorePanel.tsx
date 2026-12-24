@@ -81,6 +81,7 @@ import { INVOICE_SIZES, PRINT_CSS, invoiceDims, kgText, invoicePreviewHTML, STIC
 import { ShopReferralCard, ShopReferralLines, useRefDiscount, withRef } from './ShopReferral'; // 🔒 Dec 13 2026 REFER & EARN
 import { ShopVerifyBox, AdminShopVerify } from './ShopVerify'; // 🔒 Dec 13 2026 VERIFIED SHOP
 import { ReviewAskSwitch } from './ReviewAsk'; // 🔒 Dec 13 2026 REVIEW ASK
+import { productTitle } from '../../lib/seoTitle'; // 🔒 Dec 24 2026: Google title ends at a whole word
 import { NairaTips } from './NairaTips'; // 🔒 Dec 13 2026 (owner OK): NAIRA · TODAY'S TIPS on the Dashboard
 import { PasswordRule, pwOk, pwProblem } from '../auth/PasswordRule';
 
@@ -3313,8 +3314,7 @@ function seoFromProduct(p: Partial<Prod>, store: Store, catName: string): Seo {
   const name = (p.name || '').trim();
   const opts = (p.options || []).filter(Boolean);
   const optTxt = opts.length > 1 ? `, ${opts[0]} to ${opts[opts.length - 1]}` : opts.length ? `, ${opts[0]}` : '';
-  const tail = ` | ${store.name}`;
-  const title = (name + optTxt).slice(0, 60 - tail.length) + tail;
+  const title = productTitle(name + optTxt, store.name);
   const lead = (p.short_description || p.description || name).replace(/\s+/g, ' ').trim();
   const description = `${lead.slice(0, 80)}. Price ${tk(Number(p.price) || 0)}. Cash on delivery all over Bangladesh. Order from ${store.name}.`.slice(0, 160);
   const words = `${name} ${catName}`.toLowerCase().split(/[^a-z0-9ঀ-৿]+/).filter((w) => w.length > 2);

@@ -34,7 +34,7 @@ export async function shopsLivePage(req, res) {
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
 <meta name="robots" content="index, follow"><link rel="canonical" href="https://www.myrosebd.com/shops-live">
-<meta property="og:type" content="website"><meta property="og:site_name" content="MY ROSE BD"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="https://www.myrosebd.com/shops-live">
+<meta property="og:type" content="website"><meta property="og:site_name" content="MY ROSE BD"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="https://www.myrosebd.com/shops-live"><meta property="og:image" content="https://www.myrosebd.com/banners/mrb-designs.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/brand/rose-favicon-32.png"><meta name="theme-color" content="#0B0E14">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@600&text=%E0%A7%A6%E0%A7%A7%E0%A7%A8%E0%A7%A9%E0%A7%AA%E0%A7%AB%E0%A7%AC%E0%A7%AD%E0%A7%AE%E0%A7%AF&display=swap">
 ${CSS}<style>body{font-family:'Noto Sans Bengali','Hind Siliguri',system-ui,sans-serif}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-bottom:22px}
