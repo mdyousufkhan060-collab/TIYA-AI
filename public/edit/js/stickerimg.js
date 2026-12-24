@@ -18,13 +18,15 @@ function lottieLib() {
   if (!lottieP) lottieP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/edit/vendor/lottie_canvas.min.js'; s.onload = () => ok(window.lottie); s.onerror = no; document.head.appendChild(s); });
   return lottieP;
 }
+// security: an animation file may carry small programs ("expressions") — they are removed, only the drawing is used
+function noCode(o) { if (o && typeof o === 'object') { if (typeof o.x === 'string') delete o.x; for (const k in o) noCode(o[k]); } return o; }
 function lot(url) {
   let L = LOT.get(url);
   if (!L) {
     L = { ready: false, c: document.createElement('canvas') };
     L.c.width = L.c.height = 384;
     LOT.set(url, L);
-    Promise.all([lottieLib(), fetch(url).then(r => r.json())]).then(([lottie, data]) => {
+    Promise.all([lottieLib(), fetch(url).then(r => r.json()).then(noCode)]).then(([lottie, data]) => {
       L.anim = lottie.loadAnimation({ renderer: 'canvas', loop: true, autoplay: false, animationData: data, rendererSettings: { context: L.c.getContext('2d'), clearCanvas: true, preserveAspectRatio: 'xMidYMid meet' } });
       L.anim.resize = () => {}; // keep our own canvas size
       L.fr = data.fr || 30; L.n = Math.max(1, (data.op || 60) - (data.ip || 0)); L.ready = true; refresh();

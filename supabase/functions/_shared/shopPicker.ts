@@ -15,7 +15,7 @@ const D: Design[] = [
   { key: "homenest", name: "HomeNest", bn: "ফার্নিচার / ঘর সাজানো", words: /ফার্নিচার|আসবাব|খাট|সোফা|টেবিল|আলমারি|ঘর সাজা|ডেকোর|furniture|sofa|bed|table|decor|home decor|interior|curtain|পর্দা/i },
   { key: "medicare", name: "MediCare", bn: "ফার্মেসি / ওষুধ", words: /ফার্মেসি|ওষুধ|ঔষধ|মেডিসিন|pharmacy|medicine|medical|drug ?store|health ?care/i },
   { key: "printpack", name: "PrintPack", bn: "প্রিন্টিং / প্যাকেজিং", words: /প্রিন্ট|ছাপা|প্যাকেজিং|প্যাকেট|স্টিকার|লেবেল|ব্যানার|কার্ড|print|packaging|sticker|label|banner|box|packet/i },
-  { key: "glowbeauty", name: "GlowBeauty", bn: "কসমেটিকস / বিউটি", words: /কসমেটিক|বিউটি|মেকআপ|স্কিন ?কেয়ার|পারফিউম|আতর|cosmetic|beauty|makeup|skin ?care|perfume|attar|lipstick|cream/i },
+  { key: "glowbeauty", name: "GlowBeauty", bn: "কসমেটিকস / বিউটি", words: /কসমেটিক|সাবান|soap|বিউটি|মেকআপ|স্কিন ?কেয়ার|পারফিউম|আতর|cosmetic|beauty|makeup|skin ?care|perfume|attar|lipstick|cream/i },
   { key: "gadgetzone", name: "GadgetZone", bn: "গ্যাজেট / মোবাইল", words: /গ্যাজেট|মোবাইল|ফোন এক্সেসরিজ|চার্জার|হেডফোন|ইয়ারফোন|স্মার্ট ?ওয়াচ|ইলেকট্রনিক|gadget|mobile|phone|charger|headphone|earphone|earbuds|smart ?watch|electronic/i },
   { key: "noorislamic", name: "Noor Islamic", bn: "ইসলামিক পণ্য", words: /ইসলামিক|টুপি|তসবিহ|জায়নামাজ|কুরআন|কোরআন|আতর|islamic|tupi|tasbih|prayer mat|quran|attar/i },
   { key: "boighor", name: "BoiGhor", bn: "বই / স্টেশনারি", words: /বই|লাইব্রেরি|স্টেশনারি|খাতা|কলম|book|library|stationery|stationary|pen|khata/i },

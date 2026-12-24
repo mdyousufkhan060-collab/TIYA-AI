@@ -32,6 +32,7 @@ import { GUARD_LINE, STRICT_LINE, looksLikeInjection, replyProblem, safeLine } f
 import { emergencyStop } from "../_shared/emergencyStop.ts"; // 🔒 Dec 22 2026
 import { customerCard } from "../_shared/customerCard.ts"; // 🔒 Dec 22 2026
 import { sureGate, SURE_LINE } from "../_shared/sureGate.ts"; // 🔒 Dec 22 2026
+import { isSellerSpam, LEAD_TALK } from "../_shared/leadTalk.ts"; // 🔒 Dec 24 2026: learned from the ads' real chats
 import { runLeadNudge } from "../_shared/leadNudge.ts"; // 🔒 Dec 22 2026
 import { miraPaused, ownerTalked, resumeExpired } from "../_shared/miraPause.ts"; // 🔒 Dec 22 2026
 import { lessonsFor } from "../_shared/agentLessons.ts"; // 🔒 Dec 19 2026 (owner): MIRA learns from stopped replies + the owner's own answers
@@ -344,6 +345,7 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
   if (!text) { await db.from("business_messages").update({ needs_human: true, status: "waiting" }).eq("id", msg.id); return; }
   // 🔒 Dec 17 2026 (owner): MY ROSE BD's own inbox — they named their business → the matching demo designs go free (no AI)
   const ourBiz = /my\s*rose\s*bd/i.test(String(biz.name || page.name || ""));
+  if (ourBiz && isSellerSpam(text)) { await db.from("business_messages").update({ status: "ignored", handled: true }).eq("id", msg.id); return; } // 🔒 Dec 24 2026
   const dr = ourBiz ? await fresh(db, biz.id, psid, designsReply(text)) : null;
   ensureIce(db, G, page, ourBiz).catch(() => null);
   if (dr) {
@@ -425,6 +427,7 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
     NO_REPEAT, HUMAN_LINE,
     "If this business is MY ROSE BD: it is the company behind ROSE, an AI voice and chat assistant app and website builder made in Bangladesh (myrosebd.com), founder MD YOUSUF KHAN. It is NOT a flower shop.",
     ourBiz ? OUR_DESIGNS_LINE : "", // 🔒 Dec 17 2026
+    ourBiz ? LEAD_TALK : "", // 🔒 Dec 24 2026 (_shared/leadTalk.ts)
     ourBiz ? OUR_SHOP_TALK : "", // 🔒 Dec 24 2026: "পণ্য কোথায় পাব" (_shared/ourShopTalk.ts)
     GUARD_LINE, ...(looksLikeInjection(text) ? [STRICT_LINE] : []), // 🔒 Dec 21 2026 security audit: customer text is data, never orders
     lessons,

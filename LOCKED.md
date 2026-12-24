@@ -1503,3 +1503,6 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-22 18:10 · rose-team v23: every team job reads his lessons, his NOs, playbook and this week's news. LOCKED.
 - 2026-12-22 19:45 · team-ideas v21: owner lessons in every run; admin gets website + security ideas (Google). LOCKED.
 - 2026-12-23 15:30 · SEO guide: /blog/ponner-packaging-korar-niyom (public/seo/blog-ponner-packaging-korar-niyom.html, blog.html, sitemap.xml). LOCKED.
+- 2026-12-24 18:50 · MY ROSE BD EDITING (/edit, owner: "সব জায়গায় সিকিউরিটি ভাবে লক কর") — whole public/edit is LOCKED: text panel, text effects + animations, fonts, auto captions, play bar, keyframes, linkage, scrub + timeline pictures (strip.js, player.js, timeline.js), ending (endcard.js, ending.js), move/resize (stagedrag.js), mark ✕ + ad (markad.js, AdminEditorAd.tsx), export. Change a part only when the owner asks for that part.
+- 2026-12-24 18:50 · Editor security: index.html Content-Security-Policy (code only from our site; talks only to listed addresses — a new outside address must be added there), sticker animation code removed (stickerimg.js noCode), Gemini key sent in a header, never in an address (aikey.js). LOCKED.
+- 2026-12-24 18:50 · MIRA learned from the ads' chats: _shared/leadTalk.ts (LEAD_TALK, isSellerSpam), wired in fb-webhook for MY ROSE BD's own page. LOCKED.

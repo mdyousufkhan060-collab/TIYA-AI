@@ -6,6 +6,8 @@
 <title>MY ROSE BD Editing — Free video editor</title>
 <meta name="description" content="MY ROSE BD Editing — free video and photo editor for phone and PC. Cut, join, Bangla text, music, filters, effects, transitions and HD export. Made in Bangladesh by MY ROSE BD.">
 <meta name="theme-color" content="#ffffff">
+<!-- security (Dec 24 2026): the editor may load code only from our own site, and may talk only to these addresses -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: blob: https://fonts.gstatic.com; img-src 'self' data: blob: https://cdn.jsdelivr.net; media-src 'self' data: blob: https:; connect-src 'self' data: blob: https://cdn.jsdelivr.net https://generativelanguage.googleapis.com https://ukgwipazzjstjkdfaozg.supabase.co; frame-src 'self' https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="/edit/manifest.webmanifest">
 <link rel="icon" href="/edit/img/icon-192.png">
 <link rel="apple-touch-icon" href="/edit/img/apple-180.png">
@@ -118,6 +120,6 @@
 <input type="file" id="audioPick" accept="audio/*,video/*" hidden>
 <input type="file" id="onePick" accept="video/*,image/*" hidden>
 <input type="file" id="camPick" accept="video/*" capture="environment" hidden>
-<script type="module" src="/edit/js/app.js?v=sg1"></script>
+<script type="module" src="/edit/js/app.js?v=sec1"></script>
 </body>
 </html>
