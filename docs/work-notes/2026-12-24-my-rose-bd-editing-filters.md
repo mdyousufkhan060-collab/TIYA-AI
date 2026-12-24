@@ -56,3 +56,4 @@
 - Read every section to the end on the owner's laptop. CC_CATS now holds 2,443 names (Hits 108, Life 171, Landscape 156,
   Portrait 162, Mono 106, Movies 166, Retro 160, Alternative 170 ... Flash 25). New names were added at the END of each
   section, so ids already used in saved projects (c:<s>:<f>) still point to the same filter.
+- (11:55) Filter tiles: owner's 21 photos (img/models/p/01-22.jpg, 05 was a duplicate) mixed with his two people (every 4th tile); each section has its own photo set (models.js SETS/SCENE), filterpanel passes the tile number.

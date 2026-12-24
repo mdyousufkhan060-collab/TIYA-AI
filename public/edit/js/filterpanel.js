@@ -172,7 +172,7 @@ function filtersTab(it, b) {
       for (; shown < end; shown++) {
         const k = keys[shown], F = getFilter(k); if (!F) continue;
         const col = bandColor(F);
-        const pic = modelPic(mode === 'cat' ? lastCat : 'Featured', shown % 2 === 1);
+        const pic = modelPic(mode === 'cat' ? lastCat : 'Featured', shown % 2 === 1, shown);
         const t = el('button', 'fp-t' + (it.filter === k ? ' a' : ''),
           `<div class="fp-img" style="background-image:url('${pic}');filter:${F.f}"></div>${F.t ? `<div class="fp-tint" style="background:${F.t};mix-blend-mode:${F.m || 'soft-light'}"></div>` : ''}${F.pb ? '<div class="fp-pb"></div>' : ''}<span class="fp-star${fv.includes(k) ? ' on' : ''}" title="Save">★</span><div class="fp-n" style="background:${col}">${F.gl ? '✨ ' : ''}${F.pb ? '◎ ' : ''}${F.n}</div>`);
         t._k = k;
