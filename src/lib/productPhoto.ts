@@ -31,7 +31,7 @@ export async function fixProductPhoto(file: File): Promise<FixedPhoto> {
     const mean = sum / (d.length / 4) / 255;
     const lift = mean < 0.42 ? Math.min(1.35, 0.5 / Math.max(mean, 0.15)) : 1; // only dark photos, never above +35%
     // square canvas, white sides, photo in the middle (capped at 1600 px, uploadImage makes it smaller anyway)
-    const S = Math.min(1600, longSide);
+    const S = Math.min(1200, longSide); // Dec 24 2026 (owner: too slow): same size uploadImage keeps, so the photo is not shrunk twice
     const k = S / longSide;
     const dw = Math.round(w * k);
     const dh = Math.round(h * k);
