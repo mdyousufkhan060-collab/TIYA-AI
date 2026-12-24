@@ -2540,7 +2540,7 @@ const SeoTab: React.FC<{ store: Store; onSaved: () => void; onGo?: (tab: string)
           <input className={input + ' mt-1'} value={title} maxLength={70} onChange={(e) => setTitle(e.target.value)} placeholder={`${store.name} · ${store.tagline || 'Online shop in Bangladesh'}`} /></label>
         <label className="block text-[11px] font-bold text-slate-300">Search description · write 80–160 letters · now <span className={desc.trim().length >= 80 && desc.trim().length <= 160 ? 'text-emerald-400' : 'text-pink-400'}>{desc.trim().length}</span>
           <textarea className={input + ' mt-1'} rows={3} maxLength={180} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="What you sell, where you deliver, how to pay. Example: Cotton T-shirts and polo shirts. Home delivery all over Bangladesh, cash on delivery." /></label>
-        <div className="rounded-lg bg-white p-2.5">
+        <div className="rounded-lg bg-[#ffffff] p-2.5">
           <p className="truncate text-[14px] text-[#1a0dab]">{title.trim() || `${store.name}${store.tagline ? ' · ' + store.tagline : ''}`}</p>
           <p className="truncate text-[11px] text-[#006621]">{store.slug}.myrosebd.com</p>
           <p className="line-clamp-2 text-[11.5px] text-[#545454]">{desc.trim() || `${store.name}: ${store.tagline || 'online shop'}. Home delivery, ${store.city || 'Bangladesh'}.`}</p>
@@ -3707,7 +3707,7 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
           <label className="block text-[10.5px] text-slate-400">Image alt text
             <input className={input + ' mt-1'} value={seo.alt || ''} onChange={(e) => setSeo('alt', e.target.value.slice(0, 120))} placeholder="Green cotton hoodie, front view" />
           </label>
-          <div className="rounded-lg bg-white p-2.5">
+          <div className="rounded-lg bg-[#ffffff] p-2.5">
             <p className="text-[10px] text-slate-500">Google preview</p>
             <p className="truncate text-[11.5px] text-slate-600">{host} › {seo.slug || slugify(edit.name || 'product')}</p>
             <p className="truncate text-[14.5px] text-[#1a0dab]">{seo.title || `${edit.name || 'Product name'} | ${store.name}`}</p>

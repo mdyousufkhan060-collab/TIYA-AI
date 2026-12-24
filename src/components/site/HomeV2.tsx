@@ -113,7 +113,7 @@ export const HomeV2: React.FC<{ appUrl: string; signedIn: boolean }> = ({ appUrl
       <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {ADMIN.map(([f, t, d]) => (
           <div key={f} className="overflow-hidden rounded-3xl border border-white/[0.08] bg-[#0d0e13]">
-            <img src={`/seo/banners/${f}.webp`} alt={t} loading="lazy" className="h-[190px] w-full object-cover object-top" />
+            <img src={`/seo/banners/${f}.webp?v=2`} alt={t} loading="lazy" className="h-[190px] w-full object-cover object-top" />
             <div className="p-5"><h3 className="text-[19px] font-bold">{t}</h3><p className="mt-1 text-[14.5px] text-slate-400">{d}</p></div>
           </div>
         ))}

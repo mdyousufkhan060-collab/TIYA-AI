@@ -1,3 +1,4 @@
+import { demoPay } from './demoPay';
 import React, { useEffect, useState } from 'react';
 import { loadDemos, StorePanel } from '../workspace/StorePanel';
 import { makeDemoDb } from '../../lib/demoDb';
@@ -125,7 +126,7 @@ export default function DemoAdminPage() {
           email: '', address: `House ${10 + i}, Road ${1 + (i % 9)}`, area: upazila, division: district, district, upazila, items, subtotal, delivery, total: subtotal + delivery - (i === 0 ? 20 : i === 1 ? 15 : 0),
           // Nov 28 11:30 PM: sample discounts (a ROSE chat code and a shop coupon) so the demo admin shows them too
           discount: i === 0 ? 20 : i === 1 ? 15 : 0, coupon: i === 0 ? 'ROSE-4821' : i === 1 ? 'EID15' : '',
-          payment_method: i % 4 === 0 ? 'bkash' : 'cod', trx_id: '', status: i < 6 ? 'new' : i < 18 ? ['confirmed', 'packed', 'shipped'][i % 3] : i % 17 === 0 ? 'returned' : i % 23 === 0 ? 'cancelled' : 'delivered', courier_cost: i < 6 || (i < 18 && i % 3 !== 2) || (i % 17 !== 0 && i % 23 === 0) ? 0 : 55, courier: '', tracking: '', note: '',
+          ...demoPay(i, subtotal + delivery - (i === 0 ? 20 : i === 1 ? 15 : 0), orderAt(i)), status: i < 6 ? 'new' : i < 18 ? ['confirmed', 'packed', 'shipped'][i % 3] : i % 17 === 0 ? 'returned' : i % 23 === 0 ? 'cancelled' : 'delivered', courier_cost: i < 6 || (i < 18 && i % 3 !== 2) || (i % 17 !== 0 && i % 23 === 0) ? 0 : 55, courier: '', tracking: '', note: '',
           created_at: orderAt(i).toISOString(),
         };
       }).sort((a, b) => (a.created_at < b.created_at ? 1 : -1));

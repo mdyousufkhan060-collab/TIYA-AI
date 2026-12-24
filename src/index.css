@@ -378,3 +378,7 @@ main.pc-admin-page{zoom:.88} /* its left margin is zoomed too: 503px x .88 = 442
 .adm-light :is(.from-\[\#0b1640\], .bg-\[\#081233\], .bg-\[\#0b1a47\], .bg-\[\#0d1c52\], .bg-\[\#16234e\], .bg-\[\#0d1430\], .bg-\[\#1a2650\]):is(.text-white, .text-slate-100, .text-slate-200, .text-slate-300) { color: #0f172a !important; }
 .adm-light :is(.from-\[\#0b1640\], .bg-\[\#081233\], .bg-\[\#0b1a47\], .bg-\[\#0d1c52\]) :is(.text-slate-400, .text-slate-500) { color: #64748b !important; }
 .adm-light .space-y-3.text-white > p { color: #0284c7; }
+/* Dec 24 2026: COMPETITOR ADS in the light shop admin was near-white on white (its text takes the page's colour) */
+.adm-light [data-testid="competitor-ads"] { color: #0f172a; }
+/* Dec 24 2026: white letters on our own coloured buttons stay white in the light admin (FIX ›, WhatsApp, selected chips) */
+.adm-light .text-white:is([class*="bg-[#db2777]"], [class*="bg-[#e11d48]"], [class*="bg-[#25d366]"], [class*="bg-[#1b3a6b]"]):not(#_) { color: #ffffff !important; }

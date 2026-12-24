@@ -99,7 +99,7 @@ export const IncompleteOrders: React.FC<{ store: StoreLite; readOnly?: boolean; 
         <Field k="Mobile" v={phoneText(d.phone)} />
         <div className="flex gap-2 border-b border-white/[0.08] px-3 py-2.5">
           <a href={`tel:${d.phone}`} className="flex-1 bg-emerald-600 py-2.5 text-center text-[13px] font-extrabold text-white" data-testid="incomplete-call">📞 CALL NOW</a>
-          <a href={`https://wa.me/88${d.phone}`} target="_blank" rel="noreferrer" className="flex-1 bg-[#25d366] py-2.5 text-center text-[13px] font-extrabold text-white">WhatsApp</a>
+          <a href={`https://wa.me/88${d.phone}`} target="_blank" rel="noreferrer" style={{ background: '#128c4a' }} className="flex-1 py-2.5 text-center text-[13px] font-extrabold text-white">WhatsApp</a>
         </div>
         <Field k="Login Gmail" v={d.gmail} />
         <Field k="Email" v={d.email} />
@@ -127,7 +127,7 @@ export const IncompleteOrders: React.FC<{ store: StoreLite; readOnly?: boolean; 
             {d.contacted_at ? `CONTACTED ✓ · ${dateText(d.contacted_at)} ${timeText(d.contacted_at)}` : 'MARK CONTACTED'}
           </button>
           <button type="button" onClick={() => setCreating(d)} data-testid="incomplete-create"
-            className="w-full bg-[#e11d48] py-3 text-[14px] font-extrabold text-white">＋ CREATE ORDER</button>
+            style={{ background: '#e11d48' }} className="w-full py-3 text-[14px] font-extrabold text-white">＋ CREATE ORDER</button>
         </div>
       )}
     </div>
@@ -143,14 +143,14 @@ export const IncompleteOrders: React.FC<{ store: StoreLite; readOnly?: boolean; 
       <div className="flex gap-1.5 px-1">
         {([['all', 'All'], ['today', 'Today'], ['7', '7 days'], ['30', '30 days']] as const).map(([k, t]) => (
           <button key={k} type="button" onClick={() => setWhen(k)}
-            className={`border px-2.5 py-1 text-[11.5px] font-bold ${when === k ? 'border-[#e11d48] bg-[#e11d48] text-white' : 'border-white/15 text-slate-300'}`}>{t}</button>
+            className={`border px-2.5 py-1 text-[11.5px] font-bold ${when === k ? 'text-white' : 'border-white/15 text-slate-300'}`} style={when === k ? { background: '#e11d48', borderColor: '#e11d48' } : undefined}>{t}</button>
         ))}
       </div>
       {note && <p className="px-1 text-[12px] font-bold text-emerald-300">{note}</p>}
       {loaded && list.length === 0 && <p className={`${card} p-4 text-[12.5px] text-slate-400`}>No incomplete orders.</p>}
       {list.map((d) => (
         <div key={d.id} role="button" tabIndex={0} onClick={() => setOpenId(d.id)} onKeyDown={(e) => { if (e.key === 'Enter') setOpenId(d.id); }}
-          className={`${card} flex cursor-pointer items-center gap-3 p-3 ${openId === d.id ? 'ring-1 ring-amber-500' : ''}`} style={{ borderLeft: '3px solid #f59e0b' }}>
+          className={`${card} flex cursor-pointer items-center gap-3 p-3`} style={{ borderLeft: '3px solid #f59e0b', outline: openId === d.id ? '2px solid #f59e0b' : undefined /* no ring class: the light look then made the name white on white */ }}>
           <div className="grid h-9 w-9 flex-none place-items-center border border-white/[0.12] text-[15px] font-extrabold text-white">{d.name ? d.name.trim()[0] : '?'}</div>
           <div className="min-w-0 flex-1">
             {d.name ? <b className="block truncate text-[14px] text-white">{d.name}</b> : <i className="block text-[13px] text-slate-400">No name given</i>}

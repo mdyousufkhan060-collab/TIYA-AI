@@ -45,7 +45,7 @@ const BannerRow: React.FC = () => {
       <div ref={ref} className="flex snap-x snap-mandatory gap-3.5 overflow-x-auto scroll-smooth px-3 pb-2 md:px-7 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {BANNERS.map((c) => (
           <a key={c.img} href={c.href} className="block w-[78%] shrink-0 snap-start overflow-hidden rounded-2xl border border-white/[0.08] sm:w-[46%] md:w-[31%]">
-            <img src={`/seo/banners/${c.img}.webp`} alt={`MY ROSE BD admin — ${c.title}`} width={1672} height={941} loading="lazy" className="block h-auto w-full" />
+            <img src={`/seo/banners/${c.img}.webp?v=2`} alt={`MY ROSE BD admin — ${c.title}`} width={1672} height={941} loading="lazy" className="block h-auto w-full" />
           </a>
         ))}
       </div>
