@@ -173,7 +173,7 @@ export const Landing: React.FC = () => {
     ['Download', 'download'],
     ['FAQ', 'faq'],
   ];
-  const pages: Array<[string, string]> = [['Videos', '/videos'], ['Reviews', '/reviews'], ['Community', '/community'], ['Developers', '/developers'], ['Shop demos', '/demos'], ['Contact', '/rose-support']];
+  const pages: Array<[string, string]> = [['Video Editor', '/editor'], ['Videos', '/videos'], ['Reviews', '/reviews'], ['Community', '/community'], ['Developers', '/developers'], ['Shop demos', '/demos'], ['Contact', '/rose-support']];
   const [active, setActive] = useState('top');
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const chipsRef = React.useRef<HTMLDivElement>(null);

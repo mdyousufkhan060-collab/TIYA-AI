@@ -1,4 +1,5 @@
 // MY ROSE BD Editing — start: home page (banner, tools, projects), tabs, menu, light/dark, install, back button.
+import { shopBanners } from './shopbanners.js';
 import { S, newProject, setProject, listProjects, openProject, deleteProject, saveNow, uid, change, select, probeMedia, emit } from './store.js';
 import { initEditor, showProject } from './editor.js';
 import { runTool, addMediaFiles, pickFiles, toast } from './tools.js';
@@ -60,10 +61,11 @@ const SLIDES = [
 ];
 let slide = 0;
 function drawBanner() {
-  $('banner').innerHTML = SLIDES.map((s, i) => `<a class="sl${i === slide ? ' on' : ''}" href="${s.href}" style="background:${s.bg}"><div class="k">${s.k}</div><h3>${s.h}</h3><p>${s.p}</p><span class="u">${s.u}</span><img src="/edit/img/rose-white.png" alt=""></a>`).join('') + '<div class="dots" id="dots"></div>';
+  $('banner').innerHTML = SLIDES.map((s, i) => s.html ? s.html(i === slide) : `<a class="sl${i === slide ? ' on' : ''}" href="${s.href}" style="background:${s.bg}"><div class="k">${s.k}</div><h3>${s.h}</h3><p>${s.p}</p><span class="u">${s.u}</span><img src="/edit/img/rose-white.png" alt=""></a>`).join('') + '<div class="dots" id="dots"></div>';
   $('dots').innerHTML = SLIDES.map((s, i) => `<i class="${i === slide ? 'a' : ''}"></i>`).join('');
 }
 drawBanner();
+shopBanners(l => { SLIDES.splice(0, SLIDES.length, ...l); slide = 0; drawBanner(); }); // the shop admin's banners (shopbanners.js)
 setInterval(() => { slide = (slide + 1) % SLIDES.length; document.querySelectorAll('#banner .sl').forEach((e, i) => e.classList.toggle('on', i === slide)); document.querySelectorAll('#dots i').forEach((e, i) => e.className = i === slide ? 'a' : ''); }, 4000);
 
 // ---------- home tools ----------

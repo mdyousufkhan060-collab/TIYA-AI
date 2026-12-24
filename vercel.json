@@ -170,6 +170,14 @@
       "destination": "/demos/index.html"
     },
     {
+      "source": "/editor",
+      "destination": "/editor/index.html"
+    },
+    {
+      "source": "/editor/",
+      "destination": "/editor/index.html"
+    },
+    {
       "source": "/edit",
       "destination": "/edit/index.html"
     },

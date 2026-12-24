@@ -3,6 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useBackHandler } from '../../lib/backStack';
 import { AddOrderForm, type OrderPrefill } from './AddOrderForm';
+import { IncompleteWide } from './IncompleteWide'; // 🔒 Dec 24 2026: the computer look
 
 /**
  * 🔒 Dec 21 2026 (owner OK, incomplete_orders_mockup): 03 ORDERS › 3.2 INCOMPLETE ORDERS.
@@ -55,8 +56,8 @@ export const IncompleteOrders: React.FC<{ store: StoreLite; readOnly?: boolean; 
   }, [store.id]);
   useEffect(() => { load(); }, [load]);
   // phone / browser back: the order form → the details → the list (one rule for the whole app, backStack.ts)
-  useBackHandler(Boolean(openId) && !creating, () => setOpenId(''), 6);
-  useBackHandler(Boolean(creating), () => setCreating(null), 7);
+  useBackHandler(Boolean(openId) && !creating, () => setOpenId(''), 11);
+  useBackHandler(Boolean(creating), () => setCreating(null), 12);
 
   const markContacted = async (d: Draft) => {
     const on = !d.contacted_at;
@@ -169,18 +170,23 @@ export const IncompleteOrders: React.FC<{ store: StoreLite; readOnly?: boolean; 
   );
 
   return (
-    <div className="lg:grid lg:grid-cols-2 lg:gap-4">
-      <div className={open ? 'hidden lg:block' : ''}>{listView}</div>
-      {open ? (
-        <div>
-          <button type="button" onClick={() => setOpenId('')} className="mb-2 flex items-center gap-1 text-[12.5px] font-bold text-slate-300 lg:hidden"><ArrowLeft className="h-4 w-4" /> Incomplete orders</button>
-          <h2 className="mb-2 hidden px-1 text-[17px] font-extrabold text-white lg:block">{open.name || 'No name given'}</h2>
-          {detail(open)}
-        </div>
-      ) : (
-        <div className="hidden lg:block"><p className={`${card} p-4 text-[12.5px] text-slate-400`}>Tap a name to see what they wanted to order.</p></div>
-      )}
-    </div>
+    <>
+      <div className="hidden lg:block">
+        <IncompleteWide storeId={store.id} rows={rows} list={list} loaded={loaded} note={note} openId={open ? openId : ''} onOpen={setOpenId} when={when} onWhen={setWhen} tk={tk} ago={ago} phoneText={phoneText}
+          detail={open && (<>
+            <div className="flex items-center justify-between"><h2 className="text-[19px] font-extrabold text-white">{open.name || 'No name given'}</h2><button type="button" aria-label="Close" onClick={() => setOpenId('')} className="h-9 w-9 text-[17px] text-slate-400">✕</button></div>
+            {detail(open)}
+          </>)} />
+      </div>
+      <div className="lg:hidden">
+        {open ? (
+          <div>
+            <button type="button" onClick={() => setOpenId('')} className="mb-2 flex items-center gap-1 text-[12.5px] font-bold text-slate-300"><ArrowLeft className="h-4 w-4" /> Incomplete orders</button>
+            {detail(open)}
+          </div>
+        ) : listView}
+      </div>
+    </>
   );
 };
 
