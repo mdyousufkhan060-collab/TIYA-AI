@@ -51,3 +51,8 @@
 - models.js: Landscape, Winter Day, Night, Food, Pet, Beach, Sundown tiles show a matching picture with no person
   (img/models/s-*.jpg, drawn here); all other sections show the owner's two people.
 - The names list is kept in docs/capcut-filter-names.txt. Test /tmp/edtest/cc.py: tabs, Landscape, Food, apply — 0 errors.
+
+## (11:10) The rest of CapCut's filter names
+- Read every section to the end on the owner's laptop. CC_CATS now holds 2,443 names (Hits 108, Life 171, Landscape 156,
+  Portrait 162, Mono 106, Movies 166, Retro 160, Alternative 170 ... Flash 25). New names were added at the END of each
+  section, so ids already used in saved projects (c:<s>:<f>) still point to the same filter.
