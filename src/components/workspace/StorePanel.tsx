@@ -3449,12 +3449,23 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
       setSeoBusy('seo');
       setMsg('');
       const base = seoFromProduct(edit, store, catName(edit.category_id));
+      // Dec 24 2026 11:35 (owner: it spins too long): the boxes fill at once from the product; the AI polish comes after
+      setEdit((e) => ({ ...(e || {}), seo: { ...((e?.seo as Seo) || {}), ...base, slug: (e?.seo as Seo)?.slug || base.slug } }));
+      setSeoBusy('');
+      setMsg('✓ SEO ভরা হয়েছে · ROSE আরো সুন্দর করছে…');
       let ai: Partial<Seo> = {};
+      const mk0 = loadSettings().apiKey?.trim();
+      const needDesc = !!mk0 && (!edit.short_description?.trim() || !edit.description?.trim());
+      const shopRet0 = Number(((store as Store & { policies?: { return_days?: number } }).policies || {}).return_days);
+      const descJob = needDesc ? miraDescribe(mk0 as string, { shop: store.name, name: edit.name || '', price: Number(edit.price) || 0, oldPrice: edit.old_price != null ? Number(edit.old_price) : null,
+          category: catName(edit.category_id), optionsLabel: edit.options_label || '', options: (edit.options || []).filter(Boolean), specs: edit.specs || {},
+          din: store.delivery_inside, dout: store.delivery_outside, returnDays: edit.return_days != null ? edit.return_days : Number.isFinite(shopRet0) ? shopRet0 : null }).catch(() => null) : null;
       try {
         const s = loadSettings();
         if (s.apiKey?.trim()) {
           const res = await fetch('/api/gemini/chat', {
             method: 'POST',
+            signal: AbortSignal.timeout(20000),
             headers: { 'Content-Type': 'application/json', 'x-gemini-api-key': s.apiKey.trim() },
             body: JSON.stringify({
               message: `Shop: ${store.name} (${store.city || 'Bangladesh'}). Product: ${edit.name}. Category: ${catName(edit.category_id)}. Price: ${edit.price} BDT. Options: ${(edit.options || []).join(', ')}. About: ${edit.short_description || ''} ${(edit.description || '').slice(0, 400)}`,
@@ -3482,17 +3493,14 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
         },
       }));
       // 🔒 Dec 14 2026 (owner OK, mockup mira_product_description_mockup): MIRA fills EMPTY descriptions (miraDescribe.ts)
-      const mk = loadSettings().apiKey?.trim();
-      if (mk && (!edit.short_description?.trim() || !edit.description?.trim())) {
-        const shopRet = Number(((store as Store & { policies?: { return_days?: number } }).policies || {}).return_days);
-        const d = await miraDescribe(mk, { shop: store.name, name: edit.name || '', price: Number(edit.price) || 0, oldPrice: edit.old_price != null ? Number(edit.old_price) : null,
-          category: catName(edit.category_id), optionsLabel: edit.options_label || '', options: (edit.options || []).filter(Boolean), specs: edit.specs || {},
-          din: store.delivery_inside, dout: store.delivery_outside, returnDays: edit.return_days != null ? edit.return_days : Number.isFinite(shopRet) ? shopRet : null });
+      // Dec 24 2026: started together with the SEO call above (not after it), so both finish sooner
+      if (descJob) {
+        const d = await descJob;
         if (d) setEdit((e) => ({ ...(e || {}),
           ...(!e?.short_description?.trim() && d.short ? { short_description: d.short.slice(0, 160) } : {}),
           ...(!e?.description?.trim() && d.full ? { description: d.full } : {}) }));
       }
-      setSeoBusy('');
+      setMsg(mk0 ? '✓ ROSE SEO সুন্দর করে দিয়েছে' : '✓ SEO ভরা হয়েছে');
     };
     const makeCatalogPic = async () => {
       setSeoBusy('pic');

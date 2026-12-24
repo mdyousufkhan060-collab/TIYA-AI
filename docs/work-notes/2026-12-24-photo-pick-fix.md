@@ -34,3 +34,7 @@ Undo: revert FilePick wiring line + the three small web edits.
   store.html cache tag pics200. Same for all 16 demos, customers' shops and ROSE's admin (one code).
 - Tested ProductPhotos alone in Chrome (add 4 → 6, MAKE MAIN, ✕ → 5), 0 errors. The real admin could not be opened here (no access to the shop server).
 - (11:32) Photo box 4:3, photo fills it edge to edge (object-cover), thumbnails a little bigger (owner screenshot: too tall).
+- (11:40) Owner: new photos show white sides in the big box. Cause: fixProductPhoto padded portrait photos to a square with WHITE.
+  Now the empty sides get the same photo, enlarged and blurred (lib/productPhoto.ts). Old already-uploaded photos keep their white; re-add them.
+- (11:40) AUTO SEO WITH ROSE spun a long time. Now the SEO boxes fill at once from the product (seoFromProduct), the spinner stops,
+  and the Gemini polish + MIRA description run together in the background (20 s cap) and replace the text when ready (StorePanel.tsx autoSeo).

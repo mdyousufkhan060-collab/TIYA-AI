@@ -1,5 +1,5 @@
 // 🔒 Dec 13 2026 14:54 (owner OK, mockup-8-9): ZAYAN's automatic product-photo fix — no button.
-// Every product photo becomes square (nothing is cut: the short sides get white), a dark photo is brightened a little,
+// Every product photo becomes square (nothing is cut: the short sides get the same photo blurred — Dec 24 2026, was white), a dark photo is brightened a little,
 // and a photo under 500 px is flagged (Google and Facebook show bigger photos better). Background removal is NOT done
 // (it can cut the product). The result goes on to uploadImage (resize + WebP) as before.
 
@@ -42,6 +42,19 @@ export async function fixProductPhoto(file: File): Promise<FixedPhoto> {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, S, S);
     ctx.imageSmoothingQuality = 'high';
+    // Dec 24 2026 11:35 (owner: "the sides must not look white"): the empty sides get the same photo, big and blurred
+    if (dw < S || dh < S) {
+      const kb = S / Math.min(w, h);
+      const bw = Math.round(w * kb), bh = Math.round(h * kb);
+      const tiny = document.createElement('canvas'); // blur at small size (fast), then stretch
+      tiny.width = 40; tiny.height = 40;
+      const tx = tiny.getContext('2d')!;
+      tx.drawImage(img, Math.round((40 - bw * 40 / S) / 2), Math.round((40 - bh * 40 / S) / 2), Math.round(bw * 40 / S), Math.round(bh * 40 / S));
+      ctx.save();
+      if ('filter' in ctx) ctx.filter = 'blur(18px) brightness(0.92)';
+      ctx.drawImage(tiny, -40, -40, S + 80, S + 80);
+      ctx.restore();
+    }
     if (lift > 1 && 'filter' in ctx) ctx.filter = `brightness(${lift.toFixed(2)}) contrast(1.04)`;
     ctx.drawImage(img, Math.round((S - dw) / 2), Math.round((S - dh) / 2), dw, dh);
     ctx.filter = 'none';
@@ -60,7 +73,7 @@ export function zayanNote(fixed: FixedPhoto[]): string {
   const n = fixed.length;
   const lifted = fixed.some((f) => f.lifted);
   const small = fixed.filter((f) => f.small && f.size).map((f) => f.size);
-  let t = `✓ ZAYAN ${n > 1 ? `${n}টা ছবি` : 'ছবিটা'} বর্গাকার করেছে, পাশে সাদা দিয়েছে${lifted ? ', একটু উজ্জ্বল করেছে' : ''}।`;
+  let t = `✓ ZAYAN ${n > 1 ? `${n}টা ছবি` : 'ছবিটা'} বর্গাকার করেছে, পাশের ফাঁকা জায়গা ছবির রঙে ভরেছে${lifted ? ', একটু উজ্জ্বল করেছে' : ''}।`;
   if (small.length) t += ` ⚠ ${small.length > 1 ? `${small.length}টা` : 'একটা'} ছবি ছোট (${Math.min(...small)}px) — 500px-এর বেশি হলে Google-এ ভালো দেখায়।`;
   return t;
 }
