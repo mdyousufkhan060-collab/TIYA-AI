@@ -3,7 +3,7 @@ import { supabase } from '../../lib/supabase';
 
 /**
  * 30 ALL SHOPS BANNER (owner, Dec 1 2026 11:02 AM) — own file. LOCKED.
- * The thin banners every shop admin home shows (AllShopsBanner.tsx). Upload a picture (best 1200 × 300, 4:1), give a
+ * The thin banners every shop admin home shows (AllShopsBanner.tsx). Upload a picture (best 1600 × 533, 3:1), give a
  * link (tab:domain, tab:plan, tab:chat … opens that admin bar; /demos or https://… opens a page), order, ON / OFF.
  */
 type Row = { id: string; image_url: string; title: string; link: string; sort: number; active: boolean };
@@ -73,7 +73,7 @@ export const AdminShopBanners: React.FC = () => {
   return (
     <div className="space-y-3" data-testid="admin-shop-banners">
       <div className={box + ' space-y-2'}>
-        <p className="text-[11px] font-bold tracking-wider text-teal-300">ADD A BANNER · best size 1200 × 300 (4:1)</p>
+        <p className="text-[11px] font-bold tracking-wider text-teal-300">ADD A BANNER · best size 1600 × 533 (3:1)</p>
         <input className={input} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Name (only for you), e.g. Eid offer" />
         <input className={input} value={link} onChange={(e) => setLink(e.target.value)} placeholder="Link: tab:plan · tab:domain · tab:chat · /demos · https://…" autoCapitalize="off" />
         <label className={`flex h-11 w-full cursor-pointer items-center justify-center rounded-lg bg-emerald-600 text-[13px] font-extrabold text-white ${busy ? 'opacity-60' : ''}`}>
@@ -85,7 +85,7 @@ export const AdminShopBanners: React.FC = () => {
       <p className="px-1 text-[11px] font-bold tracking-wider text-slate-400">BANNERS · {rows.filter((r) => r.active).length} ON · {rows.length} IN ALL</p>
       {rows.map((r, i) => (
         <div key={r.id} className={box + ' space-y-2'}>
-          <img src={r.image_url} alt={r.title} className="w-full rounded-lg object-cover" style={{ aspectRatio: '4 / 1' }} />
+          <img src={r.image_url} alt={r.title} className="w-full rounded-lg object-cover" style={{ aspectRatio: '3 / 1' }} />
           <div className="flex items-center gap-2 text-[12px] text-slate-300">
             <span className="min-w-0 flex-1 truncate">{r.title || '—'} · <span className="text-slate-500">{r.link || 'no link'}</span></span>
             <button type="button" onClick={() => void move(i, -1)} disabled={i === 0} className="rounded bg-white/10 px-2 py-1 disabled:opacity-30">▲</button>

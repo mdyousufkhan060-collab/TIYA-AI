@@ -40,7 +40,7 @@ export const AllShopsBanner: React.FC<{ demo?: boolean; onTab?: (tab: string) =>
   };
   return (
     <div data-testid="all-shops-banner">
-      <button type="button" onClick={go} className="block w-full overflow-hidden rounded-xl bg-white/5" style={{ aspectRatio: '4 / 1' }}>
+      <button type="button" onClick={go} className="block w-full overflow-hidden rounded-xl bg-white/5" style={{ aspectRatio: '3 / 1' }}>
         <img src={b.image_url} alt={b.title} className="h-full w-full object-cover" />
       </button>
       {list.length > 1 && (

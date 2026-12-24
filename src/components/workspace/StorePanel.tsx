@@ -81,7 +81,6 @@ import { ShopReferralCard, ShopReferralLines, useRefDiscount, withRef } from './
 import { ShopVerifyBox, AdminShopVerify } from './ShopVerify'; // 🔒 Dec 13 2026 VERIFIED SHOP
 import { ReviewAskSwitch } from './ReviewAsk'; // 🔒 Dec 13 2026 REVIEW ASK
 import { NairaTips } from './NairaTips'; // 🔒 Dec 13 2026 (owner OK): NAIRA · TODAY'S TIPS on the Dashboard
-import { AdminBanners } from './AdminBanners'; // Dec 24 2026 (owner OK): MY ROSE BD banners on the Dashboard
 import { PasswordRule, pwOk, pwProblem } from '../auth/PasswordRule';
 
 /**
@@ -1763,7 +1762,6 @@ export const AdminDashboard: React.FC<{ store: Store; seeOrders: boolean; onOpen
           {DASH_RANGES.map(([l, d]) => <option key={l} value={d}>Last {l === '7D' ? '7 days' : l === '30D' ? '30 days' : l === '3M' ? '3 months' : 'year'}</option>)}
         </select>
       </div>
-      <AdminBanners />
       {top}
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-4">
         {shown.map(([label, value, change, icon, color, spark, go]) => (

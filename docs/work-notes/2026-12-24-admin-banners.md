@@ -1,8 +1,6 @@
-# Shop admin Dashboard banners (Dec 24 2026)
-- Owner OK on mockup "banner-mockup": his 3 banners as a slider at the top of the shop admin Dashboard.
-- Files: src/components/workspace/AdminBanners.tsx (new), public/banners/admin-1..3.jpg (1600 px wide),
-  StorePanel.tsx: 1 import + `<AdminBanners />` right under the Dashboard title in AdminDashboard.
-- Same everywhere AdminDashboard shows: website admin › Dashboard (customer + demo shops) and ROSE › MY SHOP › Shop dashboard.
-- Works: changes every 4 s, swipe left/right, dots, pause on hover/touch. Square corners, 3:1 box, full width.
-- Security: only static pictures, no data read or written.
-- Change banners: replace public/banners/admin-N.jpg (or add to the BANNERS list). Undo: remove the line + import.
+# Shop admin banners (Dec 24 2026, corrected 18:45)
+Owner: his pictures belong in the OLD banner place at the top of the shop admin (AllShopsBanner), not in a second slider on the Dashboard.
+- Removed: AdminBanners.tsx and its line in StorePanel.tsx (every admin: customer shops, demo shops, ROSE › MY SHOP).
+- shop_banners: 6 active rows = public/banners/admin-1..3.jpg (his) + admin-4 fake order, admin-5 courier, admin-6 refer (new, same look). The 4 old maroon rows (mrb-*) set active=false, not deleted.
+- Slot is 3:1 now (was 4:1) so his pictures are not cut.
+- Change them: Main admin › Site settings › Shops banner. Undo: active=true on mrb-* rows, false on admin-*.
