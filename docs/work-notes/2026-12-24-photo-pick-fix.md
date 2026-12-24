@@ -18,3 +18,5 @@ Fixed
   Bangla line; product ADD PHOTOS with no files back shows a line instead of silence. productPhoto.ts: same type rule.
 Test: ROSE 64 on the phone → product → ADD PHOTOS → pick 3 photos → all 3 appear → SAVE.
 Undo: revert FilePick wiring line + the three small web edits.
+
+## (11:10) Faster: 3 photos at a time, each shows the moment it is ready, live count (logs showed 6 photos took ~8 s one by one).

@@ -3536,10 +3536,19 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
                 setUploading(true);
                 setMsg('');
                 try {
-                  const urls: string[] = [];
+                  // Dec 24 2026 (owner: "অনেক লোডিং হচ্ছে, সাথে সাথে যেন আসে"): 3 photos at a time, each photo shows the
+                  // moment it is ready (not all at the end), with a live count
                   const fixed: FixedPhoto[] = [];
-                  for (const f of files) { const fx = await fixProductPhoto(f); fixed.push(fx); urls.push(await uploadImage(store.id, fx.file, 1200)); }
-                  setEdit((x) => ({ ...(x || {}), images: [...((x?.images || []).filter(Boolean)), ...urls].slice(0, 8) }));
+                  let done = 0;
+                  setMsg(`ছবি যোগ হচ্ছে… ০/${files.length.toLocaleString('bn-BD')}`);
+                  const one = async (f: File) => {
+                    const fx = await fixProductPhoto(f); fixed.push(fx);
+                    const u = await uploadImage(store.id, fx.file, 1200);
+                    setEdit((x) => ({ ...(x || {}), images: [...((x?.images || []).filter(Boolean)), u].slice(0, 8) }));
+                    done++; setMsg(done < files.length ? `ছবি যোগ হচ্ছে… ${done.toLocaleString('bn-BD')}/${files.length.toLocaleString('bn-BD')}` : '');
+                  };
+                  const queue = files.slice();
+                  await Promise.all([0, 1, 2].map(async () => { while (queue.length) await one(queue.shift() as File); }));
                   setZNote(zayanNote(fixed));
                 } catch (err: any) {
                   setMsg(String(err?.message || err));
