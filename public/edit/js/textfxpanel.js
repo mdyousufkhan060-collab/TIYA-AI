@@ -6,7 +6,7 @@ import { S, change, uid } from './store.js';
 import * as player from './player.js';
 import { openPanel, toast } from './tools.js';
 import { drawText } from './render.js';
-import { WA_SECTIONS, WA_PER, waStyle } from './textfx.js';
+import { WA_SECTIONS, WA_PER, waStyle, waCount, waName } from './textfx.js';
 import { TT_SECTIONS } from './texttpldata.js';
 
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
@@ -76,8 +76,9 @@ export function textFxPanel(o = {}) {
         const none = el('button', 'fp-t none tfx-t' + (tg && !tg.wa ? ' a' : ''), '<div class="fp-img"><span>⊘</span></div>');
         none.title = 'None'; none.onclick = () => { const it = target(); if (it) { change(() => { delete it.wa; }); player.refresh(); toast('ইফেক্ট সরানো হলো'); } };
         grid.appendChild(none);
-        for (let i = 0; i < WA_PER; i++) {
-          const st = waStyle(sec, i), t = el('button', 'fp-t tfx-t', '<canvas width="160" height="160"></canvas>');
+        for (let i = 0; i < waCount(sec); i++) {
+          const st = waStyle(sec, i), nm = waName(sec, i), t = el('button', 'fp-t tfx-t', '<canvas width="160" height="160"></canvas>' + (nm ? `<i class="tfx-n">${nm}</i>` : ''));
+          if (nm) t.title = nm;
           const cv = t.querySelector('canvas'); cv._paint = () => paint(cv, { text: 'ART', font: 'Poppins', wa: st, size: 120 }); lazy.observe(cv);
           t.onclick = () => {
             const it = target();

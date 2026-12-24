@@ -127,3 +127,8 @@
 - Files: new js/textanimpro.js (presets, ids `p:`), new js/tapdemo.js (moving tiles drawn by the real drawText; still under reduced-motion / weak phones), new tests/textanim-check.html. Small wiring: render.js (animState tries tapState/tapLoop first; letterSpacing adds a.track; per-part loop supports PRO mode/line mask/txt/col/glow/cursor + grapheme split for Bangla), tools.js (PRO categories in In/Out/Combo for text, Speed slider in Combo), index.html app.js?v=tap1.
 - Test: open /edit/tests/textanim-check.html → "95 presets · 95 passed". Checks each preset with short/long, Bangla/English, 2 lines, 0.35/0.7/1.4 s; end visible, Out ends hidden, no errors.
 - Undo: remove the two new imports + revert the edits in render.js/tools.js; delete the 3 new files.
+
+## PRO text effects part 2 + names (Dec 24 2026)
+- PRO section now has 80 looks (40 new: Royal Gold, Brushed Steel, Bubblegum, Violet/Matrix/Amber Neon, labels, Sale Tag, Hot Deal, Mega Sale, stickers, Aurora, Galaxy, Emerald/Ruby 3D, Movie Title, Documentary, Soft Glass, Crystal, Black Gold, Cyber Glitch, Triple Pop, Double Outline, Bronze Award, Candy Stripe, Pop Dots, Slime, Star Shine…). Every PRO tile shows its name.
+- Files: textfx.js (PRO.push, PRO_NAMES, waCount, waName), textfxpanel.js (loop uses waCount, name label), edit.css (.tfx-n), index.html versions tfx3.
+- Undo: remove the PRO.push block + names; revert the panel loop to WA_PER.

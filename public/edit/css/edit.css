@@ -543,4 +543,5 @@ body.dark #alltools .at-x{background:rgba(40,40,44,.9);color:#fff}
 @media (min-width:900px){.tfx-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .tfx-t{aspect-ratio:1;background:#2a2a30;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden}
 .tfx-t canvas{width:100%;height:100%;display:block}
+.tfx-t{position:relative}.tfx-n{position:absolute;left:0;right:0;bottom:0;padding:2px 3px;font:600 9.5px/1.2 Poppins,system-ui,sans-serif;font-style:normal;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;pointer-events:none}
 .tfx-t.a{outline:2px solid var(--red);outline-offset:-2px}

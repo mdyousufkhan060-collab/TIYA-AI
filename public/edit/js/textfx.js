@@ -84,6 +84,54 @@ const PRO = [
   { f: ['#b8c6db', '#f5f7fa'], s1: ['#3f4c6b', 0.05], hg: 1, hl: 1, dc: 'sparkle' }, // silver holo
 ];
 
+// ---------- PRO, part 2: 40 more looks (owner, Dec 24 2026 "আরো প্রফেশনাল টেক্সট ইফেক্ট আর নাম দাও") ----------
+PRO.push(
+  { f: ['#fffdf5', '#f6d36b', '#c08a1e', '#fff1b0', '#8a5a0a'], s1: ['#ffffff', 0.04], s2: ['#5b3a00', 0.1], ex: ['#2b1a00', 0.08], hl: 1, dc: 'sparkle' }, // Royal Gold
+  { f: ['#f7f7f7', '#a8b0b8', '#ffffff', '#6e7780'], gd: 'h', s1: ['#2a2f35', 0.05], hl: 1, dsh: ['rgba(0,0,0,.55)', 0.3, 0.1] }, // Brushed Steel
+  { f: ['#ffe8f4', '#ff9ccf', '#ff5fae'], s1: ['#ffffff', 0.06], s2: ['#ff2e93', 0.13], hl: 1, dsh: ['rgba(255,46,147,.5)', 0.4, 0.05] }, // Bubblegum
+  { f: ['#ffffff'], gl: '#a855f7', s1: ['#a855f7', 0.035], s2: ['#22d3ee', 0.08] }, // Violet Neon
+  { f: ['#e9ffe9'], gl: '#22ff66', s1: ['#22ff66', 0.035], dsh: ['rgba(34,255,102,.5)', 0.6, 0] }, // Matrix Green
+  { f: ['#fff3c4'], gl: '#ffb400', s1: ['#ff7a00', 0.035], s2: ['#5a1a00', 0.09] }, // Amber Neon
+  { f: ['#111111'], s1: ['#ffffff', 0.05], ls: ['rgba(0,0,0,.45)', 0.6], dsh: ['rgba(0,0,0,.4)', 0.2, 0.06] }, // Black Long
+  { f: ['#ffffff'], bx: '#111111', sp: [['#ffd400', 0.04, 0]] }, // News Bar
+  { f: ['#ffffff'], bx: '#0057ff', dsh: ['rgba(0,0,0,.45)', 0.25, 0.12] }, // Blue Label
+  { f: ['#ffffff'], bx: '#16a34a', dsh: ['rgba(0,0,0,.45)', 0.25, 0.12] }, // Green Label
+  { f: ['#1a1a1a'], bx: '#ffffff', dsh: ['rgba(0,0,0,.4)', 0.3, 0.1] }, // White Label
+  { f: ['#ffffff'], bx: '#ff2d55', sp: [['#111111', 0.06, 0.06]] }, // Sale Tag
+  { f: ['#ff3b30', '#b30000'], s1: ['#ffffff', 0.08], s2: ['#111111', 0.16], ex: ['#111111', 0.1], dc: 'flame' }, // Hot Deal
+  { f: ['#ffe600'], s1: ['#e11d48', 0.08], s2: ['#ffffff', 0.17], ex: ['#7f1d1d', 0.08], dc: 'stars' }, // Mega Sale
+  { f: ['#ffffff', '#e0f2ff'], s1: ['#0ea5e9', 0.07], s2: ['#ffffff', 0.15], ex: ['#075985', 0.08] }, // Sky Sticker
+  { f: ['#fef3c7', '#fbbf24'], s1: ['#78350f', 0.07], s2: ['#fffbeb', 0.16], ex: ['#451a03', 0.08] }, // Honey Sticker
+  { f: ['#00f5d4', '#00bbf9', '#9b5de5'], gd: 'h', s1: ['#0b0b1e', 0.06], gl: '#00f5d4', hl: 1 }, // Aurora
+  { f: ['#f72585', '#7209b7', '#3a0ca3', '#4361ee', '#4cc9f0'], gd: 'h', hg: 1, s1: ['#ffffff', 0.05], dsh: ['rgba(114,9,183,.55)', 0.45, 0.06] }, // Galaxy
+  { f: ['#ffecd2', '#fcb69f'], s1: ['#7c2d12', 0.05], hl: 1, dsh: ['rgba(124,45,18,.45)', 0.3, 0.1] }, // Peach Glossy
+  { f: ['#e0c3fc', '#8ec5fc'], s1: ['#ffffff', 0.07], s2: ['#4338ca', 0.13], hl: 1 }, // Lavender Sky
+  { f: ['#43e97b', '#38f9d7'], gd: 'h', s1: ['#064e3b', 0.06], ex: ['#022c22', 0.08], hl: 1 }, // Emerald 3D
+  { f: ['#ff0844', '#ffb199'], s1: ['#ffffff', 0.06], ex: ['#7f0020', 0.09], hl: 1 }, // Ruby 3D
+  { f: ['#ffffff', '#d9e4ff'], s1: ['#0a1a4a', 0.05], ex: ['#06102e', 0.12], hl: 1, dsh: ['rgba(0,0,0,.6)', 0.3, 0.15] }, // Movie Title
+  { f: ['#f5f0e1'], s1: ['#3b2a1a', 0.03], dsh: ['rgba(0,0,0,.75)', 0.5, 0.04], w: 700 }, // Documentary
+  { f: ['#ffffff'], s1: ['rgba(255,255,255,.35)', 0.1], dsh: ['rgba(0,0,0,.35)', 0.5, 0.08], w: 800 }, // Soft Glass
+  { f: ['rgba(255,255,255,.85)', 'rgba(200,230,255,.55)'], s1: ['rgba(255,255,255,.9)', 0.03], gl: 'rgba(160,210,255,.9)', hl: 1 }, // Crystal
+  { f: ['#2b2b2b', '#0a0a0a'], s1: ['#d4af37', 0.05], s2: ['#111', 0.1], dc: 'sparkle', hl: 1 }, // Black Gold
+  { f: ['#ffffff'], sp: [['#00e5ff', -0.04, -0.03], ['#ff00e5', 0.04, 0.03]], gt: 1, s1: ['#111', 0.02] }, // Cyber Glitch
+  { f: ['#ffffff'], sp: [['#ff2d55', 0.035, 0.035], ['#ffd400', 0.07, 0.07], ['#22d3ee', 0.105, 0.105]], s1: ['#111', 0.04] }, // Triple Pop
+  { f: ['#ffd400'], sp: [['#111111', 0.08, 0.08]], s1: ['#111111', 0.06] }, // Bold Shadow
+  { f: ['rgba(0,0,0,0)'], s1: ['#ffffff', 0.06], s2: ['#ff2d55', 0.14] }, // Double Outline
+  { f: ['rgba(0,0,0,0)'], gs: ['#00c6ff', '#0072ff', '#a855f7'], s1: ['#00c6ff', 0.06], gl: '#3b82f6' }, // Blue Wire Glow
+  { f: ['#ffffff', '#f1f5f9'], s1: ['#64748b', 0.04], is: 1, dsh: ['rgba(15,23,42,.35)', 0.35, 0.1] }, // Clean Minimal
+  { f: ['#0f172a'], s1: ['#f8fafc', 0.05], dsh: ['rgba(255,255,255,.6)', 0.4, 0] }, // Dark Halo
+  { f: ['#ffd6a5', '#ff9f1c', '#e85d04'], s1: ['#3b1702', 0.06], ex: ['#3b1702', 0.1], hl: 1, dc: 'sparkle' }, // Bronze Award
+  { f: ['#ffffff'], tx: 'noise', bx: '#7c2d12', w: 800 }, // Craft Label
+  { f: ['#e63946', '#ffffff'], tx: 'candy', s1: ['#7f1d1d', 0.07], s2: ['#ffffff', 0.15] }, // Candy Stripe
+  { f: ['#2563eb', '#1e3a8a'], tx: 'dots', s1: ['#ffffff', 0.07], ex: ['#0b1a4a', 0.08] }, // Pop Dots
+  { f: ['#a3e635', '#65a30d'], s1: ['#1a2e05', 0.06], s2: ['#ecfccb', 0.14], dc: 'drip' }, // Slime
+  { f: ['#ffffff', '#fde68a'], gl: '#facc15', s1: ['#a16207', 0.04], dc: 'stars', hl: 1 }, // Star Shine
+);
+export const PRO_NAMES = ['Chrome 3D', 'Luxury Gold', 'Neon Pink', 'Ice Neon', 'Fire', 'Frozen', 'RGB Split', 'Glitch', 'Holographic', 'Retro 80s', 'Long Shadow', 'Long Shadow Red', 'Gradient Outline', 'Line Glow', 'Black Stamp', 'Comic Pop', 'Cute Pink', 'Toxic Green', 'Vintage Label', 'Blue 3D', 'Pastel Glossy', 'Red Label', 'Yellow Label', 'Cinema Subtitle', 'Stone Emboss', 'Cyber', 'Rainbow Pro', 'Caramel', 'Gold Glow', 'Purple Bold', 'Fresh Mint', 'Offset Print', 'Dark Red Neon', 'Wedding', 'Ocean Long', 'Sunset Pop', 'YouTube Thumbnail', 'Thumbnail Yellow', 'Love Glow', 'Silver Holo'].concat(['Royal Gold', 'Brushed Steel', 'Bubblegum', 'Violet Neon', 'Matrix Green', 'Amber Neon', 'Black Long', 'News Bar', 'Blue Label', 'Green Label', 'White Label', 'Sale Tag', 'Hot Deal', 'Mega Sale', 'Sky Sticker', 'Honey Sticker', 'Aurora', 'Galaxy', 'Peach Glossy', 'Lavender Sky', 'Emerald 3D', 'Ruby 3D', 'Movie Title', 'Documentary', 'Soft Glass', 'Crystal', 'Black Gold', 'Cyber Glitch', 'Triple Pop', 'Bold Shadow', 'Double Outline', 'Blue Wire Glow', 'Clean Minimal', 'Dark Halo', 'Bronze Award', 'Craft Label', 'Candy Stripe', 'Pop Dots', 'Slime', 'Star Shine']);
+/** how many looks a section has (PRO = 80, others 40) and the PRO look's name */
+export const waCount = sec => (sec === 'PRO' ? PRO.length : WA_PER);
+export const waName = (sec, i) => (sec === 'PRO' ? PRO_NAMES[i] || '' : '');
+
 const CACHE = new Map();
 /** style i of a section */
 export function waStyle(sec, i) {
