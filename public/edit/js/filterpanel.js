@@ -5,7 +5,7 @@
 // Video quality: Reduce image noise · Auto adjust · (Stabilize / Optical flow / Super resolution coming)
 import { S, media, change, layout } from './store.js';
 import { FILTERS, getFilter } from './render.js';
-import { GEN_SECTIONS, sectionIds, genFilter } from './filtergen.js';
+import { GEN_SECTIONS, sectionIds, genFilter, byTint } from './filtergen.js';
 import * as player from './player.js';
 import { openPanel, toast } from './tools.js';
 import { frameAt } from './strip.js';
@@ -13,7 +13,6 @@ import { frameAt } from './strip.js';
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
 const CAT_COL = { Featured: '#e11d48', Life: '#16a34a', Portrait: '#ec4899', Landscape: '#0ea5e9', Warm: '#f97316', Cool: '#3b82f6', Night: '#7c3aed', Food: '#d97706', Retro: '#a16207', Film: '#b45309', Movies: '#0f766e', Mono: '#525252', Creamy: '#c08457', Mobile: '#2563eb' };
 const OLD = (() => { const c = {}; for (const [k, f] of Object.entries(FILTERS)) if (f.c) (c[f.c] = c[f.c] || []).push(k); return c; })();
-// tabs: Featured, then one tab per kind of video (old + new filters together), then the other classic tabs
 // picked mixes, like CapCut's Hits / NEW / holiday tabs
 const mix = (secs, tones, tints, n) => { const out = []; for (const sec of secs) { const ids = sectionIds(sec); for (const id of ids) { const [, , , t, c] = id.split(':').map(Number); if (tones.includes(t) && tints.includes(c)) out.push(id); } } return out.slice(0, n); };
 const SPECIAL = {
@@ -21,21 +20,27 @@ const SPECIAL = {
   NEW: () => mix(['Anime', 'Party', 'Mobile', 'Seasons', 'Shop', 'News'], [0, 6, 7], [0, 2, 6, 7, 9], 120),
   'New Year 🎆': () => mix(['Party', 'Night', 'Cinematic'], [0, 4, 6], [0, 5, 6, 3], 80),
   'Christmas 🎄': () => mix(['Seasons', 'Wedding', 'Night'], [0, 1, 5], [0, 1, 3, 11], 80),
-  'Eid 🌙': () => mix(['Islamic', 'Wedding', 'Portrait'], [0, 1, 5], [0, 5, 1, 11], 80),
-  'Boishakh 🌸': () => mix(['Nature', 'Portrait', 'Kids'], [0, 4], [0, 1, 3, 5, 8], 80),
 };
-const CATS = (() => { const c = { Featured: OLD.Featured || [] }; for (const n of Object.keys(SPECIAL)) c[n] = SPECIAL[n](); for (const n of GEN_SECTIONS) c[n] = null; for (const n of Object.keys(OLD)) if (!(n in c)) c[n] = OLD[n]; return c; })();
-const catKeys = n => CATS[n] === null ? [...(OLD[n] || []), ...sectionIds(n)] : CATS[n];
+// tabs in CapCut's order, then our extra kinds of video
+const O = n => OLD[n] || [], G = n => sectionIds(n);
+const TABS = [
+  ['Featured', () => [...O('Featured'), ...mix(['Beauty', 'Portrait'], [0], [0, 1, 3, 5], 40)]],
+  ['Christmas 🎄', SPECIAL['Christmas 🎄']], ['New Year 🎆', SPECIAL['New Year 🎆']], ['NEW', SPECIAL.NEW], ['Hits', SPECIAL.Hits],
+  ['Life', () => [...O('Life'), ...G('Vlog')]], ['Landscape', () => [...O('Landscape'), ...G('Travel'), ...G('Sunset')]], ['Portrait', () => [...O('Portrait'), ...G('Portrait')]],
+  ['Winter Day', () => G('Seasons').filter(id => [0, 2, 9].includes(+id.split(':')[4]) || id.split(':')[2] === '1')], ['Mono', () => [...O('Mono'), ...G('B&W')]], ['Movies', () => [...O('Movies'), ...G('Cinematic')]],
+  ['Retro', () => [...O('Retro'), ...G('Retro')]], ['Tools', () => [...O('Mobile'), ...G('Mobile')]], ['Alternative', () => [...G('Moody'), ...G('Anime')]], ['Night', () => [...O('Night'), ...G('Night')]],
+  ['Cool Filter', () => [...O('Cool'), ...byTint([2, 4, 7], 300)]], ['Warm Filter', () => [...O('Warm'), ...byTint([1, 5, 10], 300)]], ['Food', () => [...O('Food'), ...G('Food')]],
+  ['Photo Booth', () => G('B&W').filter(id => +id.split(':')[2] >= 2).concat(G('Retro').filter(id => id.split(':')[2] === '3'))], ['CCD', () => ['ccd', 'y2k', ...G('Mobile').filter(id => [6, 7].includes(+id.split(':')[3])), ...G('Retro').filter(id => id.split(':')[2] === '4')]],
+  ['Pet', () => G('Kids')], ['Nature', () => G('Nature')],
+  ['Beauty', () => G('Beauty')], ['Selfie', () => G('Selfie')], ['Wedding', () => G('Wedding')], ['Islamic', () => G('Islamic')], ['Shop', () => G('Shop')], ['Party', () => G('Party')], ['Sports', () => G('Sports')], ['News', () => G('News')], ['Film', () => [...O('Film'), ...G('Film')]], ['Creamy', () => [...O('Creamy'), ...byTint([11, 8], 300)]], ['Seasons', () => G('Seasons')],
+];
+const CATS = {}; for (const [n, f] of TABS) CATS[n] = f;
+const CACHE_K = {};
+const catKeys = n => CACHE_K[n] || (CACHE_K[n] = [...new Set((CATS[n] || (() => []))())]);
 const COL2 = ['#e11d48', '#db2777', '#9333ea', '#d97706', '#0ea5e9', '#16a34a', '#f97316', '#7c3aed', '#be185d', '#ca8a04', '#2563eb', '#0d9488', '#b91c1c', '#475569', '#a16207', '#b45309', '#404040', '#c026d3', '#e11d48', '#15803d', '#0891b2', '#ea580c', '#1d4ed8', '#2563eb'];
 GEN_SECTIONS.forEach((n, i) => { if (!CAT_COL[n]) CAT_COL[n] = COL2[i % COL2.length]; });
-// the demo girl standing outside (sky, sun, grass) — every filter tile shows her, like CapCut's model
-let MODEL = '';
-(() => { try { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = 240; c.height = 320; const g = c.getContext('2d');
-  const sky = g.createLinearGradient(0, 0, 0, 220); sky.addColorStop(0, '#5ab8ff'); sky.addColorStop(1, '#ffe0b8'); g.fillStyle = sky; g.fillRect(0, 0, 240, 320);
-  g.fillStyle = '#ffd34d'; g.beginPath(); g.arc(190, 60, 26, 0, Math.PI * 2); g.fill();
-  g.fillStyle = '#fff'; for (const [x, y, r] of [[40, 60, 14], [58, 54, 18], [78, 62, 13]]) { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); }
-  g.fillStyle = '#4caf50'; g.fillRect(0, 230, 240, 90); g.fillStyle = '#2e7d32'; g.beginPath(); g.ellipse(30, 232, 60, 22, 0, 0, Math.PI * 2); g.ellipse(210, 236, 70, 26, 0, 0, Math.PI * 2); g.fill();
-  g.drawImage(im, 20, 60, 200, 267); MODEL = c.toDataURL('image/jpeg', 0.85); }; im.src = '/edit/img/demo-girl.svg'; } catch (e) {} })();
+// sample photos on every tile (like CapCut's models): woman, and a man for every 3rd tile
+const MODEL = '/edit/img/model-w.jpg', MODEL2 = '/edit/img/model-m.jpg';
 const favs = () => { try { return JSON.parse(localStorage.getItem('mrbd-fav-filters') || '[]'); } catch (e) { return []; } };
 const setFavs = a => { try { localStorage.setItem('mrbd-fav-filters', JSON.stringify(a)); } catch (e) {} };
 let applyAll = false, lastCat = 'Featured', lastTab = 'Filters', lastAdj = 'br';
@@ -62,6 +67,14 @@ const IC = {
 };
 const svg = (k, fill) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="${fill || 'none'}" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
 
+// name band colour from the filter's own colour (like CapCut)
+function bandColor(F) {
+  const m = F.t && F.t.match(/rgba?\((\d+),(\d+),(\d+)/);
+  if (m) { const [r, g, b] = [+m[1], +m[2], +m[3]].map(v => Math.round(v * 0.62 + 40)); return `rgb(${r},${g},${b})`; }
+  if (/grayscale\(1\)/.test(F.f)) return '#555';
+  if (/sepia/.test(F.f)) return '#8a6a4a';
+  return CAT_COL[F.c] || '#a07850';
+}
 function thumbFor(it) {
   const m = media.get(it.media) || {};
   if (m.kind === 'image') return m.url || m.thumb || '';
@@ -111,7 +124,7 @@ function filtersTab(it, b) {
   let mode = 'cat', q = '';
   const row = el('div', 'fp-row'), strength = el('div', ''), grid = el('div', 'fp-grid');
   b.appendChild(row); b.appendChild(strength); b.appendChild(grid);
-  const img = MODEL || thumbFor(it);
+  const img = MODEL;
   const drawRow = () => {
     row.innerHTML = '';
     const s = el('button', 'fp-ib' + (mode === 'search' ? ' a' : ''), svg('search')); s.title = 'Search';
@@ -153,9 +166,10 @@ function filtersTab(it, b) {
       const end = Math.min(keys.length, shown + 48);
       for (; shown < end; shown++) {
         const k = keys[shown], F = getFilter(k); if (!F) continue;
-        const col = CAT_COL[F.c] || '#e11d48';
+        const col = bandColor(F);
+        const pic = (shown % 3 === 2) ? MODEL2 : img;
         const t = el('button', 'fp-t' + (it.filter === k ? ' a' : ''),
-          `<div class="fp-img" style="background-image:url('${img}');filter:${F.f}"></div>${F.t ? `<div class="fp-tint" style="background:${F.t};mix-blend-mode:${F.m || 'soft-light'}"></div>` : ''}${F.pb ? '<div class="fp-pb"></div>' : ''}<span class="fp-star${fv.includes(k) ? ' on' : ''}" title="Save">★</span><div class="fp-n" style="background:${col}">${F.gl ? '✨ ' : ''}${F.pb ? '◎ ' : ''}${F.n}</div>`);
+          `<div class="fp-img" style="background-image:url('${pic}');filter:${F.f}"></div>${F.t ? `<div class="fp-tint" style="background:${F.t};mix-blend-mode:${F.m || 'soft-light'}"></div>` : ''}${F.pb ? '<div class="fp-pb"></div>' : ''}<span class="fp-star${fv.includes(k) ? ' on' : ''}" title="Save">★</span><div class="fp-n" style="background:${col}">${F.gl ? '✨ ' : ''}${F.pb ? '◎ ' : ''}${F.n}</div>`);
         t._k = k;
         t.onclick = e => {
           if (e.target.classList.contains('fp-star')) { const a = favs(); const i = a.indexOf(k); if (i >= 0) a.splice(i, 1); else a.push(k); setFavs(a); toast(i >= 0 ? 'Saved থেকে সরানো হলো' : '☆ Saved-এ রাখা হলো'); e.target.classList.toggle('on', i < 0); return; }

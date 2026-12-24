@@ -1,0 +1,6 @@
+# MY ROSE BD Editing — Filters like CapCut (Dec 24 2026)
+- Tabs in CapCut's order: Featured, Christmas, New Year, NEW, Hits, Life, Landscape, Portrait, Winter Day, Mono, Movies, Retro, Tools, Alternative, Night, Cool Filter, Warm Filter, Food, Photo Booth, CCD, Pet, Nature, then Beauty, Selfie, Wedding, Islamic, Shop, Party, Sports, News, Film, Creamy, Seasons (`filterpanel.js` TABS).
+- Tiles show sample photos (AI-made in Canva, no real people): `img/model-w.jpg`, `img/model-m.jpg` (every 3rd tile). Name band colour comes from the filter's colour. Short pretty names (`filtergen.js` niceName, e.g. "Soft Luxury", "Pearly White 2").
+- Category row stays on top while scrolling. Tap a tile = applied to the clip at once; Strength slider per clip.
+- Note: Canva credit ran out after 2 photos — food / landscape / night / winter / pet photos can be added later the same way.
+- Deploy note: Vercel missed the 720f1b7 push; always check the live file after pushing.

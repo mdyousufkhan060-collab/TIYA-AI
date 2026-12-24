@@ -41,7 +41,7 @@ export function genFilter(id) {
   const [, si, li, ti, ci] = id.split(':').map(Number);
   const S = SECTIONS[si], L = S && S[1][li], T = TONES[ti], C = TINTS[ci];
   if (!L || !T || !C) return null;
-  const f = { n: [L[0], T[0], C[0]].filter(Boolean).join(' · '), f: (L[1] + ' ' + T[1]).trim(), c: S[0], ...(L[2] || {}) };
+  const f = { n: niceName(si, li, ti, ci), look: [L[0], T[0], C[0]].filter(Boolean).join(' · '), f: (L[1] + ' ' + T[1]).trim(), c: S[0], ...(L[2] || {}) };
   if (C[1]) { f.t = C[1]; f.m = C[2]; }
   cache.set(id, f); return f;
 }
@@ -52,3 +52,17 @@ export function sectionIds(name) {
   for (let ci = 0; ci < TINTS.length; ci++) for (let ti = 0; ti < TONES.length; ti++) for (let li = 0; li < S[1].length; li++) out.push(`g:${si}:${li}:${ti}:${ci}`);
   return out;
 }
+
+// short pretty names like CapCut's ("Soft Luxury", "Pearly White", "Vivid 2")
+const ADJ = ['Soft', 'Pearly', 'Sweet', 'Golden', 'Crystal', 'Velvet', 'Silky', 'Dewy', 'Warm', 'Cool', 'Misty', 'Lush', 'Bright', 'Calm', 'Fresh', 'Rosy', 'Honey', 'Ivory', 'Amber', 'Frost', 'Sunny', 'Dreamy', 'Classic', 'Urban', 'Royal', 'Pure', 'Gentle', 'Vivid', 'Moody', 'Silver', 'Coral', 'Mint', 'Lilac', 'Peach', 'Cocoa', 'Cherry', 'Ocean', 'Desert', 'Forest', 'Twilight', 'Morning', 'Evening', 'Holiday', 'Cinema', 'Retro', 'Neon', 'Blush', 'Cozy', 'Elegant', 'Radiant', 'Glossy', 'Matte', 'Smoky', 'Breezy', 'Tender', 'Bold', 'Clear', 'Shiny', 'Lucky', 'Magic'];
+const NOUN = ['Luxury', 'White', 'Mist', 'Glow', 'Touch', 'Dream', 'Skin', 'Light', 'Sunshine', 'Bloom', 'Tea', 'Latte', 'Cream', 'Breeze', 'Wave', 'Sky', 'Coast', 'Garden', 'Petal', 'Rose', 'Pearl', 'Shine', 'Flash', 'Tide', 'Night', 'Dawn', 'Dusk', 'Story', 'Memory', 'Film', 'Day', 'Mood', 'Vibe', 'Tone', 'Look', 'Silk', 'Velvet', 'Honey', 'Lake', 'Snow', 'Spice', 'Candy', 'Sugar', 'Mocha', 'Ember', 'Gold', 'Crystal', 'Frost', 'Haze', 'Aura', 'Muse', 'Charm', 'Grace', 'Spark', 'Echo', 'Harbor', 'Valley', 'Street', 'Avenue', 'Season'];
+let NAME_IX = null;
+function niceName(si, li, ti, ci) {
+  if (!NAME_IX) { NAME_IX = []; let n = 0; for (let a = 0; a < SECTIONS.length; a++) { NAME_IX[a] = []; for (let b = 0; b < SECTIONS[a][1].length; b++) { NAME_IX[a][b] = n; n += TONES.length * TINTS.length; } } }
+  const i = NAME_IX[si][li] + ti * TINTS.length + ci;
+  const k = (i * 7919) % (ADJ.length * NOUN.length), round = Math.floor(i / (ADJ.length * NOUN.length));
+  const nm = ADJ[k % ADJ.length] + ' ' + NOUN[Math.floor(k / ADJ.length)];
+  return round ? nm + ' ' + (round + 1) : nm;
+}
+// all filters whose colour layer is one of these tints (for "Cool Filter" / "Warm Filter")
+export function byTint(tints, n) { const out = []; for (let ci of tints) for (let si = 0; si < SECTIONS.length && out.length < n; si++) for (let li = 0; li < SECTIONS[si][1].length && out.length < n; li++) for (let ti = 0; ti < TONES.length && out.length < n; ti += 2) out.push(`g:${si}:${li}:${ti}:${ci}`); return out; }
