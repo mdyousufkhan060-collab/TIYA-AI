@@ -400,3 +400,16 @@ body.dark #alltools .at-x{background:rgba(40,40,44,.9);color:#fff}
 .fp-t .fp-img,.fp-t .fp-tint,.fp-t .fp-pb{border-radius:8px!important}
 .fp-t .fp-n{border-radius:0 0 8px 8px!important;font-size:11px;padding:5px 3px;text-align:center}
 .fp-row{position:sticky;top:-1px;z-index:3;background:var(--bg);padding:6px 0}
+/* Home like CapCut: no top bar, the banner fills the top (logo lives in the bottom tabs / Me page) */
+#home .hd{display:none}
+#home .page[data-page="edit"]{position:relative}
+#home .hm-theme{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:12px;z-index:5;width:40px;height:40px;border-radius:50%!important;background:rgba(0,0,0,.35);color:#fff;backdrop-filter:blur(6px);font-size:18px;border:1px solid rgba(255,255,255,.25)}
+#home .banner{height:calc(380px + env(safe-area-inset-top))}
+#home .banner .sl{display:flex;flex-direction:column;justify-content:flex-end;padding:calc(env(safe-area-inset-top) + 64px) 18px 96px}
+#home .banner .sl h3{font-size:30px;max-width:72%}
+#home .banner .sl p{max-width:62%;margin-top:6px}
+#home .banner .sl .u{position:static;align-self:flex-start;margin-top:14px;border-radius:999px!important;padding:7px 14px;font-size:13px;background:rgba(255,255,255,.08)}
+#home .banner .sl img{bottom:96px;width:150px}
+#home .banner .dots{bottom:100px}
+#home .big2{margin-top:-78px}
+@media (min-width:900px){#home .banner{height:420px}}
