@@ -9,7 +9,8 @@ import { TEXT_TEMPLATES } from './textplates.js';
 import { filterPanel } from './filterpanel.js';
 import { effectPanel } from './effectpanel.js';
 import { stickerPanel, proEdit } from './stickerpanel.js';
-import { ccTransitionPanel } from './transpanel.js'; // Dec 24 2026: CapCut transitions // Dec 24 2026: 15,000+ free stickers with search // Dec 24 2026: CapCut's effects (ccfx.js)
+import { ccTransitionPanel } from './transpanel.js';
+import { textFxPanel } from './textfxpanel.js'; // Dec 24 2026: CapCut-style Text effects + Text template // Dec 24 2026: CapCut transitions // Dec 24 2026: 15,000+ free stickers with search // Dec 24 2026: CapCut's effects (ccfx.js)
 import { transitionDemo, animDemo, effectDemo, libDemo, startLibDemos } from './demos.js';
 import { IN_CATS, OUT_CATS, COMBO_CATS, TEXT_CATS } from './animlib.js';
 import { VISION_ACTIONS } from './visiontools.js';
@@ -182,7 +183,7 @@ function clipTools(it, overlay) {
 let group = null; // 'text' = the Text button's own bar
 export const getGroup = () => group;
 export function setGroup(g) { group = g; emit('select'); }
-const TEXT_GROUP = [['addtext', 'A+', 'Add text', 'ok'], ['texttpl', '▤', 'Text template', 'ok'], ['captions', '☰', 'Auto captions', 'ok'], ['stickers', '☺', 'Stickers', 'ok'], ['draw', '✎', 'Draw', 'ok'], ['aitext', '✦', 'AI text FX', 'soon']];
+const TEXT_GROUP = [['addtext', 'A+', 'Add text', 'ok'], ['textfx', '✦', 'Text effects', 'ok'], ['texttpl', '▤', 'Text template', 'ok'], ['captions', '☰', 'Auto captions', 'ok'], ['stickers', '☺', 'Stickers', 'ok'], ['draw', '✎', 'Draw', 'ok'], ['aitext', '✦', 'AI text FX', 'soon']];
 export function toolsFor(sel) {
   if (sel && sel.kind === 'ending') return ENDING_TOOLS;
   const it = selected();
@@ -192,7 +193,7 @@ export function toolsFor(sel) {
   if (sel.kind === 'overlay') return clipTools(it, true);
   if (sel.kind === 'text') {
     if (it.kind === 'sticker') return [...(it.pro ? [['pedit', '✎', 'Edit']] : []), ['tsize', '⤡', 'Size'], ['anim', '➚', 'Animation'], ['split', '✂', 'Split'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete']].map(x => [...x, 'ok']);
-    return [['tedit', '✎', 'Edit'], ['tstyle', 'Aa', 'Styles'], ['tfont', 'F', 'Fonts'], ['tsize', '⤡', 'Size'], ['tanim', '➚', 'Animations'], ['split', '✂', 'Split'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete']].map(x => [...x, 'ok']);
+    return [['tedit', '✎', 'Edit'], ['textfx', '✦', 'Effects'], ['tstyle', 'Aa', 'Styles'], ['tfont', 'F', 'Fonts'], ['tsize', '⤡', 'Size'], ['tanim', '➚', 'Animations'], ['split', '✂', 'Split'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete']].map(x => [...x, 'ok']);
   }
   if (sel.kind === 'audio') return [['split', '✂', 'Split'], ['volume', '🔊', 'Volume'], ['speed', '⇆', 'Speed'], ['beats', '⚑', 'Beats'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete']].map(x => [...x, 'ok']).concat(voiceBtns(it, ['noise', 'isolate', 'enhvoice']), [['audiofx', '⟳', 'Audio effects', 'ok', !!it.denoise && String(it.voiceMode || '').startsWith('fx:')]]);
   return ADD_TOOLS;
@@ -315,7 +316,8 @@ const ACTIONS = {
     change(P => P.overlays.push(o), 'project'); select('overlay', o.id);
   },
   text() { setGroup('text'); },
-  texttpl() { templatePicker(null); },
+  texttpl() { return textFxPanel({ tab: 'tt', onAdd: x => { group = null; select('text', x.id); showAt(x); } }); }, // Dec 24 2026: CapCut-style (old templatePicker kept)
+  textfx() { return textFxPanel({ tab: 'fx', onAdd: x => { group = null; select('text', x.id); showAt(x); } }); },
   addtext() {
     const x = { id: uid(), kind: 'text', text: 'আপনার লেখা', start: S.t, dur: 3, x: 0.5, y: 0.5, size: 90, color: '#ffffff', stroke: '#000000', strokeW: 0.12, bg: '', shadow: true, weight: 700, font: 'Hind Siliguri', rot: 0, opacity: 1, anim: { in: 'pop', out: 'fade', dur: 0.4, combo: 'none' } };
     group = null; change(P => P.texts.push(x), 'project'); select('text', x.id); showAt(x); ACTIONS.tedit(x);
@@ -568,14 +570,14 @@ function textPanel(it, tab) {
       const g = el('div', 'tiles');
       for (const [k, s] of Object.entries(TEXT_STYLES)) {
         const bt = el('button', '', `<div class="sw" style="background:${s.bg || '#555'};color:${s.color};font-family:'${s.font}';font-weight:${s.weight};${s.stroke ? `-webkit-text-stroke:1px ${s.stroke}` : ''}">আ</div>${s.n}`);
-        bt.onclick = () => { change(() => Object.assign(it, { color: s.color, stroke: s.stroke || '', strokeW: s.strokeW || 0, bg: s.bg || '', shadow: !!s.shadow, font: s.font, weight: s.weight })); };
+        bt.onclick = () => { change(() => Object.assign(it, { color: s.color, stroke: s.stroke || '', strokeW: s.strokeW || 0, bg: s.bg || '', shadow: !!s.shadow, font: s.font, weight: s.weight, wa: undefined })); };
         g.appendChild(bt);
       }
       b.appendChild(g);
 },
     Style: b => {
-      colors(b, 'Text color', SW, () => it.color, c => { it.color = c; });
-      colors(b, 'Outline', ['', ...SW], () => it.stroke || '', c => { it.stroke = c; if (c && !it.strokeW) it.strokeW = 0.1; });
+      colors(b, 'Text color', SW, () => it.color, c => { it.color = c; delete it.wa; });
+      colors(b, 'Outline', ['', ...SW], () => it.stroke || '', c => { it.stroke = c; delete it.wa; if (c && !it.strokeW) it.strokeW = 0.1; });
       slider(b, 'Outline width', () => it.strokeW || 0, v => { it.strokeW = v; }, { min: 0, max: 0.3, step: 0.01, fmt: v => Math.round(v * 100) });
       colors(b, 'Background', ['', ...SW, 'rgba(0,0,0,.6)'], () => it.bg || '', c => { it.bg = c; });
       chips(b, 'Shadow', { on: 'On', off: 'Off' }, () => it.shadow ? 'on' : 'off', k => { it.shadow = k === 'on'; });

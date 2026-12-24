@@ -104,3 +104,16 @@
 - Id: clip.trans.type = 't:<section>:<index>'. Old keys (fade, slideL …) still work.
 - Test: all 2,687 drawn at p = 0.5 and 1 → 0 errors, all end on the next clip.
 - Undo: revert this commit.
+
+## CapCut-style Text effects + Text template (Dec 24 2026)
+- Looked at CapCut › Text on the owner's laptop: Text effects (22 sections) and Text template (37 sections). CapCut shows them
+  as pictures without names and its files can't be copied, so all looks are our own, made in code.
+- Text effects: 22 sections × 40 word-art looks = 880 (js/textfx.js): fill colour/gradient, 1–2 outlines, glow, 3D depth,
+  box, texture (stripes/candy/dots/check/knit/noise), decorations (snow cap, holly, lights, sparkles, flames, hearts, drips, confetti).
+  Item field it.wa; render.js drawText calls drawWA() per line / per letter (preview = export).
+- Text template: 37 sections × 15 = 555 designs (js/texttpldata.js words, js/textfxpanel.js ttTemplate): own words (Bangla+English)
+  × word art or plates (box, tag, banner, lower, bubble, news, outline, underline).
+- Panel js/textfxpanel.js: tabs Text effects · Text template, sections row, picture tiles (auto-fitted). Where: Text group ›
+  ✦ Text effects / ▤ Text template, and selected text › ✦ Effects. Tap effect = selected text gets it (or a new text is added).
+- Ready styles / Text colour / Outline in the old Text panel remove the word art (so they still work).
+- Undo: revert this commit.

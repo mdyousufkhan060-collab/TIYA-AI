@@ -9,7 +9,8 @@ import { ccFilter } from './ccfilters.js';
 import { fxRecipe, fxExtra, fxMove } from './ccfx.js';
 import { drawImgSticker } from './stickerimg.js';
 import { drawProSticker } from './prosticker.js';
-import { drawCCTrans } from './cctrans.js'; // Dec 24 2026: CapCut transitions // Dec 24 2026: PRO motion stickers // Dec 24 2026: 15,000+ picture stickers // Dec 24 2026: CapCut effects
+import { drawCCTrans } from './cctrans.js';
+import { drawWA } from './textfx.js'; // Dec 24 2026: CapCut-style text effects (word art) // Dec 24 2026: CapCut transitions // Dec 24 2026: PRO motion stickers // Dec 24 2026: 15,000+ picture stickers // Dec 24 2026: CapCut effects
 export const getFilter = k => FILTERS[k] || genFilter(k) || ccFilter(k); // c: = CapCut-style names (ccfilters.js)
 const BLUR = {};
 
@@ -349,7 +350,7 @@ export function drawText(ctx, it, W, H, lt, boxes) {
   if (px < 1) return;
   const fam = it.kind === 'sticker' ? '"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif' : `"${it.font || 'Hind Siliguri'}","Hind Siliguri","Poppins",sans-serif`;
   ctx.save();
-  ctx.font = `${it.weight || 700} ${px.toFixed(1)}px ${fam}`;
+  ctx.font = `${(it.wa && it.wa.w) || it.weight || 700} ${px.toFixed(1)}px ${fam}`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   let text = it.text || '';
   if (a.chars < 1) text = Array.from(text).slice(0, Math.floor(Array.from(text).length * a.chars)).join('');
@@ -367,7 +368,8 @@ export function drawText(ctx, it, W, H, lt, boxes) {
   if ((it.plate && it.plate.type && it.plate.type !== 'none') || it.sub) info = drawPlate(ctx, it, bw, bh, px, W);
   if (it.bg) { ctx.fillStyle = it.bg; ctx.fillRect(-bw / 2 - pad, -bh / 2 - pad * 0.6, bw + pad * 2, bh + pad * 1.2); }
   if (it.spacing) { try { ctx.letterSpacing = (it.spacing * px).toFixed(1) + 'px'; } catch (e) {} }
-  if (it.glow) { ctx.shadowColor = it.glow; ctx.shadowBlur = px * 0.45; }
+  if (it.wa) { /* word art draws its own glow/shadow */ }
+  else if (it.glow) { ctx.shadowColor = it.glow; ctx.shadowBlur = px * 0.45; }
   else if (it.shadow) { ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = px * 0.18; ctx.shadowOffsetY = px * 0.05; }
   const dx0 = info ? info.dx : 0;
   const TA = it.anim && it.anim.in ? textAnim(it.anim.in) : null;
@@ -387,13 +389,15 @@ export function drawText(ctx, it, W, H, lt, boxes) {
         ctx.save(); const ga = ctx.globalAlpha; ctx.globalAlpha = ga * Math.max(0, Math.min(1, ps.alpha));
         ctx.translate(x + (w0 + w1) / 2 + ps.dx * W * 0.25, y + ps.dy * H * 0.25); ctx.rotate(ps.rot * Math.PI / 180); ctx.scale(ps.scale, ps.scale); shapeTf(ctx, ps);
         if (ps.blur > 0.01) ctx.filter = 'blur(' + (ps.blur * 10 * H / 1920).toFixed(1) + 'px)';
+        if (it.wa) drawWA(ctx, it.wa, part, 0, 0, px, lt); else {
         if (it.stroke && it.strokeW) { ctx.lineJoin = 'round'; ctx.lineWidth = px * it.strokeW; ctx.strokeStyle = it.stroke; ctx.strokeText(part, 0, 0); }
-        ctx.fillStyle = it.color || '#fff'; ctx.fillText(part, 0, 0);
+        ctx.fillStyle = it.color || '#fff'; ctx.fillText(part, 0, 0); }
         ctx.restore();
       }
     });
   } else lines.forEach((l, i) => {
     const y = -bh / 2 + lh * (i + 0.5);
+    if (it.wa) { drawWA(ctx, it.wa, l, dx0, y, px, lt); return; }
     if (it.stroke && it.strokeW) { ctx.lineJoin = 'round'; ctx.lineWidth = px * it.strokeW; ctx.strokeStyle = it.stroke; ctx.strokeText(l, dx0, y); }
     ctx.fillStyle = it.color || '#fff'; ctx.fillText(l, dx0, y);
     if (it.glow) ctx.fillText(l, dx0, y);

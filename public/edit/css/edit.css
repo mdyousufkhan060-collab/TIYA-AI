@@ -538,3 +538,9 @@ body.dark #alltools .at-x{background:rgba(40,40,44,.9);color:#fff}
 @keyframes trBlurA{0%,20%{filter:blur(0)}45%,100%{filter:blur(10px)}}
 @keyframes trShake{0%,25%{opacity:0;transform:none}30%{opacity:.5;transform:translate(6%,-4%)}35%{transform:translate(-5%,5%)}40%{opacity:.8;transform:translate(4%,3%)}45%{transform:translate(-3%,-3%)}55%,100%{opacity:1;transform:none}}
 @keyframes trBounce{0%,25%{opacity:1;transform:translateY(-100%)}45%{transform:translateY(0)}52%{transform:translateY(-14%)}60%,100%{opacity:1;transform:none}}
+/* Dec 24 2026: CapCut-style Text effects / Text template tiles */
+.tfx-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@media (min-width:900px){.tfx-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.tfx-t{aspect-ratio:1;background:#2a2a30;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden}
+.tfx-t canvas{width:100%;height:100%;display:block}
+.tfx-t.a{outline:2px solid var(--red);outline-offset:-2px}
