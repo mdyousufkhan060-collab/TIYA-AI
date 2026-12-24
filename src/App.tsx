@@ -537,7 +537,7 @@ export default function App() {
   const [openingAdmin, setOpeningAdmin] = useState(() => openAfterLogin === 'store');
   useEffect(() => {
     if (!openingAdmin) return;
-    const t = window.setTimeout(() => setOpeningAdmin(false), 8000);
+    const t = window.setTimeout(() => setOpeningAdmin(false), 20000); // Dec 24 2026: was 8 s — a slow phone showed ROSE home before the admin
     return () => window.clearTimeout(t);
   }, [openingAdmin]);
   useEffect(() => {
