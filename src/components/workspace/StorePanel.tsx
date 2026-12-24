@@ -3514,14 +3514,14 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
           ...(Object.keys(r.specs).length ? { specs: { ...((e?.specs as Record<string, string>) || {}), ...r.specs } } : {}),
           ...(r.options?.length && !(e?.options || []).filter(Boolean).length ? { options: r.options, options_label: e?.options_label || r.optionsLabel || 'Size' } : {}) }))} />
         <div className={card}>
-          <p className={cap}>PRODUCT IMAGES * <span className="font-normal text-slate-500">· up to 8 · ★ = main photo</span></p>
-          <div className="flex flex-wrap gap-2">
+          <p className={cap}>PRODUCT IMAGES * <span className="font-normal text-slate-500">· up to 8 · tap a photo = main</span></p>
+          {/* Dec 24 2026 (owner): bigger photos (3 in a row), only a clear ✕ on each, no yellow ★ — tap a photo to make it MAIN */}
+          <div className="grid grid-cols-3 gap-2">
             {(edit.images || []).filter(Boolean).map((u, i) => (
-              <div key={u + i} className={`relative h-16 w-16 overflow-hidden rounded-lg border-2 ${i ? 'border-white/10' : 'border-teal-400'}`}>
-                <img src={imgUrl(u, 160)} alt="" className="h-full w-full object-cover" />
-                {i > 0 && <button type="button" aria-label="Main photo" onClick={() => { const l = (edit.images || []).filter(Boolean); set('images', [l[i], ...l.filter((_, j) => j !== i)]); }} className="absolute left-0.5 top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-amber-400 text-[11px] text-black">★</button>}
-                <button type="button" aria-label="Remove photo" onClick={() => set('images', (edit.images || []).filter((_, j) => j !== i))} className="absolute right-0.5 top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-black/70 text-[11px] text-white">✕</button>
-                {i === 0 && <span className="absolute inset-x-0 bottom-0 bg-teal-500 text-center text-[8px] font-bold text-black">MAIN</span>}
+              <div key={u + i} className={`relative aspect-square overflow-hidden border-2 ${i ? 'border-slate-300/40' : 'border-teal-500'}`}>
+                <img src={imgUrl(u, 400)} alt="" className="h-full w-full cursor-pointer object-cover" onClick={() => { if (!i) return; const l = (edit.images || []).filter(Boolean); set('images', [l[i], ...l.filter((_, j) => j !== i)]); }} />
+                <button type="button" aria-label="Remove photo" onClick={() => set('images', (edit.images || []).filter((_, j) => j !== i))} className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full bg-white text-[17px] font-bold text-slate-900 shadow-md ring-1 ring-black/10">✕</button>
+                {i === 0 && <span className="absolute inset-x-0 bottom-0 bg-teal-600 py-0.5 text-center text-[11px] font-bold text-white">MAIN</span>}
               </div>
             ))}
           </div>

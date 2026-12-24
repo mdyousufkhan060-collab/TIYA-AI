@@ -20,3 +20,5 @@ Test: ROSE 64 on the phone → product → ADD PHOTOS → pick 3 photos → all 
 Undo: revert FilePick wiring line + the three small web edits.
 
 ## (11:10) Faster: 3 photos at a time, each shows the moment it is ready, live count (logs showed 6 photos took ~8 s one by one).
+
+## (11:15) Owner: photos bigger (3 in a row, square), only a clear white ✕ on each, yellow ★ removed — tapping a photo makes it MAIN.
