@@ -1,6 +1,6 @@
 // 🔒 Dec 24 2026 (owner OK on mockup "product-photos-mockup"): PRODUCT IMAGES in the website admin (demo shops, customers'
 // shops and ROSE's admin — one StorePanel). The selected photo shows BIG on top with 📷 camera, 🖼 gallery and ✕ on it and
-// "1 / 12 photos"; the small photos below scroll left-right, tap one = it shows big; the first photo is MAIN, "MAKE MAIN"
+// "1 / 12 photos" (Dec 24 11:30 owner: box 4:3, photo fills it edge to edge, not tall); the small photos below scroll left-right, tap one = it shows big; the first photo is MAIN, "MAKE MAIN"
 // moves the big one first. Up to 200 photos (all colours of one product). Uploads 3 at a time, each shows as soon as ready.
 // Own file; StorePanel only renders <ProductPhotos …/>.
 import { useRef, useState } from 'react';
@@ -68,9 +68,9 @@ export default function ProductPhotos({ images, setImages, uploadOne, thumb, onM
       <input ref={camRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { const f = e.target.files; void add(f); e.target.value = ''; }} />
       <input ref={galRef} type="file" accept="image/*" multiple hidden onChange={(e) => { const f = e.target.files; void add(f); e.target.value = ''; }} />
       <div className="grid gap-3 lg:grid-cols-1">
-        <div className="relative aspect-square w-full overflow-hidden border border-slate-300/40 bg-slate-500/10 lg:max-w-[520px]">
+        <div className="relative aspect-[4/3] w-full overflow-hidden border border-slate-300/40 bg-slate-500/10 lg:max-w-[560px]">
           {list.length ? (
-            <img src={thumb(list[i], 900)} alt="" className="h-full w-full object-contain" />
+            <img src={thumb(list[i], 900)} alt="" className="h-full w-full object-cover" />
           ) : (
             <button type="button" onClick={() => galRef.current?.click()} className="flex h-full w-full flex-col items-center justify-center gap-2 text-[12px] font-bold text-slate-400">
               <Plus className="h-8 w-8" /> ADD PHOTOS
@@ -88,13 +88,13 @@ export default function ProductPhotos({ images, setImages, uploadOne, thumb, onM
       </div>
       <div className="flex gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none', touchAction: 'pan-x' }}>
         {list.map((u, j) => (
-          <button key={u + j} type="button" onClick={() => setCur(j)} className={`relative h-[74px] w-[64px] shrink-0 overflow-hidden border-2 ${j === i ? 'border-teal-500' : 'border-transparent'}`}>
+          <button key={u + j} type="button" onClick={() => setCur(j)} className={`relative h-[86px] w-[74px] shrink-0 overflow-hidden border-2 ${j === i ? 'border-teal-500' : 'border-transparent'}`}>
             <img src={thumb(u, 160)} alt="" loading={j > 8 ? 'lazy' : undefined} className="h-full w-full object-cover" />
             {j === 0 && <span className="absolute inset-x-0 bottom-0 bg-teal-600 text-center text-[9px] font-bold text-white">MAIN</span>}
           </button>
         ))}
         {list.length < MAX_PRODUCT_PHOTOS && (
-          <button type="button" onClick={() => galRef.current?.click()} className="flex h-[74px] w-[64px] shrink-0 items-center justify-center border-2 border-dashed border-slate-400 text-slate-400" aria-label="Add photos">
+          <button type="button" onClick={() => galRef.current?.click()} className="flex h-[86px] w-[74px] shrink-0 items-center justify-center border-2 border-dashed border-slate-400 text-slate-400" aria-label="Add photos">
             {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Plus className="h-6 w-6" />}
           </button>
         )}
