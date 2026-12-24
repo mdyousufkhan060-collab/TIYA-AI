@@ -6,5 +6,5 @@ Data: store_orders, store_products, store_coupons, rose_chat, store_checkout_dra
 Goal = average selling day of the last 30 days + 20%, rounded up to 500. Best time shows only from 10 orders in 90 days.
 Rights: orders/money/calendar hidden without orders or money access; CONFIRM ALL needs ordersWrite and a second tap; plans are written by owner/full/manager.
 Tested: build, demo admin on phone and PC, light and dark, every tab, confirm, add/delete plan, ADD switch kept after reload.
-NOT TESTED YET: store_plans RLS from two real accounts (the rolled-back SQL test waited for the owner's approval and timed out).
+RLS tested Dec 24 2026 with two real owners (rolled back): the owner adds and sees; another shop owner sees 0, edits 0, deletes 0, adding is blocked; without login access is denied.
 Undo: in StorePanel.tsx render AdminDashboardOld in AdminDashboard. The table can stay.
