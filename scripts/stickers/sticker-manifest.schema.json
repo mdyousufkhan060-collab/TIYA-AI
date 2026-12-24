@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MY ROSE BD Editing — sticker manifest row",
+  "type": "object",
+  "required": ["id", "title", "category", "tags", "format", "license", "source_url", "file_path"],
+  "properties": {
+    "id":          { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{1,80}$", "description": "unique, e.g. fluent3d-red-heart" },
+    "title":       { "type": "string", "minLength": 1, "maxLength": 80 },
+    "title_bn":    { "type": "string", "maxLength": 80, "description": "Bangla name for search (optional)" },
+    "category":    { "type": "string", "enum": ["Trending","Love","Party","Islamic","Shop & Sale","Smileys","People","Animals & Nature","Food & Drink","Travel","Activities","Objects","Symbols","Arrows","Flags","Social","Callouts","Titles","Widgets","FX","Shapes","Frames","Text"] },
+    "tags":        { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 20 },
+    "format":      { "type": "string", "enum": ["svg", "png", "webp", "lottie", "gif"] },
+    "animated":    { "type": "boolean", "default": false },
+    "license":     { "type": "string", "enum": ["CC0-1.0", "MIT", "Apache-2.0", "OFL-1.1", "CC-BY-4.0", "CC-BY-SA-4.0", "Lottie-Simple", "OWN"] },
+    "author":      { "type": "string", "description": "required when the licence needs credit (CC-BY*)" },
+    "pack":        { "type": "string", "description": "e.g. Microsoft Fluent Emoji 1.1.0" },
+    "source_url":  { "type": "string", "format": "uri" },
+    "file_path":   { "type": "string", "description": "path in the repo (public/edit/stickers/...) or a pinned CDN URL" },
+    "width":       { "type": "integer", "description": "filled by the import script" },
+    "height":      { "type": "integer" },
+    "has_alpha":   { "type": "boolean" },
+    "bytes":       { "type": "integer" }
+  }
+}

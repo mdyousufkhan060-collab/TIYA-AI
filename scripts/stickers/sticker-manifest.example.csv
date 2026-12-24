@@ -1,0 +1,4 @@
+id,title,title_bn,category,tags,format,animated,license,author,pack,source_url,file_path
+fluent3d-red-heart,Red heart,লাল হার্ট,Love,heart|love|red,webp,false,MIT,Microsoft,Fluent Emoji 3D 1.1.0,https://github.com/microsoft/fluentui-emoji,public/edit/stickers/fluent3d/red-heart.webp
+openmoji-mosque,Mosque,মসজিদ,Islamic,mosque|islam|eid,svg,false,CC-BY-SA-4.0,OpenMoji,OpenMoji 15.1.0,https://openmoji.org,public/edit/stickers/openmoji/1F54C.svg
+noto-party-anim,Party popper,পার্টি,Party,party|confetti|celebrate,lottie,true,CC-BY-4.0,Google,Noto Animated Emoji,https://googlefonts.github.io/noto-emoji-animation/,public/edit/stickers/noto-anim/1f389.json
