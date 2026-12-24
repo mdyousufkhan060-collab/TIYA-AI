@@ -835,7 +835,7 @@ function start(S, P, liveId) {
   function ytPoster(v, nv, ni) { return '<div class="ytp" data-yt="' + v + '"><img src="https://img.youtube.com/vi/' + v + '/hqdefault.jpg" alt=""><span class="ypl"></span><span class="ycnt">Video ' + 1 + '/' + nv + (ni ? ' · ' + ni + ' photos' : '') + '</span><span class="ybadge">▶ YouTube</span></div>'; }
   window.__ytPoster = ytPoster;
   function gallery(p) {
-    var imgs = p.imgs && p.imgs.length ? p.imgs.slice(0, 8) : [];
+    var imgs = p.imgs && p.imgs.length ? p.imgs.slice(0, 200) : []; // Dec 24 2026 (owner): up to 200 photos (all colours of one product)
     if (!S.live && imgs.length === 1) imgs = [imgs[0], imgs[0] + '#top', imgs[0] + '#bottom', imgs[0] + '#left'];
     var one = function (u, cls) { var pos = /#top$/.test(u) ? 'top' : /#bottom$/.test(u) ? 'bottom' : /#left$/.test(u) ? 'left' : 'center'; return '<img class="' + cls + '" src="' + esc(u.replace(/#\w+$/, '')) + '" alt="' + esc(p.name) + '" style="object-position:' + pos + '" onerror="this.outerHTML=\'<span>' + p.e + '</span>\'">'; };
     // Dec 2 2026 (owner OK): the product's YouTube videos come first; one tap plays here, two taps open YouTube
@@ -847,7 +847,7 @@ function start(S, P, liveId) {
     return '<div class="gmain" id="gMain">' + first + (off(p) ? '<span class="off" style="font-size:14px">-' + off(p) + '%</span>' : '') + '</div><!--TH-->' +
       '<div class="gthumbs" id="gThumbs">' + (function () {
         // owner 19:47: "দুই তিনডা পিছনে রাখ" — the videos come right after the first 2 photos (3rd place); fewer photos → after them
-        var ph = imgs.map(function (u, i) { return '<button class="' + (i ? '' : 'on') + '" data-i="' + i + '">' + one(u, '').replace('alt="' + esc(p.name) + '"', 'alt="' + esc(p.name) + ' – photo ' + (i + 1) + '"') + '</button>'; });
+        var ph = imgs.map(function (u, i) { return '<button class="' + (i ? '' : 'on') + '" data-i="' + i + '">' + one(u, '').replace('<img ', i > 5 ? '<img loading="lazy" ' : '<img ').replace('alt="' + esc(p.name) + '"', 'alt="' + esc(p.name) + ' – photo ' + (i + 1) + '"') + '</button>'; });
         var vd = vids.map(function (v, i) { return '<button class="ytt' + (i || imgs.length ? '' : ' on') + '" data-yt="' + v + '" data-k="' + (i + 1) + '"><img src="https://img.youtube.com/vi/' + v + '/mqdefault.jpg" alt=""><i>▶</i></button>'; });
         return ph.slice(0, 2).concat(vd, ph.slice(2)).join('');
       })() + '</div>';

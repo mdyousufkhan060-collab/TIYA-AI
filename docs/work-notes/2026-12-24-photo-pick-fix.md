@@ -24,3 +24,12 @@ Undo: revert FilePick wiring line + the three small web edits.
 ## (11:15) Owner: photos bigger (3 in a row, square), only a clear white ✕ on each, yellow ★ removed — tapping a photo makes it MAIN.
 
 ## (11:20) Faster again: productPhoto.ts makes the square photo at 1200 px (was 1600), so uploadImage no longer shrinks it a second time.
+
+## (11:40) New PRODUCT IMAGES layout (owner OK on mockup) — up to 200 photos
+- NEW src/components/workspace/ProductPhotos.tsx: big selected photo with 📷 camera / 🖼 gallery / ✕ on it, "১ / ১২ ছবি",
+  MAIN / MAKE MAIN; small photos scroll left-right (tap = big); ＋ at the end; up to 200 photos; 3 uploads at a time,
+  "আরো Nটা ছবি আসছে…". StorePanel renders it (fixedRef keeps ZAYAN's photo-fix note).
+- Product list: bigger photo (64 px on phones) + "Nটা ছবি".
+- Shop product page (public/demos/store-app.js): gallery shows up to 200 photos (was 8), thumbnails after the 6th load lazily;
+  store.html cache tag pics200. Same for all 16 demos, customers' shops and ROSE's admin (one code).
+- Tested ProductPhotos alone in Chrome (add 4 → 6, MAKE MAIN, ✕ → 5), 0 errors. The real admin could not be opened here (no access to the shop server).

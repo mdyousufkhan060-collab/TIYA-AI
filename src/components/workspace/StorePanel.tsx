@@ -40,6 +40,7 @@ import { ensureNamePlate } from '../../lib/shopNamePlate'; // 🔒 Dec 14 2026: 
 import { ZayanPostCard, type NewPost } from './ZayanPostCard'; // 🔒 Dec 14 2026: ZAYAN post after a new product
 import { miraDescribe } from '../../lib/miraDescribe'; // 🔒 Dec 14 2026: MIRA writes empty descriptions // 🔒 Dec 14 2026: back-in-stock waiting customers
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import ProductPhotos from './ProductPhotos'; // 🔒 Dec 24 2026: product photos, big + scroll strip, up to 200
 import { ChevronRight, ExternalLink, Loader2, Menu, Moon, Plus, Sun, Trash2, X } from 'lucide-react';
 import { ShopPlanPage } from '../premium/MyPlans';
 import { ShopPlanBar } from './ShopPlanBar';
@@ -3357,6 +3358,7 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
   const [msg, setMsg] = useState('');
   const [uploading, setUploading] = useState(false);
   const [zNote, setZNote] = useState(''); // ZAYAN photo fix line (src/lib/productPhoto.ts)
+  const fixedRef = useRef<FixedPhoto[]>([]); // Dec 24 2026: photos fixed in one pick (ProductPhotos.tsx)
   const [newPost, setNewPost] = useState<NewPost | null>(null); // 🔒 Dec 14 2026: ZAYAN Facebook post after a NEW product
   useEffect(() => setZNote(''), [edit?.id]);
   const [optIn, setOptIn] = useState('');
@@ -3514,50 +3516,12 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
           ...(Object.keys(r.specs).length ? { specs: { ...((e?.specs as Record<string, string>) || {}), ...r.specs } } : {}),
           ...(r.options?.length && !(e?.options || []).filter(Boolean).length ? { options: r.options, options_label: e?.options_label || r.optionsLabel || 'Size' } : {}) }))} />
         <div className={card}>
-          <p className={cap}>PRODUCT IMAGES * <span className="font-normal text-slate-500">· up to 8 · tap a photo = main</span></p>
-          {/* Dec 24 2026 (owner): bigger photos (3 in a row), only a clear ✕ on each, no yellow ★ — tap a photo to make it MAIN */}
-          <div className="grid grid-cols-3 gap-2">
-            {(edit.images || []).filter(Boolean).map((u, i) => (
-              <div key={u + i} className={`relative aspect-square overflow-hidden border-2 ${i ? 'border-slate-300/40' : 'border-teal-500'}`}>
-                <img src={imgUrl(u, 400)} alt="" className="h-full w-full cursor-pointer object-cover" onClick={() => { if (!i) return; const l = (edit.images || []).filter(Boolean); set('images', [l[i], ...l.filter((_, j) => j !== i)]); }} />
-                <button type="button" aria-label="Remove photo" onClick={() => set('images', (edit.images || []).filter((_, j) => j !== i))} className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full bg-white text-[17px] font-bold text-slate-900 shadow-md ring-1 ring-black/10">✕</button>
-                {i === 0 && <span className="absolute inset-x-0 bottom-0 bg-teal-600 py-0.5 text-center text-[11px] font-bold text-white">MAIN</span>}
-              </div>
-            ))}
-          </div>
-          {(edit.images || []).filter(Boolean).length < 8 && (
-            <label className="flex w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-white/20 py-4 text-[11px] font-bold text-slate-300">
-              {uploading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Plus className="h-5 w-5" />} ADD PHOTOS (GALLERY / CAMERA)
-              <input type="file" accept="image/*" multiple hidden onChange={async (e) => {
-                const room = 8 - (edit.images || []).filter(Boolean).length;
-                const files = Array.from(e.target.files || []).slice(0, room);
-                e.target.value = '';
-                if (!files.length) { setMsg('কোনো ছবি আসেনি। আবার চেষ্টা করুন; ROSE অ্যাপে থাকলে অ্যাপটা নতুন সংস্করণে আপডেট করুন।'); return; }
-                setUploading(true);
-                setMsg('');
-                try {
-                  // Dec 24 2026 (owner: "অনেক লোডিং হচ্ছে, সাথে সাথে যেন আসে"): 3 photos at a time, each photo shows the
-                  // moment it is ready (not all at the end), with a live count
-                  const fixed: FixedPhoto[] = [];
-                  let done = 0;
-                  setMsg(`ছবি যোগ হচ্ছে… ০/${files.length.toLocaleString('bn-BD')}`);
-                  const one = async (f: File) => {
-                    const fx = await fixProductPhoto(f); fixed.push(fx);
-                    const u = await uploadImage(store.id, fx.file, 1200);
-                    setEdit((x) => ({ ...(x || {}), images: [...((x?.images || []).filter(Boolean)), u].slice(0, 8) }));
-                    done++; setMsg(done < files.length ? `ছবি যোগ হচ্ছে… ${done.toLocaleString('bn-BD')}/${files.length.toLocaleString('bn-BD')}` : '');
-                  };
-                  const queue = files.slice();
-                  await Promise.all([0, 1, 2].map(async () => { while (queue.length) await one(queue.shift() as File); }));
-                  setZNote(zayanNote(fixed));
-                } catch (err: any) {
-                  setMsg(String(err?.message || err));
-                } finally {
-                  setUploading(false);
-                }
-              }} />
-            </label>
-          )}
+          <p className={cap}>PRODUCT IMAGES *</p>
+          {/* 🔒 Dec 24 2026 (owner OK on mockup): big photo on top, small photos scroll left-right, up to 200 (ProductPhotos.tsx) */}
+          <ProductPhotos images={(edit.images || []).filter(Boolean)} thumb={imgUrl} onMsg={setMsg}
+            setImages={(fn) => setEdit((x) => ({ ...(x || {}), images: fn((x?.images || []).filter(Boolean)) }))}
+            uploadOne={async (f) => { const fx = await fixProductPhoto(f); fixedRef.current.push(fx); return uploadImage(store.id, fx.file, 1200); }}
+            onDone={() => { setZNote(zayanNote(fixedRef.current)); fixedRef.current = []; }} />
           {zNote && <p className="text-[12px] leading-snug text-teal-300">{zNote}</p>}
           <p className="text-[10.5px] text-slate-400">{IMG_HINT.product}</p>
         </div>
@@ -3859,12 +3823,13 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
             <React.Fragment key={p.id}>
             <div className="grid grid-cols-[44px_1fr_auto] items-center gap-2.5 border-b border-white/[0.06] px-3 py-2 last:border-b-0 lg:grid-cols-[48px_1fr_110px_90px_44px_230px] lg:gap-3">
               <button type="button" onClick={() => { if (!canEdit) return; setMsg(''); setEdit(p); }} className="contents text-left">
-                {pic ? <img src={pic} alt="" className="h-11 w-11 bg-white/10 object-cover lg:h-12 lg:w-12" /> : <span className="grid h-11 w-11 place-items-center bg-white/5 text-2xl lg:h-12 lg:w-12">{p.emoji}</span>}
+                {pic ? <img src={pic} alt="" className="h-16 w-16 bg-white/10 object-cover lg:h-14 lg:w-14" /> : <span className="grid h-16 w-16 place-items-center bg-white/5 text-2xl lg:h-14 lg:w-14">{p.emoji}</span>}
                 <span className="min-w-0">
                   <span className="block truncate text-[13px] font-bold text-white">{p.name}</span>
                   <span className="block truncate text-[10.5px] text-slate-500">{p.sku ? `SKU ${p.sku} · ` : ''}{catName(p.category_id)}{(p.options || []).length ? ` · ${(p.options || []).slice(0, 5).join(' ')}` : ''}{Number(p.weight_kg) > 0 ? ` · ${kgText(Number(p.weight_kg))}` : ''}</span>
                   <span className="mt-0.5 flex items-center gap-1.5 lg:hidden">
                     <span className={`rounded-full px-1.5 py-px text-[9.5px] font-bold ${cls}`}>{lbl} · {p.stock}</span>
+                    {(p.images || []).filter(Boolean).length > 1 && <span className="text-[10px] text-slate-400">{(p.images || []).filter(Boolean).length.toLocaleString('bn-BD')}টা ছবি</span>}
                     <b className="text-[12px] text-white">{tk(Number(p.price))}</b>{p.old_price ? <s className="text-[10px] text-slate-500">{tk(Number(p.old_price))}</s> : null}
                   </span>
                 </span>
