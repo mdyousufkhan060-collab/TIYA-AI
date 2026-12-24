@@ -14,7 +14,17 @@ const el = (t, c, h) => { const e = document.createElement(t); if (c) e.classNam
 const CAT_COL = { Featured: '#e11d48', Life: '#16a34a', Portrait: '#ec4899', Landscape: '#0ea5e9', Warm: '#f97316', Cool: '#3b82f6', Night: '#7c3aed', Food: '#d97706', Retro: '#a16207', Film: '#b45309', Movies: '#0f766e', Mono: '#525252', Creamy: '#c08457', Mobile: '#2563eb' };
 const OLD = (() => { const c = {}; for (const [k, f] of Object.entries(FILTERS)) if (f.c) (c[f.c] = c[f.c] || []).push(k); return c; })();
 // tabs: Featured, then one tab per kind of video (old + new filters together), then the other classic tabs
-const CATS = (() => { const c = { Featured: OLD.Featured || [] }; for (const n of GEN_SECTIONS) c[n] = null; for (const n of Object.keys(OLD)) if (!(n in c)) c[n] = OLD[n]; return c; })();
+// picked mixes, like CapCut's Hits / NEW / holiday tabs
+const mix = (secs, tones, tints, n) => { const out = []; for (const sec of secs) { const ids = sectionIds(sec); for (const id of ids) { const [, , , t, c] = id.split(':').map(Number); if (tones.includes(t) && tints.includes(c)) out.push(id); } } return out.slice(0, n); };
+const SPECIAL = {
+  Hits: () => [...(OLD.Featured || []), ...mix(['Beauty', 'Portrait', 'Cinematic', 'Vlog', 'Food'], [0, 1, 4], [0, 1, 3, 5], 120)],
+  NEW: () => mix(['Anime', 'Party', 'Mobile', 'Seasons', 'Shop', 'News'], [0, 6, 7], [0, 2, 6, 7, 9], 120),
+  'New Year 🎆': () => mix(['Party', 'Night', 'Cinematic'], [0, 4, 6], [0, 5, 6, 3], 80),
+  'Christmas 🎄': () => mix(['Seasons', 'Wedding', 'Night'], [0, 1, 5], [0, 1, 3, 11], 80),
+  'Eid 🌙': () => mix(['Islamic', 'Wedding', 'Portrait'], [0, 1, 5], [0, 5, 1, 11], 80),
+  'Boishakh 🌸': () => mix(['Nature', 'Portrait', 'Kids'], [0, 4], [0, 1, 3, 5, 8], 80),
+};
+const CATS = (() => { const c = { Featured: OLD.Featured || [] }; for (const n of Object.keys(SPECIAL)) c[n] = SPECIAL[n](); for (const n of GEN_SECTIONS) c[n] = null; for (const n of Object.keys(OLD)) if (!(n in c)) c[n] = OLD[n]; return c; })();
 const catKeys = n => CATS[n] === null ? [...(OLD[n] || []), ...sectionIds(n)] : CATS[n];
 const COL2 = ['#e11d48', '#db2777', '#9333ea', '#d97706', '#0ea5e9', '#16a34a', '#f97316', '#7c3aed', '#be185d', '#ca8a04', '#2563eb', '#0d9488', '#b91c1c', '#475569', '#a16207', '#b45309', '#404040', '#c026d3', '#e11d48', '#15803d', '#0891b2', '#ea580c', '#1d4ed8', '#2563eb'];
 GEN_SECTIONS.forEach((n, i) => { if (!CAT_COL[n]) CAT_COL[n] = COL2[i % COL2.length]; });
