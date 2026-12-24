@@ -145,7 +145,7 @@ export async function runCustomerInbox(args: any): Promise<Record<string, unknow
 }
 
 // 🔒 Dec 24 2026: what the nightly study (edge function chat-learn, table chat_insights) found in the customers' own words
-const KIND: Record<string, string> = { says: 'how people say it', wants: 'what they want', stops: 'why they go quiet', works: 'what works', wrong: 'our mistake' };
+const KIND: Record<string, string> = { asks: 'what they often ask', says: 'how people say it', wants: 'what they want', stops: 'why they go quiet', works: 'what works', wrong: 'our mistake' };
 let heardIds: string[] = [];
 async function learned(action: string, args: any): Promise<Record<string, unknown>> {
   const { data: u } = await supabase.auth.getUser();

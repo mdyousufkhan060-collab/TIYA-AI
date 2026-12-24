@@ -36,7 +36,7 @@ export async function fresh(db: any, bizId: string, senderId: string, body: stri
   const since = new Date(Date.now() - 14 * 86400000).toISOString();
   const { data } = await db.from("business_messages").select("body").eq("business_id", bizId).eq("sender_id", senderId)
     .eq("direction", "out").gt("created_at", since).order("created_at", { ascending: false }).limit(40);
-  const seen = (data || []).some((r: any) => mark(String(r.body || "")) === m);
+  const seen = (data || []).some((r: any) => mark(String(r.body || "")) === m || norm(String(r.body || "")).includes(m.slice(-Math.max(20, m.length - 25)))) /* the name / স্যার may stand in the opening */;
   return seen ? null : vary(body);
 }
 

@@ -3,6 +3,8 @@
 // window closes, so the lead is not lost. The text is the business owner's own approved text (businesses.lead_nudge_text;
 // empty = OFF), never written by AI. Once per customer per day; never after the owner/MIRA already followed up;
 // the STOP-ALL switch stops it too (sendDm checks it).
+// Dec 24 2026 (owner 22:33): "ভাই/আপু" in his text is the place where the real name + স্যার / ম্যাডাম goes (whoIsIt.ts).
+import { fixAddress, personOf } from "./whoIsIt.ts";
 // deno-lint-ignore no-explicit-any
 type Db = any;
 type Send = (page: { page_id: string; token: string }, psid: string, text: string) => Promise<{ ok: boolean }>;
@@ -36,8 +38,9 @@ export async function runLeadNudge(db: Db, sendDm: Send): Promise<number> {
       const { data: page } = await db.from("fb_pages").select("token").eq("user_id", b.owner_id).eq("page_id", m.page_id).maybeSingle();
       if (!page?.token) continue;
       await db.from("lead_nudges").insert({ business_id: b.id, sender_id: m.sender_id });
-      const r = await sendDm({ page_id: m.page_id, token: page.token }, m.sender_id, text);
-      await db.from("business_messages").insert({ business_id: b.id, channel: "messenger", direction: "out", body: text, ai_generated: false,
+      const said = fixAddress(text, await personOf(db, { page_id: m.page_id, token: page.token }, m.sender_id, m.customer_name));
+      const r = await sendDm({ page_id: m.page_id, token: page.token }, m.sender_id, said);
+      await db.from("business_messages").insert({ business_id: b.id, channel: "messenger", direction: "out", body: said, ai_generated: false,
         customer_name: m.customer_name, page_id: m.page_id, sender_id: m.sender_id, status: r.ok ? "lead_nudge" : "lead_nudge_failed", handled: true });
       if (r.ok) sent++;
     }

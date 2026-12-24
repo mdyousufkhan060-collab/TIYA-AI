@@ -1,17 +1,7 @@
 # One function per line: name [--no-verify-jwt]. Pushing a change here deploys them (workflow deploy-functions).
-# 2026-12-24 22:40 security 3: timed jobs answer only our own timer (_shared/jobGuard.ts), chat and photo search have limits
-seo-ping --no-verify-jwt
-gsc-sync --no-verify-jwt
-courier-arin --no-verify-jwt
-rose-syllabus-watch --no-verify-jwt
-rose-selftest --no-verify-jwt
-rose-alerts --no-verify-jwt
-later-note --no-verify-jwt
-shop-brain --no-verify-jwt
-site-reader --no-verify-jwt
-store-admin --no-verify-jwt
-rose-team --no-verify-jwt
-team-ideas --no-verify-jwt
+# 2026-12-24 23:00 who is writing: real Messenger name, Sir / Madam (_shared/whoIsIt.ts), team learns the questions people ask
 fb-webhook --no-verify-jwt
-rose-chat --no-verify-jwt
-store-image-search --no-verify-jwt
+wa-webhook --no-verify-jwt
+chat-learn --no-verify-jwt
+shop-welcome-run --no-verify-jwt
+mira-draft

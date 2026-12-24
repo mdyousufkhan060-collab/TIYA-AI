@@ -4,6 +4,7 @@
 // recipients). It belongs to MY ROSE BD, so the same free answers as its Messenger: the matching demo designs as picture
 // cards, and price / want a website / start a business from its own PRODUCTS (no AI). Anything else waits for the owner
 // in INBOX (needs_human) — nothing invented. Messages are only replies inside WhatsApp's 24 h window.
+import { greetReady, personFromName } from "./whoIsIt.ts";
 import { emergencyStop } from "./emergencyStop.ts"; // 🔒 Dec 22 2026
 import { ourAnswer } from "./ourAnswers.ts";
 import { designList, OUR_ALL } from "./shopPicker.ts";
@@ -88,7 +89,8 @@ async function onWa(db: any, biz: any, phoneId: string, token: string, m: any, n
     db.from("business_messages").select("id", { count: "exact", head: true }).eq("business_id", biz.id).eq("channel", "whatsapp").eq("sender_id", from).eq("direction", "out").gt("created_at", since),
     db.from("business_products").select("name,price,description,category").eq("business_id", biz.id).eq("is_active", true).limit(40),
   ]);
-  const oa = ourAnswer(text, (plans || []) as any[], !recent);
+  const oa0 = ourAnswer(text, (plans || []) as any[], !recent);
+  const oa = oa0 ? greetReady(oa0, { ...personFromName(name), useName: !recent && Boolean(personFromName(name).call) }) : null; // 🔒 Dec 24 2026
   if (oa) {
     const r = await waSend(phoneId, token, { messaging_product: "whatsapp", recipient_type: "individual", to: from, type: "text", text: { preview_url: true, body: oa.slice(0, 4000) } });
     await log(oa, r.ok);

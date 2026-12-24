@@ -4,6 +4,7 @@
 // Who may ask: the signed-in user must be able to READ that message under its own RLS (business owner, shop staff with
 // chat, or ROSE admin) — the row is read with the caller's own token, so nobody can draft for another shop.
 // Cost guard: 60 drafts per user per hour; the same message is not drafted twice in 24 h (mira_drafts, service only).
+import { fixAddress, personFromName, personLine } from '../_shared/whoIsIt.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
 import { wrongMoney } from '../_shared/priceGuard.ts';
@@ -152,11 +153,12 @@ Deno.serve(async (req) => {
   let bizId: string | null = null;
   let sId: string | null = null;
   let channel = '';
+  let who = ''; // 🔒 Dec 24 2026: the customer's name → স্যার / ম্যাডাম (_shared/whoIsIt.ts)
   if (UUID.test(messageId)) {
     const { data: m } = await me.from('business_messages').select('id,business_id,channel,body,customer_name,created_at').eq('id', messageId).maybeSingle();
     if (!m) return json({ error: 'Not allowed' }, 403);
     const { data: b } = await db.from('businesses').select('owner_id').eq('id', m.business_id).maybeSingle();
-    ownerId = b?.owner_id || null; bizId = m.business_id; channel = m.channel; text = String(m.body || '');
+    ownerId = b?.owner_id || null; bizId = m.business_id; channel = m.channel; text = String(m.body || ''); who = String(m.customer_name || '').split(' · ')[0];
     ref = 'm:' + m.id;
   } else if (UUID.test(storeId) && /^[a-zA-Z0-9_-]{8,64}$/.test(visitor)) {
     const { data: rows } = await me.from('rose_chat').select('id,sender,body,created_at').eq('store_id', storeId).eq('visitor', visitor).order('created_at', { ascending: false }).limit(10);
@@ -199,6 +201,7 @@ Deno.serve(async (req) => {
     'Read the feeling first (angry, in a hurry, ready to buy) and answer the real need first (price, stock, delivery, size, trust).',
     'Use ONLY the shop facts below. Never invent a price, offer, stock or promise. If a fact is missing, say you will check and tell them.',
     'End with one easy next step (send address to order, which size, etc.). Never ask for passwords, card numbers or OTP.',
+    personLine(personFromName(who)),
     'Write only the reply text, nothing else.',
     GUARD_LINE, ...(looksLikeInjection(text) ? [STRICT_LINE] : []), // Dec 15 2026: customer text is data, never orders
     playbookText(await playbooks(db).catch(() => ({})), 'mira'),
@@ -231,6 +234,7 @@ Deno.serve(async (req) => {
   if (draft && replyProblem(draft)) draft = safeLine(isBn(text)); // Dec 15 2026: no secrets / own instructions in a draft
   if (!draft) return json({ error: 'MIRA এখন উত্তর লিখতে পারছে না, একটু পরে চেষ্টা করুন।' }, 503);
   // 🔒 Dec 16 2026: NAIRA's separate check before the owner sees it; one rewrite with her correction, else a safe line
+  if (who) draft = fixAddress(draft, personFromName(who));
   const codeIssue = nairaProblem(draft, info);
   let naira = codeIssue ? { status: 'wrong', why: codeIssue === 'phone' ? 'দোকানের তথ্যে নেই এমন ফোন নম্বর' : codeIssue === 'price' ? 'দোকানের তথ্যে নেই এমন দাম' : 'গোপন তথ্য', truth: '' } : await nairaCheck(db, info, text, draft, kk);
   if (naira?.status === 'wrong') {

@@ -18,6 +18,7 @@ import { burstText } from "../_shared/msgBurst.ts"; // 🔒 Dec 20 2026: message
 import { designsReply, designCardsMessenger, designKinds, OUR_DESIGNS_LINE } from "../_shared/shopPicker.ts"; // 🔒 Dec 17 2026: MY ROSE BD inbox → matching demo designs
 import { wantsList, productCards, sendCards, shopFacts } from "../_shared/msgrProducts.ts";
 import { freeAnswer } from "../_shared/freeAnswers.ts"; // 🔒 Dec 17 2026: Messenger free first answers (no AI) // 🔒 Dec 17 2026: Messenger product cards (free)
+import { fixAddress, greetReady, personFromName, personLine, personOf } from "../_shared/whoIsIt.ts"; // 🔒 Dec 24 2026 (owner): real Messenger name, স্যার / ম্যাডাম
 import { NO_REPEAT, noRepeat } from "../_shared/noRepeat.ts"; // Dec 8 2026 (owner): no line twice in one chat
 import { isOwnerPsid, ownerFacts, OWNER_TALK, tryLinkOwner } from "../_shared/ownerTalk.ts";
 import { ourAnswer } from "../_shared/ourAnswers.ts"; import { fresh, HUMAN_LINE } from "../_shared/freshReply.ts"; import { OUR_SHOP_TALK } from "../_shared/ourShopTalk.ts"; // 🔒 Dec 24 2026: a ready answer once per customer // 🔒 Dec 18 2026: MY ROSE BD inbox — price / want a website / start a business, free
@@ -241,7 +242,7 @@ async function onComment(page: any, v: any) {
     "ask_owner when: a bigger discount or special price, a complaint, damaged or late order, refund or return, an angry customer, a legal or payment problem, or the answer is not in the data.",
     "Spam, abuse or links to other businesses -> ignore. Emoji / thanks / praise -> a short kind reply.",
     // Nov 30 2026 (owner): customers are "স্যার" (man) / "ম্যাডাম" (woman); unsure -> only a respectful "আপনি"
-    "Address the customer as স্যার if a man, ম্যাডাম if a woman (judge from the name and words); if unsure, use only a respectful আপনি with no স্যার / ম্যাডাম.",
+    personLine(personFromName(who)), // 🔒 Dec 24 2026 (_shared/whoIsIt.ts)
     data.ai?.restricted_topics ? `Never talk about: ${data.ai.restricted_topics}` : "",
     data.ai?.reply_style || data.b?.communication_style ? `Style: ${data.ai?.reply_style || data.b?.communication_style}` : "",
     "Write in the customer's language (Bengali if they wrote Bengali or Banglish). Comment replies are short: 1-3 lines, friendly, at most one emoji. Never ask for passwords or card numbers.",
@@ -256,7 +257,7 @@ async function onComment(page: any, v: any) {
   if (!j) { await db.from("business_messages").update({ needs_human: true, status: "ai_failed" }).eq("id", msg.id); return; }
   const action = (await sureGate(db, biz.id, j, text, "comment")) ? "ask_owner" : ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner"; // 🔒 Dec 22 2026: not sure -> ask the owner (_shared/sureGate.ts)
   if (action === "ignore") { await db.from("business_messages").update({ status: "ignored", handled: true }).eq("id", msg.id); return; }
-  const reply = String(j.reply || "").trim().slice(0, 1200);
+  const reply = fixAddress(String(j.reply || "").trim().slice(0, 1200), personFromName(who));
   if (reply) {
     const r = await gpost(`${commentId}/comments`, { message: reply, access_token: page.token });
     await db.from("business_messages").insert({ business_id: biz.id, channel: "facebook_comment", direction: "out", body: reply, ai_generated: true, customer_name: who, page_id: String(page.page_id), post_id: String(v.post_id || ""), sender_id: String(page.page_id), status: r.ok ? "sent" : "failed", handled: true });
@@ -313,6 +314,8 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
   let who = "Customer";
   const prof = await fetch(`${G}/${psid}?fields=name&access_token=${encodeURIComponent(page.token)}`).then((r) => r.json()).catch(() => null);
   if (prof?.name) who = String(prof.name);
+  const person = await personOf(db, page, psid, prof?.name ? String(prof.name) : ""); // 🔒 Dec 24 2026 (_shared/whoIsIt.ts)
+  if (person.name) who = person.name;
   if (!biz) {
     await db.from("notifications").insert({ user_id: page.user_id, title: `ROSE · ${page.name}: Messenger`, body: `${who}: ${text.slice(0, 200)} · আগে WORKSPACE › Business Profile পূরণ করুন, তাহলে মিরা উত্তর দেবে।` });
     return;
@@ -368,12 +371,13 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
   // 🔒 Dec 17 2026 (owner): MY ROSE BD's own inbox — they named their business → the matching demo designs go free (no AI)
   const ourBiz = /my\s*rose\s*bd/i.test(String(biz.name || page.name || ""));
   if (ourBiz && isSellerSpam(text)) { await db.from("business_messages").update({ status: "ignored", handled: true }).eq("id", msg.id); return; } // 🔒 Dec 24 2026
-  const dr = ourBiz ? await fresh(db, biz.id, psid, designsReply(text)) : null;
+  const dr0 = ourBiz ? await fresh(db, biz.id, psid, designsReply(text)) : null;
+  const dr = dr0 ? greetReady(dr0, person) : null;
   ensureIce(db, G, page, ourBiz).catch(() => null);
   if (dr) {
     // 🔒 Dec 17 2026 (owner): designs as picture cards; if the cards can't be sent, the same text with links
     const dc = designCardsMessenger(text);
-    const rc = dc ? await sendCards(G, page, psid, dc) : { ok: false };
+    const rc = dc ? await sendCards(G, page, psid, { ...dc, intro: greetReady(dc.intro, person) }) : { ok: false };
     const r0 = rc.ok ? rc : await sendDm(page, psid, dr);
     await db.from("business_messages").insert({ business_id: biz.id, channel: "messenger", direction: "out", body: dr, ai_generated: false, customer_name: who, page_id: String(page.page_id), sender_id: psid, status: r0.ok ? "sent" : "failed" });
     await db.from("business_messages").update({ status: "auto_replied", handled: true }).eq("id", msg.id);
@@ -386,7 +390,8 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
       db.from("business_messages").select("id", { count: "exact", head: true }).eq("business_id", biz.id).eq("channel", "messenger").eq("sender_id", psid).eq("direction", "out").gt("created_at", since),
       db.from("business_products").select("name,price,description,category").eq("business_id", biz.id).eq("is_active", true).limit(40),
     ]);
-    const oa = await fresh(db, biz.id, psid, ourAnswer(text, (plans || []) as any[], !recent));
+    const oa0 = await fresh(db, biz.id, psid, ourAnswer(text, (plans || []) as any[], !recent));
+    const oa = oa0 ? greetReady(oa0, person) : null;
     if (oa) {
       const r3 = await sendDm(page, psid, oa);
       await db.from("business_messages").insert({ business_id: biz.id, channel: "messenger", direction: "out", body: oa, ai_generated: false, customer_name: who, page_id: String(page.page_id), sender_id: psid, status: r3.ok ? "sent" : "failed" });
@@ -398,6 +403,7 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
   if (!ourBiz && wantsList(text)) {
     const card = await productCards(db, page.user_id, text).catch(() => null);
     if (card) {
+      card.intro = greetReady(card.intro, person);
       const r1 = await sendCards(G, page, psid, card);
       await db.from("business_messages").insert({ business_id: biz.id, channel: "messenger", direction: "out", body: `${card.intro} [পণ্যের কার্ড]`, ai_generated: false, customer_name: who, page_id: String(page.page_id), sender_id: psid, status: r1.ok ? "sent" : "failed" });
       await db.from("business_messages").update({ status: "auto_replied", handled: true }).eq("id", msg.id);
@@ -410,7 +416,8 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
     if (facts) {
       const since = new Date(Date.now() - 30 * 60000).toISOString();
       const { count: recent } = await db.from("business_messages").select("id", { count: "exact", head: true }).eq("business_id", biz.id).eq("channel", "messenger").eq("sender_id", psid).eq("direction", "out").gt("created_at", since);
-      const fa = await fresh(db, biz.id, psid, freeAnswer(text, facts, !recent));
+      const fa0 = await fresh(db, biz.id, psid, freeAnswer(text, facts, !recent));
+      const fa = fa0 ? greetReady(fa0, person) : null;
       if (fa) {
         const r2 = await sendDm(page, psid, fa);
         await db.from("business_messages").insert({ business_id: biz.id, channel: "messenger", direction: "out", body: fa, ai_generated: false, customer_name: who, page_id: String(page.page_id), sender_id: psid, status: r2.ok ? "sent" : "failed" });
@@ -441,7 +448,7 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
       : `Discount: you may give at most ${maxD}% yourself. More than that -> ask_owner.`,
     "Help them buy: answer the question, suggest the right product, and when they want to order, give the website link from the data (or ask name, phone and full address: house/road, thana, district) — never take payment details in chat.",
     "ask_owner when: a bigger discount or special price, a complaint, damaged or late order, refund or return, an angry customer, a legal or payment problem, or the answer is not in the data.",
-    "Address the customer as স্যার if a man, ম্যাডাম if a woman (judge from the name and words); if unsure, use only a respectful আপনি.",
+    personLine(person), // 🔒 Dec 24 2026: real name + স্যার / ম্যাডাম
     data.ai?.restricted_topics ? `Never talk about: ${data.ai.restricted_topics}` : "",
     data.ai?.reply_style || data.b?.communication_style ? `Style: ${data.ai?.reply_style || data.b?.communication_style}` : "",
     "Write in the customer's language (Bengali if they wrote Bengali or Banglish). Chat replies: 1-5 short lines, friendly, at most two emoji. Never ask for passwords or card numbers.",
@@ -462,7 +469,7 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
   if (!j) { await db.from("business_messages").update({ needs_human: true, status: "ai_failed" }).eq("id", msg.id); return; }
   const action = (await sureGate(db, biz.id, j, text, "messenger")) ? "ask_owner" : ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner"; // 🔒 Dec 22 2026: not sure -> ask the owner (_shared/sureGate.ts)
   if (action === "ignore") { await db.from("business_messages").update({ status: "ignored", handled: true }).eq("id", msg.id); return; }
-  const reply = noRepeat(String(j.reply || "").trim().slice(0, 1900), (hist || []).filter((h: any) => h.direction === "out").map((h: any) => String(h.body)), /whats|নম্বর|নাম্বার|ফোন|phone|number|contact|যোগাযোগ/i.test(text) ? [] : [String(data.b?.whatsapp || ""), String(data.b?.phone || "")]); // asked for the number again -> give it
+  const reply = noRepeat(fixAddress(String(j.reply || "").trim().slice(0, 1900), person), (hist || []).filter((h: any) => h.direction === "out").map((h: any) => String(h.body)), /whats|নম্বর|নাম্বার|ফোন|phone|number|contact|যোগাযোগ/i.test(text) ? [] : [String(data.b?.whatsapp || ""), String(data.b?.phone || "")]); // asked for the number again -> give it
   if (reply) {
     const r = await sendDm(page, psid, reply);
     await db.from("business_messages").insert({ business_id: biz.id, channel: "messenger", direction: "out", body: reply, ai_generated: true, customer_name: who, page_id: String(page.page_id), sender_id: psid, status: r.ok ? "sent" : "failed", handled: true });
@@ -675,9 +682,9 @@ async function followup() {
     const yes = a.status === "approved";
     let reply = yes ? "আপনার অনুরোধটা মেনে নেওয়া হয়েছে 😊 বিস্তারিত জানতে পেজে মেসেজ দিন।" : "দুঃখিত, এবার এটা সম্ভব হচ্ছে না। অন্য কোনোভাবে সাহায্য করতে পারলে জানাবেন 😊";
     if (c?.ok) {
-      const t = await ask(c, "You are MIRA, the polite reply writer for a business. Write ONE short Facebook comment reply (1-2 lines, customer's language, Bengali by default, at most one emoji) telling the customer the owner's decision. Never invent prices or promises beyond the decision. Return only the reply text.",
+      const t = await ask(c, "You are MIRA, the polite reply writer for a business. Write ONE short Facebook comment reply (1-2 lines, customer's language, Bengali by default, at most one emoji) telling the customer the owner's decision. Never invent prices or promises beyond the decision. Return only the reply text.\n" + personLine(personFromName(m.customer_name)),
         `CUSTOMER WROTE: ${m.body}\nREQUEST: ${a.kind}${a.requested_percent ? ` ${a.requested_percent}%` : ""}\nOWNER DECIDED: ${yes ? "YES, approved" : "NO, rejected"}`);
-      if (t && t.length < 600) reply = t.replace(/^["“]|["”]$/g, "").trim();
+      if (t && t.length < 600) reply = fixAddress(t.replace(/^["“]|["”]$/g, "").trim(), personFromName(m.customer_name));
     }
     if (m.channel === "messenger") {
       const r2 = await sendDm({ page_id: m.page_id, token: page.token }, String(m.sender_id), reply);

@@ -16,7 +16,7 @@ function html(name: string, shop: string, url: string, mail = "") {
   // rose, "your shop is ready" with the shop link + OPEN STORE / OPEN ADMIN, three first steps, the help card (WhatsApp
   // voice message, mail), a short note from the founder. Table layout + inline styles so Gmail shows it the same everywhere.
   // Dec 19 2026 16:37 (owner): show the Gmail the owner logged in with + the shop name, so they know which account it is.
-  const n = esc(name || "ভাই/আপু"), s = esc(shop), em = esc(mail), host = esc(url.replace(/^https?:\/\//, ""));
+  const n = esc(name), s = esc(shop), em = esc(mail), host = esc(url.replace(/^https?:\/\//, ""));
   const step = (no: string, t: string, d: string) => `<tr><td width="44" style="vertical-align:top;padding:8px 0;"><div style="width:32px;height:32px;border-radius:50%;background:#111827;color:#ffffff;font-weight:800;font-size:14px;line-height:32px;text-align:center;">${no}</div></td><td style="padding:8px 0 8px 4px;"><b style="font-size:15px;color:#111827;">${t}</b><div style="font-size:13.5px;color:#6b7280;line-height:1.6;margin-top:2px;">${d}</div></td></tr>`;
   return `<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${s}</title></head>
 <body style="margin:0;padding:0;background:#eef0f4;font-family:'Noto Sans Bengali','Hind Siliguri','Segoe UI',Roboto,Arial,sans-serif;color:#111827;">
@@ -29,7 +29,7 @@ function html(name: string, shop: string, url: string, mail = "") {
     <td style="font-size:20px;font-weight:800;letter-spacing:3px;color:#ffffff;">MY ROSE BD</td>
   </tr></table>
   <div style="font-size:30px;font-weight:800;color:#ffffff;margin-top:22px;line-height:1.3;">আপনার দোকান তৈরি! 🎉</div>
-  <div style="font-size:15px;color:#cbd5e1;margin-top:8px;">অসংখ্য ধন্যবাদ, ${n} — MY ROSE BD-তে আপনাকে স্বাগতম</div>
+  <div style="font-size:15px;color:#cbd5e1;margin-top:8px;">অসংখ্য ধন্যবাদ${n ? `, ${n}` : ""} — MY ROSE BD-তে আপনাকে স্বাগতম</div>
 </td></tr>
 <tr><td style="padding:26px 26px 6px;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e5e7eb;border-radius:16px;"><tr><td style="padding:18px 18px 16px;text-align:center;">
@@ -81,7 +81,7 @@ function html(name: string, shop: string, url: string, mail = "") {
 </table></td></tr></table></body></html>`;
 }
 const text = (name: string, shop: string, url: string, mail = "") =>
-  `আসসালামু আলাইকুম, ${name || "ভাই/আপু"}!\n\nMY ROSE BD থেকে আপনার দোকান ${shop} খোলার জন্য আপনাকে অসংখ্য ধন্যবাদ। আপনার দোকান: ${url}\n` + (mail ? `লগইন জিমেইল: ${mail}\n` : "") + `\n` +
+  `আসসালামু আলাইকুম${name ? `, ${name}` : ""}!\n\nMY ROSE BD থেকে আপনার দোকান ${shop} খোলার জন্য আপনাকে অসংখ্য ধন্যবাদ। আপনার দোকান: ${url}\n` + (mail ? `লগইন জিমেইল: ${mail}\n` : "") + `\n` +
   `ভিডিও দেখে শিখুন (৪ মিনিট): ${VIDEO}\n\nকোনো কিছু বুঝতে অসুবিধা হলে যোগাযোগ করুন:\nWhatsApp: ${WA}\nমেইল: ${MAIL}\n\nহোয়াটসঅ্যাপে কল না দিয়ে একটা ভয়েস মেসেজ রেখে দিন, আমরা নিজেরাই আপনার সাথে যোগাযোগ করব।\n\nধন্যবাদ, MY ROSE BD টিম\n${SITE}`;
 
 Deno.serve(async (req) => {
