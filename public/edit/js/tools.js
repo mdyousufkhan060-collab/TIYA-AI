@@ -7,7 +7,8 @@ import { SFX, makeSfx } from './sfx.js';
 import { cleanMediaFor } from './denoise.js';
 import { TEXT_TEMPLATES } from './textplates.js';
 import { filterPanel } from './filterpanel.js';
-import { effectPanel } from './effectpanel.js'; // Dec 24 2026: CapCut's effects (ccfx.js)
+import { effectPanel } from './effectpanel.js';
+import { stickerPanel } from './stickerpanel.js'; // Dec 24 2026: 15,000+ free stickers with search // Dec 24 2026: CapCut's effects (ccfx.js)
 import { transitionDemo, animDemo, effectDemo, libDemo, startLibDemos } from './demos.js';
 import { IN_CATS, OUT_CATS, COMBO_CATS, TEXT_CATS } from './animlib.js';
 import { VISION_ACTIONS } from './visiontools.js';
@@ -319,6 +320,10 @@ const ACTIONS = {
     group = null; change(P => P.texts.push(x), 'project'); select('text', x.id); showAt(x); ACTIONS.tedit(x);
   },
   stickers() {
+    // Dec 24 2026 (owner): 15,000+ free picture stickers with a search bar (stickerpanel.js); old emoji list kept below as stickersOld
+    return stickerPanel({ onAdd: x => { select('text', x.id); showAt(x); } });
+  },
+  stickersOld() {
     openPanel('stickers', 'Stickers', b => {
       const tabs = el('div', 'ctabs'), g = el('div', 'emo'); let cur = Object.keys(STICKERS)[0];
       const draw = () => {

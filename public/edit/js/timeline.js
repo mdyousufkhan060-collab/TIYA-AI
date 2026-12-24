@@ -74,7 +74,7 @@ export function renderTimeline() {
   y += ROW + GAP;
   const groups = [
     ['overlay', P.overlays, o => o.start, o => clipDur(o), 'o', o => '◫ ' + ((media.get(o.media) || {}).name || 'Overlay')],
-    ['text', P.texts, x => x.start, x => x.dur, null, x => (x.kind === 'sticker' ? '' : 'T ') + (x.text || '').replace(/\n/g, ' ').slice(0, 40)],
+    ['text', P.texts, x => x.start, x => x.dur, null, x => (x.kind === 'sticker' ? '' : 'T ') + (x.text || (x.name ? '★ ' + x.name : '')).replace(/\n/g, ' ').slice(0, 40)],
     ['audio', P.audios, a => a.start, a => clipDur(a), 'a', a => '♫ ' + ((media.get(a.media) || {}).name || 'Audio')],
   ];
   for (const [kind, arr, st, du, cls, label] of groups) {

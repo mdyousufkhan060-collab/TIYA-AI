@@ -6,7 +6,8 @@ import { genFilter } from './filtergen.js';
 import { centerFor } from './vision.js';
 import { stabAt } from './stabilize.js';
 import { ccFilter } from './ccfilters.js';
-import { fxRecipe, fxExtra, fxMove } from './ccfx.js'; // Dec 24 2026: CapCut effects
+import { fxRecipe, fxExtra, fxMove } from './ccfx.js';
+import { drawImgSticker } from './stickerimg.js'; // Dec 24 2026: 15,000+ picture stickers // Dec 24 2026: CapCut effects
 export const getFilter = k => FILTERS[k] || genFilter(k) || ccFilter(k); // c: = CapCut-style names (ccfilters.js)
 const BLUR = {};
 
@@ -339,6 +340,7 @@ function wrapLines(ctx, text, maxW) {
   return out;
 }
 export function drawText(ctx, it, W, H, lt, boxes) {
+  if ((it.img || it.lottie) && drawImgSticker(ctx, it, W, H, lt, boxes, animState, shapeTf)) return; // Dec 24 2026: picture stickers
   const a = animState(it.anim, lt, it.dur);
   const px = (it.size || 80) * H / 1920 * a.scale;
   if (px < 1) return;

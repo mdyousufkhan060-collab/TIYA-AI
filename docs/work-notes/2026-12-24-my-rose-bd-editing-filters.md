@@ -69,3 +69,14 @@
 - Honest limit: CapCut's real effect files can't be copied; looks are ours. Body effects don't cut the person out yet.
 - Undo: tools.js effects() back to catTiles(EFFECT_CATS…); remove the 3 render.js lines.
 - (12:55) Check of ALL 3,885: every effect runs (0 errors), every one changes the picture, colour-only ones got gentle movement (fxMove) and a breathing colour layer; 'Negative/Invert' names really invert. Remaining 'still at 2 sample times' = 17 B&W-flash effects, which do flash every 0.5 s.
+
+## Stickers: 15,516 free stickers with search (Dec 24 2026 13:00 owner)
+- Sets (all free for apps; credit line at the bottom of the panel): Microsoft Fluent Emoji 3D 3,375 + Flat 3,259 (MIT),
+  Twemoji 3,720 (CC BY 4.0), OpenMoji 4,283 (CC BY-SA 4.0), Google Noto animated 879 (Lottie, CC BY 4.0).
+  CapCut's own stickers were NOT taken (theirs).
+- Pictures load from jsDelivr (pinned versions, CORS ok → export works); names/tags list public/edit/data/stickers.json
+  (emojibase + OpenMoji names). Animated ones play with vendor/lottie_canvas.min.js (MIT), frame = video time.
+- Files: js/stickerpanel.js (search bar always on top, English + Bangla words, ☆, 3D/Flat/Twitter/OpenMoji, 18 sections),
+  js/stickerimg.js (draws picture/Lottie stickers). Wiring: render.js drawText 1 line; tools.js stickers() → stickerPanel
+  (old emoji list kept as stickersOld); timeline label shows ★ name. css .stk-*.
+- Tested with local copies: panel, Bangla search "ফুল" → 13, Animated 879, 3D + animated drawn on canvas, canvas not tainted.
