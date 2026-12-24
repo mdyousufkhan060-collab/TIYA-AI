@@ -33,6 +33,8 @@ import { emergencyStop } from "../_shared/emergencyStop.ts"; // 🔒 Dec 22 2026
 import { customerCard } from "../_shared/customerCard.ts"; // 🔒 Dec 22 2026
 import { sureGate, SURE_LINE } from "../_shared/sureGate.ts"; // 🔒 Dec 22 2026
 import { isSellerSpam, LEAD_TALK } from "../_shared/leadTalk.ts"; // 🔒 Dec 24 2026: learned from the ads' real chats
+import { insightsFor } from "../_shared/chatInsights.ts"; // 🔒 Dec 24 2026
+import { sendQueued } from "../_shared/ownerOutbox.ts"; // 🔒 Dec 24 2026: messages the owner approved word for word
 import { hasPhoto, seePhoto } from "../_shared/miraEyes.ts"; // 🔒 Dec 24 2026: MIRA sees customers' photos
 import { runLeadNudge } from "../_shared/leadNudge.ts"; // 🔒 Dec 22 2026
 import { miraPaused, ownerTalked, resumeExpired } from "../_shared/miraPause.ts"; // 🔒 Dec 22 2026
@@ -228,7 +230,7 @@ async function onComment(page: any, v: any) {
     return;
   }
   const maxD = Number(data.ai?.max_discount_percent ?? 0) || 0;
-  const lessons = await lessonsFor(db, biz.id).catch(() => "");
+  const lessons = [await lessonsFor(db, biz.id).catch(() => ""), await insightsFor(db, biz.id).catch(() => "")].filter(Boolean).join("\n"); // 🔒 Dec 24 2026: + what the customers' own chats taught (chat-learn)
   const system = [
     "You are MIRA (মিরা), the warm, polite reply writer of ROSE's team. You answer a customer's comment under a Facebook Page post for the business below.",
     "Use ONLY the BUSINESS DATA for prices, stock, offers, delivery, policies. Never invent a price, product, offer or promise.",
@@ -429,7 +431,7 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
   const { data: hist } = await db.from("business_messages").select("direction,body").eq("business_id", biz.id).eq("channel", "messenger").eq("sender_id", psid).order("created_at", { ascending: false }).limit(16); // Dec 20 2026 (owner): remembers more of the chat
   const thread = (hist || []).slice(0, 16).reverse().map((h: any) => `${h.direction === "in" ? "CUSTOMER" : "MIRA"}: ${String(h.body).slice(0, 500)}`).join("\n");
   const maxD = Number(data.ai?.max_discount_percent ?? 0) || 0;
-  const lessons = await lessonsFor(db, biz.id).catch(() => "");
+  const lessons = [await lessonsFor(db, biz.id).catch(() => ""), await insightsFor(db, biz.id).catch(() => "")].filter(Boolean).join("\n"); // 🔒 Dec 24 2026: + what the customers' own chats taught (chat-learn)
   const system = [
     "You are MIRA (মিরা), the warm, polite chat assistant of ROSE's team, answering a customer's Messenger message to the business's Facebook Page" + (ad ? " (the customer came from one of the shop's ads)" : "") + ".",
     "Use ONLY the BUSINESS DATA for prices, stock, offers, delivery, policies. Never invent a price, product, offer or promise.",
@@ -736,6 +738,7 @@ Deno.serve(async (req) => {
     return new Response(JSON.stringify({ ok: true, ...r }), { headers: { "Content-Type": "application/json" } });
   }
   if (body?.action === "followup") {
+    await sendQueued(db, sendDm as any).catch(() => 0);
     // 🔒 Dec 22 2026: lead reminders ride the same cron, at most every 15 minutes (_shared/leadNudge.ts)
     if (new Date().getUTCMinutes() % 15 === 0) await runLeadNudge(db, sendDm as any).catch(() => 0);
     // 🔒 Dec 22 2026: MIRA OFF ended (5 min after the owner's last message) → MIRA answers what was left

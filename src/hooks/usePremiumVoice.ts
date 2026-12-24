@@ -34,6 +34,7 @@ import { phoneActionToolDeclaration } from '../lib/clientApi';
 // Dec 2 2026 (owner): ROSE saves tasks / notes / ideas from voice (lib/saveItemTool.ts, LOCKED)
 import { buildSaveItemTool, runSaveItem } from '../lib/saveItemTool';
 import { buildShopTool, runShopTool } from '../lib/shopTool';
+import { ackLine } from '../lib/ackFirst'; // 🔒 Dec 24 2026
 import { buildCustomerInboxTool, runCustomerInbox } from '../lib/customerInboxTool'; // 🔒 Dec 24 2026
 import { buildBillTool, runBillTool } from '../lib/billTool';
 import { buildPcTool, runPcTool } from '../lib/pcTool';
@@ -550,7 +551,10 @@ export function usePremiumVoice(opts: Options) {
       // Dec 2 2026 14:40 (owner): shop_control → read / run his shop website, then ROSE says the result
       const shopCall = !action && !note ? (res.calls || []).find((c) => c.name === 'shop_control' || c.name === 'customer_inbox' || c.name === 'make_bill' || c.name === 'pc_control' || c.name === 'pc_task' || c.name === 'phone_task') : undefined;
       if (shopCall) {
+        // 🔒 Dec 24 2026 (owner): she says she heard him while the job runs (ackFirst.ts), then the result
+        const heard = getReplyMode() === 'text' ? Promise.resolve() : Promise.resolve(speakRef.current?.(ackLine(shopCall.name, shopCall.args))).catch(() => undefined);
         const r = shopCall.name === 'customer_inbox' ? await runCustomerInbox(shopCall.args) : shopCall.name === 'make_bill' ? await runBillTool(shopCall.args) : shopCall.name === 'phone_task' ? await runPhoneAgent(shopCall.args) : shopCall.name === 'pc_task' ? await runPcAgent(shopCall.args) : shopCall.name === 'pc_control' ? await runPcTool(shopCall.args) : await runShopTool(shopCall.args);
+        await heard;
         if (talkAtAsk !== talkRef.current || !activeRef.current) return;
         await runTurn(`${shopCall.name} result: ${JSON.stringify(r)}`, true);
         return;

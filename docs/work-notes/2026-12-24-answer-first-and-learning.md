@@ -1,0 +1,9 @@
+# Answer first, then work + the team learns from customers' chats (Dec 24 2026, owner 21:31)
+1. ANSWER FIRST: src/lib/ackFirst.ts. Live voice (clientApi.ts jobAnswer): a job tool is answered at once with "say you heard him", the job runs, the result comes as an app note after her line; if she stays quiet 7 s she is asked again. Jobs: customer_inbox, shop_control, make_bill, pc_control, pc_task, phone_task, ads_report, find_place. If she already spoke in the turn: old way. Turn voice (usePremiumVoice.ts): ackLine is spoken while the job runs. ACK_RULE in agentTalk.ts for all agents.
+   Why: 21:24 PC test, customer_inbox ran twice, she said nothing, so the reply was never sent.
+2. LEARNING: edge function chat-learn (cron 02:27 Dhaka, x-cron-key, body {days,wait} for a look-back). Tables chat_insights, chat_learn_runs (migration 20261224_chat_insights.sql). Names, phones, e-mails, links masked before the AI. AI may only add or say "seen again"; code throws away prices, numbers, links, order-like text. Used from 2 different customers on (_shared/chatInsights.ts → fb-webhook for MIRA; teamBrief.ts → ROSE's ideas for the admin). Max 30 active. Owner: "টিম কী শিখল?" = customer_inbox learned; forget switches one off. Notification when something new is learned. Cost: whoPays.
+   Research: ACE, arXiv 2510.04618 (small additive playbook updates instead of rewriting).
+3. OUTBOX: _shared/ownerOutbox.ts. business_messages direction out + status 'queued' is sent by the every-minute followup cron: page must be the owner's, customer wrote within 24 h, each row once.
+RLS: chat_insights read / switch off only by the business owner or admin; writes only by the server.
+rose-team was NOT redeployed (its teamBrief copy stays as it was until the next deploy).
+Undo: put sendTool back in clientApi jobAnswer calls; select cron.unschedule('chat-learn'); remove insightsFor / sendQueued lines in fb-webhook.

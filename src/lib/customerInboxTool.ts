@@ -17,12 +17,12 @@ export function buildCustomerInboxTool(): Record<string, unknown> {
     name: 'customer_inbox',
     description:
       'The BUSINESS inbox: customers who wrote to his Facebook Page / Messenger (also people from his ads) and Page comments. Use it whenever he asks who wrote, what someone wants, what photo they sent, or tells you to answer / send something to a customer ("প্যাম্পারসের ছবি যে দিয়েছে তাকে ফার্মেসির লিংক দাও", "ওনাকে বলো কাল পাবেন"), in ANY wording. ' +
-      'waiting = the latest chats with name, last words, photo content and whether they still wait. read = one whole chat. reply = answer one customer. ' +
+      'waiting = the latest chats with name, last words, photo content and whether they still wait. read = one whole chat. reply = answer one customer. learned = what the team learned from all customer chats ("মানুষ কী ধরনের মেসেজ দেয়", "টিম কী শিখল"). forget = switch one learned thing off (chat_no = its number, after his yes). ' +
       'For reply give customer (name, or what he said about them such as "photo of pampers") or chat_no from the list, and text (a short, polite, ready Bangla message written by you from what he told you) and / or design (to send one of OUR demo shops, e.g. "ফার্মেসি"). First call WITHOUT confirmed: you get the exact message; read it to him and ask once. After his clear yes call reply again with confirmed=true. If he already said the exact words and "পাঠিয়ে দাও", still say the words once and ask.',
     parameters: {
       type: 'OBJECT',
       properties: {
-        action: { type: 'STRING', enum: ['waiting', 'read', 'reply'], description: 'what to do' },
+        action: { type: 'STRING', enum: ['waiting', 'read', 'reply', 'learned', 'forget'], description: 'what to do' },
         customer: { type: 'STRING', description: 'the name, or what he said about them (product, photo, last words). Empty = the newest one still waiting' },
         chat_no: { type: 'NUMBER', description: 'the number of the chat from the last list' },
         text: { type: 'STRING', description: 'for reply: the message to the customer' },
@@ -116,6 +116,7 @@ export async function runCustomerInbox(args: any): Promise<Record<string, unknow
       if (r?.ok) return { ok: true, sent_to: d.name, instruction: `Sent. Tell him in one short line that the message went to ${d.name}.` };
       return { ok: false, instruction: `NOT sent to ${d.name}. ${/24|window|outside/i.test(String(r?.message || '')) ? 'Facebook does not allow an answer more than 24 hours after the customer wrote.' : `Reason: ${String(r?.message || 'no answer from the server')}`} Tell him honestly it did not go.` };
     }
+    if (action === 'learned' || action === 'forget') return await learned(action, args);
     const { err, list } = await chats();
     if (err) return { ok: false, instruction: err };
     if (!list.length) return { ok: true, chats: [], instruction: 'No customer wrote in the last 4 days. Say so.' };
@@ -143,10 +144,38 @@ export async function runCustomerInbox(args: any): Promise<Record<string, unknow
   } catch (e) { return { ok: false, instruction: `The inbox did not answer (${String((e as Error)?.message || e).slice(0, 80)}). Tell him honestly.` }; }
 }
 
+// 🔒 Dec 24 2026: what the nightly study (edge function chat-learn, table chat_insights) found in the customers' own words
+const KIND: Record<string, string> = { says: 'how people say it', wants: 'what they want', stops: 'why they go quiet', works: 'what works', wrong: 'our mistake' };
+let heardIds: string[] = [];
+async function learned(action: string, args: any): Promise<Record<string, unknown>> {
+  const { data: u } = await supabase.auth.getUser();
+  const { data: biz } = await supabase.from('businesses').select('id').eq('owner_id', u?.user?.id || '').limit(1).maybeSingle();
+  if (!biz) return { ok: false, instruction: 'He has no Business Profile yet, so there are no customer chats to learn from.' };
+  if (action === 'forget') {
+    const id = heardIds[Number(args?.chat_no || 0) - 1];
+    if (!id) return { ok: false, instruction: 'Call learned first, then ask which number.' };
+    if (args?.confirmed !== true) return { ok: true, instruction: 'Ask him once if the team should stop using this. After his yes call forget with confirmed=true.' };
+    const { error } = await supabase.from('chat_insights').update({ active: false }).eq('id', id);
+    return { ok: !error, instruction: error ? 'It could not be switched off. Say so.' : 'Switched off. Say so in one line.' };
+  }
+  const { data } = await supabase.from('chat_insights').select('id,kind,text,reply_hint,people').eq('business_id', (biz as { id: string }).id).eq('active', true).order('people', { ascending: false }).limit(8);
+  const l = (data || []) as Array<{ id: string; kind: string; text: string; reply_hint: string; people: number }>;
+  heardIds = l.map((x) => x.id);
+  if (!l.length) return { ok: true, instruction: 'The team has not learned enough yet. The study runs every night.' };
+  return { ok: true, learned: l.map((x, i) => ({ no: i + 1, about: KIND[x.kind] || x.kind, what: x.text, how_we_answer: x.reply_hint, customers: x.people })), instruction: 'Tell him the 3 most useful ones in simple spoken Bangla, with how many customers each came from.' };
+}
+
 /** one plain line when no model is there to word the result */
 export function inboxPlainLine(r: Record<string, unknown>): string {
   if (r.sent_to) return `${String(r.sent_to)}-কে মেসেজ পাঠিয়ে দিয়েছি।`;
   if (r.not_sent_yet) return `${String(r.to)}-কে এটা পাঠাব?\n\n${String(r.message)}`;
   const l = (r.chats as Array<{ name: string; talk: string[] }>) || [];
   return l.length ? l.map((c, i) => `${i + 1}. ${c.name}: ${String(c.talk[c.talk.length - 1] || '').replace(/^(CUSTOMER|US): /, '')}`).join('\n') : 'মেসেজটা এখন দেখতে পারছি না, আবার বলবেন?';
+}
+
+/** what he sees in the chat while she speaks: the exact message before his yes, and that it went */
+export function inboxChatLine(r: Record<string, unknown>): string {
+  if (r.sent_to) return `✓ ${String(r.sent_to)}-কে মেসেজ পাঠানো হয়েছে।`;
+  if (r.not_sent_yet) return `✉️ ${String(r.to)}-কে এটা পাঠাব? "হ্যাঁ" বললে যাবে।\n\n${String(r.message)}`;
+  return '';
 }

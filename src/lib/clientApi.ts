@@ -51,7 +51,8 @@ import { brainRecall, buildBrainTools, RECALL_HINT, runBrainTool } from './brain
 // Dec 2 2026 (owner): tasks / notes / ideas from chat and live voice (saveItemTool.ts, LOCKED)
 import { buildSaveItemTool, runSaveItem } from './saveItemTool';
 import { buildShopTool, runShopTool } from './shopTool';
-import { buildCustomerInboxTool, inboxPlainLine, runCustomerInbox } from './customerInboxTool'; // 🔒 Dec 24 2026: ROSE reads / answers the Page's customers
+import { ackThenRun } from './ackFirst'; // 🔒 Dec 24 2026: answer first, then work, then the result
+import { buildCustomerInboxTool, inboxChatLine, inboxPlainLine, runCustomerInbox } from './customerInboxTool'; // 🔒 Dec 24 2026: ROSE reads / answers the Page's customers
 import { buildBillTool, runBillTool } from './billTool';
 import { detectShopAsk, detectStoreOpen, shopPlainLine } from './shopIntent';
 import { detectAdsAsk, adsAnswer, buildAdsReportTool, runAdsReport } from './adsIntent';
@@ -1221,6 +1222,15 @@ export class LocalLiveSocket {
     }
   }
 
+  /** 🔒 Dec 24 2026 (owner): she answers him first, then the job runs, then she tells the result (ackFirst.ts) */
+  private jobAnswer(id: string | undefined, name: string, job: Promise<unknown>, onResult?: (r: Record<string, unknown>) => void) {
+    ackThenRun(name, job as Promise<Record<string, unknown>>, !!this.turnSaid.trim(), {
+      spoke: () => this.spokenTotal, lastSpokeAt: () => this.lastSpokeAt, alive: () => !!this.session && !this.closedByClient,
+      answer: (r) => this.sendTool(id, name, r),
+      note: (t) => { try { this.session?.sendRealtimeInput({ text: t }); } catch { /* the call ended */ } },
+    }, onResult);
+  }
+
   private sendTool(id: string | undefined, name: string, response: Record<string, unknown>) {
     // 🔒 Dec 20 2026 11:55 (owner: "দ্বিতীয়বার উত্তর দিচ্ছে না" — chat stuck at "⚙️ ROSE · গাইড পড়ে দেখছে…"): on the new Live
     // models a tool answer without a schedule can be taken in silently, so she never spoke after it. Every tool answer now
@@ -1986,25 +1996,25 @@ export class LocalLiveSocket {
         void runSaveItem(call.args).then((resp) => this.sendTool(id, 'save_item', resp));
       } else if (call.name === 'make_bill') {
         const id = call.id;
-        void runBillTool(call.args || {}).then((resp) => this.sendTool(id, 'make_bill', resp));
+        this.jobAnswer(id, 'make_bill', runBillTool(call.args || {}));
       } else if (call.name === 'shop_control') {
         const id = call.id;
-        void runShopTool(call.args).then((resp) => this.sendTool(id, 'shop_control', resp));
+        this.jobAnswer(id, 'shop_control', runShopTool(call.args));
       } else if (call.name === 'customer_inbox') {
         const id = call.id;
-        void runCustomerInbox(call.args).then((resp) => this.sendTool(id, 'customer_inbox', resp));
+        this.jobAnswer(id, 'customer_inbox', runCustomerInbox(call.args), (r) => { const show = inboxChatLine(r); if (show) this.emit({ type: 'notice', text: show }); }); // the exact message is also written in the chat
       } else if (call.name === 'pc_control') {
         const id = call.id;
-        void runPcTool(call.args).then((resp) => this.sendTool(id, 'pc_control', resp));
+        this.jobAnswer(id, 'pc_control', runPcTool(call.args));
       } else if (call.name === 'pc_task') {
         const id = call.id;
         // Dec 3 10:13 (owner): ROSE asked which Gmail; the model sometimes calls again without his choice → take it from his words
         const args: any = { ...(call.args || {}) };
         if (!args.profile && profileAsk && Date.now() - profileAsk.at < 180000) args.profile = bestProfile(this.turnHeard || '', profileAsk.options) || undefined;
-        void runPcAgent(args).then((resp) => this.sendTool(id, 'pc_task', resp));
+        this.jobAnswer(id, 'pc_task', runPcAgent(args));
       } else if (call.name === 'phone_task') {
         const id = call.id;
-        void runPhoneAgent(call.args).then((resp) => this.sendTool(id, 'phone_task', resp));
+        this.jobAnswer(id, 'phone_task', runPhoneAgent(call.args));
       } else if (call.name === 'show_shops') {
         this.sendTool(call.id, call.name, runShowShops(call.args));
       } else if (call.name === 'end_talk') {
@@ -2012,7 +2022,7 @@ export class LocalLiveSocket {
       } else if (call.name === 'ads_report') {
         this.turnAds = true;
         const id = call.id;
-        void runAdsReport(call.args).then((r) => this.sendTool(id, 'ads_report', r));
+        this.jobAnswer(id, 'ads_report', runAdsReport(call.args));
       } else if (call.name === 'learn_my_voice') {
         // 🔒 Dec 11 2026: ROSE learns his voice (voicePrint.ts); when done she says so through the live talk
         this.sendTool(call.id, call.name, runVoiceLearn(call.args, (ok) => {
@@ -2028,7 +2038,7 @@ export class LocalLiveSocket {
       } else if (call.name === 'find_place') {
         // 🔒 Dec 14 2026 (owner): live Google search for places / viral food spots (placeSearch.ts)
         const id = call.id;
-        void runPlaceSearch(call.args).then((r) => this.sendTool(id, 'find_place', r));
+        this.jobAnswer(id, 'find_place', runPlaceSearch(call.args));
       } else if (call.name === 'brain_recall' || call.name === 'brain_remember') {
         const id = call.id;
         const name = call.name;
