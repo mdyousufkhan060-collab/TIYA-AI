@@ -4,5 +4,6 @@
 # 2026-12-24 21:40 MIRA sees customers' photos (miraEyes.ts)
 fb-webhook --no-verify-jwt
 # 2026-12-24 22:00 the team learns from customers' chats (chat-learn), approved-message outbox
+# 22:10 lessons never state what we offer
 chat-learn --no-verify-jwt
 team-ideas --no-verify-jwt
