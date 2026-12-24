@@ -426,3 +426,8 @@ body.dark #alltools .at-x{background:rgba(40,40,44,.9);color:#fff}
 #drawwrap .dw-ok{background:var(--red)!important;color:#fff;border-color:var(--red)!important}
 .bigbtn{display:flex;align-items:center;justify-content:center;width:100%;height:48px;margin:12px 0 6px;background:var(--red);color:#fff;font-weight:800;font-size:15px;text-decoration:none}
 .bigbtn:disabled{opacity:.6}
+/* Ending block on the timeline (like CapCut) — Dec 24 2026 */
+#timeline .endblk{position:absolute;top:0;height:44px;background:#1a1a1a;border:1px solid #3a3a3a;display:flex;align-items:center;gap:6px;padding:0 8px;cursor:pointer;overflow:hidden;color:#fff;font:600 12px Poppins,sans-serif;box-sizing:border-box}
+#timeline .endblk img{width:20px;height:20px;object-fit:contain;flex:none}
+#timeline .endblk span{white-space:nowrap}
+#timeline .endblk.sel{border:2px solid #fff;outline:1px solid #e11d48}

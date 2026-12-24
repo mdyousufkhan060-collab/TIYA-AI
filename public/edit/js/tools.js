@@ -10,6 +10,7 @@ import { filterPanel } from './filterpanel.js';
 import { transitionDemo, animDemo, effectDemo, libDemo, startLibDemos } from './demos.js';
 import { IN_CATS, OUT_CATS, COMBO_CATS, TEXT_CATS } from './animlib.js';
 import { VISION_ACTIONS } from './visiontools.js';
+import { ENDING_TOOLS, ENDING_ACTIONS } from './ending.js';
 import { AFX, fxMediaFor } from './audiofx.js';
 import { autoCut } from './autocut.js';
 import { openDraw } from './draw.js';
@@ -180,6 +181,7 @@ export const getGroup = () => group;
 export function setGroup(g) { group = g; emit('select'); }
 const TEXT_GROUP = [['addtext', 'A+', 'Add text', 'ok'], ['texttpl', '▤', 'Text template', 'ok'], ['captions', '☰', 'Auto captions', 'ok'], ['stickers', '☺', 'Stickers', 'ok'], ['draw', '✎', 'Draw', 'ok'], ['aitext', '✦', 'AI text FX', 'soon']];
 export function toolsFor(sel) {
+  if (sel && sel.kind === 'ending') return ENDING_TOOLS;
   const it = selected();
   if ((!sel || !it) && group === 'text') return TEXT_GROUP;
   if (!sel || !it) return ADD_TOOLS;
@@ -205,7 +207,7 @@ const listName = k => ({ clip: 'clips', overlay: 'overlays', text: 'texts', audi
 function startOf(it) { if (S.sel.kind === 'clip') { const l = layout(S.P).find(x => x.clip.id === it.id); return l ? l.start : 0; } return it.start || 0; }
 
 const ACTIONS = {
-  ...VISION_ACTIONS,
+  ...VISION_ACTIONS, ...ENDING_ACTIONS,
   audiofx(it) {
     if (!it || !it.media) return;
     openPanel('audiofx', 'Audio effects', b => {

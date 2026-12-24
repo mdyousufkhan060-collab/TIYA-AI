@@ -2,6 +2,7 @@
 import { S, media, layout, clipDur, totalDur, select, snapshot, scheduleSave, emit } from './store.js';
 import * as player from './player.js';
 import { frameAt } from './strip.js';
+import { endingBlock, endingWidth, bindEnding, edgeTick } from './ending.js';
 
 let host, sc, inner, pps = 60, ignoreScroll = false, onAdd = null, onTrans = null, onSide = null;
 const ROW = 44, GAP = 6, TOP = 24;
@@ -13,7 +14,7 @@ export function initTimeline(el, opts) {
   sc.addEventListener('scroll', () => {
     if (ignoreScroll) { ignoreScroll = false; return; }
     if (player.isPlaying()) player.pause();
-    player.seek(sc.scrollLeft / pps);
+    player.seek(sc.scrollLeft / pps); edgeTick(sc.scrollLeft / pps);
   }, { passive: true });
   sc.addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); zoom(e.deltaY < 0 ? 1.2 : 1 / 1.2); } }, { passive: false });
   // two-finger pinch to zoom
@@ -64,7 +65,9 @@ export function renderTimeline() {
       html.push(`<div class="trn${on ? ' on' : ''}" data-trans="${l.clip.id}" style="left:${p + (l.end - (l.transOut || 0) / 2) * pps - 10}px">${on ? '⋈' : '+'}</div>`);
     }
   });
-  const endX = p + (L.length ? L[L.length - 1].end : 0) * pps + 6;
+  const lastX = p + (L.length ? L[L.length - 1].end : 0) * pps;
+  html.push(endingBlock(P, lastX + 2, pps));
+  const endX = lastX + endingWidth(P, pps) + 6;
   html.push(`<div class="addend" data-add="1" style="left:${endX}px;top:0">＋</div>`);
   const muted = P.clips.length && P.clips.every(c => (c.volume ?? 1) === 0);
   html.push(`<button class="side" data-side="mute" style="left:${p - 128}px">${muted ? '🔇' : '🔊'}<small>${muted ? 'Unmute' : 'Mute clip'}</small></button><button class="side" data-side="cover" style="left:${p - 64}px">✎<small>Cover</small></button></div>`);
@@ -90,7 +93,7 @@ export function renderTimeline() {
   inner.style.width = width + 'px';
   inner.style.height = Math.max(sc.clientHeight, y + 10) + 'px';
   inner.innerHTML = html.join('');
-  bind();
+  bind(); bindEnding(inner);
   syncScroll();
 }
 // real pictures of the clip, side by side, matching the time under each one (like CapCut)

@@ -18,3 +18,11 @@
 - Stabilize: `js/stabilize.js` — block matching at 10 fps on a small grey copy, smoothed path, inverse shift with 8% zoom.
 - Auto captions + Text to voice: `js/aikey.js` — the user's own Gemini key from ROSE (`localStorage tiya_settings_v1.apiKey`), no MY ROSE BD cost; if missing, a "ROSE-এ key বসান" button. Tested with a mocked Gemini reply only (sandbox has no internet) — needs one real test.
 - Still SOON (need big AI servers): AI video, AI expand, AI remix, AI extend, Lip sync, Eye contact, Relight, AI remove, Camera tracking, Generate media, AI avatar, AI text FX, Optical flow, Super resolution, Color match.
+
+## (09:55) Ending block on the timeline + phone vibration (owner, CapCut screenshot)
+- NEW js/ending.js: the 1.5 s MY ROSE BD ending (P.endBanner, added at export by endcard.js) shows as an "Ending" block
+  after the last clip. Tap → only "Delete" → P.endBanner = false (toast); Undo brings it back. The export-sheet switch is the same flag.
+  The small "Made with MY ROSE BD Editing" mark (P.mark) stays as before.
+- Vibration: navigator.vibrate — 6 ms on every touch of a button/tile/block, 12 ms when the playhead passes a clip edge while scrolling.
+- Wiring: timeline.js (import, edgeTick in scroll, endingBlock after last clip, ＋ moves after it, bindEnding), tools.js (ENDING_TOOLS in toolsFor, ENDING_ACTIONS), css (.endblk).
+- Test /tmp/edtest/end.py: block shows, Delete removes, undo restores, 0 errors. Undo: remove the wiring lines + ending.js.
