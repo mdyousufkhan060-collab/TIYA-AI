@@ -164,3 +164,11 @@
 - Linkage (js/linkage.js): P.link, default OFF. ON = texts, stickers, overlays, sounds move with the main clip under which they start; deleting the clip removes what lies fully under it (undo brings all back).
 - Selected main clip can be dragged / pinched on the preview.
 - Files: keyframes.js, linkage.js, playbar.js, css/playbar.css. Wiring: render.js (2 lines), player.js draw, timeline.js, tools.js split, autocaption.js, editor.js. Undo: remove initPlaybar() in editor.js.
+
+## Dec 24 2026 (18:16 request) — live scrub, long videos, ending, resize, text frame, ✕ mark + Editor ad
+- **Live scrub** `player.js` `scrub()`: one seek at a time, always to the newest place; a fast drag shows the nearest timeline picture until the exact one is open.
+- **Long videos** `strip.js` (one 128 px picture per second, made only when idle, nearest first) and `timeline.js` `paintStrips()` (draws only the visible part; the old 120-tile limit made it black after ~48 s). `player.js` closes videos far from the playhead (hang).
+- **Ending** `endcard.js` 3 s, new motion, `endPick(P)` = same ending for one project; `ending.js` `endLen` / `fullDur`; preview, time, playhead and export all use them. Delete uses the normal bin icon.
+- **Move / resize** `stagedrag.js` (was `bindStage` in editor.js): pinch never moves sideways, centre line + buzz, 100% snap, text frame (5% / 7% in; red when the text leaves it). Not exported.
+- **✕ on the mark + ad** `markad.js`, `css/stage.css`; admin `src/components/admin/AdminEditorAd.tsx` in Site settings › Editor ad. Data: `site_settings` key `editor_ad` {on, video, skip, btn, link}; everyone reads, only admins write (existing RLS). No new table.
+- Undo: revert this commit. Store update: none (web).

@@ -1,8 +1,8 @@
 // MY ROSE BD Editing — the "Ending" block on the timeline (like CapCut), Dec 24 2026 (owner).
-// The 1.5 s MY ROSE BD ending (endcard.js, added at export while P.endBanner is on) now shows as its own block after the
+// The MY ROSE BD ending (endcard.js, added at export while P.endBanner is on) now shows as its own block after the
 // last clip. Tap it → Delete removes it (P.endBanner = false); Undo brings it back. Kept = the export adds it as before.
 // Also small phone vibrations: a short tick on every button tap and when the playhead passes a clip edge.
-import { S, change, select, layout } from './store.js';
+import { S, change, select, layout, totalDur } from './store.js';
 import { END_SECONDS } from './endcard.js';
 
 export const ENDING_TOOLS = [['endingoff', '🗑', 'Delete', 'ok']];
@@ -16,13 +16,17 @@ export const ENDING_ACTIONS = {
   },
 };
 
-// html for the block; x = where the last clip ends (px), pps = pixels per second
+/** seconds the ending adds to the video (0 = removed). The playhead, the time and the export all count it */
+export const endLen = P => (!P || P.endBanner === false || !P.clips.length || P.photo ? 0 : END_SECONDS);
+/** length of everything that plays: the video + its ending */
+export const fullDur = P => totalDur(P) + endLen(P);
+// html for the block; x = where the last clip ends (px), pps = pixels per second: exactly as long as the ending plays
 export function endingBlock(P, x, pps) {
-  if (!P || P.endBanner === false || !P.clips.length) return '';
+  if (!endLen(P)) return '';
   const sel = S.sel && S.sel.kind === 'ending' ? ' sel' : '';
-  return `<div class="endblk${sel}" data-ending="1" style="left:${x}px;width:${Math.max(40, END_SECONDS * pps)}px"><img src="/edit/img/logo-c-white.png" alt=""><span>Ending</span></div>`;
+  return `<div class="endblk${sel}" data-ending="1" style="left:${x}px;width:${Math.max(6, END_SECONDS * pps - 2)}px"><img src="/edit/img/logo-c-white.png" alt=""><span>Ending</span></div>`;
 }
-export const endingWidth = (P, pps) => (!P || P.endBanner === false || !P.clips.length) ? 0 : Math.max(40, END_SECONDS * pps) + 4;
+export const endingWidth = (P, pps) => (endLen(P) ? END_SECONDS * pps + 4 : 0);
 
 export function bindEnding(root) {
   const b = root.querySelector('[data-ending]');

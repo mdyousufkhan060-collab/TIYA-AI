@@ -1,13 +1,16 @@
 // MY ROSE BD Editing — the editor screen: preview, toolbar, timeline and the export window.
 import { S, on, select, selected, totalDur, undo, redo, snapshot, scheduleSave, emit, saveNow, layout } from './store.js';
 import * as player from './player.js';
-import { initTimeline, renderTimeline, syncScroll, zoom, fmt } from './timeline.js';
+import { initTimeline, renderTimeline, syncScroll, zoom, fmt, paintStrips } from './timeline.js';
 import { openExportSheet } from './exportsheet.js';
 import { showExportScreen } from './exportscreen.js';
 import { getGroup, setGroup, toolsFor, runTool, openPanel, closePanel, emptyPanel, currentPanel, transitionPanel, addMediaFiles, pickFiles, toast, ADD_TOOLS } from './tools.js';
 import { exportVideo, exportPhoto, canExport } from './export.js';
 import { makeAllStrips } from './strip.js';
 import { TOOL_ICONS } from './icons.js';
+import { fullDur } from './ending.js';
+import { bindStage } from './stagedrag.js'; // Dec 24 2026: move + resize on the preview, centre lines, text frame
+import { initMarkAd } from './markad.js'; // ✕ on the small mark + the ad set in the main admin
 import { initPlaybar } from './playbar.js'; // Dec 24 2026: CapCut-style play bar, keyframes, linkage
 
 const $ = id => document.getElementById(id);
@@ -35,20 +38,20 @@ export function initEditor(onBack) {
     if (e.key === 'Delete' && S.sel) runTool('delete', 'ok');
     if (e.key.toLowerCase() === 's' && !e.ctrlKey && S.sel) runTool('split', 'ok');
   });
-  bindStage();
+  bindStage($('cv')); initMarkAd();
   on(what => {
     if (!S.P) return;
     if (what === 'time') { $('tcur').textContent = fmt(S.t); syncScroll(); return; }
     if (what === 'play') { $('playBtn').textContent = player.isPlaying() ? '❚❚' : '▶'; return; }
-    if (what === 'live') { $('tdur').textContent = fmt(totalDur(S.P)); return; }
-    if (what === 'strip') { renderTimeline(); return; }
+    if (what === 'live') { $('tdur').textContent = fmt(fullDur(S.P)); return; }
+    if (what === 'strip') { paintStrips(true); return; }
     if (what === 'project') player.fit();
     if (what === 'select') { closeIfStale(); }
     $('pjName').textContent = S.P.name;
-    $('tdur').textContent = fmt(totalDur(S.P)); $('tcur').textContent = fmt(S.t);
+    $('tdur').textContent = fmt(fullDur(S.P)); $('tcur').textContent = fmt(S.t);
     $('stageHint').classList.toggle('hide', S.P.clips.length > 0 || S.P.texts.length > 0);
     $('undoBtn').style.opacity = S.undo.length ? 1 : 0.35; $('redoBtn').style.opacity = S.redo.length ? 1 : 0.35;
-    if (S.t > totalDur(S.P)) S.t = totalDur(S.P);
+    if (S.t > fullDur(S.P)) S.t = fullDur(S.P);
     renderTimeline(); drawTools(); player.refresh(); makeAllStrips();
     if (what === 'select' && S.sel && isPC()) autoPanel();
   });
@@ -93,62 +96,6 @@ function drawTools() {
 }
 
 // ---------- drag texts / overlays on the preview ----------
-function bindStage() {
-  const cv = $('cv'); const pts = new Map();
-  let drag = null;
-  const hit = (cx, cy) => {
-    const r = cv.getBoundingClientRect(), k = player.boxes._k || 1;
-    const x = (cx - r.left) * k, y = (cy - r.top) * k;
-    const P = S.P;
-    const order = [...P.texts].reverse().map(t => ['text', t]).concat([...P.overlays].reverse().map(o => ['overlay', o]));
-    for (const [kind, it] of order) {
-      const b = player.boxes[it.id]; if (!b) continue;
-      if (Math.abs(x - b.cx) <= b.w / 2 + 10 && Math.abs(y - b.cy) <= b.h / 2 + 10) return { kind, it };
-    }
-    return null;
-  };
-  cv.addEventListener('pointerdown', e => {
-    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pts.size === 2 && drag) { const [a, b] = [...pts.values()]; drag.d0 = Math.hypot(a.x - b.x, a.y - b.y); drag.s0 = drag.kind === 'text' ? drag.it.size : drag.it.tf.scale; return; }
-    const h = hit(e.clientX, e.clientY);
-    if (h) {
-      if (!S.sel || S.sel.id !== h.it.id) select(h.kind, h.it.id);
-      cv.setPointerCapture(e.pointerId);
-      drag = { ...h, x0: e.clientX, y0: e.clientY, ox: h.kind === 'text' ? h.it.x : h.it.tf.x, oy: h.kind === 'text' ? h.it.y : h.it.tf.y, snapped: false };
-    } else {
-      // tap on the video = select the main clip under the playhead
-      const l = layout(S.P).find(l => S.t >= l.start && S.t < l.end);
-      // already selected: drag moves the video, two fingers resize it (like CapCut)
-      if (l && S.sel && S.sel.id === l.clip.id && l.clip.tf) { cv.setPointerCapture(e.pointerId); drag = { kind: 'clip', it: l.clip, x0: e.clientX, y0: e.clientY, ox: l.clip.tf.x || 0, oy: l.clip.tf.y || 0, snapped: false }; return; }
-      if (l) select('clip', l.clip.id); else select(null);
-    }
-  });
-  cv.addEventListener('pointermove', e => {
-    if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (!drag) return;
-    const r = cv.getBoundingClientRect();
-    if (!drag.snapped) { if (drag.kind === 'clip' && pts.size < 2 && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 5) return; snapshot(); drag.snapped = true; }
-    if (pts.size === 2 && drag.d0) {
-      const [a, b] = [...pts.values()]; const f = Math.hypot(a.x - b.x, a.y - b.y) / drag.d0;
-      if (drag.kind === 'text') drag.it.size = Math.max(10, Math.min(1200, drag.s0 * f)); else drag.it.tf.scale = Math.max(0.05, Math.min(8, drag.s0 * f));
-    } else {
-      const dx = (e.clientX - drag.x0) / r.width, dy = (e.clientY - drag.y0) / r.height;
-      if (drag.kind === 'text') { drag.it.x = Math.max(0, Math.min(1, drag.ox + dx)); drag.it.y = Math.max(0, Math.min(1, drag.oy + dy)); }
-      else { drag.it.tf.x = drag.ox + dx; drag.it.tf.y = drag.oy + dy; }
-    }
-    player.refresh();
-  });
-  const up = e => { pts.delete(e.pointerId); if (pts.size === 0 && drag) { if (drag.snapped) { scheduleSave(); emit('edit'); } drag = null; } };
-  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  cv.addEventListener('wheel', e => {
-    const it = selected(); if (!it || !S.sel || (S.sel.kind !== 'text' && S.sel.kind !== 'overlay')) return;
-    e.preventDefault(); snapshot();
-    const f = e.deltaY < 0 ? 1.06 : 1 / 1.06;
-    if (S.sel.kind === 'text') it.size = Math.max(10, it.size * f); else it.tf.scale = Math.max(0.05, it.tf.scale * f);
-    player.refresh(); scheduleSave();
-  }, { passive: false });
-}
-
 // ---------- export window ----------
 function modal(html) { const m = $('modal'); m.querySelector('.box').innerHTML = html; m.classList.add('on'); return m.querySelector('.box'); }
 function closeModal() { $('modal').classList.remove('on'); }

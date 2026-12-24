@@ -5,7 +5,8 @@ import { ensureFonts } from './fonts.js'; // Dec 24 2026: load the fonts the tex
 import { drawFrame } from './render.js';
 import { mixProject } from './audiomix.js';
 import { Mp4Writer } from './mp4.js';
-import { END_SECONDS, pickEnd, drawEnd } from './endcard.js';
+import { endPick, drawEnd } from './endcard.js';
+import { endLen as endingOf } from './ending.js';
 
 const logoW = new Image(); logoW.src = '/edit/img/rose-white.png';
 const logoB = new Image(); logoB.src = '/edit/img/rose-black.png';
@@ -52,8 +53,8 @@ export async function exportVideo(P, opts) {
   let short = opts.short || 1080;
   const total = totalDur(P);
   if (total <= 0) throw new Error('empty');
-  const endLen = opts.endBanner ? END_SECONDS : 0;
-  const pick = pickEnd();
+  const endLen = opts.endBanner ? endingOf(P) : 0;
+  const pick = endPick(P);
   await ensureFonts(P.texts); await document.fonts.ready;
 
   let W, H, vcfg = null;

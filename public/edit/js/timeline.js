@@ -1,9 +1,9 @@
 // MY ROSE BD Editing — the timeline: clips, overlays, texts and sounds; playhead stays in the middle.
 import { S, media, layout, clipDur, totalDur, select, snapshot, scheduleSave, emit } from './store.js';
 import * as player from './player.js';
-import { frameAt } from './strip.js';
+import { frameAt, clearWants } from './strip.js';
 import { kfMarks, kfShift } from './keyframes.js';
-import { endingBlock, endingWidth, bindEnding, edgeTick } from './ending.js';
+import { endingBlock, endingWidth, bindEnding, edgeTick, endLen } from './ending.js';
 
 let host, sc, inner, pps = 60, ignoreScroll = false, onAdd = null, onTrans = null, onSide = null;
 const ROW = 44, GAP = 6, TOP = 24;
@@ -13,21 +13,26 @@ export function initTimeline(el, opts) {
   host.innerHTML = '<div class="sc"><div class="in"></div></div><div class="ph"></div>';
   sc = host.querySelector('.sc'); inner = host.querySelector('.in');
   sc.addEventListener('scroll', () => {
+    paintStrips();
     if (ignoreScroll) { ignoreScroll = false; return; }
+    if (pinch) return;
     if (player.isPlaying()) player.pause();
-    player.seek(sc.scrollLeft / pps); edgeTick(sc.scrollLeft / pps);
+    player.scrub(sc.scrollLeft / pps); edgeTick(sc.scrollLeft / pps); // the picture follows the finger
   }, { passive: true });
   sc.addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); zoom(e.deltaY < 0 ? 1.2 : 1 / 1.2); } }, { passive: false });
   // two-finger pinch to zoom
   const pts = new Map(); let d0 = 0, p0 = pps;
-  sc.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') pts.set(e.pointerId, e); if (pts.size === 2) { const [a, b] = [...pts.values()]; d0 = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); p0 = pps; } });
+  // two fingers only zoom: the browser must not scroll sideways at the same time (it pulled the video left / right)
+  sc.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
+  sc.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') pts.set(e.pointerId, e); if (pts.size === 2) { const [a, b] = [...pts.values()]; d0 = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); p0 = pps; pinch = true; } });
   sc.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, e); if (pts.size === 2 && d0) { const [a, b] = [...pts.values()]; const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); setPps(p0 * d / d0); } });
-  const up = e => { pts.delete(e.pointerId); if (pts.size < 2) d0 = 0; };
+  const up = e => { pts.delete(e.pointerId); if (pts.size < 2) { d0 = 0; if (pinch) setTimeout(() => { pinch = false; syncScroll(); }, 60); } };
   sc.addEventListener('pointerup', up); sc.addEventListener('pointercancel', up);
   window.addEventListener('resize', () => renderTimeline());
 }
 export function zoom(f) { setPps(pps * f); }
-function setPps(v) { pps = Math.max(8, Math.min(400, v)); renderTimeline(); }
+let zoomRaf = 0, pinch = false;
+function setPps(v) { pps = Math.max(8, Math.min(400, v)); cancelAnimationFrame(zoomRaf); zoomRaf = requestAnimationFrame(() => renderTimeline()); }
 const pad = () => Math.round(host.clientWidth / 2);
 const fmt = s => { s = Math.max(0, s); const m = Math.floor(s / 60), x = Math.floor(s % 60); return String(m).padStart(2, '0') + ':' + String(x).padStart(2, '0'); };
 export { fmt };
@@ -45,12 +50,12 @@ function assignRows(items, start, dur) {
 export function renderTimeline() {
   if (!host || !S.P) return;
   const P = S.P, p = pad(), total = totalDur(P);
-  const width = p * 2 + Math.max(total, 1) * pps + 60;
+  const width = p * 2 + (Math.max(total, 1) + endLen(P)) * pps;
   let y = TOP; const html = [];
   // ruler
   let step = pps > 120 ? 1 : pps > 50 ? 2 : pps > 20 ? 5 : 10;
   html.push('<div class="ruler">');
-  for (let s = 0; s <= total + step; s += step) html.push(`<span style="left:${p + s * pps}px">${fmt(s)}</span><span style="left:${p + (s + step / 2) * pps}px">·</span>`);
+  for (let s = 0; s <= total + endLen(P); s += step) html.push(`<span style="left:${p + s * pps}px">${fmt(s)}</span><span style="left:${p + (s + step / 2) * pps}px">·</span>`);
   for (const b of P.beats || []) html.push(`<i style="left:${p + b * pps}px"></i>`);
   html.push('</div>');
   // main track
@@ -60,7 +65,7 @@ export function renderTimeline() {
     const m = media.get(l.clip.media) || {};
     const sel = S.sel && S.sel.id === l.clip.id ? ' sel' : '';
     const sp = l.clip.speed !== 1 ? ` · ${l.clip.speed}x` : '';
-    html.push(`<div class="blk v${sel}" data-kind="clip" data-id="${l.clip.id}" style="left:${p + l.start * pps}px;width:${Math.max(6, l.dur * pps)}px">${filmstrip(l.clip, m, l.dur)}<span class="lb">${fmt(l.dur)}${sp}${l.clip.reverse ? ' · ⟲' : ''}</span><div class="hl">‹</div><div class="hr">›</div></div>`);
+    html.push(`<div class="blk v${sel}" data-kind="clip" data-id="${l.clip.id}" style="left:${p + l.start * pps}px;width:${Math.max(6, l.dur * pps)}px">${filmstrip()}<span class="lb">${fmt(l.dur)}${sp}${l.clip.reverse ? ' · ⟲' : ''}</span><div class="hl">‹</div><div class="hr">›</div></div>`);
     if (i < L.length - 1) {
       const on = l.clip.trans && l.clip.trans.type !== 'none';
       html.push(`<div class="trn${on ? ' on' : ''}" data-trans="${l.clip.id}" style="left:${p + (l.end - (l.transOut || 0) / 2) * pps - 10}px">${on ? '⋈' : '+'}</div>`);
@@ -95,25 +100,39 @@ export function renderTimeline() {
   inner.style.height = Math.max(sc.clientHeight, y + 10) + 'px';
   inner.innerHTML = html.join('');
   bind(); bindEnding(inner); kfMarks(inner, pps, t => player.seek(t));
-  syncScroll();
+  syncScroll(); paintStrips(true);
 }
 // real pictures of the clip, side by side, matching the time under each one (like CapCut)
-function filmstrip(c, m, dur) {
-  const bw = Math.max(6, dur * pps), th = ROW - 2;
-  const tw = Math.max(16, Math.round(th * ((m.w || 9) / (m.h || 16))));
-  const n = Math.min(120, Math.ceil(bw / tw));
-  let h = '<div class="fs">';
-  for (let k = 0; k < n; k++) {
-    const lt = (k * tw + tw / 2) / pps;
-    const src = m.kind === 'image' ? m.thumb : frameAt(m, c.reverse ? c.out - lt * c.speed : c.in + lt * c.speed);
-    h += `<i style="width:${tw}px;background-image:url('${src || ''}')"></i>`;
-  }
-  return h + '</div>';
+// Only the part you can see (and a little beside it) is drawn, so a video of any length stays light.
+const filmstrip = () => '<div class="fs"></div>';
+let stripRaf = 0;
+export function paintStrips(force) {
+  cancelAnimationFrame(stripRaf);
+  stripRaf = requestAnimationFrame(() => {
+    if (!sc || !S.P) return;
+    const x0 = sc.scrollLeft - 160, x1 = sc.scrollLeft + sc.clientWidth + 160, th = ROW - 2;
+    if (force) clearWants();
+    inner.querySelectorAll('.blk.v').forEach(b => {
+      const c = S.P.clips.find(q => q.id === b.dataset.id), fs = b.firstElementChild; if (!c || !fs) return;
+      const m = media.get(c.media) || {}, left = b.offsetLeft, bw = b.offsetWidth;
+      const tw = Math.max(16, Math.round(th * ((m.w || 9) / (m.h || 16)))), n = Math.ceil(bw / tw);
+      const k0 = Math.max(0, Math.floor((x0 - left) / tw)), k1 = Math.min(n - 1, Math.floor((x1 - left) / tw));
+      if (k1 < k0) { if (fs._k) { fs.innerHTML = ''; fs._k = ''; } return; }
+      const key = (k0 >> 3) + '|' + (k1 >> 3) + '|' + tw; if (!force && fs._k === key) return; fs._k = key;
+      const a = Math.max(0, (k0 >> 3) << 3), z = Math.min(n - 1, ((k1 >> 3) << 3) + 7);
+      let h = '';
+      for (let k = a; k <= z; k++) {
+        const lt = (k * tw + tw / 2) / pps, src = m.kind === 'image' ? m.thumb : frameAt(m, c.reverse ? c.out - lt * c.speed : c.in + lt * c.speed);
+        h += `<i style="left:${k * tw}px;width:${tw}px;background-image:url('${src || ''}')"></i>`;
+      }
+      fs.innerHTML = h;
+    });
+  });
 }
 function escapeHtml(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
 export function syncScroll() {
-  if (!sc) return;
+  if (!sc || player.isScrubbing()) return;
   const want = Math.round(S.t * pps);
   if (Math.abs(sc.scrollLeft - want) >= 1) { ignoreScroll = true; sc.scrollLeft = want; }
 }

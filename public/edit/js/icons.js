@@ -68,4 +68,4 @@ export const TOOL_ICONS = {
   tfont: I('<path d="M6 20V4h11M6 12h8"/>'),
   alleffects: null, allfilters: null, alladjust: null,
 };
-TOOL_ICONS.alleffects = TOOL_ICONS.effects; TOOL_ICONS.allfilters = TOOL_ICONS.filters; TOOL_ICONS.alladjust = TOOL_ICONS.adjust;
+TOOL_ICONS.endingoff = TOOL_ICONS.delete; TOOL_ICONS.alleffects = TOOL_ICONS.effects; TOOL_ICONS.allfilters = TOOL_ICONS.filters; TOOL_ICONS.alladjust = TOOL_ICONS.adjust;

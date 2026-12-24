@@ -3,8 +3,12 @@ import { kfTick } from './keyframes.js';
 import { needsVision, processItem, visEl } from './vision.js';
 import { S, media, layout, clipDur, totalDur, canvasSize, emit } from './store.js';
 import { drawFrame } from './render.js';
+import { endLen, fullDur } from './ending.js';
+import { endPick, drawEnd } from './endcard.js';
+import { holdStrips, stripFocus, loadedFrame } from './strip.js';
 
 export const logo = new Image(); logo.src = '/edit/img/rose-white.png';
+const logoB = new Image(); logoB.src = '/edit/img/rose-black.png';
 
 const els = new Map();   // item id -> media element used by the preview
 let canvas, ctx, raf = 0, playing = false, t0 = 0, now0 = 0, lastDraw = 0;
@@ -34,7 +38,7 @@ function elFor(it) {
     e = document.createElement(m.kind === 'audio' ? 'audio' : 'video');
     e.preload = 'auto'; e.playsInline = true; e.setAttribute('playsinline', ''); e.crossOrigin = 'anonymous';
     e.src = m.url; e._src = m.url;
-    e.addEventListener('seeked', () => { if (!playing) draw(); });
+    e.addEventListener('seeked', () => { e._shown = e.currentTime; if (playing) return; if (scrubbing) sync(S.t, false); draw(); });
     e.addEventListener('loadeddata', () => { if (!playing) draw(); });
     els.set(it.id, e);
   }
@@ -66,10 +70,16 @@ function volAt(x, lt) {
 function sync(t, hard) {
   for (const x of items()) {
     const m = media.get(x.it.media); if (!m || m.kind === 'image') continue;
+    // only the clips near the playhead keep a video open: many open videos made the phone hang (Dec 24 2026)
+    const lt = t - x.start, active = lt >= 0 && lt < x.dur, far = lt < 0 ? -lt : active ? 0 : lt - x.dur;
+    if (far > (scrubbing ? 0.4 : 3)) { if (far > 8 && els.has(x.it.id)) forget(x.it.id); continue; }
     const e = elFor(x.it); if (!e) continue;
-    const lt = t - x.start;
-    const active = lt >= 0 && lt < x.dur;
-    if (!active) { if (!e.paused) e.pause(); continue; }
+    if (!active) {
+      if (!e.paused) e.pause();
+      // the next clip waits on its first picture, so the cut is smooth
+      if (lt < 0 && !scrubbing && !e.seeking && Math.abs(e.currentTime - srcTime(x.it, 0)) > 0.05) { try { e.currentTime = srcTime(x.it, 0); } catch (z) {} }
+      continue;
+    }
     const want = srcTime(x.it, lt);
     e.volume = x.silent ? 0 : volAt(x, lt); e.muted = e.volume <= 0.001;
     if (playing && !x.it.reverse) {
@@ -79,7 +89,9 @@ function sync(t, hard) {
       if (e.paused) { const pr = e.play(); if (pr && pr.catch) pr.catch(() => {}); }
     } else {
       if (!e.paused) e.pause();
-      if (Math.abs(e.currentTime - want) > (playing ? 0.06 : 0.01)) { try { e.currentTime = want; } catch (z) {} }
+      // while the finger moves: one jump at a time, always to the newest place
+      if (scrubbing && e.seeking) continue;
+      if (Math.abs(e.currentTime - want) > (playing ? 0.06 : scrubbing ? 0.03 : 0.01)) { try { e.currentTime = want; } catch (z) {} }
     }
   }
 }
@@ -88,7 +100,9 @@ export function draw() {
   if (!ctx || !S.P) return;
   kfTick(playing); // keyframes: a change made now is kept at this moment
   for (const k in boxes) delete boxes[k];
-  drawFrame(ctx, S.P, S.t, canvas.width, canvas.height, it => { const e = elFor(it); if (!needsVision(it)) return e; kickVision(it, e); return visEl(it, e); }, { boxes, logo });
+  const total = totalDur(S.P), el = endLen(S.P);
+  if (el && S.t >= total) { drawEnd(ctx, canvas.width, canvas.height, Math.min(1, (S.t - total) / el), endPick(S.P), logoB, logo); boxes._k = canvas.width / (parseFloat(canvas.style.width) || canvas.width); return; }
+  drawFrame(ctx, S.P, S.t, canvas.width, canvas.height, it => { const e = scrubEl(it, elFor(it)); if (!needsVision(it)) return e; kickVision(it, e); return visEl(it, e); }, { boxes, logo });
   // remember canvas pixels -> css pixels factor for dragging
   boxes._k = canvas.width / (parseFloat(canvas.style.width) || canvas.width);
 }
@@ -104,7 +118,7 @@ function kickVision(it, e) {
 }
 function loop(ts) {
   if (!playing) return;
-  const end = totalDur(S.P);
+  const end = fullDur(S.P); holdStrips(600);
   S.t = t0 + (performance.now() - now0) / 1000;
   if (S.t >= end) { S.t = end; pause(); emit('time'); return; }
   sync(S.t, false);
@@ -113,19 +127,39 @@ function loop(ts) {
 }
 export function play() {
   if (!S.P || playing) return;
-  const end = totalDur(S.P); if (end <= 0) return;
+  const end = fullDur(S.P); if (end <= 0) return; endScrub();
   if (S.t >= end - 0.05) S.t = 0;
   playing = true; t0 = S.t; now0 = performance.now();
   sync(S.t, true); raf = requestAnimationFrame(loop); emit('play');
 }
 export function pause() {
+  endScrub();
   playing = false; cancelAnimationFrame(raf);
   for (const e of els.values()) if (!e.paused) e.pause();
   sync(S.t, true); draw(); emit('play');
 }
 export function toggle() { playing ? pause() : play(); }
+// ---------- the finger on the timeline (Dec 24 2026, owner: the picture must move with the finger) ----------
+let scrubbing = false, scrubRaf = 0, scrubEnd = 0;
+export const isScrubbing = () => scrubbing;
+function endScrub() { clearTimeout(scrubEnd); cancelAnimationFrame(scrubRaf); scrubRaf = 0; scrubbing = false; }
+export function scrub(t) {
+  S.t = Math.max(0, Math.min(fullDur(S.P), t)); scrubbing = true; holdStrips(400); stripFocusAt(S.t);
+  if (!scrubRaf) scrubRaf = requestAnimationFrame(() => { scrubRaf = 0; if (!scrubbing) return; sync(S.t, false); draw(); emit('time'); });
+  clearTimeout(scrubEnd); scrubEnd = setTimeout(() => { endScrub(); sync(S.t, true); draw(); emit('time'); }, 160);
+}
+// a fast drag: until the phone has opened the exact picture, the nearest timeline picture of that second is shown
+function scrubEl(it, e) {
+  if (!scrubbing || !e || !e.duration || it.type === 'image' || needsVision(it)) return e;
+  const s = startsAt(it), lt = S.t - s; if (lt < 0) return e;
+  const want = srcTime(it, lt); if (Math.abs(e.currentTime - want) < 0.7 && !(e.seeking && Math.abs((e._shown ?? want) - want) > 0.7) && e.readyState >= 2) return e;
+  return loadedFrame(media.get(it.media), want) || e;
+}
+function startsAt(it) { const l = layout(S.P).find(q => q.clip.id === it.id); return l ? l.start : it.start || 0; }
+function stripFocusAt(t) { const l = layout(S.P).find(q => t >= q.start && t < q.end); if (l) stripFocus(srcTime(l.clip, t - l.start)); }
+
 export function seek(t) {
-  const end = totalDur(S.P);
+  endScrub(); const end = fullDur(S.P);
   S.t = Math.max(0, Math.min(end, t));
   if (playing) { t0 = S.t; now0 = performance.now(); sync(S.t, true); }
   else { sync(S.t, true); draw(); }

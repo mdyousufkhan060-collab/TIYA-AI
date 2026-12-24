@@ -209,6 +209,7 @@ export function toolsFor(sel) {
 export async function runTool(id, state) {
   if (state === 'next') return toast(NEXT_MSG);
   if (state === 'soon') return toast(SOON_MSG);
+  if (id !== 'endingoff' && S.t > totalDur(S.P)) player.seek(Math.max(0, totalDur(S.P) - 0.05)); // nothing is added after the ending
   const it = selected(), P = S.P;
   const A = ACTIONS[id];
   if (A) return A(it, P);
