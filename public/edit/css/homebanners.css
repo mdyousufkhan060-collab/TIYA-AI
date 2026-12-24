@@ -1,0 +1,8 @@
+/* the Editor's big home banners (js/homebanners.js). Phone: a square picture fills the top, its last quarter goes under the two buttons. */
+#home .banner .sl.hb{display:block!important;padding:0!important;background:#111;overflow:hidden}
+#home .banner .sl.hb img{position:absolute;inset:0;right:0;bottom:0;width:100%;height:100%;opacity:1;object-fit:cover;object-position:top}
+.has-hb #home .banner{height:min(100vw,520px)}
+.has-hb #home .banner .dots{right:16px;bottom:92px}
+.has-hb #home .banner::after{height:90px}
+#home .banner .sl.hb .hb-b,#home .banner .sl.hb .hb-w{display:none}
+@media(min-width:700px){#home .banner .sl.hb .hb-p{display:none}#home .banner .sl.hb .hb-b,#home .banner .sl.hb .hb-w{display:block}#home .banner .sl.hb .hb-b{filter:blur(22px) brightness(.72) saturate(1.2);transform:scale(1.25)}#home .banner .sl.hb .hb-w{top:20px;bottom:110px;height:calc(100% - 130px);object-fit:contain;object-position:center}.has-hb #home .banner{height:min(520px,calc(33.4vw + 130px))}.has-hb #home .banner .dots{left:0;right:0;justify-content:center}}

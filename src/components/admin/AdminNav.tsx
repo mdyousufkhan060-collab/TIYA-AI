@@ -38,6 +38,7 @@ export function adminGroups(b: { pay: number; yearly: number; reports: number; h
     ] },
     { k: 'site', t: 'myrosebd.com site', ic: '🎨', c: '#c07ad6', items: [
       { v: 'site_studio', ic: '🖌️', t: 'Site studio', s: 'ROSE · big changes' },
+      { v: 'editor_banners', ic: '🖌️', t: 'Editor banners', s: 'video editor · sizes · upload' }, // 🔒 Dec 24 2026 (owner)
       { v: 'g_site', ic: '🎚️', t: 'Site settings', s: 'switches · info · banner · reviews · developers · other sites' },
     ] },
     { k: 'team', t: 'Team & app', ic: '🛠', c: '#9b86e8', items: [

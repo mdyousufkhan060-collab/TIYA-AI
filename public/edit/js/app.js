@@ -1,5 +1,5 @@
 // MY ROSE BD Editing — start: home page (banner, tools, projects), tabs, menu, light/dark, install, back button.
-import { shopBanners } from './shopbanners.js';
+import { homeBanners } from './homebanners.js';
 import { S, newProject, setProject, listProjects, openProject, deleteProject, saveNow, uid, change, select, probeMedia, emit } from './store.js';
 import { initEditor, showProject } from './editor.js';
 import { runTool, addMediaFiles, pickFiles, toast } from './tools.js';
@@ -65,7 +65,7 @@ function drawBanner() {
   $('dots').innerHTML = SLIDES.map((s, i) => `<i class="${i === slide ? 'a' : ''}"></i>`).join('');
 }
 drawBanner();
-shopBanners(l => { SLIDES.splice(0, SLIDES.length, ...l); slide = 0; drawBanner(); }); // the shop admin's banners (shopbanners.js)
+homeBanners(l => { SLIDES.splice(0, SLIDES.length, ...l); slide = 0; drawBanner(); }); // homebanners.js
 setInterval(() => { slide = (slide + 1) % SLIDES.length; document.querySelectorAll('#banner .sl').forEach((e, i) => e.classList.toggle('on', i === slide)); document.querySelectorAll('#dots i').forEach((e, i) => e.className = i === slide ? 'a' : ''); }, 4000);
 
 // ---------- home tools ----------

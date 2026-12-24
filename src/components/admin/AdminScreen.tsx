@@ -70,6 +70,7 @@ import { AdminSupportOpen, StorePanel } from '../workspace/StorePanel';
 import { StopAllSwitch } from './StopAllSwitch';
 import { AdminHome } from './AdminHome';
 import { AdminDashboard } from './AdminDashboard';
+import { AdminEditorBanners } from './AdminEditorBanners';
 import { AdminMerged, AdminNav, adminGroups } from './AdminNav';
 import { AdminTeamPage } from './AdminTeamPage';
 import { AdminStacked } from './AdminStacked';
@@ -91,6 +92,7 @@ type AdminView =
   | 'team_ideas'
   | 'ai_health'
   | 'shop_banners'
+  | 'editor_banners'
   | 'dev_profile'
   | 'businesses'
   | 'team_activity'
@@ -790,6 +792,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
               wb_live: '7.1 Live Now', wb_stores: '6.1 All Stores', wb_orders: '6.2 All Orders', wb_signups: '6.3 Sign-ups & Plans',
               wb_payments: '3.4 Website Payments', wb_chats: '8.2 Live Chats', wb_alerts: '8.3 Store Alerts', wb_demos: '6.4 Demo Stores',
               shop_banners: '9.4 All Shops Banner',
+              editor_banners: 'Editor Banners',
               website_access: '4.2 Website Plans & Access',
               brand: 'myrosebd.com',
               site_switches: '9.1 Site Switches',
@@ -1022,6 +1025,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         {view === 'team_ideas' && <AdminTeamIdeas />}
         {view === 'ai_health' && <AdminAiHealth />}
         {view === 'shop_banners' && <AdminShopBanners />}
+        {view === 'editor_banners' && <AdminEditorBanners />}
         {view === 'website_access' && <AdminWebsiteAccessPage />}
         {view === 'admin_sms' && <AdminSmsPage />}
         {view === 'brand' && <AdminBrandPage />}

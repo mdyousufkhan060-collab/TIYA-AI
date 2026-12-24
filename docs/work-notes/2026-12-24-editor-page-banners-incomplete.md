@@ -5,3 +5,8 @@
 - `IncompleteWide.tsx`: computer look of 3.2; phone look unchanged. Phone / browser back from the details now returns to the list (prio 11 / 12).
 - Waiting for the owner's OK: Gmail login in the Editor (10 projects with login, 1 without; the old one is hidden, not deleted).
 Undo: revert this commit.
+
+## Update 23:25: big Editor banners with their own admin bar (owner 23:05), Gmail login in the Editor cancelled by the owner
+- Main admin › myrosebd.com site › Editor banners = `AdminEditorBanners.tsx`; saved in site_settings `editor_banners` (list of {id,on,phone,pc,link,title}); pictures in store-media/shop-banners/editor-*. Only admins write (existing RLS), links must be https.
+- Editor: `homebanners.js` + `homebanners.css` (replaced shopbanners.*). Phone 1080×1080 fills the top, computer 1600×533. Nothing saved → `public/edit/data/home-banners.json` with `public/edit/img/home/1-5.jpg`.
+- The Editor no longer uses table shop_banners.
