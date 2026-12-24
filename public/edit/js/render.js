@@ -432,19 +432,6 @@ export function drawText(ctx, it, W, H, lt, boxes) {
   if (boxes) boxes[it.id] = { cx, cy, w: bw + pad * 2, h: bh + pad * 1.2 };
 }
 
-export function drawMark(ctx, W, H, logo) {
-  const px = Math.max(10, H * 0.016);
-  ctx.save();
-  ctx.font = `600 ${px}px "Poppins","Hind Siliguri",sans-serif`;
-  ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
-  ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = px * 0.4;
-  ctx.globalAlpha = 0.8; ctx.fillStyle = '#fff';
-  const x = W - px * 1.2, y = H - px * 1.2;
-  ctx.fillText('Made with MY ROSE BD Editing', x, y);
-  if (logo && logo.complete) { const w = ctx.measureText('Made with MY ROSE BD Editing').width; ctx.drawImage(logo, x - w - px * 1.6, y - px * 1.25, px * 1.3, px * 1.3); }
-  ctx.restore();
-}
-
 function coverDraw(ctx, el, W, H, filter) {
   const [sw, sh] = srcSize(el); if (sw < 2) return;
   const k = Math.max(W / sw, H / sh) * 1.1;
@@ -503,6 +490,5 @@ export function drawFrame(ctx, P, t, W, H, getEl, opts = {}) {
     if (t >= o.start && t < o.start + d) drawMedia(ctx, o, getEl(o), W, H, t - o.start, d, true, {}, boxes);
   }
   for (const x of P.texts) if (t >= x.start && t < x.start + x.dur) drawText(ctx, x, W, H, t - x.start, boxes);
-  if (P.mark && !opts.noMark) drawMark(ctx, W, H, opts.logo);
   ctx.restore();
 }

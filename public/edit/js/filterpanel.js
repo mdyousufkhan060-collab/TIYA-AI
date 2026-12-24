@@ -150,10 +150,10 @@ function filtersTab(it, b) {
   };
   const drawStrength = () => {
     strength.innerHTML = '';
-    if (it.filter && it.filter !== 'none') slider(strength, 'Strength', () => it.filterAmt ?? 1, v => { it.filterAmt = v; if (applyAll) S.P.clips.forEach(c => { if (c.filter === it.filter) c.filterAmt = v; }); }, { min: 0, max: 1, step: 0.01 });
+    if (it.filter && it.filter !== 'none') slider(strength, 'Strength', () => it.filterAmt ?? 1, v => { it.filterAmt = v; if (applyAll && it.id !== 'cover') S.P.clips.forEach(c => { if (c.filter === it.filter) c.filterAmt = v; }); }, { min: 0, max: 1, step: 0.01 });
   };
   const pick = k => {
-    change(() => { it.filter = k; if (k !== 'none' && it.filterAmt == null) it.filterAmt = 1; if (applyAll) S.P.clips.forEach(c => { c.filter = k; c.filterAmt = it.filterAmt ?? 1; }); });
+    change(() => { it.filter = k; if (k !== 'none' && it.filterAmt == null) it.filterAmt = 1; if (applyAll && it.id !== 'cover') S.P.clips.forEach(c => { c.filter = k; c.filterAmt = it.filterAmt ?? 1; }); });
     player.refresh(); grid.querySelectorAll('.fp-t').forEach(b => b.classList.remove('a')); const btn = [...grid.querySelectorAll('.fp-t')].find(b => b._k === k); if (btn) btn.classList.add('a'); else if (k === 'none') grid.querySelector('.fp-t.none').classList.add('a'); drawStrength();
   };
   let more = null;
@@ -225,7 +225,7 @@ function adjustTab(it, b) {
   } else {
     iconRow(b, ADJ.map(([k, n]) => [k, n, 'ok', !!a[k]]), lastAdj, k => { lastAdj = k; b.innerHTML = ''; adjustTab(it, b); });
     const d = ADJ.find(x => x[0] === lastAdj) || ADJ[0];
-    slider(b, d[1], () => a[d[0]] || 0, v => { a[d[0]] = v; if (applyAll) S.P.clips.forEach(c => { c.adj = c.adj || {}; c.adj[d[0]] = v; }); }, { min: d[2], max: d[3], after: () => { b.innerHTML = ''; adjustTab(it, b); } });
+    slider(b, d[1], () => a[d[0]] || 0, v => { a[d[0]] = v; if (applyAll && it.id !== 'cover') S.P.clips.forEach(c => { c.adj = c.adj || {}; c.adj[d[0]] = v; }); }, { min: d[2], max: d[3], after: () => { b.innerHTML = ''; adjustTab(it, b); } });
   }
   bottomBar(b, reset, all);
 }

@@ -1,0 +1,11 @@
+# Editor: Cover page, export page, corner buttons, Ratio, roomy timeline, no watermark (Dec 25 2026, owner's 7 pictures 00:13)
+- Cover: js/coverpage.js (page), js/cover.js (drawing, also used by the export). Saved in P.coverCfg {src,t,item,texts} + P.cover (small jpeg, timeline button and My projects). usedMedia keeps the album photo. Export: the cover is the first 2 pictures of the mp4.
+- Text on the cover = the normal textEditor on an item outside P.texts; tools for such items: runOn(id, it) in tools.js. #panel is moved into #covpage while it is open and put back on close. Undo steps made there are dropped.
+- Watermark gone: drawMark, markad.js, "Small mark" switch, admin tab "Editor ad" removed (AdminEditorAd.tsx stays, unused; site_settings editor_ad untouched). Old projects with mark:true also export clean. The 3 s Ending stays with its own switch.
+- Export: js/exportscreen.js (line around the frame, SVG path pathLength 100), js/sharepage.js (saves by itself; TikTok, Create template, social logos, Quick actions, our banner). A website cannot hand a file to one named app: phone = system share list with the file, computer = the app's upload page.
+- Corner buttons: js/handles.js (shared), js/stagehandles.js (main preview; player.drawn is called after every picture).
+- Ratio: js/ratiopanel.js, 12 choices; store.js RATIOS + P.ratioWH for Custom.
+- Phone layout: css/studio.css (timeline 35dvh, tools 78 px), timeline.js ROW/SUB/TOP per screen, fixed + and track signs (.tl-fix).
+- Security: CSP has no 'unsafe-inline' scripts any more (js/theme0.js), no outside media, no YouTube frame. Buttons in modal(): data-mx, never onclick="". npm audit 0.
+- Tested: headless phone light/dark + PC: cover from video and album, sticker, filter, reload, back, ratio, handles, export, template. Not tested: a real phone's share list.
+- Undo: revert the commit.

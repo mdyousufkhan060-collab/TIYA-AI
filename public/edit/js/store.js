@@ -3,14 +3,14 @@
 
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 
-export const RATIOS = { '9:16': [9, 16], '16:9': [16, 9], '1:1': [1, 1], '4:5': [4, 5], '3:4': [3, 4], 'original': null };
+export const RATIOS = { '9:16': [9, 16], '16:9': [16, 9], '1:1': [1, 1], '4:5': [4, 5], '3:4': [3, 4], '4:3': [4, 3], '2:1': [2, 1], '2.35:1': [2.35, 1], '1.85:1': [1.85, 1], '5.8': [9, 19.5], 'original': null };
 
 export function newProject(opts = {}) {
   return {
     id: uid(), name: opts.name || 'Project ' + new Date().toLocaleDateString('en-GB'),
     ratio: opts.ratio || '9:16', bg: opts.bg || '#000000', bgMode: 'color', // color | blur
     clips: [], overlays: [], texts: [], audios: [],
-    endBanner: true, mark: true, photo: !!opts.photo, beats: [],
+    endBanner: true, photo: !!opts.photo, beats: [],
     created: Date.now(), updated: Date.now(),
   };
 }
@@ -144,7 +144,7 @@ export function totalDur(P) {
   return end;
 }
 export function canvasSize(P, shortSide = 1080) {
-  let r = RATIOS[P.ratio];
+  let r = P.ratio === 'custom' && P.ratioWH ? P.ratioWH : RATIOS[P.ratio];
   if (!r) {
     const c = P.clips[0]; const m = c && media.get(c.media);
     r = m && m.w ? [m.w, m.h] : [9, 16];
@@ -190,6 +190,7 @@ export async function saveNow() {
 export function usedMedia(P) {
   const ids = new Set();
   for (const k of ['clips', 'overlays', 'audios']) for (const it of P[k]) { if (it.media) ids.add(it.media); if (it.cleanMedia) ids.add(it.cleanMedia); }
+  if (P.coverCfg && P.coverCfg.item && P.coverCfg.item.media) ids.add(P.coverCfg.item.media); // the cover's photo
   return ids;
 }
 export function listProjects() {

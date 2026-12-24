@@ -1,6 +1,7 @@
 // MY ROSE BD Editing — makes the final MP4 on the user's own device (WebCodecs), with the MY ROSE BD ending banner.
 import { needsVision, processItem, visEl } from './vision.js';
 import { media, layout, clipDur, totalDur, canvasSize } from './store.js';
+import { renderCover } from './cover.js'; // Dec 25 2026: the project's cover = the first picture of the file
 import { ensureFonts } from './fonts.js'; // Dec 24 2026: load the fonts the texts use before the first frame
 import { drawFrame } from './render.js';
 import { mixProject } from './audiomix.js';
@@ -47,7 +48,7 @@ async function seekTo(v, t, tol) {
   await p;
 }
 
-// opts: {short:1080, fps:30, endBanner:true, mark:true, onProgress(p,text), isCancelled()}
+// opts: {short:1080, fps:30, endBanner:true, onProgress(p,text), isCancelled()}
 export async function exportVideo(P, opts) {
   const fps = opts.fps || 30;
   let short = opts.short || 1080;
@@ -92,20 +93,26 @@ export async function exportVideo(P, opts) {
   const tol = 0.5 / fps;
   const srcTime = (it, lt) => it.reverse ? Math.max(it.in, it.out - lt * it.speed) : Math.min(it.out - 0.001, it.in + lt * it.speed);
 
+  const paintAt = async (c, t, tag) => {
+    const seeks = [];
+    for (const l of L) if (t >= l.start && t < l.end) { const v = els.get(l.clip.id); if (v) seeks.push(seekTo(v, srcTime(l.clip, t - l.start), tol)); }
+    for (const o of P.overlays) { const d = clipDur(o); if (t >= o.start && t < o.start + d) { const v = els.get(o.id); if (v) seeks.push(seekTo(v, srcTime(o, t - o.start), tol)); } }
+    await Promise.all(seeks);
+    const vis = [];
+    for (const l of L) if (t >= l.start && t < l.end && needsVision(l.clip)) vis.push(processItem(l.clip, getEl(l.clip), tag));
+    for (const o of P.overlays) { const d = clipDur(o); if (t >= o.start && t < o.start + d && needsVision(o)) vis.push(processItem(o, getEl(o), tag)); }
+    await Promise.all(vis);
+    drawFrame(c, P, t, W, H, it => { const e = getEl(it); return needsVision(it) ? visEl(it, e) : e; }, { logo: logoW });
+  };
+  let cover = null; try { cover = await renderCover(P, W, H, (c, t) => paintAt(c, Math.min(t, Math.max(0, (L.length ? L[L.length - 1].end : total) - 0.04)), 'cov')); } catch (e) { console.warn('cover', e); }
+
   for (let i = 0; i < frames + endFrames; i++) {
     if (opts.isCancelled && opts.isCancelled()) { try { venc.close(); } catch (e) {} throw new Error('cancel'); }
     if (encErr) throw encErr;
     const t = i / fps;
     if (i < frames) {
-      const seeks = [];
-      for (const l of L) if (t >= l.start && t < l.end) { const v = els.get(l.clip.id); if (v) seeks.push(seekTo(v, srcTime(l.clip, t - l.start), tol)); }
-      for (const o of P.overlays) { const d = clipDur(o); if (t >= o.start && t < o.start + d) { const v = els.get(o.id); if (v) seeks.push(seekTo(v, srcTime(o, t - o.start), tol)); } }
-      await Promise.all(seeks);
-      const vis = [];
-      for (const l of L) if (t >= l.start && t < l.end && needsVision(l.clip)) vis.push(processItem(l.clip, getEl(l.clip), 'x' + i));
-      for (const o of P.overlays) { const d = clipDur(o); if (t >= o.start && t < o.start + d && needsVision(o)) vis.push(processItem(o, getEl(o), 'x' + i)); }
-      await Promise.all(vis);
-      drawFrame(ctx, P, t, W, H, it => { const e = getEl(it); return needsVision(it) ? visEl(it, e) : e; }, { logo: logoW, noMark: !opts.mark });
+      await paintAt(ctx, t, 'x' + i);
+      if (cover && i < 2) ctx.drawImage(cover, 0, 0); // too short to notice, but galleries take it as the picture of the file
     } else {
       drawEnd(ctx, W, H, (i - frames) / Math.max(1, endFrames - 1), pick, logoB, logoW);
     }
@@ -136,7 +143,7 @@ export async function exportVideo(P, opts) {
   }
   for (const v of els.values()) { v.removeAttribute('src'); v.load(); }
   opts.onProgress && opts.onProgress(1, 'done');
-  return { blob: writer.finish(), W, H };
+  return { blob: writer.finish(), W, H, cover };
 }
 
 // photo projects: one picture at full quality
@@ -147,6 +154,6 @@ export async function exportPhoto(P, type = 'image/jpeg') {
   const [W, H] = canvasSize(P, Math.max(480, short));
   const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
-  drawFrame(ctx, P, 0, W, H, it => { const mm = media.get(it.media); return mm ? mm.img : null; }, { logo: logoW, noMark: !P.mark });
+  drawFrame(ctx, P, 0, W, H, it => { const mm = media.get(it.media); return mm ? mm.img : null; }, { logo: logoW });
   return await new Promise(res => canvas.toBlob(b => res({ blob: b, W, H }), type, 0.95));
 }

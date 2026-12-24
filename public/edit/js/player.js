@@ -96,7 +96,11 @@ function sync(t, hard) {
   }
 }
 
-export function draw() {
+export const drawn = new Set(); // called after every picture (corner buttons, cover page)
+export function draw() { drawNow(); for (const f of drawn) f(); }
+/** the picture at the playhead on another canvas (cover page) */
+export function paint(c, W, H) { if (S.P) drawFrame(c, S.P, S.t, W, H, it => { const e = scrubEl(it, elFor(it)); return needsVision(it) ? visEl(it, e) : e; }, { logo }); }
+function drawNow() {
   if (!ctx || !S.P) return;
   kfTick(playing); // keyframes: a change made now is kept at this moment
   for (const k in boxes) delete boxes[k];

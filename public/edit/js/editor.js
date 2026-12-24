@@ -10,15 +10,16 @@ import { makeAllStrips } from './strip.js';
 import { TOOL_ICONS } from './icons.js';
 import { fullDur } from './ending.js';
 import { bindStage } from './stagedrag.js'; // Dec 24 2026: move + resize on the preview, centre lines, text frame
-import { initMarkAd } from './markad.js'; // ✕ on the small mark + the ad set in the main admin
+import { initStageHandles } from './stagehandles.js'; // Dec 25 2026: ✕ ✎ ⧉ ⤡ on the chosen item
+import { showSharePage } from './sharepage.js'; // Dec 25 2026: saves by itself, then CapCut-style share page
 import { initPlaybar } from './playbar.js'; // Dec 24 2026: CapCut-style play bar, keyframes, linkage
 
 const $ = id => document.getElementById(id);
 const isPC = () => window.matchMedia('(min-width:900px)').matches;
-let inited = false;
+let inited = false, goHome = () => {};
 
 export function initEditor(onBack) {
-  if (inited) return; inited = true;
+  if (inited) return; inited = true; goHome = onBack;
   player.attach($('cv'));
   initTimeline($('timeline'), { onAdd: () => runTool('media'), onTrans: id => transitionPanel(id), onSide: k => { select(null); runTool(k, 'ok'); } });
   $('fsBtn').onclick = () => { const st = $('stage'); if (document.fullscreenElement) document.exitFullscreen(); else if (st.requestFullscreen) st.requestFullscreen().catch(() => {}); };
@@ -32,13 +33,13 @@ export function initEditor(onBack) {
   $('pjName').onclick = () => { const n = prompt('Project name', S.P.name); if (n && n.trim()) { snapshot(); S.P.name = n.trim().slice(0, 60); scheduleSave(); emit('edit'); } };
   window.addEventListener('resize', () => { player.fit(); drawTools(); });
   document.addEventListener('keydown', e => {
-    if ($('editor').classList.contains('hide') || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if ($('editor').classList.contains('hide') || /INPUT|TEXTAREA/.test(document.activeElement.tagName) || document.querySelector('#covpage,#xscreen.on')) return;
     if (e.code === 'Space') { e.preventDefault(); player.toggle(); }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
     if (e.key === 'Delete' && S.sel) runTool('delete', 'ok');
     if (e.key.toLowerCase() === 's' && !e.ctrlKey && S.sel) runTool('split', 'ok');
   });
-  bindStage($('cv')); initMarkAd();
+  bindStage($('cv')); initStageHandles($('cv'));
   on(what => {
     if (!S.P) return;
     if (what === 'time') { $('tcur').textContent = fmt(S.t); syncScroll(); return; }
@@ -97,7 +98,7 @@ function drawTools() {
 
 // ---------- drag texts / overlays on the preview ----------
 // ---------- export window ----------
-function modal(html) { const m = $('modal'); m.querySelector('.box').innerHTML = html; m.classList.add('on'); return m.querySelector('.box'); }
+function modal(html) { const m = $('modal'); m.querySelector('.box').innerHTML = html; m.classList.add('on'); m.querySelectorAll('[data-mx]').forEach(b => { b.onclick = closeModal; }); return m.querySelector('.box'); }
 function closeModal() { $('modal').classList.remove('on'); }
 const RES = { 480: '480p', 720: '720p', 1080: '1080p', 1440: '2K', 2160: '4K' };
 let exp = { short: 1080, fps: 30 };
@@ -129,43 +130,30 @@ async function doPhoto(type) {
 
 async function doExport() {
   if (!canExport()) {
-    modal(`<div class="mh">Export<div class="sp"></div><button class="ib" onclick="document.getElementById('modal').classList.remove('on')">✕</button></div><div class="mb"><p class="note">এই ব্রাউজারে ভিডিও বানানো যাচ্ছে না। Google Chrome বা Microsoft Edge-এর নতুন ভার্সনে myrosebd.com/edit খুলুন।</p></div>`);
+    modal(`<div class="mh">Export<div class="sp"></div><button class="ib" data-mx="1">✕</button></div><div class="mb"><p class="note">এই ব্রাউজারে ভিডিও বানানো যাচ্ছে না। Google Chrome বা Microsoft Edge-এর নতুন ভার্সনে myrosebd.com/edit খুলুন।</p></div>`);
     return;
   }
   let cancel = false;
   player.pause();
   let thumb = ''; try { const cv = $('cv'); const c = document.createElement('canvas'); const k = 360 / Math.max(cv.width, cv.height); c.width = cv.width * k; c.height = cv.height * k; c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height); thumb = c.toDataURL('image/jpeg', 0.8); } catch (e) {}
-  const scr = showExportScreen(RES[exp.short], thumb, () => { cancel = true; });
+  const scr = showExportScreen(RES[exp.short], S.P.coverCfg && S.P.cover || thumb, $('cv').width / $('cv').height || 0.5625, () => { cancel = true; });
   let wake = null; try { wake = await navigator.wakeLock.request('screen'); } catch (e) {}
   try {
     await saveNow();
     const res = await exportVideo(S.P, {
-      short: exp.short, fps: exp.fps, bitrate: exp.bitrate, endBanner: S.P.endBanner, mark: S.P.mark, isCancelled: () => cancel,
+      short: exp.short, fps: exp.fps, bitrate: exp.bitrate, endBanner: S.P.endBanner, isCancelled: () => cancel,
       onProgress: (p, step) => scr.set(p, step),
     });
     scr.close();
-    showResult(res.blob, 'mp4', false, res);
+    showResult(res.blob, 'mp4', false, thumb, res.cover);
   } catch (e) {
     scr.close();
     if (String(e && e.message) === 'cancel') { closeModal(); toast('বন্ধ করা হয়েছে'); }
-    else { console.error(e); modal(`<div class="mh">Export<div class="sp"></div><button class="ib" onclick="document.getElementById('modal').classList.remove('on')">✕</button></div><div class="mb"><p class="note">ভিডিও বানানো গেল না। রেজুলেশন 720p করে আবার চেষ্টা করুন।</p><p class="note" style="font-size:11px">${String(e && e.message || e).slice(0, 160)}</p></div>`); }
+    else { console.error(e); modal(`<div class="mh">Export<div class="sp"></div><button class="ib" data-mx="1">✕</button></div><div class="mb"><p class="note">ভিডিও বানানো গেল না। রেজুলেশন 720p করে আবার চেষ্টা করুন।</p><p class="note" style="font-size:11px">${String(e && e.message || e).slice(0, 160)}</p></div>`); }
   } finally { try { wake && wake.release(); } catch (e) {} }
 }
 
-function showResult(blob, ext, isPhoto, res) {
-  const url = URL.createObjectURL(blob);
+function showResult(blob, ext, isPhoto, thumb, cover) {
   const name = (S.P.name || 'video').replace(/[^\w\u0980-\u09FF -]+/g, '').trim().replace(/\s+/g, '-') + '-myrosebd.' + ext;
-  const mb = (blob.size / 1048576).toFixed(1);
-  modal(`<div class="mh">Done ✓<div class="sp"></div><button class="ib" id="rsX">✕</button></div><div class="mb">
-    ${isPhoto ? `<img class="out" src="${url}">` : `<video src="${url}" controls playsinline></video>`}
-    <p class="note" style="margin:10px 0">${res ? res.W + '×' + res.H + ' · ' : ''}${mb} MB</p>
-    <div class="prow"><a class="btn-red" id="rsSave" href="${url}" download="${name}" style="text-align:center;text-decoration:none;flex:1">SAVE</a><button class="btn-line" id="rsShare" style="flex:1">SHARE</button></div>
-  </div>`);
-  $('rsX').onclick = closeModal;
-  $('rsSave').addEventListener('click', () => toast('ফোনের Download ফোল্ডারে সেভ হচ্ছে'));
-  $('rsShare').onclick = async () => {
-    const file = new File([blob], name, { type: blob.type });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'MY ROSE BD Editing' }); } catch (e) {} }
-    else toast('এই ফোনে সরাসরি শেয়ার হয় না — SAVE চাপুন');
-  };
+  showSharePage({ blob, name, isPhoto, thumb: cover ? S.P.cover : thumb, cover, onHome: goHome });
 }

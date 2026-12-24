@@ -1,5 +1,5 @@
 // MY ROSE BD Editing — export settings sheet, like CapCut: tap "1080p ▾" or EXPORT and it slides down from the top.
-// Resolution · Frame rate · Bitrate as step sliders, Ending banner and Small mark switches, estimated size, EXPORT on top.
+// Resolution · Frame rate · Bitrate as step sliders, Ending banner switch, estimated size, EXPORT on top.
 import { endLen } from './ending.js';
 const $ = id => document.getElementById(id);
 const RES = [[480, '480p', 'ছোট ফাইল — দ্রুত পাঠানোর জন্য'], [720, '720p', 'Standard — Facebook / TikTok-এর বেশির ভাগ ভিডিও'], [1080, '1080p', 'Full HD — পরিষ্কার, সবচেয়ে ভালো ভারসাম্য'], [1440, '2K', 'খুব পরিষ্কার — বড় স্ক্রিনের জন্য'], [2160, '4K', 'সবচেয়ে পরিষ্কার — ফাইল অনেক বড়']];
@@ -48,7 +48,6 @@ export function openExportSheet(o) {
       body.appendChild(resS); body.appendChild(fpsS); body.appendChild(brS);
       const sw = (k, t, s) => { const r = document.createElement('div'); r.className = 'xs-row'; r.innerHTML = `<div><b>${t}</b><small>${s}</small></div><button class="switch ${P[k] ? 'on' : ''}"><i></i></button>`; r.querySelector('button').onclick = e => { o.onToggle(k); e.currentTarget.classList.toggle('on', !!P[k]); size(info); }; body.appendChild(r); };
       sw('endBanner', 'Ending (3 s)', 'ভিডিওর শেষে MY ROSE BD লোগো');
-      sw('mark', 'Small mark', 'Made with MY ROSE BD Editing');
       const info = document.createElement('p'); info.className = 'xs-size'; body.appendChild(info); size(info);
       $('xsGo').onclick = () => { close(); o.onExport(); };
     }

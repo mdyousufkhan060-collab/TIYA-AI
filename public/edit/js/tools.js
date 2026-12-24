@@ -18,6 +18,8 @@ import { tapDemo } from './tapdemo.js';
 import { autoCaptionPanel, editCaptions, toggleHighlight, splitCaption } from './autocaption.js'; // Dec 24 2026: free auto captions
 import { kfShift } from './keyframes.js';
 import { textEditor } from './textpanel.js'; // Dec 24 2026: one CapCut-style text editor (Text · Bubble · Effects · Animation · Voice)
+import { openCover } from './coverpage.js';
+import { ratioPanel } from './ratiopanel.js';
 import { VISION_ACTIONS } from './visiontools.js';
 import { ENDING_TOOLS, ENDING_ACTIONS } from './ending.js';
 import { AFX, fxMediaFor } from './audiofx.js';
@@ -214,6 +216,8 @@ export async function runTool(id, state) {
   const A = ACTIONS[id];
   if (A) return A(it, P);
 }
+/** a tool on an item that is not in the timeline's lists (cover page) */
+export const runOn = (id, it) => ACTIONS[id] && ACTIONS[id](it);
 const listName = k => ({ clip: 'clips', overlay: 'overlays', text: 'texts', audio: 'audios' }[k]);
 function startOf(it) { if (S.sel.kind === 'clip') { const l = layout(S.P).find(x => x.clip.id === it.id); return l ? l.start : 0; } return it.start || 0; }
 
@@ -313,7 +317,7 @@ const ACTIONS = {
   edit() { const l = layout(S.P).find(l => S.t >= l.start && S.t < l.end) || layout(S.P).slice(-1)[0]; if (!l) return toast('আগে ভিডিও বা ছবি যোগ করুন'); select('clip', l.clip.id); },
   alladjust() { const l = layout(S.P).find(l => S.t >= l.start && S.t < l.end) || layout(S.P)[0]; if (!l) return toast('আগে ভিডিও বা ছবি যোগ করুন'); select('clip', l.clip.id); ACTIONS.adjust(l.clip); },
   mute() { const all = S.P.clips.every(c => (c.volume ?? 1) === 0); change(P => P.clips.forEach(c => { c.volume = all ? 1 : 0; })); toast(all ? 'আওয়াজ চালু' : 'সব ক্লিপের আওয়াজ বন্ধ'); },
-  cover() { const cv = document.getElementById('cv'); try { const c = document.createElement('canvas'); const s = 160 / Math.max(cv.width, cv.height); c.width = cv.width * s; c.height = cv.height * s; c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height); change(P => { P.cover = c.toDataURL('image/jpeg', 0.75); }); toast('এই ছবিটা প্রজেক্টের কভার হলো'); } catch (e) { toast('কভার বানানো গেল না'); } },
+  cover() { openCover(); }, // Dec 25 2026: CapCut-style Cover page (coverpage.js)
   tooverlay(it) { const st = startOf(it); change(P => { P.clips.splice(P.clips.findIndex(x => x.id === it.id), 1); P.overlays.push({ ...it, start: st }); }); select('overlay', it.id); toast('ক্লিপ এখন ওভারলে'); },
   tomain(it) { change(P => { P.overlays.splice(P.overlays.findIndex(x => x.id === it.id), 1); const c = { ...it }; delete c.start; P.clips.push(c); }); select('clip', it.id); toast('মূল লাইনে নেওয়া হয়েছে'); },
   // ----- add -----
@@ -367,7 +371,7 @@ const ACTIONS = {
   },
   allfilters() { const it = clipAtPlayhead(); if (!it) return toast('আগে ভিডিও বা ছবি যোগ করুন'); select('clip', it.id); ACTIONS.filters(it); },
   alleffects() { const it = clipAtPlayhead(); if (!it) return toast('আগে ভিডিও বা ছবি যোগ করুন'); select('clip', it.id); ACTIONS.effects(it); },
-  ratio() { openPanel('ratio', 'Ratio', b => { chips(b, 'Canvas size', { '9:16': '9:16 Reels', '16:9': '16:9 YouTube', '1:1': '1:1 Post', '4:5': '4:5', '3:4': '3:4', original: 'Original' }, () => S.P.ratio, k => { S.P.ratio = k; }, { after: () => player.fit() }); note(b, 'Facebook / TikTok রিলের জন্য 9:16, YouTube-এর জন্য 16:9।'); }); },
+  ratio() { ratioPanel(); }, // Dec 25 2026: CapCut's list (ratiopanel.js)
   canvas() {
     openPanel('canvas', 'Background', b => {
       chips(b, 'Style', { color: 'Color', blur: 'Blur (same video)' }, () => S.P.bgMode, k => { S.P.bgMode = k; }, { after: () => player.refresh() });

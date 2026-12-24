@@ -44,7 +44,6 @@ import { AdminWebsiteBuilderDemo } from './AdminWebsiteBuilderDemo';
 import { AllSiteVisitors } from '../workspace/VisitorsTab';
 import { AdminTeamIdeas } from '../team/TeamIdeas';
 import { AdminAiHealth, useAiHealthBadge } from './AdminAiHealth';
-import { AdminEditorAd } from './AdminEditorAd';
 import { AdminShopBanners } from './AdminShopBanners';
 import { HeartPulse } from 'lucide-react';
 import { BarInfo } from '../settings/BarInfo';
@@ -1058,7 +1057,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         {view === 'g_visitors' && <AdminMerged tabs={[['Live now', <AdminWebsiteBuilderDemo key="l" startPage="live" />], ['Shop visitors', <AllSiteVisitors key="v" />], ['myrosebd.com', <AdsAnalysis key="a" />]]} />}
         {view === 'g_ads' && <AdminMerged tabs={[['Campaigns', <AdsCampaigns key="c" />], ['Leads', <AdsLeads key="d" />]]} />}
         {view === 'g_track' && <AdminMerged tabs={[['myrosebd.com', <AdsTracking key="t" />], ['Other sites', <AdminExtSites key="p" mode="pixel" />]]} />}
-        {view === 'g_site' && <AdminMerged tabs={[['Switches', <AdminSiteSwitchesPage key="s" />], ['Business info', <AdsBusinessInfo key="i" />], ['Contact page', <AdminBrandPage key="b" />], ['Shops banner', <AdminShopBanners key="n" />], ['Editor ad', <AdminEditorAd key="e" />], ['Reviews', <AdminSiteReviews key="r" />], ['Developers', <AdminDeveloperProfilePage key="d" />], ['Other sites', <AdminExtSites key="o" mode="sites" />], ['Setup code', <AdminExtSites key="c" mode="code" />]]} />}
+        {view === 'g_site' && <AdminMerged tabs={[['Switches', <AdminSiteSwitchesPage key="s" />], ['Business info', <AdsBusinessInfo key="i" />], ['Contact page', <AdminBrandPage key="b" />], ['Shops banner', <AdminShopBanners key="n" />], ['Reviews', <AdminSiteReviews key="r" />], ['Developers', <AdminDeveloperProfilePage key="d" />], ['Other sites', <AdminExtSites key="o" mode="sites" />], ['Setup code', <AdminExtSites key="c" mode="code" />]]} />}
         {/* 🔒 Dec 19 2026 (owner OK, team mockups): all parts open, one under another (AdminStacked.tsx) */}
         {view === 'g_team' && <AdminTeamPage />}
         {view === 'g_send' && <AdminStacked parts={[['Notify all', <React.Fragment key="n">{notifyEl}</React.Fragment>, 'one message to every user'], ['Admin SMS', <AdminSmsPage key="s" />, "MY ROSE BD's own SMS account"], ['Motivation', <React.Fragment key="m">{openCard('MOTIVATION', 'Daily quotes for every user.', onOpenMotivation)}</React.Fragment>, 'daily quote for every user'], ['Tutorial videos', <AdminVideosPage key="v" />, 'shown in ROSE and in the welcome mail']]} />}

@@ -6,14 +6,17 @@ import { kfMarks, kfShift } from './keyframes.js';
 import { endingBlock, endingWidth, bindEnding, edgeTick, endLen } from './ending.js';
 
 let host, sc, inner, pps = 60, ignoreScroll = false, onAdd = null, onTrans = null, onSide = null;
-const ROW = 44, GAP = 6, TOP = 24;
+let ROW = 44, GAP = 6, TOP = 24, SUB = 32, fix = []; // phone: taller rows like CapCut (Dec 25 2026)
+const phone = () => !window.matchMedia('(min-width:900px)').matches;
+const TI = d => `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const TRACK = { overlay: TI('<rect x="3" y="3" width="13" height="13"/><path d="M9 20h11V9"/>'), text: TI('<path d="M5 6V4h14v2M12 4v16M9 20h6"/>'), audio: TI('<path d="M9 18V5l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/>') };
 
 export function initTimeline(el, opts) {
   host = el; onAdd = opts.onAdd; onTrans = opts.onTrans; onSide = opts.onSide;
-  host.innerHTML = '<div class="sc"><div class="in"></div></div><div class="ph"></div>';
+  host.innerHTML = '<div class="sc"><div class="in"></div></div><div class="ph"></div><div class="tl-fix"></div>';
   sc = host.querySelector('.sc'); inner = host.querySelector('.in');
   sc.addEventListener('scroll', () => {
-    paintStrips();
+    paintStrips(); placeFixed();
     if (ignoreScroll) { ignoreScroll = false; return; }
     if (pinch) return;
     if (player.isPlaying()) player.pause();
@@ -51,6 +54,7 @@ export function renderTimeline() {
   if (!host || !S.P) return;
   const P = S.P, p = pad(), total = totalDur(P);
   const width = p * 2 + (Math.max(total, 1) + endLen(P)) * pps;
+  const ph = phone(); [ROW, GAP, TOP, SUB] = ph ? [52, 8, 30, 34] : [44, 6, 24, 32]; fix = [];
   let y = TOP; const html = [];
   // ruler
   let step = pps > 120 ? 1 : pps > 50 ? 2 : pps > 20 ? 5 : 10;
@@ -60,7 +64,7 @@ export function renderTimeline() {
   html.push('</div>');
   // main track
   const L = layout(P);
-  html.push(`<div class="trow" style="top:${y}px;width:${width}px">`);
+  html.push(`<div class="trow" style="top:${y}px;width:${width}px;height:${ROW}px">`);
   L.forEach((l, i) => {
     const m = media.get(l.clip.media) || {};
     const sel = S.sel && S.sel.id === l.clip.id ? ' sel' : '';
@@ -74,9 +78,9 @@ export function renderTimeline() {
   const lastX = p + (L.length ? L[L.length - 1].end : 0) * pps;
   html.push(endingBlock(P, lastX + 2, pps));
   const endX = lastX + endingWidth(P, pps) + 6;
-  html.push(`<div class="addend" data-add="1" style="left:${endX}px;top:0">＋</div>`);
+  if (ph) fix.push(['add', y, ROW]); else html.push(`<div class="addend" data-add="1" style="left:${endX}px;top:0">＋</div>`);
   const muted = P.clips.length && P.clips.every(c => (c.volume ?? 1) === 0);
-  html.push(`<button class="side" data-side="mute" style="left:${p - 128}px">${muted ? '🔇' : '🔊'}<small>${muted ? 'Unmute' : 'Mute clip'}</small></button><button class="side" data-side="cover" style="left:${p - 64}px">✎<small>Cover</small></button></div>`);
+  html.push(`<button class="side" data-side="mute" style="left:${p - 128}px">${muted ? '🔇' : '🔊'}<small>${muted ? 'Unmute' : 'Mute clip'}</small></button><button class="side cvb" data-side="cover" style="left:${p - 64}px;${coverPic(P)}"><i>${TI('<path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z"/>')}</i><small>Cover</small></button></div>`);
   y += ROW + GAP;
   const groups = [
     ['overlay', P.overlays, o => o.start, o => clipDur(o), 'o', o => '◫ ' + ((media.get(o.media) || {}).name || 'Overlay')],
@@ -85,23 +89,31 @@ export function renderTimeline() {
   ];
   for (const [kind, arr, st, du, cls, label] of groups) {
     if (!arr.length) continue;
-    const { out, n } = assignRows(arr, st, du);
+    const { out, n } = assignRows(arr, st, du); if (ph) fix.push([kind, y, SUB]);
     for (const { it, row } of out) {
       const sel = S.sel && S.sel.id === it.id ? ' sel' : '';
       const c = cls || (it.kind === 'sticker' ? 's' : 't');
-      html.push(`<div class="blk ${c}${sel}" data-kind="${kind}" data-id="${it.id}" style="top:${y + row * (ROW - 12 + 4)}px;height:${ROW - 12}px;left:${p + st(it) * pps}px;width:${Math.max(6, du(it) * pps)}px"><span class="lb">${escapeHtml(label(it))}</span><div class="hl">‹</div><div class="hr">›</div></div>`);
+      html.push(`<div class="blk ${c}${sel}" data-kind="${kind}" data-id="${it.id}" style="top:${y + row * (SUB + 5)}px;height:${SUB}px;left:${p + st(it) * pps}px;width:${Math.max(6, du(it) * pps)}px"><span class="lb">${escapeHtml(label(it))}</span><div class="hl">‹</div><div class="hr">›</div></div>`);
     }
-    y += n * (ROW - 12 + 4) + GAP;
+    y += n * (SUB + 5) + GAP;
   }
   const tl = Math.max(total, 4) * pps;
-  if (!P.audios.length) { html.push(`<div class="addrow" data-addrow="audio" style="top:${y}px;left:${p}px;width:${tl}px">＋ Add audio</div>`); y += ROW - 12 + GAP; }
-  if (!P.texts.length) { html.push(`<div class="addrow" data-addrow="text" style="top:${y}px;left:${p}px;width:${tl}px">＋ Add text</div>`); y += ROW - 12 + GAP; }
+  if (!P.audios.length) { html.push(`<div class="addrow" data-addrow="audio" style="top:${y}px;left:${p}px;width:${tl}px">＋ Add audio</div>`); y += SUB + GAP; }
+  if (!P.texts.length) { html.push(`<div class="addrow" data-addrow="text" style="top:${y}px;left:${p}px;width:${tl}px">＋ Add text</div>`); y += SUB + GAP; }
   inner.style.width = width + 'px';
   inner.style.height = Math.max(sc.clientHeight, y + 10) + 'px';
   inner.innerHTML = html.join('');
   bind(); bindEnding(inner); kfMarks(inner, pps, t => player.seek(t));
-  syncScroll(); paintStrips(true);
+  drawFixed(); syncScroll(); paintStrips(true);
 }
+// the chosen cover (or the first picture) on the Cover button
+function coverPic(P) { const m = P.clips[0] && media.get(P.clips[0].media), u = P.cover || (m && m.thumb) || ''; return /^data:image\//.test(u) ? `background-image:url('${u}')` : ''; }
+// phone: ＋ stays at the right of the main track, a small sign of each track at the left (like CapCut)
+function drawFixed() {
+  const f = host.querySelector('.tl-fix'); f.innerHTML = fix.map(([k]) => (k === 'add' ? '<button class="tf-add" aria-label="Add media">＋</button>' : `<span class="tf-ic ${k}">${TRACK[k]}</span>`)).join('');
+  const a = f.querySelector('.tf-add'); if (a) a.onclick = () => onAdd && onAdd(); placeFixed();
+}
+function placeFixed() { const f = host.querySelector('.tl-fix').children; fix.forEach(([k, y, h], i) => { const s = k === 'add' ? 40 : 24; if (f[i]) f[i].style.transform = `translateY(${y - sc.scrollTop + (h - s) / 2}px)`; }); }
 // real pictures of the clip, side by side, matching the time under each one (like CapCut)
 // Only the part you can see (and a little beside it) is drawn, so a video of any length stays light.
 const filmstrip = () => '<div class="fs"></div>';
