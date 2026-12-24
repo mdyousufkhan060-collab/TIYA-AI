@@ -7,6 +7,7 @@
 // {action:"followup"} (cron, every minute): when the owner decided, MIRA writes the final reply under the comment.
 // {action:"inbox_reply"} (signed-in owner, PAGE INBOX › MY ANSWER): his own words go under the comment.
 // Uses the admin's AI keys (ai_server_keys) and each owner's ROSE Premium (premium_consume). Never spends money.
+import { fromOurTimer, refuse } from "../_shared/jobGuard.ts"; // 🔒 Dec 24 2026: strangers cannot start this job
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 import { roseMail } from "../_shared/roseMail.ts";
@@ -734,10 +735,12 @@ Deno.serve(async (req) => {
   try { body = JSON.parse(raw); } catch { /* bad body */ }
   if (body?.action === "inbox_reply") return await ownerReply(req, body).catch((e) => out({ ok: false, message: String((e as Error)?.message || e).slice(0, 200) }, 500));
   if (body?.action === "post_check") {
+    if (!(await fromOurTimer(req, db))) return refuse();
     const r = await postCheckCron().catch((e) => ({ error: String((e as Error)?.message || e) }));
     return new Response(JSON.stringify({ ok: true, ...r }), { headers: { "Content-Type": "application/json" } });
   }
   if (body?.action === "followup") {
+    if (!(await fromOurTimer(req, db))) return refuse();
     await sendQueued(db, sendDm as any).catch(() => 0);
     // 🔒 Dec 22 2026: lead reminders ride the same cron, at most every 15 minutes (_shared/leadNudge.ts)
     if (new Date().getUTCMinutes() % 15 === 0) await runLeadNudge(db, sendDm as any).catch(() => 0);

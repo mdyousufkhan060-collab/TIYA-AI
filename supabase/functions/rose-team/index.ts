@@ -3,6 +3,7 @@
 // every minute. Each helper works with its own AI (MIRA, ARIN: Groq · ZAYAN, NAIRA: Gemini), then NAIRA checks the work
 // (score out of 10, small fixes) before it is "done". Every step is written to team_log, so ROSE can tell the owner and
 // the TEAM LIVE page shows it live. Uses the admin's keys (Admin → AI KEY & BILLING); ROSE Premium or admin only.
+import { fromOurTimer, refuse, whoIs } from "../_shared/jobGuard.ts"; // 🔒 Dec 24 2026: strangers cannot start this job
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
 import { KIND_REFUSAL_RULE } from "../_shared/kindRefusal.ts";
@@ -163,6 +164,7 @@ Deno.serve(async (req) => {
   const db = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
   await loadKeys(db).catch(() => {});
   const body = await req.json().catch(() => ({}));
+  if (!(await fromOurTimer(req, db)) && !(await whoIs(req, db))) return refuse(); // the timer, or someone signed in
   // a job left half-done (the server stopped) goes back to the queue, at most 3 tries
   await db.from("agent_tasks").update({ status: "queued" }).in("status", ["working", "checking"]).lt("updated_at", new Date(Date.now() - 4 * 60000).toISOString()).lt("tries", 3);
   // Nov 30 2026 11:50 PM (owner: "৫ জনের কাজ ৫ জনকে ভাগ করে দাও, একজনের কাজ আরেকজনের সাথে যেন না মেশে"):

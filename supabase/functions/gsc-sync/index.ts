@@ -6,6 +6,7 @@
 //   3. the property is added to Search Console and the shop's /store-sitemap.xml is submitted (again every 7 days)
 //   4. once a week: clicks, impressions and top searches of the last 28 days → shop_seo.report (shop admin shows it)
 // The robot account's key is the secret GSC_SA_JSON (set by the owner). Daily cron {all:true}. Own function.
+import { fromOurTimer, refuse } from "../_shared/jobGuard.ts"; // 🔒 Dec 24 2026: strangers cannot start this job
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -104,6 +105,7 @@ async function one(s: any, force = false): Promise<string> {
 }
 
 Deno.serve(async (req) => {
+  if (!(await fromOurTimer(req, db))) return refuse();
   const b = await req.json().catch(() => ({}));
   let q = db.from("stores").select("id,custom_domain,domain_ready,published,suspended").eq("domain_ready", true).not("custom_domain", "is", null).eq("published", true).eq("suspended", false);
   if (b.store_id) q = q.eq("id", String(b.store_id));

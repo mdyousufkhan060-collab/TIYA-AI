@@ -5,6 +5,7 @@
 //                             ROSE (all in one, or split by order numbers) and ARIN books them after his yes (shopTool.ts).
 //   · courier_mode 'always' → ARIN books them with the shop's DEFAULT courier at once (store-courier) and tells him the result.
 // Each order is handled once (store_orders.courier_ask_at). Nothing else is changed. Own function.
+import { fromOurTimer, refuse } from "../_shared/jobGuard.ts"; // 🔒 Dec 24 2026: strangers cannot start this job
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const json = (b: unknown) => new Response(JSON.stringify(b), { headers: { "Content-Type": "application/json" } });
@@ -13,7 +14,8 @@ const SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const db = createClient(URL_, SRK, { auth: { persistSession: false } });
 const CN: Record<string, string> = { steadfast: "Steadfast", pathao: "Pathao", redx: "RedX" };
 
-Deno.serve(async () => {
+Deno.serve(async (req) => {
+  if (!(await fromOurTimer(req, db))) return refuse();
   const since = new Date(Date.now() - 7 * 86400000).toISOString();
   const { data: orders } = await db.from("store_orders").select("id,store_id,order_no,customer_name")
     .eq("status", "confirmed").is("tracking", null).is("courier_ask_at", null).gte("created_at", since).order("created_at").limit(300);

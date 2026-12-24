@@ -5,6 +5,7 @@
 //     are the words right, and in Bangla letters (never Hindi letters)?
 //  3) MEMORY — the long-term memory function (rose-brain) answers.
 // Results go to rose_selftest (admin only). It runs at most once in 20 hours, so calling it again costs nothing.
+import { fromOurTimer, refuse, isAdminPerson } from "../_shared/jobGuard.ts"; // 🔒 Dec 24 2026: strangers cannot start this job
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const G = "https://generativelanguage.googleapis.com/v1beta/models/";
@@ -71,7 +72,9 @@ function close(a: string, b: string): number {
 }
 
 Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" } });
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  if (!(await fromOurTimer(req, db)) && !(await isAdminPerson(req, db))) return refuse();
   const { data: last } = await db.from("rose_selftest").select("at").order("at", { ascending: false }).limit(1);
   const body = await req.json().catch(() => ({}));
   const age = last?.[0] ? Date.now() - Date.parse(last[0].at) : Infinity;

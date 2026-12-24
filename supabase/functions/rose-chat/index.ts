@@ -4,6 +4,7 @@
 // BUSINESS PREMIUM Auto-pilot (LOCKED Nov 28 2026): discount asks follow the shop's DISCOUNT RULES (disc.ts).
 // Dec 8 2026 16:30 (owner): ROSE talks like a caring human salesperson (../_shared/salesTalk.ts) — asks gently why a
 // customer wants to buy later (size, colour, price…) and answers only with what is true in the shop data. LOCKED.
+import { tooMany } from '../_shared/jobGuard.ts';
 import { freeAnswer, demoShop, type FreeShop } from '../_shared/freeAnswers.ts'; // 🔒 Dec 17 2026: free first answers (no AI)
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { loadAiSwitch, envIfOn } from '../_shared/aiSwitch.ts'; // 🔒 Dec 14 2026: SERVER AI switch OFF = our keys not used
@@ -222,6 +223,13 @@ Deno.serve(async (req) => {
   const since = new Date(Date.now() - 10 * 60 * 1000).toISOString();
   const { count } = await db.from('rose_chat').select('id', { count: 'exact', head: true }).eq('visitor', visitor).eq('sender', 'customer').gt('created_at', since);
   if ((count || 0) >= 20) return json({ error: isBn(text) ? 'একটু পরে আবার লিখুন।' : 'Please wait a little and try again.' }, 429);
+  // 🔒 Dec 24 2026: the visitor id is chosen by the browser, so one person with a program could pretend to be many: a limit per internet
+  // address and a limit per shop an hour, far above any real shop's chat
+  if (tooMany(req, 40)) return json({ error: isBn(text) ? 'একটু পরে আবার লিখুন।' : 'Please wait a little and try again.' }, 429);
+  if (src.kind !== 'demo') {
+    const { count: sc } = await where(db.from('rose_chat').select('id', { count: 'exact', head: true }).eq('sender', 'customer')).gt('created_at', new Date(Date.now() - 60 * 60 * 1000).toISOString());
+    if ((sc || 0) >= 600) return json({ error: isBn(text) ? 'এখন অনেক মেসেজ আসছে, একটু পরে লিখুন।' : 'Many messages right now, please try a little later.' }, 429);
+  }
   if (src.kind === 'demo') {
     const hr = new Date(Date.now() - 60 * 60 * 1000).toISOString();
     const { count: dc } = await db.from('rose_chat').select('id', { count: 'exact', head: true }).not('demo', 'is', null).gt('created_at', hr);

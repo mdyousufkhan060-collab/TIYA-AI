@@ -7,6 +7,7 @@
 //   POST ?hook=<hook_token>  {order}                       → "Other" sites: the site's developer sends each new order here
 // Platforms: woocommerce (Consumer key + secret, Read), shopify (shop.myshopify.com + Admin API token, read_orders/read_customers),
 // wix (API key + Site ID). Only reads. Orders keep their courier fields — ROSE never overwrites what the owner set.
+import { fromOurTimer, refuse } from "../_shared/jobGuard.ts"; // 🔒 Dec 24 2026: strangers cannot start this job
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
@@ -154,6 +155,7 @@ Deno.serve(async (req) => {
   }
 
   if (body.action === "cron") {
+    if (!(await fromOurTimer(req, db))) return refuse();
     const since = new Date(Date.now() - 14 * 60000).toISOString();
     const { data: ls } = await db.from("store_admin_links").select("id,owner_id,business_id,platform,store_url,key1,key2").eq("active", true).neq("platform", "other").or(`last_sync.is.null,last_sync.lt.${since}`).limit(40);
     let n = 0; for (const l of ls || []) { if (l.business_id) { await syncLink(l as Link); n++; } }

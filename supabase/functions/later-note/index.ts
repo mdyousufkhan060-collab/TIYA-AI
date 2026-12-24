@@ -2,6 +2,7 @@
 // new message (website chat: rose_chat · Messenger: business_messages) has "later" words (পরে নেব, বেতন পেলে, ভেবে দেখি…).
 // It reads that chat and notes the customer in store_later_buyers (../_shared/laterBuyer.ts). Works even when the shop's
 // AI replies are off. It only reads a real message of the last 10 minutes by its id. Own function.
+import { fromOurTimer, refuse } from "../_shared/jobGuard.ts"; // 🔒 Dec 24 2026: strangers cannot start this job
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { noteLaterBuyer } from "../_shared/laterBuyer.ts";
 
@@ -9,6 +10,7 @@ const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 const ok = (b: unknown) => new Response(JSON.stringify(b), { headers: { "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {
+  if (!(await fromOurTimer(req, db))) return refuse();
   const b = await req.json().catch(() => ({}));
   const fresh = (iso: string) => Date.now() - new Date(iso).getTime() < 10 * 60000; // only a message from the last 10 minutes
   if (b.kind === "web") {

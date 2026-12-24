@@ -2,6 +2,7 @@
 // every 10 minutes (cron, Dec 12 2026; was 30) the products that were added or changed are told to Bing / Yandex / Seznam / Naver through
 // IndexNow (free, no account). The key file is public/33d6a7f656a7e2c3f9595af9817c0cf6.txt, served on every shop
 // address by the same site. Google reads the shops' /store-sitemap.xml. Own function.
+import { fromOurTimer, refuse } from "../_shared/jobGuard.ts"; // 🔒 Dec 24 2026: strangers cannot start this job
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const KEY = "33d6a7f656a7e2c3f9595af9817c0cf6";
@@ -9,6 +10,7 @@ const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 const shopUrl = (s: any) => (s.custom_domain && s.domain_ready ? `https://${s.custom_domain}/` : s.subdomain_ready ? `https://${s.slug}.myrosebd.com/` : `https://www.myrosebd.com/shop/${s.slug}`);
 
 Deno.serve(async (req) => {
+  if (!(await fromOurTimer(req, db))) return refuse();
   const b = await req.json().catch(() => ({}));
   const mins = Math.min(Math.max(Number(b.minutes) || 13, 5), 60 * 24 * 30); // Dec 12 2026: runs every 10 min (was 30)
   const since = new Date(Date.now() - mins * 60000).toISOString();

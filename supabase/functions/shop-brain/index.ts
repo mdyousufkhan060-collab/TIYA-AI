@@ -5,6 +5,7 @@
 // THIS shop. Only true facts from the shop's own data; nothing is invented. Own function.
 //   {store_id}  with the owner's login → rebuild that shop now
 //   {all:true}  (daily cron) → every published shop whose brain is older than 20 h (max 25 a run)
+import { fromOurTimer, refuse } from "../_shared/jobGuard.ts"; // 🔒 Dec 24 2026: strangers cannot start this job
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
 
@@ -104,6 +105,7 @@ Deno.serve(async (req) => {
   const b = await req.json().catch(() => ({}));
   const ks = await keys();
   if (b.all === true) {
+    if (!(await fromOurTimer(req, db))) return refuse();
     const { data: shops } = await db.from("stores").select("id").eq("published", true).eq("suspended", false).limit(500);
     const { data: have } = await db.from("store_brain").select("store_id,updated_at");
     const fresh = new Set((have || []).filter((h: any) => Date.now() - new Date(h.updated_at).getTime() < 20 * 3600000).map((h: any) => h.store_id));

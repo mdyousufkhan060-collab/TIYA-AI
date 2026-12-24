@@ -3,6 +3,7 @@
 // ask), ZAYAN (content + Google search), ROSE (admin only: ROSE app problems → update ideas), then NAIRA checks them all
 // and writes the short report. Nothing is done without his YES (team_idea_decide makes a TEAM LIVE job). He is told by
 // voice (notification "ROSE · TEAM IDEAS") and Gmail (Brevo). Uses the admin's AI keys; ROSE Premium or admin only.
+import { fromOurTimer, refuse } from "../_shared/jobGuard.ts"; // 🔒 Dec 24 2026: strangers cannot start this job
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
 import { playbooks, playbookText } from "../_shared/playbook.ts"; // 🔒 Dec 18 2026: owner-approved upgrades
@@ -173,6 +174,7 @@ Deno.serve(async (req) => {
   const db = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
   const body = await req.json().catch(() => ({}));
   await loadKeys(db).catch(() => {});
+  if (body?.action !== "run" && !(await fromOurTimer(req, db))) return refuse();
   // RUN NOW from the page (signed-in owner only)
   if (body?.action === "run") {
     const tok = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");

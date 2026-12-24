@@ -4,12 +4,14 @@
 // syllabus, books and exams, and writes the answer into ONE separate knowledge file: "syllabus-updates".
 // The 44 study files are never overwritten; ROSE reads this file next to them when a student asks, so a new book,
 // a new year or a changed syllabus reaches ROSE by itself. Sources (links) are kept in the file.
+import { fromOurTimer, refuse } from "../_shared/jobGuard.ts"; // 🔒 Dec 24 2026: strangers cannot start this job
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json" } });
 
-Deno.serve(async () => {
+Deno.serve(async (req) => {
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  if (!(await fromOurTimer(req, db))) return refuse();
   const { data: old } = await db.from("rose_brain_files").select("updated_at").eq("slug", "syllabus-updates").maybeSingle();
   if (old && Date.now() - Date.parse(old.updated_at) < 6 * 86400000) return json({ ok: true, skipped: "checked this week" });
   const { data: k } = await db.from("ai_server_keys").select("value").eq("kind", "gemini").maybeSingle();

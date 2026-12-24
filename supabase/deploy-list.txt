@@ -1,9 +1,17 @@
 # One function per line: name [--no-verify-jwt]. Pushing a change here deploys them (workflow deploy-functions).
-# 2026-12-24 MIRA: explains "পণ্য কোথায় পাব / পণ্য নাই" like a person (ourShopTalk.ts)
-# 2026-12-24 evening: MIRA learned from the ads' chats (leadTalk.ts), sellers' spam gets no answer
-# 2026-12-24 21:40 MIRA sees customers' photos (miraEyes.ts)
-fb-webhook --no-verify-jwt
-# 2026-12-24 22:00 the team learns from customers' chats (chat-learn), approved-message outbox
-# 22:10 lessons never state what we offer
-chat-learn --no-verify-jwt
+# 2026-12-24 22:40 security 3: timed jobs answer only our own timer (_shared/jobGuard.ts), chat and photo search have limits
+seo-ping --no-verify-jwt
+gsc-sync --no-verify-jwt
+courier-arin --no-verify-jwt
+rose-syllabus-watch --no-verify-jwt
+rose-selftest --no-verify-jwt
+rose-alerts --no-verify-jwt
+later-note --no-verify-jwt
+shop-brain --no-verify-jwt
+site-reader --no-verify-jwt
+store-admin --no-verify-jwt
+rose-team --no-verify-jwt
 team-ideas --no-verify-jwt
+fb-webhook --no-verify-jwt
+rose-chat --no-verify-jwt
+store-image-search --no-verify-jwt

@@ -6,6 +6,7 @@
 // Found: products + prices + stock (Shopify /products.json, WooCommerce Store API, or JSON-LD on the page), phone,
 // email, address, About / return / delivery / FAQ pages, Facebook / YouTube / Instagram / TikTok / WhatsApp links.
 // Only public pages. Orders and customers are never read here (they need the site's API key — a later step).
+import { fromOurTimer, refuse } from "../_shared/jobGuard.ts"; // 🔒 Dec 24 2026: strangers cannot start this job
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
@@ -200,6 +201,7 @@ Deno.serve(async (req) => {
   };
 
   if (body.action === "cron") {
+    if (!(await fromOurTimer(req, db))) return refuse();
     const { data: due } = await db.from("ext_site_reads").select("site_id").eq("rose_use", true).lt("read_at", new Date(Date.now() - 20 * 3600e3).toISOString()).limit(20);
     let n = 0;
     for (const r of due || []) {

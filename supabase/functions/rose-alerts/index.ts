@@ -8,6 +8,7 @@
 // Dec 8 2026 14:05 (owner): a NEW ORDER mail also carries ROSE's check made the moment the order came (RPC _order_alert_check):
 //   SAFE / CAREFUL / RISK / NEW with delivered-returned, other shops' reports, the district + thana ROSE found from the
 //   address, and where the order came from (city, VPN, ad). Works even when the ROSE app is closed.
+import { fromOurTimer, refuse } from "../_shared/jobGuard.ts"; // 🔒 Dec 24 2026: strangers cannot start this job
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 import { roseMail } from "../_shared/roseMail.ts";
@@ -115,6 +116,7 @@ function build(a: { kind: string; payload: Record<string, any>; check?: Record<s
 
 Deno.serve(async (req) => {
   const db = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
+  if (!(await fromOurTimer(req, db))) return refuse();
   const body = await req.json().catch(() => ({}));
   const mail = await sender();
   if (!mail) return json({ ok: false, reason: "mail_not_set" });

@@ -104,6 +104,10 @@ function sbRetry(path, body, tok, n) {
   });
 }
 var PREVIEW_TOK = '';
+// 🔒 Dec 24 2026 security: a shop's icon / emoji / background goes into the page as it is, so it may hold no code: signs that can open
+// a tag, a quote or a command are taken out (the database takes them out too, trigger _clean_icons)
+var ICO = function (t, d) { return String(t || '').replace(/[<>"'&`\\;(){}=\/]/g, '').slice(0, 16) || d; };
+var CSSV = function (t) { return String(t || '').replace(/[<>"'`\\;{}]/g, '').replace(/url\s*\(|expression|javascript:/gi, ''); };
 // Store address: yourshop.myrosebd.com (subdomain), /shop/yourshop, or ?store=yourshop
 var hostSub = ((location.hostname.match(/^([a-z0-9-]+)\.myrosebd\.com$/) || [])[1]) || '';
 if (hostSub === 'www') hostSub = '';
@@ -140,23 +144,23 @@ if (liveSlug || ownDomain) {
       var tops = cats.filter(function (c) { return !c.parent_id || !idx[c.parent_id]; });
       cats.forEach(function (c) { var t = c.parent_id && idx[c.parent_id]; byId[c.id] = t ? t.name : c.name; if (t) subOf[c.id] = c.name; });
       var subs = {}, cdesc = {};
-      tops.forEach(function (t) { cdesc[t.name] = t.description || ''; subs[t.name] = cats.filter(function (c) { return c.parent_id === t.id; }).map(function (c) { cdesc[t.name + '/' + c.name] = c.description || ''; return [c.name, c.icon || '🏷️', c.banner_url || '', c.logo_url || '']; }); });
+      tops.forEach(function (t) { cdesc[t.name] = t.description || ''; subs[t.name] = cats.filter(function (c) { return c.parent_id === t.id; }).map(function (c) { cdesc[t.name + '/' + c.name] = c.description || ''; return [c.name, ICO(c.icon, '🏷️'), c.banner_url || '', c.logo_url || '']; }); });
       var banners = (r.banners && r.banners.length ? r.banners : [{ title: r.name, badge: r.tagline || 'Shop now', icon: r.logo }]).map(function (b) {
-        return { title: b.title, badge: b.badge, h: b.h || '', sub: b.sub || '', icon: b.icon || r.logo, img: b.img || '', bg: b.bg || 'linear-gradient(120deg,#ffffff,' + r.color + ')' };
+        return { title: b.title, badge: b.badge, h: b.h || '', sub: b.sub || '', icon: ICO(b.icon || r.logo, '🛍️'), img: b.img || '', bg: b.bg ? CSSV(b.bg) : 'linear-gradient(120deg,#ffffff,' + r.color + ')' };
       });
-      if (banners.length < 2) banners.push({ title: 'Best Quality, Best Price', badge: 'Order now', icon: r.logo, bg: 'linear-gradient(120deg,#fef3c7,' + r.accent + ')' });
+      if (banners.length < 2) banners.push({ title: 'Best Quality, Best Price', badge: 'Order now', icon: ICO(r.logo, '🛍️'), bg: 'linear-gradient(120deg,#fef3c7,' + r.accent + ')' });
       var S = {
-        live: true, id: r.id, seo: r.seo || {}, slug: r.slug, template: r.template, logoUrl: r.logo_url || '', logoFoot: r.logo_footer_url || '', name: r.name, tagline: r.tagline || '', logo: r.logo || '🛍️', type: 'Store', color: r.color, accent: r.accent,
+        live: true, id: r.id, seo: r.seo || {}, slug: r.slug, template: r.template, logoUrl: r.logo_url || '', logoFoot: r.logo_footer_url || '', name: r.name, tagline: r.tagline || '', logo: ICO(r.logo, '🛍️'), type: 'Store', color: CSSV(r.color), accent: CSSV(r.accent),
         city: r.city || 'Dhaka', phone: r.phone, email: r.email, address: r.address, licence: r.licence, verified: !!r.verified, verifiedDoc: r.verified_doc || '', nameBn: r.name_bn || '', email2: r.email2 || '', whatsapp: r.whatsapp || '', phone2: r.phone2 || '',
         pharmacy: r.template === 'medicare' && prods.some(function (p) { return p.rx; }), banners: banners,
         trust: r.trust && r.trust.length ? r.trust : ['🚚 Home delivery', '✅ Quality products', '💬 Live chat', '💳 Easy payment'],
         design: r.design || {}, studio: r.studio || null,
-        categories: tops.map(function (c) { return [c.name, c.icon || '🏷️', c.banner_url || '', c.logo_url || '']; }), subs: subs, catDesc: cdesc, sectionTitle: 'Popular Products',
+        categories: tops.map(function (c) { return [c.name, ICO(c.icon, '🏷️'), c.banner_url || '', c.logo_url || '']; }), subs: subs, catDesc: cdesc, sectionTitle: 'Popular Products',
         note: r.note || ('Delivery: ' + r.delivery_inside + ' Tk inside Dhaka, ' + r.delivery_outside + ' Tk outside.'),
         delIn: r.delivery_inside, delOut: r.delivery_outside, delKgIn: r.delivery_kg_inside, delKgOut: r.delivery_kg_outside, payNumbers: r.pay_numbers || {}, pixels: r.pixels || {}, social: r.social || {}, policies: r.policies || {}, rewards: r.rewards || {}, hideRose: !!r.hide_rose, offerBanners: (r.offer_banners || []).filter(function (b) { return b && b.img; }),
       };
       var P = prods.map(function (p, i) {
-        return { id: i, uuid: p.id, name: p.name, cat: byId[p.category_id] || 'Others', sub: subOf[p.category_id] || '', e: p.emoji || '📦', img: fullImg((p.images || [])[0], 600), imgs: (p.images || []).map(function (u) { return fullImg(u, 900); }),
+        return { id: i, uuid: p.id, name: p.name, cat: byId[p.category_id] || 'Others', sub: subOf[p.category_id] || '', e: ICO(p.emoji, '📦'), img: fullImg((p.images || [])[0], 600), imgs: (p.images || []).map(function (u) { return fullImg(u, 900); }),
           price: +p.price, old: +(p.old_price || p.price), rx: p.rx, desc: p.description || '', short: p.short_description || '', long: p.description || '', specs: p.specs || {}, stock: p.stock, optLabel: p.options_label, opts: p.options || [],
           rating: (4 + ((i * 7) % 10) / 10).toFixed(1), sold: 0, of: !!p.on_offer, kg: +p.weight_kg || 0, sku: p.sku || '', seo: p.seo || {}, vids: p.videos || [], sizeKg: p.size_kg || {}, optPrice: p.option_prices || {}, ret: p.return_days == null ? null : +p.return_days, retNote: p.return_note || '', lite: !!p.lite };
       });
