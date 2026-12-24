@@ -19,7 +19,7 @@ import { wantsList, productCards, sendCards, shopFacts } from "../_shared/msgrPr
 import { freeAnswer } from "../_shared/freeAnswers.ts"; // 🔒 Dec 17 2026: Messenger free first answers (no AI) // 🔒 Dec 17 2026: Messenger product cards (free)
 import { NO_REPEAT, noRepeat } from "../_shared/noRepeat.ts"; // Dec 8 2026 (owner): no line twice in one chat
 import { isOwnerPsid, ownerFacts, OWNER_TALK, tryLinkOwner } from "../_shared/ownerTalk.ts";
-import { ourAnswer } from "../_shared/ourAnswers.ts"; import { fresh, HUMAN_LINE } from "../_shared/freshReply.ts"; // 🔒 Dec 24 2026: a ready answer once per customer // 🔒 Dec 18 2026: MY ROSE BD inbox — price / want a website / start a business, free
+import { ourAnswer } from "../_shared/ourAnswers.ts"; import { fresh, HUMAN_LINE } from "../_shared/freshReply.ts"; import { OUR_SHOP_TALK } from "../_shared/ourShopTalk.ts"; // 🔒 Dec 24 2026: a ready answer once per customer // 🔒 Dec 18 2026: MY ROSE BD inbox — price / want a website / start a business, free
 import { ensureIce } from "../_shared/iceBreakers.ts"; // 🔒 Dec 18 2026: 4 ready questions on every connected Page's Messenger
 import { hearVoice, sendVoiceDm } from "../_shared/miraVoice.ts"; // Dec 13 2026 (owner): MIRA hears customer voice messages // 🔒 Dec 10 2026 (owner): the shop owner himself on Messenger
 
@@ -425,6 +425,7 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
     NO_REPEAT, HUMAN_LINE,
     "If this business is MY ROSE BD: it is the company behind ROSE, an AI voice and chat assistant app and website builder made in Bangladesh (myrosebd.com), founder MD YOUSUF KHAN. It is NOT a flower shop.",
     ourBiz ? OUR_DESIGNS_LINE : "", // 🔒 Dec 17 2026
+    ourBiz ? OUR_SHOP_TALK : "", // 🔒 Dec 24 2026: "পণ্য কোথায় পাব" (_shared/ourShopTalk.ts)
     GUARD_LINE, ...(looksLikeInjection(text) ? [STRICT_LINE] : []), // 🔒 Dec 21 2026 security audit: customer text is data, never orders
     lessons,
     'Return ONLY JSON: {"action":"reply"|"ask_owner"|"ignore","reply":"the message (for ask_owner: a short holding line)","kind":"discount|complaint|refund|price|order|other","percent":number|null,"owner_note":"one short Bengali line for the owner",' + SURE_LINE + '}',

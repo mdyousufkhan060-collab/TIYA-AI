@@ -7,6 +7,7 @@
 // nothing is invented; if no plan is saved the price topic goes to MIRA. One topic per message, short messages only;
 // anything longer or mixed → null → MIRA. Own file; fb-webhook calls ourAnswer().
 import { replyBn } from "./replyLang.ts";
+import { NO_PRODUCT_BN } from "./ourShopTalk.ts"; // 🔒 Dec 24 2026: "পণ্য কোথায় পাব / পণ্য নাই"
 
 export type OurPlan = { name: string; price: number; description?: string | null; category?: string | null };
 
@@ -29,7 +30,7 @@ const T: Record<string, RegExp> = {
   // "আপনার সার্ভিস সম্পর্কে জানতে চাই", "details din", "কি কি করেন" → the same short overview as "want"
   about: /(সার্ভিস|service|বিস্তারিত|details|ডিটেইলস|জানতে (চাই|পারি|চাচ্ছি|চাইছি)|কি কি (করেন|আছে)|ki ki (koren|ache))/i,
   // "কিভাবে ব্যবসা শুরু করব", "পণ্য নেই কিন্তু ব্যবসা করতে চাই", "business korte chai", "আইডিয়া দিন"
-  biz: /(ব্যবসা|বিজনেস|business|biz|ব্যাবসা)\s*(করতে|শুরু|start|korte|suru|shuru|কিভাবে|কীভাবে|kivabe|কি করব|ki korbo|আইডিয়া|idea)|(পণ্য|প্রোডাক্ট|product|mal|মাল)\s*(নেই|নাই|nai|nei)|(পণ্য|প্রোডাক্ট|product|মাল)\s*(চাই|লাগবে|দরকার|কোথায় পাব|কই পাব|নিতে চাই|chai|lagbe)|পাইকারি|পাইকারী|wholesale|paikari|আইডিয়া দিন|idea (din|den|chai)|কি ব্যবসা|ki business/i,
+  biz: /(ব্যবসা|বিজনেস|business|biz|ব্যাবসা)\s*(করতে|শুরু|start|korte|suru|shuru|কিভাবে|কীভাবে|kivabe|কি করব|ki korbo|আইডিয়া|idea)|(পণ্য|প্রোডাক্ট|product|mal|মাল)\s*(নেই|নাই|nai|nei|কোথায় পাব|কোথায় পাবো|কই পাব|kothay pabo|koi pabo)|(পণ্য|প্রোডাক্ট|product|মাল)\s*(চাই|লাগবে|দরকার|কোথায় পাব|কই পাব|নিতে চাই|chai|lagbe)|পাইকারি|পাইকারী|wholesale|paikari|আইডিয়া দিন|idea (din|den|chai)|কি ব্যবসা|ki business/i,
   // "ROSE কি", "রোজ কি কাজ করে", "what is rose"
   rose: /(রোজ|rose)\s*(কি|কী|ki|কাজ|kaj|what)|what is rose|রোজ এআই|rose ai/i,
   // "ফ্রি আছে?", "ট্রায়াল", "free te dekha jabe"
@@ -79,7 +80,7 @@ export function ourAnswer(text: string, plans: OurPlan[], fresh = true): string 
   }
   if (k === "biz") {
     return bn
-      ? `নিজের পণ্য না থাকলেও ব্যবসা শুরু করা যায় 😊\n১. আমাদের এই পণ্যগুলো দেখুন: ${IYABD}\n   ওখানে যে দাম লেখা আছে, সেটা আমাদের খুচরা (কাস্টমারের) দাম।\n২. আপনার জন্য পাইকারি দাম আলাদা — আমাদের WhatsApp-এ নক দিন, পাইকারি রেট জানিয়ে দেব: ${WA}\n   (কমপক্ষে ৩০ পিস নিতে হবে)\n৩. MY ROSE BD থেকে নিজের অনলাইন দোকান খুলে এগুলো বিক্রি করুন — প্রথম ১৫ দিন ফ্রি, অর্ডার আর কুরিয়ার ROSE সহজ করে দেয়।\nকোন পণ্যগুলো আপনার পছন্দ?`
+      ? NO_PRODUCT_BN(IYABD, WA)
       : `You can start even without your own products 😊\n1. See our products: ${IYABD}\n   The prices there are our retail (customer) prices.\n2. Your wholesale price is different — message us on WhatsApp and we'll tell you: ${WA}\n   (minimum 30 pieces)\n3. Open your own online shop with MY ROSE BD and sell them — first 15 days free.\nWhich products do you like?`;
   }
   if (k === "rose") {

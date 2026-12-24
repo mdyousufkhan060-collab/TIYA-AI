@@ -1,3 +1,3 @@
 # One function per line: name [--no-verify-jwt]. Pushing a change here deploys them (workflow deploy-functions).
-# 2026-12-24 MIRA: ready answers once per customer, then her own fresh words (no copy-paste repeats)
+# 2026-12-24 MIRA: explains "পণ্য কোথায় পাব / পণ্য নাই" like a person (ourShopTalk.ts)
 fb-webhook --no-verify-jwt
