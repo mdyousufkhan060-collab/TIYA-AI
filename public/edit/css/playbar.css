@@ -1,0 +1,15 @@
+/* MY ROSE BD Editing — CapCut-style play bar (playbar.js), keyframe diamonds. Dec 24 2026 */
+#ptime{display:flex;gap:4px;font-size:12px;color:var(--mut)}#ptime #tcur{color:var(--fg)}
+#xkey{position:relative;width:38px;height:36px;display:flex;align-items:center;justify-content:center;color:var(--fg);background:none}
+#xkey.on,#xkey.remove{color:var(--red)}
+#xkey small{position:absolute;right:0;bottom:1px;font:800 8px/1.1 Poppins,sans-serif;background:var(--bg);padding:0 1px}
+.pbar.cc{height:46px;flex-basis:46px;gap:2px;padding:0 6px;position:relative}
+.pbar.cc .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:48px;height:44px;display:flex;align-items:center;justify-content:center}
+.pbar.cc button.zm{border:0;width:42px;height:42px;display:flex;align-items:center;justify-content:center}
+.pbar.cc #zOut,.pbar.cc #zIn{display:none}
+.pbar.cc .ib{color:var(--fg)}
+.pbar.cc #xkey,.pbar.cc .ib{width:42px;height:42px;display:flex;align-items:center;justify-content:center}
+#timeline>#ptime{position:absolute;left:0;top:0;height:20px;padding:0 10px 0 12px;align-items:center;font-size:11px;background:var(--bg);z-index:6;pointer-events:none}
+.kfd{position:absolute;top:50%;width:11px;height:11px;margin:-6px 0 0 -6px;background:#fff;border:1.5px solid #111;transform:rotate(45deg);z-index:3;cursor:pointer}
+.blk.sel .kfd{border-color:var(--red)}
+.blk.sel .kfd::after{content:"";position:absolute;inset:-9px}

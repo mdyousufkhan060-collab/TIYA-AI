@@ -2,6 +2,7 @@
 import { S, media, layout, clipDur, totalDur, select, snapshot, scheduleSave, emit } from './store.js';
 import * as player from './player.js';
 import { frameAt } from './strip.js';
+import { kfMarks, kfShift } from './keyframes.js';
 import { endingBlock, endingWidth, bindEnding, edgeTick } from './ending.js';
 
 let host, sc, inner, pps = 60, ignoreScroll = false, onAdd = null, onTrans = null, onSide = null;
@@ -49,7 +50,7 @@ export function renderTimeline() {
   // ruler
   let step = pps > 120 ? 1 : pps > 50 ? 2 : pps > 20 ? 5 : 10;
   html.push('<div class="ruler">');
-  for (let s = 0; s <= total + step; s += step) html.push(`<span style="left:${p + s * pps}px">${fmt(s)}</span>`);
+  for (let s = 0; s <= total + step; s += step) html.push(`<span style="left:${p + s * pps}px">${fmt(s)}</span><span style="left:${p + (s + step / 2) * pps}px">·</span>`);
   for (const b of P.beats || []) html.push(`<i style="left:${p + b * pps}px"></i>`);
   html.push('</div>');
   // main track
@@ -93,7 +94,7 @@ export function renderTimeline() {
   inner.style.width = width + 'px';
   inner.style.height = Math.max(sc.clientHeight, y + 10) + 'px';
   inner.innerHTML = html.join('');
-  bind(); bindEnding(inner);
+  bind(); bindEnding(inner); kfMarks(inner, pps, t => player.seek(t));
   syncScroll();
 }
 // real pictures of the clip, side by side, matching the time under each one (like CapCut)
@@ -139,7 +140,7 @@ function bind() {
         if (!snapped) { snapshot(); snapped = true; }
         const sp = it.speed || 1;
         if (kind === 'text') {
-          if (mode === 'l') { const nd = Math.max(0.2, orig.dur - d); it.start = Math.max(0, orig.start + (orig.dur - nd)); it.dur = nd; }
+          if (mode === 'l') { const nd = Math.max(0.2, orig.dur - d); it.start = Math.max(0, orig.start + (orig.dur - nd)); it.dur = nd; if (orig.kf) it.kf = kfShift(orig.kf, it.start - orig.start); }
           else if (mode === 'r') it.dur = Math.max(0.2, orig.dur + d);
           else it.start = Math.max(0, orig.start + d);
         } else if (mode === 'l') {

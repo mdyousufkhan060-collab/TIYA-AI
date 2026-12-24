@@ -1,0 +1,75 @@
+// MY ROSE BD Editing — Keyframes (owner, Dec 24 2026 17:51: the ◇+ button of CapCut's play bar).
+// A keyframe remembers place, size, rotation and opacity of the selected picture / video / text at one moment. Between two
+// keyframes the item moves smoothly from one to the other. Once an item has a keyframe, any change made at another moment
+// adds a keyframe there by itself (same as CapCut). Time is kept in the clip's own time, so trim, split and speed stay right.
+// it.kf = [{ t, x, y, s, r, o }]   t = source second for clips / overlays, second from its start for texts
+import { S, selected, layout, clipDur, change } from './store.js';
+
+const isText = it => it.kind === 'text' || it.kind === 'sticker';
+const NEAR = 0.07; // seconds on the timeline that count as "on" a keyframe
+const srcAt = (it, lt) => (isText(it) ? lt : it.reverse ? it.out - lt * (it.speed || 1) : (it.in || 0) + lt * (it.speed || 1));
+const localOf = (it, t) => (isText(it) ? t : (it.reverse ? it.out - t : t - (it.in || 0)) / (it.speed || 1));
+const lenOf = it => (isText(it) ? it.dur : clipDur(it));
+export function startOfItem(it) { const l = layout(S.P).find(x => x.clip === it || x.clip.id === it.id); return l ? l.start : it.start || 0; }
+
+const read = it => { const tf = it.tf || {}; return isText(it) ? { x: it.x ?? 0.5, y: it.y ?? 0.5, s: it.size || 80, r: it.rot || 0, o: it.opacity ?? 1 } : { x: tf.x || 0, y: tf.y || 0, s: tf.scale ?? 1, r: tf.rot || 0, o: it.opacity ?? 1 }; };
+function write(it, v) { if (isText(it)) { it.x = v.x; it.y = v.y; it.size = v.s; it.rot = v.r; } else { if (!it.tf) it.tf = {}; it.tf.x = v.x; it.tf.y = v.y; it.tf.scale = v.s; it.tf.rot = v.r; } it.opacity = v.o; }
+function valueAt(kf, t) {
+  if (t <= kf[0].t) return kf[0]; const z = kf[kf.length - 1]; if (t >= z.t) return z;
+  let i = 1; while (kf[i].t < t) i++;
+  const a = kf[i - 1], b = kf[i], p = (t - a.t) / Math.max(1e-6, b.t - a.t), m = k => a[k] + (b[k] - a[k]) * p;
+  return { x: m('x'), y: m('y'), s: m('s'), r: m('r'), o: m('o') };
+}
+/** the item as it looks at local second lt (used by the renderer: preview and export) */
+export function kfItem(it, lt) {
+  if (!it.kf || !it.kf.length) return it;
+  const c = { ...it }; if (it.tf) c.tf = { ...it.tf };
+  write(c, valueAt(it.kf, srcAt(it, lt))); return c;
+}
+const differs = (a, b) => Math.abs(a.x - b.x) > 1e-4 || Math.abs(a.y - b.y) > 1e-4 || Math.abs(a.s - b.s) > 1e-4 * Math.max(1, b.s) || Math.abs(a.r - b.r) > 0.01 || Math.abs(a.o - b.o) > 1e-3;
+function put(it, t, v) {
+  const near = NEAR * (isText(it) ? 1 : it.speed || 1), k = it.kf.find(q => Math.abs(q.t - t) < near);
+  if (k) Object.assign(k, v); else { it.kf.push({ t: +t.toFixed(4), ...v }); it.kf.sort((a, b) => a.t - b.t); }
+}
+// before every preview picture: a change made at this moment goes into a keyframe; otherwise the settings follow the playhead
+let last = { it: null, t: 0 };
+export function kfTick(playing) {
+  const it = S.P && selected(); if (!it || !it.kf || !it.kf.length || playing) { last.it = null; return; }
+  const lt = Math.max(0, Math.min(lenOf(it), S.t - startOfItem(it))), t = srcAt(it, lt), v = valueAt(it.kf, t);
+  if (last.it === it && Math.abs(last.t - t) < 1e-4) { const n = read(it); if (differs(n, v)) put(it, t, n); } else write(it, v);
+  last = { it, t };
+}
+/** can the selected item take keyframes, and is the playhead on one? → null | 'add' | 'remove' */
+export function kfState() {
+  const it = S.P && selected(); if (!it || S.sel.kind === 'audio') return null;
+  return onKey(it) ? 'remove' : 'add';
+}
+const onKey = it => { const lt = S.t - startOfItem(it); return (it.kf || []).find(k => Math.abs(localOf(it, k.t) - lt) < NEAR); };
+/** the ◇ button. Returns a message for the toast */
+export function kfToggle() {
+  const it = selected(); if (!it) return '';
+  const lt = S.t - startOfItem(it); if (lt < -0.02 || lt > lenOf(it) + 0.02) return 'সাদা দাগটা (playhead) এই ক্লিপের উপর আনুন';
+  const k = onKey(it), n = (it.kf || []).length;
+  change(() => {
+    last.it = null; // the settings follow the keyframes that are left, no new one is made from the old look
+    if (k) { it.kf = it.kf.filter(q => q !== k); if (!it.kf.length) delete it.kf; }
+    else { const v = read(it); it.kf = it.kf || []; put(it, srcAt(it, Math.max(0, Math.min(lenOf(it), lt))), v); }
+  });
+  return k ? 'Keyframe সরানো হলো' : n ? 'Keyframe বসেছে' : 'Keyframe বসেছে — এবার সামনে গিয়ে জায়গা বা সাইজ বদলান';
+}
+/** a text whose start moved by d seconds while its content stayed (left trim, split) */
+export const kfShift = (kf, d) => (kf ? kf.map(k => ({ ...k, t: +(k.t - d).toFixed(4) })) : kf);
+/** little diamonds on the timeline blocks; a tap jumps to that moment */
+export function kfMarks(inner, pps, jump) {
+  const P = S.P;
+  for (const it of [...P.clips, ...P.overlays, ...P.texts]) {
+    if (!it.kf || !it.kf.length) continue; const b = inner.querySelector(`.blk[data-id="${it.id}"]`); if (!b) continue;
+    for (const k of it.kf) {
+      const lt = localOf(it, k.t); if (lt < -0.02 || lt > lenOf(it) + 0.02) continue;
+      const m = document.createElement('i'); m.className = 'kfd'; m.style.left = lt * pps + 'px';
+      const x = lt * pps, w = lenOf(it) * pps; // at the very edge the trim handle keeps the finger
+      if (b.classList.contains('sel') && x > 22 && x < w - 22) { m.addEventListener('pointerdown', e => e.stopPropagation()); m.addEventListener('click', e => { e.stopPropagation(); jump(Math.max(0, startOfItem(it) + lt)); }); } else m.style.pointerEvents = 'none';
+      b.appendChild(m);
+    }
+  }
+}

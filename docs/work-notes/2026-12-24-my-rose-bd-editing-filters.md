@@ -157,3 +157,10 @@
 - Files: autocaption.js, capworker.js, captanim.js (9 word animations), captpl.js, stageview.js (phone: preview shrinks while a text panel is open), asr.html, textpanel.css. Wiring: tools.js, textpanel.js, textfxpanel.js, textanimpro.js, render.js (word box), vercel.json.
 - Mistake and fix: commit 7dcad57 deleted edit/vendor (lottie, selfie); restored byte for byte in 5a37e87 a few minutes later. Never `rm -r` a shared folder; remove only the files you added. GitHub push protection flagged transformers.min.js (library file, false alarm) → not kept in the repo.
 - Undo: remove the `return autoCaptionPanel()` line in tools.js captions() → the old Gemini-only panel is back.
+
+## CapCut play bar on the phone + Keyframes + Linkage (Dec 24 2026, owner screenshots 17:51)
+- Phone bar: full screen left · play in the middle · right: ◇ Keyframe when something is selected, Linkage (ON/OFF) when nothing is, undo, redo (moved down from the header). Time at the left of the ruler. − / ＋ hidden on the phone (pinch zooms). PC keeps its bar and gets the same new button.
+- Keyframe (js/keyframes.js): it.kf = place, size, rotation, opacity at a moment; smooth in between, in preview and export. First ◇ = start; later any move / resize at another moment adds one by itself. On a keyframe the button is red = remove. Diamonds on the timeline (tap = jump). Time is stored in the clip's own time, so trim / split / speed stay right. Not for sounds.
+- Linkage (js/linkage.js): P.link, default OFF. ON = texts, stickers, overlays, sounds move with the main clip under which they start; deleting the clip removes what lies fully under it (undo brings all back).
+- Selected main clip can be dragged / pinched on the preview.
+- Files: keyframes.js, linkage.js, playbar.js, css/playbar.css. Wiring: render.js (2 lines), player.js draw, timeline.js, tools.js split, autocaption.js, editor.js. Undo: remove initPlaybar() in editor.js.

@@ -16,6 +16,7 @@ import { IN_CATS, OUT_CATS, COMBO_CATS, TEXT_CATS } from './animlib.js';
 import { TAP_IN_CATS, TAP_OUT_CATS, TAP_LOOP_CATS, TAP_PART_CATS } from './textanimpro.js'; // Dec 24 2026: PRO text animations
 import { tapDemo } from './tapdemo.js';
 import { autoCaptionPanel, editCaptions, toggleHighlight, splitCaption } from './autocaption.js'; // Dec 24 2026: free auto captions
+import { kfShift } from './keyframes.js';
 import { textEditor } from './textpanel.js'; // Dec 24 2026: one CapCut-style text editor (Text · Bubble · Effects · Animation · Voice)
 import { VISION_ACTIONS } from './visiontools.js';
 import { ENDING_TOOLS, ENDING_ACTIONS } from './ending.js';
@@ -383,7 +384,7 @@ const ACTIONS = {
     change(P => {
       const arr = P[listName(kind)], i = arr.findIndex(x => x.id === it.id);
       const B = JSON.parse(JSON.stringify(it)); B.id = uid();
-      if (kind === 'text') { const a = t - st; B.start = t; B.dur = it.dur - a; it.dur = a; }
+      if (kind === 'text') { const a = t - st; B.start = t; B.dur = it.dur - a; it.dur = a; if (B.kf) B.kf = kfShift(B.kf, a); }
       else {
         const lt = t - st, sp = it.speed || 1;
         if (it.reverse) { const src = it.out - lt * sp; B.out = src; it.in = src; }

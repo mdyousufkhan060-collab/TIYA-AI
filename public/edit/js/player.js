@@ -1,4 +1,5 @@
 // MY ROSE BD Editing — live preview: plays the timeline on a canvas, with sound, in sync.
+import { kfTick } from './keyframes.js';
 import { needsVision, processItem, visEl } from './vision.js';
 import { S, media, layout, clipDur, totalDur, canvasSize, emit } from './store.js';
 import { drawFrame } from './render.js';
@@ -85,6 +86,7 @@ function sync(t, hard) {
 
 export function draw() {
   if (!ctx || !S.P) return;
+  kfTick(playing); // keyframes: a change made now is kept at this moment
   for (const k in boxes) delete boxes[k];
   drawFrame(ctx, S.P, S.t, canvas.width, canvas.height, it => { const e = elFor(it); if (!needsVision(it)) return e; kickVision(it, e); return visEl(it, e); }, { boxes, logo });
   // remember canvas pixels -> css pixels factor for dragging

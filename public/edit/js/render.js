@@ -14,7 +14,8 @@ import { drawWA } from './textfx.js';
 import { tapState, tapLoop, tapText, tapPartState } from './textanimpro.js'; // Dec 24 2026: PRO text animations
 import { drawTextOv } from './textoverlay.js';
 import { caseText, alignX, underline, drawCurved } from './textstyle2.js'; // Dec 24 2026: CapCut-style text panel
-import { wantFont } from './fonts.js'; // Dec 24 2026: CapCut-style text effects (word art) // Dec 24 2026: CapCut transitions // Dec 24 2026: PRO motion stickers // Dec 24 2026: 15,000+ picture stickers // Dec 24 2026: CapCut effects
+import { wantFont } from './fonts.js';
+import { kfItem } from './keyframes.js'; // Dec 24 2026 // Dec 24 2026: CapCut-style text effects (word art) // Dec 24 2026: CapCut transitions // Dec 24 2026: PRO motion stickers // Dec 24 2026: 15,000+ picture stickers // Dec 24 2026: CapCut effects
 export const getFilter = k => FILTERS[k] || genFilter(k) || ccFilter(k); // c: = CapCut-style names (ccfilters.js)
 const BLUR = {};
 
@@ -204,6 +205,7 @@ function srcSize(el) {
 // draws a video/photo item. mod = changes from a transition {alpha,dx,dy,scale,rot,clip}
 export function drawMedia(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes) {
   if (!el) return;
+  it = kfItem(it, lt); // keyframes
   const [sw, sh] = srcSize(el);
   if (sw < 2) return;
   const c = it.crop || { l: 0, t: 0, r: 0, b: 0 };
@@ -347,6 +349,7 @@ function wrapLines(ctx, text, maxW) {
   return out;
 }
 export function drawText(ctx, it, W, H, lt, boxes) {
+  it = kfItem(it, lt); // keyframes
   if (it.pro && drawProSticker(ctx, it, W, H, lt, boxes, animState, shapeTf)) return; // Dec 24 2026: PRO motion stickers
   if ((it.img || it.lottie) && drawImgSticker(ctx, it, W, H, lt, boxes, animState, shapeTf)) return; // Dec 24 2026: picture stickers
   const a = animState(it.anim, lt, it.dur);

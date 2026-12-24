@@ -9,6 +9,7 @@ import { openPanel, closePanel, toast } from './tools.js';
 import { mixProject } from './audiomix.js';
 import { userKey, transcribe } from './aikey.js';
 import { drawText } from './render.js';
+import { kfShift } from './keyframes.js';
 import { linkFonts, wantFont } from './fonts.js';
 import './stageview.js';
 import { CAP_TPL, CAP_CATS, tplFields } from './captpl.js';
@@ -258,6 +259,7 @@ export function splitCaption(it) {
   change(P => {
     const B = JSON.parse(JSON.stringify(it)); B.id = uid();
     B.text = words.slice(k).join(' '); B.wt = part(k, n, cut, 1); B.start = +(it.start + it.dur * cut).toFixed(3); B.dur = +(it.dur * (1 - cut)).toFixed(3);
+    if (B.kf) B.kf = kfShift(B.kf, B.start - it.start);
     it.text = words.slice(0, k).join(' '); it.wt = part(0, k, 0, cut); it.dur = +(it.dur * cut).toFixed(3);
     P.texts.splice(P.texts.indexOf(it) + 1, 0, B);
   });
@@ -268,7 +270,7 @@ const POS = ['x', 'y', 'size', 'rot'];
 let was = null;
 const posOf = it => ({ id: it.id, v: POS.map(k => it[k]).join() });
 on(what => {
-  const it = S.P && selected(); if (!it || !it.caption) { was = null; return; }
+  const it = S.P && selected(); if (!it || !it.caption || (it.kf && it.kf.length)) { was = null; return; }
   if (what === 'edit' && applyAll && was && was.id === it.id && was.v !== posOf(it).v) for (const x of S.P.texts) if (x !== it && x.caption && x.capG === it.capG) for (const k of POS) x[k] = it[k];
   if (what === 'edit' || !was || was.id !== it.id) was = posOf(it);
 });

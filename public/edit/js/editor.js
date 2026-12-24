@@ -8,6 +8,7 @@ import { getGroup, setGroup, toolsFor, runTool, openPanel, closePanel, emptyPane
 import { exportVideo, exportPhoto, canExport } from './export.js';
 import { makeAllStrips } from './strip.js';
 import { TOOL_ICONS } from './icons.js';
+import { initPlaybar } from './playbar.js'; // Dec 24 2026: CapCut-style play bar, keyframes, linkage
 
 const $ = id => document.getElementById(id);
 const isPC = () => window.matchMedia('(min-width:900px)').matches;
@@ -51,6 +52,7 @@ export function initEditor(onBack) {
     renderTimeline(); drawTools(); player.refresh(); makeAllStrips();
     if (what === 'select' && S.sel && isPC()) autoPanel();
   });
+  initPlaybar();
 }
 
 export function showProject() {
@@ -116,6 +118,8 @@ function bindStage() {
     } else {
       // tap on the video = select the main clip under the playhead
       const l = layout(S.P).find(l => S.t >= l.start && S.t < l.end);
+      // already selected: drag moves the video, two fingers resize it (like CapCut)
+      if (l && S.sel && S.sel.id === l.clip.id && l.clip.tf) { cv.setPointerCapture(e.pointerId); drag = { kind: 'clip', it: l.clip, x0: e.clientX, y0: e.clientY, ox: l.clip.tf.x || 0, oy: l.clip.tf.y || 0, snapped: false }; return; }
       if (l) select('clip', l.clip.id); else select(null);
     }
   });
@@ -123,7 +127,7 @@ function bindStage() {
     if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (!drag) return;
     const r = cv.getBoundingClientRect();
-    if (!drag.snapped) { snapshot(); drag.snapped = true; }
+    if (!drag.snapped) { if (drag.kind === 'clip' && pts.size < 2 && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 5) return; snapshot(); drag.snapped = true; }
     if (pts.size === 2 && drag.d0) {
       const [a, b] = [...pts.values()]; const f = Math.hypot(a.x - b.x, a.y - b.y) / drag.d0;
       if (drag.kind === 'text') drag.it.size = Math.max(10, Math.min(1200, drag.s0 * f)); else drag.it.tf.scale = Math.max(0.05, Math.min(8, drag.s0 * f));
