@@ -63,16 +63,30 @@ export function fxRecipe(id) {
   const glow = b !== 'neonfx' && has(low, /neon|glow|light|laser|led|aura/) ? 'saturate(1.45) brightness(1.06)' : '';
   const mono = b !== 'bwflash' && has(low, /\bbw\b|b&w|mono|noir|gr[ae]y/) ? 'grayscale(1)' : '';
   const f = [(SEC_F[S.n] || ''), glow, mono, `contrast(${(1 + v).toFixed(2)})`].join(' ').replace(/\s+/g, ' ').trim();
-  const R = { n: name, s: S.n, g: S.g, b, p, t, m: b === 'neonfx' || S.n === 'Light' ? 'screen' : 'soft-light', f };
+  // Dec 24 2026 check: effects that only change colour got a gentle movement too, so every effect moves like CapCut's
+  const STILL = ['neonfx', 'roseglow', 'vignette', 'mirror', 'dream', 'letterbox', 'vhs', 'glitch', 'oldfilm', 'blurin'];
+  const mo = STILL.includes(b) ? ['zoom', 'breath', 'drift'][h % 3] : null;
+  const neg = has(low, /negative|invert/) ? ' invert(.88) hue-rotate(180deg)' : '';
+  const fx2 = neg + (b === 'glitch' ? ' contrast(1.12) saturate(1.15)' : b === 'blurin' ? ' brightness(1.05) saturate(1.08)' : '');
+  const R = { n: name, s: S.n, g: S.g, b, p, t, mo, m: b === 'neonfx' || S.n === 'Light' ? 'screen' : 'soft-light', f: (f + fx2).trim() };
   CACHE.set(id, R);
   return R;
 }
 export const fxName = id => (fxRecipe(id) || {}).n || '';
 
+/** Gentle movement for colour-only effects (called from render.js drawMedia). */
+export function fxMove(R, lt, prog, W) {
+  if (!R || !R.mo) return [1, 0];
+  if (R.mo === 'zoom') return [1 + 0.08 * prog, 0];
+  if (R.mo === 'breath') return [1 + 0.03 * Math.sin(lt * Math.PI * 1.6), 0];
+  return [1.04, Math.sin(lt * 0.9) * 0.015 * W];
+}
+
 /** Extra drawing for a CapCut effect, after the picture (colour layer + extra particles). */
 export function fxExtra(ctx, R, lt, bw, bh, particles) {
   if (R.t) {
     ctx.save(); ctx.filter = 'none'; ctx.globalCompositeOperation = R.m;
+    ctx.globalAlpha *= 0.72 + 0.28 * Math.sin(lt * 3.1); // the colour layer breathes
     ctx.fillStyle = R.t === 'rainbow' ? `hsla(${Math.round((lt * 140) % 360)},90%,60%,.24)` : R.t;
     ctx.fillRect(-bw / 2, -bh / 2, bw, bh); ctx.restore();
   }

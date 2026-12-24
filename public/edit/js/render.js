@@ -6,7 +6,7 @@ import { genFilter } from './filtergen.js';
 import { centerFor } from './vision.js';
 import { stabAt } from './stabilize.js';
 import { ccFilter } from './ccfilters.js';
-import { fxRecipe, fxExtra } from './ccfx.js'; // Dec 24 2026: CapCut effects
+import { fxRecipe, fxExtra, fxMove } from './ccfx.js'; // Dec 24 2026: CapCut effects
 export const getFilter = k => FILTERS[k] || genFilter(k) || ccFilter(k); // c: = CapCut-style names (ccfilters.js)
 const BLUR = {};
 
@@ -215,6 +215,7 @@ export function drawMedia(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes
   if (e === 'pulse') scale *= 1 + 0.035 * Math.abs(Math.sin(lt * Math.PI * 2));
   if (e === 'shake' || e === 'rgb') { dx += Math.sin(lt * 41) * 0.012 * W; dy += Math.cos(lt * 33) * 0.01 * H; }
   if (e === 'beatzoom') scale *= 1 + 0.08 * Math.max(0, 1 - (lt % 0.5) * 6);
+  if (R && R.mo) { const [ms, mdx] = fxMove(R, lt, prog, W); scale *= ms; dx += mdx; }
   const pxScale = H / 1920;
   let filt = filterString(it, pxScale);
   if (a.blur > 0.01) filt += ' blur(' + (a.blur * 22 * pxScale).toFixed(1) + 'px)';

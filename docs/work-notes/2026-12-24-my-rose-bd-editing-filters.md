@@ -68,3 +68,4 @@
   effectPanel. css/edit.css: .fx-* tile styles (picked tile moves like its effect). New photos img/models/p/23-31.
 - Honest limit: CapCut's real effect files can't be copied; looks are ours. Body effects don't cut the person out yet.
 - Undo: tools.js effects() back to catTiles(EFFECT_CATS…); remove the 3 render.js lines.
+- (12:55) Check of ALL 3,885: every effect runs (0 errors), every one changes the picture, colour-only ones got gentle movement (fxMove) and a breathing colour layer; 'Negative/Invert' names really invert. Remaining 'still at 2 sample times' = 17 B&W-flash effects, which do flash every 0.5 s.
