@@ -66,4 +66,4 @@ background:var(--wash),var(--bg);color:var(--ink);padding:4px 12px 18px;font-wei
 /* small laptops: the menu takes room, so boxes go two by two and nothing leaves the edge */
 .sdx .sd-g>*,.sdx .sd-tl>*{min-width:0}.sdx .sd-goal svg{max-width:100%}
 @media(min-width:760px) and (max-width:1279px){.sdx .sd-tl{grid-template-columns:1fr 1fr}.sdx .sd-c2,.sdx .sd-c1,.sdx .sd-cg{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:380px){.sdx .sd-dn{flex-wrap:wrap;justify-content:center}.sdx .sd-dn>.sd-lg{flex:1 1 100%;min-width:0}}
+@media(max-width:380px){.sdx .sd-dn{display:block}.sdx .sd-dn>svg{display:block;margin:0 auto 12px}.sdx .sd-lg{min-width:0}}
