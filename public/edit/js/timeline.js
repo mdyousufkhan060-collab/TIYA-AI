@@ -5,7 +5,7 @@ import { frameAt, clearWants } from './strip.js';
 import { kfMarks, kfShift } from './keyframes.js';
 import { endingBlock, endingWidth, bindEnding, edgeTick, endLen } from './ending.js';
 
-let host, sc, inner, pps = 60, ignoreScroll = false, onAdd = null, onTrans = null, onSide = null;
+let host, sc, inner, pps = 60, setAt = -9, topAt = 0, onAdd = null, onTrans = null, onSide = null;
 let ROW = 44, GAP = 6, TOP = 24, SUB = 32, fix = []; // phone: taller rows like CapCut (Dec 25 2026)
 const phone = () => !window.matchMedia('(min-width:900px)').matches;
 const TI = d => `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -16,13 +16,17 @@ export function initTimeline(el, opts) {
   host.innerHTML = '<div class="sc"><div class="in"></div></div><div class="ph"></div><div class="tl-fix"></div>';
   sc = host.querySelector('.sc'); inner = host.querySelector('.in');
   sc.addEventListener('scroll', () => {
-    paintStrips(); placeFixed();
-    if (ignoreScroll) { ignoreScroll = false; return; }
+    if (topAt !== sc.scrollTop) { topAt = sc.scrollTop; placeFixed(); } paintStrips();
+    // a move made by the player itself is never taken for a finger (that stopped the playing on slow phones)
+    if (Math.abs(sc.scrollLeft - setAt) < (player.isPlaying() ? 3 : 1.5)) return; setAt = -9;
     if (pinch) return;
     if (player.isPlaying()) player.pause();
     player.scrub(sc.scrollLeft / pps); edgeTick(sc.scrollLeft / pps); // the picture follows the finger
   }, { passive: true });
   sc.addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); zoom(e.deltaY < 0 ? 1.2 : 1 / 1.2); } }, { passive: false });
+  // a finger or the wheel on the timeline stops the playing at once, then it moves freely (like CapCut)
+  const stop = () => { if (player.isPlaying()) player.pause(); };
+  sc.addEventListener('touchmove', stop, { passive: true }); sc.addEventListener('wheel', stop, { passive: true }); sc.addEventListener('mousedown', e => { if (e.target === sc) stop(); });
   // two-finger pinch to zoom
   const pts = new Map(); let d0 = 0, p0 = pps;
   // two fingers only zoom: the browser must not scroll sideways at the same time (it pulled the video left / right)
@@ -146,7 +150,7 @@ function escapeHtml(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;
 export function syncScroll() {
   if (!sc || player.isScrubbing()) return;
   const want = Math.round(S.t * pps);
-  if (Math.abs(sc.scrollLeft - want) >= 1) { ignoreScroll = true; sc.scrollLeft = want; }
+  if (Math.abs(sc.scrollLeft - want) >= 1) { sc.scrollLeft = want; setAt = sc.scrollLeft; }
 }
 
 function bind() {

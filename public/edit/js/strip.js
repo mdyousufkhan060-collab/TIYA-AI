@@ -39,11 +39,12 @@ async function run(m) {
   const j = jobs.get(m.id); if (!j || j.run) return; j.run = true;
   const s = stripOf(m), w = Math.max(2, Math.round(H * (m.w || 9) / (m.h || 16)));
   const c = document.createElement('canvas'); c.width = w; c.height = H; const ctx = c.getContext('2d', { willReadFrequently: true });
-  let v = null, idle = 0;
+  let v = null, idle = 0, heldN = 0;
   try {
     while (idle < 12) {
       if (!media.has(m.id)) break;
-      if (performance.now() < holdUntil || document.hidden) { await wait(200); continue; }
+      if (performance.now() < holdUntil || document.hidden) { if (v && ++heldN > 5) { v.onerror = null; v.removeAttribute('src'); v.load(); v = null; } await wait(200); continue; } // playing: give the phone's decoder back
+      heldN = 0;
       // the nearest missing picture to the place you look at; then the rest of the video
       let best = -1, bd = Infinity; const at = focus / s.step;
       const scan = i => { if (i >= 0 && i < s.n && !s.url[i]) { const d = Math.abs(i - at); if (d < bd) { bd = d; best = i; } } };
