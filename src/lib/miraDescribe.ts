@@ -28,7 +28,7 @@ export async function miraDescribe(key: string, f: MiraFacts): Promise<{ short: 
 Use ONLY the FACTS. Never invent material, fabric, weight, size chart numbers, warranty, origin, discounts or delivery times that are not in the FACTS. No emoji, no ALL CAPS, no price inside the short text.
 Return ONLY JSON {"short":"...","full":"..."}.
 short: one sentence, max 150 characters, what it is and who it suits.
-full: 2 short sentences about the product from the facts, then lines starting with "• " for options, delivery, cash on delivery and return (only those in the FACTS). Max 700 characters.`;
+full: 2 short sentences: first what the buyer gets, then the feature in the FACTS that gives it (no praise words like best or premium), then lines starting with "• " for options, delivery, cash on delivery and return (only those in the FACTS). Max 700 characters.`;
   try {
     const res = await fetch('/api/gemini/chat', {
       method: 'POST',
