@@ -53,3 +53,24 @@
 .tp-wrap{justify-content:flex-start}
 .tp-thumb.dmw{height:auto!important;aspect-ratio:1;position:relative}
 @media (min-width:900px){#editor .main{grid-template-rows:minmax(0,1fr)}#panel{min-height:0;overflow:hidden}}
+/* auto captions (autocaption.js) */
+.cap-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:10px}
+.cap-t{display:flex;flex-direction:column;gap:3px;align-items:center;font:600 10.5px "Hind Siliguri","Poppins",sans-serif;color:var(--fg);background:none;padding:0 0 3px;min-width:0}
+.cap-t canvas{width:100%;aspect-ratio:3/2;display:block;border:1px solid var(--line)}
+.cap-t.a canvas{outline:2.5px solid var(--red);outline-offset:-2px}
+.cap-t span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cap-all{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;padding:4px 0 10px}
+.cap-all input{accent-color:var(--red);width:17px;height:17px}
+.cap-line{display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+.cap-tm{font-size:11px;color:var(--mut);min-width:36px;padding:8px 2px}
+.cap-line textarea{flex:1;min-width:0;resize:none;height:36px;padding:7px 8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:500 14px "Hind Siliguri","Poppins",sans-serif}
+.cap-del{padding:6px;font-size:14px}
+.cap-modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90;display:flex;align-items:center;justify-content:center}
+.cap-box{width:260px;background:var(--bg);color:var(--fg);border:1px solid var(--line);padding:20px 18px;text-align:center}
+.cap-wave{display:flex;gap:4px;height:44px;align-items:center;justify-content:center;margin-bottom:12px}
+.cap-wave i{width:4px;height:36px;background:var(--red);animation:capw 1s ease-in-out infinite}
+@keyframes capw{0%,100%{transform:scaleY(.2)}50%{transform:scaleY(1)}}
+.cap-tt{font-size:14px}.cap-bar{height:5px;background:var(--bg2);margin:10px 0 8px}.cap-bar i{display:block;height:5px;width:0;background:var(--red);transition:width .3s}
+.cap-box small{display:block;min-height:32px;font-size:11.5px;color:var(--mut)}
+.cap-x{width:100%;border:1px solid var(--line);padding:10px;font-weight:700;margin-top:4px;background:var(--bg);color:var(--fg)}
+@media (max-width:899px){body.tp-open #stage{flex:0 0 auto;min-height:0;height:calc(42vh - 56px);height:calc(42dvh - 56px)}}

@@ -394,13 +394,14 @@ export function drawText(ctx, it, W, H, lt, boxes) {
         const w0 = ctx.measureText(acc).width; acc += part; const w1 = ctx.measureText(acc).width;
         if (!part.trim()) continue;
         const ps = newState();
-        if (TA.pro) tapPartState(it.anim.in, lt, span, idx++, ps, { n: total, part, ox: (x + (w0 + w1) / 2) / (W * 0.25), oy: y / (H * 0.25) }); else textPartState(it.anim.in, lt, span, idx++, ps);
+        if (TA.pro) tapPartState(it.anim.in, lt, span, idx++, ps, { n: total, part, ox: (x + (w0 + w1) / 2) / (W * 0.25), oy: y / (H * 0.25), it }); else textPartState(it.anim.in, lt, span, idx++, ps);
         if (ps.alpha <= 0.001) continue;
         const txt = ps.txt != null ? ps.txt : part;
         ctx.save(); const ga = ctx.globalAlpha; ctx.globalAlpha = ga * Math.max(0, Math.min(1, ps.alpha));
         if (ps.mask) { ctx.beginPath(); ctx.rect(x + w0 - px * 0.1, y - lh / 2, (w1 - w0) + px * 0.2, lh); ctx.clip(); }
         ctx.translate(x + (w0 + w1) / 2 + ps.dx * W * 0.25, y + ps.dy * H * 0.25); ctx.rotate(ps.rot * Math.PI / 180); ctx.scale(ps.scale, ps.scale); shapeTf(ctx, ps);
         if (ps.blur > 0.01) ctx.filter = 'blur(' + (ps.blur * 10 * H / 1920).toFixed(1) + 'px)';
+        if (ps.box) { ctx.save(); ctx.shadowColor = 'transparent'; ctx.fillStyle = ps.box; const bw2 = ctx.measureText(txt).width; ctx.fillRect(-bw2 / 2 - px * 0.14, -px * 0.6, bw2 + px * 0.28, px * 1.2); ctx.restore(); }
         if (it.wa && !ps.col) drawWA(ctx, it.wa, txt, 0, 0, px, lt); else {
         if (ps.glow) { ctx.shadowColor = ps.glow; ctx.shadowBlur = px * 0.4; }
         if (it.stroke && it.strokeW) { ctx.lineJoin = 'round'; ctx.lineWidth = px * it.strokeW; ctx.strokeStyle = it.stroke; ctx.strokeText(txt, 0, 0); }

@@ -7,7 +7,8 @@
 // Preset fields: id, n (name), cat, src (style source), dur (suggested s), ease, stagger (s between letters/words),
 // mode (L letters · W words · Line lines), kind ('in' whole · 'loop' attention · 'part' per letter/word/line).
 
-import { IN2, LOOP2, PART2 } from './textanimpro2.js'; // part 2 (Dec 24 2026): Hover.dev, React Bits, Magic UI, GSAP, titles
+import { IN2, LOOP2, PART2 } from './textanimpro2.js';
+import { CAP_PART } from './captanim.js'; // caption word highlight (Dec 24 2026) // part 2 (Dec 24 2026): Hover.dev, React Bits, Magic UI, GSAP, titles
 const c1 = 1.70158, c3 = c1 + 1;
 const EZ = {
   linear: p => p, out: p => 1 - Math.pow(1 - p, 3), inOut: p => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2),
@@ -131,7 +132,7 @@ const PART = [
   ['breatheLetters', 'Breathing Letters', 'Webflow', 'L', 0.05, false, (p, s, c) => { s.alpha *= cl(p * 3); s.scale *= 1 + Math.sin(c.lt * 4 - c.i * 0.5) * 0.08; }],
 ];
 
-IN.push(...IN2); LOOP.push(...LOOP2); PART.push(...PART2);
+IN.push(...IN2); LOOP.push(...LOOP2); PART.push(...PART2, ...CAP_PART);
 export const TAP_IN = IN.map(([k, n, src, dur, f]) => ({ id: 'p:' + k, n, src, dur, f, cat: 'PRO ' + src }));
 export const TAP_LOOP = LOOP.map(([k, n, src, dur, f, gap]) => ({ id: 'p:' + k, n, src, dur, f, gap, cat: 'PRO ' + src }));
 export const TAP_PART = PART.map(([k, n, src, mode, stagger, cursor, f]) => ({ id: 'p:' + k, n, src, mode, stagger, cursor, f, cat: 'PRO Text · ' + src }));
@@ -162,7 +163,7 @@ export function tapPartState(id, lt, span, i, s, c) {
   const a = BY.get(id); if (!a || !TAP_PART.includes(a)) return false;
   const st = a.stagger * (span / 0.5);
   const p = a.cursor ? (lt >= i * st ? 1 : 0) : cl((lt - i * st) / Math.max(0.12, span));
-  a.f(p, s, { lt, i, n: c ? c.n : 1, part: c ? c.part : '', ox: c && c.ox || 0, oy: c && c.oy || 0 });
+  a.f(p, s, { lt, i, n: c ? c.n : 1, part: c ? c.part : '', ox: c && c.ox || 0, oy: c && c.oy || 0, it: c && c.it });
   return true;
 }
 /** reduced motion / weak phone: only the tiles in the panel stop moving (the video keeps its animation) */

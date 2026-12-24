@@ -13,6 +13,7 @@ import { TAP_IN_CATS, TAP_OUT_CATS, TAP_LOOP_CATS, TAP_PART_CATS } from './texta
 import { tapDemo } from './tapdemo.js';
 import { animDemo, libDemo, startLibDemos } from './demos.js';
 import { userKey, speak, VOICES } from './aikey.js';
+import { capAll, setCapAll, capSync, applyCapTpl, capTemplates } from './autocaption.js'; // captions: Templates tab + apply to all
 
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
 const SW = ['#ffffff', '#000000', '#e11d48', '#facc15', '#22c55e', '#3b82f6', '#a855f7', '#f97316', '#ec4899', '#14b8a6', '#6b7280', '#7f1d1d'];
@@ -20,11 +21,12 @@ let lastTab = 'Text', lastSeg = 'Basic', animSeg = 'In', fontLang = null;
 const TAB_OF = { Edit: 'Text', Style: 'Text', Fonts: 'Text', Size: 'Text', Effects: 'Effects', Animations: 'Animation', Templates: 'Text' };
 
 // one undo step per drag, then save
-function live(fn) { let snapped = false; return { input: v => { if (!snapped) { snapshot(); snapped = true; } fn(v); player.refresh(); emit('live'); }, done: () => { snapped = false; scheduleSave(); emit('edit'); } }; }
-const doChange = f => { change(f); player.refresh(); };
+function live(fn) { let snapped = false; return { input: v => { if (!snapped) { snapshot(); snapped = true; } fn(v); capSync(curIt); player.refresh(); emit('live'); }, done: () => { snapped = false; scheduleSave(); emit('edit'); } }; }
+let curIt = null; // the text being edited (captions copy its look to the others)
+const doChange = f => { change(P => { f(P); capSync(curIt); }); player.refresh(); };
 
 export function textEditor(it, tab) {
-  linkFonts();
+  linkFonts(); curIt = it;
   const start = TAB_OF[tab] || tab || lastTab;
   if (tab === 'Fonts') lastSeg = 'Font';
   openPanel('text', 'Text', b => {
@@ -32,17 +34,18 @@ export function textEditor(it, tab) {
     // ----- text box + ✓ -----
     const row = el('div', 'tp-inp'), ta = el('textarea'); ta.rows = 1; ta.value = it.text || ''; ta.placeholder = 'Enter text';
     const fit = () => { ta.style.height = 'auto'; ta.style.height = Math.min(96, ta.scrollHeight) + 'px'; };
-    const L = live(v => { it.text = v; });
+    const L = live(v => { it.text = v; if (it.wt && v.trim().split(/\s+/).length !== it.wt.length) delete it.wt; });
     ta.addEventListener('input', () => { L.input(ta.value); fit(); });
     ta.addEventListener('change', L.done);
     const ok = el('button', 'tp-ok', '✓'); ok.setAttribute('aria-label', 'Done'); ok.onclick = () => { ta.blur(); L.done(); };
     row.append(ta, ok); b.appendChild(row); setTimeout(fit, 0);
-    if (tab === 'Edit' || !tab) setTimeout(() => { ta.focus(); ta.select(); }, 80);
+    if ((tab === 'Edit' || !tab) && !it.caption) setTimeout(() => { ta.focus(); ta.select(); }, 80);
     // ----- tabs -----
     const bar = el('div', 'tp-tabs'), body = el('div', 'tp-body');
-    const TABS = { Text: textTab, Bubble: bubbleTab, Effects: effectsTab, Animation: animTab, Voice: voiceTab };
-    let cur = TABS[start] ? start : 'Text';
+    const TABS = { ...(it.caption ? { Templates: capTab } : {}), Text: textTab, Bubble: bubbleTab, Effects: effectsTab, Animation: animTab, Voice: voiceTab };
+    let cur = it.caption && (!tab || tab === 'Edit') ? 'Templates' : TABS[start] ? start : 'Text';
     const draw = () => { lastTab = cur; bar.innerHTML = ''; for (const n of Object.keys(TABS)) { const t = el('button', n === cur ? 'a' : '', n); t.onclick = () => { cur = n; draw(); }; bar.appendChild(t); } body.innerHTML = ''; TABS[cur](body, it, ta); };
+    if (it.caption) { const ck = el('label', 'cap-all', `<input type="checkbox" ${capAll() ? 'checked' : ''}> Apply to all captions`); ck.querySelector('input').onchange = e => { setCapAll(e.target.checked); if (e.target.checked) doChange(() => {}); }; b.append(bar, ck, body); draw(); return; }
     b.append(bar, body); draw();
   });
 }
@@ -62,7 +65,7 @@ function swatches(c, get, set, withNone) {
     c.innerHTML = '';
     for (const col of withNone ? ['', ...SW] : SW) { const x = el('button', 'tp-sw' + (get() === col ? ' a' : '')); x.style.background = col || 'repeating-linear-gradient(45deg,#ddd 0 4px,#fff 4px 8px)'; x.title = col || 'None'; x.onclick = () => { doChange(() => set(col)); d(); }; c.appendChild(x); }
     const pick = el('input', 'tp-pick'); pick.type = 'color'; pick.value = /^#[0-9a-f]{6}$/i.test(get() || '') ? get() : '#ffffff'; pick.title = 'More colours';
-    pick.oninput = () => { set(pick.value); player.refresh(); }; pick.onchange = () => { scheduleSave(); emit('edit'); d(); }; c.appendChild(pick);
+    pick.oninput = () => { set(pick.value); capSync(curIt); player.refresh(); }; pick.onchange = () => { scheduleSave(); emit('edit'); d(); }; c.appendChild(pick);
   };
   d();
 }
@@ -156,7 +159,6 @@ function presetGrid(body, it) {
 // ---------- Bubble tab: frames behind the text ----------
 const BUB_TYPES = ['box', 'bubble', 'lower', 'tag', 'banner', 'outline', 'underline', 'news'];
 const BUB_COL = [['#e11d48', '#ffffff'], ['#111111', '#facc15'], ['#ffffff', '#e11d48'], ['#facc15', '#111111'], ['#1d4ed8', '#ffffff'], ['#16a34a', '#ffffff']];
-const TC = document.createElement('canvas'); TC.width = 300; TC.height = 300;
 function bubbleThumb(cv, it, plate) {
   const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); c.fillStyle = '#2b3340'; c.fillRect(0, 0, cv.width, cv.height);
   const light = plate && ['#ffffff', '#facc15'].includes(plate.color) && ['box', 'bubble', 'lower', 'tag', 'banner', 'news'].includes(plate.type);
@@ -184,7 +186,12 @@ function bubbleTab(body, it) {
 }
 
 // ---------- Effects tab ----------
-function effectsTab(body, it) { textFxGrid(body, it); }
+function effectsTab(body, it) { textFxGrid(body, it, () => capSync(it)); }
+// ---------- Templates tab (captions only) ----------
+function capTab(body, it) {
+  capTemplates(body, it.capTpl, t => applyCapTpl(it, t));
+  const c = rowOf(body, 'Highlight color'); swatches(c, () => it.hlColor || '', v => { it.hlColor = v; });
+}
 
 // ---------- Animation tab: In · Out · Loop, search, ☆, names ----------
 const FAVK = 'mrbd-fav-tanim';

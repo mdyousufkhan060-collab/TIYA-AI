@@ -15,6 +15,7 @@ import { transitionDemo, animDemo, effectDemo, libDemo, startLibDemos } from './
 import { IN_CATS, OUT_CATS, COMBO_CATS, TEXT_CATS } from './animlib.js';
 import { TAP_IN_CATS, TAP_OUT_CATS, TAP_LOOP_CATS, TAP_PART_CATS } from './textanimpro.js'; // Dec 24 2026: PRO text animations
 import { tapDemo } from './tapdemo.js';
+import { autoCaptionPanel, editCaptions, toggleHighlight, splitCaption } from './autocaption.js'; // Dec 24 2026: free auto captions
 import { textEditor } from './textpanel.js'; // Dec 24 2026: one CapCut-style text editor (Text · Bubble · Effects · Animation · Voice)
 import { VISION_ACTIONS } from './visiontools.js';
 import { ENDING_TOOLS, ENDING_ACTIONS } from './ending.js';
@@ -196,6 +197,7 @@ export function toolsFor(sel) {
   if (sel.kind === 'overlay') return clipTools(it, true);
   if (sel.kind === 'text') {
     if (it.kind === 'sticker') return [...(it.pro ? [['pedit', '✎', 'Edit']] : []), ['tsize', '⤡', 'Size'], ['anim', '➚', 'Animation'], ['split', '✂', 'Split'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete']].map(x => [...x, 'ok']);
+    if (it.caption) return [['split', '✂', 'Split'], ['tedit', 'Aa', 'Style'], ['capedit', '☰', 'Edit captions'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete'], ['caphl', '✦', 'Highlight']].map(x => [...x, 'ok']);
     return [['tedit', '✎', 'Edit'], ['textfx', '✦', 'Effects'], ['tstyle', 'Aa', 'Styles'], ['tfont', 'F', 'Fonts'], ['tsize', '⤡', 'Size'], ['tanim', '➚', 'Animations'], ['split', '✂', 'Split'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete']].map(x => [...x, 'ok']);
   }
   if (sel.kind === 'audio') return [['split', '✂', 'Split'], ['volume', '🔊', 'Volume'], ['speed', '⇆', 'Speed'], ['beats', '⚑', 'Beats'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete']].map(x => [...x, 'ok']).concat(voiceBtns(it, ['noise', 'isolate', 'enhvoice']), [['audiofx', '⟳', 'Audio effects', 'ok', !!it.denoise && String(it.voiceMode || '').startsWith('fx:')]]);
@@ -256,6 +258,7 @@ const ACTIONS = {
     change(() => { it.stab = st; }); player.refresh(); toast('Stabilize চালু — হাতের কাঁপুনি কমানো হয়েছে');
   },
   captions() {
+    return autoCaptionPanel(); // Dec 24 2026 (owner): CapCut-style sheet, free on the device; the old one below stays unused
     if (!S.P.clips.length && !S.P.audios.length) return toast('আগে ভিডিও যোগ করুন');
     openPanel('captions', 'Auto captions', b => {
       if (!userKey()) { noKey(b); return; }
@@ -369,8 +372,11 @@ const ACTIONS = {
     });
   },
   // ----- clip / overlay -----
+  capedit(it) { editCaptions(it); },
+  caphl(it) { toggleHighlight(it); },
   split(it) {
     if (!it) return;
+    if (it.caption && S.sel.kind === 'text') return splitCaption(it);
     const kind = S.sel.kind, st = startOf(it), t = S.t;
     const dur = kind === 'text' ? it.dur : clipDur(it);
     if (t <= st + 0.05 || t >= st + dur - 0.05) return toast('প্লেহেড ক্লিপের মাঝখানে রাখুন');
