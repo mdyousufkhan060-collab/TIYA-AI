@@ -7,6 +7,7 @@ import { SFX, makeSfx } from './sfx.js';
 import { cleanMediaFor } from './denoise.js';
 import { TEXT_TEMPLATES } from './textplates.js';
 import { filterPanel } from './filterpanel.js';
+import { effectPanel } from './effectpanel.js'; // Dec 24 2026: CapCut's effects (ccfx.js)
 import { transitionDemo, animDemo, effectDemo, libDemo, startLibDemos } from './demos.js';
 import { IN_CATS, OUT_CATS, COMBO_CATS, TEXT_CATS } from './animlib.js';
 import { VISION_ACTIONS } from './visiontools.js';
@@ -426,7 +427,8 @@ const ACTIONS = {
   filters(it, tab) { filterPanel(it, typeof tab === 'string' ? tab : 'Filters'); },
   aiquality(it) { filterPanel(it, 'Video quality'); },
   effects(it) {
-    openPanel('effects', 'Effects', b => catTiles(b, EFFECT_CATS, () => it.effect, k => { it.effect = k; }, { icon: k => EFX_ICON[k] || '✦', demo: k => effectDemo(k), preview: () => { const [a, b2] = itemSpan(it); previewPart(a, Math.min(2.5, b2 - a)); }, all: k => S.P.clips.forEach(c => { c.effect = k; }) }));
+    // Dec 24 2026 (owner): CapCut's Video effects + Body effects replace our old Effects tabs (effectpanel.js)
+    effectPanel(it, { preview: () => { const [a, b2] = itemSpan(it); previewPart(a, Math.min(2.5, b2 - a)); } });
   },
   anim(it) {
     const isText = S.sel.kind === 'text';

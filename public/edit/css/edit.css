@@ -431,3 +431,22 @@ body.dark #alltools .at-x{background:rgba(40,40,44,.9);color:#fff}
 #timeline .endblk img{width:20px;height:20px;object-fit:contain;flex:none}
 #timeline .endblk span{white-space:nowrap}
 #timeline .endblk.sel{border:2px solid #fff;outline:1px solid #e11d48}
+/* Dec 24 2026 — Effects panel like CapCut (effectpanel.js): photo tiles, small effect sign, name under; the picked
+   tile (and the one under the mouse) moves the way its effect moves */
+.fx-t .fp-n{background:linear-gradient(transparent,rgba(0,0,0,.78));font-weight:700}
+.fx-t .fx-ic{position:absolute;left:4px;top:3px;font-size:12px;line-height:1;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.fx-t .fp-img{transition:transform .2s}
+@keyframes fxShake{0%,100%{transform:translate(0,0)}25%{transform:translate(-3%,1%)}50%{transform:translate(2%,-2%)}75%{transform:translate(-1%,2%)}}
+@keyframes fxZoom{0%{transform:scale(1)}100%{transform:scale(1.18)}}
+@keyframes fxZoomOut{0%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes fxPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes fxFlash{0%,100%{opacity:1}10%{opacity:.35}20%{opacity:1}}
+@keyframes fxGlitch{0%,100%{transform:translate(0)}20%{transform:translate(-4%,0) skewX(4deg)}40%{transform:translate(3%,0)}60%{transform:translate(-2%,0) skewX(-3deg)}}
+@keyframes fxHue{0%{filter:hue-rotate(0)}100%{filter:hue-rotate(360deg)}}
+.fx-t.a .fp-img,.fx-t:hover .fp-img{animation:fxPulse 1.4s ease-in-out infinite}
+.fx-t.fx-shake.a .fp-img,.fx-t.fx-shake:hover .fp-img{animation:fxShake .35s linear infinite}
+.fx-t.fx-slowzoom.a .fp-img,.fx-t.fx-slowzoom:hover .fp-img{animation:fxZoom 1.6s ease-in-out infinite alternate}
+.fx-t.fx-zoomout.a .fp-img,.fx-t.fx-zoomout:hover .fp-img{animation:fxZoomOut 1.6s ease-in-out infinite alternate}
+.fx-t.fx-flash.a .fp-img,.fx-t.fx-flash:hover .fp-img,.fx-t.fx-bwflash.a .fp-img,.fx-t.fx-bwflash:hover .fp-img{animation:fxFlash 1s linear infinite}
+.fx-t.fx-glitch.a .fp-img,.fx-t.fx-glitch:hover .fp-img,.fx-t.fx-rgb.a .fp-img,.fx-t.fx-rgb:hover .fp-img,.fx-t.fx-vhs.a .fp-img,.fx-t.fx-vhs:hover .fp-img{animation:fxGlitch .5s steps(3) infinite}
+.fx-t.a .fp-tint,.fx-t:hover .fp-tint{animation:fxHue 3s linear infinite}

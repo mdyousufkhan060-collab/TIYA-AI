@@ -6,6 +6,7 @@ import { genFilter } from './filtergen.js';
 import { centerFor } from './vision.js';
 import { stabAt } from './stabilize.js';
 import { ccFilter } from './ccfilters.js';
+import { fxRecipe, fxExtra } from './ccfx.js'; // Dec 24 2026: CapCut effects
 export const getFilter = k => FILTERS[k] || genFilter(k) || ccFilter(k); // c: = CapCut-style names (ccfilters.js)
 const BLUR = {};
 
@@ -207,7 +208,8 @@ export function drawMedia(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes
   let scale = (tf.scale || 1) * a.scale * (mod.scale || 1), dx = a.dx * W + (mod.dx || 0), dy = a.dy * H + (mod.dy || 0);
   if (it.stab) { const st = it.reverse ? (it.out - lt * (it.speed || 1)) : ((it.in || 0) + lt * (it.speed || 1)); const [sx2, sy2] = stabAt(it.stab, st); scale *= 1.08; dx += sx2 * bw * scale; dy += sy2 * bh * scale; }
   if (!isOverlay && it.vis && it.vis.reframe) { const c = centerFor(it); if (c) { const mx = Math.max(0, (bw - W) / 2), my = Math.max(0, (bh - H) / 2); dx += Math.max(-mx, Math.min(mx, (0.5 - c[0]) * bw)); dy += Math.max(-my, Math.min(my, (0.5 - c[1]) * bh)); } }
-  const e = it.effect || 'none', prog = dur > 0 ? lt / dur : 0;
+  const R = fxRecipe(it.effect); // Dec 24 2026: CapCut effect names (ccfx.js) run on the effects below
+  const e = R ? R.b : (it.effect || 'none'), prog = dur > 0 ? lt / dur : 0;
   if (e === 'slowzoom') scale *= 1 + 0.15 * prog;
   if (e === 'zoomout') scale *= 1.15 - 0.15 * prog;
   if (e === 'pulse') scale *= 1 + 0.035 * Math.abs(Math.sin(lt * Math.PI * 2));
@@ -217,6 +219,7 @@ export function drawMedia(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes
   let filt = filterString(it, pxScale);
   if (a.blur > 0.01) filt += ' blur(' + (a.blur * 22 * pxScale).toFixed(1) + 'px)';
   const pre = (getFilter(it.filter) || FILTERS.none).f;
+  if (R && R.f) filt += ' ' + R.f;
   if (e === 'dream') filt += ' blur(' + (2 * pxScale).toFixed(1) + 'px) brightness(1.1) saturate(1.2)';
   if (e === 'oldfilm') filt += ' sepia(.6) contrast(1.1)';
   if (e === 'bwflash' && Math.floor(lt * 2) % 2 === 1) filt += ' grayscale(1)';
@@ -292,6 +295,7 @@ export function drawMedia(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes
     ctx.fillStyle = 'rgba(40,30,20,.35)';
     for (let i = 0; i < 3; i++) { const x = ((Math.sin(seed * 12.9898 + i * 78.233) * 43758.5453) % 1 + 1) % 1; ctx.fillRect(-bw / 2 + x * bw, -bh / 2, Math.max(1, bw * 0.002), bh); }
   }
+  if (R) fxExtra(ctx, R, lt, bw, bh, particles);
   ctx.restore();
   if (boxes && isOverlay) boxes[it.id] = { cx, cy, w: bw * scale, h: bh * scale };
 }

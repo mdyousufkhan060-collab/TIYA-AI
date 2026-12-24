@@ -58,3 +58,13 @@
   section, so ids already used in saved projects (c:<s>:<f>) still point to the same filter.
 - (11:55) Filter tiles: owner's 21 photos (img/models/p/01-22.jpg, 05 was a duplicate) mixed with his two people (every 4th tile); each section has its own photo set (models.js SETS/SCENE), filterpanel passes the tile number.
 - (12:05) Owner swapped his two people: new young woman (blue-wall photo) + red T-shirt boy replace the hoodie man / black-shirt woman everywhere (w-/m-<bg>.jpg on filter tiles, w-cut/m-cut.png on transitions & animations). Cut with selfie segmentation + grabCut, blue spill removed (/tmp/cut pipeline).
+
+## Effects like CapCut (Dec 24 2026 12:10 owner)
+- Read every CapCut desktop effect on the owner's laptop: Video effects 25 sections + Body effects 17 sections = 3,885 names
+  (docs/capcut-effect-names.txt; Hits vs NEW split is approximate — CapCut shows them in one stream).
+- js/ccfxdata.js (names), js/ccfx.js (id x:<sec>:<i> → recipe: base effect from words in the name + colour layer + extra
+  particles + small colour change; fxExtra draws the extra), js/effectpanel.js (panel: Video effects · Body effects tabs,
+  🔍 · ☆ · sections, photo tiles, Apply to all). render.js: 3 small lines (fxRecipe/filter/fxExtra). tools.js: effects() →
+  effectPanel. css/edit.css: .fx-* tile styles (picked tile moves like its effect). New photos img/models/p/23-31.
+- Honest limit: CapCut's real effect files can't be copied; looks are ours. Body effects don't cut the person out yet.
+- Undo: tools.js effects() back to catTiles(EFFECT_CATS…); remove the 3 render.js lines.
