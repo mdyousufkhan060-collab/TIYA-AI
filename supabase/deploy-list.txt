@@ -9,6 +9,5 @@
 # 2026-12-25 13:10 new names of the 16 demo shops (_shared/shopPicker.ts)
 # 2026-12-25 14:30 MIRA daily look: our help is never called free, "কোনটা বেচলে", food packets in photos; test first, live after
 # 2026-12-25 14:50 a new shop's own address finishes by itself (store-subdomain, cron shop-address-run)
-# 2026-12-25 15:00 MIRA knows what every shop design can sell, also from a photo (_shared/shopRange.ts); test copy first
-store-subdomain --no-verify-jwt
+# 2026-12-25 15:00 MIRA knows what every shop design can sell, also from a photo (_shared/shopRange.ts); test copy first; 15:05 says the shop name
 mira-test --no-verify-jwt
