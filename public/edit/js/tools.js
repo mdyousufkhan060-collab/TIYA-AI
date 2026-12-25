@@ -579,8 +579,9 @@ const ACTIONS = {
 
 // 🔒 Dec 25 2026 11:25 (owner): these buttons open the clip panel at the right page; the panels above stay for the cover page and as they were
 const onClip = (tab, sub, old) => it => { if (it && it.id !== 'cover' && it.media) return clipPanel(it, tab, sub); if (old) return old(it); };
-for (const [k, tab, sub] of [['speed', 'Speed'], ['volume', 'Audio', 'Basic'], ['noise', 'Audio', 'Basic'], ['isolate', 'Audio', 'Basic'], ['enhvoice', 'Audio', 'Basic'], ['audiofx', 'Audio', 'Voice changer'], ['transform', 'Video', 'Basic'], ['opacity', 'Video', 'Basic'], ['motionblur', 'Video', 'Basic'], ['mask', 'Video', 'Mask'], ['removebg', 'Video', 'Remove BG'], ['adjust', 'Adjust']]) ACTIONS[k] = onClip(tab, sub, ACTIONS[k]);
+for (const [k, tab, sub] of [['speed', 'Speed'], ['volume', 'Audio', 'Basic'], ['isolate', 'Audio', 'Basic'], ['enhvoice', 'Audio', 'Basic'], ['audiofx', 'Audio', 'Voice changer'], ['transform', 'Video', 'Basic'], ['opacity', 'Video', 'Basic'], ['motionblur', 'Video', 'Basic'], ['mask', 'Video', 'Mask'], ['removebg', 'Video', 'Remove BG'], ['adjust', 'Adjust']]) ACTIONS[k] = onClip(tab, sub, ACTIONS[k]);
 ACTIONS.anim = (old => it => (S.sel && S.sel.kind !== 'text' && it && it.media && it.id !== 'cover' ? clipPanel(it, 'Animation') : old(it)))(ACTIONS.anim);
+ACTIONS.noise = it => { if (it && it.media) return import('./noisepanel.js').then(m => m.noisePanel(it)); }; // 🔒 Dec 25 2026 16:52 (owner): one switch, the whole video
 ACTIONS.clippanel = it => { if (it) clipPanel(it); };
 
 const STICKERS = {

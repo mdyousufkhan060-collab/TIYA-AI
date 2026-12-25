@@ -72,3 +72,5 @@
 .fa-ft{margin-top:8px}.fa-ft .sp{flex:1}.fa-ft .pu-btn{height:32px;padding:0 11px;font-size:12px}
 @media (min-width:900px){.fa-ic{flex-wrap:wrap;overflow:visible;gap:10px 0;margin:0 -4px 8px;padding:0}.fa-ic .fp-ic{flex:0 0 20%;font-size:11px}.fa-ic .fp-ic .c{width:42px;height:42px}.fa-t.pu{order:-1;border-bottom:1px solid var(--line);margin-bottom:12px;padding-bottom:8px}}
 #panel .ph2 .fp-tabs:not(.cp-tabs)+.sp{display:none!important}
+/* 🔒 Dec 25 2026 16:52 Reduce noise: one switch */
+.nz{position:relative;display:flex;align-items:center;gap:12px;min-height:64px;padding-bottom:6px}.nz b{flex:1;font-size:15px;font-weight:600}.nz>i{font-style:normal;font-size:13px;font-weight:600;color:var(--red);font-variant-numeric:tabular-nums}.nz>s{position:absolute;left:0;bottom:0;height:3px;background:var(--red);transition:width .2s}

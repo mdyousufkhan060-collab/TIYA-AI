@@ -3,6 +3,7 @@
 import { media, uid, loadInfo, emit } from './store.js';
 import { decode } from './audiomix.js';
 import { cleanChannel } from './voicedsp.js';
+import { pureVoice } from './purevoice.js'; // 🔒 Dec 25 2026 16:52: Reduce noise = only the voice stays
 
 export function wavBlob(chs, sr) {
   const n = chs[0].length, c = chs.length, ab = new ArrayBuffer(44 + n * c * 2), v = new DataView(ab);
@@ -27,8 +28,10 @@ export async function cleanMediaFor(mid, onStep, mode = 'noise') {
   const job = (async () => {
     const buf = await decode(mid); if (!buf) return null;
     const n = Math.min(2, buf.numberOfChannels), chs = [];
-    for (let c = 0; c < n; c++) chs.push(await cleanChannel(buf.getChannelData(c), buf.sampleRate, mode, p => onStep && onStep((c + p) / n)));
-    const blob = wavBlob(chs, buf.sampleRate);
+    if (mode === 'noise') { const r = await pureVoice(buf, p => onStep && onStep(p)).catch(e => { console.warn('pure voice', e && e.message); return null; }); if (r) chs.push(...r); } // old way only when this device cannot run it
+    const sr = chs.length ? 48000 : buf.sampleRate;
+    if (!chs.length) for (let c = 0; c < n; c++) chs.push(await cleanChannel(buf.getChannelData(c), buf.sampleRate, mode, p => onStep && onStep((c + p) / n)));
+    const blob = wavBlob(chs, sr);
     const id = uid();
     const cm = { id, blob, url: URL.createObjectURL(blob), kind: 'audio', name: (m.name || 'sound') + ' (' + NAMES[mode] + ')', dur: buf.duration, w: 0, h: 0, thumb: '' };
     await loadInfo(cm); cm.dur = buf.duration; media.set(id, cm);
