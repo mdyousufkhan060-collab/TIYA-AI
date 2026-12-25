@@ -5,6 +5,7 @@ import { renderCover } from './cover.js'; // Dec 25 2026: the project's cover = 
 import { ensureFonts } from './fonts.js'; // Dec 24 2026: load the fonts the texts use before the first frame
 import { drawFrame } from './render.js';
 import { srcOf } from './speedcurve.js';
+import { openFrames } from './framereader.js'; // 🔒 Dec 25 2026: fast export
 import { mixProject } from './audiomix.js';
 import { Mp4Writer } from './mp4.js';
 import { endPick, drawEnd } from './endcard.js';
@@ -48,6 +49,10 @@ async function seekTo(v, t, tol) {
   try { v.currentTime = t; } catch (e) { return; }
   await p;
 }
+// a pause for the page that a phone does not slow down when another app is in front (Dec 25 2026)
+const ch = new MessageChannel(), waiting = []; ch.port1.onmessage = () => { const f = waiting.shift(); if (f) f(); };
+const breathe = () => new Promise(r => { waiting.push(r); ch.port2.postMessage(0); });
+const roomIn = enc => new Promise(r => { const t = setTimeout(r, 250); enc.addEventListener('dequeue', () => { clearTimeout(t); r(); }, { once: true }); });
 
 // opts: {short:1080, fps:30, endBanner:true, onProgress(p,text), isCancelled()}
 export async function exportVideo(P, opts) {
@@ -69,23 +74,29 @@ export async function exportVideo(P, opts) {
   if (!vcfg) throw new Error('codec');
   const acfg = await pickAudioConfig();
 
-  opts.onProgress && opts.onProgress(0, 'sound');
-  let mixed = null;
-  if (acfg) mixed = await mixProject(P, total + endLen, 48000, p => opts.onProgress && opts.onProgress(p * 0.05, 'sound'));
+  // the sound is mixed while the pictures are being made (Dec 25 2026)
+  let sndErr = null; const mixing = acfg ? mixProject(P, total + endLen, 48000).catch(e => { sndErr = e; return null; }) : Promise.resolve(null);
+  opts.onProgress && opts.onProgress(0, 'video');
 
-  const writer = new Mp4Writer({ width: W, height: H }, mixed ? { codec: acfg.kind, sampleRate: 48000, channels: 2 } : null);
+  const writer = new Mp4Writer({ width: W, height: H }, acfg ? { codec: acfg.kind, sampleRate: 48000, channels: 2 } : null);
   let encErr = null;
   const venc = new VideoEncoder({ output: (c, m) => writer.addVideoChunk(c, m), error: e => { encErr = e; } });
   venc.configure(vcfg);
 
-  // one hidden video element per video item, used for exact-frame seeking
-  const els = new Map();
-  const all = [...P.clips, ...P.overlays];
-  for (const it of all) {
-    const m = media.get(it.media); if (!m) continue;
-    if (m.kind === 'video') els.set(it.id, await makeVideoEl(m.url));
-  }
-  const getEl = it => { const m = media.get(it.media); if (!m) return null; return m.kind === 'image' ? m.img : els.get(it.id); };
+  // where the pictures of each video item come from: read straight from the file (fast), or a hidden <video> that jumps
+  // from picture to picture (reversed clips and files the reader does not know). Opened when needed, closed after use.
+  const els = new Map(), now = new Map(), free = new Map(); // item -> <video> | item -> {rd, el} | file -> readers at rest
+  const isVideo = it => { const m = media.get(it.media); return m && m.kind === 'video' ? m : null; };
+  const oldWay = async (it, m, t) => { let v = els.get(it.id); if (!v) els.set(it.id, v = await makeVideoEl(m.url)); await seekTo(v, t, it.slowm ? 0.003 : tol); return v; };
+  const picture = async (it, t) => {
+    const m = isVideo(it); if (!m) return; let q = now.get(it.id);
+    if (!q) { const idle = free.get(m); q = { m, rd: it.reverse ? null : idle && idle.length ? idle.pop() : await openFrames(m, makeVideoEl, seekTo) }; now.set(it.id, q); }
+    if (q.rd) try { q.el = await q.rd.at(t); return; } catch (e) { console.warn('fast export stopped, old way', e && e.message); q.rd.rest(); q.rd = null; }
+    q.el = await oldWay(it, m, t);
+  };
+  const putAway = keep => { for (const [id, q] of now) if (!keep.has(id)) { now.delete(id); if (q.rd) { (free.get(q.m) || free.set(q.m, []).get(q.m)).push(q.rd); } /* the next clip of the same file goes on with it */ const v = els.get(id); if (v) { els.delete(id); v.removeAttribute('src'); v.load(); } } };
+  const closeAll = () => { putAway(new Set()); for (const l of free.values()) for (const rd of l) rd.rest(); free.clear(); };
+  const getEl = it => { const m = media.get(it.media); if (!m) return null; return m.kind === 'image' ? m.img : (now.get(it.id) || {}).el; };
 
   const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d', { alpha: false });
@@ -95,10 +106,10 @@ export async function exportVideo(P, opts) {
   const srcTime = (it, lt) => it.reverse ? Math.max(it.in, srcOf(it, lt)) : Math.min(it.out - 0.001, srcOf(it, lt)); // speedcurve.js
 
   const paintAt = async (c, t, tag) => {
-    const seeks = [];
-    for (const l of L) if (t >= l.start && t < l.end) { const v = els.get(l.clip.id); if (v) seeks.push(seekTo(v, srcTime(l.clip, t - l.start), l.clip.slowm ? 0.003 : tol)); }
-    for (const o of P.overlays) { const d = clipDur(o); if (t >= o.start && t < o.start + d) { const v = els.get(o.id); if (v) seeks.push(seekTo(v, srcTime(o, t - o.start), o.slowm ? 0.003 : tol)); } }
-    await Promise.all(seeks);
+    const seeks = [], on = new Set();
+    for (const l of L) if (t >= l.start && t < l.end) { on.add(l.clip.id); seeks.push([l.clip, t - l.start]); }
+    for (const o of P.overlays) { const d = clipDur(o); if (t >= o.start && t < o.start + d) { on.add(o.id); seeks.push([o, t - o.start]); } }
+    putAway(on); await Promise.all(seeks.map(([it, lt]) => picture(it, srcTime(it, lt))));
     const vis = [];
     for (const l of L) if (t >= l.start && t < l.end && needsVision(l.clip)) vis.push(processItem(l.clip, getEl(l.clip), tag));
     for (const o of P.overlays) { const d = clipDur(o); if (t >= o.start && t < o.start + d && needsVision(o)) vis.push(processItem(o, getEl(o), tag)); }
@@ -107,7 +118,7 @@ export async function exportVideo(P, opts) {
   };
   let cover = null; try { cover = await renderCover(P, W, H, (c, t) => paintAt(c, Math.min(t, Math.max(0, (L.length ? L[L.length - 1].end : total) - 0.04)), 'cov')); } catch (e) { console.warn('cover', e); }
 
-  for (let i = 0; i < frames + endFrames; i++) {
+  try { for (let i = 0; i < frames + endFrames; i++) {
     if (opts.isCancelled && opts.isCancelled()) { try { venc.close(); } catch (e) {} throw new Error('cancel'); }
     if (encErr) throw encErr;
     const t = i / fps;
@@ -120,13 +131,14 @@ export async function exportVideo(P, opts) {
     const frame = new VideoFrame(canvas, { timestamp: Math.round(t * 1e6), duration: Math.round(1e6 / fps) });
     venc.encode(frame, { keyFrame: i % (fps * 2) === 0 });
     frame.close();
-    while (venc.encodeQueueSize > 6) await new Promise(r => setTimeout(r, 4));
-    if (i % 3 === 0) { opts.onProgress && opts.onProgress(0.05 + 0.85 * (i / (frames + endFrames)), 'video'); await new Promise(r => setTimeout(r, 0)); }
-  }
+    while (venc.encodeQueueSize > 6 && !encErr) await roomIn(venc);
+    if (i % 3 === 0) { opts.onProgress && opts.onProgress(0.92 * (i / (frames + endFrames)), 'video'); await breathe(); }
+  } } finally { closeAll(); }
   await venc.flush(); venc.close();
+  const mixed = await mixing; if (sndErr) throw sndErr;
 
   if (mixed) {
-    opts.onProgress && opts.onProgress(0.92, 'sound');
+    opts.onProgress && opts.onProgress(0.93, 'sound');
     const aenc = new AudioEncoder({ output: (c, m) => writer.addAudioChunk(c, m), error: e => { encErr = e; } });
     aenc.configure(acfg.cfg);
     const n = mixed.length, CH = 2, step = 1024;
@@ -137,12 +149,11 @@ export async function exportVideo(P, opts) {
       data.set(L0.subarray(s, s + len), 0); data.set(R0.subarray(s, s + len), len);
       const ad = new AudioData({ format: 'f32-planar', sampleRate: 48000, numberOfFrames: len, numberOfChannels: CH, timestamp: Math.round(s / 48000 * 1e6), data });
       aenc.encode(ad); ad.close();
-      while (aenc.encodeQueueSize > 20) await new Promise(r => setTimeout(r, 2));
+      while (aenc.encodeQueueSize > 40 && !encErr) await roomIn(aenc);
     }
     await aenc.flush(); aenc.close();
     if (encErr) throw encErr;
   }
-  for (const v of els.values()) { v.removeAttribute('src'); v.load(); }
   opts.onProgress && opts.onProgress(1, 'done');
   return { blob: writer.finish(), W, H, cover };
 }
