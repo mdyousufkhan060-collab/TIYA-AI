@@ -15,3 +15,11 @@ Ready packs found (After Effects / Premiere title packs, Lottie) do not open in 
 
 ## Undo
 Revert the commit. Security: no new address, no new data sent; CSP unchanged. Store update: none (web page).
+
+## Dec 25 11:04 — all the Animation names (owner: "সবগুলো ইউজ কর")
+- Read every group on his PC down to its last name. 463 → 1,482 animations (In 855 · Out 370 · Combo 257).
+- New file `public/edit/js/vanimmore.js`: the rest of the names, their steps, 14 more opening shapes, TV snow. `vanimdata.js` joins the two lists; a name that already worked keeps its steps and its id, so saved projects do not change.
+- Names cut short on his screen ("Trian…eveal") were completed by us. Movements are our own code, no files of another company.
+- `vanim.js`: copies (echo) now show on top, many photo prints finish in time, springy shapes open a little slower.
+- Test: /tmp/van.py style sheet (all drawn at 2 moments), a check that no two look the same and none jumps at the end, real editor phone 390 + PC 1440, 1080p export.
+- Undo: remove the import of vanimmore.js and the three "for" lines in vanimdata.js (projects that use a new name then show no animation).
