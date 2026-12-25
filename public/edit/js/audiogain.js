@@ -3,7 +3,8 @@
 export const CHANNELS = { none: 'None', left: 'Left channel to both', right: 'Right channel to both', swap: 'Swap left and right', mono: 'Mix both (mono)' };
 export const toDb = v => (v <= 0.001 ? -60 : 20 * Math.log10(v)), fromDb = d => (d <= -60 ? 0 : Math.pow(10, d / 20));
 /** gain of an item: volume × what Normalize loudness worked out */
-export const loudOf = it => (it.volume ?? 1) * (it.norm && it.norm.on ? it.norm.g : 1);
+export const loudOf = it => (it.hd || it.mt ? 0 : 1) * ( // hd = hidden, mt = muted (track buttons on the PC, Dec 25 2026)
+  it.volume ?? 1) * (it.norm && it.norm.on ? it.norm.g : 1);
 /** connects a → b with the chosen ears */
 export function channelNodes(ctx, a, chan) {
   if (!chan || chan === 'none') return a;

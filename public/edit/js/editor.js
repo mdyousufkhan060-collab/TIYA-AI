@@ -13,6 +13,7 @@ import { bindStage } from './stagedrag.js'; // Dec 24 2026: move + resize on the
 import { initStageHandles } from './stagehandles.js'; // Dec 25 2026: ✕ ✎ ⧉ ⤡ on the chosen item
 import { showSharePage } from './sharepage.js'; // Dec 25 2026: saves by itself, then CapCut-style share page
 import { initPlaybar } from './playbar.js'; // Dec 24 2026: CapCut-style play bar, keyframes, linkage
+import { initDesk } from './desk.js'; // 🔒 Dec 25 2026 16:20: the whole computer screen
 
 const $ = id => document.getElementById(id);
 const isPC = () => window.matchMedia('(min-width:900px)').matches;
@@ -33,7 +34,7 @@ export function initEditor(onBack) {
   $('pjName').onclick = () => { const n = prompt('Project name', S.P.name); if (n && n.trim()) { snapshot(); S.P.name = n.trim().slice(0, 60); scheduleSave(); emit('edit'); } };
   window.addEventListener('resize', () => { player.fit(); drawTools(); });
   document.addEventListener('keydown', e => {
-    if ($('editor').classList.contains('hide') || /INPUT|TEXTAREA/.test(document.activeElement.tagName) || document.querySelector('#covpage,#xscreen.on')) return;
+    if (isPC() || $('editor').classList.contains('hide') || /INPUT|TEXTAREA/.test(document.activeElement.tagName) || document.querySelector('#covpage,#xscreen.on')) return;
     if (e.code === 'Space') { e.preventDefault(); player.toggle(); }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
     if (e.key === 'Delete' && S.sel) runTool('delete', 'ok');
@@ -57,6 +58,7 @@ export function initEditor(onBack) {
     if (what === 'select' && S.sel && isPC()) autoPanel();
   });
   initPlaybar();
+  initDesk({ exp, onVideo: doExport, home: onBack });
 }
 
 export function showProject() {

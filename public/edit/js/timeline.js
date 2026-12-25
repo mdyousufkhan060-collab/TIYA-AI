@@ -56,7 +56,7 @@ function assignRows(items, start, dur) {
 }
 
 export function renderTimeline() {
-  if (!host || !S.P) return;
+  if (!host || !S.P || !phone()) return; // computer: desktl.js (Dec 25 2026)
   const P = S.P, p = pad(), total = totalDur(P);
   const width = p * 2 + (Math.max(total, 1) + endLen(P)) * pps;
   const ph = phone(); [ROW, GAP, TOP, SUB] = ph ? [52, 8, 30, 34] : [44, 6, 24, 32]; fix = [];

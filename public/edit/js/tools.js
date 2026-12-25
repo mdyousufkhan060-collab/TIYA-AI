@@ -38,14 +38,18 @@ const SOON_MSG = 'Coming soon';
 
 // ---------- panel helpers ----------
 const panel = () => document.getElementById('panel');
-let panelId = '';
+let panelId = '', libId = '';
+// 🔒 Dec 25 2026 16:20 (owner: the computer like his PC app): on a computer the things to choose from open top left (desk.js),
+// the settings of the chosen clip stay at the right. Phone and the cover page: as before.
+const LIB = new Set(['filters', 'effects', 'transition', 'textfx', 'texttpl', 'stickers', 'captions', 'audio', 'tts', 'capedit', 'translate', 'desklib']);
+const libHost = id => (LIB.has(id) && window.matchMedia('(min-width:900px)').matches && !document.getElementById('covpage') ? document.getElementById('dlib') : null);
 export function openPanel(id, title, build) {
-  panelId = id;
-  const p = panel(); p.classList.remove('empty');
+  const lib = libHost(id); if (lib) libId = id; else panelId = id;
+  const p = lib || panel(); p.classList.remove('empty');
   p.innerHTML = `<div class="ph2"><span>${title}</span><div class="sp"></div><button class="ok" aria-label="Done">✓</button></div><div class="pb"></div>`;
   p.querySelector('.ok').onclick = closePanel;
   build(p.querySelector('.pb'));
-  p.classList.add('on');
+  p.classList.add('on'); if (lib) emit('lib');
 }
 export function closePanel() {
   panelId = '';
@@ -53,11 +57,14 @@ export function closePanel() {
   if (window.matchMedia('(min-width:900px)').matches) { emptyPanel(); return; }
   p.classList.remove('on'); p.innerHTML = '';
 }
+export const hooks = {}; // desk.js: what the computer shows at the right when nothing is chosen
 export function emptyPanel() {
   const p = panel(); p.classList.add('empty', 'on');
+  if (hooks.empty && !p.closest('#covpage')) return hooks.empty(p);
   p.innerHTML = '<div class="ph2"><span>Properties</span></div><div class="pb note">Tap a clip, text or sound on the timeline to see its settings here. Add media, text and music from the left.</div>';
 }
 export const currentPanel = () => panelId;
+export const panelIs = id => panelId === id || libId === id;
 
 function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 // live slider: one undo step per drag
@@ -686,7 +693,7 @@ function animTabs(it, isText) {
   };
 }
 /** split at local second lt: it = the first part, B = the second. A speed curve is cut at the same place */
-function cutAt(it, B, lt) {
+export function cutAt(it, B, lt) {
   const src = srcOf(it, lt), c = hasCurve(it) ? cutCurve(it.sc, usedAt(it, lt) / (it.out - it.in)) : null;
   if (it.reverse) { B.out = src; it.in = src; } else { it.out = src; B.in = src; } if (c) [it.sc, B.sc] = c;
 }
@@ -748,7 +755,7 @@ export async function addAudioFile(file, name, durHint) {
   change(P => P.audios.push(a), 'project'); select('audio', a.id); toast('Sound added');
 }
 
-async function recordVoice() {
+export async function recordVoice() {
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
   catch (e) { return toast('Allow the microphone'); }

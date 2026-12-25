@@ -1,3 +1,5 @@
+DONE Dec 25 2026 (A, B, C built; D shown as SOON): see 2026-12-25-editor-computer.md
+
 # Editor: what the other big editor has and ours does not (list only, nothing built)
 Owner, Dec 25 2026 16:17: compare everything, find what does not match, fix it. 16:18: "note it, I will do it later". Build only when he asks.
 Looked at: the PC app 10.0 on his computer (timeline toolbar, track buttons), its own desktop guide and shortcut list, and our code.

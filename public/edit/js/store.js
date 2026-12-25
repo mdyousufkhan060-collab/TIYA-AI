@@ -108,6 +108,7 @@ export function change(fn, what = 'edit') {
 }
 export function undo() { if (!S.undo.length) return; S.redo.push(JSON.stringify(S.P)); S.P = JSON.parse(S.undo.pop()); fixSel(); scheduleSave(); emit('edit'); }
 export function redo() { if (!S.redo.length) return; S.undo.push(JSON.stringify(S.P)); S.P = JSON.parse(S.redo.pop()); fixSel(); scheduleSave(); emit('edit'); }
+// 🔒 Dec 25 2026: PC — several chosen things at once (deskops.js keeps the list)
 function fixSel() { if (S.sel && !findItem(S.sel.id)) S.sel = null; }
 export function select(kind, id) { S.sel = id ? { kind, id } : null; emit('select'); }
 export function findItem(id) {
@@ -191,6 +192,8 @@ export async function saveNow() {
 export function usedMedia(P) {
   const ids = new Set();
   for (const k of ['clips', 'overlays', 'audios']) for (const it of P[k]) { if (it.media) ids.add(it.media); if (it.cleanMedia) ids.add(it.cleanMedia); if (it.slowm) ids.add(it.slowm.o); }
+  for (const id of P.pool || []) ids.add(id); // 🔒 Dec 25 2026: PC media library (desklib.js)
+  for (const c of P.clips) if (c.sub) for (const id of usedMedia(c.sub)) ids.add(id); // compound clip: what it was made of
   if (P.coverCfg && P.coverCfg.item && P.coverCfg.item.media) ids.add(P.coverCfg.item.media); // the cover's photo
   return ids;
 }

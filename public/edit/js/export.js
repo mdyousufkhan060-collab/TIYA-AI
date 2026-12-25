@@ -72,7 +72,7 @@ export async function exportVideo(P, opts) {
     if (vcfg) break;
   }
   if (!vcfg) throw new Error('codec');
-  const acfg = await pickAudioConfig();
+  const acfg = opts.onFrame ? null : await pickAudioConfig(); // onFrame (Dec 25 2026): only the pictures, for a GIF or one still
 
   // the sound is mixed while the pictures are being made (Dec 25 2026)
   let sndErr = null; const mixing = acfg ? mixProject(P, total + endLen, 48000).catch(e => { sndErr = e; return null; }) : Promise.resolve(null);
@@ -101,7 +101,7 @@ export async function exportVideo(P, opts) {
   const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d', { alpha: false });
   const L = layout(P);
-  const frames = Math.max(1, Math.round(total * fps)), endFrames = Math.round(endLen * fps);
+  const frames = Math.max(1, Math.round((opts.len || total) * fps)), endFrames = Math.round(endLen * fps);
   const tol = 0.5 / fps;
   const srcTime = (it, lt) => it.reverse ? Math.max(it.in, srcOf(it, lt)) : Math.min(it.out - 0.001, srcOf(it, lt)); // speedcurve.js
 
@@ -121,19 +121,21 @@ export async function exportVideo(P, opts) {
   try { for (let i = 0; i < frames + endFrames; i++) {
     if (opts.isCancelled && opts.isCancelled()) { try { venc.close(); } catch (e) {} throw new Error('cancel'); }
     if (encErr) throw encErr;
-    const t = i / fps;
+    const t = (opts.from || 0) + i / fps;
     if (i < frames) {
       await paintAt(ctx, t, 'x' + i);
       if (cover && i < 2) ctx.drawImage(cover, 0, 0); // too short to notice, but galleries take it as the picture of the file
     } else {
       drawEnd(ctx, W, H, (i - frames) / Math.max(1, endFrames - 1), pick, logoB, logoW);
     }
+    if (opts.onFrame) { await opts.onFrame(canvas, i, frames); if (i % 3 === 0) await breathe(); continue; }
     const frame = new VideoFrame(canvas, { timestamp: Math.round(t * 1e6), duration: Math.round(1e6 / fps) });
     venc.encode(frame, { keyFrame: i % (fps * 2) === 0 });
     frame.close();
     while (venc.encodeQueueSize > 6 && !encErr) await roomIn(venc);
     if (i % 3 === 0) { opts.onProgress && opts.onProgress(0.92 * (i / (frames + endFrames)), 'video'); await breathe(); }
   } } finally { closeAll(); }
+  if (opts.onFrame) { venc.close(); return { W, H }; }
   await venc.flush(); venc.close();
   const mixed = await mixing; if (sndErr) throw sndErr;
 

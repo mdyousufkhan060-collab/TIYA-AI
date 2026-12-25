@@ -472,6 +472,7 @@ export function drawFrame(ctx, P, t, W, H, getEl, opts = {}) {
   ctx.fillStyle = P.bg || '#000'; ctx.fillRect(0, 0, W, H);
   const L = layout(P).filter(l => t >= l.start && t < l.end + (opts.final && l.i === P.clips.length - 1 ? 0.001 : 0));
   const one = (l, mod) => {
+    if (l.clip.hd) return; // hidden with the eye of its track (PC, Dec 25 2026)
     const el = getEl(l.clip);
     if (P.bgMode === 'blur' && el && (mod.alpha ?? 1) > 0.02) { ctx.save(); ctx.globalAlpha = mod.alpha ?? 1; coverDraw(ctx, el, W, H, `blur(${Math.round(40 * H / 1920)}px) brightness(.8)`); ctx.restore(); }
     drawMedia(ctx, l.clip, el, W, H, t - l.start, l.dur, false, mod, null);
@@ -516,8 +517,8 @@ export function drawFrame(ctx, P, t, W, H, getEl, opts = {}) {
   const led = (x, paint) => { const k = x.trk && followShift(P, layout(P), x, t, W, H, q => { const e = getEl(q); if (!e) return null; const z = srcSize(e); return z[0] > 1 ? z : null; }); if (!k) return paint(); ctx.save(); ctx.translate(k[0], k[1]); paint(); ctx.restore(); if (boxes && boxes[x.id]) { boxes[x.id].cx += k[0]; boxes[x.id].cy += k[1]; } };
   for (const o of P.overlays) {
     const d = clipDur(o);
-    if (t >= o.start && t < o.start + d) led(o, () => drawMedia(ctx, o, getEl(o), W, H, t - o.start, d, true, {}, boxes));
+    if (!o.hd && t >= o.start && t < o.start + d) led(o, () => drawMedia(ctx, o, getEl(o), W, H, t - o.start, d, true, {}, boxes));
   }
-  for (const x of P.texts) if (t >= x.start && t < x.start + x.dur) led(x, () => drawText(ctx, x, W, H, t - x.start, boxes));
+  for (const x of P.texts) if (!x.hd && t >= x.start && t < x.start + x.dur) led(x, () => drawText(ctx, x, W, H, t - x.start, boxes));
   ctx.restore();
 }

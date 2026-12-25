@@ -13,7 +13,7 @@ import { srcOf } from './speedcurve.js';
 import { frameAt } from './strip.js';
 import { adjustBoard, qualityBoard } from './filteradjust.js'; // 🔒 Dec 25 2026 (owner 14:01)
 import { now } from './pui.js';
-import { currentPanel } from './tools.js';
+import { panelIs } from './tools.js';
 
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
 const CAT_COL = { Featured: '#e11d48', Life: '#16a34a', Portrait: '#ec4899', Landscape: '#0ea5e9', Warm: '#f97316', Cool: '#3b82f6', Night: '#7c3aed', Food: '#d97706', Retro: '#a16207', Film: '#b45309', Movies: '#0f766e', Mono: '#525252', Creamy: '#c08457', Mobile: '#2563eb' };
@@ -131,7 +131,7 @@ export function filterPanel(it, tab) {
 }
 // Undo and redo make new objects: the panel goes on with the values that came back
 let open = null;
-on(w => { if (!open || (w !== 'edit' && w !== 'project')) return; if (currentPanel() !== 'filters' || !open.b.isConnected) { open = null; return; } const r = now(open.it.id); if (r && r !== open.it) { open.it = r; open.redo(r); } });
+on(w => { if (!open || (w !== 'edit' && w !== 'project')) return; if (!panelIs('filters') || !open.b.isConnected) { open = null; return; } const r = now(open.it.id); if (r && r !== open.it) { open.it = r; open.redo(r); } });
 
 function filtersTab(it, b) {
   let mode = 'cat', q = '';

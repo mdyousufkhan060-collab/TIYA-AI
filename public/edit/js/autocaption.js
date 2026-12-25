@@ -206,6 +206,17 @@ async function run() {
   } finally { try { lock && lock.release(); } catch (e) {} }
 }
 
+// 🔒 Dec 25 2026 16:20 (desktools.js): the words with their times without putting captions on the timeline, and captions from a file
+export async function listen() {
+  if (cfg.engine === 'gemini' && !userKey()) cfg.engine = 'free';
+  let stopped = false; const m = modal(() => { stopped = true; killWorker(); });
+  try {
+    let lines, parts = null; if (cfg.engine === 'gemini') lines = await transcribe(S.P, p => m.set(p * 0.95, 'Listening to the voice')); else ({ lines, parts } = await freeTranscribe(S.P, m, () => stopped));
+    m.close(); return stopped ? null : splitLines(lines, totalDur(S.P), parts);
+  } catch (e) { m.close(); if (!stopped && !/cancelled/.test(e.message)) toast(e.nosound ? 'No speech or sound found in the video' : 'Did not work: ' + String(e.message || e).slice(0, 120), 6000); return null; }
+}
+export const placeCaptions = lines => place(lines);
+
 // ---------- one change → every caption (CapCut: "Apply to all main captions") ----------
 let applyAll = true;
 export const capAll = () => applyAll;
