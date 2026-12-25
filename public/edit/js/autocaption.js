@@ -5,26 +5,23 @@
 // the pauses, on the timeline. Editing one caption's look changes all of them (capSync); only the words stay its own.
 import { S, change, uid, totalDur, select, selected, on, scheduleSave, emit } from './store.js';
 import * as player from './player.js';
-import { openPanel, closePanel, toast } from './tools.js';
-import { mixProject } from './audiomix.js';
-import { userKey, transcribe } from './aikey.js';
+import { openPanel, toast } from './tools.js';
 import { drawText } from './render.js';
 import { kfShift } from './keyframes.js';
 import { linkFonts, wantFont } from './fonts.js';
 import './stageview.js';
+import { RTL } from './caplang.js';
 import { CAP_TPL, CAP_CATS, tplFields } from './captpl.js';
 
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
-const LANGS = [['bengali', 'Bangla', 'Bengali'], ['english', 'English', 'English'], ['hindi', 'Hindi', 'Hindi']];
 const KEY = 'mrbd-cap';
-const cfg = (() => { let c = {}; try { c = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {} return { lang: 'bengali', engine: 'free', model: 'best', tpl: 'Karaoke', hl: true, ...c }; })();
-if (!LANGS.some(l => l[0] === cfg.lang)) cfg.lang = 'bengali';
-const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} };
-const tplOf = n => CAP_TPL.find(t => t.n === n) || CAP_TPL[0];
+export const cfg = (() => { let c = {}; try { c = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {} return { tpl: 'Default', hl: true, ...c, code: c.code || '' }; })();
+export const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} };
+export const tplOf = n => CAP_TPL.find(t => t.n === n) || CAP_TPL[0];
 
 // ---------- template tiles (drawn by the real renderer: Bangla templates show Bangla, English ones English) ----------
 const SAMPLE = { bn: ['MAKE', 'IT', 'YOURS'], en: ['THE', 'QUICK', 'BROWN'] };
-function paintTile(cv, t) {
+export function paintTile(cv, t) {
   const f = tplFields(t), words = t.bn ? SAMPLE.bn : SAMPLE.en;
   const c = cv.getContext('2d'), W = cv.width, H = cv.height;
   const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3a4354'); g.addColorStop(1, '#232a36'); c.fillStyle = g; c.fillRect(0, 0, W, H);
@@ -53,29 +50,10 @@ export function capTemplates(body, current, onPick) {
 }
 
 // ---------- the sheet ----------
-export function autoCaptionPanel() {
-  if (!S.P.clips.length && !S.P.audios.length) return toast('Add a video first');
-  linkFonts();
-  openPanel('captions', 'Auto captions', b => {
-    b.classList.add('tp');
-    const row = (label, right) => { const r = el('div', 'tp-row'); r.appendChild(el('b', '', label)); const c = el('div', 'tp-ctl'); if (right) c.append(right); r.appendChild(c); b.appendChild(r); return c; };
-    const segs = (c, list, get, set) => { const d = () => { c.innerHTML = ''; for (const [k, n] of list) { const x = el('button', 'tp-btn' + (get() === k ? ' a' : ''), n); x.onclick = () => { set(k); keep(); d(); }; c.appendChild(x); } }; d(); };
-    segs(row('Generate from'), [['video', 'Video + sound']], () => 'video', () => {});
-    segs(row('Spoken language'), LANGS.map(([k, n]) => [k, n]), () => cfg.lang, k => { cfg.lang = k; acc(); });
-    segs(row('Engine'), [['free', 'Free · this device'], ['gemini', 'Gemini key']], () => cfg.engine, k => { cfg.engine = k; acc(); });
-    const ac = row('Accuracy'), one = () => cfg.engine !== 'free' || cfg.lang === 'bengali';
-    function acc() { segs(ac, one() ? [['one', cfg.engine === 'free' ? 'Bangla model (~290 MB)' : 'Best']] : [['fast', 'Fast (~80 MB)'], ['best', 'Best (~250 MB)']], () => (one() ? 'one' : cfg.model), k => { if (k !== 'one') cfg.model = k; }); }
-    acc();
-    segs(row('Auto highlight'), [['on', 'On'], ['off', 'Off']], () => (cfg.hl ? 'on' : 'off'), k => { cfg.hl = k === 'on'; });
-    b.appendChild(el('div', 'tp-h', 'Templates'));
-    capTemplates(b, cfg.tpl, t => { cfg.tpl = t.n; keep(); });
-    const go = el('button', 'bigbtn', 'Generate'); go.onclick = () => run(); b.appendChild(go);
-    b.appendChild(el('p', 'tp-note', cfg.engine === 'free' ? 'Free and unlimited: runs on your own device. The model downloads once, the first time. Long videos or slow phones can take a few minutes. With a Gemini key it is much faster.' : 'Runs on your own free Gemini key.'));
-  });
-}
+export function autoCaptionPanel() { return import('./capsheet.js').then(m => m.captionSheet()); } // 🔒 Dec 25 2026 17:09 (owner's recording): capsheet.js
 
 // ---------- the "Generating captions…" window ----------
-function modal(onCancel) {
+export function modal(onCancel) {
   const m = el('div', 'cap-modal', `<div class="cap-box"><div class="cap-wave">${Array.from({ length: 16 }, (_, i) => `<i style="animation-delay:${(i * 0.07).toFixed(2)}s"></i>`).join('')}</div><b class="cap-tt">Generating captions… <span>0%</span></b><div class="cap-bar"><i></i></div><small></small><button class="cap-x">Cancel</button></div>`);
   document.body.appendChild(m);
   const sp = m.querySelector('.cap-tt span'), bar = m.querySelector('.cap-bar i'), sm = m.querySelector('small');
@@ -85,7 +63,7 @@ function modal(onCancel) {
 
 // ---------- run ----------
 let worker = null, abort = null;
-const killWorker = () => { if (worker) { worker.stop(); worker = null; } if (abort) { abort(new Error('cancelled')); abort = null; } };
+export const killWorker = () => { if (worker) { worker.stop(); worker = null; } if (abort) { abort(new Error('cancelled')); abort = null; } };
 // where somebody is speaking: [[from, to]…] in seconds (loudness against the quiet parts of the same sound)
 export function voicedParts(mono, sr) {
   const hop = Math.round(sr * 0.02), n = Math.floor(mono.length / hop), v = new Float32Array(n);
@@ -111,20 +89,16 @@ export function makePieces(voice, total, max) {
 // the speech engine lives in the hidden page /edit/asr.html (it may use several cores there)
 function engine() {
   return new Promise((res, rej) => {
-    const f = document.createElement('iframe'); f.src = '/edit/asr.html?v=3'; f.style.cssText = 'position:absolute;width:1px;height:1px;border:0;opacity:0;pointer-events:none'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+    const f = document.createElement('iframe'); f.src = '/edit/asr.html?v=4'; f.style.cssText = 'position:absolute;width:1px;height:1px;border:0;opacity:0;pointer-events:none'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
     const h = { onmessage: null, postMessage: d => f.contentWindow.postMessage({ capRun: d }, location.origin), stop() { removeEventListener('message', on2); f.remove(); } };
     const on2 = e => { if (e.source !== f.contentWindow || e.origin !== location.origin || !e.data || !e.data.cap) return; const d = e.data.d; if (d.type === 'ready') { clearTimeout(tm); h.fast = d.fast; res(h); } else if (h.onmessage) h.onmessage({ data: d }); };
     const tm = setTimeout(() => { h.stop(); rej(new Error('engine did not start')); }, 20000);
     addEventListener('message', on2); document.body.appendChild(f);
   });
 }
-async function freeTranscribe(P, m, isStopped) {
-  const total = totalDur(P);
-  const buf = await mixProject(P, total, 16000, p => m.set(p * 0.05, 'Reading the sound'));
-  if (!buf) throw Object.assign(new Error('nosound'), { nosound: true });
-  const n = buf.length, mono = new Float32Array(n); for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) mono[i] += d[i] / buf.numberOfChannels; }
-  const voice = voicedParts(mono, 16000); if (!voice.parts.length) throw Object.assign(new Error('nosound'), { nosound: true });
-  const bn = cfg.lang === 'bengali', pieces = makePieces(voice, total, bn ? 9 : 16);
+/** the speech model on the device. o: { lang: code or '', say(p, text), stopped() } → { lines, lang } (capengine.js) */
+export async function runDevice(mono, voice, total, o) {
+  const isStopped = o.stopped, m = { set: (p, n) => o.say(p, n) }, bn = o.lang === 'bn', pieces = makePieces(voice, total, bn || !o.lang ? 9 : 16), small = (navigator.deviceMemory || 4) < 4;
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} // keep the model on this device
   if (isStopped()) throw new Error('cancelled');
   if (!worker) worker = await engine();
@@ -145,9 +119,9 @@ async function freeTranscribe(P, m, isStopped) {
       if (d.type === 'progress') {
         if (d.stage === 'download') m.set(0.05 + d.p * 0.25, 'Downloading the model (first time only)' + (d.mb ? ` · ${d.mb} MB` : ''));
         else { if (!t0) { t0 = lastAt = performance.now(); tick = setInterval(show, 500); } const n = Math.round(d.p * N); if (n > done) { done = n; lastAt = performance.now(); } show(); }
-      } else if (d.type === 'done') { abort = null; res({ lines: d.lines, parts: voice.parts }); } else if (d.type === 'error') { killWorker(); rej(new Error(d.msg)); }
+      } else if (d.type === 'done') { abort = null; res({ lines: d.lines, lang: d.lang || o.lang }); } else if (d.type === 'error') { killWorker(); rej(new Error(d.msg)); }
     };
-    worker.postMessage({ type: 'run', audio: mono, pieces, lang: cfg.lang, model: bn ? 'bangla' : cfg.model });
+    worker.postMessage({ type: 'run', audio: mono, pieces, lang: o.lang, model: bn ? 'bangla' : small ? 'fast' : 'best' });
   });
 }
 // the model sometimes says the same words again and again: keep them once
@@ -176,44 +150,21 @@ export function splitLines(lines, total, parts) {
   for (let i = 0; i < out.length; i++) { const nx = out[i + 1]; const want = Math.min(total, Math.max(out[i].e + 0.12, out[i].s + 0.45)); const end = nx ? Math.min(want, Math.max(nx.s, out[i].s + 0.2)) : want; const k = (out[i].e - out[i].s) / (end - out[i].s); out[i].wt = out[i].wt.map(w => +Math.min(0.98, w * k).toFixed(4)); out[i].e = end; }
   return out;
 }
-function place(lines) {
-  const t = tplOf(cfg.tpl), f = tplFields(t), g = 'cap' + uid();
+export function place(lines, o = {}) {
+  const t = tplOf(cfg.tpl), f = tplFields(t), g = 'cap' + uid(), plain = l => (RTL.test(l.t) || !l.wt) && /^p:/.test(f.anim.in || '') ? { anim: { ...f.anim, in: 'none' } } : {}; // word by word only where the words stand left to right with spaces
   if (!cfg.hl && /^p:cap(Hl|HlBox|PopHl|Reveal|Bounce|Glow)$/.test(f.anim.in)) f.anim.in = 'none';
   change(P => {
-    P.texts = P.texts.filter(x => !x.caption);
-    for (const l of lines) P.texts.push({ id: uid(), kind: 'text', caption: true, capG: g, capTpl: t.n, text: l.t, wt: l.wt, start: +l.s.toFixed(2), dur: +Math.max(0.35, l.e - l.s).toFixed(2), x: 0.5, y: 0.8, size: 80, rot: 0, opacity: 1, ...JSON.parse(JSON.stringify(f)) });
+    if (!o.add) P.texts = P.texts.filter(x => !x.caption);
+    for (const l of lines) P.texts.push({ id: uid(), kind: 'text', caption: true, capG: g, capTpl: t.n, text: l.t, ...(l.wt ? { wt: l.wt } : {}), start: +l.s.toFixed(2), dur: +Math.max(0.35, l.e - l.s).toFixed(2), x: 0.5, y: 0.8, size: 80, rot: 0, opacity: 1, ...JSON.parse(JSON.stringify(f)), ...plain(l), ...(o.put || {}) });
   }, 'project');
   wantFont(f.font, f.weight); player.refresh();
-  const first = S.P.texts.find(x => x.caption); if (first) { select('text', first.id); player.seek(first.start + 0.05); }
+  const first = S.P.texts.find(x => x.capG === g); if (first && !o.add) { select('text', first.id); player.seek(first.start + 0.05); }
 }
-async function run() {
-  if (cfg.engine === 'gemini' && !userKey()) { toast('Gemini key not found. Choose "Free · this device" in Engine, or add your key in ROSE.', 5000); return; }
-  let lock = null; try { lock = navigator.wakeLock && await navigator.wakeLock.request('screen'); } catch (e) {} // phone screen stays on
-  let stopped = false; const m = modal(() => { stopped = true; killWorker(); });
-  try {
-    let lines, parts = null;
-    if (cfg.engine === 'gemini') { m.set(0.05, 'Listening to the voice'); lines = await transcribe(S.P, p => m.set(p * 0.95, 'Listening to the voice')); }
-    else ({ lines, parts } = await freeTranscribe(S.P, m, () => stopped));
-    if (stopped) return;
-    m.set(0.98, 'Splitting captions');
-    const caps = splitLines(lines, totalDur(S.P), parts);
-    if (!caps.length) { m.close(); return toast('No speech found in the video'); }
-    place(caps); m.set(1, 'Done'); m.close(); closePanel();
-    toast(`${caps.length.toLocaleString('en-US')} captions added. Tap one to edit`, 4500);
-  } catch (e) {
-    m.close(); if (stopped || /cancelled/.test(e.message)) return toast('Cancelled');
-    toast(e.nosound ? 'No speech or sound found in the video' : e.nokey ? 'Gemini key not found' : 'Did not work: ' + String(e.message || e).slice(0, 120), 6000);
-  } finally { try { lock && lock.release(); } catch (e) {} }
-}
-
-// 🔒 Dec 25 2026 16:20 (desktools.js): the words with their times without putting captions on the timeline, and captions from a file
+/** the words of the video as captions with their times, without putting them on the timeline (Transcript) */
 export async function listen() {
-  if (cfg.engine === 'gemini' && !userKey()) cfg.engine = 'free';
   let stopped = false; const m = modal(() => { stopped = true; killWorker(); });
-  try {
-    let lines, parts = null; if (cfg.engine === 'gemini') lines = await transcribe(S.P, p => m.set(p * 0.95, 'Listening to the voice')); else ({ lines, parts } = await freeTranscribe(S.P, m, () => stopped));
-    m.close(); return stopped ? null : splitLines(lines, totalDur(S.P), parts);
-  } catch (e) { m.close(); if (!stopped && !/cancelled/.test(e.message)) toast(e.nosound ? 'No speech or sound found in the video' : 'Did not work: ' + String(e.message || e).slice(0, 120), 6000); return null; }
+  try { const E = await import('./capengine.js'), r = await E.hear(S.P, { lang: cfg.code || '', src: { video: true, voice: true }, fillers: true, say: (p, n) => m.set(p, n), stopped: () => stopped }); m.close(); return stopped ? null : E.group(r.words, r.total); }
+  catch (e) { m.close(); if (!stopped && !/cancelled/.test(e.message)) toast(e.nosound ? 'No speech or sound found in the video' : 'Did not work: ' + String(e.message || e).slice(0, 120), 6000); return null; }
 }
 export const placeCaptions = lines => place(lines);
 

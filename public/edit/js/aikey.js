@@ -8,7 +8,7 @@ const BASE = 'https://generativelanguage.googleapis.com/v1beta';
 export function userKey() {
   try { const s = JSON.parse(localStorage.getItem('tiya_settings_v1') || '{}'); return String(s.apiKey || '').trim(); } catch (e) { return ''; }
 }
-const TEXT_MODELS = ['gemini-3.5-flash', 'gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash-lite'];
+export const TEXT_MODELS = ['gemini-3.5-flash', 'gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash-lite'];
 const TTS_MODELS = ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts', 'gemini-2.5-flash-preview-tts'];
 
 async function call(key, model, body, ms = 90000) {
@@ -20,14 +20,14 @@ async function call(key, model, body, ms = 90000) {
     return j;
   } finally { clearTimeout(tm); }
 }
-async function tryModels(models, key, body, ms) {
+export async function tryModels(models, key, body, ms) {
   let last = null;
   for (const m of models) {
     try { return await call(key, m, body, ms); } catch (e) { last = e; if (e.status === 400 && /api key/i.test(e.message)) break; if (e.status === 403) break; }
   }
   throw last || new Error('no model');
 }
-const b64 = async blob => { const buf = new Uint8Array(await blob.arrayBuffer()); let s = ''; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000)); return btoa(s); };
+export const b64 = async blob => { const buf = new Uint8Array(await blob.arrayBuffer()); let s = ''; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000)); return btoa(s); };
 
 // whole project sound → 16 kHz mono WAV → Gemini → [{s, e, t}]
 export async function transcribe(P, onStep) {
