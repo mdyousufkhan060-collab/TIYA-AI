@@ -8,7 +8,7 @@ import { replyBn } from "./replyLang.ts";
 export type Design = { key: string; name: string; bn: string; words: RegExp };
 
 const D: Design[] = [
-  { key: "fashionhub", name: "FashionHub", bn: "পোশাক / কাপড়", words: /পোশাক|কাপড়|জামা|শাড়ি|থ্রি ?পিস|পাঞ্জাবি|শার্ট|প্যান্ট|টি ?শার্ট|হুডি|বোরকা|হিজাব|জুতা|ফ্যাশন|ড্রেস|cloth|dress|fashion|shirt|saree|sharee|panjabi|hoodie|t-?shirt|borka|hijab|shoe|kapor|jama|pant|trouser|gents|ladies|kids wear/i },
+  { key: "fashionhub", name: "FashionHub", bn: "পোশাক / কাপড়", words: /পোশাক|কাপড়|জামা|শাড়ি|থ্রি ?পিস|থ্রী ?পিস|ত্রি ?পিস|ট্রি ?পিস|পাঞ্জাবি|শার্ট|প্যান্ট|টি ?শার্ট|হুডি|বোরকা|হিজাব|জুতা|ফ্যাশন|ড্রেস|cloth|dress|fashion|shirt|saree|sharee|panjabi|hoodie|t-?shirt|borka|hijab|shoe|kapor|jama|pant|trouser|gents|ladies|kids wear/i },
   { key: "foodbazaar", name: "FoodBazaar", bn: "খাবার / রেস্টুরেন্ট", words: /খাবার|রেস্টুরেন্ট|রেস্তোরাঁ|বিরিয়ানি|হোম ?মেড|ফুড|ক্যাটারিং|পিঠা|food|restaurant|biryani|catering|homemade|kitchen|khabar|fast ?food|pitha/i },
   { key: "sotadari", name: "Sotadari", bn: "মুদি / বাজার", words: /মুদি|বাজার|চাল|ডাল|তেল|সবজি|মাছ|মাংস|ফল|grocery|bazar|bazaar|rice|vegetable|fish|meat|fruit|mudi|daily needs|নিত্য/i },
   { key: "shopshotoi", name: "ShopShotoi", bn: "সব রকম পণ্য", words: /সব (রকম|ধরনের)|মিক্সড|সব কিছু|নানা রকম|variety|marketplace|general store|all kinds|everything|mixed/i },
@@ -38,7 +38,9 @@ export function pickDesigns(text: string): Design[] {
   const t = String(text || "");
   const two = t.replace(/\u09DC/g, "\u09A1\u09BC").replace(/\u09DD/g, "\u09A2\u09BC").replace(/\u09DF/g, "\u09AF\u09BC");
   const one = t.replace(/\u09A1\u09BC/g, "\u09DC").replace(/\u09A2\u09BC/g, "\u09DD").replace(/\u09AF\u09BC/g, "\u09DF");
-  return D.filter((d) => d.words.test(t) || d.words.test(two) || d.words.test(one)).slice(0, 3);
+  // 🔒 Dec 25 2026: an English word counts only from its start ("Price" got the grocery shop because of "rice"), and হোটেল is not তেল
+  const hit = (re: RegExp, s: string) => { for (const m of s.matchAll(new RegExp(re.source, "gi"))) { const a = s[(m.index ?? 0) - 1] || ""; if (/^[a-z]/i.test(m[0]) && /[a-z]/i.test(a)) continue; if (m[0] === "তেল" && a) { if (/\p{L}|\p{M}/u.test(a)) continue; } return true; } return false; };
+  return D.filter((d) => hit(d.words, t) || hit(d.words, two) || hit(d.words, one)).slice(0, 3);
 }
 
 /** a ready free reply with the matching designs, or null (then MIRA asks what business they run) */
@@ -53,7 +55,7 @@ export function designsReply(text: string): string | null {
 }
 
 // 🔒 Dec 17 2026 (owner: designs as picture cards in Messenger / WhatsApp, not only links): a picture for each design
-const PIC: Record<string, string> = {"foodbazaar": "photo-1568901346375-23c9450c58cd", "fashionhub": "photo-1521572163474-6864f9cf17ab", "sotadari": "photo-1488459716781-31db52582fe9", "shopshotoi": "photo-1788458131906-d0878ba5fa4d", "homenest": "photo-1583847268964-b28dc8f51f92", "medicare": "photo-1607874963930-2edecc67a25a", "printpack": "photo-1621252756235-7f37e5e5125e", "glowbeauty": "photo-1596462502278-27bfdc403348", "gadgetzone": "photo-1783890848515-c0dc28b25ef2", "noorislamic": "photo-1587617425953-9075d28b8c46", "boighor": "photo-1495446815901-a7297e633e8d", "cakehouse": "photo-1606983340126-99ab4feaa64a", "tour": "https://ukgwipazzjstjkdfaozg.supabase.co/storage/v1/object/public/public-assets/demos/tour/hero.jpg", "dapperclub": "photo-1524805444758-089113d48a6d", "bytebuild": "photo-1587302912306-cf1ed9c33146", "powertech": "photo-1636986056375-184676d8ca14"};
+const PIC: Record<string, string> = {"foodbazaar": "photo-1568901346375-23c9450c58cd", "fashionhub": "photo-1713621181744-44c07e82f088", "sotadari": "photo-1488459716781-31db52582fe9", "shopshotoi": "photo-1788458131906-d0878ba5fa4d", "homenest": "photo-1583847268964-b28dc8f51f92", "medicare": "photo-1607874963930-2edecc67a25a", "printpack": "photo-1621252756235-7f37e5e5125e", "glowbeauty": "photo-1596462502278-27bfdc403348", "gadgetzone": "photo-1783890848515-c0dc28b25ef2", "noorislamic": "photo-1587617425953-9075d28b8c46", "boighor": "photo-1495446815901-a7297e633e8d", "cakehouse": "photo-1606983340126-99ab4feaa64a", "tour": "https://ukgwipazzjstjkdfaozg.supabase.co/storage/v1/object/public/public-assets/demos/tour/hero.jpg", "dapperclub": "photo-1524805444758-089113d48a6d", "bytebuild": "photo-1587302912306-cf1ed9c33146", "powertech": "photo-1636986056375-184676d8ca14"};
 const picUrl = (k: string) => { const v = PIC[k] || PIC.shopshotoi; return /^https?:/.test(v) ? v : `https://images.unsplash.com/${v}?auto=format&fit=crop&q=70&w=600`; };
 const bnN = (n: number) => String(n).replace(/\d/g, (x) => "০১২৩৪৫৬৭৮৯"[+x]);
 export const OUR_ALL = { img: picUrl("shopshotoi"), count: bnN(D.length), url: ALL_DESIGNS_URL };

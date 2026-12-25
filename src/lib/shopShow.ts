@@ -10,7 +10,7 @@ const S = (key: string, icon: string, name: string, kind: string, kindBn: string
   ({ key, icon, name, kind, kindBn, photo: U(photo), url: url || `https://www.myrosebd.com/demos/store.html?s=${key}` });
 export const SHOPS: Shop[] = [
   S('foodbazaar', '🍔', 'FoodBazaar', 'Food', 'খাবার', 'photo-1568901346375-23c9450c58cd'),
-  S('fashionhub', '👕', 'FashionHub', 'Fashion', 'পোশাক', 'photo-1521572163474-6864f9cf17ab'),
+  S('fashionhub', '👕', 'FashionHub', 'Fashion', 'পোশাক', 'photo-1713621181744-44c07e82f088'),
   S('sotadari', '🛒', 'Sotadari', 'Grocery', 'বাজার / গ্রোসারি', 'photo-1488459716781-31db52582fe9'),
   S('shopshotoi', '🛍️', 'ShopShotoi', 'Market', 'সব কিছুর মার্কেটপ্লেস', 'photo-1788458131906-d0878ba5fa4d'),
   S('homenest', '🛋️', 'HomeNest', 'Furniture', 'ফার্নিচার', 'photo-1583847268964-b28dc8f51f92'),

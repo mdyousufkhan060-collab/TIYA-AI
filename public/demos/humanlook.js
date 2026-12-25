@@ -373,8 +373,10 @@
       var h = H[c.key], P = c.P, out = '';
       // 🔒 Dec 20 2026: products were mixed in stores.js — old numbers point to where they moved; new ones join the big rows
       var OI = (c.S && c.S.__oldIdx) || null, ix = function (i) { return OI && OI[i] != null ? OI[i] : i; };
-      var HL = h.list.map(function (x) { return [ix(x[0])].concat(x.slice(1)); }).concat((c.S && c.S.__hlMore) || []);
-      var sp = P[ix(h.special.p)] || P[0], heroImg = (c.S.banners[0] && c.S.banners[0].img) ? c.bimg(c.S.banners[0].img) : (sp && sp.img) || '';
+      var MO = (c.S && c.S.__hlMore) || [], hf = (c.S && c.S.__hlFirst) || 0;
+      var HL = MO.slice(0, hf).concat(h.list.map(function (x) { return [ix(x[0])].concat(x.slice(1)); }), MO.slice(hf)); // Dec 25 2026: a shop can open with its new rows
+      var SP = (c.S && c.S.__special) || null; if (SP) h = Object.assign({}, h, { special: SP });
+      var sp = P[SP ? SP.p : ix(h.special.p)] || P[0], heroImg = (c.S.banners[0] && c.S.banners[0].img) ? c.bimg(c.S.banners[0].img) : (sp && sp.img) || '';
       if (sp && sp.img) heroImg = sp.imgs && sp.imgs[0] ? sp.imgs[0] : sp.img;
       out += css(h) + '<div class="hl"><div class="hl-who">' + esc(h.who) + '</div><div class="hl-facts">' + h.facts.map(function (f) { return '<span>' + esc(f) + '</span>'; }).join('') + '</div>';
       out += '<a class="hl-hero" href="#/p/' + sp.id + '">' + (heroImg ? '<img src="' + esc(heroImg) + '" alt="' + esc(sp.name) + '" fetchpriority="high">' : '') +

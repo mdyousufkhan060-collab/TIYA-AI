@@ -37,7 +37,12 @@ export async function runLeadNudge(db: Db, sendDm: Send): Promise<number> {
       if ((count || 0) > 0) continue;
       const { data: page } = await db.from("fb_pages").select("token").eq("user_id", b.owner_id).eq("page_id", m.page_id).maybeSingle();
       if (!page?.token) continue;
-      await db.from("lead_nudges").insert({ business_id: b.id, sender_id: m.sender_id });
+      // 🔒 Dec 25 2026: two runs at the same second both sent it (07:15, two people got it twice) → only the first mark sends
+      const { data: mark } = await db.from("lead_nudges").insert({ business_id: b.id, sender_id: m.sender_id }).select("id").maybeSingle();
+      await new Promise((r) => setTimeout(r, 1200));
+      const { data: firstMark } = await db.from("lead_nudges").select("id").eq("business_id", b.id).eq("sender_id", m.sender_id)
+        .gte("sent_at", new Date(Date.now() - 24 * 3600e3).toISOString()).order("sent_at", { ascending: true }).order("id", { ascending: true }).limit(1).maybeSingle();
+      if (!mark?.id || firstMark?.id !== mark.id) continue;
       const said = fixAddress(text, await personOf(db, { page_id: m.page_id, token: page.token }, m.sender_id, m.customer_name));
       const r = await sendDm({ page_id: m.page_id, token: page.token }, m.sender_id, said);
       await db.from("business_messages").insert({ business_id: b.id, channel: "messenger", direction: "out", body: said, ai_generated: false,

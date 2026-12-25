@@ -1,5 +1,6 @@
 # One function per line: name [--no-verify-jwt]. Pushing a change here deploys them (workflow deploy-functions).
 # 2026-12-24 23:00 who is writing: real Messenger name, Sir / Madam (_shared/whoIsIt.ts), team learns the questions people ask
+# 2026-12-25 08:55 "Price" is no longer read as rice; one reminder only (shopPicker, leadNudge)
 fb-webhook --no-verify-jwt
 wa-webhook --no-verify-jwt
 chat-learn --no-verify-jwt

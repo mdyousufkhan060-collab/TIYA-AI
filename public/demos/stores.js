@@ -33,6 +33,7 @@ window.ROSE_STORES = {
     name: 'FashionHub', tagline: 'Wear Your Style', logo: '👕', type: 'Clothing',
     color: '#6d28d9', accent: '#facc15', city: 'Dhaka',
     banners: [
+      { title: 'Three Piece & Saree Collection', badge: 'New Collection', icon: '👗', bg: 'linear-gradient(120deg,#ede9fe,#c4b5fd)', img: 'photo-1713621181744-44c07e82f088' }, // owner Dec 25 2026: women's items first
       { title: 'New Collection: T-Shirts & Polo', badge: 'Up to 60% OFF', icon: '👕', bg: 'linear-gradient(120deg,#ede9fe,#c4b5fd)', img: 'photo-1521572163474-6864f9cf17ab' },
       { title: 'Men\'s Fashion Week', badge: 'Up to 70% OFF', icon: '🧥', bg: 'linear-gradient(120deg,#c4b5fd,#7c3aed)', img: 'photo-1489987707025-afc232f7ea0f' },
     ],
@@ -834,10 +835,32 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
   mix('fashionhub', [
     ['Red & Gold Embroidered Three Piece', 'লাল-সোনালি এমব্রয়ডারি থ্রি পিস', 'সোনালি সুতার কাজ, দাওয়াতের জন্য', 'নতুন'],
     ['Bandhni Silk Saree', 'বাঁধনি সিল্ক শাড়ি', 'রঙিন বাঁধনি কাজ, ব্লাউজ পিস সহ', 'বেস্টসেলার'],
+    ['Yellow Cotton Three Piece', 'হলুদ সুতি থ্রি পিস', 'নরম সুতি কাপড়, প্রতিদিন পরার জন্য'],
+    ['Printed Jamdani Saree', 'প্রিন্টেড জামদানি শাড়ি', 'হালকা কাপড়, সুন্দর নকশা'],
+    ['Pink Summer Three Piece', 'গোলাপি সামার থ্রি পিস', 'গরমে আরাম, হালকা রং'],
+    ['Beige Party Wear Three Piece', 'বেইজ পার্টি থ্রি পিস', 'দাওয়াত আর অনুষ্ঠানের জন্য'],
     ['Red Paisley Kurti', 'লাল পেইজলি কুর্তি', 'হালকা কাপড়, অফিস আর ঘোরাঘুরির জন্য'],
     ['Embroidered Velvet Abaya', 'এমব্রয়ডারি ভেলভেট আবায়া', 'ফ্রি সাইজ, ঢিলেঢালা আর আরামদায়ক'],
     ['Tan Cotton Panjabi', 'ট্যান সুতি পাঞ্জাবি', 'ঈদ আর জুমার জন্য'],
     ['Wayfarer Sunglasses', 'ওয়েফেয়ারার সানগ্লাস', 'UV400 লেন্স, রোদে চোখ ঠান্ডা'],
   ]);
   ['sotadari', 'shopshotoi', 'homenest', 'medicare'].forEach(function (k) { mix(k); });
+
+  // 🔒 Dec 25 2026 (owner: "থ্রি পিসগুলো শুরুতে রাখো, বেশিরভাগ তো মেয়েরা দেখে"): FashionHub opens with three piece and saree
+  // everywhere (categories, product list, big rows, the top picture); the other clothes follow in the order they had
+  (function () {
+    var s = S.fashionhub; if (!s || !s.__oldIdx) return;
+    var top = ['Three Piece', 'Saree', 'Kurti & Tops', 'Borka & Abaya'], rank = function (k) { var i = top.indexOf(k); return i < 0 ? 9 : i; };
+    var was = s.products, sorted = function (list, cat) { return list.map(function (x, i) { return [x, i]; }).sort(function (a, b) { return rank(cat(a[0])) - rank(cat(b[0])) || a[1] - b[1]; }).map(function (x) { return x[0]; }); };
+    s.categories = sorted(s.categories, function (c) { return c[0]; });
+    // three piece and saree take turns, so the first row of the shop shows both
+    var kind = function (k) { return was.filter(function (p) { return p[1] === k; }); }, tp = kind('Three Piece'), sa = kind('Saree'), first = [];
+    for (var i = 0; i < Math.max(tp.length, sa.length); i++) { if (tp[i]) first.push(tp[i]); if (sa[i]) first.push(sa[i]); }
+    s.products = first.concat(sorted(was.filter(function (p) { return first.indexOf(p) < 0; }), function (p) { return p[1]; }));
+    var to = function (j) { return s.products.indexOf(was[j]); };
+    Object.keys(s.__oldIdx).forEach(function (k) { s.__oldIdx[k] = to(s.__oldIdx[k]); });
+    s.__hlMore.forEach(function (m) { m[0] = to(m[0]); });
+    s.__hlFirst = 8; // so many of the new big rows stand before the old ones (humanlook.js)
+    s.__special = { p: s.products.indexOf(tp[0]), tag: 'মেয়েদের নতুন কালেকশন', title: 'থ্রি পিস ও শাড়ি', sticker: 'নতুন দাম' };
+  })();
 })();
