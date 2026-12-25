@@ -75,6 +75,7 @@ class Q implements PromiseLike<Res> {
 export function makeDemoDb(tables: Record<string, Row[]>, rpcs: Record<string, any>) {
   const user = { id: 'demo-owner', email: 'demo@myrosebd.com', user_metadata: { full_name: 'Demo Owner' } };
   const chan: any = { on: () => chan, subscribe: () => chan, unsubscribe: () => undefined, send: () => undefined };
+  const photos = new Map<string, string>();
   return {
     from: (t: string) => new Q(tables, t),
     rpc: async (name: string, args?: Row) => ({ data: typeof rpcs[name] === 'function' ? rpcs[name](args || {}, tables) : name in rpcs ? rpcs[name] : null, error: null }),
@@ -86,8 +87,9 @@ export function makeDemoDb(tables: Record<string, Row[]>, rpcs: Record<string, a
     },
     storage: {
       from: () => ({
-        upload: async (_p: string, blob: Blob) => { (window as any).__demoLastBlob = URL.createObjectURL(blob); return { data: {}, error: null }; },
-        getPublicUrl: () => ({ data: { publicUrl: (window as any).__demoLastBlob || '' } }),
+        // Dec 25 2026: each photo keeps its own link (several upload at once)
+        upload: async (p: string, blob: Blob) => { photos.set(p, URL.createObjectURL(blob)); return { data: {}, error: null }; },
+        getPublicUrl: (p: string) => ({ data: { publicUrl: photos.get(p) || '' } }),
         remove: async () => ({ data: null, error: null }),
       }),
     },

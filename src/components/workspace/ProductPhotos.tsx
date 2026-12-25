@@ -5,6 +5,7 @@
 // Own file; StorePanel only renders <ProductPhotos …/>.
 import { useRef, useState } from 'react';
 import { Loader2, Plus } from 'lucide-react';
+import { onePhotoApp } from '../../lib/photoPick';
 
 export const MAX_PRODUCT_PHOTOS = 200;
 const bn = (n: number) => n.toLocaleString('bn-BD');
@@ -64,7 +65,7 @@ export default function ProductPhotos({ images, setImages, uploadOne, thumb, onM
   const btn = 'absolute flex h-11 w-11 items-center justify-center bg-white text-[19px] text-slate-900 shadow-md ring-1 ring-black/10';
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2" data-keep-page>
       <input ref={camRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { const f = e.target.files; void add(f); e.target.value = ''; }} />
       <input ref={galRef} type="file" accept="image/*" multiple hidden onChange={(e) => { const f = e.target.files; void add(f); e.target.value = ''; }} />
       <div className="grid gap-3 lg:grid-cols-1">
@@ -99,6 +100,7 @@ export default function ProductPhotos({ images, setImages, uploadOne, thumb, onM
           </button>
         )}
       </div>
+      {onePhotoApp() && <p className="text-[12px] font-bold text-amber-500">আপনার ROSE অ্যাপটা আগের সংস্করণের, তাই একবারে একটা করে ছবি আসবে। আরেকটা দিতে আবার + চাপুন।</p>}
       <p className="text-[11px] text-slate-400">ডানে-বামে সরিয়ে সব ছবি দেখুন · ছোট ছবিতে চাপলে উপরে বড় দেখাবে · প্রথম ছবি = MAIN · সর্বোচ্চ {bn(MAX_PRODUCT_PHOTOS)}টা (এক পণ্যের সব কালার)</p>
     </div>
   );

@@ -3,6 +3,7 @@ import { lazy, Suspense } from 'react';
 import { installClientApi } from './lib/clientApi';
 import { installLastBar } from './lib/lastBar';
 import { startErrorCatch } from './lib/errorCatch';
+import { startPhotoPick } from './lib/photoPick';
 import './index.css';
 import './styles/square.css'; // 🔒 Dec 19 2026 (owner): square corners everywhere
 
@@ -112,6 +113,9 @@ createRoot(document.getElementById('root')!).render(
     </Suspense>
   ),
 );
+
+// Dec 25 2026: gallery photos also arrive in older ROSE apps (photoPick.ts)
+try { startPhotoPick(); } catch { /* ignore */ }
 
 // Dec 3 2026: a new version loads by itself when ROSE comes back to the front (autoUpdate.ts)
 try { void import('./lib/autoUpdate').then((m) => m.startAutoUpdate()); } catch { /* ignore */ }

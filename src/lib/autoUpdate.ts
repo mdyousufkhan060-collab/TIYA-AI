@@ -4,6 +4,7 @@
  * comes back to the front (and every 10 minutes while it is in the background) and loads it by itself.
  * Never while the mic / voice is on or something is typed in a box. Own file; main.tsx starts it.
  */
+import { formOpen } from './photoPick';
 const mine = (): string => {
   const s = [...document.scripts].map((x) => x.src).find((u) => /\/assets\/index-[\w-]+\.js/.test(u));
   return s ? s.split('/').pop() || '' : '';
@@ -11,6 +12,7 @@ const mine = (): string => {
 const busy = (): boolean => {
   const a = document.activeElement as HTMLInputElement | HTMLTextAreaElement | null;
   if (a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT') && String(a.value || '').trim()) return true;
+  if (formOpen()) return true; // Dec 25 2026: a product form is open (photoPick.ts)
   return Boolean((window as any).__roseVoiceOn);
 };
 let checking = false;

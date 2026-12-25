@@ -3294,7 +3294,7 @@ const CategoriesTab: React.FC<{ store: Store }> = ({ store }) => {
 // ---------------------------------------------------------------- products
 type Seo = { title?: string; description?: string; slug?: string; tags?: string[]; alt?: string; catalog?: boolean; brand?: string; condition?: string; ptype?: string; catalog_image?: string };
 const emptyProd = (): Partial<Prod> => ({ name: '', price: 0, old_price: null, stock: 10, emoji: '📦', description: '', images: [], options_label: 'Size', options: [], rx: false, active: true, category_id: null, short_description: '', specs: {}, sku: '', seo: {} });
-const imgUrl = (u?: string | null, w = 240) => (!u ? '' : /^(https?:|data:|\/)/.test(u) ? u : `https://images.unsplash.com/${u}?w=${w}&q=60&auto=format&fit=crop`);
+const imgUrl = (u?: string | null, w = 240) => (!u ? '' : /^(https?:|data:|blob:|\/)/.test(u) ? u : `https://images.unsplash.com/${u}?w=${w}&q=60&auto=format&fit=crop`);
 const stockOf = (p: Partial<Prod>) => (Number(p.stock) <= 0 ? 'out' : Number(p.stock) <= 5 ? 'low' : 'in');
 const STOCK_CHIP: Record<string, [string, string]> = {
   in: ['In stock', 'bg-emerald-500/15 text-emerald-300'],
@@ -4273,7 +4273,7 @@ const DesignTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, onS
                 Dec 7 2026 22:55 (owner photo: boxes too big): a small picture with the two words beside it */}
             {b.img ? (
               <div className="flex gap-2">
-                <img src={/^(https?:|data:|\/)/.test(b.img) ? b.img : `https://images.unsplash.com/${b.img}?auto=format&fit=crop&q=70&w=480`} alt="" className="w-[150px] shrink-0 rounded-md object-cover sm:w-[200px]" style={{ aspectRatio: '16 / 9' }} />
+                <img src={/^(https?:|data:|blob:|\/)/.test(b.img) ? b.img : `https://images.unsplash.com/${b.img}?auto=format&fit=crop&q=70&w=480`} alt="" className="w-[150px] shrink-0 rounded-md object-cover sm:w-[200px]" style={{ aspectRatio: '16 / 9' }} />
                 <div className="min-w-0 flex-1 space-y-1">
                   <input className={input} value={b.h || ''} onChange={(e) => setBanner(i, 'h', e.target.value)} placeholder="Big text on photo (optional)" />
                   <input className={input} value={b.sub || ''} onChange={(e) => setBanner(i, 'sub', e.target.value)} placeholder="Small text (optional)" />
