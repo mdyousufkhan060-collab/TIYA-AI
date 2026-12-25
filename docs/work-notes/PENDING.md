@@ -40,7 +40,7 @@ Copy into E:\ROSE Studio\ROSE-Work-List.html when the laptop is on.
 
 ## Waiting (owner asked Dec 24 2026 23:40 to keep this list; he will report, do not ask)
 28. ROSE 65 APK: owner tests the screenshot by voice on his phone (ROSE pages, other apps, WhatsApp / Messenger). All users only when he says "ROSE 65 সবাইকে দাও": public/apk/rose-65.apk, vercel.json /android, site_settings beta_version / apk_url / beta_apk_url / beta_notes.
-29. Play Store: AAB 65 (playRelease) not built yet; carries 63 + 64 + 65.
+29. Play Store: AAB 65 BUILT Dec 25 10:09, signed with the same key as 63, version checked (E:\ROSE Studio\ROSE-65-play.aab). Left: upload in Play Console (built-in browser is signed in as another Gmail; Chrome was not connected).
 30. Windows 1.8.8: source is on main, not built. Needs push to release-windows (owner's word), then Partner Center. Carries 1.8.7.
 
 ## Left on Dec 25 2026 09:00 (owner asked for the list and to finish it; he did not answer the question card)
