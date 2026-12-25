@@ -4,6 +4,7 @@
 import { newProject, defaultClipFields, probeMedia, media, uid } from './store.js';
 import { MUSIC } from './tvmusic.js';
 import { isVA } from './vanimdata.js';
+import { HALF } from './tvtune.js';
 import { SCENES, DECO2, LOOK2 } from './tvlooks2.js'; // 🔒 Dec 25 2026 18:21: more looks
 
 const W = 1080, H = 1920;
@@ -60,9 +61,12 @@ const F = {
 /** the font files the words of a template need */
 export const fontsOf = P => [...new Set(P.texts.map(x => x.font))];
 
+/** for each of the n pictures: where it is first seen at its longest and for how many seconds → [{at, d}] */
+export function secsOf(P, n) { const best = Array.from({ length: n }, () => ({ at: 0, d: 0 })), see = (it, at) => { if (it.ti == null || it.ti >= n) return; const d = (it.out - it.in) / (it.speed || 1); if (d > best[it.ti].d + 0.05) best[it.ti] = { at, d }; }; let t = 0; for (const c of P.clips) { see(c, t); t += (c.out - c.in) / (c.speed || 1) - (c.trans && c.trans.type !== 'none' ? c.trans.dur : 0); } for (const o of P.overlays) see(o, o.start); return best; }
+
 /** t: one line of tvdata.js · files: media ids (photos, videos) in the user's order */
 export async function build(t, ids) {
-  const mus = MUSIC[t.m], beat = 60 / mus.bpm, o = t.o || {}, C = o.c || ['#e11d48', '#ffd166'], X = t.x || [], P = newProject({ ratio: t.r || '9:16', bg: o.bg || '#000000', name: t.n }), my = ids.map(i => media.get(i)).filter(Boolean);
+  const mus = MUSIC[t.m], beat = 60 / mus.bpm * (HALF.has(t.id) ? 2 : 1), o = t.o || {}, C = o.c || ['#e11d48', '#ffd166'], X = t.x || [], P = newProject({ ratio: t.r || '9:16', bg: o.bg || '#000000', name: t.n }), my = ids.map(i => media.get(i)).filter(Boolean); // an item's ti = which of the user's pictures it shows (Dec 25 2026 18:52)
   P.tpl = t.id; let end = 0, at = 0; const [, RH] = t.r === '1:1' ? [1, 1080] : t.r === '16:9' ? [1, 607.5] : [1, H], VW = 1, VH = RH / W; // VH: height in parts of the width
   const M = i => my[((i % my.length) + my.length) % my.length], an = a => { const q = { in: 'none', out: 'none', combo: 'none', dur: 0.5, ...a }; for (const k of ['in', 'out', 'combo']) if (/^v[ioc]:/.test(q[k]) && !isVA(q[k])) { console.warn('no animation', q[k]); q[k] = 'fade'; } return q; };
   const cutOf = (m, dur) => { if (m.kind === 'image') return { in: 0, out: dur, speed: 1 }; const L = m.dur || dur; if (L >= dur) return { in: Math.min(0.3, (L - dur) / 2), out: Math.min(0.3, (L - dur) / 2) + dur, speed: 1 }; return { in: 0, out: L, speed: Math.max(0.1, L / dur) }; };
@@ -72,11 +76,11 @@ export async function build(t, ids) {
     clip(i, n, a = {}) { const m = i && i.id ? i : M(i), d = a.tr ? Math.min(a.td || beat * 0.9, n * beat * 0.8) : 0, dur = n * beat + d, last = P.clips[P.clips.length - 1];
       // a picture that comes in with a move: the one before stays under it for a moment, so it is never black between them
       if (last && last.trans.type === 'none' && a.an && a.an.in && a.an.in !== 'none') { const z = Math.min(0.22, beat * 0.45); last.out += z * last.speed; last.trans = { type: 'fade', dur: z }; }
-      P.clips.push({ id: uid(), media: m.id, type: m.kind, ...defaultClipFields(), ...cutOf(m, dur), volume: i && i.id ? 1 : 0, fit: 'fill', effect: a.fx || 'none', filter: a.fi || o.fi || 'none', anim: an(a.an), trans: { type: a.tr || 'none', dur: d || 0.5 }, tf: { scale: 1, x: 0, y: 0, rot: 0, flip: false, flipV: false, ...a.tf }, ...(a.vis ? { vis: a.vis } : {}) }); at += n * beat; end = Math.max(end, at); },
+      P.clips.push({ id: uid(), ...(i && i.id ? {} : { ti: ((i % my.length) + my.length) % my.length }), media: m.id, type: m.kind, ...defaultClipFields(), ...cutOf(m, dur), volume: i && i.id ? 1 : 0, fit: 'fill', effect: a.fx || 'none', filter: a.fi || o.fi || 'none', anim: an(a.an), trans: { type: a.tr || 'none', dur: d || 0.5 }, tf: { scale: 1, x: 0, y: 0, rot: 0, flip: false, flipV: false, ...a.tf }, ...(a.vis ? { vis: a.vis } : {}) }); at += n * beat; end = Math.max(end, at); },
     /** a picture in a box: x, y = its middle, w, h = its size, all in parts of the width (y from the middle) · s, n = beats */
     pan(i, x, y, w, h, s, n, a = {}) {
       const m = M(i), dur = n * beat, r = m.w / m.h || 1, k = w / h, cr = { l: 0, t: 0, r: 0, b: 0 }; if (r > k) cr.l = cr.r = (1 - k / r) / 2; else { const c = 1 - r / k; cr.t = c * 0.3; cr.b = c * 0.7; }
-      P.overlays.push({ id: uid(), media: m.id, type: m.kind, start: s * beat, ...defaultClipFields(), ...cutOf(m, dur), volume: 0, crop: cr, filter: a.fi || o.fi || 'none', effect: a.fx || 'none', mask: a.mask || 'none', anim: an(a.an), tf: { scale: w / 0.5, x, y: y / VH, rot: a.rot || 0, flip: false, flipV: false }, ...(a.vis ? { vis: a.vis } : {}) }); end = Math.max(end, s * beat + dur);
+      P.overlays.push({ id: uid(), ti: ((i % my.length) + my.length) % my.length, media: m.id, type: m.kind, start: s * beat, ...defaultClipFields(), ...cutOf(m, dur), volume: 0, crop: cr, filter: a.fi || o.fi || 'none', effect: a.fx || 'none', mask: a.mask || 'none', anim: an(a.an), tf: { scale: w / 0.5, x, y: y / VH, rot: a.rot || 0, flip: false, flipV: false }, ...(a.vis ? { vis: a.vis } : {}) }); end = Math.max(end, s * beat + dur);
     },
     /** a drawn picture over the video */
     async deco(k, x, y, w, s, n, a = {}) { const d = k === 'cal' ? [700, 820, (c, q, h) => calendar(c, q, h, a.day || 14, C[0])] : DECO[k], m = await pic(k + (k === 'cal' ? (a.day || 14) + C[0] : ''), ...d); P.overlays.push({ id: uid(), media: m.id, type: 'image', start: s * beat, ...defaultClipFields(), in: 0, out: n * beat, anim: an(a.an), tf: { scale: w / 0.5, x, y: y / VH, rot: a.rot || 0, flip: false, flipV: false }, opacity: a.op ?? 1 }); },
@@ -85,7 +89,7 @@ export async function build(t, ids) {
   };
   await LOOK[t.k](B, t);
   // the music from its best moment, going out softly
-  const r = await fetch('/edit/music/' + t.m + '.mp3'); if (!r.ok) throw new Error('music'); const am = await probeMedia(new File([await r.blob()], mus.n + '.mp3', { type: 'audio/mpeg' }), mus.n), s0 = (t.s ?? mus.s ?? 0) * 4 * beat, D = Math.min(end, am.dur - s0);
+  const r = await fetch('/edit/music/' + t.m + '.mp3'); if (!r.ok) throw new Error('music'); const am = await probeMedia(new File([await r.blob()], mus.n + '.mp3', { type: 'audio/mpeg' }), mus.n), s0 = (mus.o || 0) + (t.s ?? mus.s ?? 0) * 4 * beat, D = Math.min(end, am.dur - s0);
   P.audios.push({ id: uid(), media: am.id, start: 0, in: s0, out: s0 + D, speed: 1, volume: 1, fadeIn: s0 ? 0.05 : 0, fadeOut: 0.9, mus: 1 }); return P;
 }
 

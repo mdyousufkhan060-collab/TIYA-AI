@@ -2,6 +2,7 @@
 // One line = one template: name · categories · look (tvbuild.js) · how many photos/videos · music (tvmusic.js) · words · sample pictures · options · shape
 // Add one: write a line, then run docs/tools/tv-preview.py to make its moving sample (tv/<id>.mp4 + .jpg).
 import { R2 } from './tvdata2.js';
+import { tune } from './tvtune.js'; // which music a template gets
 export const CATS = [['follow', 'Following'], ['you', 'For you'], ['spark', 'Spark✨'], ['eoy', 'EOY🎆'], ['pro', 'Pro'], ['product', 'Product🛍'], ['daily', 'Daily life'], ['selfie', 'Selfie'], ['velo', 'Velocity'], ['ai', 'AI'], ['lyrics', 'Lyrics'], ['love', 'Relationship'], ['friend', 'Friendship'], ['family', 'Family'], ['meme', 'Meme'], ['school', 'School life'], ['travel', 'Travel'], ['anni', 'Anniversary'], ['fashion', 'Fashion'], ['sport', 'Sports'], ['moti', 'Motivation'], ['food', 'Food'], ['bangla', 'বাংলা'], ['islam', 'Islamic'], ['fav', 'Saved ♡']];
 // the series a template belongs to: all made by MY ROSE BD. Following one brings its templates under Following
 export const SERIES = { shop: ['ROSE Shop', 'Products, prices, offers', '#e11d48'], cinema: ['ROSE Cinema', 'Film look, travel, big words', '#1d4ed8'], beat: ['ROSE Beat', 'Fast edits on the beat', '#7c3aed'], love: ['ROSE Love', 'Love, weddings, birthdays', '#db2777'], fun: ['ROSE Fun', 'Memes, friends, school', '#ea580c'], bangla: ['ROSE Bangla', 'Bangla words, songs, days', '#15803d'], noor: ['ROSE Noor', 'Eid, Ramadan, Jummah', '#0f766e'], studio: ['ROSE Studio', 'Daily life, selfies, AI', '#475569'] };
@@ -187,4 +188,4 @@ const R = [
   ['বৃষ্টির দিন', 'bangla daily', 'film', 4, 'slow_motion', ['বৃষ্টির দিন', 'এক কাপ চা', 'আর তুমি'], '18 21 27 book', { f: 'serif', z: 100, fi: 'moon' }],
 ];
 const slug = i => 't' + String(i + 1).padStart(3, '0');
-export const TPL = [...R, ...R2].map(([n, c, k, p, m, x, ph, o = {}, r = '9:16'], i) => ({ id: slug(i), n, c: c.split(' '), se: ser(c.split(' ')), k, p, m, x, ph: ph.split(' '), o: { ...o }, r: o.sq ? '1:1' : r }));
+export const TPL = [...R, ...R2].map(([n, c, k, p, m, x, ph, o = {}, r = '9:16'], i) => ({ id: slug(i), n, c: c.split(' '), se: ser(c.split(' ')), k, p, m: tune(c.split(' '), m, n), x, ph: ph.split(' '), o: { ...o }, r: o.sq ? '1:1' : r }));

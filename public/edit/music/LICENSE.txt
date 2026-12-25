@@ -21,3 +21,9 @@ WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 
+
+---
+Tracks from outside (added Dec 25 2026): FreePD (freepd.com), Creative Commons CC0 1.0 Universal Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/  Free for commercial use, no permission and no credit needed.
+Taken from https://github.com/SoundSafari/CC0-1.0-Music (folder freepd.com), shortened and evened in loudness by us.
+Artists as named in the files: Kevin MacLeod, Alexander Nakarada, Rafael Krux, Bryan Teoh, statusq and others.
