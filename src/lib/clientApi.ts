@@ -13,6 +13,7 @@ import { agentPersona, agentTop, AGENT_CALL_RULE, buildSwitchSpeakerTool, runSwi
 import { needsName, wakeOk, wakeFilter, strayWhileBusy, garbled } from './pcWake';
 import { roomTalk } from './roomTalk';
 import { forOtherRose } from './twoRoses';
+import { buildCallBigRoseTool, runCallBigRose } from './roseCall'; // 🔒 Dec 26 2026: phone ROSE rings the PC ROSE
 import { isFragment } from './voiceFragment'; // 🔒 Dec 22 2026 // 🔒 Dec 18 2026: no replies to room talk on the PC
 import { voiceOnlyOn, isOwner, int16ToPcm, ownerTrustedNow } from './voiceLock';
 /**
@@ -483,7 +484,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
                     buildSaveItemTool(),
                     buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(),
                     buildPcTool(),
-                    buildPcAgentTool(),
+                    buildPcAgentTool(), buildCallBigRoseTool(),
                     buildPhoneAgentTool(),
                     buildSwitchSpeakerTool(), buildLookTool(),
                     buildShowShopsTool(),
@@ -498,8 +499,8 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
             let savedLine = '';
             for (const call of responseCalls(res)) {
               // Dec 2 2026 14:40 (owner): ROSE reads / runs his shop website; she then says the result in her own words
-              if (call.name === 'take_screenshot' || call.name === 'shop_control' || call.name === 'customer_inbox' || call.name === 'make_bill' || call.name === 'pc_control' || call.name === 'pc_task' || call.name === 'phone_task') {
-                const r = call.name === 'take_screenshot' ? await runShotTool(call.args) : call.name === 'customer_inbox' ? await runCustomerInbox(call.args) : call.name === 'make_bill' ? await runBillTool(call.args) : call.name === 'phone_task' ? await runPhoneAgent(call.args) : call.name === 'pc_task' ? await runPcAgent(call.args) : call.name === 'pc_control' ? await runPcTool(call.args) : await runShopTool(call.args);
+              if (call.name === 'take_screenshot' || call.name === 'shop_control' || call.name === 'customer_inbox' || call.name === 'make_bill' || call.name === 'pc_control' || call.name === 'pc_task' || call.name === 'phone_task' || call.name === 'call_big_rose') {
+                const r = call.name === 'call_big_rose' ? await runCallBigRose(call.args || {}) : call.name === 'take_screenshot' ? await runShotTool(call.args) : call.name === 'customer_inbox' ? await runCustomerInbox(call.args) : call.name === 'make_bill' ? await runBillTool(call.args) : call.name === 'phone_task' ? await runPhoneAgent(call.args) : call.name === 'pc_task' ? await runPcAgent(call.args) : call.name === 'pc_control' ? await runPcTool(call.args) : await runShopTool(call.args);
                 try {
                   const again = await generateContent(key, model, {
                     contents: [...contents, { role: 'user', parts: [{ text: `[App result, not his words] ${call.name} ${JSON.stringify(call.args || {})} → ${JSON.stringify(r).slice(0, 4000)}` }] }],
@@ -1264,7 +1265,7 @@ export class LocalLiveSocket {
     this.voiceName = voiceName || 'Zephyr';
     this.systemInstruction = promptForTurns(systemInstruction); // 🔒 Dec 9 2026: standard voice keeps every file
     const tools = [
-      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildLookTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildVoiceLearnTool(), buildPlaceSearchTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
+      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildCallBigRoseTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildLookTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildVoiceLearnTool(), buildPlaceSearchTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
     ];
     const tries: Array<[string, string]> = [['', 'gemini-3.8-live'], ['a1:', 'gemini-3.8-live'], ['', 'gemini-2.5-flash-native-audio-preview-12-2025']];
     // 🔒 Dec 20 2026: owner-only trial of gemini-live-1 first (Premium token path too); falls back to the list above
@@ -1354,7 +1355,7 @@ export class LocalLiveSocket {
     const candidates = Array.from(new Set(models.filter(Boolean))).slice(0, 2);
     let badKey = false;
     const tools = [
-      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildLookTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildVoiceLearnTool(), buildPlaceSearchTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
+      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildCallBigRoseTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildLookTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildVoiceLearnTool(), buildPlaceSearchTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
     ];
 
     for (const modelId of candidates) {
@@ -2028,6 +2029,9 @@ export class LocalLiveSocket {
         const args: any = { ...(call.args || {}) };
         if (!args.profile && profileAsk && Date.now() - profileAsk.at < 180000) args.profile = bestProfile(this.turnHeard || '', profileAsk.options) || undefined;
         this.jobAnswer(id, 'pc_task', runPcAgent(args));
+      } else if (call.name === 'call_big_rose') {
+        const id = call.id;
+        this.jobAnswer(id, 'call_big_rose', runCallBigRose(call.args || {}));
       } else if (call.name === 'phone_task') {
         const id = call.id;
         this.jobAnswer(id, 'phone_task', runPhoneAgent(call.args));

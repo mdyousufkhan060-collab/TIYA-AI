@@ -164,6 +164,9 @@ import { startCareSync } from './lib/smartCare';
 import { PcLiteHome, PcLiteSide, usePcLight, type PcLiteNav } from './components/desktop/PcLite';
 import { PcBizMenu } from './components/desktop/PcBizMenu';
 import { AgentArrive } from './components/AgentArrive';
+import { RoseCallIn } from './components/RoseCallIn'; // 🔒 Dec 26 2026: the phone ROSE rings this PC ROSE
+import { bigRoseAsk, runCallBigRose } from './lib/roseCall';
+import { roseSide } from './lib/twoRoses';
 import { LookStage } from './components/look/LookStage'; // 🔒 Dec 25 2026 (owner OK): entry scenes; old look = AgentStage
 import { agentPersona, agentTop, talkAgent, AGENT_VOICE } from './lib/agentTalk';
 import { usePanelLight } from './hooks/usePanelLight';
@@ -2072,6 +2075,20 @@ export default function App() {
     async (text: string) => {
       setChatError('');
 
+      // 🔒 Dec 26 2026 (owner): typed on the phone "বড় রোজকে ফোন দাও / বলো …" → the PC ROSE is rung (roseCall.ts)
+      const ringAsk = bigRoseAsk(text);
+      if (ringAsk !== null) {
+        const wid = makeId();
+        updateMessages((prev) => [...prev,
+          { id: makeId(), role: 'user', text, timestamp: Date.now(), source: 'chat' },
+          { id: wid, role: 'assistant', text: ringAsk ? '📞 বড় রোজকে ফোন দিচ্ছি…' : 'বড় রোজকে কী বলব?', timestamp: Date.now() + 1, source: 'chat' }]);
+        if (!ringAsk) return;
+        const r = await runCallBigRose({ task: ringAsk });
+        const said = r.ok ? `বড় রোজ: ${String(r.result || 'কাজটা ধরেছি।')}` : /did not pick up/.test(String(r.instruction)) ? 'বড় রোজ ধরল না। ল্যাপটপ বন্ধ, নাহয় সেখানে একই Gmail-এ ROSE খোলা নেই। কাজটা হয়নি।' : /still working/.test(String(r.instruction)) ? 'বড় রোজ ধরেছে, কাজটা এখনো চলছে।' : 'বড় রোজকে এখন ফোন দেওয়া গেল না, একটু পরে আবার বলুন।';
+        updateMessages((prev) => prev.map((m) => (m.id === wid ? { ...m, text: said } : m)));
+        return;
+      }
+
       // LOCKED (owner, Nov 30 2026): "শুধু টাইপ করে বলো" / "শুধু মুখে বলো" / "দুটোই দাও" typed → REPLY STYLE changes at once
       // (no AI call); the latest order wins over the Settings button (replyMode.ts)
       const rm = catchReplyMode(text);
@@ -3307,6 +3324,7 @@ export default function App() {
       />}
       {/* 🔒 Dec 10 2026 (owner): on the phone an agent who gets a job arrives with light (AgentArrive.tsx); the PC shows it in the office */}
       {!desktopMode && !pcLite && session?.user?.id && <AgentArrive userId={session.user.id} />}
+      {session?.user?.id && roseSide() === 'pc' && <RoseCallIn userId={session.user.id} messages={messages} busy={isSendingChat} />}
       {/* 🔒 Dec 20 2026 13:13 (owner OK): news LIVE VIEW — full screen on the phone, right side on the PC (NewsLiveView.tsx) */}
       {session?.user?.id && (
         <NewsLiveView
