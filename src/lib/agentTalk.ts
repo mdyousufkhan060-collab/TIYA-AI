@@ -10,6 +10,7 @@ import { NAIRA_BRAIN } from './agentBrains/naira';
 import { ROSE_BRAIN } from './agentBrains/rose';
 import { WORK_METHOD } from './agentBrains/method';
 import { LEARN_FROM_BOSS } from './agentBrains/learnFromBoss'; // 🔒 Dec 18 2026: the team learns from his corrections
+import { FIELD_CRAFT } from './agentBrains/fieldCraft'; // 🔒 Dec 25 2026: what other teams learned, one part per lane
 import { SHOP_CRAFT } from './agentBrains/shopCraft'; // 🔒 Dec 24 2026: selling craft, one part per lane
 import { TRUTH_NOW } from './agentBrains/nowTruth'; // 🔒 Dec 19 2026: all six say only what is true now
 import { ACK_RULE } from './ackFirst';
@@ -69,10 +70,11 @@ export function agentPersona(): string {
   const id = talkAgent();
   if (id === 'iris') return irisAllowed() ? `${irisPersona()}\n${TRUTH_NOW}` : `\n\n${ROSE_BRAIN}\n${WORK_METHOD}\n${TRUTH_NOW}`; // Dec 15 2026: owner only
   const a = id ? AGENTS.find((x) => x.id === id) : null;
-  if (!a || a.id === 'rose') return `\n\n${ROSE_BRAIN}\n${WORK_METHOD}\n${LEARN_FROM_BOSS}\n${TRUTH_NOW}${irisForLane('rose')}${CUSTOMER_INBOX_RULE}${SCREENSHOT_RULE}${ACK_RULE}`;
+  if (!a || a.id === 'rose') return `\n\n${ROSE_BRAIN}\n${FIELD_CRAFT.rose}\n${WORK_METHOD}\n${LEARN_FROM_BOSS}\n${TRUTH_NOW}${irisForLane('rose')}${CUSTOMER_INBOX_RULE}${SCREENSHOT_RULE}${ACK_RULE}`;
   return `\n\nNOW SPEAKING: you are ${a.name} (${a.nameBn}), a member of ROSE's team — ${a.role}. ${a.skills} The owner called you to talk directly. Answer as ${a.name} in first person, in Bangla, short and warm, about your own work; for anything outside your work, say ROSE or the right teammate will do it. Never claim you did work you did not do.
 ${BRAINS[a.id] || ''}
 ${SHOP_CRAFT[a.id] || ''}
+${FIELD_CRAFT[a.id] || ''}
 ${WORK_METHOD}
 ${LEARN_FROM_BOSS}
 ${TRUTH_NOW}

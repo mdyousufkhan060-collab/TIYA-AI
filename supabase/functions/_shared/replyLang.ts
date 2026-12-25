@@ -3,7 +3,7 @@
 // (Bangla in English letters) → Bangla; only a plain English sentence → English. Own file.
 // 🔒 Dec 25 2026 08:50 (owner: "যে ইংরেজিতে লেখে তাকে ইংরেজিতে, যে বাংলাদেশি তাকে বাংলায়"): one loose word ("Price", "Ok", "Hi")
 // says nothing about the language, so the earlier messages of the chat decide, else Bangla (chatLang).
-const BANGLISH = /\b(ami|amar|amra|amake|amader|apni|apnar|apnara|apnader|tumi|tomar|koto|kot|kto|dam|ki|kii|kivabe|kibhabe|kemne|kemon|kmn|keno|kothay|kothai|kobe|chai|cai|chacchi|chachi|lagbe|lagba|dorkar|korte|korbo|korba|kori|koren|korun|krte|krbo|parbo|parbe|pari|paren|nibo|nebo|nite|niben|din|den|dao|diben|dibo|dite|ekhon|akhon|ache|achhe|ase|achi|nai|nei|na|hobe|hbe|hoy|hoyeche|vai|bhai|vaiya|bhaiya|apu|bon|dokan|kapor|kapod|jama|bebsa|bebsha|babsa|bajar|taka|tk|khoroch|khoroc|porbe|pora|kintu|ar|thik|valo|bhalo|jabe|dekhan|dekhao|dekhte|pathan|pathao|janan|jante|bolen|bolun|bikri|kinbo|kinte|shikhte|kaj|ektu|kichu|onek|konta|kono|naki|der|jonno|jonne|sathe|theke|assalamu\w*|assalam\w*|asalam\w*|aslam\w*|salam|walaikum|inshallah|dhonnobad)\b/i;
+const BANGLISH = /\b(ami|amar|amra|amake|amader|apni|apnar|apnara|apnader|tumi|tomar|koto|kot|kto|dam|ki|kii|kivabe|kibhabe|kemne|kemon|kmn|keno|kothay|kothai|kobe|chai|cai|chacchi|chachi|lagbe|lagba|dorkar|korte|korbo|korba|kori|koren|korun|krte|krbo|parbo|parbe|pari|paren|nibo|nebo|nite|niben|din|den|dao|diben|dibo|dite|ekhon|akhon|ache|achhe|ase|achi|nai|nei|na|hobe|hbe|hoy|hoyeche|vai|bhai|vaiya|bhaiya|apu|bon|dokan|kapor|kapod|jama|bebsa|bebsha|babsa|bajar|taka|tk|khoroch|khoroc|porbe|pora|kintu|ar|thik|valo|bhalo|jabe|dekhan|dekhao|dekhte|pathan|pathao|janan|jante|bolen|bolun|bikri|kinbo|kinte|shikhte|kaj|ektu|kichu|onek|konta|kono|naki|der|jonno|jonne|sathe|theke|pabo|pabe|paoa|bechi|becha|bikri|dewa|deoa|nijer|kore|kmne|ta|assalamu\w*|assalam\w*|asalam\w*|aslam\w*|salam|walaikum|inshallah|dhonnobad)\b/i;
 // words a real English sentence cannot do without (nouns like price / website / shop are used inside Bangla every day)
 const GLUE = /\b(i|i'm|im|i've|me|my|mine|we|our|us|you|your|he|she|they|it|its|this|that|these|the|a|an|is|are|am|was|were|be|been|do|does|did|don't|have|has|had|want|wants|need|would|could|should|will|can|can't|may|how|what|which|where|when|why|who|much|many|with|for|from|about|of|to|in|on|at|and|or|but|not|any|please|send|tell|show|give|looking|like|know|get|make|there)\b/gi;
 
@@ -19,6 +19,12 @@ export function langOfText(text: string): "bn" | "en" | "" {
 }
 /** the language to answer in: this message, else the newest earlier message that shows one, else Bangla */
 export function chatLang(now: string, pastNewestFirst: string[] = []): "bn" | "en" {
+  // 🔒 Dec 25 2026 21:10: "bkash payment r courier system pabo to" from someone who wrote Banglish before got an English answer →
+  // someone who already wrote Bangla / Banglish gets English only for a full English sentence (6+ words, 3+ English glue words)
+  if (langOfText(now) === "en" && pastNewestFirst.some((t) => langOfText(t) === "bn")) {
+    const w = now.match(/[a-z']+/gi)?.length || 0, g = new Set((now.match(GLUE) || []).map((x) => x.toLowerCase())).size;
+    if (w < 6 || g < 3) return "bn";
+  }
   for (const t of [now, ...pastNewestFirst]) { const l = langOfText(t); if (l) return l; }
   return "bn";
 }
