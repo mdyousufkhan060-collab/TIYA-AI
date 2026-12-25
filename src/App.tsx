@@ -146,6 +146,7 @@ import { getSpeechRecognitionLang } from './utils/transcriptBuffer';
 import { PcControlPage } from './components/desktop/PcControl';
 import { DesktopAllow } from './components/desktop/DesktopAllow';
 import { startBubbleBridge, setMicRest, micResting, pcMediaPause } from './lib/pcBubble';
+import { cloudSource, localSource, otherRoseRows } from './lib/twoRoses';
 import { startRoseWake, listenForName, setVoiceStateGetter, wakeCheckNow } from './lib/roseWakeBridge';
 import { startBubbleOnMinimize } from './lib/pcBubbleAuto';
 import { isQuietOrder, quietOn, setQuiet } from './lib/quietMode';
@@ -1410,6 +1411,7 @@ export default function App() {
       .from('user_chat_messages')
       .select('id,role,text,source,ts')
       .eq('user_id', uid)
+      .not('source', 'like', otherRoseRows()) // 🔒 Dec 25 2026: phone and PC have separate talks (twoRoses.ts)
       .order('ts', { ascending: false })
       .limit(200);
     if (error) throw error;
@@ -1428,7 +1430,7 @@ export default function App() {
       for (const r of cloud.values()) {
         if (have.has(r.id)) continue;
         fromOtherDeviceRef.current.add(r.id);
-        added.push({ id: r.id, role: r.role, text: r.text, timestamp: Number(r.ts), source: r.source === 'voice' ? 'voice' : 'chat' });
+        added.push({ id: r.id, role: r.role, text: r.text, timestamp: Number(r.ts), source: localSource(r.source) });
       }
       if (!added.length && kept.length === prev.length) return prev;
       return [...kept, ...added].sort((a, b) => a.timestamp - b.timestamp).slice(-200);
@@ -1472,7 +1474,7 @@ export default function App() {
       const changed = list.filter((m) => chatTextRef.current.get(m.id) !== m.text);
       const removed = Array.from(chatSyncedRef.current).filter((id) => !ids.has(id));
       if (changed.length) {
-        const rows = changed.map((m) => ({ user_id: uid, id: m.id, role: m.role, text: m.text.slice(0, 8000), source: m.source, ts: m.timestamp }));
+        const rows = changed.map((m) => ({ user_id: uid, id: m.id, role: m.role, text: m.text.slice(0, 8000), source: cloudSource(m.source), ts: m.timestamp }));
         void supabase
           .from('user_chat_messages')
           .upsert(rows)
@@ -2611,7 +2613,7 @@ export default function App() {
       chatSyncedRef.current = new Set();
       chatTextRef.current = new Map();
       persistChatSynced(uid);
-      void supabase.from('user_chat_messages').delete().eq('user_id', uid).then(() => undefined, () => undefined);
+      void supabase.from('user_chat_messages').delete().eq('user_id', uid).not('source', 'like', otherRoseRows()).then(() => undefined, () => undefined);
     }
     try { window.dispatchEvent(new Event('rose-chat-cleared')); } catch { /* ignore */ }
   }, [session?.user?.id]); // eslint-disable-line react-hooks/exhaustive-deps

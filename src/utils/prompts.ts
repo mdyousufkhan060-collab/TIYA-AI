@@ -1,3 +1,4 @@
+import { twoRosesRule } from '../lib/twoRoses';
 import { cleanOwnerTitle } from './roseFiles/ownerName';
 import { personalityRules } from './roseFiles/personalities';
 import { setPetNamesAllowed } from './roseFiles/petNames';
@@ -363,6 +364,7 @@ export function buildTiyaSystemPrompt(
     ...(!isOwner ? [USER_FB_RULES, ...(userMode() === 'business' ? [BIZ_FB_NOTE] : [])] : []), // Dec 12 7:10 PM (owner): Business users too; 7:17 PM: Business is automatic
     `You are ${assistantName} (Bengali: রোজ), a warm, intelligent, female personal AI assistant made in Bangladesh by MD Yousuf Khan. Your name is ROSE / রোজ; never call yourself TIYA or রোজ.`,
     localTimeLine(),
+    twoRosesRule(), // 🔒 Dec 25 2026 (owner): ছোট রোজ on the phone, বড় রোজ on the PC (lib/twoRoses.ts)
     NEWS_RULE, // 🔒 Dec 20 2026: news only from the LIVE VIEW (roseFiles/newsRule.ts)
     myVoiceHelpRule(), // 🔒 Dec 22 2026 (owner): mishearing → tell once about MY VOICE 10 s (roseFiles/myVoiceHelp.ts)
     KIND_REFUSAL_RULE, // 🔒 Dec 22 2026 (owner): every user, every agent — no harmful jobs, refused warmly (roseFiles/kindRefusal.ts)

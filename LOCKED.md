@@ -1557,3 +1557,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 🔒 Dec 25 2026 21:46 (owner) — ROSE 65 on the website for all; the Play app has its own play_version (BetaShared.ts). Note: docs/work-notes/2026-12-25-rose-65-for-all.md
 - 2026-12-25 🔒 Sign-in returns to the ROSE app that asked (two apps on one phone): src/lib/signInReturn.ts, LoginScreen.tsx redirect lines, public/app-return.html hand-off. Note: docs/work-notes/2026-12-25-sign-in-right-app.md
 - 2026-12-25 🔒 Mic that gives nothing is noticed and opened again (src/lib/micGuard.ts, one call in useTiyaLiveVoice.ts). Note: docs/work-notes/2026-12-25-mic-gives-nothing.md
+- 2026-12-25 🔒 Phone ROSE (ছোট রোজ) and PC ROSE (বড় রোজ) have separate talks (src/lib/twoRoses.ts; App.tsx, clientApi.ts, prompts.ts call it). Note: docs/work-notes/2026-12-25-two-roses.md
