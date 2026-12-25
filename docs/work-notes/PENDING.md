@@ -51,4 +51,4 @@ Copy into E:\ROSE Studio\ROSE-Work-List.html when the laptop is on.
 
 35. Dec 25 2026 20:40: ROSE 65 APK sent to the owner in chat for his own phone. Waiting: his test, then 'ROSE 65 সবাইকে দাও'. Play: the AAB must be picked by hand in Play Console (Closed testing › Create new release), the built-in browser cannot choose a file. Windows 1.8.8: waits for his clear word.
 
-36. Dec 25 2026 21:35: Windows 1.8.8 BUILT (E:\ROSE Studio\Microsoft Store\ROSE-1.8.8.0.msixbundle, owner's word 20:50). Left: owner signs in to Partner Center › ROSE - Bangla AI Assistant › Start update › Packages › upload › Submit. Asked him: may MIRA say the smallest monthly price when asked twice; new reminder text.
+36. Dec 25 2026 21:35: Windows 1.8.8 BUILT (E:\ROSE Studio\Microsoft Store\ROSE-1.8.8.0.msixbundle, owner's word 20:50). SUBMITTED Dec 25 21:23 (Submission 11, in certification; publishes by itself). Prices in Messenger: DONE 21:50. Still open: new reminder text (39+ sent, 0 answers).

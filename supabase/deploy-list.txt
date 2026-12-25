@@ -15,5 +15,5 @@
 # 2026-12-25 21:15 true answers under pressure, Banglish stays Bangla (_shared/steadyAnswers.ts, replyLang.ts); test copies first; 21:25 office hours, asked question not again
 # 2026-12-25 21:35 live: true answers under pressure (fb-webhook); language fix in rose-chat, mira-draft
 # 2026-12-25 21:35 website plans told step by step from the live price tables (_shared/planTalk.ts); test copies first
-mira-test --no-verify-jwt
-mira-practice --no-verify-jwt
+# 2026-12-25 21:50 live: website plans step by step in our inbox (fb-webhook)
+fb-webhook --no-verify-jwt
