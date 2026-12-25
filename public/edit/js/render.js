@@ -11,6 +11,7 @@ import { srcOf } from './speedcurve.js'; // 🔒 Dec 25 2026: Adjust, Mask, Blen
 import { gradeEl } from './grade.js';
 import { needSheet, onSheet, cutOut, velocity } from './layerfx.js';
 import { stabAt } from './stabilize.js';
+import { cameraOf, followShift } from './clipmove.js'; // 🔒 Dec 25 2026: AI movement, Camera tracking, flicker, Tracking
 import { ccFilter } from './ccfilters.js';
 import { fxRecipe, fxExtra, fxMove } from './ccfx.js';
 import { drawImgSticker } from './stickerimg.js';
@@ -239,6 +240,7 @@ function drawStill(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes) {
   let scale = (tf.scale || 1) * a.scale * (mod.scale || 1), dx = a.dx * W + (mod.dx || 0), dy = a.dy * H + (mod.dy || 0);
   if (it.stab) { const st = srcOf(it, lt); const [sx2, sy2] = stabAt(it.stab, st); scale *= 1.08; dx += sx2 * bw * scale; dy += sy2 * bh * scale; }
   if (!isOverlay && it.vis && it.vis.reframe) { const c = centerFor(it); if (c) { const mx = Math.max(0, (bw - W) / 2), my = Math.max(0, (bh - H) / 2); dx += Math.max(-mx, Math.min(mx, (0.5 - c[0]) * bw)); dy += Math.max(-my, Math.min(my, (0.5 - c[1]) * bh)); } }
+  const CM = it.cmv || it.cam || it.flk ? cameraOf(it, lt, dur, bw, bh, W, H, scale, c, el) : null; if (CM) { dx += CM.dx; dy += CM.dy; scale *= CM.s; }
   const R = fxRecipe(it.effect); // Dec 24 2026: CapCut effect names (ccfx.js) run on the effects below
   const e = R ? R.b : (it.effect || 'none'), prog = dur > 0 ? lt / dur : 0;
   if (e === 'slowzoom') scale *= 1 + 0.15 * prog;
@@ -249,7 +251,7 @@ function drawStill(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes) {
   if (R && R.mo) { const [ms, mdx] = fxMove(R, lt, prog, W); scale *= ms; dx += mdx; }
   const pxScale = H / 1920, raw = el, VE = velocity(it, lt, pxScale); if (VE) { dx += VE.dx * W; dy += VE.dy * H; scale *= VE.s; }
   el = gradeEl(it, el, lt, bw * scale * sw / cw, c); const gx = (el.videoWidth || el.naturalWidth || el.width) / sw, gsx = sx * gx, gsy = sy * gx, gcw = cw * gx, gch = ch * gx;
-  let filt = filterString(it, pxScale) + (VE ? VE.f : '');
+  let filt = filterString(it, pxScale) + (VE ? VE.f : '') + (CM ? CM.f : '');
   if (a.blur > 0.01) filt += ' blur(' + (a.blur * 22 * pxScale).toFixed(1) + 'px)';
   const pre = (getFilter(it.filter) || FILTERS.none).f;
   if (R && R.f) filt += ' ' + R.f;
@@ -265,7 +267,7 @@ function drawStill(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes) {
   if (mod.clip) mod.clip(ctx);
   const cx = W / 2 + (tf.x || 0) * W + dx, cy = H / 2 + (tf.y || 0) * H + dy;
   ctx.translate(cx, cy);
-  ctx.rotate(((tf.rot || 0) + a.rot + (mod.rot || 0)) * Math.PI / 180);
+  ctx.rotate(((tf.rot || 0) + a.rot + (mod.rot || 0) + (CM ? CM.r : 0)) * Math.PI / 180);
   ctx.scale(scale * (tf.flip ? -1 : 1), scale * (tf.sy || 1) * (tf.flipV ? -1 : 1));
   shapeTf(ctx, a);
   if (it.mask && it.mask !== 'none') maskPath(ctx, it.mask, bw, bh);
@@ -510,10 +512,12 @@ export function drawFrame(ctx, P, t, W, H, getEl, opts = {}) {
     }
   } else if (L.length === 1) one(L[0], {});
 
+  // an item that follows a thing in the clip under it is painted further along (clipmove.js)
+  const led = (x, paint) => { const k = x.trk && followShift(P, layout(P), x, t, W, H, q => { const e = getEl(q); if (!e) return null; const z = srcSize(e); return z[0] > 1 ? z : null; }); if (!k) return paint(); ctx.save(); ctx.translate(k[0], k[1]); paint(); ctx.restore(); if (boxes && boxes[x.id]) { boxes[x.id].cx += k[0]; boxes[x.id].cy += k[1]; } };
   for (const o of P.overlays) {
     const d = clipDur(o);
-    if (t >= o.start && t < o.start + d) drawMedia(ctx, o, getEl(o), W, H, t - o.start, d, true, {}, boxes);
+    if (t >= o.start && t < o.start + d) led(o, () => drawMedia(ctx, o, getEl(o), W, H, t - o.start, d, true, {}, boxes));
   }
-  for (const x of P.texts) if (t >= x.start && t < x.start + x.dur) drawText(ctx, x, W, H, t - x.start, boxes);
+  for (const x of P.texts) if (t >= x.start && t < x.start + x.dur) led(x, () => drawText(ctx, x, W, H, t - x.start, boxes));
   ctx.restore();
 }

@@ -96,8 +96,8 @@ export async function exportVideo(P, opts) {
 
   const paintAt = async (c, t, tag) => {
     const seeks = [];
-    for (const l of L) if (t >= l.start && t < l.end) { const v = els.get(l.clip.id); if (v) seeks.push(seekTo(v, srcTime(l.clip, t - l.start), tol)); }
-    for (const o of P.overlays) { const d = clipDur(o); if (t >= o.start && t < o.start + d) { const v = els.get(o.id); if (v) seeks.push(seekTo(v, srcTime(o, t - o.start), tol)); } }
+    for (const l of L) if (t >= l.start && t < l.end) { const v = els.get(l.clip.id); if (v) seeks.push(seekTo(v, srcTime(l.clip, t - l.start), l.clip.slowm ? 0.003 : tol)); }
+    for (const o of P.overlays) { const d = clipDur(o); if (t >= o.start && t < o.start + d) { const v = els.get(o.id); if (v) seeks.push(seekTo(v, srcTime(o, t - o.start), o.slowm ? 0.003 : tol)); } }
     await Promise.all(seeks);
     const vis = [];
     for (const l of L) if (t >= l.start && t < l.end && needsVision(l.clip)) vis.push(processItem(l.clip, getEl(l.clip), tag));

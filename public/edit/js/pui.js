@@ -27,10 +27,11 @@ export function num(b, o) {
   for (const [q, d] of [[up, 1], [dn, -1]]) { q.addEventListener('pointerdown', e => { e.preventDefault(); stepBy(d); let n = 0; rep = setInterval(() => { if (++n > 4) stepBy(d); }, 70); }); for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) q.addEventListener(ev, () => { clearInterval(rep); end(); }); q.addEventListener('click', e => { if (!e.detail) { stepBy(d); end(); } }); }
   draw(); follow(draw); b.appendChild(r); r._draw = draw; return r;
 }
+export const unfold = id => { shut[id] = true; }; // true = the row is open
 const shut = {}; // which rows the person folded
 /** a row with a title; o: { t, on(): bool, set(bool), reset(), kf, id, open, right } → its body */
 export function section(b, o) {
-  const s = el('div', 'pu-s'), id = o.id || o.t, open = () => shut[id] ?? (o.open !== false); const h = el('div', 'pu-h');
+  const s = el('div', 'pu-s'), id = o.id || o.t; s.dataset.id = id; const open = () => shut[id] ?? (o.open !== false); const h = el('div', 'pu-h');
   h.innerHTML = `${o.set ? `<button class="pu-ck${o.on() ? ' on' : ''}" role="checkbox" aria-checked="${!!o.on()}" aria-label="${o.t}"></button>` : ''}<button class="pu-t">${o.t}${o.body === false ? '' : `<i>${IC.dn}</i>`}</button><span class="sp"></span>`;
   const bd = el('div', 'pu-b'), draw = () => { s.classList.toggle('shut', !open()); };
   if (o.set) h.querySelector('.pu-ck').onclick = async e => { const q = e.currentTarget; if (q.disabled) return; q.disabled = true; try { await o.set(!o.on()); } finally { q.disabled = false; } q.classList.toggle('on', !!o.on()); s.classList.toggle('off', !o.on()); };

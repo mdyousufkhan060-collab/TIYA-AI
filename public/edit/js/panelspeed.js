@@ -3,7 +3,8 @@ import { S, layout, clipDur, snapshot, scheduleSave, emit } from './store.js';
 import * as player from './player.js';
 import { CURVES, hasCurve, usedAt } from './speedcurve.js';
 import { VELO, velocity } from './layerfx.js';
-import { el, num, seg, toggle, note, edit, soon, follow, section } from './pui.js';
+import { el, num, seg, toggle, note, edit, follow, section } from './pui.js';
+import { smoothRow } from './panelmore.js'; // 🔒 Dec 25 2026
 
 const TICK = [0.1, 1, 2, 5, 10, 100]; // the marks of the slider, equally far from each other
 const toS = v => { for (let i = 1; i < 6; i++) if (v <= TICK[i]) return (i - 1 + (v - TICK[i - 1]) / (TICK[i] - TICK[i - 1])) / 5; return 1; };
@@ -22,7 +23,7 @@ function standard(b, A, again) {
   a.querySelector('.pu-r').insertAdjacentHTML('beforeend', `<div class="sp-tk">${TICK.map(t => `<i>${t}x</i>`).join('')}</div>`);
   const d = num(wrap, { l: `Duration <small>${len.toFixed(1)}s →</small>`, a: 'Duration', noSlider: true, get: () => clipDur(it()), set: v => { off(); it().speed = Math.max(0.1, Math.min(100, len / v)); a._draw(); }, min: 0.05, max: 36000, step: 0.1, dec: 1, unit: 's', done: () => again() });
   toggle(b, 'Change audio pitch', 'On: the voice goes up and down with the speed. Off: the voice stays as it is.', () => !!it().pitch, v => edit(() => { it().pitch = v; }));
-  if (A.kind !== 'audio') soon(b, ['Smooth slow-mo']);
+  smoothRow(b, A, again);
   const r = el('button', 'pu-btn', 'Reset'); r.onclick = () => { edit(() => { off(); it().speed = 1; it().pitch = false; }); again(); }; const f = el('div', 'pu-foot'); f.appendChild(r); b.appendChild(f);
 }
 const Y = v => (v >= 1 ? 0.5 - (v - 1) / 18 : 0.5 + (1 - v) / 1.8), V = y => (y <= 0.5 ? 1 + (0.5 - y) * 18 : 1 - (y - 0.5) * 1.8); // 10x on top, 1x in the middle, 0.1x below

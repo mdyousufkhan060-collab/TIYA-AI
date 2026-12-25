@@ -178,11 +178,11 @@ function clipTools(it, overlay) {
   if (!img) t.push(ok('speed', '⇆', 'Speed'), ok('beats', '⚑', 'Beats'));
   t.push(sn('aivideo', '▶', 'AI video'), ok('crop', '⌗', 'Crop'), ok('duplicate', '⧉', 'Duplicate'), ok('replace', '⇄', 'Replace'));
   if (!overlay) t.push(ok('tooverlay', '◫', 'Overlay'));
-  t.push(ok('adjust', '◐', 'Adjust'), ok('filters', '❖', 'Filters'), ['retouch', '☺', 'Retouch', 'ok', !!(it.vis && it.vis.retouch)], ok('aiquality', 'HD', 'Video quality'), ['removebg', '◎', 'Remove BG', 'ok', !!(it.vis && (it.vis.cut || it.vis.blur))], sn('airemove', '⌫', 'AI remove'),
-    sn('aiexpand', '⤢', 'AI expand'), sn('airemix', '✎', 'AI remix'), sn('aiextend', '][', 'AI extend'), sn('eyecontact', '◉', 'Eye contact'), sn('relight', '☀', 'Relight'),
+  t.push(ok('adjust', '◐', 'Adjust'), ok('filters', '❖', 'Filters'), ['retouch', '☺', 'Retouch', 'ok', !!(it.vis && it.vis.retouch)], ok('aiquality', 'HD', 'Video quality'), ['removebg', '◎', 'Remove BG', 'ok', !!(it.vis && (it.vis.cut || it.vis.blur))], ['airemove', '⌫', 'AI remove', 'ok', !!(it.vis && it.vis.rm)],
+    sn('aiexpand', '⤢', 'AI expand'), sn('airemix', '✎', 'AI remix'), sn('aiextend', '][', 'AI extend'), sn('eyecontact', '◉', 'Eye contact'), ['relight', '☀', 'Relight', 'ok', !!(it.vis && it.vis.light)],
     ok('opacity', '◌', 'Opacity'), ['motionblur', '≋', 'Motion blur', 'ok', (it.mblur || 0) > 0.01], sn('lipsync', '◡', 'Lip sync'), ok('transform', '⤡', 'Transform'), ['reframe', '⬚', 'Auto reframe', 'ok', !!(it.vis && it.vis.reframe)]);
   if (!img) t.push(['stabilize', '⌸', 'Stabilize', 'ok', !!it.stab]);
-  t.push(sn('camtrack', '⌖', 'Camera tracking'));
+  t.push(['aimove', '➹', 'AI movement', 'ok', !!it.cmv]); if (!img) t.push(['camtrack', '⌖', 'Camera tracking', 'ok', !!it.cam], ['flicker', '◐', 'Remove flickers', 'ok', !!(it.flk && it.flk.on)]); if (overlay) t.push(['track', '⌖', 'Tracking', 'ok', !!it.trk]);
   if (!img) t.push(ok('tts', '♪', 'Audio generator'), ok('extract', '♫', 'Extract audio'), ...voiceBtns(it, ['isolate', 'noise']), ['audiofx', '⟳', 'Audio effects', 'ok', !!soundOf(it).fx], ...voiceBtns(it, ['enhvoice']), ok('translate', '文', 'Translate'));
   if (!img && !overlay) t.push(ok('freeze', '❚❚', 'Freeze'));
   if (!img) t.push(ok('reverse', '⟲', 'Reverse'));
@@ -203,9 +203,9 @@ export function toolsFor(sel) {
   if (sel.kind === 'clip') return clipTools(it, false);
   if (sel.kind === 'overlay') return clipTools(it, true);
   if (sel.kind === 'text') {
-    if (it.kind === 'sticker') return [...(it.pro ? [['pedit', '✎', 'Edit']] : []), ['tsize', '⤡', 'Size'], ['anim', '➚', 'Animation'], ['split', '✂', 'Split'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete']].map(x => [...x, 'ok']);
+    if (it.kind === 'sticker') return [...(it.pro ? [['pedit', '✎', 'Edit']] : []), ['tsize', '⤡', 'Size'], ['track', '⌖', 'Tracking'], ['anim', '➚', 'Animation'], ['split', '✂', 'Split'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete']].map(x => [...x, 'ok']);
     if (it.caption) return [['split', '✂', 'Split'], ['tedit', 'Aa', 'Style'], ['capedit', '☰', 'Edit captions'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete'], ['caphl', '✦', 'Highlight']].map(x => [...x, 'ok']);
-    return [['tedit', '✎', 'Edit'], ['textfx', '✦', 'Effects'], ['tstyle', 'Aa', 'Styles'], ['tfont', 'F', 'Fonts'], ['tsize', '⤡', 'Size'], ['tanim', '➚', 'Animations'], ['split', '✂', 'Split'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete']].map(x => [...x, 'ok']);
+    return [['tedit', '✎', 'Edit'], ['textfx', '✦', 'Effects'], ['tstyle', 'Aa', 'Styles'], ['tfont', 'F', 'Fonts'], ['tsize', '⤡', 'Size'], ['tanim', '➚', 'Animations'], ['track', '⌖', 'Tracking'], ['split', '✂', 'Split'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete']].map(x => [...x, 'ok']);
   }
   if (sel.kind === 'audio') return [['split', '✂', 'Split'], ['volume', '🔊', 'Volume'], ['speed', '⇆', 'Speed'], ['beats', '⚑', 'Beats'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete']].map(x => [...x, 'ok']).concat(voiceBtns(it, ['noise', 'isolate', 'enhvoice']), [['audiofx', '⟳', 'Audio effects', 'ok', !!soundOf(it).fx]]);
   return ADD_TOOLS;
@@ -227,6 +227,9 @@ function startOf(it) { if (S.sel.kind === 'clip') { const l = layout(S.P).find(x
 
 const ACTIONS = {
   ...VISION_ACTIONS, ...ENDING_ACTIONS,
+  // 🔒 Dec 25 2026 (owner 13:00): the rows of panelmore.js
+  ...Object.fromEntries([['airemove', 'v-rm'], ['relight', 'v-light'], ['aimove', 'v-cmv'], ['camtrack', 'v-cam'], ['flicker', 'v-flk']].map(([k, r]) => [k, it => it && import('./clippanel.js').then(m => m.clipPanel(it, 'Video', 'Basic', r))])),
+  track: it => it && import('./panelmore.js').then(m => m.trackPanel(it)),
   audiofx(it) {
     if (!it || !it.media) return;
     openPanel('audiofx', 'Audio effects', b => {

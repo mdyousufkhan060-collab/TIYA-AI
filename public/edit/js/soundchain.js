@@ -14,12 +14,13 @@ export function soundOf(it) {
   return m.startsWith('fx:') ? { fx: 'c:' + m.slice(3) } : m === 'isolate' ? { iso: true } : m === 'enhance' ? { enh: true } : { noise: true };
 }
 export const fxName = fx => (!fx ? 'Original' : fx.startsWith('v:') ? fx.slice(2) : AFX[fx.slice(2)] || 'Voice');
-export async function hasSound(it) { const m = media.get(it.media); return !!(m && m.kind !== 'image' && await decode(it.media)); }
+export async function hasSound(it) { const m = media.get(it.media); return !!(m && m.kind !== 'image' && await decode(it.slowm ? it.slowm.o : it.media)); }
 let turn = 0;
 /** put = the part that changes, e.g. { noise: true }. step(text) shows the progress. Returns true / false (no sound) / null (a newer choice came) */
 export async function setSound(it, put, step = () => {}) {
   const w = { ...soundOf(it), ...put }, mine = ++turn; for (const k in w) if (!w[k]) delete w[k]; const pc = t => p => step(`${t}… ${Math.round(p * 100)}%`);
-  let id = it.media, any = false; if (!(await hasSound(it))) return false;
+  let id = it.slowm ? it.slowm.o : it.media, any = !!it.slowm; // Smooth slow-mo has no sound of its own (slowmo.js)
+  if (!(await hasSound(it))) return false;
   for (const [k, mode, t] of [['noise', 'noise', 'Reducing noise'], ['iso', 'isolate', 'Separating the voice'], ['enh', 'enhance', 'Enhancing the voice']]) if (w[k]) { id = await cleanMediaFor(id, pc(t), mode); any = true; if (!id) return false; }
   if (w.fx) { step(fxName(w.fx) + '…'); id = w.fx.startsWith('v:') ? await voiceMedia(id, w.fx.slice(2)) : await fxMediaFor(id, w.fx.slice(2)); any = true; if (!id) return false; }
   if (mine !== turn) return null;

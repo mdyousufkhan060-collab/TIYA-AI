@@ -9,6 +9,7 @@ import { hideMask } from './maskstage.js';
 import { loadSeg } from './vision.js';
 import { gradeReady } from './grade.js';
 import { toast, runTool } from './tools.js';
+import { qualityRow, removeRow, lightRow, flickerRow, moveRow, cameraRow, faceRows } from './panelmore.js';
 
 let tab = 'Basic'; export const openSub = n => { tab = n; };
 export function videoTab(b, A) {
@@ -30,12 +31,13 @@ function basic(b, A, again) {
   const bl = section(b, { t: 'Blend', kf: true, reset: () => { edit(() => { it().opacity = 1; it().blend = 'none'; }); again(); } }); pickList(bl, 'Mode', BLENDS, () => it().blend || 'none', k => edit(() => { it().blend = k; })); num(bl, { l: 'Opacity', get: () => (it().opacity ?? 1) * 100, set: v => { it().opacity = v / 100; }, min: 0, max: 100, unit: '%', def: 100 });
   if (A.kind === 'clip') note(bl, 'A mode mixes this clip with what lies under it. It is seen best on an overlay.');
   if (it().type !== 'image') tickRow(b, A, 'Stabilize', 'Measures the shake of the hand and takes it away. The picture is made 8 % larger for that.', () => !!it().stab, () => runTool('stabilize', 'ok'));
-  soon(b, ['Enhance quality']);
+  qualityRow(b, A, again); // 🔒 Dec 25 2026 (owner 13:00): panelmore.js
   const nz = section(b, { t: 'Reduce image noise', on: () => !!(it().gr && it().gr.dn), set: q => { if (q && !gradeReady()) return toast('This device cannot do this'); edit(() => { it().gr = { ...it().gr, dn: q ? 50 : 0 }; }); again(); }, open: !!(it().gr && it().gr.dn) }); num(nz, { l: 'Strength', get: () => (it().gr && it().gr.dn) || 0, set: v => { it().gr = { ...it().gr, dn: v }; }, min: 0, max: 100 }); note(nz, 'Smooths the grain of dark videos and keeps the edges sharp.');
-  soon(b, ['Optical flow', 'AI remove', 'AI expand', 'AI remix', 'Lip sync', 'Relight']);
+  removeRow(b, A, again); lightRow(b, A, again);
   const rf = section(b, { t: 'Auto reframe', on: () => !!(it().vis && it().vis.reframe), set: () => runTool('reframe', 'ok'), open: false }); note(rf, 'Keeps the person in the middle when a wide video becomes a tall one.');
-  soon(b, ['Remove flickers', 'AI movement', 'Camera tracking']);
+  flickerRow(b, A, again); moveRow(b, A, again); cameraRow(b, A, again);
   const mb = section(b, { t: 'Motion blur', on: () => (it().mblur || 0) > 0.01, set: q => { edit(() => { it().mblur = q ? 0.4 : 0; }); again(); }, open: (it().mblur || 0) > 0.01, reset: () => { edit(() => { it().mblur = 0; it().mblurAng = 0; }); again(); } }); num(mb, { l: 'Blur', get: () => (it().mblur || 0) * 100, set: v => { it().mblur = v / 100; }, min: 0, max: 100 }); num(mb, { l: 'Direction', get: () => it().mblurAng || 0, set: v => { it().mblurAng = v; }, min: 0, max: 180, unit: '°' });
+  soon(b, ['AI expand', 'AI remix', 'Lip sync']);
   const cv = section(b, { t: 'Canvas', reset: () => { edit(P => { P.bgMode = 'color'; P.bg = '#000000'; }); again(); } }), md = () => (S.P.bgMode === 'blur' ? 'blur' : (S.P.bg || '#000000') === '#000000' ? 'none' : 'color'); pickList(cv, '', { none: 'None', color: 'Color', blur: 'Blur' }, md, k => { edit(P => { P.bgMode = k === 'blur' ? 'blur' : 'color'; if (k === 'none') P.bg = '#000000'; if (k === 'color' && (P.bg || '#000000') === '#000000') P.bg = '#ffffff'; }); again(); });
   if (md() === 'color') { const c = el('div', 'pu-row', '<span class="pu-l">Color</span><input type="color" aria-label="Canvas colour">'), q = c.querySelector('input'); q.value = S.P.bg; q.oninput = () => { S.P.bg = q.value; player.refresh(); }; q.onchange = () => edit(P => { P.bg = q.value; }); cv.appendChild(c); } note(cv, 'The empty space around the picture, for the whole video.');
 }
@@ -59,5 +61,5 @@ function guess(it) {
 function retouch(b, A) {
   const it = A.it, v = () => it().vis || {}, go = () => setTimeout(() => player.refresh(), 300); const s = section(b, { t: 'Skin', on: () => !!v().retouch, set: q => { edit(() => { V(it()).retouch = q; }); go(); }, reset: () => { edit(() => { Object.assign(V(it()), { smooth: 0.6, white: 0.4 }); }); A.again(); go(); } });
   num(s, { l: 'Smooth', get: () => (v().smooth ?? 0.6) * 100, set: x => { Object.assign(V(it()), { smooth: x / 100, retouch: true }); }, min: 0, max: 100, done: go }); num(s, { l: 'Whitening', get: () => (v().white ?? 0.4) * 100, set: x => { Object.assign(V(it()), { white: x / 100, retouch: true }); }, min: 0, max: 100, done: go }); note(s, 'Works only on skin: eyes, hair, clothes and background stay as they are.');
-  soon(b, ['Auto styles', 'Face shape', 'Eyes, nose, mouth', 'Makeup', 'Body', 'Hair']);
+  faceRows(b, A, () => A.again());
 }

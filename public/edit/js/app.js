@@ -165,7 +165,8 @@ const AI = [
   ['✦', 'Auto enhance', 'Brighten photo and video in one tap', 'ok'], ['⚑', 'Auto beats', 'Finds the beat and marks it', 'ok'],
   ['☰', 'Bangla captions', 'Turns speech into captions', 'ok'], ['∿', 'Clean sound', 'Removes background noise', 'ok'], ['◎', 'Remove background', 'Removes the background', 'ok'],
   ['☺', 'Retouch', 'Smooth skin', 'ok'], ['文', 'Translate', 'Captions in another language (your Gemini key)', 'ok'], ['▭', 'Teleprompter', 'Read your script while recording', 'ok'], ['♪', 'Text to voice', 'Text to speech', 'ok'], ['✂', 'Auto cut', 'Cuts silent parts', 'ok'],
-  ['▶', 'AI video', '', 'soon'], ['⤢', 'AI expand', '', 'soon'], ['◡', 'Lip sync', '', 'soon'], ['◉', 'Eye contact', '', 'soon'], ['☀', 'Relight', '', 'soon'], ['HD', 'AI quality', '', 'soon'], ['⌫', 'AI remove', '', 'soon'],
+  ['▶', 'AI video', '', 'soon'], ['⤢', 'AI expand', '', 'soon'], ['◡', 'Lip sync', '', 'soon'], ['◉', 'Eye contact', '', 'soon'], ['☀', 'Relight', 'A new lamp in the picture', 'ok'], ['HD', 'Enhance quality', 'Less grain, sharper lines', 'ok'], ['⌫', 'AI remove', 'Paint over a thing and it goes', 'ok'],
+  ['⌖', 'Camera tracking', 'The camera follows what you tap', 'ok'], ['☺', 'Face, makeup, body, hair', 'Real beauty tools', 'ok'], ['⇆', 'Smooth slow-mo', 'New pictures between the real ones', 'ok'],
 ];
 $('aiList').innerHTML = AI.map(a => `<div class="row"><div class="ic">${a[0]}</div><div class="tx"><b>${a[1]}</b><small class="bn">${a[2]}</small></div><span class="chipst ${a[3] === 'ok' ? 'ok' : 'nx'}">${a[3] === 'ok' ? 'READY' : a[3] === 'next' ? 'NEXT' : 'SOON'}</span></div>`).join('');
 

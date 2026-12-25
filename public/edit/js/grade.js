@@ -37,6 +37,7 @@ export function wheelRGB(w) { if (!w) return [0, 0, 0]; const a = Math.atan2(w[1
 function numbers(g) {
   const v = {}; for (const k of GRADE_KEYS) v[k] = on(g, 'adj') ? g[k] || 0 : 0;
   for (const a of ['auto', 'corr']) if (g[a] && g[a].on) for (const k in g[a].v) v[k] = Math.max(-50, Math.min(50, (v[k] || 0) + g[a].v[k] * g[a].amt / 100));
+  if (g.hq) { v.shp = Math.min(100, (v.shp || 0) + g.hq * 0.42); v.cla = Math.min(100, (v.cla || 0) + g.hq * 0.16); } // 🔒 Dec 25 2026: Enhance quality
   return v;
 }
 function table(g, v) {
@@ -130,7 +131,7 @@ export function gradeEl(it, el, lt, need, crop) {
   const M = g.mask && g.mask.length ? maskCanvas(g.mask, sz[0], sz[1], 1) : null; if (M) { bind(3, 'msk'); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, M); }
   gl.uniform1i(u.src, 0); gl.uniform1i(u.tab, 1); gl.uniform1i(u.cube, 2); gl.uniform1i(u.msk, 3); const s = Math.max(sz[0], sz[1]) / 1920; gl.uniform2f(u.px, Math.max(1, s) / sz[0], Math.max(1, s) / sz[1]);
   const c = crop || { l: 0, r: 0, t: 0, b: 0 }; gl.uniform4f(u.rect, c.l, c.b, 1 - c.l - c.r, 1 - c.t - c.b);
-  gl.uniform1f(u.sat, v.sat > 0 ? 1 + 0.6 * v.sat / 50 : 1 + v.sat / 50); gl.uniform1f(u.vib, 0.3 * Math.abs(v.bri) / 50); gl.uniform1f(u.shp, v.shp / 100); gl.uniform1f(u.cla, v.cla / 100); gl.uniform1f(u.par, v.par / 100); gl.uniform1f(u.vig, v.vig / 50); gl.uniform1f(u.dn, (g.dn || 0) / 100); gl.uniform1f(u.seed, Math.floor(lt * 24) % 97);
+  gl.uniform1f(u.sat, v.sat > 0 ? 1 + 0.6 * v.sat / 50 : 1 + v.sat / 50); gl.uniform1f(u.vib, 0.3 * Math.abs(v.bri) / 50); gl.uniform1f(u.shp, v.shp / 100); gl.uniform1f(u.cla, v.cla / 100); gl.uniform1f(u.par, v.par / 100); gl.uniform1f(u.vig, v.vig / 50); gl.uniform1f(u.dn, Math.max(g.dn || 0, (g.hq || 0) * 0.4) / 100); gl.uniform1f(u.seed, Math.floor(lt * 24) % 97);
   gl.uniform1f(u.useM, M ? 1 : 0); gl.uniform1f(u.useC, L ? 1 : 0); gl.uniform1f(u.cubeA, (g.lutAmt ?? 100) / 100); gl.uniform1f(u.skin, g.skin ? 1 : 0);
   const H = hslOn(g); gl.uniform1f(u.useH, H ? 1 : 0); if (H) { const a = new Float32Array(24); BANDS.forEach(([k], i) => { const q = g.hsl[k]; if (q) for (let j = 0; j < 3; j++) a[i * 3 + j] = q[j] / 100; }); gl.uniform3fv(u.hsl, a); gl.uniform1fv(u.hue, new Float32Array(BANDS.map(b => b[1]))); }
   const ky = it.key && it.key.on; gl.uniform1f(u.spill, ky ? 1 : 0); if (ky) gl.uniform3fv(u.keyc, it.key.c.map(q => q / 255)); end(); return cv;

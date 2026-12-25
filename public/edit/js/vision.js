@@ -5,12 +5,16 @@
 //  · Auto reframe     — tells the renderer where the person is, so a crop keeps them in the middle
 // Person finding = Google MediaPipe Selfie Segmentation (Apache-2.0), files kept on our own site (/edit/vendor/selfie).
 
+import { needsPoints, hairOn, bodyOn, applyFace, faceSkin } from './facefx.js';
+import { heal, rmOn } from './heal.js';
+import { light } from './vfx.js';
+
 const VENDOR = '/edit/vendor/selfie/';
 let segP = null, seg = null, busy = Promise.resolve(), lastMask = null;
 const state = new Map(); // item id -> { out: canvas, key, center: [x,y] }
 
-export const needsVision = it => !!(it && it.vis && (it.vis.cut || it.vis.blur || it.vis.retouch || it.vis.reframe));
-const needsSeg = it => !!(it.vis && (it.vis.cut || it.vis.blur || it.vis.reframe));
+export const needsVision = it => !!(it && it.vis && (it.vis.cut || it.vis.blur || it.vis.retouch || it.vis.reframe || needsPoints(it.vis) || rmOn(it.vis) || it.vis.light)); // 🔒 Dec 25 2026: face, body, hair, AI remove, Relight
+const needsSeg = it => !!(it.vis && (it.vis.cut || it.vis.blur || it.vis.reframe || hairOn(it.vis) || bodyOn(it.vis) || (it.vis.light && it.vis.light.who)));
 
 function loadScript(src) {
   return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('load ' + src)); document.head.appendChild(s); });
@@ -80,8 +84,10 @@ export async function processItem(it, el, key) {
   if (st.key === key && st.out && st.sig === JSON.stringify(it.vis)) return st.out;
   const v = it.vis;
   // work at most 720 px high (fast), the renderer scales it
-  const k = Math.min(1, 720 / h), W = Math.round(w * k), H = Math.round(h * k);
+  const k = Math.min(1, (String(key)[0] === 'x' ? 1920 : 720) / Math.max(h, String(key)[0] === 'x' ? w : 0)), // the finished video keeps its full sharpness
+    W = Math.round(w * k), H = Math.round(h * k);
   const frame = mk(W, H), fg = frame.getContext('2d'); fg.drawImage(el, 0, 0, W, H);
+  if (rmOn(v)) try { heal(fg, v, it.crop, st); } catch (e) { console.warn('heal', e); }
   let mask = null;
   if (needsSeg(it)) {
     try { const m = await maskOf(frame); if (m) { mask = mk(W, H); mask.getContext('2d').drawImage(m, 0, 0, W, H); } } catch (e) { mask = null; }
@@ -91,17 +97,19 @@ export async function processItem(it, el, key) {
   const og = out.getContext('2d');
   og.save(); og.clearRect(0, 0, W, H); og.globalCompositeOperation = 'source-over'; og.filter = 'none';
   // retouch first (works on the whole frame, skin only)
-  let base = frame;
+  let base = frame, skinM = null;
   if (v.retouch) {
     const sm = v.smooth ?? 0.6, wh = v.white ?? 0.4;
-    const skin = skinMask(frame, W, H, mask);
+    let skin = skinMask(frame, W, H, mask), near = needsPoints(v); if (near) skin = await faceSkin(skin, frame, st);
     const soft = mk(W, H), sg = soft.getContext('2d');
     sg.filter = `blur(${(2 + 5 * sm) * W / 720}px) brightness(${1 + 0.18 * wh}) saturate(${1 - 0.12 * wh})`; sg.drawImage(frame, 0, 0);
     sg.filter = 'none'; sg.globalCompositeOperation = 'destination-in'; sg.drawImage(skin, 0, 0, W, H);
-    const r = mk(W, H), rg = r.getContext('2d'); rg.drawImage(frame, 0, 0); rg.globalAlpha = 0.35 + 0.6 * sm; rg.drawImage(soft, 0, 0);
+    const r = mk(W, H), rg = r.getContext('2d'); rg.drawImage(frame, 0, 0); rg.globalAlpha = near ? 0.2 + 0.5 * sm : 0.35 + 0.6 * sm; rg.drawImage(soft, 0, 0);
     if (wh > 0) { rg.globalAlpha = 0.25 * wh; rg.globalCompositeOperation = 'screen'; rg.drawImage(soft, 0, 0); }
-    base = r;
+    base = r; skinM = near ? null : skin;
   }
+  if (needsPoints(v)) { const r = mk(W, H), rg = r.getContext('2d'); rg.drawImage(base, 0, 0); await applyFace(rg, frame, v, st, mask, hairOn(v) ? skinM || skinMask(frame, W, H, mask) : null); base = r; }
+  if (v.light) { const l = v.light, r = mk(W, H), n = parseInt(l.c.slice(1), 16); r.getContext('2d').drawImage(light(base, { x: l.x, y: l.y, r: 0.12 + l.r / 100 * 0.9, amt: l.amt / 70, amb: l.amb / 115, c: [n >> 16, (n >> 8) & 255, n & 255] }, l.who ? mask : null), 0, 0); base = r; }
   if ((v.cut || v.blur) && mask) {
     if (v.blur) { og.filter = `blur(${(6 + 14 * (v.blurAmt ?? 0.6)) * W / 720}px)`; og.drawImage(base, -W * 0.02, -H * 0.02, W * 1.04, H * 1.04); og.filter = 'none'; }
     const person = mk(W, H), pg = person.getContext('2d');

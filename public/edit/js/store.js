@@ -190,7 +190,7 @@ export async function saveNow() {
 }
 export function usedMedia(P) {
   const ids = new Set();
-  for (const k of ['clips', 'overlays', 'audios']) for (const it of P[k]) { if (it.media) ids.add(it.media); if (it.cleanMedia) ids.add(it.cleanMedia); }
+  for (const k of ['clips', 'overlays', 'audios']) for (const it of P[k]) { if (it.media) ids.add(it.media); if (it.cleanMedia) ids.add(it.cleanMedia); if (it.slowm) ids.add(it.slowm.o); }
   if (P.coverCfg && P.coverCfg.item && P.coverCfg.item.media) ids.add(P.coverCfg.item.media); // the cover's photo
   return ids;
 }
