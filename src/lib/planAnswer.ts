@@ -5,7 +5,7 @@
  * Own file.
  */
 import { livePrices, refreshLivePrices } from '../utils/roseFiles/livePrices';
-import { planFollowUp, planStep } from './planSteps'; // 🔒 Dec 25 2026 21:34 (owner): one step at a time, not every price at once
+import { lifeCare, planFollowUp, planStep } from './planSteps'; // 🔒 Dec 25 2026 21:34 (owner): one step at a time, not every price at once
 
 const SITE = /ওয়েবসাইট|ওয়েব সাইট|সাইট|দোকান|শপ|website|web ?site|store|shop/i;
 const PLAN = /প্ল্যান|প্লান|plan|প্যাকেজ|package|সাবস্ক্রিপশন|subscription/i;
@@ -15,7 +15,7 @@ const NOT = /অর্ডার|order|বিক্রি|sale|ডেলিভা
 export const isPlanAsk = (m: string) => SITE.test(m) && (PLAN.test(m) || BUY.test(m)) && !NOT.test(m);
 
 export async function planAnswer(m: string): Promise<string | null> {
-  if (!isPlanAsk(m) && !planFollowUp(m)) return null;
+  if (!isPlanAsk(m) && !planFollowUp(m) && !lifeCare(m)) return null;
   if (!livePrices().store['starter:1']) await refreshLivePrices().catch(() => {});
   return planStep(m) || null;
 }

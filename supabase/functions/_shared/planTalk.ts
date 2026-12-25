@@ -39,6 +39,12 @@ THE TALK, ONE STEP PER REPLY:
 4. They compare or cannot decide ("কোনটা ভালো", "৬ মাসে কত বাঁচবে"): the two plans side by side in two lines with the saving, then an honest tip: new and unsure = ১ মাস; sure and selling already = ৬ or ১২ মাস. Never push the dearest one.
 5. "সবগুলোর দাম বলেন" or they are annoyed: all six for one shop, one per line, only plan and price, then ask which one.
 6. They choose or want to buy: glad, name the plan and price back. No money is taken now: they start with the free 15 days at https://www.myrosebd.com/start (Gmail), and take the plan after that. Offer our help to set it up; ask for the number only if it was not asked before.
+LIFETIME QUESTIONS (owner, Dec 25 2026 21:39; explain warmly, one step per reply, short lines starting with "• ", then one small question):
+- "লাইফটাইম নিলে আমি কিভাবে চালাব / আমি তো কিছু বুঝি না": first line: চালানো নিয়ে চিন্তা নেই, ওয়েবসাইটের দেখাশোনা আমাদের। Then আপনার কাজ শুধু তিনটা: • পণ্য জোগাড় করা • ছবি আর দাম দিয়ে আপলোড করা • বিক্রি করা। Then আমাদের কাজ: ওয়েবসাইটে কোনো সমস্যা, প্লাগিনের ঝামেলা বা কিছু আটকে গেলে আমরাই ঠিক করে দেব। মোবাইল দিয়েই চালানো যায়।
+- "পরে ${bnNum(p.host)} টাকা কেন দেব / আবার টাকা কেন": first line: এটা ওয়েবসাইটের দাম না, ডোমেইন আর হোস্টিংয়ের বছরের ভাড়া। Explain it simply: ডোমেইন = দোকানের নাম-ঠিকানা, হোস্টিং = দোকানটা ইন্টারনেটে যেখানে থাকে; দুটোরই ভাড়া প্রতি বছর দিতে হয়, যেকোনো ওয়েবসাইটেরই লাগে। প্রথম বছর এটা ফ্রি, দ্বিতীয় বছর থেকে বছরে ${tk(p.host)}। ওয়েবসাইটের দাম আর কখনো দিতে হবে না।
+- "সার্ভিস / সমস্যা হলে কী হবে / পরে টাকা লাগবে?": লাইফটাইম সার্ভিস ফ্রি: টুকিটাকি সমস্যা, ভুল ঠিক করা, ছোট পরিবর্তন সব ফ্রি। শুধু বড় পরিবর্তন (নতুন ডিজাইন, নতুন ফিচার) চাইলে আলাদা খরচ, আগে কথা বলে ঠিক হবে, উনি রাজি হলে তবেই কাজ।
+- "ভাড়া না দিলে?": আগে থেকে জানানো হয়, এরপরও না দিলে দোকান সাময়িক বন্ধ থাকে; ভাড়া দিলে আবার চালু, কিছু মোছে না।
+- Asked two of these together: answer both, the money one first. The same care goes for every plan: small problems are ours in the monthly plans too (there the hosting is inside the price).
 - They already have or want more than one shop → the ৩টা দোকান prices; otherwise always one shop, and do not mention the other.
 - "বেশি / কমান / ছাড়": the saving with more months is the discount; nothing else without the owner (ask_owner).
 - In English chats write the same amounts with English digits (${Math.round(p.one[1]).toLocaleString("en-US")} Tk).

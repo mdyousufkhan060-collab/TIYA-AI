@@ -33,6 +33,15 @@ const one = (plan: string, m: number) => {
 };
 const lifeLine = () => `লাইফটাইম ওয়েবসাইট একবারে ${bn(life())} টাকা। প্রথম বছর ডোমেইন-হোস্টিং ফ্রি, দ্বিতীয় বছর থেকে শুধু ডোমেইন-হোস্টিং বছরে ৮,০০০ টাকা।`;
 
+// 🔒 Dec 25 2026 21:39 (owner): "লাইফটাইম নিলে কিভাবে চালাব", "পরে ৮ হাজার টাকা কেন দিব" → explained in simple steps
+const WHY_FEE = /(৮|8)\s*,?\s*(০০০|000|হাজার|hajar|k\b)[^?\n]{0,60}(কেন|কিসের|keno|kiser|why)|(কেন|কিসের)[^?\n]{0,40}(৮|8)\s*,?\s*(০০০|000|হাজার)|হোস্টিং[^?\n]{0,30}(কেন|কিসের)/i;
+const HOW_RUN = /(কিভাবে|কীভাবে|কেমনে|kivabe|kemne)\s*(আমি\s*)?(এটা\s*)?(চালাব|চালাবো|চালামু|চালাতে|chalabo)|কে চালাবে|দেখাশোনা কে/i;
+const FEE = ['এটা ওয়েবসাইটের দাম না, ডোমেইন আর হোস্টিংয়ের বছরের ভাড়া।', '• ডোমেইন = আপনার দোকানের নাম-ঠিকানা', '• হোস্টিং = দোকানটা ইন্টারনেটে যেখানে থাকে', 'যেকোনো ওয়েবসাইটেরই এই ভাড়া লাগে। প্রথম বছর ফ্রি, দ্বিতীয় বছর থেকে বছরে ৮,০০০ টাকা। ওয়েবসাইটের দাম আর কখনো দিতে হবে না, আর ছোটখাটো সমস্যা আমরা সারা জীবন ফ্রি ঠিক করে দেব।'];
+const RUN = ['চালানো নিয়ে চিন্তা নেই, ওয়েবসাইটের দেখাশোনা আমাদের।', 'আপনার কাজ শুধু তিনটা:', '• পণ্য জোগাড় করা', '• ছবি আর দাম দিয়ে আপলোড করা', '• বিক্রি করা', 'ওয়েবসাইটে কোনো সমস্যা বা প্লাগিনের ঝামেলা হলে আমরাই ঠিক করে দেব, ছোটখাটো কাজে টাকা লাগে না। শুধু বড় পরিবর্তন চাইলে আগে কথা বলে আলাদা খরচ ঠিক হবে।'];
+/** a question about living with the lifetime website */
+export const lifeCare = (m: string): boolean => m.length < 220 && !/রোজ|rose|গাড়ি|অ্যাপ/i.test(m) && !/গান|ভিডিও|বিজ্ঞাপন|\bads?\b/i.test(m) && ((WHY_FEE.test(m) && (LIFE.test(m) || Date.now() - openAt < OPEN_MS)) || (HOW_RUN.test(m) && (LIFE.test(m) || (Date.now() - openAt < OPEN_MS && /ওয়েবসাইট|সাইট|দোকান|এটা|website/i.test(m)))));
+const lifeCareText = (m: string): string => [...(WHY_FEE.test(m) ? FEE : []), ...(WHY_FEE.test(m) && HOW_RUN.test(m) ? [''] : []), ...(HOW_RUN.test(m) ? RUN : [])].join('\n');
+
 /** the plan named in the message: months, 'life' or null */
 export function planNamed(m: string): number | 'life' | null {
   if (LIFE.test(m)) return 'life';
@@ -45,6 +54,7 @@ export const planFollowUp = (m: string): boolean => Date.now() - openAt < OPEN_M
 /** the ready answer for this step ('' = no live price) */
 export function planStep(m: string): string {
   if (!price('starter', 1)) return '';
+  if (lifeCare(m)) { openAt = Date.now(); return lifeCareText(m); }
   openAt = Date.now();
   const plan = THREE.test(m) ? 'business' : 'starter', named = planNamed(m);
   if (ALL.test(m)) return [`${plan === 'business' ? '৩টা' : '১টা'} দোকানের সব প্ল্যান:`, ...MONTHS.map((n) => `• ${bn(n)} মাস: ${bn(price(plan, n))} টাকা`), plan === 'starter' && life() ? `• লাইফটাইম: ${bn(life())} টাকা (একবারই)` : '', 'কোনটা নিতে চান?'].filter(Boolean).join('\n');
@@ -61,5 +71,5 @@ export function planStepsLine(): string {
   const list = (p: string) => MONTHS.map((n) => `${n}m ${price(p, n)}`).join(' · ');
   return `
 WEBSITE PLANS, STEP BY STEP (live prices in Taka; the same for the whole team; write them in Bangla digits): 1 shop ${list('starter')} · lifetime ${life()} once, domain + hosting free the first year, then 8000 a year. 3 shops ${list('business')}. Saving = months × the 1-month price − the plan's price. Every length has the same things: own shop name, all designs, products, orders, bKash / Nagad, courier booking, fake-order check, hosting, small fixes; 12 months also gives an own .com free for a year.
-Order of the talk, one step per answer: (1) price asked → first 15 days free, from the 1-month price, the names of the six plans, "কোনটা নিতে চান?" (2) they name one → only that price and its saving (3) "কী সুবিধা" → 3-5 short lines (4) compare → the two plans in two lines and an honest tip: new and unsure = 1 month, already selling = 6 or 12 (5) "সবগুলো" → all, one per line (6) they choose → start with the free 15 days at myrosebd.com/start, pay after that. Never all prices at once unless asked, never a discount of your own, never ROSE's own plan next to it. When the owner asks what to tell a customer about the price, write it this way (MIRA's job).`;
+Order of the talk, one step per answer: (1) price asked → first 15 days free, from the 1-month price, the names of the six plans, "কোনটা নিতে চান?" (2) they name one → only that price and its saving (3) "কী সুবিধা" → 3-5 short lines (4) compare → the two plans in two lines and an honest tip: new and unsure = 1 month, already selling = 6 or 12 (5) "সবগুলো" → all, one per line (6) they choose → start with the free 15 days at myrosebd.com/start, pay after that. LIFETIME, when asked how to run it: the person only collects goods, uploads them and sells; every website or plugin problem is ours to fix. Why 8000 a year later: it is the yearly rent of domain + hosting (every website has it; first year free), not the website's price again. Small fixes are free for life; only a big change costs extra, agreed first. Never all prices at once unless asked, never a discount of your own, never ROSE's own plan next to it. When the owner asks what to tell a customer about the price, write it this way (MIRA's job).`;
 }

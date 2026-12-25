@@ -18,4 +18,5 @@ export const PEOPLE: Person[] = [
   { k: "plan_1", first: "ওয়েবসাইটের দাম কত", who: "Man, sells T-shirts on a page. When told the plans he says '১ মাস', then asks what he gets in one month, then how much he would save with 3 months, then with 6 months. Decides for one." },
   { k: "plan_life", first: "lifetime koto", who: "Writes Bangla in English letters. Wants the lifetime plan, asks if there is any cost after that, what if the site stops, compares it with 12 months, then asks how to pay now." },
   { k: "plan_unsure", first: "১৫ দিন পরে কত দেওয়া লাগবে", who: "Woman, new seller of children's clothes. Cannot decide, asks which plan is good for her, says it is a bit much, asks for a discount, then asks for all prices together." },
+  { k: "life_care", first: "লাইফটাইম নিলে এটা আমি কিভাবে চালাবো আমি তো কিছু বুঝি না", who: "Shopkeeper, sells crockery, thinking of the lifetime website. Asks how he will run it, then why he must pay 8 thousand later when it is called lifetime, then what happens if something breaks, then what counts as a big change, then what if he forgets to pay the yearly rent." },
 ];
