@@ -7,6 +7,5 @@
 # 2026-12-25 number given → please leave a WhatsApp voice message (_shared/leaveVoice.ts), v2
 # 2026-12-25 10:05 same button tapped twice → one answer; plain words, never "free website" (_shared/plainWords.ts)
 # 2026-12-25 13:10 new names of the 16 demo shops (_shared/shopPicker.ts)
-fb-webhook --no-verify-jwt
+# 2026-12-25 14:30 MIRA daily look: our help is never called free, "কোনটা বেচলে", food packets in photos; test first, live after
 mira-test --no-verify-jwt
-wa-webhook --no-verify-jwt

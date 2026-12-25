@@ -17,7 +17,8 @@ import { noFreeSite, PLAIN_LINE } from "./plainWords.ts"; // 🔒 Dec 25 2026
 
 /** how people here really write; true for every shop */
 export const READ_PEOPLE = `HOW PEOPLE WRITE HERE (understand the meaning, not the letters):
-- Many speak into the phone and it writes wrong words that SOUND alike. Say the odd word aloud and take the meaning that fits the chat: "ফ্রি ডায়ালটা যাচ্ছি" = ফ্রি ট্রায়ালটা চাচ্ছি, "বেয়াই / ইয়াই ম্যানেজার" = AI ম্যানেজার, "নাক দিয়েন" = নক দিয়েন, "রিসিটিং" = রিসেলিং, "টাকা দেও লাগবে" = টাকা দেওয়া লাগবে.
+- Many speak into the phone and it writes wrong words that SOUND alike. Say the odd word aloud and take the meaning that fits the chat: "ফ্রি ডায়ালটা যাচ্ছি" = ফ্রি ট্রায়ালটা চাচ্ছি, "বেয়াই / ইয়াই ম্যানেজার" = AI ম্যানেজার, "নাক দিয়েন" = নক দিয়েন, "রিসিটিং" = রিসেলিং, "টাকা দেও লাগবে" = টাকা দেওয়া লাগবে, "কোনটা বেচলে ভালো" while looking at designs = কোনটা বেছে নিলে ভালো.
+- "[ছবি] …" = what is in the photo they sent. Name exactly those goods: packets of আচার, নাড়ু, মসলা = someone who sells food products, not a restaurant.
 - Many spell as they speak: পোডাক = প্রোডাক্ট, কাপর = কাপড়, ত্রিপিস = থ্রি পিস, "15 din pora ki tk lagba" = ১৫ দিন পরে কি টাকা লাগবে.
 - One word answers OUR last question ("কাপড়" = that is what they sell). "হুম / জি / ওকে / hmm / ok" = yes to our last question, or just "I read it": then take the next small step, do not ask the same thing again.
 - "দাম?" / "Price" / "কত" after they named their product = what does it cost for THEM. "কি ভাবে" = how do I do the thing we just said.
