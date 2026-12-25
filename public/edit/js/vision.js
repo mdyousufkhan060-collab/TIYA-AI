@@ -5,7 +5,7 @@
 //  · Auto reframe     — tells the renderer where the person is, so a crop keeps them in the middle
 // Person finding = Google MediaPipe Selfie Segmentation (Apache-2.0), files kept on our own site (/edit/vendor/selfie).
 
-import { needsPoints, hairOn, bodyOn, applyFace, faceSkin } from './facefx.js';
+import { needsPoints, hairOn, skinOn, applyFace, faceSkin } from './facefx.js';
 import { heal, rmOn } from './heal.js';
 import { light } from './vfx.js';
 
@@ -14,7 +14,7 @@ let segP = null, seg = null, busy = Promise.resolve(), lastMask = null;
 const state = new Map(); // item id -> { out: canvas, key, center: [x,y] }
 
 export const needsVision = it => !!(it && it.vis && (it.vis.cut || it.vis.blur || it.vis.retouch || it.vis.reframe || needsPoints(it.vis) || rmOn(it.vis) || it.vis.light)); // 🔒 Dec 25 2026: face, body, hair, AI remove, Relight
-const needsSeg = it => !!(it.vis && (it.vis.cut || it.vis.blur || it.vis.reframe || hairOn(it.vis) || bodyOn(it.vis) || (it.vis.light && it.vis.light.who)));
+const needsSeg = it => !!(it.vis && (it.vis.cut || it.vis.blur || it.vis.reframe || hairOn(it.vis) || (it.vis.body && (it.vis.body.bsmooth || it.vis.body.bright)) || (it.vis.light && it.vis.light.who)));
 
 function loadScript(src) {
   return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('load ' + src)); document.head.appendChild(s); });
@@ -108,7 +108,7 @@ export async function processItem(it, el, key) {
     if (wh > 0) { rg.globalAlpha = 0.25 * wh; rg.globalCompositeOperation = 'screen'; rg.drawImage(soft, 0, 0); }
     base = r; skinM = near ? null : skin;
   }
-  if (needsPoints(v)) { const r = mk(W, H), rg = r.getContext('2d'); rg.drawImage(base, 0, 0); await applyFace(rg, frame, v, st, mask, hairOn(v) ? skinM || skinMask(frame, W, H, mask) : null); base = r; }
+  if (needsPoints(v)) { const r = mk(W, H), rg = r.getContext('2d'); rg.drawImage(base, 0, 0); await applyFace(rg, frame, v, st, mask, hairOn(v) || skinOn(v) || v.man || (v.body && (v.body.bsmooth || v.body.bright)) ? skinM || skinMask(frame, W, H, mask) : null); base = r; }
   if (v.light) { const l = v.light, r = mk(W, H), n = parseInt(l.c.slice(1), 16); r.getContext('2d').drawImage(light(base, { x: l.x, y: l.y, r: 0.12 + l.r / 100 * 0.9, amt: l.amt / 70, amb: l.amb / 115, c: [n >> 16, (n >> 8) & 255, n & 255] }, l.who ? mask : null), 0, 0); base = r; }
   if ((v.cut || v.blur) && mask) {
     if (v.blur) { og.filter = `blur(${(6 + 14 * (v.blurAmt ?? 0.6)) * W / 720}px)`; og.drawImage(base, -W * 0.02, -H * 0.02, W * 1.04, H * 1.04); og.filter = 'none'; }

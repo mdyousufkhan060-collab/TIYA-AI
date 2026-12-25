@@ -91,7 +91,7 @@ function drawTools() {
     else if (getGroup()) { bar.appendChild(toolBtn(['back', '‹', 'Back', 'ok'], () => { setGroup(null); closePanel(); })); for (const t of list) bar.appendChild(toolBtn(t)); }
     else bar.appendChild(Object.assign(document.createElement('div'), { className: 'note', style: 'padding:8px 10px', textContent: 'Tap something on the timeline to see Split, Delete, Speed and more.' }));
   } else {
-    if (S.sel || getGroup()) bar.appendChild(toolBtn(['back', '‹', 'Back', 'ok'], () => { if (getGroup() && !S.sel) setGroup(null); else select(null); closePanel(); }));
+    if (S.sel || getGroup()) bar.appendChild(toolBtn(['back', '‹', 'Back', 'ok'], () => { if (getGroup() && (!S.sel || getGroup() === 'retouch')) setGroup(null); else select(null); closePanel(); }));
     for (const t of list) bar.appendChild(toolBtn(t));
   }
 }

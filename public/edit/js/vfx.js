@@ -1,15 +1,16 @@
 // 🔒 Dec 25 2026 (owner 13:00). Own file. Two picture jobs on the graphics chip: bend the picture (Face shape, Body) and new light (Relight).
 const VS = `#version 300 es
 in vec2 p;out vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}`;
-const N = 40;
-// a = middle x, y, reach, kind (0 push · 1 size · 2 size along and across) · b = numbers of the kind. Lengths are parts of the picture's width.
+const N = 88;
+// a = middle x, y, reach, kind (0 push · 1 size · 2 size along and across · 3 thickness of a limb from a.xy to b.xy) · b = numbers of the kind. Lengths are parts of the picture's width.
 const WARP = `#version 300 es
-precision highp float;in vec2 uv;out vec4 o;uniform sampler2D src;uniform float asp;uniform int n;uniform vec4 a[${N}],b[${N}];uniform vec4 body;uniform vec4 leg;
+precision highp float;in vec2 uv;out vec4 o;uniform sampler2D src;uniform float asp;uniform int n;uniform vec4 a[${N}],b[${N}];uniform vec4 leg;uniform vec3 str;
 void main(){vec2 p=vec2(uv.x,uv.y*asp),m=vec2(0.);
  if(leg.y>1.){float h=1.-(1.-leg.x)*leg.y;float y=uv.y;float s=y>h?1.-(1.-y)/leg.y:y+(leg.x-h);float w=smoothstep(h-.06,h+.06,y);s=mix(y+(leg.x-h),1.-(1.-y)/leg.y,w);p.y=clamp(s,0.,1.)*asp;}
- for(int i=0;i<n;i++){vec2 d=p-a[i].xy;float q=dot(d,d)/(a[i].z*a[i].z);if(q>=1.)continue;float f=(1.-q)*(1.-q);
+ if(str.z!=1.){float h=str.y-str.x,t=str.x-(str.z-1.)*h*.5,b=str.y+(str.z-1.)*h*.5,y=p.y/asp,s;if(y<t)s=str.z>1.?y+(str.x-t):y*str.x/t;else if(y>b)s=str.z>1.?y-(b-str.y):1.-(1.-y)*(1.-str.y)/(1.-b);else s=str.x+(y-t)/str.z;p.y=clamp(s,0.,1.)*asp;}
+ for(int i=0;i<n;i++){if(a[i].w>2.5){vec2 s=b[i].xy-a[i].xy;float l=max(dot(s,s),1e-6),t=dot(p-a[i].xy,s)/l;vec2 c=a[i].xy+s*clamp(t,0.,1.),q=p-c;float r=dot(q,q)/(a[i].z*a[i].z);if(r>=1.)continue;float e=smoothstep(-.12,.12,t)*(1.-smoothstep(.88,1.12,t));m-=q*b[i].z*(1.-r)*(1.-r)*e;continue;}
+  vec2 d=p-a[i].xy;float q=dot(d,d)/(a[i].z*a[i].z);if(q>=1.)continue;float f=(1.-q)*(1.-q);
   if(a[i].w<.5)m-=b[i].xy*f;else if(a[i].w<1.5)m-=d*b[i].x*f;else{float c=cos(b[i].w),s=sin(b[i].w);vec2 l=vec2(d.x*c+d.y*s,-d.x*s+d.y*c)*b[i].xy*f;m-=vec2(l.x*c-l.y*s,l.x*s+l.y*c);}}
- if(body.w!=0.||leg.w!=0.){float d=(p.x-body.x)/body.y;if(abs(d)<1.){float f=(1.-d*d)*(1.-d*d),v=smoothstep(body.z,body.z+.12*asp,p.y);float wa=exp(-pow((p.y-leg.z)/(.11*asp),2.));m.x+=(p.x-body.x)*f*v*(body.w+leg.w*wa);}}
  p+=m;o=texture(src,vec2(p.x,p.y/asp));}`;
 const LIGHT = `#version 300 es
 precision highp float;in vec2 uv;out vec4 o;uniform sampler2D src,msk;uniform float asp,amt,amb,rad,useM,dep;uniform vec3 pos,col;uniform float lv;
@@ -29,11 +30,11 @@ function start() {
 export const vfxReady = () => start();
 function put(slot, t, c, mip) { gl.activeTexture(gl.TEXTURE0 + slot); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); if (mip) gl.generateMipmap(gl.TEXTURE_2D); for (const [a, v] of [[gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, v); }
 const size = c => { if (cv.width !== c.width || cv.height !== c.height) { cv.width = c.width; cv.height = c.height; } gl.viewport(0, 0, cv.width, cv.height); };
-/** ops: [[a4],[b4]] … · body: { x, w, y0, slim, waistY, waist, legY, leg } → canvas (draw it away before the next call) */
+/** ops: [[a4],[b4]] … · body: { legY, leg (longer legs), s1, s2, s (a stretched part) } → canvas (draw it away before the next call) */
 export function warp(c, ops, body) {
   if (!start()) return c; size(c); const p = P.w; gl.useProgram(p.p); put(0, T.s, c); const n = Math.min(N, ops.length), A = new Float32Array(N * 4), B = new Float32Array(N * 4); for (let i = 0; i < n; i++) { A.set(ops[i][0], i * 4); B.set(ops[i][1], i * 4); }
-  gl.uniform1i(p.u('src'), 0); gl.uniform1f(p.u('asp'), c.height / c.width); gl.uniform1i(p.u('n'), n); gl.uniform4fv(p.u('a'), A); gl.uniform4fv(p.u('b'), B); const b = body || { x: 0, w: 1, y0: 0, slim: 0, waistY: 0, waist: 0, legY: 1, leg: 1 };
-  gl.uniform4f(p.u('body'), b.x, b.w, b.y0, b.slim); gl.uniform4f(p.u('leg'), b.legY, b.leg, b.waistY, b.waist); gl.drawArrays(gl.TRIANGLES, 0, 3); return cv;
+  gl.uniform1i(p.u('src'), 0); gl.uniform1f(p.u('asp'), c.height / c.width); gl.uniform1i(p.u('n'), n); gl.uniform4fv(p.u('a'), A); gl.uniform4fv(p.u('b'), B); const b = { legY: 1, leg: 1, s1: 0, s2: 1, s: 1, ...body };
+  gl.uniform4f(p.u('leg'), b.legY, b.leg, 0, 0); gl.uniform3f(p.u('str'), b.s1, b.s2, b.s); gl.drawArrays(gl.TRIANGLES, 0, 3); return cv;
 }
 /** o: { x, y 0…1, z height, r reach, c [r,g,b], amt 0…1, amb 0…1 } mask = person or null */
 export function light(c, o, mask) {

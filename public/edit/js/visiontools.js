@@ -1,7 +1,7 @@
 // MY ROSE BD Editing — panels for Remove BG, Retouch and Auto reframe (the work itself is in vision.js)
 import { S, change, layout } from './store.js';
 import * as player from './player.js';
-import { openPanel, toast, slider, chips } from './tools.js';
+import { openPanel, toast, slider, chips, setGroup } from './tools.js';
 import { loadSeg } from './vision.js';
 
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
@@ -36,7 +36,7 @@ export const VISION_ACTIONS = {
     });
   },
   retouch(it) {
-    if (!it || !it.media) return;
+    if (!it || !it.media) return; if (window.innerWidth < 900) return setGroup('retouch'); return import('./clippanel.js').then(m => m.clipPanel(it, 'Video', 'Retouch')); // 🔒 Dec 25 2026 (owner 13:16): Face · Body · Hair
     openPanel('retouch', 'Retouch', b => {
       switchRow(b, 'Retouch', 'Smooth, bright face and skin', () => !!(it.vis && it.vis.retouch), on => { change(() => { vis(it).retouch = on; }); player.refresh(); setTimeout(() => player.refresh(), 300); });
       slider(b, 'Smooth', () => (it.vis && it.vis.smooth) ?? 0.6, v => { vis(it).smooth = v; vis(it).retouch = true; }, { fmt: v => Math.round(v * 100) });

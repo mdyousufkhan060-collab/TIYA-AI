@@ -1,10 +1,9 @@
 // 🔒 Dec 25 2026 (owner 13:00). Own file. The rows that were marked SOON: Enhance quality · AI remove · Relight · Remove flickers · AI movement ·
-// Camera tracking · Smooth slow-mo · Auto styles · Face shape · Eyes, nose, mouth · Makeup · Body · Hair · and Tracking for texts, stickers and overlays.
+// Camera tracking · Smooth slow-mo · and Tracking for texts, stickers and overlays.
 import { S, layout, clipDur, media } from './store.js';
 import * as player from './player.js';
 import { el, num, section, note, edit, toggle, now, pickList } from './pui.js';
 import { toast, openPanel } from './tools.js';
-import { FACE, PARTS, BODY, MAKEUP, HAIR, STYLES, loadFace } from './facefx.js';
 import { loadSeg } from './vision.js';
 import { vfxReady } from './vfx.js';
 import { gradeReady } from './grade.js';
@@ -16,7 +15,7 @@ import { rateOf } from './speedcurve.js';
 
 const vis = it => (it.vis = { ...it.vis }), late = (n = 500) => setTimeout(() => player.refresh(), n), startOf = it => { const l = layout(S.P).find(x => x.clip.id === it.id); return l ? l.start : it.start || 0; };
 const pc = q => Math.round(q * 100) + '%';
-async function need(face, person) { if (!vfxReady()) { toast('This device cannot do this'); return false; } toast('Getting ready… (slower the first time)', 60000); try { if (person || face) await loadSeg(); if (face) await loadFace(loadSeg()); toast('Ready', 500); return true; } catch (e) { toast('Could not load it. Check the internet and try again'); return false; } }
+async function need(person) { if (!vfxReady()) { toast('This device cannot do this'); return false; } toast('Getting ready… (slower the first time)', 60000); try { if (person) await loadSeg(); toast('Ready', 500); return true; } catch (e) { toast('Could not load it. Check the internet and try again'); return false; } }
 const chips = (b, L, cur, pick, cls = '') => { const g = el('div', 'pm-g ' + cls); for (const [k, n] of L) { const t = el('button', k === cur() ? 'a' : '', n); t.onclick = () => pick(k); g.appendChild(t); } b.appendChild(g); return g; };
 const dots = (b, L, cur, pick) => { const g = el('div', 'pm-c'); for (const c of L) { const t = el('button', c === cur() ? 'a' : ''); t.style.background = c; t.setAttribute('aria-label', 'Colour ' + c); t.onclick = () => pick(c); g.appendChild(t); } const i = el('input'); i.type = 'color'; i.value = cur() || L[0]; i.setAttribute('aria-label', 'Own colour'); i.onchange = () => pick(i.value); g.appendChild(i); b.appendChild(g); };
 /** one job at a time, with a stop button */
@@ -39,7 +38,7 @@ export function lightRow(b, A, again) {
   if (!l()) return note(s, 'Puts a new lamp in the picture. You choose where it stands and its colour.'); const go = () => late(60);
   chips(s, Object.entries(LIGHTS).map(([k, v]) => [k, `<i style="background:radial-gradient(circle at ${v[1] * 100}% ${v[2] * 100}%,${v[3]},#1a1a1a 85%)"></i>${v[0]}`]), () => l().n, k => { const v = LIGHTS[k]; edit(() => put({ n: k, x: v[1], y: v[2], c: v[3], amt: v[4], amb: v[5] })); go(); again(); }, 'li');
   num(s, { l: 'Light', get: () => l().amt, set: v => put({ amt: v }), min: 0, max: 100, done: go }); num(s, { l: 'Room dark', get: () => l().amb, set: v => put({ amb: v }), min: 0, max: 100, done: go }); num(s, { l: 'Reach', get: () => l().r, set: v => put({ r: v }), min: 10, max: 100, done: go }); num(s, { l: 'Left / right', get: () => l().x * 100, set: v => put({ x: v / 100 }), min: 0, max: 100, done: go }); num(s, { l: 'Up / down', get: () => l().y * 100, set: v => put({ y: v / 100 }), min: 0, max: 100, done: go });
-  dots(s, ['#ffffff', '#fff3e0', '#ffd08a', '#ff9a4a', '#ff5ca8', '#b06bff', '#4d8dff', '#39e6a0'], () => l().c, c => { edit(() => put({ c })); go(); again(); }); toggle(s, 'Only the person', 'The background keeps its own light.', () => !!l().who, async v => { if (v && !(await need(false, true))) return; edit(() => put({ who: v })); late(); });
+  dots(s, ['#ffffff', '#fff3e0', '#ffd08a', '#ff9a4a', '#ff5ca8', '#b06bff', '#4d8dff', '#39e6a0'], () => l().c, c => { edit(() => put({ c })); go(); again(); }); toggle(s, 'Only the person', 'The background keeps its own light.', () => !!l().who, async v => { if (v && !(await need(true))) return; edit(() => put({ who: v })); late(); });
 }
 export function flickerRow(b, A, again) {
   if (A.it().type === 'image') return; const f = () => A.it().flk; const s = section(b, { t: 'Remove flickers', id: 'v-flk', on: () => !!(f() && f().on), set: async q => { if (!q) { edit(() => { A.it().flk = { ...f(), on: false }; }); return again(); } if (f() && f().g && f().a <= A.it().in + 0.01 && f().a + f().g.length * f().step >= A.it().out - 0.1) { edit(() => { A.it().flk = { ...f(), on: true }; }); return again(); } const r = await job(s, 'Measuring the light', st => measureFlicker(A.it(), st)); if (!r) return toast('Could not read the video'); edit(() => { A.it().flk = r; }); toast(r.amt < 0.6 ? 'This clip hardly flickers' : 'Flicker removed'); again(); }, open: !!(f() && f().on) }); note(s, 'For lamps and screens that blink in the video. Makes every picture equally bright.');
@@ -61,16 +60,6 @@ export function smoothRow(b, A, again) {
   if (A.kind === 'audio' || A.it().type === 'image') return; const slow = () => { const it = A.it(), d = clipDur(it); let m = 9; for (let i = 0; i <= 20; i++) m = Math.min(m, rateOf(it, d * i / 20)); return m; }; const s = section(b, { t: 'Smooth slow-mo', id: 's-slow', on: () => !!A.it().slowm, set: async q => {
     if (!q) { dropSmooth(A.it()); return again(); } if (!canSlow()) return toast('This device cannot do this'); if (A.it().reverse) return toast('Turn Reverse off first'); const r = slow(); if (r > 0.92) return toast('Make the clip slower first'); if (A.it().out - A.it().in > 40) return toast('Use a part shorter than 40 seconds'); player.pause();
     const n = Math.max(2, Math.min(8, Math.round(1 / r + 0.2))), z = await job(s, 'Making new pictures', (st, off) => makeSmooth(A.it(), n, st, off)); if (z !== true) return toast({ off: 'Stopped', device: 'This device cannot do this', open: 'Could not read the video' }[z] || 'It did not work. Try a shorter part'); toast(`Smooth now: ${n} pictures from each one`); again(); } }); note(s, 'Makes new pictures between the real ones, so a slow clip does not stutter. First set the speed, then switch this on.');
-}
-const slide = (h, L, get, put, go) => { for (const [k, n] of Object.entries(L)) num(h, { l: n, get: () => (get()[k] || 0) * 100, set: v => put(k, v / 100), min: L === BODY ? 0 : -100, max: 100, def: 0, done: go }); };
-export function faceRows(b, A, again) {
-  const v = () => A.it().vis || {}, go = () => late(120), ready = (p = false) => need(true, p), set = (g, k, x) => { vis(A.it())[g] = { ...v()[g], [k]: x }; };
-  const st = section(b, { t: 'Auto styles', id: 'r-style', open: true }); chips(st, Object.entries(STYLES).map(([k, s]) => [k, s.n]), () => v().style || 'none', async k => { if (k !== 'none' && !(await ready())) return; edit(() => { const q = vis(A.it()), s = STYLES[k]; if (k === 'none') { for (const n of ['style', 'face', 'mk', 'retouch']) delete q[n]; } else Object.assign(q, { style: k, retouch: true, smooth: s.smooth, white: s.white, face: { ...s.face }, mk: JSON.parse(JSON.stringify(s.mk)) }); }); late(200); again(); });
-  const grp = (t, id, L, key) => { const on = () => Object.values(v()[key] || {}).some(x => Math.abs(x) > 0.005 && true) && Object.keys(L).some(k => Math.abs((v()[key] || {})[k] || 0) > 0.005); const s = section(b, { t, id, open: on(), reset: () => { edit(() => { for (const k in L) set(key, k, 0); }); go(); again(); } }); let ok = on(); slide(s, L, () => v()[key] || {}, (k, x) => { set(key, k, x); if (!ok) { ok = true; ready(key === 'body').then(r => { if (r) late(100); }); } }, go); return s; };
-  grp('Face shape', 'r-face', FACE, 'face'); grp('Eyes, nose, mouth', 'r-parts', PARTS, 'face');
-  const m = section(b, { t: 'Makeup', id: 'r-mk', open: false, reset: () => { edit(() => { delete vis(A.it()).mk; }); go(); again(); } }); for (const [k, [n, C]] of Object.entries(MAKEUP)) { const o = () => (v().mk || {})[k] || { c: C[0], a: 0 }; let ok = false; num(m, { l: n, get: () => o().a * 100, set: x => { set('mk', k, { ...o(), a: x / 100 }); if (!ok) { ok = true; ready().then(r => { if (r) late(100); }); } }, min: 0, max: 100, def: 0, done: go }); dots(m, C, () => o().c, async c => { if (!(await ready())) return; edit(() => set('mk', k, { c, a: o().a || 0.6 })); go(); again(); }); }
-  note(grp('Body', 'r-body', BODY, 'body'), 'Works best when the whole person is seen and stands alone. Straight lines close to the body bend a little.');
-  const hr = () => v().hair || { c: HAIR[0], a: 0 }, h = section(b, { t: 'Hair', id: 'r-hair', open: hr().a > 0, reset: () => { edit(() => { delete vis(A.it()).hair; }); go(); again(); } }); dots(h, HAIR, () => (hr().a ? hr().c : ''), async c => { if (!(await ready(true))) return; edit(() => { vis(A.it()).hair = { c, a: hr().a || 0.7 }; }); late(); again(); }); num(h, { l: 'Strength', get: () => hr().a * 100, set: x => { vis(A.it()).hair = { ...hr(), a: x / 100 }; }, min: 0, max: 100, done: go }); note(h, 'Colours the hair. On black hair the change is soft, as with real dye.');
 }
 /** Tracking for a text, sticker or overlay: it moves with a thing in the video under it */
 export function trackPanel(item) {

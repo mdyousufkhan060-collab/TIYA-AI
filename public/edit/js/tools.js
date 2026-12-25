@@ -178,7 +178,7 @@ function clipTools(it, overlay) {
   if (!img) t.push(ok('speed', '⇆', 'Speed'), ok('beats', '⚑', 'Beats'));
   t.push(sn('aivideo', '▶', 'AI video'), ok('crop', '⌗', 'Crop'), ok('duplicate', '⧉', 'Duplicate'), ok('replace', '⇄', 'Replace'));
   if (!overlay) t.push(ok('tooverlay', '◫', 'Overlay'));
-  t.push(ok('adjust', '◐', 'Adjust'), ok('filters', '❖', 'Filters'), ['retouch', '☺', 'Retouch', 'ok', !!(it.vis && it.vis.retouch)], ok('aiquality', 'HD', 'Video quality'), ['removebg', '◎', 'Remove BG', 'ok', !!(it.vis && (it.vis.cut || it.vis.blur))], ['airemove', '⌫', 'AI remove', 'ok', !!(it.vis && it.vis.rm)],
+  t.push(ok('adjust', '◐', 'Adjust'), ok('filters', '❖', 'Filters'), ['retouch', '☺', 'Retouch', 'ok', !!(it.vis && ['retouch', 'skin', 'face', 'mk', 'body', 'bman', 'hair', 'man'].some(k => it.vis[k]))], ok('aiquality', 'HD', 'Video quality'), ['removebg', '◎', 'Remove BG', 'ok', !!(it.vis && (it.vis.cut || it.vis.blur))], ['airemove', '⌫', 'AI remove', 'ok', !!(it.vis && it.vis.rm)],
     sn('aiexpand', '⤢', 'AI expand'), sn('airemix', '✎', 'AI remix'), sn('aiextend', '][', 'AI extend'), sn('eyecontact', '◉', 'Eye contact'), ['relight', '☀', 'Relight', 'ok', !!(it.vis && it.vis.light)],
     ok('opacity', '◌', 'Opacity'), ['motionblur', '≋', 'Motion blur', 'ok', (it.mblur || 0) > 0.01], sn('lipsync', '◡', 'Lip sync'), ok('transform', '⤡', 'Transform'), ['reframe', '⬚', 'Auto reframe', 'ok', !!(it.vis && it.vis.reframe)]);
   if (!img) t.push(['stabilize', '⌸', 'Stabilize', 'ok', !!it.stab]);
@@ -196,10 +196,12 @@ export const getGroup = () => group;
 export function setGroup(g) { group = g; emit('select'); }
 const TEXT_GROUP = [['addtext', 'A+', 'Add text', 'ok'], ['textfx', '✦', 'Text effects', 'ok'], ['texttpl', '▤', 'Text template', 'ok'], ['captions', '☰', 'Auto captions', 'ok'], ['stickers', '☺', 'Stickers', 'ok'], ['draw', '✎', 'Draw', 'ok'], ['aitext', '✦', 'AI text FX', 'soon']];
 export function toolsFor(sel) {
+  if (!sel && group === 'retouch') group = null;
   if (sel && sel.kind === 'ending') return ENDING_TOOLS;
   const it = selected();
   if ((!sel || !it) && group === 'text') return TEXT_GROUP;
   if (!sel || !it) return ADD_TOOLS;
+  if (group === 'retouch' && (sel.kind === 'clip' || sel.kind === 'overlay')) { const v = it.vis || {}, on = (...k) => k.some(q => v[q] && Object.keys(v[q]).length); return [['rface', '☺', 'Face', 'ok', on('skin', 'face', 'mk', 'man')], ['rbody', '♟', 'Body', 'ok', on('body', 'bman')], ['rhair', '〰', 'Hair', 'ok', !!v.hair]]; }
   if (sel.kind === 'clip') return clipTools(it, false);
   if (sel.kind === 'overlay') return clipTools(it, true);
   if (sel.kind === 'text') {
@@ -229,6 +231,7 @@ const ACTIONS = {
   ...VISION_ACTIONS, ...ENDING_ACTIONS,
   // 🔒 Dec 25 2026 (owner 13:00): the rows of panelmore.js
   ...Object.fromEntries([['airemove', 'v-rm'], ['relight', 'v-light'], ['aimove', 'v-cmv'], ['camtrack', 'v-cam'], ['flicker', 'v-flk']].map(([k, r]) => [k, it => it && import('./clippanel.js').then(m => m.clipPanel(it, 'Video', 'Basic', r))])),
+  ...Object.fromEntries([['rface', 'Face'], ['rbody', 'Body'], ['rhair', 'Hair']].map(([k, p]) => [k, it => it && Promise.all([import('./clippanel.js'), import('./retouchpanel.js')]).then(([m, r]) => { r.openRetouch(p); m.clipPanel(it, 'Video', 'Retouch'); })])),
   track: it => it && import('./panelmore.js').then(m => m.trackPanel(it)),
   audiofx(it) {
     if (!it || !it.media) return;
@@ -569,7 +572,7 @@ const ACTIONS = {
 
 // 🔒 Dec 25 2026 11:25 (owner): these buttons open the clip panel at the right page; the panels above stay for the cover page and as they were
 const onClip = (tab, sub, old) => it => { if (it && it.id !== 'cover' && it.media) return clipPanel(it, tab, sub); if (old) return old(it); };
-for (const [k, tab, sub] of [['speed', 'Speed'], ['volume', 'Audio', 'Basic'], ['noise', 'Audio', 'Basic'], ['isolate', 'Audio', 'Basic'], ['enhvoice', 'Audio', 'Basic'], ['audiofx', 'Audio', 'Voice changer'], ['transform', 'Video', 'Basic'], ['opacity', 'Video', 'Basic'], ['motionblur', 'Video', 'Basic'], ['mask', 'Video', 'Mask'], ['removebg', 'Video', 'Remove BG'], ['retouch', 'Video', 'Retouch'], ['adjust', 'Adjust']]) ACTIONS[k] = onClip(tab, sub, ACTIONS[k]);
+for (const [k, tab, sub] of [['speed', 'Speed'], ['volume', 'Audio', 'Basic'], ['noise', 'Audio', 'Basic'], ['isolate', 'Audio', 'Basic'], ['enhvoice', 'Audio', 'Basic'], ['audiofx', 'Audio', 'Voice changer'], ['transform', 'Video', 'Basic'], ['opacity', 'Video', 'Basic'], ['motionblur', 'Video', 'Basic'], ['mask', 'Video', 'Mask'], ['removebg', 'Video', 'Remove BG'], ['adjust', 'Adjust']]) ACTIONS[k] = onClip(tab, sub, ACTIONS[k]);
 ACTIONS.anim = (old => it => (S.sel && S.sel.kind !== 'text' && it && it.media && it.id !== 'cover' ? clipPanel(it, 'Animation') : old(it)))(ACTIONS.anim);
 ACTIONS.clippanel = it => { if (it) clipPanel(it); };
 

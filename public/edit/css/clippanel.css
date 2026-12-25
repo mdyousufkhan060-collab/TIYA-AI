@@ -48,3 +48,22 @@
 .pm-job{position:relative;display:flex;align-items:center;gap:10px;min-height:42px;padding:0 10px;margin:8px 0;overflow:hidden;border:1px solid rgba(128,128,128,.4);font-size:13px}
 .pm-job i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(225,29,72,.16)}.pm-job span{flex:1;position:relative}.pm-job b{position:relative;font-variant-numeric:tabular-nums}.pm-job button{position:relative;border:0;background:none;color:#e11d48;font-weight:700;min-height:36px}
 .pm-hit>.pu-h{background:rgba(225,29,72,.09)}
+/* 🔒 Dec 25 2026 (owner 13:16): Retouch (retouchpanel.js, retouchstage.js) */
+.rt-pg,.rt-t{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:8px 0 6px}.rt-pg::-webkit-scrollbar,.rt-t::-webkit-scrollbar{display:none}
+.rt-pg button,.rt-t button{flex:none;min-height:34px;padding:0 13px;font-weight:600;font-size:12.5px;color:var(--mut);background:var(--bg2);border:1px solid var(--line);position:relative;white-space:nowrap}
+.rt-pg .a,.rt-t .a{background:var(--fg,#111);color:var(--bg,#fff);border-color:var(--fg,#111)}.rt-t button i{position:absolute;right:4px;top:4px;width:6px;height:6px;background:#e11d48}
+.rt-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:10px 8px;margin:8px 0 12px}
+.rt-g>button{display:block;padding:0;font-size:11px;font-weight:600;line-height:1.25;color:var(--mut);background:none;border:0;text-align:center;min-width:0}
+.rt-g span{display:block;position:relative;aspect-ratio:1;margin-bottom:5px;border:2px solid transparent;overflow:hidden;background:var(--bg2)}.rt-g img{display:block;width:100%;height:100%;object-fit:cover}
+.rt-g .a{color:inherit}.rt-g .a span{border-color:#e11d48}
+.rt-g .no,.rt-c .no{background:linear-gradient(135deg,transparent 48.5%,var(--mut) 49%,var(--mut) 51%,transparent 51.5%),var(--bg2)}
+.rt-g em{position:absolute;right:0;top:0;width:24px;height:24px;display:grid;place-items:center;font-style:normal;font-size:11px;background:rgba(0,0,0,.65);color:#fff}
+.rt-g input{width:100%;border:1px solid var(--line);background:transparent;color:inherit;font-weight:600;font-size:11px;text-align:center;padding:4px 2px}
+.rt-c{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.rt-c button{width:34px;height:34px;padding:0;border:1px solid var(--line)}.rt-c .a{outline:2px solid #e11d48;outline-offset:2px}
+.rt-l{margin:8px 0 0}.rt-save{position:sticky;bottom:-22px;margin-bottom:-22px;display:flex;justify-content:flex-end;padding:10px 0 32px;background:var(--bg,#fff);border-top:1px solid var(--line);z-index:3}.rt-save button{min-height:38px;padding:0 16px;font-weight:700;font-size:12.5px;background:#e11d48;color:#fff;border:0}.rt-save button:disabled{background:var(--bg2);color:var(--mut)}
+.rt-empty{display:grid;justify-items:center;gap:6px;padding:44px 10px;color:var(--mut);text-align:center;font-size:13px}.rt-empty small{font-size:12px}
+.rt-stage{position:absolute;z-index:6;touch-action:none;overflow:hidden}.rt-stage[hidden]{display:none}.rt-stage.brush{cursor:none}.rt-stage.body{pointer-events:none}
+.rt-stage i{display:none;position:absolute;border:2px solid #fff;border-radius:50%!important;box-shadow:0 0 0 1px rgba(0,0,0,.5);pointer-events:none}.rt-stage small{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;font-size:12px;font-weight:600;padding:7px 12px;white-space:nowrap;pointer-events:none}
+.rt-stage b{display:none;position:absolute;left:0;right:0;height:34px;margin-top:-17px;pointer-events:auto;cursor:ns-resize;background:linear-gradient(#fff,#fff) center/100% 2px no-repeat}.rt-stage b::after{content:"";position:absolute;left:50%;top:7px;width:44px;height:20px;margin-left:-22px;background:#e11d48;border:2px solid #fff}
+.rt-stage[data-k=st] b{display:block}.rt-stage u{display:none;position:absolute;pointer-events:auto;cursor:move;border:2px solid #fff;border-radius:50%!important;box-shadow:0 0 0 1px rgba(0,0,0,.5);background:rgba(225,29,72,.1)}.rt-stage[data-k=sl] u,.rt-stage[data-k=rs] u{display:block}
+[data-id^="rt-"].off .pu-b{opacity:1;pointer-events:auto;filter:none}

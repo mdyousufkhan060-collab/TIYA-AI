@@ -9,12 +9,14 @@ import { hideMask } from './maskstage.js';
 import { loadSeg } from './vision.js';
 import { gradeReady } from './grade.js';
 import { toast, runTool } from './tools.js';
-import { qualityRow, removeRow, lightRow, flickerRow, moveRow, cameraRow, faceRows } from './panelmore.js';
+import { qualityRow, removeRow, lightRow, flickerRow, moveRow, cameraRow } from './panelmore.js';
+import { retouchPage, presetBar } from './retouchpanel.js';
+import { hideStage } from './retouchstage.js';
 
 let tab = 'Basic'; export const openSub = n => { tab = n; };
 export function videoTab(b, A) {
   seg(b, ['Basic', 'Remove BG', 'Mask', 'Retouch'], () => tab, n => { tab = n; draw(); }); const h = el('div'); b.appendChild(h);
-  const draw = () => { h.innerHTML = ''; if (tab !== 'Mask') hideMask(); ({ Basic: basic, 'Remove BG': bg, Mask: x => maskPanel(x, { A, title: 'video', get: () => A.it().masks, set: l => { if (l.length) A.it().masks = l; else delete A.it().masks; }, off: () => !!A.it().maskOff, setOff: q => { A.it().maskOff = q; } }), Retouch: retouch })[tab](h, A, draw); }; draw();
+  const draw = () => { h.innerHTML = ''; if (tab !== 'Mask') hideMask(); hideStage(); ({ Basic: basic, 'Remove BG': bg, Mask: x => maskPanel(x, { A, title: 'video', get: () => A.it().masks, set: l => { if (l.length) A.it().masks = l; else delete A.it().masks; }, off: () => !!A.it().maskOff, setOff: q => { A.it().maskOff = q; } }), Retouch: retouch })[tab](h, A, draw); if (tab === 'Retouch') presetBar(h, A); }; draw();
 }
 const AL = { l: 'M4 4v16M8 8h12v3H8zM8 14h7v3H8z', c: 'M12 4v16M5 8h14v3H5zM8 14h8v3H8z', r: 'M20 4v16M4 8h12v3H4zM9 14h7v3H9z', t: 'M4 4h16M8 8v12h3V8zM14 8v7h3V8z', m: 'M4 12h16M8 5v14h3V5zM14 8v8h3V8z', b: 'M4 20h16M8 4v12h3V4zM14 9v7h3V9z' }, ALN = { l: 'Left', c: 'Centre', r: 'Right', t: 'Top', m: 'Middle', b: 'Bottom' };
 const tickRow = (b, A, t, sub, on, set, id) => { const s = section(b, { t, id: 'v-' + (id || t), on, set, open: false }); note(s, sub); return s; };
@@ -58,8 +60,4 @@ function guess(it) {
   for (let y = 0; y < 64; y++) for (let q = 0; q < 64; q++) { if (y > 5 && q > 5 && q < 58) continue; const i = (y * 64 + q) * 4, r = d[i], g = d[i + 1], b = d[i + 2], s = Math.max(r, g, b) - Math.min(r, g, b); if (s < 50) continue; const k = [r, g, b].map(v => v >> 5).join(), o = B.get(k) || [0, 0, 0, 0]; o[0] += r; o[1] += g; o[2] += b; o[3]++; B.set(k, o); }
   const t = [...B.values()].sort((a, b) => b[3] - a[3])[0]; return t && t[3] > 40 ? t.slice(0, 3).map(v => Math.round(v / t[3])) : null;
 }
-function retouch(b, A) {
-  const it = A.it, v = () => it().vis || {}, go = () => setTimeout(() => player.refresh(), 300); const s = section(b, { t: 'Skin', on: () => !!v().retouch, set: q => { edit(() => { V(it()).retouch = q; }); go(); }, reset: () => { edit(() => { Object.assign(V(it()), { smooth: 0.6, white: 0.4 }); }); A.again(); go(); } });
-  num(s, { l: 'Smooth', get: () => (v().smooth ?? 0.6) * 100, set: x => { Object.assign(V(it()), { smooth: x / 100, retouch: true }); }, min: 0, max: 100, done: go }); num(s, { l: 'Whitening', get: () => (v().white ?? 0.4) * 100, set: x => { Object.assign(V(it()), { white: x / 100, retouch: true }); }, min: 0, max: 100, done: go }); note(s, 'Works only on skin: eyes, hair, clothes and background stay as they are.');
-  faceRows(b, A, () => A.again());
-}
+const retouch = (b, A, again) => retouchPage(b, A, again); // 🔒 Dec 25 2026 (owner 13:16): retouchpanel.js
