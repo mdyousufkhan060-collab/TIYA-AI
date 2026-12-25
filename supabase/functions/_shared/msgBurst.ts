@@ -18,5 +18,13 @@ export async function burstText(db: any, bizId: string, psid: string, msg: { id:
     .eq("direction", "in").eq("sender_id", psid).gte("created_at", since).lte("created_at", msg.created_at).order("created_at");
   const parts = ((rows || []) as Array<{ id: string; body: string; status: string }>)
     .filter((r) => r.id === msg.id || r.status === "merged").map((r) => String(r.body || "").trim()).filter(Boolean);
-  return [...new Set(parts)].join("\n") || msg.body;
+  const uniq = [...new Set(parts)];
+  // 🔒 Dec 25 2026 (owner 09:55: "নিজে থেকে দেখে ঠিক করবে"): the same button tapped again 7 s later got a second answer → quiet
+  if (uniq.length === 1) {
+    const { data: same } = await db.from("business_messages").select("id").eq("business_id", bizId).eq("channel", "messenger").eq("direction", "in")
+      .eq("sender_id", psid).eq("body", msg.body).in("status", ["new", "auto_replied", "needs_you"]).neq("id", msg.id)
+      .lt("created_at", msg.created_at).gte("created_at", new Date(new Date(msg.created_at).getTime() - 60000).toISOString()).limit(1);
+    if (same?.length) { await db.from("business_messages").update({ status: "merged", handled: true }).eq("id", msg.id); return null; }
+  }
+  return uniq.join("\n") || msg.body;
 }
