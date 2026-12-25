@@ -4,6 +4,7 @@ import { S, media, layout, clipDur, totalDur, select, snapshot, scheduleSave, em
 import * as player from './player.js';
 import { frameAt, clearWants } from './strip.js';
 import { kfMarks, kfShift } from './keyframes.js';
+import { initHold, held, later } from './holdmove.js'; // 🔒 Dec 25 2026 18:16: press, then take a piece to another place
 import { endingBlock, endingWidth, bindEnding, edgeTick, endLen } from './ending.js';
 
 let host, sc, inner, pps = 60, setAt = -9, topAt = 0, onAdd = null, onTrans = null, onSide = null;
@@ -20,7 +21,7 @@ export function initTimeline(el, opts) {
     if (topAt !== sc.scrollTop) { topAt = sc.scrollTop; placeFixed(); } paintStrips();
     // a move made by the player itself is never taken for a finger (that stopped the playing on slow phones)
     if (Math.abs(sc.scrollLeft - setAt) < (player.isPlaying() ? 3 : 1.5)) return; setAt = -9;
-    if (pinch) return;
+    if (pinch || held()) return;
     if (player.isPlaying()) player.pause();
     player.scrub(sc.scrollLeft / pps); edgeTick(sc.scrollLeft / pps); // the picture follows the finger
   }, { passive: true });
@@ -36,6 +37,7 @@ export function initTimeline(el, opts) {
   sc.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, e); if (pts.size === 2 && d0) { const [a, b] = [...pts.values()]; const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); setPps(p0 * d / d0); } });
   const up = e => { pts.delete(e.pointerId); if (pts.size < 2) { d0 = 0; if (pinch) setTimeout(() => { pinch = false; syncScroll(); }, 60); } };
   sc.addEventListener('pointerup', up); sc.addEventListener('pointercancel', up);
+  initHold({ sc, inner, host, pps: () => pps, pad, rowTop: () => TOP, rowH: () => ROW, render: () => renderTimeline(), live: renderLive });
   window.addEventListener('resize', () => renderTimeline());
 }
 export function zoom(f) { setPps(pps * f); }
@@ -57,6 +59,7 @@ function assignRows(items, start, dur) {
 
 export function renderTimeline() {
   if (!host || !S.P || !phone()) return; // computer: desktl.js (Dec 25 2026)
+  if (held()) return later();
   const P = S.P, p = pad(), total = totalDur(P);
   const width = p * 2 + (Math.max(total, 1) + endLen(P)) * pps;
   const ph = phone(); [ROW, GAP, TOP, SUB] = ph ? [52, 8, 30, 34] : [44, 6, 24, 32]; fix = [];
@@ -169,6 +172,8 @@ function bind() {
       const it = [...S.P.clips, ...S.P.overlays, ...S.P.texts, ...S.P.audios].find(x => x.id === id); if (!it) return;
       const x0 = e.clientX; const orig = JSON.parse(JSON.stringify(it)); let snapped = false;
       b.setPointerCapture(e.pointerId);
+      // the pieces beside it go along while it gets longer or shorter
+      const w0 = b.offsetWidth, l0 = b.offsetLeft, side = kind === 'clip' ? [...b.parentElement.children].filter(q => q !== b && !q.classList.contains('side') && (mode === 'r' ? q.offsetLeft + q.offsetWidth / 2 > l0 + w0 - 12 : q.offsetLeft + q.offsetWidth / 2 < l0 + 12)) : [], pic = it.media && (media.get(it.media) || {}).kind === 'image';
       const mdur = it.media && media.get(it.media) && media.get(it.media).kind !== 'image' ? media.get(it.media).dur : 36000;
       const move = ev => {
         const d = (ev.clientX - x0) / pps; if (Math.abs(ev.clientX - x0) > 3) b._dragged = true;
@@ -180,13 +185,15 @@ function bind() {
           else if (mode === 'r') it.dur = Math.max(0.2, orig.dur + d);
           else it.start = Math.max(0, orig.start + d);
         } else if (mode === 'l') {
+          // a photo has no beginning: it also gets longer to the left
+          if (pic) { const nd = Math.max(0.1, (orig.out - orig.in) - d * sp), st = kind === 'clip' ? 0 : Math.max(0, orig.start + ((orig.out - orig.in) - nd) / sp); it.in = 0; it.out = kind === 'clip' ? nd : orig.out - orig.in + (orig.start - st) * sp; if (kind !== 'clip') it.start = st; } else {
           const nin = Math.max(0, Math.min(orig.out - 0.1, orig.in + d * sp));
-          it.in = nin; if (kind !== 'clip') it.start = Math.max(0, orig.start + (nin - orig.in) / sp);
+          it.in = nin; if (kind !== 'clip') it.start = Math.max(0, orig.start + (nin - orig.in) / sp); }
         } else if (mode === 'r') {
           it.out = Math.max(orig.in + 0.1, Math.min(mdur, orig.out + d * sp));
         } else if (kind !== 'clip') it.start = Math.max(0, orig.start + d);
         const p = pad();
-        if (kind === 'clip') b.style.width = Math.max(6, clipDur(it) * pps) + 'px';
+        if (kind === 'clip') { const nw = Math.max(6, clipDur(it) * pps), dw = nw - w0; b.style.width = nw + 'px'; if (mode === 'l') b.style.left = l0 - dw + 'px'; for (const q of side) q.style.transform = `translateX(${mode === 'l' ? -dw : dw}px)`; paintStrips(); }
         else { b.style.left = (p + it.start * pps) + 'px'; b.style.width = Math.max(6, (kind === 'text' ? it.dur : clipDur(it)) * pps) + 'px'; }
         renderLive();
       };
@@ -196,7 +203,7 @@ function bind() {
     b.querySelector('.hl').addEventListener('pointerdown', e => startDrag(e, 'l'));
     b.querySelector('.hr').addEventListener('pointerdown', e => startDrag(e, 'r'));
     b.addEventListener('pointerdown', e => {
-      if (!b.classList.contains('sel') || b.dataset.kind === 'clip') return;
+      if (!b.classList.contains('sel') || b.dataset.kind === 'clip' || e.pointerType === 'touch') return; // a finger presses first (holdmove.js), so a swipe scrolls
       if (e.target.classList.contains('hl') || e.target.classList.contains('hr')) return;
       startDrag(e, 'm');
     });

@@ -13,3 +13,7 @@
 .kfd{position:absolute;top:50%;width:11px;height:11px;margin:-6px 0 0 -6px;background:#fff;border:1.5px solid #111;transform:rotate(45deg);z-index:3;cursor:pointer}
 .blk.sel .kfd{border-color:var(--red)}
 .blk.sel .kfd::after{content:"";position:absolute;inset:-9px}
+/* 🔒 Dec 25 2026 18:16 — press a piece, then move it (holdmove.js) */
+#timeline .sc{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#timeline .blk.sel{touch-action:pan-x pan-y}#timeline .blk .hl,#timeline .blk .hr{touch-action:none}
+#timeline .hm{position:absolute;left:0;right:0;overflow:hidden;background:var(--bg);z-index:9;pointer-events:none}#timeline .hm i{position:absolute;left:0;top:6px;background:#3f3f46 center/cover;transition:transform .16s ease-out;border:1px solid rgba(0,0,0,.3)}#timeline .hm i.on{transition:none;z-index:2;outline:2.5px solid var(--red);box-shadow:0 6px 18px rgba(0,0,0,.45)}#timeline .hm b{position:absolute;left:2px;bottom:2px;font:600 9.5px Poppins,sans-serif;color:#fff;background:rgba(0,0,0,.55);padding:0 3px}
+#timeline.hm-on .tl-fix,#timeline.hm-on .ph{visibility:hidden}#timeline .blk.lift{z-index:8;opacity:.92;box-shadow:0 6px 18px rgba(0,0,0,.45);outline:2.5px solid var(--red)}#timeline .hm-line{display:none;position:absolute;top:0;bottom:0;width:1.5px;background:#facc15;z-index:7;pointer-events:none}
