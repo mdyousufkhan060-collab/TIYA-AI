@@ -48,3 +48,5 @@ Copy into E:\ROSE Studio\ROSE-Work-List.html when the laptop is on.
 32. Needs his yes: Play AAB 65 (his PC screen) · push release-windows for 1.8.8 · guide video: 137 one-voice lines ready in storage guide/shop1c, need one ~27 MB download on his PC, then v16/build_rose.py + render_rose.py.
 33. Ad checked 09:00: ACTIVE again, 47 chats, ৳16.18 a chat, ৳760.24 spent (30 days).
 34. Editor: real-phone check (share list, smooth play). Next ideas: free music library, video templates.
+
+35. Dec 25 2026 20:40: ROSE 65 APK sent to the owner in chat for his own phone. Waiting: his test, then 'ROSE 65 সবাইকে দাও'. Play: the AAB must be picked by hand in Play Console (Closed testing › Create new release), the built-in browser cannot choose a file. Windows 1.8.8: waits for his clear word.
