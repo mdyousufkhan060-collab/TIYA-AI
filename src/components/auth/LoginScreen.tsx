@@ -7,6 +7,7 @@ import { usePanelLight } from '../../hooks/usePanelLight';
 import { AuthShell, RedButton, authColors, authBoxStyle, RED, lab, box, inp } from './AuthShell';
 import { PasswordRule, PwTick, pwOk, pwProblem } from './PasswordRule';
 import { FacebookLogo, facebookSignIn, returnedSignInError, useFacebookOn } from './FacebookSignIn'; // 🔒 Dec 20 2026 (owner OK)
+import { appSignInReturn } from '../../lib/signInReturn';
 
 type AuthTab = 'signin' | 'signup';
 
@@ -42,7 +43,7 @@ export const LoginScreen: React.FC = () => {
   const [fbLoading, setFbLoading] = useState(false);
   const handleFacebookSignIn = async () => {
     setErrorBn(''); setInfoBn(''); setFbLoading(true);
-    const err = await facebookSignIn((window as any).TiyaNative ? 'https://www.myrosebd.com/app-return.html' : `${window.location.origin}/app${storeIntent() ? '?open=store' : ''}`);
+    const err = await facebookSignIn((window as any).TiyaNative ? appSignInReturn() : `${window.location.origin}/app${storeIntent() ? '?open=store' : ''}`);
     if (err) { setErrorBn(mapAuthErrorToBengali(err)); setFbLoading(false); }
   };
 
@@ -58,7 +59,7 @@ export const LoginScreen: React.FC = () => {
           queryParams: { prompt: 'select_account' },
           // ROSE Android app: Google sign-in runs in Chrome and comes back through com.myrosebd.rose://auth
           // Chrome shows a small ROSE page with an OPEN ROSE APP button (Chrome only opens the app after a tap)
-          redirectTo: (window as any).TiyaNative ? 'https://www.myrosebd.com/app-return.html' : `${window.location.origin}/app${storeIntent() ? '?open=store' : ''}`,
+          redirectTo: (window as any).TiyaNative ? appSignInReturn() : `${window.location.origin}/app${storeIntent() ? '?open=store' : ''}`,
         },
       });
       if (error) {

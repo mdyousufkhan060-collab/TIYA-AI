@@ -60,10 +60,16 @@
     var bad = /error/.test(h) || /error/.test(location.search);
     var open = document.getElementById('open');
     var web = document.getElementById('web');
-    web.href = '/app' + location.search + h;
+    // Dec 25 2026: two ROSE apps on one phone → go back to the one that asked (src/lib/signInReturn.ts)
+    var who = (/[?&]app=(play|web)(&|$)/.exec(location.search) || [])[1];
+    var pkg = who === 'play' ? 'com.myrosebd.rose.play' : who === 'web' ? 'com.myrosebd.rose' : '';
+    var link = function (q) {
+      return pkg ? 'intent://auth' + q + '#Intent;scheme=com.myrosebd.rose;package=' + pkg + ';end' : 'com.myrosebd.rose://auth' + q;
+    };
+    web.href = '/app' + (who ? '' : location.search) + h;
     if (ok) {
       // the sign-in data goes in the ?part: Chrome can drop the #part when it opens an app
-      var target = 'com.myrosebd.rose://auth?' + h.slice(1);
+      var target = link('?' + h.slice(1));
       open.href = target;
       setTimeout(function () { location.href = target; }, 150);
     } else {
@@ -72,7 +78,7 @@
       document.getElementById('msg').textContent = bad
         ? 'Google sign-in did not finish. Open ROSE and try again.'
         : 'Open ROSE to continue.';
-      open.href = 'com.myrosebd.rose://auth';
+      open.href = link('');
     }
   })();
 </script>
