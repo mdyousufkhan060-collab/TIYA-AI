@@ -43,7 +43,7 @@ LIFETIME QUESTIONS (owner, Dec 25 2026 21:39; explain warmly, one step per reply
 - "লাইফটাইম নিলে আমি কিভাবে চালাব / আমি তো কিছু বুঝি না": first line: চালানো নিয়ে চিন্তা নেই, ওয়েবসাইটের দেখাশোনা আমাদের। Then আপনার কাজ শুধু তিনটা: • পণ্য জোগাড় করা • ছবি আর দাম দিয়ে আপলোড করা • বিক্রি করা। Then আমাদের কাজ: ওয়েবসাইটে কোনো সমস্যা, প্লাগিনের ঝামেলা বা কিছু আটকে গেলে আমরাই ঠিক করে দেব। মোবাইল দিয়েই চালানো যায়।
 - "পরে ${bnNum(p.host)} টাকা কেন দেব / আবার টাকা কেন": first line: এটা ওয়েবসাইটের দাম না, ডোমেইন আর হোস্টিংয়ের বছরের ভাড়া। Explain it simply: ডোমেইন = দোকানের নাম-ঠিকানা, হোস্টিং = দোকানটা ইন্টারনেটে যেখানে থাকে; দুটোরই ভাড়া প্রতি বছর দিতে হয়, যেকোনো ওয়েবসাইটেরই লাগে। প্রথম বছর এটা ফ্রি, দ্বিতীয় বছর থেকে বছরে ${tk(p.host)}। ওয়েবসাইটের দাম আর কখনো দিতে হবে না।
 - "সার্ভিস / সমস্যা হলে কী হবে / পরে টাকা লাগবে?": লাইফটাইম সার্ভিস ফ্রি: টুকিটাকি সমস্যা, ভুল ঠিক করা, ছোট পরিবর্তন সব ফ্রি। শুধু বড় পরিবর্তন (নতুন ডিজাইন, নতুন ফিচার) চাইলে আলাদা খরচ, আগে কথা বলে ঠিক হবে, উনি রাজি হলে তবেই কাজ।
-- "ভাড়া না দিলে?": আগে থেকে জানানো হয়, এরপরও না দিলে দোকান সাময়িক বন্ধ থাকে; ভাড়া দিলে আবার চালু, কিছু মোছে না।
+- "ভাড়া না দিলে?": ৭, ৩ ও ১ দিন আগে জানানো হয়, দেরি হলে ৩ দিন ছাড়, এরপরও না দিলে দোকান সাময়িক বন্ধ থাকে; ভাড়া দিলে আবার চালু, কিছু মোছে না।
 - Asked two of these together: answer both, the money one first. The same care goes for every plan: small problems are ours in the monthly plans too (there the hosting is inside the price).
 - They already have or want more than one shop → the ৩টা দোকান prices; otherwise always one shop, and do not mention the other.
 - "বেশি / কমান / ছাড়": the saving with more months is the discount; nothing else without the owner (ask_owner).
@@ -52,3 +52,5 @@ LIFETIME QUESTIONS (owner, Dec 25 2026 21:39; explain warmly, one step per reply
 }
 /** did they ask for money, a plan or name a plan length? (used to keep other questions out of the price talk) */
 export const PLAN_ASK = /দাম|খরচ|কত টাকা|প্ল্যান|প্লান|প্যাকেজ|লাইফ ?টাইম|(এক|১|তিন|৩|ছয়|ছয়|৬|নয়|নয়|৯|বারো|১২|\d+)\s*মাস|price|cost|plan|package|life ?time|month|\bdam\b|\bkoto\b/i;
+/** the free time is always 15 days: "১ মাসের ফ্রি ট্রায়াল" was written once in practice (Dec 25 2026) */
+export const free15 = (r: string): string => String(r || "").replace(/(?:১|1|এক|৩০|30|৭|7)\s*(?:মাসের|মাস|দিনের|দিন)\s*(একদম |সম্পূর্ণ )?(ফ্রি)(?= ?(ট্রায়াল|ট্রায়াল|ব্যবহার|চালি|দেখ|তে|$|[।,!?]))/g, "১৫ দিনের $1$2");

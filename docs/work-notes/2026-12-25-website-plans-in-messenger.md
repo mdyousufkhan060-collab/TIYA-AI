@@ -13,3 +13,6 @@
 - mira-draft: drafts for our own page get the live plans.
 - Checked by running planAnswer with 11 sentences ("৩ মাস আগে কত বিক্রি" is left to the model). Not yet heard by live voice.
 - Keep planSteps.ts and _shared/planTalk.ts the same.
+
+## 21:39 Lifetime questions (owner)
+"কিভাবে চালাব" → he only collects goods, uploads, sells; every website / plugin problem is ours. "পরে ৮ হাজার কেন" → yearly rent of domain + hosting, first year free, not the website's price. Small fixes free for life, a big change is agreed first. In planTalk.ts (LIFETIME QUESTIONS) and planSteps.ts (lifeCare). free15(): the free time is always written as 15 days. Tests l_run, l_fee, l_fix; practice customer life_care.
