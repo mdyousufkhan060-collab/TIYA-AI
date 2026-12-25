@@ -52,7 +52,7 @@ const NewPcHome: React.FC<P> = (p) => {
   const head = (t: string, r?: React.ReactNode) => <div className="flex items-center text-[12px] font-extrabold tracking-[0.06em]" style={{ color: c }}>{t}<span className="ml-auto text-[12px] font-semibold tracking-normal" style={{ color: mute }}>{r}</span></div>;
   const max = Math.max(1, ...(shop?.week || [1]));
   const pts = (shop?.week || []).map((v, i) => `${(i / 6) * 100} ${26 - (v / max) * 22}`);
-  const stats: Array<[string, string, string, () => void]> = shop ? [
+  const stats: Array<[string, string, string, () => void]> = shop?.shop ? [
     ['আজকের বিক্রি', `৳${bn(Math.round(shop.sales).toLocaleString('en-IN'))}`, '💰', p.onShop],
     ['নতুন অর্ডার', `${bn(shop.waiting)}টা`, '📦', p.onShop],
     ...(shop.messages !== null ? [['আজকের মেসেজ', `${bn(shop.messages)}টা`, '💬', p.onInbox] as [string, string, string, () => void]] : []),
@@ -60,12 +60,13 @@ const NewPcHome: React.FC<P> = (p) => {
   ] : [];
   // live facts only (not buttons, so nothing is there twice)
   const doneN = today.filter((x) => x.t.status === 'done').length, leftN = tasks.filter((t) => !t.done).length;
-  const diff = shop ? shop.week[6] - shop.week[5] : 0;
+  const diff = shop?.shop ? shop.week[6] - shop.week[5] : 0;
   const facts: Array<[string, string, number]> = [
     ['📅', bn(new Date().toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long' })), 205],
     ['👥', working ? `${bn(working)} জন কাজে` : 'টিম তৈরি', 180],
     ['✅', `আজ ${bn(doneN)}টা কাজ শেষ`, 155],
-    ...(shop ? [['📦', `আজ ${bn(shop.orders)}টা অর্ডার`, -25], ['📈', diff === 0 ? 'কালকের সমান বিক্রি' : `কালকের চেয়ে ৳${bn(Math.abs(Math.round(diff)).toLocaleString('en-IN'))} ${diff > 0 ? 'বেশি' : 'কম'}`, 0]] as Array<[string, string, number]> : []),
+    ...(shop?.shop ? [['📦', `আজ ${bn(shop.orders)}টা অর্ডার`, -25], ['📈', diff === 0 ? 'কালকের সমান বিক্রি' : `কালকের চেয়ে ৳${bn(Math.abs(Math.round(diff)).toLocaleString('en-IN'))} ${diff > 0 ? 'বেশি' : 'কম'}`, 0]] as Array<[string, string, number]> : []),
+    ...(shop && !shop.shop && shop.messages !== null ? [['💬', `আজ ${bn(shop.messages)}টা মেসেজ এসেছে`, -25] as [string, string, number]] : []), // no shop of his own: no ৳০ cards
     ['⏰', leftN ? `${bn(leftN)}টা কাজ বাকি` : 'কাজ বাকি নেই', shop ? 25 : 0],
   ];
   const buttons: Array<[string, string, () => void, number?]> = [

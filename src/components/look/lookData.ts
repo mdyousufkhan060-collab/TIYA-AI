@@ -74,7 +74,7 @@ export function useLookTeam(userId: string, isAdmin: boolean): Mate[] {
   return list.map((a) => { const mine = rows.filter((t) => t.agent === a.id); return { ...a, mine, now: mine.find((t) => ['working', 'queued', 'checking'].includes(t.status)) }; });
 }
 
-export type ShopDay = { sales: number; orders: number; waiting: number; visitors: number | null; week: number[]; messages: number | null };
+export type ShopDay = { shop: boolean; sales: number; orders: number; waiting: number; visitors: number | null; week: number[]; messages: number | null };
 /** the owner's own first shop + his own business messages; null = no shop */
 export function useShopDay(userId: string, on: boolean): ShopDay | null {
   const [d, setD] = useState<ShopDay | null>(null);
@@ -100,7 +100,7 @@ export function useShopDay(userId: string, on: boolean): ShopDay | null {
       const week = Array.from({ length: 7 }, (_, i) => { const f = from.getTime() + i * 864e5; return rows.filter((x) => { const t = +new Date(x.created_at); return t >= f && t < f + 864e5; }).reduce((q, x) => q + Number(x.total || 0), 0); });
       const today = rows.filter((x) => +new Date(x.created_at) >= +a);
       const vis = !v.error && v.data ? Number((v.data as { visitors?: number }).visitors ?? NaN) : NaN;
-      setD({ sales: week[6], orders: today.length, waiting: Number(w.count || 0), visitors: Number.isFinite(vis) ? vis : null, week, messages: biz && !m.error ? Number(m.count || 0) : null });
+      setD({ shop: Boolean(id), sales: week[6], orders: today.length, waiting: Number(w.count || 0), visitors: Number.isFinite(vis) ? vis : null, week, messages: biz && !m.error ? Number(m.count || 0) : null });
     };
     void load().catch(() => undefined);
     const iv = window.setInterval(() => { if (!document.hidden) void load().catch(() => undefined); }, 60000);

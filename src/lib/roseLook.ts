@@ -95,6 +95,40 @@ export function applyLook(a: LookAsk): boolean {
   return false;
 }
 
+// ---------- what SHE says ----------
+/**
+ * 🔒 Dec 25 2026 23:42 (owner's PC picture: ROSE said "একদম নীল রঙে আসলাম" but stayed pink): the voice sometimes only SAYS it and
+ * never calls change_look. Her own finished words ("…রঙে আসলাম / এলাম / হয়ে গেছি") now make it true.
+ */
+const CAME = /(আসলাম|এলাম|এসেছি|এসে গেছি|এসে গেলাম|হয়ে গেছি|হয়ে গেছি|হয়ে গেলাম|হয়ে গেলাম|হলাম|সাজলাম|সেজেছি|বদলে নিলাম|বদলে ফেললাম|পাল্টে নিলাম|ধরলাম)/g;
+export function lookFromSaid(said: string, by: string = talkAgent() || 'rose'): LookAsk | null {
+  const id: LookId = isId(by) ? by : 'rose';
+  if (id === 'iris' && !irisAllowed()) return null;
+  for (const line of String(said || '').normalize('NFC').split(/[।!?\n]+/)) {
+    const ends = [...line.matchAll(CAME)]; if (!ends.length) continue;
+    const t = line.slice(0, ends[ends.length - 1].index); // only what stands before "আসলাম"
+    if (OTHER.test(t)) continue;
+    if (/(পুরাতন|পুরনো|পুরানো|পুরোনো|আগের)\s*(রূপ|রুপ|লুক|চেহারা|সাজ)/.test(t)) return { look: 'old' };
+    if (/(নতুন|রঙিন|রঙ্গিন)\s*(রূপ|রুপ|লুক|চেহারা|সাজ)/.test(t)) return { look: 'new' };
+    if (!/(রঙ|রং|কালার|\bcolou?r\b)/i.test(t) && !/(নীল|সোনালি|সোনালী|গোলাপি|গোলাপী)\s*$/.test(t.trim())) continue;
+    let best = -1, pick = -1; // "গোলাপি থেকে নীল রঙে আসলাম" → the last colour
+    for (const [re, ens] of COLOR_WORDS) {
+      for (const m of t.matchAll(new RegExp(re.source, 'gi'))) {
+        const n = ens.map((en) => LOOK_COLORS[id].findIndex((c) => c.en === en)).find((q) => q >= 0);
+        if (n !== undefined && (m.index ?? 0) > best) { best = m.index ?? 0; pick = n; }
+      }
+    }
+    if (pick >= 0) return { id, pick };
+  }
+  return null;
+}
+
+/** in every one's instructions: her real colours, and that words alone change nothing */
+export function lookRule(id: string = talkAgent() || 'rose'): string {
+  const k: LookId = isId(id) && (id !== 'iris' || irisAllowed()) ? id : 'rose';
+  return `\nMY LOOK: you have exactly three colours: ${LOOK_COLORS[k].map((c) => `${c.bn} (${c.en})`).join(', ')}; now ${LOOK_COLORS[k][lookPick(k)].bn}. Asked which colours you have, name only these three. Whenever he wants your colour or look changed in any words ("কালার পরিবর্তন করো", "তোমার পছন্দের রঙে আসো" → choose another one of your three yourself), call change_look in the SAME turn, then say one short line. Saying "নীল রঙে এলাম" without the call changes nothing. "পুরাতন রূপে ফিরে আসো" = change_look look="old".`;
+}
+
 // ---------- the AI's own tool ----------
 export function buildLookTool(): Record<string, unknown> {
   return {

@@ -22,3 +22,7 @@ Owner: 22:55 (three colours, RAFI terrifying without laugh), 22:58 (old look sta
 - Website only: Android and Windows load it by themselves. No Play / Microsoft update.
 ## Undo
 - In App.tsx: LookHome → NeonHome, LookPcHome → NeonPcHome, LookStage → AgentStage; or revert the commit.
+## 23:42 (owner's PC picture: ROSE said "নীল রঙে আসলাম", stayed pink, and listed colours she does not have)
+- Cause: the live voice only said it, change_look was not called (nothing in her instructions told her colours). Now `lookRule()` (agentTalk.ts, everyone +
+  RAFI) gives her three real colours and "call the tool", and `lookFromSaid()` makes her own finished words true (LookStage.tsx, once per reply).
+- PC: a user without his own shop saw ৳০ cards. Cards now only with a shop of his own; his message count became a fact chip.

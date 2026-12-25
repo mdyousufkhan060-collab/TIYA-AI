@@ -10,10 +10,10 @@ import { createPortal } from 'react-dom';
 import { AgentStage } from '../desktop/AgentStage';
 import { usePanelLight } from '../../hooks/usePanelLight';
 import { AGENTS } from '../../lib/agents';
-import { applyLook, lookFromWords, useRoseLook } from '../../lib/roseLook';
+import { applyLook, lookFromSaid, lookFromWords, useRoseLook } from '../../lib/roseLook';
 import { EntryScene } from './EntryScene';
 
-type Msg = { id: string; role: string; text: string; timestamp: number };
+type Msg = { id: string; role: string; text: string; timestamp: number; agent?: string };
 type P = React.ComponentProps<typeof AgentStage> & { still?: boolean; messages: Msg[] };
 
 export const LookStage: React.FC<P> = ({ still, messages, ...p }) => {
@@ -27,6 +27,14 @@ export const LookStage: React.FC<P> = ({ still, messages, ...p }) => {
     done.current = m.id;
     const ask = lookFromWords(m.text);
     if (ask) applyLook(ask);
+  }, [messages]);
+  // 23:42: she said "নীল রঙে আসলাম" without doing it → her words are made true (once per reply)
+  const saidDone = useRef('');
+  useEffect(() => {
+    const m = messages[messages.length - 1];
+    if (!m || m.role !== 'assistant' || saidDone.current === m.id || m.timestamp < born.current) return;
+    const ask = lookFromSaid(m.text, m.agent || undefined);
+    if (ask && applyLook(ask)) saidDone.current = m.id;
   }, [messages]);
   return useRoseLook() === 'old' ? <AgentStage {...p} /> : <NewStage still={still} />;
 };
