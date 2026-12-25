@@ -42,6 +42,6 @@ export async function analyze(it, onStep) {
 export function stabAt(st, t) {
   if (!st || !st.cx || !st.cx.length) return [0, 0];
   const f = Math.max(0, Math.min(st.cx.length - 1, (t - st.a) / st.step)), i = Math.floor(f), k = f - i, j = Math.min(st.cx.length - 1, i + 1);
-  const lim = 0.035;
+  const lim = { min: 0.018, max: 0.065 }[st.lv] || 0.035; // Dec 25 2026: Level
   return [Math.max(-lim, Math.min(lim, st.cx[i] * (1 - k) + st.cx[j] * k)), Math.max(-lim, Math.min(lim, st.cy[i] * (1 - k) + st.cy[j] * k))];
 }

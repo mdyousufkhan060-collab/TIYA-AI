@@ -238,7 +238,7 @@ function drawStill(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes) {
   const a = animState(it.anim, lt, dur);
   const tf = it.tf || {};
   let scale = (tf.scale || 1) * a.scale * (mod.scale || 1), dx = a.dx * W + (mod.dx || 0), dy = a.dy * H + (mod.dy || 0);
-  if (it.stab) { const st = srcOf(it, lt); const [sx2, sy2] = stabAt(it.stab, st); scale *= 1.08; dx += sx2 * bw * scale; dy += sy2 * bh * scale; }
+  if (it.stab) { const st = srcOf(it, lt); const [sx2, sy2] = stabAt(it.stab, st); scale *= { min: 1.04, max: 1.14 }[it.stab.lv] || 1.08; dx += sx2 * bw * scale; dy += sy2 * bh * scale; }
   if (!isOverlay && it.vis && it.vis.reframe) { const c = centerFor(it); if (c) { const mx = Math.max(0, (bw - W) / 2), my = Math.max(0, (bh - H) / 2); dx += Math.max(-mx, Math.min(mx, (0.5 - c[0]) * bw)); dy += Math.max(-my, Math.min(my, (0.5 - c[1]) * bh)); } }
   const CM = it.cmv || it.cam || it.flk ? cameraOf(it, lt, dur, bw, bh, W, H, scale, c, el) : null; if (CM) { dx += CM.dx; dy += CM.dy; scale *= CM.s; }
   const R = fxRecipe(it.effect); // Dec 24 2026: CapCut effect names (ccfx.js) run on the effects below

@@ -67,3 +67,8 @@
 .rt-stage b{display:none;position:absolute;left:0;right:0;height:34px;margin-top:-17px;pointer-events:auto;cursor:ns-resize;background:linear-gradient(#fff,#fff) center/100% 2px no-repeat}.rt-stage b::after{content:"";position:absolute;left:50%;top:7px;width:44px;height:20px;margin-left:-22px;background:#e11d48;border:2px solid #fff}
 .rt-stage[data-k=st] b{display:block}.rt-stage u{display:none;position:absolute;pointer-events:auto;cursor:move;border:2px solid #fff;border-radius:50%!important;box-shadow:0 0 0 1px rgba(0,0,0,.5);background:rgba(225,29,72,.1)}.rt-stage[data-k=sl] u,.rt-stage[data-k=rs] u{display:block}
 [data-id^="rt-"].off .pu-b{opacity:1;pointer-events:auto;filter:none}
+/* 🔒 Dec 25 2026 (owner 14:01) — Filters › Adjust and Video quality (js/filteradjust.js): one icon row, the chosen tool under it */
+.fa{display:flex;flex-direction:column}.fa-ic{margin:0 -14px 6px;padding:2px 10px 8px}.fa-ic .fp-ic i{display:none}.fa-ic .fp-ic.ch i{display:block}.fa-t.pu{padding-top:0!important;min-height:64px}.fa-t .pu-s{border-bottom:0;padding:0}
+.fa-ft{margin-top:8px}.fa-ft .sp{flex:1}.fa-ft .pu-btn{height:32px;padding:0 11px;font-size:12px}
+@media (min-width:900px){.fa-ic{flex-wrap:wrap;overflow:visible;gap:10px 0;margin:0 -4px 8px;padding:0}.fa-ic .fp-ic{flex:0 0 20%;font-size:11px}.fa-ic .fp-ic .c{width:42px;height:42px}.fa-t.pu{order:-1;border-bottom:1px solid var(--line);margin-bottom:12px;padding-bottom:8px}}
+#panel .ph2 .fp-tabs:not(.cp-tabs)+.sp{display:none!important}
