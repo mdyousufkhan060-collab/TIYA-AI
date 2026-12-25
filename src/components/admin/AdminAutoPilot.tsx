@@ -36,7 +36,7 @@ export const AdminAutoPilot: React.FC = () => {
         <p className="text-[11px] font-bold tracking-wider text-teal-300">AUTO-PILOT · ALL BUSINESSES</p>
         <p className="mt-1 text-[12px] text-slate-300">{rows.length} shop{rows.length === 1 ? '' : 's'} · {waiting} discount ask{waiting === 1 ? '' : 's'} waiting. OPEN shows the shop's admin as the owner sees it; AUTO-PILOT is the bar under LIVE CHAT.</p>
       </div>
-      {!rows.length && <p className={box + ' text-[12px] text-slate-400'}>No BUSINESS PREMIUM shop yet.</p>}
+      {!rows.length && <p className={box + ' text-[12px] text-slate-400'}>No shop on the 3 SHOPS plan yet.</p>}
       {rows.map((r) => (
         <div key={r.store_id} className={box + ' space-y-1.5' + (r.pending ? ' border-amber-400/50' : '')}>
           <div className="flex items-baseline justify-between gap-2">

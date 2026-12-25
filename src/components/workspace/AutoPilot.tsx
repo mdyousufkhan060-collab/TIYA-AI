@@ -98,9 +98,9 @@ export const AutoPilotTab: React.FC<{ store: Store; owner: boolean; onUpgrade: (
   if (!allowed)
     return (
       <div className={box + ' space-y-2'}>
-        <p className="text-[14px] font-extrabold text-white">🔒 AUTO-PILOT · BUSINESS PREMIUM</p>
-        <p className="text-[12.5px] leading-relaxed text-slate-300">ROSE runs the shop by herself: replies to customers at once, follows your discount rules and asks you only when a customer wants more. Only BUSINESS PREMIUM has it.</p>
-        <button type="button" onClick={onUpgrade} className={btn + ' w-full bg-amber-500 text-black'}>UPGRADE TO BUSINESS PREMIUM</button>
+        <p className="text-[14px] font-extrabold text-white">🔒 AUTO-PILOT · 3 SHOPS PLAN</p>
+        <p className="text-[12.5px] leading-relaxed text-slate-300">ROSE runs the shop by herself: replies to customers at once, follows your discount rules and asks you only when a customer wants more. Only the 3 SHOPS website plan has it.</p>
+        <button type="button" onClick={onUpgrade} className={btn + ' w-full bg-amber-500 text-black'}>UPGRADE TO 3 SHOPS</button>
       </div>
     );
 
@@ -219,7 +219,7 @@ export const AutoPilotTab: React.FC<{ store: Store; owner: boolean; onUpgrade: (
 
   return (
     <div className="space-y-1">
-      <p className="px-1 pb-1 text-[11px] text-slate-400">BUSINESS PREMIUM · ROSE runs the shop by herself and asks you only when needed.</p>
+      <p className="px-1 pb-1 text-[11px] text-slate-400">3 SHOPS PLAN · ROSE runs the shop by herself and asks you only when needed.</p>
       {owner && <Bar n="01" icon="🔗" color="#2563eb" title="CONNECTIONS" value={set.morning_on ? `CHAT ON · REPORT ${set.morning_time || '09:00'}` : 'CHAT ON · FB SOON'} onClick={() => setPart('connections')} />}
       <Bar n={owner ? '02' : '01'} icon="🏷️" color="#ea580c" title="DISCOUNT RULES" value={set.discount_on ? `${Object.keys(rules).length} PRODUCTS` : 'OFF'} onClick={() => setPart('rules')} />
       <Bar n={owner ? '03' : '02'} icon="✅" color="#16a34a" title="APPROVALS" value={pending.length ? `${pending.length} WAITING` : 'NONE'} onClick={() => setPart('approvals')} />

@@ -24,7 +24,7 @@ export function plansGuideFile(): string {
 WHEN SOMEONE ASKS ABOUT ROSE'S OPTIONS OR PLANS ("তোমাকে কয়টা অপশনে রাখা হয়েছে", "তোমার প্ল্যান সম্পর্কে বলো", "ডাউনলোড করলে কী দেখবে", "what plans do you have"):
 1 First say: after signing in with Google there are 3 options: PERSONAL, STUDENT and BUSINESS. Then ask which one they want to know about. Do NOT tell all three at once.
 2 Answer ONLY the one they choose, in detail, in short clear sentences. At the end ask: "আর কিছু জানতে চান?" (to the admin: "আর কিছু জানতে চাও?").
-3 Then the next one they ask, the same way. One topic per answer: PERSONAL, STUDENT, BUSINESS, WEBSITE, WEBSITE PRICES, BUSINESS PREMIUM, FREE TRIAL, LIFETIME SERVICE.
+3 Then the next one they ask, the same way. One topic per answer: PERSONAL, STUDENT, BUSINESS, WEBSITE, WEBSITE PRICES, FREE TRIAL, LIFETIME SERVICE.
 4 The ADMIN (the owner's own Gmail) is spoken to as "তুমি", like always. Everyone else (Personal, Student, Business users and visitors) gets the same facts with "আপনি".
 5 Never make up a feature or a price that is not written here or in the mode files.
 
@@ -42,12 +42,14 @@ WEBSITE (any option can take a website; selling is 18+):
 - FREE TRIAL: 15 days, once per Gmail, no payment. Sign up: myrosebd.com/start.
 - When a plan is bought, it starts on THAT day. The unused free-trial days are not added and are not charged (for example: used 8 of the 15 free days and bought on day 9 → the plan starts on day 9). Renewing the same running plan adds the new months after its end date.
 
-WEBSITE PRICES WITH ROSE:
-- PERSONAL · STUDENT: ${row('starter')}.
-- BUSINESS PREMIUM: the same + ${taka(extra)} once per plan, because it is premium quality: ${MONTHS.map((m) => `${m}m ${taka(p('business', m))}`).join(' · ')}.
-- BUSINESS PREMIUM also gets AUTO-PILOT: ROSE replies to customers by herself and follows DISCOUNT RULES, asking the owner only above the limit (details: the AUTO-PILOT file).
-- ONLY BUSINESS PREMIUM can change the website's colours, layout, buttons and festival themes (Ask ROSE in the shop admin). PERSONAL and STUDENT websites keep the chosen design; it is locked and cannot be changed.
-- LIFETIME WEBSITE: ${taka(st.lifetime)} once (separate one-time choice; domain & hosting free the first year, then 8,000 Tk a year; with ROSE Premium 1 year ${taka(st.lifetime + 5000)}).
+WEBSITE PRICES (the website only):
+- KEEP APART (owner, Dec 25 2026): the website's price and ROSE's own plan are two separate things. Asked about a website → tell only the website's price, never add ROSE's price. Asked about ROSE's own plan or ROSE Business → tell only that (ROSE PREMIUM file); ROSE Business is not sold yet, it opens after Meta's permission: say "Meta-র অনুমতির পর চালু হবে".
+- HOW TO SAY IT: the price PER MONTH and the money saved, not a big total first ("মাসে ১,৫০০ টাকা; ১২ মাস একসাথে নিলে মাসে ১,২০০ পড়ে"). Say the total when they choose or ask.
+- 1 SHOP plan: ${row('starter')}.
+- 3 SHOPS plan (up to 3 shops, twice the price; month price ${taka(p('business', 1))}, +${taka(extra)}): ${MONTHS.map((m) => `${m}m ${taka(p('business', m))}`).join(' · ')}.
+- The 3 SHOPS plan also gets AUTO-PILOT: ROSE replies to customers by herself and follows DISCOUNT RULES, asking the owner only above the limit (details: the AUTO-PILOT file).
+- ONLY the 3 SHOPS plan can change the website's colours, layout, buttons and festival themes (Ask ROSE in the shop admin). 1 SHOP websites keep the chosen design; it is locked and cannot be changed.
+- LIFETIME WEBSITE: ${taka(st.lifetime)} once (separate one-time choice; domain & hosting free the first year, then 8,000 Tk a year).
 - LIFETIME FREE SERVICE (on every website): no more charges unless the owner asks for a big change. After 12 months, only the yearly hosting and domain fee is paid (domain: .com ${taka(1800)}, .com.bd ${taka(1500)}, .bd ${taka(2200)} a year).
 - CONDITIONS (the CONDITIONS button on the plan pages; tell them when asked about domain, hosting, renewal or conditions):
 ${PLAN_CONDITIONS.map((c, i) => `  ${i + 1} ${c}`).join('\n')}

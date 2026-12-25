@@ -73,7 +73,7 @@ const FAQ = [
   ['Is my data safe?', 'Your account uses Google sign-in; we never see your Gmail password. You can delete your account and all data any time from Settings.'],
   ['Can my shop use it?', 'Yes. Choose Business mode, add your products and prices, and ROSE answers customer questions and tracks orders.'],
   // 🔒 Dec 15 2026 (owner: AI-answer SEO "1-2-3"): two more real answers; the same words are in index.html FAQPage schema — change both together
-  ['How much does a shop website cost?', 'From 1,500 Tk a month (Personal · Student) or 3,000 Tk a month (Business Premium), with a 15-day free trial. Longer plans cost less per month, and your shop uses your own domain.'],
+  ['How much does a shop website cost?', 'From 1,500 Tk a month for one shop or 3,000 Tk a month for three shops, with a 15-day free trial. Longer plans cost less per month, and your shop uses your own domain.'],
   ['How does it stop fake orders?', 'Before you ship, Order Shield checks the customer’s past courier deliveries and returns, so you can confirm or skip risky cash-on-delivery orders.'],
 ];
 

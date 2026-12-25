@@ -84,7 +84,7 @@ const GUIDE_NOTE: Record<string, string> = {
   wb_live: 'Shops and sales right now.',
   site_visitors: 'Every shop: visitors now, today, 7 days and orders.',
   ext_pixel: 'Sites whose Facebook Pixel / Google Analytics ROSE adds.',
-  autopilot: 'Every BUSINESS PREMIUM shop: discount rules, discount asks waiting, open the shop admin.',
+  autopilot: 'Every shop on the 3 SHOPS plan: discount rules, discount asks waiting, open the shop admin.',
   wb_chats: 'Website live chats.',
   all_inbox: 'Every business: new WhatsApp, Facebook Page and website e-mail messages; tap a business to open its INBOX.',
   wb_alerts: 'Alerts from the shops.',

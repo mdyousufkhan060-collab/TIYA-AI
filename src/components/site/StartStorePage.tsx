@@ -1,6 +1,6 @@
 import { SignedInCard } from './GoogleAccount';
 import { LifetimeBreakdown } from '../premium/LifetimeBreakdown'; // 🔒 Dec 14 2026
-import { LifetimeGift, useLifetimeGift } from '../premium/LifetimeGift';
+import { useLifetimeGift } from '../premium/LifetimeGift';
 import React, { useEffect, useState } from 'react';
 import InAppBar from './InAppBar'; // 🔒 Dec 14 2026: Facebook app browser → OPEN IN CHROME
 import { openOutside } from '../../lib/inAppBrowser';
@@ -8,8 +8,9 @@ import { Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { OneLineShop } from './OneLineShop'; // 🔒 Dec 13 2026: ROSE · ONE LINE
 import { BuyPlan, lifetimeTerms, RESERVED_SLUGS, loadDemos, slugify, uploadImage, type Demo } from '../workspace/StorePanel';
-import { BUSINESS_EXTRA, SELL_PLANS, STORE_DURATIONS, STORE_PLANS, tk, type StorePlanId } from '../../utils/storePlans';
+import { SELL_PLANS, STORE_DURATIONS, STORE_PLANS, tk, type StorePlanId } from '../../utils/storePlans';
 import { livePrice, useLiveStorePrices } from '../../utils/liveStorePrices';
+import { perMonth } from './WebPriceTable'; // 🔒 Dec 25 2026
 import { PLAN_CONDITIONS } from '../../utils/planConditions';
 import StartMyStores, { type MyStore } from './StartMyStores';
 
@@ -53,7 +54,7 @@ export default function StartStorePage() {
   const [promo, setPromo] = useState(() => (new URLSearchParams(window.location.search).get('ref') || (() => { try { return localStorage.getItem('rose_start_promo') || ''; } catch { return ''; } })()).toUpperCase());
   const setPromoKeep = (v: string) => { const t = v.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 40); setPromo(t); try { localStorage.setItem('rose_start_promo', t); } catch { /* ignore */ } };
   const [done, setDone] = useState<{ url: string; ends: string } | null>(null);
-  // plan chosen here: 15-day free trial, PERSONAL · STUDENT or BUSINESS PREMIUM (1-12 months) or the one-time LIFETIME website
+  // plan chosen here: 15-day free trial, 1 SHOP or 3 SHOPS (1-12 months) or the one-time LIFETIME website
   // Dec 3 2026 5:54 PM (owner asked): the chosen plan is kept through Google sign-in (sessionStorage)
   const savedPlan = (() => { try { return JSON.parse(sessionStorage.getItem('rose_start_plan') || 'null'); } catch { return null; } })();
   const [choice, setChoice] = useState<'trial' | 'monthly' | 'lifetime'>(qs.get('plan') === 'lifetime' ? 'lifetime' : savedPlan?.choice || 'trial');
@@ -157,7 +158,7 @@ export default function StartStorePage() {
         const { data: adm } = await supabase.rpc('is_admin');
         if (!adm && existing.length >= (a?.stores_limit || 1)) {
           setChoice('monthly'); setTier('business'); setNeedPay(true);
-          throw new Error(`Your plan allows ${a?.stores_limit || 1} website. For more websites, take BUSINESS PREMIUM below, then tap START again.`);
+          throw new Error(`Your plan allows ${a?.stores_limit || 1} website. For more websites, take the 3 SHOPS plan below, then tap START again.`);
         }
       }
       if (!a || !a.email) {
@@ -311,7 +312,7 @@ export default function StartStorePage() {
             {SELL_PLANS.map((p) => (
               <button key={p} type="button" onClick={() => setTier(p)} className={`px-2 py-2 text-center ${tier === p ? on : off}`}>
                 <span className="block text-[12.5px] font-bold">{STORE_PLANS[p].label}</span>
-                <span className="block text-[11px] text-[#6b5160]">{p === 'business' ? `+${tk(BUSINESS_EXTRA)} · design changes` : `from ${tk(livePrice(live, p, 1))}`}</span>
+                <span className="block text-[11px] text-[#6b5160]">{`${tk(livePrice(live, p, 1))} / month`}</span>
               </button>
             ))}
           </div>
@@ -319,8 +320,8 @@ export default function StartStorePage() {
             {STORE_DURATIONS.map((x) => (
               <button key={x.months} type="button" onClick={() => setMonths(x.months)} className={`py-1.5 text-center ${months === x.months ? on : off}`}>
                 <span className="block text-[12.5px] font-bold">{x.months} mo</span>
-                <span className="block text-[10.5px]">{tk(livePrice(live, tier, x.months))}</span>
-                <span className="block text-[10px] font-semibold text-[#e5337f]">{x.off ? `-${x.off}%` : ' '}</span>
+                <span className="block text-[10.5px]">{tk(perMonth(live, tier, x.months).month)}/mo</span>
+                <span className="block text-[10px] font-semibold text-[#e5337f]">{perMonth(live, tier, x.months).save ? `save ${tk(perMonth(live, tier, x.months).save)}` : ' '}</span>
               </button>
             ))}
           </div>
@@ -333,9 +334,6 @@ export default function StartStorePage() {
           <p className="mt-1 text-[12px] leading-relaxed text-[#3b0a24]"><b>Terms:</b> {lifetimeTerms(lifePrice, gift?.months)}</p>
           <div className="mt-2"><LifetimeBreakdown lifePrice={lifePrice} /></div>
         </div>
-      )}
-      {choice === 'lifetime' && (
-        <LifetimeGift lifePrice={lifePrice} />
       )}
       <p className="border-l-4 border-[#e5337f] bg-[#fde3ed] px-3 py-2 text-[12px] leading-relaxed text-[#3b0a24]"><b className="text-[#6d0f3f]">Service:</b> Free service for life: small problems, fixes and small changes cost nothing. A big change or a new design is charged separately — the amount is agreed with you first. Monthly / yearly plans: just renew, hosting is included. LIFETIME: from year 2 only the yearly domain &amp; hosting (8,000 Tk); ROSE only if you want it.</p>
       <button type="button" onClick={() => setCond((v) => !v)} className="text-[12.5px] font-extrabold tracking-wide text-[#6d0f3f] underline">CONDITIONS {cond ? '▾' : '›'}</button>

@@ -146,8 +146,8 @@
     </div>
     <h3 style="margin-top:14px">প্ল্যান বেছে নিন</h3>
     <div class="plans">
-      <div class="plan on" data-tier="starter"><span class="tag">জনপ্রিয়</span><b>PERSONAL · STUDENT</b><p>১টা দোকান · আনলিমিটেড প্রোডাক্ট · ৩ জন স্টাফ · নিজের ডোমেইন · ১০ GB ছবি</p></div>
-      <div class="plan" data-tier="business"><b>BUSINESS PREMIUM</b><p>৩টা দোকান · ১০ জন স্টাফ · ডিজাইন বদলানো যায় · ROSE অটো-পাইলট · ২৫ GB ছবি</p></div>
+      <div class="plan on" data-tier="starter"><span class="tag">জনপ্রিয়</span><b>১টা দোকান</b><p>আনলিমিটেড প্রোডাক্ট · ৩ জন স্টাফ · নিজের ডোমেইন · ১০ GB ছবি</p></div>
+      <div class="plan" data-tier="business"><b>৩টা দোকান</b><p>১০ জন স্টাফ · ডিজাইন বদলানো যায় · ২৫ GB ছবি</p></div>
     </div>
     <div class="months" id="months"></div>
     <div class="total"><span style="color:var(--mut)">মোট</span><b id="price">—</b></div>
@@ -233,7 +233,8 @@
 
   // plans: live prices from the database, the built-in ones if it can't be reached
   var T = { starter: { 1: 1500, 3: 4200, 6: 7800, 9: 11250, 12: 14400 }, business: { 1: 3000, 3: 8400, 6: 15600, 9: 22500, 12: 28800 } };
-  var OFF = { 1: 0, 3: 11, 6: 39, 9: 41, 12: 42 };
+  // 🔒 Dec 25 2026 (owner): price per month + the real money saved (the old fixed % were wrong); the total only here, before buying
+  var bnN = function (n) { return Math.round(n).toLocaleString('en-US').replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[+d]; }); };
   var tier = 'starter', months = 12;
   var mBox = document.getElementById('months'), price = document.getElementById('price'), start = document.getElementById('start');
   function draw() {
@@ -241,11 +242,12 @@
     [1, 3, 6, 9, 12].forEach(function (m) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = m === months ? 'on' : '';
-      b.innerHTML = m + ' মাস' + (OFF[m] ? ' <small>−' + OFF[m] + '%</small>' : '');
+      var t = T[tier], sv = t[1] * m - t[m];
+      b.innerHTML = bnN(m) + ' মাস <small>· মাসে ' + bnN(t[m] / m) + ' টাকা' + (sv > 0 ? ' · ' + bnN(sv) + ' টাকা ছাড়' : '') + '</small>';
       b.onclick = function () { months = m; draw(); };
       mBox.appendChild(b);
     });
-    price.textContent = tk((T[tier] || {})[months]);
+    price.textContent = bnN((T[tier] || {})[months]) + ' টাকা (' + bnN(months) + ' মাস)';
   }
   document.querySelectorAll('.plan').forEach(function (p) {
     p.onclick = function () { document.querySelectorAll('.plan').forEach(function (x) { x.classList.remove('on'); }); p.classList.add('on'); tier = p.getAttribute('data-tier'); draw(); };
@@ -271,7 +273,7 @@
     '1, 3, 6 and 9-month plans: hosting is free for up to 1 year, no hosting charge. Your own domain is paid separately, once, at the domain price (.com 1,800 Tk · .com.bd 1,500 Tk · .bd 2,200 Tk) and is registered in your name. The free address yourshop.myrosebd.com is always included.',
     'Renewal: the plan price stays the same. It does not go up because of hosting.',
     'Free service for life: small problems, fixes and small changes cost nothing. A big change or a new design is charged separately — the amount is agreed with you first.',
-    'Monthly / yearly plans: just renew; hosting is included. LIFETIME website: 26,000 Tk once (domain & hosting free the first year); with ROSE Premium 1 year 31,000 Tk. From year 2 the domain & hosting is 8,000 Tk a year (needed to keep the shop open); ROSE is 5,000 Tk a year, only if you want it.',
+    'Monthly / yearly plans: just renew; hosting is included. LIFETIME website: 26,000 Tk once (domain & hosting free the first year). From year 2 the domain & hosting is 8,000 Tk a year (needed to keep the shop open).',
     'ডেমো দোকানের প্রোডাক্ট নমুনা — আপনার দোকানে আপনি নিজের প্রোডাক্ট দেবেন।',
   ];
   document.getElementById('terms').innerHTML = TERMS.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');

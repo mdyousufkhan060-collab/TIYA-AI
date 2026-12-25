@@ -2,8 +2,9 @@
 export type StorePlanId = 'trial' | 'starter' | 'pro' | 'business';
 
 // LOCKED (owner, Nov 28 2026 8:36 PM): website plans with ROSE. Do not change unless the owner asks.
-//   PERSONAL · STUDENT ('starter'): 1m 1,500 · 3m 4,200 · 6m 7,800 · 9m 11,250 · 12m 14,400 Tk (Dec 14 2026, owner OK).
-//   BUSINESS PREMIUM ('business'): the same + 1,500 Tk once per plan; only Business can change the website design.
+//   🔒 Dec 25 2026 09:28 (owner): the names are 1 SHOP / 3 SHOPS — the old ones sounded like ROSE's own plans.
+//   1 SHOP ('starter'): 1m 1,500 · 3m 4,200 · 6m 7,800 · 9m 11,250 · 12m 14,400 Tk (Dec 14 2026, owner OK).
+//   3 SHOPS ('business'): twice the 1 SHOP price; only this plan can change the website design.
 //   Free trial: 15 days. A bought plan starts on the day it is bought (unused trial days are not added).
 //   'pro' stays only for older accounts and the LIFETIME website; it is not sold any more.
 export const STORE_PLANS: Record<
@@ -11,9 +12,9 @@ export const STORE_PLANS: Record<
   { label: string; monthly: number; stores: number; products: number; storageGb: number; staff: number; aiChats: number; ownDomain: boolean }
 > = {
   trial: { label: '15-DAY FREE TRIAL', monthly: 0, stores: 1, products: 50, storageGb: 1, staff: 0, aiChats: 100, ownDomain: false },
-  starter: { label: 'PERSONAL · STUDENT', monthly: 1500, stores: 1, products: 100000, storageGb: 10, staff: 3, aiChats: 3000, ownDomain: true },
+  starter: { label: '1 SHOP', monthly: 1500, stores: 1, products: 100000, storageGb: 10, staff: 3, aiChats: 3000, ownDomain: true },
   pro: { label: 'PRO', monthly: 1999, stores: 1, products: 100000, storageGb: 10, staff: 3, aiChats: 3000, ownDomain: true },
-  business: { label: 'BUSINESS PREMIUM', monthly: 3000, stores: 3, products: 100000, storageGb: 25, staff: 10, aiChats: 10000, ownDomain: true },
+  business: { label: '3 SHOPS', monthly: 3000, stores: 3, products: 100000, storageGb: 25, staff: 10, aiChats: 10000, ownDomain: true },
 };
 
 /** Plans that can be bought now (in this order). */

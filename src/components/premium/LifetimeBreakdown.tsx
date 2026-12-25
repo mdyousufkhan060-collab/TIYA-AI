@@ -1,4 +1,5 @@
 /**
+ * 🔒 Dec 25 2026 09:28 (owner): only the website here; ROSE's own price is never shown with it.
  * 🔒 Dec 19 2026 (owner): 26,000 = website for life + domain & hosting free the first year; ROSE Premium 1 year is an
  * add-on (+5,000 → 31,000); from year 2 domain & hosting 8,000 / year. Replaces the Dec 14 44,999 split below.
  * 🔒 LIFETIME WEBSITE — SIMPLE BREAKDOWN (owner MD YOUSUF KHAN OK, Dec 14 2026 14:50). Own file.
@@ -38,17 +39,10 @@ export const LifetimeBreakdown: React.FC<{ lifePrice: number; dark?: boolean }> 
       <div className={row}><span>🛍️ আপনার নিজের দোকান (ওয়েবসাইট) — আজীবন</span><b>{tk(n.website)}</b></div>
       <div className={row}><span>🌐 ডোমেইন + হোস্টিং — প্রথম ১ বছর</span><b>ফ্রি</b></div>
       <div className="flex justify-between gap-2 py-1"><b className={head}>শুধু ওয়েবসাইট, মোট</b><b className={head}>{tk(n.website)}</b></div>
-      <div className={row}><span>🌹 সাথে ROSE Premium ১ বছর নিলে (চাইলে)</span><b>+ {tk(n.rose)}</b></div>
-      <div className="flex justify-between gap-2 py-1"><b className={head}>ওয়েবসাইট + ROSE, মোট</b><b className={head}>{tk(n.website + n.rose)}</b></div>
 
       <b className={`block pt-1 text-[13px] ${head}`}>দ্বিতীয় বছর থেকে — প্রতি বছর</b>
       <div className={row}><span>🌐 ডোমেইন + হোস্টিং (দোকান চালু রাখতে)</span><b>{tk(n.hosting)}</b></div>
-      <div className={row}><span>🌹 ROSE — চাইলে নেবেন, না চাইলে নয়</span><b>{tk(n.rose)}</b></div>
-      <div className="flex justify-between gap-2 py-1"><span>শুধু দোকান</span><b>{tk(n.hosting)} / বছর</b></div>
-      <div className="flex justify-between gap-2 pb-1"><span>দোকান + ROSE</span><b>{tk(n.hosting + n.rose)} / বছর</b></div>
-
       <p>✅ দোকানের দাম আর কখনো দিতে হবে না — ওটা আজীবন আপনার।</p>
-      <p>✅ ROSE না নিলেও দোকান, অর্ডার, পণ্য, কুরিয়ার — সব আগের মতোই চলবে।</p>
       <p>✅ ভাড়ার সময় হলে ৭, ৩ ও ১ দিন আগে জানানো হবে। দেরি হলে ৩ দিন ছাড়, তারপর দোকান সাময়িক বন্ধ; টাকা দিলেই আবার চালু, কিছুই মোছে না।</p>
       <b className={`block pt-1 text-[13px] ${head}`}>সার্ভিস</b>
       <p>🛠️ <b>আজীবন ফ্রি:</b> ছোটখাটো সমস্যা, ভুল ঠিক করা আর ছোট পরিবর্তন (লেখা, ছবি, দাম, ছোট সেটিং) — এর জন্য কখনো টাকা লাগবে না।</p>

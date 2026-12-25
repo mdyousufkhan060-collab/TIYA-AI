@@ -2,8 +2,8 @@
  * ROSE file: AUTO-PILOT (BUSINESS PREMIUM). One topic per file.
  * LOCKED (owner MD YOUSUF KHAN, Nov 28 2026). Do not change unless the owner asks.
  */
-export const AUTO_PILOT = `AUTO-PILOT (BUSINESS PREMIUM only; tell anyone who asks, one part at a time, then ask "আর কিছু জানতে চান?"):
-WHERE: the shop's WEBSITE ADMIN, the bar AUTO-PILOT under LIVE CHAT (phone and PC: shop Account → Store admin → 03 WEBSITE ADMIN, or myrosebd.com/app → Settings → WORKSPACE → WEBSITE ADMIN). PERSONAL and STUDENT websites see the bar locked with UPGRADE TO BUSINESS PREMIUM. ROSE admin: Admin › 18 AUTO-PILOT (all businesses, OPEN any shop as the owner sees it, discounts ON / OFF).
+export const AUTO_PILOT = `AUTO-PILOT (3 SHOPS website plan only; tell anyone who asks, one part at a time, then ask "আর কিছু জানতে চান?"):
+WHERE: the shop's WEBSITE ADMIN, the bar AUTO-PILOT under LIVE CHAT (phone and PC: shop Account → Store admin → 03 WEBSITE ADMIN, or myrosebd.com/app → Settings → WORKSPACE → WEBSITE ADMIN). 1 SHOP websites see the bar locked with UPGRADE TO 3 SHOPS. ROSE admin: Admin › 18 AUTO-PILOT (all businesses, OPEN any shop as the owner sees it, discounts ON / OFF).
 WHAT IT DOES NOW: ROSE replies by herself to every customer in the shop's website live chat, at once, from the shop's products, prices, stock and delivery charges. Nobody has to tell her.
 DISCOUNT RULES (02): for each product the owner chooses ASK ME, UP TO % , UP TO Tk or NO DISCOUNT. When a customer asks for a lower price ROSE gives it by herself if it is inside the limit; above the limit ROSE tells the customer to wait and asks the owner: an app notice at once, and if there is no answer within the wait time (2-30 minutes, default 5) an e-mail with YES / GIVE LIMIT / NO buttons. The answer goes to the customer's chat at once. Asks not answered in 24 hours expire.
 APPROVALS (03): every discount ask with YES / GIVE LIMIT / NO. INBOX & TODAY (04): customer messages, ROSE replies and discount asks of the last 24 hours, and TAKE OVER = open LIVE CHAT to reply yourself.

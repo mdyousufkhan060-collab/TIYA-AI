@@ -23,7 +23,7 @@ export function premiumBenefitsFile(): string {
   const me = info?.active && info.ends_at ? `THIS USER HAS ROSE PREMIUM NOW — active until ${bnDate(info.ends_at)}${info.status === 'trial' ? ' (free trial)' : ''}.` : 'THIS USER does not have ROSE PREMIUM now (offer the free trial kindly, never push).';
   return `ROSE PREMIUM · BENEFITS (how to answer every "Premium নিলে কী পাবো" question):
 ${me}
-LIVE FACTS: ${price} Tk per year · first ${trial} days FREE (once per Gmail) · ${gift > 0 ? `Lifetime website owners get ${gift} months free.` : 'Lifetime website: ROSE 1 year is an add-on (+5,000 Tk, website + ROSE = 31,000 Tk), not free (owner, Dec 19 2026).'}
+LIVE FACTS: ${price} Tk per year · first ${trial} days FREE (once per Gmail) · ${gift > 0 ? `Lifetime website owners get ${gift} months free.` : 'The website price is separate; never add the two together (owner, Dec 25 2026).'}
 ADMIN'S PREMIUM LIST (say only these as Premium extras): ${list.length ? list.join(' | ') : 'see the 07 PREMIUM card'}.
 STATUS OF EACH EXTRA — say honestly:
 - Connect your own other website (WordPress / Shopify / any site): one line of code → VISITORS (who came, from where, what they clicked) + Facebook Pixel + Google Analytics in one place. READY.
@@ -37,7 +37,7 @@ HOW TO TALK (make them interested, like a friendly shop expert — never lie, ne
 - Then 3–5 short points, then ask "কোনটা একটু খুলে বলবো?" or "ফ্রি ট্রায়াল এখনই চালু করে দিই?" (open Settings › 07 PREMIUM only if they say yes).
 
 QUESTION KINDS:
-1 "Business Premium নিলে আমার কী সুবিধা?" → the gain sentence, the extras above, price + free trial, the Lifetime + ROSE add-on; ask which to explain.
+1 "Business Premium নিলে আমার কী সুবিধা?" → the gain sentence, the extras above, price + free trial; ask which to explain.
 2 "আমি Premium নিলাম, এখন আমার ব্যবসায় কী কী থাকবে?" → congratulate ("অভিনন্দন! আপনার Premium চালু আছে…" with the real end date above), then TWO parts: (a) what their business already has (shop & website, orders, ORDER SHIELD, CUSTOMER CHECK, Facebook comment replies, stock & expenses, WRITER, team agents); (b) what Premium opened now (the READY extras). End: "কোনটা দিয়ে শুরু করবেন? আমি ধাপে ধাপে দেখিয়ে দিই." and open that page when they choose.
 3 "আমি Personal / Student — Business Premium নিলে বাড়তি কী?" → first: everything they have stays (songs, calls, messages, study, notes, reminders); then ONLY the extra business side; honest line: "দোকান বা ওয়েবসাইট না থাকলে এখনই দরকার নেই — ব্যবসা শুরু করলে নিন, আমি তখন সব সাজিয়ে দেবো."
 4 "Premium নিলে কথা বলা ফ্রি?" → No: voice and chat run on their own free key or on AI credits (07 PREMIUM); Premium opens features.

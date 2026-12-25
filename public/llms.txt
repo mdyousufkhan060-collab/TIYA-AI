@@ -15,9 +15,9 @@ Prices are in Bangladeshi Taka (Tk). Payment by bKash, Nagad or Rocket.
 
 ## Shop websites for Bangladeshi sellers
 
-- 15-day free trial. Personal · Student plan: 1,500 Tk for 1 month, 4,200 Tk for 3 months, 7,800 Tk for 6 months, 11,250 Tk for 9 months, 14,400 Tk for 12 months.
-- Business Premium plan: 3,000 Tk for 1 month, up to 28,800 Tk for 12 months; only Business Premium can change the website design.
-- Lifetime website: 44,999 Tk once (includes the first year of domain and hosting and 1 year of ROSE); after that 7,999 Tk a year for domain and hosting; ROSE optional at 5,000 Tk a year.
+- 15-day free trial. One-shop website plan, paid for the whole length: 1 month 1,500 Tk, 3 months 4,200 Tk (1,400 a month), 6 months 7,800 Tk (1,300), 9 months 11,250 Tk (1,250), 12 months 14,400 Tk (1,200 a month, own domain free for 1 year).
+- Three-shop website plan: 1 month 3,000 Tk to 12 months 28,800 Tk (2,400 a month); the design can be changed by the owner.
+- Lifetime website: 26,000 Tk once, domain and hosting free the first year; from year 2 domain and hosting 8,000 Tk a year. The ROSE assistant app has its own separate plans.
 - Each shop uses its own domain. Every product gets its own search-friendly page with price, delivery charge and return rule.
 - Built in: order management, invoices, courier booking, a fake-order check from the customer's courier history (Order Shield), customer messages in one inbox, sales and profit reports.
 

@@ -291,8 +291,8 @@ const GiveWebsite: React.FC<{ c: Cust; onDone: () => void; onPreview?: (p: WebPr
         {cur && live(cur.ends_at) && <button type="button" onClick={() => setShow(false)} className="text-[11px] font-bold text-slate-500">CLOSE ✕</button>}
       </div>
       <div className="flex gap-2">
-        <button type="button" className={chip(plan === 'starter') + ' flex-1'} onClick={() => setPlan('starter')}>PERSONAL · STUDENT</button>
-        <button type="button" className={chip(plan === 'business') + ' flex-1'} onClick={() => setPlan('business')}>BUSINESS</button>
+        <button type="button" className={chip(plan === 'starter') + ' flex-1'} onClick={() => setPlan('starter')}>1 SHOP</button>
+        <button type="button" className={chip(plan === 'business') + ' flex-1'} onClick={() => setPlan('business')}>3 SHOPS</button>
       </div>
       <div className="grid grid-cols-4 gap-1.5">
         {WEB_MONTHS.map((m) => <button key={m} type="button" className={chip(!life && months === m) + ' px-0'} onClick={() => { setMonths(m); setLife(false); setPaid(''); }}>{m}M</button>)}

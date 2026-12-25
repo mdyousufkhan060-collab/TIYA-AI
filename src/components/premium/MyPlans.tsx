@@ -129,21 +129,22 @@ export const WebsitePlanBox: React.FC<{ web: Access; bkash: string; totals: Reco
     <div className="space-y-2 text-[12px] text-slate-700">
       {showGmail && email && <p className="rounded-lg bg-white px-3 py-2 text-[12px] text-slate-700">Gmail: <b className="text-slate-900">{email}</b> · the plan is added to this Gmail's shop.</p>}
       <div className="flex gap-2">
-        <button type="button" className={chip(wPlan === 'starter' && !wLife) + ' flex-1'} onClick={() => { setWPlan('starter'); setWLife(false); }}>PERSONAL · STUDENT</button>
-        <button type="button" className={chip(wPlan === 'business' && !wLife) + ' flex-1'} onClick={() => { setWPlan('business'); setWLife(false); }}>BUSINESS</button>
+        <button type="button" className={chip(wPlan === 'starter' && !wLife) + ' flex-1'} onClick={() => { setWPlan('starter'); setWLife(false); }}>1 SHOP</button>
+        <button type="button" className={chip(wPlan === 'business' && !wLife) + ' flex-1'} onClick={() => { setWPlan('business'); setWLife(false); }}>3 SHOPS</button>
       </div>
       <div className="grid grid-cols-3 gap-1.5">
         {WEB_MONTHS.map((m) => (
           <button key={m} type="button" className={chip(!wLife && wMonths === m) + ' h-auto px-0 py-1.5'} onClick={() => { setWMonths(m); setWLife(false); }}>
             <span className="block">{m} MONTH{m > 1 ? 'S' : ''}</span>
-            <span className="block text-[10px] font-bold opacity-80">{(totals[`${wPlan}:${m}`] ?? STORE_PLANS[wPlan].monthly * m).toLocaleString('en-US')} Tk{offOf(m) ? ` · -${offOf(m)}%` : ''}</span>
+            <span className="block text-[10px] font-bold opacity-80">{Math.round((totals[`${wPlan}:${m}`] ?? STORE_PLANS[wPlan].monthly * m) / m).toLocaleString('en-US')} Tk/mo</span>
+            {offOf(m) > 0 && <span className="block text-[10px] font-bold opacity-80">save {((totals[`${wPlan}:1`] ?? STORE_PLANS[wPlan].monthly) * m - (totals[`${wPlan}:${m}`] ?? 0)).toLocaleString('en-US')} Tk</span>}
           </button>
         ))}
         {lifePrice > 0 && <button type="button" className={chip(wLife) + ' h-auto px-0 py-1.5'} onClick={() => setWLife(true)}><span className="block">LIFETIME</span><span className="block text-[10px] font-bold opacity-80">{lifePrice.toLocaleString('en-US')} Tk once</span></button>}
       </div>
       <Line k="PLAN" v={web ? `${(STORE_PLANS[web.plan as StorePlanId]?.label || web.plan).toUpperCase()}` : 'none'} to={wLife ? 'LIFETIME WEBSITE' : `${STORE_PLANS[wPlan].label} · ${wMonths} M`} />
       <Line k="ENDS" v={web ? day(web.ends_at) : '—'} to={wEnds} />
-      <Line k="PRICE" v="—" to={`${wPrice.toLocaleString('en-US')} Tk${!wLife && offOf(wMonths) ? ` (-${offOf(wMonths)}%)` : ''}`} />
+      <Line k="TOTAL TO PAY" v="—" to={`${wPrice.toLocaleString('en-US')} Tk${!wLife && offOf(wMonths) ? ` (-${offOf(wMonths)}%)` : ''}`} />
       {refOn > 0 && <Line k="FRIEND DISCOUNT" v="—" to={`-${refOn}% (was ${wFull.toLocaleString('en-US')} Tk)`} />}
       {refPct > 0 && !refOn && <p className="text-[11.5px] font-bold text-emerald-700">Choose 12 months to get your {refPct}% friend discount.</p>}
       {wLife && <LifetimeBreakdown lifePrice={lifePrice} />}{/* 🔒 Dec 14 2026 (owner OK) */}
