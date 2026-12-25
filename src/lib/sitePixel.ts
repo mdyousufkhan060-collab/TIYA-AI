@@ -35,15 +35,9 @@ function meta(id: string): void {
   w.fbq('track', 'PageView');
 }
 
-function tiktok(id: string): void {
-  const w = window as any;
-  if (w.ttq) return;
-  const q: any[] = [];
-  const ttq: any = { _q: q };
-  ['page', 'track', 'identify', 'load'].forEach((m) => { ttq[m] = (...a: unknown[]) => q.push([m, ...a]); });
-  w.ttq = ttq;
-  addScript(`https://analytics.tiktok.com/i18n/pixel/events.js?sdkid=${encodeURIComponent(id)}&lib=ttq`);
-  ttq.page();
+// Dec 26 2026 (owner): TikTok's own base code lives in one file for the home page and these pages (the old queue here sent nothing)
+function tiktok(): void {
+  addScript('/home-new/tiktok-pixel.js');
 }
 
 function gtag(ids: string[]): void {
@@ -94,7 +88,7 @@ export async function loadSitePixel(): Promise<void> {
       ((data as Array<{ key: string; value: unknown }>) || []).forEach((r) => { if (typeof r.value === 'string') v[r.key] = r.value; });
     } catch { /* use defaults */ }
     meta(/^\d{10,20}$/.test(v.site_pixel_meta || '') ? v.site_pixel_meta : SITE_PIXEL_ID);
-    if (/^[A-Z0-9]{10,30}$/.test(v.site_pixel_tiktok || '')) tiktok(v.site_pixel_tiktok);
+    if (/^[A-Z0-9]{10,30}$/.test(v.site_pixel_tiktok || '')) tiktok();
     gtag([v.site_ga4, v.site_gads].filter((x) => x && /^(G|AW)-[A-Z0-9]{4,15}$/.test(x)));
     if (/^[A-Za-z0-9_-]{20,80}$/.test(v.site_gsc || '') && !document.querySelector('meta[name="google-site-verification"]')) {
       const m = document.createElement('meta');
