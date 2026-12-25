@@ -52,3 +52,5 @@ Copy into E:\ROSE Studio\ROSE-Work-List.html when the laptop is on.
 35. Dec 25 2026 20:40: ROSE 65 APK sent to the owner in chat for his own phone. Waiting: his test, then 'ROSE 65 সবাইকে দাও'. Play: the AAB must be picked by hand in Play Console (Closed testing › Create new release), the built-in browser cannot choose a file. Windows 1.8.8: waits for his clear word.
 
 36. Dec 25 2026 21:35: Windows 1.8.8 BUILT (E:\ROSE Studio\Microsoft Store\ROSE-1.8.8.0.msixbundle, owner's word 20:50). SUBMITTED Dec 25 21:23 (Submission 11, in certification; publishes by itself). Prices in Messenger: DONE 21:50. Still open: new reminder text (39+ sent, 0 answers).
+
+37. Dec 26 2026 01:55: phone ROSE rings the PC ROSE: code ready on branch `rose-call` (roseCall.ts, RoseCallIn.tsx), NOT live. Needs the table supabase/migrations/20261226_rose_calls.sql: the Supabase confirmation could not be shown at night (cancelled by itself, nothing was run). When the owner writes: ask for his OK, apply, check RLS, merge the branch, test on his phone + PC, work note, LOCKED.
