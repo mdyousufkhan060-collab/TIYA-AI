@@ -25,7 +25,7 @@ export const READ_PEOPLE = `HOW PEOPLE WRITE HERE (understand the meaning, not t
 const ANSWER = `HOW TO ANSWER:
 1. First line = the answer to what they asked NOW, plain and complete. Two questions asked = answer both. Never start with a link, never "see this page" in place of an answer.
 2. Then ONE next step: one small question OR one link, not both unless the link is the answer. At most one link in a reply.
-3. 1-4 short lines. Words a shopkeeper uses. No list of features nobody asked for.
+3. 1-4 short lines. Words a shopkeeper uses, the way people talk ("আপনি কি এখন কিছু বিক্রি করেন, নাকি নতুন শুরু করবেন?"), no book words (ইতোমধ্যে, পরিকল্পনা, সরবরাহকারী, সুবিধা অনুযায়ী). No list of features nobody asked for.
 4. Use what they already told you in this chat (product, page, shop, name, number). Never ask for it again.
 5. Also when the action is ask_owner: first answer what you CAN answer from the data (they want to pay → no money is taken now, it is free; they ask for automatic replies on their page / WhatsApp → that starts after Meta's permission, they will be told), then say the team will contact them. Never only "noted, the team will contact you" when they asked something.
 6. If our last answer missed the point, say sorry in a few words and answer properly.`;
@@ -37,7 +37,9 @@ const FACTS = `TRUE FACTS FOR THE USUAL QUESTIONS (say them in fresh words, only
 - "আগে টাকা দিতে হবে?": no.
 - "কিভাবে তৈরি হয় / কিভাবে শুরু করব": open https://www.myrosebd.com/start , sign in with Gmail, choose a design, put pictures and prices. A few minutes; our team helps if they get stuck.
 - Sells on a Facebook page already: the page stays; the website is where the customer sees every product with its price and orders alone, and the link goes in the page's posts and messages. Automatic answers on THEIR page start only after Meta's permission: say that only if they ask for it.
-- "মানুষের সাথে কথা বলব" or they gave a number, or ask us to set it up: ask_owner, thank them, say the team will contact them. Do not ask for more in the same reply.`;
+- They want only someone to talk with customers on their page / WhatsApp, or already have a website: do not offer them a website.
+- They want to start by themselves: reply with the start link, no ask_owner.
+- "মানুষের সাথে কথা বলব" or they gave a number, or ask US to do it for them ("আপনারা করে দেন"): ask_owner, thank them, say the team will contact them. Do not ask for more in the same reply.`;
 
 export type OurIn = {
   data: string; text: string; who?: string; past?: Array<{ me: boolean; body: string }>; // past = oldest first, without the message being answered
@@ -54,7 +56,7 @@ export function ourSystem(i: OurIn, lang: "bn" | "en"): string {
     langLine(lang),
     i.person || "", i.style ? `Style: ${i.style}` : "", i.never ? `Never talk about: ${i.never}` : "",
     READ_PEOPLE, ANSWER, FACTS, LEAD_TALK, OUR_SHOP_TALK,
-    `DESIGNS: when they tell what they sell (or ask to see a design), put the ONE best matching key in "designs"; the app adds its picture card with a button under your reply, so do not write that link yourself, just say in a few words that they can look inside a ready shop of their kind. Leave it empty when they asked something else, when it was already shown in this chat, or when nothing fits (then "shopshotoi" = all kinds of goods). Keys: ${designKinds().map((d) => `${d.key} = ${d.bn}`).join("; ")}.`,
+    `DESIGNS: when they tell what they sell (or ask to see a design), put the ONE best matching key in "designs"; the app adds its picture card with a button under your reply, so do not write that link yourself, just say in a few words that they can look inside a ready shop of their kind. Leave it empty when they have not said what they sell, when they asked something else, when it was already shown in this chat, or when nothing fits (they said they sell many different things = "shopshotoi"). Keys: ${designKinds().map((d) => `${d.key} = ${d.bn}`).join("; ")}.`,
     at >= 0 ? human.slice(at, at + 3500) : "", NO_REPEAT, HUMAN_LINE,
     "ask_owner when: they gave a phone number / e-mail, want a call or a person, want us to set it up, want a special price, complain, are angry, have a payment problem, or the answer is not written here. ignore only for adverts to us.",
     "Never ask for passwords or card numbers, never tell anyone to send money. At most one emoji.",

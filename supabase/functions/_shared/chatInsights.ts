@@ -4,7 +4,7 @@
 // talk and what helps them, never prices or facts: the shop data always wins.
 // deno-lint-ignore no-explicit-any
 export async function insightsFor(db: any, businessId: string, max = 14): Promise<string> {
-  const { data } = await db.from("chat_insights").select("kind,text,example,reply_hint,people").eq("business_id", businessId).eq("active", true).gte("people", 2).order("people", { ascending: false }).limit(max);
+  const { data } = await db.from("chat_insights").select("kind,text,example,reply_hint,people").eq("business_id", businessId).eq("active", true).or("people.gte.2,kind.eq.says") /* 🔒 Dec 25 2026: what a word means helps from the first person on */.order("people", { ascending: false }).limit(max);
   const l = (data || []) as Array<Record<string, any>>;
   if (!l.length) return "";
   const K: Record<string, string> = { asks: "PEOPLE OFTEN ASK", says: "PEOPLE SAY", wants: "PEOPLE WANT", stops: "PEOPLE GO QUIET WHEN", works: "WORKS WELL", wrong: "OUR MISTAKE BEFORE" };

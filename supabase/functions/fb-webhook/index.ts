@@ -523,7 +523,7 @@ async function answerOurs(page: any, biz: any, data: any, msg: any, text: string
   const reply = noRepeat(fixAddress(String(j.reply || "").slice(0, 1900), person), past.filter((p) => p.me).map((p) => p.body), /whats|নম্বর|নাম্বার|ফোন|কল|phone|number|contact|call|যোগাযোগ/i.test(text) ? [] : [String(data.b?.whatsapp || ""), String(data.b?.phone || "")]);
   if (!reply) return false;
   const kind = action === "reply" && designKinds().find((k) => k.key === o.designs[0]);
-  const dc = kind ? designCardsMessenger(kind.bn) : null;
+  const dc = kind ? designCardsMessenger(kind.bn, !bn) : null;
   const rc = dc ? await sendCards(G, page, psid, { ...dc, intro: reply }) : { ok: false };
   const link = kind ? `\n👉 ${designUrl(kind.key)}` : "";
   const r = rc.ok ? rc : await sendDm(page, psid, dc ? link.trim() : reply); // the intro already went out; only the cards failed → the link

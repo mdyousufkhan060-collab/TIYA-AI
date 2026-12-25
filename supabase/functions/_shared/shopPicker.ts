@@ -71,16 +71,16 @@ export function designList(text: string) {
 }
 
 /** Messenger: intro line + swipe cards (picture, name, "ডিজাইন দেখুন", "এটা চাই") + an "all designs" card */
-export function designCardsMessenger(text: string) {
+export function designCardsMessenger(text: string, en = false) { // en: 🔒 Dec 25 2026, for a customer who writes English
   const d = designList(text);
   if (!d) return null;
   const elements = d.map((x) => ({
-    title: x.name, subtitle: `${x.what} · দোকানে ঢুকে নিজে কিনে দেখুন`, image_url: x.img,
+    title: x.name, subtitle: en ? "Open the shop and try buying yourself" : `${x.what} · দোকানে ঢুকে নিজে কিনে দেখুন`, image_url: x.img,
     default_action: { type: "web_url", url: x.url },
-    buttons: [{ type: "web_url", url: x.url, title: "ডিজাইন দেখুন" }, { type: "web_url", url: x.start, title: "এটা চাই" }],
+    buttons: [{ type: "web_url", url: x.url, title: en ? "See the design" : "ডিজাইন দেখুন" }, { type: "web_url", url: x.start, title: en ? "I want this" : "এটা চাই" }],
   }));
-  elements.push({ title: `সব ${bnN(D.length)}টা ডিজাইন`, subtitle: "এক জায়গায় সব দোকান ঘুরে দেখুন", image_url: OUR_ALL.img,
-    default_action: { type: "web_url", url: ALL_DESIGNS_URL }, buttons: [{ type: "web_url", url: ALL_DESIGNS_URL, title: "সব ডিজাইন" }] } as any);
+  elements.push({ title: en ? `All ${D.length} designs` : `সব ${bnN(D.length)}টা ডিজাইন`, subtitle: en ? "Look around every shop in one place" : "এক জায়গায় সব দোকান ঘুরে দেখুন", image_url: OUR_ALL.img,
+    default_action: { type: "web_url", url: ALL_DESIGNS_URL }, buttons: [{ type: "web_url", url: ALL_DESIGNS_URL, title: en ? "All designs" : "সব ডিজাইন" }] } as any);
   return { intro: "আপনার ব্যবসার সাথে মিলিয়ে এই ডিজাইনগুলো দেখুন 😊 ১৫ দিন একদম ফ্রি — পছন্দ হলে এখানেই জানান, আমরা সাজিয়ে দেব।",
     message: { attachment: { type: "template", payload: { template_type: "generic", image_aspect_ratio: "horizontal", elements } } } };
 }
