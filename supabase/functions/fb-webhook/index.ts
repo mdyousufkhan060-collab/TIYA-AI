@@ -14,6 +14,7 @@ import { roseMail } from "../_shared/roseMail.ts";
 import { salesTalk } from "../_shared/salesTalk.ts"; // Dec 8 2026 (owner): talk like a caring human salesperson
 import { managerLine, placesLine } from "../_shared/shopManager.ts"; // Dec 8 2026 (owner): owner-name question -> manager's name
 import { whoPays } from "../_shared/whoPays.ts"; // 🔒 Dec 18 2026: admin page = our key · premium = his tokens · free = his own key
+import { loadPlans, planTalk } from "../_shared/planTalk.ts"; // 🔒 Dec 25 2026 21:22
 import { burstText } from "../_shared/msgBurst.ts"; // 🔒 Dec 20 2026: messages sent together → one reply
 import { designsReply, designCardsMessenger, designKinds, designUrl, OUR_DESIGNS_LINE } from "../_shared/shopPicker.ts"; // 🔒 Dec 17 2026: MY ROSE BD inbox → matching demo designs
 import { wantsList, productCards, sendCards, shopFacts } from "../_shared/msgrProducts.ts";
@@ -520,13 +521,14 @@ async function askOwner(page: any, biz: any, data: any, msg: any, text: string, 
 // 🔒 Dec 25 2026 08:50 (owner): MY ROSE BD's own inbox. true = handled; false = no AI answered → the ready answers take over
 async function answerOurs(page: any, biz: any, data: any, msg: any, text: string, who: string, person: any, psid: string, ad: boolean, isVoice: boolean): Promise<boolean> {
   await loadKeys();
+  const plans = planTalk(await loadPlans(db).catch(() => null)); // 🔒 Dec 25 2026 21:22: live website prices, step by step
   const { data: hist } = await db.from("business_messages").select("id,direction,body,created_at").eq("business_id", biz.id).eq("channel", "messenger").eq("sender_id", psid).order("created_at", { ascending: false }).limit(24);
   const from = new Date(msg.created_at).getTime() - 20000; // the messages being answered now are not "earlier"
   const past = ((hist || []) as any[]).filter((h) => h.id !== msg.id && !(h.direction === "in" && new Date(h.created_at).getTime() >= from)).reverse().map((h) => ({ me: h.direction === "out", body: String(h.body || "") }));
   const lessons = [await lessonsFor(db, biz.id).catch(() => ""), await insightsFor(db, biz.id).catch(() => "")].filter(Boolean).join("\n");
   const during = ((hist || []) as any[]).some((h) => h.direction === "out" && h.created_at > msg.created_at);
   const think = async (p: typeof past, extra: string) => ourMira({
-    data: data.text, text, who, past: p, extra, person: personLine(person), lessons, talk: await salesTalk(db), fromAd: ad,
+    data: data.text, plans, text, who, past: p, extra, person: personLine(person), lessons, talk: await salesTalk(db), fromAd: ad,
     style: data.ai?.reply_style || data.b?.communication_style || "", never: data.ai?.restricted_topics || "", card: await customerCard(db, biz, psid).catch(() => ""),
   }, async (sy, us) => (await askGemini(sy, us)) || (await askGroq(sy, us))).catch(() => null);
   let o = await think(past, during ? JUST_SAID : "");
@@ -536,7 +538,7 @@ async function answerOurs(page: any, biz: any, data: any, msg: any, text: string
   if (!o) return false;
   if (o.action === "ignore" && (during || sent.length)) { await db.from("business_messages").update({ status: "merged", handled: true }).eq("id", msg.id); return true; }
   const bn = o.lang === "bn";
-  const j = nairaGate({ ...o }, data.text, bn ? "আ" : "a");
+  const j = nairaGate({ ...o }, `${data.text}\n${plans}`, bn ? "আ" : "a");
   if (replyProblem(String(j.reply || ""))) j.reply = safeLine(bn);
   const action = (await sureGate(db, biz.id, j, text, "messenger", bn)) ? "ask_owner" : j.action;
   if (action === "ignore") { await db.from("business_messages").update({ status: "ignored", handled: true }).eq("id", msg.id); return true; }

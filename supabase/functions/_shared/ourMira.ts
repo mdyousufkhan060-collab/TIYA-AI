@@ -3,7 +3,7 @@
 // what was left. Now she reads the whole chat, says for herself what the person wants, and answers that; the ready answers are
 // only the safety net when no AI answers. The same function runs in fb-webhook (live) and mira-test (nightly self-check), so the
 // check always tests what customers really get. Written from the real chats of Dec 18-25 2026 (voice typing, half words, "হুম").
-// No website prices here (owner, Dec 19 2026: only the pricing page).
+// Website prices: only from _shared/planTalk.ts (owner, Dec 25 2026 21:22; it reads the live price tables).
 import { chatLang, langLine, offLang } from "./replyLang.ts";
 import { designKinds, designUrl } from "./shopPicker.ts";
 import { RANGE_RULE } from "./shopRange.ts"; // 🔒 Dec 25 2026: what each design can sell
@@ -38,7 +38,7 @@ const ANSWER = `HOW TO ANSWER:
 
 const FACTS = `TRUE FACTS FOR THE USUAL QUESTIONS (say them in fresh words, only what fits):
 - "ফ্রি-এর শর্ত কী": for 15 days nothing is paid and every part of the website is open; they start by signing in with Gmail; no money is taken by itself; after 15 days they choose a plan if they like it, otherwise they owe nothing.
-- "দাম কত": nothing for the first 15 days, then a plan (monthly, some months, or lifetime); the exact prices are on https://www.myrosebd.com/pricing . Never write an amount yourself.
+- "দাম কত": follow WEBSITE PLANS below, step by step. If that part is missing: nothing for the first 15 days, then a plan; the exact prices are on https://www.myrosebd.com/pricing and you write no amount.
 - "কোন প্ল্যান ভালো": begin with the free 15 days; just starting or few orders = the smallest monthly plan is enough to begin; the longer ones only when they are sure.
 - "আগে টাকা দিতে হবে?": no.
 - "কিভাবে তৈরি হয় / কিভাবে শুরু করব": open https://www.myrosebd.com/start , sign in with Gmail, choose a design, put pictures and prices. A few minutes; our team helps if they get stuck.
@@ -49,7 +49,7 @@ const FACTS = `TRUE FACTS FOR THE USUAL QUESTIONS (say them in fresh words, only
 
 export type OurIn = {
   data: string; text: string; who?: string; past?: Array<{ me: boolean; body: string }>; // past = oldest first, without the message being answered
-  person?: string; lessons?: string; talk?: string; style?: string; never?: string; card?: string; fromAd?: boolean; extra?: string; // extra = last rule for this one reply (a public comment, "you just answered")
+  person?: string; lessons?: string; talk?: string; style?: string; never?: string; card?: string; fromAd?: boolean; extra?: string; plans?: string; // plans = planTalk() · extra: extra = last rule for this one reply (a public comment, "you just answered")
 };
 export type OurOut = { action: "reply" | "ask_owner" | "ignore"; reply: string; designs: string[]; lang: "bn" | "en"; kind: string; percent: number | null; owner_note: string; sure?: number; understood: string };
 type Ask = (system: string, user: string) => Promise<string | null>;
@@ -61,8 +61,8 @@ export function ourSystem(i: OurIn, lang: "bn" | "en"): string {
     "Use ONLY the BUSINESS DATA and TRUE FACTS below. Never invent a price, offer, feature, date or promise. Never say something is switched on or set up, and never call anything free except the first 15 days (our help to set it up: just: আমরা সাহায্য করব). No discount without the owner.",
     langLine(lang),
     i.person || "", i.style ? `Style: ${i.style}` : "", i.never ? `Never talk about: ${i.never}` : "",
-    READ_PEOPLE, ANSWER, PLAIN_LINE, FACTS, STEADY, VOICE_LINE, gaveNumber(i.text) ? "THIS MESSAGE HAS THEIR NUMBER: ask for the WhatsApp voice message now, action = ask_owner." : "", LEAD_TALK, OUR_SHOP_TALK,
-    `DESIGNS: when they tell what they sell (or ask to see a design), put the ONE best matching key in "designs"; the app adds its picture card with a button under your reply, so do not write that link yourself, but always write that shop's NAME in the reply and say plainly that this kind of product can be sold there ("আপনার পাটের জিনিসের জন্য আমাদের Furniturebari দোকানটা মিলবে, ভেতরে ঢুকে দেখুন"). Leave it empty when they have not said what they sell, when they asked something else, when it was already shown in this chat, or when nothing fits (they said they sell many different things = "shopshotoi"). Keys and what each shop can sell: ${designKinds().map((d) => `${d.key} = ${d.name}: ${d.sells}`).join("; ")}.\n${RANGE_RULE} "[ছবি] …" = they sent a photo of that product: say what you see in a few words and that such products can be sold in that shop.`,
+    READ_PEOPLE, ANSWER, PLAIN_LINE, FACTS, STEADY, i.plans || "", VOICE_LINE, gaveNumber(i.text) ? "THIS MESSAGE HAS THEIR NUMBER: ask for the WhatsApp voice message now, action = ask_owner." : "", LEAD_TALK, OUR_SHOP_TALK,
+    `DESIGNS: when they tell what they sell (or ask to see a design), put the ONE best matching key in "designs"; the app adds its picture card with a button under your reply, so do not write that link yourself, but always write that shop's NAME in the reply and say plainly that this kind of product can be sold there ("আপনার পাটের জিনিসের জন্য আমাদের Furniturebari দোকানটা মিলবে, ভেতরে ঢুকে দেখুন"). Then write no other link in that reply. Leave it empty when they ask about price or plans, when they have not said what they sell, when they asked something else, when it was already shown in this chat, or when nothing fits (they said they sell many different things = "shopshotoi"). Keys and what each shop can sell: ${designKinds().map((d) => `${d.key} = ${d.name}: ${d.sells}`).join("; ")}.\n${RANGE_RULE} "[ছবি] …" = they sent a photo of that product: say what you see in a few words and that such products can be sold in that shop.`,
     at >= 0 ? human.slice(at, at + 3500) : "", NO_REPEAT, HUMAN_LINE,
     "ask_owner when: they gave a phone number / e-mail, want a call or a person, want us to set it up, want a special price, complain, are angry, have a payment problem, or the answer is not written here. ignore only for adverts to us.",
     "Never ask for passwords or card numbers, never tell anyone to send money. At most one emoji. Plain text only, no ** or other marks.",

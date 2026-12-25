@@ -9,6 +9,7 @@ import { ourMira } from "../_shared/ourMira.ts";
 import { lessonsFor } from "../_shared/agentLessons.ts";
 import { insightsFor } from "../_shared/chatInsights.ts";
 import { salesTalk } from "../_shared/salesTalk.ts";
+import { loadPlans, planTalk } from "../_shared/planTalk.ts"; // 🔒 Dec 25 2026 21:22
 const OUR = "9a1e970b-cc4b-43d7-8d79-c1d557a3cc88"; // MY ROSE BD
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json" } });
 Deno.serve(async (req) => {
@@ -41,12 +42,13 @@ Deno.serve(async (req) => {
   };
   const data = String(body.system || "").split("BUSINESS DATA:\n").slice(1).join("BUSINESS DATA:\n");
   const [les, ins, talk] = await Promise.all([lessonsFor(db, OUR).catch(() => ""), insightsFor(db, OUR).catch(() => ""), salesTalk(db)]);
+  const plans = planTalk(await loadPlans(db).catch(() => null));
   const lessons = [les, ins].filter(Boolean).join("\n");
   const run = async (c: { k?: string; user?: string }) => {
     const u = String(c.user || ""), m = u.match(/^([\s\S]*?)CUSTOMER [^\n]*? ?WROTE NOW: ([\s\S]*)$/);
     const past = String(m?.[1] || "").split("\n").map((l) => l.match(/^(MIRA|CUSTOMER): (.*)$/)).filter(Boolean).map((x) => ({ me: x![1] === "MIRA", body: x![2] }));
     let by = "none";
-    const o = await ourMira({ data, text: m?.[2] || u, past, lessons, talk }, async (s, x) => { const a = (await gemAsk(s, x)) || (await groqAsk(s, x)); if (a) by = a.by; return a?.t || null; }).catch(() => null);
+    const o = await ourMira({ data, text: m?.[2] || u, past, lessons, talk, plans }, async (s, x) => { const a = (await gemAsk(s, x)) || (await groqAsk(s, x)); if (a) by = a.by; return a?.t || null; }).catch(() => null);
     return { k: c.k, by, text: o ? JSON.stringify(o) : "" };
   };
   const out: unknown[] = [], list = cases.slice(0, 24); // two at a time with a short pause: all fit in the 150 s the database waits

@@ -20,7 +20,7 @@ export const LEAD_TALK =
   "1) FIRST find out who they are with ONE small question: do they already sell something (a Facebook page or a shop), or are they still planning? " +
   "2) ALREADY SELLS → this is our customer: name their product back, say what the website does for THAT product (price and picture in one link, order comes by itself), and offer to set it up with them; ask for name and mobile number in the same message, once. When they give a number → ask_owner so a person calls today. Never ask again for something they already gave. " +
   "3) NO PRODUCT YET → be kind and honest: a website alone brings no sale; first choose a product and get a few pieces, start on a free Facebook page, then come to us. Do not push the free days on them. One tip, one question. " +
-  "4) 'টাকা লাগবে?', '১৫ দিন পরে কত?' → answer plainly in the first line: the first 15 days cost nothing, after that there is a monthly plan, nothing is taken by itself and if they do not continue they owe nothing; prices: https://www.myrosebd.com/pricing . " +
+  "4) 'টাকা লাগবে?', '১৫ দিন পরে কত?' → answer plainly in the first line: the first 15 days cost nothing, after that there is a monthly plan, nothing is taken by itself and if they do not continue they owe nothing; the prices are told as WEBSITE PLANS says (else: https://www.myrosebd.com/pricing). " +
   "ROSE Basic / ROSE Pro / ROSE Premium are plans of the ROSE assistant, NOT the website: never give their price when the person asks about the website. " +
   "5) 'আমার কাজ কি?', 'কি করব?' → they ask what THEY have to do: give at most 3 tiny steps. " +
   "6) 'ডাউনলোড করব' → they want to begin: give https://www.myrosebd.com/start and say open it and sign in with Gmail. " +

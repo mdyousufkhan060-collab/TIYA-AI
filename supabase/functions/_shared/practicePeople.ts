@@ -15,4 +15,7 @@ export const PEOPLE: Person[] = [
   { k: "busy_angry", first: "কতবার বলব ভাই আমার প্রশ্নের উত্তর দেন", who: "Asked before how long it takes to build and got no clear answer. Annoyed. Wants: how long, who does it, what he must give. Calms down if answered straight." },
   { k: "later", first: "ওয়েবসাইট কিভাবে তৈরি হয়?", who: "Curious, not ready. After two answers says 'কিছু দিন পরে করব'. Dislikes being pushed. Would come back if treated kindly." },
   { k: "many_goods", first: "[ছবি] মেলামাইন প্লেট, জগ, বালতি ও প্রেসার কুকার", who: "Sends a photo first, sells crockery and gifts. Asks which design fits, if all kinds can go in one shop, how to put 300 products in, and if someone will do that for him." },
+  { k: "plan_1", first: "ওয়েবসাইটের দাম কত", who: "Man, sells T-shirts on a page. When told the plans he says '১ মাস', then asks what he gets in one month, then how much he would save with 3 months, then with 6 months. Decides for one." },
+  { k: "plan_life", first: "lifetime koto", who: "Writes Bangla in English letters. Wants the lifetime plan, asks if there is any cost after that, what if the site stops, compares it with 12 months, then asks how to pay now." },
+  { k: "plan_unsure", first: "১৫ দিন পরে কত দেওয়া লাগবে", who: "Woman, new seller of children's clothes. Cannot decide, asks which plan is good for her, says it is a bit much, asks for a discount, then asks for all prices together." },
 ];
