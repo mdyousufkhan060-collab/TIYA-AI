@@ -7,3 +7,9 @@
 - A design card goes without a second link.
 **Undo:** put the backup rules back, `plans` = "" in answerOurs, deploy.
 **Store update:** none.
+
+## 21:34 ROSE and the whole team (owner: "রোজদেরকেও শিখিয়ে দাও")
+- `src/lib/planSteps.ts` (new): the same steps in ROSE's chat and voice, live prices. planAnswer.ts now answers one step at a time (it used to list every price); "৩ মাস" / "লাইফটাইম" within 10 minutes after is understood. agentTalk.ts gives the steps to ROSE, MIRA, ARIN, ZAYAN, NAIRA. plansGuide.ts "how to say it" line changed.
+- mira-draft: drafts for our own page get the live plans.
+- Checked by running planAnswer with 11 sentences ("৩ মাস আগে কত বিক্রি" is left to the model). Not yet heard by live voice.
+- Keep planSteps.ts and _shared/planTalk.ts the same.

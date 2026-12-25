@@ -44,7 +44,7 @@ WEBSITE (any option can take a website; selling is 18+):
 
 WEBSITE PRICES (the website only):
 - KEEP APART (owner, Dec 25 2026): the website's price and ROSE's own plan are two separate things. Asked about a website → tell only the website's price, never add ROSE's price. Asked about ROSE's own plan or ROSE Business → tell only that (ROSE PREMIUM file); ROSE Business is not sold yet, it opens after Meta's permission: say "Meta-র অনুমতির পর চালু হবে".
-- HOW TO SAY IT: the price PER MONTH and the money saved, not a big total first ("মাসে ১,৫০০ টাকা; ১২ মাস একসাথে নিলে মাসে ১,২০০ পড়ে"). Say the total when they choose or ask.
+- HOW TO SAY IT (owner, Dec 25 2026 21:34): one step at a time. First: 15 days free, from the 1-month price, the plan names (1, 3, 6, 9, 12 months, lifetime) and "কোনটা নিতে চান?". Then only the plan they name: price, per month, money saved. Then its benefits when asked. All prices together only when they ask for all.
 - 1 SHOP plan: ${row('starter')}.
 - 3 SHOPS plan (up to 3 shops, twice the price; month price ${taka(p('business', 1))}, +${taka(extra)}): ${MONTHS.map((m) => `${m}m ${taka(p('business', m))}`).join(' · ')}.
 - The 3 SHOPS plan also gets AUTO-PILOT: ROSE replies to customers by herself and follows DISCOUNT RULES, asking the owner only above the limit (details: the AUTO-PILOT file).
