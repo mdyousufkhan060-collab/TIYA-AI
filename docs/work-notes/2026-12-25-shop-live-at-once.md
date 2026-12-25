@@ -4,4 +4,4 @@
 **Security:** deployed without JWT check at the gate; the function lets in only our timer (jobGuard fromOurTimer) or the signed-in owner / admin of that shop. Demo names are reserved.
 **Test:** `select slug, subdomain_ready from stores` · Vercel domains `verified`.
 **Undo:** `select cron.unschedule('shop-address-run')`, drop the trigger, redeploy the old function (version 25).
-**State 15:10:** the function and the quiet finish from the owner's admin (src/lib/shopAddress.ts) are live. The database part (supabase/migrations/20261225_shop_address.sql: trigger + cron) is NOT applied yet: the confirmation could not be shown. Apply it when the owner is there.
+**State:** the function, the quiet finish from the owner's admin (src/lib/shopAddress.ts) and the database part (trigger zz_shop_address_again + cron shop-address-run, every 3 min) are all live. Tested: right key 200, wrong key 403.

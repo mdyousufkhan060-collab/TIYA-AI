@@ -180,7 +180,7 @@ export default function StartStorePage() {
         // 🔒 Dec 13 2026: ROSE · ONE LINE gave the shop's own categories → those, no demo products (prices are the owner's)
         await supabase.from('store_categories').insert(oneLineCats.map((c, i) => ({ store_id: id, name: c, icon: d.categories[i % d.categories.length]?.[1] || '🛍️', sort: i })));
       } else if (f.sample) {
-        const cats = d.categories.map((c, i) => ({ store_id: id, name: c[0], icon: c[1], sort: i }));
+        const cats = d.categories.filter((c) => (c as unknown as unknown[])[4] !== 'x').map((c, i) => ({ store_id: id, name: c[0], icon: c[1], sort: i }));
         const { data: made } = await supabase.from('store_categories').insert(cats).select('id,name');
         const byName = new Map(((made as Array<{ id: string; name: string }>) || []).map((c) => [c.name, c.id]));
         await supabase.from('store_products').insert(

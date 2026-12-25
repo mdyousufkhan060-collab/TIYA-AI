@@ -7,5 +7,5 @@
 - `/demos`: a chip "Also: …" on every shop.
 - Knowledge: `_shared/shopRange.ts` (server) = `src/lib/agentBrains/shopRange.ts` (app). Used by shopPicker, miraEyes (photo → shop), ourMira, ourShops (all agents), roseShops.
 **Test:** all 16 demo admins opened, each type tapped, no sideways overflow at 390 px; 29 word tests.
-**Left:** sample products with pictures for the other shops' new kinds.
+**Sample products (14:50):** last block of stores.js (`N`): every demo except tour has products of its new kinds. 'x' = demo only, never copied into a new real shop (StartStorePage, StorePanel skip them). store-app.js: the body-weight hint next to M/L/XL shows only for clothes. All pictures were looked at; names follow the pictures.
 **Undo:** revert the commit, redeploy fb-webhook and mira-test.

@@ -1222,10 +1222,10 @@ const CreateStore: React.FC<{ demos: Record<string, Demo>; canCreate: boolean; o
       return setMsg(error?.message.includes('duplicate') ? 'This link is taken. Try another.' : error?.message || 'Could not create.');
     }
     if (sample) {
-      const cats = d.categories.map((c, i) => ({ store_id: st.id, name: c[0], icon: c[1], sort: i }));
+      const cats = d.categories.filter((c) => (c as unknown as unknown[])[4] !== 'x').map((c, i) => ({ store_id: st.id, name: c[0], icon: c[1], sort: i }));
       const { data: made } = await supabase.from('store_categories').insert(cats).select('id,name');
       const byName = new Map(((made as Array<{ id: string; name: string }>) || []).map((c) => [c.name, c.id]));
-      const prods = d.products.map((p, i) => ({
+      const prods = d.products.filter((p) => (p as unknown as unknown[])[7] !== 'x').map((p, i) => ({
         store_id: st.id, name: p[0], category_id: byName.get(p[1]) || null, emoji: p[2], price: p[3], old_price: p[4], stock: 50,
         rx: p[5] === 'rx', options_label: d.options?.label || '', options: d.options?.values || [], sort: i,
         images: p[6] ? [String(p[6])] : [],

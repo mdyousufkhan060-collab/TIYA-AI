@@ -841,7 +841,7 @@ function start(S, P, liveId) {
 
   // ---------------- product page ----------------
   var short = function (p) { return p.short || (p.desc ? p.desc.split('. ')[0] : 'Premium quality ' + p.name + ' from ' + S.name + '. Checked before delivery.'); };
-  var long = function (p) { return p.long || p.desc || (p.name + ' from ' + S.name + '.\n\n• Checked by hand before it is packed\n• Same as the photo\n• Cash on delivery all over Bangladesh\n\n' + (!S.live && p.specs && p.specs._kind === 'craft' ? 'Handmade, so each piece can look a little different. Size and colour can be made to order.' : S.note)); };
+  var long = function (p) { return p.long || p.desc || (p.name + ' from ' + S.name + '.\n\n• Checked by hand before it is packed\n• Same as the photo\n• Cash on delivery all over Bangladesh\n\n' + (!S.live && p.specs && p.specs._kind === 'craft' ? 'Handmade, so each piece can look a little different. Size and colour can be made to order.' : !S.live && p.specs && p.specs._kind ? 'Check the product before you pay the rider.' : S.note)); };
   function ytId(u) { var m = String(u || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/); return m ? m[1] : (/^[\w-]{11}$/.test(String(u || '').trim()) ? String(u).trim() : ''); }
   function ytPoster(v, nv, ni) { return '<div class="ytp" data-yt="' + v + '"><img src="https://img.youtube.com/vi/' + v + '/hqdefault.jpg" alt=""><span class="ypl"></span><span class="ycnt">Video ' + 1 + '/' + nv + (ni ? ' · ' + ni + ' photos' : '') + '</span><span class="ybadge">▶ YouTube</span></div>'; }
   window.__ytPoster = ytPoster;
@@ -886,7 +886,7 @@ function start(S, P, liveId) {
   }
   // Dec 2 2026 (owner OK): who can wear each size; the shop can change a range per product (size_kg)
   var SIZE_KG = { XS: '35–40', S: '40–45', M: '45–52', L: '52–60', XL: '60–67', '2XL': '67–75', '3XL': '75–85', '4XL': '85–95', '5XL': '95–105', '6XL': '105–115', '7XL': '115–125', '8XL': '125–130', '9XL': '130–140' };
-  function kgOf(p, v) { if (p.sizeKg && p.sizeKg[v]) return String(p.sizeKg[v]); var s = String(v).trim().toUpperCase().replace(/\s+/g, ''), x = s.match(/^(X+)L$/); if (x && x[1].length > 1) s = x[1].length + 'XL'; return SIZE_KG[s] || ''; }
+  function kgOf(p, v) { if (p.sizeKg && p.sizeKg[v]) return String(p.sizeKg[v]); if (p.specs && p.specs._kind && p.specs._kind !== 'fashion') return ''; /* Dec 25 2026: body weight only for clothes, not for a helmet or a diaper */ var s = String(v).trim().toUpperCase().replace(/\s+/g, ''), x = s.match(/^(X+)L$/); if (x && x[1].length > 1) s = x[1].length + 'XL'; return SIZE_KG[s] || ''; }
   function product(p) {
     var PK = prodKind(p);
     if (p.lite && S.live && window.__liteFill) window.__liteFill(p, sb, PREVIEW_TOK); /* 🔒 Dec 18 2026 (owner: big shops): a light row gets its full details when opened (litefill.js) */

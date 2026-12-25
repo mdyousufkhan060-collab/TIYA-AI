@@ -815,7 +815,7 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
     ]);
 
   add('homenest',
-    [['Beds', '🛏️'], ['Lighting', '💡'], ['Wall Decor', '🌿'], ['Rugs & Mats', '🟤'], ['Baskets & Trays', '🧺']], // handmade things: owner, Dec 25 2026 14:22
+    [['Beds', '🛏️'], ['Lighting', '💡'], ['Wall Decor', '🌿', '', '', 'x'], ['Rugs & Mats', '🟤', '', '', 'x'], ['Baskets & Trays', '🧺', '', '', 'x']], // handmade things: owner, Dec 25 2026 14:22
     [
       ['Wooden Double Bed', 'Beds', '🛏️', 32000, 38000, 'Best Seller', 'photo-1617325247661-675ab4b64ae2'],
       ['White Bed Frame (Queen)', 'Beds', '🛏️', 28500, 33000, '', 'photo-1610307522657-8c0304960189'],
@@ -823,13 +823,13 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
       ['White Pendant Lamp', 'Lighting', '💡', 2200, 2800, '', 'photo-1565814329452-e1efa11c5b89'],
       ['Black Pendant Lamp', 'Lighting', '💡', 2600, 3200, '', 'photo-1592622515232-6e3e2a0d3d9a'],
       ['Wicker Ceiling Light', 'Lighting', '💡', 1950, 2500, 'New', 'photo-1643509877015-c90830bb8519'],
-      ['Woven Wall Plate Set (5 pcs)', 'Wall Decor', '🌿', 2490, 2990, 'New', 'photo-1616399964396-b0eb8e2981af'],
-      ['Round Jute Rug', 'Rugs & Mats', '🟤', 4500, 5400, 'New', 'photo-1762758889413-64d717f81b0d'],
-      ['Handmade Wicker Baskets', 'Baskets & Trays', '🧺', 890, 1150, 'New', 'photo-1601330862030-1e08c703ac04'],
-      ['Rattan Hanging Lamp', 'Lighting', '💡', 1490, 1850, '', 'photo-1794185704264-1c156b7a0c49'],
-      ['Braided Cotton & Jute Mat', 'Rugs & Mats', '🟤', 1950, 2400, '', 'photo-1766405831946-2b7f1653ed8f'],
-      ['Round Woven Basket', 'Baskets & Trays', '🧺', 650, 850, '', 'photo-1626037235530-fe56de7d6459'],
-      ['Brown Cane Basket', 'Baskets & Trays', '🧺', 750, 950, '', 'photo-1578678809626-a3741782f0b8'],
+      ['Woven Wall Plate Set (5 pcs)', 'Wall Decor', '🌿', 2490, 2990, 'New', 'photo-1616399964396-b0eb8e2981af', 'x'],
+      ['Round Jute Rug', 'Rugs & Mats', '🟤', 4500, 5400, 'New', 'photo-1762758889413-64d717f81b0d', 'x'],
+      ['Handmade Wicker Baskets', 'Baskets & Trays', '🧺', 890, 1150, 'New', 'photo-1601330862030-1e08c703ac04', 'x'],
+      ['Rattan Hanging Lamp', 'Lighting', '💡', 1490, 1850, '', 'photo-1794185704264-1c156b7a0c49', 'x'],
+      ['Braided Cotton & Jute Mat', 'Rugs & Mats', '🟤', 1950, 2400, '', 'photo-1766405831946-2b7f1653ed8f', 'x'],
+      ['Round Woven Basket', 'Baskets & Trays', '🧺', 650, 850, '', 'photo-1626037235530-fe56de7d6459', 'x'],
+      ['Brown Cane Basket', 'Baskets & Trays', '🧺', 750, 950, '', 'photo-1578678809626-a3741782f0b8', 'x'],
     ]);
 
   add('medicare',
@@ -966,4 +966,45 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
     'Round Woven Basket': d('Seagrass', '12 inch round', '1 pc', 'Grey', 'Clothes, toys', 'Size', ['Small', 'Large'], 0.6),
     'Brown Cane Basket': d('Cane', '14 inch', '1 pc', 'Brown', 'Fruit, table', 'Size', ['Small', 'Large'], 0.7),
   };
+})();
+
+/* 🔒 Dec 25 2026 14:50 (owner: "বাকি কাজগুলো কমপ্লিট"): sample products for the new kinds, so each demo shows what else it can sell. DEMO shops only:
+   'x' at the end of a row or category = never copied into a new real shop. New ones stand between the old ones (every 4th place, after the first
+   8); humanlook.js follows through __oldIdx. Photos: Unsplash (free under the Unsplash License), products only, no people. */
+(function () {
+  var S = window.ROSE_STORES || {}, M = window.ROSE_CRAFT_DEMO = window.ROSE_CRAFT_DEMO || {};
+  var U = { hoop: 'photo-1617038220319-276d3cfab638', blue: 'photo-1535632066927-ab7c9ab60908', ring: 'photo-1608508644127-ba99d7732fee', dia: 'photo-1777999745582-781ebbd8c7b9', brown: 'photo-1598532163257-ae3c6b2524b6', red: 'photo-1584917865442-de89df76afd3', grey: 'photo-1605733513597-a8f8341084e6', sling: 'photo-1600857062241-98e5dba7f214', white: 'photo-1564019472231-4586c552dc27', neat: 'photo-1762199904138-d163fe89540a',
+    blend: 'photo-1570222094114-d054a817e56b', toast: 'photo-1618506408870-64d8bec48248', pans: 'photo-1556910096-6f5e72db6803', tools: 'photo-1540103711724-ebf833bde8d1', drill: 'photo-1606676539940-12768ce0e762', helm1: 'photo-1494030575520-dd03dd6aeb04', helm2: 'photo-1627530980937-b8721b91506a', blocks: 'photo-1575364289437-fb1479d52732', learn: 'photo-1545558014-8692077e9b5c', soft: 'photo-1717163232374-9e0ed3d4fb06',
+    kb1: 'photo-1511467687858-23d96c32e4ae', kb2: 'photo-1635987391914-cb84b567e68f', kbw: 'photo-1768839719877-c280c9a3633f', mouse: 'photo-1615663245857-ac93bb7c39e7', plant: 'photo-1618220179428-22790b461013', note: 'photo-1787640619073-3dcb10c316c4', pens: 'photo-1654931800100-2ecf6eee7c64', panj: 'photo-1776838103951-993ff1ffc916', perf: 'photo-1784183972601-17a1b00ea05e', shoe: 'photo-1560769629-975ec94e6a86', skin: 'photo-1598440947619-2c35fc9aa908', cream: 'photo-1585945037805-5fd82c2e60b1', cake: 'photo-1606983340126-99ab4feaa64a', cup: 'photo-1486427944299-d1955d23e34d', rug: 'photo-1762758889413-64d717f81b0d', bask: 'photo-1601330862030-1e08c703ac04', diap: 'photo-1584839404042-8bc21d240e91' };
+  // [name, category, emoji, price, old price, picture, kind, details, option label, options, kg]
+  var bagO = ['Colour', ['Brown', 'Black']], setO = ['Size', ['Double', 'King']];
+  var N = {
+    fashionhub: [['Brown Woven Handbag', 'Bags', '👜', 1850, 2400, 'brown', 'jewel', { material: 'PU leather', pieces: '1 bag, long strap' }, bagO, 0.7], ['Gold Twisted Hoop Earrings', 'Jewellery', '💍', 450, 600, 'hoop', 'jewel', { material: 'Gold plated', pieces: '1 pair' }, null, 0.05], ['White Cotton Bed Sheet Set', 'Bed Sheets', '🛏️', 1450, 1850, 'white', 'hometex', { fabric: 'Cotton', size: '7.5 × 8.5 ft', pieces: '1 sheet, 2 pillow covers' }, setO, 1.5],
+      ['Red Party Handbag', 'Bags', '👜', 2150, 2700, 'red', 'jewel', { material: 'PU leather', pieces: '1 bag' }, null, 0.7], ['Blue Stone Earrings', 'Jewellery', '💍', 550, 750, 'blue', 'jewel', { material: 'Silver plated, stone', pieces: '1 pair' }, null, 0.05]],
+    foodbazaar: [['Chocolate Cake (1 lb)', 'Cakes', '🎂', 650, 750, 'cake', 'cake', {}, ['Weight', ['1 lb', '2 lb']], 0.6], ['Cupcakes (6 pcs)', 'Cakes', '🧁', 480, 550, 'cup', 'cake', {}, null, 0.5]],
+    sotadari: [['Indoor Plant with Pot', 'Plants', '🪴', 450, 600, 'plant', 'plants', { plant: 'Indoor plant', size: '1.5 ft', light: 'Half shade', withpot: 'Yes' }, null, 2], ['Baby Diaper (40 pcs)', 'Baby Care', '🍼', 1150, 1300, 'diap', 'baby', { age: '6-11 kg', pack: '40 pcs' }, ['Size', ['M', 'L', 'XL']], 1.5], ['Kitchen Cookware Set', 'Kitchen', '🍳', 3200, 3900, 'pans', 'kitchen', { material: 'Steel' }, null, 1.2]],
+    shopshotoi: [['Red Ladies Handbag', 'Bags', '👜', 1950, 2500, 'red', 'jewel', { material: 'PU leather', pieces: '1 bag' }, null, 0.7], ['Wooden Building Blocks', 'Toys', '🧸', 850, 1100, 'blocks', 'baby', { age: '2-5 years', material: 'Wood' }, null, 1], ['Home Tools Set', 'Tools', '🔧', 3900, 4600, 'tools', 'hardware', { size: 'Mixed', material: 'Steel' }, null, 2.5], ['Pink Off-road Bike Helmet', 'Bike', '🏍️', 2800, 3400, 'helm1', 'auto', { fits: 'All bikes', material: 'ABS' }, ['Size', ['M', 'L', 'XL']], 1.6], ['Handmade Jute Rug', 'Handmade', '🧺', 4500, 5400, 'rug', 'craft', { material: 'Jute', size: '4 ft round', pieces: '1 pc', handmade: 'Yes' }, ['Size', ['3 ft', '4 ft', '5 ft']], 3], ['Cane Storage Basket', 'Handmade', '🧺', 890, 1150, 'bask', 'craft', { material: 'Cane', size: '12 inch', pieces: '1 pc', handmade: 'Yes' }, null, 0.8]],
+    homenest: [['White Bed Sheet & Pillow Set', 'Bed Sheets', '🛏️', 1650, 2100, 'neat', 'hometex', { fabric: 'Cotton', size: '7.5 × 8.5 ft', pieces: '1 sheet, 2 pillow covers' }, setO, 1.5], ['Electric Coffee Grinder', 'Kitchen', '🍳', 2450, 2990, 'blend', 'kitchen', { capacity: '250 g', power: '150 W', warranty: '6 months' }, null, 3], ['Home Tools Set', 'Tools', '🔧', 3900, 4600, 'tools', 'hardware', { size: 'Mixed', material: 'Steel' }, null, 2.5], ['Cookware for Kitchen Shelf', 'Kitchen', '🍳', 3200, 3900, 'pans', 'kitchen', { material: 'Steel' }, null, 1.2]],
+    medicare: [['Skincare Set', 'Beauty', '💄', 1650, 1990, 'skin', 'beauty', {}, null, 0.4], ['Moisturizing Cream 50 g', 'Beauty', '💄', 450, 550, 'cream', 'beauty', {}, null, 0.1]],
+    printpack: [['Grid Notebooks (3 pcs)', 'Stationery', '✏️', 390, 480, 'note', 'stationery', { pack: '3 pcs', size: 'A5', pages: '96' }, null, 0.6], ['Gel Pen Set (10 pcs)', 'Stationery', '✏️', 250, 320, 'pens', 'stationery', { pack: '10 pcs' }, null, 0.15]],
+    glowbeauty: [['Gold Hoop Earrings with Stones', 'Jewellery', '💍', 650, 850, 'dia', 'jewel', { material: 'Gold plated, stone', pieces: '1 pair' }, null, 0.05], ['Small Gold Hoop Earrings', 'Jewellery', '💍', 490, 650, 'ring', 'jewel', { material: 'Gold plated', pieces: '1 pair' }, null, 0.05]],
+    gadgetzone: [['Coffee Grinder', 'Home Appliances', '🏠', 2450, 2990, 'blend', 'kitchen', { capacity: '250 g', power: '150 W', warranty: '6 months' }, null, 3], ['White Keyboard & Mouse', 'Computer Items', '🖥️', 1450, 1800, 'kbw', 'computer', {}, null, 0.8], ['Bread Toaster', 'Home Appliances', '🏠', 1950, 2400, 'toast', 'kitchen', { capacity: '2 slices', material: 'Steel', power: '750 W' }, null, 1.5], ['Wireless Mouse Black', 'Computer Items', '🖥️', 550, 750, 'mouse', 'computer', {}, null, 0.1]],
+    noorislamic: [['Cotton Panjabi for Men', 'Panjabi', '👔', 1650, 2100, 'panj', 'fashion', {}, ['Size', ['40', '42', '44', '46']], 0.4]],
+    boighor: [['Wooden Blocks for Kids', 'Toys', '🧸', 850, 1100, 'blocks', 'baby', { age: '2-5 years', material: 'Wood' }, null, 1], ['Learning Toys Set', 'Toys', '🧸', 950, 1250, 'learn', 'baby', { age: '3-6 years' }, null, 0.8], ['Brown Soft Toys', 'Toys', '🧸', 650, 850, 'soft', 'baby', { age: '1+ years', material: 'Soft cloth' }, null, 0.5]],
+    cakehouse: [['Handmade Gift Basket', 'Handmade', '🧺', 890, 1150, 'bask', 'craft', { material: 'Cane', size: '12 inch', pieces: '1 pc', handmade: 'Yes' }, null, 0.8]],
+    dapperclub: [['Grey Leather Satchel', 'Bags', '👜', 2650, 3300, 'grey', 'jewel', { material: 'Leather', pieces: '1 bag' }, null, 0.9], ['Men Perfume 100 ml', 'Perfume', '🧴', 1450, 1800, 'perf', 'beauty', {}, null, 0.3], ['Brown Sling Bag', 'Bags', '👜', 1550, 1950, 'sling', 'jewel', { material: 'Leather', pieces: '1 bag, strap' }, null, 0.5], ['Running Sneakers for Men', 'Shoes', '👟', 1950, 2600, 'shoe', 'shoes', { material: 'Mesh', sole: 'Rubber', for: 'Men' }, ['Size', ['40', '41', '42', '43', '44']], 0.8]],
+    bytebuild: [['Slim White Keyboard', 'Keyboard & Mouse', '⌨️', 1250, 1600, 'kb1', 'computer', {}, null, 0.8], ['Black & White Mechanical Keyboard', 'Keyboard & Mouse', '⌨️', 2450, 2990, 'kb2', 'computer', {}, null, 0.9], ['Wireless Mouse', 'Keyboard & Mouse', '🖱️', 550, 750, 'mouse', 'computer', {}, null, 0.1]],
+    powertech: [['Cordless Drill & Hammer', 'Tools', '🔧', 4900, 5800, 'drill', 'hardware', { size: '12 V', material: 'Steel' }, null, 2.5], ['Pink Off-road Helmet', 'Bike & Car', '🏍️', 2800, 3400, 'helm1', 'auto', { fits: 'All bikes', material: 'ABS' }, ['Size', ['M', 'L', 'XL']], 1.6], ['Home Tools Set', 'Tools', '🔧', 3900, 4600, 'tools', 'hardware', { size: 'Mixed', material: 'Steel' }, null, 2.5], ['White Full Face Helmet', 'Bike & Car', '🏍️', 2600, 3100, 'helm2', 'auto', { fits: 'All bikes', material: 'ABS' }, ['Size', ['M', 'L', 'XL']], 1.6]],
+  };
+  Object.keys(N).forEach(function (k) {
+    var s = S[k]; if (!s || !s.products) return;
+    var was = s.products, out = [], q = N[k].slice(), to = {};
+    q.forEach(function (n) { if (!s.categories.some(function (c) { return c[0] === n[1]; })) s.categories.push([n[1], n[2], '', '', 'x']); M[n[0]] = { specs: Object.assign({ _kind: n[6] }, n[7]), label: n[8] ? n[8][0] : 'Pack', opts: n[8] ? n[8][1] : ['1 pc'], kg: n[9] }; });
+    was.forEach(function (p, i) { to[i] = out.length; out.push(p); if (i >= 7 && (i - 7) % 3 === 0 && q.length) { var n = q.shift(); out.push([n[0], n[1], n[2], n[3], n[4], '', U[n[5]], 'x']); } });
+    q.forEach(function (n) { out.push([n[0], n[1], n[2], n[3], n[4], '', U[n[5]], 'x']); });
+    s.products = out;
+    var o = s.__oldIdx, r = {}; if (o) Object.keys(o).forEach(function (j) { r[j] = to[o[j]]; }); else was.forEach(function (_, j) { r[j] = to[j]; });
+    s.__oldIdx = r; (s.__hlMore || []).forEach(function (m) { m[0] = to[m[0]]; }); if (s.__special) s.__special.p = to[s.__special.p];
+  });
+  Object.assign(window.ROSE_CAT_BN = window.ROSE_CAT_BN || {}, { Bags: 'ব্যাগ', Jewellery: 'গহনা', 'Bed Sheets': 'বিছানার চাদর', Cakes: 'কেক', Plants: 'গাছ', Toys: 'খেলনা', Tools: 'টুলস', Bike: 'বাইক', Handmade: 'হাতে তৈরি', Stationery: 'স্টেশনারি', 'Home Appliances': 'ঘরের যন্ত্র', 'Computer Items': 'কম্পিউটার', Perfume: 'পারফিউম', 'Keyboard & Mouse': 'কিবোর্ড ও মাউস', 'Bike & Car': 'বাইক ও গাড়ি' });
 })();
