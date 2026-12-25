@@ -38,20 +38,22 @@ export const ICONS = {
 
 
 // ---------- light / dark (one switch for everything) ----------
+let chosen = false;
 function setTheme(dark) {
   document.body.classList.toggle('dark', dark);
   document.documentElement.className = '';
-  try { localStorage.setItem('mrbd-edit-theme', dark ? 'dark' : 'light'); } catch (e) {}
+  try { if (chosen) localStorage.setItem('mrbd-edit-look', dark ? 'dark' : 'light'); } catch (e) {}
   document.querySelectorAll('[data-logo]').forEach(i => { i.src = dark ? '/edit/img/logo-c-white.png' : '/edit/img/logo-c-black.png'; });
   document.querySelectorAll('[data-applogo]').forEach(i => { i.src = dark ? '/edit/img/icon-512-dark.png' : '/edit/img/icon-512.png'; });
   document.querySelectorAll('.themeBtn').forEach(b => { b.textContent = dark ? '☾' : '☀'; });
   document.querySelector('meta[name=theme-color]').content = dark ? '#000000' : '#ffffff';
   $('darkSw').classList.toggle('on', dark);
 }
-let dark = false; try { dark = localStorage.getItem('mrbd-edit-theme') === 'dark'; } catch (e) {}
+// the editor starts black (owner, Dec 25 2026); white only for who chose it with the switch
+let dark = true; try { dark = localStorage.getItem('mrbd-edit-look') !== 'light'; } catch (e) {}
 setTheme(dark);
-document.querySelectorAll('.themeBtn').forEach(b => b.onclick = () => { dark = !dark; setTheme(dark); });
-$('darkSw').onclick = () => { dark = !dark; setTheme(dark); };
+document.querySelectorAll('.themeBtn').forEach(b => b.onclick = () => { dark = !dark; chosen = true; setTheme(dark); });
+$('darkSw').onclick = () => { dark = !dark; chosen = true; setTheme(dark); };
 
 // ---------- banner: our website and what we do ----------
 homeVideo($('banner'));

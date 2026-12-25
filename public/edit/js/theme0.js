@@ -1,1 +1,2 @@
-try{if(localStorage.getItem('mrbd-edit-theme')==='dark')document.documentElement.className='pre-dark'}catch(e){}
+// runs before anything is drawn: black at the start, white only for who chose it (app.js)
+try { if (localStorage.getItem('mrbd-edit-look') !== 'light') document.body.classList.add('dark'); } catch (e) { document.body.classList.add('dark'); }

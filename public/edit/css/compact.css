@@ -1,0 +1,29 @@
+/* 🔒 Dec 25 2026 17:31 (owner): everything smaller up and down, as in his recording; the black look has clear, soft greys. Last css file, own file. */
+body.dark{--bg2:#17171a;--line:#2b2b30;--prev:#0d0d0f}
+body.dark #editor .hd,body.dark #panel,body.dark .cs-bx{--bg:#0e0e10}body.dark #panel,body.dark .cs-bx{--bg2:#202024;--line:#2e2e34;background:var(--bg)}
+body.dark #tools,body.dark #editor .hd{background:#0e0e10}body.dark #panel{border-top-color:#2e2e34}
+body.dark .cs-t .cs-r,body.dark .cs-a .cs-r{background:none}
+/* captions sheet, on phone and computer */
+.cs-m{gap:7px}.cs-r{min-height:40px;font-size:12.5px;padding:0 11px;gap:9px}.cs-r b{font-weight:500}.cs-r>span{font-size:12px}.cs-r>svg{width:17px;height:17px}.cs-r>svg:last-child{width:15px;height:15px}
+.cs-t{padding-bottom:9px}.cs-t .cs-r{min-height:34px}.cs-tp{gap:7px;padding:0 11px}.cs-tp button{flex-basis:54px;height:54px;font-size:11px;font-weight:500}
+.cs-a.on .cs-r{min-height:36px}.cs-a .switch{transform:scale(.8);transform-origin:right center}
+.cs-go{height:40px;font-size:13.5px;font-weight:600;margin-top:12px}.cs-go em{font-size:9px;top:-8px;padding:1px 6px}
+.cs-hd{height:42px;font-size:13.5px}.cs-hd button{top:2px}.cs-l{min-height:42px;margin-bottom:6px;padding:4px 12px}.cs-l b{font-size:13px;font-weight:500;line-height:1.3}.cs-l small{font-size:10.5px;line-height:1.25;display:block}.cs-ra{width:17px;height:17px}.cs-ra.on{border-width:5px}.cs-ra.ck.on::after{left:6px;top:2.5px}
+#panel:has(.cs) .ph2{padding:9px 14px 7px;font-size:13.5px}#panel:has(.cs) .ph2 .ok{top:2px}
+@media (max-width:899px){
+  /* top row, play row, tools */
+  #editor .hd{height:46px;flex-basis:46px}#editor .hd img.lg{width:30px;height:30px}#editor .hd #exportBtn,#editor .hd .btn-red{height:32px;padding:0 11px;font-size:12px}#editor .hd select,#editor .hd .res{height:32px;font-size:11.5px}
+  .pbar.cc{height:40px;flex-basis:40px}#tools{height:68px;flex-basis:68px}#tools .tb{min-width:66px;padding:9px 4px 5px;gap:4px;font-size:11px}#tools .tb .ic{height:22px}#tools .tb .ic svg{width:20px;height:20px}#tools .tb.back{min-width:44px;width:44px;margin:7px 4px 7px 4px}#tools .tb .tg{top:3px;right:4px}
+  /* every panel */
+  #panel .ph2{padding:6px 12px;font-size:13px}#panel .ph2 .ok{width:30px;height:30px;font-size:15px}#panel .ph2 .fp-tabs{gap:15px}#panel .ph2 .fp-tabs button,#panel .ph2 .cp-tabs button{font-size:12.5px;font-weight:600;padding:3px 0}
+  #panel .pb:not(.cs){padding:8px 12px 14px}.fp-cats{gap:14px}.fp-cats button{font-size:12.5px!important;font-weight:500;padding:4px 0}.fp-cats button.a{font-weight:700}
+  .fp-grid,.ap-grid,.tp-grid,.fl-grid,.tg-grid,.sp-g,.vc-g{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px 6px}.stk-grid:has(.stk-pro){grid-template-columns:repeat(4,minmax(0,1fr))}.cap-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .fp-grid button,.fp-grid button *,.ap-grid button,.ap-grid button *{font-size:10px}
+  .tp .tp-inp{margin-bottom:4px}.tp-inp .tp-box textarea{min-height:34px;padding:6px 40px 6px 10px;font-size:13.5px}.tp-inp .tp-ex{height:32px}.tp .tp-ok{height:34px;font-size:20px}.tp .tp-tabs{gap:17px}.tp .tp-tabs button{font-size:12.5px;padding:7px 0 6px}
+  .fl-cats{gap:14px}.fl-cats button{font-size:12.5px;padding:4px 0}.fl-s{width:29px;height:29px;flex-basis:29px}.fl-q{height:31px}.tp-row{padding:5px 0;font-size:12px}
+  .stk-search{height:33px;margin-bottom:7px}.stk-search input{font-size:12.5px}.stk-styles button{height:29px;font-size:12px;font-weight:600}
+  .pu-h{min-height:32px}.pu-t{font-size:12.5px;font-weight:600;padding:4px 0}.pu-s{padding:2px 0}.pu-seg button{height:29px;font-size:11.5px}.pu-ck{flex-basis:16px;width:16px;height:16px}.pu-ck.on:after{left:4px;top:0}.pu-row{min-height:34px;padding:2px 0}.pu-row select{height:31px;font-size:12px}.pu-l{font-size:12px}.pu-v{height:28px}.pu-n{padding:3px 0}.pu-btn{height:30px;font-size:11.5px;font-weight:600}.pu-foot{padding-top:7px}
+}
+/* Edit captions (capedit.js) */
+.ce-n{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin-bottom:6px}.ce-n b{flex:1;font-weight:500;color:var(--fg)}.ce-n div{display:flex;border:1px solid var(--line);background:var(--bg2)}.ce-n button{min-width:32px;height:28px;font-size:12px;font-weight:600;color:var(--mut)}.ce-n button.a{background:var(--red);color:#fff}
+.ce .cap-line{padding:3px 0;gap:4px}.ce .cap-line textarea{height:32px;padding:5px 8px;font-size:13px;background:var(--bg2);line-height:20px}.ce .cap-tm{min-width:32px;font-size:10.5px}.ce .cap-line button.i{width:28px;height:30px;display:grid;place-items:center;color:var(--mut)}.ce .cap-line.a .cap-tm{color:var(--red);font-weight:700}

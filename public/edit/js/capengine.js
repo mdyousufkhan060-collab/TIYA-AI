@@ -23,11 +23,11 @@ export function wordsIn(text, s, e, parts, code) {
   const at = (x, end) => { let r = x * len; for (const [a, b] of sp) { const d = b - a; if (r < d - 1e-6 || (end && r <= d + 1e-6)) return a + r; r -= d; } return sp[sp.length - 1][1]; }; let c = 0;
   return w.map(x => { const a = at(c / all), b = at((c + x.length + 1) / all, true); c += x.length + 1; return { w: x, s: a, e: Math.max(b, a + 0.05), ...(tight ? { n: 1 } : {}) }; });
 }
-/** words → captions: a new one at a pause, at the end of a sentence, after 5 words or after 2.6 s */
-export function group(W, total) {
+/** words → captions: a new one at a pause, at the end of a sentence, after `max` words or after 2.6 s */
+export function group(W, total, max = 4) {
   const out = []; let cur = []; const size = () => cur.reduce((a, x) => a + x.w.length + (x.n ? 0 : 1), 0);
   const flush = () => { if (!cur.length) return; const a = cur[0].s, b = cur[cur.length - 1].e, n = cur[0].n; out.push({ t: cur.map(x => x.w).join(n ? '' : ' ').trim(), s: a, e: b, wt: n ? null : cur.map(x => (x.s - a) / Math.max(0.05, b - a)) }); cur = []; };
-  W.forEach((w, i) => { const n = w.n; if (cur.length && size() + w.w.length > (n ? 16 : 34)) flush(); cur.push(w); const nx = W[i + 1]; if ((!n && cur.length >= 5) || w.e - cur[0].s > 2.6 || /[।.!?;:。！？；۔؟]["'”’)]*$/.test(w.w) || (nx && nx.s - w.e > 0.35) || (nx && !!nx.n !== !!n)) flush(); }); flush();
+  W.forEach((w, i) => { const n = w.n; if (cur.length && size() + w.w.length > (n ? 16 : 34)) flush(); cur.push(w); const nx = W[i + 1]; if ((!n && cur.length >= max) || w.e - cur[0].s > 2.6 || /[।.!?;:。！？；۔؟]["'”’)]*$/.test(w.w) || (nx && nx.s - w.e > 0.35) || (nx && !!nx.n !== !!n)) flush(); }); flush();
   // a caption stays a moment longer, but never into the next one
   out.forEach((l, i) => { const nx = out[i + 1], want = Math.min(total, Math.max(l.e + 0.12, l.s + 0.45)), end = nx ? Math.min(want, Math.max(nx.s, l.s + 0.2)) : want, k = (l.e - l.s) / (end - l.s); if (l.wt) l.wt = l.wt.map(v => +Math.min(1, v * k).toFixed(4)); l.e = end; }); return out;
 }

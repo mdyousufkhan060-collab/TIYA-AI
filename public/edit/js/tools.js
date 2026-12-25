@@ -16,7 +16,8 @@ import { transitionDemo, animDemo, effectDemo, libDemo, startLibDemos } from './
 import { IN_CATS, OUT_CATS, COMBO_CATS, TEXT_CATS } from './animlib.js';
 import { TAP_IN_CATS, TAP_OUT_CATS, TAP_LOOP_CATS, TAP_PART_CATS } from './textanimpro.js'; // Dec 24 2026: PRO text animations
 import { tapDemo } from './tapdemo.js';
-import { autoCaptionPanel, editCaptions, toggleHighlight, splitCaption } from './autocaption.js'; // Dec 24 2026: free auto captions
+import { editCaptions } from './capedit.js';
+import { autoCaptionPanel, toggleHighlight, splitCaption } from './autocaption.js'; // Dec 24 2026: free auto captions
 import { kfShift } from './keyframes.js';
 import { textEditor } from './textpanel.js'; // Dec 24 2026: one CapCut-style text editor (Text · Bubble · Effects · Animation · Voice)
 import { openCover } from './coverpage.js';

@@ -64,7 +64,7 @@ async function run() {
     const r = await hear(S.P, { lang: cfg.code, src, fillers: !!cfg.fil, say: (p, n) => m.set(p * (cfg.to ? 0.9 : 1), n), stopped: () => stopped }); if (stopped) return; if (S.P !== P && S.P.id !== P.id) { m.close(); return; }
     let words = r.words, total = r.total, n0 = S.undo.length; const fil = words.filter(w => FILLER.test(w.w)); if (!cfg.fil) words = words.filter(w => !FILLER.test(w.w));
     else if (fil.length) { m.close(); if (await askFillers(fil)) { const before = totalDur(S.P); cutTimes(fil.map(w => [w.s, w.e])); const gone = before - totalDur(S.P); let sum = 0; const all = fil.reduce((a, w) => a + w.e - w.s, 0) || 1, k = gone / all, out = []; for (const w of words) { if (fil.includes(w)) sum += (w.e - w.s) * k; else out.push({ ...w, s: w.s - sum, e: w.e - sum }); } words = out; total = totalDur(S.P); } }
-    const caps = group(words, total); if (!caps.length) { m.close(); return toast('No speech found in the video'); }
+    const caps = group(words, total, cfg.n || 4); if (!caps.length) { m.close(); return toast('No speech found in the video'); }
     let trans = null; if (cfg.to && cfg.to !== r.lang) { m.set(0.93, 'Translating'); trans = await translate(caps.map(c => c.t), cfg.to, r.lang).catch(e => { console.warn('translate', e.message); return null; }); if (stopped) return; }
     m.set(1, 'Done'); place(caps); if (trans) place(caps.map((c, i) => ({ ...c, t: trans[i], wt: null })), { add: true, put: { y: 0.89, size: 54 } }); S.undo.splice(n0 + 1); m.close(); closePanel();
     toast(cfg.to && cfg.to !== r.lang && !trans ? `${caps.length} captions added. Translation needs your free Gemini key` : `${caps.length} captions added. Move or resize one, all of them follow`, 4500);
