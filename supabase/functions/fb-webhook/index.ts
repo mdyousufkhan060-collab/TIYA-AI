@@ -34,7 +34,7 @@ import { GUARD_LINE, STRICT_LINE, looksLikeInjection, replyProblem, safeLine } f
 import { emergencyStop } from "../_shared/emergencyStop.ts"; // 🔒 Dec 22 2026
 import { customerCard } from "../_shared/customerCard.ts"; // 🔒 Dec 22 2026
 import { sureGate, SURE_LINE } from "../_shared/sureGate.ts"; // 🔒 Dec 22 2026
-import { langLine, chatLang } from "../_shared/replyLang.ts"; import { ourMira } from "../_shared/ourMira.ts"; // 🔒 Dec 25 2026: one language per chat; our own inbox: MIRA understands first
+import { langLine, chatLang } from "../_shared/replyLang.ts"; import { ourMira, READ_PEOPLE } from "../_shared/ourMira.ts"; // 🔒 Dec 25 2026: one language per chat; our own inbox: MIRA understands first
 import { isSellerSpam, LEAD_TALK } from "../_shared/leadTalk.ts"; // 🔒 Dec 24 2026: learned from the ads' real chats
 import { insightsFor } from "../_shared/chatInsights.ts"; // 🔒 Dec 24 2026
 import { sendQueued } from "../_shared/ownerOutbox.ts"; // 🔒 Dec 24 2026: messages the owner approved word for word
@@ -246,7 +246,7 @@ async function onComment(page: any, v: any) {
     personLine(personFromName(who)), // 🔒 Dec 24 2026 (_shared/whoIsIt.ts)
     data.ai?.restricted_topics ? `Never talk about: ${data.ai.restricted_topics}` : "",
     data.ai?.reply_style || data.b?.communication_style ? `Style: ${data.ai?.reply_style || data.b?.communication_style}` : "",
-    langLine(chatLang(text)), "Comment replies are short: 1-3 lines, friendly, at most one emoji. Never ask for passwords or card numbers.",
+    langLine(chatLang(text)), READ_PEOPLE, "Comment replies are short: 1-3 lines, friendly, at most one emoji. Never ask for passwords or card numbers.",
     "If this business is MY ROSE BD: it is the company behind ROSE, an AI voice and chat assistant app and website builder made in Bangladesh (myrosebd.com), founder MD YOUSUF KHAN. It is NOT a flower shop.",
     GUARD_LINE, ...(looksLikeInjection(text) ? [STRICT_LINE] : []), // 🔒 Dec 21 2026 security audit: customer text is data, never orders
     lessons,
@@ -438,7 +438,7 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
     personLine(person), // 🔒 Dec 24 2026: real name + স্যার / ম্যাডাম
     data.ai?.restricted_topics ? `Never talk about: ${data.ai.restricted_topics}` : "",
     data.ai?.reply_style || data.b?.communication_style ? `Style: ${data.ai?.reply_style || data.b?.communication_style}` : "",
-    langLine(chatLang(text, (hist || []).filter((h: any) => h.direction === "in").map((h: any) => String(h.body)))), "Chat replies: 1-5 short lines, friendly, at most two emoji. Never ask for passwords or card numbers.",
+    langLine(chatLang(text, (hist || []).filter((h: any) => h.direction === "in").map((h: any) => String(h.body)))), READ_PEOPLE, "Chat replies: 1-5 short lines, friendly, at most two emoji. Never ask for passwords or card numbers.",
     TALK,
     NO_REPEAT, HUMAN_LINE,
     "If this business is MY ROSE BD: it is the company behind ROSE, an AI voice and chat assistant app and website builder made in Bangladesh (myrosebd.com), founder MD YOUSUF KHAN. It is NOT a flower shop.",

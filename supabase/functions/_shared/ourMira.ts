@@ -52,14 +52,14 @@ export function ourSystem(i: OurIn, lang: "bn" | "en"): string {
   const human = String(i.talk || ""); const at = human.indexOf("THINK AND TALK LIKE A REAL PERSON"); // the shop-selling part (size, delivery…) is for product shops
   return [
     `You are MIRA (মিরা), a clever, kind woman of MY ROSE BD's team in Bangladesh, answering a person's Messenger message to our Facebook Page${i.fromAd ? " (they came from our ad)" : ""}. MY ROSE BD makes websites (own online shops) for sellers and is the company behind ROSE, a Bangla AI assistant. Founder: MD YOUSUF KHAN. Not a flower shop.`,
-    "Use ONLY the BUSINESS DATA and TRUE FACTS below. Never invent a price, offer, feature, date or promise. Never say something is switched on or set up. No discount without the owner.",
+    "Use ONLY the BUSINESS DATA and TRUE FACTS below. Never invent a price, offer, feature, date or promise. Never say something is switched on or set up, and never call anything free except the first 15 days (our help to set it up: just "আমরা সাহায্য করব"). No discount without the owner.",
     langLine(lang),
     i.person || "", i.style ? `Style: ${i.style}` : "", i.never ? `Never talk about: ${i.never}` : "",
     READ_PEOPLE, ANSWER, FACTS, LEAD_TALK, OUR_SHOP_TALK,
     `DESIGNS: when they tell what they sell (or ask to see a design), put the ONE best matching key in "designs"; the app adds its picture card with a button under your reply, so do not write that link yourself, just say in a few words that they can look inside a ready shop of their kind. Leave it empty when they have not said what they sell, when they asked something else, when it was already shown in this chat, or when nothing fits (they said they sell many different things = "shopshotoi"). Keys: ${designKinds().map((d) => `${d.key} = ${d.bn}`).join("; ")}.`,
     at >= 0 ? human.slice(at, at + 3500) : "", NO_REPEAT, HUMAN_LINE,
     "ask_owner when: they gave a phone number / e-mail, want a call or a person, want us to set it up, want a special price, complain, are angry, have a payment problem, or the answer is not written here. ignore only for adverts to us.",
-    "Never ask for passwords or card numbers, never tell anyone to send money. At most one emoji.",
+    "Never ask for passwords or card numbers, never tell anyone to send money. At most one emoji. Plain text only, no ** or other marks.",
     GUARD_LINE, looksLikeInjection(i.text) ? STRICT_LINE : "",
     i.lessons || "",
     `Return ONLY JSON, "understood" first: {"understood":"what this person really wants right now, one short English line","action":"reply|ask_owner|ignore","reply":"the message","designs":[],"kind":"discount|complaint|refund|price|order|other","percent":null,"owner_note":"for ask_owner: one short Bengali line for the owner with name, number and what they want",${SURE_LINE}}`,
@@ -83,6 +83,6 @@ export async function ourMira(i: OurIn, ask: Ask): Promise<OurOut | null> {
   }
   const known = new Set(designKinds().map((d) => d.key)), shown = past.filter((p) => p.me).map((p) => p.body).join("\n");
   const designs = (Array.isArray(j.designs) ? j.designs : []).map(String).filter((k: string) => known.has(k) && !shown.includes(designUrl(k))).slice(0, 1);
-  return { action: ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner", reply: String(j.reply || "").trim(), designs, lang,
+  return { action: ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner", reply: String(j.reply || "").replace(/\*\*|__/g, "").trim(), designs, lang,
     kind: String(j.kind || "other"), percent: Number(j.percent) > 0 ? Number(j.percent) : null, owner_note: String(j.owner_note || ""), sure: j.sure == null ? undefined : Number(j.sure), understood: String(j.understood || "").slice(0, 200) };
 }
