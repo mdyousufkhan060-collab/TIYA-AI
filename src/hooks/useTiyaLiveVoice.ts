@@ -4,6 +4,7 @@ import { vtrace } from '../lib/voiceTrace';
 import { CaptionPacer } from '../lib/captionPacer';
 import { ECHO_ALL, noteEcho } from '../lib/echoAll';
 import { startMicTap, type MicTap } from '../lib/micTap';
+import { guardMic } from '../lib/micGuard';
 import { diag } from '../lib/voiceDiag';
 import { createLiveSocket } from '../lib/clientApi';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -538,7 +539,9 @@ export function useTiyaLiveVoice({
           // zeros IN THE MIDDLE of a talk (not muted), so his 2nd question was never heard. A mid-talk run of ~3 s of exact
           // zeros (mic not muted) now opens the mic again, up to 3 times per talk, and notes it in the check-up.
           let midZero = 0; let midReopens = 0;
+          let micBlocks = 0; let guardTook = false; // 🔒 Dec 25 2026: micGuard.ts (no block at all from the mic)
           const onBlock = (raw: Float32Array) => {
+            micBlocks++;
             if (!gotSound) {
               for (let i = 0; i < raw.length; i++) if (raw[i] !== 0) { gotSound = true; break; }
               if (!gotSound && ++zeroBlocks >= 40 && !reopened) { reopened = true; void reopenPlain(); }
@@ -577,7 +580,18 @@ export function useTiyaLiveVoice({
             if (!isVoiceMuted()) wsRef.current.send(JSON.stringify({ type: 'audio', data: base64 }));
           };
           void startMicTap(inputCtx, source, onBlock).then((tap) => {
-            if (wsRef.current) processorRef.current = tap; else tap.disconnect();
+            if (wsRef.current && !guardTook) processorRef.current = tap; else tap.disconnect();
+          });
+          guardMic({
+            alive: () => wsRef.current === ws, blocks: () => micBlocks, ctx: inputCtx, out: outputCtxRef.current, stream, onBlock,
+            take: (ctx2, st2, tap2) => {
+              guardTook = true;
+              try { processorRef.current?.disconnect(); } catch { /* gone */ }
+              const old = inputCtx; inputCtx = ctx2; inputCtxRef.current = ctx2; void old.close().catch(() => undefined);
+              mediaStreamRef.current = st2; processorRef.current = tap2;
+              diag.setup('guard-script', ctx2.sampleRate);
+            },
+            tell: (bn) => callbacksRef.current.onAppendVoiceMessage('assistant', bn),
           });
         } else if (msg.type === 'input_transcript' && msg.text) {
           heardAtRef.current = Date.now(); // 🔒 Dec 12 2026: his last word (voiceTrace.ts)
