@@ -1,4 +1,5 @@
 // MY ROSE BD Editing — start: home page (banner, tools, projects), tabs, menu, light/dark, install, back button.
+import { templatesPage } from './tvpage.js'; // 🔒 Dec 25 2026
 import { homeVideo } from './homevideo.js'; // Dec 24 2026 23:49 (owner): his video in place of the picture banners (homebanners.js stays unused)
 import { S, newProject, setProject, listProjects, openProject, deleteProject, saveNow, uid, change, select, probeMedia, emit } from './store.js';
 import { initEditor, showProject } from './editor.js';
@@ -129,33 +130,8 @@ function closeAllTools(silent) {
   if (!silent && history.state && history.state.all) history.back();
 }
 
-// ---------- templates ----------
-const TPLS = [
-  { n: 'Facebook Reel', d: '9:16 · with text', ratio: '9:16', bg: '#000000', texts: [{ text: 'TODAY ONLY', y: 0.18, size: 120, st: 'offer' }, { text: 'Order now', y: 0.82, size: 80, st: 'yellow' }] },
-  { n: 'Product offer', d: '1:1 · price and discount', ratio: '1:1', bg: '#e11d48', texts: [{ text: '50% OFF', y: 0.2, size: 170, st: 'title' }, { text: 'Only 499 Tk', y: 0.8, size: 100, st: 'clean' }] },
-  { n: 'YouTube video', d: '16:9 · title', ratio: '16:9', bg: '#000000', texts: [{ text: 'Video title', y: 0.15, size: 110, st: 'classic' }] },
-  { n: 'Islamic quote', d: '9:16 · quote', ratio: '9:16', bg: '#0b0b0b', texts: [{ text: 'With hardship\ncomes ease', y: 0.5, size: 110, st: 'quote' }] },
-  { n: 'Story', d: '9:16 · photo story', ratio: '9:16', bg: '#ffffff', texts: [{ text: 'My day', y: 0.12, size: 110, st: 'neon' }] },
-  { n: 'Instagram post', d: '4:5 · clean text', ratio: '4:5', bg: '#111111', texts: [{ text: 'New collection', y: 0.88, size: 100, st: 'subtitle' }] },
-];
-const TST = {
-  offer: { color: '#ffffff', bg: '#e11d48', font: 'Hind Siliguri', weight: 800 },
-  yellow: { color: '#facc15', stroke: '#000000', strokeW: 0.14, font: 'Hind Siliguri', weight: 800, shadow: true },
-  title: { color: '#ffffff', stroke: '#111111', strokeW: 0.08, font: 'Poppins', weight: 800, shadow: true },
-  clean: { color: '#111111', bg: '#ffffff', font: 'Hind Siliguri', weight: 700 },
-  classic: { color: '#ffffff', stroke: '#000000', strokeW: 0.12, font: 'Hind Siliguri', weight: 700, shadow: true },
-  quote: { color: '#ffffff', font: 'Noto Serif Bengali', weight: 700, shadow: true },
-  neon: { color: '#e11d48', font: 'Poppins', weight: 800, shadow: false },
-  subtitle: { color: '#ffffff', bg: 'rgba(0,0,0,.6)', font: 'Hind Siliguri', weight: 600 },
-};
-$('tpls').innerHTML = TPLS.map((t, i) => { const s = TST[t.texts[0].st]; return `<button data-i="${i}"><div class="pv" style="background:${t.bg};color:${s.color}"><span style="${s.bg ? `background:${s.bg};padding:2px 8px` : ''}">${t.texts[0].text.replace(/\n/g, '<br>')}</span></div><b>${t.n}</b><small class="bn">${t.d}</small></button>`; }).join('');
-$('tpls').querySelectorAll('button').forEach(b => b.onclick = () => {
-  const t = TPLS[+b.dataset.i];
-  const P = newProject({ ratio: t.ratio, bg: t.bg, name: t.n });
-  P.texts = t.texts.map(x => ({ id: uid(), kind: 'text', text: x.text, start: 0, dur: 5, x: 0.5, y: x.y, size: x.size, stroke: '', strokeW: 0, bg: '', shadow: false, rot: 0, opacity: 1, anim: { in: 'pop', out: 'fade', dur: 0.4 }, ...TST[x.st] }));
-  openEditor(P);
-  toast('Tap ＋ below to add your video or photo', 3200);
-});
+// ---------- templates (tvpage.js) ----------
+templatesPage(document.querySelector('.page[data-page="templates"]'), { openEditor: P => openEditor(P), autocut: () => { const t = HOME_TOOLS.find(x => x[0] === 'autocut'); runHomeTool('autocut', t[2]); } });
 
 // ---------- AI list ----------
 const AI = [

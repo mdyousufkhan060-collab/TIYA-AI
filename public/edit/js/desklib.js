@@ -10,6 +10,7 @@ import { ccTransitionPanel } from './transpanel.js';
 import { stickerPanel } from './stickerpanel.js';
 import { textFxPanel } from './textfxpanel.js';
 import { editCaptions } from './capedit.js';
+import { musicList } from './musicpanel.js';
 import { autoCaptionPanel, capTemplates, applyCapTpl } from './autocaption.js';
 import { SFX, makeSfx } from './sfx.js';
 import { transcriptPanel, pickCaps, saveCaps, splitScenes, syncSound, recordScreen, capsFrom } from './desktools.js';
@@ -20,7 +21,7 @@ const TABS = [['media', 'Media'], ['audio', 'Audio'], ['text', 'Text'], ['sticke
 const SOON = 1;
 const SUBS = {
   media: [['Import'], ['Timeline'], ['Colors'], ['Generate', SOON], ['Stock library', SOON]],
-  audio: [['Import'], ['Sound effects'], ['Text to voice'], ['Music', SOON], ['Speech to song', SOON]],
+  audio: [['Import'], ['Sound effects'], ['Text to voice'], ['Music'], ['Speech to song', SOON]],
   text: [['Add text'], ['Text effects'], ['Text template'], ['AI text FX', SOON]],
   stickers: [], transitions: [], filters: [],
   effects: [['Video effects'], ['Body effects']],
@@ -46,7 +47,7 @@ function target() { const it = S.sel && findItem(S.sel.id); if (it && it.media &
 const dummy = () => ({ id: '-', adj: {}, trans: { type: 'none', dur: 0.5 }, filter: 'none', effect: 'none' });
 function play(it, a, len) { const st = ops.startOf(it); player.pause(); player.seek(Math.max(0, st + a)); player.play(); clearTimeout(play.t); play.t = setTimeout(() => player.pause(), len * 1000); }
 const DO = {
-  'media/Import': () => page(mediaPage), 'media/Timeline': () => page(b => mediaPage(b, true)), 'media/Colors': () => page(colorPage), 'audio/Import': () => page(audioPage), 'audio/Sound effects': () => page(sfxPage), 'audio/Text to voice': () => runTool('tts', 'ok'),
+  'media/Import': () => page(mediaPage), 'media/Timeline': () => page(b => mediaPage(b, true)), 'media/Colors': () => page(colorPage), 'audio/Import': () => page(audioPage), 'audio/Music': () => page(musicList), 'audio/Sound effects': () => page(sfxPage), 'audio/Text to voice': () => runTool('tts', 'ok'),
   'text/Add text': () => page(textPage), 'text/Text effects': () => textFxPanel({ tab: 'fx', onAdd: picked }), 'text/Text template': () => textFxPanel({ tab: 'tt', onAdd: picked }), 'templates/Text template': () => textFxPanel({ tab: 'tt', onAdd: picked }),
   stickers: () => stickerPanel({ onAdd: picked }),
   effects: () => { const it = ref = target(); effectPanel(it || dummy(), { preview: () => it ? play(it, 0, Math.min(2.5, ops.lenOf(it))) : toast('Add a video or photo first') }); headClick(sub.effects === 'Body effects' ? 1 : 0); },

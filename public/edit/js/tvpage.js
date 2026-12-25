@@ -1,0 +1,80 @@
+// 🔒 Dec 25 2026 17:47 (owner's recording): the Templates page. Search + AutoCut on top, the row of kinds with ▾, two columns of moving samples.
+// Tap one → it plays big with its music → Use template → choose photos / videos → the video is ready in the editor. All free. Own file.
+import { TPL, CATS } from './tvdata.js';
+import { MUSIC } from './tvmusic.js';
+import { probeMedia } from './store.js';
+import { toast, pickFiles } from './tools.js';
+import { build, fontsOf } from './tvbuild.js';
+import { linkFonts } from './fonts.js';
+import * as player from './player.js';
+
+const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const I = (d, w = 20, f = 'none') => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="${f}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const HEART = '<path d="M12 20s-7.5-4.6-9-9.2C1.8 7 4.2 4.5 7 4.5c2 0 3.8 1.1 5 3 1.2-1.9 3-3 5-3 2.8 0 5.2 2.5 4 6.3-1.5 4.6-9 9.2-9 9.2z"/>';
+const IC = { find: I('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>'), dn: I('<path d="M6 9l6 6 6-6"/>'), x: I('<path d="M5 5l14 14M19 5L5 19"/>', 24), cut: I('<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M8 15L18 3M16 15L6 3"/>', 11), note: I('<path d="M9 18V5l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/>', 14), on: I('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>', 22), off: I('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9l5 6M21 9l-5 6"/>', 22), up: I('<path d="M6 15l6-6 6 6"/>', 22), dn2: I('<path d="M6 9l6 6 6-6"/>', 22) };
+const KEY = 'mrbd-tv-saved', saved = new Set((() => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } })()), keep = () => { try { localStorage.setItem(KEY, JSON.stringify([...saved])); } catch { /* private window */ } };
+const file = (t, x) => `/edit/tv/${t.id}.${x}?v=2`, MIX = (() => { let s = 11; const mix = L => { L = [...L]; for (let i = L.length - 1; i > 0; i--) { s = (s * 1103515245 + 12345) & 0x7fffffff; const j = s % (i + 1); [L[i], L[j]] = [L[j], L[i]]; } return L; }; return [...mix(TPL.filter(t => t.c.includes('you'))), ...mix(TPL.filter(t => !t.c.includes('you')))]; })();
+const label = k => (CATS.find(c => c[0] === k) || ['', ''])[1];
+const hay = t => [t.n, ...t.c, ...t.c.map(label), ...t.x, MUSIC[t.m].n, MUSIC[t.m].c].join(' ').toLowerCase();
+let cat = 'you', q = '', list = [], shown = 0, root, grid, O = {}, eye, more;
+
+const listOf = () => (q ? TPL.filter(t => q.toLowerCase().split(/\s+/).every(w => hay(t).includes(w))) : cat === 'you' ? MIX : cat === 'fav' ? TPL.filter(t => saved.has(t.id)).reverse() : TPL.filter(t => t.c.includes(cat)));
+function heart(t, w) { const b = el('button', 'tv-h' + (saved.has(t.id) ? ' on' : ''), I(HEART, w, saved.has(t.id) ? 'currentColor' : 'none')); b.setAttribute('aria-label', 'Save'); b.onclick = e => { e.stopPropagation(); const on = !saved.has(t.id); on ? saved.add(t.id) : saved.delete(t.id); keep(); b.classList.toggle('on', on); b.innerHTML = I(HEART, w, on ? 'currentColor' : 'none'); if (on) toast('Saved'); }; return b; }
+function card(t, i) {
+  const c = el('div', 'tv-c'), tall = t.r === '1:1' ? '1' : i % 5 === 1 || i % 5 === 4 ? '3/4' : '9/16'; c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-label', t.n);
+  c.innerHTML = `<div class="im" style="aspect-ratio:${tall};background-image:url(${file(t, 'jpg')})"><video muted loop playsinline preload="none"></video><em>${IC.cut}${t.p}</em></div><b>${t.n}</b><small><img src="/edit/img/icon-192.png" alt="">MY ROSE BD<i>Free</i></small>`;
+  c.querySelector('.im').appendChild(heart(t, 17)); c._t = t; c.onclick = () => open(list.indexOf(t)); c.onkeydown = e => { if (e.key === 'Enter') c.onclick(); }; eye.observe(c); return c;
+}
+function add() { const cols = grid.children; for (let k = 0; k < 14 && shown < list.length; k++, shown++) { let low = cols[0]; for (const x of cols) if (x.offsetHeight < low.offsetHeight - 4) low = x; low.appendChild(card(list[shown], shown)); } more.classList.toggle('hide', shown >= list.length); }
+function fill() {
+  list = listOf(); shown = 0; eye.disconnect(); const n = Math.max(2, Math.min(7, Math.floor(grid.clientWidth / 175))); grid.innerHTML = ''; for (let i = 0; i < n; i++) grid.appendChild(el('div', 'tv-col')); grid.dataset.n = n;
+  root.querySelectorAll('.tv-k button').forEach(b => b.classList.toggle('a', !q && b.dataset.k === cat)); const e = root.querySelector('.tv-e'); e.classList.toggle('hide', !!list.length); e.textContent = q ? 'Nothing found. Try another word.' : 'Tap ♡ on a template to keep it here.'; add(); add();
+}
+function pick(k) { cat = k; q = ''; root.querySelector('input').value = ''; root.querySelector('.tv-all').classList.add('hide'); fill(); const a = root.querySelector('.tv-k .a'), r = a && a.parentElement; if (a) r.scrollTo({ left: a.offsetLeft - r.clientWidth / 2 + a.offsetWidth / 2, behavior: 'smooth' }); }
+const rest = () => { if (grid) grid.querySelectorAll('video').forEach(v => v.pause()); };
+
+/** o: { openEditor(P), autocut() } */
+export function templatesPage(page, o) {
+  O = o; page.innerHTML = ''; root = el('div', 'tv'); page.appendChild(root);
+  root.innerHTML = `<div class="tv-top"><form class="tv-s"><input type="search" placeholder="Search templates" aria-label="Search templates" enterkeyhint="search"><button aria-label="Search">${IC.find}</button></form><button class="tv-ac">${I('<rect x="3" y="5" width="18" height="13"/><path d="M10 9l5 2.5-5 2.5z"/><path d="M15 21l2-3 2 3"/>')}<span>AutoCut</span></button></div><div class="tv-r"><div class="tv-k">${CATS.map(([k, n]) => `<button data-k="${k}">${n}</button>`).join('')}</div><button class="tv-dn" aria-label="All kinds">${IC.dn}</button></div><div class="tv-all hide">${CATS.map(([k, n]) => `<button data-k="${k}">${n}</button>`).join('')}</div><div class="tv-g"></div><p class="tv-e hide"></p><div class="tv-m"></div>`;
+  grid = root.querySelector('.tv-g'); more = root.querySelector('.tv-m');
+  root.querySelectorAll('[data-k]').forEach(b => b.onclick = () => pick(b.dataset.k)); root.querySelector('.tv-dn').onclick = () => root.querySelector('.tv-all').classList.toggle('hide'); root.querySelector('.tv-ac').onclick = o.autocut;
+  let tm = 0; const inp = root.querySelector('input'); inp.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { q = inp.value.trim(); fill(); }, 220); }; root.querySelector('form').onsubmit = e => { e.preventDefault(); clearTimeout(tm); q = inp.value.trim(); inp.blur(); fill(); };
+  // only the samples on the screen are loaded and move; the others stay a small picture
+  const still = matchMedia('(prefers-reduced-motion:reduce)').matches || (navigator.connection && navigator.connection.saveData);
+  eye = new IntersectionObserver(es => { for (const e of es) { const v = e.target.querySelector('video'); if (e.isIntersecting && !still && !big) { if (!v.src) { v.src = file(e.target._t, 'mp4'); v.onplaying = () => v.classList.add('on'); } v.play().catch(() => {}); } else { v.pause(); if (e.intersectionRatio === 0 && v.src && Math.abs(e.boundingClientRect.top) > innerHeight * 2) { v.classList.remove('on'); v.removeAttribute('src'); v.load(); } } } }, { threshold: [0, 0.35] });
+  new IntersectionObserver(e => { if (e[0].isIntersecting && shown && shown < list.length) add(); }, { rootMargin: '700px' }).observe(more);
+  let done = false; const see = () => { if (page.offsetParent && (!done || +grid.dataset.n !== Math.max(2, Math.min(7, Math.floor(grid.clientWidth / 175))))) { done = true; fill(); } else if (!page.offsetParent) rest(); }; new ResizeObserver(see).observe(page); see();
+  addEventListener('popstate', () => { if (big) shut(); }); document.addEventListener('visibilitychange', () => { if (document.hidden) { rest(); if (big) big.querySelector('video').pause(); } });
+}
+
+// ---------- one template, big, with its music ----------
+let big = null, at = 0, quiet = false;
+function shut() { if (!big) return; big.querySelector('video').pause(); big.remove(); big = null; removeEventListener('keydown', keys, true); eye.disconnect(); grid.querySelectorAll('.tv-c').forEach(c => eye.observe(c)); }
+const keys = e => { if (e.key === 'Escape') { e.stopPropagation(); history.back(); } else if (e.key === 'ArrowDown') step(1); else if (e.key === 'ArrowUp') step(-1); };
+const step = d => { const n = at + d; if (n < 0 || n >= list.length) return; at = n; show(d); };
+function open(i) {
+  at = Math.max(0, i); rest(); big = el('div', 'tv-b', `<video loop playsinline></video><button class="x" aria-label="Close">${IC.x}</button><button class="snd" aria-label="Sound"></button><div class="nav"><button aria-label="Previous">${IC.up}</button><button aria-label="Next">${IC.dn2}</button></div><div class="hs"></div><div class="inf"></div>`); document.body.appendChild(big);
+  history.pushState({ s: 'home', tab: 'templates', tv: 1 }, '', '/edit/#templates'); big.querySelector('.x').onclick = () => history.back(); const v = big.querySelector('video'), s = big.querySelector('.snd'), snd = () => { v.muted = quiet; s.innerHTML = quiet ? IC.off : IC.on; }; s.onclick = () => { quiet = !quiet; snd(); }; snd();
+  v.onclick = () => (v.paused ? v.play() : v.pause()); const [u, d] = big.querySelectorAll('.nav button'); u.onclick = () => step(-1); d.onclick = () => step(1); addEventListener('keydown', keys, true);
+  let y0 = null; big.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true }); big.addEventListener('touchend', e => { if (y0 == null) return; const dy = e.changedTouches[0].clientY - y0; y0 = null; if (Math.abs(dy) > 60) step(dy < 0 ? 1 : -1); }, { passive: true }); show(0);
+}
+function show(d) {
+  const t = list[at], v = big.querySelector('video'), f = big.querySelector('.inf'), side = big.querySelector('.hs'); v.poster = file(t, 'jpg'); v.src = file(t, 'mp4'); v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+  if (d) { v.style.animation = 'none'; void v.offsetWidth; v.style.animation = `tv${d > 0 ? 'up' : 'dn'} .25s`; }
+  f.innerHTML = `<b>${t.n}</b><p>${t.p} ${t.p > 1 ? 'photos or videos' : 'photo or video'} · ${t.r} · Free</p><p class="mu">${IC.note}<span>${MUSIC[t.m].n} · MY ROSE BD</span></p>`; const go = el('button', 'go', 'Use template'); go.onclick = () => use(t); f.appendChild(go); side.innerHTML = ''; side.appendChild(heart(t, 26));
+  const [u, w] = big.querySelectorAll('.nav button'); u.disabled = !at; w.disabled = at >= list.length - 1; v.setAttribute('aria-label', t.n);
+}
+
+// ---------- the user's own pictures go in ----------
+let busy = false;
+async function use(t) {
+  if (busy) return; toast(`Choose ${t.p} ${t.p > 1 ? 'photos or videos' : 'photo or video'}`, 2600); const F = await pickFiles('filePick', true); if (!F.length || busy) return; busy = true; if (big) big.querySelector('video').pause();
+  const w = el('div', 'tv-w', '<div><i></i><b>Making your video…</b><small></small></div>'); document.body.appendChild(w); const say = s => { w.querySelector('small').textContent = s; };
+  try {
+    const ids = []; for (const [i, f] of F.slice(0, t.p).entries()) { say(`Opening ${i + 1} of ${Math.min(F.length, t.p)}`); try { const m = await probeMedia(f, f.name); if (m.kind !== 'audio' && m.w) ids.push(m.id); } catch { /* the next one */ } }
+    if (!ids.length) throw new Error('These files could not be opened'); say('Putting it on the music'); await linkFonts(); const P = await build(t, ids); await Promise.race([Promise.all(fontsOf(P).map(f => document.fonts.load(`700 40px "${f}"`, 'Aঅ').catch(() => {}))), new Promise(r => setTimeout(r, 4000))]);
+    shut(); O.openEditor(P); setTimeout(() => player.play(), 700); // it plays by itself once it is there
+    setTimeout(() => toast(F.length > t.p ? `The first ${t.p} were used. Tap any text or picture to change it` : 'Ready! Tap any text or picture to change it', 4200), 500);
+  } catch (e) { console.warn('template', e); toast(e.message === 'music' ? 'The music did not load. Check your internet' : 'Did not work: ' + String(e.message || e).slice(0, 90), 4500); } finally { busy = false; w.remove(); }
+}
