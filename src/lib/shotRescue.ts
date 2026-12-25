@@ -8,7 +8,7 @@
 import { runShotTool, shotAskedAt, shotChatLine } from './shotTool';
 import { vtrace } from './voiceTrace';
 
-const SHOT = /স্ক্র[িী]ন\s*-?\s*শ[টর]|screen\s*-?\s*shot/i;
+const SHOT = /স্ক্র[িী]ন(ের|টার|টা)?\s*-?\s*(একটা|একটু|এর)?\s*শ[টর]|screen\s*-?\s*(ekta|er)?\s*sho(r)?t/i; // Dec 25 2026: "মোবাইলের স্ক্রিন একটা শর্ট নাও"
 const PROMISE = /(নিচ্ছি|দিচ্ছি|তুলছি|পাঠাচ্ছি|রাখছি|নিয়ে নিচ্ছি|নেব|পাঠাব)/;
 export const promisedShot = (heard: string, said: string) => PROMISE.test(said) && (SHOT.test(heard) || SHOT.test(said)) && !/[?？]\s*$/.test(said.trim());
 

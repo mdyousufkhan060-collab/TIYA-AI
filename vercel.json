@@ -259,7 +259,7 @@
   "redirects": [
     {
       "source": "/android",
-      "destination": "/apk/rose-62.apk",
+      "destination": "/apk/rose-65.apk",
       "permanent": false
     },
     {

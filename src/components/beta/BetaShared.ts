@@ -4,16 +4,19 @@
  * Admin › BETA & UPDATE. Shared by HELP & FEEDBACK, APP UPDATE, the update pop-up, /beta and ROSE SUPPORT.
  */
 import { supabase } from '../../lib/supabase';
+import { isPlayApp } from '../../lib/playApp';
 
 export type BetaInfo = { version: string; apk: string; notes: string; force: boolean; group: string };
-export const BETA_KEYS = ['beta_version', 'beta_apk_url', 'beta_notes', 'beta_force', 'tester_group_url'];
+export const BETA_KEYS = ['beta_version', 'beta_apk_url', 'beta_notes', 'beta_force', 'tester_group_url', 'play_version'];
 
-export async function loadBeta(): Promise<BetaInfo> {
+/** 🔒 Dec 25 2026 21:46 (owner: UPDATE opened the Play Store, where the new version was not yet): the Google Play app compares with
+ *  play_version (what is really on Play), the website APK with beta_version. raw = the admin's form, always beta_version. */
+export async function loadBeta(raw = false): Promise<BetaInfo> {
   const { data } = await supabase.from('site_settings').select('key, value').in('key', BETA_KEYS);
   const v: Record<string, unknown> = {};
   ((data as Array<{ key: string; value: unknown }>) || []).forEach((r) => { v[r.key] = r.value; });
   const s = (k: string) => (typeof v[k] === 'string' ? String(v[k]) : '');
-  return { version: s('beta_version'), apk: s('beta_apk_url'), notes: s('beta_notes'), force: v.beta_force === true, group: s('tester_group_url') };
+  return { version: !raw && isPlayApp() ? s('play_version') : s('beta_version'), apk: s('beta_apk_url'), notes: s('beta_notes'), force: v.beta_force === true, group: s('tester_group_url') };
 }
 
 /** the version of the ROSE Android app on this phone ('' in a browser) */

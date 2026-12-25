@@ -262,7 +262,7 @@ export const AdminBeta: React.FC = () => {
   const [st, setSt] = useState<Record<string, number> | null>(null);
   const [msg, setMsg] = useState('');
   useEffect(() => {
-    void loadBeta().then((b) => {
+    void loadBeta(true).then((b) => {
       setF(b);
       void supabase.rpc('admin_beta_stats', { p_version: b.version }).then(({ data }) => setSt((data as Record<string, number>) || null));
     });
