@@ -1,7 +1,11 @@
 // 🔒 Dec 25 2026 17:47 (owner: every button must have the right things in it, all free). Own file.
 // One line = one template: name · categories · look (tvbuild.js) · how many photos/videos · music (tvmusic.js) · words · sample pictures · options · shape
 // Add one: write a line, then run docs/tools/tv-preview.py to make its moving sample (tv/<id>.mp4 + .jpg).
-export const CATS = [['fav', 'Saved'], ['you', 'For you'], ['spark', 'Spark✨'], ['eoy', 'EOY🎆'], ['pro', 'Pro'], ['product', 'Product🛍'], ['daily', 'Daily life'], ['selfie', 'Selfie'], ['velo', 'Velocity'], ['ai', 'AI'], ['lyrics', 'Lyrics'], ['love', 'Relationship'], ['friend', 'Friendship'], ['family', 'Family'], ['meme', 'Meme'], ['school', 'School life'], ['travel', 'Travel'], ['anni', 'Anniversary'], ['fashion', 'Fashion'], ['sport', 'Sports'], ['moti', 'Motivation'], ['food', 'Food'], ['bangla', 'বাংলা'], ['islam', 'Islamic']];
+import { R2 } from './tvdata2.js';
+export const CATS = [['follow', 'Following'], ['you', 'For you'], ['spark', 'Spark✨'], ['eoy', 'EOY🎆'], ['pro', 'Pro'], ['product', 'Product🛍'], ['daily', 'Daily life'], ['selfie', 'Selfie'], ['velo', 'Velocity'], ['ai', 'AI'], ['lyrics', 'Lyrics'], ['love', 'Relationship'], ['friend', 'Friendship'], ['family', 'Family'], ['meme', 'Meme'], ['school', 'School life'], ['travel', 'Travel'], ['anni', 'Anniversary'], ['fashion', 'Fashion'], ['sport', 'Sports'], ['moti', 'Motivation'], ['food', 'Food'], ['bangla', 'বাংলা'], ['islam', 'Islamic'], ['fav', 'Saved ♡']];
+// the series a template belongs to: all made by MY ROSE BD. Following one brings its templates under Following
+export const SERIES = { shop: ['ROSE Shop', 'Products, prices, offers', '#e11d48'], cinema: ['ROSE Cinema', 'Film look, travel, big words', '#1d4ed8'], beat: ['ROSE Beat', 'Fast edits on the beat', '#7c3aed'], love: ['ROSE Love', 'Love, weddings, birthdays', '#db2777'], fun: ['ROSE Fun', 'Memes, friends, school', '#ea580c'], bangla: ['ROSE Bangla', 'Bangla words, songs, days', '#15803d'], noor: ['ROSE Noor', 'Eid, Ramadan, Jummah', '#0f766e'], studio: ['ROSE Studio', 'Daily life, selfies, AI', '#475569'] };
+const ser = c => (c.includes('islam') ? 'noor' : c.includes('bangla') ? 'bangla' : ['product', 'food'].includes(c[0]) ? 'shop' : ['velo', 'sport'].includes(c[0]) ? 'beat' : ['love', 'anni', 'family'].includes(c[0]) ? 'love' : ['meme', 'friend', 'school'].includes(c[0]) ? 'fun' : ['travel', 'pro', 'moti', 'lyrics'].includes(c[0]) ? 'cinema' : 'studio');
 const R = [
   // product
   ['Product Promo', 'product you', 'sell', 4, 'shop_now', ['NEW ARRIVAL', 'TOP QUALITY', 'MADE FOR YOU', 'ONLY 990 TK', 'Order in the inbox'], 'watch fashion market home'],
@@ -183,4 +187,4 @@ const R = [
   ['বৃষ্টির দিন', 'bangla daily', 'film', 4, 'slow_motion', ['বৃষ্টির দিন', 'এক কাপ চা', 'আর তুমি'], '18 21 27 book', { f: 'serif', z: 100, fi: 'moon' }],
 ];
 const slug = i => 't' + String(i + 1).padStart(3, '0');
-export const TPL = R.map(([n, c, k, p, m, x, ph, o = {}, r = '9:16'], i) => ({ id: slug(i), n, c: c.split(' '), k, p, m, x, ph: ph.split(' '), o: { ...o }, r: o.sq ? '1:1' : r }));
+export const TPL = [...R, ...R2].map(([n, c, k, p, m, x, ph, o = {}, r = '9:16'], i) => ({ id: slug(i), n, c: c.split(' '), se: ser(c.split(' ')), k, p, m, x, ph: ph.split(' '), o: { ...o }, r: o.sq ? '1:1' : r }));

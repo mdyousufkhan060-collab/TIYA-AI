@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 PH=os.environ.get('PH','/tmp/r2/ph_'); OUT=os.environ.get('OUT','/home/claude/tiya-ai/public/edit/tv'); part=os.environ.get('PART')
 JS="""async ([t,phs])=>{const S=await import('/edit/js/store.js'),B=await import('/edit/js/tvbuild.js'),E=await import('/edit/js/export.js');const ids=[];
 for(const p of phs){const r=await fetch('/__ph/'+p);const m=await S.probeMedia(new File([await r.blob()],p),p);ids.push(m.id)}
-const {TPL}=await import('/edit/js/tvdata.js');const T=TPL.find(x=>x.id===t);const P=await B.build(T,ids);if(T.k==='cut')for(const o of P.overlays)delete o.vis;P.endBanner=false;S.setProject(P);
+const {TPL}=await import('/edit/js/tvdata.js');const T=TPL.find(x=>x.id===t);const P=await B.build(T,ids);if(T.k==='cut'||T.k==='scene')for(const o of P.overlays)delete o.vis;P.endBanner=false;S.setProject(P);
 const F=await import('/edit/js/fonts.js');await F.linkFonts();for(const x of P.texts){try{await document.fonts.load(`${x.weight} 60px "${x.font}"`,x.text)}catch(e){}}
 const r=await E.exportVideo(P,{short:360,fps:24,endBanner:false,bitrate:1.6});const b=r.blob||r;const a=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode.apply(null,a.subarray(i,i+32768));for(const id of ids)S.media.delete(id);return [btoa(s),S.totalDur(P)]}"""
 with sync_playwright() as p:

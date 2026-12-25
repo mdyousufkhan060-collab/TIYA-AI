@@ -1,0 +1,18 @@
+/* 🔒 Dec 25 2026 18:21 (owner: buttons and boxes round everywhere in the editor, not square). Last css file, own file; to undo take its line out of index.html. */
+button,input,textarea,select,.chips button,.btn-red,.btn-line,.bigbtn{border-radius:10px!important}
+/* rows of tabs keep a straight line under them */
+.fp-tabs button,.tp-tabs button,.fl-cats button,.fp-cats button,.cp-tabs button,.dl-t button,#tabs button,#tools .tb,.ph2 .fp-tabs button{border-radius:0!important}#tools .tb.back{border-radius:12px!important}
+#panel{border-radius:18px 18px 0 0!important}.cs-bx{border-radius:20px 20px 0 0!important}.modal .box,#modal .box,.cap-box{border-radius:18px!important;overflow:hidden}#toast{border-radius:14px!important}
+.cs-r,.cs-t,.cs-a,.cs-l{border-radius:12px!important}.cs-t .cs-r,.cs-a .cs-r{border-radius:12px!important}.cs-tp button{border-radius:10px!important;overflow:hidden}.cs-go,.tv-b .go{border-radius:13px!important}.cs-go em{border-radius:7px!important;right:4px}
+.switch,.pu .switch{border-radius:999px!important}.switch i{border-radius:50%!important}
+.list,.row,.lrow .th,.card,.tplsw,.sw,.im{border-radius:12px!important}.tiles button,.stk-t,.ap-p,.sp-g span,.sp-g button,.vc-g button,.tfx-grid button,.cap-grid button,.tp-grid button{border-radius:11px!important;overflow:hidden}.tiles button .sw{border-radius:11px 11px 0 0!important}
+.pu-seg,.ap-seg,.tp-seg,.stk-search,.pu-v,.fp-search,.ce-n div,.pu-al{border-radius:11px!important;overflow:hidden}.pu-seg button,.ap-seg button,.tp-seg button{border-radius:9px!important}.pu-ck{border-radius:5px!important}.ce-n button{border-radius:0!important}
+.colors button,.tp-sw,.pu-col,.stk-sw button,.sws button{border-radius:50%!important}.pu input[type=range]::-webkit-slider-thumb{border-radius:8px!important}input[type=range]{border-radius:9px!important}
+/* timeline */
+#timeline .blk{border-radius:8px!important}#timeline .blk .hl{border-radius:8px 0 0 8px!important}#timeline .blk .hr{border-radius:0 8px 8px 0!important}.blk .lb{border-radius:5px!important}.trn{border-radius:7px!important}.addrow{border-radius:9px!important}.tf-add,.side.cvb{border-radius:12px!important}.tf-ic{border-radius:7px!important}#timeline .hm i{border-radius:10px!important}#timeline .hm b{border-radius:5px!important}
+#editor .hd button,#editor .hd select{border-radius:10px!important}.themeBtn,.ib{border-radius:50%!important}
+#home .tabs,#tabs{border-radius:0!important}.chipst,.tg{border-radius:6px!important}.mu-r .pl{border-radius:50%!important}.mu-r .ad,.mu-k button,.fx-chip{border-radius:999px!important}
+/* templates page */
+.tv-s,.tv-s button{border-radius:12px!important}.tv-s button{border-radius:10px!important}.tv-k button,.tv-all button{border-radius:10px!important}.tv-c .im{border-radius:14px!important}.tv-c small img{border-radius:50%!important}.tv-b .nav button,.tv-b .x,.tv-b .snd{border-radius:50%!important}.tv-w>div{border-radius:18px!important}
+@media (min-width:900px){#panel{border-radius:0!important}.cs-bx{border-radius:18px!important}#dlib .fp-t,#dlib .fp-t .fp-img,#dlib .fp-t .fp-tint,#dlib .fp-t .fp-pb{border-radius:9px!important}#dlib .fp-t .fp-n{border-radius:0 0 9px 9px!important}.dl-f .im,.dl-m .im{border-radius:9px!important}
+#dtl .blk{border-radius:7px!important;overflow:clip}.endblk,.dt-e .endblk{border-radius:8px!important}.dl-g em,.off em,.dl-g button em{border-radius:5px!important}.dl-f .im s,.dl-f .im u,.dl-m .im s,.dl-m .im u{border-radius:5px!important}.dl-r{border-radius:10px!important}#dlib .fp-t{overflow:hidden}}

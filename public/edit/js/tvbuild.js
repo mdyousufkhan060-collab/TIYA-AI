@@ -4,6 +4,7 @@
 import { newProject, defaultClipFields, probeMedia, media, uid } from './store.js';
 import { MUSIC } from './tvmusic.js';
 import { isVA } from './vanimdata.js';
+import { SCENES, DECO2, LOOK2 } from './tvlooks2.js'; // 🔒 Dec 25 2026 18:21: more looks
 
 const W = 1080, H = 1920;
 // ---------- pictures drawn by our own code (backgrounds, cards, small things) ----------
@@ -66,7 +67,7 @@ export async function build(t, ids) {
   const M = i => my[((i % my.length) + my.length) % my.length], an = a => { const q = { in: 'none', out: 'none', combo: 'none', dur: 0.5, ...a }; for (const k of ['in', 'out', 'combo']) if (/^v[ioc]:/.test(q[k]) && !isVA(q[k])) { console.warn('no animation', q[k]); q[k] = 'fade'; } return q; };
   const cutOf = (m, dur) => { if (m.kind === 'image') return { in: 0, out: dur, speed: 1 }; const L = m.dur || dur; if (L >= dur) return { in: Math.min(0.3, (L - dur) / 2), out: Math.min(0.3, (L - dur) / 2) + dur, speed: 1 }; return { in: 0, out: L, speed: Math.max(0.1, L / dur) }; };
   const B = {
-    beat, X, C, o, n: my.length, get end() { return end; },
+    beat, X, C, o, n: my.length, last: () => P.clips[P.clips.length - 1], get end() { return end; },
     /** the next picture on the main track, n beats long. o.tr = transition into the one after it */
     clip(i, n, a = {}) { const m = i && i.id ? i : M(i), d = a.tr ? Math.min(a.td || beat * 0.9, n * beat * 0.8) : 0, dur = n * beat + d, last = P.clips[P.clips.length - 1];
       // a picture that comes in with a move: the one before stays under it for a moment, so it is never black between them
@@ -110,7 +111,7 @@ const LOOK = {
   // white bar on top with the joke, the picture under it
   async meme(b, t) { const o = b.o, k = o.k || 6, X = b.X, N = t.p; const T = N * k; await b.bg('plain', T, [o.bg || '#ffffff']); for (let i = 0; i < N; i++) { b.pan(i, 0, 0.2, 0.94, 1.04, i * k, k, { an: { in: i ? 'vi:shake-away' : 'none', dur: 0.4 }, fx: i === N - 1 ? 'beatzoom' : 'none' }); b.text(X[i], 'clean', -0.66, o.z || 82, i * k, k, { an: { in: i ? 'pop' : 'none' }, color: o.tc || '#111', shadow: false }); if (o.em) b.text(o.em[i % o.em.length], 'clean', 0.5, 190, i * k + 1, k - 1, { x: i % 2 ? 0.24 : 0.78, an: { in: 'pop', combo: 'wobble' }, shadow: false }); } },
   // a heart (or circle) with the picture in it
-  async heart(b, t) { const o = b.o, k = o.k || 4, N = t.p, X = b.X, T = N * k; await b.bg(o.bk || 'bokeh', T, o.pc || ['#4a0d2b', '#ff6f9f']); for (let i = 0; i < N; i++) b.pan(i, 0, -0.06, 0.86, 0.86, i * k, i < N - 1 ? k + 0.5 : k, { mask: o.mask || 'heart', an: { in: ['pop', 'zoomin', 'spin'][i % 3], dur: 0.5, combo: 'breathe' } }); if ((o.mask || 'heart') === 'heart') await b.deco('heartline', 0, -0.06, 0.95, 0, T, { an: { combo: 'breathe' } }); b.text(X[0], o.f || 'love', -0.66, o.z || 150, 0, T, { an: { in: 'p:blurIn', dur: 0.9 }, color: o.tc || '#fff', shadow: !o.tc }); b.text(X[1], 'clean', 0.62, 64, 1, T - 1, { an: { in: 'fade' }, color: o.tc || '#fff', shadow: !o.tc }); b.text('❤', 'clean', 0.76, 70, 2, T - 2, { an: { in: 'pop', combo: 'breathe' }, color: '#ff4d7d' }); },
+  async heart(b, t) { const o = b.o, k = o.k || 4, N = t.p, X = b.X, T = N * k; await b.bg(o.bk || 'bokeh', T, o.pc || ['#4a0d2b', '#ff6f9f']); for (let i = 0; i < N; i++) b.pan(i, 0, -0.06, 0.86, 0.86, i * k, i < N - 1 ? k + 0.5 : k, { mask: o.mask || 'heart', an: { in: ['pop', 'zoomin', 'spin'][i % 3], dur: 0.5, combo: 'breathe' } }); if ((o.mask || 'heart') === 'heart') await b.deco('heartline', 0, -0.06, 0.95, 0, T, { an: { combo: 'breathe' } }); b.text(X[0], o.f || 'love', -0.66, o.z || 150, 0, T, { an: { in: 'p:blurIn', dur: 0.9 }, color: o.tc || '#fff', shadow: !o.tc }); b.text(X[1], 'clean', 0.62, 64, 1, T - 1, { an: { in: 'fade' }, color: o.tc || '#fff', shadow: !o.tc, ...(o.sk ? { stroke: '#1d3a5f', strokeW: 0.12 } : {}) }); b.text('❤', 'clean', 0.76, 70, 2, T - 2, { an: { in: 'pop', combo: 'breathe' }, color: '#ff4d7d' }); },
   // a day on the calendar, then the pictures
   async day(b, t) { const o = b.o, X = b.X, N = t.p; await b.bg(o.bk || 'dots', 6, o.pc || ['#ffe9ef', '#ffd0dc']); await b.deco('cal', 0, 0.06, 0.78, 0, 6, { day: o.day || 14, an: { in: 'pop', out: 'vo:zoom-in' } }); b.text(X[0], o.f || 'script', -0.6, 120, 0, 6, { an: { in: 'p:bounceIn' }, color: b.C[0], shadow: false }); b.text(X[1], 'clean', -0.315, 46, 0, 6, { an: { in: 'fade' }, shadow: false }); for (let i = 0; i < N; i++) b.clip(i, o.k || 3, { fx: i % 2 ? o.fx || 'hearts' : 'slowzoom', an: { in: IN[i % IN.length], dur: 0.45 }, tr: i < N - 1 ? (o.fx ? 'fade' : 'heart') : '', td: 0.5 }); const T = N * (o.k || 3); await b.deco('shade', 0, 0, 1, 6, T); b.text(X[2], o.f || 'script', 0.52, 110, 7, T - 1, { an: { in: 'p:blurIn', dur: 0.8 } }); },
   // 3 2 1, then the party
@@ -131,4 +132,5 @@ const LOOK = {
   async duo(b, t) { const o = b.o, X = b.X, V = VHOF(t); await b.bg('plain', 8, ['#000']); b.pan(0, -0.25, 0, 0.495, V, 0, 8, { an: { in: 'slideD', dur: 0.6 }, fx: 'slowzoom' }); b.pan(1, 0.25, 0, 0.495, V, 1, 7, { an: { in: 'slideU', dur: 0.6 }, fx: 'slowzoom' }); b.text(X[0], o.f || 'script', 0, o.z || 150, 2, 6, { an: { in: 'p:bounceIn' }, color: b.C[1] }); for (let i = 2; i < t.p; i++) b.clip(i, 4, { fx: i % 2 ? 'zoomout' : o.fx || 'hearts', tr: i < t.p - 1 ? 'circle' : '', td: 0.5, an: { in: i === 2 ? 'vi:zoom-2' : 'none', dur: 0.4 } }); const T = (t.p - 2) * 4; await b.deco('shade', 0, 0, 1, 8, T); b.text(X[1], o.f || 'script', 0.52, 100, 8.5, T - 0.5, { an: { in: 'p:blurIn', dur: 0.8 } }); },
 };
 const VHOF = t => (t.r === '1:1' ? 1 : t.r === '16:9' ? 0.5625 : H / W);
+Object.assign(LOOK, LOOK2); Object.assign(BG, Object.fromEntries(Object.entries(SCENES).map(([k, f]) => [k === 'stage' ? 'show' : k, f]))); Object.assign(DECO, DECO2);
 export const LOOKS = Object.keys(LOOK);
