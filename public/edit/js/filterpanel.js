@@ -177,23 +177,23 @@ function filtersTab(it, b) {
           `<div class="fp-img" style="background-image:url('${pic}');filter:${F.f}"></div>${F.t ? `<div class="fp-tint" style="background:${F.t};mix-blend-mode:${F.m || 'soft-light'}"></div>` : ''}${F.pb ? '<div class="fp-pb"></div>' : ''}<span class="fp-star${fv.includes(k) ? ' on' : ''}" title="Save">★</span><div class="fp-n" style="background:${col}">${F.gl ? '✨ ' : ''}${F.pb ? '◎ ' : ''}${F.n}</div>`);
         t._k = k;
         t.onclick = e => {
-          if (e.target.classList.contains('fp-star')) { const a = favs(); const i = a.indexOf(k); if (i >= 0) a.splice(i, 1); else a.push(k); setFavs(a); toast(i >= 0 ? 'Saved থেকে সরানো হলো' : '☆ Saved-এ রাখা হলো'); e.target.classList.toggle('on', i < 0); return; }
+          if (e.target.classList.contains('fp-star')) { const a = favs(); const i = a.indexOf(k); if (i >= 0) a.splice(i, 1); else a.push(k); setFavs(a); toast(i >= 0 ? 'Removed from Saved' : '☆ Added to Saved'); e.target.classList.toggle('on', i < 0); return; }
           pick(k);
         };
         grid.appendChild(t);
       }
       if (shown < keys.length) {
-        const sent = el('div', 'fp-more', `আরো ${(keys.length - shown).toLocaleString('bn-BD')}টা ফিল্টার…`); grid.appendChild(sent);
+        const sent = el('div', 'fp-more', `${(keys.length - shown).toLocaleString('en-US')} more filters…`); grid.appendChild(sent);
         more = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { more.disconnect(); more = null; sent.remove(); page(); } }, { rootMargin: '200px' });
         more.observe(sent);
       }
     };
     page();
-    if (mode === 'fav' && !keys.length) grid.appendChild(el('div', 'fp-empty', 'পছন্দের ফিল্টারের কোণার ★ চাপুন — এখানে জমা থাকবে।'));
-    if (mode === 'search' && !keys.length) grid.appendChild(el('div', 'fp-empty', 'এই নামে কোনো ফিল্টার নেই।'));
+    if (mode === 'fav' && !keys.length) grid.appendChild(el('div', 'fp-empty', 'Tap ★ on a filter to keep it here.'));
+    if (mode === 'search' && !keys.length) grid.appendChild(el('div', 'fp-empty', 'No filter with this name.'));
   };
   drawRow(); drawStrength(); drawGrid();
-  bottomBar(b, null, () => { change(() => S.P.clips.forEach(c => { c.filter = it.filter; c.filterAmt = it.filterAmt ?? 1; })); toast('সব ক্লিপে এই ফিল্টার দেওয়া হলো'); player.refresh(); });
+  bottomBar(b, null, () => { change(() => S.P.clips.forEach(c => { c.filter = it.filter; c.filterAmt = it.filterAmt ?? 1; })); toast('Filter applied to all clips'); player.refresh(); });
 }
 
 const ADJ = [['br', 'Brightness', -1, 1], ['ct', 'Contrast', -1, 1], ['sat', 'Saturation', -1, 1], ['warm', 'Warmth', -1, 1], ['hl', 'Highlight', -1, 1], ['fade', 'Fade', 0, 1], ['sharp', 'Sharpen', 0, 1], ['vig', 'Vignette', 0, 1], ['blur', 'Blur', 0, 1]];
@@ -212,16 +212,16 @@ function adjustTab(it, b) {
   const sub = el('div', 'fp-sub');
   for (const n of ['Smart', 'Customize']) { const t = el('button', n === adjSub ? 'a' : '', n); t.onclick = () => { adjSub = n; b.innerHTML = ''; adjustTab(it, b); }; sub.appendChild(t); }
   b.appendChild(sub);
-  const all = () => { change(() => S.P.clips.forEach(c => { c.adj = { ...a }; })); toast('সব ক্লিপে দেওয়া হলো'); player.refresh(); };
+  const all = () => { change(() => S.P.clips.forEach(c => { c.adj = { ...a }; })); toast('Applied to all clips'); player.refresh(); };
   const reset = () => { change(() => { for (const [k] of ADJ) a[k] = 0; }); player.refresh(); b.innerHTML = ''; adjustTab(it, b); };
   if (adjSub === 'Smart') {
     const on = Object.entries(AUTO).every(([k, v]) => Math.abs((a[k] || 0) - v) < 1e-6);
     iconRow(b, [['auto', 'Auto adjust', 'ok', on], ['match', 'Color match', 'ok', !!a.match]], on ? 'auto' : a.match ? 'match' : '', k => {
       if (k === 'match') return void colorMatch(it, () => { b.innerHTML = ''; adjustTab(it, b); });
       change(() => { for (const [kk, v] of Object.entries(AUTO)) a[kk] = on ? 0 : v; });
-      toast(on ? 'Auto adjust বন্ধ' : 'Auto adjust — আলো, রং আর পরিষ্কার ঠিক করা হয়েছে'); player.refresh(); b.innerHTML = ''; adjustTab(it, b);
+      toast(on ? 'Auto adjust off' : 'Auto adjust: light, colour and clarity fixed'); player.refresh(); b.innerHTML = ''; adjustTab(it, b);
     });
-    b.appendChild(el('div', 'fp-note', 'এক চাপে ভিডিওর আলো, রং আর পরিষ্কারভাব ঠিক হয়ে যায়। নিজে ঠিক করতে Customize চাপুন।'));
+    b.appendChild(el('div', 'fp-note', 'Fixes light, colour and clarity in one tap. Tap Customize to do it yourself.'));
   } else {
     iconRow(b, ADJ.map(([k, n]) => [k, n, 'ok', !!a[k]]), lastAdj, k => { lastAdj = k; b.innerHTML = ''; adjustTab(it, b); });
     const d = ADJ.find(x => x[0] === lastAdj) || ADJ[0];
@@ -232,26 +232,26 @@ function adjustTab(it, b) {
 // Color match (colormatch.js): this clip gets the light and colour of another clip of the project. Dec 24 2026
 async function colorMatch(it, again) {
   const a = it.adj;
-  if (a.match) { change(() => { for (const k of ['br', 'ct', 'sat', 'warm']) a[k] = 0; delete a.match; }); player.refresh(); toast('Color match বন্ধ'); return again(); }
+  if (a.match) { change(() => { for (const k of ['br', 'ct', 'sat', 'warm']) a[k] = 0; delete a.match; }); player.refresh(); toast('Color match off'); return again(); }
   const L = [...S.P.clips, ...S.P.overlays], i = L.indexOf(it), ref = L[i - 1] || L[i + 1];
-  if (!ref) return toast('Color match-এর জন্য প্রজেক্টে অন্তত দুইটা ক্লিপ লাগবে', 3500);
-  toast('রং মেলানো হচ্ছে…', 20000);
+  if (!ref) return toast('Color match needs at least two clips', 3500);
+  toast('Matching colours…', 20000);
   const { matchColor } = await import('./colormatch.js'), r = await matchColor(it, ref).catch(() => null);
-  if (!r) return toast('এই ফোনে রং মেলানো গেল না');
-  change(() => { Object.assign(a, r.adj, { match: true }); }); player.refresh(); toast(L[i - 1] ? 'আগের ক্লিপের সাথে রং মেলানো হয়েছে' : 'পরের ক্লিপের সাথে রং মেলানো হয়েছে'); again();
+  if (!r) return toast('Could not match colours on this device');
+  change(() => { Object.assign(a, r.adj, { match: true }); }); player.refresh(); toast(L[i - 1] ? 'Colours matched to the previous clip' : 'Colours matched to the next clip'); again();
 }
 let vqCur = 'dn';
 function qualityTab(it, b) {
   const a = it.adj = it.adj || {};
   const on = Object.entries(AUTO).every(([k, v]) => Math.abs((a[k] || 0) - v) < 1e-6);
   iconRow(b, [['dn', 'Reduce image noise', 'ok', !!a.dn], ['auto', 'Auto adjust', 'ok', on], ['stab', 'Stabilize', it.type === 'image' ? 'soon' : 'ok', !!it.stab], ['flow', 'Optical flow', 'soon'], ['sr', 'Super resolution', 'soon']], vqCur, (k, st) => {
-    if (k === 'stab' && it.type === 'image') return toast('Stabilize শুধু ভিডিওতে কাজ করে');
+    if (k === 'stab' && it.type === 'image') return toast('Stabilize works only on video');
     if (k === 'stab') return void import('./tools.js').then(m => m.runTool('stabilize', 'ok')).then(() => { if (b.isConnected) { b.innerHTML = ''; qualityTab(it, b); } });
-    if (st === 'soon') return toast('শীঘ্রই আসছে');
-    if (k === 'auto') { change(() => { for (const [kk, v] of Object.entries(AUTO)) a[kk] = on ? 0 : v; }); toast(on ? 'Auto adjust বন্ধ' : 'Auto adjust চালু'); player.refresh(); b.innerHTML = ''; qualityTab(it, b); return; }
-    vqCur = k; if (!a.dn) { change(() => { a.dn = 0.5; }); player.refresh(); toast('ছবির দানা দানা ভাব কমানো হয়েছে'); }
+    if (st === 'soon') return toast('Coming soon');
+    if (k === 'auto') { change(() => { for (const [kk, v] of Object.entries(AUTO)) a[kk] = on ? 0 : v; }); toast(on ? 'Auto adjust off' : 'Auto adjust on'); player.refresh(); b.innerHTML = ''; qualityTab(it, b); return; }
+    vqCur = k; if (!a.dn) { change(() => { a.dn = 0.5; }); player.refresh(); toast('Noise reduced'); }
     b.innerHTML = ''; qualityTab(it, b);
   });
   if (vqCur === 'dn') slider(b, 'Reduce image noise', () => a.dn || 0, v => { a.dn = v; }, { min: 0, max: 1, after: () => { b.innerHTML = ''; qualityTab(it, b); } });
-  bottomBar(b, () => { change(() => { a.dn = 0; for (const k of Object.keys(AUTO)) a[k] = 0; }); player.refresh(); b.innerHTML = ''; qualityTab(it, b); }, () => { change(() => S.P.clips.forEach(c => { c.adj = c.adj || {}; c.adj.dn = a.dn || 0; })); toast('সব ক্লিপে দেওয়া হলো'); });
+  bottomBar(b, () => { change(() => { a.dn = 0; for (const k of Object.keys(AUTO)) a[k] = 0; }); player.refresh(); b.innerHTML = ''; qualityTab(it, b); }, () => { change(() => S.P.clips.forEach(c => { c.adj = c.adj || {}; c.adj.dn = a.dn || 0; })); toast('Applied to all clips'); });
 }

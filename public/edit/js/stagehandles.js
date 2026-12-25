@@ -14,7 +14,7 @@ export function initStageHandles(cv) {
     onCopy: it => {
       const kind = S.sel.kind, B = JSON.parse(JSON.stringify(it)); B.id = uid(); delete B.caption; delete B.capG;
       if (B.tf) { B.tf.x = (B.tf.x || 0) + 0.05; B.tf.y = (B.tf.y || 0) + 0.05; } else { B.x = Math.min(0.95, (B.x ?? 0.5) + 0.05); B.y = Math.min(0.95, (B.y ?? 0.5) + 0.05); }
-      change(P => P[kind === 'overlay' ? 'overlays' : 'texts'].push(B), 'project'); select(kind, B.id); toast('কপি হয়েছে');
+      change(P => P[kind === 'overlay' ? 'overlays' : 'texts'].push(B), 'project'); select(kind, B.id); toast('Copied');
     },
     begin: snapshot, live: () => player.draw(), done: () => { player.refresh(); scheduleSave(); emit('edit'); },
   });

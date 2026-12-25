@@ -28,7 +28,7 @@ export function openPrompter(done, toast) {
   el.innerHTML = `<video playsinline muted autoplay></video><div class="t"><button data-x aria-label="Close">✕</button><b>00:00</b><button data-f>FLIP</button><button data-e>EDIT TEXT</button></div>
     <div class="w"><p></p></div><div class="n"></div>
     <div class="b"><div class="s"><label>Speed<input data-s type="range" min="0" max="110" step="2"></label><label>Text size<input data-z type="range" min="18" max="64" step="1"></label></div><div class="r"><button data-r>RESTART</button><button class="rec" aria-label="Record"></button><button data-p>PLAY</button></div></div>
-    <div class="e"><div class="h"><b>Teleprompter</b><button class="x" data-x aria-label="Close">✕</button></div><textarea placeholder="যা বলবেন তা এখানে লিখুন বা পেস্ট করুন" maxlength="20000"></textarea><button class="go">START CAMERA</button></div>`;
+    <div class="e"><div class="h"><b>Teleprompter</b><button class="x" data-x aria-label="Close">✕</button></div><textarea placeholder="Write or paste what you will say" maxlength="20000"></textarea><button class="go">START CAMERA</button></div>`;
   document.body.appendChild(el);
   const q = s => el.querySelector(s), v = q('video'), p = q('.w p'), box = q('.w'), rec = q('.rec'), num = q('.n');
   let stream = null, mr = null, parts = [], y = 0, run = false, lastT = 0, raf = 0, t0 = 0, tick = 0, busy = false, gone = false, lock = null;
@@ -41,22 +41,22 @@ export function openPrompter(done, toast) {
   async function camera() {
     off();
     try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: set.face, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } }, audio: { echoCancellation: true, noiseSuppression: true } }); }
-    catch (e) { toast(/NotFound|Devices/i.test(e.name) ? 'ক্যামেরা পাওয়া যায়নি' : 'ক্যামেরা আর মাইকের অনুমতি দিন', 4000); return false; }
+    catch (e) { toast(/NotFound|Devices/i.test(e.name) ? 'Camera not found' : 'Allow the camera and microphone', 4000); return false; }
     if (gone) { off(); return false; }
     v.srcObject = stream; v.className = set.face === 'user' ? 'me' : ''; v.play().catch(() => {}); return true;
   }
   const stopRec = () => { if (mr && mr.state !== 'inactive') mr.stop(); };
   async function record() {
     if (busy) return; if (mr) return stopRec();
-    if (!stream || !window.MediaRecorder) return toast('এই ব্রাউজারে রেকর্ড করা যায় না');
+    if (!stream || !window.MediaRecorder) return toast('This browser cannot record');
     busy = true; y = 0; paint(); play(false);
     for (let i = 3; i > 0; i--) { num.textContent = i; await new Promise(r => setTimeout(r, 800)); if (gone) return; }
     num.textContent = ''; busy = false;
     const mime = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/webm;codecs=h264,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
     parts = [];
-    try { mr = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: 8e6 }); } catch (e) { mr = null; return toast('রেকর্ড শুরু করা গেল না'); }
+    try { mr = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: 8e6 }); } catch (e) { mr = null; return toast('Could not start recording'); }
     mr.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
-    mr.onstop = () => { const type = (mr.mimeType || 'video/webm').split(';')[0], blob = new Blob(parts, { type }), keepIt = !gone; mr = null; clearInterval(tick); if (!keepIt) return; if (!blob.size) return toast('কিছু রেকর্ড হয়নি'); close(); done(new File([blob], 'Teleprompter.' + (type.includes('mp4') ? 'mp4' : 'webm'), { type })); };
+    mr.onstop = () => { const type = (mr.mimeType || 'video/webm').split(';')[0], blob = new Blob(parts, { type }), keepIt = !gone; mr = null; clearInterval(tick); if (!keepIt) return; if (!blob.size) return toast('Nothing was recorded'); close(); done(new File([blob], 'Teleprompter.' + (type.includes('mp4') ? 'mp4' : 'webm'), { type })); };
     mr.start(500); rec.classList.add('on'); t0 = Date.now(); play(true);
     tick = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); q('.t b').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }, 250);
     for (const b of ['[data-f]', '[data-e]']) q(b).style.visibility = 'hidden';
@@ -65,8 +65,8 @@ export function openPrompter(done, toast) {
     if (gone) return; gone = true; live = null; clearInterval(tick); cancelAnimationFrame(raf); if (user) stopRec(); off(); try { lock && lock.release(); } catch (e) { /* off */ } el.remove();
   }
   live = close;
-  el.querySelectorAll('[data-x]').forEach(b => { b.onclick = () => { if (mr && !b._sure) { b._sure = true; setTimeout(() => { b._sure = false; }, 2500); return toast('রেকর্ড বাদ দিতে আবার ✕ চাপুন'); } if (history.state && history.state.prompter) history.back(); else close(true); }; });
-  q('.go').onclick = async () => { set.text = q('textarea').value.trim(); if (!set.text) return toast('আগে লেখাটা বসান'); keep(); p.textContent = set.text; y = 0; paint(); if (stream || await camera()) q('.e').style.display = 'none'; try { lock = navigator.wakeLock && await navigator.wakeLock.request('screen'); } catch (e) { /* not there */ } };
+  el.querySelectorAll('[data-x]').forEach(b => { b.onclick = () => { if (mr && !b._sure) { b._sure = true; setTimeout(() => { b._sure = false; }, 2500); return toast('Tap ✕ again to discard the recording'); } if (history.state && history.state.prompter) history.back(); else close(true); }; });
+  q('.go').onclick = async () => { set.text = q('textarea').value.trim(); if (!set.text) return toast('Add your script first'); keep(); p.textContent = set.text; y = 0; paint(); if (stream || await camera()) q('.e').style.display = 'none'; try { lock = navigator.wakeLock && await navigator.wakeLock.request('screen'); } catch (e) { /* not there */ } };
   q('[data-e]').onclick = () => { play(false); q('.e').style.display = ''; };
   q('[data-f]').onclick = () => { set.face = set.face === 'user' ? 'environment' : 'user'; keep(); void camera(); };
   q('[data-s]').oninput = e => { set.speed = +e.target.value; keep(); }; q('[data-z]').oninput = e => { set.size = +e.target.value; keep(); paint(); };

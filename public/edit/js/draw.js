@@ -40,10 +40,10 @@ export function openDraw() {
     close();
     if (!blob) return;
     const empty = !g.getImageData(0, 0, W, H).data.some((v, i) => i % 4 === 3 && v > 0);
-    if (empty) return toast('কিছু আঁকা হয়নি');
+    if (empty) return toast('Nothing drawn');
     const m = await probeMedia(new File([blob], 'drawing.png', { type: 'image/png' }), 'Drawing');
     const o = { ...newClip(m), start: S.t, out: 3 }; o.tf = { ...o.tf, scale: 2 }; // full frame (overlays start at half width)
     change(P => P.overlays.push(o), 'project'); select('overlay', o.id); player.refresh();
-    toast('আঁকাটা ভিডিওতে বসেছে — টেনে সময় বাড়াতে পারেন');
+    toast('Drawing added. Drag its edge to make it longer');
   };
 }

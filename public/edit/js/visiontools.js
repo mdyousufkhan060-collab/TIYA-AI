@@ -13,8 +13,8 @@ function switchRow(b, title, sub, get, set) {
 const note = (b, t) => b.appendChild(el('div', 'fp-note', t));
 async function ensureModel() {
   let done = false;
-  setTimeout(() => { if (!done) toast('মানুষ চেনার ফাইল আনা হচ্ছে (প্রথমবার একটু সময় লাগে)…', 8000); }, 400);
-  try { await loadSeg(); done = true; return true; } catch (e) { done = true; toast('মানুষ চেনার ফাইল আনা গেল না — ইন্টারনেট দেখে আবার চেষ্টা করুন'); return false; }
+  setTimeout(() => { if (!done) toast('Loading person detection (slower the first time)…', 8000); }, 400);
+  try { await loadSeg(); done = true; return true; } catch (e) { done = true; toast('Could not load person detection. Check the internet and try again'); return false; }
 }
 const vis = it => (it.vis = it.vis || {});
 
@@ -22,37 +22,37 @@ export const VISION_ACTIONS = {
   async removebg(it) {
     if (!it || !it.media) return;
     openPanel('removebg', 'Remove BG', b => {
-      switchRow(b, 'Remove background', 'শুধু মানুষটা থাকবে, পেছনটা সরে যাবে', () => !!(it.vis && it.vis.cut), async on => {
+      switchRow(b, 'Remove background', 'Keeps only the person', () => !!(it.vis && it.vis.cut), async on => {
         if (on && !(await ensureModel())) return;
-        change(() => { vis(it).cut = on; if (on) vis(it).blur = false; }); player.refresh(); toast(on ? 'পেছন সরানো হচ্ছে…' : 'পেছন আবার দেখা যাবে');
+        change(() => { vis(it).cut = on; if (on) vis(it).blur = false; }); player.refresh(); toast(on ? 'Removing the background…' : 'Background is back');
         setTimeout(() => player.refresh(), 600); VISION_ACTIONS.removebg(it);
       });
-      switchRow(b, 'Background blur', 'মানুষ পরিষ্কার, পেছনটা নরম ঝাপসা', () => !!(it.vis && it.vis.blur), async on => {
+      switchRow(b, 'Background blur', 'Sharp person, soft background', () => !!(it.vis && it.vis.blur), async on => {
         if (on && !(await ensureModel())) return;
         change(() => { vis(it).blur = on; if (on) vis(it).cut = false; }); player.refresh(); setTimeout(() => player.refresh(), 600); VISION_ACTIONS.removebg(it);
       });
       slider(b, 'Blur amount', () => (it.vis && it.vis.blurAmt) ?? 0.6, v => { vis(it).blurAmt = v; }, { fmt: v => Math.round(v * 100) });
-      note(b, 'পেছন সরালে নিচে Background রং বা নিচের ক্লিপটা দেখা যায়। কাজটা পুরো আপনার ফোনেই হয়, কিছু আপলোড হয় না।');
+      note(b, 'The Background colour or the clip below shows through. All of it runs on your device, nothing is uploaded.');
     });
   },
   retouch(it) {
     if (!it || !it.media) return;
     openPanel('retouch', 'Retouch', b => {
-      switchRow(b, 'Retouch', 'মুখ ও ত্বক মসৃণ আর উজ্জ্বল', () => !!(it.vis && it.vis.retouch), on => { change(() => { vis(it).retouch = on; }); player.refresh(); setTimeout(() => player.refresh(), 300); });
+      switchRow(b, 'Retouch', 'Smooth, bright face and skin', () => !!(it.vis && it.vis.retouch), on => { change(() => { vis(it).retouch = on; }); player.refresh(); setTimeout(() => player.refresh(), 300); });
       slider(b, 'Smooth', () => (it.vis && it.vis.smooth) ?? 0.6, v => { vis(it).smooth = v; vis(it).retouch = true; }, { fmt: v => Math.round(v * 100) });
       slider(b, 'Fair', () => (it.vis && it.vis.white) ?? 0.4, v => { vis(it).white = v; vis(it).retouch = true; }, { fmt: v => Math.round(v * 100) });
-      note(b, 'শুধু ত্বকের জায়গায় কাজ করে — চোখ, চুল, কাপড় আর পেছন আগের মতো থাকে।');
+      note(b, 'Works only on skin: eyes, hair, clothes and background stay the same.');
     });
   },
   reframe(it) {
     openPanel('reframe', 'Auto reframe', b => {
       chips(b, 'New size', { '9:16': '9:16 Reels', '1:1': '1:1 Post', '4:5': '4:5', '16:9': '16:9 YouTube' }, () => S.P.ratio, k => { S.P.ratio = k; }, { after: () => player.fit && player.fit() });
-      switchRow(b, 'Follow the person', 'মানুষটা সবসময় মাঝখানে থাকবে — সব ক্লিপে', () => S.P.clips.length > 0 && S.P.clips.every(c => c.vis && c.vis.reframe), async on => {
+      switchRow(b, 'Follow the person', 'Keeps the person in the middle, in every clip', () => S.P.clips.length > 0 && S.P.clips.every(c => c.vis && c.vis.reframe), async on => {
         if (on && !(await ensureModel())) return;
         change(P => P.clips.forEach(c => { if (c.type !== 'image') { c.vis = c.vis || {}; c.vis.reframe = on; if (on) c.fit = 'fill'; } }));
-        player.refresh(); setTimeout(() => player.refresh(), 600); toast(on ? 'ভিডিও নতুন মাপে, মানুষ মাঝখানে' : 'Auto reframe বন্ধ');
+        player.refresh(); setTimeout(() => player.refresh(), 600); toast(on ? 'New ratio, person in the middle' : 'Auto reframe off');
       });
-      note(b, 'যেমন YouTube-এর চওড়া ভিডিও Reels-এর লম্বা মাপে আনলে মানুষটা কেটে যায় না, ক্যামেরা নিজে তাকে অনুসরণ করে।');
+      note(b, 'When a wide video becomes a tall Reel, the camera follows the person so nobody is cut off.');
     });
   },
 };

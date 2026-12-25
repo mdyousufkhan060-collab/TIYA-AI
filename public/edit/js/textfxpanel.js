@@ -9,6 +9,8 @@ import { drawText } from './render.js';
 import { WA_SECTIONS, WA_PER, waStyle, waCount, waName } from './textfx.js';
 import { TT_SECTIONS } from './texttpldata.js';
 import { ensureFonts } from './fonts.js';
+import { newTpl, newTplCount } from './tpldraw.js'; // 🔒 Dec 25 2026: 3,800 more templates
+export const ttCount = si => TT_SECTIONS[si][1].length + newTplCount(TT_SECTIONS[si][0]);
 
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
 let tab = 'fx', secFx = 0, secTt = 0;
@@ -24,7 +26,7 @@ const isBn = s => /[\u0980-\u09FF]/.test(s);
 const TF = ['Lilita One', 'Bangers', 'Luckiest Guy', 'Archivo Black', 'Pacifico', 'Titan One', 'Racing Sans One', 'Anton', 'Rammetto One', 'Lobster', 'Chewy', 'Bowlby One', 'Kaushan Script', 'Baloo 2', 'Shrikhand', 'Oleo Script', 'Black Ops One', 'Bagel Fat One', 'Permanent Marker', 'Carter One', 'Paytone One', 'Knewave', 'Playfair Display'];
 const TBN = ['Hind Siliguri', 'Baloo Da 2', 'Atma', 'Galada', 'Anek Bangla', 'Hind Siliguri', 'Noto Serif Bengali'];
 export function ttTemplate(si, i) {
-  const [sec, words] = TT_SECTIONS[si]; const text = words[i % words.length];
+  const [sec, words] = TT_SECTIONS[si]; if (i >= words.length) return newTpl(sec, i - words.length, words); const text = words[i];
   const plates = PLATES[sec] || ['none', 'none', 'box', 'underline', 'outline'];
   const pt = plates[i % plates.length];
   const wa = waStyle(TT_WA[sec] || 'Trending', (i * 7 + si) % WA_PER);
@@ -84,7 +86,7 @@ export function textFxPanel(o = {}) {
       if (tab === 'fx') {
         const sec = WA_SECTIONS[secFx], tg = target();
         const none = el('button', 'fp-t none tfx-t' + (tg && !tg.wa ? ' a' : ''), '<div class="fp-img"><span>⊘</span></div>');
-        none.title = 'None'; none.onclick = () => { const it = target(); if (it) { change(() => { delete it.wa; }); player.refresh(); toast('ইফেক্ট সরানো হলো'); } };
+        none.title = 'None'; none.onclick = () => { const it = target(); if (it) { change(() => { delete it.wa; }); player.refresh(); toast('Effect removed'); } };
         grid.appendChild(none);
         for (let i = 0; i < waCount(sec); i++) {
           const st = waStyle(sec, i), nm = waName(sec, i), t = el('button', 'fp-t tfx-t', '<canvas width="160" height="160"></canvas>' + (nm ? `<i class="tfx-n">${nm}</i>` : ''));
@@ -92,24 +94,23 @@ export function textFxPanel(o = {}) {
           const cv = t.querySelector('canvas'); cv._paint = () => paint(cv, { text: 'ART', font: 'Poppins', wa: st, size: 120 }); lazy.observe(cv);
           t.onclick = () => {
             const it = target();
-            if (it) { change(() => { it.wa = { ...st }; }); player.refresh(); toast('✦ টেক্সট ইফেক্ট দেওয়া হলো'); }
+            if (it) { change(() => { it.wa = { ...st }; }); player.refresh(); toast('✦ Text effect applied'); }
             else {
-              const x = { id: uid(), kind: 'text', text: 'আপনার লেখা', start: S.t, dur: 3, x: 0.5, y: 0.5, size: 110, color: '#ffffff', weight: 900, font: 'Hind Siliguri', rot: 0, opacity: 1, wa: { ...st }, anim: { in: 'pop', out: 'fade', dur: 0.4, combo: 'none' } };
-              change(P => P.texts.push(x), 'project'); if (o.onAdd) o.onAdd(x); player.refresh(); toast('✦ লেখা যোগ হলো — Edit চেপে নিজের লেখা দিন'); setTimeout(() => textFxPanel(o), 60); return;
+              const x = { id: uid(), kind: 'text', text: 'Enter text', start: S.t, dur: 3, x: 0.5, y: 0.5, size: 110, color: '#ffffff', weight: 900, font: 'Hind Siliguri', rot: 0, opacity: 1, wa: { ...st }, anim: { in: 'pop', out: 'fade', dur: 0.4, combo: 'none' } };
+              change(P => P.texts.push(x), 'project'); if (o.onAdd) o.onAdd(x); player.refresh(); toast('✦ Text added. Tap Edit to change it'); setTimeout(() => textFxPanel(o), 60); return;
             }
             grid.querySelectorAll('.tfx-t').forEach(x => x.classList.remove('a')); t.classList.add('a');
           };
           grid.appendChild(t);
         }
       } else {
-        const [, words] = TT_SECTIONS[secTt];
-        for (let i = 0; i < words.length; i++) {
+        for (let i = 0; i < ttCount(secTt); i++) {
           const tpl = ttTemplate(secTt, i), t = el('button', 'fp-t tfx-t', '<canvas width="160" height="160"></canvas>');
           const cv = t.querySelector('canvas'); cv._paint = () => ensureFonts([tpl]).then(() => paint(cv, tpl)); lazy.observe(cv);
-          t.title = tpl.text;
+          t.title = tpl.text.replace(/\n/g, ' · ');
           t.onclick = () => {
-            const x = { id: uid(), kind: 'text', start: S.t, dur: 4, rot: 0, opacity: 1, color: '#ffffff', anim: { in: 'slideU', out: 'fade', dur: 0.45, combo: 'none' }, ...JSON.parse(JSON.stringify(tpl)) };
-            change(P => P.texts.push(x), 'project'); if (o.onAdd) o.onAdd(x); player.refresh(); toast('▤ টেমপ্লেট বসেছে — Edit চেপে নিজের লেখা দিন');
+            const x = { id: uid(), kind: 'text', start: S.t, dur: 4, rot: 0, opacity: 1, color: '#ffffff', anim: { in: tpl.tp ? 'none' : 'slideU', out: 'fade', dur: 0.45, combo: 'none' }, ...JSON.parse(JSON.stringify(tpl)) };
+            change(P => P.texts.push(x), 'project'); if (o.onAdd) o.onAdd(x); player.refresh(); toast('▤ Template added. Tap Edit to change the text');
           };
           grid.appendChild(t);
         }

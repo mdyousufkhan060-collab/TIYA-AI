@@ -18,7 +18,7 @@ export const coverOpen = () => !!pg;
 const $ = q => pg.querySelector(q);
 
 export function openCover() {
-  if (pg) return; if (!S.P.clips.length && !S.P.texts.length) return toast('আগে ভিডিও বা ছবি যোগ করুন');
+  if (pg) return; if (!S.P.clips.length && !S.P.texts.length) return toast('Add a video or photo first');
   player.pause(); closePanel(); keepT = S.t; undoN = S.undo.length; sel = null;
   cfg = S.P.coverCfg ? JSON.parse(JSON.stringify(S.P.coverCfg)) : newCover(Math.min(S.t, Math.max(0, vlen() - 0.05)));
   pg = document.createElement('div'); pg.id = 'covpage';
@@ -37,7 +37,7 @@ export function openCover() {
     begin() {}, live: paint, done: paint,
   });
   $('.cv-x').onclick = () => leave(); $('.cv-ok').onclick = save;
-  $('.cv-rs').onclick = () => { cfg = newCover(0); sel = null; closePanel(); tab('video'); toast('কভার আগের মতো হলো · SAVE চাপুন'); };
+  $('.cv-rs').onclick = () => { cfg = newCover(0); sel = null; closePanel(); tab('video'); toast('Cover reset · tap SAVE'); };
   pg.querySelectorAll('[data-s]').forEach(b => { b.onclick = () => { tab(b.dataset.s); if (b.dataset.s === 'album' && !coverPhoto(cfg)) pick(); }; });
   $('.cv-alb').onclick = pick; $('[data-a="text"]').onclick = addText; $('[data-a="more"]').onclick = more;
   strip(); bindCanvas(); player.drawn.add(frame); window.addEventListener('resize', fit); window.addEventListener('popstate', pop);
@@ -56,7 +56,7 @@ function save() {
   const plain = cfg.src === 'video' && cfg.t === 0 && !cfg.texts.length && cfg.item.filter === 'none';
   compose(); c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height); const url = c.toDataURL('image/jpeg', 0.82), keep = cfg; delete keep._m;
   if (S.undo.length > undoN) S.undo.length = undoN;
-  change(P => { P.cover = url; if (plain) delete P.coverCfg; else P.coverCfg = keep; }); undoN = S.undo.length; toast('Cover সেভ হয়েছে ✓'); leave();
+  change(P => { P.cover = url; if (plain) delete P.coverCfg; else P.coverCfg = keep; }); undoN = S.undo.length; toast('Cover saved ✓'); leave();
 }
 // ---------- picture ----------
 function fit() { if (!pg) return; const a = document.getElementById('cv'), r = a.width / a.height || 0.5625, s = $('.cv-st').getBoundingClientRect(), h = Math.min(s.height - 12, (s.width - 24) / r), w = h * r; cv.style.width = w + 'px'; cv.style.height = h + 'px'; const d = Math.min(2, devicePixelRatio || 1); cv.width = base.width = Math.max(2, Math.round(w * d)); cv.height = base.height = Math.max(2, Math.round(h * d)); frame(); }
@@ -73,7 +73,7 @@ function tab(s) {
 }
 function pick() {
   const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*';
-  f.onchange = async () => { const x = f.files[0]; if (!x) return; if (!x.type.startsWith('image/')) return toast('একটা ছবি বাছুন'); const m = await probeMedia(x, x.name); if (!pg) return; if (!m.img) return toast('ছবিটা খোলা গেল না'); cfg.item.media = m.id; cfg.item.tf = { ...newCover(0).item.tf }; tab('album'); }; f.click();
+  f.onchange = async () => { const x = f.files[0]; if (!x) return; if (!x.type.startsWith('image/')) return toast('Choose a photo'); const m = await probeMedia(x, x.name); if (!pg) return; if (!m.img) return toast('Could not open the photo'); cfg.item.media = m.id; cfg.item.tf = { ...newCover(0).item.tf }; tab('album'); }; f.click();
 }
 const count = () => Math.max(8, Math.min(80, Math.ceil(vlen()))), wide = () => count() * TILE;
 function strip() {
@@ -88,7 +88,7 @@ function tiles() {
 }
 // ---------- text and more ----------
 function addText() {
-  const x = { id: uid(), kind: 'text', text: 'আপনার লেখা', start: 0, dur: 3, x: 0.5, y: 0.5, size: 110, color: '#ffffff', stroke: '#000000', strokeW: 0.12, bg: '', shadow: true, weight: 700, font: 'Hind Siliguri', rot: 0, opacity: 1, anim: { in: 'none', out: 'none', dur: 0.4, combo: 'none' } };
+  const x = { id: uid(), kind: 'text', text: 'Enter text', start: 0, dur: 3, x: 0.5, y: 0.5, size: 110, color: '#ffffff', stroke: '#000000', strokeW: 0.12, bg: '', shadow: true, weight: 700, font: 'Hind Siliguri', rot: 0, opacity: 1, anim: { in: 'none', out: 'none', dur: 0.4, combo: 'none' } };
   cfg.texts.push(x); sel = x; paint(); textEditor(x, 'Edit');
 }
 function editText(it) { if (it.pro) runOn('pedit', it); else if (it.kind === 'sticker') runOn('tsize', it); else textEditor(it, 'Edit'); }

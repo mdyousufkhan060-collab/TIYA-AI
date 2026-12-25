@@ -12,7 +12,7 @@ export const ENDING_ACTIONS = {
     change(P => { P.endBanner = false; });
     select(null);
     const t = document.getElementById('toast');
-    if (t) { t.textContent = 'Ending সরানো হলো · ফিরিয়ে আনতে Undo চাপুন'; t.classList.add('on'); clearTimeout(t._e); t._e = setTimeout(() => t.classList.remove('on'), 2400); }
+    if (t) { t.textContent = 'Ending removed · tap Undo to bring it back'; t.classList.add('on'); clearTimeout(t._e); t._e = setTimeout(() => t.classList.remove('on'), 2400); }
   },
 };
 

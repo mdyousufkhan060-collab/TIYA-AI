@@ -5,7 +5,7 @@
 import { waStyle } from './textfx.js';
 
 const W = (o) => ({ weight: 800, stroke: '', strokeW: 0, bg: '', glow: '', shadow: false, plate: null, wa: undefined, italic: false, underline: false, tcase: '', ...o });
-export const CAP_CATS = ['Trending', 'বাংলা', 'Highlight', 'Word', 'Box', 'Glow', 'Classic', 'Bold', 'Cinematic'];
+export const CAP_CATS = ['Trending', 'Bangla', 'Highlight', 'Word', 'Box', 'Glow', 'Classic', 'Bold', 'Cinematic'];
 export const CAP_TPL = [
   // ---- Trending
   { n: 'Default', c: 'Trending', bn: true, s: W({ font: 'Hind Siliguri', color: '#ffffff', stroke: '#000000', strokeW: 0.12, shadow: true }), a: 'none' },
@@ -15,36 +15,36 @@ export const CAP_TPL = [
   { n: 'Hormozi', c: 'Trending', bn: false, s: W({ font: 'Montserrat', weight: 900, tcase: 'upper', color: '#ffffff', stroke: '#000000', strokeW: 0.14, shadow: true }), a: 'p:capPopHl', hl: '#facc15' },
   { n: 'Beast', c: 'Trending', bn: false, s: W({ font: 'Luckiest Guy', weight: 400, tcase: 'upper', color: '#ffffff', stroke: '#000000', strokeW: 0.18, shadow: true }), a: 'p:capBounce', hl: '#22d3ee' },
   // ---- বাংলা (made for Bangla)
-  { n: 'নাটক সাবটাইটেল', c: 'বাংলা', bn: true, s: W({ font: 'Hind Siliguri', weight: 600, color: '#ffffff', bg: 'rgba(0,0,0,.65)' }), a: 'none' },
-  { n: 'ইসলামিক গোল্ড', c: 'বাংলা', bn: true, s: W({ font: 'Tiro Bangla', weight: 700, color: '#fff3c4', glow: '#f59e0b' }), a: 'p:capReveal', hl: '#ffd166' },
-  { n: 'ওয়াজ হলুদ', c: 'বাংলা', bn: true, s: W({ font: 'Noto Serif Bengali', color: '#facc15', stroke: '#000000', strokeW: 0.14, shadow: true }), a: 'p:capHl', hl: '#ffffff' },
-  { n: 'খবর', c: 'বাংলা', bn: true, s: W({ font: 'Noto Sans Bengali', color: '#ffffff', plate: { type: 'lower', color: '#b91c1c', accent: '#facc15' } }), a: 'none' },
-  { n: 'গল্পের খাতা', c: 'বাংলা', bn: true, s: W({ font: 'Galada', weight: 400, color: '#ffffff', stroke: '#3b2412', strokeW: 0.12, shadow: true }), a: 'p:capType' },
-  { n: 'কার্টুন', c: 'বাংলা', bn: true, s: W({ font: 'Baloo Da 2', color: '#ffe14d', stroke: '#1d4ed8', strokeW: 0.16, shadow: true }), a: 'p:capPop' },
-  { n: 'আত্মা মজা', c: 'বাংলা', bn: true, s: W({ font: 'Atma', color: '#ffffff', stroke: '#e11d48', strokeW: 0.14 }), a: 'p:capBounce', hl: '#facc15' },
-  { n: 'রিল হাইলাইট', c: 'বাংলা', bn: true, s: W({ font: 'Anek Bangla', color: '#ffffff', bg: 'rgba(17,17,17,.75)' }), a: 'p:capHl', hl: '#22c55e' },
-  { n: 'কালপুরুষ ক্লাসিক', c: 'বাংলা', bn: true, s: W({ font: 'Kalpurush', weight: 700, color: '#ffffff', stroke: '#000000', strokeW: 0.1, shadow: true }), a: 'none' },
-  { n: 'সোলায়মান বক্স', c: 'বাংলা', bn: true, s: W({ font: 'SolaimanLipi', weight: 700, color: '#111111', bg: '#ffffff' }), a: 'p:capReveal', hl: '#e11d48' },
-  { n: 'মিনা গোলাপি', c: 'বাংলা', bn: true, s: W({ font: 'Mina', color: '#ffffff', plate: { type: 'box', color: '#db2777', accent: '#ffffff' } }), a: 'p:capPop' },
-  { n: 'বৃষ্টির নীল', c: 'বাংলা', bn: true, s: W({ font: 'Hind Siliguri', color: '#e0f2fe', stroke: '#0c4a6e', strokeW: 0.12, glow: '#38bdf8' }), a: 'p:capGlow', hl: '#38bdf8' },
-  { n: 'সবুজ বাংলা', c: 'বাংলা', bn: true, s: W({ font: 'Noto Sans Bengali', color: '#ffffff', plate: { type: 'box', color: '#006a4e', accent: '#f42a41' } }), a: 'p:capHl', hl: '#f42a41' },
-  { n: 'অফার লাল', c: 'বাংলা', bn: true, s: W({ font: 'Anek Bangla', color: '#ffffff', plate: { type: 'tag', color: '#e11d48', accent: '#ffffff' } }), a: 'p:capPopHl', hl: '#facc15' },
-  { n: 'বাবল কথা', c: 'বাংলা', bn: true, s: W({ font: 'Hind Siliguri', color: '#111111', plate: { type: 'bubble', color: '#ffffff', accent: '#111111' } }), a: 'p:capType' },
-  { n: 'সোনালি ৩ডি', c: 'বাংলা', bn: true, s: W({ font: 'Hind Siliguri', waPro: 1 }), a: 'p:capPop' },
-  { n: 'মোটিভেশন', c: 'বাংলা', bn: true, s: W({ font: 'Anek Bangla', color: '#ffffff', stroke: '#000000', strokeW: 0.16, shadow: true, size: 96 }), a: 'p:capPopHl', hl: '#ff3b30' },
-  { n: 'ঈদ মোবারক', c: 'বাংলা', bn: true, s: W({ font: 'Galada', weight: 400, color: '#fde68a', stroke: '#064e3b', strokeW: 0.14, glow: '#10b981' }), a: 'p:capPop' },
-  { n: 'আলতা লাল', c: 'বাংলা', bn: true, s: W({ font: 'Tiro Bangla', color: '#ffffff', stroke: '#9f1239', strokeW: 0.14, shadow: true }), a: 'p:capHl', hl: '#fda4af' },
-  { n: 'হাতের লেখা', c: 'বাংলা', bn: true, s: W({ font: 'BenSen Handwriting', weight: 700, color: '#111827', bg: '#fef3c7' }), a: 'p:capType' },
-  { n: 'কমলা ঝাঁকি', c: 'বাংলা', bn: true, s: W({ font: 'Baloo Da 2', color: '#ffffff', stroke: '#c2410c', strokeW: 0.16 }), a: 'p:capBounce', hl: '#fde047' },
-  { n: 'নীল বাক্স শব্দ', c: 'বাংলা', bn: true, s: W({ font: 'Hind Siliguri', color: '#ffffff', stroke: '#0f172a', strokeW: 0.1 }), a: 'p:capHlBox', hl: '#2563eb' },
-  { n: 'সবুজ বাক্স শব্দ', c: 'বাংলা', bn: true, s: W({ font: 'Noto Sans Bengali', color: '#ffffff', stroke: '#0f172a', strokeW: 0.1 }), a: 'p:capHlBox', hl: '#16a34a' },
-  { n: 'কারাওকে রঙিন', c: 'বাংলা', bn: true, s: W({ font: 'Baloo Da 2', color: '#ffffff', stroke: '#4c1d95', strokeW: 0.15 }), a: 'p:capReveal', hl: '#f0abfc' },
-  { n: 'সিয়াম সাদা', c: 'বাংলা', bn: true, s: W({ font: 'Siyam Rupali', weight: 700, color: '#ffffff', stroke: '#000000', strokeW: 0.1, shadow: true }), a: 'p:capHl', hl: '#7dd3fc' },
-  { n: 'নিয়ন সবুজ', c: 'বাংলা', bn: true, s: W({ font: 'Anek Bangla', color: '#f0fff4', glow: '#22c55e' }), a: 'p:capGlow', hl: '#22c55e' },
-  { n: 'নিয়ন গোলাপি', c: 'বাংলা', bn: true, s: W({ font: 'Mina', color: '#fff1f7', glow: '#ff2bd6' }), a: 'p:capGlow', hl: '#ff2bd6' },
-  { n: 'রুপালি ৩ডি', c: 'বাংলা', bn: true, s: W({ font: 'Anek Bangla', waPro: 0 }), a: 'p:capPop' },
-  { n: 'আগুন', c: 'বাংলা', bn: true, s: W({ font: 'Baloo Da 2', waPro: 40 + 12 }), a: 'p:capPop' },
-  { n: 'শিরোনাম পট্টি', c: 'বাংলা', bn: true, s: W({ font: 'Noto Serif Bengali', color: '#ffffff', plate: { type: 'banner', color: '#111111', accent: '#facc15' } }), a: 'none' },
+  { n: 'Drama Subtitle', c: 'Bangla', bn: true, s: W({ font: 'Hind Siliguri', weight: 600, color: '#ffffff', bg: 'rgba(0,0,0,.65)' }), a: 'none' },
+  { n: 'Islamic Gold', c: 'Bangla', bn: true, s: W({ font: 'Tiro Bangla', weight: 700, color: '#fff3c4', glow: '#f59e0b' }), a: 'p:capReveal', hl: '#ffd166' },
+  { n: 'Waz Yellow', c: 'Bangla', bn: true, s: W({ font: 'Noto Serif Bengali', color: '#facc15', stroke: '#000000', strokeW: 0.14, shadow: true }), a: 'p:capHl', hl: '#ffffff' },
+  { n: 'News', c: 'Bangla', bn: true, s: W({ font: 'Noto Sans Bengali', color: '#ffffff', plate: { type: 'lower', color: '#b91c1c', accent: '#facc15' } }), a: 'none' },
+  { n: 'Story Book', c: 'Bangla', bn: true, s: W({ font: 'Galada', weight: 400, color: '#ffffff', stroke: '#3b2412', strokeW: 0.12, shadow: true }), a: 'p:capType' },
+  { n: 'Cartoon', c: 'Bangla', bn: true, s: W({ font: 'Baloo Da 2', color: '#ffe14d', stroke: '#1d4ed8', strokeW: 0.16, shadow: true }), a: 'p:capPop' },
+  { n: 'Atma Fun', c: 'Bangla', bn: true, s: W({ font: 'Atma', color: '#ffffff', stroke: '#e11d48', strokeW: 0.14 }), a: 'p:capBounce', hl: '#facc15' },
+  { n: 'Reel Highlight', c: 'Bangla', bn: true, s: W({ font: 'Anek Bangla', color: '#ffffff', bg: 'rgba(17,17,17,.75)' }), a: 'p:capHl', hl: '#22c55e' },
+  { n: 'Kalpurush Classic', c: 'Bangla', bn: true, s: W({ font: 'Kalpurush', weight: 700, color: '#ffffff', stroke: '#000000', strokeW: 0.1, shadow: true }), a: 'none' },
+  { n: 'Solaiman Box', c: 'Bangla', bn: true, s: W({ font: 'SolaimanLipi', weight: 700, color: '#111111', bg: '#ffffff' }), a: 'p:capReveal', hl: '#e11d48' },
+  { n: 'Mina Pink', c: 'Bangla', bn: true, s: W({ font: 'Mina', color: '#ffffff', plate: { type: 'box', color: '#db2777', accent: '#ffffff' } }), a: 'p:capPop' },
+  { n: 'Rain Blue', c: 'Bangla', bn: true, s: W({ font: 'Hind Siliguri', color: '#e0f2fe', stroke: '#0c4a6e', strokeW: 0.12, glow: '#38bdf8' }), a: 'p:capGlow', hl: '#38bdf8' },
+  { n: 'Green Bangla', c: 'Bangla', bn: true, s: W({ font: 'Noto Sans Bengali', color: '#ffffff', plate: { type: 'box', color: '#006a4e', accent: '#f42a41' } }), a: 'p:capHl', hl: '#f42a41' },
+  { n: 'Offer Red', c: 'Bangla', bn: true, s: W({ font: 'Anek Bangla', color: '#ffffff', plate: { type: 'tag', color: '#e11d48', accent: '#ffffff' } }), a: 'p:capPopHl', hl: '#facc15' },
+  { n: 'Bubble Talk', c: 'Bangla', bn: true, s: W({ font: 'Hind Siliguri', color: '#111111', plate: { type: 'bubble', color: '#ffffff', accent: '#111111' } }), a: 'p:capType' },
+  { n: 'Gold 3D', c: 'Bangla', bn: true, s: W({ font: 'Hind Siliguri', waPro: 1 }), a: 'p:capPop' },
+  { n: 'Motivation', c: 'Bangla', bn: true, s: W({ font: 'Anek Bangla', color: '#ffffff', stroke: '#000000', strokeW: 0.16, shadow: true, size: 96 }), a: 'p:capPopHl', hl: '#ff3b30' },
+  { n: 'Eid Mubarak', c: 'Bangla', bn: true, s: W({ font: 'Galada', weight: 400, color: '#fde68a', stroke: '#064e3b', strokeW: 0.14, glow: '#10b981' }), a: 'p:capPop' },
+  { n: 'Alta Red', c: 'Bangla', bn: true, s: W({ font: 'Tiro Bangla', color: '#ffffff', stroke: '#9f1239', strokeW: 0.14, shadow: true }), a: 'p:capHl', hl: '#fda4af' },
+  { n: 'Handwriting', c: 'Bangla', bn: true, s: W({ font: 'BenSen Handwriting', weight: 700, color: '#111827', bg: '#fef3c7' }), a: 'p:capType' },
+  { n: 'Orange Shake', c: 'Bangla', bn: true, s: W({ font: 'Baloo Da 2', color: '#ffffff', stroke: '#c2410c', strokeW: 0.16 }), a: 'p:capBounce', hl: '#fde047' },
+  { n: 'Blue Box Word', c: 'Bangla', bn: true, s: W({ font: 'Hind Siliguri', color: '#ffffff', stroke: '#0f172a', strokeW: 0.1 }), a: 'p:capHlBox', hl: '#2563eb' },
+  { n: 'Green Box Word', c: 'Bangla', bn: true, s: W({ font: 'Noto Sans Bengali', color: '#ffffff', stroke: '#0f172a', strokeW: 0.1 }), a: 'p:capHlBox', hl: '#16a34a' },
+  { n: 'Karaoke Colour', c: 'Bangla', bn: true, s: W({ font: 'Baloo Da 2', color: '#ffffff', stroke: '#4c1d95', strokeW: 0.15 }), a: 'p:capReveal', hl: '#f0abfc' },
+  { n: 'Siyam White', c: 'Bangla', bn: true, s: W({ font: 'Siyam Rupali', weight: 700, color: '#ffffff', stroke: '#000000', strokeW: 0.1, shadow: true }), a: 'p:capHl', hl: '#7dd3fc' },
+  { n: 'Neon Green', c: 'Bangla', bn: true, s: W({ font: 'Anek Bangla', color: '#f0fff4', glow: '#22c55e' }), a: 'p:capGlow', hl: '#22c55e' },
+  { n: 'Neon Pink', c: 'Bangla', bn: true, s: W({ font: 'Mina', color: '#fff1f7', glow: '#ff2bd6' }), a: 'p:capGlow', hl: '#ff2bd6' },
+  { n: 'Silver 3D', c: 'Bangla', bn: true, s: W({ font: 'Anek Bangla', waPro: 0 }), a: 'p:capPop' },
+  { n: 'Fire', c: 'Bangla', bn: true, s: W({ font: 'Baloo Da 2', waPro: 40 + 12 }), a: 'p:capPop' },
+  { n: 'Title Bar', c: 'Bangla', bn: true, s: W({ font: 'Noto Serif Bengali', color: '#ffffff', plate: { type: 'banner', color: '#111111', accent: '#facc15' } }), a: 'none' },
   // ---- Highlight
   { n: 'Yellow word', c: 'Highlight', bn: false, s: W({ font: 'Poppins', color: '#ffffff', stroke: '#000000', strokeW: 0.12 }), a: 'p:capHl', hl: '#facc15' },
   { n: 'Green word', c: 'Highlight', bn: false, s: W({ font: 'Montserrat', weight: 900, tcase: 'upper', color: '#ffffff', stroke: '#000000', strokeW: 0.12 }), a: 'p:capHl', hl: '#4ade80' },
@@ -56,7 +56,7 @@ export const CAP_TPL = [
   { n: 'Soft pastel', c: 'Highlight', bn: false, s: W({ font: 'Fredoka', weight: 700, color: '#ffffff', stroke: '#6d28d9', strokeW: 0.14 }), a: 'p:capReveal', hl: '#fbcfe8' },
   // ---- Word (one or two words at a time)
   { n: 'One word', c: 'Word', bn: false, s: W({ font: 'Anton', weight: 400, tcase: 'upper', color: '#ffffff', stroke: '#000000', strokeW: 0.1, shadow: true, size: 110 }), a: 'p:capWord' },
-  { n: 'এক শব্দ', c: 'Word', bn: true, s: W({ font: 'Baloo Da 2', color: '#facc15', stroke: '#000000', strokeW: 0.14, shadow: true, size: 110 }), a: 'p:capWord' },
+  { n: 'One Word', c: 'Word', bn: true, s: W({ font: 'Baloo Da 2', color: '#facc15', stroke: '#000000', strokeW: 0.14, shadow: true, size: 110 }), a: 'p:capWord' },
   { n: 'Word pop', c: 'Word', bn: false, s: W({ font: 'Bangers', weight: 400, tcase: 'upper', color: '#ffffff', stroke: '#111111', strokeW: 0.14 }), a: 'p:capPop' },
   { n: 'Type words', c: 'Word', bn: false, s: W({ font: 'Courier Prime', weight: 700, color: '#ffffff', bg: 'rgba(0,0,0,.7)' }), a: 'p:capType' },
   // ---- Box
@@ -78,7 +78,7 @@ export const CAP_TPL = [
   { n: 'Thumbnail', c: 'Bold', bn: true, s: W({ font: 'Hind Siliguri', waPro: 36 }), a: 'p:capPopHl', hl: '#e11d48' },
   // ---- Cinematic
   { n: 'Movie', c: 'Cinematic', bn: false, s: W({ font: 'Cormorant Garamond', weight: 700, color: '#f5f0e1', spacing: 0.08, shadow: true }), a: 'p:capReveal', hl: '#ffffff' },
-  { n: 'ডকুমেন্টারি', c: 'Cinematic', bn: true, s: W({ font: 'Tiro Bangla', weight: 700, color: '#f5f0e1', shadow: true }), a: 'p:capType' },
+  { n: 'Documentary', c: 'Cinematic', bn: true, s: W({ font: 'Tiro Bangla', weight: 700, color: '#f5f0e1', shadow: true }), a: 'p:capType' },
 ];
 /** the text fields a template sets (applied to every caption) */
 export function tplFields(t) {

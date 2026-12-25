@@ -6,6 +6,7 @@ import { findBeats } from './audiomix.js';
 import { SFX, makeSfx } from './sfx.js';
 import { cleanMediaFor } from './denoise.js';
 import { TEXT_TEMPLATES } from './textplates.js';
+import { animPanel } from './animpanel.js'; // 🔒 Dec 25 2026: clip animations
 import { filterPanel } from './filterpanel.js';
 import { effectPanel } from './effectpanel.js';
 import { stickerPanel, proEdit } from './stickerpanel.js';
@@ -29,8 +30,8 @@ import { userKey, transcribe, speak, VOICES } from './aikey.js';
 import { analyze as stabAnalyze } from './stabilize.js';
 
 export const toast = (msg, ms = 2200) => { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), ms); };
-const NEXT_MSG = 'এই টুলটা পরের আপডেটে চালু হবে';
-const SOON_MSG = 'শীঘ্রই আসছে';
+const NEXT_MSG = 'This tool comes in the next update';
+const SOON_MSG = 'Coming soon';
 
 // ---------- panel helpers ----------
 const panel = () => document.getElementById('panel');
@@ -51,7 +52,7 @@ export function closePanel() {
 }
 export function emptyPanel() {
   const p = panel(); p.classList.add('empty', 'on');
-  p.innerHTML = '<div class="ph2"><span>Properties</span></div><div class="pb note">টাইমলাইনে একটা ক্লিপ, লেখা বা সাউন্ড চাপুন — এখানে তার সব সেটিং আসবে। বাঁ দিক থেকে মিডিয়া, লেখা, মিউজিক যোগ করুন।</div>';
+  p.innerHTML = '<div class="ph2"><span>Properties</span></div><div class="pb note">Tap a clip, text or sound on the timeline to see its settings here. Add media, text and music from the left.</div>';
 }
 export const currentPanel = () => panelId;
 
@@ -108,7 +109,7 @@ function catTiles(b, cats, get, set, o = {}) {
   wrap.appendChild(tabs);
   if (o.all) {
     const ck = el('label', 'ckrow', `<input type="checkbox" ${applyAllOn ? 'checked' : ''}> Apply to all`);
-    ck.querySelector('input').onchange = e => { applyAllOn = e.target.checked; if (applyAllOn) { change(() => o.all(get())); toast('সব ক্লিপে দেওয়া হলো'); } };
+    ck.querySelector('input').onchange = e => { applyAllOn = e.target.checked; if (applyAllOn) { change(() => o.all(get())); toast('Applied to all clips'); } };
     wrap.appendChild(ck);
   }
   wrap.appendChild(grid); b.appendChild(wrap);
@@ -137,10 +138,10 @@ export function pickFiles(input, multiple) {
 }
 export async function addMediaFiles(files, where = 'end') {
   if (!files.length) return;
-  toast('ফাইল খোলা হচ্ছে…', 1500);
+  toast('Opening the file…', 1500);
   const ms = [];
   for (const f of files) { try { const m = await probeMedia(f, f.name); if (m.kind !== 'audio') ms.push(m); } catch (e) {} }
-  if (!ms.length) { toast('এই ফাইলটা খোলা গেল না'); return; }
+  if (!ms.length) { toast('Could not open this file'); return; }
   change(P => {
     let at = P.clips.length;
     if (where === 'after' && S.sel && S.sel.kind === 'clip') at = P.clips.findIndex(c => c.id === S.sel.id) + 1;
@@ -231,73 +232,73 @@ const ACTIONS = {
       for (const k of ['none', ...Object.keys(AFX)]) {
         const bt = el('button', k === cur ? 'a' : '', `<div class="sw" style="font-size:22px">${{ none: '⊘', robot: '🤖', chipmunk: '🐿', deep: '🔉', echo: '〰', hall: '⛪', telephone: '☎', radio: '📻', megaphone: '📢', underwater: '🌊', vibrato: '〽', monster: '👹', girl: '🎀' }[k]}</div>${k === 'none' ? 'None' : AFX[k]}`);
         bt.onclick = async () => {
-          if (k === 'none') { change(() => { if (String(it.voiceMode || '').startsWith('fx:')) it.denoise = false; }); player.refresh(); ACTIONS.audiofx(it); return toast('আসল আওয়াজ'); }
-          const m = media.get(it.media); if (!m || m.kind === 'image') return toast('এই ক্লিপে আওয়াজ নেই');
-          toast(AFX[k] + ' বানানো হচ্ছে…', 30000);
+          if (k === 'none') { change(() => { if (String(it.voiceMode || '').startsWith('fx:')) it.denoise = false; }); player.refresh(); ACTIONS.audiofx(it); return toast('Original sound'); }
+          const m = media.get(it.media); if (!m || m.kind === 'image') return toast('This clip has no sound');
+          toast(AFX[k] + ': working…', 30000);
           const id = await fxMediaFor(it.media, k).catch(() => null);
-          if (!id) return toast('এই ক্লিপে আওয়াজ পাওয়া যায়নি');
+          if (!id) return toast('No sound found in this clip');
           change(() => { it.denoise = true; it.voiceMode = 'fx:' + k; it.cleanMedia = id; }); player.refresh();
-          toast(AFX[k] + ' চালু'); ACTIONS.audiofx(it);
+          toast(AFX[k] + ' on'); ACTIONS.audiofx(it);
           const [a, b2] = itemSpan(it); previewPart(a, Math.min(4, b2 - a));
         };
         grid.appendChild(bt);
       }
-      b.appendChild(grid); note(b, 'কণ্ঠ বদলায়, ভিডিওর দৈর্ঘ্য একই থাকে। Reduce noise-এর সাথে একসাথে চলে না — যেটা শেষে দেবেন সেটা থাকবে।');
+      b.appendChild(grid); note(b, 'Changes the voice, not the length. It does not work together with Reduce noise: the last one you choose stays.');
     });
   },
   async autocut() {
-    if (!S.P.clips.some(c => c.type !== 'image')) return toast('আগে ভিডিও যোগ করুন');
-    toast('চুপচাপ অংশ খোঁজা হচ্ছে…', 30000);
+    if (!S.P.clips.some(c => c.type !== 'image')) return toast('Add a video first');
+    toast('Looking for silent parts…', 30000);
     const r = await autoCut(S.P).catch(() => null);
-    if (!r || r.removed < 0.2) return toast('কাটার মতো চুপচাপ অংশ পাওয়া যায়নি');
+    if (!r || r.removed < 0.2) return toast('No silent parts to cut');
     change(P => { P.clips = r.clips; }, 'project'); player.refresh();
-    toast(`${Math.round(r.removed).toLocaleString('bn-BD')} সেকেন্ড চুপচাপ অংশ কেটে ফেলা হয়েছে — Undo দিয়ে ফেরানো যায়`, 4000);
+    toast(`${Math.round(r.removed).toLocaleString('en-US')} s of silence cut. Undo brings it back`, 4000);
   },
   draw() { openDraw(); },
   translate() { return import('./translate.js').then(m => m.translatePanel()); }, // Dec 24 2026
   async stabilize(it) {
     if (!it || it.type === 'image') return;
-    if (it.stab) { change(() => { delete it.stab; }); player.refresh(); return toast('Stabilize বন্ধ'); }
-    const bn = n => Math.round(n * 100).toLocaleString('bn-BD');
-    toast('কাঁপুনি মাপা হচ্ছে… ০%', 120000);
-    const st = await stabAnalyze(it, p => toast('কাঁপুনি মাপা হচ্ছে… ' + bn(p) + '%', 120000)).catch(() => null);
-    if (!st) return toast('এই ক্লিপে কাজ করা গেল না');
-    change(() => { it.stab = st; }); player.refresh(); toast('Stabilize চালু — হাতের কাঁপুনি কমানো হয়েছে');
+    if (it.stab) { change(() => { delete it.stab; }); player.refresh(); return toast('Stabilize off'); }
+    const bn = n => Math.round(n * 100).toLocaleString('en-US');
+    toast('Measuring shake… 0%', 120000);
+    const st = await stabAnalyze(it, p => toast('Measuring shake… ' + bn(p) + '%', 120000)).catch(() => null);
+    if (!st) return toast('Could not do this on this clip');
+    change(() => { it.stab = st; }); player.refresh(); toast('Stabilize on: hand shake reduced');
   },
   captions() {
     return autoCaptionPanel(); // Dec 24 2026 (owner): CapCut-style sheet, free on the device; the old one below stays unused
-    if (!S.P.clips.length && !S.P.audios.length) return toast('আগে ভিডিও যোগ করুন');
+    if (!S.P.clips.length && !S.P.audios.length) return toast('Add a video first');
     openPanel('captions', 'Auto captions', b => {
       if (!userKey()) { noKey(b); return; }
       let style = 'Classic';
       chips(b, 'Style', { Classic: 'Classic', Yellow: 'Yellow', Box: 'Box', Neon: 'Neon' }, () => style, k => { style = k; });
       const go = el('button', 'bigbtn', '☰ Make captions'); b.appendChild(go);
-      note(b, 'ভিডিওর কথা শুনে লেখা বসিয়ে দেবে (বাংলা বা ইংরেজি)। আপনার নিজের Gemini key দিয়ে চলে — MY ROSE BD-এর কোনো খরচ নেই।');
+      note(b, 'Listens to the video and adds captions (Bangla or English). Runs on your own Gemini key.');
       go.onclick = async () => {
-        go.disabled = true; toast('কথা শোনা হচ্ছে… ০%', 120000);
+        go.disabled = true; toast('Listening… 0%', 120000);
         try {
-          const lines = await transcribe(S.P, p => toast('কথা শোনা হচ্ছে… ' + Math.round(p * 100).toLocaleString('bn-BD') + '%', 120000));
-          if (!lines.length) { toast('ভিডিওতে কোনো কথা পাওয়া যায়নি'); go.disabled = false; return; }
+          const lines = await transcribe(S.P, p => toast('Listening… ' + Math.round(p * 100).toLocaleString('en-US') + '%', 120000));
+          if (!lines.length) { toast('No speech found in the video'); go.disabled = false; return; }
           const ST = { Classic: { color: '#ffffff', stroke: '#000000', strokeW: 0.12, bg: '' }, Yellow: { color: '#facc15', stroke: '#000000', strokeW: 0.14, bg: '' }, Box: { color: '#ffffff', stroke: '', strokeW: 0, bg: 'rgba(0,0,0,.6)' }, Neon: { color: '#ffffff', stroke: '', strokeW: 0, bg: '', glow: '#ff4fa3' } }[style];
           change(P => { P.texts = P.texts.filter(t => !t.caption); for (const l of lines) P.texts.push({ id: uid(), kind: 'text', caption: true, text: l.t, start: l.s, dur: Math.max(0.4, l.e - l.s), x: 0.5, y: 0.8, size: 64, weight: 700, font: 'Hind Siliguri', rot: 0, opacity: 1, shadow: true, ...ST, anim: { in: 'pop', out: 'none', dur: 0.2, combo: 'none' } }); }, 'project');
-          player.refresh(); toast(`${lines.length.toLocaleString('bn-BD')}টা লাইন বসানো হয়েছে — কোনোটায় চাপ দিয়ে ঠিক করতে পারেন`, 4000); closePanel();
-        } catch (e) { go.disabled = false; toast(e.nosound ? 'ভিডিওতে আওয়াজ নেই' : e.nokey ? 'Gemini key পাওয়া যায়নি' : 'হলো না: ' + String(e.message || e).slice(0, 80), 5000); }
+          player.refresh(); toast(`${lines.length.toLocaleString('en-US')} lines added. Tap one to edit`, 4000); closePanel();
+        } catch (e) { go.disabled = false; toast(e.nosound ? 'The video has no sound' : e.nokey ? 'Gemini key not found' : 'Did not work: ' + String(e.message || e).slice(0, 80), 5000); }
       };
     });
   },
   tts() {
     openPanel('tts', 'Text to voice', b => {
       if (!userKey()) { noKey(b); return; }
-      const ta = el('textarea'); ta.rows = 4; ta.placeholder = 'এখানে লিখুন — যা লিখবেন তা কণ্ঠে বলা হবে'; ta.style.cssText = 'width:100%;font:inherit;padding:10px;border:1px solid var(--line);background:var(--bg2);color:var(--fg)'; b.appendChild(ta);
+      const ta = el('textarea'); ta.rows = 4; ta.placeholder = 'Write here, it will be spoken'; ta.style.cssText = 'width:100%;font:inherit;padding:10px;border:1px solid var(--line);background:var(--bg2);color:var(--fg)'; b.appendChild(ta);
       let voice = 'Leda';
       chips(b, 'Voice', VOICES, () => voice, k => { voice = k; });
       const go = el('button', 'bigbtn', '♪ Make voice'); b.appendChild(go);
-      note(b, 'বানানো আওয়াজ প্লেহেডের জায়গায় অডিও লাইনে বসে যাবে। আপনার নিজের Gemini key দিয়ে চলে।');
+      note(b, 'The voice is added at the playhead. Runs on your own Gemini key.');
       go.onclick = async () => {
-        const t = ta.value.trim(); if (!t) return toast('আগে কিছু লিখুন');
-        go.disabled = true; toast('কণ্ঠ বানানো হচ্ছে…', 90000);
+        const t = ta.value.trim(); if (!t) return toast('Write something first');
+        go.disabled = true; toast('Making the voice…', 90000);
         try { const blob = await speak(t.slice(0, 3000), voice); await addAudioFile(new File([blob], 'voice.wav', { type: 'audio/wav' }), 'Voice: ' + t.slice(0, 24)); closePanel(); }
-        catch (e) { toast(e.nokey ? 'Gemini key পাওয়া যায়নি' : 'হলো না: ' + String(e.message || e).slice(0, 80), 5000); }
+        catch (e) { toast(e.nokey ? 'Gemini key not found' : 'Did not work: ' + String(e.message || e).slice(0, 80), 5000); }
         go.disabled = false;
       };
     });
@@ -307,24 +308,24 @@ const ACTIONS = {
     openPanel('motionblur', 'Motion blur', b => {
       slider(b, 'Amount', () => it.mblur || 0, v => { it.mblur = v; }, { fmt: v => Math.round(v * 100) });
       slider(b, 'Direction', () => it.mblurAng || 0, v => { it.mblurAng = v; }, { min: 0, max: 180, step: 1, fmt: v => Math.round(v) + '°' });
-      note(b, 'দ্রুত নড়াচড়ার মতো টান টান ঝাপসা ভাব — অ্যাকশন আর ট্রানজিশনে সুন্দর লাগে।');
+      note(b, 'Streaks like fast movement. Good for action and transitions.');
     });
   },
   // one tap: background noise (fan, AC, hiss) removed from this clip's sound; tap again = off
   noise(it) { return voiceMode(it, 'noise'); },
   isolate(it) { return voiceMode(it, 'isolate'); },
   enhvoice(it) { return voiceMode(it, 'enhance'); },
-  edit() { const l = layout(S.P).find(l => S.t >= l.start && S.t < l.end) || layout(S.P).slice(-1)[0]; if (!l) return toast('আগে ভিডিও বা ছবি যোগ করুন'); select('clip', l.clip.id); },
-  alladjust() { const l = layout(S.P).find(l => S.t >= l.start && S.t < l.end) || layout(S.P)[0]; if (!l) return toast('আগে ভিডিও বা ছবি যোগ করুন'); select('clip', l.clip.id); ACTIONS.adjust(l.clip); },
-  mute() { const all = S.P.clips.every(c => (c.volume ?? 1) === 0); change(P => P.clips.forEach(c => { c.volume = all ? 1 : 0; })); toast(all ? 'আওয়াজ চালু' : 'সব ক্লিপের আওয়াজ বন্ধ'); },
+  edit() { const l = layout(S.P).find(l => S.t >= l.start && S.t < l.end) || layout(S.P).slice(-1)[0]; if (!l) return toast('Add a video or photo first'); select('clip', l.clip.id); },
+  alladjust() { const l = layout(S.P).find(l => S.t >= l.start && S.t < l.end) || layout(S.P)[0]; if (!l) return toast('Add a video or photo first'); select('clip', l.clip.id); ACTIONS.adjust(l.clip); },
+  mute() { const all = S.P.clips.every(c => (c.volume ?? 1) === 0); change(P => P.clips.forEach(c => { c.volume = all ? 1 : 0; })); toast(all ? 'Sound on' : 'All clips muted'); },
   cover() { openCover(); }, // Dec 25 2026: CapCut-style Cover page (coverpage.js)
-  tooverlay(it) { const st = startOf(it); change(P => { P.clips.splice(P.clips.findIndex(x => x.id === it.id), 1); P.overlays.push({ ...it, start: st }); }); select('overlay', it.id); toast('ক্লিপ এখন ওভারলে'); },
-  tomain(it) { change(P => { P.overlays.splice(P.overlays.findIndex(x => x.id === it.id), 1); const c = { ...it }; delete c.start; P.clips.push(c); }); select('clip', it.id); toast('মূল লাইনে নেওয়া হয়েছে'); },
+  tooverlay(it) { const st = startOf(it); change(P => { P.clips.splice(P.clips.findIndex(x => x.id === it.id), 1); P.overlays.push({ ...it, start: st }); }); select('overlay', it.id); toast('The clip is now an overlay'); },
+  tomain(it) { change(P => { P.overlays.splice(P.overlays.findIndex(x => x.id === it.id), 1); const c = { ...it }; delete c.start; P.clips.push(c); }); select('clip', it.id); toast('Moved to the main track'); },
   // ----- add -----
   async media() { const f = await pickFiles('filePick', true); await addMediaFiles(f, S.sel && S.sel.kind === 'clip' ? 'after' : 'end'); },
   async overlay() {
     const [f] = await pickFiles('onePick'); if (!f) return;
-    const m = await probeMedia(f, f.name); if (m.kind === 'audio') return toast('ছবি বা ভিডিও বাছুন');
+    const m = await probeMedia(f, f.name); if (m.kind === 'audio') return toast('Choose a photo or video');
     const o = { ...newClip(m), start: S.t };
     change(P => P.overlays.push(o), 'project'); select('overlay', o.id);
   },
@@ -332,7 +333,7 @@ const ACTIONS = {
   texttpl() { return textFxPanel({ tab: 'tt', onAdd: x => { group = null; select('text', x.id); showAt(x); } }); }, // Dec 24 2026: CapCut-style (old templatePicker kept)
   textfx() { { const sl = selected(); if (sl && S.sel && S.sel.kind === 'text' && sl.kind !== 'sticker' && !sl.pro) return textEditor(sl, 'Effects'); } return textFxPanel({ tab: 'fx', onAdd: x => { group = null; select('text', x.id); showAt(x); } }); },
   addtext() {
-    const x = { id: uid(), kind: 'text', text: 'আপনার লেখা', start: S.t, dur: 3, x: 0.5, y: 0.5, size: 90, color: '#ffffff', stroke: '#000000', strokeW: 0.12, bg: '', shadow: true, weight: 700, font: 'Hind Siliguri', rot: 0, opacity: 1, anim: { in: 'pop', out: 'fade', dur: 0.4, combo: 'none' } };
+    const x = { id: uid(), kind: 'text', text: 'Enter text', start: S.t, dur: 3, x: 0.5, y: 0.5, size: 90, color: '#ffffff', stroke: '#000000', strokeW: 0.12, bg: '', shadow: true, weight: 700, font: 'Hind Siliguri', rot: 0, opacity: 1, anim: { in: 'pop', out: 'fade', dur: 0.4, combo: 'none' } };
     group = null; change(P => P.texts.push(x), 'project'); select('text', x.id); showAt(x); ACTIONS.tedit(x);
   },
   stickers() {
@@ -347,18 +348,18 @@ const ACTIONS = {
         g.innerHTML = '';
         for (const e of STICKERS[cur].match(/\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic})*|[\u0980-\u09FF]+|[0-9]+%?/gu) || []) {
           const bt = el('button', '', e);
-          bt.onclick = () => { const x = { id: uid(), kind: 'sticker', text: e, start: S.t, dur: 3, x: 0.5, y: 0.4, size: 260, color: '#fff', rot: 0, opacity: 1, anim: { in: 'pop', out: 'fade', dur: 0.4, combo: 'none' } }; change(P => P.texts.push(x), 'project'); select('text', x.id); showAt(x); toast('স্টিকার যোগ হয়েছে'); };
+          bt.onclick = () => { const x = { id: uid(), kind: 'sticker', text: e, start: S.t, dur: 3, x: 0.5, y: 0.4, size: 260, color: '#fff', rot: 0, opacity: 1, anim: { in: 'pop', out: 'fade', dur: 0.4, combo: 'none' } }; change(P => P.texts.push(x), 'project'); select('text', x.id); showAt(x); toast('Sticker added'); };
           g.appendChild(bt);
         }
       };
       b.appendChild(tabs); b.appendChild(g); draw();
-      note(b, 'স্টিকার চাপুন — প্রিভিউতে টেনে জায়গা বদলান, দুই আঙুলে ছোট-বড় করুন।');
+      note(b, 'Tap a sticker. Drag it on the preview, pinch to resize.');
     });
   },
   audio() {
     openPanel('audio', 'Audio', b => {
       buttons(b, [['From phone / PC', async () => { const [f] = await pickFiles('audioPick'); if (f) addAudioFile(f, f.name); }, 'btn-red'], ['🎙 Record voice', recordVoice]]);
-      note(b, 'ভিডিও থেকেও গান বা আওয়াজ নেওয়া যায় — উপরের বোতামে ভিডিও ফাইল বাছুন।');
+      note(b, 'You can also take the sound from a video: choose a video file with the button above.');
       b.appendChild(el('div', 'lab', '<b>Sound effects · free</b>'));
       const g = el('div', 'tiles');
       for (const [k, n] of Object.entries(SFX)) {
@@ -369,8 +370,8 @@ const ACTIONS = {
       b.appendChild(g);
     });
   },
-  allfilters() { const it = clipAtPlayhead(); if (!it) return toast('আগে ভিডিও বা ছবি যোগ করুন'); select('clip', it.id); ACTIONS.filters(it); },
-  alleffects() { const it = clipAtPlayhead(); if (!it) return toast('আগে ভিডিও বা ছবি যোগ করুন'); select('clip', it.id); ACTIONS.effects(it); },
+  allfilters() { const it = clipAtPlayhead(); if (!it) return toast('Add a video or photo first'); select('clip', it.id); ACTIONS.filters(it); },
+  alleffects() { const it = clipAtPlayhead(); if (!it) return toast('Add a video or photo first'); select('clip', it.id); ACTIONS.effects(it); },
   ratio() { ratioPanel(); }, // Dec 25 2026: CapCut's list (ratiopanel.js)
   canvas() {
     openPanel('canvas', 'Background', b => {
@@ -386,7 +387,7 @@ const ACTIONS = {
     if (it.caption && S.sel.kind === 'text') return splitCaption(it);
     const kind = S.sel.kind, st = startOf(it), t = S.t;
     const dur = kind === 'text' ? it.dur : clipDur(it);
-    if (t <= st + 0.05 || t >= st + dur - 0.05) return toast('প্লেহেড ক্লিপের মাঝখানে রাখুন');
+    if (t <= st + 0.05 || t >= st + dur - 0.05) return toast('Move the playhead to the middle of the clip');
     change(P => {
       const arr = P[listName(kind)], i = arr.findIndex(x => x.id === it.id);
       const B = JSON.parse(JSON.stringify(it)); B.id = uid();
@@ -401,7 +402,7 @@ const ACTIONS = {
       if (it.anim) { it.anim = { ...it.anim, out: 'none' }; B.anim = { ...B.anim, in: 'none' }; }
       arr.splice(i + 1, 0, B);
     });
-    toast('ভাগ করা হয়েছে');
+    toast('Split');
   },
   delete(it) { if (!it) return; const k = S.sel.kind; player.forget(it.id); change(P => { const a = P[listName(k)]; a.splice(a.findIndex(x => x.id === it.id), 1); }); select(null); },
   duplicate(it) {
@@ -411,17 +412,17 @@ const ACTIONS = {
       if (k === 'text') B.start = it.start + it.dur; else if (k !== 'clip') B.start = it.start + clipDur(it);
       a.splice(i + 1, 0, B);
     });
-    toast('কপি হয়েছে');
+    toast('Copied');
   },
   moveL(it) { change(P => { const i = P.clips.findIndex(x => x.id === it.id); if (i > 0) [P.clips[i - 1], P.clips[i]] = [P.clips[i], P.clips[i - 1]]; }); },
   moveR(it) { change(P => { const i = P.clips.findIndex(x => x.id === it.id); if (i < P.clips.length - 1) [P.clips[i + 1], P.clips[i]] = [P.clips[i], P.clips[i + 1]]; }); },
-  layerup(it) { change(P => { const i = P.overlays.findIndex(x => x.id === it.id); if (i < P.overlays.length - 1) [P.overlays[i + 1], P.overlays[i]] = [P.overlays[i], P.overlays[i + 1]]; }); toast('উপরে আনা হয়েছে'); },
-  layerdown(it) { change(P => { const i = P.overlays.findIndex(x => x.id === it.id); if (i > 0) [P.overlays[i - 1], P.overlays[i]] = [P.overlays[i], P.overlays[i - 1]]; }); toast('নিচে নেওয়া হয়েছে'); },
+  layerup(it) { change(P => { const i = P.overlays.findIndex(x => x.id === it.id); if (i < P.overlays.length - 1) [P.overlays[i + 1], P.overlays[i]] = [P.overlays[i], P.overlays[i + 1]]; }); toast('Moved up'); },
+  layerdown(it) { change(P => { const i = P.overlays.findIndex(x => x.id === it.id); if (i > 0) [P.overlays[i - 1], P.overlays[i]] = [P.overlays[i], P.overlays[i - 1]]; }); toast('Moved down'); },
   speed(it) {
     openPanel('speed', 'Speed', b => {
       const r = slider(b, 'Speed', () => it.speed, v => { it.speed = v; }, { min: 0.25, max: 4, step: 0.05, fmt: v => (+v).toFixed(2) + 'x' });
       chips(b, 'Quick', { '0.25': '0.25x', '0.5': '0.5x', '0.75': '0.75x', '1': '1x', '1.5': '1.5x', '2': '2x', '3': '3x', '4': '4x' }, () => String(it.speed), k => { it.speed = +k; }, { after: () => { r.value = it.speed; r.dispatchEvent(new Event('input')); r.dispatchEvent(new Event('change')); } });
-      note(b, 'স্পিড বাড়ালে ক্লিপ ছোট হয়, কমালে লম্বা হয়।');
+      note(b, 'Faster makes the clip shorter, slower makes it longer.');
     });
   },
   volume(it) {
@@ -442,9 +443,9 @@ const ACTIONS = {
       const defs = [['br', 'Brightness', -1, 1], ['ct', 'Contrast', -1, 1], ['sat', 'Saturation', -1, 1], ['warm', 'Warmth', -1, 1], ['vig', 'Vignette', 0, 1], ['blur', 'Blur', 0, 1]];
       const rs = defs.map(([k, n, mn, mx]) => slider(b, n, () => a[k] || 0, v => { a[k] = v; }, { min: mn, max: mx, step: 0.01, fmt: v => Math.round(v * 100) }));
       buttons(b, [
-        ['✦ Auto enhance', () => { change(() => Object.assign(a, { br: 0.06, ct: 0.14, sat: 0.2, warm: 0.05 })); ACTIONS.filters(it, 'Adjust'); toast('ছবি উজ্জ্বল ও পরিষ্কার করা হয়েছে'); }, 'btn-red'],
+        ['✦ Auto enhance', () => { change(() => Object.assign(a, { br: 0.06, ct: 0.14, sat: 0.2, warm: 0.05 })); ACTIONS.filters(it, 'Adjust'); toast('Picture made brighter and clearer'); }, 'btn-red'],
         ['Reset', () => { change(() => Object.assign(a, { br: 0, ct: 0, sat: 0, warm: 0, blur: 0, vig: 0 })); ACTIONS.filters(it, 'Adjust'); }],
-        ['Apply to all', () => { change(P => P.clips.forEach(c => { c.adj = { ...a }; })); toast('সব ক্লিপে দেওয়া হয়েছে'); }],
+        ['Apply to all', () => { change(P => P.clips.forEach(c => { c.adj = { ...a }; })); toast('Applied to all clips'); }],
       ]);
     }
   },
@@ -456,7 +457,7 @@ const ACTIONS = {
   },
   anim(it) {
     const isText = S.sel.kind === 'text';
-    openPanel('anim', 'Animations', b => panelTabs(b, animTabs(it, isText)));
+    openPanel('anim', 'Animations', b => (isText ? panelTabs(b, animTabs(it, true)) : animPanel(b, it, { span: () => itemSpan(it), play: previewPart }))); // 🔒 Dec 25 2026
   },
   transform(it) {
     openPanel('transform', 'Transform', b => {
@@ -472,7 +473,7 @@ const ACTIONS = {
         ['⇵ Flip up', () => change(() => { tf.flipV = !tf.flipV; })],
         ['Reset', () => { change(() => Object.assign(tf, { scale: 1, x: 0, y: 0, rot: 0, flip: false, flipV: false })); ACTIONS.transform(it); }],
       ]);
-      note(b, 'প্রিভিউতে আঙুল দিয়ে টেনেও জায়গা বদলানো যায়।');
+      note(b, 'You can also drag it on the preview.');
     });
   },
   crop(it) {
@@ -492,19 +493,19 @@ const ACTIONS = {
   transition(it) { transitionPanel(it.id); },
   async replace(it) {
     const [f] = await pickFiles('onePick'); if (!f) return;
-    const m = await probeMedia(f, f.name); if (m.kind === 'audio') return toast('ছবি বা ভিডিও বাছুন');
+    const m = await probeMedia(f, f.name); if (m.kind === 'audio') return toast('Choose a photo or video');
     // Dec 25 2026 (owner): the new file keeps its own length. Video = the whole video, photo = a photo's 3 s
     // (photo for photo keeps the length that was set). What was made from the old file is dropped.
     const len = m.kind === 'image' ? (it.type === 'image' ? it.out - it.in : 3) : Math.max(0.1, m.dur || 3);
     player.forget(it.id); player.forget(it.id + '_c');
     change(() => { it.media = m.id; it.type = m.kind; it.in = 0; it.out = len; it.speed = 1; it.reverse = false; delete it.stab; delete it.cleanMedia; delete it.denoise; delete it.voiceMode; }, 'project');
-    toast('বদলানো হয়েছে');
+    toast('Changed');
   },
   async freeze(it) {
     const st = startOf(it), d = clipDur(it);
-    if (S.t < st || S.t > st + d) return toast('প্লেহেড ক্লিপের উপর রাখুন');
+    if (S.t < st || S.t > st + d) return toast('Move the playhead onto the clip');
     player.pause();
-    const v = player.frameOf(it); if (!v || !v.videoWidth) return toast('একটু পরে আবার চেষ্টা করুন');
+    const v = player.frameOf(it); if (!v || !v.videoWidth) return toast('Try again in a moment');
     const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
     const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.95));
     const m = await probeMedia(new File([blob], 'freeze.jpg', { type: 'image/jpeg' }), 'Freeze');
@@ -520,15 +521,15 @@ const ACTIONS = {
         P.clips.splice(i + 1, 0, fr, B);
       } else P.clips.splice(lt <= 0.05 ? i : i + 1, 0, fr);
     });
-    toast('২ সেকেন্ডের ফ্রিজ যোগ হয়েছে');
+    toast('2 s freeze added');
   },
-  reverse(it) { change(() => { it.reverse = !it.reverse; }); player.refresh(); toast(it.reverse ? 'উল্টো চলবে' : 'সোজা চলবে'); },
+  reverse(it) { change(() => { it.reverse = !it.reverse; }); player.refresh(); toast(it.reverse ? 'Plays in reverse' : 'Plays forward'); },
   extract(it) {
-    if (it.reverse) return toast('উল্টো ক্লিপ থেকে আওয়াজ আলাদা করা যায় না');
+    if (it.reverse) return toast('Sound cannot be taken from a reversed clip');
     const st = startOf(it);
     const a = { id: uid(), media: it.media, start: st, in: it.in, out: it.out, speed: it.speed, volume: it.volume ?? 1, fadeIn: 0, fadeOut: 0 };
     change(P => { P.audios.push(a); it.volume = 0; });
-    toast('আওয়াজ আলাদা লাইনে এসেছে');
+    toast('Sound moved to its own track');
   },
   // ----- text -----
   tedit(it) { textPanel(it, 'Edit'); },
@@ -546,15 +547,15 @@ const ACTIONS = {
       slider(b, 'Left / right', () => it.x, v => { it.x = v; }, { min: 0, max: 1, step: 0.005, fmt: v => Math.round(v * 100) });
       slider(b, 'Up / down', () => it.y, v => { it.y = v; }, { min: 0, max: 1, step: 0.005, fmt: v => Math.round(v * 100) });
       slider(b, 'Rotate', () => it.rot || 0, v => { it.rot = v; }, { min: -180, max: 180, step: 1, fmt: v => Math.round(v) + '°' });
-      note(b, 'প্রিভিউতে আঙুল দিয়ে টেনে জায়গা বদলান, দুই আঙুলে ছোট-বড় করুন।');
+      note(b, 'Drag it on the preview, pinch to resize.');
     }
   },
   // ----- audio -----
   async beats(it) {
     openPanel('beats', 'Beats', b => {
-      note(b, 'গানের তালে দাগ বসে। দাগ দেখে ক্লিপ কাটুন — ভিডিও গানের তালে মিলবে।');
+      note(b, 'Marks the beats. Cut your clips on the marks to match the music.');
       buttons(b, [
-        ['✦ Auto beats', async () => { toast('তাল খোঁজা হচ্ছে…'); const bs = await findBeats(it.media, it.in, it.out), st0 = startOf(it); change(P => { P.beats = bs.map(x => +(st0 + x / (it.speed || 1)).toFixed(2)); }); toast(bs.length + 'টা দাগ বসেছে'); }, 'btn-red'],
+        ['✦ Auto beats', async () => { toast('Finding beats…'); const bs = await findBeats(it.media, it.in, it.out), st0 = startOf(it); change(P => { P.beats = bs.map(x => +(st0 + x / (it.speed || 1)).toFixed(2)); }); toast(bs.length + ' beats marked'); }, 'btn-red'],
         ['+ Mark here', () => change(P => { P.beats = [...(P.beats || []), +S.t.toFixed(2)].sort((a, b) => a - b); })],
         ['Clear', () => change(P => { P.beats = []; })],
       ]);
@@ -588,7 +589,7 @@ function textPanel(it, tab) {
       b.appendChild(el('div', 'lab', '<b style="margin-top:12px;display:block">Ready styles</b>'));
       const g = el('div', 'tiles');
       for (const [k, s] of Object.entries(TEXT_STYLES)) {
-        const bt = el('button', '', `<div class="sw" style="background:${s.bg || '#555'};color:${s.color};font-family:'${s.font}';font-weight:${s.weight};${s.stroke ? `-webkit-text-stroke:1px ${s.stroke}` : ''}">আ</div>${s.n}`);
+        const bt = el('button', '', `<div class="sw" style="background:${s.bg || '#555'};color:${s.color};font-family:'${s.font}';font-weight:${s.weight};${s.stroke ? `-webkit-text-stroke:1px ${s.stroke}` : ''}">Aa</div>${s.n}`);
         bt.onclick = () => { change(() => Object.assign(it, { color: s.color, stroke: s.stroke || '', strokeW: s.strokeW || 0, bg: s.bg || '', shadow: !!s.shadow, font: s.font, weight: s.weight, wa: undefined })); };
         g.appendChild(bt);
       }
@@ -604,7 +605,7 @@ function textPanel(it, tab) {
       slider(b, 'Opacity', () => it.opacity ?? 1, v => { it.opacity = v; }, { min: 0.1, max: 1, step: 0.01, fmt: v => Math.round(v * 100) + '%' });
 },
     Fonts: b => {
-    chips(b, '', { 'Hind Siliguri': 'হিন্দ শিলিগুড়ি', 'Noto Serif Bengali': 'নোটো সেরিফ', 'Noto Sans Bengali': 'নোটো স্যান্স', Poppins: 'Poppins', Georgia: 'Georgia', 'Arial Black': 'Arial Black', 'Courier New': 'Courier', Impact: 'Impact', 'Comic Sans MS': 'Comic' }, () => it.font, k => { it.font = k; }, { after: () => player.refresh() });
+    chips(b, '', { 'Hind Siliguri': 'Hind Siliguri', 'Noto Serif Bengali': 'Noto Serif', 'Noto Sans Bengali': 'Noto Sans', Poppins: 'Poppins', Georgia: 'Georgia', 'Arial Black': 'Arial Black', 'Courier New': 'Courier', Impact: 'Impact', 'Comic Sans MS': 'Comic' }, () => it.font, k => { it.font = k; }, { after: () => player.refresh() });
     },
     Effects: b => {
       colors(b, 'Glow', ['', '#ff4fa3', '#e11d48', '#facc15', '#22d3ee', '#a855f7', '#22c55e', '#ffffff'], () => it.glow || '', c => { it.glow = c; });
@@ -634,24 +635,24 @@ function fromTpl(t) { return { text: t.text, sub: t.sub || '', plate: t.plate ? 
 function templatePicker() {
   openPanel('texttpl', 'Text template', b => tplTiles(b, t => {
     const x = { id: uid(), kind: 'text', start: S.t, dur: 4, rot: 0, opacity: 1, anim: { in: 'slideU', out: 'fade', dur: 0.45, combo: 'none' }, ...fromTpl(t) };
-    group = null; change(P => P.texts.push(x), 'project'); select('text', x.id); showAt(x); toast('লেখা বসেছে — Edit চেপে নিজের লেখা দিন'); textPanel(x, 'Edit');
+    group = null; change(P => P.texts.push(x), 'project'); select('text', x.id); showAt(x); toast('Text added. Tap Edit to change it'); textPanel(x, 'Edit');
   }));
 }
 // move the playhead just past the in-animation so the new text is visible at once
 function showAt(x) { const t = Math.min(x.start + (x.anim ? x.anim.dur : 0.4) + 0.05, x.start + x.dur - 0.05); if (S.t < t) player.seek(t); }
 // one tap: clean this clip's sound (tap the same button again = off; another button = switch)
-const VM = { noise: ['Reduce noise', 'আওয়াজ পরিষ্কার হচ্ছে', 'পেছনের শব্দ সরানো হয়েছে'], isolate: ['Isolate voice', 'শুধু কণ্ঠ রাখা হচ্ছে', 'গান ও পেছনের শব্দ সরিয়ে শুধু কণ্ঠ রাখা হয়েছে'], enhance: ['Enhance voice', 'কণ্ঠ পরিষ্কার করা হচ্ছে', 'কণ্ঠ এখন পরিষ্কার ও জোরালো'] };
+const VM = { noise: ['Reduce noise', 'Cleaning the sound', 'background noise removed'], isolate: ['Isolate voice', 'Keeping only the voice', 'only the voice is left'], enhance: ['Enhance voice', 'Cleaning the voice', 'the voice is clear and strong'] };
 async function voiceMode(it, mode) {
   if (!it || !it.media) return;
   const [name, busy, done] = VM[mode];
-  if (it.denoise && (it.voiceMode || 'noise') === mode) { change(() => { it.denoise = false; }); player.refresh(); return toast(name + ' বন্ধ'); }
-  const m = media.get(it.media); if (!m || m.kind === 'image') return toast('এই ক্লিপে আওয়াজ নেই');
-  const bn = n => Math.round(n * 100).toLocaleString('bn-BD');
-  toast(busy + '… ০%', 60000);
+  if (it.denoise && (it.voiceMode || 'noise') === mode) { change(() => { it.denoise = false; }); player.refresh(); return toast(name + ' off'); }
+  const m = media.get(it.media); if (!m || m.kind === 'image') return toast('This clip has no sound');
+  const bn = n => Math.round(n * 100).toLocaleString('en-US');
+  toast(busy + '… 0%', 60000);
   const id = await cleanMediaFor(it.media, p => toast(busy + '… ' + bn(p) + '%', 60000), mode).catch(() => null);
-  if (!id) return toast('এই ক্লিপে আওয়াজ পাওয়া যায়নি');
+  if (!id) return toast('No sound found in this clip');
   change(() => { it.denoise = true; it.voiceMode = mode; it.cleanMedia = id; });
-  player.refresh(); toast(name + ' চালু — ' + done);
+  player.refresh(); toast(name + ' on: ' + done);
 }
 // play just the changed part on the preview at once (like CapCut), then stop
 let pvT = 0;
@@ -673,9 +674,9 @@ function animTabs(it, isText) {
 }
 const catOf = (k, cats) => { for (const [c, m] of Object.entries(cats)) if (k && m[k]) return c; return 'Basic'; };
 function noKey(b) {
-  b.appendChild(el('div', 'fp-note', 'এই কাজটা আপনার নিজের ফ্রি Gemini key দিয়ে চলে। ROSE-এ একবার key বসালে এখানেও কাজ করবে।'));
-  const a = el('a', 'bigbtn', 'ROSE-এ key বসান ›'); a.href = '/app'; b.appendChild(a);
-  const g = el('a', 'note', 'ফ্রি key পাবেন: aistudio.google.com/apikey'); g.href = 'https://aistudio.google.com/apikey'; g.target = '_blank'; b.appendChild(g);
+  b.appendChild(el('div', 'fp-note', 'This runs on your own free Gemini key. Add it once in ROSE and it works here too.'));
+  const a = el('a', 'bigbtn', 'Add key in ROSE ›'); a.href = '/app'; b.appendChild(a);
+  const g = el('a', 'note', 'Get a free key: aistudio.google.com/apikey'); g.href = 'https://aistudio.google.com/apikey'; g.target = '_blank'; b.appendChild(g);
 }
 function clipAtPlayhead() { const L = layout(S.P); const l = L.find(l => S.t >= l.start && S.t < l.end) || L[0]; return l ? l.clip : null; }
 function lenSlider(b, it) { slider(b, 'Length', () => it.anim.dur || 0.5, v => { it.anim.dur = v; }, { min: 0.2, max: 2, step: 0.1, fmt: v => (+v).toFixed(1) + 's' }); }
@@ -705,7 +706,7 @@ function filterTiles(b, it, set, allBtn) {
   draw(); b.appendChild(g);
   b.appendChild(el('div', '', '<div style="height:10px"></div>'));
   slider(b, 'Strength', () => it.filterAmt ?? 1, v => { if (S.sel && S.sel.id === it.id) it.filterAmt = v; else S.P.clips.forEach(c => { c.filterAmt = v; }); }, { min: 0, max: 1, step: 0.01, fmt: v => Math.round(v * 100) + '%' });
-  if (allBtn) buttons(b, [['Apply to all', () => { change(P => P.clips.forEach(c => { c.filter = it.filter; c.filterAmt = it.filterAmt; })); toast('সব ক্লিপে দেওয়া হয়েছে'); }]]);
+  if (allBtn) buttons(b, [['Apply to all', () => { change(P => P.clips.forEach(c => { c.filter = it.filter; c.filterAmt = it.filterAmt; })); toast('Applied to all clips'); }]]);
 }
 
 export function transitionPanel(clipId) {
@@ -722,22 +723,22 @@ export function transitionPanel(clipId) {
 
 export async function addAudioFile(file, name, durHint) {
   const m = await probeMedia(file, name, durHint);
-  if (!m.dur) { toast('এই ফাইল থেকে আওয়াজ পাওয়া গেল না'); return; }
+  if (!m.dur) { toast('No sound found in this file'); return; }
   const a = { id: uid(), media: m.id, start: S.t, in: 0, out: m.dur, speed: 1, volume: 1, fadeIn: 0, fadeOut: 0 };
   // a song longer than the video is cut at the video end
   const end = totalDur(S.P); if (end > 0 && a.start + m.dur > end && m.dur > 6) a.out = Math.max(0.5, end - a.start);
-  change(P => P.audios.push(a), 'project'); select('audio', a.id); toast('সাউন্ড যোগ হয়েছে');
+  change(P => P.audios.push(a), 'project'); select('audio', a.id); toast('Sound added');
 }
 
 async function recordVoice() {
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
-  catch (e) { return toast('মাইক্রোফোনের অনুমতি দিন'); }
+  catch (e) { return toast('Allow the microphone'); }
   const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
   const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); const parts = [];
   rec.ondataavailable = e => e.data.size && parts.push(e.data);
   const box = document.querySelector('#modal .box'); const md = document.getElementById('modal');
-  box.innerHTML = '<div class="mh">🎙 Record voice<div class="sp"></div></div><div class="mb"><p class="note">রেকর্ড চলছে… কথা বলুন। শেষ হলে STOP চাপুন।</p><p id="recT" style="font-size:28px;font-weight:800;margin:12px 0">00:00</p><button class="btn-red" id="recStop" style="width:100%">STOP</button></div>';
+  box.innerHTML = '<div class="mh">🎙 Record voice<div class="sp"></div></div><div class="mb"><p class="note">Recording… speak now. Tap STOP when done.</p><p id="recT" style="font-size:28px;font-weight:800;margin:12px 0">00:00</p><button class="btn-red" id="recStop" style="width:100%">STOP</button></div>';
   md.classList.add('on');
   const t0 = Date.now(); const tick = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); const e = document.getElementById('recT'); if (e) e.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }, 250);
   rec.onstop = async () => {

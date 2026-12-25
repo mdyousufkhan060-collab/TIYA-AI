@@ -43,7 +43,7 @@ export function initPlaybar() {
   btn = document.createElement('button'); btn.id = 'xkey';
   btn.onclick = () => {
     if (kfState()) { if (player.isPlaying()) player.pause(); const m = kfToggle(); if (m) toast(m, 2600); }
-    else { setLink(!linkOn()); toast(linkOn() ? 'Linkage ON — মূল ক্লিপ সরালে বা কাটলে লেখা, ছবি, সাউন্ডও সাথে সরবে' : 'Linkage OFF — মূল ক্লিপ সরালেও বাকিগুলো নিজের জায়গায় থাকবে', 3400); }
+    else { setLink(!linkOn()); toast(linkOn() ? 'Linkage ON: text, photos and sound move with the main clip' : 'Linkage OFF: everything else stays in place', 3400); }
     drawBtn();
   };
   place(); window.matchMedia('(min-width:900px)').addEventListener('change', () => { shown = ''; place(); player.fit(); });

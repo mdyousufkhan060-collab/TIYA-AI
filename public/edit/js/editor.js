@@ -89,7 +89,7 @@ function drawTools() {
     for (const t of ADD_TOOLS) nav.appendChild(toolBtn(t));
     if (S.sel) for (const t of list) bar.appendChild(toolBtn(t));
     else if (getGroup()) { bar.appendChild(toolBtn(['back', '‹', 'Back', 'ok'], () => { setGroup(null); closePanel(); })); for (const t of list) bar.appendChild(toolBtn(t)); }
-    else bar.appendChild(Object.assign(document.createElement('div'), { className: 'note', style: 'padding:8px 10px', textContent: 'টাইমলাইনে কিছু চাপুন — এখানে Split, Delete, Speed সহ সব টুল আসবে।' }));
+    else bar.appendChild(Object.assign(document.createElement('div'), { className: 'note', style: 'padding:8px 10px', textContent: 'Tap something on the timeline to see Split, Delete, Speed and more.' }));
   } else {
     if (S.sel || getGroup()) bar.appendChild(toolBtn(['back', '‹', 'Back', 'ok'], () => { if (getGroup() && !S.sel) setGroup(null); else select(null); closePanel(); }));
     for (const t of list) bar.appendChild(toolBtn(t));
@@ -106,7 +106,7 @@ let exp = { short: 1080, fps: 30 };
 // EXPORT on top = start at once with the chosen settings (like CapCut); "1080p ▾" opens the settings sheet
 function quickExport() {
   const P = S.P;
-  if (!P.clips.length && !P.texts.length) return toast('আগে ভিডিও বা ছবি যোগ করুন');
+  if (!P.clips.length && !P.texts.length) return toast('Add a video or photo first');
   const photo = P.photo || (P.clips.length === 1 && P.clips[0].type === 'image' && !P.overlays.some(o => o.type === 'video') && !P.audios.length && P.texts.every(t => t.start < 0.01));
   if (photo) return openExport();
   player.pause(); doExport();
@@ -114,7 +114,7 @@ function quickExport() {
 function openExport() {
   player.pause();
   const P = S.P;
-  if (!P.clips.length && !P.texts.length) return toast('আগে ভিডিও বা ছবি যোগ করুন');
+  if (!P.clips.length && !P.texts.length) return toast('Add a video or photo first');
   const photo = P.photo || (P.clips.length === 1 && P.clips[0].type === 'image' && !P.overlays.some(o => o.type === 'video') && !P.audios.length && P.texts.every(t => t.start < 0.01));
   openExportSheet({
     exp, P, photo, totalDur, fmt, resBtn: $('resBtn'),
@@ -130,7 +130,7 @@ async function doPhoto(type) {
 
 async function doExport() {
   if (!canExport()) {
-    modal(`<div class="mh">Export<div class="sp"></div><button class="ib" data-mx="1">✕</button></div><div class="mb"><p class="note">এই ব্রাউজারে ভিডিও বানানো যাচ্ছে না। Google Chrome বা Microsoft Edge-এর নতুন ভার্সনে myrosebd.com/edit খুলুন।</p></div>`);
+    modal(`<div class="mh">Export<div class="sp"></div><button class="ib" data-mx="1">✕</button></div><div class="mb"><p class="note">This browser cannot export video. Open myrosebd.com/edit in the latest Google Chrome or Microsoft Edge.</p></div>`);
     return;
   }
   let cancel = false;
@@ -148,8 +148,8 @@ async function doExport() {
     showResult(res.blob, 'mp4', false, thumb, res.cover);
   } catch (e) {
     scr.close();
-    if (String(e && e.message) === 'cancel') { closeModal(); toast('বন্ধ করা হয়েছে'); }
-    else { console.error(e); modal(`<div class="mh">Export<div class="sp"></div><button class="ib" data-mx="1">✕</button></div><div class="mb"><p class="note">ভিডিও বানানো গেল না। রেজুলেশন 720p করে আবার চেষ্টা করুন।</p><p class="note" style="font-size:11px">${String(e && e.message || e).slice(0, 160)}</p></div>`); }
+    if (String(e && e.message) === 'cancel') { closeModal(); toast('Stopped'); }
+    else { console.error(e); modal(`<div class="mh">Export<div class="sp"></div><button class="ib" data-mx="1">✕</button></div><div class="mb"><p class="note">Export failed. Try again with 720p.</p><p class="note" style="font-size:11px">${String(e && e.message || e).slice(0, 160)}</p></div>`); }
   } finally { try { wake && wake.release(); } catch (e) {} }
 }
 

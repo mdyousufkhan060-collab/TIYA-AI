@@ -15,7 +15,7 @@ import './stageview.js';
 import { CAP_TPL, CAP_CATS, tplFields } from './captpl.js';
 
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
-const LANGS = [['bengali', 'বাংলা', 'Bengali'], ['english', 'English', 'English'], ['hindi', 'हिन्दी', 'Hindi']];
+const LANGS = [['bengali', 'Bangla', 'Bengali'], ['english', 'English', 'English'], ['hindi', 'Hindi', 'Hindi']];
 const KEY = 'mrbd-cap';
 const cfg = (() => { let c = {}; try { c = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {} return { lang: 'bengali', engine: 'free', model: 'best', tpl: 'Karaoke', hl: true, ...c }; })();
 if (!LANGS.some(l => l[0] === cfg.lang)) cfg.lang = 'bengali';
@@ -23,7 +23,7 @@ const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } cat
 const tplOf = n => CAP_TPL.find(t => t.n === n) || CAP_TPL[0];
 
 // ---------- template tiles (drawn by the real renderer: Bangla templates show Bangla, English ones English) ----------
-const SAMPLE = { bn: ['আমার', 'নাম', 'কাশেম'], en: ['THE', 'QUICK', 'BROWN'] };
+const SAMPLE = { bn: ['MAKE', 'IT', 'YOURS'], en: ['THE', 'QUICK', 'BROWN'] };
 function paintTile(cv, t) {
   const f = tplFields(t), words = t.bn ? SAMPLE.bn : SAMPLE.en;
   const c = cv.getContext('2d'), W = cv.width, H = cv.height;
@@ -54,7 +54,7 @@ export function capTemplates(body, current, onPick) {
 
 // ---------- the sheet ----------
 export function autoCaptionPanel() {
-  if (!S.P.clips.length && !S.P.audios.length) return toast('আগে ভিডিও যোগ করুন');
+  if (!S.P.clips.length && !S.P.audios.length) return toast('Add a video first');
   linkFonts();
   openPanel('captions', 'Auto captions', b => {
     b.classList.add('tp');
@@ -70,7 +70,7 @@ export function autoCaptionPanel() {
     b.appendChild(el('div', 'tp-h', 'Templates'));
     capTemplates(b, cfg.tpl, t => { cfg.tpl = t.n; keep(); });
     const go = el('button', 'bigbtn', 'Generate'); go.onclick = () => run(); b.appendChild(go);
-    b.appendChild(el('p', 'tp-note', cfg.engine === 'free' ? 'ফ্রি আর আনলিমিটেড: আপনার ফোন বা কম্পিউটারেই চলে। প্রথমবার মডেলটা একবার নামবে, পরে আর নামবে না। লম্বা ভিডিও বা দুর্বল ফোনে কয়েক মিনিট লাগতে পারে। Gemini key থাকলে সেটা অনেক দ্রুত।' : 'আপনার নিজের ফ্রি Gemini key দিয়ে চলে।'));
+    b.appendChild(el('p', 'tp-note', cfg.engine === 'free' ? 'Free and unlimited: runs on your own device. The model downloads once, the first time. Long videos or slow phones can take a few minutes. With a Gemini key it is much faster.' : 'Runs on your own free Gemini key.'));
   });
 }
 
@@ -187,7 +187,7 @@ function place(lines) {
   const first = S.P.texts.find(x => x.caption); if (first) { select('text', first.id); player.seek(first.start + 0.05); }
 }
 async function run() {
-  if (cfg.engine === 'gemini' && !userKey()) { toast('Gemini key পাওয়া যায়নি। Engine-এ "Free · this device" বাছুন, অথবা ROSE-এ key বসান।', 5000); return; }
+  if (cfg.engine === 'gemini' && !userKey()) { toast('Gemini key not found. Choose "Free · this device" in Engine, or add your key in ROSE.', 5000); return; }
   let lock = null; try { lock = navigator.wakeLock && await navigator.wakeLock.request('screen'); } catch (e) {} // phone screen stays on
   let stopped = false; const m = modal(() => { stopped = true; killWorker(); });
   try {
@@ -197,12 +197,12 @@ async function run() {
     if (stopped) return;
     m.set(0.98, 'Splitting captions');
     const caps = splitLines(lines, totalDur(S.P), parts);
-    if (!caps.length) { m.close(); return toast('ভিডিওতে কোনো কথা পাওয়া যায়নি'); }
+    if (!caps.length) { m.close(); return toast('No speech found in the video'); }
     place(caps); m.set(1, 'Done'); m.close(); closePanel();
-    toast(`${caps.length.toLocaleString('bn-BD')}টা ক্যাপশন বসানো হয়েছে — কোনোটায় চাপ দিয়ে ঠিক করুন`, 4500);
+    toast(`${caps.length.toLocaleString('en-US')} captions added. Tap one to edit`, 4500);
   } catch (e) {
     m.close(); if (stopped || /cancelled/.test(e.message)) return toast('Cancelled');
-    toast(e.nosound ? 'ভিডিওতে কথা বা আওয়াজ পাওয়া যায়নি' : e.nokey ? 'Gemini key পাওয়া যায়নি' : 'হলো না: ' + String(e.message || e).slice(0, 120), 6000);
+    toast(e.nosound ? 'No speech or sound found in the video' : e.nokey ? 'Gemini key not found' : 'Did not work: ' + String(e.message || e).slice(0, 120), 6000);
   } finally { try { lock && lock.release(); } catch (e) {} }
 }
 
@@ -227,7 +227,7 @@ export function editCaptions(it) {
   openPanel('capedit', 'Edit captions', b => {
     b.classList.add('tp');
     const all = S.P.texts.filter(x => x.caption && (!it || !it.capG || x.capG === it.capG)).sort((a, z) => a.start - z.start);
-    b.appendChild(el('p', 'tp-note', 'ভুল শব্দ এখানে ঠিক করুন। সময়ে চাপ দিলে ভিডিও সেখানে যাবে।'));
+    b.appendChild(el('p', 'tp-note', 'Fix wrong words here. Tap a time to jump there.'));
     const fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
     for (const x of all) {
       const r = el('div', 'cap-line'), tm = el('button', 'cap-tm', fmt(x.start)), ta = el('textarea'); ta.rows = 1; ta.value = x.text;
@@ -245,14 +245,14 @@ export function editCaptions(it) {
 export function toggleHighlight(it) {
   const on = !/^p:cap/.test(it.anim && it.anim.in || '');
   change(() => { it.anim = { ...(it.anim || { out: 'none', combo: 'none', dur: 0.4 }), in: on ? 'p:capHl' : 'none' }; if (on && !it.hlColor) it.hlColor = '#facc15'; const old = applyAll; applyAll = true; capSync(it); applyAll = old; });
-  player.refresh(); toast(on ? 'Highlight চালু' : 'Highlight বন্ধ');
+  player.refresh(); toast(on ? 'Highlight on' : 'Highlight off');
 }
 
 /** cut a caption at the playhead: the words before it stay, the words after it go to the new one */
 export function splitCaption(it) {
   const u = (S.t - it.start) / it.dur, words = String(it.text).split(/\s+/).filter(Boolean), n = words.length;
-  if (u <= 0.03 || u >= 0.97) return toast('প্লেহেড ক্যাপশনের মাঝখানে রাখুন');
-  if (n < 2) return toast('এক শব্দের ক্যাপশন ভাগ করা যায় না');
+  if (u <= 0.03 || u >= 0.97) return toast('Move the playhead to the middle of the caption');
+  if (n < 2) return toast('A one-word caption cannot be split');
   const wt = Array.isArray(it.wt) && it.wt.length === n ? it.wt : words.map((_, i) => i / n);
   let k = wt.findIndex(w => w >= u); if (k < 1) k = n - 1;
   const cut = wt[k], part = (a, b, from, to) => wt.slice(a, b).map(w => +((w - from) / (to - from)).toFixed(4));
@@ -263,7 +263,7 @@ export function splitCaption(it) {
     it.text = words.slice(0, k).join(' '); it.wt = part(0, k, 0, cut); it.dur = +(it.dur * cut).toFixed(3);
     P.texts.splice(P.texts.indexOf(it) + 1, 0, B);
   });
-  player.refresh(); toast('ভাগ করা হয়েছে');
+  player.refresh(); toast('Split');
 }
 // dragging / pinching one caption on the preview moves all of them (only when its place really changed)
 const POS = ['x', 'y', 'size', 'rot'];

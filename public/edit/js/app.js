@@ -74,12 +74,12 @@ $('homeTools').querySelectorAll('button').forEach(b => b.onclick = () => { const
 
 // one place that runs a home / All tools button
 async function runHomeTool(k, state) {
-  if (state === 'next') return toast('এই টুলটা পরের আপডেটে চালু হবে');
-  if (state === 'soon') return toast('শীঘ্রই আসছে');
+  if (state === 'next') return toast('This tool comes in the next update');
+  if (state === 'soon') return toast('Coming soon');
   if (k === 'all') return openAllTools();
   closeAllTools(true);
   if (k === 'prompter') { history.pushState({ s: 'home', tab, prompter: true }, '', '/edit/#teleprompter'); return openPrompter(f => { history.back(); setTimeout(() => startNew({ name: 'Teleprompter' }, [f]), 120); }, toast); } // Dec 24 2026
-  if (k === 'desktop') return toast(matchMedia('(min-width:900px)').matches ? 'আপনি এখন বড় এডিটরেই আছেন। New video চাপুন।' : 'কম্পিউটারে myrosebd.com/edit খুলুন, বড় এডিটর আসবে', 3500);
+  if (k === 'desktop') return toast(matchMedia('(min-width:900px)').matches ? 'You are already in the full editor. Tap New video.' : 'Open myrosebd.com/edit on a computer for the full editor', 3500);
   if (k === 'templates' || k === 'library') return showTab(k);
   if (k === 'cover') return startPhoto({ ratio: '16:9', name: 'Cover' });
   if (k === 'photo') return startPhoto();
@@ -94,7 +94,7 @@ async function runHomeTool(k, state) {
   if (!first) return;
   if (k === 'new' || k === 'shoot') return;
   select('clip', first.id);
-  if (k === 'enhance') { change(() => Object.assign(first.adj, { br: 0.06, ct: 0.14, sat: 0.2, warm: 0.05 })); toast('ছবি উজ্জ্বল ও পরিষ্কার করা হয়েছে'); runTool('adjust', 'ok'); return; }
+  if (k === 'enhance') { change(() => Object.assign(first.adj, { br: 0.06, ct: 0.14, sat: 0.2, warm: 0.05 })); toast('Picture made brighter and clearer'); runTool('adjust', 'ok'); return; }
   if (['music', 'text', 'stickers'].includes(k)) { select(null); return runTool(k === 'music' ? 'audio' : k, 'ok'); }
   if (k === 'autocut' || k === 'captions') { select(null); return runTool(k, 'ok'); }
   if (k === 'draw') { select(null); return runTool('draw', 'ok'); }
@@ -129,12 +129,12 @@ function closeAllTools(silent) {
 
 // ---------- templates ----------
 const TPLS = [
-  { n: 'Facebook Reel', d: '9:16 · লেখা সহ', ratio: '9:16', bg: '#000000', texts: [{ text: 'আজকের অফার', y: 0.18, size: 120, st: 'offer' }, { text: 'এখনই অর্ডার করুন', y: 0.82, size: 80, st: 'yellow' }] },
-  { n: 'Product offer', d: '1:1 · দাম ও ছাড়', ratio: '1:1', bg: '#e11d48', texts: [{ text: '৫০% ছাড়', y: 0.2, size: 170, st: 'title' }, { text: 'মাত্র ৪৯৯ টাকা', y: 0.8, size: 100, st: 'clean' }] },
-  { n: 'YouTube video', d: '16:9 · শিরোনাম', ratio: '16:9', bg: '#000000', texts: [{ text: 'ভিডিওর শিরোনাম', y: 0.15, size: 110, st: 'classic' }] },
-  { n: 'Islamic quote', d: '9:16 · সুন্দর লেখা', ratio: '9:16', bg: '#0b0b0b', texts: [{ text: 'নিশ্চয়ই কষ্টের সাথে\nস্বস্তি আছে', y: 0.5, size: 110, st: 'quote' }] },
-  { n: 'Story', d: '9:16 · ছবি দিয়ে গল্প', ratio: '9:16', bg: '#ffffff', texts: [{ text: 'আমার দিন', y: 0.12, size: 110, st: 'neon' }] },
-  { n: 'Instagram post', d: '4:5 · পরিষ্কার লেখা', ratio: '4:5', bg: '#111111', texts: [{ text: 'নতুন কালেকশন', y: 0.88, size: 100, st: 'subtitle' }] },
+  { n: 'Facebook Reel', d: '9:16 · with text', ratio: '9:16', bg: '#000000', texts: [{ text: 'TODAY ONLY', y: 0.18, size: 120, st: 'offer' }, { text: 'Order now', y: 0.82, size: 80, st: 'yellow' }] },
+  { n: 'Product offer', d: '1:1 · price and discount', ratio: '1:1', bg: '#e11d48', texts: [{ text: '50% OFF', y: 0.2, size: 170, st: 'title' }, { text: 'Only 499 Tk', y: 0.8, size: 100, st: 'clean' }] },
+  { n: 'YouTube video', d: '16:9 · title', ratio: '16:9', bg: '#000000', texts: [{ text: 'Video title', y: 0.15, size: 110, st: 'classic' }] },
+  { n: 'Islamic quote', d: '9:16 · quote', ratio: '9:16', bg: '#0b0b0b', texts: [{ text: 'With hardship\ncomes ease', y: 0.5, size: 110, st: 'quote' }] },
+  { n: 'Story', d: '9:16 · photo story', ratio: '9:16', bg: '#ffffff', texts: [{ text: 'My day', y: 0.12, size: 110, st: 'neon' }] },
+  { n: 'Instagram post', d: '4:5 · clean text', ratio: '4:5', bg: '#111111', texts: [{ text: 'New collection', y: 0.88, size: 100, st: 'subtitle' }] },
 ];
 const TST = {
   offer: { color: '#ffffff', bg: '#e11d48', font: 'Hind Siliguri', weight: 800 },
@@ -152,19 +152,19 @@ $('tpls').querySelectorAll('button').forEach(b => b.onclick = () => {
   const P = newProject({ ratio: t.ratio, bg: t.bg, name: t.n });
   P.texts = t.texts.map(x => ({ id: uid(), kind: 'text', text: x.text, start: 0, dur: 5, x: 0.5, y: x.y, size: x.size, stroke: '', strokeW: 0, bg: '', shadow: false, rot: 0, opacity: 1, anim: { in: 'pop', out: 'fade', dur: 0.4 }, ...TST[x.st] }));
   openEditor(P);
-  toast('নিচের ＋ চেপে নিজের ভিডিও বা ছবি যোগ করুন', 3200);
+  toast('Tap ＋ below to add your video or photo', 3200);
 });
 
 // ---------- AI list ----------
 const AI = [
-  ['✂', 'Split · Trim · Delete', 'ভিডিও কাটা, ছোট করা, জোড়া', 'ok'], ['⇆', 'Speed · Reverse · Freeze', 'দ্রুত/ধীর, উল্টো, থামানো ছবি', 'ok'],
-  ['T', 'Text · Stickers', '৭০০+ ফন্ট, ২১টা বাংলা, টেমপ্লেট, স্টিকার', 'ok'], ['♫', 'Music · Sound effects · Record', 'ফোনের গান, ১০টা ফ্রি সাউন্ড, নিজের কণ্ঠ', 'ok'],
-  ['❖', 'Filters · Adjust · Effects', 'হাজারো ফিল্টার ও ইফেক্ট, রং ঠিক করা, Color match', 'ok'], ['⋈', 'Transitions · Animations', 'হাজারো ট্রানজিশন ও অ্যানিমেশন', 'ok'],
-  ['⌗', 'Crop · Mask · Transform · Opacity', 'কাটা, আকার, ঘোরানো', 'ok'], ['◫', 'Overlay · Background · Ratio', 'ভিডিওর উপর ছবি/ভিডিও, ঝাপসা পেছন', 'ok'],
-  ['♪', 'Extract audio · Fade · Volume', 'আওয়াজ আলাদা, আস্তে শুরু/শেষ', 'ok'], ['⬇', 'Export 480p–4K · Photo JPG/PNG', 'শেষে MY ROSE BD ব্যানার', 'ok'],
-  ['✦', 'Auto enhance', 'এক চাপে ছবি ও ভিডিও উজ্জ্বল', 'ok'], ['⚑', 'Auto beats', 'গানের তাল খুঁজে দাগ বসায়', 'ok'],
-  ['☰', 'Bangla captions', 'কথা শুনে বাংলা লেখা বসাবে', 'ok'], ['∿', 'Clean sound', 'আওয়াজের শব্দ দূর করবে', 'ok'], ['◎', 'Remove background', 'পেছনের দৃশ্য সরাবে', 'ok'],
-  ['☺', 'Retouch', 'মুখ মসৃণ', 'ok'], ['文', 'Translate', 'ক্যাপশন অন্য ভাষায় (নিজের Gemini key)', 'ok'], ['▭', 'Teleprompter', 'লেখা দেখে দেখে ভিডিও করা', 'ok'], ['♪', 'Text to voice', 'লেখা থেকে আওয়াজ', 'ok'], ['✂', 'Auto cut', 'চুপ থাকা অংশ কেটে দেবে', 'ok'],
+  ['✂', 'Split · Trim · Delete', 'Split, trim and join video', 'ok'], ['⇆', 'Speed · Reverse · Freeze', 'Fast, slow, reverse, freeze', 'ok'],
+  ['T', 'Text · Stickers', '700+ fonts, 21 Bangla, templates, stickers', 'ok'], ['♫', 'Music · Sound effects · Record', 'Your music, 10 free sounds, voice record', 'ok'],
+  ['❖', 'Filters · Adjust · Effects', 'Filters, effects, adjust, Color match', 'ok'], ['⋈', 'Transitions · Animations', 'Transitions and animations', 'ok'],
+  ['⌗', 'Crop · Mask · Transform · Opacity', 'Crop, ratio, rotate', 'ok'], ['◫', 'Overlay · Background · Ratio', 'Picture in picture, blurred background', 'ok'],
+  ['♪', 'Extract audio · Fade · Volume', 'Extract audio, fade in and out', 'ok'], ['⬇', 'Export 480p–4K · Photo JPG/PNG', 'MY ROSE BD ending', 'ok'],
+  ['✦', 'Auto enhance', 'Brighten photo and video in one tap', 'ok'], ['⚑', 'Auto beats', 'Finds the beat and marks it', 'ok'],
+  ['☰', 'Bangla captions', 'Turns speech into captions', 'ok'], ['∿', 'Clean sound', 'Removes background noise', 'ok'], ['◎', 'Remove background', 'Removes the background', 'ok'],
+  ['☺', 'Retouch', 'Smooth skin', 'ok'], ['文', 'Translate', 'Captions in another language (your Gemini key)', 'ok'], ['▭', 'Teleprompter', 'Read your script while recording', 'ok'], ['♪', 'Text to voice', 'Text to speech', 'ok'], ['✂', 'Auto cut', 'Cuts silent parts', 'ok'],
   ['▶', 'AI video', '', 'soon'], ['⤢', 'AI expand', '', 'soon'], ['◡', 'Lip sync', '', 'soon'], ['◉', 'Eye contact', '', 'soon'], ['☀', 'Relight', '', 'soon'], ['HD', 'AI quality', '', 'soon'], ['⌫', 'AI remove', '', 'soon'],
 ];
 $('aiList').innerHTML = AI.map(a => `<div class="row"><div class="ic">${a[0]}</div><div class="tx"><b>${a[1]}</b><small class="bn">${a[2]}</small></div><span class="chipst ${a[3] === 'ok' ? 'ok' : 'nx'}">${a[3] === 'ok' ? 'READY' : a[3] === 'next' ? 'NEXT' : 'SOON'}</span></div>`).join('');
@@ -176,13 +176,13 @@ async function drawProjects() {
   const fmtD = s => { s = Math.round(s || 0); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
   const ago = t => { const d = Math.floor((Date.now() - t) / 86400000); return d <= 0 ? 'Today' : d === 1 ? 'Yesterday' : d + ' days ago'; };
   $('recentSec').classList.toggle('hide', !list.length); $('recent').classList.toggle('hide', !list.length);
-  $('recent').innerHTML = list.length ? list.slice(0, 10).map(p => `<div class="pj" data-id="${p.id}"><div class="th" style="background-image:url('${p.thumb || ''}')"><b>${fmtD(p.dur)}</b></div><small>${esc(p.name)}</small></div>`).join('') : '<div class="empty bn">এখনও কোনো প্রজেক্ট নেই — NEW VIDEO চাপুন</div>';
+  $('recent').innerHTML = list.length ? list.slice(0, 10).map(p => `<div class="pj" data-id="${p.id}"><div class="th" style="background-image:url('${p.thumb || ''}')"><b>${fmtD(p.dur)}</b></div><small>${esc(p.name)}</small></div>`).join('') : '<div class="empty bn">No projects yet. Tap NEW VIDEO</div>';
   const shown = list.filter(p => libFilter === 'all' || (libFilter === 'photo' ? p.photo : !p.photo));
   $('allProjects').innerHTML = `<div class="chips ctl">${[['all', 'All'], ['video', 'Video'], ['photo', 'Photo']].map(([k, n]) => `<button data-lf="${k}" class="${libFilter === k ? 'a' : ''}">${n}</button>`).join('')}</div>
     <div class="ctl" style="font-weight:700">${shown.length} projects</div>` +
-    (shown.length ? shown.map(p => `<div class="lrow pj" data-id="${p.id}"><div class="th" style="background-image:url('${p.thumb || ''}')"></div><div class="tx open"><b>${esc(p.name)}</b><small>${ago(p.updated)}</small><small>✂ ${(p.size / 1048576).toFixed(0)}MB · ${fmtD(p.dur)}</small></div><button class="more" data-more="${p.id}" aria-label="More">⋯</button></div>`).join('') : '<p class="note">এখনও কোনো প্রজেক্ট নেই।</p>');
+    (shown.length ? shown.map(p => `<div class="lrow pj" data-id="${p.id}"><div class="th" style="background-image:url('${p.thumb || ''}')"></div><div class="tx open"><b>${esc(p.name)}</b><small>${ago(p.updated)}</small><small>✂ ${(p.size / 1048576).toFixed(0)}MB · ${fmtD(p.dur)}</small></div><button class="more" data-more="${p.id}" aria-label="More">⋯</button></div>`).join('') : '<p class="note">No projects yet.</p>');
   $('allProjects').querySelectorAll('[data-lf]').forEach(b => b.onclick = () => { libFilter = b.dataset.lf; drawProjects(); });
-  const open = async id => { const P = await openProject(id); if (P) openEditor(P, true); else toast('প্রজেক্ট খোলা গেল না'); };
+  const open = async id => { const P = await openProject(id); if (P) openEditor(P, true); else toast('Could not open the project'); };
   document.querySelectorAll('#recent .pj').forEach(e => e.onclick = () => open(e.dataset.id));
   document.querySelectorAll('#allProjects .lrow').forEach(e => { e.querySelector('.th').onclick = () => open(e.dataset.id); e.querySelector('.open').onclick = () => open(e.dataset.id); });
   document.querySelectorAll('[data-more]').forEach(b => b.onclick = ev => { ev.stopPropagation(); projectMenu(b.dataset.more, list.find(p => p.id === b.dataset.more)); });
@@ -192,12 +192,12 @@ function projectMenu(id, p) {
   box.innerHTML = `<div class="mh">${esc(p.name)}<div class="sp"></div><button class="ib" id="pmX">✕</button></div><div class="mb list" style="padding:0 14px">
     <button class="row" id="pmOpen" style="width:100%"><div class="ic">▶</div><div class="tx"><b>Open</b></div></button>
     <button class="row" id="pmRen" style="width:100%"><div class="ic">✎</div><div class="tx"><b>Rename</b></div></button>
-    <button class="row" id="pmDel" style="width:100%"><div class="ic">🗑</div><div class="tx"><b>Delete</b><small class="bn">ফোন থেকে পুরোপুরি মুছে যাবে</small></div></button></div>`;
+    <button class="row" id="pmDel" style="width:100%"><div class="ic">🗑</div><div class="tx"><b>Delete</b><small class="bn">It will be deleted from this device for good</small></div></button></div>`;
   m.classList.add('on');
   $('pmX').onclick = () => m.classList.remove('on');
   $('pmOpen').onclick = async () => { m.classList.remove('on'); const P = await openProject(id); if (P) openEditor(P, true); };
   $('pmRen').onclick = async () => { const n = prompt('Project name', p.name); if (!n || !n.trim()) return; const P = await openProject(id); if (!P) return; P.name = n.trim().slice(0, 60); setProject(P); await saveNow(); m.classList.remove('on'); drawProjects(); };
-  $('pmDel').onclick = async () => { if (!confirm('এই প্রজেক্ট মুছে ফেলবেন?')) return; await deleteProject(id); m.classList.remove('on'); drawProjects(); };
+  $('pmDel').onclick = async () => { if (!confirm('Delete this project?')) return; await deleteProject(id); m.classList.remove('on'); drawProjects(); };
 }
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -248,7 +248,7 @@ async function startNew(opts, files) {
 }
 async function startPhoto(opts = {}) {
   const [f] = await pickFiles('onePick'); if (!f) return;
-  if (!f.type.startsWith('image')) { toast('একটা ছবি বাছুন'); return; }
+  if (!f.type.startsWith('image')) { toast('Choose a photo'); return; }
   await startNew({ photo: true, ratio: opts.ratio || 'original', name: opts.name || 'Photo' }, [f]);
 }
 $('newVideo').onclick = async () => { const files = await pickFiles('filePick', true); if (files.length) startNew({}, files); };
@@ -259,7 +259,7 @@ let installEvt = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
 $('installBtn').onclick = async () => {
   if (installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; }
-  else toast('ব্রাউজারের মেনু (⋮) থেকে "Install app" বা "Add to Home screen" চাপুন', 3500);
+  else toast('Open the browser menu (⋮) and tap "Install app" or "Add to Home screen"', 3500);
 };
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 

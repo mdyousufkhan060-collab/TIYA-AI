@@ -12,7 +12,7 @@
 <link rel="icon" href="/edit/img/icon-192.png">
 <link rel="apple-touch-icon" href="/edit/img/apple-180.png">
 <meta property="og:title" content="MY ROSE BD Editing — Free video editor">
-<meta property="og:description" content="ফোন ও কম্পিউটারে ফ্রি ভিডিও এডিটর · MY ROSE BD">
+<meta property="og:description" content="Free video editor for phone and computer · MY ROSE BD">
 <meta property="og:image" content="https://myrosebd.com/edit/img/icon-512.png">
 <link rel="stylesheet" href="/edit/css/edit.css?v=sg1">
 <link rel="stylesheet" href="/edit/css/textpanel.css?v=5">
@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="/edit/css/homevideo.css?v=1">
 <link rel="stylesheet" href="/edit/css/fontpanel.css?v=1">
 <link rel="stylesheet" href="/edit/css/studio.css?v=2">
+<link rel="stylesheet" href="/edit/css/animpanel.css?v=1">
 <script src="/edit/js/theme0.js"></script>
 </head>
 <body>
@@ -49,26 +50,26 @@
     </div></div>
     <div class="page" data-page="templates"><div class="wrap">
       <div class="sec"><span>TEMPLATES</span></div>
-      <p class="note" style="margin-bottom:12px">একটা টেমপ্লেট বাছুন, তারপর নিজের ভিডিও বা ছবি যোগ করুন। লেখা চাপ দিয়ে বদলানো যাবে।</p>
+      <p class="note" style="margin-bottom:12px">Choose a template, then add your video or photos. Tap any text to change it.</p>
       <div class="tpls" id="tpls"></div>
     </div></div>
     <div class="page" data-page="ai"><div class="wrap">
       <div class="sec"><span>ALL TOOLS</span></div>
-      <p class="note" style="margin-bottom:10px">READY = এখনই কাজ করে। SOON = পরে আসবে।</p>
+      <p class="note" style="margin-bottom:10px">READY = works now. SOON = coming later.</p>
       <div class="list" id="aiList"></div>
     </div></div>
     <div class="page" data-page="library"><div class="wrap">
       <div class="sec"><span>MY PROJECTS</span></div>
-      <p class="note" style="margin-bottom:12px">সব প্রজেক্ট আপনার ফোনেই থাকে, কোথাও আপলোড হয় না।</p>
+      <p class="note" style="margin-bottom:12px">All projects stay on your device. Nothing is uploaded.</p>
       <div id="allProjects"></div>
     </div></div>
     <div class="page" data-page="me"><div class="wrap">
       <div class="sec"><span>SETTINGS</span></div>
       <div class="list">
         <div class="row"><div class="ic">☀</div><div class="tx"><b>Dark mode</b><small>Light = all white · Dark = all black</small></div><button class="switch" id="darkSw"><i></i></button></div>
-        <div class="row" id="installRow"><div class="ic">⬇</div><div class="tx"><b>Install app</b><small class="bn">ফোন বা কম্পিউটারে অ্যাপ হিসেবে রাখুন</small></div><button class="btn-line" id="installBtn">INSTALL</button></div>
-        <div class="row"><div class="ic">🔒</div><div class="tx"><b>Privacy</b><small class="bn">আপনার ভিডিও ও ছবি আপনার ফোনেই থাকে, কোথাও যায় না</small></div></div>
-        <a class="row" href="https://myrosebd.com" style="color:inherit;text-decoration:none"><div class="ic">🌹</div><div class="tx"><b>MY ROSE BD</b><small class="bn">দোকানের ওয়েবসাইট · ROSE AI · myrosebd.com</small></div><span>›</span></a>
+        <div class="row" id="installRow"><div class="ic">⬇</div><div class="tx"><b>Install app</b><small class="bn">Keep it as an app on your phone or computer</small></div><button class="btn-line" id="installBtn">INSTALL</button></div>
+        <div class="row"><div class="ic">🔒</div><div class="tx"><b>Privacy</b><small class="bn">Your videos and photos stay on your device</small></div></div>
+        <a class="row" href="https://myrosebd.com" style="color:inherit;text-decoration:none"><div class="ic">🌹</div><div class="tx"><b>MY ROSE BD</b><small class="bn">Shop websites · ROSE AI · myrosebd.com</small></div><span>›</span></a>
         <div class="row"><div class="ic">ⓘ</div><div class="tx"><b>Version 1.0</b><small>Made in Bangladesh · MD YOUSUF KHAN · MD IMTIAZ KHAN</small></div></div>
       </div>
     </div></div>
@@ -98,7 +99,7 @@
   <div class="main">
     <div id="leftnav"></div>
     <div class="center">
-      <div id="stage"><canvas id="cv"></canvas><div class="hint hide" id="stageHint"><div style="font-size:40px">＋</div><div class="bn">ভিডিও বা ছবি যোগ করুন</div><button class="btn-red" id="hintAdd">ADD MEDIA</button></div></div>
+      <div id="stage"><canvas id="cv"></canvas><div class="hint hide" id="stageHint"><div style="font-size:40px">＋</div><div class="bn">Add a video or photo</div><button class="btn-red" id="hintAdd">ADD MEDIA</button></div></div>
       <div class="pbar"><button class="zm" id="fsBtn" aria-label="Full screen">⛶</button><span id="tcur">00:00</span><span>/</span><span id="tdur">00:00</span><div class="sp"></div><button class="play" id="playBtn">▶</button><div class="sp"></div><button class="zm" id="zOut">−</button><button class="zm" id="zIn">＋</button></div>
       <div id="timeline"></div>
       <div id="tools"></div>
@@ -123,6 +124,6 @@
 <input type="file" id="audioPick" accept="audio/*,video/*" hidden>
 <input type="file" id="onePick" accept="video/*,image/*" hidden>
 <input type="file" id="camPick" accept="video/*" capture="environment" hidden>
-<script type="module" src="/edit/js/app.js?v=cv3"></script>
+<script type="module" src="/edit/js/app.js?v=an1"></script>
 </body>
 </html>

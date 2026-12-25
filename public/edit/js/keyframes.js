@@ -48,14 +48,14 @@ const onKey = it => { const lt = S.t - startOfItem(it); return (it.kf || []).fin
 /** the ◇ button. Returns a message for the toast */
 export function kfToggle() {
   const it = selected(); if (!it) return '';
-  const lt = S.t - startOfItem(it); if (lt < -0.02 || lt > lenOf(it) + 0.02) return 'সাদা দাগটা (playhead) এই ক্লিপের উপর আনুন';
+  const lt = S.t - startOfItem(it); if (lt < -0.02 || lt > lenOf(it) + 0.02) return 'Move the playhead onto this clip';
   const k = onKey(it), n = (it.kf || []).length;
   change(() => {
     last.it = null; // the settings follow the keyframes that are left, no new one is made from the old look
     if (k) { it.kf = it.kf.filter(q => q !== k); if (!it.kf.length) delete it.kf; }
     else { const v = read(it); it.kf = it.kf || []; put(it, srcAt(it, Math.max(0, Math.min(lenOf(it), lt))), v); }
   });
-  return k ? 'Keyframe সরানো হলো' : n ? 'Keyframe বসেছে' : 'Keyframe বসেছে — এবার সামনে গিয়ে জায়গা বা সাইজ বদলান';
+  return k ? 'Keyframe removed' : n ? 'Keyframe added' : 'Keyframe added. Move ahead and change position or size';
 }
 /** a text whose start moved by d seconds while its content stayed (left trim, split) */
 export const kfShift = (kf, d) => (kf ? kf.map(k => ({ ...k, t: +(k.t - d).toFixed(4) })) : kf);

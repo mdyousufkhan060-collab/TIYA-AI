@@ -23,24 +23,24 @@ export function showSharePage(o) {
     <div class="sp-two"><button class="sp-tt"><img src="${LOGO('tiktok')}" alt="">Share to TikTok</button>${video ? `<button class="sp-tm">${IC.tp}Create template</button>` : ''}</div>
     <div class="sp-row">${APPS.map(([k, n], i) => `<button data-i="${i}"><img src="${LOGO(k)}" alt=""><span>${n}</span></button>`).join('')}<button data-i="x"><b>${IC.ot}</b><span>Other</span></button></div>
     ${video ? `<h4>Quick actions</h4><div class="sp-qa">${[['hd', 'Video quality'], ['sp', 'Adjust speed'], ['ra', 'Aspect ratio'], ['co', 'Edit cover'], ['ca', 'Auto captions'], ['im', 'Save cover']].map(([k, n]) => `<button data-q="${k}">${IC[k]}<span>${n}</span></button>`).join('')}</div>` : ''}
-    <a class="sp-bn" href="https://www.myrosebd.com/start" target="_blank" rel="noopener noreferrer"><img src="/edit/img/logo-c-white.png" alt=""><span><b>নিজের অনলাইন দোকান খুলুন</b><small>১৫ দিন ফ্রি · নিজের নামে ওয়েবসাইট</small></span><i>›</i></a></div>`;
+    <a class="sp-bn" href="https://www.myrosebd.com/start" target="_blank" rel="noopener noreferrer"><img src="/edit/img/logo-c-white.png" alt=""><span><b>Open your own online shop</b><small>15 days free · a website in your name</small></span><i>›</i></a></div>`;
   const q = s => el.querySelector(s), md = q('.sp-pv video') || q('.sp-pv img'); md.src = url; if (video && o.thumb) md.poster = o.thumb;
   if (video) { const pl = q('.sp-pl'), tg = () => { if (md.paused) md.play().catch(() => {}); else md.pause(); }; pl.onclick = tg; md.onclick = tg; md.onplay = () => { pl.style.display = 'none'; }; md.onpause = () => { pl.style.display = ''; }; }
   const close = () => { if (video) md.pause(); el.className = ''; el.innerHTML = ''; URL.revokeObjectURL(url); };
   q('.xe-back').onclick = close; q('.sp-dn').onclick = () => { close(); o.onHome(); };
-  q('.sp-sv').onclick = () => { download(o.blob, o.name); toast('আবার সেভ হলো'); };
+  q('.sp-sv').onclick = () => { download(o.blob, o.name); toast('Saved again'); };
   const share = async (name, page) => {
-    if (can && (touch || !page)) { if (name) toast(`তালিকা থেকে ${name} চাপুন`, 2600); try { await navigator.share({ files: [file] }); } catch (e) { if (e && e.name !== 'AbortError') toast('শেয়ার খোলা গেল না, ভিডিওটা Downloads-এ আছে'); } return; }
-    if (page) { window.open(page, '_blank', 'noopener,noreferrer'); toast('ফাইলটা Downloads-এ আছে, ওখান থেকে আপলোড করুন', 3600); } else toast('ফাইলটা Downloads-এ সেভ আছে');
+    if (can && (touch || !page)) { if (name) toast(`Choose ${name} from the list`, 2600); try { await navigator.share({ files: [file] }); } catch (e) { if (e && e.name !== 'AbortError') toast('Could not open share. The video is in Downloads'); } return; }
+    if (page) { window.open(page, '_blank', 'noopener,noreferrer'); toast('The file is in Downloads, upload it from there', 3600); } else toast('The file is saved in Downloads');
   };
   q('.sp-tt').onclick = () => share('TikTok', 'https://www.tiktok.com/upload');
   el.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => { const a = APPS[+b.dataset.i]; if (a) share(a[1] === 'Stories' ? 'Instagram' : a[1], a[2]); else share('', ''); }; });
   if (q('.sp-tm')) q('.sp-tm').onclick = async e => {
     const bt = e.currentTarget; bt.disabled = true; const cur = S.P, T = JSON.parse(JSON.stringify(cur)); T.id = uid(); T.name = ('Template · ' + cur.name).slice(0, 60); T.updated = Date.now();
-    S.P = T; const w = saveNow(); S.P = cur; await w; toast('My projects-এ টেমপ্লেট হিসেবে সেভ হলো', 3000);
+    S.P = T; const w = saveNow(); S.P = cur; await w; toast('Saved as a template in My projects', 3000);
   };
   const tool = id => { close(); const c = layout(S.P)[0]; if (c && id !== 'ratio' && id !== 'captions') select('clip', c.clip.id); else select(null); runTool(id, 'ok'); };
-  const QA = { hd: () => tool('aiquality'), sp: () => tool('speed'), ra: () => tool('ratio'), ca: () => tool('captions'), co: () => { close(); openCover(); }, im: () => { if (!o.cover) return toast('আগে Edit cover থেকে কভার বানান'); o.cover.toBlob(b => { download(b, o.name.replace(/\.\w+$/, '') + '-cover.jpg'); toast('Cover সেভ হয়েছে ✓'); }, 'image/jpeg', 0.94); } };
+  const QA = { hd: () => tool('aiquality'), sp: () => tool('speed'), ra: () => tool('ratio'), ca: () => tool('captions'), co: () => { close(); openCover(); }, im: () => { if (!o.cover) return toast('Make a cover in Edit cover first'); o.cover.toBlob(b => { download(b, o.name.replace(/\.\w+$/, '') + '-cover.jpg'); toast('Cover saved ✓'); }, 'image/jpeg', 0.94); } };
   el.querySelectorAll('[data-q]').forEach(b => { b.onclick = () => QA[b.dataset.q](); });
   download(o.blob, o.name); // at once, without a button
 }

@@ -2,7 +2,8 @@
 // CapCut's 37 sections in CapCut's order. CapCut's templates are pictures without names and can't be copied, so each section
 // gets our own ready designs: its own words (Bangla + English) × our looks (word art from textfx.js + plates from textplates.js).
 // B.Duck → "Ducky" (licensed character).
-export const TT_SECTIONS = [
+import { BN_SECTIONS } from './tplwords.js'; // 🔒 Dec 25 2026: Bangla sections + thousands of new designs (tpldraw.js)
+const OLD = [
   ['Trending', ['Chapter End', 'Happy Birthday', 'That was enough for me', 'FOLLOW · LIKE · SHARE', 'FINAL', 'Thank you for watching!', 'CINEMATIC', 'ATTENTION', 'CREATIVE', "LET'S GO", 'অসাধারণ!', 'দেখতে থাকুন', 'The moment begins', 'NEW VIDEO', 'আজকের টপিক']],
   ['Christmas', ['Merry Christmas', 'Happy Holidays', 'Ho Ho Ho!', 'Season\'s Greetings', 'Jingle Bells', 'Let it snow', 'Xmas Sale', 'Winter Vibes', 'Joy to the World', 'শুভ বড়দিন', 'Cozy Christmas', 'Gift for you', 'Silent Night', 'Christmas Eve', 'Warm Wishes']],
   ['Vision Board', ['2027 GOALS', 'Dream Big', 'Manifest it', 'Glow up', 'Self love', 'Travel more', 'Save money', 'Read 20 books', 'স্বপ্ন দেখুন', 'Healthy habits', 'Be grateful', 'New chapter', 'Level up', 'Focus', 'It\'s my year']],
@@ -41,3 +42,4 @@ export const TT_SECTIONS = [
   ['Pet', ['My cat', 'Good boy', 'Puppy love', 'Meow!', 'Woof!', 'আমার বিড়াল', 'Pet care', 'Cuteness', 'Nap time', 'Treats', 'Best friend', 'Fluffy', 'Adopt', 'Playtime', 'Happy pet']],
   ['Outro', ['Thanks for watching', 'See you next time', 'Subscribe', 'Bye!', 'দেখার জন্য ধন্যবাদ', 'The End', 'Follow for more', 'Part 2 soon', 'Like & Share', 'Stay tuned', 'Comment below', 'Good night', 'To be continued', 'Love you all', 'Peace out']],
 ];
+export const TT_SECTIONS = [OLD[0], ...BN_SECTIONS.map(([n]) => [n, []]), ...OLD.slice(1)].map(([n, w]) => [n, w.filter(x => !/[\u0980-\u09FF]/.test(x))]); // English sections: English words only

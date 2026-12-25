@@ -3,12 +3,12 @@
 export const END_SECONDS = 3;
 
 export const END_LINES = [
-  { k: 'নিজের অনলাইন দোকান', s: '১৫ দিন ফ্রি · নিজের নামে ওয়েবসাইট' },
-  { k: 'ROSE AI সহকারী', s: 'বাংলায় কথা বলে · কাজ করে দেয়' },
-  { k: 'অর্ডার, কুরিয়ার, হিসাব', s: 'সব এক জায়গায় · MY ROSE BD' },
-  { k: 'ফ্রি ভিডিও এডিটর', s: 'MY ROSE BD Editing · ফোন ও কম্পিউটারে' },
-  { k: 'দোকানের ওয়েবসাইট', s: 'পণ্য, দাম, অর্ডার · এক লিংকে' },
-  { k: 'গ্রাহকের মেসেজের উত্তর', s: 'ROSE টিম দেয় · আপনি শুধু দেখুন' },
+  { k: 'Your own online shop', s: '15 days free · a website in your name' },
+  { k: 'ROSE AI assistant', s: 'Speaks Bangla · gets work done' },
+  { k: 'Orders, courier, accounts', s: 'All in one place · MY ROSE BD' },
+  { k: 'Free video editor', s: 'MY ROSE BD Editing · phone and computer' },
+  { k: 'Shop website', s: 'Products, prices, orders · one link' },
+  { k: 'Replies to customers', s: 'The ROSE team answers · you just watch' },
 ];
 
 /** the project's own ending: always the same for one project, so the preview shows exactly what is exported */

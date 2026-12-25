@@ -107,7 +107,7 @@ function textTab(body, it) {
   });
   section(body, 'Background', () => !!it.bg, on => { it.bg = on ? (it.bg || 'rgba(0,0,0,.6)') : ''; }, b => swatches(rowOf(b, 'Color'), () => it.bg || '', c => { it.bg = c; }, true));
   section(body, 'Glow', () => !!it.glow, on => { it.glow = on ? (it.glow || '#ff4fa3') : ''; }, b => swatches(rowOf(b, 'Color'), () => it.glow || '', c => { it.glow = c; }, true));
-  section(body, 'Shadow', () => !!it.shadow, on => { it.shadow = on; }, b => b.appendChild(el('p', 'tp-note', 'লেখার নিচে নরম ছায়া।')));
+  section(body, 'Shadow', () => !!it.shadow, on => { it.shadow = on; }, b => b.appendChild(el('p', 'tp-note', 'A soft shadow under the text.')));
   section(body, 'Curve', () => !!it.curve, on => { it.curve = on ? (it.curve || 0.4) : 0; }, b => rng(rowOf(b, 'Bend'), () => it.curve || 0, v => { it.curve = v; }, { min: -1, max: 1, step: 0.02, fmt: v => Math.round(v * 100) }));
 }
 
@@ -141,7 +141,7 @@ const BUB_COL = [['#e11d48', '#ffffff'], ['#111111', '#facc15'], ['#ffffff', '#e
 function bubbleThumb(cv, it, plate) {
   const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); c.fillStyle = '#2b3340'; c.fillRect(0, 0, cv.width, cv.height);
   const light = plate && ['#ffffff', '#facc15'].includes(plate.color) && ['box', 'bubble', 'lower', 'tag', 'banner', 'news'].includes(plate.type);
-  try { drawText(c, { id: 'bt', kind: 'text', text: isBnFont(it.font) ? 'আমার' : 'Abc', font: it.font || 'Hind Siliguri', weight: 800, color: light ? '#111111' : '#ffffff', size: 330, x: 0.5, y: 0.5, rot: 0, opacity: 1, plate, sub: plate && plate.type === 'news' ? 'NEWS' : '', anim: null }, cv.width, cv.height, 1, null); } catch (e) {}
+  try { drawText(c, { id: 'bt', kind: 'text', text: 'Abc', font: it.font || 'Hind Siliguri', weight: 800, color: light ? '#111111' : '#ffffff', size: 330, x: 0.5, y: 0.5, rot: 0, opacity: 1, plate, sub: plate && plate.type === 'news' ? 'NEWS' : '', anim: null }, cv.width, cv.height, 1, null); } catch (e) {}
 }
 function bubbleTab(body, it) {
   const g = el('div', 'tp-grid');
@@ -230,17 +230,17 @@ function animTab(body, it) {
 
 // ---------- Voice tab: say this text ----------
 function voiceTab(body, it) {
-  if (!userKey()) { body.appendChild(el('p', 'tp-note', 'লেখা থেকে ভয়েস বানাতে আপনার নিজের ফ্রি Gemini key লাগবে। ROSE-এ একবার key বসালে এখানেও কাজ করবে।')); const a = el('a', 'bigbtn', 'ROSE-এ key বসান ›'); a.href = '/app'; body.appendChild(a); return; }
+  if (!userKey()) { body.appendChild(el('p', 'tp-note', 'Text to speech needs your own free Gemini key. Add it once in ROSE and it works here too.')); const a = el('a', 'bigbtn', 'Add key in ROSE ›'); a.href = '/app'; body.appendChild(a); return; }
   let voice = Object.keys(VOICES)[0];
   const c = rowOf(body, 'Voice'); c.classList.add('tp-wrap');
   const d = () => { c.innerHTML = ''; for (const [k, n] of Object.entries(VOICES)) { const x = el('button', 'tp-btn' + (voice === k ? ' a' : ''), n); x.onclick = () => { voice = k; d(); }; c.appendChild(x); } }; d();
   const go = el('button', 'bigbtn', '♪ Make voice from this text'); body.appendChild(go);
-  body.appendChild(el('p', 'tp-note', 'উপরের লেখাটা কণ্ঠে বলা হবে, আর আওয়াজটা লেখার জায়গায় অডিও লাইনে বসবে।'));
+  body.appendChild(el('p', 'tp-note', 'The text above is spoken and added to the audio track at the same place.'));
   go.onclick = async () => {
-    const t = (it.text || '').trim(); if (!t) return toast('আগে কিছু লিখুন');
-    go.disabled = true; toast('কণ্ঠ বানানো হচ্ছে…', 90000);
-    try { const blob = await speak(t.slice(0, 3000), voice); await addAudioFile(new File([blob], 'voice.wav', { type: 'audio/wav' }), 'Voice: ' + t.slice(0, 24)); toast('ভয়েস বসানো হয়েছে'); }
-    catch (e) { toast(e.nokey ? 'Gemini key পাওয়া যায়নি' : 'হলো না: ' + String(e.message || e).slice(0, 80), 5000); }
+    const t = (it.text || '').trim(); if (!t) return toast('Write something first');
+    go.disabled = true; toast('Making the voice…', 90000);
+    try { const blob = await speak(t.slice(0, 3000), voice); await addAudioFile(new File([blob], 'voice.wav', { type: 'audio/wav' }), 'Voice: ' + t.slice(0, 24)); toast('Voice added'); }
+    catch (e) { toast(e.nokey ? 'Gemini key not found' : 'Did not work: ' + String(e.message || e).slice(0, 80), 5000); }
     go.disabled = false;
   };
 }

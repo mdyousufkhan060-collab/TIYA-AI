@@ -77,27 +77,27 @@ export function ccTransitionPanel(it, o = {}) {
             `<div class="fp-img tr-a" style="background-image:url('${pa}')"></div><div class="fp-img tr-b" style="background-image:url('${pb}')"></div>${T.col && T.col !== 'rainbow' ? `<div class="tr-glow" style="background:${T.col}"></div>` : ''}<span class="fp-star${fv.includes(k) ? ' on' : ''}" title="Save">★</span><div class="fp-n">${R.n}</div>`);
           t._k = k; t.title = R.n;
           t.onclick = e => {
-            if (e.target.classList.contains('fp-star')) { const a = favs(); const i = a.indexOf(k); if (i >= 0) a.splice(i, 1); else a.push(k); setFavs(a); toast(i >= 0 ? 'Saved থেকে সরানো হলো' : '☆ Saved-এ রাখা হলো'); e.target.classList.toggle('on', i < 0); return; }
+            if (e.target.classList.contains('fp-star')) { const a = favs(); const i = a.indexOf(k); if (i >= 0) a.splice(i, 1); else a.push(k); setFavs(a); toast(i >= 0 ? 'Removed from Saved' : '☆ Added to Saved'); e.target.classList.toggle('on', i < 0); return; }
             pick(k);
           };
           grid.appendChild(t);
         }
         if (shown < keys.length) {
-          const sent = el('div', 'fp-more', `আরো ${(keys.length - shown).toLocaleString('bn-BD')}টা ট্রানজিশন…`); grid.appendChild(sent);
+          const sent = el('div', 'fp-more', `${(keys.length - shown).toLocaleString('en-US')} more transitions…`); grid.appendChild(sent);
           more = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { more.disconnect(); more = null; sent.remove(); page(); } }, { rootMargin: '200px' });
           more.observe(sent);
         }
       };
       page();
-      if (mode === 'fav' && !keys.length) grid.appendChild(el('div', 'fp-empty', 'পছন্দের ট্রানজিশনের কোণার ★ চাপুন — এখানে জমা থাকবে।'));
-      if (mode === 'search' && q && !keys.length) grid.appendChild(el('div', 'fp-empty', 'এই নামে কোনো ট্রানজিশন নেই।'));
+      if (mode === 'fav' && !keys.length) grid.appendChild(el('div', 'fp-empty', 'Tap ★ on a transition to keep it here.'));
+      if (mode === 'search' && q && !keys.length) grid.appendChild(el('div', 'fp-empty', 'No transition with this name.'));
     };
     drawRow(); drawGrid();
     const bot = el('div', 'fp-bot tr-bot');
     body.appendChild(bot);
     slider(bot, 'Length', () => (it.trans && it.trans.dur) || 0.5, v => { it.trans.dur = v; if (applyAll) S.P.clips.forEach((c, i) => { if (i < S.P.clips.length - 1 && c.trans) c.trans.dur = v; }); }, { min: 0.1, max: 3, step: 0.05, fmt: v => (+v).toFixed(1) + 's' });
     const ck = el('label', 'fp-all', `<input type="checkbox" ${applyAll ? 'checked' : ''}> Apply to all`);
-    ck.querySelector('input').onchange = e => { applyAll = e.target.checked; if (applyAll) { change(() => S.P.clips.forEach((c, i) => { if (i < S.P.clips.length - 1) c.trans = { ...it.trans }; })); toast('সব ক্লিপের মাঝে এই ট্রানজিশন দেওয়া হলো'); player.refresh(); } };
+    ck.querySelector('input').onchange = e => { applyAll = e.target.checked; if (applyAll) { change(() => S.P.clips.forEach((c, i) => { if (i < S.P.clips.length - 1) c.trans = { ...it.trans }; })); toast('Transition applied between all clips'); player.refresh(); } };
     bot.appendChild(ck);
   });
 }

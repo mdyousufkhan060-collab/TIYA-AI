@@ -1,6 +1,9 @@
 // MY ROSE BD Editing — draws one picture of the video at time t (used by the preview AND the export).
 import { layout, clipDur } from './store.js';
 import { drawPlate, drawSub } from './textplates.js';
+import { drawTpl } from './tpldraw.js'; // 🔒 Dec 25 2026: text templates of 1-3 lines
+import { vaJobs } from './vanimdata.js'; // 🔒 Dec 25 2026: clip animations (animpanel.js)
+import { drawVA } from './vanim.js';
 import { inState, comboState, textAnim, textPartState, newState } from './animlib.js';
 import { genFilter } from './filtergen.js';
 import { centerFor } from './vision.js';
@@ -203,7 +206,18 @@ function srcSize(el) {
 }
 
 // draws a video/photo item. mod = changes from a transition {alpha,dx,dy,scale,rot,clip}
+// 🔒 Dec 25 2026: a clip with a new Animation is painted still on its own canvas, then moved / cut / lit (vanim.js)
+const STILL = { in: 'none', out: 'none', combo: 'none' };
 export function drawMedia(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes) {
+  const J = el && vaJobs(it.anim, lt, dur); if (!J) return drawStill(ctx, it, el, W, H, lt, dur, isOverlay, mod, boxes);
+  const [sw, sh] = srcSize(el); if (sw < 2) return;
+  const k = kfItem(it, lt), c = k.crop || { l: 0, t: 0, r: 0, b: 0 }, tf = k.tf || {}, cw = Math.max(2, sw * (1 - c.l - c.r)), ch = Math.max(2, sh * (1 - c.t - c.b)), z = tf.scale || 1;
+  const f = isOverlay ? W * 0.5 / cw : k.fit === 'fill' ? Math.max(W / cw, H / ch) : Math.min(W / cw, H / ch), bw = cw * f * z, bh = ch * f * z, cx = W / 2 + (tf.x || 0) * W, cy = H / 2 + (tf.y || 0) * H;
+  const G = isOverlay ? { w: bw, h: bh, X: bw, Y: bh, CW: Math.ceil(Math.min(bw * 2.2, W * 1.8)), CH: Math.ceil(Math.min(bh * 2.2, H * 1.8)) } : { w: Math.min(bw, W), h: Math.min(bh, H), X: W, Y: H, CW: Math.round(W), CH: Math.round(H), ox: cx, oy: cy };
+  if (isOverlay) { G.ox = G.CW / 2; G.oy = G.CH / 2; } const x0 = cx - G.ox, y0 = cy - G.oy, still = { ...it, anim: STILL };
+  drawVA(ctx, x0, y0, b => { b.translate(-x0, -y0); drawStill(b, still, el, W, H, lt, dur, isOverlay, mod, boxes); }, G, J);
+}
+function drawStill(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes) {
   if (!el) return;
   it = kfItem(it, lt); // keyframes
   const [sw, sh] = srcSize(el);
@@ -352,6 +366,7 @@ export function drawText(ctx, it, W, H, lt, boxes) {
   it = kfItem(it, lt); // keyframes
   if (it.pro && drawProSticker(ctx, it, W, H, lt, boxes, animState, shapeTf)) return; // Dec 24 2026: PRO motion stickers
   if ((it.img || it.lottie) && drawImgSticker(ctx, it, W, H, lt, boxes, animState, shapeTf)) return; // Dec 24 2026: picture stickers
+  if (it.tp) return drawTpl(ctx, it, W, H, lt, boxes, animState, shapeTf); // 🔒 Dec 25 2026
   const a = animState(it.anim, lt, it.dur);
   const px = (it.size || 80) * H / 1920 * a.scale;
   if (px < 1) return;

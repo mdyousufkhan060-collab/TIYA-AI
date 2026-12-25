@@ -92,24 +92,24 @@ function fxTab(it, b, o) {
           `<div class="fp-img" style="background-image:url('${pic}');filter:${T.css}"></div>${T.tint ? `<div class="fp-tint" style="background:${T.tint};mix-blend-mode:${T.m}"></div>` : ''}<span class="fx-ic">${T.icon}</span><span class="fp-star${fv.includes(k) ? ' on' : ''}" title="Save">★</span><div class="fp-n">${R.n}</div>`);
         t._k = k; t.title = R.n;
         t.onclick = e => {
-          if (e.target.classList.contains('fp-star')) { const a = favs(); const i = a.indexOf(k); if (i >= 0) a.splice(i, 1); else a.push(k); setFavs(a); toast(i >= 0 ? 'Saved থেকে সরানো হলো' : '☆ Saved-এ রাখা হলো'); e.target.classList.toggle('on', i < 0); return; }
+          if (e.target.classList.contains('fp-star')) { const a = favs(); const i = a.indexOf(k); if (i >= 0) a.splice(i, 1); else a.push(k); setFavs(a); toast(i >= 0 ? 'Removed from Saved' : '☆ Added to Saved'); e.target.classList.toggle('on', i < 0); return; }
           pick(k);
         };
         grid.appendChild(t);
       }
       if (shown < keys.length) {
-        const sent = el('div', 'fp-more', `আরো ${(keys.length - shown).toLocaleString('bn-BD')}টা ইফেক্ট…`); grid.appendChild(sent);
+        const sent = el('div', 'fp-more', `${(keys.length - shown).toLocaleString('en-US')} more effects…`); grid.appendChild(sent);
         more = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { more.disconnect(); more = null; sent.remove(); page(); } }, { rootMargin: '200px' });
         more.observe(sent);
       }
     };
     page();
-    if (mode === 'fav' && !keys.length) grid.appendChild(el('div', 'fp-empty', 'পছন্দের ইফেক্টের কোণার ★ চাপুন — এখানে জমা থাকবে।'));
-    if (mode === 'search' && q && !keys.length) grid.appendChild(el('div', 'fp-empty', 'এই নামে কোনো ইফেক্ট নেই।'));
+    if (mode === 'fav' && !keys.length) grid.appendChild(el('div', 'fp-empty', 'Tap ★ on an effect to keep it here.'));
+    if (mode === 'search' && q && !keys.length) grid.appendChild(el('div', 'fp-empty', 'No effect with this name.'));
   };
   drawRow(); drawGrid();
   const bot = el('div', 'fp-bot');
   const ck = el('label', 'fp-all', `<input type="checkbox" ${applyAll ? 'checked' : ''}> Apply to all`);
-  ck.querySelector('input').onchange = e => { applyAll = e.target.checked; if (applyAll) { change(() => S.P.clips.forEach(c => { c.effect = it.effect; })); toast('সব ক্লিপে এই ইফেক্ট দেওয়া হলো'); player.refresh(); } };
+  ck.querySelector('input').onchange = e => { applyAll = e.target.checked; if (applyAll) { change(() => S.P.clips.forEach(c => { c.effect = it.effect; })); toast('Effect applied to all clips'); player.refresh(); } };
   bot.appendChild(ck); b.appendChild(bot);
 }

@@ -5,12 +5,12 @@
 // Files load only when a font is used (CSS @font-face), so the editor stays fast.
 
 export const BN_FONTS = [
-  ['Hind Siliguri', 'হিন্দ শিলিগুড়ি', 'Sans'], ['Noto Sans Bengali', 'নোটো স্যান্স', 'Sans'], ['Anek Bangla', 'অনেক বাংলা', 'Sans'], ['Baloo Da 2', 'বালু দা', 'Round'],
-  ['Mina', 'মিনা', 'Sans'], ['Atma', 'আত্মা', 'Fun'], ['Galada', 'গালাদা', 'Script'], ['Tiro Bangla', 'তিরো বাংলা', 'Serif'], ['Noto Serif Bengali', 'নোটো সেরিফ', 'Serif'],
-  ['Kalpurush', 'কালপুরুষ', 'Serif'], ['SolaimanLipi', 'সোলায়মানলিপি', 'Classic'], ['Siyam Rupali', 'সিয়াম রূপালী', 'Classic'], ['AdorshoLipi', 'আদর্শলিপি', 'Classic'],
-  ['Ekushey Lohit', 'একুশে লোহিত', 'Classic'], ['AponaLohit', 'আপনা লোহিত', 'Classic'], ['Bangla', 'বাংলা', 'Classic'], ['BenSen', 'বেনসেন', 'Classic'],
-  ['BenSen Handwriting', 'বেনসেন হাতের লেখা', 'Script'], ['Mukti', 'মুক্তি', 'Classic'], ['Mukti Narrow', 'মুক্তি ন্যারো', 'Classic'], 
-  ['Sagar', 'সাগর', 'Classic'],
+  ['Hind Siliguri', 'Hind Siliguri', 'Sans'], ['Noto Sans Bengali', 'Noto Sans', 'Sans'], ['Anek Bangla', 'Anek Bangla', 'Sans'], ['Baloo Da 2', 'Baloo Da', 'Round'],
+  ['Mina', 'Mina', 'Sans'], ['Atma', 'Atma', 'Fun'], ['Galada', 'Galada', 'Script'], ['Tiro Bangla', 'Tiro Bangla', 'Serif'], ['Noto Serif Bengali', 'Noto Serif', 'Serif'],
+  ['Kalpurush', 'Kalpurush', 'Serif'], ['SolaimanLipi', 'SolaimanLipi', 'Classic'], ['Siyam Rupali', 'Siyam Rupali', 'Classic'], ['AdorshoLipi', 'AdorshoLipi', 'Classic'],
+  ['Ekushey Lohit', 'Ekushey Lohit', 'Classic'], ['AponaLohit', 'Apona Lohit', 'Classic'], ['Bangla', 'Bangla', 'Classic'], ['BenSen', 'BenSen', 'Classic'],
+  ['BenSen Handwriting', 'BenSen Handwriting', 'Script'], ['Mukti', 'Mukti', 'Classic'], ['Mukti Narrow', 'Mukti Narrow', 'Classic'], 
+  ['Sagar', 'Sagar', 'Classic'],
 ];
 const EN = ['Poppins', 'Montserrat', 'Roboto', 'Open Sans', 'Lato', 'Inter', 'Raleway', 'Nunito', 'Rubik', 'Work Sans', 'Josefin Sans', 'Quicksand', 'Ubuntu', 'Kanit', 'Exo 2', 'Signika', 'Fredoka', 'Comfortaa', 'Baloo 2',
   'Oswald', 'Bebas Neue', 'Anton', 'Teko', 'Barlow Condensed', 'Staatliches', 'Archivo Black', 'Passion One', 'Russo One', 'Black Ops One', 'Bowlby One SC', 'Titan One', 'Lilita One', 'Luckiest Guy', 'Bangers', 'Chewy', 'Concert One', 'Londrina Solid', 'Patua One', 'Alfa Slab One', 'Ultra', 'Rye',
@@ -41,6 +41,6 @@ export function wantFont(fam, weight = 700) {
 /** load every font a project uses (before export, so the first frame is right) */
 export async function ensureFonts(texts) {
   await linkFonts();
-  const fams = new Set(); for (const t of texts || []) if (t && t.font) fams.add(`${(t.wa && t.wa.w) || t.weight || 700} 40px "${t.font}"`);
+  const fams = new Set(); for (const t of texts || []) if (t && t.font) fams.add(`${(t.wa && t.wa.w) || t.weight || 700} 40px "${t.font}"`), t.tp && t.tp.f2 && fams.add(`700 40px "${t.tp.f2}"`);
   await Promise.all([...fams].map(s => document.fonts.load(s, 'অআকখa').catch(() => {})));
 }

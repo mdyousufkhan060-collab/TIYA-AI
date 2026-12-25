@@ -87,7 +87,7 @@ function addPro(r, o) {
   const x = { id: Math.random().toString(36).slice(2, 10), kind: 'sticker', pro: r.id, text: r.text, pcol: '', start: S.t, dur: 4, x: 0.5, y: 0.45, size: 300, color: '#fff', rot: 0, opacity: 1, name: r.n, anim: { in: 'none', out: 'fade', dur: 0.3, combo: 'none' } };
   change(P => P.texts.push(x), 'project');
   if (o.onAdd) o.onAdd(x);
-  player.refresh(); toast('✓ PRO স্টিকার যোগ হয়েছে · ' + r.n + (r.text ? ' · ✎ Edit চেপে লেখা বদলান' : ''));
+  player.refresh(); toast('✓ PRO sticker added · ' + r.n + (r.text ? ' · tap ✎ Edit to change the text' : ''));
 }
 /** ✎ Edit for a PRO sticker: its text and colour */
 export function proEdit(it) {
@@ -115,14 +115,14 @@ export function stickerPanel(o = {}) {
     const wrap = el('div', 'fp stk');
     b.appendChild(wrap);
     const box = el('div', 'stk-search', '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>');
-    const inp = el('input', ''); inp.placeholder = 'Search stickers · স্টিকার খুঁজুন (heart, ফুল, টাকা…)'; inp.value = q;
+    const inp = el('input', ''); inp.placeholder = 'Search stickers (heart, flower, money…)'; inp.value = q;
     const clr = el('button', 'stk-x', '✕');
     box.appendChild(inp); box.appendChild(clr); wrap.appendChild(box);
     const kinds = el('div', 'stk-kinds');
     const styles = el('div', 'stk-styles'), row = el('div', 'fp-row'), grid = el('div', 'stk-grid'), credit = el('div', 'stk-credit');
     wrap.appendChild(kinds); wrap.appendChild(styles); wrap.appendChild(row); wrap.appendChild(grid); wrap.appendChild(credit);
     credit.innerHTML = 'Stickers: Microsoft Fluent Emoji (MIT) · Twemoji by Twitter/X (CC BY 4.0) · OpenMoji (CC BY-SA 4.0) · Google Noto Animated Emoji (CC BY 4.0)';
-    grid.innerHTML = '<div class="fp-empty">স্টিকার আসছে…</div>';
+    grid.innerHTML = '<div class="fp-empty">Loading stickers…</div>';
     let more = null, timer = 0;
     const drawKinds = () => {
       kinds.innerHTML = '';
@@ -155,16 +155,16 @@ export function stickerPanel(o = {}) {
       warmSticker(x);
       change(P => P.texts.push(x), 'project');
       if (o.onAdd) o.onAdd(x);
-      player.refresh(); toast('✓ স্টিকার যোগ হয়েছে · ' + r.n);
+      player.refresh(); toast('✓ Sticker added · ' + r.n);
     };
     const drawGrid = () => {
       if (kind === 'pro' || q) {
         const pro = q ? PRO_LIST.filter(r => search1(q, r.s)) : PRO_LIST.filter(r => r.sec === psec);
         if (kind === 'pro' || pro.length) {
           grid.innerHTML = ''; if (more) { more.disconnect(); more = null; }
-          grid.appendChild(el('div', 'stk-count', `PRO Motion · ${pro.length.toLocaleString('bn-BD')}টা${q ? ` · "${q}"` : ''} · লেখা ও রং বদলানো যায়`));
+          grid.appendChild(el('div', 'stk-count', `PRO Motion · ${pro.length.toLocaleString('en-US')} stickers${q ? ` · "${q}"` : ''} · text and colours can be changed`));
           for (const r of pro) grid.appendChild(proTile(r, x => addPro(x, o)));
-          if (kind === 'pro') { if (!pro.length) grid.appendChild(el('div', 'fp-empty', 'PRO-তে এই নামে নেই — Emoji & icons-এ খুঁজে দেখুন।')); return; }
+          if (kind === 'pro') { if (!pro.length) grid.appendChild(el('div', 'fp-empty', 'Nothing in PRO with this name. Try Emoji & icons.')); return; }
         }
       }
       if (!DATA) return;
@@ -175,7 +175,7 @@ export function stickerPanel(o = {}) {
       else if (mode === 'fav') { const fv = favs(); const byK = new Map(DATA.rows.map(r => [r.k, r])); rows = fv.map(k => byK.get(k.split('|')[0])).filter(Boolean); }
       else rows = rowsFor(sec);
       const animated = !q && mode === 'cat' && sec === 'Animated';
-      const count = el('div', 'stk-count', q ? `"${q}" — ${rows.length.toLocaleString('bn-BD')}টা স্টিকার` : `${rows.length.toLocaleString('bn-BD')}টা স্টিকার`);
+      const count = el('div', 'stk-count', q ? `"${q}" — ${rows.length.toLocaleString('en-US')} stickers` : `${rows.length.toLocaleString('en-US')} stickers`);
       grid.appendChild(count);
       const fv = favs();
       let shown = 0;
@@ -190,23 +190,23 @@ export function stickerPanel(o = {}) {
           const bt = el('button', 'stk-t', `<img loading="lazy" decoding="async" alt="" src="${th}">${animated ? '<i class="stk-an">▶</i>' : ''}<span class="fp-star${fv.includes(r.k) ? ' on' : ''}">★</span>`);
           bt.title = r.n;
           bt.onclick = e => {
-            if (e.target.classList.contains('fp-star')) { const a = favs(); const i = a.indexOf(r.k); if (i >= 0) a.splice(i, 1); else a.push(r.k); setFavs(a); e.target.classList.toggle('on', i < 0); toast(i >= 0 ? 'Saved থেকে সরানো হলো' : '☆ Saved-এ রাখা হলো'); return; }
+            if (e.target.classList.contains('fp-star')) { const a = favs(); const i = a.indexOf(r.k); if (i >= 0) a.splice(i, 1); else a.push(r.k); setFavs(a); e.target.classList.toggle('on', i < 0); toast(i >= 0 ? 'Removed from Saved' : '☆ Added to Saved'); return; }
             add(r, url, s);
           };
           grid.appendChild(bt);
         }
         if (shown < rows.length) {
-          const sent = el('div', 'fp-more', `আরো ${(rows.length - shown).toLocaleString('bn-BD')}টা…`); grid.appendChild(sent);
+          const sent = el('div', 'fp-more', `${(rows.length - shown).toLocaleString('en-US')} more…`); grid.appendChild(sent);
           more = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { more.disconnect(); more = null; sent.remove(); page(); } }, { rootMargin: '300px' });
           more.observe(sent);
         }
       };
       page();
-      if (!rows.length) grid.appendChild(el('div', 'fp-empty', q ? 'এই নামে স্টিকার নেই — অন্য শব্দ লিখে দেখুন (যেমন heart, star, ফুল)।' : mode === 'fav' ? 'পছন্দের স্টিকারের কোণার ★ চাপুন — এখানে জমা থাকবে।' : ''));
+      if (!rows.length) grid.appendChild(el('div', 'fp-empty', q ? 'No sticker with this name. Try another word (heart, star, flower).' : mode === 'fav' ? 'Tap ★ on a sticker to keep it here.' : ''));
     };
     inp.oninput = () => { clearTimeout(timer); timer = setTimeout(() => { q = inp.value.trim(); drawGrid(); }, 180); };
     clr.onclick = () => { inp.value = ''; q = ''; drawGrid(); inp.focus(); };
     drawKinds(); drawStyles(); drawRow(); drawGrid();
-    load().then(() => { const total = DATA.rows.reduce((n, r) => n + r.st.filter(Boolean).length, 0); credit.innerHTML = `${total.toLocaleString('bn-BD')}টা স্টিকার · ` + credit.innerHTML; drawGrid(); }).catch(() => { grid.innerHTML = '<div class="fp-empty">স্টিকার আনা গেল না — ইন্টারনেট দেখে আবার খুলুন।</div>'; });
+    load().then(() => { const total = DATA.rows.reduce((n, r) => n + r.st.filter(Boolean).length, 0); credit.innerHTML = `${total.toLocaleString('en-US')} stickers · ` + credit.innerHTML; drawGrid(); }).catch(() => { grid.innerHTML = '<div class="fp-empty">Could not load stickers. Check the internet and open again.</div>'; });
   });
 }
