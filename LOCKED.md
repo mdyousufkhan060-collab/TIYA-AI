@@ -1562,3 +1562,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-25 🔒 Each team member has three colours that nobody else has (roseLook.ts LOOK_COLORS, 18 in all; owner 23:46). Never give two members the same colour.
 - 2026-12-26 🔒 TikTok Pixel on myrosebd.com (public/home-new/tiktok-pixel.js, used by the home page and sitePixel.ts; ID from admin Tracking & Pixels). PageView only, never in the app, admin or shops. Note: docs/work-notes/2026-12-26-tiktok-pixel.md
 - 2026-12-26 🔒 MIRA: lessons from real chats (_shared/realChats26.ts) and one answer when a person writes one more line meanwhile. Note: docs/work-notes/2026-12-26-mira-real-chats.md
+- 2026-12-26 01:55 🔒 (owner 01:01) — a shop's buyers get shop answers only, by kind of goods, never website talk: _shared/shopMira.ts (fb-webhook, rose-chat, mira-draft, mira-test). Note: docs/work-notes/2026-12-26-shop-buyers.md

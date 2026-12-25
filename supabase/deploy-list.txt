@@ -23,4 +23,7 @@
 # 2026-12-26 01:05 live: lessons from the real chats; one more line while she writes → one answer (fb-webhook)
 # 2026-12-26 01:30 a shop's buyers get answers by kind of goods, never website talk (_shared/shopMira.ts); test copy first
 # 2026-12-26 01:40 original / pure: said only when the shop wrote it
-mira-test --no-verify-jwt
+# 2026-12-26 01:55 live: a shop's buyers get shop answers only, by kind of goods (fb-webhook, rose-chat, mira-draft)
+fb-webhook --no-verify-jwt
+rose-chat --no-verify-jwt
+mira-draft
