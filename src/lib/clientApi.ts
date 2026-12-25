@@ -52,6 +52,7 @@ import { brainRecall, buildBrainTools, RECALL_HINT, runBrainTool } from './brain
 import { buildSaveItemTool, runSaveItem } from './saveItemTool';
 import { buildShopTool, runShopTool } from './shopTool';
 import { ackThenRun } from './ackFirst'; // 🔒 Dec 24 2026: answer first, then work, then the result
+import { watchShot } from './shotRescue'; // 🔒 Dec 25 2026: said = done
 import { buildShotTool, runShotTool, shotChatLine } from './shotTool'; // 🔒 Dec 24 2026: screenshot by voice (phone / PC)
 import { buildCustomerInboxTool, inboxChatLine, inboxPlainLine, runCustomerInbox } from './customerInboxTool'; // 🔒 Dec 24 2026: ROSE reads / answers the Page's customers
 import { buildBillTool, runBillTool } from './billTool';
@@ -1836,6 +1837,12 @@ export class LocalLiveSocket {
           if (this.session && !this.closedByClient) { try { this.session.sendRealtimeInput({ text }); } catch { /* ignore */ } }
         })).catch(() => undefined);
       }
+      // 🔒 Dec 25 2026 (owner): "স্ক্রিনশট পাঠিয়ে দিচ্ছি" said but no tool called → it is really done (shotRescue.ts)
+      if (heard && !this.turnMuted) watchShot(heard, this.turnSaid, {
+        alive: () => !!this.session && !this.closedByClient,
+        note: (text) => { try { this.session?.sendRealtimeInput({ text }); } catch { /* the call ended */ } },
+        show: (text) => this.emit({ type: 'notice', text }),
+      });
       if (heard || this.turnSaid.trim()) {
         if (heard) this.talkLog.push({ who: 'HIM', text: heard });
         if (this.turnSaid.trim() && !this.turnMuted) this.talkLog.push({ who: this.speakerName, text: this.turnSaid.trim() });

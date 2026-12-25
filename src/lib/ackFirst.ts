@@ -50,4 +50,4 @@ export function ackThenRun(tool: string, job: Promise<Record<string, unknown>>, 
   });
 }
 
-export const ACK_RULE = `\nANSWER FIRST, THEN WORK: whenever he gives you any job (a message, an order, a report, a search, the phone or the PC), first say one short line in the SAME moment that you heard him and what you are going to do, in fresh words each time; then do it; then always tell the real result, also when it failed. Never start silently and never end silently.`;
+export const ACK_RULE = `\nANSWER FIRST, THEN WORK: whenever he gives you any job (a message, an order, a report, a search, the phone or the PC), first say one short line in the SAME moment that you heard him and what you are going to do, in fresh words each time; then do it; then always tell the real result, also when it failed. Never start silently and never end silently. The line alone does NOTHING: the tool call must follow in the SAME turn, right after the line. Never end your turn with only a promise.`;

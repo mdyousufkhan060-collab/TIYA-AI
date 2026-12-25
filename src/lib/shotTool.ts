@@ -10,9 +10,10 @@
 import { supabase } from './supabase';
 import { pcStep } from './pcAgent';
 import { waNumber } from './pcWhatsApp';
+import { vtrace } from './voiceTrace';
 import { inRoseDesktop } from '../components/desktop/DesktopAllow';
 
-export const SCREENSHOT_RULE = `\nSCREENSHOT: when he asks for a screenshot ("স্ক্রিনশট নাও / দাও / তোলো", "এই পেজের ছবি তুলে রাখো", "স্ক্রিনশট নিয়ে WhatsApp-এ দাও"), call take_screenshot, never only say it. If he also names a page or section of ROSE to open first, call navigate_app for it, and take_screenshot right after (it waits for the page). For another app give its name in open_first. He presses Send himself, so never say a picture "was sent".`;
+export const SCREENSHOT_RULE = `\nSCREENSHOT: when he asks for a screenshot ("স্ক্রিনশট নাও / দাও / তোলো", "এই পেজের ছবি তুলে রাখো", "স্ক্রিনশট নিয়ে WhatsApp-এ দাও"), call take_screenshot, never only say it. If he also names a page or section of ROSE to open first, call navigate_app for it, and take_screenshot right after (it waits for the page). For another app give its name in open_first. He presses Send himself, so never say a picture "was sent". The words "স্ক্রিনশট নিচ্ছি" alone do nothing: the call must come in the SAME turn. Never use customer_inbox or phone_task for a screenshot.`;
 
 export function buildShotTool(): Record<string, unknown> {
   return {
@@ -27,7 +28,8 @@ export function buildShotTool(): Record<string, unknown> {
         where: { type: 'STRING', enum: ['phone', 'pc'], description: 'whose screen. Leave empty = the device he is talking on. pc only when he says PC / computer / laptop' },
         open_first: { type: 'STRING', description: 'another app to open before the picture, e.g. "Facebook". Never for a page inside ROSE (use navigate_app for that)' },
         send_app: { type: 'STRING', enum: ['whatsapp', 'messenger'], description: 'only when he says where to send it' },
-        contact: { type: 'STRING', description: 'for WhatsApp: the person as saved in his phone, or the number' },
+        contact: { type: 'STRING', description: 'for WhatsApp: the person as he said it, or the number' },
+        contact_en: { type: 'STRING', description: 'the same name in English letters, e.g. "MD Imtiaz Khan" (many contacts are saved in English)' },
       },
       required: ['action'],
     },
@@ -63,7 +65,15 @@ const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let last: { where: 'phone'; id: string; at: number } | { where: 'pc'; path: string; copied: boolean; at: number } | null = null;
 
 const plain = (t: string) => t.replace(/^SHOT_[A-Z_]+\s*/, '').trim();
-const no = (instruction: string) => ({ ok: false, instruction });
+const no = (instruction: string, why = '') => ({ ok: false, instruction, ...(why ? { why } : {}) });
+let askedAt = 0;
+/** when take_screenshot was last called (shotRescue.ts) */
+export const shotAskedAt = () => askedAt;
+/** the ways one person can be saved: as he said it, in English letters, and both without "MD / মোঃ" */
+export function contactWays(bn: string, en: string): string[] {
+  const bare = (t: string) => t.replace(/^\s*(md\.?|mohammad|muhammad|এমডি\.?|মোঃ|মো\.|মোহাম্মদ|মুহাম্মদ)\s+/i, '').trim();
+  return [...new Set([bn, en, bare(bn), bare(en)].map((t) => t.trim()).filter((t) => t.length > 1))];
+}
 
 /** PC picture → his own private folder → this phone (then removed from the folder) */
 async function pcToPhone(path: string): Promise<string> {
@@ -83,15 +93,21 @@ async function pcToPhone(path: string): Promise<string> {
   } finally { void bin.remove([key]); }
 }
 
-async function send(app: 'whatsapp' | 'messenger', contact: string): Promise<Record<string, unknown>> {
+async function send(app: 'whatsapp' | 'messenger', contact: string, en = ''): Promise<Record<string, unknown>> {
   if (!last || Date.now() - last.at > 30 * 60000) return no('There is no fresh screenshot. Ask if you should take one now.');
   const label = app === 'messenger' ? 'Messenger' : 'WhatsApp';
   if (appVersion() >= 65) {
     const id = last.where === 'phone' ? last.id : await pcToPhone(last.path);
     if (!id) return no('The PC picture could not be brought to the phone. It is still on the PC in Pictures\\ROSE. Tell him so.');
-    const r = await nat({ action: 'shot_send', id, app, contact });
-    if (/SHOT_NO_CONTACT/.test(r.text)) return no(`"${contact}" is not in his phone contacts. Ask for the number or the saved name, then call take_screenshot with action send.`);
-    return r.ok ? { ok: true, ready_in: label, instruction: `Not sent yet: ${r.text} Tell him this in one short line.` } : no(`It did not work: ${plain(r.text)} Tell him honestly.`);
+    // a name is tried in every way it may be saved; not found → WhatsApp still opens with the picture and he picks the person
+    let r: Nat = { ok: false, text: 'SHOT_NO_CONTACT', id: '' };
+    const ways = app === 'whatsapp' ? contactWays(contact, en) : [];
+    for (const c of ways) { r = await nat({ action: 'shot_send', id, app, contact: c }); if (!/SHOT_NO_CONTACT/.test(r.text)) break; }
+    if (/SHOT_NO_CONTACT/.test(r.text)) {
+      r = await nat({ action: 'shot_send', id, app, contact: '' });
+      if (r.ok && ways.length) return { ok: true, ready_in: label, instruction: `Not sent yet. "${contact || en}" was not found in the phone contacts, so WhatsApp is open with the picture: he picks the person and presses Send. Tell him this in one short line.` };
+    }
+    return r.ok ? { ok: true, ready_in: label, instruction: `Not sent yet: ${r.text} Tell him this in one short line.` } : no(`It did not work: ${plain(r.text)} Tell him honestly.`, plain(r.text));
   }
   if (last.where !== 'pc') return no('Sending needs the ROSE app 65 or newer on this phone. Say so.');
   if (!last.copied) return no('The picture is saved on the PC in Pictures\\ROSE, but this ROSE for Windows cannot copy a picture yet (needs 1.8.8). Tell him to attach it from that folder.');
@@ -102,10 +118,18 @@ async function send(app: 'whatsapp' | 'messenger', contact: string): Promise<Rec
 }
 
 export async function runShotTool(args: any): Promise<Record<string, unknown>> {
+  askedAt = Date.now();
+  const r = await shotNow(args);
+  vtrace('shot', `app ${appVersion()} ${args?.action || ''} ${args?.send_app || ''} ${r.ok ? 'ok' : String(r.why || r.instruction || '').slice(0, 90)}`); // no names, no picture
+  return r;
+}
+
+async function shotNow(args: any): Promise<Record<string, unknown>> {
   try {
     const app = args?.send_app === 'messenger' ? 'messenger' : args?.send_app === 'whatsapp' ? 'whatsapp' : '';
     const contact = String(args?.contact || '').trim().slice(0, 80);
-    if (args?.action === 'send') return app ? await send(app, contact) : no('Ask him: WhatsApp-এ না Messenger-এ?');
+    const en = String(args?.contact_en || '').trim().slice(0, 80);
+    if (args?.action === 'send') return app ? await send(app, contact, en) : no('Ask him: WhatsApp-এ না Messenger-এ?');
     const v = appVersion();
     const pc = args?.where === 'pc' || (args?.where !== 'phone' && !v && inRoseDesktop());
     const open = String(args?.open_first || '').trim().slice(0, 60);
@@ -116,15 +140,15 @@ export async function runShotTool(args: any): Promise<Record<string, unknown>> {
       if (r.status !== 'done' || !r.result?.path) return no(`No picture was taken: ${r.text}`);
       last = { where: 'pc', path: String(r.result.path), copied: r.result.copied === true, at: Date.now() };
     } else {
-      if (!v) return no('A web browser cannot take a screenshot by itself. On the phone it needs the ROSE Android app 65 or newer, on the PC ROSE for Windows. Tell him in one line.');
-      if (v < 65) return no(`This phone has ROSE ${v}. Screenshots start with ROSE 65. Tell him to update the app. No picture was taken.`);
+      if (!v) return no('A web browser cannot take a screenshot by itself. On the phone it needs the ROSE Android app 65 or newer, on the PC ROSE for Windows. Tell him in one line.', 'ব্রাউজারে হয় না, ROSE অ্যাপ লাগবে');
+      if (v < 65) return no(`This phone has ROSE ${v}. Screenshots start with ROSE 65. Tell him to update the app. No picture was taken.`, `এই ফোনে ROSE ${v}, লাগবে ROSE 65`);
       if (open) { const o = await nat({ action: 'open_app', app: open }); if (!o.ok) return no(`${open} did not open. No picture was taken.`); await pause(3500); } else await pause(1200);
       const r = await nat({ action: 'screenshot' });
-      if (/SHOT_ACCESS/.test(r.text)) return no('For a picture of another app, ROSE Access must be ON in the phone Settings › Accessibility › ROSE (not in the Google Play app). ROSE\'s own pages work without it. Tell him shortly. No picture was taken.');
-      if (!r.ok || !r.id) return no(`No picture was taken: ${plain(r.text) || 'the phone did not answer'}. Tell him honestly.`);
+      if (/SHOT_ACCESS/.test(r.text)) return no('For a picture of another app, ROSE Access must be ON in the phone Settings › Accessibility › ROSE (not in the Google Play app). ROSE\'s own pages work without it. Tell him shortly. No picture was taken.', 'অন্য অ্যাপের ছবির জন্য ফোনের Settings › Accessibility › ROSE চালু লাগবে');
+      if (!r.ok || !r.id) return no(`No picture was taken: ${plain(r.text) || 'the phone did not answer'}. Tell him honestly.`, plain(r.text) || 'ফোন সাড়া দেয়নি');
       last = { where: 'phone', id: r.id, at: Date.now() };
     }
-    if (app) return await send(app, contact);
+    if (app) return await send(app, contact, en);
     return { ok: true, taken: pc ? 'pc' : 'phone', instruction: pc ? `Taken and saved on the PC in Pictures\\ROSE${last.where === 'pc' && last.copied ? ', and copied (Ctrl+V)' : ''}. Say it in one short line.` : 'Taken and kept in the gallery, folder ROSE. Say it in one short line. If he wants, it can go to WhatsApp or Messenger.' };
   } catch (e) { return no(`The screenshot did not work (${String((e as Error)?.message || e).slice(0, 80)}). Tell him honestly.`); }
 }
@@ -134,5 +158,6 @@ export function shotChatLine(r: Record<string, unknown>): string {
   if (r.ready_in) return `📸 স্ক্রিনশট ${String(r.ready_in)}-এ তৈরি, Send আপনি চাপবেন।`;
   if (r.taken === 'pc') return '📸 পিসির স্ক্রিনশট রাখা হয়েছে: Pictures › ROSE';
   if (r.taken) return '📸 স্ক্রিনশট রাখা হয়েছে: গ্যালারি › ROSE';
+  if (r.why) return `📸 স্ক্রিনশট হয়নি: ${String(r.why)}`;
   return '';
 }
