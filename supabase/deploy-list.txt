@@ -4,5 +4,6 @@
 # 2026-12-25 09:15 test first: the self-check runs our inbox code (_shared/ourMira.ts); live functions follow after the test
 # 2026-12-25 09:25 MIRA understands first in our own inbox; one language per chat everywhere (fb-webhook, rose-chat, mira-draft); chat-learn decodes voice-typed words; 09:40 plain text only, READ_PEOPLE for every shop; 09:50 askOwner fixed; 10:00 line breaks kept
 # 2026-12-25 easy start: welcome mail button + first-steps voice
-shop-welcome-run --no-verify-jwt
-guide-voice --no-verify-jwt
+# 2026-12-25 number given → please leave a WhatsApp voice message (_shared/leaveVoice.ts)
+fb-webhook --no-verify-jwt
+mira-test --no-verify-jwt

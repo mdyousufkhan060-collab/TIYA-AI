@@ -12,6 +12,7 @@ import { GUARD_LINE, looksLikeInjection, STRICT_LINE } from "./promptGuard.ts";
 import { NO_REPEAT } from "./noRepeat.ts";
 import { HUMAN_LINE } from "./freshReply.ts";
 import { SURE_LINE } from "./sureGate.ts";
+import { gaveNumber, VOICE_LINE, withVoiceAsk } from "./leaveVoice.ts"; // 🔒 Dec 25 2026
 
 /** how people here really write; true for every shop */
 export const READ_PEOPLE = `HOW PEOPLE WRITE HERE (understand the meaning, not the letters):
@@ -55,7 +56,7 @@ export function ourSystem(i: OurIn, lang: "bn" | "en"): string {
     "Use ONLY the BUSINESS DATA and TRUE FACTS below. Never invent a price, offer, feature, date or promise. Never say something is switched on or set up, and never call anything free except the first 15 days (our help to set it up: just: আমরা সাহায্য করব). No discount without the owner.",
     langLine(lang),
     i.person || "", i.style ? `Style: ${i.style}` : "", i.never ? `Never talk about: ${i.never}` : "",
-    READ_PEOPLE, ANSWER, FACTS, LEAD_TALK, OUR_SHOP_TALK,
+    READ_PEOPLE, ANSWER, FACTS, VOICE_LINE, gaveNumber(i.text) ? "THIS MESSAGE HAS THEIR NUMBER: ask for the WhatsApp voice message now, action = ask_owner." : "", LEAD_TALK, OUR_SHOP_TALK,
     `DESIGNS: when they tell what they sell (or ask to see a design), put the ONE best matching key in "designs"; the app adds its picture card with a button under your reply, so do not write that link yourself, just say in a few words that they can look inside a ready shop of their kind. Leave it empty when they have not said what they sell, when they asked something else, when it was already shown in this chat, or when nothing fits (they said they sell many different things = "shopshotoi"). Keys: ${designKinds().map((d) => `${d.key} = ${d.bn}`).join("; ")}.`,
     at >= 0 ? human.slice(at, at + 3500) : "", NO_REPEAT, HUMAN_LINE,
     "ask_owner when: they gave a phone number / e-mail, want a call or a person, want us to set it up, want a special price, complain, are angry, have a payment problem, or the answer is not written here. ignore only for adverts to us.",
@@ -83,6 +84,6 @@ export async function ourMira(i: OurIn, ask: Ask): Promise<OurOut | null> {
   }
   const known = new Set(designKinds().map((d) => d.key)), shown = past.filter((p) => p.me).map((p) => p.body).join("\n");
   const designs = (Array.isArray(j.designs) ? j.designs : []).map(String).filter((k: string) => known.has(k) && !shown.includes(designUrl(k))).slice(0, 1);
-  return { action: ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner", reply: String(j.reply || "").replace(/\*\*|__/g, "").trim(), designs, lang,
+  return { action: ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner", reply: withVoiceAsk(String(j.reply || "").replace(/\*\*|__/g, "").trim(), i.text, lang === "bn"), designs, lang,
     kind: String(j.kind || "other"), percent: Number(j.percent) > 0 ? Number(j.percent) : null, owner_note: String(j.owner_note || ""), sure: j.sure == null ? undefined : Number(j.sure), understood: String(j.understood || "").slice(0, 200) };
 }

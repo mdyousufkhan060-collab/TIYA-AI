@@ -22,3 +22,6 @@ Remove the `answerOurs` line in onMessage (the ready answers come back) and rede
 
 ## Store update
 None (server only).
+
+## 09:45 update: number given → WhatsApp voice
+`_shared/leaveVoice.ts`: in our own inbox and page comments, anyone who writes a mobile number is asked kindly to leave a voice message on WhatsApp 01719188777; the team will certainly contact them. MIRA words it; code adds the sentence if she forgot. Self-check: `contact`, `r_number`.
