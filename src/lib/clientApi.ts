@@ -54,6 +54,7 @@ import { buildSaveItemTool, runSaveItem } from './saveItemTool';
 import { buildShopTool, runShopTool } from './shopTool';
 import { ackThenRun } from './ackFirst'; // 🔒 Dec 24 2026: answer first, then work, then the result
 import { watchShot } from './shotRescue'; // 🔒 Dec 25 2026: said = done
+import { buildLookTool, runLookTool, lookLine } from './roseLook'; // 🔒 Dec 25 2026: her colour / the look by voice
 import { buildShotTool, runShotTool, shotChatLine } from './shotTool'; // 🔒 Dec 24 2026: screenshot by voice (phone / PC)
 import { buildCustomerInboxTool, inboxChatLine, inboxPlainLine, runCustomerInbox } from './customerInboxTool'; // 🔒 Dec 24 2026: ROSE reads / answers the Page's customers
 import { buildBillTool, runBillTool } from './billTool';
@@ -484,7 +485,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
                     buildPcTool(),
                     buildPcAgentTool(),
                     buildPhoneAgentTool(),
-                    buildSwitchSpeakerTool(),
+                    buildSwitchSpeakerTool(), buildLookTool(),
                     buildShowShopsTool(),
                   ],
                 },
@@ -512,6 +513,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
                 continue;
               }
               if (call.name === 'show_shops') { const r = runShowShops(call.args); savedLine = String((r as any).showing || ((r as any).opened ? 'খুলে দিচ্ছি।' : 'ঠিক আছে।')); continue; }
+              if (call.name === 'change_look') { const r = runLookTool(call.args); savedLine = lookLine(call.args, r); continue; }
               if (call.name === 'switch_speaker') { const r = runSwitchSpeaker(call.args); const w = switchLine(call.args); if (r.ok && w) savedLine = w; continue; }
               if (call.name === 'save_item') {
                 const r = await runSaveItem(call.args);
@@ -1262,7 +1264,7 @@ export class LocalLiveSocket {
     this.voiceName = voiceName || 'Zephyr';
     this.systemInstruction = promptForTurns(systemInstruction); // 🔒 Dec 9 2026: standard voice keeps every file
     const tools = [
-      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildVoiceLearnTool(), buildPlaceSearchTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
+      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildLookTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildVoiceLearnTool(), buildPlaceSearchTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
     ];
     const tries: Array<[string, string]> = [['', 'gemini-3.8-live'], ['a1:', 'gemini-3.8-live'], ['', 'gemini-2.5-flash-native-audio-preview-12-2025']];
     // 🔒 Dec 20 2026: owner-only trial of gemini-live-1 first (Premium token path too); falls back to the list above
@@ -1352,7 +1354,7 @@ export class LocalLiveSocket {
     const candidates = Array.from(new Set(models.filter(Boolean))).slice(0, 2);
     let badKey = false;
     const tools = [
-      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildVoiceLearnTool(), buildPlaceSearchTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
+      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildLookTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildVoiceLearnTool(), buildPlaceSearchTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
     ];
 
     for (const modelId of candidates) {
@@ -2042,6 +2044,8 @@ export class LocalLiveSocket {
         this.sendTool(call.id, call.name, runVoiceLearn(call.args, (ok) => {
           if (this.session && !this.closedByClient) { try { this.session.sendRealtimeInput({ text: ok ? '[App note, not his words] His voice is learned and saved on this device. Tell him in one short warm line: এখন থেকে আপনার কণ্ঠ চিনব, টিভি বা অন্যের কথা কম ধরব।' : '[App note, not his words] Not enough of his voice was heard. Ask him in one line to say "আমার কণ্ঠ শেখো" again and talk for 20 seconds.' }); } catch { /* closed */ } }
         }));
+      } else if (call.name === 'change_look') {
+        this.sendTool(call.id, call.name, runLookTool(call.args));
       } else if (call.name === 'switch_speaker') {
         // 🔒 Dec 10 2026 16:57 (owner): the AI understood he wants someone else → she comes on screen (App restarts the voice as her)
         this.turnSwitched = true;

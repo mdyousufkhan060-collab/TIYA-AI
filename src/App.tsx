@@ -89,7 +89,8 @@ import { OnboardingScreen } from './components/auth/OnboardingScreen';
 import { HomeScreen } from './components/HomeScreen';
 import { useRafiPhoneHome } from './hooks/useRafiPhoneHome';
 import { PhoneHome } from './components/home/PhoneHome'; // 🔒 Dec 20 2026 (owner OK): new phone home
-import { NeonHome } from './components/home/NeonHome'; // 🔒 Dec 22 2026 (owner OK, phone-home-demo-10): neon home
+import { LookHome } from './components/look/LookHome'; // 🔒 Dec 25 2026 (owner OK): coloured look, or the old NeonHome (roseLook.ts)
+// 🔒 Dec 22 2026 (owner OK, phone-home-demo-10): neon home
 import { CameraPreview, type CameraFacing } from './components/CameraPreview';
 import { ChatScreen } from './components/ChatScreen';
 import { NeonNav } from './components/nav/NeonNav'; // 🔒 Dec 22 2026 (owner OK): same bottom bar as the neon home
@@ -163,10 +164,10 @@ import { startCareSync } from './lib/smartCare';
 import { PcLiteHome, PcLiteSide, usePcLight, type PcLiteNav } from './components/desktop/PcLite';
 import { PcBizMenu } from './components/desktop/PcBizMenu';
 import { AgentArrive } from './components/AgentArrive';
-import { AgentStage } from './components/desktop/AgentStage';
+import { LookStage } from './components/look/LookStage'; // 🔒 Dec 25 2026 (owner OK): entry scenes; old look = AgentStage
 import { agentPersona, agentTop, talkAgent, AGENT_VOICE } from './lib/agentTalk';
 import { usePanelLight } from './hooks/usePanelLight';
-import { NeonPcHome } from './components/desktop/NeonPcHome'; // 🔒 Dec 22 2026: neon PC home
+import { LookPcHome } from './components/look/LookPcHome'; // 🔒 Dec 22 2026: neon PC home
 import { DESKTOP_NAV_ITEMS, DesktopNav, DesktopRosePanel, DesktopSideNav, DesktopTab, DesktopTeam, DesktopTopBar } from './components/desktop/DesktopHub';
 import { PcMenu } from './components/desktop/PcMenu';
 import { SiteSyncLine } from './components/workspace/SiteSyncLine';
@@ -3320,7 +3321,7 @@ export default function App() {
       )}
       {/* 🔒 Dec 10 2026 16:35 (owner): a called agent (or ROSE) fills the whole screen, PC and phone alike (AgentStage.tsx) */}
       <ShopShowcase />{/* 🔒 Dec 10 2026: our shops one by one (shopShow.ts) */}
-      {session?.user?.id && <AgentStage userId={session.user.id} level={orbLevel} onAsk={(t) => void handleSendChat(t)} userName={settings.yourName} />}
+      {session?.user?.id && <LookStage messages={messages} still={Boolean(settings.reduceMotion)} userId={session.user.id} level={orbLevel} onAsk={(t) => void handleSendChat(t)} userName={settings.yourName} />}
       {/* 🔒 Dec 2 2026 (owner OK): ROSE Windows app asks ALLOW PC CONTROL? once (DesktopAllow.tsx) */}
       <DesktopAllow signedIn={Boolean(session?.user?.id)} />
       {/* 🔒 Dec 2 2026 22:34 (owner OK): SMART CARE on the PC (PcCare.tsx) */}
@@ -3450,7 +3451,9 @@ export default function App() {
             <div className="col-start-2 row-start-2 min-h-0">
               {desktopTab === 'dashboard' ? (
                 // 🔒 Dec 22 2026 (owner OK, ROSE-PC-neon-demo-5): the neon PC home (NeonPcHome.tsx); DesktopDashboard kept
-                <NeonPcHome
+                <LookPcHome
+                  onShop={() => { setShowAdminScreen(false); setDesktopTab('app'); navigateTo('settings', 'workspace', 'store'); }}
+                  onTasks={() => { setShowAdminScreen(false); setDesktopTab('app'); navigateTo('settings', 'reminders' as SettingsPageId, null); }}
                   userId={session.user.id}
                   voiceState={voiceState}
                   level={orbLevel}
@@ -3652,7 +3655,7 @@ export default function App() {
         ) : (
           <>
             {activeTab === 'home' && (
-              <NeonHome
+              <LookHome
                 accountMode={profile?.account_mode}
                 userId={session?.user?.id}
                 onGo={(pg, sub = null) => navigateTo('settings', pg, sub)}

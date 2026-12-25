@@ -35,6 +35,7 @@ import { phoneActionToolDeclaration } from '../lib/clientApi';
 import { buildSaveItemTool, runSaveItem } from '../lib/saveItemTool';
 import { buildShopTool, runShopTool } from '../lib/shopTool';
 import { ackLine } from '../lib/ackFirst'; // 🔒 Dec 24 2026
+import { buildLookTool, runLookTool } from '../lib/roseLook'; // 🔒 Dec 25 2026: her colour / the look by voice
 import { buildShotTool, runShotTool } from '../lib/shotTool'; // 🔒 Dec 24 2026
 import { buildCustomerInboxTool, runCustomerInbox } from '../lib/customerInboxTool'; // 🔒 Dec 24 2026
 import { buildBillTool, runBillTool } from '../lib/billTool';
@@ -526,7 +527,7 @@ export function usePremiumVoice(opts: Options) {
           ...(lastLanguageLine() ? [{ role: 'system' as const, content: lastLanguageLine() }] : []),
           { role: 'user', content: note ? `[App result, not his words] ${input}` : input },
         ],
-        web ? { forVoice: true, maxTokens: 500, live: true } : { forVoice: true, maxTokens: 300, tools: [phoneActionToolDeclaration(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildSwitchSpeakerTool(), buildShowShopsTool()] },
+        web ? { forVoice: true, maxTokens: 500, live: true } : { forVoice: true, maxTokens: 300, tools: [phoneActionToolDeclaration(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildSwitchSpeakerTool(), buildLookTool(), buildShowShopsTool()] },
       );
       if (!activeRef.current) return;
       if (typeof res.voiceLeft === 'number' || typeof res.textLeft === 'number') {
@@ -566,6 +567,13 @@ export function usePremiumVoice(opts: Options) {
         const r = runShowShops(shCall.args);
         if (talkAtAsk !== talkRef.current || !activeRef.current) return;
         await runTurn(`show_shops result: ${JSON.stringify(r)}`, true);
+        return;
+      }
+      const lkCall = !note ? (res.calls || []).find((c) => c.name === 'change_look') : undefined;
+      if (lkCall) {
+        const r = runLookTool(lkCall.args);
+        if (talkAtAsk !== talkRef.current || !activeRef.current) return;
+        await runTurn(`change_look result: ${JSON.stringify(r)}`, true);
         return;
       }
       const swCall = !note ? (res.calls || []).find((c) => c.name === 'switch_speaker') : undefined;

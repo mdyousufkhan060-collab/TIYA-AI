@@ -13,6 +13,8 @@ import { isTiyaOwnerEmail } from '../../utils/prompts';
 import { setTalkAgent, talkAgent } from '../../lib/agentTalk';
 import { setIrisAllowed, setIrisLanes, setIrisReport } from '../../lib/agentBrains/iris';
 import { IrisEntrance } from './IrisEntrance';
+import { EntryScene } from '../look/EntryScene'; // 🔒 Dec 25 2026 (owner OK): new look = his own storm entry, no laugh
+import { lookNow } from '../../lib/roseLook';
 import { IrisScreen } from './IrisScreen';
 import { IrisStage } from './IrisStage';
 import { irisAudio, preloadLaugh, stopIris } from './irisVoice';
@@ -66,6 +68,14 @@ export const IrisButton: React.FC<{ pc?: boolean; icon?: boolean }> = ({ pc, ico
   if (!owner) return null;
   const toChat = () => { setStep(''); holder = null; window.dispatchEvent(new Event('iris-open-chat')); };
   const arrived = () => {
+    // 🔒 Dec 25 2026 (owner OK): in the coloured look he stands on the home itself, in his colour (tap his button = his big stage)
+    if (lookNow() === 'new' && mode.current === 'stage') {
+      setStep(''); holder = null;
+      setTalkAgent('iris');
+      window.dispatchEvent(new Event('iris-arrived'));
+      window.dispatchEvent(new Event('rose-go-home'));
+      return;
+    }
     // 🔒 Dec 17 2026 23:20 (owner PC test: "রোজ ডেকে দিলে ভাসমান থেকেই কথা বলবে, চ্যাট বক্সে আসবে না"): on the PC, IRIS
     // called by ROSE / by voice always stays on his own big floating stage and talks from there — never the chat box.
     // His stage comes up FIRST, then the talk switches to him (so ROSE's stage never leaves an empty gap).
@@ -91,7 +101,7 @@ export const IrisButton: React.FC<{ pc?: boolean; icon?: boolean }> = ({ pc, ico
           : 'ml-1.5 flex h-7 items-center gap-1 rounded-full border border-red-300/50 bg-[#1a0606]/80 px-2.5 text-[10px] font-bold tracking-wider text-red-200 backdrop-blur-sm active:scale-95'}>
         {icon ? '👁' : <>👁 <span className="flex flex-col items-start leading-none">RAFI{!pc && <span className="mt-px text-[7.5px] font-semibold tracking-normal">রাফি</span>}</span></>}
       </button>
-      {step === 'enter' && <IrisEntrance onDone={arrived} />}
+      {step === 'enter' && (lookNow() === 'new' ? <EntryScene id="iris" light={false} onDone={arrived} /> : <IrisEntrance onDone={arrived} />)}
       {step === 'stage' && <IrisStage onChat={toChat} />}
       {step === 'open' && <IrisScreen onClose={() => { setStep(''); holder = null; }} />}
     </>
