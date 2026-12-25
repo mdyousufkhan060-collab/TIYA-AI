@@ -2,7 +2,7 @@
 # 2026-12-24 23:00 who is writing: real Messenger name, Sir / Madam (_shared/whoIsIt.ts), team learns the questions people ask
 # 2026-12-25 08:55 "Price" is no longer read as rice; one reminder only (shopPicker, leadNudge)
 # 2026-12-25 09:15 test first: the self-check runs our inbox code (_shared/ourMira.ts); live functions follow after the test
-# 2026-12-25 09:25 MIRA understands first in our own inbox; one language per chat everywhere (fb-webhook, rose-chat, mira-draft); chat-learn decodes voice-typed words; 09:40 plain text only, READ_PEOPLE for every shop; 09:50 askOwner fixed
+# 2026-12-25 09:25 MIRA understands first in our own inbox; one language per chat everywhere (fb-webhook, rose-chat, mira-draft); chat-learn decodes voice-typed words; 09:40 plain text only, READ_PEOPLE for every shop; 09:50 askOwner fixed; 10:00 line breaks kept
 fb-webhook --no-verify-jwt
 wa-webhook --no-verify-jwt
 chat-learn --no-verify-jwt

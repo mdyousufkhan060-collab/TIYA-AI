@@ -23,6 +23,7 @@ export function noRepeat(reply: string, earlier: string[], numbers: string[] = [
     if (nums.some((n) => d.includes(n))) return false;
     return true;
   });
+  if (kept.length === parts.length) return r; // 🔒 Dec 25 2026: nothing removed → keep the line breaks (easier to read)
   const out = kept.join(' ').trim();
   return out || r; // never send an empty message
 }
