@@ -2982,6 +2982,9 @@ export default function App() {
     !isAdmin &&
     isShopStaff === false &&
     !needsOnboarding &&
+    // 🔒 Dec 25 2026 (owner OK, easy-start-phone): a shop owner opening his WEBSITE ADMIN is asked nothing; the age is asked
+    // the moment he goes to ROSE herself (any other page)
+    !(isSiteOwner === true && !wantRose && (openingAdmin || (settingsPage === 'workspace' && settingsSubpage === 'store'))) &&
     effectiveBirthYear === null;
 
   useEffect(() => {

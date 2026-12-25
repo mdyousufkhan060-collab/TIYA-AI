@@ -21,6 +21,7 @@ import { openRose } from '../../lib/openRose';
 import { RoseLogo } from '../brand/RoseLogo';
 import { LifetimeGift, useLifetimeGift } from '../premium/LifetimeGift';
 import { takePickedStore } from '../../utils/pickStore';
+import { FirstShopCard, LoginGmailNote } from './FirstShopCard'; // 🔒 Dec 25 2026
 import { StoreOwnerTop } from './StoreOwnerTop';
 import { ShopSupport } from './ShopSupport';
 import { EditDelete } from './EditDelete';
@@ -698,6 +699,8 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
       {/* LOCKED (owner OK, Dec 1 2026 10:40 AM): MY DETAILS card · ROSE SUPPORT · 00 INSTALL ADMIN APP on top (StoreOwnerTop.tsx) */}
       {/* 🔒 Dec 14 2026 (owner OK, shop_plan_expiry_mockup): plan ending / ended line + RENEW (ShopPlanBar.tsx) */}
       {myRole === 'owner' && !previewRole && !isAdmin && <ShopPlanBar endsAt={access?.ends_at} hostingUntil={(access as (Access & { hosting_until?: string | null }) | null)?.hosting_until} onPaid={() => void load()} />}
+      {/* 🔒 Dec 25 2026 (owner OK, easy-start-phone 5): the first card of a new shop — name + WhatsApp, then 3 small steps */}
+      {myRole === 'owner' && !previewRole && !isAdmin && forceStoreId !== 'demo-store' && <FirstShopCard store={store as unknown as Parameters<typeof FirstShopCard>[0]['store']} onSaved={() => void load()} onTab={(t) => setTab(t as typeof tab)} />}
       {myRole === 'owner' && !previewRole && (
         <StoreOwnerTop
           store={store as unknown as Parameters<typeof StoreOwnerTop>[0]['store']}
@@ -1116,7 +1119,7 @@ const CompanyTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, on
     if (!ph(s.whatsapp) || !ph(s.phone2)) return setMsg('Phone numbers must be 11 digits (01XXXXXXXXX).');
     const { error } = await supabase
       .from('stores')
-      .update({ ...s, name: s.name.trim(), phone: s.whatsapp || store.phone, owner_name: places.owner_name.trim() || null, showrooms: places.showrooms.map((x) => x.trim()).filter(Boolean), online_shop: places.online_shop, updated_at: new Date().toISOString() })
+      .update({ ...s, name: s.name.trim(), phone: s.whatsapp /* 🔒 Dec 25 2026: a cleared number is really gone for customers */, owner_name: places.owner_name.trim() || null, showrooms: places.showrooms.map((x) => x.trim()).filter(Boolean), online_shop: places.online_shop, updated_at: new Date().toISOString() })
       .eq('id', store.id);
     setMsg(error ? error.message : 'Saved. Your store shows the new details now.');
     if (!error) onSaved();
@@ -1163,11 +1166,12 @@ const CompanyTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, on
       <div className="grid grid-cols-2 gap-2">
         {row('name', 'NAME (ENGLISH)', 'Rahim Fashion')}
         {row('name_bn', 'NAME (BANGLA)', 'রহিম ফ্যাশন')}
-        {row('email', 'GMAIL 1', '', 'email')}
+        <div className="relative">{row('email', 'GMAIL 1', 'optional', 'email')}{s.email && <button type="button" onClick={() => set('email', '')} aria-label="Remove Gmail 1" className="absolute bottom-0 right-0 grid h-10 w-9 place-items-center text-[18px] font-bold text-rose-400">✕</button>}</div>
         {row('email2', 'GMAIL 2', 'optional', 'email')}
         {row('whatsapp', 'WHATSAPP', '01XXXXXXXXX', 'numeric')}
         {row('phone2', 'OTHER PHONE', 'optional', 'numeric')}
       </div>
+      <LoginGmailNote box={box} demo={store.id === 'demo-store'} />
       <label className="block text-[10.5px] font-bold tracking-wide text-slate-400">
         ADDRESS
         <input className={input + ' mt-1'} value={s.address} onChange={(e) => set('address', e.target.value)} placeholder="House, road, area" />

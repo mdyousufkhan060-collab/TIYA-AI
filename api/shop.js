@@ -156,7 +156,8 @@ export default async function handler(req, res) {
           const samePlace = host === want.host && (want.pathname === '/' ? /^\/(?:index\.html)?$/.test(path) : path.replace(/\/$/, '') === want.pathname.replace(/\/$/, ''));
           const keyMoved = (prod && pKey !== productKey(prod)) || (cat && cRaw !== catKey(cat)) || (!prod && q.get('page') === '1');
           if (q.get('page') === '1') q.delete('page');
-          if (host && !/vercel\.app$|^localhost$/.test(host) && (!samePlace || keyMoved)) {
+          // 🔒 Dec 25 2026: a brand-new shop (dokan-12345) stays on www until its owner names it — he is signed in there
+          if (host && !/^dokan-\d{5}$/.test(String(s?.slug || '')) && !/vercel\.app$|^localhost$/.test(host) && (!samePlace || keyMoved)) {
             const qs = q.toString();
             res.statusCode = 301;
             res.setHeader('Location', `${want.origin}${want.pathname}${qs ? '?' + qs : ''}`);

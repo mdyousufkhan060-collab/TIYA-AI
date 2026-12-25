@@ -132,6 +132,8 @@ if (liveSlug || ownDomain) {
     return st;
   }).then(function (st) {
     var r = st[0];
+    // 🔒 Dec 25 2026: this phone's own new shop got its real name → its new address (go.html)
+    if (!r) { try { var ms = JSON.parse(localStorage.getItem('rose_my_shop') || 'null'); if (ms && ms.id && ms.slug === liveSlug) { localStorage.removeItem('rose_my_shop'); location.replace('/go.html?s=' + encodeURIComponent(ms.id)); return new Promise(function () {}); } } catch (e) {} }
     // 🔒 Dec 14 2026 (owner OK, shop_plan_expiry_mockup): a paused shop says so in Bangla, with the shop's own WhatsApp
     if (!r) return sb('rpc/store_status', ownDomain ? { p_domain: ownDomain } : { p_slug: liveSlug }).then(function (x) {
       if (x !== 'paused') throw new Error('This store is not open yet.');
@@ -794,7 +796,9 @@ function start(S, P, liveId) {
         else if (x.status !== o.status || x.payState !== o.payState || x.tracking !== o.tracking) { x.status = o.status; x.payState = o.payState; x.courier = o.courier; x.tracking = o.tracking; changed = true; }
       });
       if (changed) { mine.sort(function (a, b) { return new Date(b.date) - new Date(a.date); }); try { localStorage.setItem(OKEY, JSON.stringify(mine.slice(0, 30))); } catch (e) {} }
+      if (r.owner === false && window.__ownerOut) window.__ownerOut(S.slug);
       if ((changed || was !== acct.owner) && /^#\/account/.test(location.hash)) route();
+      if (was !== acct.owner && window.__ownerTip) window.__ownerTip(ownCtx());
     }).catch(function () {});
   }
   // owner / staff: open WEBSITE ADMIN with the same sign-in (no second Google login)
@@ -807,7 +811,7 @@ function start(S, P, liveId) {
     window.open(url, '_blank');
   };
   window.goAdmin = function () {
-    var base = 'https://www.myrosebd.com/app?open=store', w = null;
+    var base = 'https://www.myrosebd.com/app?open=store&store=' + encodeURIComponent(S.id || ''), w = null;
     try { w = window.open('', '_blank'); } catch (e) {}
     freshTok().then(function (at) {
       var t0 = getTok(), url = base;
@@ -1231,7 +1235,7 @@ function start(S, P, liveId) {
   }
   function check(k, quiet) { var m = valid(k), e = document.getElementById('e_' + k), w = document.getElementById('w_' + k); if (e) e.textContent = m; if (w) w.classList.toggle('bad', !!m); return !m; }
   window.fillSaved = function () { route(); toast('Saved address added'); };
-  window.logoutCust = function () { cust = {}; saveCust(); setTok(null); acct.owner = false; toast('Logged out'); route(); };
+  window.logoutCust = function () { if (window.__ownerOut) window.__ownerOut(S.slug); cust = {}; saveCust(); setTok(null); acct.owner = false; toast('Logged out'); route(); };
   // payment screenshot -> small JPEG in the private pay-proofs bucket (only the shop owner can open it)
   function uploadProof(file) {
     if (!file || !S.live) return Promise.resolve('');
@@ -1582,6 +1586,8 @@ function start(S, P, liveId) {
     return '<div class="atop">' + icons + '<div class="me2"><span class="av2">' + (cust.pic ? '<img src="' + esc(cust.pic) + '" alt="" referrerpolicy="no-referrer">' : esc(nm.charAt(0).toUpperCase())) + '</span><span><b>' + esc(nm) + '</b><small>' + esc(maskMail(cust.email)) + '</small></span></div>' +
       '<div class="ast"><a href="#/account/coupons"><b>' + (cust.coupons || 0) + '</b>' + (LANG === 'bn' ? 'কুপন' : 'Coupons') + '</a><a href="#/wishlist"><b>' + wl + '</b>' + (LANG === 'bn' ? 'পছন্দ' : 'Wishlist') + '</a><a href="#/account/reviews"><b>' + rv + '</b>' + (LANG === 'bn' ? 'রিভিউ' : 'Reviews') + '</a></div></div>';
   }
+  var ownCtx = function () { return { S: S, logged: !!cust.email, owner: acct.owner, mail: cust.email }; }; // 🔒 Dec 25 2026 (ownerdoor.js)
+  if (S.live && window.__ownerTip) addEventListener('hashchange', function () { setTimeout(function () { window.__ownerTip(ownCtx()); }, 0); });
   function account() {
     if (S.live && cust.email) syncAccount();
     var list = myOrders(), logged = !!cust.email;
@@ -1594,7 +1600,7 @@ function start(S, P, liveId) {
     ord += '</div>';
     var grid = [['#/account/orders', '🕘', LANG === 'bn' ? 'হিস্টোরি' : 'History'], ['#/wishlist', '❤️', LANG === 'bn' ? 'পছন্দ' : 'Wishlist'], ['#/account/coupons', '🎟️', LANG === 'bn' ? 'কুপন' : 'Coupons'], ['#/account/address', '📍', LANG === 'bn' ? 'ঠিকানা' : 'Addresses'], ['#/account/help', '🎧', LANG === 'bn' ? 'সাহায্য' : 'Help'], ['#/page/about', 'ℹ️', LANG === 'bn' ? 'আমাদের কথা' : 'About'], ['javascript:shareStore()', '🔗', LANG === 'bn' ? 'শেয়ার' : 'Share store'], ['#/account/policies', '📜', LANG === 'bn' ? 'নীতিমালা' : 'Policies']];
     var g = '<div class="acard ag4">' + grid.map(function (x) { return '<a href="' + x[0] + '"><em>' + x[1] + '</em>' + x[2] + '</a>'; }).join('') + '</div>';
-    var own = S.live && logged && acct.owner ? '<button class="btn" style="margin:8px 0;padding:12px" onclick="goAdmin()">🛠️ Store admin · products · orders</button>'
+    var own = S.live && window.__ownerDoor ? window.__ownerDoor(ownCtx()) /* 🔒 Dec 25 2026: ownerdoor.js, only the owner */
       : !S.live && logged && cust.myShop ? '<button class="btn" style="margin:8px 0;padding:12px" onclick="goMyAdmin()">🛠️ My store admin · ' + esc(cust.myShop.name || '') + '</button>' : '';
     var sin = logged ? '' : '<div class="sin2"><span>' + (LANG === 'bn' ? 'লগইন করলে নিজের অর্ডার আর অফার দেখবেন' : 'Sign in to see your orders and offers') + '</span><a href="#/account/signin">Sign in</a></div>';
     var news = P.slice().reverse().slice(0, 10);
