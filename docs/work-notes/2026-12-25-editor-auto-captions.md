@@ -14,3 +14,7 @@ Owner, Dec 25 2026 17:09 (66 s recording): same rows, same places; the words sit
 - Bangla on the device: new model in `js/capbangla.js` = Bangla Zipformer by SayedShaun (CC BY-SA 4.0, unchanged, fixed revision), 71 MB, 14.4 % word errors in its own test (before: Whisper small 290 MB, 36.7 %). It gives the time of every word. Own feature code, compared with kaldi-native-fbank: largest difference 0.0005.
 - Faster: the language model stays loaded and stops listening as soon as it is sure.
 - Test: owner's own voice (14 s clip) on his ThinkPad on the live page; `/edit` › Captions › Generate.
+
+## Update 17:47
+- Voiceover can always be chosen: no voice yet → Record voice / Sound file (`addVoice` in capsheet.js), then the sheet comes back with Voiceover on. Music (`mus:1` on an audio) is never read as speech (`isVoice`).
+- Button: CC inside corners, `Auto Captions`, right after Add text.

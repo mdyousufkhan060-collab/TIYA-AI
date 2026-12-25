@@ -9,7 +9,7 @@ export const TOOL_ICONS = {
   text: I('<path d="M5 6V4h14v2M12 4v16M9 20h6"/>'), tedit: I('<path d="M5 6V4h14v2M12 4v16M9 20h6"/>'),
   effects: I('<path d="M12 3l2.2 5.3 5.8.5-4.4 3.8 1.3 5.6L12 15.3 7.1 18.2l1.3-5.6L4 8.8l5.8-.5z"/>' + spark(20, 4)),
   overlay: I('<rect x="3" y="3" width="14" height="14"/><path d="M7 21h14V7"/><path d="M6 13l3-3 3 3 2-2 3 3"/>'),
-  captions: I('<rect x="3" y="5" width="18" height="14"/><path d="M7 13h4M13 13h4M7 16h10"/>'),
+  captions: I('<path d="M8 3H4v4M16 3h4v4M8 21H4v-4M16 21h4v-4"/><path d="M11 9.9a2.6 2.6 0 1 0 0 4.2M17.6 9.9a2.6 2.6 0 1 0 0 4.2"/>'),
   filters: I('<circle cx="9" cy="9" r="5"/><circle cx="15" cy="9" r="5"/><circle cx="12" cy="15" r="5"/>'),
   adjust: I('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'),
   stickers: I('<path d="M12 3a9 9 0 1 0 9 9h-6a3 3 0 0 1-3-3z"/><path d="M12 3l9 9"/>'),

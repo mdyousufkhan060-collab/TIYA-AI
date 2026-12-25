@@ -19,7 +19,7 @@ export const ICONS = {
   shoot: I('<circle cx="11" cy="12" r="8"/><circle cx="11" cy="12" r="2.5"/><circle cx="18" cy="18" r="2.5"/>'),
   enhance: I('<path d="M4 20L15 9"/><path d="M13 7l4 4"/><path d="M18 3v3M16.5 4.5h3M7 4v2M6 5h2M20 13v2M19 14h2"/>'),
   cover: I('<rect x="5" y="3" width="12" height="18"/><path d="M9 14l5-5 1.5 1.5-5 5H9z"/><path d="M20 8v8"/>'),
-  captions: I('<path d="M4 6v12h3M20 6v12h-3"/><path d="M11 10.5a2 2 0 1 0 0 3M16 10.5a2 2 0 1 0 0 3"/><path d="M19 2v3M17.5 3.5h3"/>'),
+  captions: I('<path d="M8 3H4v4M16 3h4v4M8 21H4v-4M16 21h4v-4"/><path d="M11 9.9a2.6 2.6 0 1 0 0 4.2M17.6 9.9a2.6 2.6 0 1 0 0 4.2"/>'),
   removebg: I('<circle cx="12" cy="9" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/><path d="M3 3h3v3H3zM18 3h3v3h-3z"/>'),
   record: I('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>'),
   filters: I('<circle cx="9" cy="9" r="5"/><circle cx="15" cy="9" r="5"/><circle cx="12" cy="15" r="5"/>'),

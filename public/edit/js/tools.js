@@ -202,7 +202,7 @@ function clipTools(it, overlay) {
 let group = null; // 'text' = the Text button's own bar
 export const getGroup = () => group;
 export function setGroup(g) { group = g; emit('select'); }
-const TEXT_GROUP = [['addtext', 'A+', 'Add text', 'ok'], ['textfx', '✦', 'Text effects', 'ok'], ['texttpl', '▤', 'Text template', 'ok'], ['captions', '☰', 'Auto captions', 'ok'], ['stickers', '☺', 'Stickers', 'ok'], ['draw', '✎', 'Draw', 'ok'], ['aitext', '✦', 'AI text FX', 'soon']];
+const TEXT_GROUP = [['addtext', 'A+', 'Add text', 'ok'], ['captions', 'CC', 'Auto Captions', 'ok'], ['textfx', '✦', 'Text effects', 'ok'], ['texttpl', '▤', 'Text template', 'ok'], ['stickers', '☺', 'Stickers', 'ok'], ['draw', '✎', 'Draw', 'ok'], ['aitext', '✦', 'AI text FX', 'soon']];
 export function toolsFor(sel) {
   if (!sel && group === 'retouch') group = null;
   if (sel && sel.kind === 'ending') return ENDING_TOOLS;

@@ -1,12 +1,12 @@
 // 🔒 Dec 25 2026 17:09 (owner's recording: everything at the same place, nothing else): the Auto captions sheet. Own file.
 // Generate from › Spoken language › Templates (one moving row) · Advanced options: Translated language, Identify filler words · Generate.
-import { S, totalDur } from './store.js';
+import { S, totalDur, on } from './store.js';
 import * as player from './player.js';
-import { openPanel, closePanel, toast } from './tools.js';
+import { openPanel, closePanel, toast, recordVoice, addAudioFile, pickFiles } from './tools.js';
 import { cfg, keep, tplOf, modal, killWorker, place, capTemplates } from './autocaption.js';
 import { CAP_TPL, tplFields } from './captpl.js';
 import { LANGS, langName, langOf, FILLER } from './caplang.js';
-import { hear, group, hasVideoSound } from './capengine.js';
+import { hear, group, hasVideoSound, isVoice } from './capengine.js';
 import { userKey, translateLines } from './aikey.js';
 import { drawText } from './render.js';
 import { linkFonts } from './fonts.js';
@@ -26,9 +26,17 @@ const radio = on => `<i class="cs-ra${on ? ' on' : ''}"></i>`;
 function pickLang(title, cur, first, set) {
   over(title, (b, close) => { for (const [c, own, en] of [['', first, ''], ...LANGS]) { const q = el('button', 'cs-l' + (c === cur ? ' a' : ''), `<span><b${/[\u0590-\u08ff]/.test(own) ? ' dir="rtl"' : ''}>${own}</b>${en ? `<small>${en}</small>` : ''}</span>${radio(c === cur)}`); q.onclick = () => { set(c); b.querySelectorAll('.cs-ra').forEach(x => x.classList.remove('on')); q.querySelector('.cs-ra').classList.add('on'); setTimeout(close, 160); }; b.appendChild(q); } const a = b.querySelector('.a'); if (a) a.scrollIntoView({ block: 'center' }); }, { tall: true });
 }
+// 🔒 Dec 25 2026 17:47 (owner): Voiceover can always be chosen. No voice yet → record it or take a sound file, then this sheet comes back with Voiceover on
+function addVoice() {
+  over('Voiceover', (b, close) => {
+    const go = (ic, n, d, f) => { const q = el('button', 'cs-l one', `${ic}<span><b>${n}</b><small>${d}</small></span>${IC.r}`); q.onclick = () => { close(); const old = new Set(S.P.audios.map(a => a.id)), P = S.P.id; player.pause(); player.seek(0); const off = on(() => { if (!S.P || S.P.id !== P) return off(); if (!S.P.audios.some(a => !old.has(a.id))) return; off(); src.video = false; src.voice = true; setTimeout(captionSheet, 60); }); f(); }; b.appendChild(q); };
+    go(IC.mic, 'Record voice', 'Speak now, the words come after it', recordVoice);
+    go(IC.vid, 'Sound file', 'From your phone or computer', async () => { const [f] = await pickFiles('audioPick', false); if (f) await addAudioFile(f, f.name); });
+  });
+}
 function pickFrom(done) {
-  const has = { video: hasVideoSound(S.P), voice: S.P.audios.length > 0 };
-  over('Generate from', (b, close) => { const draw = () => { b.innerHTML = ''; for (const [k, ic, n] of [['video', IC.vid, 'Video'], ['voice', IC.mic, 'Voiceover']]) { const q = el('button', 'cs-l one' + (has[k] ? '' : ' off'), `${ic}<span><b>${n}</b></span>${radio(src[k] && has[k]).replace('cs-ra', 'cs-ra ck')}`); q.onclick = () => { if (!has[k]) return toast(k === 'voice' ? 'There is no voice or sound on the timeline' : 'The video has no sound'); src[k] = !src[k]; if (!src.video && !src.voice) src[k] = true; draw(); done(); }; b.appendChild(q); } const g = el('button', 'cs-go', 'Done'); g.onclick = close; b.appendChild(g); }; draw(); });
+  const has = { video: hasVideoSound(S.P), voice: S.P.audios.some(isVoice) };
+  over('Generate from', (b, close) => { const draw = () => { b.innerHTML = ''; for (const [k, ic, n] of [['video', IC.vid, 'Video'], ['voice', IC.mic, 'Voiceover']]) { const q = el('button', 'cs-l one' + (has[k] || k === 'voice' ? '' : ' off'), `${ic}<span><b>${n}</b>${k === 'voice' && !has[k] ? '<small>Record or add your voice</small>' : ''}</span>${radio(src[k] && has[k]).replace('cs-ra', 'cs-ra ck')}`); q.onclick = () => { if (!has[k]) { if (k !== 'voice') return toast('The video has no sound'); close(); return addVoice(); } src[k] = !src[k]; if (!src.video && !src.voice) src[k] = true; draw(); done(); }; b.appendChild(q); } const g = el('button', 'cs-go', 'Done'); g.onclick = close; b.appendChild(g); }; draw(); });
 }
 
 // ---------- the moving row of templates ----------
@@ -43,7 +51,7 @@ function strip(b, onPick) {
 }
 
 export function captionSheet() {
-  if (!S.P.clips.length && !S.P.audios.length && !S.P.overlays.length) return toast('Add a video first'); if (!hasVideoSound(S.P) && S.P.audios.length) { src.video = false; src.voice = true; } else if (!S.P.audios.length) { src.video = true; src.voice = false; }
+  if (!S.P.clips.length && !S.P.audios.length && !S.P.overlays.length) return toast('Add a video first'); const V = S.P.audios.some(isVoice); if (!hasVideoSound(S.P) && V) { src.video = false; src.voice = true; } else if (!V) { src.video = true; src.voice = false; }
   openPanel('captions', 'Auto captions', b => {
     b.className = 'pb cs'; const ok = b.parentElement.querySelector('.ph2 .ok'); ok.innerHTML = IC.x; ok.setAttribute('aria-label', 'Close');
     const draw = () => {

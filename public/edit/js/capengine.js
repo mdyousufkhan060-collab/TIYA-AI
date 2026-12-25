@@ -12,7 +12,9 @@ import { langOf, LANGS, TIGHT } from './caplang.js';
 const SR = 16000;
 export function groqKey() { try { const s = JSON.parse(localStorage.getItem('tiya_settings_v1') || '{}'); return String(((s.providerConnections || {}).groq || {}).apiKey || '').trim(); } catch { return ''; } }
 /** the project with only the chosen sounds: { video, voice } */
-function soundsOf(P, src) { const off = c => ({ ...c, mt: true }); return { ...P, clips: src.video ? P.clips : P.clips.map(off), overlays: src.video ? P.overlays : P.overlays.map(off), audios: src.voice ? P.audios : [] }; }
+function soundsOf(P, src) { const off = c => ({ ...c, mt: true }); return { ...P, clips: src.video ? P.clips : P.clips.map(off), overlays: src.video ? P.overlays : P.overlays.map(off), audios: src.voice ? P.audios.filter(isVoice) : [] }; }
+/** music (mus) is never read as speech */
+export const isVoice = a => !a.mus;
 export const hasVideoSound = P => [...P.clips, ...P.overlays].some(c => c.type !== 'image' && media.get(c.media) && (c.volume ?? 1) > 0 && !c.mt);
 
 /** a line and the times somebody speaks → its words, each with a start and an end */
