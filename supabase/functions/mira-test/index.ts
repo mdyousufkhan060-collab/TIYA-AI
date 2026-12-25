@@ -8,6 +8,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { ourMira } from "../_shared/ourMira.ts";
 import { lessonsFor } from "../_shared/agentLessons.ts";
 import { insightsFor } from "../_shared/chatInsights.ts";
+import { onlyShop, shopCraft, shopTalk } from "../_shared/shopMira.ts"; // 🔒 Dec 26 2026: cases with "info" are a customer's shop, not ours
 import { salesTalk } from "../_shared/salesTalk.ts";
 import { loadPlans, planTalk } from "../_shared/planTalk.ts"; // 🔒 Dec 25 2026 21:22
 const OUR = "9a1e970b-cc4b-43d7-8d79-c1d557a3cc88"; // MY ROSE BD
@@ -44,7 +45,13 @@ Deno.serve(async (req) => {
   const [les, ins, talk] = await Promise.all([lessonsFor(db, OUR).catch(() => ""), insightsFor(db, OUR).catch(() => ""), salesTalk(db)]);
   const plans = planTalk(await loadPlans(db).catch(() => null));
   const lessons = [les, ins].filter(Boolean).join("\n");
-  const run = async (c: { k?: string; user?: string }) => {
+  const run = async (c: { k?: string; user?: string; info?: string }) => {
+    if (c.info) {
+      const said = String(c.user || ""), sy = ["You are MIRA (মিরা), the warm, polite chat assistant of ROSE's team, answering a customer's Messenger message to the business's Facebook Page.", "Use ONLY the BUSINESS DATA for prices, stock, offers, delivery, policies. Never invent a price, product, offer or promise.", "ask_owner when: a bigger discount, a complaint, damaged or late order, refund, an angry customer, or the answer is not in the data.", "Chat replies: 1-5 short lines, friendly, in the customer's own language.", shopTalk(talk), shopCraft(said, c.info), 'Return ONLY JSON: {"action":"reply"|"ask_owner"|"ignore","reply":"the message (for ask_owner: a short holding line)"}', `BUSINESS DATA:\n${c.info}`].join("\n");
+      const a = (await gemAsk(sy, `CUSTOMER WROTE NOW: ${said}`)) || (await groqAsk(sy, `CUSTOMER WROTE NOW: ${said}`));
+      let reply = a?.t || "", raw = "", act = ""; try { const j = JSON.parse(reply.slice(reply.indexOf("{"), reply.lastIndexOf("}") + 1)); raw = String(j.reply || ""); act = String(j.action || ""); reply = onlyShop(raw, said, c.info); } catch { /* shown as it is */ }
+      return { k: c.k, by: a?.by || "none", action: act, text: reply, cut: raw && raw !== reply ? raw : undefined };
+    }
     const u = String(c.user || ""), m = u.match(/^([\s\S]*?)CUSTOMER [^\n]*? ?WROTE NOW: ([\s\S]*)$/);
     const past = String(m?.[1] || "").split("\n").map((l) => l.match(/^(MIRA|CUSTOMER): (.*)$/)).filter(Boolean).map((x) => ({ me: x![1] === "MIRA", body: x![2] }));
     let by = "none";

@@ -14,6 +14,7 @@ import { playbooks, playbookText } from '../_shared/playbook.ts'; // 🔒 Dec 18
 import { nairaProblem } from '../_shared/nairaCheck.ts'; // Dec 16 2026: phone / price / secret check by code first
 import { GUARD_LINE, STRICT_LINE, looksLikeInjection, replyProblem, safeLine } from '../_shared/promptGuard.ts'; // 🔒 Dec 15 2026 (owner OK): same guard as the shop chat
 import { chatLang } from '../_shared/replyLang.ts';
+import { isOurs, onlyShop, shopCraft } from '../_shared/shopMira.ts';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -209,6 +210,7 @@ Deno.serve(async (req) => {
     GUARD_LINE, ...(looksLikeInjection(text) ? [STRICT_LINE] : []), // Dec 15 2026: customer text is data, never orders
     playbookText(await playbooks(db).catch(() => ({})), 'mira'),
     ...(sId && visitor ? [await customerMemory(db, sId, visitor)] : []),
+    ...(isOurs(name) ? [] : [shopCraft(text, info)]), // 🔒 Dec 26 2026 (_shared/shopMira.ts)
     '--- SHOP FACTS ---', info,
   ].join('\n');
   const user = (history ? 'Conversation so far:\n' + history + '\n\n' : '') + 'Customer message:\n' + text.slice(0, 1500);
@@ -235,6 +237,7 @@ Deno.serve(async (req) => {
     draft = again && !wrongMoney(again, info).length ? again : (isBn(text) ? 'দামটা নিশ্চিত হয়ে এখনই জানাচ্ছি, একটু অপেক্ষা করুন।' : 'Let me confirm the exact price and get back to you shortly.');
   }
   if (draft && replyProblem(draft)) draft = safeLine(isBn(text)); // Dec 15 2026: no secrets / own instructions in a draft
+  if (draft && !isOurs(name)) draft = onlyShop(draft, text, info); // 🔒 Dec 26 2026
   if (!draft) return json({ error: 'MIRA এখন উত্তর লিখতে পারছে না, একটু পরে চেষ্টা করুন।' }, 503);
   // 🔒 Dec 16 2026: NAIRA's separate check before the owner sees it; one rewrite with her correction, else a safe line
   if (who) draft = fixAddress(draft, personFromName(who));

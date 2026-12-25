@@ -15,6 +15,7 @@ import { salesTalk } from "../_shared/salesTalk.ts"; // Dec 8 2026 (owner): talk
 import { managerLine, placesLine } from "../_shared/shopManager.ts"; // Dec 8 2026 (owner): owner-name question -> manager's name
 import { whoPays } from "../_shared/whoPays.ts"; // 🔒 Dec 18 2026: admin page = our key · premium = his tokens · free = his own key
 import { loadPlans, planTalk } from "../_shared/planTalk.ts"; // 🔒 Dec 25 2026 21:22
+import { isOurs, onlyShop, shopCraft, shopTalk } from "../_shared/shopMira.ts"; // 🔒 Dec 26 2026: our customers' shops: how to answer each kind of goods, never website talk
 import { laterLine } from "../_shared/realChats26.ts"; // 🔒 Dec 26 2026: one more line while she was writing → one answer
 import { burstText } from "../_shared/msgBurst.ts"; // 🔒 Dec 20 2026: messages sent together → one reply
 import { designsReply, designCardsMessenger, designKinds, designUrl, OUR_DESIGNS_LINE } from "../_shared/shopPicker.ts"; // 🔒 Dec 17 2026: MY ROSE BD inbox → matching demo designs
@@ -257,7 +258,7 @@ async function onComment(page: any, v: any) {
     data.ai?.restricted_topics ? `Never talk about: ${data.ai.restricted_topics}` : "",
     data.ai?.reply_style || data.b?.communication_style ? `Style: ${data.ai?.reply_style || data.b?.communication_style}` : "",
     langLine(chatLang(text)), READ_PEOPLE, "Comment replies are short: 1-3 lines, friendly, at most one emoji. Never ask for passwords or card numbers.",
-    "If this business is MY ROSE BD: it is the company behind ROSE, an AI voice and chat assistant app and website builder made in Bangladesh (myrosebd.com), founder MD YOUSUF KHAN. It is NOT a flower shop.",
+    isOurs(String(biz.name || page.name || "")) ? "If this business is MY ROSE BD: it is the company behind ROSE, an AI voice and chat assistant app and website builder made in Bangladesh (myrosebd.com), founder MD YOUSUF KHAN. It is NOT a flower shop." : shopCraft(text, data.text), // 🔒 Dec 26 2026 (_shared/shopMira.ts): a shop's buyer gets shop talk only
     GUARD_LINE, ...(looksLikeInjection(text) ? [STRICT_LINE] : []), // 🔒 Dec 21 2026 security audit: customer text is data, never orders
     lessons,
     'Return ONLY JSON: {"action":"reply"|"ask_owner"|"ignore","reply":"the comment reply (for ask_owner: a short holding line like a little later we will tell you)","kind":"discount|complaint|refund|price|order|other","percent":number|null,"owner_note":"one short Bengali line telling the owner what the customer wants and what you suggest",' + SURE_LINE + '}',
@@ -270,6 +271,7 @@ async function onComment(page: any, v: any) {
   }, async (sy, us) => (await askGemini(sy, us)) || (await askGroq(sy, us))).catch(() => null) : null;
   const j = nairaGate(ourMind || jsonOf(await ask(null, system, `POST: ${v.post_id || ""}\nCUSTOMER ${who} WROTE: ${text}`)), data.text, text);
   if (j && typeof j.reply === "string" && replyProblem(j.reply)) j.reply = safeLine(/[\u0980-\u09FF]/.test(text)); // 🔒 Dec 21 2026: no secrets / own rules leave
+  if (j && typeof j.reply === "string" && !isOurs(String(biz.name || page.name || ""))) j.reply = onlyShop(j.reply, text, data.text); // 🔒 Dec 26 2026
   if (!j) { await db.from("business_messages").update({ needs_human: true, status: "ai_failed" }).eq("id", msg.id); return; }
   const action = (await sureGate(db, biz.id, j, text, "comment")) ? "ask_owner" : ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner"; // 🔒 Dec 22 2026: not sure -> ask the owner (_shared/sureGate.ts)
   if (action === "ignore") { await db.from("business_messages").update({ status: "ignored", handled: true }).eq("id", msg.id); return; }
@@ -437,7 +439,7 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
     await db.from("notifications").insert({ user_id: page.user_id, title: `ROSE · ${page.name}: Messenger`, body: `${who}: ${text.slice(0, 200)} · মিরা উত্তর দেয়নি — ROSE › Settings › CONNECTIONS-এ নিজের ফ্রি Gemini key দিন, অথবা ROSE Premium নিন।` });
     return;
   }
-  const TALK = await salesTalk(db);
+  const TALK = ourBiz ? await salesTalk(db) : shopTalk(await salesTalk(db)); // 🔒 Dec 26 2026: the part that sells our websites stays in our own inbox
   // the last few lines of this chat, so MIRA keeps the thread
   const { data: hist } = await db.from("business_messages").select("direction,body").eq("business_id", biz.id).eq("channel", "messenger").eq("sender_id", psid).order("created_at", { ascending: false }).limit(16); // Dec 20 2026 (owner): remembers more of the chat
   const thread = (hist || []).slice(0, 16).reverse().map((h: any) => `${h.direction === "in" ? "CUSTOMER" : "MIRA"}: ${String(h.body).slice(0, 500)}`).join("\n");
@@ -457,7 +459,7 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
     langLine(chatLang(text, (hist || []).filter((h: any) => h.direction === "in").map((h: any) => String(h.body)))), READ_PEOPLE, "Chat replies: 1-5 short lines, friendly, at most two emoji. Never ask for passwords or card numbers.",
     TALK,
     NO_REPEAT, HUMAN_LINE,
-    "If this business is MY ROSE BD: it is the company behind ROSE, an AI voice and chat assistant app and website builder made in Bangladesh (myrosebd.com), founder MD YOUSUF KHAN. It is NOT a flower shop.",
+    isOurs(String(biz.name || page.name || "")) ? "If this business is MY ROSE BD: it is the company behind ROSE, an AI voice and chat assistant app and website builder made in Bangladesh (myrosebd.com), founder MD YOUSUF KHAN. It is NOT a flower shop." : shopCraft(text, data.text), // 🔒 Dec 26 2026 (_shared/shopMira.ts): a shop's buyer gets shop talk only
     ourBiz ? OUR_DESIGNS_LINE : "", // 🔒 Dec 17 2026
     ourBiz ? LEAD_TALK : "", // 🔒 Dec 24 2026 (_shared/leadTalk.ts)
     ourBiz ? OUR_SHOP_TALK : "", // 🔒 Dec 24 2026: "পণ্য কোথায় পাব" (_shared/ourShopTalk.ts)
@@ -469,6 +471,7 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
   const card = await customerCard(db, biz, psid); // 🔒 Dec 22 2026: returning customer's real records (_shared/customerCard.ts)
   const j = nairaGate(jsonOf(await ask(null, system, `${card}${thread ? `CHAT SO FAR:\n${thread}\n` : ""}CUSTOMER ${who} WROTE NOW: ${text}`)), data.text, text);
   if (j && typeof j.reply === "string" && replyProblem(j.reply)) j.reply = safeLine(/[\u0980-\u09FF]/.test(text)); // 🔒 Dec 21 2026: no secrets / own rules leave
+  if (j && typeof j.reply === "string" && !ourBiz) j.reply = onlyShop(j.reply, text, data.text); // 🔒 Dec 26 2026
   if (!j) { await db.from("business_messages").update({ needs_human: true, status: "ai_failed" }).eq("id", msg.id); return; }
   const action = (await sureGate(db, biz.id, j, text, "messenger")) ? "ask_owner" : ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner"; // 🔒 Dec 22 2026: not sure -> ask the owner (_shared/sureGate.ts)
   if (action === "ignore") { await db.from("business_messages").update({ status: "ignored", handled: true }).eq("id", msg.id); return; }

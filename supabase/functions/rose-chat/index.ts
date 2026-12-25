@@ -10,6 +10,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { loadAiSwitch, envIfOn } from '../_shared/aiSwitch.ts'; // 🔒 Dec 14 2026: SERVER AI switch OFF = our keys not used
 import { handleDiscount, type Prod } from './disc.ts';
 import { salesTalk } from '../_shared/salesTalk.ts';
+import { isOurs, onlyShop, shopCraft, shopTalk } from '../_shared/shopMira.ts'; // 🔒 Dec 26 2026: a shop's buyer gets shop talk only, by kind of goods
 import { managerLine, placesLine } from '../_shared/shopManager.ts'; // Dec 8 2026 (owner): owner-name question -> manager's name
 import { HUMAN_LINE } from '../_shared/freshReply.ts'; // 🔒 Dec 25 2026 15:37 (owner): understand first, answer like a person
 import { NO_REPEAT, noRepeat } from '../_shared/noRepeat.ts'; // Dec 8 2026 (owner): no line twice in one chat
@@ -293,7 +294,8 @@ Deno.serve(async (req) => {
   const { data: hist } = await where(db.from('rose_chat').select('sender,body').eq('visitor', visitor)).order('created_at', { ascending: false }).limit(12);
   const history = (hist || []).reverse().map((m: any) => ({ role: m.sender === 'customer' ? 'user' : 'model', text: m.body }));
   const lang = chatLang(text, (hist || []).filter((m: any) => m.sender === 'customer').map((m: any) => String(m.body)).reverse()) === 'en' ? 'English' : 'Bangla (Bengali script)'; // 🔒 Dec 25 2026 (owner): one English word is not an English customer (_shared/replyLang.ts)
-  const TALK = await salesTalk(db);
+  const ours = isOurs(src.name);
+  const TALK = ours ? await salesTalk(db) : `${shopTalk(await salesTalk(db))}\n${shopCraft(text, src.info)}`;
   const MANAGER = src.kind === 'store' ? await managerLine(db, src.id) : '';
   const LATER = src.kind === 'store' && src.id ? await laterReminderLine(db, src.id, visitor) : '';
   const STYLE = src.kind === 'demo' ? '' : await ownerStyleLine(db, src.kind === 'store' ? 'store_id' : 'business_id', src.id);
@@ -337,6 +339,7 @@ Deno.serve(async (req) => {
       }
     }
   }
+  if (reply && !ours && !discountDone) reply = onlyShop(reply, text, src.info); // 🔒 Dec 26 2026
   if (reply && replyProblem(reply)) reply = safeLine(isBn(text) || lang.startsWith('Bangla')); // 🔒 Dec 15 2026: no key / instructions ever go out
   if (reply) reply = noRepeat(reply, history.filter((h) => h.role === 'model').map((h) => h.text), /whats|নম্বর|নাম্বার|ফোন|phone|number|contact|যোগাযোগ/i.test(text) ? [] : [src.contact || '']); // asked for the number again -> give it
   if (!reply) reply = isBn(text) ? `ধন্যবাদ! আপনার মেসেজ দোকানে পৌঁছেছে, খুব শিগগির উত্তর দেওয়া হবে।${src.contact ? ' জরুরি হলে WhatsApp করুন: ' + src.contact : ''}` : `Thank you! The shop got your message and will reply soon.${src.contact ? ' For urgent help WhatsApp ' + src.contact : ''}`;
