@@ -259,8 +259,8 @@ async function onComment(page: any, v: any) {
   if (!j) { await db.from("business_messages").update({ needs_human: true, status: "ai_failed" }).eq("id", msg.id); return; }
   const action = (await sureGate(db, biz.id, j, text, "comment")) ? "ask_owner" : ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner"; // 🔒 Dec 22 2026: not sure -> ask the owner (_shared/sureGate.ts)
   if (action === "ignore") { await db.from("business_messages").update({ status: "ignored", handled: true }).eq("id", msg.id); return; }
-  const own = /my\s*rose\s*bd/i.test(String(biz.name || page.name || "")); // 🔒 Dec 25 2026: a number in a comment on our page → the WhatsApp voice ask
-  const said = fixAddress(String(j.reply || "").trim().slice(0, 1200), personFromName(who)), reply = own ? withVoiceAsk(said, text, chatLang(text) === "bn") : said;
+  const ourPage = /my\s*rose\s*bd/i.test(String(biz.name || page.name || "")); // 🔒 Dec 25 2026: a number in a comment on our page → the WhatsApp voice ask
+  const said = fixAddress(String(j.reply || "").trim().slice(0, 1200), personFromName(who)), reply = ourPage ? withVoiceAsk(said, text, chatLang(text) === "bn") : said;
   if (reply) {
     const r = await gpost(`${commentId}/comments`, { message: reply, access_token: page.token });
     await db.from("business_messages").insert({ business_id: biz.id, channel: "facebook_comment", direction: "out", body: reply, ai_generated: true, customer_name: who, page_id: String(page.page_id), post_id: String(v.post_id || ""), sender_id: String(page.page_id), status: r.ok ? "sent" : "failed", handled: true });
@@ -522,7 +522,7 @@ async function answerOurs(page: any, biz: any, data: any, msg: any, text: string
   if (replyProblem(String(j.reply || ""))) j.reply = safeLine(bn);
   const action = (await sureGate(db, biz.id, j, text, "messenger", bn)) ? "ask_owner" : j.action;
   if (action === "ignore") { await db.from("business_messages").update({ status: "ignored", handled: true }).eq("id", msg.id); return true; }
-  const reply = withVoiceAsk(noRepeat(fixAddress(String(j.reply || "").slice(0, 1900), person), past.filter((p) => p.me).map((p) => p.body), gaveNumber(text) || /whats|নম্বর|নাম্বার|ফোন|কল|phone|number|contact|call|যোগাযোগ/i.test(text) ? [] : [String(data.b?.whatsapp || ""), String(data.b?.phone || "")], text, bn);
+  const reply = withVoiceAsk(noRepeat(fixAddress(String(j.reply || "").slice(0, 1900), person), past.filter((p) => p.me).map((p) => p.body), gaveNumber(text) || /whats|নম্বর|নাম্বার|ফোন|কল|phone|number|contact|call|যোগাযোগ/i.test(text) ? [] : [String(data.b?.whatsapp || ""), String(data.b?.phone || "")]), text, bn);
   if (!reply) return false;
   const kind = action === "reply" && designKinds().find((k) => k.key === o.designs[0]);
   const dc = kind ? designCardsMessenger(kind.bn, !bn) : null;
