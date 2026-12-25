@@ -476,14 +476,6 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
   // studio's preview passes its draft as adminLook. Staff rules above still decide which bars a person may open.
   const barsFor = (r: string, money = false) => applyAdminStudio(barsForBase(r, money), adminLook !== undefined ? adminLook : ((store as Store & { admin_studio?: AdminStudio | null }).admin_studio || null));
   const url = store.custom_domain && store.domain_ready ? `https://${store.custom_domain}` : store.subdomain_ready ? `https://${store.slug}.myrosebd.com` : `${window.location.origin}/shop/${store.slug}`;
-  const makeSubdomain = async () => {
-    setMsg('Setting up your address…');
-    const { data, error } = await supabase.functions.invoke('store-subdomain', { body: { store_id: store.id } });
-    const err = (data as any)?.error || (error ? await (error as any).context?.json?.().then((j: any) => j.error).catch(() => error.message) : '');
-    if (err) return setMsg(String(err));
-    setMsg((data as any)?.ok ? `Your store is live at ${(data as any).address}` : (data as any)?.message || 'Please try again.');
-    void load();
-  };
   // Dec 1 11:15 AM (owner): the owner sees the shop's name, logo and address on top already (StoreOwnerTop) — here only
   // PUBLISH / OPEN STORE, no second copy
   const ownerTopShown = myRole === 'owner' && !previewRole;
@@ -522,10 +514,9 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
         </a>
       </div>
       {!store.published && <p className="text-[11px] text-slate-400">Customers can see the store only after PUBLISH.</p>}
-      {store.published && !store.subdomain_ready && (
-        <button type="button" onClick={() => void makeSubdomain()} className={btn + ' w-full bg-white/10'}>
-          GET MY ADDRESS: {store.slug}.myrosebd.com
-        </button>
+      {/* 🔒 Dec 25 2026 (owner: nobody should have to press anything): the address finishes by itself (cron shop-address-run) */}
+      {store.published && !store.subdomain_ready && !(store.custom_domain && store.domain_ready) && (
+        <p className="text-[11px] text-slate-400">{store.slug}.myrosebd.com is being made ready. It opens by itself in a few minutes. OPEN STORE works already.</p>
       )}
       {msg && <p className="text-[11px] text-teal-200">{msg}</p>}
       {!isAdmin && access && !ownerTopShown && <p className="text-[11px] text-slate-400">{STORE_PLANS[access.plan]?.label} until {new Date(access.ends_at).toLocaleDateString('en-GB')}</p>}
