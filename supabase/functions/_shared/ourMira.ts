@@ -15,6 +15,7 @@ import { HUMAN_LINE } from "./freshReply.ts";
 import { SURE_LINE } from "./sureGate.ts";
 import { gaveNumber, VOICE_LINE, withVoiceAsk } from "./leaveVoice.ts"; // 🔒 Dec 25 2026
 import { noFreeSite, PLAIN_LINE } from "./plainWords.ts"; // 🔒 Dec 25 2026
+import { calmReply, chatSense } from "./chatSense.ts"; // 🔒 Dec 25 2026 15:37: remembers what was already said and asked
 
 /** how people here really write; true for every shop */
 export const READ_PEOPLE = `HOW PEOPLE WRITE HERE (understand the meaning, not the letters):
@@ -47,7 +48,7 @@ const FACTS = `TRUE FACTS FOR THE USUAL QUESTIONS (say them in fresh words, only
 
 export type OurIn = {
   data: string; text: string; who?: string; past?: Array<{ me: boolean; body: string }>; // past = oldest first, without the message being answered
-  person?: string; lessons?: string; talk?: string; style?: string; never?: string; card?: string; fromAd?: boolean;
+  person?: string; lessons?: string; talk?: string; style?: string; never?: string; card?: string; fromAd?: boolean; extra?: string; // extra = last rule for this one reply (a public comment, "you just answered")
 };
 export type OurOut = { action: "reply" | "ask_owner" | "ignore"; reply: string; designs: string[]; lang: "bn" | "en"; kind: string; percent: number | null; owner_note: string; sure?: number; understood: string };
 type Ask = (system: string, user: string) => Promise<string | null>;
@@ -66,6 +67,7 @@ export function ourSystem(i: OurIn, lang: "bn" | "en"): string {
     "Never ask for passwords or card numbers, never tell anyone to send money. At most one emoji. Plain text only, no ** or other marks.",
     GUARD_LINE, looksLikeInjection(i.text) ? STRICT_LINE : "",
     i.lessons || "",
+    chatSense(i.text, (i.past || []).slice(-16)), i.extra || "",
     `Return ONLY JSON, "understood" first: {"understood":"what this person really wants right now, one short English line","action":"reply|ask_owner|ignore","reply":"the message","designs":[],"kind":"discount|complaint|refund|price|order|other","percent":null,"owner_note":"for ask_owner: one short Bengali line for the owner with name, number and what they want",${SURE_LINE}}`,
     `BUSINESS DATA:\n${i.data}`,
   ].filter(Boolean).join("\n\n");
@@ -87,6 +89,6 @@ export async function ourMira(i: OurIn, ask: Ask): Promise<OurOut | null> {
   }
   const known = new Set(designKinds().map((d) => d.key)), shown = past.filter((p) => p.me).map((p) => p.body).join("\n");
   const designs = (Array.isArray(j.designs) ? j.designs : []).map(String).filter((k: string) => known.has(k) && !shown.includes(designUrl(k))).slice(0, 1);
-  return { action: ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner", reply: withVoiceAsk(noFreeSite(String(j.reply || "").replace(/\*\*|__/g, "").trim()), i.text, lang === "bn"), designs, lang,
+  return { action: ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner", reply: withVoiceAsk(calmReply(noFreeSite(String(j.reply || "").replace(/\*\*|__/g, "").trim()), i.text, past), i.text, lang === "bn"), designs, lang,
     kind: String(j.kind || "other"), percent: Number(j.percent) > 0 ? Number(j.percent) : null, owner_note: String(j.owner_note || ""), sure: j.sure == null ? undefined : Number(j.sure), understood: String(j.understood || "").slice(0, 200) };
 }

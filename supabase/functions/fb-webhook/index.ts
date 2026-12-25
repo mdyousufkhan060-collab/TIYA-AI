@@ -35,6 +35,7 @@ import { emergencyStop } from "../_shared/emergencyStop.ts"; // 🔒 Dec 22 2026
 import { customerCard } from "../_shared/customerCard.ts"; // 🔒 Dec 22 2026
 import { sureGate, SURE_LINE } from "../_shared/sureGate.ts"; // 🔒 Dec 22 2026
 import { langLine, chatLang } from "../_shared/replyLang.ts"; import { gaveNumber, withVoiceAsk } from "../_shared/leaveVoice.ts"; // 🔒 Dec 25 2026
+import { COMMENT_LINE, JUST_SAID, justSaid } from "../_shared/chatSense.ts"; // 🔒 Dec 25 2026 15:37
 import { ourMira, READ_PEOPLE } from "../_shared/ourMira.ts"; // 🔒 Dec 25 2026: one language per chat; our own inbox: MIRA understands first
 import { isSellerSpam, LEAD_TALK } from "../_shared/leadTalk.ts"; // 🔒 Dec 24 2026: learned from the ads' real chats
 import { insightsFor } from "../_shared/chatInsights.ts"; // 🔒 Dec 24 2026
@@ -201,6 +202,12 @@ async function businessData(bid: string) {
 }
 
 // ---------- a customer's comment ----------
+/** what this person and we already wrote under this post (oldest first) */
+async function commentPast(bizId: string, fromId: string, postId: string, who: string, now: string): Promise<Array<{ me: boolean; body: string }>> {
+  if (!postId) return [];
+  const { data } = await db.from("business_messages").select("id,direction,body,sender_id,customer_name").eq("business_id", bizId).eq("channel", "facebook_comment").eq("post_id", postId).eq("customer_name", who).order("created_at", { ascending: false }).limit(12);
+  return ((data || []) as any[]).filter((r) => r.id !== now && (r.direction === "out" || r.sender_id === fromId)).reverse().map((r) => ({ me: r.direction === "out", body: String(r.body || "") }));
+}
 async function onComment(page: any, v: any) {
   const commentId = String(v.comment_id || "");
   const text = String(v.message || "").trim();
@@ -254,7 +261,12 @@ async function onComment(page: any, v: any) {
     'Return ONLY JSON: {"action":"reply"|"ask_owner"|"ignore","reply":"the comment reply (for ask_owner: a short holding line like a little later we will tell you)","kind":"discount|complaint|refund|price|order|other","percent":number|null,"owner_note":"one short Bengali line telling the owner what the customer wants and what you suggest",' + SURE_LINE + '}',
     `BUSINESS DATA:\n${data.text}`,
   ].filter(Boolean).join("\n");
-  const j = nairaGate(jsonOf(await ask(null, system, `POST: ${v.post_id || ""}\nCUSTOMER ${who} WROTE: ${text}`)), data.text, text);
+  // 🔒 Dec 25 2026 15:37 (owner): a comment on OUR page is answered by the same MIRA as our inbox (a website question once got the ROSE app's price)
+  const ourMind = /my\s*rose\s*bd/i.test(String(biz.name || page.name || "")) ? await ourMira({
+    data: data.text, text, who, past: await commentPast(biz.id, fromId, String(v.post_id || ""), who, msg.id), person: personLine(personFromName(who)), lessons, talk: await salesTalk(db),
+    style: data.ai?.reply_style || data.b?.communication_style || "", never: data.ai?.restricted_topics || "", extra: COMMENT_LINE,
+  }, async (sy, us) => (await askGemini(sy, us)) || (await askGroq(sy, us))).catch(() => null) : null;
+  const j = nairaGate(ourMind || jsonOf(await ask(null, system, `POST: ${v.post_id || ""}\nCUSTOMER ${who} WROTE: ${text}`)), data.text, text);
   if (j && typeof j.reply === "string" && replyProblem(j.reply)) j.reply = safeLine(/[\u0980-\u09FF]/.test(text)); // 🔒 Dec 21 2026: no secrets / own rules leave
   if (!j) { await db.from("business_messages").update({ needs_human: true, status: "ai_failed" }).eq("id", msg.id); return; }
   const action = (await sureGate(db, biz.id, j, text, "comment")) ? "ask_owner" : ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner"; // 🔒 Dec 22 2026: not sure -> ask the owner (_shared/sureGate.ts)
@@ -512,11 +524,17 @@ async function answerOurs(page: any, biz: any, data: any, msg: any, text: string
   const from = new Date(msg.created_at).getTime() - 20000; // the messages being answered now are not "earlier"
   const past = ((hist || []) as any[]).filter((h) => h.id !== msg.id && !(h.direction === "in" && new Date(h.created_at).getTime() >= from)).reverse().map((h) => ({ me: h.direction === "out", body: String(h.body || "") }));
   const lessons = [await lessonsFor(db, biz.id).catch(() => ""), await insightsFor(db, biz.id).catch(() => "")].filter(Boolean).join("\n");
-  const o = await ourMira({
-    data: data.text, text, who, past, person: personLine(person), lessons, talk: await salesTalk(db), fromAd: ad,
+  const during = ((hist || []) as any[]).some((h) => h.direction === "out" && h.created_at > msg.created_at);
+  const think = async (p: typeof past, extra: string) => ourMira({
+    data: data.text, text, who, past: p, extra, person: personLine(person), lessons, talk: await salesTalk(db), fromAd: ad,
     style: data.ai?.reply_style || data.b?.communication_style || "", never: data.ai?.restricted_topics || "", card: await customerCard(db, biz, psid).catch(() => ""),
   }, async (sy, us) => (await askGemini(sy, us)) || (await askGroq(sy, us))).catch(() => null);
+  let o = await think(past, during ? JUST_SAID : "");
+  // 🔒 Dec 25 2026 15:37: text + photo sent together got two nearly equal answers → what went out while she was writing is read before sending
+  const sent = (await justSaid(db, biz.id, psid, msg.created_at).catch(() => [])).filter((b) => !past.some((p) => p.me && p.body === b));
+  if (o && sent.length) o = (await think([...past, ...sent.map((body) => ({ me: true, body }))], JUST_SAID)) || o;
   if (!o) return false;
+  if (o.action === "ignore" && (during || sent.length)) { await db.from("business_messages").update({ status: "merged", handled: true }).eq("id", msg.id); return true; }
   const bn = o.lang === "bn";
   const j = nairaGate({ ...o }, data.text, bn ? "আ" : "a");
   if (replyProblem(String(j.reply || ""))) j.reply = safeLine(bn);

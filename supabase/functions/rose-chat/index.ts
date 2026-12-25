@@ -11,6 +11,7 @@ import { loadAiSwitch, envIfOn } from '../_shared/aiSwitch.ts'; // 🔒 Dec 14 2
 import { handleDiscount, type Prod } from './disc.ts';
 import { salesTalk } from '../_shared/salesTalk.ts';
 import { managerLine, placesLine } from '../_shared/shopManager.ts'; // Dec 8 2026 (owner): owner-name question -> manager's name
+import { HUMAN_LINE } from '../_shared/freshReply.ts'; // 🔒 Dec 25 2026 15:37 (owner): understand first, answer like a person
 import { NO_REPEAT, noRepeat } from '../_shared/noRepeat.ts'; // Dec 8 2026 (owner): no line twice in one chat
 import { laterReminderLine } from '../_shared/laterBuyer.ts'; // 🔒 Dec 9 2026 (owner OK): ORDERS › LATER (noting is done by later-note)
 import { wrongMoney } from '../_shared/priceGuard.ts'; // 🔒 Dec 13 2026: price check before sending
@@ -306,7 +307,7 @@ Deno.serve(async (req) => {
     'Never say you are a human. Never ask for passwords, card numbers or OTP codes. Be polite to everyone.',
     GUARD_LINE, looksLikeInjection(text) ? STRICT_LINE : '', // 🔒 Dec 15 2026 (promptGuard.ts)
     TALK,
-    NO_REPEAT,
+    NO_REPEAT, HUMAN_LINE,
     MANAGER,
     LATER,
     STYLE,
