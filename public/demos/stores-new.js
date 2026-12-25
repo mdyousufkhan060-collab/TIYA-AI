@@ -5,7 +5,7 @@
 (function () {
   var S = window.ROSE_STORES || (window.ROSE_STORES = {});
   S.dapperclub = {
-    name: 'Dapper Club', tagline: 'Watches · Sunglasses · Wallets', logo: '⌚', type: 'Watches & accessories',
+    name: 'Ghorighor', nameBn: 'ঘড়িঘর', tagline: 'ঘড়ি, সানগ্লাস, মানিব্যাগ', logo: '⌚', type: 'Watches & accessories',
     color: '#111827', accent: '#d4a373', city: 'Dhaka',
     banners: [
       { title: 'Classic Watches for Every Day', badge: 'Up to 40% OFF', icon: '⌚', bg: 'linear-gradient(120deg,#f5f0e8,#d4a373)', img: 'photo-1524805444758-089113d48a6d' },
@@ -35,7 +35,7 @@
     note: 'Every watch comes in a gift box with the warranty card. Check the product before you pay the rider.',
   };
   S.bytebuild = {
-    name: 'ByteBuild', tagline: 'PC Parts · Monitors · Builds', logo: '🖥️', type: 'Computer parts',
+    name: 'Computerhaat', nameBn: 'কম্পিউটারহাট', tagline: 'পিসি, মনিটর, পার্টস', logo: '🖥️', type: 'Computer parts',
     color: '#0f172a', accent: '#22d3ee', city: 'Dhaka',
     banners: [
       { title: 'Build Your Dream Gaming PC', badge: 'Free assembly', icon: '🎮', bg: 'linear-gradient(120deg,#0f172a,#22d3ee)', img: 'photo-1587302912306-cf1ed9c33146' },
@@ -66,7 +66,7 @@
   };
   // Dec 16 2026 12:55 (owner: "ইনভার্টার, পিএলসি — নিটিং/সুইং মেশিনে যেগুলো লাগে"): garment & textile factory automation parts
   S.powertech = {
-    name: 'PowerTech Industrial', tagline: 'VFD · PLC · HMI · Servo for factories', logo: '⚡', type: 'Industrial automation',
+    name: 'Machinehaat', nameBn: 'মেশিনহাট', tagline: 'কারখানার মেশিন ও পার্টস', logo: '⚡', type: 'Industrial automation',
     color: '#1e3a8a', accent: '#f59e0b', city: 'Dhaka',
     banners: [
       { title: 'VFD Inverters for Knitting & Dyeing Machines', badge: 'Delta · Danfoss · Siemens · INVT', icon: '⚡', bg: 'linear-gradient(120deg,#1e3a8a,#f59e0b)', img: 'photo-1636986056375-184676d8ca14' },

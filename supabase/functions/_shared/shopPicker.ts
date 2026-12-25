@@ -8,22 +8,22 @@ import { replyBn } from "./replyLang.ts";
 export type Design = { key: string; name: string; bn: string; words: RegExp };
 
 const D: Design[] = [
-  { key: "fashionhub", name: "FashionHub", bn: "পোশাক / কাপড়", words: /পোশাক|কাপড়|জামা|শাড়ি|থ্রি ?পিস|থ্রী ?পিস|ত্রি ?পিস|ট্রি ?পিস|পাঞ্জাবি|শার্ট|প্যান্ট|টি ?শার্ট|হুডি|বোরকা|হিজাব|জুতা|ফ্যাশন|ড্রেস|cloth|dress|fashion|shirt|saree|sharee|panjabi|hoodie|t-?shirt|borka|hijab|shoe|kapor|jama|pant|trouser|gents|ladies|kids wear/i },
-  { key: "foodbazaar", name: "FoodBazaar", bn: "খাবার / রেস্টুরেন্ট", words: /খাবার|রেস্টুরেন্ট|রেস্তোরাঁ|বিরিয়ানি|হোম ?মেড|ফুড|ক্যাটারিং|পিঠা|food|restaurant|biryani|catering|homemade|kitchen|khabar|fast ?food|pitha/i },
-  { key: "sotadari", name: "Sotadari", bn: "মুদি / বাজার", words: /মুদি|বাজার|চাল|ডাল|তেল|সবজি|মাছ|মাংস|ফল|grocery|bazar|bazaar|rice|vegetable|fish|meat|fruit|mudi|daily needs|নিত্য/i },
-  { key: "shopshotoi", name: "ShopShotoi", bn: "সব রকম পণ্য", words: /সব (রকম|ধরনের)|মিক্সড|সব কিছু|নানা রকম|variety|marketplace|general store|all kinds|everything|mixed/i },
-  { key: "homenest", name: "HomeNest", bn: "ফার্নিচার / ঘর সাজানো", words: /ফার্নিচার|আসবাব|খাট|সোফা|টেবিল|আলমারি|ঘর সাজা|ডেকোর|furniture|sofa|bed|table|decor|home decor|interior|curtain|পর্দা/i },
-  { key: "medicare", name: "MediCare", bn: "ফার্মেসি / ওষুধ", words: /ফার্মেসি|ফার্মেসী|প্যাম্পা|পেমপা|পেম্পা|ডায়াপার|ডাইপার|pampers|diaper|baby care|বেবি কেয়ার|ওষুধ|ঔষধ|মেডিসিন|pharmacy|medicine|medical|drug ?store|health ?care/i },
-  { key: "printpack", name: "PrintPack", bn: "প্রিন্টিং / প্যাকেজিং", words: /প্রিন্ট|ছাপা|প্যাকেজিং|প্যাকেট|স্টিকার|লেবেল|ব্যানার|কার্ড|print|packaging|sticker|label|banner|box|packet/i },
-  { key: "glowbeauty", name: "GlowBeauty", bn: "কসমেটিকস / বিউটি", words: /কসমেটিক|সাবান|soap|বিউটি|মেকআপ|স্কিন ?কেয়ার|পারফিউম|আতর|cosmetic|beauty|makeup|skin ?care|perfume|attar|lipstick|cream/i },
-  { key: "gadgetzone", name: "GadgetZone", bn: "গ্যাজেট / মোবাইল", words: /গ্যাজেট|মোবাইল|ফোন এক্সেসরিজ|চার্জার|হেডফোন|ইয়ারফোন|স্মার্ট ?ওয়াচ|ইলেকট্রনিক|gadget|mobile|phone|charger|headphone|earphone|earbuds|smart ?watch|electronic/i },
-  { key: "noorislamic", name: "Noor Islamic", bn: "ইসলামিক পণ্য", words: /ইসলামিক|টুপি|তসবিহ|জায়নামাজ|কুরআন|কোরআন|আতর|islamic|tupi|tasbih|prayer mat|quran|attar/i },
-  { key: "boighor", name: "BoiGhor", bn: "বই / স্টেশনারি", words: /বই|লাইব্রেরি|স্টেশনারি|খাতা|কলম|book|library|stationery|stationary|pen|khata/i },
-  { key: "cakehouse", name: "CakeHouse", bn: "কেক / গিফট", words: /কেক|বেকারি|মিষ্টি|গিফট|উপহার|ফুল|cake|bakery|sweet|gift|flower/i },
-  { key: "tour", name: "Double Line Tours", bn: "ট্যুর / ট্রাভেল", words: /ট্যুর|ট্রাভেল|ভ্রমণ|টিকিট|হোটেল|ভিসা|tour|travel|ticket|hotel|visa|trip/i },
-  { key: "dapperclub", name: "Dapper Club", bn: "ঘড়ি / সানগ্লাস / ওয়ালেট", words: /ঘড়ি|সানগ্লাস|চশমা|ওয়ালেট|মানিব্যাগ|বেল্ট|এক্সেসরিজ|watch|sunglass|glasses|wallet|belt|accessor/i },
-  { key: "bytebuild", name: "ByteBuild", bn: "কম্পিউটার পার্টস", words: /কম্পিউটার|পিসি|ল্যাপটপ|মনিটর|র‍্যাম|প্রসেসর|computer|\bpc\b|laptop|monitor|\bram\b|processor|graphics card|ssd/i },
-  { key: "powertech", name: "PowerTech Industrial", bn: "ইন্ডাস্ট্রিয়াল / মেশিনারি", words: /ইনভার্টার|মেশিন|ফ্যাক্টরি|কারখানা|ইন্ডাস্ট্রিয়াল|পিএলসি|মোটর|vfd|inverter|plc|hmi|servo|machine|factory|industrial|motor|automation/i },
+  { key: "fashionhub", name: "Poshakmela", bn: "পোশাক / কাপড়", words: /পোশাক|কাপড়|জামা|শাড়ি|থ্রি ?পিস|থ্রী ?পিস|ত্রি ?পিস|ট্রি ?পিস|পাঞ্জাবি|শার্ট|প্যান্ট|টি ?শার্ট|হুডি|বোরকা|হিজাব|জুতা|ফ্যাশন|ড্রেস|cloth|dress|fashion|shirt|saree|sharee|panjabi|hoodie|t-?shirt|borka|hijab|shoe|kapor|jama|pant|trouser|gents|ladies|kids wear/i },
+  { key: "foodbazaar", name: "Khabarwala", bn: "খাবার / রেস্টুরেন্ট", words: /খাবার|রেস্টুরেন্ট|রেস্তোরাঁ|বিরিয়ানি|হোম ?মেড|ফুড|ক্যাটারিং|পিঠা|food|restaurant|biryani|catering|homemade|kitchen|khabar|fast ?food|pitha/i },
+  { key: "sotadari", name: "Bazarjhuri", bn: "মুদি / বাজার", words: /মুদি|বাজার|চাল|ডাল|তেল|সবজি|মাছ|মাংস|ফল|grocery|bazar|bazaar|rice|vegetable|fish|meat|fruit|mudi|daily needs|নিত্য/i },
+  { key: "shopshotoi", name: "Shobponno", bn: "সব রকম পণ্য", words: /সব (রকম|ধরনের)|মিক্সড|সব কিছু|নানা রকম|variety|marketplace|general store|all kinds|everything|mixed/i },
+  { key: "homenest", name: "Furniturebari", bn: "ফার্নিচার / ঘর সাজানো", words: /ফার্নিচার|আসবাব|খাট|সোফা|টেবিল|আলমারি|ঘর সাজা|ডেকোর|furniture|sofa|bed|table|decor|home decor|interior|curtain|পর্দা/i },
+  { key: "medicare", name: "Oshudhghor", bn: "ফার্মেসি / ওষুধ", words: /ফার্মেসি|ফার্মেসী|প্যাম্পা|পেমপা|পেম্পা|ডায়াপার|ডাইপার|pampers|diaper|baby care|বেবি কেয়ার|ওষুধ|ঔষধ|মেডিসিন|pharmacy|medicine|medical|drug ?store|health ?care/i },
+  { key: "printpack", name: "Printghor", bn: "প্রিন্টিং / প্যাকেজিং", words: /প্রিন্ট|ছাপা|প্যাকেজিং|প্যাকেট|স্টিকার|লেবেল|ব্যানার|কার্ড|print|packaging|sticker|label|banner|box|packet/i },
+  { key: "glowbeauty", name: "Beautymela", bn: "কসমেটিকস / বিউটি", words: /কসমেটিক|সাবান|soap|বিউটি|মেকআপ|স্কিন ?কেয়ার|পারফিউম|আতর|cosmetic|beauty|makeup|skin ?care|perfume|attar|lipstick|cream/i },
+  { key: "gadgetzone", name: "Mobilebari", bn: "গ্যাজেট / মোবাইল", words: /গ্যাজেট|মোবাইল|ফোন এক্সেসরিজ|চার্জার|হেডফোন|ইয়ারফোন|স্মার্ট ?ওয়াচ|ইলেকট্রনিক|gadget|mobile|phone|charger|headphone|earphone|earbuds|smart ?watch|electronic/i },
+  { key: "noorislamic", name: "Islamic Shombhar", bn: "ইসলামিক পণ্য", words: /ইসলামিক|টুপি|তসবিহ|জায়নামাজ|কুরআন|কোরআন|আতর|islamic|tupi|tasbih|prayer mat|quran|attar/i },
+  { key: "boighor", name: "Boibari", bn: "বই / স্টেশনারি", words: /বই|লাইব্রেরি|স্টেশনারি|খাতা|কলম|book|library|stationery|stationary|pen|khata/i },
+  { key: "cakehouse", name: "Cakebari", bn: "কেক / গিফট", words: /কেক|বেকারি|মিষ্টি|গিফট|উপহার|ফুল|cake|bakery|sweet|gift|flower/i },
+  { key: "tour", name: "Tourbondhu", bn: "ট্যুর / ট্রাভেল", words: /ট্যুর|ট্রাভেল|ভ্রমণ|টিকিট|হোটেল|ভিসা|tour|travel|ticket|hotel|visa|trip/i },
+  { key: "dapperclub", name: "Ghorighor", bn: "ঘড়ি / সানগ্লাস / ওয়ালেট", words: /ঘড়ি|সানগ্লাস|চশমা|ওয়ালেট|মানিব্যাগ|বেল্ট|এক্সেসরিজ|watch|sunglass|glasses|wallet|belt|accessor/i },
+  { key: "bytebuild", name: "Computerhaat", bn: "কম্পিউটার পার্টস", words: /কম্পিউটার|পিসি|ল্যাপটপ|মনিটর|র‍্যাম|প্রসেসর|computer|\bpc\b|laptop|monitor|\bram\b|processor|graphics card|ssd/i },
+  { key: "powertech", name: "Machinehaat", bn: "ইন্ডাস্ট্রিয়াল / মেশিনারি", words: /ইনভার্টার|মেশিন|ফ্যাক্টরি|কারখানা|ইন্ডাস্ট্রিয়াল|পিএলসি|মোটর|vfd|inverter|plc|hmi|servo|machine|factory|industrial|motor|automation/i },
 ];
 
 /** 🔒 Dec 24 2026: the kinds MIRA may match a customer's photo to (_shared/miraEyes.ts) */

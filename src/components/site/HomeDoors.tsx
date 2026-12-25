@@ -110,8 +110,8 @@ export const HomeDoors: React.FC<{ appUrl: string; signedIn: boolean }> = ({ app
           <a href="/mall" className="text-sm font-semibold text-teal-200 hover:text-white">See demo shops ›</a>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2 md:hidden">
-          <img src="/banners/demo-fashionhub.jpg" alt="FashionHub demo shop" className="w-full rounded-lg" loading="lazy" />
-          <img src="/banners/demo-foodbazaar.jpg" alt="FoodBazaar demo shop" className="w-full rounded-lg" loading="lazy" />
+          <img src="/banners/demo-fashionhub.jpg" alt="Poshakmela demo shop" className="w-full rounded-lg" loading="lazy" />
+          <img src="/banners/demo-foodbazaar.jpg" alt="Khabarwala demo shop" className="w-full rounded-lg" loading="lazy" />
         </div>
         <div aria-hidden className="absolute right-6 top-6 hidden h-[430px] w-[260px] overflow-hidden rounded-[32px] border-[7px] border-[#1d2430] bg-[#f1f5f9] md:block">
           <div className="hd-phone px-1.5 pt-1.5">{[...SHOPS, ...SHOPS].map((s, i) => <img key={i} src={`/banners/demo-${s}.jpg`} alt="" className="mb-1.5 block w-full rounded-lg" loading="lazy" />)}</div>

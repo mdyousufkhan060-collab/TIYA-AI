@@ -20,7 +20,7 @@ export async function miraDescribe(key: string, f: MiraFacts): Promise<{ short: 
     f.oldPrice && f.oldPrice > f.price ? `Old price: ${f.oldPrice} Tk` : '',
     f.category ? `Category: ${f.category}` : '',
     f.options && f.options.length ? `${f.optionsLabel || 'Options'}: ${f.options.join(', ')}` : '',
-    ...Object.entries(f.specs || {}).filter(([, v]) => String(v || '').trim()).map(([k, v]) => `${k}: ${v}`),
+    ...Object.entries(f.specs || {}).filter(([k, v]) => k[0] !== '_' && String(v || '').trim()).map(([k, v]) => `${k}: ${v}`),
     f.din != null && f.dout != null ? `Delivery: inside Dhaka ${f.din} Tk, outside Dhaka ${f.dout} Tk, cash on delivery` : '',
     f.returnDays === 0 ? 'Return: not returnable' : f.returnDays && f.returnDays > 0 ? `Return: within ${f.returnDays} days` : '',
   ].filter(Boolean).join('\n');

@@ -6,5 +6,7 @@
 # 2026-12-25 easy start: welcome mail button + first-steps voice
 # 2026-12-25 number given → please leave a WhatsApp voice message (_shared/leaveVoice.ts), v2
 # 2026-12-25 10:05 same button tapped twice → one answer; plain words, never "free website" (_shared/plainWords.ts)
+# 2026-12-25 13:10 new names of the 16 demo shops (_shared/shopPicker.ts)
 fb-webhook --no-verify-jwt
 mira-test --no-verify-jwt
+wa-webhook --no-verify-jwt

@@ -1,6 +1,7 @@
 import { fillPrivate } from '../../lib/storePrivate'; // 🔒 Dec 13 2026: private shop fields
 import { useProductQuota, productLimitMsg, toBn } from '../../hooks/useProductQuota';
 import { PasteDetails } from './PasteDetails'; // 🔒 Dec 18 2026: paste the whole product text
+import { ProductForm, productKind, pasteFields } from './ProductForm'; // 🔒 Dec 25 2026: the Add / Edit Product form
 import { ShopMoney } from './ShopMoney'; // 🔒 Dec 18 2026: PAYMENTS = all the shop's money
 import { VerifiedTick } from '../site/VerifiedTick'; // 🔒 Dec 13 2026: verified badge in the admin header
 import { fixProductPhoto, zayanNote, type FixedPhoto } from '../../lib/productPhoto'; // 🔒 Dec 13 2026: ZAYAN photo fix
@@ -3363,8 +3364,6 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
   const fixedRef = useRef<FixedPhoto[]>([]); // Dec 24 2026: photos fixed in one pick (ProductPhotos.tsx)
   const [newPost, setNewPost] = useState<NewPost | null>(null); // 🔒 Dec 14 2026: ZAYAN Facebook post after a NEW product
   useEffect(() => setZNote(''), [edit?.id]);
-  const [optIn, setOptIn] = useState('');
-  const [tagIn, setTagIn] = useState('');
   const [seoBusy, setSeoBusy] = useState('');
   const [q, setQ] = useState('');
   const [fCat, setFCat] = useState('');
@@ -3402,13 +3401,15 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
 
   const save = async () => {
     if (!edit) return;
-    if (!edit.name?.trim() || !(Number(edit.price) > 0)) return setMsg('Name and price are needed.');
+    // Dec 25 2026: only the regular price written → that is the price customers pay
+    const sale = Number(edit.price) > 0 ? Number(edit.price) : Number(edit.old_price) || 0;
+    if (!edit.name?.trim() || !(sale > 0)) return setMsg('Product name and sale price are needed.');
     if (!edit.id && prods.length >= limit) return setMsg(`এই দোকানে সর্বোচ্চ ${toBn(limit)}টা পণ্য রাখা যায়। আরো লাগলে MY ROSE BD-কে বলুন।`);
     const seo: Seo = { ...(edit.seo || {}) };
     if (!seo.slug) seo.slug = slugify(edit.name);
     const row = {
-      store_id: store.id, name: edit.name.trim(), category_id: edit.category_id || null, price: Number(edit.price),
-      old_price: edit.old_price ? Number(edit.old_price) : null, stock: Number(edit.stock) || 0, emoji: edit.emoji || '📦',
+      store_id: store.id, name: edit.name.trim(), category_id: edit.category_id || null, price: sale,
+      old_price: edit.old_price && Number(edit.price) > 0 ? Number(edit.old_price) : null, stock: Number(edit.stock) || 0, emoji: edit.emoji || '📦',
       description: edit.description || '', images: (edit.images || []).filter(Boolean),
       options_label: (edit.options || []).filter(Boolean).length ? edit.options_label || 'Size' : '', options: (edit.options || []).filter(Boolean), rx: Boolean(edit.rx), active: edit.active !== false,
       short_description: (edit.short_description || '').slice(0, 160), specs: edit.specs || {}, cost_price: Number(edit.cost_price) || 0, on_offer: Boolean(edit.on_offer), weight_kg: Math.min(1000, Number(edit.weight_kg) || 0),
@@ -3513,20 +3514,16 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
       }
     };
     const host = store.custom_domain && store.domain_ready ? store.custom_domain : `${store.slug}.myrosebd.com`;
+    // 🔒 Dec 25 2026 12:43 (owner OK on Demo-shops-1…4): the form itself lives in ProductForm.tsx; each kind of shop asks for its own details
     return (
-      <div className="space-y-2">
-        <div className="flex items-center justify-between px-1">
-          <p className="text-[13px] font-bold tracking-wider text-teal-300">{edit.id ? 'EDIT PRODUCT' : 'ADD PRODUCT'}</p>
-          <button type="button" onClick={() => setEdit(null)} className="text-[11px] font-bold text-slate-300">← BACK TO PRODUCTS</button>
-        </div>
-
-        {/* 🔒 Dec 18 2026 (owner OK): PASTE FULL DETAILS — free split into the boxes, never price/stock (PasteDetails.tsx) */}
-        <PasteDetails fields={kind?.specs || []} inputCls={input} onFill={(r) => setEdit((e) => ({ ...(e || {}),
+      <ProductForm edit={edit} setEdit={(fn) => setEdit((e) => fn(e as Record<string, unknown> | null) as Partial<Prod>)} template={store.template} shopName={store.name} host={host} msg={msg} seoBusy={seoBusy}
+        stockText={stockOf(edit) === 'out' ? 'Out of stock' : 'In stock'} catName={catName(edit.category_id)} slugify={slugify}
+        onAutoSeo={() => void autoSeo()} onCatalogPic={() => void makeCatalogPic()} onCancel={() => setEdit(null)} onSave={() => void save()} onDelete={canDelete ? () => void remove(edit) : undefined}
+        paste={<PasteDetails fields={pasteFields(productKind(store.template, edit.specs))} inputCls={input} onFill={(r) => setEdit((e) => ({ ...(e || {}),
           ...(r.name ? { name: r.name } : {}), ...(r.short ? { short_description: r.short.slice(0, 160) } : {}), ...(r.full ? { description: r.full } : {}),
           ...(Object.keys(r.specs).length ? { specs: { ...((e?.specs as Record<string, string>) || {}), ...r.specs } } : {}),
-          ...(r.options?.length && !(e?.options || []).filter(Boolean).length ? { options: r.options, options_label: e?.options_label || r.optionsLabel || 'Size' } : {}) }))} />
-        <div className={card}>
-          <p className={cap}>PRODUCT IMAGES *</p>
+          ...(r.options?.length && !(e?.options || []).filter(Boolean).length ? { options: r.options, options_label: e?.options_label || r.optionsLabel || 'Size' } : {}) }))} />}
+        photos={<>
           {/* 🔒 Dec 24 2026 (owner OK on mockup): big photo on top, small photos scroll left-right, up to 200 (ProductPhotos.tsx) */}
           <ProductPhotos images={(edit.images || []).filter(Boolean)} thumb={imgUrl} onMsg={setMsg}
             setImages={(fn) => setEdit((x) => ({ ...(x || {}), images: fn((x?.images || []).filter(Boolean)) }))}
@@ -3534,21 +3531,12 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
             onDone={() => { setZNote(zayanNote(fixedRef.current)); fixedRef.current = []; }} />
           {zNote && <p className="text-[12px] leading-snug text-teal-300">{zNote}</p>}
           <p className="text-[10.5px] text-slate-400">{IMG_HINT.product}</p>
-        </div>
-
-        <div className={card}>
-          <p className={cap}>PRODUCT NAME *</p>
-          <div className="flex gap-2">
-            <IconPick value={edit.emoji || ''} onPick={(v) => set('emoji', v)} />
-            <input className={input} value={edit.name || ''} onChange={(e) => set('name', e.target.value)} placeholder="Enter product name…" />
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <label className="block text-[10.5px] text-slate-400">SKU
-              <input className={input + ' mt-1'} value={edit.sku || ''} onChange={(e) => set('sku', e.target.value.toUpperCase().slice(0, 24))} placeholder="Auto" />
-            </label>
-            <label className="block text-[10.5px] text-slate-400">Category *
+        </>}
+        videos={<VideoLinks value={edit.videos || []} onChange={(v) => set('videos', v)} />}
+        icon={<IconPick value={edit.emoji || ''} onPick={(v) => set('emoji', v)} />}
+        category={
               <select
-                className={input + ' mt-1'}
+                className={input}
                 value={edit.category_id || ''}
                 onChange={async (e) => {
                   const v = e.target.value;
@@ -3572,184 +3560,15 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
                 <option value="">No category</option>
                 {catTree(cats).map(({ c, label }) => <option key={c.id} value={c.id}>{c.icon} {label}</option>)}
                 <option value="__new">+ New category…</option>
-              </select>
-            </label>
-          </div>
-        </div>
-
-        <div className={card}>
-          <p className={cap}>PRICE AND STOCK</p>
-          <div className="grid grid-cols-3 gap-2">
-            <label className="block text-[10.5px] text-slate-400">Regular price *<input className={input + ' mt-1'} value={edit.price ?? ''} onChange={(e) => set('price', e.target.value.replace(/[^\d.]/g, ''))} placeholder="৳" inputMode="decimal" /></label>
-            <label className="block text-[10.5px] text-slate-400">Old price<input className={input + ' mt-1'} value={edit.old_price ?? ''} onChange={(e) => set('old_price', e.target.value.replace(/[^\d.]/g, ''))} placeholder="optional" inputMode="decimal" /></label>
-            <label className="block text-[10.5px] text-slate-400">Stock *<input className={input + ' mt-1'} value={edit.stock ?? ''} onChange={(e) => set('stock', e.target.value.replace(/[^\d]/g, ''))} placeholder="0" inputMode="numeric" /></label>
-          </div>
-          <NairaPriceCheck storeId={store.id} id={edit.id} name={edit.name} oldPrice={Number(prods.find((x) => x.id === edit.id)?.price) || 0} newPrice={Number(edit.price) || 0} cost={Number(edit.cost_price) || 0} hasOld={Number(edit.old_price) > 0} onOffer={(o) => set('old_price', String(o))} />
-          <label className="block text-[10.5px] text-slate-400">
-            Purchase price (your cost, customers never see it) · for profit reports
-            <input className={input + ' mt-1'} value={edit.cost_price ?? ''} onChange={(e) => set('cost_price', e.target.value.replace(/[^\d.]/g, ''))} placeholder="e.g. 300" inputMode="decimal" />
-          </label>
-          <div className="flex flex-wrap gap-x-4 gap-y-1">
-            <label className="flex items-center gap-2 text-[12px] text-slate-300"><input type="checkbox" checked={edit.active !== false} onChange={(e) => set('active', e.target.checked)} /> Show in store</label>
-            <label className="flex items-center gap-2 text-[12px] text-slate-300"><input type="checkbox" checked={Boolean(edit.on_offer)} onChange={(e) => set('on_offer', e.target.checked)} /> Show in OFFERS page</label>
-            <label className="flex items-center gap-2 text-[12px] text-slate-300"><input type="checkbox" checked={Boolean(edit.rx)} onChange={(e) => set('rx', e.target.checked)} /> Needs prescription (pharmacy)</label>
-          </div>
-          <p className="text-[10px] text-slate-500">A product with an old price shows in OFFERS by itself.</p>
-        </div>
-
-        <div className={card}>
-          <p className={cap}>⚖️ WEIGHT FOR ONE PIECE (KG) · THE COURIER CHARGE COMES FROM THIS</p>
-          <input className={input + ' mt-1'} value={edit.weight_kg ?? ''} onChange={(e) => set('weight_kg', e.target.value.replace(/[^\d.]/g, ''))} placeholder="e.g. 0.5 = 500 g" inputMode="decimal" />
-          <div className="mt-1 flex flex-wrap gap-1">
-            {([['250 g', 0.25], ['500 g', 0.5], ['1 kg', 1], ['2 kg', 2], ['5 kg', 5], ['10 kg', 10]] as Array<[string, number]>).map(([l, v]) => (
-              <button key={l} type="button" className="rounded-md bg-white/10 px-2 py-1 text-[11px] text-slate-200" onClick={() => set('weight_kg', String(v))}>{l}</button>
-            ))}
-          </div>
-          <p className="mt-1 text-[10px] text-slate-400">Weigh it with the box. If an option has a weight in it (5kg, 1 L), the store uses that option's weight.</p>
-        </div>
-
-        <div className={card}>
-          <p className={cap}>OPTIONS (optional) · e.g. {optOf(kind).labels.join(', ')}</p>
-          <div className="grid grid-cols-2 gap-2">
-            <select className={input} value={edit.options_label || optOf(kind).labels[0]} onChange={(e) => set('options_label', e.target.value)}>
-              {[...optOf(kind).labels, ...(edit.options_label && !optOf(kind).labels.includes(edit.options_label) ? [edit.options_label] : [])].map((x) => <option key={x}>{x}</option>)}
-            </select>
-            <select className={input} value="" onChange={(e) => { const s = optOf(kind).sets[Number(e.target.value)]; if (s) set('options', s[1]); }}>
-              <option value="">Quick pick…</option>
-              {optOf(kind).sets.map((s, i) => <option key={s[0]} value={i}>{s[0]}</option>)}
-            </select>
-          </div>
-          <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-white/10 bg-black/30 p-1.5">
-            {(edit.options || []).filter(Boolean).map((o, i) => (
-              <span key={o + i} className="flex items-center gap-1 rounded-md bg-teal-500 py-0.5 pl-2 pr-0.5 text-[12px] font-bold text-black">
-                {o}<button type="button" aria-label={`Remove ${o}`} onClick={() => set('options', (edit.options || []).filter((_, j) => j !== i))} className="flex h-5 w-5 items-center justify-center rounded bg-black/15 text-[10px]">✕</button>
-              </span>
-            ))}
-            <input className="min-w-[110px] flex-1 bg-transparent px-1 py-1 text-[12.5px] text-white outline-none" value={optIn} onChange={(e) => setOptIn(e.target.value)} placeholder="Write, then Enter" onKeyDown={(e) => {
-              if (e.key !== 'Enter') return;
-              e.preventDefault();
-              const add = optIn.split(',').map((x) => x.trim()).filter((x) => x && !(edit.options || []).includes(x));
-              if (add.length) set('options', [...(edit.options || []).filter(Boolean), ...add]);
-              setOptIn('');
-            }} />
-          </div>
-          <div className="flex flex-wrap gap-1">
-            {(optOf(kind).quick[edit.options_label || optOf(kind).labels[0]] || QUICK[edit.options_label || ''] || []).filter((x) => !(edit.options || []).includes(x)).map((x) => (
-              <button key={x} type="button" onClick={() => set('options', [...(edit.options || []).filter(Boolean), x])} className="rounded-md border border-dashed border-white/20 px-2 py-0.5 text-[11px] text-slate-300">+ {x}</button>
-            ))}
-          </div>
-          {/* Dec 4 2026 (owner OK, LOCKED): extra price for an option — own file */}
-          <OptionPrices options={edit.options || []} value={edit.option_prices || {}} price={Number(edit.price) || 0} onChange={(v) => setEdit({ ...edit, option_prices: v })} />
-        </div>
-        {/* Dec 2 2026 (owner OK): size → kg and YouTube videos — own file */}
-        {/* 🔒 Dec 12 2026 (owner OK, return-mockup): this product's return rule (ReturnRule.tsx) */}
-        <div className={card}>
-          <ProductReturnPick value={edit.return_days} note={edit.return_note} capCls={cap} inputCls={input}
+              </select>}
+        priceCheck={<NairaPriceCheck storeId={store.id} id={edit.id} name={edit.name} oldPrice={Number(prods.find((x) => x.id === edit.id)?.price) || 0} newPrice={Number(edit.price) || 0} cost={Number(edit.cost_price) || 0} hasOld={Number(edit.old_price) > 0} onOffer={(o) => set('old_price', String(o))} />}
+        extraPrice={<OptionPrices options={edit.options || []} value={edit.option_prices || {}} price={Number(edit.price) || 0} onChange={(v) => set('option_prices', v)} />}
+        sizeKg={<SizeKg options={edit.options || []} label={edit.options_label || ''} value={edit.size_kg || {}} onChange={(v) => set('size_kg', v)} />}
+        returns={<ProductReturnPick value={edit.return_days} note={edit.return_note} capCls={cap} inputCls={input}
             shopDays={(() => { const d = Number(((store as Store & { policies?: { return_days?: number } }).policies || {}).return_days); return Number.isFinite(d) ? d : 7; })()}
             shopText={String(((store as Store & { policies?: { return?: string } }).policies || {}).return || '')}
-            onChange={(v) => setEdit({ ...edit, return_days: v })} onNote={(t) => setEdit({ ...edit, return_note: t })} />
-        </div>
-        <SizeKg options={edit.options || []} label={edit.options_label || ''} value={edit.size_kg || {}} onChange={(v) => setEdit({ ...edit, size_kg: v })} />
-        <VideoLinks value={edit.videos || []} onChange={(v) => setEdit({ ...edit, videos: v })} />
-
-        {kind && (
-          <div className={card}>
-            <p className={cap}>PRODUCT INFO · shows in the "{kind.tabs[1][1]}" tab</p>
-            {kind.specs.map((f) => (
-              <input key={f[0]} className={input} value={(edit.specs || {})[f[0]] || ''} onChange={(e) => set('specs', { ...(edit.specs || {}), [f[0]]: e.target.value })} placeholder={`${f[1]} · e.g. ${f[3]}`} />
-            ))}
-          </div>
-        )}
-
-        <div className={card}>
-          <p className={cap}>SHORT DESCRIPTION</p>
-          <textarea className={input} rows={2} maxLength={160} value={edit.short_description || ''} onChange={(e) => set('short_description', e.target.value)} placeholder="Next to the price (max 160)" />
-          <p className="-mt-1 text-right text-[10px] text-slate-500">{(edit.short_description || '').length} / 160</p>
-          <p className={cap}>FULL DESCRIPTION</p>
-          <textarea className={input} rows={5} value={edit.description || ''} onChange={(e) => set('description', e.target.value)} placeholder="Material, size chart, care, delivery, return (helps Google)" />
-        </div>
-
-        <button type="button" disabled={seoBusy === 'seo'} onClick={() => void autoSeo()} className={btn + ' w-full bg-indigo-600'}>
-          {seoBusy === 'seo' ? <Loader2 className="h-4 w-4 animate-spin" /> : '✨'} AUTO SEO WITH ROSE
-        </button>
-        <div className={card}>
-          <p className={cap}>SEO · GOOGLE SEARCH</p>
-          <label className="block text-[10.5px] text-slate-400">Meta title <span className="float-right">{(seo.title || '').length} / 60</span>
-            <input className={input + ' mt-1'} maxLength={60} value={seo.title || ''} onChange={(e) => setSeo('title', e.target.value)} placeholder={`${edit.name || 'Product name'} | ${store.name}`} />
-          </label>
-          <label className="block text-[10.5px] text-slate-400">Meta description <span className="float-right">{(seo.description || '').length} / 160</span>
-            <textarea className={input + ' mt-1'} rows={3} maxLength={160} value={seo.description || ''} onChange={(e) => setSeo('description', e.target.value)} placeholder="What it is, price, cash on delivery, order now" />
-          </label>
-          <label className="block text-[10.5px] text-slate-400">Page link
-            <div className="mt-1 flex items-center rounded-lg border border-white/10 bg-black/30 px-3 text-sm"><span className="shrink-0 text-slate-500">{host}/?p=</span><input className="min-w-0 flex-1 bg-transparent py-2 text-white outline-none" value={seo.slug || ''} onChange={(e) => setSeo('slug', slugify(e.target.value))} placeholder={slugify(edit.name || 'product-name')} /></div>
-          </label>
-          <div>
-            <p className="text-[10.5px] text-slate-400">Search tags</p>
-            <div className="mt-1 flex flex-wrap items-center gap-1.5 rounded-lg border border-white/10 bg-black/30 p-1.5">
-              {(seo.tags || []).map((t, i) => (
-                <span key={t + i} className="flex items-center gap-1 rounded-md bg-indigo-500/20 py-0.5 pl-2 pr-0.5 text-[12px] text-indigo-200">
-                  {t}<button type="button" aria-label={`Remove ${t}`} onClick={() => setSeo('tags', (seo.tags || []).filter((_, j) => j !== i))} className="flex h-5 w-5 items-center justify-center text-[10px]">✕</button>
-                </span>
-              ))}
-              <input className="min-w-[110px] flex-1 bg-transparent px-1 py-1 text-[12.5px] text-white outline-none" value={tagIn} onChange={(e) => setTagIn(e.target.value)} placeholder="Write, then Enter" onKeyDown={(e) => {
-                if (e.key !== 'Enter') return;
-                e.preventDefault();
-                const add = tagIn.split(',').map((x) => x.trim()).filter((x) => x && !(seo.tags || []).includes(x));
-                if (add.length) setSeo('tags', [...(seo.tags || []), ...add].slice(0, 12));
-                setTagIn('');
-              }} />
-            </div>
-          </div>
-          <label className="block text-[10.5px] text-slate-400">Image alt text
-            <input className={input + ' mt-1'} value={seo.alt || ''} onChange={(e) => setSeo('alt', e.target.value.slice(0, 120))} placeholder="Green cotton hoodie, front view" />
-          </label>
-          <div className="rounded-lg bg-[#ffffff] p-2.5">
-            <p className="text-[10px] text-slate-500">Google preview</p>
-            <p className="truncate text-[11.5px] text-slate-600">{host} › {seo.slug || slugify(edit.name || 'product')}</p>
-            <p className="truncate text-[14.5px] text-[#1a0dab]">{seo.title || `${edit.name || 'Product name'} | ${store.name}`}</p>
-            <p className="line-clamp-2 text-[11.5px] text-slate-600">{tk(Number(edit.price) || 0)} · {stockOf(edit) === 'out' ? 'Out of stock' : 'In stock'} · {seo.description || edit.short_description || 'Write a meta description or press AUTO SEO WITH ROSE.'}</p>
-          </div>
-        </div>
-
-        <div className={card}>
-          <div className="flex items-center justify-between">
-            <p className={cap}>META CATALOG · FACEBOOK / INSTAGRAM SHOP</p>
-            <label className="flex items-center gap-1.5 text-[11px] text-slate-300"><input type="checkbox" checked={seo.catalog !== false} onChange={(e) => setSeo('catalog', e.target.checked)} /> In catalog</label>
-          </div>
-          {seo.catalog !== false && (
-            <>
-              <div className="grid grid-cols-2 gap-2">
-                <label className="block text-[10.5px] text-slate-400">Brand<input className={input + ' mt-1'} value={seo.brand ?? store.name} onChange={(e) => setSeo('brand', e.target.value)} /></label>
-                <label className="block text-[10.5px] text-slate-400">Condition
-                  <select className={input + ' mt-1'} value={seo.condition || 'new'} onChange={(e) => setSeo('condition', e.target.value)}>
-                    <option value="new">New</option><option value="refurbished">Refurbished</option><option value="used">Used</option>
-                  </select>
-                </label>
-                <label className="block text-[10.5px] text-slate-400">Availability<input className={input + ' mt-1 text-slate-400'} readOnly value={stockOf(edit) === 'out' ? 'Out of stock (from stock)' : 'In stock (from stock)'} /></label>
-                <label className="block text-[10.5px] text-slate-400">Product type<input className={input + ' mt-1'} value={seo.ptype ?? catName(edit.category_id)} onChange={(e) => setSeo('ptype', e.target.value)} placeholder="Apparel > Hoodies" /></label>
-              </div>
-              <p className="text-[10.5px] text-slate-400">Catalog picture (1080 × 1080, square)</p>
-              <div className="flex items-center gap-2">
-                {seo.catalog_image ? <img src={seo.catalog_image} alt="" className="h-20 w-20 rounded-lg object-cover" /> : <div className="flex h-20 w-20 items-center justify-center rounded-lg border border-dashed border-white/20 text-[10px] text-slate-500">none</div>}
-                <button type="button" disabled={seoBusy === 'pic'} onClick={() => void makeCatalogPic()} className={btn + ' flex-1 bg-white/10'}>
-                  {seoBusy === 'pic' ? <Loader2 className="h-4 w-4 animate-spin" /> : '🖼️'} MAKE FROM MAIN PHOTO
-                </button>
-              </div>
-            </>
-          )}
-        </div>
-
-        <div className="grid grid-cols-2 gap-2">
-          <button type="button" onClick={() => setEdit(null)} className={btn + ' bg-white/10'}>CANCEL</button>
-          <button type="button" onClick={() => void save()} className={btn}>SAVE</button>
-        </div>
-        {edit.id && canDelete && (
-          <button type="button" onClick={() => void remove(edit)} className="w-full text-[11px] font-bold text-rose-300">
-            DELETE PRODUCT
-          </button>
-        )}
-        {msg && <p className="text-[12px] text-rose-300">{msg}</p>}
-      </div>
+            onChange={(v) => set('return_days', v)} onNote={(t) => set('return_note', t)} />}
+      />
     );
   }
 

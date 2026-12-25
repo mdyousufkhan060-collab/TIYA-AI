@@ -259,6 +259,8 @@ function start(S, P, liveId) {
   var retLine = function (d) { return d == null ? '' : d > 0 ? (LANG === 'bn' ? bnNum(d) + ' দিনে ফেরত' : d + '-day returns') : (LANG === 'bn' ? 'ফেরত নেওয়া হয় না' : 'No returns'); };
 
   var KIND = window.ROSE_KINDS[window.ROSE_KIND_OF[S.template || id] || 'fashion'] || window.ROSE_KINDS.fashion;
+  // 🔒 Dec 25 2026: a product of the all-products shop shows the details of its own kind (stores.js, specs._kind)
+  function prodKind(p) { return window.ROSE_KINDS[p.specs && p.specs._kind] || KIND; }
   var DIN = S.delIn != null ? +S.delIn : 70, DOUT = S.delOut != null ? +S.delOut : 130;
   var DKIN = S.delKgIn != null ? +S.delKgIn : 15, DKOUT = S.delKgOut != null ? +S.delKgOut : 25;
   // Weight: demo products get a weight from the name ("Potatoes 1kg") or a normal weight for the shop kind
@@ -885,24 +887,25 @@ function start(S, P, liveId) {
   var SIZE_KG = { XS: '35–40', S: '40–45', M: '45–52', L: '52–60', XL: '60–67', '2XL': '67–75', '3XL': '75–85', '4XL': '85–95', '5XL': '95–105', '6XL': '105–115', '7XL': '115–125', '8XL': '125–130', '9XL': '130–140' };
   function kgOf(p, v) { if (p.sizeKg && p.sizeKg[v]) return String(p.sizeKg[v]); var s = String(v).trim().toUpperCase().replace(/\s+/g, ''), x = s.match(/^(X+)L$/); if (x && x[1].length > 1) s = x[1].length + 'XL'; return SIZE_KG[s] || ''; }
   function product(p) {
+    var PK = prodKind(p);
     if (p.lite && S.live && window.__liteFill) window.__liteFill(p, sb, PREVIEW_TOK); /* 🔒 Dec 18 2026 (owner: big shops): a light row gets its full details when opened (litefill.js) */
     if (window.__recent) window.__recent.see(S.slug || S.name, p); /* 🔒 Dec 14 2026: remember it on this phone (recent.js) */
     track('ViewContent', { value: p.price, ids: [String(p.id)], items: [{ id: p.id, name: p.name, price: p.price, q: 1 }] });
     var O = p.opts && p.opts.length ? { label: p.optLabel || 'Option', values: p.opts } : S.options;
-    var isSize = O && /size|সাইজ/i.test(O.label) && KIND.tabs.some(function (x) { return x[0] === 'size'; });
+    var isSize = O && /size|সাইজ/i.test(O.label) && PK.tabs.some(function (x) { return x[0] === 'size'; });
     var szk = O && /size|সাইজ/i.test(O.label) && O.values.some(function (v) { return kgOf(p, v); });
     var opt = O ? '<div><div style="display:flex;justify-content:space-between"><b style="font-size:14px">' + esc(O.label) + '</b>' + (isSize ? '<a href="#" onclick="var z=document.getElementById(\'sizeChart\');if(z)z.scrollIntoView({behavior:\'smooth\',block:\'center\'});return false" style="color:var(--c);font-size:13px;font-weight:600">📏 ' + t('sizeGuide') + '</a>' : '') + '</div>' + (szk ? '<div class="opts szk" id="opts">' + O.values.map(function (v, i) { var k = kgOf(p, v); var x = optX(p, v); return '<button class="' + (i ? '' : 'on') + '" data-v="' + esc(v) + '"><b>' + esc(v) + '</b>' + (k ? '<small>' + esc(k) + ' kg</small>' : '') + (x ? '<small style="color:#16a34a;font-weight:700">+' + tk(x) + '</small>' : '') + '</button>'; }).join('') + '</div>' + (O.values.length > 3 ? '<div class="szhint">← ' + (LANG === 'bn' ? 'ডানে-বামে সরিয়ে সব সাইজ দেখুন' : 'Swipe to see all sizes') + ' →</div>' : '')
       : '<div class="opts" id="opts">' + O.values.map(function (v, i) { var x = optX(p, v); return '<button class="' + (i ? '' : 'on') + '" data-v="' + esc(v) + '">' + esc(v) + (x ? ' <small style="color:#16a34a;font-weight:700">+' + tk(x) + '</small>' : '') + '</button>'; }).join('') + '</div>') + '</div>' : '';
     var R = revList(p), avg = R.length ? (R.reduce(function (a, r) { return a + r.s; }, 0) / R.length).toFixed(1) : '';
     var rel = P.filter(function (x) { return x.cat === p.cat && x.id !== p.id; }).concat(P.filter(function (x) { return x.cat !== p.cat; })).slice(0, 8);
     var stock = p.stock == null ? 12 : p.stock;
-    var KT = KIND.tabs.filter(function (x) { return x[0] !== 'size' || isSize || !S.live; });
-    var specRows = KIND.specs.map(function (f) { var v = (p.specs && p.specs[f[0]]) || (S.live ? '' : f[3]); return v ? '<tr><th>' + esc(LANG === 'bn' ? f[2] : f[1]) + '</th><td>' + esc(v) + '</td></tr>' : ''; }).join('');
+    var KT = PK.tabs.filter(function (x) { return x[0] !== 'size' || isSize || !S.live; });
+    var specRows = (window.ROSE_ALL_SPECS ? window.ROSE_ALL_SPECS(PK) : PK.specs).map(function (f) { var v = (p.specs && p.specs[f[0]]) || (S.live ? '' : f[3]); if (v === 'Yes' && LANG === 'bn') v = 'হ্যাঁ'; return v ? '<tr><th>' + esc(LANG === 'bn' ? f[2] : f[1]) + '</th><td>' + esc(v) + '</td></tr>' : ''; }).join('');
     var pane = function (id) {
       if (id === 'desc') return esc(long(p)).replace(/\n/g, '<br>');
       if (id === 'size') return (O && O.values.length ? '<table class="tbl"><tr><th>Size</th><th>Chest</th><th>Length</th></tr>' + O.values.map(function (v, i) { return '<tr><td>' + esc(v) + '</td><td>' + (36 + i * 2) + '"</td><td>' + (27 + i) + '"</td></tr>'; }).join('') + '</table><p class="small">Measure a shirt that fits you and compare.</p>' : '') + (specRows ? '<table class="tbl kv2">' + specRows + '</table>' : '');
       if (id === 'specs') return specRows ? '<table class="tbl kv2">' + specRows + '</table>' : '<p class="small">No extra info.</p>';
-      return KIND.ship.map(function (x) { return '<div class="shl">' + esc(x) + '</div>'; }).join('') + '<div class="shl">🚚 ' + t('inside') + ' ৳' + DIN + ' · ' + t('outside') + ' ৳' + DOUT + '</div>';
+      return PK.ship.map(function (x) { return '<div class="shl">' + esc(x) + '</div>'; }).join('') + '<div class="shl">🚚 ' + t('inside') + ' ৳' + DIN + ' · ' + t('outside') + ' ৳' + DOUT + '</div>';
     };
     var tabs = '<div class="panel" id="ptabs" style="margin-top:14px"><div class="ptab" style="grid-template-columns:repeat(' + KT.length + ',1fr)">' + KT.map(function (x, i) { return '<button data-tab="' + x[0] + '" class="' + (i ? '' : 'on') + '">' + (LANG === 'bn' ? x[2] : x[1]) + '</button>'; }).join('') + '</div>' +
       KT.map(function (x, i) { return '<div data-pane="' + x[0] + '" class="pane"' + (i ? ' hidden' : '') + '>' + pane(x[0]) + '</div>'; }).join('') + '</div>';

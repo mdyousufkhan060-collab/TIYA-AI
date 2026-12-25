@@ -9,22 +9,22 @@ const U = (p: string) => (p.startsWith('http') ? p : `https://images.unsplash.co
 const S = (key: string, icon: string, name: string, kind: string, kindBn: string, photo: string, url?: string): Shop =>
   ({ key, icon, name, kind, kindBn, photo: U(photo), url: url || `https://www.myrosebd.com/demos/store.html?s=${key}` });
 export const SHOPS: Shop[] = [
-  S('foodbazaar', '🍔', 'FoodBazaar', 'Food', 'খাবার', 'photo-1568901346375-23c9450c58cd'),
-  S('fashionhub', '👕', 'FashionHub', 'Fashion', 'পোশাক', 'photo-1713621181744-44c07e82f088'),
-  S('sotadari', '🛒', 'Sotadari', 'Grocery', 'বাজার / গ্রোসারি', 'photo-1488459716781-31db52582fe9'),
-  S('shopshotoi', '🛍️', 'ShopShotoi', 'Market', 'সব কিছুর মার্কেটপ্লেস', 'photo-1788458131906-d0878ba5fa4d'),
-  S('homenest', '🛋️', 'HomeNest', 'Furniture', 'ফার্নিচার', 'photo-1583847268964-b28dc8f51f92'),
-  S('medicare', '💊', 'MediCare', 'Pharmacy', 'ফার্মেসি', 'photo-1607874963930-2edecc67a25a'),
-  S('printpack', '📦', 'PrintPack', 'Packaging', 'প্রিন্টিং ও প্যাকেজিং', 'photo-1621252756235-7f37e5e5125e'),
-  S('glowbeauty', '💄', 'GlowBeauty', 'Beauty', 'বিউটি ও কসমেটিকস', 'photo-1596462502278-27bfdc403348'),
-  S('gadgetzone', '📱', 'GadgetZone', 'Electronics', 'গ্যাজেট', 'photo-1783890848515-c0dc28b25ef2'),
-  S('noorislamic', '🕌', 'Noor Islamic', 'Islamic', 'ইসলামিক পণ্য', 'photo-1587617425953-9075d28b8c46'),
-  S('boighor', '📚', 'BoiGhor', 'Books', 'বই', 'photo-1495446815901-a7297e633e8d'),
-  S('cakehouse', '🎂', 'CakeHouse', 'Cake & Gifts', 'কেক ও গিফট', 'photo-1606983340126-99ab4feaa64a'),
-  S('dapperclub', '⌚', 'Dapper Club', 'Watches & Accessories', 'ঘড়ি, চশমা ও মানিব্যাগ', 'photo-1524805444758-089113d48a6d'),
-  S('bytebuild', '🖥️', 'ByteBuild', 'Computer Parts', 'কম্পিউটার পার্টস ও মনিটর', 'photo-1587302912306-cf1ed9c33146'),
-  S('powertech', '⚡', 'PowerTech Industrial', 'Industrial', 'ইনভার্টার, PLC ও কারখানার যন্ত্রাংশ', 'photo-1636986056375-184676d8ca14'),
-  S('tour', '✈️', 'Double Line Tours', 'Tours & Travel', 'ট্যুর ও ট্রাভেল', 'https://ukgwipazzjstjkdfaozg.supabase.co/storage/v1/object/public/public-assets/demos/tour/coxsbazar.jpg', 'https://www.myrosebd.com/demos/tour.html'),
+  S('foodbazaar', '🍔', 'Khabarwala', 'Food', 'খাবার', 'photo-1568901346375-23c9450c58cd'),
+  S('fashionhub', '👕', 'Poshakmela', 'Fashion', 'পোশাক', 'photo-1713621181744-44c07e82f088'),
+  S('sotadari', '🛒', 'Bazarjhuri', 'Grocery', 'বাজার / গ্রোসারি', 'photo-1488459716781-31db52582fe9'),
+  S('shopshotoi', '🛍️', 'Shobponno', 'Market', 'সব কিছুর মার্কেটপ্লেস', 'photo-1788458131906-d0878ba5fa4d'),
+  S('homenest', '🛋️', 'Furniturebari', 'Furniture', 'ফার্নিচার', 'photo-1583847268964-b28dc8f51f92'),
+  S('medicare', '💊', 'Oshudhghor', 'Pharmacy', 'ফার্মেসি', 'photo-1607874963930-2edecc67a25a'),
+  S('printpack', '📦', 'Printghor', 'Packaging', 'প্রিন্টিং ও প্যাকেজিং', 'photo-1621252756235-7f37e5e5125e'),
+  S('glowbeauty', '💄', 'Beautymela', 'Beauty', 'বিউটি ও কসমেটিকস', 'photo-1596462502278-27bfdc403348'),
+  S('gadgetzone', '📱', 'Mobilebari', 'Electronics', 'গ্যাজেট', 'photo-1783890848515-c0dc28b25ef2'),
+  S('noorislamic', '🕌', 'Islamic Shombhar', 'Islamic', 'ইসলামিক পণ্য', 'photo-1587617425953-9075d28b8c46'),
+  S('boighor', '📚', 'Boibari', 'Books', 'বই', 'photo-1495446815901-a7297e633e8d'),
+  S('cakehouse', '🎂', 'Cakebari', 'Cake & Gifts', 'কেক ও গিফট', 'photo-1606983340126-99ab4feaa64a'),
+  S('dapperclub', '⌚', 'Ghorighor', 'Watches & Accessories', 'ঘড়ি, চশমা ও মানিব্যাগ', 'photo-1524805444758-089113d48a6d'),
+  S('bytebuild', '🖥️', 'Computerhaat', 'Computer Parts', 'কম্পিউটার পার্টস ও মনিটর', 'photo-1587302912306-cf1ed9c33146'),
+  S('powertech', '⚡', 'Machinehaat', 'Industrial', 'ইনভার্টার, PLC ও কারখানার যন্ত্রাংশ', 'photo-1636986056375-184676d8ca14'),
+  S('tour', '✈️', 'Tourbondhu', 'Tours & Travel', 'ট্যুর ও ট্রাভেল', 'https://ukgwipazzjstjkdfaozg.supabase.co/storage/v1/object/public/public-assets/demos/tour/coxsbazar.jpg', 'https://www.myrosebd.com/demos/tour.html'),
 ];
 
 let at: number | null = null;

@@ -25,9 +25,9 @@ export const TOUR: Array<[string, string]> = [
 const SHOPS_URL = 'https://www.myrosebd.com/demos/';
 export const SHOPS_TOUR: string[] = [
   'এটা আমাদের রেডি দোকানের পাতা। এখানে ১২টা আলাদা ব্যবসার জন্য তৈরি ওয়েবসাইট, সব আসল দোকানের মতো চলে।',
-  'FashionHub পোশাকের, FoodBazaar খাবারের, Sotadari বাজার ও গ্রোসারির, ShopShotoi সব কিছুর দোকান।',
-  'HomeNest ফার্নিচারের, MediCare ফার্মেসির, PrintPack প্রিন্টিং ও প্যাকেজিংয়ের, GlowBeauty কসমেটিকসের।',
-  'GadgetZone গ্যাজেটের, Noor Islamic ইসলামিক পণ্যের, BoiGhor বইয়ের আর CakeHouse কেক ও গিফটের।',
+  'Poshakmela পোশাকের, Khabarwala খাবারের, Bazarjhuri বাজার ও গ্রোসারির, Shobponno সব কিছুর দোকান।',
+  'Furniturebari ফার্নিচারের, Oshudhghor ফার্মেসির, Printghor প্রিন্টিং ও প্যাকেজিংয়ের, Beautymela কসমেটিকসের।',
+  'Mobilebari গ্যাজেটের, Islamic Shombhar ইসলামিক পণ্যের, Boibari বইয়ের আর Cakebari কেক ও গিফটের।',
   'যেকোনো ডিজাইনে ঢুকে দেখা যায়, ADMIN চাপলে তার এডমিন প্যানেলও দেখা যায়। পছন্দ হলে Use this design চাপলেই কয়েক মিনিটে নিজের দোকান চালু।',
 ];
 const ADMIN_URL = 'https://www.myrosebd.com/demo-admin?s=fashionhub&tour=1'; // Dec 9 2026: shows itself bar by bar (adminAutoTour.ts)
@@ -48,6 +48,22 @@ export const ADMIN_TOUR: string[] = [
 // Dec 6 2026 (PC test: "GadgetZone দোকানটা খুলে দেখাও" opened the admin in Edge and failed): one shop by its name →
 // that shop itself in Chrome. Our 12 designs + shops using ROSE. LOCKED.
 const ONE_SHOP: Array<[RegExp, string]> = [
+  // Dec 25 2026: new names (the links stay the same)
+  [/khabar ?wala|খাবার ?ওয়ালা/i, 'foodbazaar'],
+  [/poshak ?mela|পোশাক ?মেলা/i, 'fashionhub'],
+  [/bazar ?jhuri|বাজার ?ঝুড়ি/i, 'sotadari'],
+  [/shob ?ponno|সব ?পণ্য ?(দোকান|ডেমো)|সবপণ্য/i, 'shopshotoi'],
+  [/furniture ?bari|ফার্নিচার ?বাড়ি/i, 'homenest'],
+  [/oshudh ?ghor|ওষুধ ?ঘর/i, 'medicare'],
+  [/print ?ghor|প্রিন্ট ?ঘর/i, 'printpack'],
+  [/beauty ?mela|বিউটি ?মেলা/i, 'glowbeauty'],
+  [/mobile ?bari|মোবাইল ?বাড়ি/i, 'gadgetzone'],
+  [/islamic ?shombhar|ইসলামিক ?সম্ভার/i, 'noorislamic'],
+  [/boi ?bari|বই ?বাড়ি/i, 'boighor'],
+  [/cake ?bari|কেক ?বাড়ি/i, 'cakehouse'],
+  [/ghori ?ghor|ঘড়ি ?ঘর/i, 'dapperclub'],
+  [/computer ?haat|কম্পিউটার ?হাট/i, 'bytebuild'],
+  [/machine ?haat|মেশিন ?হাট/i, 'powertech'],
   [/fashion ?hub|ফ্যাশন ?হাব/i, 'fashionhub'], [/food ?bazaa?r|ফুড ?বাজার/i, 'foodbazaar'], [/sotadari|সদাগরি|সওদাগরি|সোতাদারি/i, 'sotadari'],
   [/shop ?shotoi|শপ ?শতই|শপ ?সতই/i, 'shopshotoi'], [/home ?nest|হোম ?নেস্ট/i, 'homenest'], [/medi ?care|মেডি ?কেয়ার/i, 'medicare'],
   [/print ?pack|প্রিন্ট ?প্যাক/i, 'printpack'], [/glow ?beauty|গ্লো ?বিউটি/i, 'glowbeauty'], [/gadget ?zone|গ্যাজেট ?জোন/i, 'gadgetzone'],

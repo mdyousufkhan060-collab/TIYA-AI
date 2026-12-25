@@ -1,0 +1,70 @@
+/* 🔒 Dec 25 2026 (owner OK): ADD / EDIT PRODUCT look (ProductForm.tsx) — teal title, square numbered parts, white in light, black in dark.
+   One column on a phone, two on a wide screen (by the width of the form itself, so it also fits inside ROSE). */
+.pf{--bg:#000;--c:#111214;--fg:#f4f5f7;--mu:#a5adba;--ln:#2e3137;--t:#0a8f75;--tx:#2dd4b0;--tb:#0c2a24;--in:#191b1f;--red:#fb7185;container-type:inline-size;color:var(--fg);font-size:13.5px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.adm-light .pf{--bg:#f3f5f8;--c:#fff;--fg:#0f172a;--mu:#5b6677;--ln:#d5dbe4;--t:#047a63;--tx:#047a63;--tb:#e2f7f1;--in:#fff;--red:#dc2626}
+.pf .pf-t{display:flex;align-items:center;gap:8px;background:var(--t);color:#fff;min-height:52px;padding:0 12px}
+.pf .pf-t b{flex:1;font-size:18px;color:#fff}
+.pf .pf-t button{border:1.5px solid #fff;color:#fff;font-weight:700;font-size:12px;height:36px;padding:0 12px}
+.pf .pf-t .s{background:#fff;color:#047a63}
+.pf .pf-m{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.pf .pf-c{display:contents}
+.pf .pf-s{background:var(--c);border:1px solid var(--ln);padding:14px;display:grid;gap:12px;align-content:start;min-width:0;grid-template-columns:minmax(0,1fr)}
+.pf h3{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;color:var(--fg)}
+.pf h3 s{text-decoration:none;background:var(--t);color:#fff;font-size:12.5px;min-width:25px;height:24px;display:grid;place-items:center}
+.pf .pf-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;align-items:end}
+.pf .pf-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-items:end}
+.pf .pf-f{display:block;min-width:0}
+.pf .pf-f>span{display:block;font-size:12px;font-weight:600;margin-bottom:5px;color:var(--fg);line-height:1.3;overflow-wrap:anywhere}
+.pf .pf-f>span b{color:var(--red)}
+.pf .pf-f>span i{float:right;font-style:normal;color:var(--mu);font-weight:500}
+.pf .pf-f>input,.pf .pf-f>select,.pf .pf-f>textarea,.pf .pf-ro{width:100%;border:1px solid var(--ln);background:var(--in);color:var(--fg);min-height:42px;padding:8px 10px;font-size:14px;outline-offset:-1px}
+.pf .pf-f>textarea{line-height:1.55}
+.pf input:focus,.pf select:focus,.pf textarea:focus{outline:2px solid var(--t)}
+.pf input::placeholder,.pf textarea::placeholder{color:var(--mu);opacity:.85}
+.pf .pf-ro{display:flex;align-items:center;color:var(--mu)}
+.pf .pf-nm{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px;align-items:end}
+.pf .pf-nm>div:first-child>button{height:42px}
+.pf .pf-ok{font-size:12.5px;font-weight:700;color:var(--tx);background:var(--tb);padding:8px 11px}
+.pf .pf-h{font-size:12px;color:var(--mu);line-height:1.45}
+.pf .pf-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--ln);background:var(--in);padding:6px}
+.pf .pf-chips q{quotes:none;display:inline-flex;align-items:center;background:var(--t);color:#fff;font-size:12.5px;font-weight:700;padding-left:10px}
+.pf .pf-chips q button{width:28px;height:30px;color:#fff;font-size:11px}
+.pf .pf-chips input{flex:1;min-width:110px;background:transparent;border:0!important;color:var(--fg);height:32px;padding:0 6px;font-size:13.5px}
+.pf .pf-add{color:var(--tx);font-weight:700;font-size:12px;padding:0 8px;height:32px}
+.pf .pf-q{display:flex;flex-wrap:wrap;gap:6px;margin-top:0}
+.pf .pf-f+.pf-q{margin-top:8px}.pf .pf-q+.pf-h{margin-top:7px}
+.pf .pf-q button{border:1px dashed var(--mu);color:var(--fg);font-size:12px;font-weight:600;padding:5px 9px}
+.pf .pf-sws{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+.pf .pf-sw{display:flex;align-items:center;gap:9px;text-align:left;font-size:13px;font-weight:600;color:var(--fg);min-height:28px}
+.pf .pf-sw i{flex:none;width:38px;height:21px;border:1.5px solid var(--mu);position:relative}
+.pf .pf-sw i::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;background:var(--mu)}
+.pf .pf-sw i.on{background:var(--t);border-color:var(--t)}.pf .pf-sw i.on::after{left:auto;right:2px;background:#fff}
+.pf .pf-ty{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.pf .pf-ty button{border:1px solid var(--ln);background:var(--in);color:var(--fg);font-weight:600;font-size:12px;padding:9px 2px 8px;text-align:center}
+.pf .pf-ty i{display:block;font-style:normal;font-size:23px;margin-bottom:4px;line-height:1.2}
+.pf .pf-ty .on{border-color:var(--t);box-shadow:inset 0 0 0 1px var(--t);background:var(--tb)}
+.pf .pf-seo{background:var(--t);color:#fff;font-weight:700;font-size:13px;min-height:44px}
+.pf .pf-g{border:1px solid var(--ln);background:var(--in);padding:10px 12px;color:var(--mu);font-size:12px;display:grid;gap:2px;min-width:0}
+.pf .pf-g>*{overflow:hidden;text-overflow:ellipsis}.pf .pf-g small{font-size:11.5px;white-space:nowrap}
+.pf .pf-g strong{color:#8ab4f8;font-weight:500;font-size:15.5px;white-space:nowrap}.adm-light .pf .pf-g strong{color:#1a0dab}
+.pf .pf-cp{display:flex;gap:10px;align-items:center}
+.pf .pf-cp img,.pf .pf-cp>span{width:78px;height:78px;object-fit:cover;flex:none;border:1px solid var(--ln);display:grid;place-items:center;color:var(--mu);font-size:12px}
+.pf .pf-cp button{flex:1;border:1px solid var(--t);color:var(--tx);font-weight:700;font-size:12.5px;min-height:52px}.pf .pf-cp small{display:block;font-weight:500;color:var(--mu)}
+.pf .pf-msg{background:var(--c);border-left:4px solid var(--red);padding:10px 12px;font-weight:600;font-size:13px}
+.pf .pf-b{display:flex;gap:10px}
+.pf .pf-b button{min-height:50px;font-weight:700;font-size:14.5px;border:1.5px solid var(--ln);background:var(--c);color:var(--fg);flex:0 0 112px}
+.pf .pf-b .s{flex:1;background:var(--t);border-color:var(--t);color:#fff}
+.pf .pf-del{color:var(--red);font-weight:700;font-size:12px;min-height:40px}
+.pf button:disabled{opacity:.6}
+.pf .pf-t button:focus-visible,.pf button:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
+/* parts made before (photos, videos, return, sizes) sit flat inside a numbered part: no card in a card */
+.pf .pf-s>.rounded-xl{border:0;background:transparent;padding:0;box-shadow:none!important}
+.pf>.space-y-2{padding:0}.pf>.space-y-2>button:first-child{background:var(--tb);border:1.5px dashed var(--t);color:var(--fg)!important;box-shadow:none}
+@container (min-width:820px){
+  .pf-m{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important;gap:14px!important;align-items:start}
+  .pf-c{display:grid!important;gap:14px;grid-template-columns:minmax(0,1fr);align-content:start}
+  .pf .pf-ty{grid-template-columns:repeat(8,minmax(0,1fr))}
+}
+@container (max-width:340px){.pf .pf-3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pf .pf-2>.pf-f:last-child:nth-child(odd){grid-column:1/-1}
+.adm-light .pf .border-white\/15{border-color:#cbd5e1!important}

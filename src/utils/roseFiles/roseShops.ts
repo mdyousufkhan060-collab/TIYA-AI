@@ -8,22 +8,22 @@ import { supabase } from '../../lib/supabase';
  * LOCKED (owner, Nov 29 2026 8:30 AM). Do not change unless the owner asks.
  */
 const DEMOS: Array<[string, string, string]> = [
-  ['foodbazaar', 'FoodBazaar', 'restaurant food: burger, pizza, fried chicken, biryani, drinks, desserts'],
-  ['fashionhub', 'FashionHub', 'clothes: T-shirts, polo, shirts, hoodies, jeans'],
-  ['sotadari', 'Sotadari', 'grocery: vegetables, fruits, daily groceries'],
-  ['shopshotoi', 'ShopShotoi', 'general shop: audio, watches, computers, home & living, beauty'],
-  ['homenest', 'HomeNest', 'furniture: sofas, dining, chairs, office, decor'],
-  ['medicare', 'MediCare', 'online pharmacy: medicine, OTC, vitamins, personal care, devices'],
-  ['printpack', 'PrintPack', 'printing & packaging: stickers, labels, paper bags, boxes, cards'],
-  ['glowbeauty', 'GlowBeauty', 'cosmetics: makeup, skincare, hair care, fragrance, body care'],
-  ['gadgetzone', 'GadgetZone', 'electronics: phones, earbuds, smart watches, power banks, speakers, chargers'],
-  ['noorislamic', 'Noor Islamic', 'Islamic items: attar, prayer mats, tasbih, Islamic books, hijab & abaya, gift sets'],
-  ['boighor', 'BoiGhor', 'books: novels, academic, self-help, children, English books, stationery'],
-  ['cakehouse', 'CakeHouse', 'cakes & gifts: birthday cakes, cupcakes, cookies, chocolates, flowers, gift boxes'],
-  ['dapperclub', 'Dapper Club', 'watches, sunglasses, wallets, smart watches, gift sets'],
-  ['bytebuild', 'ByteBuild', 'computer parts: processors, motherboards, RAM, SSD/HDD, graphics cards, casings, monitors'],
-  ['powertech', 'PowerTech Industrial', 'factory automation for garment & textile: VFD inverters (Delta, Danfoss, Siemens, INVT, Mitsubishi, Schneider), PLC, HMI, servo motors, sewing machine servo & control box, IGBT & boards, panels & sensors'],
-  ['tour', 'Double Line Tours', 'tours & travel agency: tour packages in Bangladesh and abroad, bookings, visa help'],
+  ['foodbazaar', 'Khabarwala', 'restaurant food: burger, pizza, fried chicken, biryani, drinks, desserts'],
+  ['fashionhub', 'Poshakmela', 'clothes: T-shirts, polo, shirts, hoodies, jeans'],
+  ['sotadari', 'Bazarjhuri', 'grocery: vegetables, fruits, daily groceries'],
+  ['shopshotoi', 'Shobponno', 'general shop: audio, watches, computers, home & living, beauty'],
+  ['homenest', 'Furniturebari', 'furniture: sofas, dining, chairs, office, decor'],
+  ['medicare', 'Oshudhghor', 'online pharmacy: medicine, OTC, vitamins, personal care, devices'],
+  ['printpack', 'Printghor', 'printing & packaging: stickers, labels, paper bags, boxes, cards'],
+  ['glowbeauty', 'Beautymela', 'cosmetics: makeup, skincare, hair care, fragrance, body care'],
+  ['gadgetzone', 'Mobilebari', 'electronics: phones, earbuds, smart watches, power banks, speakers, chargers'],
+  ['noorislamic', 'Islamic Shombhar', 'Islamic items: attar, prayer mats, tasbih, Islamic books, hijab & abaya, gift sets'],
+  ['boighor', 'Boibari', 'books: novels, academic, self-help, children, English books, stationery'],
+  ['cakehouse', 'Cakebari', 'cakes & gifts: birthday cakes, cupcakes, cookies, chocolates, flowers, gift boxes'],
+  ['dapperclub', 'Ghorighor', 'watches, sunglasses, wallets, smart watches, gift sets'],
+  ['bytebuild', 'Computerhaat', 'computer parts: processors, motherboards, RAM, SSD/HDD, graphics cards, casings, monitors'],
+  ['powertech', 'Machinehaat', 'factory automation for garment & textile: VFD inverters (Delta, Danfoss, Siemens, INVT, Mitsubishi, Schneider), PLC, HMI, servo motors, sewing machine servo & control box, IGBT & boards, panels & sensors'],
+  ['tour', 'Tourbondhu', 'tours & travel agency: tour packages in Bangladesh and abroad, bookings, visa help'],
 ];
 
 type Shop = { id: string; name: string; slug: string; tagline: string; published: boolean; suspended: boolean; sells: string };

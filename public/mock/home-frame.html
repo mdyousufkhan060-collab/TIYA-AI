@@ -86,7 +86,7 @@ header .r span{padding:9px 16px;border-radius:8px;font-family:Poppins;font-weigh
 </div>
 <p class="note">MOCKUP ONLY — বামে ফোনে দোকান, ডানে কম্পিউটারে একই দোকান; প্রতি ৬ সেকেন্ডে পরের দোকান। নিচের চিপে চাপলে সেই দোকান।</p>
 <script>
-const S=[['fashionhub','FashionHub','পোশাকের দোকান'],['foodbazaar','FoodBazaar','খাবারের দোকান'],['glowbeauty','GlowBeauty','বিউটি শপ'],['gadgetzone','GadgetZone','গ্যাজেট শপ'],['cakehouse','CakeHouse','কেকের দোকান'],['sotadari','Sotadari','মুদি দোকান']];
+const S=[['fashionhub','Poshakmela','পোশাকের দোকান'],['foodbazaar','Khabarwala','খাবারের দোকান'],['glowbeauty','Beautymela','বিউটি শপ'],['gadgetzone','Mobilebari','গ্যাজেট শপ'],['cakehouse','Cakebari','কেকের দোকান'],['sotadari','Bazarjhuri','মুদি দোকান']];
 let k=0,timer;
 function fit(){const sc=document.querySelector('.phone .scr'),p=document.getElementById('ph'),q=sc.clientWidth/390;p.style.height=(sc.clientHeight/q)+'px';p.style.transform=`scale(${q})`;const v=document.getElementById('view'),f=document.getElementById('pc'),k=v.clientWidth/1280;f.style.width='1280px';f.style.height=(v.clientHeight/k)+'px';f.style.transform=`scale(${k})`;}
 function show(i){k=i;const [s,n,t]=S[i];const u='/demos/store.html?s='+s;

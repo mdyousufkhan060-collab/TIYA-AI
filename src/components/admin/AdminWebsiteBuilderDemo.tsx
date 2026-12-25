@@ -21,9 +21,9 @@ type Chat = { id: string; store_id: string | null; business_id: string | null; d
 type Alert = { id: string; title: string; body: string; created_at: string };
 
 const DEMOS: Array<[string, string]> = [
-  ['foodbazaar', 'FoodBazaar · food'], ['fashionhub', 'FashionHub · fashion'], ['sotadari', 'Sotadari · grocery'],
-  ['shopshotoi', 'ShopShotoi · mixed'], ['homenest', 'HomeNest · furniture'], ['medicare', 'MediCare · pharmacy'], ['printpack', 'PrintPack · labels & packaging'],
-  ['glowbeauty', 'GlowBeauty · beauty'], ['gadgetzone', 'GadgetZone · electronics'], ['noorislamic', 'Noor Islamic · Islamic store'], ['boighor', 'BoiGhor · books'], ['dapperclub', 'Dapper Club · watches'], ['bytebuild', 'ByteBuild · PC parts'], ['powertech', 'PowerTech · industrial'], ['tour', 'Double Line Tours · tours & travel'], ['cakehouse', 'CakeHouse · cake & gifts'],
+  ['foodbazaar', 'Khabarwala · food'], ['fashionhub', 'Poshakmela · fashion'], ['sotadari', 'Bazarjhuri · grocery'],
+  ['shopshotoi', 'Shobponno · mixed'], ['homenest', 'Furniturebari · furniture'], ['medicare', 'Oshudhghor · pharmacy'], ['printpack', 'Printghor · labels & packaging'],
+  ['glowbeauty', 'Beautymela · beauty'], ['gadgetzone', 'Mobilebari · electronics'], ['noorislamic', 'Islamic Shombhar · Islamic store'], ['boighor', 'Boibari · books'], ['dapperclub', 'Ghorighor · watches'], ['bytebuild', 'Computerhaat · PC parts'], ['powertech', 'Machinehaat · industrial'], ['tour', 'Tourbondhu · tours & travel'], ['cakehouse', 'Cakebari · cake & gifts'],
 ];
 const card = 'rounded-xl border border-white/[0.08] bg-[#11151E] p-3';
 const rowCls = 'rounded-lg bg-black/30 p-2';

@@ -3,7 +3,7 @@
 window.ROSE_IMG = function (id, w) { if (/^https?:/.test(String(id || ''))) return id; /* Dec 5 2026: full photo links (tour demo) */ return 'https://images.unsplash.com/' + id + '?auto=format&fit=crop&q=70&w=' + (w || 420); }; /* Dec 7 2026 (owner: faster shops): cards 420 px (was 600), big photos ask 900 themselves */
 window.ROSE_STORES = {
   foodbazaar: {
-    name: 'FoodBazaar', tagline: 'Fresh Food, Better Life', logo: '🍽️', type: 'Food delivery',
+    name: 'Khabarwala', nameBn: 'খাবারওয়ালা', tagline: 'গরম খাবার, ঘরে ডেলিভারি', logo: '🍽️', type: 'Food delivery',
     color: '#16a34a', accent: '#facc15', city: 'Dhaka',
     banners: [
       { title: 'Delicious Food Delivered at Your Door', badge: 'Up to 50% OFF', icon: '🍔', bg: 'linear-gradient(120deg,#d9f99d,#facc15)', img: 'photo-1568901346375-23c9450c58cd' },
@@ -30,7 +30,7 @@ window.ROSE_STORES = {
     note: 'Delivery inside Dhaka in 30-45 minutes. Choose a time slot at checkout.',
   },
   fashionhub: {
-    name: 'FashionHub', tagline: 'Wear Your Style', logo: '👕', type: 'Clothing',
+    name: 'Poshakmela', nameBn: 'পোশাকমেলা', tagline: 'থ্রি পিস, শাড়ি, শার্ট, প্যান্ট', logo: '👕', type: 'Clothing',
     color: '#6d28d9', accent: '#facc15', city: 'Dhaka',
     banners: [
       { title: 'Three Piece & Saree Collection', badge: 'New Collection', icon: '👗', bg: 'linear-gradient(120deg,#ede9fe,#c4b5fd)', img: 'photo-1713621181744-44c07e82f088' }, // owner Dec 25 2026: women's items first
@@ -55,7 +55,7 @@ window.ROSE_STORES = {
     note: 'Size chart: M = chest 38", L = 40", XL = 42". Exchange within 7 days.',
   },
   sotadari: {
-    name: 'Sotadari', tagline: 'Freshness at Your Door', logo: '🛒', type: 'Grocery',
+    name: 'Bazarjhuri', nameBn: 'বাজারঝুড়ি', tagline: 'চাল, ডাল, মাছ, সবজি', logo: '🛒', type: 'Grocery',
     color: '#15803d', accent: '#facc15', city: 'Dhaka',
     banners: [
       { title: 'Fresh & Healthy Products', badge: 'Up to 50% OFF', icon: '🥬', bg: 'linear-gradient(120deg,#dcfce7,#86efac)', img: 'photo-1488459716781-31db52582fe9' },
@@ -81,7 +81,7 @@ window.ROSE_STORES = {
     note: 'Minimum order 300 Tk. Free delivery over 1,000 Tk.',
   },
   shopshotoi: {
-    name: 'ShopShotoi', tagline: 'Shop Smart, Live Better', logo: '🛍️', type: 'Marketplace',
+    name: 'Shobponno', nameBn: 'সবপণ্য', tagline: 'এক দোকানে সব কিছু', logo: '🛍️', type: 'Marketplace',
     color: '#ea580c', accent: '#fde047', city: 'Dhaka',
     banners: [
       { title: 'Big Savings This Season!', badge: 'Up to 70% OFF', icon: '🛍️', bg: 'linear-gradient(120deg,#fb923c,#f97316)', img: 'photo-1788458131906-d0878ba5fa4d' },
@@ -107,7 +107,7 @@ window.ROSE_STORES = {
     note: 'Cash on delivery all over Bangladesh. 7-day return.',
   },
   homenest: {
-    name: 'HomeNest', tagline: 'Furniture for Every Home', logo: '🛋️', type: 'Furniture',
+    name: 'Furniturebari', nameBn: 'ফার্নিচারবাড়ি', tagline: 'সোফা, খাট, আলমারি', logo: '🛋️', type: 'Furniture',
     color: '#92400e', accent: '#fbbf24', city: 'Dhaka',
     banners: [
       { title: 'Solid Wood Furniture, Made to Last', badge: 'EMI 0% for 6 months', icon: '🛋️', bg: 'linear-gradient(120deg,#fef3c7,#d6a46a)', img: 'photo-1583847268964-b28dc8f51f92' },
@@ -133,7 +133,7 @@ window.ROSE_STORES = {
     note: 'Size and wood type can be changed. EMI with selected bank cards. Showroom: Gulshan-1, Dhaka (demo).',
   },
   medicare: {
-    name: 'MediCare', tagline: 'Your Trusted Online Pharmacy', logo: '💊', type: 'Pharmacy',
+    name: 'Oshudhghor', nameBn: 'ওষুধঘর', tagline: 'ওষুধ ও স্বাস্থ্যপণ্য', logo: '💊', type: 'Pharmacy',
     color: '#0e7490', accent: '#5eead4', city: 'Dhaka',
     pharmacy: true, licence: 'DL-0000-DEMO',
     banners: [
@@ -157,7 +157,7 @@ window.ROSE_STORES = {
     note: 'Medicines marked Rx need a doctor’s prescription. A licensed pharmacist checks every prescription. Ask your doctor or pharmacist about dose.',
   },
   printpack: {
-    name: 'PrintPack', tagline: 'Labels, Stickers & Packaging for Your Brand', logo: '🏷️', type: 'Printing & packaging',
+    name: 'Printghor', nameBn: 'প্রিন্টঘর', tagline: 'স্টিকার, লেবেল, প্যাকেট', logo: '🏷️', type: 'Printing & packaging',
     color: '#be185d', accent: '#fde047', city: 'Dhaka',
     banners: [
       { title: 'Custom Stickers & Labels with Your Logo', badge: 'From 1.5 Tk per piece', icon: '🏷️', bg: 'linear-gradient(120deg,#fce7f3,#f472b6)', img: 'photo-1621252756235-7f37e5e5125e' },
@@ -187,7 +187,7 @@ window.ROSE_STORES = {
   },
   // ---- 5 more designs (owner, Nov 28 2026). Each shop keeps only its own kind of products. ----
   glowbeauty: {
-    name: 'GlowBeauty', tagline: 'Glow With Confidence', logo: '💄', type: 'Beauty & cosmetics',
+    name: 'Beautymela', nameBn: 'বিউটিমেলা', tagline: 'মেকআপ ও স্কিন কেয়ার', logo: '💄', type: 'Beauty & cosmetics',
     color: '#db2777', accent: '#fde047', city: 'Dhaka',
     banners: [
       { title: 'Makeup & Skincare, 100% Original', badge: 'Up to 40% OFF', icon: '💄', bg: 'linear-gradient(120deg,#fce7f3,#f9a8d4)', img: 'photo-1596462502278-27bfdc403348' },
@@ -216,7 +216,7 @@ window.ROSE_STORES = {
     note: 'Only original products with batch number and expiry date. Sealed products can be returned within 3 days.',
   },
   gadgetzone: {
-    name: 'GadgetZone', tagline: 'Smart Gadgets, Best Price', logo: '📱', type: 'Electronics & gadgets',
+    name: 'Mobilebari', nameBn: 'মোবাইলবাড়ি', tagline: 'মোবাইল ও গ্যাজেট', logo: '📱', type: 'Electronics & gadgets',
     color: '#1d4ed8', accent: '#facc15', city: 'Dhaka',
     banners: [
       { title: 'Wireless Earbuds Big Sale', badge: 'Up to 45% OFF', icon: '🎧', bg: 'linear-gradient(120deg,#dbeafe,#60a5fa)', img: 'photo-1783890848515-c0dc28b25ef2' },
@@ -244,7 +244,7 @@ window.ROSE_STORES = {
     note: 'Every gadget comes with the invoice and warranty card. EMI with selected bank cards. Check the parcel before you pay.',
   },
   noorislamic: {
-    name: 'Noor Islamic', tagline: 'Everything for Your Deen', logo: '🕌', type: 'Islamic store',
+    name: 'Islamic Shombhar', nameBn: 'ইসলামিক সম্ভার', tagline: 'আতর, জায়নামাজ, হিজাব', logo: '🕌', type: 'Islamic store',
     color: '#047857', accent: '#fbbf24', city: 'Dhaka',
     banners: [
       { title: 'Quran, Tasbih & Attar Gift Sets', badge: 'Ramadan offer', icon: '🕌', bg: 'linear-gradient(120deg,#d1fae5,#34d399)', img: 'photo-1587617425953-9075d28b8c46' },
@@ -272,7 +272,7 @@ window.ROSE_STORES = {
     note: 'All attar is alcohol-free. Books are printed by authentic publishers. Gift wrapping is free on request.',
   },
   boighor: {
-    name: 'BoiGhor', tagline: 'Books for Every Reader', logo: '📚', type: 'Books & stationery',
+    name: 'Boibari', nameBn: 'বইবাড়ি', tagline: 'গল্প, উপন্যাস, পড়ার বই', logo: '📚', type: 'Books & stationery',
     color: '#b45309', accent: '#fde68a', city: 'Dhaka',
     banners: [
       { title: 'New Books Every Week', badge: 'Up to 30% OFF', icon: '📚', bg: 'linear-gradient(120deg,#fef3c7,#fbbf24)', img: 'photo-1495446815901-a7297e633e8d' },
@@ -299,7 +299,7 @@ window.ROSE_STORES = {
     note: 'Books are packed in safe boxes. If a copy comes damaged or with missing pages, we change it free.',
   },
   cakehouse: {
-    name: 'CakeHouse', tagline: 'Fresh Cakes & Sweet Gifts', logo: '🎂', type: 'Cake & gifts',
+    name: 'Cakebari', nameBn: 'কেকবাড়ি', tagline: 'জন্মদিনের কেক ও মিষ্টি উপহার', logo: '🎂', type: 'Cake & gifts',
     color: '#e11d48', accent: '#fde047', city: 'Dhaka',
     banners: [
       { title: 'Birthday Cakes with Your Name', badge: 'Same day in Dhaka', icon: '🎂', bg: 'linear-gradient(120deg,#ffe4e6,#fb7185)', img: 'photo-1606983340126-99ab4feaa64a' },
@@ -328,7 +328,7 @@ window.ROSE_STORES = {
   },
   // Dec 5 2026 (owner): 13th design — tours & travel, same shop system and admin (packages = products, bookings = orders)
   tour: {
-    name: 'Double Line Tours', tagline: 'Explore Bangladesh & Beyond', logo: '✈️', type: 'Tours & travel',
+    name: 'Tourbondhu', nameBn: 'ট্যুরবন্ধু', tagline: 'দেশ-বিদেশে ভ্রমণ প্যাকেজ', logo: '✈️', type: 'Tours & travel',
     color: '#0b7a6b', accent: '#ff8a3d', city: 'Dhaka',
     banners: [
       { title: 'Holiday Packages with Hotel, Transport & Guide', badge: 'Book with advance', icon: '🏖️', bg: 'linear-gradient(120deg,#99f6e4,#0b7a6b)', img: 'https://ukgwipazzjstjkdfaozg.supabase.co/storage/v1/object/public/public-assets/demos/tour/hero.jpg' },
@@ -590,7 +590,7 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
 (function () {
   var S = window.ROSE_STORES || (window.ROSE_STORES = {});
   S.dapperclub = {
-    name: 'Dapper Club', tagline: 'Watches · Sunglasses · Wallets', logo: '⌚', type: 'Watches & accessories',
+    name: 'Ghorighor', nameBn: 'ঘড়িঘর', tagline: 'ঘড়ি, সানগ্লাস, মানিব্যাগ', logo: '⌚', type: 'Watches & accessories',
     color: '#111827', accent: '#d4a373', city: 'Dhaka',
     banners: [
       { title: 'Classic Watches for Every Day', badge: 'Up to 40% OFF', icon: '⌚', bg: 'linear-gradient(120deg,#f5f0e8,#d4a373)', img: 'photo-1524805444758-089113d48a6d' },
@@ -620,7 +620,7 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
     note: 'Every watch comes in a gift box with the warranty card. Check the product before you pay the rider.',
   };
   S.bytebuild = {
-    name: 'ByteBuild', tagline: 'PC Parts · Monitors · Builds', logo: '🖥️', type: 'Computer parts',
+    name: 'Computerhaat', nameBn: 'কম্পিউটারহাট', tagline: 'পিসি, মনিটর, পার্টস', logo: '🖥️', type: 'Computer parts',
     color: '#0f172a', accent: '#22d3ee', city: 'Dhaka',
     banners: [
       { title: 'Build Your Dream Gaming PC', badge: 'Free assembly', icon: '🎮', bg: 'linear-gradient(120deg,#0f172a,#22d3ee)', img: 'photo-1587302912306-cf1ed9c33146' },
@@ -651,7 +651,7 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
   };
   // Dec 16 2026 12:55 (owner: "ইনভার্টার, পিএলসি — নিটিং/সুইং মেশিনে যেগুলো লাগে"): garment & textile factory automation parts
   S.powertech = {
-    name: 'PowerTech Industrial', tagline: 'VFD · PLC · HMI · Servo for factories', logo: '⚡', type: 'Industrial automation',
+    name: 'Machinehaat', nameBn: 'মেশিনহাট', tagline: 'কারখানার মেশিন ও পার্টস', logo: '⚡', type: 'Industrial automation',
     color: '#1e3a8a', accent: '#f59e0b', city: 'Dhaka',
     banners: [
       { title: 'VFD Inverters for Knitting & Dyeing Machines', badge: 'Delta · Danfoss · Siemens · INVT', icon: '⚡', bg: 'linear-gradient(120deg,#1e3a8a,#f59e0b)', img: 'photo-1636986056375-184676d8ca14' },
@@ -863,4 +863,46 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
     s.__hlFirst = 8; // so many of the new big rows stand before the old ones (humanlook.js)
     s.__special = { p: s.products.indexOf(tp[0]), tag: 'মেয়েদের নতুন কালেকশন', title: 'থ্রি পিস ও শাড়ি', sticker: 'নতুন দাম' };
   })();
+})();
+
+/* 🔒 Dec 25 2026 12:43 (owner MD YOUSUF KHAN OK on Demo-shops-1…4): every kind of shop asks for ITS OWN details in Add Product
+   (medicine: generic, strength, expiry — no size or colour). Read by the admin form (ProductForm.tsx) and by the product page.
+   specs / more = text boxes [key, English, Bangla, example, '*' = important]; sw = yes / no switches; hide = boxes this shop does not need.
+   Old keys are kept, so everything saved before still shows. A product of the all-products shop keeps its own kind in specs._kind. */
+(function () {
+  var K = window.ROSE_KINDS; if (!K) return;
+  K.tour = { tabs: [['desc', 'Details', 'বিবরণ'], ['specs', 'Tour info', 'ট্যুরের তথ্য'], ['ship', 'Booking', 'বুকিং']], specs: [],
+    ship: ['📅 Book before the seats are full', '💳 A part in advance keeps your seat', '📞 We call to confirm the place and time'],
+    opt: { labels: ['Room sharing', 'Travel by', 'Persons'], sets: [['Room', ['4 persons', '3 persons', 'Couple']], ['Travel', ['Non-AC bus', 'AC bus', 'Train', 'Air']]],
+      quick: { 'Room sharing': ['4 persons', '3 persons', 'Couple', 'Single'], 'Travel by': ['Non-AC bus', 'AC bus', 'Train', 'Air', 'Launch'], Persons: ['1 person', '2 persons', '5 persons', '10 persons'] } } };
+  window.ROSE_KIND_OF.tour = 'tour';
+  var B = 'Bangladesh', F = {
+    food: ['Food Details', 'Available (pcs)', 'Delivery', [['type', 'Food type', 'খাবারের ধরন', 'Halal']], [['area', 'Delivery area', 'ডেলিভারি এলাকা', ''], ['hours', 'Order time', 'অর্ডারের সময়', '']], [['home', 'Home delivery', 'হোম ডেলিভারি'], ['pickup', 'Pickup from shop', 'দোকান থেকে নেওয়া যাবে']], ['weight', 'kg'], ['ingredients', 'ready']],
+    fashion: ['Clothing Details', 'Stock quantity', 'Shipping & Return', [['work', 'Work / Design', 'কাজ / ডিজাইন', ''], ['pieces', 'What is in the set', 'সেটে যা আছে', '']], [], [['stitched', 'Stitched', 'সেলাই করা']], [], ['fabric']],
+    grocery: ['Grocery Details', 'Stock quantity', 'Delivery & Return', [['brand', 'Brand', 'ব্র্যান্ড', ''], ['quality', 'Quality', 'মান', '']], [['deliver', 'Delivery time', 'ডেলিভারির সময়', '']], [['fresh', 'Fresh / cold item', 'তাজা / ঠান্ডা পণ্য'], ['organic', 'Organic', 'অর্গানিক']], ['kg'], ['weight', 'expiry']],
+    market: ['Product Details', 'Stock quantity', 'Shipping & Return', [['material', 'Material', 'উপকরণ', ''], ['origin', 'Made in', 'তৈরি', '']], [], [['emi', 'EMI available', 'কিস্তি সুবিধা']], ['kg'], []],
+    furniture: ['Furniture Details', 'Stock quantity', 'Delivery & Fitting', [['load', 'Max load', 'কত ওজন নেয়', ''], ['origin', 'Made in', 'তৈরি', B]], [['deliver', 'Delivery time', 'ডেলিভারির সময়', '3-7 days'], ['by', 'Delivery by', 'যেভাবে পৌঁছাবে', '']], [['order', 'Made to order', 'অর্ডারে তৈরি'], ['emi', 'EMI available', 'কিস্তি সুবিধা']], ['kg'], ['material', 'size']],
+    pharmacy: ['Medicine Details', 'Stock (strips / pcs)', 'Safety & Delivery', [['use', 'Used for', 'যে কাজে লাগে', ''], ['expiry', 'Expiry date', 'মেয়াদ', 'On the pack'], ['batch', 'DAR / Batch no.', 'DAR / ব্যাচ নং', ''], ['storage', 'Storage', 'রাখার নিয়ম', 'Below 30°C, dry place']], [['warning', 'Warning', 'সতর্কতা', '']], [['fridge', 'Keep in fridge', 'ফ্রিজে রাখতে হবে']], ['kg'], ['generic', 'strength', 'form', 'company', 'expiry']],
+    packaging: ['Print Details', 'Orders you can take', 'Design & Delivery', [], [['reprint', 'Reprint', 'আবার প্রিন্ট', '']], [['upload', 'Customer sends the design', 'কাস্টমার ডিজাইন দেবে'], ['proof', 'Free design proof', 'আগে ডিজাইন দেখানো হয়']], ['kg'], ['size', 'material', 'moq', 'time']],
+    beauty: ['Beauty Details', 'Stock quantity', 'Shipping & Return', [['ingredients', 'Main ingredients', 'মূল উপাদান', ''], ['batch', 'Batch no.', 'ব্যাচ নং', '']], [], [['original', '100% original', '১০০% আসল'], ['patch', 'Test on skin first', 'আগে ত্বকে পরীক্ষা করুন']], ['kg'], ['brand', 'expiry']],
+    electronics: ['Phone / Gadget Details', 'Stock quantity', 'Shipping & Return', [['display', 'Display', 'ডিসপ্লে', ''], ['camera', 'Camera', 'ক্যামেরা', '']], [], [['emi', 'EMI available', 'কিস্তি সুবিধা'], ['official', 'Official', 'অফিশিয়াল']], ['kg'], ['brand', 'model', 'warranty']],
+    islamic: ['Item Details', 'Stock quantity', 'Shipping & Return', [['itemtype', 'Item type', 'পণ্যের ধরন', ''], ['scent', 'Scent (attar)', 'সুগন্ধ (আতর)', ''], ['lasts', 'Lasts', 'কতক্ষণ থাকে', '']], [], [['noalcohol', 'Alcohol-free', 'অ্যালকোহলমুক্ত'], ['gift', 'Gift wrapping', 'গিফট প্যাক']], ['kg'], ['itemtype']],
+    books: ['Book Details', 'Stock quantity', 'Shipping & Return', [['edition', 'Edition', 'সংস্করণ', ''], ['isbn', 'ISBN', 'আইএসবিএন', ''], ['class', 'Class / Age', 'শ্রেণি / বয়স', ''], ['set', 'Books in the set', 'সেটে কয়টা বই', '']], [], [['preorder', 'Pre-order', 'প্রি-অর্ডার']], ['kg'], ['author', 'publisher', 'language']],
+    cake: ['Cake Details', 'Available cakes', 'Delivery', [['contains', 'Contains (allergy)', 'যা আছে (অ্যালার্জি)', 'Milk, egg, wheat'], ['shape', 'Shape', 'আকার', ''], ['keep', 'How to keep', 'রাখার নিয়ম', 'In the fridge, 2 days']], [['area', 'Delivery area', 'ডেলিভারি এলাকা', ''], ['before', 'Order before', 'যত আগে অর্ডার', '']], [['eggless', 'Egg-free possible', 'ডিম ছাড়া সম্ভব']], ['weight', 'kg', 'return'], ['flavour', 'ready']],
+    accessories: ['Watch / Accessory Details', 'Stock quantity', 'Shipping & Return', [['for', 'For', 'যার জন্য', ''], ['dial', 'Dial size', 'ডায়ালের মাপ', ''], ['movement', 'Movement', 'মুভমেন্ট', '']], [], [['giftbox', 'Gift box', 'গিফট বক্স']], ['kg'], ['brand', 'material']],
+    computer: ['Computer Part Details', 'Stock quantity', 'Shipping & Return', [['cores', 'Cores / Capacity', 'কোর / ধারণক্ষমতা', ''], ['power', 'Power (watt)', 'পাওয়ার (ওয়াট)', '']], [], [['emi', 'EMI available', 'কিস্তি সুবিধা'], ['assembly', 'Free PC assembly', 'ফ্রি পিসি সেটআপ']], ['kg'], ['brand', 'model', 'socket', 'warranty']],
+    industrial: ['Machine Part Details', 'Stock quantity', 'Setup & Delivery', [['part', 'Part / Model no.', 'পার্ট / মডেল নং', ''], ['output', 'Output', 'আউটপুট', '']], [['lead', 'Lead time', 'কত দিনে পাবেন', '']], [['setup', 'Engineer setup', 'ইঞ্জিনিয়ার সেটআপ'], ['manual', 'Manual (PDF)', 'ম্যানুয়াল (PDF)']], ['kg'], ['brand', 'part', 'rating', 'voltage']],
+    tour: ['Tour Details', 'Seats left', 'Booking Rules', [['duration', 'Duration', 'কত দিন', 'As in the name'], ['start', 'Start date', 'শুরুর তারিখ', ''], ['from', 'Start from', 'যেখান থেকে শুরু', 'Dhaka'], ['hotel', 'Hotel', 'হোটেল', ''], ['meals', 'Meals', 'খাবার', ''], ['included', 'Included', 'যা যা থাকছে', 'Travel, hotel, guide'], ['notin', 'Not included', 'যা থাকছে না', 'Personal cost'], ['group', 'Group size', 'কত জনের গ্রুপ', '']], [['advance', 'Advance to book', 'বুকিংয়ে অগ্রিম', ''], ['cancel', 'Cancel rule', 'বাতিলের নিয়ম', '']], [['child', 'Child price', 'শিশুর আলাদা দাম']], ['weight', 'kg', 'return'], ['duration', 'start', 'from', 'included']],
+  };
+  Object.keys(F).forEach(function (k) {
+    var x = K[k], f = F[k]; if (!x) return;
+    var have = x.specs.map(function (s) { return s[0]; });
+    x.specs = x.specs.concat(f[3].filter(function (s) { return have.indexOf(s[0]) < 0; })).map(function (s) { return [s[0], s[1], s[2], s[3], f[7].indexOf(s[0]) >= 0 ? '*' : '']; });
+    x.form = { details: f[0], stock: f[1], ship: f[2], more: f[4], sw: f[5], hide: f[6] };
+  });
+  // the all-products shop: tap what you add, the boxes change by themselves
+  window.ROSE_TYPES = [['🎧', 'Electronics', 'electronics'], ['👗', 'Clothing', 'fashion'], ['💄', 'Beauty', 'beauty'], ['🥔', 'Grocery', 'grocery'], ['💊', 'Medicine', 'pharmacy'], ['🛋️', 'Furniture', 'furniture'], ['⌚', 'Watch', 'accessories'], ['📕', 'Books', 'books'],
+    ['🍔', 'Food', 'food'], ['🎂', 'Cake', 'cake'], ['🕌', 'Islamic', 'islamic'], ['🖥️', 'Computer', 'computer'], ['⚡', 'Machine', 'industrial'], ['🏷️', 'Printing', 'packaging'], ['✈️', 'Tour', 'tour'], ['📦', 'Other', 'market']];
+  /** all boxes of a kind that show on the product page: [key, English, Bangla, example] */
+  window.ROSE_ALL_SPECS = function (x) { return x.form ? x.specs.concat(x.form.more, x.form.sw.map(function (s) { return [s[0], s[1], s[2], '']; })) : x.specs; };
 })();
