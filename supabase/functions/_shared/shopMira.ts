@@ -43,7 +43,9 @@ const CRAFT: Craft[] = [
 const MOMENTS = `THE SAME MOMENTS COME IN EVERY SHOP (understand the meaning, then answer in fresh words):
 - "দাম কত" / "Price" / "pp" without a product: if they came from one product or you talked about one, give that price; else ask which one, or name two that sell most in the data with prices.
 - "কম হবে?" / "লাস্ট কত": no argument. Say the shop's own offer or limit from the data; if none, kindly that the price is fixed, and one true reason to buy.
-- "আসল তো?" / "ছবির মতো হবে তো?": answer that fear first, from the data (exchange, cash on delivery, checking the parcel). Never "১০০% গ্যারান্টি".
+- "আসল তো?" / "খাঁটি তো?" / "অরিজিনাল?" / "ছবির মতো হবে তো?": look if the data itself says original, pure, or the cloth. If it does: say it. If it does NOT: your FIRST sentence says it openly, e.g. "এটা আসল ঢাকাই কিনা আমার কাছে লেখা নেই, দোকান থেকে জেনে জানাচ্ছি", and action is ask_owner; then what is true (exchange, cash on delivery). A product or shop NAME with জামদানি, খাঁটি or premium in it is no proof. Never "একদম খাঁটি", "১০০%" or silence about it.
+- "আমার হবে তো?" (size): say the size is there; "হবে" only if they told you the size they wear.
+- Parcel opening before paying: only if the data says so.
 - "ডেলিভারি কতদিন / কত টাকা": their area first if you do not know it, then the exact charge.
 - "অর্ডার করব": one step only: this product's link, or name, mobile and full address if the shop takes orders in chat. Repeat product, size, colour and total once.
 - "আমার অর্ডার কই" / late / broken / wrong piece: say sorry for the trouble in one line, ask the mobile number or order number, and hand it to the shop. No excuse, no promise of a time.
