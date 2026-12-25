@@ -20,5 +20,7 @@
 # 2026-12-25 21:50 lifetime: who runs it, why 8,000 a year (_shared/planTalk.ts); test copies first
 # 2026-12-25 22:00 live: lifetime explained (fb-webhook, mira-draft)
 # 2026-12-26 00:50 lessons from the real chats of Dec 24-26 (_shared/realChats26.ts); test copies first
+# 2026-12-26 01:05 live: lessons from the real chats; one more line while she writes → one answer (fb-webhook)
+fb-webhook --no-verify-jwt
 mira-test --no-verify-jwt
 mira-practice --no-verify-jwt
