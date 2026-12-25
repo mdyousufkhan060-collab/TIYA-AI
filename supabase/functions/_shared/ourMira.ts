@@ -15,7 +15,7 @@ import { HUMAN_LINE } from "./freshReply.ts";
 import { SURE_LINE } from "./sureGate.ts";
 import { gaveNumber, VOICE_LINE, withVoiceAsk } from "./leaveVoice.ts"; // 🔒 Dec 25 2026
 import { noFreeSite, PLAIN_LINE } from "./plainWords.ts"; // 🔒 Dec 25 2026
-import { noSpeedPromise, STEADY, steadyNow } from "./steadyAnswers.ts"; // 🔒 Dec 25 2026 21:10: true answers under pressure
+import { dropAsked, noSpeedPromise, STEADY, steadyNow } from "./steadyAnswers.ts"; // 🔒 Dec 25 2026 21:10: true answers under pressure
 import { calmReply, chatSense } from "./chatSense.ts"; // 🔒 Dec 25 2026 15:37: remembers what was already said and asked
 
 /** how people here really write; true for every shop */
@@ -90,6 +90,6 @@ export async function ourMira(i: OurIn, ask: Ask): Promise<OurOut | null> {
   }
   const known = new Set(designKinds().map((d) => d.key)), shown = past.filter((p) => p.me).map((p) => p.body).join("\n");
   const designs = (Array.isArray(j.designs) ? j.designs : []).map(String).filter((k: string) => known.has(k) && !shown.includes(designUrl(k))).slice(0, 1);
-  return { action: ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner", reply: withVoiceAsk(calmReply(noSpeedPromise(noFreeSite(String(j.reply || "").replace(/\*\*|__/g, "").trim())), i.text, past), i.text, lang === "bn"), designs, lang,
+  return { action: ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner", reply: withVoiceAsk(calmReply(dropAsked(noSpeedPromise(noFreeSite(String(j.reply || "").replace(/\*\*|__/g, "").trim())), past), i.text, past), i.text, lang === "bn"), designs, lang,
     kind: String(j.kind || "other"), percent: Number(j.percent) > 0 ? Number(j.percent) : null, owner_note: String(j.owner_note || ""), sure: j.sure == null ? undefined : Number(j.sure), understood: String(j.understood || "").slice(0, 200) };
 }
