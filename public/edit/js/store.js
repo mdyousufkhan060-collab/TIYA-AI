@@ -1,6 +1,7 @@
 // MY ROSE BD Editing — project data, media files, undo/redo and saving on the device (IndexedDB).
 // Nothing is uploaded: videos, photos and sounds stay on the user's own phone/PC.
 
+import { hasCurve, curveDur } from './speedcurve.js'; // 🔒 Dec 25 2026: speed curves
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 
 export const RATIOS = { '9:16': [9, 16], '16:9': [16, 9], '1:1': [1, 1], '4:5': [4, 5], '3:4': [3, 4], '4:3': [4, 3], '2:1': [2, 1], '2.35:1': [2.35, 1], '1.85:1': [1.85, 1], '5.8': [9, 19.5], 'original': null };
@@ -118,7 +119,7 @@ export function listOf(kind) { return S.P[{ clip: 'clips', overlay: 'overlays', 
 export function selected() { return S.sel ? findItem(S.sel.id) : null; }
 
 // ---------- timing helpers ----------
-export const clipDur = c => Math.max(0.05, (c.out - c.in) / (c.speed || 1));
+export const clipDur = c => Math.max(0.05, hasCurve(c) ? curveDur(c) : (c.out - c.in) / (c.speed || 1)); // speedcurve.js
 // main track layout: starts overlap by the transition length
 export function layout(P) {
   const out = []; let t = 0;
@@ -203,7 +204,7 @@ export function listProjects() {
 export async function openProject(id) {
   const rec = await tx('projects', 'readonly', s => s.get(id));
   if (!rec) return null;
-  const P = JSON.parse(rec.json);
+  const P = JSON.parse(rec.json); if (/"lut":"l/.test(rec.json)) await (await import('./luts.js')).loadLuts();
   for (const mid of usedMedia(P)) {
     if (media.has(mid)) continue;
     const mr = await tx('media', 'readonly', s => s.get(mid));

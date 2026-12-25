@@ -4,6 +4,7 @@ import { media, layout, clipDur, totalDur, canvasSize } from './store.js';
 import { renderCover } from './cover.js'; // Dec 25 2026: the project's cover = the first picture of the file
 import { ensureFonts } from './fonts.js'; // Dec 24 2026: load the fonts the texts use before the first frame
 import { drawFrame } from './render.js';
+import { srcOf } from './speedcurve.js';
 import { mixProject } from './audiomix.js';
 import { Mp4Writer } from './mp4.js';
 import { endPick, drawEnd } from './endcard.js';
@@ -91,7 +92,7 @@ export async function exportVideo(P, opts) {
   const L = layout(P);
   const frames = Math.max(1, Math.round(total * fps)), endFrames = Math.round(endLen * fps);
   const tol = 0.5 / fps;
-  const srcTime = (it, lt) => it.reverse ? Math.max(it.in, it.out - lt * it.speed) : Math.min(it.out - 0.001, it.in + lt * it.speed);
+  const srcTime = (it, lt) => it.reverse ? Math.max(it.in, srcOf(it, lt)) : Math.min(it.out - 0.001, srcOf(it, lt)); // speedcurve.js
 
   const paintAt = async (c, t, tag) => {
     const seeks = [];

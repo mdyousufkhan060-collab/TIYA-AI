@@ -1,11 +1,13 @@
 // MY ROSE BD Editing — live preview: plays the timeline on a canvas, with sound, in sync.
-import { kfTick } from './keyframes.js';
+import { kfTick, kfItem } from './keyframes.js';
 import { needsVision, processItem, visEl } from './vision.js';
 import { clockStart, clockNext, follow } from './clock.js'; // Dec 25 2026: the video leads, the clock follows
 import { S, media, layout, clipDur, totalDur, canvasSize, emit } from './store.js';
 import { drawFrame } from './render.js';
 import { endLen, fullDur } from './ending.js';
 import { endPick, drawEnd } from './endcard.js';
+import { srcOf, ltOf, rateOf, hasCurve } from './speedcurve.js'; // 🔒 Dec 25 2026
+import { setLoud, loudOf } from './audiogain.js'; // 🔒 Dec 25 2026: louder than 100 %, channels
 import { holdStrips, stripFocus, loadedFrame } from './strip.js';
 
 export const logo = new Image(); logo.src = '/edit/img/rose-white.png';
@@ -56,20 +58,20 @@ function items() {
   for (const x of [...out]) if (x.it.denoise && x.it.cleanMedia && media.get(x.it.cleanMedia)) { out.push({ ...x, it: { ...x.it, id: x.it.id + '_c', media: x.it.cleanMedia, denoise: false } }); x.silent = true; }
   return out;
 }
-const srcTime = (it, lt) => it.reverse ? Math.max(it.in, it.out - lt * it.speed) : Math.min(it.out - 0.001, it.in + lt * it.speed);
+const srcTime = (it, lt) => it.reverse ? Math.max(it.in, srcOf(it, lt)) : Math.min(it.out - 0.001, srcOf(it, lt)); // speedcurve.js
 
 function volAt(x, lt) {
-  const it = x.it; let v = Math.min(1, it.volume ?? 1);
+  const it = kfItem(x.it, lt); let v = loudOf(it);
   if (it.fadeIn && lt < it.fadeIn) v *= lt / it.fadeIn;
   if (it.fadeOut && lt > x.dur - it.fadeOut) v *= Math.max(0, (x.dur - lt) / it.fadeOut);
   if (x.main && x.tin && lt < x.tin) v *= lt / x.tin;
   if (x.main && x.tout && lt > x.dur - x.tout) v *= Math.max(0, (x.dur - lt) / x.tout);
-  return Math.max(0, Math.min(1, v));
+  return Math.max(0, v);
 }
 
 // two parts of one video that were only split keep one open video: nothing has to start again at the cut
 function adopt(all, i) {
-  const x = all[i], p = all[i - 1]; if (!x.main || !p || !p.main || x.tin || x.it.reverse || p.it.reverse || p.it.media !== x.it.media || (p.it.speed || 1) !== (x.it.speed || 1) || Math.abs(p.it.out - x.it.in) > 0.05) return false;
+  const x = all[i], p = all[i - 1]; if (!x.main || !p || !p.main || hasCurve(x.it) || hasCurve(p.it) || x.tin || x.it.reverse || p.it.reverse || p.it.media !== x.it.media || (p.it.speed || 1) !== (x.it.speed || 1) || Math.abs(p.it.out - x.it.in) > 0.05) return false;
   return true;
 }
 let lead = null; // the video (or sound) the clock follows while playing
@@ -95,11 +97,11 @@ function sync(t, hard) {
       continue;
     }
     const want = srcTime(x.it, lt);
-    e.volume = x.silent ? 0 : volAt(x, lt); e.muted = e.volume <= 0.001;
-    if (playing && !x.it.reverse) {
-      const rate = Math.max(0.0625, Math.min(16, x.it.speed || 1));
+    setLoud(e, x.silent ? 0 : volAt(x, lt), x.it.chan); e.preservesPitch = !x.it.pitch;
+    if (playing && !x.it.reverse && rateOf(x.it, lt) <= 16) {
+      const cu = hasCurve(x.it), q = rateOf(x.it, lt), rate = Math.max(0.0625, Math.min(16, cu ? Math.pow(1.06, Math.round(Math.log(q) / Math.log(1.06))) : q)); // a curve moves in small steps, so the sound stays whole
       const mine = !hard && !lead && !e.ended && (x.main && !String(x.it.id).endsWith('_c') || !all.some(q => q.main && t >= q.start && t < q.start + q.dur && !q.it.reverse && (media.get(q.it.media) || {}).kind === 'video'));
-      if (mine || hard) { if (!lead && !e.ended) lead = { e, start: x.start, in: x.it.in, speed: rate }; if (Math.abs(e.playbackRate - rate) > 0.001) e.playbackRate = rate; }
+      if (mine || hard) { if (!lead && !e.ended) lead = { e, start: x.start, in: x.it.in, speed: rate, at: cu ? s => x.start + ltOf(x.it, s) : null }; if (Math.abs(e.playbackRate - rate) > 0.001) e.playbackRate = rate; }
       if (hard) { if (Math.abs(e.currentTime - want) > 0.02) { try { e.currentTime = want; } catch (z) {} } }
       // the leading video is only moved when it is really somewhere else (a cut), never to catch up
       else if (mine) { if (!e.seeking && Math.abs(e.currentTime - want) > 1) { try { e.currentTime = want; } catch (z) {} } }

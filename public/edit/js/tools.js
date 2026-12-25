@@ -22,6 +22,9 @@ import { textEditor } from './textpanel.js'; // Dec 24 2026: one CapCut-style te
 import { openCover } from './coverpage.js';
 import { ratioPanel } from './ratiopanel.js';
 import { VISION_ACTIONS } from './visiontools.js';
+import { clipPanel } from './clippanel.js'; // 🔒 Dec 25 2026 11:25: Video · Audio · Speed · Animation · Adjust
+import { soundOf } from './soundchain.js';
+import { hasCurve, cutCurve, usedAt, srcOf, timeAt } from './speedcurve.js';
 import { ENDING_TOOLS, ENDING_ACTIONS } from './ending.js';
 import { AFX, fxMediaFor } from './audiofx.js';
 import { autoCut } from './autocut.js';
@@ -165,7 +168,7 @@ export const ADD_TOOLS = [
 ].map(x => [x[0], x[1], x[2], x[3] || 'ok']);
 
 const VB = { noise: ['noise', '∿', 'Reduce noise', 'noise'], isolate: ['isolate', '🎙', 'Isolate voice', 'isolate'], enhvoice: ['enhvoice', '✦', 'Enhance voice', 'enhance'] };
-const voiceBtns = (it, ks) => ks.map(k => { const [id, ic, n, m] = VB[k]; return [id, ic, n, 'ok', !!it.denoise && (it.voiceMode || 'noise') === m]; });
+const voiceBtns = (it, ks) => ks.map(k => { const [id, ic, n, m] = VB[k]; return [id, ic, n, 'ok', !!soundOf(it)[{ noise: 'noise', isolate: 'iso', enhance: 'enh' }[m]]]; });
 function clipTools(it, overlay) {
   const img = it.type === 'image';
   const ok = (...x) => [...x, 'ok'], nx = (...x) => [...x, 'next'], sn = (...x) => [...x, 'soon'];
@@ -180,7 +183,7 @@ function clipTools(it, overlay) {
     ok('opacity', '◌', 'Opacity'), ['motionblur', '≋', 'Motion blur', 'ok', (it.mblur || 0) > 0.01], sn('lipsync', '◡', 'Lip sync'), ok('transform', '⤡', 'Transform'), ['reframe', '⬚', 'Auto reframe', 'ok', !!(it.vis && it.vis.reframe)]);
   if (!img) t.push(['stabilize', '⌸', 'Stabilize', 'ok', !!it.stab]);
   t.push(sn('camtrack', '⌖', 'Camera tracking'));
-  if (!img) t.push(ok('tts', '♪', 'Audio generator'), ok('extract', '♫', 'Extract audio'), ...voiceBtns(it, ['isolate', 'noise']), ['audiofx', '⟳', 'Audio effects', 'ok', !!it.denoise && String(it.voiceMode || '').startsWith('fx:')], ...voiceBtns(it, ['enhvoice']), ok('translate', '文', 'Translate'));
+  if (!img) t.push(ok('tts', '♪', 'Audio generator'), ok('extract', '♫', 'Extract audio'), ...voiceBtns(it, ['isolate', 'noise']), ['audiofx', '⟳', 'Audio effects', 'ok', !!soundOf(it).fx], ...voiceBtns(it, ['enhvoice']), ok('translate', '文', 'Translate'));
   if (!img && !overlay) t.push(ok('freeze', '❚❚', 'Freeze'));
   if (!img) t.push(ok('reverse', '⟲', 'Reverse'));
   t.push(ok('mask', '▣', 'Mask'));
@@ -204,7 +207,7 @@ export function toolsFor(sel) {
     if (it.caption) return [['split', '✂', 'Split'], ['tedit', 'Aa', 'Style'], ['capedit', '☰', 'Edit captions'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete'], ['caphl', '✦', 'Highlight']].map(x => [...x, 'ok']);
     return [['tedit', '✎', 'Edit'], ['textfx', '✦', 'Effects'], ['tstyle', 'Aa', 'Styles'], ['tfont', 'F', 'Fonts'], ['tsize', '⤡', 'Size'], ['tanim', '➚', 'Animations'], ['split', '✂', 'Split'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete']].map(x => [...x, 'ok']);
   }
-  if (sel.kind === 'audio') return [['split', '✂', 'Split'], ['volume', '🔊', 'Volume'], ['speed', '⇆', 'Speed'], ['beats', '⚑', 'Beats'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete']].map(x => [...x, 'ok']).concat(voiceBtns(it, ['noise', 'isolate', 'enhvoice']), [['audiofx', '⟳', 'Audio effects', 'ok', !!it.denoise && String(it.voiceMode || '').startsWith('fx:')]]);
+  if (sel.kind === 'audio') return [['split', '✂', 'Split'], ['volume', '🔊', 'Volume'], ['speed', '⇆', 'Speed'], ['beats', '⚑', 'Beats'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete']].map(x => [...x, 'ok']).concat(voiceBtns(it, ['noise', 'isolate', 'enhvoice']), [['audiofx', '⟳', 'Audio effects', 'ok', !!soundOf(it).fx]]);
   return ADD_TOOLS;
 }
 
@@ -393,9 +396,7 @@ const ACTIONS = {
       const B = JSON.parse(JSON.stringify(it)); B.id = uid();
       if (kind === 'text') { const a = t - st; B.start = t; B.dur = it.dur - a; it.dur = a; if (B.kf) B.kf = kfShift(B.kf, a); }
       else {
-        const lt = t - st, sp = it.speed || 1;
-        if (it.reverse) { const src = it.out - lt * sp; B.out = src; it.in = src; }
-        else { const src = it.in + lt * sp; it.out = src; B.in = src; }
+        cutAt(it, B, t - st);
         if (kind !== 'clip') B.start = t;
         if (kind === 'clip') { B.trans = it.trans; it.trans = { type: 'none', dur: 0.5 }; }
       }
@@ -498,7 +499,7 @@ const ACTIONS = {
     // (photo for photo keeps the length that was set). What was made from the old file is dropped.
     const len = m.kind === 'image' ? (it.type === 'image' ? it.out - it.in : 3) : Math.max(0.1, m.dur || 3);
     player.forget(it.id); player.forget(it.id + '_c');
-    change(() => { it.media = m.id; it.type = m.kind; it.in = 0; it.out = len; it.speed = 1; it.reverse = false; delete it.stab; delete it.cleanMedia; delete it.denoise; delete it.voiceMode; }, 'project');
+    change(() => { it.media = m.id; it.type = m.kind; it.in = 0; it.out = len; it.speed = 1; delete it.sc; delete it.velo; delete it.snd; delete it.norm; it.reverse = false; delete it.stab; delete it.cleanMedia; delete it.denoise; delete it.voiceMode; }, 'project');
     toast('Changed');
   },
   async freeze(it) {
@@ -512,11 +513,11 @@ const ACTIONS = {
     const t = S.t;
     change(P => {
       const i = P.clips.findIndex(x => x.id === it.id);
-      const fr = { ...JSON.parse(JSON.stringify(it)), id: uid(), media: m.id, type: 'image', in: 0, out: 2, speed: 1, reverse: false, volume: 0, trans: { type: 'none', dur: 0.5 }, anim: { in: 'none', out: 'none', dur: 0.5 } };
-      const lt = t - st, sp = it.speed || 1;
+      const fr = { ...JSON.parse(JSON.stringify(it)), id: uid(), media: m.id, type: 'image', in: 0, out: 2, speed: 1, sc: undefined, velo: undefined, reverse: false, volume: 0, trans: { type: 'none', dur: 0.5 }, anim: { in: 'none', out: 'none', dur: 0.5 } };
+      const lt = t - st;
       if (lt > 0.05 && lt < d - 0.05) {
         const B = JSON.parse(JSON.stringify(it)); B.id = uid();
-        if (it.reverse) { const src = it.out - lt * sp; B.out = src; it.in = src; } else { const src = it.in + lt * sp; it.out = src; B.in = src; }
+        cutAt(it, B, lt);
         B.trans = it.trans; it.trans = { type: 'none', dur: 0.5 };
         P.clips.splice(i + 1, 0, fr, B);
       } else P.clips.splice(lt <= 0.05 ? i : i + 1, 0, fr);
@@ -527,7 +528,7 @@ const ACTIONS = {
   extract(it) {
     if (it.reverse) return toast('Sound cannot be taken from a reversed clip');
     const st = startOf(it);
-    const a = { id: uid(), media: it.media, start: st, in: it.in, out: it.out, speed: it.speed, volume: it.volume ?? 1, fadeIn: 0, fadeOut: 0 };
+    const a = { id: uid(), media: it.media, start: st, in: it.in, out: it.out, speed: it.speed, ...Object.fromEntries(['sc', 'pitch', 'snd', 'norm', 'chan', 'denoise', 'cleanMedia', 'voiceMode'].filter(k => it[k] != null).map(k => [k, JSON.parse(JSON.stringify(it[k]))])), volume: it.volume ?? 1, fadeIn: 0, fadeOut: 0 };
     change(P => { P.audios.push(a); it.volume = 0; });
     toast('Sound moved to its own track');
   },
@@ -555,13 +556,19 @@ const ACTIONS = {
     openPanel('beats', 'Beats', b => {
       note(b, 'Marks the beats. Cut your clips on the marks to match the music.');
       buttons(b, [
-        ['✦ Auto beats', async () => { toast('Finding beats…'); const bs = await findBeats(it.media, it.in, it.out), st0 = startOf(it); change(P => { P.beats = bs.map(x => +(st0 + x / (it.speed || 1)).toFixed(2)); }); toast(bs.length + ' beats marked'); }, 'btn-red'],
+        ['✦ Auto beats', async () => { toast('Finding beats…'); const bs = await findBeats(it.media, it.in, it.out), st0 = startOf(it); change(P => { P.beats = bs.map(x => +(st0 + timeAt(it, x)).toFixed(2)); }); toast(bs.length + ' beats marked'); }, 'btn-red'],
         ['+ Mark here', () => change(P => { P.beats = [...(P.beats || []), +S.t.toFixed(2)].sort((a, b) => a - b); })],
         ['Clear', () => change(P => { P.beats = []; })],
       ]);
     });
   },
 };
+
+// 🔒 Dec 25 2026 11:25 (owner): these buttons open the clip panel at the right page; the panels above stay for the cover page and as they were
+const onClip = (tab, sub, old) => it => { if (it && it.id !== 'cover' && it.media) return clipPanel(it, tab, sub); if (old) return old(it); };
+for (const [k, tab, sub] of [['speed', 'Speed'], ['volume', 'Audio', 'Basic'], ['noise', 'Audio', 'Basic'], ['isolate', 'Audio', 'Basic'], ['enhvoice', 'Audio', 'Basic'], ['audiofx', 'Audio', 'Voice changer'], ['transform', 'Video', 'Basic'], ['opacity', 'Video', 'Basic'], ['motionblur', 'Video', 'Basic'], ['mask', 'Video', 'Mask'], ['removebg', 'Video', 'Remove BG'], ['retouch', 'Video', 'Retouch'], ['adjust', 'Adjust']]) ACTIONS[k] = onClip(tab, sub, ACTIONS[k]);
+ACTIONS.anim = (old => it => (S.sel && S.sel.kind !== 'text' && it && it.media && it.id !== 'cover' ? clipPanel(it, 'Animation') : old(it)))(ACTIONS.anim);
+ACTIONS.clippanel = it => { if (it) clipPanel(it); };
 
 const STICKERS = {
   Trending: '😀😂🤣😍🥰😘😎🤩🥳😢😭😡🤔🙄😴🤯👍👎👏🙌🙏💪🔥💯✨⭐🌟💥',
@@ -671,6 +678,11 @@ function animTabs(it, isText) {
       Out: body => { const PO = isText ? TAP_OUT_CATS() : {}; catTiles(body, { Basic: list(ANIMS), ...PO, ...OUT_CATS() }, () => it.anim.out, k => { it.anim.out = k; }, { startCat: catOf(it.anim.out, { ...PO, ...OUT_CATS() }), icon: k => AN_ICON[k] || '➚', demo: k => AN_ICON[k] ? animDemo(k, 'out', isText) : String(k).startsWith('p:') ? tapDemo(k, 'out') : libDemo('out', k, isText), preview: () => { const [, b] = itemSpan(it); const d = (it.anim.dur || 0.5) + 0.6; previewPart(b - d, d); } }); lenSlider(body, it); },
       Combo: body => { const PC = isText ? TAP_LOOP_CATS() : {}; catTiles(body, { Basic: list(COMBOS), ...PC, ...COMBO_CATS() }, () => it.anim.combo || 'none', k => { it.anim.combo = k; }, { startCat: catOf(it.anim.combo, { ...PC, ...COMBO_CATS() }), icon: k => AN_ICON[k] || '〰', demo: k => AN_ICON[k] ? animDemo(k, 'combo', isText) : String(k).startsWith('p:') ? tapDemo(k, 'combo') : libDemo('combo', k, isText), preview: () => { const [a, b] = itemSpan(it); previewPart(a, Math.min(2.5, b - a)); } }); if (isText) slider(body, 'Speed', () => it.anim.speed || 1, v => { it.anim.speed = v; }, { min: 0.25, max: 3, step: 0.05, fmt: v => (+v).toFixed(2) + '×' }); },
   };
+}
+/** split at local second lt: it = the first part, B = the second. A speed curve is cut at the same place */
+function cutAt(it, B, lt) {
+  const src = srcOf(it, lt), c = hasCurve(it) ? cutCurve(it.sc, usedAt(it, lt) / (it.out - it.in)) : null;
+  if (it.reverse) { B.out = src; it.in = src; } else { it.out = src; B.in = src; } if (c) [it.sc, B.sc] = c;
 }
 const catOf = (k, cats) => { for (const [c, m] of Object.entries(cats)) if (k && m[k]) return c; return 'Basic'; };
 function noKey(b) {

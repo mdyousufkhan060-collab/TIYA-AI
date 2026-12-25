@@ -2,10 +2,11 @@
 // ON: texts, stickers, overlays and sounds belong to the main clip under which they start. When that clip moves, gets
 // shorter or faster, they move with it; when it is deleted, what lies completely under it goes too. OFF: they stay in place.
 // Works after the tools have changed the main track, so no tool had to be changed. Undo brings everything back in one step.
+import { srcOf, ltOf } from './speedcurve.js'; // 🔒 Dec 25 2026
 import { S, on, layout, clipDur, scheduleSave } from './store.js';
 
 let P0 = null, base = [];
-const key = L => L.map(l => [l.clip.id, l.start.toFixed(4), l.dur.toFixed(4), l.clip.in, l.clip.speed, l.clip.out, !!l.clip.reverse].join()).join('|');
+const key = L => L.map(l => [l.clip.id, l.start.toFixed(4), l.dur.toFixed(4), l.clip.in, l.clip.speed, l.clip.out, !!l.clip.reverse, l.clip.sc ? JSON.stringify(l.clip.sc.p) : ''].join()).join('|');
 const shot = () => layout(S.P).map(l => ({ id: l.clip.id, start: l.start, dur: l.dur, in: l.clip.in || 0, out: l.clip.out, speed: l.clip.speed || 1, rev: !!l.clip.reverse, clip: { ...l.clip } }));
 function remember() { P0 = S.P; base = S.P ? shot() : []; }
 
@@ -25,8 +26,8 @@ function follow() {
       const later = base.filter(l => x.start >= l.start - 0.001).pop(); if (later) a = later;  // inside a transition: the newer clip
       const n = byId.get(a.id), off = x.start - a.start;
       if (!n) { if (added) return true; if (x.start + lenOf(x) <= a.start + a.dur + 0.05) return false; const i = base.indexOf(a), nx = base.slice(i + 1).find(l => byId.has(l.id)); x.start = nx ? byId.get(nx.id).start : Math.min(a.start, total(now)); return true; }
-      const src = a.rev ? a.out - off * a.speed : a.in + off * a.speed;   // which moment of the clip it sits on
-      const o = n.rev === a.rev ? (n.rev ? n.out - src : src - n.in) / n.speed : off;
+      const src = srcOf(a.clip, off);   // which moment of the clip it sits on
+      const o = n.rev === a.rev ? ltOf(n.clip, src) : off;
       x.start = +Math.max(0, n.start + Math.max(0, Math.min(Math.max(0, n.dur - 0.1), o))).toFixed(4); return true;
     });
   }

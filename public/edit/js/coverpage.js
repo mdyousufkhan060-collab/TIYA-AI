@@ -1,6 +1,7 @@
 // MY ROSE BD Editing — the Cover page like CapCut's (owner, Dec 25 2026): Select from video (swipe the pictures under the
 // white line) · Select from album · Add text (the same text panel as everywhere) · Edit more (Stickers, Filters, Adjust).
 // The cover is saved with the project, shows on the timeline and in My projects, and is the first picture of the export.
+import { srcOf } from './speedcurve.js';
 import { S, media, on, change, layout, totalDur, probeMedia, uid } from './store.js';
 import * as player from './player.js';
 import { frameAt } from './strip.js';
@@ -84,7 +85,7 @@ function strip() {
 }
 function tiles() {
   const L = layout(S.P), n = count(), D = vlen();
-  pg.querySelectorAll('.cv-in i').forEach((x, i) => { const t = (i + 0.5) / n * D, l = L.find(q => t >= q.start && t < q.end); if (!l) return; const m = media.get(l.clip.media) || {}, lt = (t - l.start) * (l.clip.speed || 1), u = m.kind === 'image' ? m.thumb : frameAt(m, l.clip.reverse ? l.clip.out - lt : l.clip.in + lt); if (u && x._u !== u) { x._u = u; x.style.backgroundImage = `url("${u}")`; } });
+  pg.querySelectorAll('.cv-in i').forEach((x, i) => { const t = (i + 0.5) / n * D, l = L.find(q => t >= q.start && t < q.end); if (!l) return; const m = media.get(l.clip.media) || {}, u = m.kind === 'image' ? m.thumb : frameAt(m, srcOf(l.clip, t - l.start)); if (u && x._u !== u) { x._u = u; x.style.backgroundImage = `url("${u}")`; } });
 }
 // ---------- text and more ----------
 function addText() {

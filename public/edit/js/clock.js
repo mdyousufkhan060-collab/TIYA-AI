@@ -16,7 +16,7 @@ export function clockNext(t, dt, lead) {
     return { t: t + dt, wait: false };
   }
   held = 0;
-  const at = lead.start + (e.currentTime - lead.in) / lead.speed, err = at - (t + dt);
+  const at = lead.at ? lead.at(e.currentTime) : lead.start + (e.currentTime - lead.in) / lead.speed, err = at - (t + dt);
   // small difference: slide; big one (the page itself was stuck): take the video's place. Never backwards
   const step = Math.abs(err) > 0.35 ? dt + err : dt + err * 0.12;
   return { t: t + Math.max(0, step), wait: false };

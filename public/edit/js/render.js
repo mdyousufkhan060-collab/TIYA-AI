@@ -7,6 +7,9 @@ import { drawVA } from './vanim.js';
 import { inState, comboState, textAnim, textPartState, newState } from './animlib.js';
 import { genFilter } from './filtergen.js';
 import { centerFor } from './vision.js';
+import { srcOf } from './speedcurve.js'; // 🔒 Dec 25 2026: Adjust, Mask, Blend, Speed (grade.js, masks.js, layerfx.js)
+import { gradeEl } from './grade.js';
+import { needSheet, onSheet, cutOut, velocity } from './layerfx.js';
 import { stabAt } from './stabilize.js';
 import { ccFilter } from './ccfilters.js';
 import { fxRecipe, fxExtra, fxMove } from './ccfx.js';
@@ -209,6 +212,10 @@ function srcSize(el) {
 // 🔒 Dec 25 2026: a clip with a new Animation is painted still on its own canvas, then moved / cut / lit (vanim.js)
 const STILL = { in: 'none', out: 'none', combo: 'none' };
 export function drawMedia(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes) {
+  if (el && needSheet(it)) return onSheet(ctx, it, W, H, c => paintMedia(c, it, el, W, H, lt, dur, isOverlay, mod, boxes));
+  return paintMedia(ctx, it, el, W, H, lt, dur, isOverlay, mod, boxes);
+}
+function paintMedia(ctx, it, el, W, H, lt, dur, isOverlay, mod, boxes) {
   const J = el && vaJobs(it.anim, lt, dur); if (!J) return drawStill(ctx, it, el, W, H, lt, dur, isOverlay, mod, boxes);
   const [sw, sh] = srcSize(el); if (sw < 2) return;
   const k = kfItem(it, lt), c = k.crop || { l: 0, t: 0, r: 0, b: 0 }, tf = k.tf || {}, cw = Math.max(2, sw * (1 - c.l - c.r)), ch = Math.max(2, sh * (1 - c.t - c.b)), z = tf.scale || 1;
@@ -230,7 +237,7 @@ function drawStill(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes) {
   const a = animState(it.anim, lt, dur);
   const tf = it.tf || {};
   let scale = (tf.scale || 1) * a.scale * (mod.scale || 1), dx = a.dx * W + (mod.dx || 0), dy = a.dy * H + (mod.dy || 0);
-  if (it.stab) { const st = it.reverse ? (it.out - lt * (it.speed || 1)) : ((it.in || 0) + lt * (it.speed || 1)); const [sx2, sy2] = stabAt(it.stab, st); scale *= 1.08; dx += sx2 * bw * scale; dy += sy2 * bh * scale; }
+  if (it.stab) { const st = srcOf(it, lt); const [sx2, sy2] = stabAt(it.stab, st); scale *= 1.08; dx += sx2 * bw * scale; dy += sy2 * bh * scale; }
   if (!isOverlay && it.vis && it.vis.reframe) { const c = centerFor(it); if (c) { const mx = Math.max(0, (bw - W) / 2), my = Math.max(0, (bh - H) / 2); dx += Math.max(-mx, Math.min(mx, (0.5 - c[0]) * bw)); dy += Math.max(-my, Math.min(my, (0.5 - c[1]) * bh)); } }
   const R = fxRecipe(it.effect); // Dec 24 2026: CapCut effect names (ccfx.js) run on the effects below
   const e = R ? R.b : (it.effect || 'none'), prog = dur > 0 ? lt / dur : 0;
@@ -240,8 +247,9 @@ function drawStill(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes) {
   if (e === 'shake' || e === 'rgb') { dx += Math.sin(lt * 41) * 0.012 * W; dy += Math.cos(lt * 33) * 0.01 * H; }
   if (e === 'beatzoom') scale *= 1 + 0.08 * Math.max(0, 1 - (lt % 0.5) * 6);
   if (R && R.mo) { const [ms, mdx] = fxMove(R, lt, prog, W); scale *= ms; dx += mdx; }
-  const pxScale = H / 1920;
-  let filt = filterString(it, pxScale);
+  const pxScale = H / 1920, raw = el, VE = velocity(it, lt, pxScale); if (VE) { dx += VE.dx * W; dy += VE.dy * H; scale *= VE.s; }
+  el = gradeEl(it, el, lt, bw * scale * sw / cw, c); const gx = (el.videoWidth || el.naturalWidth || el.width) / sw, gsx = sx * gx, gsy = sy * gx, gcw = cw * gx, gch = ch * gx;
+  let filt = filterString(it, pxScale) + (VE ? VE.f : '');
   if (a.blur > 0.01) filt += ' blur(' + (a.blur * 22 * pxScale).toFixed(1) + 'px)';
   const pre = (getFilter(it.filter) || FILTERS.none).f;
   if (R && R.f) filt += ' ' + R.f;
@@ -258,14 +266,14 @@ function drawStill(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes) {
   const cx = W / 2 + (tf.x || 0) * W + dx, cy = H / 2 + (tf.y || 0) * H + dy;
   ctx.translate(cx, cy);
   ctx.rotate(((tf.rot || 0) + a.rot + (mod.rot || 0)) * Math.PI / 180);
-  ctx.scale(scale * (tf.flip ? -1 : 1), scale * (tf.flipV ? -1 : 1));
+  ctx.scale(scale * (tf.flip ? -1 : 1), scale * (tf.sy || 1) * (tf.flipV ? -1 : 1));
   shapeTf(ctx, a);
   if (it.mask && it.mask !== 'none') maskPath(ctx, it.mask, bw, bh);
   const FT = getFilter(it.filter);
   const draw = (f) => {
-    ctx.filter = f || 'none'; ctx.drawImage(el, sx, sy, cw, ch, -bw / 2, -bh / 2, bw, bh);
+    ctx.filter = f || 'none'; ctx.drawImage(el, gsx, gsy, gcw, gch, -bw / 2, -bh / 2, bw, bh);
     // Motion blur: soft streaks along the picture's movement direction
-    if (it.mblur > 0.01) { const ga = ctx.globalAlpha, ang = (it.mblurAng || 0) * Math.PI / 180, L = it.mblur * Math.max(bw, bh) * 0.018; for (let j = 1; j <= 4; j++) for (const sg of [-1, 1]) { ctx.globalAlpha = ga * 0.14; ctx.drawImage(el, sx, sy, cw, ch, -bw / 2 + Math.cos(ang) * L * j * sg, -bh / 2 + Math.sin(ang) * L * j * sg, bw, bh); } ctx.globalAlpha = ga; }
+    if (it.mblur > 0.01) { const ga = ctx.globalAlpha, ang = (it.mblurAng || 0) * Math.PI / 180, L = it.mblur * Math.max(bw, bh) * 0.018; for (let j = 1; j <= 4; j++) for (const sg of [-1, 1]) { ctx.globalAlpha = ga * 0.14; ctx.drawImage(el, gsx, gsy, gcw, gch, -bw / 2 + Math.cos(ang) * L * j * sg, -bh / 2 + Math.sin(ang) * L * j * sg, bw, bh); } ctx.globalAlpha = ga; }
     const withF = FT && f && pre && f.includes(pre);
     // Portrait blur + Beauty glow use one small blurred copy (made at quarter size, so it stays fast)
     if (withF && (FT.pb || FT.gl)) {
@@ -274,7 +282,7 @@ function drawStill(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes) {
       if (BLUR.c.width !== ow || BLUR.c.height !== oh) { BLUR.c.width = ow; BLUR.c.height = oh; }
       const r = FT.pb ? (6 + 10 * FT.pb) * Math.max(ow, oh) / 1080 * q / q * 1.0 : Math.max(ow, oh) / 260;
       BLUR.x.filter = f + ' blur(' + Math.max(0.6, FT.pb ? (6 + 10 * FT.pb) * Math.max(bw, bh) / 1080 / q : Math.max(bw, bh) / 260 / q).toFixed(2) + 'px)';
-      BLUR.x.clearRect(0, 0, ow, oh); BLUR.x.drawImage(el, sx, sy, cw, ch, 0, 0, ow, oh); BLUR.x.filter = 'none';
+      BLUR.x.clearRect(0, 0, ow, oh); BLUR.x.drawImage(el, gsx, gsy, gcw, gch, 0, 0, ow, oh); BLUR.x.filter = 'none';
       if (FT.pb) for (const [k, al] of [[1, 0.4], [1.14, 0.7], [1.3, 1]]) {
         ctx.save(); ctx.beginPath(); ctx.rect(-bw / 2, -bh / 2, bw, bh); ctx.ellipse(0, -bh * 0.04, bw * 0.3 * k, bh * 0.36 * k, 0, 0, Math.PI * 2); ctx.clip('evenodd');
         ctx.filter = 'none'; ctx.globalAlpha *= al * FT.pb; ctx.drawImage(BLUR.c, -bw / 2, -bh / 2, bw, bh); ctx.restore();
@@ -321,8 +329,10 @@ function drawStill(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes) {
     for (let i = 0; i < 3; i++) { const x = ((Math.sin(seed * 12.9898 + i * 78.233) * 43758.5453) % 1 + 1) % 1; ctx.fillRect(-bw / 2 + x * bw, -bh / 2, Math.max(1, bw * 0.002), bh); }
   }
   if (R) fxExtra(ctx, R, lt, bw, bh, particles);
+  if (VE && VE.white > 0.01) { ctx.fillStyle = `rgba(255,255,255,${VE.white.toFixed(2)})`; ctx.fillRect(-bw / 2, -bh / 2, bw, bh); }
+  if (needSheet(it)) cutOut(ctx, it, raw, c, bw, bh);
   ctx.restore();
-  if (boxes && isOverlay) boxes[it.id] = { cx, cy, w: bw * scale, h: bh * scale };
+  if (boxes && isOverlay) boxes[it.id] = { cx, cy, w: bw * scale, h: bh * scale * (tf.sy || 1) };
 }
 
 // falling / twinkling particles, the same at the same time (so preview = export)

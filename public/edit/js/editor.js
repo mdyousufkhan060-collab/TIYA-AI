@@ -69,7 +69,7 @@ function closeIfStale() { if (!S.sel) { if (isPC()) emptyPanel(); else closePane
 // on PC show the first useful panel of a selected item at once
 function autoPanel() {
   const k = S.sel.kind, it = selected(); if (!it) return;
-  const id = k === 'text' ? (it.kind === 'sticker' ? 'tsize' : 'tedit') : k === 'audio' ? 'volume' : it.type === 'image' ? 'adjust' : 'adjust';
+  const id = k === 'text' ? (it.kind === 'sticker' ? 'tsize' : 'tedit') : k === 'audio' ? 'volume' : 'clippanel'; // 🔒 Dec 25 2026: the clip panel at the tab used last
   runTool(id, 'ok');
 }
 

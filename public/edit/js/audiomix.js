@@ -1,5 +1,9 @@
 // MY ROSE BD Editing — mixes all sounds of the project into one track (for export), and finds beats in music.
 import { media, layout, clipDur } from './store.js';
+import { hasCurve, usedAt } from './speedcurve.js'; // 🔒 Dec 25 2026: speed curve, pitch, channels, loudness
+import { warp } from './stretch.js';
+import { loudOf, channelNodes } from './audiogain.js';
+import { kfVolume } from './keyframes.js';
 
 const decoded = new Map(); // media id -> AudioBuffer | null
 let actx = null;
@@ -35,17 +39,23 @@ export async function mixProject(P, total, sampleRate = 48000, onStep) {
     let buf = await decode(x.it.media); if (!buf) continue;
     const it = x.it, sp = it.speed || 1;
     if (it.reverse) buf = reversed(buf);
-    const src = off.createBufferSource(); src.buffer = buf; src.playbackRate.value = sp;
-    const g = off.createGain(); src.connect(g); g.connect(off.destination);
-    const v = it.volume ?? 1, s = x.start, e = Math.min(total, x.start + x.dur);
+    const v = loudOf(it), s = x.start, e = Math.min(total, x.start + x.dur), bent = hasCurve(it) || Math.abs(sp - 1) > 1e-3;
+    const from = it.reverse ? Math.max(0, buf.duration - it.out) : it.in;
+    if (from >= buf.duration) continue;
+    if (bent) { // faster / slower / curve: made here as the preview plays it (own pitch, or pitch with the speed)
+      const chs = []; for (let c = 0; c < Math.min(2, buf.numberOfChannels); c++) chs.push(buf.getChannelData(c));
+      const w = warp(chs, buf.sampleRate, e - s, t => from + usedAt(it, t), !it.pitch), nb = new AudioBuffer({ length: w[0].length, numberOfChannels: w.length, sampleRate: buf.sampleRate }); w.forEach((d, c) => nb.copyToChannel(d, c)); buf = nb;
+    }
+    const src = off.createBufferSource(); src.buffer = buf;
+    const g = off.createGain(); channelNodes(off, src, it.chan).connect(g); let tail = g;
+    const vk = kfVolume(it, x.dur); // volume keyframes: their own gain, so the fades stay as they are
+    if (vk) { const q = off.createGain(); q.gain.setValueAtTime(vk[0][1], s); for (const [t, z] of vk) q.gain.linearRampToValueAtTime(z, s + Math.max(0.001, t)); g.connect(q); tail = q; }
+    tail.connect(off.destination);
     const fi = Math.max(it.fadeIn || 0, x.tin || 0), fo = Math.max(it.fadeOut || 0, x.tout || 0);
     g.gain.setValueAtTime(fi ? 0 : v, s);
     if (fi) g.gain.linearRampToValueAtTime(v, Math.min(e, s + fi));
     if (fo && e - fo > s) { g.gain.setValueAtTime(v, e - fo); g.gain.linearRampToValueAtTime(0, e); }
-    const offset = it.reverse ? Math.max(0, buf.duration - it.out) : it.in;
-    const len = (e - s) * sp;
-    if (offset >= buf.duration) continue;
-    src.start(s, offset, Math.min(len, buf.duration - offset));
+    if (bent) src.start(s, 0, e - s); else src.start(s, from, Math.min(e - s, buf.duration - from));
     any = true;
   }
   if (!any) return null;

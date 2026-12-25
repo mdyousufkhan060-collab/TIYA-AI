@@ -9,6 +9,7 @@ import { GEN_SECTIONS, sectionIds, genFilter, byTint } from './filtergen.js';
 import { CC_CATS, ccIds } from './ccfilters.js';
 import * as player from './player.js';
 import { openPanel, toast } from './tools.js';
+import { srcOf } from './speedcurve.js';
 import { frameAt } from './strip.js';
 
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
@@ -86,7 +87,7 @@ function thumbFor(it) {
   if (m.kind === 'image') return m.url || m.thumb || '';
   const l = layout(S.P).find(x => x.clip.id === it.id);
   const lt = l ? Math.max(0, S.t - l.start) : 0;
-  const src = it.reverse ? (it.out - lt * (it.speed || 1)) : ((it.in || 0) + lt * (it.speed || 1));
+  const src = srcOf(it, lt);
   return frameAt(m, src) || m.thumb || '';
 }
 
@@ -116,7 +117,7 @@ export function filterPanel(it, tab) {
     b.appendChild(body);
     const draw = () => {
       head.innerHTML = '';
-      for (const n of ['Filters', 'Adjust', 'Video quality']) { const t = el('button', n === lastTab ? 'a' : '', n); t.onclick = () => { lastTab = n; draw(); }; head.appendChild(t); }
+      for (const n of ['Filters', 'Adjust', 'Video quality']) { const t = el('button', n === lastTab ? 'a' : '', n); t.onclick = () => { /* 🔒 Dec 25 2026: own panel */ if (n === 'Adjust' && it.id !== 'cover') return void import('./clippanel.js').then(m => m.clipPanel(it, 'Adjust')); lastTab = n; draw(); }; head.appendChild(t); }
       body.innerHTML = '';
       if (lastTab === 'Filters') filtersTab(it, body);
       else if (lastTab === 'Adjust') adjustTab(it, body);

@@ -37,7 +37,7 @@ export async function autoCut(P, opt) {
     if (!parts || !parts.length) { next.push(c); continue; }
     const before = (c.out - c.in);
     let kept = 0;
-    parts.forEach((p, i) => { const x = JSON.parse(JSON.stringify(c)); if (i) x.id = uid(); x.in = p.in; x.out = p.out; if (i) x.trans = { type: 'none', dur: 0.4 }; next.push(x); kept += p.out - p.in; });
+    parts.forEach((p, i) => { const x = JSON.parse(JSON.stringify(c)); if (i) x.id = uid(); x.in = p.in; x.out = p.out; if (i) x.trans = { type: "none", dur: 0.4 }; delete x.sc; next.push(x); kept += p.out - p.in; });
     removed += Math.max(0, before - kept) / (c.speed || 1);
   }
   return { clips: next, removed };

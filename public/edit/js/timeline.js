@@ -1,4 +1,5 @@
 // MY ROSE BD Editing — the timeline: clips, overlays, texts and sounds; playhead stays in the middle.
+import { hasCurve, srcOf, avgRate } from './speedcurve.js'; // 🔒 Dec 25 2026
 import { S, media, layout, clipDur, totalDur, select, snapshot, scheduleSave, emit } from './store.js';
 import * as player from './player.js';
 import { frameAt, clearWants } from './strip.js';
@@ -72,7 +73,7 @@ export function renderTimeline() {
   L.forEach((l, i) => {
     const m = media.get(l.clip.media) || {};
     const sel = S.sel && S.sel.id === l.clip.id ? ' sel' : '';
-    const sp = l.clip.speed !== 1 ? ` · ${l.clip.speed}x` : '';
+    const sp = hasCurve(l.clip) ? ' · Curve' : l.clip.speed !== 1 ? ` · ${+(+l.clip.speed).toFixed(2)}x` : '';
     html.push(`<div class="blk v${sel}" data-kind="clip" data-id="${l.clip.id}" style="left:${p + l.start * pps}px;width:${Math.max(6, l.dur * pps)}px">${filmstrip()}<span class="lb">${fmt(l.dur)}${sp}${l.clip.reverse ? ' · ⟲' : ''}</span><div class="hl">‹</div><div class="hr">›</div></div>`);
     if (i < L.length - 1) {
       const on = l.clip.trans && l.clip.trans.type !== 'none';
@@ -138,7 +139,7 @@ export function paintStrips(force) {
       const a = Math.max(0, (k0 >> 3) << 3), z = Math.min(n - 1, ((k1 >> 3) << 3) + 7);
       let h = '';
       for (let k = a; k <= z; k++) {
-        const lt = (k * tw + tw / 2) / pps, src = m.kind === 'image' ? m.thumb : frameAt(m, c.reverse ? c.out - lt * c.speed : c.in + lt * c.speed);
+        const lt = (k * tw + tw / 2) / pps, src = m.kind === 'image' ? m.thumb : frameAt(m, srcOf(c, lt));
         h += `<i style="left:${k * tw}px;width:${tw}px;background-image:url('${src || ''}')"></i>`;
       }
       fs.innerHTML = h;
@@ -173,7 +174,7 @@ function bind() {
         const d = (ev.clientX - x0) / pps; if (Math.abs(ev.clientX - x0) > 3) b._dragged = true;
         if (!b._dragged) return;
         if (!snapped) { snapshot(); snapped = true; }
-        const sp = it.speed || 1;
+        const sp = kind === 'text' ? 1 : avgRate(orig);
         if (kind === 'text') {
           if (mode === 'l') { const nd = Math.max(0.2, orig.dur - d); it.start = Math.max(0, orig.start + (orig.dur - nd)); it.dur = nd; if (orig.kf) it.kf = kfShift(orig.kf, it.start - orig.start); }
           else if (mode === 'r') it.dur = Math.max(0.2, orig.dur + d);
