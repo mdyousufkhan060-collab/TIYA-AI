@@ -16,6 +16,17 @@ export const bn = (s: string | number) => String(s).replace(/\d/g, (d) => BN[+d]
 export const clock = (iso: string | number) => { const d = new Date(iso); return bn(`${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`); };
 const dayStart = () => { const a = new Date(); a.setHours(0, 0, 0, 0); return a; };
 
+const lum = (h: string) => { const v = [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.04 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+/** the colour as LETTERS: on white a light colour (yellow, silver …) is darkened until it reads well */
+export function lookText(h: string, light: boolean): string {
+  const goal = light ? 0.18 : 0; let k = 1, out = h;
+  const at = (q: number) => '#' + [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, i + 2), 16); return Math.round(light ? c * q : c + (255 - c) * (1 - q)).toString(16).padStart(2, '0'); }).join('');
+  while (light ? lum(out) > goal && k > 0.2 : lum(out) < 0.2 && k > 0.3) { k -= 0.05; out = at(k); }
+  return out;
+}
+/** letters ON the colour: black on a light one, white on a strong one */
+export const lookOn = (h: string): string => (lum(h) > 0.36 ? '#141414' : '#fff');
+
 /** the one on stage, in the chosen colour */
 export function useLookAgent() {
   useRoseLook();

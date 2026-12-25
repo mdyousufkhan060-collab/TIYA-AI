@@ -15,7 +15,7 @@ import { usePanelLight } from '../../hooks/usePanelLight';
 import { openNewsView } from '../../lib/newsLive';
 import { useRoseLook } from '../../lib/roseLook';
 import { LookBall, LookWave } from './LookBall';
-import { bn, clock, useLookAgent, useLookNews, useLookTasks } from './lookData';
+import { bn, clock, useLookAgent, lookOn, lookText, useLookNews, useLookTasks } from './lookData';
 
 type P = React.ComponentProps<typeof NeonHome>;
 const LOGO = '/brand/myrosebd-logo.jpg?v=1';
@@ -27,7 +27,7 @@ const NewHome: React.FC<P> = (p) => {
   const [light, flipLight] = usePanelLight();
   const still = Boolean(p.settings.reduceMotion);
   const who = useLookAgent();
-  const c = who.color;
+  const c = who.color, ct = lookText(c, light); // ct = the colour as letters
   const dark = !light;
   const ink = light ? '#141414' : '#fff', mute = light ? '#5a5d66' : '#b9bcc6';
   const [micMuted, setMicMuted] = useState(isVoiceMuted());
@@ -90,14 +90,14 @@ const NewHome: React.FC<P> = (p) => {
 
       <div className="flex shrink-0 flex-col items-center pt-1">
         <LookBall who={who} color={c} size={size} light={light} still={still} voiceOn={voiceOn} speaking={speaking} level={lvl} onTap={p.onToggleVoice} />
-        <b className="pl-[0.3em] text-[30px] font-extrabold leading-[1.15] tracking-[0.3em]" style={{ color: light ? c : '#fff', textShadow: light ? 'none' : `0 0 18px ${c}` }}>{who.name}</b>
-        <b className="text-[12px]" style={{ color: vs === 'error' ? '#e11d48' : c }}>{label}</b>
+        <b className="pl-[0.3em] text-[30px] font-extrabold leading-[1.15] tracking-[0.3em]" style={{ color: light ? ct : '#fff', textShadow: light ? 'none' : `0 0 18px ${c}` }}>{who.name}</b>
+        <b className="text-[12px]" style={{ color: vs === 'error' ? '#e11d48' : ct }}>{label}</b>
         <LookWave color={c} on={voiceOn} speaking={speaking} level={lvl} h={26} still={still} />
       </div>
 
       <div ref={list} className="mx-3 mt-1.5 min-h-[62px] flex-1 overflow-y-auto px-3 py-2 text-[14px] leading-snug" style={{ ...card, borderLeft: `5px solid ${c}`, background: light ? '#ffffffee' : '#000000b0' }}>
         {lines.length === 0 && <p style={{ color: mute }}>ছবিটা ছুঁয়ে কথা বলুন। কথাগুলো এখানে দেখা যাবে।</p>}
-        {lines.map((m) => <p key={m.id} className="mb-1.5 whitespace-pre-wrap break-words" style={{ color: m.me ? mute : ink }}><b style={{ color: m.me ? mute : c }}>{m.who}:</b> {m.text}</p>)}
+        {lines.map((m) => <p key={m.id} className="mb-1.5 whitespace-pre-wrap break-words" style={{ color: m.me ? mute : ink }}><b style={{ color: m.me ? mute : ct }}>{m.who}:</b> {m.text}</p>)}
       </div>
 
       <div className="shrink-0 px-3 pt-2">
@@ -107,7 +107,7 @@ const NewHome: React.FC<P> = (p) => {
             {(p.errorLabel === 'No API key' || p.errorLabel === 'Invalid API key') && <button type="button" onClick={p.onOpenConnections} className="shrink-0 font-bold" style={{ color: ink }}>Connections ›</button>}</div>
         ) : !hasKey ? <button type="button" onClick={p.onOpenConnections} className="mb-2 w-full px-3 py-2 text-[11.5px] font-semibold" style={card}>Add your Gemini key to talk ›</button> : null}
         <div className="flex justify-center">
-          <button type="button" onClick={p.onToggleVoice} data-testid="home-stop" className="flex h-10 w-[150px] items-center justify-center gap-2 text-[15px] font-extrabold active:scale-95" style={{ background: c, color: '#fff', textShadow: '0 1px 2px #0008', boxShadow: `0 0 14px ${c}`, transition: 'background .5s' }}>{voiceOn ? <i style={{ width: 12, height: 12, background: '#fff' }} /> : <span className="text-[12px]">▶</span>}{voiceOn ? 'STOP' : 'TALK'}</button>
+          <button type="button" onClick={p.onToggleVoice} data-testid="home-stop" className="flex h-10 w-[150px] items-center justify-center gap-2 text-[15px] font-extrabold active:scale-95" style={{ background: c, color: lookOn(c), boxShadow: `0 0 14px ${c}`, transition: 'background .5s' }}>{voiceOn ? <i style={{ width: 12, height: 12, background: lookOn(c) }} /> : <span className="text-[12px]">▶</span>}{voiceOn ? 'STOP' : 'TALK'}</button>
         </div>
         <div className="mt-2.5 grid grid-cols-4 gap-1.5">
           {quick.map(([n, e, go, badge]) => (
@@ -116,14 +116,14 @@ const NewHome: React.FC<P> = (p) => {
             </button>))}
         </div>
         {!short && <div className="mt-1.5 grid grid-cols-2 gap-1.5 text-left text-[11.5px]">
-          <button type="button" onClick={() => openNewsView('', 'chat')} className="min-w-0 px-2.5 py-1.5 text-left" style={card}><b className="block text-[10px] font-extrabold" style={{ color: c }}>TODAY NEWS</b><span className="block truncate">{news[0] || 'খবর আসছে…'}</span></button>
-          <button type="button" onClick={() => p.onGo('reminders' as SettingsPageId)} className="min-w-0 px-2.5 py-1.5 text-left" style={card}><b className="block text-[10px] font-extrabold" style={{ color: c }}>TODAY TASKS</b><span className="block truncate">{left.length ? `${clock(left[0].due_at)} · ${left[0].title}` : tasks.length ? `সব শেষ ✓ (${bn(tasks.length)}টা)` : 'আজ কোনো কাজ নেই'}</span></button>
+          <button type="button" onClick={() => openNewsView('', 'chat')} className="min-w-0 px-2.5 py-1.5 text-left" style={card}><b className="block text-[10px] font-extrabold" style={{ color: ct }}>TODAY NEWS</b><span className="block truncate">{news[0] || 'খবর আসছে…'}</span></button>
+          <button type="button" onClick={() => p.onGo('reminders' as SettingsPageId)} className="min-w-0 px-2.5 py-1.5 text-left" style={card}><b className="block text-[10px] font-extrabold" style={{ color: ct }}>TODAY TASKS</b><span className="block truncate">{left.length ? `${clock(left[0].due_at)} · ${left[0].title}` : tasks.length ? `সব শেষ ✓ (${bn(tasks.length)}টা)` : 'আজ কোনো কাজ নেই'}</span></button>
         </div>}
       </div>
 
       <nav className="relative z-10 mt-2 flex shrink-0 pb-[env(safe-area-inset-bottom)]" style={{ borderTop: `1.5px solid ${c}66`, background: light ? '#ffffffdd' : '#000000aa' }}>
         {([['HOME', '🏠', () => undefined, true], ['CHATS', '💬', p.onOpenChat, false], ['TOOLS', '🛠️', p.onOpenTools, false], ['ME', '👤', () => { try { sessionStorage.setItem('rose_nav_path', '[]'); } catch { /* */ } p.onOpenMore(); }, false]] as Array<[string, string, () => void, boolean]>).map(([n, e, go, on]) => (
-          <button key={n} type="button" onClick={go} className="flex h-[58px] flex-1 flex-col items-center justify-center gap-1 text-[11.5px] font-extrabold" style={{ color: on ? c : ink }}>{emo(e, 21)}{n}<i aria-hidden="true" style={{ width: 52, height: 3, background: on ? c : 'transparent' }} /></button>))}
+          <button key={n} type="button" onClick={go} className="flex h-[58px] flex-1 flex-col items-center justify-center gap-1 text-[11.5px] font-extrabold" style={{ color: on ? ct : ink }}>{emo(e, 21)}{n}<i aria-hidden="true" style={{ width: 52, height: 3, background: on ? c : 'transparent' }} /></button>))}
       </nav>
     </div>
   );

@@ -10,7 +10,7 @@ Owner: 22:55 (three colours, RAFI terrifying without laugh), 22:58 (old look sta
   NeonHome), LookPcHome.tsx (PC; old → NeonPcHome).
 - Wired in: App.tsx (3 tags), clientApi.ts (tool list ×3, chat + live handler), usePremiumVoice.ts, IrisButton.tsx (new look: RAFI's storm entry,
   no laugh, then he stands on the home; tap his button again = his big stage, then his report as before).
-- Colours: ROSE pink/blue/gold · MIRA teal/green/peach · ARIN orange/blue/green · ZAYAN yellow/orange/sky · NAIRA violet/pink/gold · RAFI red/fire/green.
+- Colours (first set, replaced 23:46 below): ROSE pink/blue/gold · MIRA teal/green/peach · ARIN orange/blue/green · ZAYAN yellow/orange/sky · NAIRA violet/pink/gold · RAFI red/fire/green.
 - PC cards show real rows only (own first shop, own messages, visitors); hidden when he has no shop. Three dots on a TEAM card = her colours.
 - Voice on + another page open → home, never while he types in a field.
 ## Safe
@@ -26,3 +26,9 @@ Owner: 22:55 (three colours, RAFI terrifying without laugh), 22:58 (old look sta
 - Cause: the live voice only said it, change_look was not called (nothing in her instructions told her colours). Now `lookRule()` (agentTalk.ts, everyone +
   RAFI) gives her three real colours and "call the tool", and `lookFromSaid()` makes her own finished words true (LookStage.tsx, once per reply).
 - PC: a user without his own shop saw ৳০ cards. Cards now only with a shop of his own; his message count became a fact chip.
+## 23:46 (owner: "সবাই তো একই কালার বলতেছে … একেকজনের জন্য আলাদা আলাদা তিনটা")
+- Why the same: the tool text listed every colour, so each one read out the same list. Now each knows only his / her own three (lookRule), the tool lists them per person.
+- 18 different colours: ROSE pink/blue/gold · MIRA teal/green/peach · ARIN orange/sky/olive · ZAYAN yellow/lime/brown · NAIRA violet/magenta/silver · RAFI red/fire/ghost green.
+- "অন্য কালারে আসো" = the next of the three (words + tool together move it once). A colour that is not theirs → they say their three and ask.
+- She stayed silent after a colour change (voice_trace 23:44:26, 23:44:35): after 3.5 s of silence the app asks once for one line (clientApi change_look).
+- Letters on white are darkened (lookText), letters on a light button are black (lookOn). Tested: all 18 × dark / light on the test page, 12 sentences. NOT with a real voice.

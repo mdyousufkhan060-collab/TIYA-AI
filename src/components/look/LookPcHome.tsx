@@ -13,7 +13,7 @@ import { usePanelLight } from '../../hooks/usePanelLight';
 import { openNewsView } from '../../lib/newsLive';
 import { LOOK_COLORS, lookColor, lookPick, setLookColor, useRoseLook, type LookId } from '../../lib/roseLook';
 import { LookBall, LookWave } from './LookBall';
-import { bn, clock, useLookAgent, useLookNews, useLookTasks, useLookTeam, useShopDay } from './lookData';
+import { bn, clock, useLookAgent, lookOn, lookText, useLookNews, useLookTasks, useLookTeam, useShopDay } from './lookData';
 
 type P = React.ComponentProps<typeof NeonPcHome> & { onShop: () => void; onTasks: () => void };
 const EMO = '"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
@@ -23,7 +23,7 @@ export const LookPcHome: React.FC<P> = ({ onShop, onTasks, ...p }) => (useRoseLo
 const NewPcHome: React.FC<P> = (p) => {
   const [light] = usePanelLight();
   const who = useLookAgent();
-  const c = who.color;
+  const c = who.color, ct = lookText(c, light); // ct = the colour as letters
   const ink = light ? '#141414' : '#fff', mute = light ? '#5a5d66' : '#a9acb6';
   const card: React.CSSProperties = { border: `1.5px solid ${c}55`, background: light ? '#ffffffee' : '#0a0a0ccc', transition: 'border-color .5s' };
   const [micMuted, setMicMuted] = useState(isVoiceMuted());
@@ -49,7 +49,7 @@ const NewPcHome: React.FC<P> = (p) => {
   useEffect(() => { const el = room.current; if (!el) return; const f = () => setSz({ s: Math.round(Math.max(170, Math.min(el.clientHeight - 14, el.clientWidth * 0.62))), w: el.clientWidth }); f(); const ro = new ResizeObserver(f); ro.observe(el); return () => ro.disconnect(); }, [rep]);
 
   const emo = (e: string, s = 18) => <span aria-hidden="true" style={{ fontSize: s, lineHeight: 1, fontFamily: EMO }}>{e}</span>;
-  const head = (t: string, r?: React.ReactNode) => <div className="flex items-center text-[12px] font-extrabold tracking-[0.06em]" style={{ color: c }}>{t}<span className="ml-auto text-[12px] font-semibold tracking-normal" style={{ color: mute }}>{r}</span></div>;
+  const head = (t: string, r?: React.ReactNode) => <div className="flex items-center text-[12px] font-extrabold tracking-[0.06em]" style={{ color: ct }}>{t}<span className="ml-auto text-[12px] font-semibold tracking-normal" style={{ color: mute }}>{r}</span></div>;
   const max = Math.max(1, ...(shop?.week || [1]));
   const pts = (shop?.week || []).map((v, i) => `${(i / 6) * 100} ${26 - (v / max) * 22}`);
   const stats: Array<[string, string, string, () => void]> = shop?.shop ? [
@@ -90,7 +90,7 @@ const NewPcHome: React.FC<P> = (p) => {
               <div key={m.id} className="flex shrink-0 items-center gap-2.5 px-2.5 py-2" style={{ border: `1.5px solid ${mc}${on || rep === m.id ? '' : '66'}`, background: `${mc}${on ? '30' : '12'}`, boxShadow: on ? `0 0 12px ${mc}88` : 'none' }}>
                 <button type="button" onClick={() => setRep(rep === m.id ? null : m.id)} data-testid={`pc-team-${m.id}`} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
                   <img src={m.photo} alt="" className="h-11 w-11 shrink-0 object-cover" style={{ borderRadius: '50%', border: `2.5px solid ${mc}`, background: '#fff' }} />
-                  <span className="min-w-0 flex-1"><b className="flex items-center gap-1.5 text-[14px] font-extrabold">{m.name}{m.tag && <span className="text-[11px] font-semibold" style={{ color: mc }}>{m.tag}</span>}{m.now && <i className="h-2 w-2" style={{ background: '#22c55e', borderRadius: '50%' }} />}</b><small className="block truncate text-[11.5px]" style={{ color: mute }}>{m.now ? m.now.title : m.mine.length ? `আজ ${bn(m.mine.length)}টা কাজ` : m.role}</small></span>
+                  <span className="min-w-0 flex-1"><b className="flex items-center gap-1.5 text-[14px] font-extrabold">{m.name}{m.tag && <span className="text-[11px] font-semibold" style={{ color: lookText(mc, light) }}>{m.tag}</span>}{m.now && <i className="h-2 w-2" style={{ background: '#22c55e', borderRadius: '50%' }} />}</b><small className="block truncate text-[11.5px]" style={{ color: mute }}>{m.now ? m.now.title : m.mine.length ? `আজ ${bn(m.mine.length)}টা কাজ` : m.role}</small></span>
                 </button>
                 <span className="flex flex-col gap-1" role="group" aria-label={`${m.name} colour`}>{LOOK_COLORS[id].map((x, i) => <button key={x.en} type="button" title={x.bn} aria-label={`${m.name}: ${x.en}`} onClick={() => setLookColor(id, i)} style={{ width: 13, height: 13, borderRadius: '50%', background: x.hex, outline: lookPick(id) === i ? `2px solid ${ink}` : 'none', outlineOffset: 1 }} />)}</span>
               </div>);
@@ -98,7 +98,7 @@ const NewPcHome: React.FC<P> = (p) => {
           <button type="button" onClick={p.onTeam} className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-hidden p-3 text-left" style={card}>
             {head("TODAY'S WORK", today.length ? `${bn(today.length)}টা` : '')}
             {today.length === 0 && <span className="text-[12.5px]" style={{ color: mute }}>আজ এখনো কাজ নেই</span>}
-            {today.slice(0, 14).map(({ t, m }) => <span key={t.id} className="flex shrink-0 items-center gap-2 text-[12.5px]"><i className="w-[38px] shrink-0 not-italic" style={{ color: mute }}>{clock(t.created_at)}</i><img src={m.photo} alt="" className="h-5 w-5 shrink-0 object-cover" style={{ borderRadius: '50%', background: '#fff' }} /><span className="min-w-0 flex-1 truncate">{t.title}</span><span style={{ color: t.status === 'done' ? '#16A34A' : t.status === 'failed' ? '#e11d48' : c }}>{t.status === 'done' ? '✓' : t.status === 'failed' ? '✕' : '…'}</span></span>)}
+            {today.slice(0, 14).map(({ t, m }) => <span key={t.id} className="flex shrink-0 items-center gap-2 text-[12.5px]"><i className="w-[38px] shrink-0 not-italic" style={{ color: mute }}>{clock(t.created_at)}</i><img src={m.photo} alt="" className="h-5 w-5 shrink-0 object-cover" style={{ borderRadius: '50%', background: '#fff' }} /><span className="min-w-0 flex-1 truncate">{t.title}</span><span style={{ color: t.status === 'done' ? '#16A34A' : t.status === 'failed' ? '#e11d48' : ct }}>{t.status === 'done' ? '✓' : t.status === 'failed' ? '✕' : '…'}</span></span>)}
           </button>
         </div>
       )}
@@ -125,8 +125,8 @@ const NewPcHome: React.FC<P> = (p) => {
             })}
           </div>
           <div className="flex shrink-0 items-center justify-center gap-5">
-            <button type="button" onClick={p.onToggleVoice} data-testid="pc-stop" className="h-11 px-7 text-[15px] font-extrabold active:scale-95" style={{ background: c, color: '#fff', textShadow: '0 1px 2px #0008', boxShadow: `0 0 16px ${c}`, transition: 'background .5s' }}>{voiceOn ? '■ STOP' : '▶ TALK'}</button>
-            <span className="text-center"><b className="block pl-[0.3em] text-[32px] font-extrabold leading-none tracking-[0.3em]" style={{ color: light ? c : '#fff', textShadow: light ? 'none' : `0 0 20px ${c}` }}>{who.name}</b><b className="text-[11.5px]" style={{ color: c }}>{label}</b></span>
+            <button type="button" onClick={p.onToggleVoice} data-testid="pc-stop" className="h-11 px-7 text-[15px] font-extrabold active:scale-95" style={{ background: c, color: lookOn(c), boxShadow: `0 0 16px ${c}`, transition: 'background .5s' }}>{voiceOn ? '■ STOP' : '▶ TALK'}</button>
+            <span className="text-center"><b className="block pl-[0.3em] text-[32px] font-extrabold leading-none tracking-[0.3em]" style={{ color: light ? ct : '#fff', textShadow: light ? 'none' : `0 0 20px ${c}` }}>{who.name}</b><b className="text-[11.5px]" style={{ color: ct }}>{label}</b></span>
             <LookWave color={c} n={28} h={34} on={voiceOn} speaking={speaking} level={lvl} />
             <button type="button" onClick={() => setVoiceMuted(!micMuted)} aria-label={micMuted ? 'Mic off, tap to turn on' : 'Turn my mic off'} className="relative grid h-11 w-11 place-items-center" style={{ ...card, ...(micMuted ? { borderColor: '#e11d48' } : {}) }}>{emo('🎙️', 19)}{micMuted && <i aria-hidden="true" style={{ position: 'absolute', width: 28, height: 2.5, background: '#e11d48', transform: 'rotate(-45deg)' }} />}</button>
           </div>

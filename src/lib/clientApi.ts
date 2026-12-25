@@ -2045,7 +2045,15 @@ export class LocalLiveSocket {
           if (this.session && !this.closedByClient) { try { this.session.sendRealtimeInput({ text: ok ? '[App note, not his words] His voice is learned and saved on this device. Tell him in one short warm line: এখন থেকে আপনার কণ্ঠ চিনব, টিভি বা অন্যের কথা কম ধরব।' : '[App note, not his words] Not enough of his voice was heard. Ask him in one line to say "আমার কণ্ঠ শেখো" again and talk for 20 seconds.' }); } catch { /* closed */ } }
         }));
       } else if (call.name === 'change_look') {
-        this.sendTool(call.id, call.name, runLookTool(call.args));
+        const lk = runLookTool(call.args);
+        this.sendTool(call.id, call.name, lk);
+        // 🔒 Dec 25 2026 23:46 (owner's PC test: "স্কাই ব্লুতে আসো" got no answer at all): silent for 3.5 s after it → asked once to say it
+        const at = Date.now();
+        window.setTimeout(() => {
+          const spoke = (window as unknown as { __roseSpeakUntil?: number }).__roseSpeakUntil || 0;
+          if (spoke > at + 300 || this.modelBusy || !this.session || this.closedByClient) return;
+          try { this.session.sendRealtimeInput({ text: `[App note, not his words] ${String(lk.instruction)}` }); } catch { /* ignore */ }
+        }, 3500);
       } else if (call.name === 'switch_speaker') {
         // 🔒 Dec 10 2026 16:57 (owner): the AI understood he wants someone else → she comes on screen (App restarts the voice as her)
         this.turnSwitched = true;

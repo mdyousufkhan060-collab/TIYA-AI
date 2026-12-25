@@ -12,13 +12,14 @@ import { irisAllowed } from './agentBrains/iris';
 
 export type LookId = 'rose' | 'mira' | 'arin' | 'zayan' | 'naira' | 'iris';
 type Col = { en: string; bn: string; hex: string };
+/** 🔒 Dec 25 2026 23:46 (owner: "একেকজনের জন্য আলাদা আলাদা তিনটা করে কালার"): 18 colours, no colour belongs to two members */
 export const LOOK_COLORS: Record<LookId, [Col, Col, Col]> = {
-  rose: [{ en: 'pink', bn: 'গোলাপি', hex: '#FF2E93' }, { en: 'blue', bn: 'নীল', hex: '#2F8BFF' }, { en: 'gold', bn: 'সোনালি', hex: '#F5B301' }],
-  mira: [{ en: 'teal', bn: 'ফিরোজা', hex: '#2DD4BF' }, { en: 'green', bn: 'সবুজ', hex: '#22C55E' }, { en: 'peach', bn: 'পিচ', hex: '#FF8A65' }],
-  arin: [{ en: 'orange', bn: 'কমলা', hex: '#FF8A1F' }, { en: 'blue', bn: 'নীল', hex: '#3B9BFF' }, { en: 'green', bn: 'সবুজ', hex: '#10B981' }],
-  zayan: [{ en: 'yellow', bn: 'হলুদ', hex: '#FBBF24' }, { en: 'orange', bn: 'কমলা', hex: '#FB7A1E' }, { en: 'sky', bn: 'আকাশি', hex: '#38BDF8' }],
-  naira: [{ en: 'violet', bn: 'বেগুনি', hex: '#A78BFA' }, { en: 'pink', bn: 'গোলাপি', hex: '#F472B6' }, { en: 'gold', bn: 'সোনালি', hex: '#EAB308' }],
-  iris: [{ en: 'red', bn: 'রক্ত লাল', hex: '#E11D1D' }, { en: 'fire', bn: 'আগুন কমলা', hex: '#FF5A1F' }, { en: 'green', bn: 'ভূতুড়ে সবুজ', hex: '#2BE36B' }],
+  rose: [{ en: 'pink', bn: 'গোলাপি', hex: '#FF2E93' }, { en: 'blue', bn: 'নীল', hex: '#2563FF' }, { en: 'gold', bn: 'সোনালি', hex: '#F5B301' }],
+  mira: [{ en: 'teal', bn: 'ফিরোজা', hex: '#2DD4BF' }, { en: 'green', bn: 'সবুজ', hex: '#16A34A' }, { en: 'peach', bn: 'পিচ', hex: '#FFB09C' }],
+  arin: [{ en: 'orange', bn: 'কমলা', hex: '#FF8F1F' }, { en: 'sky', bn: 'আকাশি', hex: '#38BDF8' }, { en: 'olive', bn: 'জলপাই', hex: '#8A9A2B' }],
+  zayan: [{ en: 'yellow', bn: 'হলুদ', hex: '#FFE03D' }, { en: 'lime', bn: 'লেবু', hex: '#A6E22E' }, { en: 'brown', bn: 'চকলেট', hex: '#B06A3B' }],
+  naira: [{ en: 'violet', bn: 'বেগুনি', hex: '#9B6BFF' }, { en: 'magenta', bn: 'ম্যাজেন্টা', hex: '#D92BE8' }, { en: 'silver', bn: 'রুপালি', hex: '#AEB9C9' }],
+  iris: [{ en: 'red', bn: 'রক্ত লাল', hex: '#D90F0F' }, { en: 'fire', bn: 'আগুন', hex: '#FF4A12' }, { en: 'ghost', bn: 'ভূতুড়ে সবুজ', hex: '#2BFF6B' }],
 };
 const NAME_BN: Record<LookId, string> = { rose: 'রোজ', mira: 'মিরা', arin: 'আরিন', zayan: 'জায়ান', naira: 'নাইরা', iris: 'রাফি' };
 const isId = (v: unknown): v is LookId => typeof v === 'string' && Object.prototype.hasOwnProperty.call(LOOK_COLORS, v);
@@ -39,9 +40,13 @@ export function setLook(v: 'new' | 'old') {
   put(K_LOOK, v);
   window.dispatchEvent(new CustomEvent(EV, { detail: { look: v } }));
 }
+const changedAt: Partial<Record<LookId, number>> = {};
+/** "another one": his words and her tool both ask for it, so within 8 s it moves only once */
+const nextPick = (id: LookId) => (Date.now() - (changedAt[id] || 0) < 8000 ? lookPick(id) : (lookPick(id) + 1) % 3);
 export function setLookColor(id: LookId, n: number) {
   if (!LOOK_COLORS[id]?.[n]) return;
   const same = lookPick(id) === n && lookNow() === 'new';
+  if (!same) changedAt[id] = Date.now();
   put(K_COL, JSON.stringify({ ...picks(), [id]: n }));
   put(K_LOOK, 'new'); // a colour belongs to the new look
   if (!same) window.dispatchEvent(new CustomEvent(EV, { detail: { look: 'new', id, color: LOOK_COLORS[id][n].hex } }));
@@ -60,15 +65,18 @@ export function useRoseLook(): 'new' | 'old' {
 
 // ---------- his plain words (every voice, also without tools) ----------
 const COLOR_WORDS: Array<[RegExp, string[]]> = [
-  [/আগুন/, ['fire']], [/ভূতুড়ে|ভুতুড়ে|ভূতুড়ে|ভুতুড়ে/, ['green']],
-  [/গোলাপি|গোলাপী|পিংক|পিঙ্ক|\bpink\b/i, ['pink']], [/আকাশি|আকাশী|আসমানি|\bsky\b/i, ['sky', 'blue']],
-  [/নীল|ব্লু|\bblue\b/i, ['blue', 'sky']], [/সোনালি|সোনালী|গোল্ডেন|গোল্ড|\bgold(en)?\b/i, ['gold', 'yellow']],
-  [/ফিরোজা|টিল|\bteal\b/i, ['teal']], [/সবুজ|গ্রিন|গ্রীন|\bgreen\b/i, ['green']], [/পিচ|\bpeach\b/i, ['peach']],
+  [/আগুন|\bfire\b/i, ['fire']], [/ভূতুড়ে|ভুতুড়ে|ভূতুড়ে|ভুতুড়ে|\bghost\b/i, ['ghost']],
+  [/গোলাপি|গোলাপী|পিংক|পিঙ্ক|\bpink\b/i, ['pink', 'magenta']], [/ম্যাজেন্টা|মেজেন্টা|\bmagenta\b/i, ['magenta', 'pink']],
+  [/আকাশি|আকাশী|আসমানি|স্কাই|\bsky\b/i, ['sky', 'blue']], [/নীল|ব্লু|\bblue\b/i, ['blue', 'sky']],
+  [/সোনালি|সোনালী|গোল্ডেন|গোল্ড|\bgold(en)?\b/i, ['gold', 'yellow']], [/ফিরোজা|টিল|\bteal\b/i, ['teal']],
+  [/জলপাই|অলিভ|\bolive\b/i, ['olive', 'green']], [/লেবু|লেমন|লাইম|\blime\b/i, ['lime', 'yellow']],
+  [/সবুজ|গ্রিন|গ্রীন|\bgreen\b/i, ['green', 'olive', 'lime', 'ghost']], [/পিচ|\bpeach\b/i, ['peach']],
   [/কমলা|অরেঞ্জ|\borange\b/i, ['orange', 'fire', 'peach']], [/হলুদ|ইয়েলো|ইয়েলো|\byellow\b/i, ['yellow', 'gold']],
-  [/বেগুনি|বেগুনী|পার্পল|ভায়োলেট|\b(violet|purple)\b/i, ['violet']], [/লাল|রেড|\bred\b/i, ['red', 'pink']],
+  [/চকলেট|চকোলেট|বাদামি|বাদামী|ব্রাউন|\b(brown|chocolate)\b/i, ['brown']], [/রুপালি|রূপালি|রুপালী|রূপালী|সিলভার|\bsilver\b/i, ['silver']],
+  [/বেগুনি|বেগুনী|পার্পল|ভায়োলেট|\b(violet|purple)\b/i, ['violet', 'magenta']], [/লাল|রেড|\bred\b/i, ['red']],
 ];
 const WHO: Array<[LookId, RegExp]> = [
-  ['mira', /মিরা|মীরা|\bmira\b/i], ['arin', /আরিন|\barin\b/i], ['zayan', /জায়ান|জায়ান|\bzayan\b/i], ['naira', /নাইরা|নায়রা|নায়রা|\bnaira\b/i],
+  ['mira', /মিরা|মীরা|মেরা|\bmira\b/i], ['arin', /আরিন|\barin\b/i], ['zayan', /জায়ান|জায়ান|\bzayan\b/i], ['naira', /নাইরা|নায়রা|নায়রা|\bnaira\b/i],
   ['iris', /রাফি|রাফী|\brafi\b/i], ['rose', /রোজ|\brose\b/i],
 ];
 /** another thing's colour (shop, picture, text …) is not ROSE's own colour */
@@ -76,10 +84,15 @@ const OTHER = /(দোকান|ওয়েব|ওয়েব|সাইট|ব
 
 export type LookAsk = { look?: 'new' | 'old'; id?: LookId; pick?: number };
 export function lookFromWords(said: string, now: string = talkAgent() || 'rose'): LookAsk | null {
-  const t = String(said || '').normalize('NFC').trim();
+  const t = String(said || '').normalize('NFC').replace(/ঠিক আছে/g, '').trim();
   if (!t || t.length > 90 || OTHER.test(t)) return null;
   if (/(পুরাতন|পুরনো|পুরানো|পুরোনো|আগের)\s*(রূপ|রুপ|লুক|স্ক্রিন|চেহারা|পর্দা|সাজ|ডিজাইন)/.test(t) && /(আসো|এসো|যাও|দাও|আনো|দেখাও|ফির|করো|চাই)/.test(t)) return { look: 'old' };
   if (/(নতুন|রঙিন|রঙ্গিন)\s*(রূপ|রুপ|লুক|স্ক্রিন|চেহারা|পর্দা|সাজ|ডিজাইন)/.test(t) && /(আসো|এসো|যাও|দাও|আনো|দেখাও|ফির|করো|চাই)/.test(t)) return { look: 'new' };
+  const come = /(আসো|এসো|আসতে|হও|হয়ে|হয়ে|বদল|পাল্ট|পরিবর্তন|সাজো|ধরো|change)/i.test(t);
+  if (come && /(অন্য|আরেকটা|আরেক|পরের|ভিন্ন|different|another)\s*(একটা\s*)?(রঙ|রং|কালার|colou?r)/i.test(t)) { // "অন্য কালারে আসো" → the next one of the three
+    const id = WHO.find(([, re]) => re.test(t))?.[0] || (isId(now) ? now : 'rose');
+    return id === 'iris' && !irisAllowed() ? null : { id, pick: nextPick(id) };
+  }
   const hit = COLOR_WORDS.find(([re]) => re.test(t));
   if (!hit || !/(রঙ|রং|কালার|\bcolou?r\b)/i.test(t) || !/(আসো|এসো|আসতে|হও|হয়ে|হয়ে|বদল|পাল্ট|ফির|সাজো|ধরো|come|change)/i.test(t)) return null;
   const who = WHO.find(([, re]) => re.test(t))?.[0] || (isId(now) ? now : 'rose');
@@ -104,7 +117,7 @@ const CAME = /(আসলাম|এলাম|এসেছি|এসে গেছ�
 export function lookFromSaid(said: string, by: string = talkAgent() || 'rose'): LookAsk | null {
   const id: LookId = isId(by) ? by : 'rose';
   if (id === 'iris' && !irisAllowed()) return null;
-  for (const line of String(said || '').normalize('NFC').split(/[।!?\n]+/)) {
+  for (const line of String(said || '').normalize('NFC').replace(/ঠিক আছে/g, '').split(/[।!?\n]+/)) {
     const ends = [...line.matchAll(CAME)]; if (!ends.length) continue;
     const t = line.slice(0, ends[ends.length - 1].index); // only what stands before "আসলাম"
     if (OTHER.test(t)) continue;
@@ -126,10 +139,11 @@ export function lookFromSaid(said: string, by: string = talkAgent() || 'rose'): 
 /** in every one's instructions: her real colours, and that words alone change nothing */
 export function lookRule(id: string = talkAgent() || 'rose'): string {
   const k: LookId = isId(id) && (id !== 'iris' || irisAllowed()) ? id : 'rose';
-  return `\nMY LOOK: you have exactly three colours: ${LOOK_COLORS[k].map((c) => `${c.bn} (${c.en})`).join(', ')}; now ${LOOK_COLORS[k][lookPick(k)].bn}. Asked which colours you have, name only these three. Whenever he wants your colour or look changed in any words ("কালার পরিবর্তন করো", "তোমার পছন্দের রঙে আসো" → choose another one of your three yourself), call change_look in the SAME turn, then say one short line. Saying "নীল রঙে এলাম" without the call changes nothing. "পুরাতন রূপে ফিরে আসো" = change_look look="old".`;
+  return `\nMY LOOK: you have exactly three colours: ${LOOK_COLORS[k].map((c) => `${c.bn} (${c.en})`).join(', ')}; now ${LOOK_COLORS[k][lookPick(k)].bn}. Asked which colours you have, name exactly these three and nothing else; every teammate has three different ones. Whenever he wants your colour or look changed in any words ("কালার পরিবর্তন করো", "তোমার পছন্দের রঙে আসো" → color="next"), call change_look in the SAME turn, then say one short line. Saying "নীল রঙে এলাম" without the call changes nothing. "পুরাতন রূপে ফিরে আসো" = change_look look="old".`;
 }
 
 // ---------- the AI's own tool ----------
+const table = () => (Object.keys(LOOK_COLORS) as LookId[]).filter((k) => k !== 'iris' || irisAllowed()).map((k) => `${k}: ${LOOK_COLORS[k].map((c) => c.en).join(' / ')}`).join('; ');
 export function buildLookTool(): Record<string, unknown> {
   return {
     name: 'change_look',
@@ -140,7 +154,7 @@ export function buildLookTool(): Record<string, unknown> {
       properties: {
         look: { type: 'STRING', enum: ['new', 'old'], description: 'only when he asks for the old or the new look' },
         who: { type: 'STRING', enum: ['rose', 'mira', 'arin', 'zayan', 'naira', ...(irisAllowed() ? ['iris'] : [])], description: 'whose colour; empty = the one talking now' },
-        color: { type: 'STRING', description: 'the colour in English: pink, blue, gold, teal, green, peach, orange, yellow, sky, violet, red, fire' },
+        color: { type: 'STRING', description: `one of THAT person's own three colours, in English. ${table()}. "next" = another one of the three (he asked for a change but named no colour)` },
       },
     },
   };
@@ -156,6 +170,10 @@ export function runLookTool(args: any): Record<string, unknown> {
   const asked = String(args?.who || '').toLowerCase() || talkAgent() || 'rose';
   const id: LookId = isId(asked) ? asked : 'rose';
   if (id === 'iris' && !irisAllowed()) return { ok: false, instruction: 'Not possible. Offer ROSE\'s own colours in one short line.' };
+  if (/^(next|other|another|any)$/.test(color)) {
+    const n = nextPick(id); setLookColor(id, n);
+    return { ok: true, instruction: `Done: ${NAME_BN[id]} is now ${LOOK_COLORS[id][n].bn}. Say that colour in one short warm Bangla line.` };
+  }
   const words = COLOR_WORDS.find(([re]) => re.test(color))?.[1] || [color];
   const n = LOOK_COLORS[id].findIndex((c) => words.includes(c.en));
   const names = LOOK_COLORS[id].map((c) => c.bn).join(', ');
