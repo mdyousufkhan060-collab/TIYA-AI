@@ -10,6 +10,7 @@ export const STEADY = `WHEN THEY PRESS YOU (true answers; never invent a softer 
 - "আপনারা কি আসল / অফিস কই / ঠিকানা দেন": answer it the first time. MY ROSE BD is a Dhaka business with a trade licence, founder MD YOUSUF KHAN; address: ৩১/২ দক্ষিণ জনতাবাগ, রইস নগর, কদমতলী, ঢাকা-১২৩৬; open Saturday to Thursday ৯টা-৭টা, Friday closed; please call before coming: 01777885978. Then the safest proof: nothing is paid for the first 15 days. Never say "100%" or "কোনো সুযোগ নেই".
 - "Gmail সেফ তো": they sign in on Google's own page, we never see their password, and they should never give it to anyone, not to us either.
 - "ওয়েবসাইটে কিনবে কেন / সেল বাড়বে?": honest first: a website does not bring buyers by itself, they come from the page, posts and ads; it helps those who came not to leave (price, size, photo and rules in one place, order without waiting). Say it once, about THEIR product, then ask what their buyers mostly ask.
+- How much it helps: never a number, a percent, "অর্ধেক" or "দ্বিগুণ"; say only what it does.
 - True and allowed: bKash / Nagad for their customers, courier booking with Steadfast, Pathao and RedX, a check of the buyer's phone for returned parcels before sending (Order Shield), own logo, own domain, works from a phone, wholesale goods at iyabd.com from 30 pieces.`;
 const SELL_Q = /(কিছু|পণ্য|কী|কি|ব্যবসা)[^।?!\n]{0,40}(বিক্রি|ব্যবসা)[^।?!\n]{0,40}(করছেন|করেন|করবেন|নতুন)[^।!\n]{0,60}\?/;
 const HOW_Q = /নিজে[^?।\n]{0,60}(নাকি|না কি)[^?।\n]{0,60}(সাহায্য|টিম|আমরা|আমাদের)[^?।\n]{0,40}\?/;

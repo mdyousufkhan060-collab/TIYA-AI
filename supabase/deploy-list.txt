@@ -13,5 +13,9 @@
 # 2026-12-25 16:20 MIRA remembers what she already asked and said (_shared/chatSense.ts); test copy first; 17:00 live, tests 36/36; live chat of every shop understands first
 # 2026-12-25 21:00 MIRA practises whole conversations with made-up customers, NAIRA judges (mira-practice)
 # 2026-12-25 21:15 true answers under pressure, Banglish stays Bangla (_shared/steadyAnswers.ts, replyLang.ts); test copies first; 21:25 office hours, asked question not again
-mira-practice --no-verify-jwt
+# 2026-12-25 21:35 live: true answers under pressure (fb-webhook); language fix in rose-chat, mira-draft
+fb-webhook --no-verify-jwt
+rose-chat --no-verify-jwt
+mira-draft
 mira-test --no-verify-jwt
+mira-practice --no-verify-jwt
