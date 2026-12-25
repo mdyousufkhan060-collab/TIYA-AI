@@ -12,6 +12,7 @@ import { customerMemory } from '../_shared/customerMemory.ts'; // 🔒 Dec 18 20
 import { playbooks, playbookText } from '../_shared/playbook.ts'; // 🔒 Dec 18 2026: owner-approved upgrades
 import { nairaProblem } from '../_shared/nairaCheck.ts'; // Dec 16 2026: phone / price / secret check by code first
 import { GUARD_LINE, STRICT_LINE, looksLikeInjection, replyProblem, safeLine } from '../_shared/promptGuard.ts'; // 🔒 Dec 15 2026 (owner OK): same guard as the shop chat
+import { chatLang } from '../_shared/replyLang.ts';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -194,7 +195,7 @@ Deno.serve(async (req) => {
   if ((count || 0) >= 60) return json({ error: 'এক ঘণ্টায় ৬০টার বেশি উত্তর হয় না, একটু পরে চেষ্টা করুন।' }, 429);
 
   const { name, info } = await shopInfo(db, ownerId, sId, bizId);
-  const lang = isBn(text) ? 'Bangla (Bengali script)' : /\b(ami|apni|apnar|ache|koto|dam|chai|lagbe|taka|ki)\b/i.test(text) ? 'Banglish (Bangla in English letters), like the customer' : 'English';
+  const lang = chatLang(text) === 'en' ? 'English' : 'Bangla (Bengali script)'; // 🔒 Dec 25 2026 (owner) (_shared/replyLang.ts)
   const system = [
     `You are MIRA, the reply writer of "${name}". Write ONE reply the shop owner will send to this customer (${channel}).`,
     `Reply ONLY in ${lang}. 1 to 3 short lines, warm and natural, like a caring human seller. No markdown, no greeting essay.`,

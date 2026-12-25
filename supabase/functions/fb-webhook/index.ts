@@ -15,7 +15,7 @@ import { salesTalk } from "../_shared/salesTalk.ts"; // Dec 8 2026 (owner): talk
 import { managerLine, placesLine } from "../_shared/shopManager.ts"; // Dec 8 2026 (owner): owner-name question -> manager's name
 import { whoPays } from "../_shared/whoPays.ts"; // 🔒 Dec 18 2026: admin page = our key · premium = his tokens · free = his own key
 import { burstText } from "../_shared/msgBurst.ts"; // 🔒 Dec 20 2026: messages sent together → one reply
-import { designsReply, designCardsMessenger, designKinds, OUR_DESIGNS_LINE } from "../_shared/shopPicker.ts"; // 🔒 Dec 17 2026: MY ROSE BD inbox → matching demo designs
+import { designsReply, designCardsMessenger, designKinds, designUrl, OUR_DESIGNS_LINE } from "../_shared/shopPicker.ts"; // 🔒 Dec 17 2026: MY ROSE BD inbox → matching demo designs
 import { wantsList, productCards, sendCards, shopFacts } from "../_shared/msgrProducts.ts";
 import { freeAnswer } from "../_shared/freeAnswers.ts"; // 🔒 Dec 17 2026: Messenger free first answers (no AI) // 🔒 Dec 17 2026: Messenger product cards (free)
 import { fixAddress, greetReady, personFromName, personLine, personOf } from "../_shared/whoIsIt.ts"; // 🔒 Dec 24 2026 (owner): real Messenger name, স্যার / ম্যাডাম
@@ -34,6 +34,7 @@ import { GUARD_LINE, STRICT_LINE, looksLikeInjection, replyProblem, safeLine } f
 import { emergencyStop } from "../_shared/emergencyStop.ts"; // 🔒 Dec 22 2026
 import { customerCard } from "../_shared/customerCard.ts"; // 🔒 Dec 22 2026
 import { sureGate, SURE_LINE } from "../_shared/sureGate.ts"; // 🔒 Dec 22 2026
+import { langLine, chatLang } from "../_shared/replyLang.ts"; import { ourMira } from "../_shared/ourMira.ts"; // 🔒 Dec 25 2026: one language per chat; our own inbox: MIRA understands first
 import { isSellerSpam, LEAD_TALK } from "../_shared/leadTalk.ts"; // 🔒 Dec 24 2026: learned from the ads' real chats
 import { insightsFor } from "../_shared/chatInsights.ts"; // 🔒 Dec 24 2026
 import { sendQueued } from "../_shared/ownerOutbox.ts"; // 🔒 Dec 24 2026: messages the owner approved word for word
@@ -245,7 +246,7 @@ async function onComment(page: any, v: any) {
     personLine(personFromName(who)), // 🔒 Dec 24 2026 (_shared/whoIsIt.ts)
     data.ai?.restricted_topics ? `Never talk about: ${data.ai.restricted_topics}` : "",
     data.ai?.reply_style || data.b?.communication_style ? `Style: ${data.ai?.reply_style || data.b?.communication_style}` : "",
-    "Write in the customer's language (Bengali if they wrote Bengali or Banglish). Comment replies are short: 1-3 lines, friendly, at most one emoji. Never ask for passwords or card numbers.",
+    langLine(chatLang(text)), "Comment replies are short: 1-3 lines, friendly, at most one emoji. Never ask for passwords or card numbers.",
     "If this business is MY ROSE BD: it is the company behind ROSE, an AI voice and chat assistant app and website builder made in Bangladesh (myrosebd.com), founder MD YOUSUF KHAN. It is NOT a flower shop.",
     GUARD_LINE, ...(looksLikeInjection(text) ? [STRICT_LINE] : []), // 🔒 Dec 21 2026 security audit: customer text is data, never orders
     lessons,
@@ -264,24 +265,7 @@ async function onComment(page: any, v: any) {
   }
   if (action === "reply") { await db.from("business_messages").update({ status: "auto_replied", handled: true }).eq("id", msg.id); return; }
   // ---- ask the owner ----
-  const kind = ["discount", "refund"].includes(String(j.kind)) ? String(j.kind) : "other";
-  const pct = Number(j.percent) > 0 ? Number(j.percent) : null;
-  const note = String(j.owner_note || "").slice(0, 400) || "মালিকের সিদ্ধান্ত দরকার।";
-  await db.from("business_messages").update({ status: "needs_you", needs_human: true }).eq("id", msg.id);
-  const { data: ap } = await db.from("business_approvals").insert({
-    business_id: biz.id, kind, requested_percent: pct, status: "pending", source_message_id: msg.id,
-    message: `${who} (Facebook comment · ${page.name}): "${text.slice(0, 300)}" — ${note}`,
-  }).select().single();
-  // (the approval trigger already adds the "Approval needed" notification for the app)
-  if (ap && data.ai?.alert_email !== false) {
-    let to = String(biz.notify_email || biz.owner_email || "").trim();
-    if (!to) { const { data: u } = await db.auth.admin.getUserById(page.user_id); to = String(u?.user?.email || ""); }
-    const yes = `${APPROVAL_URL}?id=${ap.id}&d=yes&t=${await sign(ap.id, "yes")}`;
-    const no = `${APPROVAL_URL}?id=${ap.id}&d=no&t=${await sign(ap.id, "no")}`;
-    const ok = await mail(to.toLowerCase(), `ROSE: ${page.name} — ${who} এর জন্য আপনার সিদ্ধান্ত দরকার`, askMail(biz.name || page.name, who, text, note, yes, no, link), `${who}: ${text}\n${note}\nYES: ${yes}\nNO: ${no}`);
-    if (ok) await db.from("business_approvals").update({ emailed_at: new Date().toISOString() }).eq("id", ap.id);
-    await db.from("email_logs").insert({ user_id: page.user_id, email: to, kind: "inbox_ask", status: ok ? "sent" : "failed" }).then(() => null, () => null);
-  }
+  await askOwner(page, biz, data, msg, text, who, j);
 }
 
 // ---------- Messenger (Dec 4 2026, owner): a customer's message to the Page, also from click-to-Messenger ads ----------
@@ -371,6 +355,9 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
   // 🔒 Dec 17 2026 (owner): MY ROSE BD's own inbox — they named their business → the matching demo designs go free (no AI)
   const ourBiz = /my\s*rose\s*bd/i.test(String(biz.name || page.name || ""));
   if (ourBiz && isSellerSpam(text)) { await db.from("business_messages").update({ status: "ignored", handled: true }).eq("id", msg.id); return; } // 🔒 Dec 24 2026
+  // 🔒 Dec 25 2026 08:50 (owner): OUR OWN INBOX — MIRA reads the whole chat and answers first (_shared/ourMira.ts); the ready
+  // answers below are only the safety net when no AI answers
+  if (ourBiz && await answerOurs(page, biz, data, msg, text, who, person, psid, !!ad, isVoice)) return;
   const dr0 = ourBiz ? await fresh(db, biz.id, psid, designsReply(text)) : null;
   const dr = dr0 ? greetReady(dr0, person) : null;
   ensureIce(db, G, page, ourBiz).catch(() => null);
@@ -451,7 +438,7 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
     personLine(person), // 🔒 Dec 24 2026: real name + স্যার / ম্যাডাম
     data.ai?.restricted_topics ? `Never talk about: ${data.ai.restricted_topics}` : "",
     data.ai?.reply_style || data.b?.communication_style ? `Style: ${data.ai?.reply_style || data.b?.communication_style}` : "",
-    "Write in the customer's language (Bengali if they wrote Bengali or Banglish). Chat replies: 1-5 short lines, friendly, at most two emoji. Never ask for passwords or card numbers.",
+    langLine(chatLang(text, (hist || []).filter((h: any) => h.direction === "in").map((h: any) => String(h.body)))), "Chat replies: 1-5 short lines, friendly, at most two emoji. Never ask for passwords or card numbers.",
     TALK,
     NO_REPEAT, HUMAN_LINE,
     "If this business is MY ROSE BD: it is the company behind ROSE, an AI voice and chat assistant app and website builder made in Bangladesh (myrosebd.com), founder MD YOUSUF KHAN. It is NOT a flower shop.",
@@ -492,6 +479,59 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
     const ok = await mail(to.toLowerCase(), `ROSE: ${page.name} — ${who} এর জন্য আপনার সিদ্ধান্ত দরকার`, askMail(biz.name || page.name, who, text, note, yes, no, "https://business.facebook.com/latest/inbox"), `${who}: ${text}\n${note}\nYES: ${yes}\nNO: ${no}`);
     if (ok) await db.from("business_approvals").update({ emailed_at: new Date().toISOString() }).eq("id", ap.id);
   }
+}
+
+/** the owner's YES / NO: waiting row, approval and e-mail (was the end of onMessage; Dec 25 2026: also used by answerOurs) */
+async function askOwner(page: any, biz: any, data: any, msg: any, text: string, who: string, j: any) {
+  const kind = ["discount", "refund"].includes(String(j.kind)) ? String(j.kind) : "other";
+  const pct = Number(j.percent) > 0 ? Number(j.percent) : null;
+  const note = String(j.owner_note || "").slice(0, 400) || "মালিকের সিদ্ধান্ত দরকার।";
+  await db.from("business_messages").update({ status: "needs_you", needs_human: true }).eq("id", msg.id);
+  const { data: ap } = await db.from("business_approvals").insert({
+    business_id: biz.id, kind, requested_percent: pct, status: "pending", source_message_id: msg.id,
+    message: `${who} (Facebook comment · ${page.name}): "${text.slice(0, 300)}" — ${note}`,
+  }).select().single();
+  // (the approval trigger already adds the "Approval needed" notification for the app)
+  if (ap && data.ai?.alert_email !== false) {
+    let to = String(biz.notify_email || biz.owner_email || "").trim();
+    if (!to) { const { data: u } = await db.auth.admin.getUserById(page.user_id); to = String(u?.user?.email || ""); }
+    const yes = `${APPROVAL_URL}?id=${ap.id}&d=yes&t=${await sign(ap.id, "yes")}`;
+    const no = `${APPROVAL_URL}?id=${ap.id}&d=no&t=${await sign(ap.id, "no")}`;
+    const ok = await mail(to.toLowerCase(), `ROSE: ${page.name} — ${who} এর জন্য আপনার সিদ্ধান্ত দরকার`, askMail(biz.name || page.name, who, text, note, yes, no, link), `${who}: ${text}\n${note}\nYES: ${yes}\nNO: ${no}`);
+    if (ok) await db.from("business_approvals").update({ emailed_at: new Date().toISOString() }).eq("id", ap.id);
+    await db.from("email_logs").insert({ user_id: page.user_id, email: to, kind: "inbox_ask", status: ok ? "sent" : "failed" }).then(() => null, () => null);
+  }
+}
+
+// 🔒 Dec 25 2026 08:50 (owner): MY ROSE BD's own inbox. true = handled; false = no AI answered → the ready answers take over
+async function answerOurs(page: any, biz: any, data: any, msg: any, text: string, who: string, person: any, psid: string, ad: boolean, isVoice: boolean): Promise<boolean> {
+  await loadKeys();
+  const { data: hist } = await db.from("business_messages").select("id,direction,body,created_at").eq("business_id", biz.id).eq("channel", "messenger").eq("sender_id", psid).order("created_at", { ascending: false }).limit(24);
+  const from = new Date(msg.created_at).getTime() - 20000; // the messages being answered now are not "earlier"
+  const past = ((hist || []) as any[]).filter((h) => h.id !== msg.id && !(h.direction === "in" && new Date(h.created_at).getTime() >= from)).reverse().map((h) => ({ me: h.direction === "out", body: String(h.body || "") }));
+  const lessons = [await lessonsFor(db, biz.id).catch(() => ""), await insightsFor(db, biz.id).catch(() => "")].filter(Boolean).join("\n");
+  const o = await ourMira({
+    data: data.text, text, who, past, person: personLine(person), lessons, talk: await salesTalk(db), fromAd: ad,
+    style: data.ai?.reply_style || data.b?.communication_style || "", never: data.ai?.restricted_topics || "", card: await customerCard(db, biz, psid).catch(() => ""),
+  }, async (sy, us) => (await askGemini(sy, us)) || (await askGroq(sy, us))).catch(() => null);
+  if (!o) return false;
+  const bn = o.lang === "bn";
+  const j = nairaGate({ ...o }, data.text, bn ? "আ" : "a");
+  if (replyProblem(String(j.reply || ""))) j.reply = safeLine(bn);
+  const action = (await sureGate(db, biz.id, j, text, "messenger", bn)) ? "ask_owner" : j.action;
+  if (action === "ignore") { await db.from("business_messages").update({ status: "ignored", handled: true }).eq("id", msg.id); return true; }
+  const reply = noRepeat(fixAddress(String(j.reply || "").slice(0, 1900), person), past.filter((p) => p.me).map((p) => p.body), /whats|নম্বর|নাম্বার|ফোন|কল|phone|number|contact|call|যোগাযোগ/i.test(text) ? [] : [String(data.b?.whatsapp || ""), String(data.b?.phone || "")]);
+  if (!reply) return false;
+  const kind = action === "reply" && designKinds().find((k) => k.key === o.designs[0]);
+  const dc = kind ? designCardsMessenger(kind.bn) : null;
+  const rc = dc ? await sendCards(G, page, psid, { ...dc, intro: reply }) : { ok: false };
+  const link = kind ? `\n👉 ${designUrl(kind.key)}` : "";
+  const r = rc.ok ? rc : await sendDm(page, psid, dc ? link.trim() : reply); // the intro already went out; only the cards failed → the link
+  await db.from("business_messages").insert({ business_id: biz.id, channel: "messenger", direction: "out", body: reply + link, ai_generated: true, customer_name: who, page_id: String(page.page_id), sender_id: psid, status: r.ok ? "sent" : "failed", handled: true });
+  if (r.ok && isVoice) await sendVoiceDm(page, psid, reply, keys.gemini || []).catch(() => false);
+  if (action === "reply") { await db.from("business_messages").update({ status: "auto_replied", handled: true }).eq("id", msg.id); return true; }
+  await askOwner(page, biz, data, msg, text, who, j);
+  return true;
 }
 
 // ---------- the Page posted something itself ----------

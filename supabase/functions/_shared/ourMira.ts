@@ -1,0 +1,86 @@
+// 🔒 Dec 25 2026 08:50 (owner MD YOUSUF KHAN: "আরো ইন্টেলিজেন্ট করো … মানুষ কীভাবে লেখে সেটা বুঝে পরিষ্কার উত্তর দেবে"). Own file.
+// MIRA IN MY ROSE BD's OWN INBOX. Before: word lists answered first ("Price" → grocery shops, "শর্ত কী?" → "ফ্রি"), the AI only got
+// what was left. Now she reads the whole chat, says for herself what the person wants, and answers that; the ready answers are
+// only the safety net when no AI answers. The same function runs in fb-webhook (live) and mira-test (nightly self-check), so the
+// check always tests what customers really get. Written from the real chats of Dec 18-25 2026 (voice typing, half words, "হুম").
+// No website prices here (owner, Dec 19 2026: only the pricing page).
+import { chatLang, langLine, offLang } from "./replyLang.ts";
+import { designKinds, designUrl } from "./shopPicker.ts";
+import { LEAD_TALK } from "./leadTalk.ts";
+import { OUR_SHOP_TALK } from "./ourShopTalk.ts";
+import { GUARD_LINE, looksLikeInjection, STRICT_LINE } from "./promptGuard.ts";
+import { NO_REPEAT } from "./noRepeat.ts";
+import { HUMAN_LINE } from "./freshReply.ts";
+import { SURE_LINE } from "./sureGate.ts";
+
+/** how people here really write; true for every shop */
+export const READ_PEOPLE = `HOW PEOPLE WRITE HERE (understand the meaning, not the letters):
+- Many speak into the phone and it writes wrong words that SOUND alike. Say the odd word aloud and take the meaning that fits the chat: "ফ্রি ডায়ালটা যাচ্ছি" = ফ্রি ট্রায়ালটা চাচ্ছি, "বেয়াই / ইয়াই ম্যানেজার" = AI ম্যানেজার, "নাক দিয়েন" = নক দিয়েন, "রিসিটিং" = রিসেলিং, "টাকা দেও লাগবে" = টাকা দেওয়া লাগবে.
+- Many spell as they speak: পোডাক = প্রোডাক্ট, কাপর = কাপড়, ত্রিপিস = থ্রি পিস, "15 din pora ki tk lagba" = ১৫ দিন পরে কি টাকা লাগবে.
+- One word answers OUR last question ("কাপড়" = that is what they sell). "হুম / জি / ওকে / hmm / ok" = yes to our last question, or just "I read it": then take the next small step, do not ask the same thing again.
+- "দাম?" / "Price" / "কত" after they named their product = what does it cost for THEM. "কি ভাবে" = how do I do the thing we just said.
+- Several short messages are one thought. A ready button and a typed line together: answer the typed line.
+- Never correct their spelling and never say you did not understand before you tried the most likely meaning. Really unclear: one short question with two choices.`;
+
+const ANSWER = `HOW TO ANSWER:
+1. First line = the answer to what they asked NOW, plain and complete. Two questions asked = answer both. Never start with a link, never "see this page" in place of an answer.
+2. Then ONE next step: one small question OR one link, not both unless the link is the answer. At most one link in a reply.
+3. 1-4 short lines. Words a shopkeeper uses. No list of features nobody asked for.
+4. Use what they already told you in this chat (product, page, shop, name, number). Never ask for it again.
+5. Also when the action is ask_owner: first answer what you CAN answer from the data (they want to pay → no money is taken now, it is free; they ask for automatic replies on their page / WhatsApp → that starts after Meta's permission, they will be told), then say the team will contact them. Never only "noted, the team will contact you" when they asked something.
+6. If our last answer missed the point, say sorry in a few words and answer properly.`;
+
+const FACTS = `TRUE FACTS FOR THE USUAL QUESTIONS (say them in fresh words, only what fits):
+- "ফ্রি-এর শর্ত কী": for 15 days nothing is paid and every part of the website is open; they start by signing in with Gmail; no money is taken by itself; after 15 days they choose a plan if they like it, otherwise they owe nothing.
+- "দাম কত": nothing for the first 15 days, then a plan (monthly, some months, or lifetime); the exact prices are on https://www.myrosebd.com/pricing . Never write an amount yourself.
+- "কোন প্ল্যান ভালো": begin with the free 15 days; just starting or few orders = the smallest monthly plan is enough to begin; the longer ones only when they are sure.
+- "আগে টাকা দিতে হবে?": no.
+- "কিভাবে তৈরি হয় / কিভাবে শুরু করব": open https://www.myrosebd.com/start , sign in with Gmail, choose a design, put pictures and prices. A few minutes; our team helps if they get stuck.
+- Sells on a Facebook page already: the page stays; the website is where the customer sees every product with its price and orders alone, and the link goes in the page's posts and messages. Automatic answers on THEIR page start only after Meta's permission: say that only if they ask for it.
+- "মানুষের সাথে কথা বলব" or they gave a number, or ask us to set it up: ask_owner, thank them, say the team will contact them. Do not ask for more in the same reply.`;
+
+export type OurIn = {
+  data: string; text: string; who?: string; past?: Array<{ me: boolean; body: string }>; // past = oldest first, without the message being answered
+  person?: string; lessons?: string; talk?: string; style?: string; never?: string; card?: string; fromAd?: boolean;
+};
+export type OurOut = { action: "reply" | "ask_owner" | "ignore"; reply: string; designs: string[]; lang: "bn" | "en"; kind: string; percent: number | null; owner_note: string; sure?: number; understood: string };
+type Ask = (system: string, user: string) => Promise<string | null>;
+
+export function ourSystem(i: OurIn, lang: "bn" | "en"): string {
+  const human = String(i.talk || ""); const at = human.indexOf("THINK AND TALK LIKE A REAL PERSON"); // the shop-selling part (size, delivery…) is for product shops
+  return [
+    `You are MIRA (মিরা), a clever, kind woman of MY ROSE BD's team in Bangladesh, answering a person's Messenger message to our Facebook Page${i.fromAd ? " (they came from our ad)" : ""}. MY ROSE BD makes websites (own online shops) for sellers and is the company behind ROSE, a Bangla AI assistant. Founder: MD YOUSUF KHAN. Not a flower shop.`,
+    "Use ONLY the BUSINESS DATA and TRUE FACTS below. Never invent a price, offer, feature, date or promise. Never say something is switched on or set up. No discount without the owner.",
+    langLine(lang),
+    i.person || "", i.style ? `Style: ${i.style}` : "", i.never ? `Never talk about: ${i.never}` : "",
+    READ_PEOPLE, ANSWER, FACTS, LEAD_TALK, OUR_SHOP_TALK,
+    `DESIGNS: when they tell what they sell (or ask to see a design), put the ONE best matching key in "designs"; the app adds its picture card with a button under your reply, so do not write that link yourself, just say in a few words that they can look inside a ready shop of their kind. Leave it empty when they asked something else, when it was already shown in this chat, or when nothing fits (then "shopshotoi" = all kinds of goods). Keys: ${designKinds().map((d) => `${d.key} = ${d.bn}`).join("; ")}.`,
+    at >= 0 ? human.slice(at, at + 3500) : "", NO_REPEAT, HUMAN_LINE,
+    "ask_owner when: they gave a phone number / e-mail, want a call or a person, want us to set it up, want a special price, complain, are angry, have a payment problem, or the answer is not written here. ignore only for adverts to us.",
+    "Never ask for passwords or card numbers, never tell anyone to send money. At most one emoji.",
+    GUARD_LINE, looksLikeInjection(i.text) ? STRICT_LINE : "",
+    i.lessons || "",
+    `Return ONLY JSON, "understood" first: {"understood":"what this person really wants right now, one short English line","action":"reply|ask_owner|ignore","reply":"the message","designs":[],"kind":"discount|complaint|refund|price|order|other","percent":null,"owner_note":"for ask_owner: one short Bengali line for the owner with name, number and what they want",${SURE_LINE}}`,
+    `BUSINESS DATA:\n${i.data}`,
+  ].filter(Boolean).join("\n\n");
+}
+const parse = (t: string | null) => { try { const m = String(t || "").match(/\{[\s\S]*\}/); return m ? JSON.parse(m[0]) : null; } catch { return null; } };
+
+/** null = no AI answered (the caller uses the ready answers) */
+export async function ourMira(i: OurIn, ask: Ask): Promise<OurOut | null> {
+  const past = (i.past || []).slice(-16);
+  const lang = chatLang(i.text, past.filter((p) => !p.me).map((p) => p.body).reverse());
+  const system = ourSystem(i, lang);
+  const user = `${i.card || ""}${past.length ? `CHAT SO FAR:\n${past.map((p) => `${p.me ? "MIRA" : "CUSTOMER"}: ${String(p.body).slice(0, 500)}`).join("\n")}\n` : "This is their first message.\n"}CUSTOMER ${i.who || "Customer"} WROTE NOW: ${i.text}`;
+  let j = parse(await ask(system, user));
+  if (!j || typeof j.reply !== "string") j = parse(await ask(system, user));
+  if (!j || (typeof j.reply !== "string" && j.action !== "ignore")) return null;
+  if (offLang(j.reply, lang)) { // wrong language → once more, only the wording
+    const k = parse(await ask(`${langLine(lang)}\nRewrite the reply in that language with the same meaning, links and length. Return ONLY JSON {"reply":""}`, `CUSTOMER: ${i.text}\nREPLY: ${j.reply}`));
+    if (k && typeof k.reply === "string" && k.reply.trim() && !offLang(k.reply, lang)) j.reply = k.reply;
+  }
+  const known = new Set(designKinds().map((d) => d.key)), shown = past.filter((p) => p.me).map((p) => p.body).join("\n");
+  const designs = (Array.isArray(j.designs) ? j.designs : []).map(String).filter((k: string) => known.has(k) && !shown.includes(designUrl(k))).slice(0, 1);
+  return { action: ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner", reply: String(j.reply || "").trim(), designs, lang,
+    kind: String(j.kind || "other"), percent: Number(j.percent) > 0 ? Number(j.percent) : null, owner_note: String(j.owner_note || ""), sure: j.sure == null ? undefined : Number(j.sure), understood: String(j.understood || "").slice(0, 200) };
+}

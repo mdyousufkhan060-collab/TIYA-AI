@@ -17,6 +17,7 @@ import { wrongMoney } from '../_shared/priceGuard.ts'; // 🔒 Dec 13 2026: pric
 import { GUARD_LINE, STRICT_LINE, looksLikeInjection, replyProblem, safeLine } from '../_shared/promptGuard.ts'; // 🔒 Dec 15 2026: prompt-injection / secret-leak guards
 import { moodLine, chatAlerts } from '../_shared/moodAlert.ts'; // 🔒 Dec 18 2026: upset customer + waiting customer → owner
 import { ownerStyleLine } from '../_shared/ownerStyle.ts'; // 🔒 Dec 14 2026: MIRA learns the owner's own way of replying
+import { chatLang } from '../_shared/replyLang.ts';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -290,7 +291,7 @@ Deno.serve(async (req) => {
 
   const { data: hist } = await where(db.from('rose_chat').select('sender,body').eq('visitor', visitor)).order('created_at', { ascending: false }).limit(12);
   const history = (hist || []).reverse().map((m: any) => ({ role: m.sender === 'customer' ? 'user' : 'model', text: m.body }));
-  const lang = isBn(text) ? 'Bangla (Bengali script)' : /\b(ami|apni|apnar|ache|koto|dam|kivabe|chai|lagbe|deliveri|taka|kemon|ki)\b/i.test(text) ? 'Bangla written in English letters (Banglish), the same way the customer writes' : 'English';
+  const lang = chatLang(text, (hist || []).filter((m: any) => m.sender === 'customer').map((m: any) => String(m.body)).reverse()) === 'en' ? 'English' : 'Bangla (Bengali script)'; // 🔒 Dec 25 2026 (owner): one English word is not an English customer (_shared/replyLang.ts)
   const TALK = await salesTalk(db);
   const MANAGER = src.kind === 'store' ? await managerLine(db, src.id) : '';
   const LATER = src.kind === 'store' && src.id ? await laterReminderLine(db, src.id, visitor) : '';
