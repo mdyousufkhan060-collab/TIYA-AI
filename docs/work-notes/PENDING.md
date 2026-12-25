@@ -42,3 +42,9 @@ Copy into E:\ROSE Studio\ROSE-Work-List.html when the laptop is on.
 28. ROSE 65 APK: owner tests the screenshot by voice on his phone (ROSE pages, other apps, WhatsApp / Messenger). All users only when he says "ROSE 65 সবাইকে দাও": public/apk/rose-65.apk, vercel.json /android, site_settings beta_version / apk_url / beta_apk_url / beta_notes.
 29. Play Store: AAB 65 (playRelease) not built yet; carries 63 + 64 + 65.
 30. Windows 1.8.8: source is on main, not built. Needs push to release-windows (owner's word), then Partner Center. Carries 1.8.7.
+
+## Left on Dec 25 2026 09:00 (owner asked for the list and to finish it; he did not answer the question card)
+31. Screenshot said-but-not-done: fixed on the web (d60e13c). Needs ROSE 65 on his phone; look at system_logs voice_trace `shot`.
+32. Needs his yes: Play AAB 65 (his PC screen) · push release-windows for 1.8.8 · guide video: 137 one-voice lines ready in storage guide/shop1c, need one ~27 MB download on his PC, then v16/build_rose.py + render_rose.py.
+33. Ad checked 09:00: ACTIVE again, 47 chats, ৳16.18 a chat, ৳760.24 spent (30 days).
+34. Editor: real-phone check (share list, smooth play). Next ideas: free music library, video templates.
