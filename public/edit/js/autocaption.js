@@ -89,7 +89,7 @@ export function makePieces(voice, total, max) {
 // the speech engine lives in the hidden page /edit/asr.html (it may use several cores there)
 function engine() {
   return new Promise((res, rej) => {
-    const f = document.createElement('iframe'); f.src = '/edit/asr.html?v=5'; f.style.cssText = 'position:absolute;width:1px;height:1px;border:0;opacity:0;pointer-events:none'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+    const f = document.createElement('iframe'); f.src = '/edit/asr.html?v=6'; f.style.cssText = 'position:absolute;width:1px;height:1px;border:0;opacity:0;pointer-events:none'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
     const h = { onmessage: null, postMessage: d => f.contentWindow.postMessage({ capRun: d }, location.origin), stop() { removeEventListener('message', on2); f.remove(); } };
     const on2 = e => { if (e.source !== f.contentWindow || e.origin !== location.origin || !e.data || !e.data.cap) return; const d = e.data.d; if (d.type === 'ready') { clearTimeout(tm); h.fast = d.fast; res(h); } else if (h.onmessage) h.onmessage({ data: d }); };
     const tm = setTimeout(() => { h.stop(); rej(new Error('engine did not start')); }, 20000);

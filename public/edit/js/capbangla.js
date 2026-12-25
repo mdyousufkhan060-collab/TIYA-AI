@@ -51,7 +51,7 @@ const add = (a, b) => { const m = Math.max(a, b); return m + Math.log1p(Math.exp
 /** x = 16 kHz sound of one piece → [{ w, s, e }] in seconds from its start */
 export async function hearBangla(x0) {
   // a little quiet before and after: without it the first word is often heard wrong
-  const PAD = 0.3, x = new Float32Array(x0.length + 2 * PAD * SR); for (let i = 0; i < x.length; i++) x[i] = (Math.random() - 0.5) * 2e-4; x0.forEach((v, i) => { x[i + PAD * SR] += v; });
+  const PAD = 0.3, x = new Float32Array(x0.length + 2 * PAD * SR); for (let i = 0; i < x.length; i++) x[i] = (((i * 7919) % 1009) / 1009 - 0.5) * 2e-4; x0.forEach((v, i) => { x[i + PAD * SR] += v; });
   const { ort, enc, dec, join, tok } = M, { Tensor } = ort, [feat, T] = fbank(x); if (T < 12) return [];
   const eo = await enc.run({ [enc.inputNames[0]]: new Tensor('float32', feat, [1, T, MEL]), [enc.inputNames[1]]: new Tensor('int64', BigInt64Array.from([BigInt(T)]), [1]) }), E = eo[enc.outputNames[0]], D = E.dims[2], n = Math.min(E.dims[1], Number(eo[enc.outputNames[1]].data[0])), step = T * HOP / SR / n;
   // what the decoder says after two given tokens (asked once per pair)
@@ -66,5 +66,7 @@ export async function hearBangla(x0) {
   const w = H.sort((q, r) => r.p / (r.y.length + 1) - q.p / (q.y.length + 1))[0], out = [];
   w.y.forEach((v, i) => { let s = tok[v] || ''; const at = w.t[i] * step; if (s.startsWith('▁') || !out.length) { s = s.replace(/^▁/, ''); out.push({ w: s, s: at, e: at + step }); } else { const l = out[out.length - 1]; l.w += s; l.e = at + step; } });
   const W = out.filter(q => q.w.trim()); W.forEach((q, i) => { const nx = W[i + 1]; q.e = Math.min(q.e + 0.16, nx ? Math.max(nx.s, q.s + 0.05) : x.length / SR); });
-  const end = x0.length / SR; for (const q of W) { q.s = Math.min(end - 0.05, Math.max(0, q.s - PAD)); q.e = Math.min(end, Math.max(q.s + 0.05, q.e - PAD)); } return W;
+  const end = x0.length / SR; for (const q of W) { q.s = Math.min(end - 0.05, Math.max(0, q.s - PAD)); q.e = Math.min(end, Math.max(q.s + 0.05, q.e - PAD)); }
+  // the greeting is said fast and often heard half: both words together can only be this one
+  W.forEach((q, i) => { const nx = W[i + 1]; if (nx && /^(আ|বা|অ)?স{1,2}া?লাম[াুো]?$/.test(q.w) && /^আল(াই|ি|ে|া)?কুম[।,]?$/.test(nx.w)) { q.w = 'আসসালামু'; nx.w = 'আলাইকুম' + (/[।,]$/.test(nx.w) ? nx.w.slice(-1) : ''); } }); return W;
 }

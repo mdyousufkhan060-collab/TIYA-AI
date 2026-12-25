@@ -3,7 +3,7 @@
 // and the browser keeps it; after that it works without a key, without limits and without internet.
 // the library comes from the public npm CDN (fixed version), like its wasm file; it is not kept in our repo
 import { pipeline, env, Tensor } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
-import { loadBangla, hearBangla } from './capbangla.js?v=1';
+import { loadBangla, hearBangla } from './capbangla.js?v=2';
 
 env.allowLocalModels = false; env.useBrowserCache = true;
 // the plain processor build of the engine: faster here than the default one, which is made for graphics cards
