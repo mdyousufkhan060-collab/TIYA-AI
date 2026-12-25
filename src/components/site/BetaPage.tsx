@@ -6,6 +6,7 @@
 import React, { useEffect, useState } from 'react';
 import { BetaInfo, loadBeta, openApk } from '../beta/BetaShared';
 import { RoseLogo } from '../brand/RoseLogo';
+import { AppCount, countApp } from './AppCount';
 
 export const BetaPage: React.FC = () => {
   const [b, setB] = useState<BetaInfo | null>(null);
@@ -25,10 +26,11 @@ export const BetaPage: React.FC = () => {
         <h1 className="mt-2 text-3xl font-extrabold">ফোনে ROSE চালিয়ে দেখুন</h1>
         <p className="mt-2 text-sm text-slate-400">{b?.version ? `Version ${b.version}` : 'নতুন সংস্করণ শিগগির আসছে'}</p>
         {b?.apk ? (
-          <button type="button" onClick={() => openApk(b.apk)} className="mt-6 h-14 w-full rounded-lg bg-pink-700 text-sm font-extrabold tracking-[0.14em] text-white">DOWNLOAD ROSE APK</button>
+          <button type="button" onClick={() => { countApp('beta'); openApk(b.apk); }} className="mt-6 h-14 w-full rounded-lg bg-pink-700 text-sm font-extrabold tracking-[0.14em] text-white">DOWNLOAD ROSE APK</button>
         ) : (
           <p className="mt-6 rounded-lg border border-white/10 p-4 text-sm text-slate-300">APK এখনো দেওয়া হয়নি। একটু পরে আবার দেখুন।</p>
         )}
+        <AppCount />
         {/* Dec 2 2026 (owner OK): the 2-minute guide video in ROSE's own voice */}
         <a href="/guide/apk.html" className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-lg border border-pink-400/60 text-sm font-extrabold tracking-[0.12em] text-pink-200">▶ HOW TO INSTALL · 2 MIN VIDEO</a>
         {b?.notes && <p className="mt-4 whitespace-pre-line rounded-lg border border-white/10 p-3 text-[13px] text-slate-300"><b className="text-cyan-300">WHAT&apos;S NEW</b><br />{b.notes}</p>}

@@ -13,6 +13,7 @@ import { ReportSheet } from '../ReportSheet';
 import { SettingsShell, SettingsBar } from '../settings/SettingsShell';
 import { RoseSupportView } from '../site/RoseSupportView';
 import { AdminBrandPage } from '../admin/AdminBrandPage';
+import { AdminAppCount } from '../site/AppCount';
 import { appVersion, BetaInfo, isAndroidApp, loadBeta, newer, openApk, updateLabel } from './BetaShared';
 import { useUpdateProgress } from './useUpdateProgress';
 import { loadPc, openPcStore, PcInfo, usePcVersion } from './PcUpdate';
@@ -288,11 +289,12 @@ export const AdminBeta: React.FC = () => {
     <div className="space-y-1 pb-6">
       {st && (
         <div className="mb-2 grid grid-cols-4 gap-1.5 text-center text-[9.5px] font-bold text-slate-500">
-          {([['DOWNLOADS', st.downloads, '#22d3ee'], ['REPORTS OPEN', st.reports_open, '#f87171'], ['ON THIS VERSION', st.on_version, '#34d399'], ['ANDROID USERS', st.android_users, '#a78bfa']] as Array<[string, number, string]>).map(([t, n, c]) => (
+          {([['UPDATE TAPS', st.downloads, '#22d3ee'], ['REPORTS OPEN', st.reports_open, '#f87171'], ['ON THIS VERSION', st.on_version, '#34d399'], ['ANDROID USERS', st.android_users, '#a78bfa']] as Array<[string, number, string]>).map(([t, n, c]) => (
             <div key={t} className="border border-slate-300 py-2 dark:border-white/15"><b className="block text-[17px]" style={{ color: c }}>{n ?? 0}</b>{t}</div>
           ))}
         </div>
       )}
+      <AdminAppCount />
       <span className={lbl}>NEWEST VERSION (e.g. 1.0.3)</span>
       <input className={inp} value={f.version} onChange={(e) => setF({ ...f, version: e.target.value })} />
       <span className={lbl}>APK LINK (Hostinger)</span>

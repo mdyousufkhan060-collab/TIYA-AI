@@ -325,6 +325,7 @@ h1.hh .bn{color:var(--rose)}
 .dv .ic{width:56px;height:56px;display:grid;place-items:center;border:1px solid var(--c);color:var(--c);transition:.35s}
 .dv:hover .ic{background:var(--c);color:#000;transform:rotate(-8deg)}
 .dv b{font:900 22px Archivo}.dv span{color:var(--mute);font-size:14px}
+.dv span.dlc{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;border:1.5px solid var(--grn);color:var(--grn);font-weight:800;font-size:13px;padding:4px 10px}
 .dv em{font-style:normal;font:700 12px "JetBrains Mono";color:var(--c);margin-top:auto;letter-spacing:.08em}
 .dv:after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--c);transform:scaleX(0);transform-origin:left;transition:transform .45s}
 .dv:hover:after{transform:none}
@@ -885,7 +886,7 @@ html.lt header.top{background:#fbf7f3e8!important;border-color:#e6dccf!important
     <h2 class="big rv d1">Use ROSE <em>everywhere.</em></h2>
     <div class="dl">
       <a class="dv rv" href="/app" style="--c:var(--rose)"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><b>Web app</b><span>Any phone or computer browser</span><em>INSTALL NOW →</em></a>
-      <a class="dv rv d1" href="https://www.myrosebd.com/apk/rose-59.apk" style="--c:var(--grn)"><span style="display:flex;gap:10px;align-items:center"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 2h10v20H7zM11 18h2"/></svg></span><i class="apkic" role="img" aria-label="ROSE AI app icon"></i></span><b>Android · APK</b><span>ROSE AI app: talk in Bangla — she calls, plays YouTube, writes messages (sent only after your yes), reminds you and helps with study and shop work.</span><span>Tap, then open the file and tap Install</span><em>DOWNLOAD NOW ↓</em></a>
+      <a class="dv rv d1" href="/android" data-app="home" style="--c:var(--grn)"><span style="display:flex;gap:10px;align-items:center"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 2h10v20H7zM11 18h2"/></svg></span><i class="apkic" role="img" aria-label="ROSE AI app icon"></i></span><b>Android · APK</b><span>ROSE AI app: talk in Bangla — she calls, plays YouTube, writes messages (sent only after your yes), reminds you and helps with study and shop work.</span><span>Tap, then open the file and tap Install</span><em>DOWNLOAD NOW ↓</em></a>
       <a class="dv rv d2" href="https://apps.microsoft.com/detail/9P2HP5T8T8S5" style="--c:var(--sky)"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5l8-1v8H3zM12 4l9-1.5V12h-9zM3 13h8v7l-8-1zM12 13h9v8.5L12 20z"/></svg></span><b>Windows · PC</b><span>Microsoft Store · free</span><em>GET IT →</em></a>
     </div>
     <a class="vid rv" href="/guide/apk.html"><i>▶</i><span><b>How to install the APK · 2 min video</b><br><span style="color:var(--mute);font-size:14px">Download, which permissions to allow, and why it is safe</span></span></a>
@@ -1077,5 +1078,6 @@ $$('#faqL .fq').forEach(f=>{io.observe(f);f.querySelector('button').onclick=()=>
 <script>/* Meta Pixel after the page has shown (same pixel as the old home page) */addEventListener('load',function(){setTimeout(function(){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','2363643251125495');fbq('track','PageView')},2000)});</script>
 <script src="/home-new/hero-window.js" defer></script>
 <script src="/home-new/editor.js" defer></script>
+<script src="/home-new/app-count.js" defer></script>
 </body>
 </html>

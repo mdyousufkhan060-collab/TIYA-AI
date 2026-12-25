@@ -25,6 +25,7 @@ import { supabase } from '../../lib/supabase';
 import { useDevelopers } from './DevelopersPage';
 import { YouTubeCard, useTutorialVideos } from '../TutorialVideos';
 import { SiteReviews } from './SiteReviews';
+import { AppCount, countApp } from './AppCount';
 import { useFaqLd } from './homeFaqLd'; // Dec 15 2026: FAQ schema for AI answers
 import { RoseCommunity } from './RoseCommunity';
 import { GoogleChip } from './GoogleAccount';
@@ -398,11 +399,12 @@ export const Landing: React.FC = () => {
               </span>
             </button>
             {/* Dec 2 2026 (owner): never "Coming soon" — without a set link the card opens /beta (APK v12.1.3 is live there) */}
-            <a href={links.apk || '/beta'} className="flex items-center gap-4 rounded-[4px] border border-emerald-400/50 bg-emerald-500/[0.06] p-5">
+            <a href={links.apk || '/beta'} onClick={() => { if (links.apk && !links.play) countApp('landing'); }} className="flex items-center gap-4 rounded-[4px] border border-emerald-400/50 bg-emerald-500/[0.06] p-5">
               <Download className="h-8 w-8 text-slate-300" />
               <span>
                 <span className="block text-sm font-bold">Android · APK{links.play ? ' / Google Play' : ''}</span>
                 <span className="block text-xs text-slate-400">Download now · tap, then open the file and tap Install</span>
+                <AppCount />
               </span>
             </a>
             {/* Dec 2 2026 (owner OK): how to install the APK — 2-minute video in ROSE's own voice */}
