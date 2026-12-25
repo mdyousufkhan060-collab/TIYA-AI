@@ -349,7 +349,7 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
         const all = await burstText(db, biz.id, psid, msg as any).catch(() => msg.body); // several photos together → one answer
         if (all === null) return;
         const kind = kinds.find((k) => k.key === seen.design);
-        text = kind ? kind.bn : all; // our own inbox: the matching demo shop goes out by the usual designs reply
+        text = kind ? `[ছবি] ${String(all).replace(/\[ছবি\]\s*/g, "").slice(0, 300)} · ${kind.bn}` : all; // our own inbox: MIRA knows the product and the shop it fits (Dec 25 2026: _shared/shopRange.ts)
       }
     }
   }

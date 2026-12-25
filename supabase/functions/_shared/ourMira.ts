@@ -6,6 +6,7 @@
 // No website prices here (owner, Dec 19 2026: only the pricing page).
 import { chatLang, langLine, offLang } from "./replyLang.ts";
 import { designKinds, designUrl } from "./shopPicker.ts";
+import { RANGE_RULE } from "./shopRange.ts"; // 🔒 Dec 25 2026: what each design can sell
 import { LEAD_TALK } from "./leadTalk.ts";
 import { OUR_SHOP_TALK } from "./ourShopTalk.ts";
 import { GUARD_LINE, looksLikeInjection, STRICT_LINE } from "./promptGuard.ts";
@@ -59,7 +60,7 @@ export function ourSystem(i: OurIn, lang: "bn" | "en"): string {
     langLine(lang),
     i.person || "", i.style ? `Style: ${i.style}` : "", i.never ? `Never talk about: ${i.never}` : "",
     READ_PEOPLE, ANSWER, PLAIN_LINE, FACTS, VOICE_LINE, gaveNumber(i.text) ? "THIS MESSAGE HAS THEIR NUMBER: ask for the WhatsApp voice message now, action = ask_owner." : "", LEAD_TALK, OUR_SHOP_TALK,
-    `DESIGNS: when they tell what they sell (or ask to see a design), put the ONE best matching key in "designs"; the app adds its picture card with a button under your reply, so do not write that link yourself, just say in a few words that they can look inside a ready shop of their kind. Leave it empty when they have not said what they sell, when they asked something else, when it was already shown in this chat, or when nothing fits (they said they sell many different things = "shopshotoi"). Keys: ${designKinds().map((d) => `${d.key} = ${d.bn}`).join("; ")}.`,
+    `DESIGNS: when they tell what they sell (or ask to see a design), put the ONE best matching key in "designs"; the app adds its picture card with a button under your reply, so do not write that link yourself, just say in a few words that they can look inside a ready shop of their kind. Leave it empty when they have not said what they sell, when they asked something else, when it was already shown in this chat, or when nothing fits (they said they sell many different things = "shopshotoi"). Keys and what each shop can sell: ${designKinds().map((d) => `${d.key} = ${d.name}: ${d.sells}`).join("; ")}.\n${RANGE_RULE} "[ছবি] …" = they sent a photo of that product: say what you see in a few words and that such products can be sold in that shop.`,
     at >= 0 ? human.slice(at, at + 3500) : "", NO_REPEAT, HUMAN_LINE,
     "ask_owner when: they gave a phone number / e-mail, want a call or a person, want us to set it up, want a special price, complain, are angry, have a payment problem, or the answer is not written here. ignore only for adverts to us.",
     "Never ask for passwords or card numbers, never tell anyone to send money. At most one emoji. Plain text only, no ** or other marks.",

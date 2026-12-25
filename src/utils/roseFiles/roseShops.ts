@@ -1,4 +1,5 @@
 import { supabase } from '../../lib/supabase';
+import { RANGE_RULE, SHOP_RANGE } from '../../lib/agentBrains/shopRange'; // 🔒 Dec 25 2026
 
 /**
  * ROSE file: OUR SHOPS (everyone). Two lists ROSE keeps apart:
@@ -65,7 +66,8 @@ export function roseShopsFile(isAdmin: boolean): string {
   return [
     'OUR SHOPS AND WEBSITES (ROSE / myrosebd.com):',
     '1 OUR DESIGNS: the 16 ready shop websites we built to show what ROSE makes. When anyone asks "তোমাদের কি কি দোকান / ওয়েবসাইট আছে", "দোকানগুলো দেখাও", "ওয়েবসাইটগুলো দেখাও", these are the answer: say there are 13 designs, name them short (what each sells), then open https://www.myrosebd.com/demos/ (all designs together) and follow SITE TOUR. To show one: https://<key>.myrosebd.com/',
-    ...DEMOS.map(([k, n, w]) => `- ${n} (${k}) · ${w}`),
+    ...DEMOS.map(([k, n, w]) => `- ${n} (${k}) · ${w}${SHOP_RANGE[k] ? ` · can also sell: ${SHOP_RANGE[k]}` : ''}`),
+    RANGE_RULE,
     '2 SHOPS USING ROSE (real customers who took our website; this list updates by itself): these shops belong to their owners. Never open them as "our" shop. After showing our designs you may say e.g. "আমাদের ওয়েবসাইট নিয়ে এখন <name> ব্যবহার করছেন, তাঁরা <what they sell> বিক্রি করেন; চাইলে সেখানে গিয়ে দেখতে পারেন।" Open one only when the person asks to see it ("দেখাও", "নিয়ে যাও"), then follow SITE TOUR and show how it is arranged.',
     real,
     'Anyone can get a shop like these: https://www.myrosebd.com/start (15-day free trial).',

@@ -754,7 +754,7 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
     'Three Piece': 'থ্রি পিস', 'Saree': 'শাড়ি', 'Kurti & Tops': 'কুর্তি ও টপস', 'Borka & Abaya': 'বোরকা ও আবায়া',
     'Panjabi': 'পাঞ্জাবি', 'Kids Wear': 'বাচ্চাদের পোশাক', 'Shoes': 'জুতা', 'Accessories': 'চশমা ও মানিব্যাগ',
     'Fish & Meat': 'মাছ ও মাংস', 'Eggs & Dairy': 'ডিম ও দুধ', 'Kitchen': 'রান্নাঘর', 'Beds': 'খাট', 'Lighting': 'লাইট',
-    'Baby Care': 'শিশুর যত্ন', 'Fashion': 'ফ্যাশন',
+    'Baby Care': 'শিশুর যত্ন', 'Fashion': 'ফ্যাশন', 'Wall Decor': 'দেয়াল সাজ', 'Rugs & Mats': 'পাটি ও ম্যাট', 'Baskets & Trays': 'ঝুড়ি ও ট্রে',
   });
 
   add('fashionhub',
@@ -815,7 +815,7 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
     ]);
 
   add('homenest',
-    [['Beds', '🛏️'], ['Lighting', '💡']],
+    [['Beds', '🛏️'], ['Lighting', '💡'], ['Wall Decor', '🌿'], ['Rugs & Mats', '🟤'], ['Baskets & Trays', '🧺']], // handmade things: owner, Dec 25 2026 14:22
     [
       ['Wooden Double Bed', 'Beds', '🛏️', 32000, 38000, 'Best Seller', 'photo-1617325247661-675ab4b64ae2'],
       ['White Bed Frame (Queen)', 'Beds', '🛏️', 28500, 33000, '', 'photo-1610307522657-8c0304960189'],
@@ -823,6 +823,13 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
       ['White Pendant Lamp', 'Lighting', '💡', 2200, 2800, '', 'photo-1565814329452-e1efa11c5b89'],
       ['Black Pendant Lamp', 'Lighting', '💡', 2600, 3200, '', 'photo-1592622515232-6e3e2a0d3d9a'],
       ['Wicker Ceiling Light', 'Lighting', '💡', 1950, 2500, 'New', 'photo-1643509877015-c90830bb8519'],
+      ['Woven Wall Plate Set (5 pcs)', 'Wall Decor', '🌿', 2490, 2990, 'New', 'photo-1616399964396-b0eb8e2981af'],
+      ['Round Jute Rug', 'Rugs & Mats', '🟤', 4500, 5400, 'New', 'photo-1762758889413-64d717f81b0d'],
+      ['Handmade Wicker Baskets', 'Baskets & Trays', '🧺', 890, 1150, 'New', 'photo-1601330862030-1e08c703ac04'],
+      ['Rattan Hanging Lamp', 'Lighting', '💡', 1490, 1850, '', 'photo-1794185704264-1c156b7a0c49'],
+      ['Braided Cotton & Jute Mat', 'Rugs & Mats', '🟤', 1950, 2400, '', 'photo-1766405831946-2b7f1653ed8f'],
+      ['Round Woven Basket', 'Baskets & Trays', '🧺', 650, 850, '', 'photo-1626037235530-fe56de7d6459'],
+      ['Brown Cane Basket', 'Baskets & Trays', '🧺', 750, 950, '', 'photo-1578678809626-a3741782f0b8'],
     ]);
 
   add('medicare',
@@ -905,4 +912,58 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
     ['🍔', 'Food', 'food'], ['🎂', 'Cake', 'cake'], ['🕌', 'Islamic', 'islamic'], ['🖥️', 'Computer', 'computer'], ['⚡', 'Machine', 'industrial'], ['🏷️', 'Printing', 'packaging'], ['✈️', 'Tour', 'tour'], ['📦', 'Other', 'market']];
   /** all boxes of a kind that show on the product page: [key, English, Bangla, example] */
   window.ROSE_ALL_SPECS = function (x) { return x.form ? x.specs.concat(x.form.more, x.form.sw.map(function (s) { return [s[0], s[1], s[2], '']; })) : x.specs; };
+})();
+
+/* 🔒 Dec 25 2026 14:22 + 14:29 (owner MD YOUSUF KHAN: "আমাদের ওয়েবসাইটগুলো যেন আর অতিরিক্ত না বাড়াইতে হয়"): every shop design takes more kinds of
+   products, so no new design is needed for each business. Each new kind has its own boxes in Add Product and on the product page;
+   ROSE_KIND_TYPES says which kinds a shop offers ("What are you adding?"). Saved as specs._kind; a product without it stays as before.
+   The team's list of what fits where: supabase/functions/_shared/shopRange.ts and src/lib/agentBrains/shopRange.ts (keep the same). */
+(function () {
+  var K = window.ROSE_KINDS; if (!K) return;
+  var S = { size: ['size', 'Size', 'মাপ', ''], col: ['colour', 'Colour', 'রং', ''], mat: ['material', 'Material', 'উপকরণ', ''], brand: ['brand', 'Brand', 'ব্র্যান্ড', ''], war: ['warranty', 'Warranty', 'ওয়ারেন্টি', ''], org: ['origin', 'Made in', 'তৈরি', 'Bangladesh'], care: ['care', 'Care', 'যত্ন', ''], model: ['model', 'Model', 'মডেল', ''] };
+  var SHIP = ['🚚 1-3 days in Dhaka, 3-5 days outside', '💵 Cash on delivery', '👀 Check the parcel before you pay'];
+  var ORDER = ['order', 'Made to order', 'অর্ডারে তৈরি'], WHOLE = ['wholesale', 'Wholesale available', 'পাইকারি দেওয়া হয়'], ORIG = ['original', '100% original', '১০০% আসল'];
+  // key: [title, important boxes, other boxes, switches, options { label: [values] }, delivery boxes]
+  var N = {
+    craft: ['Handmade Details', [['material', 'Material', 'উপকরণ', 'Jute, bamboo, cane'], ['size', 'Size', 'মাপ', '24 inch round'], ['pieces', 'Pieces in the set', 'সেটে কয়টা', '3 pcs']], [S.col, ['use', 'Used for', 'যেখানে ব্যবহার', 'Wall, floor, table'], S.care, S.org], [['handmade', 'Handmade', 'হাতে তৈরি'], ['hook', 'Hanging hook included', 'ঝোলানোর হুক আছে'], ORDER, WHOLE], { Size: ['12 inch', '18 inch', '24 inch', '36 inch', '3 ft', '4 ft', '5 ft', '6 ft'], Set: ['Single', 'Set of 2', 'Set of 3', 'Set of 6'], Colour: ['Natural', 'Brown', 'White', 'Black'] }, [['make', 'Making time', 'বানাতে সময়', '']]],
+    hometex: ['Home Textile Details', [['fabric', 'Fabric', 'কাপড়', 'Cotton'], ['size', 'Size', 'মাপ', '7.5 × 8.5 ft'], ['pieces', 'What is in the set', 'সেটে যা আছে', '1 sheet, 2 pillow covers']], [S.col, S.care, S.org], [ORDER, WHOLE], { Size: ['Single', 'Double', 'King', '5 ft', '7 ft'], Colour: ['White', 'Blue', 'Grey', 'Maroon', 'Green'] }],
+    kitchen: ['Kitchen & Appliance Details', [S.brand, ['capacity', 'Capacity', 'ধারণক্ষমতা', '1.8 L'], S.mat], [S.model, ['power', 'Power (watt)', 'পাওয়ার (ওয়াট)', ''], S.size, S.war, ['box', 'In the box', 'বক্সে যা আছে', '']], [ORIG, ['emi', 'EMI available', 'কিস্তি সুবিধা']], { Size: ['Small', 'Medium', 'Large'], Capacity: ['1 L', '1.8 L', '3 L', '5 L'], Colour: ['Black', 'White', 'Silver', 'Red'] }],
+    plants: ['Plant & Seed Details', [['plant', 'Plant / seed name', 'গাছ / বীজের নাম', ''], ['size', 'Height / pack', 'উচ্চতা / প্যাক', '2 ft'], ['light', 'Light', 'আলো', 'Half shade']], [['water', 'Water', 'পানি', 'Once in 3 days'], ['season', 'Season', 'মৌসুম', ''], ['pot', 'Pot', 'টব', '']], [['withpot', 'Pot included', 'টবসহ'], ['organic', 'Organic', 'অর্গানিক'], WHOLE], { Size: ['Small', 'Medium', 'Large'], Pack: ['10 g', '50 g', '100 g', '1 pc', '5 pcs'] }],
+    shoes: ['Shoe Details', [['material', 'Upper material', 'উপরের উপকরণ', 'Leather'], ['sole', 'Sole', 'সোল', 'Rubber'], ['for', 'For', 'যার জন্য', 'Men']], [S.brand, S.care, S.org], [ORIG, WHOLE], { Size: ['36', '37', '38', '39', '40', '41', '42', '43', '44'], Colour: ['Black', 'Brown', 'White', 'Red'] }],
+    jewel: ['Bag & Jewellery Details', [['material', 'Material', 'উপকরণ', 'Gold plated'], ['pieces', 'What is in the set', 'সেটে যা আছে', '']], [S.size, S.brand, S.care, ['for', 'For', 'যার জন্য', '']], [['giftbox', 'Gift box', 'গিফট বক্স'], ORDER, WHOLE], { Size: ['Small', 'Medium', 'Large', '2.4', '2.6', '2.8'], Colour: ['Gold', 'Silver', 'Rose gold', 'Black', 'Brown'] }],
+    baby: ['Baby & Toy Details', [['age', 'Age', 'বয়স', '1-3 years'], S.mat, S.brand], [S.size, ['pack', 'Pack', 'প্যাক', ''], ['battery', 'Battery', 'ব্যাটারি', ''], S.org], [['safe', 'Safe for babies', 'শিশুর জন্য নিরাপদ'], ORIG], { Size: ['Newborn', 'S', 'M', 'L', 'XL', '0-3M', '3-6M', '6-12M', '1-2Y'], Colour: ['Pink', 'Blue', 'Yellow'] }],
+    pet: ['Pet Item Details', [['pet', 'For which pet', 'কোন প্রাণীর জন্য', 'Cat'], S.brand, ['weight', 'Weight / pack', 'ওজন / প্যাক', '1 kg']], [['age', 'Age', 'বয়স', ''], ['flavour', 'Flavour', 'স্বাদ', ''], ['expiry', 'Best before', 'মেয়াদ', 'On the pack']], [ORIG, WHOLE], { Pack: ['400 g', '1 kg', '3 kg', '5 kg'], Size: ['S', 'M', 'L'] }],
+    hardware: ['Hardware & Electrical Details', [S.brand, ['size', 'Size / rating', 'মাপ / রেটিং', ''], S.mat], [S.model, ['voltage', 'Voltage', 'ভোল্টেজ', ''], S.war, S.org, ['unit', 'Sold by', 'যেভাবে বিক্রি', 'Piece']], [ORIG, ['fitting', 'Fitting available', 'ফিটিং করে দেওয়া হয়'], WHOLE], { Size: ['1/2 inch', '3/4 inch', '1 inch', '2 inch'], Watt: ['9 W', '12 W', '15 W', '20 W'], Pack: ['1 pc', '10 pcs', '1 box'] }],
+    auto: ['Car & Bike Item Details', [['fits', 'Fits which car / bike', 'কোন গাড়ি / বাইকে লাগে', ''], S.brand, ['part', 'Part no.', 'পার্ট নং', '']], [S.mat, S.size, S.war, S.org], [ORIG, ['fitting', 'Fitting available', 'ফিটিং করে দেওয়া হয়']], { Size: ['S', 'M', 'L', 'XL'], Colour: ['Black', 'Red', 'Blue'], Pack: ['1 pc', '1 pair', '1 L'] }],
+    stationery: ['Stationery Details', [S.brand, ['pack', 'Pack', 'প্যাক', '12 pcs'], S.size], [['pages', 'Pages', 'পাতা', ''], S.col, ['class', 'Class / Age', 'শ্রেণি / বয়স', '']], [WHOLE], { Pack: ['1 pc', '6 pcs', '12 pcs', '1 box'], Colour: ['Blue', 'Black', 'Red'], Size: ['A5', 'A4', 'A3'] }],
+    gift: ['Gift & Flower Details', [['inside', 'What is inside', 'ভেতরে যা আছে', ''], ['occasion', 'For which day', 'যে উপলক্ষে', 'Birthday'], S.size], [S.col, ['fresh', 'Stays fresh', 'কতদিন তাজা থাকে', '']], [['note', 'Card with your words', 'আপনার লেখা কার্ড'], ['name', 'Name can be printed', 'নাম লেখা যায়'], ORDER], { Size: ['Small', 'Medium', 'Large'], Colour: ['Red', 'White', 'Pink', 'Mixed'] }, [['before', 'Order before', 'যত আগে অর্ডার', '']]],
+    sports: ['Sports & Fitness Details', [['sport', 'Sport', 'কোন খেলা', 'Cricket'], S.brand, S.size], [S.mat, ['weight', 'Weight', 'ওজন', ''], S.war], [ORIG, WHOLE], { Size: ['S', 'M', 'L', 'XL', '5', '6'], Weight: ['2 kg', '5 kg', '10 kg'], Colour: ['Black', 'Red', 'Blue'] }],
+    service: ['Service Details', [['what', 'What you do', 'কী কাজ', ''], ['time', 'Time needed', 'সময় লাগে', ''], ['area', 'Area', 'এলাকা', 'Dhaka']], [['need', 'Customer gives', 'কাস্টমার যা দেবে', ''], ['included', 'Included', 'যা যা থাকছে', ''], ['advance', 'Advance', 'অগ্রিম', '']], [['home', 'Service at home', 'বাসায় গিয়ে সেবা'], ['urgent', 'Urgent service', 'জরুরি সেবা']], { Package: ['Basic', 'Standard', 'Premium'] }],
+  };
+  Object.keys(N).forEach(function (k) {
+    var n = N[k], q = n[4], sv = k === 'service', star = function (x) { return x.slice(0, 4).concat('*'); }, plain = function (x) { return x.slice(0, 4).concat(''); };
+    K[k] = { tabs: [['desc', 'Details', 'বিবরণ'], ['specs', 'Info', 'তথ্য'], ['ship', sv ? 'Booking' : 'Delivery', sv ? 'বুকিং' : 'ডেলিভারি']], specs: n[1].map(star).concat(n[2].map(plain)), ship: sv ? ['📞 We call to fix the time', '💳 Pay as the shop says'] : SHIP,
+      form: { details: n[0], stock: sv ? 'Bookings you can take' : 'Stock quantity', ship: sv ? 'Booking' : 'Delivery & Return', more: n[5] || [], sw: n[3], hide: sv ? ['weight', 'kg', 'return'] : ['kg'] },
+      opt: { labels: Object.keys(q), sets: Object.keys(q).slice(0, 3).map(function (l) { return [l, q[l].slice(0, 6)]; }), quick: q } };
+  });
+  var T = { furniture: ['🛋️', 'Furniture'], craft: ['🧺', 'Handmade'], hometex: ['🛏️', 'Bed & Curtain'], kitchen: ['🍳', 'Kitchen & Appliance'], plants: ['🪴', 'Plants & Seeds'], fashion: ['👗', 'Clothing'], shoes: ['👟', 'Shoes'], jewel: ['👜', 'Bags & Jewellery'], baby: ['🧸', 'Baby & Toys'], pet: ['🐱', 'Pet items'], hardware: ['🔧', 'Hardware & Electric'], auto: ['🏍️', 'Car & Bike'], stationery: ['✏️', 'Stationery'], gift: ['💐', 'Gift & Flowers'], sports: ['🏏', 'Sports'], service: ['🤝', 'Service'],
+    food: ['🍔', 'Food'], cake: ['🎂', 'Cake & Sweets'], grocery: ['🥔', 'Grocery'], pharmacy: ['💊', 'Medicine'], beauty: ['💄', 'Beauty'], electronics: ['📱', 'Phone & Gadget'], computer: ['🖥️', 'Computer'], accessories: ['⌚', 'Watch & Glasses'], islamic: ['🕌', 'Islamic'], books: ['📕', 'Books'], packaging: ['🏷️', 'Printing'], industrial: ['⚡', 'Machine'], tour: ['✈️', 'Tour'] };
+  var R = { // the shop's own kind first
+    fashion: 'fashion shoes jewel baby hometex accessories', food: 'food cake grocery', grocery: 'grocery baby pet plants kitchen beauty', furniture: 'furniture craft hometex kitchen plants hardware', pharmacy: 'pharmacy baby beauty pet', packaging: 'packaging stationery craft gift service',
+    beauty: 'beauty jewel baby', electronics: 'electronics kitchen computer accessories service', islamic: 'islamic fashion books craft', books: 'books stationery baby', cake: 'cake gift food craft', accessories: 'accessories jewel shoes beauty', computer: 'computer electronics service', industrial: 'industrial hardware auto service', tour: 'tour service' };
+  window.ROSE_KIND_TYPES = {};
+  Object.keys(R).forEach(function (k) { window.ROSE_KIND_TYPES[k] = R[k].split(' ').map(function (x) { return [T[x][0], T[x][1], x]; }); });
+  if (window.ROSE_TYPES) { var l = window.ROSE_TYPES, last = l.pop(); Object.keys(N).forEach(function (x) { l.push([T[x][0], T[x][1], x]); }); l.push(last); }
+
+  // the furniture demo's handmade pieces: their own details, sizes and weight (not wood types)
+  var d = function (material, size, pieces, colour, use, label, opts, kg) { return { specs: { _kind: 'craft', material: material, size: size, pieces: pieces, colour: colour, use: use, care: 'Wipe with a dry cloth', origin: 'Bangladesh', handmade: 'Yes' }, label: label, opts: opts, kg: kg }; };
+  window.ROSE_CRAFT_DEMO = {
+    'Woven Wall Plate Set (5 pcs)': d('Palm leaf, jute', '10 to 16 inch', '5 pcs', 'Natural & brown', 'Wall', 'Set', ['Set of 5', 'Set of 3'], 1),
+    'Round Jute Rug': d('Jute', '4 ft round', '1 pc', 'Natural & white', 'Living room floor', 'Size', ['3 ft', '4 ft', '5 ft'], 3),
+    'Handmade Wicker Baskets': d('Cane, bamboo', '10 to 14 inch', '1 pc', 'Brown', 'Table, storage', 'Size', ['Small', 'Medium', 'Large'], 0.8),
+    'Rattan Hanging Lamp': d('Rattan', '14 inch wide', '1 pc', 'Natural', 'Dining, balcony', 'Size', ['12 inch', '14 inch', '18 inch'], 1),
+    'Braided Cotton & Jute Mat': d('Cotton, jute', '2 × 3 ft', '1 pc', 'Many colours', 'Door, kitchen', 'Size', ['2 × 3 ft', '3 × 5 ft'], 1.5),
+    'Round Woven Basket': d('Seagrass', '12 inch round', '1 pc', 'Grey', 'Clothes, toys', 'Size', ['Small', 'Large'], 0.6),
+    'Brown Cane Basket': d('Cane', '14 inch', '1 pc', 'Brown', 'Fruit, table', 'Size', ['Small', 'Large'], 0.7),
+  };
 })();

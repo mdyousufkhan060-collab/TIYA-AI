@@ -4,6 +4,7 @@
 // links — free, no AI. Nothing matched → MIRA asks what business they run (OUR_DESIGNS_LINE). Own file; used by
 // fb-webhook (Messenger) and later the WhatsApp inbox. Add a line here when a new demo design is added.
 import { replyBn } from "./replyLang.ts";
+import { RANGE, RANGE_RULE } from "./shopRange.ts"; // 🔒 Dec 25 2026: what each design can sell
 
 export type Design = { key: string; name: string; bn: string; words: RegExp };
 
@@ -27,7 +28,7 @@ const D: Design[] = [
 ];
 
 /** 🔒 Dec 24 2026: the kinds MIRA may match a customer's photo to (_shared/miraEyes.ts) */
-export const designKinds = () => D.map((d) => ({ key: d.key, bn: d.bn }));
+export const designKinds = () => D.map((d) => ({ key: d.key, name: d.name, bn: d.bn, sells: RANGE[d.key]?.sells || d.bn }));
 export const designUrl = (key: string) => `https://www.myrosebd.com/demos/store.html?s=${key}`;
 export const ALL_DESIGNS_URL = "https://www.myrosebd.com/mall";
 
@@ -39,8 +40,10 @@ export function pickDesigns(text: string): Design[] {
   const two = t.replace(/\u09DC/g, "\u09A1\u09BC").replace(/\u09DD/g, "\u09A2\u09BC").replace(/\u09DF/g, "\u09AF\u09BC");
   const one = t.replace(/\u09A1\u09BC/g, "\u09DC").replace(/\u09A2\u09BC/g, "\u09DD").replace(/\u09AF\u09BC/g, "\u09DF");
   // 🔒 Dec 25 2026: an English word counts only from its start ("Price" got the grocery shop because of "rice"), and হোটেল is not তেল
-  const hit = (re: RegExp, s: string) => { for (const m of s.matchAll(new RegExp(re.source, "gi"))) { const a = s[(m.index ?? 0) - 1] || ""; if (/^[a-z]/i.test(m[0]) && /[a-z]/i.test(a)) continue; if (m[0] === "তেল" && a) { if (/\p{L}|\p{M}/u.test(a)) continue; } return true; } return false; };
-  return D.filter((d) => hit(d.words, t) || hit(d.words, two) || hit(d.words, one)).slice(0, 3);
+  const hit = (re: RegExp, s: string) => { for (const m of s.matchAll(new RegExp(re.source, re.unicode ? "giu" : "gi"))) { const a = s[(m.index ?? 0) - 1] || ""; if (/^[a-z]/i.test(m[0]) && /[a-z]/i.test(a)) continue; if (m[0] === "তেল" && a) { if (/\p{L}|\p{M}/u.test(a)) continue; } return true; } return false; };
+  const by = (re?: RegExp) => Boolean(re) && (hit(re!, t) || hit(re!, two) || hit(re!, one));
+  const main = D.filter((d) => by(d.words)), more = D.filter((d) => !main.includes(d) && by(RANGE[d.key]?.words)); // Dec 25 2026: shopRange.ts
+  return [...main, ...more].slice(0, 3);
 }
 
 /** a ready free reply with the matching designs, or null (then MIRA asks what business they run) */
@@ -87,4 +90,5 @@ export function designCardsMessenger(text: string, en = false) { // en: 🔒 Dec
 
 /** for MIRA's instructions when the business is MY ROSE BD */
 export const OUR_DESIGNS_LINE = `MY ROSE BD SELLS WEBSITES: when someone asks about a website / online shop / price and has not said their business, ask in one short friendly line what they sell. When they say it, send 1–3 matching demo designs with links (format: name + link) from this list, plus ${ALL_DESIGNS_URL} for all 16, and say 15 days are free:
-${D.map((d) => `- ${d.name} (${d.bn}): ${designUrl(d.key)}`).join("\n")}`;
+${D.map((d) => `- ${d.name} (${d.bn}): ${designUrl(d.key)} — can sell: ${RANGE[d.key]?.sells || d.bn}`).join("\n")}
+${RANGE_RULE}`;

@@ -19,7 +19,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const okSlug = (s: string) => /^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$/.test(s) && !RESERVED.has(s);
 
 /** 'ready' | 'pending' | 'failed'; tries = how often the DNS sign is looked for (4 seconds apart) */
-async function makeAddress(slug: string, vt: string, ht: string, tries: number): Promise<string> {
+async function makeAddress(slug: string, vt: string, ht: string, tries: number, waiting?: () => PromiseLike<unknown>): Promise<string> {
   const name = `${slug}.${ROOT}`;
   const V = (path: string, init: RequestInit = {}) => fetch(`https://api.vercel.com${path}${path.includes("?") ? "&" : "?"}teamId=${TEAM}`, { ...init, headers: { Authorization: `Bearer ${vt}`, "Content-Type": "application/json" } });
   let r = await V(`/v9/projects/${PROJECT}/domains/${name}`);
@@ -40,6 +40,7 @@ async function makeAddress(slug: string, vt: string, ht: string, tries: number):
       body: JSON.stringify({ overwrite: false, zone: [{ name: "_vercel", type: "TXT", ttl: 14400, records: [{ content: txt.value }] }] }),
     }).catch(() => undefined);
   }
+  if (waiting) await waiting();
   for (let i = 0; i < tries; i++) { await sleep(4000); if (await check()) return "ready"; }
   return "pending";
 }
@@ -77,7 +78,8 @@ Deno.serve(async (req) => {
     const slug = String(s.slug || "").toLowerCase();
     if (!okSlug(slug)) return out({ error: "This store name cannot be used as an address" }, 400);
     if (!vt || !ht) return out({ error: "Subdomains are not switched on yet. Use the /shop link for now.", fallback: true }, 501);
-    const state = await makeAddress(slug, vt, ht, 6);
+    // a renamed shop has a new address: until that works, OPEN STORE keeps to the /shop link
+    const state = await makeAddress(slug, vt, ht, 6, () => admin.from("stores").update({ subdomain_ready: false }).eq("id", s.id).eq("slug", slug));
     if (state === "failed") return out({ error: "Could not add the address. We try again by ourselves." }, 502);
     if (state === "pending") return out({ ok: false, pending: true, address: `https://${slug}.${ROOT}`, message: "Your address is being made ready. It opens by itself in a few minutes." });
     await done(s.id, slug);

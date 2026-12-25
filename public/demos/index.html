@@ -232,7 +232,7 @@
 </div>
 <div class="wave"></div>
 
-<script src="/demos/stores.js?v=n1"></script>
+<script src="/demos/stores.js?v=n2"></script>
 <script>
   var S = window.ROSE_STORES, g = document.getElementById('g');
   var P = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
@@ -325,6 +325,7 @@
   g.innerHTML = Object.keys(S).map(function (k) {
     var s = S[k];
     var feats = [s.categories.slice(0, 4).map(function (c) { return c[0]; }).join(' · ')].concat(s.trust.slice(0, 3));
+    var also = ((window.ROSE_KIND_TYPES || {})[(window.ROSE_KIND_OF || {})[k]] || []).slice(1).map(function (t) { return t[1]; }); if (also.length) feats.push('Also: ' + also.join(' · ')); // 🔒 Dec 25 2026: what else this shop can sell
     if (s.pharmacy) feats.push('Prescription upload + pharmacist check');
     if (k === 'homenest') feats.push('Wood / colour options, EMI, free fitting');
     if (k === 'printpack') feats.push('Quantity options, free design proof');

@@ -21,7 +21,8 @@ export const shopKindKey = (template: string): string => (W().ROSE_KIND_OF || {}
 /** the kind of THIS product: its own (all-products shop) or the shop's */
 export const productKind = (template: string, specs?: Record<string, string>): PKind | null => {
   const K = W().ROSE_KINDS || {}, shop = shopKindKey(template);
-  return K[(shop === 'market' && specs?._kind) || shop] || null;
+  const own = shop === 'market' || ((W().ROSE_KIND_TYPES || {})[shop] || []).some((t: string[]) => t[2] === specs?._kind); // 🔒 Dec 25 2026: furniture shop = Furniture / Handmade
+  return K[(own && specs?._kind) || shop] || null;
 };
 /** every text box of a kind, for PASTE FULL DETAILS */
 export const pasteFields = (k: PKind | null): any[] => (k ? [...k.specs, ...(k.form?.more || [])].map((f) => f.slice(0, 4)) : []);
@@ -68,12 +69,13 @@ export const ProductForm: React.FC<{
   const { edit, setEdit } = p;
   const specs: Record<string, string> = edit.specs || {};
   const seo: P = edit.seo || {};
-  const all = shopKindKey(p.template) === 'market';
+  const shopKind = shopKindKey(p.template), few: Array<[string, string, string]> | undefined = (W().ROSE_KIND_TYPES || {})[shopKind];
+  const all = shopKind === 'market' || !!few;
   const kind = productKind(p.template, specs);
   const f = kind?.form || NOFORM;
   const opt: KOpt = kind?.opt || { labels: ['Size', 'Colour'], sets: [], quick: {} };
-  const types: Array<[string, string, string]> = W().ROSE_TYPES || [];
-  const typeNow = specs._kind || 'market';
+  const types: Array<[string, string, string]> = few || W().ROSE_TYPES || [];
+  const typeNow = specs._kind || shopKind;
 
   const set = (k: string, v: unknown) => setEdit((e) => ({ ...(e || {}), [k]: v }));
   const setSeo = (k: string, v: unknown) => setEdit((e) => ({ ...(e || {}), seo: { ...(e?.seo || {}), [k]: v } }));

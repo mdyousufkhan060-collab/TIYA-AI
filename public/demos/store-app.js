@@ -260,6 +260,7 @@ function start(S, P, liveId) {
 
   var KIND = window.ROSE_KINDS[window.ROSE_KIND_OF[S.template || id] || 'fashion'] || window.ROSE_KINDS.fashion;
   // 🔒 Dec 25 2026: a product of the all-products shop shows the details of its own kind (stores.js, specs._kind)
+  if (!S.live && window.ROSE_CRAFT_DEMO) P.forEach(function (p) { var h = window.ROSE_CRAFT_DEMO[p.name]; if (h) { p.specs = h.specs; p.optLabel = h.label; p.opts = h.opts; p.kg = h.kg; } }); // 🔒 Dec 25 2026 14:22: handmade pieces (stores.js)
   function prodKind(p) { return window.ROSE_KINDS[p.specs && p.specs._kind] || KIND; }
   var DIN = S.delIn != null ? +S.delIn : 70, DOUT = S.delOut != null ? +S.delOut : 130;
   var DKIN = S.delKgIn != null ? +S.delKgIn : 15, DKOUT = S.delKgOut != null ? +S.delKgOut : 25;
@@ -840,7 +841,7 @@ function start(S, P, liveId) {
 
   // ---------------- product page ----------------
   var short = function (p) { return p.short || (p.desc ? p.desc.split('. ')[0] : 'Premium quality ' + p.name + ' from ' + S.name + '. Checked before delivery.'); };
-  var long = function (p) { return p.long || p.desc || (p.name + ' from ' + S.name + '.\n\n• Checked by hand before it is packed\n• Same as the photo\n• Cash on delivery all over Bangladesh\n\n' + S.note); };
+  var long = function (p) { return p.long || p.desc || (p.name + ' from ' + S.name + '.\n\n• Checked by hand before it is packed\n• Same as the photo\n• Cash on delivery all over Bangladesh\n\n' + (!S.live && p.specs && p.specs._kind === 'craft' ? 'Handmade, so each piece can look a little different. Size and colour can be made to order.' : S.note)); };
   function ytId(u) { var m = String(u || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/); return m ? m[1] : (/^[\w-]{11}$/.test(String(u || '').trim()) ? String(u).trim() : ''); }
   function ytPoster(v, nv, ni) { return '<div class="ytp" data-yt="' + v + '"><img src="https://img.youtube.com/vi/' + v + '/hqdefault.jpg" alt=""><span class="ypl"></span><span class="ycnt">Video ' + 1 + '/' + nv + (ni ? ' · ' + ni + ' photos' : '') + '</span><span class="ybadge">▶ YouTube</span></div>'; }
   window.__ytPoster = ytPoster;

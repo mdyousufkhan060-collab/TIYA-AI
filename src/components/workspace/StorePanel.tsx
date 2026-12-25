@@ -1,6 +1,7 @@
 import { fillPrivate } from '../../lib/storePrivate'; // 🔒 Dec 13 2026: private shop fields
 import { useProductQuota, productLimitMsg, toBn } from '../../hooks/useProductQuota';
 import { PasteDetails } from './PasteDetails'; // 🔒 Dec 18 2026: paste the whole product text
+import { finishAddress } from '../../lib/shopAddress';
 import { ProductForm, productKind, pasteFields } from './ProductForm'; // 🔒 Dec 25 2026: the Add / Edit Product form
 import { ShopMoney } from './ShopMoney'; // 🔒 Dec 18 2026: PAYMENTS = all the shop's money
 import { VerifiedTick } from '../site/VerifiedTick'; // 🔒 Dec 13 2026: verified badge in the admin header
@@ -361,6 +362,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
   }, [load]);
   // 🔒 Dec 14 2026 (owner OK, mockup shop_link_name_plate_mockup): the shop's link NAME PLATE is made / renewed by itself (shopNamePlate.ts)
   useEffect(() => { if (store?.id && forceStoreId !== 'demo-store') void ensureNamePlate(store as never); }, [store, forceStoreId]);
+  useEffect(() => { if (store?.id && forceStoreId !== 'demo-store' && store.owner_id === userId) void finishAddress(store as never, () => void load()); }, [store, forceStoreId, userId]); // 🔒 Dec 25 2026: own address by itself
   const incompleteN = useIncompleteCount(store?.id); // 🔒 Dec 21 2026: 3.2 INCOMPLETE ORDERS count (IncompleteOrders.tsx)
   useEffect(() => {
     if (tab !== 'viewas' || !store?.id) return;
