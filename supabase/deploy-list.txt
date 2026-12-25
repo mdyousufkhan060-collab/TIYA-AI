@@ -11,6 +11,5 @@
 # 2026-12-25 14:50 a new shop's own address finishes by itself (store-subdomain, cron shop-address-run)
 # 2026-12-25 15:00 MIRA knows what every shop design can sell, also from a photo (_shared/shopRange.ts); 15:10 live, self-check 24/24
 # 2026-12-25 16:20 MIRA remembers what she already asked and said (_shared/chatSense.ts); test copy first; 17:00 live, tests 36/36; live chat of every shop understands first
-fb-webhook --no-verify-jwt
-rose-chat --no-verify-jwt
-mira-test --no-verify-jwt
+# 2026-12-25 21:00 MIRA practises whole conversations with made-up customers, NAIRA judges (mira-practice)
+mira-practice --no-verify-jwt
