@@ -265,7 +265,7 @@ async function onComment(page: any, v: any) {
   }
   if (action === "reply") { await db.from("business_messages").update({ status: "auto_replied", handled: true }).eq("id", msg.id); return; }
   // ---- ask the owner ----
-  await askOwner(page, biz, data, msg, text, who, j);
+  await askOwner(page, biz, data, msg, text, who, j, "Facebook comment", link);
 }
 
 // ---------- Messenger (Dec 4 2026, owner): a customer's message to the Page, also from click-to-Messenger ads ----------
@@ -482,14 +482,14 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
 }
 
 /** the owner's YES / NO: waiting row, approval and e-mail (was the end of onMessage; Dec 25 2026: also used by answerOurs) */
-async function askOwner(page: any, biz: any, data: any, msg: any, text: string, who: string, j: any) {
+async function askOwner(page: any, biz: any, data: any, msg: any, text: string, who: string, j: any, from: string, link: string) {
   const kind = ["discount", "refund"].includes(String(j.kind)) ? String(j.kind) : "other";
   const pct = Number(j.percent) > 0 ? Number(j.percent) : null;
   const note = String(j.owner_note || "").slice(0, 400) || "মালিকের সিদ্ধান্ত দরকার।";
   await db.from("business_messages").update({ status: "needs_you", needs_human: true }).eq("id", msg.id);
   const { data: ap } = await db.from("business_approvals").insert({
     business_id: biz.id, kind, requested_percent: pct, status: "pending", source_message_id: msg.id,
-    message: `${who} (Facebook comment · ${page.name}): "${text.slice(0, 300)}" — ${note}`,
+    message: `${who} (${from} · ${page.name}): "${text.slice(0, 300)}" — ${note}`,
   }).select().single();
   // (the approval trigger already adds the "Approval needed" notification for the app)
   if (ap && data.ai?.alert_email !== false) {
@@ -530,7 +530,7 @@ async function answerOurs(page: any, biz: any, data: any, msg: any, text: string
   await db.from("business_messages").insert({ business_id: biz.id, channel: "messenger", direction: "out", body: reply + link, ai_generated: true, customer_name: who, page_id: String(page.page_id), sender_id: psid, status: r.ok ? "sent" : "failed", handled: true });
   if (r.ok && isVoice) await sendVoiceDm(page, psid, reply, keys.gemini || []).catch(() => false);
   if (action === "reply") { await db.from("business_messages").update({ status: "auto_replied", handled: true }).eq("id", msg.id); return true; }
-  await askOwner(page, biz, data, msg, text, who, j);
+  await askOwner(page, biz, data, msg, text, who, j, "Messenger", "https://business.facebook.com/latest/inbox");
   return true;
 }
 
