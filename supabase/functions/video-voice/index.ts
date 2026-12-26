@@ -1,6 +1,7 @@
 // LOCKED (owner MD YOUSUF KHAN, Dec 9 2026): ROSE's voice for the promo / how-to VIDEOS (not the /guide pages).
 // Same voice and storage as guide-voice ("Leda", public bucket "guide/<name>/<n>.mp3"); a scene already made is kept.
 // Own function so guide-voice stays untouched. {action:"make", guide:"fraud2"}. (fraud1 was made Dec 9 00:10 and stays in storage.)
+import { fromOurTimer, isAdminPerson, refuse } from "../_shared/jobGuard.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
 
@@ -71,6 +72,7 @@ async function speak(text: string, ks: string[]): Promise<{ data: Uint8Array; ex
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (!(await fromOurTimer(req, db)) && !(await isAdminPerson(req, db))) return refuse(); // Dec 26 2026: only our timer or the admin (it uses the AI quota)
   const b = await req.json().catch(() => ({}));
   const name = String(b.guide || "");
   const lines = GUIDES[name];

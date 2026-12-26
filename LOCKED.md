@@ -1575,3 +1575,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 🔒 Dec 26 2026 — IMPORT products from a website link / Excel (shop admin › Products): src/components/workspace/ImportProducts.tsx, src/lib/productImport.ts, src/lib/productSheet.ts, supabase/functions/product-import, _shared/productFinder.ts. Note: docs/work-notes/2026-12-26-import-products.md
 - 🔒 Dec 26 2026 — MIRA's guide video answer: supabase/functions/_shared/guideVideo.ts
 - 🔒 Dec 26 2026 (owner OK 10:54) — ACCOUNTS page (3.7, was PAYMENTS): ShopAccounts.tsx + ShopMoney.tsx, store_report.discounts; TODAY'S WORK first on the Dashboard: dash/TodaysWork.tsx. Note: docs/work-notes/2026-12-26-accounts-todays-work.md
+- 🔒 Dec 26 2026 11:22 (owner) — security on every upload: scripts/security-doors.mjs in the build, _walls_check() + cron walls-nightly in the database. Never remove a check. Note: docs/work-notes/2026-12-26-security-every-upload.md

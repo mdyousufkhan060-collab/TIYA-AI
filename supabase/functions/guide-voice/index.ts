@@ -2,6 +2,7 @@
 // {action:"make", guide:"apk"} → reads every scene aloud once (Google Chirp 3 HD "Leda", Bangla, the same voice family
 // as ROSE) and keeps it in the public storage bucket "guide" as guide/<name>/<n>.mp3. A scene that already has its
 // sound is never made again (so calling it costs nothing). Own function; nothing else changes when it changes.
+import { fromOurTimer, isAdminPerson, refuse } from "../_shared/jobGuard.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
 
@@ -92,6 +93,7 @@ async function speak(text: string, ks: string[]): Promise<{ data: Uint8Array; ex
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (!(await fromOurTimer(req, db)) && !(await isAdminPerson(req, db))) return refuse(); // Dec 26 2026: only our timer or the admin (it uses the AI quota)
   const b = await req.json().catch(() => ({}));
   const name = String(b.guide || "");
   const lines = name === "apk2" ? GUIDES.apk : GUIDES[name];

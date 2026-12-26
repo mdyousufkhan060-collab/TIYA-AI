@@ -1,5 +1,6 @@
 // LOCKED (owner MD YOUSUF KHAN, Dec 7 2026): ROSE's voice for promo / explainer videos — same voice code as guide-voice,
 // own file so the locked guide-voice never changes. {action:"make", guide:"pixel1"} → public bucket guide/pixel1/<n>.mp3
+import { fromOurTimer, isAdminPerson, refuse } from "../_shared/jobGuard.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
 
@@ -70,6 +71,7 @@ async function speak(text: string, ks: string[]): Promise<{ data: Uint8Array; ex
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (!(await fromOurTimer(req, db)) && !(await isAdminPerson(req, db))) return refuse(); // Dec 26 2026: only our timer or the admin (it uses the AI quota)
   const b = await req.json().catch(() => ({}));
   const name = String(b.guide || "");
   const lines = GUIDES[name];

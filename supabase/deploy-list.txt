@@ -37,4 +37,7 @@
 # 2026-12-26 10:50 "how is it done" → our YouTube guide video (_shared/guideVideo.ts); test copy first; product-import lighter
 # 2026-12-26 11:00 live: "how is it done" → our guide video (fb-webhook, mira-draft)
 # 2026-12-26 11:25 IMPORT: the shop's owner was refused (store_can is for staff only)
-product-import --no-verify-jwt
+# 2026-12-26 11:45 three voice makers answer only our timer or the admin
+guide-voice --no-verify-jwt
+promo-voice --no-verify-jwt
+video-voice --no-verify-jwt
