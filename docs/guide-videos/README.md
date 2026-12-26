@@ -19,7 +19,7 @@ Reply to the owner in short, simple Bangla. He reads on a phone. Make ONE video 
 | 4 | voice-4-orders-fake-check.txt | 01 Today's Work, 3.1, 3.3 Order Shield, 3.2 Incomplete | came Dec 26 2026 | finished (1:42, sent Dec 26 2026) | |
 | 5 | voice-5-courier-invoice-sticker.txt | 3.5 Delivery & Courier, 3.1 COURIER / PRINT, 3.4 | came Dec 26 2026 | finished (1:44, sent Dec 26 2026) | |
 | 6 | voice-6-payments-accounts.txt | 3.7 Accounts | came Dec 26 2026 | finished (2:00, sent Dec 26 2026) | |
-| 7 | voice-7-rose-other-buttons.txt | 04, 05, 06, 07, 08, 09 | waiting | no | |
+| 7 | voice-7-rose-other-buttons.txt | 04, 05, 06, 07, 08, 09 | came Dec 26 2026 | finished (1:52, sent Dec 26 2026) | |
 
 Keep this table up to date and push it. When he sends a YouTube link: write it here, then MIRA must know it too
 (supabase/functions/_shared/guideVideo.ts: which question → which video; note docs/work-notes/2026-12-26-guide-video.md). Tick ROSE-Work-List too.
@@ -77,3 +77,9 @@ Never commit his voice files. This repository is public: no keys, phone numbers 
 - Works like videos 4 and 5: seed.js (sample orders, payments, costs) → cap6head.py + cap6body.py → build6.py (needs v1.js, film.js) → v6.js → mix6.py. The voice is not kept here (public repo).
 - Voice cut: 80.35 to 81.63 s ("আর কুরিয়ারের খরচ") was taken out. The buying price is counted by itself, but the courier cost is NOT: it counts only after it is written in the order (ORDERS › EDIT › "Courier charge you pay for this parcel"). The picture shows that box. If the courier cost is ever filled by itself, the line can come back.
 - Checked against the code: sales count when delivered, CHECK THESE, PAID / ADVANCE, missing buying price line with FIX, EXCEL.
+
+## Video 7 (finished Dec 26 2026, the last one): kit/video7/
+- cap6head.py + cap7body.py film the pages (sample staff, reviews, coupon, pixel numbers; MIRA's and Ask ROSE's answers are samples given in the browser only). The order pages od*/oc* come from video 5. build7.py needs v1.js, film.js. The voice is not kept here.
+- Voice cut: 31.41 to 32.13 s ("rat noytay" = at 9 pm) was taken out. Shop owners do not get a 9 pm mail any more: since Dec 14 2026 naira-morning sends one mail at 07:57 with yesterday's numbers. The picture says "next morning by e-mail".
+- Shown on the picture because the voice does not say it: Ask ROSE changes the look only on the 3 SHOPS plan (store_design_allowed). Ask ROSE has no mic of its own; the film shows the phone keyboard's mic.
+- Seen while filming, NOT changed (waits for the owner): the text in RoseContactBox.tsx still says "daily report at 9 PM"; in the shop chat on a 390 px phone the send arrow is pushed out of the chat box (#chatI has no min-width:0), Enter still sends.
