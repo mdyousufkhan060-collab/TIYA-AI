@@ -1571,3 +1571,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-26 09:00 🔒 (owner 08:27) — the call to the PC ROSE is seen on the phone: src/components/RoseCallOut.tsx, roseCall.ts, RoseCallIn.tsx. Note: docs/work-notes/2026-12-26-phone-calls-pc-rose.md
 - 2026-12-26 09:20 🔒 (owner 08:40) — editor: New video page (newpick.js), Audio bar and pages (audiopage.js, audio.css, sfxlist.js, sfx/). Note: docs/work-notes/2026-12-26-editor-new-video-audio.md
 - 🔒 Dec 26 2026 · Notebook of old mistakes: `scripts/old-mistakes.mjs` runs before every build (package.json "build"); lines are only added, never removed. Note: docs/work-notes/2026-12-26-old-mistakes.md
+- 2026-12-26 10:25 🔒 (owner 10:11, OK 10:20) — editor ME pages: public/edit/js/mepage.js, helptext.js, css/me.css, src/lib/editReturn.ts. Corners a little round, our red. Never show invented numbers or a paid plan there. Note: docs/work-notes/2026-12-26-editor-me-pages.md

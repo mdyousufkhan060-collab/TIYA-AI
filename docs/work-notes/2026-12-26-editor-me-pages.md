@@ -4,4 +4,4 @@
 - Only name, email and picture are read from the login on this device. The help chat answers on the device, sends nothing; else WhatsApp / Messenger.
 - Settings: dark mode and install button are the old ones, borrowed; new: Add default ending (mrbd-edit-ending).
 - Tested on phone and PC size, light and dark: every page, back, switches, a name with < > in it. Not tested: the real Google sign-in and return.
-- State: built and committed on the local branch editor-me only. NOT live until the owner says OK to the pictures.
+- State: LIVE Dec 26 2026 after the owner's OK (10:20). Undo: git revert of the commit "Editor: ME pages".
