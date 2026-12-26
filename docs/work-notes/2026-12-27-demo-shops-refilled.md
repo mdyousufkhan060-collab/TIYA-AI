@@ -1,4 +1,4 @@
-# 16 demo shops filled again (owner, Dec 26 22:35 → Dec 27 01:09) — branch `thalabati-preview`, not live until he writes "লাইভ দাও"
+# 16 demo shops filled again (owner, Dec 26 22:35 → Dec 27 01:09) — live Dec 27 (owner 01:44)
 - Places: Shobponno → Gadgetbari (key gadgetzone) · Mobilebari → Thalabati · Islamic Shombhar → Electrohaat (new key electrohaat; Islamic things are in Boibari) · Printghor stays. shopshotoi and noorislamic only left the lists, their links still open.
 - Rule 00:55: no people in any picture, no hands either. Every photo was looked at on a contact sheet (Unsplash, free). New photo = look first.
 - Files: public/demos/stores.js (block "Dec 27 2026": fill(), every(), tours and machines are patched at the end), public/demos/humanlook.js (slides, "যা যা তুলে বিক্রি করতে পারবেন", strips, no made-up reviews). Bump ?v= in mall, view, store, shops, demos index together.
@@ -6,3 +6,7 @@
 - Mixed sellers: no more Shobponno. Shop of the main kind (or Poshakmela), "other things can be added in the same shop".
 - At go-live: merge → main, then deploy-list mira-test, change mira_golden k_many_kinds (must: Poshakmela|Thalabati), run _mira_test, then fb-webhook, rose-chat, store-subdomain.
 - Test: node over stores.js for duplicate photos / empty categories; pickDesigns with 44 messages. Undo: revert the branch merge. Store update: none.
+- Dec 27 01:44: every product keeps its OWN choices, details and weight in a new shop and in the demo admin (src/lib/demoSeed.ts; before, all got the shop's one common choice). A category with only demo products is not copied. Fixed example words (hoodie, saree…) in the admin are neutral now.
+- ADD PRODUCT › 3 Category: CategoryWrite.tsx. Write or tap; a new name is made at SAVE, an old one is used again. Also in Offers. Database rules unchanged: only the owner or staff with the categories right.
+- stores.js has the same ?v= in StorePanel loadDemos, ShopPhoneRail, main.tsx, mall, view, store, shops, demos index: bump all together.
+- Test: /tmp style audit = open all 24 admin pages of all 16 demos (Playwright on `vite preview`), look for other shops' names. Stranger test on the database: insert/change/delete/see = closed.
