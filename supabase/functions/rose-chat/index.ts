@@ -30,7 +30,7 @@ const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: 
 const isBn = (t: string) => /[ঀ-৿]/.test(t);
 const clean = (t: unknown, n: number) => String(t ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, n);
 
-const DEMO_IDS = new Set('foodbazaar fashionhub sotadari shopshotoi homenest medicare printpack thalabati glowbeauty gadgetzone noorislamic boighor cakehouse tour dapperclub bytebuild powertech food fashion grocery market furniture pharmacy packaging beauty electronics islamic books cake'.split(' '));
+const DEMO_IDS = new Set('foodbazaar fashionhub sotadari shopshotoi homenest medicare printpack thalabati electrohaat glowbeauty gadgetzone noorislamic boighor cakehouse tour dapperclub bytebuild powertech food fashion grocery market furniture pharmacy packaging beauty electronics islamic books cake'.split(' '));
 type Src = { free?: FreeShop; kind: 'store' | 'business' | 'demo'; id: string | null; name: string; ai: boolean; owner: string | null; info: string; welcome: string; contact: string; autopilot?: boolean; prods?: Prod[]; own?: { gem: string; groq: string } | null };
 // 🔒 Dec 14 2026 21:10 (owner): why the shop owner's OWN key gave no answer this time: 'quota' (today's free limit used up) or 'bad'
 let ownFail: '' | 'quota' | 'bad' = '';

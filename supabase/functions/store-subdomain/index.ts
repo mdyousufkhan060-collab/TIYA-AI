@@ -12,7 +12,7 @@ const PROJECT = "prj_AHaEcvuoOicYtIF3srezc6doPVpV";
 const TEAM = "team_SmRzhsSTUPPU94vEQn6Utrak";
 const ROOT = "myrosebd.com";
 const RESERVED = new Set(["www", "app", "api", "admin", "mail", "webmail", "shop", "demos", "demo", "autodiscover", "autoconfig", "ftp", "cpanel", "ns1", "ns2", "rose", "help", "support", "blog", "go",
-  "foodbazaar", "fashionhub", "sotadari", "shopshotoi", "homenest", "medicare", "printpack", "thalabati", "glowbeauty", "gadgetzone", "noorislamic", "boighor", "cakehouse", "tour", "dapperclub", "bytebuild", "powertech"]);
+  "foodbazaar", "fashionhub", "sotadari", "shopshotoi", "homenest", "medicare", "printpack", "thalabati", "electrohaat", "glowbeauty", "gadgetzone", "noorislamic", "boighor", "cakehouse", "tour", "dapperclub", "bytebuild", "powertech"]);
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const out = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...cors, "Content-Type": "application/json" } });
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

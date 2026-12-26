@@ -83,23 +83,29 @@ const SEARCH_SITES: Record<string, { label: string; url: (q: string) => string }
   demo: { label: 'ROSE demo store', url: (q) => `https://www.myrosebd.com/demos/store.html?s=${storeDesign(q)}` },
 };
 
-/** Words about what the user sells -> one of the 12 store designs. */
+/** Words about what the user sells -> one of the 16 store designs. */
 export function storeDesign(q: string): string {
   const t = decodeURIComponent(q || '').toLowerCase();
   if (/tour|travel|holiday|trip|visa|ট্যুর|টুর|ভ্রমণ|ট্রাভেল|ট্রাভেলস|বিদেশ|ভিসা/.test(t)) return 'tour'; // Dec 5 2026
   if (/medic|pharma|ঔষধ|ওষুধ|ফার্মেসি|medicare/.test(t)) return 'medicare';
-  if (/islam|attar|ittar|আতর|তসবি|তাসবি|জায়নামাজ|জায়নামাজ|হিজাব|বোরকা|আবায়া|কুরআন|কোরআন|ইসলামিক|quran|hijab|abaya|prayer mat|noorislamic/.test(t)) return 'noorislamic';
+  if (/islam|attar|ittar|আতর|তসবি|তাসবি|জায়নামাজ|জায়নামাজ|হিজাব|বোরকা|আবায়া|কুরআন|কোরআন|ইসলামিক|quran|hijab|abaya|prayer mat|noorislamic/.test(t)) return /হিজাব|বোরকা|আবায়া|hijab|abaya/.test(t) ? 'fashionhub' : 'boighor'; // Dec 27 2026: Islamic things are in Boibari
+  if (/electrohaat|electronic|\btv\b|television|fridge|refrigerator|air ?condition|washing ?machine|blender|air ?fryer|oven|ইলেকট্রনিক|টিভি|ফ্রিজ|ওয়াশিং|ব্লেন্ডার|এয়ার ?ফ্রায়ার|ওভেন|ইস্ত্রি/.test(t)) return 'electrohaat'; // Dec 27 2026
+  if (/pitha|mishti|sweets|jilapi|chocolate|পিঠা|মিষ্টি|জিলাপি|রসমালাই|চকলেট/.test(t)) return 'foodbazaar'; // Dec 27 2026
+  if (/luggage|suitcase|\bbags?\b|লাগেজ|ট্রলি|স্কুল ?ব্যাগ|লেডিস ?ব্যাগ/.test(t) && !/paper bag/.test(t)) return 'fashionhub'; // Dec 27 2026
   if (/cake|cupcake|cookie|bakery|gift box|flower|কেক|বেকারি|কুকিজ|ফুল|গিফট|উপহার|cakehouse/.test(t)) return 'cakehouse';
   if (/\bbooks?\b|stationer|notebook|বই|খাতা|কলম|স্টেশনারি|boighor/.test(t)) return 'boighor';
   if (/cosmetic|makeup|beauty|skin|lipstick|perfume|কসমেটিক|মেকআপ|বিউটি|লিপস্টিক|স্কিন|পারফিউম|glowbeauty/.test(t)) return 'glowbeauty';
-  if (/mobile|phone|gadget|electronic|earbud|headphone|smart ?watch|power ?bank|charger|মোবাইল|ফোন|গ্যাজেট|ইলেকট্রনিক|হেডফোন|চার্জার|gadgetzone/.test(t)) return 'gadgetzone';
-  if (/thalabati|show ?piece|pottery|terracotta|photo ?frame|শোপিস|মাটির|কলস|ফুলদানি|crockery|dinner ?set|tea ?set|melamine|household|saucer|\bplates?\b|\bmugs?\b|\bjars?\b|\bjugs?\b|\btrays?\b|থালা|বাটি|পিরিচ|প্লেট|মেলামাইন|ক্রোকারিজ|ঘরের জিনিস|(?:^|\s)(?:কাপ|গ্লাস|জগ|জার|ট্রে|মগ)(?:\s|$)/.test(t)) return 'thalabati'; // Dec 26 2026 (owner): in Printghor's place
-  if (/sticker|label|packag|paper bag|print|স্টিকার|লেবেল|প্যাকেজিং|ব্যাগ প্রিন্ট|প্রিন্টিং|printpack/.test(t)) return 'shopshotoi';
+  if (/mobile|phone|gadget|earbud|selfie|tripod|ring ?light|microphone|সেলফি|ট্রাইপড|মাইক্রোফোন|headphone|smart ?watch|power ?bank|charger|মোবাইল|ফোন|গ্যাজেট|হেডফোন|চার্জার|gadgetzone/.test(t)) return 'gadgetzone';
+  if (/thalabati|show ?piece|pottery|terracotta|photo ?frame|শোপিস|মাটির|কলস|ফুলদানি|crockery|dinner ?set|tea ?set|melamine|household|saucer|\bplates?\b|\bmugs?\b|\bjars?\b|\bjugs?\b|\btrays?\b|থালা|বাটি|পিরিচ|প্লেট|মেলামাইন|ক্রোকারিজ|ঘরের জিনিস|(?:^|\s)(?:কাপ|গ্লাস|জগ|জার|ট্রে|মগ)(?:\s|$)/.test(t)) return 'thalabati'; // Dec 26 2026 (owner)
+  if (/sticker|label|packag|paper bag|print|স্টিকার|লেবেল|প্যাকেজিং|ব্যাগ প্রিন্ট|প্রিন্টিং|printpack/.test(t)) return 'printpack';
+  if (/laptop|computer|\bpc\b|monitor|processor|keyboard|ল্যাপটপ|কম্পিউটার|মনিটর|প্রসেসর|bytebuild/.test(t)) return 'bytebuild'; // Dec 27 2026
+  if (/watch|sunglass|locket|\brings?\b|ঘড়ি|সানগ্লাস|আংটি|লকেট|dapperclub/.test(t)) return 'dapperclub'; // Dec 27 2026
+  if (/machine|inverter|factory|bearing|মেশিন|কারখানা|ইনভার্টার|powertech/.test(t)) return 'powertech'; // Dec 27 2026
   if (/furnit|sofa|bed|table|chair|ফার্নিচার|আসবাব|homenest/.test(t)) return 'homenest';
   if (/food|restaurant|burger|pizza|biryani|খাবার|রেস্টুরেন্ট|বিরিয়ানি|foodbazaar/.test(t)) return 'foodbazaar';
   if (/grocer|rice|oil|vegetable|fish|meat|বাজার|মুদি|চাল|তেল|সবজি|মাছ|sotadari/.test(t)) return 'sotadari';
   if (/fashion|cloth|dress|shirt|saree|panjabi|shoe|জামা|কাপড়|শাড়ি|পাঞ্জাবি|জুতা|ফ্যাশন|fashionhub/.test(t)) return 'fashionhub';
-  return 'shopshotoi';
+  return 'fashionhub'; // every shop takes every kind of product (Dec 27 2026)
 }
 
 /* Tabs / windows ROSE opened, so "বন্ধ করো" can close them again. */

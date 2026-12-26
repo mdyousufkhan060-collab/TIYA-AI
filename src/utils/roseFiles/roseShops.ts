@@ -9,22 +9,22 @@ import { RANGE_RULE, SHOP_RANGE } from '../../lib/agentBrains/shopRange'; // ðŸ”
  * LOCKED (owner, Nov 29 2026 8:30 AM). Do not change unless the owner asks.
  */
 const DEMOS: Array<[string, string, string]> = [
-  ['foodbazaar', 'Khabarwala', 'restaurant food: burger, pizza, fried chicken, biryani, drinks, desserts'],
-  ['fashionhub', 'Poshakmela', 'clothes: T-shirts, polo, shirts, hoodies, jeans'],
-  ['sotadari', 'Bazarjhuri', 'grocery: vegetables, fruits, daily groceries'],
-  ['shopshotoi', 'Shobponno', 'general shop: audio, watches, computers, home & living, beauty'],
-  ['homenest', 'Furniturebari', 'furniture: sofas, dining, chairs, office, decor'],
-  ['medicare', 'Oshudhghor', 'online pharmacy: medicine, OTC, vitamins, personal care, devices'],
-  ['thalabati', 'Thalabati', 'household things: cups, saucers, plates, bowls, glasses, jugs, glass and plastic jars, bottles, trays, spoons, clay pots and plates, showpieces, wall pictures, vases, home decor'],
-  ['glowbeauty', 'Beautymela', 'cosmetics: makeup, skincare, hair care, fragrance, body care'],
-  ['gadgetzone', 'Mobilebari', 'electronics: phones, earbuds, smart watches, power banks, speakers, chargers'],
-  ['noorislamic', 'Islamic Shombhar', 'Islamic items: attar, prayer mats, tasbih, Islamic books, hijab & abaya, gift sets'],
-  ['boighor', 'Boibari', 'books: novels, academic, self-help, children, English books, stationery'],
-  ['cakehouse', 'Cakebari', 'cakes & gifts: birthday cakes, cupcakes, cookies, chocolates, flowers, gift boxes'],
-  ['dapperclub', 'Ghorighor', 'watches, sunglasses, wallets, smart watches, gift sets'],
-  ['bytebuild', 'Computerhaat', 'computer parts: processors, motherboards, RAM, SSD/HDD, graphics cards, casings, monitors'],
-  ['powertech', 'Machinehaat', 'factory automation for garment & textile: VFD inverters (Delta, Danfoss, Siemens, INVT, Mitsubishi, Schneider), PLC, HMI, servo motors, sewing machine servo & control box, IGBT & boards, panels & sensors'],
-  ['tour', 'Tourbondhu', 'tours & travel agency: tour packages in Bangladesh and abroad, bookings, visa help'],
+  ['foodbazaar', 'Khabarwala', 'restaurant food, pitha, sweets (roshogolla, roshmalai, jilapi, doi), chocolate by packet or weight, biscuits, chanachur, pickle, ice cream, drinks'],
+  ['fashionhub', 'Poshakmela', 'clothes for all, ladies bags, kids school bags, luggage and trolley, shoes, belts, caps, jewellery, bed sheets'],
+  ['sotadari', 'Bazarjhuri', 'rice, dal, spices, ginger, garlic, milk powder, dried fish (shutki), dates, nuts, honey, oil, vegetables, fish'],
+  ['gadgetzone', 'Gadgetbari', 'phones, covers, chargers, earbuds, headphones, speakers, smart watches, selfie sticks, tripods, video lights, microphones, CCTV'],
+  ['homenest', 'Furniturebari', 'sofas, beds, wardrobes, dining, office furniture, TV cabinets, shelves, mirrors, lamps, rugs, curtains, mattresses, jute, bamboo and cane things'],
+  ['medicare', 'Oshudhghor', 'medicine, vitamins, BP and sugar machines, thermometer, first aid, masks, diapers, baby care, soap'],
+  ['printpack', 'Printghor', 'stickers, labels, cards, banners, calendars, paper bags, boxes, mug, T-shirt and cap print'],
+  ['glowbeauty', 'Beautymela', 'makeup, skincare, hair care, hair dryer, nail polish, perfume, soap, lotion, combo gifts, earrings'],
+  ['thalabati', 'Thalabati', 'cups, saucers, plates, bowls, glasses, jugs, glass and plastic jars, bottles, trays, spoons, clay pots and plates, showpieces, wall pictures, vases, home decor'],
+  ['electrohaat', 'Electrohaat', 'LED and smart TVs, monitors, laptops, fridges, ACs, washing machines, blenders, air fryers, ovens, kettles, irons, fans, vacuum cleaners'],
+  ['boighor', 'Boibari', 'novels, school and children books, Islamic books, khata, pens, pencils, colours, school bags, Quran, rehal, prayer mats, tasbih, attar'],
+  ['cakehouse', 'Cakebari', 'birthday cakes, pastry, cupcakes, cookies, macarons, chocolate, flowers, gift boxes, balloons, candles, teddy bears, cards'],
+  ['tour', 'Tourbondhu', 'tour packages in Bangladesh and abroad, honeymoon, hotel rooms, day trips, camping, bookings, visa help'],
+  ['dapperclub', 'Ghorighor', 'watches, sunglasses, rings, neck chains, lockets, perfume, body spray, attar, wallets, bags, gift sets'],
+  ['bytebuild', 'Computerhaat', 'laptops, desktop PCs, monitors, processors, motherboards, RAM, SSD, graphics cards, casings, power supplies, keyboards, mice, microphones, chargers, printers, webcams'],
+  ['powertech', 'Machinehaat', 'VFD inverters (Delta, Danfoss, Siemens, INVT, Mitsubishi, Schneider), PLC, HMI, servo motors, bearings, sewing machines and thread, IGBT, breakers, panels, sensors, meters, drills, hand tools'],
 ];
 
 type Shop = { id: string; name: string; slug: string; tagline: string; published: boolean; suspended: boolean; sells: string };

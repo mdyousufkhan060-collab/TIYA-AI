@@ -9,22 +9,22 @@ const U = (p: string) => (p.startsWith('http') ? p : `https://images.unsplash.co
 const S = (key: string, icon: string, name: string, kind: string, kindBn: string, photo: string, url?: string): Shop =>
   ({ key, icon, name, kind, kindBn, photo: U(photo), url: url || `https://www.myrosebd.com/demos/store.html?s=${key}` });
 export const SHOPS: Shop[] = [
-  S('foodbazaar', '🍔', 'Khabarwala', 'Food', 'খাবার', 'photo-1568901346375-23c9450c58cd'),
-  S('fashionhub', '👕', 'Poshakmela', 'Fashion', 'পোশাক', 'photo-1713621181744-44c07e82f088'),
-  S('sotadari', '🛒', 'Bazarjhuri', 'Grocery', 'বাজার / গ্রোসারি', 'photo-1488459716781-31db52582fe9'),
-  S('shopshotoi', '🛍️', 'Shobponno', 'Market', 'সব কিছুর মার্কেটপ্লেস', 'photo-1788458131906-d0878ba5fa4d'),
-  S('homenest', '🛋️', 'Furniturebari', 'Furniture', 'ফার্নিচার', 'photo-1583847268964-b28dc8f51f92'),
-  S('medicare', '💊', 'Oshudhghor', 'Pharmacy', 'ফার্মেসি', 'photo-1607874963930-2edecc67a25a'),
-  S('thalabati', '🍽️', 'Thalabati', 'Cups, plates & jars', 'কাপ, প্লেট, মাটির জিনিস', 'photo-1551051828-9ef7b1303a05'),
-  S('glowbeauty', '💄', 'Beautymela', 'Beauty', 'বিউটি ও কসমেটিকস', 'photo-1596462502278-27bfdc403348'),
-  S('gadgetzone', '📱', 'Mobilebari', 'Electronics', 'গ্যাজেট', 'photo-1783890848515-c0dc28b25ef2'),
-  S('noorislamic', '🕌', 'Islamic Shombhar', 'Islamic', 'ইসলামিক পণ্য', 'photo-1587617425953-9075d28b8c46'),
-  S('boighor', '📚', 'Boibari', 'Books', 'বই', 'photo-1495446815901-a7297e633e8d'),
-  S('cakehouse', '🎂', 'Cakebari', 'Cake & Gifts', 'কেক ও গিফট', 'photo-1606983340126-99ab4feaa64a'),
-  S('dapperclub', '⌚', 'Ghorighor', 'Watches & Accessories', 'ঘড়ি, চশমা ও মানিব্যাগ', 'photo-1524805444758-089113d48a6d'),
-  S('bytebuild', '🖥️', 'Computerhaat', 'Computer Parts', 'কম্পিউটার পার্টস ও মনিটর', 'photo-1587302912306-cf1ed9c33146'),
-  S('powertech', '⚡', 'Machinehaat', 'Industrial', 'ইনভার্টার, PLC ও কারখানার যন্ত্রাংশ', 'photo-1636986056375-184676d8ca14'),
-  S('tour', '✈️', 'Tourbondhu', 'Tours & Travel', 'ট্যুর ও ট্রাভেল', 'https://ukgwipazzjstjkdfaozg.supabase.co/storage/v1/object/public/public-assets/demos/tour/coxsbazar.jpg', 'https://www.myrosebd.com/demos/tour.html'),
+  S('foodbazaar', '🍽️', 'Khabarwala', 'Food, pitha, sweets & chocolate', 'খাবার, পিঠা, মিষ্টি, চকলেট', 'photo-1589302168068-964664d93dc0'),
+  S('fashionhub', '👗', 'Poshakmela', 'Clothing, bags & luggage', 'জামা, শাড়ি, ব্যাগ, লাগেজ, জুতা', 'photo-1717585679395-bbe39b5fb6bc'),
+  S('sotadari', '🧺', 'Bazarjhuri', 'Dry food & grocery', 'চাল, ডাল, মসলা, শুঁটকি', 'photo-1771541897176-44a3e01dc484'),
+  S('gadgetzone', '🎧', 'Gadgetbari', 'Gadgets & mobile accessories', 'মোবাইল, হেডফোন, মাইক, ভিডিও লাইট', 'photo-1678852524356-08188528aed9'),
+  S('homenest', '🛋️', 'Furniturebari', 'Furniture & home', 'সোফা, খাট, আলমারি, ডাইনিং', 'photo-1583847268964-b28dc8f51f92'),
+  S('medicare', '💊', 'Oshudhghor', 'Pharmacy & health', 'ওষুধ, ভিটামিন, বেবি কেয়ার', 'photo-1584308666744-24d5c474f2ae'),
+  S('printpack', '🏷️', 'Printghor', 'Printing & packaging', 'প্রিন্টিং, প্যাকেজিং', 'photo-1621252756235-7f37e5e5125e'),
+  S('glowbeauty', '💄', 'Beautymela', 'Beauty & cosmetics', 'মেকআপ, স্কিন কেয়ার, পারফিউম', 'photo-1596462502278-27bfdc403348'),
+  S('thalabati', '🍽️', 'Thalabati', 'Kitchen & home items', 'কাপ, প্লেট, মাটির জিনিস, শোপিস', 'photo-1551051828-9ef7b1303a05'),
+  S('electrohaat', '📺', 'Electrohaat', 'TV, fridge & home appliances', 'টিভি, ফ্রিজ, এসি, ব্লেন্ডার', 'photo-1595935736128-db1f0a261263'),
+  S('boighor', '📖', 'Boibari', 'Books, stationery & Islamic things', 'বই, খাতা-কলম, কোরআন, জায়নামাজ', 'photo-1609665662783-ac637fd38733'),
+  S('cakehouse', '🎂', 'Cakebari', 'Cake, flowers & gifts', 'কেক, পেস্ট্রি, ফুল, টেডি, গিফট', 'photo-1606983340126-99ab4feaa64a'),
+  S('tour', '✈️', 'Tourbondhu', 'Tours & travel', 'ট্যুর, হোটেল, ক্যাম্পিং', 'photo-1590603740183-980e7f6920eb', 'https://www.myrosebd.com/demos/tour.html'),
+  S('dapperclub', '⌚', 'Ghorighor', 'Watches, rings & perfume', 'ঘড়ি, সানগ্লাস, আংটি, চেইন, সেন্ট', 'photo-1620625515032-6ed0c1790c75'),
+  S('bytebuild', '💻', 'Computerhaat', 'Computer & accessories', 'ল্যাপটপ, পিসি, পার্টস, মাউস', 'photo-1587831990711-23ca6441447b'),
+  S('powertech', '⚙️', 'Machinehaat', 'Machines, parts & tools', 'কারখানার মেশিন, পার্টস, টুলস', 'photo-1636986056375-184676d8ca14'),
 ];
 
 let at: number | null = null;

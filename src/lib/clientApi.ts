@@ -127,7 +127,7 @@ function buildPhoneActionTool(nonBlocking: boolean): Record<string, unknown> {
           type: 'STRING',
           description: 'For set_alarm / cancel_alarm: the time, 24-hour HH:MM (সন্ধ্যা ৬টা = 18:00)',
         },
-        site: { type: 'STRING', description: 'For web_search (if he is inside YouTube / Instagram / TikTok / Facebook that ROSE opened and says "এখানে … সার্চ করো", use THAT app): google, youtube, music, facebook, instagram, tiktok, maps, directions, flights, hotels, images, news, wikipedia, store (open the store sign-up with a design: query = foodbazaar, fashionhub, sotadari, shopshotoi, homenest, medicare or thalabati) or demo (show that demo store)' },
+        site: { type: 'STRING', description: 'For web_search (if he is inside YouTube / Instagram / TikTok / Facebook that ROSE opened and says "এখানে … সার্চ করো", use THAT app): google, youtube, music, facebook, instagram, tiktok, maps, directions, flights, hotels, images, news, wikipedia, store (open the store sign-up with a design: query = foodbazaar, fashionhub, sotadari, gadgetzone, homenest, medicare, printpack, glowbeauty, thalabati, electrohaat, boighor, cakehouse, tour, dapperclub, bytebuild or powertech) or demo (show that demo store)' },
         query: { type: 'STRING', description: 'For web_search: what to search or play' },
         app: { type: 'STRING', description: 'App name when action is open_app (e.g. YouTube)' },
         contact: { type: 'STRING', description: 'Contact name or phone number for call/message actions' },

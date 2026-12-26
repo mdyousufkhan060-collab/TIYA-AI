@@ -21,9 +21,22 @@ type Chat = { id: string; store_id: string | null; business_id: string | null; d
 type Alert = { id: string; title: string; body: string; created_at: string };
 
 const DEMOS: Array<[string, string]> = [
-  ['foodbazaar', 'Khabarwala · food'], ['fashionhub', 'Poshakmela · fashion'], ['sotadari', 'Bazarjhuri · grocery'],
-  ['shopshotoi', 'Shobponno · mixed'], ['homenest', 'Furniturebari · furniture'], ['medicare', 'Oshudhghor · pharmacy'], ['thalabati', 'Thalabati · cups, plates & jars'],
-  ['glowbeauty', 'Beautymela · beauty'], ['gadgetzone', 'Mobilebari · electronics'], ['noorislamic', 'Islamic Shombhar · Islamic store'], ['boighor', 'Boibari · books'], ['dapperclub', 'Ghorighor · watches'], ['bytebuild', 'Computerhaat · PC parts'], ['powertech', 'Machinehaat · industrial'], ['tour', 'Tourbondhu · tours & travel'], ['cakehouse', 'Cakebari · cake & gifts'],
+  ['foodbazaar', 'Khabarwala · Food, pitha, sweets & chocolate'],
+  ['fashionhub', 'Poshakmela · Clothing, bags & luggage'],
+  ['sotadari', 'Bazarjhuri · Dry food & grocery'],
+  ['gadgetzone', 'Gadgetbari · Gadgets & mobile accessories'],
+  ['homenest', 'Furniturebari · Furniture & home'],
+  ['medicare', 'Oshudhghor · Pharmacy & health'],
+  ['printpack', 'Printghor · Printing & packaging'],
+  ['glowbeauty', 'Beautymela · Beauty & cosmetics'],
+  ['thalabati', 'Thalabati · Kitchen & home items'],
+  ['electrohaat', 'Electrohaat · TV, fridge & home appliances'],
+  ['boighor', 'Boibari · Books, stationery & Islamic things'],
+  ['cakehouse', 'Cakebari · Cake, flowers & gifts'],
+  ['tour', 'Tourbondhu · Tours & travel'],
+  ['dapperclub', 'Ghorighor · Watches, rings & perfume'],
+  ['bytebuild', 'Computerhaat · Computer & accessories'],
+  ['powertech', 'Machinehaat · Machines, parts & tools'],
 ];
 const card = 'rounded-xl border border-white/[0.08] bg-[#11151E] p-3';
 const rowCls = 'rounded-lg bg-black/30 p-2';
