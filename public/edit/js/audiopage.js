@@ -13,7 +13,7 @@ import { addMusic } from './musicpanel.js';
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
 const I = (d, w = 20, f = 'none') => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="${f}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const IC = { x: I('<path d="M5 5l14 14M19 5L5 19"/>', 22), find: I('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>'), hot: I('<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 1-3-1-5 2-9.5z"/>', 22), own: I('<path d="M3 6h7l2 2h9v11H3z"/>', 22), keep: w => I('<path d="M6 3h12v18l-6-5-6 5z"/>', w || 22), kept: w => I('<path d="M6 3h12v18l-6-5-6 5z"/>', w || 22, 'currentColor'), play: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>', pause: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 5h4v14H7zM14 5h4v14h-4z" fill="currentColor"/></svg>', plus: I('<path d="M12 5v14M5 12h14"/>', 20), mic: I('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', 34) };
-const HUE = { Happy: 38, Calm: 190, Love: 340, Dance: 285, Business: 215, Strong: 8, Season: 150, Bangla: 120, World: 25, Reggae: 95, Funk: 310, 'Hip hop': 260, Jazz: 45, Cinema: 230, Horror: 275, Sad: 215, Documentary: 150, Action: 14, Intro: 48 };
+const HUE = { Happy: 38, Calm: 190, Love: 340, Dance: 285, Business: 215, Strong: 8, Season: 150, Bangla: 120, World: 25, Reggae: 95, Funk: 310, 'Hip hop': 260, Jazz: 45, Cinema: 230, Horror: 275, Sad: 215, Documentary: 150, Action: 14, Intro: 48, 'Lo-Fi': 265, Game: 130, Classical: 30 };
 const art = (k, c) => { const h = HUE[c] ?? 200, n = [...k].reduce((a, x) => a * 31 + x.charCodeAt(0) >>> 0, 7) % 60; return `background:linear-gradient(${n * 6}deg,hsl(${h + n - 30} 78% 46%),hsl(${h + n + 34} 82% 24%))`; };
 const tm = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const store = k => ({ get: () => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch { return []; } }, flip(x) { const L = this.get(), i = L.indexOf(x); if (i < 0) L.unshift(x); else L.splice(i, 1); try { localStorage.setItem(k, JSON.stringify(L)); } catch { /* private window */ } return i < 0; } });
@@ -24,7 +24,7 @@ const quiet = () => { if (a) { a.pause(); a.removeAttribute('src'); a.dataset.k 
 // ---------- Sounds: a page ----------
 let page = null; export const audioPageOpen = () => !!page;
 export function closeAudioPage() { if (!page) return false; quiet(); page.remove(); page = null; return true; }
-let kind = '', part = 'hot';
+let kind = '', part = 'hot', upto = 40, lid = '', seeEnd = null;
 export function soundsPage() {
   if (page) return; player.pause && player.pause(); page = el('div', 'ap2'); document.body.appendChild(page);
   page.innerHTML = `<div class="ap2-h"><button class="x" aria-label="Close">${IC.x}</button><b>Sounds</b><i></i></div><label class="ap2-s">${IC.find}<input type="search" placeholder="Search music" aria-label="Search music" enterkeyhint="search"></label><div class="ap2-k"></div><div class="ap2-t" role="tablist"><button data-p="hot" aria-label="Recommended">${IC.hot}</button><button data-p="own" aria-label="Your audio">${IC.own}</button><button data-p="keep" aria-label="Saved">${IC.keep()}</button></div><div class="ap2-l"></div>`;
@@ -50,7 +50,14 @@ export function soundsPage() {
       L.append(el('p', 'note', 'Use only songs you made or are allowed to use. Facebook and YouTube can stop a video with somebody else\'s song.')); return;
     }
     const list = s ? all.filter(k => s.split(/\s+/).every(w => hay(k, MUSIC[k]).includes(w))) : part === 'keep' ? KM.get().filter(k => MUSIC[k]) : kind ? all.filter(k => MUSIC[k].c === kind) : [...all].sort((x, y) => HOT(y) - HOT(x));
-    if (!s && part !== 'keep') { for (const [t, n] of TIERS) { const G = list.filter(k => tier(k) === t); if (!G.length) continue; L.append(el('h3', '', `${n} <small style="font-weight:500;opacity:.6">${G.length}</small>`)); for (const k of G) L.appendChild(row(k)); } return; }
+    // 450 songs: only the first ones are drawn, the rest come while he scrolls (Dec 26 2026)
+    if (part !== 'keep' || s) {
+      const A = []; if (s) A.push([el('h3', '', `${list.length} found`)], ...list.map(k => [0, k])); else for (const [t, n] of TIERS) { const G = list.filter(k => tier(k) === t); if (G.length) A.push([el('h3', '', `${n} <small style="font-weight:500;opacity:.6">${G.length}</small>`)], ...G.map(k => [0, k])); }
+      if (!list.length) A.push([el('p', 'note', 'Nothing found. Try another word.')]);
+      const id = s + '|' + kind; if (id !== lid) { lid = id; upto = 40; } let i = 0; const end = el('div'); end.style.height = '1px'; L.appendChild(end);
+      const more = () => { for (; i < A.length && i < upto; i++) L.insertBefore(A[i][0] || row(A[i][1]), end); }; more(); if (seeEnd) seeEnd.disconnect();
+      seeEnd = new IntersectionObserver(e => { if (e[0].isIntersecting && i < A.length) { upto = i + 40; more(); seeEnd.unobserve(end); seeEnd.observe(end); } }, { root: L, rootMargin: '600px' }); seeEnd.observe(end); return;
+    }
     L.append(el('h3', '', s ? `${list.length} found` : part === 'keep' ? 'Saved' : kind || 'Recommended')); if (!list.length) L.append(el('p', 'note', s ? 'Nothing found. Try another word.' : 'Tap the ribbon beside a song to keep it here.')); for (const k of list) L.appendChild(row(k));
   }
   const own = async acc => { const f = document.getElementById('audioPick'), was = f.accept; f.accept = acc; const [x] = await pickFiles('audioPick'); f.accept = was; if (!x) return; await addAudioFile(x, x.name); if (S.sel && S.sel.kind === 'audio') { setGroup(null); closeAudioPage(); } };
