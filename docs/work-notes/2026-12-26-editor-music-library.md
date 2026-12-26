@@ -15,3 +15,11 @@ Undo: revert the commit. Store update: none.
 - Real duplicates found by waveform and left out: Halloween Theme 1 = Creepy Hallow, Take the Sting Out = Study and Relax.
 - The lists draw 40 songs at a time (audiopage.js, musicpanel.js), so 450 songs do not slow a phone. New kinds: Lo-Fi, Game, Classical.
 - Next to look at: John Bartmann (130, pages say CC0, one file says NC-ND), other CC0 artists on Free Music Archive: check each page first.
+
+## Third round (owner 13:32, list of 29 new sites): 839 more, 1,289 songs in all
+Nothing old was removed or changed.
+- **Mutopia Project** (453): the scores are on GitHub; only files with `license = "CC0-1.0"`. LilyPond makes the notes, docs/tools/mutopia/ren.py plays them with FluidR3 (MIT). Church music, single-instrument parts and songs with words left out.
+- **Free Music Archive, new artists** (386): TRG Banks, Loyalty Freak Music, John Bartmann, Kimiko Ishizaka, Alpha Hydrae, Monplaisir, Kosta T, Soft and Furious, Daniel Veesey, Lloyd Rodgers. The licence written inside each mp3 was read: every file that said NC or ND was left out even when the collection calls it CC0 (19 of John Bartmann, 24 of Daniel Veesey, 18 of Lloyd Rodgers). Soft and Furious: only files with a CC0 or public domain mark. SOURCES.json `proof` tells which.
+- Nobody has listened yet; groups were chosen from titles and measurements.
+- Other sites: with credit (CC BY) Silverman Sound, Josh Woodward, some Broke For Free: need a "credit needed" sign in the editor first. Not allowed for a library: Blue Dot Sessions, Podington Bear (NC), mobygratis (NC), ZapSplat, Sonniss (no redistribution), BBC (NC), Purple Planet (reported as no redistribution), free-stock-music (says ask each artist for apps).
+- Storage: music is about 870 MB inside the site. Next songs should go to separate storage (Cloudflare R2: 10 GB free, then $0.015 per GB a month, download free).
