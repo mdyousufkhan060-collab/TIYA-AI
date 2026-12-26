@@ -2,6 +2,7 @@
 // One line = one template: name · categories · look (tvbuild.js) · how many photos/videos · music (tvmusic.js) · words · sample pictures · options · shape
 // Add one: write a line, then run docs/tools/tv-preview.py to make its moving sample (tv/<id>.mp4 + .jpg).
 import { R2 } from './tvdata2.js';
+import { R3 } from './tvlooks3.js'; // 🔒 Dec 26 2026
 import { tune } from './tvtune.js'; // which music a template gets
 export const CATS = [['follow', 'Following'], ['you', 'For you'], ['spark', 'Spark✨'], ['eoy', 'EOY🎆'], ['pro', 'Pro'], ['product', 'Product🛍'], ['daily', 'Daily life'], ['selfie', 'Selfie'], ['velo', 'Velocity'], ['ai', 'AI'], ['lyrics', 'Lyrics'], ['love', 'Relationship'], ['friend', 'Friendship'], ['family', 'Family'], ['meme', 'Meme'], ['school', 'School life'], ['travel', 'Travel'], ['anni', 'Anniversary'], ['fashion', 'Fashion'], ['sport', 'Sports'], ['moti', 'Motivation'], ['food', 'Food'], ['bangla', 'বাংলা'], ['islam', 'Islamic'], ['fav', 'Saved ♡']];
 // the series a template belongs to: all made by MY ROSE BD. Following one brings its templates under Following
@@ -188,4 +189,5 @@ const R = [
   ['বৃষ্টির দিন', 'bangla daily', 'film', 4, 'slow_motion', ['বৃষ্টির দিন', 'এক কাপ চা', 'আর তুমি'], '18 21 27 book', { f: 'serif', z: 100, fi: 'moon' }],
 ];
 const slug = i => 't' + String(i + 1).padStart(3, '0');
-export const TPL = [...R, ...R2].map(([n, c, k, p, m, x, ph, o = {}, r = '9:16'], i) => ({ id: slug(i), n, c: c.split(' '), se: ser(c.split(' ')), k, p, m: tune(c.split(' '), m, n), x, ph: ph.split(' '), o: { ...o }, r: o.sq ? '1:1' : r }));
+const LOOK3K = ['cine', 'softrows', 'smoke']; // these keep the music written in their line
+export const TPL = [...R, ...R2, ...R3].map(([n, c, k, p, m, x, ph, o = {}, r = '9:16'], i) => ({ id: slug(i), n, c: c.split(' '), se: ser(c.split(' ')), k, p, m: LOOK3K.includes(k) ? m : tune(c.split(" "), m, n), x, ph: ph.split(' '), o: { ...o }, r: o.sq ? '1:1' : r }));

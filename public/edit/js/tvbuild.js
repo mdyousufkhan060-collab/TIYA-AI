@@ -5,6 +5,7 @@ import { newProject, defaultClipFields, probeMedia, media, uid } from './store.j
 import { MUSIC } from './tvmusic.js';
 import { isVA } from './vanimdata.js';
 import { HALF } from './tvtune.js';
+import { DECO3, LOOK3 } from './tvlooks3.js'; // 🔒 Dec 26 2026: cinematic looks
 import { SCENES, DECO2, LOOK2 } from './tvlooks2.js'; // 🔒 Dec 25 2026 18:21: more looks
 
 const W = 1080, H = 1920;
@@ -136,5 +137,5 @@ const LOOK = {
   async duo(b, t) { const o = b.o, X = b.X, V = VHOF(t); await b.bg('plain', 8, ['#000']); b.pan(0, -0.25, 0, 0.495, V, 0, 8, { an: { in: 'slideD', dur: 0.6 }, fx: 'slowzoom' }); b.pan(1, 0.25, 0, 0.495, V, 1, 7, { an: { in: 'slideU', dur: 0.6 }, fx: 'slowzoom' }); b.text(X[0], o.f || 'script', 0, o.z || 150, 2, 6, { an: { in: 'p:bounceIn' }, color: b.C[1] }); for (let i = 2; i < t.p; i++) b.clip(i, 4, { fx: i % 2 ? 'zoomout' : o.fx || 'hearts', tr: i < t.p - 1 ? 'circle' : '', td: 0.5, an: { in: i === 2 ? 'vi:zoom-2' : 'none', dur: 0.4 } }); const T = (t.p - 2) * 4; await b.deco('shade', 0, 0, 1, 8, T); b.text(X[1], o.f || 'script', 0.52, 100, 8.5, T - 0.5, { an: { in: 'p:blurIn', dur: 0.8 } }); },
 };
 const VHOF = t => (t.r === '1:1' ? 1 : t.r === '16:9' ? 0.5625 : H / W);
-Object.assign(LOOK, LOOK2); Object.assign(BG, Object.fromEntries(Object.entries(SCENES).map(([k, f]) => [k === 'stage' ? 'show' : k, f]))); Object.assign(DECO, DECO2);
+Object.assign(LOOK, LOOK2, LOOK3); Object.assign(DECO, DECO3); Object.assign(BG, Object.fromEntries(Object.entries(SCENES).map(([k, f]) => [k === 'stage' ? 'show' : k, f]))); Object.assign(DECO, DECO2);
 export const LOOKS = Object.keys(LOOK);

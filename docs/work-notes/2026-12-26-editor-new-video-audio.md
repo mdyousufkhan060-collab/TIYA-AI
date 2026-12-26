@@ -5,3 +5,4 @@
 - Not made: AI sound generator (needs paid credits), TikTok tab, AI avatars. Copyright page does not claim to check his own files.
 - Phone back closes only the open page. Tested with a phone-size and a computer-size browser with a fake microphone; not on his phone.
 - Store update: none. Undo: revert the commit.
+- Templates (recording 08:30): `js/tvlooks3.js`: looks cine, softrows, smoke and 10 templates t314-t323 with samples in `tv/`; lengths in tvsecs.js. Everything drawn by our own code.
