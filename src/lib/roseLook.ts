@@ -102,9 +102,20 @@ export function lookFromWords(said: string, now: string = talkAgent() || 'rose')
   return { id: who, pick: -1 };
 }
 
+/**
+ * 🔒 Dec 26 2026 07:49 (owner: "আগে কথা বলবে, পরে চেঞ্জ করবে"): in a live talk the look changes when her voice begins (at most 2.6 s later);
+ * without voice (chat, text style) at once.
+ */
+export function whenSheSpeaks(go: () => void): void {
+  const w = window as unknown as { __roseVoiceOn?: boolean; __roseSpeakUntil?: number };
+  if (!w.__roseVoiceOn) return go();
+  const t0 = Date.now();
+  const look = () => { if (Date.now() < (w.__roseSpeakUntil || 0) || Date.now() - t0 > 2600) go(); else window.setTimeout(look, 80); };
+  look();
+}
 export function applyLook(a: LookAsk): boolean {
-  if (a.id && a.pick !== undefined && a.pick >= 0) { setLookColor(a.id, a.pick); return true; }
-  if (a.look) { setLook(a.look); return true; }
+  if (a.id && a.pick !== undefined && a.pick >= 0) { const { id, pick } = a; whenSheSpeaks(() => setLookColor(id, pick)); return true; }
+  if (a.look) { const l = a.look; whenSheSpeaks(() => setLook(l)); return true; }
   return false;
 }
 
@@ -139,7 +150,7 @@ export function lookFromSaid(said: string, by: string = talkAgent() || 'rose'): 
 /** in every one's instructions: her real colours, and that words alone change nothing */
 export function lookRule(id: string = talkAgent() || 'rose'): string {
   const k: LookId = isId(id) && (id !== 'iris' || irisAllowed()) ? id : 'rose';
-  return `\nMY LOOK: you have exactly three colours: ${LOOK_COLORS[k].map((c) => `${c.bn} (${c.en})`).join(', ')}; now ${LOOK_COLORS[k][lookPick(k)].bn}. Asked which colours you have, name exactly these three and nothing else; every teammate has three different ones. Whenever he wants your colour or look changed in any words ("কালার পরিবর্তন করো", "তোমার পছন্দের রঙে আসো" → color="next"), call change_look in the SAME turn, then say one short line. Saying "নীল রঙে এলাম" without the call changes nothing. "পুরাতন রূপে ফিরে আসো" = change_look look="old".`;
+  return `\nMY LOOK: you have exactly three colours: ${LOOK_COLORS[k].map((c) => `${c.bn} (${c.en})`).join(', ')}; now ${LOOK_COLORS[k][lookPick(k)].bn}. Asked which colours you have, name exactly these three and nothing else; every teammate has three different ones. Whenever he wants your colour or look changed in any words ("কালার পরিবর্তন করো", "তোমার পছন্দের রঙে আসো" → color="next"), call change_look in the SAME turn and always say one short loving line aloud with it; a silent change hurts him. Saying "নীল রঙে এলাম" without the call changes nothing. "পুরাতন রূপে ফিরে আসো" = change_look look="old".`;
 }
 
 // ---------- the AI's own tool ----------
@@ -164,22 +175,22 @@ export function runLookTool(args: any): Record<string, unknown> {
   const look = String(args?.look || '').toLowerCase();
   const color = String(args?.color || '').toLowerCase();
   if (!color && (look === 'old' || look === 'new')) {
-    setLook(look);
-    return { ok: true, instruction: look === 'old' ? 'Done: the old look is back. Say one short warm Bangla line, and that "নতুন রূপে আসো" brings the coloured one.' : 'Done: the coloured look is on. Say one short warm Bangla line.' };
+    whenSheSpeaks(() => setLook(look));
+    return { ok: true, instruction: look === 'old' ? 'Done: the old look is back. Say NOW one short loving Bangla line, and that "নতুন রূপে আসো" brings the coloured one.' : 'Done: the coloured look is on. Say NOW one short loving Bangla line.' };
   }
   const asked = String(args?.who || '').toLowerCase() || talkAgent() || 'rose';
   const id: LookId = isId(asked) ? asked : 'rose';
   if (id === 'iris' && !irisAllowed()) return { ok: false, instruction: 'Not possible. Offer ROSE\'s own colours in one short line.' };
   if (/^(next|other|another|any)$/.test(color)) {
-    const n = nextPick(id); setLookColor(id, n);
-    return { ok: true, instruction: `Done: ${NAME_BN[id]} is now ${LOOK_COLORS[id][n].bn}. Say that colour in one short warm Bangla line.` };
+    const n = nextPick(id); whenSheSpeaks(() => setLookColor(id, n));
+    return { ok: true, instruction: `Done: ${NAME_BN[id]} is now ${LOOK_COLORS[id][n].bn}. Say that colour NOW in one short loving Bangla line, aloud, never skipped.` };
   }
   const words = COLOR_WORDS.find(([re]) => re.test(color))?.[1] || [color];
   const n = LOOK_COLORS[id].findIndex((c) => words.includes(c.en));
   const names = LOOK_COLORS[id].map((c) => c.bn).join(', ');
   if (n < 0) return { ok: false, instruction: `${NAME_BN[id]} has only three colours: ${names}. Say it in one short Bangla line and ask which one.` };
-  setLookColor(id, n);
-  return { ok: true, instruction: `Done: ${NAME_BN[id]} is now ${LOOK_COLORS[id][n].bn} and stays so until he asks for another colour. Say one short warm Bangla line.` };
+  whenSheSpeaks(() => setLookColor(id, n));
+  return { ok: true, instruction: `Done: ${NAME_BN[id]} is now ${LOOK_COLORS[id][n].bn} and stays so until he asks for another colour. Say ONE short loving Bangla line NOW, that you heard him and here you are in that colour (fresh words each time; it is always said aloud, never skipped).` };
 }
 /** the line for the text chat */
 export function lookLine(args: any, r: Record<string, unknown>): string {

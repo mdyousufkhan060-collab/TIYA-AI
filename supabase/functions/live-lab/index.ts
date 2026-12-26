@@ -32,6 +32,7 @@ Deno.serve(async (req) => {
     for (const c of m.toolCall?.functionCalls || []) {
       log.push({ at: at(), tool: c.name, args: c.args });
       const r = (b.answers || {})[c.name] || { ok: true, instruction: "Done. Say one short warm Bangla line." };
+      if (b.quiet_if_said && said.trim()) { send({ toolResponse: { functionResponses: [{ id: c.id, name: c.name, response: { ok: true, scheduling: "SILENT", instruction: "Done, and you have already told him. Say nothing more." } }] } }); continue; }
       send({ toolResponse: { functionResponses: [{ id: c.id, name: c.name, response: sched ? { ...r, scheduling: sched } : r }] } });
     }
     if (m.serverContent?.turnComplete) { log.push({ at: at(), turn: said, audio }); said = ""; audio = 0; done?.(); }

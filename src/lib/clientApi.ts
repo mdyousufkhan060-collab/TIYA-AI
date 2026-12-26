@@ -15,6 +15,7 @@ import { roomTalk } from './roomTalk';
 import { forOtherRose } from './twoRoses';
 import { buildCallBigRoseTool, runCallBigRose } from './roseCall'; // 🔒 Dec 26 2026: phone ROSE rings the PC ROSE
 import { isFragment } from './voiceFragment'; // 🔒 Dec 22 2026 // 🔒 Dec 18 2026: no replies to room talk on the PC
+import { appSpoke, appTurn, noWordsYet, sureVoice } from './turnGate'; // 🔒 Dec 26 2026: she is always heard after a job
 import { voiceOnlyOn, isOwner, int16ToPcm, ownerTrustedNow } from './voiceLock';
 /**
  * ROSE client-side "server".
@@ -53,9 +54,9 @@ import { brainRecall, buildBrainTools, RECALL_HINT, runBrainTool } from './brain
 // Dec 2 2026 (owner): tasks / notes / ideas from chat and live voice (saveItemTool.ts, LOCKED)
 import { buildSaveItemTool, runSaveItem } from './saveItemTool';
 import { buildShopTool, runShopTool } from './shopTool';
-import { ackThenRun } from './ackFirst'; // 🔒 Dec 24 2026: answer first, then work, then the result
+import { ackThenRun, isJob } from './ackFirst'; // 🔒 Dec 24 2026: answer first, then work, then the result
 import { watchShot } from './shotRescue'; // 🔒 Dec 25 2026: said = done
-import { buildLookTool, runLookTool, lookLine } from './roseLook'; // 🔒 Dec 25 2026: her colour / the look by voice
+import { buildLookTool, runLookTool, lookFromWords, lookLine } from './roseLook'; // 🔒 Dec 25 2026: her colour / the look by voice
 import { buildShotTool, runShotTool, shotChatLine } from './shotTool'; // 🔒 Dec 24 2026: screenshot by voice (phone / PC)
 import { buildCustomerInboxTool, inboxChatLine, inboxPlainLine, runCustomerInbox } from './customerInboxTool'; // 🔒 Dec 24 2026: ROSE reads / answers the Page's customers
 import { buildBillTool, runBillTool } from './billTool';
@@ -764,6 +765,7 @@ class RawLiveSession {
     if (this.ws.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify(obj));
   }
   sendRealtimeInput(input: Record<string, unknown>) {
+    if (input.text) appSpoke(); // 🔒 Dec 26 2026 (turnGate.ts)
     this.send({ realtimeInput: input });
   }
   sendToolResponse(resp: Record<string, unknown>) {
@@ -950,6 +952,9 @@ export class LocalLiveSocket {
   private lastReply = { text: '', at: 0 };
   private rep: { held: Array<() => void>; buf: string; done: boolean; at?: number } | null = null;
   private turnMuted = false;
+  private turnLook = false; // 🔒 Dec 26 2026: this turn was a colour / look change, so no PC or phone job is guessed from it
+  private lookAskAt = 0;
+  private turnOutAt = 0; // 🔒 Dec 26 2026: when this answer began (turnGate.ts)
   private turnSwitched = false;
   private turnAds = false;
   private turnGateDone = false;
@@ -1243,6 +1248,11 @@ export class LocalLiveSocket {
     // models a tool answer without a schedule can be taken in silently, so she never spoke after it. Every tool answer now
     // asks her to speak about it when she is free (WHEN_IDLE), unless the tool chose its own schedule.
     const res = 'scheduling' in response ? response : { ...response, scheduling: 'WHEN_IDLE' };
+    appSpoke(); // 🔒 Dec 26 2026: what she says after this is hers, never dropped as noise (turnGate.ts)
+    if (!isJob(name)) sureVoice(name, res, {
+      spoke: () => this.spokenTotal, busy: () => this.modelBusy, alive: () => !!this.session && !this.closedByClient, heard: () => this.turnHeard, trace: vtrace,
+      note: (t) => { try { this.session?.sendRealtimeInput({ text: t }); } catch { /* the call ended */ } },
+    });
     this.session?.sendToolResponse({
       functionResponses: [
         {
@@ -1744,9 +1754,9 @@ export class LocalLiveSocket {
     if ((content?.outputTranscription?.text || content?.modelTurn) && !this.vl && voiceOnlyOn()) {
       // Dec 6 2026: inside the trusted window the reply starts at once (no wait); the check still runs and stops it
       // only if the voice was clearly someone else's
-      const turn: { st: 'wait' | 'ok' | 'no'; held: Array<() => void>; end?: () => void } = { st: ownerTrustedNow() ? 'ok' : 'wait', held: [] };
+      const turn: { st: 'wait' | 'ok' | 'no'; held: Array<() => void>; end?: () => void } = { st: ownerTrustedNow() || appTurn(this.turnHeard) ? 'ok' : 'wait', held: [] };
       this.vl = turn;
-      void isOwner(int16ToPcm(this.liveUserChunks.slice(-200))).then((ok) => {
+      if (!appTurn(this.turnHeard)) void isOwner(int16ToPcm(this.liveUserChunks.slice(-200))).then((ok) => {
         if (ok) { turn.st = 'ok'; const h = turn.held; turn.held = []; h.forEach((f) => f()); }
         else { turn.st = 'no'; turn.held = []; if (this.vl === turn) { this.turnMuted = true; this.emit({ type: 'interrupted' }); } }
         turn.end?.(); turn.end = undefined;
@@ -1757,7 +1767,13 @@ export class LocalLiveSocket {
     // Dec 3 2026 12:48 (owner OK): while ROSE's waz / song plays on the PC (and the PC's own sound is taken out of the mic)
     // the LIVE voice answers only a sentence with her name or a clear video order; anything else (the waz itself,
     // people in the room) gets no reply — its sound and words are dropped (pcWake.ts)
-    if ((content?.outputTranscription?.text || content?.modelTurn) && !this.turnGateDone) {
+    const outNow = Boolean(content?.outputTranscription?.text || content?.modelTurn);
+    if (outNow && !this.modelBusy) { this.bargedIn = false; this.turnOutAt = Date.now(); } // 🔒 Dec 26 2026: a new answer begins (turnGate.ts)
+    if (outNow && !this.turnGateDone && noWordsYet(this.turnHeard) && (appTurn(this.turnHeard) || !needsName())) {
+      /* 🔒 Dec 26 2026: her turn after a job / app note, or his words are a moment late → she speaks (turnGate.ts) */
+    } else if (outNow && !this.turnGateDone && this.modelBusy && Date.now() - this.turnOutAt > 1500) {
+      this.turnGateDone = true; // his words came in the middle of her talk: she is not cut
+    } else if (outNow && !this.turnGateDone) {
       this.turnGateDone = true;
       if (needsName()) {
         if (wakeOk(this.turnHeard)) wakeFilter(this.turnHeard); // pauses the video so she is heard
@@ -1771,10 +1787,11 @@ export class LocalLiveSocket {
         this.roomMuted += 1;
         if (this.roomMuted >= 2) { this.roomMuted = 0; try { window.dispatchEvent(new Event('rose-go-quiet')); } catch { /* ignore */ } }
       } else if (!this.turnMuted) this.roomMuted = 0;
+      if (this.turnMuted) { vtrace('muted', this.turnHeard.slice(0, 30) || 'no words'); if (this.modelBusy) this.emit({ type: 'interrupted' }); }
     }
     const vlHold0 = (f: () => void) => { const v = this.vl; if (v && v.st === 'wait') v.held.push(f); else if (!v || v.st !== 'no') f(); };
     const words = (t: string) => t.toLowerCase().split(/[^\u0980-\u09FFa-z]+/).filter((w) => w.length > 1);
-    if ((content?.outputTranscription?.text || content?.modelTurn) && !this.rep && !this.turnMuted
+    if ((content?.outputTranscription?.text || content?.modelTurn) && !this.rep && !this.turnMuted && !appTurn(this.turnHeard)
       && Date.now() - this.lastReply.at < 60000 && /[?？]/.test(this.lastReply.text)) this.rep = { held: [], buf: '', done: false, at: Date.now() };
     const repDecide = () => {
       const rp = this.rep;
@@ -1790,7 +1807,7 @@ export class LocalLiveSocket {
     if (this.rep && !this.rep.done && Date.now() - (this.rep.at || 0) > 700) { const rp = this.rep; rp.done = true; const h = rp.held; rp.held = []; h.forEach((f) => vlHold0(f)); }
     if (content?.outputTranscription?.text && !this.turnMuted) { const tx = content.outputTranscription.text; vlHold(() => this.emit({ type: 'output_transcript', text: tx })); }
     if (content?.outputTranscription?.text && !this.turnMuted) this.convoAt = Date.now(); // a real talk with her
-    if (content?.outputTranscription?.text) { this.turnSaid += content.outputTranscription.text; this.spokenTotal += content.outputTranscription.text.length; this.lastSpokeAt = Date.now(); }
+    if (content?.outputTranscription?.text) { this.turnSaid += content.outputTranscription.text; if (!this.turnMuted) { this.spokenTotal += content.outputTranscription.text.length; this.lastSpokeAt = Date.now(); } }
     // 🔒 Dec 10 2026 16:25 (owner screen: ROSE said "আমি মিরাকে ডেকে দিচ্ছি" 3 times and nothing came): her OWN words
     // "…কে ডেকে দিচ্ছি" bring the agent on screen too
     for (const part of content?.modelTurn?.parts ?? []) {
@@ -1920,8 +1937,9 @@ export class LocalLiveSocket {
         }).catch(() => undefined);
       }
       // 🔒 Dec 10 2026 (owner): "মিরাকে ডাকো" by voice → she comes on screen at once, whatever else the turn did
-      const agentCalled = this.turnSwitched; // 🔒 Dec 10 2026 16:57: the AI's own switch_speaker call (no word lists)
+      const agentCalled = this.turnSwitched || this.turnLook; // 🔒 Dec 10 2026 16:57: the AI's own switch_speaker call (no word lists)
       this.turnSwitched = false;
+      this.turnLook = false;
       const inApp = heard && !agentCalled && !calledPhone && !calledPc ? inAppSearch(heard) : null;
       if (inApp) {
         this.emit({ type: 'phone_action', action: inApp as any });
@@ -1956,6 +1974,12 @@ export class LocalLiveSocket {
         this.sendTool(call.id, call.name, { ok: false, instruction: 'Nothing done: his answer was not a clear yes. Ask once more in a few words, e.g. "পরিষ্কার করে হ্যাঁ বা না বলুন।", and wait.' });
         continue;
       }
+      // 🔒 Dec 26 2026 (owner's log 07:48: "নীল কালার আসো" → "ROSE-এ ফিরে আসছি…" and a PC job): "আসো" in a colour sentence is only her look
+      if (/^(trigger_phone_action|pc_control|pc_task|phone_task|navigate_app)$/.test(call.name)) {
+        const ask = lookFromWords(this.turnHeard) || (Date.now() - this.lookAskAt < 6000 && !this.turnHeard.trim() ? {} : null);
+        if (ask) { this.sendTool(call.id, call.name, { ok: false, instruction: 'He only asked you to change your colour / look. No phone or PC job is needed. If change_look was not called yet, call it now; then one short warm Bangla line about your new look.' }); continue; }
+      }
+      if (call.name === 'change_look') { this.turnLook = true; this.lookAskAt = Date.now(); }
       { const wl = workLine(call.name, call.args); const now = Date.now(); if (wl && !(wl === lastWork.t && now - lastWork.at < 20000)) { lastWork.t = wl; lastWork.at = now; this.emit({ type: 'notice', text: wl }); } } // 🔒 Dec 10 2026 17:20: who is doing what, in the chat
       if (call.name === 'pc_control' || call.name === 'pc_task') this.turnPc = true;
       if (call.name === 'trigger_phone_action') this.turnPhone = true;
@@ -2050,14 +2074,8 @@ export class LocalLiveSocket {
         }));
       } else if (call.name === 'change_look') {
         const lk = runLookTool(call.args);
-        this.sendTool(call.id, call.name, lk);
-        // 🔒 Dec 25 2026 23:46 (owner's PC test: "স্কাই ব্লুতে আসো" got no answer at all): silent for 3.5 s after it → asked once to say it
-        const at = Date.now();
-        window.setTimeout(() => {
-          const spoke = (window as unknown as { __roseSpeakUntil?: number }).__roseSpeakUntil || 0;
-          if (spoke > at + 300 || this.modelBusy || !this.session || this.closedByClient) return;
-          try { this.session.sendRealtimeInput({ text: `[App note, not his words] ${String(lk.instruction)}` }); } catch { /* ignore */ }
-        }, 3500);
+        // 🔒 Dec 26 2026: she already said it in this turn → the answer is taken in quietly (no second telling); else she says it now
+        this.sendTool(call.id, call.name, this.turnSaid.trim() && lk.ok ? { ...lk, scheduling: 'SILENT', instruction: 'Done, and you have already told him. Say nothing more.' } : lk);
       } else if (call.name === 'switch_speaker') {
         // 🔒 Dec 10 2026 16:57 (owner): the AI understood he wants someone else → she comes on screen (App restarts the voice as her)
         this.turnSwitched = true;
