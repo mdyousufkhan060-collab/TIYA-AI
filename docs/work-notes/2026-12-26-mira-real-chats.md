@@ -12,3 +12,8 @@
 - 11 people wrote between 00:30 and 07:12; every one was answered. New lines in realChats26.ts: small pieces after a number get one short line; no number request together with a sample shop; boosting question answered first; one way of addressing.
 - `laterNumber()`: "সাহায্য লাগবে" and the number seconds later → the number message answers both, once (fb-webhook answerOurs). Complaints and refunds are never merged.
 - Tested 6/6 with the real AI before live. Not changed (owner decides): "কোনটা নিতে চান?" after the price (3 of 8 answered, 0 numbers since Dec 23); the day-after reminder (53 sent, 0 answered, also goes out at 1-6 at night).
+
+## 07:50: the owner left both decisions to us ("যেটা ভালো মনে হয় … সেটাই কর")
+- The day-after reminder is OFF: businesses.lead_nudge_text = null (53 sent, 0 answers, also at 1-5 at night). To switch it on again put this text back:
+  `ভাই/আপু, গতকাল আপনি আমাদের সাথে কথা বলেছিলেন 😊 আর কিছু জানার থাকলে নির্দ্বিধায় জিজ্ঞেস করুন — আপনার দোকানের ওয়েবসাইট ১৫ দিন ফ্রিতে চালিয়ে দেখতে পারবেন: myrosebd.com`
+- After the price MIRA no longer asks "কোনটা নিতে চান?" but "আপনি কী বিক্রি করেন?" (or offers a sample shop when the goods are known): _shared/planTalk.ts steps 1 and 5. Look at the result after a few days: how many answer.
