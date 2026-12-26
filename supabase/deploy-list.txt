@@ -36,4 +36,3 @@
 # 2026-12-26 10:35 live: the free 15 days always told to page sellers (fb-webhook)
 # 2026-12-26 10:50 "how is it done" → our YouTube guide video (_shared/guideVideo.ts); test copy first; product-import lighter
 product-import --no-verify-jwt
-mira-test --no-verify-jwt

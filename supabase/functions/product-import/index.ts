@@ -75,7 +75,7 @@ Deno.serve(async (req) => {
   if (b.action === "find") {
     if (!test && b.mine !== true) return json({ ok: false, code: "mine" });
     const c = closedPlace(url.hostname); if (c) return json({ ok: false, code: c });
-    try { const r = await findProducts(url.toString(), get); return json(r.products.length ? { ok: true, ...r } : { ok: false, code: "empty" }); }
+    try { const r = await findProducts(url.toString(), get, Math.max(0, Math.min(400, Math.round(Number(b.from) || 0)))); return json(r.products.length || r.next ? { ok: true, ...r } : { ok: false, code: "empty" }); }
     catch (e) { const m = String((e as Error).message); return json({ ok: false, code: ["closed", "busy", "open", "none"].includes(m) ? m : "empty" }); }
   }
   return json({ ok: false, code: "bad" }, 400);

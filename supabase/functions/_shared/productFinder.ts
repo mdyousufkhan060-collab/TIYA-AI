@@ -6,7 +6,7 @@
 export type Found = { name: string; price: number; old: number | null; stock: number | null; sku: string; short: string; desc: string; cat: string; images: string[]; label: string; options: string[]; optPrices: Record<string, number>; specs: Record<string, string>; url: string };
 export type Page = { ok: boolean; status: number; text: string; type: string; url: string };
 export type Get = (u: string, ms?: number) => Promise<Page>;
-export type Result = { kind: string; currency: string; products: Found[]; more: boolean };
+export type Result = { kind: string; currency: string; products: Found[]; more: boolean; next?: number }; // next = where to go on (shops read page by page)
 export const MAX = 300, MAX_PAGES = 60, MAX_PHOTOS = 6;
 // deno-lint-ignore no-explicit-any
 type Any = any;
@@ -75,7 +75,7 @@ export function robotsClosed(t: string): boolean {
   return closed;
 }
 
-export async function findProducts(link: string, get: Get, until = Date.now() + 70_000): Promise<Result> {
+export async function findProducts(link: string, get: Get, from = 0, until = Date.now() + 70_000): Promise<Result> {
   const u = new URL(link), left = () => until - Date.now();
   const rob = await get(u.origin + "/robots.txt", 6000);
   if (rob.ok && !/<html/i.test(rob.text) && robotsClosed(rob.text)) throw new Error("closed");
@@ -125,9 +125,9 @@ export async function findProducts(link: string, get: Get, until = Date.now() + 
     if (/<sitemapindex/i.test(r.text)) maps.push(...loc.sort((a, b) => Number(/product/i.test(b)) - Number(/product/i.test(a))).slice(0, 6)); else links.push(...loc.filter((x) => looks.test(x) || /product/i.test(m)));
   }
   for (const m of home.text.matchAll(/<a[^>]+href=["']([^"'#]+)["']/gi)) { const x = abs(m[1], origin); if (x && same(x) && looks.test(new URL(x).pathname)) links.push(x.split("#")[0]); }
-  const todo = uniq(links, 400), pick = todo.slice(0, MAX_PAGES), got: (Found | null)[] = []; let i = 0;
+  const todo = uniq(links, 400), pick = todo.slice(from, from + MAX_PAGES), got: (Found | null)[] = []; let i = 0;
   await Promise.all(Array.from({ length: 6 }, async () => { while (i < pick.length && left() > 6000) { const l = pick[i++], r = await get(l, 9000); if (!r.ok) continue; const x = fromPage(r.text, l); if (x.currency) money ||= x.currency; got.push(x.p); } }));
-  const g = good(got); if (!g.length) { const x = fromPage(home.text, home.url || u.toString()); if (x.p) { money ||= x.currency; g.push(...good([x.p])); } }
-  return { kind: "pages", currency: money, products: g, more: todo.length > pick.length };
+  const g = good(got); if (!g.length && !from) { const x = fromPage(home.text, home.url || u.toString()); if (x.p) { money ||= x.currency; g.push(...good([x.p])); } }
+  return { kind: "pages", currency: money, products: g, more: todo.length > from + pick.length, next: todo.length > from + pick.length ? from + pick.length : undefined };
 }
 async function shopMoney(origin: string, get: Get): Promise<string> { const r = await get(origin + "/cart.js", 6000); try { return clip(JSON.parse(r.text).currency, 5); } catch { return ""; } }

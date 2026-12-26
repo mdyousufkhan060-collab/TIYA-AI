@@ -32,6 +32,7 @@ import { applyAdminStudio, type AdminStudio } from '../../lib/adminStudio';
 import { StorePolicies } from './StorePolicies';
 import { SizeKg, VideoLinks } from './ProductVideosSizes';
 import { OptionPrices, cleanOptionPrices } from './OptionPrices';
+import ImportProducts from './ImportProducts'; // Dec 26 2026: IMPORT from a website link / Excel
 import { CouponProducts } from './CouponProducts';
 import { OfferBannersBox } from './OfferBannersBox';
 import { AdminMenuBar, AdminMenuHead, menuBtn } from './AdminMenuBars';
@@ -3353,6 +3354,7 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
   const [edit, setEdit] = useState<Partial<Prod> | null>(null);
   const [msg, setMsg] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [importing, setImporting] = useState(false); // ImportProducts.tsx
   const [zNote, setZNote] = useState(''); // ZAYAN photo fix line (src/lib/productPhoto.ts)
   const fixedRef = useRef<FixedPhoto[]>([]); // Dec 24 2026: photos fixed in one pick (ProductPhotos.tsx)
   const [newPost, setNewPost] = useState<NewPost | null>(null); // 🔒 Dec 14 2026: ZAYAN Facebook post after a NEW product
@@ -3565,6 +3567,9 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
     );
   }
 
+  // Dec 26 2026 (owner): IMPORT — its own page (ImportProducts.tsx)
+  if (importing && canEdit) return <ImportProducts storeId={store.id} have={prods} cats={cats} room={Math.max(0, limit - prods.length)} canCats={canEdit} onClose={() => setImporting(false)} onSaved={() => { setQTick((t) => t + 1); void load(); }} upload={uploadImage} slugify={slugify} autoSku={autoSku} iconFor={iconFor} />;
+
   const ql = q.trim().toLowerCase();
   const shown = prods.filter((p) =>
     (!ql || `${p.name} ${p.sku || ''}`.toLowerCase().includes(ql)) &&
@@ -3601,6 +3606,7 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
           cards in one row, search + filters in one row, products as a table (picture · name · STOCK · PRICE · ON · EDIT). LOCKED. */}
       <div className="flex items-center gap-2">
         <p className="flex-1 px-1 text-[17px] font-extrabold text-white">Products</p>
+        {canEdit && <button type="button" onClick={() => { setMsg(''); setImporting(true); }} className="h-9 border border-slate-400 bg-slate-500/10 px-3 text-[12px] font-extrabold text-slate-100" data-testid="product-import">IMPORT</button>}
         {canEdit ? (
           <button type="button" onClick={() => { setMsg(''); setEdit({ ...emptyProd(), options_label: optOf(kind).labels[0] }); }} className="flex h-9 items-center gap-1 bg-teal-700 px-3 text-[12px] font-extrabold text-white" data-testid="product-add">
             <Plus className="h-4 w-4" /> ADD PRODUCT
