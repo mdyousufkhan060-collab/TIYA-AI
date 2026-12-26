@@ -87,7 +87,7 @@ export const HomeV2: React.FC<{ appUrl: string; signedIn: boolean }> = ({ appUrl
     <section id="templates" className="border-t border-white/[0.06] py-16 md:py-24">
       <div className="mx-auto max-w-[1200px] px-5 md:px-10">
         <K>TEMPLATES</K>
-        <H2>13 shop designs. Ready today.</H2>
+        <H2>16 shop designs. Ready today.</H2>
         <p className="mt-3 text-[17px] text-slate-400">Tap a design to open the live demo — or its admin panel.</p>
       </div>
       <div className="mx-auto mt-9 max-w-[1440px]"><ShopPhoneRail /></div>
