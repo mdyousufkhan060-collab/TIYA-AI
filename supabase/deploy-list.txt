@@ -46,4 +46,5 @@
 # 2026-12-26 20:10 number given → two clear steps to leave a WhatsApp voice (_shared/leaveVoice.ts); test copy first
 # 2026-12-26 20:20 live: set it up on my page, 99-taka shops, talk tomorrow; number given → two clear steps for a WhatsApp voice (fb-webhook)
 # 2026-12-26 21:25 what we do and do not do: no adverts for others; tradesmen sell work (_shared/ourServices.ts); test copy first
+# 2026-12-26 21:35 no sample for tradesmen, electric goods = Machinehaat; test copy again
 mira-test --no-verify-jwt
