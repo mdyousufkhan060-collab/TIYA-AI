@@ -7,6 +7,7 @@
  * still shows when the product already has something saved in it.
  */
 import React, { useState } from 'react';
+import TypeRow from './TypeRow'; // 🔒 Dec 26 2026: one row, pull left and right
 import './product-form.css';
 
 type Spec = [string, string, string, string, string?];
@@ -112,10 +113,8 @@ export const ProductForm: React.FC<{
       {all && types.length > 0 && (
         <section className="pf-s" data-testid="product-type">
           <h3>What are you adding?</h3>
-          <div className="pf-ty">
-            {types.map(([ic, t, k]) => <button key={k} type="button" aria-pressed={typeNow === k} className={typeNow === k ? 'on' : ''} onClick={() => pickType(k)}><i>{ic}</i>{t}</button>)}
-          </div>
-          <p className="pf-h">Tap one — the boxes below change to fit it.</p>
+          <TypeRow types={types} now={typeNow} pick={pickType} />
+          <p className="pf-h">Swipe to see all. Tap one, the boxes below change to fit it.</p>
         </section>
       )}
       <div className="pf-m">
