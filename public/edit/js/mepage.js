@@ -3,6 +3,7 @@
 // Everything shown is true: no plan to buy, no invented view counts, projects stay on the device. The help chat answers from helptext.js on
 // the device (nothing is sent anywhere); what it cannot answer goes to our WhatsApp / Messenger by the person's own tap.
 import { GUIDES, FAQ, OPEN_SOURCE } from './helptext.js';
+import { meNums, reportRow, profileHtml, profileOn, reportsHtml, reportsOn } from './meprofile.js'; import { load, me as acc, face } from './tvsocial.js'; // 🔒 Dec 26 2026 16:31: his own page
 
 const I = d => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const IC = {
@@ -24,7 +25,7 @@ const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 /** new videos get the MY ROSE BD ending unless he switched it off in Settings */
 export const endingOff = () => get('mrbd-edit-ending', 'on') === 'off';
 /** only the name and picture of who is signed in on myrosebd.com (same site, same device) */
-function who() { try { const s = JSON.parse(get('sb-ukgwipazzjstjkdfaozg-auth-token', 'null')); const u = s && (s.user || (s.currentSession && s.currentSession.user)); if (!u) return null; const m = u.user_metadata || {}; const p = String(m.avatar_url || m.picture || ''); return { n: m.full_name || m.name || String(u.email || '').split('@')[0], e: u.email || '', p: /^https:\/\//.test(p) ? p : '' }; } catch (e) { return null; } }
+function who() { try { const s = JSON.parse(get('sb-ukgwipazzjstjkdfaozg-auth-token', 'null')); const u = s && (s.user || (s.currentSession && s.currentSession.user)); if (!u) return null; const m = u.user_metadata || {}; const p = String(m.avatar_url || m.picture || ''); return { n: m.full_name || m.name || String(u.email || '').split('@')[0], e: u.email || '', p: /^https:\/\//.test(p) ? p : '', p0: p }; } catch (e) { return null; } }
 
 let O = null, pg = null, talk = [];
 const row = (ic, t, x = '', a = '') => `<button class="me-r" ${a}>${ic}<span>${t}</span><span class="x">${x}${IC.go}</span></button>`;
@@ -36,15 +37,23 @@ export function meInit(o) {
   old.id = 'meOld'; old.className = 'hide'; while (w.firstChild) old.appendChild(w.firstChild); document.body.appendChild(old); // the switch and the install button keep their work; Settings shows them
   const m = document.createElement('div'); m.className = 'me'; w.appendChild(m);
   pg = document.createElement('div'); pg.id = 'mepg'; document.body.appendChild(pg);
-  meDraw();
+  meDraw(); side(); load();
+  addEventListener('mrbd-social', () => { meDraw(); side(); const st = history.state || {}; if (pg.classList.contains('on') && st.mp === 'profile' && !document.querySelector('.so-w')) { const b = pg.querySelector('.mp-b'), y = b ? b.scrollTop : 0; show('profile', null).then(() => { const n = pg.querySelector('.mp-b'); if (n) n.scrollTop = y; }); } });
+}
+// computer: his card on top of the left column (css/tv2.css)
+function side() {
+  let c = document.getElementById('sideMe'); if (!c) { c = document.createElement('div'); c.id = 'sideMe'; document.getElementById('tabs').prepend(c); } const u = who(), n = u && ((acc && acc.p && acc.p.n) || u.n);
+  c.innerHTML = `<button class="w">${u ? face((acc && acc.p && acc.p.p) || u.p0, n, 36) : `<span class="me-av">${IC.user}</span>`}<span><b>${u ? esc(n) : 'Sign in'}</b><small>${u ? 'My profile' : 'Your free account'}</small></span></button><button class="nv">${IC.plus}New video</button>`;
+  c.querySelector('.w').onclick = () => { O.tab('me'); nav(who() ? 'profile' : 'signin'); }; c.querySelector('.nv').onclick = () => O.newVideo();
 }
 export function meDraw() {
   const m = document.querySelector('.me'); if (!m) return; const u = who();
   m.innerHTML = `<div class="me-top"><button class="me-chip" data-n="shop">${IC.gift}<span>Free shop website for 15 days</span>${IC.go}</button><button class="me-ib" data-n="settings" aria-label="Settings">${IC.gear}</button></div>
-  <button class="me-who" data-n="${u ? 'account' : 'signin'}"><span class="me-av">${u && u.p ? `<img src="${esc(u.p)}" alt="" referrerpolicy="no-referrer">` : IC.user}</span><span><b>${u ? esc(u.n) : 'Tap to sign in'}</b><small>${u ? esc(u.e) : 'Your MY ROSE BD account ›'}</small></span></button>
+  <button class="me-who" data-n="${u ? 'profile' : 'signin'}">${u ? face((acc && acc.p && acc.p.p) || u.p0, (acc && acc.p && acc.p.n) || u.n, 68) : `<span class="me-av">${IC.user}</span>`}<span><b>${u ? esc((acc && acc.p && acc.p.n) || u.n) : 'Tap to sign in'}</b><small>${u ? esc((acc && acc.p && acc.p.b) || u.e) : 'Your MY ROSE BD account ›'}</small></span></button>${meNums()}
   <div class="me-card"><div class="t"><div><b>Free for everyone</b><small>Every tool is open. Nothing to buy.</small></div><button data-n="new">New video</button></div>
   <div class="g"><button data-n="tpl">${IC.tpl}Templates</button><button data-n="g:captions">${IC.cc}Captions</button><button data-n="g:audio">${IC.note}Music</button><button data-n="g:removebg">${IC.bg}Remove BG</button></div></div>
-  <div class="me-l">${row(IC.clock, 'View history', '', 'data-n="history"')}${row(IC.book, 'Guides', '', 'data-n="guides"')}${row(IC.help, 'Help Center', '', 'data-n="help"')}${row(IC.gear, 'Settings', '', 'data-n="settings"')}</div>`;
+  <div class="me-l">${u ? row(IC.user, 'Account', '', 'data-n="account"') : ''}${reportRow() >= 0 ? row(IC.help, 'Reported comments', reportRow() || '', 'data-n="reports"') : ''}${row(IC.clock, 'View history', '', 'data-n="history"')}${row(IC.book, 'Guides', '', 'data-n="guides"')}${row(IC.help, 'Help Center', '', 'data-n="help"')}${row(IC.gear, 'Settings', '', 'data-n="settings"')}</div>`;
+  m.querySelectorAll('[data-pf]').forEach(b => { b.onclick = () => nav(u || b.dataset.pf !== 'talk' ? 'profile' : 'signin', b.dataset.pf); });
   m.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { const n = b.dataset.n; if (n === 'new') return O.newVideo(); if (n === 'tpl') return O.tab('templates'); if (n === 'shop') return window.open('/start', '_blank', 'noopener'); if (n[1] === ':') return nav('guide', GUIDES.findIndex(g => g[1] === n.slice(2))); nav(n); });
 }
 /** the phone's back and forward: true = it was one of these pages */
@@ -66,6 +75,7 @@ const PAGES = {
   signin: () => page('Sign in', `<div class="me-card" style="margin-top:4px"><div class="t" style="margin:0"><div><b>One account for all</b><small>ROSE · your shop · this editor</small></div></div></div><p class="mp-a" style="font-size:14.500px;line-height:1.6">Editing works without an account. Sign in to see your name here and to open your ROSE and your shop with one tap.</p>
     <div class="mp-sg"><a href="/app?open=edit">${IC.g}Sign in with Google</a><a href="/app?open=edit">${IC.mail}Sign in with email</a></div><p class="mp-n">By signing in you accept our <a href="/terms.html" target="_blank" rel="noopener">Terms</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>`),
   account: () => { const u = who() || { n: '', e: '' }; return page('Account', `<div class="me-who"><span class="me-av">${u.p ? `<img src="${esc(u.p)}" alt="" referrerpolicy="no-referrer">` : IC.user}</span><span><b>${esc(u.n)}</b><small>${esc(u.e)}</small></span></div><a class="me-r" href="/app">${IC.chat}<span>Open ROSE</span><span class="x">${IC.go}</span></a><a class="me-r" href="/app?open=store">${IC.rose}<span>My shop</span><span class="x">${IC.go}</span></a><p class="mp-n">Sign out inside ROSE. Your projects stay on this device.</p>`); },
+  profile: () => { const u = who() || { n: 'Guest', e: '', p0: '' }; return page('Profile', profileHtml(u)); }, reports: () => page('Reported comments', reportsHtml()),
   history: async () => { const l = (await O.projects()).slice(0, 40); return page('View history', l.length ? l.map(p => `<button class="mp-hr" data-p="${esc(p.id)}"><span class="im"></span><span><b>${esc(p.name)}</b><small>${ago(p.updated)} · ${p.photo ? 'Photo' : 'Video'}</small></span></button>`).join('') : `<p class="mp-n" style="margin-top:60px">Nothing here yet.<br>What you open will be listed here.</p>`); },
   guides: () => page('Guides', GUIDES.map((g, i) => `<button class="mp-g" data-n="guide" data-a="${i}"><span class="im">${IC[GI[g[1]]]}<u>${g[2].length} steps</u></span><span><b>${g[0]}</b><small>${esc(g[2][0])}</small></span></button>`).join('')),
   guide: i => { const g = GUIDES[+i] || GUIDES[0]; return page('Guide', `<div class="mp-a"><h2>${g[0]}</h2></div>` + g[2].map((s, k) => `<div class="mp-s"><i>${k + 1}</i><span>${esc(s)}</span></div>`).join(''), '<button data-try>Try it now</button>'); },
@@ -78,6 +88,7 @@ const PAGES = {
   open: () => page('Open source notice', OPEN_SOURCE.map(o => `<div class="me-r"><span>${o[0]}<small>${o[1]}</small></span></div>`).join('')),
 };
 const AFTER = {
+  profile(a) { profileOn(pg, who() || { n: 'Guest', p0: '' }, a, hide); }, reports() { reportsOn(pg); },
   guides() { pg.querySelectorAll('.mp-g .im').forEach((e, i) => { e.style.background = `linear-gradient(140deg,${GC[i % GC.length]})`; }); },
   guide(i) { const k = (GUIDES[+i] || GUIDES[0])[1]; pg.querySelector('[data-try]').onclick = () => { hide(); if (k === 'templates') O.tab('templates'); else O.newVideo(); }; },
   async history() { const l = await O.projects(); pg.querySelectorAll('[data-p]').forEach(b => { const p = l.find(x => String(x.id) === b.dataset.p); if (p && p.thumb) b.querySelector('.im').style.backgroundImage = `url("${p.thumb}")`; b.onclick = () => { hide(); O.open(p.id); }; }); },

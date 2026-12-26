@@ -74,7 +74,7 @@ const TAGS = { free: ['free', 'FREE'], next: ['next', 'NEXT'], soon: ['soon', 'S
 $('homeTools').innerHTML = HOME_TOOLS.map((t, i) => `<button data-i="${i}"><span class="ic">${ICONS[t[0]]}</span><b class="nm" style="font-weight:inherit">${t[1]}</b></button>`).join('');
 // bottom tabs + big buttons get the same line icons
 const TAB_IC = { edit: 'tabEdit', templates: 'tabTpl', ai: 'tabAi', library: 'tabLib', me: 'tabMe' };
-document.querySelectorAll('#tabs button').forEach(b => { b.querySelector('.ic').innerHTML = ICONS[TAB_IC[b.dataset.tab]]; });
+document.querySelectorAll('#tabs [data-tab]').forEach(b => { b.querySelector('.ic').innerHTML = ICONS[TAB_IC[b.dataset.tab]]; });
 $('newVideo').querySelector('span').innerHTML = ICONS.newVideo; $('editPhoto').querySelector('span').innerHTML = ICONS.editPhoto;
 $('homeTools').querySelectorAll('button').forEach(b => b.onclick = () => { const t = HOME_TOOLS[+b.dataset.i]; runHomeTool(t[3], t[2]); });
 
@@ -188,12 +188,12 @@ let tab = 'edit';
 function showTab(t, push = true) {
   tab = t;
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.dataset.page === t));
-  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('a', b.dataset.tab === t));
+  document.querySelectorAll('#tabs [data-tab]').forEach(b => b.classList.toggle('a', b.dataset.tab === t));
   if (t === 'library' || t === 'edit') drawProjects();
   if (t === 'me') meDraw();
   if (push) history.pushState({ s: 'home', tab: t }, '', '/edit/' + (t === 'edit' ? '' : '#' + t));
 }
-document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+document.querySelectorAll('#tabs [data-tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 document.querySelectorAll('[data-go]').forEach(a => a.onclick = () => { $('drawer').classList.remove('on'); showTab(a.dataset.go); });
 $('menuBtn').onclick = () => $('drawer').classList.add('on');
 $('drawer').querySelector('.sh').onclick = () => $('drawer').classList.remove('on');
@@ -253,5 +253,5 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').cat
 
 meInit({ tab: showTab, toast, projects: listProjects, newVideo: () => $('newVideo').onclick(), open: async id => { const P = await openProject(id); if (P) openEditor(P, true); else toast('Could not open the project'); } });
 const h = location.hash.replace('#', '');
-history.replaceState({ s: 'home', tab: 'edit' }, '', '/edit/');
+{ const k = ['templates', 'ai', 'library', 'me'].includes(h) ? h : 'edit'; history.replaceState({ s: 'home', tab: k }, '', '/edit/' + (k === 'edit' ? '' : '#' + k)); } // the page he came to is also the one Back returns to
 showTab(['templates', 'ai', 'library', 'me'].includes(h) ? h : 'edit', false);
