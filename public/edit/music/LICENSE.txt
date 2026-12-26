@@ -27,3 +27,6 @@ Tracks from outside (added Dec 25 2026): FreePD (freepd.com), Creative Commons C
 https://creativecommons.org/publicdomain/zero/1.0/  Free for commercial use, no permission and no credit needed.
 Taken from https://github.com/SoundSafari/CC0-1.0-Music (folder freepd.com), shortened and evened in loudness by us.
 Artists as named in the files: Kevin MacLeod, Alexander Nakarada, Rafael Krux, Bryan Teoh, statusq and others.
+
+---
+Added Dec 26 2026: more FreePD tracks (CC0 1.0) and tracks by HoliznaCC0 (freemusicarchive.org/music/holiznacc0, CC0 1.0). Every song with its source: SOURCES.json

@@ -5,6 +5,7 @@ import { S, on, emit, totalDur, setProject, saveNow, probeMedia, media } from '.
 import * as player from './player.js';
 import { pickFiles, toast } from './tools.js';
 import { MUSIC, KINDS } from './tvmusic.js';
+import { tier } from './musictier.js'; // Dec 26 2026: Top Picks · Standard · Extra
 import { sec } from './tvpick.js';
 
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
@@ -63,7 +64,7 @@ function music() {
     row.innerHTML = ''; for (const k of ['All', ...KINDS]) { const c = el('button', k === kind ? 'a' : '', k); c.onclick = () => { kind = k; draw(); }; row.appendChild(c); } L.innerHTML = '';
     const line = (n, s, cur, fn, key) => { const r = el('div', 'mu-r' + (cur ? ' cur' : ''), `<button class="pl" aria-label="Listen">${key ? IC.pl : IC.note}</button><span><b></b><small>${s}</small></span><button class="ad">${cur ? 'In use' : 'Use'}</button>`); r.querySelector('b').textContent = n; r.lastChild.onclick = () => (cur ? shutSheet() : fn()); const p = r.firstChild; p.onclick = () => { if (!key) return fn(); const stop = beep.dataset.k === key && !beep.paused; L.querySelectorAll('.pl[data-on]').forEach(x => { x.innerHTML = IC.pl; delete x.dataset.on; }); if (stop) return hush(); beep.dataset.k = key; beep.src = `/edit/music/${key}.mp3`; beep.play().catch(() => {}); p.innerHTML = IC.pa; p.dataset.on = 1; }; L.appendChild(r); };
     if (kind === 'All') { line('From my phone', 'A song or a video of your own', !!(own && own.id), async () => { const [f] = await pickFiles('audioPick'); if (!f) return; try { const m = await probeMedia(f, f.name); if (!m.dur) throw 0; use('', { id: m.id, dur: m.dur, name: f.name.replace(/\.\w+$/, '').slice(0, 24) }); } catch { toast('This file has no sound'); } }); line('No music', 'Only the pictures', !!(own && !own.id), () => use('', { name: 'No music' })); }
-    const E = Object.entries(MUSIC).sort((x, y) => KINDS.indexOf(x[1].c) - KINDS.indexOf(y[1].c)); for (const [k, m] of [...E.filter(e => e[0] === T.m), ...E.filter(e => e[0] !== T.m)]) if (kind === 'All' || m.c === kind) line(m.n, `${m.f ? m.f + ' · ' : ''}${m.c} · Free`, !own && k === T.m, () => use(k), k);
+    const E = Object.entries(MUSIC).sort((x, y) => tier(x[0]) - tier(y[0]) || KINDS.indexOf(x[1].c) - KINDS.indexOf(y[1].c)); for (const [k, m] of [...E.filter(e => e[0] === T.m), ...E.filter(e => e[0] !== T.m)]) if (kind === 'All' || m.c === kind) line(m.n, `${m.f ? m.f + ' · ' : ''}${m.c} · Free`, !own && k === T.m, () => use(k), k);
   }; draw();
 }
 function words() {
