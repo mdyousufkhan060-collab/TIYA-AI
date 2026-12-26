@@ -5,11 +5,11 @@ import { pickFiles, toast } from './tools.js';
 
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
 const X = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>', ADD = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
-const pool = []; // {f, kind, pic, dur} · stays while the page is open, so the next template has the same photos ready
+export const pool = []; // {f, kind, pic, dur} · stays while the page is open, so the next template has the same photos ready
 export const sec = s => (s >= 9.95 ? Math.round(s) : s.toFixed(1)) + 's';
 
 /** a small picture of a photo or a video (big photos stay out of the page: quick on every phone) */
-async function small(f) {
+export async function small(f) {
   const v = f.type.startsWith('video') || /\.(mp4|mov|webm|mkv|3gp)$/i.test(f.name), S = 220, c = document.createElement('canvas'), x = c.getContext('2d'), fit = (w, h) => { const k = Math.max(S / w, S / h); c.width = c.height = S; return [(S - w * k) / 2, (S - h * k) / 2, w * k, h * k]; };
   if (!v) { let b; try { b = await createImageBitmap(f); } catch { b = await new Promise((r, j) => { const i = new Image(), u = URL.createObjectURL(f); i.onload = () => r(i); i.onerror = j; i.src = u; }); } x.drawImage(b, ...fit(b.width, b.height)); if (b.close) b.close(); return { kind: 'image', pic: c.toDataURL('image/jpeg', 0.8), dur: 0 }; }
   const u = URL.createObjectURL(f), e = document.createElement('video'); e.muted = true; e.playsInline = true; e.preload = 'auto';

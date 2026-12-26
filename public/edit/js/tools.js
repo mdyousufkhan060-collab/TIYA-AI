@@ -3,7 +3,6 @@ import { S, media, uid, change, snapshot, scheduleSave, emit, select, selected, 
 import { FILTERS, EFFECTS, EFFECT_CATS, ANIMS, TEXT_ANIMS, TRANSITIONS, TRANS_CATS, COMBOS, MASKS } from './render.js';
 import * as player from './player.js';
 import { findBeats } from './audiomix.js';
-import { SFX, makeSfx } from './sfx.js';
 import { cleanMediaFor } from './denoise.js';
 import { TEXT_TEMPLATES } from './textplates.js';
 import { animPanel } from './animpanel.js'; // 🔒 Dec 25 2026: clip animations
@@ -29,6 +28,7 @@ import { soundOf } from './soundchain.js';
 import { hasCurve, cutCurve, usedAt, srcOf, timeAt } from './speedcurve.js';
 import { ENDING_TOOLS, ENDING_ACTIONS } from './ending.js';
 import { AFX, fxMediaFor } from './audiofx.js';
+import { soundsPage, sfxPanel, sfxInto, recordPanel, rightsPanel, extractPick } from './audiopage.js'; // 🔒 Dec 26 2026
 import { autoCut } from './autocut.js';
 import { openDraw } from './draw.js';
 import { userKey, transcribe, speak, VOICES } from './aikey.js';
@@ -204,11 +204,13 @@ let group = null; // 'text' = the Text button's own bar
 export const getGroup = () => group;
 export function setGroup(g) { group = g; emit('select'); }
 const TEXT_GROUP = [['addtext', 'A+', 'Add text', 'ok'], ['captions', 'CC', 'Auto Captions', 'ok'], ['textfx', '✦', 'Text effects', 'ok'], ['texttpl', '▤', 'Text template', 'ok'], ['stickers', '☺', 'Stickers', 'ok'], ['draw', '✎', 'Draw', 'ok'], ['aitext', '✦', 'AI text FX', 'soon']];
+const AUDIO_GROUP = [['extractpick', '♫', 'Extract', 'ok'], ['sounds', '♫', 'Sounds', 'ok'], ['sfx', '✦', 'Sound FX', 'ok'], ['record', '🎙', 'Record', 'ok'], ['tts', '♪', 'Text to audio', 'ok'], ['rights', '©', 'Copyright', 'ok']];
 export function toolsFor(sel) {
   if (!sel && group === 'retouch') group = null;
   if (sel && sel.kind === 'ending') return ENDING_TOOLS;
   const it = selected();
   if ((!sel || !it) && group === 'text') return TEXT_GROUP;
+  if ((!sel || !it) && group === 'audio') return AUDIO_GROUP;
   if (!sel || !it) return ADD_TOOLS;
   if (group === 'retouch' && (sel.kind === 'clip' || sel.kind === 'overlay')) { const v = it.vis || {}, on = (...k) => k.some(q => v[q] && Object.keys(v[q]).length); return [['rface', '☺', 'Face', 'ok', on('skin', 'face', 'mk', 'man')], ['rbody', '♟', 'Body', 'ok', on('body', 'bman')], ['rhair', '〰', 'Hair', 'ok', !!v.hair]]; }
   if (sel.kind === 'clip') return clipTools(it, false);
@@ -374,19 +376,15 @@ const ACTIONS = {
       note(b, 'Tap a sticker. Drag it on the preview, pinch to resize.');
     });
   },
+  // 🔒 Dec 26 2026 08:40 (owner's recording): on the phone the Audio button has its own bar and pages (audiopage.js); the computer keeps its list
+  sounds() { soundsPage(); }, sfx() { sfxPanel(); }, record() { recordPanel(); }, rights() { rightsPanel(); }, extractpick() { extractPick(); },
   audio() {
+    if (window.innerWidth < 900 && !document.getElementById('covpage')) { select(null); return setGroup('audio'); }
     openPanel('audio', 'Audio', b => {
       buttons(b, [['From phone / PC', async () => { const [f] = await pickFiles('audioPick'); if (f) addAudioFile(f, f.name); }, 'btn-red'], ['🎙 Record voice', recordVoice]]);
       note(b, 'You can also take the sound from a video: choose a video file with the button above.');
       b.appendChild(el('div', 'lab', '<b>Music · free</b>')); musicList(b);
-      b.appendChild(el('div', 'lab', '<b>Sound effects · free</b>'));
-      const g = el('div', 'tiles');
-      for (const [k, n] of Object.entries(SFX)) {
-        const bt = el('button', '', `<div class="sw">♪</div>${n}`);
-        bt.onclick = async () => { const blob = await makeSfx(k); addAudioFile(new File([blob], n + '.wav', { type: 'audio/wav' }), n); };
-        g.appendChild(bt);
-      }
-      b.appendChild(g);
+      b.appendChild(el('div', 'lab', '<b>Sound effects · free</b>')); sfxInto(b); // Dec 26 2026: 61 effects by kind
     });
   },
   allfilters() { const it = clipAtPlayhead(); if (!it) return toast('Add a video or photo first'); select('clip', it.id); ACTIONS.filters(it); },

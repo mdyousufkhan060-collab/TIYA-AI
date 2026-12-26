@@ -1569,3 +1569,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2026-12-26 08:20 🔒 (owner 07:49) — she is always heard after a job: src/lib/turnGate.ts, src/lib/commentAsked.ts, hooks in clientApi.ts, whenSheSpeaks in roseLook.ts, tone in ackFirst.ts. Never drop a turn that has no words of his. Note: docs/work-notes/2026-12-26-she-speaks-after-a-job.md
 - 2026-12-26 09:00 🔒 (owner 08:27) — Messenger: free days and courage first, price last, answers to tap: _shared/tapTalk.ts. Note: docs/work-notes/2026-12-26-messenger-taps.md
 - 2026-12-26 09:00 🔒 (owner 08:27) — the call to the PC ROSE is seen on the phone: src/components/RoseCallOut.tsx, roseCall.ts, RoseCallIn.tsx. Note: docs/work-notes/2026-12-26-phone-calls-pc-rose.md
+- 2026-12-26 09:20 🔒 (owner 08:40) — editor: New video page (newpick.js), Audio bar and pages (audiopage.js, audio.css, sfxlist.js, sfx/). Note: docs/work-notes/2026-12-26-editor-new-video-audio.md

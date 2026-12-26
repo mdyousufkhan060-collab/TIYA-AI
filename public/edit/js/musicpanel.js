@@ -8,7 +8,7 @@ const el = (t, c, h) => { const e = document.createElement(t); if (c) e.classNam
 const P1 = '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>', P2 = '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M7 5h4v14H7zM14 5h4v14h-4z" fill="currentColor"/></svg>';
 const a = typeof Audio === 'undefined' ? null : new Audio(); let kind = 'All';
 const stop = () => { a.pause(); };
-async function addMusic(k, b) {
+export async function addMusic(k, b) {
   b.disabled = true; stop();
   try {
     const r = await fetch(`/edit/music/${k}.mp3`); if (!r.ok) throw new Error('music'); const m = await probeMedia(new File([await r.blob()], MUSIC[k].n + '.mp3', { type: 'audio/mpeg' }), MUSIC[k].n), end = totalDur(S.P), t0 = end > 0 && S.t < end - 0.5 ? S.t : 0, one = m.dur - 0.05, L = [];

@@ -12,7 +12,7 @@ import { textFxPanel } from './textfxpanel.js';
 import { editCaptions } from './capedit.js';
 import { musicList } from './musicpanel.js';
 import { autoCaptionPanel, capTemplates, applyCapTpl } from './autocaption.js';
-import { SFX, makeSfx } from './sfx.js';
+import { sfxInto } from './audiopage.js';
 import { transcriptPanel, pickCaps, saveCaps, splitScenes, syncSound, recordScreen, capsFrom } from './desktools.js';
 import { ico, el, esc } from './deskui.js';
 import { tm } from './desktl.js';
@@ -112,7 +112,7 @@ function audioPage(b) {
   const L = pool().filter(id => media.get(id).kind === 'audio'); if (L.length) { b.appendChild(el('h4', '', 'In this project')); const g = el('div', 'dl-g5'), u = inUse(); L.forEach(id => g.appendChild(tile(id, u))); b.appendChild(g); }
 }
 let pre = null;
-function sfxPage(b) { const g = el('div', 'dl-l'); b.appendChild(g); for (const [k, n] of Object.entries(SFX)) { const r = el('div', 'dl-w', `<button class="pl" aria-label="Listen">${ico('play', 16)}</button><span>${n}</span><button class="ad" aria-label="Add">${ico('plus', 16)}</button>`); r.querySelector('.pl').onclick = async () => { if (pre) pre.pause(); pre = new Audio(URL.createObjectURL(await makeSfx(k))); pre.play().catch(() => {}); }; r.querySelector('.ad').onclick = async () => addAudioFile(new File([await makeSfx(k)], n + '.wav', { type: 'audio/wav' }), n); g.appendChild(r); } }
+function sfxPage(b) { sfxInto(b); } // Dec 26 2026: 61 effects by kind (audiopage.js)
 // ---------- text ----------
 function textPage(b) { const g = el('div', 'dl-g5'); b.appendChild(g); const t = (n, h, f) => { const q = el('div', 'dl-f', `<div class="im tx">${h}<button aria-label="Add">${ico('plus', 15)}</button></div><span>${n}</span>`); q.onclick = f; g.appendChild(q); }; t('Default text', '<b>Default text</b>', () => { setGroup(null); runTool('addtext', 'ok'); }); t('Draw', ico('pen', 26), () => runTool('draw', 'ok')); t('Auto captions', ico('captions', 26), () => show('captions', 'Auto captions')); t('Import captions', ico('doc', 26), pickCaps); }
 // ---------- AI ----------

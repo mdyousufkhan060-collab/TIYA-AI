@@ -6,6 +6,8 @@ import { initEditor, showProject } from './editor.js';
 import { runTool, addMediaFiles, pickFiles, toast } from './tools.js';
 import * as player from './player.js';
 import { TOOL_ICONS } from './icons.js';
+import { openNewPick, newPickOpen, closeNewPick } from './newpick.js'; // 🔒 Dec 26 2026
+import { closeAudioPage } from './audiopage.js';
 import { openPrompter, prompterOpen, closePrompter } from './prompter.js';
 
 const $ = id => document.getElementById(id);
@@ -86,7 +88,7 @@ async function runHomeTool(k, state) {
   if (k === 'templates' || k === 'library') return showTab(k);
   if (k === 'cover') return startPhoto({ ratio: '16:9', name: 'Cover' });
   if (k === 'photo') return startPhoto();
-  if (k === 'record') { await startNew({ name: 'Voice' }); runTool('audio', 'ok'); return; }
+  if (k === 'record') { await startNew({ name: 'Voice' }); runTool(innerWidth < 900 ? 'record' : 'audio', 'ok'); return; }
   if (k === 'tts') { await startNew({ name: 'Voice' }); runTool('tts', 'ok'); return; }
   let files;
   if (k === 'shoot') { const f = $('camPick'); files = await new Promise(r => { f.value = ''; f.onchange = () => r([...f.files]); f.click(); }); }
@@ -212,6 +214,8 @@ function leaveEditor() {
 window.addEventListener('popstate', e => {
   const st = e.state || {};
   if (prompterOpen()) { closePrompter(); return; }
+  if (newPickOpen()) { if (closeNewPick() === 'look') history.pushState({ s: 'home', tab, np: 1 }, '', '/edit/#new'); return; }
+  if (closeAudioPage()) { history.pushState({ s: 'editor' }, '', '/edit/#editor'); return; } // Dec 26 2026
   { const xs = document.getElementById('xsheet'); if (xs && xs.classList.contains('on')) return; }
   { const xe = document.getElementById('xscreen'); if (xe && xe.classList.contains('on')) { history.pushState({ s: 'editor' }, '', '/edit/#editor'); xe.querySelector('.xe-back').click(); return; } }
   if ($('alltools').classList.contains('on')) { $('alltools').classList.remove('on'); return; }
@@ -230,7 +234,8 @@ async function startPhoto(opts = {}) {
   if (!f.type.startsWith('image')) { toast('Choose a photo'); return; }
   await startNew({ photo: true, ratio: opts.ratio || 'original', name: opts.name || 'Photo' }, [f]);
 }
-$('newVideo').onclick = async () => { const files = await pickFiles('filePick', true); if (files.length) startNew({}, files); };
+// 🔒 Dec 26 2026 08:40 (owner's pictures): New video → the page with Videos | Photos (newpick.js)
+$('newVideo').onclick = () => { history.pushState({ s: 'home', tab, np: 1 }, '', '/edit/#new'); openNewPick({ onAdd: f => { history.replaceState({ s: 'home', tab: 'edit' }, '', '/edit/'); startNew({}, f); }, onClose: () => history.back() }); };
 $('editPhoto').onclick = () => startPhoto();
 
 // ---------- install as an app ----------
