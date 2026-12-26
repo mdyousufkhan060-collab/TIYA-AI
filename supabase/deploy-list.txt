@@ -43,4 +43,5 @@
 # 2026-12-26 17:40 live: seven short guide videos, each from its own day (fb-webhook)
 # 2026-12-26 18:10 live: a message no AI answered is tried again every minute for 20 minutes; a thumb after our question is a yes (_shared/tryAgain.ts)
 # 2026-12-26 20:00 "will you set it up on my page, explain how", 99-taka shops, "talk tomorrow", sample request (_shared/realChats26.ts); test copies first
+# 2026-12-26 20:10 number given → two clear steps to leave a WhatsApp voice (_shared/leaveVoice.ts); test copy first
 mira-test --no-verify-jwt

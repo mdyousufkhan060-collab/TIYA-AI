@@ -11,13 +11,33 @@ export const gaveNumber = (text: string): boolean => {
   return (t.match(/(?<!\d)(?:\+?88)?01[3-9]\d{8}(?!\d)/g) || []).some((n) => !n.endsWith(OUR_WA));
 };
 
-export const VOICE_LINE = `WHEN THEY GIVE THEIR PHONE NUMBER (always): thank them warmly, then ask them kindly to leave a voice message on our WhatsApp ${OUR_WA} (link: https://wa.me/88${OUR_WA}) saying what they need, and promise that our team will certainly contact them. Say it beautifully and in fresh words, like: "নম্বরটা দেওয়ার জন্য অনেক ধন্যবাদ। আমাদের WhatsApp ${OUR_WA}-এ একটা ভয়েস মেসেজ দিয়ে রাখুন, কী দরকার একটু বলে রাখবেন। আমাদের টিম অবশ্যই আপনার সাথে যোগাযোগ করবে।" This link is allowed besides any other link.`;
+// 🔒 Dec 26 2026 19:54 (owner: "স্পষ্টভাবে ভালো করে ক্লিয়ারলি বলবা যেন এই কাজটা মানুষও করে"): MIRA had softened it to "চাইলে … রাখতে পারেন", in the
+// middle of a long line, and people passed over it. Now code writes the request, always the same two clear steps at the end of the reply.
+export const VOICE_LINE = `WHEN THEY GIVE THEIR PHONE NUMBER (always): thank them warmly in one short line and answer anything they asked in the same message. The app itself then writes, right under your reply, the clear request to leave a voice message on our WhatsApp and that our team will contact them. So do NOT write about WhatsApp, a voice message or the team contacting them yourself, and ask no other question in that reply.`;
 
-/** adds the sentence when the reply to someone who gave a number does not carry our WhatsApp number */
+const ASK_BN = `📌 এখন একটা ছোট কাজ করে রাখুন:
+১. এখানে চাপুন 👉 https://wa.me/88${OUR_WA}
+২. মাইক 🎤 চেপে ধরে একটা ভয়েস দিন: আপনার নাম, কী বিক্রি করেন আর কী সাহায্য দরকার।
+
+ভয়েসটা দিয়ে রাখলে আমাদের টিম সেটা শুনে আপনার সাথে অবশ্যই যোগাযোগ করবে।
+(আমাদের WhatsApp: ${OUR_WA})`;
+const ASK_EN = `📌 One small thing to do now:
+1. Tap here 👉 https://wa.me/88${OUR_WA}
+2. Hold the mic 🎤 and leave a voice message: your name, what you sell and what help you need.
+
+Our team will listen to it and will certainly contact you.
+(Our WhatsApp: ${OUR_WA})`;
+
+/** what is left of MIRA's own words when her lines about WhatsApp / voice / "the team will contact you" are taken out */
+const ownWords = (reply: string): string => String(reply || "").split("📌")[0].split("\n").map((line) =>
+  (line.match(/[^।!?]+(?:[।!?]+(?=\s|$)|[।!?]|$)/gu) || []).join("\u0001").replace(/([।!?])\u0001(?=\s|$)/gu, "$1\u0002").replace(/\u0001/g, "").split("\u0002")
+    .filter((x) => !/whats ?app|wa\.me|হোয়াটস|হোয়াটস|ভয়েস|ভয়েস|voice|টিম[^।]*যোগাযোগ|team[^.]*contact/iu.test(x) && !toEn(x).includes(OUR_WA)).join("").trim())
+  .join("\n").replace(/\n{3,}/g, "\n\n").trim();
+
+/** a person who gave a number always gets the two clear steps, once, at the end */
 export function withVoiceAsk(reply: string, customerText: string, bn: boolean): string {
-  if (!gaveNumber(customerText) || toEn(reply).replace(/[\s-]/g, "").includes(OUR_WA)) return reply;
-  const add = bn
-    ? `আমাদের WhatsApp ${OUR_WA}-এ একটা ভয়েস মেসেজ দিয়ে রাখুন, কী দরকার একটু বলে রাখবেন। আমাদের টিম অবশ্যই আপনার সাথে যোগাযোগ করবে। 🌹\nhttps://wa.me/88${OUR_WA}`
-    : `Please also leave a voice message on our WhatsApp ${OUR_WA} and tell us what you need. Our team will certainly contact you. 🌹\nhttps://wa.me/88${OUR_WA}`;
-  return `${String(reply || (bn ? "নম্বরটা দেওয়ার জন্য অনেক ধন্যবাদ।" : "Thank you for your number.")).trim()}\n\n${add}`;
+  if (!gaveNumber(customerText)) return reply;
+  const ask = bn ? ASK_BN : ASK_EN;
+  if (String(reply).includes(ask)) return reply;
+  return `${ownWords(reply) || (bn ? "নম্বরটা দেওয়ার জন্য অনেক ধন্যবাদ।" : "Thank you for your number.")}\n\n${ask}`;
 }
