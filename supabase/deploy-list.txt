@@ -29,5 +29,5 @@
 # 2026-12-26 07:55 after the price: what do you sell, not which plan (_shared/planTalk.ts); test copy first
 # 2026-12-26 08:05 live: after the price, what do you sell (fb-webhook, mira-draft)
 # 2026-12-26 08:45 free days and courage first, price last, answers to tap (_shared/tapTalk.ts); test copy first
-# 2026-12-26 08:55 better taps
+# 2026-12-26 08:55 better taps; 09:05 honest about loss
 mira-test --no-verify-jwt
