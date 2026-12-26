@@ -6,13 +6,14 @@ import * as player from './player.js';
 import { toast, openPanel, closePanel, pickFiles, addAudioFile, runTool, setGroup } from './tools.js';
 import { MUSIC, KINDS } from './tvmusic.js';
 import { MINFO } from './musicinfo.js';
+import { tier, TIERS } from './musictier.js'; // Dec 26 2026: Top Picks · Standard · Extra
 import { SFXLIST } from './sfxlist.js';
 import { addMusic } from './musicpanel.js';
 
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
 const I = (d, w = 20, f = 'none') => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="${f}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const IC = { x: I('<path d="M5 5l14 14M19 5L5 19"/>', 22), find: I('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>'), hot: I('<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 1-3-1-5 2-9.5z"/>', 22), own: I('<path d="M3 6h7l2 2h9v11H3z"/>', 22), keep: w => I('<path d="M6 3h12v18l-6-5-6 5z"/>', w || 22), kept: w => I('<path d="M6 3h12v18l-6-5-6 5z"/>', w || 22, 'currentColor'), play: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>', pause: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 5h4v14H7zM14 5h4v14h-4z" fill="currentColor"/></svg>', plus: I('<path d="M12 5v14M5 12h14"/>', 20), mic: I('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', 34) };
-const HUE = { Happy: 38, Calm: 190, Love: 340, Dance: 285, Business: 215, Strong: 8, Season: 150, Bangla: 120, World: 25, Reggae: 95, Funk: 310, 'Hip hop': 260, Jazz: 45, Cinema: 230 };
+const HUE = { Happy: 38, Calm: 190, Love: 340, Dance: 285, Business: 215, Strong: 8, Season: 150, Bangla: 120, World: 25, Reggae: 95, Funk: 310, 'Hip hop': 260, Jazz: 45, Cinema: 230, Horror: 275, Sad: 215, Documentary: 150, Action: 14, Intro: 48 };
 const art = (k, c) => { const h = HUE[c] ?? 200, n = [...k].reduce((a, x) => a * 31 + x.charCodeAt(0) >>> 0, 7) % 60; return `background:linear-gradient(${n * 6}deg,hsl(${h + n - 30} 78% 46%),hsl(${h + n + 34} 82% 24%))`; };
 const tm = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const store = k => ({ get: () => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch { return []; } }, flip(x) { const L = this.get(), i = L.indexOf(x); if (i < 0) L.unshift(x); else L.splice(i, 1); try { localStorage.setItem(k, JSON.stringify(L)); } catch { /* private window */ } return i < 0; } });
@@ -49,6 +50,7 @@ export function soundsPage() {
       L.append(el('p', 'note', 'Use only songs you made or are allowed to use. Facebook and YouTube can stop a video with somebody else\'s song.')); return;
     }
     const list = s ? all.filter(k => s.split(/\s+/).every(w => hay(k, MUSIC[k]).includes(w))) : part === 'keep' ? KM.get().filter(k => MUSIC[k]) : kind ? all.filter(k => MUSIC[k].c === kind) : [...all].sort((x, y) => HOT(y) - HOT(x));
+    if (!s && part !== 'keep') { for (const [t, n] of TIERS) { const G = list.filter(k => tier(k) === t); if (!G.length) continue; L.append(el('h3', '', `${n} <small style="font-weight:500;opacity:.6">${G.length}</small>`)); for (const k of G) L.appendChild(row(k)); } return; }
     L.append(el('h3', '', s ? `${list.length} found` : part === 'keep' ? 'Saved' : kind || 'Recommended')); if (!list.length) L.append(el('p', 'note', s ? 'Nothing found. Try another word.' : 'Tap the ribbon beside a song to keep it here.')); for (const k of list) L.appendChild(row(k));
   }
   const own = async acc => { const f = document.getElementById('audioPick'), was = f.accept; f.accept = acc; const [x] = await pickFiles('audioPick'); f.accept = was; if (!x) return; await addAudioFile(x, x.name); if (S.sel && S.sel.kind === 'audio') { setGroup(null); closeAudioPage(); } };
