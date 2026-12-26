@@ -1,6 +1,6 @@
 // 🔒 Dec 26 2026 10:23 (owner: IMPORT in the shop admin › Products): reads products from a shop website's link and brings their photos to the browser.
 //   {action:"find", store_id, url, mine:true} → {ok, kind, currency, products[], more}   {action:"photo", store_id, url} → the picture itself
-// Who: only a signed-in person who may add products in THAT shop (store_can(store,'products'), same rule as the admin). Nothing is written to the
+// Who: only a signed-in person who may add products in THAT shop (is_store_owner or store_can(store,'products'), same rule as the admin). Nothing is written to the
 // shop here: the admin saves the products itself, so the shop's own rights and product limit always hold. Limits: 15 searches an hour and 1,500
 // photos a day for each person (table product_imports, server only). Our timer key may call "find" without a shop (tests).
 // Only public web addresses: no raw IP, no inner names, no address that leads to an inner network, checked again after every redirect.
@@ -59,7 +59,10 @@ Deno.serve(async (req) => {
     const me = await whoIs(req, db); if (!me) return json({ ok: false, code: "login" }, 401);
     uid = me.id; const store = String(b.store_id || ""); if (!/^[0-9a-f-]{36}$/i.test(store)) return json({ ok: false, code: "bad" }, 400);
     const mine = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "", { global: { headers: { Authorization: req.headers.get("Authorization") || "" } } });
-    const { data: can } = await mine.rpc("store_can", { p_store: store, p_area: "products" }); if (can !== true) return json({ ok: false, code: "rights" }, 403);
+    // Dec 26 2026 11:21: store_can answers for STAFF only (it says no to the owner), so the owner / admin is asked first — the same two rules as the table
+    const { data: boss } = await mine.rpc("is_store_owner", { p_store: store });
+    const { data: can } = boss === true ? { data: true } : await mine.rpc("store_can", { p_store: store, p_area: "products" });
+    if (can !== true) return json({ ok: false, code: "rights" }, 403);
     const { data: free } = await db.rpc("product_import_take", { p_user: uid, p_store: store, p_kind: b.action === "photo" ? "photo" : "find" }); if (free !== true) return json({ ok: false, code: "wait" }, 429);
   }
   const url = URL_OK(String(b.url || "").trim().slice(0, 1500)); if (!url) return json({ ok: false, code: "link" });

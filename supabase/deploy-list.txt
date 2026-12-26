@@ -36,5 +36,5 @@
 # 2026-12-26 10:35 live: the free 15 days always told to page sellers (fb-webhook)
 # 2026-12-26 10:50 "how is it done" → our YouTube guide video (_shared/guideVideo.ts); test copy first; product-import lighter
 # 2026-12-26 11:00 live: "how is it done" → our guide video (fb-webhook, mira-draft)
-fb-webhook --no-verify-jwt
-mira-draft
+# 2026-12-26 11:25 IMPORT: the shop's owner was refused (store_can is for staff only)
+product-import --no-verify-jwt

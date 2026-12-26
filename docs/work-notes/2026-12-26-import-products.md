@@ -7,3 +7,4 @@ Where: shop admin › 02 Products › 2.1 › IMPORT (beside ADD PRODUCT). Same 
 - Safe: store_can(store,'products') needed; products are saved with the owner's own rights; table product_imports (server only): 15 searches an hour, 1,500 photos a day per person; no inner / IP addresses, checked after every redirect; robots.txt "Disallow: /" respected; Daraz, Facebook, big marketplaces refused with a clear line.
 - Tested (find): Fabrilife 60, Shajgoj 60, Blucheez 300 (all ৳), Allbirds 329, WooCommerce 280. Not readable: Ghorer Bazar, Khaas Food, Hatil, Aarong, Gentle Park (no public product data) → Excel file.
 - Test: _mira-like: net.http_post to product-import {action:"find", url} with the jobs key. Undo: remove the IMPORT button line in StorePanel.
+- Fixed 11:25: the owner was refused (store_can says no to the owner; is_store_owner is asked first).
