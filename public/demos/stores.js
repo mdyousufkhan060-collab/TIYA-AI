@@ -1377,6 +1377,62 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
   every('packaging');
   Object.assign(window.ROSE_CAT_BN, { 'T-shirt & Cap Print': 'টি-শার্ট, ক্যাপ', 'Mug Print': 'মগ প্রিন্ট', 'Banner & Sign': 'ব্যানার, সাইনবোর্ড', 'Calendar & Diary': 'ক্যালেন্ডার, ডায়েরি' });
 
+  // 9 · BOOKS + ISLAMIC THINGS (00:42 "লাইব্রেরির ভিতরে কোরআন শরীফ, জায়নামাজ, তসবি … নামাজের সাথে মিল"): what Islamic Shombhar sold stands here now
+  fill('boighor', {
+    tagline: 'কোরআন, জায়নামাজ, তসবিহ, বই', logo: '📖', type: 'Library & Islamic things',
+    banners: [
+      { title: 'Quran, Prayer Mats & Tasbih', badge: 'For every home', icon: '📖', bg: 'linear-gradient(120deg,#dcfce7,#6ee7b7)', img: 'photo-1542816417-0983c9c9ad53' },
+      { title: 'Books for Every Age', badge: 'Up to 25% OFF', icon: '📕', bg: 'linear-gradient(120deg,#fef3c7,#fbbf24)', img: 'photo-1495446815901-a7297e633e8d' },
+      { title: 'School & Stationery', badge: 'Pens, notebooks, colours', icon: '✏️', bg: 'linear-gradient(120deg,#e0e7ff,#a5b4fc)', img: 'photo-1456735190827-d1262f71b8a3' },
+    ],
+    categories: [['Quran & Rehal', '📖'], ['Prayer Mats', '🕌'], ['Tasbih & Cap', '📿'], ['Attar', '🌸'], ['Islamic Books', '📚'], ['Novels & Stories', '📕'], ['School & College Books', '🎓'], ['Children', '🧸'], ['English Books', '📘'], ['Stationery', '✏️']],
+    sectionTitle: 'Books & Prayer',
+    note: 'The Quran and books go wrapped in a clean, strong box. Attar has no alcohol. A copy with damaged or missing pages is changed free.',
+  }, [
+    ['Al-Quran with Bangla Translation', 'Quran & Rehal', '📖', 1200, 1500, '1542816417-0983c9c9ad53', '', 'Size', ['Medium', 'Large'], 1.2],
+    ['Bangla Novel Collection (3 books)', 'Novels & Stories', '📕', 890, 1200, '1550399105-c4db5fb85c18', '', 'Set', ['3 books', '5 books'], 0.9],
+    ['Velvet Prayer Mat (Jaynamaz)', 'Prayer Mats', '🕌', 1250, 1650, '1600814832809-579119f47045', '', 'Colour', ['Red', 'Green', 'Blue'], 0.9],
+    ['Wooden Tasbih, 99 Beads', 'Tasbih & Cap', '📿', 350, 500, '1682761794593-9687dcfd1d1c', '', 'Beads', ['33', '99'], 0.1],
+    ['Wooden Quran Stand (Rehal)', 'Quran & Rehal', '📖', 750, 990, '1596125160970-6f02eeba00d3', '', 'Size', ['Small', 'Large'], 1],
+    ['SSC Math Practice Book', 'School & College Books', '🎓', 380, 480, '1457369804613-52c61a468e7d', '', 'Cover', ['Paperback', 'Hardcover'], 0.6],
+    ['Premium Oud Attar 6 ml', 'Attar', '🌸', 650, 850, '1612784642053-15614e602ed7', '', 'Size', ['3 ml', '6 ml', '12 ml'], 0.1],
+    ['Children\'s Picture Books (5 books)', 'Children', '🧸', 750, 990, '1781629784120-3c0cc98b233f', '', 'Set', ['3 books', '5 books'], 0.8],
+    ['Soft Floral Prayer Mat', 'Prayer Mats', '🕌', 890, 1200, '1591624298055-3cfb0aa676c5', '', 'Colour', ['Blue', 'Maroon'], 0.7],
+    ['Hadith Book Set (2 volumes)', 'Islamic Books', '📚', 1450, 1800, '1711986924305-db0fd9807e69', '', 'Set', ['2 volumes'], 1.5],
+    ['Pen & Marker Organizer Set', 'Stationery', '✏️', 450, 590, '1456735190827-d1262f71b8a3', '', 'Set', ['1 set'], 0.6],
+    ['Agate Stone Tasbih, 33 Beads', 'Tasbih & Cap', '📿', 690, 950, '1762328490563-9b9c300fba3e', '', 'Beads', ['33', '99'], 0.1],
+    ['English Grammar & Vocabulary', 'English Books', '📘', 390, 490, '1541963463532-d68292c34b19', '', 'Cover', ['Paperback', 'Hardcover'], 0.5],
+    ['Rose Attar 3 ml', 'Attar', '🌸', 250, 350, '1646149757906-e6e9e9a7c77f', '', 'Size', ['3 ml', '6 ml'], 0.1],
+    ['Admission Test Question Bank', 'School & College Books', '🎓', 650, 750, '1517770413964-df8ca61194a6', '', 'Cover', ['Paperback', 'Hardcover'], 0.9],
+    ['Classic Story Book (Hardcover)', 'Novels & Stories', '📕', 420, 550, '1513185041617-8ab03f83d6c5', '', 'Cover', ['Paperback', 'Hardcover'], 0.5],
+    ['Colour Pencil Set (24)', 'Stationery', '✏️', 320, 420, '1568205612837-017257d2310a', '', 'Pack', ['12', '24'], 0.3],
+    ['Seerah: Life of the Prophet ﷺ', 'Islamic Books', '📚', 650, 790, '1609599006353-e629aaabfeae', '', 'Cover', ['Paperback', 'Hardcover'], 0.8],
+    ['Musk Attar Collection (3 bottles)', 'Attar', '🌸', 990, 1350, '1669444699729-f55f7cf9f82b', '', 'Set', ['3 bottles'], 0.2],
+    ['Grid Notebooks (pack of 3)', 'Stationery', '✏️', 260, 350, '1787640619073-3dcb10c316c4', '', 'Pack', ['3 pcs', '6 pcs'], 0.6],
+    ['Quran, Tasbih & Attar Gift Box', 'Quran & Rehal', '🎁', 2490, 3100, '1587617425953-9075d28b8c46', '', 'Set', ['1 box'], 1.8],
+    ['HSC Physics Guide', 'School & College Books', '🎓', 520, 650, '1610116306796-6fea9f4fae38', '', 'Cover', ['Paperback', 'Hardcover'], 0.8],
+    ['Dua Book, Pocket Size', 'Islamic Books', '📚', 180, 230, '1785064750162-153702b26e70', 'x', 'Cover', ['Paperback', 'Hardcover'], 0.2],
+    ['Turkish Prayer Mat', 'Prayer Mats', '🕌', 1690, 2050, '1618383406944-0df8186c3aff', 'x', 'Colour', ['Red', 'Blue'], 1.1],
+    ['Digital Tasbih Counter', 'Tasbih & Cap', '📿', 290, 380, '1742219335029-951834824ed2', 'x', 'Colour', ['White', 'Black'], 0.1],
+    ['Kids Islamic Stories', 'Children', '🧸', 350, 420, '1785064743140-c82c603d4c6b', 'x', 'Cover', ['Paperback', 'Hardcover'], 0.4],
+    ['Crystal Tasbih, 99 Beads', 'Tasbih & Cap', '📿', 550, 690, '1784653547196-fb809ed27f2b', 'x', 'Colour', ['White', 'Blue'], 0.1],
+    ['Detective Thriller Novel', 'Novels & Stories', '📕', 380, 450, '1591951425328-48c1fe7179cd', 'x', 'Cover', ['Paperback', 'Hardcover'], 0.4],
+    ['Travel Prayer Mat with Compass', 'Prayer Mats', '🕌', 690, 850, '1761958150507-7bcc80840cf9', 'x', 'Colour', ['Black', 'Green'], 0.3],
+    ['Attar Gift Box (6 bottles)', 'Attar', '🌸', 1890, 2300, '1594125311687-3b1b3eafa9f4', 'x', 'Set', ['6 bottles'], 0.5],
+    ['Self-help: Better Habits', 'Novels & Stories', '💡', 350, 450, '1497633762265-9d179a990aa6', 'x', 'Cover', ['Paperback', 'Hardcover'], 0.4],
+    ['Bangla Alphabet Book', 'Children', '🧸', 180, 230, '1775884078883-c5b63cd6e963', 'x', 'Cover', ['Paperback', 'Hardcover'], 0.3],
+    ['Kids Prayer Mat', 'Prayer Mats', '🕌', 490, 620, '1664988519733-8019fd1fd22a', 'x', 'Colour', ['Pink', 'Blue'], 0.4],
+    ['English Reading Book', 'English Books', '📘', 450, 590, '1524995997946-a1c2e315a42f', 'x', 'Cover', ['Paperback', 'Hardcover'], 0.4],
+    ['Amber Attar 6 ml', 'Attar', '🌸', 550, 650, '1718466044521-d38654f3ba0a', 'x', 'Size', ['6 ml', '12 ml'], 0.1],
+    ['Wooden Blocks for Kids', 'Children', '🧸', 850, 1100, '1575364289437-fb1479d52732', 'x', 'Set', ['1 set'], 1],
+    ['Life Skills Book', 'Novels & Stories', '💡', 320, 400, '1604866830893-c13cafa515d5', 'x', 'Cover', ['Paperback', 'Hardcover'], 0.4],
+    ['Olive Wood Tasbih', 'Tasbih & Cap', '📿', 450, 560, '1648577773985-aaf649a0d43f', 'x', 'Beads', ['33', '99'], 0.1],
+    ['Gel Pen Set (10)', 'Stationery', '✏️', 180, 240, '1654931800100-2ecf6eee7c64', 'x', 'Pack', ['10 pcs'], 0.15],
+    ['Islamic Calligraphy Frame', 'Islamic Books', '🖼️', 1290, 1590, '1707944145479-12755f0434d8', 'x', 'Size', ['12 inch', '18 inch'], 1.2],
+  ]);
+  every('books');
+  Object.assign(window.ROSE_CAT_BN, { 'Quran & Rehal': 'কোরআন, রেহাল', 'Prayer Mats': 'জায়নামাজ', 'Tasbih & Cap': 'তসবিহ, টুপি', Attar: 'আতর', 'Islamic Books': 'ইসলামিক বই', 'Novels & Stories': 'গল্প, উপন্যাস', 'School & College Books': 'স্কুল-কলেজের বই', Children: 'ছোটদের', 'English Books': 'ইংরেজি বই', Stationery: 'খাতা-কলম' });
+
   // the places in every list
   var all = {}, rest = ['shopshotoi', 'noorislamic'], order = Object.keys(S).filter(function (k) { return k !== 'thalabati' && k !== 'electrohaat'; });
   order = order.map(function (k) { return k === 'shopshotoi' ? 'gadgetzone' : k === 'gadgetzone' ? 'thalabati' : k === 'noorislamic' ? 'electrohaat' : k; });
