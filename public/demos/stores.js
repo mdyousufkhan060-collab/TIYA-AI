@@ -1983,6 +1983,18 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
   })();
   every('tour'); every('industrial');
 
+  // Dec 27 2026 01:44: every machine and hotel has its own choices (thread is not sold by kW), and a category that has only
+  // demo products is not copied into a new real shop (no empty section there)
+  (function () {
+    var own = function (n, label, opts, kg) { D[n] = D[n] || { specs: {} }; D[n].label = label; D[n].opts = opts; D[n].kg = kg; };
+    S.powertech.options = null;
+    own('Motor Coil & Stator', 'Power', ['0.5 HP', '1 HP', '2 HP'], 4); own('Taper Roller Bearing', 'Size', ['30204', '30205', '30206'], 0.4); own('Ball Bearing & Chain', 'Size', ['6204', '6205', '6206'], 0.6); own('Steel Balls (100 pcs)', 'Size', ['4 mm', '6 mm', '8 mm'], 0.5);
+    own('Sewing Machine', 'Type', ['Hand', 'Foot'], 14); own('Sewing Thread Cones (12 pcs)', 'Colour', ['Mixed', 'White', 'Black'], 1.2); own('Tailor Kit: Scissors, Tape, Thread', 'Set', ['1 set'], 0.6); own('Thread Spool Box (30 pcs)', 'Colour', ['Mixed'], 0.5);
+    own('MCB Circuit Breaker', 'Ampere', ['16 A', '32 A', '63 A'], 0.2); own('Breaker Panel, Ready Made', 'Lines', ['8', '12', '24'], 9); own('Digital Multimeter', 'Colour', ['Black', 'Yellow'], 0.4); own('Clamp Meter', 'Range', ['400 A', '600 A'], 0.5); own('Cordless Drill 18V', 'Battery', ['1 battery', '2 batteries'], 2); own('Drill & Angle Grinder Set', 'Set', ['1 set'], 4);
+    ["Hotel Room, Cox's Bazar (1 night)", 'Wooden Cottage, Sylhet (1 night)', 'Family Room, Kuakata (1 night)'].forEach(function (n) { own(n, 'Nights', ['1 night', '2 nights', '3 nights'], 0); });
+    Object.keys(S).forEach(function (k) { S[k].categories.forEach(function (c) { if (!S[k].products.some(function (p) { return p[1] === c[0] && p[7] !== 'x'; })) { c[2] = c[2] || ''; c[3] = c[3] || ''; c[4] = 'x'; } }); });
+  })();
+
   // the places in every list
   var all = {}, rest = ['shopshotoi', 'noorislamic'], order = Object.keys(S).filter(function (k) { return k !== 'thalabati' && k !== 'electrohaat'; });
   order = order.map(function (k) { return k === 'shopshotoi' ? 'gadgetzone' : k === 'gadgetzone' ? 'thalabati' : k === 'noorislamic' ? 'electrohaat' : k; });

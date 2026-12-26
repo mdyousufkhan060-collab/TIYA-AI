@@ -34,7 +34,7 @@ export const WaAutoConfirm: React.FC<Props> = ({ store, readOnly, onSaved }) => 
     if (await save({ wa_auto_on: next }, next ? 'ON. New orders get a WhatsApp message from your phone.' : 'OFF. No WhatsApp messages will be sent.')) setOn(next);
   };
   const sample = waMessage(
-    { id: '', store_id: store.id, order_no: 1042, customer_name: 'Rahima', phone: '01712345678', address: 'House 12, Road 5, Mirpur 10', upazila: 'Mirpur', district: 'Dhaka', items: [{ name: 'Blue saree', q: 1, price: 1250 }], total: 1380, payment_method: 'cod', status: 'new' },
+    { id: '', store_id: store.id, order_no: 1042, customer_name: 'Rahima', phone: '01712345678', address: 'House 12, Road 5, Mirpur 10', upazila: 'Mirpur', district: 'Dhaka', items: [{ name: 'Product name', q: 1, price: 1250 }], total: 1380, payment_method: 'cod', status: 'new' },
     { id: store.id, name: store.name, wa_template: tpl },
   );
 

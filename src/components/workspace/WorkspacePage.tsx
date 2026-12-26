@@ -283,7 +283,7 @@ export const ORDERS: CrudConfig = {
   emptyText: 'No orders yet.',
   fields: [
     { key: 'customer_id', label: 'CUSTOMER', type: 'ref', refTable: 'business_customers', refLabel: 'name' },
-    { key: 'note', label: 'ITEMS / DETAILS', type: 'textarea', required: true, placeholder: '2 x T-shirt (L), 1 x Cap' },
+    { key: 'note', label: 'ITEMS / DETAILS', type: 'textarea', required: true, placeholder: '2 x Product name, 1 x Product name' },
     { key: 'subtotal', label: 'SUBTOTAL (TK)', type: 'number', defaultValue: 0 },
     { key: 'discount', label: 'DISCOUNT (TK)', type: 'number', defaultValue: 0 },
     { key: 'total', label: 'TOTAL (TK)', type: 'number', required: true },

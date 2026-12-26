@@ -2,6 +2,7 @@ import { demoPay } from './demoPay';
 import React, { useEffect, useState } from 'react';
 import { loadDemos, StorePanel } from '../workspace/StorePanel';
 import { makeDemoDb } from '../../lib/demoDb';
+import { demoOwn } from '../../lib/demoSeed'; // 🔒 Dec 27 2026: each product's own choices
 import { demoWords } from '../../lib/demoWords'; // 🔒 Dec 27 2026: sample texts name this shop's own products
 
 /**
@@ -105,10 +106,10 @@ export default function DemoAdminPage() {
       const cats = d.categories.map((c, i) => ({ id: `cat-${i}`, store_id: store.id, name: c[0], icon: c[1], sort: i }));
       const prods = d.products.map((p, i) => ({
         id: `prod-${i}`, store_id: store.id, name: p[0], category_id: cats.find((c) => c.name === p[1])?.id || null, emoji: p[2], price: p[3], old_price: p[4] > p[3] ? p[4] : null,
-        stock: [40, 25, 4, 0, 60, 12, 3, 30][i % 8], rx: p[5] === 'rx', options_label: d.options?.label || '', options: d.options?.values || [], sort: i,
+        stock: [40, 25, 4, 0, 60, 12, 3, 30][i % 8], rx: p[5] === 'rx', ...demoOwn(p[0], d.options), sort: i,
         // Dec 7 2026 22:58 (owner): full picture links so every admin picture shows
         // Dec 8 fix: the fields below had slipped into that comment (Total Products showed 0, active was missing)
-        images: p[6] ? [demoImg(String(p[6]), 600)] : [], description: '', short_description: '', specs: {}, active: true, sku: '', seo: {}, weight_kg: 0.5, cost_price: Math.round(p[3] * 0.58),
+        images: p[6] ? [demoImg(String(p[6]), 600)] : [], description: '', short_description: '', active: true, sku: '', seo: {}, cost_price: Math.round(p[3] * 0.58),
         created_at: new Date(Date.now() - (90 - i) * 864e5).toISOString(),
       }));
       // sample orders over the last 60 days, so the dashboard and reports have something to show
@@ -176,7 +177,7 @@ export default function DemoAdminPage() {
           // Ask ROSE in the demo: the design shows at once (nothing is saved)
           store_set_design: (x: { p_design?: Record<string, string> }) => x.p_design || {}, store_undo_design: {}, store_design_allowed: true,
           store_autopilot_allowed: true,
-          store_ai_ready: true, my_inbox_email: 'fashionhub@inbox.myrosebd.com',
+          store_ai_ready: true, my_inbox_email: `${key}@inbox.myrosebd.com`,
           store_rose_contact_get: { whatsapp: '', email: '' },
           store_rose_contact_save: (x: { p_whatsapp?: string; p_email?: string }) => ({ whatsapp: x.p_whatsapp || '', email: x.p_email || '' }),
           store_answer_discount: (x: { p_id?: string; p_decision?: string }, t: Record<string, any[]>) => {

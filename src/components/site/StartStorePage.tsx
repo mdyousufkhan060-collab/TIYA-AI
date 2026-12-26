@@ -8,6 +8,7 @@ import { openOutside } from '../../lib/inAppBrowser';
 import { Loader2 } from 'lucide-react';
 import { supabase, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../../lib/supabase';
 import { BuyPlan, lifetimeTerms, RESERVED_SLUGS, loadDemos, slugify, uploadImage, type Demo } from '../workspace/StorePanel';
+import { demoOwn } from '../../lib/demoSeed'; // 🔒 Dec 27 2026: each product's own choices
 import { SELL_PLANS, STORE_DURATIONS, STORE_PLANS, tk, type StorePlanId } from '../../utils/storePlans';
 import { livePrice, useLiveStorePrices } from '../../utils/liveStorePrices';
 import { perMonth } from './WebPriceTable'; // 🔒 Dec 25 2026
@@ -187,7 +188,7 @@ export default function StartStorePage() {
           // Dec 7 2026: extra demo-only products (8th field 'x') are not copied into a new real shop
           d.products.filter((p) => (p as unknown as unknown[])[7] !== 'x').map((p, i) => ({
             store_id: id, name: p[0], category_id: byName.get(p[1]) || null, emoji: p[2], price: p[3], old_price: p[4] || null, stock: 50,
-            rx: p[5] === 'rx', options_label: d.options?.label || '', options: d.options?.values || [], sort: i, images: p[6] ? [String(p[6])] : [],
+            rx: p[5] === 'rx', ...demoOwn(p[0], d.options), sort: i, images: p[6] ? [String(p[6])] : [],
           })),
         );
       }

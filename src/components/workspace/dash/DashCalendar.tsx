@@ -97,7 +97,7 @@ export const DashCalendar: React.FC<{ storeId: string; orders: DOrder[]; coupons
       {form && (
         <section className="sd-c"><h3>NEW PLAN</h3><div className="sd-f">
           <div className="ks">{(Object.keys(KIND) as Kind[]).map((k) => <button key={k} type="button" className={f.kind === k ? 'on' : ''} onClick={() => setF({ ...f, kind: k })}>{KIND[k][0]}</button>)}</div>
-          <input value={f.title} maxLength={90} placeholder="যেমন: হুডির নতুন পোস্ট" aria-label="Plan" onChange={(e) => setF({ ...f, title: e.target.value })} />
+          <input value={f.title} maxLength={90} placeholder="যেমন: নতুন পণ্যের পোস্ট" aria-label="Plan" onChange={(e) => setF({ ...f, title: e.target.value })} />
           <div className="two"><input type="date" aria-label="Date" value={f.day} onChange={(e) => setF({ ...f, day: e.target.value })} /><input type="time" aria-label="Time" value={f.time} onChange={(e) => setF({ ...f, time: e.target.value })} /></div>
           {msg && <p style={{ color: 'var(--red)' }}>{msg}</p>}
           <button type="button" className="sd-do p" style={{ minHeight: 42, textAlign: 'center' }} disabled={busy} onClick={() => void save()} data-testid="dash-plan-save">{busy ? '…' : 'SAVE'}</button>

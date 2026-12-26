@@ -19,7 +19,7 @@ function loadStores(): Promise<void> {
     const had = document.querySelector<HTMLScriptElement>('script[data-rose-stores]');
     if (had) { had.addEventListener('load', () => ok()); had.addEventListener('error', () => ok()); if (w.ROSE_STORES) ok(); return; }
     const s = document.createElement('script');
-    s.src = '/demos/stores.js';
+    s.src = '/demos/stores.js?v=n18';
     s.charset = 'utf-8';
     s.onload = () => ok();
     s.onerror = () => ok();

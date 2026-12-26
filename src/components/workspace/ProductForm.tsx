@@ -187,7 +187,7 @@ export const ProductForm: React.FC<{
             <F t="Google description" right={`${(seo.description || '').length} / 160`}><textarea rows={3} maxLength={160} value={seo.description || ''} onChange={(e) => setSeo('description', e.target.value)} placeholder="What it is, price, cash on delivery, order now" /></F>
             <F t={`Page link · ${p.host}/?p=`}><input value={seo.slug || ''} onChange={(e) => setSeo('slug', p.slugify(e.target.value))} placeholder={p.slugify(edit.name || 'product-name')} /></F>
             <div className="pf-f"><span>Search tags</span><Chips list={seo.tags || []} set={(v) => setSeo('tags', v)} label="Add a search tag" max={12} /></div>
-            <F t="Photo text for Google (alt)"><input value={seo.alt || ''} onChange={(e) => setSeo('alt', e.target.value.slice(0, 120))} placeholder="Green cotton hoodie, front view" /></F>
+            <F t="Photo text for Google (alt)"><input value={seo.alt || ''} onChange={(e) => setSeo('alt', e.target.value.slice(0, 120))} placeholder={`${edit.name || 'Product name'}, front view`} /></F>
             <div className="pf-g">
               <small>Google preview</small>
               <small>{p.host} › {seo.slug || p.slugify(edit.name || 'product')}</small>
@@ -203,7 +203,7 @@ export const ProductForm: React.FC<{
                 <div className="pf-2">
                   <F t="Catalog brand"><input value={seo.brand ?? p.shopName} onChange={(e) => setSeo('brand', e.target.value)} /></F>
                   <F t="Condition"><select value={seo.condition || 'new'} onChange={(e) => setSeo('condition', e.target.value)}><option value="new">New</option><option value="refurbished">Refurbished</option><option value="used">Used</option></select></F>
-                  <F t="Product type"><input value={seo.ptype ?? p.catName} onChange={(e) => setSeo('ptype', e.target.value)} placeholder="Apparel > Hoodies" /></F>
+                  <F t="Product type"><input value={seo.ptype ?? p.catName} onChange={(e) => setSeo('ptype', e.target.value)} placeholder="Main type > smaller type" /></F>
                 </div>
                 <div className="pf-cp">
                   {seo.catalog_image ? <img src={seo.catalog_image} alt="" /> : <span>none</span>}

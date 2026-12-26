@@ -89,6 +89,8 @@ import { ReviewAskSwitch } from './ReviewAsk'; // 🔒 Dec 13 2026 REVIEW ASK
 import { productTitle } from '../../lib/seoTitle'; // 🔒 Dec 24 2026: Google title ends at a whole word
 import { NairaTips } from './NairaTips'; // 🔒 Dec 13 2026 (owner OK): NAIRA · TODAY'S TIPS on the Dashboard
 import { PasswordRule, pwOk, pwProblem } from '../auth/PasswordRule';
+import { CategoryWrite, newCategoryId } from './CategoryWrite'; // 🔒 Dec 27 2026: write a category, it becomes a section
+import { demoOwn } from '../../lib/demoSeed'; // 🔒 Dec 27 2026: each product's own choices
 
 /**
  * Workspace > MY STORE: the ROSE Store Builder for the store owner.
@@ -151,7 +153,7 @@ export function loadDemos(): Promise<Record<string, Demo>> {
   if (w.ROSE_STORES) return Promise.resolve(w.ROSE_STORES);
   return new Promise((resolve) => {
     const s = document.createElement('script');
-    s.src = '/demos/stores.js';
+    s.src = '/demos/stores.js?v=n18'; // the same ?v= in ShopPhoneRail.tsx, main.tsx and the demo pages
     s.onload = () => resolve(w.ROSE_STORES || {});
     s.onerror = () => resolve({});
     document.head.appendChild(s);
@@ -1046,7 +1048,7 @@ const ExpensesTab: React.FC<{ store: Store }> = ({ store }) => {
           <input className={input} type="date" value={f.spent_on} onChange={(e) => setF({ ...f, spent_on: e.target.value })} />
           <input className={input} value={f.supplier} onChange={(e) => setF({ ...f, supplier: e.target.value })} placeholder={f.kind === 'purchase' ? 'Supplier name' : 'Paid to (optional)'} />
         </div>
-        <input className={input} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} placeholder="Note (e.g. 50 T-shirts, invoice no.)" />
+        <input className={input} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} placeholder="Note (e.g. 50 pcs, invoice no.)" />
         <button type="button" onClick={() => void add()} className={btn + ' w-full'}>ADD</button>
         {msg && <p className="text-[12px] text-teal-200">{msg}</p>}
         <p className="text-[10.5px] text-slate-400">Tip: set each product's PURCHASE PRICE in 02 PRODUCTS, and the courier charge on each order, for a correct profit. Then add here only extra costs (ads, packaging, rent, salary).</p>
@@ -1228,7 +1230,7 @@ const CreateStore: React.FC<{ demos: Record<string, Demo>; canCreate: boolean; o
       const byName = new Map(((made as Array<{ id: string; name: string }>) || []).map((c) => [c.name, c.id]));
       const prods = d.products.filter((p) => (p as unknown as unknown[])[7] !== 'x').map((p, i) => ({
         store_id: st.id, name: p[0], category_id: byName.get(p[1]) || null, emoji: p[2], price: p[3], old_price: p[4], stock: 50,
-        rx: p[5] === 'rx', options_label: d.options?.label || '', options: d.options?.values || [], sort: i,
+        rx: p[5] === 'rx', ...demoOwn(p[0], d.options), sort: i,
         images: p[6] ? [String(p[6])] : [],
       }));
       await supabase.from('store_products').insert(prods);
@@ -2530,7 +2532,7 @@ const SeoTab: React.FC<{ store: Store; onSaved: () => void; onGo?: (tab: string)
         <label className="block text-[11px] font-bold text-slate-300">Search title · write 30–60 letters · now <span className={title.trim().length >= 30 && title.trim().length <= 60 ? 'text-emerald-400' : 'text-pink-400'}>{title.trim().length}</span>
           <input className={input + ' mt-1'} value={title} maxLength={70} onChange={(e) => setTitle(e.target.value)} placeholder={`${store.name} · ${store.tagline || 'Online shop in Bangladesh'}`} /></label>
         <label className="block text-[11px] font-bold text-slate-300">Search description · write 80–160 letters · now <span className={desc.trim().length >= 80 && desc.trim().length <= 160 ? 'text-emerald-400' : 'text-pink-400'}>{desc.trim().length}</span>
-          <textarea className={input + ' mt-1'} rows={3} maxLength={180} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="What you sell, where you deliver, how to pay. Example: Cotton T-shirts and polo shirts. Home delivery all over Bangladesh, cash on delivery." /></label>
+          <textarea className={input + ' mt-1'} rows={3} maxLength={180} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="What you sell, where you deliver, how to pay. Example: Your main products. Home delivery all over Bangladesh, cash on delivery." /></label>
         <div className="rounded-lg bg-[#ffffff] p-2.5">
           <p className="truncate text-[14px] text-[#1a0dab]">{title.trim() || `${store.name}${store.tagline ? ' · ' + store.tagline : ''}`}</p>
           <p className="truncate text-[11px] text-[#006621]">{store.slug}.myrosebd.com</p>
@@ -3359,6 +3361,8 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
   const fixedRef = useRef<FixedPhoto[]>([]); // Dec 24 2026: photos fixed in one pick (ProductPhotos.tsx)
   const [newPost, setNewPost] = useState<NewPost | null>(null); // 🔒 Dec 14 2026: ZAYAN Facebook post after a NEW product
   useEffect(() => setZNote(''), [edit?.id]);
+  const [newCat, setNewCat] = useState(''); // CategoryWrite.tsx: a category name written here, made at SAVE
+  useEffect(() => setNewCat(''), [edit?.id, Boolean(edit)]);
   const [seoBusy, setSeoBusy] = useState('');
   const [q, setQ] = useState('');
   const [fCat, setFCat] = useState('');
@@ -3402,8 +3406,10 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
     if (!edit.id && prods.length >= limit) return setMsg(`এই দোকানে সর্বোচ্চ ${toBn(limit)}টা পণ্য রাখা যায়। আরো লাগলে MY ROSE BD-কে বলুন।`);
     const seo: Seo = { ...(edit.seo || {}) };
     if (!seo.slug) seo.slug = slugify(edit.name);
+    let catId = edit.category_id || null;
+    if (!catId && newCat) { try { catId = await newCategoryId(store.id, newCat, iconFor); } catch (e) { return setMsg((e as Error).message); } }
     const row = {
-      store_id: store.id, name: edit.name.trim(), category_id: edit.category_id || null, price: sale,
+      store_id: store.id, name: edit.name.trim(), category_id: catId, price: sale,
       old_price: edit.old_price && Number(edit.price) > 0 ? Number(edit.old_price) : null, stock: Number(edit.stock) || 0, emoji: edit.emoji || '📦',
       description: edit.description || '', images: (edit.images || []).filter(Boolean),
       options_label: (edit.options || []).filter(Boolean).length ? edit.options_label || 'Size' : '', options: (edit.options || []).filter(Boolean), rx: Boolean(edit.rx), active: edit.active !== false,
@@ -3512,7 +3518,7 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
     // 🔒 Dec 25 2026 12:43 (owner OK on Demo-shops-1…4): the form itself lives in ProductForm.tsx; each kind of shop asks for its own details
     return (
       <ProductForm edit={edit} setEdit={(fn) => setEdit((e) => fn(e as Record<string, unknown> | null) as Partial<Prod>)} template={store.template} shopName={store.name} host={host} msg={msg} seoBusy={seoBusy}
-        stockText={stockOf(edit) === 'out' ? 'Out of stock' : 'In stock'} catName={catName(edit.category_id)} slugify={slugify}
+        stockText={stockOf(edit) === 'out' ? 'Out of stock' : 'In stock'} catName={newCat || catName(edit.category_id)} slugify={slugify}
         onAutoSeo={() => void autoSeo()} onCatalogPic={() => void makeCatalogPic()} onCancel={() => setEdit(null)} onSave={() => void save()} onDelete={canDelete ? () => void remove(edit) : undefined}
         paste={<PasteDetails fields={pasteFields(productKind(store.template, edit.specs))} inputCls={input} onFill={(r) => setEdit((e) => ({ ...(e || {}),
           ...(r.name ? { name: r.name } : {}), ...(r.short ? { short_description: r.short.slice(0, 160) } : {}), ...(r.full ? { description: r.full } : {}),
@@ -3529,33 +3535,8 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
         </>}
         videos={<VideoLinks value={edit.videos || []} onChange={(v) => set('videos', v)} />}
         icon={<IconPick value={edit.emoji || ''} onPick={(v) => set('emoji', v)} />}
-        category={
-              <select
-                className={input}
-                value={edit.category_id || ''}
-                onChange={async (e) => {
-                  const v = e.target.value;
-                  if (v === '__new') {
-                    const nm = (window.prompt('New category name') || '').trim();
-                    if (!nm) return;
-                    const { data } = await supabase.from('store_categories').insert({ store_id: store.id, name: nm, icon: iconFor(nm), sort: cats.length }).select('*').single();
-                    if (data) {
-                      setCats((c) => [...c, data as Cat]);
-                      set('category_id', (data as Cat).id);
-                      set('emoji', (data as Cat).icon);
-                    }
-                    return;
-                  }
-                  set('category_id', v || null);
-                  // the product takes its category's icon (can still be changed)
-                  const c = cats.find((x) => x.id === v);
-                  if (c?.icon) set('emoji', c.icon);
-                }}
-              >
-                <option value="">No category</option>
-                {catTree(cats).map(({ c, label }) => <option key={c.id} value={c.id}>{c.icon} {label}</option>)}
-                <option value="__new">+ New category…</option>
-              </select>}
+        category={<CategoryWrite cats={cats} labels={catTree(cats).map(({ c, label }) => ({ id: c.id, icon: c.icon, label }))} value={edit.category_id} fresh={newCat} inputCls={input} onFresh={setNewCat}
+              onPick={(id, icon) => setEdit((x) => ({ ...(x || {}), category_id: id, ...(icon ? { emoji: icon } : {}) }))} />}
         priceCheck={<NairaPriceCheck storeId={store.id} id={edit.id} name={edit.name} oldPrice={Number(prods.find((x) => x.id === edit.id)?.price) || 0} newPrice={Number(edit.price) || 0} cost={Number(edit.cost_price) || 0} hasOld={Number(edit.old_price) > 0} onOffer={(o) => set('old_price', String(o))} />}
         extraPrice={<OptionPrices options={edit.options || []} value={edit.option_prices || {}} price={Number(edit.price) || 0} onChange={(v) => set('option_prices', v)} />}
         sizeKg={<SizeKg options={edit.options || []} label={edit.options_label || ''} value={edit.size_kg || {}} onChange={(v) => set('size_kg', v)} />}
@@ -3705,6 +3686,7 @@ const OffersTab: React.FC<{ store: Store; limit: number; onSaved: () => void }> 
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState('');
   const [add, setAdd] = useState<{ name: string; price: string; old: string; stock: string; cat: string; img: string } | null>(null);
+  const [newCat, setNewCat] = useState(''); // CategoryWrite.tsx
   const load = useCallback(async () => {
     const [p, c] = await Promise.all([
       supabase.from('store_products').select('*').eq('store_id', store.id).order('sort'),
@@ -3742,13 +3724,15 @@ const OffersTab: React.FC<{ store: Store; limit: number; onSaved: () => void }> 
     if (!add.name.trim() || !(Number(add.price) > 0)) return setMsg('Name and offer price are needed.');
     if (prods.length >= limit) return setMsg(`Your plan allows ${limit} products.`);
     const np = Number(add.price), no = Number(add.old);
+    let catId = add.cat || null;
+    if (!catId && newCat) { try { catId = await newCategoryId(store.id, newCat, iconFor); } catch (e) { return setMsg((e as Error).message); } }
     const { error } = await supabase.from('store_products').insert({
-      store_id: store.id, name: add.name.trim(), category_id: add.cat || null, price: np, old_price: no > np ? no : null, stock: Number(add.stock) || 0,
+      store_id: store.id, name: add.name.trim(), category_id: catId, price: np, old_price: no > np ? no : null, stock: Number(add.stock) || 0,
       emoji: '🏷️', images: add.img ? [add.img] : [], description: '', options_label: '', options: [], rx: false, active: true, short_description: '', specs: {},
       on_offer: true, sort: prods.length,
     });
     if (error) return setMsg(error.message);
-    setAdd(null);
+    setAdd(null); setNewCat('');
     setMsg('Offer product added. It also shows in 02 PRODUCTS.');
     void load();
   };
@@ -3813,10 +3797,7 @@ const OffersTab: React.FC<{ store: Store; limit: number; onSaved: () => void }> 
               </label>
             </div>
             <input className={input} value={add.name} onChange={(e) => setAdd({ ...add, name: e.target.value })} placeholder="Product name" />
-            <select className={input} value={add.cat} onChange={(e) => setAdd({ ...add, cat: e.target.value })}>
-              <option value="">No category</option>
-              {cats.map((c) => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
-            </select>
+            <CategoryWrite cats={cats} labels={catTree(cats).map(({ c, label }) => ({ id: c.id, icon: c.icon, label }))} value={add.cat} fresh={newCat} inputCls={input} onFresh={setNewCat} onPick={(id) => setAdd((a) => (a ? { ...a, cat: id || '' } : a))} />
             <div className="grid grid-cols-3 gap-2">
               <input className={input} value={add.price} onChange={(e) => setAdd({ ...add, price: e.target.value.replace(/[^\d.]/g, '') })} placeholder="Offer price" inputMode="decimal" />
               <input className={input} value={add.old} onChange={(e) => setAdd({ ...add, old: e.target.value.replace(/[^\d.]/g, '') })} placeholder="Old price" inputMode="decimal" />
