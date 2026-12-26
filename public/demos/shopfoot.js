@@ -25,8 +25,17 @@
     'body:has(.sfz) main{padding-bottom:14px!important}' +
     '.look2 .sfz .so a,.look2 .sfz .so span,.look2 .sfz .so img{border-radius:50%!important}' +
     '@media(min-width:760px){.sfz{margin:0;padding:20px 28px 16px}}' +
-    '@media(max-width:759px){.sfz .row1{flex-direction:column;gap:12px;text-align:center}.sfz .ct{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 14px}.sfz .ct a{gap:6px;font-size:12.5px;text-align:left}.sfz .ct a.m{font-size:min(11.5px,2.85vw);letter-spacing:-.01em}.sfz .ct a span{overflow-wrap:anywhere;white-space:normal;line-height:1.3}.sfz .ct a.one{justify-content:center}.sfz .cp{justify-content:center;text-align:center;padding-right:0}.sfz .row1 .bn{align-self:flex-start;margin-left:2px}}'; /* 🔒 Dec 17 2026 (owner OK on mockup): phone = logo + name in the left corner */
+    '@media(max-width:759px){.sfz .row1{flex-direction:column;gap:12px;text-align:center}.sfz .ct{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 14px}.sfz .ct a{gap:6px;font-size:12.5px;text-align:left}.sfz .ct a.m{font-size:min(11.5px,2.85vw);letter-spacing:-.01em}.sfz .ct a.m{gap:5px}.sfz .ct a span{min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:1.3}.sfz .ct a.one{justify-content:center}.sfz .cp{justify-content:center;text-align:center;padding-right:0}.sfz .row1 .bn{align-self:flex-start;margin-left:2px}}'; /* 🔒 Dec 17 2026 (owner OK on mockup): phone = logo + name in the left corner */
   document.head.appendChild(css);
+
+  // 🔒 Dec 26 2026 17:50 (owner: "লেখা যেন নিচে না আসে"): a Gmail always stays on ONE line; a long one gets smaller letters by itself, both the same size
+  var fit = function (ct) {
+    var l = [].slice.call(ct.querySelectorAll('a.m span')); if (!l.length) return;
+    l.forEach(function (x) { x.parentNode.style.fontSize = ''; }); var f = parseFloat(getComputedStyle(l[0]).fontSize), k = 1;
+    l.forEach(function (x) { if (x.scrollWidth > x.clientWidth) k = Math.min(k, x.clientWidth / x.scrollWidth); });
+    for (var z = Math.max(7, Math.floor(f * k * 10) / 10); k < 1; z -= 0.2) { l.forEach(function (x) { x.parentNode.style.fontSize = z + 'px'; }); if (z <= 7 || !l.some(function (x) { return x.scrollWidth > x.clientWidth; })) break; }
+  };
+  var watch = function () { var ct = document.querySelector('.sfz .ct'); if (!ct || ct.__fit) return; ct.__fit = 1; fit(ct); if (window.ResizeObserver) { var w = 0; new ResizeObserver(function () { if (ct.clientWidth !== w) { w = ct.clientWidth; fit(ct); } }).observe(ct); } if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(ct); }); };
 
   /** c = { S, esc, id } from store.html */
   window.__shopFoot = function (c) {
@@ -47,7 +56,8 @@
     var row = function (l) { return l.map(function (x) { return l.length < 2 ? x.replace('class="', 'class="one ') : x; }).join(''); };
     var nums = [wa ? '<a class="" href="' + waLink + '" target="_blank" rel="noopener"><img src="/brand/social/whatsapp.png" alt="WhatsApp"><span>' + esc(wa) + '</span></a>' : '',
       ph ? '<a class="" href="tel:' + esc(digits(ph) ? '0' + digits(ph).replace(/^0/, '') : ph) + '">' + tel + '<span>' + esc(ph) + '</span></a>' : ''].filter(Boolean);
-    var ct = row(nums) + row(mails.map(function (m) { return '<a class="m" href="mailto:' + esc(m) + '">' + (/@gmail\.com$/i.test(m) ? '<img src="/brand/social/gmail.svg" alt="Gmail">' : env) + '<span>' + esc(m).replace('@', '<wbr>@') + '</span></a>'; }));
+    var ct = row(nums) + row(mails.map(function (m) { return '<a class="m" href="mailto:' + esc(m) + '">' + (/@gmail\.com$/i.test(m) ? '<img src="/brand/social/gmail.svg" alt="Gmail">' : env) + '<span>' + esc(m) + '</span></a>'; }));
+    setTimeout(watch, 0);
     return '<div class="sfz"><div class="row1">' +
       '<div class="bn">' + (logo ? '<img src="' + esc(logo) + '" alt="">' : '<span style="font-size:30px">' + S.logo + '</span>') + '<b>' + esc(S.name) + '</b></div>' +
       '<div class="ct">' + ct + '</div>' + social + '</div>' +
