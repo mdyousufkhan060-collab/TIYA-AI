@@ -23,3 +23,10 @@
 - leaveVoice.ts: who gives a number always gets the same two clear steps at the end, written by CODE (MIRA had softened it to "চাইলে … রাখতে পারেন"). Her own lines about WhatsApp / voice / "team will contact" are taken out first, so nothing is said twice. Our own inbox and our own page comments only.
 - Tests with the real AI before live: 12 of 12 and 6 of 6. Golden: q_setup_on_page, q_number_voice.
 - Undo: git revert of leaveVoice.ts / realChats26.ts, deploy fb-webhook and mira-test with deploy-list.txt. Store update: none.
+
+## 21:45: no adverts for others; people who sell their WORK (owner 21:14)
+- Seen: an electrician (21:06) got a goods shop, then "our team helps with adverts", and gave his number for that. Also a homeopathy seller at 02:15.
+- `_shared/ourServices.ts` (new): what we do (website, ROSE, wholesale clothes) and do not do (adverts, boosting, notices, jobs, workers); tradesmen sell work: no goods shop, no sample. Wired into ourMira.ts; the old boosting line in realChats26.ts replaced; "বিজ্ঞাপন" taken out of the ready ROSE answer (ourAnswers.ts, also WhatsApp).
+- ROSE and MIRA inside the app: fieldCraft.ts rose + mira. A shop owner's own ads stay ARIN's lane.
+- Tests: real AI before live 7/7 on the final version. Golden: q_no_adverts, q_tradesman_work. WhatsApp: no such message found in 10 days; WhatsApp answers only the ready questions, the rest waits for the owner.
+- Undo: remove OUR_SERVICES from ourMira.ts, deploy fb-webhook and mira-test. Store update: none.
