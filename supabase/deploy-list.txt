@@ -48,4 +48,5 @@
 # 2026-12-26 21:25 what we do and do not do: no adverts for others; tradesmen sell work (_shared/ourServices.ts); test copy first
 # 2026-12-26 21:35 no sample for tradesmen, electric goods = Machinehaat; test copy again
 # 2026-12-26 21:45 live: what we do and do not do (no adverts for others), tradesmen (_shared/ourServices.ts)
-fb-webhook --no-verify-jwt
+# 2026-12-26 22:35 a reply never begins with a link; no "ভরসা বাড়ে" (_shared/plainWords.ts); test copy first
+mira-test --no-verify-jwt
