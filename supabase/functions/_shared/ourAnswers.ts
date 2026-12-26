@@ -85,8 +85,8 @@ export function ourAnswer(text: string, plans: OurPlan[], fresh = true): string 
   }
   if (k === "rose") {
     return bn
-      ? `ROSE হলো বাংলায় কথা বলা AI সহকারী 🌹 ভয়েসে বললেই কাজ করে — আর বিজনেসের জন্য কাস্টমারের মেসেজের উত্তর, অর্ডার, কুরিয়ার, বিজ্ঞাপন সব সামলায়। বিস্তারিত: ${SITE}`
-      : `ROSE is a Bangla-speaking AI assistant 🌹 — it works by voice, and for businesses it answers customers, handles orders, courier and ads. More: ${SITE}`;
+      ? `ROSE হলো বাংলায় কথা বলা AI সহকারী 🌹 ভয়েসে বললেই কাজ করে — আর বিজনেসের জন্য কাস্টমারের মেসেজের উত্তর, অর্ডার আর কুরিয়ারের কাজে সাহায্য করে। বিস্তারিত: ${SITE}`
+      : `ROSE is a Bangla-speaking AI assistant 🌹 — it works by voice, and for businesses it answers customers, helps with orders and courier. More: ${SITE}`;
   }
   if (k === "free") {
     return bn
