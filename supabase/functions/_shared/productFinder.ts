@@ -7,14 +7,14 @@ export type Found = { name: string; price: number; old: number | null; stock: nu
 export type Page = { ok: boolean; status: number; text: string; type: string; url: string };
 export type Get = (u: string, ms?: number) => Promise<Page>;
 export type Result = { kind: string; currency: string; products: Found[]; more: boolean };
-export const MAX = 500, MAX_PAGES = 60, MAX_PHOTOS = 6;
+export const MAX = 300, MAX_PAGES = 60, MAX_PHOTOS = 6;
 // deno-lint-ignore no-explicit-any
 type Any = any;
 
 const clip = (s: unknown, n: number) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, n);
 const chr = (n: number) => { try { return String.fromCodePoint(n); } catch { return ""; } };
 export const decode = (s: string) => String(s || "").replace(/&#(\d+);/g, (_, n) => chr(Number(n))).replace(/&#x([0-9a-f]+);/gi, (_, n) => chr(parseInt(n, 16))).replace(/&quot;/g, '"').replace(/&(apos|rsquo|lsquo);/g, "'").replace(/&(ndash|mdash);/g, "-").replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
-export const plain = (h: unknown, n = 4000) => decode(String(h ?? "").replace(/<(script|style|noscript|svg|iframe)[\s\S]*?<\/\1>/gi, " ").replace(/<li[^>]*>/gi, "\n• ").replace(/<br\s*\/?>|<\/(p|div|h\d|tr|ul|ol)>/gi, "\n").replace(/<[^>]*>/g, " ")).replace(/[ \t\r]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, n);
+export const plain = (h: unknown, n = 4000) => decode(String(h ?? "").slice(0, 15000).replace(/<(script|style|noscript|svg|iframe)[\s\S]*?<\/\1>/gi, " ").replace(/<li[^>]*>/gi, "\n• ").replace(/<br\s*\/?>|<\/(p|div|h\d|tr|ul|ol)>/gi, "\n").replace(/<[^>]*>/g, " ")).replace(/[ \t\r]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, n);
 const num = (v: unknown): number => { const s = String(v ?? "").replace(/[^\d.,]/g, ""); const n = Number(/,\d{1,2}$/.test(s) && !s.includes(".") ? s.replace(",", ".") : s.replace(/,/g, "")); return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : 0; };
 const abs = (u: unknown, base: string) => { try { const x = new URL(decode(String(u || "")), base); return /^https?:$/.test(x.protocol) ? x.toString() : ""; } catch { return ""; } };
 const uniq = (l: string[], n: number) => [...new Set(l.filter(Boolean))].slice(0, n);
@@ -87,6 +87,7 @@ export async function findProducts(link: string, get: Get, until = Date.now() + 
     if (w.ok && /^\s*\[/.test(w.text)) { try { const d = JSON.parse(w.text); if (d.length) return { kind: "WooCommerce", currency: d[0].prices?.currency_code || "", products: good([fromWoo(d[0], u.origin)]), more: false }; } catch { /* read the page */ } }
     const pg = await get(u.toString(), 12000), r = fromPage(pg.text, pg.url || u.toString());
     if (r.p) return { kind: "page", currency: r.currency, products: good([r.p]), more: false };
+    if (/\/products?\/[^/]+/i.test(u.pathname)) throw new Error("empty"); // that one product could not be read: never the whole shop instead
   }
   const home = await get(u.toString(), 12000);
   if (!home.ok && home.status !== 403 && home.status !== 429) throw new Error(home.status ? "open" : "none");
@@ -94,16 +95,16 @@ export async function findProducts(link: string, get: Get, until = Date.now() + 
   // ---- Shopify ----
   const col = u.pathname.match(/^\/collections\/[^/]+/)?.[0] || "";
   let list: Found[] = [];
-  for (let pg = 1; pg <= 3 && list.length < MAX && left() > 5000; pg++) {
-    const r = await get(`${origin}${col}/products.json?limit=250&page=${pg}`);
+  for (let pg = 1; pg <= 4 && list.length < MAX && left() > 5000; pg++) {
+    const r = await get(`${origin}${col}/products.json?limit=100&page=${pg}`);
     if (r.status === 429) throw new Error("busy");
     if (!r.ok || !/^\s*\{/.test(r.text)) break;
     let d: Any; try { d = JSON.parse(r.text); } catch { break; }
     if (!Array.isArray(d.products) || !d.products.length) break;
     list.push(...d.products.map((p: Any) => fromShopify(p, origin)));
-    if (d.products.length < 250) break;
+    if (d.products.length < 100) break;
   }
-  if (list.length) { const g = good(list); return { kind: "Shopify", currency: await shopMoney(origin, get), products: g.slice(0, MAX), more: g.length > MAX }; }
+  if (list.length) { const g = good(list); return { kind: "Shopify", currency: await shopMoney(origin, get), products: g.slice(0, MAX), more: g.length > MAX || list.length >= MAX }; }
   // ---- WooCommerce ----
   let money = "";
   for (let pg = 1; pg <= 5 && list.length < MAX && left() > 5000; pg++) {
