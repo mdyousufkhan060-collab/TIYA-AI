@@ -25,4 +25,5 @@
 # 2026-12-26 01:40 original / pure: said only when the shop wrote it
 # 2026-12-26 01:55 live: a shop's buyers get shop answers only, by kind of goods (fb-webhook, rose-chat, mira-draft)
 # 2026-12-26 07:50 lessons from the night's chats (_shared/realChats26.ts); test copy first
-mira-test --no-verify-jwt
+# 2026-12-26 08:00 live: lessons from the night's chats; help + number sent apart → one answer (fb-webhook)
+fb-webhook --no-verify-jwt

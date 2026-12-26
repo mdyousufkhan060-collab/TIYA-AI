@@ -7,3 +7,8 @@
 - Open for the owner: (1) after the first price answer few people write back; asking "কী বিক্রি করেন?" instead of "কোনটা নিতে চান?" may work better, his rule of Dec 25 21:22 was not changed; (2) direct-call number 01777885978 in support_info against the Dec 8 rule "only 01719188777".
 - Undo: remove REAL_CHATS and laterLine lines, deploy with deploy-list.txt.
 - Store update: none (server); fieldCraft goes with the website.
+
+## 07:40: the night of Dec 26 (owner 07:33)
+- 11 people wrote between 00:30 and 07:12; every one was answered. New lines in realChats26.ts: small pieces after a number get one short line; no number request together with a sample shop; boosting question answered first; one way of addressing.
+- `laterNumber()`: "সাহায্য লাগবে" and the number seconds later → the number message answers both, once (fb-webhook answerOurs). Complaints and refunds are never merged.
+- Tested 6/6 with the real AI before live. Not changed (owner decides): "কোনটা নিতে চান?" after the price (3 of 8 answered, 0 numbers since Dec 23); the day-after reminder (53 sent, 0 answered, also goes out at 1-6 at night).
