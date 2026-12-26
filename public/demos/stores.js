@@ -1018,12 +1018,12 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
 })();
 
 /* 🔒 Dec 26 2026 22:35 (owner MD YOUSUF KHAN: "আপাতত প্রয়োজন নেই … কাপ, পিরিচ, প্লেট, গ্লাস, জগ, কাচের জার, প্লাস্টিকের জার … নিত্যদিনে যে ব্যবহার করে, ঘর সাজানোর জন্য"):
-   THALABATI — cups, plates, glasses, jars, plastic items, trays, clay items, showpieces, wall pictures and home decor (23:03) — takes Printghor's place in every list.
-   Printghor is NOT deleted: it is kept out of the lists only (not enumerable), so its old links still open.
+   THALABATI — cups, plates, glasses, jars, plastic items, trays, clay items, showpieces, wall pictures and home decor (23:03) — takes Mobilebari's place in the list
+   (owner, Dec 27 2026 00:14: Printghor stays).
    Photos: Unsplash (free under the Unsplash License), each looked at first. Own kind "homeware" with its own boxes in Add Product. */
 (function () {
   var S = window.ROSE_STORES, K = window.ROSE_KINDS; if (!S || !K) return;
-  var KEY = 'thalabati', old = S.printpack, all = {}, D = window.ROSE_CRAFT_DEMO = window.ROSE_CRAFT_DEMO || {};
+  var KEY = 'thalabati', D = window.ROSE_CRAFT_DEMO = window.ROSE_CRAFT_DEMO || {};
   // [name, category, emoji, price, old price, photo, 'x' = demo only, details, option label, options, kg]
   var R = [
     ['Floral Tea Cup & Saucer Set (6 pcs)', 'Cups & Mugs', '☕', 1250, 1550, '1560228022-f1a3298022e9', '', { material: 'Bone china', pieces: '6 cups, 6 saucers', capacity: '200 ml' }, 'Set', ['6 pcs', '12 pcs'], 2.2],
@@ -1098,11 +1098,7 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
   };
   R.forEach(function (r) { D[r[0]] = { specs: Object.assign({ _kind: 'homeware' }, r[7]), label: r[8], opts: r[9], kg: r[10] }; });
 
-  // the same place in the list where Printghor was
-  Object.keys(S).forEach(function (k) { all[k] = S[k]; delete S[k]; });
-  Object.keys(all).forEach(function (k) { if (k === 'printpack') S[KEY] = shop; else S[k] = all[k]; });
-  if (!S[KEY]) S[KEY] = shop;
-  if (old) Object.defineProperty(S, 'printpack', { value: old, enumerable: false, configurable: true });
+  S[KEY] = shop; // its place in the list: the block below (Dec 27 2026)
 
   // the kind of product: its boxes in Add Product and on the product page
   K.homeware = { tabs: [['desc', 'Details', 'বিবরণ'], ['specs', 'Info', 'তথ্য'], ['ship', 'Delivery', 'ডেলিভারি']],
@@ -1117,4 +1113,90 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
   ['furniture', 'grocery', 'gift'].forEach(function (k) { if (T[k]) T[k].push(me); });
   if (window.ROSE_TYPES) window.ROSE_TYPES.splice(window.ROSE_TYPES.length - 1, 0, me);
   Object.assign(window.ROSE_CAT_BN = window.ROSE_CAT_BN || {}, { 'Cups & Mugs': 'কাপ ও মগ', 'Plates & Bowls': 'প্লেট ও বাটি', 'Glasses & Jugs': 'গ্লাস ও জগ', Jars: 'জার', 'Plastic & Bottles': 'প্লাস্টিক ও বোতল', 'Trays & Spoons': 'ট্রে ও চামচ', 'Home Decor': 'ঘর সাজানো', 'Clay Items': 'মাটির জিনিস', Showpieces: 'শোপিস', 'Wall Pictures': 'দেয়ালের ছবি' });
+})();
+
+/* 🔒 Dec 27 2026 00:14–00:20 (owner MD YOUSUF KHAN): the demo shops are arranged again, one by one. This block holds the new places in the list and the re-filled shops.
+   PLACES: Shobponno's place = the gadget shop (Gadgetbari, key gadgetzone, once Mobilebari) · Mobilebari's place = Thalabati · Printghor stays.
+   Shobponno is NOT deleted: only out of the lists (not enumerable), its links still open and MIRA can still give it to someone who sells many kinds.
+   'x' = demo only, never copied into a new real shop. Photos: Unsplash (free under the Unsplash License), each looked at first. No made-up reviews. */
+(function () {
+  var S = window.ROSE_STORES, D = window.ROSE_CRAFT_DEMO = window.ROSE_CRAFT_DEMO || {}, T = window.ROSE_KIND_TYPES || {}; if (!S) return;
+  var fill = function (key, o, rows) { // rows: [name, category, emoji, price, old price, photo, 'x' = demo only, option label, options, kg, details]
+    var s = S[key]; Object.assign(s, o); ['__oldIdx', '__hlMore', '__hlFirst', '__special'].forEach(function (k) { delete s[k]; });
+    s.products = rows.map(function (r) { var p = [r[0], r[1], r[2], r[3], r[4], '', 'photo-' + r[5]]; if (r[6]) p.push('x'); D[r[0]] = { specs: r[10] || {}, label: r[7], opts: r[8], kg: r[9] }; return p; });
+  };
+  // 00:19 (owner: "একটা নিয়ে সব ধরনের প্রোডাক্ট আপলোড দিতে পারে"): in Add Product this shop offers every kind of product, its own kind first
+  var every = function (kind) { var seen = {}, out = (T[kind] || []).slice(0, 1); if (out[0]) seen[out[0][2]] = 1; Object.keys(T).forEach(function (k) { T[k].forEach(function (t) { if (!seen[t[2]]) { seen[t[2]] = 1; out.push(t); } }); }); if (out.length) T[kind] = out; };
+
+  // 1 · GADGETS
+  fill('gadgetzone', {
+    name: 'Gadgetbari', nameBn: 'গ্যাজেটবাড়ি', tagline: 'মোবাইল, হেডফোন, মাইক, ভিডিও লাইট', logo: '🎧', type: 'Gadgets & mobile accessories',
+    banners: [
+      { title: 'Every Gadget in One Shop', badge: 'Up to 25% OFF', icon: '🎧', bg: 'linear-gradient(120deg,#dbeafe,#60a5fa)', img: 'photo-1678852524356-08188528aed9' },
+      { title: 'Make Your Own Videos', badge: 'Light, mic, tripod', icon: '🎙️', bg: 'linear-gradient(120deg,#e0e7ff,#818cf8)', img: 'photo-1595406236320-a9aa2a54a00e' },
+      { title: 'Covers & Accessories for Your Phone', badge: 'From 220 Tk', icon: '📲', bg: 'linear-gradient(120deg,#fef3c7,#fbbf24)', img: 'photo-1593055454503-531d165c2ed8' },
+    ],
+    trust: ['🛡️ Warranty card with it', '🚚 1-2 days in Dhaka', '💵 Cash on delivery', '🔁 7-day replacement'],
+    categories: [['Mobile Phones', '📱'], ['Headphones & Earbuds', '🎧'], ['Selfie & Video Lights', '🤳'], ['Microphones', '🎙️'], ['Mobile Accessories', '📲'], ['Chargers & Cables', '🔌'], ['Power Banks', '🔋'], ['Smart Watches', '⌚'], ['Speakers', '🔊'], ['Gaming', '🎮'], ['Computer & Storage', '💾'], ['CCTV & WiFi', '📹']],
+    sectionTitle: 'New Gadgets',
+    note: 'Every gadget comes with its invoice and warranty card. Open the parcel in front of the delivery man and check it before you pay.',
+  }, [
+    ['Android Smartphone 8/128GB', 'Mobile Phones', '📱', 21990, 24990, '1772182137994-4158ac33bddd', '', 'Storage', ['8/128GB', '8/256GB'], 0.5],
+    ['Wireless Earbuds with ANC', 'Headphones & Earbuds', '🎧', 2490, 3290, '1783890848515-c0dc28b25ef2', '', 'Colour', ['White', 'Black'], 0.2],
+    ['Studio Microphone with Arm Stand', 'Microphones', '🎙️', 3490, 4200, '1660631228116-b3643559f611', '', 'Set', ['Mic + stand', 'Mic only'], 1.4],
+    ['67W Fast Charger with Cable', 'Chargers & Cables', '🔌', 1290, 1600, '1731616103600-3fe7ccdc5a59', '', 'Watt', ['33W', '67W'], 0.3],
+    ['Phone Cover, 4 Colours', 'Mobile Accessories', '📲', 250, 350, '1535157412991-2ef801c1748b', '', 'Colour', ['Pink', 'Navy', 'Mint', 'White'], 0.1],
+    ['Selfie Stick with Remote', 'Selfie & Video Lights', '🤳', 450, 600, '1572660570550-8ee8aa7faec7', '', 'Size', ['70 cm', '100 cm'], 0.3],
+    ['Video Light Set with Stand', 'Selfie & Video Lights', '💡', 3250, 3990, '1595406236320-a9aa2a54a00e', '', 'Set', ['1 light', '2 lights', '4 lights'], 3],
+    ['Black Wireless Headphones', 'Headphones & Earbuds', '🎧', 3290, 4100, '1618366712010-f4ae9c647dcb', '', 'Colour', ['Black'], 0.5],
+    ['Smart Watch with Call', 'Smart Watches', '⌚', 3490, 4490, '1579586337278-3befd40fd17a', '', 'Colour', ['Black', 'Silver'], 0.3],
+    ['Wireless Game Controller', 'Gaming', '🎮', 2290, 2800, '1768166210760-9c9a4299c436', '', 'Colour', ['White', 'Black'], 0.4],
+    ['Ring Light with Phone Holder', 'Selfie & Video Lights', '💡', 1450, 1850, '1780413747936-1df5c1255d9f', '', 'Size', ['10 inch', '12 inch'], 1.3],
+    ['20000mAh Power Bank', 'Power Banks', '🔋', 2190, 2690, '1760708825913-65a50b3dc39b', '', 'Capacity', ['10000mAh', '20000mAh'], 0.5],
+    ['Phone Tripod for Video', 'Selfie & Video Lights', '📲', 650, 850, '1576299090369-9067e4adca28', '', 'Size', ['Small', 'Tall'], 0.6],
+    ['Handheld Microphone', 'Microphones', '🎤', 1190, 1500, '1521424159246-e4a66f267e4b', '', 'Colour', ['Silver', 'Black'], 0.5],
+    ['Portable Bluetooth Speaker', 'Speakers', '🔊', 1990, 2490, '1547052178-7f2c5a20c332', '', 'Colour', ['Grey', 'Black'], 0.7],
+    ['CCTV Dome Camera', 'CCTV & WiFi', '📹', 4200, 4990, '1528312635006-8ea0bc49ec63', '', 'Set', ['1 camera', '2 cameras'], 1.2],
+    ['WiFi Router 4 Antenna', 'CCTV & WiFi', '📶', 2350, 2850, '1733810763720-4c83af0668ea', '', 'Speed', ['300 Mbps', '1200 Mbps'], 0.6],
+    ['Wired Earphones with Mic', 'Headphones & Earbuds', '🎧', 290, 390, '1608156639585-b3a032ef9689', '', 'Colour', ['White'], 0.1],
+    ['Keyboard & Mouse Set', 'Computer & Storage', '⌨️', 1450, 1800, '1768839719877-c280c9a3633f', '', 'Colour', ['White', 'Black'], 0.8],
+    ['USB Pen Drive 64GB', 'Computer & Storage', '💾', 650, 800, '1551818014-7c8ace9c1b5c', '', 'Storage', ['32GB', '64GB', '128GB'], 0.05],
+    ['Smartphone 6/128GB', 'Mobile Phones', '📱', 16990, 18990, '1511707171634-5f897ff02aa9', '', 'Storage', ['6/128GB', '8/128GB'], 0.5],
+    ['Mini LED Video Light', 'Selfie & Video Lights', '💡', 890, 1150, '1639083263284-f462092281ca', '', 'Colour', ['White light', 'Warm + white'], 0.3],
+    ['Car Phone Holder', 'Mobile Accessories', '🚗', 450, 590, '1764347923709-fc48487f2486', 'x', 'Type', ['Dashboard', 'Air vent'], 0.2],
+    ['3-in-1 Charging Cable', 'Chargers & Cables', '🔌', 350, 450, '1572721546624-05bf65ad7679', 'x', 'Length', ['1 m', '2 m'], 0.1],
+    ['Designer Phone Cover', 'Mobile Accessories', '📲', 320, 420, '1593055454503-531d165c2ed8', 'x', 'Design', ['Geometric', 'Marble', 'Stripes'], 0.1],
+    ['Phone Gimbal, No Shake', 'Selfie & Video Lights', '🎥', 7490, 8900, '1530712024539-ecd73dfb1c9d', 'x', 'Colour', ['Grey', 'Black'], 0.8],
+    ['Cream Colour Headphones', 'Headphones & Earbuds', '🎧', 2790, 3400, '1766338055584-5ffe426a7e57', 'x', 'Colour', ['Cream', 'Black'], 0.5],
+    ['Black Game Controller', 'Gaming', '🎮', 2490, 2990, '1774103249154-32adc0bf71a7', 'x', 'Colour', ['Black'], 0.4],
+    ['Retro Style Microphone', 'Microphones', '🎙️', 2650, 3200, '1772030828446-9e8531d25e7b', 'x', 'Colour', ['Black', 'Silver'], 0.9],
+    ['White Sports Smart Watch', 'Smart Watches', '⌚', 2290, 2890, '1660844817855-3ecc7ef21f12', 'x', 'Colour', ['White', 'Black'], 0.2],
+    ['Softbox Light for Studio', 'Selfie & Video Lights', '💡', 2890, 3500, '1648740678671-c37d78567ea8', 'x', 'Set', ['1 light', '2 lights'], 3.5],
+    ['LED Light Speaker', 'Speakers', '🔊', 1790, 2290, '1589256469067-ea99122bbdc4', 'x', 'Colour', ['Black'], 0.8],
+    ['Red Power Bank 10000mAh', 'Power Banks', '🔋', 1290, 1650, '1594843665794-446ce915d840', 'x', 'Colour', ['Red', 'Black'], 0.3],
+    ['Flexible Tripod', 'Selfie & Video Lights', '📲', 550, 700, '1587204760600-77d8d18d143e', 'x', 'Size', ['Small', 'Large'], 0.4],
+    ['Outdoor CCTV Camera', 'CCTV & WiFi', '📹', 3650, 4300, '1773767797729-f3ae24353399', 'x', 'Set', ['1 camera', '2 cameras'], 1],
+    ['Wireless Gaming Mouse', 'Computer & Storage', '🖱️', 990, 1290, '1615663245857-ac93bb7c39e7', 'x', 'Colour', ['Black'], 0.2],
+    ['Sports Earbuds', 'Headphones & Earbuds', '🎧', 1290, 1690, '1606220588913-b3aacb4d2f46', 'x', 'Colour', ['Black'], 0.2],
+    ['Mini Speaker with Strap', 'Speakers', '🔊', 1190, 1500, '1582978571763-2d039e56f0c3', 'x', 'Colour', ['White', 'Blue'], 0.4],
+    ['Clear Phone Cover', 'Mobile Accessories', '📲', 220, 300, '1623393945964-8f5d573f9358', 'x', 'Type', ['Clear', 'Black'], 0.1],
+    ['Long Selfie Stick', 'Selfie & Video Lights', '🤳', 350, 480, '1522860747050-bb0c1af38ae9', 'x', 'Colour', ['Red', 'Black'], 0.3],
+    ['Silver Power Bank 10000mAh', 'Power Banks', '🔋', 1390, 1750, '1706275399494-fb26bbc5da63', 'x', 'Colour', ['Silver'], 0.3],
+    ['USB WiFi Receiver', 'CCTV & WiFi', '📶', 590, 750, '1785175861969-b4518b2eaaa6', 'x', 'Speed', ['300 Mbps', '1300 Mbps'], 0.1],
+    ['Purple Clear Controller', 'Gaming', '🎮', 1890, 2390, '1777971477431-af52e769612e', 'x', 'Colour', ['Purple'], 0.4],
+    ['Mic with Floor Stand', 'Microphones', '🎤', 2150, 2600, '1585347110520-7a8a5c77af09', 'x', 'Set', ['Mic + stand'], 2.5],
+    ['USB Wall Adapter', 'Chargers & Cables', '🔌', 390, 490, '1586254116648-d33e0fada133', 'x', 'Watt', ['10W', '20W'], 0.1],
+    ['OTG & Card Reader', 'Computer & Storage', '💾', 350, 450, '1779896412017-0583c466e261', 'x', 'Type', ['Type-C', 'Micro USB'], 0.05],
+    ['Smart Watch, Round Dial', 'Smart Watches', '⌚', 3990, 4890, '1782397814273-9de066bfe7bf', 'x', 'Colour', ['Black'], 0.3],
+    ['Wireless Mini Earbuds', 'Headphones & Earbuds', '🎧', 990, 1350, '1580477371194-4593e3c7c6cf', 'x', 'Colour', ['White'], 0.2],
+  ]);
+  every('electronics');
+  Object.assign(window.ROSE_CAT_BN = window.ROSE_CAT_BN || {}, { 'Headphones & Earbuds': 'হেডফোন', 'Selfie & Video Lights': 'সেলফি ও লাইট', Microphones: 'মাইক্রোফোন', 'Mobile Accessories': 'মোবাইল এক্সেসরিজ', Gaming: 'গেমিং', 'Computer & Storage': 'কম্পিউটার', 'CCTV & WiFi': 'সিসিটিভি, ওয়াইফাই' });
+
+  // the places in every list
+  var all = {}, many = S.shopshotoi, order = Object.keys(S).filter(function (k) { return k !== 'thalabati'; });
+  order = order.map(function (k) { return k === 'shopshotoi' ? 'gadgetzone' : k === 'gadgetzone' ? 'thalabati' : k; });
+  Object.keys(S).forEach(function (k) { all[k] = S[k]; delete S[k]; });
+  order.forEach(function (k) { S[k] = all[k]; });
+  if (many) Object.defineProperty(S, 'shopshotoi', { value: many, enumerable: false, configurable: true });
 })();

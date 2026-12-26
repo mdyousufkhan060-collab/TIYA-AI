@@ -203,26 +203,29 @@
       ],
       note: ['আমাদের কথা', 'আমি নিজে যে পণ্য ব্যবহার করে ভালো পাইনি, সেটা দোকানে রাখি না। কোনটা আপনার ত্বকে মানাবে জানতে চাইলে মেসেজ দিন।', '— নাবিলা, মালিক'],
     },
+    // 🔒 Dec 27 2026 00:14 (owner): the gadget shop filled again (Gadgetbari, once Mobilebari). No made-up reviews or ratings.
     gadgetzone: {
       kind: 'electronics', font: '"Hind Siliguri",system-ui,sans-serif', bg: '#f6f8fb', line: '#e2e8f0',
-      who: 'বসুন্ধরা সিটির পাশের গ্যাজেট দোকান · অফিসিয়াল ওয়ারেন্টি',
-      facts: ['⭐ ৪.৭ · ২,৩৪০ রিভিউ', '🛡️ ওয়ারেন্টি কার্ড সহ', '📦 সিল করা বক্স'],
-      special: { p: 3, tag: 'এই সপ্তাহের অফার', title: 'নয়েজ ক্যান্সেলিং ইয়ারবাডস, গাড়ির শব্দ উধাও', sticker: 'অফার দাম' },
-      catBn: { 'Mobile Phones': 'মোবাইল', 'Earbuds & Headphones': 'ইয়ারবাডস', 'Smart Watches': 'স্মার্ট ওয়াচ', 'Power Banks': 'পাওয়ার ব্যাংক', Speakers: 'স্পিকার', 'Chargers & Cables': 'চার্জার' },
-      listTitle: 'সবচেয়ে বেশি বিক্রি', allLabel: 'সব গ্যাজেট ›', rvTitle: 'যারা কিনেছেন', moreTitle: 'আরও গ্যাজেট', btn: '+ কার্টে',
+      who: 'মোবাইল, হেডফোন, মাইক, ভিডিও লাইট · মোবাইলের সব এক্সেসরিজ',
+      facts: ['🛡️ ওয়ারেন্টি কার্ড সহ', '📦 সিল করা বক্স', '💵 হাতে পেয়ে টাকা'],
+      special: { p: 1, tag: 'নতুন গ্যাজেট', title: 'মোবাইল থেকে মাইক্রোফোন, সব এক দোকানে', sticker: 'ইয়ারবাডস' },
+      catBn: { 'Mobile Phones': 'মোবাইল', 'Headphones & Earbuds': 'হেডফোন', 'Selfie & Video Lights': 'সেলফি, লাইট', Microphones: 'মাইক', 'Mobile Accessories': 'এক্সেসরিজ', 'Chargers & Cables': 'চার্জার', 'Power Banks': 'পাওয়ার ব্যাংক', 'Smart Watches': 'স্মার্ট ওয়াচ', Speakers: 'স্পিকার', Gaming: 'গেমিং', 'Computer & Storage': 'কম্পিউটার', 'CCTV & WiFi': 'সিসিটিভি' },
+      listTitle: 'এখন যা বেশি চলছে', allLabel: 'সব গ্যাজেট ›', moreTitle: 'সব গ্যাজেট', btn: '+ কার্টে',
       list: [
-        [0, 'অ্যান্ড্রয়েড ফোন ৬.৭" ৮/১২৮', 'বড় পর্দা, ৫০০০ mAh ব্যাটারি, দেড় দিন চলে', 'বেস্টসেলার'],
-        [3, 'ANC ওয়্যারলেস ইয়ারবাডস', 'চারপাশের শব্দ কমায়, কল পরিষ্কার'],
-        [6, 'কলিং স্মার্ট ওয়াচ', 'ঘড়ি থেকেই কল ধরা আর করা যায়'],
-        [8, '২০০০০ mAh পাওয়ার ব্যাংক', 'ফোন ৪-৫ বার ফুল চার্জ'],
-        [31, '৬৫W GaN ফাস্ট চার্জার', 'ছোট আকার, ফোন আর ল্যাপটপ দুটোই'],
-        [10, 'পোর্টেবল ব্লুটুথ স্পিকার', 'পিকনিকে ১০ ঘণ্টা গান'],
+        [0, 'অ্যান্ড্রয়েড ফোন ৮/১২৮', 'বড় পর্দা, পরিষ্কার ক্যামেরা'],
+        [5, 'সেলফি স্টিক, রিমোট সহ', 'ঘুরতে গেলে সবাই এক ছবিতে', 'নতুন'],
+        [6, 'ভিডিও লাইট, স্ট্যান্ড সহ', 'লাইভ আর পণ্যের ভিডিও পরিষ্কার আসে', 'কনটেন্ট'],
+        [2, 'স্টুডিও মাইক্রোফোন, স্ট্যান্ড সহ', 'ভিডিও আর ভয়েস রেকর্ডের জন্য'],
+        [4, 'ফোনের কভার (৪ রং)', 'পড়লে ফোন বাঁচায়, হাতে পিছলায় না'],
+        [3, '৬৭W ফাস্ট চার্জার, কেবল সহ', 'অল্প সময়ে ফোন চার্জ'],
       ],
-      reviews: [
-        ['★★★★★', 'ফোনটা সিল করা বক্সে এসেছে, IMEI মিলিয়ে দেখেছি। দামও বাজারের চেয়ে কম।', 'রাকিবুল ইসলাম, বাড্ডা · ২ দিন আগে'],
-        ['★★★★☆', 'ইয়ারবাডসের ব্যাটারি ভালো। কেসটা একটু বড়, পকেটে কম আঁটে।', 'ইমরান খান, খিলক্ষেত · ১ সপ্তাহ আগে'],
+      strips: [
+        ['ভিডিও বানানোর সেট', 'সেলফি স্টিক, রিং লাইট, ট্রাইপড', 'Selfie & Video Lights', 'photo-1780413747936-1df5c1255d9f'],
+        ['ফোন সাজান', 'কভার ২২০ টাকা থেকে', 'Mobile Accessories', 'photo-1593055454503-531d165c2ed8'],
+        ['খেলা জমবে', 'কন্ট্রোলার ও হেডফোন', 'Gaming', 'photo-1612287230202-1ff1d85d1bdf'],
       ],
-      note: ['আমাদের কথা', 'আমরা কোনো কপি বা রিফারবিশড জিনিস বেচি না। ওয়ারেন্টির সমস্যা হলে আমরাই সার্ভিস সেন্টারে নিয়ে যাই, আপনাকে দৌড়াতে হবে না।', '— তুষার, মালিক'],
+      reviews: [],
+      note: ['আমাদের কথা', 'কোন গ্যাজেট আপনার ফোনের সাথে মিলবে বুঝতে না পারলে ফোনের মডেল লিখে পাঠান, আমরা মিলিয়ে বলে দেব।', '— গ্যাজেটবাড়ি'],
     },
     noorislamic: {
       kind: 'islamic', font: 'Georgia,"Noto Serif Bengali",serif', bg: '#f7faf6', line: '#e2ebde',
@@ -387,6 +390,7 @@
       '.hl-it .t{flex:1;min-width:0}.hl-it .t a{color:inherit;text-decoration:none;font-weight:700;font-size:15px}.hl-it .t p{font-size:12px;color:var(--mute,#78716c);margin:3px 0 8px;line-height:1.4}.hl-tag{font-size:10.5px;font-weight:700;color:#b45309;background:#fef3c7;border-radius:6px!important;padding:2px 7px;margin-left:6px;white-space:nowrap}' +
       '.hl-r{display:flex;justify-content:space-between;align-items:center}.hl-r b{color:var(--c,#15803d);font-size:16px}.hl-r s{color:#a8a29e;font-size:11.5px;margin-left:5px}.hl-r button{border:0;background:var(--c,#15803d);color:#fff;font-weight:700;font-size:13px;padding:8px 14px;border-radius:99px!important;cursor:pointer}' +
       '.hl-rvs{display:grid;gap:10px}@media(min-width:760px){.hl-rvs{grid-template-columns:1fr 1fr}}.hl-rv{background:var(--card,#fff);border:1px solid var(--line,var(--hlb));border-radius:16px!important;padding:13px}.hl-rv .s{color:#f59e0b}.hl-rv p{font-size:13.5px;line-height:1.45;margin:6px 0}.hl-rv small{color:var(--mute,#78716c);font-size:11.5px}' +
+      '.hl-st{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 4px}.hl-st a{position:relative;display:block;height:150px;border-radius:16px!important;overflow:hidden;color:#fff;text-decoration:none}.hl-st a:first-child{grid-column:1/-1;height:170px}.hl-st img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.hl-st a:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.72),rgba(0,0,0,.05) 70%)}.hl-st span{position:absolute;left:14px;right:12px;bottom:12px;z-index:1}.hl-st b{display:block;font:800 18px/1.2 var(--hlf)}.hl-st small{font-size:12.5px;opacity:.95}@media(min-width:760px){.hl-st{grid-template-columns:2fr 1fr 1fr}.hl-st a,.hl-st a:first-child{grid-column:auto;height:210px}}' +
       '.hl-note{margin:14px 0 6px;background:var(--c,#14532d);color:#fff;border-radius:16px!important;padding:15px 16px}.hl-note b{font:800 17px var(--hlf)}.hl-note p{font-size:13px;line-height:1.5;margin-top:5px;opacity:.92}.hl-note small{display:block;margin-top:8px;font:italic 13px var(--hlf);color:#fde68a}' +
       '</style>';
   }
@@ -415,9 +419,12 @@
           '<p>' + esc(x[2]) + '</p><div class="hl-r"><span><b>৳' + bnNum(p.price) + '</b>' + (p.old > p.price ? '<s>৳' + bnNum(p.old) + '</s>' : '') + '</span><button type="button" onclick="__rose.add(' + p.id + ')">' + esc(h.btn || '+ নিন') + '</button></div></div></div>';
       }).join('') + '</div>';
       if (h.reviews.length) out += '<div class="hl-h"><b>' + esc(h.rvTitle || 'যারা খেয়েছেন') + '</b></div><div class="hl-rvs">' + h.reviews.map(function (r) { return '<div class="hl-rv"><div class="s">' + r[0] + '</div><p>“' + esc(r[1]) + '”</p><small>' + esc(r[2]) + ' · ✓ কিনেছেন</small></div>'; }).join('') + '</div>';
+      // 🔒 Dec 27 2026 00:14 (owner: "নিচের ব্যানারগুলো ইউনিক করো"): lower banners — one wide, then two small; only shops with 'strips' have them
+      if (h.strips) out += '<div class="hl-st">' + h.strips.map(function (x) { return '<a href="#/c/' + encodeURIComponent(x[2]) + '"><img src="' + esc(c.bimg(x[3])) + '" alt="" loading="lazy"><span><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></span></a>'; }).join('') + '</div>';
       out += '<div class="hl-note"><b>' + esc(h.note[0]) + '</b><p>' + esc(h.note[1]) + '</p><small>' + esc(h.note[2]) + '</small></div>';
+      // 🔒 Dec 27 2026 00:20 (owner: "ক্যাটাগরি ছাড়া যেন প্রোডাক্টগুলো দেখা যায়, নিচে স্ক্রল করলে"): all the other products, not only 8
       var used = {}; HL.forEach(function (x) { used[x[0]] = 1; });
-      out += '<div class="hl-h"><b>' + esc(h.moreTitle || 'আরও খাবার') + '</b><a href="#/all">সব দেখুন ›</a></div></div><div class="grid">' + P.filter(function (p) { return !used[p.id]; }).slice(0, 8).map(c.card).join('') + '</div>';
+      out += '<div class="hl-h"><b>' + esc(h.moreTitle || 'আরও খাবার') + '</b><a href="#/all">সব দেখুন ›</a></div></div><div class="grid">' + P.filter(function (p) { return !used[p.id]; }).map(c.card).join('') + '</div>';
       return out + (c.trust ? c.trust() : '');
     },
   };
