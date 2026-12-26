@@ -4,6 +4,7 @@ import { installClientApi } from './lib/clientApi';
 import { installLastBar } from './lib/lastBar';
 import { startErrorCatch } from './lib/errorCatch';
 import { startPhotoPick } from './lib/photoPick';
+import './lib/editReturn'; // 🔒 Dec 26 2026: sign in from the video editor goes back to the editor
 import './index.css';
 import './styles/square.css'; // 🔒 Dec 19 2026 (owner): square corners everywhere
 

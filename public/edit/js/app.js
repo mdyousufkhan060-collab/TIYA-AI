@@ -8,6 +8,7 @@ import * as player from './player.js';
 import { TOOL_ICONS } from './icons.js';
 import { openNewPick, newPickOpen, closeNewPick } from './newpick.js'; // 🔒 Dec 26 2026
 import { closeAudioPage } from './audiopage.js';
+import { meInit, meDraw, mePop, endingOff } from './mepage.js'; // 🔒 Dec 26 2026 (owner's pictures of the ME pages)
 import { openPrompter, prompterOpen, closePrompter } from './prompter.js';
 
 const $ = id => document.getElementById(id);
@@ -189,6 +190,7 @@ function showTab(t, push = true) {
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.dataset.page === t));
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('a', b.dataset.tab === t));
   if (t === 'library' || t === 'edit') drawProjects();
+  if (t === 'me') meDraw();
   if (push) history.pushState({ s: 'home', tab: t }, '', '/edit/' + (t === 'edit' ? '' : '#' + t));
 }
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
@@ -197,6 +199,7 @@ $('menuBtn').onclick = () => $('drawer').classList.add('on');
 $('drawer').querySelector('.sh').onclick = () => $('drawer').classList.remove('on');
 
 function openEditor(P, existing) {
+  if (!existing && endingOff()) P.endBanner = false;
   setProject(P);
   $('home').classList.add('hide'); $('editor').classList.remove('hide');
   history.pushState({ s: 'editor' }, '', '/edit/#editor');
@@ -214,6 +217,7 @@ function leaveEditor() {
 window.addEventListener('popstate', e => {
   const st = e.state || {};
   if (prompterOpen()) { closePrompter(); return; }
+  if (mePop(st)) return;
   if (newPickOpen()) { if (closeNewPick() === 'look') history.pushState({ s: 'home', tab, np: 1 }, '', '/edit/#new'); return; }
   if (closeAudioPage()) { history.pushState({ s: 'editor' }, '', '/edit/#editor'); return; } // Dec 26 2026
   { const xs = document.getElementById('xsheet'); if (xs && xs.classList.contains('on')) return; }
@@ -247,6 +251,7 @@ $('installBtn').onclick = async () => {
 };
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 
+meInit({ tab: showTab, toast, projects: listProjects, newVideo: () => $('newVideo').onclick(), open: async id => { const P = await openProject(id); if (P) openEditor(P, true); else toast('Could not open the project'); } });
 const h = location.hash.replace('#', '');
 history.replaceState({ s: 'home', tab: 'edit' }, '', '/edit/');
 showTab(['templates', 'ai', 'library', 'me'].includes(h) ? h : 'edit', false);
