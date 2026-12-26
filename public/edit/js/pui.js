@@ -1,7 +1,7 @@
 // 🔒 Dec 25 2026 (owner 11:25). Own file. The controls of the clip panel: tab bar, folding rows with a tick, slider + number + arrows, lists, switches.
 import { S, on, findItem, snapshot, scheduleSave, emit, change } from './store.js';
 import * as player from './player.js';
-import { kfToggle, kfState } from './keyframes.js';
+import { kfToggle, kfState, kfNext } from './keyframes.js';
 import { toast } from './tools.js';
 
 export const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
@@ -37,7 +37,7 @@ export function section(b, o) {
   if (o.set) h.querySelector('.pu-ck').onclick = async e => { const q = e.currentTarget; if (q.disabled) return; q.disabled = true; try { await o.set(!o.on()); } finally { q.disabled = false; } q.classList.toggle('on', !!o.on()); s.classList.toggle('off', !o.on()); };
   h.querySelector('.pu-t').onclick = () => { if (o.body === false) return h.querySelector('.pu-ck') && h.querySelector('.pu-ck').click(); shut[id] = !open(); draw(); };
   if (o.right) h.appendChild(o.right); if (o.reset) { const r = el('button', 'pu-i', IC.reset); r.title = 'Reset'; r.setAttribute('aria-label', 'Reset ' + o.t); r.onclick = () => o.reset(); h.appendChild(r); }
-  if (o.kf) { const k = el('button', 'pu-i pu-k', IC.kf); k.title = 'Keyframe'; k.setAttribute('aria-label', 'Keyframe'); const d = () => k.classList.toggle('on', kfState() === 'remove'); k.onclick = () => { const m = kfToggle(); if (m) toast(m); player.refresh(); d(); }; d(); follow(d); h.appendChild(k); }
+  if (o.kf) { const k = el('button', 'pu-i pu-k', IC.kf); k.title = 'Keyframe'; k.setAttribute('aria-label', 'Keyframe'); const d = () => k.classList.toggle('on', kfState() === 'remove'); k.onclick = () => { const m = kfToggle(); if (m) toast(m); player.refresh(); d(); }; d(); follow(d); const jump = (n, p, l) => { const q = el('button', 'pu-i pu-j', I(`<path d="${p}"/>`, 12)); q.title = l; q.setAttribute('aria-label', l); const z = () => q.classList.toggle('dim', kfNext(S.sel && findItem(S.sel.id), n) == null); q.onclick = () => { const t = kfNext(S.sel && findItem(S.sel.id), n); if (t != null) { player.pause(); player.seek(t); } }; z(); follow(z); return q; }; h.append(jump(-1, 'M15 5l-7 7 7 7', 'Previous keyframe'), k, jump(1, 'M9 5l7 7-7 7', 'Next keyframe')); } // 🔒 Dec 26 2026 15:53: ‹ ◇ ›
   if (o.set) s.classList.toggle('off', !o.on()); s.append(h, bd); draw(); b.appendChild(s); return bd;
 }
 export function soon(b, names) { for (const n of names) b.appendChild(el('div', 'pu-s pu-soon', `<div class="pu-h"><span class="pu-ck"></span><span class="pu-t">${n}</span><span class="sp"></span><em>SOON</em></div>`)); }

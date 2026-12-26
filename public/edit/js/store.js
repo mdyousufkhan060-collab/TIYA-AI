@@ -192,6 +192,7 @@ export async function saveNow() {
 export function usedMedia(P) {
   const ids = new Set();
   for (const k of ['clips', 'overlays', 'audios']) for (const it of P[k]) { if (it.media) ids.add(it.media); if (it.cleanMedia) ids.add(it.cleanMedia); if (it.slowm) ids.add(it.slowm.o); }
+  for (const l of P.lines || []) if (l.d) for (const id of usedMedia({ clips: [], overlays: [], audios: [], ...l.d })) ids.add(id); // 🔒 Dec 26 2026: the other timelines (timelines.js)
   for (const id of P.pool || []) ids.add(id); // 🔒 Dec 25 2026: PC media library (desklib.js)
   for (const c of P.clips) if (c.sub) for (const id of usedMedia(c.sub)) ids.add(id); // compound clip: what it was made of
   if (P.coverCfg && P.coverCfg.item && P.coverCfg.item.media) ids.add(P.coverCfg.item.media); // the cover's photo

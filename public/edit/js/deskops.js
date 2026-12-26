@@ -54,7 +54,7 @@ export function remove(ripple) {
   change(P => { takeOut(P, ids, !cfg.magnet && !ripple); for (const k of ['overlays', 'texts', 'audios', 'fxs']) P[k] = (P[k] || []).filter(x => !ids.has(x.id)); }); clearChoice(); return true;
 }
 let clip = null, look = null;
-export const hasClip = () => !!clip, hasLook = () => !!look;
+export const hasClip = () => !!clip, hasLook = () => !!look, clipCount = () => (clip ? clip.length : 0), lookNow = () => look, setLook = l => { look = l; };
 export function copy() {
   const L = items(); if (!L.length) return toast('Choose something on the timeline first'); const t0 = Math.min(...L.map(x => startOf(x.it)));
   clip = L.map(x => ({ kind: x.kind, off: startOf(x.it) - t0, it: copyOf(x.it) })); toast(L.length > 1 ? L.length + ' items copied' : 'Copied');

@@ -3,6 +3,7 @@
 // overlays: the held one moves along the time and stops softly at the playhead and at cuts. A quick swipe still only scrolls.
 import { S, media, layout, clipDur, findItem, snapshot, change, scheduleSave, emit, select } from './store.js';
 import { lanesOf, toLane, MAX_LANE } from './lanes.js'; // 🔒 Dec 26 2026 15:42: up and down
+import { mates } from './multi.js'; import { layerToMain } from './deskops.js'; // 🔒 Dec 26 2026 15:53: a group moves together; an overlay can go into the main track
 import { srcOf } from './speedcurve.js';
 import { frameAt } from './strip.js';
 import * as player from './player.js';
@@ -56,7 +57,7 @@ function moveClip() {
 // ---------- text, stickers, sounds, overlays ----------
 function liftItem() {
   const { it, kind, b } = H, P = S.P, L = layout(P), cuts = new Set([0, S.t]); for (const l of L) { cuts.add(l.start); cuts.add(l.end); } for (const x of P[LIST[kind]]) if (x !== it) { cuts.add(x.start); cuts.add(x.start + lenOf(kind, x)); }
-  H.cuts = [...cuts]; H.s0 = it.start; H.sl = T.sc.scrollLeft; H.end = L.length ? L[L.length - 1].end : Infinity; H.snap = null; b.classList.add('lift'); const line = document.createElement('div'); line.className = 'hm-line'; T.inner.appendChild(line); H.line = line;
+  H.cuts = [...cuts]; H.s0 = it.start; H.mates = mates(it).map(x => ({ it: x, s: x.start, b: T.inner.querySelector(`.blk[data-id="${x.id}"]`) })); H.min = Math.max(0, ...H.mates.map(m => H.s0 - m.s)); H.sl = T.sc.scrollLeft; H.end = L.length ? L[L.length - 1].end : Infinity; H.snap = null; b.classList.add('lift'); const line = document.createElement('div'); line.className = 'hm-line'; T.inner.appendChild(line); H.line = line;
   // up and down: the lanes show while the piece is in the hand (lanes.js)
   H.l0 = H.lane = lanesOf(P).at.get(it.id) || 0; H.top0 = b.offsetTop; H.st = T.sc.scrollTop; H.ih = T.inner.offsetHeight; const bed = document.createElement('div'); bed.className = 'hm-bed'; T.inner.insertBefore(bed, T.inner.firstChild); H.bed = bed;
 }
@@ -64,13 +65,14 @@ function moveLane() {
   const r = T.sc.getBoundingClientRect(), h = T.laneH(), dn = H.y - (r.bottom - 30), up = r.top + 46 - H.y, v = dn > 0 ? Math.min(1, dn / 30) : up > 0 ? -Math.min(1, up / 30) : 0;
   if (v) { const room = T.laneTop() + (MAX_LANE + 1) * h; if (v > 0 && T.sc.scrollTop + r.height > T.inner.offsetHeight - h && T.inner.offsetHeight < room) T.inner.style.height = T.inner.offsetHeight + h + 'px'; T.sc.scrollTop += v * 7; }
   const dy = H.y - H.y0 + T.sc.scrollTop - H.st, lane = Math.max(0, Math.min(MAX_LANE, Math.round((H.top0 + dy - T.laneTop()) / h))); H.b.style.top = Math.max(T.laneTop() - 6, H.top0 + dy) + 'px';
-  if (lane !== H.lane) { H.lane = lane; buzz(6); } H.bed.style.cssText = `display:block;top:${T.laneTop() + lane * h - 2}px;height:${h}px`;
+  const y = H.y - r.top + T.sc.scrollTop, main = H.kind === 'overlay' && !H.mates.length && y < T.rowTop() + T.rowH() + 2; if (main) H.b.style.top = Math.max(2, H.top0 + dy) + 'px'; if (main !== !!H.main) { H.main = main; buzz(10); }
+  if (lane !== H.lane) { H.lane = lane; buzz(6); } H.bed.style.cssText = main ? `display:block;top:${T.rowTop() - 3}px;height:${T.rowH() + 6}px` : `display:block;top:${T.laneTop() + lane * h - 2}px;height:${h}px`; H.bed.classList.toggle('mn', main);
 }
 function moveItem() {
   if (H.up) moveLane(); if (!H.moved) return; const { it, kind, b } = H, e = edge(), pps = T.pps(), len = lenOf(kind, it); if (e) T.sc.scrollLeft += e;
   let s = H.s0 + (H.x - H.x0 + T.sc.scrollLeft - H.sl) / pps, best = 8 / pps, at = null; for (const c of H.cuts) for (const q of [c, c - len]) { const d = Math.abs(s - q); if (d < best && q >= 0) { best = d; at = [q, c]; } }
-  if (at) s = at[0]; s = Math.max(0, Math.min(s, H.end - Math.min(0.3, len))); const key = at ? at[1] : null; if (key !== H.snap) { H.snap = key; if (at) buzz(6); H.line.style.cssText = at ? `display:block;left:${T.pad() + at[1] * pps}px` : ''; }
-  if (Math.abs(s - it.start) < 1e-4) return; if (!H.kept) { snapshot(); H.kept = true; } it.start = +s.toFixed(4); b.style.left = T.pad() + it.start * pps + 'px'; T.live();
+  if (at) s = at[0]; s = Math.max(H.min, Math.min(s, H.end - Math.min(0.3, len))); const key = at ? at[1] : null; if (key !== H.snap) { H.snap = key; if (at) buzz(6); H.line.style.cssText = at ? `display:block;left:${T.pad() + at[1] * pps}px` : ''; }
+  if (Math.abs(s - it.start) < 1e-4) return; if (!H.kept) { snapshot(); H.kept = true; } it.start = +s.toFixed(4); b.style.left = T.pad() + it.start * pps + 'px'; for (const m of H.mates) { m.it.start = +Math.max(0, m.s + it.start - H.s0).toFixed(4); if (m.b) m.b.style.left = T.pad() + m.it.start * pps + 'px'; } T.live();
 }
 
 function drop(cancel) {
@@ -81,7 +83,8 @@ function drop(cancel) {
     if (!cancel && h.to !== h.from) { change(P => { const [c] = P.clips.splice(h.from, 1); P.clips.splice(h.to, 0, c); }, 'project'); const l = layout(S.P).find(q => q.clip.id === h.it.id); if (l) player.seek(l.start + 0.01); buzz(10); }
     select('clip', h.it.id);
   } else {
-    h.line.remove(); h.bed.remove(); h.b.classList.remove('lift'); if (h.up && !cancel && (h.lane !== h.l0 || h.kept)) { if (!h.kept) snapshot(); h.kept = true; toLane(S.P, h.it.id, h.lane); } const t = T.sc.scrollLeft / T.pps(), ran = Math.abs(T.sc.scrollLeft - h.sl) > 2; H = null; if (ran) player.seek(Math.max(0, t));
+    h.line.remove(); h.bed.remove(); h.b.classList.remove('lift');
+    if (h.main && !cancel) { const at = h.it.start; if (h.kept) { h.it.start = h.s0; S.undo.pop(); } H = null; late = false; layerToMain(h.it.id, at); const l = layout(S.P).find(q => q.clip.id === h.it.id); if (l) player.seek(l.start + 0.01); buzz(10); select('clip', h.it.id); return T.render(); } if (h.up && !cancel && (h.lane !== h.l0 || h.kept)) { if (!h.kept) snapshot(); h.kept = true; toLane(S.P, h.it.id, h.lane); } const t = T.sc.scrollLeft / T.pps(), ran = Math.abs(T.sc.scrollLeft - h.sl) > 2; H = null; if (ran) player.seek(Math.max(0, t));
     if (h.kept) { scheduleSave(); emit('edit'); buzz(10); } select(h.kind, h.it.id);
   }
   late = false; T.render();

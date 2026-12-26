@@ -79,6 +79,10 @@ export const TOOL_ICONS = {
   draw: I('<path d="M14 4l6 6-11 11H3v-6z"/>'),
   aitext: I('<path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/>'),
   tfont: I('<path d="M6 20V4h11M6 12h8"/>'),
+  // 🔒 Dec 26 2026 15:53: multi.js
+  graphs: I('<path d="M4 4v16h16"/><path d="M7 17c7 0 4-11 12-11"/>'), mselect: I('<rect x="3" y="3" width="13" height="13"/><path d="M8 20h12V8M6.500 9.500l2.500 2.500 4-5"/>'), mdone: I('<path d="M4 12.500l5.500 5.500L20 7"/>'), mall: I('<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>'),
+  mcopy: I('<rect x="8" y="8" width="12" height="13"/><path d="M4 16V3h12"/>'), mpaste: I('<path d="M8 5H5v16h14V5h-3"/><rect x="8" y="3" width="8" height="4"/><path d="M12 11v6M9 14h6"/>'), mcut: I(scissors), mgroup: I('<path d="M3 7V3h4M21 7V3h-4M3 17v4h4M21 17v4h-4"/><rect x="7" y="7" width="7" height="6"/><rect x="11" y="11" width="7" height="6"/>'), mungroup: I('<rect x="3" y="3" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/><path d="M15 9l5-5M9 15l-5 5"/>'),
+  mcopylook: I('<path d="M4 4h12v5H4zM16 6.500h4V12h-9v3"/><path d="M9.500 15h3v6h-3z"/>'), mpastelook: I('<path d="M4 4h12v5H4zM16 6.500h4V12h-9v3"/><path d="M9.500 15h3v6h-3z" fill="currentColor"/>'), mdup: null, mdel: null,
   alleffects: null, allfilters: null, alladjust: null,
 };
-TOOL_ICONS.endingoff = TOOL_ICONS.delete; TOOL_ICONS.alleffects = TOOL_ICONS.effects; TOOL_ICONS.allfilters = TOOL_ICONS.filters; TOOL_ICONS.alladjust = TOOL_ICONS.adjust;
+TOOL_ICONS.endingoff = TOOL_ICONS.mdel = TOOL_ICONS.delete; TOOL_ICONS.mdup = TOOL_ICONS.duplicate; TOOL_ICONS.alleffects = TOOL_ICONS.effects; TOOL_ICONS.allfilters = TOOL_ICONS.filters; TOOL_ICONS.alladjust = TOOL_ICONS.adjust;

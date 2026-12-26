@@ -5,6 +5,7 @@ import * as player from './player.js';
 import { frameAt, clearWants } from './strip.js';
 import { kfMarks, kfShift } from './keyframes.js';
 import { lanesOf } from './lanes.js'; import { fxLabel } from './fxpiece.js'; import { getFilter } from './render.js'; import { peaks, RATE } from './deskwave.js'; // 🔒 Dec 26 2026 15:42
+import { multiOn } from './multi.js'; import * as ops from './deskops.js'; // 🔒 Dec 26 2026 15:53: several pieces chosen
 import { initHold, held, later } from './holdmove.js'; // 🔒 Dec 25 2026 18:16: press, then take a piece to another place
 import { endingBlock, endingWidth, bindEnding, edgeTick, endLen } from './ending.js';
 
@@ -43,6 +44,7 @@ export function initTimeline(el, opts) {
   initHold({ sc, inner, host, pps: () => pps, pad, rowTop: () => TOP, rowH: () => ROW, laneTop: () => laneTop, laneH: LH, render: () => renderTimeline(), live: renderLive });
   window.addEventListener('resize', () => renderTimeline());
 }
+const cls = id => (multiOn() ? (ops.isChosen(id) ? ' sel2' : '') : S.sel && S.sel.id === id ? ' sel' : '');
 export function zoom(f) { setPps(pps * f); }
 let zoomRaf = 0, pinch = false;
 function setPps(v) { pps = Math.max(8, Math.min(400, v)); cancelAnimationFrame(zoomRaf); zoomRaf = requestAnimationFrame(() => renderTimeline()); }
@@ -68,7 +70,7 @@ export function renderTimeline() {
   html.push(`<div class="trow" style="top:${y}px;width:${width}px;height:${ROW}px">`);
   L.forEach((l, i) => {
     const m = media.get(l.clip.media) || {};
-    const sel = S.sel && S.sel.id === l.clip.id ? ' sel' : '';
+    const sel = cls(l.clip.id);
     const sp = hasCurve(l.clip) ? ' · Curve' : l.clip.speed !== 1 ? ` · ${+(+l.clip.speed).toFixed(2)}x` : '';
     html.push(`<div class="blk v${sel}" data-kind="clip" data-id="${l.clip.id}" style="left:${p + l.start * pps}px;width:${Math.max(6, l.dur * pps)}px">${filmstrip()}${sel ? `<span class="lb">${l.dur.toFixed(1)}s${sp}${l.clip.reverse ? ' · ⟲' : ''}</span>` : ''}<div class="hl"></div><div class="hr"></div></div>`);
     if (i < L.length - 1) {
@@ -85,7 +87,7 @@ export function renderTimeline() {
   y += ROW + GAP;
   // the lanes: every piece may lie on any of them (lanes.js, 🔒 Dec 26 2026 15:42)
   laneTop = y; const { at, n } = lanesOf(P), nm = it => (media.get(it.media) || {}).name || '';
-  const put = (kind, it, st, d, c, label, inside = '') => html.push(`<div class="blk ${c}${S.sel && S.sel.id === it.id ? ' sel' : ''}" data-kind="${kind}" data-id="${it.id}" style="top:${y + at.get(it.id) * LH()}px;height:${SUB}px;left:${p + st * pps}px;width:${Math.max(6, d * pps)}px">${inside}${label ? `<span class="lb">${escapeHtml(label)}</span>` : ''}<div class="hl"></div><div class="hr"></div></div>`);
+  const put = (kind, it, st, d, c, label, inside = '') => html.push(`<div class="blk ${c}${cls(it.id)}${it.grp ? ' gr' : ''}" data-kind="${kind}" data-id="${it.id}" style="top:${y + at.get(it.id) * LH()}px;height:${SUB}px;left:${p + st * pps}px;width:${Math.max(6, d * pps)}px">${inside}${label ? `<span class="lb">${escapeHtml(label)}</span>` : ''}<div class="hl"></div><div class="hr"></div></div>`);
   for (const o of P.overlays) put('overlay', o, o.start, clipDur(o), 'o', '', filmstrip());
   for (const x of P.fxs || []) put('fx', x, x.start, clipDur(x), 'f f-' + x.fxk, fxLabel(x, k => (getFilter(k) || {}).n));
   for (const x of P.texts) put('text', x, x.start, x.dur, x.kind === 'sticker' ? 's' : 't', (x.text || (x.name ? '★ ' + x.name : '')).replace(/\n/g, ' ').slice(0, 40));
@@ -156,7 +158,7 @@ function bind() {
       if (b._dragged) { b._dragged = false; return; }
       if (e.target.classList.contains('hl') || e.target.classList.contains('hr')) return;
       const id = b.dataset.id, kind = b.dataset.kind;
-      if (S.sel && S.sel.id === id) select(null); else select(kind, id);
+      if (multiOn()) return ops.toggle(id); if (S.sel && S.sel.id === id) select(null); else select(kind, id);
     });
     // trim with the handles; move the whole block (not main clips) when selected
     const startDrag = (e, mode) => {

@@ -24,6 +24,7 @@ import { openCover } from './coverpage.js';
 import { ratioPanel } from './ratiopanel.js';
 import { VISION_ACTIONS } from './visiontools.js';
 import { lanesOf, keepLanes, toLane, LANE_KINDS } from './lanes.js'; import { draftFx } from './fxpiece.js'; // 🔒 Dec 26 2026 15:42
+import * as multi from './multi.js'; // 🔒 Dec 26 2026 15:53: Select, Copy, Paste, Group, Graphs on the phone
 import { clipPanel } from './clippanel.js'; // 🔒 Dec 25 2026 11:25: Video · Audio · Speed · Animation · Adjust
 import { soundOf } from './soundchain.js';
 import { hasCurve, cutCurve, usedAt, srcOf, timeAt } from './speedcurve.js';
@@ -206,7 +207,8 @@ export const getGroup = () => group;
 export function setGroup(g) { group = g; emit('select'); }
 const TEXT_GROUP = [['addtext', 'A+', 'Add text', 'ok'], ['captions', 'CC', 'Auto Captions', 'ok'], ['textfx', '✦', 'Text effects', 'ok'], ['texttpl', '▤', 'Text template', 'ok'], ['stickers', '☺', 'Stickers', 'ok'], ['draw', '✎', 'Draw', 'ok'], ['aitext', '✦', 'AI text FX', 'soon']];
 const AUDIO_GROUP = [['extractpick', '♫', 'Extract', 'ok'], ['sounds', '♫', 'Sounds', 'ok'], ['sfx', '✦', 'Sound FX', 'ok'], ['record', '🎙', 'Record', 'ok'], ['tts', '♪', 'Text to audio', 'ok'], ['rights', '©', 'Copyright', 'ok']];
-export function toolsFor(sel) {
+export const toolsFor = sel => multi.withMulti(toolsOf(sel), sel, selected(), ADD_TOOLS); // 🔒 Dec 26 2026 15:53: multi.js
+function toolsOf(sel) {
   if (!sel && group === 'retouch') group = null;
   if (sel && sel.kind === 'ending') return ENDING_TOOLS;
   const it = selected();
@@ -232,7 +234,7 @@ export async function runTool(id, state) {
   if (state === 'soon') return toast(SOON_MSG);
   if (id !== 'endingoff' && S.t > totalDur(S.P)) player.seek(Math.max(0, totalDur(S.P) - 0.05)); // nothing is added after the ending
   const it = selected(), P = S.P;
-  const A = ACTIONS[id];
+  const A = ACTIONS[id] || multi.RUN[id];
   if (A) return A(it, P);
 }
 /** a tool on an item that is not in the timeline's lists (cover page) */
@@ -686,7 +688,7 @@ async function voiceMode(it, mode) {
 }
 // play just the changed part on the preview at once (like CapCut), then stop
 let pvT = 0;
-function previewPart(t0, len) {
+export function previewPart(t0, len) {
   clearTimeout(pvT); const end = totalDur(S.P);
   t0 = Math.max(0, Math.min(t0, Math.max(0, end - 0.1)));
   player.pause(); player.seek(t0); player.play();
