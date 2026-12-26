@@ -179,6 +179,18 @@
         [3, 'কাঠের ঢাকনার কাচের জার (৫টা)', 'চাল, ডাল, চিনি, মসলা গুছিয়ে রাখুন'],
         [4, 'রঙিন প্লাস্টিকের জার (৩টা)', 'পড়লে ভাঙে না, মুড়ি-বিস্কুট রাখার জন্য'],
       ],
+      slides: [
+        ['photo-1551051828-9ef7b1303a05', 'মেহমান এলে', 'ফুলেল টি-সেট, কেটলি সহ', '#/c/Cups%20%26%20Mugs', '৳২,৪৫০', '৬ জনের'],
+        ['photo-1777613112814-0ffd5df34853', 'মাটির জিনিস', 'মাটির প্লেট, কলস, ডিনার সেট', '#/c/Clay%20Items', '৳২২০', 'থেকে শুরু'],
+        ['photo-1739281468485-dfb4231a004d', 'ঘর সাজান', 'শোপিস আর দেয়ালের ছবি', '#/c/Showpieces', '৳৬৫০', 'থেকে শুরু'],
+        ['photo-1686820740642-5a1fcd0300a9', 'রান্নাঘর গোছান', 'কাচের আর প্লাস্টিকের জার', '#/c/Jars', '৳১৯০', 'থেকে শুরু'],
+        ['photo-1571987530791-58e3e7744d99', 'রোজকার টেবিল', 'প্লেট, বাটি, গ্লাস', '#/c/Plates%20%26%20Bowls', '', ''],
+      ],
+      strips: [
+        ['গ্রামের ছোঁয়া', 'মাটির কলস, প্লেট আর হাঁড়ি', 'Clay Items', 'photo-1510828561531-05a3388f6d3d'],
+        ['খালি দেয়াল', 'ফ্রেমে বাঁধানো ছবি', 'Wall Pictures', 'photo-1568842377941-63a9550044bf'],
+        ['বসার ঘর', 'শোপিস', 'Showpieces', 'photo-1551754809-831e7bd2deed'],
+      ],
       reviews: [],
       note: ['আমাদের কথা', 'কাচ, মাটি আর সিরামিকের জিনিস মোটা মোড়কে শক্ত বাক্সে পাঠাই। ডেলিভারির লোকের সামনে খুলে দেখুন, ভাঙা থাকলে জানান, বদলে দেব।', '— থালাবাটি'],
     },
@@ -218,6 +230,13 @@
         [2, 'স্টুডিও মাইক্রোফোন, স্ট্যান্ড সহ', 'ভিডিও আর ভয়েস রেকর্ডের জন্য'],
         [4, 'ফোনের কভার (৪ রং)', 'পড়লে ফোন বাঁচায়, হাতে পিছলায় না'],
         [3, '৬৭W ফাস্ট চার্জার, কেবল সহ', 'অল্প সময়ে ফোন চার্জ'],
+      ],
+      slides: [
+        ['photo-1678852524356-08188528aed9', 'নতুন গ্যাজেট', 'মোবাইল থেকে মাইক্রোফোন, সব এক দোকানে', '#/all', '৪৮', 'গ্যাজেট'],
+        ['photo-1595406236320-a9aa2a54a00e', 'ভিডিও বানান', 'লাইট, সেলফি স্টিক আর ট্রাইপড', '#/c/Selfie%20%26%20Video%20Lights', '৳৩৫০', 'থেকে শুরু'],
+        ['photo-1535157412991-2ef801c1748b', 'ফোন সাজান', 'কভার, চার্জার, হোল্ডার', '#/c/Mobile%20Accessories', '৳২২০', 'থেকে শুরু'],
+        ['photo-1505740420928-5e560c06d30e', 'গান শুনুন', 'হেডফোন ও ইয়ারবাডস', '#/c/Headphones%20%26%20Earbuds', '৳২৯০', 'থেকে শুরু'],
+        ['photo-1774103249154-32adc0bf71a7', 'খেলা জমবে', 'গেম কন্ট্রোলার', '#/c/Gaming', '', ''],
       ],
       strips: [
         ['ভিডিও বানানোর সেট', 'সেলফি স্টিক, রিং লাইট, ট্রাইপড', 'Selfie & Video Lights', 'photo-1780413747936-1df5c1255d9f'],
@@ -390,10 +409,20 @@
       '.hl-it .t{flex:1;min-width:0}.hl-it .t a{color:inherit;text-decoration:none;font-weight:700;font-size:15px}.hl-it .t p{font-size:12px;color:var(--mute,#78716c);margin:3px 0 8px;line-height:1.4}.hl-tag{font-size:10.5px;font-weight:700;color:#b45309;background:#fef3c7;border-radius:6px!important;padding:2px 7px;margin-left:6px;white-space:nowrap}' +
       '.hl-r{display:flex;justify-content:space-between;align-items:center}.hl-r b{color:var(--c,#15803d);font-size:16px}.hl-r s{color:#a8a29e;font-size:11.5px;margin-left:5px}.hl-r button{border:0;background:var(--c,#15803d);color:#fff;font-weight:700;font-size:13px;padding:8px 14px;border-radius:99px!important;cursor:pointer}' +
       '.hl-rvs{display:grid;gap:10px}@media(min-width:760px){.hl-rvs{grid-template-columns:1fr 1fr}}.hl-rv{background:var(--card,#fff);border:1px solid var(--line,var(--hlb));border-radius:16px!important;padding:13px}.hl-rv .s{color:#f59e0b}.hl-rv p{font-size:13.5px;line-height:1.45;margin:6px 0}.hl-rv small{color:var(--mute,#78716c);font-size:11.5px}' +
+      '.hl-hs{position:relative;height:220px}.hl-hs .hl-hero{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .7s}.hl-hs .hl-hero.on{opacity:1;pointer-events:auto}.hl-hs .hl-hero.on img{animation:hlz 4.5s ease-out both}@keyframes hlz{from{transform:scale(1.08)}to{transform:scale(1)}}.hl-dt{position:absolute;left:18px;bottom:14px;z-index:2;display:flex;gap:5px}.hl-dt s{width:7px;height:7px;border-radius:99px!important;background:rgba(255,255,255,.5);text-decoration:none;transition:width .3s}.hl-dt s.on{width:20px;background:#fff}@media(min-width:760px){.hl-hs,.hl-hs .hl-hero{height:300px}}@media(prefers-reduced-motion:reduce){.hl-hs .hl-hero.on img{animation:none}}' +
+      '.hl-up{margin:18px 0 4px;background:var(--card,#fff);border:1px solid var(--line,var(--hlb));border-radius:16px!important;padding:14px}.hl-up b{font:800 17px var(--hlf)}.hl-up p{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 0}.hl-up span{font-size:13px;font-weight:600;border:1.5px solid var(--c,#15803d);border-radius:99px!important;padding:5px 11px}.hl-up em{display:block;font-style:normal;font-size:12.5px;color:var(--mute,#78716c);margin-top:12px}.hl-up .m span{font-size:12px;font-weight:500;border:1px solid var(--line,var(--hlb));padding:4px 9px}' +
       '.hl-st{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 4px}.hl-st a{position:relative;display:block;height:150px;border-radius:16px!important;overflow:hidden;color:#fff;text-decoration:none}.hl-st a:first-child{grid-column:1/-1;height:170px}.hl-st img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.hl-st a:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.72),rgba(0,0,0,.05) 70%)}.hl-st span{position:absolute;left:14px;right:12px;bottom:12px;z-index:1}.hl-st b{display:block;font:800 18px/1.2 var(--hlf)}.hl-st small{font-size:12.5px;opacity:.95}@media(min-width:760px){.hl-st{grid-template-columns:2fr 1fr 1fr}.hl-st a,.hl-st a:first-child{grid-column:auto;height:210px}}' +
       '.hl-note{margin:14px 0 6px;background:var(--c,#14532d);color:#fff;border-radius:16px!important;padding:15px 16px}.hl-note b{font:800 17px var(--hlf)}.hl-note p{font-size:13px;line-height:1.5;margin-top:5px;opacity:.92}.hl-note small{display:block;margin-top:8px;font:italic 13px var(--hlf);color:#fde68a}' +
       '</style>';
   }
+  var KBN = { furniture: 'ফার্নিচার', craft: 'হাতে তৈরি জিনিস', hometex: 'চাদর ও পর্দা', kitchen: 'রান্নাঘরের যন্ত্র', homeware: 'কাপ, প্লেট, জার', plants: 'গাছ ও বীজ', fashion: 'জামা-কাপড়', shoes: 'জুতা', jewel: 'ব্যাগ ও গহনা', baby: 'শিশুর জিনিস, খেলনা', pet: 'পোষা প্রাণীর জিনিস', hardware: 'হার্ডওয়্যার ও ইলেকট্রিক', auto: 'গাড়ি ও বাইকের জিনিস', stationery: 'স্টেশনারি', gift: 'গিফট ও ফুল', sports: 'খেলার জিনিস', service: 'সার্ভিস', food: 'খাবার', cake: 'কেক ও মিষ্টি', grocery: 'মুদি পণ্য', pharmacy: 'ওষুধ', beauty: 'কসমেটিকস', electronics: 'মোবাইল ও গ্যাজেট', computer: 'কম্পিউটার', accessories: 'ঘড়ি ও চশমা', islamic: 'ইসলামিক পণ্য', books: 'বই', packaging: 'প্রিন্টিং', industrial: 'মেশিন', tour: 'ট্যুর' };
+  // the main banners change every 3.5 s; nothing happens on other pages or while the page is hidden
+  setInterval(function () {
+    var b = document.querySelector('.hl-hs'); if (!b || document.hidden) return;
+    var a = b.querySelectorAll('.hl-hero'), d = b.querySelectorAll('.hl-dt s'), n = 0; if (a.length < 2) return;
+    for (var i = 0; i < a.length; i++) if (a[i].className.indexOf(' on') > 0) n = i;
+    a[n].className = 'hl-hero'; if (d[n]) d[n].className = ''; n = (n + 1) % a.length; a[n].className = 'hl-hero on'; if (d[n]) d[n].className = 'on';
+  }, 3500);
   window.__human = {
     has: function (key) { return !!H[key]; },
     home: function (c) {
@@ -406,8 +435,15 @@
       var sp = P[SP ? SP.p : ix(h.special.p)] || P[0], heroImg = (c.S.banners[0] && c.S.banners[0].img) ? c.bimg(c.S.banners[0].img) : (sp && sp.img) || '';
       if (sp && sp.img) heroImg = sp.imgs && sp.imgs[0] ? sp.imgs[0] : sp.img;
       out += css(h) + '<div class="hl"><div class="hl-who">' + esc(h.who) + '</div><div class="hl-facts">' + h.facts.map(function (f) { return '<span>' + esc(f) + '</span>'; }).join('') + '</div>';
-      out += '<a class="hl-hero" href="#/p/' + sp.id + '">' + (heroImg ? '<img src="' + esc(heroImg) + '" alt="' + esc(sp.name) + '" fetchpriority="high">' : '') +
-        '<span class="hl-ht"><em>' + esc(h.special.tag) + '</em><b>' + esc(h.special.title) + '</b><u>' + esc(h.go || 'এখনই অর্ডার →') + '</u></span><span class="hl-stk"><span>৳' + bnNum(sp.price) + '<small>' + esc(h.special.sticker) + '</small></span></span></a>';
+      // 🔒 Dec 27 2026 00:25 (owner: "মেন ব্যানারে কয়েকটা ব্যানার দিবে যেন এটা চেঞ্জ হয়"): several main banners that change by themselves (turn() below).
+      // h.slides = [[photo, small line, title, '#/link', sticker number, sticker words]…]; without it: the special one + the first categories of the shop
+      var bnCat = function (k) { return (h.catBn || {})[k] || (window.ROSE_CAT_BN || {})[k] || k; };
+      var sl = h.slides ? h.slides.map(function (x) { return [c.bimg(x[0]), x[1], x[2], x[3], x[4] || '', x[5] || '']; }) : [[heroImg, h.special.tag, h.special.title, '#/p/' + sp.id, '৳' + bnNum(sp.price), h.special.sticker]].concat(
+        c.S.categories.map(function (k) { var ps = P.filter(function (p) { return p.cat === k[0] && p.img; }); return ps.length ? [ps[ps.length > 1 ? 1 : 0].img, 'এই দোকানে পাবেন', bnCat(k[0]), '#/c/' + encodeURIComponent(k[0]), '', '']: null; }).filter(Boolean).slice(0, 4));
+      out += '<div class="hl-hs">' + sl.map(function (x, n) {
+        return '<a class="hl-hero' + (n ? '' : ' on') + '" href="' + esc(x[3]) + '"><img src="' + esc(x[0]) + '" alt="' + esc(x[2]) + '"' + (n ? ' loading="lazy"' : ' fetchpriority="high"') + '><span class="hl-ht"><em>' + esc(x[1]) + '</em><b>' + esc(x[2]) + '</b><u>' + esc(n ? 'দেখুন →' : h.go || 'এখনই অর্ডার →') + '</u></span>' +
+          (x[4] ? '<span class="hl-stk"><span>' + esc(x[4]) + '<small>' + esc(x[5]) + '</small></span></span>' : '') + '</a>';
+      }).join('') + '<i class="hl-dt">' + sl.map(function (x, n) { return '<s' + (n ? '' : ' class="on"') + '></s>'; }).join('') + '</i></div>';
       if (c.recent) out += c.recent;
       out += '<div class="hl-cats">' + c.S.categories.map(function (k) {
         var f = P.filter(function (p) { return p.cat === k[0] && p.img; })[0];
@@ -419,6 +455,10 @@
           '<p>' + esc(x[2]) + '</p><div class="hl-r"><span><b>৳' + bnNum(p.price) + '</b>' + (p.old > p.price ? '<s>৳' + bnNum(p.old) + '</s>' : '') + '</span><button type="button" onclick="__rose.add(' + p.id + ')">' + esc(h.btn || '+ নিন') + '</button></div></div></div>';
       }).join('') + '</div>';
       if (h.reviews.length) out += '<div class="hl-h"><b>' + esc(h.rvTitle || 'যারা খেয়েছেন') + '</b></div><div class="hl-rvs">' + h.reviews.map(function (r) { return '<div class="hl-rv"><div class="s">' + r[0] + '</div><p>“' + esc(r[1]) + '”</p><small>' + esc(r[2]) + ' · ✓ কিনেছেন</small></div>'; }).join('') + '</div>';
+      // 🔒 Dec 27 2026 00:25 (owner: "কি কি প্রোডাক্ট এটাতে আপলোড দিতে পারবে এটা যেন বোঝা যায়"): this shop's own categories, then the other kinds Add Product takes here
+      var KT = ((window.ROSE_KIND_TYPES || {})[(window.ROSE_KIND_OF || {})[c.key]] || []).slice(1).map(function (t) { return t[0] + ' ' + (KBN[t[2]] || t[1]); });
+      out += '<div class="hl-up"><b>এই দোকানে যা যা তুলে বিক্রি করতে পারবেন</b><p>' + c.S.categories.map(function (k) { return '<span>' + esc(k[1] + ' ' + bnCat(k[0])) + '</span>'; }).join('') + '</p>' +
+        (KT.length ? '<em>চাইলে এগুলোও তোলা যায়</em><p class="m">' + KT.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</p>' : '') + '</div>';
       // 🔒 Dec 27 2026 00:14 (owner: "নিচের ব্যানারগুলো ইউনিক করো"): lower banners — one wide, then two small; only shops with 'strips' have them
       if (h.strips) out += '<div class="hl-st">' + h.strips.map(function (x) { return '<a href="#/c/' + encodeURIComponent(x[2]) + '"><img src="' + esc(c.bimg(x[3])) + '" alt="" loading="lazy"><span><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></span></a>'; }).join('') + '</div>';
       out += '<div class="hl-note"><b>' + esc(h.note[0]) + '</b><p>' + esc(h.note[1]) + '</p><small>' + esc(h.note[2]) + '</small></div>';

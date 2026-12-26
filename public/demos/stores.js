@@ -1123,7 +1123,7 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
   var S = window.ROSE_STORES, D = window.ROSE_CRAFT_DEMO = window.ROSE_CRAFT_DEMO || {}, T = window.ROSE_KIND_TYPES || {}; if (!S) return;
   var fill = function (key, o, rows) { // rows: [name, category, emoji, price, old price, photo, 'x' = demo only, option label, options, kg, details]
     var s = S[key]; Object.assign(s, o); ['__oldIdx', '__hlMore', '__hlFirst', '__special'].forEach(function (k) { delete s[k]; });
-    s.products = rows.map(function (r) { var p = [r[0], r[1], r[2], r[3], r[4], '', 'photo-' + r[5]]; if (r[6]) p.push('x'); D[r[0]] = { specs: r[10] || {}, label: r[7], opts: r[8], kg: r[9] }; return p; });
+    s.products = rows.map(function (r) { var f = r[5].split('@'), p = [r[0], r[1], r[2], r[3], r[4], '', f[1] ? 'https://images.unsplash.com/photo-' + f[0] + '?auto=format&fit=crop&crop=focalpoint&fp-y=' + f[1] + '&q=70&w=800&h=800' : 'photo-' + f[0]]; if (r[6]) p.push('x'); D[r[0]] = { specs: r[10] || {}, label: r[7], opts: r[8], kg: r[9] }; return p; });
   };
   // 00:19 (owner: "একটা নিয়ে সব ধরনের প্রোডাক্ট আপলোড দিতে পারে"): in Add Product this shop offers every kind of product, its own kind first
   var every = function (kind) { var seen = {}, out = (T[kind] || []).slice(0, 1); if (out[0]) seen[out[0][2]] = 1; Object.keys(T).forEach(function (k) { T[k].forEach(function (t) { if (!seen[t[2]]) { seen[t[2]] = 1; out.push(t); } }); }); if (out.length) T[kind] = out; };
@@ -1148,7 +1148,7 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
     ['Phone Cover, 4 Colours', 'Mobile Accessories', '📲', 250, 350, '1535157412991-2ef801c1748b', '', 'Colour', ['Pink', 'Navy', 'Mint', 'White'], 0.1],
     ['Selfie Stick with Remote', 'Selfie & Video Lights', '🤳', 450, 600, '1572660570550-8ee8aa7faec7', '', 'Size', ['70 cm', '100 cm'], 0.3],
     ['Video Light Set with Stand', 'Selfie & Video Lights', '💡', 3250, 3990, '1595406236320-a9aa2a54a00e', '', 'Set', ['1 light', '2 lights', '4 lights'], 3],
-    ['Black Wireless Headphones', 'Headphones & Earbuds', '🎧', 3290, 4100, '1618366712010-f4ae9c647dcb', '', 'Colour', ['Black'], 0.5],
+    ['Black Wireless Headphones', 'Headphones & Earbuds', '🎧', 3290, 4100, '1618366712010-f4ae9c647dcb@0.72', '', 'Colour', ['Black'], 0.5],
     ['Smart Watch with Call', 'Smart Watches', '⌚', 3490, 4490, '1579586337278-3befd40fd17a', '', 'Colour', ['Black', 'Silver'], 0.3],
     ['Wireless Game Controller', 'Gaming', '🎮', 2290, 2800, '1768166210760-9c9a4299c436', '', 'Colour', ['White', 'Black'], 0.4],
     ['Ring Light with Phone Holder', 'Selfie & Video Lights', '💡', 1450, 1850, '1780413747936-1df5c1255d9f', '', 'Size', ['10 inch', '12 inch'], 1.3],
