@@ -1,4 +1,4 @@
--- 🔒 Dec 26 2026: ছোট রোজ (phone) rings বড় রোজ (PC) of the SAME account. NOT APPLIED YET: waits for the owner's OK in the Supabase question.
+-- 🔒 Dec 26 2026: ছোট রোজ (phone) rings বড় রোজ (PC) of the SAME account. Applied Dec 26 2026 07:35 with the owner's OK.
 create table public.rose_calls (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
