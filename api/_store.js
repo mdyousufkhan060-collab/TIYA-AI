@@ -1,7 +1,7 @@
 // Shared helpers for the shop pages Google reads (no secrets: only the public key, and RLS shows only open shops)
 export const SB_URL = 'https://ukgwipazzjstjkdfaozg.supabase.co';
 export const SB_KEY = 'sb_publishable_CRMgURG899vqIqUIsADWgw_p90ZliES';
-export const DEMOS = ['foodbazaar', 'fashionhub', 'sotadari', 'shopshotoi', 'homenest', 'medicare', 'printpack', 'glowbeauty', 'gadgetzone', 'noorislamic', 'boighor', 'cakehouse', 'dapperclub', 'bytebuild', 'powertech'];
+export const DEMOS = ['foodbazaar', 'fashionhub', 'sotadari', 'shopshotoi', 'homenest', 'medicare', 'printpack', 'thalabati', 'glowbeauty', 'gadgetzone', 'noorislamic', 'boighor', 'cakehouse', 'dapperclub', 'bytebuild', 'powertech'];
 // 🔒 Dec 18 2026: product columns a shop page may read — never the shop's buying price (cost_price, owner-only)
 export const PCOLS = 'id,store_id,category_id,name,description,price,old_price,stock,sku,emoji,images,options_label,options,rx,active,sort,seo_title,seo_description,created_at,updated_at,short_description,specs,on_offer,weight_kg,seo,videos,size_kg,option_prices,return_days,return_note';
 const NOT_SHOPS = ['www', 'app', 'api', 'admin', 'mail', 'webmail'];

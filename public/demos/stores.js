@@ -1016,3 +1016,81 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
   });
   Object.assign(window.ROSE_CAT_BN = window.ROSE_CAT_BN || {}, { Bags: 'ব্যাগ', Jewellery: 'গহনা', 'Bed Sheets': 'বিছানার চাদর', Cakes: 'কেক', Plants: 'গাছ', Toys: 'খেলনা', Tools: 'টুলস', Bike: 'বাইক', Handmade: 'হাতে তৈরি', Stationery: 'স্টেশনারি', 'Home Appliances': 'ঘরের যন্ত্র', 'Computer Items': 'কম্পিউটার', Perfume: 'পারফিউম', 'Keyboard & Mouse': 'কিবোর্ড ও মাউস', 'Bike & Car': 'বাইক ও গাড়ি' });
 })();
+
+/* 🔒 Dec 26 2026 22:35 (owner MD YOUSUF KHAN: "আপাতত প্রয়োজন নেই … কাপ, পিরিচ, প্লেট, গ্লাস, জগ, কাচের জার, প্লাস্টিকের জার … নিত্যদিনে যে ব্যবহার করে, ঘর সাজানোর জন্য"):
+   THALABATI — cups, plates, glasses, jars, plastic items, trays and home decor — takes Printghor's place in every list.
+   Printghor is NOT deleted: it is kept out of the lists only (not enumerable), so its old links still open.
+   Photos: Unsplash (free under the Unsplash License), each looked at first. Own kind "homeware" with its own boxes in Add Product. */
+(function () {
+  var S = window.ROSE_STORES, K = window.ROSE_KINDS; if (!S || !K) return;
+  var KEY = 'thalabati', old = S.printpack, all = {}, D = window.ROSE_CRAFT_DEMO = window.ROSE_CRAFT_DEMO || {};
+  // [name, category, emoji, price, old price, photo, 'x' = demo only, details, option label, options, kg]
+  var R = [
+    ['Floral Tea Cup & Saucer Set (6 pcs)', 'Cups & Mugs', '☕', 1250, 1550, '1560228022-f1a3298022e9', '', { material: 'Bone china', pieces: '6 cups, 6 saucers', capacity: '200 ml' }, 'Set', ['6 pcs', '12 pcs'], 2.2],
+    ['White Dinner Plate 10 inch (6 pcs)', 'Plates & Bowls', '🍽️', 1450, 1800, '1571987530791-58e3e7744d99', '', { material: 'Ceramic', pieces: '6 plates', size: '10 inch' }, 'Set', ['6 pcs', '12 pcs'], 3.6],
+    ['Ribbed Water Glass (6 pcs)', 'Glasses & Jugs', '🥛', 480, 620, '1784429611767-00e82ff939b0', '', { material: 'Glass', pieces: '6 glasses', capacity: '300 ml' }, 'Set', ['6 pcs', '12 pcs'], 1.8],
+    ['Glass Jar with Wooden Lid (5 pcs)', 'Jars', '🫙', 1350, 1700, '1686820740642-5a1fcd0300a9', '', { material: 'Glass, wooden lid', pieces: '5 jars', capacity: '250 ml to 1.5 L' }, 'Set', ['3 pcs', '5 pcs'], 2.5],
+    ['Colourful Plastic Storage Jar (3 pcs)', 'Plastic & Bottles', '🪣', 390, 500, '1576729388723-8699e1a2bb23', '', { material: 'Food-grade plastic', pieces: '3 jars with lids', capacity: '1.5 L' }, 'Size', ['1 L', '1.5 L', '3 L'], 0.7],
+    ['Wooden Serving Tray', 'Trays & Spoons', '🍴', 750, 950, '1524084848619-1161d3c8501a', '', { material: 'Wood', pieces: '1 tray', size: '16 × 11 inch' }, 'Size', ['Medium', 'Large'], 1.1],
+    ['Printed Bowl Set (4 pcs)', 'Plates & Bowls', '🥣', 690, 850, '1567763745030-bfe9c51bec27', '', { material: 'Ceramic', pieces: '4 bowls', size: '5 inch' }, 'Set', ['4 pcs', '6 pcs'], 1.4],
+    ['Diamond Cut Glass Jug 1.5 L', 'Glasses & Jugs', '🫗', 650, 800, '1743187360373-513ac4a7266f', '', { material: 'Glass', pieces: '1 jug', capacity: '1.5 L' }, 'Size', ['1 L', '1.5 L'], 1.2],
+    ['Black & White Wall Clock 12 inch', 'Home Decor', '🕰️', 850, 1100, '1563861826100-9cb868fdbe1c', '', { material: 'Plastic frame, glass front', pieces: '1 clock', size: '12 inch' }, 'Size', ['10 inch', '12 inch'], 0.9],
+    ['Flower Print Tea Set with Teapot', 'Cups & Mugs', '🫖', 2450, 2950, '1551051828-9ef7b1303a05', '', { material: 'Bone china', pieces: '1 teapot, 6 cups, 6 saucers' }, 'Set', ['6 people', '4 people'], 3.2],
+    ['Cookie & Biscuit Glass Jar 2 L', 'Jars', '🫙', 520, 650, '1588856062859-561c223f0cdd', '', { material: 'Glass', pieces: '1 jar with lid', capacity: '2 L' }, 'Size', ['1 L', '2 L', '3 L'], 1.1],
+    ['Water Bottle 500 ml', 'Plastic & Bottles', '🧴', 450, 590, '1625708458528-802ec79b1ed8', '', { material: 'Steel body, plastic cap', pieces: '1 bottle', capacity: '500 ml' }, 'Colour', ['Orange', 'Mint', 'Pink'], 0.35],
+    ['Steel Spoon, Fork & Knife Set', 'Trays & Spoons', '🍴', 590, 750, '1607637508078-17fa89da51b6', '', { material: 'Stainless steel', pieces: '6 spoons, 6 forks, 6 knives' }, 'Set', ['18 pcs', '24 pcs'], 0.9],
+    ['Wooden Bud Vase (2 pcs)', 'Home Decor', '🪴', 680, 850, '1584589167171-541ce45f1eea', '', { material: 'Wood', pieces: '2 vases (leaves not included)', size: '6 and 8 inch' }, 'Set', ['1 pc', '2 pcs'], 0.8],
+    ['White Coffee Mug', 'Cups & Mugs', '☕', 220, 280, '1514228742587-6b1558fcca3d', '', { material: 'Ceramic', pieces: '1 mug', capacity: '330 ml' }, 'Set', ['1 pc', '6 pcs'], 0.4],
+    ['Green Stoneware Plate (4 pcs)', 'Plates & Bowls', '🍽️', 1650, 1990, '1607449145639-59a3e16809ee', '', { material: 'Stoneware', pieces: '4 plates', size: '9 inch' }, 'Set', ['4 pcs', '6 pcs'], 2.6],
+    ['Green Plastic Bucket 20 L', 'Plastic & Bottles', '🪣', 280, 350, '1571759025475-b96e5a998013', 'x', { material: 'Plastic', pieces: '1 bucket with handle', capacity: '20 L' }, 'Size', ['12 L', '16 L', '20 L'], 0.9],
+    ['Tall Clear Glass (6 pcs)', 'Glasses & Jugs', '🥛', 420, 540, '1643114451805-f14ea7bb0dfb', 'x', { material: 'Glass', pieces: '6 glasses', capacity: '350 ml' }, 'Set', ['6 pcs', '12 pcs'], 1.7],
+    ['Clip-top Airtight Jar 1 L', 'Jars', '🫙', 320, 400, '1615174111664-cbe2de69ed9d', 'x', { material: 'Glass, steel clip', pieces: '1 jar', capacity: '1 L' }, 'Size', ['500 ml', '1 L', '2 L'], 0.8],
+    ['Blue & White Tea Set with Tray', 'Cups & Mugs', '🫖', 1890, 2300, '1721373489867-b95a7b3fe16c', 'x', { material: 'Porcelain', pieces: '1 teapot, 6 cups, 1 tray' }, 'Set', ['6 people'], 2.4],
+    ['White Flower Vase', 'Home Decor', '💐', 590, 750, '1617111490936-07b47eafdcd4', 'x', { material: 'Ceramic', pieces: '1 vase with artificial flowers', size: '10 inch' }, 'Colour', ['White', 'Grey'], 1],
+    ['Long Wooden Snack Tray (2 pcs)', 'Trays & Spoons', '🍴', 890, 1100, '1784901393087-988ae280ea4c', 'x', { material: 'Wood', pieces: '2 trays', size: '14 and 18 inch' }, 'Set', ['1 pc', '2 pcs'], 1.2],
+    ['Off-white Round Plate (6 pcs)', 'Plates & Bowls', '🍽️', 1250, 1500, '1591632288574-a387f820a1ca', 'x', { material: 'Ceramic', pieces: '6 plates', size: '8 inch' }, 'Set', ['6 pcs', '12 pcs'], 2.8],
+    ['Yellow Plastic Basket', 'Plastic & Bottles', '🧺', 340, 420, '1615206241300-a2b73604eee8', 'x', { material: 'Plastic', pieces: '1 basket', size: '18 × 12 inch' }, 'Size', ['Medium', 'Large'], 0.9],
+    ['Spice Jar Set (4 pcs)', 'Jars', '🧂', 480, 600, '1612173515376-00e8f9a38e74', 'x', { material: 'Glass, steel lid', pieces: '4 jars', capacity: '120 ml' }, 'Set', ['4 pcs', '6 pcs'], 0.8],
+    ['Green Glass Tumbler (6 pcs)', 'Glasses & Jugs', '🥛', 560, 700, '1780926207086-b9c9cc4af478', 'x', { material: 'Glass', pieces: '6 glasses', capacity: '280 ml' }, 'Set', ['6 pcs', '12 pcs'], 1.8],
+    ['Rose Cup & Saucer', 'Cups & Mugs', '☕', 350, 450, '1630543378528-10043e324452', 'x', { material: 'Bone china', pieces: '1 cup, 1 saucer', capacity: '200 ml' }, 'Set', ['1 pc', '6 pcs'], 0.5],
+    ['Glass Candle Holder', 'Home Decor', '🕯️', 420, 550, '1767692965523-094a310db890', 'x', { material: 'Glass', pieces: '1 holder', size: '4 inch' }, 'Set', ['1 pc', '2 pcs'], 0.4],
+    ['Black & Gold Cutlery Set', 'Trays & Spoons', '🍴', 990, 1250, '1658206805853-badb9282212a', 'x', { material: 'Stainless steel', pieces: '1 spoon, 1 fork, 1 knife' }, 'Set', ['1 person', '4 people'], 0.5],
+    ['Glass Jar with Metal Lid 500 ml', 'Jars', '🫙', 190, 250, '1594813591867-02e797aa4581', 'x', { material: 'Glass, metal lid', pieces: '1 jar', capacity: '500 ml' }, 'Set', ['1 pc', '6 pcs'], 0.4],
+    ['Stackable Storage Crate', 'Plastic & Bottles', '🧺', 550, 690, '1679319024125-e0865dc37b28', 'x', { material: 'Plastic', pieces: '1 crate', size: '20 × 14 inch' }, 'Colour', ['Blue', 'Red', 'Yellow'], 1.3],
+  ];
+  var shop = {
+    name: 'Thalabati', nameBn: 'থালাবাটি', tagline: 'কাপ, প্লেট, গ্লাস, জার', logo: '🍽️', type: 'Kitchen & home items',
+    color: '#0f766e', accent: '#fde68a', city: 'Dhaka',
+    banners: [
+      { title: 'Beautiful Cups & Plates for Your Home', badge: 'Up to 20% OFF', icon: '🍽️', bg: 'linear-gradient(120deg,#ecfdf5,#5eead4)', img: 'photo-1551051828-9ef7b1303a05' },
+      { title: 'Jars That Keep Your Kitchen Tidy', badge: 'Set price', icon: '🫙', bg: 'linear-gradient(120deg,#fefce8,#fde68a)', img: 'photo-1686820740642-5a1fcd0300a9' },
+    ],
+    trust: ['📦 Safe packing for glass', '🔁 Broken on the way? We change it', '🚚 All Bangladesh delivery', '💵 Cash on delivery'],
+    categories: [['Cups & Mugs', '☕'], ['Plates & Bowls', '🍽️'], ['Glasses & Jugs', '🥛'], ['Jars', '🫙'], ['Plastic & Bottles', '🪣'], ['Trays & Spoons', '🍴'], ['Home Decor', '🕰️']],
+    sectionTitle: 'For Every Day',
+    products: R.map(function (r) { var p = [r[0], r[1], r[2], r[3], r[4], '', 'photo-' + r[5]]; if (r[6]) p.push('x'); return p; }),
+    options: { label: 'Set', values: ['1 pc', '6 pcs', '12 pcs'] },
+    note: 'Glass and ceramic items go in bubble wrap and a hard box. Please open the parcel in front of the delivery man; if anything is broken, tell us and we change it.',
+  };
+  R.forEach(function (r) { D[r[0]] = { specs: Object.assign({ _kind: 'homeware' }, r[7]), label: r[8], opts: r[9], kg: r[10] }; });
+
+  // the same place in the list where Printghor was
+  Object.keys(S).forEach(function (k) { all[k] = S[k]; delete S[k]; });
+  Object.keys(all).forEach(function (k) { if (k === 'printpack') S[KEY] = shop; else S[k] = all[k]; });
+  if (!S[KEY]) S[KEY] = shop;
+  if (old) Object.defineProperty(S, 'printpack', { value: old, enumerable: false, configurable: true });
+
+  // the kind of product: its boxes in Add Product and on the product page
+  K.homeware = { tabs: [['desc', 'Details', 'বিবরণ'], ['specs', 'Info', 'তথ্য'], ['ship', 'Delivery', 'ডেলিভারি']],
+    specs: [['material', 'Material', 'উপকরণ', 'Ceramic, glass, plastic', '*'], ['pieces', 'What is in the set', 'সেটে যা আছে', '6 cups, 6 saucers', '*'], ['size', 'Size', 'মাপ', '10 inch', '*'], ['capacity', 'Capacity', 'ধারণক্ষমতা', '300 ml', ''], ['colour', 'Colour', 'রং', '', ''], ['brand', 'Brand', 'ব্র্যান্ড', '', ''], ['origin', 'Made in', 'তৈরি', '', '']],
+    ship: ['📦 Bubble wrap and a hard box', '🚚 1-3 days in Dhaka, 3-5 days outside', '💵 Cash on delivery', '👀 Check the parcel before you pay'],
+    form: { details: 'Cup, Plate & Jar Details', stock: 'Stock quantity', ship: 'Delivery & Return', more: [], sw: [['microwave', 'Microwave safe', 'মাইক্রোওয়েভে দেওয়া যায়'], ['foodgrade', 'Food grade', 'খাবার রাখার উপযোগী'], ['wholesale', 'Wholesale available', 'পাইকারি দেওয়া হয়']], hide: ['kg'] },
+    opt: { labels: ['Set', 'Size', 'Colour'], sets: [['Pieces', ['1 pc', '6 pcs', '12 pcs']], ['Size', ['Small', 'Medium', 'Large']], ['Capacity', ['500 ml', '1 L', '2 L']]], quick: { Set: ['1 pc', '2 pcs', '4 pcs', '6 pcs', '12 pcs', '24 pcs'], Size: ['Small', 'Medium', 'Large', '8 inch', '10 inch', '12 inch', '500 ml', '1 L', '2 L'], Colour: ['White', 'Blue', 'Green', 'Red', 'Clear'] } } };
+  window.ROSE_KIND_OF[KEY] = 'homeware'; window.ROSE_DEMO_KG.homeware = 1;
+  var T = window.ROSE_KIND_TYPES = window.ROSE_KIND_TYPES || {}, find = function (k) { var r = null; Object.keys(T).forEach(function (x) { T[x].forEach(function (t) { if (t[2] === k) r = t; }); }); return r; };
+  var me = ['🍽️', 'Cups, Plates & Jars', 'homeware'];
+  T.homeware = [me].concat(['kitchen', 'craft', 'hometex', 'plants', 'gift', 'furniture'].map(find).filter(Boolean));
+  ['furniture', 'grocery', 'gift'].forEach(function (k) { if (T[k]) T[k].push(me); });
+  if (window.ROSE_TYPES) window.ROSE_TYPES.splice(window.ROSE_TYPES.length - 1, 0, me);
+  Object.assign(window.ROSE_CAT_BN = window.ROSE_CAT_BN || {}, { 'Cups & Mugs': 'কাপ ও মগ', 'Plates & Bowls': 'প্লেট ও বাটি', 'Glasses & Jugs': 'গ্লাস ও জগ', Jars: 'জার', 'Plastic & Bottles': 'প্লাস্টিক ও বোতল', 'Trays & Spoons': 'ট্রে ও চামচ', 'Home Decor': 'ঘর সাজানো' });
+})();

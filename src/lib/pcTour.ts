@@ -26,7 +26,7 @@ const SHOPS_URL = 'https://www.myrosebd.com/demos/';
 export const SHOPS_TOUR: string[] = [
   'এটা আমাদের রেডি দোকানের পাতা। এখানে ১২টা আলাদা ব্যবসার জন্য তৈরি ওয়েবসাইট, সব আসল দোকানের মতো চলে।',
   'Poshakmela পোশাকের, Khabarwala খাবারের, Bazarjhuri বাজার ও গ্রোসারির, Shobponno সব কিছুর দোকান।',
-  'Furniturebari ফার্নিচারের, Oshudhghor ফার্মেসির, Printghor প্রিন্টিং ও প্যাকেজিংয়ের, Beautymela কসমেটিকসের।',
+  'Furniturebari ফার্নিচারের, Oshudhghor ফার্মেসির, Thalabati কাপ, প্লেট, গ্লাস আর জারের, Beautymela কসমেটিকসের।',
   'Mobilebari গ্যাজেটের, Islamic Shombhar ইসলামিক পণ্যের, Boibari বইয়ের আর Cakebari কেক ও গিফটের।',
   'যেকোনো ডিজাইনে ঢুকে দেখা যায়, ADMIN চাপলে তার এডমিন প্যানেলও দেখা যায়। পছন্দ হলে Use this design চাপলেই কয়েক মিনিটে নিজের দোকান চালু।',
 ];
@@ -55,6 +55,7 @@ const ONE_SHOP: Array<[RegExp, string]> = [
   [/shob ?ponno|সব ?পণ্য ?(দোকান|ডেমো)|সবপণ্য/i, 'shopshotoi'],
   [/furniture ?bari|ফার্নিচার ?বাড়ি/i, 'homenest'],
   [/oshudh ?ghor|ওষুধ ?ঘর/i, 'medicare'],
+  [/thala ?bati|থালা ?বাটি/i, 'thalabati'],
   [/print ?ghor|প্রিন্ট ?ঘর/i, 'printpack'],
   [/beauty ?mela|বিউটি ?মেলা/i, 'glowbeauty'],
   [/mobile ?bari|মোবাইল ?বাড়ি/i, 'gadgetzone'],

@@ -159,6 +159,25 @@
       ],
       note: ['আমাদের কথা', 'প্রিন্টের আগে আপনাকে নমুনা ছবি পাঠাই, আপনি ঠিক বললে তবেই ছাপি। ভুল আমাদের হলে আবার ছেপে দিই।', '— মিজান, প্রেসের মালিক'],
     },
+    // 🔒 Dec 26 2026 22:35 (owner): household shop in Printghor's place. No made-up reviews or ratings here.
+    thalabati: {
+      kind: 'homeware', font: '"Hind Siliguri",system-ui,sans-serif', bg: '#f7fbfa', line: '#dcebe8',
+      who: 'কাপ, প্লেট, গ্লাস, জার · রোজকার ব্যবহার আর ঘর সাজানো',
+      facts: ['📦 ভাঙার জিনিস শক্ত প্যাকেটে', '🔁 পথে ভাঙলে বদলে দিই', '💵 হাতে পেয়ে টাকা'],
+      special: { p: 9, tag: 'মেহমান এলে', title: 'ফুলেল টি-সেট, কেটলি সহ', sticker: '৬ জনের' },
+      catBn: { 'Cups & Mugs': 'কাপ ও মগ', 'Plates & Bowls': 'প্লেট ও বাটি', 'Glasses & Jugs': 'গ্লাস ও জগ', Jars: 'জার', 'Plastic & Bottles': 'প্লাস্টিক', 'Trays & Spoons': 'ট্রে, চামচ', 'Home Decor': 'ঘর সাজানো' },
+      listTitle: 'রোজ যা লাগে', allLabel: 'সব পণ্য ›', moreTitle: 'আরও ঘরের জিনিস', btn: '+ নিন',
+      list: [
+        [0, 'ফুলেল কাপ-পিরিচ (৬ সেট)', 'সকাল-বিকালের চায়ের জন্য, হালকা আর সুন্দর'],
+        [1, 'সাদা ডিনার প্লেট ১০ ইঞ্চি (৬টা)', 'ভাত-তরকারি সব ধরে, ধোয়া সহজ'],
+        [2, 'পানির গ্লাস (৬টা)', 'রোজকার পানি, শরবত, লাচ্ছি'],
+        [7, 'কাচের জগ ১.৫ লিটার', 'টেবিলে রাখলে সুন্দর দেখায়'],
+        [3, 'কাঠের ঢাকনার কাচের জার (৫টা)', 'চাল, ডাল, চিনি, মসলা গুছিয়ে রাখুন'],
+        [4, 'রঙিন প্লাস্টিকের জার (৩টা)', 'পড়লে ভাঙে না, মুড়ি-বিস্কুট রাখার জন্য'],
+      ],
+      reviews: [],
+      note: ['আমাদের কথা', 'কাচ আর সিরামিকের জিনিস মোটা মোড়কে শক্ত বাক্সে পাঠাই। ডেলিভারির লোকের সামনে খুলে দেখুন, ভাঙা থাকলে জানান, বদলে দেব।', '— থালাবাটি'],
+    },
     glowbeauty: {
       kind: 'beauty', font: 'Georgia,"Noto Serif Bengali",serif', bg: '#fff7f9', line: '#f6dfe6',
       who: 'বনানীর বিউটি কর্নার · শুধু আসল পণ্য',
@@ -391,7 +410,7 @@
         return '<div class="hl-it"><a class="im" href="#/p/' + p.id + '">' + c.pic(p) + '</a><div class="t"><a href="#/p/' + p.id + '">' + esc(x[1]) + '</a>' + (x[3] ? '<span class="hl-tag">' + esc(x[3]) + '</span>' : '') +
           '<p>' + esc(x[2]) + '</p><div class="hl-r"><span><b>৳' + bnNum(p.price) + '</b>' + (p.old > p.price ? '<s>৳' + bnNum(p.old) + '</s>' : '') + '</span><button type="button" onclick="__rose.add(' + p.id + ')">' + esc(h.btn || '+ নিন') + '</button></div></div></div>';
       }).join('') + '</div>';
-      out += '<div class="hl-h"><b>' + esc(h.rvTitle || 'যারা খেয়েছেন') + '</b></div><div class="hl-rvs">' + h.reviews.map(function (r) { return '<div class="hl-rv"><div class="s">' + r[0] + '</div><p>“' + esc(r[1]) + '”</p><small>' + esc(r[2]) + ' · ✓ কিনেছেন</small></div>'; }).join('') + '</div>';
+      if (h.reviews.length) out += '<div class="hl-h"><b>' + esc(h.rvTitle || 'যারা খেয়েছেন') + '</b></div><div class="hl-rvs">' + h.reviews.map(function (r) { return '<div class="hl-rv"><div class="s">' + r[0] + '</div><p>“' + esc(r[1]) + '”</p><small>' + esc(r[2]) + ' · ✓ কিনেছেন</small></div>'; }).join('') + '</div>';
       out += '<div class="hl-note"><b>' + esc(h.note[0]) + '</b><p>' + esc(h.note[1]) + '</p><small>' + esc(h.note[2]) + '</small></div>';
       var used = {}; HL.forEach(function (x) { used[x[0]] = 1; });
       out += '<div class="hl-h"><b>' + esc(h.moreTitle || 'আরও খাবার') + '</b><a href="#/all">সব দেখুন ›</a></div></div><div class="grid">' + P.filter(function (p) { return !used[p.id]; }).slice(0, 8).map(c.card).join('') + '</div>';

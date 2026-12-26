@@ -7,7 +7,7 @@
 import { ShopPhoneRail } from './ShopPhoneRail';
 import React from 'react';
 
-export const SHOPS = ['fashionhub', 'foodbazaar', 'gadgetzone', 'glowbeauty', 'cakehouse', 'boighor', 'homenest', 'medicare', 'noorislamic', 'printpack', 'shopshotoi', 'sotadari', 'dapperclub', 'bytebuild', 'powertech'];
+export const SHOPS = ['fashionhub', 'foodbazaar', 'gadgetzone', 'glowbeauty', 'cakehouse', 'boighor', 'homenest', 'medicare', 'noorislamic', 'thalabati', 'shopshotoi', 'sotadari', 'dapperclub', 'bytebuild', 'powertech'];
 // Dec 9 2026 15:32 (owner): INSIDE THE ADMIN = 8 banners in his blue "Admin Panel" style (public/seo/banners), made from
 // real demo-admin screens (staff = his own picture). Tap = that topic's page.
 const BANNERS: Array<{ img: string; title: string; href: string }> = [

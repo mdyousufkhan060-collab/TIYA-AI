@@ -93,7 +93,8 @@ export function storeDesign(q: string): string {
   if (/\bbooks?\b|stationer|notebook|বই|খাতা|কলম|স্টেশনারি|boighor/.test(t)) return 'boighor';
   if (/cosmetic|makeup|beauty|skin|lipstick|perfume|কসমেটিক|মেকআপ|বিউটি|লিপস্টিক|স্কিন|পারফিউম|glowbeauty/.test(t)) return 'glowbeauty';
   if (/mobile|phone|gadget|electronic|earbud|headphone|smart ?watch|power ?bank|charger|মোবাইল|ফোন|গ্যাজেট|ইলেকট্রনিক|হেডফোন|চার্জার|gadgetzone/.test(t)) return 'gadgetzone';
-  if (/sticker|label|packag|paper bag|print|স্টিকার|লেবেল|প্যাকেজিং|ব্যাগ প্রিন্ট|প্রিন্টিং|printpack/.test(t)) return 'printpack';
+  if (/thalabati|crockery|dinner ?set|tea ?set|melamine|household|saucer|\bplates?\b|\bmugs?\b|\bjars?\b|\bjugs?\b|\btrays?\b|থালা|বাটি|পিরিচ|প্লেট|মেলামাইন|ক্রোকারিজ|ঘরের জিনিস|(?:^|\s)(?:কাপ|গ্লাস|জগ|জার|ট্রে|মগ)(?:\s|$)/.test(t)) return 'thalabati'; // Dec 26 2026 (owner): in Printghor's place
+  if (/sticker|label|packag|paper bag|print|স্টিকার|লেবেল|প্যাকেজিং|ব্যাগ প্রিন্ট|প্রিন্টিং|printpack/.test(t)) return 'shopshotoi';
   if (/furnit|sofa|bed|table|chair|ফার্নিচার|আসবাব|homenest/.test(t)) return 'homenest';
   if (/food|restaurant|burger|pizza|biryani|খাবার|রেস্টুরেন্ট|বিরিয়ানি|foodbazaar/.test(t)) return 'foodbazaar';
   if (/grocer|rice|oil|vegetable|fish|meat|বাজার|মুদি|চাল|তেল|সবজি|মাছ|sotadari/.test(t)) return 'sotadari';

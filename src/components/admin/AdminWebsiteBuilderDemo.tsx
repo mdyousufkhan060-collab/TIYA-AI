@@ -22,7 +22,7 @@ type Alert = { id: string; title: string; body: string; created_at: string };
 
 const DEMOS: Array<[string, string]> = [
   ['foodbazaar', 'Khabarwala · food'], ['fashionhub', 'Poshakmela · fashion'], ['sotadari', 'Bazarjhuri · grocery'],
-  ['shopshotoi', 'Shobponno · mixed'], ['homenest', 'Furniturebari · furniture'], ['medicare', 'Oshudhghor · pharmacy'], ['printpack', 'Printghor · labels & packaging'],
+  ['shopshotoi', 'Shobponno · mixed'], ['homenest', 'Furniturebari · furniture'], ['medicare', 'Oshudhghor · pharmacy'], ['thalabati', 'Thalabati · cups, plates & jars'],
   ['glowbeauty', 'Beautymela · beauty'], ['gadgetzone', 'Mobilebari · electronics'], ['noorislamic', 'Islamic Shombhar · Islamic store'], ['boighor', 'Boibari · books'], ['dapperclub', 'Ghorighor · watches'], ['bytebuild', 'Computerhaat · PC parts'], ['powertech', 'Machinehaat · industrial'], ['tour', 'Tourbondhu · tours & travel'], ['cakehouse', 'Cakebari · cake & gifts'],
 ];
 const card = 'rounded-xl border border-white/[0.08] bg-[#11151E] p-3';
