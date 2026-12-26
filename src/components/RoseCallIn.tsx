@@ -4,9 +4,12 @@
  * One button only: END CALL. If two PCs are open the first one takes the call. Shown on the PC only. Own file.
  */
 import React, { useEffect, useRef, useState } from 'react';
+import { usePanelLight } from '../hooks/usePanelLight'; // 🔒 Dec 26 2026: follows the app's own ☀/🌙, not the device
 import { supabase } from '../lib/supabase';
+import { isHello } from '../lib/roseCall';
 import type { ChatMessage } from '../types/tiya';
 
+const HI = ['জি, বড় রোজ বলছি, ল্যাপটপ থেকে। বলো, কী করে দেব?', 'এই তো আমি, বড় রোজ। ল্যাপটপে বসেই আছি, কী লাগবে বলো?', 'হ্যাঁ, শুনছি, আমি বড় রোজ। ল্যাপটপে কোন কাজটা করব?'];
 type Call = { id: string; ask: string; status: string; created_at: string };
 
 function ring(): () => void {
@@ -20,6 +23,7 @@ function ring(): () => void {
 }
 
 export const RoseCallIn: React.FC<{ userId: string; messages: ChatMessage[]; busy: boolean }> = ({ userId, messages, busy }) => {
+  const [light] = usePanelLight();
   const [call, setCall] = useState<{ id: string; ask: string; from: number; talking: boolean } | null>(null);
   const now = useRef(call); now.current = call;
   const seen = useRef<Set<string>>(new Set());
@@ -45,6 +49,8 @@ export const RoseCallIn: React.FC<{ userId: string; messages: ChatMessage[]; bus
         if (now.current?.id !== r.id) return;
         const t = { ...c, from: Date.now(), talking: true };
         stop.current(); now.current = t; setCall(t);
+        // 🔒 Dec 26 2026 08:27 (owner): only a call, no job → she is on the line at once (the chat took 20-35 s for a hello)
+        if (isHello(r.ask)) { void end('done', HI[Math.floor(Math.random() * HI.length)]); return; }
         window.dispatchEvent(new CustomEvent('rose-send-chat', { detail: { text: r.ask } }));
       }, 2500);
     };
@@ -70,7 +76,7 @@ export const RoseCallIn: React.FC<{ userId: string; messages: ChatMessage[]; bus
 
   if (!call) return null;
   return (
-    <div role="status" className="fixed right-5 top-20 z-[80] w-[320px] border border-pink-400 bg-white p-4 text-black shadow-2xl dark:bg-black dark:text-white">
+    <div role="status" className={`fixed right-5 top-20 z-[80] w-[320px] border border-pink-400 p-4 shadow-2xl ${light ? 'bg-white text-black' : 'bg-black text-white'}`}>
       <div className="flex items-center gap-3">
         <img src="/agents/rose.png?v=4" alt="ROSE" className={`h-12 w-12 border-2 border-pink-500 object-cover ${call.talking ? '' : 'animate-bounce'}`} />
         <div className="min-w-0 flex-1">

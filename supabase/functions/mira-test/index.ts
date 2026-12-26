@@ -57,7 +57,7 @@ Deno.serve(async (req) => {
     const past = String(m?.[1] || "").split("\n").map((l) => l.match(/^(MIRA|CUSTOMER): (.*)$/)).filter(Boolean).map((x) => ({ me: x![1] === "MIRA", body: x![2] }));
     let by = "none";
     const o = await ourMira({ data, text: m?.[2] || u, past, lessons, talk, plans }, async (s, x) => { const a = (await gemAsk(s, x)) || (await groqAsk(s, x)); if (a) by = a.by; return a?.t || null; }).catch(() => null);
-    return { k: c.k, by, text: o ? JSON.stringify(o) : "", taps: o?.action === "reply" ? tapsFor(o.reply, o.lang === "bn", o.designs.length > 0).map((t) => t.title) : [] };
+    return { k: c.k, by, text: o ? JSON.stringify(o) : "", taps: o?.action === "reply" ? tapsFor(o.reply, o.lang === "bn", o.designs.length > 0, m?.[2] || u, past.filter((p) => !p.me).map((p) => p.body).join("\n")).map((t) => t.title) : [] };
   };
   const out: unknown[] = [], list = cases.slice(0, 24); // two at a time with a short pause: all fit in the 150 s the database waits
   for (let i = 0; i < list.length; i += 2) { if (i) await new Promise((r) => setTimeout(r, 2500)); out.push(...await Promise.all(list.slice(i, i + 2).map(run))); }

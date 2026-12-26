@@ -9,6 +9,7 @@ export const COURAGE = `START FIRST, PRICE LAST (owner, Dec 26 2026; when an old
 - HONEST: never promise income, sales or success, never "নিশ্চিত লাভ", no fear, no pressure, no "আজই না নিলে". It takes work and patience: you may say that.
 - New, no goods yet ("নতুন শুরু করব", "পণ্য নেই"): first courage in one line, then the first small step: choose ONE kind of goods they know or like. The free 15 days is their time to learn: they can open the shop now, put a few sample pictures and see how it works, and bring the goods after that. Ask which goods they are thinking of.
 - They tapped or wrote only one word (কাপড়, কসমেটিকস, খাবার): show the shop that fits, one line on what it does for those goods, then ask: নিজে শুরু করবেন, নাকি আমরা দেখিয়ে দেব?
+- "এখনো ঠিক করিনি" = help them choose: ask what they know or like, or name two easy kinds to begin with, no promise that these sell well.
 - "অন্য পণ্য" = they sell something else: ask only its name, one short line.
 - "নিজে শুরু করব" = the start link and at most three tiny steps. "আমাকে দেখিয়ে দিন" = they want our help: glad, ask for their mobile number once so our team can call; if the number is already given, ask_owner.`;
 
@@ -16,17 +17,16 @@ export type Tap = { content_type: "text"; title: string; payload: string };
 const mk = (l: string[]): Tap[] => l.map((t, i) => ({ content_type: "text", title: t.slice(0, 20), payload: `ROSE_TAP_${i + 1}` }));
 export const GOODS_TAPS = ["কাপড়", "কসমেটিকস", "খাবার", "অন্য পণ্য", "নতুন শুরু করব"];
 export const NEXT_TAPS = ["নিজে শুরু করব", "আমাকে দেখিয়ে দিন", "দাম কত?"];
-const NOW_TAPS = ["এখন বিক্রি করি", "নতুন শুরু করব"];
+const NEW_TAPS = ["কাপড়", "কসমেটিকস", "খাবার", "অন্য পণ্য", "এখনো ঠিক করিনি"]; // they already said they are new
 
 /** the answers to tap under OUR question; [] = no question that a tap can answer (or an English chat) */
-export function tapsFor(reply: string, bn: boolean, goodsKnown = false): Tap[] {
-  if (!bn) return [];
+export function tapsFor(reply: string, bn: boolean, goodsKnown = false, text = "", past = ""): Tap[] {
+  if (!bn || /অন্য (পণ্য|কিছু)/.test(text)) return []; // "something else" has to be written
   const t = String(reply || "").normalize("NFC").replace(/https?:\/\/\S+/g, " ").trim();
   const q = (t.match(/[^।!?\n]*\?(?=[^?]*$)/) || [""])[0]; // the last question she asks
   if (!q) return [];
   if (/নম্বর|নাম্বার|মোবাইল|ফোন/.test(q)) return []; // a number has to be written
   if (/(নিজে|নিজেই).{0,40}(শুরু|করবেন|সাজা|বসি)|দেখিয়ে দে|দেখিয়ে দে|সাহায্য (লাগবে|করব|চান)/.test(q)) return mk(NEXT_TAPS);
-  if (/বিক্রি (করছেন|করেন),? ?(নাকি|না)|নতুন (করে )?শুরু (করবেন|করতে|করার)/.test(q)) return mk(NOW_TAPS);
-  if (!goodsKnown && /(কী|কি|কোন)\s*(ধরনের|ধরণের|রকম|রকমের)?\s*(পণ্য|জিনিস|প্রোডাক্ট|বিক্রি|ব্যবসা)|কোন পণ্য|পণ্যের কথা ভাব/.test(q)) return mk(GOODS_TAPS);
+  if (!goodsKnown && /(কী|কি|কোন)\s*(ধরনের|ধরণের|রকম|রকমের)?\s*(পণ্য|জিনিস|প্রোডাক্ট|বিক্রি|ব্যবসা)|কোন পণ্য|পণ্যের কথা ভাব|নতুন (করে |ব্যবসা )?শুরু/.test(q)) return mk(/নতুন শুরু|নতুন ব্যবসা|পণ্য নেই|কিছু নেই/.test(`${past}\n${text}`) ? NEW_TAPS : GOODS_TAPS);
   return [];
 }

@@ -9,7 +9,7 @@
 const JOBS: Record<string, string> = {
   take_screenshot: 'স্ক্রিনশট নিচ্ছি',
   customer_inbox: 'কাস্টমারের মেসেজটা দেখছি', shop_control: 'দোকানের আসল হিসাবটা দেখছি', ads_report: 'অ্যাডের রিপোর্টটা দেখছি', make_bill: 'বিলের কাজটা ধরছি',
-  pc_task: 'পিসিতে কাজটা শুরু করছি', pc_control: 'পিসিতে করে দিচ্ছি', phone_task: 'ফোনে কাজটা শুরু করছি', call_big_rose: 'বড় রোজকে ফোন দিচ্ছি', find_place: 'খুঁজে দেখছি',
+  pc_task: 'পিসিতে কাজটা শুরু করছি', pc_control: 'পিসিতে করে দিচ্ছি', phone_task: 'ফোনে কাজটা শুরু করছি', call_big_rose: 'ঠিক আছে, বড় রোজকে কল দিচ্ছি', find_place: 'খুঁজে দেখছি',
 };
 export const isJob = (tool: string) => tool in JOBS;
 

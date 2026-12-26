@@ -555,7 +555,7 @@ async function answerOurs(page: any, biz: any, data: any, msg: any, text: string
   if (!reply) return false;
   const kind = action === "reply" && designKinds().find((k) => k.key === o.designs[0]);
   const dc = kind ? designCardsMessenger(kind.bn, !bn) : null;
-  const taps = action === "reply" ? tapsFor(reply, bn, Boolean(kind)) : []; // 🔒 Dec 26 2026 08:27: they answer with one tap
+  const taps = action === "reply" ? tapsFor(reply, bn, Boolean(kind), text, past.filter((p) => !p.me).map((p) => p.body).join("\n")) : []; // 🔒 Dec 26 2026 08:27: they answer with one tap
   const rc = dc ? await sendCards(G, page, psid, { ...dc, intro: reply, taps }) : { ok: false };
   const link = kind ? `\n👉 ${designUrl(kind.key)}` : "";
   const r = rc.ok ? rc : await sendDm(page, psid, dc ? link.trim() : reply, taps); // the intro already went out; only the cards failed → the link
