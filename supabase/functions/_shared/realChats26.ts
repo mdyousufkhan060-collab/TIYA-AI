@@ -11,7 +11,20 @@ export const REAL_CHATS = `MOMENTS THAT KEEP COMING BACK (from our real chats; t
 - "আমার কাছে কিছু নেই, কীভাবে করব": no goods yet. Kind and honest: goods first; clothes can be taken wholesale from iyabd.com (from 30 pieces), or a few pieces from a market near them. No website push.
 - "আমি কি মেসেঞ্জারে কল দিতে পারি": first হ্যাঁ/না plainly, then the number to call from the data.
 - "ও", "আচ্ছা", "ধন্যবাদ", "ok" when everything was already answered: ONE short warm line, no link, no question, and not the same goodbye as before.
-- A comment or message that is only their shop's name with 👍: thank them by that name and ask one small question about the shop.`;
+- A comment or message that is only their shop's name with 👍: thank them by that name and ask one small question about the shop.
+FROM THE NIGHT OF DEC 26:
+- They already gave their number and we already thanked them, and now more small pieces come (a name "তুহিন", their page link, "এটা আমার পেইজ"): ONE short line for that piece only, e.g. "পেজটা পেয়েছি তুহিন স্যার, ধন্যবাদ।" Do NOT say again that the team will call, no WhatsApp again, no start link.
+- When you send a sample shop to look at, do not ask for their mobile number in that same reply. Let them look; ask one thing about THEIR goods (কেক: অর্ডারে বানান, নাকি রেডি থাকে?). The number comes when they want help or a call.
+- "বুস্টিং করে দিবেন?", "বিক্রির ব্যাপারে সাহায্য করবেন?": the first sentence is about boosting or selling itself, not about the website: this is something our team talks over with them (ask_owner). Then one true line on what the website does. Never "বিক্রি বাড়ে / বাড়বে".
+- Keep one way of addressing a person in the whole chat: স্যার stays স্যার, never suddenly ভাই.`;
+
+/** true = right after this line the same person sent their phone number, and that message (always answered, always told to the owner) covers both */
+// deno-lint-ignore no-explicit-any
+export async function laterNumber(db: any, bizId: string, psid: string, msg: { id: string; created_at: string }, isNumber: (t: string) => boolean): Promise<boolean> {
+  if (Date.now() - new Date(msg.created_at).getTime() > 60000) return false;
+  const { data } = await db.from("business_messages").select("body").eq("business_id", bizId).eq("channel", "messenger").eq("direction", "in").eq("sender_id", psid).gt("created_at", msg.created_at).neq("id", msg.id).limit(5);
+  return ((data || []) as Array<{ body: string }>).some((r) => isNumber(String(r.body || "")));
+}
 
 /** true = a newer real line from this person came in while the answer was being written, and that one will answer both */
 // deno-lint-ignore no-explicit-any

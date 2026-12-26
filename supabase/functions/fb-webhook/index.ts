@@ -16,7 +16,7 @@ import { managerLine, placesLine } from "../_shared/shopManager.ts"; // Dec 8 20
 import { whoPays } from "../_shared/whoPays.ts"; // 🔒 Dec 18 2026: admin page = our key · premium = his tokens · free = his own key
 import { loadPlans, planTalk } from "../_shared/planTalk.ts"; // 🔒 Dec 25 2026 21:22
 import { isOurs, onlyShop, shopCraft, shopTalk } from "../_shared/shopMira.ts"; // 🔒 Dec 26 2026: our customers' shops: how to answer each kind of goods, never website talk
-import { laterLine } from "../_shared/realChats26.ts"; // 🔒 Dec 26 2026: one more line while she was writing → one answer
+import { laterLine, laterNumber } from "../_shared/realChats26.ts"; // 🔒 Dec 26 2026: one more line while she was writing → one answer
 import { burstText } from "../_shared/msgBurst.ts"; // 🔒 Dec 20 2026: messages sent together → one reply
 import { designsReply, designCardsMessenger, designKinds, designUrl, OUR_DESIGNS_LINE } from "../_shared/shopPicker.ts"; // 🔒 Dec 17 2026: MY ROSE BD inbox → matching demo designs
 import { wantsList, productCards, sendCards, shopFacts } from "../_shared/msgrProducts.ts";
@@ -542,6 +542,8 @@ async function answerOurs(page: any, biz: any, data: any, msg: any, text: string
   if (!o) return false;
   // 🔒 Dec 26 2026: they wrote one more line in the meantime → the newest message answers both, once (a given number is never left to wait)
   if (o.action === "reply" && !isVoice && !gaveNumber(text) && await laterLine(db, biz.id, psid, msg).catch(() => false)) { await db.from("business_messages").update({ status: "merged", handled: true }).eq("id", msg.id); return true; }
+  // 🔒 Dec 26 2026 07:40: "আপনাদের সাহায্য লাগবে" and the number 20 s later got two nearly equal answers → the number message answers both and goes to the owner
+  if (o.action === "ask_owner" && !["complaint", "refund"].includes(String(o.kind)) && !isVoice && !gaveNumber(text) && await laterNumber(db, biz.id, psid, msg, gaveNumber).catch(() => false)) { await db.from("business_messages").update({ status: "merged", handled: true }).eq("id", msg.id); return true; }
   if (o.action === "ignore" && (during || sent.length)) { await db.from("business_messages").update({ status: "merged", handled: true }).eq("id", msg.id); return true; }
   const bn = o.lang === "bn";
   const j = nairaGate({ ...o }, `${data.text}\n${plans}`, bn ? "আ" : "a");
