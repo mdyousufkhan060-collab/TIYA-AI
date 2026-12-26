@@ -33,4 +33,6 @@
 # 2026-12-26 08:50 live: free days and courage first, price last, answers to tap (fb-webhook, mira-draft)
 # 2026-12-26 10:30 first answer to "I sell on my page" always tells the free 15 days (_shared/tapTalk.ts); test copy first
 # 2026-12-26 10:45 IMPORT: products from another website's link (product-import)
-product-import --no-verify-jwt
+# 2026-12-26 10:35 live: the free 15 days always told to page sellers (fb-webhook)
+fb-webhook --no-verify-jwt
+mira-test --no-verify-jwt
