@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { prepareCommentJob, replyEndNote, offerWaiting, takeOfferYes } from './lib/commentPrep';
 import { replyChainNext, isCommentJob, commentJobStart, commentJobEnd, noteOwnOpen, shouldRetryAsMine, openFirstIfNeeded, autoCommentAction, lastCommentJobAt } from './lib/replyChain';
+import { afterOpen } from './lib/phoneEyes'; // 🔒 Dec 26 2026
 import { asksCommentReplies } from './lib/replyRequest';
 import AdminBillAsk from './components/admin/AdminBillAsk';
 import BillViewer from './components/admin/BillViewer';
@@ -1770,8 +1771,9 @@ export default function App() {
       if (endNote && !/USER_BACK|he came back/i.test(String(result.messageBn || ''))) {
         try { await executePhoneAction({ action: 'close_opened' } as PhoneAction, typeof window !== 'undefined' ? window.TiyaNative : undefined, () => undefined); } catch { /* stays where it is */ }
       }
+      const eye = action.action === 'open_app' && !endNote ? await afterOpen(String((action as { app?: string }).app || ''), result.success) : ''; // 🔒 Dec 26 2026 20:27: she looks whose video it is (phoneEyes.ts)
       sendActionFeedback(
-        `Action result: ${result.success ? 'SUCCESS' : 'FAILED'} — ${result.messageBn}${wx}${endNote}`,
+        `Action result: ${result.success ? 'SUCCESS' : 'FAILED'} — ${result.messageBn}${wx}${endNote}${eye}`,
       );
     },
     [sendActionFeedback, updateMessages],

@@ -12,8 +12,9 @@ import { pcStep } from './pcAgent';
 import { waNumber } from './pcWhatsApp';
 import { vtrace } from './voiceTrace';
 import { inRoseDesktop } from '../components/desktop/DesktopAllow';
+import { PRIVATE_PC, shotFromPeek } from './shotFromPeek'; // 🔒 Dec 26 2026
 
-export const SCREENSHOT_RULE = `\nSCREENSHOT: when he asks for a screenshot ("স্ক্রিনশট নাও / দাও / তোলো", "এই পেজের ছবি তুলে রাখো", "স্ক্রিনশট নিয়ে WhatsApp-এ দাও"), call take_screenshot, never only say it. If he also names a page or section of ROSE to open first, call navigate_app for it, and take_screenshot right after (it waits for the page). For another app give its name in open_first. He presses Send himself, so never say a picture "was sent". The words "স্ক্রিনশট নিচ্ছি" alone do nothing: the call must come in the SAME turn. Never use customer_inbox or phone_task for a screenshot.`;
+export const SCREENSHOT_RULE = `\nSCREENSHOT: when he asks for a screenshot ("স্ক্রিনশট নাও / দাও / তোলো", "এই পেজের ছবি তুলে রাখো", "স্ক্রিনশট নিয়ে WhatsApp-এ দাও"), call take_screenshot, never only say it. If he also names a page or section of ROSE to open first, call navigate_app for it, and take_screenshot right after (it waits for the page). For another app give its name in open_first. He presses Send himself, so never say a picture "was sent". The words "স্ক্রিনশট নিচ্ছি" alone do nothing: the call must come in the SAME turn. Never use customer_inbox or phone_task for a screenshot. SEE: when he asks what is on the screen, whose video / post it is, or to read something there ("স্ক্রিনে কী আছে", "এটা কার ভিডিও", "কী লেখা আছে পড়ো"), call take_screenshot with action see and his question; answer only from what comes back.`;
 
 export function buildShotTool(): Record<string, unknown> {
   return {
@@ -24,7 +25,8 @@ export function buildShotTool(): Record<string, unknown> {
     parameters: {
       type: 'OBJECT',
       properties: {
-        action: { type: 'STRING', enum: ['take', 'send'], description: 'take a new one, or send the last one' },
+        action: { type: 'STRING', enum: ['take', 'send', 'see'], description: 'take a new one, send the last one, or see = look at the screen and tell him what is there (nothing is saved)' },
+        question: { type: 'STRING', description: 'for see: what he wants to know about the screen, in his words' },
         where: { type: 'STRING', enum: ['phone', 'pc'], description: 'whose screen. Leave empty = the device he is talking on. pc only when he says PC / computer / laptop' },
         open_first: { type: 'STRING', description: 'another app to open before the picture, e.g. "Facebook". Never for a page inside ROSE (use navigate_app for that)' },
         send_app: { type: 'STRING', enum: ['whatsapp', 'messenger'], description: 'only when he says where to send it' },
@@ -36,18 +38,18 @@ export function buildShotTool(): Record<string, unknown> {
   };
 }
 
-type Nat = { ok: boolean; text: string; id: string };
+export type Nat = { ok: boolean; text: string; id: string; raw?: Record<string, unknown> };
 type N = { run: (json: string) => string };
 const native = (): N | null => { const n = (window as unknown as { TiyaNative?: N }).TiyaNative; return n && typeof n.run === 'function' ? n : null; };
 let rid = 0;
-function nat(payload: Record<string, unknown>, wait = 20000): Promise<Nat> {
+export function nat(payload: Record<string, unknown>, wait = 20000): Promise<Nat> {
   const n = native();
   if (!n) return Promise.resolve({ ok: false, text: 'NO_APP', id: '' });
   const id = `shot${Date.now()}${rid++}`;
   return new Promise((resolve) => {
     const done = (raw: string) => {
       window.clearTimeout(t); window.removeEventListener('rose-native-result', on as EventListener);
-      try { const j = JSON.parse(raw) as { success?: boolean; message?: string; id?: string }; resolve({ ok: !!j.success, text: String(j.message || ''), id: String(j.id || '') }); } catch { resolve({ ok: false, text: String(raw).slice(0, 120), id: '' }); }
+      try { const j = JSON.parse(raw) as { success?: boolean; message?: string; id?: string }; resolve({ ok: !!j.success, text: String(j.message || ''), id: String(j.id || ''), raw: j as Record<string, unknown> }); } catch { resolve({ ok: false, text: String(raw).slice(0, 120), id: '' }); }
     };
     const on = (e: Event) => { const d = (e as CustomEvent<{ rid?: string; result?: string }>).detail; if (d?.rid === id) done(String(d.result || '')); };
     const t = window.setTimeout(() => done('{"success":false,"message":"timeout"}'), wait);
@@ -56,13 +58,13 @@ function nat(payload: Record<string, unknown>, wait = 20000): Promise<Nat> {
   });
 }
 /** the app's number (65 = the first one with screenshots); 0 = not the Android app */
-function appVersion(): number {
+export function appVersion(): number {
   const n = (window as unknown as { TiyaNative?: { info?: () => string } }).TiyaNative;
   try { return parseInt(String((JSON.parse(n?.info?.() || '{}') as { version?: string }).version || '0'), 10) || 0; } catch { return 0; }
 }
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-let last: { where: 'phone'; id: string; at: number } | { where: 'pc'; path: string; copied: boolean; at: number } | null = null;
+let last: { where: 'phone'; id: string; at: number } | { where: 'pc'; path: string; copied: boolean; at: number; b64?: string } | null = null;
 
 const plain = (t: string) => t.replace(/^SHOT_[A-Z_]+\s*/, '').trim();
 const no = (instruction: string, why = '') => ({ ok: false, instruction, ...(why ? { why } : {}) });
@@ -97,7 +99,7 @@ async function send(app: 'whatsapp' | 'messenger', contact: string, en = ''): Pr
   if (!last || Date.now() - last.at > 30 * 60000) return no('There is no fresh screenshot. Ask if you should take one now.');
   const label = app === 'messenger' ? 'Messenger' : 'WhatsApp';
   if (appVersion() >= 65) {
-    const id = last.where === 'phone' ? last.id : await pcToPhone(last.path);
+    const id = last.where === 'phone' ? last.id : last.b64 ? (await nat({ action: 'shot_keep', b64: last.b64 })).id : await pcToPhone(last.path);
     if (!id) return no('The PC picture could not be brought to the phone. It is still on the PC in Pictures\\ROSE. Tell him so.');
     // a name is tried in every way it may be saved; not found → WhatsApp still opens with the picture and he picks the person
     let r: Nat = { ok: false, text: 'SHOT_NO_CONTACT', id: '' };
@@ -110,7 +112,7 @@ async function send(app: 'whatsapp' | 'messenger', contact: string, en = ''): Pr
     return r.ok ? { ok: true, ready_in: label, instruction: `Not sent yet: ${r.text} Tell him this in one short line.` } : no(`It did not work: ${plain(r.text)} Tell him honestly.`, plain(r.text));
   }
   if (last.where !== 'pc') return no('Sending needs the ROSE app 65 or newer on this phone. Say so.');
-  if (!last.copied) return no('The picture is saved on the PC in Pictures\\ROSE, but this ROSE for Windows cannot copy a picture yet (needs 1.8.8). Tell him to attach it from that folder.');
+  if (!last.copied) return no('The picture is saved on the PC in Pictures\\ROSE, but this ROSE for Windows cannot copy a picture yet (needs 1.8.8). Tell him to attach it from that folder.'.replace('Pictures\\ROSE', last.b64 ? 'Downloads\\ROSE' : 'Pictures\\ROSE'));
   const num = app === 'whatsapp' ? waNumber(contact) : '';
   const o = await pcStep('open_url', { url: app === 'messenger' ? 'https://www.messenger.com/' : num ? `https://web.whatsapp.com/send?phone=${num}` : 'https://web.whatsapp.com/' });
   if (o?.status !== 'done') return no(`${label} could not be opened on the PC. The picture is copied, he can press Ctrl+V anywhere.`);
@@ -129,6 +131,7 @@ async function shotNow(args: any): Promise<Record<string, unknown>> {
     const app = args?.send_app === 'messenger' ? 'messenger' : args?.send_app === 'whatsapp' ? 'whatsapp' : '';
     const contact = String(args?.contact || '').trim().slice(0, 80);
     const en = String(args?.contact_en || '').trim().slice(0, 80);
+    if (args?.action === 'see') return await (await import('./phoneEyes')).seeScreen(args?.where === 'pc' || (args?.where !== 'phone' && !appVersion() && inRoseDesktop()) ? 'pc' : 'phone', String(args?.question || ''));
     if (args?.action === 'send') return app ? await send(app, contact, en) : no('Ask him: WhatsApp-এ না Messenger-এ?');
     const v = appVersion();
     const pc = args?.where === 'pc' || (args?.where !== 'phone' && !v && inRoseDesktop());
@@ -137,8 +140,15 @@ async function shotNow(args: any): Promise<Record<string, unknown>> {
       if (open) { const o = await pcStep('open_app', { name: open, app: open }); if (o && o.status !== 'done') return no(`${open} did not open on the PC: ${o.text}. No picture was taken.`); await pause(3500); } else await pause(1200);
       const r = await pcStep('screenshot', {});
       if (!r) return no('His PC is not on, or ROSE for Windows is not open there. Tell him.');
-      if (r.status !== 'done' || !r.result?.path) return no(`No picture was taken: ${r.text}`);
-      last = { where: 'pc', path: String(r.result.path), copied: r.result.copied === true, at: Date.now() };
+      if (r.status === 'done' && r.result?.path) last = { where: 'pc', path: String(r.result.path), copied: r.result.copied === true, at: Date.now() };
+      else {
+        // 🔒 Dec 26 2026 20:27 (owner: "আমাদের পিসিতে স্ক্রিনশট হয় কিনা দেখো … ঠিক কর"): ROSE for Windows before 1.8.8 has no "screenshot" of its own,
+        // but it can look at the screen (peek) → that picture is kept in Downloads\\ROSE (shotFromPeek.ts). A private window stays refused.
+        const p = PRIVATE_PC.test(String(r.text || '')) ? null : await shotFromPeek();
+        if (!p) return no(`No picture was taken: ${r.text}`);
+        last = { where: 'pc', path: p.path, copied: false, at: Date.now(), b64: p.b64 };
+        if (!app) return { ok: true, taken: 'pc', instruction: p.path ? 'Taken and kept on the PC in Downloads\\ROSE. Say it in one short line.' : 'Taken. It could not be kept in a folder on the PC, but it can be sent to WhatsApp from the phone. Say it honestly in one short line.' };
+      }
     } else {
       if (!v) return no('A web browser cannot take a screenshot by itself. On the phone it needs the ROSE Android app 65 or newer, on the PC ROSE for Windows. Tell him in one line.', 'ব্রাউজারে হয় না, ROSE অ্যাপ লাগবে');
       if (v < 65) return no(`This phone has ROSE ${v}. Screenshots start with ROSE 65. Tell him to update the app. No picture was taken.`, `এই ফোনে ROSE ${v}, লাগবে ROSE 65`);
@@ -156,7 +166,7 @@ async function shotNow(args: any): Promise<Record<string, unknown>> {
 /** the line in the chat, also used when no model words the result */
 export function shotChatLine(r: Record<string, unknown>): string {
   if (r.ready_in) return `📸 স্ক্রিনশট ${String(r.ready_in)}-এ তৈরি, Send আপনি চাপবেন।`;
-  if (r.taken === 'pc') return '📸 পিসির স্ক্রিনশট রাখা হয়েছে: Pictures › ROSE';
+  if (r.taken === 'pc') return `📸 পিসির স্ক্রিনশট রাখা হয়েছে${/Downloads/.test(String(r.instruction)) ? ': Downloads › ROSE' : /Pictures/.test(String(r.instruction)) ? ': Pictures › ROSE' : ''}`;
   if (r.taken) return '📸 স্ক্রিনশট রাখা হয়েছে: গ্যালারি › ROSE';
   if (r.why) return `📸 স্ক্রিনশট হয়নি: ${String(r.why)}`;
   return '';

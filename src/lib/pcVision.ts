@@ -94,7 +94,7 @@ async function markPick(what: string): Promise<number | null> {
  * any job — find a place (right-click / hover / drag) and READ the screen or a zoomed part of it. Needs ROSE.exe 1.7.0.
  */
 let lastPicErr = '';
-async function askPicture(img: string, ask: string, maxTokens: number): Promise<string> {
+export async function askPicture(img: string, ask: string, maxTokens: number): Promise<string> {
   const key = String(loadSettings()?.apiKey || '').split(',')[0].trim();
   lastPicErr = key ? '' : 'নিজের Gemini key নেই';
   if (key) {
