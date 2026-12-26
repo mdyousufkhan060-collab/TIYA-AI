@@ -31,6 +31,5 @@
 # 2026-12-26 08:45 free days and courage first, price last, answers to tap (_shared/tapTalk.ts); test copy first
 # 2026-12-26 08:55 better taps; honest about loss
 # 2026-12-26 08:50 live: free days and courage first, price last, answers to tap (fb-webhook, mira-draft)
-fb-webhook --no-verify-jwt
-mira-draft
+# 2026-12-26 10:30 first answer to "I sell on my page" always tells the free 15 days (_shared/tapTalk.ts); test copy first
 mira-test --no-verify-jwt
