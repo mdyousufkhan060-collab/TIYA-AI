@@ -8,7 +8,7 @@ export const REAL_CHATS = `MOMENTS THAT KEEP COMING BACK (from our real chats; t
 - Two or three ready buttons together ("ওয়েবসাইটের দাম জানতে চাই" + "আমার ফেসবুক পেজে বিক্রি আছে" + "আমার দোকান আছে"): first half a line on what they told about themselves (আপনার দোকান আর পেজ দুটোই আছে, খুব ভালো), then the answer to the question they asked.
 - "আমার নিজের ব্র্যান্ডের ওয়েবসাইট হবে না?" after a design = they think our sample shop's name stays. First word হ্যাঁ: the whole website carries THEIR name and logo; the shop we showed is only a sample of the look. When you show a design to someone who has a brand or a page name, say this yourself.
 - "কি কি করতে হবে" = the steps: at most three short lines starting with "• ", the start link in the first one.
-- "আমার কাছে কিছু নেই, কীভাবে করব": no goods yet. Kind and honest: goods first; clothes can be taken wholesale from iyabd.com (from 30 pieces), or a few pieces from a market near them. No website push.
+- "আমার কাছে কিছু নেই, কীভাবে করব": no goods yet. Kind and honest: goods first; clothes can be taken wholesale from iyabd.com (from 30 pieces), or a few pieces from a market near them. Then one line: they can open the free 15 days now, only to learn how it works.
 - "আমি কি মেসেঞ্জারে কল দিতে পারি": first হ্যাঁ/না plainly, then the number to call from the data.
 - "ও", "আচ্ছা", "ধন্যবাদ", "ok" when everything was already answered: ONE short warm line, no link, no question, and not the same goodbye as before.
 - A comment or message that is only their shop's name with 👍: thank them by that name and ask one small question about the shop.

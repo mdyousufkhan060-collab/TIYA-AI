@@ -10,6 +10,7 @@ import { lessonsFor } from "../_shared/agentLessons.ts";
 import { insightsFor } from "../_shared/chatInsights.ts";
 import { onlyShop, shopCraft, shopTalk } from "../_shared/shopMira.ts"; // 🔒 Dec 26 2026: cases with "info" are a customer's shop, not ours
 import { salesTalk } from "../_shared/salesTalk.ts";
+import { tapsFor } from "../_shared/tapTalk.ts"; // 🔒 Dec 26 2026
 import { loadPlans, planTalk } from "../_shared/planTalk.ts"; // 🔒 Dec 25 2026 21:22
 const OUR = "9a1e970b-cc4b-43d7-8d79-c1d557a3cc88"; // MY ROSE BD
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json" } });
@@ -56,7 +57,7 @@ Deno.serve(async (req) => {
     const past = String(m?.[1] || "").split("\n").map((l) => l.match(/^(MIRA|CUSTOMER): (.*)$/)).filter(Boolean).map((x) => ({ me: x![1] === "MIRA", body: x![2] }));
     let by = "none";
     const o = await ourMira({ data, text: m?.[2] || u, past, lessons, talk, plans }, async (s, x) => { const a = (await gemAsk(s, x)) || (await groqAsk(s, x)); if (a) by = a.by; return a?.t || null; }).catch(() => null);
-    return { k: c.k, by, text: o ? JSON.stringify(o) : "" };
+    return { k: c.k, by, text: o ? JSON.stringify(o) : "", taps: o?.action === "reply" ? tapsFor(o.reply, o.lang === "bn", o.designs.length > 0).map((t) => t.title) : [] };
   };
   const out: unknown[] = [], list = cases.slice(0, 24); // two at a time with a short pause: all fit in the 150 s the database waits
   for (let i = 0; i < list.length; i += 2) { if (i) await new Promise((r) => setTimeout(r, 2500)); out.push(...await Promise.all(list.slice(i, i + 2).map(run))); }

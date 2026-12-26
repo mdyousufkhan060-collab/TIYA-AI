@@ -73,14 +73,14 @@ export async function productCards(db: Db, ownerId: string, text: string) {
 }
 
 /** send the card list (text line first, then the cards) */
-export async function sendCards(graph: string, page: { page_id: string; token: string }, psid: string, card: { intro: string; message: unknown }) {
+export async function sendCards(graph: string, page: { page_id: string; token: string }, psid: string, card: { intro: string; message: unknown; taps?: unknown[] }) { // taps: 🔒 Dec 26 2026, answers to tap (tapTalk.ts)
   const post = (message: unknown) => fetch(`${graph}/${page.page_id}/messages?access_token=${encodeURIComponent(page.token)}`, {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ recipient: { id: psid }, messaging_type: "RESPONSE", message }),
     signal: AbortSignal.timeout(30000),
   }).catch(() => null);
   await post({ text: card.intro });
-  const r = await post(card.message);
+  const r = await post(card.taps?.length ? { ...(card.message as Record<string, unknown>), quick_replies: card.taps } : card.message);
   return { ok: !!r?.ok };
 }
 

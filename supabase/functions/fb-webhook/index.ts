@@ -14,6 +14,7 @@ import { roseMail } from "../_shared/roseMail.ts";
 import { salesTalk } from "../_shared/salesTalk.ts"; // Dec 8 2026 (owner): talk like a caring human salesperson
 import { managerLine, placesLine } from "../_shared/shopManager.ts"; // Dec 8 2026 (owner): owner-name question -> manager's name
 import { whoPays } from "../_shared/whoPays.ts"; // 🔒 Dec 18 2026: admin page = our key · premium = his tokens · free = his own key
+import { tapsFor } from "../_shared/tapTalk.ts"; // 🔒 Dec 26 2026
 import { loadPlans, planTalk } from "../_shared/planTalk.ts"; // 🔒 Dec 25 2026 21:22
 import { isOurs, onlyShop, shopCraft, shopTalk } from "../_shared/shopMira.ts"; // 🔒 Dec 26 2026: our customers' shops: how to answer each kind of goods, never website talk
 import { laterLine, laterNumber } from "../_shared/realChats26.ts"; // 🔒 Dec 26 2026: one more line while she was writing → one answer
@@ -289,11 +290,11 @@ async function onComment(page: any, v: any) {
 // ---------- Messenger (Dec 4 2026, owner): a customer's message to the Page, also from click-to-Messenger ads ----------
 // Same MIRA, same business data, same owner YES / NO for big things as comments. Free (Messenger Platform), within
 // Meta's reply window (24 h, up to 7 days after a click-to-Messenger ad).
-async function sendDm(page: any, psid: string, text: string) {
+async function sendDm(page: any, psid: string, text: string, taps: unknown[] = []) { // taps: 🔒 Dec 26 2026, answers to tap (tapTalk.ts)
   if (await emergencyStop(db)) return { ok: false }; // 🔒 Dec 22 2026: owner's STOP ALL switch
   const r = await fetch(`${G}/${page.page_id}/messages?access_token=${encodeURIComponent(page.token)}`, {
     method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ recipient: { id: psid }, messaging_type: "RESPONSE", message: { text: text.slice(0, 1900) } }),
+    body: JSON.stringify({ recipient: { id: psid }, messaging_type: "RESPONSE", message: { text: text.slice(0, 1900), ...(taps.length ? { quick_replies: taps } : {}) } }),
     signal: AbortSignal.timeout(30000),
   }).catch(() => null);
   return { ok: !!r?.ok };
@@ -554,9 +555,10 @@ async function answerOurs(page: any, biz: any, data: any, msg: any, text: string
   if (!reply) return false;
   const kind = action === "reply" && designKinds().find((k) => k.key === o.designs[0]);
   const dc = kind ? designCardsMessenger(kind.bn, !bn) : null;
-  const rc = dc ? await sendCards(G, page, psid, { ...dc, intro: reply }) : { ok: false };
+  const taps = action === "reply" ? tapsFor(reply, bn, Boolean(kind)) : []; // 🔒 Dec 26 2026 08:27: they answer with one tap
+  const rc = dc ? await sendCards(G, page, psid, { ...dc, intro: reply, taps }) : { ok: false };
   const link = kind ? `\n👉 ${designUrl(kind.key)}` : "";
-  const r = rc.ok ? rc : await sendDm(page, psid, dc ? link.trim() : reply); // the intro already went out; only the cards failed → the link
+  const r = rc.ok ? rc : await sendDm(page, psid, dc ? link.trim() : reply, taps); // the intro already went out; only the cards failed → the link
   await db.from("business_messages").insert({ business_id: biz.id, channel: "messenger", direction: "out", body: reply + link, ai_generated: true, customer_name: who, page_id: String(page.page_id), sender_id: psid, status: r.ok ? "sent" : "failed", handled: true });
   if (r.ok && isVoice) await sendVoiceDm(page, psid, reply, keys.gemini || []).catch(() => false);
   if (action === "reply") { await db.from("business_messages").update({ status: "auto_replied", handled: true }).eq("id", msg.id); return true; }
