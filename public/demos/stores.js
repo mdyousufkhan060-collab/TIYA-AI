@@ -1080,6 +1080,7 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
     ['Hanging Glass Picture', 'Wall Pictures', '🖼️', 750, 950, '1656274904167-733006f526ea', 'x', { material: 'Glass, metal frame', pieces: '1 picture', size: '8 × 10 inch' }, 'Size', ['8 × 10 inch'], 0.6],
     ['Stackable Storage Crate', 'Plastic & Bottles', '🧺', 550, 690, '1679319024125-e0865dc37b28', 'x', { material: 'Plastic', pieces: '1 crate', size: '20 × 14 inch' }, 'Colour', ['Blue', 'Red', 'Yellow'], 1.3],
   ];
+  var LOW = { '1618722060945-b87f7326995b': 0.57, '1719696260749-2e3e5a18ef6f': 0.54, '1656414410160-c4ddd133dd0e': 0.95, '1776975817012-c7a78c430e9e': 0.95 }; // tall photos with the thing at the bottom
   var shop = {
     name: 'Thalabati', nameBn: 'থালাবাটি', tagline: 'কাপ, প্লেট, মাটির জিনিস, শোপিস', logo: '🍽️', type: 'Kitchen & home items',
     color: '#0f766e', accent: '#fde68a', city: 'Dhaka',
@@ -1091,7 +1092,7 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
     trust: ['📦 Safe packing for glass', '🔁 Broken on the way? We change it', '🚚 All Bangladesh delivery', '💵 Cash on delivery'],
     categories: [['Cups & Mugs', '☕'], ['Plates & Bowls', '🍽️'], ['Clay Items', '🏺'], ['Glasses & Jugs', '🥛'], ['Showpieces', '🐘'], ['Wall Pictures', '🖼️'], ['Jars', '🫙'], ['Plastic & Bottles', '🪣'], ['Trays & Spoons', '🍴'], ['Home Decor', '🕰️']],
     sectionTitle: 'For Every Day',
-    products: R.map(function (r) { var p = [r[0], r[1], r[2], r[3], r[4], '', 'photo-' + r[5]]; if (r[6]) p.push('x'); return p; }),
+    products: R.map(function (r) { var p = [r[0], r[1], r[2], r[3], r[4], '', LOW[r[5]] ? 'https://images.unsplash.com/photo-' + r[5] + '?auto=format&fit=crop&crop=focalpoint&fp-y=' + LOW[r[5]] + '&q=70&w=800&h=800' : 'photo-' + r[5]]; if (r[6]) p.push('x'); return p; }),
     options: { label: 'Set', values: ['1 pc', '6 pcs', '12 pcs'] },
     note: 'Glass and ceramic items go in bubble wrap and a hard box. Please open the parcel in front of the delivery man; if anything is broken, tell us and we change it.',
   };
