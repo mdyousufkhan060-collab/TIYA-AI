@@ -47,6 +47,7 @@ import { sendQueued } from "../_shared/ownerOutbox.ts"; // 🔒 Dec 24 2026: mes
 import { hasPhoto, seePhoto } from "../_shared/miraEyes.ts"; // 🔒 Dec 24 2026: MIRA sees customers' photos
 import { runLeadNudge } from "../_shared/leadNudge.ts"; // 🔒 Dec 22 2026
 import { miraPaused, ownerTalked, resumeExpired } from "../_shared/miraPause.ts"; // 🔒 Dec 22 2026
+import { retryFailed, thumbYes } from "../_shared/tryAgain.ts"; // 🔒 Dec 26 2026 18:05
 import { lessonsFor } from "../_shared/agentLessons.ts"; // 🔒 Dec 19 2026 (owner): MIRA learns from stopped replies + the owner's own answers
 const APPROVAL_URL = `${Deno.env.get("SUPABASE_URL")}/functions/v1/rose-approval`;
 const esc = (t: unknown) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
@@ -81,6 +82,7 @@ async function askGroq(system: string, user: string): Promise<string | null> {
       const d = r ? await r.json().catch(() => null) : null;
       const t = d?.choices?.[0]?.message?.content?.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
       if (r?.ok && t) return t;
+      console.warn("groq gave nothing", model, r?.status || "timeout", d?.error?.code || "");
       if (r?.status === 401) break;
     }
   }
@@ -98,6 +100,7 @@ async function askGemini(system: string, user: string): Promise<string | null> {
       const d = r ? await r.json().catch(() => null) : null;
       const t = (d?.candidates?.[0]?.content?.parts || []).filter((p: any) => !p?.thought).map((p: any) => p?.text || "").join("").trim();
       if (r?.ok && t) return t;
+      console.warn("gemini gave nothing", model, r?.status || "timeout", d?.candidates?.[0]?.finishReason || d?.error?.status || ""); // Dec 26 2026: why (never the key or the text)
       if (r?.status === 401 || r?.status === 403) break;
     }
   }
@@ -334,6 +337,7 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
     await sendDm(page, psid, String(ans || "এখন উত্তর বানাতে পারছি না — ROSE অ্যাপে দেখুন।").slice(0, 1900));
     return;
   }
+  if (!text && isOurs(String(biz.name || page.name || "")) && await thumbYes(db, biz.id, psid, ev.message).catch(() => false)) text = "👍"; // 🔒 Dec 26 2026: 👍 after our question = yes
   const { data: msg, error } = again ? { data: again, error: null } : await db.from("business_messages").insert({
     business_id: biz.id, channel: "messenger", direction: "in", body: (isVoice ? `🎤 ${text}` : text || "[ছবি / ফাইল]").slice(0, 4000), customer_name: who,
     page_id: String(page.page_id), post_id: ad ? `ad:${ad}` : "", ext_id: mid, sender_id: psid, status: "new", handled: false,
@@ -549,7 +553,7 @@ async function answerOurs(page: any, biz: any, data: any, msg: any, text: string
   const bn = o.lang === "bn";
   const j = nairaGate({ ...o }, `${data.text}\n${plans}`, bn ? "আ" : "a");
   if (replyProblem(String(j.reply || ""))) j.reply = safeLine(bn);
-  const action = (await sureGate(db, biz.id, j, text, "messenger", bn)) ? "ask_owner" : j.action;
+  const act0 = (await sureGate(db, biz.id, j, text, "messenger", bn)) ? "ask_owner" : j.action, action = text === "👍" && act0 === "ask_owner" ? "reply" : act0; // 👍 never calls the owner (Dec 18)
   if (action === "ignore") { await db.from("business_messages").update({ status: "ignored", handled: true }).eq("id", msg.id); return true; }
   const reply = withVoiceAsk(noRepeat(fixAddress(String(j.reply || "").slice(0, 1900), person), past.filter((p) => p.me).map((p) => p.body), gaveNumber(text) || /whats|নম্বর|নাম্বার|ফোন|কল|phone|number|contact|call|যোগাযোগ/i.test(text) ? [] : [String(data.b?.whatsapp || ""), String(data.b?.phone || "")]), text, bn);
   if (!reply) return false;
@@ -824,11 +828,13 @@ Deno.serve(async (req) => {
     // 🔒 Dec 22 2026: lead reminders ride the same cron, at most every 15 minutes (_shared/leadNudge.ts)
     if (new Date().getUTCMinutes() % 15 === 0) await runLeadNudge(db, sendDm as any).catch(() => 0);
     // 🔒 Dec 22 2026: MIRA OFF ended (5 min after the owner's last message) → MIRA answers what was left
-    await resumeExpired(db, async (row: any) => {
+    const replay = async (row: any) => {
       const { data: b } = await db.from("businesses").select("owner_id").eq("id", row.business_id).maybeSingle();
       const { data: pg } = await db.from("fb_pages").select("user_id,page_id,name,token,ice_at").eq("user_id", b?.owner_id || "").eq("page_id", row.page_id).maybeSingle();
       if (pg) await onMessage(pg, { sender: { id: row.sender_id }, message: { mid: row.ext_id, text: row.body } }, row);
-    }).catch(() => 0);
+    };
+    await resumeExpired(db, replay).catch(() => 0);
+    await retryFailed(db, replay).catch(() => 0); // 🔒 Dec 26 2026 18:05: no AI answered → again every minute, for 20 minutes
     const n = await followup().catch(() => 0);
     return new Response(JSON.stringify({ ok: true, answered: n }), { headers: { "Content-Type": "application/json" } });
   }
