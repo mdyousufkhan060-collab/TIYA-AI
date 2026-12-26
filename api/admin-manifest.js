@@ -4,6 +4,7 @@
 // changes the shop name, the phone picks up the new name on its next app check. Opens the shop admin directly.
 // 🔒 Dec 17 2026 (owner OK, ROSE-logo-plan.jpg): icon = MY ROSE BD's main logo (black rose on white), the name under the
 // icon = "MY ROSE BD" for every shop (was the shop's name); the app still opens straight into that owner's own shop admin.
+// 🔒 Dec 26 2026 11:59 (owner): the name under the icon = the shop's own name again; the icon stays MY ROSE BD's black rose.
 import { SB_KEY, SB_URL } from './_store.js';
 
 export default async function handler(req, res) {
@@ -19,7 +20,7 @@ export default async function handler(req, res) {
     }
   }
   const shopName = String(shop?.name || 'Shop Admin').trim().slice(0, 45);
-  const name = 'MY ROSE BD';
+  const name = shopName;
   const icons = [
     { src: '/icons/shop-admin-192.png?v=1', sizes: '192x192', type: 'image/png', purpose: 'any' },
     { src: '/icons/shop-admin-512.png?v=1', sizes: '512x512', type: 'image/png', purpose: 'any' },
