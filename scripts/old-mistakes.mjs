@@ -1,0 +1,42 @@
+// 🔒 Dec 26 2026 (owner MD YOUSUF KHAN 08:40: "যেন ওরা এই ভুলগুলো না করে"): the notebook of old mistakes. Runs before every build.
+// Every line is a mistake that really happened, with his (or a customer's kind of) words. If a later change brings one back, the build stops
+// and nothing goes live. New mistake fixed = add one line here, with the date. Never take a line out to make a build pass.
+import { build } from 'esbuild';
+import { fileURLToPath } from 'url';
+const root = fileURLToPath(new URL('..', import.meta.url));
+const stub = { name: 'stub', setup(b) { // the parts that talk to the server or draw the screen are not needed to test the rules
+  b.onResolve({ filter: /(^react$|\/supabase$|\/twoRoses$|\/agentTalkNow$|\/agentBrains\/iris$)/ }, (a) => ({ path: a.path, namespace: 'stub' }));
+  b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: 'module.exports = new Proxy({}, { get: () => () => null })', loader: 'js' }));
+} };
+const out = await build({ stdin: { resolveDir: root, contents: `
+  export { appSpoke, appTurn } from './src/lib/turnGate';
+  export { isFragment } from './src/lib/voiceFragment';
+  export { commentNotAsked } from './src/lib/commentAsked';
+  export { isHello } from './src/lib/roseCall';
+  export { lookFromWords, LOOK_COLORS } from './src/lib/roseLook';
+  export { COURAGE, tapsFor } from './supabase/functions/_shared/tapTalk';` }, bundle: true, write: false, format: 'esm', platform: 'node', plugins: [stub], logLevel: 'error' });
+const m = await import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64'));
+const last = { text: 'ঠিক আছে।', at: 0 };
+const taps = (q, ...r) => m.tapsFor(q, true, ...r).length;
+const beforeApp = m.appTurn(''); m.appSpoke();
+const list = [
+  ['Dec 26 · silent after a job (colour changed, no voice)', m.appTurn('') === true && beforeApp === false],
+  ['Dec 26 · his own words are never taken as an app turn', m.appTurn('গান চালাও') === false],
+  ['Dec 22 · a cough or half word was answered', m.isFragment('ও', last) && m.isFragment('তোমরা', last)],
+  ['Dec 22 · yes / no / stop must still be heard', !['হ্যাঁ', 'না', 'থামো', 'স্টপ', 'রোজ'].some((w) => m.isFragment(w, last))],
+  ['Dec 26 · started "reply all comments" by herself', m.commentNotAsked('reply all comments', ['একটা গান চালাও', 'বড় রোজকে কল দাও'])],
+  ['Dec 26 · but does it when he asks', !m.commentNotAsked('reply all comments', ['কমেন্টগুলোর রিপ্লাই দাও'])],
+  ['Dec 26 · "call big ROSE" asked what to tell her', ['কল দাও', 'তাকে একটা ফোন দাও', 'তোমাকে কল দাও', ''].every(m.isHello)],
+  ['Dec 26 · a real errand is not a hello', !m.isHello('ইউটিউবে একটা গান চালাতে বলো')],
+  ['Dec 26 · blue asked, blue comes', m.lookFromWords('রোজ নীল কালার আসো', 'rose')?.pick === m.LOOK_COLORS.rose.findIndex((c) => c.en === 'blue')],
+  ['Dec 25 · MIRA asked through ROSE, MIRA changes', m.lookFromWords('রোজ, মিরাকে সবুজ রঙে আসতে বলো', 'rose')?.id === 'mira'],
+  ['Dec 25 · old look comes back', m.lookFromWords('পুরাতন রূপে ফিরে আসো', 'rose')?.look === 'old'],
+  ['Dec 25 · two members never share a colour', new Set(Object.values(m.LOOK_COLORS).flat().map((c) => c.hex)).size === Object.values(m.LOOK_COLORS).flat().length],
+  ['Dec 26 · price told before the free 15 days', /PRICE LAST/.test(m.COURAGE) && /১৫ দিন/.test(m.COURAGE)],
+  ['Dec 26 · promised "no risk of loss"', /HONEST: never promise income/.test(m.COURAGE) && /ঝুঁকি নেই/.test(m.COURAGE)],
+  ['Dec 26 · "what do you sell?" had nothing to tap', taps('আপনি কী ধরনের পণ্য বিক্রি করেন?') === 5],
+  ['Dec 26 · a phone number must be written, no tap', taps('আপনার মোবাইল নম্বরটা দেবেন?') === 0],
+];
+const bad = list.filter(([, ok]) => !ok).map(([n]) => n);
+if (bad.length) { console.error('An OLD MISTAKE came back, the build is stopped:\n- ' + bad.join('\n- ')); process.exit(1); }
+console.log(`Old mistakes: none came back (${list.length} checked)`);
