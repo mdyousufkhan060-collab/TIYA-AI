@@ -18,7 +18,7 @@ Reply to the owner in short, simple Bangla. He reads on a phone. Make ONE video 
 | 3 | voice-3-import.txt | 2.1 IMPORT | came Dec 26 2026 | finished (1:40, sent Dec 26 2026) | |
 | 4 | voice-4-orders-fake-check.txt | 01 Today's Work, 3.1, 3.3 Order Shield, 3.2 Incomplete | came Dec 26 2026 | finished (1:42, sent Dec 26 2026) | |
 | 5 | voice-5-courier-invoice-sticker.txt | 3.5 Delivery & Courier, 3.1 COURIER / PRINT, 3.4 | came Dec 26 2026 | finished (1:44, sent Dec 26 2026) | |
-| 6 | voice-6-payments-accounts.txt | 3.7 Accounts | waiting | no | |
+| 6 | voice-6-payments-accounts.txt | 3.7 Accounts | came Dec 26 2026 | finished (2:00, sent Dec 26 2026) | |
 | 7 | voice-7-rose-other-buttons.txt | 04, 05, 06, 07, 08, 09 | waiting | no | |
 
 Keep this table up to date and push it. When he sends a YouTube link: write it here, then MIRA must know it too
@@ -72,3 +72,8 @@ Never commit his voice files. This repository is public: no keys, phone numbers 
 - The printed invoices and stickers (s/pg0..5.png) are the shop's real print page; its pictures are put in as data links, because the print window does not load them here. pg1, 3, 5 are cut to 100 mm (378 px x 3).
 - Courier logos: public/brand/*.png. v5.js needs video1's v1.js (build5.py).
 - The DELIVERY CHARGE numbers are saved by the SAVE at the very bottom of the page (the return rule and each courier have their own SAVE); the voice does not say it, the film shows it.
+
+## Video 6 (finished Dec 26 2026): kit/video6/
+- Works like videos 4 and 5: seed.js (sample orders, payments, costs) → cap6head.py + cap6body.py → build6.py (needs v1.js, film.js) → v6.js → mix6.py. The voice is not kept here (public repo).
+- Voice cut: 80.35 to 81.63 s ("আর কুরিয়ারের খরচ") was taken out. The buying price is counted by itself, but the courier cost is NOT: it counts only after it is written in the order (ORDERS › EDIT › "Courier charge you pay for this parcel"). The picture shows that box. If the courier cost is ever filled by itself, the line can come back.
+- Checked against the code: sales count when delivered, CHECK THESE, PAID / ADVANCE, missing buying price line with FIX, EXCEL.

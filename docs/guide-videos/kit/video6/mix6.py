@@ -1,0 +1,10 @@
+import subprocess,re
+s=open('mix.py').read()
+j=open('v6.js').read();taps=sorted({float(x) for x in re.findall(r'tap:([\d.]+)',j)}|{73.8,118.47})
+sw=[3.9,6.65,9.45,10.2,13.95,19.0,22.6,25.7,30.65,32.4,36.7,41.55,44.35,47.8,55.35,60.95,66.8,69.5,76.75,79.12,81.0,83.4,88.15,90.5,93.75,96.2,100.4,106.1,110.45,114.85]
+ty=[.1,.5,.85,1.2,1.5,1.75,19.75,20.2,61.9,74.75]
+E=[(t,'click',.9) for t in taps]+[(max(0,t-.05),'whoosh_soft' if i%2 else 'swish',.3) for i,t in enumerate(sw)]+[(t,'typing',.33) for t in ty]
+E+=[(2.15, 'pop', 0.55), (2.4, 'pop', 0.4), (2.7, 'pop', 0.4), (3.0, 'pop', 0.4), (4.4, 'level_up', 0.4), (5.4, 'success', 0.5), (14.55, 'pop', 0.4), (15.4, 'pop', 0.4), (16.22, 'pop', 0.4), (16.78, 'pop', 0.4), (22.4, 'success', 0.5), (23.3, 'bubble', 0.4), (30.7, 'bubble', 0.4), (34.4, 'coin', 0.45), (36.9, 'pop', 0.4), (38.25, 'pop', 0.4), (39.2, 'pop', 0.4), (41.8, 'pop', 0.4), (43.45, 'pop', 0.4), (44.7, 'pop', 0.4), (46.5, 'bubble', 0.4), (48.6, 'notify', 0.45), (51.35, 'pop', 0.4), (53, 'pop', 0.4), (55.5, 'notify', 0.45), (57.2, 'right', 0.45), (60.85, 'success', 0.5), (64.0, 'coin', 0.5), (64.5, 'suspense', 0.4), (69.65, 'pop', 0.35), (70.8, 'pop', 0.35), (71.5, 'pop', 0.35), (72.0, 'pop', 0.35), (76.75, 'success', 0.45), (77.6, 'coin', 0.5), (80.0, 'pop', 0.4), (85.0, 'pop', 0.4), (86.8, 'pop', 0.4), (88.55, 'bubble', 0.4), (91.0, 'pop', 0.4), (94.5, 'notify', 0.4), (98.65, 'swish', 0.45), (99.55, 'success', 0.5), (103.2, 'pop', 0.4), (103.75, 'coin', 0.55), (106.4, 'pop', 0.4), (107.35, 'pop', 0.4), (108.15, 'pop', 0.4), (109.0, 'pop', 0.4), (109.4, 'ta_da', 0.45), (110.7, 'sparkle', 0.4), (112.2, 'pop', 0.4), (112.7, 'pop', 0.4), (113.2, 'pop', 0.4), (116.2, 'sparkle', 0.4), (117.02, 'pop', 0.5)]
+a=s.index("names=sorted");s="import subprocess\nS='/home/claude/tiya-ai/public/edit/sfx/';M='/home/claude/tiya-ai/public/edit/music/'\nE="+repr(E)+"\n"+s[a:]
+s=re.sub(r"'/mnt/user-data/uploads/[^']+'","'voice.mp3'",s).replace("'-stream_loop','2'","'-stream_loop','5'").replace('63.4','120.4').replace('st=61.6','st=118.4')
+exec(s)
