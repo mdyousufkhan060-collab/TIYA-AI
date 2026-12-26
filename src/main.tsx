@@ -80,7 +80,7 @@ if (!isBetaPage && !isDemoAdmin && !shouldOpenApp()) {
 // shops' data at once on the home page, so ShopPhoneRail finds it ready (same file, no second download)
 if (window.location.pathname === '/' && !shouldOpenApp() && !isStartPage) {
   // Dec 14 2026 (mobile speed): run it as soon as it arrives (async script), so the hero phones draw in the first render
-  try { const s = document.createElement('script'); s.async = true; s.src = '/demos/stores.js'; s.charset = 'utf-8'; s.setAttribute('data-rose-stores', '1'); document.head.appendChild(s); } catch { /* ignore */ }
+  try { const s = document.createElement('script'); s.async = true; s.src = '/demos/stores.js?v=n18'; s.charset = 'utf-8'; s.setAttribute('data-rose-stores', '1'); document.head.appendChild(s); } catch { /* ignore */ }
 }
 
 createRoot(document.getElementById('root')!).render(

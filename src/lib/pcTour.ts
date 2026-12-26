@@ -24,10 +24,10 @@ export const TOUR: Array<[string, string]> = [
 // in Chrome on the PC — our 12 ready shop designs (scrolled), and the website admin (demo admin, bar by bar).
 const SHOPS_URL = 'https://www.myrosebd.com/demos/';
 export const SHOPS_TOUR: string[] = [
-  'এটা আমাদের রেডি দোকানের পাতা। এখানে ১২টা আলাদা ব্যবসার জন্য তৈরি ওয়েবসাইট, সব আসল দোকানের মতো চলে।',
-  'Poshakmela পোশাকের, Khabarwala খাবারের, Bazarjhuri বাজার ও গ্রোসারির, Shobponno সব কিছুর দোকান।',
-  'Furniturebari ফার্নিচারের, Oshudhghor ফার্মেসির, Printghor প্রিন্টিং ও প্যাকেজিংয়ের, Beautymela কসমেটিকসের।',
-  'Mobilebari গ্যাজেটের, Islamic Shombhar ইসলামিক পণ্যের, Boibari বইয়ের আর Cakebari কেক ও গিফটের।',
+  'এটা আমাদের রেডি দোকানের পাতা। এখানে ১৬টা আলাদা ব্যবসার জন্য তৈরি ওয়েবসাইট, সব আসল দোকানের মতো চলে।',
+  'Poshakmela জামা আর ব্যাগের, Khabarwala খাবার, পিঠা আর মিষ্টির, Bazarjhuri চাল-ডাল আর শুঁটকির, Gadgetbari গ্যাজেটের।',
+  'Furniturebari ফার্নিচারের, Oshudhghor ফার্মেসির, Printghor ছাপার কাজের, Beautymela কসমেটিকসের, Thalabati কাপ-প্লেট আর মাটির জিনিসের।',
+  'Electrohaat টিভি-ফ্রিজের, Boibari বই আর ইসলামিক জিনিসের, Cakebari কেক ও গিফটের, Tourbondhu ট্যুরের, Ghorighor ঘড়ির, Computerhaat কম্পিউটারের আর Machinehaat কারখানার মেশিনের।',
   'যেকোনো ডিজাইনে ঢুকে দেখা যায়, ADMIN চাপলে তার এডমিন প্যানেলও দেখা যায়। পছন্দ হলে Use this design চাপলেই কয়েক মিনিটে নিজের দোকান চালু।',
 ];
 const ADMIN_URL = 'https://www.myrosebd.com/demo-admin?s=fashionhub&tour=1'; // Dec 9 2026: shows itself bar by bar (adminAutoTour.ts)
@@ -55,8 +55,11 @@ const ONE_SHOP: Array<[RegExp, string]> = [
   [/shob ?ponno|সব ?পণ্য ?(দোকান|ডেমো)|সবপণ্য/i, 'shopshotoi'],
   [/furniture ?bari|ফার্নিচার ?বাড়ি/i, 'homenest'],
   [/oshudh ?ghor|ওষুধ ?ঘর/i, 'medicare'],
+  [/thala ?bati|থালা ?বাটি/i, 'thalabati'],
   [/print ?ghor|প্রিন্ট ?ঘর/i, 'printpack'],
   [/beauty ?mela|বিউটি ?মেলা/i, 'glowbeauty'],
+  [/gadget ?bari|গ্যাজেট ?বাড়ি/i, 'gadgetzone'],
+  [/electro ?haat|ইলেকট্রো ?হাট/i, 'electrohaat'],
   [/mobile ?bari|মোবাইল ?বাড়ি/i, 'gadgetzone'],
   [/islamic ?shombhar|ইসলামিক ?সম্ভার/i, 'noorislamic'],
   [/boi ?bari|বই ?বাড়ি/i, 'boighor'],

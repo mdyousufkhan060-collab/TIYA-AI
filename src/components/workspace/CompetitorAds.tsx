@@ -22,7 +22,7 @@ export const CompetitorAds: React.FC<{ input: string; btn: string }> = ({ input,
   const ghost = 'flex-1 border border-current/20 px-2 py-2 text-[11px] font-bold tracking-wider opacity-90';
 
   const see = () => {
-    if (!q.trim()) { setMsg('Write a product first (e.g. hoodie).'); return; }
+    if (!q.trim()) { setMsg('Write a product first.'); return; }
     setMsg(''); openOutside(adLibraryUrl(q));
   };
   const mine = async () => {
@@ -49,7 +49,7 @@ export const CompetitorAds: React.FC<{ input: string; btn: string }> = ({ input,
       <p className="text-[11px] font-bold tracking-wider text-teal-500">COMPETITOR ADS · ARIN</p>
       <p className="text-[10.5px] opacity-70">See ads running in Bangladesh now. Ads running 30+ days usually sell.</p>
       <div className="flex gap-1.5">
-        <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && see()} placeholder="hoodie, trouser, cake…" className={input + ' min-w-0 flex-1'} />
+        <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && see()} placeholder="Product name" className={input + ' min-w-0 flex-1'} />
         <button type="button" onClick={see} className={btn}>SEE ADS</button>
       </div>
       <div className="flex gap-1.5">

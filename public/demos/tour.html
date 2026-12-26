@@ -108,7 +108,7 @@ footer{background:#08131c;color:#c5d2de;padding:48px 0 26px;font-size:14px}
     <path d="M1300 520 l40-160 l20 160Z M1330 380 q-60 -20 -110 10 q60 -10 110 -10 q-30 -50 -90 -60 q60 20 90 60 q10 -60 60 -90 q-30 40 -60 90 q60 -30 110 -10 q-60 -10 -110 10z" fill="#1f3b2d"/>
     <path d="M200 540 l26-120 l14 120Z" fill="#1f3b2d"/>
   </svg>
-  <img src="https://ukgwipazzjstjkdfaozg.supabase.co/storage/v1/object/public/public-assets/demos/tour/hero.jpg" alt="" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+  <img src="https://images.unsplash.com/photo-1590603740183-980e7f6920eb?auto=format&fit=crop&q=70&w=1600" alt="" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
   <div class="wrap">
     <span class="kicker">✦ BANGLADESH · ASIA · WORLD</span>
     <h1>Explore Bangladesh & beyond, the easy way</h1>
@@ -187,7 +187,10 @@ footer{background:#08131c;color:#c5d2de;padding:48px 0 26px;font-size:14px}
 <script>
 const PHONE = '8801719188777';
 const IMG = 'https://ukgwipazzjstjkdfaozg.supabase.co/storage/v1/object/public/public-assets/demos/tour/'; // free-licence photos (Wikimedia Commons), credits in the footer
-const photo = (slug, k, id) => `<div class="ph" style="position:absolute;inset:0">${scene(k,id)}<img src="${IMG}${slug}.jpg" alt="" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></div>`; // demo: ROSE WhatsApp; the real site uses the owner's number from the admin
+// Dec 27 2026 (owner): no people in any picture (Unsplash, free)
+const PIC2 = { coxsbazar:'1608958435020-e8a7109ba809', kathmandu:'1691885770413-7cba2e97c779', dubai:'1512453979798-5ea266f8880c', malaysia:'1597148543182-830ef7bbb904', singapore:'1525625293386-3f8f99389edd', maldives:'1590523277543-a94d2e4eb00b', darjeeling:'1765419102897-0f2328de11e2', agra:'1564507592333-c60657eea523', camping:'1537905569824-f89f14cceb68' };
+const purl = (s) => PIC2[s] ? `https://images.unsplash.com/photo-${PIC2[s]}?auto=format&fit=crop&q=70&w=900` : `${IMG}${s}.jpg`;
+const photo = (slug, k, id) => `<div class="ph" style="position:absolute;inset:0">${scene(k,id)}<img src="${purl(slug)}" alt="" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></div>`; // demo: ROSE WhatsApp; the real site uses the owner's number from the admin
 const SCENES = {
   beach: ['#ffb071','#ffd9a0','#2f9fb6','#0e5f72','#ecd5a6'],
   hills: ['#9ed0ff','#d9f0ff','#3f8f5b','#1f5c3a','#6aa676'],
@@ -219,7 +222,14 @@ const TOURS = [
   {id:6,i:'bangkok',t:'Bangkok & Pattaya Holiday',loc:'Thailand',d:'5 days · 4 nights',p:42000,k:'city',c:'International',inc:['Air ticket','4★ hotel','City tour','Visa help'],tag:'International'},
   {id:7,i:'kathmandu',t:'Kathmandu & Pokhara',loc:'Nepal',d:'5 days · 4 nights',p:38500,k:'heritage',c:'International',inc:['Air ticket','Hotel','Sightseeing','Guide']},
   {id:8,i:'honeymoon',t:'Honeymoon in Cox\'s Bazar',loc:"Cox's Bazar, Bangladesh",d:'3 days · 2 nights',p:18500,k:'beach',c:'Honeymoon',inc:['AC car','Resort suite','Candle-light dinner']},
-  {id:9,i:'bandarban',t:'Bandarban Nilgiri Trip',loc:'Bandarban, Bangladesh',d:'3 days · 2 nights',p:7900,k:'hills',c:'Hills',inc:['AC bus','Resort','Jeep','Guide']}
+  {id:9,i:'bandarban',t:'Bandarban Nilgiri Trip',loc:'Bandarban, Bangladesh',d:'3 days · 2 nights',p:7900,k:'hills',c:'Hills',inc:['AC bus','Resort','Jeep','Guide']},
+  {id:10,i:'dubai',t:'Dubai City Holiday',loc:'UAE',d:'5 days · 4 nights',p:98000,k:'city',c:'International',inc:['Air ticket','Hotel','City tour','Visa help']},
+  {id:11,i:'malaysia',t:'Kuala Lumpur, Malaysia',loc:'Malaysia',d:'5 days · 4 nights',p:56000,k:'city',c:'International',inc:['Air ticket','Hotel','City tour','Visa help']},
+  {id:12,i:'singapore',t:'Singapore City Tour',loc:'Singapore',d:'4 days · 3 nights',p:78000,k:'city',c:'International',inc:['Air ticket','Hotel','City tour','Visa help']},
+  {id:13,i:'maldives',t:'Maldives Honeymoon',loc:'Maldives',d:'4 days · 3 nights',p:175000,k:'island',c:'Honeymoon',inc:['Air ticket','Water villa','Breakfast','Boat']},
+  {id:14,i:'darjeeling',t:'Darjeeling & Gangtok',loc:'India',d:'6 days · 5 nights',p:36500,k:'hills',c:'International',inc:['Train + jeep','Hotel','Breakfast','Visa help']},
+  {id:15,i:'agra',t:'Delhi, Agra & Taj Mahal',loc:'India',d:'6 days · 5 nights',p:45000,k:'heritage',c:'International',inc:['Air ticket','Hotel','Guide','Visa help']},
+  {id:16,i:'camping',t:'Night Camping by the Lake',loc:'Bangladesh',d:'1 day · 1 night',p:2900,k:'hills',c:'Nature',inc:['Tent','Dinner','Bonfire','Guide']}
 ];
 const CATS = ['All','Beach','Hills','Nature','International','Honeymoon'];
 let cat='All', query='';

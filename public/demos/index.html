@@ -232,7 +232,7 @@
 </div>
 <div class="wave"></div>
 
-<script src="/demos/stores.js?v=n4"></script>
+<script src="/demos/stores.js?v=n18"></script>
 <script>
   var S = window.ROSE_STORES, g = document.getElementById('g');
   var P = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
@@ -250,10 +250,11 @@
     plane: '<svg viewBox="0 0 24 24" ' + P + '><path d="M2 16l20-8-6 12-3-5-5 3 1-5z"/></svg>',
     watch: '<svg viewBox="0 0 24 24" ' + P + '><circle cx="12" cy="12" r="6"/><path d="M12 9v3l2 1.5M9 6.5 9.8 2h4.4l.8 4.5M9 17.5l.8 4.5h4.4l.8-4.5"/></svg>',
     chip: '<svg viewBox="0 0 24 24" ' + P + '><rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>',
+    cup: '<svg viewBox="0 0 24 24" ' + P + '><path d="M4 8h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8ZM16 9h2a2.5 2.5 0 0 1 0 5h-2M3 21h14"/></svg>',
     bolt: '<svg viewBox="0 0 24 24" ' + P + '><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>',
     cake: '<svg viewBox="0 0 24 24" ' + P + '><path d="M4 21h16v-8H4zM4 16c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 4 0M12 13V9M12 6.5c-1-1-1-2.5 0-3.5 1 1 1 2.5 0 3.5Z"/></svg>'
   };
-  var ic = { foodbazaar: 'bag', fashionhub: 'hanger', sotadari: 'cart', shopshotoi: 'bag', homenest: 'sofa', medicare: 'pill', printpack: 'tag', glowbeauty: 'lips', gadgetzone: 'phone', noorislamic: 'moon', boighor: 'book', cakehouse: 'cake', tour: 'plane', dapperclub: 'watch', bytebuild: 'chip', powertech: 'bolt' };
+  var ic = { foodbazaar: 'bag', fashionhub: 'hanger', sotadari: 'cart', shopshotoi: 'bag', homenest: 'sofa', medicare: 'pill', printpack: 'tag', thalabati: 'cup', glowbeauty: 'lips', gadgetzone: 'phone', noorislamic: 'moon', electrohaat: 'bolt', boighor: 'book', cakehouse: 'cake', tour: 'plane', dapperclub: 'watch', bytebuild: 'chip', powertech: 'bolt' };
   var first = S[Object.keys(S)[0]];
   document.getElementById('lap').innerHTML = '<div class="bar"><s></s>My Store<i></i></div>' +
     '<div class="ban" style="background-image:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,0) 70%),url(' + window.ROSE_IMG(first.banners[0].img, 700) + ')"><b>' + first.tagline + '</b><u>Order Now →</u></div>' +
@@ -325,11 +326,15 @@
   g.innerHTML = Object.keys(S).map(function (k) {
     var s = S[k];
     var feats = [s.categories.slice(0, 4).map(function (c) { return c[0]; }).join(' · ')].concat(s.trust.slice(0, 3));
-    var also = ((window.ROSE_KIND_TYPES || {})[(window.ROSE_KIND_OF || {})[k]] || []).slice(1).map(function (t) { return t[1]; }); if (also.length) feats.push('Also: ' + also.join(' · ')); // 🔒 Dec 25 2026: what else this shop can sell
+    var also = ((window.ROSE_KIND_TYPES || {})[(window.ROSE_KIND_OF || {})[k]] || []).slice(1).map(function (t) { return t[1]; }); if (also.length) feats.push(also.length > 8 ? 'Any other product too, in your own category' : 'Also: ' + also.join(' · ')); // 🔒 Dec 25 2026: what else this shop can sell
     if (s.pharmacy) feats.push('Prescription upload + pharmacist check');
     if (k === 'homenest') feats.push('Wood / colour options, EMI, free fitting');
     if (k === 'printpack') feats.push('Quantity options, free design proof');
+    if (k === 'thalabati') feats.push('Sets of 6 or 12, safe packing for glass');
     if (k === 'glowbeauty') feats.push('Shade and size options');
+    if (k === 'electrohaat') feats.push('Size and model options, warranty, home fitting');
+    if (k === 'foodbazaar') feats.push('Hot food, pitha by piece, sweets and chocolate by weight');
+    if (k === 'fashionhub') feats.push('Size chart, bag colours, luggage sizes');
     if (k === 'gadgetzone') feats.push('Colour and storage options, warranty, EMI');
     if (k === 'noorislamic') feats.push('Attar sizes, free gift wrapping');
     if (k === 'boighor') feats.push('Paperback / hardcover');
