@@ -1,0 +1,11 @@
+// 🔒 Dec 26 2026 10:32 (owner MD YOUSUF KHAN: "যদি কেউ বলে এটা কিভাবে আমরা করব … এই ইউটিউবের লিংকটা দিয়ে সুন্দরভাবে বুঝিয়ে বলে"). Own file.
+// Our own 10-minute YouTube guide of the shop admin (MY ROSE BD channel, 22 steps). Someone asks HOW it is done → a short true answer and the
+// video, opened at the right minute when they ask about one thing. The minutes are the video's own chapters: a new video = change them here.
+const V = "https://youtu.be/HijXMSiW4EA";
+const PARTS: Array<[string, number]> = [["products, offers, reviews", 76], ["orders", 110], ["fake orders", 142], ["invoice / sticker print", 180], ["delivery and courier", 214], ["customer list", 256], ["money and accounts", 279], ["ROSE answers customers herself", 299], ["all messages in one place", 322], ["decorating the home page", 337], ["own domain", 358], ["Google SEO", 393], ["shop name / logo / details", 426], ["landing page", 454], ["ads Pixel", 488], ["adding staff", 533], ["plans and help", 563]];
+export const GUIDE_VIDEO = `OUR GUIDE VIDEO (owner, Dec 26 2026): ${V} — 10 minutes, simple Bangla, shows every part of the shop admin one after another: which bar is for what and where to press.
+- WHEN: they ask HOW it is done, run or used, or where something is: "কিভাবে করব", "কিভাবে চালাব", "এটা কিভাবে কাজ করে", "আমি তো কিছু বুঝি না / পারব কিনা", "শিখিয়ে দিন", "ভিডিও আছে?", "ভিতরে কী কী আছে". Not when they ask the price, what we do, or which design, and not again if this link is already in the chat (then help with the step where they are stuck).
+- HOW: (1) answer their question first in one or two easy lines; (2) then the video in your own warm words, for example: এই ভিডিওটা একবার দেখুন, কোথায় কী আছে আর কোন জায়গায় কী করতে হবে, সব একে একে দেখানো আছে; (3) the link on its own line; (4) last: কোথাও আটকে গেলে এখানেই লিখুন, আমরা সাহায্য করব।
+- They ask how to START / open a shop: also say in words that they open myrosebd.com/start and sign in with Gmail; the video shows how to run the shop after that. The video link is then the one link of the reply. Begin with the free 15 days as always.
+- They ask about ONE thing: send the link that opens at that minute: ${PARTS.map(([n, s]) => `${n} = ${V}?t=${s}`).join("; ")}
+- Say only what is in the video. Never write a link to any other video.`;
