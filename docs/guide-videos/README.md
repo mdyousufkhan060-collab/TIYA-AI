@@ -16,7 +16,7 @@ Reply to the owner in short, simple Bangla. He reads on a phone. Make ONE video 
 | 1 | voice-1-app-shop-details.txt | design → Gmail login → Account → admin → INSTALL ADMIN APP → ☰ shop name → 3.4 STICKER | came Dec 26 2026 | finished (2:19, sent Dec 26 2026) | |
 | 2 | voice-2-product-upload.txt | 2.1 ADD PRODUCT, 11 parts, then the list | came Dec 26 2026 | finished (1:58, sent Dec 26 2026) | |
 | 3 | voice-3-import.txt | 2.1 IMPORT | came Dec 26 2026 | finished (1:40, sent Dec 26 2026) | |
-| 4 | voice-4-orders-fake-check.txt | 01 Today's Work, 3.1, 3.3 Order Shield, 3.2 Incomplete | waiting | no | |
+| 4 | voice-4-orders-fake-check.txt | 01 Today's Work, 3.1, 3.3 Order Shield, 3.2 Incomplete | came Dec 26 2026 | finished (1:42, sent Dec 26 2026) | |
 | 5 | voice-5-courier-invoice-sticker.txt | 3.5 Delivery & Courier, 3.1 COURIER / PRINT, 3.4 | waiting | no | |
 | 6 | voice-6-payments-accounts.txt | 3.7 Accounts | waiting | no | |
 | 7 | voice-7-rose-other-buttons.txt | 04, 05, 06, 07, 08, 09 | waiting | no | |
@@ -61,3 +61,8 @@ Never commit his voice files. This repository is public: no keys, phone numbers 
 - cap3.py = video2/cap2head.py + cap3body.py. prod3.py = colour variants of our own drawings (the "other website", 100 sample products). The demo's server call is answered in the browser only; window.__gate stops the import at a count so the progress can be filmed.
 - s/nav.png = video 2's list0.png (fixed bottom bar); s/shoplogo.png from prod.py. v3.js needs video1's v1.js (build3.py).
 - Seen while filming (not changed): on STEP 3, VIEW PRODUCTS or BACK closes the import page and TURN ALL ON is gone; the owner then turns products on one by one.
+
+## Video 4 (finished Dec 26 2026): kit/video4/
+- cap4.py = cap4head.py + cap4body.py; seed.js = sample products, orders, courier records, shield rows and incomplete orders (made-up names, 01700000xxx numbers, 203.0.113.x IPs). Reuse it for videos 5 and 6.
+- Voice line cut: "কনফার্ম চাপুন," (11.42-12.50 s). In TODAY'S WORK, Confirm asks Yes / No and then confirms ALL new orders; it does not open the Orders page. Book (Parcels to send) does, so the film taps Book.
+- When a tap moves the page (SHIPPED hides the courier line, PHONE adds a message), change the picture only after the hand is gone (tap + 0.5 s).
