@@ -50,11 +50,12 @@ export function adjustBoard(it0, b) {
   T.hsl = { n: 'HSL', on: () => g().hsl && Object.values(g().hsl).some(v => v && v.some(Boolean)), show: page(hsl, 'j-hsl') };
   T.cv = { n: 'Curves', on: () => g().cv && Object.values(g().cv).some(p => p && (p.length > 2 || p[0][1] || p[1][1] !== 1)), show: page(curves, 'j-cv') };
   T.wh = { n: 'Color wheel', on: () => g().wh && ['sh', 'mid', 'hi', 'ofs'].some(k => g().wh[k] && g().wh[k].some(Boolean)), show: page(wheel, 'j-wh') };
+  if (it0.kind === 'fx') for (const k of ['auto', 'match', 'corr']) delete T[k]; // these look at one video; a piece lies over all of them
   const B = board(b, T, 'a'), a = it().adj || {}; if (OLD.some(k => a[k]) && !a.match) note(b, 'This clip still has settings from the old sliders. Reset takes them away.');
   const keep = q => { const o = {}; for (const k of ['hq', 'dn', 'mask']) if (q && q[k]) o[k] = q[k]; return o; }, mine = () => { const q = cp(g()); for (const k of ['hq', 'dn', 'mask']) delete q[k]; return q; };
   foot(b, () => { edit(() => { it().gr = keep(it().gr); if (it().adj) { for (const k of OLD) it().adj[k] = 0; delete it().adj.match; } }); toast('Adjust is back to normal'); B.show(); }, [
     ['Save as preset', () => { const q = mine(); if (!Object.keys(q).some(k => k !== 'off' && q[k])) return toast('Change something first'); const L = presets(), n = 'Preset ' + (L.length + 1); L.push({ n, g: q }); try { localStorage.setItem(PRE, JSON.stringify(L.slice(-40))); } catch (e) { return toast('No room to save'); } toast(n + ' saved'); cur.a = 'pre'; b.innerHTML = ''; adjustBoard(it(), b); }],
-    ['Apply to all', () => { edit(() => { for (const c of others(it().id)) c.gr = { ...cp(mine()), ...keep(c.gr) }; }); toast('Applied to all clips'); }]]);
+    ['Apply to all', () => { edit(() => { for (const c of others(it().id)) c.gr = { ...cp(mine()), ...keep(c.gr) }; }); toast('Applied to all clips'); }]].slice(0, it0.kind === 'fx' ? 1 : 2));
 }
 
 const LV = { min: 'Less crop', std: 'Recommended', max: 'Most stable' };

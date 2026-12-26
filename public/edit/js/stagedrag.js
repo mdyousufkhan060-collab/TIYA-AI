@@ -1,6 +1,7 @@
 // MY ROSE BD Editing — move and resize on the preview (Dec 24 2026, owner). One finger moves; two fingers only resize,
 // straight from the middle, and the picture no longer jumps left / right when one finger leaves. In the exact middle a
 // centre line shows and the phone ticks; a held text shows the frame inside which it is always seen. Never exported.
+import { paintOrder } from './lanes.js';
 import { S, select, selected, snapshot, scheduleSave, emit, layout } from './store.js';
 import * as player from './player.js';
 import { buzz } from './ending.js';
@@ -21,7 +22,7 @@ export function bindStage(cv) {
   }
   const hit = (cx, cy) => {
     const r = cv.getBoundingClientRect(), k = player.boxes._k || 1, x = (cx - r.left) * k, y = (cy - r.top) * k, P = S.P;
-    const order = [...P.texts].reverse().map(t => ['text', t]).concat([...P.overlays].reverse().map(o => ['overlay', o]));
+    const order = paintOrder(P).reverse();
     for (const [kind, it] of order) { const b = player.boxes[it.id]; if (b && Math.abs(x - b.cx) <= b.w / 2 + 10 && Math.abs(y - b.cy) <= b.h / 2 + 10) return { kind, it }; }
     return null;
   };
@@ -36,7 +37,7 @@ export function bindStage(cv) {
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { cv.setPointerCapture(e.pointerId); } catch (x) {}
     if (pts.size === 2) {
       const it = selected();
-      if (!drag && it && S.sel && (it.tf || S.sel.kind === 'text')) begin({ kind: S.sel.kind, it }, e);
+      if (!drag && it && S.sel && S.sel.kind !== 'fx' && (it.tf || S.sel.kind === 'text')) begin({ kind: S.sel.kind, it }, e);
       if (!drag) return;
       // the first finger moved a little before the second came: put it back, two fingers never move sideways
       if (drag.moved && performance.now() - drag.at < 300) setPos(drag, drag.ox, drag.oy);
@@ -74,7 +75,7 @@ export function bindStage(cv) {
   };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('wheel', e => {
-    const it = selected(); if (!it || !S.sel || (S.sel.kind !== 'text' && !it.tf)) return;
+    const it = selected(); if (!it || !S.sel || S.sel.kind === 'fx' || (S.sel.kind !== 'text' && !it.tf)) return;
     e.preventDefault(); if (!wheelT) snapshot(); clearTimeout(wheelT); wheelT = setTimeout(() => { wheelT = 0; scheduleSave(); emit('edit'); }, 400);
     const f = e.deltaY < 0 ? 1.04 : 1 / 1.04;
     if (S.sel.kind === 'text') it.size = Math.max(10, Math.min(1200, it.size * f)); else it.tf.scale = Math.max(0.05, Math.min(8, (it.tf.scale || 1) * f));

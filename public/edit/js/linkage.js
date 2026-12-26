@@ -20,8 +20,8 @@ function follow() {
   if (added && Math.abs(total(now) - total(base)) < 0.02) return;       // split: nothing moved
   if (!now.some(l => old.has(l.id))) return;                             // the whole track was replaced
   const lenOf = x => (x.kind === 'text' || x.kind === 'sticker' ? x.dur : clipDur(x));
-  for (const list of ['texts', 'overlays', 'audios']) {
-    S.P[list] = S.P[list].filter(x => {
+  for (const list of ['texts', 'overlays', 'audios', 'fxs']) {
+    S.P[list] = (S.P[list] || []).filter(x => {
       let a = base.find(l => x.start >= l.start - 0.001 && x.start < l.start + l.dur - 0.001); if (!a) return true;
       const later = base.filter(l => x.start >= l.start - 0.001).pop(); if (later) a = later;  // inside a transition: the newer clip
       const n = byId.get(a.id), off = x.start - a.start;

@@ -8,10 +8,10 @@ import { frameAt, clearWants } from './strip.js';
 import { kfMarks, kfShift } from './keyframes.js';
 import { endingBlock, endingWidth, bindEnding, fullDur } from './ending.js';
 import { peaks, RATE } from './deskwave.js';
-import { fmt } from './timeline.js';
+import { fmt } from './timeline.js'; import { dropLanes } from './lanes.js'; import { fxLabel } from './fxpiece.js'; import { getFilter } from './render.js'; // 🔒 Dec 26 2026 15:42
 import { ico, el, esc } from './deskui.js';
 
-const HW = 118, PAD = 14, RUL = 24, H = { text: 26, overlay: 46, clip: 68, audio: 42 }, GAP = 5;
+const HW = 118, PAD = 14, RUL = 24, H = { fx: 26, text: 26, overlay: 46, clip: 68, audio: 42 }, GAP = 5;
 let host, sc, inner, heads, phEl, snapEl, dropEl, axisEl, pps = 60, O = {}, rows = [], mode = 'sel', axis = null, lastFit = '';
 export const getPps = () => pps;
 export const getMode = () => mode;
@@ -40,13 +40,13 @@ export function initDeskTimeline(h, opts) {
 
 // ---------- which track every item is on ----------
 function rowsOf(kind) {
-  const list = S.P[ops.LISTS[kind]], R = [], at = new Map(), free = (r, a, b) => !(R[r] || []).some(([x, y]) => a < y - 0.001 && b > x + 0.001);
+  const list = S.P[ops.LISTS[kind]] || [], R = [], at = new Map(), free = (r, a, b) => !(R[r] || []).some(([x, y]) => a < y - 0.001 && b > x + 0.001);
   for (const it of [...list].sort((a, b) => (a.tr ?? 1e3) - (b.tr ?? 1e3) || a.start - b.start)) { let r = it.tr != null ? it.tr : 0; const a = it.start, b = a + lenOf(it); while (!free(r, a, b)) r++; (R[r] = R[r] || []).push([a, b]); at.set(it.id, r); }
   const used = Object.keys(R).map(Number).sort((a, b) => a - b), n = used.length; for (const [id, r] of at) at.set(id, used.indexOf(r)); return { at, n };
 }
 /** writes the shown tracks into the items; higher picture track = drawn later (in front) */
-function keepRows(kind) { const { at } = rowsOf(kind), L = S.P[ops.LISTS[kind]]; for (const x of L) x.tr = at.get(x.id); return at; }
-const order = P => { for (const k of ['overlays', 'texts']) P[k] = P[k].map((x, i) => [x, i]).sort((a, b) => (a[0].tr ?? 0) - (b[0].tr ?? 0) || a[1] - b[1]).map(q => q[0]); };
+function keepRows(kind) { const { at } = rowsOf(kind), L = S.P[ops.LISTS[kind]] || []; for (const x of L) x.tr = at.get(x.id); return at; }
+const order = P => { dropLanes(P); for (const k of ['overlays', 'texts']) P[k] = P[k].map((x, i) => [x, i]).sort((a, b) => (a[0].tr ?? 0) - (b[0].tr ?? 0) || a[1] - b[1]).map(q => q[0]); };
 
 // ---------- drawing ----------
 const nameOf = it => (it.gap ? 'Gap' : it.name || (media.get(it.media) || {}).name || (it.type === 'image' ? 'Photo' : 'Video'));
@@ -58,8 +58,9 @@ export const renderSoon = () => { cancelAnimationFrame(raf); raf = requestAnimat
 function draw() {
   const P = S.P, L = layout(P), total = totalDur(P), full = fullDur(P), vw = sc.clientWidth, vh = sc.clientHeight;
   const width = Math.max(vw, X(full) + Math.max(240, vw * 0.4)), sel = new Set(ops.chosen());
-  const ro = rowsOf('overlay'), rt = rowsOf('text'), ra = rowsOf('audio'); rows = [];
-  const need = rt.n * (H.text + GAP) + ro.n * (H.overlay + GAP) + H.clip + GAP + ra.n * (H.audio + GAP); let y = RUL + 8 + Math.max(0, Math.round((vh - RUL - need - 16) * 0.42));
+  const ro = rowsOf('overlay'), rt = rowsOf('text'), ra = rowsOf('audio'), rf = rowsOf('fx'); rows = [];
+  const need = rf.n * (H.fx + GAP) + rt.n * (H.text + GAP) + ro.n * (H.overlay + GAP) + H.clip + GAP + ra.n * (H.audio + GAP); let y = RUL + 8 + Math.max(0, Math.round((vh - RUL - need - 16) * 0.42));
+  for (let r = rf.n - 1; r >= 0; r--) { rows.push({ kind: 'fx', r, y, h: H.fx }); y += H.fx + GAP; }
   for (let r = rt.n - 1; r >= 0; r--) { rows.push({ kind: 'text', r, y, h: H.text }); y += H.text + GAP; }
   for (let r = ro.n - 1; r >= 0; r--) { rows.push({ kind: 'overlay', r, y, h: H.overlay }); y += H.overlay + GAP; }
   rows.push({ kind: 'clip', r: 0, y, h: H.clip }); y += H.clip + GAP;
@@ -83,6 +84,7 @@ function draw() {
   if (!L.length) h.push(`<div class="dt-no" style="top:${main.y}px;height:${main.h}px;left:${PAD}px">${ico('media', 22)}<span>Drag material here and start to create</span></div>`);
   for (const o of P.overlays) h.push(blk('overlay', o, X(o.start), clipDur(o) * pps - 1, row('overlay', ro.at.get(o.id)), 'v o', `<div class="nm">${o.mt ? ico('mute', 11) : ''}<span>${esc(nameOf(o))}</span><small>${tm(clipDur(o))}${sp(o)}</small></div><div class="fs"></div>`));
   for (const x of P.texts) h.push(blk('text', x, X(x.start), x.dur * pps - 1, row('text', rt.at.get(x.id)), x.kind === 'sticker' ? 's' : x.caption ? 't ca' : 't', `<div class="nm">${ico(x.kind === 'sticker' ? 'stickers' : x.caption ? 'captions' : 'text', 12)}<span>${esc((x.text || x.name || 'Sticker').replace(/\n/g, ' ').slice(0, 60))}</span></div>`));
+  for (const x of P.fxs || []) h.push(blk('fx', x, X(x.start), clipDur(x) * pps - 1, row('fx', rf.at.get(x.id)), 'f', `<div class="nm">${ico(x.fxk === 'effect' ? 'effects' : x.fxk === 'filter' ? 'filters' : 'adjust', 12)}<span>${esc(fxLabel(x, k => (getFilter(k) || {}).n))}</span></div>`));
   for (const a of P.audios) h.push(blk('audio', a, X(a.start), clipDur(a) * pps - 1, row('audio', ra.at.get(a.id)), 'a', `<div class="nm">${a.mt || (a.volume ?? 1) === 0 ? ico('mute', 11) : ''}<span>${esc(nameOf(a))}</span><small>${tm(clipDur(a))}${sp(a)}</small></div><canvas class="wv"></canvas>`));
   inner.style.width = width + 'px'; inner.style.height = Math.max(vh, y + 12) + 'px'; inner.innerHTML = h.join('');
   drawHeads(); bindEnding(inner); kfMarks(inner, pps, t => player.seek(t));
@@ -97,10 +99,10 @@ function paintRuler() {
   for (let i = a; i <= b; i++) { h += `<span style="left:${X(i * st)}px">${lab(i * st)}</span>`; for (let k = 1; k < 5; k++) h += `<i style="left:${X((i + k / 5) * st)}px"></i>`; } tk.innerHTML = h;
 }
 function drawHeads() {
-  const it = q => (q.kind === 'clip' ? S.P.clips.filter(c => !c.gap) : (m => S.P[ops.LISTS[q.kind]].filter(x => m.get(x.id) === q.r))(rowsOf(q.kind).at)), IC = { text: 'text', overlay: 'layer', clip: 'film', audio: 'audio' };
+  const it = q => (q.kind === 'clip' ? S.P.clips.filter(c => !c.gap) : (m => (S.P[ops.LISTS[q.kind]] || []).filter(x => m.get(x.id) === q.r))(rowsOf(q.kind).at)), IC = { fx: 'effects', text: 'text', overlay: 'layer', clip: 'film', audio: 'audio' };
   heads.innerHTML = rows.map((q, i) => {
     const l = it(q), on = k => l.length && l.every(x => x[k]), b = (k, n, a, t) => `<button data-h="${i}" data-k="${k}" class="${on(k) ? 'on' : ''}" title="${t}" aria-label="${t}">${ico(on(k) ? a : n, 15)}</button>`;
-    return `<div class="dt-h" style="top:${q.y}px;height:${q.h}px"><span class="ti">${ico(IC[q.kind], 15)}</span>${b('lk', 'unlock', 'lock', 'Lock track')}${q.kind === 'audio' ? '' : b('hd', 'eye', 'noeye', 'Hide track')}${q.kind === 'text' ? '' : b('mt', 'vol', 'mute', 'Mute track')}${q.kind === 'clip' ? '<button class="cv" data-cv="1">Cover</button>' : ''}</div>`;
+    return `<div class="dt-h" style="top:${q.y}px;height:${q.h}px"><span class="ti">${ico(IC[q.kind], 15)}</span>${b('lk', 'unlock', 'lock', 'Lock track')}${q.kind === 'audio' ? '' : b('hd', 'eye', 'noeye', 'Hide track')}${q.kind === 'text' || q.kind === 'fx' ? '' : b('mt', 'vol', 'mute', 'Mute track')}${q.kind === 'clip' ? '<button class="cv" data-cv="1">Cover</button>' : ''}</div>`;
   }).join('');
   heads.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => { const l = it(rows[+b.dataset.h]), k = b.dataset.k; if (!l.length) return; const v = !l.every(x => x[k]); ops.flag(k, l.map(x => x.id), v); if (k === 'lk' && v && S.sel && l.some(x => x.id === S.sel.id)) ops.clearChoice(); }; });
   const c = heads.querySelector('[data-cv]'); if (c) c.onclick = () => O.onCover();
@@ -184,7 +186,7 @@ function trim(e, id, kind, side) {
   }, () => { if (snapd) { scheduleSave(); emit('edit'); } });
 }
 const zone = (y, kind) => { // the track under the mouse for this kind of thing
-  const m = rows.find(q => q.kind === 'clip'), K = rows.filter(q => q.kind === kind), hit = K.find(q => y >= q.y - 3 && y < q.y + q.h + 3); if (kind !== 'text' && kind !== 'audio' && y >= m.y && y < m.y + m.h + 8) return { main: true, y: m.y, h: m.h };
+  const m = rows.find(q => q.kind === 'clip'), K = rows.filter(q => q.kind === kind), hit = K.find(q => y >= q.y - 3 && y < q.y + q.h + 3); if (kind !== 'text' && kind !== 'audio' && kind !== 'fx' && y >= m.y && y < m.y + m.h + 8) return { main: true, y: m.y, h: m.h };
   if (hit) return { r: hit.r, y: hit.y, h: hit.h }; const n = K.length; if (kind === 'audio') return { r: n, y: Math.max(m.y + m.h + GAP, ...K.map(q => q.y + q.h + GAP)), h: H.audio, fresh: true }; const top = K.length ? Math.min(...K.map(q => q.y)) : m.y; return { r: n, y: top - H[kind] - GAP, h: H[kind], fresh: true };
 };
 function moveBlocks(e, id, kind, was) {
@@ -203,7 +205,7 @@ function moveBlocks(e, id, kind, was) {
     if (kind === 'overlay' && one && z && z.main) { ops.layerToMain(id, ops.cfg.magnet ? pt : t); render(); return; }
     const rest = L.filter(x => x.kind !== 'clip'), n0 = S.undo.length;
     if (mains.length) ops.moveMain(mains.map(x => x.it.id), ops.cfg.magnet ? pt : Math.max(0, Math.min(...mains.map(x => x.start)) + d));
-    if (rest.length) change(P => { for (const k of ['overlay', 'text', 'audio']) keepRows(k); for (const x of rest) { const it = findItem(x.it.id); it.start = +Math.max(0, x.start + d).toFixed(4); if (one && z) it.tr = z.r; } order(P); });
+    if (rest.length) change(P => { for (const k of ['overlay', 'text', 'audio', 'fx']) keepRows(k); for (const x of rest) { const it = findItem(x.it.id); it.start = +Math.max(0, x.start + d).toFixed(4); if (one && z) it.tr = z.r; } order(P); });
     while (S.undo.length > n0 + 1) S.undo.pop(); render();
   });
 }
@@ -220,4 +222,4 @@ function menuAt(e) {
   const b = e.target.closest('.blk'), t = timeAt(e); axisOff(); if (b) { const it = findItem(b.dataset.id); if (it && !it.lk && !ops.isChosen(it.id)) ops.choose([it.id], it.id); } O.onMenu(e, b ? b.dataset.id : null, t);
 }
 /** Organize tracks: every kind uses as few tracks as possible again */
-export function tidy() { change(P => { for (const k of ['overlays', 'texts', 'audios']) for (const x of P[k]) delete x.tr; }); render(); O.toast('Tracks organized'); }
+export function tidy() { change(P => { for (const k of ['overlays', 'texts', 'audios', 'fxs']) for (const x of P[k] || []) { delete x.tr; delete x.ly; } }); render(); O.toast('Tracks organized'); }

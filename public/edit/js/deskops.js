@@ -7,12 +7,12 @@ import { cutAt, toast } from './tools.js';
 import { kfShift } from './keyframes.js';
 import { srcOf } from './speedcurve.js';
 
-export const LISTS = { clip: 'clips', overlay: 'overlays', text: 'texts', audio: 'audios' };
+export const LISTS = { clip: 'clips', overlay: 'overlays', text: 'texts', audio: 'audios', fx: 'fxs' };
 const copyOf = x => JSON.parse(JSON.stringify(x));
-export const kindOf = id => { for (const [k, l] of Object.entries(LISTS)) if (S.P[l].some(x => x.id === id)) return k; return null; };
+export const kindOf = id => { for (const [k, l] of Object.entries(LISTS)) if ((S.P[l] || []).some(x => x.id === id)) return k; return null; };
 export const lenOf = it => (it.kind === 'text' || it.kind === 'sticker' ? it.dur : clipDur(it));
 export function startOf(it) { const l = layout(S.P).find(x => x.clip.id === it.id); return l ? l.start : it.start || 0; }
-export const all = () => ['clip', 'overlay', 'text', 'audio'].flatMap(k => S.P[LISTS[k]].map(it => ({ kind: k, it, start: k === 'clip' ? startOf(it) : it.start, end: 0 }))).map(x => ({ ...x, end: x.start + lenOf(x.it) }));
+export const all = () => ['clip', 'overlay', 'text', 'audio', 'fx'].flatMap(k => (S.P[LISTS[k]] || []).map(it => ({ kind: k, it, start: k === 'clip' ? startOf(it) : it.start, end: 0 }))).map(x => ({ ...x, end: x.start + lenOf(x.it) }));
 
 // ---------- choosing ----------
 const M = new Set();
@@ -51,7 +51,7 @@ export const closeGaps = only => { const g = S.P.clips.filter(c => c.gap && (!on
 export function remove(ripple) {
   const L = items(); if (!L.length) { if (S.sel && S.sel.kind === 'ending') return false; toast(chosen().length ? 'This track is locked' : 'Choose something on the timeline first'); return true; }
   const ids = new Set(L.map(x => x.it.id)); L.forEach(x => player.forget(x.it.id));
-  change(P => { takeOut(P, ids, !cfg.magnet && !ripple); for (const k of ['overlays', 'texts', 'audios']) P[k] = P[k].filter(x => !ids.has(x.id)); }); clearChoice(); return true;
+  change(P => { takeOut(P, ids, !cfg.magnet && !ripple); for (const k of ['overlays', 'texts', 'audios', 'fxs']) P[k] = (P[k] || []).filter(x => !ids.has(x.id)); }); clearChoice(); return true;
 }
 let clip = null, look = null;
 export const hasClip = () => !!clip, hasLook = () => !!look;
@@ -66,7 +66,7 @@ export function paste(at = S.t) {
   if (!clip) return toast('Nothing copied yet'); const ids = [], grp = new Map();
   const fresh = x => { const it = copyOf(x.it); it.id = uid(); if (it.grp) { if (!grp.has(it.grp)) grp.set(it.grp, uid()); it.grp = grp.get(it.grp); } ids.push(it.id); return it; };
   change(P => {
-    let i = slotAt(at); for (const x of clip) { const it = fresh(x); if (x.kind === 'clip') P.clips.splice(i++, 0, it); else { it.start = +(at + x.off).toFixed(4); delete it.tr; P[LISTS[x.kind]].push(it); } }
+    let i = slotAt(at); for (const x of clip) { const it = fresh(x); if (x.kind === 'clip') P.clips.splice(i++, 0, it); else { it.start = +(at + x.off).toFixed(4); delete it.tr; delete it.ly; P[LISTS[x.kind]].push(it); } }
   }, 'project'); choose(ids);
 }
 export function duplicate() {
@@ -118,10 +118,10 @@ export function cutTimes(parts) {
     P.link = false; // everything is moved right here
     for (const [a, b] of R) {
       const d = b - a; gone += d;
-      for (const k of ['clip', 'overlay', 'text', 'audio']) for (const t of [b, a]) for (const it of [...P[LISTS[k]]]) splitIn(P, k, it, t);
+      for (const k of ['clip', 'overlay', 'text', 'audio', 'fx']) for (const t of [b, a]) for (const it of [...(P[LISTS[k]] || [])]) splitIn(P, k, it, t);
       const inside = (s, e) => s >= a - 0.051 && e <= b + 0.051 && e - s > 0;
       const dead = new Set(layout(P).filter(l => inside(l.start, l.end)).map(l => l.clip.id)); P.clips = P.clips.filter(c => !dead.has(c.id));
-      for (const k of ['overlays', 'texts', 'audios']) { P[k] = P[k].filter(x => !inside(x.start, x.start + lenOf(x))); for (const x of P[k]) if (x.start >= b - 0.051) x.start = +Math.max(0, x.start - d).toFixed(4); }
+      for (const k of ['overlays', 'texts', 'audios', 'fxs']) { P[k] = (P[k] || []).filter(x => !inside(x.start, x.start + lenOf(x))); for (const x of P[k]) if (x.start >= b - 0.051) x.start = +Math.max(0, x.start - d).toFixed(4); }
       P.beats = (P.beats || []).filter(q => q < a || q > b).map(q => (q > b ? q - d : q)); if (P.script) P.script = P.script.filter(w => !(w.s >= a - 0.02 && w.e <= b + 0.02)).map(w => (w.s >= b - 0.02 ? { ...w, s: w.s - d, e: w.e - d } : w)); P.marks = (P.marks || []).filter(q => q.t < a || q.t > b).map(q => (q.t > b ? { ...q, t: q.t - d } : q));
     }
   }, 'project'); if (link) S.P.link = true; clearChoice(); player.seek(Math.min(S.t, totalDur(S.P))); return gone;

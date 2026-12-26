@@ -120,7 +120,7 @@ export function filterPanel(it, tab) {
     b.appendChild(body);
     const draw = () => {
       head.innerHTML = '';
-      for (const n of ['Filters', 'Adjust', 'Video quality']) { const t = el('button', n === lastTab ? 'a' : '', n); t.onclick = () => { lastTab = n; draw(); }; head.appendChild(t); }
+      for (const n of it.kind === 'fx' ? [it.fxk === 'filter' ? 'Filters' : 'Adjust'] : ['Filters', 'Adjust', 'Video quality']) { const t = el('button', n === lastTab ? 'a' : '', n); t.onclick = () => { lastTab = n; draw(); }; head.appendChild(t); }
       body.innerHTML = '';
       if (lastTab === 'Filters') filtersTab(it, body);
       else if (it.id === 'cover') (lastTab === 'Adjust' ? adjustTab : qualityTab)(it, body);
@@ -157,10 +157,10 @@ function filtersTab(it, b) {
   };
   const drawStrength = () => {
     strength.innerHTML = '';
-    if (it.filter && it.filter !== 'none') slider(strength, 'Strength', () => it.filterAmt ?? 1, v => { it.filterAmt = v; if (applyAll && it.id !== 'cover') S.P.clips.forEach(c => { if (c.filter === it.filter) c.filterAmt = v; }); }, { min: 0, max: 1, step: 0.01 });
+    if (it.filter && it.filter !== 'none') slider(strength, 'Strength', () => it.filterAmt ?? 1, v => { it.filterAmt = v; if (applyAll && it.id !== 'cover' && it.kind !== 'fx') S.P.clips.forEach(c => { if (c.filter === it.filter) c.filterAmt = v; }); }, { min: 0, max: 1, step: 0.01 });
   };
   const pick = k => {
-    change(() => { it.filter = k; if (k !== 'none' && it.filterAmt == null) it.filterAmt = 1; if (applyAll && it.id !== 'cover') S.P.clips.forEach(c => { c.filter = k; c.filterAmt = it.filterAmt ?? 1; }); });
+    change(() => { it.filter = k; if (k !== 'none' && it.filterAmt == null) it.filterAmt = 1; if (applyAll && it.id !== 'cover' && it.kind !== 'fx') S.P.clips.forEach(c => { c.filter = k; c.filterAmt = it.filterAmt ?? 1; }); });
     player.refresh(); grid.querySelectorAll('.fp-t').forEach(b => b.classList.remove('a')); const btn = [...grid.querySelectorAll('.fp-t')].find(b => b._k === k); if (btn) btn.classList.add('a'); else if (k === 'none') grid.querySelector('.fp-t.none').classList.add('a'); drawStrength();
   };
   let more = null;
@@ -200,7 +200,7 @@ function filtersTab(it, b) {
     if (mode === 'search' && !keys.length) grid.appendChild(el('div', 'fp-empty', 'No filter with this name.'));
   };
   drawRow(); drawStrength(); drawGrid();
-  bottomBar(b, null, () => { change(() => S.P.clips.forEach(c => { c.filter = it.filter; c.filterAmt = it.filterAmt ?? 1; })); toast('Filter applied to all clips'); player.refresh(); });
+  if (it.kind !== 'fx') bottomBar(b, null, () => { change(() => S.P.clips.forEach(c => { c.filter = it.filter; c.filterAmt = it.filterAmt ?? 1; })); toast('Filter applied to all clips'); player.refresh(); });
 }
 
 const ADJ = [['br', 'Brightness', -1, 1], ['ct', 'Contrast', -1, 1], ['sat', 'Saturation', -1, 1], ['warm', 'Warmth', -1, 1], ['hl', 'Highlight', -1, 1], ['fade', 'Fade', 0, 1], ['sharp', 'Sharpen', 0, 1], ['vig', 'Vignette', 0, 1], ['blur', 'Blur', 0, 1]];

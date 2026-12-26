@@ -1,5 +1,6 @@
 // 🔒 Dec 25 2026 16:20 — the library of the computer editor (top left): tabs on top, a column of groups, the things themselves. Own file.
 // The panels of the phone (filters, effects, transitions, stickers, text effects, captions) are shown here as they are: only their list of groups moves into the column.
+import { waiting } from './fxpiece.js';
 import { S, media, change, probeMedia, layout, findItem, emit, usedMedia, uid } from './store.js';
 import * as player from './player.js';
 import * as ops from './deskops.js';
@@ -44,15 +45,17 @@ export function initLib(h, opts) {
 }
 /** clip the filters, effects … are for: the chosen one, else the one under the playhead */
 function target() { const it = S.sel && findItem(S.sel.id); if (it && it.media && !S.P.audios.includes(it) && !it.gap) return it; const l = layout(S.P).find(q => S.t >= q.start && S.t < q.end) || layout(S.P)[0]; return l && !l.clip.gap ? l.clip : null; }
+// 🔒 Dec 26 2026 15:42: with nothing chosen, a look becomes a piece of its own on the timeline (fxpiece.js); with a clip chosen it goes into that clip
+function lookTarget(k) { const it = S.sel && findItem(S.sel.id); if (it && it.kind === 'fx') return it.fxk === k ? it : waiting(k); if (S.sel && target() === it) return it; return S.P.clips.length ? waiting(k) : null; }
 const dummy = () => ({ id: '-', adj: {}, trans: { type: 'none', dur: 0.5 }, filter: 'none', effect: 'none' });
 function play(it, a, len) { const st = ops.startOf(it); player.pause(); player.seek(Math.max(0, st + a)); player.play(); clearTimeout(play.t); play.t = setTimeout(() => player.pause(), len * 1000); }
 const DO = {
   'media/Import': () => page(mediaPage), 'media/Timeline': () => page(b => mediaPage(b, true)), 'media/Colors': () => page(colorPage), 'audio/Import': () => page(audioPage), 'audio/Music': () => page(musicList), 'audio/Sound effects': () => page(sfxPage), 'audio/Text to voice': () => runTool('tts', 'ok'),
   'text/Add text': () => page(textPage), 'text/Text effects': () => textFxPanel({ tab: 'fx', onAdd: picked }), 'text/Text template': () => textFxPanel({ tab: 'tt', onAdd: picked }), 'templates/Text template': () => textFxPanel({ tab: 'tt', onAdd: picked }),
   stickers: () => stickerPanel({ onAdd: picked }),
-  effects: () => { const it = ref = target(); effectPanel(it || dummy(), { preview: () => it ? play(it, 0, Math.min(2.5, ops.lenOf(it))) : toast('Add a video or photo first') }); headClick(sub.effects === 'Body effects' ? 1 : 0); },
-  filters: () => { ref = target(); filterPanel(ref || dummy(), 'Filters'); },
-  adjust: () => { ref = target(); if (!ref) return page(b => b.appendChild(el('p', 'note', 'Add a video or photo first.'))); filterPanel(ref, sub.adjust === 'Video quality' ? 'Video quality' : 'Adjust'); },
+  effects: () => { const it = ref = lookTarget('effect'); effectPanel(it || dummy(), { preview: () => it ? play(it, 0, Math.min(2.5, ops.lenOf(it))) : toast('Add a video or photo first') }); headClick(sub.effects === 'Body effects' ? 1 : 0); },
+  filters: () => { ref = lookTarget('filter'); filterPanel(ref || dummy(), 'Filters'); },
+  adjust: () => { ref = sub.adjust === 'Video quality' ? target() : lookTarget('adjust'); if (!ref) return page(b => b.appendChild(el('p', 'note', 'Add a video or photo first.'))); filterPanel(ref, sub.adjust === 'Video quality' ? 'Video quality' : 'Adjust'); },
   transitions: () => { const L = S.P.clips; let it = target(), i = L.indexOf(it); if (i < 0) { const l = layout(S.P).find(q => S.t < q.end); i = l ? l.i : L.length - 1; } if (i === L.length - 1) i--; it = ref = i >= 0 ? L[i] : null; ccTransitionPanel(it || dummy(), { preview: () => { if (!it) return toast('Put two clips next to each other first'); const d = (it.trans && it.trans.dur) || 0.5, l = layout(S.P).find(q => q.clip.id === it.id); if (l) { player.pause(); player.seek(Math.max(0, l.end - d - 0.5)); player.play(); clearTimeout(play.t); play.t = setTimeout(() => player.pause(), (d + 1.1) * 1000); } } }); },
   'captions/Auto captions': () => { if (!S.P.clips.length && !S.P.audios.length) return page(b => b.appendChild(el('p', 'note', 'Add a video or a sound first. Then the captions are made from what is said in it, free and on your own computer.'))); autoCaptionPanel(); },
   'captions/Captions file': () => page(b => { big(b, 'Import captions', 'SRT · VTT · LRC · ASS · TXT', pickCaps); big(b, 'Save as SRT', 'With times, for YouTube and Facebook', () => saveCaps('srt')); big(b, 'Save as TXT', 'Only the words', () => saveCaps('txt')); }),
@@ -75,7 +78,7 @@ export function follow(what) {
   if (!S.P || !lib) return; if (what !== 'select') { const p = pool(); if (p.length > (S.P.pool || []).length) S.P.pool = p; } // a file stays in the library when its clip is deleted
   if (what === 'project') { if (tab === 'media' || !lib.firstChild) show(); return; }
   if (tab === 'media' && what === 'edit') { const k = poolKey(); if (k !== shown) show(); return; }
-  if (!['effects', 'filters', 'transitions', 'adjust'].includes(tab)) return; const old = ref; let now = tab === 'transitions' ? null : target(); if (tab === 'transitions') { const L = S.P.clips, t = target(), i = Math.min(L.indexOf(t), L.length - 2); now = L[i] || null; }
+  if (!['effects', 'filters', 'transitions', 'adjust'].includes(tab)) return; const old = ref; let now = tab === 'transitions' ? null : tab === 'adjust' && sub.adjust === 'Video quality' ? target() : lookTarget({ effects: 'effect', filters: 'filter', adjust: 'adjust' }[tab]); if (tab === 'transitions') { const L = S.P.clips, t = target(), i = Math.min(L.indexOf(t), L.length - 2); now = L[i] || null; }
   if ((now && now.id) !== (old && old.id) || (now && now !== old && tab !== 'filters' && tab !== 'adjust')) { const y = lib.querySelector('.pb') ? lib.querySelector('.pb').scrollTop : 0; show(); const p = lib.querySelector('.pb'); if (p && y) requestAnimationFrame(() => { p.scrollTop = y; }); }
 }
 function big(b, t, s, f) { const q = el('button', 'dl-big', `<b>${t}</b><small>${s}</small>`); q.onclick = f; b.appendChild(q); }

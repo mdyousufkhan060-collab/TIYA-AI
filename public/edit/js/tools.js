@@ -23,6 +23,7 @@ import { textEditor } from './textpanel.js'; // Dec 24 2026: one CapCut-style te
 import { openCover } from './coverpage.js';
 import { ratioPanel } from './ratiopanel.js';
 import { VISION_ACTIONS } from './visiontools.js';
+import { lanesOf, keepLanes, toLane, LANE_KINDS } from './lanes.js'; import { draftFx } from './fxpiece.js'; // 🔒 Dec 26 2026 15:42
 import { clipPanel } from './clippanel.js'; // 🔒 Dec 25 2026 11:25: Video · Audio · Speed · Animation · Adjust
 import { soundOf } from './soundchain.js';
 import { hasCurve, cutCurve, usedAt, srcOf, timeAt } from './speedcurve.js';
@@ -215,6 +216,7 @@ export function toolsFor(sel) {
   if (group === 'retouch' && (sel.kind === 'clip' || sel.kind === 'overlay')) { const v = it.vis || {}, on = (...k) => k.some(q => v[q] && Object.keys(v[q]).length); return [['rface', '☺', 'Face', 'ok', on('skin', 'face', 'mk', 'man')], ['rbody', '♟', 'Body', 'ok', on('body', 'bman')], ['rhair', '〰', 'Hair', 'ok', !!v.hair]]; }
   if (sel.kind === 'clip') return clipTools(it, false);
   if (sel.kind === 'overlay') return clipTools(it, true);
+  if (sel.kind === 'fx') return [[it.fxk === 'effect' ? 'fxreplace' : 'fxedit', '⇄', it.fxk === 'adjust' ? 'Adjust' : 'Replace'], ['split', '✂', 'Split'], ['duplicate', '⧉', 'Duplicate'], ['fxobject', '◎', 'Object'], ['delete', '🗑', 'Delete'], ['laneup', '⬆', 'Lane up'], ['lanedown', '⬇', 'Lane down']].map(x => [...x, 'ok']);
   if (sel.kind === 'text') {
     if (it.kind === 'sticker') return [...(it.pro ? [['pedit', '✎', 'Edit']] : []), ['tsize', '⤡', 'Size'], ['track', '⌖', 'Tracking'], ['anim', '➚', 'Animation'], ['split', '✂', 'Split'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete']].map(x => [...x, 'ok']);
     if (it.caption) return [['split', '✂', 'Split'], ['tedit', 'Aa', 'Style'], ['capedit', '☰', 'Edit captions'], ['duplicate', '⧉', 'Duplicate'], ['delete', '🗑', 'Delete'], ['caphl', '✦', 'Highlight']].map(x => [...x, 'ok']);
@@ -235,9 +237,13 @@ export async function runTool(id, state) {
 }
 /** a tool on an item that is not in the timeline's lists (cover page) */
 export const runOn = (id, it) => ACTIONS[id] && ACTIONS[id](it);
-const listName = k => ({ clip: 'clips', overlay: 'overlays', text: 'texts', audio: 'audios' }[k]);
+const listName = k => ({ clip: 'clips', overlay: 'overlays', text: 'texts', audio: 'audios', fx: 'fxs' }[k]);
 function startOf(it) { if (S.sel.kind === 'clip') { const l = layout(S.P).find(x => x.clip.id === it.id); return l ? l.start : 0; } return it.start || 0; }
 
+function newFx(kind) { const L = layout(S.P); if (!L.length) return toast('Add a video or photo first'); if (S.sel) select(null); fxPanel(draftFx(kind)); }
+function fxPanel(it) { const play = () => previewPart(it.start, Math.min(2.5, clipDur(it))); if (it.fxk === 'effect') effectPanel(it, { preview: play }); else filterPanel(it, it.fxk === 'filter' ? 'Filters' : 'Adjust'); }
+/** one lane towards the video (-1) or away from it (1); further away = in front */
+function shiftLane(it, d) { const now = lanesOf(S.P).at.get(it.id) || 0, busy = now + d; if (busy < 0) return toast('This is the first lane'); change(P => { keepLanes(P); const len = x => (x.dur ?? clipDur(x)), hit = LANE_KINDS.flatMap(([, l]) => P[l] || []).filter(x => x.id !== it.id && x.ly === busy && x.start < it.start + len(it) && x.start + len(x) > it.start); hit.forEach(x => { x.ly = now; }); it.ly = busy; toLane(P, it.id, busy); }, 'project'); player.refresh(); toast(d > 0 ? 'Moved one lane down (in front)' : 'Moved one lane up (behind)'); }
 const ACTIONS = {
   ...VISION_ACTIONS, ...ENDING_ACTIONS,
   // 🔒 Dec 25 2026 (owner 13:00): the rows of panelmore.js
@@ -336,7 +342,11 @@ const ACTIONS = {
   isolate(it) { return voiceMode(it, 'isolate'); },
   enhvoice(it) { return voiceMode(it, 'enhance'); },
   edit() { const l = layout(S.P).find(l => S.t >= l.start && S.t < l.end) || layout(S.P).slice(-1)[0]; if (!l) return toast('Add a video or photo first'); select('clip', l.clip.id); },
-  alladjust() { const l = layout(S.P).find(l => S.t >= l.start && S.t < l.end) || layout(S.P)[0]; if (!l) return toast('Add a video or photo first'); select('clip', l.clip.id); ACTIONS.adjust(l.clip); },
+  // 🔒 Dec 26 2026 15:42: from the first bar an effect, filter or adjustment becomes a piece of its own under the video (fxpiece.js)
+  alladjust() { return newFx('adjust'); },
+  fxedit(it) { fxPanel(it); }, fxreplace(it) { fxPanel(it); },
+  fxobject(it) { openPanel('fxobject', 'Object', b => { chips(b, 'What it changes', { main: 'Main video', all: 'Everything' }, () => (it.all ? 'all' : 'main'), k => { it.all = k === 'all'; }, { after: () => player.refresh() }); note(b, 'Main video: text and overlays stay as they are. Everything: text and overlays change too.'); }); },
+  laneup(it) { shiftLane(it, -1); }, lanedown(it) { shiftLane(it, 1); },
   mute() { const all = S.P.clips.every(c => (c.volume ?? 1) === 0); change(P => P.clips.forEach(c => { c.volume = all ? 1 : 0; })); toast(all ? 'Sound on' : 'All clips muted'); },
   cover() { openCover(); }, // Dec 25 2026: CapCut-style Cover page (coverpage.js)
   tooverlay(it) { const st = startOf(it); change(P => { P.clips.splice(P.clips.findIndex(x => x.id === it.id), 1); P.overlays.push({ ...it, start: st }); }); select('overlay', it.id); toast('The clip is now an overlay'); },
@@ -387,8 +397,7 @@ const ACTIONS = {
       b.appendChild(el('div', 'lab', '<b>Sound effects · free</b>')); sfxInto(b); // Dec 26 2026: 61 effects by kind
     });
   },
-  allfilters() { const it = clipAtPlayhead(); if (!it) return toast('Add a video or photo first'); select('clip', it.id); ACTIONS.filters(it); },
-  alleffects() { const it = clipAtPlayhead(); if (!it) return toast('Add a video or photo first'); select('clip', it.id); ACTIONS.effects(it); },
+  allfilters() { return newFx('filter'); }, alleffects() { return newFx('effect'); },
   ratio() { ratioPanel(); }, // Dec 25 2026: CapCut's list (ratiopanel.js)
   canvas() {
     openPanel('canvas', 'Background', b => {
@@ -431,8 +440,7 @@ const ACTIONS = {
   },
   moveL(it) { change(P => { const i = P.clips.findIndex(x => x.id === it.id); if (i > 0) [P.clips[i - 1], P.clips[i]] = [P.clips[i], P.clips[i - 1]]; }); },
   moveR(it) { change(P => { const i = P.clips.findIndex(x => x.id === it.id); if (i < P.clips.length - 1) [P.clips[i + 1], P.clips[i]] = [P.clips[i], P.clips[i + 1]]; }); },
-  layerup(it) { change(P => { const i = P.overlays.findIndex(x => x.id === it.id); if (i < P.overlays.length - 1) [P.overlays[i + 1], P.overlays[i]] = [P.overlays[i], P.overlays[i + 1]]; }); toast('Moved up'); },
-  layerdown(it) { change(P => { const i = P.overlays.findIndex(x => x.id === it.id); if (i > 0) [P.overlays[i - 1], P.overlays[i]] = [P.overlays[i], P.overlays[i - 1]]; }); toast('Moved down'); },
+  layerup(it) { return shiftLane(it, 1); }, layerdown(it) { return shiftLane(it, -1); },
   speed(it) {
     openPanel('speed', 'Speed', b => {
       const r = slider(b, 'Speed', () => it.speed, v => { it.speed = v; }, { min: 0.25, max: 4, step: 0.05, fmt: v => (+v).toFixed(2) + 'x' });

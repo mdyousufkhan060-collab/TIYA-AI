@@ -2,11 +2,12 @@
 // Main track: the pieces become small squares, the held one goes to its new place and the others make room. Text, voice, music, stickers and
 // overlays: the held one moves along the time and stops softly at the playhead and at cuts. A quick swipe still only scrolls.
 import { S, media, layout, clipDur, findItem, snapshot, change, scheduleSave, emit, select } from './store.js';
+import { lanesOf, toLane, MAX_LANE } from './lanes.js'; // 🔒 Dec 26 2026 15:42: up and down
 import { srcOf } from './speedcurve.js';
 import { frameAt } from './strip.js';
 import * as player from './player.js';
 
-const HOLD = 230, SLIP = 9, TILE = 58, LIST = { clip: 'clips', overlay: 'overlays', text: 'texts', audio: 'audios' };
+const HOLD = 230, SLIP = 9, TILE = 58, LIST = { clip: 'clips', overlay: 'overlays', text: 'texts', audio: 'audios', fx: 'fxs' };
 let T = null, H = null, wait = null, late = false; // T: the timeline's own numbers · H: what is held now
 /** true while a piece is in the hand: the timeline is not drawn again and does not move the video */
 export const held = () => !!H;
@@ -21,7 +22,7 @@ export function initHold(t) {
     if (H) return; off(); const b = e.target.closest && e.target.closest('.blk'); if (!b || !b.dataset.id || !LIST[b.dataset.kind] || e.button > 0 || !e.isPrimary || e.target.closest('.hl,.hr,.kfd')) return;
     wait = { id: e.pointerId, x: e.clientX, y: e.clientY, s: sc.scrollLeft, t: setTimeout(() => { const w = wait; wait = null; if (Math.abs(sc.scrollLeft - w.s) < 3) lift(b, w); }, HOLD) };
   });
-  sc.addEventListener('pointermove', e => { if (wait && e.pointerId === wait.id && Math.hypot(e.clientX - wait.x, e.clientY - wait.y) > SLIP) off(); if (H && e.pointerId === H.p) { H.x = e.clientX; if (Math.abs(H.x - H.x0) > 4) H.moved = true; } });
+  sc.addEventListener('pointermove', e => { if (wait && e.pointerId === wait.id && Math.hypot(e.clientX - wait.x, e.clientY - wait.y) > SLIP) off(); if (H && e.pointerId === H.p) { H.x = e.clientX; H.y = e.clientY; if (Math.abs(H.x - H.x0) > 4) H.moved = true; if (Math.abs(H.y - H.y0) > 8) H.up = true; } });
   sc.addEventListener('pointerdown', e => { if (!e.isPrimary) off(); }, true); // a second finger zooms
   const end = e => { off(); if (H && e.pointerId === H.p) drop(e.type === 'pointercancel'); }; for (const n of ['pointerup', 'pointercancel']) { sc.addEventListener(n, end); addEventListener(n, end); }
   sc.addEventListener('touchmove', e => { if (H && e.cancelable) e.preventDefault(); }, { passive: false });
@@ -32,7 +33,7 @@ let quiet = 0;
 
 function lift(b, w) {
   const kind = b.dataset.kind, it = findItem(b.dataset.id); if (!it || it.lk || (kind === 'clip' && S.P.clips.length < 2)) return;
-  if (player.isPlaying()) player.pause(); buzz(14); H = { kind, it, b, p: w.id, x: w.x, x0: w.x, moved: false }; try { T.sc.setPointerCapture(w.id); } catch { /* a mouse that is already up */ }
+  if (player.isPlaying()) player.pause(); buzz(14); H = { kind, it, b, p: w.id, x: w.x, x0: w.x, y: w.y, y0: w.y, moved: false, up: false }; try { T.sc.setPointerCapture(w.id); } catch { /* a mouse that is already up */ }
   kind === 'clip' ? liftClip() : liftItem(); H.raf = requestAnimationFrame(tick);
 }
 function tick() { if (!H) return; H.kind === 'clip' ? moveClip() : moveItem(); H.raf = requestAnimationFrame(tick); }
@@ -56,9 +57,17 @@ function moveClip() {
 function liftItem() {
   const { it, kind, b } = H, P = S.P, L = layout(P), cuts = new Set([0, S.t]); for (const l of L) { cuts.add(l.start); cuts.add(l.end); } for (const x of P[LIST[kind]]) if (x !== it) { cuts.add(x.start); cuts.add(x.start + lenOf(kind, x)); }
   H.cuts = [...cuts]; H.s0 = it.start; H.sl = T.sc.scrollLeft; H.end = L.length ? L[L.length - 1].end : Infinity; H.snap = null; b.classList.add('lift'); const line = document.createElement('div'); line.className = 'hm-line'; T.inner.appendChild(line); H.line = line;
+  // up and down: the lanes show while the piece is in the hand (lanes.js)
+  H.l0 = H.lane = lanesOf(P).at.get(it.id) || 0; H.top0 = b.offsetTop; H.st = T.sc.scrollTop; H.ih = T.inner.offsetHeight; const bed = document.createElement('div'); bed.className = 'hm-bed'; T.inner.insertBefore(bed, T.inner.firstChild); H.bed = bed;
+}
+function moveLane() {
+  const r = T.sc.getBoundingClientRect(), h = T.laneH(), dn = H.y - (r.bottom - 30), up = r.top + 46 - H.y, v = dn > 0 ? Math.min(1, dn / 30) : up > 0 ? -Math.min(1, up / 30) : 0;
+  if (v) { const room = T.laneTop() + (MAX_LANE + 1) * h; if (v > 0 && T.sc.scrollTop + r.height > T.inner.offsetHeight - h && T.inner.offsetHeight < room) T.inner.style.height = T.inner.offsetHeight + h + 'px'; T.sc.scrollTop += v * 7; }
+  const dy = H.y - H.y0 + T.sc.scrollTop - H.st, lane = Math.max(0, Math.min(MAX_LANE, Math.round((H.top0 + dy - T.laneTop()) / h))); H.b.style.top = Math.max(T.laneTop() - 6, H.top0 + dy) + 'px';
+  if (lane !== H.lane) { H.lane = lane; buzz(6); } H.bed.style.cssText = `display:block;top:${T.laneTop() + lane * h - 2}px;height:${h}px`;
 }
 function moveItem() {
-  if (!H.moved) return; const { it, kind, b } = H, e = edge(), pps = T.pps(), len = lenOf(kind, it); if (e) T.sc.scrollLeft += e;
+  if (H.up) moveLane(); if (!H.moved) return; const { it, kind, b } = H, e = edge(), pps = T.pps(), len = lenOf(kind, it); if (e) T.sc.scrollLeft += e;
   let s = H.s0 + (H.x - H.x0 + T.sc.scrollLeft - H.sl) / pps, best = 8 / pps, at = null; for (const c of H.cuts) for (const q of [c, c - len]) { const d = Math.abs(s - q); if (d < best && q >= 0) { best = d; at = [q, c]; } }
   if (at) s = at[0]; s = Math.max(0, Math.min(s, H.end - Math.min(0.3, len))); const key = at ? at[1] : null; if (key !== H.snap) { H.snap = key; if (at) buzz(6); H.line.style.cssText = at ? `display:block;left:${T.pad() + at[1] * pps}px` : ''; }
   if (Math.abs(s - it.start) < 1e-4) return; if (!H.kept) { snapshot(); H.kept = true; } it.start = +s.toFixed(4); b.style.left = T.pad() + it.start * pps + 'px'; T.live();
@@ -72,7 +81,7 @@ function drop(cancel) {
     if (!cancel && h.to !== h.from) { change(P => { const [c] = P.clips.splice(h.from, 1); P.clips.splice(h.to, 0, c); }, 'project'); const l = layout(S.P).find(q => q.clip.id === h.it.id); if (l) player.seek(l.start + 0.01); buzz(10); }
     select('clip', h.it.id);
   } else {
-    h.line.remove(); h.b.classList.remove('lift'); const t = T.sc.scrollLeft / T.pps(), ran = Math.abs(T.sc.scrollLeft - h.sl) > 2; H = null; if (ran) player.seek(Math.max(0, t));
+    h.line.remove(); h.bed.remove(); h.b.classList.remove('lift'); if (h.up && !cancel && (h.lane !== h.l0 || h.kept)) { if (!h.kept) snapshot(); h.kept = true; toLane(S.P, h.it.id, h.lane); } const t = T.sc.scrollLeft / T.pps(), ran = Math.abs(T.sc.scrollLeft - h.sl) > 2; H = null; if (ran) player.seek(Math.max(0, t));
     if (h.kept) { scheduleSave(); emit('edit'); buzz(10); } select(h.kind, h.it.id);
   }
   late = false; T.render();

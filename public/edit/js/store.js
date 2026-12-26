@@ -10,7 +10,7 @@ export function newProject(opts = {}) {
   return {
     id: uid(), name: opts.name || 'Project ' + new Date().toLocaleDateString('en-GB'),
     ratio: opts.ratio || '9:16', bg: opts.bg || '#000000', bgMode: 'color', // color | blur
-    clips: [], overlays: [], texts: [], audios: [],
+    clips: [], overlays: [], texts: [], audios: [], fxs: [],
     endBanner: true, photo: !!opts.photo, beats: [],
     created: Date.now(), updated: Date.now(),
   };
@@ -100,7 +100,7 @@ function thumbOf(el, w, h) {
 export const S = { P: null, sel: null, t: 0, undo: [], redo: [], listeners: new Set(), dirty: false };
 export function on(fn) { S.listeners.add(fn); return () => S.listeners.delete(fn); }
 export function emit(what) { for (const f of S.listeners) f(what); }
-export function setProject(P) { S.P = P; S.sel = null; S.t = 0; S.undo = []; S.redo = []; emit('project'); }
+export function setProject(P) { P.fxs = P.fxs || []; S.P = P; S.sel = null; S.t = 0; S.undo = []; S.redo = []; emit('project'); }
 export function snapshot() { S.undo.push(JSON.stringify(S.P)); if (S.undo.length > 60) S.undo.shift(); S.redo = []; }
 // change(fn): records undo, applies fn(P), saves, redraws
 export function change(fn, what = 'edit') {
@@ -113,10 +113,10 @@ function fixSel() { if (S.sel && !findItem(S.sel.id)) S.sel = null; }
 export function select(kind, id) { S.sel = id ? { kind, id } : null; emit('select'); }
 export function findItem(id) {
   const P = S.P; if (!P) return null;
-  for (const k of ['clips', 'overlays', 'texts', 'audios']) { const it = P[k].find(x => x.id === id); if (it) return it; }
+  for (const k of ['clips', 'overlays', 'texts', 'audios', 'fxs']) { const it = (P[k] || []).find(x => x.id === id); if (it) return it; }
   return null;
 }
-export function listOf(kind) { return S.P[{ clip: 'clips', overlay: 'overlays', text: 'texts', audio: 'audios' }[kind]]; }
+export function listOf(kind) { return S.P[{ clip: 'clips', overlay: 'overlays', text: 'texts', audio: 'audios', fx: 'fxs' }[kind]]; }
 export function selected() { return S.sel ? findItem(S.sel.id) : null; }
 
 // ---------- timing helpers ----------

@@ -68,7 +68,7 @@ function fxTab(it, b, o) {
   };
   const mark = k => { grid.querySelectorAll('.fp-t').forEach(x => x.classList.toggle('a', x._k === k || (k === 'none' && x.classList.contains('none')))); };
   const pick = k => {
-    change(() => { it.effect = k; if (applyAll) S.P.clips.forEach(c => { c.effect = k; }); });
+    change(() => { it.effect = k; if (applyAll && it.kind !== 'fx') S.P.clips.forEach(c => { c.effect = k; }); });
     player.refresh(); mark(k);
     if (k !== 'none') { const R = fxRecipe(k); toast('✦ ' + (R ? R.n : 'Effect')); if (o.preview) o.preview(k); }
   };
@@ -111,5 +111,5 @@ function fxTab(it, b, o) {
   const bot = el('div', 'fp-bot');
   const ck = el('label', 'fp-all', `<input type="checkbox" ${applyAll ? 'checked' : ''}> Apply to all`);
   ck.querySelector('input').onchange = e => { applyAll = e.target.checked; if (applyAll) { change(() => S.P.clips.forEach(c => { c.effect = it.effect; })); toast('Effect applied to all clips'); player.refresh(); } };
-  bot.appendChild(ck); b.appendChild(bot);
+  if (it.kind !== 'fx') { bot.appendChild(ck); b.appendChild(bot); } // a piece has its own length
 }

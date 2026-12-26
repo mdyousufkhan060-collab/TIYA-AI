@@ -7,6 +7,7 @@ import { drawVA } from './vanim.js';
 import { inState, comboState, textAnim, textPartState, newState } from './animlib.js';
 import { genFilter } from './filtergen.js';
 import { centerFor } from './vision.js';
+import { applyFx } from './fxpiece.js'; import { paintOrder } from './lanes.js'; // 🔒 Dec 26 2026 15:42
 import { srcOf } from './speedcurve.js'; // 🔒 Dec 25 2026: Adjust, Mask, Blend, Speed (grade.js, masks.js, layerfx.js)
 import { gradeEl } from './grade.js';
 import { needSheet, onSheet, cutOut, velocity } from './layerfx.js';
@@ -515,10 +516,12 @@ export function drawFrame(ctx, P, t, W, H, getEl, opts = {}) {
 
   // an item that follows a thing in the clip under it is painted further along (clipmove.js)
   const led = (x, paint) => { const k = x.trk && followShift(P, layout(P), x, t, W, H, q => { const e = getEl(q); if (!e) return null; const z = srcSize(e); return z[0] > 1 ? z : null; }); if (!k) return paint(); ctx.save(); ctx.translate(k[0], k[1]); paint(); ctx.restore(); if (boxes && boxes[x.id]) { boxes[x.id].cx += k[0]; boxes[x.id].cy += k[1]; } };
-  for (const o of P.overlays) {
+  if (P.fxs && P.fxs.length) applyFx(ctx, P, t, W, H, false, drawMedia); // effect pieces of the main video (fxpiece.js)
+  for (const [k, o] of paintOrder(P)) { // lanes.js: a lower lane is in front
+    if (k === 'text') { if (!o.hd && t >= o.start && t < o.start + o.dur) led(o, () => drawText(ctx, o, W, H, t - o.start, boxes)); continue; }
     const d = clipDur(o);
     if (!o.hd && t >= o.start && t < o.start + d) led(o, () => drawMedia(ctx, o, getEl(o), W, H, t - o.start, d, true, {}, boxes));
   }
-  for (const x of P.texts) if (!x.hd && t >= x.start && t < x.start + x.dur) led(x, () => drawText(ctx, x, W, H, t - x.start, boxes));
+  if (P.fxs && P.fxs.length) applyFx(ctx, P, t, W, H, true, drawMedia);
   ctx.restore();
 }

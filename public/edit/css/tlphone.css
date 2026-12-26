@@ -33,3 +33,10 @@
   #timeline .blk.sel .hl::after{right:0}#timeline .blk.sel .hr::after{left:0}
   .blk.sel .kfd{border-color:#111}
 }
+/* 🔒 Dec 26 2026 15:42: lanes. The bed shows where the piece in the hand will lie; effects, filters and adjust are pieces of their own */
+@media (max-width:899px){
+  #timeline .hm-bed{display:none;position:absolute;left:0;right:0;background:rgba(127,127,140,.24);border-radius:0!important;pointer-events:none}
+  #timeline .blk.f{--pc:#7657f5;background-color:var(--pc);padding:0 0 0 5px;display:flex;align-items:center}#timeline .blk.f-filter{--pc:#6d4bd8}#timeline .blk.f-adjust{--pc:#4f63d2}
+  #timeline .blk.o{padding:0;background-color:#3a3a3a}#timeline .blk .wv{position:absolute;top:0;pointer-events:none}#timeline .blk .lb{position:relative;z-index:1}
+  #timeline .blk.lift{transition:none}
+}

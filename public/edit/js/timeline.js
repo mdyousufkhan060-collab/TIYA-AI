@@ -1,13 +1,15 @@
 // MY ROSE BD Editing — the timeline: clips, overlays, texts and sounds; playhead stays in the middle.
 import { hasCurve, srcOf, avgRate } from './speedcurve.js'; // 🔒 Dec 25 2026
-import { S, media, layout, clipDur, totalDur, select, snapshot, scheduleSave, emit } from './store.js';
+import { S, media, layout, clipDur, totalDur, select, snapshot, scheduleSave, emit, findItem } from './store.js';
 import * as player from './player.js';
 import { frameAt, clearWants } from './strip.js';
 import { kfMarks, kfShift } from './keyframes.js';
+import { lanesOf } from './lanes.js'; import { fxLabel } from './fxpiece.js'; import { getFilter } from './render.js'; import { peaks, RATE } from './deskwave.js'; // 🔒 Dec 26 2026 15:42
 import { initHold, held, later } from './holdmove.js'; // 🔒 Dec 25 2026 18:16: press, then take a piece to another place
 import { endingBlock, endingWidth, bindEnding, edgeTick, endLen } from './ending.js';
 
 let host, sc, inner, pps = window.matchMedia('(min-width:900px)').matches ? 60 : 34, setAt = -9, topAt = 0, onAdd = null, onTrans = null, onSide = null;
+let laneTop = 0; const LH = () => SUB + 4;
 let ROW = 44, GAP = 6, TOP = 24, SUB = 32, fix = []; // phone: taller rows like CapCut (Dec 25 2026)
 const phone = () => !window.matchMedia('(min-width:900px)').matches;
 const TI = d => `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -38,7 +40,7 @@ export function initTimeline(el, opts) {
   sc.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, e); if (pts.size === 2 && d0) { const [a, b] = [...pts.values()]; const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); setPps(p0 * d / d0); } });
   const up = e => { pts.delete(e.pointerId); if (pts.size < 2) { d0 = 0; if (pinch) setTimeout(() => { pinch = false; syncScroll(); }, 60); } };
   sc.addEventListener('pointerup', up); sc.addEventListener('pointercancel', up);
-  initHold({ sc, inner, host, pps: () => pps, pad, rowTop: () => TOP, rowH: () => ROW, render: () => renderTimeline(), live: renderLive });
+  initHold({ sc, inner, host, pps: () => pps, pad, rowTop: () => TOP, rowH: () => ROW, laneTop: () => laneTop, laneH: LH, render: () => renderTimeline(), live: renderLive });
   window.addEventListener('resize', () => renderTimeline());
 }
 export function zoom(f) { setPps(pps * f); }
@@ -47,16 +49,6 @@ function setPps(v) { pps = Math.max(8, Math.min(400, v)); cancelAnimationFrame(z
 const pad = () => Math.round(host.clientWidth / 2);
 const fmt = s => { s = Math.max(0, s); const m = Math.floor(s / 60), x = Math.floor(s % 60); return String(m).padStart(2, '0') + ':' + String(x).padStart(2, '0'); };
 export { fmt };
-
-function assignRows(items, start, dur) {
-  const ends = []; const out = [];
-  [...items].sort((a, b) => start(a) - start(b)).forEach(it => {
-    const s = start(it); let r = ends.findIndex(e => e <= s + 0.001);
-    if (r < 0) { r = ends.length; ends.push(0); }
-    ends[r] = s + dur(it); out.push({ it, row: r });
-  });
-  return { out, n: Math.max(1, ends.length) };
-}
 
 export function renderTimeline() {
   if (!host || !S.P || !phone()) return; // computer: desktl.js (Dec 25 2026)
@@ -91,26 +83,19 @@ export function renderTimeline() {
   const muted = P.clips.length && P.clips.every(c => (c.volume ?? 1) === 0);
   html.push(`<button class="side" data-side="mute" style="left:${p - 106}px">${muted ? SPK[0] : SPK[1]}<small>${muted ? 'Unmute' : 'Mute'}<br>clip</small></button><button class="side cvb" data-side="cover" style="left:${p - 62}px;${coverPic(P)}"><i>${TI('<path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z"/>')}</i><small>Cover</small></button></div>`);
   y += ROW + GAP;
-  const groups = [
-    ['overlay', P.overlays, o => o.start, o => clipDur(o), 'o', o => ((media.get(o.media) || {}).name || 'Overlay')],
-    ['text', P.texts, x => x.start, x => x.dur, null, x => (x.text || (x.name ? '★ ' + x.name : '')).replace(/\n/g, ' ').slice(0, 40)],
-    ['audio', P.audios, a => a.start, a => clipDur(a), 'a', a => ((media.get(a.media) || {}).name || 'Audio')],
-  ];
-  for (const [kind, arr, st, du, cls, label] of groups) {
-    if (!arr.length) continue;
-    const { out, n } = assignRows(arr, st, du); 
-    for (const { it, row } of out) {
-      const sel = S.sel && S.sel.id === it.id ? ' sel' : '';
-      const c = cls || (it.kind === 'sticker' ? 's' : 't');
-      html.push(`<div class="blk ${c}${sel}" data-kind="${kind}" data-id="${it.id}" style="top:${y + row * (SUB + 4)}px;height:${SUB}px;left:${p + st(it) * pps}px;width:${Math.max(6, du(it) * pps)}px"><span class="lb">${escapeHtml(label(it))}</span><div class="hl"></div><div class="hr"></div></div>`);
-    }
-    y += n * (SUB + 4) + 4;
-  }
+  // the lanes: every piece may lie on any of them (lanes.js, 🔒 Dec 26 2026 15:42)
+  laneTop = y; const { at, n } = lanesOf(P), nm = it => (media.get(it.media) || {}).name || '';
+  const put = (kind, it, st, d, c, label, inside = '') => html.push(`<div class="blk ${c}${S.sel && S.sel.id === it.id ? ' sel' : ''}" data-kind="${kind}" data-id="${it.id}" style="top:${y + at.get(it.id) * LH()}px;height:${SUB}px;left:${p + st * pps}px;width:${Math.max(6, d * pps)}px">${inside}${label ? `<span class="lb">${escapeHtml(label)}</span>` : ''}<div class="hl"></div><div class="hr"></div></div>`);
+  for (const o of P.overlays) put('overlay', o, o.start, clipDur(o), 'o', '', filmstrip());
+  for (const x of P.fxs || []) put('fx', x, x.start, clipDur(x), 'f f-' + x.fxk, fxLabel(x, k => (getFilter(k) || {}).n));
+  for (const x of P.texts) put('text', x, x.start, x.dur, x.kind === 'sticker' ? 's' : 't', (x.text || (x.name ? '★ ' + x.name : '')).replace(/\n/g, ' ').slice(0, 40));
+  for (const a of P.audios) put('audio', a, a.start, clipDur(a), 'a', nm(a) || 'Audio', '<canvas class="wv"></canvas>');
+  y += n * LH() + (n ? 4 : 0);
   const tl = Math.max(total, 4) * pps;
   if (!P.audios.length && !S.sel) { html.push(`<div class="addrow" data-addrow="audio" style="top:${y}px;left:${p}px;width:${tl}px">＋ Add audio</div>`); y += SUB + GAP; }
   if (!P.texts.length && !S.sel) { html.push(`<div class="addrow" data-addrow="text" style="top:${y}px;left:${p}px;width:${tl}px">＋ Add text</div>`); y += SUB + GAP; }
   inner.style.width = width + 'px';
-  inner.style.height = Math.max(sc.clientHeight, y + 10) + 'px';
+  inner.style.height = Math.max(sc.clientHeight, y + LH() + 10) + 'px';
   inner.innerHTML = html.join('');
   bind(); bindEnding(inner); kfMarks(inner, pps, t => player.seek(t));
   drawFixed(); syncScroll(); paintStrips(true);
@@ -131,10 +116,10 @@ export function paintStrips(force) {
   cancelAnimationFrame(stripRaf);
   stripRaf = requestAnimationFrame(() => {
     if (!sc || !S.P) return;
-    const x0 = sc.scrollLeft - 160, x1 = sc.scrollLeft + sc.clientWidth + 160, th = ROW - 2;
+    const x0 = sc.scrollLeft - 160, x1 = sc.scrollLeft + sc.clientWidth + 160;
     if (force) clearWants();
-    inner.querySelectorAll('.blk.v').forEach(b => {
-      const c = S.P.clips.find(q => q.id === b.dataset.id), fs = b.firstElementChild; if (!c || !fs) return;
+    inner.querySelectorAll('.blk.v,.blk.o').forEach(b => {
+      const c = findItem(b.dataset.id), fs = b.firstElementChild, th = b.classList.contains('o') ? SUB : ROW - 2; if (!c || !fs) return;
       const m = media.get(c.media) || {}, left = b.offsetLeft, bw = b.offsetWidth;
       const tw = Math.max(16, Math.round(th * ((m.w || 9) / (m.h || 16)))), n = Math.ceil(bw / tw);
       const k0 = Math.max(0, Math.floor((x0 - left) / tw)), k1 = Math.min(n - 1, Math.floor((x1 - left) / tw));
@@ -148,7 +133,14 @@ export function paintStrips(force) {
       }
       fs.innerHTML = h;
     });
+    inner.querySelectorAll('.blk.a').forEach(b => wave(b, x0, x1, force));
   });
+}
+// the shape of a sound inside its piece, only the part you can see
+function wave(b, x0, x1, force) {
+  const it = findItem(b.dataset.id), cv = b.querySelector('.wv'); if (!it || !cv) return; const left = b.offsetLeft, a = Math.max(0, Math.floor((x0 - left) / 200) * 200), z = Math.min(b.offsetWidth, Math.ceil((x1 - left) / 200) * 200); if (z <= a) return;
+  const pk = peaks(it.media), key = [a, z, pps, it.in, it.volume].join(); if (!pk || (!force && cv._k === key)) return; cv._k = key; const w = Math.round(z - a), h = SUB; cv.width = w; cv.height = h; cv.style.left = a + 'px'; const g = cv.getContext('2d'); g.fillStyle = 'rgba(255,255,255,.55)';
+  for (let x = 0; x < w; x += 2) { const v = (pk[Math.floor(srcOf(it, (a + x) / pps) * RATE)] || 0) * Math.min(1.3, it.volume ?? 1), q = Math.max(1, Math.min(h - 4, v * (h - 4))); g.fillRect(x, h - q, 1.3, q); }
 }
 function escapeHtml(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
@@ -170,11 +162,11 @@ function bind() {
     const startDrag = (e, mode) => {
       e.stopPropagation(); e.preventDefault();
       const id = b.dataset.id, kind = b.dataset.kind;
-      const it = [...S.P.clips, ...S.P.overlays, ...S.P.texts, ...S.P.audios].find(x => x.id === id); if (!it) return;
+      const it = findItem(id); if (!it) return;
       const x0 = e.clientX; const orig = JSON.parse(JSON.stringify(it)); let snapped = false;
       b.setPointerCapture(e.pointerId);
       // the pieces beside it go along while it gets longer or shorter
-      const w0 = b.offsetWidth, l0 = b.offsetLeft, side = kind === 'clip' ? [...b.parentElement.children].filter(q => q !== b && !q.classList.contains('side') && (mode === 'r' ? q.offsetLeft + q.offsetWidth / 2 > l0 + w0 - 12 : q.offsetLeft + q.offsetWidth / 2 < l0 + 12)) : [], pic = it.media && (media.get(it.media) || {}).kind === 'image';
+      const w0 = b.offsetWidth, l0 = b.offsetLeft, side = kind === 'clip' ? [...b.parentElement.children].filter(q => q !== b && !q.classList.contains('side') && (mode === 'r' ? q.offsetLeft + q.offsetWidth / 2 > l0 + w0 - 12 : q.offsetLeft + q.offsetWidth / 2 < l0 + 12)) : [], pic = kind === 'fx' || (it.media && (media.get(it.media) || {}).kind === 'image');
       const mdur = it.media && media.get(it.media) && media.get(it.media).kind !== 'image' ? media.get(it.media).dur : 36000;
       const move = ev => {
         const d = (ev.clientX - x0) / pps; if (Math.abs(ev.clientX - x0) > 3) b._dragged = true;

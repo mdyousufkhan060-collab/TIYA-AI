@@ -70,6 +70,8 @@ export const TOOL_ICONS = {
   transition: I('<path d="M3 5l9 7-9 7zM21 5l-9 7 9 7z"/>'),
   moveL: I('<path d="M14 6l-6 6 6 6"/><path d="M20 12H8"/>'), moveR: I('<path d="M10 6l6 6-6 6"/><path d="M4 12h12"/>'),
   tomain: I('<path d="M3 15h18M3 19h18"/><path d="M12 3v8M9 8l3 3 3-3"/>'),
+  fxreplace: I('<path d="M4 9V5h16v4M20 15v4H4v-4"/><path d="M12 8l1.3 2.9 3.2.3-2.4 2.1.7 3.1-2.8-1.6-2.8 1.6.7-3.1-2.4-2.1 3.2-.3z"/>'), fxedit: I('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'), fxobject: I('<ellipse cx="12" cy="8" rx="8" ry="4"/><path d="M4 8v8c0 2.2 3.6 4 8 4s8-1.8 8-4V8"/>'),
+  laneup: I('<path d="M4 18h16M4 13h16M12 9V3M9 6l3-3 3 3"/>'), lanedown: I('<path d="M4 6h16M4 11h16M12 15v6M9 18l3 3 3-3"/>'),
   layerup: I('<path d="M12 4l9 5-9 5-9-5z"/><path d="M3 14l9 5 9-5"/>'), layerdown: I('<path d="M3 9l9 5 9-5"/><path d="M12 20l9-5-9-5-9 5z"/>'),
   tstyle: I('<path d="M3 19L8 5h1l5 14M5 14h7"/><path d="M15 19v-5a2.5 2.5 0 0 1 5 0v5M15 16h5"/>'),
   addtext: I('<path d="M3 19L9 5h1l6 14M5.5 14h8"/><path d="M19 8v6M16 11h6"/>'),

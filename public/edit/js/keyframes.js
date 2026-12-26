@@ -71,7 +71,7 @@ export const kfShift = (kf, d) => (kf ? kf.map(k => ({ ...k, t: +(k.t - d).toFix
 /** little diamonds on the timeline blocks; a tap jumps to that moment */
 export function kfMarks(inner, pps, jump) {
   const P = S.P;
-  for (const it of [...P.clips, ...P.overlays, ...P.texts]) {
+  for (const it of [...P.clips, ...P.overlays, ...P.texts, ...(P.fxs || [])]) {
     if (!it.kf || !it.kf.length) continue; const b = inner.querySelector(`.blk[data-id="${it.id}"]`); if (!b) continue;
     for (const k of it.kf) {
       const lt = localOf(it, k.t); if (lt < -0.02 || lt > lenOf(it) + 0.02) continue;
