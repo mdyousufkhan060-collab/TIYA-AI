@@ -1116,21 +1116,30 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
 })();
 
 /* 🔒 Dec 27 2026 00:14–00:20 (owner MD YOUSUF KHAN): the demo shops are arranged again, one by one. This block holds the new places in the list and the re-filled shops.
-   PLACES: Shobponno's place = the gadget shop (Gadgetbari, key gadgetzone, once Mobilebari) · Mobilebari's place = Thalabati · Printghor stays.
-   Shobponno is NOT deleted: only out of the lists (not enumerable), its links still open and MIRA can still give it to someone who sells many kinds.
+   PLACES: Shobponno's place = the gadget shop (Gadgetbari, key gadgetzone, once Mobilebari) · Mobilebari's place = Thalabati · Printghor stays ·
+   Islamic Shombhar's place = Electrohaat (TV, fridge, AC). Shobponno and Islamic Shombhar are NOT deleted: only out of the lists (not enumerable),
+   their links still open and MIRA can still give them to someone who sells many kinds / Islamic goods.
    'x' = demo only, never copied into a new real shop. Photos: Unsplash (free under the Unsplash License), each looked at first. No made-up reviews. */
 (function () {
   var S = window.ROSE_STORES, D = window.ROSE_CRAFT_DEMO = window.ROSE_CRAFT_DEMO || {}, T = window.ROSE_KIND_TYPES || {}; if (!S) return;
   var fill = function (key, o, rows) { // rows: [name, category, emoji, price, old price, photo, 'x' = demo only, option label, options, kg, details]
-    var s = S[key]; Object.assign(s, o); ['__oldIdx', '__hlMore', '__hlFirst', '__special'].forEach(function (k) { delete s[k]; });
-    s.products = rows.map(function (r) { var f = r[5].split('@'), p = [r[0], r[1], r[2], r[3], r[4], '', f[1] ? 'https://images.unsplash.com/photo-' + f[0] + '?auto=format&fit=crop&crop=focalpoint&fp-y=' + f[1] + '&q=70&w=800&h=800' : 'photo-' + f[0]]; if (r[6]) p.push('x'); D[r[0]] = { specs: r[10] || {}, label: r[7], opts: r[8], kg: r[9] }; return p; });
+    var s = S[key] = S[key] || {}; Object.assign(s, o); ['__oldIdx', '__hlMore', '__hlFirst', '__special'].forEach(function (k) { delete s[k]; });
+    s.products = rows.map(function (r) { var f = r[5].split('@'), p = [r[0], r[1], r[2], r[3], r[4], '', f[1] ? 'https://images.unsplash.com/photo-' + f[0] + '?auto=format&fit=crop&crop=focalpoint&fp-y=' + f[1] + '&q=70&w=800&h=800' : 'photo-' + f[0]]; if (r[6]) p.push('x'); D[r[0]] = { specs: Object.assign({ _kind: s.__pk }, r[10]), label: r[7], opts: r[8], kg: r[9] }; return p; });
   };
   // 00:19 (owner: "একটা নিয়ে সব ধরনের প্রোডাক্ট আপলোড দিতে পারে"): in Add Product this shop offers every kind of product, its own kind first
   var every = function (kind) { var seen = {}, out = (T[kind] || []).slice(0, 1); if (out[0]) seen[out[0][2]] = 1; Object.keys(T).forEach(function (k) { T[k].forEach(function (t) { if (!seen[t[2]]) { seen[t[2]] = 1; out.push(t); } }); }); if (out.length) T[kind] = out; };
 
+  // the kind for electric things (own boxes, no example text on the demo's pages): TV, fridge, AC, gadgets
+  var K = window.ROSE_KINDS || {}, E = K.electronics || {};
+  K.appliance = Object.assign({}, E, { specs: [['brand', 'Brand', 'ব্র্যান্ড', '', '*'], ['model', 'Model', 'মডেল', '', '*'], ['size', 'Size / capacity', 'মাপ / ধারণক্ষমতা', '', '*'], ['power', 'Power (watt)', 'পাওয়ার (ওয়াট)', '', ''], ['warranty', 'Warranty', 'ওয়ারেন্টি', '', ''], ['box', 'In the box', 'বক্সে যা আছে', '', '']],
+    form: { details: 'TV, Fridge & Machine Details', stock: 'Stock quantity', ship: 'Delivery & Return', more: [['colour', 'Colour', 'রং', '', '']], sw: [['original', '100% original', '১০০% আসল'], ['emi', 'EMI available', 'কিস্তি সুবিধা'], ['fitting', 'Fitting available', 'ফিটিং করে দেওয়া হয়']], hide: ['kg'] },
+    opt: { labels: ['Size', 'Colour', 'Memory'], sets: [['TV size', ['32 inch', '43 inch', '55 inch']], ['AC size', ['1 ton', '1.5 ton', '2 ton']], ['Colour', ['Black', 'White', 'Steel']]], quick: { Size: ['24 inch', '32 inch', '43 inch', '55 inch', '65 inch', '1 ton', '1.5 ton', '2 ton', '7 kg', '9 kg', '20 L'], Colour: ['Black', 'White', 'Steel', 'Red'], Memory: ['8GB', '16GB', '32GB'] } } });
+  window.ROSE_KIND_OF.electrohaat = 'appliance'; window.ROSE_DEMO_KG.appliance = 10;
+  T.appliance = [['📺', 'TV, Fridge & Machines', 'appliance']]; if (T.electronics) T.electronics.push(T.appliance[0]); if (window.ROSE_TYPES) window.ROSE_TYPES.splice(window.ROSE_TYPES.length - 1, 0, T.appliance[0]);
+
   // 1 · GADGETS
   fill('gadgetzone', {
-    name: 'Gadgetbari', nameBn: 'গ্যাজেটবাড়ি', tagline: 'মোবাইল, হেডফোন, মাইক, ভিডিও লাইট', logo: '🎧', type: 'Gadgets & mobile accessories',
+    __pk: 'appliance', name: 'Gadgetbari', nameBn: 'গ্যাজেটবাড়ি', tagline: 'মোবাইল, হেডফোন, মাইক, ভিডিও লাইট', logo: '🎧', type: 'Gadgets & mobile accessories',
     banners: [
       { title: 'Every Gadget in One Shop', badge: 'Up to 25% OFF', icon: '🎧', bg: 'linear-gradient(120deg,#dbeafe,#60a5fa)', img: 'photo-1678852524356-08188528aed9' },
       { title: 'Make Your Own Videos', badge: 'Light, mic, tripod', icon: '🎙️', bg: 'linear-gradient(120deg,#e0e7ff,#818cf8)', img: 'photo-1595406236320-a9aa2a54a00e' },
@@ -1190,13 +1199,70 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
     ['Smart Watch, Round Dial', 'Smart Watches', '⌚', 3990, 4890, '1782397814273-9de066bfe7bf', 'x', 'Colour', ['Black'], 0.3],
     ['Wireless Mini Earbuds', 'Headphones & Earbuds', '🎧', 990, 1350, '1580477371194-4593e3c7c6cf', 'x', 'Colour', ['White'], 0.2],
   ]);
-  every('electronics');
   Object.assign(window.ROSE_CAT_BN = window.ROSE_CAT_BN || {}, { 'Headphones & Earbuds': 'হেডফোন', 'Selfie & Video Lights': 'সেলফি ও লাইট', Microphones: 'মাইক্রোফোন', 'Mobile Accessories': 'মোবাইল এক্সেসরিজ', Gaming: 'গেমিং', 'Computer & Storage': 'কম্পিউটার', 'CCTV & WiFi': 'সিসিটিভি, ওয়াইফাই' });
 
+  // 5 · TV, FRIDGE, AC … (00:31–00:32: only new LED / smart TVs, never an old box TV; monitors and laptops too)
+  fill('electrohaat', {
+    __pk: 'appliance', name: 'Electrohaat', nameBn: 'ইলেকট্রোহাট', tagline: 'টিভি, ফ্রিজ, এসি, ঘরের সব মেশিন', logo: '📺', type: 'Electronics & home appliances',
+    color: '#b91c1c', accent: '#fde047', city: 'Dhaka',
+    banners: [
+      { title: 'TV, Fridge, AC: All in One Shop', badge: 'Up to 20% OFF', icon: '📺', bg: 'linear-gradient(120deg,#fee2e2,#f87171)', img: 'photo-1595935736128-db1f0a261263' },
+      { title: 'Machines for Your Kitchen', badge: 'Blender, air fryer, oven', icon: '🍹', bg: 'linear-gradient(120deg,#ffedd5,#fb923c)', img: 'photo-1585515320310-259814833e62' },
+      { title: 'Monitors & Laptops', badge: 'For study and work', icon: '💻', bg: 'linear-gradient(120deg,#e0e7ff,#818cf8)', img: 'photo-1587831990711-23ca6441447b' },
+    ],
+    trust: ['🛡️ Warranty card with it', '🚛 Home delivery & fitting', '💵 Cash on delivery', '🔁 7-day replacement'],
+    categories: [['LED & Smart TV', '📺'], ['Fridge & Freezer', '🧊'], ['Air Conditioner', '❄️'], ['Washing Machine', '🧺'], ['Kitchen Machines', '🍹'], ['Fans', '🌀'], ['Irons', '👔'], ['Vacuum Cleaners', '🧹'], ['Monitors', '🖥️'], ['Laptops', '💻']],
+    sectionTitle: 'For Every Home', options: { label: 'Size', values: ['Small', 'Medium', 'Large'] },
+    note: 'Big things (TV, fridge, AC, washing machine) come by our own van with fitting. Open the box in front of the delivery man and check it before you pay.',
+  }, [
+    ['Smart LED TV 43 inch', 'LED & Smart TV', '📺', 32900, 38900, '1646861039459-fd9e3aabf3fb', '', 'Size', ['32 inch', '43 inch', '55 inch'], 9],
+    ['Double Door Fridge 520 L', 'Fridge & Freezer', '🧊', 89900, 99900, '1721613877687-c9099b698faa', '', 'Colour', ['Steel', 'Black'], 95],
+    ['Split AC 1.5 Ton', 'Air Conditioner', '❄️', 56900, 64900, '1762341123870-d706f257a12e', '', 'Size', ['1 ton', '1.5 ton', '2 ton'], 45],
+    ['Glass Jar Blender', 'Kitchen Machines', '🍹', 3450, 4200, '1585237672814-8f85a8118bf6', '', 'Jar', ['1 jar', '3 jars'], 3],
+    ['Air Fryer 4 L', 'Kitchen Machines', '🍟', 6900, 8500, '1695089028114-ce28248f0ab9', '', 'Size', ['4 L', '6 L'], 5],
+    ['Steam Iron', 'Irons', '👔', 1850, 2300, '1662221156544-3355c817ed74@0.6', '', 'Colour', ['Red', 'Blue'], 1.4],
+    ['Front Load Washing Machine 7 kg', 'Washing Machine', '🧺', 42900, 49900, '1626806787461-102c1bfaaea1', '', 'Size', ['7 kg', '9 kg'], 65],
+    ['Desk Monitor 24 inch', 'Monitors', '🖥️', 14900, 17500, '1587831990711-23ca6441447b', '', 'Size', ['22 inch', '24 inch', '27 inch'], 4.5],
+    ['Slim Laptop 14 inch', 'Laptops', '💻', 58900, 64900, '1541807084-5c52b6b3adef', '', 'Memory', ['8GB', '16GB'], 2.2],
+    ['Stand Fan 16 inch', 'Fans', '🌀', 3250, 3900, '1568392816241-44d223d4d490@0.6', '', 'Colour', ['White', 'Blue'], 6],
+    ['4K Smart TV 55 inch', 'LED & Smart TV', '📺', 62900, 72900, '1595935736128-db1f0a261263', '', 'Size', ['50 inch', '55 inch', '65 inch'], 15],
+    ['Microwave Oven 20 L', 'Kitchen Machines', '🍲', 9800, 11500, '1768853143269-0891428c95b0', '', 'Size', ['20 L', '25 L'], 12],
+    ['Electric Kettle 1.7 L', 'Kitchen Machines', '☕', 1650, 2100, '1738520420636-a1591b84723e', '', 'Colour', ['Black'], 1.2],
+    ['Robot Vacuum Cleaner', 'Vacuum Cleaners', '🧹', 18900, 22900, '1600322305530-45714a0bc945', '', 'Colour', ['White', 'Black'], 4],
+    ['Ceiling Fan 56 inch', 'Fans', '🌀', 3650, 4300, '1555470100-1728256970aa', '', 'Colour', ['Brown', 'White'], 5.5],
+    ['French Door Fridge 600 L', 'Fridge & Freezer', '🧊', 124900, 139900, '1588854337115-1c67d9247e4d', '', 'Colour', ['Steel'], 110],
+    ['Bread Toaster 2 Slice', 'Kitchen Machines', '🍞', 2150, 2700, '1583729250536-d5fb10401671', '', 'Colour', ['Steel'], 1.6],
+    ['LED TV 32 inch', 'LED & Smart TV', '📺', 16900, 19900, '1567690187548-f07b1d7bf5a9', '', 'Size', ['24 inch', '32 inch'], 5],
+    ['Curved Gaming Monitor 27 inch', 'Monitors', '🖥️', 28900, 33900, '1547658718-1cdaa0852790', '', 'Speed', ['144 Hz', '165 Hz'], 6],
+    ['Coffee Maker', 'Kitchen Machines', '☕', 5900, 7200, '1565452344518-47faca79dc69@0.7', '', 'Colour', ['Steel'], 2.5],
+    ['Washing Machine 9 kg', 'Washing Machine', '🧺', 52900, 59900, '1722764375817-4f9ca20aefc1@0.6', '', 'Size', ['8 kg', '9 kg'], 70],
+    ['Laptop for Students 15 inch', 'Laptops', '💻', 42900, 48900, '1484788984921-03950022c9ef', '', 'Memory', ['8GB', '16GB'], 2.4],
+    ['Android TV 65 inch', 'LED & Smart TV', '📺', 89900, 104900, '1593359677879-a4bb92f829d1', 'x', 'Size', ['65 inch', '75 inch'], 22],
+    ['Juice Blender', 'Kitchen Machines', '🍹', 2650, 3300, '1585515320310-259814833e62', 'x', 'Jar', ['1 jar', '2 jars'], 2.5],
+    ['AC for Bedroom 1 Ton', 'Air Conditioner', '❄️', 45900, 52900, '1761330440311-16e160cad236@0.2', 'x', 'Size', ['1 ton', '1.5 ton'], 40],
+    ['Glass Electric Kettle', 'Kitchen Machines', '☕', 1950, 2400, '1643114786355-ff9e52736eab', 'x', 'Size', ['1.5 L', '1.8 L'], 1.3],
+    ['Handstick Vacuum Cleaner', 'Vacuum Cleaners', '🧹', 12900, 15500, '1765970101654-337b573142fb', 'x', 'Colour', ['Black'], 3],
+    ['Table Fan 9 inch', 'Fans', '🌀', 1450, 1850, '1665298455913-dd43714f5ad1', 'x', 'Colour', ['Blue', 'White'], 1.8],
+    ['Retro Style Microwave', 'Kitchen Machines', '🍲', 11900, 13900, '1690731849383-514935755156@0.75', 'x', 'Colour', ['Cream'], 12],
+    ['Garment Iron with Board', 'Irons', '👔', 3450, 4200, '1489274495757-95c7c837b101', 'x', 'Set', ['Iron only', 'With board'], 6],
+    ['Built-in Fridge 300 L', 'Fridge & Freezer', '🧊', 64900, 72900, '1722603929403-de9e80c46a9a', 'x', 'Colour', ['Black'], 80],
+    ['Laptop with Bright Keyboard', 'Laptops', '💻', 72900, 81900, '1525547719571-a2d4ac8945e2', 'x', 'Memory', ['16GB'], 2],
+    ['Mini Oven & Toaster', 'Kitchen Machines', '🍕', 7900, 9500, '1649264191931-9235c8dd03ef', 'x', 'Colour', ['Pink', 'White', 'Blue'], 8],
+    ['Office Monitor with Keyboard', 'Monitors', '🖥️', 17900, 20900, '1551739440-5dd934d3a94a', 'x', 'Set', ['Monitor only', 'With keyboard'], 5.5],
+    ['Washer & Dryer Pair', 'Washing Machine', '🧺', 118900, 134900, '1778731660248-044f78e8c1fb@0.7', 'x', 'Colour', ['Black'], 130],
+    ['White Pour Kettle', 'Kitchen Machines', '☕', 2350, 2900, '1571552879083-e93b6ea70d1d', 'x', 'Colour', ['White', 'Black'], 1.1],
+    ['AC Outdoor Unit with Stand', 'Air Conditioner', '❄️', 24900, 28900, '1757219525975-03b5984bc6e8', 'x', 'Size', ['1 ton', '1.5 ton'], 32],
+    ['Dry Iron', 'Irons', '👔', 1150, 1450, '1574269910231-bc508bcb68ae@0.6', 'x', 'Colour', ['Yellow', 'White'], 1.1],
+    ['Classic Desk Fan', 'Fans', '🌀', 2450, 2950, '1565151443833-29bf2ba5dd8d', 'x', 'Colour', ['Black'], 3],
+    ['Floor Washer Vacuum', 'Vacuum Cleaners', '🧹', 24900, 28900, '1778062863085-83d721181d7c', 'x', 'Colour', ['Black'], 4.5],
+  ]);
+  every('appliance'); every('electronics');
+  Object.assign(window.ROSE_CAT_BN, { 'LED & Smart TV': 'টিভি', 'Fridge & Freezer': 'ফ্রিজ', 'Air Conditioner': 'এসি', 'Washing Machine': 'ওয়াশিং মেশিন', 'Kitchen Machines': 'রান্নাঘরের মেশিন', Fans: 'ফ্যান', Irons: 'আয়রন', 'Vacuum Cleaners': 'ভ্যাকুয়াম', Monitors: 'মনিটর', Laptops: 'ল্যাপটপ' });
+
   // the places in every list
-  var all = {}, many = S.shopshotoi, order = Object.keys(S).filter(function (k) { return k !== 'thalabati'; });
-  order = order.map(function (k) { return k === 'shopshotoi' ? 'gadgetzone' : k === 'gadgetzone' ? 'thalabati' : k; });
+  var all = {}, rest = ['shopshotoi', 'noorislamic'], order = Object.keys(S).filter(function (k) { return k !== 'thalabati' && k !== 'electrohaat'; });
+  order = order.map(function (k) { return k === 'shopshotoi' ? 'gadgetzone' : k === 'gadgetzone' ? 'thalabati' : k === 'noorislamic' ? 'electrohaat' : k; });
   Object.keys(S).forEach(function (k) { all[k] = S[k]; delete S[k]; });
   order.forEach(function (k) { S[k] = all[k]; });
-  if (many) Object.defineProperty(S, 'shopshotoi', { value: many, enumerable: false, configurable: true });
+  rest.forEach(function (k) { if (all[k]) Object.defineProperty(S, k, { value: all[k], enumerable: false, configurable: true }); });
 })();

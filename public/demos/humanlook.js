@@ -246,6 +246,37 @@
       reviews: [],
       note: ['আমাদের কথা', 'কোন গ্যাজেট আপনার ফোনের সাথে মিলবে বুঝতে না পারলে ফোনের মডেল লিখে পাঠান, আমরা মিলিয়ে বলে দেব।', '— গ্যাজেটবাড়ি'],
     },
+    // 🔒 Dec 27 2026 00:31 (owner): TV, fridge, AC and home machines, in Islamic Shombhar's place. No made-up reviews or ratings.
+    electrohaat: {
+      kind: 'electronics', font: '"Hind Siliguri",system-ui,sans-serif', bg: '#fbf8f8', line: '#eee2e2',
+      who: 'টিভি, ফ্রিজ, এসি, ফ্যান, ব্লেন্ডার · ঘরের সব মেশিন',
+      facts: ['🛡️ ওয়ারেন্টি কার্ড সহ', '🚛 বাসায় পৌঁছে ফিটিং', '💵 হাতে পেয়ে টাকা'],
+      special: { p: 0, tag: 'নতুন মডেল', title: 'স্মার্ট এলইডি টিভি', sticker: '৪৩ ইঞ্চি' },
+      catBn: { 'LED & Smart TV': 'টিভি', 'Fridge & Freezer': 'ফ্রিজ', 'Air Conditioner': 'এসি', 'Washing Machine': 'ওয়াশিং মেশিন', 'Kitchen Machines': 'রান্নাঘর', Fans: 'ফ্যান', Irons: 'আয়রন', 'Vacuum Cleaners': 'ভ্যাকুয়াম', Monitors: 'মনিটর', Laptops: 'ল্যাপটপ' },
+      listTitle: 'ঘরে যা লাগে', allLabel: 'সব পণ্য ›', moreTitle: 'সব পণ্য', btn: '+ কার্টে',
+      list: [
+        [0, 'স্মার্ট এলইডি টিভি ৪৩ ইঞ্চি', 'YouTube সহ, ছবি পরিষ্কার', 'নতুন'],
+        [1, 'দুই দরজার ফ্রিজ ৫২০ লিটার', 'বড় পরিবারের জন্য, বরফ কম জমে'],
+        [2, 'স্প্লিট এসি ১.৫ টন', 'মাঝারি ঘর তাড়াতাড়ি ঠান্ডা'],
+        [4, 'এয়ার ফ্রায়ার ৪ লিটার', 'অল্প তেলে মচমচে ভাজা'],
+        [3, 'কাচের জারের ব্লেন্ডার', 'মসলা, শরবত, ভর্তা'],
+        [5, 'স্টিম আয়রন', 'এক টানে কাপড়ের ভাঁজ সোজা'],
+      ],
+      slides: [
+        ['photo-1595935736128-db1f0a261263', 'নতুন মডেল', 'স্মার্ট টিভি, এলইডি টিভি', '#/c/LED%20%26%20Smart%20TV', '৳১৬,৯০০', 'থেকে শুরু'],
+        ['photo-1721613877687-c9099b698faa', 'ঘর ঠান্ডা, খাবার তাজা', 'ফ্রিজ আর এসি', '#/c/Fridge%20%26%20Freezer', '', ''],
+        ['photo-1585515320310-259814833e62', 'রান্নাঘরের কাজ সহজ', 'ব্লেন্ডার, ওভেন, এয়ার ফ্রায়ার', '#/c/Kitchen%20Machines', '৳১,৬৫০', 'থেকে শুরু'],
+        ['photo-1622473590925-e3616c0a41bf', 'হাতে আর কাচতে হবে না', 'ওয়াশিং মেশিন', '#/c/Washing%20Machine', '', ''],
+        ['photo-1587831990711-23ca6441447b', 'পড়া আর কাজের জন্য', 'মনিটর ও ল্যাপটপ', '#/c/Monitors', '৳১৪,৯০০', 'থেকে শুরু'],
+      ],
+      strips: [
+        ['গরমে আরাম', 'এসি, স্ট্যান্ড ফ্যান, সিলিং ফ্যান', 'Fans', 'photo-1665298455913-dd43714f5ad1'],
+        ['কাপড় সোজা', 'আয়রন', 'Irons', 'photo-1662221156544-3355c817ed74'],
+        ['ঘর পরিষ্কার', 'ভ্যাকুয়াম ক্লিনার', 'Vacuum Cleaners', 'photo-1600322305530-45714a0bc945'],
+      ],
+      reviews: [],
+      note: ['আমাদের কথা', 'টিভি, ফ্রিজ বা এসি কোন মাপেরটা আপনার ঘরে মানাবে বুঝতে না পারলে ঘরের মাপ লিখে পাঠান, আমরা বলে দেব।', '— ইলেকট্রোহাট'],
+    },
     noorislamic: {
       kind: 'islamic', font: 'Georgia,"Noto Serif Bengali",serif', bg: '#f7faf6', line: '#e2ebde',
       who: 'বায়তুল মোকাররমের পাশের দোকান · ২০১২ থেকে',
@@ -415,7 +446,7 @@
       '.hl-note{margin:14px 0 6px;background:var(--c,#14532d);color:#fff;border-radius:16px!important;padding:15px 16px}.hl-note b{font:800 17px var(--hlf)}.hl-note p{font-size:13px;line-height:1.5;margin-top:5px;opacity:.92}.hl-note small{display:block;margin-top:8px;font:italic 13px var(--hlf);color:#fde68a}' +
       '</style>';
   }
-  var KBN = { furniture: 'ফার্নিচার', craft: 'হাতে তৈরি জিনিস', hometex: 'চাদর ও পর্দা', kitchen: 'রান্নাঘরের যন্ত্র', homeware: 'কাপ, প্লেট, জার', plants: 'গাছ ও বীজ', fashion: 'জামা-কাপড়', shoes: 'জুতা', jewel: 'ব্যাগ ও গহনা', baby: 'শিশুর জিনিস, খেলনা', pet: 'পোষা প্রাণীর জিনিস', hardware: 'হার্ডওয়্যার ও ইলেকট্রিক', auto: 'গাড়ি ও বাইকের জিনিস', stationery: 'স্টেশনারি', gift: 'গিফট ও ফুল', sports: 'খেলার জিনিস', service: 'সার্ভিস', food: 'খাবার', cake: 'কেক ও মিষ্টি', grocery: 'মুদি পণ্য', pharmacy: 'ওষুধ', beauty: 'কসমেটিকস', electronics: 'মোবাইল ও গ্যাজেট', computer: 'কম্পিউটার', accessories: 'ঘড়ি ও চশমা', islamic: 'ইসলামিক পণ্য', books: 'বই', packaging: 'প্রিন্টিং', industrial: 'মেশিন', tour: 'ট্যুর' };
+  var KBN = { furniture: 'ফার্নিচার', craft: 'হাতে তৈরি জিনিস', hometex: 'চাদর ও পর্দা', kitchen: 'রান্নাঘরের যন্ত্র', homeware: 'কাপ, প্লেট, জার', plants: 'গাছ ও বীজ', fashion: 'জামা-কাপড়', shoes: 'জুতা', jewel: 'ব্যাগ ও গহনা', baby: 'শিশুর জিনিস, খেলনা', pet: 'পোষা প্রাণীর জিনিস', hardware: 'হার্ডওয়্যার ও ইলেকট্রিক', auto: 'গাড়ি ও বাইকের জিনিস', stationery: 'স্টেশনারি', gift: 'গিফট ও ফুল', sports: 'খেলার জিনিস', service: 'সার্ভিস', food: 'খাবার', cake: 'কেক ও মিষ্টি', grocery: 'মুদি পণ্য', pharmacy: 'ওষুধ', beauty: 'কসমেটিকস', electronics: 'মোবাইল ও গ্যাজেট', appliance: 'টিভি, ফ্রিজ, এসি', computer: 'কম্পিউটার', accessories: 'ঘড়ি ও চশমা', islamic: 'ইসলামিক পণ্য', books: 'বই', packaging: 'প্রিন্টিং', industrial: 'মেশিন', tour: 'ট্যুর' };
   // the main banners change every 3.5 s; nothing happens on other pages or while the page is hidden
   setInterval(function () {
     var b = document.querySelector('.hl-hs'); if (!b || document.hidden) return;
