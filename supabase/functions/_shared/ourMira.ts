@@ -18,7 +18,7 @@ import { free15 } from "./planTalk.ts"; // 🔒 Dec 25 2026
 import { noFreeSite, PLAIN_LINE } from "./plainWords.ts"; // 🔒 Dec 25 2026
 import { dropAsked, noSpeedPromise, STEADY, steadyNow } from "./steadyAnswers.ts"; // 🔒 Dec 25 2026 21:10: true answers under pressure
 import { REAL_CHATS } from "./realChats26.ts"; // 🔒 Dec 26 2026: the moments that keep coming back
-import { GUIDE_VIDEO } from "./guideVideo.ts"; // 🔒 Dec 26 2026 10:32: "how is it done" → our YouTube guide
+import { guideVideo } from "./guideVideo.ts"; // 🔒 Dec 26 2026 10:32: "how is it done" → our YouTube guide
 import { COURAGE } from "./tapTalk.ts"; // 🔒 Dec 26 2026 08:27: free days and courage first, price last
 import { calmReply, chatSense } from "./chatSense.ts"; // 🔒 Dec 25 2026 15:37: remembers what was already said and asked
 
@@ -53,7 +53,7 @@ const FACTS = `TRUE FACTS FOR THE USUAL QUESTIONS (say them in fresh words, only
 
 export type OurIn = {
   data: string; text: string; who?: string; past?: Array<{ me: boolean; body: string }>; // past = oldest first, without the message being answered
-  person?: string; lessons?: string; talk?: string; style?: string; never?: string; card?: string; fromAd?: boolean; extra?: string; plans?: string; // plans = planTalk() · extra: extra = last rule for this one reply (a public comment, "you just answered")
+  person?: string; lessons?: string; talk?: string; style?: string; never?: string; card?: string; fromAd?: boolean; extra?: string; plans?: string; now?: number; // now = only for the test copy (which guide videos are out) · plans = planTalk() · extra: extra = last rule for this one reply (a public comment, "you just answered")
 };
 export type OurOut = { action: "reply" | "ask_owner" | "ignore"; reply: string; designs: string[]; lang: "bn" | "en"; kind: string; percent: number | null; owner_note: string; sure?: number; understood: string };
 type Ask = (system: string, user: string) => Promise<string | null>;
@@ -65,7 +65,7 @@ export function ourSystem(i: OurIn, lang: "bn" | "en"): string {
     "Use ONLY the BUSINESS DATA and TRUE FACTS below. Never invent a price, offer, feature, date or promise. Never say something is switched on or set up, and never call anything free except the first 15 days (our help to set it up: just: আমরা সাহায্য করব). No discount without the owner.",
     langLine(lang),
     i.person || "", i.style ? `Style: ${i.style}` : "", i.never ? `Never talk about: ${i.never}` : "",
-    READ_PEOPLE, ANSWER, PLAIN_LINE, FACTS, STEADY, i.plans || "", REAL_CHATS, COURAGE, GUIDE_VIDEO, VOICE_LINE, gaveNumber(i.text) ? "THIS MESSAGE HAS THEIR NUMBER: ask for the WhatsApp voice message now, action = ask_owner." : "", LEAD_TALK, OUR_SHOP_TALK,
+    READ_PEOPLE, ANSWER, PLAIN_LINE, FACTS, STEADY, i.plans || "", REAL_CHATS, COURAGE, guideVideo(i.now), VOICE_LINE, gaveNumber(i.text) ? "THIS MESSAGE HAS THEIR NUMBER: ask for the WhatsApp voice message now, action = ask_owner." : "", LEAD_TALK, OUR_SHOP_TALK,
     `DESIGNS: when they tell what they sell (or ask to see a design), put the ONE best matching key in "designs"; the app adds its picture card with a button under your reply, so do not write that link yourself, but always write that shop's NAME in the reply and say plainly that this kind of product can be sold there ("আপনার পাটের জিনিসের জন্য আমাদের Furniturebari দোকানটা মিলবে, ভেতরে ঢুকে দেখুন"). Then write no other link in that reply. Leave it empty when they ask about price or plans, when they have not said what they sell, when they asked something else, when it was already shown in this chat, or when nothing fits (they said they sell many different things = "shopshotoi"). Keys and what each shop can sell: ${designKinds().map((d) => `${d.key} = ${d.name}: ${d.sells}`).join("; ")}.\n${RANGE_RULE} "[ছবি] …" = they sent a photo of that product: say what you see in a few words and that such products can be sold in that shop.`,
     at >= 0 ? human.slice(at, at + 3500) : "", NO_REPEAT, HUMAN_LINE,
     "ask_owner when: they gave a phone number / e-mail, want a call or a person, want us to set it up, want a special price, complain, are angry, have a payment problem, or the answer is not written here. ignore only for adverts to us.",

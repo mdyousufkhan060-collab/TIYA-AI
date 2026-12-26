@@ -38,6 +38,6 @@
 # 2026-12-26 11:00 live: "how is it done" → our guide video (fb-webhook, mira-draft)
 # 2026-12-26 11:25 IMPORT: the shop's owner was refused (store_can is for staff only)
 # 2026-12-26 11:45 three voice makers answer only our timer or the admin
-guide-voice --no-verify-jwt
-promo-voice --no-verify-jwt
-video-voice --no-verify-jwt
+# 2026-12-26 17:20 seven short guide videos, each from its own day (_shared/guideVideo.ts); test copies first
+mira-test --no-verify-jwt
+mira-practice --no-verify-jwt
