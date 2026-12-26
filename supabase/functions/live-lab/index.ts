@@ -18,12 +18,15 @@ Deno.serve(async (req) => {
   const at = () => Date.now() - t0;
   const ws = new WebSocket(`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${key}`);
   const send = (m: unknown) => ws.readyState === 1 && ws.send(JSON.stringify(m));
+  const order: string[] = [];
   let audio = 0, said = "", done: (() => void) | null = null, ready: (() => void) | null = null, closed = "";
-  ws.onopen = () => send({ setup: { model: `models/${String(b.model || "gemini-3.8-live")}`, generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Zephyr" } } } }, systemInstruction: { parts: [{ text: String(b.system || SYSTEM).slice(0, 60000) }] }, tools: [{ functionDeclarations: b.tools || TOOLS }], outputAudioTranscription: {}, inputAudioTranscription: {} } });
+  ws.onopen = () => send({ setup: { model: `models/${String(b.model || "gemini-3.8-live")}`, generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Zephyr" } } } }, systemInstruction: { parts: [{ text: String(b.system || SYSTEM).slice(0, 60000) }] }, tools: [{ functionDeclarations: b.tools || TOOLS }], outputAudioTranscription: {}, inputAudioTranscription: b.hint || {}, ...(b.audio ? { realtimeInputConfig: { automaticActivityDetection: { startOfSpeechSensitivity: "START_SENSITIVITY_HIGH", endOfSpeechSensitivity: "END_SENSITIVITY_LOW", prefixPaddingMs: 200, silenceDurationMs: 650 } } } : {}) } });
   ws.onclose = (e) => { closed = `${e.code} ${String(e.reason).slice(0, 160)}`; ready?.(); done?.(); };
   ws.onmessage = async (e) => {
     const m = JSON.parse(typeof e.data === "string" ? e.data : await new Response(e.data).text());
     if (m.setupComplete) ready?.();
+    // the ORDER of what Google sends (audio mode): his words / her words / her voice / a job / end of the turn
+    if (b.audio) { const c = m.serverContent || {}; const k = [c.inputTranscription?.text && `HIS:${c.inputTranscription.text}`, c.outputTranscription?.text && `HER:${c.outputTranscription.text}`, (c.modelTurn?.parts || []).some((p: any) => p.inlineData) && "voice", m.toolCall && "JOB", c.interrupted && "INTERRUPTED", c.generationComplete && "gen_end", c.turnComplete && "TURN_END"].filter(Boolean).join("+"); if (k && !(k === "voice" && order[order.length - 1]?.endsWith(" voice"))) order.push(`${at()} ${k}`); }
     for (const p of m.serverContent?.modelTurn?.parts || []) if (p.inlineData?.data) audio += p.inlineData.data.length;
     if (m.serverContent?.outputTranscription?.text) said += m.serverContent.outputTranscription.text;
     for (const c of m.toolCall?.functionCalls || []) {
@@ -34,6 +37,27 @@ Deno.serve(async (req) => {
     if (m.serverContent?.turnComplete) { log.push({ at: at(), turn: said, audio }); said = ""; audio = 0; done?.(); }
   };
   await Promise.race([new Promise<void>((r) => { ready = r; }), new Promise((r) => setTimeout(r, 12000))]);
+  if (b.audio) { // his sentences as real sound, sent in real time like the phone's mic (quiet in between)
+    const clips: Uint8Array[] = [];
+    for (const s of say) {
+      const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent", { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: s }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Charon" } } } } }) });
+      const d = (await r.json())?.candidates?.[0]?.content?.parts?.find((p: any) => p.inlineData)?.inlineData?.data;
+      if (!d) { log.push({ tts_failed: s, status: r.status }); continue; }
+      const raw = Uint8Array.from(atob(d), (c) => c.charCodeAt(0)); const a = new Int16Array(raw.buffer, 0, raw.length >> 1);
+      const o = new Int16Array(Math.floor(a.length * 2 / 3)); for (let i = 0; i < o.length; i++) { const x = i * 1.5, j = Math.floor(x); o[i] = a[j] + (x - j) * ((a[j + 1] ?? a[j]) - a[j]); }
+      clips.push(new Uint8Array(o.buffer));
+    }
+    const quiet = new Uint8Array(3200); // 0.1 s
+    const chunk = async (u: Uint8Array) => { let t = ""; for (const x of u) t += String.fromCharCode(x); send({ realtimeInput: { audio: { data: btoa(t), mimeType: "audio/pcm;rate=16000" } } }); await new Promise((r) => setTimeout(r, 97)); };
+    for (const [i, c] of clips.entries()) {
+      order.push(`${at()} --- he speaks: ${say[i]}`);
+      for (let k = 0; k < c.length && !closed; k += 3200) await chunk(c.slice(k, k + 3200));
+      order.push(`${at()} --- he stopped`);
+      for (let k = 0; k < Number(b.gap || 60) && !closed; k++) await chunk(quiet);
+    }
+    try { ws.close(); } catch { /* closed */ }
+    return json({ ms: at(), closed, order, log });
+  }
   for (const s of say) {
     if (closed) break;
     log.push({ at: at(), he: s });
