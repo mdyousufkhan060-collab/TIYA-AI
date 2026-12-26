@@ -12,6 +12,7 @@ import { BrandLogo, BRAND_NAME, type BrandKey } from '../../brand/BrandLogo';
 import { bn, DAY, dayStart, num, Pic, taka } from './parts';
 import type { DOrder } from './ShopDash';
 import './mixHome.css';
+import { TodaysWork } from './TodaysWork'; // 🔒 Dec 26 2026: what waits right now, first on the page
 
 type P = 'Weekly' | 'Monthly' | 'Yearly';
 type Span = [number, number];
@@ -155,7 +156,7 @@ export const MixHome: React.FC<MixProps> = ({ storeId, seeOrders, canConfirm, ca
     const cogs = (o: DOrder) => (o.items || []).reduce((s, i) => s + Number(i.q || 1) * (Number(i.cost || 0) || Number(prodOf(i)?.cost_price || 0)), 0);
     const exp = ([a, b]: Span) => (spent || []).filter((x) => { const t = new Date(`${x.spent_on}T00:00:00`).getTime(); return t >= a && t < b; }).reduce((s, x) => s + Number(x.amount || 0), 0);
     // the same sums as the MONEY page (store_report): delivered orders bring money, courier + buying + other costs take it
-    const inn = (s: Span) => inSpan(live, s).filter((o) => o.status === 'delivered').reduce((a, o) => a + Number(o.subtotal ?? o.total ?? 0) + Number(o.delivery || 0), 0);
+    const inn = (s: Span) => inSpan(live, s).filter((o) => o.status === 'delivered').reduce((a, o) => a + Number(o.total || 0), 0); // total = goods + delivery − discount
     const out = (s: Span) => { const l = inSpan(live, s); return l.filter((o) => o.status === 'delivered').reduce((a, o) => a + cogs(o), 0) + l.filter((o) => ['delivered', 'returned', 'shipped'].includes(o.status)).reduce((a, o) => a + Number(o.courier_cost || 0), 0) + exp(s); };
     const fine: Span[] = p === 'Monthly' ? Array.from({ length: 14 }, (_, i): Span => [all[0] + i * 2 * DAY, all[0] + (i + 1) * 2 * DAY]) : S.cur;
     const top = new Map<string, { name: string; q: number; tk: number }>();
@@ -206,6 +207,7 @@ export const MixHome: React.FC<MixProps> = ({ storeId, seeOrders, canConfirm, ca
 
   return (
     <div className="mx" data-testid="dash-home">
+      <TodaysWork storeId={storeId} seeOrders={seeOrders} canConfirm={canConfirm} orders={orders} low={low} fresh={fresh} waiting={waiting} busy={busy} note={note} onConfirm={onConfirm} onOpen={onOpen} />
       <div className="hd"><div><h2>Sales Overview</h2><p>{sub}</p></div>
         <div className="seg">{(['Weekly', 'Monthly', 'Yearly'] as P[]).map((k) => <button key={k} type="button" className={k === p ? 'on' : ''} onClick={() => setP(k)} data-testid={`mix-${k}`}>{k}</button>)}</div>
         {seeOrders && <button type="button" className="ex" onClick={save}><Upload size={16} />Export</button>}</div>

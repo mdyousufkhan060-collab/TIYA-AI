@@ -15,7 +15,7 @@ export const ADMIN_BARS: Array<[string, string, string, string]> = [
   ['shield', 'ORDER SHIELD', '🛡️', '#dc2626'], ['products', 'PRODUCTS', '📦', '#0d9488'], ['categories', 'CATEGORIES', '🗂️', '#ca8a04'],
   ['design', 'HOMEPAGE, BANNERS & DESIGN', '🎨', '#db2777'], ['customers', 'CUSTOMERS', '👥', '#2563eb'], ['offers', 'OFFERS & COUPONS', '🏷️', '#ea580c'],
   ['reviews', 'REVIEWS', '⭐', '#eab308'], ['chat', 'LIVE CHAT', '💬', '#059669'], ['autopilot', 'AUTO-PILOT', '🤖', '#be185d'],
-  ['payments', 'PAYMENTS', '💳', '#4f46e5'], ['delivery', 'DELIVERY & COURIER', '🚚', '#b45309'], ['print', 'INVOICE & STICKER', '🏷️', '#e11d48'],
+  ['payments', 'ACCOUNTS', '💳', '#4f46e5'], ['delivery', 'DELIVERY & COURIER', '🚚', '#b45309'], ['print', 'INVOICE & STICKER', '🏷️', '#e11d48'],
   ['pixels', 'TRACKING & PIXELS', '📈', '#0284c7'], ['seo', 'SEO', '🔍', '#16a34a'], ['staff', 'STAFF', '👤', '#9333ea'],
   ['domain', 'DOMAIN', '🌐', '#0891b2'], ['reports', 'REPORTS', '📑', '#64748b'],
 ];

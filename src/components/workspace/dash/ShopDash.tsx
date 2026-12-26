@@ -136,7 +136,8 @@ export const ShopDash: React.FC<{ store: ShopLite; seeOrders: boolean; canConfir
   const best = [...prodOn].sort((a, b) => (v.sold.get(b.id)?.q || 0) - (v.sold.get(a.id)?.q || 0))[0];
   const bestSold = best ? v.sold.get(best.id)?.q || 0 : 0;
 
-  const cur: K = seeOrders || !['cal', 'ord', 'mon'].includes(tab) ? tab : 'home';
+  // 🔒 Dec 26 2026 (owner OK): MONEY is the ACCOUNTS page now (3.7, ShopAccounts.tsx); the small money page here is no longer opened
+  const cur: K = tab !== 'mon' && (seeOrders || !['cal', 'ord'].includes(tab)) ? tab : 'home';
 
   useBackHandler(cur !== 'home', () => setTab('home'), 12); // phone / browser back = ‹ Dashboard
 
@@ -212,6 +213,8 @@ export const ShopDash: React.FC<{ store: ShopLite; seeOrders: boolean; canConfir
     );
   };
 
+  void money; // kept, not shown (Dec 26 2026: the ACCOUNTS page took its place)
+
   const visitors = () => {
     const title = visit?.visitors !== undefined ? `${num(visit.visitors)} visitors` : 'Visitors';
     const top = head(title, visit?.prev?.visitors ? `আগের বারের চেয়ে ${bn(Math.abs(pct(visit.visitors || 0, visit.prev.visitors)))}% ${(visit.visitors || 0) >= visit.prev.visitors ? 'বেশি' : 'কম'}` : 'কারা আসছেন, কোথা থেকে', <><span className="r" />{visit?.full && <span className="sd-live"><i />এখন {bn(visit.now || 0)} জন দোকানে</span>}{seg(RANGES.slice(0, 4))}</>);
@@ -276,10 +279,9 @@ export const ShopDash: React.FC<{ store: ShopLite; seeOrders: boolean; canConfir
       {top}
       {!dbOk && <section className="sd-c" style={{ marginBottom: 14 }}><p className="sd-e">সব হিসাব আনা গেল না, তাই কিছু সংখ্যা কম দেখাতে পারে। <button type="button" className="sd-do" onClick={() => void load()}>TRY AGAIN</button></p></section>}
       <React.Fragment key={cur}>
-        {cur === 'home' && <MixHome storeId={store.id} seeOrders={seeOrders} canConfirm={canConfirm} canPlan={canPlan} orders={orders} products={prodOn} low={low} fresh={v.fresh.length} stuck={v.stuck.length} waiting={waiting.length} drafts={drafts} busy={busy} note={note} onConfirm={() => void confirmAll()} onOpen={onOpen} onView={setTab} onAdd={onAdd} />}
+        {cur === 'home' && <MixHome storeId={store.id} seeOrders={seeOrders} canConfirm={canConfirm} canPlan={canPlan} orders={orders} products={prodOn} low={low} fresh={v.fresh.length} stuck={v.stuck.length} waiting={waiting.length} drafts={drafts} busy={busy} note={note} onConfirm={() => void confirmAll()} onOpen={onOpen} onView={(k) => (k === 'mon' ? onOpen('payments') : setTab(k))} onAdd={onAdd} />}
         {cur === 'cal' && <DashCalendar storeId={store.id} orders={orders} coupons={coupons} canWrite={canPlan} pic={picOf} best={bestSold ? best?.name : undefined} onOpen={onOpen} />}
         {cur === 'ord' && ordersV()}
-        {cur === 'mon' && money()}
         {cur === 'vis' && visitors()}
         {cur === 'pro' && products()}
         {cur === 'inb' && inbox()}

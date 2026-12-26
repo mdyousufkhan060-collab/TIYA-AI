@@ -144,7 +144,7 @@ const STORE: Record<string, BarHelp> = {
   reviews: ['কাস্টমারের রিভিউ দেখুন ও সামলান।'],
   chat: ['ওয়েবসাইটের লাইভ চ্যাট — ROSE উত্তর দেয়, দরকারে আপনি।'],
   autopilot: ['ROSE নিজে উত্তর আর ছাড়ের নিয়ম (BUSINESS প্ল্যান)।', '02 DISCOUNT RULES-এ পণ্য অনুযায়ী ছাড়ের সীমা দিন'],
-  payments: ['bKash / Nagad / Rocket নম্বর আর পেমেন্ট যাচাই।'],
+  payments: ['লাভ-লস, বিক্রি, খরচ, পেমেন্ট আর স্টকের সব হিসাব এক পাতায়।', 'উপরে সময় বাছুন, পুরো পাতা বদলাবে', 'অ্যাড, প্যাকেট, ভাড়ার খরচ ADD EXPENSE-এ লিখুন'],
   delivery: ['ডেলিভারি চার্জ আর কুরিয়ার।'],
   print: ['ইনভয়েস আর স্টিকারের মাপ — প্রিন্ট।'],
   pixels: ['Facebook Pixel, Google Analytics, TikTok Pixel — ID বসান।'],

@@ -3,7 +3,7 @@ import { useProductQuota, productLimitMsg, toBn } from '../../hooks/useProductQu
 import { PasteDetails } from './PasteDetails'; // 🔒 Dec 18 2026: paste the whole product text
 import { finishAddress } from '../../lib/shopAddress';
 import { ProductForm, productKind, pasteFields } from './ProductForm'; // 🔒 Dec 25 2026: the Add / Edit Product form
-import { ShopMoney } from './ShopMoney'; // 🔒 Dec 18 2026: PAYMENTS = all the shop's money
+import { ShopAccounts } from './ShopAccounts'; // 🔒 Dec 26 2026: ACCOUNTS (was PAYMENTS) = profit, costs, stock + all payments (ShopMoney)
 import { VerifiedTick } from '../site/VerifiedTick'; // 🔒 Dec 13 2026: verified badge in the admin header
 import { fixProductPhoto, zayanNote, type FixedPhoto } from '../../lib/productPhoto'; // 🔒 Dec 13 2026: ZAYAN photo fix
 import { ShopPlaces, type Places } from './ShopPlaces'; // Dec 8 2026 (owner OK): owner name, showrooms, online shop
@@ -460,7 +460,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
             [c('categories'), 'categories', 'CATEGORIES', '🗂️', '#ca8a04', ''],
             [c('coupons'), 'offers', 'OFFERS & COUPONS', '🏷️', '#ea580c', ''],
             [c('reviews'), 'reviews', 'REVIEWS', '⭐', '#eab308', ''],
-            [r === 'owner', 'payments', 'PAYMENTS', '💳', '#4f46e5', ''],
+            [c('money'), 'payments', 'ACCOUNTS', '💳', '#4f46e5', ''], // Dec 26 2026: profit, costs, stock, payments on one page
             [c('money'), 'reports', 'REPORTS', '📑', '#64748b', 'MONTH'],
             [c('design'), 'design', 'HOMEPAGE, BANNERS & DESIGN', '🎨', '#db2777', 'BANNERS'],
             [c('domain'), 'domain', 'DOMAIN', '🌐', '#0891b2', store.custom_domain ? (store.domain_ready ? 'LIVE' : 'WAITING') : 'LINK'],
@@ -647,7 +647,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
           </div>
         )}
         {tab === 'reviews' && <ReviewsTab store={store} />}
-        {tab === 'payments' && <PaymentsTab store={store} onSaved={() => void load()} />}
+        {tab === 'payments' && <PaymentsTab store={store} onSaved={() => void load()} owner={myRole === 'owner'} onOpen={(t) => setTab(t as typeof tab)} />}
         {tab === 'print' && <DeliveryTab store={store} part="print" onSaved={() => void load()} />}
         {tab === 'seo' && <SeoTab store={store} onSaved={() => void load()} onGo={(t) => setTab(t as typeof tab)} />}
         {tab === 'landing' && <React.Suspense fallback={null}><LandingLazy store={store} demo={Boolean((window as unknown as { __roseDemoDb?: unknown }).__roseDemoDb)} /></React.Suspense>}
@@ -2118,7 +2118,7 @@ const AdminFrame: React.FC<{
     { k: 'g_rose', t: 'ROSE', s: 'auto-pilot · ask ROSE', ic: '🤖', c: '#059669', keys: ['autopilot', 'askrose'] },
   ];
   const barOf = (k: string) => bars.find((b) => b[1] === k);
-  const SUB_NAME: Record<string, [string, string]> = { products: ['Add / upload products', 'all products'], orders: ['All orders', 'today · new'], incomplete: ['Incomplete orders', 'left at checkout · call them'] };
+  const SUB_NAME: Record<string, [string, string]> = { products: ['Add / upload products', 'all products'], orders: ['All orders', 'today · new'], incomplete: ['Incomplete orders', 'left at checkout · call them'], payments: ['Accounts', 'profit · payments · costs'] };
   const extraItems: Record<string, NavItem> = { askrose: { v: 'askrose', ic: '🎨', t: 'Ask ROSE', s: 'change my website design' } };
   const navGroups: NavGroup[] = (() => {
     if (q.trim()) {
@@ -2452,8 +2452,8 @@ const ReviewRow: React.FC<{ x: { name: string; stars: number; body: string; repl
 // ---------------------------------------------------------------- payments (owner only: where the money goes)
 // 🔒 Dec 18 2026 (owner OK, Shop-payments-mockup-v2): PAYMENTS = all the shop's money (ShopMoney.tsx, own file);
 // the payment numbers (PaySetup) open from its PAYMENT NUMBERS bar
-const PaymentsTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, onSaved }) => (
-  <ShopMoney storeId={store.id} payNumbers={store.pay_numbers || {}} setup={<PaySetup value={store.pay_numbers || {}} onChange={() => onSaved()} storeId={store.id} />} />
+const PaymentsTab: React.FC<{ store: Store; onSaved: () => void; owner: boolean; onOpen: (tab: string) => void }> = ({ store, onSaved, owner, onOpen }) => (
+  <ShopAccounts storeId={store.id} payNumbers={store.pay_numbers || {}} kinds={EXP_KINDS} onOpen={onOpen} setup={owner ? <PaySetup value={store.pay_numbers || {}} onChange={() => onSaved()} storeId={store.id} /> : null} />
 );
 
 // ---------------------------------------------------------------- SEO (Google search)

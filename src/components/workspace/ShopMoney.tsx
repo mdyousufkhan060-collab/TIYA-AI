@@ -11,6 +11,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
+import { useBackHandler } from '../../lib/backStack';
 
 type O = {
   id: string; order_no: number; customer_name: string | null; phone: string | null; total: number; payment_method: string | null;
@@ -19,7 +20,7 @@ type O = {
 };
 type M = 'bkash' | 'nagad' | 'rocket' | 'bank' | 'cod';
 type Pay = { o: O; m: M; amount: number; at: string; kind: 'paid' | 'advance' | 'cod' };
-type Range = 'today' | '7d' | 'month' | 'year';
+export type Range = 'today' | '7d' | 'month' | 'year';
 
 const METHODS: { k: M; t: string; c: string }[] = [
   { k: 'bkash', t: 'bKash', c: '#e2136e' }, { k: 'nagad', t: 'Nagad', c: '#f7941d' }, { k: 'rocket', t: 'Rocket', c: '#8c3494' },
@@ -60,7 +61,7 @@ function paysOf(orders: O[]): Pay[] {
 }
 
 /** follows the admin's ☀/🌙 (class adm-light on the frame) */
-function useLight(ref: React.RefObject<HTMLDivElement | null>) {
+export function useLight(ref: React.RefObject<HTMLDivElement | null>) {
   const [light, setLight] = useState(false);
   useEffect(() => {
     const frame = ref.current?.closest('.rose-adm');
@@ -83,14 +84,17 @@ const csv = (rows: Pay[], name: string) => {
   window.setTimeout(() => URL.revokeObjectURL(url), 2000);
 };
 
-export const ShopMoney: React.FC<{ storeId: string; payNumbers: Record<string, string>; setup: React.ReactNode }> = ({ storeId, payNumbers, setup }) => {
+export const ShopMoney: React.FC<{ storeId: string; payNumbers: Record<string, string>; setup: React.ReactNode; range?: Range; onStatement?: (open: boolean) => void; aside?: React.ReactNode }> = ({ storeId, payNumbers, setup, range: given, onStatement, aside }) => {
   const box = useRef<HTMLDivElement | null>(null);
   const light = useLight(box);
   const [orders, setOrders] = useState<O[] | null>(null);
   const [err, setErr] = useState('');
   const [tab, setTab] = useState<'all' | M>('all');
-  const [range, setRange] = useState<Range>('month');
+  const [ownRange, setRange] = useState<Range>('month');
+  const range = given || ownRange; // Dec 26 2026: on the ACCOUNTS page the buttons at its top choose the period (ShopAccounts.tsx)
   const [month, setMonth] = useState<string | null>(null); // 'YYYY-MM' → statement
+  useEffect(() => { onStatement?.(Boolean(month)); }, [month]); // eslint-disable-line react-hooks/exhaustive-deps
+  useBackHandler(Boolean(month), () => setMonth(null), 61); // phone back leaves the statement first
   const [showSetup, setShowSetup] = useState(false);
   const [wide, setWide] = useState(false);
   const [busy, setBusy] = useState('');
@@ -99,11 +103,16 @@ export const ShopMoney: React.FC<{ storeId: string; payNumbers: Record<string, s
 
   const load = useCallback(async () => {
     const since = new Date(Date.now() - 400 * 864e5).toISOString();
-    const { data, error } = await supabase.from('store_orders')
-      .select('id,order_no,customer_name,phone,total,payment_method,payment_status,paid_amount,paid_at,trx_id,status,courier,created_at,updated_at')
-      .eq('store_id', storeId).gte('created_at', since).order('created_at', { ascending: false }).limit(20000);
-    if (error) setErr(error.message);
-    setOrders(((data as O[]) || []).map((o) => ({ ...o, total: Number(o.total) || 0 })));
+    const got: O[] = [];
+    for (let i = 0; i < 20; i++) { // the server gives 1,000 rows at a time
+      const { data, error } = await supabase.from('store_orders')
+        .select('id,order_no,customer_name,phone,total,payment_method,payment_status,paid_amount,paid_at,trx_id,status,courier,created_at,updated_at')
+        .eq('store_id', storeId).gte('created_at', since).order('created_at', { ascending: false }).order('id').range(i * 1000, i * 1000 + 999);
+      if (error) { setErr(error.message); break; }
+      got.push(...((data as O[]) || []));
+      if ((data || []).length < 1000) break;
+    }
+    setOrders([...new Map(got.map((o) => [o.id, o])).values()].map((o) => ({ ...o, total: Number(o.total) || 0 })));
   }, [storeId]);
   useEffect(() => { void load(); }, [load]);
   useEffect(() => {
@@ -230,12 +239,12 @@ export const ShopMoney: React.FC<{ storeId: string; payNumbers: Record<string, s
       <p className="text-[32px] leading-tight font-extrabold" style={{ color: strong }} data-testid="pay-total">{tk(sum(cur))}</p>
       <Grow a={sum(cur)} b={sum(prev)} text={`${vsText} · ${bn(ordersN(cur))}টা অর্ডার`} />
       <Area v={chart.v} pv={chart.pv} labels={chart.labels} color={color} />
-      <div className="mt-2 flex gap-1">
+      {!given && <div className="mt-2 flex gap-1">
         {([['today', 'TODAY'], ['7d', '7 DAYS'], ['month', 'THIS MONTH'], ['year', 'YEAR']] as [Range, string][]).map(([k, t]) => (
           <button key={k} type="button" onClick={() => setRange(k)} className="flex-1 rounded-[10px] py-1.5 text-[10.5px] font-extrabold"
             style={range === k ? { background: T.segOn, color: T.segOnTx } : { background: T.soft, color: T.mut }}>{t}</button>
         ))}
-      </div>
+      </div>}
     </div>
   );
 
@@ -326,7 +335,7 @@ export const ShopMoney: React.FC<{ storeId: string; payNumbers: Record<string, s
     </div>
   );
 
-  const setupBar = (
+  const setupBar = setup && (
     <div style={cardS}>
       <button type="button" onClick={() => setShowSetup(!showSetup)} className="flex w-full flex-wrap items-center gap-1.5 text-left" data-testid="pay-setup">
         <b className="w-full font-['Hind_Siliguri'] text-[11.5px]" style={{ color: T.mut }}>PAYMENT NUMBERS · {showSetup ? 'বন্ধ করুন ✕' : 'ঠিক করুন ›'}</b>
@@ -385,11 +394,11 @@ export const ShopMoney: React.FC<{ storeId: string; payNumbers: Record<string, s
       {cards}
       {wide ? (
         <div className="grid grid-cols-[1.35fr_1fr] items-start gap-3">
-          <div className="space-y-3">{hero}{ring}</div>
+          <div className="space-y-3">{hero}{ring}{aside}</div>
           <div className="space-y-3">{checkBox}{every}{setupBar}</div>
         </div>
       ) : (
-        <>{hero}{checkBox}{ring}{every}{setupBar}</>
+        <>{hero}{checkBox}{ring}{every}{setupBar}{aside}</>
       )}
     </div>
   );

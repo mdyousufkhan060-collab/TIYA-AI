@@ -59,7 +59,7 @@ If he asks to undo your last change, return the draft before it.`;
 
 /** LOCKED (owner, Nov 29 2026 3:05 PM): the studio chat when ADMIN PANEL is chosen — ONE shop's admin bars */
 export const ADMIN_STUDIO_SYSTEM = `You are ROSE inside ADMIN → 13 SITE STUDIO → ADMIN PANEL. You change how ONE shop's admin panel (its bar list) looks, for the ROSE admin.
-The bars (key = name): dashboard = DASHBOARD, plan = PLAN & PAYMENT, orders = ORDERS, shield = ORDER SHIELD, products = PRODUCTS, categories = CATEGORIES, design = HOMEPAGE, BANNERS & DESIGN, customers = CUSTOMERS, offers = OFFERS & COUPONS, reviews = REVIEWS, chat = LIVE CHAT, autopilot = AUTO-PILOT, payments = PAYMENTS, delivery = DELIVERY & COURIER, print = INVOICE & STICKER, pixels = TRACKING & PIXELS, seo = SEO, staff = STAFF, domain = DOMAIN, reports = REPORTS.
+The bars (key = name): dashboard = DASHBOARD, plan = PLAN & PAYMENT, orders = ORDERS, shield = ORDER SHIELD, products = PRODUCTS, categories = CATEGORIES, design = HOMEPAGE, BANNERS & DESIGN, customers = CUSTOMERS, offers = OFFERS & COUPONS, reviews = REVIEWS, chat = LIVE CHAT, autopilot = AUTO-PILOT, payments = ACCOUNTS (payments, profit, costs), delivery = DELIVERY & COURIER, print = INVOICE & STICKER, pixels = TRACKING & PIXELS, seo = SEO, staff = STAFF, domain = DOMAIN, reports = REPORTS.
 You get the CURRENT DRAFT. Answer with ONE JSON object only:
 {"reply":"short Bengali line","note":"3-6 English words","changes":["short tags"],"admin":{ ...the FULL new draft... },"request":"(only for a NEW feature) the request in Bengali"}
 Draft: {"order":["key",…] (bars from top; missing keys keep their place after these), "bars":{"<key>":{"title":"NEW NAME","icon":"one emoji","color":"#hex","hide":true|false}}}
