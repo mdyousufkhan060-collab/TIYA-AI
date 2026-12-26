@@ -2,6 +2,7 @@ import { demoPay } from './demoPay';
 import React, { useEffect, useState } from 'react';
 import { loadDemos, StorePanel } from '../workspace/StorePanel';
 import { makeDemoDb } from '../../lib/demoDb';
+import { demoWords } from '../../lib/demoWords'; // 🔒 Dec 27 2026: sample texts name this shop's own products
 
 /**
  * myrosebd.com/demo-admin?s=fashionhub — the demo shop's admin.
@@ -42,24 +43,24 @@ const demoImg = (id: string, w: number) => (/^(https?:|data:|\/)/.test(id) ? id 
 
 /** Dec 7 2026 22:58 (owner: the demo REVIEWS page was empty): sample buyer reviews, nothing is saved */
 const DEMO_REVIEWS: Array<[string, number, string, string]> = [
-  ['Rahim Uddin', 5, 'কাপড়ের মান খুব ভালো, ছবির মতোই পেয়েছি। ডেলিভারিও দ্রুত।', 'ধন্যবাদ! আবার আসবেন।'],
-  ['Nusrat Jahan', 4, 'সাইজ একদম ঠিক আছে, রংটা একটু হালকা মনে হয়েছে।', ''],
+  ['Rahim Uddin', 5, 'জিনিসের মান খুব ভালো, ছবির মতোই পেয়েছি। ডেলিভারিও দ্রুত।', 'ধন্যবাদ! আবার আসবেন।'],
+  ['Nusrat Jahan', 4, 'যা চেয়েছি ঠিক তাই পেয়েছি, দাম একটু কম হলে ভালো হতো।', ''],
   ['Karim Ahmed', 5, 'দামের তুলনায় অনেক ভালো। দ্বিতীয়বার অর্ডার করলাম।', ''],
   ['Sadia Islam', 3, 'প্যাকেজিং আরও ভালো হতে পারত, তবে পণ্য ঠিক আছে।', 'পরামর্শের জন্য ধন্যবাদ, ঠিক করে নিচ্ছি।'],
-  ['Tanvir Hasan', 5, 'Perfect fit and fast delivery. Recommended!', ''],
-  ['Mitu Akter', 2, 'একটা বোতাম ঢিলা ছিল।', ''],
+  ['Tanvir Hasan', 5, 'Good product and fast delivery. Recommended!', ''],
+  ['Mitu Akter', 2, 'প্যাকেটের এক কোণ চাপ খেয়েছিল।', ''],
   ['Jahid Hossain', 5, 'অসাধারণ! সবাইকে বলব।', ''],
   ['Farhana Rahman', 4, 'ভালো, তবে ডেলিভারিতে একদিন দেরি হয়েছে।', ''],
 ];
 
 /** Dec 7 2026 23:06: sample website chats (visitor, minutes ago, lines) and INBOX messages for the demo admin */
 const DEMO_CHAT: Array<[string, number, Array<['customer' | 'rose' | 'owner', string]>]> = [
-  ['v-rahim-01r', 3, [['customer', 'White Cotton T-Shirt টা কি পাওয়া যাবে?'], ['rose', 'জি, S থেকে XXL সব সাইজ আছে। দাম ৩৯৯ টাকা।'], ['customer', 'এটা কি কটন?']]],
+  ['v-rahim-01r', 3, [['customer', '{0} কি পাওয়া যাবে?'], ['rose', 'জি, আছে। দাম {৳0} টাকা।'], ['customer', 'ঢাকায় কবে পাবো?']]],
   ['v-visitor-42a', 12, [['customer', 'ক্যাশ অন ডেলিভারি আছে?'], ['rose', 'জি, সারা দেশে ক্যাশ অন ডেলিভারি আছে।']]],
   ['v-farhana-9f', 70, [['customer', 'ঢাকার বাইরে কতদিন লাগে?'], ['owner', '২–৩ দিন লাগে আপা।'], ['customer', 'ঠিক আছে, অর্ডার দিচ্ছি']]],
 ];
 const DEMO_INBOX: Array<['whatsapp' | 'messenger' | 'email', string, string, number, boolean]> = [
-  ['whatsapp', 'Rahim Uddin', 'ভাই, লাল শার্টটা M সাইজে আছে?', 2, true],
+  ['whatsapp', 'Rahim Uddin', 'ভাই, {1} আছে?', 2, true],
   ['whatsapp', 'Nusrat', 'ডেলিভারি কবে পাবো?', 15, true],
   ['whatsapp', 'Karim', 'ধন্যবাদ, পেয়েছি 👍', 60, false],
   ['messenger', 'Sadia Islam', 'Price koto?', 5, true],
@@ -159,9 +160,9 @@ export default function DemoAdminPage() {
             return { id: `dq-${i}`, store_id: store.id, product_id: p.id, product_name: p.name, price: pr, asked_price: Math.round(pr * (i === 2 ? 0.7 : 0.85)), limit_price: i < 2 ? pr - (i ? 50 : Math.floor(pr * 0.05)) : null, status: i === 1 ? 'approved' : 'pending', answer_price: i === 1 ? Math.round(pr * 0.85) : null, decided_via: i === 1 ? 'app' : null, emailed_at: null, created_at: new Date(Date.now() - (i + 1) * 9e5).toISOString() };
           }),
           // Dec 7 2026 23:06 (owner OK): sample LIVE CHAT and INBOX so both pages show how they work
-          rose_chat: DEMO_CHAT.flatMap(([visitor, mins, lines]) => lines.map(([sender, body], j) => ({ id: `rc-${visitor}-${j}`, store_id: store.id, visitor, sender, body, created_at: new Date(Date.now() - (mins - j) * 60e3).toISOString() }))),
+          rose_chat: DEMO_CHAT.flatMap(([visitor, mins, lines]) => lines.map(([sender, body], j) => ({ id: `rc-${visitor}-${j}`, store_id: store.id, visitor, sender, body: demoWords(body, prods), created_at: new Date(Date.now() - (mins - j) * 60e3).toISOString() }))),
           businesses: [{ id: 'demo-biz', owner_id: 'demo-owner', name: d.name }],
-          business_messages: DEMO_INBOX.map(([channel, customer_name, body, mins, fresh], i) => ({ id: `bm-${i}`, business_id: 'demo-biz', direction: 'in', channel, customer_name, body, status: fresh ? 'new' : 'seen', created_at: new Date(Date.now() - mins * 60e3).toISOString() })) },
+          business_messages: DEMO_INBOX.map(([channel, customer_name, body, mins, fresh], i) => ({ id: `bm-${i}`, business_id: 'demo-biz', direction: 'in', channel, customer_name, body: demoWords(body, prods), status: fresh ? 'new' : 'seen', created_at: new Date(Date.now() - mins * 60e3).toISOString() })) },
         {
           is_admin: false, draft_mark_contacted: (x: any, t: any) => { const r = (t.store_checkout_drafts || []).find((d: any) => d.id === x.p_id); const v = x.p_on ? new Date().toISOString() : null; if (r) r.contacted_at = v; return v; }, my_staff_stores: [], store_staff_list: [], store_staff_premium_list: [], set_staff_premium: null, my_shared_premium: false, courier_status: () => demoCouriers.map((c) => ({ courier: c.courier, connected_at: c.connected_at })),
           // Dec 8 2026: courier tabs in the demo — Steadfast shown connected + default; saving works in memory only
@@ -276,7 +277,7 @@ export default function DemoAdminPage() {
             reports: ck.length || mine.length ? [{ reason: 'Did not receive, phone off', created_at: new Date(Date.now() - 20 * 864e5).toISOString() }] : [],
             where: { ip: '103.92.84.10', country: 'BD', device: 'dk3x9-demo', at: mine[0]?.created_at || new Date().toISOString(), order_no: mine[0]?.order_no || null, same_ip_numbers: 1, same_device_numbers: 1,
               city: 'Dhaka', isp: 'Grameenphone mobile data', screen: '412x915', ua: 'Mozilla/5.0 (Linux; Android 14) Chrome/131 Mobile', vpn: false,
-              source: 'facebook', ad: true, campaign: 'Winter Hoodie', form_secs: 52, time_on_site_secs: 260, products_viewed: 5, visits: 3,
+              source: 'facebook', ad: true, campaign: demoWords('{0}', prods), form_secs: 52, time_on_site_secs: 260, products_viewed: 5, visits: 3,
               address: 'House 12, Road 5', area: 'outside', upazila: 'Narayanganj Sadar', district: 'Narayanganj' } }, error: null };
         };
       }

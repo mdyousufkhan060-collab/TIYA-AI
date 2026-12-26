@@ -456,7 +456,7 @@
       }).join('') + '</div>';
       if (h.reviews.length) out += '<div class="hl-h"><b>' + esc(h.rvTitle || 'যারা খেয়েছেন') + '</b></div><div class="hl-rvs">' + h.reviews.map(function (r) { return '<div class="hl-rv"><div class="s">' + r[0] + '</div><p>“' + esc(r[1]) + '”</p><small>' + esc(r[2]) + ' · ✓ কিনেছেন</small></div>'; }).join('') + '</div>';
       // 🔒 Dec 27 2026 00:25 (owner: "কি কি প্রোডাক্ট এটাতে আপলোড দিতে পারবে এটা যেন বোঝা যায়"): this shop's own categories, then the other kinds Add Product takes here
-      var KT = ((window.ROSE_KIND_TYPES || {})[(window.ROSE_KIND_OF || {})[c.key]] || []).slice(1).map(function (t) { return t[0] + ' ' + (KBN[t[2]] || t[1]); });
+      var KT = ((window.ROSE_KIND_TYPES || {})[(window.ROSE_KIND_OF || {})[c.key]] || []).slice(1).filter(function (t) { return !c.S.categories.some(function (k) { return bnCat(k[0]) === KBN[t[2]]; }); }).map(function (t) { return t[0] + ' ' + (KBN[t[2]] || t[1]); });
       out += '<div class="hl-up"><b>এই দোকানে যা যা তুলে বিক্রি করতে পারবেন</b><p>' + c.S.categories.map(function (k) { return '<span>' + esc(k[1] + ' ' + bnCat(k[0])) + '</span>'; }).join('') + '</p>' +
         (KT.length ? '<em>চাইলে এগুলোও তোলা যায়</em><p class="m">' + KT.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</p>' : '') + '</div>';
       // 🔒 Dec 27 2026 00:14 (owner: "নিচের ব্যানারগুলো ইউনিক করো"): lower banners — one wide, then two small; only shops with 'strips' have them
