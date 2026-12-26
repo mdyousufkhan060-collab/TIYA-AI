@@ -1756,7 +1756,7 @@ function start(S, P, liveId) {
   window.route = function () {
     var h = decodeURIComponent((location.hash || '#/').slice(1));
     var v = document.getElementById('view'), html;
-    var ft = document.querySelector('footer'); if (ft) ft.style.display = h === '/' || h === '' ? '' : 'none';
+    var ft = document.querySelector('footer'); if (ft) ft.style.display = h === '/' || h === '' ? '' : 'none'; document.body.classList.toggle('nofoot', !(h === '/' || h === '')); /* 🔒 Dec 26 2026: shopfoot.js keeps room above the bottom bar */
     document.body.classList.toggle('pdpm', h.indexOf('/p/') === 0);
     document.body.classList.toggle('accm', h.indexOf('/account') === 0);
     if (h === '/' || h === '') html = home();

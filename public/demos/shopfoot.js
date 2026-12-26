@@ -23,6 +23,8 @@
     '.look2 footer:has(.sfz){background:#14112b;padding-top:0}' +
     // Dec 3 2026 2:43 PM (owner OK): no empty space above the footer — the footer itself already keeps room for the bottom bar
     'body:has(.sfz) main{padding-bottom:14px!important}' +
+    // 🔒 Dec 26 2026 17:59 (owner: "নিচে যেতে দেয় না"): only the home page has the footer; every other page needs its own room, or its end stays under the bottom bar
+    'body.nofoot:has(.sfz) main{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}@media(min-width:761px){body.nofoot:has(.sfz) main{padding-bottom:136px!important}}' +
     '.look2 .sfz .so a,.look2 .sfz .so span,.look2 .sfz .so img{border-radius:50%!important}' +
     '@media(min-width:760px){.sfz{margin:0;padding:20px 28px 16px}}' +
     '@media(max-width:759px){.sfz .row1{flex-direction:column;gap:12px;text-align:center}.sfz .ct{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 14px}.sfz .ct a{gap:6px;font-size:12.5px;text-align:left}.sfz .ct a.m{font-size:min(11.5px,2.85vw);letter-spacing:-.01em}.sfz .ct a.m{gap:5px}.sfz .ct a span{min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:1.3}.sfz .ct a.one{justify-content:center}.sfz .cp{justify-content:center;text-align:center;padding-right:0}.sfz .row1 .bn{align-self:flex-start;margin-left:2px}}'; /* 🔒 Dec 17 2026 (owner OK on mockup): phone = logo + name in the left corner */
