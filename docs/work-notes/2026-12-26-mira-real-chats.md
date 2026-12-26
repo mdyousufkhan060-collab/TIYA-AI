@@ -17,3 +17,9 @@
 - The day-after reminder is OFF: businesses.lead_nudge_text = null (53 sent, 0 answers, also at 1-5 at night). To switch it on again put this text back:
   `ভাই/আপু, গতকাল আপনি আমাদের সাথে কথা বলেছিলেন 😊 আর কিছু জানার থাকলে নির্দ্বিধায় জিজ্ঞেস করুন — আপনার দোকানের ওয়েবসাইট ১৫ দিন ফ্রিতে চালিয়ে দেখতে পারবেন: myrosebd.com`
 - After the price MIRA no longer asks "কোনটা নিতে চান?" but "আপনি কী বিক্রি করেন?" (or offers a sample shop when the goods are known): _shared/planTalk.ts steps 1 and 5. Look at the result after a few days: how many answer.
+
+## 20:00: "set it up on my page, explain how" and the WhatsApp voice (owner 19:51, 19:54)
+- realChats26.ts, FROM THE EVENING OF DEC 26: set-up request gets yes + the real steps (never only "the team will explain"); "৯৯, ৯৯+" = a 99-taka shop; "আজকে না কাল" → ask the time, tell the owner; "একটা স্যাম্পল বানিয়ে দিন" → ask shop name and photos. fieldCraft.ts MIRA line: the same for the team in ROSE.
+- leaveVoice.ts: who gives a number always gets the same two clear steps at the end, written by CODE (MIRA had softened it to "চাইলে … রাখতে পারেন"). Her own lines about WhatsApp / voice / "team will contact" are taken out first, so nothing is said twice. Our own inbox and our own page comments only.
+- Tests with the real AI before live: 12 of 12 and 6 of 6. Golden: q_setup_on_page, q_number_voice.
+- Undo: git revert of leaveVoice.ts / realChats26.ts, deploy fb-webhook and mira-test with deploy-list.txt. Store update: none.
