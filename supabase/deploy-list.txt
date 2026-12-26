@@ -49,4 +49,5 @@
 # 2026-12-26 21:35 no sample for tradesmen, electric goods = Machinehaat; test copy again
 # 2026-12-26 21:45 live: what we do and do not do (no adverts for others), tradesmen (_shared/ourServices.ts)
 # 2026-12-26 22:35 a reply never begins with a link; no "ভরসা বাড়ে" (_shared/plainWords.ts); test copy first
+# 2026-12-26 22:45 same line, clearer; test copy again
 mira-test --no-verify-jwt
