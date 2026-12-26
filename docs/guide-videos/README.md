@@ -13,7 +13,7 @@ Reply to the owner in short, simple Bangla. He reads on a phone. Make ONE video 
 ## The videos and their voices
 | # | Voice file | Page in the admin | Voice | Film | YouTube link |
 |---|---|---|---|---|---|
-| 1 | voice-1-app-shop-details.txt | design → Gmail login → Account → admin → INSTALL ADMIN APP → ☰ shop name → 3.4 STICKER | waiting | no | |
+| 1 | voice-1-app-shop-details.txt | design → Gmail login → Account → admin → INSTALL ADMIN APP → ☰ shop name → 3.4 STICKER | came Dec 26 2026 | finished (2:19, sent Dec 26 2026) | |
 | 2 | voice-2-product-upload.txt | 2.1 ADD PRODUCT, 11 parts, then the list | waiting | no | |
 | 3 | voice-3-import.txt | 2.1 IMPORT | waiting | no | |
 | 4 | voice-4-orders-fake-check.txt | 01 Today's Work, 3.1, 3.3 Order Shield, 3.2 Incomplete | waiting | no | |
@@ -43,3 +43,12 @@ Keep this table up to date and push it. When he sends a YouTube link: write it h
 Find the voice's pauses with ffmpeg silencedetect and set each picture change on them.
 Finished file: send it in the chat, and copy to E:\ROSE Studio when his PC is reachable.
 Never commit his voice files. This repository is public: no keys, phone numbers of customers or real orders in pictures.
+
+## Video 1 (finished Dec 26 2026): how it was made, reuse it for 2–7 (kit/video1/)
+- Copy kit/ and kit/video1/ into one work folder, `mkdir s`, copy public/icons/shop-admin-512.png to s/appicon.png and s/logo.png, the voice as voice.mp3.
+- `npm ci` does not work (no package-lock): `bun install --no-save`, keep bun.lock unchanged.
+- prod.py + prod1.py = pictures and the three logos. cap1.py [start shop admin inst live] = the real pages of a NEW shop (My Shop, 15 days left, no orders), all sample data; it changes only what the browser is served, never the site's files.
+- build1.py joins film.js (tools) + v1.js (scenes) → film_v1.js. In shoot.py open film_v1.js instead of film.js (saved as shoot1.py).
+- v1.js: pageC() camera, mark() red frame, tapAt()/hold() hand, type() letters, inset() "where it is seen" card, CAP words, STEP step number.
+- chk.py: goes through the whole film and lists every red mark that leaves the screen. It must print 0 before the render.
+- The phone is fully inside 1920 px now, so buttons at the bottom of a page are seen too. Owner, Dec 26 12:19: marks must never go outside, the hand shows every place, and each video needs text for Facebook, YouTube and TikTok with the website link and a short "what this is for".
