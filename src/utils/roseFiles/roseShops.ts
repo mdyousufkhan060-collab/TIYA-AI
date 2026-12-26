@@ -15,7 +15,7 @@ const DEMOS: Array<[string, string, string]> = [
   ['shopshotoi', 'Shobponno', 'general shop: audio, watches, computers, home & living, beauty'],
   ['homenest', 'Furniturebari', 'furniture: sofas, dining, chairs, office, decor'],
   ['medicare', 'Oshudhghor', 'online pharmacy: medicine, OTC, vitamins, personal care, devices'],
-  ['thalabati', 'Thalabati', 'household things: cups, saucers, plates, bowls, glasses, jugs, glass and plastic jars, bottles, trays, spoons, vases, home decor'],
+  ['thalabati', 'Thalabati', 'household things: cups, saucers, plates, bowls, glasses, jugs, glass and plastic jars, bottles, trays, spoons, clay pots and plates, showpieces, wall pictures, vases, home decor'],
   ['glowbeauty', 'Beautymela', 'cosmetics: makeup, skincare, hair care, fragrance, body care'],
   ['gadgetzone', 'Mobilebari', 'electronics: phones, earbuds, smart watches, power banks, speakers, chargers'],
   ['noorislamic', 'Islamic Shombhar', 'Islamic items: attar, prayer mats, tasbih, Islamic books, hijab & abaya, gift sets'],

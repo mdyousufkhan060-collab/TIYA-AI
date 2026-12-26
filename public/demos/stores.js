@@ -1018,7 +1018,7 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
 })();
 
 /* 🔒 Dec 26 2026 22:35 (owner MD YOUSUF KHAN: "আপাতত প্রয়োজন নেই … কাপ, পিরিচ, প্লেট, গ্লাস, জগ, কাচের জার, প্লাস্টিকের জার … নিত্যদিনে যে ব্যবহার করে, ঘর সাজানোর জন্য"):
-   THALABATI — cups, plates, glasses, jars, plastic items, trays and home decor — takes Printghor's place in every list.
+   THALABATI — cups, plates, glasses, jars, plastic items, trays, clay items, showpieces, wall pictures and home decor (23:03) — takes Printghor's place in every list.
    Printghor is NOT deleted: it is kept out of the lists only (not enumerable), so its old links still open.
    Photos: Unsplash (free under the Unsplash License), each looked at first. Own kind "homeware" with its own boxes in Add Product. */
 (function () {
@@ -1036,6 +1036,14 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
     ['Diamond Cut Glass Jug 1.5 L', 'Glasses & Jugs', '🫗', 650, 800, '1743187360373-513ac4a7266f', '', { material: 'Glass', pieces: '1 jug', capacity: '1.5 L' }, 'Size', ['1 L', '1.5 L'], 1.2],
     ['Black & White Wall Clock 12 inch', 'Home Decor', '🕰️', 850, 1100, '1563861826100-9cb868fdbe1c', '', { material: 'Plastic frame, glass front', pieces: '1 clock', size: '12 inch' }, 'Size', ['10 inch', '12 inch'], 0.9],
     ['Flower Print Tea Set with Teapot', 'Cups & Mugs', '🫖', 2450, 2950, '1551051828-9ef7b1303a05', '', { material: 'Bone china', pieces: '1 teapot, 6 cups, 6 saucers' }, 'Set', ['6 people', '4 people'], 3.2],
+    ['Clay Water Pot (Kolosh)', 'Clay Items', '🏺', 650, 800, '1618722060945-b87f7326995b', '', { material: 'Burnt clay', pieces: '1 pot', size: '12 inch' }, 'Size', ['10 inch', '12 inch'], 2.8],
+    ['Clay Plate 10 inch (2 pcs)', 'Clay Items', '🍽️', 480, 600, '1604491928425-86c35b1d1649', '', { material: 'Burnt clay', pieces: '2 plates', size: '10 inch' }, 'Set', ['2 pcs', '6 pcs'], 1.6],
+    ['Flower Picture with Frame', 'Wall Pictures', '🖼️', 950, 1200, '1632258521940-b29d7d2ae9f5', '', { material: 'Paper print, wooden frame', pieces: '1 picture', size: '16 × 20 inch' }, 'Size', ['12 × 16 inch', '16 × 20 inch'], 1.3],
+    ['Carved Wooden Elephant', 'Showpieces', '🐘', 1150, 1450, '1739281468485-dfb4231a004d', '', { material: 'Wood', pieces: '1 showpiece', size: '7 inch' }, 'Size', ['5 inch', '7 inch'], 0.7],
+    ['Clay Jug with Handle', 'Clay Items', '🏺', 550, 690, '1719696260749-2e3e5a18ef6f', '', { material: 'Burnt clay', pieces: '1 jug', capacity: '1.5 L' }, 'Size', ['1 L', '1.5 L'], 1.5],
+    ['Clay Dinner Set', 'Clay Items', '🍲', 2650, 3200, '1777613112814-0ffd5df34853', '', { material: 'Burnt clay', pieces: '6 plates, 4 bowls, 1 jug, 4 glasses' }, 'Set', ['4 people', '6 people'], 6],
+    ['Wall Picture Set (4 pcs)', 'Wall Pictures', '🖼️', 1450, 1800, '1568842377941-63a9550044bf', '', { material: 'Paper print, black frame', pieces: '4 pictures', size: '10 × 12 inch' }, 'Set', ['2 pcs', '4 pcs'], 2],
+    ['Decorated Blue Elephant', 'Showpieces', '🐘', 890, 1100, '1551754809-831e7bd2deed', '', { material: 'Resin, stone work', pieces: '1 showpiece', size: '5 inch' }, 'Size', ['4 inch', '5 inch'], 0.5],
     ['Cookie & Biscuit Glass Jar 2 L', 'Jars', '🫙', 520, 650, '1588856062859-561c223f0cdd', '', { material: 'Glass', pieces: '1 jar with lid', capacity: '2 L' }, 'Size', ['1 L', '2 L', '3 L'], 1.1],
     ['Water Bottle 500 ml', 'Plastic & Bottles', '🧴', 450, 590, '1625708458528-802ec79b1ed8', '', { material: 'Steel body, plastic cap', pieces: '1 bottle', capacity: '500 ml' }, 'Colour', ['Orange', 'Mint', 'Pink'], 0.35],
     ['Steel Spoon, Fork & Knife Set', 'Trays & Spoons', '🍴', 590, 750, '1607637508078-17fa89da51b6', '', { material: 'Stainless steel', pieces: '6 spoons, 6 forks, 6 knives' }, 'Set', ['18 pcs', '24 pcs'], 0.9],
@@ -1043,30 +1051,45 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
     ['White Coffee Mug', 'Cups & Mugs', '☕', 220, 280, '1514228742587-6b1558fcca3d', '', { material: 'Ceramic', pieces: '1 mug', capacity: '330 ml' }, 'Set', ['1 pc', '6 pcs'], 0.4],
     ['Green Stoneware Plate (4 pcs)', 'Plates & Bowls', '🍽️', 1650, 1990, '1607449145639-59a3e16809ee', '', { material: 'Stoneware', pieces: '4 plates', size: '9 inch' }, 'Set', ['4 pcs', '6 pcs'], 2.6],
     ['Green Plastic Bucket 20 L', 'Plastic & Bottles', '🪣', 280, 350, '1571759025475-b96e5a998013', 'x', { material: 'Plastic', pieces: '1 bucket with handle', capacity: '20 L' }, 'Size', ['12 L', '16 L', '20 L'], 0.9],
+    ['Clay Flower Vase Set (3 pcs)', 'Clay Items', '🏺', 780, 980, '1510828561531-05a3388f6d3d', 'x', { material: 'Clay', pieces: '3 vases', size: '6 to 10 inch' }, 'Set', ['1 pc', '3 pcs'], 2],
     ['Tall Clear Glass (6 pcs)', 'Glasses & Jugs', '🥛', 420, 540, '1643114451805-f14ea7bb0dfb', 'x', { material: 'Glass', pieces: '6 glasses', capacity: '350 ml' }, 'Set', ['6 pcs', '12 pcs'], 1.7],
+    ['Yellow Wall Canvas', 'Wall Pictures', '🖼️', 1850, 2300, '1558882224-dda166733046', 'x', { material: 'Canvas', pieces: '1 picture', size: '30 × 30 inch' }, 'Size', ['24 inch', '30 inch'], 2],
     ['Clip-top Airtight Jar 1 L', 'Jars', '🫙', 320, 400, '1615174111664-cbe2de69ed9d', 'x', { material: 'Glass, steel clip', pieces: '1 jar', capacity: '1 L' }, 'Size', ['500 ml', '1 L', '2 L'], 0.8],
+    ['Colourful Glass Rooster', 'Showpieces', '🐓', 690, 850, '1764774089008-e0f32cbe86d5', 'x', { material: 'Glass', pieces: '1 showpiece', size: '5 inch' }, 'Set', ['1 pc', '2 pcs'], 0.5],
     ['Blue & White Tea Set with Tray', 'Cups & Mugs', '🫖', 1890, 2300, '1721373489867-b95a7b3fe16c', 'x', { material: 'Porcelain', pieces: '1 teapot, 6 cups, 1 tray' }, 'Set', ['6 people'], 2.4],
+    ['Clay Pot with Lid', 'Clay Items', '🍲', 520, 650, '1656414410160-c4ddd133dd0e', 'x', { material: 'Burnt clay', pieces: '1 pot, 1 lid', capacity: '2 L' }, 'Size', ['1 L', '2 L', '3 L'], 2],
     ['White Flower Vase', 'Home Decor', '💐', 590, 750, '1617111490936-07b47eafdcd4', 'x', { material: 'Ceramic', pieces: '1 vase with artificial flowers', size: '10 inch' }, 'Colour', ['White', 'Grey'], 1],
+    ['Hand-painted Wall Plate Set (4 pcs)', 'Wall Pictures', '🖼️', 1650, 2050, '1694544067536-aed7a92b0354', 'x', { material: 'Ceramic', pieces: '4 plates for the wall', size: '8 inch' }, 'Set', ['1 pc', '4 pcs'], 1.8],
     ['Long Wooden Snack Tray (2 pcs)', 'Trays & Spoons', '🍴', 890, 1100, '1784901393087-988ae280ea4c', 'x', { material: 'Wood', pieces: '2 trays', size: '14 and 18 inch' }, 'Set', ['1 pc', '2 pcs'], 1.2],
+    ['Copper Finish Elephant', 'Showpieces', '🐘', 990, 1250, '1774463932181-63ce7b524303', 'x', { material: 'Metal finish', pieces: '1 showpiece', size: '6 inch' }, 'Size', ['4 inch', '6 inch'], 0.8],
     ['Off-white Round Plate (6 pcs)', 'Plates & Bowls', '🍽️', 1250, 1500, '1591632288574-a387f820a1ca', 'x', { material: 'Ceramic', pieces: '6 plates', size: '8 inch' }, 'Set', ['6 pcs', '12 pcs'], 2.8],
+    ['Clay Cup & Saucer', 'Clay Items', '☕', 220, 280, '1776975817012-c7a78c430e9e', 'x', { material: 'Burnt clay', pieces: '1 cup, 1 saucer', capacity: '180 ml' }, 'Set', ['1 pc', '6 pcs'], 0.5],
     ['Yellow Plastic Basket', 'Plastic & Bottles', '🧺', 340, 420, '1615206241300-a2b73604eee8', 'x', { material: 'Plastic', pieces: '1 basket', size: '18 × 12 inch' }, 'Size', ['Medium', 'Large'], 0.9],
+    ['Clay Plant Pot Set (3 pcs)', 'Clay Items', '🪴', 590, 750, '1653340193326-a803d6d3e3d2', 'x', { material: 'Burnt clay', pieces: '3 pots (plants not included)', size: '4 to 8 inch' }, 'Set', ['3 pcs', '6 pcs'], 2.6],
     ['Spice Jar Set (4 pcs)', 'Jars', '🧂', 480, 600, '1612173515376-00e8f9a38e74', 'x', { material: 'Glass, steel lid', pieces: '4 jars', capacity: '120 ml' }, 'Set', ['4 pcs', '6 pcs'], 0.8],
+    ['Gold Frame for Pictures', 'Wall Pictures', '🖼️', 1250, 1550, '1609811692040-35b06faddb8d', 'x', { material: 'Wood, gold colour', pieces: '1 frame', size: '12 × 16 inch' }, 'Size', ['12 × 16 inch', '16 × 20 inch'], 1.4],
     ['Green Glass Tumbler (6 pcs)', 'Glasses & Jugs', '🥛', 560, 700, '1780926207086-b9c9cc4af478', 'x', { material: 'Glass', pieces: '6 glasses', capacity: '280 ml' }, 'Set', ['6 pcs', '12 pcs'], 1.8],
+    ['White Arch Showpiece', 'Showpieces', '🗿', 650, 820, '1633813122125-882b7cba1f7f', 'x', { material: 'Ceramic', pieces: '1 showpiece', size: '6 inch' }, 'Colour', ['White', 'Brown'], 0.6],
     ['Rose Cup & Saucer', 'Cups & Mugs', '☕', 350, 450, '1630543378528-10043e324452', 'x', { material: 'Bone china', pieces: '1 cup, 1 saucer', capacity: '200 ml' }, 'Set', ['1 pc', '6 pcs'], 0.5],
+    ['Clay Cooking Pot', 'Clay Items', '🍲', 450, 560, '1697410154169-b2bbf83758e6', 'x', { material: 'Burnt clay', pieces: '1 pot', capacity: '3 L' }, 'Size', ['2 L', '3 L', '5 L'], 2.4],
     ['Glass Candle Holder', 'Home Decor', '🕯️', 420, 550, '1767692965523-094a310db890', 'x', { material: 'Glass', pieces: '1 holder', size: '4 inch' }, 'Set', ['1 pc', '2 pcs'], 0.4],
+    ['Three Wise Animals Statue Set', 'Showpieces', '🐿️', 1350, 1690, '1774359629696-37ab82c96fc9', 'x', { material: 'Metal finish', pieces: '3 showpieces', size: '5 inch' }, 'Set', ['3 pcs'], 1.1],
     ['Black & Gold Cutlery Set', 'Trays & Spoons', '🍴', 990, 1250, '1658206805853-badb9282212a', 'x', { material: 'Stainless steel', pieces: '1 spoon, 1 fork, 1 knife' }, 'Set', ['1 person', '4 people'], 0.5],
+    ['Clay Decor Pot Set (8 pcs)', 'Clay Items', '🏺', 1100, 1380, '1520408222757-6f9f95d87d5d', 'x', { material: 'Clay', pieces: '8 small pots', size: '3 to 8 inch' }, 'Set', ['4 pcs', '8 pcs'], 2],
     ['Glass Jar with Metal Lid 500 ml', 'Jars', '🫙', 190, 250, '1594813591867-02e797aa4581', 'x', { material: 'Glass, metal lid', pieces: '1 jar', capacity: '500 ml' }, 'Set', ['1 pc', '6 pcs'], 0.4],
+    ['Hanging Glass Picture', 'Wall Pictures', '🖼️', 750, 950, '1656274904167-733006f526ea', 'x', { material: 'Glass, metal frame', pieces: '1 picture', size: '8 × 10 inch' }, 'Size', ['8 × 10 inch'], 0.6],
     ['Stackable Storage Crate', 'Plastic & Bottles', '🧺', 550, 690, '1679319024125-e0865dc37b28', 'x', { material: 'Plastic', pieces: '1 crate', size: '20 × 14 inch' }, 'Colour', ['Blue', 'Red', 'Yellow'], 1.3],
   ];
   var shop = {
-    name: 'Thalabati', nameBn: 'থালাবাটি', tagline: 'কাপ, প্লেট, গ্লাস, জার', logo: '🍽️', type: 'Kitchen & home items',
+    name: 'Thalabati', nameBn: 'থালাবাটি', tagline: 'কাপ, প্লেট, মাটির জিনিস, শোপিস', logo: '🍽️', type: 'Kitchen & home items',
     color: '#0f766e', accent: '#fde68a', city: 'Dhaka',
     banners: [
       { title: 'Beautiful Cups & Plates for Your Home', badge: 'Up to 20% OFF', icon: '🍽️', bg: 'linear-gradient(120deg,#ecfdf5,#5eead4)', img: 'photo-1551051828-9ef7b1303a05' },
+      { title: 'Clay Pots & Plates, the Village Way', badge: 'Made of clay', icon: '🏺', bg: 'linear-gradient(120deg,#ffedd5,#fb923c)', img: 'photo-1777613112814-0ffd5df34853' },
       { title: 'Jars That Keep Your Kitchen Tidy', badge: 'Set price', icon: '🫙', bg: 'linear-gradient(120deg,#fefce8,#fde68a)', img: 'photo-1686820740642-5a1fcd0300a9' },
     ],
     trust: ['📦 Safe packing for glass', '🔁 Broken on the way? We change it', '🚚 All Bangladesh delivery', '💵 Cash on delivery'],
-    categories: [['Cups & Mugs', '☕'], ['Plates & Bowls', '🍽️'], ['Glasses & Jugs', '🥛'], ['Jars', '🫙'], ['Plastic & Bottles', '🪣'], ['Trays & Spoons', '🍴'], ['Home Decor', '🕰️']],
+    categories: [['Cups & Mugs', '☕'], ['Plates & Bowls', '🍽️'], ['Clay Items', '🏺'], ['Glasses & Jugs', '🥛'], ['Showpieces', '🐘'], ['Wall Pictures', '🖼️'], ['Jars', '🫙'], ['Plastic & Bottles', '🪣'], ['Trays & Spoons', '🍴'], ['Home Decor', '🕰️']],
     sectionTitle: 'For Every Day',
     products: R.map(function (r) { var p = [r[0], r[1], r[2], r[3], r[4], '', 'photo-' + r[5]]; if (r[6]) p.push('x'); return p; }),
     options: { label: 'Set', values: ['1 pc', '6 pcs', '12 pcs'] },
@@ -1092,5 +1115,5 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
   T.homeware = [me].concat(['kitchen', 'craft', 'hometex', 'plants', 'gift', 'furniture'].map(find).filter(Boolean));
   ['furniture', 'grocery', 'gift'].forEach(function (k) { if (T[k]) T[k].push(me); });
   if (window.ROSE_TYPES) window.ROSE_TYPES.splice(window.ROSE_TYPES.length - 1, 0, me);
-  Object.assign(window.ROSE_CAT_BN = window.ROSE_CAT_BN || {}, { 'Cups & Mugs': 'কাপ ও মগ', 'Plates & Bowls': 'প্লেট ও বাটি', 'Glasses & Jugs': 'গ্লাস ও জগ', Jars: 'জার', 'Plastic & Bottles': 'প্লাস্টিক ও বোতল', 'Trays & Spoons': 'ট্রে ও চামচ', 'Home Decor': 'ঘর সাজানো' });
+  Object.assign(window.ROSE_CAT_BN = window.ROSE_CAT_BN || {}, { 'Cups & Mugs': 'কাপ ও মগ', 'Plates & Bowls': 'প্লেট ও বাটি', 'Glasses & Jugs': 'গ্লাস ও জগ', Jars: 'জার', 'Plastic & Bottles': 'প্লাস্টিক ও বোতল', 'Trays & Spoons': 'ট্রে ও চামচ', 'Home Decor': 'ঘর সাজানো', 'Clay Items': 'মাটির জিনিস', Showpieces: 'শোপিস', 'Wall Pictures': 'দেয়ালের ছবি' });
 })();
