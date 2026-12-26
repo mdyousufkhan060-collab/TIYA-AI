@@ -17,6 +17,7 @@ export async function decode(mid) {
   decoded.set(mid, buf);
   return buf;
 }
+export const forgetSound = mid => decoded.delete(mid); // Dec 26 2026: quick tools give the memory back
 function reversed(buf) {
   const r = new AudioBuffer({ length: buf.length, numberOfChannels: buf.numberOfChannels, sampleRate: buf.sampleRate });
   for (let c = 0; c < buf.numberOfChannels; c++) { const s = buf.getChannelData(c), d = r.getChannelData(c); for (let i = 0, n = s.length; i < n; i++) d[i] = s[n - 1 - i]; }

@@ -13,7 +13,9 @@ export const FAQ = {
   'Using the editor': [
     ['Is everything really free?', 'Yes. Every tool, font, template, sound and effect in this editor is open for everyone. There is no Pro plan here.', 'free price cost pro plan money ফ্রি টাকা দাম'],
     ['Where are my projects?', 'In Library, on this device. A project is not sent to us or to any other phone. If you clear the browser data or remove the app, the projects on this device go too, so save the finished video first.', 'project library lost missing find history প্রজেক্ট হারিয়ে'],
-    ['Can I open a project on another phone?', 'Not yet. Projects stay on the device where you made them. You can move the finished video.', 'other phone computer sync transfer অন্য ফোন'],
+    ['Can I open a project on another phone?', 'Yes. Library › ⋯ › Save as a file makes one .mrbd file. Send it to the other phone or computer and open it there with Library › Open file.', 'other phone computer sync transfer অন্য ফোন'],
+    ['I deleted a project. Can I get it back?', 'Yes, for 30 days: Library › Trash › RESTORE.', 'delete trash restore back ডিলিট মুছে ফেরত'],
+    ['How do I make a video smaller, or get MP3 from it?', 'Edit page › All tools › Quick video tools and Quick sound tools. Choose the file, tap the button, and the finished file is saved.', 'compress small mp3 gif convert resize ছোট এমপিথ্রি'],
     ['A tool downloads something the first time. Why?', 'Some smart tools (captions, noise, background) work on your own device. They bring their helper once and then work faster.', 'download slow first time wait ডাউনলোড'],
     ['The editor is slow. What can I do?', 'Close other apps, use 720p or 1080p files, and keep a video under a few minutes. A computer is faster for long videos.', 'slow hang stuck lag স্লো আটকে'],
   ],

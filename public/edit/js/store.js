@@ -198,10 +198,12 @@ export function usedMedia(P) {
   if (P.coverCfg && P.coverCfg.item && P.coverCfg.item.media) ids.add(P.coverCfg.item.media); // the cover's photo
   return ids;
 }
-export function listProjects() {
+// 🔒 Dec 26 2026 (projectbox.js): Trash. listProjects() = without the deleted ones, listProjects(true) = all
+export const projectRec = id => tx('projects', 'readonly', s => s.get(id)), putProject = r => tx('projects', 'readwrite', s => s.put(r)), putMedia = m => tx('media', 'readwrite', s => s.put(m));
+export function listProjects(all) {
   return db().then(d => new Promise(res => {
     const out = []; const r = d.transaction('projects').objectStore('projects').openCursor();
-    r.onsuccess = () => { const c = r.result; if (c) { const v = c.value; out.push({ id: v.id, name: v.name, updated: v.updated, thumb: v.thumb, dur: v.dur, size: v.size || 0, photo: /"photo":true/.test(v.json) }); c.continue(); } else res(out.sort((a, b) => b.updated - a.updated)); };
+    r.onsuccess = () => { const c = r.result; if (c) { const v = c.value; if (all || !v.trash) out.push({ trash: v.trash, id: v.id, name: v.name, updated: v.updated, thumb: v.thumb, dur: v.dur, size: v.size || 0, photo: /"photo":true/.test(v.json) }); c.continue(); } else res(out.sort((a, b) => b.updated - a.updated)); };
     r.onerror = () => res([]);
   })).catch(() => []);
 }
@@ -224,7 +226,7 @@ export async function deleteProject(id) {
   if (!rec) return;
   // remove media no other project uses
   const P = JSON.parse(rec.json); const mine = usedMedia(P);
-  const all = await listProjects();
+  const all = await listProjects(true);
   for (const p of all) { const r = await tx('projects', 'readonly', s => s.get(p.id)); if (r) for (const x of usedMedia(JSON.parse(r.json))) mine.delete(x); }
   for (const mid of mine) await tx('media', 'readwrite', s => s.delete(mid));
 }

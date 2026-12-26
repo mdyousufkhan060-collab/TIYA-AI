@@ -1,7 +1,7 @@
 // MY ROSE BD Editing — start: home page (banner, tools, projects), tabs, menu, light/dark, install, back button.
 import { templatesPage } from './tvpage.js'; // 🔒 Dec 25 2026
 import { homeVideo } from './homevideo.js'; // Dec 24 2026 23:49 (owner): his video in place of the picture banners (homebanners.js stays unused)
-import { S, newProject, setProject, listProjects, openProject, deleteProject, saveNow, uid, change, select, probeMedia, emit } from './store.js';
+import { S, newProject, setProject, listProjects, openProject, saveNow, uid, change, select, probeMedia, emit } from './store.js';
 import { initEditor, showProject } from './editor.js';
 import { runTool, addMediaFiles, pickFiles, toast } from './tools.js';
 import * as player from './player.js';
@@ -9,6 +9,8 @@ import { TOOL_ICONS } from './icons.js';
 import { openNewPick, newPickOpen, closeNewPick } from './newpick.js'; // 🔒 Dec 26 2026
 import { closeAudioPage } from './audiopage.js';
 import { meInit, meDraw, mePop, endingOff } from './mepage.js'; // 🔒 Dec 26 2026 (owner's pictures of the ME pages)
+import { QUICK, isQuick, quickIcon, openQuick, quickOpen, closeQuick } from './quick.js'; // 🔒 Dec 26 2026: quick tools
+import { libraryBar, menuRows, toTrash } from './projectbox.js'; // 🔒 Dec 26 2026: search, Trash, project file
 import { openPrompter, prompterOpen, closePrompter } from './prompter.js';
 
 const $ = id => document.getElementById(id);
@@ -83,6 +85,7 @@ async function runHomeTool(k, state) {
   if (state === 'next') return toast('This tool comes in the next update');
   if (state === 'soon') return toast('Coming soon');
   if (k === 'all') return openAllTools();
+  if (isQuick(k)) { history.pushState({ s: 'home', tab, qk: k }, '', '/edit/#quick'); return openQuick(k, { toast, openInEditor: f => { history.back(); setTimeout(() => { closeAllTools(true); startNew({ ratio: 'original' }, [f]); }, 150); } }).catch(() => { toast('Could not open this tool. Check the internet'); history.back(); }); }
   closeAllTools(true);
   if (k === 'prompter') { history.pushState({ s: 'home', tab, prompter: true }, '', '/edit/#teleprompter'); return openPrompter(f => { history.back(); setTimeout(() => startNew({ name: 'Teleprompter' }, [f]), 120); }, toast); } // Dec 24 2026
   if (k === 'desktop') return toast(matchMedia('(min-width:900px)').matches ? 'You are already in the full editor. Tap New video.' : 'Open myrosebd.com/edit on a computer for the full editor', 3500);
@@ -114,6 +117,7 @@ const ALL = [
   ['Video editing', [['new', 'New video', 'ok', 'tabEdit'], ['text', 'Text', 'ok', 'cover'], ['stickers', 'Stickers', 'ok', 'retouch'], ['music', 'Music', 'ok', 'music'], ['filters', 'Filters', 'ok', 'filters'], ['adjust', 'Color', 'ok', 'color'], ['speed', 'Speed', 'ok', 'autocut'], ['anim', 'Animations', 'ok', 'tabTpl'], ['extract', 'Extract audio', 'ok', 'record'], ['reverse', 'Reverse', 'ok', 'shoot'], ['captions', 'Auto captions', 'ok', 'captions'], ['tts', 'Text to voice', 'ok', 'record'], ['retouch', 'Retouch', 'ok', 'retouch'], ['draw', 'Draw', 'ok', 'cover'], ['motionblur', 'Motion blur', 'ok', 'filters']]],
   ['Photo editing', [['photo', 'Edit photo', 'ok', 'photo'], ['cover', 'Cover maker', 'ok', 'cover'], ['crop', 'Crop', 'ok', 'desktop'], ['mask', 'Mask', 'ok', 'all'], ['removebg', 'Remove background', 'ok', 'removebg'], ['t2i', 'Text to image', 'soon', 'aigen']]],
   ['Shoot and record', [['shoot', 'Camera', 'ok', 'shoot'], ['record', 'Record voice', 'ok', 'record'], ['prompter', 'Teleprompter', 'ok', 'captions']]],
+  ...QUICK.map(([n, l]) => [n, l.map(([k, t]) => [k, t, 'ok', 'all'])]),
   ['Quick actions', [['templates', 'Templates', 'ok', 'tabTpl'], ['library', 'My projects', 'ok', 'tabLib'], ['desktop', 'Desktop editor', 'ok', 'desktop']]],
 ];
 const AT_IC = { noise: 'noise', isolate: 'isolate', enhvoice: 'enhvoice', effects: 'effects', aivideo: 'aivideo', new: 'media', text: 'text', stickers: 'stickers', speed: 'speed', anim: 'anim', extract: 'extract', reverse: 'reverse', crop: 'crop', mask: 'mask', shoot: 'camtrack', prompter: 'captions', t2i: 'genmedia', aiimage: 'genmedia' };
@@ -121,7 +125,7 @@ const ALL_COUNT = ALL.reduce((n, s) => n + s[1].length, 0);
 { const i = HOME_TOOLS.findIndex(t => t[0] === 'all'); const el = document.querySelector(`#homeTools button[data-i="${i}"] .nm`); if (el) el.textContent = `All tools (${ALL_COUNT})`; }
 function openAllTools() {
   const el = $('alltools');
-  el.innerHTML = `<div class="at-in"><h2>All tools</h2>${ALL.map(([sec, items]) => `<h3>${sec}</h3><div class="at-grid">${items.map(([k, n, st, ic]) => `<button data-k="${k}" data-st="${st}" class="${st !== 'ok' ? 'dim' : ''}"><span class="c">${(AT_IC[k] && TOOL_ICONS[AT_IC[k]]) || ICONS[ic]}</span>${n}</button>`).join('')}</div>`).join('')}<div style="height:120px"></div></div><button class="at-x" aria-label="Close">✕</button>`;
+  el.innerHTML = `<div class="at-in"><h2>All tools</h2>${ALL.map(([sec, items]) => `<h3>${sec}</h3><div class="at-grid">${items.map(([k, n, st, ic]) => `<button data-k="${k}" data-st="${st}" class="${st !== 'ok' ? 'dim' : ''}"><span class="c">${(AT_IC[k] && TOOL_ICONS[AT_IC[k]]) || quickIcon(k) || ICONS[ic]}</span>${n}</button>`).join('')}</div>`).join('')}<div style="height:120px"></div></div><button class="at-x" aria-label="Close">✕</button>`;
   el.classList.add('on');
   el.querySelector('.at-x').onclick = () => closeAllTools();
   el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => runHomeTool(b.dataset.k, b.dataset.st === 'ok' ? 'free' : b.dataset.st));
@@ -163,6 +167,7 @@ async function drawProjects() {
   $('allProjects').innerHTML = `<div class="chips ctl">${[['all', 'All'], ['video', 'Video'], ['photo', 'Photo']].map(([k, n]) => `<button data-lf="${k}" class="${libFilter === k ? 'a' : ''}">${n}</button>`).join('')}</div>
     <div class="ctl" style="font-weight:700">${shown.length} projects</div>` +
     (shown.length ? shown.map(p => `<div class="lrow pj" data-id="${p.id}"><div class="th" style="background-image:url('${p.thumb || ''}')"></div><div class="tx open"><b>${esc(p.name)}</b><small>${ago(p.updated)}</small><small>✂ ${(p.size / 1048576).toFixed(0)}MB · ${fmtD(p.dur)}</small></div><button class="more" data-more="${p.id}" aria-label="More">⋯</button></div>`).join('') : '<p class="note">No projects yet.</p>');
+  libraryBar($('allProjects'), { toast, redraw: drawProjects, open: async id => { const P = await openProject(id); if (P) { openEditor(P, true); saveNow(); } } });
   $('allProjects').querySelectorAll('[data-lf]').forEach(b => b.onclick = () => { libFilter = b.dataset.lf; drawProjects(); });
   const open = async id => { const P = await openProject(id); if (P) openEditor(P, true); else toast('Could not open the project'); };
   document.querySelectorAll('#recent .pj').forEach(e => e.onclick = () => open(e.dataset.id));
@@ -174,12 +179,13 @@ function projectMenu(id, p) {
   box.innerHTML = `<div class="mh">${esc(p.name)}<div class="sp"></div><button class="ib" id="pmX">✕</button></div><div class="mb list" style="padding:0 14px">
     <button class="row" id="pmOpen" style="width:100%"><div class="ic">▶</div><div class="tx"><b>Open</b></div></button>
     <button class="row" id="pmRen" style="width:100%"><div class="ic">✎</div><div class="tx"><b>Rename</b></div></button>
-    <button class="row" id="pmDel" style="width:100%"><div class="ic">🗑</div><div class="tx"><b>Delete</b><small class="bn">It will be deleted from this device for good</small></div></button></div>`;
+    <button class="row" id="pmDel" style="width:100%"><div class="ic">🗑</div><div class="tx"><b>Delete</b><small class="bn">Goes to Trash for 30 days</small></div></button></div>`;
   m.classList.add('on');
+  menuRows($('pmDel'), id, { toast, close: () => { m.classList.remove('on'); drawProjects(); } });
   $('pmX').onclick = () => m.classList.remove('on');
   $('pmOpen').onclick = async () => { m.classList.remove('on'); const P = await openProject(id); if (P) openEditor(P, true); };
   $('pmRen').onclick = async () => { const n = prompt('Project name', p.name); if (!n || !n.trim()) return; const P = await openProject(id); if (!P) return; P.name = n.trim().slice(0, 60); setProject(P); await saveNow(); m.classList.remove('on'); drawProjects(); };
-  $('pmDel').onclick = async () => { if (!confirm('Delete this project?')) return; await deleteProject(id); m.classList.remove('on'); drawProjects(); };
+  $('pmDel').onclick = async () => { await toTrash(id); toast('Moved to Trash'); m.classList.remove('on'); drawProjects(); };
 }
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -216,6 +222,7 @@ function leaveEditor() {
 }
 window.addEventListener('popstate', e => {
   const st = e.state || {};
+  if (quickOpen()) { closeQuick(); return; }
   if (prompterOpen()) { closePrompter(); return; }
   if (mePop(st)) return;
   if (newPickOpen()) { if (closeNewPick() === 'look') history.pushState({ s: 'home', tab, np: 1 }, '', '/edit/#new'); return; }
