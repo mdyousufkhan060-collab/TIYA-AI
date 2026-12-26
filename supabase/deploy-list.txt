@@ -40,4 +40,7 @@
 # 2026-12-26 11:45 three voice makers answer only our timer or the admin
 # 2026-12-26 17:20 seven short guide videos, each from its own day (_shared/guideVideo.ts); test copies first
 # 2026-12-26 17:30 how to open a shop: always with the video
+# 2026-12-26 17:40 live: seven short guide videos, each from its own day (fb-webhook)
+fb-webhook --no-verify-jwt
 mira-test --no-verify-jwt
+mira-practice --no-verify-jwt

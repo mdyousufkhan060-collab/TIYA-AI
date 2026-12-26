@@ -1573,7 +1573,7 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 🔒 Dec 26 2026 · Notebook of old mistakes: `scripts/old-mistakes.mjs` runs before every build (package.json "build"); lines are only added, never removed. Note: docs/work-notes/2026-12-26-old-mistakes.md
 - 2026-12-26 10:25 🔒 (owner 10:11, OK 10:20) — editor ME pages: public/edit/js/mepage.js, helptext.js, css/me.css, src/lib/editReturn.ts. Corners a little round, our red. Never show invented numbers or a paid plan there. Note: docs/work-notes/2026-12-26-editor-me-pages.md
 - 🔒 Dec 26 2026 — IMPORT products from a website link / Excel (shop admin › Products): src/components/workspace/ImportProducts.tsx, src/lib/productImport.ts, src/lib/productSheet.ts, supabase/functions/product-import, _shared/productFinder.ts. Note: docs/work-notes/2026-12-26-import-products.md
-- 🔒 Dec 26 2026 — MIRA's guide video answer: supabase/functions/_shared/guideVideo.ts
+- 🔒 Dec 26 2026 — MIRA's guide video answer: supabase/functions/_shared/guideVideo.ts (17:40: 7 short videos too, each only from its own public time)
 - 🔒 Dec 26 2026 (owner OK 10:54) — ACCOUNTS page (3.7, was PAYMENTS): ShopAccounts.tsx + ShopMoney.tsx, store_report.discounts; TODAY'S WORK first on the Dashboard: dash/TodaysWork.tsx. Note: docs/work-notes/2026-12-26-accounts-todays-work.md
 - 🔒 Dec 26 2026 11:22 (owner) — security on every upload: scripts/security-doors.mjs in the build, _walls_check() + cron walls-nightly in the database. Never remove a check. Note: docs/work-notes/2026-12-26-security-every-upload.md
 - 2026-12-26 · Shop admin app: the name under the icon = the shop's own name (owner 11:59, replaces "name MY ROSE BD" of Dec 17); the icon stays the black rose · api/admin-manifest.js

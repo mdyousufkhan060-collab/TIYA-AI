@@ -21,6 +21,7 @@ export function guideVideo(now = Date.now()): string {
   const small = open.length ? `
 - SHORT VIDEOS (about 2 minutes, one job each). They ask about one of these jobs → send THAT video, not the long one:
 ${open.map((g) => `  ${shortGuideUrl(g.id)} = when they ask: ${g.ask}. It shows: ${g.shows}.`).join("\n")}
+  With video 7 for "who answers at night": one short true line must be in the reply: এটা চালাতে ROSE Premium বা নিজের ফ্রি Gemini চাবি লাগে।
   Two jobs asked together: the video of the first one; the other in one line. They already got a video and now ask about another job: send that other one.` : "";
   return `OUR GUIDE VIDEO (owner, Dec 26 2026): ${V} — 10 minutes, simple Bangla, shows every part of the shop admin one after another: which bar is for what and where to press.
 - WHEN: they ask HOW it is done, run or used, or where something is: "কিভাবে করব", "কিভাবে চালাব", "এটা কিভাবে কাজ করে", "আমি তো কিছু বুঝি না / পারব কিনা", "শিখিয়ে দিন", "ভিডিও আছে?", "ভিতরে কী কী আছে". Not when they ask the price, what we do, or which design, and not again if this same link is already in the chat (then help with the step where they are stuck).

@@ -13,13 +13,15 @@ Reply to the owner in short, simple Bangla. He reads on a phone. Make ONE video 
 ## The videos and their voices
 | # | Voice file | Page in the admin | Voice | Film | YouTube link |
 |---|---|---|---|---|---|
-| 1 | voice-1-app-shop-details.txt | design → Gmail login → Account → admin → INSTALL ADMIN APP → ☰ shop name → 3.4 STICKER | came Dec 26 2026 | finished (2:19, sent Dec 26 2026) | |
-| 2 | voice-2-product-upload.txt | 2.1 ADD PRODUCT, 11 parts, then the list | came Dec 26 2026 | finished (1:58, sent Dec 26 2026) | |
-| 3 | voice-3-import.txt | 2.1 IMPORT | came Dec 26 2026 | finished (1:40, sent Dec 26 2026) | |
-| 4 | voice-4-orders-fake-check.txt | 01 Today's Work, 3.1, 3.3 Order Shield, 3.2 Incomplete | came Dec 26 2026 | finished (1:42, sent Dec 26 2026) | |
-| 5 | voice-5-courier-invoice-sticker.txt | 3.5 Delivery & Courier, 3.1 COURIER / PRINT, 3.4 | came Dec 26 2026 | finished (1:44, sent Dec 26 2026) | |
-| 6 | voice-6-payments-accounts.txt | 3.7 Accounts | came Dec 26 2026 | finished (2:00, sent Dec 26 2026) | |
-| 7 | voice-7-rose-other-buttons.txt | 04, 05, 06, 07, 08, 09 | came Dec 26 2026 | finished (1:52, sent Dec 26 2026) | |
+| 1 | voice-1-app-shop-details.txt | design → Gmail login → Account → admin → INSTALL ADMIN APP → ☰ shop name → 3.4 STICKER | came Dec 26 2026 | finished (2:19, sent Dec 26 2026) | https://youtube.com/shorts/ijRNfe5L2NE · public Dec 27 2026 10:30 |
+| 2 | voice-2-product-upload.txt | 2.1 ADD PRODUCT, 11 parts, then the list | came Dec 26 2026 | finished (1:58, sent Dec 26 2026) | https://youtube.com/shorts/E82kwQMvt-o · public Dec 28 2026 10:30 |
+| 3 | voice-3-import.txt | 2.1 IMPORT | came Dec 26 2026 | finished (1:40, sent Dec 26 2026) | https://youtube.com/shorts/53E2ls4CgRM · public Dec 29 2026 10:30 |
+| 4 | voice-4-orders-fake-check.txt | 01 Today's Work, 3.1, 3.3 Order Shield, 3.2 Incomplete | came Dec 26 2026 | finished (1:42, sent Dec 26 2026) | https://youtube.com/shorts/ycA0BmuPO7g · public Dec 30 2026 10:30 |
+| 5 | voice-5-courier-invoice-sticker.txt | 3.5 Delivery & Courier, 3.1 COURIER / PRINT, 3.4 | came Dec 26 2026 | finished (1:44, sent Dec 26 2026) | https://youtube.com/shorts/unpenta3U8M · public Dec 31 2026 10:30 |
+| 6 | voice-6-payments-accounts.txt | 3.7 Accounts | came Dec 26 2026 | finished (2:00, sent Dec 26 2026) | https://youtube.com/shorts/KN-h5harnN8 · public Jan 1 2027 10:30 |
+| 7 | voice-7-rose-other-buttons.txt | 04, 05, 06, 07, 08, 09 | came Dec 26 2026 | finished (1:52, sent Dec 26 2026) | https://youtube.com/shorts/gPCPj0OVn-E · public Jan 2 2027 10:30 |
+
+Links read in YouTube Studio Dec 26 2026 17:00 (private until their time). Moved to another day there = change `from` in guideVideo.ts.
 
 Keep this table up to date and push it. When he sends a YouTube link: write it here, then MIRA must know it too
 (supabase/functions/_shared/guideVideo.ts: which question → which video; note docs/work-notes/2026-12-26-guide-video.md). Tick ROSE-Work-List too.
