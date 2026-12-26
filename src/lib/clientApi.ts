@@ -56,6 +56,8 @@ import { brainRecall, buildBrainTools, RECALL_HINT, runBrainTool } from './brain
 import { buildSaveItemTool, runSaveItem } from './saveItemTool';
 import { buildShopTool, runShopTool } from './shopTool';
 import { ackThenRun, isJob } from './ackFirst'; // 🔒 Dec 24 2026: answer first, then work, then the result
+import { heardNow, staleJob } from './freshAsk'; // 🔒 Dec 26 2026 21:36: only what he said NOW is done
+import { lineOpen } from './roseCall';
 import { watchShot } from './shotRescue'; // 🔒 Dec 25 2026: said = done
 import { buildLookTool, runLookTool, lookFromWords, lookLine } from './roseLook'; // 🔒 Dec 25 2026: her colour / the look by voice
 import { buildShotTool, runShotTool, shotChatLine } from './shotTool'; // 🔒 Dec 24 2026: screenshot by voice (phone / PC)
@@ -307,6 +309,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
     }
     case '/api/gemini/chat': {
       const message = String(body?.message || '');
+      heardNow(message); // freshAsk.ts
       if (!message.trim()) return fail(400, 'Invalid request', 'Message cannot be empty.');
       // 🔒 Dec 2 2026 20:50 (owner test): a PC job runs first; ROSE then says the REAL result (pcRoute.ts)
       // Dec 5 2026 (owner): "ইমতিয়াজকে একটা ভয়েস দাও…" → read back, YES, then her voice to WhatsApp (voiceNote.ts)
@@ -1782,7 +1785,7 @@ export class LocalLiveSocket {
       }
       if (strayWhileBusy(this.turnHeard)) this.turnMuted = true; // Dec 6 2026: noise while a PC job runs
       if (!this.turnMuted && isFragment(this.turnHeard, this.lastReply)) this.turnMuted = true; // 🔒 Dec 22 2026: a lone sound / half word is not a question (voiceFragment.ts)
-      if (!this.turnMuted && forOtherRose(this.turnHeard)) this.turnMuted = true; // 🔒 Dec 25 2026: said to the other ROSE (twoRoses.ts)
+      if (!this.turnMuted && forOtherRose(this.turnHeard) && !lineOpen()) this.turnMuted = true; // 🔒 Dec 25 2026: said to the other ROSE (twoRoses.ts)
       if (!this.turnMuted && !needsName() && roomTalk(this.turnHeard, this.convoAt)) {
         this.turnMuted = true;
         this.roomMuted += 1;
@@ -1867,7 +1870,7 @@ export class LocalLiveSocket {
         show: (text) => this.emit({ type: 'notice', text }),
       });
       if (heard || this.turnSaid.trim()) {
-        if (heard) this.talkLog.push({ who: 'HIM', text: heard });
+        if (heard) { this.talkLog.push({ who: 'HIM', text: heard }); heardNow(heard); }
         if (this.turnSaid.trim() && !this.turnMuted) this.talkLog.push({ who: this.speakerName, text: this.turnSaid.trim() });
         this.talkLog = this.talkLog.slice(-12);
       }
@@ -1980,9 +1983,10 @@ export class LocalLiveSocket {
         const ask = lookFromWords(this.turnHeard) || (Date.now() - this.lookAskAt < 6000 && !this.turnHeard.trim() ? {} : null);
         if (ask) { this.sendTool(call.id, call.name, { ok: false, instruction: 'He only asked you to change your colour / look. No phone or PC job is needed. If change_look was not called yet, call it now; then one short warm Bangla line about your new look.' }); continue; }
       }
+      { heardNow(this.turnHeard); const old = staleJob(call.name, call.args as Record<string, unknown>, this.turnHeard); if (old) { vtrace('old_job', `${call.name}: ${this.turnHeard.slice(0, 40)}`); this.sendTool(call.id, call.name, { ok: false, instruction: old }); continue; } } // 🔒 Dec 26 2026 (freshAsk.ts)
       if (call.name === 'change_look') { this.turnLook = true; this.lookAskAt = Date.now(); }
       { const wl = workLine(call.name, call.args); const now = Date.now(); if (wl && !(wl === lastWork.t && now - lastWork.at < 20000)) { lastWork.t = wl; lastWork.at = now; this.emit({ type: 'notice', text: wl }); } } // 🔒 Dec 10 2026 17:20: who is doing what, in the chat
-      if (call.name === 'pc_control' || call.name === 'pc_task') this.turnPc = true;
+      if (call.name === 'pc_control' || call.name === 'pc_task' || call.name === 'call_big_rose') this.turnPc = true; // call_big_rose: the same job went to the PC twice (21:38)
       if (call.name === 'trigger_phone_action') this.turnPhone = true;
       // Dec 5 2026 (owner): "ওকে একটা ভয়েস দাও" — a VOICE message, not a text one (voiceNote.ts; his YES first)
       if (call.name === 'trigger_phone_action' && /whatsapp_message|messenger_message/.test(String((call.args as any)?.action || '')) && (isVoiceAsk(this.turnHeard || '') || hasPendingVoiceNote())) {
@@ -2034,7 +2038,7 @@ export class LocalLiveSocket {
         if (nav) {
           this.emit({ type: 'navigate', command: nav });
           this.sendTool(call.id, call.name, { status: 'navigated', message: (nav as any).confirmBn });
-        }
+        } else this.sendTool(call.id, call.name, { ok: false, instruction: 'That page was not opened. Answer what he really said now.' });
       } else if (call.name === 'save_item') {
         const id = call.id;
         void runSaveItem(call.args).then((resp) => this.sendTool(id, 'save_item', resp));

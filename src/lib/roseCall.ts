@@ -7,6 +7,7 @@
  */
 import { supabase } from './supabase';
 import { roseSide } from './twoRoses';
+import { lastWords } from './freshAsk';
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** 🔒 Dec 26 2026 08:27 (owner): the call is seen on the phone too, with her words in writing (RoseCallOut.tsx) */
@@ -14,7 +15,12 @@ export const CALL_EV = 'rose-call-out';
 export type CallShow = { at: 'ringing' | 'on' | 'said' | 'off'; text: string };
 const show = (at: CallShow['at'], text = '') => { try { window.dispatchEvent(new CustomEvent(CALL_EV, { detail: { at, text } })); } catch { /* no window */ } };
 let callNo = 0; let cutNo = -1; let ringing = '';
+// 🔒 Dec 26 2026 21:36 (owner: "কল দিলে ঠিক হয় না"): the line stays open after her first words, so he can go on talking with her
+let openTill = 0; let running = false;
+export const lineOpen = (): boolean => Date.now() < openTill;
+const HANG = /^(কল|ফোন|লাইন)?(টা)?\s*(কাটো|কেটে দাও|কাট|রাখো|রেখে দাও|রাখি|শেষ|বন্ধ করো|bye|বাই|end call|hang up)[\s।.!]*$/i;
 export function endCall(): void {
+  openTill = 0;
   cutNo = callNo;
   if (ringing) { void supabase.from('rose_calls').update({ status: 'missed' }).eq('id', ringing).eq('status', 'ringing').then(() => undefined); ringing = ''; }
 }
@@ -22,7 +28,7 @@ export function endCall(): void {
 export const HELLO = 'তোমার সাথে কথা বলতে চাই';
 export const isHello = (t: string): boolean => {
   const s = String(t || '').normalize('NFC').replace(/[।.!?,]/g, ' ').replace(/\s+/g, ' ').trim();
-  return !s || s === HELLO.normalize('NFC') || /^(make|give|place)?\s*(a|her a|me a)?\s*(phone )?(call|ring)( her| big rose)?$/i.test(s) || /^(তাকে |ওকে |তোমাকে |আমাকে )?(একটা |একটু )?(কল|ফোন)( (দাও|দে|দেও|দিতে|দিতে বলো|করো|কর|লাগাও))?$/.test(s) || (s.length <= 45 && /কথা (বলতে|বলব|বলবো|বলি|বলবে)/.test(s) && !/(কে|সম্পর্কে|নিয়ে|নিয়ে) /.test(s.replace(/^(তোমাকে|ওকে|তাকে|বড় রোজকে) /, '')));
+  return !s || s === HELLO.normalize('NFC') || /^(হ্যালো|হ্যালো রোজ|hello|hi|connect|call|কথা বলুন|কথা বলো|লাইনে আছো|তুমি লাইনে আছো)$/i.test(s) || /^(make|give|place)?\s*(a|her a|me a)?\s*(phone )?(call|ring)( her| big rose)?$/i.test(s) || /^(তাকে |ওকে |তোমাকে |আমাকে )?(একটা |একটু )?(কল|ফোন)( (দাও|দে|দেও|দিতে|দিতে বলো|করো|কর|লাগাও))?$/.test(s) || (s.length <= 45 && /কথা (বলতে|বলব|বলবো|বলি|বলবে)/.test(s) && !/(কে|সম্পর্কে|নিয়ে|নিয়ে) /.test(s.replace(/^(তোমাকে|ওকে|তাকে|বড় রোজকে) /, '')));
 };
 let asked = 0; // the PC ROSE asked something at this time and waits for his yes / no
 export const callWaits = (): boolean => Date.now() - asked < 180000;
@@ -49,8 +55,17 @@ export function bigRoseAsk(text: string): string | null {
 export async function runCallBigRose(args: { task?: unknown }): Promise<Record<string, unknown>> {
   if (roseSide() !== 'phone') return { ok: false, instruction: 'You ARE the PC ROSE (বড় রোজ). Do the job yourself here.' };
   const task = String(args?.task || '').trim().slice(0, 800);
+  if (HANG.test(task.normalize('NFC'))) { const was = lineOpen() || running; endCall(); if (was) show('off', 'কল শেষ।'); return { ok: true, instruction: was ? 'The call with বড় রোজ is closed. One very short line, then you are ছোট রোজ again.' : 'No call is open. One very short line.' }; }
+  if (running && !isHello(task)) return { ok: false, instruction: 'She is still busy with the job before this one. Say that in one short line; he can say it again in a moment.' };
+  if (running) return { ok: true, already: true, scheduling: 'SILENT', instruction: 'The call is already going, her answer comes in a moment. Say nothing.' }; // the same call came twice (his log 17:06)
+  running = true;
+  try { return await ringHer(task); } finally { running = false; }
+}
+
+const OPEN_LINE = ' THE LINE STAYS OPEN: everything he says next is for her, so call call_big_rose again with his exact words, until he says কল কাটো / রাখো or calls you ছোট রোজ.';
+async function ringHer(task: string): Promise<Record<string, unknown>> {
   asked = 0;
-  const hello = isHello(task);
+  const hello = isHello(task) || (!lineOpen() && bigRoseAsk(lastWords()) === ''); // his own words were only "কল দাও" → no invented job (Dec 26 2026)
   const me = ++callNo;
   const cut = () => cutNo === me;
   const CUT = { ok: false, instruction: 'He ended the call himself on the phone. Say nothing about it unless he asks.' };
@@ -78,8 +93,10 @@ export async function runCallBigRose(args: { task?: unknown }): Promise<Record<s
     if (r?.status === 'done') {
       const answer = String(r.answer || '').trim();
       if (/\?\s*$|\?[^?]{0,30}$/.test(answer)) asked = Date.now();
+      openTill = Date.now() + 180000;
       show('said', answer || 'কাজটা ধরেছি।');
-      return { ok: true, big_rose_said: answer || '(no words)', result: answer, instruction: 'Tell him what বড় রোজ said, in one or two short Bangla sentences, truthfully: only what is written in big_rose_said. If she asks something, ask him that and call this tool again with his answer.' };
+      if (hello) return { ok: true, big_rose_said: answer, instruction: `বড় রোজ is on the line. Say now exactly her words and nothing else: "${answer}".${OPEN_LINE}` };
+      return { ok: true, big_rose_said: answer || '(no words)', result: answer, instruction: 'Tell him what বড় রোজ said, in one or two short Bangla sentences, truthfully: only what is written in big_rose_said. If she asks something, ask him that and call this tool again with his answer.' + OPEN_LINE };
     }
     await wait(i < 20 ? 1000 : 1500);
   }

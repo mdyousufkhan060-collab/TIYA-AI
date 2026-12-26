@@ -9,6 +9,7 @@
  */
 import { pcStep } from './pcAgent';
 import { clickByLooking } from './pcVision';
+import { topicOr } from './videoTopic'; // 🔒 Dec 26 2026: only the topic is searched
 
 type Tauri = { core?: { invoke: (c: string, a?: unknown) => Promise<unknown> } };
 const tauri = (): Tauri | undefined => (window as unknown as { __TAURI__?: Tauri }).__TAURI__;
@@ -95,7 +96,8 @@ export async function ytNextHere(): Promise<{ ok: boolean; text: string }> {
 }
 
 /** a named song while YouTube is open: YouTube's own search box → first video */
-export async function ytSearchHere(q: string): Promise<{ ok: boolean; text: string }> {
+export async function ytSearchHere(q0: string): Promise<{ ok: boolean; text: string }> {
+  const q = topicOr(q0, lastQuery);
   await stepAside();
   const els = await youTubeInFront();
   if (!els) return { ok: false, text: 'YouTube খোলা পাইনি।' };

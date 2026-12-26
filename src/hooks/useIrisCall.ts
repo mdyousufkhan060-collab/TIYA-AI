@@ -5,6 +5,7 @@
  */
 import { useEffect, useRef } from 'react';
 import { setTalkAgent, talkAgent } from '../lib/agentTalk';
+import { heardNow, rafiAsked } from '../lib/freshAsk'; // 🔒 Dec 26 2026: a video in the room never calls him
 
 type Msg = { id: string; role: string; text: string; timestamp: number };
 const NAME = /(রাফি|রাফী|\brafi\b|আইরিস|আইরিশ|আইরীস|ইরিস|\biris\b)/i; // 🔒 Dec 18 2026: new name RAFI, old name still works
@@ -20,6 +21,11 @@ export function useIrisCall(messages: Msg[], isOwner: boolean, openedAt: number,
     window.addEventListener('iris-open-chat', go);
     return () => window.removeEventListener('iris-open-chat', go);
   }, []);
+  const noted = useRef('');
+  useEffect(() => { // every voice and the chat: his newest words (freshAsk.ts)
+    const m = messages[messages.length - 1];
+    if (m?.role === 'user' && noted.current !== m.id && m.timestamp >= openedAt) { noted.current = m.id; heardNow(m.text); }
+  }, [messages, openedAt]);
   useEffect(() => {
     if (!isOwner) return;
     const last = [...messages].reverse().find((m) => m.role === 'user');
@@ -31,7 +37,7 @@ export function useIrisCall(messages: Msg[], isOwner: boolean, openedAt: number,
       window.setTimeout(() => setTalkAgent('rose'), 300); // 23:05 (owner: "দেরি করে আসে")
       return;
     }
-    if (NAME.test(t) && CALL.test(t) && !/(রোজ|\brose\b|চলে যাও|বিদায়)/i.test(t)) { // "আইরিস চলে যাও, রোজকে ডাকো" is ROSE's call
+    if (NAME.test(t) && CALL.test(t) && rafiAsked(t) && !/(রোজ|\brose\b|চলে যাও|বিদায়)/i.test(t)) { // "আইরিস চলে যাও, রোজকে ডাকো" is ROSE's call
       done.current = last.id;
       // 🔒 Dec 18 2026 (owner): the teammate first says her short "be careful" line, then RAFI comes
       window.setTimeout(() => window.dispatchEvent(new Event('iris-call')), 3500);

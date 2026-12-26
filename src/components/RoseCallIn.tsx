@@ -28,10 +28,11 @@ export const RoseCallIn: React.FC<{ userId: string; messages: ChatMessage[]; bus
   const now = useRef(call); now.current = call;
   const seen = useRef<Set<string>>(new Set());
   const stop = useRef<() => void>(() => undefined);
+  const lastEnd = useRef(0); // 🔒 Dec 26 2026: his next sentence on the open line does not ring again
 
   const end = async (status: 'done' | 'declined', answer = '') => {
     const c = now.current; if (!c) return;
-    stop.current(); now.current = null; setCall(null);
+    stop.current(); now.current = null; setCall(null); lastEnd.current = status === 'done' ? Date.now() : 0;
     await supabase.from('rose_calls').update({ status, answer: answer.slice(0, 1600) }).eq('id', c.id);
   };
 
@@ -44,7 +45,8 @@ export const RoseCallIn: React.FC<{ userId: string; messages: ChatMessage[]; bus
       const { data } = await supabase.from('rose_calls').update({ status: 'taken' }).eq('id', r.id).eq('status', 'ringing').select('id');
       if (off || !data?.length) return; // another PC took it
       const c = { id: r.id, ask: r.ask, from: Date.now(), talking: false };
-      now.current = c; setCall(c); stop.current = ring();
+      const going = Date.now() - lastEnd.current < 185000;
+      now.current = c; setCall(c); stop.current = going ? () => undefined : ring();
       window.setTimeout(() => {
         if (now.current?.id !== r.id) return;
         const t = { ...c, from: Date.now(), talking: true };
@@ -52,7 +54,7 @@ export const RoseCallIn: React.FC<{ userId: string; messages: ChatMessage[]; bus
         // 🔒 Dec 26 2026 08:27 (owner): only a call, no job → she is on the line at once (the chat took 20-35 s for a hello)
         if (isHello(r.ask)) { void end('done', HI[Math.floor(Math.random() * HI.length)]); return; }
         window.dispatchEvent(new CustomEvent('rose-send-chat', { detail: { text: r.ask } }));
-      }, 2500);
+      }, going ? 150 : 2500);
     };
     const look = async () => {
       const { data } = await supabase.from('rose_calls').select('id,ask,status,created_at').eq('status', 'ringing').order('created_at', { ascending: false }).limit(1);

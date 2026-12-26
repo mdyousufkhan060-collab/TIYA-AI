@@ -257,7 +257,7 @@ export function buildMemorySummary(
 
   if (recent.length > 0) {
     parts.push(
-      'Recent shared conversation memory (for continuity between voice and chat):\n' +
+      'EARLIER TALK, ALREADY ANSWERED AND FINISHED (only so you know what was said). His first words now are a NEW request: answer those words, not the last line below. Never do, repeat, answer or finish a request from this list again, also not one that looks unfinished, unless he himself speaks of it now:\n' +
         recent
           .map((m) => {
             const speaker = m.role === 'user' ? 'User' : 'ROSE';

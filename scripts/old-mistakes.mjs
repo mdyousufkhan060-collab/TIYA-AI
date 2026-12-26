@@ -5,7 +5,7 @@ import { build } from 'esbuild';
 import { fileURLToPath } from 'url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const stub = { name: 'stub', setup(b) { // the parts that talk to the server or draw the screen are not needed to test the rules
-  b.onResolve({ filter: /(^react$|\/supabase$|\/twoRoses$|\/agentTalkNow$|\/agentBrains\/iris$)/ }, (a) => ({ path: a.path, namespace: 'stub' }));
+  b.onResolve({ filter: /(^react$|\/supabase$|\/twoRoses$|\/agentTalkNow$|\/agentBrains\/iris$|\/pcAgent$|\/shotTool$)/ }, (a) => ({ path: a.path, namespace: 'stub' }));
   b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: 'module.exports = new Proxy({}, { get: () => () => null })', loader: 'js' }));
 } };
 const out = await build({ stdin: { resolveDir: root, contents: `
@@ -13,12 +13,16 @@ const out = await build({ stdin: { resolveDir: root, contents: `
   export { isFragment } from './src/lib/voiceFragment';
   export { commentNotAsked } from './src/lib/commentAsked';
   export { isHello } from './src/lib/roseCall';
+  export { staleJob, rafiAsked, heardNow } from './src/lib/freshAsk';
+  export { saidYes, sendItem } from './src/lib/shotSend';
+  export { videoTopic } from './src/lib/videoTopic';
   export { lookFromWords, LOOK_COLORS } from './src/lib/roseLook';
   export { COURAGE, tapsFor } from './supabase/functions/_shared/tapTalk';` }, bundle: true, write: false, format: 'esm', platform: 'node', plugins: [stub], logLevel: 'error' });
 const m = await import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64'));
 const last = { text: 'ঠিক আছে।', at: 0 };
 const taps = (q, ...r) => m.tapsFor(q, true, ...r).length;
 const beforeApp = m.appTurn(''); m.appSpoke();
+m.staleJob('take_screenshot', { action: 'take' }, 'একটা স্ক্রিনশট নাও');
 const list = [
   ['Dec 26 · silent after a job (colour changed, no voice)', m.appTurn('') === true && beforeApp === false],
   ['Dec 26 · his own words are never taken as an app turn', m.appTurn('গান চালাও') === false],
@@ -35,6 +39,12 @@ const list = [
   ['Dec 26 · price told before the free 15 days', /PRICE LAST/.test(m.COURAGE) && /১৫ দিন/.test(m.COURAGE)],
   ['Dec 26 · promised "no risk of loss"', /HONEST: never promise income/.test(m.COURAGE) && /ঝুঁকি নেই/.test(m.COURAGE)],
   ['Dec 26 · "what do you sell?" had nothing to tap', taps('আপনি কী ধরনের পণ্য বিক্রি করেন?') === 5],
+  ['Dec 26 · Facebook asked, the old screenshot was taken again', !!m.staleJob('take_screenshot', { action: 'take' }, 'তুমি Facebook আইডিতে তিন নম্বর ভিডিওতে ঢোকো') && !m.staleJob('phone_task', {}, 'তুমি Facebook আইডিতে তিন নম্বর ভিডিওতে ঢোকো')],
+  ['Dec 26 · "call big ROSE" also opened Facebook', !!m.staleJob('trigger_phone_action', { app: 'Facebook' }, 'এই রোজ তুমি বড় রোজকে একটা কল দাও')],
+  ['Dec 26 · RAFI came without being called', !m.rafiAsked('রোজ তুমি আমার ফেসবুক আইডিতে যাও') && m.rafiAsked('রাফিকে ডাকো')],
+  ['Dec 26 · a picture is sent only after a clear yes', m.saidYes('হ্যাঁ') && !m.saidYes('না') && !m.saidYes('আজকে আবহাওয়া কেমন') && m.sendItem('1. Send [bottom-right]\n2. Send [bottom-right]') === 0],
+  ['Dec 26 · "turn a video on" typed whole into YouTube', m.videoTopic('ল্যাপটপে একটা ভিডিও অন করো') === ''],
+  ['Dec 26 · "hello" to big ROSE waited 30 s', m.isHello('হ্যালো')],
   ['Dec 26 · a phone number must be written, no tap', taps('আপনার মোবাইল নম্বরটা দেবেন?') === 0],
 ];
 const bad = list.filter(([, ok]) => !ok).map(([n]) => n);

@@ -13,19 +13,20 @@ import { waNumber } from './pcWhatsApp';
 import { vtrace } from './voiceTrace';
 import { inRoseDesktop } from '../components/desktop/DesktopAllow';
 import { PRIVATE_PC, shotFromPeek } from './shotFromPeek'; // 🔒 Dec 26 2026
+import { pressSend, shotReady } from './shotSend'; // 🔒 Dec 26 2026 21:36: after his yes she presses Send herself
 
-export const SCREENSHOT_RULE = `\nSCREENSHOT: when he asks for a screenshot ("স্ক্রিনশট নাও / দাও / তোলো", "এই পেজের ছবি তুলে রাখো", "স্ক্রিনশট নিয়ে WhatsApp-এ দাও"), call take_screenshot, never only say it. If he also names a page or section of ROSE to open first, call navigate_app for it, and take_screenshot right after (it waits for the page). For another app give its name in open_first. He presses Send himself, so never say a picture "was sent". The words "স্ক্রিনশট নিচ্ছি" alone do nothing: the call must come in the SAME turn. Never use customer_inbox or phone_task for a screenshot. SEE: when he asks what is on the screen, whose video / post it is, or to read something there ("স্ক্রিনে কী আছে", "এটা কার ভিডিও", "কী লেখা আছে পড়ো"), call take_screenshot with action see and his question; answer only from what comes back.`;
+export const SCREENSHOT_RULE = `\nSCREENSHOT: when he asks for a screenshot ("স্ক্রিনশট নাও / দাও / তোলো", "এই পেজের ছবি তুলে রাখো", "স্ক্রিনশট নিয়ে WhatsApp-এ দাও"), call take_screenshot, never only say it. If he also names a page or section of ROSE to open first, call navigate_app for it, and take_screenshot right after (it waits for the page). For another app give its name in open_first. The picture is first put in the chat; you ask "পাঠিয়ে দেব?", and only after his yes take_screenshot with action send_now presses Send. Never say a picture "was sent" before that answered sent. The words "স্ক্রিনশট নিচ্ছি" alone do nothing: the call must come in the SAME turn. Never use customer_inbox or phone_task for a screenshot. SEE: when he asks what is on the screen, whose video / post it is, or to read something there ("স্ক্রিনে কী আছে", "এটা কার ভিডিও", "কী লেখা আছে পড়ো"), call take_screenshot with action see and his question; answer only from what comes back.`;
 
 export function buildShotTool(): Record<string, unknown> {
   return {
     name: 'take_screenshot',
     description:
       'Take a picture of the screen of his PHONE or his PC and keep it, and / or put it into WhatsApp or Messenger. Use it for every "স্ক্রিনশট নাও / দাও", also after a ROSE page or another app was opened. ' +
-      'action take = a new screenshot (with send_app it also goes there). action send = put the LAST screenshot into send_app ("ওটা মাকে WhatsApp-এ পাঠাও"). He presses Send himself in WhatsApp / Messenger.',
+      'action take = a new screenshot (with send_app it also goes there). action send = put the LAST screenshot into send_app ("ওটা মাকে WhatsApp-এ পাঠাও"). WhatsApp: after his yes action send_now presses Send. Messenger: he presses Send himself.',
     parameters: {
       type: 'OBJECT',
       properties: {
-        action: { type: 'STRING', enum: ['take', 'send', 'see'], description: 'take a new one, send the last one, or see = look at the screen and tell him what is there (nothing is saved)' },
+        action: { type: 'STRING', enum: ['take', 'send', 'send_now', 'see'], description: 'take a new one, send the last one, send_now = ONLY after you asked "পাঠিয়ে দেব?" and he said yes: press Send, or see = look at the screen and tell him what is there (nothing is saved)' },
         question: { type: 'STRING', description: 'for see: what he wants to know about the screen, in his words' },
         where: { type: 'STRING', enum: ['phone', 'pc'], description: 'whose screen. Leave empty = the device he is talking on. pc only when he says PC / computer / laptop' },
         open_first: { type: 'STRING', description: 'another app to open before the picture, e.g. "Facebook". Never for a page inside ROSE (use navigate_app for that)' },
@@ -109,6 +110,7 @@ async function send(app: 'whatsapp' | 'messenger', contact: string, en = ''): Pr
       r = await nat({ action: 'shot_send', id, app, contact: '' });
       if (r.ok && ways.length) return { ok: true, ready_in: label, instruction: `Not sent yet. "${contact || en}" was not found in the phone contacts, so WhatsApp is open with the picture: he picks the person and presses Send. Tell him this in one short line.` };
     }
+    if (r.ok && app === 'whatsapp' && (contact || en)) { shotReady({ where: 'phone', names: ways, num: waNumber(contact) }); return { ok: true, ready_in: label, needs_yes: true, instruction: `NOT sent yet. The picture stands in the chat of "${contact || en}". Ask him in one short line: "${contact || en}-কে পাঠিয়ে দেব?" When he says yes, call take_screenshot with action send_now at once. Never say it is sent before that answers.` }; }
     return r.ok ? { ok: true, ready_in: label, instruction: `Not sent yet: ${r.text} Tell him this in one short line.` } : no(`It did not work: ${plain(r.text)} Tell him honestly.`, plain(r.text));
   }
   if (last.where !== 'pc') return no('Sending needs the ROSE app 65 or newer on this phone. Say so.');
@@ -116,6 +118,7 @@ async function send(app: 'whatsapp' | 'messenger', contact: string, en = ''): Pr
   const num = app === 'whatsapp' ? waNumber(contact) : '';
   const o = await pcStep('open_url', { url: app === 'messenger' ? 'https://www.messenger.com/' : num ? `https://web.whatsapp.com/send?phone=${num}` : 'https://web.whatsapp.com/' });
   if (o?.status !== 'done') return no(`${label} could not be opened on the PC. The picture is copied, he can press Ctrl+V anywhere.`);
+  if (app === 'whatsapp' && (contact || en)) { shotReady({ where: 'pc', names: contactWays(contact, en), num }); return { ok: true, ready_in: label, needs_yes: true, instruction: `NOT sent yet. WhatsApp is open on the PC and the picture is copied. ${num ? '' : `Ask him to open the chat of "${contact || en}" there. `}Ask: "পাঠিয়ে দেব?" When he says yes, call take_screenshot with action send_now.` }; }
   return { ok: true, ready_in: label, instruction: `NOT sent yet. ${label} is open on the PC and the picture is copied. Tell him: ${num ? '' : 'চ্যাটটা খুলে '}Ctrl+V চেপে Enter দিন।` };
 }
 
@@ -132,6 +135,8 @@ async function shotNow(args: any): Promise<Record<string, unknown>> {
     const contact = String(args?.contact || '').trim().slice(0, 80);
     const en = String(args?.contact_en || '').trim().slice(0, 80);
     if (args?.action === 'see') return await (await import('./phoneEyes')).seeScreen(args?.where === 'pc' || (args?.where !== 'phone' && !appVersion() && inRoseDesktop()) ? 'pc' : 'phone', String(args?.question || ''));
+    if (args?.action === 'send_now') return await pressSend();
+    shotReady(null);
     if (args?.action === 'send') return app ? await send(app, contact, en) : no('Ask him: WhatsApp-এ না Messenger-এ?');
     const v = appVersion();
     const pc = args?.where === 'pc' || (args?.where !== 'phone' && !v && inRoseDesktop());
@@ -165,7 +170,8 @@ async function shotNow(args: any): Promise<Record<string, unknown>> {
 
 /** the line in the chat, also used when no model words the result */
 export function shotChatLine(r: Record<string, unknown>): string {
-  if (r.ready_in) return `📸 স্ক্রিনশট ${String(r.ready_in)}-এ তৈরি, Send আপনি চাপবেন।`;
+  if (r.sent) return '✅ স্ক্রিনশট পাঠানো হয়েছে।';
+  if (r.ready_in) return r.needs_yes ? `📸 স্ক্রিনশট ${String(r.ready_in)}-এ তৈরি। পাঠাতে "হ্যাঁ" বলুন।` : `📸 স্ক্রিনশট ${String(r.ready_in)}-এ তৈরি, Send আপনি চাপবেন।`;
   if (r.taken === 'pc') return `📸 পিসির স্ক্রিনশট রাখা হয়েছে${/Downloads/.test(String(r.instruction)) ? ': Downloads › ROSE' : /Pictures/.test(String(r.instruction)) ? ': Pictures › ROSE' : ''}`;
   if (r.taken) return '📸 স্ক্রিনশট রাখা হয়েছে: গ্যালারি › ROSE';
   if (r.why) return `📸 স্ক্রিনশট হয়নি: ${String(r.why)}`;

@@ -1,3 +1,4 @@
+import { rafiAsked } from '../lib/freshAsk';
 import { MainTab, SettingsPageId } from '../types/tiya';
 import { isNewAdAsk, rememberAdAsk } from '../lib/adVoice';
 
@@ -538,6 +539,7 @@ export function validateNavigateToolArgs(args: unknown): NavigationCommand | nul
   const obj = args as Record<string, unknown>;
   // 🔒 Dec 15 2026 (owner): "আইরিসকে ডাকো" → home, then IRIS arrives (IrisButton listens; it shows only for the owner)
   if (obj.tab === 'iris' || obj.page === 'iris') {
+    if (!rafiAsked()) return null; // 🔒 Dec 26 2026: only when he really calls him (freshAsk.ts)
     try { window.setTimeout(() => window.dispatchEvent(new Event('iris-call')), 350); } catch { /* */ }
     return { type: 'open', tab: 'home', confirmBn: 'রাফিকে ডাকছি…' };
   }

@@ -9,12 +9,13 @@ import { supabase } from '../../lib/supabase';
 const KEY = 'iris-upgrades-seen';
 export function floatUpgradesIfNew(): () => void {
   const t = window.setTimeout(() => {
-    void supabase.from('agent_upgrades').select('id').eq('status', 'new').limit(10).then(({ data }) => {
+    void supabase.from('agent_upgrades').select('id').eq('status', 'new').gte('created_at', new Date(Date.now() - 2 * 86400000).toISOString()).limit(10).then(({ data }) => {
       const ids = (data || []).map((x: { id: string }) => x.id);
       if (!ids.length) return;
       let seen: string[] = [];
       try { seen = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { seen = []; }
       if (ids.every((id) => seen.includes(id))) return;
+      if ((window as unknown as { __roseVoiceOn?: boolean }).__roseVoiceOn) return; // 🔒 Dec 26 2026: never in the middle of a talk
       try { localStorage.setItem(KEY, JSON.stringify([...new Set([...seen, ...ids])].slice(-60))); } catch { /* private mode */ }
       window.dispatchEvent(new Event('iris-call'));
     });

@@ -2,6 +2,7 @@
 // দুই সাইডে দেখাবে — শুধু তার গুলোই"). "মিরাকে ডাকো" → MIRA comes (PC: big orb stage over the office, AgentStage.tsx;
 // phone: she arrives with light, AgentArrive.tsx) and the text chat answers AS her (her job, her way) until he says
 // "রোজকে ডাকো" / "ফিরে আসো". Own file. Read-only: calling never starts a task by itself.
+import { lastWords, rafiAsked } from './freshAsk';
 import { AGENTS } from './agents';
 import { MIRA_BRAIN } from './agentBrains/mira';
 import { ARIN_BRAIN } from './agentBrains/arin';
@@ -136,6 +137,7 @@ export function buildSwitchSpeakerTool(): Record<string, unknown> {
 export function runSwitchSpeaker(args: any): Record<string, unknown> {
   const who = String(args?.who || '').toLowerCase();
   if (who === 'iris' && irisAllowed()) { // Dec 15 2026: IRIS comes with his entrance (IrisButton)
+    if (!rafiAsked()) return { ok: false, instruction: `RAFI was NOT called: he did not ask for him. His words now: "${lastWords().slice(0, 200)}". Do what he said, and do not speak of RAFI.` }; // 🔒 Dec 26 2026 (freshAsk.ts)
     if (talkAgent() === 'iris') return { ok: true, instruction: 'RAFI is already talking with him. Answer as RAFI.' };
     window.dispatchEvent(new Event('iris-call'));
     return { ok: true, instruction: 'Done: RAFI (formerly IRIS) is coming on his screen. Say ONLY one short, fresh, dramatic warning line in your own words, to him by his name only (ইউসুফ — never ভাই / বস / স্যার; Dec 20 2026 owner), like a shiver before a scary guest — never the same line twice (e.g. the feeling of "সাবধানে ইউসুফ, ভয়ংকর রাফি আসছে…"). Nothing else.' };
