@@ -43,7 +43,7 @@ import { buildPcTool, runPcTool } from '../lib/pcTool';
 import { buildSwitchSpeakerTool, runSwitchSpeaker } from '../lib/agentTalk';
 import { buildShowShopsTool, runShowShops } from '../lib/shopShow';
 import { buildPcAgentTool, runPcAgent } from '../lib/pcAgent';
-import { buildCallBigRoseTool, runCallBigRose } from '../lib/roseCall'; // 🔒 Dec 26 2026
+import { runPcJob } from '../lib/phonePc'; // 🔒 Dec 27 2026
 import { inAppSearch } from '../lib/currentApp';
 import { buildPhoneAgentTool, runPhoneAgent } from '../lib/phoneAgent';
 import { routePcMessage, pcFirstAsk } from '../lib/pcRoute';
@@ -528,7 +528,7 @@ export function usePremiumVoice(opts: Options) {
           ...(lastLanguageLine() ? [{ role: 'system' as const, content: lastLanguageLine() }] : []),
           { role: 'user', content: note ? `[App result, not his words] ${input}` : input },
         ],
-        web ? { forVoice: true, maxTokens: 500, live: true } : { forVoice: true, maxTokens: 300, tools: [phoneActionToolDeclaration(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildCallBigRoseTool(), buildPhoneAgentTool(), buildSwitchSpeakerTool(), buildLookTool(), buildShowShopsTool()] },
+        web ? { forVoice: true, maxTokens: 500, live: true } : { forVoice: true, maxTokens: 300, tools: [phoneActionToolDeclaration(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildSwitchSpeakerTool(), buildLookTool(), buildShowShopsTool()] },
       );
       if (!activeRef.current) return;
       if (typeof res.voiceLeft === 'number' || typeof res.textLeft === 'number') {
@@ -552,11 +552,11 @@ export function usePremiumVoice(opts: Options) {
       }
       // Dec 2 2026: save_item → save it, then ROSE says the result in her own words (same "[App result]" turn as phone steps)
       // Dec 2 2026 14:40 (owner): shop_control → read / run his shop website, then ROSE says the result
-      const shopCall = !action && !note ? (res.calls || []).find((c) => c.name === 'take_screenshot' || c.name === 'shop_control' || c.name === 'customer_inbox' || c.name === 'make_bill' || c.name === 'pc_control' || c.name === 'pc_task' || c.name === 'phone_task' || c.name === 'call_big_rose') : undefined;
+      const shopCall = !action && !note ? (res.calls || []).find((c) => c.name === 'take_screenshot' || c.name === 'shop_control' || c.name === 'customer_inbox' || c.name === 'make_bill' || c.name === 'pc_control' || c.name === 'pc_task' || c.name === 'phone_task') : undefined;
       if (shopCall) {
         // 🔒 Dec 24 2026 (owner): she says she heard him while the job runs (ackFirst.ts), then the result
         const heard = getReplyMode() === 'text' ? Promise.resolve() : Promise.resolve(speakRef.current?.(ackLine(shopCall.name, shopCall.args))).catch(() => undefined);
-        const r = shopCall.name === 'call_big_rose' ? await runCallBigRose(shopCall.args || {}) : shopCall.name === 'take_screenshot' ? await runShotTool(shopCall.args) : shopCall.name === 'customer_inbox' ? await runCustomerInbox(shopCall.args) : shopCall.name === 'make_bill' ? await runBillTool(shopCall.args) : shopCall.name === 'phone_task' ? await runPhoneAgent(shopCall.args) : shopCall.name === 'pc_task' ? await runPcAgent(shopCall.args) : shopCall.name === 'pc_control' ? await runPcTool(shopCall.args) : await runShopTool(shopCall.args);
+        const r = shopCall.name === 'take_screenshot' ? await runShotTool(shopCall.args) : shopCall.name === 'customer_inbox' ? await runCustomerInbox(shopCall.args) : shopCall.name === 'make_bill' ? await runBillTool(shopCall.args) : shopCall.name === 'phone_task' ? await runPhoneAgent(shopCall.args) : shopCall.name === 'pc_task' ? await runPcJob('pc_task', shopCall.args as any) : shopCall.name === 'pc_control' ? await runPcJob('pc_control', shopCall.args as any) : await runShopTool(shopCall.args);
         await heard;
         if (talkAtAsk !== talkRef.current || !activeRef.current) return;
         await runTurn(`${shopCall.name} result: ${JSON.stringify(r)}`, true);

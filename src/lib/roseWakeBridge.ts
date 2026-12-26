@@ -16,6 +16,7 @@ import { markWake, startWake, stopWake, wakeOff, wakeRunning } from './roseWake'
 import { quietOn, setQuiet } from './quietMode';
 import { isVoiceMuted } from './voiceMute';
 import { talkAgent } from './agentTalk';
+import { talkingOnPhone } from './whereHeTalks'; // 🔒 Dec 27 2026: one ROSE, only the device he talks to answers
 
 // 🔒 Dec 13 2026 15:23 (owner: "প্রথমবার রোজ ডাকলে শোনে, কাজের পরে আবার ডাকলে আর শোনে না… মিনিমাইজ করে রাখলেও ডাকলে যেন আসে"):
 // on the PC the "রোজ" listener now also runs whenever ROSE's voice is NOT on (after a job, after the talk ended, minimized)
@@ -52,11 +53,14 @@ function onWake(score: number): void {
   if (quietOn()) { setQuiet(false); window.dispatchEvent(new Event('rose-bubble-talk')); return; }
   if (inRoseDesktop() && !voiceActive() && !isVoiceMuted()) {
     if (wakeSleeping() || score < IDLE_WAKE_MIN) return; // 00:15: off means off; only a clear call
+    void talkingOnPhone().then((phone) => {
+    if (phone || voiceActive()) return;
     // front, glow, listen (rose-bubble-talk: App goes home and starts the voice)
     void ((window as unknown as { __TAURI__?: TauriCore }).__TAURI__?.core?.invoke('care_show').catch(() => undefined));
     window.dispatchEvent(new CustomEvent('rose-stage-show', { detail: { id: talkAgent() || 'rose', wake: true } }));
     pcMediaPause();
     window.dispatchEvent(new Event('rose-bubble-talk'));
+    });
     return;
   }
   if (micResting()) {

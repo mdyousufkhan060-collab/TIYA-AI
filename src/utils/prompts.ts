@@ -1,4 +1,4 @@
-import { twoRosesRule } from '../lib/twoRoses';
+import { oneRoseRule } from '../lib/oneRose';
 import { cleanOwnerTitle } from './roseFiles/ownerName';
 import { personalityRules } from './roseFiles/personalities';
 import { setPetNamesAllowed } from './roseFiles/petNames';
@@ -238,6 +238,7 @@ export function buildMemorySummary(
   messages: ChatMessage[],
   memories: MemoryItem[] = [],
   maxItems = 12,
+  mode: 'voice' | 'chat' = 'chat',
 ): string {
   const parts: string[] = [];
 
@@ -251,8 +252,11 @@ export function buildMemorySummary(
     );
   }
 
+  // 🔒 Dec 27 2026 (owner's screenshots 02:21: a job of 22:56 was started again at 02:19): only the talk of the last 40 minutes
+  // is given to a new voice talk; older things she looks up herself (brain_recall) when he speaks of them
+  const fresh = mode === 'voice' ? Date.now() - 40 * 60000 : 0;
   const recent = messages
-    .filter((m) => m.role === 'user' || m.role === 'assistant')
+    .filter((m) => (m.role === 'user' || m.role === 'assistant') && !m.pendingAction && !/^⚙️/.test(m.text) && (m.timestamp || 0) >= fresh)
     .slice(-maxItems);
 
   if (recent.length > 0) {
@@ -283,7 +287,7 @@ export function buildTiyaSystemPrompt(
   const userName = settings.yourName.trim();
   const defaultLang = settings.language || 'Bengali';
   const dialectInfo = BENGALI_DIALECTS.find((d) => d.id === settings.bengaliDialect);
-  const memoryBlock = buildMemorySummary(recentMessages, memories);
+  const memoryBlock = buildMemorySummary(recentMessages, memories, 12, mode === 'voice' ? 'voice' : 'chat');
   const { personality, affection, isMinor } = resolveEffectivePersona(settings, userAge);
 
   const customNote =
@@ -364,7 +368,7 @@ export function buildTiyaSystemPrompt(
     ...(!isOwner ? [USER_FB_RULES, ...(userMode() === 'business' ? [BIZ_FB_NOTE] : [])] : []), // Dec 12 7:10 PM (owner): Business users too; 7:17 PM: Business is automatic
     `You are ${assistantName} (Bengali: রোজ), a warm, intelligent, female personal AI assistant made in Bangladesh by MD Yousuf Khan. Your name is ROSE / রোজ; never call yourself TIYA or রোজ.`,
     localTimeLine(),
-    twoRosesRule(), // 🔒 Dec 25 2026 (owner): ছোট রোজ on the phone, বড় রোজ on the PC (lib/twoRoses.ts)
+    oneRoseRule(), // 🔒 Dec 27 2026 (owner): one ROSE on the phone and the PC (lib/oneRose.ts)
     NEWS_RULE, // 🔒 Dec 20 2026: news only from the LIVE VIEW (roseFiles/newsRule.ts)
     myVoiceHelpRule(), // 🔒 Dec 22 2026 (owner): mishearing → tell once about MY VOICE 10 s (roseFiles/myVoiceHelp.ts)
     KIND_REFUSAL_RULE, // 🔒 Dec 22 2026 (owner): every user, every agent — no harmful jobs, refused warmly (roseFiles/kindRefusal.ts)

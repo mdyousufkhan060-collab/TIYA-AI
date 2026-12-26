@@ -203,7 +203,7 @@ const STEP_TITLES: Array<[RegExp, string]> = [
   [/^tap item|^tap |^press /i, 'Tap'],
   [/^scroll/i, 'Scroll'],
   [/^go back|^back$/i, 'Back'],
-  [/^reply (to )?comment/i, 'Reply to comment'],
+  [/^reply (to )?(all )?comment/i, 'Reply to comments'],
   [/^(check|read|show) (new )?comments?|^open (my )?(latest|first|newest)/i, 'Comments'],
   [/^(list|show|count) (gallery )?videos|^gallery videos/i, 'Gallery videos'],
   [/^(prepare|describe|check) video/i, 'Video words'],

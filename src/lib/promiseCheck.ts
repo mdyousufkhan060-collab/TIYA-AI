@@ -11,7 +11,7 @@ import { promisesJob } from './voiceRules';
 const lastRun = () => (window as unknown as { __rosePcLastRunAt?: number }).__rosePcLastRunAt || 0;
 
 export function watchPromise(heard: string, said: string, sayBack: (text: string) => void): void {
-  if (!(window as unknown as { __TAURI__?: unknown }).__TAURI__) return; // the PC app only
+  if (!(window as unknown as { __TAURI__?: unknown }).__TAURI__ && !/পিসি|ল্যাপটপ|কম্পিউটার|laptop|computer/i.test(heard)) return; // the PC app, and (Dec 27 2026) a PC job said on the phone
   if (!heard || !promisesJob(said)) return;
   const from = Date.now() - 6000; // the job may have started while she was still talking
   setTimeout(() => {

@@ -16,7 +16,7 @@ export const mediaSite = () => site;
 export function startAdSkip(): void {
   const me = ++running;
   const until = Date.now() + 90 * 60000;
-  let yt = true;
+  let yt = true; let away = 0;
   const tick = async () => {
     if (me !== running || !pcMediaPlaying() || Date.now() > until) return;
     try {
@@ -40,7 +40,9 @@ export function startAdSkip(): void {
     } catch { /* try again next time */ }
     // Dec 3 11:37 (owner test log): YouTube behind another window for 30 min was read every 7 s for nothing —
     // when YouTube is not in front, look only every 20 s
-    window.setTimeout(() => void tick(), yt ? 5000 : 20000);
+    // 🔒 Dec 27 2026 (owner: the laptop gets slow; log 26 Dec 23:15-23:28: a look every 22 s for nothing): the longer YouTube is away, the rarer the look
+    away = yt ? 0 : away + 1;
+    window.setTimeout(() => void tick(), yt ? 5000 : Math.min(180000, 20000 * away));
   };
   window.setTimeout(() => void tick(), 4000);
 }

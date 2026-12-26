@@ -148,7 +148,8 @@ import { getSpeechRecognitionLang } from './utils/transcriptBuffer';
 import { PcControlPage } from './components/desktop/PcControl';
 import { DesktopAllow } from './components/desktop/DesktopAllow';
 import { startBubbleBridge, setMicRest, micResting, pcMediaPause } from './lib/pcBubble';
-import { cloudSource, localSource, otherRoseRows } from './lib/twoRoses';
+import { cloudSource, localSource } from './lib/oneRose'; // 🔒 Dec 27 2026: one ROSE, one talk
+import { startPcBattery } from './lib/pcBattery';
 import { startRoseWake, listenForName, setVoiceStateGetter, wakeCheckNow } from './lib/roseWakeBridge';
 import { startBubbleOnMinimize } from './lib/pcBubbleAuto';
 import { isQuietOrder, quietOn, setQuiet } from './lib/quietMode';
@@ -165,10 +166,6 @@ import { startCareSync } from './lib/smartCare';
 import { PcLiteHome, PcLiteSide, usePcLight, type PcLiteNav } from './components/desktop/PcLite';
 import { PcBizMenu } from './components/desktop/PcBizMenu';
 import { AgentArrive } from './components/AgentArrive';
-import { RoseCallIn } from './components/RoseCallIn'; // 🔒 Dec 26 2026: the phone ROSE rings this PC ROSE
-import { RoseCallOut } from './components/RoseCallOut'; // 🔒 Dec 26 2026: the same call seen on the phone
-import { bigRoseAsk, runCallBigRose } from './lib/roseCall';
-import { roseSide } from './lib/twoRoses';
 import { LookStage } from './components/look/LookStage'; // 🔒 Dec 25 2026 (owner OK): entry scenes; old look = AgentStage
 import { agentPersona, agentTop, talkAgent, AGENT_VOICE } from './lib/agentTalk';
 import { usePanelLight } from './hooks/usePanelLight';
@@ -199,8 +196,10 @@ function makeId(): string {
 
 /** A long phone-action result (a screen with 30+ buttons) becomes one short line in the chat. */
 function shortActionNote(text: string): string {
-  const t = String(text || '').trim();
+  // 🔒 Dec 27 2026 (owner's screenshot): the app's English notes for ROSE are never shown in the card
+  const t = String(text || '').split(/\n?\s*(?:Tell him|SAY THIS|Say this|Say it|ASK HIM|Then ask|Do not )/)[0].trim();
   if (t.length <= 140) return t;
+  if (/কমেন্ট|রিপ্লাই/.test(t.slice(0, 80))) { const u = t.slice(0, 170); const cut = Math.max(u.lastIndexOf('।'), u.lastIndexOf(';')); return (cut > 30 ? u.slice(0, cut) : u.slice(0, u.lastIndexOf(' '))) + '।'; }
   const items = (t.match(/(?:^|\s)\d+\.\s/g) || []).length;
   const app = (t.match(/app:\s*([\w.]+)/) || [])[1] || '';
   const name = /facebook/i.test(app) ? 'Facebook' : /youtube/i.test(app) ? 'YouTube' : /instagram/i.test(app) ? 'Instagram' : /tiktok|musically/i.test(app) ? 'TikTok' : app;
@@ -956,6 +955,7 @@ export default function App() {
   const voiceStateNowRef = useRef(voiceState);
   voiceStateNowRef.current = voiceState;
   useIrisArrive(toggleVoice, sendActionFeedbackToLive, voiceStateNowRef); // Dec 15 2026 23:05 (owner): IRIS talks live, never recorded
+  useEffect(() => { if (session?.user?.id) void startPcBattery(); }, [session?.user?.id]); // 🔒 Dec 27 2026: PC app only (pcBattery.ts)
   useEffect(() => { wakeCheckNow(); }, [voiceState]); // 🔒 Dec 13 2026: voice ended → listen for "রোজ" at once (roseWakeBridge)
   // 🔒 Dec 10 2026 16:29 (owner: "মিরা আইসা সরে যায়, রোজ কথা বলে — প্রত্যেকের কথা আলাদা, রোজ কোনো কথা বলবে না"): when an
   // agent is called (or ROSE is called back) during a LIVE voice talk, the talk restarts by itself after ROSE's short line,
@@ -1417,7 +1417,6 @@ export default function App() {
       .from('user_chat_messages')
       .select('id,role,text,source,ts')
       .eq('user_id', uid)
-      .not('source', 'like', otherRoseRows()) // 🔒 Dec 25 2026: phone and PC have separate talks (twoRoses.ts)
       .order('ts', { ascending: false })
       .limit(200);
     if (error) throw error;
@@ -2078,19 +2077,6 @@ export default function App() {
     async (text: string) => {
       setChatError('');
 
-      // 🔒 Dec 26 2026 (owner): typed on the phone "বড় রোজকে ফোন দাও / বলো …" → the PC ROSE is rung (roseCall.ts)
-      const ringAsk = bigRoseAsk(text);
-      if (ringAsk !== null) {
-        const wid = makeId();
-        updateMessages((prev) => [...prev,
-          { id: makeId(), role: 'user', text, timestamp: Date.now(), source: 'chat' },
-          { id: wid, role: 'assistant', text: '📞 বড় রোজকে কল দিচ্ছি…', timestamp: Date.now() + 1, source: 'chat' }]);
-        const r = await runCallBigRose({ task: ringAsk });
-        const said = r.ok ? `বড় রোজ: ${String(r.result || 'কাজটা ধরেছি।')}` : /did not pick up/.test(String(r.instruction)) ? 'বড় রোজ ধরল না। ল্যাপটপ বন্ধ, নাহয় সেখানে একই Gmail-এ ROSE খোলা নেই। কাজটা হয়নি।' : /still working/.test(String(r.instruction)) ? 'বড় রোজ ধরেছে, কাজটা এখনো চলছে।' : 'বড় রোজকে এখন ফোন দেওয়া গেল না, একটু পরে আবার বলুন।';
-        updateMessages((prev) => prev.map((m) => (m.id === wid ? { ...m, text: said } : m)));
-        return;
-      }
-
       // LOCKED (owner, Nov 30 2026): "শুধু টাইপ করে বলো" / "শুধু মুখে বলো" / "দুটোই দাও" typed → REPLY STYLE changes at once
       // (no AI call); the latest order wins over the Settings button (replyMode.ts)
       const rm = catchReplyMode(text);
@@ -2633,7 +2619,7 @@ export default function App() {
       chatSyncedRef.current = new Set();
       chatTextRef.current = new Map();
       persistChatSynced(uid);
-      void supabase.from('user_chat_messages').delete().eq('user_id', uid).not('source', 'like', otherRoseRows()).then(() => undefined, () => undefined);
+      void supabase.from('user_chat_messages').delete().eq('user_id', uid).then(() => undefined, () => undefined);
     }
     try { window.dispatchEvent(new Event('rose-chat-cleared')); } catch { /* ignore */ }
   }, [session?.user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -3326,8 +3312,6 @@ export default function App() {
       />}
       {/* 🔒 Dec 10 2026 (owner): on the phone an agent who gets a job arrives with light (AgentArrive.tsx); the PC shows it in the office */}
       {!desktopMode && !pcLite && session?.user?.id && <AgentArrive userId={session.user.id} />}
-      {session?.user?.id && roseSide() === 'phone' && <RoseCallOut />}
-      {session?.user?.id && roseSide() === 'pc' && <RoseCallIn userId={session.user.id} messages={messages} busy={isSendingChat} />}
       {/* 🔒 Dec 20 2026 13:13 (owner OK): news LIVE VIEW — full screen on the phone, right side on the PC (NewsLiveView.tsx) */}
       {session?.user?.id && (
         <NewsLiveView

@@ -19,7 +19,7 @@ const APPS: Array<[RegExp, string, string]> = [
   [/^(এজ|মাইক্রোসফট\s*এজ|edge)$/i, 'edge', 'Edge'],
 ];
 const OPEN = /^(.{2,30}?)\s*(টা|টি)?\s*(খোলো|খোল|খুলো|খুলে দাও|খুলে দাও|ওপেন করো|ওপেন কর|ওপেন|open|চালু করো|চালু কর)\s*[।!.]?$/i;
-const FILLER = /^(পিসিতে|পিসি তে|কম্পিউটারে|রোজ|রোজা|rose|একটু|প্লিজ|please)\s+/i;
+const FILLER = /^(পিসিতে|পিসি তে|পিসির|কম্পিউটারে|কম্পিউটারের|ল্যাপটপে|ল্যাপটপের|এখন|তুমি|রোজ|রোজা|rose|একটু|প্লিজ|please)\s+/i;
 
 const VOL_UP = /(ভলিউম|volume|আওয়াজ|আওয়াজ|সাউন্ড|sound).{0,12}(বাড়া|বাড়া|বাড়িয়ে|বাড়িয়ে|বেশি|up|জোরে)/i;
 const VOL_DOWN = /(ভলিউম|volume|আওয়াজ|আওয়াজ|সাউন্ড|sound).{0,12}(কমা|কমিয়ে|কম কর|down|আস্তে)/i;
@@ -38,8 +38,8 @@ const BACK = /^(রোজ\s*)?(ফিরে আসো|ফিরে এসো|ব
 
 /** a short, clear one-step PC order → done right away (about 1 s); else null (the brain takes it) */
 export async function fastPc(message: string): Promise<string | null> {
-  const m = String(message || '').trim().replace(FILLER, '').replace(FILLER, '');
-  if (!m || m.length > 40) return null;
+  const m = String(message || '').trim().replace(FILLER, '').replace(FILLER, '').replace(FILLER, '');
+  if (!m || m.length > 44) return null;
 
   // the video / song ROSE started (local, instant)
   if (BACK.test(m)) { const paused = pcBack(); return paused ? 'ফিরে এসেছি, ভিডিওটা থামিয়ে দিয়েছি ✅' : 'এই তো ফিরে এসেছি ✅'; }

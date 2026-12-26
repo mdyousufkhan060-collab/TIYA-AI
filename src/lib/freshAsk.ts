@@ -6,7 +6,8 @@
  * RAFI comes only when his own short sentence calls him, never from a video or the TV talking in the room. Own file; clientApi.ts, agentTalk.ts,
  * tiyaNavigation.ts, useIrisCall.ts and upgradeFloat.ts only ask it.
  */
-import { lineOpen } from './roseCall';
+
+import { plainAsk } from './oneRose';
 
 let words = ''; let at = 0;
 /** the newest thing he really said (live voice and typed) */
@@ -16,17 +17,21 @@ export const lastWordsAt = (): number => at;
 export const lastWords = (ms = 60000): string => (Date.now() - at < ms ? words : '');
 
 const SHOT = /স্ক্র[িী]ন|শ[টর]্?ট?\s*(নাও|নে|দাও|তোল|মার)|ছবি|screen|shot|photo|picture|হো?[য়য]াটস|whats\s*app|মেসেঞ্জার|ম্যাসেঞ্জার|messenger|আবার|আরেক/i;
-const BIG_KE = /(?:ব(?:ড়|ড\u09BC|র)ো?|ল্যাপটপের|পিসির|কম্পিউটারের|boro|big)\s*(?:রোজ|রোজা|rose)\s*(?:কে|ke|র কাছে)/i;
 const DEVICE = /^(trigger_phone_action|phone_task|pc_control|pc_task|take_screenshot|navigate_app|change_look)$/;
 let shotAt = 0;
+// 🔒 Dec 27 2026 (owner's screenshots 02:21): "দুই নম্বর ভিডিওতে রিপ্লাই কমেন্ট করো" → she also opened the customers' messages, a job of three
+// hours before. The customers' box opens only when his words now are about messages / customers, never beside a video, comment, song or PC job.
+const R = (re: RegExp) => new RegExp(re.source.normalize('NFC'), re.flags); // ড় / য় are written two ways
+const OTHER_JOB = R(/কমেন্ট|কমেণ্ট|মন্তব্য|ভিডিও|পোস্ট|রিল|পিসি|ল্যাপটপ|কম্পিউটার|গান|ওয়াজ|ইউটিউব|স্ক্রিন|comment|video|post|laptop|computer|youtube|(?<![a-z])pc(?![a-z])/i);
+const MSG_JOB = R(/মেসেজ|ম্যাসেজ|মেসেন্জার|মেসেঞ্জার|ম্যাসেঞ্জার|ম্যাসেনজার|ইনবক্স|কাস্টমার|কাষ্টমার|গ্রাহক|নক দি|নক কর|হো?য়াটস|হোয়াটস|message|messenger|inbox|customer|whats/i);
 
 /** '' = this job fits what he said now; else the note for her, and the job does not run */
 export function staleJob(name: string, args: Record<string, unknown> | undefined, heard: string): string {
   const h = String(heard || '').normalize('NFC').trim() || lastWords();
+  if (h && name === 'customer_inbox' && args?.confirmed !== true && OTHER_JOB.test(h) && !MSG_JOB.test(h)) return `NOT done: he did not ask about customers' messages now. His words now: "${h.slice(0, 200)}". Do only this. Say nothing about messages or customers.`;
+  if (h && DEVICE.test(name) && plainAsk(h) === '') return `NOT done: he only called you ("${h.slice(0, 80)}"), there is no job in it. You are the one ROSE: answer warmly in one short line and ask what to do.`;
   if (h && DEVICE.test(name) && args?.action !== 'send_now') {
     const shot = name === 'take_screenshot';
-    if (BIG_KE.test(h) && !(shot && SHOT.test(h))) return `NOT done: this is not what he said now. His words now: "${h.slice(0, 200)}". That is for বড় রোজ: only call_big_rose. If you already called her, just tell him her words. Never go back to an earlier request.`;
-    if (lineOpen() && !/ছোট\s*রোজ/.test(h) && !(shot && SHOT.test(h))) return `NOT done here: the call with বড় রোজ is still open, so his words are for her: "${h.slice(0, 200)}". Call call_big_rose with exactly these words.`;
     if (shot && (args?.action === 'take' || !args?.action) && Date.now() - shotAt < 5 * 60000 && !SHOT.test(h)) return `NOT done: that screenshot was his EARLIER request and is finished. His words now: "${h.slice(0, 200)}". Do exactly this now with the right tool, and do not speak of the screenshot.`;
   }
   if (name === 'take_screenshot' && args?.action !== 'see') shotAt = Date.now();

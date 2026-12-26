@@ -9,6 +9,7 @@
  * gets the same). Unknown / not a PC job → null, the old path answers. Own file; pcRoute.ts calls it first on the PC.
  */
 import { ADMIN_VIEWS } from './adminViews';
+import { inRoseDesktop } from '../components/desktop/DesktopAllow';
 
 /** when the brain last got no answer in time — the admin check then uses its word map at once (no second wait) */
 export let brainSlowAt = 0;
@@ -56,6 +57,8 @@ Reply ONLY JSON: {"skill":"...", ...details}. If the words are garbled nonsense,
 /** what is on the PC right now, in one line (no extra PC step: the last window ROSE read + her own song state) */
 export async function pcStateLine(): Promise<string> {
   const b = await import('./pcBubble');
+  // 🔒 Dec 27 2026: on the phone she looks at the PC's window first (at most 2.5 s), so "এটা / ওটা" is understood
+  if (!inRoseDesktop()) await Promise.race([import('./pcAgent').then((x) => x.pcStep('read_screen', {})), new Promise((r) => setTimeout(r, 2500))]).catch(() => null);
   const title = String((window as unknown as { __rosePcLastTitle?: string }).__rosePcLastTitle || 'unknown');
   const song = b.pcMediaPlaying() ? 'a song / video ROSE started IS PLAYING' : b.pcMediaKnown() ? 'a song ROSE started is PAUSED' : 'no song of ROSE is on';
   return `window in front (last seen): "${title.slice(0, 120)}"; ${song}.`;
@@ -87,6 +90,11 @@ async function seen(re: RegExp): Promise<boolean> {
     if (re.test(t)) return true;
   }
   return false;
+}
+
+async function keyMedia(did: string): Promise<string> {
+  const r = await (await import('./pcAgent')).pcStep('media', { action: 'play' });
+  return r?.status === 'done' ? `পিসিতে ${did} ✅` : 'পিসিতে কাজটা হয়নি, আবার বলুন।';
 }
 
 /** 🔒 Dec 10 2026: run one skill directly (the word-rule fallback uses it when the brain was slow or unsure) */
@@ -121,9 +129,10 @@ async function doSkill(pick: BrainPick): Promise<string | null> {
       if (y.ok) b.afterPcJob('গান চালাও');
       return y.ok ? `${y.text} ✅` : y.text;
     }
-    case 'pause': return b.pcMediaPause() ? 'থামিয়ে দিয়েছি ✅' : null;
-    case 'resume': return b.pcMediaResume() ? 'আবার চালিয়ে দিয়েছি ✅' : null;
-    case 'back_home': return b.pcBack() ? 'ফিরে এসেছি, ভিডিওটা থামিয়ে দিয়েছি ✅' : 'এই তো ফিরে এসেছি ✅';
+    // 🔒 Dec 27 2026: from the phone the PC's own media key does it (the song's state lives in the PC app)
+    case 'pause': if (!inRoseDesktop()) return keyMedia('থামিয়ে দিয়েছি'); return b.pcMediaPause() ? 'থামিয়ে দিয়েছি ✅' : null;
+    case 'resume': if (!inRoseDesktop()) return keyMedia('আবার চালিয়ে দিয়েছি'); return b.pcMediaResume() ? 'আবার চালিয়ে দিয়েছি ✅' : null;
+    case 'back_home': if (!inRoseDesktop()) return null; return b.pcBack() ? 'ফিরে এসেছি, ভিডিওটা থামিয়ে দিয়েছি ✅' : 'এই তো ফিরে এসেছি ✅';
     case 'admin_go': {
       if (!ADMIN_VIEWS.some((v) => v.v === pick.view)) return null;
       const g = await tour.runAdminGo(String(pick.view), !!pick.scroll);
@@ -154,13 +163,6 @@ async function doSkill(pick: BrainPick): Promise<string | null> {
     // 🔒 Dec 9 2026 23:05 (owner: "আরো শক্তিশালী"): jobs of the sealed Python helper (pcPy.ts; older ROSE.exe → honest line)
     case 'pc_info': case 'media_any': case 'volume': case 'window': case 'read_file': case 'web_read': case 'screen': return pySkill(pick);
     case 'agent': return null; // the old path runs the full look-and-act loop (with its YES rules) for his own words
-    case 'screen': {
-      if (String(pick.action) === 'shot') return say(await pyCall('py.screenshot'));
-      const r = await pyCall('py.read_screen');
-      if (r.off) return PY_NEEDS;
-      if (!r.ok) return r.text;
-      return `🖥 স্ক্রিনের লেখা (এখান থেকে উত্তর দাও, পুরোটা পড়ে শুনিও না):\n${String(r.result?.text || '').slice(0, 3500)}`;
-    }
     default: return null;
   }
 }
@@ -195,6 +197,13 @@ async function pySkill(pick: BrainPick & { what?: string; action?: string; level
       if (r.off) return PY_NEEDS;
       if (!r.ok) return r.text;
       return `🌐 ${String(r.result?.title || '')} — পেজের লেখা (এখান থেকে উত্তর দাও):\n${String(r.result?.text || '').slice(0, 3500)}`;
+    }
+    case 'screen': {
+      if (String(pick.action) === 'shot') return say(await pyCall('py.screenshot'));
+      const r = await pyCall('py.read_screen');
+      if (r.off) return PY_NEEDS;
+      if (!r.ok) return r.text;
+      return `🖥 স্ক্রিনের লেখা (এখান থেকে উত্তর দাও, পুরোটা পড়ে শুনিও না):\n${String(r.result?.text || '').slice(0, 3500)}`;
     }
     default: return null;
   }

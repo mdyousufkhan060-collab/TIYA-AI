@@ -4,7 +4,8 @@
  * One step ("নোটপ্যাড খোলো", "আওয়াজ কমাও") → pc_control; several steps ("নোটপ্যাড খুলে লেখো …",
  * "Chrome-এ YouTube খুলে … খোঁজো") → pc_task (see → think → act). Jobs that need his YES go back to the chat.
  */
-import { bigRoseAsk } from './roseCall';
+import { plainAsk } from './oneRose'; // 🔒 Dec 27 2026: one ROSE
+import { pcLater, laterWaits } from './pcLater';
 import { pcAllowed, PC_BIZ_ONLY } from './bizAccess';
 import { supabase } from './supabase';
 import { parsePcCommand } from '../components/desktop/pcCommands';
@@ -67,7 +68,9 @@ async function pcOnline(): Promise<boolean> {
 /** Returns ROSE's honest one-line answer when the message was a PC job that ran; null = let the normal chat answer. */
 /** Dec 3 2026 1:25 PM (owner OK): a PC job sent from the PHONE brings a small picture of the PC screen (pcShot.ts) */
 export async function routePcMessage(message: string): Promise<string | null> {
-  if (bigRoseAsk(message) !== null) return null; // 🔒 Dec 26 2026: "বড় রোজকে বলো …" on the phone rings the PC ROSE (roseCall.ts), it is not run twice
+  message = plainAsk(message); // 🔒 Dec 27 2026: "বড় রোজকে বলো গান চালাতে" = "পিসিতে গান চালাতে"
+  if (!message) return null;
+  { const later = await pcLater(message).catch(() => null); if (later) return later; } // "এক ঘণ্টা পরে পিসি বন্ধ করো" (pcLater.ts)
   // (Dec 10 2026 16:57: who talks is now decided by the AI itself — switch_speaker tool, agentTalk.ts)
   // Dec 6 2026 (owner OK): "থামো / stop" while ROSE is working on the PC → the job stops before its next step
   if (pcJobBusy() && /^\s*(থামো|থামাও|থাম|থেমে যাও|বন্ধ করো|stop)\s*[।!.]?\s*$/i.test(message || '')) { stopPcJob(); return 'ঠিক আছে, পিসির কাজ থামাচ্ছি।'; }
@@ -77,9 +80,14 @@ export async function routePcMessage(message: string): Promise<string | null> {
   return said;
 }
 
+/** she asked him something about a PC job and waits for his yes */
+export const pcAsked = (): boolean => laterWaits() || (!!pending && Date.now() - pending.at < 120000);
+
 async function routePcInner(message: string): Promise<string | null> {
   try {
     const m = String(message || '').trim();
+    // 🔒 Dec 27 2026 (owner: the whole PC from the phone): a sentence that names the PC gets the same fast lane and the same brain on the phone
+    const onPc = inRoseDesktop() || (PC_WORD.test(m) && !NOT_PC.test(m));
     // Dec 9 2026 20:05: noise heard as words (a playing song: "কোকোওওো") never starts a PC job
     if (m && (await import('./pcWake')).garbled(m)) return null;
     // his YES (or NO) to the PC job ROSE just asked about (within 2 minutes)
@@ -95,27 +103,44 @@ async function routePcInner(message: string): Promise<string | null> {
       return r?.ok ? `${said && said !== 'sent' ? said : 'পিসিতে করে দিয়েছি'} ✅` : `পিসিতে কাজটা হয়নি: ${said || 'আবার বলুন'}`;
     }
     if (pending && NO.test(m)) { pending = null; return 'ঠিক আছে, করলাম না।'; }
+    // Dec 3 2026 11:14 (owner: everything on the PC app must work from the phone too): "পিসিতে গান বদলাও / অন্য ওয়াজ
+    // দাও / থামাও / আবার চালাও" from the phone → the PC's media keys at once (no search, no waiting)
+    if (!inRoseDesktop() && PC_WORD.test(m) && m.length <= 60 && !NOT_PC.test(m)) {
+      const act = NEXT_MEDIA.test(m) && MEDIA_WORD.test(m.replace(PC_WORD, ' ')) ? 'next'
+        : STOP_MEDIA.test(m) || RESUME.test(m.replace(/(পিসিতে|পিসির|কম্পিউটারে)\s*/g, '')) ? 'play' : '';
+      if (act && !(act === 'next' && /(\S+র)\s+(ওয়াজ|ওয়াজ|গান|গজল)/.test(m) && !/অন্য|পরের|আরেক/.test(m)) && (await pcOnline())) {
+        // Facebook / Instagram / TikTok in front on the PC: next = ↓ key (YouTube / music: media key)
+        let r = null as Awaited<ReturnType<typeof pcStep>>;
+        if (act === 'next') {
+          const scr = await pcStep('read_screen', {});
+          if (/facebook|instagram|tiktok/i.test(String(scr?.result?.title || ''))) r = await pcStep('key', { keys: '{DOWN}' });
+        }
+        if (!r && act === 'next') { const { ytNextOnce } = await import('./pcYouTube'); const y = await ytNextOnce(); if (y.ok) return 'পিসিতে পরেরটা চালিয়ে দিয়েছি ✅'; } // Dec 7: right there on YouTube
+        if (!r) r = await pcStep('media', { action: act });
+        if (r) return r.status === 'done' ? (act === 'next' ? 'পিসিতে পরেরটা চালিয়ে দিয়েছি ✅' : 'পিসিতে করে দিয়েছি ✅') : `পিসিতে কাজটা হয়নি: ${r.text}`;
+      }
+    }
     // the Gmail question may have been asked here or by the voice / live model's own pc_task call (pcAgent.profileAsk)
     if (!choice && profileAsk && Date.now() - profileAsk.at < 180000) choice = { cmd: profileAsk.task, options: profileAsk.options, at: profileAsk.at };
     // 🔒 Dec 10 2026 (owner PC test: "ইউটিউবে আতিফ আসলামের একটা গান চালাও" → ROSE said "চালিয়ে দিচ্ছি" and NOTHING ran —
     // the brain was slow, and no word rule caught a named song): a song / waz / video to PLAY runs play_song AT ONCE (before the
     // brain, so it is also faster; the q is cleaned and rose-yt finds the video, then the helper plays it)
-    if (inRoseDesktop() && m.length <= 200 && (PLAY_NAMED.test(m) || /(ইউটিউব|youtube).{0,60}(চালা|ছাড়|ছাড়|বাজা|শোনা|play)/i.test(m)) && !STOP_MEDIA.test(m) && !RESUME.test(m) && !(NEXT_MEDIA.test(m) && !/(\S+র)\s+(ওয়াজ|ওয়াজ|গান|গজল)/.test(m)) && (await pcOnline())) {
-      const q = m.replace(/ইউটিউবে|ইউটিউব|youtube|পিসিতে|কম্পিউটারে|একটা|একটি|টা|চালাও|চালিয়ে দাও|চালিয়ে দাও|চালা|ছাড়ো|ছাড়ো|ছেড়ে দাও|ছেড়ে দাও|বাজাও|শোনাও|শুনাও|দাও|প্লিজ|please|play|রোজ|রোজা|তো|[?।.!,]/gi, ' ').replace(/\s+/g, ' ').trim() || 'bangla song';
+    if (onPc && m.length <= 200 && (PLAY_NAMED.test(m) || /(ইউটিউব|youtube).{0,60}(চালা|ছাড়|ছাড়|বাজা|শোনা|play)/i.test(m)) && !STOP_MEDIA.test(m) && !RESUME.test(m) && !(NEXT_MEDIA.test(m) && !/(\S+র)\s+(ওয়াজ|ওয়াজ|গান|গজল)/.test(m)) && (await pcOnline())) {
+      const q = m.replace(/ইউটিউবে|ইউটিউব|youtube|পিসিতে|পিসির|পিসি|কম্পিউটারে|ল্যাপটপে|ল্যাপটপের|ল্যাপটপ|তুমি|ইয়া করো|অন করো|অন কর|চালু করো|ভিডিও|একটা|একটি|টা|চালাতে|চালাইতে|ছাড়তে|চালাও|চালিয়ে দাও|চালিয়ে দাও|চালা|ছাড়ো|ছাড়ো|ছেড়ে দাও|ছেড়ে দাও|বাজাও|শোনাও|শুনাও|দাও|প্লিজ|please|play|রোজ|রোজা|তো|[?।.!,]/gi, ' ').replace(/\s+/g, ' ').trim() || 'bangla song';
       const { runSkill } = await import('./pcBrain');
       const said = await runSkill({ skill: 'play_song', q }).catch(() => null);
       if (said) return said;
     }
     // 🔒 Dec 10 2026 (owner "1/2 ওকে"): short clear one-step orders (open a known app, volume, stop / resume / come back)
     // run at once without the AI step (pcFast.ts); anything else goes to the brain as before
-    if (inRoseDesktop() && m.length <= 40 && !(choice && Date.now() - choice.at < 180000)) {
+    if (onPc && m.length <= 48 && !(choice && Date.now() - choice.at < 180000)) {
       const { fastPc } = await import('./pcFast');
       const fast = await fastPc(m).catch(() => null);
       if (fast) return fast;
     }
     // 🔒 Dec 9 2026 18:20 (owner: "ব্রেন দিয়ে কাজ করবে, মুখস্থ না"): on the PC the BRAIN understands first (pcBrain.ts:
     // screen + his words → one skill → done and checked); the word rules below stay only as the fallback
-    if (inRoseDesktop() && m.length >= 3 && m.length <= 300 && !(choice && Date.now() - choice.at < 180000) && (await pcOnline())) {
+    if (onPc && m.length >= 3 && m.length <= 300 && !(choice && Date.now() - choice.at < 180000) && (await pcOnline())) {
       const { runBrain } = await import('./pcBrain');
       const said = await runBrain(m).catch(() => null);
       if (said) return said;
@@ -151,23 +176,6 @@ async function routePcInner(message: string): Promise<string | null> {
         const r: any = await runPcAgent({ task: c.cmd, profile: pick });
         const said = String(r?.result || '').trim();
         return r?.ok ? `${said || `${pick}-এ চালিয়ে দিয়েছি`} ✅` : `পিসিতে কাজটা হয়নি: ${said || 'আবার বলুন'}`;
-      }
-    }
-    // Dec 3 2026 11:14 (owner: everything on the PC app must work from the phone too): "পিসিতে গান বদলাও / অন্য ওয়াজ
-    // দাও / থামাও / আবার চালাও" from the phone → the PC's media keys at once (no search, no waiting)
-    if (!inRoseDesktop() && PC_WORD.test(m) && m.length <= 60 && !NOT_PC.test(m)) {
-      const act = NEXT_MEDIA.test(m) && MEDIA_WORD.test(m.replace(PC_WORD, ' ')) ? 'next'
-        : STOP_MEDIA.test(m) || RESUME.test(m.replace(/(পিসিতে|পিসির|কম্পিউটারে)\s*/g, '')) ? 'play' : '';
-      if (act && !(act === 'next' && /(\S+র)\s+(ওয়াজ|ওয়াজ|গান|গজল)/.test(m) && !/অন্য|পরের|আরেক/.test(m)) && (await pcOnline())) {
-        // Facebook / Instagram / TikTok in front on the PC: next = ↓ key (YouTube / music: media key)
-        let r = null as Awaited<ReturnType<typeof pcStep>>;
-        if (act === 'next') {
-          const scr = await pcStep('read_screen', {});
-          if (/facebook|instagram|tiktok/i.test(String(scr?.result?.title || ''))) r = await pcStep('key', { keys: '{DOWN}' });
-        }
-        if (!r && act === 'next') { const { ytNextOnce } = await import('./pcYouTube'); const y = await ytNextOnce(); if (y.ok) return 'পিসিতে পরেরটা চালিয়ে দিয়েছি ✅'; } // Dec 7: right there on YouTube
-        if (!r) r = await pcStep('media', { action: act });
-        if (r) return r.status === 'done' ? (act === 'next' ? 'পিসিতে পরেরটা চালিয়ে দিয়েছি ✅' : 'পিসিতে করে দিয়েছি ✅') : `পিসিতে কাজটা হয়নি: ${r.text}`;
       }
     }
     // Dec 3 2026 1:00 PM (owner: "PC-র সব কিছু মোবাইলেও"): a folder / file job in the ROSE Android app (no "পিসি" word)
@@ -255,7 +263,7 @@ async function routePcInner(message: string): Promise<string | null> {
     }
     // Dec 3 2026 (owner): a file / folder job ("ডকুমেন্টস ফোল্ডারে ফাইল বানাও") goes to the agent, not "open the folder"
     const FILE_JOB = /ফাইল|file|সেভ|save|বানাও|তৈরি|create|লিখে রাখ/i;
-    const single = LOOK_JOB.test(m) ? null : (PLAY_NAMED.test(m) && !/পরের|আগের|next|previous/i.test(m)) || FILE_JOB.test(m) ? null : parsePcCommand(m);
+    const single = LOOK_JOB.test(m) || m.length > 80 ? null : (PLAY_NAMED.test(m) && !/পরের|আগের|next|previous/i.test(m)) || FILE_JOB.test(m) ? null : parsePcCommand(m);
     const r: any = single && !MULTI.test(m) ? await runPcTool({ command: m }) : await runPcAgent({ task: m });
     if (r?.needs_choice && Array.isArray(r.options)) { choice = { cmd: m, options: r.options.map(String), at: Date.now() }; return String(r.question || 'কোন Gmail-এ চালাব?'); }
     // a single PC step that plays something (YouTube / song): ROSE waits as the bubble (pcBubble.ts)

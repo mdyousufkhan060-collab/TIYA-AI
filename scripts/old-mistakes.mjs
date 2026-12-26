@@ -5,19 +5,21 @@ import { build } from 'esbuild';
 import { fileURLToPath } from 'url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const stub = { name: 'stub', setup(b) { // the parts that talk to the server or draw the screen are not needed to test the rules
-  b.onResolve({ filter: /(^react$|\/supabase$|\/twoRoses$|\/agentTalkNow$|\/agentBrains\/iris$|\/pcAgent$|\/shotTool$)/ }, (a) => ({ path: a.path, namespace: 'stub' }));
+  b.onResolve({ filter: /(^react$|\/supabase$|\/agentTalkNow$|\/agentBrains\/iris$|\/pcAgent$|\/shotTool$)/ }, (a) => ({ path: a.path, namespace: 'stub' }));
   b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: 'module.exports = new Proxy({}, { get: () => () => null })', loader: 'js' }));
 } };
 const out = await build({ stdin: { resolveDir: root, contents: `
   export { appSpoke, appTurn } from './src/lib/turnGate';
   export { isFragment } from './src/lib/voiceFragment';
   export { commentNotAsked } from './src/lib/commentAsked';
-  export { isHello } from './src/lib/roseCall';
+  export { plainAsk } from './src/lib/oneRose';
+  export { parseLater } from './src/lib/pcLater';
   export { staleJob, rafiAsked, heardNow } from './src/lib/freshAsk';
   export { saidYes, sendItem } from './src/lib/shotSend';
   export { videoTopic } from './src/lib/videoTopic';
   export { lookFromWords, LOOK_COLORS } from './src/lib/roseLook';
   export { COURAGE, tapsFor } from './supabase/functions/_shared/tapTalk';` }, bundle: true, write: false, format: 'esm', platform: 'node', plugins: [stub], logLevel: 'error' });
+globalThis.window ??= globalThis;
 const m = await import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64'));
 const last = { text: 'ঠিক আছে।', at: 0 };
 const taps = (q, ...r) => m.tapsFor(q, true, ...r).length;
@@ -30,8 +32,8 @@ const list = [
   ['Dec 22 · yes / no / stop must still be heard', !['হ্যাঁ', 'না', 'থামো', 'স্টপ', 'রোজ'].some((w) => m.isFragment(w, last))],
   ['Dec 26 · started "reply all comments" by herself', m.commentNotAsked('reply all comments', ['একটা গান চালাও', 'বড় রোজকে কল দাও'])],
   ['Dec 26 · but does it when he asks', !m.commentNotAsked('reply all comments', ['কমেন্টগুলোর রিপ্লাই দাও'])],
-  ['Dec 26 · "call big ROSE" asked what to tell her', ['কল দাও', 'তাকে একটা ফোন দাও', 'তোমাকে কল দাও', ''].every(m.isHello)],
-  ['Dec 26 · a real errand is not a hello', !m.isHello('ইউটিউবে একটা গান চালাতে বলো')],
+  ['Dec 26 · "call big ROSE" asked what to tell her', ['বড় রোজকে কল দাও', 'বড় রোজকে একটা ফোন দাও', 'এই রোজ, বড় রোজকে একটা কল দাও।'].every((t) => m.plainAsk(t) === '')] /* Dec 27: one ROSE, the old name still understood */,
+  ['Dec 26 · a real errand is not a hello', m.plainAsk('বড় রোজকে বলো ইউটিউবে একটা গান চালাতে') === 'পিসিতে ইউটিউবে একটা গান চালাতে'],
   ['Dec 26 · blue asked, blue comes', m.lookFromWords('রোজ নীল কালার আসো', 'rose')?.pick === m.LOOK_COLORS.rose.findIndex((c) => c.en === 'blue')],
   ['Dec 25 · MIRA asked through ROSE, MIRA changes', m.lookFromWords('রোজ, মিরাকে সবুজ রঙে আসতে বলো', 'rose')?.id === 'mira'],
   ['Dec 25 · old look comes back', m.lookFromWords('পুরাতন রূপে ফিরে আসো', 'rose')?.look === 'old'],
@@ -44,7 +46,9 @@ const list = [
   ['Dec 26 · RAFI came without being called', !m.rafiAsked('রোজ তুমি আমার ফেসবুক আইডিতে যাও') && m.rafiAsked('রাফিকে ডাকো')],
   ['Dec 26 · a picture is sent only after a clear yes', m.saidYes('হ্যাঁ') && !m.saidYes('না') && !m.saidYes('আজকে আবহাওয়া কেমন') && m.sendItem('1. Send [bottom-right]\n2. Send [bottom-right]') === 0],
   ['Dec 26 · "turn a video on" typed whole into YouTube', m.videoTopic('ল্যাপটপে একটা ভিডিও অন করো') === ''],
-  ['Dec 26 · "hello" to big ROSE waited 30 s', m.isHello('হ্যালো')],
+  ['Dec 26 · "hello" to big ROSE waited 30 s', m.plainAsk('হ্যালো বড় রোজ') !== null && !/পিসিতে/.test(m.plainAsk('হ্যালো'))],
+  ['Dec 27 · comment replies asked, customers\' messages opened', !!m.staleJob('customer_inbox', {}, 'তুমি এক নম্বর ভিডিওটাতে রিপ্লাই কমেন্ট করো।') && !m.staleJob('customer_inbox', {}, 'মেসেঞ্জারে কে কে মেসেজ দিছে')],
+  ['Dec 27 · "shut the PC down in an hour" was only promised', m.parseLater('রোজ তুমি ঠিক এক ঘণ্টা পরে পিসিটা শাটডাউন দিয়ে দিবা')?.secs === 3600 && !m.parseLater('৫ মিনিট পরে দোকান বন্ধ করব') && !m.parseLater('পিসি বন্ধ করো')],
   ['Dec 26 · a phone number must be written, no tap', taps('আপনার মোবাইল নম্বরটা দেবেন?') === 0],
 ];
 const bad = list.filter(([, ok]) => !ok).map(([n]) => n);

@@ -28,7 +28,7 @@ export function replyChainNext(action: PhoneAction, ok: boolean, resultText: str
 const COMMENT_JOB = /^(open (latest post comments|post \d+ comments|comments here|first video comments)|reply (to )?all comments)$/i;
 let busyUntil = 0;
 let startedAt = 0;
-let lastJobAt = 0;
+let lastJobAt = 0; let wasReply = false;
 export function isCommentJob(action: PhoneAction): boolean {
   return action.action === 'open_app' && COMMENT_JOB.test(String((action as { app?: string }).app || '').trim());
 }
@@ -40,11 +40,12 @@ export function lastCommentJobAt(): number { return lastJobAt; }
  */
 export function commentJobStart(action: PhoneAction): boolean {
   if (Date.now() < busyUntil && Date.now() - startedAt < 20000) return false;
-  startedAt = Date.now(); lastJobAt = startedAt;
+  startedAt = Date.now(); lastJobAt = startedAt; wasReply = /^reply/i.test(String((action as { app?: string }).app || '').trim());
   busyUntil = Date.now() + (/reply/i.test(String((action as { app?: string }).app || '')) ? 15 * 60000 : 100000);
   return true;
 }
-export function commentJobEnd(): void { busyUntil = 0; }
+// 🔒 Dec 27 2026 (owner's log 02:20:28): after a reply job the comment list is closed, so his next "এক নম্বর ভিডিও" opens its comments first
+export function commentJobEnd(): void { busyUntil = 0; if (wasReply) { ownOpenAt = 0; wasReply = false; } }
 
 /**
  * 🔒 Dec 12 2026 22:50 (trace: "reply all comments" was called alone with no comment list open, so nothing happened):
