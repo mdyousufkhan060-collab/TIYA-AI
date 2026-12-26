@@ -1,0 +1,35 @@
+/* 🔒 MY ROSE BD Editing — Dec 26 2026 15:15 (owner's picture): the phone's play bar and timeline, finer: small icons, time row, 42px pictures,
+   28px pieces with a light name chip, white frame with grips outside the piece, a line of beats under the video. Loaded last. */
+@media (max-width:899px){
+  .pbar.cc{height:38px;flex-basis:38px;padding:0 4px;background:var(--tlb);border-top:0}
+  .pbar.cc .play{width:44px;height:38px}.pbar.cc .play svg{width:22px;height:22px;stroke-width:1.6}
+  .pbar.cc #xkey,.pbar.cc .ib,.pbar.cc button.zm{width:36px;height:38px;border:0}.pbar.cc #xkey svg,.pbar.cc .ib svg,.pbar.cc button.zm svg{width:18px;height:18px;stroke-width:1.9}
+  #xkey small{right:3px;bottom:7px;font-size:6.5px;background:var(--tlb)}
+  :root{--tl:#f3f3f5;--tlb:#fff}body.dark{--tl:#1b1b1c;--tlb:#141415}
+  #timeline{background:var(--tl);border-top:0;height:34vh;height:34dvh;flex-basis:34vh;flex-basis:34dvh}
+  #timeline .ruler,#timeline>#ptime{height:22px;font:400 9.5px/1 Poppins,sans-serif}#timeline .ruler span{top:7px}#timeline>#ptime{background:var(--tl);align-items:flex-start;padding:7px 10px 0 9px}
+  #timeline .ph{top:20px;width:2px;margin-left:-1px;border-radius:2px}
+  #timeline .hm{background:var(--tl)}
+  /* video pieces */
+  #timeline .blk{border:0;border-radius:3px!important}#timeline .blk.v{border-radius:2px!important;box-shadow:inset -1.5px 0 0 var(--tl)}#timeline .blk .fs{border-radius:inherit}#timeline .blk .fs i{border-right:0}
+  #timeline .blk.v .lb{position:absolute;left:4px;top:4px;z-index:1;font:500 8.5px/1.5 Poppins,sans-serif;padding:0 4px;border-radius:3px!important}
+  .trn{width:18px;height:18px;top:12px;border:0;background:#fff;color:#111;border-radius:4px!important;box-shadow:0 0 0 1px rgba(0,0,0,.28)}.trn:not(.on)::before{content:"";width:2px;height:9px;background:#111}.trn::after{content:"";position:absolute;inset:-9px -6px}.trn.on{font-size:10px}
+  .side{height:42px;width:46px;gap:2px}.side svg{width:17px;height:17px;stroke-width:1.7}.side small{font:400 8.5px/1.25 Poppins,sans-serif;color:var(--fg);opacity:.86}
+  .side.cvb{width:42px;border-radius:7px!important}.side.cvb small{font-size:8.5px;font-weight:400;opacity:1;color:#fff}.side.cvb i{height:14px}.side.cvb i svg{width:14px;height:14px}.side.cvb::before{background:rgba(20,20,22,.55)}
+  .tf-add{right:4px;width:30px;height:30px;font:400 21px/28px Poppins,sans-serif;border:0;border-radius:4px!important;box-shadow:0 1px 5px rgba(0,0,0,.3)}.tf-add::after{content:"";position:absolute;inset:-7px}
+  #timeline .endblk{height:42px;border-radius:3px!important;font-size:10px}
+  /* beats: a thin line under the video with a dot on every beat */
+  .btl{position:absolute;height:1px;background:#3aa6a6;border-radius:2px}.btl i{position:absolute;top:50%;width:3px;height:3px;margin:-2.5px 0 0 -2.5px;background:#fff;border:1px solid #111;border-radius:50%!important;box-sizing:content-box}
+  /* text, stickers, sound, overlays */
+  #timeline .blk.t{--pc:#d2682c}#timeline .blk.s{--pc:#c2527e}#timeline .blk.a{--pc:#2b74c4}#timeline .blk.o{--pc:#7657f5}
+  #timeline .blk.t,#timeline .blk.s,#timeline .blk.a,#timeline .blk.o{background-color:var(--pc);padding:0 0 0 5px;display:flex;align-items:center}
+  #timeline .blk:not(.v) .lb{display:block;flex:0 1 auto;min-width:0;overflow:hidden;background:rgba(255,255,255,.74);color:var(--pc);font:500 9.5px/14px Poppins,'Hind Siliguri',sans-serif;padding:0 4px;border-radius:2px!important}
+  #timeline .blk.t .lb{color:#9c4412}#timeline .blk .lb:empty{display:none}
+  .addrow{height:28px;font-size:10.5px;border-radius:3px!important;border:0;background:rgba(127,127,135,.16)}
+  /* chosen piece: white frame, grips outside */
+  #timeline .blk.sel{overflow:visible;border-radius:0!important;outline:0;box-shadow:0 0 0 1.5px var(--fr);z-index:7}:root{--fr:#111;--gp:#9a9aa2}body.dark{--fr:#fff;--gp:#b9b9bf}
+  #timeline .blk.sel .hl,#timeline .blk.sel .hr{width:15px;background:var(--fr);top:-1.5px;bottom:-1.5px}#timeline .blk.sel .hl{left:-15px;border-radius:4px 0 0 4px!important}#timeline .blk.sel .hr{right:-15px;border-radius:0 4px 4px 0!important}
+  #timeline .blk.sel .hl::before,#timeline .blk.sel .hr::before{content:"";width:2.5px;height:9px;border-radius:2px;background:var(--gp)}#timeline .blk.sel .hl::after,#timeline .blk.sel .hr::after{content:"";position:absolute;inset:-5px -8px}
+  #timeline .blk.sel .hl::after{right:0}#timeline .blk.sel .hr::after{left:0}
+  .blk.sel .kfd{border-color:#111}
+}
