@@ -23,3 +23,7 @@ Nothing old was removed or changed.
 - Nobody has listened yet; groups were chosen from titles and measurements.
 - Other sites: with credit (CC BY) Silverman Sound, Josh Woodward, some Broke For Free: need a "credit needed" sign in the editor first. Not allowed for a library: Blue Dot Sessions, Podington Bear (NC), mobygratis (NC), ZapSplat, Sonniss (no redistribution), BBC (NC), Purple Planet (reported as no redistribution), free-stock-music (says ask each artist for apps).
 - Storage: music is about 870 MB inside the site. Next songs should go to separate storage (Cloudflare R2: 10 GB free, then $0.015 per GB a month, download free).
+
+## Kept light (owner 15:25: "do what you think best, not heavy")
+- First opening of the editor: 1,523 KB → 1,195 KB. musicinfo.js (lengths, waves) loads only when the Sounds page opens; fonts also as .woff2; logo and icon pictures saved smaller. A song itself is fetched only when it is played or added.
+- Decision: no more songs inside the site. New ones only when separate storage exists. Songs that need a credit line are not added (one more step for users, and a forgotten credit brings a claim).

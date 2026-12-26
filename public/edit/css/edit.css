@@ -1,10 +1,10 @@
 /* MY ROSE BD Editing — one design for phone and PC. Square corners everywhere. Light = all white, dark = all black. */
-@font-face{font-family:"Hind Siliguri";src:url(../fonts/HindSiliguri-Medium.woff) format("woff");font-weight:400 500;font-display:swap}
-@font-face{font-family:"Hind Siliguri";src:url(../fonts/HindSiliguri-SemiBold.woff) format("woff");font-weight:600;font-display:swap}
-@font-face{font-family:"Hind Siliguri";src:url(../fonts/HindSiliguri-Bold.woff) format("woff");font-weight:700 900;font-display:swap}
-@font-face{font-family:"Poppins";src:url(../fonts/Poppins-SemiBold.woff) format("woff");font-weight:400 600;font-display:swap}
-@font-face{font-family:"Poppins";src:url(../fonts/Poppins-Bold.woff) format("woff");font-weight:700;font-display:swap}
-@font-face{font-family:"Poppins";src:url(../fonts/Poppins-ExtraBold.woff) format("woff");font-weight:800 900;font-display:swap}
+@font-face{font-family:"Hind Siliguri";src:url(../fonts/HindSiliguri-Medium.woff2) format("woff2"),url(../fonts/HindSiliguri-Medium.woff) format("woff");font-weight:400 500;font-display:swap}
+@font-face{font-family:"Hind Siliguri";src:url(../fonts/HindSiliguri-SemiBold.woff2) format("woff2"),url(../fonts/HindSiliguri-SemiBold.woff) format("woff");font-weight:600;font-display:swap}
+@font-face{font-family:"Hind Siliguri";src:url(../fonts/HindSiliguri-Bold.woff2) format("woff2"),url(../fonts/HindSiliguri-Bold.woff) format("woff");font-weight:700 900;font-display:swap}
+@font-face{font-family:"Poppins";src:url(../fonts/Poppins-SemiBold.woff2) format("woff2"),url(../fonts/Poppins-SemiBold.woff) format("woff");font-weight:400 600;font-display:swap}
+@font-face{font-family:"Poppins";src:url(../fonts/Poppins-Bold.woff2) format("woff2"),url(../fonts/Poppins-Bold.woff) format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:"Poppins";src:url(../fonts/Poppins-ExtraBold.woff2) format("woff2"),url(../fonts/Poppins-ExtraBold.woff) format("woff");font-weight:800 900;font-display:swap}
 
 :root{--bg:#fff;--bg2:#f4f5f7;--fg:#111;--mut:#6b7280;--line:#e5e7eb;--red:#e11d48;--chip:#fff;--prev:#eceef2;--sel:#fff1f3}
 body.dark{--bg:#000;--bg2:#0c0c0e;--fg:#f2f2f4;--mut:#9ca3af;--line:#26262b;--chip:#000;--prev:#0a0a0b;--sel:#2a0a12}

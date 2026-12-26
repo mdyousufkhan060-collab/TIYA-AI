@@ -5,7 +5,7 @@ import { S, uid, change, select, media, probeMedia } from './store.js';
 import * as player from './player.js';
 import { toast, openPanel, closePanel, pickFiles, addAudioFile, runTool, setGroup } from './tools.js';
 import { MUSIC, KINDS } from './tvmusic.js';
-import { MINFO } from './musicinfo.js';
+let MINFO = {}; // lengths and waves of the songs: fetched only when the Sounds page opens, so the editor starts lighter (Dec 26 2026)
 import { tier, TIERS } from './musictier.js'; // Dec 26 2026: Top Picks · Standard · Extra
 import { SFXLIST } from './sfxlist.js';
 import { addMusic } from './musicpanel.js';
@@ -63,6 +63,7 @@ export function soundsPage() {
   const own = async acc => { const f = document.getElementById('audioPick'), was = f.accept; f.accept = acc; const [x] = await pickFiles('audioPick'); f.accept = was; if (!x) return; await addAudioFile(x, x.name); if (S.sel && S.sel.kind === 'audio') { setGroup(null); closeAudioPage(); } };
   let t0 = 0; inp.oninput = () => { clearTimeout(t0); t0 = setTimeout(draw, 160); }; page.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => { part = b.dataset.p; kind = ''; inp.value = ''; draw(); L.scrollTop = 0; }; });
   a.onended = a.onplay = a.onpause = () => { if (page) draw(); }; draw(); beat();
+  import('./musicinfo.js').then(m => { if (MINFO === m.MINFO) return; MINFO = m.MINFO; if (page) { const y = L.scrollTop; draw(); L.scrollTop = y; } }).catch(() => {});
 }
 const FIRST = ['sunny_day', 'inspiration', 'shop_now', 'baul_breeze', 'lofi_study', 'bollywood_groove', 'epic_blockbuster_2', 'happy_whistling_ukulele', 'love_note', 'night_drive', 'eid_moon', 'funny_walk', 'velocity', 'golden_hour', 'heroic_adventure'];
 const HOT = k => (FIRST.includes(k) ? 100 - FIRST.indexOf(k) : 0);
