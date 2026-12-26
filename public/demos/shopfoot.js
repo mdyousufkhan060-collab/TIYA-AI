@@ -14,7 +14,7 @@
     '.sfz .row1{display:flex;align-items:center;gap:18px;flex-wrap:nowrap;justify-content:space-between}' +
     '.sfz .bn{display:flex;align-items:center;gap:10px;flex-shrink:0}.sfz .bn img{width:42px;height:42px;object-fit:contain}' +
     '.sfz .bn b{font-size:16px;color:#fff;white-space:nowrap}' +
-    '.sfz .ct{display:flex;gap:16px;flex-wrap:nowrap;align-items:center;white-space:nowrap}' +
+    '.sfz .ct{display:grid;grid-template-columns:repeat(2,auto);gap:9px 26px;align-items:center}.sfz .ct a{display:flex;align-items:center;gap:7px;min-width:0;white-space:nowrap}.sfz .ct img,.sfz .ct svg{width:15px;height:15px;object-fit:contain;flex:none}.sfz .ct a.one{grid-column:1/-1}' +
     '.sfz .so{display:flex;gap:9px;flex-shrink:0}' +
     '.sfz .so a,.sfz .so span{display:block!important;width:32px;height:32px;padding:0!important;border:0!important;background:none!important;position:static!important}' +
     '.sfz .so img{width:100%;height:100%;display:block}.sfz .so .nolink{opacity:.45;cursor:default}' +
@@ -25,8 +25,7 @@
     'body:has(.sfz) main{padding-bottom:14px!important}' +
     '.look2 .sfz .so a,.look2 .sfz .so span,.look2 .sfz .so img{border-radius:50%!important}' +
     '@media(min-width:760px){.sfz{margin:0;padding:20px 28px 16px}}' +
-    '@media(max-width:1100px) and (min-width:760px){.sfz .ct{flex-wrap:wrap;gap:4px 14px}}' +
-    '@media(max-width:759px){.sfz .row1{flex-direction:column;gap:12px;text-align:center}.sfz .ct{flex-direction:column;gap:4px;white-space:normal}.sfz .cp{justify-content:center;text-align:center;padding-right:0}.sfz .row1 .bn{align-self:flex-start;margin-left:2px}}'; /* 🔒 Dec 17 2026 (owner OK on mockup): phone = logo + name in the left corner */
+    '@media(max-width:759px){.sfz .row1{flex-direction:column;gap:12px;text-align:center}.sfz .ct{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 14px}.sfz .ct a{gap:6px;font-size:12.5px;text-align:left}.sfz .ct a.m{font-size:min(11.5px,2.85vw);letter-spacing:-.01em}.sfz .ct a span{overflow-wrap:anywhere;white-space:normal;line-height:1.3}.sfz .ct a.one{justify-content:center}.sfz .cp{justify-content:center;text-align:center;padding-right:0}.sfz .row1 .bn{align-self:flex-start;margin-left:2px}}'; /* 🔒 Dec 17 2026 (owner OK on mockup): phone = logo + name in the left corner */
   document.head.appendChild(css);
 
   /** c = { S, esc, id } from store.html */
@@ -42,9 +41,13 @@
     var ic = function (k, href) { return href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener" aria-label="' + k + '">' + pic(k) + '</a>' : '<span class="nolink" aria-label="' + k + ' (no link yet)">' + pic(k) + '</span>'; };
     var social = '<div class="so">' + ['facebook', 'instagram', 'youtube', 'tiktok'].map(function (k) { return ic(k, safe(so[k] || so[k.charAt(0).toUpperCase() + k.slice(1)])); }).join('') + ic('whatsapp', waLink) + '</div>';
     var logo = S.logoFoot || S.logoUrl;
-    var ct = (wa ? '<a href="' + waLink + '" target="_blank" rel="noopener">💬 ' + esc(wa) + '</a>' : '') +
-      (ph ? '<a href="tel:' + esc(digits(ph) ? '0' + digits(ph).replace(/^0/, '') : ph) + '">📞 ' + esc(ph) + '</a>' : '') +
-      mails.map(function (m) { return '<a href="mailto:' + esc(m) + '">✉ ' + esc(m) + '</a>'; }).join('');
+    // 🔒 Dec 26 2026 17:32 (owner): two numbers side by side, two Gmails side by side, no boxes, official Gmail logo; one alone stands in the middle
+    var LI = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+    var tel = LI('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>'), env = LI('<path d="M3 6h18v12H3zM3 7l9 6 9-6"/>');
+    var row = function (l) { return l.map(function (x) { return l.length < 2 ? x.replace('class="', 'class="one ') : x; }).join(''); };
+    var nums = [wa ? '<a class="" href="' + waLink + '" target="_blank" rel="noopener"><img src="/brand/social/whatsapp.png" alt="WhatsApp"><span>' + esc(wa) + '</span></a>' : '',
+      ph ? '<a class="" href="tel:' + esc(digits(ph) ? '0' + digits(ph).replace(/^0/, '') : ph) + '">' + tel + '<span>' + esc(ph) + '</span></a>' : ''].filter(Boolean);
+    var ct = row(nums) + row(mails.map(function (m) { return '<a class="m" href="mailto:' + esc(m) + '">' + (/@gmail\.com$/i.test(m) ? '<img src="/brand/social/gmail.svg" alt="Gmail">' : env) + '<span>' + esc(m).replace('@', '<wbr>@') + '</span></a>'; }));
     return '<div class="sfz"><div class="row1">' +
       '<div class="bn">' + (logo ? '<img src="' + esc(logo) + '" alt="">' : '<span style="font-size:30px">' + S.logo + '</span>') + '<b>' + esc(S.name) + '</b></div>' +
       '<div class="ct">' + ct + '</div>' + social + '</div>' +
