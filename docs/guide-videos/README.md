@@ -14,7 +14,7 @@ Reply to the owner in short, simple Bangla. He reads on a phone. Make ONE video 
 | # | Voice file | Page in the admin | Voice | Film | YouTube link |
 |---|---|---|---|---|---|
 | 1 | voice-1-app-shop-details.txt | design → Gmail login → Account → admin → INSTALL ADMIN APP → ☰ shop name → 3.4 STICKER | came Dec 26 2026 | finished (2:19, sent Dec 26 2026) | |
-| 2 | voice-2-product-upload.txt | 2.1 ADD PRODUCT, 11 parts, then the list | waiting | no | |
+| 2 | voice-2-product-upload.txt | 2.1 ADD PRODUCT, 11 parts, then the list | came Dec 26 2026 | finished (1:58, sent Dec 26 2026) | |
 | 3 | voice-3-import.txt | 2.1 IMPORT | waiting | no | |
 | 4 | voice-4-orders-fake-check.txt | 01 Today's Work, 3.1, 3.3 Order Shield, 3.2 Incomplete | waiting | no | |
 | 5 | voice-5-courier-invoice-sticker.txt | 3.5 Delivery & Courier, 3.1 COURIER / PRINT, 3.4 | waiting | no | |
@@ -52,3 +52,7 @@ Never commit his voice files. This repository is public: no keys, phone numbers 
 - v1.js: pageC() camera, mark() red frame, tapAt()/hold() hand, type() letters, inset() "where it is seen" card, CAP words, STEP step number.
 - chk.py: goes through the whole film and lists every red mark that leaves the screen. It must print 0 before the render.
 - The phone is fully inside 1920 px now, so buttons at the bottom of a page are seen too. Owner, Dec 26 12:19: marks must never go outside, the hand shows every place, and each video needs text for Facebook, YouTube and TikTok with the website link and a short "what this is for".
+
+## Video 2 (finished Dec 26 2026): kit/video2/
+- Needs video1's v1.js too (build2.py takes its tools from there). cap2.py films the long Add Product page in pieces (clip()), each piece starts 240 px above its part; it prints BADSIZE when a piece is cut off by the window.
+- v2.js: section list PG, inset cards for "where the customer sees it", bars() = the fixed top and bottom of the page. Check marks with chk.py (film_v2.js) before the render: 0.
