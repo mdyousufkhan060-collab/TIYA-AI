@@ -11,6 +11,11 @@ let at = 0;
 export function appSpoke(): void { at = Date.now(); }
 /** no words of his in this turn and the app handed her something in the last 25 s → her own turn */
 export const appTurn = (heard: string): boolean => !String(heard || '').trim() && Date.now() - at < 25_000;
+let quiet = false;
+/** a tool answer marked SILENT: the model then sends an empty "<no speech>" turn; that one is not shown or played */
+export function quietNext(): void { quiet = true; }
+/** asked once, when a new answer begins */
+export function isQuietTurn(heard: string): boolean { const q = quiet && !String(heard || '').trim(); quiet = false; return q; }
 /** no words of his yet: they may come a moment after her voice, so nothing is decided on an empty line */
 export const noWordsYet = (heard: string): boolean => !String(heard || '').trim();
 

@@ -15,7 +15,8 @@ import { roomTalk } from './roomTalk';
 import { forOtherRose } from './twoRoses';
 import { buildCallBigRoseTool, runCallBigRose } from './roseCall'; // 🔒 Dec 26 2026: phone ROSE rings the PC ROSE
 import { isFragment } from './voiceFragment'; // 🔒 Dec 22 2026 // 🔒 Dec 18 2026: no replies to room talk on the PC
-import { appSpoke, appTurn, noWordsYet, sureVoice } from './turnGate'; // 🔒 Dec 26 2026: she is always heard after a job
+import { commentNotAsked } from './commentAsked'; // 🔒 Dec 26 2026
+import { appSpoke, appTurn, isQuietTurn, noWordsYet, quietNext, sureVoice } from './turnGate'; // 🔒 Dec 26 2026: she is always heard after a job
 import { voiceOnlyOn, isOwner, int16ToPcm, ownerTrustedNow } from './voiceLock';
 /**
  * ROSE client-side "server".
@@ -1248,7 +1249,7 @@ export class LocalLiveSocket {
     // models a tool answer without a schedule can be taken in silently, so she never spoke after it. Every tool answer now
     // asks her to speak about it when she is free (WHEN_IDLE), unless the tool chose its own schedule.
     const res = 'scheduling' in response ? response : { ...response, scheduling: 'WHEN_IDLE' };
-    appSpoke(); // 🔒 Dec 26 2026: what she says after this is hers, never dropped as noise (turnGate.ts)
+    if (res.scheduling === 'SILENT') quietNext(); else appSpoke(); // 🔒 Dec 26 2026: what she says after this is hers, never dropped as noise (turnGate.ts)
     if (!isJob(name)) sureVoice(name, res, {
       spoke: () => this.spokenTotal, busy: () => this.modelBusy, alive: () => !!this.session && !this.closedByClient, heard: () => this.turnHeard, trace: vtrace,
       note: (t) => { try { this.session?.sendRealtimeInput({ text: t }); } catch { /* the call ended */ } },
@@ -1768,7 +1769,7 @@ export class LocalLiveSocket {
     // the LIVE voice answers only a sentence with her name or a clear video order; anything else (the waz itself,
     // people in the room) gets no reply — its sound and words are dropped (pcWake.ts)
     const outNow = Boolean(content?.outputTranscription?.text || content?.modelTurn);
-    if (outNow && !this.modelBusy) { this.bargedIn = false; this.turnOutAt = Date.now(); } // 🔒 Dec 26 2026: a new answer begins (turnGate.ts)
+    if (outNow && !this.modelBusy) { this.bargedIn = false; this.turnOutAt = Date.now(); if (isQuietTurn(this.turnHeard)) { this.turnMuted = true; this.turnGateDone = true; } } // 🔒 Dec 26 2026: a new answer begins (turnGate.ts)
     if (outNow && !this.turnGateDone && noWordsYet(this.turnHeard) && (appTurn(this.turnHeard) || !needsName())) {
       /* 🔒 Dec 26 2026: her turn after a job / app note, or his words are a moment late → she speaks (turnGate.ts) */
     } else if (outNow && !this.turnGateDone && this.modelBusy && Date.now() - this.turnOutAt > 1500) {
@@ -1992,6 +1993,11 @@ export class LocalLiveSocket {
       }
       if (call.name === 'trigger_phone_action' && call.args) {
         const valid = validatePhoneAction(call.args);
+        // 🔒 Dec 26 2026: replies to comments are written only when he asked for them (commentAsked.ts)
+        if (valid?.action === 'open_app' && commentNotAsked(valid.app, [...this.talkLog.filter((x) => x.who === 'HIM').map((x) => x.text), this.turnHeard])) {
+          this.sendTool(call.id, call.name, { ok: false, instruction: 'He did not ask for comment replies. Nothing was written. Answer what he really said, in one short line.' });
+          continue;
+        }
         if (valid) {
           // 🔒 Dec 12 2026 20:35 (owner: "আমি বলার সাথে সাথে যেন বলে আচ্ছা ঠিক আছে প্রথম ভিডিওতে রিপ্লাই কমেন্ট করে দিচ্ছি …
           // প্রত্যেকটা জিনিস যেন বলে এর পরে যায়"): a job that needs no yes starts only after her short "doing it" line
