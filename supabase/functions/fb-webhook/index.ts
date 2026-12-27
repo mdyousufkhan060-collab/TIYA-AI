@@ -13,6 +13,7 @@ import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 import { roseMail } from "../_shared/roseMail.ts";
 import { salesTalk } from "../_shared/salesTalk.ts"; // Dec 8 2026 (owner): talk like a caring human salesperson
 import { managerLine, placesLine } from "../_shared/shopManager.ts"; // Dec 8 2026 (owner): owner-name question -> manager's name
+import { noteKeyEmpty } from "../_shared/keyEmpty.ts"; // 🔒 Dec 27 2026
 import { whoPays } from "../_shared/whoPays.ts"; // 🔒 Dec 18 2026: admin page = our key · premium = his tokens · free = his own key
 import { tapsFor } from "../_shared/tapTalk.ts"; // 🔒 Dec 26 2026
 import { loadPlans, planTalk } from "../_shared/planTalk.ts"; // 🔒 Dec 25 2026 21:22
@@ -69,6 +70,7 @@ async function loadKeys() {
   };
   keysAt = Date.now();
 }
+const noteOurKey = async (st: number) => { const { data } = await db.from("businesses").select("owner_id").eq("id", "9a1e970b-cc4b-43d7-8d79-c1d557a3cc88").maybeSingle(); if (data?.owner_id) await noteKeyEmpty(db, data.owner_id, st); };
 async function askGroq(system: string, user: string): Promise<string | null> {
   // Groq retired llama-3.3 (Nov 30 2026): gpt-oss-120b first, qwen as backup
   for (const key of (own || keys).groq || []) {
@@ -100,6 +102,7 @@ async function askGemini(system: string, user: string): Promise<string | null> {
       const d = r ? await r.json().catch(() => null) : null;
       const t = (d?.candidates?.[0]?.content?.parts || []).filter((p: any) => !p?.thought).map((p: any) => p?.text || "").join("").trim();
       if (r?.ok && t) return t;
+      if (!own && r?.status === 402) await noteOurKey(r.status); // 🔒 Dec 27 2026: our key has no money left → the owner is told (keyEmpty.ts)
       console.warn("gemini gave nothing", model, r?.status || "timeout", d?.candidates?.[0]?.finishReason || d?.error?.status || ""); // Dec 26 2026: why (never the key or the text)
       if (r?.status === 401 || r?.status === 403) break;
     }

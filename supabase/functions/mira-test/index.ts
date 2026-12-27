@@ -23,7 +23,7 @@ Deno.serve(async (req) => {
   const { data: ks } = await db.from("ai_server_keys").select("kind,value");
   const split = (v?: string) => String(v || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
   const by = (k: string) => (ks || []).filter((r: any) => r.kind === k || r.kind === k + "_more").flatMap((r: any) => split(r.value));
-  const groq = by("groq").slice(0, 1), gem = by("gemini").slice(0, 1);
+  const groq = by("groq").slice(0, 1), gem = by("gemini").reverse().slice(0, 3); // Dec 27 2026: the newest (free) key first, never only the paid one
   const groqAsk = async (system: string, user: string) => {
     for (const key of groq) for (const model of ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"]) {
       const r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` }, body: JSON.stringify({ model, messages: [{ role: "system", content: system }, { role: "user", content: user }], max_tokens: 1500, temperature: 0.5 }), signal: AbortSignal.timeout(30000) }).catch(() => null);
