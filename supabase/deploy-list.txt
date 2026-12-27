@@ -74,14 +74,11 @@
 # 2026-12-27 14:35 our shops by their one right name; WhatsApp knows the herbal shop too (wa-shop is LOCKED: never in this list without the owner)
 # 2026-12-27 14:40 CALL MIRA (myrosebd.com/call)
 # Dec 27 2026: 1-YEAR OFFER
-fb-webhook --no-verify-jwt
-mira-call --no-verify-jwt
-mira-test --no-verify-jwt
-mira-practice --no-verify-jwt
-mira-draft
 # 1-YEAR OFFER, domain apart (15:30)
 # the offer is never left out of the first price answer (15:45)
 # the offer sentence is always the exact one (15:55)
 # amounts with a broken comma are put right (15:42)
 # how do I make a website = guide video 1 (16:10)
 # plan end mail, new look with the shop's own numbers (16:30)
+# 2026-12-27 16:50 "দেখিয়ে দেন" / "কিভাবে" always gets our video (_shared/giveVideo.ts); test copy first
+mira-test --no-verify-jwt
