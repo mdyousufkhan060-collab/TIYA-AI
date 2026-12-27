@@ -69,8 +69,6 @@
 # 2026-12-27 13:45 test copy first: does every job keep its own things on the server (rooms)?
 # 2026-12-27 14:00 own closed room per message, every use counted, tokens back when no answer; Google's new AQ. keys everywhere
 # 2026-12-27 13:40 the team too works on the person's own free key when ours is not given (keyRoom.ts)
-fb-webhook --no-verify-jwt
-rose-team --no-verify-jwt
-team-ideas --no-verify-jwt
+# 2026-12-27 14:00 MIRA answers sooner when Google is busy; photo look for the herbal products
 mira-test --no-verify-jwt
-chat-learn --no-verify-jwt
+fb-webhook --no-verify-jwt

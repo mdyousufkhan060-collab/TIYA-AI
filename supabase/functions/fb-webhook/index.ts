@@ -94,14 +94,15 @@ async function askGroq(system: string, user: string): Promise<string | null> {
   }
   return null;
 }
+// 🔒 Dec 27 2026 13:50: Google was busy (503) and one model hung for 40 s, so a customer waited a minute → the quick one second, 20 s each
 async function askGemini(system: string, user: string): Promise<string | null> {
   for (const key of myKeys().gemini || []) {
-    for (const model of ["gemini-3.5-flash", "gemini-flash-latest", "gemini-3.5-flash-lite"]) {
+    for (const model of ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-flash-latest"]) {
       const r = await fetch(`${GEMINI}/models/${model}:generateContent`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
         body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: { maxOutputTokens: 2048, temperature: 0.5 } }), // Dec 19 2026: 900 cut long JSON replies (MAX_TOKENS)
-        signal: AbortSignal.timeout(40000),
+        signal: AbortSignal.timeout(20000),
       }).catch(() => null);
       const d = r ? await r.json().catch(() => null) : null;
       const t = (d?.candidates?.[0]?.content?.parts || []).filter((p: any) => !p?.thought).map((p: any) => p?.text || "").join("").trim();

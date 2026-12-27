@@ -25,6 +25,30 @@ Deno.serve(async (req) => {
     const one = (n: number) => A.run({ n: 0 }, async () => { await wait(5 * (9 - n)); A.getStore()!.n = n; await db.from("cron_keys").select("name").limit(1); await wait(10); return A.getStore()?.n === n; });
     return json({ rooms: await Promise.all([1, 2, 3, 4, 5, 6, 7, 8].map(one)) });
   }
+  // 🔒 Dec 27 2026 14:00: {"look":["1492552296703-…"]} = the rule "every new demo photo is looked at first" when no browser is open: his own free key
+  // looks at the Unsplash pictures (only that site, at most 40) and tells what is in them and if a person or a hand is there. Saves nothing.
+  if (Array.isArray(body.look)) {
+    const { data: o } = await db.from("businesses").select("owner_id").eq("id", "9a1e970b-cc4b-43d7-8d79-c1d557a3cc88").maybeSingle();
+    const { data: r } = await db.rpc("_user_agent_keys", { p_user: o?.owner_id });
+    const key = String((Array.isArray(r) ? r[0] : r)?.gem || "").trim();
+    if (!key) return json({ error: "no own key" });
+    const ids = body.look.map(String).filter((x: string) => /^[0-9]{10,16}-[0-9a-f]{12}$/.test(x)).slice(0, 40), parts: any[] = [];
+    await Promise.all(ids.map(async (id: string, i: number) => {
+      const p = await fetch(`https://images.unsplash.com/photo-${id}?auto=format&fm=jpg&fit=crop&q=60&w=420&h=420`, { signal: AbortSignal.timeout(20000) }).catch(() => null);
+      if (!p?.ok) { parts[i] = null; return; }
+      const b = new Uint8Array(await p.arrayBuffer()); let t = ""; for (let k = 0; k < b.length; k += 0x8000) t += String.fromCharCode(...b.subarray(k, k + 0x8000));
+      parts[i] = [{ text: `PICTURE ${i} (${id})` }, { inlineData: { mimeType: "image/jpeg", data: btoa(t) } }];
+    }));
+    const ask = 'You check product photos for a herbal medicine shop. For EVERY picture give an honest look. Return ONLY JSON: [{"i":0,"what":"exactly what is seen, 6-14 words","person":false,"hand":false,"brand":"text or brand name seen, or empty","clean":1-10 how good it is as a product photo}]. person / hand = true if any part of a human is visible, even small. Do not guess the plant when unsure: say the colour and form.';
+    const tried: string[] = [];
+    for (const m of ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-flash-latest"]) {
+      const q = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ contents: [{ role: "user", parts: [...parts.filter(Boolean).flat(), { text: ask }] }], generationConfig: { temperature: 0, maxOutputTokens: 6000, responseMimeType: "application/json" } }), signal: AbortSignal.timeout(60000) }).catch(() => null);
+      const d = q ? await q.json().catch(() => null) : null, t = (d?.candidates?.[0]?.content?.parts || []).filter((x: any) => !x?.thought).map((x: any) => x?.text || "").join("");
+      if (q?.ok && t) return json({ by: m, missing: ids.filter((_: string, i: number) => !parts[i]), ids, seen: t });
+      tried.push(`${m} ${q?.status || "timeout"}`);
+    }
+    return json({ error: "busy", tried });
+  }
   const cases = Array.isArray(body.cases) ? body.cases : [];
   const { data: ks0 } = await db.from("ai_server_keys").select("kind,value");
   let ks: any[] = ks0 || [], via = "ours";
