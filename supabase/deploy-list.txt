@@ -102,3 +102,4 @@ mira-test --no-verify-jwt
 # 22:50 test copy: NAIRA reads the reply before it goes (nairaReads.ts)
 # 23:00 test copy: two questions
 # 23:10 test copy: only real mistakes, name always said
+# 23:15 again: the last upload stopped before it began
