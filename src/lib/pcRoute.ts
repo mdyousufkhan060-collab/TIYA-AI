@@ -138,6 +138,8 @@ async function routePcInner(message: string): Promise<string | null> {
       const fast = await fastPc(m).catch(() => null);
       if (fast) return fast;
     }
+    // 🔒 Dec 27 2026 17:30 (test on his laptop): "স্ক্রিনে কী আছে" went to the old letter reader and came back "কাজটা হয়নি" → she looks with her own eyes (screenAsk.ts)
+    if (onPc && !(choice && Date.now() - choice.at < 180000)) { const { isScreenAsk, screenTurn } = await import('./screenAsk'); if (isScreenAsk(m)) { const said = await screenTurn(m).catch(() => null); if (said) return said; } }
     // 🔒 Dec 9 2026 18:20 (owner: "ব্রেন দিয়ে কাজ করবে, মুখস্থ না"): on the PC the BRAIN understands first (pcBrain.ts:
     // screen + his words → one skill → done and checked); the word rules below stay only as the fallback
     if (onPc && m.length >= 3 && m.length <= 300 && !(choice && Date.now() - choice.at < 180000) && (await pcOnline())) {
