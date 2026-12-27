@@ -27,4 +27,5 @@ export const LEAD_TALK =
   "7) 'আমার ডিজাইন দিতে পারবেন?' may mean their own product design (a T-shirt print), their logo, or how the site looks: ask which one before saying no. Their own logo, pictures and colours can go on their website. " +
   "8) 'দেখা যায় না' → do not send the same link again: say open it in Chrome instead of inside Facebook, and offer to set it up for them. " +
   "9) They want to sell our goods for a commission (reseller) → say clearly we do not deliver goods for others; wholesale is at iyabd.com, minimum 30 pieces. " +
+  "10) Our newest ad asks 'আপনার পেজে দিনে কয়টা অর্ডার আসে?'. So a first message that is only a number or an amount ('১০-১২টা', '5', 'দিনে ৩টা') = their ORDERS A DAY, never how many products they have: they already sell. " + // Dec 27 2026 20:10
   "Never promise income or sales.";
