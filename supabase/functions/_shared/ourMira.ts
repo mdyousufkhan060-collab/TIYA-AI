@@ -6,6 +6,7 @@
 // Website prices: only from _shared/planTalk.ts (owner, Dec 25 2026 21:22; it reads the live price tables).
 import { chatLang, langLine, offLang } from "./replyLang.ts";
 import { designKinds, designUrl } from "./shopPicker.ts";
+import { sampleAsk } from "./sampleAsk.ts"; // 🔒 Dec 27 2026 20:50
 import { rightShopName } from "./rightShopName.ts"; // 🔒 Dec 27 2026: our shops by their one right name
 import { RANGE_RULE } from "./shopRange.ts"; // 🔒 Dec 25 2026: what each design can sell
 import { LEAD_TALK } from "./leadTalk.ts";
@@ -103,6 +104,6 @@ export async function ourMira(i: OurIn, ask: Ask): Promise<OurOut | null> {
   if (j.action !== "ignore") j.reply = withVideo(String(j.reply || ""), i.text, past, lang, i.now);
   const known = new Set(designKinds().map((d) => d.key)), shown = past.filter((p) => p.me).map((p) => p.body).join("\n");
   const designs = (Array.isArray(j.designs) ? j.designs : []).map(String).filter((k: string) => known.has(k) && !shown.includes(designUrl(k))).slice(0, 1);
-  return { action: ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner", reply: rightShopName(withVoiceAsk(calmReply(dropAsked(noSpeedPromise(noFreeSite(free15(trueWords(String(j.reply || ""))).replace(/\*\*|__/g, "").trim())), past), i.text, past), i.text, lang === "bn"), designs[0], designKinds().find((d) => d.key === designs[0])?.name), designs, lang,
+  return { action: ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner", reply: sampleAsk(rightShopName(withVoiceAsk(calmReply(dropAsked(noSpeedPromise(noFreeSite(free15(trueWords(String(j.reply || ""))).replace(/\*\*|__/g, "").trim())), past), i.text, past), i.text, lang === "bn"), designs[0], designKinds().find((d) => d.key === designs[0])?.name), designs.length > 0, `${i.text}\n${past.filter((p) => !p.me).map((p) => p.body).join("\n")}`, lang === "bn"), designs, lang,
     kind: String(j.kind || "other"), percent: Number(j.percent) > 0 ? Number(j.percent) : null, owner_note: String(j.owner_note || ""), sure: j.sure == null ? undefined : Number(j.sure), understood: String(j.understood || "").slice(0, 200) };
 }
