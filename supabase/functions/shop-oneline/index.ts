@@ -59,7 +59,9 @@ Deno.serve(async (req) => {
   const b = await req.json().catch(() => ({}));
   const text = String(b.text || "").replace(/\s+/g, " ").trim().slice(0, 240);
   if (text.length < 6) return json({ ok: false, message: "আপনার ব্যবসার কথা এক লাইনে লিখুন।" });
-  const j = await ask(text, await keys());
+  const ks = await keys();
+  if (!ks.length) return json({ ok: false, message: "এক লাইনে লেখার সুবিধাটা এখন বন্ধ। নিচে দোকানের নামটা নিজে লিখে দিন।" }); // 🔒 Dec 27 2026: our key is OFF
+  const j = await ask(text, ks);
   if (!j || j.ok === false) return json({ ok: false, message: "ROSE বুঝতে পারেনি। আরেকটু পরিষ্কার করে লিখুন, যেমন: কী বিক্রি করেন, কোথায়, দোকানের নাম।" });
   const district = DISTRICTS.find((d) => d.toLowerCase() === String(j.district || "").toLowerCase()) || "";
   const cats = (Array.isArray(j.categories) ? j.categories : []).map((c: unknown) => clean(c, 24)).filter(Boolean).slice(0, 6);

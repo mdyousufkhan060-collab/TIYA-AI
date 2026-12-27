@@ -14,6 +14,7 @@ import { roseMail } from "../_shared/roseMail.ts";
 import { salesTalk } from "../_shared/salesTalk.ts"; // Dec 8 2026 (owner): talk like a caring human salesperson
 import { managerLine, placesLine } from "../_shared/shopManager.ts"; // Dec 8 2026 (owner): owner-name question -> manager's name
 import { noteKeyEmpty } from "../_shared/keyEmpty.ts"; // 🔒 Dec 27 2026
+import { readGiven } from "../_shared/givenKey.ts"; // 🔒 Dec 27 2026
 import { whoPays } from "../_shared/whoPays.ts"; // 🔒 Dec 18 2026: admin page = our key · premium = his tokens · free = his own key
 import { tapsFor } from "../_shared/tapTalk.ts"; // 🔒 Dec 26 2026
 import { loadPlans, planTalk } from "../_shared/planTalk.ts"; // 🔒 Dec 25 2026 21:22
@@ -55,21 +56,18 @@ const esc = (t: unknown) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&
 const db = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
 
 // ---------- AI (same keys and order as rose-team) ----------
-let keys: Record<string, string[]> = {};
+const NONE: Record<string, string[]> = { gemini: [], groq: [] };
+let keys: Record<string, string[]> = NONE; // filled only by openFor() / after premium_consume said yes
+let vault: Record<string, string[]> = NONE;
 let keysAt = 0;
 let own: Record<string, string[]> | null = null; // Dec 18 2026: this answer runs on the owner's own key
 async function loadKeys() {
-  own = null; // Dec 18 2026: every job starts on the server keys; whoPays() may switch to the owner's own key
+  own = null; keys = NONE; // 🔒 Dec 27 2026: every job starts with NO key
   if (Date.now() - keysAt < 60000) return;
-  const { data } = await db.from("ai_server_keys").select("kind,value");
-  const split = (v?: string) => String(v || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
-  const by = (k: string) => (data || []).filter((r: any) => r.kind === k || r.kind === k + "_more").flatMap((r: any) => split(r.value));
-  keys = {
-    gemini: [...new Set([...by("gemini"), ...split(Deno.env.get("GEMINI_API_KEY"))])],
-    groq: [...new Set([...by("groq"), ...split(Deno.env.get("GROQ_API_KEY"))])],
-  };
+  vault = await readGiven(db); // 🔒 Dec 27 2026 (owner): our key stays shut until openFor() let this Page's owner in (givenKey.ts)
   keysAt = Date.now();
 }
+async function openFor(uid: string) { const pay = await whoPays(db, uid); own = pay.own || null; keys = pay.ok && !pay.own ? vault : NONE; return pay; }
 const noteOurKey = async (st: number) => { const { data } = await db.from("businesses").select("owner_id").eq("id", "9a1e970b-cc4b-43d7-8d79-c1d557a3cc88").maybeSingle(); if (data?.owner_id) await noteKeyEmpty(db, data.owner_id, st); };
 async function askGroq(system: string, user: string): Promise<string | null> {
   // Groq retired llama-3.3 (Nov 30 2026): gpt-oss-120b first, qwen as backup
@@ -243,8 +241,7 @@ async function onComment(page: any, v: any) {
   }
   if (!text) { await db.from("business_messages").update({ status: "skipped", handled: true }).eq("id", msg.id); return; }
   await loadKeys();
-  const pay = await whoPays(db, page.user_id);
-  own = pay.own || null;
+  const pay = await openFor(page.user_id);
   if (!pay.ok) {
     await db.from("business_messages").update({ needs_human: true, status: "no_premium" }).eq("id", msg.id);
     await db.from("notifications").insert({ user_id: page.user_id, title: `ROSE · ${page.name}: নতুন কমেন্ট`, body: `${who}: ${text.slice(0, 200)} · মিরা উত্তর দেয়নি — ROSE › Settings › CONNECTIONS-এ নিজের ফ্রি Gemini key দিন, অথবা ROSE Premium নিন।` });
@@ -315,7 +312,8 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
   let isVoice = false;
   if (!text && Array.isArray(ev.message?.attachments) && ev.message.attachments.some((x: any) => x?.type === "audio")) {
     await loadKeys();
-    const heard = await hearVoice(ev.message.attachments, keys.gemini || []).catch(() => null);
+    await openFor(page.user_id); // 🔒 Dec 27 2026: listening too only on a given key or his own
+    const heard = await hearVoice(ev.message.attachments, (own || keys).gemini || []).catch(() => null);
     if (heard) { text = heard; isVoice = true; }
   }
   const ad = ev.message?.referral?.ad_id || ev.referral?.ad_id || ev.postback?.referral?.ad_id || "";
@@ -334,7 +332,7 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
   const linked = again ? null : await tryLinkOwner(db, page.user_id, pid, psid, text);
   if (linked) { await sendDm(page, psid, linked); return; }
   if (!again && text && await isOwnerPsid(db, page.user_id, pid, psid)) {
-    await loadKeys();
+    await loadKeys(); await openFor(page.user_id); // 🔒 Dec 27 2026
     const facts = await ownerFacts(db, page.user_id, biz.id);
     const ans = await ask(null, `${OWNER_TALK}\nFACTS (now):\n${facts}`, `OWNER WROTE: ${text}`);
     await sendDm(page, psid, String(ans || "এখন উত্তর বানাতে পারছি না — ROSE অ্যাপে দেখুন।").slice(0, 1900));
@@ -363,7 +361,7 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
   if (!text && hasPhoto(ev.message?.attachments)) {
     const ours = /my\s*rose\s*bd/i.test(String(biz.name || page.name || ""));
     await loadKeys();
-    const eye = ours ? keys.gemini : await whoPays(db, page.user_id).then((p) => (p.own ? p.own.gemini : p.ok ? keys.gemini : [])).catch(() => []);
+    await openFor(page.user_id).catch(() => null); const eye = (own || keys).gemini; // 🔒 Dec 27 2026: our own Page asks the same question
     const kinds = ours ? designKinds() : [];
     const seen = await seePhoto(ev.message.attachments, eye || [], kinds).catch(() => null);
     if (seen) {
@@ -440,8 +438,7 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
     }
   }
   await loadKeys();
-  const pay = await whoPays(db, page.user_id);
-  own = pay.own || null;
+  const pay = await openFor(page.user_id);
   if (!pay.ok) {
     await db.from("business_messages").update({ needs_human: true, status: "no_premium" }).eq("id", msg.id);
     await db.from("notifications").insert({ user_id: page.user_id, title: `ROSE · ${page.name}: Messenger`, body: `${who}: ${text.slice(0, 200)} · মিরা উত্তর দেয়নি — ROSE › Settings › CONNECTIONS-এ নিজের ফ্রি Gemini key দিন, অথবা ROSE Premium নিন।` });
@@ -487,7 +484,7 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
   if (reply) {
     const r = await sendDm(page, psid, reply);
     await db.from("business_messages").insert({ business_id: biz.id, channel: "messenger", direction: "out", body: reply, ai_generated: true, customer_name: who, page_id: String(page.page_id), sender_id: psid, status: r.ok ? "sent" : "failed", handled: true });
-    if (r.ok && isVoice) await sendVoiceDm(page, psid, reply, keys.gemini || []).catch(() => false); // he spoke → MIRA also speaks
+    if (r.ok && isVoice) await sendVoiceDm(page, psid, reply, (own || keys).gemini || []).catch(() => false); // he spoke → MIRA also speaks
   }
   if (action === "reply") { await db.from("business_messages").update({ status: "auto_replied", handled: true }).eq("id", msg.id); return; }
   const kind = ["discount", "refund"].includes(String(j.kind)) ? String(j.kind) : "other";
@@ -567,7 +564,7 @@ async function answerOurs(page: any, biz: any, data: any, msg: any, text: string
   const link = kind ? `\n👉 ${designUrl(kind.key)}` : "";
   const r = rc.ok ? rc : await sendDm(page, psid, dc ? link.trim() : reply, taps); // the intro already went out; only the cards failed → the link
   await db.from("business_messages").insert({ business_id: biz.id, channel: "messenger", direction: "out", body: reply + link, ai_generated: true, customer_name: who, page_id: String(page.page_id), sender_id: psid, status: r.ok ? "sent" : "failed", handled: true });
-  if (r.ok && isVoice) await sendVoiceDm(page, psid, reply, keys.gemini || []).catch(() => false);
+  if (r.ok && isVoice) await sendVoiceDm(page, psid, reply, (own || keys).gemini || []).catch(() => false);
   if (action === "reply") { await db.from("business_messages").update({ status: "auto_replied", handled: true }).eq("id", msg.id); return true; }
   await askOwner(page, biz, data, msg, text, who, j, "Messenger", "https://business.facebook.com/latest/inbox");
   return true;
@@ -648,6 +645,7 @@ async function checkPost(page: any, row: any) {
   await loadKeys();
   const { data: c } = await db.rpc("premium_consume", { p_user: page.user_id, p_kind: "text" });
   if (!c?.ok) return null;
+  keys = vault;
   const info = `Page: ${page.name}. Post type: ${row.kind}.${vd?.title ? ` Video title: ${vd.title}.` : ""}${vd?.length ? ` Video length: ${Math.round(Number(vd.length))} seconds.` : ""}${pic ? " The cover picture is attached." : " No picture."}\nCaption: ${caption || "(empty)"}`;
   const j = jsonOf(await askGeminiPic(`${info}\n\n${CHECK_PROMPT}`, pic));
   if (!j) return null;
@@ -699,6 +697,7 @@ async function postCheckCron() {
     const base = { likes: avg("likes"), comments: avg("comments"), shares: avg("shares"), views: avg("views") };
     await loadKeys();
     const { data: c } = await db.rpc("premium_consume", { p_user: row.user_id, p_kind: "text" });
+    keys = c?.ok ? vault : NONE;
     let j: any = null;
     if (c?.ok) {
       j = jsonOf(await ask(c,
@@ -758,6 +757,7 @@ async function followup() {
     const { data: page } = await db.from("fb_pages").select("token,name").eq("user_id", biz?.owner_id || "").eq("page_id", m.page_id).maybeSingle();
     if (!page) continue;
     const { data: c } = await db.rpc("premium_consume", { p_user: biz!.owner_id, p_kind: "text" });
+    keys = c?.ok ? vault : NONE;
     const yes = a.status === "approved";
     let reply = yes ? "আপনার অনুরোধটা মেনে নেওয়া হয়েছে 😊 বিস্তারিত জানতে পেজে মেসেজ দিন।" : "দুঃখিত, এবার এটা সম্ভব হচ্ছে না। অন্য কোনোভাবে সাহায্য করতে পারলে জানাবেন 😊";
     if (c?.ok) {

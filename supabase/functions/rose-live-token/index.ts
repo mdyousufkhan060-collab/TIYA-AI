@@ -17,7 +17,7 @@ const json = (body: unknown, status = 200) =>
 
 async function geminiKeys(service: any): Promise<string[]> {
   await loadAiSwitch(service);
-  const { data } = await service.from("ai_server_keys").select("kind,value").in("kind", ["gemini", "gemini_more"]);
+  const { data } = await service.from("ai_given_keys").select("kind,value").in("kind", ["gemini", "gemini_more"]); // 🔒 Dec 27 2026 (givenKey.ts)
   const split = (v?: string) => String(v || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
   const fromDb = (data || []).flatMap((r: any) => split(r.value));
   return [...new Set([...fromDb, ...split(envIfOn("GEMINI_API_KEY"))])];

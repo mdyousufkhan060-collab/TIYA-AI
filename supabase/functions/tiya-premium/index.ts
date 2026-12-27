@@ -27,7 +27,7 @@ let dbKeysAt = 0;
 async function loadKeys(service: any) {
   if (Date.now() - dbKeysAt < 60000) return;
   await loadAiSwitch(service);
-  const { data } = await service.from("ai_server_keys").select("kind,value");
+  const { data } = await service.from("ai_given_keys").select("kind,value"); // 🔒 Dec 27 2026 (givenKey.ts)
   dbKeys = {};
   for (const r of data || []) dbKeys[r.kind] = r.value;
   dbKeysAt = Date.now();

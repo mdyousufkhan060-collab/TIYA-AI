@@ -61,7 +61,7 @@ export function keyNowLabel(): string {
 export function keyNowLine(): string {
   const k = keyKind();
   const own = now.gemini && now.groq ? 'Gemini + Groq' : now.gemini ? 'Gemini' : now.groq ? 'Groq' : '';
-  const reason = why === 'money' ? "the Premium server's AI money is finished (Premium comes back only when MY ROSE BD pays for it, no fixed time)"
+  const reason = why === 'money' ? "the Premium server's AI money is finished (Premium comes back only when MY ROSE BD pays and switches it on, no fixed time)"
     : why === 'hand' ? 'the Premium server is switched off by MY ROSE BD for now'
       : now.buyer ? 'their ROSE tokens are used up or paused' : 'they have not bought ROSE Premium';
   const fact = k === 'premium'

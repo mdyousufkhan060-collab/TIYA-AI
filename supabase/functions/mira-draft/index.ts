@@ -28,7 +28,7 @@ const UUID = /^[0-9a-f-]{36}$/i;
 
 async function keys(db: any) {
   await loadAiSwitch(db);
-  const { data } = await db.from('ai_server_keys').select('kind,value');
+  const { data } = await db.from('ai_given_keys').select('kind,value'); // 🔒 Dec 27 2026 (givenKey.ts)
   const m: Record<string, string> = {};
   for (const r of (data as Array<{ kind: string; value: string }>) || []) m[r.kind] = r.value;
   const { data: ps } = await db.from('premium_settings').select('text_model').limit(1).maybeSingle();
@@ -220,9 +220,8 @@ Deno.serve(async (req) => {
   // 4) none → a clear line. Our key is never used for free. A cached draft (above) costs nothing.
   let kk: KK = null;
   {
-    const { data: adm } = await db.from('admins').select('email').eq('email', String(u?.user?.email || '').toLowerCase()).maybeSingle();
     const serverOn = await loadAiSwitch(db);
-    let server = Boolean(adm) && serverOn;
+    let server = false; // 🔒 Dec 27 2026 (owner): the admin too, only while his own Gmail is ON
     if (!server && serverOn && paid) { const { data: c } = await db.rpc('premium_consume', { p_user: uid, p_kind: 'text' }); server = Boolean(c?.ok); }
     if (!server) {
       const { data: o } = await db.rpc('_user_agent_keys', { p_user: uid });

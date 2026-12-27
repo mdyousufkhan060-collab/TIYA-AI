@@ -18,7 +18,7 @@ const SITE = "https://www.myrosebd.com";
 let keys: Record<string, string[]> = {};
 async function loadKeys(db: any) {
   await loadAiSwitch(db);
-  const { data } = await db.from("ai_server_keys").select("kind,value");
+  const { data } = await db.from("ai_given_keys").select("kind,value"); // 🔒 Dec 27 2026 (givenKey.ts)
   const split = (v?: string) => String(v || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
   const by = (k: string) => (data || []).filter((r: any) => r.kind === k || r.kind === k + "_more").flatMap((r: any) => split(r.value));
   keys = {
@@ -91,8 +91,8 @@ async function runFor(db: any, uid: string, slot: string, google: boolean) {
   const data = d || {};
   const hasBiz = !!data.business || (data.shops || []).length > 0;
   if (!data.admin && !hasBiz) return { ok: false, reason: "no_business" };
-  if (!data.admin) {
-    const { data: c } = await db.rpc("premium_consume", { p_user: uid, p_kind: "text" });
+  {
+    const { data: c } = await db.rpc("premium_consume", { p_user: uid, p_kind: "text" }); // 🔒 Dec 27 2026: the admin too, only while his Gmail is ON
     if (!c?.ok) return { ok: false, reason: "no_premium" };
   }
   const { data: run } = await db.from("team_idea_runs").insert({ user_id: uid, slot, status: "working" }).select().single();

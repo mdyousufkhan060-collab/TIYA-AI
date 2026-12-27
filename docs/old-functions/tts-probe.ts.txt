@@ -1,0 +1,26 @@
+// index.ts
+// Speed test for ROSE's voice (admin only, needs a one-time token from admin_secrets). Measures normal TTS vs streamed TTS.
+import { createClient } from 'npm:@supabase/supabase-js@2';
+const G = 'https://generativelanguage.googleapis.com/v1beta';
+Deno.serve(async (req) => {
+  const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+  const { data: pk } = await db.from('admin_secrets').select('value').eq('key', 'tts_probe').maybeSingle();
+  if (!pk?.value || req.headers.get('x-rose-probe') !== pk.value) return new Response('no', { status: 401 });
+  const { data: k } = await db.from('ai_server_keys').select('value').eq('kind', 'gemini').maybeSingle();
+  const key = k?.value || (Deno.env.get('GEMINI_API_KEY') || '').split(/[,\s]+/)[0];
+  const b = await req.json().catch(() => ({}));
+  const text = String(b.text || 'আলহামদুলিল্লাহ, ভালো আছি! তুমি কেমন আছো?');
+  const model = String(b.model || 'gemini-3.8-flash-lite-tts');
+  const body = JSON.stringify({ contents: [{ parts: [{ text }] }], generationConfig: { temperature: 0, responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Laomedeia' } }, languageCode: 'bn-BD' } } });
+  const h = { 'Content-Type': 'application/json', 'x-goog-api-key': key };
+  const a = Date.now();
+  const r1 = await fetch(`${G}/models/${model}:generateContent`, { method: 'POST', headers: h, body });
+  const j1 = await r1.json().catch(() => ({}));
+  const fullMs = Date.now() - a;
+  const s = Date.now();
+  const r2 = await fetch(`${G}/models/${model}:streamGenerateContent?alt=sse`, { method: 'POST', headers: h, body });
+  let first = 0, chunks = 0, buf = '';
+  const rd = r2.body?.getReader(); const dec = new TextDecoder();
+  while (rd) { const { value, done } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let i; while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (line.startsWith('data:') && line.includes('inlineData')) { chunks++; if (!first) first = Date.now() - s; } } }
+  return new Response(JSON.stringify({ fullStatus: r1.status, fullMs, hasAudio: !!j1?.candidates?.[0]?.content?.parts?.[0]?.inlineData, streamStatus: r2.status, streamFirstMs: first, streamAllMs: Date.now() - s, chunks, err: j1?.error?.message }), { headers: { 'Content-Type': 'application/json' } });
+});

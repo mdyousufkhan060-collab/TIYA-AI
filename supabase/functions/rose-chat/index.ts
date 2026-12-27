@@ -31,23 +31,23 @@ const isBn = (t: string) => /[ঀ-৿]/.test(t);
 const clean = (t: unknown, n: number) => String(t ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, n);
 
 const DEMO_IDS = new Set('foodbazaar fashionhub sotadari shopshotoi homenest medicare printpack thalabati electrohaat glowbeauty gadgetzone noorislamic boighor cakehouse tour dapperclub bytebuild powertech food fashion grocery market furniture pharmacy packaging beauty electronics islamic books cake'.split(' '));
-type Src = { free?: FreeShop; kind: 'store' | 'business' | 'demo'; id: string | null; name: string; ai: boolean; owner: string | null; info: string; welcome: string; contact: string; autopilot?: boolean; prods?: Prod[]; own?: { gem: string; groq: string } | null };
+type Src = { free?: FreeShop; kind: 'store' | 'business' | 'demo'; id: string | null; name: string; ai: boolean; owner: string | null; info: string; welcome: string; contact: string; autopilot?: boolean; prods?: Prod[]; own?: { gem: string; groq: string } | null; given?: boolean; spare?: { gem: string; groq: string } };
 // 🔒 Dec 14 2026 21:10 (owner): why the shop owner's OWN key gave no answer this time: 'quota' (today's free limit used up) or 'bad'
 let ownFail: '' | 'quota' | 'bad' = '';
 
 // AI for the shop chat: the paid keys saved in Admin › 02 AI KEY & BILLING first, then the server secret; Groq if Gemini fails.
-async function keys(db: any) {
+async function keys(db: any, given = false) { // 🔒 Dec 27 2026: given = this shop's owner was given AI (givenKey.ts); else only our own demo shops
   await loadAiSwitch(db);
-  const { data } = await db.from('ai_server_keys').select('kind,value');
+  const { data } = await db.from(given ? 'ai_given_keys' : 'ai_server_keys').select('kind,value');
   const m: Record<string, string> = {};
   for (const r of (data as Array<{ kind: string; value: string }>) || []) m[r.kind] = r.value;
   const { data: ps } = await db.from('premium_settings').select('text_model').limit(1).maybeSingle();
   const model = String(ps?.text_model || '').trim();
   return { gem: m.gemini || envIfOn('GEMINI_API_KEY') || '', groq: m.groq || envIfOn('GROQ_API_KEY') || '', model: /^gemini-[a-z0-9.-]+$/.test(model) && !/tts|live/.test(model) ? model : 'gemini-3.8-flash' };
 }
-async function gemini(db: any, system: string, history: Array<{ role: string; text: string }>, own?: { gem: string; groq: string } | null) {
+async function gemini(db: any, system: string, history: Array<{ role: string; text: string }>, own?: { gem: string; groq: string } | null, given = false) {
   // 🔒 Dec 14 2026 21:10 (owner): a shop that runs on its owner's OWN free key uses only that key (never ours)
-  const k = own ? { gem: own.gem, groq: own.groq, model: (await keys(db)).model } : await keys(db);
+  const k = own ? { gem: own.gem, groq: own.groq, model: (await keys(db)).model } : await keys(db, given);
   if (own) ownFail = '';
   // the text model chosen in Admin › 05 PLANS & PRICES (AI models), then a current fallback
   for (const model of k.gem ? [...new Set([k.model, 'gemini-3.8-flash', 'gemini-3.5-flash-lite'])] : []) {
@@ -152,7 +152,7 @@ Deno.serve(async (req) => {
     const serverOn = await loadAiSwitch(db);
     const { data: ok } = await db.rpc('_store_owner_ai_keys', { p_store: s.id });
     const ownRow = Array.isArray(ok) ? ok[0] : ok;
-    const useServer = serverOn && Boolean(biz || auto);
+    const useServer = serverOn && Boolean(biz); // 🔒 Dec 27 2026 (owner): only a shop whose owner was GIVEN AI; the plan alone is not enough
     const own = !useServer && (ownRow?.gem || ownRow?.groq) ? { gem: String(ownRow.gem || ''), groq: String(ownRow.groq || '') } : null;
     let ai = s.chat_ai !== false;
     if (ai && !useServer && !own) ai = false; // no key anywhere → the shop's own AUTO REPLIES, the owner answers by hand
@@ -179,7 +179,7 @@ Deno.serve(async (req) => {
       cod: Array.isArray(s.pay_methods) ? s.pay_methods.includes('cod') : true,
       pay: (['bkash', 'nagad', 'rocket'] as const).filter((k) => pn[k] && (!Array.isArray(s.pay_methods) || s.pay_methods.includes(k))).map((k) => `${k === 'bkash' ? 'bKash' : k === 'nagad' ? 'Nagad' : 'Rocket'} ${pn[k]}`),
       returnText: retTxt, prods: (prods || []).map((p: any) => ({ name: p.name, price: Number(p.price) || 0, stock: p.stock })) };
-    src = { free, kind: 'store', id: s.id, name: s.name, ai, owner: s.owner_id, info, welcome, contact: s.whatsapp || s.phone || '', autopilot, own, prods: (prods || []).map((p: any) => ({ id: p.id, name: p.name, price: Number(p.price) || 0 })) };
+    src = { free, kind: 'store', id: s.id, name: s.name, ai, owner: s.owner_id, info, welcome, contact: s.whatsapp || s.phone || '', autopilot, own, given: useServer, spare: { gem: String(ownRow?.gem || ''), groq: String(ownRow?.groq || '') }, prods: (prods || []).map((p: any) => ({ id: p.id, name: p.name, price: Number(p.price) || 0 })) };
   } else if (key) {
     const { data: b } = await db.from('businesses').select('*').eq('chat_key', key).maybeSingle();
     if (!b) return json({ error: 'Chat not found' }, 404);
@@ -199,7 +199,7 @@ Deno.serve(async (req) => {
       'Products:', ...(prods || []).map((p: any) => `- ${p.name} · ${p.price ?? ''} Tk · ${Number(p.stock) > 0 ? 'in stock' : 'ask'}${p.description ? ' · ' + String(p.description).slice(0, 120) : ''}`),
       'FAQ:', ...(faqs || []).map((f: any) => `Q: ${f.question} A: ${f.answer}`),
     ].filter(Boolean).join('\n');
-    src = { free: { name: b.name, address: [b.address, b.city].filter(Boolean).join(', '), contact: b.whatsapp || b.phone || '', deliveryText: b.delivery_info || '', payText: b.payment_methods || '', returnText: b.return_policy || '', prods: (prods || []).map((p: any) => ({ name: p.name, price: Number(p.price) || 0, stock: p.stock })) }, kind: 'business', id: b.id, name: b.name, ai: ai?.auto_reply !== false, owner: b.owner_id, info, welcome: ai?.welcome_message || '', contact: b.whatsapp || b.phone || '' };
+    src = { free: { name: b.name, address: [b.address, b.city].filter(Boolean).join(', '), contact: b.whatsapp || b.phone || '', deliveryText: b.delivery_info || '', payText: b.payment_methods || '', returnText: b.return_policy || '', prods: (prods || []).map((p: any) => ({ name: p.name, price: Number(p.price) || 0, stock: p.stock })) }, kind: 'business', id: b.id, name: b.name, given: true, ai: ai?.auto_reply !== false, owner: b.owner_id, info, welcome: ai?.welcome_message || '', contact: b.whatsapp || b.phone || '' };
   } else if (demo) {
     // 🔒 Dec 14 2026: only our own demo designs (public/demos/stores.js), so nobody uses the demo as a free AI
     if (!DEMO_IDS.has(demo)) return json({ error: 'No chat' }, 400);
@@ -318,8 +318,13 @@ Deno.serve(async (req) => {
     '--- SHOP INFORMATION ---',
     src.info.slice(0, 12000),
   ].filter(Boolean).join('\n');
-  let reply = await gemini(db, system, history, src.own);
-  if (!reply && src.own && src.id) await ownKeyFailed(db, src.id, src.name, ownFail || 'quota');
+  // 🔒 Dec 27 2026 (owner): on our key every answer is taken from HIS tokens; none left → his own free key
+  if (src.given && src.owner) {
+    const { data: c } = await db.rpc('premium_consume', { p_user: src.owner, p_kind: 'text' });
+    if (!c?.ok) { src.given = false; src.own = src.spare?.gem || src.spare?.groq ? src.spare : { gem: '', groq: '' }; }
+  }
+  let reply = await gemini(db, system, history, src.own, src.given);
+  if (!reply && src.own && (src.own.gem || src.own.groq) && src.id) await ownKeyFailed(db, src.id, src.name, ownFail || 'quota');
   let discountDone = false;
   if (src.autopilot && src.id && /"discount"/.test(reply)) {
     const d = await handleDiscount(db, src.id, src.owner, src.name, visitor, reply, src.prods || [], isBn(text) || lang.startsWith('Bangla'));
@@ -331,7 +336,7 @@ Deno.serve(async (req) => {
   if (reply && !discountDone) {
     const bad = wrongMoney(reply, src.info);
     if (bad.length) {
-      const again = await gemini(db, system + `\nPRICE CHECK: your last draft said ${bad.join(', ')} Tk, which is NOT in the shop information. Write the reply again using ONLY the prices and charges written above. If a price is not listed, say you will confirm it with the shop.`, history, src.own);
+      const again = await gemini(db, system + `\nPRICE CHECK: your last draft said ${bad.join(', ')} Tk, which is NOT in the shop information. Write the reply again using ONLY the prices and charges written above. If a price is not listed, say you will confirm it with the shop.`, history, src.own, src.given);
       if (again && !/"discount"/.test(again) && !wrongMoney(again, src.info).length) reply = again;
       else {
         reply = isBn(text) || lang.startsWith('Bangla') ? 'দামটা দোকান থেকে নিশ্চিত হয়ে জানাচ্ছি, একটু অপেক্ষা করুন।' : 'Let me confirm the exact price with the shop, please wait a moment.';

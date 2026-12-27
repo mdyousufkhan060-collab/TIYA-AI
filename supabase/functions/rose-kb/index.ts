@@ -5,24 +5,20 @@
 //   {action:"search", query}  → { files:[{slug,title,body,score}] }   (user's own login; admin files only for admins)
 //   {action:"embed"}          → embeds files whose embedding is missing (after a sync, and by cron)
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
+import { keysForPerson } from "../_shared/givenKey.ts"; // 🔒 Dec 27 2026
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 const GEMINI = "https://generativelanguage.googleapis.com/v1beta";
 
-let keys: string[] = [];
-let keysAt = 0;
-async function loadKeys(db: any) {
-  if (Date.now() - keysAt < 60000 && keys.length) return;
-  await loadAiSwitch(db);
+// 🔒 Dec 27 2026 (owner): a person's question is looked up on a GIVEN key or on his own free key (sent by his app, never saved).
+// Our own files are embedded only while the owner's own Gmail is ON (view ai_server_keys). See givenKey.ts.
+async function ourKeys(db: any): Promise<string[]> {
   const { data } = await db.from("ai_server_keys").select("kind,value");
-  const split = (v?: string) => String(v || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
-  keys = [...new Set([...(data || []).filter((r: any) => r.kind === "gemini" || r.kind === "gemini_more").flatMap((r: any) => split(r.value)), ...split(envIfOn("GEMINI_API_KEY"))])];
-  keysAt = Date.now();
+  return [...new Set((data || []).filter((r: any) => r.kind === "gemini" || r.kind === "gemini_more").flatMap((r: any) => String(r.value || "").split(/[,\s]+/)).map((k: string) => k.trim()).filter(Boolean))] as string[];
 }
 
-async function embed(text: string, task: "RETRIEVAL_QUERY" | "RETRIEVAL_DOCUMENT", title?: string): Promise<number[] | null> {
+async function embed(text: string, task: "RETRIEVAL_QUERY" | "RETRIEVAL_DOCUMENT", title?: string, keys: string[] = []): Promise<number[] | null> {
   for (const key of keys) {
     const r = await fetch(`${GEMINI}/models/gemini-embedding-001:embedContent`, {
       method: "POST",
@@ -44,15 +40,16 @@ async function embed(text: string, task: "RETRIEVAL_QUERY" | "RETRIEVAL_DOCUMENT
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const db = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
-  await loadKeys(db).catch(() => {});
   const body = await req.json().catch(() => ({}));
 
   if (body?.action === "warm") return json({ ok: true });
   if (body?.action === "embed") {
     const { data: rows } = await db.from("rose_brain_files").select("slug,title,body").is("embedding", null).limit(40);
+    const mine = await ourKeys(db);
     let done = 0;
+    if (!mine.length) return json({ ok: true, embedded: 0, left: (rows || []).length });
     for (const r of rows || []) {
-      const v = await embed(`${r.title}\n${r.body}`, "RETRIEVAL_DOCUMENT", r.title);
+      const v = await embed(`${r.title}\n${r.body}`, "RETRIEVAL_DOCUMENT", r.title, mine);
       if (!v) continue;
       await db.from("rose_brain_files").update({ embedding: JSON.stringify(v) }).eq("slug", r.slug);
       done++;
@@ -65,13 +62,12 @@ Deno.serve(async (req) => {
     if (!q) return json({ ok: true, files: [] });
     // who is asking (admin files only for admins) — checked AT THE SAME TIME as the meaning lookup (Dec 1: faster)
     const auth = req.headers.get("Authorization") || "";
-    const who = (async () => {
-      const { data: u } = await db.auth.getUser(auth.replace(/^Bearer\s+/i, "")).catch(() => ({ data: null as any }));
-      const uid = u?.user?.id || null;
-      if (!uid) return false;
-      try { const { data: a } = await db.rpc("_is_admin_uid", { p_user: uid }); return a === true; } catch { return false; }
-    })();
-    const [v, admin] = await Promise.all([embed(q, "RETRIEVAL_QUERY"), who]);
+    const { data: u } = await db.auth.getUser(auth.replace(/^Bearer\s+/i, "")).catch(() => ({ data: null as any }));
+    const uid = u?.user?.id || null;
+    if (!uid) return json({ ok: false, files: [], error: "login" }, 401);
+    const who = (async () => { try { const { data: a } = await db.rpc("_is_admin_uid", { p_user: uid }); return a === true; } catch { return false; } })();
+    const ks = (await keysForPerson(db, uid, "tts", String(body?.gkey || ""))).gemini;
+    const [v, admin] = await Promise.all([embed(q, "RETRIEVAL_QUERY", undefined, ks), who]);
     if (!v) return json({ ok: false, files: [], error: "embed" });
     const k = Math.max(1, Math.min(4, Number(body?.k) || 3));
     const { data: hits, error } = await db.rpc("match_rose_brain", { p_embedding: JSON.stringify(v), p_admin: admin, p_count: k + 2 });

@@ -3,7 +3,7 @@
 //  1. Only a Business user (Business mode, inside the free month or the paid year — can_use_business) or the admin.
 //     Personal / Student users have only ROSE, not the four agents.
 //  2. SERVER AI switch ON + ROSE Premium (tokens): MY ROSE BD's server key, and the job is taken from HIS tokens
-//     (premium_consume). The admin uses the server key without tokens.
+//     (premium_consume). The admin only while his own Gmail is ON (Dec 27 2026).
 //  3. Otherwise his OWN key (Settings › CONNECTIONS, sent by the ROSE app to Vault) — free or paid, his own Google bill.
 //  4. No key anywhere → a clear Bangla line what to do. Never our key for free.
 // Own file; fb-page (reel_caption) and fb-ad-create (ad text) call it.
@@ -20,13 +20,10 @@ export async function agentKeys(db: any, uid: string, email: string): Promise<Ag
     if (!biz) return { keys: [], via: 'none', why: 'business' };
   }
   if (await loadAiSwitch(db)) {
-    let ok = admin;
-    if (!ok) {
-      const { data: c } = await db.rpc('premium_consume', { p_user: uid, p_kind: 'text' });
-      ok = Boolean(c?.ok);
-    }
-    if (ok) {
-      const { data } = await db.from('ai_server_keys').select('kind,value').in('kind', ['gemini', 'gemini_more']);
+    // 🔒 Dec 27 2026 (owner): the admin too only while his own Gmail is ON in CUSTOMERS (premium_consume asks it)
+    const { data: c } = await db.rpc('premium_consume', { p_user: uid, p_kind: 'text' });
+    if (c?.ok) {
+      const { data } = await db.from('ai_given_keys').select('kind,value').in('kind', ['gemini', 'gemini_more']);
       const keys = [...(data || []).flatMap((r: any) => String(r.value || '').split(/[,\s]+/)), ...String(envIfOn('GEMINI_API_KEY') || '').split(/[,\s]+/)].map((k) => k.trim()).filter(Boolean);
       if (keys.length) return { keys, via: 'server' };
     }

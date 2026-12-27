@@ -27,7 +27,7 @@ Deno.serve(async (req) => {
     parts.push({ text: String(body?.prompt || "Describe this video.").slice(0, 4000) });
 
     await loadAiSwitch(service);
-    const { data: rows } = await service.from("ai_server_keys").select("kind,value");
+    const { data: rows } = await service.from("ai_given_keys").select("kind,value"); // 🔒 Dec 27 2026 (givenKey.ts)
     const split = (v?: string) => String(v || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
     const keys = [...new Set([
       ...(rows || []).filter((r: any) => r.kind === "gemini" || r.kind === "gemini_more").flatMap((r: any) => split(r.value)),

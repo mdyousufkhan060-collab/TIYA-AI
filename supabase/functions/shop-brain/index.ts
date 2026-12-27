@@ -17,7 +17,7 @@ const cut = (t: unknown, n: number) => String(t ?? "").replace(/\s+/g, " ").trim
 async function keys(): Promise<string[]> {
   const split = (v?: string) => String(v || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
   await loadAiSwitch(db);
-  const { data } = await db.from("ai_server_keys").select("kind,value");
+  const { data } = await db.from("ai_given_keys").select("kind,value"); // 🔒 Dec 27 2026 (givenKey.ts)
   return [...new Set([...split(envIfOn("GEMINI_API_KEY")), ...(data || []).filter((r: any) => r.kind === "gemini" || r.kind === "gemini_more").flatMap((r: any) => split(r.value))])];
 }
 
@@ -128,6 +128,6 @@ Deno.serve(async (req) => {
   const { data: adm } = await db.from("admins").select("email").eq("email", String(u.user.email || "").toLowerCase()).maybeSingle();
   if (!s || (s.owner_id !== u.user.id && !adm)) return json({ ok: false, message: "not your shop" }, 403);
   const { data: paid } = await db.rpc("server_ai_ok_store", { p_store: storeId });
-  if (!paid && !adm) return json({ ok: false, message: "ROSE Business দরকার — শুধু ওয়েবসাইটের দোকানে AI নেই" }, 403);
+  if (!paid) return json({ ok: false, message: "ROSE Business দরকার — শুধু ওয়েবসাইটের দোকানে AI নেই" }, 403);
   return json(await build(storeId, ks));
 });

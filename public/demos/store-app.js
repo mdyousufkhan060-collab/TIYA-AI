@@ -1816,7 +1816,7 @@ function start(S, P, liveId) {
       c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
       var b64 = c.toDataURL('image/jpeg', 0.7).split(',')[1];
-      fetch(SB_URL + '/functions/v1/store-image-search', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY }, body: JSON.stringify({ image: b64, names: P.map(function (p) { return p.name; }) }) })
+      fetch(SB_URL + '/functions/v1/store-image-search', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY }, body: JSON.stringify({ image: b64, slug: S.live ? S.slug : '', names: P.map(function (p) { return p.name; }) }) })
         .then(function (r) { return r.json(); })
         .then(function (j) {
           if (!j.query) throw new Error(j.error || 'Could not find it');

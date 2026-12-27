@@ -8,7 +8,7 @@
 //   {all:true, only:"<slug>", days}               → the same for one shop (admin test), days = how far back (max 30)
 //   {store_id} + owner's login                    → check that shop now
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
+import { keysForStore } from "../_shared/givenKey.ts"; // 🔒 Dec 27 2026
 import { playbooks, playbookText } from "../_shared/playbook.ts"; // 🔒 Dec 18 2026: owner-approved upgrades
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
@@ -28,12 +28,8 @@ Tone or style is NOT a mistake. Judge only facts. Never call something wrong wit
 Return ONLY JSON: {"items":[{"n":<pair number>,"status":"ok"|"wrong"|"unsure","why":"one short Bengali line","truth":"the correct fact from SHOP FACTS, or empty"}],
 "summary":"one short Bengali line for the shop owner"}`;
 
-async function keys(): Promise<string[]> {
-  const split = (v?: string) => String(v || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
-  await loadAiSwitch(db);
-  const { data } = await db.from("ai_server_keys").select("kind,value");
-  return [...new Set([...split(envIfOn("GEMINI_API_KEY")), ...(data || []).filter((r: any) => r.kind === "gemini" || r.kind === "gemini_more").flatMap((r: any) => split(r.value))])];
-}
+// 🔒 Dec 27 2026 (owner): each shop is checked on ITS OWN right: given AI → our key, else its owner's free key (givenKey.ts)
+const keysOf = async (storeId: string) => (await keysForStore(db, storeId)).gemini;
 
 async function ask(prompt: string, ks: string[]): Promise<any | null> {
   for (const model of ["gemini-3.5-flash", "gemini-flash-latest", "gemini-3.5-flash-lite"]) {
@@ -107,8 +103,6 @@ async function checkShop(s: any, since: string, ks: string[], notify: boolean) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const b = await req.json().catch(() => ({}));
-  const ks = await keys();
-  if (!ks.length) return json({ ok: false, message: "no AI key" }, 500);
 
   if (b.all === true) {
     // 🔒 Dec 13 2026 (safety check): the every-shop run only from the daily schedule (key in cron_keys) — nobody else can
@@ -128,6 +122,7 @@ Deno.serve(async (req) => {
       const since = !b.only && last && last.created_at > floor ? last.created_at : floor;
       const { count } = await db.from("rose_chat").select("id", { count: "exact", head: true }).eq("store_id", s.id).eq("sender", "rose").gt("created_at", since);
       if (!count) continue;
+      const ks = await keysOf(s.id); if (!ks.length) continue;
       out.push(await checkShop(s, since, ks, b.notify !== false).catch((e) => ({ slug: s.slug, error: String(e).slice(0, 120) })));
     }
     return json({ ok: true, shops: out });
@@ -139,5 +134,7 @@ Deno.serve(async (req) => {
   const { data: s } = await db.from("stores").select("id,slug,name,owner_id,address,city,whatsapp,phone,email,delivery_inside,delivery_outside,pay_numbers,policies,note").eq("id", String(b.store_id || "")).maybeSingle();
   if (!s || s.owner_id !== u.user.id) return json({ ok: false, message: "not your shop" }, 403);
   const since = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
+  const ks = await keysOf(s.id);
+  if (!ks.length) return json({ ok: false, message: "no AI key" }, 500);
   return json({ ok: true, result: await checkShop(s, since, ks, false) });
 });

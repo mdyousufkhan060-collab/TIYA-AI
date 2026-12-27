@@ -54,7 +54,7 @@ async function study(db: any, biz: any, days: number) {
   if (!pay.ok) return { id: biz.id, skipped: "no key" };
   let keys = pay.own;
   if (!keys) {
-    const { data: k } = await db.from("ai_server_keys").select("kind,value");
+    const { data: k } = await db.from("ai_given_keys").select("kind,value"); // 🔒 Dec 27 2026 (givenKey.ts)
     const g = (n: string) => (k || []).filter((r: any) => r.kind === n || r.kind === n + "_more").flatMap((r: any) => split(r.value));
     keys = { gemini: g("gemini"), groq: g("groq") };
   }

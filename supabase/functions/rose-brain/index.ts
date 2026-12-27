@@ -3,23 +3,13 @@
 // ROSE Brain: long-term memory + Smart Recall for every signed-in user.
 // Each user only ever reaches their own rows (the user id comes from their login token).
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
+import { keysForPerson, readGiven } from "../_shared/givenKey.ts"; // 🔒 Dec 27 2026
+import { isAdminPerson } from "../_shared/jobGuard.ts";
 
 const URL_ = Deno.env.get('SUPABASE_URL')!;
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const ANON = Deno.env.get('SUPABASE_ANON_KEY')!;
-// Dec 14 2026: the old secret key only while the SERVER AI switch is ON (../_shared/aiSwitch.ts)
-const ENV_KEYS = () => (envIfOn('GEMINI_API_KEY') || '').split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
-// the key the admin pasted inside ROSE (Admin → 02 AI KEY & BILLING) comes first
-let KEYS: string[] = [];
-let keysAt = 0;
-async function loadKeys() {
-  if (Date.now() - keysAt < 60000) return;
-  await loadAiSwitch(db);
-  const { data } = await db.from('ai_server_keys').select('value').eq('kind', 'gemini').maybeSingle();
-  KEYS = [...new Set([...(data?.value ? [data.value] : []), ...ENV_KEYS()])];
-  keysAt = Date.now();
-}
+// 🔒 Dec 27 2026 (owner): our key only for a person who was given AI; everybody else's memory runs on his own key (givenKey.ts)
 const EMB_MODELS = ['gemini-embedding-001', 'text-embedding-004'];
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -32,7 +22,7 @@ const db = createClient(URL_, SERVICE, { auth: { persistSession: false } });
 let workingModel = '';
 // uk = the user's own Gemini key sent by their app: used only for this one request, never saved
 async function embed(texts: string[], task: 'RETRIEVAL_DOCUMENT' | 'RETRIEVAL_QUERY', uk = ''): Promise<number[][]> {
-  const keys = [...KEYS, ...(uk ? [uk] : [])];
+  const keys = uk ? [uk] : [];
   if (!keys.length) throw new Error('No Gemini key for the brain');
   const models = workingModel ? [workingModel] : EMB_MODELS;
   let last = '';
@@ -101,14 +91,20 @@ Deno.serve(async (req) => {
     /* empty */
   }
   const action = String(body.action || '');
-  await loadKeys().catch(() => {});
-  const userKey = /^AIza[0-9A-Za-z_-]{30,}$/.test(String(body.gkey || '')) ? String(body.gkey) : '';
+  let userKey = /^AIza[0-9A-Za-z_-]{30,}$/.test(String(body.gkey || '')) ? String(body.gkey) : '';
 
   // health check without any user data
   if (action === 'ping') {
+    // the admin's TEST of a saved key: only signed-in admins, only while the MAIN switch is ON
+    let g = { gemini: [] as string[], groq: [] as string[] };
+    if (!userKey) {
+      if (!(await isAdminPerson(req, db))) return json({ ok: false, error: 'Sign in first' }, 401);
+      g = await readGiven(db);
+      if (!(body.kind === 'groq' ? g.groq : g.gemini).length) return json({ ok: false, error: 'SAVED. The MAIN switch (SERVER AI) is OFF, so no key is used.' });
+      if (body.kind !== 'groq') userKey = g.gemini[g.gemini.length - 1];
+    }
     if (body.kind === 'groq') {
-      const { data: g } = await db.from('ai_server_keys').select('value').eq('kind', 'groq').maybeSingle();
-      const gk = [...(g?.value ? [g.value] : []), ...(envIfOn('GROQ_API_KEY') || '').split(/[,\s]+/).filter(Boolean)];
+      const gk = [g.groq[g.groq.length - 1]].filter(Boolean);
       if (!gk.length) return json({ ok: false, error: 'No Groq key yet' });
       const r = await fetch('https://api.groq.com/openai/v1/models', { headers: { Authorization: `Bearer ${gk[0]}` } });
       const d = await r.json().catch(() => ({}));
@@ -126,6 +122,7 @@ Deno.serve(async (req) => {
   const { data: u } = await createClient(URL_, ANON).auth.getUser(token);
   const uid = u?.user?.id;
   if (!uid) return json({ ok: false, error: 'Sign in first' }, 401);
+  userKey = (await keysForPerson(db, uid, 'tts', userKey)).gemini[0] || '';
   const st = await settingsOf(uid);
 
   try {

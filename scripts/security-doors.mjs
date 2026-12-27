@@ -6,7 +6,8 @@ import fs from 'fs';
 import path from 'path';
 const bad = [];
 // public on purpose, looked at Dec 26 2026: what each one does without a login
-const PUBLIC = { avatar: 'passes only Google profile photos', 'brevo-inbound-setup': 'answers a fixed line, does nothing', 'inbox-email': "needs the shop's own secret inbox address", 'payment-sms': "needs the phone's secret key", 'store-payment-sms': "needs the shop's secret key", 'rose-chat': 'shop chat, 40 a minute', 'rose-news': 'public news', 'rose-map': 'public map search', 'shop-oneline': 'limited, 5', 'shop-signup': "opens a buyer's own account" };
+const GONE = 'a finished helper, answers only gone';
+const PUBLIC = { 'guide-voice-shop': GONE, 'guide-voice-shop-fix': GONE, 'tts-probe': GONE, avatar: 'passes only Google profile photos', 'brevo-inbound-setup': 'answers a fixed line, does nothing', 'inbox-email': "needs the shop's own secret inbox address", 'payment-sms': "needs the phone's secret key", 'store-payment-sms': "needs the shop's secret key", 'rose-chat': 'shop chat, 40 a minute', 'rose-news': 'public news', 'rose-map': 'public map search', 'shop-oneline': 'limited, 5', 'shop-signup': "opens a buyer's own account" };
 const GUARD = /fromOurTimer|whoIs\(|isAdminPerson|getUser\(|cron_keys|x-cron-key|hub\.|tooMany\(|headers\.get\(['"]Authorization['"]\)|admin_secrets/i;
 const F = 'supabase/functions';
 let n = 0;
@@ -26,5 +27,13 @@ const walk = (d) => {
 for (const d of ['src', 'public', 'supabase', 'scripts', 'docs', 'api', '.github']) if (fs.existsSync(d)) walk(d);
 const must = [['supabase/functions/product-import/index.ts', '"is_store_owner"', 'IMPORT must ask whose shop it is'], ['supabase/functions/product-import/index.ts', '"store_can"', 'IMPORT must ask the staff right'], ['supabase/functions/_shared/jobGuard.ts', 'fromOurTimer', 'the timer guard']];
 for (const [f, w, why] of must) if (!fs.existsSync(f) || !fs.readFileSync(f, 'utf8').includes(w)) bad.push(`${f}: ${why}`);
+// 🔒 Dec 27 2026 (owner: "বন্ধ থাকলে কেউ ব্যবহার করতে পারবে না"): our paid AI key has one door. No function may read the old secret keys or the
+// vault itself, and whoever reads ai_given_keys must ask first whether this person / shop was given AI.
+const ASK = /premium_consume|server_ai_ok_|whoPays\(|keysFor(Person|Store)\(/;
+for (const f of fs.readdirSync(F).flatMap((d) => (d === '_shared' ? fs.readdirSync(path.join(F, d)).map((x) => path.join(F, d, x)) : [path.join(F, d, 'index.ts')])).filter((x) => fs.existsSync(x) && x.endsWith('.ts'))) {
+  const t = fs.readFileSync(f, 'utf8');
+  if (/env\.get\(\s*['"`](GEMINI|GROQ)_API_KEY/.test(t) || /from\(['"]ai_server_keys_vault/.test(t)) bad.push(`${f}: reads the paid AI key beside the MAIN switch (use _shared/givenKey.ts)`);
+  if (/ai_given_keys['"]|readGiven\(/.test(t) && !ASK.test(t)) bad.push(`${f}: uses the given key without asking who was given AI`);
+}
 if (bad.length) { console.error('SECURITY DOORS OPEN, nothing goes live:\n - ' + bad.join('\n - ')); process.exit(1); }
 console.log(`Security doors: closed (${n} server functions looked at)`);

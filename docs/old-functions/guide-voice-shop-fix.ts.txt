@@ -1,0 +1,43 @@
+// index.ts
+// Dec 23 2026 (owner MD YOUSUF KHAN): redo helper for guide-voice-shop. Reads every shop guide line again with ONE voice
+// model (gemini-3.8-flash-tts), so ROSE's voice sounds the same in the whole video.
+// Only the exact guide lines are accepted (checked by their SHA-256), so nobody can use it to read other text.
+// Writes guide/shop1c/<n>.pcm (WAV). Separate file; the locked guide-voice is not touched.
+import { createClient } from "npm:@supabase/supabase-js@2";
+const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
+const json = (b: unknown) => new Response(JSON.stringify(b), { headers: { ...cors, "Content-Type": "application/json" } });
+const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+const OK: Record<string, string> = {"1": "d2dc62ead8e2d223", "2": "99c11a835af260f8", "3": "c9ea022bf48ec8cc", "4": "775724f85914384d", "5": "be1c6eb806a15c10", "6": "9b39e93dfbc1fbec", "7": "e0b3b9ca2cb2d518", "8": "fe62ad38b87990e1", "9": "ca1db2a9071fc1fc", "10": "529e5f65584707cb", "11": "e4329fd19ceb483f", "12": "91386a9b441665ef", "13": "2eb46796a02a6c6e", "14": "5b987408c8636d64", "15": "0b589e3484785f30", "16": "f98c0ca228c8e2fc", "17": "2b6e06745b573b58", "18": "b8e013b6797e24fe", "19": "46c7bc8402025bd4", "20": "048f4f0c0536dd21", "21": "5e1b17a4eddcfe87", "22": "4723874771820739", "23": "c61f1b99238bf974", "24": "deae3d65c3ad3b9f", "25": "dd17995120baffb4", "26": "3b454ee8111ed1d3", "27": "315f0ea1a6c876f1", "28": "605e8f25452abcfb", "29": "c020eaa55f06ac65", "30": "a9b896b54c0fc4f8", "31": "be6dad97c8d8366c", "32": "6faa0d66f3aaf782", "33": "b68b16737a995f47", "34": "607b7f69a04677df", "35": "72d141f72771017a", "36": "b81b28158693ed04", "37": "cda56eb6dcf379d8", "38": "f96d65260cdeeb76", "39": "1df60722d6258f73", "40": "4bd2f7a53e269aa3", "41": "629cf00b9c816b94", "42": "f6fb041c72f90a14", "43": "80ff9ace05bc491b", "44": "f13f088a6970b89e", "45": "07a1f6e46c1dad25", "46": "b570a70511922937", "47": "f64a1ba481be7f58", "48": "20d0c8c16cf8ebf5", "49": "cb3d266343218610", "50": "8b6e42a39faab305", "51": "0f330568963cc05f", "52": "0f2e9c7fab0322a5", "53": "26d5e3bed27378c5", "54": "e5991f1d4594a331", "55": "bfe0d7b22f6dd1ea", "56": "fe37d570f2d6b325", "57": "ed66a1ebd5219726", "58": "e68029d447e739af", "59": "8d54920d14101f0b", "60": "14a74800d2820631", "61": "054f6bc8cf8cb7ed", "62": "cb1acb2cb5e53bf0", "63": "f35ca8547d20b9f3", "64": "80d47b83021d353b", "65": "9c8f43be6b007438", "66": "51c5b5d1ade364e4", "67": "009b7d6f0f753a7e", "68": "a8a149ef4e43cf08", "69": "b1bedf699f5c6c89", "70": "4e96473ec5c20efc", "71": "bbfe7854ce9e5149", "72": "18a815e9fcc2e2c3", "73": "f319a58d4b2055fa", "74": "7153bbfa894206ac", "75": "e0d3e70311d7833e", "76": "e80fa79ca2f9b98d", "77": "121d9de01e06bbf3", "78": "10f9288c65dd527e", "79": "165179472cc94130", "80": "790c27fee20c38a6", "81": "dfa5c4a2bc3a6756", "82": "b605ab220bf3d4a3", "83": "6cbf90c1e10c1add", "84": "0c600c39628f98ce", "85": "53682694438dbf5a", "86": "93958e8a823094ac", "87": "651ea6694d8b0a6b", "88": "4ac25bb54afcefdf", "89": "88ad31ac928879ca", "90": "c737775e263f8964", "91": "7752aee21c43e033", "92": "87318fd169e5727b", "93": "3b1a6b06c07ed5ae", "94": "1ddddd0cd2b5beb7", "95": "c97d91f1d1e198b7", "96": "aabd26254d37b509", "97": "d9974bf5312478cb", "98": "be9eb5622ef76b17", "99": "4706a8eb34ee2d9b", "100": "bbb2b580b744b745", "101": "8b6a9f11a8e84a3b", "102": "900bad35e422cbdb", "103": "f71970e39072ab20", "104": "a9d4d1407edb4f1b", "105": "44c9a50cbadbd562", "106": "627116d52d457117", "107": "9ef385908cac1898", "108": "9fd4c83efd2c9290", "109": "7787d8855f029209", "110": "1efd2a998b8d69f3", "111": "80cb955c49316e88", "112": "fd2eafc462dcb714", "113": "33d1a2270313db0e", "114": "4fd1f554eb078da2", "115": "e3896e8e5ab2deaa", "116": "462ed0b11b078713", "117": "4fcba39f17880dcd", "118": "961fb298d5b00c98", "119": "e1c85678ba256f51", "120": "913d8812ff82aa77", "121": "c37953c69358e131", "122": "1122d2f528177292", "123": "00571b24b8069ab6", "124": "13a44b7e03148ac1", "125": "1ce3e44f8aa28da5", "126": "786ebf6af45cf59d", "127": "ae9c0af1625dff1e", "128": "82b0b5f4e91cbb31", "129": "dbc345195283715f", "130": "ce8c9df917ef05ec", "131": "2e188f1d800ae4bd", "132": "f60395628c2cf530", "133": "60b9ef5f57288b39", "134": "d3f233c51d759ea3", "135": "e415cbc74a4fd64e", "136": "044945191cde8a09", "137": "6de04c07f4376e9d"};
+const MODELS = ["gemini-3.8-flash-tts"]; // one model only, so every line sounds the same (caller waits and retries on 429)
+async function keys(): Promise<string[]> {
+  const split = (v?: string) => String(v || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
+  const { data } = await db.from("ai_server_keys").select("kind,value");
+  return [...new Set([...split(Deno.env.get("GEMINI_API_KEY")), ...(data || []).filter((r: any) => r.kind === "gemini" || r.kind === "gemini_more").flatMap((r: any) => split(r.value))])];
+}
+const b64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  const b = await req.json().catch(() => ({}));
+  const n = String(b.n || ""), text = String(b.text || "");
+  const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)))].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 16);
+  if (!OK[n] || OK[n] !== h) return json({ ok: false, message: "not a guide line" });
+  const ks = await keys(); let err = "";
+  for (const m of MODELS) for (const key of ks) {
+    try {
+      const ask = (t: string) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+        method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({ contents: [{ parts: [{ text: t }] }], generationConfig: { temperature: 0, responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Leda" } } } } }),
+        signal: AbortSignal.timeout(60000),
+      }).then(async (r) => ({ ok: r.ok, status: r.status, d: await r.json().catch(() => null) }));
+      let r = await ask(text);
+      if (r.status === 400) r = await ask(`Say: ${text}`);
+      const raw = r.d?.candidates?.[0]?.content?.parts?.find((p: any) => p?.inlineData)?.inlineData?.data;
+      if (r.ok && raw) {
+        const { error } = await db.storage.from("guide").upload(`shop1c/${n}.pcm`, b64(raw), { contentType: "application/octet-stream", upsert: true });
+        return json({ ok: !error, model: m, message: error?.message });
+      }
+      err = `${m} ${r.status} ${String(r.d?.error?.message || "").slice(0, 120)}`;
+    } catch (e) { err = String(e).slice(0, 120); }
+  }
+  return json({ ok: false, message: err, retry: /429/.test(err) });
+});

@@ -9,7 +9,7 @@
 // MONEY: the server's Gemini key is used only for the admin or a user whose GEMINI switch the admin turned ON;
 // everyone else learns with their own key (sent for this one request, never saved) or not at all.
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
+import { readGiven } from "../_shared/givenKey.ts";
 import { LEARN_EXTRA, weightFor, pickBest, reflectPrompt } from "../_shared/companionPlus.ts"; // 🔒 Dec 17 2026: think-over, importance, talk style
 import { roseMood, humanWays, humanCheckPrompt } from "../_shared/companionHuman.ts"; // 🔒 Dec 17 2026: more human ROSE (mood, feelings, two speeds, listening, honest, NAIRA weekly)
 
@@ -26,13 +26,10 @@ const db = createClient(URL_, SERVICE, { auth: { persistSession: false } });
 const KINDS = ["profile", "relationship", "emotional", "event", "summary", "mood", "insight", "style"] as const;
 const today = () => new Date(Date.now() + 6 * 3600000).toISOString().slice(0, 10); // Dhaka
 
-async function serverKey(uid: string, token: string): Promise<string> {
-  const userDb = createClient(URL_, ANON, { global: { headers: { Authorization: `Bearer ${token}` } } });
-  const [{ data: adm }, { data: p }] = await Promise.all([userDb.rpc("is_admin"), db.from("profiles").select("ai_gemini").eq("id", uid).maybeSingle()]);
-  if (!adm && !p?.ai_gemini) return "";
-  await loadAiSwitch(db);
-  const { data: k } = await db.from("ai_server_keys").select("value").eq("kind", "gemini").maybeSingle();
-  return String(k?.value || envIfOn("GEMINI_API_KEY") || "").split(/[,\s]+/)[0].trim();
+// 🔒 Dec 27 2026 (owner): only a person who was given AI (premium_consume); being an admin opens nothing (givenKey.ts)
+async function serverKey(uid: string, _token: string): Promise<string> {
+  const { data: c } = await db.rpc("premium_consume", { p_user: uid, p_kind: "tts" });
+  return c?.ok && c.gemini !== false ? (await readGiven(db)).gemini[0] || "" : "";
 }
 
 async function ask(key: string, prompt: string): Promise<any> {

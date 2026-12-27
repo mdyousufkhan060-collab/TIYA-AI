@@ -8,6 +8,8 @@
  * The code files stay the one source; nothing has to be written twice.
  */
 import { supabase } from '../lib/supabase';
+import { loadSettings } from './storage'; // 🔒 Dec 27 2026: the knowledge look-up runs on his own free key (sent for this one question, never saved)
+const ownKey = () => { try { return (loadSettings().apiKey || '').split(',')[0].trim(); } catch { return ''; } };
 import { COMMON } from './roseFiles/appSettings';
 import { FEATURE_TOUR } from './roseFiles/featureTour';
 import { CAN_DO_BUSINESS, CAN_DO_INTRO, CAN_DO_PERSONAL, CAN_DO_STUDENT } from './roseFiles/canDo';
@@ -186,7 +188,7 @@ export async function pickBrainFiles(text: string, timeoutMs = 700): Promise<str
   if (cache.has(key)) return cache.get(key) as string;
   warmAt = Date.now();
   try {
-    const call = supabase.functions.invoke('rose-kb', { body: { action: 'search', query: q.slice(0, 500), k: 3 } });
+    const call = supabase.functions.invoke('rose-kb', { body: { action: 'search', query: q.slice(0, 500), k: 3, gkey: ownKey() } });
     const res = (await Promise.race([call, new Promise((r) => setTimeout(() => r(null), timeoutMs))])) as { data?: { files?: Array<{ title: string; body: string }> } } | null;
     const files = res?.data?.files || [];
     if (!files.length) return '';

@@ -14,4 +14,5 @@ export async function loadAiSwitch(db: any): Promise<boolean> {
   at = Date.now();
   return on;
 }
-export const envIfOn = (name: string): string => (on ? Deno.env.get(name) ?? "" : "");
+// 🔒 Dec 27 2026 (owner): the old secret keys are never used any more, so no job can spend beside the MAIN switch (givenKey.ts).
+export const envIfOn = (_name: string): string => "";

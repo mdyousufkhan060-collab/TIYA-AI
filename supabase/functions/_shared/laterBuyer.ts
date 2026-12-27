@@ -1,4 +1,4 @@
-import { loadAiSwitch, envIfOn } from "./aiSwitch.ts";
+import { keysForStore } from "./givenKey.ts"; // 🔒 Dec 27 2026
 // 🔒 LOCKED (owner MD YOUSUF KHAN, Dec 9 2026 11:52 — mockup OK, task 4 "LATER"): when a shop's customer says they will
 // buy later ("পরে নেব", "বেতন পেলে নেব", "ভেবে দেখি", "later"…) in the website chat or on Messenger, ROSE keeps them in
 // ORDERS › LATER: the product + size they liked, why they stopped, their words, the date they asked to be reminded, and a
@@ -14,11 +14,8 @@ export const isLaterTalk = (t: string) => LATER_RE.test(String(t || ''));
 
 const phoneIn = (t: string) => (String(t || '').replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d))).match(/(?:\+?88)?0?1[3-9]\d{8}/) || [''])[0].replace(/^\+?88/, '').replace(/^(?=1)/, '0');
 
-async function ai(db: any, prompt: string): Promise<any | null> {
-  const split = (v?: string) => String(v || '').split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
-  await loadAiSwitch(db);
-  const { data } = await db.from('ai_server_keys').select('kind,value');
-  const ks = [...new Set([...(data || []).filter((r: any) => r.kind === 'gemini' || r.kind === 'gemini_more').flatMap((r: any) => split(r.value)), ...split(envIfOn("GEMINI_API_KEY"))])];
+async function ai(db: any, storeId: string, prompt: string): Promise<any | null> {
+  const ks = (await keysForStore(db, storeId)).gemini;
   const { data: ps } = await db.from('premium_settings').select('text_model').limit(1).maybeSingle();
   const models = [...new Set([String(ps?.text_model || '').trim(), 'gemini-3.5-flash-lite'].filter((m) => /^gemini-[a-z0-9.-]+$/.test(m) && !/tts|live/.test(m)))];
   for (const model of models) {
@@ -54,7 +51,7 @@ export async function noteLaterBuyer(db: any, n: Note): Promise<void> {
     const today = new Date(Date.now() + 6 * 3600000).toISOString().slice(0, 10); // Bangladesh date
     const talk = [...n.thread.slice(-10), `CUSTOMER: ${n.text}`].join('\n').slice(-3000);
     const list = n.prods.slice(0, 120).map((p) => `${p.name}${p.price ? ' · ' + p.price + ' Tk' : ''}${p.options?.length ? ' · ' + p.options.join('/') : ''}`).join('\n');
-    const j = await ai(db, `A customer of the Bangladeshi online shop "${n.shopName}" is chatting. Today is ${today}.
+    const j = await ai(db, n.storeId, `A customer of the Bangladeshi online shop "${n.shopName}" is chatting. Today is ${today}.
 Decide if the customer is saying they want to buy LATER (not now) — not a refusal of the shop, not a complaint.
 Return JSON: {"later": boolean, "product": "exact product name from the list or empty", "opt": "size/colour they chose or empty", "reason": "size|price|colour|budget|delivery|trust|other", "quote": "their own short words (max 80 letters)", "remind_at": "YYYY-MM-DD if they asked to be reminded or named a time (e.g. বেতন পেলে = the 1st of next month), else null", "draft": "a short warm message the shop can send them later in their language (Bangla if they wrote Bangla/Banglish), max 220 letters: greet, remind the product (and size), say how to order easily; no pressure, no invented offer or price"}
 PRODUCTS:\n${list}\nCHAT:\n${talk}`);

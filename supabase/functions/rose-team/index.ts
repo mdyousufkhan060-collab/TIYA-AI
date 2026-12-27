@@ -28,7 +28,7 @@ let keysAt = 0;
 async function loadKeys(db: any) {
   if (Date.now() - keysAt < 60000) return;
   await loadAiSwitch(db);
-  const { data } = await db.from("ai_server_keys").select("kind,value");
+  const { data } = await db.from("ai_given_keys").select("kind,value"); // 🔒 Dec 27 2026 (givenKey.ts)
   const split = (v?: string) => String(v || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
   const by = (k: string) => (data || []).filter((r: any) => r.kind === k || r.kind === k + "_more").flatMap((r: any) => split(r.value));
   keys = {
