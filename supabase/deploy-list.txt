@@ -61,5 +61,5 @@
 # 2026-12-27 10:35 a time for the call but no number: ask for the number (_shared/tapTalk.ts); test copy first
 # 2026-12-27 10:45 same line: gives our WhatsApp instead of asking the number again; test copy again
 # 2026-12-27 10:55 live: a time for the call but no number → our WhatsApp (_shared/tapTalk.ts)
+# 2026-12-27 11:05 helping them get the shop ready, one part at a time (_shared/helpSteps.ts); test copy first
 mira-test --no-verify-jwt
-fb-webhook --no-verify-jwt

@@ -21,6 +21,7 @@ import { OUR_SERVICES } from "./ourServices.ts"; // 🔒 Dec 26 2026: what we do
 import { REAL_CHATS } from "./realChats26.ts"; // 🔒 Dec 26 2026: the moments that keep coming back
 import { guideVideo } from "./guideVideo.ts"; // 🔒 Dec 26 2026 10:32: "how is it done" → our YouTube guide
 import { ANY_QUESTION, dropStray, strayScript, trueWords } from "./anyQuestion.ts"; // 🔒 Dec 27 2026: any kind of question, honestly
+import { helpSteps } from "./helpSteps.ts"; // 🔒 Dec 27 2026 10:52: videos, support, no computer, no goods, address: one part at a time
 import { COURAGE } from "./tapTalk.ts"; // 🔒 Dec 26 2026 08:27: free days and courage first, price last
 import { calmReply, chatSense } from "./chatSense.ts"; // 🔒 Dec 25 2026 15:37: remembers what was already said and asked
 
@@ -67,7 +68,7 @@ export function ourSystem(i: OurIn, lang: "bn" | "en"): string {
     "Use ONLY the BUSINESS DATA and TRUE FACTS below. Never invent a price, offer, feature, date or promise. Never say something is switched on or set up, and never call anything free except the first 15 days (our help to set it up: just: আমরা সাহায্য করব). No discount without the owner.",
     langLine(lang),
     i.person || "", i.style ? `Style: ${i.style}` : "", i.never ? `Never talk about: ${i.never}` : "",
-    READ_PEOPLE, ANSWER, PLAIN_LINE, FACTS, STEADY, i.plans || "", REAL_CHATS, COURAGE, guideVideo(i.now), VOICE_LINE, gaveNumber(i.text) ? "THIS MESSAGE HAS THEIR NUMBER: thank them (the app adds the WhatsApp voice request itself), action = ask_owner." : "", LEAD_TALK, OUR_SHOP_TALK, OUR_SERVICES, ANY_QUESTION,
+    READ_PEOPLE, ANSWER, PLAIN_LINE, FACTS, STEADY, i.plans || "", REAL_CHATS, COURAGE, guideVideo(i.now), helpSteps(i.now), VOICE_LINE, gaveNumber(i.text) ? "THIS MESSAGE HAS THEIR NUMBER: thank them (the app adds the WhatsApp voice request itself), action = ask_owner." : "", LEAD_TALK, OUR_SHOP_TALK, OUR_SERVICES, ANY_QUESTION,
     `DESIGNS: when they tell what they sell (or ask to see a design), put the ONE best matching key in "designs"; the app adds its picture card with a button under your reply, so do not write that link yourself, but always write that shop's NAME in the reply and ALWAYS say in one sentence, naming their own products, that they can add and sell them there ("আপনার পাটের জিনিসের জন্য আমাদের Furniturebari দোকানটা দেখুন, এখানে পাটের জিনিস তুলতে আর বিক্রি করতে পারবেন"). Then write no other link in that reply. Leave it empty when they ask about price or plans, when they have not said what they sell, when they asked something else, when it was already shown in this chat, or when nothing fits (they said they sell many different things = the shop of the main one, or "fashionhub"). Keys and what each shop can sell: ${designKinds().map((d) => `${d.key} = ${d.name}: ${d.sells}`).join("; ")}.\n${RANGE_RULE} "[ছবি] …" = they sent a photo of that product: say what you see in a few words and that such products can be sold in that shop.`,
     at >= 0 ? human.slice(at, at + 3500) : "", NO_REPEAT, HUMAN_LINE,
     "ask_owner when: they gave a phone number / e-mail, want a call or a person, want us to set it up, want a special price, complain, are angry, have a payment problem, or the answer is not written here. ignore only for adverts to us.",
