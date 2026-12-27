@@ -20,3 +20,12 @@
 - 1 "স্ক্রিনে কী আছে": now looks for real (screenAsk.ts) and says it; 30 s → second model after 5 s (hedge.ts). It called ROSE's own chat "Claude" → told which window is her own.
 - 2 "ক্যালকুলেটর খুলে ১২৫ গুণ ৪৮": opened, then `py.ui_press "One"` failed twice and she gave up → pcPressBack.ts (click by place; whole sum typed).
 Undo: remove the placeOf line and CALC_WAY in pcAgent.ts, the screenAsk block in clientApi.ts, firstAnswer in pcVision.ts.
+
+### TEST BOOK, second round, Dec 27 17:25–17:46 (real times; the "17:40" above was 17:16)
+- 1 "স্ক্রিনে কী আছে": PASS, right, 17 s. On the PC the brain's old letter reader took it first → pcRoute.ts asks screenAsk.ts before the brain; a cut-off JSON answer is still used (looseJson.ts).
+- 2 Calculator 125 × 48: PASS, 6,000. Another program's window (Bijoy "Registration Form") jumped in front and she opened Calculator again by herself.
+- 3 Notepad "আজ বিকেলে চা খাব": PASS.
+- 4 newest file in Downloads: first a GUESS (last name A-Z), then she repeated it from her last reply. Now: opens File Explorer, reads the dates, the last check judges her answer → PASS (checked against the real folder), 19 s. Rules in pcPressBack.ts (CALC_WAY, asksFact), pcAgent.ts.
+- 5 "ক্যালকুলেটর বন্ধ করো": asks for his YES first.
+For the next ROSE for Windows: list_folder (files.rs) should give date and size; py.ui_press "One" fails in Calculator.
+Not tested yet: the phone (ROSE 68), voice, websites.
