@@ -83,5 +83,6 @@
 # 2026-12-27 16:50 "দেখিয়ে দেন" / "কিভাবে" always gets our video (_shared/giveVideo.ts); test copy first
 # 2026-12-27 16:50 live: the video goes along (fb-webhook)
 # 2026-12-27 18:50 the 18:35 wording try is taken back: the self-check is off while the server AI key is off; same code as 16:50
-fb-webhook --no-verify-jwt
-mira-test --no-verify-jwt
+# 2026-12-27 19:00 the bill goes by itself after an online payment (bill-auto, our timer only); one bill mail for both
+bill-auto --no-verify-jwt
+admin-invoice

@@ -19,3 +19,12 @@ Undo: revert the commit; the old functions are in earlier migrations.
 - BILLED TO: company name, Name, Gmail, Phone, Address (stores.owner_name / phone / address + city). Right box: period, plan, website, kind. Top right: Payment status. A missing thing is left out, never guessed.
 - supabase/migrations/20261227_bill_website_contact.sql applied. The key is "shop" (not "site"), so the page still live shows name/phone/address and no extra strip.
 - Vercel refused the deploy at 18:36: "Deployment rate limited, retry in 24 hours" (free plan, too many pushes in a day). Push less, several jobs in one push.
+
+## 18:42 (owner: taken on / valid until on the bill; the bill goes by itself after an online payment, checked in the database first)
+- Bill page: PLAN box = plan, Taken on, Starts (a renewal: the day the old plan ends), Valid until, website, type.
+- Dates come from the real plan (website_access.ends_at, app_yearly_subs, profiles.paid_until), trigger inv_auto. Before, a renewal showed today + months (wrong).
+- Sending: trigger puts online payments (TrxID) in auto_state 'queued' -> cron bill-auto every 2 min -> edge function bill-auto (fromOurTimer first, STOP ALL respected) -> _bills_to_send() -> _bill_wrong() compares payment approved, amount, Gmail, TrxID, plan, end date -> mail (_shared/billMail.ts) -> note to the owner "Bill sent". Does not fit / 4 failures / no answer = 'hold', not sent, note to the owner. Never twice.
+- Found and fixed: a ROSE credits payment made TWO bills (premium + plan); now one.
+- Cash and hand-made bills still wait for his word.
+- Tested rolled back: 9,000 Tk 12 months, renewal, wrong plan in DB (held), too little money (no bill), credits (one bill).
+- Undo: cron.unschedule('bill-auto'), drop trigger inv_auto.

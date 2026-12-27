@@ -48,6 +48,10 @@ export function invoiceHtml(inv, qrSvg) {
   const co = String((st && st.name) || inv.name || '').trim();
   const other = String(inv.name || '').trim();
   const rows = [['Name', (st && st.owner) || (other.toLowerCase() !== co.toLowerCase() ? other : '')], ['Gmail', inv.email], ['Phone', inv.phone], ['Address', inv.address]].filter((x) => x[1]); // 18:38 (owner): the company's Gmail, phone and address, like a proper invoice
+  // 18:42 (owner): taken on which day, valid until which day; the dates come from the plan in the database
+  const until = !inv.period_to ? '' : String(inv.period_to).slice(0, 4) >= '2099' ? 'Lifetime' : day(inv.period_to);
+  const taken = inv.paid_at ? day(inv.paid_at) : ''; const starts = inv.period_from ? day(inv.period_from) : '';
+  const plan = [['Taken on', taken], ['Starts', starts !== taken ? starts : ''], ['Valid until', until], ['Website', st && st.url], ['Type', st && siteKind(st.template)]].filter((x) => x[1]);
   const payLines = [
     inv.pay_to ? `Paid to: ${esc(inv.pay_to)}` : m === 'cash' ? 'Paid in cash to MY ROSE BD' : '',
     [inv.pay_from ? `From: ${esc(inv.pay_from)}` : '', inv.trx_id ? `Transaction ID: ${esc(inv.trx_id)}` : ''].filter(Boolean).join(' · '),
@@ -69,7 +73,7 @@ body{margin:0;background:#cbd5e1;font-family:'Hind Siliguri',Arial,sans-serif;co
 .inv{text-align:right}.inv h1{font-size:38px;margin:0;color:#db2777;letter-spacing:.08em}
 .inv table{margin-left:auto;font-size:12px;border-collapse:collapse;margin-top:8px}.inv td{padding:2px 0 2px 14px}.inv td:first-child{color:#64748b}.inv td:last-child{font-weight:700;text-align:right}
 .sep{height:1px;background:#e2e8f0;margin:0 44px}
-.ct{border-collapse:collapse;margin-top:3px;line-height:1.45}.ct td{padding:1.5px 0;vertical-align:top;overflow-wrap:anywhere}.ct td:first-child{color:#64748b;width:62px;white-space:nowrap}
+.ct{border-collapse:collapse;margin-top:3px;line-height:1.45}.ct td{padding:1.5px 0;vertical-align:top;overflow-wrap:anywhere}.ct td:first-child{color:#64748b;width:70px;white-space:nowrap}
 .parties{display:flex;gap:24px;padding:18px 44px}.box{flex:1;background:#f8fafc;border-radius:8px;padding:12px 14px;font-size:12px;line-height:1.6}
 b.t{display:block;font-size:10.5px;letter-spacing:.14em;color:#7c3aed;margin-bottom:2px}
 .items{padding:4px 44px}table.it{width:100%;border-collapse:collapse;font-size:12.5px}
@@ -100,7 +104,7 @@ b.t{display:block;font-size:10.5px;letter-spacing:.14em;color:#7c3aed;margin-bot
 <tr><td>Payment date</td><td>${day(inv.paid_at)}</td></tr><tr><td>Payment status</td><td>${paid ? 'Paid' : 'Unpaid'}</td></tr></table></div></div>
 <div class="sep"></div>
 <div class="parties"><div class="box"><b class="t">BILLED TO</b><b style="font-size:14px">${esc(co || '—')}</b><table class="ct">${rows.map(([k, v]) => `<tr><td>${k}</td><td>${esc(v)}</td></tr>`).join('')}</table></div>
-<div class="box"><b class="t">SERVICE PERIOD</b>${inv.period_from ? day(inv.period_from) + (inv.period_to ? ' – ' + day(inv.period_to) : '') : '—'}<b class="t" style="margin-top:8px">PLAN</b>${esc(inv.account_label || '')}${st ? `<b class="t" style="margin-top:8px">WEBSITE</b>${esc(st.url)}<br>${esc(siteKind(st.template))}` : ''}</div></div>
+<div class="box"><b class="t">PLAN</b><b style="font-size:14px">${esc(inv.account_label || '—')}</b><table class="ct">${plan.map(([k, v]) => `<tr><td>${k}</td><td>${esc(v)}</td></tr>`).join('')}</table></div></div>
 <div class="items"><table class="it"><tr><th style="width:28px">#</th><th>DESCRIPTION</th><th class="r" style="width:60px">QTY</th><th class="r" style="width:110px">UNIT PRICE</th><th class="r" style="width:110px">AMOUNT</th></tr>
 ${items.map((x, i) => `<tr><td>${i + 1}</td><td><b>${esc(x.title)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</td><td class="r">${Number(x.qty) || 1}</td><td class="r">${tk(x.unit)}</td><td class="r">${tk((Number(x.unit) || 0) * (Number(x.qty) || 1))}</td></tr>`).join('')}
 </table></div>
