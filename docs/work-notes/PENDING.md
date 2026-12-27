@@ -102,3 +102,4 @@ Customers' names and numbers are never written here (public repo).
    f) his own Gmail ai_gemini / ai_groq = false.
 61. DONE Dec 27 13:20: Premium needs the switch AND tokens; 0 tokens → message + his own free key by itself (note 2026-12-27-paid-key-one-door.md).
 62. DONE Dec 27 13:35: his FREE Gemini key is saved and works (free tier proven, live voice OPEN, MIRA answered 3 test messages with it). Not tried: a real Messenger message on it, a real customer's phone, tokens with the MAIN switch ON (only he can turn it ON).
+63. Dec 27 13:45: he wanted the MAIN AI switch ON but pressed EMERGENCY › STOP ALL AUTO MESSAGES (very top of the admin) → all auto replies stopped 13:44, MAIN still OFF. Only he turns either one. After his press: check MAIN ON + nobody given. Idea to ask him: the two switches must not be mixed up (STOP ALL asks first).
