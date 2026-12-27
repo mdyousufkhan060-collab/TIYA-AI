@@ -6,3 +6,8 @@
 - Limits: PC on and near the phone; one call at a time; main SIM only; outgoing calls use the SIM's minutes. Never a SIM box, never list calling.
 - Next after a good test: button in ROSE (mockup first), answer unknown callers only when he does not pick up, the words go to the customer's page.
 Undo: delete the folder. Store update: none now.
+
+## 14:21 owner: "বাটন মোবাইলে ঢুকালে হবে? ল্যাপটপ তো সব সময় অন থাকে না"
+- Button phone: Phone Link takes only Android 10+ / iPhone, so not with the laptop way. With a Linux box it can work if the phone has Bluetooth calling (joins a car or an earbud); never tested by us, each model differs.
+- No laptop: a small box always on (Raspberry Pi Zero 2 W about 4,500 Tk in several BD shops Dec 27, others ask 8,500-13,750) + USB Bluetooth dongle (the Pi's own Bluetooth sends call sound elsewhere) + card, charger, Wi-Fi. rose_call.py's talk part stays, only the sound part changes. Buy nothing before the laptop test is good.
+- All day without any machine: CALL MIRA button on the website (mockup waits for his OK).
