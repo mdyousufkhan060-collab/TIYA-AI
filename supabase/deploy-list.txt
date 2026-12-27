@@ -84,3 +84,5 @@ mira-draft
 # the offer sentence is always the exact one (15:55)
 # amounts with a broken comma are put right (15:42)
 # how do I make a website = guide video 1 (16:10)
+# plan end mail, new look with the shop's own numbers (16:30)
+plan-end-mail --no-verify-jwt

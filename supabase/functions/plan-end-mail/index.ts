@@ -18,6 +18,8 @@ Deno.serve(async (req) => {
     const note = () => db.from("website_expiry_notes");
     const { data: mine } = await note().update({ mailed_at: new Date().toISOString() }).match({ email: r.email, ends_on: r.ends_on, kind: r.kind }).is("mailed_at", null).select("email");
     if (!mine?.length) continue;
+    const { data: ex } = await db.rpc("_plan_end_extra", { p_email: r.email });
+    if (Array.isArray(ex) && ex[0]) Object.assign(r, ex[0]); // products, orders, closes_at
     const res = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST", headers: { "api-key": brevo, "Content-Type": "application/json", accept: "application/json" },
       body: JSON.stringify({ sender: { name: "MY ROSE BD", email: Deno.env.get("MAIL_FROM") || "info@myrosebd.com" }, to: [{ email: r.email }], replyTo: { email: "info@myrosebd.com" }, subject: endWords(r).subject, htmlContent: endHtml(r), textContent: endText(r) }),
