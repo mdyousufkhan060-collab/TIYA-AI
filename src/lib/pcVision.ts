@@ -8,6 +8,7 @@ import { pcStep } from './pcAgent';
 import { loadSettings } from '../utils/storage';
 import { agentModels } from './agentSkills'; // Dec 7 2026 (owner OK): Gemini 3.5 Flash (computer use) first
 import { quickGemini } from './geminiQuick';
+import { FREE_TEXT_MODELS, modelFailed, modelsNow, modelWorked } from './ownKeyModels'; // 🔒 Dec 27 2026
 import { supabase } from './supabase'; // Dec 13 2026: ROSE's server look when his own key can't
 
 export async function clickByLooking(what: string, double = false): Promise<{ ok: boolean; text: string }> {
@@ -94,16 +95,25 @@ async function markPick(what: string): Promise<number | null> {
  * any job — find a place (right-click / hover / drag) and READ the screen or a zoomed part of it. Needs ROSE.exe 1.7.0.
  */
 let lastPicErr = '';
+const picFails: string[] = [];
+const soon = <T,>(p: Promise<T>, ms: number): Promise<T> => Promise.race([p, new Promise<T>((_, no) => setTimeout(() => no(new Error('slow')), ms))]);
+/** why a picture could not be read (no picture, no words of it, no key) */
+async function logEyes(why: string): Promise<void> {
+  try { const { data } = await supabase.auth.getUser(); if (data?.user?.id) await supabase.from('system_logs').insert({ user_id: data.user.id, level: 'info', source: 'pc_eyes', message: `picture not read: ${why.slice(0, 400)}` }); } catch { /* only a note */ }
+}
 export async function askPicture(img: string, ask: string, maxTokens: number): Promise<string> {
   const key = String(loadSettings()?.apiKey || '').split(',')[0].trim();
   lastPicErr = key ? '' : 'নিজের Gemini key নেই';
   if (key) {
-    for (const model of (await agentModels(key)).slice(0, 3)) {
+    // 🔒 Dec 27 2026 17:10 (test on his laptop: 45 s of silence, then "পড়তে পারছি না"): only the big models were asked and their small free limit was
+    // over. The light models see pictures too: first for "what is there", after the big ones for "which button". A model at its limit rests (ownKeyModels.ts).
+    const big = await agentModels(key), light = FREE_TEXT_MODELS.filter((m) => /lite/.test(m)).slice(0, 3);
+    for (const model of modelsNow(Array.from(new Set(maxTokens >= 300 ? [...light, ...big] : [...big.slice(0, 2), ...light, ...big.slice(2)]))).slice(0, 5)) {
       try {
-        const t = await quickGemini(key, model, { contents: [{ role: 'user', parts: [{ inlineData: { mimeType: 'image/jpeg', data: img } }, { text: ask }] }], generationConfig: { temperature: 0 } }, maxTokens);
-        if (t) return t;
+        const t = await soon(quickGemini(key, model, { contents: [{ role: 'user', parts: [{ inlineData: { mimeType: 'image/jpeg', data: img } }, { text: ask }] }], generationConfig: { temperature: 0 } }, maxTokens), 14000);
+        if (t) { modelWorked(model); return t; }
         lastPicErr = `${model}: খালি উত্তর`;
-      } catch (e) { lastPicErr = `${model}: ${String((e as Error)?.message || e).slice(0, 120)}`; }
+      } catch (e) { modelFailed(model, Number((e as { status?: number })?.status) || 0, (e as Error)?.message); picFails.push(`${model} ${String((e as Error)?.message || e).slice(0, 90)}`); lastPicErr = `${model}: ${String((e as Error)?.message || e).slice(0, 120)}`; }
     }
   }
   // 🔒 Dec 13 2026 (owner PC test: his free key hit today's limit → "স্ক্রিন পড়া গেল না (429)"): his own key first, then
@@ -113,6 +123,7 @@ export async function askPicture(img: string, ask: string, maxTokens: number): P
     if (data?.ok && data?.text) return String(data.text);
     if (data?.message && !key) lastPicErr = String(data.message);
   } catch { /* keep the key's error */ }
+  void logEyes(picFails.splice(0).join(' | ') || lastPicErr);
   return '';
 }
 

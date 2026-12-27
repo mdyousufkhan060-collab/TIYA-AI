@@ -15,6 +15,7 @@ export async function quickGemini(key: string, model: string, body: { contents: 
       const t = responseText(res);
       if (t) return t;
     } catch (e) {
+      if (/^(429|404|5\d\d)$/.test(String((e as { status?: number })?.status || ''))) throw e; // Dec 27 2026: its limit is over / it is busy — not the thinking setting; the next model at once
       if (!/40[13]|api key/i.test(String((e as Error)?.message || e))) refuseThinking(model);
     }
   }

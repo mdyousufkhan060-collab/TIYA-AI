@@ -11,3 +11,7 @@
 2. Plan first, then work: list of steps, several small steps in one go, look again before each press, long jobs (now max 12 steps) continue where they stopped.
 3. SHOW ONCE (teach by showing): he does it once, she keeps the steps as a recipe. New, needs a mockup; no passwords, no bank, no pictures stored.
 4. Second pair of eyes: NAIRA checks by looking that the job is really done.
+
+## 17:15 TEST BOOK on his laptop, started (his yes 16:31). Job 1 "স্ক্রিনে কী কী আছে বলো"
+- 1st try (16:36): no answer, no reason. The PC chat never showed a failed answer → chatErrorLine.ts.
+- 2nd try (16:58): picture there in 3 s, then 45 s and "পড়তে পারছি না". Only the big Gemini models were asked, their small free limit was over; each was asked twice (geminiQuick took "limit" for "no thinking setting"). Now the light models read first, 14 s at most each, a model at its limit rests; if no picture can be read the real names of the window are told; the reason goes to system_logs source pc_eyes (no picture, no words).

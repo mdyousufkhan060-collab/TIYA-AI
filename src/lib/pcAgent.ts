@@ -1,4 +1,5 @@
 import { PC_BROWSE } from '../utils/roseFiles/pcBrowse'; // Dec 16 2026 (owner): look inside folders and ask which
+import { FREE_TEXT_MODELS, modelFailed, modelsNow } from './ownKeyModels'; // 🔒 Dec 27 2026
 import { clickByLooking, mouseByLooking, readByLooking } from './pcVision';
 import { pcAllowed, PC_BIZ_ONLY } from './bizAccess';
 import { runPcFiles, FILE_WORDS, FILE_ACT } from './pcFiles';
@@ -40,11 +41,11 @@ export async function think(sys: string, user: string, maxTokens = 300, img = ''
       // Dec 9 2026 20:15 (typed test: "এডমিনের অর্ডার বারে যাও" took 23 s — each slow model waited in turn): a model that
       // has not answered in 4 s is passed over (the next model, then Groq, then the pool), so ROSE never hangs
       const slow = <T,>(p: Promise<T>) => Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error('slow')), img ? 9000 : 4000))]);
-      for (const model of (await slow(agentModels(key)).catch(() => [] as string[])).slice(0, 2)) {
+      for (const model of (await slow(agentModels(key)).catch(() => [] as string[]).then((b) => modelsNow(Array.from(new Set([...b.slice(0, 2), ...FREE_TEXT_MODELS.slice(0, 2)]))))).slice(0, 3)) { // 🔒 Dec 27 2026: the light free models step in, a model at its limit rests
         try {
           const t = await slow(quickGemini(key, model, { contents: [{ role: 'user', parts: [...(img ? [{ inlineData: { mimeType: 'image/jpeg', data: img } }] : []), { text: user }] }], systemInstruction: { parts: [{ text: sys }] }, generationConfig: { temperature: 0.1 } }, maxTokens)); // Dec 7: no empty answers from thinking models
           if (t) return t;
-        } catch { /* next model */ }
+        } catch (e) { modelFailed(model, Number((e as { status?: number })?.status) || 0, (e as Error)?.message); }
       }
     }
   } catch { /* no key */ }
