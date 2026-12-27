@@ -1,5 +1,7 @@
 import { IrisButton } from '../iris/IrisButton';
 import { usePanelLight } from '../../hooks/usePanelLight';
+import { WorkNowCard } from '../WorkNowCard'; // 🔒 Dec 27 2026 (owner OK)
+import { useWorkNow } from '../../lib/workNow';
 import { RoseVoiceOrb } from '../RoseVoiceOrb';
 import { useReplyMode } from '../../lib/replyMode';
 import { setVoiceMuted, isVoiceMuted, onVoiceMuted } from '../../lib/voiceMute';
@@ -809,11 +811,12 @@ export const DesktopRosePanel: React.FC<{
   const recent = messages.slice(-60);
   const voiceOn = ['connecting', 'listening', 'thinking', 'speaking'].includes(voiceState);
   const replyMode = useReplyMode();
+  const work = useWorkNow();
 
   useEffect(() => {
     const el = listRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [recent.length, isSending]);
+  }, [recent.length, isSending, work?.id, work?.steps.length, work?.end]);
 
   const send = () => {
     const v = text.trim();
@@ -940,6 +943,7 @@ export const DesktopRosePanel: React.FC<{
             ROSE is typing…
           </p>
         )}
+        <WorkNowCard light={light} className="mt-3" />{/* 🔒 Dec 27 2026 (owner OK): what she works on now */}
       </div>
 
       {/* 🔒 Dec 20 2026 00:34 (owner, screenshot): no round orb on the PC any more — TALK in the box talks with ROSE, like the phone */}

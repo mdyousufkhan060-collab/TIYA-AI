@@ -6,6 +6,8 @@ import { IRIS_INFO } from '../lib/agentBrains/iris';
 import React, { useEffect, useRef, useState } from 'react';
 import { History, Home, LayoutGrid, Menu, PenLine, ScanLine, Smartphone, Trash2 } from 'lucide-react';
 import { usePanelLight } from '../hooks/usePanelLight';
+import { WorkNowCard } from './WorkNowCard'; // 🔒 Dec 27 2026 (owner OK)
+import { useWorkNow } from '../lib/workNow';
 import { ChatComposer, ChatEmpty, ChatPlusSheet, RED, RoseMark, chatColors, type PlusItem } from './chat/ChatKit';
 import { ChatMessage, PhoneAction, SettingsPageId, TiyaSettings } from '../types/tiya';
 import { ActionConfirmCard } from './ActionConfirmCard';
@@ -94,12 +96,13 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const listRef = useRef<HTMLDivElement | null>(null);
   // live voice captions: his words while he talks, ROSE's reply typing in step with her voice
   const captions = useVoiceCaptions();
+  const wk = useWorkNow(), workLen = wk ? wk.id * 1000 + wk.steps.length * 10 + wk.end.length : 0; // 🔒 Dec 27 2026: the card stays in view
   const typingLen = captions.typing ? typedPart(captions.typing.text, captions).length : 0;
   useEffect(() => {
     // scroll only the message list (scrollIntoView also pushed the whole page up)
     const el = listRef.current;
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: settings.reduceMotion ? 'auto' : 'smooth' });
-  }, [messages.length, isSending, settings.reduceMotion, captions.userLive, typingLen]);
+  }, [messages.length, isSending, settings.reduceMotion, captions.userLive, typingLen, workLen]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -372,6 +375,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             )}
           </div>
         )}
+        <WorkNowCard light={light} className="mt-4" />{/* 🔒 Dec 27 2026 (owner OK): what she works on now */}
         <div ref={listEndRef} />
       </div>
 

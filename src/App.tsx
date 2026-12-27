@@ -183,6 +183,7 @@ import { sendVoiceNow } from './lib/voiceNote';
 import { clearWantRose, markWantRose, ownerPicked, setOwnerPicked, wantsRose } from './lib/openRose';
 import { clearModeContext, refreshModeContext, refreshParcelsContext } from './utils/modeContext';
 import { openInChrome, pcJobBusy } from './lib/pcAgent';
+import { watchPhone } from './lib/workNow'; // 🔒 Dec 27 2026: WORKING NOW card
 import { isPcApp } from './lib/pcVad';
 import { WEATHER_Q, weatherNow } from './lib/weatherNow';
 import { wasInAdmin } from './lib/stayInAdmin'; // 🔒 Dec 24 2026
@@ -1683,6 +1684,7 @@ export default function App() {
         sendActionFeedback('Action result: ALREADY RUNNING — the same comment job started a few seconds ago. Do not call it again; wait for its result.');
         return;
       }
+      const seenWork = watchPhone(action); // 🔒 Dec 27 2026 (owner OK): shown in WORKING NOW
       // 🔒 Dec 12 2026 21:21: the ID / Page he named and "একদিন আগের ভিডিও" are done first (commentPrep.ts)
       if (commentJob) {
         const nat0 = typeof window !== 'undefined' ? window.TiyaNative : undefined;
@@ -1694,7 +1696,7 @@ export default function App() {
           return { success: r.success, messageBn: String(r.messageBn || '') };
         });
         if (prep.stop) {
-          commentJobEnd();
+          commentJobEnd(); seenWork(false, prep.stop);
           updateMessages((prev) => prev.map((m) => (m.id === msgId ? { ...m, actionStatus: 'failed', actionNote: prep.stop } : m)));
           sendActionFeedback(`Action result: ${/করবো\?/.test(prep.stop) ? 'ASK HIM' : 'FAILED'} — ${prep.stop} Say this to him honestly in one or two short lines.`);
           return;
@@ -1722,6 +1724,7 @@ export default function App() {
         }
         commentJobEnd();
       }
+      seenWork(result.success, result.messageBn);
       if (action.action === 'courier_dispatch') void refreshParcelsContext(true);
       if (result.success && lastSaidRef.current) void noteHabit(lastSaidRef.current, `PHONE: ${JSON.stringify(action).slice(0, 300)}`, 'phone'); // Dec 9 2026: WORK HABITS
       // the phone's step-by-step trace (what Facebook showed at each step) goes to the debug log, not the chat

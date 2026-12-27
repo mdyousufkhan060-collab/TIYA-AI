@@ -12,6 +12,7 @@ import { askPool } from './aiPool';
 import { loadSettings } from '../utils/storage';
 // Dec 7 2026 20:55 (owner OK): newest Gemini first, MY RECIPES and his memory in every phone job (agentSkills.ts)
 import { agentMemory, agentModels, recipeHint, saveRecipe } from './agentSkills';
+import { workNote, watchPhoneStep, workBegin, workEnd } from './workNow'; // 🔒 Dec 27 2026: WORKING NOW card
 import { hisNames, reallyDone, stepPicture, stuckWatch } from './phoneEyes'; // 🔒 Dec 26 2026 20:27 (owner): she sees every screen while she works
 
 type Native = { run: (json: string) => unknown };
@@ -52,7 +53,7 @@ function phone(app: string): Promise<{ ok: boolean; text: string }> {
     const t = window.setTimeout(() => done('{"success":false,"message":"timeout"}'), 20000);
     window.addEventListener('rose-native-result', on as EventListener);
     try {
-      const r = n.run(JSON.stringify({ action: 'open_app', app, async: true, rid: id }));
+      const r = n.run(JSON.stringify({ action: 'open_app', app, async: true, rid: id, note: workNote() }));
       if (typeof r === 'string' && !/"pending"/.test(r)) done(r);
     } catch (e) { done(JSON.stringify({ success: false, message: String(e) })); }
   });
@@ -89,6 +90,12 @@ const DANGER = /send|post|pay|buy|order|delete|remove|confirm|submit|publish|প
 const parse = (t: string): any => { const m = String(t || '').match(/\{[\s\S]*\}/); try { return m ? JSON.parse(m[0]) : null; } catch { return null; } };
 
 export async function runPhoneAgent(args: any): Promise<Record<string, unknown>> {
+  if (!native() || isPlayApp()) return runPhoneSteps(args);
+  workBegin('PHONE');
+  let r: Record<string, unknown> | null = null;
+  try { r = await runPhoneSteps(args); return r; } finally { workEnd('PHONE', r); }
+}
+async function runPhoneSteps(args: any): Promise<Record<string, unknown>> {
   try {
     if (!native()) return { ok: false, instruction: 'Say this works in the ROSE Android app (phone), not in a browser.' };
     // Dec 5 2026 (Play rules: no Accessibility agent that plans and does many steps by itself)
@@ -126,7 +133,9 @@ export async function runPhoneAgent(args: any): Promise<Record<string, unknown>>
       if (!cmd) return { ok: false, steps: done, instruction: 'Say ROSE got stuck on the phone.' };
       const times = again(cmd, scr.text);
       if (times >= 3) return { ok: false, steps: done, instruction: 'Say in one short Bengali line where you got stuck, and ask him to look at the phone.' };
+      const seen = watchPhoneStep(a, (lines.find((l) => l.startsWith(`${Number(a.n)}. `)) || '').replace(/^\d+\.\s*/, ''), scr.text);
       const r = await phone(cmd);
+      seen(r.ok);
       // Dec 7 2026 (MY RECIPES): a tap is kept with the button's name, not only its number
       const tapName = a.do === 'tap' || a.do === 'type' ? (lines.find((l) => l.startsWith(`${Number(a.n)}. `)) || '').replace(/^\d+\.\s*/, '').slice(0, 50) : '';
       done.push(`${cmd}${tapName ? ` "${tapName}"` : ''} → ${r.ok ? 'ok' : 'failed'}: ${r.text.split('\n')[0].slice(0, 80)}${times > 1 ? ' (same step on the same screen as before: it changed nothing, choose ANOTHER way)' : ''}`);

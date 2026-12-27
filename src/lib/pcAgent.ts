@@ -10,6 +10,7 @@ import { runAdminGo } from './pcTour';
 import { isAdminTourJob, isScrollJob, isShopsJob, isTourJob, oneShopUrl, openOneShop, runPcTour, runScroll } from './pcTour';
 import { staffTurn, staffPending, STAFF_WORDS } from './staffIntent';
 import { lastReply } from './lastReply';
+import { watchPc, workBegin, workEnd } from './workNow'; // 🔒 Dec 27 2026: WORKING NOW card
 import { pcWorkStart, pcWorkStep, pcWorkEnd } from './pcWorkBar'; // Dec 13 2026 (owner OK): bar + STOP on the PC screen while ROSE works
 /**
  * LOCKED (owner MD YOUSUF KHAN OK, Dec 2 2026 19:32): PC "see → think → act" agent (idea from Microsoft UFO /
@@ -87,6 +88,11 @@ export async function pcStep(type: string, payload: Record<string, unknown>, yes
 }
 
 async function run(uid: string, pc: string, j: Job): Promise<Res> {
+  const seen = watchPc(j.type, j.payload); // 🔒 Dec 27 2026: the step is shown in WORKING NOW
+  let r: Res | null = null;
+  try { r = await runStep(uid, pc, j); return r; } finally { seen(r); }
+}
+async function runStep(uid: string, pc: string, j: Job): Promise<Res> {
   // Dec 9 2026 17:50: while ROSE works on the PC the bubble never pops up (it took the keyboard from Chrome — pcBubbleAuto)
   (window as unknown as { __rosePcBusyUntil?: number }).__rosePcBusyUntil = Date.now() + 8000;
   (window as unknown as { __rosePcLastRunAt?: number }).__rosePcLastRunAt = Date.now(); // promiseCheck.ts
@@ -345,17 +351,17 @@ export async function runPcAgent(args: any, onStep?: (line: string) => void): Pr
   // 🔒 Dec 9 2026 (owner OK): WORK HABITS — told how it worked before; a job that worked is learned (lib/habits.ts)
   const hb = await import('./habits');
   await hb.loadHabits().catch(() => []);
-  pcWorkStart(task);
+  pcWorkStart(task); workBegin('PC'); let end: unknown = null;
   pcPausedNow = false;
   try {
-    const r = await runPcAgentInner(args, (l: string) => { pcWorkStep(l); onStep?.(l); });
+    const r = await runPcAgentInner(args, (l: string) => { pcWorkStep(l); onStep?.(l); }); end = r;
     if (r && (r as { ok?: boolean }).ok && !(r as { needs_yes?: boolean }).needs_yes) {
       const steps = (r as { steps?: unknown }).steps;
       const how = Array.isArray(steps) && steps.length ? `PC: ${steps.slice(0, 8).map((x) => String(x).slice(0, 90)).join(' · ')}` : `PC: ${String((r as { result?: unknown }).result || '').slice(0, 220)}`;
       void hb.noteHabit(task, how, 'pc');
     }
     return r;
-  } finally { const wasPaused = pcPausedNow; pcWorkEnd(wasPaused); pcPausedNow = false; agentRuns = Math.max(0, agentRuns - 1); lastTask = wasPaused ? { t: '', at: 0 } : { t: norm, at: Date.now() }; busyUntil = Date.now() + (wasPaused ? 0 : 4000); }
+  } finally { const wasPaused = pcPausedNow; workEnd('PC', end, wasPaused); pcWorkEnd(wasPaused); pcPausedNow = false; agentRuns = Math.max(0, agentRuns - 1); lastTask = wasPaused ? { t: '', at: 0 } : { t: norm, at: Date.now() }; busyUntil = Date.now() + (wasPaused ? 0 : 4000); }
 }
 async function runPcAgentInner(args: any, onStep?: (line: string) => void): Promise<Record<string, unknown>> {
   try {

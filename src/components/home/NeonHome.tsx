@@ -22,6 +22,8 @@ import { useStageAgent } from './LiveAvatar';
 import { isVoiceMuted, onVoiceMuted, setVoiceMuted } from '../../lib/voiceMute';
 import { typedPart, useVoiceCaptions } from '../../lib/voiceCaptions';
 import { usePanelLight } from '../../hooks/usePanelLight';
+import { WorkNowCard } from '../WorkNowCard';
+import { useWorkNow } from '../../lib/workNow';
 import { supabase } from '../../lib/supabase';
 import { fetchNews, openNewsView } from '../../lib/newsLive';
 
@@ -162,7 +164,8 @@ export const NeonHome: React.FC<Props> = (p) => {
     return out;
   }, [p.messages, captions, voiceOn, stage.name]);
   const endRef = React.useRef<HTMLDivElement>(null);
-  useEffect(() => { endRef.current?.scrollIntoView({ block: 'end' }); }, [lines]);
+  const work = useWorkNow();
+  useEffect(() => { endRef.current?.scrollIntoView({ block: 'end' }); }, [lines, work?.id, work?.steps.length, work?.end]);
 
   const pending = useMemo(() => {
     for (let i = p.messages.length - 1; i >= 0; i--) {
@@ -295,6 +298,7 @@ export const NeonHome: React.FC<Props> = (p) => {
               <div className="text-[10.5px]" style={{ color: m.me ? mute : C, fontWeight: m.me ? 500 : 700, textAlign: m.me ? 'right' : 'left' }}>{m.who} · {hm(m.at)}</div>
             </div>
           ))}
+          <WorkNowCard light={light} className="mt-2" />{/* 🔒 Dec 27 2026 (owner OK): what she works on now */}
           <div ref={endRef} />
         </div>
       </div>

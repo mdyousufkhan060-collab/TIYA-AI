@@ -5,6 +5,7 @@
  * Only his own PC (RLS). Own file; clientApi / usePremiumVoice only pass it on.
  */
 import { runPcAgent } from './pcAgent';
+import { watchPc } from './workNow'; // 🔒 Dec 27 2026: WORKING NOW card
 import { pcAllowed, PC_BIZ_ONLY } from './bizAccess';
 import { supabase } from './supabase';
 import { parsePcCommand } from '../components/desktop/pcCommands';
@@ -56,18 +57,21 @@ export async function runPcTool(args: any): Promise<Record<string, unknown>> {
     if (c.needsYes && args?.confirmed === true && lastYesJob.type === c.type && Date.now() - lastYesJob.at < 60000) return { ok: true, result: 'আগেই পাঠানো হয়েছে', instruction: 'Say in one short line that it was already done; do not do it again.' };
     if (c.needsYes && args?.confirmed === true) lastYesJob = { type: c.type, at: Date.now() };
     if (c.needsYes && args?.confirmed !== true) return { ok: false, needs_yes: true, instruction: `Nothing done yet. Ask him in one short Bengali line whether to do it on the PC ("${String(args?.command)}") and call again with confirmed=true only if he says yes.` };
+    const seen = watchPc(c.type, c.payload as Record<string, unknown>);
     const { data, error } = await supabase.from('pc_commands').insert({
       user_id: uid, device_id: pc.id, type: c.type, payload: c.payload, ...(c.needsYes ? { confirmed_at: new Date().toISOString() } : {}),
     }).select('id').single();
-    if (error) return { ok: false, error: error.message };
+    if (error) { seen(null); return { ok: false, error: error.message }; }
     // wait a little for the Helper's answer so ROSE can say the real result
     const id = (data as { id: string }).id;
     for (let i = 0; i < 20; i++) {
       await new Promise((r) => setTimeout(r, i < 10 ? 250 : 700)); // Dec 3 (owner): answer faster
       const { data: j } = await supabase.from('pc_commands').select('status,result_text').eq('id', id).maybeSingle();
       const row = j as { status: string; result_text: string | null } | null;
+      if (row && (row.status === 'done' || row.status === 'failed')) seen(row);
       if (row && (row.status === 'done' || row.status === 'failed')) return { ok: row.status === 'done', pc: pc.name || 'PC', result: row.result_text || row.status, instruction: 'Say the result in one short Bengali line.' };
     }
+    seen({ status: 'done' });
     return { ok: true, pc: pc.name || 'PC', result: 'sent', instruction: 'Say it was sent to the PC.' };
   } catch (e) {
     return { ok: false, error: String((e as Error)?.message || e).slice(0, 200) };

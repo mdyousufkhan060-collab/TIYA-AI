@@ -14,6 +14,7 @@ import { typedPart, useVoiceCaptions } from '../../lib/voiceCaptions';
 import { usePanelLight } from '../../hooks/usePanelLight';
 import { openNewsView } from '../../lib/newsLive';
 import { useRoseLook } from '../../lib/roseLook';
+import { WorkNowCard, useWorkBig } from '../WorkNowCard'; // 🔒 Dec 27 2026 (owner OK)
 import { LookBall, LookWave } from './LookBall';
 import { bn, clock, useLookAgent, lookOn, lookText, useLookNews, useLookTasks } from './lookData';
 
@@ -58,6 +59,7 @@ const NewHome: React.FC<P> = (p) => {
 
   // the ring is as big as the phone allows (small phones keep room for the talk)
   const [size, setSize] = useState(300);
+  const big = useWorkBig(); // while the WORKING NOW card is open the ring makes room for it
   const [short, setShort] = useState(false); // a short phone: no news / tasks row, a smaller ring
   useEffect(() => { const f = () => { const h = window.innerHeight, sh = h < 690; setShort(sh); setSize(Math.round(Math.max(150, Math.min(340, window.innerWidth * 0.76, h * (sh ? 0.32 : 0.36))))); }; f(); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
 
@@ -89,7 +91,7 @@ const NewHome: React.FC<P> = (p) => {
       </header>
 
       <div className="flex shrink-0 flex-col items-center pt-1">
-        <LookBall who={who} color={c} size={size} light={light} still={still} voiceOn={voiceOn} speaking={speaking} level={lvl} onTap={p.onToggleVoice} />
+        <LookBall who={who} color={c} size={big ? Math.round(size * (short ? 0.42 : 0.5)) : size} light={light} still={still} voiceOn={voiceOn} speaking={speaking} level={lvl} onTap={p.onToggleVoice} />
         <b className="pl-[0.3em] text-[30px] font-extrabold leading-[1.15] tracking-[0.3em]" style={{ color: light ? ct : '#fff', textShadow: light ? 'none' : `0 0 18px ${c}` }}>{who.name}</b>
         <b className="text-[12px]" style={{ color: vs === 'error' ? '#e11d48' : ct }}>{label}</b>
         <LookWave color={c} on={voiceOn} speaking={speaking} level={lvl} h={26} still={still} />
@@ -101,6 +103,7 @@ const NewHome: React.FC<P> = (p) => {
       </div>
 
       <div className="shrink-0 px-3 pt-2">
+        <WorkNowCard light={light} className="mb-2" tight />
         {pending?.pendingAction && <div className="mb-2"><ActionConfirmCard action={pending.pendingAction} status={pending.actionStatus || 'pending'} note={pending.actionNote} fallbackUrl={p.actionLinks[pending.id]} onConfirm={() => p.onConfirmAction(pending.id, pending.pendingAction!)} onCancel={() => p.onCancelAction(pending.id)} /></div>}
         {vs === 'error' && p.errorDetail ? (
           <div className="mb-2 flex items-center justify-between gap-2 px-3 py-2 text-[11px]" style={{ ...card, borderColor: '#e11d48', color: '#e11d48' }}><span className="truncate">{p.errorDetail}</span>
@@ -109,13 +112,13 @@ const NewHome: React.FC<P> = (p) => {
         <div className="flex justify-center">
           <button type="button" onClick={p.onToggleVoice} data-testid="home-stop" className="flex h-10 w-[150px] items-center justify-center gap-2 text-[15px] font-extrabold active:scale-95" style={{ background: c, color: lookOn(c), boxShadow: `0 0 14px ${c}`, transition: 'background .5s' }}>{voiceOn ? <i style={{ width: 12, height: 12, background: lookOn(c) }} /> : <span className="text-[12px]">▶</span>}{voiceOn ? 'STOP' : 'TALK'}</button>
         </div>
-        <div className="mt-2.5 grid grid-cols-4 gap-1.5">
+        <div className={`mt-2.5 grid-cols-4 gap-1.5 ${short && big ? 'hidden' : 'grid'}`}>
           {quick.map(([n, e, go, badge]) => (
             <button key={n} type="button" onClick={go} data-testid={`home-box-${n.toLowerCase()}`} className="relative flex h-[46px] flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold active:scale-95" style={card}>{emo(e, 17)}{n}
               {Boolean(badge) && <b style={{ position: 'absolute', right: -3, top: -7, minWidth: 18, height: 18, padding: '0 4px', background: '#ff1f4b', color: '#fff', fontSize: 10, display: 'grid', placeItems: 'center' }}>{(badge || 0) > 99 ? '99+' : badge}</b>}
             </button>))}
         </div>
-        {!short && <div className="mt-1.5 grid grid-cols-2 gap-1.5 text-left text-[11.5px]">
+        {!short && !big && <div className="mt-1.5 grid grid-cols-2 gap-1.5 text-left text-[11.5px]">
           <button type="button" onClick={() => openNewsView('', 'chat')} className="min-w-0 px-2.5 py-1.5 text-left" style={card}><b className="block text-[10px] font-extrabold" style={{ color: ct }}>TODAY NEWS</b><span className="block truncate">{news[0] || 'খবর আসছে…'}</span></button>
           <button type="button" onClick={() => p.onGo('reminders' as SettingsPageId)} className="min-w-0 px-2.5 py-1.5 text-left" style={card}><b className="block text-[10px] font-extrabold" style={{ color: ct }}>TODAY TASKS</b><span className="block truncate">{left.length ? `${clock(left[0].due_at)} · ${left[0].title}` : tasks.length ? `সব শেষ ✓ (${bn(tasks.length)}টা)` : 'আজ কোনো কাজ নেই'}</span></button>
         </div>}

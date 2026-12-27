@@ -4,6 +4,7 @@ import { tourClose, tourCommand, tourGo, tourOpen, tourPath } from '../lib/roseT
 import { supabase } from '../lib/supabase';
 import { loadSettings } from './storage';
 import { currentApp, noteAppAction } from '../lib/currentApp';
+import { workNote } from '../lib/workNow'; // 🔒 Dec 27 2026: the phone's work strip in plain words
 
 export const SUPPORTED_PHONE_ACTIONS_META = [
   {
@@ -819,7 +820,7 @@ export async function executePhoneAction(
   // async: the Android app does the work on its own thread and answers with a 'rose-native-result' event, so the
   // page (and ROSE's voice) never freezes while ROSE waits for WhatsApp's Send / Call button. Older apps answer at once.
   const rid = Math.random().toString(36).slice(2);
-  const actionJson = JSON.stringify({ ...action, async: true, rid });
+  const actionJson = JSON.stringify({ ...action, async: true, rid, ...(workNote() ? { note: workNote() } : {}) });
 
   if (nativeBridge && typeof nativeBridge.run === 'function' && action.action === 'open_app') {
     try {
