@@ -84,3 +84,8 @@ Customers' names and numbers are never written here (public repo).
    - CALL MIRA button on the website (mockup sent): free, no PC needed, many at once up to the free key's limit. Waits for his OK.
    - WhatsApp calls: NOT for us now. The number must leave the WhatsApp Business app and Meta asks for a limit of 2,000 people a day.
    - Never a SIM box / GSM gateway for passing calls on. Later, for customers: Bangladeshi IP phone companies (about 40 paisa + VAT a minute) with each shop's own free Gemini key.
+57. Dec 27 11:45: the SAME paid Gemini key works again (HTTP 200; money was put on it). 2 test chats answered well by gemini-3.5-flash; nobody wrote to our Page between 11:00 and 11:45, so no customer was lost. The rest of the unanswered golden tests wait for a FREE key (each reply is about 15,000 tokens in, roughly 3-4 taka).
+   - At 11:41 the owner gave himself 1,000 ROSE tokens (CUSTOMERS): that is ROSE's own counter, not Google's money.
+   - The nightly self-check (mira-selfcheck-start) also runs on this paid key: asked him whether to stop it until there is a free key.
+   - When a free key is added: fb-webhook takes the OLDEST key first (= the paid one). Put the newest/free first for our own Page, the paid one as backup.
+   - Seen, not asked: the e-mail copy of a Messenger message (inbox-email) can land an hour later as a second "new" row (Asadul Islam 10:11 / 11:20). No second reply was sent.
