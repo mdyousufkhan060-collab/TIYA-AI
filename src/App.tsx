@@ -1,3 +1,4 @@
+import { chatErrorLine } from './lib/chatErrorLine';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { prepareCommentJob, replyEndNote, offerWaiting, takeOfferYes } from './lib/commentPrep';
 import { replyChainNext, isCommentJob, commentJobStart, commentJobEnd, noteOwnOpen, shouldRetryAsMine, openFirstIfNeeded, autoCommentAction, lastCommentJobAt } from './lib/replyChain';
@@ -3116,6 +3117,11 @@ export default function App() {
     profileLoaded &&
     !needsOnboarding &&
     !needsAgeCheck;
+  // 🔒 Dec 27 2026 16:50: the PC chat has no red error line, so a failed answer was silence → the reason stands in the chat (chatErrorLine.ts)
+  useEffect(() => {
+    if (!chatError || !desktopMode) return;
+    updateMessages((prev) => [...prev, { id: makeId(), role: 'assistant', text: chatErrorLine(chatError), timestamp: Date.now(), source: 'chat' }]);
+  }, [chatError]); // eslint-disable-line react-hooks/exhaustive-deps
   useBackHandler(desktopMode && (desktopTab === 'pc' || desktopTab === 'writer' || desktopTab === 'team'), deskBack, 1);
   // 🔒 Dec 4 2026 11:01 (owner OK, shop_dashboard_demo): on the PC a shop owner first lands on the SHOP DASHBOARD
   // (the same page as the website admin) — once per visit; after that ROSE stays where he goes.

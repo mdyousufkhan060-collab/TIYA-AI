@@ -1613,3 +1613,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 🔒 2026-12-27 16:30 · PLAN END: 3 extra days, a mail a day, then closed, nothing deleted; 1 month of silence → a note to the owner only (owner 16:02). plan-end-mail, _shared/planEndMail.ts, _plan_over, _plan_closed_watch, _plan_end_mail_list. Mail timer ON since 16:27 with his yes (16:23); the look and words are his OK (16:25 mockup). Note: docs/work-notes/2026-12-27-plan-end-mail.md
 - 🔒 2026-12-27 16:10 · "how do I make a website / log in" → guide video 1 (_shared/guideVideo.ts)
 - 🔒 2026-12-27 16:50 · asked to be shown / how it is done → our guide video always goes along, by code (_shared/giveVideo.ts, wired in ourMira.ts); golden test d_show_me
+- 🔒 2026-12-27 17:00 · PC chat: when an answer fails, the reason stands in the chat in simple Bangla (src/lib/chatErrorLine.ts, effect in App.tsx after desktopMode)
