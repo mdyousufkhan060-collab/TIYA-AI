@@ -504,7 +504,13 @@ export function useTiyaLiveVoice({
                 stopMinutes();
                 cleanupResources();
                 setVoiceState('idle');
-                callbacksRef.current.onAppendVoiceMessage('assistant', 'আপনার ROSE টোকেন শেষ। MY PLAN থেকে টোকেন নিলে আবার কথা বলতে পারব।');
+                // 🔒 Dec 27 2026 (owner): 0 tokens → told once, then the talk goes on by itself on his own free key
+                const ownKey = Boolean(settingsRef.current.apiKey.trim());
+                callbacksRef.current.onAppendVoiceMessage('assistant', ownKey
+                  ? 'আপনার ROSE টোকেন শেষ, তাই প্রিমিয়াম বন্ধ। এখন আপনার নিজের ফ্রি কী-তে চলছি।'
+                  : 'আপনার ROSE টোকেন শেষ, তাই প্রিমিয়াম বন্ধ। Settings › CONNECTIONS-এ নিজের ফ্রি Gemini কী বসালে আমি ফ্রিতেই চলব, অথবা Settings › MY PLAN থেকে টোকেন নিন।');
+                if (ownKey) fastRef.current.onFastFail?.();
+                window.dispatchEvent(new Event('rose-premium-switch')); // his tokens are read again
               });
             }, 60000);
           }

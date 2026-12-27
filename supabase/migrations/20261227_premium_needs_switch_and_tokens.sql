@@ -1,0 +1,6 @@
+-- 🔒 Dec 27 2026 13:20 (owner MD YOUSUF KHAN 13:09). Applied as premium_needs_switch_and_tokens + premium_last_tokens_round_to_zero.
+-- premium_consume_own: a customer needs the switch ON (ai_gemini / ai_groq), a running month (paid_until) AND tokens. The switch alone no longer
+-- opens it. A reply = 3, a voice minute = 112; when only 1-2 would be left they go with the last reply, so the count is a real 0. At 0:
+-- _tell_premium_stopped(user, 'tokens') writes ONE message for the customer; his app goes on with his own free key.
+-- server_ai_ok_user: the same three things (admins: only the switch). _premium_time_over(): cron premium-time-over, every hour at :27, tells once
+-- when the month ended with tokens left. All service only. The full text is in the database's migration history under these names.

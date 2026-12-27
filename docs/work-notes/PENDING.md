@@ -100,4 +100,4 @@ Customers' names and numbers are never written here (public repo).
    d) server_ai_ok_user / _store: AI switch ON and not paused and (given by hand or tokens left); Business plan alone no longer enough; the free slugs (iyabd, shad-sodai) only while his own use is ON;
    e) crons rose-knowledge-6h, rose-selftest-daily, rose-syllabus-weekly, mira-practice, self-check only while _ours_ai_on(); naira-check-daily always (each shop on its own key);
    f) his own Gmail ai_gemini / ai_groq = false.
-61. ASK HIM: a Gmail with SERVER GEMINI ON but no tokens is unlimited on our money → should tokens always be needed (he writes "টোকেন লাগবে")?
+61. DONE Dec 27 13:20: Premium needs the switch AND tokens; 0 tokens → message + his own free key by itself (note 2026-12-27-paid-key-one-door.md).

@@ -330,6 +330,10 @@ const CustomerCard: React.FC<{
   const year = Boolean(c.yearly && live(c.yearly.ends_at) && c.yearly.status !== 'off');
   const webOn = c.stores.length ? c.stores.some((s) => !s.suspended) : false;
   const aiPaid = credits || Boolean(c.ai_gemini) || Boolean(c.ai_groq);
+  // 🔒 Dec 27 2026 13:09 (owner): Premium really runs only with the switch ON *and* tokens left in a running month (premium_consume_own)
+  const aiSwitch = Boolean(c.ai_gemini) || Boolean(c.ai_groq);
+  const aiRuns = aiSwitch && !c.ai_paused && (isAdmin || (live(c.paid_until) && (c.tokens ?? 0) > 0));
+  const aiWord = aiRuns ? 'PREMIUM' : c.ai_paused && aiPaid ? 'PAUSED' : aiSwitch ? 'NO TOKENS · FREE KEY' : (c.tokens ?? 0) > 0 ? 'SWITCH OFF · FREE KEY' : 'FREE KEY';
   const [modeBusy, setModeBusy] = useState(false);
   const [webPrev, setWebPrev] = useState<WebPrev>(null);
   const [aiPrev, setAiPrev] = useState<CreditPrev>(null);
@@ -431,7 +435,7 @@ const CustomerCard: React.FC<{
             sub: yTrial ? `ROSE Business ফ্রি মাস · ${bnNum(daysLeft(c.yearly?.ends_at))} দিন বাকি` : year ? (c.yearly?.source === 'lifetime' ? `ROSE Business ১ বছর ফ্রি (লাইফটাইম গিফট) · ${bnNum(daysLeft(c.yearly?.ends_at))} দিন বাকি` : `ROSE Business · ${bnNum(daysLeft(c.yearly?.ends_at))} দিন বাকি`) : rosePrem ? 'টোকেন / সার্ভার কী নেওয়া' : 'ফ্রি চালান' },
           { k: 'SHOP', color: '#2563eb', v: c.stores.length ? `${(c.stores[0].name || 'SHOP').toUpperCase()} · ${c.website ? (isLifetime(c.website.ends_at) ? 'LIFETIME' : !live(c.website.ends_at) ? 'ENDED' : /trial/i.test(c.website.plan) ? 'FREE TRIAL' : `${c.website.months} MONTHS`) : 'NO PLAN'}` : 'NO SHOP',
             sub: c.stores.length ? `দোকান নিয়েছেন · ${c.stores.some((x) => !x.suspended && x.published) ? 'চালু আছে' : 'বন্ধ'}` : c.website ? 'প্ল্যান আছে, দোকান এখনো বানাননি' : 'দোকান নেননি' },
-          { k: 'AI', color: '#7c3aed', v: aiPaid ? 'PREMIUM' : 'FREE KEY', sub: aiPaid ? `${tkn(c.tokens ?? 0)} টোকেন বাকি` : 'নিজের ফ্রি Gemini কী দিয়ে চালান' },
+          { k: 'AI', color: '#7c3aed', v: aiWord, sub: aiPaid ? `${tkn(c.tokens ?? 0)} টোকেন বাকি` : 'নিজের ফ্রি Gemini কী দিয়ে চালান' },
         ]} />} />
       {bizNote && c.mode === 'business' && (
         <p className="mt-2 rounded-xl bg-amber-100 px-3 py-2 text-[12.5px] font-bold text-amber-800">✓ BUSINESS চালু — নিচে বিজনেসের বার এসে গেছে, তার ROSE-এও বিজনেস বাটন চলে গেছে</p>
@@ -495,9 +499,9 @@ const CustomerCard: React.FC<{
           {/* 3 · AI (API): free own key or ROSE PREMIUM (server key + credits) */}
           <PlanBar n={++n} icon={<Sparkles className="h-6 w-6" />} color="#7c3aed" testId="cust-credits-bar" defaultOpen={wide}
             title="AI · API KEY"
-            chip={aiPaid ? (c.ai_paused ? 'PAUSED' : 'PREMIUM') : 'FREE KEY'} chipOn={aiPaid && !c.ai_paused}
+            chip={aiWord} chipOn={aiRuns}
             info={aiPaid ? `${tkn(c.tokens ?? 0)} ROSE tokens left${live(c.paid_until) ? ' · ends ' + day(c.paid_until) : ''}` : 'uses their own free Gemini / Groq key'}>
-            <Line k="KEY" v={aiPaid ? 'ROSE server key (paid)' : 'Their own free key'} />
+            <Line k="KEY" v={aiRuns ? 'ROSE server key (paid)' : 'Their own free key'} />
             {/* Dec 3 2026 11:29 PM (owner): GEMINI and GROQ have their own switches here; OFF keeps the days and credits */}
             <Line k="SERVER GEMINI" v="voice + chat" right={<Switch on={!!c.ai_gemini} busy={busy === c.id + 'gemini'} onChange={(v) => void flipKey(c, 'ai_gemini', v)} testId="cust-gemini" />} />
             <Line k="SERVER GROQ" v="fast chat" right={<Switch on={!!c.ai_groq} busy={busy === c.id + 'groq'} onChange={(v) => void flipKey(c, 'ai_groq', v)} testId="cust-groq" />} />
@@ -618,6 +622,7 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
     if (error) return setMsg(error.message);
     if (!data || !data.length) return setMsg('Not saved: this Gmail could not be changed (admin login needed).');
     window.dispatchEvent(new Event(PREMIUM_CHANGED));
+    if (on && !(live(c.paid_until) && (c.tokens ?? 0) > 0) && !admins.includes(c.email.toLowerCase())) setMsg('Switch is ON, but there are no tokens: still on their own free key. Give tokens below.');
     void load(q);
   };
   const giveYear = async (c: Cust) => {

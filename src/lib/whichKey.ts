@@ -8,7 +8,7 @@ import { supabase } from './supabase';
 import { SERVER_AI_CHANGED, serverAiOn } from './serverAiSwitch';
 import { spareNow } from './freeTakesOver';
 
-export type KeyNow = { premium: boolean; admin: boolean; buyer: boolean; gemini: boolean; groq: boolean; noToken?: boolean };
+export type KeyNow = { premium: boolean; admin: boolean; buyer: boolean; gemini: boolean; groq: boolean; noToken?: boolean; tokens?: number };
 export type KeyKind = 'premium' | 'free' | 'none';
 let now: KeyNow = { premium: false, admin: false, buyer: false, gemini: false, groq: false };
 let why = 'on'; // site_settings 'server_ai_why': on · hand (the owner closed it) · money (its money is gone)
@@ -63,7 +63,8 @@ export function keyNowLine(): string {
   const own = now.gemini && now.groq ? 'Gemini + Groq' : now.gemini ? 'Gemini' : now.groq ? 'Groq' : '';
   const reason = why === 'money' ? "the Premium server's AI money is finished (Premium comes back only when MY ROSE BD pays and switches it on, no fixed time)"
     : why === 'hand' ? 'the Premium server is switched off by MY ROSE BD for now'
-      : now.buyer ? 'their ROSE tokens are used up or paused' : 'they have not bought ROSE Premium';
+      : now.buyer && (now.tokens ?? 0) <= 0 ? 'their ROSE tokens are finished (0 left), so Premium stopped; new tokens are in Settings › MY PLAN'
+      : now.buyer ? 'Premium is paused for this Gmail' : 'they have not bought ROSE Premium';
   const fact = k === 'premium'
     ? `PREMIUM KEY (the ROSE server${now.admin ? ', admin' : ', paid with their ROSE tokens'}). ${own ? `Their own free key (${own}) is saved and takes over by itself if Premium stops.` : 'No own free key is saved, so if Premium stops you cannot answer: when this topic comes up, advise adding a free Gemini key in Settings › CONNECTIONS.'}`
     : k === 'free'

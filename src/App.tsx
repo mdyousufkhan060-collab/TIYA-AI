@@ -817,7 +817,8 @@ export default function App() {
   const freeKeys = { gemini: ownGeminiVoice ? settings.apiKey : '', groq: (settings.providerConnections?.groq?.apiKey || '') };
   setOwnKeys(premium.voice ? null : freeKeys);
   setSpareKeys(premium.on ? freeKeys : null); // 🔒 Dec 27 2026: takes over when Premium cannot answer (freeTakesOver.ts)
-  setKeyNow({ premium: premium.on, admin: isAdmin, buyer: isProfilePremium(profile), gemini: ownGeminiVoice, groq: Boolean(freeKeys.groq.trim()), noToken: fastNoToken }); // 🔒 ROSE knows which key runs (whichKey.ts)
+  useEffect(() => { if (!premium.voice) setFastNoToken(false); }, [premium.voice]); // 🔒 Dec 27 2026: tokens bought again → Premium voice again, no reload
+  setKeyNow({ premium: premium.on, admin: isAdmin, buyer: isProfilePremium(profile), tokens: Number((profile as { premium_tokens?: number } | null)?.premium_tokens ?? 0), gemini: ownGeminiVoice, groq: Boolean(freeKeys.groq.trim()), noToken: fastNoToken }); // 🔒 ROSE knows which key runs (whichKey.ts)
   const premiumVoiceMode = premium.voice || ownGeminiVoice;
   // Dec 3 2026 11:06 PM (owner's test was on a FREE account with its own Gemini key): own-key voice goes straight to
   // Live too (with the user's key); Premium uses the server token
@@ -853,6 +854,7 @@ export default function App() {
               ...prev,
               premium_voice_left: v ?? prev.premium_voice_left,
               premium_text_left: t ?? prev.premium_text_left,
+              ...(v === 0 && t === 0 ? { premium_tokens: 0 } : {}),
             }
           : prev,
       ),
