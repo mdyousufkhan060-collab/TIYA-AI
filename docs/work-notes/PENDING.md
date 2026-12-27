@@ -54,3 +54,22 @@ Copy into E:\ROSE Studio\ROSE-Work-List.html when the laptop is on.
 36. Dec 25 2026 21:35: Windows 1.8.8 BUILT (E:\ROSE Studio\Microsoft Store\ROSE-1.8.8.0.msixbundle, owner's word 20:50). SUBMITTED Dec 25 21:23 (Submission 11, in certification; publishes by itself). Prices in Messenger: DONE 21:50. Still open: new reminder text (39+ sent, 0 answers).
 
 37. Dec 26 2026 08:00: phone ROSE rings the PC ROSE: LIVE. Whole call tested in a browser with a stand-in database; NOT yet on the owner's real phone + PC (his PC app still had the old page).
+
+## Everything left, Dec 27 2026 10:25 (owner 10:23: "সব তালিকা করে রাখ কি কি বাকি আছে"; keep it, tick here when done)
+Customers' names and numbers are never written here (public repo).
+**When his home laptop is on (night)**
+38. RIYAN: put seen.py + the small edits of adda.py, salish.py, dadu.py in its GitHub (ready and tested in the workspace, riyan_seen/). First compare with the live files. Then check that state/salish.json and dadu.json have the first story. Caption for Facebook in its own part of the Telegram message.
+39. ROSE 68: signed APK in Android Studio → his own phone first → to everybody only when he names 68. It holds 66 (eyes) and 67 (hears "রোজ" over a song): both still wait for his phone test.
+40. Work List, Tech Map, Button Map on E:\ROSE Studio: add Dec 27 (says when done, eyes on the PC, reads to the end, one order = one job, reply pace, ROSE 68, editor tutorial).
+41. Play Store: AAB 65 by hand in Play Console; package com.myrosebd.rose is "not registered by a verified developer" (Android Studio warning) → look at it.
+42. Two Vercel recovery-code text files lie in his Downloads → a safe place.
+**Waiting for his OK**
+43. WORKING NOW card (mockup sent Dec 27 10:12): phone HOME + CHATS + PC ROSE, small text beside the pink mouse. Build only after "ঠিক আছে".
+44. Old pictures (41) and copied texts (23) in pc_commands: delete only after his word.
+45. Others may post own editor templates: "বানাও". Review request design: "নকশা দেখাও". Microsoft own-voice form: "ফর্ম দেখাও".
+**He does himself**
+46. Delete ROSE's extra replies under her own replies (his video of Dec 27, and Dec 25). Golper Gram post of Dec 27: first two test lines out.
+47. Test on the real phone and PC: a reply job (once, then the result), "ল্যাপটপে একটা গান চালাও", "স্ক্রিনে কী আছে", "পুরোটা পড়ো", timed shutdown.
+48. Post the editor tutorial (Facebook, YouTube, TikTok). TikTok developer registration. Calls to customers (list given in the chat).
+**Later, by me**
+49. Meta check Dec 29 · Play production apply about Jan 2 · Google Business appeal, then the office video · IYABD speed 83 (was 89) · editor: Sound FX, more music sites, own storage · IMPORT step 3 loses TURN ALL ON after BACK · shop chat send arrow at 390 px · guide cron and guide_tmp clean-up (needs his word).
