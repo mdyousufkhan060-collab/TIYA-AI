@@ -35,5 +35,9 @@ for (const f of fs.readdirSync(F).flatMap((d) => (d === '_shared' ? fs.readdirSy
   if (/env\.get\(\s*['"`](GEMINI|GROQ)_API_KEY/.test(t) || /from\(['"]ai_server_keys_vault/.test(t)) bad.push(`${f}: reads the paid AI key beside the MAIN switch (use _shared/givenKey.ts)`);
   if (/ai_given_keys['"]|readGiven\(/.test(t) && !ASK.test(t)) bad.push(`${f}: uses the given key without asking who was given AI`);
 }
+// 🔒 Dec 27 2026: a server function whose own first lines say it waits for the owner's YES may not be in the upload list (wa-shop went up by mistake)
+for (const l of fs.readFileSync('supabase/deploy-list.txt', 'utf8').split('\n').map((x) => x.trim().split(/\s+/)[0]).filter((x) => x && !x.startsWith('#'))) {
+  const f = path.join(F, l, 'index.ts'); if (fs.existsSync(f) && /Never deployed or switched on without his YES/.test(fs.readFileSync(f, 'utf8').slice(0, 1500))) bad.push(`${l}: waits for the owner's YES, take it out of deploy-list.txt`);
+}
 if (bad.length) { console.error('SECURITY DOORS OPEN, nothing goes live:\n - ' + bad.join('\n - ')); process.exit(1); }
 console.log(`Security doors: closed (${n} server functions looked at)`);
