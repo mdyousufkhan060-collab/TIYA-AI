@@ -1618,3 +1618,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 🔒 2026-12-27 17:25 · "স্ক্রিনে কী আছে" typed → looks at once and says it (src/lib/screenAsk.ts, first in /api/gemini/chat); chat never waits on a model at its limit (modelsNow)
 - 🔒 2026-12-27 17:40 · PC jobs: a button not pressed by name is clicked by its place (pcPressBack.ts), Calculator types the whole sum, reading the screen asks a second model after 5 s (hedge.ts)
 - 🔒 2026-12-27 17:46 · PC questions are answered only after a real look: pcRoute.ts → screenAsk.ts, looseJson.ts, asksFact in pcPressBack.ts / pcAgent.ts (never from her last reply, never a guessed newest file)
+- 🔒 2026-12-27 18:30 (owner 18:16) · BILL: black rose logo, live discount (_store_bill_parts), SAMPLE bill (billSample.ts), "… এর বিলটা পাঠাও" sends at once (billSend.ts) · pc-bubble.html drags on every pull · note 2026-12-27-bill-logo-discount-send.md

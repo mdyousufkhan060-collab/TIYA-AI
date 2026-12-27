@@ -1719,7 +1719,7 @@ export class LocalLiveSocket {
       // 🔒 Dec 12 2026: a spoken MY ROSE BD bill ask → tell the model once which tool (billTool.ts)
       if (!this.billNoted && /বিল|ইনভয়েস|invoice/i.test(this.turnHeard) && /তৈরি|বানা|দেখা|পাঠা|make|send|show/i.test(this.turnHeard) && this.session && !this.closedByClient) {
         this.billNoted = true;
-        try { this.session.sendRealtimeInput({ text: '[App note, not his words] He is asking about a MY ROSE BD bill / invoice (admin). Call the make_bill tool — ask every missing fact first, one short question at a time; never open a page.' }); } catch { /* ignore */ }
+        try { this.session.sendRealtimeInput({ text: '[App note, not his words] He is asking about a MY ROSE BD bill / invoice (admin). Call the make_bill tool — for HIMSELF ("আমার নামে") or a sample use action bill_sample at once and ask nothing; when he names a shop and says SEND use action bill_send with bill_name at once and ask nothing; for a new bill of a buyer ask every missing fact first, one short question at a time; never open a page.' }); } catch { /* ignore */ }
       }
       // 🔒 Dec 12 2026 — ROSE 47: "রোজ" / "থামো" while she works inside another app → the job stops and she listens
       if (!this.jobStopNoted) {

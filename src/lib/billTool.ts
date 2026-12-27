@@ -6,6 +6,8 @@
  */
 import { supabase } from './supabase';
 import { showBill } from '../components/admin/BillViewer';
+import { isSampleArgs, isSampleTalk, runSampleBill } from './billSample'; // 🔒 Dec 27 2026: "আমার নামে" / নমুনা
+import { billOffer, isSendByName, sendByName } from './billSend'; // 🔒 Dec 27 2026 18:16: "… এর বিলটা পাঠাও" goes at once
 
 type A = Record<string, any>;
 const METHODS: Record<string, string> = {
@@ -46,11 +48,11 @@ async function findGmail(name: string): Promise<{ email: string; name: string } 
 export function buildBillTool(): Record<string, unknown> {
   return {
     name: 'make_bill',
-    description: 'ADMIN ONLY — MY ROSE BD bill (it LOOKS UP the plan, months, dates and plan price itself — never ask him those) / invoice for someone who bought ROSE Premium or a website from the admin ("শাদ সদাই নামে একটা বিল তৈরি করো", "বিলটা দেখাও", "বিলটা পাঠাও", "বিলগুলো দেখাও"). Call it right away with whatever he said; it answers which fact to ask him next (who, what, amount, how paid — bKash / Nagad / Cash / Bank / Card). Never guess the amount or how he was paid.',
+    description: 'ADMIN ONLY — MY ROSE BD bill (it LOOKS UP the plan, months, dates and plan price itself — never ask him those) / invoice for someone who bought ROSE Premium or a website from the admin ("শাদ সদাই নামে একটা বিল তৈরি করো", "বিলটা দেখাও", "বিলটা পাঠাও", "বিলগুলো দেখাও"). Call it right away with whatever he said; it answers which fact to ask him next (who, what, amount, how paid — bKash / Nagad / Cash / Bank / Card). Never guess the amount or how he was paid. For HIMSELF ("আমার নামে") or a sample / demo ("কেমন হয় দেখাও") → action bill_sample at once with what he said (plan, months); ask nothing, it opens the bill on the screen.',
     parameters: {
       type: 'OBJECT',
       properties: {
-        action: { type: 'STRING', description: 'bill_make (default), bill_show, bill_send, bill_list' },
+        action: { type: 'STRING', description: 'bill_make (default), bill_sample (for himself or a demo), bill_show, bill_send, bill_list' },
         bill_name: { type: 'STRING', description: 'buyer or shop name in his words, e.g. শাদ সদাই' },
         bill_to: { type: 'STRING', description: 'buyer Gmail if he said it' },
         what: { type: 'STRING', description: 'what was bought, e.g. "Website — Business plan · 12 months"' },
@@ -64,7 +66,7 @@ export function buildBillTool(): Record<string, unknown> {
         paid_from: { type: 'STRING', description: 'number or bank it came from' },
         discount_note: { type: 'STRING', description: 'how the discount came' },
         bill_no: { type: 'STRING', description: 'for bill_show / bill_send: e.g. INV-2026-0003, empty = newest' },
-        confirmed: { type: 'BOOLEAN', description: 'bill_send: true only after he said yes' },
+        confirmed: { type: 'BOOLEAN', description: 'bill_send without a shop name: true only after he said yes. When he NAMES the shop and says send ("SHAD SODAI-এর বিলটা পাঠাও"): action bill_send + bill_name, at once, no question' },
       },
     },
   };
@@ -73,7 +75,15 @@ export function buildBillTool(): Record<string, unknown> {
 export async function runBillTool(args: A): Promise<Record<string, unknown>> {
   const { data: adm } = await supabase.rpc('is_admin');
   if (adm !== true) return { ok: false, instruction: 'Bills are only for the ROSE admin. Say so in one short Bengali line.' };
-  const act = String(args?.action || 'bill_make').replace(/^(make|show|send|list)$/, 'bill_$1');
+  if (isSampleArgs(args)) return runSampleBill(args); // 🔒 Dec 27 2026
+  let act = String(args?.action || 'bill_make').replace(/^(make|show|send|list)$/, 'bill_$1');
+  // 🔒 Dec 27 2026 18:16 (owner): he names the shop and says send → its newest bill goes to that shop's Gmail at once (billSend.ts)
+  if (act === 'bill_send' && !String(args?.bill_no || '').trim() && String(args?.bill_name || '').trim()) {
+    const o = await sendByName(String(args.bill_name));
+    if (o.handled && !o.needs) return { ok: o.ok, sent: o.ok, instruction: `Say exactly this in Bengali, nothing more: "${o.say}"` };
+    if (!o.handled) return { ok: false, instruction: 'No shop with that name was found. Nothing was sent. Ask him in one short Bengali line for the exact shop name.' };
+    args = { ...args, bill_name: o.needs!.name, bill_to: o.needs!.email }; act = 'bill_make'; // no bill yet → it is made first, then sent
+  }
 
   if (act === 'bill_list') {
     const { data } = await supabase.from('admin_invoices').select('no,name,email,account_label,total,method,status,created_at').order('created_at', { ascending: false }).limit(8);
@@ -116,9 +126,10 @@ export async function runBillTool(args: A): Promise<Record<string, unknown>> {
     const months = Number(args?.months) || w?.months || 0;
     let what = String(args?.what || '').trim();
     if (w && (!what || /website|ওয়েবসাইট/i.test(what))) what = `Website — ${w.plan[0].toUpperCase()}${w.plan.slice(1)} plan${months ? ` · ${months} months` : ''}`;
-    const full = Number(args?.full_price) || Number(w?.plan_price || w?.amount) || 0;
     const lp = L?.last_payment;
     const amount = Number(args?.amount) || 0;
+    const off = lp && (!amount || amount === Number(lp.amount)) ? await billOffer(email).catch(() => null) : null; // 🔒 Dec 27 2026: the discount of that payment is known, he is not asked
+    const full = Number(args?.full_price) || off?.list || Number(w?.plan_price || w?.amount) || 0;
     const method = pickMethod(args?.method);
     const found = w ? `Found inside: ${name} — ${what}, ${w.starts} to ${w.ends}, plan price ${full} taka.` : '';
     const ask = (q: string) => ({ ok: false, found_plan: found || null, last_payment: lp || null,
@@ -127,7 +138,7 @@ export async function runBillTool(args: A): Promise<Record<string, unknown>> {
     if (!(amount > 0)) return ask(lp ? `শেষ পেমেন্ট ছিল ৳${lp.amount} (${lp.method}) — এটাই কি, নাকি কত টাকা দিয়েছে?` : 'কত টাকা দিয়েছে?');
     if (!method) return ask('টাকাটা কিসে দিয়েছে — বিকাশ, নগদ (Nagad), ক্যাশ (হাতে), ব্যাংক না কার্ড?');
     const rest = String(args?.rest || '').toLowerCase();
-    const gap = full > amount ? (/disc|ছাড়/.test(rest) ? 'discount' : /due|বাকি/.test(rest) ? 'due' : '') : 'none';
+    const gap = full > amount ? (off || /disc|ছাড়/.test(rest) ? 'discount' : /due|বাকি/.test(rest) ? 'due' : '') : 'none';
     if (!gap) return ask(`প্ল্যানের দাম ৳${full}, দিয়েছে ৳${amount} — বাকি ৳${full - amount} কি ছাড় (কিসের ছাড়), নাকি পরে দেবে (বাকি)?`);
     const acc = String(args?.account || '').toLowerCase();
     const EN: Record<string, string> = { bkash: 'bKash', nagad: 'Nagad', bank: 'Bank', card: 'Card', rocket: 'Rocket' };
@@ -137,7 +148,7 @@ export async function runBillTool(args: A): Promise<Record<string, unknown>> {
     const { data, error } = await supabase.rpc('admin_create_invoice2', {
       p_email: email, p_title: what, p_months: months, p_list: Math.max(full, amount), p_paid: amount, p_discount: gap === 'discount' ? full - amount : 0,
       p_method: method, p_pay_to: payTo, p_trx: args?.trx ? String(args.trx) : (lp?.trx_id || null), p_from: args?.paid_from ? String(args.paid_from) : null,
-      p_discount_note: args?.discount_note ? String(args.discount_note) : null, p_name: name || null, p_period_from: w?.starts || null, p_period_to: w?.ends || null,
+      p_discount_note: args?.discount_note ? String(args.discount_note) : off?.note || null, p_name: name || null, p_period_from: w?.starts || null, p_period_to: w?.ends || null,
     });
     const r = data as { ok?: boolean; no?: string; token?: string; total?: number; paid?: number; error?: string } | null;
     if (error || !r?.ok) return { ok: false, instruction: `Tell him the bill was not made: ${error?.message || r?.error || 'unknown'}` };
@@ -154,7 +165,7 @@ export async function runBillTool(args: A): Promise<Record<string, unknown>> {
  * website plan + months + dates + plan price, Premium, the last approved payment) and asks only what is still unknown.
  * Paid less than the plan price → asks: ছাড় নাকি বাকি (due). bKash/Nagad/Bank → asks personal or business account. */
 type Draft = { name?: string; email?: string; what?: string; months?: number; amount?: number; full?: number; method?: string; trx?: string; from?: string; note?: string;
-  pFrom?: string; pTo?: string; looked?: boolean; found?: string; gap?: 'discount' | 'due'; disc?: number; payTo?: string; extrasAsked?: boolean; made?: { no: string } };
+  pFrom?: string; pTo?: string; looked?: boolean; found?: string; gap?: 'discount' | 'due'; disc?: number; payTo?: string; extrasAsked?: boolean; made?: { no: string }; sendAfter?: boolean };
 let draft: Draft | null = null;
 const bnToEn = (s: string) => s.replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d)));
 const PLAN_BN: Record<string, string> = { starter: 'Starter', business: 'Business', pro: 'Pro', lifetime: 'Lifetime' };
@@ -219,6 +230,8 @@ async function lookUp(d: Draft) {
     if (!d.method) d.method = pickMethod(p.method) || undefined;
     if (!d.trx && p.trx_id) d.trx = p.trx_id;
     if (!d.from && p.sender_number) d.from = p.sender_number;
+    const off = d.email && d.amount === Number(p.amount) ? await billOffer(d.email).catch(() => null) : null; // 🔒 Dec 27 2026
+    if (off && d.amount && off.list > d.amount) { d.full = off.list; d.gap = 'discount'; d.disc = off.list - d.amount; d.note = off.note; }
     bits.push(`শেষ পেমেন্ট ৳${bnNum(p.amount)} ${METHOD_BN[pickMethod(p.method) || ''] || p.method}-এ${p.trx_id ? ` (TrxID ${p.trx_id})` : ''}`);
   }
   if (bits.length) d.found = `ভেতরে দেখলাম — ${d.name || d.email}: ${bits.join('; ')}।`;
@@ -230,6 +243,7 @@ export async function billConversation(text: string): Promise<string | null> {
   const { data: adm } = await supabase.rpc('is_admin');
   if (adm !== true) return null;
   const t = text.trim();
+  if (isSampleTalk(t)) { draft = null; return String((await runSampleBill({}, t)).say || ''); } // 🔒 Dec 27 2026
   if (draft?.made) {
     if (/দেখা|show|খোল/i.test(t)) { const r = await runBillTool({ action: 'bill_show', bill_no: draft.made.no }); return r.ok ? `${draft.made.no} বিলটা খুলে দিলাম। ঠিক আছে? পাঠিয়ে দেব?` : 'বিলটা খুলতে পারলাম না।'; }
     if (/পাঠা|send|হ্যাঁ|হ্যা|জি|ok|ওকে/i.test(t)) { const no = draft.made.no; draft = null; const r = await runBillTool({ action: 'bill_send', bill_no: no, confirmed: true }); return r.ok ? `${no} বিলটা পাঠিয়ে দিলাম ✅ (${(r as { to?: string }).to})` : `পাঠানো গেল না — ${String((r as { instruction?: string }).instruction || '')}`; }
@@ -249,6 +263,12 @@ export async function billConversation(text: string): Promise<string | null> {
     draft = {};
   }
   if (/বাতিল|বাদ দাও|cancel/i.test(t)) { draft = null; return 'ঠিক আছে, বিলটা বানালাম না।'; }
+  // 🔒 Dec 27 2026 18:16 (owner): "SHAD SODAI-এর বিলটা পাঠাও" → sent at once; no bill of that shop yet → made with him first, then sent
+  if (isSendByName(t) && !draft.name && !draft.email) {
+    const o = await sendByName(t);
+    if (o.handled && !o.needs) { draft = null; return String(o.say); }
+    if (o.needs) { draft.name = o.needs.name; draft.email = o.needs.email; draft.sendAfter = true; }
+  }
   const d = draft;
   const before = { method: d.method };
   fill(d, t);
@@ -283,6 +303,7 @@ export async function billConversation(text: string): Promise<string | null> {
   const r = data as { ok?: boolean; no?: string; total?: number; paid?: number; error?: string } | null;
   if (error || !r?.ok) { draft = null; return `বিলটা বানাতে পারলাম না — ${error?.message || r?.error || 'unknown'}`; }
   draft = { made: { no: String(r.no) } };
+  if (d.sendAfter) { draft = null; const q = await runBillTool({ action: 'bill_send', bill_no: r.no, confirmed: true }); return q.ok ? `${r.no} বিলটা তৈরি করে ${d.name || ''}-এর জিমেইলে পাঠিয়ে দিয়েছি ✅` : `${r.no} বিলটা তৈরি হয়েছে, কিন্তু পাঠানো গেল না।`; }
   const due = Math.max(0, Number(r.total) - Number(r.paid));
   return `${r.no} বিলটা তৈরি করেছি — ${d.name || d.email}, ${d.what}, মোট ৳${bnNum(Number(r.total))}, দিয়েছে ৳${bnNum(Number(r.paid))} (${METHOD_BN[d.method]})${due ? `, বাকি ৳${bnNum(due)}` : ''}${d.gap === 'discount' ? `, ছাড় ৳${bnNum(d.disc || 0)}` : ''}। ${d.email}-এ পাঠিয়ে দেব, নাকি আগে দেখাব?`;
 }

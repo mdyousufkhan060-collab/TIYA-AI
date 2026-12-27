@@ -1,0 +1,7 @@
+# Bill: right logo, live discount, sent by name · ROSE bubble drags every time (owner, Dec 27 2026 18:16)
+- api/invoice.js: MY ROSE BD black rose (icons/shop-admin-512.png) in place of the old blue neon logo; SAMPLE bills.
+- DB (migration 20261227_sample_bill.sql, applied 18:2x): sample_bills (server only), admin_sample_bill, _store_bill_parts (which discount a payment had: 1-YEAR OFFER, N months together, Refer & Earn; from the amount and the offer that ran when it was PAID, so right after an offer ends too), _inv_from_store (full price, %, note, free domain line, the shop's name), admin_bill_shops, admin_bill_offer.
+- src/lib/billSample.ts ("আমার নামে একটা বিল দেখাও"), src/lib/billSend.ts ("SHAD SODAI-এর বিলটা পাঠাও" → newest bill of exactly that shop to its Gmail at once; two fit / none → nothing sent; same bill not twice in 10 min), wired in billTool.ts, clientApi.ts note, roseFiles/bills.ts.
+- public/pc-bubble.html: pointer capture; a quick pull left the ball before the first move was seen. No Windows update needed; ROSE must be closed fully once and opened again.
+Tested: rolled-back payment of 9,000 → bill 18,000 − 50 % 1-YEAR OFFER, domain line, shop name; a customer gets "Admin only"; walls {} , new shop ok; 20 spoken sentences for the shop names; bubble fast / slow pull and tap. No mail was sent to anybody.
+Undo: revert the commit; the old functions are in earlier migrations.

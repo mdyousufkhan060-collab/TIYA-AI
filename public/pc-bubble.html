@@ -75,16 +75,27 @@
       requestAnimationFrame(draw);
     })(t0);
     // drag the bubble anywhere: press and move = drag; a short tap = back to ROSE
+    // 🔒 Dec 27 2026 18:16 (owner: "টান দিলে মাঝে মধ্যে সরে না"): a quick pull left the ball before the first move was seen. Now the ball
+    // keeps the mouse (pointer capture) from the press on, so slow or fast, every pull moves it.
     var down = null;
-    ball.addEventListener('mousedown', function (e) { down = { x: e.screenX, y: e.screenY }; });
-    ball.addEventListener('mousemove', function (e) {
+    ball.style.touchAction = 'none';
+    ball.addEventListener('pointerdown', function (e) {
+      if (e.button) return;
+      down = { x: e.screenX, y: e.screenY, id: e.pointerId };
+      try { ball.setPointerCapture(e.pointerId); } catch (err) { /* old view */ }
+      e.preventDefault();
+    });
+    ball.addEventListener('pointermove', function (e) {
       if (!down) return;
-      if (Math.abs(e.screenX - down.x) + Math.abs(e.screenY - down.y) > 6) {
+      if (!(e.buttons & 1)) { down = null; return; }
+      if (Math.abs(e.screenX - down.x) + Math.abs(e.screenY - down.y) > 4) {
+        try { ball.releasePointerCapture(down.id); } catch (err) { /* already free */ }
         down = null;
         try { T.window.getCurrentWindow().startDragging(); } catch (err) { /* old app */ }
       }
     });
-    ball.addEventListener('mouseup', function () {
+    ball.addEventListener('pointercancel', function () { down = null; });
+    ball.addEventListener('pointerup', function () {
       if (!down) return;
       down = null;
       invoke('bubble_action', { kind: 'talk' }); // 10:25: the song pauses, ROSE comes back and listens
