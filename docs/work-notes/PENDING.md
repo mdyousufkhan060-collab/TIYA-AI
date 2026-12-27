@@ -121,3 +121,4 @@ Customers' names and numbers are never written here (public repo).
 - 76. Dec 27 20:00 new ad "Page malik - ting 36s" for page owners who already use such things (public/ad/page-malik-dec27.mp4 is only there so Meta can fetch it; take it out after the ad has the video).
 - 76 now (Dec 27 20:15): made and PAUSED: ad set 120254459383210216, ad 120254459389780216, 365 Tk a day, ends Jan 1 20:00 (about 1,825 Tk). Waits for his "চালু করো": then pause ad set 120254426710780216 and turn the new ad set + ad ON, look that both are right.
 - 77. He asked Dec 27 19:56 (Search Console, Google Merchant): both exist (notes 2026-12-14). To look with a browser: did Google approve the Merchant advanced account.
+- 78. sampleAsk.ts: "ফুড বাজার" → Khabarwala is in the code, goes live with the next fb-webhook deploy.
