@@ -5,14 +5,14 @@ const OLD: [RegExp, string][] = [[/(?<![=/.\w])food ?bazaar/gi, "Khabarwala"], [
   [/(?<![=/.\w])home ?nest/gi, "Furniturebari"], [/(?<![=/.\w])glow ?beauty/gi, "Beautymela"], [/(?<![=/.\w])cake ?house/gi, "Cakebari"], [/(?<![=/.\w])byte ?build/gi, "Computerhaat"], [/(?<![=/.\w])power ?tech/gi, "Machinehaat"]];
 const ASKS = /(নমুনা|ডেমো)[^।?!\n]{0,40}(দেখাব|দেখাবো|দেখিয়ে দেব|দেখতে চান)[^।?!\n]{0,12}\?/;
 
-export function sampleAsk(reply: string, goesAlong: boolean, said: string, bn: boolean): string {
+export function sampleAsk(reply: string, goesAlong: boolean, said: string, bn: boolean, shownBefore = false): string {
   let t = String(reply || "");
   for (const [re, name] of OLD) t = t.replace(re, name);
   if (!bn) return t;
   if (!/পিস|\bpi[ei]?[cs]/i.test(said)) t = t.replace(/আপনার থ্রি ?পিসের জন্য/g, "আপনার পণ্যের জন্য");
-  if (goesAlong && ASKS.test(t)) {
+  if ((goesAlong || shownBefore) && ASKS.test(t)) {
     t = (t.match(/[^।?!\n]*[।?!\n]+|[^।?!\n]+$/g) || [t]).filter((x) => !ASKS.test(x)).join("").replace(/\n{3,}/g, "\n\n").trim();
-    if (!/\?/.test(t)) t = `${t}\n\nনমুনাটা দেখে বলুন তো, কেমন লাগল?`.trim();
+    if (!/\?/.test(t)) t = `${t}\n\n${goesAlong ? "নমুনাটা দেখে বলুন তো, কেমন লাগল?" : "আপনি নিজে শুরু করবেন, নাকি আমরা সাজিয়ে দেব?"}`.trim();
   }
   return t;
 }
