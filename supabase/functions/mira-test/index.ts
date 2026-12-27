@@ -62,6 +62,7 @@ Deno.serve(async (req) => {
     return json({ photos: att.length, seen: await seePhoto(att, String((Array.isArray(r) ? r[0] : r)?.gem || "").split(/[,\s]+/).filter(Boolean), designKinds(), why), why });
   }
   const cases = Array.isArray(body.cases) ? body.cases : [];
+  if (!body.try) body.try = cases.find((c: any) => c?.try)?.try; // _mira_test() only passes cases
   const { data: ks0 } = await db.from("ai_server_keys").select("kind,value");
   let ks: any[] = ks0 || [], via = "ours";
   if (!ks.length) { // 🔒 Dec 27 2026 14:00: our key is shut → the owner's own free key, exactly like MIRA on our Page
