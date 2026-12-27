@@ -28,3 +28,7 @@ Undo: revert the commit; the old functions are in earlier migrations.
 - Cash and hand-made bills still wait for his word.
 - Tested rolled back: 9,000 Tk 12 months, renewal, wrong plan in DB (held), too little money (no bill), credits (one bill).
 - Undo: cron.unschedule('bill-auto'), drop trigger inv_auto.
+
+## 18:51 (owner: a bill he asks for is shown to him first, then sent)
+- billTool.ts: a hand-made bill opens on the screen by itself (voice, chat, Money › Bills › MAKE BILL), then "ঠিক আছে? পাঠিয়ে দেব?"; sent only after his yes. "No bill yet, send it" no longer sends unseen. `onScreen` = his yes sends the bill he is looking at, not a newer one.
+- The Vercel limit let the 18:46 push through: the new bill page is live since then.

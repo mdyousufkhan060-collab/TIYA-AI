@@ -10,6 +10,7 @@ import { isSampleArgs, isSampleTalk, runSampleBill } from './billSample'; // �
 import { billOffer, isSendByName, sendByName } from './billSend'; // 🔒 Dec 27 2026 18:16: "… এর বিলটা পাঠাও" goes at once
 
 type A = Record<string, any>;
+let onScreen = ''; // 🔒 Dec 27 2026 18:51 (owner): the bill he is looking at. "হ্যাঁ, পাঠাও" sends THIS one, never another newer bill
 const METHODS: Record<string, string> = {
   bkash: 'bkash', 'বিকাশ': 'bkash', nagad: 'nagad', 'নগদ': 'nagad', cash: 'cash', 'ক্যাশ': 'cash', 'হাতে': 'cash', 'নগদ টাকা': 'cash',
   bank: 'bank', 'ব্যাংক': 'bank', 'ব্যাংকে': 'bank', card: 'card', 'কার্ড': 'card', rocket: 'rocket', 'রকেট': 'rocket',
@@ -82,7 +83,7 @@ export async function runBillTool(args: A): Promise<Record<string, unknown>> {
     const o = await sendByName(String(args.bill_name));
     if (o.handled && !o.needs) return { ok: o.ok, sent: o.ok, instruction: `Say exactly this in Bengali, nothing more: "${o.say}"` };
     if (!o.handled) return { ok: false, instruction: 'No shop with that name was found. Nothing was sent. Ask him in one short Bengali line for the exact shop name.' };
-    args = { ...args, bill_name: o.needs!.name, bill_to: o.needs!.email }; act = 'bill_make'; // no bill yet → it is made first, then sent
+    args = { ...args, bill_name: o.needs!.name, bill_to: o.needs!.email }; act = 'bill_make'; // no bill yet → it is made and SHOWN to him first, sent after his yes (18:51)
   }
 
   if (act === 'bill_list') {
@@ -91,7 +92,7 @@ export async function runBillTool(args: A): Promise<Record<string, unknown>> {
   }
 
   if (act === 'bill_show' || act === 'bill_send') {
-    const no = String(args?.bill_no || '').trim().toUpperCase();
+    const no = String(args?.bill_no || onScreen).trim().toUpperCase();
     let q = supabase.from('admin_invoices').select('id,no,token,email,name,total,status').order('created_at', { ascending: false }).limit(1);
     if (no) q = supabase.from('admin_invoices').select('id,no,token,email,name,total,status').eq('no', no).limit(1);
     const { data } = await q;
@@ -99,12 +100,13 @@ export async function runBillTool(args: A): Promise<Record<string, unknown>> {
     if (!b) return { ok: false, instruction: 'No such bill. Ask him which bill number.' };
     const link = `${SITE}/i/${b.token}`;
     if (act === 'bill_show') {
-      showBill(link, b.no); // 🔒 Dec 12: in-app sheet (window.open was blocked from voice)
+      showBill(link, b.no); onScreen = b.no; // 🔒 Dec 12: in-app sheet (window.open was blocked from voice)
       return { ok: true, opened: true, no: b.no, link, instruction: `The bill ${b.no} is now open full-screen inside the ROSE app. Say in one Bengali line that it is open on the screen, then ask: "ঠিক আছে? ${b.name || 'ওনার'} Gmail-এ পাঠিয়ে দেব?" (do not read the Gmail address aloud) Send ONLY after his yes (bill_send with confirmed true).` };
     }
     if (args?.confirmed !== true) return { ok: false, needs_yes: true, instruction: `Ask him first: "${b.no} বিলটা ${b.name || 'ওনার'} Gmail-এ পাঠিয়ে দেব?" — send only after his yes.` };
     const { data: r, error } = await supabase.functions.invoke('admin-invoice', { body: { id: b.id } });
     const res = (r as { ok?: boolean; error?: string; to?: string } | null) || {};
+    if (!error && res.ok) onScreen = '';
     if (error || !res.ok) return { ok: false, instruction: `Tell him the bill could not be sent: ${error?.message || res.error || 'unknown'}` };
     return { ok: true, sent: true, to: res.to, instruction: `Say in one short Bengali line: ${b.no} বিলটা ${b.name || ''} Gmail-এ পাঠিয়ে দিয়েছি। (Do not read the Gmail address aloud.)` };
   }
@@ -153,8 +155,9 @@ export async function runBillTool(args: A): Promise<Record<string, unknown>> {
     const r = data as { ok?: boolean; no?: string; token?: string; total?: number; paid?: number; error?: string } | null;
     if (error || !r?.ok) return { ok: false, instruction: `Tell him the bill was not made: ${error?.message || r?.error || 'unknown'}` };
     const due = Math.max(0, Number(r.total) - Number(r.paid));
-    return { ok: true, made: true, no: r.no, to: email, amount, due, link: `${SITE}/i/${r.token}`,
-      instruction: `Say in Bengali: "${r.no} বিলটা তৈরি করেছি — ${name || email}, দিয়েছে ৳${bnNum(amount)}${due ? `, বাকি ৳${bnNum(due)}` : ''}। পাঠিয়ে দেব, নাকি আগে দেখাব?" If he says দেখাও → call make_bill with action bill_show. Send (bill_send, confirmed true) ONLY after his clear yes. Never say a bill is on the screen unless bill_show returned opened true.` };
+    onScreen = String(r.no); showBill(`${SITE}/i/${r.token}`, onScreen); // 🔒 18:51 (owner): made → shown to him by itself → sent only after his yes
+    return { ok: true, made: true, opened: true, no: r.no, to: email, amount, due, link: `${SITE}/i/${r.token}`,
+      instruction: `Say in Bengali: "${r.no} বিলটা তৈরি করেছি — ${name || email}, দিয়েছে ৳${bnNum(amount)}${due ? `, বাকি ৳${bnNum(due)}` : ''}। স্ক্রিনে খুলে দিলাম, দেখে নিন। ঠিক আছে? পাঠিয়ে দেব?" It is NOT sent yet. Send (bill_send with bill_no ${r.no}, confirmed true) ONLY after his clear yes. If he says something is wrong, do not send it.` };
   }
   return { ok: false, instruction: 'Unknown bill action.' };
 }
@@ -165,7 +168,7 @@ export async function runBillTool(args: A): Promise<Record<string, unknown>> {
  * website plan + months + dates + plan price, Premium, the last approved payment) and asks only what is still unknown.
  * Paid less than the plan price → asks: ছাড় নাকি বাকি (due). bKash/Nagad/Bank → asks personal or business account. */
 type Draft = { name?: string; email?: string; what?: string; months?: number; amount?: number; full?: number; method?: string; trx?: string; from?: string; note?: string;
-  pFrom?: string; pTo?: string; looked?: boolean; found?: string; gap?: 'discount' | 'due'; disc?: number; payTo?: string; extrasAsked?: boolean; made?: { no: string }; sendAfter?: boolean };
+  pFrom?: string; pTo?: string; looked?: boolean; found?: string; gap?: 'discount' | 'due'; disc?: number; payTo?: string; extrasAsked?: boolean; made?: { no: string } };
 let draft: Draft | null = null;
 const bnToEn = (s: string) => s.replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d)));
 const PLAN_BN: Record<string, string> = { starter: 'Starter', business: 'Business', pro: 'Pro', lifetime: 'Lifetime' };
@@ -263,11 +266,11 @@ export async function billConversation(text: string): Promise<string | null> {
     draft = {};
   }
   if (/বাতিল|বাদ দাও|cancel/i.test(t)) { draft = null; return 'ঠিক আছে, বিলটা বানালাম না।'; }
-  // 🔒 Dec 27 2026 18:16 (owner): "SHAD SODAI-এর বিলটা পাঠাও" → sent at once; no bill of that shop yet → made with him first, then sent
+  // 🔒 Dec 27 2026 18:16 (owner): "SHAD SODAI-এর বিলটা পাঠাও" → sent at once; no bill of that shop yet → made with him first, shown to him, sent after his yes (18:51)
   if (isSendByName(t) && !draft.name && !draft.email) {
     const o = await sendByName(t);
     if (o.handled && !o.needs) { draft = null; return String(o.say); }
-    if (o.needs) { draft.name = o.needs.name; draft.email = o.needs.email; draft.sendAfter = true; }
+    if (o.needs) { draft.name = o.needs.name; draft.email = o.needs.email; }
   }
   const d = draft;
   const before = { method: d.method };
@@ -300,10 +303,10 @@ export async function billConversation(text: string): Promise<string | null> {
     p_method: d.method, p_pay_to: d.payTo || null, p_trx: d.trx || null, p_from: d.from || null, p_discount_note: d.note || null, p_name: d.name || null,
     p_period_from: d.pFrom || null, p_period_to: d.pTo || null,
   });
-  const r = data as { ok?: boolean; no?: string; total?: number; paid?: number; error?: string } | null;
+  const r = data as { ok?: boolean; no?: string; token?: string; total?: number; paid?: number; error?: string } | null;
   if (error || !r?.ok) { draft = null; return `বিলটা বানাতে পারলাম না — ${error?.message || r?.error || 'unknown'}`; }
   draft = { made: { no: String(r.no) } };
-  if (d.sendAfter) { draft = null; const q = await runBillTool({ action: 'bill_send', bill_no: r.no, confirmed: true }); return q.ok ? `${r.no} বিলটা তৈরি করে ${d.name || ''}-এর জিমেইলে পাঠিয়ে দিয়েছি ✅` : `${r.no} বিলটা তৈরি হয়েছে, কিন্তু পাঠানো গেল না।`; }
+  onScreen = String(r.no); showBill(`${SITE}/i/${r.token}`, onScreen); // 🔒 18:51 (owner): he sees it first, then it is sent
   const due = Math.max(0, Number(r.total) - Number(r.paid));
-  return `${r.no} বিলটা তৈরি করেছি — ${d.name || d.email}, ${d.what}, মোট ৳${bnNum(Number(r.total))}, দিয়েছে ৳${bnNum(Number(r.paid))} (${METHOD_BN[d.method]})${due ? `, বাকি ৳${bnNum(due)}` : ''}${d.gap === 'discount' ? `, ছাড় ৳${bnNum(d.disc || 0)}` : ''}। ${d.email}-এ পাঠিয়ে দেব, নাকি আগে দেখাব?`;
+  return `${r.no} বিলটা তৈরি করেছি — ${d.name || d.email}, ${d.what}, মোট ৳${bnNum(Number(r.total))}, দিয়েছে ৳${bnNum(Number(r.paid))} (${METHOD_BN[d.method]})${due ? `, বাকি ৳${bnNum(due)}` : ''}${d.gap === 'discount' ? `, ছাড় ৳${bnNum(d.disc || 0)}` : ''}। স্ক্রিনে খুলে দিলাম, দেখে নিন। ঠিক আছে? ${d.email}-এ পাঠিয়ে দেব?`;
 }

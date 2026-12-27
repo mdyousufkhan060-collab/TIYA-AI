@@ -6,6 +6,7 @@
  */
 import React, { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
+import { showBill } from './BillViewer'; // 🔒 Dec 27 2026 18:51: a new bill opens by itself, he looks, then SEND
 
 type Bill = {
   id: string; no: string; token: string; email: string | null; name: string | null; account_label: string | null;
@@ -47,8 +48,9 @@ export const AdminBills: React.FC = () => {
       p_method: f.method, p_trx: f.trx || null, p_from: f.from || null, p_discount_note: f.note || null, p_name: f.name || null,
     });
     setBusy('');
-    const r = data as { ok?: boolean; no?: string; error?: string } | null;
-    setMsg(error ? error.message : r?.ok ? `${r.no} made. OPEN to check, then SEND.` : r?.error || 'Not made');
+    const r = data as { ok?: boolean; no?: string; token?: string; error?: string } | null;
+    if (r?.ok && r.token) showBill(`${SITE}/i/${r.token}`, r.no);
+    setMsg(error ? error.message : r?.ok ? `${r.no} made. Check it, then SEND.` : r?.error || 'Not made');
     if (r?.ok) { setF({ ...f, email: '', name: '', amount: '', list: '', trx: '', from: '', note: '' }); void load(); }
   };
 
