@@ -89,6 +89,8 @@ export function ourSystem(i: OurIn, lang: "bn" | "en"): string {
 const sureShop = (t: string) => { const k = goodsShop(t); return k ? designKinds().find((d) => d.key === k) : undefined; }; // 🔒 Dec 27 2026 21:20
 const parse = (t: string | null) => { try { const m = String(t || "").match(/\{[\s\S]*\}/); return m ? JSON.parse(m[0]) : null; } catch { return null; } };
 
+const cutOff = (r: unknown) => typeof r === "string" && r.trim().length > 0 && /[\u0980-\u09E5\u09F0-\u09FF,;-]$/.test(r.trim());
+
 /** null = no AI answered (the caller uses the ready answers) */
 export async function ourMira(i: OurIn, ask: Ask): Promise<OurOut | null> {
   const past = (i.past || []).slice(-16);
@@ -98,6 +100,8 @@ export async function ourMira(i: OurIn, ask: Ask): Promise<OurOut | null> {
   let j = parse(await ask(system, user));
   if (!j || typeof j.reply !== "string") j = parse(await ask(system, user));
   if (!j || (typeof j.reply !== "string" && j.action !== "ignore")) return null;
+  // 🔒 Dec 27 2026 21:35 (test copy: "…দোকানটা কে" and nothing more): a line that stops in the middle is asked once more
+  if (cutOff(j.reply)) { const k = parse(await ask(system, user)); if (k && typeof k.reply === "string" && k.reply.trim() && !cutOff(k.reply)) j = k; }
   if (offLang(j.reply, lang) || strayScript(j.reply)) { // wrong language → once more, only the wording
     const k = parse(await ask(`${langLine(lang)}\nRewrite the reply in that language with the same meaning, links and length. Return ONLY JSON {"reply":""}`, `CUSTOMER: ${i.text}\nREPLY: ${j.reply}`));
     if (k && typeof k.reply === "string" && k.reply.trim() && !offLang(k.reply, lang)) j.reply = k.reply;
