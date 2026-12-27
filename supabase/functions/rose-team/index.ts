@@ -5,7 +5,8 @@
 // the TEAM LIVE page shows it live. Uses the admin's keys (Admin → AI KEY & BILLING); ROSE Premium or admin only.
 import { fromOurTimer, refuse, whoIs } from "../_shared/jobGuard.ts"; // 🔒 Dec 24 2026: strangers cannot start this job
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
+import { inKeyRoom, roomKeys } from "../_shared/keyRoom.ts"; // 🔒 Dec 27 2026: our key only when given, else his own free key
+import { giveBack } from "../_shared/givenKey.ts";
 import { KIND_REFUSAL_RULE } from "../_shared/kindRefusal.ts";
 import { playbooks, playbookText } from "../_shared/playbook.ts"; // 🔒 Dec 22 2026: owner-approved upgrades in every job too
 import { teamBrief } from "../_shared/teamBrief.ts"; // 🔒 Dec 22 2026: this week's real news for the lane
@@ -23,24 +24,9 @@ const TEAM: Record<string, { name: string; bn: string; role: string; skills: str
   naira: { name: "NAIRA", bn: "নাইরা", role: "Checker · Reports", skills: "Checks work, accounts, expenses and profit, finds problems, writes clear reports. Careful and strict.", ai: "gemini" },
 };
 
-let keys: Record<string, string[]> = {};
-let keysAt = 0;
-async function loadKeys(db: any) {
-  if (Date.now() - keysAt < 60000) return;
-  await loadAiSwitch(db);
-  const { data } = await db.from("ai_given_keys").select("kind,value"); // 🔒 Dec 27 2026 (givenKey.ts)
-  const split = (v?: string) => String(v || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
-  const by = (k: string) => (data || []).filter((r: any) => r.kind === k || r.kind === k + "_more").flatMap((r: any) => split(r.value));
-  keys = {
-    gemini: [...new Set([...by("gemini"), ...split(envIfOn("GEMINI_API_KEY"))])],
-    groq: [...new Set([...by("groq"), ...split(envIfOn("GROQ_API_KEY"))])],
-  };
-  keysAt = Date.now();
-}
-
 async function askGroq(system: string, user: string, max = 1200): Promise<string | null> {
   // Groq retired llama-3.3 (Nov 30 2026): gpt-oss-120b first, qwen as backup
-  for (const key of keys.groq || []) {
+  for (const key of roomKeys().groq) {
     for (const model of ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"]) {
       const r = await fetch(GROQ, {
         method: "POST",
@@ -57,7 +43,7 @@ async function askGroq(system: string, user: string, max = 1200): Promise<string
   return null;
 }
 async function askGemini(system: string, user: string, max = 1500): Promise<string | null> {
-  for (const key of keys.gemini || []) {
+  for (const key of roomKeys().gemini) {
     for (const model of ["gemini-3.5-flash", "gemini-flash-latest", "gemini-3.5-flash-lite"]) {
       const r = await fetch(`${GEMINI}/models/${model}:generateContent`, {
         method: "POST",
@@ -91,12 +77,14 @@ async function work(db: any, task: any) {
   const set = (p: Record<string, unknown>) => db.from("agent_tasks").update({ ...p, updated_at: new Date().toISOString() }).eq("id", task.id);
   const no = task.task_no ? `#${ag.name[0]}${task.task_no}` : "";
   await log("ROSE", ag.name, `${no} ${task.title}`.trim());
-  const { data: c } = await db.rpc("premium_consume", { p_user: task.user_id, p_kind: "text" });
-  if (!c?.ok) {
-    await set({ status: "failed", progress: 0, result: c?.reason === "ai_paused" ? "ROSE Premium বন্ধ রাখা আছে, তাই টিম কাজ করতে পারেনি।" : "ROSE Premium চালু নেই, তাই টিম কাজ করতে পারেনি।" });
-    await log(ag.name, "ROSE", "কাজটা করতে পারিনি: Premium চালু নেই।");
-    return;
-  }
+  return await inKeyRoom(db, task.user_id, async () => {
+    await set({ status: "failed", progress: 0, result: "টিমের কাজের জন্য key নেই। ROSE › Settings › CONNECTIONS-এ নিজের ফ্রি Gemini key দিন, অথবা ROSE Premium নিন।" });
+    await log(ag.name, "ROSE", "কাজটা করতে পারিনি: কোনো key নেই।");
+  }, (c) => doJob(db, task, c, ag, log, set, no));
+}
+
+// deno-lint-ignore no-explicit-any
+async function doJob(db: any, task: any, c: any, ag: any, log: any, set: any, no: string) {
   await set({ progress: 20 });
   const system = [
     `You are ${ag.name} (${ag.bn}), ${ag.role} in ROSE's team. ${ag.skills}`,
@@ -128,6 +116,7 @@ async function work(db: any, task: any) {
   } catch { /* the job still runs without them */ }
   const out = await ask(ag.ai, c, system + learn.slice(0, 5000), `TASK: ${task.title}`);
   if (!out) {
+    await giveBack(db, task.user_id, c); // no answer → his tokens go back
     await set({ status: "failed", progress: 0, result: "AI এখন উত্তর দিচ্ছে না, একটু পরে আবার দিন।" });
     await log(ag.name, "ROSE", "AI উত্তর দেয়নি, কাজটা হয়নি।");
     return;
@@ -162,7 +151,6 @@ async function work(db: any, task: any) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const db = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
-  await loadKeys(db).catch(() => {});
   const body = await req.json().catch(() => ({}));
   if (!(await fromOurTimer(req, db)) && !(await whoIs(req, db))) return refuse(); // the timer, or someone signed in
   // a job left half-done (the server stopped) goes back to the queue, at most 3 tries

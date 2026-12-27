@@ -6,14 +6,14 @@
 // 4) none → { ok: false } (MIRA stays quiet, the owner gets a note). Own file.
 import { loadAiSwitch } from "./aiSwitch.ts";
 
-export type Pay = { ok: boolean; took?: number; own?: { gemini: string[]; groq: string[] } };
+export type Pay = { ok: boolean; took?: number; gemini?: boolean; groq?: boolean; own?: { gemini: string[]; groq: string[] } };
 
 export async function whoPays(db: any, uid: string): Promise<Pay> {
   const serverOn = await loadAiSwitch(db).catch(() => false);
   if (serverOn) {
     // 🔒 Dec 27 2026 (owner): being an admin opens nothing. premium_consume also asks whether HIS Gmail is ON in CUSTOMERS.
     const { data: c } = await db.rpc("premium_consume", { p_user: uid, p_kind: "text" });
-    if (c?.ok) return { ok: true, took: Number(c.took) || 0 };
+    if (c?.ok) return { ok: true, took: Number(c.took) || 0, gemini: c.gemini !== false, groq: c.groq !== false };
   }
   const { data: o } = await db.rpc("_user_agent_keys", { p_user: uid });
   const row = Array.isArray(o) ? o[0] : o;

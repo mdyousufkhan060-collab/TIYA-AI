@@ -73,7 +73,7 @@ async function loadKeys() {
   vault = await readGiven(db); // 🔒 Dec 27 2026 (owner): our key stays shut until openFor() let this Page's owner in (givenKey.ts)
   keysAt = Date.now();
 }
-async function openFor(uid: string) { const pay = await whoPays(db, uid); const R = room(); R.uid = uid; R.pay = pay.own ? null : pay; R.own = pay.own || null; R.keys = pay.ok && !pay.own ? vault : NONE; return pay; }
+async function openFor(uid: string) { const pay = await whoPays(db, uid); const R = room(); R.uid = uid; R.pay = pay.own ? null : pay; R.own = pay.own || null; R.keys = pay.ok && !pay.own ? { gemini: pay.gemini === false ? [] : vault.gemini, groq: pay.groq === false ? [] : vault.groq } : NONE; return pay; }
 const noteOurKey = async (st: number) => { const { data } = await db.from("businesses").select("owner_id").eq("id", "9a1e970b-cc4b-43d7-8d79-c1d557a3cc88").maybeSingle(); if (data?.owner_id) await noteKeyEmpty(db, data.owner_id, st); };
 async function askGroq(system: string, user: string): Promise<string | null> {
   // Groq retired llama-3.3 (Nov 30 2026): gpt-oss-120b first, qwen as backup
@@ -653,9 +653,7 @@ async function checkPost1(page: any, row: any) {
   const pic = await imageB64(String(p?.full_picture || vd?.picture || ""));
   if (!caption && !pic) return null; // nothing to read yet (Meta may need a minute) -> the cron tries again
   await loadKeys();
-  const { data: c } = await db.rpc("premium_consume", { p_user: page.user_id, p_kind: "text" });
-  if (!c?.ok) return null;
-  room().keys = vault;
+  if (!(await openFor(page.user_id)).ok) return null; // 🔒 Dec 27 2026 14:00: switch OFF → the owner's own free key does it
   const info = `Page: ${page.name}. Post type: ${row.kind}.${vd?.title ? ` Video title: ${vd.title}.` : ""}${vd?.length ? ` Video length: ${Math.round(Number(vd.length))} seconds.` : ""}${pic ? " The cover picture is attached." : " No picture."}\nCaption: ${caption || "(empty)"}`;
   const j = jsonOf(await askGeminiPic(`${info}\n\n${CHECK_PROMPT}`, pic));
   if (!j) return null;
@@ -706,8 +704,7 @@ async function postCheckCron() {
     const avg = (k: string) => { const a = (prev || []).map((x: any) => x.stats?.[k]).filter((n: any) => Number.isFinite(Number(n)) && n !== null).map(Number); return a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : null; };
     const base = { likes: avg("likes"), comments: avg("comments"), shares: avg("shares"), views: avg("views") };
     await loadKeys();
-    const { data: c } = await db.rpc("premium_consume", { p_user: row.user_id, p_kind: "text" });
-    room().keys = c?.ok ? vault : NONE;
+    const c = await openFor(row.user_id); // 🔒 Dec 27 2026 14:00: his own free key when ours is not given
     let j: any = null;
     if (c?.ok) {
       j = jsonOf(await ask(c,
@@ -766,8 +763,7 @@ async function followup() {
     const { data: biz } = await db.from("businesses").select("owner_id").eq("id", a.business_id).maybeSingle();
     const { data: page } = await db.from("fb_pages").select("token,name").eq("user_id", biz?.owner_id || "").eq("page_id", m.page_id).maybeSingle();
     if (!page) continue;
-    const { data: c } = await db.rpc("premium_consume", { p_user: biz!.owner_id, p_kind: "text" });
-    room().keys = c?.ok ? vault : NONE;
+    const c = await openFor(biz!.owner_id); // 🔒 Dec 27 2026 14:00: his own free key when ours is not given
     const yes = a.status === "approved";
     let reply = yes ? "আপনার অনুরোধটা মেনে নেওয়া হয়েছে 😊 বিস্তারিত জানতে পেজে মেসেজ দিন।" : "দুঃখিত, এবার এটা সম্ভব হচ্ছে না। অন্য কোনোভাবে সাহায্য করতে পারলে জানাবেন 😊";
     if (c?.ok) {

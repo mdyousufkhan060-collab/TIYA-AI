@@ -5,7 +5,7 @@
 // voice (notification "ROSE · TEAM IDEAS") and Gmail (Brevo). Uses the admin's AI keys; ROSE Premium or admin only.
 import { fromOurTimer, refuse } from "../_shared/jobGuard.ts"; // 🔒 Dec 24 2026: strangers cannot start this job
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
+import { inKeyRoom, roomKeys } from "../_shared/keyRoom.ts"; // 🔒 Dec 27 2026: our key only when given, else his own free key
 import { playbooks, playbookText } from "../_shared/playbook.ts"; // 🔒 Dec 18 2026: owner-approved upgrades
 import { teamBrief } from "../_shared/teamBrief.ts"; // 🔒 Dec 18 2026: each agent gets this week's real news for its lane
 
@@ -15,20 +15,9 @@ const GEMINI = "https://generativelanguage.googleapis.com/v1beta";
 const GROQ = "https://api.groq.com/openai/v1/chat/completions";
 const SITE = "https://www.myrosebd.com";
 
-let keys: Record<string, string[]> = {};
-async function loadKeys(db: any) {
-  await loadAiSwitch(db);
-  const { data } = await db.from("ai_given_keys").select("kind,value"); // 🔒 Dec 27 2026 (givenKey.ts)
-  const split = (v?: string) => String(v || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
-  const by = (k: string) => (data || []).filter((r: any) => r.kind === k || r.kind === k + "_more").flatMap((r: any) => split(r.value));
-  keys = {
-    gemini: [...new Set([...by("gemini"), ...split(envIfOn("GEMINI_API_KEY"))])],
-    groq: [...new Set([...by("groq"), ...split(envIfOn("GROQ_API_KEY"))])],
-  };
-}
 async function askGroq(system: string, user: string, max = 1400): Promise<string | null> {
   // Groq retired llama-3.3 (Nov 2026): gpt-oss-120b first, qwen as backup
-  for (const key of keys.groq || []) {
+  for (const key of roomKeys().groq) {
     for (const model of ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"]) {
       const r = await fetch(GROQ, {
         method: "POST",
@@ -45,7 +34,7 @@ async function askGroq(system: string, user: string, max = 1400): Promise<string
   return null;
 }
 async function askGemini(system: string, user: string, max = 1800, search = false): Promise<string | null> {
-  for (const key of keys.gemini || []) {
+  for (const key of roomKeys().gemini) {
     for (const model of ["gemini-3.5-flash", "gemini-flash-latest"]) {
       const body: Record<string, unknown> = { systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: { maxOutputTokens: Math.max(max, 3000), temperature: 0.5, ...(search ? {} : { responseMimeType: "application/json" }) } };
       if (search) body.tools = [{ google_search: {} }];
@@ -91,10 +80,11 @@ async function runFor(db: any, uid: string, slot: string, google: boolean) {
   const data = d || {};
   const hasBiz = !!data.business || (data.shops || []).length > 0;
   if (!data.admin && !hasBiz) return { ok: false, reason: "no_business" };
-  {
-    const { data: c } = await db.rpc("premium_consume", { p_user: uid, p_kind: "text" }); // 🔒 Dec 27 2026: the admin too, only while his Gmail is ON
-    if (!c?.ok) return { ok: false, reason: "no_premium" };
-  }
+  // 🔒 Dec 27 2026: our key only when it was given to him, else his own free key (keyRoom.ts)
+  return await inKeyRoom(db, uid, () => Promise.resolve({ ok: false, reason: "no_premium" } as any), () => think(db, uid, slot, google, prof, data));
+}
+
+async function think(db: any, uid: string, slot: string, google: boolean, prof: any, data: any) {
   const { data: run } = await db.from("team_idea_runs").insert({ user_id: uid, slot, status: "working" }).select().single();
   const bizData = JSON.stringify({ business: data.business, biz_orders_24h: data.biz_orders_24h, biz_sales_24h: data.biz_sales_24h, low_stock: data.low_stock, top_products: data.top_products, shops: data.shops });
   // 🔒 Dec 17 2026 (owner OK: "আরো ইন্টেলিজেন্ট"): the team LEARNS from the owner — what he said yes / no to, and what was
@@ -173,7 +163,6 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const db = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
   const body = await req.json().catch(() => ({}));
-  await loadKeys(db).catch(() => {});
   if (body?.action !== "run" && !(await fromOurTimer(req, db))) return refuse();
   // RUN NOW from the page (signed-in owner only)
   if (body?.action === "run") {

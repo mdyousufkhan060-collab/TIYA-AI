@@ -68,22 +68,9 @@
 # 2026-12-27 13:00 our paid AI key has one door: only a person / shop the owner gave AI; the old secret keys are never read (_shared/givenKey.ts)
 # 2026-12-27 13:45 test copy first: does every job keep its own things on the server (rooms)?
 # 2026-12-27 14:00 own closed room per message, every use counted, tokens back when no answer; Google's new AQ. keys everywhere
+# 2026-12-27 13:40 the team too works on the person's own free key when ours is not given (keyRoom.ts)
 fb-webhook --no-verify-jwt
-tiya-premium
-rose-pool
-rose-live-token
-rose-chat --no-verify-jwt
-mira-draft
-shop-brain --no-verify-jwt
-live-lab --no-verify-jwt
-later-note --no-verify-jwt
-naira-check --no-verify-jwt
-store-image-search --no-verify-jwt
+rose-team --no-verify-jwt
+team-ideas --no-verify-jwt
+mira-test --no-verify-jwt
 chat-learn --no-verify-jwt
-rose-brain --no-verify-jwt
-rose-kb --no-verify-jwt
-rose-companion
-rose-vision
-fb-page --no-verify-jwt
-fb-ad-create
-rose-knowledge --no-verify-jwt

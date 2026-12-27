@@ -26,7 +26,14 @@ Deno.serve(async (req) => {
     return json({ rooms: await Promise.all([1, 2, 3, 4, 5, 6, 7, 8].map(one)) });
   }
   const cases = Array.isArray(body.cases) ? body.cases : [];
-  const { data: ks } = await db.from("ai_server_keys").select("kind,value");
+  const { data: ks0 } = await db.from("ai_server_keys").select("kind,value");
+  let ks: any[] = ks0 || [], via = "ours";
+  if (!ks.length) { // 🔒 Dec 27 2026 14:00: our key is shut → the owner's own free key, exactly like MIRA on our Page
+    const { data: o } = await db.from("businesses").select("owner_id").eq("id", "9a1e970b-cc4b-43d7-8d79-c1d557a3cc88").maybeSingle();
+    const { data: r } = await db.rpc("_user_agent_keys", { p_user: o?.owner_id });
+    const w = Array.isArray(r) ? r[0] : r; via = "own free key";
+    ks = [w?.gem && { kind: "gemini", value: w.gem }, w?.groq && { kind: "groq", value: w.groq }].filter(Boolean);
+  }
   const split = (v?: string) => String(v || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
   const by = (k: string) => (ks || []).filter((r: any) => r.kind === k || r.kind === k + "_more").flatMap((r: any) => split(r.value));
   const groq = by("groq").slice(0, 1), gem = by("gemini").reverse().slice(0, 3); // Dec 27 2026: the newest (free) key first, never only the paid one
@@ -67,5 +74,5 @@ Deno.serve(async (req) => {
   };
   const out: unknown[] = [], list = cases.slice(0, 24); // two at a time with a short pause: all fit in the 150 s the database waits
   for (let i = 0; i < list.length; i += 2) { if (i) await new Promise((r) => setTimeout(r, 2500)); out.push(...await Promise.all(list.slice(i, i + 2).map(run))); }
-  return json({ out });
+  return json({ via, out });
 });
