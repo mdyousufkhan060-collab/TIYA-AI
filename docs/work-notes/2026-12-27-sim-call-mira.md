@@ -24,3 +24,9 @@ Undo: delete the folder. Store update: none now.
 - Put on the Desktop: folder "ROSE Call" (1 SETUP.bat, 2 CALL TEST.bat, check.py writes check.txt, which can be read from here).
 - Left: he runs SETUP, installs VB-CABLE (his yes, admin, restart), links the Infinix in Phone Link, first call to his own second phone. Then the button phone with our own connector. The laptop has Bluetooth, so no dongle is needed for the test.
 
+
+## 16:10 on the laptop
+- 1 SETUP.bat ran: program parts all here, Python 3.12, speaker = Realtek. check.txt says still NO: VB-CABLE, microphone = CABLE Output, a phone paired.
+- VB-CABLE's official pack is unzipped on the laptop: Desktop\ROSE Call\VBCABLE. Its installer runs as administrator: Windows does not let us press there, so he or Imtiaz presses (Run as administrator → Yes → Install Driver → restart).
+- Bijoy Bayanno's small bar is an administrator window: when it is in front no click works; open Settings first (open_application), then the taskbar.
+- Next: after the restart check.py again; if the laptop's sound went to CABLE, put the speaker back; then the phone.

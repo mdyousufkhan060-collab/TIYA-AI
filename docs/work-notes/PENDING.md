@@ -109,3 +109,6 @@ Customers' names and numbers are never written here (public repo).
 67. Dec 27 14:55: CALL MIRA live at /call, not linked. Waits for his own test call → then look at mira_calls + the notification, then button on the home page, Messenger link, customers' shops.
 68. DONE Dec 27 15:26: 1-YEAR OFFER is ON, ends by itself Jan 11 00:00 (note 2026-12-27-year-offer.md). Look on Jan 11 that /pricing is back to 14,400. Ask him: who pays the domain (1,800) from the second year on the yearly plan.
 69. Dec 27 15:50 NEXT COURT VIDEO (owner 15:38, he voices it, wants it out about 19:00): script "পার্সেলের মামলা" given; engine /home/claude/adalot. Facebook's own numbers (Business Suite): court video 4,952 views, all organic, 99.7% recommendations, avg 11 s of 60, IG 1,354 / 25 s; viewers leave at 3-10 s (99% → 44%), then stay (35% → 23% until 52 s). Views per hour highest 20:20-24:00 (500-650), 0 after 03:00. The Dec 24 "দাম কত" video: 6,987 of 7,186 views came from ads. Daily 10:30 posts stay as scheduled.
+
+- 70. PLAN END MAIL (Dec 27 16:30): built, tested, timer OFF. After the owner's yes to the mail: set cron plan-end-mail (line at the end of supabase/migrations/20261227_plan_end_mail.sql). Needed before Jan 3 09:20.
+- 71. Court video 2 "পার্সেলের মামলা": given 16:06, he posts it at 19:00 himself.
