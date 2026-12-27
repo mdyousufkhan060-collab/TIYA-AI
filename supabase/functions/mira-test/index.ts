@@ -82,15 +82,20 @@ Deno.serve(async (req) => {
     }
     return null;
   };
+  const fails: string[] = [], t0 = Date.now();
   const gemAsk = async (system: string, user: string) => {
-    for (const key of gem) for (const model of ["gemini-3.5-flash", "gemini-flash-latest", "gemini-3.5-flash-lite"]) {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: { maxOutputTokens: 2048, temperature: 0.5 } }), signal: AbortSignal.timeout(40000) }).catch(() => null);
+    // 🔒 Dec 27 2026 21:30: {"try":{"model":"…","think":"medium","max":6000}} = compare one model / thinking level on the same questions
+    const T = body.try && /^gemini-[a-z0-9.-]{3,40}$/.test(String(body.try.model || "")) ? body.try : null;
+    for (const key of gem) for (const model of T ? [String(T.model), String(T.model)] : ["gemini-3.5-flash", "gemini-flash-latest", "gemini-3.5-flash-lite"]) {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: { maxOutputTokens: Number(T?.max) || 2048, ...(T ? {} : { temperature: 0.5 }), ...(T?.think ? { thinkingConfig: { thinkingLevel: String(T.think) } } : {}) } }), signal: AbortSignal.timeout(40000) }).catch(() => null);
       const d = r ? await r.json().catch(() => null) : null;
       const t = (d?.candidates?.[0]?.content?.parts || []).filter((p: any) => !p?.thought).map((p: any) => p?.text || "").join("").trim();
       if (r?.ok && t) return { by: model, t };
+      if (T) { fails.push(`${r?.status || "timeout"} ${d?.candidates?.[0]?.finishReason || d?.error?.status || ""}`); if (r?.status === 429 || r?.status === 503) await new Promise((x) => setTimeout(x, 6000)); }
     }
     return null;
   };
+  
   const data = String(body.system || "").split("BUSINESS DATA:\n").slice(1).join("BUSINESS DATA:\n");
   const [les, ins, talk] = await Promise.all([lessonsFor(db, OUR).catch(() => ""), insightsFor(db, OUR).catch(() => ""), salesTalk(db)]);
   const plans = planTalk(await loadPlans(db).catch(() => null));
@@ -105,10 +110,10 @@ Deno.serve(async (req) => {
     const u = String(c.user || ""), m = u.match(/^([\s\S]*?)CUSTOMER [^\n]*? ?WROTE NOW: ([\s\S]*)$/);
     const past = String(m?.[1] || "").split("\n").map((l) => l.match(/^(MIRA|CUSTOMER): (.*)$/)).filter(Boolean).map((x) => ({ me: x![1] === "MIRA", body: x![2] }));
     let by = "none";
-    const o = await ourMira({ data, text: m?.[2] || u, past, lessons, talk, plans, now: c.now ? Date.parse(c.now) : undefined }, async (s, x) => { const a = (await gemAsk(s, x)) || (await groqAsk(s, x)); if (a) by = a.by; return a?.t || null; }).catch(() => null);
+    const o = await ourMira({ data, text: m?.[2] || u, past, lessons, talk, plans, now: c.now ? Date.parse(c.now) : undefined }, async (s, x) => { const a = (await gemAsk(s, x)) || (body.try ? null : await groqAsk(s, x)); if (a) by = a.by; return a?.t || null; }).catch(() => null);
     return { k: c.k, by, text: o ? JSON.stringify(o) : "", taps: o?.action === "reply" ? tapsFor(o.reply, o.lang === "bn", o.designs.length > 0, m?.[2] || u, past.filter((p) => !p.me).map((p) => p.body).join("\n")).map((t) => t.title) : [] };
   };
   const out: unknown[] = [], list = cases.slice(0, 24); // two at a time with a short pause: all fit in the 150 s the database waits
   for (let i = 0; i < list.length; i += 2) { if (i) await new Promise((r) => setTimeout(r, 2500)); out.push(...await Promise.all(list.slice(i, i + 2).map(run))); }
-  return json({ via, out });
+  return json({ via, out, tried: body.try || null, fails, ms: Date.now() - t0 });
 });
