@@ -59,4 +59,5 @@
 # 2026-12-27 09:00 no letters of other scripts; golden run on the test copy
 # 2026-12-27 09:10 live: any kind of question (golden 67 of 67 good on the test copy)
 # 2026-12-27 10:35 a time for the call but no number: ask for the number (_shared/tapTalk.ts); test copy first
+# 2026-12-27 10:45 same line: gives our WhatsApp instead of asking the number again; test copy again
 mira-test --no-verify-jwt
