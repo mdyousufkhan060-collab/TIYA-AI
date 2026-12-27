@@ -97,3 +97,4 @@ mira-test --no-verify-jwt
 # 21:38 live: 205 goods, cut-off line asked again (fb-webhook)
 # 21:50 the shop name is always said (ourMira.ts)
 # 21:40 try inside a case
+# 21:58 test copy: MIRA thinks (thinkWays.ts)

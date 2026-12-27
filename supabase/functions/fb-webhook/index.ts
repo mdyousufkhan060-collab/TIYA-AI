@@ -48,6 +48,7 @@ import { isSellerSpam, LEAD_TALK } from "../_shared/leadTalk.ts"; // 🔒 Dec 24
 import { insightsFor } from "../_shared/chatInsights.ts"; // 🔒 Dec 24 2026
 import { sendQueued } from "../_shared/ownerOutbox.ts"; // 🔒 Dec 24 2026: messages the owner approved word for word
 import { askPhoto } from "../_shared/askPhoto.ts"; // 🔒 Dec 27 2026
+import { WAYS } from "../_shared/thinkWays.ts"; // 🔒 Dec 27 2026
 import { hasPhoto, seePhoto } from "../_shared/miraEyes.ts"; // 🔒 Dec 24 2026: MIRA sees customers' photos
 import { runLeadNudge } from "../_shared/leadNudge.ts"; // 🔒 Dec 22 2026
 import { miraPaused, ownerTalked, resumeExpired } from "../_shared/miraPause.ts"; // 🔒 Dec 22 2026
@@ -98,12 +99,12 @@ async function askGroq(system: string, user: string): Promise<string | null> {
 // 🔒 Dec 27 2026 13:50: Google was busy (503) and one model hung for 40 s, so a customer waited a minute → the quick one second, 20 s each
 async function askGemini(system: string, user: string): Promise<string | null> {
   for (const key of myKeys().gemini || []) {
-    for (const model of ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-flash-latest"]) {
+    for (const { model, gen, ms } of WAYS) { // 🔒 Dec 27 2026 21:55 (_shared/thinkWays.ts)
       const r = await fetch(`${GEMINI}/models/${model}:generateContent`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: { maxOutputTokens: 2048, temperature: 0.5 } }), // Dec 19 2026: 900 cut long JSON replies (MAX_TOKENS)
-        signal: AbortSignal.timeout(20000),
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: gen }), // Dec 19 2026: 900 cut long JSON replies (MAX_TOKENS)
+        signal: AbortSignal.timeout(ms),
       }).catch(() => null);
       const d = r ? await r.json().catch(() => null) : null;
       const t = (d?.candidates?.[0]?.content?.parts || []).filter((p: any) => !p?.thought).map((p: any) => p?.text || "").join("").trim();

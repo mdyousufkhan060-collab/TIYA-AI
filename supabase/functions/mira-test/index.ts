@@ -10,6 +10,7 @@ import { ourMira } from "../_shared/ourMira.ts";
 import { lessonsFor } from "../_shared/agentLessons.ts";
 import { insightsFor } from "../_shared/chatInsights.ts";
 import { onlyShop, shopCraft, shopTalk } from "../_shared/shopMira.ts"; // 🔒 Dec 26 2026: cases with "info" are a customer's shop, not ours
+import { WAYS } from "../_shared/thinkWays.ts";
 import { seePhoto } from "../_shared/miraEyes.ts";
 import { designKinds } from "../_shared/shopPicker.ts";
 import { salesTalk } from "../_shared/salesTalk.ts";
@@ -87,8 +88,9 @@ Deno.serve(async (req) => {
   const gemAsk = async (system: string, user: string) => {
     // 🔒 Dec 27 2026 21:30: {"try":{"model":"…","think":"medium","max":6000}} = compare one model / thinking level on the same questions
     const T = body.try && /^gemini-[a-z0-9.-]{3,40}$/.test(String(body.try.model || "")) ? body.try : null;
-    for (const key of gem) for (const model of T ? [String(T.model), String(T.model)] : ["gemini-3.5-flash", "gemini-flash-latest", "gemini-3.5-flash-lite"]) {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: { maxOutputTokens: Number(T?.max) || 2048, ...(T ? {} : { temperature: 0.5 }), ...(T?.think ? { thinkingConfig: { thinkingLevel: String(T.think) } } : {}) } }), signal: AbortSignal.timeout(40000) }).catch(() => null);
+    const ways = T ? [1, 2].map(() => ({ model: String(T.model), ms: 40000, gen: { maxOutputTokens: Number(T.max) || 2048, ...(T.think ? { thinkingConfig: { thinkingLevel: String(T.think) } } : {}) } })) : WAYS; // the same ways as the live inbox
+    for (const key of gem) for (const { model, gen, ms } of ways) {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: gen }), signal: AbortSignal.timeout(ms) }).catch(() => null);
       const d = r ? await r.json().catch(() => null) : null;
       const t = (d?.candidates?.[0]?.content?.parts || []).filter((p: any) => !p?.thought).map((p: any) => p?.text || "").join("").trim();
       if (r?.ok && t) return { by: model, t };

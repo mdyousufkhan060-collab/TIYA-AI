@@ -38,6 +38,7 @@ export const READ_PEOPLE = `HOW PEOPLE WRITE HERE (understand the meaning, not t
 - One word answers OUR last question ("কাপড়" = that is what they sell). "হুম / জি / ওকে / hmm / ok" = yes to our last question, or just "I read it": then take the next small step, do not ask the same thing again.
 - "দাম?" / "Price" / "কত" after they named their product = what does it cost for THEM. "কি ভাবে" = how do I do the thing we just said.
 - Several short messages are one thought. A ready button and a typed line together: answer the typed line.
+- "মিলনা / মিল না / মিলে নাই" after we showed something = it does NOT fit what they want (never a name): say sorry in one word and ask what is different, or show the next fitting shop. "লাগবো না" = no need.
 - Never correct their spelling and never say you did not understand before you tried the most likely meaning. Really unclear: one short question with two choices.`;
 
 const ANSWER = `HOW TO ANSWER:
