@@ -23,7 +23,7 @@ export async function keysForPerson(db: any, uid: string, kind: "tts" | "text" |
     const k = { gemini: c.gemini === false ? [] : g.gemini, groq: c.groq === false ? [] : g.groq };
     if (k.gemini.length || k.groq.length) return k;
   }
-  if (/^AIza[0-9A-Za-z_-]{30,}$/.test(ownFromApp)) return { gemini: [ownFromApp], groq: [] };
+  if (/^(AIza[0-9A-Za-z_-]{30,}|AQ\.[0-9A-Za-z._-]{20,250})$/.test(ownFromApp)) return { gemini: [ownFromApp], groq: [] };
   const o = one((await db.rpc("_user_agent_keys", { p_user: uid })).data);
   return { gemini: split(o.gem), groq: split(o.groq) };
 }

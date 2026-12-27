@@ -204,6 +204,6 @@ Deno.serve(async (req) => {
     }
     return json({ ok: false, error: "unknown action" }, 400);
   } catch (e) {
-    return json({ ok: false, error: String((e as Error)?.message || e).replace(/AIza[0-9A-Za-z\-_]+/g, "[KEY]") }, 500);
+    return json({ ok: false, error: String((e as Error)?.message || e).replace(/(?:AIza|AQ\.)[0-9A-Za-z\-_.]+/g, "[KEY]") }, 500);
   }
 });

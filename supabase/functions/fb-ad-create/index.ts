@@ -47,8 +47,8 @@ async function zayan(db: any, brief: string, uid: string, email: string): Promis
   const sys = `You are ZAYAN, ROSE's marketing writer. Write a Facebook / Instagram video ad in Bengali for Bangladesh. Reply ONLY JSON {"text":"primary text, 2-4 short lines, a hook first, 1-2 fitting emoji, no hashtags spam, max 400 chars","headline":"max 40 chars"}. Never promise things the brief does not say. No prices unless the brief gives them. No phone numbers unless the brief gives them.`;
   for (const k of keys.slice(0, 4)) {
     for (const model of ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"]) { // Dec 6 2026: old 2.x models gave no text → "এখনই দেখুন" only
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${k}`, {
-        method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(25000),
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST", headers: { "x-goog-api-key": k, "Content-Type": "application/json" }, signal: AbortSignal.timeout(25000),
         body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: brief }] }], generationConfig: { temperature: 0.7, maxOutputTokens: 1500, responseMimeType: "application/json" } }),
       }).catch(() => null);
       const d = r ? await r.json().catch(() => null) : null;

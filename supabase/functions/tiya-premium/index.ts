@@ -374,7 +374,7 @@ async function ttsStream(model: string, text: string, voiceName: string, languag
       if (!r || !r.ok || !r.body) {
         const msg = r ? await r.text().catch(() => "") : "";
         // which key (last 4 only) and Google's own reason, so a 429/401 can be understood from the logs
-        console.error(`tts stream ${m} ${r?.status} key..${key.slice(-4)} ${msg.replace(/AIza[0-9A-Za-z\-_]+/g, "[KEY]").replace(/\s+/g, " ").slice(0, 220)}`);
+        console.error(`tts stream ${m} ${r?.status} key..${key.slice(-4)} ${msg.replace(/(?:AIza|AQ\.)[0-9A-Za-z\-_.]+/g, "[KEY]").replace(/\s+/g, " ").slice(0, 220)}`);
         ttsFailed(key, m, r?.status || 0, msg);
         continue;
       }
@@ -617,6 +617,6 @@ serve(async (req) => {
       text_left: c?.text_left ?? null,
     });
   } catch (e) {
-    return json({ ok: false, reason: "server_error", message: String((e as Error)?.message || e).replace(/AIza[0-9A-Za-z\-_]+|gsk_[0-9A-Za-z]+/g, "[KEY]") }, 500);
+    return json({ ok: false, reason: "server_error", message: String((e as Error)?.message || e).replace(/(?:AIza|AQ\.)[0-9A-Za-z\-_.]+|gsk_[0-9A-Za-z]+/g, "[KEY]") }, 500);
   }
 });

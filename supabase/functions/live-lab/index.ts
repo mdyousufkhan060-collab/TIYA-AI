@@ -10,6 +10,27 @@ Deno.serve(async (req) => {
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   if (!(await fromOurTimer(req, db))) return refuse();
   const b = await req.json().catch(() => ({}));
+  // 🔒 Dec 27 2026: {"door":true} = does the owner's OWN free key open Google's live voice? Two ways, a few words of setup, no talk, never the key.
+  if (b.door) {
+    const { data: o } = await db.from("businesses").select("owner_id").eq("id", "9a1e970b-cc4b-43d7-8d79-c1d557a3cc88").maybeSingle();
+    const { data: r } = await db.rpc("_user_agent_keys", { p_user: o?.owner_id });
+    const own = String((Array.isArray(r) ? r[0] : r)?.gem || "").trim();
+    if (!own) return json({ saved: false });
+    const open = (url: string, model: string) => new Promise<string>((done) => {
+      const w = new WebSocket(url), t = setTimeout(() => { done("no answer"); try { w.close(); } catch { /* closed */ } }, 10000);
+      w.onopen = () => w.send(JSON.stringify({ setup: { model: `models/${model}`, generationConfig: { responseModalities: ["AUDIO"] } } }));
+      w.onmessage = () => { clearTimeout(t); done("OPEN"); w.close(); };
+      w.onclose = (e) => { clearTimeout(t); done(`${e.code} ${String(e.reason).slice(0, 120)}`); };
+      w.onerror = () => { clearTimeout(t); done("refused at the door"); };
+    });
+    const W = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.";
+    const byKey: Record<string, string> = {};
+    for (const m of ["gemini-3.8-live", "gemini-live-1"]) byKey[m] = await open(`${W}BidiGenerateContent?key=${encodeURIComponent(own)}`, m);
+    const now = Date.now();
+    const tr = await fetch("https://generativelanguage.googleapis.com/v1beta/auth_tokens", { method: "POST", headers: { "x-goog-api-key": own, "Content-Type": "application/json" }, body: JSON.stringify({ uses: 1, expireTime: new Date(now + 120000).toISOString(), newSessionExpireTime: new Date(now + 60000).toISOString() }) });
+    const td = await tr.json().catch(() => null);
+    return json({ saved: true, form: own.slice(0, 3), byKey, token: tr.status, byToken: td?.name ? await open(`${W}BidiGenerateContentConstrained?access_token=${encodeURIComponent(td.name)}`, "gemini-3.8-live") : String(td?.error?.message || "").slice(0, 120) });
+  }
   const { data: ks } = await db.from("ai_server_keys").select("kind,value").in("kind", ["gemini", "gemini_more"]);
   const key = String((ks || [])[0]?.value || "").split(/[,\s]+/)[0];
   if (!key) return json({ error: "no key" }, 500);

@@ -22,7 +22,7 @@ export function useShopKeySync(userId?: string | null, gemini?: string, groq?: s
     if (!userId) return;
     const g = String(gemini || '').trim();
     const q = String(groq || '').trim();
-    const slot = `rose_shopkey_${userId}`;
+    const slot = `rose_shopkey2_${userId}`; // 🔒 Dec 27 2026: sent once more, the server threw Google's new AQ. keys away before
     let stop = false;
     const t = window.setTimeout(async () => {
       const fp = await print(`${g}|${q}`);

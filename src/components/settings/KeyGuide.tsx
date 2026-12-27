@@ -58,16 +58,16 @@ const Mini: React.FC<{ c: C; k: Kind }> = ({ c, k }) => {
     inner = (
       <>
         <div className="absolute left-2.5 right-2.5 top-[30px] flex items-center gap-1.5 p-2" style={box}>
-          <span className="flex-1 truncate font-mono text-[9.5px]" style={{ color: c.ink }}>{k === 'g_copy' ? 'AIzaSy••••••••••3kQ' : 'gsk_••••••••••••8Lm'}</span>
+          <span className="flex-1 truncate font-mono text-[9.5px]" style={{ color: c.ink }}>{k === 'g_copy' ? 'AQ.Ab8••••••••••3kQ' : 'gsk_••••••••••••8Lm'}</span>
           <span className="px-1.5 py-0.5 text-[9px]" style={tap}>⧉ Copy</span>
         </div>
-        <div className="absolute bottom-2.5 left-2.5 text-[9px]" style={{ color: k === 'q_copy' ? '#D97706' : c.mute }}>{k === 'g_copy' ? 'key starts with AIza…' : 'shown only once — copy now'}</div>
+        <div className="absolute bottom-2.5 left-2.5 text-[9px]" style={{ color: k === 'q_copy' ? '#D97706' : c.mute }}>{k === 'g_copy' ? 'key starts with AQ. or AIza' : 'shown only once — copy now'}</div>
       </>
     );
   } else {
     inner = (
       <>
-        <div className="absolute left-2.5 right-2.5 top-3 h-5 truncate px-1 font-mono text-[9px] leading-5" style={{ ...box, color: c.ink }}>{k === 'rose_g' ? 'AIzaSy••••••••3kQ' : 'gsk_••••••••••8Lm'}</div>
+        <div className="absolute left-2.5 right-2.5 top-3 h-5 truncate px-1 font-mono text-[9px] leading-5" style={{ ...box, color: c.ink }}>{k === 'rose_g' ? 'AQ.Ab8••••••••3kQ' : 'gsk_••••••••••8Lm'}</div>
         <div className="absolute left-2.5 top-[40px] h-5 w-[44%] text-center text-[9px] leading-5" style={{ border: `1px solid ${c.line}`, color: c.ink }}>GET KEY</div>
         <div className="absolute right-2.5 top-[40px] h-5 w-[44%] text-center text-[9px] font-bold leading-4 text-white" style={{ border: `2px solid ${RED}`, background: '#16A34A' }}>SAVE</div>
         <div className="absolute left-2.5 top-[72px] text-[10px] font-bold text-[#16A34A]">✓ READY</div>
@@ -82,7 +82,7 @@ const STEPS: Record<'gemini' | 'groq', Array<[string, string, Kind]>> = {
     ['GET KEY', 'Tap GET KEY above. Google AI Studio opens.', 'g_open'],
     ['Sign in', 'Pick your Gmail. First time: tick the terms and tap Continue.', 'g_signin'],
     ['Create API key', 'Tap Create API key → keep the name → Create key.', 'g_dialog'],
-    ['Copy the key', 'Tap Copy. The key starts with AIza…', 'g_copy'],
+    ['Copy the key', 'Tap Copy. The key starts with AQ. or AIza', 'g_copy'],
     ['Paste & SAVE', 'Come back here, paste in the box, tap SAVE. You see ✓ READY.', 'rose_g'],
   ],
   groq: [

@@ -43,9 +43,9 @@ async function ai(db: any, system: string, user: string, kk: KK = null): Promise
   const k = kk ? { ...kk, model: (await keys(db)).model } : await keys(db);
   for (const model of k.gem ? [...new Set([k.model, 'gemini-3.8-flash', 'gemini-3.5-flash-lite'])] : []) {
     try {
-      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + k.gem, {
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', { // key in the header (Dec 27 2026)
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': k.gem },
         body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { temperature: 0.5, maxOutputTokens: 400 } }),
       });
       const j = await r.json();
@@ -82,8 +82,8 @@ async function nairaCheck(db: any, info: string, customer: string, draft: string
   ].join('\n');
   for (const model of [...new Set([k.model, 'gemini-3.8-flash', 'gemini-3.5-flash-lite'])]) {
     try {
-      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + k.gem, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', { // key in the header (Dec 27 2026)
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': k.gem },
         body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0, maxOutputTokens: 300, responseMimeType: 'application/json' } }),
         signal: AbortSignal.timeout(30000),
       });

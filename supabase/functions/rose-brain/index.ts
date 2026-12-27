@@ -43,7 +43,7 @@ async function embed(texts: string[], task: 'RETRIEVAL_DOCUMENT' | 'RETRIEVAL_QU
         return v.map((x) => x / n);
       });
     }
-    last = (d?.error?.message || `HTTP ${r.status}`).replace(/AIza[0-9A-Za-z\-_]+/g, '[KEY]');
+    last = (d?.error?.message || `HTTP ${r.status}`).replace(/(AIza|AQ\.)[0-9A-Za-z\-_.]+/g, '[KEY]');
   }
   throw new Error('Embedding failed: ' + last);
 }
@@ -91,7 +91,7 @@ Deno.serve(async (req) => {
     /* empty */
   }
   const action = String(body.action || '');
-  let userKey = /^AIza[0-9A-Za-z_-]{30,}$/.test(String(body.gkey || '')) ? String(body.gkey) : '';
+  let userKey = /^(AIza[0-9A-Za-z_-]{30,}|AQ\.[0-9A-Za-z._-]{20,250})$/.test(String(body.gkey || '')) ? String(body.gkey) : '';
 
   // health check without any user data
   if (action === 'ping') {

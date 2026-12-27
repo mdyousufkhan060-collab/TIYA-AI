@@ -15,7 +15,7 @@ for (const d of fs.readdirSync(F)) {
   const f = path.join(F, d, 'index.ts'); if (d === '_shared' || !fs.existsSync(f)) continue; n++;
   if (!PUBLIC[d] && !GUARD.test(fs.readFileSync(f, 'utf8'))) bad.push(`${d}: this server function never asks who is calling`);
 }
-const KEY = /AIza[0-9A-Za-z_-]{35}|gsk_[0-9A-Za-z]{40,}|sk-[A-Za-z0-9_-]{32,}|EAA[A-Za-z0-9]{60,}|sb_secret_[A-Za-z0-9_-]{20,}|sbp_[a-f0-9]{40}|xkeysib-[a-f0-9]{40,}|-----BEGIN (RSA |EC )?PRIVATE KEY-----|ghp_[A-Za-z0-9]{36}/;
+const KEY = /AIza[0-9A-Za-z_-]{35}|\bAQ\.[0-9A-Za-z_-]{30,}|gsk_[0-9A-Za-z]{40,}|sk-[A-Za-z0-9_-]{32,}|EAA[A-Za-z0-9]{60,}|sb_secret_[A-Za-z0-9_-]{20,}|sbp_[a-f0-9]{40}|xkeysib-[a-f0-9]{40,}|-----BEGIN (RSA |EC )?PRIVATE KEY-----|ghp_[A-Za-z0-9]{36}/;
 const isService = (t) => (t.match(/eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{20,}/g) || []).some((j) => { try { return /service_role/.test(Buffer.from(j.split('.')[1], 'base64url').toString()); } catch { return false; } });
 const walk = (d) => {
   for (const e of fs.readdirSync(d, { withFileTypes: true })) {

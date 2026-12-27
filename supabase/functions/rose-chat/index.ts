@@ -53,9 +53,9 @@ async function gemini(db: any, system: string, history: Array<{ role: string; te
   // the text model chosen in Admin › 05 PLANS & PRICES (AI models), then a current fallback
   for (const model of k.gem ? [...new Set([k.model, 'gemini-3.8-flash', 'gemini-3.5-flash-lite'])] : []) {
     try {
-      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + k.gem, {
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', { // 🔒 Dec 27 2026: Google's new AQ. keys go in the header
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': k.gem },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
           contents: history.map((h) => ({ role: h.role, parts: [{ text: h.text }] })),

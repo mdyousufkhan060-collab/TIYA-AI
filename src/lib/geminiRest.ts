@@ -42,8 +42,9 @@ export async function listGeminiModels(key: string, force = false): Promise<Gemi
   const out: GeminiModelInfo[] = [];
   let pageToken = '';
   for (let page = 0; page < 5; page++) {
-    const url = `${BASE}/models?pageSize=200&key=${encodeURIComponent(key)}${pageToken ? `&pageToken=${pageToken}` : ''}`;
-    const r = await fetch(url);
+    // 🔒 Dec 27 2026: Google's new keys (AQ.…) go in the header, not in the address
+    const url = `${BASE}/models?pageSize=200${pageToken ? `&pageToken=${pageToken}` : ''}`;
+    const r = await fetch(url, { headers: { 'x-goog-api-key': key } });
     if (!r.ok) throw await readError(r);
     const j = await r.json();
     for (const m of j?.models || []) {
@@ -141,9 +142,9 @@ export async function generateContent(
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const r = await fetch(`${BASE}/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+    const r = await fetch(`${BASE}/models/${encodeURIComponent(model)}:generateContent`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
       signal: ctrl.signal,
     });

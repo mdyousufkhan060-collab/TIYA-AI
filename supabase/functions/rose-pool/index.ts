@@ -60,7 +60,7 @@ async function post(url: string, headers: Record<string, string>, body: unknown,
     return { ok: false, status: 0, d: { error: { message: (e as Error)?.name === "TimeoutError" ? "timeout" : "network" } } };
   }
 }
-const clean = (s: string) => String(s || "").replace(/AIza[0-9A-Za-z\-_]+|gsk_[0-9A-Za-z]+|sk-[0-9A-Za-z\-_]+|csk-[0-9A-Za-z]+/g, "[KEY]").replace(/\s+/g, " ").slice(0, 200);
+const clean = (s: string) => String(s || "").replace(/(?:AIza|AQ\.)[0-9A-Za-z\-_.]+|gsk_[0-9A-Za-z]+|sk-[0-9A-Za-z\-_]+|csk-[0-9A-Za-z]+/g, "[KEY]").replace(/\s+/g, " ").slice(0, 200);
 
 async function tryGemini(model: string, key: string, msgs: Msg[], max: number, voice: boolean, tools: any[], ms: number) {
   const system = msgs.filter((m) => m.role === "system").map((m) => m.content).join("\n\n");

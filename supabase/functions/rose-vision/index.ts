@@ -50,6 +50,6 @@ Deno.serve(async (req) => {
     }
     return json({ ok: false, message: "ভিডিওটা বুঝতে পারলাম না। ভিডিওতে কী আছে মুখে বলে দিন।" }, 502);
   } catch (e) {
-    return json({ ok: false, message: String((e as Error)?.message || e).replace(/AIza[0-9A-Za-z\-_]+/g, "[KEY]") }, 500);
+    return json({ ok: false, message: String((e as Error)?.message || e).replace(/(?:AIza|AQ\.)[0-9A-Za-z\-_.]+/g, "[KEY]") }, 500);
   }
 });

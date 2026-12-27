@@ -46,7 +46,7 @@ const PROVIDERS: ProviderMeta[] = [
     num: '01',
     title: 'GEMINI KEY',
     getKeyUrl: 'https://aistudio.google.com/apikey',
-    placeholder: 'AIza...',
+    placeholder: 'AQ... or AIza...',
   },
   {
     id: 'groq',

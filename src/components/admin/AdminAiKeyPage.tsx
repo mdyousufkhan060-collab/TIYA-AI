@@ -20,7 +20,7 @@ const META: Record<Kind, { title: string; sub: string; getUrl: string; billUrl: 
     getUrl: 'https://aistudio.google.com/apikey',
     billUrl: 'https://aistudio.google.com/apikey',
     billLabel: 'BUY PAID PLAN',
-    ph: 'AIza…',
+    ph: 'AQ… or AIza…',
   },
   groq: {
     title: 'GROQ API KEY',

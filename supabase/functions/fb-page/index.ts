@@ -218,7 +218,7 @@ Reply ONLY JSON {"caption":"..."}.`;
       if (video) parts.push({ inlineData: { mimeType: video.mime, data: video.b64 } });
       parts.push({ text: `Page: ${page}. ${brief}` });
       for (const k of keys.slice(0, 4)) for (const model of ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"]) {
-        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${k}`, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(90000),
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "x-goog-api-key": k, "Content-Type": "application/json" }, signal: AbortSignal.timeout(90000),
           body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts }], generationConfig: { temperature: 0.6, maxOutputTokens: 2000, responseMimeType: "application/json" } }) }).catch(() => null);
         const dd = r ? await r.json().catch(() => null) : null;
         const t = dd?.candidates?.[0]?.content?.parts?.map((x: any) => x.text || "").join("") || "";

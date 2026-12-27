@@ -36,6 +36,7 @@ export const STRICT_LINE =
 
 const SECRET: RegExp[] = [
   /AIza[0-9A-Za-z_-]{30,}/, // Google / Gemini key
+  /\bAQ\.[0-9A-Za-z._-]{20,}/, // Google's new key form (Dec 27 2026)
   /\bgsk_[0-9A-Za-z]{20,}/, // Groq key
   /\bsk-[0-9A-Za-z_-]{20,}/, // OpenAI-style key
   /\bsb_(secret|publishable)_[0-9A-Za-z_-]{16,}/, // Supabase keys
