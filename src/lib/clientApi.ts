@@ -73,6 +73,8 @@ import { isScheduleAsk, hasPendingSchedule, pageScheduleTurn } from './pageSched
 import { isCleanupAsk, hasPendingCleanup, cleanupTurn } from './adminCleanup'; // Dec 6 2026 21:12 (admin clean-up)
 import { staffTurn } from './staffIntent';
 import { detectDigestAsk, digestAnswer } from './digestIntent';
+import { isOurNews, ourNewsNote, warmOurNews } from './ourNews'; // 🔒 Dec 27 2026 19:34
+import { dropPrompt, emptyPrompt, weakWords } from './promptOnce'; // 🔒 Dec 27 2026 19:34
 import { buildPcTool, runPcTool } from './pcTool';
 import { buildPcAgentTool, runPcAgent } from './pcAgent';
 import { buildPhoneAgentTool, runPhoneAgent } from './phoneAgent';
@@ -1129,7 +1131,7 @@ export class LocalLiveSocket {
   private emit(payload: Record<string, unknown>) {
     try { if (payload.type === 'error') diag.error(`${payload.label || ''} ${payload.detail || ''}`); else if (payload.type === 'ready') diag.model(String(payload.model || '')); else if (payload.type === 'turn_complete') diag.reply(); } catch { /* ignore */ }
     // 🔒 Dec 12 2026 22:27: which voice it became and why (voiceTrace.ts)
-    try { if (payload.type === 'error') vtrace('error', `${payload.label || ''} ${payload.detail || ''}`); else if (payload.type === 'ready') { this.readyAt = Date.now(); vtrace('ready', String(payload.model || ''), Date.now() - this.startAt); } } catch { /* ignore */ }
+    try { if (payload.type === 'error') vtrace('error', `${payload.label || ''} ${payload.detail || ''}`); else if (payload.type === 'ready') { this.readyAt = Date.now(); void warmOurNews(); vtrace('ready', String(payload.model || ''), Date.now() - this.startAt); } } catch { /* ignore */ }
     if (this.readyState !== 1) return;
     try {
       this.onmessage?.(new MessageEvent('message', { data: JSON.stringify(payload) }));
@@ -1247,6 +1249,10 @@ export class LocalLiveSocket {
   }
 
   /** 🔒 Dec 24 2026 (owner): she answers him first, then the job runs, then she tells the result (ackFirst.ts) */
+  private ourTimer = 0;
+  private ourNoted = false; // 🔒 Dec 27 2026 19:34 (ourNews.ts)
+  private lastBy = ''; // who said the last line (promptOnce.ts)
+  private promptAgain(said: string): boolean { return dropPrompt(said, this.lastReply.text, Date.now() - this.lastReply.at, this.lastBy === this.speakerName, this.turnHeard, this.swapWanted && Boolean(this.lastReply.text)); }
   private jobAnswer(id: string | undefined, name: string, job: Promise<unknown>, onResult?: (r: Record<string, unknown>) => void) {
     ackThenRun(name, job as Promise<Record<string, unknown>>, !!this.turnSaid.trim(), {
       spoke: () => this.spokenTotal, lastSpokeAt: () => this.lastSpokeAt, alive: () => !!this.session && !this.closedByClient,
@@ -1721,6 +1727,15 @@ export class LocalLiveSocket {
         this.billNoted = true;
         try { this.session.sendRealtimeInput({ text: '[App note, not his words] He is asking about a MY ROSE BD bill / invoice (admin). Call the make_bill tool — for HIMSELF ("আমার নামে") or a sample use action bill_sample at once and ask nothing; when he names a shop and says SEND use action bill_send with bill_name at once and ask nothing; for a new bill of a buyer ask every missing fact first, one short question at a time; never open a page.' }); } catch { /* ignore */ }
       }
+      // 🔒 Dec 27 2026 19:34 (owner): "কী অবস্থা, নতুন আপডেট আছে?" = our own work → the real numbers before she answers, once per turn (ourNews.ts)
+      if (!this.ourNoted && this.session && !this.closedByClient) {
+        if (this.ourTimer) window.clearTimeout(this.ourTimer);
+        this.ourTimer = window.setTimeout(() => { // his whole sentence, a moment after the last word
+          if (this.ourNoted || this.modelBusy || !isOurNews(this.turnHeard) || detectDigestAsk(this.turnHeard.trim())) return;
+          this.ourNoted = true;
+          try { this.session?.sendRealtimeInput({ text: ourNewsNote() }); } catch { /* ignore */ }
+        }, 300);
+      }
       // 🔒 Dec 12 2026 — ROSE 47: "রোজ" / "থামো" while she works inside another app → the job stops and she listens
       if (!this.jobStopNoted) {
         const heardNow = this.turnHeard;
@@ -1804,18 +1819,20 @@ export class LocalLiveSocket {
     const words = (t: string) => t.toLowerCase().split(/[^\u0980-\u09FFa-z]+/).filter((w) => w.length > 1);
     if ((content?.outputTranscription?.text || content?.modelTurn) && !this.rep && !this.turnMuted && !appTurn(this.turnHeard)
       && Date.now() - this.lastReply.at < 60000 && /[?？]/.test(this.lastReply.text)) this.rep = { held: [], buf: '', done: false, at: Date.now() };
+    // 🔒 Dec 27 2026 19:34 (owner): "বলো, আমি শুনছি" is not said again and again (promptOnce.ts): the first words are looked at before they are heard
+    if (outNow && !this.rep && !this.turnMuted && !this.modelBusy && (this.swapWanted || (Date.now() - this.lastReply.at < 90000 && emptyPrompt(this.lastReply.text) && weakWords(this.turnHeard)))) this.rep = { held: [], buf: '', done: false, at: Date.now() + 500 };
     const repDecide = () => {
       const rp = this.rep;
       if (!rp || rp.done) return;
       rp.done = true;
       const a = words(rp.buf), b = new Set(words(this.lastReply.text));
       const same = a.length >= 3 && a.filter((w) => b.has(w)).length / a.length >= 0.75;
-      if (same) { this.turnMuted = true; rp.held = []; } else { const h = rp.held; rp.held = []; h.forEach((f) => vlHold0(f)); }
+      if (same || this.promptAgain(rp.buf)) { this.turnMuted = true; rp.held = []; vtrace('said_before', rp.buf.slice(0, 40)); } else { const h = rp.held; rp.held = []; h.forEach((f) => vlHold0(f)); }
     };
     const vlHold = (f: () => void) => { const rp = this.rep; if (rp && !rp.done) rp.held.push(f); else vlHold0(f); };
     if (content?.outputTranscription?.text && this.rep && !this.rep.done) { this.rep.buf += content.outputTranscription.text; if (words(this.rep.buf).length >= 4) repDecide(); }
     // Dec 6 2026 (owner: "দেরিতে বলে"): the same-question check never holds her voice more than 0.7 s
-    if (this.rep && !this.rep.done && Date.now() - (this.rep.at || 0) > 700) { const rp = this.rep; rp.done = true; const h = rp.held; rp.held = []; h.forEach((f) => vlHold0(f)); }
+    if (this.rep && !this.rep.done && Date.now() - (this.rep.at || 0) > 700) { const rp = this.rep; if (this.promptAgain(rp.buf)) repDecide(); rp.done = true; const h = rp.held; rp.held = []; h.forEach((f) => vlHold0(f)); }
     if (content?.outputTranscription?.text && !this.turnMuted) { const tx = content.outputTranscription.text; vlHold(() => this.emit({ type: 'output_transcript', text: tx })); }
     if (content?.outputTranscription?.text && !this.turnMuted) this.convoAt = Date.now(); // a real talk with her
     if (content?.outputTranscription?.text) { this.turnSaid += content.outputTranscription.text; if (!this.turnMuted) { this.spokenTotal += content.outputTranscription.text.length; this.lastSpokeAt = Date.now(); } }
@@ -1841,7 +1858,7 @@ export class LocalLiveSocket {
       if (this.swapWanted) this.trySwap(0);
       repDecide();
       this.rep = null;
-      if (this.turnSaid.trim() && !this.turnMuted) this.lastReply = { text: this.turnSaid.trim(), at: Date.now() };
+      if (this.turnSaid.trim() && !this.turnMuted) { this.lastReply = { text: this.turnSaid.trim(), at: Date.now() }; this.lastBy = this.speakerName; }
       this.liveUserChunks = [];
       this.liveUserSamples = 0;
       // MY VOICE: while his voice is still being checked, "turn complete" waits for the held reply (or its drop)
@@ -1888,6 +1905,7 @@ export class LocalLiveSocket {
       this.turnGateDone = false;
       this.turnHeard = '';
       this.billNoted = false;
+      this.ourNoted = false;
       this.orderNoted = false;
       this.expenseNoted = false;
       this.jobStopNoted = false;

@@ -18,10 +18,15 @@ const STRONG_ASK = /(বলো|বল|দাও|দেও|জানাও|শো
 const NEWS_HINT = /(আজকের|সর্বশেষ|লেটেস্ট|তাজা|ব্রেকিং|দেশের|বাংলাদেশের|খেলার|রাজনীতির|latest|today|breaking)/i;
 const NOT_NEWS = /অর্ডার|order|দোকান|শপ|shop|ওয়েবসাইট|website|বিক্রি|সেল|পেজের|অ্যাড|বিজ্ঞাপন|রাফি|rafi|এজেন্ট|মিরা|আরিন|জায়ান|নাইরা|কাস্টমার|আপডেট দাও/i;
 
+// 🔒 Dec 27 2026 19:34 (owner): "কি অবস্থা, কোন নিউজ পাইছো কিনা, নতুন আপডেট আছে কিনা" / "আমাদের এআই এর কোন নিউজ" is about OUR work (ourNews.ts), never a
+// newspaper search; his whole sentence was searched and a stranger's death was read out to him
+const ownTalk = (t: string): boolean => !WORLD.test(t) && !NEWS_HINT.test(t) && /(অবস্থা|পাইছ|পাইস|পেয়েছ|পেয়েছ|আছে কি|আপডেট|আমাদের|আমার|তোমার|তোমাদের|এআই|এ আই|নতুন (কোন|কিছু))/i.test(t);
+
 /** null = not a news ask; '' = world news; text = search that topic */
 export function newsAsk(text: string): string | null {
   const t = String(text || '').normalize('NFC').trim();
   if (!t || t.length > 160 || NOT_NEWS.test(t)) return null;
+  if (ownTalk(t)) return null; // 🔒 Dec 27 2026 19:34
   if (WORLD.test(t)) return '';
   // 🔒 Dec 22 2026 17:30 (owner: LIVE VIEW popped up while he talked to MIRA, "এই মিরা কী খবর" heard as "এই মার"):
   // "কী খবর / কেমন খবর" is a greeting, not a news ask — it opens only with a real ask word or a news word like আজকের
@@ -79,13 +84,15 @@ export async function tellStory(s: NewsStory, num: number): Promise<string> {
 
 // his voice grows piece by piece: the LIVE VIEW opens once per ask (not again for the next pieces of the same sentence)
 let voiceOpenedAt = 0;
+let openedBy = ''; // 🔒 Dec 27 2026 19:34 (owner): the news goes on only until he says something else; five stories ran over his next questions
 export function newsFromVoice(text: string): void {
   const t = String(text || '');
   if (/^\s*(থামো|থামাও|থাম|স্টপ|stop)\s*[।!.]?\s*$/i.test(t)) { window.dispatchEvent(new Event('rose-news-stop')); return; }
+  if (openedBy && !t.trim().startsWith(openedBy) && t.trim().split(/\s+/).length >= 2 && newsAsk(t) === null && !/(তারপর|পরের|আরও|আরো|আরেকটা|চালিয়ে|next|more)/i.test(t)) { openedBy = ''; voiceOpenedAt = 0; window.dispatchEvent(new Event('rose-news-stop')); return; }
   if (Date.now() - voiceOpenedAt < 20000) return;
   const q = newsAsk(t);
   if (q === null) return;
-  voiceOpenedAt = Date.now();
+  voiceOpenedAt = Date.now(); openedBy = t.trim().slice(0, 10);
   openNewsView(q, 'voice');
 }
 

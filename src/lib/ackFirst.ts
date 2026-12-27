@@ -37,7 +37,7 @@ export function ackThenRun(tool: string, job: Promise<Record<string, unknown>>, 
   };
   if (spokeThisTurn) { void safe.then((r) => { v.answer(r); said(r); }); return; }
   const from = v.spoke();
-  v.answer({ status: 'started', instruction: `He is waiting for your answer. Say ONE short warm Bangla line NOW: that you heard him and what you are doing (idea: "${JOBS[tool] || 'কাজটা করছি'}"), in fresh words. The job is running and its result comes to you in a moment as an app note: do not guess it, do not say it is done, and do not call this tool again for it.` });
+  v.answer({ status: 'started', instruction: `He is waiting for your answer. Say ONE short warm Bangla line NOW: that you heard him and what you are doing (idea: "${JOBS[tool] || 'কাজটা করছি'}"), in fresh words; he has already told you what he wants, so never answer "বলো" / "আমি শুনছি". The job is running and its result comes to you in a moment as an app note: do not guess it, do not say it is done, and do not call this tool again for it.` });
   const t0 = Date.now();
   void safe.then((r) => {
     const tell = () => {
