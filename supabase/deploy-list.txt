@@ -88,7 +88,7 @@
 # admin-invoice
 # 2026-12-27 20:12 the new ad asks how many orders a day: a bare number is orders, not products (leadTalk.ts rule 10)
 # 20:35 test copy first: photo eyes, candy and birds words
-fb-webhook --no-verify-jwt
+# fb-webhook waits (22:50 NAIRA reads, test copy first)
 mira-test --no-verify-jwt
 # 20:52 test copy: sampleAsk.ts
 # 20:58 live: photo eyes + never silent on a photo, candy / birds, sampleAsk (fb-webhook)
@@ -99,3 +99,4 @@ mira-test --no-verify-jwt
 # 21:40 try inside a case
 # 21:58 test copy: MIRA thinks (thinkWays.ts)
 # 22:12 live: MIRA thinks (thinkWays.ts), free days never forgotten (freeFirst.ts)
+# 22:50 test copy: NAIRA reads the reply before it goes (nairaReads.ts)

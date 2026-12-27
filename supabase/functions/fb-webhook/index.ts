@@ -48,7 +48,7 @@ import { isSellerSpam, LEAD_TALK } from "../_shared/leadTalk.ts"; // 🔒 Dec 24
 import { insightsFor } from "../_shared/chatInsights.ts"; // 🔒 Dec 24 2026
 import { sendQueued } from "../_shared/ownerOutbox.ts"; // 🔒 Dec 24 2026: messages the owner approved word for word
 import { askPhoto } from "../_shared/askPhoto.ts"; // 🔒 Dec 27 2026
-import { WAYS } from "../_shared/thinkWays.ts"; // 🔒 Dec 27 2026
+import { CHECK, WAYS } from "../_shared/thinkWays.ts"; // 🔒 Dec 27 2026
 import { hasPhoto, seePhoto } from "../_shared/miraEyes.ts"; // 🔒 Dec 24 2026: MIRA sees customers' photos
 import { runLeadNudge } from "../_shared/leadNudge.ts"; // 🔒 Dec 22 2026
 import { miraPaused, ownerTalked, resumeExpired } from "../_shared/miraPause.ts"; // 🔒 Dec 22 2026
@@ -97,9 +97,9 @@ async function askGroq(system: string, user: string): Promise<string | null> {
   return null;
 }
 // 🔒 Dec 27 2026 13:50: Google was busy (503) and one model hung for 40 s, so a customer waited a minute → the quick one second, 20 s each
-async function askGemini(system: string, user: string): Promise<string | null> {
+async function askGemini(system: string, user: string, ways = WAYS): Promise<string | null> {
   for (const key of myKeys().gemini || []) {
-    for (const { model, gen, ms } of WAYS) { // 🔒 Dec 27 2026 21:55 (_shared/thinkWays.ts)
+    for (const { model, gen, ms } of ways) { // 🔒 Dec 27 2026 21:55 (_shared/thinkWays.ts)
       const r = await fetch(`${GEMINI}/models/${model}:generateContent`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
@@ -554,12 +554,13 @@ async function answerOurs(page: any, biz: any, data: any, msg: any, text: string
   const think = async (p: typeof past, extra: string) => ourMira({
     data: data.text, plans, text, who, past: p, extra, person: personLine(person), lessons, talk: await salesTalk(db), fromAd: ad,
     style: data.ai?.reply_style || data.b?.communication_style || "", never: data.ai?.restricted_topics || "", card: await customerCard(db, biz, psid).catch(() => ""),
-  }, async (sy, us) => (await askGemini(sy, us)) || (await askGroq(sy, us))).catch(() => null);
+  }, async (sy, us) => (await askGemini(sy, us)) || (await askGroq(sy, us)), (sy, us) => askGemini(sy, us, [CHECK])).catch(() => null); // 🔒 Dec 27 2026: NAIRA reads it first
   let o = await think(past, during ? JUST_SAID : "");
   // 🔒 Dec 25 2026 15:37: text + photo sent together got two nearly equal answers → what went out while she was writing is read before sending
   const sent = (await justSaid(db, biz.id, psid, msg.created_at).catch(() => [])).filter((b) => !past.some((p) => p.me && p.body === b));
   if (o && sent.length) o = (await think([...past, ...sent.map((body) => ({ me: true, body }))], JUST_SAID)) || o;
   if (!o) return false;
+  if (o.read) console.log("NAIRA made a reply better:", o.read);
   // 🔒 Dec 26 2026: they wrote one more line in the meantime → the newest message answers both, once (a given number is never left to wait)
   if (o.action === "reply" && !isVoice && !gaveNumber(text) && await laterLine(db, biz.id, psid, msg).catch(() => false)) { await db.from("business_messages").update({ status: "merged", handled: true }).eq("id", msg.id); return true; }
   // 🔒 Dec 26 2026 07:40: "আপনাদের সাহায্য লাগবে" and the number 20 s later got two nearly equal answers → the number message answers both and goes to the owner

@@ -6,6 +6,7 @@
 // Website prices: only from _shared/planTalk.ts (owner, Dec 25 2026 21:22; it reads the live price tables).
 import { chatLang, langLine, offLang } from "./replyLang.ts";
 import { designKinds, designUrl } from "./shopPicker.ts";
+import { nairaReads } from "./nairaReads.ts"; // 🔒 Dec 27 2026 22:50
 import { freeFirst } from "./freeFirst.ts"; // 🔒 Dec 27 2026 22:10
 import { goodsShop } from "./moreGoods.ts"; // 🔒 Dec 27 2026 21:20
 import { sampleAsk } from "./sampleAsk.ts"; // 🔒 Dec 27 2026 20:50
@@ -65,7 +66,7 @@ export type OurIn = {
   data: string; text: string; who?: string; past?: Array<{ me: boolean; body: string }>; // past = oldest first, without the message being answered
   person?: string; lessons?: string; talk?: string; style?: string; never?: string; card?: string; fromAd?: boolean; extra?: string; plans?: string; now?: number; // now = only for the test copy (which guide videos are out) · plans = planTalk() · extra: extra = last rule for this one reply (a public comment, "you just answered")
 };
-export type OurOut = { action: "reply" | "ask_owner" | "ignore"; reply: string; designs: string[]; lang: "bn" | "en"; kind: string; percent: number | null; owner_note: string; sure?: number; understood: string };
+export type OurOut = { action: "reply" | "ask_owner" | "ignore"; reply: string; designs: string[]; lang: "bn" | "en"; kind: string; percent: number | null; owner_note: string; sure?: number; understood: string; read?: string };
 type Ask = (system: string, user: string) => Promise<string | null>;
 
 export function ourSystem(i: OurIn, lang: "bn" | "en"): string {
@@ -94,7 +95,7 @@ const parse = (t: string | null) => { try { const m = String(t || "").match(/\{[
 const cutOff = (r: unknown) => typeof r === "string" && r.trim().length > 0 && /[\u0980-\u09E5\u09F0-\u09FF,;-]$/.test(r.trim());
 
 /** null = no AI answered (the caller uses the ready answers) */
-export async function ourMira(i: OurIn, ask: Ask): Promise<OurOut | null> {
+export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut | null> { // check: 🔒 Dec 27 2026 22:50, NAIRA reads the reply before it goes (nairaReads.ts)
   const past = (i.past || []).slice(-16);
   const lang = chatLang(i.text, past.filter((p) => !p.me).map((p) => p.body).reverse());
   const system = ourSystem(i, lang);
@@ -109,6 +110,11 @@ export async function ourMira(i: OurIn, ask: Ask): Promise<OurOut | null> {
     if (k && typeof k.reply === "string" && k.reply.trim() && !offLang(k.reply, lang)) j.reply = k.reply;
     j.reply = dropStray(j.reply);
   }
+  let read = "";
+  if (check && j.action === "reply") {
+    const n = await nairaReads(String(j.reply || ""), i.text, past, `${FACTS}\n${i.plans || ""}`, lang === "bn", check).catch(() => null);
+    if (n && !strayScript(n.reply)) { read = n.why || "better"; j.reply = n.reply; }
+  }
   if (lang === "bn" && j.action === "reply") j.reply = withOffer(String(j.reply || ""), i.plans || "", past);
   if (j.action === "reply") j.reply = freeFirst(String(j.reply || ""), i.text, past, lang === "bn");
   if (j.action !== "ignore") j.reply = withVideo(String(j.reply || ""), i.text, past, lang, i.now);
@@ -121,5 +127,5 @@ export async function ourMira(i: OurIn, ask: Ask): Promise<OurOut | null> {
     if (lang === "bn" && !String(j.reply).includes(sk.name)) j.reply = `${String(j.reply).trim()}\n\nআপনার পণ্যের জন্য আমাদের ${sk.name} দোকানটা মানাবে।`; // the name is always said
   }
   return { action: ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner", reply: sampleAsk(rightShopName(withVoiceAsk(calmReply(dropAsked(noSpeedPromise(noFreeSite(free15(trueWords(String(j.reply || ""))).replace(/\*\*|__/g, "").trim())), past), i.text, past), i.text, lang === "bn"), designs[0], designKinds().find((d) => d.key === designs[0])?.name), designs.length > 0, `${i.text}\n${past.filter((p) => !p.me).map((p) => p.body).join("\n")}`, lang === "bn", /demos\/store\.html/.test(shown)), designs, lang,
-    kind: String(j.kind || "other"), percent: Number(j.percent) > 0 ? Number(j.percent) : null, owner_note: String(j.owner_note || ""), sure: j.sure == null ? undefined : Number(j.sure), understood: String(j.understood || "").slice(0, 200) };
+    kind: String(j.kind || "other"), percent: Number(j.percent) > 0 ? Number(j.percent) : null, owner_note: String(j.owner_note || ""), sure: j.sure == null ? undefined : Number(j.sure), understood: String(j.understood || "").slice(0, 200), read };
 }

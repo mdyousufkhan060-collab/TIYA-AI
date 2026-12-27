@@ -12,3 +12,5 @@ export const WAYS: Way[] = [
   { model: "gemini-flash-latest", gen: { maxOutputTokens: 6000 }, ms: 20000 },
   { model: "gemini-3.5-flash-lite", gen: { maxOutputTokens: 3000 }, ms: 15000 },
 ];
+/** NAIRA's one look at a reply before it goes (nairaReads.ts): small model, 9 s at most */
+export const CHECK: Way = { model: "gemini-3.5-flash-lite", gen: { maxOutputTokens: 5000, thinkingConfig: { thinkingLevel: "medium" } }, ms: 9000 };
