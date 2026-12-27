@@ -26,7 +26,7 @@ import { groqChat, getGroqKey } from './geminiRest';
 import { loadSettings } from '../utils/storage';
 import { afterPcJob } from './pcBubble';
 import { pcWatch, peekPc, PC_EYES, PRIVATE, type El } from './pcEyes'; // 🔒 Dec 27 2026
-import { placeOf, CALC_WAY } from './pcPressBack'; // 🔒 Dec 27 2026
+import { placeOf, asksFact, CALC_WAY } from './pcPressBack'; // 🔒 Dec 27 2026
 import { bestProfile } from './profileMatch';
 import { quickGemini } from './geminiQuick';
 import { stopPcTour } from './pcTour';
@@ -579,7 +579,7 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
         continue;
       }
       const view = `WINDOW: ${scr.result?.title || ''}\n` + els.map((e) => `[${e.i}] ${e.type} "${e.name}"${e.value ? ' =' + e.value : ''}`).join('\n');
-      const ask = `JOB: ${task}\nCONFIRMED: ${yes ? 'yes' : 'no'}\n${habitHintText ? habitHintText + '\n' : ''}${/সেভ|save|ফাইল|file|লিখে রাখ|নোট/i.test(task) && lastReply() ? `ROSE'S LAST REPLY:\n${lastReply().slice(0, 6000)}\n` : ''}${helpLines}DONE SO FAR:\n${done.join('\n') || '(nothing)'}\n\n${view}`;
+      const ask = `JOB: ${task}\nCONFIRMED: ${yes ? 'yes' : 'no'}\n${habitHintText ? habitHintText + '\n' : ''}${/সেভ|save|ফাইল|file|লিখে রাখ|নোট/i.test(task) && !asksFact(task) && lastReply() ? `ROSE'S LAST REPLY:\n${lastReply().slice(0, 6000)}\n` : ''}${helpLines}DONE SO FAR:\n${done.join('\n') || '(nothing)'}\n\n${view}`;
       // Dec 7 2026 (owner test): an empty or broken answer gets one more try with more room before ROSE says she is stuck
       const pic = await eyes.look(String(scr.result?.title || ''), els as El[], done[done.length - 1] || '');
       let a = parse(await think(pic ? SYS_FULL + PC_EYES : SYS_FULL, ask, 300, pic));
@@ -590,6 +590,8 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
       // 🔒 Dec 9 2026 18:40 (owner: "ব্রেন দিয়ে কাজ"; research: a COMPLETENESS VERIFIER at every finish — VLAA-GUI, Agent S
       // reflection): before ROSE says "done", a second look at the screen asks "is it really done?". Not done → the reason
       // goes into the steps and she keeps working (once); so she never says done when it is not.
+      // 🔒 Dec 27 2026 17:45 (test on his laptop): she answered from her last reply without looking → a question about the PC needs one real step first (asked once)
+      if (a.do === 'done' && !done.length && asksFact(task)) { done.push('CHECK: you have not looked yet. An old answer is no proof: do the step that shows it (see the rules), then answer.'); continue; }
       if (a.do === 'done' && done.length && !verified) {
         verified = true;
         const v = parse(await think('You check a PC job. From the JOB, the steps and the OPEN WINDOW now, is the job visibly finished? Reply ONLY JSON {"do":"yes"} or {"do":"no","say":"what is still missing, short English"}.', `JOB: ${task}
