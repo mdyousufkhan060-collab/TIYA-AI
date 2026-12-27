@@ -14,7 +14,8 @@ import { roseMail } from "../_shared/roseMail.ts";
 import { salesTalk } from "../_shared/salesTalk.ts"; // Dec 8 2026 (owner): talk like a caring human salesperson
 import { managerLine, placesLine } from "../_shared/shopManager.ts"; // Dec 8 2026 (owner): owner-name question -> manager's name
 import { noteKeyEmpty } from "../_shared/keyEmpty.ts"; // 🔒 Dec 27 2026
-import { readGiven } from "../_shared/givenKey.ts"; // 🔒 Dec 27 2026
+import { AsyncLocalStorage } from "node:async_hooks";
+import { giveBack, readGiven } from "../_shared/givenKey.ts"; // 🔒 Dec 27 2026
 import { whoPays } from "../_shared/whoPays.ts"; // 🔒 Dec 18 2026: admin page = our key · premium = his tokens · free = his own key
 import { tapsFor } from "../_shared/tapTalk.ts"; // 🔒 Dec 26 2026
 import { loadPlans, planTalk } from "../_shared/planTalk.ts"; // 🔒 Dec 25 2026 21:22
@@ -57,21 +58,26 @@ const db = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABA
 
 // ---------- AI (same keys and order as rose-team) ----------
 const NONE: Record<string, string[]> = { gemini: [], groq: [] };
-let keys: Record<string, string[]> = NONE; // filled only by openFor() / after premium_consume said yes
+// 🔒 Dec 27 2026 13:40 (owner: "১০০% কাজ করে"): several messages are answered at the same moment in this one program. The key now belongs to ONE
+// message (its own room), so one Page's answer can never run on another owner's key or on ours.
+type Room = { own: Record<string, string[]> | null; keys: Record<string, string[]>; uid: string; pay: any };
+const rooms = new AsyncLocalStorage<Room>();
+const room = (): Room => rooms.getStore() || { own: null, keys: NONE, uid: "", pay: null };
+const inRoom = <T>(f: () => Promise<T>): Promise<T> => rooms.run({ own: null, keys: NONE, uid: "", pay: null }, f);
+const myKeys = () => room().own || room().keys;
 let vault: Record<string, string[]> = NONE;
 let keysAt = 0;
-let own: Record<string, string[]> | null = null; // Dec 18 2026: this answer runs on the owner's own key
 async function loadKeys() {
-  own = null; keys = NONE; // 🔒 Dec 27 2026: every job starts with NO key
+  { const R = room(); R.own = null; R.keys = NONE; R.pay = null; } // 🔒 Dec 27 2026: every job starts with NO key
   if (Date.now() - keysAt < 60000) return;
   vault = await readGiven(db); // 🔒 Dec 27 2026 (owner): our key stays shut until openFor() let this Page's owner in (givenKey.ts)
   keysAt = Date.now();
 }
-async function openFor(uid: string) { const pay = await whoPays(db, uid); own = pay.own || null; keys = pay.ok && !pay.own ? vault : NONE; return pay; }
+async function openFor(uid: string) { const pay = await whoPays(db, uid); const R = room(); R.uid = uid; R.pay = pay.own ? null : pay; R.own = pay.own || null; R.keys = pay.ok && !pay.own ? vault : NONE; return pay; }
 const noteOurKey = async (st: number) => { const { data } = await db.from("businesses").select("owner_id").eq("id", "9a1e970b-cc4b-43d7-8d79-c1d557a3cc88").maybeSingle(); if (data?.owner_id) await noteKeyEmpty(db, data.owner_id, st); };
 async function askGroq(system: string, user: string): Promise<string | null> {
   // Groq retired llama-3.3 (Nov 30 2026): gpt-oss-120b first, qwen as backup
-  for (const key of (own || keys).groq || []) {
+  for (const key of myKeys().groq || []) {
     for (const model of ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"]) {
       const r = await fetch(GROQ, {
         method: "POST",
@@ -89,7 +95,7 @@ async function askGroq(system: string, user: string): Promise<string | null> {
   return null;
 }
 async function askGemini(system: string, user: string): Promise<string | null> {
-  for (const key of (own || keys).gemini || []) {
+  for (const key of myKeys().gemini || []) {
     for (const model of ["gemini-3.5-flash", "gemini-flash-latest", "gemini-3.5-flash-lite"]) {
       const r = await fetch(`${GEMINI}/models/${model}:generateContent`, {
         method: "POST",
@@ -100,7 +106,7 @@ async function askGemini(system: string, user: string): Promise<string | null> {
       const d = r ? await r.json().catch(() => null) : null;
       const t = (d?.candidates?.[0]?.content?.parts || []).filter((p: any) => !p?.thought).map((p: any) => p?.text || "").join("").trim();
       if (r?.ok && t) return t;
-      if (!own && r?.status === 402) await noteOurKey(r.status); // 🔒 Dec 27 2026: our key has no money left → the owner is told (keyEmpty.ts)
+      if (!room().own && r?.status === 402) await noteOurKey(r.status); // 🔒 Dec 27 2026: our key has no money left → the owner is told (keyEmpty.ts)
       console.warn("gemini gave nothing", model, r?.status || "timeout", d?.candidates?.[0]?.finishReason || d?.error?.status || ""); // Dec 26 2026: why (never the key or the text)
       if (r?.status === 401 || r?.status === 403) break;
     }
@@ -216,7 +222,8 @@ async function commentPast(bizId: string, fromId: string, postId: string, who: s
   const { data } = await db.from("business_messages").select("id,direction,body,sender_id,customer_name").eq("business_id", bizId).eq("channel", "facebook_comment").eq("post_id", postId).eq("customer_name", who).order("created_at", { ascending: false }).limit(12);
   return ((data || []) as any[]).filter((r) => r.id !== now && (r.direction === "out" || r.sender_id === fromId)).reverse().map((r) => ({ me: r.direction === "out", body: String(r.body || "") }));
 }
-async function onComment(page: any, v: any) {
+const onComment = (page: any, v: any) => inRoom(() => onComment1(page, v));
+async function onComment1(page: any, v: any) {
   const commentId = String(v.comment_id || "");
   const text = String(v.message || "").trim();
   const fromId = String(v.from?.id || "");
@@ -276,7 +283,7 @@ async function onComment(page: any, v: any) {
   const j = nairaGate(ourMind || jsonOf(await ask(null, system, `POST: ${v.post_id || ""}\nCUSTOMER ${who} WROTE: ${text}`)), data.text, text);
   if (j && typeof j.reply === "string" && replyProblem(j.reply)) j.reply = safeLine(/[\u0980-\u09FF]/.test(text)); // 🔒 Dec 21 2026: no secrets / own rules leave
   if (j && typeof j.reply === "string" && !isOurs(String(biz.name || page.name || ""))) j.reply = onlyShop(j.reply, text, data.text); // 🔒 Dec 26 2026
-  if (!j) { await db.from("business_messages").update({ needs_human: true, status: "ai_failed" }).eq("id", msg.id); return; }
+  if (!j) { await giveBack(db, room().uid, room().pay); await db.from("business_messages").update({ needs_human: true, status: "ai_failed" }).eq("id", msg.id); return; }
   const action = (await sureGate(db, biz.id, j, text, "comment")) ? "ask_owner" : ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner"; // 🔒 Dec 22 2026: not sure -> ask the owner (_shared/sureGate.ts)
   if (action === "ignore") { await db.from("business_messages").update({ status: "ignored", handled: true }).eq("id", msg.id); return; }
   const ourPage = /my\s*rose\s*bd/i.test(String(biz.name || page.name || "")); // 🔒 Dec 25 2026: a number in a comment on our page → the WhatsApp voice ask
@@ -303,7 +310,8 @@ async function sendDm(page: any, psid: string, text: string, taps: unknown[] = [
   return { ok: !!r?.ok };
 }
 
-async function onMessage(page: any, ev: any, again: any = null) { // again = a saved message MIRA answers after a pause
+const onMessage = (page: any, ev: any, again: any = null) => inRoom(() => onMessage1(page, ev, again));
+async function onMessage1(page: any, ev: any, again: any = null) { // again = a saved message MIRA answers after a pause
   const psid = String(ev.sender?.id || "");
   const mid = String(ev.message?.mid || "");
   if (!psid || !mid || ev.message?.is_echo || psid === String(page.page_id)) return;
@@ -313,7 +321,7 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
   if (!text && Array.isArray(ev.message?.attachments) && ev.message.attachments.some((x: any) => x?.type === "audio")) {
     await loadKeys();
     await openFor(page.user_id); // 🔒 Dec 27 2026: listening too only on a given key or his own
-    const heard = await hearVoice(ev.message.attachments, (own || keys).gemini || []).catch(() => null);
+    const heard = await hearVoice(ev.message.attachments, myKeys().gemini || []).catch(() => null);
     if (heard) { text = heard; isVoice = true; }
   }
   const ad = ev.message?.referral?.ad_id || ev.referral?.ad_id || ev.postback?.referral?.ad_id || "";
@@ -361,7 +369,7 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
   if (!text && hasPhoto(ev.message?.attachments)) {
     const ours = /my\s*rose\s*bd/i.test(String(biz.name || page.name || ""));
     await loadKeys();
-    await openFor(page.user_id).catch(() => null); const eye = (own || keys).gemini; // 🔒 Dec 27 2026: our own Page asks the same question
+    await openFor(page.user_id).catch(() => null); const eye = myKeys().gemini; // 🔒 Dec 27 2026: our own Page asks the same question
     const kinds = ours ? designKinds() : [];
     const seen = await seePhoto(ev.message.attachments, eye || [], kinds).catch(() => null);
     if (seen) {
@@ -477,14 +485,14 @@ async function onMessage(page: any, ev: any, again: any = null) { // again = a s
   const j = nairaGate(jsonOf(await ask(null, system, `${card}${thread ? `CHAT SO FAR:\n${thread}\n` : ""}CUSTOMER ${who} WROTE NOW: ${text}`)), data.text, text);
   if (j && typeof j.reply === "string" && replyProblem(j.reply)) j.reply = safeLine(/[\u0980-\u09FF]/.test(text)); // 🔒 Dec 21 2026: no secrets / own rules leave
   if (j && typeof j.reply === "string" && !ourBiz) j.reply = onlyShop(j.reply, text, data.text); // 🔒 Dec 26 2026
-  if (!j) { await db.from("business_messages").update({ needs_human: true, status: "ai_failed" }).eq("id", msg.id); return; }
+  if (!j) { await giveBack(db, room().uid, room().pay); await db.from("business_messages").update({ needs_human: true, status: "ai_failed" }).eq("id", msg.id); return; }
   const action = (await sureGate(db, biz.id, j, text, "messenger")) ? "ask_owner" : ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner"; // 🔒 Dec 22 2026: not sure -> ask the owner (_shared/sureGate.ts)
   if (action === "ignore") { await db.from("business_messages").update({ status: "ignored", handled: true }).eq("id", msg.id); return; }
   const reply = noRepeat(fixAddress(String(j.reply || "").trim().slice(0, 1900), person), (hist || []).filter((h: any) => h.direction === "out").map((h: any) => String(h.body)), /whats|নম্বর|নাম্বার|ফোন|phone|number|contact|যোগাযোগ/i.test(text) ? [] : [String(data.b?.whatsapp || ""), String(data.b?.phone || "")]); // asked for the number again -> give it
   if (reply) {
     const r = await sendDm(page, psid, reply);
     await db.from("business_messages").insert({ business_id: biz.id, channel: "messenger", direction: "out", body: reply, ai_generated: true, customer_name: who, page_id: String(page.page_id), sender_id: psid, status: r.ok ? "sent" : "failed", handled: true });
-    if (r.ok && isVoice) await sendVoiceDm(page, psid, reply, (own || keys).gemini || []).catch(() => false); // he spoke → MIRA also speaks
+    if (r.ok && isVoice) await sendVoiceDm(page, psid, reply, myKeys().gemini || []).catch(() => false); // he spoke → MIRA also speaks
   }
   if (action === "reply") { await db.from("business_messages").update({ status: "auto_replied", handled: true }).eq("id", msg.id); return; }
   const kind = ["discount", "refund"].includes(String(j.kind)) ? String(j.kind) : "other";
@@ -530,6 +538,7 @@ async function askOwner(page: any, biz: any, data: any, msg: any, text: string, 
 // 🔒 Dec 25 2026 08:50 (owner): MY ROSE BD's own inbox. true = handled; false = no AI answered → the ready answers take over
 async function answerOurs(page: any, biz: any, data: any, msg: any, text: string, who: string, person: any, psid: string, ad: boolean, isVoice: boolean): Promise<boolean> {
   await loadKeys();
+  if (!(await openFor(page.user_id)).ok) return false; // 🔒 Dec 27 2026: the owner's own free key, or our key only while his Gmail is ON
   const plans = planTalk(await loadPlans(db).catch(() => null)); // 🔒 Dec 25 2026 21:22: live website prices, step by step
   const { data: hist } = await db.from("business_messages").select("id,direction,body,created_at").eq("business_id", biz.id).eq("channel", "messenger").eq("sender_id", psid).order("created_at", { ascending: false }).limit(24);
   const from = new Date(msg.created_at).getTime() - 20000; // the messages being answered now are not "earlier"
@@ -564,7 +573,7 @@ async function answerOurs(page: any, biz: any, data: any, msg: any, text: string
   const link = kind ? `\n👉 ${designUrl(kind.key)}` : "";
   const r = rc.ok ? rc : await sendDm(page, psid, dc ? link.trim() : reply, taps); // the intro already went out; only the cards failed → the link
   await db.from("business_messages").insert({ business_id: biz.id, channel: "messenger", direction: "out", body: reply + link, ai_generated: true, customer_name: who, page_id: String(page.page_id), sender_id: psid, status: r.ok ? "sent" : "failed", handled: true });
-  if (r.ok && isVoice) await sendVoiceDm(page, psid, reply, (own || keys).gemini || []).catch(() => false);
+  if (r.ok && isVoice) await sendVoiceDm(page, psid, reply, myKeys().gemini || []).catch(() => false);
   if (action === "reply") { await db.from("business_messages").update({ status: "auto_replied", handled: true }).eq("id", msg.id); return true; }
   await askOwner(page, biz, data, msg, text, who, j, "Messenger", "https://business.facebook.com/latest/inbox");
   return true;
@@ -608,7 +617,7 @@ async function imageB64(url: string) {
   return btoa(s);
 }
 async function askGeminiPic(prompt: string, pic: string): Promise<string | null> {
-  for (const key of keys.gemini || []) {
+  for (const key of myKeys().gemini || []) {
     for (const model of ["gemini-3.5-flash", "gemini-flash-latest", "gemini-3.5-flash-lite"]) {
       const parts: any[] = pic ? [{ inlineData: { mimeType: "image/jpeg", data: pic } }, { text: prompt }] : [{ text: prompt }];
       const r = await fetch(`${GEMINI}/models/${model}:generateContent`, {
@@ -634,7 +643,8 @@ const CHECK_PROMPT =
   "Each part has a score 0-100 and 2-4 items; t is ok (good), fix (should fix) or tip.\n" +
   'Return ONLY JSON: {"score":0,"verdict":"","line":"","zayan":{"score":0,"items":[{"t":"ok","text":""}]},"mira":{"score":0,"items":[]},"arin":{"score":0,"items":[]},"summary":"","fixed_caption":""}';
 
-async function checkPost(page: any, row: any) {
+const checkPost = (page: any, row: any) => inRoom(() => checkPost1(page, row));
+async function checkPost1(page: any, row: any) {
   await db.from("fb_page_posts").update({ check_tries: (row.check_tries || 0) + 1 }).eq("id", row.id);
   const vid = String(row.report?.video_id || "");
   const p = await gget(`${row.post_id}?fields=message,full_picture,permalink_url,created_time`, page.token);
@@ -645,7 +655,7 @@ async function checkPost(page: any, row: any) {
   await loadKeys();
   const { data: c } = await db.rpc("premium_consume", { p_user: page.user_id, p_kind: "text" });
   if (!c?.ok) return null;
-  keys = vault;
+  room().keys = vault;
   const info = `Page: ${page.name}. Post type: ${row.kind}.${vd?.title ? ` Video title: ${vd.title}.` : ""}${vd?.length ? ` Video length: ${Math.round(Number(vd.length))} seconds.` : ""}${pic ? " The cover picture is attached." : " No picture."}\nCaption: ${caption || "(empty)"}`;
   const j = jsonOf(await askGeminiPic(`${info}\n\n${CHECK_PROMPT}`, pic));
   if (!j) return null;
@@ -697,7 +707,7 @@ async function postCheckCron() {
     const base = { likes: avg("likes"), comments: avg("comments"), shares: avg("shares"), views: avg("views") };
     await loadKeys();
     const { data: c } = await db.rpc("premium_consume", { p_user: row.user_id, p_kind: "text" });
-    keys = c?.ok ? vault : NONE;
+    room().keys = c?.ok ? vault : NONE;
     let j: any = null;
     if (c?.ok) {
       j = jsonOf(await ask(c,
@@ -757,7 +767,7 @@ async function followup() {
     const { data: page } = await db.from("fb_pages").select("token,name").eq("user_id", biz?.owner_id || "").eq("page_id", m.page_id).maybeSingle();
     if (!page) continue;
     const { data: c } = await db.rpc("premium_consume", { p_user: biz!.owner_id, p_kind: "text" });
-    keys = c?.ok ? vault : NONE;
+    room().keys = c?.ok ? vault : NONE;
     const yes = a.status === "approved";
     let reply = yes ? "আপনার অনুরোধটা মেনে নেওয়া হয়েছে 😊 বিস্তারিত জানতে পেজে মেসেজ দিন।" : "দুঃখিত, এবার এটা সম্ভব হচ্ছে না। অন্য কোনোভাবে সাহায্য করতে পারলে জানাবেন 😊";
     if (c?.ok) {
@@ -822,7 +832,7 @@ Deno.serve(async (req) => {
   if (body?.action === "inbox_reply") return await ownerReply(req, body).catch((e) => out({ ok: false, message: String((e as Error)?.message || e).slice(0, 200) }, 500));
   if (body?.action === "post_check") {
     if (!(await fromOurTimer(req, db))) return refuse();
-    const r = await postCheckCron().catch((e) => ({ error: String((e as Error)?.message || e) }));
+    const r = await inRoom(postCheckCron).catch((e) => ({ error: String((e as Error)?.message || e) }));
     return new Response(JSON.stringify({ ok: true, ...r }), { headers: { "Content-Type": "application/json" } });
   }
   if (body?.action === "followup") {
@@ -838,7 +848,7 @@ Deno.serve(async (req) => {
     };
     await resumeExpired(db, replay).catch(() => 0);
     await retryFailed(db, replay).catch(() => 0); // 🔒 Dec 26 2026 18:05: no AI answered → again every minute, for 20 minutes
-    const n = await followup().catch(() => 0);
+    const n = await inRoom(followup).catch(() => 0);
     return new Response(JSON.stringify({ ok: true, answered: n }), { headers: { "Content-Type": "application/json" } });
   }
   if (!(await validSignature(raw, req.headers.get("x-hub-signature-256")))) return new Response("bad signature", { status: 401 });

@@ -7,6 +7,7 @@
 import { fixAddress, personFromName, personLine } from '../_shared/whoIsIt.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
+import { giveBack } from '../_shared/givenKey.ts'; // 🔒 Dec 27 2026
 import { loadPlans, planTalk } from '../_shared/planTalk.ts'; // 🔒 Dec 25 2026 21:34: our own website plans, step by step
 import { wrongMoney } from '../_shared/priceGuard.ts';
 import { customerMemory } from '../_shared/customerMemory.ts'; // 🔒 Dec 18 2026: MIRA remembers the customer's own orders
@@ -218,11 +219,11 @@ Deno.serve(async (req) => {
   // WHO PAYS for this draft — 1) the admin (MY ROSE BD itself): server key  2) SERVER AI on + his ROSE Premium tokens:
   // server key, one text taken from HIS tokens (premium_consume)  3) otherwise HIS OWN key (Settings › CONNECTIONS, Vault)
   // 4) none → a clear line. Our key is never used for free. A cached draft (above) costs nothing.
-  let kk: KK = null;
+  let kk: KK = null, paidBy: any = null;
   {
     const serverOn = await loadAiSwitch(db);
     let server = false; // 🔒 Dec 27 2026 (owner): the admin too, only while his own Gmail is ON
-    if (!server && serverOn && paid) { const { data: c } = await db.rpc('premium_consume', { p_user: uid, p_kind: 'text' }); server = Boolean(c?.ok); }
+    if (!server && serverOn && paid) { const { data: c } = await db.rpc('premium_consume', { p_user: uid, p_kind: 'text' }); server = Boolean(c?.ok); if (server) paidBy = c; }
     if (!server) {
       const { data: o } = await db.rpc('_user_agent_keys', { p_user: uid });
       const row = Array.isArray(o) ? o[0] : o;
@@ -237,6 +238,7 @@ Deno.serve(async (req) => {
   }
   if (draft && replyProblem(draft)) draft = safeLine(isBn(text)); // Dec 15 2026: no secrets / own instructions in a draft
   if (draft && !isOurs(name)) draft = onlyShop(draft, text, info); // 🔒 Dec 26 2026
+  if (!draft && paidBy) await giveBack(db, uid, paidBy); // 🔒 Dec 27 2026
   if (!draft) return json({ error: 'MIRA এখন উত্তর লিখতে পারছে না, একটু পরে চেষ্টা করুন।' }, 503);
   // 🔒 Dec 16 2026: NAIRA's separate check before the owner sees it; one rewrite with her correction, else a safe line
   if (who) draft = fixAddress(draft, personFromName(who));

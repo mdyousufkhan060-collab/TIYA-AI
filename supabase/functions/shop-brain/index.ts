@@ -7,19 +7,13 @@
 //   {all:true}  (daily cron) → every published shop whose brain is older than 20 h (max 25 a run)
 import { fromOurTimer, refuse } from "../_shared/jobGuard.ts"; // 🔒 Dec 24 2026: strangers cannot start this job
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
+import { chargeStore } from "../_shared/givenKey.ts"; // 🔒 Dec 27 2026
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const cut = (t: unknown, n: number) => String(t ?? "").replace(/\s+/g, " ").trim().slice(0, n);
 
-async function keys(): Promise<string[]> {
-  const split = (v?: string) => String(v || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
-  await loadAiSwitch(db);
-  const { data } = await db.from("ai_given_keys").select("kind,value"); // 🔒 Dec 27 2026 (givenKey.ts)
-  return [...new Set([...split(envIfOn("GEMINI_API_KEY")), ...(data || []).filter((r: any) => r.kind === "gemini" || r.kind === "gemini_more").flatMap((r: any) => split(r.value))])];
-}
 
 async function ask(prompt: string, ks: string[]): Promise<any | null> {
   const { data: ps } = await db.from("premium_settings").select("text_model").limit(1).maybeSingle();
@@ -103,7 +97,6 @@ ${data}`;
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const b = await req.json().catch(() => ({}));
-  const ks = await keys();
   if (b.all === true) {
     if (!(await fromOurTimer(req, db))) return refuse();
     const { data: shops } = await db.from("stores").select("id").eq("published", true).eq("suspended", false).limit(500);
@@ -117,7 +110,8 @@ Deno.serve(async (req) => {
       if (ok) todo.push(id);
     }
     const done: string[] = [];
-    for (const id of todo) { const r = await build(id, ks); done.push(`${id.slice(0, 8)} ${r.ok ? "ok" : r.message}`); }
+    for (const id of todo) { const k = await chargeStore(db, id); if (!k) continue; const r = await build(id, k.gemini); // 🔒 Dec 27 2026: counted from his tokens
+      done.push(`${id.slice(0, 8)} ${r.ok ? "ok" : r.message}`); }
     return json({ ok: true, done });
   }
   const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
@@ -129,5 +123,7 @@ Deno.serve(async (req) => {
   if (!s || (s.owner_id !== u.user.id && !adm)) return json({ ok: false, message: "not your shop" }, 403);
   const { data: paid } = await db.rpc("server_ai_ok_store", { p_store: storeId });
   if (!paid) return json({ ok: false, message: "ROSE Business দরকার — শুধু ওয়েবসাইটের দোকানে AI নেই" }, 403);
-  return json(await build(storeId, ks));
+  const k = await chargeStore(db, storeId);
+  if (!k) return json({ ok: false, message: "ROSE টোকেন শেষ।" }, 403);
+  return json(await build(storeId, k.gemini));
 });

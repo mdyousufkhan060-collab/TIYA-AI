@@ -5,6 +5,7 @@
 // and every step logs how long it took. STT writes only the main speaker (no TV, traffic, far voices).
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
+import { giveBack } from "../_shared/givenKey.ts"; // 🔒 Dec 27 2026
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { ttsFailed, ttsModelsFor, ttsUsable } from "./ttsGuard.ts";
 import { joinPcm, liveReadAny } from "./liveTts.ts";
@@ -598,10 +599,11 @@ serve(async (req) => {
         : await callGemini(geminiModel, messages, maxTokens, temperature, live, tools, forVoice);
     } catch (e) {
       const other = engine === "groq" ? "gemini" : "groq";
-      if ((other === "gemini" && !canGemini) || (other === "groq" && !canGroq)) throw e;
-      out = other === "groq"
-        ? await callGroq(groqModel, messages, maxTokens, temperature)
-        : await callGemini(settings.voice_model, messages, maxTokens, temperature, false, tools, forVoice);
+      const back = () => giveBack(service, userId, c, forVoice ? "voice" : "text"); // 🔒 Dec 27 2026: no answer → his tokens go back
+      if ((other === "gemini" && !canGemini) || (other === "groq" && !canGroq)) { await back(); throw e; }
+      out = await (other === "groq"
+        ? callGroq(groqModel, messages, maxTokens, temperature)
+        : callGemini(settings.voice_model, messages, maxTokens, temperature, false, tools, forVoice)).catch(async (e2: unknown) => { await back(); throw e2; });
     }
     console.log(`chat ${forVoice ? "voice" : "text"} ${Date.now() - t0}ms ${out.model}`);
     logUse(service, { user_id: userId, provider: /gpt|qwen|llama/.test(out.model) ? "groq" : "gemini", model: out.model, kind: forVoice ? "voice_chat" : "text_chat", tokens_in: out.tin || 0, tokens_out: out.tout || 0, cost_usd: chatCost(out.model, out.tin || 0, out.tout || 0), ok: true });

@@ -5,6 +5,7 @@
 // Called from SQL: select _mira_test('[{"k":"name","user":"CUSTOMER Customer WROTE NOW: ..."}]'::jsonb); then read net._http_response.
 // 🔒 Dec 25 2026: the self-check now runs the REAL code of our inbox (_shared/ourMira.ts, same as fb-webhook), so it tests what customers get.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { AsyncLocalStorage } from "node:async_hooks"; // 🔒 Dec 27 2026: asked with {"rooms":true}: do two jobs at once keep their own things?
 import { ourMira } from "../_shared/ourMira.ts";
 import { lessonsFor } from "../_shared/agentLessons.ts";
 import { insightsFor } from "../_shared/chatInsights.ts";
@@ -19,6 +20,11 @@ Deno.serve(async (req) => {
   const { data: ck } = await db.from("cron_keys").select("value").eq("name", "jobs").maybeSingle();
   if (!ck?.value || req.headers.get("x-cron-key") !== ck.value) return json({ error: "no" }, 403);
   const body = await req.json().catch(() => ({ cases: [] }));
+  if (body.rooms) {
+    const A = new AsyncLocalStorage<{ n: number }>(), wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const one = (n: number) => A.run({ n: 0 }, async () => { await wait(5 * (9 - n)); A.getStore()!.n = n; await db.from("cron_keys").select("name").limit(1); await wait(10); return A.getStore()?.n === n; });
+    return json({ rooms: await Promise.all([1, 2, 3, 4, 5, 6, 7, 8].map(one)) });
+  }
   const cases = Array.isArray(body.cases) ? body.cases : [];
   const { data: ks } = await db.from("ai_server_keys").select("kind,value");
   const split = (v?: string) => String(v || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);

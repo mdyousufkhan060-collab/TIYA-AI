@@ -3,9 +3,10 @@
 // answer, the app asks here. Many free AIs are tried in order — Gemini (several models, every key), Groq, Cerebras,
 // OpenRouter (free models), Mistral — and a model that hits its limit rests for a while, so the next one answers at
 // once. Every try is written to ai_calls (provider, model, ok, time, error) for Admin → AI monitor. No key is ever
-// returned or logged. Only signed-in Premium / admin users may use it (premium_consume check, no credit used here).
+// returned or logged. Only signed-in Premium / admin users may use it (premium_consume, counted like every reply since Dec 27 2026).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
+import { giveBack } from "../_shared/givenKey.ts"; // 🔒 Dec 27 2026
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
@@ -97,14 +98,15 @@ Deno.serve(async (req) => {
   const [, auth, body] = await Promise.all([loadKeys(db).catch(() => {}), db.auth.getUser(token), req.json().catch(() => ({}))]);
   const uid = (auth as any)?.data?.user?.id;
   if (!uid) return json({ ok: false, reason: "not_logged_in", message: "লগইন করা নেই।" }, 401);
-  const { data: c } = await db.rpc("premium_consume", { p_user: uid, p_kind: "tts" });
-  if (!c?.ok) return json({ ok: false, reason: c?.reason || "not_premium", message: "Premium চালু নেই।" }, 402);
 
   const msgs: Msg[] = (Array.isArray(body?.messages) ? body.messages : [])
     .filter((m: any) => m && typeof m.content === "string" && m.content.trim()).slice(-20)
     .map((m: any) => ({ role: m.role === "system" ? "system" : m.role === "assistant" ? "assistant" : "user", content: String(m.content).slice(0, 12000) }));
   if (!msgs.some((m) => m.role === "user")) return json({ ok: false, reason: "empty" }, 400);
   const voice = Boolean(body?.forVoice);
+  // 🔒 Dec 27 2026 (owner): counted like every reply; the main server gave its tokens back before the app came here
+  const { data: c } = await db.rpc("premium_consume", { p_user: uid, p_kind: voice ? "voice" : "text" });
+  if (!c?.ok) return json({ ok: false, reason: c?.reason || "not_premium", message: "Premium চালু নেই।" }, 402);
   const max = Math.min(Math.max(Number(body?.maxTokens) || 1024, 64), 2048);
   const tools = (Array.isArray(body?.tools) ? body.tools : []).filter((t: any) => t && typeof t.name === "string").slice(0, 4);
   const budget = voice ? 20000 : 40000; // the whole search stops in time, so ROSE is never silent for long
@@ -130,6 +132,7 @@ Deno.serve(async (req) => {
     }
   }
   if (log.length) { await db.from("ai_calls").insert(log); if (Math.random() < 0.02) await db.rpc("ai_calls_trim"); }
+  if (!out) await giveBack(db, uid, c, voice ? "voice" : "text");
   if (!out) return json({ ok: false, reason: "pool_empty", message: "এই মুহূর্তে কোনো AI উত্তর দিতে পারছে না। একটু পরে আবার বলুন।" }, 503);
   console.log(`pool ${out.provider}/${out.model} ${Date.now() - t0}ms after ${log.length} tries`);
   return json({ ok: true, text: out.text, calls: out.calls || [], modelUsed: `${out.provider}/${out.model}`, voice_left: c?.voice_left ?? null, text_left: c?.text_left ?? null });

@@ -66,42 +66,5 @@
 # 2026-12-27 11:25 live: help steps one part at a time, notice when our AI key has no money (_shared/helpSteps.ts, keyEmpty.ts)
 # 2026-12-27 12:20 a 402 asks the database to look now, free keys take over (_shared/keyEmpty.ts)
 # 2026-12-27 13:00 our paid AI key has one door: only a person / shop the owner gave AI; the old secret keys are never read (_shared/givenKey.ts)
-fb-webhook --no-verify-jwt
-tiya-premium
-rose-live-token
-rose-stt
-rose-pool
-rose-vision
-rose-team --no-verify-jwt
-rose-chat --no-verify-jwt
-rose-brain --no-verify-jwt
-rose-kb --no-verify-jwt
-rose-companion
-rose-knowledge --no-verify-jwt
-mira-draft
+# 2026-12-27 13:45 test copy first: does every job keep its own things on the server (rooms)?
 mira-test --no-verify-jwt
-mira-practice --no-verify-jwt
-chat-learn --no-verify-jwt
-later-note --no-verify-jwt
-naira-check --no-verify-jwt
-shop-brain --no-verify-jwt
-shop-oneline --no-verify-jwt
-store-image-search --no-verify-jwt
-team-ideas --no-verify-jwt
-fb-page --no-verify-jwt
-fb-ad-create
-iris-daily --no-verify-jwt
-iris-upgrade --no-verify-jwt
-iris-voice
-iris-watch --no-verify-jwt
-problem-report --no-verify-jwt
-rose-selftest --no-verify-jwt
-rose-syllabus-watch --no-verify-jwt
-live-lab --no-verify-jwt
-guide-voice --no-verify-jwt
-promo-voice --no-verify-jwt
-video-voice --no-verify-jwt
-customer-voice
-guide-voice-shop
-guide-voice-shop-fix
-tts-probe --no-verify-jwt

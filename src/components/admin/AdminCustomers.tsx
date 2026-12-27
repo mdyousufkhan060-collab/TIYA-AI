@@ -10,6 +10,7 @@
 import { ShopReferralLines } from '../workspace/ShopReferral';
 import { AdminShopVerify } from '../workspace/ShopVerify';
 import { PREMIUM_CHANGED } from '../../lib/premiumSwitch';
+import { serverAiOn } from '../../lib/serverAiSwitch'; // 🔒 Dec 27 2026
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronRight, Crown, Globe, Loader2, LogIn, Menu, MessageCircle, Search, Sparkles, Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -333,7 +334,7 @@ const CustomerCard: React.FC<{
   // 🔒 Dec 27 2026 13:09 (owner): Premium really runs only with the switch ON *and* tokens left in a running month (premium_consume_own)
   const aiSwitch = Boolean(c.ai_gemini) || Boolean(c.ai_groq);
   const aiRuns = aiSwitch && !c.ai_paused && (isAdmin || (live(c.paid_until) && (c.tokens ?? 0) > 0));
-  const aiWord = aiRuns ? 'PREMIUM' : c.ai_paused && aiPaid ? 'PAUSED' : aiSwitch ? 'NO TOKENS · FREE KEY' : (c.tokens ?? 0) > 0 ? 'SWITCH OFF · FREE KEY' : 'FREE KEY';
+  const aiWord = aiRuns ? (serverAiOn() ? 'PREMIUM' : 'MAIN SWITCH OFF · FREE KEY') : c.ai_paused && aiPaid ? 'PAUSED' : aiSwitch ? 'NO TOKENS · FREE KEY' : (c.tokens ?? 0) > 0 ? 'SWITCH OFF · FREE KEY' : 'FREE KEY';
   const [modeBusy, setModeBusy] = useState(false);
   const [webPrev, setWebPrev] = useState<WebPrev>(null);
   const [aiPrev, setAiPrev] = useState<CreditPrev>(null);
@@ -499,9 +500,9 @@ const CustomerCard: React.FC<{
           {/* 3 · AI (API): free own key or ROSE PREMIUM (server key + credits) */}
           <PlanBar n={++n} icon={<Sparkles className="h-6 w-6" />} color="#7c3aed" testId="cust-credits-bar" defaultOpen={wide}
             title="AI · API KEY"
-            chip={aiWord} chipOn={aiRuns}
+            chip={aiWord} chipOn={aiRuns && serverAiOn()}
             info={aiPaid ? `${tkn(c.tokens ?? 0)} ROSE tokens left${live(c.paid_until) ? ' · ends ' + day(c.paid_until) : ''}` : 'uses their own free Gemini / Groq key'}>
-            <Line k="KEY" v={aiRuns ? 'ROSE server key (paid)' : 'Their own free key'} />
+            <Line k="KEY" v={aiRuns && serverAiOn() ? 'ROSE server key (paid)' : 'Their own free key'} />
             {/* Dec 3 2026 11:29 PM (owner): GEMINI and GROQ have their own switches here; OFF keeps the days and credits */}
             <Line k="SERVER GEMINI" v="voice + chat" right={<Switch on={!!c.ai_gemini} busy={busy === c.id + 'gemini'} onChange={(v) => void flipKey(c, 'ai_gemini', v)} testId="cust-gemini" />} />
             <Line k="SERVER GROQ" v="fast chat" right={<Switch on={!!c.ai_groq} busy={busy === c.id + 'groq'} onChange={(v) => void flipKey(c, 'ai_groq', v)} testId="cust-groq" />} />

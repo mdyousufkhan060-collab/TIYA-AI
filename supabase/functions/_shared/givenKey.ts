@@ -28,10 +28,30 @@ export async function keysForPerson(db: any, uid: string, kind: "tts" | "text" |
   return { gemini: split(o.gem), groq: split(o.groq) };
 }
 
-/** a shop: its owner was given AI → our key, else the owner's own free key */
-export async function keysForStore(db: any, storeId: string): Promise<Keys> {
+/** a shop on OUR key: its owner was given AI, and one reply is taken from HIS tokens (so nothing runs uncounted). null = not on our key. */
+export async function chargeStore(db: any, storeId: string): Promise<Keys | null> {
   const { data: ok } = await db.rpc("server_ai_ok_store", { p_store: storeId });
-  if (ok === true) { const g = await readGiven(db); if (g.gemini.length || g.groq.length) return g; }
+  if (ok !== true) return null;
+  const { data: s } = await db.from("stores").select("owner_id").eq("id", storeId).maybeSingle();
+  const { data: his } = await db.rpc("server_ai_ok_user", { p_user: s?.owner_id });
+  if (his === true) { // else one of our own brand shops while the owner's own Gmail is ON
+    const { data: c } = await db.rpc("premium_consume", { p_user: s.owner_id, p_kind: "text" });
+    if (!c?.ok) return null;
+  }
+  const g = await readGiven(db);
+  return g.gemini.length || g.groq.length ? g : null;
+}
+
+/** a shop: its owner was given AI → our key (counted), else the owner's own free key */
+export async function keysForStore(db: any, storeId: string): Promise<Keys> {
+  const g = await chargeStore(db, storeId);
+  if (g) return g;
   const o = one((await db.rpc("_store_owner_ai_keys", { p_store: storeId })).data);
   return { gemini: split(o.gem), groq: split(o.groq) };
+}
+
+/** the AI gave no answer: what premium_consume took goes back to him, and the watcher looks at the key now */
+export async function giveBack(db: any, uid: string | null | undefined, c: any, kind: "text" | "voice" = "text"): Promise<void> {
+  if (!c?.ok) return;
+  await db.rpc("_premium_give_back", { p_user: uid || null, p_tokens: Number(c.took) || 0, p_kind: kind }).then(() => null, () => null);
 }

@@ -15,6 +15,7 @@ import {
   computeRmsEnergy,
   float32ToPcm16Base64,
 } from '../utils/audioPcm';
+import { liveStopWhy } from '../lib/liveToken'; // 🔒 Dec 27 2026
 import { classifyGeminiError } from '../utils/errorClassifier';
 import { ReplyUsageDecision } from '../utils/authErrors';
 import { buildTiyaSystemPrompt } from '../utils/prompts';
@@ -506,9 +507,10 @@ export function useTiyaLiveVoice({
                 setVoiceState('idle');
                 // 🔒 Dec 27 2026 (owner): 0 tokens → told once, then the talk goes on by itself on his own free key
                 const ownKey = Boolean(settingsRef.current.apiKey.trim());
-                callbacksRef.current.onAppendVoiceMessage('assistant', ownKey
-                  ? 'আপনার ROSE টোকেন শেষ, তাই প্রিমিয়াম বন্ধ। এখন আপনার নিজের ফ্রি কী-তে চলছি।'
-                  : 'আপনার ROSE টোকেন শেষ, তাই প্রিমিয়াম বন্ধ। Settings › CONNECTIONS-এ নিজের ফ্রি Gemini কী বসালে আমি ফ্রিতেই চলব, অথবা Settings › MY PLAN থেকে টোকেন নিন।');
+                const ended = /credits|not_premium/.test(liveStopWhy()) ? 'আপনার ROSE টোকেন শেষ, তাই প্রিমিয়াম বন্ধ।' : 'প্রিমিয়াম এখন বন্ধ আছে।';
+                callbacksRef.current.onAppendVoiceMessage('assistant', ended + (ownKey
+                  ? ' এখন আপনার নিজের ফ্রি কী-তে চলছি।'
+                  : ' Settings › CONNECTIONS-এ নিজের ফ্রি Gemini কী বসালে আমি ফ্রিতেই চলব, অথবা Settings › MY PLAN থেকে টোকেন নিন।'));
                 if (ownKey) fastRef.current.onFastFail?.();
                 window.dispatchEvent(new Event('rose-premium-switch')); // his tokens are read again
               });

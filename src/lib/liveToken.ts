@@ -15,13 +15,19 @@ export async function getLiveToken(): Promise<{ token: string | null; reason?: s
   }
 }
 
+/** why the last minute was refused: no_voice_credits = tokens finished · server_ai_off = the MAIN switch went OFF · ai_paused (🔒 Dec 27 2026) */
+let stopWhy = '';
+export const liveStopWhy = () => stopWhy;
 /** one voice credit for each minute of fast voice; false = no credit left (stop the voice) */
 export async function payLiveMinute(): Promise<boolean> {
   try {
     const { data, error } = await supabase.functions.invoke('rose-live-token', { body: { action: 'minute' } });
     if (data?.ok) return true;
     const ctx = (error as any)?.context;
-    if (ctx?.status === 402) return false;
+    if (ctx?.status === 402) {
+      stopWhy = String((await ctx.json?.().catch(() => null))?.reason || '');
+      return false;
+    }
     return true; // network trouble: keep talking, count again next minute
   } catch {
     return true;

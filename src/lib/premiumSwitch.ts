@@ -19,7 +19,7 @@ export function premiumUse(profile: UserProfile | null, isAdmin: boolean, shared
   if (!serverAiOn()) return { on: false, voice: false, text: false };
   // Dec 13 2026 (owner OK): a shop's MANAGER / FULL ACCESS with SHARE ROSE PREMIUM on runs on the owner's Premium
   // (the server checks it again in premium_consume, so this only picks the road; rpc my_shared_premium)
-  if (sharedByShop && !isAdmin && p.ai_paused !== true && !isProfilePremium(profile)) return { on: true, voice: true, text: true };
+  if (sharedByShop && !isAdmin && p.ai_paused !== true && (p.ai_gemini === true || p.ai_groq === true) && !isProfilePremium(profile)) return { on: true, voice: true, text: true };
   // 🔒 Dec 27 2026 13:09 (owner; replaces "the switch alone is enough" of Dec 1): a customer runs on Premium only while the owner
   // switched AI ON for his Gmail AND his Premium runs AND tokens are left. 0 tokens → his own free key by itself (premium_consume says the same).
   if (p.ai_paused === true) return { on: false, voice: false, text: false };

@@ -61,6 +61,10 @@ serve(async (req) => {
     }
 
     const now = Date.now();
+    // 🔒 Dec 27 2026 (owner): asked BEFORE a token is made, and the token lives only as long as his ROSE tokens can pay (never over 30 min)
+    const { data: first } = await service.rpc("premium_consume", { p_user: u.user.id, p_kind: "tts" });
+    if (!first?.ok || first.gemini === false) return json({ ok: false, reason: first?.reason || "ai_paused", voice_left: 0 }, 402);
+    const lifeMin = first.admin ? 30 : Math.min(30, Math.max(1, Math.ceil(Number(first.tokens_left || 0) / 112)) + 1);
     const keys = await geminiKeys(service);
     for (const key of keys) {
       const r = await fetch("https://generativelanguage.googleapis.com/v1beta/auth_tokens", {
@@ -68,7 +72,7 @@ serve(async (req) => {
         headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
         body: JSON.stringify({
           uses: 3, // one try per Live model, plus one reconnect
-          expireTime: new Date(now + 30 * 60 * 1000).toISOString(),
+          expireTime: new Date(now + lifeMin * 60 * 1000).toISOString(),
           newSessionExpireTime: new Date(now + 2 * 60 * 1000).toISOString(),
         }),
         signal: AbortSignal.timeout(8000),

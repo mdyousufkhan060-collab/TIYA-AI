@@ -14,6 +14,7 @@ import { isOurs, onlyShop, shopCraft, shopTalk } from '../_shared/shopMira.ts'; 
 import { managerLine, placesLine } from '../_shared/shopManager.ts'; // Dec 8 2026 (owner): owner-name question -> manager's name
 import { HUMAN_LINE } from '../_shared/freshReply.ts'; // 🔒 Dec 25 2026 15:37 (owner): understand first, answer like a person
 import { NO_REPEAT, noRepeat } from '../_shared/noRepeat.ts'; // Dec 8 2026 (owner): no line twice in one chat
+import { giveBack } from '../_shared/givenKey.ts'; // 🔒 Dec 27 2026
 import { laterReminderLine } from '../_shared/laterBuyer.ts'; // 🔒 Dec 9 2026 (owner OK): ORDERS › LATER (noting is done by later-note)
 import { wrongMoney } from '../_shared/priceGuard.ts'; // 🔒 Dec 13 2026: price check before sending
 import { GUARD_LINE, STRICT_LINE, looksLikeInjection, replyProblem, safeLine } from '../_shared/promptGuard.ts'; // 🔒 Dec 15 2026: prompt-injection / secret-leak guards
@@ -319,11 +320,16 @@ Deno.serve(async (req) => {
     src.info.slice(0, 12000),
   ].filter(Boolean).join('\n');
   // 🔒 Dec 27 2026 (owner): on our key every answer is taken from HIS tokens; none left → his own free key
+  let took: any = null;
   if (src.given && src.owner) {
     const { data: c } = await db.rpc('premium_consume', { p_user: src.owner, p_kind: 'text' });
-    if (!c?.ok) { src.given = false; src.own = src.spare?.gem || src.spare?.groq ? src.spare : { gem: '', groq: '' }; }
+    if (!c?.ok) { src.given = false; src.own = src.spare?.gem || src.spare?.groq ? src.spare : { gem: '', groq: '' }; } else took = c;
   }
   let reply = await gemini(db, system, history, src.own, src.given);
+  if (!reply && took) { // our key gave nothing: his tokens go back, his own free key answers
+    await giveBack(db, src.owner, took);
+    if (src.spare?.gem || src.spare?.groq) { src.given = false; src.own = src.spare; reply = await gemini(db, system, history, src.own); }
+  }
   if (!reply && src.own && (src.own.gem || src.own.groq) && src.id) await ownKeyFailed(db, src.id, src.name, ownFail || 'quota');
   let discountDone = false;
   if (src.autopilot && src.id && /"discount"/.test(reply)) {
