@@ -13,6 +13,8 @@ import { useRefDiscount, withRef } from '../workspace/ShopReferral';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, Crown, Globe, Sparkles } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { planTotals } from '../../utils/yearOffer'; // 🔒 Dec 27 2026: 1-YEAR OFFER
+import { YearOfferLine } from '../site/YearOfferCard';
 import { YearlyPremiumCard } from './YearlyPremiumCard';
 import { STORE_PLANS, STORE_TOTALS, type StorePlanId } from '../../utils/storePlans';
 
@@ -132,6 +134,7 @@ export const WebsitePlanBox: React.FC<{ web: Access; bkash: string; totals: Reco
         <button type="button" className={chip(wPlan === 'starter' && !wLife) + ' flex-1'} onClick={() => { setWPlan('starter'); setWLife(false); }}>1 SHOP</button>
         <button type="button" className={chip(wPlan === 'business' && !wLife) + ' flex-1'} onClick={() => { setWPlan('business'); setWLife(false); }}>3 SHOPS</button>
       </div>
+      {!wLife && <YearOfferLine plan={wPlan === 'business' ? 'business' : 'starter'} />}
       <div className="grid grid-cols-3 gap-1.5">
         {WEB_MONTHS.map((m) => (
           <button key={m} type="button" className={chip(!wLife && wMonths === m) + ' h-auto px-0 py-1.5'} onClick={() => { setWMonths(m); setWLife(false); }}>
@@ -167,7 +170,7 @@ export const MyPlans: React.FC<{ email?: string | null; isAdmin?: boolean; profi
       supabase.rpc('app_yearly_info'),
       supabase.rpc('get_payment_info'),
       supabase.from('premium_plans').select('id,name,price_bdt,months,voice_credits,text_credits,tokens').eq('is_active', true).order('sort'),
-      supabase.from('store_plan_totals').select('plan,months,price'),
+      planTotals(), // 🔒 Dec 27 2026: 1-YEAR OFFER
       supabase.from('store_plan_prices').select('plan,monthly').eq('plan', 'lifetime').maybeSingle(),
     ]);
     const wa = (Array.isArray(w.data) ? w.data[0] : w.data) as Access;
@@ -253,7 +256,7 @@ export const ShopPlanPage: React.FC<{ onPaid?: () => void }> = ({ onPaid }) => {
     const [w, p, t, l] = await Promise.all([
       supabase.rpc('my_website_access'),
       supabase.rpc('get_payment_info'),
-      supabase.from('store_plan_totals').select('plan,months,price'),
+      planTotals(), // 🔒 Dec 27 2026: 1-YEAR OFFER
       supabase.from('store_plan_prices').select('plan,monthly').eq('plan', 'lifetime').maybeSingle(),
     ]);
     const wa = (Array.isArray(w.data) ? w.data[0] : w.data) as Access;

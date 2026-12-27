@@ -7,6 +7,8 @@
 import React, { useState } from 'react';
 import { STORE_DURATIONS } from '../../utils/storePlans';
 import { livePrice } from '../../utils/liveStorePrices';
+import { useYearOffer } from '../../utils/yearOffer'; // 🔒 Dec 27 2026: 1-YEAR OFFER (red card on top while it runs)
+import { DaysLeft, YearOfferCard } from './YearOfferCard';
 
 export const bnNum = (n: number) => Math.round(n).toLocaleString('en-US').replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[+d]);
 /** price per month and the money saved against paying month by month */
@@ -16,14 +18,15 @@ export const perMonth = (live: Record<string, number>, plan: string, m: number) 
 };
 export const SHOPS: Array<['starter' | 'business', string]> = [['starter', '১টা দোকান'], ['business', '৩টা দোকান']];
 
-export const WebPriceTable: React.FC<{ live: Record<string, number>; dark?: boolean }> = ({ live, dark }) => {
+export const WebPriceTable: React.FC<{ live: Record<string, number>; dark?: boolean; inStart?: boolean }> = ({ live, dark, inStart }) => {
+  const offer = useYearOffer();
   const [plan, setPlan] = useState<'starter' | 'business'>('starter');
   const ink = dark ? 'text-white' : 'text-[#14141a]', mute = dark ? 'text-[#b4b4be]' : 'text-[#5b5b66]';
   const line = dark ? 'border-[#34343b]' : 'border-[#dcdce2]', bg = dark ? 'bg-[#121214]' : 'bg-white';
   const green = dark ? 'text-[#4ade80]' : 'text-[#0f7a43]';
   const rows = (p: 'starter' | 'business') => (
     <div className={`border-[1.5px] ${line} ${bg}`}>
-      {STORE_DURATIONS.map((x, i) => {
+      {STORE_DURATIONS.filter((x) => !(offer && x.months === 12)).map((x, i) => {
         const r = perMonth(live, p, x.months);
         return (
           <div key={x.months} className={`flex items-center justify-between gap-3 px-3 py-2.5 ${i ? `border-t ${line}` : ''}`}>
@@ -46,6 +49,7 @@ export const WebPriceTable: React.FC<{ live: Record<string, number>; dark?: bool
           <button key={k} type="button" role="tab" aria-selected={plan === k} onClick={() => setPlan(k)} className={`py-2.5 text-[15px] font-bold ${plan === k ? (dark ? 'bg-white text-black' : 'bg-[#14141a] text-white') : ink}`}>{t}</button>
         ))}
       </div>
+      {offer && <><DaysLeft o={offer} dark={dark} /><YearOfferCard o={offer} plan={plan} dark={dark} start={!inStart} /></>}
       {rows(plan)}
       <p className={`mt-2 text-[13px] leading-relaxed ${mute}`}>যত মাস একসাথে নেবেন, মাসে তত কম। কেনার আগে মোট টাকা দেখাবে।{plan === 'business' ? ' এই প্ল্যানে নিজে ডিজাইন বদলানো যায়।' : ''}</p>
       {live.lifetime > 0 && (

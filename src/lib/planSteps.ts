@@ -5,11 +5,21 @@
  * voice) and agentTalk.ts (ROSE and all four teammates) use it. ROSE's own plans are never mixed in.
  */
 import { livePrices } from '../utils/roseFiles/livePrices';
+import { lastDay } from '../utils/yearOffer';
 
 const MONTHS = [1, 3, 6, 9, 12];
 const bn = (n: number) => Math.round(n).toLocaleString('en-US').replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[+d]);
 const price = (plan: string, m: number) => livePrices().store[`${plan}:${m}`] || 0;
 const life = () => livePrices().store.lifetime || 0;
+
+// 🔒 Dec 27 2026 (owner 15:07): the 1-YEAR OFFER while it runs (the same facts as supabase/functions/_shared/yearOffer.ts)
+const offerOn = () => { const o = livePrices().offer; return o && new Date(o.ends_at).getTime() > Date.now() ? o : null; };
+const OFFER = /অফার|অফাৱ|offer|ডিসকাউন্ট|discount|ছাড়(?!া)|ছাড়(?!া)/i;
+const offerText = (plan: string): string => {
+  const o = offerOn(), p = o?.plans[plan];
+  return o && p ? `১ বছরের অফার চলছে, ${lastDay(o.ends_at)} পর্যন্ত: ${bn(p.full)} টাকার জায়গায় ${bn(p.now)} টাকা (মোট ${bn(o.pct)}% ছাড়), মাসে পড়ে ${bn(p.now / 12)} টাকা। সাথে নিজের .com ডোমেইন ১ বছর ফ্রি।` : '';
+};
+const offerHow = 'আগে ১৫ দিন ফ্রি চালিয়ে দেখবেন, এখন কোনো টাকা লাগবে না।';
 
 let openAt = 0; // the plans were just talked about → "৩ মাস" alone is understood
 const OPEN_MS = 10 * 60 * 1000;
@@ -49,7 +59,7 @@ export function planNamed(m: string): number | 'life' | null {
   return hit.length === 1 ? hit[0] : null; // two lengths = a comparison → the model answers with planStepsLine()
 }
 /** "৩ মাস" / "লাইফটাইম কত" right after the plans were shown */
-export const planFollowUp = (m: string): boolean => Date.now() - openAt < OPEN_MS && m.trim().length < 70 && !OTHER.test(m) && (planNamed(m) !== null || ALL.test(m));
+export const planFollowUp = (m: string): boolean => Date.now() - openAt < OPEN_MS && m.trim().length < 70 && !OTHER.test(m) && (planNamed(m) !== null || ALL.test(m) || (OFFER.test(m) && Boolean(offerOn())));
 
 /** the ready answer for this step ('' = no live price) */
 export function planStep(m: string): string {
@@ -58,11 +68,12 @@ export function planStep(m: string): string {
   openAt = Date.now();
   const plan = THREE.test(m) ? 'business' : 'starter', named = planNamed(m);
   if (ALL.test(m)) return [`${plan === 'business' ? '৩টা' : '১টা'} দোকানের সব প্ল্যান:`, ...MONTHS.map((n) => `• ${bn(n)} মাস: ${bn(price(plan, n))} টাকা`), plan === 'starter' && life() ? `• লাইফটাইম: ${bn(life())} টাকা (একবারই)` : '', 'কোনটা নিতে চান?'].filter(Boolean).join('\n');
+  if (offerOn() && (named === 12 || (named === null && OFFER.test(m))) && !GET.test(m)) return `${offerText(plan)}\n${offerHow} পরের বছর থেকে ১ বছরের দাম ${bn(offerOn()!.plans[plan]?.was || 0)} টাকা।\nএটা দিয়ে শুরু করবেন?`;
   if (named === 'life') return `${lifeLine()}\nপ্রথম ১৫ দিন ফ্রিতে চালিয়ে দেখে নিতে পারেন। এটার সুবিধাগুলো শুনতে চান?`;
   if (named) return GET.test(m)
     ? [one(plan, named), 'এতে পাবেন:', ...FEATURES.map((f) => `• ${f}`), 'এটা দিয়ে শুরু করবেন?'].join('\n')
     : `${one(plan, named)}\nনিজের নামে দোকান, অর্ডার, বিকাশ-নগদ আর কুরিয়ার বুকিং সবই থাকে। এটা দিয়ে শুরু করবেন?`;
-  return `ওয়েবসাইট প্রথম ১৫ দিন ফ্রি, এরপর মাসে ${bn(price(plan, 1))} টাকা থেকে শুরু।\nপ্ল্যান আছে ১ মাস, ৩ মাস, ৬ মাস, ৯ মাস, ১২ মাস আর লাইফটাইম। কোনটা নিতে চান?`;
+  return `ওয়েবসাইট প্রথম ১৫ দিন ফ্রি, এরপর মাসে ${bn(price(plan, 1))} টাকা থেকে শুরু।${offerText(plan) ? `\n${offerText(plan)}` : ''}\nপ্ল্যান আছে ১ মাস, ৩ মাস, ৬ মাস, ৯ মাস, ১২ মাস আর লাইফটাইম। কোনটা নিতে চান?`;
 }
 
 /** for ROSE, MIRA, ARIN, ZAYAN and NAIRA: the facts and the order of the talk */
@@ -70,6 +81,7 @@ export function planStepsLine(): string {
   if (!price('starter', 1)) return '';
   const list = (p: string) => MONTHS.map((n) => `${n}m ${price(p, n)}`).join(' · ');
   return `
-WEBSITE PLANS, STEP BY STEP (live prices in Taka; the same for the whole team; write them in Bangla digits): 1 shop ${list('starter')} · lifetime ${life()} once, domain + hosting free the first year, then 8000 a year. 3 shops ${list('business')}. Saving = months × the 1-month price − the plan's price. Every length has the same things: own shop name, all designs, products, orders, bKash / Nagad, courier booking, fake-order check, hosting, small fixes; 12 months also gives an own .com free for a year.
+WEBSITE PLANS, STEP BY STEP (live prices in Taka; the same for the whole team; write them in Bangla digits): 1 shop ${list('starter')} · lifetime ${life()} once, domain + hosting free the first year, then 8000 a year. 3 shops ${list('business')}. Saving = months × the 1-month price − the plan's price. Every length has the same things: own shop name, all designs, products, orders, bKash / Nagad, courier booking, fake-order check, hosting, small fixes; 12 months also gives an own .com free for a year.${offerOn() ? `
+1-YEAR OFFER RUNNING NOW (the owner's own; also tell it, once, when someone asks the price or an offer): ${offerText('starter')} 3 shops: ${offerOn()!.plans.business?.now} instead of ${offerOn()!.plans.business?.full}. How: open the shop by then at myrosebd.com/start, 15 days free, nothing paid now, the price stays theirs until the free days end. Next year the normal price: 1 shop ${offerOn()!.plans.starter.was}, 3 shops ${offerOn()!.plans.business?.was}. Never another last day.` : ''}
 Order of the talk, one step per answer: (1) price asked → first 15 days free, from the 1-month price, the names of the six plans, "কোনটা নিতে চান?" (2) they name one → only that price and its saving (3) "কী সুবিধা" → 3-5 short lines (4) compare → the two plans in two lines and an honest tip: new and unsure = 1 month, already selling = 6 or 12 (5) "সবগুলো" → all, one per line (6) they choose → start with the free 15 days at myrosebd.com/start, pay after that. LIFETIME, when asked how to run it: the person only collects goods, uploads them and sells; every website or plugin problem is ours to fix. Why 8000 a year later: it is the yearly rent of domain + hosting (every website has it; first year free), not the website's price again. Small fixes are free for life; only a big change costs extra, agreed first. Never all prices at once unless asked, never a discount of your own, never ROSE's own plan next to it. When the owner asks what to tell a customer about the price, write it this way (MIRA's job).`;
 }

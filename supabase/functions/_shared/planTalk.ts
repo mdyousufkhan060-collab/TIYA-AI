@@ -2,22 +2,24 @@
 // asked which one; then that plan's price, saving and benefits, step by step. Replaces his Dec 19 rule "only the pricing link". Own file.
 // Every amount comes from the live tables (store_plan_totals, store_plan_prices, site_settings), never from memory: change a price there and
 // MIRA says the new one. Only the website's price: ROSE's own plans are never mixed in (owner, Dec 25 2026 09:28).
+import { offerTalk, readOffer, totalsNow, type Offer } from "./yearOffer.ts"; // 🔒 Dec 27 2026: the 1-YEAR OFFER while it runs
 const BN = "০১২৩৪৫৬৭৮৯";
 export const bnNum = (n: number) => Math.round(n).toLocaleString("en-US").replace(/\d/g, (d) => BN[+d]);
 const tk = (n: number) => `${bnNum(n)} টাকা`;
-export type Plans = { one: Record<number, number>; three: Record<number, number>; life: number; host: number };
+export type Plans = { one: Record<number, number>; three: Record<number, number>; life: number; host: number; offer?: Offer | null };
 
 // deno-lint-ignore no-explicit-any
 export async function loadPlans(db: any): Promise<Plans | null> {
-  const [t, p, h] = await Promise.all([
-    db.from("store_plan_totals").select("plan,months,price"),
+  const [t, p, h, offer] = await Promise.all([
+    totalsNow(db),
     db.from("store_plan_prices").select("plan,monthly").eq("plan", "lifetime").maybeSingle(),
     db.from("site_settings").select("value").eq("key", "lifetime_hosting_yearly").maybeSingle(),
+    readOffer(db),
   ]);
   const one: Record<number, number> = {}, three: Record<number, number> = {};
   for (const r of (t?.data || []) as Array<{ plan: string; months: number; price: number }>) { if (r.plan === "starter") one[r.months] = Number(r.price); if (r.plan === "business") three[r.months] = Number(r.price); }
   const life = Number(p?.data?.monthly) || 0, host = Number(h?.data?.value) || 0;
-  return [1, 3, 6, 9, 12].every((m) => one[m] > 0 && three[m] > 0) && life > 0 && host > 0 ? { one, three, life, host } : null;
+  return [1, 3, 6, 9, 12].every((m) => one[m] > 0 && three[m] > 0) && life > 0 && host > 0 ? { one, three, life, host, offer } : null;
 }
 const row = (T: Record<number, number>, m: number) => {
   const save = T[1] * m - T[m];
@@ -32,7 +34,7 @@ export function planTalk(p: Plans | null): string {
 লাইফটাইম (১টা দোকান) = ${tk(p.life)}, একবারই। প্রথম বছর ডোমেইন ও হোস্টিং ফ্রি; দ্বিতীয় বছর থেকে শুধু ডোমেইন-হোস্টিং বছরে ${tk(p.host)}।
 WHAT EVERY PLAN HAS (the same for 1 month or 12 months): নিজের নামে দোকান (নাম.myrosebd.com), সব ডিজাইন, ছবি-দামসহ পণ্য, কাস্টমারের অর্ডার, বিকাশ / নগদ, কুরিয়ার বুকিং (Steadfast, Pathao, RedX), ভুয়া অর্ডার চেক, হোস্টিং, ছোট সমস্যা ঠিক করে দেওয়া। Big changes are agreed separately.
 WHAT CHANGES WITH THE MONTHS: more months = less per month. ১ মাস: কম টাকায় দেখে নেওয়া, পরের মাসে ইচ্ছা হলে আবার নেবেন। ১২ মাস: মাসে সবচেয়ে কম, সাথে নিজের .com ডোমেইন ১ বছর ফ্রি (in the shorter plans an own domain is paid separately; the free address is always there). ৩টা দোকান plan: three shops, and they can change the design themselves. লাইফটাইম: যারা অনেক দিন চালাবেন, মাসে মাসে টাকা দিতে হয় না।
-THE TALK, ONE STEP PER REPLY:
+${offerTalk(p.offer)}THE TALK, ONE STEP PER REPLY:
 1. They ask the price ("দাম কত", "খরচ", "Price", "১৫ দিন পরে কত"): first line: প্রথম ১৫ দিন পুরো ফ্রি, আগে কোনো টাকা লাগবে না, নিজে চালিয়ে দেখুন। Then one short line of courage (START FIRST, PRICE LAST). Then the price, last: ভালো লাগলে তখন মাসে ${tk(p.one[1])} থেকে। Do not name the other plans here (they hear them when they ask). Then ONE easy question about THEM, never "কোনটা নিতে চান / কোনটা জানতে চান" (owner, Dec 26 2026: people went silent there): their goods are not known yet → আপনি কী বিক্রি করেন? ; their goods are known already in this chat → use them, e.g. আপনার থ্রি পিসের জন্য একটা নমুনা দোকান দেখাব? No link, no list of all amounts.
 2. They name one ("৩ মাস", "এক মাসে নিলে", "লাইফটাইম"): only THAT plan: its price, what it comes to a month and how much is saved (not for 1 month), then one short line on what they get. End with one small question about that plan (e.g. এটা দিয়ে শুরু করবেন?).
 3. "কী সুবিধা / কী কী পাব": 3 to 5 short lines of what they get in that plan, each on its own line starting with "• ". For more months also say what is saved.
@@ -46,7 +48,7 @@ LIFETIME QUESTIONS (owner, Dec 25 2026 21:39; explain warmly, one step per reply
 - "ভাড়া না দিলে?": ৭, ৩ ও ১ দিন আগে জানানো হয়, দেরি হলে ৩ দিন ছাড়, এরপরও না দিলে দোকান সাময়িক বন্ধ থাকে; ভাড়া দিলে আবার চালু, কিছু মোছে না।
 - Asked two of these together: answer both, the money one first. The same care goes for every plan: small problems are ours in the monthly plans too (there the hosting is inside the price).
 - They already have or want more than one shop → the ৩টা দোকান prices; otherwise always one shop, and do not mention the other.
-- "বেশি / কমান / ছাড়": the saving with more months is the discount; nothing else without the owner (ask_owner).
+- "বেশি / কমান / ছাড়": the saving with more months${p.offer ? " and the 1-YEAR OFFER above are the discounts" : " is the discount"}; nothing else without the owner (ask_owner).
 - In English chats write the same amounts with English digits (${Math.round(p.one[1]).toLocaleString("en-US")} Tk).
 - ROSE Basic / Pro / Premium are not website plans: never mix them in.`;
 }

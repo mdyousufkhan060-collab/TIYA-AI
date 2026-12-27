@@ -73,5 +73,9 @@
 # 2026-12-27 14:20 Oshudhghor also herbal, Ayurvedic, Unani, homeopathy: the team knows it
 # 2026-12-27 14:35 our shops by their one right name; WhatsApp knows the herbal shop too (wa-shop is LOCKED: never in this list without the owner)
 # 2026-12-27 14:40 CALL MIRA (myrosebd.com/call)
+# Dec 27 2026: 1-YEAR OFFER
+fb-webhook --no-verify-jwt
 mira-call --no-verify-jwt
-live-lab --no-verify-jwt
+mira-test --no-verify-jwt
+mira-practice --no-verify-jwt
+mira-draft

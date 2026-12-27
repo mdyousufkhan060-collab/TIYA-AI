@@ -61,6 +61,7 @@ import { WEBSITE_DESIGN_GUIDE, WEBSITE_RULES } from '../../utils/websiteGuides';
 import { SettingsBar } from '../settings/SettingsShell';
 import { SELL_PLANS, STORE_DURATIONS, STORE_PLANS, tk, type StorePlanId } from '../../utils/storePlans';
 import { livePrice, useLiveStorePrices } from '../../utils/liveStorePrices';
+import { YearOfferLine } from '../site/YearOfferCard';
 import { perMonth } from '../site/WebPriceTable'; // 🔒 Dec 25 2026
 import { AutoPilotTab } from './AutoPilot';
 import { VisitorsTab } from './VisitorsTab';
@@ -815,6 +816,7 @@ export const BuyPlan: React.FC<{ current?: Access; onPaid?: () => void; startPla
         )}
         {life && <LifetimeBreakdown lifePrice={lifePrice} dark />}
         {!life && <p className="pt-1 text-[11px] font-bold tracking-wider text-teal-300">2 · HOW LONG</p>}
+        {!life && <YearOfferLine plan={plan === 'business' ? 'business' : 'starter'} dark />}{/* 🔒 Dec 27 2026: 1-YEAR OFFER */}
         {!life && <div className="grid grid-cols-5 gap-1">
           {STORE_DURATIONS.map((d) => (
             <button key={d.months} type="button" onClick={() => setMonths(d.months)} className={`border py-1.5 text-center ${months === d.months ? 'border-teal-400 bg-teal-500/10' : 'border-white/10 bg-black/30'}`}>

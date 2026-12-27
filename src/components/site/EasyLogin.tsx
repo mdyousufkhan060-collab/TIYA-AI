@@ -7,6 +7,7 @@ import React, { useState } from 'react';
 import type { Demo } from '../workspace/StorePanel';
 import { useLiveStorePrices } from '../../utils/liveStorePrices';
 import { bnNum, perMonth, WebPriceTable } from './WebPriceTable';
+import { YearOfferLine } from './YearOfferCard';
 import { maskEmail, switchGmail } from './GoogleAccount';
 
 type P = {
@@ -43,7 +44,8 @@ export const EasyLogin: React.FC<P> = ({ d, pic, demoKey, email, busy, msg, prom
       {plan}
       <div className="mt-3 bg-[#0f7a43] px-3.5 py-2.5 text-white"><b className="block text-[20px] leading-tight">১৫ দিন সম্পূর্ণ ফ্রি</b><span className="text-[14.5px]">এখন কোনো টাকা লাগবে না</span></div>
       <p className="mb-1 mt-3 text-[15px] font-bold text-[#6d0f3f]">১৫ দিন পর ভালো লাগলে</p>
-      {all ? <WebPriceTable live={live} /> : (
+      {!all && <YearOfferLine />}{/* 🔒 Dec 27 2026: 1-YEAR OFFER */}
+      {all ? <WebPriceTable live={live} inStart /> : (
         <>
           {row('১টা দোকান', `১২ মাস একসাথে নিলে মাসে ${bnNum(perMonth(live, 'starter', 12).month)} টাকা`, `মাসে ${bnNum(live['starter:1'] || live.starter)} টাকা`)}
           {row('৩টা দোকান', `১২ মাস একসাথে নিলে মাসে ${bnNum(perMonth(live, 'business', 12).month)} টাকা`, `মাসে ${bnNum(live['business:1'] || live.business)} টাকা`)}

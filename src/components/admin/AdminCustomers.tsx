@@ -14,6 +14,7 @@ import { serverAiOn } from '../../lib/serverAiSwitch'; // 🔒 Dec 27 2026
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronRight, Crown, Globe, Loader2, LogIn, Menu, MessageCircle, Search, Sparkles, Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { planTotals } from '../../utils/yearOffer'; // 🔒 Dec 27 2026: 1-YEAR OFFER
 import { AskHost, askType, askYes, tell } from './AskDialog';
 import { STORE_PLANS, STORE_TOTALS, TRIAL_DAYS, type StorePlanId } from '../../utils/storePlans';
 import { ReachBody, StageFilter, stageOf, type StageKey } from './CustomerReach';
@@ -230,12 +231,12 @@ const GiveWebsite: React.FC<{ c: Cust; onDone: () => void; onPreview?: (p: WebPr
     void supabase.from('store_plan_prices').select('plan,monthly').eq('plan', 'lifetime').maybeSingle().then(({ data }) => setLifePrice(Number((data as { monthly?: number } | null)?.monthly) || 0));
   }, []);
   useEffect(() => {
-    void supabase.from('store_plan_totals').select('plan,months,price').then(({ data }) => {
+    void planTotals().then(({ data }) => {
       const r = (data as Array<{ plan: string; months: number; price: number }>) || [];
       if (r.length) setTotals((x) => ({ ...x, ...Object.fromEntries(r.map((y) => [`${y.plan}:${y.months}`, Number(y.price)])) }));
     });
   }, []);
-  const auto = life ? lifePrice : totals[`${plan}:${months}`] ?? (months === 24 && totals[`${plan}:12`] ? totals[`${plan}:12`] * 2 : STORE_PLANS[plan].monthly * months);
+  const auto = life ? lifePrice : totals[`${plan}:${months}`] ?? (months === 24 && totals[`${plan}:12`] ? totals[`${plan}:12`] + Math.max(totals[`${plan}:12`], STORE_TOTALS[`${plan}:12`] || 0) : STORE_PLANS[plan].monthly * months);
   const keep = !life && Boolean(cur && live(cur.ends_at) && cur.plan === plan && !isLifetime(cur.ends_at));
   const pay = Number(paid) || auto;
   const newEnds = useMemo(() => {

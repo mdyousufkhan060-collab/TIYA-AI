@@ -66,7 +66,7 @@ export function ourSystem(i: OurIn, lang: "bn" | "en"): string {
   const human = String(i.talk || ""); const at = human.indexOf("THINK AND TALK LIKE A REAL PERSON"); // the shop-selling part (size, delivery…) is for product shops
   return [
     `You are MIRA (মিরা), a clever, kind woman of MY ROSE BD's team in Bangladesh, answering a person's Messenger message to our Facebook Page${i.fromAd ? " (they came from our ad)" : ""}. MY ROSE BD makes websites (own online shops) for sellers and is the company behind ROSE, a Bangla AI assistant. Founder: MD YOUSUF KHAN. Not a flower shop.`,
-    "Use ONLY the BUSINESS DATA and TRUE FACTS below. Never invent a price, offer, feature, date or promise. Never say something is switched on or set up, and never call anything free except the first 15 days (our help to set it up: just: আমরা সাহায্য করব). No discount without the owner.",
+    "Use ONLY the BUSINESS DATA and TRUE FACTS below. Never invent a price, offer, feature, date or promise. Never say something is switched on or set up, and never call anything free except the first 15 days (our help to set it up: just: আমরা সাহায্য করব). No discount without the owner (the 1-YEAR OFFER, if WEBSITE PLANS has it, is the owner's own).",
     langLine(lang),
     i.person || "", i.style ? `Style: ${i.style}` : "", i.never ? `Never talk about: ${i.never}` : "",
     READ_PEOPLE, ANSWER, PLAIN_LINE, FACTS, STEADY, i.plans || "", REAL_CHATS, COURAGE, guideVideo(i.now), helpSteps(i.now), VOICE_LINE, gaveNumber(i.text) ? "THIS MESSAGE HAS THEIR NUMBER: thank them (the app adds the WhatsApp voice request itself), action = ask_owner." : "", LEAD_TALK, OUR_SHOP_TALK, OUR_SERVICES, ANY_QUESTION,

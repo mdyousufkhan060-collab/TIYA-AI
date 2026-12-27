@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { livePrice, useLiveStorePrices } from '../../utils/liveStorePrices';
+import { YearOfferSwitch } from './YearOfferSwitch'; // 🔒 Dec 27 2026: 1-YEAR OFFER
 import { SELL_PLANS, STORE_DURATIONS, STORE_PLANS, STORE_TOTALS, TRIAL_DAYS, tk, type StorePlanId } from '../../utils/storePlans';
 
 /**
@@ -415,6 +416,7 @@ export const AdminWebsiteAccessPage: React.FC = () => {
       </div>
 
       <PaymentSms />
+      <YearOfferSwitch />{/* 🔒 Dec 27 2026 */}
       <PlanPrices />
     </div>
   );

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { STORE_PLANS, STORE_TOTALS } from './storePlans';
+import { planTotals } from './yearOffer'; // 🔒 Dec 27 2026: 1-YEAR OFFER
 
 /**
  * Store plan prices (live from the database), with the built-in prices until they load.
@@ -13,7 +14,7 @@ export function useLiveStorePrices(): Record<string, number> {
       const rows = (data as Array<{ plan: string; monthly: number }>) || [];
       if (rows.length) setM((x) => ({ ...x, ...Object.fromEntries(rows.map((r) => [r.plan, Number(r.monthly)])) }));
     });
-    void supabase.from('store_plan_totals').select('plan,months,price').then(({ data }) => {
+    void planTotals().then(({ data }) => {
       const rows = (data as Array<{ plan: string; months: number; price: number }>) || [];
       if (rows.length) setM((x) => ({ ...x, ...Object.fromEntries(rows.map((r) => [`${r.plan}:${r.months}`, Number(r.price)])) }));
     });

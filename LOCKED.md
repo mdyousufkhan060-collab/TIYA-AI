@@ -1608,3 +1608,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 🔒 Dec 27 2026 · OSHUDHGHOR HERBAL · kind `herbal` in stores.js, 3 categories, 18 products, no cure promised, licence / DAR box stays. Note: 2026-12-27-oshudhghor-herbal.md
 - 🔒 Dec 27 2026 · ROSE CALL TEST · desktop/callhelper: one number at a time, he presses call himself, 9-21 h, 6 min, says she is an AI, no voice saved, key never written. Note: 2026-12-27-sim-call-mira.md
 - 🔒 Dec 27 2026 · CALL MIRA · public/call, functions/mira-call, _shared/callBrain.ts, MiraCalls.tsx: free key only, limits in _mira_call_open, no voice kept, admins only. Note: 2026-12-27-call-mira.md
+- 🔒 Dec 27 2026 · 1-YEAR OFFER (owner OK 15:07) · 50% on 12 months for 15 days, ends by itself, never added to the friend discount; every page and the server read store_plan_totals_now, the normal prices stay in store_plan_totals; only an admin can switch it. Note: 2026-12-27-year-offer.md

@@ -1,6 +1,7 @@
 // 🔒 Dec 27 2026 (owner OK on MIRA-call-mockup.png): how MIRA talks when a visitor of myrosebd.com taps CALL MIRA. She SPEAKS, so everything is short.
 // Prices come live from the tables (planTalk.ts), shops from shopPicker. The browser never sees this text: it is locked inside the call's token. Own file.
 import { bnNum, type Plans } from "./planTalk.ts";
+import { offerSay } from "./yearOffer.ts"; // 🔒 Dec 27 2026: the 1-YEAR OFFER while it runs
 import { designKinds } from "./shopPicker.ts";
 
 export const CALL_MODEL = "gemini-3.8-live", CALL_VOICE = "Aoede"; // MIRA's own voice (src/lib/agentTalk.ts)
@@ -8,7 +9,7 @@ export const CALL_MODEL = "gemini-3.8-live", CALL_VOICE = "Aoede"; // MIRA's own
 function prices(p: Plans | null): string {
   if (!p) return "Prices could not be read now: say only that the first 15 days are free and that the price page is on our website.";
   const t = (n: number) => `${bnNum(n)} টাকা`;
-  return `First 15 days completely free, no money before. Then, ONE shop: ${[1, 3, 6, 9, 12].map((m) => `${bnNum(m)} মাস ${t(p.one[m])}`).join(", ")}. THREE shops: ${[1, 3, 6, 9, 12].map((m) => `${bnNum(m)} মাস ${t(p.three[m])}`).join(", ")}. লাইফটাইম (one shop) ${t(p.life)} once; from the second year only domain and hosting, ${t(p.host)} a year. These are the ONLY amounts you may say. Asked "দাম কত": first the 15 free days, then "ভালো লাগলে মাসে ${t(p.one[1])} থেকে", and ask what they sell. Other plans only when they ask.`;
+  return `First 15 days completely free, no money before. Then, ONE shop: ${[1, 3, 6, 9, 12].map((m) => `${bnNum(m)} মাস ${t(p.one[m])}`).join(", ")}. THREE shops: ${[1, 3, 6, 9, 12].map((m) => `${bnNum(m)} মাস ${t(p.three[m])}`).join(", ")}. লাইফটাইম (one shop) ${t(p.life)} once; from the second year only domain and hosting, ${t(p.host)} a year. These are the ONLY amounts you may say. Asked "দাম কত": first the 15 free days, then "ভালো লাগলে মাসে ${t(p.one[1])} থেকে", and ask what they sell. Other plans only when they ask.${offerSay(p.offer)}`;
 }
 
 export function callBrain(p: Plans | null): string {
