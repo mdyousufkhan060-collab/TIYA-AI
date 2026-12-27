@@ -7,4 +7,5 @@
 - Versions: stores.js v=n19 (8 places), humanlook.js v=18.
 - Law (DGDA, Drugs and Cosmetics Act 2023): Ayurvedic, Unani, herbal and homeopathy medicine needs a licence / registration; the seller writes his number in the box.
 - Same day: fb-webhook askGemini order 3.5-flash → flash-lite → flash-latest, 20 s each (a customer had waited 60 s while Google was busy).
-Undo: git revert this commit. Store update: none.
+- 14:30: _shared/rightShopName.ts: old or self-made shop names → the right name, double demo link out.
+Undo: git revert. Store update: none.
