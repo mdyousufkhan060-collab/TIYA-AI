@@ -1625,3 +1625,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 🔒 2026-12-27 19:55 (owner 19:40) · The small round ball moves on every pull, also a hard one: public/pc-bubble.html (setPosition, older app = Windows drag), capabilities/rose.json (needs Windows 1.8.9), phone BallTouch.kt (ROSE 68) · note 2026-12-27-ball-moves-on-every-pull.md
 - 🔒 2026-12-27 20:58 (owner 20:26) · MIRA never silent on a photo (miraEyes.ts second round, askPhoto.ts), candy and birds go to the right shop, sampleAsk.ts · note mira-daily-look.md
 - 🔒 2026-12-27 21:38 (owner 20:46) · right demo shop for 205 everyday goods: _shared/moreGoods.ts + scripts/goods-check.mjs (in the build), ourMira.ts sure hint and cut-off guard · note mira-daily-look.md
+- 🔒 2026-12-27 22:12 (owner 21:01) · MIRA thinks before she answers: _shared/thinkWays.ts, freeFirst.ts · note 2026-12-27-mira-thinks-research.md

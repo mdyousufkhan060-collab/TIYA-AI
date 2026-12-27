@@ -1,0 +1,9 @@
+# MIRA smarter: research and what was changed (owner Dec 27 2026 21:01)
+**Our numbers, Dec 24 evening → Dec 27 21:10** (Messenger of our Page): 120 people, 33 wrote only once, 11 gave a number. After which kind of line people write back: asks what they sell 54 %, asks the number 56 %, price 48 %, sample shop 41 %.
+**Found in the logs of one day:** the good model (Gemini 3.5 Flash) failed 37 times on the free key (busy 13, 20 s without an answer 13, free limit 11). Then Flash-Lite answered, and Flash-Lite thinks at MINIMAL unless told otherwise (Google's table: docs.cloud.google.com … /models/thinking).
+**Changed (live 22:12):** _shared/thinkWays.ts (Flash light + 14 s, Flash-Lite MEDIUM, room for the thinking), mira-test asks the same ways and can compare ({"try":{model,think,max}} or inside a case); freeFirst.ts (first answer always has the 15 free days); "মিলনা" = does not fit; 205 goods (moreGoods.ts).
+**Measured:** 8 hard questions: minimal 6 of 8, 2.3 s each; medium 6 of 8 with clearly fuller answers, 4.2 s each (the two misses: "মিলনা", now taught; p_all wants 14,400 while the offer says 9,000 = old test). After the change 10 of 11 other questions, the 11th is freeFirst.ts.
+**Gemini 3.6 Flash** is newer and has a free tier (ai.google.dev/pricing), but the day's free limit was used up (429). Try it after 14:00 Dhaka (limits start again at midnight Pacific).
+**Others:** Meta Business Agent (June 2026) learns from the business's past chats; Agent-in-the-Loop (arXiv 2510.06674): learning from human answers +8.4 % helpfulness; Storylane, 1,332 sales chats: people who write about five times become customers, a quarter of all questions is the price.
+**Next, in this order:** 1 try 3.6 Flash · 2 LEARN FROM HIS ANSWERS (his own reply in the Facebook app becomes an example, MIRA is quiet meanwhile) · 3 RESULT BOOK (which answer brought a shop) · 4 TWO WAYS, FAIR TRY. (2 and 3 approved Dec 27 18:26.)
+Undo: revert the commit, redeploy fb-webhook.

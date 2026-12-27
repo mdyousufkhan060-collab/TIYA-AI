@@ -6,6 +6,7 @@
 // Website prices: only from _shared/planTalk.ts (owner, Dec 25 2026 21:22; it reads the live price tables).
 import { chatLang, langLine, offLang } from "./replyLang.ts";
 import { designKinds, designUrl } from "./shopPicker.ts";
+import { freeFirst } from "./freeFirst.ts"; // 🔒 Dec 27 2026 22:10
 import { goodsShop } from "./moreGoods.ts"; // 🔒 Dec 27 2026 21:20
 import { sampleAsk } from "./sampleAsk.ts"; // 🔒 Dec 27 2026 20:50
 import { rightShopName } from "./rightShopName.ts"; // 🔒 Dec 27 2026: our shops by their one right name
@@ -109,6 +110,7 @@ export async function ourMira(i: OurIn, ask: Ask): Promise<OurOut | null> {
     j.reply = dropStray(j.reply);
   }
   if (lang === "bn" && j.action === "reply") j.reply = withOffer(String(j.reply || ""), i.plans || "", past);
+  if (j.action === "reply") j.reply = freeFirst(String(j.reply || ""), i.text, past, lang === "bn");
   if (j.action !== "ignore") j.reply = withVideo(String(j.reply || ""), i.text, past, lang, i.now);
   const known = new Set(designKinds().map((d) => d.key)), shown = past.filter((p) => p.me).map((p) => p.body).join("\n");
   const designs = (Array.isArray(j.designs) ? j.designs : []).map(String).filter((k: string) => known.has(k) && !shown.includes(designUrl(k))).slice(0, 1);
