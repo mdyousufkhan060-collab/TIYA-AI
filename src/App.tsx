@@ -265,8 +265,10 @@ export default function App() {
     // instead a calm human pace (about 5–8 s between replies) so it looks like a person, never in a hurry
     // Dec 12 7:17 PM (owner): Business = automatic at once on every new comment (bizCommentReply.ts, MIRA);
     // Personal / Student = only when they ask by voice. The two never work the same way.
+    // 🔒 Dec 27 2026 (his log 10:07 and Dec 25): with 0.45 s between replies Facebook still shows "Posting…" under the new reply and ROSE took her OWN
+    // reply for a new comment and answered it, again and again. Everybody has 5–8 s now, the admin too. Never make it shorter (the app's own fix = ROSE 68).
     const biz = mode === 'business';
-    try { n.run(JSON.stringify({ action: 'replies_allow', on: true, cap: 0, gap: isAdmin ? 450 : 5000, biz })); } catch { /* older phone app */ }
+    try { n.run(JSON.stringify({ action: 'replies_allow', on: true, cap: 0, gap: 5000, biz })); } catch { /* older phone app */ }
     if (biz) void import('./lib/bizCommentReply').then((m) => m.startBizCommentReplies());
   }, [profile, isAdmin]);
 

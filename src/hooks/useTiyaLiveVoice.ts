@@ -1,3 +1,4 @@
+import { jobResult } from '../lib/sameJob';
 import { voiceNow } from '../lib/agentTalk';
 import { isVoiceMuted, setVoiceMuted } from '../lib/voiceMute';
 import { vtrace } from '../lib/voiceTrace';
@@ -759,6 +760,7 @@ export function useTiyaLiveVoice({
   }, [startVoice, stopVoice]);
 
   const sendActionFeedbackToLive = useCallback((feedbackText: string) => {
+    jobResult(feedbackText); // 🔒 Dec 27 2026 (sameJob.ts)
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify({ type: 'text', text: feedbackText }));
     } else void import('../lib/jobDone').then((m) => m.sayDone(feedbackText, 'phone job, talk closed')); // 🔒 Dec 27 2026: the talk closed while she worked → she still says it

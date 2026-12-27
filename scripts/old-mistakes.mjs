@@ -3,6 +3,7 @@
 // and nothing goes live. New mistake fixed = add one line here, with the date. Never take a line out to make a build pass.
 import { build } from 'esbuild';
 import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const stub = { name: 'stub', setup(b) { // the parts that talk to the server or draw the screen are not needed to test the rules
   b.onResolve({ filter: /(^react$|\/supabase$|\/agentTalkNow$|\/agentBrains\/iris$|\/pcAgent$|\/shotTool$)/ }, (a) => ({ path: a.path, namespace: 'stub' }));
@@ -17,6 +18,8 @@ const out = await build({ stdin: { resolveDir: root, contents: `
   export { staleJob, rafiAsked, heardNow } from './src/lib/freshAsk';
   export { saidYes, sendItem } from './src/lib/shotSend';
   export { videoTopic } from './src/lib/videoTopic';
+  export { sameJobAgain, jobResult, resetSameJob } from './src/lib/sameJob';
+  export { doneLine } from './src/lib/jobDone';
   export { lookFromWords, LOOK_COLORS } from './src/lib/roseLook';
   export { COURAGE, tapsFor } from './supabase/functions/_shared/tapTalk';` }, bundle: true, write: false, format: 'esm', platform: 'node', plugins: [stub], logLevel: 'error' });
 globalThis.window ??= globalThis;
@@ -25,7 +28,12 @@ const last = { text: 'ঠিক আছে।', at: 0 };
 const taps = (q, ...r) => m.tapsFor(q, true, ...r).length;
 const beforeApp = m.appTurn(''); m.appSpoke();
 m.staleJob('take_screenshot', { action: 'take' }, 'একটা স্ক্রিনশট নাও');
+const phone = (app) => m.sameJobAgain('trigger_phone_action', { action: 'open_app', app });
+m.resetSameJob(); const first = phone('open latest post comments'), second = phone('reply all comments'); m.jobResult('Action result: SUCCESS — সব রিপ্লাই কমপ্লিট: 8টা'); const third = phone('reply all comments');
 const list = [
+  ['Dec 27 · said "রিপ্লাই দিচ্ছি" nine times and never the result', first === null && second?.scheduling === 'SILENT' && /8টা/.test(String(third?.result))],
+  ['Dec 27 · sat silent when the talk had closed during a job', m.doneLine('Action result: SUCCESS — x').length > 5 && m.doneLine({ ok: false }).length > 5],
+  ['Dec 27 · admin pace so short that she answered her own reply', !/gap: isAdmin/.test(readFileSync(root + 'src/App.tsx', 'utf8'))],
   ['Dec 26 · silent after a job (colour changed, no voice)', m.appTurn('') === true && beforeApp === false],
   ['Dec 26 · his own words are never taken as an app turn', m.appTurn('গান চালাও') === false],
   ['Dec 22 · a cough or half word was answered', m.isFragment('ও', last) && m.isFragment('তোমরা', last)],

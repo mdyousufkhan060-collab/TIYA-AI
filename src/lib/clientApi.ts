@@ -1,4 +1,5 @@
 import { voiceJob } from './jobDone'; // 🔒 Dec 27 2026
+import { sameJobAgain } from './sameJob'; // 🔒 Dec 27 2026
 import { playVoiceRule } from './playVoiceRule'; // 🔒 Dec 21 2026: Play app never claims to comment/post
 import { getLiveToken, reportLiveUsage } from './liveToken';
 import { spokenName } from '../utils/spokenName';
@@ -1983,6 +1984,7 @@ export class LocalLiveSocket {
         if (ask) { this.sendTool(call.id, call.name, { ok: false, instruction: 'He only asked you to change your colour / look. No phone or PC job is needed. If change_look was not called yet, call it now; then one short warm Bangla line about your new look.' }); continue; }
       }
       { voiceJob(); heardNow(this.turnHeard); const old = staleJob(call.name, call.args as Record<string, unknown>, this.turnHeard); if (old) { vtrace('old_job', `${call.name}: ${this.turnHeard.slice(0, 40)}`); this.sendTool(call.id, call.name, { ok: false, instruction: old }); continue; } } // 🔒 Dec 26 2026 (freshAsk.ts)
+      { const twice = sameJobAgain(call.name, call.args as Record<string, unknown>); if (twice) { vtrace('same_job', String(twice.status)); this.sendTool(call.id, call.name, twice); continue; } } // 🔒 Dec 27 2026 (sameJob.ts)
       if (call.name === 'change_look') { this.turnLook = true; this.lookAskAt = Date.now(); }
       { const wl = workLine(call.name, call.args); const now = Date.now(); if (wl && !(wl === lastWork.t && now - lastWork.at < 20000)) { lastWork.t = wl; lastWork.at = now; this.emit({ type: 'notice', text: wl }); } } // 🔒 Dec 10 2026 17:20: who is doing what, in the chat
       if (call.name === 'pc_control' || call.name === 'pc_task') this.turnPc = true; // call_big_rose: the same job went to the PC twice (21:38)
