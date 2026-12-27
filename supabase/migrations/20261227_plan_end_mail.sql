@@ -43,5 +43,5 @@ revoke all on function public._plan_end_mail_list() from public, anon, authentic
 grant execute on function public._plan_end_mail_list() to service_role;
 select cron.unschedule(jobid) from cron.job where jobname = 'plan-closed-watch';
 select cron.schedule('plan-closed-watch', '14 3 * * *', $c$select public._plan_closed_watch()$c$);
--- THE MAIL TIMER IS NOT SET HERE: it starts only after the owner has seen the mail and said yes:
--- select cron.schedule('plan-end-mail', '20 3 * * *', $c$select net.http_post(url:='https://ukgwipazzjstjkdfaozg.supabase.co/functions/v1/plan-end-mail', body:='{}'::jsonb, headers:=jsonb_build_object('Content-Type','application/json','x-cron-key',(select value from public.cron_keys where name='jobs')), timeout_milliseconds:=60000)$c$);
+-- THE MAIL TIMER: set on Dec 27 2026 16:27 after the owner saw the mail and said yes (16:23):
+select cron.schedule('plan-end-mail', '20 3 * * *', $c$select net.http_post(url:='https://ukgwipazzjstjkdfaozg.supabase.co/functions/v1/plan-end-mail', body:='{}'::jsonb, headers:=jsonb_build_object('Content-Type','application/json','x-cron-key',(select value from public.cron_keys where name='jobs')), timeout_milliseconds:=60000)$c$);

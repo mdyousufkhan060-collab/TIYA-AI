@@ -12,3 +12,4 @@ The mail timer (cron plan-end-mail) is NOT set until the owner says yes to the m
 Rolled-back SQL with a moved end date: see the note in LOCKED. Undo: unschedule both crons.
 ## 16:25 new look (owner 16:21: "সাজাও সুন্দর করে")
 Three day boxes, the shop's products and orders, what happens when (with the closing minute), "at least 1 month everything is kept", WhatsApp logo, square. _plan_end_extra(email) gives the numbers (server only). Timer still OFF until his yes.
+- 16:27 TIMER ON (owner 16:23: "ঠিক আছে ওকে এভাবে তাহলে তৈরি কর"): cron plan-end-mail 09:20 Dhaka. First mail Jan 3 2027. Off: select cron.unschedule('plan-end-mail').
