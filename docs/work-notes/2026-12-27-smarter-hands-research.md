@@ -15,3 +15,8 @@
 ## 17:15 TEST BOOK on his laptop, started (his yes 16:31). Job 1 "স্ক্রিনে কী কী আছে বলো"
 - 1st try (16:36): no answer, no reason. The PC chat never showed a failed answer → chatErrorLine.ts.
 - 2nd try (16:58): picture there in 3 s, then 45 s and "পড়তে পারছি না". Only the big Gemini models were asked, their small free limit was over; each was asked twice (geminiQuick took "limit" for "no thinking setting"). Now the light models read first, 14 s at most each, a model at its limit rests; if no picture can be read the real names of the window are told; the reason goes to system_logs source pc_eyes (no picture, no words).
+
+### TEST BOOK, laptop, Dec 27 17:11–17:40
+- 1 "স্ক্রিনে কী আছে": now looks for real (screenAsk.ts) and says it; 30 s → second model after 5 s (hedge.ts). It called ROSE's own chat "Claude" → told which window is her own.
+- 2 "ক্যালকুলেটর খুলে ১২৫ গুণ ৪৮": opened, then `py.ui_press "One"` failed twice and she gave up → pcPressBack.ts (click by place; whole sum typed).
+Undo: remove the placeOf line and CALC_WAY in pcAgent.ts, the screenAsk block in clientApi.ts, firstAnswer in pcVision.ts.

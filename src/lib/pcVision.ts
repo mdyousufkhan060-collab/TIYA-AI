@@ -4,6 +4,7 @@
  * the thing is, and clicks that place ("click_xy"). Idea from Microsoft UFO2 (names + picture). Needs ROSE.exe 1.5.0
  * and his own Gemini key (Settings › CONNECTIONS). Own file; used by pcAgent.ts.
  */
+import { firstAnswer } from './hedge'; // 🔒 Dec 27 2026
 import { pcStep } from './pcAgent';
 import { loadSettings } from '../utils/storage';
 import { agentModels } from './agentSkills'; // Dec 7 2026 (owner OK): Gemini 3.5 Flash (computer use) first
@@ -108,13 +109,17 @@ export async function askPicture(img: string, ask: string, maxTokens: number): P
     // 🔒 Dec 27 2026 17:10 (test on his laptop: 45 s of silence, then "পড়তে পারছি না"): only the big models were asked and their small free limit was
     // over. The light models see pictures too: first for "what is there", after the big ones for "which button". A model at its limit rests (ownKeyModels.ts).
     const big = await agentModels(key), light = FREE_TEXT_MODELS.filter((m) => /lite/.test(m)).slice(0, 3);
-    for (const model of modelsNow(Array.from(new Set(maxTokens >= 300 ? [...light, ...big] : [...big.slice(0, 2), ...light, ...big.slice(2)]))).slice(0, 5)) {
+    const order = modelsNow(Array.from(new Set(maxTokens >= 300 ? [...light, ...big] : [...big.slice(0, 2), ...light, ...big.slice(2)]))).slice(0, 5);
+    const one = async (model: string): Promise<string> => {
       try {
         const t = await soon(quickGemini(key, model, { contents: [{ role: 'user', parts: [{ inlineData: { mimeType: 'image/jpeg', data: img } }, { text: ask }] }], generationConfig: { temperature: 0 } }, maxTokens), 14000);
         if (t) { modelWorked(model); return t; }
         lastPicErr = `${model}: খালি উত্তর`;
       } catch (e) { modelFailed(model, Number((e as { status?: number })?.status) || 0, (e as Error)?.message); picFails.push(`${model} ${String((e as Error)?.message || e).slice(0, 90)}`); lastPicErr = `${model}: ${String((e as Error)?.message || e).slice(0, 120)}`; }
-    }
+      return '';
+    };
+    if (maxTokens >= 300) { const t = await firstAnswer(order, one); if (t) return t; } // reading: the first who answers (hedge.ts)
+    else for (const model of order) { const t = await one(model); if (t) return t; }
   }
   // 🔒 Dec 13 2026 (owner PC test: his free key hit today's limit → "স্ক্রিন পড়া গেল না (429)"): his own key first, then
   // ROSE's server (rose-vision, the admin's keys) for ROSE Premium users — the screen is never left unread

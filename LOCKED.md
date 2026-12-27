@@ -1616,3 +1616,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 🔒 2026-12-27 17:00 · PC chat: when an answer fails, the reason stands in the chat in simple Bangla (src/lib/chatErrorLine.ts, effect in App.tsx after desktopMode)
 - 🔒 2026-12-27 17:15 · ROSE's eyes on a free key: light Gemini models read the screen first, a model at its limit rests, names of the window when no picture can be read (pcVision.ts askPicture, pcAgent.ts think, pcEyes.ts seePc, geminiQuick.ts)
 - 🔒 2026-12-27 17:25 · "স্ক্রিনে কী আছে" typed → looks at once and says it (src/lib/screenAsk.ts, first in /api/gemini/chat); chat never waits on a model at its limit (modelsNow)
+- 🔒 2026-12-27 17:40 · PC jobs: a button not pressed by name is clicked by its place (pcPressBack.ts), Calculator types the whole sum, reading the screen asks a second model after 5 s (hedge.ts)

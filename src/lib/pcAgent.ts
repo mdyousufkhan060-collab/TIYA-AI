@@ -26,6 +26,7 @@ import { groqChat, getGroqKey } from './geminiRest';
 import { loadSettings } from '../utils/storage';
 import { afterPcJob } from './pcBubble';
 import { pcWatch, peekPc, PC_EYES, PRIVATE, type El } from './pcEyes'; // 🔒 Dec 27 2026
+import { placeOf, CALC_WAY } from './pcPressBack'; // 🔒 Dec 27 2026
 import { bestProfile } from './profileMatch';
 import { quickGemini } from './geminiQuick';
 import { stopPcTour } from './pcTour';
@@ -137,7 +138,7 @@ Rules: if the open window is ROSE itself, first open or focus the app the job ne
 CHECK BEFORE DONE (Dec 10 2026, owner: "নিখুঁতভাবে"): before {"do":"done"}, look at the newest window list (or use state / wait) and make sure the result is REALLY there (the setting shows ON, the file / page is open, the text is typed). If it is not, try ONE other way (find, map, click_at); if it still fails, stop and say honestly what did not work — never say done for something you did not see.
 if the next step would send, post, pay, buy, delete or close something and the job was not confirmed, reply {"do":"ask","say":"short Bengali question"}.`;
 // Dec 7 2026 12:15 (owner): the agent thinks with the full "work like Claude" map (roseFiles/pcLikeClaude.ts)
-const SYS_FULL = `${SYS}\n\n${PC_LIKE_CLAUDE}\n\n${PC_BROWSE}\nReply ONLY with the JSON step described above.`;
+const SYS_FULL = `${SYS}\n\n${PC_LIKE_CLAUDE}\n\n${PC_BROWSE}\n${CALC_WAY}\nReply ONLY with the JSON step described above.`;
 
 // Dec 6 2026 (owner OK, pc_bar_before_after): longer jobs (was 12 steps) and a STOP from PC › Live work or "থামো"
 const MAX_STEPS = 30;
@@ -698,7 +699,9 @@ ${view.slice(0, 6000)}`, 120, PRIVATE.test(String(scr.result?.title || '')) ? ''
       if (['find', 'menu', 'set', 'state', 'wait', 'map', 'press'].includes(a.do)) {
         const kind = `py.ui_${a.do}`;
         const payload: Record<string, unknown> = a.do === 'wait' ? { text: String(a.text || a.name || ''), until: a.until === 'gone' ? 'gone' : 'here', secs: 8 } : { name: String(a.name || ''), to: String(a.to ?? '') };
-        const r = await run(uid, pc.id, { type: kind, payload, yes });
+        let r = await run(uid, pc.id, { type: kind, payload, yes });
+        // 🔒 Dec 27 2026: pressing by name failed → the same button is clicked by its place (pcPressBack.ts)
+        if (a.do === 'press' && r.status !== 'done' && !r.result?.needs_yes && !/হাত দেয় না/.test(r.text)) { const at = placeOf(els, String(a.name || '')); if (at !== null) r = await run(uid, pc.id, { type: 'click', payload: { i: at }, yes }); }
         if (r.result?.needs_yes) return { ok: false, needs_yes: true, steps: done, question: r.text, instruction: 'Ask him this in one short Bengali line; call pc_task again with confirmed=true only if he says yes.' };
         const old = /Python helper করে না|Python helper চালু নেই/.test(r.text);
         const items = Array.isArray(r.result?.items) ? ` ITEMS: ${(r.result.items as string[]).slice(0, 60).join(' | ')}` : '';
