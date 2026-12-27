@@ -35,3 +35,4 @@ Undo: delete the folder. Store update: none now.
 - Yes: Amber IT (09611, page says 35 paisa + 15% VAT, its FAQ 40), BTCL Alaap (09698, about 35). App, mobile number + NID, no expiry of the balance. Rates looked up Dec 27.
 - For MIRA the app alone is not enough: we need the SIP login (server, user, password) and their word that an AI may talk on it. With SIP: no phone, no Bluetooth, no VB-CABLE; runs on any PC that is on. Nothing bought, nothing opened; NID and password only by him.
 - He asks the company first; until then the Bluetooth way waits.
+- 16:20: his yes; the 4 questions were mailed to support@amberit.com.bd (from his Outlook sign-in, sender = his Gmail, so an answer lands in Gmail; Gmail connector not connected yet). Look on Dec 28 12:10. He asks: "for everybody too?" → plan: every shop its own 096 number and its own balance in its own name, never ours shared; ask the company first.
