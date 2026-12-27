@@ -89,3 +89,4 @@
 # 2026-12-27 20:12 the new ad asks how many orders a day: a bare number is orders, not products (leadTalk.ts rule 10)
 # 20:35 test copy first: photo eyes, candy and birds words
 mira-test --no-verify-jwt
+# 20:52 test copy: sampleAsk.ts
