@@ -20,7 +20,7 @@ import { dropAsked, noSpeedPromise, STEADY, steadyNow } from "./steadyAnswers.ts
 import { OUR_SERVICES } from "./ourServices.ts"; // 🔒 Dec 26 2026: what we do, and that we run no adverts for others
 import { REAL_CHATS } from "./realChats26.ts"; // 🔒 Dec 26 2026: the moments that keep coming back
 import { guideVideo } from "./guideVideo.ts"; // 🔒 Dec 26 2026 10:32: "how is it done" → our YouTube guide
-import { ANY_QUESTION, trueWords } from "./anyQuestion.ts"; // 🔒 Dec 27 2026: any kind of question, honestly
+import { ANY_QUESTION, dropStray, strayScript, trueWords } from "./anyQuestion.ts"; // 🔒 Dec 27 2026: any kind of question, honestly
 import { COURAGE } from "./tapTalk.ts"; // 🔒 Dec 26 2026 08:27: free days and courage first, price last
 import { calmReply, chatSense } from "./chatSense.ts"; // 🔒 Dec 25 2026 15:37: remembers what was already said and asked
 
@@ -90,9 +90,10 @@ export async function ourMira(i: OurIn, ask: Ask): Promise<OurOut | null> {
   let j = parse(await ask(system, user));
   if (!j || typeof j.reply !== "string") j = parse(await ask(system, user));
   if (!j || (typeof j.reply !== "string" && j.action !== "ignore")) return null;
-  if (offLang(j.reply, lang)) { // wrong language → once more, only the wording
+  if (offLang(j.reply, lang) || strayScript(j.reply)) { // wrong language → once more, only the wording
     const k = parse(await ask(`${langLine(lang)}\nRewrite the reply in that language with the same meaning, links and length. Return ONLY JSON {"reply":""}`, `CUSTOMER: ${i.text}\nREPLY: ${j.reply}`));
     if (k && typeof k.reply === "string" && k.reply.trim() && !offLang(k.reply, lang)) j.reply = k.reply;
+    j.reply = dropStray(j.reply);
   }
   const known = new Set(designKinds().map((d) => d.key)), shown = past.filter((p) => p.me).map((p) => p.body).join("\n");
   const designs = (Array.isArray(j.designs) ? j.designs : []).map(String).filter((k: string) => known.has(k) && !shown.includes(designUrl(k))).slice(0, 1);

@@ -28,3 +28,8 @@ export function trueWords(reply: string): string {
     .replace(/বয়সের কোনো বাধা নেই/g, "১৮ বছরের কম হলে মা-বাবা বা অভিভাবকের Gmail দিয়ে খুলতে হয়")
     .replace(/বয়সের কোনো বাধা নেই/g, "১৮ বছরের কম হলে মা-বাবা বা অভিভাবকের Gmail দিয়ে খুলতে হয়");
 }
+
+/** a letter of a neighbour's script (Hindi, Telugu, Tamil …) inside a Bangla or English reply: the model slips now and then ("చూడুন") */
+const STRAY = /[\u0900-\u0963\u0966-\u097F\u0A00-\u0DFF\u0E00-\u0E7F]/;
+export const strayScript = (t: string) => STRAY.test(String(t || ""));
+export const dropStray = (t: string) => String(t || "").split(/( +|\n)/).filter((w) => !STRAY.test(w)).join("").replace(/ {2,}/g, " ");
