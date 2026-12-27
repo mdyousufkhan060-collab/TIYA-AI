@@ -16,7 +16,18 @@ async function template(host) {
   return TPL;
 }
 
+// 🔒 Dec 27 2026: a link in a Bangla message ("myrosebd.com/start। " or "/start-এ") carried the Bangla letters into the address and people landed
+// on a page that does not exist. The Bangla tail is cut off and they go to the page that was meant. Only our own site.
+export function withoutBanglaTail(url) {
+  const [path, q] = String(url || '').split('?');
+  let p; try { p = decodeURIComponent(path); } catch { return ''; }
+  const m = /^(\/[A-Za-z0-9][A-Za-z0-9/_-]*?)[-–—,.;:'"“”‘’)\]]*[\u0964\u0965\u0980-\u09FF].*$/u.exec(p);
+  return m && !m[1].startsWith('//') ? m[1] + (q ? '?' + q : '') : '';
+}
+
 export default async function handler(req, res) {
+  const clean = withoutBanglaTail(req.url);
+  if (clean) { res.statusCode = 302; res.setHeader('Location', clean); res.setHeader('Cache-Control', 'no-store'); return res.end(); }
   const host = /^[a-z0-9.-]+$/i.test(String(req.headers.host || '')) ? req.headers.host : 'www.myrosebd.com';
   try {
     let html = await template(host);
