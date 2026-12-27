@@ -18,3 +18,9 @@ Undo: delete the folder. Store update: none now.
 - Order of the test: his Infinix + Phone Link first (proves sound + MIRA), then the button phone.
 - CORRECTED by the owner 14:54: 01777885978 is NOT his personal SIM. It was bought for the business; WhatsApp banned it, normal calls are separate. No second SIM needed; MIRA may answer every call on it. WhatsApp calls later go on 01719188777, not on this one.
 - Calling out: only people who gave their number themselves, once each, 9-21 h, after ONE yes from him for that day's list. Never buying lists, never more than one call at a time.
+
+## 15:48 owner: "সিমের কাজটা কমপ্লিট করো, ওয়াইফাই দিয়ে কানেক্ট করে দিয়েছি"
+- What is online is the ThinkPad laptop, not the home PC. Seen there 15:50: Bluetooth ON; paired list shows keyboard, speaker, two earbuds, no phone in the part that could be seen; Phone Link is not linked to any phone (it asks for sign-in/QR; signed in as MD IMTIAZ KHAN). Python 3.12 is there.
+- Put on the Desktop: folder "ROSE Call" (1 SETUP.bat, 2 CALL TEST.bat, check.py writes check.txt, which can be read from here).
+- Left: he runs SETUP, installs VB-CABLE (his yes, admin, restart), links the Infinix in Phone Link, first call to his own second phone. Then the button phone with our own connector. The laptop has Bluetooth, so no dongle is needed for the test.
+
