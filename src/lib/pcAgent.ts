@@ -595,7 +595,8 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
       if (a.do === 'done' && done.length && !verified) {
         verified = true;
         const v = parse(await think('You check a PC job. From the JOB, the steps and the OPEN WINDOW now, is the job visibly finished? Reply ONLY JSON {"do":"yes"} or {"do":"no","say":"what is still missing, short English"}.', `JOB: ${task}
-STEPS:
+${asksFact(task) ? `This is a QUESTION, nothing has to be changed or sorted. HER ANSWER: "${String(a.say || '').slice(0, 300)}". Say yes when the window or the steps show it is true.
+` : ''}STEPS:
 ${done.slice(-8).join('\n')}
 
 ${view.slice(0, 6000)}`, 120, PRIVATE.test(String(scr.result?.title || '')) ? '' : (await peekPc())?.img || ''));
@@ -723,7 +724,7 @@ ${view.slice(0, 6000)}`, 120, PRIVATE.test(String(scr.result?.title || '')) ? ''
       const line = `${a.do}${a.i !== undefined ? ' [' + a.i + ']' : ''}${elName ? ' "' + String(elName).slice(0, 50) + '"' : ''}${a.name ? ' ' + a.name : ''}${a.url ? ' ' + a.url : ''}${a.keys ? ' ' + a.keys : ''} → ${r.text}`;
       const extra = r.result?.items ? ` ITEMS: ${(r.result.items as string[]).slice(0, 60).join(', ')}` : r.result?.options ? ` OPTIONS: ${(r.result.options as string[]).join(' | ')}` : '';
       done.push(line + extra); onStep?.(r.text);
-      if (a.do === 'open_app' || a.do === 'open_url') await new Promise((s) => setTimeout(s, 1500));
+      if (a.do === 'open_app' || a.do === 'open_url' || a.do === 'open_path') await new Promise((s) => setTimeout(s, 1500));
     }
     return { ok: false, steps: done, instruction: `Say ROSE did ${MAX_STEPS} steps but the job may not be finished; ask him to check the PC.` };
     } finally {

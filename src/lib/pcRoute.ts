@@ -278,7 +278,8 @@ async function routePcInner(message: string): Promise<string | null> {
     // Dec 5 2026: an older PC app does not know a new job yet → say so plainly
     if (/এখনো জানে না/.test(said)) return 'এই কাজটা পিসির ROSE-এর নতুন আপডেট (Microsoft Store, 1.7.0.0) এলে চালু হবে।';
     // Dec 7 2026 (owner test): say the last thing ROSE tried, not a guess that the app is off
-    const last = Array.isArray(r?.steps) && r.steps.length ? String(r.steps[r.steps.length - 1]).replace(/\s+/g, ' ').slice(0, 160) : '';
+    const real = Array.isArray(r?.steps) ? r.steps.filter((x: unknown) => !/^(CHECK:|nothing changed)/.test(String(x))) : []; // her own notes are not for him
+    const last = real.length ? String(real[real.length - 1]).replace(/\s+/g, ' ').slice(0, 160) : '';
     return said ? `পিসিতে কাজটা হয়নি: ${said}` : last ? `পিসিতে কাজটা শেষ করতে পারিনি। শেষ চেষ্টা: ${last}` : 'পিসিতে কাজটা করতে পারিনি, ROSE অ্যাপ চালু আছে কিনা দেখো।';
   } catch {
     return null;
