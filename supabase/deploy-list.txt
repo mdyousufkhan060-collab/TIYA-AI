@@ -54,7 +54,5 @@
 # 2026-12-27 test: the new 16 shops in MIRA
 # 2026-12-27 same, "তুলতে আর বিক্রি করতে পারবেন" always said; test copy again
 # 2026-12-27 02:20 live: the new 16 shops (MIRA in Messenger, website chat, reserved names)
-fb-webhook --no-verify-jwt
-rose-chat --no-verify-jwt
-store-subdomain --no-verify-jwt
-mira-practice --no-verify-jwt
+# 2026-12-27 08:35 any kind of question answered honestly (test copy first)
+mira-test --no-verify-jwt
