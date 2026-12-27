@@ -11,3 +11,10 @@ Undo: delete the folder. Store update: none now.
 - Button phone: Phone Link takes only Android 10+ / iPhone, so not with the laptop way. With a Linux box it can work if the phone has Bluetooth calling (joins a car or an earbud); never tested by us, each model differs.
 - No laptop: a small box always on (Raspberry Pi Zero 2 W about 4,500 Tk in several BD shops Dec 27, others ask 8,500-13,750) + USB Bluetooth dongle (the Pi's own Bluetooth sends call sound elsewhere) + card, charger, Wi-Fi. rose_call.py's talk part stays, only the sound part changes. Buy nothing before the laptop test is good.
 - All day without any machine: CALL MIRA button on the website (mockup waits for his OK).
+
+## 14:26 owner decided: home PC (desktop, can stay on) + his button phone (has Bluetooth and a headphone jack) + SIM 01777885978
+- MIRA should call the people who gave a number, and pick up who calls that SIM. Minutes will be on the SIM. WhatsApp calls later, after Meta's permission. First only he checks, then for everybody.
+- Phone Link does not take button phones. Ways, in this order: (1) our own small connector with Windows' PhoneLineTransportDevice (free; packaged app + phoneLineTransportManagement, developer mode; answers and dials with PhoneLine.Dial); (2) "Thy Phone" from the Microsoft Store, says it takes classic Nokia phones and tel: links, about $3.69 (BUY ONLY WITH HIS YES); (3) headphone cable phone <-> PC sound card (sound only, no dialling). rose_call.py stays the same for all three.
+- Order of the test: his Infinix + Phone Link first (proves sound + MIRA), then the button phone.
+- Told him: 01777 is his own number; with the SIM at home his calls and OTPs go there → a separate SIM is better later.
+- Calling out: only people who gave their number themselves, once each, 9-21 h, after ONE yes from him for that day's list. Never buying lists, never more than one call at a time.
