@@ -4,6 +4,7 @@
 // links — free, no AI. Nothing matched → MIRA asks what business they run (OUR_DESIGNS_LINE). Own file; used by
 // fb-webhook (Messenger) and later the WhatsApp inbox. Add a line here when a new demo design is added.
 import { replyBn } from "./replyLang.ts";
+import { goodsShop } from "./moreGoods.ts"; // 🔒 Dec 27 2026 21:20: 81 more everyday goods
 import { RANGE, RANGE_RULE } from "./shopRange.ts"; // 🔒 Dec 25 2026: what each design can sell
 
 export type Design = { key: string; name: string; bn: string; words: RegExp };
@@ -45,10 +46,11 @@ export function pickDesigns(text: string): Design[] {
   // 🔒 Dec 25 2026: an English word counts only from its start ("Price" got the grocery shop because of "rice"), and হোটেল is not তেল
   const hit = (re: RegExp, s: string) => { for (const m of s.matchAll(new RegExp(re.source, re.unicode ? "giu" : "gi"))) { const a = s[(m.index ?? 0) - 1] || ""; if (/^[a-z]/i.test(m[0]) && /[a-z]/i.test(a)) continue; if (m[0] === "তেল" && a) { if (/\p{L}|\p{M}/u.test(a)) continue; } return true; } return false; };
   const by = (re?: RegExp) => Boolean(re) && (hit(re!, t) || hit(re!, two) || hit(re!, one));
+  const sure = D.find((d) => d.key === goodsShop(t)); // Dec 27 2026: named exactly → that shop first
   const main = D.filter((d) => by(d.words)), more = D.filter((d) => !main.includes(d) && by(RANGE[d.key]?.words)); // Dec 25 2026: shopRange.ts
   // 🔒 Dec 27 2026: "সব রকম পণ্য", "মিক্সড", "৯৯ টাকার দোকান" → three wide shops (every shop takes every kind of product)
-  if (!main.length && !more.length && by(MIX)) return (/৯৯/.test(t) ? ["thalabati", "fashionhub", "gadgetzone"] : ["fashionhub", "thalabati", "gadgetzone"]).map((k) => D.find((d) => d.key === k)!);
-  return [...main, ...more].slice(0, 3);
+  if (!sure && !main.length && !more.length && by(MIX)) return (/৯৯/.test(t) ? ["thalabati", "fashionhub", "gadgetzone"] : ["fashionhub", "thalabati", "gadgetzone"]).map((k) => D.find((d) => d.key === k)!);
+  return [...new Set([...(sure ? [sure] : []), ...main, ...more])].slice(0, 3);
 }
 
 /** a ready free reply with the matching designs, or null (then MIRA asks what business they run) */

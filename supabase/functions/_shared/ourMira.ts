@@ -6,6 +6,7 @@
 // Website prices: only from _shared/planTalk.ts (owner, Dec 25 2026 21:22; it reads the live price tables).
 import { chatLang, langLine, offLang } from "./replyLang.ts";
 import { designKinds, designUrl } from "./shopPicker.ts";
+import { goodsShop } from "./moreGoods.ts"; // 🔒 Dec 27 2026 21:20
 import { sampleAsk } from "./sampleAsk.ts"; // 🔒 Dec 27 2026 20:50
 import { rightShopName } from "./rightShopName.ts"; // 🔒 Dec 27 2026: our shops by their one right name
 import { RANGE_RULE } from "./shopRange.ts"; // 🔒 Dec 25 2026: what each design can sell
@@ -79,11 +80,13 @@ export function ourSystem(i: OurIn, lang: "bn" | "en"): string {
     "Never ask for passwords or card numbers, never tell anyone to send money. At most one emoji. Plain text only, no ** or other marks.",
     GUARD_LINE, looksLikeInjection(i.text) ? STRICT_LINE : "",
     i.lessons || "",
+    sureShop(i.text) ? `GOODS IN THIS MESSAGE (checked by the app): the shop that fits is ${sureShop(i.text)!.name} (key "${sureShop(i.text)!.key}"). Use this name, unless the chat clearly shows they sell something else.` : "",
     chatSense(i.text, (i.past || []).slice(-16)), steadyNow(i.text, (i.past || []).slice(-16)), i.extra || "",
     `Return ONLY JSON, "understood" first: {"understood":"what this person really wants right now, one short English line","action":"reply|ask_owner|ignore","reply":"the message","designs":[],"kind":"discount|complaint|refund|price|order|other","percent":null,"owner_note":"for ask_owner: one short Bengali line for the owner with name, number and what they want",${SURE_LINE}}`,
     `BUSINESS DATA:\n${i.data}`,
   ].filter(Boolean).join("\n\n");
 }
+const sureShop = (t: string) => { const k = goodsShop(t); return k ? designKinds().find((d) => d.key === k) : undefined; }; // 🔒 Dec 27 2026 21:20
 const parse = (t: string | null) => { try { const m = String(t || "").match(/\{[\s\S]*\}/); return m ? JSON.parse(m[0]) : null; } catch { return null; } };
 
 /** null = no AI answered (the caller uses the ready answers) */
@@ -104,6 +107,9 @@ export async function ourMira(i: OurIn, ask: Ask): Promise<OurOut | null> {
   if (j.action !== "ignore") j.reply = withVideo(String(j.reply || ""), i.text, past, lang, i.now);
   const known = new Set(designKinds().map((d) => d.key)), shown = past.filter((p) => p.me).map((p) => p.body).join("\n");
   const designs = (Array.isArray(j.designs) ? j.designs : []).map(String).filter((k: string) => known.has(k) && !shown.includes(designUrl(k))).slice(0, 1);
+  // 🔒 Dec 27 2026 21:20: she wrote the shop's name but forgot its picture card → the card still goes (never twice in a chat)
+  const sk = sureShop(i.text);
+  if (sk && !designs.length && j.action === "reply" && !shown.includes(designUrl(sk.key)) && String(j.reply).includes(sk.name)) designs.push(sk.key);
   return { action: ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner", reply: sampleAsk(rightShopName(withVoiceAsk(calmReply(dropAsked(noSpeedPromise(noFreeSite(free15(trueWords(String(j.reply || ""))).replace(/\*\*|__/g, "").trim())), past), i.text, past), i.text, lang === "bn"), designs[0], designKinds().find((d) => d.key === designs[0])?.name), designs.length > 0, `${i.text}\n${past.filter((p) => !p.me).map((p) => p.body).join("\n")}`, lang === "bn", /demos\/store\.html/.test(shown)), designs, lang,
     kind: String(j.kind || "other"), percent: Number(j.percent) > 0 ? Number(j.percent) : null, owner_note: String(j.owner_note || ""), sure: j.sure == null ? undefined : Number(j.sure), understood: String(j.understood || "").slice(0, 200) };
 }
