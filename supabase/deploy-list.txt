@@ -64,5 +64,5 @@
 # 2026-12-27 11:05 helping them get the shop ready, one part at a time (_shared/helpSteps.ts); test copy first
 # 2026-12-27 11:15 same, both ways of the address, WhatsApp voice asked; test copy again
 # 2026-12-27 11:25 live: help steps one part at a time, notice when our AI key has no money (_shared/helpSteps.ts, keyEmpty.ts)
-mira-test --no-verify-jwt
+# 2026-12-27 12:20 a 402 asks the database to look now, free keys take over (_shared/keyEmpty.ts)
 fb-webhook --no-verify-jwt

@@ -14,10 +14,13 @@ export const ServerAiSwitch: React.FC = () => {
   const [on, setOn] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
+  const [money, setMoney] = useState(false); // 🔒 Dec 27 2026: OFF by itself because the key's money is gone (_server_ai_watch)
 
   useEffect(() => {
     void supabase.from('site_settings').select('value').eq('key', 'server_ai_on').maybeSingle()
       .then(({ data }) => setOn(data?.value === true));
+    void supabase.from('site_settings').select('value').eq('key', 'server_ai_why').maybeSingle()
+      .then(({ data }) => setMoney(data?.value === 'money'));
   }, []);
 
   const flip = async () => {
@@ -30,6 +33,7 @@ export const ServerAiSwitch: React.FC = () => {
     setBusy(false);
     if (error || !data?.ok) { setMsg('Could not change. Try again.'); return; }
     setOn(next);
+    setMoney(false);
     void loadServerAiSwitch(); // this phone follows at once
     setMsg(next ? 'SERVER AI is ON.' : 'SERVER AI is OFF. ৳0 spending.');
   };
@@ -41,7 +45,7 @@ export const ServerAiSwitch: React.FC = () => {
         <div className="min-w-0 flex-1">
           <p className="text-[12.5px] font-extrabold tracking-wide text-slate-900 dark:text-white">SERVER AI</p>
           <p className={`text-[10.5px] font-bold ${off ? 'text-rose-600 dark:text-rose-300' : 'text-emerald-600 dark:text-emerald-300'}`}>
-            {on === null ? '…' : off ? 'OFF · ৳0 spending' : 'ON · our keys are in use'}
+            {on === null ? '…' : off ? (money ? 'OFF BY ITSELF · KEY MONEY FINISHED' : 'OFF · ৳0 spending') : 'ON · our keys are in use'}
           </p>
         </div>
         <button
@@ -55,7 +59,9 @@ export const ServerAiSwitch: React.FC = () => {
         </button>
       </div>
       <p className="mt-2 text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
-        {off
+        {off && money
+          ? 'টাকার কী-র টাকা শেষ বা কী বন্ধ, তাই সবাই এখন নিজের ফ্রি key-তে চলছে। কী ঠিক হলে কয়েক মিনিটের মধ্যে নিজে নিজে চালু হবে।'
+          : off
           ? 'বন্ধ: আমাদের key দিয়ে কারও AI চলবে না (এডমিনসহ)। টোকেন প্যাকেজ কেনা বন্ধ। নিজের ফ্রি key-এর ব্যবহারকারীরা আগের মতো চালাবে।'
           : 'চালু: যাদের প্ল্যান আছে তারা (আর এডমিন) আমাদের key দিয়ে চালাবে। খরচ হবে।'}
       </p>

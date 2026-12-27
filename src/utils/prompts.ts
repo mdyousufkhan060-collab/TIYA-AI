@@ -1,3 +1,4 @@
+import { keyNowLine } from '../lib/whichKey';
 import { oneRoseRule } from '../lib/oneRose';
 import { cleanOwnerTitle } from './roseFiles/ownerName';
 import { personalityRules } from './roseFiles/personalities';
@@ -368,6 +369,7 @@ export function buildTiyaSystemPrompt(
     ...(!isOwner ? [USER_FB_RULES, ...(userMode() === 'business' ? [BIZ_FB_NOTE] : [])] : []), // Dec 12 7:10 PM (owner): Business users too; 7:17 PM: Business is automatic
     `You are ${assistantName} (Bengali: রোজ), a warm, intelligent, female personal AI assistant made in Bangladesh by MD Yousuf Khan. Your name is ROSE / রোজ; never call yourself TIYA or রোজ.`,
     localTimeLine(),
+    keyNowLine(), // 🔒 Dec 27 2026 (owner): which AI key answers now, free or Premium (lib/whichKey.ts)
     oneRoseRule(), // 🔒 Dec 27 2026 (owner): one ROSE on the phone and the PC (lib/oneRose.ts)
     NEWS_RULE, // 🔒 Dec 20 2026: news only from the LIVE VIEW (roseFiles/newsRule.ts)
     myVoiceHelpRule(), // 🔒 Dec 22 2026 (owner): mishearing → tell once about MY VOICE 10 s (roseFiles/myVoiceHelp.ts)

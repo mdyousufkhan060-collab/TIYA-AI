@@ -22,10 +22,12 @@ export function setOwnKeys(k: Keys | null): void {
   keys = k && (k.gemini.trim() || k.groq.trim()) ? { gemini: k.gemini.trim(), groq: k.groq.trim() } : null;
 }
 export function ownKeys(): Keys | null {
-  return keys;
+  return keys || spareNow(); // 🔒 Dec 27 2026: the free key stands in when Premium cannot answer (freeTakesOver.ts)
 }
 
 import { explainKeyFail, worstFail, type KeyFail } from './ownKeyErrors';
+import { spareNow } from './freeTakesOver';
+import { noteFreeFail, noteFreeWorks } from './whichKey'; // 🔒 Dec 27 2026: ROSE knows when today's free limit is over
 import { cleanStt, STT_MODELS, sttPrompt } from './sttChoice';
 import { modelFailed, modelsNow, modelWorked, refuseThinking, refuseTools, thinkingRefused, toolsRefused } from './ownKeyModels';
 
@@ -47,7 +49,7 @@ export async function ownChat(
   messages: PremiumChatMessage[],
   opts: { forVoice?: boolean; maxTokens?: number; tools?: Array<Record<string, unknown>>; live?: boolean },
 ): Promise<PremiumChatResult> {
-  const k = keys;
+  const k = ownKeys();
   if (!k) return { ok: false, reason: 'no_key', message: 'আপনার কোনো AI key দেওয়া নেই। Settings → CONNECTIONS-এ ফ্রি Gemini বা Groq key দিন (GET KEY চাপলেই পাবেন), অথবা ROSE Premium নিন।' };
   const system = messages.filter((m) => m.role === 'system').map((m) => m.content).join('\n\n');
   const fails: Array<KeyFail | null> = []; // Dec 1: the real reason of each failed try (ownKeyErrors.ts)
@@ -78,6 +80,7 @@ export async function ownChat(
       const calls = parts.filter((p: any) => p?.functionCall?.name).map((p: any) => ({ name: p.functionCall.name, args: p.functionCall.args || {} }));
       if (r.ok && (text || calls.length)) {
         modelWorked(model);
+        noteFreeWorks();
         return { ok: true, text, calls, voiceLeft: null, textLeft: null };
       }
       fails.push(explainKeyFail('gemini', r.ok ? 500 : r.status, r.d));
@@ -105,18 +108,19 @@ export async function ownChat(
         opts.forVoice ? 9000 : 25000,
       );
       const text = String(r.d?.choices?.[0]?.message?.content || '').replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
-      if (r.ok && text) return { ok: true, text, calls: [], voiceLeft: null, textLeft: null };
+      if (r.ok && text) { noteFreeWorks(); return { ok: true, text, calls: [], voiceLeft: null, textLeft: null }; }
       fails.push(explainKeyFail('groq', r.ok ? 500 : r.status, r.d));
       if (r.status === 401) break;
     }
   }
   const why = worstFail(fails);
+  noteFreeFail(why?.code);
   return { ok: false, reason: why ? `own_key_${why.code}` : 'own_key', message: why?.bn || 'আপনার ফ্রি key এখন উত্তর দিচ্ছে না। একটু পরে চেষ্টা করুন বা Settings → CONNECTIONS দেখুন। না থামাতে চাইলে ROSE Premium নিন।' };
 }
 
 // ----------------------------------------------------------------- listening
 export async function ownStt(wavB64: string, language: string, partial: boolean): Promise<{ ok: boolean; text?: string; message?: string }> {
-  const k = keys;
+  const k = ownKeys();
   if (!k) return { ok: false };
   const bn = /bengali|bangla|বাংলা/i.test(language || 'bengali');
   const whisper = async (): Promise<string | null> => {
@@ -227,7 +231,7 @@ function dropWarm(): void {
 }
 /** opens ROSE's voice line early (only with his own Gemini key); safe to call on every turn */
 export function warmOwnTts(voiceName: string): void {
-  const k = keys;
+  const k = ownKeys();
   if (!k?.gemini || typeof WebSocket === 'undefined') return;
   const voice = pickVoice(voiceName);
   const model = LIVE_MODELS.find((m) => (badLive.get(m) || 0) <= Date.now());
@@ -334,7 +338,7 @@ function liveRead(key: string, model: string, text: string, voice: string, onChu
 
 /** streams ROSE's words as 24 kHz PCM pieces (base64); got = how many pieces came */
 export async function ownTtsStream(text: string, voiceName: string, onChunk: (pcm: string) => void): Promise<{ ok: boolean; got: number }> {
-  const k = keys;
+  const k = ownKeys();
   if (!k?.gemini) return { ok: false, got: 0 };
   const voice = pickVoice(voiceName);
   for (const model of LIVE_MODELS) {

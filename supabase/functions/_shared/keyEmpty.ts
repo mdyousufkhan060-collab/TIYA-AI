@@ -1,12 +1,10 @@
-// 🔒 Dec 27 2026 11:10. Own file. Our server's Gemini key ran out of its prepaid money (HTTP 402) while an advert was running: customers got only the
-// ready answers and nobody was told. Now the owner gets ONE notification in 6 hours. Never the key, never a customer's words.
+// 🔒 Dec 27 2026 11:10, 12:20. Own file. Our server's Gemini key ran out of its prepaid money (HTTP 402) while an advert was running and
+// nobody was told. Now the database itself looks (_server_ai_watch, migration free_key_takes_over): no money → the SERVER AI switch goes
+// OFF by itself, everybody runs on their own free key, the owner is told; money back → ON again. A 402 seen here only asks it to look NOW.
 // deno-lint-ignore no-explicit-any
-export async function noteKeyEmpty(db: any, ownerId: string, status: number | undefined, message = ""): Promise<void> {
+export async function noteKeyEmpty(db: any, _ownerId: string, status: number | undefined, message = ""): Promise<void> {
   try {
     if (status !== 402 && !/credits are depleted|billing/i.test(message)) return;
-    const title = "NAIRA · Gemini কী-র টাকা শেষ";
-    const { data } = await db.from("notifications").select("id").eq("user_id", ownerId).eq("title", title).gt("created_at", new Date(Date.now() - 6 * 3600e3).toISOString()).limit(1);
-    if (data?.length) return;
-    await db.from("notifications").insert({ user_id: ownerId, title, body: "MIRA এখন শুধু তৈরি করা উত্তর দিচ্ছে, নিজে ভেবে উত্তর দিতে পারছে না। ADMIN › Money › Prices & AI keys-এ একটা নতুন ফ্রি Gemini কী দিন।" });
+    await db.rpc("_server_ai_look_now");
   } catch { /* a notice never stops an answer */ }
 }

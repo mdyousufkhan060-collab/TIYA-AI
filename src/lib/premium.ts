@@ -3,6 +3,7 @@ import { supabase, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './supabase';
 import { ownChat, ownKeys, ownStt, ownTts, ownTtsStream } from './ownKeyVoice';
 import { lastKeyFail } from './ownKeyErrors';
 import { askPool, poolShouldTry } from './aiPool';
+import { takeSpare } from './freeTakesOver'; // 🔒 Dec 27 2026: Premium cannot answer → his own free key does
 
 /**
  * LOCKED (owner, Nov 29 2026 5:05 PM): the owner's own ON / OFF decides, nothing else.
@@ -75,6 +76,7 @@ export async function premiumChat(
       } catch {
         body = null;
       }
+      if (takeSpare(body?.reason)) return premiumChat(messages, opts); // 🔒 Dec 27 2026
       // Dec 1 Phase 3: a server failure (not a credit / Premium refusal) → the AI pool answers (aiPool.ts)
       if (!opts.live && poolShouldTry(body?.reason || 'server_error')) {
         const pool = await askPool(messages, opts);
@@ -93,6 +95,7 @@ export async function premiumChat(
       return { ok: true, text: '', calls, voiceLeft: data.voice_left ?? null, textLeft: data.text_left ?? null };
     }
     if (!data?.ok || !String(data?.text || '').trim()) {
+      if (takeSpare(data?.reason || 'empty')) return premiumChat(messages, opts); // 🔒 Dec 27 2026
       if (!opts.live && poolShouldTry(data?.reason || 'empty')) {
         const pool = await askPool(messages, opts);
         if (pool.ok) return { ok: true, text: pool.text || '', calls: pool.calls || [], voiceLeft: pool.voiceLeft ?? null, textLeft: pool.textLeft ?? null };
@@ -183,6 +186,7 @@ export async function premiumTts(
       } catch {
         body = null;
       }
+      if (takeSpare(body?.reason)) return premiumTts(text, voiceName, skipFast); // 🔒 Dec 27 2026
       return { ok: false, reason: body?.reason, message: tokenWords(body?.reason, body?.message) || 'ভয়েস তৈরি করা যায়নি।' };
     }
     if (!data?.ok || !data?.audio) return { ok: false, message: data?.message || 'ভয়েস তৈরি করা যায়নি।' };
@@ -252,6 +256,7 @@ export async function premiumStt(wavB64: string, language: string, partial = fal
     const own = await supabase.functions.invoke('rose-stt', { body: { audio: wavB64, language, partial } }).catch(() => null);
     if (own && !own.error && own.data?.ok) return { ok: true, text: String(own.data?.text || '').trim() };
     const { data, error } = await supabase.functions.invoke('tiya-premium', { body: { action: 'stt', audio: wavB64, language, partial } });
+    if (error && takeSpare('server_error')) return premiumStt(wavB64, language, partial); // 🔒 Dec 27 2026
     if (error) return { ok: false, message: 'শুনতে সমস্যা হলো।' };
     return { ok: Boolean(data?.ok), text: String(data?.text || '').trim(), message: data?.message };
   } catch {

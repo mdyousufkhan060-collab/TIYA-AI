@@ -110,6 +110,8 @@ import { PremiumPage, isProfilePremium } from './components/settings/PremiumPage
 import { premiumUse, PREMIUM_CHANGED } from './lib/premiumSwitch';
 import { useServerAiSwitch } from './lib/serverAiSwitch';
 import { setOwnKeys } from './lib/ownKeyVoice';
+import { setSpareKeys } from './lib/freeTakesOver'; // 🔒 Dec 27 2026
+import { freeOverText, keyKind, setKeyNow } from './lib/whichKey'; // 🔒 Dec 27 2026
 import { premiumChat, setServerAllowed } from './lib/premium';
 import { RoseTalkingFace } from './components/RoseTalkingFace';
 import { asksHangupHome, asksMicMute, asksVoiceStop, goPhoneHome, muteMicByVoice, stopGoesHome } from './lib/voiceHandsFree';
@@ -812,7 +814,10 @@ export default function App() {
   // LOCKED (owner, Nov 29 1:20 PM): free users with their own Gemini key run the SAME ROSE engine as Premium (all
   // Facebook jobs, same voice reading), on their own keys (ownKeyVoice.ts). Premium ON = the server, never own keys.
   setServerAllowed(premium.on); // LOCKED Nov 29 5:05 PM: Premium OFF = own free keys only (premium.ts)
-  setOwnKeys(premium.voice ? null : { gemini: ownGeminiVoice ? settings.apiKey : '', groq: (settings.providerConnections?.groq?.apiKey || '') });
+  const freeKeys = { gemini: ownGeminiVoice ? settings.apiKey : '', groq: (settings.providerConnections?.groq?.apiKey || '') };
+  setOwnKeys(premium.voice ? null : freeKeys);
+  setSpareKeys(premium.on ? freeKeys : null); // 🔒 Dec 27 2026: takes over when Premium cannot answer (freeTakesOver.ts)
+  setKeyNow({ premium: premium.on, admin: isAdmin, buyer: isProfilePremium(profile), gemini: ownGeminiVoice, groq: Boolean(freeKeys.groq.trim()), noToken: fastNoToken }); // 🔒 ROSE knows which key runs (whichKey.ts)
   const premiumVoiceMode = premium.voice || ownGeminiVoice;
   // Dec 3 2026 11:06 PM (owner's test was on a FREE account with its own Gemini key): own-key voice goes straight to
   // Live too (with the user's key); Premium uses the server token
@@ -2491,7 +2496,8 @@ export default function App() {
         if (!res.ok || !data.ok) {
           const errTitle = data.label || 'CHAT_ERROR';
           const errDetail = data.detail || 'Chat request failed.';
-          setChatError(`${errTitle}: ${errDetail}`);
+          if (errTitle === 'Quota finished' && keyKind() === 'free') updateMessages((prev) => [...prev, { id: makeId(), role: 'assistant', text: freeOverText(), timestamp: Date.now(), source: 'chat' }]); // 🔒 Dec 27 2026 (whichKey.ts)
+          else setChatError(`${errTitle}: ${errDetail}`);
           setErrorLog(appendErrorLog('chat', errTitle, errDetail));
           return;
         }

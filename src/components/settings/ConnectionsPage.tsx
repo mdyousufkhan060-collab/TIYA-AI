@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { KeyGuide } from './KeyGuide';
-import { isServerAllowed } from '../../lib/premium';
+import { keyNowLabel } from '../../lib/whichKey';
 import {
   AlertCircle,
   CheckCircle2,
@@ -121,15 +121,10 @@ export const ConnectionsPage: React.FC<ConnectionsPageProps> = ({
     <SettingsShell title="02 CONNECTIONS" onBack={onBack}>
       <div className="space-y-3">
         {(() => {
-          const ownKey = Boolean(settings.apiKey.trim() || (settings.providerConnections?.groq?.apiKey || '').trim());
           const prem = isProfilePremium(profile);
           const tokensLeft = Math.max(0, Number((profile as { premium_tokens?: number } | null)?.premium_tokens ?? 0));
-          // Dec 1 (owner): say what really answers. Own key + server OFF = only the free key; own key + server ON =
-          // the free key first, the server as backup; no own key = admin / Premium as before.
-          const server = isServerAllowed();
-          const using = ownKey
-            ? server ? (isAdmin ? 'YOUR KEY · ADMIN BACKUP' : prem ? 'YOUR KEY · PREMIUM BACKUP' : 'FREE · YOUR OWN KEY') : 'FREE · YOUR OWN KEY'
-            : isAdmin ? 'ADMIN · UNLIMITED' : prem ? 'ROSE PREMIUM' : 'NOTHING YET';
+          // 🔒 Dec 27 2026 (owner): the same word ROSE herself knows (lib/whichKey.ts)
+          const using = keyNowLabel();
           return (
             <>
               <div className="flex items-center justify-between rounded-[4px] border border-white/[0.08] bg-[#11151E] px-3 py-2">
