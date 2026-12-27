@@ -81,4 +81,9 @@
 # how do I make a website = guide video 1 (16:10)
 # plan end mail, new look with the shop's own numbers (16:30)
 # 2026-12-27 16:50 "দেখিয়ে দেন" / "কিভাবে" always gets our video (_shared/giveVideo.ts); test copy first
+# 2026-12-27 16:50 live: the video goes along (fb-webhook)
+fb-webhook --no-verify-jwt
+mira-call --no-verify-jwt
 mira-test --no-verify-jwt
+mira-practice --no-verify-jwt
+mira-draft
