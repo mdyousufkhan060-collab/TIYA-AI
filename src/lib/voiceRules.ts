@@ -10,7 +10,7 @@ export function garbledText(heard: string): boolean {
   const h = String(heard || '');
   // a vowel letter after a vowel sign or itself ("ওো", "ওও"), or the same letter 3 times, never happens in real words
   return /[ািীুূৃৈোৌ][া-ৌ]/.test(h) || /[অ-ঔ][া-ৌ]/.test(h)
-    || /([অ-ঔ])\1/.test(h) || /(\S)\1\1/.test(h)
+    || /([অ-ঔ])\1/.test(h) || /([^\s\d০-৯.,…!?।*-])\1\1/.test(h) // Dec 27 2026: 9,000 / ৯,০০০ / … are real words, not noise (his bill ask was thrown away)
     // Hindi, Urdu or other letters are the song or the TV — but the danda ।/॥ (U+0964/0965) is Bangla's own full stop
     || /[ऀ-ॣ०-ॿ؀-ۿ਀-૿஀-௿ఀ-ൿ]/.test(h);
 }
