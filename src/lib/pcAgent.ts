@@ -23,6 +23,7 @@ import { askPool } from './aiPool';
 import { groqChat, getGroqKey } from './geminiRest';
 import { loadSettings } from '../utils/storage';
 import { afterPcJob } from './pcBubble';
+import { pcWatch, peekPc, PC_EYES, PRIVATE, type El } from './pcEyes'; // 🔒 Dec 27 2026
 import { bestProfile } from './profileMatch';
 import { quickGemini } from './geminiQuick';
 import { stopPcTour } from './pcTour';
@@ -31,16 +32,16 @@ import { PC_LIKE_CLAUDE } from '../utils/roseFiles/pcLikeClaude';
 import { agentMemory, agentModels, recipeHint, saveRecipe } from './agentSkills';
 
 // Dec 2 2026 20:50: the server pool needs Premium (402), so ROSE thinks with the user's own Gemini key first, then Groq, then the pool.
-export async function think(sys: string, user: string, maxTokens = 300): Promise<string> {
+export async function think(sys: string, user: string, maxTokens = 300, img = ''): Promise<string> { // 🔒 Dec 27 2026: img = the picture of the screen (pcEyes.ts)
   try {
     const key = String(loadSettings()?.apiKey || '').split(',')[0].trim();
     if (key) {
       // Dec 9 2026 20:15 (typed test: "এডমিনের অর্ডার বারে যাও" took 23 s — each slow model waited in turn): a model that
       // has not answered in 4 s is passed over (the next model, then Groq, then the pool), so ROSE never hangs
-      const slow = <T,>(p: Promise<T>) => Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error('slow')), 4000))]);
+      const slow = <T,>(p: Promise<T>) => Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error('slow')), img ? 9000 : 4000))]);
       for (const model of (await slow(agentModels(key)).catch(() => [] as string[])).slice(0, 2)) {
         try {
-          const t = await slow(quickGemini(key, model, { contents: [{ role: 'user', parts: [{ text: user }] }], systemInstruction: { parts: [{ text: sys }] }, generationConfig: { temperature: 0.1 } }, maxTokens)); // Dec 7: no empty answers from thinking models
+          const t = await slow(quickGemini(key, model, { contents: [{ role: 'user', parts: [...(img ? [{ inlineData: { mimeType: 'image/jpeg', data: img } }] : []), { text: user }] }], systemInstruction: { parts: [{ text: sys }] }, generationConfig: { temperature: 0.1 } }, maxTokens)); // Dec 7: no empty answers from thinking models
           if (t) return t;
         } catch { /* next model */ }
       }
@@ -529,6 +530,7 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
     pcStopAsked = false;
     // Dec 7 2026 (owner OK): the recipe of this kind of job (if ROSE did it before or he taught it) and what he asked her to remember
     const helpLines = `${await recipeHint('pc', task)}${agentMemory()}`;
+    const eyes = pcWatch(); // 🔒 Dec 27 2026: she sees the PC too (pcEyes.ts)
     let verified = false; // Dec 9 2026 18:40: the finish check runs once per job
     for (let step = 0; step < MAX_STEPS; step++) {
       // Dec 6 2026 (owner OK): STOP in PC › Live work (or "থামো") ends the job before the next step
@@ -571,7 +573,8 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
       const view = `WINDOW: ${scr.result?.title || ''}\n` + els.map((e) => `[${e.i}] ${e.type} "${e.name}"${e.value ? ' =' + e.value : ''}`).join('\n');
       const ask = `JOB: ${task}\nCONFIRMED: ${yes ? 'yes' : 'no'}\n${habitHintText ? habitHintText + '\n' : ''}${/সেভ|save|ফাইল|file|লিখে রাখ|নোট/i.test(task) && lastReply() ? `ROSE'S LAST REPLY:\n${lastReply().slice(0, 6000)}\n` : ''}${helpLines}DONE SO FAR:\n${done.join('\n') || '(nothing)'}\n\n${view}`;
       // Dec 7 2026 (owner test): an empty or broken answer gets one more try with more room before ROSE says she is stuck
-      let a = parse(await think(SYS_FULL, ask));
+      const pic = await eyes.look(String(scr.result?.title || ''), els as El[], done[done.length - 1] || '');
+      let a = parse(await think(pic ? SYS_FULL + PC_EYES : SYS_FULL, ask, 300, pic));
       if (!a || !a.do) a = parse(await think(SYS_FULL, ask, 800));
       // the last step worked and nothing more came: the job is done (e.g. text put on the clipboard)
       if ((!a || !a.do) && done.length && / → (done|ঠিক|✓|ok)/i.test(done[done.length - 1])) return { ok: true, steps: done, result: 'কাজ শেষ', instruction: 'Say the result in one short Bengali line.' };
@@ -585,7 +588,7 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
 STEPS:
 ${done.slice(-8).join('\n')}
 
-${view.slice(0, 6000)}`, 120));
+${view.slice(0, 6000)}`, 120, PRIVATE.test(String(scr.result?.title || '')) ? '' : (await peekPc())?.img || ''));
         if (v && v.do === 'no') { done.push(`CHECK: not finished yet — ${String(v.say || '').slice(0, 200)}`); continue; }
       }
       if (a.do === 'done') { okDone = true; return { ok: true, steps: done, result: a.say || 'কাজ শেষ', instruction: 'Say the result in one short Bengali line.' }; }
@@ -619,7 +622,9 @@ ${view.slice(0, 6000)}`, 120));
       // Dec 3 12:01 (owner: "অনেক স্লো"): the log showed the same double-click 7 times in a row — 3 same steps = stop
       const sig = `${a.do}|${a.i}|${a.name || ''}|${a.url || ''}|${a.keys || ''}`;
       sameRun = sig === lastSig ? sameRun + 1 : 0; lastSig = sig;
-      if (sameRun >= 2) return { ok: false, steps: done, instruction: 'Say in one short Bengali line that ROSE got stuck on the PC repeating the same step, and ask him to say it another way.' };
+      const times = eyes.same(sig, view);
+      if (times === 2) done.push('nothing changed: the same step on the same screen as before → choose ANOTHER way');
+      if (sameRun >= 2 || times >= 3) return { ok: false, steps: done, instruction: 'Say in one short Bengali line that ROSE got stuck on the PC repeating the same step, and ask him to say it another way.' };
       if ((a.do === 'right_at' || a.do === 'hover_at') && a.what) {
         const cr = await mouseByLooking(a.do === 'right_at' ? 'right' : 'hover', String(a.what));
         done.push(`${a.do} "${a.what}" → ${cr.text}`); onStep?.(cr.text);

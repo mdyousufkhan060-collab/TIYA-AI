@@ -761,7 +761,7 @@ export function useTiyaLiveVoice({
   const sendActionFeedbackToLive = useCallback((feedbackText: string) => {
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify({ type: 'text', text: feedbackText }));
-    }
+    } else void import('../lib/jobDone').then((m) => m.sayDone(feedbackText, 'phone job, talk closed')); // 🔒 Dec 27 2026: the talk closed while she worked → she still says it
   }, []);
 
   /** Camera frame (JPEG base64, no prefix). Sent only while the live session is ready. */
