@@ -11,4 +11,5 @@ export function placeOf(els: E[], name: string): number | null {
   return hit.length === 1 ? hit[0].i : null;
 }
 export const CALC_WAY = `
-- Calculator: never press the digits one by one. {"do":"key","keys":"{ESC}"} once, then {"do":"type","i":-1,"text":"125*48="} (whole sum, English digits, * / + -), then read the Display name in the list and say the result with {"do":"done","say":"..."}.`;
+- Calculator: never press the digits one by one. {"do":"key","keys":"{ESC}"} once, then {"do":"type","i":-1,"text":"125*48="} (whole sum, English digits, * / + -), then read the Display name in the list and say the result with {"do":"done","say":"..."}.
+- list_folder gives NAMES only, in A-Z order: no dates, no sizes. The last name is NOT the newest. For newest / oldest / biggest / "আজকের ফাইল": open that folder with open_path (File Explorer), LOOK at the "Date modified" / "Size" column or the groups "Today", "Yesterday", and answer only from what you see there. Not visible → say honestly that the dates cannot be seen. Never guess a file.`;
