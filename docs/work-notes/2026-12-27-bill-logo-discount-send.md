@@ -14,3 +14,8 @@ Undo: revert the commit; the old functions are in earlier migrations.
 - The first design is back (top line, notes, no extra strip). Inside BILLED TO: company name (stores.name as written), Gmail, website address, website kind. All from the server by itself.
 - Kept from 18:26: no SAMPLE word, UNPAID before payment, "Web Development Company" in the lines at the bottom.
 - Checked: walls empty, new shop ok, customer gets "Admin only", all 6 shops give the right name/address, preview test rolled back.
+
+## 18:38 (owner: the company's Gmail, phone, address; everything a proper invoice has)
+- BILLED TO: company name, Name, Gmail, Phone, Address (stores.owner_name / phone / address + city). Right box: period, plan, website, kind. Top right: Payment status. A missing thing is left out, never guessed.
+- supabase/migrations/20261227_bill_website_contact.sql applied. The key is "shop" (not "site"), so the page still live shows name/phone/address and no extra strip.
+- Vercel refused the deploy at 18:36: "Deployment rate limited, retry in 24 hours" (free plan, too many pushes in a day). Push less, several jobs in one push.
