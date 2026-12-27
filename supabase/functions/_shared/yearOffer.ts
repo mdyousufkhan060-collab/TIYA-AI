@@ -25,8 +25,11 @@ export async function readOffer(db: any): Promise<Offer | null> {
 
 const offerLine = (o: Offer) => `আর এখন একটা অফার চলছে: পুরো ১ বছর একসাথে নিলে ${tk(o.plans.starter.full)}র জায়গায় ${tk(o.plans.starter.now)}, আর ${tk(DOMAIN)}র নিজের নামের ডোমেইনটাও ১ বছর ফ্রি, ${lastDay(o.ends_at)} পর্যন্ত।`;
 /** the starting price went out without the offer, and it was not told in this chat before → the line is put in, before the closing question */
-export function withOffer(reply: string, plans: string, past: Array<{ me: boolean; body: string }>): string {
+export function withOffer(said: string, plans: string, past: Array<{ me: boolean; body: string }>): string {
   const line = String(plans || "").match(/OFFER LINE: "([^"]+)"/)?.[1];
+  // the small model sometimes slips a digit ("১,১৮০০", Burmese zeros): foreign digits → Bangla, and the offer sentence is always our exact one
+  let reply = said.replace(/[၀-၉]/g, (d) => BN["၀၁၂၃၄၅၆၇၈၉".indexOf(d)]);
+  if (line) reply = reply.replace(/(?:আর\s+|তবে\s+)?এখন[^।\n?]{0,40}অফার চলছে[^।\n]*।/, line);
   if (!line || !/মাসে\s*[০-৯0-9,]+\s*টাকা/.test(reply) || /অফার|৫০%/.test(reply) || past.some((p) => p.me && /বছরের? অফার|অফার চলছে/.test(p.body))) return reply;
   const q = reply.match(/^([\s\S]*[।!\n])\s*([^।!\n]*\?[^\n]*)$/);
   return q ? `${q[1].trim()} ${line}\n\n${q[2].trim()}` : `${reply.trim()}\n\n${line}`;
