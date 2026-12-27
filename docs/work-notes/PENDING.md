@@ -113,3 +113,5 @@ Customers' names and numbers are never written here (public repo).
 - 70. DONE Dec 27 16:27: PLAN END MAIL is on; look on Jan 3 after 09:20 that the first one went.
 - 71. Court video 2 "পার্সেলের মামলা": he says good (16:27); goes out 19:00 (by him, or scheduled by us if he says so).
 - 72. SMARTER HANDS (research note 2026-12-27-smarter-hands-research.md): waits for his OK; order: test book → plan first → show once → NAIRA looks.
+- 71 done: "পার্সেলের মামলা" scheduled Dec 27 19:00 on Facebook + Instagram (Business Suite) and YouTube @myrosebd (youtube.com/shorts/FhU2DVPtSS8); look after 19:05 that all three are out. YouTube channel is under myrosebd.official, second channel in the switcher (the first, @mdyousufkhan987, is empty). YouTube removed one video on Dec 9 ("অর্ডার থেকে কুরিয়ার, ফ্রড চেক এক চাপে"), no strike, appeal possible: he decides.
+- 73. TEAM LEARNS FROM RESULTS (note 2026-12-27-team-learns-from-results.md): waits for his OK on steps 1-3.
