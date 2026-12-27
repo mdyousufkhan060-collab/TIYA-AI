@@ -31,6 +31,7 @@
     "allow-screen-count",
     "allow-rose-other-screen",
     "allow-rose-main-screen",
-    "core:window:allow-start-dragging"
+    "core:window:allow-start-dragging",
+    "core:window:allow-set-position"
   ]
 }

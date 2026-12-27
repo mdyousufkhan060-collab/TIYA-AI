@@ -115,3 +115,4 @@ Customers' names and numbers are never written here (public repo).
 - 72. SMARTER HANDS (research note 2026-12-27-smarter-hands-research.md): waits for his OK; order: test book → plan first → show once → NAIRA looks.
 - 71 done: "পার্সেলের মামলা" scheduled Dec 27 19:00 on Facebook + Instagram (Business Suite) and YouTube @myrosebd (youtube.com/shorts/FhU2DVPtSS8); look after 19:05 that all three are out. YouTube channel is under myrosebd.official, second channel in the switcher (the first, @mdyousufkhan987, is empty). YouTube removed one video on Dec 9 ("অর্ডার থেকে কুরিয়ার, ফ্রড চেক এক চাপে"), no strike, appeal possible: he decides.
 - 73. TEAM LEARNS FROM RESULTS (note 2026-12-27-team-learns-from-results.md): waits for his OK on steps 1-3.
+- Dec 27 2026 19:55: round ball fix: phone part waits in ROSE 68 (APK), PC part in Windows 1.8.9 (his word → release-windows → Partner Center). Note 2026-12-27-ball-moves-on-every-pull.md

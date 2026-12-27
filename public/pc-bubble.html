@@ -75,29 +75,52 @@
       requestAnimationFrame(draw);
     })(t0);
     // drag the bubble anywhere: press and move = drag; a short tap = back to ROSE
-    // 🔒 Dec 27 2026 18:16 (owner: "টান দিলে মাঝে মধ্যে সরে না"): a quick pull left the ball before the first move was seen. Now the ball
-    // keeps the mouse (pointer capture) from the press on, so slow or fast, every pull moves it.
-    var down = null;
+    // 🔒 Dec 27 2026 18:16 (owner: "টান দিলে মাঝে মধ্যে সরে না"): the ball keeps the mouse (pointer capture) from the press on.
+    // 🔒 Dec 27 2026 19:40 (owner: "জোরে টানলে ডানে বামে সরে না"): Windows' own dragging starts a moment late, so a hard, short pull was
+    // over before it began. Now the ball follows the mouse itself (setPosition) and always ends where the mouse was let go.
+    // An older ROSE.exe (before 1.8.9) may not do that: there Windows drags as before, only started sooner.
+    var W = null, Pos = null, own = false, down = null, want = null, busy = false;
+    try { W = T.window.getCurrentWindow(); Pos = (T.dpi || T.window).PhysicalPosition; } catch (e) { /* not in the app */ }
+    // may this ROSE.exe move the ball by itself? Asked once, by putting it where it already is
+    try { W.outerPosition().then(function (p) { return W.setPosition(new Pos(p.x, p.y)); }).then(function () { own = true; }, function () { /* older app */ }); } catch (e) { /* older app */ }
+    function go() { // one move at a time; the newest place always wins
+      if (busy || !want) return;
+      var p = want; want = null; busy = true;
+      var next = function () { busy = false; go(); };
+      W.setPosition(new Pos(p.x, p.y)).then(next, next);
+    }
+    function place(d, e) {
+      d.dx = (e.screenX - d.x) * (window.devicePixelRatio || 1); d.dy = (e.screenY - d.y) * (window.devicePixelRatio || 1);
+      if (d.at) { want = { x: Math.round(d.at.x + d.dx), y: Math.round(d.at.y + d.dy) }; go(); }
+    }
     ball.style.touchAction = 'none';
     ball.addEventListener('pointerdown', function (e) {
       if (e.button) return;
-      down = { x: e.screenX, y: e.screenY, id: e.pointerId };
+      var d = down = { x: e.screenX, y: e.screenY, id: e.pointerId, moved: false, at: null, dx: 0, dy: 0 };
       try { ball.setPointerCapture(e.pointerId); } catch (err) { /* old view */ }
+      if (own) W.outerPosition().then(function (p) {
+        d.at = { x: p.x, y: p.y };
+        if (d.moved) { want = { x: Math.round(p.x + d.dx), y: Math.round(p.y + d.dy) }; go(); } // pulled before the answer came
+      }, function () { own = false; });
       e.preventDefault();
     });
-    ball.addEventListener('pointermove', function (e) {
+    function move(e) {
       if (!down) return;
-      if (!(e.buttons & 1)) { down = null; return; }
-      if (Math.abs(e.screenX - down.x) + Math.abs(e.screenY - down.y) > 4) {
-        try { ball.releasePointerCapture(down.id); } catch (err) { /* already free */ }
-        down = null;
-        try { T.window.getCurrentWindow().startDragging(); } catch (err) { /* old app */ }
-      }
-    });
-    ball.addEventListener('pointercancel', function () { down = null; });
-    ball.addEventListener('pointerup', function () {
-      if (!down) return;
+      if (!(e.buttons & 1)) { if (own && down.moved) place(down, e); down = null; return; }
+      if (!down.moved && Math.abs(e.screenX - down.x) + Math.abs(e.screenY - down.y) <= 4) return;
+      down.moved = true;
+      if (own) { place(down, e); return; }
+      try { ball.releasePointerCapture(down.id); } catch (err) { /* already free */ }
       down = null;
+      try { W.startDragging(); } catch (err) { /* old app */ }
+    }
+    ball.addEventListener('pointermove', move);
+    ball.addEventListener('pointerrawupdate', move); // comes sooner than pointermove on a slow PC
+    ball.addEventListener('pointercancel', function () { down = null; });
+    ball.addEventListener('pointerup', function (e) {
+      if (!down) return;
+      var d = down; down = null;
+      if (own && (d.moved || Math.abs(e.screenX - d.x) + Math.abs(e.screenY - d.y) > 4)) { d.moved = true; place(d, e); return; }
       invoke('bubble_action', { kind: 'talk' }); // 10:25: the song pauses, ROSE comes back and listens
     });
   })();
