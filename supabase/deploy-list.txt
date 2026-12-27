@@ -82,3 +82,4 @@ mira-draft
 # 1-YEAR OFFER, domain apart (15:30)
 # the offer is never left out of the first price answer (15:45)
 # the offer sentence is always the exact one (15:55)
+# amounts with a broken comma are put right (15:42)

@@ -24,11 +24,22 @@ export async function readOffer(db: any): Promise<Offer | null> {
 }
 
 const offerLine = (o: Offer) => `আর এখন একটা অফার চলছে: পুরো ১ বছর একসাথে নিলে ${tk(o.plans.starter.full)}র জায়গায় ${tk(o.plans.starter.now)}, আর ${tk(DOMAIN)}র নিজের নামের ডোমেইনটাও ১ বছর ফ্রি, ${lastDay(o.ends_at)} পর্যন্ত।`;
+/** "১,৫০০০ টাকা", "৫,৪০০০": a number with a broken comma group is a slip of the pen → the real amount it was meant to be (one digit too many), if there is exactly one */
+export function rightAmounts(reply: string, plans: string): string {
+  const en = (x: string) => x.replace(/[০-৯]/g, (d) => String(BN.indexOf(d))).replace(/,/g, "");
+  const known = [...new Set((String(plans || "").match(/[০-৯]+(?:,[০-৯]{3})+/g) || []).map(en))];
+  return reply.replace(/[০-৯]+(?:,[০-৯]+)+/g, (n) => {
+    if (/^[০-৯]{1,3}(,[০-৯]{3})+$/.test(n) || /^[০-৯]{1,2}(,[০-৯]{2})*,[০-৯]{3}$/.test(n)) return n;
+    const w = en(n), hit = known.filter((k) => k.length === w.length - 1 && [...w].some((_, i) => w.slice(0, i) + w.slice(i + 1) === k));
+    return hit.length === 1 ? bn(Number(hit[0])) : n;
+  });
+}
 /** the starting price went out without the offer, and it was not told in this chat before → the line is put in, before the closing question */
 export function withOffer(said: string, plans: string, past: Array<{ me: boolean; body: string }>): string {
   const line = String(plans || "").match(/OFFER LINE: "([^"]+)"/)?.[1];
   // the small model sometimes slips a digit ("১,১৮০০", Burmese zeros): foreign digits → Bangla, and the offer sentence is always our exact one
   let reply = said.replace(/[၀-၉]/g, (d) => BN["၀၁၂၃၄၅၆၇၈၉".indexOf(d)]);
+  reply = rightAmounts(reply, plans);
   if (line) reply = reply.replace(/(?:আর\s+|তবে\s+)?এখন[^।\n?]{0,40}অফার চলছে[^।\n]*।/, line);
   if (!line || !/মাসে\s*[০-৯0-9,]+\s*টাকা/.test(reply) || /অফার|৫০%/.test(reply) || past.some((p) => p.me && /বছরের? অফার|অফার চলছে/.test(p.body))) return reply;
   const q = reply.match(/^([\s\S]*[।!\n])\s*([^।!\n]*\?[^\n]*)$/);
