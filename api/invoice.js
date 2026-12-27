@@ -34,7 +34,7 @@ function words(n) {
 const METHODS = [['bkash', 'bKash'], ['cash', 'Cash'], ['nagad', 'Nagad'], ['bank', 'Bank'], ['card', 'Card']];
 
 export function invoiceHtml(inv, qrSvg) {
-  if (inv.preview || inv.sample) inv = { ...inv, preview: true, no: 'After payment', paid: 0 }; // before payment: always an UNPAID bill
+  if (inv.preview || inv.sample) inv = { ...inv, preview: true, no: 'After payment', paid: 0, paid_at: null, method: '', pay_from: '', trx_id: '' }; // before payment: always an UNPAID bill
   const items = Array.isArray(inv.items) ? inv.items : [];
   const m = String(inv.method || (inv.preview ? '' : 'bkash'));
   const disc = Number(inv.discount) || 0;
