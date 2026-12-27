@@ -113,7 +113,10 @@ export async function ourMira(i: OurIn, ask: Ask): Promise<OurOut | null> {
   const designs = (Array.isArray(j.designs) ? j.designs : []).map(String).filter((k: string) => known.has(k) && !shown.includes(designUrl(k))).slice(0, 1);
   // 🔒 Dec 27 2026 21:20: she wrote the shop's name but forgot its picture card → the card still goes (never twice in a chat)
   const sk = sureShop(i.text);
-  if (sk && !designs.length && j.action === "reply" && !shown.includes(designUrl(sk.key)) && String(j.reply).includes(sk.name)) designs.push(sk.key);
+  if (sk && !designs.length && j.action === "reply" && !shown.includes(designUrl(sk.key)) && (String(j.reply).includes(sk.name) || /নমুনা|ডেমো/.test(String(j.reply)))) {
+    designs.push(sk.key);
+    if (lang === "bn" && !String(j.reply).includes(sk.name)) j.reply = `${String(j.reply).trim()}\n\nআপনার পণ্যের জন্য আমাদের ${sk.name} দোকানটা মানাবে।`; // the name is always said
+  }
   return { action: ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner", reply: sampleAsk(rightShopName(withVoiceAsk(calmReply(dropAsked(noSpeedPromise(noFreeSite(free15(trueWords(String(j.reply || ""))).replace(/\*\*|__/g, "").trim())), past), i.text, past), i.text, lang === "bn"), designs[0], designKinds().find((d) => d.key === designs[0])?.name), designs.length > 0, `${i.text}\n${past.filter((p) => !p.me).map((p) => p.body).join("\n")}`, lang === "bn", /demos\/store\.html/.test(shown)), designs, lang,
     kind: String(j.kind || "other"), percent: Number(j.percent) > 0 ? Number(j.percent) : null, owner_note: String(j.owner_note || ""), sure: j.sure == null ? undefined : Number(j.sure), understood: String(j.understood || "").slice(0, 200) };
 }

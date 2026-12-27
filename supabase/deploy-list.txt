@@ -95,3 +95,4 @@ mira-test --no-verify-jwt
 # 21:00 page question + shop name spelling
 # 21:25 test copy: 205 goods (moreGoods.ts)
 # 21:38 live: 205 goods, cut-off line asked again (fb-webhook)
+# 21:50 the shop name is always said (ourMira.ts)
