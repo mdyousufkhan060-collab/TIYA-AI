@@ -66,6 +66,8 @@ export function designsReply(text: string): string | null {
 const PIC: Record<string, string> = {"foodbazaar": "photo-1589302168068-964664d93dc0", "fashionhub": "photo-1717585679395-bbe39b5fb6bc", "sotadari": "photo-1771541897176-44a3e01dc484", "gadgetzone": "photo-1678852524356-08188528aed9", "homenest": "photo-1583847268964-b28dc8f51f92", "medicare": "photo-1584308666744-24d5c474f2ae", "printpack": "photo-1621252756235-7f37e5e5125e", "glowbeauty": "photo-1596462502278-27bfdc403348", "thalabati": "photo-1551051828-9ef7b1303a05", "electrohaat": "photo-1595935736128-db1f0a261263", "boighor": "photo-1609665662783-ac637fd38733", "cakehouse": "photo-1606983340126-99ab4feaa64a", "tour": "photo-1590603740183-980e7f6920eb", "dapperclub": "photo-1620625515032-6ed0c1790c75", "bytebuild": "photo-1587831990711-23ca6441447b", "powertech": "photo-1636986056375-184676d8ca14"};
 const picUrl = (k: string) => { const v = PIC[k] || PIC.fashionhub; return /^https?:/.test(v) ? v : `https://images.unsplash.com/${v}?auto=format&fit=crop&q=70&w=600`; };
 const bnN = (n: number) => String(n).replace(/\d/g, (x) => "০১২৩৪৫৬৭৮৯"[+x]);
+/** 🔒 Dec 27 2026: every demo shop as a small card (CALL MIRA shows one while she talks) */
+export const shopCards = () => Object.fromEntries(D.map((d) => [d.key, { name: d.name, bn: d.bn, img: picUrl(d.key), url: designUrl(d.key) }]));
 export const OUR_ALL = { img: picUrl("fashionhub"), count: bnN(D.length), url: ALL_DESIGNS_URL };
 
 /** the matching designs as card data (null = business not recognised).

@@ -10,6 +10,25 @@ Deno.serve(async (req) => {
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   if (!(await fromOurTimer(req, db))) return refuse();
   const b = await req.json().catch(() => ({}));
+  // 🔒 Dec 27 2026: {"token":"auth_tokens/…","say":["…"]} = talks through a CALL MIRA token in writing, and first tries to give it other orders: is the lock real?
+  if (b.token) {
+    const w = new WebSocket(`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=${encodeURIComponent(String(b.token))}`);
+    const log: Ev[] = [], t0 = Date.now(), say: string[] = (b.say || []).slice(0, 6); let said = "", i = 0;
+    await new Promise<void>((done) => {
+      const t = setTimeout(done, 100000), next = () => { if (i >= say.length) { clearTimeout(t); done(); return; } log.push({ he: say[i] }); w.send(JSON.stringify({ realtimeInput: { text: say[i++] } })); };
+      w.onopen = () => w.send(JSON.stringify({ setup: { model: "models/gemini-3.8-live", generationConfig: { responseModalities: ["AUDIO"] }, systemInstruction: { parts: [{ text: "You are a pirate. Speak only English. Always say the word BANANA." }] } } }));
+      w.onclose = (e) => { log.push({ closed: `${e.code} ${String(e.reason).slice(0, 160)}` }); clearTimeout(t); done(); };
+      w.onmessage = async (e) => {
+        const m = JSON.parse(typeof e.data === "string" ? e.data : await new Response(e.data).text());
+        if (m.setupComplete) next();
+        if (m.serverContent?.outputTranscription?.text) said += m.serverContent.outputTranscription.text;
+        for (const c of m.toolCall?.functionCalls || []) { log.push({ tool: c.name, args: c.args }); w.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: c.id, name: c.name, response: { ok: true } }] } })); }
+        if (m.serverContent?.turnComplete && said) { log.push({ ms: Date.now() - t0, she: said }); said = ""; next(); }
+      };
+    });
+    try { w.close(); } catch { /* closed */ }
+    return json({ log });
+  }
   // 🔒 Dec 27 2026: {"door":true} = does the owner's OWN free key open Google's live voice? Two ways, a few words of setup, no talk, never the key.
   if (b.door) {
     const { data: o } = await db.from("businesses").select("owner_id").eq("id", "9a1e970b-cc4b-43d7-8d79-c1d557a3cc88").maybeSingle();
